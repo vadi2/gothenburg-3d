@@ -4,7 +4,7 @@ import { packer, refresh } from './materials.js';
 import { createMorphs } from './morphs.js';
 import { roleOf, shines } from './roles.js';
 
-const STEP = 512, F = offsets(FRAME), O = offsets(OBJECT); // bytes; STEP: objects lie at multiples of 256
+const STEP = 512, F = offsets(FRAME), O = offsets(OBJECT), SAME = O.bindMatrix / 4; // bytes; STEP: objects lie at multiples of 256; SAME: the first numbers of an object, alike for all that stand at the origin
 if (O.size > STEP) throw new Error('scene/raster.js: an object needs more than STEP');
 const UNIT = 200; // one unit of polygonOffset. Our depth is a float that is as fine far away as near; three.js' depth is 60 to 600 times coarser at 50 to 500 m, which the features have counted on
 
@@ -31,7 +31,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
   const frameLayout = device.createBindGroupLayout({ label: 'frame', entries: [{ binding: 0, visibility: S.VERTEX | S.FRAGMENT | S.COMPUTE, buffer: {} }] });
   const plain = { binding: 0, visibility: S.VERTEX | S.FRAGMENT, buffer: { hasDynamicOffset: true, minBindingSize: O.size } };
   const objectLayout = device.createBindGroupLayout({ label: 'object', entries: [plain] });
-  let room = 0, taken = 0, objects = null, objectGroup = null, numbers = null, whole = null; const old = [];
+  let room = 0, taken = 0, objects = null, objectGroup = null, numbers = null; const old = [];
   /** For n more objects in this picture. Lists prepared before keep their buffer until it is drawn. */
   function makeRoom(n) {
     if (taken + n <= room) return;
@@ -39,7 +39,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     if (objects) old.push(objects);
     objects = device.createBuffer({ label: 'objects', size: room * STEP, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     objectGroup = device.createBindGroup({ layout: objectLayout, entries: [{ binding: 0, resource: { buffer: objects, size: O.size } }] });
-    numbers = new Float32Array(room * STEP / 4); whole = new Uint32Array(numbers.buffer);
+    numbers = new Float32Array(room * STEP / 4); // receiveShadow stays 0
     skinned = new WeakMap();
   }
   let skinned = new WeakMap(); // bone texture -> bind group
@@ -119,18 +119,21 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
   // ---------- Materials
   const STILL = 30, LOOK = 4; // a material whose numbers have not changed for STILL pictures is looked at in every LOOK-th: most never change, and there are hundreds
   /** The numbers and textures of a material for one program, up to date for this picture. */
-  function stateOf(p, m, scene, o) {
-    const morph = morphs.has(o), whose = morph ? recordOf(o, o.geometry, m) : m; // how far a shape is blended differs from object to object
+  function stateOf(r, m, scene, o) {
+    const p = r.program, known = r.state;
+    if (known?.used === frame && !known.gone) return known;
+    const morph = morphs.has(o), whose = morph ? r : m; // how far a shape is blended differs from object to object
     let own = states.get(whose); if (!own) states.set(whose, own = new Map());
     let s = own.get(p);
     if (!s) {
-      own.set(p, s = { used: -1, still: 0, turn: own.size + p.id, views: [], group: null, uniforms: null, packer: null, buffer: null });
+      own.set(p, s = { gone: false, used: -1, still: 0, turn: own.size + p.id, views: [], group: null, uniforms: null, packer: null, buffer: null });
       if (p.w.uniformSize) {
         s.packer = packer(p.w.uniforms, p.w.uniformSize);
         s.buffer = device.createBuffer({ label: p.name, size: s.packer.data.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-        m.addEventListener('dispose', () => { s.buffer?.destroy(); s.buffer = null; own.delete(p); });
+        m.addEventListener('dispose', () => { s.buffer?.destroy(); s.buffer = null; s.gone = true; own.delete(p); });
       }
     }
+    r.state = s;
     if (s.used === frame) return s;
     s.used = frame;
     if (s.group && s.still > STILL && s.freed === textures.freed && (frame + s.turn) % LOOK) return s;
@@ -157,31 +160,40 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
 
   // ---------- Objects
   const eye = new THREE.Matrix4(), turn = new THREE.Matrix3();
-  /** Where it was in the picture before. */
+  const HOME = new THREE.Matrix4();
+  /** Where it was in the picture before. home: at the origin and unturned, now and then, as most merged shapes of the city are. */
   function wayOf(o) {
     let w = ways.get(o);
-    if (!w) ways.set(o, w = { now: o.matrixWorld.clone(), was: o.matrixWorld.clone(), frame, turned: o.matrixWorld.determinant() < 0 });
-    else if (w.frame !== frame) {
-      if (w.frame === frame - 1) w.was.copy(w.now); else w.was.copy(o.matrixWorld);
-      if (!w.now.equals(o.matrixWorld)) { w.now.copy(o.matrixWorld); w.turned = o.matrixWorld.determinant() < 0; }
-      w.frame = frame;
-    }
+    if (!w) ways.set(o, w = { now: o.matrixWorld.clone(), was: o.matrixWorld.clone(), frame, turned: o.matrixWorld.determinant() < 0, still: true, home: o.matrixWorld.equals(HOME) });
     return w;
+  }
+  function follow(w, { matrixWorld }) {
+    if (w.frame === frame) return;
+    const same = w.now.equals(matrixWorld);
+    if (!same || !w.still) {
+      w.was.copy(w.frame === frame - 1 ? w.now : matrixWorld);
+      if (!same) { w.now.copy(matrixWorld); w.turned = matrixWorld.determinant() < 0; }
+      w.still = same; w.home = same && matrixWorld.equals(HOME);
+    }
+    w.frame = frame;
   }
   function recordOf(o, geometry, m) {
     let own = records.get(o); if (!own) records.set(o, own = new Map());
     let r = own.get(m);
-    if (r && r.version === m.version && r.geometry === geometry && r.colours === !!o.instanceColor && r.plan?.same()) return r;
+    if (r && r.version === m.version && r.geometry === geometry && r.colours === !!o.instanceColor && r.toneMapped === m.toneMapped && r.plan.same()) return r;
     const program = programOf(o, m);
-    r = { version: m.version, geometry, colours: !!o.instanceColor, program, plan: program.ok ? buffers.corners(o, geometry, program.w.attributes) : { same: () => true }, pipelines: {} };
+    r = { version: m.version, geometry, colours: !!o.instanceColor, program, plan: program.ok ? buffers.corners(o, geometry, program.w.attributes) : { same: () => true }, way: null, state: null, toneMapped: m.toneMapped, unlit: +shines(m, o) };
     own.set(m, r);
     return r;
   }
   const stripOf = ({ index }) => (index ? (index.array.BYTES_PER_ELEMENT === 4 ? 'uint32' : 'uint16') : undefined);
   const moves = (o) => o.isSkinnedMesh || (o.isInstancedMesh && o.instanceMatrix.usage !== 35044);
 
-  function writeObject(k, item, camera) {
-    const { o, material: m } = item, at = k * STEP / 4, way = wayOf(o);
+  /** The numbers of OBJECT, as number k. home: the number of one in this list that stands at the origin, to copy from, or -1. */
+  function writeObject(k, o, { way, unlit }, camera, home) {
+    const at = k * STEP / 4;
+    numbers[at + O.gUnlit / 4] = unlit; numbers[at + O.gMoves / 4] = +!!moves(o);
+    if (home >= 0) { const from = home * STEP / 4; numbers.copyWithin(at, from, from + SAME); return; }
     eye.multiplyMatrices(camera.matrixWorldInverse, o.matrixWorld); turn.getNormalMatrix(eye);
     numbers.set(o.matrixWorld.elements, at + O.modelMatrix / 4);
     numbers.set(eye.elements, at + O.modelViewMatrix / 4);
@@ -189,9 +201,6 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) numbers[n + 4 * c + r] = e[3 * c + r];
     numbers.set(way.was.elements, at + O.gModelWas / 4);
     if (o.isSkinnedMesh) { numbers.set(o.bindMatrix.elements, at + O.bindMatrix / 4); numbers.set(o.bindMatrixInverse.elements, at + O.bindMatrixInverse / 4); }
-    numbers[at + O.gUnlit / 4] = +shines(m, o); numbers[at + O.gMoves / 4] = +!!moves(o);
-    whole[at + O.receiveShadow / 4] = 0;
-    return way;
   }
   function objectGroupOf(p, o) {
     if (!p.objectTextures.length) return objectGroup;
@@ -234,19 +243,23 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
      */
     prepare(list, scene, camera, to) {
       makeRoom(list.length);
-      const draws = [], first = taken;
+      const draws = [], first = taken; let home = -1;
       for (const item of list) {
         const { o, geometry, material: m, role } = item, r = recordOf(o, geometry, m), p = r.program;
         if (!p.ok) continue;
         const instances = o.isInstancedMesh ? o.count : geometry.isInstancedBufferGeometry ? geometry.instanceCount : 1;
         if (!instances) continue;
-        const k = first + draws.length, way = writeObject(k, item, camera), { index } = geometry;
+        const k = first + draws.length, way = r.way ??= wayOf(o), { index } = geometry; // not before the first draw: what is only warmed up may have no place yet
+        follow(way, o);
         const pipeline = pipelineFor(r, o, m, role, to, way.turned !== !!to.mirrored, stripOf(geometry));
-        const state = stateOf(p, m, scene, o);
+        const state = stateOf(r, m, scene, o);
         if (!pipeline.ready) continue;
         const range = geometry.drawRange, squares = o.isPoints && p.w.pointSize, most = index && !squares ? index.count : geometry.attributes.position?.count ?? 0;
         const from = Math.max(range.start, item.group?.start ?? 0), till = Math.min(most, range.start + range.count, item.group ? item.group.start + item.group.count : Infinity);
         if (till <= from) continue;
+        const plain = way.home && !o.isSkinnedMesh;
+        writeObject(k, o, r, camera, plain ? home : -1);
+        if (plain) home = k;
         draws.push({ pipeline: pipeline.ready, object: objectGroupOf(p, o), material: state.group, corners: r.plan.buffers.map((get) => get(instances)), index: !squares && index && buffers.index(index), from, count: till - from, instances: instances === Infinity ? 1 : instances, squares });
       }
       if (draws.length) device.queue.writeBuffer(objects, first * STEP, numbers.buffer, first * STEP, draws.length * STEP);

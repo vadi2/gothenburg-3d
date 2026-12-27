@@ -76,9 +76,15 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - Tried in the built game (software card, 256 x 144, two minutes): no error, nothing that cannot be drawn, all patches found.
 - The page's own work for a picture, 7.8 ms: preparing the draws 30 %, the game 22 %, matrices 10 %, the list 8 %. JavaScript 6.2 GB in Standard: far too much.
 
+- **After a jump of the clock** (more than 2 degrees of the sun in one picture) the gathered light and the film's history are forgotten and the exposure follows at once (`turned` in `index.js`). Seen here from 12:00 to 23:00: right from the
+  third picture on; before, the walls kept daylight on them and the exposure took some ten seconds.
+- **The page's own drawing:** what stands at the origin (three quarters of the 630 draws) shares one block of numbers; whether something shines is looked up once, buffers are looked up only when they change. Preparing the draws takes a
+  quarter less here in a ride, 2.9 to 2.2 ms, same picture; not measured on the Tuxedo. What is left in a ride here, middle values: matrices 1.8, list 1.2, `perf.js` 0.5. The list is short already (`skip-hidden.js`: 3,500 of 21,000).
+- **Night:** the camera's white balance leaves the lamps more of their warmth (`sky.white`). What glass mirrored of lit things was 2,000 times too bright
+  (`over_seen` in `over.wgsl` had left out `GLOW`): that burnt out the shop fronts behind the glass verandas.
+
 ## In work
-Nothing: paused at 95 % of the weekly limit (27 December). First afterwards: **the page's own drawing**, `prepare` and `writeObject` in `scene/raster.js`. Most merged shapes of the city stand at the origin, unturned: their 512 bytes are
-the same but for a few numbers, so copy one block instead of working out the matrices for each; then perhaps render bundles for what stands still. After that the light from all round, still two thirds of the rays; then memory.
+The owner lets this session go to 98 % of the weekly limit (27 December). The page's own drawing further: only what has changed looked at in every picture, as with the materials (`STILL`, `LOOK`). After that the light from all round, still two thirds of the rays; then memory.
 
 ## Next
 Weather, left open: trees stay in summer leaf with hardly any snow on them; nothing leaves tracks in the snow.

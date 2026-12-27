@@ -17,13 +17,15 @@ import { createOver } from './over/index.js';
 import { createTimer } from './timer.js';
 import { createWeather } from './weather/index.js';
 
+const DEGREE = Math.PI / 180;
+
 /** opened: from openDevice(). Everything that draws; it knows nothing of the page. parts: those of another renderer on the same card, to use instead of new ones (jobs of the workbench, which work on one part). */
 export async function createRenderer({ device, features }, { THREE, assembler = createAssembler(THREE), textures = createTextures(device, features), format = 'rgba8unorm', level = 'standard', parts = {}, timed = false }) {
   const buffers = parts.buffers ?? createBuffers(device), raster = parts.raster ?? createRaster(device, { THREE, assembler, buffers, textures, toWGSL });
   const listOf = createList(THREE), surface = createSurface(device), main = raster.frameOf('main camera');
   const clip = new THREE.Matrix4(), clipWas = new THREE.Matrix4(), shaken = new THREE.Matrix4(), inverse = new THREE.Matrix4(), toView = new THREE.Vector3();
   const timer = timed ? createTimer(device) : null, size = [0, 0];
-  let number = 0, seconds = 0, lights = null, over = null;
+  let number = 0, seconds = 0, lights = null, over = null, hurry = 0; const sunWas = new THREE.Vector3(), sunNow = new THREE.Vector3();
   const rays = parts.rays ?? createRays(device, { level }), casters = parts.casters ?? createCasters(THREE, rays, { most: { low: 5e5, standard: 1.3e6, high: 5e6 }[level] });
   const [sky, film] = await Promise.all([parts.sky ?? createSky(device, { level }), parts.film ?? createFilm(device, { format, level })]), light = await createLight(device, { frameLayout: raster.frameLayout, rays, sky });
   const weather = await createWeather(device, { frameLayout: raster.frameLayout, rays, sky, light, level });
@@ -39,6 +41,15 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
     if (lights?.sun?.parent) return;
     lights = lightsOf(scene);
     assembler.setLights([lights.hemisphere, lights.sun].filter(Boolean));
+  }
+
+  /** Somebody has turned the clock: the light gathered at the old hour is forgotten, and the eye follows at once instead of in ten seconds. (By itself the clock turns the sun by 0.4 degrees a second.) */
+  function turned(sunDir) {
+    sunNow.set(...sunDir);
+    const angle = number > 1 ? sunNow.angleTo(sunWas) : 0;
+    sunWas.copy(sunNow);
+    if (angle > 2 * DEGREE) { light.forget(); film.reset(); }
+    if (angle > 0.2 * DEGREE) hurry = 20; else if (hurry) hurry--;
   }
 
   over = parts.over ?? createOver(device, { raster, rays, sky });
@@ -79,11 +90,12 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
       casters.update(scene, camera, dt); rays.update();
       const air = weather.ease(hour, dt);
       sky.update(encoder, { sunDir: [...hour.sunDir], night: hour.night, rain: air.skyRain, fog: air.skyFog, snow: air.lies, seconds, camera: [...camera.position] });
+      turned(hour.sunDir);
       const lit = light.draw(encoder, weather.lie(encoder, pictures, main.group, camera), main.group, { street: hour.street, on: hour.lamps, moving: hour.moving });
       weather.mist(encoder, { pictures, frame: main.group, lit, lamps: hour.lamps });
       over.draw(encoder, { list: through, scene, camera, frame: main.group, pictures, lit });
       weather.fall(encoder, { pictures, frame: main.group, lit, camera, dt, seconds });
-      film.draw(encoder, { light: lit, depth: pictures.textures.at(-1), way: pictures.textures[4], to, width: wide, height: high, seconds, night: hour.night, shake: [x, y], inverse: inverse.elements, clipWas: clipWas.elements, white: sky.white, bias: air.bias });
+      film.draw(encoder, { light: lit, depth: pictures.textures.at(-1), way: pictures.textures[4], to, width: wide, height: high, seconds, night: hour.night, shake: [x, y], inverse: inverse.elements, clipWas: clipWas.elements, white: sky.white, bias: air.bias, hurry: hurry > 0 });
       const read = timer?.done(encoder);
       device.queue.submit([encoder.finish()]);
       read?.();

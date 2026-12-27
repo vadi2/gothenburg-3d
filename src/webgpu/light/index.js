@@ -43,7 +43,7 @@ export async function createLight(device, { frameLayout, rays, sky }) {
     return { buffer, group: device.createBindGroup({ layout: roundLayout, entries: [{ binding: 0, resource: { buffer } }] }) };
   });
 
-  let made = null, kept = null, turn = 0;
+  let made = null, kept = null, turn = 0, anew = false;
   /** The light's own pictures and what they are called. */
   function pictures(surface) {
     const { width, height } = surface, textures = [];
@@ -76,6 +76,8 @@ export async function createLight(device, { frameLayout, rays, sky }) {
     draw(encoder, surface, frame, { street, on = 0, moving } = {}) {
       lamps.update(street, on, moving);
       const r = room(surface), g = r.groups[turn ^= 1];
+      if (anew) encoder.beginRenderPass({ label: 'forget', colorAttachments: [...r.views.surfaceKept, ...r.views.kept].map((view) => ({ view, loadOp: 'clear', storeOp: 'store' })) }).end();
+      anew = false;
       const over = (x, label, pipeline, ...groups) => {
         const pass = encoder.beginComputePass({ label });
         pass.setPipeline(pipeline); pass.setBindGroup(0, frame); groups.forEach((group, i) => pass.setBindGroup(i + 1, group));
@@ -92,6 +94,8 @@ export async function createLight(device, { frameLayout, rays, sky }) {
       run('finish', finish, g.finish, sky.bindGroup);
       return r.lit;
     },
+    /** What was gathered before does not hold any more. Every step asks `surface kept` first whether a pixel has a past; `kept` is what bounces and mirrors see on the screen. */
+    forget() { anew = true; },
     /** The lamps' grid and list, for weather/. */
     lamps,
     /** To look at while building: the views of all steps. */

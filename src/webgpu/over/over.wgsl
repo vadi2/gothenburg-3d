@@ -40,7 +40,7 @@ fn over_seen(from_: vec3f, way: vec3f, seed: f32) -> vec3f {
   let hit = traceNearest(from_, way, 300.0, seed);
   if (hit.t < 0.0) { return skyLight(way); }
   let at = from_ + way * hit.t;
-  let lit_ = hit.colour * (skyAround(hit.normal) * 0.55 + over_sun(at, hit.normal, hit.normal * 0.03, seed)) + hit.glow;
+  let lit_ = hit.colour * (skyAround(hit.normal) * 0.55 + over_sun(at, hit.normal, hit.normal * 0.03, seed)) + hit.glow * GLOW;
   let air = airBetween(from_, way, hit.t);
   return lit_ * air.a + air.rgb;
 }

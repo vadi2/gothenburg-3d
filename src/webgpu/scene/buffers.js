@@ -37,7 +37,7 @@ export function createBuffers(device) {
     whole.set(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
     device.queue.writeBuffer(buffer, at, whole);
   }
-  const drop = (e) => { bytes -= e.buffer.size; e.buffer.destroy(); };
+  const drop = (e) => { e.gone = true; bytes -= e.buffer.size; e.buffer.destroy(); };
 
   /** What has changed of `a`, as [from, to] in numbers of its array; all of it if it does not say. */
   function changed(a, most) {
@@ -65,7 +65,15 @@ export function createBuffers(device) {
       a.clearUpdateRanges?.();
     }
     e.used = now;
-    return e.buffer;
+    return e;
+  }
+  /** The buffer of `a` whenever it is asked for, up to date. It is looked up anew only when it has changed. */
+  function follow(a, usage, Kind) {
+    let e = null;
+    return () => {
+      if (e && !e.gone && e.version === a.version && e.length === a.array.length) e.used = now; else e = straight(a, usage, Kind);
+      return e.buffer;
+    };
   }
 
   /** Several attributes side by side, each widened where it must be. `count`: corners or instances that are in use. */
@@ -119,7 +127,7 @@ export function createBuffers(device) {
         if (!a) { for (let c = 0; c < columns; c++) put('none', 0, 'vertex', () => nothing).list.push({ shaderLocation: location + c, offset: 0, format: 'float32x4' }); continue; }
         used.push([name, a]);
         if (columns > 1) {
-          const s = put(a, 16 * columns, 'instance', () => straight(a, GPUBufferUsage.VERTEX));
+          const s = put(a, 16 * columns, 'instance', follow(a, GPUBufferUsage.VERTEX));
           for (let c = 0; c < columns; c++) s.list.push({ shaderLocation: location + c, offset: 16 * c, format: 'float32x4' });
           continue;
         }
@@ -129,7 +137,7 @@ export function createBuffers(device) {
           const wide = a.array.BYTES_PER_ELEMENT, step = own.stride * wide, offset = a.offset * wide;
           // Four numbers of 8 or 16 bits may be read where there are three, if there is room in the step.
           if (form.format.includes('32') ? form.plain && step % 4 === 0 : step % 4 === 0 && offset % Math.min(4, form.step) === 0 && offset + form.step <= step) {
-            put(own, step, each, () => straight(own, GPUBufferUsage.VERTEX)).list.push({ shaderLocation: location, offset, format: form.format });
+            put(own, step, each, follow(own, GPUBufferUsage.VERTEX)).list.push({ shaderLocation: location, offset, format: form.format });
           } else small.push(entry);
         } else (each === 'instance' ? perInstance : alone).push(entry);
       }
@@ -143,7 +151,7 @@ export function createBuffers(device) {
       const single = ({ a, form, location, each }) => {
         const same = form.plain || (!form.plain && form.Array === Float32Array && !(a.array instanceof Float32Array) && form.items === a.itemSize);
         if (!same) { join([{ a, form, location }], each); return; }
-        put(a, form.step, each, () => straight(a, GPUBufferUsage.VERTEX, form.plain ? null : Float32Array)).list.push({ shaderLocation: location, offset: 0, format: form.format });
+        put(a, form.step, each, follow(a, GPUBufferUsage.VERTEX, form.plain ? null : Float32Array)).list.push({ shaderLocation: location, offset: 0, format: form.format });
       };
       // Too many buffers: first the values per instance into one, as they change together, then the smallest per corner.
       let over = slots.size + alone.length + perInstance.length + small.length - SLOTS;
@@ -171,7 +179,7 @@ export function createBuffers(device) {
     /** { buffer, format } */
     index(a) {
       const Kind = a.array instanceof Uint8Array ? Uint16Array : null;
-      return { buffer: straight(a, GPUBufferUsage.INDEX, Kind), format: a.array instanceof Uint32Array ? 'uint32' : 'uint16' };
+      return { buffer: straight(a, GPUBufferUsage.INDEX, Kind).buffer, format: a.array instanceof Uint32Array ? 'uint32' : 'uint16' };
     },
     get bytes() { return bytes; }, get count() { return kept.size; },
     destroy() { for (const e of kept.values()) e.buffer.destroy(); kept.clear(); nothing.destroy(); },
