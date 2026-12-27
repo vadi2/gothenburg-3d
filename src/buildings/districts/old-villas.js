@@ -1,6 +1,7 @@
-// Older villas whose roof nobody had read off the photo: the game guessed it from the outline, and in these the ridge ran the wrong way, or a gable or a wing was missing.
+// Older villas whose roof the game mostly guessed from the outline: in these the ridge ran the wrong way, or a gable or a wing was missing.
 // Found by laying the game's own roof, and others that a house can have, over the city's aerial photos, and keeping the one whose lit and shaded slopes fit best;
 // then every house in this list was looked at on the photos too, and what stayed in doubt was left as it was. How, and what is a guess: docs/reference/old-villas.md.
+// A dozen had words in the table of their district already; what stands here counts.
 import { houseAt } from './settle.js';
 
 // [x east, z south, words for gables.js], the middle of the box around the house.
@@ -35,11 +36,11 @@ const ROOFS = [
   // Änggården
   [-766.8, 2544.65, 'V'],
   // Överås
-  [1895.6, 712.3, 'W'], [1906.7, 697.6, 'W'], [2069.6, 789.75, 'V'], [2104.45, 406.5, 'V'], [2122.85, 256.55, 'V'], [2147.25, 620.95, 'I UD@0:7'],
+  [1895.6, 712.3, 'W'], [1906.7, 697.6, 'W'], [2069.6, 789.75, 'V'], [2104.45, 406.5, 'V'], [2147.25, 620.95, 'I UD@0:7'],
   [2228.25, 214.65, 'V'], [2698.75, 541.2, 'V'],
   // In no outline
-  [-4316.1, 4234.6, 'V Hip'], [-4192.1, 3076.2, 'W'], [-4188.2, 4438.9, 'V'], [-4151.15, 2850.75, 'V'], [-4003.75, 4499.4, 'V'], [-3747, 4356.25, 'V'],
-  [297.45, 3391.75, 'V'], [316.3, 3900.45, 'V R@1.6:5.5'], [403.15, 3864.65, 'V'], [418.7, 3608.2, 'V'], [647.85, 3645.5, 'W'], [784.05, 4132.2, 'V R@-0.9:7.5'],
+  [-4316.1, 4234.6, 'V Hip'], [-4192.1, 3076.2, 'W'], [-4188.2, 4438.9, 'V'], [-4151.15, 2850.75, 'V'], [-4003.75, 4499.4, 'V ~0.2'], [-3747, 4356.25, 'V'],
+  [297.45, 3391.75, 'V'], [316.3, 3900.45, 'V R@1.6:5.5'], [403.15, 3864.65, 'V'], [418.7, 3608.2, 'V'], [647.85, 3645.5, 'W'], [784.05, 4132.2, 'U@0.5:7'],
   [793, 3956.1, 'V RL@0:7'], [811.4, 4105.9, 'V RL@-0.1:6'], [852.65, 3817.2, 'W'], [963.2, 3961.05, 'W'], [1850.35, 3578.85, 'I UD@-3:7'], [1946.1, 3438.5, 'V'],
   [1990.45, 3451.4, 'I D@1.4:5.5'], [3384.3, 4712.5, 'V'], [3416.95, 4718.25, 'W'], [3687.5, 4723.6, 'V RL@-1.4:7.5'], [3740.5, 4669.1, 'V'], [3763.15, 4693.05, 'W'],
   [3769.55, 4734.4, 'W'], [3778.25, 4666.15, 'V'], [3779.15, 4711.85, 'V R@-1.3:7.5'], [3880.7, 4514.25, 'W'], [3887.9, 4678, 'V'], [3912.2, 4500.25, 'V'],
@@ -56,7 +57,7 @@ export function settle(buildings) {
     const words = !b.mh && houseAt(ROOFS, b.r[0])?.[2];
     if (!words) continue;
     b.gables = words;
-    if (b.rs !== 'gambrel' && !/Hip|P|W/.test(words)) b.rs = 'gabled'; // also where the map or the look says hipped
+    if (b.rs !== 'gambrel' && !/Gambrel$/.test(b.look) && !/Hip|P|W/.test(words)) b.rs = 'gabled'; // also where the map or the look says hipped
   }
   return 0; // counted where they got their look
 }
