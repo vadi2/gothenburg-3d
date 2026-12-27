@@ -233,7 +233,7 @@ function* furnish(ctx, group, laid, H, clear, platformAt) {
   ctx.prepare(likeMesh(material));
   for (const { rows, w, high, e, stop } of laid) {
     yield;
-    const here = calls(rounds, e, stop).sort((a, b) => a[0] - b[0]);
+    const here = calls(rounds, e, stop), letter = letterOf(stop.at);
     const floor = (x, z) => (high ? ctx.heightAt(x, z, Infinity) : H(x, z));
     const clearHere = high ? (x, z) => !ctx.postAt?.(x, z, 0.35, 0, 0, floor(x, z)) : clear;
     const from = (off) => rows[rows.length - 1 - Math.round(off)], roofed = (p, r) => roofs.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < r);
@@ -245,12 +245,12 @@ function* furnish(ctx, group, laid, H, clear, platformAt) {
       if (!q || o < 0.9) continue;
       const p = at(q, o), s = over ? -1 : 1;
       if (!clearHere(p.x, p.z, q.rx, q.rz) || roofed(p, 1.2) || [0.6, SIGN_REACH].some((d) => ctx.postAt?.(p.x + q.rx * s * d, p.z + q.rz * s * d, 0.3, 1, 0)?.kind === 'tree')) continue;
-      const mesh = new THREE.Mesh(sign(letterOf(stop.at), here), material);
+      const mesh = new THREE.Mesh(sign(letter, here), material);
       mesh.position.set(p.x, floor(p.x, p.z) + platformAt(p.x, p.z, high ? floor(p.x, p.z) : undefined), p.z);
       mesh.rotation.y = Math.atan2(-q.rz * s, q.rx * s);
       mesh.updateMatrix();
       mesh.matrixAutoUpdate = false; mesh.castShadow = true;
-      mesh.userData = { maxDist: SIGN_FAR, letter: letterOf(stop.at), calls: here, at: stop };
+      mesh.userData = { maxDist: SIGN_FAR, letter, calls: here, at: stop };
       group.add(mesh);
       signs.push({ ...p, rot: 0, y: mesh.position.y, high });
       break;

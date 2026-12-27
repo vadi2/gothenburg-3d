@@ -50,8 +50,9 @@ export function rounds(net, lines) {
   return { rounds: out, lost };
 }
 
-/** The lines that stop at s metres into edge e, and which way each goes from there: [[number, way], ...]. stop: one of e.stops. */
-export const calls = (rounds, e, stop) => rounds.filter(({ n }) => n !== stop.not).flatMap(({ n, steps }) => steps.filter((q) => q.e === e).map((q) => [n, wayAt(q, stop.s)]));
+/** The lines that stop at s metres into edge e, and which way each goes from there: [[number, way], ...], in the order of the lines. stop: one of e.stops. */
+export const calls = (rounds, e, stop) => rounds.filter(({ n }) => n !== stop.not)
+  .flatMap(({ n, steps }) => [...new Set(steps.filter((q) => q.e === e).map((q) => wayAt(q, stop.s)))].map((way) => [n, way]));
 
 /** Which way a tram goes that is s metres into the edge of this step: its signs change at the last stop. */
 export const wayAt = ({ way, turn = Infinity }, s) => (s > turn - 1 ? 1 - way : way);
