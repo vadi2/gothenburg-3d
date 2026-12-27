@@ -111,12 +111,10 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **6727a786e on the Tuxedo** (two rides, Standard, card at 120 W): 80.4 and 80.2 pictures/s, slowest 1 % 27.8 and 28.1, card 8.6 and 8.7 ms, rays 6.5 and 6.6, the page's drawing 7.0 and 7.1: the finer crowns cost nothing. Of 3,303 pictures
   no mesh was ever in the wrong place. Puddles right; 21:15 under a lamp 136, 119, 103 (three.js 153, 123, 100). Weak at 21:15: crowns beside lamps are brighter than with three.js (53, 57, 25 against 34, 36, 22), and windows on the
   left of Avenyn that mirror the sky look lit too.
-- **Open: one picture in twelve comes late.** On the Tuxedo the middling gap is 11.4 ms, but 5 % take more than 27.7. Our drawing takes at most 11.8 ms in 99 of 100 pictures there, and in 700 pictures here the page's work was even (6 of them over 1.6
-  times the usual), so it is probably the card or the turns left out while it is behind. `&bench` now says it: under "where the time went", for pictures in time and late ones, the ms for the features, for drawing and for the rest (mostly waiting).
-  Looked at for more savings in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
-  **91c1b5c9f on the Tuxedo:** 82.2 and 79.9 pictures/s (`share=0.5` 84.7, `flying=99` 89.0). Late pictures wait for the card. In 383 of 5,187 pictures one pass takes about 17.4 ms longer than usual, nearly always the same: "all round" in 333,
-  "mirrors" in 50, never another. Its guess: another program takes its turn on the card. Mine: a lost ray that walks to its limit of 6,000 steps. Against mine: about 70 million rays here from five places on the way, with
-  the second rays from their hits, and none took more than 420 steps (about five lost ones were to be expected). `&bench&steps=600` (or 12000) settles it: a lost ray would cost a tenth, or twice as much.
+- **The stutter: a lost ray** (rays.md, "Lost rays"). On the Tuxedo one picture in twelve took over 25 ms at 80 pictures/s: "all round" or "mirrors" took 17.4 ms longer, 35.2 with `&bench&steps=12000` and 1.4 with `&steps=600`
+  (then 83.4 pictures/s, slowest 1 % 36.0 instead of 27.4, 108 late pictures instead of 372). Single pixels in the folds of clothes had a normal that was not a number, and their rays walked all of their 6,000 steps. Counted here on the
+  stretch with the most stalls, 1920 x 1080: 3 of 38 pictures before, none after. Not measured on the Tuxedo yet. Its first 4 s of a ride are slower in every pass, for another reason, perhaps the card's clock.
+  `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
 The owner lets this session go to 98 % of the weekly limit (27 December). The page's own drawing further: only what has changed looked at in every picture, as with the materials (`STILL`, `LOOK`). After that the light from all round, still two thirds of the rays; then memory.
