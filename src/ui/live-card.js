@@ -14,13 +14,13 @@ export function createLiveCard() {
   root.id = 'live-card';
   root.setAttribute('aria-label', t('What is being built'));
   root.hidden = true;
-  const badge = button('badge', '', '', (e) => { show(true); if (!e.detail) shrink.focus(); });
+  const badge = button('badge', '', '', (e) => { small = false; show(true); if (!e.detail) shrink.focus(); });
   const badgeText = el('span');
   badge.append(el('i', 'dot'), badgeText);
   badge.setAttribute('aria-expanded', 'false');
   const card = el('div', 'card'), head = el('header'), name = el('strong'), count = el('p', 'count'), list = el('ul'), all = el('a', 'all', t('See every improvement, before and after'));
-  const shrink = button('', '–', t('Make this small'), (e) => { show(false); if (!e.detail) badge.focus(); });
-  head.append(el('i', 'dot'), name, shrink, button('', '×', t('Close'), close));
+  const shrink = button('', '×', t('Make this small'), (e) => { small = true; show(false); if (!e.detail) badge.focus(); });
+  head.append(el('i', 'dot'), name, shrink);
   all.href = PAGE;
   all.target = '_blank';
   card.append(head, count, list, all);
@@ -30,10 +30,10 @@ export function createLiveCard() {
   // On a phone the badge and the hint about dragging stand clear of the menu, whose words may take two lines.
   new ResizeObserver(([menu]) => document.documentElement.style.setProperty('--menu', `${menu.target.offsetHeight}px`)).observe(document.getElementById('hud-menu'));
 
-  let open = false, mode = null, closed = false, busy = false;
+  let open = false, mode = null, busy = false, small = false; // small: someone made it so, and it stays so until they open it
   const rows = new Map(); // id -> li, as they stand in the list
-  const { feed, leave } = joinFeed({ onChange: render, wanted: () => open });
-  const ticking = setInterval(() => { if (open) words(); }, 30_000);
+  const feed = joinFeed({ onChange: render, wanted: () => open });
+  setInterval(() => { if (open) words(); }, 30_000);
 
   function show(on) {
     open = on;
@@ -42,17 +42,9 @@ export function createLiveCard() {
   }
   /** Called in every frame. */
   function follow(now) {
-    if (closed || now === mode) return;
+    if (now === mode) return;
     mode = now;
-    show(mode === 'fly' && roomy.matches && !document.documentElement.classList.contains('touch'));
-  }
-  /** Until the next visit, like the pins. */
-  function close() {
-    closed = true;
-    leave();
-    clearInterval(ticking);
-    root.remove();
-    document.documentElement.classList.remove('live-card');
+    show(!small && mode === 'fly' && roomy.matches && !document.documentElement.classList.contains('touch'));
   }
 
   function words() {
@@ -68,7 +60,7 @@ export function createLiveCard() {
 
   async function render() {
     const now = feed.list();
-    if (closed || !now.length) return;
+    if (!now.length) return;
     root.hidden = false;
     document.documentElement.classList.add('live-card'); // the plain link gives way
     words();
@@ -76,10 +68,9 @@ export function createLiveCard() {
     busy = true;
     // One after the other, oldest first, so that each new one is seen to come in and an old one to go.
     try {
-      for (const first = !rows.size; open && !closed;) {
+      for (const first = !rows.size; open;) {
         const wanted = feed.list().filter((u) => u.pictures.length).slice(0, ROWS), u = wanted.findLast((w) => !rows.has(w.id));
         const li = u && await row(u);
-        if (closed) return;
         const over = [...rows].filter(([id]) => !wanted.some((w) => w.id === id)).map(([, li]) => li).sort((a, b) => a.at - b.at);
         const old = u ? over.slice(0, Math.max(0, rows.size + 1 - ROWS)) : over;
         if (u) {
@@ -93,11 +84,11 @@ export function createLiveCard() {
         if (!u) break;
       }
     } finally { busy = false; }
-    if (!closed) words();
+    words();
   }
 
   async function row(u) {
-    const li = el('li'), a = el('a'), { box, drawn } = pair(u.pictures[0].src, 68, 46), text = el('span', 'text'), by = el('small'), time = el('time', '', short(u.at));
+    const li = el('li'), a = el('a'), { box, drawn } = pair(u, u.pictures[0], 68, 46), text = el('span', 'text'), by = el('small'), time = el('time', '', short(u.at));
     li.dataset.id = u.id;
     li.at = u.at;
     a.href = `${PAGE}#u${u.id}`;
@@ -110,8 +101,8 @@ export function createLiveCard() {
       next.title = t('Finished, but not yet in the game you see here');
       text.append(next);
     }
-    a.append(box, text);
-    li.append(a);
+    a.append(text);
+    li.append(box, a);
     await drawn;
     return li;
   }

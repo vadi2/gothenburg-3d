@@ -70,26 +70,8 @@ html:lang(sv) .pair.lost .place::after { content: "Bilden gick inte att ladda.";
 .small li { padding: 3px 0; }
 li > span { overflow-wrap: anywhere; min-width: 0; }
 
-dialog { width: min(96vw, 1500px, calc((100dvh - 170px) * var(--viewer-shape, 1.7778) + 32px)); min-width: min(96vw, 340px); max-width: none; max-height: none; padding: 12px 16px 14px; border: 0; border-radius: 14px; background: #16222d; color: #f3efe6; }
-dialog::backdrop { background: #0a1016d9; }
-.viewer-head, .viewer-foot { display: flex; align-items: center; gap: 12px; }
-.viewer-head { justify-content: space-between; margin-bottom: 10px; }
-.viewer-head h2 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; }
-dialog button { flex: none; min-width: 44px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #2c4155; }
-dialog button:disabled { opacity: .4; cursor: default; }
-.stage { --x: 50%; position: relative; overflow: hidden; aspect-ratio: var(--shape, 1.7778); border-radius: 8px; background: #2a3b4b; cursor: ew-resize; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
-.stage img { position: absolute; top: 0; left: 0; width: calc(var(--full, 2.00833) * 100%); height: 100%; max-width: none; pointer-events: none; opacity: 0; }
-.stage.ready img { opacity: 1; }
-.stage .is-after { left: calc(var(--gap, 1.00833) * -100%); clip-path: inset(0 0 0 calc(100% / var(--full, 2.00833) * var(--gap, 1.00833) + var(--x) / var(--full, 2.00833))); }
-.stage .line { position: absolute; top: 0; bottom: 0; left: var(--x); width: 3px; margin-left: -1.5px; background: var(--accent); }
-.stage .line::after { content: "◂ ▸"; position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: #16222d; font: 700 18px/1 system-ui, sans-serif; white-space: nowrap; transform: translate(-50%, -50%); }
-.stage .tag-after { left: auto; right: 8px; background: var(--accent); color: #16222d; }
-.viewer-foot { margin-top: 10px; }
-.viewer-foot input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); }
 @media (max-width: 640px) {
   .pair { grid-template-columns: 1fr; gap: 4px; margin-bottom: 26px; }
   .half { border-radius: 10px 10px 0 0; }
   .half.after { border-radius: 0 0 10px 10px; }
-  .viewer-foot { flex-wrap: wrap; justify-content: space-between; }
-  .viewer-foot input { order: -1; flex: 1 0 100%; }
 }

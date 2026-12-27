@@ -1,6 +1,9 @@
 // What the card (live-card.js) and the pins (change-pins.js) share: one list of changes, asked for once, and how a change looks.
 import { ago, createFeed, el } from '../../public/updates/feed.js';
+import { compareWords, view } from '../../public/updates/viewer.js';
 import { t } from '../core/i18n.js';
+import { openDialog } from '../core/keys.js';
+import '../../public/updates/viewer.css';
 
 const EVERY = 3 * 60_000, PATIENCE = 4000; // ms between two questions; ms to wait for a picture
 export const PAGE = `${import.meta.env.BASE_URL}updates.html`;
@@ -15,14 +18,18 @@ export function joinFeed(member) {
   members.add(member);
   if (!feed) {
     feed = createFeed(import.meta.env.BASE_URL, {
-      onChange() { // one that fails must not silence the others
-        for (const m of members) try { m.onChange(); } catch (err) { console.warn('[live-feed]', err); }
-      },
+      onChange: tell,
       every: EVERY, tested: false, needsCopy: true, wanted: () => !document.hidden && [...members].some((m) => m.wanted()),
     });
     feed.start();
   } else if (feed.copy) queueMicrotask(() => member.onChange());
-  return { feed, leave() { members.delete(member); } };
+  return feed;
+}
+/** News waits while a large picture is open: what it was opened from stays, and so the keyboard finds its way back. */
+function tell() {
+  const dialog = openDialog();
+  if (dialog) { dialog.addEventListener('close', tell, { once: true }); return; }
+  for (const m of members) try { m.onChange(); } catch (err) { console.warn('[live-feed]', err); } // one that fails must not silence the others
 }
 
 export const short = (at) => ago(at, true);
@@ -35,20 +42,27 @@ export function button(className, text, label, act) {
   return b;
 }
 
-/** Enter would also land and the wheel also zoom; and after a click the keys are the game's again. */
+/** After a click the keys are the game's again. */
+function letGo(root) { if (root.contains(document.activeElement)) document.activeElement.blur(); }
+
+/** Enter would also land and the wheel also zoom. */
 export function keepToItself(root) {
   root.addEventListener('keydown', (e) => { if (e.code === 'Enter' || e.code === 'Space') e.stopPropagation(); });
   root.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
-  root.addEventListener('click', (e) => { if (e.detail) document.activeElement?.blur(); });
+  root.addEventListener('click', (e) => { if (e.detail) letGo(root); });
 }
 
-/** Before and after next to each other, each w × h pixels. `drawn` is done when they show, failed, or take too long: a slow picture comes in later. */
-export function pair(src, w, h) {
-  const box = el('span', 'pair'), images = [['before', t('before')], ['after', t('after')]].map(([side, name]) => {
+/** Before and after next to each other, each w × h pixels; a click shows them large. `drawn` is done when they show, failed, or take too long: a slow picture comes in later. */
+export function pair(update, picture, w, h) {
+  const box = button('pair', '', compareWords(picture, update), (e) => {
+    if (e.detail) letGo(box); // or the keyboard would come back to it
+    dispatchEvent(new Event('blur')); // whatever is held down: the city stands still behind the picture
+    view(update, update.pictures.indexOf(picture));
+  }), images = [['before', t('before')], ['after', t('after')]].map(([side, name]) => {
     const half = el('span', side), img = el('img');
     half.style.cssText = `width: ${w}px; height: ${h}px`;
     img.alt = '';
-    img.src = src;
+    img.src = picture.src;
     half.append(img, el('i', '', name));
     box.append(half);
     return img;

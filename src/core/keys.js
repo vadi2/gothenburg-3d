@@ -10,6 +10,13 @@ const FIELDS = 'input, textarea, select, [contenteditable]';
 /** True if the game may act on this key: not a browser shortcut, not typed into a form field. */
 export const isGameKey = (e) => !e.ctrlKey && !e.metaKey && !e.altKey && !e.target?.closest?.(FIELDS);
 
+const dialogs = document.getElementsByTagName('dialog'); // stays up to date by itself
+/** The window that lies over the game, if there is one: a large picture (public/updates/viewer.js). */
+export const openDialog = () => [...dialogs].find((d) => d.open);
+
+// While it is open, keys and wheel are all its own, also those a gamepad sends. This listener is the first of all; what the browser does with a key stays.
+for (const type of ['keydown', 'wheel']) addEventListener(type, (e) => { if (openDialog()) e.stopImmediatePropagation(); }, { capture: true, passive: true });
+
 addEventListener('keydown', (e) => {
   if (!isGameKey(e)) return;
   // Space and Enter must still press a focused button or link.
