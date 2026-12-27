@@ -28,7 +28,7 @@ const BANK = { shelf: 1.7, slope: 0.45, reach: 11 }, CHEEK = 0.24; // the turf r
 const FLIGHT = { from: [PITCH, 22.8], to: [PITCH, 22.8 + FOOT], half: [[WIDER, FIRST[0]], [FOOT, SECOND[0]]], line: [[0, 0], [FIRST[1], -FIRST[2] * RISE], [LANDING, -FIRST[2] * RISE], [FOOT, -(FIRST[2] + SECOND[2]) * RISE]] };
 
 // Paths that come over the turf: from inside the edge to where the hill is reached again.
-const WALKS = [[[-17.15, 7.65], [-22, 7.75]], [[26.55, 26.7], [31.2, 29.3]]].map(([from, to]) => ({ from, to, half: [[Infinity, 0.95]] }));
+const WALKS = [[[-17.15, 7.65], [-22, 7.75]], [[26.55, 26.7], [31.2, 29.3]], [[18.9, 3.2], [19.2, -3.2]]].map(([from, to]) => ({ from, to, half: [[Infinity, 0.95]] }));
 
 const POLES = [[-13.4, 17.6], [-7.4, 21.3], [11.1, 21.7], [17.1, 22.6]];
 const PICNIC = [[-12.6, 16.6, 0.9], [-9, 19.4, 0.4], [-5.2, 20.3, 0], [6, 20.3, 0], [9, 20.4, 0], [12, 20.8, -0.1], [15, 21.2, -0.2], [18.2, 21.9, -0.3], [21.2, 22.6, -0.35]], LONG = [[-10, 11], [-7.8, 11], [-5.6, 11]];
@@ -61,11 +61,11 @@ function villa(p, f, drop, ground) {
 function walks(p, f, ground) {
   const deck = { ring: DECK.flat(), y: 0, bank: BANK }, LIFT = 0.07;
   for (const { from: [a0, c0], to: [a1, c1], half: [[, half]] } of WALKS) {
-    const len = Math.hypot(a1 - a0, c1 - c0), ua = (a1 - a0) / len, uc = (c1 - c0) / len, n = Math.ceil(len / 0.4);
+    const len = Math.hypot(a1 - a0, c1 - c0), ua = (a1 - a0) / len, uc = (c1 - c0) / len, n = Math.ceil(len / 0.2);
     const at = (d, o, up = LIFT) => { const a = a0 + ua * d - uc * o, c = c0 + uc * d + ua * o; return [a, deckHeight(deck, a, c, ground(a, c)) + up, c]; };
     for (let i = 0; i < n; i++) {
       const d = (len * i) / n, e = (len * (i + 1)) / n;
-      for (const [o, q] of [[-half, 0], [0, half]]) f.quad(ASPHALT, at(d, o), at(e, o), at(e, q), at(d, q), UP);
+      for (const [o, q] of [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75].map((k) => [k * half, (k + 0.25) * half])) f.quad(ASPHALT, at(d, o), at(e, o), at(e, q), at(d, q), UP);
       for (const s of [-1, 1]) f.quad(ASPHALT, at(d, s * half), at(e, s * half), at(e, s * half, -0.05), at(d, s * half, -0.05), [-uc * s, 0, ua * s]);
     }
   }

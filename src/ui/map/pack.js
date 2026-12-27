@@ -1,5 +1,7 @@
 // Flattens the city layers into typed arrays the map worker can take over without copying.
 // Works in short slices so the ride never stutters while it runs.
+import { inE6, inRealStreets } from '../../core/beyond-edge.js';
+import { dense, mappedLines, shown } from '../../core/land-beyond.js';
 import { roadWidth } from '../../core/road-width.js';
 import { KINDS } from './kinds.js';
 
@@ -9,11 +11,15 @@ const GREEN = new Set(['grass', 'park', 'garden', 'recreation_ground', 'village_
   'allotments', 'pitch', 'golf_course', 'fairway', 'green', 'tee', 'playground']);
 const PLAZA = new Set(['plaza', 'pedestrian']); // and squares of asphalt, marked 8 by pipeline/gronsakstorget_square.py
 const MAIN = new Set(['motorway', 'trunk', 'primary', 'secondary']);
+const HIGHWAYS = 2, SMALL = 9, HEDGE = 11, BED = 12; // places in the `widths` of the land beyond: before the first the motorways, up to 4 the main streets, from SMALL on lanes and paths
 const PATHS = new Set(['footway', 'path', 'steps', 'bridleway', 'track']);
 
 /** Returns { xz, ringAt, shapeAt, kind, width, names, nameOf }: names[nameOf[i]] is shape i's street name (0 = none),
- * shape i owns rings shapeAt[i]..shapeAt[i+1], ring r owns xz[ringAt[r]..ringAt[r+1]]. */
-export async function packCity({ segments, water, landuse, buildings }) {
+ * shape i owns rings shapeAt[i]..shapeAt[i+1], ring r owns xz[ringAt[r]..ringAt[r+1]].
+ * woods: as in trees.json. Of what lies beyond the old edge, each may be missing: farHouses, tracks and ponds as in far-houses.json, beyond-rails.json and far-parks.json; land: see core/land-beyond.js.
+ * lanes: the streets of that land one can ride to, as [x, z, x, z, ...] in m and their width.
+ * reach: how far the map goes, see reachOf(). */
+export async function packCity({ segments, water, landuse, buildings, woods = [], farHouses = [], tracks = [], ponds = [], land = null }) {
   let xz = new Float32Array(1 << 19), n = 0;
   const ringAt = [0], shapeAt = [0], kind = [], width = [], names = [''], nameOf = [];
   const nameIds = new Map();
@@ -46,13 +52,26 @@ export async function packCity({ segments, water, landuse, buildings }) {
     }
   }
 
+  await each(woods, (w) => shape(K.green, w.r));
   await each(landuse, (l) => {
     if (GREEN.has(l.c)) shape(K.green, l.r); else if (PLAZA.has(l.c) || l.yard === 8) shape(K.plaza, l.r);
   });
   await each(water, (w) => {
     if (w.r) shape(K.water, w.r); else if (w.l?.length) shape(K.stream, [w.l], 2);
   });
+  await each(ponds, ([, ...rings]) => shape(K.water, rings));
   await each(buildings, (b) => shape(K.building, b.r));
+  await each(farHouses, (b) => shape(K.building, b.r));
+  const lanes = [];
+  // Outside the strips that have the real ones: a line of points in metres, without a name.
+  if (land) await each([...mappedLines(land)], ([, place, line]) => {
+    if (place === HEDGE || place === BED) return;
+    const k = place < 4 ? K.main : place < SMALL ? K.road : K.path;
+    for (const part of shown(dense(line, STEP), place < HIGHWAYS ? inE6 : inRealStreets)) {
+      shape(k, [part.flatMap(([x, z]) => [x * 10, -z * 10])], land.widths[place]);
+      if (place >= HIGHWAYS) lanes.push({ xz: Float32Array.from(part.flat()), width: land.widths[place] });
+    }
+  });
   await each(segments, (s) => {
     if (s.tu) return; // tunnels
     if (s.t === 'rail' && s.lv < 0) return; // Västlänken and other rail tunnels
@@ -61,8 +80,53 @@ export async function packCity({ segments, water, landuse, buildings }) {
     const k = s.c === 'cycleway' ? K.cycleway : PATHS.has(s.c) || s.c === 'service' ? K.path : MAIN.has(s.c) ? K.main : K.road;
     shape(k, [s.p], roadWidth(s), s.n);
   });
+  await each(tracks, (r) => shape(K.rail, [r.p], 1.6));
   return {
     xz: xz.slice(0, n), ringAt: Uint32Array.from(ringAt), shapeAt: Uint32Array.from(shapeAt),
     kind: Uint8Array.from(kind), width: Float32Array.from(width), names, nameOf: Uint16Array.from(nameOf),
+    lanes,
+    ground: land && { x0: land.x0, z0: land.z0, pixel: land.pixel, width: land.width, height: land.height, ground: land.ground },
+    reach: reachOf([...buildings, ...farHouses].map((b) => b.r[0]), segments.filter((s) => s.t === 'road').map((s) => s.p), land),
   };
+}
+
+const STEP = 40; // m between the points of a street at which is asked whether it lies in a strip
+
+/** How many squares it is from here to the nearest real house or street. */
+export function emptiness({ x0, z0, cell, cols, rows, far }, x, z) {
+  const c = Math.floor((x - x0) / cell), r = Math.floor((z - z0) / cell);
+  return c < 0 || r < 0 || c >= cols || r >= rows ? RIM : far[r * cols + c];
+}
+
+const CELL = 100, RIM = 8; // m; cells kept round the last house, which is also the largest distance noted
+/** Where real houses and streets stand: { x0, z0, cell, cols, rows, far: for every square of `cell` m how many squares it is to the nearest one with a house or street, up to RIM }. */
+function reachOf(houses, streets, land) {
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  const squares = new Set(), at = (v) => Math.floor(v / 10 / CELL);
+  for (const flat of [...houses, ...streets]) for (let i = 0; i < flat.length; i += 2) {
+    const c = at(flat[i]), r = at(-flat[i + 1]);
+    squares.add((c + 4096) * 8192 + r + 4096);
+    if (c < x0) x0 = c; if (c > x1) x1 = c;
+    if (r < z0) z0 = r; if (r > z1) z1 = r;
+  }
+  if (!squares.size) return null;
+  x0 -= RIM; z0 -= RIM;
+  const cols = x1 - x0 + RIM + 1, rows = z1 - z0 + RIM + 1, far = new Float32Array(cols * rows).fill(RIM);
+  for (const s of squares) far[((s % 8192) - 4096 - z0) * cols + Math.floor(s / 8192) - 4096 - x0] = 0;
+  // Two sweeps, each square from the neighbours already done.
+  const from = (i, j, by) => { if (far[j] + by < far[i]) far[i] = far[j] + by; };
+  for (let r = 1; r < rows; r++) for (let c = 1; c < cols - 1; c++) {
+    const i = r * cols + c;
+    from(i, i - 1, 1); from(i, i - cols, 1); from(i, i - cols - 1, Math.SQRT2); from(i, i - cols + 1, Math.SQRT2);
+  }
+  for (let r = rows - 2; r >= 0; r--) for (let c = cols - 2; c > 0; c--) {
+    const i = r * cols + c;
+    from(i, i + 1, 1); from(i, i + cols, 1); from(i, i + cols + 1, Math.SQRT2); from(i, i + cols - 1, Math.SQRT2);
+  }
+  // Nor does it go on where the picture of the ground ends.
+  if (land) for (let r = 0, i = 0; r < rows; r++) for (let c = 0; c < cols; c++, i++) {
+    const x = (x0 + c + 0.5) * CELL, z = (z0 + r + 0.5) * CELL, inside = Math.min(x - land.x0, z - land.z0, land.x0 + land.width * land.pixel - x, land.z0 + land.height * land.pixel - z) / CELL;
+    far[i] = Math.max(far[i], RIM - 1 - 1.5 * inside);
+  }
+  return { x0: x0 * CELL, z0: z0 * CELL, cell: CELL, cols, rows, far };
 }

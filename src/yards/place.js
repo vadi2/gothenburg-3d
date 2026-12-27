@@ -25,7 +25,10 @@ import { placePlanters } from './planters.js';
 import { placePark } from './park.js';
 import { doorSpot, placeShopPaths, slabDepth } from './shop-paths.js';
 import { placeThickets } from './thicket.js';
-import { placeGardenBushes } from './garden-bushes.js';
+import { placeGardenBushes, STEMS } from './garden-bushes.js';
+import { far as farLists } from './far.js';
+import { PLOT_ROWS, plotRing } from './kortedala-allotments.js';
+import { PLOT_ROWS as JARNBROTT_ROWS } from './jarnbrott-allotments.js';
 import { placeCourtPlants } from './court-plants.js';
 import { placeCourtRows } from './court-rows.js';
 import { placeAllotments } from './allotments.js';
@@ -35,6 +38,8 @@ import { FLATS_ROWS } from './motorway-flats-gardens.js';
 import { YARD_TABLES } from './anggarden-yards.js';
 import { PAVILION_ROWS } from './pavilion-garden.js';
 import { PLACE_ROWS } from './harlanda-places.js';
+import { HUSEN_HEDGES } from './kvibergshusen-yards.js';
+import { TRAM_HEDGES } from './kviberg-tram-yards.js';
 import { ROW_BOARDS, ROW_HEDGES, ROW_TABLES } from './harlanda-rows.js';
 import { layersOf } from '../core/spare-time.js';
 import { DEEPEST, nearKerb } from '../core/near-kerb.js';
@@ -55,6 +60,7 @@ const STREET = 18;        // m to look for a wide street
 const PLOT = 15;          // m; at most one bed on the lawn in each square of this size
 const BEHIND = 0.85, BESIDE = 1.1, EDGE = 3; // m from parking bays to the middle of the hedge; how much further out the edge of the asphalt may lie
 const HOGSBO_SOUTH = [-4000, 4200, -1480, 4860], WAY_IN = 5; // [x0, z0, x1, z1]: here also the hedges along paths and parking bays leave a gap before a door, up to so many metres from it
+const TRAMPOLINE = 1.8;   // m, half as wide as one: gardens.js
 const LONGEST = 12;       // m, of one row: the ground bends
 const MARKET = [-2395, 3945, -2275, 4065]; // Axel Dahlströms torg: a square with shops, no beds of a yard. [x0, z0, x1, z1]
 
@@ -193,7 +199,7 @@ export function* placeRows(ctx) {
     const road = anyRoad(x, z, 5), hit = post(x, z, 0.25);
     return !ctx.blockedAt(x, z) && !(road && road.dist < (road.seg.width || 2) / 2 + 0.4) && !hit && !doors.at(x, z).some((d) => Math.hypot(d[0] - x, d[1] - z) < DOOR);
   };
-  for (const [i, [x, z, dx, dz, len, high, kind = high ? 'hedge' : 'shrubs']] of [...GARDEN_ROWS, ...ROW_HEDGES, ...PLACE_ROWS, ...FLATS_ROWS, ...PAVILION_ROWS].entries()) {
+  for (const [i, [x, z, dx, dz, len, high, kind = high ? 'hedge' : 'shrubs']] of [...GARDEN_ROWS, ...ROW_HEDGES, ...PLACE_ROWS, ...FLATS_ROWS, ...PAVILION_ROWS, ...TRAM_HEDGES, ...HUSEN_HEDGES].entries()) {
     const steps = Math.max(4, Math.ceil(len / 0.3)), at = (k) => (k / steps - 0.5) * len;
     let from = 0, best = [0, 0];
     for (let k = 0; k <= steps; k++) {
@@ -224,16 +230,21 @@ export function* placeRows(ctx) {
     crowded, surveyed, add, skip: (x, z) => others(x, z) && !drives.read(x, z) && !(z < OTHERS[0][3] && surveyed(x, z)),
     far: TOWN, paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z), free: (x, z) => free(x, z, 0.6, 0, true),
   });
-  yield* openGates(plots.villas, rows, taken, doors, spot);
+  yield* openGates(plots.villas, rows, taken, doors, spot, ctx.blockedAt);
   const trunk = (x, z, r) => trees.near(x, z, r).some((t) => Math.hypot(t.x - x, t.z - z) < r);
-  const graves = new Grid(40); // a garden ends at the wall of a cemetery
+  const graves = new Grid(40); // a garden ends at the wall of a cemetery, and at the allotments that gardens.js digs later
   for (const l of data.landuse.landuse) if (l.c === 'cemetery' || l.c === 'grave_yard') { const r = flatToXZArray(l.r[0]), b = ringBounds(r); graves.insert(r, b.minx, b.minz, b.maxx, b.maxz); }
+  for (const row of [...PLOT_ROWS, ...JARNBROTT_ROWS, ...farLists('PLOTS')]) { const r = Float64Array.from(plotRing(row).flat()), b = ringBounds(r); graves.insert(r, b.minx, b.minz, b.maxx, b.maxz); }
   const garden = (x, z) => lawn(x, z) && !graves.at(x, z).some((r) => pointInRing(x, z, r));
   const gardens = yield* placeGardens(ctx, plots, { along, add, crowded, hedged, free, rows, lawn: garden, trunk, occupy });
   gardens.path.push(...shopSlabs);
   yield* placeRowGardens(ctx, { crowded, free }, gardens);
   for (const [x, z, rot] of [...ROW_TABLES, ...YARD_TABLES]) if (!ctx.blockedAt(x, z) && !hedged(x, z, 1.4, true)) gardens.table.push({ x, z, rot, luck: hash(x, z, 6) });
   yield* placeGardenBushes(ctx, data['garden-bushes'].bushes, { free, lawn, crowded, trunk, doors, add });
+  // Small bushes fit between the spots that a trampoline takes: there it goes, being invented.
+  const grown = new Grid(8);
+  for (const r of rows) if (r.kind === 'bush') grown.insert(r, r.x, r.z, r.x, r.z);
+  gardens.trampoline = gardens.trampoline.filter(({ x, z }) => !grown.near(x, z, TRAMPOLINE + 1.5).some((b) => Math.hypot(b.x - x, b.z - z) < TRAMPOLINE + b.wide * STEMS));
 
   count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments }, gardens, {
     free, crowded, hedged, add, skip: others, lawn, occupy,
@@ -329,9 +340,10 @@ export function* placeRows(ctx) {
       const x = (i + 0.2 + 0.6 * hash(i, j, 8)) * PLOT, z = (j + 0.2 + 0.6 * hash(i, j, 9)) * PLOT, a = 3.1416 * hash(i, j, 10), dx = Math.sin(a), dz = Math.cos(a);
       const len = 3 + 4 * hash(i, j, 11), lines = hash(i, j, 12) < 0.6 ? [-0.5, 0.5] : [-1, 0, 1];
       let open = true;
+      // The spots are up to 2.1 m apart: a trunk is looked for as far as the middle between four of them.
       for (let m = -len / 2 - 0.6; open && m <= len / 2 + 0.6; m += 1.2) for (const o of [lines[0] - 1, 0, 1 - lines[0]]) {
         const px = x + dx * m - dz * o * 1.05, pz = z + dz * m + dx * o * 1.05;
-        if (!free(px, pz, 1.8) || crowded(px, pz, 2.5) || [0, 1, 2, 3, 4, 5].some((k) => ctx.blockedAt(px + 3 * Math.cos(k * 1.047), pz + 3 * Math.sin(k * 1.047)))) { open = false; break; }
+        if (!free(px, pz, 1.8) || trunk(px, pz, 1.3) || crowded(px, pz, 2.5) || [0, 1, 2, 3, 4, 5].some((k) => ctx.blockedAt(px + 3 * Math.cos(k * 1.047), pz + 3 * Math.sin(k * 1.047)))) { open = false; break; }
       }
       if (open && hash(i, j, 15) < 0.32) { // two to four large bushes instead
         const many = Math.max(2, Math.round(len / 1.8)), luck = hash(i, j, 13);

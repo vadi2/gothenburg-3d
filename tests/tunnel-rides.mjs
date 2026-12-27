@@ -26,6 +26,14 @@ try {
       if (c && c.kind !== 'cutting' && c.kind !== 'tram') { blocked.push(`${c.kind} ${x.toFixed(0)} ${z.toFixed(0)}`); break; }
     }
 
+    // Streets and paths under a road: no wall of theirs stands on the way, not even a post beside the middle, neither inside nor on the ways up.
+    const posts = [];
+    for (const { pts, hw, path, street } of ctx.trenches.runs) if (path || street) for (let i = 0; i + 1 < pts.length; i++) for (const t of [0.1, 0.5, 0.9]) for (const o of [-0.4, 0, 0.4]) {
+      const p = pts[i], q = pts[i + 1], mix = (k) => p[k] + (q[k] - p[k]) * t, off = o * Math.min(hw, mix('hw')), x = mix('x') + mix('nx') * off, z = mix('z') + mix('nz') * off;
+      position.set(x, mix('y') + 0.2, z);
+      if (ctx.blockedAt(x, z)?.kind === 'cutting') posts.push(`${x.toFixed(1)} ${z.toFixed(1)}`);
+    }
+
     // Looking down from as high as one can, in the middle of each tunnel: the camera stays below its ceiling.
     const looks = { n: 0, out: [] };
     for (const { pts } of tubes) {
@@ -85,8 +93,9 @@ try {
       position.set(x, y, z);
     }
     for (const { t, was } of used) Object.assign(t, was);
-    return { houses, tubes: tubes.length, blocked, looks, rides, trams };
+    return { houses, tubes: tubes.length, blocked, posts, looks, rides, trams };
   });
+  check('nor does a wall of their own stand in the way of a path or street below a road', !r.posts.length, r.posts.slice(0, 12).join(', ') || 'none');
   check('no house above stops the bike in a tunnel', r.tubes > 30 && !r.blocked.length, `${r.blocked.length} of ${r.tubes}${r.blocked.length ? `: ${r.blocked.slice(0, 10).join(', ')}` : ''}`);
   check('the houses are there for everybody else', r.houses > 120, `${r.houses} points of the tunnels lie below one, at least 120`); // 200, and 48 when a rider far off opened them
   const least = Math.min(...r.rides.map((q) => q.far)), up = Math.max(...r.rides.map((q) => q.up)), high = Math.max(...r.rides.map((q) => q.high));

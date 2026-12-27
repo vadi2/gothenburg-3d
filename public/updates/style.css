@@ -54,6 +54,10 @@ time { color: var(--dim); }
 .after .tag { background: var(--accent); color: #16222d; }
 .place { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 12px; align-items: baseline; }
 .place small { font-size: 14px; color: var(--dim); }
+.visit { display: flex; align-items: center; width: fit-content; min-height: 44px; margin: -14px 0 24px; }
+a.visit { padding: 0 18px; border-radius: 22px; background: var(--accent); color: #16222d; font-weight: 650; text-decoration: none; }
+a.visit:hover { text-decoration: underline; text-underline-offset: 3px; }
+p.visit { min-height: 0; color: var(--dim); font-size: 14px; }
 .pair.lost { cursor: default; }
 .pair.lost img { display: none; }
 .pair.lost .place::after { content: "This picture did not load."; color: var(--dim); }

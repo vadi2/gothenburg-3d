@@ -95,7 +95,7 @@ export function terraceWall(THREE, far = false) {
 
 /** A plain wall of concrete or render under a flat cap, one metre high: for walls too high for stoneWall(). */
 export function plainWall(THREE) {
-  const parts = [[without(box(THREE, 0.24, 1.2, 1, 0, 0.34, 0), ['y', 'z']), '#ffffff'], [without(box(THREE, 0.32, 0.06, 1, 0, 0.97, 0), ['z']), '#dcdcdc']];
+  const parts = [[without(box(THREE, 0.24, 1.2, 1, 0, 0.34, 0), ['y']), '#ffffff'], [box(THREE, 0.32, 0.06, 1, 0, 0.97, 0), '#dcdcdc']];
   return pieces(THREE, model(THREE, parts), parts, () => PLAIN);
 }
 

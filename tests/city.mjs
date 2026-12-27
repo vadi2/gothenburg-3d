@@ -12,6 +12,7 @@
 //   ballast - missing between two tracks, or lying on a road, a bank or a sunken track, at one of twelve known places
 //   onBridges, inStreets - a tram track lies in ballast, asphalt or grass where the aerial photo shows another of them, at known places
 //   paving  - the asphalt of a tram track ends in a step beside the street, at one of three known places
+//   lakes   - one of four lakes beyond the city's streets lets the bike in, or shuts it out of its island
 // Build first (npm run build). Usage: node tests/city.mjs [outDir]. Writes city-report.json.
 // run-all: 133 s
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -160,7 +161,9 @@ try {
     ];
     // Paving comes up to the rails gently: 1.85 m beside the middle of the track it has half its height, where a steep edge has come down to the street already.
     const paving = [[-561.3, 826.2], [-1790.5, -1512.5], [-3232.2, 1924.2]].map(([x, z]) => [x, z, +bedAt(x, z).toFixed(3)]).filter(([, , y]) => !(y > 0.03 && y < 0.16));
-    return { gone, keptMB: +(bytes / 1e6).toFixed(1), ballast, onBridges, inStreets, paving };
+    const shut = ([x, z]) => window.__game.ctx.blockedAt(x, z)?.kind === 'water';
+    const lakes = [...[[4566, 2559], [4922, -60], [4688, 5336], [4048, 3976]].filter((p) => !shut(p)), ...[[4438, 2753], [-963, 4296], [5899, 2787], [3894, 3857]].filter(shut)];
+    return { gone, keptMB: +(bytes / 1e6).toFixed(1), ballast, onBridges, inStreets, paving, lakes };
   }));
   await cdp.detach();
 
@@ -179,6 +182,7 @@ try {
     onBridges: r.onBridges.length > 0,
     inStreets: r.inStreets.length > 0,
     paving: r.paving.length > 0,
+    lakes: r.lakes.length > 0,
   };
   const report = { failed: Object.keys(failures).filter((k) => failures[k]), pageErrors, ...r };
   writeFileSync(`${out}/city-report.json`, JSON.stringify(report, null, 1));

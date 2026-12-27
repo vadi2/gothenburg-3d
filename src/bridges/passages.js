@@ -7,11 +7,15 @@ const TRAM_ROOM = 3.4;   // the same for a tram or train
 const SOLID = 2.5;       // m of height below which a deck is solid
 const STEP = 0.5;        // m between the places looked at along a way
 
+// Ramps filled between walls however high they stand, x0, z0, x1, z1: Hisingsbron's in Nordstan, up to the street that passes under it (the city's laser scan).
+const FILLED = [[204, -348, 246, -254]];
+const isFilled = (p) => FILLED.some(([x0, z0, x1, z1]) => p.x > x0 && p.x < x1 && p.z > z0 && p.z < z1);
+
 /** Is the deck solid from a to the next sample, b? */
-export const isSolid = (a, b) => !(a.wet || b.wet || a.piece?.open || Math.min(a.h, b.h) >= SOLID);
+export const isSolid = (a, b) => (isFilled(a) && isFilled(b)) || !(a.wet || b.wet || a.piece?.open || Math.min(a.h, b.h) >= SOLID);
 
 /** Does this way run on the ground, where decks may pass above it? */
-export const onGround = (s, owned) => !s.tu && !owned.has(s) && (s.t === 'road' || (s.t === 'rail' && s.c !== 'unknown' && !s.br));
+export const onGround = (s, owned) => !s.tu && !s.onTracks && !owned.has(s) && (s.t === 'road' || (s.t === 'rail' && s.c !== 'unknown' && !s.br));
 /** Room that it needs, m from the ground to the top of the deck. */
 export const roomFor = (s) => (s.t === 'rail' ? TRAM_ROOM : ROOM);
 

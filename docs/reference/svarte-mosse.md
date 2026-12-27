@@ -10,7 +10,7 @@ What is written about the area: the city's "PM Kulturmiljö Biskopsgården" of 8
 | --- | --- |
 | Eight closed yards (-4520.7,-2343.5 to -4557.6,-1927) | 1957 and 1958; dark red brick, four floors all the way round, one low hipped roof of dark grey sheet, white balconies on every front to the south and the east, towards the yard or away from it; large green yards with trees and bare rock |
 | Water tower (-4728.3,-1781.9) | a drum about 27 m wide on twelve blue fins round a pale shaft; silvery sheet above, a rail and masts on the flat grey roof |
-| Solvädersbyn (-4640,-1700) | 58 rows of two or three homes, some four, upright boards in white, pale yellow and pale blue, white corners; steep roofs of brown tiles; for each home a small gable on both sides of the ridge, and a shed with a ridged roof in the garden by the lane |
+| Solvädersbyn (-4640,-1700) | 58 rows of two or three homes, some four, upright boards in white, pale yellow and pale blue, white corners; steep roofs of grey-brown tiles; for each home a small gable on both sides of the ridge, and a shed with a ridged roof in the garden by the lane |
 | Garages (-4677,-2474.7 and round it) | ridged roofs of grey sheet in the north; by the pond (-4790,-2130) of orange tiles |
 | Seven rows of two floors (-4587,-1553 and round it) | flat, blue-grey roofs with an edge of paler sheet |
 | Slab in the north (-4636.3,-2528.2) | low ridged roof of grey-green sheet, white |
@@ -20,9 +20,22 @@ What is written about the area: the city's "PM Kulturmiljö Biskopsgården" of 8
 - 117 garden sheds, most 3 by 4.3 m, with their measured eaves (3.0 m). They touch the walls in the survey; here they stand 0.15 m off. Left out: open roofs between two sheds, over the front doors.
 - 97 houses that Overture has 0.4 to 3 m beside their place, most of them 1 to 2 m too far south: each is shifted to where it fits the survey best, small ones then a little on, clear of their neighbours.
 
+**On the roofs of the yards** (`src/buildings/districts/svarte-mosse-tops.js`, 27 December), read off the photo of 2025 wing by wing: solar panels along the eaves of every southern and eastern wing, on five yards
+also beside the ridge or towards the yard; 106 white hoods 3.3 m long beside the ridge of six yards; two small ones in each corner of three yards, a little house of pale sheet in those of two others.
+How the roof slopes: the edges of roof and ridge in the photos of 2021 and 2025, which lean opposite ways, put the ridge only 1.2 to 1.7 m above the eaves; the outer slope is a little steeper in its lowest 3 m, which is not drawn.
+
+## Between the houses
+
+- **Walks and lanes** (`pipeline/svarte_mosse_ground.py` writes `src/yards/far/svarte-mosse-ground.js`): the lines are OpenStreetMap's, 126 paths, 47 footways and 48 service ways among them, the widths the photo's: 3.4 m for the walk that runs round a yard, 2 to 2.2 m for the others, 4.6 m for a lane with cars. Where a strip of less than 3 m stayed green between a car park and a lane, it is asphalt too, as in the photo. OpenStreetMap's lines lay up to 4 m beside the photo, on fences and walls: they are moved off the lines they run along, and at five places first to the right side of them (`ASIDE`).
+- **What one plays on** (`src/yards/far/svarte-mosse-play.js`): pits of sand, slabs, rubber and pink gravel in all eight yards, by three nurseries and at three places in Solvädersbyn, traced to half a metre. Asphalt round the red court for basketball and the green pitch in the middle of the estate (-4617,-2137); the courts themselves are in `pipeline/far_pitches.py`.
+- **The school** (-4460,-2110), traced on the photo of 2025: asphalt between and round its houses (`pipeline/asphalt_yards.py`, three yards), and on it a small ball court of turf, earth and gravel to climb on, a terrace of planks, rubber in blue and orange
+  and squares for king (`src/yards/mosse-school-yard.js`). Its roofs are dark grey sheet, that of the hall bluer (`biskopsgarden.js`); in the photo each has a very low ridge, here they are flat. The green roof of the passage between two of the houses is not drawn.
+- **Walls, fences and hedges** are the city's survey (`pipeline/plot_edges.py`, "Norra Biskopsgården, by Svarte mosse"): round nearly every garden of Solvädersbyn, along the ground floors outside the yards, round the nurseries. The survey says only "fence": here steel mesh by the flats and round the ball courts, boards round the gardens and where one touches a house.
+
 ## Not known
 
 - Which row has which colour: the photo in the report shows the mix, not every house. The colours of the sheds are a guess.
 - The walls of the seven flat rows, the nurseries and the slab: no photo from the street.
-- Not drawn: solar cells on most southern slopes of the yards, the small hatch houses on the corners of four of their roofs, the fenced patios before the ground floors.
-- `beyond_edge_streets.py` and `beyond_edge_green.py` have not run here: walks and lawns are still those of the coarse map.
+- Not drawn: the green keys of the court for basketball, the fenced patios before the ground floors.
+- Which sort each thing on the playgrounds is: read off its shadow. What the walks are made of: grey and pinkish in the photo, asphalt here.
+- `beyond_edge_streets.py` and `beyond_edge_green.py` have not run here: the streets with a name and the woods are still those of the coarse map.

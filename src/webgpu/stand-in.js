@@ -28,7 +28,7 @@ export async function createStandIn(THREE, canvas, game) {
   device.lost.then((why) => {
     if (why.reason === 'destroyed') return;
     console.error('[webgpu] the graphics card was lost:', why.message);
-    if (attempt(() => sessionStorage.setItem(LOST, lost + 1) ?? true)) { attempt(() => remember(game())); location.reload(); } else tell(t('The graphics card stopped answering. Load the page again to go on.'));
+    if (attempt(() => sessionStorage.setItem(LOST, lost + 1) ?? true)) { attempt(() => remember(game(), window.__game.ready)); location.reload(); } else tell(t('The graphics card stopped answering. Load the page again to go on.'));
   });
   const told = new Set();
   device.onuncapturederror = ({ error }) => { const text = error.message.split('\n')[0]; if (!told.has(text) && told.size < 20) { told.add(text); console.error('[webgpu]', error.message); } };

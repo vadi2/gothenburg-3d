@@ -33,6 +33,14 @@ for (const ring of [square, [0, 0, 0, 10, 10, 10, 10, 0]]) { // both ways round
   }
 }
 
+// A terrace without a bank: over its steps and its ramp one comes up without a jump, beside them the ground is what it was.
+{
+  const deck = { ring: square, y: 1, flight: { from: [10, 5], to: [12, 5], half: [[2, 1]], line: [[0, 0], [2, -1]] }, ramps: [{ from: [5, 10], to: [5, 18], half: [[8, 1]], line: [[0, 0], [8, -1]] }] }, at = (x, z) => deckHeight(deck, x, z, 0);
+  assert.deepEqual([at(9, 5), at(11, 5), at(11, 7), at(5, 14), at(8, 14)], [1, 0.5, 0, 0.5, 0], 'steps and ramp lead down from it');
+  deck.ramps.push({ from: [10, 5], to: [14, 5], half: [[4, 1]], line: [[0, 0], [4, -1]] });
+  assert.equal(at(12, 5), 0.5, 'where two ways cross, the higher one counts');
+}
+
 // Björngårdsvillan on the real hill: its turf meets the ground, and its steps are level from side to side.
 const [villa] = (await import('../src/features/landmarks/bjorngardsvillan.js')).default, [x0, z0] = villa.origin, world = (a, c) => [x0 + c, z0 - a]; // it looks east
 assert.equal(villa.heading, 90);

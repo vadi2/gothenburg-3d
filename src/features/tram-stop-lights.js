@@ -105,20 +105,20 @@ function underRoof(ctx, { at, col }, roof) {
       for (const a of leftwards === !!down ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { at.push(q[a][0], q[a][1], q[a][2]); col.push(...WARM.map((v) => v * q[a][3])); }
     }
   };
-  const top = (x, z, s, o) => ceiling(x, z, o / (W / 2));
+  const top = (x, z, s, o) => ceiling(x, z, o / (W / 2)), floor = (x, z) => ctx.heightAt(x, z, roof.high ? Infinity : undefined);
   for (const t of tubes) sheet(t - long / 2, -0.05, t + long / 2, 0.05, 1, 1, (x, z, s) => top(x, z, s, 0) - 0.09, () => 1, true);
   const k = Math.ceil(L), a = L / 2, b = W / 2;
   sheet(-a, -b, a, b, k, 8, (x, z, s, o) => top(x, z, s, o) - 0.045, (s, o) => 0.06 + 0.22 * from(s, o, 1.3), true);
   if (roof.ceiling) sheet(-a, -b, a, b, k, 8, (x, z, s, o) => top(x, z, s, o) + 0.045, (s, o) => 0.05 + 0.1 * from(s, o, 1.3), false); // the milky sheet lets some through
   sheet(-a - SPILL, -b - SPILL, a + SPILL, b + SPILL, Math.ceil(L + 2 * SPILL), Math.ceil(W + 2 * SPILL),
-    (x, z) => ctx.heightAt(x, z) + lift(ctx, x, z), (s, o) => 0.16 * from(s, o, b + SPILL), false);
+    (x, z) => { const y = floor(x, z); return y + lift(ctx, x, z, roof.high ? y : undefined); }, (s, o) => 0.16 * from(s, o, b + SPILL), false);
   return tubes.map((t) => place(t, 0));
 }
 
 /** How far above the ground light at x,z must lie to clear what it shines on, there and close by. Lower things look washed out by it. */
-function lift(ctx, x, z) {
+function lift(ctx, x, z, y) {
   let up = LAWN;
-  for (const [i, j] of [[0, 0], [BESIDE, 0], [-BESIDE, 0], [0, BESIDE], [0, -BESIDE]]) up = Math.max(up, ctx.platformAt(x + i, z + j) + SKIM);
+  for (const [i, j] of [[0, 0], [BESIDE, 0], [-BESIDE, 0], [0, BESIDE], [0, -BESIDE]]) up = Math.max(up, ctx.platformAt(x + i, z + j, y) + SKIM);
   ctx.nearestRoad(x, z, 14, (road) => { // looks at all of them and picks none
     if (road.level < 0) return false;
     const off = (r) => { const { xz } = road; for (let i = 0; i + 3 < xz.length; i += 2) if (distSqToSegment(x, z, xz[i], xz[i + 1], xz[i + 2], xz[i + 3]) < r * r) return true; return false; };

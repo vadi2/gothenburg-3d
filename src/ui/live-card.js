@@ -27,6 +27,8 @@ export function createLiveCard() {
   root.append(badge, card);
   document.body.append(root);
   keepToItself(root);
+  // On a phone the badge and the hint about dragging stand clear of the menu, whose words may take two lines.
+  new ResizeObserver(([menu]) => document.documentElement.style.setProperty('--menu', `${menu.target.offsetHeight}px`)).observe(document.getElementById('hud-menu'));
 
   let open = false, mode = null, closed = false, busy = false;
   const rows = new Map(); // id -> li, as they stand in the list

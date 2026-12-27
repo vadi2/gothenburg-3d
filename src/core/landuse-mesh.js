@@ -12,7 +12,7 @@ export const COLORS = {
   plaza: '#b3aa98', pedestrian: '#b3aa98', bunker: '#d8cba0', sand: '#b5a27c',
   gravel: '#e8c9ac', // yards; street-surfaces.js and roads.js know them by a red over 0.75; 0.95 is GARDEN_RED; blue 0.2 is grey gravel, pipeline/gravel_tone.py
   bare: '#f5c9ac', // crushed stone of building sites and cleared land, pipeline/building_sites.py: red 0.91, blue over 0.3 where it is reddish, 0.1 between railway tracks (pipeline/rail_yards.py)
-  court: '#f8c9ac', // the ground of courtyards, pipeline/inner_yards.py: red 0.88 for gravel, 1 for setts, blue for how these run
+  court: '#f8c9ac', // the ground of courtyards, pipeline/inner_yards.py: red 0.88 for gravel, 1 for setts, 0.86 for asphalt (pipeline/shaded_yards.py), blue for how these run
 };
 
 /** Red of pink-grey gravel, as in Trädgårdsföreningen: crushedYard() in street-surfaces.js. */
@@ -31,7 +31,7 @@ export function landuseMesh(landuse) {
     if (laid) {
       const ring = flatToXZArray(l.r[0]);
       c.b = squareBlue(ring);
-      c.r = !court ? squareRed(ring, c.r) : l.yard === 2 ? 1 : 0.88;
+      c.r = !court ? squareRed(ring, c.r) : l.yard === 2 ? 1 : l.yard === 10 ? 0.86 : 0.88;
     }
     if (l.c === 'bare') c.b = l.yard === 24 ? 0.1 : l.yard === 5 ? 0.2 : 0.41;
     if (l.c === 'gravel' && l.yard === 9) c.b = 0.2;

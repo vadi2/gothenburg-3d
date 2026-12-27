@@ -1,9 +1,13 @@
-// Lorries, and trailers without one, that wait on Masthuggskajen for the ferry, and what stands on the depots (src/traffic/depots.js): where the city's aerial photo of 2025 has them.
+// Lorries, and trailers without one, that wait on Masthuggskajen for the ferry, and what stands on the depots (src/traffic/depots.js, bus-depots-north.js, TRAILERS and LORRIES in src/yards/far/): where the city's aerial photo of 2025 has them.
 // Placed by the generator given to ctx.parking; src/traffic/parked.js draws them with its own cars and makes them solid.
 import { surface } from '../bike/ground.js';
 import { rng } from '../core/geo.js';
 import { fillBays } from '../traffic/car-park.js';
+import { NORTHERN_BUSES } from '../traffic/bus-depots-north.js';
 import * as DEPOTS from '../traffic/depots.js';
+import { LORRIES as CRANE_LORRIES, VANS as CRANE_VANS } from '../yards/brunnsbo-crane-yard.js';
+import { far, YARD } from '../yards/far.js';
+import * as RAILWAY from '../yards/railway-works-north.js';
 import { COUPLED } from './cars/trailer.js';
 
 const WHITE = '#e2e3e1', GREY = '#8f9598', YELLOW = '#d3a62c', SAND = '#cfc6b2', RED = '#8e1b1f', BLUE = '#1f3f6e', GREEN = '#24443f';
@@ -20,6 +24,7 @@ const TRAILERS = [[-1586, 685, -1575.5, 679, '#2b6fae'], [-1541.5, 678, -1530, 6
 const LIFT = 0.08, ASPHALT = 0.055; // m: what parked.js adds to y; how far the quay between the lanes lies above ctx.heightAt
 
 const TRAIN = { lorry: 7, trailer: -5.15 }; // m: how far their middles lie before that of a lorry with a trailer
+const noName = (i) => 0.0135 + i / 61.7; // as `looks`: the i-th van without a firm's name on its sides (cars/liveries.js), each with its own number plate
 const CAR = [4.9, 2.6], VAN = [6.2, 2.7]; // m: how much room they have
 
 export default {
@@ -38,13 +43,17 @@ export default {
       const groups = [
         ...LORRIES.map((at) => lorry(at, ASPHALT)), ...TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4], { asphalt: ASPHALT })]),
         ...DEPOTS.LORRIES.map((at) => lorry(at)), ...DEPOTS.TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4])]), ...DEPOTS.BUSES.map((at) => [stand('bus', at, 0, at[4])]),
+        ...RAILWAY.LORRIES.map((at) => lorry(at)), ...RAILWAY.TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4])]), ...RAILWAY.BUSES.map((at) => [stand('bus', at, 0, at[4])]),
+        ...CRANE_LORRIES.map((at) => [{ ...stand('lorry', at, 0, at[4]), always: true }]), ...CRANE_VANS.map((at, i) => [{ ...stand('van', at, 0, at[4]), looks: noName(i) }]),
+        ...far('LORRIES').map((at) => lorry(at, YARD)), ...far('TRAILERS').map((at) => [stand('trailerAlone', at, 0, at[4], { asphalt: YARD })]),
+        ...NORTHERN_BUSES.map((at) => [stand('bus', at, 0, at[4], { asphalt: YARD })]),
         ...DEPOTS.ROAD_TRAINS.map((at) => [stand('lorry', at, TRAIN.lorry, at[4], { farPaint: box }), stand('trailerAlone', at, TRAIN.trailer, at[5])]),
       ];
       const bays = (list, [long, wide]) => list.flatMap(([[ax, az], at]) => at.map(([x, z]) => ({ x, z, ax, az, long, wide, painted: true }))), random = rng(1746);
       ctx.stats.depotCars = fillBays(ctx, { bays: bays(DEPOTS.CARS, CAR), full: 1, on: () => false }, cars, pick, found, random).cars
         + fillBays(ctx, { bays: bays(DEPOTS.VANS, VAN), full: 1, on: () => false }, cars, (r) => pick(r, 'van'), found, random).cars;
       yield;
-      const standing = groups.filter((group) => group.every((c) => free(ctx, c) && Math.hypot(c.x - me.x, c.z - me.z) > 10)), all = standing.flat(); // not on top of the rider
+      const standing = groups.filter((group) => group.every((c) => free(ctx, c) && (c.always || Math.hypot(c.x - me.x, c.z - me.z) > 10))), all = standing.flat(); // not on top of the rider, but `always` where brunnsbo-loading.js draws a body
       const others = cars.filter((c) => !all.some((b) => Math.hypot(c.x - b.x, c.z - b.z) < 12 && touching(b, c))); // no cars where they stand
       cars.length = 0;
       for (const c of [...others, ...all]) cars.push(c);
@@ -54,9 +63,9 @@ export default {
   },
 };
 
-/** How high the ground is drawn there, at least `asphalt` m above ctx.heightAt. */
+/** How high the ground is drawn there, what lies on it at least `asphalt` m thick. */
 function ground(ctx, x, z, asphalt) {
-  const y = ctx.heightAt(x, z);
+  const y = (ctx.terrain?.drawnAt ?? ctx.heightAt)(x, z);
   return y + Math.max(asphalt, surface(ctx, x, y, z));
 }
 

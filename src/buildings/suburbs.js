@@ -16,6 +16,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `balcony` as a list: a row for each entry; the first says where the entrances are. `outer`: only on walls that look away from the middle, see lookSides().
  * `balcony` as a list, an entry after the first with { hole: 1 }: on the walls round the yard of a block that is closed on all sides, its second outline.
  * `bands`: a level band in another colour on every floor above the first, { col, from, to, fronts, smooth, ground, side, between }, parts of a floor's height, `fronts`: not on closed ends, `smooth`: concrete on a wall of brick, `ground`: on the ground floor too, `side`: only on walls that face this way, [east, north], `between`: render in this colour between the bands. Not in the stairwells of `wells`.
+ * `bands` with { over: 1 }: the ground floor is drawn too, in the colour of `foot` and in brick, as the bands are.
  * `bays`: flat bays under a pointed gable, see gabledBay() in roofs.js.
  * `bleached`: 1 for a flat roof of red sheet that the sun has turned pink: duller and a little paler than other red sheet.
  * `bend`: 1 for a house round a corner, whose ridge turns with its walls: a hip on the outside, no gable towards the street.
@@ -29,7 +30,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `cheeks`: the colour of the dormers, where they are clad in sheet and not in the colour of the walls (ridged roof) or of the roof (all others).
  * `casements`: the windows and doors of the shipyards' wooden houses, drawn piece by piece on bare boards, see districts/casements.js.
  * `cells`: fields of solar cells on part of a slope, each given by its four corners, see districts/solar.js; `solar` is simpler for a whole side or a flat roof.
- * `chimneys`: [{ at, off, size, up, col, brick }, …] on a ridged roof, `at` these parts of its length from west to east, `off` the ridge as a part of the slope, north is above 0, `size` half along and half across the ridge, `up` metres over the tiles; with `stack: 0` in place of the ones by lot.
+ * `chimneys`: [{ at, off, size, up, col, brick }, …] on a ridged roof, `at` these parts of its length from west to east, `off` the ridge as a part of the slope, north is above 0, `size` half along and half across the ridge, `up` metres over the tiles, or with `roof: 'flat'` parts of the smallest rectangle round the house, `up` over its edge, which stands 0.7 m above the roof; with `stack: 0` in place of the ones by lot.
  * `clad`: another material on the sides that face the street and round their corners, { col, brick, faces }, with `gables: 1` also on closed end walls that `faces` picks.
  * `clay`: [lightness, saturation] to keep of the measured colour of a tiled roof, for one that is paler than the city's usual.
  * `cross`: 1 for two gabled roofs that cross, one from side to side and one from front to back, both as high, the narrower one as steep as `pitch`.
@@ -42,10 +43,12 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `dormers`, on a roof with slopes all round: one over every bay or every other one; if that roof stands in from the walls, only on houses above 8 m or with a `skirt`; 0 for none, where a STONE house would get them by chance.
  * `dormers` above 1: so many to a side of a ridged roof, or one over every so many bays on a roof with slopes all round.
  * `dress`: what a front carries on top of its wall, see districts/dressing.js.
+ * `dug`: this part of the rise of the ground along the house is dug into the slope, 0 to 1: its ground floor stands so much lower than by the uphill corner, on a lower foot; see also `street`.
  * `eaves`: how far a pitched roof hangs out, in metres.
  * `ends`: which walls are ends, as a part of the longest.
  * `felt`: any roof but one of `sheet` in this colour, instead of the map's.
  * `fields`: upright stretches in another colour on every wall over 14 m, { col, at: [[from, to], …] }, parts of its length; or `pairs`: at the bays where `balcony.pairs` puts its balconies; or with `span`: [from, to] only on walls that long, with `to`: [east, north] only on those that face this way.
+ * `fold`: [[x, y, up], [x, y, up]], two slopes from a ridge between these points, m from the middle of the box round the house and above its eaves, see foldedRoof() in roofs.js.
  * `foot`: [height, colour, 1 for brick, 1 for a cellar floor with only a thin row of windows, 1 for one storey in exactly this colour on a STONE house too, 1 to keep its height on a wall with a gateway] of the floors at the bottom.
  * `footing`: doors only where the ground before them is within 0.4 m above and 1 m below their sill.
  * `fresh`: windows of after 2000, and no chimneys.
@@ -96,6 +99,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `stacks`: rows of chimneys along the ridge, { every, rows, to, from, size, high, col }, see districts/stacks.js, and no windows in the roof.
  * `stairLine`: a dark line of windows up the middle, see clad.js.
  * `stairwell`: small windows above the stairwells, stone round the doors, teeth of brick under the eaves, a bay window, see districts/stairwells.js.
+ * `steeper`: with a gabled roof and `falls`, how many times as steep the slope towards that point is as the other one.
  * `street`: its ground floor stands at the lowest corner, by the street, with the slope behind it, instead of on a high foot.
  * `streetFoot`: 1 for a `foot` only on the outside, not round the yard; 2: nor on the walls that are `clad`.
  * `stretch`: [{ to, from, upto, col }], another colour, smooth, on the walls over 12 m that face `to`, between parts of their length seen from the street left to right; not with `foot`.

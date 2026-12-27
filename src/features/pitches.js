@@ -1,11 +1,12 @@
 // Sports pitches: turf, asphalt, clay or sand with the lines of the game that is played there, and goals, baskets and nets.
-// Where, which sport and what surface comes from the map (pipeline/pitches.py); the sizes from the rules of each game.
+// Where, which sport and what surface comes from the map (pipeline/pitches.py and far_pitches.py); the sizes from the rules of each game.
 // Everything is laid once, a little per frame. The lines are worked out in the shader, so they stay sharp close up and thin out far off.
 import { HOGSBO_PLACES } from '../yards/hogsbo-play.js';
 import { SPORTS_GROUND } from '../yards/sports-ground.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { drape } from '../core/drape.js';
 import { flatToXZArray, pointInRing, triangulateRings } from '../core/geo.js';
+import { onGrid } from '../core/height-field.js';
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { model, box, cyl } from './street-models.js';
@@ -18,6 +19,9 @@ import { SITE, SITE_GROUND } from '../yards/kalleback-site.js';
 import { BRUNNSBO_GROUND } from '../yards/brunnsbo-play.js';
 import { HOGSBO_GROUND, HOGSBO_YARD } from '../yards/hogsbo-play.js';
 import { SKAR_GROUND } from '../yards/skar-play.js';
+import { KVILLERED_GROUND } from '../yards/kvillered-courts.js';
+import { KILSGATAN_GROUND } from '../yards/kilsgatan-ground.js';
+import { SKALLTORP_GROUND } from '../yards/skalltorp-play.js';
 import { SLATTA_GROUND } from '../yards/slatta-damm-play.js';
 import { KALLTORP_GROUND } from '../yards/kalltorp-play.js';
 import { PATIO_GROUND } from '../yards/kalltorp-patios.js';
@@ -25,6 +29,7 @@ import { PRISON_GROUND } from '../yards/harlanda-prison-yard.js';
 import { HEDEN_GROUND } from '../yards/heden-play.js';
 import { ENTRANCE_GROUND } from '../yards/entrance-ground.js';
 import { SLOTTSSKOGEN_GROUND } from '../yards/slottsskogen-ground.js';
+import { LINDHOLMSTORGET_GROUND } from '../yards/lindholmstorget.js';
 import { PARK_GROUND } from '../yards/park-ground.js';
 import { RIDING_GROUND } from '../yards/riding-ground.js';
 import { TERRACE_GROUND } from '../yards/skar-terraces.js';
@@ -32,6 +37,7 @@ import { BLACK_ROW_GROUND } from '../yards/black-rows.js';
 import { ROW_GROUND } from '../yards/harlanda-rows.js';
 import { PLACE_GROUND, PLACES } from '../yards/harlanda-places.js';
 import { TOLTORP_GROUND } from '../yards/toltorp-school-yard.js';
+import { MOSSE_SCHOOL_GROUND } from '../yards/mosse-school-yard.js';
 import { TOLTORP_WEST_GROUND } from '../yards/toltorp-west-play.js';
 import { OLOFSHOJD_GROUND } from '../yards/olofshojd-corner.js';
 import { GARDEN_GROUND } from '../yards/karralund-gardens.js';
@@ -41,9 +47,12 @@ import { YARD_GROUND } from '../yards/anggarden-yards.js';
 import { DELSJON_GROUND } from '../yards/delsjon-ground.js';
 import { PAVILION_GROUND } from '../yards/pavilion-garden.js';
 import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
+import { CARE_GROUND } from '../yards/care-home-court.js';
+import { KAGGELED_GROUND, KAGGELED_SQUARE } from '../yards/kaggeledstorget.js';
 import { JOHANNEBERG_GROUND } from '../yards/johannebergsskolan-yard.js';
 
-export const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that. What lies on a yard of asphalt says its own height, in dm, after its outline: that ground is higher (car-park-ground.js)
+export const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that. What lies on a yard of asphalt (car-park-ground.js: higher) or beyond the city (coarser) says its own height, in dm, after its outline
+const SQUARE = 400, NEAR = 700;  // m: the goals and nets are drawn in squares, and how far they are seen
 const ROOM = 0.6;               // m between a goal and the middle of a trunk
 const TILE = 1200;              // m; one mesh for each square of this size
 const PHOTOS = ['lawn', 'gravel', 'asphalt-worn', 'soil'], LAWN = 0, GRAVEL = 1, ASPHALT = 2, SOIL = 3;
@@ -57,6 +66,9 @@ const SURFACES = {
   mist: ['#8f99a3', ASPHALT, '#ffffff', 0], mustard: ['#b3913f', ASPHALT, '#ffffff', 0], palestone: ['#b3aea2', ASPHALT, '#ffffff', 0], cream: ['#c4b596', ASPHALT, '#ffffff', 0], // the entrance park, Slottsskogen: yards/entrance-ground.js, slottsskogen-ground.js
   roughgrass: ['#8b8650', LAWN, '#ffffff', 0], // as the meadows beyond the edge of the map: riding-ground.js
   putting: ['#7d8f50', LAWN, '#ffffff', 0], teeing: ['#6c8043', LAWN, '#ffffff', 0], fairway: ['#647a3e', LAWN, '#ffffff', 0], // the golf course: pipeline/golf_grounds.py
+  darkturf: ['#505f4c', LAWN, '#e4e6de', 0.9], // yards/care-home-court.js
+  blueturf: ['#3b679d', LAWN, '#e4e6de', 0.9], // padel at (-4421,210)
+  darkbark: ['#66493c', SOIL, '#ffffff', 0], // yards/lindholmstorget.js
   mint: ['#577a56', ASPHALT, '#ffffff', 0],
   green: ['#3f7252', ASPHALT, '#ffffff', 0], white: ['#d2d1ca', ASPHALT, '#ffffff', 0], // rubber and paint: yards/brunnsbo-play.js
   paved: ['#b5a78f', ASPHALT, '#e0dfd8', 0.7], // school yards: pipeline/guldheden_yards.py
@@ -72,6 +84,8 @@ const USUAL = { football: 'grass', basketball: 'asphalt', tennis: 'clay', beach:
 const TORPA_COURT = [[4435.3, -1750.6], [4442.8, -1746.9], [4433.4, -1732.8], [4427.4, -1736.9]]; // the ball court between the long houses of Östra Torpa (pipeline/torpa_play.py)
 // Ground that the map does not have as what it is, seen on photos. World metres. First the gravel between Valhalla IP and Ullevi (docs/reference/valhalla.md).
 export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 500], [1424, 574], [1360, 583], [1352, 540]]],
+  // The yard of the manor Stora Katrinelund, between the main house and its wings (docs/reference/stora-katrinelund.md).
+  ['gravel', [[1250.8, 345], [1281.2, 341.3], [1284, 341], [1284, 352], [1279, 354], [1276.6, 356], [1273, 357], [1272.6, 360], [1271, 359.6], [1266, 359.6], [1262.8, 361], [1260.6, 357.5], [1259.8, 361.8], [1252.5, 362.6], [1251.6, 352]]],
   ...KARRALUND_GROUND,
   ...BRUNNSBO_GROUND,
   ...DELSJON_GROUND,
@@ -82,7 +96,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 47
   ['teal', [[2638.6, 2544.9], [2644.9, 2546.0], [2643.6, 2551.1], [2646.2, 2555.1], [2637.0, 2554.7]]],
   ['blue', [[2644.9, 2546.0], [2647.1, 2547.1], [2649.8, 2556.0], [2646.2, 2555.1], [2643.6, 2551.1]]],
   // Parks: the entrance park and Slottsskogen, a small yellow place north of Götaplatsen, a pitch without lines in the woods beyond the eastern edge.
-  ...ENTRANCE_GROUND, ...SLOTTSSKOGEN_GROUND, ...PARK_GROUND, ...RIDING_GROUND,
+  ...ENTRANCE_GROUND, ...SLOTTSSKOGEN_GROUND, ...PARK_GROUND, ...RIDING_GROUND, ...LINDHOLMSTORGET_GROUND,
   ['mustard', [[725.7, 957.1], [731.9, 955.8], [735.3, 959.4], [731.7, 963.6], [726.6, 961.9]]],
   ['redgravel', [[4273.5, -309], [4302, -323], [4307, -320], [4316, -308], [4323, -287], [4329, -273], [4333.5, -261], [4327, -257], [4315, -257], [4301, -244], [4296, -251], [4293, -268], [4287, -288], [4280, -303]]],
   ['lime', [[2637.0, 2554.7], [2646.2, 2555.1], [2647.1, 2558.2], [2646.2, 2566.2], [2641.8, 2564.4], [2636.3, 2559.1]]],
@@ -92,12 +106,15 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 47
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
   ...LUNDEN_GROUND,
   ...JOHANNEBERG_GROUND,
+  ...KAGGELED_GROUND,
+  ...CARE_GROUND,
   ['mint', TORPA_COURT],
+  ...MOSSE_SCHOOL_GROUND,
   ...TOLTORP_WEST_GROUND, ...OLOFSHOJD_GROUND,
   ...GARDEN_GROUND,
   ...BLACK_ROW_GROUND,
   ...ROW_GROUND, ...PLACE_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND,
-  ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND,
+  ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...SKALLTORP_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND,
 ];
 const UNDER = ['turf', 'grass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines, but not over a running track
 
@@ -108,7 +125,7 @@ function courtsOf(sport, hl, hw, surface) {
   switch (sport) {
     case 'football':
       if (hl >= 45 && hw >= 25) return one(FOOTBALL);
-      return one(['turf', 'asphalt', 'tartan'].includes(surface) ? SMALL_FOOTBALL : PLAIN_FOOTBALL, hl - 0.6, hw - 0.6); // on small lawns nobody paints lines
+      return one(['turf', 'darkturf', 'asphalt', 'tartan'].includes(surface) ? SMALL_FOOTBALL : PLAIN_FOOTBALL, hl - 0.6, hw - 0.6); // on small lawns nobody paints lines
     case 'hockey': return hl >= 40 ? one(HOCKEY) : one(MULTI, hl - 0.5, hw - 0.5);
     case 'basketball': return one(BASKETBALL, Math.min(14, hl - 0.4), Math.min(7.5, hw - 0.4));
     case 'tennis': return hl < 11.5 ? one(MULTI, hl - 0.3, hw - 0.3) : across(Math.max(1, Math.floor((2 * hw) / 14.5)), 11.885, Math.min(5.485, hw - 0.1), TENNIS);
@@ -130,12 +147,12 @@ export default {
     const { THREE, scene } = ctx;
     const waiting = fetch(`${import.meta.env.BASE_URL}data/pitches.json`).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status}`))));
     let pitches = null;
-    waiting.then((d) => { pitches = d.pitches; ctx.pitchAt = finder(pitches); }, (e) => console.warn(`[pitches] ${e.message}`)); // without it the pitches stay lawns
+    ctx.pitchesKnown = waiting.then((d) => { pitches = d.pitches; ctx.pitchAt = finder(pitches); }, (e) => console.warn(`[pitches] ${e.message}`)); // without it the pitches stay lawns
     const material = groundMaterial(ctx), ground = new THREE.Group();
     ground.name = 'pitches';
     ground.renderOrder = 2.5; // after the parks, before the blades of grass: terrain-drape.js
     // Pitches are mown short or not grown at all. terrain-grass.js looks at the ground from above, and sees this grey sheet that the player never does.
-    const bare = new THREE.Mesh(likeMesh(material).geometry, new THREE.MeshBasicMaterial({ color: '#808080', depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+    const bare = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)), new THREE.MeshBasicMaterial({ color: '#808080', depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
     bare.name = 'landmark-steps'; bare.layers.set(2); bare.frustumCulled = false; bare.userData.noTile = true;
     ground.add(bare);
     scene.add(ground);
@@ -148,8 +165,8 @@ export default {
   },
 };
 
-const KEPT = [SITE, HOGSBO_YARD, TORPA_COURT, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...BLACK_ROW_GROUND, ...ROW_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND].map(([, ring]) => ring), ...PLACES].map((ring) => ring.flat());
-/** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard, on Torpa's ball court, on a patio in Kålltorp or in a bed or on the paving of Kärralund's new gardens or of Härlanda's long rows, on its two small places, or in the gardens and yards of Änggården: for what is planted or set out by chance. */
+const KEPT = [SITE, HOGSBO_YARD, TORPA_COURT, KAGGELED_SQUARE, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...BLACK_ROW_GROUND, ...ROW_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND].map(([, ring]) => ring), ...PLACES].map((ring) => ring.flat());
+/** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard, on Torpa's ball court, on a patio in Kålltorp or in a bed or on the paving of the new gardens of Kärralund and Kvillebäcken or of Härlanda's long rows, on its two small places, or in the gardens and yards of Änggården, or on the cleared plot on Kilsgatan: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);
   for (const [x10, y10, hl10, hw10, deg, , , outline] of pitches) {
@@ -173,11 +190,28 @@ function finder(pitches) {
   });
 }
 
+/** The city's own first, which do not wait for the land around. Then those beyond its height grid, once the ground there stands (outskirts.js). */
 function* lay(ctx, pitches, material, group, bare) {
-  const { THREE } = ctx, tiles = new Map(), things = { goal: [], goal5: [], goal3: [], basket: [], tennis: [], beach: [], flag: [] }, c = new THREE.Color(), l = new THREE.Color();
-  const kinds = {};
   const beside = BESIDE.map(([surface, ring, oval, above = LIFT * 10]) => [(oval?.x ?? ring[0][0]) * 10, -(oval?.z ?? ring[0][1]) * 10, 1, 1, -(oval?.turn ?? 0), '', surface, ring.flatMap(([x, z]) => [x * 10, -z * 10]), above, oval]);
-  for (const [x10, y10, hl10, hw10, deg, sport, given, outline, above = LIFT * 10, oval] of [...beside, ...pitches]) {
+  const beyond = (p) => { const r = Math.hypot(p[2], p[3]) / 10 + 3; return ![-r, r].every((d) => onGrid(ctx.terrain, p[0] / 10 + d, -p[1] / 10 + d)); };
+  yield* layAll(ctx, [...beside, ...pitches.filter((p) => !beyond(p))], ctx.terrain, material, group, bare);
+  while (ctx.outskirtsBuilding) yield true;
+  if (ctx.terrain.surfaceAt) yield* layAll(ctx, pitches.filter(beyond), groundBeyond(ctx.terrain), material, group, bare);
+}
+
+/** What drape() asks of the ground, for the land around: flat triangles, with corners 48 m apart. */
+function groundBeyond({ surfaceAt, x0, z0 }) {
+  const normalAt = (x, z, out, k = 0) => {
+    const a = surfaceAt(x - 8, z) - surfaceAt(x + 8, z), b = surfaceAt(x, z - 8) - surfaceAt(x, z + 8), l = Math.hypot(a, 16, b);
+    out[k] = a / l; out[k + 1] = 16 / l; out[k + 2] = b / l;
+  };
+  return { cols: 1, rows: 1, cell: 8, x0, z0, h: [], heightAt: surfaceAt, normalAt };
+}
+
+function* layAll(ctx, pitches, land, material, group, bare) {
+  const { THREE } = ctx, tiles = new Map(), things = { goal: [], goal5: [], goal3: [], basket: [], tennis: [], padel: [], beach: [], flag: [] }, c = new THREE.Color(), l = new THREE.Color();
+  const kinds = {};
+  for (const [x10, y10, hl10, hw10, deg, sport, given, outline, above = LIFT * 10, oval] of pitches) {
     const surface = given || USUAL[sport] || 'grass', [hex, photo, line, left] = SURFACES[surface];
     const x = x10 / 10, z = -y10 / 10, hl = hl10 / 10, hw = hw10 / 10, a = (deg * Math.PI) / 180, ux = Math.cos(a), uz = -Math.sin(a); // u along, v = (-uz, ux) across
     const courts = oval ? [{ x: 0, z: 0, hl: oval.straight, hw: oval.radius, sport: TRACK + oval.lanes }] : outline ? [{ x: 0, z: 0, hl, hw, sport: NONE }] : courtsOf(sport, hl, hw, surface);
@@ -188,7 +222,7 @@ function* lay(ctx, pitches, material, group, bare) {
       const p = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const s = i * (hl + more), t = j * (hw + more); return [x + ux * s - uz * t, z + uz * s + ux * t]; });
       for (const i of [0, 2, 1, 0, 3, 2]) flat.push(p[i][0], 0, p[i][1]);
     }
-    const made = drape({ position: flat, color: null, lift: above / 10, tol: TOL }, ctx.terrain), n = made.position.length / 3;
+    const made = drape({ position: flat, color: null, lift: above / 10, tol: TOL }, land), n = made.position.length / 3;
     const spot = new Float32Array(2 * n), court = new Float32Array(4 * n), color = new Float32Array(3 * n), paint = new Float32Array(4 * n);
     c.set(hex); l.set(line);
     // Only one court per triangle: the nearest to its middle.
@@ -214,11 +248,11 @@ function* lay(ctx, pitches, material, group, bare) {
     // rot: which way the front of a thing (+z) looks.
     const put = (kind, s, t, dx, dz) => {
       const px = x + ux * s - uz * t, pz = z + uz * s + ux * t, rot = Math.atan2(ux * dx - uz * dz, uz * dx + ux * dz);
-      if (!ctx.blockedAt(px, pz)) things[kind].push({ x: px, z: pz, y: ctx.heightAt(px, pz) + above / 10 - LIFT, rot });
+      if (!ctx.blockedAt(px, pz)) things[kind].push({ x: px, z: pz, y: (land === ctx.terrain ? ctx.heightAt : land.heightAt)(px, pz) + above / 10 - LIFT, rot });
     };
     if (sport === 'golf') put('flag', 0, 0, 1, 0);
     for (const k of courts) {
-      if (k.sport === TENNIS || k.sport === PADEL) put('tennis', k.x, k.z, 1, 0);
+      if (k.sport === TENNIS || k.sport === PADEL) put(k.sport === PADEL ? 'padel' : 'tennis', k.x, k.z, 1, 0);
       else if (k.sport === BEACH) put('beach', k.x, k.z, k.turned ? 0 : 1, k.turned ? 1 : 0);
       else if (k.sport === BASKETBALL) for (const s of k.hl > 9 ? [-1, 1] : [1]) put('basket', s * k.hl, 0, -s, 0);
       else if (k.sport === FOOTBALL || k.sport === HOCKEY) for (const s of [-1, 1]) put(k.sport === HOCKEY ? 'goal3' : 'goal', s * k.hl, 0, -s, 0);
@@ -226,7 +260,7 @@ function* lay(ctx, pitches, material, group, bare) {
     }
     yield;
   }
-  const all = [];
+  const all = [bare.geometry];
   for (const list of tiles.values()) {
     const g = mergeGeometries(list);
     g.computeBoundingSphere();
@@ -236,13 +270,17 @@ function* lay(ctx, pitches, material, group, bare) {
     all.push(new THREE.BufferGeometry().setAttribute('position', g.attributes.position));
     yield;
   }
-  bare.geometry = mergeGeometries(all);
+  const merged = mergeGeometries(all);
+  bare.geometry.dispose();
+  bare.geometry = merged;
   ctx.groundLaid = (ctx.groundLaid ?? 0) + 1; // terrain-grass.js looks again
   yield;
   while (ctx.treesComing) yield true;
   yield* clear(ctx, things);
   yield* furnish(ctx, things);
-  ctx.stats.pitches = { ...kinds, things: Object.fromEntries(Object.entries(things).map(([k, v]) => [k, v.length])) };
+  const total = (ctx.stats.pitches ??= { things: {} }); // laid in two parts
+  for (const [k, n] of Object.entries(kinds)) total[k] = (total[k] ?? 0) + n;
+  for (const [k, list] of Object.entries(things)) total.things[k] = (total.things[k] ?? 0) + list.length;
 }
 
 /** Drops the goals, baskets and nets that would stand round a tree or partly in a house: the map draws some pitches a little too large. */
@@ -266,24 +304,31 @@ function* clear(ctx, things) {
   }
 }
 
+/** In squares, each drawn only from near: beyond NEAR the posts of a goal are thinner than a pixel. */
 function* furnish(ctx, things) {
-  const { THREE, scene } = ctx, frame = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const { THREE, scene, camera } = ctx, frame = new THREE.MeshLambertMaterial({ vertexColors: true });
   const net = new THREE.MeshLambertMaterial({ map: netTexture(THREE), transparent: true, side: THREE.DoubleSide, depthWrite: false });
-  const o = new THREE.Object3D();
+  const o = new THREE.Object3D(), all = [];
   for (const [kind, items] of Object.entries(things)) {
     if (!items.length) continue;
-    const made = MODELS[kind](THREE);
-    for (const [geo, material, name] of [[made.frame, frame, 'pitch-things'], [made.net, net, 'pitch-nets']]) {
+    const made = MODELS[kind](THREE), squares = new Map();
+    for (const it of items) {
+      const key = `${Math.floor(it.x / SQUARE)},${Math.floor(it.z / SQUARE)}`;
+      if (squares.has(key)) squares.get(key).push(it); else squares.set(key, [it]);
+    }
+    for (const near of squares.values()) for (const [geo, material, name] of [[made.frame, frame, 'pitch-things'], [made.net, net, 'pitch-nets']]) {
       if (!geo) continue;
-      const m = new THREE.InstancedMesh(geo, material, items.length);
-      items.forEach((it, i) => { o.position.set(it.x, it.y, it.z); o.rotation.y = it.rot; o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+      const m = new THREE.InstancedMesh(geo, material, near.length);
+      near.forEach((it, i) => { o.position.set(it.x, it.y, it.z); o.rotation.y = it.rot; o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
       m.name = name; m.castShadow = material === frame; m.receiveShadow = true;
       m.computeBoundingSphere();
-      scene.add(m);
+      m.visible = false;
+      scene.add(m); all.push(m);
     }
     ctx.posts.push({ kind: 'pitch', items, parts: made.solid });
     yield;
   }
+  ctx.onUpdate(() => { for (const m of all) m.visible = m.boundingSphere.distanceToPoint(camera.position) < NEAR; });
 }
 
 // ---------------------------------------------------------------- things
@@ -352,6 +397,7 @@ const MODELS = {
   basket,
   flag,
   tennis: (T) => across(T, 6.4, 0.03, 0.95, '#dfe0da', GREEN),
+  padel: (T) => across(T, 4.95, 0.03, 0.9, '#dfe0da', '#33373a'), // from wall to wall of its cage
   beach: (T) => across(T, 4.6, 1.43, 2.43, '#c9a227', GALVANISED),
 };
 

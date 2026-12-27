@@ -237,7 +237,7 @@ def main(raw, data):
         theirs = within(TEAM_B)
 
         def stays(o):
-            if o.get("yard", 4) >= 4:  # 4 and 5: building_sites.py; 6: kalltorp_courts.py, sahlgrenska_life.py; 8: gronsakstorget_square.py; 9: gravel_tone.py
+            if o.get("yard", 4) >= 4 and o.get("yard") not in (10, 11):  # those two: shaded_yards.py, to be run again after this  # 4 and 5: building_sites.py; 6: kalltorp_courts.py, sahlgrenska_life.py; 8: gronsakstorget_square.py; 9: gravel_tone.py
                 return True
             if o["c"] == "plaza":  # Linnéplatsen, laid again below
                 return False

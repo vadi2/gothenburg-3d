@@ -148,7 +148,8 @@ function buildInteriors(ctx, byBuilding, limitOf) {
   const { THREE } = ctx, inside = new Quads(1 << 16), floor = new Quads(1 << 14);
   let count = 0, lamps = 0;
   for (const [b, { runs }] of byBuilding) {
-    let rings = null;
+    const rings = b.r.map(flatToXZArray);
+    const openAir = (x, z) => !solidAt(x, z, rings) && !ctx.blockedAt(x, z); // beside this house, and not in the next one (its own gateways count as open)
     const modern = !isOldHouse(b), limit = limitOf(b);
     for (const run of runs) {
       count++;
@@ -168,17 +169,44 @@ function buildInteriors(ctx, byBuilding, limitOf) {
       const others = runs.filter((q) => q !== run);
       // Side corners. Where a street meets the wall at an angle, one side starts later than the other.
       const ends = new Map();
-      const edge = (i, s) => {
-        const e = at[i], x = e.x + e.nx * r * s, z = e.z + e.nz * r * s;
-        const dir = i === 0 && run.open0 ? -1 : i === m - 1 && run.open1 ? 1 : 0;
+      const opens = (i) => (i === 0 && run.open0 ? -1 : i === m - 1 && run.open1 ? 1 : 0);
+      const edge = (i, s) => { // s: across the passage, 1 and -1 are its side walls
+        const e = at[i], x = e.x + e.nx * r * s, z = e.z + e.nz * r * s, dir = opens(i);
         if (!dir) return [x, z, e.u];
-        const k = i * 2 + (s > 0 ? 1 : 0);
+        const k = i + ' ' + s;
         if (!ends.has(k)) {
-          const w = toWall(x, z, e.nz * dir, -e.nx * dir, r * 2.5, rings ||= b.r.map(flatToXZArray));
+          const w = toWall(x, z, e.nz * dir, -e.nx * dir, r * 2.5, rings);
           ends.set(k, [w[0], w[1], e.u + (w[0] - x) * e.nz - (w[1] - z) * e.nx]);
         }
         return ends.get(k);
       };
+      // One straight piece of ceiling and floor would stick out of the house where the front has a corner within the gateway, or where the street runs half beside the house: strips there.
+      const strips = Math.ceil(r / 0.15), STRIPS = Array.from({ length: strips + 1 }, (_, j) => 1 - 2 * j / strips);
+      const middle = (i, s) => { const a = edge(i, s), c = edge(i + 1, s); return [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2]; };
+      const bent = (i) => {
+        if (!opens(i)) return false;
+        const [ax, az] = edge(i, 1), [bx, bz] = edge(i, -1);
+        return STRIPS.some((s) => { const [x, z] = edge(i, s), t = (1 - s) / 2; return Math.hypot(ax + (bx - ax) * t - x, az + (bz - az) * t - z) > 0.15; });
+      };
+      // The two corners of a strip at i. Where the front jumps between them both keep to the nearer one, or a thin blade of ceiling would lie along the wall.
+      const pair = (i, s, t) => {
+        const a = edge(i, s), c = edge(i, t), dir = opens(i), more = (a[2] - c[2]) * dir;
+        if (Math.abs(more) < 3 * r * (s - t)) return [a, c];
+        const { nx, nz } = at[i], back = ([x, z, u], d) => [x - nz * d, z + nx * d, u - d];
+        return more > 0 ? [back(a, a[2] - c[2]), c] : [a, back(c, c[2] - a[2])];
+      };
+      // What of a strip lies under the house: its corners there, and the places where its sides pass the wall.
+      const roofed = (corners) => {
+        const open = corners.map(([x, z]) => openAir(x, z));
+        return corners.flatMap((c, k) => {
+          const n = (k + 1) % corners.length, kept = open[k] ? [] : [c];
+          if (open[k] === open[n]) return kept;
+          let [under, out] = open[k] ? [corners[n], c] : [c, corners[n]];
+          for (let step = 0; step < 10; step++) { const half = under.map((v, j) => (v + out[j]) / 2); if (openAir(half[0], half[1])) out = half; else under = half; }
+          return [...kept, under];
+        });
+      };
+      const beside = (i) => [0.9, -0.9].some((s) => openAir(...edge(i, s)) || openAir(...middle(i, s)) || openAir(...edge(i + 1, s)));
       const side = (x0, z0, y0, u0, x1, z1, y1, u1, n, k) => {
         const q = inside.quad(n, cm, bits + k);
         q(x0, y0 - 0.3, z0, u0, -0.3); q(x1, y1 - 0.3, z1, u1, -0.3); q(x1, y1 + room(y1), z1, u1, room(y1)); q(x0, y0 + room(y0), z0, u0, room(y0));
@@ -189,11 +217,22 @@ function buildInteriors(ctx, byBuilding, limitOf) {
           const [x0, z0, u0] = edge(i, s), [x1, z1, u1] = edge(i + 1, s);
           // No wall where another passage joins.
           if (others.some((o) => nearRun((x0 + x1) / 2, (z0 + z1) / 2, o, o.r - 0.05))) continue;
+          if (openAir(...middle(i, s * 0.9))) continue; // nor where that side of the street is not under the house
           side(x0, z0, p.y, u0, x1, z1, q.y, u1, [-p.nx * s, 0, -p.nz * s], SIDE + (s > 0 ? 64 : 0));
         }
-        const c = [[edge(i, 1), p.y, r], [edge(i + 1, 1), q.y, r], [edge(i + 1, -1), q.y, -r], [edge(i, -1), p.y, -r]];
-        const top = inside.quad(DOWN, cm, bits + CEILING), ground = floor.quad(UP, cm, bits);
-        for (const [[x, z, u], y, v] of c) { top(x, y + room(y), z, u, v); ground(x, ctx.heightAt(x, z) + FLOOR_Y, z, u, v); }
+        const cut = bent(i) || bent(i + 1) || beside(i), cuts = cut ? STRIPS : [1, -1];
+        for (let j = 0; j + 1 < cuts.length; j++) {
+          const s = cuts[j], t = cuts[j + 1], [a0, b0] = pair(i, s, t), [a1, b1] = pair(i + 1, s, t);
+          let c = [[...a0, p.y, r * s], [...a1, q.y, r * s], [...b1, q.y, r * t], [...b0, p.y, r * t]];
+          if (cut) {
+            c = roofed(c);
+            if (c.length && openAir((c[0][0] + c[2][0]) / 2, (c[0][1] + c[2][1]) / 2)) continue; // across a notch in the front
+          }
+          for (let k = 1; k + 1 < c.length; k += 2) { // four corners at a time, a triangle has its last one twice
+            const top = inside.quad(DOWN, cm, bits + CEILING), ground = floor.quad(UP, cm, bits);
+            for (const [x, z, u, y, v] of [c[0], c[k], c[k + 1], c[k + 2] ?? c[k + 1]]) { top(x, y + room(y), z, u, v); ground(x, ctx.heightAt(x, z) + FLOOR_Y, z, u, v); }
+          }
+        }
       }
       // Streets that stop inside the building end at a wall.
       for (const [e, open, dir] of [[at[0], run.open0, 1], [at[m - 1], run.open1, -1]]) {

@@ -83,7 +83,8 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
   that had been read by eye it gives 231 the same shape. All 382 were then looked at in the photo, and 113 of them corrected or confirmed by eye: mainly dark roofs so shallow that both slopes are equally bright, 46 of them called flat.
 - **Five rows of homes at x -5490 to -5395, z 3230 to 3400,** one storey high, each home a step behind the next and with a roof of its own colour. The survey has one outline for each row: the program cuts it at the walls between the homes. Of the last six homes of the western row
   it has only corners: they are copies of the one north of them, set where their garages stand.
-- **A guess:** all walls. As many are white, cream, yellow, red and grey as among the villas of Grimmered that show theirs. Doors, windows and which way the garages open are guesses as well.
+- **A guess:** all walls. As many are white, cream, yellow, red and grey as among the villas of Grimmered that show theirs. Doors and windows are guesses as well.
+- **Garages** from here to the sea and in Önnered, 979 of 1,236, open where the photo of 2025 shows paved ground before a wall (`pipeline/garage_fronts.py`). Most of the others are huts on a lawn, or stand back to back; these open by lot.
 - **Not there yet:** solar panels, dormers, hedges and fences, the lawns' beds.
 
 ## The shops south of the tram line (T69)
@@ -107,4 +108,20 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
 - **Roofs of the villas:** by the program of the section above, and 258 of them set by eye where it was unsure.
 - **Heights:** the tall house at (-5708,4096) has its eaves 17.2 m up, the school's new wing 7.9 m.
 - **A guess:** all walls but for the white ends that show, windows, doors, and which rows are of brick.
-- **Not there yet:** the school's new hall, balconies, solar panels, garages' gates towards their lanes, hedges and fences.
+- **Not there yet:** the school's new hall, balconies, solar panels, hedges and fences.
+
+## Hedges from Hagen to the sea and in Önnered
+
+54 km of hedges in 2,906 pieces, where the city's survey has them (`pipeline/far_hedges.py`, `public/data/far-hedges.json`, to half a metre). How high each is, 0.8 to 1.7 m, is a guess. The survey has some 100 km of fences and 40 km of walls there too:
+not drawn yet, as those of `plot-edges.json` stand on the height grid, which ends at x -5008 and z 5168.
+
+## Paving from Hagen to the sea and in Önnered
+
+4,500 pieces, `public/data/far-paving.json`, by `pipeline/far_drives.py` from the photo of 2025 and the edges of streets in the city's survey. What tells ground apart in that photo, measured in ten places: of all its light, asphalt and concrete have 0 to 3% more red than blue, the floor of a leafless
+wood 4 to 5%, a worn field up to 6%, sand 6%, a meadow 10%. Over 1.75 m the light of asphalt varies by less than 2.2%, that of a wood by 4% and more. Rows of homes: a lane of 4 to 5 m on the side of the doors, patios of pale slabs of 15 to 40 m² on the other, a car park with garages at the end of the lanes.
+Surveyed trees that no crown was seen of from space and that stand on asphalt here are gone in the photo; those in beds between the bays are not.
+
+## The colour of the walls from Hagen to the sea and in Önnered
+
+Nearly all white, and that is right. The photo of 2025 shows the south wall of houses some 300 to 500 m north of the plane's path (z about 3200 to 3450, 4220 to 4470 and 5280 to 5530). Of the 96 with most wall to see, 72 could be read by eye:
+59 white, 8 cream, 2 of red brick, 2 red, 1 yellow (`western-walls.js`). The others get a guess with the same shares. A program that took the colour off that strip read roofs and patios as often as walls.
