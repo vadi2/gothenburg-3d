@@ -22,5 +22,5 @@ Tiles in red and brown, felt and sheet mixed, hedges round the plots. Walls by c
 ## The works by the railway (Aröds Industriväg, x -920 to -800)
 From north to south: a white tent and a grey hall with solar cells on two strips; offices of three floors with hipped roofs; a tent; a long hall with containers in the yard; halls of pale sheet with low ridges; an office under a brown hipped roof. Asphalt from wall to wall, cars along the fronts, crates and containers behind. Gates are guesses.
 
-**In the game:** `pipeline/far/skalltorp-north.json`, `src/buildings/districts/skalltorp-north.js`, `src/yards/far/skalltorp-north.js` and `skalltorp-north-paving.js` (written by `pipeline/far_paving.py`).
+**In the game:** `pipeline/far/skalltorp-north.json`, `src/buildings/districts/skalltorp-north.js`, `src/yards/far/skalltorp-north.js` and `skalltorp-north-paving.js` (written by `pipeline/far_paving.py`, each drive and patio in its own tone off the photo; `asphalt` in the first file says what is asphalt, `bare` what is none).
 **Not in the game:** the wood on both hills as seen from the air (trees stand there only when the rider is near), walls and steps on the slope, terraces.

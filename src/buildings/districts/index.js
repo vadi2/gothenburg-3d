@@ -349,6 +349,8 @@ import * as bifrostSouth from './bifrost-south.js';
 import * as solangen from './solangen.js';
 import * as aby from './aby.js';
 // T54
+import * as utbyWest from './utby-west.js';
+import * as utbyNorthWest from './utby-north-west.js';
 // T55
 import * as openPlaces from './open-places.js';
 import * as molndalCentre from './molndal-centre.js';
@@ -552,6 +554,7 @@ const DISTRICTS = [
   // T52
   // T53
   // T54
+  utbyWest, utbyNorthWest,
   // T55
   // T56
   // T57
