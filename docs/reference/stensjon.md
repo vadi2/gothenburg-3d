@@ -29,10 +29,10 @@ Houses: `pipeline/stensjon.json`, 257 houses, the church in five pieces and 114 
 - A path goes from the door with the shortest way to a street or a walk, round the corner of the house if it must. Only the block at (4691, 4790) has none: its shortest would be over 20 m, side by side with those of its neighbours.
 
 ## The northern edge
-`src/yards/far/stensjon-north.js`, x 3990 to 4360, z 4520 to 4790: the tall flats, the school, the preschool, the villas beside them and the six new houses on the meadow. Drawn by hand on the city's aerial photo of 2021 (CC0), which ends
+`src/yards/far/stensjon-north.js`, x 4004 to 4401, z 4386 to 4734: the tall flats, the school, the preschool, the villas beside them and the six new houses on the meadow. Drawn by hand on the city's aerial photo of 2021 (CC0), which ends
 near z 4750; change it in the file itself.
 - **From the photo**: the upper deck and the three lower courts of the flats, the car parks and their rows of bays, the turning loop and the sand yard of the preschool, the delivery yard, the drives of the villas, the slab paths, the green islands.
 - **Guesses**: how many bays are taken, the way from the street to each of the six new houses (built after the photo), and which play things stand in the sand yard.
 
 ## Left as they were
-What lies south of z 5168, where the height grid of the city ends, and the **streets, paths and trees**, which are Team A's.
+What lies south of z 5168, where the height grid of the city ends (stensjon-south.md), and the **streets, paths and trees**, which are Team A's.
