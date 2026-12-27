@@ -255,7 +255,7 @@ export const extruder = {
       let small = (room || look?.villa || (style === WOOD && !ROWS.has(b.c))) && area < 400 ? pick() : null;
       if (room && small && !small.length) { room = 0; small = pick(); }
       if (sunk && small && !small.length) { sunk = 0; small = pick(); }
-      const doors = !low ? null : look?.gates ? [facing(outer, look.gates)] : look?.doors ? lookSides(outer, { to: look.doors }).sides : shedDoors(outer, { garage, row: b.c === 'garages', area, rnd: j2, lane: b.lane, clear: (i) => !wallBefore(outer, i, 0, 1) && !(garage && wallBefore(outer, i, 0, 1, 0, 2)), soil: garage ? undefined : (i) => soilIn(outer)(i, 1)(0) });
+      const doors = !low ? null : b.gates ? b.gates.map((to) => facing(outer, to)) : look?.gates ? [facing(outer, look.gates)] : look?.doors ? lookSides(outer, { to: look.doors }).sides : shedDoors(outer, { garage, row: b.c === 'garages', area, rnd: j2, lane: b.lane, clear: (i) => !wallBefore(outer, i, 0, 1) && !(garage && wallBefore(outer, i, 0, 1, 0, 2)), soil: garage ? undefined : (i) => soilIn(outer)(i, 1)(0) });
       const flags = (brick ? F_BRICK : 0) | (mh ? F_RAISED : 0), office = style === MODERN && !mh && (area > 150 || !!b.doors);
       const lived = style === MODERN && !mh && (look?.homes ?? (DWELLINGS.has(b.c) && floors > 2));
       // Offices: bays as the shader draws them, and an entrance as wide as `span` bays on the front and the back.
@@ -640,7 +640,7 @@ export const extruder = {
             if (at) entrances.push(...at);
           }
           if (look?.dress && (!ri || look.dress.ribbon) && !blind && !(fire && look.dress.ribbon)) dress(t, look.dress, { mapped, gates, solid: ramps, entrances, ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, bays, door, doors: door ? [(door - 0.5) / bays, ...more] : [], lowDoors: lowDoors.map((b) => (b + 0.5) / bays), seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base, closed: () => { t.setColor(col); t.setFac(kind | (15 << 4), seed, count, bits); } });
-          if (look?.art && !ri && !fire) wallArt(t, look.art, { ax, ay, ux: dx / L, uy: dy / L, L, base, foot: bottom - base, eaves, floors, bays, door, doors: door ? [(door - 0.5) / bays, ...more] : [], gates, col, cap, seed, deep, sober: look.sober ? SOBER : 0, turns: [outsideCorner(r, i), outsideCorner(r, k)], ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base, sunk: (s) => entries.get(Math.floor(s * bays)) ?? 0 });
+          if (look?.art && !ri && !fire) wallArt(t, look.art, { piece: !!b.gates, ax, ay, ux: dx / L, uy: dy / L, L, base, foot: bottom - base, eaves, floors, bays, door, doors: door ? [(door - 0.5) / bays, ...more] : [], gates, col, cap, seed, deep, sober: look.sober ? SOBER : 0, turns: [outsideCorner(r, i), outsideCorner(r, k)], ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base, sunk: (s) => entries.get(Math.floor(s * bays)) ?? 0 });
           if (look && !ri && !look.dress?.domes) overhangs(t, drawn, { house: bi, ax, ay, ux: dx / L, uy: dy / L, heightAt: ctx.heightAt }, hung);
           if (look?.shop && !ri && !fire) dressShop(t, look.shop, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, seed, col, cap, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base });
           if (blind) { col.set(look.walls[Math.floor(j * look.walls.length)]); t.setColor(col); }
