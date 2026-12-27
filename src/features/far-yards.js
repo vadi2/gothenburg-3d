@@ -2,6 +2,7 @@
 import { flatToXZArray, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
+import { heap, heapRing } from '../yards/heaps.js';
 import { BEDS, BLOCKS as EAST_BLOCKS, COURTS as EAST_COURTS, DECK, PLAY as EAST_PLAY, RINGS, ROWS, YARDS as EAST_YARDS } from '../yards/far-yards-plan.js';
 import { BLOCKS as SOUTH_BLOCKS, COURTS as SOUTH_COURTS, ROWS as SOUTH_ROWS, YARDS as SOUTH_YARDS } from '../yards/far-yards-south.js';
 import { FLATS_DECKS, FLATS_PLAY, FLATS_ROWS } from '../yards/far-yards-flats.js';
@@ -34,11 +35,11 @@ import { UTBY_ROWS } from '../yards/utby-yards.js';
 import { SORTS, build } from '../yards/play-models.js';
 import { streetMaterial } from './outskirts.js';
 import { COURT_PHOTOS, courtPhoto } from '../yards/court-photos.js';
-import { far } from '../yards/far.js';
+import { far, YARD } from '../yards/far.js';
 import { GAMLESTADEN_LINES, GAMLESTADEN_RINGS } from '../yards/gamlestaden-north-yards.js';
 import { slim } from '../yards/slim.js';
 
-const LIFT = 0.12, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
+const LIFT = YARD, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
 const SIDE = 5;                  // m: no triangle has a longer side, so that they follow the ground
 const PARKED = 0.08;             // m: what parked.js adds to the height of every car
 const SUNK = 0.5;                // m: how deep the blocks go into the ground, which slopes
@@ -65,7 +66,7 @@ export default {
   init(ctx) {
     if (!ctx.outskirtsBuilding) return; // no ground there
     const outlines = new Grid(40);
-    for (const rings of [...YARDS, ...STRIPS, ...GRAVEL, ...[...FIELDS, ...JARNBROTT_FIELDS, ...TOFTA_FIELDS].map((ring) => [ring]), ...[...COURTS, ...PAVED, SITE, ...PATTERN.flat()].map(([, ring]) => [ring])]) {
+    for (const rings of [...YARDS, ...STRIPS, ...GRAVEL, ...[...FIELDS, ...JARNBROTT_FIELDS, ...TOFTA_FIELDS].map((ring) => [ring]), ...[...COURTS, ...PAVED].map(([, ...rings]) => rings), ...[SITE, ...PATTERN.flat()].map(([, ring]) => [ring])]) {
       const [xz, ...holes] = rings.map((ring) => flatToXZArray(flat(ring))), { minx, minz, maxx, maxz } = ringBounds(xz);
       outlines.insert({ xz, holes }, minx, minz, maxx, maxz);
     }
@@ -205,7 +206,7 @@ function draw(ctx, boards, gravel, courts, cemeteries, park) {
   lay('far-yards-asphalt', [...[...YARDS.map((rings) => rings.map(flat)), ...paths(0)].map((rings) => [rings, [0, 0, 0]]), ...STRIPS.map((rings) => [rings.map(flat), [0, 0, 0], 0, COURT - LIFT])], LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
   const mown = (sand) => park.ground.filter(([surface]) => (surface === 'bunker') === sand).map(([surface, ...rings]) => [rings, new THREE.Color(MOWN[surface]).toArray(), courtPhoto(MOWN[surface])]);
   lay('far-yards-courts', [...COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), ...mown(true)], COURT, courts[0], 'color');
-  lay('far-yards-paving', PAVED.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs'), 'color', true);
+  lay('far-yards-paving', PAVED.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray()]), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs'), 'color', true);
   const stone = new THREE.Color('#8c796d').toArray(), worn = (x, z) => stone.map((c) => c * (1 + 0.09 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) + 0.07 * Math.sin(z * 0.17 + x * 0.05))); // driven paler here and there
   lay('far-yards-gravel', [...[...GRAVEL.map((rings) => rings.map(flat)), ...paths(1), ...park.paths].map((rings) => [rings, worn]), [[flat(SITE[1])], new THREE.Color(SITE[0]).toArray()]], COURT, gravel, 'color');
   lay('far-yards-lawns', mown(false), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'lawn'), 'color');
@@ -285,6 +286,10 @@ function standing(ctx, material) {
     if (boxed) containers.push({ x, z, y, rot: wide > long ? a : a + Math.PI / 2, wide: Math.min(long, wide), long: Math.max(long, wide), tall, colour }); // the model lies along z
     return [new THREE.BoxGeometry(long - 2 * slim(long), top - foot - low, wide - 2 * slim(wide)).rotateY(a).translate(x, y + (foot + top - low) / 2, z), colour];
   });
+  for (const one of far('HEAPS')) {
+    if (one[7] === undefined) ctx.addCollider(heapRing(one), 'landmark');
+    for (const [shape, colour] of heap(THREE, one)) parts.push([shape.translate(0, high(one[0], one[1]) + LIFT, 0), colour]);
+  }
   for (const [x, z, long, wide, tall, turn] of far('TIMBER')) { // packs beside and on each other, planks along the longer side; behind their joints, and far away instead of them, one plain box
     const a = (turn * Math.PI) / 180, y = high(x, z) + LIFT, l = Math.max(long, wide), w = Math.min(long, wide), n = Math.max(1, Math.round(w / PACK[0])), levels = Math.max(1, Math.round(tall / PACK[1])), rot = long >= wide ? a + Math.PI / 2 : a;
     for (let i = 0; i < n; i++) for (let k = 0; k < levels; k++) {

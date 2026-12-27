@@ -1,6 +1,6 @@
 // The works in the east of Slätta Damm, between Tuvevägen and Kvillebäcken, and two slabs on the south side of its villas. Read off the city's aerial photo of 2025.
 // Seen: the parts of each roof, their colours, roof lights, dormers and solar panels. Guessed: walls, how high roof lights and ridges stand. More: docs/reference/slatta-damm.md.
-import { INDUSTRY, LAMELLA } from '../styles.js';
+import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
 import { houseAt, keepDecks, settleHouses } from './settle.js';
 
 /** What stands on a flat roof, see roof-works.js: corners in metres east and south, the ridge along the first side. */
@@ -54,8 +54,14 @@ export const LOOKS = {
 };
 LOOKS.sdLofts = { ...LOOKS.sdLoft, balcony: { cols: ['#b5655a'], every: 1, from: 0, min: 20, to: [-0.09, -1], at: [0.08, 0.19, 0.4, 0.54, 0.83, 0.94] } }; // six, red, on the side of the garages
 
+// The rows of garages behind the slabs on Nansensgatan. Seen: the yard is north of them, their nearest street south. Guessed: red and pale boards.
+const gates = (wall) => ({ style: PLAIN, plain: 1, walls: [wall], roof: 'gabled', pitch: 0.35, stack: 0, gates: [0.1, 1] });
+LOOKS.sdGaragesRed = gates('#8a3128');
+LOOKS.sdGaragesPale = gates('#cdbfa4');
+
 const TILE = '#b8694f', SHEET = '#a55f48';
 const HOUSES = [
+  [-1581.6, -2282, 'sdGaragesRed'], [-1538.7, -2278, 'sdGaragesRed'], [-1493.2, -2273.3, 'sdGaragesPale'],
   [-1250.5, -2448.7, 'sdPatched'], [-1199.6, -2430.5, 'sdGrey'], [-1173.8, -2425.9, 'sdGreyDark'], [-1172, -2454.9, 'sdGreyNorth'], [-1151.3, -2433.6, 'sdGreyShort'], [-1133.8, -2428.7, 'sdGreyLong'], [-1107.5, -2428.8, 'sdMixed'],
   [-2446.3, -2418.2, 'sdStation'], [-1491.2, -2296.7, 'sdLofts'], [-1444.8, -2291.9, 'sdLoft', 0, 0, TILE], [-1986.5, -2487.2, 'sdNursery', 0, 0, TILE], // the photo's colour was that of the panels, and of a shadow
 ];
