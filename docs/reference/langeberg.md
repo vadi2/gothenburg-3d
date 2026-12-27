@@ -15,6 +15,7 @@ x -1000 to 0, z 4000 to 6750, without [Eklanda](eklanda-west.md); the ground of 
 | (-511,6579) | two halls with a street of glass between them |
 | (-207,6567) | an office like a cube with a small glass pyramid |
 | (-149,6658) | a store of 12,700 m2 with two fields of solar cells |
+| (-138,4656), (-115,4703), (-156,4688) | three homes in the wood under red tiles; the first in two storeys. What their walls look like is a guess |
 | (-730,5630) | huts and pens in the wood |
 
 ## How the heights were found
