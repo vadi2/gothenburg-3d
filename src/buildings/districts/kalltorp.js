@@ -5,6 +5,7 @@ import { LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { inside, signedArea } from '../shapes.js';
 import { houseAt, settleHouses } from './settle.js';
 import { TOPS } from './kalltorp-tops.js';
+import { endLooks, endsAt } from './kalltorp-ends.js';
 import * as MUNKEBACK from './kalltorp-roofs.js';
 import * as GREEN from './kalltorp-green-roofs.js';
 import { BOX_ANNEXE, BOX_EAST, BOX_LOW, BOX_WEST, CENTRE_ROOF, CORNER_ROOF, DECK, OFFICE_ROOF, SCHOOL_SHOP, STATION_LOW, STATION_ROOF, STORE_NORTH, STORE_ROOF, SUNNY_ROOF, TERRACE_SUN, WHITE_TOP } from './kalltorp-centre.js';
@@ -173,7 +174,12 @@ const HOUSES = [
   [3820, -528, 'kallSheet'], [3794, -519, 'kallSheetWhite'], [3834, -501, 'kallSheetWhite'], [3808, -489, 'kallSheet'],
   [3868, -549, 'kallSunny'], [3845, -531, 'kallSedumWing'], [3837, -851, 'kallSchoolHall'], [3891, -425, 'kallSchoolDark'], [3895, -436, 'kallSchoolDark'], [3887, -414, 'kallSchoolDark'],
   [3772, -451, 'kallSheetPale'], [3784, -466, 'kallSheet'], [3763, -458, 'kallLong'],
+  // White flats of two and of three floors that otherLook() would find too: here because kalltorp-ends.js knows their end walls.
+  [3333, -1681, 'kallFlats'], [3424, -544, 'kallFlats'], [3420, -515, 'kallFlats'], [3417, -485, 'kallFlats'],
+  [3709, -1747, 'kallSlab'], [3668, -1730, 'kallSlab'], [3587, -1589, 'kallSlab'], [3512, -396, 'kallSlab'], [3471, -393, 'kallSlab'], [3417, -371, 'kallSlab'], [3549, -367, 'kallSlab'],
+  [3531, -329, 'kallSlab'], [3425, -297, 'kallSlab'], [3471, -161, 'kallSlab'], [3527, -12, 'kallSlab'], [3682, 38, 'kallSlab'], [3520, 45, 'kallSlab'], [3457, 55, 'kallSlab'],
 ];
+Object.assign(LOOKS, endLooks((x, z) => LOOKS[HOUSES.find((h) => Math.abs(h[0] - x) < 2 && Math.abs(h[1] - z) < 2)[2]]));
 
 // Metres east and north: from Härlanda church to 300 m beyond the edge of the map, Torpavallsgatan and Kålltorp's last slabs.
 const QUARTER = [3130, 1870, 3240, 1690, 3380, 1560, 3390, 1480, 3235, 1270, 3400, 1120, 3480, 1050, 3375, 430, 3420, -125, 4060, -200, 4060, 1910, 3800, 1910, 3420, 1850];
@@ -219,6 +225,7 @@ export function settle(buildings, chance) {
     if (here && houseAt(CORNERS, b.r[0])) b.gables = 'W';
     if (here && BOXES.has(b.look)) b.doors = []; // the villa of boxes has its doors in the first one
     if (PATH_ENDS[b.look]) b.doors = PATH_ENDS[b.look];
+    b.look = endsAt(b.r[0]) ?? b.look;
     if (here && upstairs(b)) b.attic = 1;
     if (here && b.c === 'annexe') { b.look = 'kallAnnexe'; n++; continue; }
     const inCourt = b.look?.startsWith('kallHof');
