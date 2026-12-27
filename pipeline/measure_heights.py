@@ -58,12 +58,17 @@ class Remote(io.RawIOBase):
         return out
 
 
-def outlines(raw):
+def layer(raw, name):
+    """A layer of the city's base map, taken out of the archive on its server."""
     raw.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(Remote(f"{SITE}/downloads/baskarta/baskarta_shp_v2.zip")) as z:
+        for part in ("shx", "dbf", "shp"):
+            (raw / f"{name}.{part}").write_bytes(z.read(f"{name}.{part}"))
+
+
+def outlines(raw):
     if not (raw / "byggnad_l.shp").exists():
-        with zipfile.ZipFile(Remote(f"{SITE}/downloads/baskarta/baskarta_shp_v2.zip")) as z:
-            for name in ("byggnad_l.shx", "byggnad_l.dbf", "byggnad_l.shp"):
-                (raw / name).write_bytes(z.read(name))
+        layer(raw, "byggnad_l")
 
 
 def download(raw):
