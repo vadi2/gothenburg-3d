@@ -13,7 +13,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # -I leaves the script's folder out
 from build_outskirts import KINDS, STREETS, gardens
 
-AREAS = {"South of Stensjön": ("stensjon-far.json", (3375, 5169, 4405, 5425))}  # the houses, and x0, z0, x1, z1 in m: north of z 5169 the ground is the city's
+# The houses, x0, z0, x1, z1 in m (north of z 5169 the ground is the city's), and what is kept of it: east of x 4000 mapped_places.py makes the hedges, but the houses there count, or every lot would be drawn anew
+AREAS = {"South of Stensjön": (("stensjon-far.json", "mapped/homes/stensjon-hill.json"), (3375, 5169, 4405, 5425), (3375, 5169, 3998, 5425))}
+WALK = shapely.box(3975, -5316, 3998, -5268)  # a walk of Stensjöhöjd comes through here: no hedges
 GREEN = {"wood", "water", "rock", "yard"}  # no gardens there
 
 
@@ -56,13 +58,14 @@ def longer(line, by=2.0):
 def main(data):
     lines, green = outskirts(data / "outskirts.bin")
     rows = []
-    for name, (houses, (x0, z0, x1, z1)) in AREAS.items():
-        listed = json.loads((HERE / houses).read_text())
+    for name, (files, (x0, z0, x1, z1), (left, top, right, bottom)) in AREAS.items():
+        listed = [b for file in files for b in json.loads((HERE / file).read_text())]
         table = pd.DataFrame({"geometry": [shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10) for b in listed], "class": [b["c"] for b in listed]})
         area = shapely.box(x0, -z1, x1, -z0)
         ways = [(k, bridge, longer(line)) for k, bridge, line in lines if k < list(STREETS).index("hedge") and line.intersects(area)]
         hedges, _, _ = gardens(table, pd.DataFrame({"geometry": [area], "class": ["residential"]}), green(x0, z0, x1, z1), ways, area)
-        hedges = [h for h in hedges if h.length > 3]
+        kept = shapely.box(left, -bottom, right, -top).difference(WALK)
+        hedges = [p for h in hedges for p in shapely.get_parts(h.intersection(kept)) if p.length > 3]
         rows.append(f"  // {name}\n" + "\n".join("  " + json.dumps([[round(x, 1), round(-y, 1)] for x, y in h.coords], separators=(",", ":")).replace(".0", "") + "," for h in hedges))
         print(f"{name}: {len(hedges)} hedges, {sum(h.length for h in hedges):.0f} m, round {sum(b['c'] == 'detached' for b in listed)} villas")
     (HERE.parent / "src/yards/far-hedges.js").write_text(
