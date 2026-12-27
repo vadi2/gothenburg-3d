@@ -50,6 +50,12 @@ export function rounds(net, lines) {
   return { rounds: out, lost };
 }
 
+/** The lines that stop at s metres into edge e, and which way each goes from there: [[number, way], ...]. stop: one of e.stops. */
+export const calls = (rounds, e, stop) => rounds.filter(({ n }) => n !== stop.not).flatMap(({ n, steps }) => steps.filter((q) => q.e === e).map((q) => [n, wayAt(q, stop.s)]));
+
+/** Which way a tram goes that is s metres into the edge of this step: its signs change at the last stop. */
+export const wayAt = ({ way, turn = Infinity }, s) => (s > turn - 1 ? 1 - way : way);
+
 /** The edges by the cheapest way from this one to the first for which isEnd is true, with both; cost(e): what an edge adds, less than `most` in all. null if there is no way. */
 function cheapest(from, isEnd, cost, most = Infinity) {
   const best = new Map([[from, { d: 0, by: null }]]), todo = new Set([from]);

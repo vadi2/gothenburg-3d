@@ -7,7 +7,8 @@ import { Strips } from '../core/strips.js';
 import { alsoWalked, roadWidth } from '../core/road-width.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { keepRight, SHIFT_STEP } from './trams.js';
-import { BOARDS, SIGN_REACH, stopSigns } from './trams/stop-signs.js';
+import { calls } from './trams/lines.js';
+import { SIGN_REACH, stopSigns } from './trams/stop-signs.js';
 
 const TOP = 0.3;                        // m above the ground: 6 cm over the rails, low enough to ride across
 const LENGTH = 31;                      // m, a whole tram and a step
@@ -21,6 +22,7 @@ const RAIL_TOP = 1.02, POST_STEP = 2, RAIL_REACH = 160; // m
 const AROUND = ['tree', 'shelter', 'mast', 'lamp', 'bench'], PATIENCE = 900; // frames
 const SIGN_FAR = 170, SIGN_OFF = [2.6, 3.6, 1.8, 5, 6.5, 8.5]; // m a stop sign is seen from; how far it may stand from the front end, best first
 const SHELTER_OFF = [10, 11.5, 8.5, 13, 14.5, 16, 7, 18, 20], ROOFED = 8; // the same for the middle of a shelter; one stands this near already: no other
+const LETTER_NEAR = 120;                // dm from a stop to the letter of its platform on the map
 const SIGN_GLOW = 0.7;                  // how bright a stop sign is at night, by day about 1
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 
@@ -53,10 +55,11 @@ function* build(ctx, photo) {
 
   // Only streets and rails near a stop matter.
   const stops = [], near = new Set(), cell = (v) => Math.floor(v / 60);
-  for (const e of net.edges) for (const { s } of e.stops) {
+  for (const e of net.edges) for (const stop of e.stops) {
+    const { s } = stop;
     if (e.tunnel && s > e.tunnel[0] - 5 && s - LENGTH < e.tunnel[1] + 5) continue;
     const q = pointAt(e, Math.max(0, s - LENGTH / 2));
-    stops.push({ e, s });
+    stops.push({ e, s, stop });
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) near.add(`${cell(q.x) + i},${cell(q.z) + j}`);
   }
   const lanes = new Grid(20), walks = new Grid(20);
@@ -147,7 +150,7 @@ function* build(ctx, photo) {
   tube.name = 'platform-railing';
   // Railings leave gaps for these, so they come first (posts.js has them once it has timed them). Not for ever: ?only=... may leave them out.
   for (let n = 0; n < PATIENCE && AROUND.some((kind) => ctx.stats.postsMs?.[kind] === undefined); n++) yield true;
-  for (const { e, s } of stops) {
+  for (const { e, s, stop } of stops) {
     const shift = (e.shift ||= keepRight(e, net.grid)), rows = [];
     const mid = pointAt(e, Math.max(0, s - LENGTH / 2)), high = ctx.bridges?.trackAt?.('tram', mid.x, mid.z) > H(mid.x, mid.z) + VIADUCT;
     for (let d = Math.max(0, s - LENGTH + 0.5); d <= Math.min(e.len, s + 0.5); d += STEP) {
@@ -196,7 +199,7 @@ function* build(ctx, photo) {
     mesh.matrixAutoUpdate = false;
     mesh.userData.maxDist = REACH;
     group.add(mesh);
-    laid.push(best);
+    laid.push({ ...best, e, stop });
     platforms.push({ w: best.w, kerb: best.rows.map((q) => ({ x: q.x + q.rx * q.face, z: q.z + q.rz * q.face, rx: q.rx, rz: q.rz })) });
     count++;
     tris += mesh.geometry.index.count / 3;
@@ -224,29 +227,30 @@ function* furnish(ctx, group, laid, H, clear, platformAt) {
   while (!buildings) yield true;
   for (const b of buildings) if (b.open) for (let i = 0; i < b.r[0].length; i += 2) roofs.push([b.r[0][i] / 10, -b.r[0][i + 1] / 10]);
   yield;
-  const { models, material } = stopSigns(THREE, ctx.trams.lines);
+  const { lines, rounds, platforms } = ctx.trams, { sign, material } = stopSigns(THREE, lines, [...new Set(platforms.map((p) => p[2]))].sort());
+  const letterOf = ([x, y]) => platforms.reduce((a, p) => { const d = Math.hypot(p[0] - x, p[1] - y); return d < a.d ? { d, letter: p[2] } : a; }, { d: LETTER_NEAR, letter: '' }).letter;
   ctx.sky?.onChange(({ night }) => material.emissive.setScalar(SIGN_GLOW * night));
   ctx.prepare(likeMesh(material));
-  for (const { rows, w, high } of laid) {
+  for (const { rows, w, high, e, stop } of laid) {
     yield;
+    const here = calls(rounds, e, stop).sort((a, b) => a[0] - b[0]);
     const floor = (x, z) => (high ? ctx.heightAt(x, z, Infinity) : H(x, z));
     const clearHere = high ? (x, z) => !ctx.postAt?.(x, z, 0.35, 0, 0, floor(x, z)) : clear;
     const from = (off) => rows[rows.length - 1 - Math.round(off)], roofed = (p, r) => roofs.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < r);
     // The board hangs over the platform where that is wide enough, and points away from the track elsewhere.
     const back = Math.max(0.9, w - 0.2);
     // A step aside where a footpath runs along the back of the platform.
-    for (const [off, o] of [0, -0.45, 0.4].flatMap((d) => SIGN_OFF.map((off) => [off, back + d]))) {
+    if (here.length) for (const [off, o] of [0, -0.45, 0.4].flatMap((d) => SIGN_OFF.map((off) => [off, back + d]))) {
       const q = from(off), over = o - SIGN_REACH > 0.35;
       if (!q || o < 0.9) continue;
       const p = at(q, o), s = over ? -1 : 1;
       if (!clearHere(p.x, p.z, q.rx, q.rz) || roofed(p, 1.2) || [0.6, SIGN_REACH].some((d) => ctx.postAt?.(p.x + q.rx * s * d, p.z + q.rz * s * d, 0.3, 1, 0)?.kind === 'tree')) continue;
-      const near = signs.filter((t) => Math.hypot(t.x - p.x, t.z - p.z) < 130).length; // A, B, C, D within one stop
-      const mesh = new THREE.Mesh(models[(near % 4 + 4 * (Math.abs(Math.round(q.x / 150)) % 2)) % BOARDS], material);
+      const mesh = new THREE.Mesh(sign(letterOf(stop.at), here), material);
       mesh.position.set(p.x, floor(p.x, p.z) + platformAt(p.x, p.z, high ? floor(p.x, p.z) : undefined), p.z);
       mesh.rotation.y = Math.atan2(-q.rz * s, q.rx * s);
       mesh.updateMatrix();
       mesh.matrixAutoUpdate = false; mesh.castShadow = true;
-      mesh.userData.maxDist = SIGN_FAR;
+      mesh.userData = { maxDist: SIGN_FAR, letter: letterOf(stop.at), calls: here, at: stop };
       group.add(mesh);
       signs.push({ ...p, rot: 0, y: mesh.position.y, high });
       break;
