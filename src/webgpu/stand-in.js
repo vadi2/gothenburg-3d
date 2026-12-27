@@ -21,7 +21,7 @@ export async function createStandIn(THREE, canvas, game) {
   const format = navigator.gpu.getPreferredCanvasFormat();
   const textures = createTextures(device, opened.features), measure = asked.has('bench');
   let ours;
-  try { ours = await createRenderer(opened, { THREE, assembler, textures, format, level, timed: measure, steps: (measure && +asked.get('steps')) || undefined }); } catch (err) { return failed(err); }
+  try { ours = await createRenderer(opened, { THREE, assembler, textures, format, level, timed: measure, steps: (measure && Math.max(0, Math.round(+asked.get('steps')))) || undefined }); } catch (err) { return failed(err); }
   const pace = createPace(level), context = canvas.getContext('webgpu'); // now, and not before: a canvas that has given one kind of context gives no other
   if (!context) return failed(new Error('the canvas gives no context'));
   context.configure({ device, format, alphaMode: 'opaque' });

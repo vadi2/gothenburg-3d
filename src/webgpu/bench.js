@@ -79,7 +79,7 @@ export async function bench(renderer) {
     'where the time went': shares,
     'ms of the card': passes && { all: round(Object.values(passes).reduce((a, b) => a + b, 0), 2), ...passes },
     MB: { shapes: Math.round(ours.buffers.bytes / 1e6), textures: Math.round(ours.textures.bytes / 1e6), rays: Math.round(ours.rays.stats.cardBytes / 1e6), page: Math.round((performance.memory?.usedJSHeapSize ?? 0) / 1e6) },
-    'triangles for the rays': ours.casters.stats?.triangles, programs: ours.raster.programs, failed: [...ours.raster.failed.keys()], errors: window.__game.errors.length,
+    'steps a ray may take': ours.rays.steps, 'triangles for the rays': ours.casters.stats?.triangles, programs: ours.raster.programs, failed: [...ours.raster.failed.keys()], errors: window.__game.errors.length,
   };
   figures.value = JSON.stringify(report, null, 1); figures.readOnly = true; figures.style.height = '50vh';
   title.textContent = `${report['pictures a second'].mean} ${t('frames per second')}`;

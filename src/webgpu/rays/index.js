@@ -380,6 +380,7 @@ export function createRays(device, opts = {}) {
       group ??= device.createBindGroup({ label: 'rays', layout, entries: resources().map((resource, binding) => ({ binding, resource })) });
       return group;
     },
+    steps,
     wgsl: ({ group: g }) => text.replaceAll('RAYS_GROUP', String(g)).replace('RAYS_STEPS;', `${steps}u;`),
     /** Something is still on its way: keep calling update(). */
     get busy() { return !dead && ([...meshes.values()].some((m) => m.next) || stillDirty || !!stillJob || !!stillUpload || movingDirty || movingNew); },
