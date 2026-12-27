@@ -11,6 +11,7 @@ import { look } from './core/look.js';
 import { optimiseScene, prepareScene } from './core/perf.js';
 import { createPost } from './core/post.js';
 import { onePass, warmPrograms } from './core/warm-programs.js';
+import { tellIfSoftware } from './core/graphics-card.js';
 import { isLight, readQuality, remember, resume } from './core/quality.js';
 import { createHud } from './ui/hud.js';
 import { createStutters } from './core/stutter.js';
@@ -187,6 +188,7 @@ const BASICS = ['meta', 'buildings', 'roads']; // without these there is no city
 
 async function boot() {
   await window.__held; // the last visit ended badly, and the visitor is being asked how to go on (index.html)
+  await tellIfSoftware(renderer);
   ctx.mark('bootStart');
   let lost = null;
   for (const name of BASICS) ctx.load(name).catch((err) => { lost ??= err; });
