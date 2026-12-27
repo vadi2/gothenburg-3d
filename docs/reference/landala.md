@@ -74,3 +74,7 @@ Gibraltargatan's slabs (43,1535), the oval between the trees (71,1532), the scho
 **Measured:** outlines of beds and front gardens (survey), of squares, lawns and sand (photo, to a metre or so). **Assumed:** which shrubs and flowers grow there, their height, and what
 stands on the playgrounds. **Not built:** the terraces in the front gardens, the green roof of the shelter at 193,1656, the round pavilion at 198,1667 (still a square shed), the fountain-like
 climbing frames at 175,1629 and 217,1692. Paths of the map cross the big playground where the photo has none.
+
+**Since 27 December:** three more places of asphalt that the game had as worn grass: the yard between the two long bent houses (205,1490), the lane behind the eastern one, and the ground along the large block by
+Aschebergsgatan (365,1590). And the court of the block by the pond (320,2050): lawn right to its southern end, a walk of asphalt along the walls, the playground a patch of sand (`pipeline/johanneberg_ground.py`).
+How wide the walk is in the south is a guess: in the photo it lies in the shade of the house.
