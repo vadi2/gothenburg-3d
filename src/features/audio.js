@@ -173,10 +173,10 @@ export default {
       if (!audible() || dt <= 0) return;
       const now = ac.currentTime;
       city.build();
-      const riding = ctx.mode === 'ride';
-      if (riding) ride(dt, now);
+      const riding = ctx.mode === 'ride', pedals = riding && !ctx.player.walking;
+      if (pedals) ride(dt, now);
       else if (last.riding) { synth.setTyres(state.surface ?? 'asphalt', 0); synth.setBrake(0, 0); synth.setMotor(state.motor = 0, 0); brakeOn = false; }
-      last.riding = riding;
+      last.riding = pedals;
 
       if ((fastIn -= dt) <= 0) {
         fastIn = 0.08;

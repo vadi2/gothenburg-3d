@@ -1,7 +1,8 @@
 // Gamepad (standard layout, e.g. any Xbox- or PlayStation-style pad):
 //   Ride: left stick steers, right trigger pedals (analog), left trigger brakes, A sprints, X back to street, Y fly,
-//         right stick looks around.
-//   Fly:  left stick moves, right stick turns, triggers zoom, A lands.
+//         right stick looks around, B gets off.
+//   Walk: left stick walks, also sideways, right stick turns and looks up, A walks faster, B gets on the bike.
+//   Fly:  left stick moves, right stick turns, triggers zoom, A lands, B chooses between riding and walking.
 //   Both: the View (back) button shows or hides the list of buttons.
 // Like touch-controls.js it drives player.autopilot only while in use and never replaces somebody else's.
 
@@ -15,7 +16,7 @@ export default {
   order: 1, // needs nothing from the city
   init(ctx) {
     const player = ctx.player;
-    const drive = { throttle: 0, steer: 0, boost: false };
+    const drive = { throttle: 0, steer: 0, side: 0, boost: false };
     const held = new Set();   // keys we hold down on behalf of the fly camera, which only listens to the keyboard
     let connected = false, was = [], lastBumps = 0, lastMode = null;
 
@@ -53,17 +54,19 @@ export default {
       if (mode !== lastMode) { letGo(); lastMode = mode; lastBumps = player.bumps; }
 
       if (hit(8)) press('KeyH');
+      if (hit(1)) press('KeyG');
 
       if (mode === 'ride') {
         const up = now[12] ? 1 : 0, down = now[13] ? 1 : 0, side = (now[14] ? 1 : 0) - (now[15] ? 1 : 0); // d-pad
         const boost = !!now[0];
-        const throttle = brake || down ? -1 : Math.max(gas, up, boost ? 1 : 0);
-        const steer = side || -Math.sign(x) * Math.abs(x) ** 1.5; // fine control near the centre
+        const walking = player.walking;
+        const throttle = walking ? (up || down ? up - down : -y) : brake || down ? -1 : Math.max(gas, up, boost ? 1 : 0);
+        const steer = walking ? side : side || -Math.sign(x) * Math.abs(x) ** 1.5; // fine control near the centre
         if (!player.autopilot || player.autopilot === drive) {
-          Object.assign(drive, { throttle, steer, boost });
-          player.autopilot = throttle || steer ? drive : null;
+          Object.assign(drive, { throttle, steer, side: walking ? -x : 0, boost });
+          player.autopilot = throttle || steer || drive.side ? drive : null;
         }
-        if (rx || ry) player.look.turn(-rx * LOOK * dt, ry * LOOK * 0.4 * dt);
+        if (rx || ry) player.look.turn(-rx * LOOK * dt, ry * LOOK * (walking ? 0.6 : 0.4) * dt);
         if (player.bumps > lastBumps) pad.vibrationActuator?.playEffect?.('dual-rumble', { duration: 120, strongMagnitude: 0.6, weakMagnitude: 0.3 })?.catch?.(() => {});
         lastBumps = player.bumps;
         if (hit(2)) player.spawnOnRoad(player.position.x, player.position.z, player.heading);
