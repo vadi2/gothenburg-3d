@@ -44,6 +44,7 @@ GROUNDS = {"kviberg": {"WEST": 151600, "EAST": 153600, "SOUTH": 6400800, "MIDDLE
            "tuverows": {"WEST": 145700, "EAST": 146400, "SOUTH": 6402500, "MIDDLE": 6402800, "NORTH": 6403300}}
 LINKED = {"tuverows"}  # homes joined by flat garages, which the map has and the survey has no roof for: they stay, though smaller than LEAST
 SURVEYED = {"tuve", "tuverows"}  # villas whose outlines the map has metres beside their roofs: from_survey() of beyond_edge.py draws them anew
+ALIGNED, FITS = {"frolunda", "frolunda-north"}, 0.85  # houses that the map has in their own shape, but 1 to 2 m beside their roofs: align() moves them, if they then share that much with the roofs
 CHAIN, ONE_FLOOR = (-2920, 3880, -2640, 4000), 3.4  # m: the houses of one storey east on that hill, joined by their garages, for which the survey has one roof; and how high their eaves are at most. See chain()
 LOWEST = 18  # dm: a garage or shed on the slope there, whose eaves are lower than that above the middle of its ground, is drawn that high
 # Backa north of what backa_far.py lists: Sägengatan, Litteraturtorget, the church and the north of Backa Röd (T72), all of it off the height grid
@@ -177,7 +178,7 @@ DRIVEN = {"residential", "living_street", "service", "unclassified", "tertiary",
 ARCADES = {(5316.6, -960.2): (0.44, -0.9, 4.6), (5331.5, -927.7): (-0.43, 0.9, 4)}  # x, z: (east, north) and m, how far the wall of the shops at Spåntorget stands behind the edge of their roofs, on that side
 KINDS = {(-4483.8, 6612.1): {"c": "carport"},  # the roof over the pumps at Grevegårdsvägen, on posts
          **dict.fromkeys([(-2896.5, -3922), (-3154.5, -3902)], {"c": "garage", "g": 1, "d": 6}), **dict.fromkeys([(-2817.8, -3854.5), (-2664.8, -3824)], {"c": "shed", "g": 1}),  # the four in Tuve, see ADDED
-         **dict.fromkeys([(-4396.6, 6256.6), (-4394.1, 6234.9), (-4403.1, 6253.9), (-4362.8, 6620.1), (-4330.9, 6706.8), (-4356.5, 6636.7), (-4326.3, 6722.1), (-4367.4, 6651.3)], {"c": "shed"}), (-4107.4, 6280.8): {"c": "kiosk"},  # bicycles, bins and a kiosk in Tynnered
+         **dict.fromkeys([(-4396.6, 6256.6), (-4394.1, 6234.9), (-4403.1, 6253.9), (-4362.6, 6619.9), (-4331.0, 6705.3), (-4356.5, 6636.7), (-4326.3, 6722.1), (-4367.4, 6651.3)], {"c": "shed"}), (-4107.4, 6280.8): {"c": "kiosk"},  # bicycles, bins and a kiosk in Tynnered
          (4827.4, -877.9): {"c": "garages", "g": 1}, (5099.3, -844.45): {"c": "apartments"},
          **dict.fromkeys([(4736.4, -834.4), (4738.6, -836.65), (4703, -840.5), (4705.55, -835.7)], {"c": "apartments"})}  # x, z: what a house is, where the map has no word for it: the row behind the shops at Stabbetorget, the long house at Trätorget, the two south of Stabbetorget
 KINDS |= {(117.2, -4365): {"c": "school"}, (861.05, -4107.4): {"c": "church"},
@@ -289,6 +290,22 @@ def across(b, shapes, corners, tree):
             ring = shapely.geometry.polygon.orient(p.simplify(0.2)).exterior.coords[:-1]
             out.append({**b, "r": [[round(v * 10) for xy in ring for v in xy[:2]]], "low": float(np.mean([eaves.interpolate(eaves.project(shapely.Point(c[:2]))).z for c in ring]))})
     return out
+
+
+def align(found, shapes, tree):
+    """Moves each house to where its outline fits the roofs of the survey best (T70)."""
+    for b in found:
+        house = edge.outline(b)
+        roof = shapely.union_all([shapes[k] for k in tree.query(house, "intersects") if shapes[k].intersection(house).area > 0.3 * min(shapes[k].area, house.area)])
+        fit = lambda to: (g := shapely.affinity.translate(house, *to)).intersection(roof).area / g.union(roof).area
+        best, step = (0.0, 0.0), 1.0
+        while step > 0.1:
+            to = max(((best[0] + i * step, best[1] + j * step) for i in (0, -1, 1) for j in (0, -1, 1)), key=fit)  # the first of equals: where it is
+            if to == best:
+                step /= 2
+            best = to
+        if fit(best) > max(FITS, fit((0, 0)) + 0.02):
+            b["r"] = [[v + round(best[i % 2] * 10) for i, v in enumerate(ring)] for ring in b["r"]]
 
 
 def chain(mapped, shapes, survey, streets):
@@ -438,6 +455,8 @@ def read(raw, survey, name, area):
         drawn += joined
         mapped = edge.from_survey(others, area, survey, False, joined)
     found = drawn + [p for b in mapped if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in lean(b, shapes, corners, tree) or across(b, shapes, corners, tree) or parts(b, shapes, corners, tree) for p in homes(p)] + links
+    if name in ALIGNED:
+        align(found, shapes, tree)
     for i, h in heights.measure(found, survey).items():
         found[i].update(h=round(h * 10), e=1)
         found[i].pop("g", None)

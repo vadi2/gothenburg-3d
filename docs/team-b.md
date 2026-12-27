@@ -135,3 +135,6 @@ Never touch a branch or pull request of Team A (T01 to T50, T101 and up): no com
 - If `main` is red because of your merge, repair it at once. Otherwise leave it to T22.
 
 Work autonomously: don't ask, make the sensible choice and note it in the PR. Don't report back to the coordinator; your pull requests are the report. Go on until no real fault is left on your ground, then say so in your last PR and end.
+
+**When to end, from 27 December, 01:00 UTC.** The usage has to last until 2 January, 10:00 UTC, and we use twice as much an hour as it allows. The large work is done, so finish what you have begun and what is on your lists: plain boxes in your rectangle, `docs/found/t##.md`,
+your rows in `worst-first-team-b.md`. When all that is on `main`, end, with no timer. Don't look for smaller things and don't widen your area, though `CLAUDE.md` says so under "Quality bar". T99 wakes you when there is something for you. Work that T99 gave you by message goes on, and so do T58 and T71.

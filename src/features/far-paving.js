@@ -2,11 +2,13 @@
 // In squares of CELL m, one mesh of asphalt and one of slabs each, which are drawn only from nearby. The streets of outskirts.js lie on top of it.
 import { distSqToSegment, pointInRing, ringBounds, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { COURT, LIFT, cut } from './far-yards.js';
+import { YARD } from '../yards/far.js';
+import { cut } from './far-yards.js';
 import { linesOf, streetMaterial } from './outskirts.js';
 
 const CELL = 400, SEEN = 2200; // m
 const SLABS = ['#858179', '#8c867b', '#7d7972']; // their colours, by lot
+const COURT = 0.2; // m above the ground, as in far-yards.js
 const CLEAR = 1.5; // m beside it without a tree
 const HEDGE = 0.5, TRUNK = 0.75; // m from its middle that no path comes nearer
 const PATH = 1.2, AHEAD = 14, ASIDE = 9, OUT = 1.4, STEP = 0.5; // m: how wide a path to a door is, how long at most straight on and after a bend, how far before the door that bend is, and how fine it looks for its way
@@ -122,7 +124,7 @@ function geometryOf(THREE, list, kind, high) {
       let i = known.get(key);
       if (i === undefined) {
         known.set(key, i = pos.length / 3);
-        pos.push(x, high(x, z) + (kind ? COURT : LIFT), z);
+        pos.push(x, high(x, z) + (kind ? COURT : YARD), z);
         if (kind) colour.push(...tone);
       }
       index.push(i);

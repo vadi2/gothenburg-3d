@@ -1,6 +1,6 @@
 // Works, offices, car dealers, a riding stable and a prison on both sides of Söderleden, west and south of Eklanda in Mölndal, x -1000 to 0, z 4000 to 6750 (pipeline/mapped/langeberg.json; in public/data/far-houses.json).
 // Shapes, colours and heights of the roofs are read off the city's aerial photo of 2021 and its shadows; no open source shows the walls: what they are made of is a guess in the manner of such places. docs/reference/langeberg.md
-import { INDUSTRY, LAMELLA, MODERN, PLAIN } from '../styles.js';
+import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { all, boxMiddle, nameLooks, settleHouses } from './settle.js';
 
 const PALE = '#cfd2cd', GREY = '#9aa3a6', WHITE = '#e4e6e3', DARK = '#5d6468', BLUE = '#7d8f9e', SAND = '#cbbf9f', BRICK = '#8a5646', BOARDS = '#8a3b32', TILES = '#a35f4b';
@@ -58,6 +58,8 @@ const { LOOKS: NAMED, named } = nameLooks('langeberg', [
 /** The kinds that are not in that list. */
 const OTHER = {
   langebergHall: hall(PALE), langebergGrey: hall(GREY), langebergWhite: hall(WHITE), langebergShed: { style: PLAIN, walls: ['#9aa09f', '#b9bdb9', '#7c8384'], roof: 'flat' }, langebergHut: { style: PLAIN, walls: [BOARDS, '#6f5a48', '#8b7a62'] },
+  // Homes in the wood under red tiles; what their walls are made of does not show from above
+  langebergHome: { style: WOOD, walls: ['#8a3b2e', '#e6e3da'], roof: 'gabled', pitch: 0.6 },
   langebergSchool: { style: PLAIN, walls: [BOARDS], roof: 'flat', cap: WHITE, noPlant: 1 }, langebergTiled: { style: PLAIN, walls: [SAND], roof: 'flat', felt: TILES },
 };
 export const LOOKS = { ...NAMED, ...OTHER };
@@ -74,7 +76,7 @@ export function settle(buildings) {
     if (!within([-1000, 4000, 0, 6750]) || within([-440, 5450, 0, 6390]) || b.c === 'carport') continue; // Eklanda and roofs on posts
     found++;
     const small = area(b.r[0]) < WIDE;
-    if (within(WOODED)) { b.look = 'langebergHut'; b.rs ??= 'gabled'; }
+    if (within(WOODED)) { b.look = b.c === 'house' || b.c === 'detached' ? 'langebergHome' : 'langebergHut'; b.rs ??= 'gabled'; }
     else if (within(SCHOOL)) b.look = 'langebergSchool';
     else if (/^#c[0-9a-f]b0/.test(b.k ?? '') && !small) b.look = 'langebergTiled';
     else b.look = small ? 'langebergShed' : ['langebergHall', 'langebergGrey', 'langebergWhite'][Math.abs(Math.round(x + z)) % 3];
