@@ -15,7 +15,7 @@
 //                             (nearby bells also ring through ctx.audio.tramBell when the audio feature is there)
 //   ctx.trams.at(x, z, pad)   the tram car covering a point, or null
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { DM, ringBounds, rng } from '../core/geo.js';
+import { distSqToSegment, DM, ringBounds, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { TUBE } from '../core/trenches.js';
 import { nearestCourt } from '../core/tram-courts.js';
@@ -598,12 +598,22 @@ const isClosed = (p) => {
   return false;
 };
 
-/** Where tracks begin that trams use both ways [x, y], in the direction of the data: over Slakthusgatan, on the way to and from Angered. */
-const SINGLE = [[22654, 25043]], SINGLE_ROOM = 14; // m from its switches at which a tram waits
+/** Tracks that trams use both ways [x, y, x, y, ...], in the direction of the data: over Slakthusgatan, on the way to and from Angered. */
+const SINGLE = [[22654, 25043, 22652, 25011, 22647, 24971, 22614, 24704, 22604, 24612, 22588, 24441, 22584, 24381, 22582, 24361]], SINGLE_ROOM = 14; // m from its switches at which a tram waits
+
+/** The tracks, each of SINGLE in one piece again: bridges.js cuts them where a bridge begins and ends. */
+function whole(tram) {
+  for (const line of SINGLE) {
+    const on = (p) => { for (let i = 0; i < p.length; i += 2) if (!line.some((x, k) => k % 2 === 0 && k < line.length - 2 && distSqToSegment(p[i], p[i + 1], x, line[k + 1], line[k + 2], line[k + 3]) < 100)) return false; return true; };
+    const parts = tram.filter((s) => on(s.p)).sort((a, b) => Math.hypot(a.p[0] - line[0], a.p[1] - line[1]) - Math.hypot(b.p[0] - line[0], b.p[1] - line[1]));
+    if (parts.length) tram = [...tram.filter((s) => !parts.includes(s)), { p: parts.flatMap((s, i) => s.p.slice(i ? 2 : 0)), single: true }];
+  }
+  return tram;
+}
 
 /** Directed graph of the tram tracks: only edges from which a tram can carry on forever. beyond: the tracks outside the map and where they are cut off, from trams/beyond.js. */
 export function buildNetwork(segments, extent, { pieces, open } = { pieces: [], open: new Set() }) {
-  const tram = segments.filter((s) => s.t === 'rail' && s.c === 'tram').concat(pieces);
+  const tram = whole(segments.filter((s) => s.t === 'rail' && s.c === 'tram').concat(pieces));
   const key = (p, i) => p[i] * 1e6 + p[i + 1]; // a number for every place
   const [minx, miny, maxx, maxy] = extent.map((v) => v / DM);
   const atBorder = (p, i) => {
@@ -622,7 +632,7 @@ export function buildNetwork(segments, extent, { pieces, open } = { pieces: [], 
       if (i < s.p.length - 2 && uses.get(key(s.p, i)) < 2) continue;
       if (!isClosed(cur)) {
         edges.push(edgeOf(cur));
-        if (SINGLE.some(([x, y]) => s.p[0] === x && s.p[1] === y)) { // the same track for the other way
+        if (s.single) { // the same track for the other way
           const back = [];
           for (let k = cur.length - 2; k >= 0; k -= 2) back.push(cur[k], cur[k + 1]);
           const there = edges.at(-1), other = edgeOf(back);
