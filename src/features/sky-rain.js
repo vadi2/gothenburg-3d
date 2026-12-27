@@ -29,7 +29,7 @@ function build(ctx) {
   let known = null;
   ctx.onUpdate((dt) => {
     if (!group.visible) return;
-    const eye = ctx.camera.position, riding = ctx.mode === 'ride' && ctx.player;
+    const eye = ctx.camera.position, riding = ctx.mode === 'ride' && !ctx.player?.walking && ctx.player;
     if (sky.lamps > 0.05 && ctx.lampHeads && (known !== ctx.lampHeads || last.distanceToSquared(eye) > 9)) {
       known = ctx.lampHeads; last.copy(eye);
       nearest(known, eye, lights);

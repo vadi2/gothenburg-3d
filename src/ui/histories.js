@@ -160,7 +160,10 @@ export async function createHistories(ctx) {
     text.append(...linkStory(story[lang], links, { lang, id: story.id, sources: story.sources })
       .map((p) => (typeof p === 'string' ? p : away(p.text, p.url, p.hreflang && { hreflang: p.hreflang }))));
     card.replaceChildren(head, title, el('p', 'years', years[lang] ?? years), text, el('p', 'from', t('Sources:')), from);
-    if (ctx.mode === 'fly') card.append(button('ride', t('Ride there'), '', () => { const [{ x, z }] = place.parts; close(); ctx.land(x, z); }));
+    if (ctx.mode === 'fly') {
+      const go = (words, walking) => button('ride', words, '', () => { const [{ x, z }] = place.parts; close(); ctx.player.walk(walking); ctx.land(x, z); });
+      card.append(go(t('Ride there'), false), go(t('Walk there'), true));
+    }
     card.hidden = false;
     card.classList.toggle('right', place.on && place.left < innerWidth / 2); // beside the building, not over it
     card.scrollTop = 0;
