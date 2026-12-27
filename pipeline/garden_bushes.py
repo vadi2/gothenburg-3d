@@ -21,7 +21,9 @@ from pack import in_lines
 import far_layers
 
 DISTRICTS = ["Landala Egnahem"]
-PLACES = {"Kålltorp to Utby": (3759, -2538, 5000, -270)}  # x0, z0, x1, z1, m
+PLACES = {"Kålltorp to Utby": (3759, -2538, 5000, -270),
+          "Allotments by Delsjövägen": (3940, 985, 4330, 1285)}  # x0, z0, x1, z1, m
+COTTAGES = {"Allotments by Delsjövägen": [(4088, 1170, 4097, 1179), (4099, 1163, 4117, 1180), (4099, 1191, 4109, 1200)]}  # places whose homes are the cottages of allotments, and the beds there that all share: no bush, x0, z0, x1, z1, m
 PLOT = 14                    # m from the walls of a villa: its garden
 GREEN, LIGHT, ROUGH = 0.02, 0.8, 0.24  # a lawn: greener, lighter (as a share of the middle of the photo) and smoother than this
 PALE = 1.15                  # as light as this: paving, gravel, a terrace
@@ -71,7 +73,8 @@ def main(raw="data-raw", out="public/data", *names):
         west, north = i0 * TILE, -j0 * TILE
         near = [(c, g) for c, g in houses if g.intersects(land)]
         walls = shapely.union_all([g for _, g in near])
-        gardens = shapely.union_all([g.buffer(PLOT) for c, g in near if c in VILLAS]) & land
+        gardens = shapely.union_all([g.buffer(PLOT) for c, g in near if c in VILLAS or name in COTTAGES and c == "allotment_house"]) & land
+        gardens -= shapely.union_all([shapely.box(bx0, -bz1, bx1, -bz0) for bx0, bz0, bx1, bz1 in COTTAGES.get(name, [])])
         gardens -= shapely.union_all([walls.buffer(EDGE), *(w for w in ways if w.intersects(land))])
         shade = shapely.union_all([shapely.affinity.translate(walls, SHADE[0] * k / 4, SHADE[1] * k / 4) for k in range(1, 5)])
         full &= drawn(gardens, full.shape, west, north)
