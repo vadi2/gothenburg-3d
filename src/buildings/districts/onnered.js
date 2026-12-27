@@ -21,7 +21,7 @@ export const LOOKS = {
   onneredBlock: flat({ plain: 0 }), onneredBlockRidge: ridge(0.4, { plain: 0, tiles: 1 }), onneredTiles: ridge(0.35, { tiles: 1 }), onneredManor: home({ roof: 'hipped', pitch: 0.5 }),
   onneredSchool: ridge(0.3), onneredSchoolFlat: flat({ walls: ['#d5cfc2'] }), onneredHall: flat({ style: INDUSTRY, walls: ['#c4c5c2'] }), onneredHeat: flat({ style: INDUSTRY, walls: ['#b5613f'] }),
   // A deck of cars, level with the lane in the west and dug in there; low walls between the bays, as on the photo. The cars: DECKS in yards/far/hagen-to-the-sea.js.
-  onneredDeck: flat({ style: INDUSTRY, walls: ['#b9b7b0'], cap: '#c6c9c8', blind: 1, board: 0.7, noPlant: 1, paved: 1, street: 1, shut: 1, works: [[-5969.5, 5639.5, -5972.6, 5648.7], [-5977.6, 5647.7, -5967.6, 5650.6], [-5979, 5651, -5970, 5655.1], [-5975, 5653.4, -5978.2, 5663.5]].map(wall) }),
+  onneredDeck: flat({ style: INDUSTRY, walls: ['#b9b7b0'], cap: '#c6c9c8', blind: 1, board: 0.7, noPlant: 1, paved: 1, street: 1, shut: 1, works: [[-5969.5, 5639.5, -5972.6, 5648.7], [-5977.6, 5647.7, -5967.6, 5650.6], [-5979, 5652.4, -5969.4, 5655.2], [-5974.4, 5653.9, -5977.6, 5663.2]].map(wall) }),
 };
 
 const HOUSES = [ // x, z, look

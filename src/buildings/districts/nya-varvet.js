@@ -78,7 +78,10 @@ const within = (x, z) => x > -5005 && x < -4500 && z > 2480 && z < 3100 && (z < 
 export function settle(buildings, chance) {
   const found = settleHouses(buildings, NAMED.map(([x, z, look]) => [x, z, look]), LOOKS);
   for (const b of buildings) if (LOOKS[b.look]) {
-    if (b.look === 'nvQuay' && b.h > 80) b.look = 'nvQuayTop'; // both have the same middle
+    if (b.look === 'nvQuay') { // two houses with the same middle, and so with one colour in the list of roofs
+      if (b.h > 80) b.look = 'nvQuayTop';
+      b.rc = LOOKS[b.look].felt;
+    }
     b.gables = houseAt(NAMED, b.r[0])[3];
     if (LOOKS[b.look].roof) b.rs = LOOKS[b.look].roof; // the survey has these as flat
     b.tops = houseAt(TOPS, b.r[0])?.[2] ?? b.tops;
