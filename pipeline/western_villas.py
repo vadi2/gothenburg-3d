@@ -295,6 +295,7 @@ KEYS = {  # what a pipeline/far/<place>.json may hold, one a line and by the alp
     "toned",  # the photo is that of 2021: roofs in the tones of 2025 (roof_tone.py)
     "unpaved",  # far_paving.py
     "walked",  # far_small_streets.py
+    "wide",  # far_osm_ground.py
     "year",
 }
 

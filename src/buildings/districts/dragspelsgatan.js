@@ -6,7 +6,7 @@ import { all, floors, nameLooks, settleHouses } from './settle.js';
 import { flat, garages, home, rails, works } from './jarnbrott-north.js';
 
 /** 1961 to 1964, twelve floors: a wedge of concrete in corrugated aluminium, balconies on both long walls, none in the north; two slopes of sheet that rise to the north. */
-export const bridge = { style: LAMELLA, walls: ['#b9bec0'], grounded: 1, sober: 1, roof: 'gabled', sheet: '#8b9699', fold: [[0, 11.05, 3.3], [-7.8, -14.15, 0.9]], stack: 0, foot: [3, '#77756f'], balcony: [rails('#aeb6ba', { every: 2, to: [0.82, -0.57] }), rails('#aeb6ba', { every: 2, to: [-1, 0] })] };
+export const bridge = { style: LAMELLA, walls: ['#b9bec0'], grounded: 1, sober: 1, roof: 'gabled', sheet: '#5e6c73', fold: [[0, 11.05, 3.3], [-7.8, -14.15, 0.9]], stack: 0, foot: [3, '#77756f'], balcony: [rails('#aeb6ba', { every: 2, to: [0.82, -0.57] }), rails('#aeb6ba', { every: 2, to: [-1, 0] })] };
 const pale = (walls, felt, more) => flat(walls, felt, { plain: 1, noPlant: 1, ...more });
 const boards = home('#8f4a38', '#a9684a', { plain: 1, pitch: 0.36, wings: 1, balcony: undefined });
 const shed = pale('#8a8f8c', '#c3cbc6', { cap: '#aab2ae' });
