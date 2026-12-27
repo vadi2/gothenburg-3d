@@ -45,6 +45,7 @@ export function createTrees(THREE) {
   const protos = []; // [shape * CLUMPS.length + detail]
   SHAPES.forEach((shape, i) => { CLUMPS.forEach((tris, detail) => protos.push({ key: `tree.${i}.${detail}`, tris, build: () => crown(THREE, shape, detail, 1234 + i * 77 + detail) })); });
   return {
+    protos,
     /** Items for the walk: one per tile of features/trees.js near enough. tiles: what it puts in the userData of 'trees-near'. */
     items(tiles, eye, add) {
       for (const tile of tiles) {

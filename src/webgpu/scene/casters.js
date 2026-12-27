@@ -254,6 +254,9 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
       if (sum + tris > most) { left += tris; return false; }
       sum += tris; counted.add(key); return true;
     };
+    // Every tree shape at every distance, 20,000 triangles in all: one that is not there yet would take its trees out of the shadows for a moment, just as the rider comes near.
+    const wood = candidates.find((c) => c.tile);
+    if (wood) for (const t of trees.protos) if (budget(t.key, t.tris)) use(proto(t.key, () => t), wood.distance);
     let stillN = 0, held = 0;
     for (const c of candidates) {
       // The pictures in between use the buffer in front; this one fills the one behind.
@@ -261,9 +264,8 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
       out = back; n = stillN;
       if (c.tile) {
         if (stillN < ROOM - MOVERS) trees.write(c.tile, eye, (t, matrices, o) => {
-          const p = protos.get(t.key) ?? proto(t.key, () => t);
-          if (p.used !== round) { if (!budget(t.key, p.tris)) return; p.used = round; p.distance = c.distance; }
-          local.fromArray(matrices, o); put(local.elements, p.id, TINT, 0);
+          const p = protos.get(t.key);
+          if (p?.used === round) { local.fromArray(matrices, o); put(local.elements, p.id, TINT, 0); }
         });
       } else if (!c.info.people) {
         c.pieces = piecesOf(c, budget);
