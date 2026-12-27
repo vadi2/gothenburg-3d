@@ -41,6 +41,7 @@ import { RYA } from './rya-art.js';
 import { GODHEM } from './godhems-art.js';
 import { BORGEN } from './borgen-art.js';
 import { MAJNABBE } from './majnabbe-art.js';
+import { KARL_GUSTAV } from './karl-gustavsgatan-art.js';
 import { PARKING } from './parking-art.js';
 import { KAGGELED } from './kaggeledstorget-art.js';
 import { LAMELLA, MODERN, PLAIN, F_BRICK, F_RAISED } from '../styles.js';
@@ -49,7 +50,7 @@ import { glassbow, french, front, loggia } from './tower-fronts.js';
 import { gallery } from './eriksberg-fronts.js';
 import { DOOR_SHIFT } from '../styles.js';
 
-/** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `piece`: of a row that ../stepped-rows.js has cut, down to one garage. `gates`: openings in it, [from, to, half width, top].
+/** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `piece`: of a row that ../stepped-rows.js has cut, down to one garage. `gates`: openings in it, [from, to, half width, top]. `mapped`: the doors of the map, from s0 to s1, in parts of the wall.
  * `ground(s)`: how high it lies at the part `s` of the wall, `sunk(s)`: how far below the ground floor the door there stands, `deep(s)`: tells the shader; `sober`: added to the floors where the house has no moulding (SOBER in styles.js); `turns`: does the house turn away at the start and at the end, or meet another part of itself. */
 export function wallArt(t, list, w) {
   const { ax, ay, ux, uy, L, col } = w, nx = uy, ny = -ux;
@@ -106,7 +107,7 @@ export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
 const BLOOMS = [['#6b4a9c', '#8d6fc0', '#3f2f6e'], ['#3f62a8', '#6f93cf', '#29417a'], ['#e9e6ee', '#cfcbe0', '#8a7fb0'], ['#9a5fae', '#c08fd0', '#5f3578']], LEAF = ['#4a6b4f', '#34563f', '#6d8a5c'];
 
 const KINDS = {
-  ...JATTESTEN, ...KAGGELED,
+  ...JATTESTEN, ...KAGGELED, ...KARL_GUSTAV,
   ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...HEDEN_SIDE, ...SKANE, ...TOLTORP_SCHOOL, ...BOSGARDEN, ...LORENS, ...STURE, ...HAMNKANAL, ...KRON, ...FAIR, ...BRUNNSPARKEN, ...SODRA, ...KUNGSHOJD, ...TORPA_SCHOOL, ...BIFROST, ...WORKS, ...GULDHEDEN, ...RYA,
   /** The whole wall in plaster, and from 2 m up a round field full of flowers. */
   flowers({ paint, plaster, quad, flat }, { wall, seed }, { L, eaves }) {
