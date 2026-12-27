@@ -2,9 +2,15 @@
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south, to about half a metre. Heights are guesses, and which goods lie in the piles.
 const BLUE = '#3f74a0', SEA = '#5f93ab', WHITE = '#d9dad5', RED = '#9c5145', RUST = '#7b453c', GREY = '#8a8d8c', ORANGE = '#b0763a', WOOD = '#6b5644', GREEN = '#3f6a56';
 
+/** Places round x, z in a thing turned by `turn` degrees: u m along it and v m across. */
+const around = (x, z, turn) => {
+  const c = Math.cos((turn * Math.PI) / 180), s = Math.sin((turn * Math.PI) / 180);
+  return (u, v) => [x + u * c + v * s, z - u * s + v * c];
+};
+
 /** A small machine that one walks behind, such as a plate compactor, as BLOCKS: its plate, its engine and the handle. */
 const machine = (x, z, turn, colour) => {
-  const c = Math.cos((turn * Math.PI) / 180), s = Math.sin((turn * Math.PI) / 180), at = (u, v) => [x + u * c + v * s, z - u * s + v * c];
+  const at = around(x, z, turn);
   return [
     [...at(0, 0), 0.9, 0.55, 0.2, turn, '#3a3c3e', 0], [...at(0.1, 0), 0.6, 0.45, 0.45, turn, colour, 0.2], [...at(0.05, 0), 0.3, 0.3, 0.2, turn, '#3a3c3e', 0.65],
     ...[-0.2, 0.2].map((v) => [...at(-0.5, v), 0.04, 0.04, 0.8, turn, '#3a3c3e', 0.2]), [...at(-0.5, 0), 0.04, 0.5, 0.04, turn, '#3a3c3e', 1],
@@ -24,21 +30,19 @@ const BEDS = [
   [-1343.5, -4155, 4, 1.8], [-1337.8, -4156.3, 4, 1.8, true], [-1347.5, -4149, 1.6, 7.6], [-1343, -4150, 4.2, 4.6], [-1336.8, -4152, 4, 4, true],
   [-1341.7, -4142.2, 4.4, 4], [-1335, -4144, 3.6, 4.4, true], [-1340, -4138.4, 3.8, 1.6, true], [-1334.4, -4139.3, 3.8, 1.6, true],
 ];
-const [C, S] = [Math.cos((TURN * Math.PI) / 180), Math.sin((TURN * Math.PI) / 180)];
 /** The place u m along and v m across a thing in the garden that has its middle at x, z. */
-const beside = (x, z, u, v) => [x + u * C + v * S, z - u * S + v * C];
+const beside = (x, z, u, v) => around(x, z, TURN)(u, v);
 const rims = BEDS.flatMap(([x, z, long, wide]) => [-1, 1].flatMap((k) => [
   [...beside(x, z, 0, (k * wide) / 2), long + 0.12, 0.12, 0.32, TURN, WOOD], [...beside(x, z, (k * long) / 2, 0), 0.12, wide - 0.12, 0.32, TURN, WOOD],
 ]));
 /** The pergola along the garden's eastern side: two rows of posts, a beam on each, and rafters across. */
-const PERGOLA = { x: -1332.2, z: -4150.8, long: 24, wide: 2.4, high: 2.4, bays: 7 };
-const pergola = [-1, 1].flatMap((k) => {
-  const { x, z, long, wide, high, bays } = PERGOLA;
+const pergola = (x, z, long, wide, high, bays) => {
+  const at = around(x, z, TURN), steps = Array.from({ length: bays + 1 }, (_, i) => (i / bays - 0.5) * long);
   return [
-    [...beside(x, z, (k * wide) / 2, 0), 0.1, long + 0.4, 0.16, TURN, WOOD, high],
-    ...Array.from({ length: bays + 1 }, (_, i) => [...beside(x, z, (k * wide) / 2, (i / bays - 0.5) * long), 0.12, 0.12, high, TURN, WOOD]),
+    ...[-wide / 2, wide / 2].flatMap((u) => [[...at(u, 0), 0.1, long + 0.4, 0.16, TURN, WOOD, high], ...steps.map((v) => [...at(u, v), 0.12, 0.12, high, TURN, WOOD])]),
+    ...steps.map((v) => [...at(0, v), wide + 0.5, 0.08, 0.14, TURN, WOOD, high + 0.16]),
   ];
-}).concat(Array.from({ length: PERGOLA.bays + 1 }, (_, i) => [...beside(PERGOLA.x, PERGOLA.z, 0, (i / PERGOLA.bays - 0.5) * PERGOLA.long), PERGOLA.wide + 0.5, 0.08, 0.14, TURN, WOOD, PERGOLA.high + 0.16]));
+};
 
 export const PAVED = [['#9a877c', [[-1349, -4159.5], [-1329, -4165], [-1327, -4140], [-1345, -4135], [-1350.5, -4147.5]]]];
 /** The soil in the beds: as what is painted on courts, for it lies on the paving. */
@@ -51,7 +55,7 @@ export const HEAPS = [
 ];
 
 export const BLOCKS = [
-  ...rims, ...pergola,
+  ...rims, ...pergola(-1332.2, -4150.8, 24, 2.4, 2.4, 7),
   ...[[-1562.4, -4146.4], [-1561.8, -4148.2], [-1560.4, -4147.4], [-1559, -4149.4], [-1557.2, -4149.2], [-1555.4, -4149.4], [-1550.8, -4150], [-1549.4, -4150.4], [-1548, -4150.8], [-1546.6, -4151], [-1545.2, -4151.2], [-1543.8, -4151.4], [-1552, -4147.2]]
     .flatMap(([x, z], i) => machine(x, z, 80 + 12 * (i % 3), i % 4 ? '#c0703c' : '#b5483c')), // the hire firm's, in rows before the tents
   [-1539.1, -4159.4, 2.44, 6.1, 2.6, 0, BLUE], [-1536.5, -4159.4, 2.44, 6.1, 2.6, 0, BLUE],
