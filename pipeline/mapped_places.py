@@ -327,7 +327,12 @@ def lay_out(place):
             here = [p for x, z in drawn if houses[n][0].exterior.distance(p := shapely.Point(x, -z)) < 0.7]
             if here and (way := place.street(houses[n][0])):
                 many = houses[n][1]["class"] in ("apartments", "terrace")  # those have more than one front door, all on one side
-                entrances[n] = here if many else [min(here, key=way[0].distance)]
+                here.sort(key=way[0].distance)
+                entrances[n] = here[:1]
+                for p in here[1:] if many else []:
+                    apart = 4 if houses[n][1]["class"] == "apartments" else 1  # one path for the two doors of one staircase
+                    if way[0].distance(p) < way[0].distance(here[0]) + 6 and min(map(p.distance, entrances[n])) > apart:
+                        entrances[n].append(p)
     shapely.prepare(blocked)
     for n, (shape, row, hand) in enumerate(houses):
         middle, area = shape.centroid, shape.area
@@ -509,6 +514,9 @@ def hedges(place, rows, free):
         for part in shapely.get_parts(line.difference(shapely.union_all([k.buffer(0.9) for k in kept if k.distance(line) < 1]))):  # two gardens share one hedge
             if part.length > 2.5:
                 kept.append(part)
+    if place.asked.get("standing"):  # no scraps on their own between the houses and the wood
+        whole = shapely.get_parts(shapely.union_all([k.buffer(1) for k in kept]))
+        kept = [k for k in kept if sum(q.length for q in kept if q.intersects(next(w for w in whole if w.intersects(k)))) > 9]
     return kept
 
 
