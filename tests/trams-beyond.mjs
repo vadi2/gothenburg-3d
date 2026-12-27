@@ -6,7 +6,7 @@ let failed = false;
 const check = (what, ok, seen) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what} (${seen})`); failed ||= !ok; };
 // Where a line leaves the map [x, z]. At (-3973, -677) a tunnel follows after 180 m, which the data leaves out: there they still turn round at the edge.
 // Frolunda: up to the bridge of Tunnlandsgatan, which is too low (LOW_BRIDGES in src/features/trams/beyond.js).
-const LINES = { Frolunda: [-2478, 4141], Saltholmen: [-3973, 3045], Molndal: [2616, 4141], Kortedala: [3014, -2538], Bergsjon: [3759, -1524] };
+const LINES = { Frolunda: [-2478, 4141], Saltholmen: [-3973, 3045], Molndal: [2616, 4141], Kortedala: [3014, -2538], Bergsjon: [3759, -1524], Angered: [2273, -2538] };
 const LEAST = { Frolunda: 180 }, ALL = 495, TRACK = 0.3, SECONDS = 420; // m beyond the map; m that a car may stand above or below its rails (0.1 seen); game time to watch
 
 const city = await cityPage();
@@ -19,7 +19,10 @@ try {
       const start = edges.find((e) => Math.hypot(end(e)[0] - x, end(e)[1] - z) < 3), seen = new Set([start]), last = [];
       if (!start) return null;
       for (const e of seen) { if (!e.next.length) last.push(e); for (const f of e.next) seen.add(f); }
-      return last.filter((e) => Math.hypot(end(e)[0] - x, end(e)[1] - z) < 1200).map((e) => [out(...end(e)), Math.hypot(end(e)[0] - e.returnBy.pts[0], end(e)[1] - e.returnBy.pts[1])]);
+      return last.filter((e) => Math.hypot(end(e)[0] - x, end(e)[1] - z) < 1200).flatMap((e) => {
+        const back = ctx.trams.rounds.flatMap(({ steps }) => steps.flatMap((s, i) => (s.e === e ? [steps[(i + 1) % steps.length].e.pts] : []))); // where the lines that leave here come back
+        return (back.length ? back : [[Infinity, 0]]).map((pts) => [out(...end(e)), Math.hypot(end(e)[0] - pts[0], end(e)[1] - pts[1])]);
+      });
     };
     return Object.fromEntries(Object.entries(lines).map(([name, at]) => [name, follow(at)]));
   }, LINES);
