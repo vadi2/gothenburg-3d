@@ -242,8 +242,8 @@ function* furnish(ctx, group, laid, H, clear, free, driven, platformAt) {
     // The board hangs over the platform where that is wide enough, and points away from the track elsewhere.
     const back = Math.max(0.9, w - 0.2);
     // A step aside where a footpath runs along the back of the platform.
-    const spots = w ? [0, -0.45, 0.4].flatMap((d) => SIGN_OFF.map((off) => [off, back + d])) : BARE_ACROSS.flatMap((o) => BARE_OFF.map((off) => [off, o]));
-    const places = [false, true].flatMap((along) => spots.map((spot) => [...spot, along]));
+    const spots = (across, offs) => [false, true].flatMap((along) => across.flatMap((o) => offs.map((off) => [off, o, along])));
+    const places = w ? [...spots([back, back - 0.45], SIGN_OFF), ...spots([back + 0.4], SIGN_OFF)] : spots(BARE_ACROSS, BARE_OFF); // off the back edge last
     if (here.length) for (const [off, o, along] of places) {
       const q = from(off), over = o - SIGN_REACH > 0.35;
       if (!q || o < 0.9) continue;
