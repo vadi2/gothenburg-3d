@@ -6,8 +6,8 @@ import { box } from './rosendal.js';
 
 const flats = (walls, felt, more) => ({ style: LAMELLA, walls: [walls], roof: 'flat', felt, plain: 1, fresh: 1, noPlant: 1, ...more });
 /** Three stacks of balconies up either side, at both corners and in the middle, and none towards street and park. */
-const stacks = (...sides) => sides.map((to) => ({ cols: ['#8a6550'], every: 1, from: 0, min: 12, to, at: [[0, 0.2], [0.4, 0.6], [0.8, 1]] }));
-const shingled = (walls, sides, works) => flats(walls, '#64717a', { brick: 1, cap: '#3f4644', balcony: stacks(...sides), works });
+const stacks = (...sides) => sides.map((to) => ({ cols: ['#7f6d60'], every: 1, from: 0, min: 12, to, at: [0.08, 0.5, 0.92] }));
+const shingled = (walls, sides, works) => flats(walls, '#64717a', { brick: 1, cap: '#3f4644', balcony: stacks(...sides), shut: [0, -1], works });
 /** White render, balconies at the end towards the street, two hoods and two low hatches on the roof. */
 const white = (to, hoods, hatches) => flats('#e8e7e2', '#56636d', { cap: '#b4bcc0', balcony: { cols: ['#c6d0d2'], every: 1, from: 0, min: 5, to },
   works: [...hoods.map(([x, z]) => box(x, z, 1.5, 1.5, 1.3)), ...hatches.map(([x, z]) => box(x, z, 1.6, 1.2, 0.6, 'slate'))] });
@@ -24,10 +24,10 @@ const folded = flats('#e4dfcf', '#3f4a54', { cap: '#8d9296', balcony: { cols: ['
 ] });
 
 export const { LOOKS, named: HOUSES } = nameLooks('smorslottsparken', [
-  [5469.45, -1354.95, shingled('#66806c', [[0.99, 0.15], [-0.99, -0.15]], [box(5469.5, -1355, 3.4, 3.4, 1.8, 'slate'), box(5473.2, -1354.6, 1.4, 1.4, 1)])],
-  [5425.35, -1356.75, shingled('#a59d86', [[1, 0], [-1, 0]], [box(5423.5, -1356.4, 3.6, 1.4, 1.2, 'slate'), box(5426.3, -1351.6, 1.5, 1.6, 1.2)])],
+  [5469.45, -1354.95, shingled('#75827a', [[0.99, 0.15], [-0.99, -0.15]], [box(5469.5, -1355, 3.4, 3.4, 1.8, 'slate'), box(5473.2, -1354.6, 1.4, 1.4, 1)])],
+  [5425.35, -1356.75, shingled('#a29d90', [[1, 0], [-1, 0]], [box(5423.5, -1356.4, 3.6, 1.4, 1.2, 'slate'), box(5426.3, -1351.6, 1.5, 1.6, 1.2)])],
   // Between them, by the street: a shed of pale boards under plants gone brown
-  [5445.75, -1347.5, { style: WOOD, walls: ['#b0967a'], roof: 'flat', felt: '#6e4a3e', cap: '#4a4f50', blind: 1, noPlant: 1 }],
+  [5445.75, -1347.5, { style: WOOD, walls: ['#a59c8d'], roof: 'flat', felt: '#6e4a3e', cap: '#4a4f50', blind: 1, noPlant: 1 }],
   [5417.35, -1566.1, folded],
   [5440.4, -1674.75, white([-0.74, -0.67], [[5440.1, -1674.8], [5437.6, -1673.8]], [[5437.3, -1680.4], [5446, -1670.2]])],
   [5486.3, -1634.55, white([-0.47, -0.88], [[5485, -1636.4], [5483.1, -1634.5]], [[5480, -1640.2], [5492.2, -1634]])],
