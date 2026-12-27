@@ -114,6 +114,9 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **Open: one picture in twelve comes late.** On the Tuxedo the middling gap is 11.4 ms, but 5 % take more than 27.7. Our drawing takes at most 11.8 ms in 99 of 100 pictures there, and in 700 pictures here the page's work was even (6 of them over 1.6
   times the usual), so it is probably the card or the turns left out while it is behind. `&bench` now says it: under "where the time went", for pictures in time and late ones, the ms for the features, for drawing and for the rest (mostly waiting).
   Looked at for more savings in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
+  **91c1b5c9f on the Tuxedo:** 82.2 and 79.9 pictures/s (`share=0.5` 84.7, `flying=99` 89.0). Late pictures wait for the card. In 383 of 5,187 pictures one pass takes about 17.4 ms longer than usual, nearly always the same: "all round" in 333,
+  "mirrors" in 50, never another. Its guess: another program takes its turn on the card. Mine: a lost ray that walks to its limit of 6,000 steps. Against mine: about 70 million rays here from five places on the way, with
+  the second rays from their hits, and none took more than 420 steps (about five lost ones were to be expected). `&bench&steps=600` (or 12000) settles it: a lost ray would cost a tenth, or twice as much.
 
 ## In work
 The owner lets this session go to 98 % of the weekly limit (27 December). The page's own drawing further: only what has changed looked at in every picture, as with the materials (`STILL`, `LOOK`). After that the light from all round, still two thirds of the rays; then memory.
