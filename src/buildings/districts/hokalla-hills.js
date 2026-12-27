@@ -30,7 +30,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('hokallaHills', [
   white(-794, -4610, 2), // the ward that stands alone, along the road
   box(-738, -4712, '#d8d5cb', '#78827f', { style: INDUSTRY }),
   boiler(-638, -4669, [40000, -100000]), boiler(-644, -4679, [-40000, 100000]),
-  white(-230, -4627, 2, { walls: ['#a3a7a6'] }),
+  // round two courts, under a low roof that falls to all sides; `bend` gives it the pitch asked for
+  white(-230, -4627, 2, { walls: ['#a3a7a6'], roof: 'hipped', bend: 1, pitch: 0.2, sheet: FELT, eaves: 0.4 }),
   [-781, -4881, STAFF, 0, 0, '#4a5559', 3],
   box(-610, -4958, '#aaa79d', '#788080'), // the water tower
 ]);

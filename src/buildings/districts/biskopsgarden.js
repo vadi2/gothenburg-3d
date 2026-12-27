@@ -49,6 +49,20 @@ const towers = (wall, places) => places.map(([x, z, sun]) => [x, z, tower(wall, 
 /** One look for several houses. */
 const of = (look, places) => places.map(([x, z]) => [x, z, look]);
 
+const NO_RIM = 0.7; // m: a flat roof less than 5 m up gets no rim, so it lies this much higher than where `works` begin
+/** A closed car park under sedum. `gate` and `door`: [x, z of the middle of their wall, metres along it as seen from outside, how high above the foot of the house]; `walks`: strips of sheet on the roof, [x, z, x, z], a vent at the end of each. */
+const parkingHall = (x, z, gate, door, walks) => [x, z, low(['#b5b0a4'], '#75682f', 'flat', { planted: 1, blind: 1,
+  art: [[gate, 5, '#7d8689'], [door, 1.1, '#5f6a6c']].map(([[wx, wz, m, h], w, hex]) => ({ kind: 'doorway', near: [wx, -wz], m, h, w, hex, stone: '#9a9c98' })),
+  works: walks.flatMap(([ax, az, bx, bz]) => {
+    const l = Math.hypot(bx - ax, bz - az), way = [(bx - ax) / l, (bz - az) / l];
+    return [box((ax + bx) / 2, (az + bz) / 2, way, l, 0.7, 0.25 + NO_RIM, 'light'), box(bx, bz, way, 1.1, 1.1, 0.8 + NO_RIM, 'steel')];
+  }) })];
+/** In the map a lane ends at a wall of each and a footpath at an end: there stand the gate and the door. Walks and vents are on the photo; what the walls and gates are made of, and how wide, shows in none. */
+const PARKING_HALLS = [
+  parkingHall(-4079.9, -2425.9, [-4075.2, -2447.7, 11.6, 2.1], [-4084.6, -2404.2, 11.7, 1.4], [[-4087, -2441.6, -4078, -2439.1], [-4092.7, -2413.4, -4084, -2411]]),
+  parkingHall(-4124.9, -2328.8, [-4139.3, -2328, 2.9, 2.9], [-4103.3, -2351.5, 8.2, 1.2], [[-4141.2, -2325.4, -4136, -2317.4], [-4121.5, -2342.8, -4113.9, -2335.7]]),
+];
+
 /** The six slabs of Länsmansgården: yellow brick over a foot of dark brick, wide balconies on the western side only, `at` these parts of it from north to south. */
 const lansman = (at) => ({ ...slab(YELLOW, DARK, { brick: 1, foot: [0.9, '#5f3c33', 1], ...vents({ at: [0.15, 0.4, 0.65, 0.9], off: -0.1, size: [0.35, 0.35], up: 0.7, col: '#c3c7c6' }) }), balcony: { cols: ['#e6e6e2'], every: 1, from: 0, min: 20, to: WEST, at, wide: 1 }, hatched: 1 });
 /** Eight pairs of dark hatches on the eastern slope, one above the other: metres along the house from its middle, north is above 0; the photo has them at the same places on all six slabs. */
@@ -139,7 +153,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   ...of(low(CREAM, '#b9694c', 'gabled'), [[-4378.1, -1388.2], [-4428.8, -990.3], [-4208, 604.6]]),
   ...of(low(WHITE, '#75682f'), [[-3001.5, -2930.3], [-3964.6, -2748.8]]),
   ...of(low(WHITE, '#75682f', 'flat', { planted: 1 }), [[-4281.9, -1965], [-4494.7, -1688.7]]), // a nursery and an annexe under sedum
-  ...of(low(['#b5b0a4'], '#75682f', 'flat', { planted: 1, blind: 1 }), [[-4079.9, -2425.9], [-4124.9, -2328.8]]), // garages under sedum; what their walls are made of shows in no photo
+  ...PARKING_HALLS,
   ...of(low(WHITE, '#5f676a'), [[-4378.2, -2509.4], [-3326.1, -2692.3], [-2829.4, -2572.3], [-4398.5, -2864], [-3995.7, -283.1]]),
   [-4376.8, -2920.2, low(WHITE, '#d9dcda')],
   ...of(low(['#d3cbb9'], '#74777a'), [[-4465.6, -2158.6], [-4462.4, -2096.1]]), // the school by Svarte mosse (T59)
