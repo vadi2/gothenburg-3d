@@ -152,6 +152,7 @@ ADDED += [[[1715, 43491, 682, 44029, 597, 43866, 733, 43795, 706, 43745, 566, 43
           [[9750, 43254, 9829, 43248, 9836, 43342, 9758, 43347]]]  # a red shed beside a nursery school
 GONE += [(117.2, -4365), (857.7, -4107.4), (105.6, -3973), (72.6, -4117.8), (57, -4120.8), (612.5, -4442.4)]  # these two, a lawn, and strips of wall
 GONE += [(748.5, -5133.1)]  # an open car park at Backadalen, which the map has as a house
+GONE += [(990.5, -4705.4)]  # one outline round three sides of a court: four houses in far/backa-court-houses.json
 SHELTERS = [(33.7, -4035.5), (86.5, -3998.8), (193.5, -3982.4), (189.6, -3991.9)]  # x, z: roofs over bicycles between the slabs west of Litteraturgatan, off the photo; the map has none of them
 ADDED += [[[354, 40442, 392, 40422, 322, 40268, 282, 40288]], [[880, 40075, 916, 40055, 850, 39900, 814, 39918]], [[1950, 39906, 1988, 39886, 1921, 39742, 1882, 39761]], [[1888, 39952, 1935, 39934, 1900, 39886, 1856, 39904]]]
 GONE += [(2610.1, -5147.7), (2590, -5137.6), (2685.6, -5147.6), (2480.6, -5144.6), (2480.1, -5156.1), (2499.4, -5146.4)]  # those that reach over the end of the ground at z -5140, one of them in two halves cut slantwise: in ADDED up to there, but the one at 2685.6, of which too little is left

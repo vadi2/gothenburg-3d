@@ -32,7 +32,7 @@ let kept = null; // what the last page left here
 /** Keeps the player's place, time and weather for when the city is loaded again. Is it not ready yet, then what the last page kept. */
 export function remember(ctx, ready = true) {
   if (!ready) { if (kept) attempt(() => sessionStorage.setItem(RESUME, kept)); return; }
-  const p = ctx.player, { position: { x, z }, heading } = p, { fly, sky } = ctx;
+  const p = ctx.player, { fly, sky } = ctx, { x, z, heading } = ctx.ferry?.ashore() ?? { x: p.position.x, z: p.position.z, heading: p.heading };
   attempt(() => sessionStorage.setItem(RESUME, JSON.stringify({
     ride: ctx.mode === 'ride' && { x, z, heading }, walk: p.walking,
     fly: fly && { x: fly.target.x, y: fly.target.y, z: fly.target.z, dist: fly.dist, yaw: fly.yaw, pitch: fly.pitch },
