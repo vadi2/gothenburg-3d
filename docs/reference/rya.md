@@ -160,7 +160,7 @@ Cranes: `src/landmarks/quay-cranes.js`. Ships: `src/landmarks/cargo-ships.js`. T
 - The piers of the tankers, their bridges to the mole, footbridges, round piers for the ropes, the bunch of pipes along the mole.
 
 **Guessed**
-- Everything that is only seen from the side: hulls, windows, bridges, the legs of the cranes, piles, loading arms. Piers 1.5 m above the river. The front of the quay stands 4 m further south than on the photo, and with it the ship with containers: the bank that the game draws reaches that far.
+- Everything that is only seen from the side: hulls, windows, bridges, the legs of the cranes, piles, loading arms. Piers 3 m above the river. The front of the quay stands 4 m further south than on the photo, and with it the ship with containers: the bank that the game draws reaches that far.
 - The ground of the game rises to 5 m under the cranes, where the real quay is level. Each leg stands on the ground as it is.
 - Pipes on the piers: how many. Ropes: which spot they go to.
 - What the ship carries under the uppermost containers, and how high they stand.

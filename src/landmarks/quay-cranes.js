@@ -27,9 +27,9 @@ export function quayCrane(p, to, ground, { x, z, make, load: [out, high] }) {
       const low = (u1) => ground(x + u1, v) - y0, foot = low(u);
       p.limb(at(u, foot + 2.6, v), at(u * 0.96, m.top, v), 1, 0.8, legHex, 4);
       for (const k of [-1, 1]) { // bogies with four wheels, two under each leg
-        const y = low(u + k * 3.3), rise = low(u + k * 5.4) - low(u + k * 1.2);
-        bar([u + k * 1.2, y - rise / 2 + 0.65, v], [u + k * 5.4, y + rise / 2 + 0.65, v], 0.8, 0.9, RED);
-        for (let i = 0; i < 4; i++) { const w = u + k * (1.6 + i * 1.15), h = low(w) + 0.42; p.limb(at(w, h, v - 0.2), at(w, h, v + 0.2), 0.42, 0.42, DARK, 10); }
+        const y = low(u + k * 3), rise = low(u + k * 5) - low(u + k);
+        bar([u + k, y - rise / 2 + 0.65, v], [u + k * 5, y + rise / 2 + 0.65, v], 0.8, 0.9, RED);
+        for (let i = 0; i < 4; i++) { const w = u + k * (1.4 + i * 1.05), h = low(w) + 0.42; p.limb(at(w, h, v - 0.2), at(w, h, v + 0.2), 0.42, 0.42, DARK, 10); }
       }
       bar([u - 3.4, foot + 1.5, v], [u + 3.4, foot + 1.5, v], 1, 1);
     }

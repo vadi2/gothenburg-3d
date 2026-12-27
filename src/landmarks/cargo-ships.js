@@ -104,7 +104,7 @@ export function tanker(p, to, ship) {
     s.box(u - 0.15, u + 0.15, -1.7, 1.7, y - 0.1, y + 0.9, STEEL);
     if (small || !open(u)) continue;
     for (const d of [-1, 1]) { // the stiffeners across the deck, a hatch and a pipe to each tank
-      s.box(u - 0.2, u + 0.2, d * 2.2, d * B * 0.92, y - 0.1, y + 0.45, floor);
+      s.box(u - 0.2, u + 0.2, d * 2.2, d * Math.min(B * 0.92, h.side(u) - 0.3), y - 0.1, y + 0.45, floor);
       s.rod([u + 3.6, d * B * 0.45, y - 0.2], [u + 3.6, d * B * 0.45, y + 1], 0.75, lines, 8);
       s.rod([u + 2, d * 1.3, y + 0.7], [u + 2, d * B * 0.6, y + 0.7], 0.14, lines, 5);
     }
@@ -128,19 +128,19 @@ export function feeder(p, to, ship) {
   const h = hull(s, L, B, { deck: high, bow: 3, stern: 0.6, hull: gloss(ship.hull), boot: BOOT, floor: gloss(ship.deck), transom: 0.85, fine: 4.4, raised: [0.78, 2.4] });
   quarters(s, L, B, high + 0.3, { floors: 5, u0: -0.84 * L, long: 0.13 * L });
   foredeck(s, L, B, h.deck);
-  s.box(-0.66 * L, 0.7 * L, -B * 0.9, B * 0.9, high - 0.2, high + 1.5, gloss(ship.deck));
+  s.box(-0.66 * L, 0.6 * L, -B * 0.9, B * 0.9, high - 0.2, high + 1.5, gloss(ship.deck));
   rails(s, h, -0.65 * L, 0.74 * L, WHITE);
   return high + 1.5;
 }
 
-/** Ship for cars: a box with a rounded bow, 27 m high, the bridge near the bow, a flat white roof and the ramp from the stern to the quay. `ramp`: [x, z] of its foot, metres in the world. */
-export function carShip(p, to, ship, ground) {
+/** Ship for cars: a box with a rounded bow, 27 m high, the bridge near the bow, a flat white roof and the ramp from the stern to the quay. `ramp`: its foot on the quay, a point of `to`. */
+export function carShip(p, to, ship) {
   const [L, B] = ship.size.map((v) => v / 2), s = frame(p, to, ship), TOP = 27, side = gloss(ship.hull), upper = WHITE;
-  const h = hull(s, L, B, { deck: 9, bow: 0.8, stern: 0.4, hull: side, boot: BOOT, floor: DARK, transom: 0.9, fine: 5 });
-  const nose = Array.from({ length: 9 }, (_, i) => { const a = ((i / 8) - 0.5) * Math.PI; return [0.86 * L + Math.cos(a) * 0.1 * L, Math.sin(a) * B * 0.98]; }), ring = [[-0.985 * L, -B * 0.98], ...nose, [-0.985 * L, B * 0.98]];
+  const h = hull(s, L, B, { deck: 9, bow: 0.8, stern: 0.4, hull: side, boot: BOOT, floor: DARK, transom: 0.9, fine: 9 });
+  const half = (u) => Math.min(B * 0.98, h.side(u) + 0.4), bow = Array.from({ length: 12 }, (_, i) => { const u = (0.5 + (i / 11) * 0.46) * L; return [u, half(u)]; }), ring = [[-0.985 * L, -B * 0.98], ...bow.map(([u, v]) => [u, -v]), ...bow.reverse(), [-0.985 * L, B * 0.98]];
   s.prism(ring, 8.4, 12.5, side); s.prism(ring, 12.5, TOP, upper, WHITE);
-  for (const d of [-1, 1]) for (let k = 0; k < 14; k++) { const u = -0.9 * L + k * 0.125 * L; if (u < 0.82 * L) for (const y of [15.5, 21]) s.box(u, u + 2.4, d * B * 0.98 - 0.04, d * B * 0.98 + 0.04, y, y + 0.9, DARK); } // air for the decks with cars
-  for (const y of [12.4, 18.6, 24.4]) s.box(-0.985 * L - 0.1, 0.84 * L, -B * 0.98 - 0.1, B * 0.98 + 0.1, y, y + 0.14, PALE);
+  for (const d of [-1, 1]) for (let k = 0; k < 14; k++) { const u = -0.9 * L + k * 0.125 * L; if (u < 0.5 * L) for (const y of [15.5, 21]) s.box(u, u + 2.4, d * B * 0.98 - 0.04, d * B * 0.98 + 0.04, y, y + 0.9, DARK); } // air for the decks with cars
+  for (const y of [12.4, 18.6, 24.4]) s.box(-0.985 * L - 0.1, 0.5 * L, -B * 0.98 - 0.1, B * 0.98 + 0.1, y, y + 0.14, PALE);
   // The casing along the middle, the bridge right across, behind it the funnel.
   s.box(-0.62 * L, 0.52 * L, -B * 0.5, B * 0.42, TOP, TOP + 2.6, WHITE, PALE);
   s.box(-0.72 * L, -0.5 * L, -B * 0.1, B * 0.55, TOP, TOP + 4.4, WHITE, PALE);
@@ -149,12 +149,12 @@ export function carShip(p, to, ship, ground) {
   s.box(-0.7 * L, -0.6 * L, B * 0.05, B * 0.42, TOP + 4.4, TOP + 9, side, BLACK);
   s.rod([0.79 * L, 0, TOP - 0.1], [0.79 * L, 0, TOP + 0.06], 1.9, YELLOW, 20); // where a helicopter may let down a rope
   for (const d of [-1, 1]) { s.rod([-0.86 * L, d * B * 0.8, TOP + 1.6], [-0.78 * L, d * B * 0.8, TOP + 1.6], 1.2, ORANGE, 8, 0.9); s.box(-0.88 * L, -0.76 * L, d * B * 0.8 - 0.2, d * B * 0.8 + 0.2, TOP, TOP + 0.8, WHITE); }
-  rails(s, { side: () => B * 0.98, deck: () => TOP }, -0.98 * L, 0.84 * L, WHITE);
+  rails(s, { side: half, deck: () => TOP }, -0.98 * L, 0.84 * L, WHITE);
   // The gate in the stern and its ramp, 9 m wide.
   s.box(-L - 0.12, -0.98 * L, -B * 0.62, B * 0.1, 2.4, 9.6, BLACK);
-  const [x, z] = ship.ramp, foot = to(x, ground(x, z) + 0.25, z), top = s.at([-L, -B * 0.26, 2.6]), way = [foot[0] - top[0], foot[2] - top[2]], long = Math.hypot(...way), n = [(-way[1] / long) * 4.5, (way[0] / long) * 4.5];
+  const foot = ship.ramp, top = s.at([-L, -B * 0.26, 2.6]), way = [foot[0] - top[0], foot[2] - top[2]], long = Math.hypot(...way), n = [(-way[1] / long) * 4.5, (way[0] / long) * 4.5];
   const edge = ([a, b, c], d, up = 0) => [a + n[0] * d, b + up, c + n[1] * d];
   p.tris([edge(top, 1), edge(foot, 1), edge(foot, -1), edge(top, 1), edge(foot, -1), edge(top, -1), edge(top, -1, -0.5), edge(foot, -1, -0.2), edge(foot, 1, -0.2), edge(top, -1, -0.5), edge(foot, 1, -0.2), edge(top, 1, -0.5)].flat(), DARK);
   for (const d of [-1, 1]) for (const up of [0, 0.8]) p.limb(edge(top, d, up), edge(foot, d, up), 0.18, 0.18, STEEL, 4);
-  for (const d of [-1, 1]) p.limb(s.at([-0.985 * L, -B * 0.26 + d * 4.6, 16]), edge(top.map((v, i) => v + (foot[i] - v) * 0.7), -d), 0.07, 0.07, DARK, 3);
+  for (const d of [-1, 1]) p.limb(s.at([-0.985 * L, -B * 0.26 + d * 4.6, 16]), edge(top.map((v, i) => v + (foot[i] - v) * 0.7), d), 0.07, 0.07, DARK, 3);
 }
