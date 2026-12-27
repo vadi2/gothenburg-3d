@@ -10,7 +10,6 @@ const twoTone = (look, col, at) => ({ ...look, sheetBy: { col, at: [at] } });
 export const LOOKS = {
   eklaSlabTwoTone: twoTone(EKLANDAGATAN.eklaSlab, '#4a4039', [1300, -1e5]),
   eklaSlabPaleTwoTone: twoTone(EKLANDAGATAN.eklaSlabPale, '#4a4039', [1300, -1e5]),
-  slopeWhiteDarkTwoTone: twoTone(SLOPE.slopeWhiteDark, '#a8706a', [-1e5, 2278]),
   eklaRenderTwoTone: twoTone(EKLANDAGATAN.eklaRender, '#7c6662', [-1e5, 1358]),
   // The curved rows between Eklandagatan and Södra vägen: brown and dark on the side away from the sun
   eklaRenderPink: twoTone(EKLANDAGATAN.eklaRender, '#986060', [-1e5, 1383]),
@@ -27,7 +26,7 @@ export const LOOKS = {
   eklaBlockRedYard: twoTone(EKLANDAGATAN.eklaBlock, '#80423f', [-1e5, 1460]),
 };
 // [x, z, look]; without a look: the one the house has, with 'TwoTone' behind its name
-const TWO_TONE = [[1314, 1923], [1304, 1956], [1293, 1990], [1435, 2278], [1262, 1358],
+const TWO_TONE = [[1314, 1923], [1304, 1956], [1293, 1990], [1262, 1358],
   [1375, 1757, 'eklaBlockPaleYard'], [1405, 1760, 'eklaBlockPinkYard'], [1201, 1460, 'eklaBlockBlueYard'], [1200, 1440, 'eklaBlockRedYard'], [1202, 1481, 'eklaBlockRedYard'],
   [1274, 1383, 'eklaRenderPink'], [1263, 1456, 'eklaRenderPeach'], [1287, 1453, 'eklaRenderGrey'], [1261, 1418, 'eklaRenderAttics'], [1463, 1707, 'krokGreyRow'], [1427, 1726, 'krokRedDark']];
 
@@ -42,15 +41,15 @@ const HEIGHTS = [
 export const ROOFS = [
   // Villas between Eklandagatan and Gibraltargatan's slope
   [1356, 1970, '#a09890'], [1341, 1996, '#988880'], [1370, 2005, '#b08868'], [1335, 2019, '#c88860'], [1327, 2040, '#c09878'], [1379, 2036, '#887878'], [1357, 2048, '#a88868'],
-  [1340, 2057, '#c89070', 'U@0:4.5'], [1319, 2062, '#888880'], [1313, 2094, '#c8a090'], [1363, 2078, '#c09088', 'Hip U@0:3'], [1384, 2071, '#b87060'], [1389, 2088, '#b89890'],
-  [1297, 2108, '#c88860', 'D@1:4'], [1346, 2112, '#c8d0d0', 'Hip D@0:4'], [1307, 2141, '#c89070'], [1328, 2136, '#d8a888'], [1375, 2131, '#d0a090'], [1382, 2154, '#b89890'],
-  [1337, 2160, '#e0a898'], [1360, 2162, '#c09888', 'Hip U@-3:4 U@3:4'], [1316, 2170, '#787880'], [1350, 2196, '#d8b090'], [1369, 2187, '#b09088', 'Hip U@0:3'],
+  [1340, 2057, '#c89070', 'U@0:4.5'], [1319, 2062, '#888880'], [1313, 2094, '#c8a090'], [1363, 2078, '#c09088', 'Hip U@0:3'], [1384, 2071, '#c07060'], [1389, 2088, '#b89890'],
+  [1297, 2108, '#c88860', 'D@1:4'], [1346, 2112, '#c8d0d0', 'Hip D@0:4'], [1307, 2141, '#c89070'], [1328, 2136, '#d8a888'], [1375, 2131, '#d0a090'], [1382, 2154, '#b88878', 'Hip'],
+  [1337, 2160, '#e0a898'], [1360, 2162, '#c08c6c', 'Hip'], [1316, 2170, '#787880'], [1350, 2196, '#d8b090'], [1369, 2187, '#b09088', 'Hip U@0:3'],
   [1391, 2182, '#b09890', 'u@-2:2.4 u@2:2.4'], [1331, 2209, '#b8b0a8'], [1380, 2223, '#485060'], [1340, 2237, '#a89088'], [1343, 2258, '#d8b090'], [1365, 2252, '#c88480'],
-  [1407, 2263, '#888070'], [1435, 2278, '#909090'], [1346, 2280, '#b88868', 'U@0:5 D@0:5'], [1400, 2120, '#d0a890'], [1403, 2146, '#b09890'], [1450, 2138, '#c8a090', 'u@-1:4.8'], [1415, 2175, '#c89070'],
-  [1447, 2165, '#b07068'], [1465, 2157, '#b08870'], [1443, 2094, '#b89890', 'D@0:4'],
+  [1407, 2263, '#888070'], [1428, 2279, '#c88a80'], [1440, 2278, '#b8835f'], [1346, 2280, '#b88868', 'U@0:5 D@0:5'], [1400, 2120, '#d0a890'], [1403, 2146, '#b08068', 'Hip'], [1450, 2138, '#c8a090', 'u@-1:4.8'], [1415, 2175, '#c89070'],
+  [1447, 2165, '#b0705a', 'U@2:6 D@2:6'], [1254, 2260, '#a8a09e'], [1260, 2286, '#8d8378'], [1465, 2157, '#b08870'], [1443, 2094, '#b89890', 'D@0:4'],
   // Along the street down to the works: tall narrow houses with small red dormers
   [1412, 2027, '#b07860', 'ud@8:2.4 ud@1:2.4 ud@-7:2.4'], [1464, 2010, '#b08070', 'u@-3:2.4 d@-3:2.4'], [1491, 2001, '#a08070', 'ud@-1:1.2 ud@-6:1.2'], [1513, 1992, '#b08870'],
-  [1443, 2027, '#d8b098'], [1465, 2051, '#b07c70'], [1485, 2045, '#b09088', 'ud@2:2.4'], [1441, 2060, '#b88060'],
+  [1443, 2027, '#d8b098'], [1465, 2051, '#b07c70'], [1485, 2045, '#b09088', 'ud@2:2.4'], [1441, 2060, '#c88860', 'u@-1:3'],
   // The slabs down the slope from Eklandagatan
   [1314, 1923, '#b09890'], [1304, 1956, '#b09890'], [1293, 1990, '#b8a098'], [1282, 2023, '#d8a898', 'u@-15:7.2 u@5:4.8 u@15.5:4.8'], [1271, 2056, '#b89890'], [1238, 2092, '#b08070'], [1220, 2148, '#b88878'],
   [1199, 2215, '#b88870'], [1241, 1807, '#907868'],
@@ -80,11 +79,24 @@ export const ROOFS = [
   [1487, 2197, '#807070'], // beside the common house of Olofshöjd, brown as that
 ];
 
+// Villas whose ridge runs across the longer side
+const TURNED = [[1384, 2071], [1360, 2232], [1440, 2278]];
+
 const box = (col, x, z, w, d) => ({ kind: 'box', w, d, col, at: [x, z] });
 const pane = (col, x, z, w, d) => ({ kind: 'pane', w, d, col, at: [x, z] });
+const cells = (x, z, w, d) => ({ kind: 'solar', w, d, at: [x, z] });
 
 // [x, z of the middle of the house, attics as in slope-works.js]; such a house gets no chimneys by chance: those the photo shows are listed here
 const TOPS = [
+  // Villas: solar cells, red sheet on dormers, panes of glass, and the grey sheet over the middle of the double house
+  [1441, 2060, [cells(1437.4, 2060.3, 3, 2.6), cells(1443.3, 2058.6, 6, 3), cells(1438.3, 2063.6, 3.6, 1.7), cells(1444.2, 2061.8, 6.5, 1.7)]],
+  [1331, 2091, [cells(1330.1, 2087.3, 5.4, 2.6), cells(1333, 2086.4, 5.2, 2.6), cells(1334.9, 2093, 4, 3)]],
+  [1360, 2232, [{ kind: 'slope', col: '#587288', at: [1360, 2228] }, cells(1358.6, 2235, 6.8, 4)]],
+  [1384, 2071, [pane('#7d929c', 1384.6, 2073.6, 3.6, 3.4)]],
+  [1403, 2146, [pane('#778b94', 1403.8, 2148, 4.5, 2.6), { kind: 'gable', w: 2.2, d: 2.2, col: '#a9684f', at: [1401.6, 2142.2] }]],
+  [1360, 2162, [box('#b0555a', 1358.4, 2158, 4.5, 3), box('#b0555a', 1361.4, 2164.6, 6, 3), box('#b0555a', 1365.2, 2158, 2.6, 2.4)]],
+  [1248, 2222, [cells(1243, 2213, 12, 4.7), cells(1246.6, 2225.4, 11, 4.7), cells(1253.5, 2224.8, 7, 5)]], // the preschool
+  [1440, 2278, [pane('#5e646a', 1439.4, 2275.9, 11, 4.8), pane('#5e646a', 1440.8, 2280.7, 11, 4.8)]],
   [1261, 1418, [box('#5f9a86', 1263, 1413, 9, 4.6), box('#8a6468', 1252.4, 1413.7, 4, 3.4)]],
   // The row at Södra vägen: a dormer in copper to the street, sheet with boxes on it towards the hill, copper at the northern end and pink further on, chimneys along the ridge
   [1463, 1707, [
@@ -116,6 +128,7 @@ export function settle(buildings) {
     else if (second && LOOKS[`${b.look}TwoTone`]) b.look += 'TwoTone';
     const tops = houseAt(TOPS, ring)?.[2];
     if (tops) b.tops = tops;
+    if (houseAt(TURNED, ring)) { b.rx = 1; b.rs = 'gabled'; }
     if (!roof) continue;
     const [colour, gables] = roof;
     b.rc = colour;
