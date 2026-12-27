@@ -30,6 +30,11 @@ One stack with three corners near the north end of both long sides.
 1964, GAKO. One floor and an attic. **Upright boards stained dark brown**, steep tiled roofs that end at the gables, orange to the south-west and dark with dirt to the north-east.
 Dark box dormers: two small ones for every home to the south-west, one wider one to the north-east. Chimneys clad in black sheet. White panelled porches to the street in the north-east, large windows to the garden, hedges round the gardens.
 
+## The villas in the hills (x 470 to 890, z -2552 to -2165)
+63 older houses without a roof shape on the map, compared one by one with the aerial photo of 2025, 28 m wide (27 December). 27 were not the plain ridge along the house that the game gave them: 14 have gables or broad dormers across,
+five the ridge a quarter turned, four are hipped or pyramids, four follow a plan with wings. One long house is under green sheet, 562,-2237. The list is `src/buildings/districts/brunnsbo-roofs.js`. Places of the gables are read to about half a metre; pitches are the game's.
+Not clear in the photo, left as they are: 537,-2226 and 488,-2214. Extensions outside the map's outline are missing: a wing at 527,-2437 and one north of 562,-2237.
+
 ## By the square
 - **Brunnsbohallen** (214,-2378), 1964 to 1965, Sven Brolid. A low hall of red brick, black flat roof with a red edge and intakes of brick on it. A steep prism stands on it (214 to 240, -2372 to -2361): glass to the north, white with rows of solar cells to the south. White letters with the name of the square over the glazed entrance, brown sheet at the east end.
 - **Brunnsbokyrkan** (196,-2321), 1972, Rolf Bergh. A square of 12.7 m with a low point on each free side, under a steep pyramid of corrugated black sheet with a cross; walls of pale concrete with pebbles, a band of windows under the eaves, blue boards. A low wing of the 1980s with blue boards. An open belfry of dark timber to the south-east, about 5.5 m high.
