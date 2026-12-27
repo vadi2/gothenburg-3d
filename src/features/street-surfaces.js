@@ -407,6 +407,8 @@ const COMMON = (deep) => /* glsl */`
     vec2 px = fwidth(vStreet);
     float edge = hw - abs(x), soft = 0.5 * (px.x + px.y) + 0.003;
     vec4 blotch = textureLod(noise, vStreet * 0.021, 0.0), fine = texture2D(noise, vStreet * 0.13), tufts = texture2D(noise, vStreet * 0.55);
+    bool reddish = kind > 7.5; // asphalt of red stone, else as kind 3
+    if (reddish) kind = 3.0;
     bool crushed = kind > 6.5; // beside a highway: grey granite, dark with road dirt
     if (kind < 0.5 || crushed) { // gravel, trodden pale in the middle; soil and grass creep in from the sides
       vec3 grain = asphalt(0.0, 2); float rim = edge - 0.36 * blotch.y - 0.2 * fine.x - 0.22 * tufts.y + 0.14;
@@ -439,8 +441,8 @@ const COMMON = (deep) => /* glsl */`
     if (kind > 2.5) { // asphalt, old and pale: grass creeps over its sides, and moss and grit lie where nobody walks
       vec3 tone = asphalt(1.0, 0); float rim = edge - 0.14 * blotch.y - 0.1 * fine.x - 0.12 * tufts.y + 0.1;
       if (rim < 0.0) discard;
-      vec3 c = vec3(0.225, 0.212, 0.196) * tone * mix(0.8, 1.06, smoothstep(0.1, 0.7, edge)) + stones;
-      return mix(vec3(0.15, 0.145, 0.08) * (0.45 + 0.6 * tone), c, smoothstep(0.0, 0.2, rim - 0.12 * tufts.x));
+      vec3 c = (reddish ? vec3(0.23, 0.172, 0.152) : vec3(0.225, 0.212, 0.196)) * tone * mix(0.8, 1.06, smoothstep(0.1, 0.7, edge)) + stones;
+      return reddish ? c : mix(vec3(0.15, 0.145, 0.08) * (0.45 + 0.6 * tone), c, smoothstep(0.0, 0.2, rim - 0.12 * tufts.x)); // no moss on the reddish: paving of the same colour goes on beside it
     }
     float grit = texture2D(pattern, vStreet * 0.71).r, wear = 0.72 + 0.3 * blotch.x + 0.26 * blotch.z;
     if (kind > 1.5) { // steps: treads of 32 cm, worn pale at the front, dark where one meets the next

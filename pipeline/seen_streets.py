@@ -6,6 +6,8 @@ A cause that many streets share belongs in street_middles.py, street_widths.py o
 """
 import json, math, pathlib, sys
 
+from shapely.geometry import LineString, Polygon
+
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import pack, road_ends
 
@@ -202,7 +204,21 @@ SEEN = [
     # a path into a house goes no farther than where the way round the house leaves it (a row of garages on the map, a block of flats on the photo)
     {"ends": [(3046.0, -1551.1), (3195.0, -1620.6)], "cut": True,
      "line": [(3046.0, -1551.1), (3033.1, -1561.9), (3100.4, -1650.9), (3118.3, -1669.8), (3171.9, -1670.6), (3175.8, -1670.7), (3183.5, -1650.6)]},
+    # Grimmereds by: its reddish lane ends at the way down to the cycle path, and goes on in grey (REDDISH)
+    {"ends": [(-4420.9, 4733.4), (-4330.0, 4742.1)], "split": (-4370.3, 4787.5)},
+    # the works beside it: under the roof of a loading bay, and into the corner of a hall; its drive keeps off the walls, and so does that of the hall south of it
+    {"ends": [(-4086.3, 5131.4), (-4132.1, 5150.0)], "drop": True},
+    {"ends": [(-4231.3, 4966.5), (-4234.1, 4959.2)], "drop": True},
+    {"ends": [(-4231.3, 4966.5), (-4256.4, 4938.0)], "at": {(-4216.3, 4922.3): (-4216.5, 4921.0), (-4243.2, 4932.8): (-4244.0, 4931.9)}},
+    {"ends": [(-4135.6, 5034.1), (-4111.4, 5081.7)], "at": {(-4124.2, 5053.2): (-4124.8, 5053.0), (-4119.8, 5061.6): (-4120.4, 5061.9)}},
+    # paths beside garages, east and west of Grimmeredsvägen: through the gap between two, not through the wall; and round a shed
+    {"ends": [(-4025.1, 4736.5), (-4040.5, 4775.2)], "at": {(-4025.1, 4736.5): (-4025.1, 4735.2), (-4051.4, 4736.6): (-4051.4, 4735.2), (-4053.4, 4736.6): (-4053.4, 4735.2)}},
+    {"ends": [(-4025.1, 4746.8), (-4019.3, 4749.2)], "drop": True},
+    {"ends": [(-4186.3, 4731.0), (-4151.3, 4732.0)], "line": [(-4186.3, 4731.0), (-4179.0, 4730.5), (-4170.0, 4730.5), (-4151.3, 4732.0)]},
 ]
+# Paths of a reddish asphalt: most of their length lies in one of these outlines. They get "s": 7, as the numbers of path_surfaces.py and street_setts.py go up to 6.
+REDDISH = [[(-4456, 4687), (-4448, 4687), (-4438, 4728), (-4400, 4693), (-4330, 4685), (-4330, 4712), (-4350, 4716), (-4350, 4738), (-4334, 4741), (-4334, 4752),
+            (-4400, 4754), (-4404, 4781), (-4374, 4781), (-4369.5, 4787), (-4369.5, 4792), (-4469, 4812), (-4485, 4808), (-4485, 4740)]]  # Grimmereds by; for the paving beside them RED in grimmered_grounds.py
 
 
 def dm(p):
@@ -211,6 +227,11 @@ def dm(p):
 
 def points(s):
     return list(zip(s["p"][::2], s["p"][1::2]))
+
+
+def reddish(s):
+    line = LineString(points(s))
+    return any(line.intersection(Polygon([dm(p) for p in ring])).length > line.length / 2 for ring in REDDISH)
 
 
 def fix(segs):
@@ -264,6 +285,10 @@ def fix(segs):
             t["p"] = [v for p in points(t) for v in move.get(p, p)]
         s.update({k: seen[k] for k in ("c", "w", "ln", "np") if k in seen})
         changed += json.dumps(s) != before
+    for s in roads:
+        if s["c"] in {"footway", "path"} and s.get("s") != 7 and reddish(s):
+            s["s"] = 7
+            changed += 1
     # Only where this step opened or closed an end: the committed layer goes on past the edge that road_ends.py measures from.
     now = road_ends.loose_ends(segs)
     for s in roads:
