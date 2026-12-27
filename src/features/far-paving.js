@@ -1,7 +1,6 @@
 // What is paved round the homes beyond the old edge: drives, lanes between rows, car parks, patios and paths, read off the city's survey and its photo from the air (pipeline/far_drives.py, public/data/far-paving.json).
 // In squares of CELL m, one mesh of asphalt and one of slabs each, which are drawn only from nearby. The streets of outskirts.js lie on top of it.
 import { distSqToSegment, pointInRing, ringBounds, triangulateRings } from '../core/geo.js';
-import { onGrid } from '../core/height-field.js';
 import { Grid } from '../core/spatial.js';
 import { YARD } from '../yards/far.js';
 import { cut } from './far-yards.js';
@@ -12,7 +11,6 @@ const SLABS = ['#858179', '#8c867b', '#7d7972']; // their colours, by lot
 const COURT = 0.2; // m above the ground, as in far-yards.js
 const CLEAR = 1.5; // m beside it without a tree
 const HEDGE = 0.5, TRUNK = 0.75; // m from its middle that no path comes nearer
-const EDGES = ['wall', 'blocks', 'fence', 'steel', 'railing', 'hedge'];
 const PATH = 1.2, AHEAD = 14, ASIDE = 9, OUT = 1.4, STEP = 0.5; // m: how wide a path to a door is, how long at most straight on and after a bend, how far before the door that bend is, and how fine it looks for its way
 
 /** The pieces of far-paving.json: { kind: 0 asphalt or 1 slabs, rings: [x, z, ...] in m, the first the outline and the others holes }. */
@@ -21,13 +19,6 @@ export const piecesOf = ({ unit, paving }) => paving.map(([kind, ...rings]) => (
   for (let i = 0; i < ring.length; i++) xz[i] = (i > 1 ? xz[i - 2] : 0) + ring[i] * unit;
   return xz;
 }) }));
-
-/** The walls, fences and hedges of plot-edges.json: [[x, z], ...] in m each. A wall says first how high it is. */
-const surveyedLines = (districts) => Object.values(districts).flatMap((d) => EDGES.flatMap((kind) => (d[kind] ?? []).map((p) => {
-  const line = [];
-  for (let i = p.length % 2; i < p.length; i += 2) line.push([p[i] / 10, -p[i + 1] / 10]);
-  return line;
-})));
 
 export default {
   name: 'far-paving',
@@ -56,24 +47,16 @@ export default {
         const doors = await ctx.farEntrances;
         const mapped = pieces.length, hedges = new Grid(20), trunks = new Grid(20);
         for (const [x, z] of ctx.edgeTrees ?? []) trunks.insert([x, z], x - TRUNK, z - TRUNK, x + TRUNK, z + TRUNK);
-        const lines = await ctx.load('far-hedges').then(linesOf, () => []);
-        const fences = await ctx.load('plot-edges').then(surveyedLines, () => []);
-        for (const line of [...lines, ...fences.filter(([[x, z]]) => !onGrid(ctx.terrain, x, z))]) for (let i = 1; i < line.length; i++) { // no path goes through one
+        for (const line of await ctx.load('far-hedges').then(linesOf, () => [])) for (let i = 1; i < line.length; i++) { // no path goes through one
           const [[ax, az], [bx, bz]] = [line[i - 1], line[i]];
           hedges.insert([ax, az, bx, bz], Math.min(ax, bx) - HEDGE, Math.min(az, bz) - HEDGE, Math.max(ax, bx) + HEDGE, Math.max(az, bz) + HEDGE);
         }
         const blocked = (x, z) => ctx.blockedAt(x, z) || hedges.at(x, z).some((s) => distSqToSegment(x, z, ...s) < HEDGE ** 2) || trunks.at(x, z).some(([a, b]) => Math.hypot(a - x, b - z) < TRUNK);
-        const lead = async (list, paved, near) => {
-          for (let i = 0; i < list.length; i += 2) {
-            const x = list[i], z = list[i + 1], ring = near(x, z) && pathTo(x, z, paved, blocked);
-            if (ring) { pieces.push({ kind: 1, rings: [ring] }); lay([ring]); } // the path to the next door may end at this one
-            if (i % 100 === 0) await pause();
-          }
-        };
-        await lead(doors, on, (x, z) => grid.near(x, z, AHEAD).length);
-        // The houses of the city's own map beyond the height grid: their drives and yards are those of src/yards/far
-        await ctx.buildings?.ready;
-        await lead(ctx.buildings?.entrances ?? [], (x, z) => on(x, z) || ctx.farLaid?.(x, z), (x, z) => !onGrid(ctx.terrain, x, z));
+        for (let i = 0; i < doors.length; i += 2) {
+          const ring = grid.near(doors[i], doors[i + 1], AHEAD).length && pathTo(doors[i], doors[i + 1], on, blocked);
+          if (ring) { pieces.push({ kind: 1, rings: [ring] }); lay([ring]); } // the path to the next door may end at this one
+          if (i % 100 === 0) await pause();
+        }
         paths = pieces.length - mapped;
       }
       const materials = [Object.assign(streetMaterial(THREE), over), ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs')];
