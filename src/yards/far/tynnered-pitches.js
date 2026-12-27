@@ -47,7 +47,7 @@ const boards = (a, b, high) => {
 const ROUND = [[SMALL[0], [-4211.3, 6684.8]], [[-4210.1, 6684.3], SMALL[1]], [SMALL[1], SMALL[2]], [SMALL[2], [-4204.4, 6700.4]], [[-4205.7, 6700.8], SMALL[3]], [SMALL[3], SMALL[0]]];
 export const BLOCKS = [
   ...PITCHES.flatMap(goals), ...ROUND.flatMap(([a, b]) => boards(a, b, 1.1)),
-  ...[[LARGE[0], LARGE[1]], [LARGE[2], LARGE[3]]].flatMap((ends) => fence(ends, 5, 1)), ...fence(HARD, 3), ...fence(RED, 3),
+  ...[[LARGE[0], LARGE[1]], [LARGE[2], LARGE[3]]].flatMap((ends) => fence(ends, 5, 1)), ...fence(HARD, 3), ...fence([...RED, [-4175, 6025]], 3), // the fifth corner sets the posts to either side of the tree at (-4175.5, 6022.5)
   ...[[-4247, 6643.9], [-4236.6, 6673], [-4198.3, 6659.5], [-4208.3, 6630.1]].map(([x, z], i) => [x + (i < 2 ? -0.8 : 0.8), z]).flatMap(([x, z]) => mast(x, z, [-4223.5, 6652], 12)),
   [-4243.1, 6588, 12.8, 0.04, 0.95, 19, '#59605c'], // the net
 ];
