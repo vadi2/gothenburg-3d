@@ -1,5 +1,6 @@
 // ?renderer=webgpu&bench: a ride that is the same every time, down Avenyn to Brunnsparken at noon, and then one block of figures with a button that copies it.
 // &flying=2: so many pictures may be under way to the card (else three; 99: any number).
+// &steps=600: a ray gives up after so many steps through its tree (else rays/index.js: STEPS), to see whether one that finds no end holds up the card.
 // &share=0.67 (0.3 to 1): pixels traced per pixel shown, along each side; without it that of the level. It does not change on the way, or two rides could not be compared.
 import { t } from '../core/i18n.js';
 

@@ -8,6 +8,7 @@ import { pick } from './pick.js';
 
 const NODE = NODE_WORDS * 4, TRI = TRI_WORDS * 4, INSTANCE = INSTANCE_WORDS * 4;
 const LEVELS = { standard: { triangles: 1.5e6, upload: 4 * 2 ** 20 }, high: { triangles: 6e6, upload: 8 * 2 ** 20 } };
+const STEPS = 6000; // through the trees, before a ray gives up; the longest usual one takes about 300
 const GREY = 0x808080;
 const NORMALIZED = { Int8Array: 127, Uint8Array: 255, Int16Array: 32767, Uint16Array: 65535 };
 
@@ -76,11 +77,11 @@ function makeBuilders(wanted) {
 }
 
 /**
- * opts: level 'standard' | 'high'; maxTriangles; maxInstances; uploadBytes per picture; workers (0: build on the page); pick: true keeps a copy of everything here so that
+ * opts: level 'standard' | 'high'; steps: see STEPS; maxTriangles; maxInstances; uploadBytes per picture; workers (0: build on the page); pick: true keeps a copy of everything here so that
  * pick() works (for tests); onEvict(id): a mesh made room for a more important one.
  */
 export function createRays(device, opts = {}) {
-  const level = LEVELS[opts.level] ?? LEVELS.standard;
+  const level = LEVELS[opts.level] ?? LEVELS.standard, steps = opts.steps ?? STEPS;
   const binding = Math.min(device.limits.maxStorageBufferBindingSize, device.limits.maxBufferSize);
   const maxTriangles = Math.min(Math.round(opts.maxTriangles ?? level.triangles), Math.floor(binding / TRI));
   const maxInstances = Math.min(opts.maxInstances ?? 65536, Math.floor(binding / INSTANCE / 3));
@@ -379,7 +380,7 @@ export function createRays(device, opts = {}) {
       group ??= device.createBindGroup({ label: 'rays', layout, entries: resources().map((resource, binding) => ({ binding, resource })) });
       return group;
     },
-    wgsl: ({ group: g }) => text.replaceAll('RAYS_GROUP', String(g)),
+    wgsl: ({ group: g }) => text.replaceAll('RAYS_GROUP', String(g)).replace('RAYS_STEPS;', `${steps}u;`),
     /** Something is still on its way: keep calling update(). */
     get busy() { return !dead && ([...meshes.values()].some((m) => m.next) || stillDirty || !!stillJob || !!stillUpload || movingDirty || movingNew); },
     get stats() {

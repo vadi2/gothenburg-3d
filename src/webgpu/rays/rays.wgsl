@@ -40,7 +40,7 @@ fn rays_walk(origin: vec3f, direction: vec3f, most: f32, seed: f32, any_: bool) 
   rays_stack[0] = vec2u(rays_table[0].y, 0x80000000u); var sp = 1u;
   var ng = vec2u(rays_table[0].x, 0x80000000u); // node group: first child, hits in the top byte, which are nodes in the lowest
   var tg = vec2u(0u);                        // leaf group: first primitive, hits
-  for (var guard = 0u; guard < 6000u; guard++) {
+  for (var guard = 0u; guard < RAYS_STEPS; guard++) { // RAYS_STEPS: index.js
     if (ng.y > 0x00ffffffu) {
       let bit = firstLeadingBit(ng.y);
       let base = ng.x; ng.y &= ~(1u << bit);
