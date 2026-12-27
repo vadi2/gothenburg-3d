@@ -28,8 +28,12 @@ export const LOOKS = {
   nvMorgue: plaster(PALE, { pitch: 0.6, ...tiled }), nvBone: { style: LAMELLA, walls: [WHITE], plain: 1, blind: 1, gable: WHITE, pitch: 0.75, ...tiled },
   nvBarrack: barrack(), nvBarrackMid: barrack({ dress: pilasters(9.6, 0.8, [0.012, 0.25, 0.417, 0.583, 0.75, 0.988]) }),
   nvOuthouse: wood(RED, { pitch: 0.6, stack: 0, ...tiled }), nvDark: flat(RED, FELT, { style: WOOD }),
-  nvQuay: plaster('#b99c6e', { brick: 1, pitch: 0.35, tiles: 1, felt: '#8f6450' }), nvQuaySmall: wood(RED, { pitch: 0.3, sheet: '#86625a' }), nvCliff: { style: INDUSTRY, walls: ['#6e3a30'], roof: 'gabled', pitch: 0.22, sheet: '#4b555c', noPlant: 1, lights: 0 },
-  nvHallWest: { style: MODERN, walls: ['#e6e7e4'], roof: 'gabled', pitch: 0.2, sheet: '#3f464c', noPlant: 1, lights: 0 }, nvHallTop: flat('#e8eae8', '#dde2e1'), nvHallSouth: { style: MODERN, walls: ['#e6e7e4'], roof: 'gabled', pitch: 0.2, sheet: '#454d54', noPlant: 1, lights: 0 }, nvHallLow: flat('#c9ccca', '#59636a'),
+  nvQuay: flat('#b99c6e', '#6a6660', { brick: 1, cap: '#4d4844' }), nvQuayTop: plaster('#4d4844', { pitch: 0.4, eaves: 1.2, shut: 1, tiles: 1, felt: '#8f6450' }), // the dark storey that stands in from the brick, under a roof as wide as the house
+  nvQuaySmall: wood(RED, { pitch: 0.3, sheet: '#86625a' }), nvCliff: { style: INDUSTRY, walls: ['#6e3a30'], roof: 'gabled', pitch: 0.22, sheet: '#4b555c', noPlant: 1, lights: 0 },
+  nvHallWest: { style: MODERN, walls: ['#e6e7e4'], roof: 'gabled', pitch: 0.2, sheet: '#3f464c', noPlant: 1, lights: 0, dress: { stacks: [{ to: [-0.35, 0.94], u: 0.5, n: 1, w: 6, deep: 1.4, rail: '#9db1b8', from: 1, top: '#3f464c' }] } }, nvHallTop: flat('#e8eae8', '#dde2e1'),
+  // The front to the water and the terrace between the two wings, a storey lower; before each wing a slope of glass goes up to its roof.
+  nvHallDeck: flat('#e8eae8', '#a8a098', { cap: '#e8eae8', works: [[-4573.3, 2480.4, -4560.2, 2475.7, -4559.3, 2478.4, -4572.3, 2483.1], [-4551.9, 2472.7, -4539.2, 2468.2, -4538.2, 2470.8, -4551, 2475.4]].map((at) => ({ at, skin: 'blueglass', walls: 0.7, rise: 3.7, ridge: 1 })) }),
+  nvHallSouth: { style: MODERN, walls: ['#e6e7e4'], roof: 'gabled', pitch: 0.2, sheet: '#454d54', noPlant: 1, lights: 0 }, nvHallLow: flat('#c9ccca', '#59636a'),
   nvFlats: plaster(PALE, { pitch: 0.6, ...tiled }),
   nvShop: plaster('#b0644c', { brick: 1, pitch: 0.22, ...tiled }), nvShopLow: plaster('#b0644c', { brick: 1, pitch: 0.3, ...tiled }),
   nvShopWing: flat('#b0644c', FELT, { style: LAMELLA, brick: 1, plain: 1 }), nvCover: flat('#e4e8ea', '#e4e8ea', { blind: 1 }),
@@ -44,7 +48,7 @@ const NAMED = [
   [-4559.8, 2907.5, 'nvBarrack'], [-4500.5, 2889.8, 'nvBarrack'], [-4518.1, 2943, 'nvBarrackMid', 'U@0:13'], [-4577.6, 2982.2, 'nvOuthouse'], [-4578.4, 2845.2, 'nvDark'],
   [-4540.3, 2625.2, 'nvRed', 'u@-3.4:1.3 u@0.8:1.3 u@5.8:1.3 d@-3.4:1.3 d@-0.8:1.3 d@3.4:1.3'],
   [-4648.5, 2506.2, 'nvQuay'], [-4682.1, 2506.3, 'nvQuaySmall'], [-4616, 2523.4, 'nvCliff'], [-4596.7, 2545.8, 'nvCliff'],
-  [-4583.9, 2507.4, 'nvHallWest'], [-4548.8, 2493.1, 'nvHallTop'], [-4571.3, 2535.5, 'nvHallSouth'], [-4547.6, 2521.2, 'nvHallLow'],
+  [-4583.9, 2507.4, 'nvHallWest'], [-4548.2, 2494.5, 'nvHallTop'], [-4555.7, 2482.3, 'nvHallDeck'], [-4571.3, 2535.5, 'nvHallSouth'], [-4547.6, 2521.2, 'nvHallLow'],
   [-4552.8, 3039.3, 'nvFlats'], [-4558.9, 3016.4, 'nvFlats'], [-4547.7, 3061.3, 'nvFlats'], [-4509.3, 3057.6, 'nvFlats'], [-4519.6, 3008.9, 'nvFlats'],
   [-4598.2, 3039.4, 'nvShop'], [-4618.2, 3046.8, 'nvShop'], [-4613.6, 3078.9, 'nvShopLow'], [-4654.7, 3042.9, 'nvPreschool', 'W Hip'],
   // Low wings of those above, in the colour of their house, and a hall under white cloth.
@@ -65,8 +69,8 @@ const VILLAS = [
 const GARAGES = [[-4741, 2974, 'Hip'], [-4734, 3070, 'P']];
 export const PANELS = [[-4731, 2723, '-3.1:0.2,-3:-0.6 0.4:4,-3:-0.6'], [-4627, 2979, '-5.7:-2.6,-4:-1.9 -2.3:0.9,-4:-1.9 1.4:5,-4:-2.9']]; // in the form of grimmered-panels.js
 
-/** The terrace in the roof of the white hall by the water. */
-const TOPS = [[-4548.8, 2493.1, [{ kind: 'pane', col: '#6d7375', w: 7.5, d: 17, at: [-4553.5, 2483.5] }]]];
+/** A tall chimney of blue sheet at the back of the northern hall under the rock. Its shadow on the photo of 2025, 32 m long where the eaves of the office throw one of 11 m, makes it about 27 m high. */
+const TOPS = [[-4616, 2523.4, [{ kind: 'stack', col: '#6489a6', w: 1.1, d: 1.1, up: 20, round: 1, at: [-4623.6, 2524] }]]];
 
 const within = (x, z) => x > -5005 && x < -4500 && z > 2480 && z < 3100 && (z < 2930 || x > -4766);
 
@@ -74,6 +78,10 @@ const within = (x, z) => x > -5005 && x < -4500 && z > 2480 && z < 3100 && (z < 
 export function settle(buildings, chance) {
   const found = settleHouses(buildings, NAMED.map(([x, z, look]) => [x, z, look]), LOOKS);
   for (const b of buildings) if (LOOKS[b.look]) {
+    if (b.look === 'nvQuay') { // two houses with the same middle, and so with one colour in the list of roofs
+      if (b.h > 80) b.look = 'nvQuayTop';
+      b.rc = LOOKS[b.look].felt;
+    }
     b.gables = houseAt(NAMED, b.r[0])[3];
     if (LOOKS[b.look].roof) b.rs = LOOKS[b.look].roof; // the survey has these as flat
     b.tops = houseAt(TOPS, b.r[0])?.[2] ?? b.tops;

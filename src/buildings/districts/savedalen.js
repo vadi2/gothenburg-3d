@@ -54,7 +54,7 @@ const HOUSES = [ // x, z, look; the roofs in the colour of the photo
 const CELLS = [5888.3, -1626.3, '-9.6:9.4,-7.3:-2.6 -9.6:-0.6,-2.6:-1.2 0.6:9.4,-2.6:-1.2'];
 
 // The rows south of it: tiles faded to tan or grown over with moss. How much of the photo's lightness and colour the tan ones keep, by comparing both from straight above.
-const ROWS = [5460, -1090, 5790, -570], FADED = [0.72, 1];
+const ROWS = [5460, -1090, 5790, -570], FADED = [0.74, 0.75];
 
 const PAIRS = [5935, -2240, 5995, -2165]; // x0, z0, x1, z1, m
 
