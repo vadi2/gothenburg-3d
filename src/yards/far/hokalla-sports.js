@@ -3,20 +3,11 @@
 import { disc } from '../brunnsbo-towers.js';
 import { fence, goals, lines, mast } from '../kviberg-grounds.js';
 import { way } from '../far-yards-plan.js';
+import { on, tennis, WHITE } from '../court-lines.js';
 
-const TURF = '#446d3a', OLD_TURF = '#41664a', WALK = '#8f857c', WHITE = '#dfe2da', YELLOWISH = '#a9b27a', LAWN = '#6b7f42';
+const TURF = '#446d3a', OLD_TURF = '#41664a', WALK = '#8f857c', YELLOWISH = '#a9b27a', LAWN = '#6b7f42';
 /** From one corner of a pitch to the other end of its long side, and to the one across. */
 const FIELD = [, , [[-92.8, -4231.7], [-140, -4138.7], [-34.7, -4202.2]], 'full'], PITCHES = [[, , [[-77.4, -4408.1], [-28.9, -4383.3], [-93.3, -4377.1]]], [, , [[-13.3, -4323.9], [78.9, -4276.7], [-41.7, -4265.6]], 'full'], [, , [[-21.1, -4440.6], [6.9, -4426], [-36.4, -4411.9]]]];
-/** A strip `w` m wide between two spots of a court, given as metres along and across it from its corner `o`. */
-const on = ([o, p, q], colour, w) => {
-  const unit = (a) => { const l = Math.hypot(a[0] - o[0], a[1] - o[1]); return [(a[0] - o[0]) / l, (a[1] - o[1]) / l]; }, u = unit(p), v = unit(q), at = (s, t) => [0, 1].map((i) => o[i] + u[i] * s + v[i] * t);
-  return (a, b) => [colour, way(w, [at(...a), at(...b)])];
-};
-/** The lines of a tennis court of 23.8 by 11 m. */
-const tennis = (corners) => {
-  const line = on(corners, WHITE, 0.08), [L, W] = [23.8, 11], side = 1.4, box = 5.5;
-  return [...[0, side, W - side, W].map((t) => line([0, t], [L, t])), ...[0, L].map((s) => line([s, 0], [s, W])), ...[box, L - box].map((s) => line([s, side], [s, W - side])), line([box, W / 2], [L - box, W / 2])];
-};
 const COURTS_FOR_TENNIS = [[[-54, -4452.1], [-65, -4430.7], [-44.1, -4447.1]], [[-38.1, -4443.9], [-49.3, -4422.9], [-28.3, -4438.9]]];
 /** American football: 110 m by 48.8, a line every five yards. */
 const YARD = 0.9144, gridiron = (corners) => {
