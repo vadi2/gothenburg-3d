@@ -3,6 +3,13 @@
 export const BUILT = [[-1000, -3562, -505, -2695], [-1000, -2695, -860, -2538], [-505, -3562, 0, -2712]];
 export const GARDENS = [[-505, -3120, -230, -2690], [-645, -3295, -230, -3120], [-645, -3562, -80, -3295]];
 export const SURVEYED = ['Skälltorp', 'Skälltorp north', 'Skälltorp top'];
+/** The railway street and what is paved beside it, from the halls and yards on one side to those on the other: no grass grows there on the photo of 2025. The street itself is drawn on top. */
+export const YARDS = [
+  [[[-765, -3445], [-763, -3428], [-756, -3395], [-752, -3375], [-745, -3345], [-741, -3325], [-737, -3310], [-728, -3270], [-717, -3240], [-709, -3222], [-700, -3190], [-696, -3172], [-692, -3150], [-691, -3132], [-683, -3100],
+    [-664, -3095], [-670, -3115], [-676, -3140], [-684, -3175], [-689, -3190], [-700, -3235], [-708, -3264], [-713, -3285], [-722, -3322], [-730, -3350], [-736, -3368], [-740, -3385], [-744, -3405], [-752, -3440]]],
+  [[[-613, -2880], [-610, -2865], [-605, -2835], [-597, -2800], [-594, -2785], [-583, -2750], [-580, -2735], [-571, -2700], [-560, -2700], [-563, -2712], [-570, -2750], [-576, -2775], [-582, -2795], [-593, -2835], [-602, -2875]]],
+  [[[-897, -2862], [-888, -2862], [-888, -2785], [-897, -2785]]], // before the long hall in the bend of the street
+];
 /** Cars at the kerbs of the railway street: which places are taken is seen on the photo of 2025, how far from the middle is that of the street as it is drawn, up to 2 m beside the real one. */
 export const KERBS = [
   [-732.8, -3309.9, -731.3, -3304.4, 2, 100], [-708.7, -3221.4, -703.3, -3201.8, 4, 100], [-686.5, -3171, -681.4, -3152.1, 4, 100], [-673.5, -3123.2, -672, -3117.7, 2, 100],
