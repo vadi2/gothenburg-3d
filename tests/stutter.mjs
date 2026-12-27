@@ -7,7 +7,7 @@ import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
-import { gameReady } from './lib/frames.mjs';
+import { drawOnce, drawing, gameReady } from './lib/frames.mjs';
 
 let failed = 0;
 const check = (what, ok, more = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what} ${more}`); if (!ok) failed++; };
@@ -131,7 +131,9 @@ try {
   check('it knows the build and the graphics card', /^[0-9a-f]{9}$/.test(found.all.build) && found.all.gpu.length > 3, `${found.all.build} ${found.all.gpu}`);
   const panel = `${found.feature.panel}\n${found.shader.panel}`; // it shows only the last ones
   check('the panel shows them', /frames per second/.test(panel) && /slowpoke/.test(found.feature.panel) && /new shader/.test(found.shader.panel), panel.replaceAll('\n', ' | '));
-  await page.screenshot({ path: `${out}/stutter.png` });
+  await drawing(page, false); // at one frame a second on GitHub those still to be drawn kept the picture waiting for more than 30 s
+  await drawOnce(page);
+  await page.screenshot({ path: `${out}/stutter.png`, timeout: 120_000 });
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.getByRole('button', { name: 'Copy report' }).click();
   await page.getByRole('button', { name: 'Copied' }).waitFor();
