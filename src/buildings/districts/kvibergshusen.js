@@ -49,6 +49,8 @@ const point = (deg) => flats('#dcd9cf', [{ to: left(deg), every: undefined, u: 0
 const chain = { style: LAMELLA, walls: ['#d9d4c6'], brick: 0, roof: 'hipped', tiles: 1, felt: undefined, sheet: '#c3c9c4', pitch: 0.32, eaves: 0.4, stack: 0, lights: 0, balcony: { cols: ['#e6e5df'], every: 3, from: 1, min: 8 } };
 const stable = { style: LAMELLA, walls: ['#8b4a3a'], brick: 1, roof: 'gabled', wings: 1, tiles: 1, felt: ORANGE, pitch: 0.75, eaves: 0.5, plain: 1, lights: 0 };
 const gabledFlats = (deg, more) => tiled('#ddd6c6', ORANGE, [row(right(deg), '#c9d0d2', 9, 3.6), row(left(deg), '#c9d0d2', 9, 3.6)], { fresh: 1, ...more });
+/** The three of them with a gable across on both sides, its ridge `u` metres north of the middle, in paler tiles, and two grey hoods on the ridge. */
+const gabledPair = (deg, u) => gabledFlats(deg, { felt: '#cf8a66', gables: `UD@${u}:6.6`, chimneys: [{ at: [0.18, 0.68], off: 0, size: [0.8, 0.8], up: 1, col: '#ccd0d1' }] });
 
 // Middle of each house (x east, z south, metres) and its look; then height in decimetres, 1 to set it whatever was measured, colour of the roof, floors.
 export const { LOOKS, named: HOUSES } = nameLooks('kvibergshusen', [
@@ -62,7 +64,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kvibergshusen', [
   // South of them, behind the street: rows of homes, flats under orange tiles, the stables with four chains of houses of 2010
   ...all(home('#a87a64'), [[3529.7, -3357.4], [3537.7, -3408.5]]), ...all(home('#b8906f'), [[3481.6, -3410.3], [3515.6, -3440.4], [3465.3, -3447.8], [3491.4, -3450.3]]),
   ...all(home(BROWN), [[3427.7, -3377.1], [3435.4, -3423.3]]), ...all(home('#bd967c'), [[3453.7, -3376.5], [3476.6, -3377.6], [3499.8, -3378.1]]),
-  [3593.1, -3380.3, gabledFlats(81)], [3625.7, -3430.2, gabledFlats(81)], [3657.5, -3478.8, gabledFlats(82)], [3645.5, -3371.3, gabledFlats(53, { felt: DARK })],
+  [3593.1, -3380.3, gabledPair(81, -2.5)], [3625.7, -3430.2, gabledPair(81, -3.9)], [3657.5, -3478.8, gabledPair(82, -4.4)], [3645.5, -3371.3, gabledFlats(53, { felt: DARK })],
   [3704.4, -3386.2, { style: LAMELLA, walls: ['#d8c9a4'], brick: 0, roof: 'hipped', wings: 1, tiles: 1, felt: '#59646c', pitch: 0.6, eaves: 0.5, plain: 1, stack: 0, lights: 0 }],
   [3727.9, -3454.7, { style: LAMELLA, walls: ['#d9d4c6'], brick: 0, roof: 'hipped', wings: 1, tiles: 1, felt: undefined, sheet: '#c3c9c4', pitch: 0.2, eaves: 0.4, fresh: 1, stack: 0, lights: 0, balcony: { cols: ['#e6e5df'], every: 3, from: 1, min: 10 } }, 0, 0, 0, 4],
   ...all({ style: WOOD, walls: ['#8f3f33'], roof: 'gabled', tiles: 1, felt: undefined, sheet: '#b9c0be', pitch: 0.22, eaves: 0.3 }, [[3711.3, -3485.1], [3742.2, -3485.8]]),
@@ -108,4 +110,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('kvibergshusen', [
   [3303.4, -3915.3, { style: WOOD, walls: ['#8f3f33'], roof: 'gabled', tiles: 1, felt: undefined, sheet: '#bcc2ba', pitch: 0.3 }], [3332.9, -3943.7, flat('#8f3f33', '#929494')],
 ]);
 
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (LOOKS[b.look]?.gables) b.gables = LOOKS[b.look].gables;
+  return found;
+}

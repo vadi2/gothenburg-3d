@@ -32,6 +32,7 @@ export const LOOKS = {
   savedalenFlats: { style: LAMELLA, walls: ['#c9a676'], brick: 1, roof: 'gabled', tiles: 1, pitch: 0.38, eaves: 0.5, stack: 0, grounded: 1, balcony: { cols: ['#e4e2da'], every: 2, from: 0, to: [-0.29, 0.96] } },
   savedalenShelter: { style: MODERN, walls: ['#7b7f80'], plain: 1, blind: 1, gable: '#7b7f80', roof: 'flat', felt: '#565b60', cap: '#6d7275', rim: 0.08, noPlant: 1 }, // by the ball court
   savedalenPair: { style: WOOD, walls: ['#b9b6ab'], fresh: 1, plain: 1, roof: 'gabled', pitch: 0.6, eaves: 0.4, stack: 0 }, // five houses of two homes each, with a shed before each home
+  savedalenWhite: { style: LAMELLA, walls: ['#e8e6e0'], fresh: 1, plain: 1, stack: 0, roof: 'flat', felt: '#b9bcbd', cap: '#dfe0de', noPlant: 1, sober: 1, lights: 0, board: 0.3 }, // a new villa in two steps
   savedalenPairShed: { style: WOOD, walls: ['#b9b6ab'], plain: 1, roof: 'flat', felt: '#5a5d60', cap: '#77797a', rim: 0.08, noPlant: 1 },
   savedalenGarages: { style: MODERN, walls: ['#c9c4b6'], plain: 1, blind: 1, gable: '#c9c4b6', roof: 'gabled', sheet: '#8a6f66', pitch: 0.18, stack: 0, gates: [0.29, -0.96] },
 };
@@ -43,6 +44,7 @@ const HOUSES = [ // x, z, look; the roofs in the colour of the photo
   [6111.65, -2447.35, 'savedalenLongSchool'], [6077.55, -2414.45, 'savedalenSchoolHall'], [6157, -2381.4, 'savedalenNewSchool'],
   [6039.25, -2360.65, 'savedalenSportsHall'], [6054.7, -2327.1, 'savedalenNursery'],
   [6122.35, -2496.95, 'savedalenFlats'], [6140.65, -2519.95, 'savedalenFlats'], [6140.1, -2502, 'savedalenGarages'], [6078.2, -2383.5, 'savedalenShelter'],
+  [6292.55, -2323.7, 'savedalenWhite'], [6295.55, -2329.35, 'savedalenWhite'],
 ];
 
 const PAIRS = [5935, -2240, 5995, -2165]; // x0, z0, x1, z1, m
