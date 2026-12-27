@@ -73,7 +73,7 @@ export default {
     all.filter((w) => !beyond(w)).forEach(fit);
     ctx.gardenPools = pools;
     report();
-    // Beyond the height grid the houses come with a file of their own: only then is it known how far a deck may reach. Without them there is no ground either.
+    // Beyond the height grid the houses come with a file of their own: only then is it known how far a deck may reach. If they fail to come, these pools are left out.
     if (ctx.farHouses) ctx.background('garden-pools', ctx.farHouses.then(() => { all.filter(beyond).forEach(fit); report(); atX = Infinity; }, () => {}));
 
     const time = { value: 0 }, solid = boardLook(ctx, new THREE.MeshLambertMaterial({ name: 'garden pool', vertexColors: true })), wet = poolWaterMaterial(THREE, time);
