@@ -91,10 +91,9 @@ export default {
     ctx.scene.add(things);
 
     // Solid for the bike, and no wall for the camera.
-    const edges = KERBS.flatMap(([ring]) => ring.map(([ax, az], i) => { const [bx, bz] = ring[(i + 1) % 4]; return { x: (ax + bx) / 2, z: (az + bz) / 2, rot: Math.atan2(bx - ax, bz - az), half: Math.hypot(bx - ax, bz - az) / 2 }; }));
     const post = (r) => [[0, 0, 0, 0, r]], one = ([x, z], rot = 0) => ({ x, z, rot });
     ctx.posts.push({ kind: 'square-bollard', items: BOLLARDS.map((p) => one(p)), parts: post(0.11) }, { kind: 'square-bin', items: [one(BIN)], parts: post(0.23) },
-      { kind: 'seat', items: BENCHES.map(([p, turn]) => one(p, turn)), parts: [[-0.75, 0, 0.75, 0, 0.25]] }, { kind: 'square-kerb', items: edges, parts: ({ half }) => [[0, -half, 0, half, 0.08]] });
+      { kind: 'seat', items: BENCHES.map(([p, turn]) => one(p, turn)), parts: [[-0.75, 0, 0.75, 0, 0.25]] }, { kind: 'square-kerb', items: KERBS.map(([ring]) => ({ ...one(ring[0]), ring })), parts: ({ x, z, ring }) => ring.map((a, i) => [...a, ...ring[(i + 1) % 4]].map((v, k) => v - (k % 2 ? z : x)).concat(0.08)) });
 
     ctx.later('kaggeledstorget-birch', async ({ add, pause }) => {
       const [x, z] = BIRCH.at, birch = new LOD(), look = leafMaterial(), stem = new Mesh(wood(), things.material);
