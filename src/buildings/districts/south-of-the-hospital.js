@@ -14,7 +14,7 @@ const deck = (col) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: '#a9a79f', 
 const RED = '#8c4635', TILES = '#b0623e'; // the old hospital: its brick stands beside the new one in the architects' photo
 const ward = (more) => ({ style: LAMELLA, walls: [RED], brick: 1, soffit: '#7a4233', roof: 'gabled', plain: 1, ...more });
 /** The sheds where the tenants sort their waste, with rounded ends under a planted roof; `to`: the side of the door, [east, north], where the paving is in the photo. Walls of boards are a guess. */
-const wasteShed = (to) => ({ style: PLAIN, walls: ['#6f5a47'], roof: 'flat', cap: '#4a4f50', board: 0.25, planted: 1, noPlant: 1, doors: [to] });
+const wasteShed = (to) => ({ style: PLAIN, walls: ['#6f5a47'], roof: 'flat', cap: '#4a4f50', board: 0.25, planted: 1, noPlant: 1, gates: to });
 /** A block of Flatås under a roof of sheet; `yards`: see there. */
 const yellow = (sheet, yards) => ({ ...block(undefined, yards), sheet });
 /** A block of sheet on a roof, m: from its north-western corner to its south-eastern one. */

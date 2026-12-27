@@ -26,4 +26,12 @@ export const PARKING = {
       paint(YELLOW); flat(a, b, high + 0.08, high + 0.27, 0.31); // the bar that says how high a car may be
     }
   },
+  /** A low wall `h` metres high on the edge of a roof without one, only along `at`: [from, to] in metres along this wall of the house, without `to` as far as it goes. */
+  rail({ t, at: put, nx, ny, paint, box }, { hex, h = 0.65, at = [[0]] }, { L, eaves }) {
+    paint(hex);
+    for (const [a, b = L] of at) {
+      box(a, b, eaves - 0.05, eaves + h, 0.02, -0.25);
+      t.setNormal(-nx, 0, ny); for (const [u, y] of [[b, 0], [a, 0], [a, h], [b, h]]) put(u, eaves + y, -0.25); t.quad(); // seen from the roof
+    }
+  },
 };
