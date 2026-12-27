@@ -104,7 +104,7 @@ async function desktop() {
   check('and one lands on foot', b.walking && !b.bike && b.away < 0.01);
 
   // The gamepad.
-  await page.evaluate(() => { dispatchEvent(new Event('gamepadconnected')); window.__pad.axes = [0, -1, 0, 0]; });
+  await page.evaluate(() => { window.__game.player.spawnOnRoad(545, 800, 0); dispatchEvent(new Event('gamepadconnected')); window.__pad.axes = [0, -1, 0, 0]; });
   a = await now(); await play(1); b = await now();
   check('the left stick walks', b.speed > 2 && far(a, b) > 0.5, m(far(a, b)));
   await page.evaluate(() => { window.__pad.axes = [0, 0, 0, 0]; }); await play(0.3); a = await now();
@@ -119,13 +119,20 @@ async function desktop() {
 
   // Against walls, posts and the water, step by step without waiting for frames.
   await hurry(page, true);
+  await page.evaluate(() => { // lamps every 7 m: the real ones are not loaded here
+    const { ctx } = window.__game, items = [];
+    window.__places = [[545, 800], [-690, 640], [-250, 250], [60, 60], [-330, 420], [300, 420], [-120, -60], [820, 1210]];
+    for (const [x, z] of window.__places) for (let i = -84; i <= 84; i += 7) for (let j = -84; j <= 84; j += 7) items.push({ x: x + i, z: z + j });
+    window.__lamps = true;
+    ctx.posts.push({ kind: 'lamp', items, parts: [[0, 0, 0, 0, 0.1]], away: () => !window.__lamps });
+  });
+  await page.waitForFunction(() => window.__game.ctx.postsIndexed, null, { timeout: 120_000 });
   const tour = await page.evaluate(() => {
     const { ctx, player: p } = window.__game, dt = 1 / 60;
-    const report = { inside: 0, near: 0, posts: 0, road: [], stuck: [], along: 0, wet: 0, jumps: 0, tries: 0 };
+    const report = { inside: 0, near: 0, posts: 0, lamps: 0, road: [], stuck: [], along: 0, wet: 0, jumps: 0, tries: 0 };
     let seed = 7;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const places = [[545, 800], [-690, 640], [-250, 250], [60, 60], [-330, 420], [300, 420], [-120, -60], [820, 1210]];
-    for (const [x, z] of places) for (let k = 0; k < 6; k++) {
+    for (const [x, z] of window.__places) for (let k = 0; k < 6; k++) {
       p.spawnOnRoad(x + random() * 60 - 30, z + random() * 60 - 30, random() * 6.28);
       report.tries++;
       const from = p.position.clone(), lane = ctx.nearestRoad(from.x, from.z, 20, (s) => s.level === 0 && ['primary', 'secondary', 'tertiary', 'residential', 'unclassified'].includes(s.cls));
@@ -139,6 +146,7 @@ async function desktop() {
         if (hit) report[hit.kind === 'water' ? 'wet' : 'inside']++;
         else if (Array.from({ length: 12 }, (_, i) => i * Math.PI / 6).some((a) => ctx.blockedAt(px + Math.sin(a) * 0.25, pz + Math.cos(a) * 0.25))) report.near++; // the eyes would look through the wall
         if (n > 60 && ctx.postAt(px, pz, 0.2, undefined, undefined, p.position.y)) report.posts++;
+        if (ctx.postAt(px, pz, 0.45, undefined, undefined, p.position.y)) report.lamps++;
         if (p.wall && p.speed > 1) report.along++;
         if (n > 5 && Math.abs(ctx.camera.position.y - eye) > 0.12) report.jumps++;
         eye = ctx.camera.position.y;
@@ -150,11 +158,12 @@ async function desktop() {
       if (away < 0.8) report.stuck.push([end.x.toFixed(1), end.z.toFixed(1), from.distanceTo(end).toFixed(0)]);
     }
     p.autopilot = null;
+    window.__lamps = false;
     return report;
   });
   check('never inside a house or in the water', !tour.inside && !tour.wet, JSON.stringify(tour));
   check('nor so near that one looks into it', !tour.near, `${tour.near} steps`);
-  check('nor in a lamp or a bench', !tour.posts, `${tour.posts} steps`);
+  check('nor in a lamp, but round it', !tour.posts && tour.lamps > 100, `${tour.posts} steps in one, ${tour.lamps} close by`);
   check('lands beside the carriageway nearly everywhere', tour.road.length < 6, JSON.stringify(tour.road));
   check('goes along the walls', tour.along > 200, `${tour.along} steps`);
   check('never stuck', !tour.stuck.length, JSON.stringify(tour.stuck));
