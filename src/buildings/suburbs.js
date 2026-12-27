@@ -103,7 +103,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `street`: its ground floor stands at the lowest corner, by the street, with the slope behind it, instead of on a high foot.
  * `streetFoot`: 1 for a `foot` only on the outside, not round the yard; 2: nor on the walls that are `clad`.
  * `stretch`: [{ to, from, upto, col }], another colour, smooth, on the walls over 12 m that face `to`, between parts of their length seen from the street left to right; not with `foot`.
- * `strip`: windows up the `gable`, { from, to, col, seed }.
+ * `strip`: windows up the `gable`, { from, to, col, seed } or { at: [[from, to], ...], col, style }.
  * `terrace`: the fronts of row houses home by home, see districts/terrace.js, on a `blind` wall.
  * `stair`: { to, wall, frame, stone, door }, a pale stairwell with its door across the inner corner open towards [east, north], see districts/stair-corner.js; with `across` on the wall that cuts such a corner off, up to so many metres wide; or a list of them.
  * `tight`: narrow windows side by side.
