@@ -8,6 +8,7 @@ Outside the city: no survey of houses or ground, and the aerial photo of 2025 st
 | Shape and colour of roofs, which wall of a garage has the gate | city's aerial photo of 2021 (CC0), by program; every roof then looked at by eye, about 250 put right | good; dormers to half a metre; 47 of 64 gates, the others look to the street |
 | Eaves of villas | off their shadows in the photos of 2015, 2017 and 2021, `pipeline/shadow_heights.py` | with villas it had not seen, 76 % within 1 m, half within 0.52 m (heights dealt out by lot: 48 % within 1 m) |
 | Walls of villas, their windows and doors, paths, drives without a garage, hedges | made up: doors and paths go to the street of the house's number | guesses |
+| East of Björkekärr, x 5600 to 5800 (Gothenburg): hedges; drives and patios of the villas; the patios of the five rows by the street | the city's survey (`far_hedges.py bjorkekarr-villas`); traced on the photo of 2025; one depth of 2.6 m for all | hedges measured, traces to about 0.5 m, a guess where trees shade it |
 
 ## Sävedalens kyrka (6229, -2358)
 - Axel Forssén, 1959, consecrated by bishop Bo Giertz on 30 November (parish: svenskakyrkan.se/partille/om-savedalens-kyrka). A frame of concrete faced with red brick, all roofs of slate, a tower on the north-western side of the nave, a sacristy in the south, later offices in the same style (Swedish Wikipedia).
