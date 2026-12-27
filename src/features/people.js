@@ -871,7 +871,7 @@ export default {
           g.squeeze = g.hemmed > 0;
           if (g.fresh && g.squeeze) g.shrink = 0;
           if (!isOpen(g.e) && solidAt(cx + ux * 0.9, cz + uz * 0.9) && !solidAt(cx, cz)) g.dir = -g.dir; // a terrace went up here meanwhile
-          if (!g.fresh && !g.run && !g.e.cross && rand() < 0.0012 && !badSpot(cx, cz)) g.pause = between(3, 10);
+          if (!g.fresh && !g.run && !g.e.cross && rand() < 0.0012 && !g.lit && !badSpot(cx, cz)) g.pause = between(3, 10); // to look at something; not at a red light, or they would miss the green
         }
         g.shrink += ((g.squeeze ? 0 : 1) - g.shrink) * Math.min(1, dt * 3);
         g.filing -= dt;
