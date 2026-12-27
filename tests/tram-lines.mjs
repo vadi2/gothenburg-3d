@@ -1,6 +1,6 @@
 // Every tram runs on the tracks of its own line, the real one of public/data/tram-lines.json, with that line's number and the right destination on its signs, and none gets stuck.
 // Build first (npm run build). Usage: node tests/tram-lines.mjs [seconds of game time]
-// run-all: 200 s, 5 GB
+// run-all: 200 s
 import { cityPage } from './lib/city-page.mjs';
 
 const SECONDS = Number(process.argv[2]) || 400;
