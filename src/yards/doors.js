@@ -122,7 +122,7 @@ export function* placeDoorThings(ctx) {
 
   // Known from a photo.
   for (const [x, z, rot, full] of SCHOOL_STANDS) park(x, z, rot, full);
-  for (const [x, z, rot] of [...SCHOOL_BENCHES, ...KARL_GUSTAV_BENCHES]) add('bench', x, z, rot, 0.95);
+  for (const [x, z, rot, up] of [...SCHOOL_BENCHES, ...KARL_GUSTAV_BENCHES]) add('bench', x, z, rot, 0.95, { up });
   add('grill', ...LAWN_GRILL, 1);
 
   // At the doors. One landlord per house: stands beside every door or none.
