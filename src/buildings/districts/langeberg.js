@@ -59,7 +59,7 @@ const { LOOKS: NAMED, named } = nameLooks('langeberg', [
 const OTHER = {
   langebergHall: hall(PALE), langebergGrey: hall(GREY), langebergWhite: hall(WHITE), langebergShed: { style: PLAIN, walls: ['#9aa09f', '#b9bdb9', '#7c8384'], roof: 'flat' }, langebergHut: { style: PLAIN, walls: [BOARDS, '#6f5a48', '#8b7a62'] },
   // Homes in the wood under red tiles; what their walls are made of does not show from above
-  langebergHome: { style: WOOD, walls: ['#8a3b2e', '#e6e3da'], roof: 'gabled', felt: TILES, pitch: 0.6 },
+  langebergHome: { style: WOOD, walls: ['#8a3b2e', '#e6e3da'], roof: 'gabled', pitch: 0.6 },
   langebergSchool: { style: PLAIN, walls: [BOARDS], roof: 'flat', cap: WHITE, noPlant: 1 }, langebergTiled: { style: PLAIN, walls: [SAND], roof: 'flat', felt: TILES },
 };
 export const LOOKS = { ...NAMED, ...OTHER };

@@ -82,7 +82,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('mistral', [
   ...of(boards(BROWN, '#a7725e'), BROWNS),
   ...of(shed(BROWN, '#a7725e'), [[-4643.1, -1437.3], [-4655.1, -1433.8], [-4612.8, -1413]]),
   [-4637.6, -1444.8, shed(BROWN, '#c8703c')],
-  // Numbers 16 to 34, from about 2015: white villas under pale sheet, garages between them, and a home for several at the corner
+  // Numbers 16 to 34, from about 2015: white villas under grey sheet, garages between them, and a home for several at the corner
   ...VILLAS,
   [-4555.7, -1435.2, flat(WHITE, SLATE)], [-4518.6, -1407.5, flat(WHITE, '#d9d9d4')],
   [-4564.6, -1407.7, flat(WHITE, '#565c62', { gates: [1, 0] })], [-4530, -1434.3, flat(WHITE, SLATE, { gates: [0, -1] })],
