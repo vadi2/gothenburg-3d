@@ -12,8 +12,8 @@ from shapely import LineString, Point, Polygon
 SAND, PINK, SLABS, EARTH, GREEN, RED, DARK = "#a78a6e", "#94827a", "#8f8a86", "#85776a", "#3f8f5b", "#8a4b40", "#4c4a4b"
 ASPHALT = "asphalt"
 AREA = shapely.box(-4390, -2538, -3973, -1500)
-HALF = {"footway": 0.9, "path": 0.8, "steps": 0.8, "cycleway": 1.2, "service": 2.1}  # m from the middle of a way to where a surface ends under it
-STREET, WALL, SCRAP = 3.2, 0.15, 1.5  # m, m, m2
+HALF = {"footway": 0.9, "path": 0.8, "steps": 0.8, "cycleway": 1.2, "service": 1.9}  # m from the middle of a way to where a surface ends under it
+STREET, WALL, SCRAP, THIN = 3.2, 0.15, 1.5, 0.3  # m, m, m2, m: a strip no wider than that is left out
 
 
 def disc(x, z, r, rz=None):
@@ -103,9 +103,11 @@ def main(data):
     yards, courts = [], []
     for surface, shape in GROUND:
         for p in shapely.get_parts(shape.difference(taken)):
-            if surface and p.geom_type == "Polygon" and p.area > SCRAP:
-                p = shapely.set_precision(p.simplify(0.05), 0.1)
-                for q in shapely.get_parts(p):
+            if surface and p.geom_type == "Polygon":
+                p = p.buffer(-THIN / 2).buffer(THIN / 2, join_style="mitre")
+                for q in shapely.get_parts(shapely.set_precision(p.simplify(0.05), 0.1)):
+                    if q.area < SCRAP:
+                        continue
                     rings = [[list(c) for c in r.coords[:-1]] for r in (q.exterior, *q.interiors)]
                     (yards if surface == ASPHALT else courts).append(rings if surface == ASPHALT else [surface, *rings])
         taken = taken.union(shape)

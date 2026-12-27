@@ -113,7 +113,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   // Biskopsgården, about 1960: towers of eight to eleven floors, one lift house in the middle
   ...towers(OCHRE, [[-4399.9, -1299], [-4447.3, -1139.8], [-4438.8, -1183.9], [-4404.9, -1213.5], [-4401.6, -1256.5], [-4463.6, -1050.5], [-4450.5, -1093.2]]),
   ...towers(PALE, [[-4348.9, -924.8], [-4303.4, -956.5, 1], [-4260.1, -939.6, 1], [-4233.3, -901.4, 1], [-4290, -826.4], [-4246.4, -853.6]]),
-  lifted(-4276.7, -1660.4, WHITE, '#727b7c', [-0.99, 0.16], 3, 19, SOUTH), [-4305.5, -1622.9, tiled(WHITE, '#cf7748', { roof: 'gabled', to: WEST })],
+  lifted(-4274.8, -1660.2, WHITE, '#727b7c', [-0.99, 0.16], 3, 19, SOUTH), [-4305.5, -1622.9, tiled(WHITE, '#cf7748', { roof: 'gabled', to: WEST })],
   // Since 2015: white houses, rows and wings under pale or dark sheet
   ...of(modern(WHITE, '#565d61', { to: SOUTH }), [[-4089.1, -3182.1], [-4036.1, -3183], [-4033.5, -3153.7]]),
   sunlit([-2730.6, -2738, modern(WHITE, '#d5dadb')]), sunlit([-2772.9, -2706.7, modern(WHITE, '#d5dadb', { plain: 1 })]), // a school and its hall
