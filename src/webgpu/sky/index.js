@@ -178,7 +178,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
       const disc = smooth(-0.3, 0.3, el) * (1 - 0.975 * rain) * murk;
       sky.sunColour = through.map((t, i) => t * SOLAR[i] * disc);
       const aloft = sunTransmittance(1.9, s[1], haze).map((t, i) => t * SOLAR[i]);
-      sky.lit = clamp((clearLux / 1.5) ** 0.5, 1, 16);
+      sky.lit = clamp((clearLux / 1.5) ** 0.7, 1, 16);
       const evening = balance(el);
       sky.white = WHITE[0].slice(1).map((late, i) => mix(mix(1, late, night), evening[i], dry));
       sky.bias = 0.35 * golden; // and a little brighter: the shade is most of what one sees then
