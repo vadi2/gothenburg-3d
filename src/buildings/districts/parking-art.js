@@ -27,7 +27,7 @@ export const PARKING = {
     }
   },
   /** A low wall `h` metres high on the edge of a roof without one, only along `at`: [from, to] in metres along this wall of the house, without `to` as far as it goes. */
-  rail({ t, at: put, nx, ny, paint, box }, { hex, h = 0.65, at = [[0]] }, { L, eaves }) {
+  roofWall({ t, at: put, nx, ny, paint, box }, { hex, h = 0.65, at = [[0]] }, { L, eaves }) {
     paint(hex);
     for (const [a, b = L] of at) {
       box(a, b, eaves - 0.05, eaves + h, 0.02, -0.25);

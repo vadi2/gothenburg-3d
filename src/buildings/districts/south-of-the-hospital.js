@@ -106,7 +106,7 @@ export function settle(buildings) {
     const floor = houseAt(FLOORS, b.r[0]), doors = houseAt(DOORS, b.r[0]);
     if (floor) b.floor = floor[2];
     if (doors) b.doors = doors[2];
-    if (LOOKS[b.look]?.doors) b.hut = 1; // doors as a shed has them
+    if (LOOKS[b.look]?.gates) b.hut = 1; // a door as a shed has them
   }
   keepDecks(buildings, LOOKS);
   return found;
