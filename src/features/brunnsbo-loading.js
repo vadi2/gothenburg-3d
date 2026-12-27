@@ -1,9 +1,10 @@
 // Behind the large shop in Brunnsbo a long roof on posts over its goods gates, and by the river the crane firm's mobile crane with its boom up, a loader, a round tank and the red bodies of three lorries (T72).
 // Where they stand and how wide they are: the city's aerial photo of 2025, to about half a metre. How high they are is a guess.
-import { BoxGeometry, Color, CylinderGeometry, Float32BufferAttribute, Matrix4, Mesh, MeshLambertMaterial } from 'three';
+import { BoxGeometry, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LORRIES } from '../yards/brunnsbo-crane-yard.js';
 import { disc } from '../yards/brunnsbo-towers.js';
+import { kit, loader } from '../yards/machines.js';
 
 const PALE = '#d5d6cf', STEEL = '#8b9195', WHITE = '#e2e3df', DARK = '#26292b', GREY = '#9ba1a4', YELLOW = '#d3a11c';
 const SEEN = 600; // m: from how far away they are drawn
@@ -13,24 +14,6 @@ const ROOF = { a: [1054.1, -2452], b: [1046.9, -2429], out: 5.1, high: 4.6 };
 const CRANE = { x: 1461.8, z: -2580.4, turn: 0.17 };
 const BODY = { long: 7.78, mid: -1.29, low: 1.1, top: 3.98, wide: 2.62 }; // m, in the frame of a lorry: from 2.6 before its middle to 5.18 behind it
 const LOADER = { x: 1507.4, z: -2499.4, turn: 1.35 }, TANK = { x: 1482.8, z: -2535.6, r: 2.8, high: 1.6 };
-
-/** Collects boxes and drums in one frame: x across, y up, z ahead, turned by `turn` round (x, z). */
-function kit(x, y, z, turn) {
-  const parts = [], place = new Matrix4().makeRotationY(turn).setPosition(x, y, z), s = Math.sin(turn), c = Math.cos(turn);
-  const add = (g, col) => {
-    const paint = new Color(col).toArray(), n = g.attributes.position.count;
-    g.deleteAttribute('uv');
-    g.setAttribute('color', new Float32BufferAttribute(Array.from({ length: n }, () => paint).flat(), 3));
-    parts.push(g.applyMatrix4(place));
-  };
-  const world = (u, v) => [x + u * c + v * s, z - u * s + v * c]; // where a point of the frame lies in the city
-  return {
-    parts, part: add, world,
-    solid: (ctx, half, back, front) => ctx.addCollider(Float64Array.of(...world(-half, back), ...world(half, back), ...world(half, front), ...world(-half, front)), 'landmark'),
-    box: (w, h, l, px, py, pz, col, tip = 0) => add(new BoxGeometry(w, h, l).rotateX(tip).translate(px, py, pz), col), // on its middle
-    drum: (r, w, px, py, pz, col) => add(new CylinderGeometry(r, r, w, 14).rotateZ(Math.PI / 2).translate(px, py, pz), col),
-  };
-}
 
 function roof(ctx) {
   const { a, b, out, high } = ROOF, dx = b[0] - a[0], dz = b[1] - a[1], long = Math.hypot(dx, dz), turn = Math.atan2(dx, dz); // ahead: along the wall
@@ -81,15 +64,7 @@ function crane(ctx) {
 /** In the east of the crane yard: a yellow loader with its bucket down, and a round concrete tank without a lid, and the bodies of the lorries. */
 function yard(ctx) {
   const { x, z, turn } = LOADER, y = ctx.heightAt(x, z), k = kit(x, y, z, turn);
-  for (const at of [1.45, -1.45]) for (const side of [-1, 1]) { k.drum(0.68, 0.5, side * 0.95, 0.68, at, DARK); k.drum(0.32, 0.52, side * 0.95, 0.68, at, YELLOW); }
-  k.box(1.3, 0.5, 4.6, 0, 0.95, -0.2, DARK); // the frame
-  k.box(1.5, 0.85, 2, 0, 1.55, -1.75, YELLOW); // the engine
-  k.box(1.35, 1.5, 1.4, 0, 2.15, -0.1, DARK); // the cab: glass under a yellow roof
-  k.box(1.5, 0.12, 1.6, 0, 2.95, -0.1, YELLOW);
-  for (const side of [-0.45, 0.45]) k.box(0.16, 0.26, 2.3, side, 1.05, 1.9, YELLOW, 0.42); // the arms
-  k.box(2.3, 0.12, 1, 0, 0.12, 3.35, GREY); // the bucket: floor and back
-  k.box(2.3, 0.85, 0.12, 0, 0.5, 2.9, YELLOW);
-  k.solid(ctx, 1.2, -2.8, 3.8);
+  loader(ctx, k);
 
   const t = kit(TANK.x, ctx.heightAt(TANK.x, TANK.z), TANK.z, 0), n = 20;
   for (let i = 0; i < n; i++) t.part(new BoxGeometry(2 * Math.PI * TANK.r / n, TANK.high + 0.3, 0.24).translate(0, TANK.high / 2 - 0.15, TANK.r - 0.12).rotateY((i / n) * 2 * Math.PI), PALE);
