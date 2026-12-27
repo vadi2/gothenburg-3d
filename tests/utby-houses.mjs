@@ -15,12 +15,13 @@ const vite = await createServer({ server: { middlewareMode: true, ws: false }, o
 const { far } = await vite.ssrLoadModule('/src/yards/far.js');
 
 const savedalenWest = await import('../src/buildings/districts/savedalen-west.js');
+const smorslottet = await import('../src/buildings/districts/smorslottet.js');
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
 const all = JSON.parse(readFileSync('public/data/far-houses.json', 'utf8')).buildings, near = ([x, z], [u, v]) => Math.hypot(x - u, z - v) < 2;
-const [X0, Z0, X1, Z1] = [4950, -5200, 6050, -2500], west = savedalenWest.HOUSES, houses = all.filter((b) => { const m = boxMiddle(b.r[0]), [x, z] = m; return x > X0 && x < X1 && z > Z0 && z < Z1 || west.some((h) => near(m, h)); });
+const [X0, Z0, X1, Z1] = [4950, -5200, 6050, -2500], west = [...savedalenWest.HOUSES, ...smorslottet.HOUSES], houses = all.filter((b) => { const m = boxMiddle(b.r[0]), [x, z] = m; return x > X0 && x < X1 && z > Z0 && z < Z1 || west.some((h) => near(m, h)); });
 
-const named = (await Promise.all(['utby-hills', 'utbynas', 'utby-north', 'ostra-bergsjon'].map((name) => import(`../src/buildings/districts/${name}.js`)))).concat(savedalenWest).flatMap((d) => d.HOUSES);
+const named = (await Promise.all(['utby-hills', 'utbynas', 'utby-north', 'ostra-bergsjon', 'partille-works'].map((name) => import(`../src/buildings/districts/${name}.js`)))).concat(savedalenWest, smorslottet).flatMap((d) => d.HOUSES);
 const middles = houses.map((b) => boxMiddle(b.r[0])), lost = named.filter((h) => !middles.some((m) => near(m, h)));
 check(named.length > 40 && !lost.length, `each of the ${named.length} houses with a look of its own is there${lost.map((h) => ` ${h[0]},${h[1]}`)}`);
 
