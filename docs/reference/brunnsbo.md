@@ -32,7 +32,7 @@ Dark box dormers: two small ones for every home to the south-west, one wider one
 
 ## The villas in the hills (x 470 to 890, z -2552 to -2165)
 63 older houses without a roof shape on the map, compared one by one with the aerial photo of 2025, 28 m wide (27 December). 27 were not the plain ridge along the house that the game gave them: 14 have gables or broad dormers across,
-five the ridge a quarter turned, four are hipped or pyramids, four follow a plan with wings. One long house is under green sheet, 562,-2237. The list is `src/buildings/districts/brunnsbo-roofs.js`. Places of the gables are read to about half a metre; pitches are the game's.
+five the ridge a quarter turned, four are hipped or pyramids, four follow a plan with wings. One long house has a green roof, 562,-2237. The three broad low ones side by side, 761,-2308 to 773,-2345, are low sheet roofs (0.35 per metre, a guess); the wing at 720,-2478 is flat. The list is `src/buildings/districts/brunnsbo-roofs.js`. Places of the gables are read to about half a metre; the other pitches are the game's.
 Not clear in the photo, left as they are: 537,-2226 and 488,-2214. Extensions outside the map's outline are missing: a wing at 527,-2437 and one north of 562,-2237.
 
 ## By the square
