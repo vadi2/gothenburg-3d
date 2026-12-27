@@ -5,6 +5,7 @@ import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
 import { giveDoors } from './entrances.js';
 import { COURTS } from './grinnekullen-courts.js';
 import DOORS from './grinnekullen-doors.js';
+import { SHEDS } from './grinnekullen-sheds.js';
 import { keepDecks, settleHouses } from './settle.js';
 
 // roof-works.js counts from the usual parapet's foot, 0.7 m below the edge; these roofs have almost none (`rim`), so what stands on them has walls of 0.62 m more
@@ -25,13 +26,15 @@ const SLABS = [
 /** The look of a slab whose tiled roof stands back behind a flat rim, from three corners as for `crown`. */
 export const tiledSlab = ([a, b, c, skin]) => ({ style: LAMELLA, walls: ['#d8cdb4'], plain: 1, roof: 'flat', cap: '#dfe3df', rim: 0.08, board: 0.3, deck: ['#d3d9d4'], stack: 0, noPlant: 1, balcony: { cols: ['#e4e6e2'], every: 2, from: 1, min: 40 }, works: [crown(a, b, c, skin)] });
 
+const SHED = { style: WOOD, walls: ['#8b7a66'], blind: 1, roof: 'flat', cap: '#566067', rim: 0.08, board: 0.2, deck: ['#69747a'], stack: 0, noPlant: 1 };
 export const LOOKS = {
   ...Object.fromEntries(SLABS.map((s, i) => [`grinneSlab${i}`, tiledSlab(s)])),
   ...Object.fromEntries(COURTS.map(([, , works], i) => [`grinneCourt${i}`, { style: LAMELLA, walls: ['#8f6a55'], brick: 1, plain: 1, hall: 1, roof: 'flat', cap: '#4f575c', rim: 0.08, board: 0.35, deck: ['#5b6970'], stack: 0, noPlant: 1, works }])),
   grinnePoint: { style: MODERN, walls: ['#e4e5e1'], roof: 'flat', cap: '#eceeec', deck: ['#5d6870'], stack: 0, noPlant: 1, fresh: 1 },
-  grinneRowA: { style: WOOD, walls: ['#b9b3a4'], plain: 1, roof: 'gabled', pitch: 0.09, sheet: '#64727a', stack: 0 },
-  grinneRowB: { style: WOOD, walls: ['#a3563f'], plain: 1, roof: 'gabled', pitch: 0.09, sheet: '#5e6c74', stack: 0 },
-  grinneShed: { style: WOOD, walls: ['#8b7a66'], blind: 1, roof: 'flat', cap: '#566067', board: 0.2, deck: ['#69747a'], stack: 0, noPlant: 1 },
+  grinneRowA: { style: WOOD, walls: ['#b9b3a4'], plain: 1, roof: 'gabled', pitch: 0.09, sheet: '#5a676e', stack: 0 },
+  grinneRowB: { style: WOOD, walls: ['#a3563f'], plain: 1, roof: 'gabled', pitch: 0.09, sheet: '#556268', stack: 0 },
+  grinneShed: SHED,
+  ...Object.fromEntries(SHEDS.map(([, , works], i) => [`grinneShed${i}`, { ...SHED, works }])),
   grinneDeck: { style: MODERN, walls: ['#b9bbb6'], blind: 1, roof: 'flat', cap: '#d9dbd7', deck: ['#6a5528'], stack: 0, noPlant: 1 }, // cars under a roof of sedum
   grinneIce: { style: INDUSTRY, walls: ['#c3c8c9'], hall: 1, roof: 'gabled', pitch: 0.08, sheet: '#7f8b93', stack: 0 },
   grinneIceSide: { style: INDUSTRY, walls: ['#aab2b5'], hall: 1, roof: 'flat', cap: '#6b767c', deck: ['#59646b'], stack: 0 },
@@ -41,7 +44,7 @@ export const LOOKS = {
 const middle = ([a, b, c], i) => (a[i] + c[i]) / 2;
 const HOUSES = [
   ...SLABS.map((s, i) => [middle(s, 0), middle(s, 1), `grinneSlab${i}`]),
-  ...COURTS.map(([x, z], i) => [x, z, `grinneCourt${i}`]),
+  ...COURTS.map(([x, z], i) => [x, z, `grinneCourt${i}`]), ...SHEDS.map(([x, z], i) => [x, z, `grinneShed${i}`]),
   [-2983.9, -5074.7, 'grinnePoint'], [-2952.8, -5112.4, 'grinnePoint'], [-2908.5, -5113.6, 'grinnePoint'], [-3022.8, -5057.7, 'grinnePoint'], [-2972.7, -5037.7, 'grinnePoint'], [-2928.5, -5078.6, 'grinneDeck'],
   [-3152.8, -4640.6, 'grinneIce'], [-3128.1, -4647.7, 'grinneIceSide'], [-3124.3, -4665.7, 'grinneIceSide'], [-2807.5, -4720.6, 'grinneSchool'], [-2770.8, -4724.0, 'grinneSchool'],
 ];
