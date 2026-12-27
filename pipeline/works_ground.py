@@ -2,7 +2,7 @@
 
 Usage: python3 -I pipeline/works_ground.py RAW_DIR DATA_DIR PLACE [look.jpg]     (needs numpy, scipy, pillow, shapely, and what western_villas.py needs; some 10 seconds)
 Source: Ortofoto 2025 by Göteborgs Stad, CC0, in the tiles that western_villas.py keeps in RAW_DIR. Run that and far_houses.py first, and far_tanks.py where there are tanks: no asphalt lies in a house, no car stands in one.
-For a place of pipeline/far/ (see western_villas.py). pipeline/works/<place>.json says what the colours cannot: {"rest": [class, words], what every house of 45 m2 and more is there that "seen" does not name (western_villas.py reads it), "tanks": true for a place full of them, see far_tanks.py, "in": [boxes where to read, if not all of them], "bare": [rings that are not asphalt, whatever they
+For a place of pipeline/far/ (see western_villas.py). pipeline/works/<place>.json says what the colours cannot: {"rest": [class, words], what every house of 45 m2 and more is there that "seen" does not name (western_villas.py reads it), "tanks": true for a place full of them, see far_tanks.py, "in": [boxes where to read, if not all of them], "paved": [rings that are, however full of goods they stand], "bare": [rings that are not asphalt, whatever they
 look like], "lines": [streets and drives that are too narrow for the colours: how wide, then x, z of each point], "rows": [rows of parked cars: x, z of the middle of the first and of the last one, how many of 100 bays are taken, and the way they point if it is not square to the row, degrees from east to north]}, m east and south. Writes src/yards/far/<place>-ground.js, which far-yards.js finds by itself; what is traced by eye goes into src/yards/far/<place>.js. Never write into the first by hand.
 Asphalt is what is neither green nor brown when the photo is blurred to the size of a car. The shade of houses is left out, for its blue light says nothing: the ground there is taken from what lies beside it.
 The rows are cut where a bay would reach into a house, a street or a bed; those that lose much are named: look why.
@@ -117,6 +117,7 @@ def main(raw, data, name, look=None):
         disc = np.hypot(*np.mgrid[-5:6, -5:6]) <= CLOSE * PX
         grey = ndimage.binary_opening(ndimage.binary_closing(np.pad(grey, 8, mode="edge"), disc), disc, iterations=2)[8:-8, 8:-8]
         shape = outlines(grey, x0, -z0)
+        shape = shapely.union_all([shape, *(shapely.Polygon([(x, -z) for x, z in ring]) for ring in said.get("paved", []))])
         for ring in said.get("bare", []):
             shape = shape.difference(shapely.Polygon([(x, -z) for x, z in ring]))
         shape = shapely.union_all([shape, *(shapely.LineString([(x, -z) for x, z in points]).buffer(wide / 2, cap_style="flat", join_style="mitre") for wide, *points in said.get("lines", []))]).intersection(box)
