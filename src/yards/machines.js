@@ -14,9 +14,10 @@ export function kit(x, y, z, turn, size = 1) {
     parts.push(g.applyMatrix4(place));
   };
   const world = (u, v) => [x + u * c + v * s, z - u * s + v * c]; // where a point of the frame lies in the city
+  const block = (ctx, x0, z0, x1, z1) => ctx.addCollider(Float64Array.of(...world(x0, z0), ...world(x1, z0), ...world(x1, z1), ...world(x0, z1)), 'landmark'); // nobody rides through
   return {
-    parts, part: add, world,
-    solid: (ctx, half, back, front) => ctx.addCollider(Float64Array.of(...world(-half, back), ...world(half, back), ...world(half, front), ...world(-half, front)), 'landmark'),
+    parts, part: add, world, block,
+    solid: (ctx, half, back, front) => block(ctx, -half, back, half, front),
     box: (w, h, l, px, py, pz, col, tip = 0) => add(new BoxGeometry(w, h, l).rotateX(tip).translate(px, py, pz), col), // on its middle
     beam: (px, [ay, az], [by, bz], w, h, col) => add(new BoxGeometry(w, h, Math.hypot(by - ay, bz - az)).rotateX(-Math.atan2(by - ay, bz - az)).translate(px, (ay + by) / 2, (az + bz) / 2), col), // from a to b, heights and places ahead
     drum: (r, w, px, py, pz, col) => add(new CylinderGeometry(r, r, w, 14).rotateZ(Math.PI / 2).translate(px, py, pz), col),
@@ -54,10 +55,10 @@ export function excavator(ctx, k, colour) {
   k.box(1.06, 0.1, 1.7, -0.8, 2.85, 1, colour);
   k.beam(0.3, [1.7, 0.6], [4.9, 3.2], 0.42, 0.62, colour); // the arm, bent at its middle
   k.beam(0.3, [4.8, 3], [4.6, 6], 0.4, 0.5, colour);
-  k.beam(0.3, [4.9, 5.7], [1.5, 7.4], 0.32, 0.42, colour);
+  k.beam(0.3, [4.9, 5.7], [1.1, 7.4], 0.32, 0.42, colour);
   k.beam(0.3, [1.9, 1.5], [4.3, 3.5], 0.16, 0.16, GREY); // the rams
   k.beam(0.3, [5.2, 3.8], [5, 5.5], 0.16, 0.16, GREY);
-  k.box(1.2, 0.9, 0.9, 0.3, 0.75, 7.1, DARK);
+  k.box(1.2, 0.9, 0.9, 0.3, 0.43, 7.1, DARK);
   k.solid(ctx, 1.45, -2.8, 7.6);
 }
 
@@ -87,7 +88,7 @@ export function pileRig(ctx, k, high, colour) {
   k.box(0.5, high - 1, 0.12, 0, high / 2 + 0.2, 4.45, GREY); // what the hammer slides on
   k.box(1, 0.6, 1.8, 0, high + 0.3, 4.3, colour);
   k.box(0.8, 4.2, 0.8, 0, high - 5, 4.95, DARK);
-  k.box(0.32, high - 7.5, 0.32, 0, (high - 7.5) / 2, 4.95, '#8a7763');
+  k.box(0.32, high - 7, 0.32, 0, (high - 7) / 2, 4.95, '#8a7763');
   for (const side of [-0.9, 0.9]) k.beam(side, [2.6, -2.2], [high * 0.6, 3.8], 0.22, 0.22, GREY);
   k.beam(0, [1.3, 1.4], [1.3, 3.8], 1, 0.7, DARK);
   k.solid(ctx, 2.2, -4.3, 5.4);

@@ -6,7 +6,7 @@ import { LORRIES } from '../yards/brunnsbo-crane-yard.js';
 import { disc } from '../yards/brunnsbo-towers.js';
 import { kit, loader } from '../yards/machines.js';
 
-const PALE = '#d5d6cf', STEEL = '#8b9195', WHITE = '#e2e3df', DARK = '#26292b', GREY = '#9ba1a4', YELLOW = '#d3a11c';
+const PALE = '#d5d6cf', STEEL = '#8b9195', WHITE = '#e2e3df', DARK = '#26292b', GREY = '#9ba1a4';
 const SEEN = 600; // m: from how far away they are drawn
 /** The roof: its two corners at the wall, from north to south, how far it stands out, how high it is. World metres. */
 const ROOF = { a: [1054.1, -2452], b: [1046.9, -2429], out: 5.1, high: 4.6 };

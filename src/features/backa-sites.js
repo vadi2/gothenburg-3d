@@ -20,11 +20,12 @@ function cast(ctx, at) {
   const outline = [[0, 0], [32, 0], [32, 30], [21.7, 30], [21.7, 9.8], [0, 9.8]];
   const columns = [...[3, 9.5, 16, 22.5, 29.5].flatMap((x) => [[x, 2.6], [x, 7.2]]), ...[14.5, 20, 25.5].flatMap((z) => [[24.2, z], [29.5, z]])];
   for (const [x0, z0, x1, z1] of wings) {
-    k.box(x1 - x0, 0.3, z1 - z0, (x0 + x1) / 2, DECK - 0.15, (z0 + z1) / 2, CAST);
-    k.box(x1 - x0, 0.06, z1 - z0, (x0 + x1) / 2, DECK - 0.35, (z0 + z1) / 2, PLY); // the boards it was cast on
-    k.box(x1 - x0, 0.35, z1 - z0, (x0 + x1) / 2, 0, (z0 + z1) / 2, WALL);
+    const wide = x1 - x0, deep = z1 - z0, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+    k.box(wide, 0.3, deep, mx, DECK - 0.15, mz, CAST);
+    k.box(wide, 0.06, deep, mx, DECK - 0.35, mz, PLY); // the boards it was cast on
+    k.box(wide, 2.2, deep, mx, -0.925, mz, WALL); // its floor, and what it stands on: the ground falls away by 1.6 m to the south-east
     for (let x = x0 + 0.8; x < x1; x += 1.7) {
-      k.box(0.1, 0.18, z1 - z0, x, DECK - 0.47, (z0 + z1) / 2, YELLOW);
+      k.box(0.1, 0.18, deep, x, DECK - 0.47, mz, YELLOW);
       for (let z = z0 + 0.8; z < z1; z += 1.7) k.box(0.07, DECK - 0.5, 0.07, x, DECK / 2 - 0.25, z, STEEL);
     }
   }
@@ -33,26 +34,27 @@ function cast(ctx, at) {
     for (const [u, v] of [[-0.12, -0.12], [0.12, -0.12], [0.12, 0.12], [-0.12, 0.12]]) k.box(0.03, 0.9, 0.03, x + u, DECK + 0.45, z + v, DARK); // the next one starts here
   }
   outline.forEach(([ax, az], i) => { // a gangway of boards with its rail all round
-    const [bx, bz] = outline[(i + 1) % outline.length], along = ax !== bx, long = Math.abs(bx - ax) + Math.abs(bz - az), mx = (ax + bx) / 2, mz = (az + bz) / 2, sx = along ? 0 : Math.sign(bz - az), sz = along ? -Math.sign(bx - ax) : 0; // outwards
+    const [bx, bz] = outline[(i + 1) % outline.length], along = ax !== bx, long = Math.abs(bx - ax) + Math.abs(bz - az), mx = (ax + bx) / 2, mz = (az + bz) / 2, sx = Math.sign(bz - az), sz = Math.sign(ax - bx); // outwards
     const bar = (thick, high, y, out, col) => k.box(along ? long : thick, high, along ? thick : long, mx + sx * out, y, mz + sz * out, col);
     bar(0.7, 0.05, DECK - 0.25, 0.4, PLY);
     for (const y of [0.35, 0.85]) bar(0.04, 0.12, DECK + y - 0.2, 0.75, PLY);
     const n = Math.round(long / 1.9);
     for (let j = 0; j <= n; j++) k.box(0.05, 1.2, 0.05, ax + ((bx - ax) * j) / n + sx * 0.75, DECK + 0.25, az + ((bz - az) * j) / n + sz * 0.75, STEEL);
   });
-  for (const [x0, z0, x1, z1] of wings) ctx.addCollider(Float64Array.from([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].flatMap((p) => k.world(...p))), 'landmark');
+  for (const wing of wings) k.block(ctx, ...wing);
   return k.parts;
 }
 
 /** The western house: planks of hollow concrete on walls that came ready made, and south of them its floor with the shaft for stairs and lift. */
 function planks(ctx, at) {
-  const k = at(389.75, -3916.25, -0.445), half = [5, 12.2], n = 20;
-  for (let i = 0; i < n; i++) k.box(10, 0.27, (2 * half[1]) / n - 0.03, 0, DECK - 0.135, (i + 0.5) * (2 * half[1] / n) - half[1], HOLLOW[(i * 2) % 3]);
+  const k = at(389.75, -3916.25, -0.445), n = 20, wide = 24.4 / n; // m: a plank, with its joint
+  for (let i = 0; i < n; i++) k.box(10, 0.27, wide - 0.03, 0, DECK - 0.135, (i + 0.5) * wide - 12.2, HOLLOW[(i * 2) % 3]);
   k.box(9.7, 0.3, 24.2, 0, 0, 0, DARK); // the floor in the shade
   for (const side of [-1, 1]) { // piers between openings, a band below them and one above
-    k.box(0.2, DECK - 2.6, 24.4, side * 4.9, (DECK + 2.1) / 2 - 0.13, 0, WALL);
+    k.box(0.2, DECK - 2.49, 24.4, side * 4.9, (DECK + 1.95) / 2, 0, WALL);
     k.box(0.2, 0.9, 24.4, side * 4.9, 0.3, 0, WALL);
-    for (let i = 0; i <= 6; i++) k.box(0.2, 1.8, i % 6 ? 2.2 : 1.1, side * 4.9, 1.5, (i - 3) * 3.87 - Math.sign(i - 3) * (i % 6 ? 0 : -0.05), WALL);
+    for (let i = -2; i <= 2; i++) k.box(0.2, 1.8, 2.2, side * 4.9, 1.5, i * 3.87, WALL);
+    for (const end of [-1, 1]) k.box(0.2, 1.8, 1.1, side * 4.9, 1.5, end * 11.66, WALL); // half a pier at each corner
     k.box(9.6, DECK - 0.27, 0.2, 0, (DECK - 0.27) / 2, side * 12.05, WALL);
   }
   for (const [x, z, wide, deep] of [[1.8, -6, 2.4, 1.8], [1.2, -1.4, 2.4, 0.9], [2.2, 5.6, 2.6, 0.9], [-2, 1.6, 0.8, 2.6]]) k.box(wide, 0.02, deep, x, DECK, z, DARK); // openings
@@ -63,7 +65,7 @@ function planks(ctx, at) {
   k.box(5.8, 0.5, 4.8, 7.3, 5.3, 19.2, FORM);
   for (let i = 0; i < 5; i++) k.box(0.12, 4.6, 5.5, 4.6 + i * 1.35, 2.5, 19.2, FORM);
   k.solid(ctx, 5, -12.2, 23.7);
-  ctx.addCollider(Float64Array.from([[4.1, 16.5], [10.5, 16.5], [10.5, 21.9], [4.1, 21.9]].flatMap((p) => k.world(...p))), 'landmark');
+  k.block(ctx, 4.1, 16.5, 10.5, 21.9);
   return k.parts;
 }
 
@@ -82,7 +84,7 @@ function cabins(ctx, at) {
   for (let i = 0; i < 5; i++) k.box(0.07, 3.95, 0.07, (i - 2) * 1.62, 1.97, 6.2, YELLOW);
   for (let i = 0; i < 12; i++) k.box(0.28, 0.05, 1, -3.45 - i * 0.27, 2.7 - i * 0.23, 5.65, YELLOW); // the steps go down to the west
   k.solid(ctx, 3.3, -5.1, 6.3);
-  ctx.addCollider(Float64Array.from([[-6.6, 5.1], [-3.3, 5.1], [-3.3, 6.3], [-6.6, 6.3]].flatMap((p) => k.world(...p))), 'landmark');
+  k.block(ctx, -6.6, 5.1, -3.3, 6.3);
   return k.parts;
 }
 
@@ -105,9 +107,9 @@ function quay(ctx, at) {
     if (luck < 0.1 || !pointInRing(x, z, PILED)) continue;
     const k = at(x, z, 0); // low enough to ride over
     k.part(new CylinderGeometry(0.17, 0.19, 0.75, 7).translate(0, 0.02 + luck * 0.1, 0), luck > 0.75 ? '#b9b7ae' : '#7d6a56');
-    heads.push(...k.parts);
+    heads.push(k);
   }
-  return [...rig.parts, ...dig.parts, ...small.flatMap((k) => k.parts), ...heads];
+  return [rig, dig, ...small, ...heads].flatMap((k) => k.parts);
 }
 
 export default {
