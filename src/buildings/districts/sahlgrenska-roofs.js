@@ -58,10 +58,10 @@ export const LOOKS = {
   shWard: WARD,
   shWardTurrets: { ...WARD, cap: SLATE, towers: [[-643.2, -2471.3, 1.7, 'swept', 0.8, -0.75], [-631.4, -2485.7, 1.7, 'swept', 0.8, -0.75]] },
   shWardPale: brick({ roof: 'hipped', wings: 1, pitch: 0.3, sheet: '#8b9899' }),
-  shPaleSheet: { style: LAMELLA, walls: ['#cfc9bb'], roof: 'gabled', wings: 1, pitch: 0.12, eaves: 0.35, sheet: '#93a19f', plain: 1, sober: 2, grounded: 2 },
+  shPaleSheet: { style: LAMELLA, walls: ['#cfc9bb'], roof: 'gabled', wings: 1, pitch: 0.12, eaves: 0.35, sheet: '#93a1a1', plain: 1, sober: 2, grounded: 2 },
   // The two angled houses: salmon walls, as far as the photo shows their south-western ends.
-  shAngled: { style: LAMELLA, walls: ['#d2a785'], roof: 'gabled', pitch: 0.12, eaves: 0.35, sheet: '#93a19f', stack: 0, plain: 1, sober: 2, grounded: 2 },
-  shAngledBay: { style: LAMELLA, walls: ['#d2a785'], roof: 'flat', deck: ['#93a19f'], cap: '#93a19f', plain: 1, sober: 2, noPlant: 1 },
+  shAngled: { style: LAMELLA, walls: ['#d2a785'], roof: 'gabled', pitch: 0.12, eaves: 0.35, sheet: '#93a1a1', stack: 0, plain: 1, sober: 2, grounded: 2 },
+  shAngledBay: { style: LAMELLA, walls: ['#d2a785'], roof: 'flat', deck: ['#93a1a1'], cap: '#93a1a1', plain: 1, sober: 2, noPlant: 1 },
   // The old pavilion on the hill: red sheet.
   shRedSheet: brick({ roof: 'hipped', wings: 1, pitch: 0.6, sheet: '#8e5b51' }),
 };
