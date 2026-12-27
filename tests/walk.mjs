@@ -4,7 +4,7 @@
 // run-all: 75 s, 2 GB
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { gameReady, startUndrawn } from './lib/frames.mjs';
+import { gameReady, hurry, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -27,6 +27,7 @@ const ONLY = 'terrain,roads,buildings,water,bridges,stairs,posts,gamepad,look-ar
 async function open(query, options) {
   const context = await browser.newContext(options), page = await context.newPage();
   page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => m.type() === 'error' && /^\[/.test(m.text()) && errors.push(m.text())); // a feature that did not start, a landing that failed
   await page.addInitScript(() => {
     const pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
     navigator.getGamepads = () => [pad];
@@ -74,8 +75,8 @@ async function desktop() {
   a = b; await hold('KeyQ', 0.6); await play(0.2); b = await now();
   const across = Math.sin(Math.atan2(b.x - a.x, b.z - a.z) - a.heading);
   check('Q steps to the left', far(a, b) > 0.4 && across > 0.9 && Math.abs(turned(a, b)) < 0.1, m(far(a, b)));
-  a = await now(); await page.keyboard.down('ShiftLeft'); await hold('KeyS', 0.1); await hold('KeyW', 1); b = await now(); await page.keyboard.up('ShiftLeft');
-  check('Shift walks faster', b.speed > 3.5, `${b.speed.toFixed(1)} m/s`);
+  a = await now(); await page.keyboard.down('ShiftLeft'); await page.keyboard.down('KeyS'); await play(0.7); b = await now(); await page.keyboard.up('KeyS'); await page.keyboard.up('ShiftLeft');
+  check('Shift walks faster', b.speed < -2.5, `${b.speed.toFixed(1)} m/s, backwards`);
 
   await play(0.3); a = await now();
   const drag = async (dx, dy) => { await page.mouse.move(450, 250); await page.mouse.down(); await page.mouse.move(450 + dx, 250 + dy, { steps: 6 }); await page.mouse.up(); await play(0.3); };
@@ -105,22 +106,30 @@ async function desktop() {
   // The gamepad.
   await page.evaluate(() => { dispatchEvent(new Event('gamepadconnected')); window.__pad.axes = [0, -1, 0, 0]; });
   a = await now(); await play(1); b = await now();
-  check('the left stick walks', b.speed > 1.5 || far(a, b) > 0.5, m(far(a, b)));
+  check('the left stick walks', b.speed > 2 && far(a, b) > 0.5, m(far(a, b)));
+  await page.evaluate(() => { window.__pad.axes = [0, 0, 0, 0]; }); await play(0.3); a = await now();
+  await page.evaluate(() => { window.__pad.axes = [1, 0, 0, 0]; }); await play(0.5); b = await now();
+  check('and to the right', Math.sin(Math.atan2(b.x - a.x, b.z - a.z) - a.heading) < -0.8, m(far(a, b)));
   await page.evaluate(() => { window.__pad.axes = [0, 0, 1, 0]; }); await play(0.2); a = await now(); await play(0.5); b = await now();
   check('the right stick turns', turned(a, b) < -40 && far(a, b) < 0.01, `${turned(a, b).toFixed(0)}°`);
-  await page.evaluate(() => { window.__pad.axes = [0, 0, 0, 0]; }); await play(0.2);
+  await page.evaluate(() => { window.__pad.axes = [0, 0, 0, 0]; window.__pad.buttons[1] = { pressed: true, value: 1 }; }); await play(0.2);
+  check('B gets on the bike', !(await now()).walking);
+  await page.evaluate(() => { window.__pad.buttons[1] = { pressed: false, value: 0 }; }); await play(0.2);
+  await page.keyboard.press('KeyG'); await play(1);
 
   // Against walls, posts and the water, step by step without waiting for frames.
+  await hurry(page, true);
   const tour = await page.evaluate(() => {
     const { ctx, player: p } = window.__game, dt = 1 / 60;
-    const report = { inside: 0, posts: 0, stuck: [], along: 0, wet: 0, jumps: 0, tries: 0 };
+    const report = { inside: 0, near: 0, posts: 0, road: [], stuck: [], along: 0, wet: 0, jumps: 0, tries: 0 };
     let seed = 7;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const places = [[545, 800], [-690, 640], [-250, 250], [60, 60], [-330, 420], [300, 420], [-120, -60], [820, 1210]];
     for (const [x, z] of places) for (let k = 0; k < 6; k++) {
       p.spawnOnRoad(x + random() * 60 - 30, z + random() * 60 - 30, random() * 6.28);
       report.tries++;
-      const from = p.position.clone();
+      const from = p.position.clone(), lane = ctx.nearestRoad(from.x, from.z, 20, (s) => s.level === 0 && ['primary', 'secondary', 'tertiary', 'residential', 'unclassified'].includes(s.cls));
+      if (lane && lane.dist < lane.seg.width / 2) report.road.push([from.x.toFixed(0), from.z.toFixed(0)]);
       let eye = ctx.camera.position.y;
       for (let n = 0; n < 1500; n++) { // 25 s: straight on, against whatever comes, now and then another way
         if (n % 400 === 399) p.heading += 1 + random();
@@ -128,6 +137,8 @@ async function desktop() {
         ctx._update(dt);
         const { x: px, z: pz } = p.position, hit = ctx.blockedAt(px, pz);
         if (hit) report[hit.kind === 'water' ? 'wet' : 'inside']++;
+        else if (Array.from({ length: 12 }, (_, i) => i * Math.PI / 6).some((a) => ctx.blockedAt(px + Math.sin(a) * 0.25, pz + Math.cos(a) * 0.25))) report.near++; // the eyes would look through the wall
+        if (n > 60 && ctx.postAt(px, pz, 0.2, undefined, undefined, p.position.y)) report.posts++;
         if (p.wall && p.speed > 1) report.along++;
         if (n > 5 && Math.abs(ctx.camera.position.y - eye) > 0.12) report.jumps++;
         eye = ctx.camera.position.y;
@@ -142,11 +153,14 @@ async function desktop() {
     return report;
   });
   check('never inside a house or in the water', !tour.inside && !tour.wet, JSON.stringify(tour));
+  check('nor so near that one looks into it', !tour.near, `${tour.near} steps`);
+  check('nor in a lamp or a bench', !tour.posts, `${tour.posts} steps`);
+  check('lands beside the carriageway nearly everywhere', tour.road.length < 6, JSON.stringify(tour.road));
   check('goes along the walls', tour.along > 200, `${tour.along} steps`);
   check('never stuck', !tour.stuck.length, JSON.stringify(tour.stuck));
   check('and the eyes never jump', !tour.jumps, String(tour.jumps));
 
-  // Every stair around here with room at both ends: up it and down again.
+  // The straight stairs around here with nothing in the way: up them and down again.
   const steps = await page.evaluate(() => {
     const { ctx, player: p } = window.__game, dt = 1 / 60, found = [], report = { walked: 0, high: 0, bumps: [], short: [], under: [] };
     for (const [x, z] of [[-690, 1000], [600, 1150], [-250, 250], [60, 60]]) ctx.nearestRoad(x, z, 700, (s) => { if (s.cls === 'steps' && !s.bridge && !(s.level < 0) && s.xz.length === 4 && !found.includes(s)) found.push(s); return false; });
@@ -157,7 +171,7 @@ async function desktop() {
         p.spawn(ax, az, Math.atan2(bx - ax, bz - az), ctx.groundAt(ax, az));
         const clear = [0, 0.25, 0.5, 0.75, 1].every((t) => { const x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; return [[0, 0], [0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]].every(([i, j]) => !ctx.blockedAt(x + i, z + j)); }); // asked from here: what lies under a deck is open only to who is down there
         if (!clear) continue;
-        ctx._update(dt); // the stones near here are laid
+        for (let most = 40, laid = -1; most-- && laid !== ctx.stats.stairs;) { laid = ctx.stats.stairs; for (let k = 0; k < 3; k++) ctx._update(dt); } // until the stones near here are laid
         p.spawn(ax, az, Math.atan2(bx - ax, bz - az), ctx.groundAt(ax, az));
         const at = `${ax.toFixed(0)},${az.toFixed(0)}`, y0 = p.position.y;
         let eye = 0, bump = 0, least = 9, n = 0;
@@ -177,9 +191,10 @@ async function desktop() {
       }
     }
     p.autopilot = null;
+    report.built = ctx.stats.stairs;
     return report;
   });
-  check('up and down the steps, all the way', steps.walked > 20 && steps.high > 2 && !steps.short.length, JSON.stringify(steps));
+  check('up and down the steps, all the way', steps.walked > 100 && steps.built > 50 && steps.high > 2 && !steps.short.length, JSON.stringify(steps));
   check('with calm eyes, never near the stone', !steps.bumps.length && !steps.under.length);
 
   // Straight at the canal from Gustaf Adolfs torg, and along the quay.

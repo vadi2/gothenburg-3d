@@ -58,9 +58,9 @@ export function createBike(ctx) {
       model.visible = !player.walking;
       model.position.copy(player.position); model.rotation.set(0, heading, 0); // there already while the camera lands
       lean = 0;
-      if (player.walking) { walk.reset(); return; }
       player.look.reset(); player.look.limits();
-      chase.reset();
+      chase.reset(); // on foot too: a landing asks what it would see
+      if (player.walking) walk.reset();
     },
     /** Snap to the nearest rideable road near x,z, on the right-hand side. facing: the way to go along it, if it
      *  matters. outside: not under a roof, nor right beside one (for landings from the air). here: at this very place, if it is free. */
@@ -167,7 +167,7 @@ export function createBike(ctx) {
     change.t = Math.min(1, change.t + dt / CHANGE);
     const k = THREE.MathUtils.smootherstep(change.t, 0, 1), { position, quaternion } = ctx.camera;
     position.lerpVectors(change.position, position, k);
-    quaternion.copy(change.quaternion.clone().slerp(quaternion, k));
+    quaternion.slerp(change.quaternion, 1 - k);
     if (change.t === 1) change = null;
   }
 

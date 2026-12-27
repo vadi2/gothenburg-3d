@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { keys } from '../core/keys.js';
 import { distSqToSegment } from '../core/geo.js';
+import { paceLens } from '../core/lens-fade.js';
 import { surface } from './ground.js';
 
 const PACE = 2.2, BRISK = 2;      // m/s: a good walk, so that a block goes by in half a minute; with Shift this many times as fast
@@ -14,16 +15,22 @@ const UP = -1.35, DOWN = 1.1;     // rad: as far as one looks up at the roofs an
 const EYES = 1.68;                // m above the ground
 const BODY = 0.5, POST = 0.4;     // m kept from walls (nearer, the camera would see through them), and from lamps, trunks and benches
 const PROBES = [0, 0.6, -0.6, 1.2, -1.2];                          // where the front half of the body is tested, as for the bike
-const SLIDES = [0.15, 0.3, 0.45, 0.6, 0.8, 1, 1.2, 1.4, 1.5]; // rad a blocked step may be bent to go along a wall
+const SLIDES = [0.15, 0.3, 0.45, 0.6, 0.8, 1, 1.2, 1.4, 1.5].flatMap((a) => [a, -a]); // rad a blocked step may be bent to go along a wall
 const ROUND = Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4);
 const STEP = 1 / 60;              // s: the longest step; slower frames are split up
 const STEPS_UP = 9;               // 1/s: how soon the eyes follow a kerb or a step
 const LENS = { wide: 54, upright: 66 }; // degrees from top to bottom: enough of a facade across the street, without stretching it
+const AHEAD = 14;                 // m: how far off what one looks at is. Closer by, the end of a landing would whip the view round (landing.js)
 const LENS_SPEED = 3;             // 1/s: from the lens of the ride to this one
 const PAVEMENT = 1.1, FAR_PAVEMENT = 14; // m: how far beside the carriageway one lands, and how far one goes for it
 const CARRIAGEWAY = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'service', 'cycleway', 'layby']);
 
 const clamp = THREE.MathUtils.clamp;
+/** The pace v, h seconds nearer to the wanted one. */
+function toward(v, to, h) {
+  const most = (Math.abs(to) > Math.abs(v) ? START : STOP) * h;
+  return v + clamp(to - v, -most, most);
+}
 
 const CHOICE = 'gothenburg3d.walk';
 /** What the visitor chose last time, unless the address says it: ?walk or ?ride. */
@@ -36,7 +43,7 @@ export function storeWalking(on) { try { localStorage.setItem(CHOICE, on ? 'yes'
 
 export function createWalk(ctx, player) {
   const { look } = player, p = player.position;
-  const at = new THREE.Vector3();
+  const at = new THREE.Vector3(), stood = new THREE.Vector3();
   let side = 0, turning = 0; // m/s to the left, rad/s
   let eyes = 0, lift = 0, liftX = Infinity, liftZ = 0, looked = 0; // height of the eyes; of the ground as drawn above ctx.heightAt, where and how long ago that was asked
 
@@ -53,12 +60,9 @@ export function createWalk(ctx, player) {
     player.wall = 0;
     if (dist) {
       const dir = player.heading + Math.atan2(left, ahead);
-      let bend = 0;
-      if (blocked(dir, dist)) {
-        bend = SLIDES.flatMap((a) => [a, -a]).find((a) => !blocked(dir + a, dist * Math.cos(a))) ?? null;
-        if (bend === null) { player.speed = side = 0; return; }
-        player.wall = Math.abs(bend);
-      }
+      const bend = blocked(dir, dist) ? SLIDES.find((a) => !blocked(dir + a, dist * Math.cos(a))) : 0;
+      if (bend === undefined) { player.speed = side = 0; return; } // no way round
+      player.wall = Math.abs(bend);
       const d = dist * Math.cos(bend);
       p.x += Math.sin(dir + bend) * d; p.z += Math.cos(dir + bend) * d;
       player.distance += d;
@@ -74,13 +78,6 @@ export function createWalk(ctx, player) {
     lift = surface(ctx, p.x, p.y, p.z, true);
   }
 
-  function lens(share) {
-    const { camera } = ctx, to = LENS.upright + (LENS.wide - LENS.upright) * clamp((camera.aspect - 0.6) / 0.7, 0, 1);
-    if (Math.abs(to - camera.fov) < 0.01) return;
-    camera.fov += (to - camera.fov) * share;
-    camera.updateProjectionMatrix();
-  }
-
   const key = (...codes) => (codes.some((c) => keys.has(c)) ? 1 : 0);
   const walk = {
     /** Eyes on what is ahead, body at rest. */
@@ -94,15 +91,21 @@ export function createWalk(ctx, player) {
     /** Where the eyes are and what they look at. */
     view(eye, target) {
       eye.set(p.x, eyes + EYES, p.z);
-      const flat = Math.cos(look.pitch), h = player.heading + look.yaw;
-      target.set(eye.x + Math.sin(h) * flat, eye.y - Math.sin(look.pitch), eye.z + Math.cos(h) * flat);
+      const flat = Math.cos(look.pitch) * AHEAD, h = player.heading + look.yaw;
+      target.set(eye.x + Math.sin(h) * flat, eye.y - Math.sin(look.pitch) * AHEAD, eye.z + Math.cos(h) * flat);
     },
-    /** While landing. */
-    rest(dt) { lens(1 - Math.exp(-LENS_SPEED * dt)); },
+    /** Only the lens, from that of the ride to this one: all there is to do while landing. */
+    rest(dt) {
+      const { camera } = ctx, to = LENS.upright + (LENS.wide - LENS.upright) * clamp((camera.aspect - 0.6) / 0.7, 0, 1);
+      if (Math.abs(to - camera.fov) < 0.01) return;
+      camera.fov += (to - camera.fov) * (1 - Math.exp(-LENS_SPEED * dt));
+      camera.updateProjectionMatrix();
+    },
     update(dt) {
       const ap = player.autopilot;
-      let ahead, left, turn, fast;
-      if (ap) ({ throttle: ahead = 0, side: left = 0, steer: turn = 0, boost: fast = false } = ap);
+      let ahead = 0, left = 0, turn = 0, fast = false;
+      if (ctx.covered) side = 0; // the map lies over it: stand still
+      else if (ap) ({ throttle: ahead = 0, side: left = 0, steer: turn = 0, boost: fast = false } = ap);
       else {
         ahead = key('KeyW', 'ArrowUp') - key('KeyS', 'ArrowDown');
         left = key('KeyQ') - key('KeyE');
@@ -115,7 +118,6 @@ export function createWalk(ctx, player) {
       const both = Math.max(1, Math.hypot(ahead, left)), pace = (PACE * (fast ? BRISK : 1)) / both;
       const wanted = ahead * pace * (ahead < 0 ? BACKWARDS : 1), aside = left * pace * BACKWARDS;
       player.throttle = ahead;
-      const toward = (v, to, h) => { const most = (Math.abs(to) > Math.abs(v) ? START : STOP) * h; return v + clamp(to - v, -most, most); };
       for (let n = Math.max(1, Math.ceil(dt / STEP)), h = dt / n; n > 0; n--) {
         turning = turn ? turning + (turn * TURN - turning) * (1 - Math.exp(-TURN_IN * h)) : 0;
         player.heading += turning * h;
@@ -126,7 +128,9 @@ export function createWalk(ctx, player) {
       readGround(dt);
       eyes += (p.y + lift - eyes) * (1 - Math.exp(-STEPS_UP * dt));
       walk.rest(dt);
+      stood.copy(ctx.camera.position);
       walk.view(ctx.camera.position, at);
+      paceLens(stood.distanceTo(ctx.camera.position), dt);
       ctx.camera.lookAt(at);
     },
     /** From where the bike would start, in its lane, over to the pavement: the right-hand one if there is room. */
