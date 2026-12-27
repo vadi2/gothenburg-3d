@@ -288,6 +288,13 @@ async function phone() {
   check('phone: with all words of the menu, which take two lines', await page.locator('#hud-menu').evaluate((m) => m.offsetHeight > 60 && !!m.querySelector('[aria-pressed]')));
   same('the badge covers no control', await under(), '');
   check('and "Ride" and "Walk" stand clear of the menu below them', await page.evaluate(() => document.querySelector('#hud-travel').getBoundingClientRect().bottom <= document.querySelector('#hud-menu').getBoundingClientRect().top));
+  await page.evaluate(() => { window.__game.ctx.pad = true; });
+  await page.waitForSelector('#hud-prompt', { state: 'visible' });
+  same('nor, with a gamepad, what its button does', await page.evaluate(() => {
+    const [b, ...others] = ['#live-card .badge', '#hud-prompt', '#hud-travel', '#hud-menu'].map((q) => document.querySelector(q).getBoundingClientRect());
+    return others.map((r) => r.width > 0 && !(r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom));
+  }), [true, true, true]);
+  await page.evaluate(() => { window.__game.ctx.pad = null; });
   await page.evaluate(() => window.__game.land(0, 0));
   await page.waitForSelector('#touch .sprint', { state: 'visible' });
   same('nor while riding', await under(), '');
