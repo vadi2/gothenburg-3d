@@ -31,8 +31,8 @@ const seamed = (x, z, wide, long, rows, more = []) => flat('#cfcbbf', '#59646d',
 const worn = (felt, lights = []) => flat('#c9c4b8', felt, { cap: '#9aa0a0', works: lights.map(([x, z]) => box(x, z, 1.3, 1.3, 0.6)) });
 /** The red one at the southern gate: brick-red felt, hoods and long lanterns of red sheet. East of it a link, a planted roof with a white box, and grey sheet, each lower. */
 const redHouse = flat('#a65f49', '#ab654e', { cap: '#8b949a', works: [
-  turned(5080, -1257.3, 4.4, 4.6, 39, 2, 'red'), turned(5084, -1254.1, 4.4, 4.6, 39, 2, 'red'), turned(5075, -1249, 12.5, 2.4, 39, 0.8, 'red'), turned(5091.3, -1244.5, 3.6, 3, 39, 1.4, 'red'),
-  turned(5085.2, -1220.6, 15, 3.4, 71, 1, 'red'), turned(5093, -1221, 5, 5, 71, 0.8, 'red'),
+  turned(5080, -1257.3, 4.4, 4.6, 39, 2, 'johannebergRose'), turned(5084, -1254.1, 4.4, 4.6, 39, 2, 'johannebergRose'), turned(5075, -1249, 12.5, 2.4, 39, 0.8, 'johannebergRose'), turned(5091.3, -1244.5, 3.6, 3, 39, 1.4, 'johannebergRose'),
+  turned(5085.2, -1220.6, 15, 3.4, 71, 1, 'johannebergRose'), turned(5093, -1221, 5, 5, 71, 0.8, 'johannebergRose'),
 ] });
 const redLink = flat('#c9c4b8', '#9ba3a6', { cap: '#b9bfc0' }), redGarden = flat('#a65f49', '#6d5c3a', { cap: '#8b949a', works: [box(5123.5, -1225.8, 7.4, 2.8, 2.6, 'white')] }), redGrey = flat('#a65f49', '#a3abae', { cap: '#8b949a' });
 const oval = flat('#cfd2d0', '#66747d', { cap: '#e3e7e7', works: [...lens([5009.3, -1328], [5030.4, -1311.4], 6.5, 3, 2.2), box(5041.8, -1317.6, 1.4, 1.4, 0.8), box(5047.5, -1318.8, 1, 1.4, 0.8, 'slate')] });
