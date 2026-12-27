@@ -24,3 +24,5 @@ The houses are in `public/data/far-houses.json` (`pipeline/far_houses.py`, area 
 - What Overture Maps or the base map has and the photo does not (lorries, containers, boats, jetties, a frame without a roof): left out, the second `GONE` list for this area.
 
 ## Left
+- Tall grass grows through the concrete of the quays: `terrain-tall-grass.js` does not ask `ctx.farPaved` (Team A).
+- The white hall at 2125, -3762 stands about 1 m over the edge of the bank.

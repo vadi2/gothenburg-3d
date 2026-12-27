@@ -26,14 +26,16 @@ export const QUAYS = QUAY_LIST.map((q) => q.ring);
 /** What one sees of them from above: with it nothing grows there. */
 export const COURTS = QUAY_LIST.map((q) => q.top);
 
-/** A tower on the shed at x, z, and its covered conveyor to the wall of the hall. */
+const LEG = 0.28; // m: thinner than what far-yards.js takes for a wall, so a post
+const TURN = 17, COS = Math.cos((TURN * Math.PI) / 180), SIN = Math.sin((TURN * Math.PI) / 180); // how the quays and the hall lie
+/** A tower over the shed at x, z, and its covered conveyor into the wall of the hall. */
 const loader = (x, z, x1, z1) => [
-  ...[[-2, -2], [2, -2], [-2, 2], [2, 2]].map(([i, j]) => [x + i, z + j, 0.3, 0.3, 7, 17, STEEL, 0]),
-  [x, z, 3.6, 3.6, 2.6, 17, '#c9ccc8', 6.8], beam(x, z, x1, z1, 1.5, 1.6, BELT, 7),
-  ...[0.4, 0.7].map((t) => [x + (x1 - x) * t, z + (z1 - z) * t, 0.3, 1.3, 7, 0, STEEL, 0]),
+  ...[[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]].map(([i, j]) => [x + i * COS + j * SIN, z - i * SIN + j * COS, LEG, LEG, 7, TURN, STEEL]),
+  [x, z, 3.6, 3.6, 2.6, TURN, '#c9ccc8', 6.8], beam(x, z, x1, z1, 1.5, 1.6, BELT, 7),
+  ...[0.4, 0.7].map((t) => [x + (x1 - x) * t, z + (z1 - z) * t, 0.3, 1.3, 7.1, (Math.atan2(z - z1, x1 - x) * 180) / Math.PI, STEEL]),
 ];
-/** Two rails side by side from a post by the river to the hall. */
-const rails = (x0, z0, x1, z1) => [-0.6, 0.6].flatMap((d) => [beam(x0, z0 + d, x1, z1 + d, 0.3, 0.5, RUST, 6), [x0, z0 + d, 0.3, 0.3, 6, 0, RUST, 0]]);
+/** Two rails side by side from a post by the river into the wall of the hall; wet: the posts stand in the water. */
+const rails = (x0, z0, x1, z1, wet) => [-0.6, 0.6].flatMap((d) => [beam(x0, z0 + d, x1, z1 + d, 0.3, 0.5, RUST, 6), wet ? [x0, z0 + d, LEG, LEG, DEPTH + 6.1, 0, RUST, -DEPTH] : [x0, z0 + d, LEG, LEG, 6.1, 0, RUST]]);
 
 export const BLOCKS = [
   ...QUAY_LIST.flatMap((q) => q.blocks),
@@ -42,8 +44,8 @@ export const BLOCKS = [
   // Walkways round the basins north and south of the conveyors
   beam(2014, -3510, 2005.8, -3487, 1.7, DEPTH + 0.05, CONCRETE, -DEPTH), beam(2016, -3508, 2032, -3502, 1.3, 0.5, CONCRETE, -0.45), [2015.4, -3507.8, 4, 4, DEPTH + 0.08, 17, CONCRETE, -DEPTH],
   beam(1998, -3461, 1990.5, -3440, 1.7, DEPTH + 0.05, CONCRETE, -DEPTH), [1992, -3439, 4, 4, DEPTH + 0.08, 17, CONCRETE, -DEPTH],
-  ...loader(2007.8, -3482.1, 2038, -3469.6), ...loader(2003.9, -3468.1, 2033.4, -3457.2),
-  ...rails(2071, -3642.6, 2084, -3639), ...rails(2074, -3630.6, 2087, -3626.6), ...rails(2068.4, -3616.4, 2082, -3612.4),
+  ...loader(2007.8, -3482.1, 2039.8, -3468.9), ...loader(2003.9, -3468.1, 2035.4, -3456.5),
+  ...rails(2071, -3642.6, 2092.6, -3636.6), ...rails(2074, -3630.6, 2088, -3626.3), ...rails(2068.4, -3616.4, 2083, -3612.1, true),
   [2093.2, -3716.2, 6.1, 2.4, 2.4, 27, SKIP], [2092.4, -3711.6, 6.1, 2.4, 2.4, 27, SKIP], // turned as in the photo
 ];
 
@@ -60,6 +62,6 @@ const stones = (half, ...line) => line.slice(1).flatMap(([x1, z1], i) => {
   return [...beds.map(([x, z]) => [x, z, LONG, half, HIGH, turn, BED, FOOT]), ...lying];
 });
 export const HEAPS = [
-  ...stones(3.4, [2111, -3740], [2116.5, -3756.5]), ...stones(2.8, [2064.5, -3621], [2060, -3588], [2044, -3538], [2030, -3496]),
+  ...stones(3.4, [2111, -3740], [2116.5, -3756.5]), ...stones(2.8, [2067.5, -3616], [2063, -3601], [2060, -3588], [2044, -3538], [2030, -3496]),
   [2083, -3682.4, 2.4, 1.5, 0.9, -30, ['#c9ad7c', '#b89a68', '#d6bd90']], [2080.4, -3647.2, 1.2, 2.8, 1.3, 0, '#1f8a5c'], // planks thrown down, and something under a green sheet
 ];
