@@ -171,6 +171,10 @@ def main(data):
     taken = shapely.union_all([taken, *(w for w in ways if w.intersects(walk))])
     lay(shapely.get_parts(walk), c="asphalt", yard=1)
 
+    for a in land["landuse"]:  # gravel gives way to the asphalt of COURTS, or it shows through
+        if a["c"] == "court" and (ground := Polygon(corners(a["r"][0]), [corners(h) for h in a["r"][1:]]).buffer(0)).intersects(paved := shapely.union_all(COURTS)):
+            rest = max(shapely.get_parts(ground.difference(paved)), key=lambda p: p.area)
+            a["r"] = [flat(r.coords[:-1]) for r in (rest.exterior, *rest.interiors)]
     land["landuse"] = [a for a in land["landuse"] if not ("new" in a and Point(corners(a["r"][0])[0]).within(TOWN))] + out  # "new": see pack.py
     pack.write_layer(path, land)
     rows = [[*line, round(wide, 1)] for line, wide in lines] + [[list(a), list(b), 1.3] for h in HEDGES + SHRUBS for a, b in zip(h, h[1:])]
