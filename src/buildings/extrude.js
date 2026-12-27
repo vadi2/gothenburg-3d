@@ -1065,8 +1065,9 @@ export const extruder = {
       if (steeple) raise(steeple, base, bottom, yE, col, roofCol, brick, seed);
 
       // ---- chimneys where the aerial photo shows them
-      if (look?.chimneys && roof.box) {
-        const { cx, cy, ax, ay, hl, hw } = roof.box, north = ax > 0 ? 1 : -1;
+      const flues = look?.chimneys && (roof.box ?? (look.roof === 'flat' ? orientedBox(outer) : null));
+      if (flues) {
+        const { cx, cy, ax, ay, hl, hw } = flues, north = ax > 0 ? 1 : -1;
         for (const { at, off = 0, size: [hu, hv], up, col: hex, brick } of look.chimneys) for (const p of at) {
           const u = (p * 2 - 1) * hl * north, v = off * hw * north, px = cx + ax * u - ay * v, py = cy + ay * u + ax * v, y = yE + upAt(px, py, 0);
           t.setColor(col.set(hex)); t.setFac(PLAIN, seed, 1, (brick ? F_BRICK : 0) | F_RAISED);
