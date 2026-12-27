@@ -36,11 +36,11 @@ import { UTBY_ROWS } from '../yards/utby-yards.js';
 import { SORTS, build } from '../yards/play-models.js';
 import { streetMaterial } from './outskirts.js';
 import { COURT_PHOTOS, courtPhoto } from '../yards/court-photos.js';
-import { far } from '../yards/far.js';
+import { far, YARD } from '../yards/far.js';
 import { GAMLESTADEN_LINES, GAMLESTADEN_RINGS } from '../yards/gamlestaden-north-yards.js';
 import { slim } from '../yards/slim.js';
 
-const LIFT = 0.12, COURT = 0.2;  // m above `terrain.drawnAt`, and the lawn is drawn 0.1 m below that: below the streets there, and on top of the yards
+const LIFT = YARD, COURT = 0.2;  // m above `terrain.drawnAt`, and the lawn is drawn 0.1 m below that: below the streets there, and on top of the yards
 const PATH = -0.03;              // m, likewise, for paving straight on the grass, as a path to a door
 const FOOT = 0.3;                // m: how deep the sides of paving go
 const TOUCH = 0.1;               // m between two pieces of paving that are one
