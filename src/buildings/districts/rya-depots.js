@@ -9,12 +9,11 @@ const WHITE = '#e0e1dd', PALE = '#cdd0cc', GREY = '#a2abaf', BLUE = '#8799a4', C
 const sheet = (wall, more) => ({ style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat', ...more }), office = (wall, brick) => ({ style: LAMELLA, walls: [wall], brick, plain: 1, roof: 'flat', stack: 0, grounded: 1 });
 
 const shed = (wall) => ({ style: PLAIN, plain: 1, walls: [wall], brick: 0, roof: 'flat' }); // pump houses, stores and garages, not the red boards of a garden
-const tower = (wall) => ({ ...shed(wall), art: [{ kind: 'quaygates', to: [0.5, -0.87], leaf: '#7d868a', every: 2.9 }] }); // a shed as high as a house gets no door of the game's own
-const TOWER = 60; // dm, as in isLow()
+const tower = (wall, to, every = 2.9) => ({ ...shed(wall), art: [{ kind: 'quaygates', to, leaf: '#7d868a', every, min: 2.5 }] }); // from 6 m on a shed gets no door of the game's own, see isLow(); `to`: a wall with nothing before it, [east, north]
 
 const RULE = {
   ryaDepotWhite: sheet(WHITE, { cap: WHITE }), ryaDepotPale: sheet(PALE), ryaDepotGrey: sheet(GREY), ryaDepotBlue: sheet(BLUE), ryaDepotConcrete: sheet(CONCRETE), ryaDepotBrick: { ...sheet(BRICK), brick: 1 },
-  ryaDepotShedPale: shed(PALE), ryaDepotShedGrey: shed(GREY), ryaDepotShedBlue: shed(BLUE), ryaDepotShedConcrete: shed(CONCRETE), ryaDepotTower: tower(PALE), ryaDepotTowerGrey: tower(GREY),
+  ryaDepotShedPale: shed(PALE), ryaDepotShedGrey: shed(GREY), ryaDepotShedBlue: shed(BLUE), ryaDepotShedConcrete: shed(CONCRETE),
   ryaDepotHall: sheet(PALE, { hall: 1 }), ryaDepotHallGrey: sheet(GREY, { hall: 1 }), // one high room
 };
 const SHOPS = ['ryaDepotPale', 'ryaDepotGrey', 'ryaDepotBlue', 'ryaDepotConcrete', 'ryaDepotPale', 'ryaDepotBrick'], SHEDS = ['ryaDepotShedPale', 'ryaDepotShedGrey', 'ryaDepotShedBlue', 'ryaDepotShedConcrete'], HALLS = ['ryaDepotHall', 'ryaDepotHallGrey'], HALL = 800; // m2 at least
@@ -24,6 +23,7 @@ const { LOOKS: OWN, named } = nameLooks('ryaDepots', [
   [-5260.9, 1096.3, office(YELLOW, 1)], // the office by the crossing, under dark felt
   [-5597.9, 1240, office(PALE, 0)], [-5168, 1751, office(BRICK, 1)], // the offices of the depots
   [-6174.8, 1437.2, office(PALE, 0)], // the office of the car terminal
+  [-5118.8, 1027, tower(PALE, [0.47, -0.88])], [-5157.7, 1271.8, tower(PALE, [-0.1, 1])], [-5157.3, 1275.7, tower(PALE, [1, 0.07], 1.5)], [-5518.7, 1644.2, tower(GREY, [0.85, -0.53])], [-5372, 1699.5, tower(CONCRETE, [0, -1])], [-6156.3, 1001.9, tower(GREY, [0.06, -1], 2)], // sheds as high as a house
   [-5134.5, 1374, sheet('#a5583f', { felt: '#b9684c' })], [-5131, 1410, sheet('#a5583f', { felt: '#b9684c' })], // the two sheds by the railway under red sheet
 ]);
 export const LOOKS = { ...RULE, ...OWN };
@@ -37,9 +37,8 @@ export function settle(buildings, chance) {
     const [x, z] = boxMiddle(b.r[0]);
     if (!AREAS.some(([x0, z0, x1, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1)) continue;
     const draw = (list) => list[Math.floor(chance(b) * list.length)];
-    b.look = small ? draw(b.h < TOWER ? SHEDS : ['ryaDepotTower', 'ryaDepotTowerGrey']) : parseInt((b.k ?? '#808080').slice(1, 3), 16) > 200 ? 'ryaDepotWhite' : draw(Math.abs(signedArea(b.r[0])) / 100 > HALL ? HALLS : SHOPS);
+    b.look = small ? draw(SHEDS) : parseInt((b.k ?? '#808080').slice(1, 3), 16) > 200 ? 'ryaDepotWhite' : draw(Math.abs(signedArea(b.r[0])) / 100 > HALL ? HALLS : SHOPS);
     b.rs = 'flat';
-    if (small) b.g = 1; // with a look only those get the door of an outbuilding, see isLow(); its height stays as measured
   }
   return found;
 }

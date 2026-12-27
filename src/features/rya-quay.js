@@ -45,7 +45,7 @@ const DOLPHINS = [[-5310.6, 2019.4, 5], [-5331.4, 2053.6, 7], [-5353.6, 2090.6, 
 const BRIDGES = [[-5291.1, 1989.7, -5307.6, 2015.4], [-5334, 2060, -5350.6, 2085.8], [-5158, 1814, -5130, 1837], [-6001, 1953, -5968.6, 1966], [-5982, 1935, -5967.4, 1964.4], [-5985, 1983, -5986, 1999], [-6018, 2025, -5994.6, 2039.5]];
 
 /** Pipes, see works-beyond.js: in a wide bunch along the mole, over the bridge to the tankers, along the piers. */
-const low = (n, y, at) => ({ n, apart: 0.55, span: 7, straight: true, at: at.map(([x, z, up = y]) => [x, z, up]) }), TOP = DECK + 0.35;
+const TOP = DECK + 0.35, low = (n, y, at) => ({ n, apart: 0.55, span: 7, straight: true, foot: y === TOP ? DECK - 0.1 : undefined, at: at.map(([x, z, up = y]) => [x, z, up]) });
 const RACKS = [
   low(16, 0.5, [[-5596.7, 1697.8], [-5628.9, 1820], [-5653.3, 1880], [-5670, 1960], [-5684, 1976.4, TOP]]), low(10, TOP, [[-5684, 1976.4], [-5744, 2012]]), low(6, TOP, [[-5746, 2010], [-5757, 2036]]),
   low(5, TOP, [[-5660, 1826.4], [-5689, 1820.4], [-5684, 1800], [-5687, 1786]]), low(6, TOP, [[-5612, 1887.5], [-5594, 1892.5], [-5601, 1920]]),
