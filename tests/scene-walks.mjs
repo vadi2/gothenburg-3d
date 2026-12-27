@@ -144,16 +144,16 @@ check('and it is worth it', visited < there * 0.65, `visits ${(100 * visited / t
   check('at once when its group moves', x(d) === 7 && x(d.children[0]) === 7 && x(e) === 8);
 }
 { // The same for a watched group in another, and for what goes from one group to another after a long rest
-  const scene = new THREE.Scene(), hidden = skipHidden(scene), x = (o) => o.matrixWorld.elements[12], frames = (n) => { for (let i = 0; i < n; i++) { hidden.step(); scene.updateMatrixWorld(); } };
+  const scene = new THREE.Scene(), hidden = skipHidden(scene), x = (o) => o.matrixWorld.elements[12], frames = (n) => { for (let i = 0; i < n; i++) { hidden.step(); scene.updateMatrixWorld(); hidden.begin(camera); hidden.end(); } };
   const row = (parent) => { for (let i = 0; i < 40; i++) { const o = new THREE.Group(); o.position.x = i; parent.add(o); } hidden.watch(parent); return parent; };
   const earlier = row(new THREE.Group()), outer = row(new THREE.Group()), inner = row(new THREE.Group());
-  scene.add(earlier, outer); outer.add(inner); hidden.watch(scene);
-  frames(300); hidden.renew(); frames(2);
+  scene.add(earlier, outer); earlier.position.z = 5; outer.add(inner); hidden.watch(scene);
+  for (const n of [2, 200, 20, 200, 20]) { frames(n); hidden.renew(); } frames(20); // a group inside a calm one is sorted later than that
   const kids = inner.children.slice(); let late = 0;
   for (const o of kids) { o.position.x = 100; frames(9); if (x(o) !== 100) late++; o.position.x = 200; frames(1); if (x(o) !== 200) late++; }
   check('a watched group in another: each is found when it moves, and then in every frame', late === 0, late);
   let wrong = 0;
-  for (const o of outer.children.slice(0, 16)) { earlier.add(o); frames(1); o.position.x = 300; frames(9); if (x(o) !== 300) wrong++; }
+  for (const o of outer.children.slice(0, 24)) { earlier.add(o); frames(1); o.position.x = 300; frames(9); if (x(o) !== 300) wrong++; }
   check('what goes to another group after a long rest is found there', wrong === 0, wrong);
 }
 { // Hidden, but something may ask where it is
