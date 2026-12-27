@@ -4,7 +4,7 @@
 import { INDUSTRY } from '../styles.js';
 import { modern, works } from './gamlestaden-north.js';
 import { gate, tent } from './railway-works.js';
-import { all, nameLooks, settleHouses } from './settle.js';
+import { all, houseAt, nameLooks, settleHouses } from './settle.js';
 
 const PALE = '#ccd3d3', SLATE = '#5f6a74';
 /** A hall under sheet, four low slopes. */
@@ -80,9 +80,12 @@ export const { LOOKS, named: HOUSES } = nameLooks('hokalla', [
   [-1116.2, -3689.7, modern('#b9b4a8', '#aeb2ac')], [-1110.0, -3648.6, edged('#b9b4a8', '#9d988b')], [-1105.1, -3646.9, edged('#b9b4a8', '#5b5140', { works: [piece('sedum', 0.15, -1110, -3657.4, -1104, -3658.6, -1100.6, -3636, -1106.6, -3634.6)] })],
 ]);
 
+const IN_THE_LAWN = [[-1605.5, -3669.3]]; // garages in the city's survey, but no drive leads there: a door, no gates
+
 /** Roofs of those that also have a gable or boxes, in the words of gables.js, by a point in the middle. */
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) if (b.words?.includes('@') && LOOKS[b.look]) b.gables = b.words;
+  for (const b of buildings) if (b.c === 'garage' && houseAt(IN_THE_LAWN, b.r[0])) { b.c = 'shed'; delete b.way; }
   return found;
 }

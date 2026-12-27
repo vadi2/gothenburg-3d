@@ -295,7 +295,7 @@ const slope = [onSlope('detached', 39), onSlope('garage', 28), onSlope('detached
 clearTheSlope(slope, (x) => x * 0.7);
 const floors = slope.map((b) => b.floor?.toFixed(1)).join(' ');
 check(floors === '5.2 5.4 0.1 7.0  3.0 5.4 ', `on a hillside 2.1 m of a house shows uphill, 1.2 m of a garage or what has no kind, and decks, surveyed floors and large halls stay as they are: ${floors}`);
-const stacked = [...far('TIMBER').map(([x, z, long, wide, , turned]) => [x, z, long, wide, turned]), ...far('TANKS')], inHouses = stacked.filter(([x, z, long, wide, turned]) => {
+const stacked = [...[...far('STONES'), ...far('TIMBER')].map(([x, z, long, wide, , turned]) => [x, z, long, wide, turned]), ...far('TANKS')], inHouses = stacked.filter(([x, z, long, wide, turned]) => {
   const a = (turned * Math.PI) / 180, [u, v] = [Math.cos(a), -Math.sin(a)];
   return !(long > 1 && wide > 1) || [-0.5, 0, 0.5].some((k) => [-0.5, 0.5].some((q) => inHouse(x + u * long * k - v * wide * q, z + v * long * k + u * wide * q)));
 });

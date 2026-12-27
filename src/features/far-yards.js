@@ -80,7 +80,7 @@ export default {
     const toys = new Grid(8); // what one plays on, with room for a trunk
     for (const [sort, x, z] of PLAY) { const r = SORTS[sort].body + 0.4; toys.insert([x, z, r], x - r, z - r, x + r, z + r); }
     ctx.farPlayAt = (x, z) => toys.at(x, z).some(([a, b, r]) => Math.hypot(a - x, b - z) < r);
-    const onTop = [...GROUND_LINES.map(([, ring]) => ring[0]), ...[...RINGS, ...PLAY].map(([, x, z]) => [x, z]), ...['ROWS', 'TIMBER', 'TUNNELS'].flatMap(far), ...EAST_BLOCKS.filter(([, , long, wide, tall, , colour, lift]) => lift === undefined && isContainer(long, wide, tall, colour))]; // what is drawn at the height of COURT, on paving too, and containers and planks
+    const onTop = [...GROUND_LINES.map(([, ring]) => ring[0]), ...[...RINGS, ...PLAY].map(([, x, z]) => [x, z]), ...['ROWS', 'STONES', 'TIMBER', 'TUNNELS'].flatMap(far), ...EAST_BLOCKS.filter(([, , long, wide, tall, , colour, lift]) => lift === undefined && isContainer(long, wide, tall, colour))]; // what is drawn at the height of COURT, on paving too, and containers and planks
     /** Whether paving lies on the grass, with none of that on it: at most a quarter of it on a yard, gravel, a court or a pattern, which then covers that end. Not on the height grid of the city, where terrain-grass.js would grow through it. */
     const onGrass = ({ xz, minx, minz, maxx, maxz }) => {
       if (xz.some((x, i) => i % 2 === 0 && onGrid(ctx.terrain, x, xz[i + 1])) || onTop.some((p) => p[0] > minx && p[0] < maxx && p[1] > minz && p[1] < maxz && pointInRing(p[0], p[1], xz))) return false;
@@ -309,10 +309,11 @@ function isContainer(long, wide, tall, colour) {
   return short > 2.35 && short < 2.9 && other > 5 && other < 14 && tall > 2.3 && tall < 3.1 && !HUTS.has(colour);
 }
 const WOOD = '#b08a5e', STEEL = '#777b7d', SADDLE = 0.35; // m: how far a tank lies above the ground
+const STONE_GREY = 3.3; // the model's stones are this much darker than white: with it they get the colour that is given
 const PACK = [1.15, 1.1]; // m: about as wide and as high as one pack of planks
 const INSIDE = { side: 0.036, end: 0.023, top: 0.07 }; // how much smaller the plain box is than the model of a container round it, at each side and end as a part of its width and length: behind the ribs and the slit between the doors, which stretch with it; m at the top
 
-/** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. Near the rider terrain-yards.js draws its container, with ribs and doors, round each box of that size on the ground, and its packs of planks: ctx.farContainers. */
+/** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. Near the rider terrain-yards.js draws its container, with ribs and doors, round each box of that size on the ground, its packs of planks and its pallets of stones: ctx.farContainers. */
 function standing(ctx, material) {
   const { THREE } = ctx, high = ctx.terrain.drawnAt, posts = [], containers = [];
   /** Nobody rides through what stands there. */
@@ -337,6 +338,12 @@ function standing(ctx, material) {
     }
     solid(x, z, long, wide, a);
     parts.push([new THREE.BoxGeometry(long - 0.2, tall + SUNK - 0.07, wide - 0.2).rotateY(a).translate(x, y + (tall - 0.07 - SUNK) / 2, z), WOOD]);
+  }
+  for (const [x, z, long, wide, tall, turn, colour] of far('STONES')) { // high ones are two pallets on each other; far away one plain box, as with planks
+    const a = (turn * Math.PI) / 180, y = high(x, z) + LIFT, l = Math.max(long, wide), w = Math.min(long, wide), levels = Math.ceil(tall / 1.2);
+    for (let k = 0; k < levels; k++) containers.push({ kind: 'stones', x, z, y: y + (k * tall) / levels, rot: long >= wide ? a + Math.PI / 2 : a, wide: w, long: l, tall: tall / levels, colour: new THREE.Color(colour).multiplyScalar(STONE_GREY) });
+    solid(x, z, long, wide, a);
+    parts.push([new THREE.BoxGeometry(long * 0.86, tall + SUNK - 0.07, wide * 0.86).rotateY(a).translate(x, y + (tall - 0.07 - SUNK) / 2, z), colour]);
   }
   for (const [x, z, long, wide, tall, turn, colour] of far('TUNNELS')) { // an arch of film over a bed, which follows the slope
     const a = (turn * Math.PI) / 180, [y0, y1] = [-1, 1].map((k) => high(x + k * Math.cos(a) * long / 2, z - k * Math.sin(a) * long / 2) + COURT);
