@@ -4,6 +4,7 @@
 Linear Rec. 709 radiance. A white surface facing a high clear sun has radiance about 1 (1 unit is about 30,000 cd/m2). Day, dusk and night keep their
 real ratios (noon sky 0.02..0.3, sun at 12 degrees 0.01..0.8, sun 5 degrees under 0.0003, night sky 0.00001..0.00005). So lamps must be in the same unit:
 lit pavement under a street lamp about 0.0001..0.0003, a lit window 0.0003..0.001 (`sky.glowUnit` = radiance of a glow of 1.0 in the game's materials).
+All of that at night: while it is light, lamps and lit things are `sky.lit` times as strong (up to 16; `sky_u.lit` in a program), or dusk would drown them.
 
 ## Sky
 `const sky = await createSky(device, {})`; each picture `sky.update(encoder, { sunDir, night, rain, fog, seconds, camera, end })` before whatever reads it
@@ -15,7 +16,7 @@ One `update` per submit. In a program: `sky.wgsl({ group })` in front of your te
 - `sunLight(pos)` irradiance facing the sun, the game's cloud shade included: surface radiance = albedo / pi * sunLight * max(0, dot(n, sunDir)).
 - `skyAround(n)` irradiance / pi from the whole sky and ground: surface radiance = albedo * skyAround(n) * occlusion.
 - `airBetween(eye, dir, distance)` -> `vec4f(added, through)`: colour = colour * through + added. Apply to surfaces only, never to the sky.
-- JS: `sky.sunColour` (irradiance, for lights), `sky.white` (white balance) and `sky.bias` (stops of exposure more), for the film.
+- JS: `sky.sunColour` (irradiance, for lights), `sky.white` (white balance) and `sky.bias` (stops of exposure more), for the film; `sky.lit`, for the lamps.
 
 Method: Hillaire 2020 (transmittance 256x64, multiple scattering 32x32, sky view 192x108; ozone's red and the whole sky raised a little, see the
 shaders), clouds marched into a 512x512 dome, a 16th per picture (all at once after a jump in time, weather or place), the sky's light as nine spherical
@@ -37,7 +38,7 @@ Hours 9..24, rain, fog, mist; still pictures at 100/67/50 %; a moving box and a 
 ## Open and weak
 - Not yet tried against the real city or on a graphics card: exposure, haze (visibility 35 km, the game's own fog ends at 1.6 km: pass `end`) and lamp
   strengths will need a look there.
-- Dusk around 3 degrees under the horizon is more violet than the deep blue of photos.
+- The light at dusk is violet (measured on the road, sun 3 degrees under the horizon: 1.0, 0.8, 1.2). The table `WHITE` in `sky/index.js` balances it by the height of the sun.
 - Clouds are not the ones that shade the ground (the shade is the game's repeating pattern); only the sun's disc goes in with it.
 - Cumulus look soft and alike near the horizon; no rain streaks, wet ground, rainbow or snow. No moonlight on the ground (it would be 0.000005).
 - Stars are few and faint. The moon is always full, where the game has it.

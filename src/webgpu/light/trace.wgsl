@@ -32,7 +32,7 @@ fn hitLight(from_: vec3f, way: vec3f, hit: Hit) -> vec3f {
     if (l.which > 0u && !lampHidden(at + hit.normal * 0.03, l.which)) { light += l.sum; }
   }
   // snow lies on what the rays see as on what the eye sees (weather/snow.wgsl)
-  return mix(hit.colour, vec3f(0.75), sky_u.snow * smoothstep(0.55, 0.85, hit.normal.y)) * light + hit.glow * GLOW;
+  return mix(hit.colour, vec3f(0.75), sky_u.snow * smoothstep(0.55, 0.85, hit.normal.y)) * light + hit.glow * GLOW * sky_u.lit;
 }
 /** Is something between a place and a lamp (its number + 1)? A lamp is no point: soft shadows. Its own housing does not count. */
 fn lampHidden(from_: vec3f, which: u32) -> bool {

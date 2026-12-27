@@ -33,7 +33,7 @@ fn lampHead(at: vec3f, to: vec3f) -> f32 {
     if (l.narrow > 3.0) { more = max(more, near * (40.0 + 2000.0 * dipped(l.narrow, -to))); } // from ahead a headlamp dazzles, dipped or not
     else { more = max(more, near * select(60.0, 6.0, i < lamps_u.moving)); }
   }
-  return 1.0 + lamps_u.on * more;
+  return sky_u.lit + lamps_u.on / sky_u.lit * more; // dazzling it is as it is, by any light
 }
 fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   var out = vec3f(0.0); let list = lampsNear(at);
@@ -53,7 +53,7 @@ fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   let toSun = sky_u.sunDir; let up = max(0.0, dot(n, toSun)); let sun = select(vec3f(0.0), sunLight(at) * l.a * up, toSun.y >= 0.0); let lamps = lampsAt(at, n, false).sum * select(l.a, 0.6, toSun.y >= 0.0);
   // A coat that mirrors (a pane, paint, water: kind.b is four times what it throws back straight on) lies over the surface itself, which shines by its colour if it is metal.
   let facing = clamp(-dot(n, to), 0.02, 1.0); let coated = k.b > 0.02; let coat = select(0.0, k.b * 0.25 + (1.0 - k.b * 0.25) * pow(1.0 - facing, 5.0), coated);
-  var own = textureLoad(glow, p, 0).rgb * GLOW; if (lamps_u.on > 0.0 && bright(own) > 0.1 * GLOW) { own *= lampHead(at, to); }
+  var own = textureLoad(glow, p, 0).rgb * GLOW; if (lamps_u.on > 0.0 && bright(own) > 0.1 * GLOW) { own *= lampHead(at, to); } else { own *= sky_u.lit; }
   let f0 = mix(vec3f(select(0.04, 0.0, coated)), c, k.g); let image = textureLoad(mirrored, p, 0);
   let around = select(l.rgb * k.r, image.rgb, image.a > 0.0); // rough things have no image of their own: what comes from all round will do
   let below = c * (1.0 - k.g) * (l.rgb * k.r + sun / PI + lamps) + own + mirrors(f0, k.a, facing) * around;

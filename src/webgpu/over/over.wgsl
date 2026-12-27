@@ -7,6 +7,7 @@ override PANE: bool = false;          // glass whose colour is a reflection that
 override ADDITIVE: bool = false;      // light that is added
 override PREMULTIPLIED: bool = false; // the colour has its alpha in it already
 
+fn over_glow() -> f32 { return GLOW * sky_u.lit; }
 struct OverOut { @location(0) light: vec4f, @location(1) way: vec4f }
 
 fn over_unfold(f: vec2f) -> vec3f { // chunks.js: folded()
@@ -40,7 +41,7 @@ fn over_seen(from_: vec3f, way: vec3f, seed: f32) -> vec3f {
   let hit = traceNearest(from_, way, 300.0, seed);
   if (hit.t < 0.0) { return skyLight(way); }
   let at = from_ + way * hit.t;
-  let lit_ = hit.colour * (skyAround(hit.normal) * 0.55 + over_sun(at, hit.normal, hit.normal * 0.03, seed)) + hit.glow * GLOW;
+  let lit_ = hit.colour * (skyAround(hit.normal) * 0.55 + over_sun(at, hit.normal, hit.normal * 0.03, seed)) + hit.glow * over_glow();
   let air = airBetween(from_, way, hit.t);
   return lit_ * air.a + air.rgb;
 }
@@ -59,14 +60,14 @@ fn over_surface(colour: vec4f, shape: vec4f, kind: vec4f, glow: vec4f, pos: vec4
   let away = -to * (0.02 + 0.0015 * metres);
   let c = colour.rgb; var a = clamp(colour.a, 0.0, 1.0); var out: vec3f;
   if (ADDITIVE) {
-    out = (c + glow.rgb) * a * GLOW * GAIN; a = 0.0;
+    out = (c + glow.rgb) * a * over_glow() * GAIN; a = 0.0;
   } else {
     var body = vec3f(0.0);
     if (dot(c, c) > 0.0) {
       body = c * (1.0 - kind.g) * (skyAround(n) * kind.r + over_sun(at, n, away, over_seed(pos, 0.0)));
       if (kind.g > 0.0) { body += c * kind.g * skyLight(reflect(to, n)); }
     }
-    body += glow.rgb * GLOW * GAIN;
+    body += glow.rgb * over_glow() * GAIN;
     if (!GLASS && kind.b <= 0.02) {
       out = select(body * a, body, PREMULTIPLIED);
     } else {
@@ -77,13 +78,13 @@ fn over_surface(colour: vec4f, shape: vec4f, kind: vec4f, glow: vec4f, pos: vec4
       let solid = select(a, a * 0.3, PANE);
       out = body * solid + over_seen(at + n * (0.012 + 0.0012 * metres), reflect(to, n), over_seed(pos, 0.5)) * f;
       // At night a painted pane's colour is the light of the lamps inside (see-through-glass.js).
-      if (PANE) { out += c * a * GLOW * 1.2 * sky_u.night; }
+      if (PANE) { out += c * a * over_glow() * 1.2 * sky_u.night; }
       a = f + solid * (1.0 - f);
     }
   }
   let air = airBetween(frame.cameraPosition, to, metres);
   // Whose motion the smoothing over time follows here: this, if it is what one sees.
-  let seen = select(a > 0.15, dot(out, vec3f(1.0)) > 3.0 * GLOW, ADDITIVE);
+  let seen = select(a > 0.15, dot(out, vec3f(1.0)) > 3.0 * over_glow(), ADDITIVE);
   return OverOut(vec4f(out * air.a + air.rgb * a, a), over_way(at, seen));
 }
 
@@ -92,13 +93,13 @@ fn over_painted(colour: vec4f, pos: vec4f) -> OverOut {
   let at = over_place(pos); let view = at - frame.cameraPosition; let metres = length(view); let to = view / metres;
   var a = clamp(colour.a, 0.0, 1.0); var out: vec3f;
   if (ADDITIVE) {
-    out = colour.rgb * select(a, 1.0, PREMULTIPLIED) * GLOW * GAIN; a = 0.0;
+    out = colour.rgb * select(a, 1.0, PREMULTIPLIED) * over_glow() * GAIN; a = 0.0;
   } else {
     // As if it were a surface that lies open to the sky, with half the sun; and it keeps a glimmer in the night.
     let light = skyAround(vec3f(0.0, 1.0, 0.0)) * 0.8 + sunLight(at) * (0.4 / sky_PI) + GLOW * GAIN * sky_u.night;
     out = pow(max(colour.rgb, vec3f(0.0)), vec3f(2.2)) * light * select(a, 1.0, PREMULTIPLIED);
   }
   let air = airBetween(frame.cameraPosition, to, metres);
-  let seen = select(a > 0.35, dot(out, vec3f(1.0)) > 3.0 * GLOW, ADDITIVE);
+  let seen = select(a > 0.35, dot(out, vec3f(1.0)) > 3.0 * over_glow(), ADDITIVE);
   return OverOut(vec4f(out * air.a + air.rgb * a, a), over_way(at, seen));
 }

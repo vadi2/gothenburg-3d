@@ -16,8 +16,8 @@ const GRID = vec2u(160u, 96u);
   let c = textureLoad(light, vec2u(uv * F.inSize), 0).rgb;
   let L = dot(c, vec3f(0.2126, 0.7152, 0.0722));
   let bin = u32(clamp((log2(max(L, 1e-7)) - LOW) / SPAN * 127.0, 0.0, 127.0));
-  let d = (uv - 0.5) * vec2f(1.6, 2.0);
-  atomicAdd(&bins[bin], u32(1.0 + 3.0 * max(0.0, 1.0 - dot(d, d)))); // the middle counts more
+  let d = (uv - vec2f(0.5, mix(0.62, 0.5, F.night))) * vec2f(1.6, 2.0);
+  atomicAdd(&bins[bin], u32(1.0 + 3.0 * max(0.0, 1.0 - dot(d, d)))); // the middle counts more, and by day the street more than the sky over it
 }
 
 @compute @workgroup_size(1) fn settle() {
@@ -35,7 +35,7 @@ const GRID = vec2u(160u, 96u);
   }
   let average = sum / max(weight, 1.0);
   // What the average becomes on the picture: middle grey by day, far less in the dark.
-  let key = mix(0.052, 0.27, smoothstep(-14.5, -5.0, average));
+  let key = mix(0.052, 0.27, smoothstep(mix(-13.0, -14.5, F.night), -5.0, average)); // dusk is darker than its meter says, or it looks like day
   let goal = clamp(log2(key) - average, -2.5, 11.2) + F.bias;
   var e = goal;
   if (F.count > 0.5 && meter.now > 0.0) {

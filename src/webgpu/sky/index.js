@@ -15,6 +15,9 @@ const RG = 6360, RT = 6460;
 const UNIFORM = 320, SH_AT = 176;
 // Light on level ground from a clear sky and sun, lux, by the sun's height in degrees: for the closed lid and for how bright the hour is.
 const LUX = [[-18, 0.002], [-12, 0.02], [-9, 0.35], [-6, 5], [-3, 80], [0, 750], [5, 6000], [10, 14000], [20, 35000], [30, 55000], [46, 80000], [90, 105000]];
+// A camera's balance on a dry day by the sun's height: gains for red, green, blue. At night it leaves the lamps warm; round sunset three wavelengths alone make the light in the streets purple (measured there: 1.43, 0.77, 0.80
+// at half a degree), and what is left here is a warm grey, then a blue one; before that it is set for the shade, so that the streets are not blue and the sun is golden.
+const WHITE = [[-7, 1.01, 0.97, 0.95], [-4.6, 0.84, 1.08, 1.14], [-3, 0.82, 1.09, 1.14], [-1.2, 0.82, 1.15, 1.08], [0.5, 0.8, 1.22, 1.14], [2.4, 0.83, 1.13, 1.14], [4.2, 0.91, 1.07, 1.06], [8, 1, 1.01, 0.98], [12, 1.03, 1, 0.95], [25, 1, 1, 1]];
 const BAYER = [0, 10, 2, 8, 5, 15, 7, 13, 1, 11, 3, 9, 4, 14, 6, 12];
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -24,6 +27,13 @@ function lux(el) {
   if (el <= LUX[0][0]) return LUX[0][1];
   for (let i = 1; i < LUX.length; i++) if (el <= LUX[i][0]) { const [e0, a] = LUX[i - 1], [e1, b] = LUX[i]; return a * (b / a) ** ((el - e0) / (e1 - e0)); }
   return LUX.at(-1)[1];
+}
+
+function balance(el) {
+  const i = WHITE.findIndex(([h]) => h >= el);
+  if (i < 1) return (i ? WHITE.at(-1) : WHITE[0]).slice(1);
+  const [low, high] = [WHITE[i - 1], WHITE[i]], k = (el - low[0]) / (high[0] - low[0]);
+  return [1, 2, 3].map((c) => mix(low[c], high[c], k));
 }
 
 /** How much of the sun gets to `h` km above the ground when it stands at cosine mu from overhead: the same air as atmosphere.wgsl. */
@@ -140,6 +150,8 @@ export async function createSky(device, { level = 'standard' } = {}) {
     sunColour: [0, 0, 0],
     /** The radiance that a glow of 1.0 in the game's materials (a lit window) should have in this renderer. */
     glowUnit: 5e-4,
+    /** Times this while it is light, and the lamps too: shops are lit more brightly by day, and an eye used to daylight would not see them otherwise. */
+    lit: 1,
     /** A camera's white balance for this light, as gains for film.draw. */
     white: [1, 1, 1],
     /** And its exposure, in stops more. */
@@ -164,9 +176,9 @@ export async function createSky(device, { level = 'standard' } = {}) {
       const disc = smooth(-0.3, 0.3, el) * (1 - 0.975 * rain) * murk;
       sky.sunColour = through.map((t, i) => t * SOLAR[i] * disc);
       const aloft = sunTransmittance(1.9, s[1], haze).map((t, i) => t * SOLAR[i]);
-      // A camera's balance: before sunset set for the shade, so that the streets are not blue and the sun is golden; a sun on the horizon would turn all of it pink: some of that is taken back.
-      const tint = sunTransmittance(0.02, Math.max(s[1], 0.09), haze), grey = (tint[0] + tint[1] + tint[2]) / 3, back = 0.3 * (1 - smooth(4, 30, el)) * (dry - golden);
-      sky.white = [[0.03, 1.01], [0, 0.97], [-0.05, 0.95]].map(([evening, late], i) => mix(clamp((grey / Math.max(tint[i], 1e-3)) ** back, 0.8, 1.35) * (1 + evening * golden), late, night));
+      sky.lit = clamp((clearLux / 1.5) ** 0.5, 1, 16);
+      const evening = balance(el);
+      sky.white = WHITE[0].slice(1).map((late, i) => mix(mix(1, late, night), evening[i], dry));
       sky.bias = 0.35 * golden; // and a little brighter: the shade is most of what one sees then
       const lid = (clearLux * 0.22 * 9) / (7 * 1e5);
       const lamps = mix(0.3, 1, night), glow = lamps * (1 + 1.6 * snow + 1.5 * fog); // a snowy city throws much more of its light back up, and fog keeps it over the streets
@@ -183,7 +195,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
         0.95 * lid, 0.99 * lid, 1.06 * lid, haze,
         ...away, hazeBeta, hazeHeight,
         end, frame % 64, cover, snow,
-        ...SOLAR, 0,
+        ...SOLAR, sky.lit,
       ]);
       device.queue.writeBuffer(uniform, 0, numbers);
 

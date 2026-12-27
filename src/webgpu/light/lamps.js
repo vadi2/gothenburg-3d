@@ -43,7 +43,7 @@ export function createLamps(device) {
   return {
     /** Text for a shader, for the two buffers at these bindings. */
     wgsl: (group, binding) => `${WGSL}\n@group(${group}) @binding(${binding}) var<storage, read> lamps_u: Lamps;\n@group(${group}) @binding(${binding + 1}) var<storage, read> lamps_list: array<Lamp>;\n`,
-    /** street: see set(), or nothing; now: 0..1, how bright they are; moving: { numbers, count }, see vehicles.js. */
+    /** street: see set(), or nothing; now: how bright they are, 1 at night, up to 16 at dusk (sky.lit); moving: { numbers, count }, see vehicles.js. */
     update(street, now, moving) {
       if (street && street.heads !== of) { of = street.heads; set(street); on = -1; }
       if (now !== on) device.queue.writeBuffer(grid, 0, new Float32Array([on = of ? now : 0]));

@@ -88,6 +88,11 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **Evening and night, compared with three.js** at Avenyn, Kungsportsplatsen, Brunnsparken (and Haga), 19:15 and 23:00. Before sunset the air is hazier, the balance warmer and the exposure a third of a stop up (`golden` in
   `sky/index.js`): the road at Avenyn is 76, 69, 69 of 255 where three.js has 78, 75, 74 and we had 56, 57, 66. Street lamps now also light what is beside and above them, half as strongly (`SPILL` in `lamps.wgsl`): house fronts
   1.2 to 3 times as bright, still darker than with three.js; photos (`docs/reference/sky-and-light.md`) say that walls get darker upwards. The night sky is brown, not blue, as in the photos.
+- **f5bb5d33e on the Tuxedo** (one ride, Standard, card at 120 W): 71.9 pictures/s, slowest 1 % 23.5, card 8.7 ms, rays 6.7, the page's drawing 8.5, no bump, no error. 19:15 at Avenyn and 23:00 right; Kungsportsplatsen at 19:15
+  still darker than with three.js; **20:45 wrong:** a purple street, no lamp or window lit, a patch of orange haze.
+- **Dusk repaired:** white balance by the height of the sun (`WHITE` in `sky/index.js`), lamps, windows and shop fronts stronger while it is light (`sky.lit`, 16 at the most, 1 at night), near haze lit by all the sky instead of the glow
+  round the sun, the meter looks at the street more than at the sky. Here at Avenyn, the road at 20:45: 88, 77, 70 of 255 (warm grey, as with three.js); at 21:15 a blue sky, lit shops and lamp heads. Night as before (82, 63, 47 against 81, 62, 46).
+  Weak: grass is too vivid a green, most of all at dusk and night (three.js 102, 107, 52, ours 122, 142, 55 at Kungsportsplatsen, 19:15); the lamps' pools on the ground hardly show at 21:15; dark vehicles in the shade are nearly black.
 
 ## In work
 The owner lets this session go to 98 % of the weekly limit (27 December). The page's own drawing further: only what has changed looked at in every picture, as with the materials (`STILL`, `LOOK`). After that the light from all round, still two thirds of the rays; then memory.
@@ -101,7 +106,7 @@ card and in the rays' city, for which every feature that reads them again must b
 Load time: `main` of 27 December takes twice as long as that of 26 December, here 179 s with three.js and 194 s with this renderer (92 to 97 s before): not this renderer's doing. On the Tuxedo 101 to 108 s, three.js 115 s, 44 s before the merge.
 
 ## Waits for a measurement on the Tuxedo
-Nothing new. Still to do: all of it at 175 W, when the owner has the laptop back in its full-power profile.
+Dusk: 20:45, 21:15, Kungsportsplatsen at 19:15, rain at noon, one ride in Standard. Still to do: all of it at 175 W, when the owner has the laptop back in its full-power profile.
 
 ## Ideas taken from the Vancouver game (`vancouver.md`; ideas only, no text)
 Light from bounces kept in the world, in cells that remember where their rays hit, so that relighting needs no ray. Lamps: an exact sum without shadows times a traced, smoothed share.

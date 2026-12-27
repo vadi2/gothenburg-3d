@@ -147,7 +147,8 @@ fn airBetween(position: vec3f, direction: vec3f, distance: f32) -> vec4f {
   if (sky_u.end > 0.0) { through_ *= 1.0 - smoothstep(0.65 * sky_u.end, sky_u.end, distance); }
   // What the air adds is what the sky shows just over the horizon that way: far things melt into it.
   let level = normalize(vec3f(dir.x, max(dir.y, 0.035), dir.z));
-  let L = sky_fogged(sky_open(level), level); // without the clouds there, or their edges would stripe the ground
+  // Without the clouds there, or their edges would stripe the ground. Close by the houses keep a low sun off the haze: it has the light of all the sky, not the glow round the sun.
+  let L = sky_fogged(mix(min(sky_open(level), skyAround(level)), sky_open(level), max(sky_u.rain, smoothstep(200.0, 2000.0, distance))), level);
   return vec4f(L * (1.0 - through_), dot(through_, vec3f(0.2126, 0.7152, 0.0722)));
 }
 
