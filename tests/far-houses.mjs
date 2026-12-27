@@ -235,8 +235,8 @@ check(works.length > 90 && !amiss.length, `${works.length} bays in the works' ya
 // Of Backa's two places and Eklanda: what the check of every place at the end does not look at
 const northern = byPlace([...read('buildings').filter((b) => b.r[0][1] > 34000), ...houses].map((b) => flatToXZArray(b.r[0])), box), covered = (x, z) => northern(x, z).some((ring) => pointInRing(x, z, ring));
 const touches = (ring, hit) => ring.some(([x, z], i) => { const [u, v] = ring[(i + 1) % ring.length], n = Math.ceil(Math.hypot(u - x, v - z)); return Array.from({ length: n }, (_, k) => k / n).some((t) => hit(x + (u - x) * t, z + (v - z) * t)); }); // every metre of its edge
-const schools = await import('../src/yards/far/backa-schools.js'), astray = schools.PLAY.filter(([, x, z]) => covered(x, z) || !schools.COURTS.some(([, ring]) => pointInRing(x, z, ring.flat())));
-check(!astray.length, `the ${schools.PLAY.length} toys round Backa's schools stand on their ground${astray.map((p) => ` ${p.slice(0, 3)}`)}`);
+const schools = await import('../src/yards/far/backa-schools.js'), offGround = schools.PLAY.filter(([, x, z]) => covered(x, z) || !schools.COURTS.some(([, ring]) => pointInRing(x, z, ring.flat())));
+check(!offGround.length, `the ${schools.PLAY.length} toys round Backa's schools stand on their ground${offGround.map((p) => ` ${p.slice(0, 3)}`)}`);
 for (const [place, courts] of [['backa', 20], ['sagengatan', 20], ['eklanda', 9]]) { // and more courts than that
   const { COURTS, PLAY } = await import(`../src/yards/far/${place}.js`);
   const loose = PLAY.filter(([, x, z]) => covered(x, z) || !COURTS.some(([, ring]) => pointInRing(x, z, ring.flat())));
