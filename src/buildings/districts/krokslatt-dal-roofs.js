@@ -1,10 +1,10 @@
 // Older villas between Krokslätt and Mölndal, x 2000 to 2900 and z 3380 to 3930 (T59), whose roofs are not one plain ridge along the house: read by eye off the city's aerial photo of 2021, one by one.
-// 90 villas there have no roof shape in the data; the ones not listed here agree with the photo, or it does not show their roof clearly enough.
+// 90 villas there have no roof shape in the data; most of those not listed here agree with the photo, five could not be settled: docs/reference/molndal-krokslatt.md.
 import { houseAt } from './settle.js';
 
 // [x, z of the middle of the house in metres, east and south, roof in the words of ../gables.js]
 export const ROOFS = [
-  [2034.8, 3525.8, 'D@-4.5:5'], [2056.1, 3525.2, 'V[-5.6:4.3] R@0.5:5'], [2155.7, 3534, 'U@0.3:6'], [2225, 3514.1, 'V[-3:5.6] R@1.9:3.5 L@-0.1:4'],
+  [2034.8, 3525.8, 'D@-4.5:5/1.3'], [2056.1, 3525.2, 'V[-5.6:4.3] R@0.5:5'], [2155.7, 3534, 'U@0.3:6'], [2225, 3514.1, 'V[-3:5.6] R@1.9:3.5 L@-0.1:4'],
   [2012.5, 3579, 'U@1.5:6 D@1.5:6'], [2025.4, 3571.1, 'V[-5:4.5] R@-1.1:4 L@-0.2:4.7'], [2039.8, 3562.9, 'V R@2:4'], [2085.8, 3551.1, 'V'],
   [2166.9, 3577.2, 'U@-1.6:3.8'], [2237.2, 3554.7, 'd@3.5:3'], [2034.4, 3617.2, 'U@0:5 d@2.5:3.5'], [2055.1, 3624.3, 'V[-3.2:6]'],
   [2078.3, 3615.2, 'U@-1.5:5 D@0.4:4'], [2118.2, 3624.3, 'V[-4.4:4.7] L@2.6:5'], [2144.9, 3628.2, 'U@2:4.5'], [2158.8, 3658.9, 'V[-5.3:3.6] R@-1.4:3.6'],
