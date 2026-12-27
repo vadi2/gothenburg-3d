@@ -21,7 +21,7 @@ export function houseFrame(outer) {
 
 /**
  * `text`: words with a space between. `V`: the main ridge runs across the long side instead of along it, `V[a:b]` only over that part of the
- * long side. `I`: along it, over an outline with wings too. `Hip`, `P`: hipped, a pyramid. `W`: the wings are found from the outline. `UD@a:w`: gables to these sides, their ridge `a` metres from the middle of the house, `w` metres wide; small
+ * long side. `I`: along it, over an outline with wings too; `I[a:b]` only over that part of the width, U being the positive side. `Hip`, `P`: hipped, a pyramid. `W`: the wings are found from the outline. `UD@a:w`: gables to these sides, their ridge `a` metres from the middle of the house, `w` metres wide; small
  * letters: dormers with a flat top, `u@a:w/0.4` one that rises 0.4 per metre and so reaches further up the roof. R is the end of the long side nearer to east-northeast (`EAST`),
  * so up to 20 degrees west of north; U is left of it, D right, L behind. `a` and `b` count from the middle of the house, positive towards R, for gables on R or L towards U.
  * `u^@a:w`: this dormer stands on whichever wing is there, by its outer wall, not on the main roof.
@@ -40,8 +40,9 @@ export function gabledRoof(outer, text, pitch, shape, most, raised) {
   let wings, dormers = [], letter = -1;
   if (words.includes('W')) wings = wingsOf(plan, pitch, shape);
   else {
-    const across = words.find((w) => w[0] === 'V'), part = across?.match(/\[(.+):(.+)\]/), [u0, u1] = part ? [+part[1] + su, +part[2] + su] : [-hl, hl], [x, y] = at((u0 + u1) / 2, 0), hu = (u1 - u0) / 2;
-    const main = across ? { cx: x, cy: y, ax: -ay, ay: ax, hl: hw, hw: hu } : { cx, cy, ax, ay, hl, hw };
+    const across = words.find((w) => w[0] === 'V'), part = words.find((w) => /^[VI]\[/.test(w))?.match(/\[(.+):(.+)\]/), half = across ? hl : hw, off = across ? su : sv;
+    const [from, to] = part ? [+part[1] + off, +part[2] + off] : [-half, half], mid = (from + to) / 2, [x, y] = across ? at(mid, 0) : at(0, mid), wide = (to - from) / 2;
+    const main = across ? { cx: x, cy: y, ax: -ay, ay: ax, hl: hw, hw: wide } : { cx: x, cy: y, ax, ay, hl, hw: wide };
     main.rise = Math.min(main.hw * pitch, most);
     main.planes = roofPlanes(words.includes('Hip') ? 'hipped' : words.includes('P') ? 'pyramidal' : shape, main, main.rise);
     main.whole = !part && !raised;
