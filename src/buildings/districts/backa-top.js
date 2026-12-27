@@ -18,6 +18,8 @@ export const fresh = (x, z, wall, felt, to, more) => [x, z, { style: LAMELLA, fr
 export const ridged = (sheet) => ({ roof: 'gabled', pitch: 0.3, sheet, eaves: 0.1 });
 /** Brick under a steep roof with a ridge: `roof` is its tiles or sheet. */
 const steep = (x, z, felt, to, roof) => fresh(x, z, BRICK, felt, to, { brick: 1, roof: 'gabled', pitch: 0.55, eaves: 0.2, ...roof });
+/** The same, less steep and under sheet, and with a flat roof and no balconies. */
+const brick = (x, z, sheet, to) => fresh(x, z, BRICK, sheet, to, { brick: 1, ...ridged(sheet), pitch: 0.4 }), flatBrick = (x, z, felt, more) => fresh(x, z, BRICK, felt, SOUTH, { brick: 1, dress: undefined, ...more });
 /** Solar cells on part of it, two rows high. */
 const solar = (at, cols) => ({ cells: [{ at, rows: 2, cols, fill: [0.96, 0.96] }] });
 export const flat = (wall, felt, more) => ({ style: MODERN, walls: [wall], brick: 0, roof: 'flat', felt, cap: '#c3c8c8', ...more });
@@ -43,7 +45,11 @@ export const { LOOKS, named: HOUSES } = nameLooks('backaTop', [
   [894.2, -4696.7, flat('#a9a59b', '#a09e9c', { noPlant: 1, works: SHOPS })], [856.8, -4707.4, flat('#8d9599', '#6b7980')],
   fresh(945.5, -4694.55, '#c9c5ba', SOD, SOUTH, { dress: undefined }),
   // round it
-  fresh(905.4, -4856.4, BRICK, '#69767e', SOUTH, { brick: 1 }), fresh(967.7, -4825.25, BRICK, '#69767e', SOUTH, { brick: 1 }), fresh(951.2, -4780.7, BRICK, '#6f6245', SOUTH, { brick: 1 }), fresh(944.6, -4741.75, BRICK, '#69767e', SOUTH, { brick: 1 }),
+  // The four brick houses, cut into their wings (pipeline/selma_wings.py); what lies on their roofs: selma-tops.js. First the one north of the car park, whose broad end has two ridges
+  brick(883.15, -4864.25, '#8292a0', EAST), brick(894.6, -4841.3, '#868e97', SOUTH), brick(917.3, -4852.25, '#7b838b', WEST), flatBrick(923.05, -4851.4, '#7b838b'), brick(929.5, -4849.3, '#7b838b', EAST),
+  brick(949.65, -4837.75, '#94a0ad', EAST), brick(968.2, -4811.9, '#868e97', SOUTH),
+  flatBrick(936.85, -4780.7, SOD, { works: [{ at: [930, -4773.2, 941.8, -4770.2, 938.4, -4763.4, 927.6, -4766.8], skin: 'tanTile', walls: 0.1 }] }), brick(960.8, -4788.25, '#4f6373', SOUTH), flatBrick(964.8, -4772.05, SOD),
+  brick(959.05, -4741.75, '#94a0ad', EAST), brick(935.75, -4736.8, '#8f98a1', SOUTH), brick(929.05, -4750.3, '#b9705a', EAST),
   fresh(995.9, -4771.95, '#8f9290', '#626f78', SOUTH), fresh(990.9, -4730.95, '#e0c25c', '#e0c572', SOUTH, ridged('#e0c572')), fresh(972.4, -4683.7, '#c9c5ba', '#6f7d85', SOUTH),
   fresh(994.3, -4669.75, '#dfe3e2', '#c3d2d6', EAST, ridged('#c3d2d6')), fresh(967.5, -4655.6, '#c5c2b8', '#55656f', SOUTH),
   // Round three sides of a court: a wing under pale sheet, a front half under tiles and half under sheet, both with solar cells, and a wing under tiles
@@ -69,7 +75,7 @@ export function settle(buildings) {
   if (shops) Object.assign(shops, { floor: SHOP_DECKS[0].floor, exact: 1 }); // or the cars on its roof would stand in it
   for (const place of TOPS) {
     const house = buildings.find((b) => houseAt([place], b.r[0]));
-    if (house) house.tops = place[2];
+    if (house) Object.assign(house, { tops: place[2] }, place[3]);
   }
   return placed;
 }
