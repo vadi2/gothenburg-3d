@@ -101,6 +101,19 @@ function beside(r) {
     if (long) level++;
   }
   check('of two side by side one falls back', !level, `${level} of ${pairs} are still inside each other after 3 s`);
+  let walked = 0, queues = 0;
+  for (const aside of [0.7, 0.9, 1.1]) for (const lead of [-0.4, -0.2, 0, 0.2, 0.4]) for (const first of [0, 1]) for (const to of [0, 1]) { // two side by side in a queue as wide as the path; one was about to move over to where the other stands now
+    const wide = { ...path, half: 2, base: 1 }, shifts = [0, aside], front = [-0.6, 0.2, 1, 1.8].map((shift) => ({ x: shift - 1, z: 37, vx: 0, vz: 0, room: 0.5 }));
+    const row = shifts.map((shift, i) => Object.assign(newRider(wide, i ? 35 - 2.5 + lead : 35 - 2.5, () => 0.5), { x: shift - 1, v: 0, seed: i ^ first, shift, to: i === to ? shifts[1 - i] : shift }));
+    let close = false;
+    for (let f = 0; f < 114; f++) { // for as long as they wait: later they push past
+      for (const r of row) { if ((f + 3 * r.seed) % 6 === 0) think(r, [...front, ...others(row, r)], [], () => false); move(r, 1 / 60, 4.2, () => 0.5); }
+      close ||= inside(row);
+    }
+    queues++;
+    if (close) walked++;
+  }
+  check('in a queue nobody walks sideways into whoever stands beside', !walked, `${walked} of ${queues}`);
   let near = Infinity;
   for (const deg of [50, 80, 100, 120]) for (const side of [1, -1]) for (const behind of [0, 1, 2, 3]) for (const pace of [4.2, 5, 6]) for (const from of [[59, 25], [50, 40], [40, 50]]) { // somebody waits at a red light just round a corner, or gets there just before
     const w = (deg * Math.PI) / 180, ex = side * Math.sin(w), ez = Math.cos(w), corner = { xz: Float32Array.from([0, 0, 0, 60, 600 * ex, 60 + 600 * ez]), cum: Float32Array.from([0, 60, 660]), len: 660, own: true, mid: 0, half: 1.3, base: 0.65, to: [] };
