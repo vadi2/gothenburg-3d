@@ -226,9 +226,16 @@ export function think(r, movers, cars, post, light = () => null) {
   const covers = (d, spare = 0) => cars.find((c) => coveredBy(c, d, spare));
   spot(0, r.shift);
   const flee = covers(0, TOUCH); // it would hit r where r is now, or touches r already: off its way, whatever the speed
+  const straight = !bend && dx * sin + dz * cos > 0.99;
   const stopsAt = (d) => { // is the light at at.x, at.z red when r gets there?
-    const lamp = on ? null : light(at.x, at.z, at[2], at[3], d / Math.max(r.v, 1));
-    return !!lamp && !lamp.green && !(r.over && r.phase === lamp.phase);
+    if (on) return false;
+    const red = (x, z, dx, dz) => { const lamp = light(x, z, dx, dz, d / Math.max(r.v, 1)); return !!lamp && !lamp.green && !(r.over && r.phase === lamp.phase); };
+    if (red(at.x, at.z, at[2], at[3])) return true;
+    if (straight) return false;
+    // r cuts the corner, and is on a crossing behind it sooner than the path is.
+    const [x, z] = side(r, d, ends), ux = side(r, d + BEND, ends)[0] - x, uz = ends[1] - z, l = Math.hypot(ux, uz) || 1;
+    ridden(r, d, ends);
+    return red(...ends, ux / l, uz / l);
   };
   let jam = false;
   for (let d = 0.8; d < 4 + r.v * 2.2; d += 1.2) {
