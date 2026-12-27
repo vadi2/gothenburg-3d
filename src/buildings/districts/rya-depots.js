@@ -9,7 +9,7 @@ const WHITE = '#e0e1dd', PALE = '#cdd0cc', GREY = '#a2abaf', BLUE = '#8799a4', C
 const sheet = (wall, more) => ({ style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat', ...more }), office = (wall, brick) => ({ style: LAMELLA, walls: [wall], brick, plain: 1, roof: 'flat', stack: 0, grounded: 1 });
 
 const shed = (wall) => ({ style: PLAIN, plain: 1, walls: [wall], brick: 0, roof: 'flat' }); // pump houses, stores and garages, not the red boards of a garden
-const tower = (wall) => ({ ...shed(wall), art: [{ kind: 'quaygates', to: [0.5, -0.87], leaf: '#7d868a', every: 99 }] }); // a shed as high as a house gets no door of the game's own
+const tower = (wall) => ({ ...shed(wall), art: [{ kind: 'quaygates', to: [0.5, -0.87], leaf: '#7d868a', every: 2.9 }] }); // a shed as high as a house gets no door of the game's own
 const TOWER = 60; // dm, as in isLow()
 
 const RULE = {
