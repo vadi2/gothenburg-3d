@@ -18,7 +18,7 @@ Outlines come from Overture Maps, eaves from the city's base map, roofs and what
 - **Where the houses stand:** Overture's outlines in this district lay 1 to 2 m beside the roofs the city measured from the air. 65 of 171 were moved onto them (`align()` in `pipeline/far_houses.py`); on the photo of 2025 they now
   end at the feet of the walls. The older houses of Grimmered in `buildings.json` lie off by as much in places and were not moved.
 - **Stair doors and balconies:** read off the photo of 2025: each path from the yard ends at a door or its small roof, the balconies hang on the other long side. 70 doors, `src/buildings/districts/tynnered-doors.js`, good to about half a metre.
-  Houses the shadows hide keep the doors the game gives them. The walks to the doors (`src/yards/far/tynnered-walks.js`) go straight out from each, 1.8 m wide; their width is a guess.
+  In the shade of a yard a door is a guess: under the skylight of its stairs. Turkosgatan and Juvelgatan keep the doors the game gives them. The walks to the doors (`src/yards/far/tynnered-walks.js`) go straight out from each, 1.8 m wide; their width is a guess.
 
 ## What is a guess
 
