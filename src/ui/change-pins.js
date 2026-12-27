@@ -1,5 +1,5 @@
 // A golden flag on the city, seen from above, with what is new there and when, for each place where something changed in the last hours. Near ones share a pin with a number.
-// A click shows before and after, and "Ride there". "Show" goes to the newest of the last hour, then to the next older one each time. Only changes whose pictures say where they were taken (scripts/pr-photos.mjs --at): never guessed.
+// A click shows before and after, "Ride there" and "Walk there". "Show" goes to the newest of the last hour, then to the next older one each time. Only changes whose pictures say where they were taken (scripts/pr-photos.mjs --at): never guessed.
 import { agentName } from '../../public/updates/agents.js';
 import { el, plural, titleOf } from '../../public/updates/feed.js';
 import { t } from '../core/i18n.js';
@@ -290,7 +290,8 @@ export function createPins(ctx) {
     head.append(el('span', 'room'), button('', '×', t('Close'), () => close()));
     more.href = `${PAGE}#u${u.id}`;
     more.target = '_blank';
-    if (isHere(u)) foot.append(button('ride', t('Ride there'), '', () => { close(true); ctx.land(x, z); }));
+    const go = (words, walking) => button('ride', words, '', () => { close(true); ctx.player.walk(walking); ctx.land(x, z); });
+    if (isHere(u)) foot.append(go(t('Ride there'), false), go(t('Walk there'), true));
     else foot.append(el('em', '', t('Finished, and in the next version of the game')));
     foot.append(more);
     const half = Math.min(200, Math.floor(((low.matches ? innerWidth / 2 - 37 : innerWidth - 24) - 28 - 2) / 2));

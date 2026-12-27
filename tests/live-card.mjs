@@ -280,13 +280,21 @@ async function phone() {
   check('phone: a badge first, without pictures or questions', !(await page.locator('#live-card .card').isVisible()) && asked.join() === 'updates.json', asked.join(' '));
   const under = () => page.evaluate(() => {
     const b = document.querySelector('#live-card .badge').getBoundingClientRect();
-    return [...document.querySelectorAll('#touch button, #touch .stick, #touch .hint, #touch .around, #hud-card, #hud-menu, body > button, #sky-ui .sun i, #sky-ui .sun b, #sky-ui .more, #histories .note')].filter((e) => {
+    return [...document.querySelectorAll('#touch button, #touch .stick, #touch .hint, #touch .around, #hud-card, #hud-menu, #hud-travel, body > button, #sky-ui .sun i, #sky-ui .sun b, #sky-ui .more, #histories .note')].filter((e) => {
       const r = e.getBoundingClientRect();
       return r.width && r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom;
     }).map((e) => e.id || e.className).join(' ');
   });
   check('phone: with all words of the menu, which take two lines', await page.locator('#hud-menu').evaluate((m) => m.offsetHeight > 60 && !!m.querySelector('[aria-pressed]')));
   same('the badge covers no control', await under(), '');
+  check('and "Ride" and "Walk" stand clear of the menu below them', await page.evaluate(() => document.querySelector('#hud-travel').getBoundingClientRect().bottom <= document.querySelector('#hud-menu').getBoundingClientRect().top));
+  await page.evaluate(() => { window.__game.ctx.pad = true; });
+  await page.waitForSelector('#hud-prompt', { state: 'visible' });
+  same('nor, with a gamepad, what its button does', await page.evaluate(() => {
+    const [b, ...others] = ['#live-card .badge', '#hud-prompt', '#hud-travel', '#hud-menu'].map((q) => document.querySelector(q).getBoundingClientRect());
+    return others.map((r) => r.width > 0 && !(r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom));
+  }), [true, true, true]);
+  await page.evaluate(() => { window.__game.ctx.pad = null; });
   await page.evaluate(() => window.__game.land(0, 0));
   await page.waitForSelector('#touch .sprint', { state: 'visible' });
   same('nor while riding', await under(), '');
@@ -428,9 +436,18 @@ async function pins() {
   same('close by, each has its own', await page.locator('#change-pins .pin[title="Doors"]').count(), 1);
   await page.locator('#change-pins .pin[title="Doors"]').focus();
   await page.keyboard.press('Enter');
-  await panel.locator('.ride').click();
+  same('one can ride there or walk', await panel.locator('.ride').allTextContents(), ['Ride there', 'Walk there']);
+  await panel.locator('.ride', { hasText: 'Walk' }).click();
+  check('"Walk there" goes on foot', await page.evaluate(() => window.__game.player.walking));
+  await page.waitForFunction(() => window.__game.ctx.mode === 'ride' && !window.__game.ctx.loading.active, null, { timeout: 60_000 }); // it says ride while it still prepares the landing
+  await page.evaluate(() => { window.__game.ctx.mode = 'fly'; });
+  await played(page, 1);
+  await page.locator('#change-pins .pin[title="Doors"]').focus();
+  await page.keyboard.press('Enter');
+  await panel.locator('.ride', { hasText: 'Ride' }).click();
   await page.waitForFunction(() => window.__game.ctx.mode !== 'fly');
   await played(page, 1);
+  check('"Ride there" by bike, whatever was chosen before', await page.evaluate(() => !window.__game.player.walking));
   const far = await page.evaluate(() => Math.hypot(window.__game.player.position.x - 8, window.__game.player.position.z - 5));
   check('"Ride there" lands on a street close by', far < 120, far);
   check('no pins while riding', !(await page.locator('#change-pins').isVisible()));
@@ -588,6 +605,10 @@ async function pins() {
     same(`${device}: the newest in this version, with before and after`, await step(), ['Newest', 'Next (1 of 5)']);
     const box = await panel.boundingBox(), size = tour.viewportSize(), note = await tour.locator('#change-pins .note').boundingBox();
     check(`${device}: the panel fits, beside or below the line`, box.x >= 0 && box.x + box.width <= size.width && (box.y >= note.y + note.height || box.x >= note.x + note.width) && box.y + box.height <= size.height, JSON.stringify([box, note]));
+    if (device !== 'desktop') check(`${device}: "Ride" and "Walk" lie free, between the menu and the badge`, await tour.evaluate(() => {
+      const [travel, menu, badge] = ['#hud-travel', '#hud-menu', '#live-card .badge'].map((q) => document.querySelector(q).getBoundingClientRect());
+      return travel.width > 0 && badge.width > 0 && travel.bottom <= menu.top && (badge.left >= travel.right || badge.bottom <= travel.top);
+    }));
     await tour.screenshot({ path: `${out}/change-pins-${device.replaceAll(' ', '-')}.png` });
     const focus = () => tour.evaluate(() => [document.activeElement.className, document.activeElement.ariaLabel, window.__game.ctx.mode]);
     if (device === 'desktop') {
