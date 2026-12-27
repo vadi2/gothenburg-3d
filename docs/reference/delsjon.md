@@ -23,6 +23,9 @@ Looks: `src/buildings/districts/delsjon.js`. The strip north of z 200 is in `kal
   `YARDS` and `GRAVEL` in `pipeline/asphalt_yards.py`. No tree grows on them: asphalt is known to `outskirts.js`, the gravel is in `src/yards/outskirts-clear.js`.
 - **Reddish gravel**: the paths, the club house's yard and the southern car park of the allotments, three yards at Skatås, and round the café in the wood: off the same photo, in `src/yards/delsjon-ground.js`, drawn by `pitches.js`.
 - **The last villa in the south** (3780, 2453): eaves 5.1 m by the survey, which the shadow on the photo bears out; a steep, narrow roof, and in the south-west a low part with a terrace on it, its height a guess.
+- **Fences, walls and hedges of the allotments**: the city's survey, 5.1 km of fences, 1.2 km of hedges and 0.6 km of walls that the game shows in and around them (`pipeline/plot_edges.py`, "Allotments by Delsjövägen"). That a fence is of pickets or of steel mesh, and its colour, is a guess.
+- **Bushes there**: where five photos show a garden overgrown, `pipeline/garden_bushes.py`; bare fruit trees count as well. Which bush it is, is invented.
+- **Lanes there**: reddish, 2 to 3.4 m wide, laid between the surveyed fences and hedges, which lie right on the photo of 2025 (`LANES` in `src/yards/delsjon-ground.js`). Traced on the photo to about a metre: the common beds under the power line and the gravel strip of 3.5 by 15 m beside them. What grows in the beds is invented.
 - **Where the ground floors stand** on the slopes: the city's survey, 15 houses, `pipeline/house_floors.py`.
 
 ## Guesses
@@ -31,7 +34,7 @@ Looks: `src/buildings/districts/delsjon.js`. The strip north of z 200 is in `kal
 - The height of the two long houses: about 2.4 m in the south of each half and 3.7 m in the north, by their shadows.
 
 ## Left
-- The paths in the west of the allotments (x below 4090) come from the map and are grey, not reddish: Team A's.
 - Small sheds and greenhouses in the allotments that the map does not have. Caravans.
+- The side paths to the cottages there are the map's thin ones, not traced.
 - The ski jumps at (4425, 1225) are no houses: nothing stands there now.
 - **Streets, lanes, woods, pitches, the riding ground at (4610, 870), the basins at (4150, 1530) and the ground** are still the plain ones of `outskirts.js`, and Team A's.
