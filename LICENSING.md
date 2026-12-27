@@ -27,7 +27,7 @@ The licences above cover what is ours to give, and do not touch what comes from 
 - **Data:** OpenStreetMap and Overture Maps (ODbL; this is why ours is too), the City of Gothenburg, the Swedish National Heritage Board and the Geological Survey of Sweden (CC0), ESA WorldCover and the canopy heights by Meta and the World Resources Institute (CC BY 4.0), the Copernicus height model (terms of its own).
 - **Materials, skies, objects, clothes and people:** `public/materials/`, `public/sky/`, `public/shops/`, `public/cinematic/`, `public/models/people/`, the rider, the backpack and the helmet (CC0, CC BY and MIT).
 - **Two materials from the owner's own photos,** `setts-arcs` and `asphalt-new`: made for this game, and not under any of the three licences.
-- **The typeface:** `public/fonts/` (SIL Open Font License 1.1).
+- **The typefaces:** `public/fonts/` (SIL Open Font License 1.1).
 - **three.js** (MIT), and the review tools in `.claude/` (see `.claude/licences/`).
 
 ## What the data is, and is not
