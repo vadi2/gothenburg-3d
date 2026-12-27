@@ -18,14 +18,14 @@ const RED = '#a8473c', BLUE = '#4a6b93', SHEET = '#c3cbc6';
 const sunny = (x, z) => [-3.6, 3.4].map((d) => ({ at: [[x + d - 2.1, z + 22], [x + d - 2.1, z - 22], [x + d + 2.1, z - 22], [x + d + 2.1, z + 22]], rows: 4, cols: 26, fill: [0.96, 0.97] }));
 const raised = (paint, more) => slab(paint, undefined, { roof: 'hipped', pitch: 0.2, sheet: SHEET, cap: undefined, ...more });
 
-/** The shopping centre: dark brick, shop windows below and one long band of windows above. */
 // The parking house east of the centre: floors, ways in and the stretch of brick in the east from the elevations in the risk analysis of October 2024 (docs/reference/frolunda.md); the red of its brick is a guess
 const DECK_BANDS = { kind: 'parked', slabs: [[-4.5, -2.25], [-0.25, 0.6], [2.6, 3.45], [5.45, 6.3], [8.3, 10.35]], hex: '#a9aca9' };
 const PARKED = { ...DECK, art: [
   { ...DECK_BANDS, near: [-3172.75, -6357.55], ways: [[29.4, 38.3, 2.7]], brick: { hex: BRICK, from: 40.9, to: 93.3, piers: [[40.9, 42.8], [58.1, 60], [75.1, 77], [91.4, 93.3]] } },
-  { ...DECK_BANDS, near: [-3219.95, -6332.5], ways: [[39, 50.5, 2.7]] },
-  ...[[-3194.95, -6307.9], [-3226.1, -6374.05], [-3210.55, -6397.95], [-3184.5, -6405.95]].map((near) => ({ ...DECK_BANDS, near })),
+  { ...DECK_BANDS, near: [-3219.95, -6332.5], ways: [[39, 50.5, 2.4]] },
+  ...[[-3194.95, -6307.9], [-3223.25, -6357.9], [-3226.1, -6374.05], [-3210.55, -6397.95], [-3184.5, -6405.95]].map((near) => ({ ...DECK_BANDS, near })),
 ] };
+/** The shopping centre: dark brick, shop windows below and one long band of windows above. */
 const centre = (felt, more) => ({ style: MODERN, walls: [BRICK], brick: 1, plain: 1, blind: 1, gable: BRICK, sober: 1, grounded: 1, roof: 'flat', felt, cap: COPPER, board: 0.8, noPlant: 1,
   shop: { to: [[1, 0], [-1, 0], [0, 1], [0, -1]], h: 3.2, canopy: '#8a8f8f', portal: null, min: 18, row: { y: 5.6, h: 1.5, w: 4.8, step: 5 } }, ...more });
 const oval = (x, z, a, b) => Array.from({ length: 20 }, (_, k) => [x + a * Math.cos((k * Math.PI) / 10), -z + b * Math.sin((k * Math.PI) / 10)]).flat();
