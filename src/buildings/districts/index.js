@@ -617,7 +617,7 @@ const DISTRICTS = [
   grimmeredWorks, grimmeredSouthWorks, grimmeredFlats, grimmeredHill, grimmeredDealer, grimmeredGates, grimmeredSchool,
   grimmeredTops,
   grimmeredFloors,
-  raisedCellars, // after all that give a house in and round the south of Grimmered its look
+  raisedCellars, // after all that give a house in and round Grimmered its look
   gubbero,
   guldheden,
   guldhedenSingles,
