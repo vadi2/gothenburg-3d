@@ -130,7 +130,7 @@ Houses: `pipeline/far/rya-depots.json`, looks: `src/buildings/districts/rya-depo
 **Guesses**
 - How high the pipes lie (5 to 7 m), the height of the round walls (a good half of their tanks), of the low walls (1.6 and 2 m), the shape of the platforms and what stands in the two steel frames.
 - All walls of the houses, their windows and gates. No name, sign or number is on anything.
-- The jetties and the ships south of the quay are not there.
+- The piers and the ships south of the quay: see the last section.
 
 ## The port west of the depots (x -6592 to -5712, z 905 to 2100)
 Houses: `pipeline/far/rya-port.json`, looks: `src/buildings/districts/rya-depots.js`. Containers and new cars: `pipeline/port_goods.py`, `src/landmarks/port-goods.js`, `src/features/rya-port-cars.js`. Tanks, pipes, timber, wagons, masts: `src/features/rya-port.js`. Ground: `src/yards/far/rya-port.js`.
@@ -147,4 +147,21 @@ Houses: `pipeline/far/rya-port.json`, looks: `src/buildings/districts/rya-depots
 **Guesses**
 - Which stacks are one container lower (one in five), the colours of all but the uppermost, the height of timber and wagons, of the masts (30 m) and pipes (6 m), which model of car a row holds, all walls of the houses.
 - No name, sign or number is on anything.
-- The cranes on the quay, the machines that lift containers, ships and jetties are not there yet.
+- Reach stackers, tractors and the men at work are not there.
+
+## The water's edge of the port (x -6592 to -5000, z 1600 to 2120)
+Cranes: `src/landmarks/quay-cranes.js`. Ships: `src/landmarks/cargo-ships.js`. Their places, piers, pipes and ropes: `src/features/rya-quay.js`.
+
+**Read off the city's aerial photo of 2023** (CC0)
+- Four cranes on two rails 31 m apart (z 2057.5 and 2088.5): two of a pink make with a wide girder and a large engine house, two white ones with a light blue boom. Their widths, the length of the booms and how far these reach. A fifth stands west of the edge of the game's world.
+- Heights of the cranes: the photo leans south by about 0.43 m for each metre up, so the top of each shows how high it is.
+- Ten straddle carriers, orange with a white cab: place and direction.
+- Six ships and two boats: place, direction, length, width, colour of the deck, the long white tanks on it, the ramp of the ship for cars. The one with containers is really longer and lies partly beyond the edge of the world: here 108 m. Ships change every day.
+- The piers of the tankers, their bridges to the mole, footbridges, round piers for the ropes, the bunch of pipes along the mole.
+
+**Guessed**
+- Everything that is only seen from the side: hulls, windows, bridges, the legs of the cranes, piles, loading arms. Piers 1.5 m above the river. The front of the quay stands 4 m further south than on the photo, and with it the ship with containers: the bank that the game draws reaches that far.
+- The ground of the game rises to 5 m under the cranes, where the real quay is level. Each leg stands on the ground as it is.
+- Pipes on the piers: how many. Ropes: which spot they go to.
+- What the ship carries under the uppermost containers, and how high they stand.
+- A sailing tug on the photo is left out.
