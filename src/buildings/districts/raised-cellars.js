@@ -10,14 +10,24 @@ const HOMES = new Set(['detached', 'house', 'semidetached_house']);
 const RING = DISTRICTS.find(([name]) => name === 'Grimmered')[1];
 const own = (x, z) => (x > -5000 && x < -4000 && z > 2538) || inside(RING, x, z);
 
-const SILL = 0.8, HEAD = 3, LEAST = 0.3; // m: the windows above the ground floor's floor, with half a metre for an annexe further down the slope, and the lowest cellar worth drawing
+const SILL = 0.8, HEAD = 3, LEAST = 0.3; // m: the windows above the ground floor's floor, with half a metre for an annexe a little further down the slope, and the lowest cellar worth drawing
 
-/** Whether the house `o` stands against the house `b`: two of its corners are within 0.8 m of b's walls, or inside them. */
+const most = (r, i) => { let m = -Infinity; for (; i < r.length; i += 2) m = Math.max(m, r[i]); return m; };
+const least = (r, i) => { let m = Infinity; for (; i < r.length; i += 2) m = Math.min(m, r[i]); return m; };
+
+/** Whether the house `o` stands against the house `b`: about 2 m of b's walls are inside it, or within 0.8 m of its walls. */
 const against = (o, b) => {
-  const r = o.r[0];
+  const r = b.r[0];
+  for (const i of [0, 1]) if (least(r, i) > most(o.r[0], i) + 8 || most(r, i) < least(o.r[0], i) - 8) return false; // their boxes are apart
   let n = 0;
-  for (let i = 0; i < r.length; i += 2) if (inside(b.r[0], r[i], r[i + 1]) || nearestWall(b.r[0], r[i], r[i + 1]).d < 8) n++;
-  return n > 1;
+  for (let i = 0; i < r.length; i += 2) {
+    const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], parts = Math.ceil(Math.hypot(dx, dy) / 5); // of half a metre
+    for (let j = 0; j < parts; j++) {
+      const x = r[i] + (dx * (j + 0.5)) / parts, y = r[i + 1] + (dy * (j + 0.5)) / parts;
+      if (inside(o.r[0], x, y) || nearestWall(o.r[0], x, y).d < 8) n++;
+    }
+  }
+  return n > 3;
 };
 
 const CELL = 400, cell = (r, i = 0, j = 0) => (Math.floor(r[0] / CELL) + i) * 1e4 + Math.floor(r[1] / CELL) + j; // squares of 40 m
@@ -43,7 +53,7 @@ export function settle(buildings) {
     let cellar = Math.min(MOST, b.h / 10 - FLOOR);
     // Windows that a porch or an annexe hides must not look over its roof: the cellar is lower there.
     for (const o of round(b)) if (o !== b && o.h / 10 > cellar + SILL && o.h / 10 < cellar + HEAD && against(o, b)) cellar = o.h / 10 - HEAD;
-    if (cellar < LEAST) continue;
+    if (cellar < LEAST - 0.01) continue;
     b.cellar = cellar;
     raised++;
   }
