@@ -288,6 +288,7 @@ import * as lackarebackRest from './lackareback-rest.js';
 import * as kikasHill from './kikas-hill.js';
 import * as delsjon from './delsjon.js';
 import * as bosgarden from './bosgarden.js';
+import * as vanortsgatan from './vanortsgatan.js';
 import * as stensjon from './stensjon.js';
 import * as enerbacken from './enerbacken.js';
 import * as kristinedal from './kristinedal.js';
@@ -325,6 +326,7 @@ import * as toltorpWestDoors from './toltorp-west-doors.js';
 import * as toltorpGarages from './toltorp-garages.js';
 import * as garageFloors from './garage-floors.js';
 import * as toltorpEastRoofs from './toltorp-east-roofs.js';
+import * as krokslattDalRoofs from './krokslatt-dal-roofs.js';
 import * as toltorpReservoir from './toltorp-reservoir.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
@@ -358,6 +360,7 @@ import * as molndalCentre from './molndal-centre.js';
 import * as brannas from './brannas.js';
 // T56
 import * as ostraBergsjon from './ostra-bergsjon.js';
+import * as savedalenWest from './savedalen-west.js';
 import * as utbyHills from './utby-hills.js';
 import * as utbyNorth from './utby-north.js';
 import * as utbynas from './utbynas.js';
@@ -405,6 +408,8 @@ import * as brudaremossen from './brudaremossen.js';
 // T68
 import * as eastEdge from './east-edge.js';
 // T69
+import * as karingberget from './karingberget.js';
+import * as fiskeback from './fiskeback.js';
 // T70
 // T71
 // T72
@@ -484,6 +489,7 @@ const DISTRICTS = [
   // T56
   ostraBergsjon, // before westernVillas, which gives every row a flat roof
   utbyNorth, // before utbyHills too
+  savedalenWest,
   utbynas, // before the next, which gives its cottages to the villas that are left
   utbyHills, // before the next, which gives every row a flat roof
   // T57
@@ -521,6 +527,8 @@ const DISTRICTS = [
   // T68
   eastEdge, // before grimmeredAnnexes, for the roofs of its annexes
   // T69
+  karingberget, // before westernVillas
+  fiskeback, // before westernVillas
   // T70
   // T71
   // T72
@@ -714,6 +722,7 @@ const DISTRICTS = [
   lackarebackRest,
   delsjon,
   bosgarden,
+  vanortsgatan,
   stensjon,
   enerbacken,
   kristinedal,
@@ -756,6 +765,7 @@ const DISTRICTS = [
   garageFloors, // only garages: floors and gates
   toltorpReservoir,
   toltorpEastRoofs,
+  krokslattDalRoofs, // only roofs
   valhalla,
   parks,
   wieselgren,

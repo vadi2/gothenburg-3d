@@ -1,13 +1,14 @@
-# Sävedalen (Partille), x from 5800 east (T67)
+# Sävedalen (Partille), x from 5800 east (T67), west of it (T56)
 
 Outside the city: no survey of houses or ground, and the aerial photo of 2025 stops at the border. What is known, and from where:
 
 | What | Source | How sure |
 |---|---|---|
-| Outlines, streets, walks, car parks | OpenStreetMap, partly through Overture Maps | they lie 1.3 m too far south beside 133 surveyed houses of Sävenäs; left so, as all of them do |
+| Outlines, streets, walks, car parks | OpenStreetMap, partly through Overture Maps | they lie 1.3 m too far south beside 133 surveyed houses of Sävenäs; left so, as all of them do. In the photo of 2021 roofs lie up to 6 m beside them, mostly to the south: that is how the houses lean there, not where they stand |
 | Shape and colour of roofs, which wall of a garage has the gate | city's aerial photo of 2021 (CC0), by program; every roof then looked at by eye, about 250 put right | good; dormers to half a metre; 47 of 64 gates, the others look to the street |
 | Eaves of villas | off their shadows in the photos of 2015, 2017 and 2021, `pipeline/shadow_heights.py` | with villas it had not seen, 76 % within 1 m, half within 0.52 m (heights dealt out by lot: 48 % within 1 m) |
 | Walls of villas, their windows and doors, paths, drives without a garage, hedges | made up: doors and paths go to the street of the house's number | guesses |
+| East of Björkekärr, x 5600 to 5800 (Gothenburg): hedges; drives and patios of the villas; the patios of the five rows by the street | the city's survey (`far_hedges.py bjorkekarr-villas`); traced on the photo of 2025; one depth of 2.6 m for all | hedges measured, traces to about 0.5 m, a guess where trees shade it |
 
 ## Sävedalens kyrka (6229, -2358)
 - Axel Forssén, 1959, consecrated by bishop Bo Giertz on 30 November (parish: svenskakyrkan.se/partille/om-savedalens-kyrka). A frame of concrete faced with red brick, all roofs of slate, a tower on the north-western side of the nave, a sacristy in the south, later offices in the same style (Swedish Wikipedia).
@@ -41,5 +42,13 @@ Outside the city: no survey of houses or ground, and the aerial photo of 2025 st
 ## Others
 - Sports hall (6039, -2361), nursery (6055, -2327), two houses of flats with balconies to the north (6122, -2497 and 6141, -2520): roofs off the photo, walls guessed.
 - Five houses of two homes at (5965, -2200), each home with its ridge across and a shed before it, round a car park.
-- Small streets: `outskirts.bin` ends with them at x 5830 (`LIVED` in `build_outskirts.py`), so the asphalt comes from the four files `savedalen-*.js` of places in `src/yards/far/`.
+- Small streets: `outskirts.bin` ends with them at x 5830 and z -2150 (`LIVED` in `build_outskirts.py`), so the asphalt comes from the files `savedalen-*.js` of places in `src/yards/far/`.
 - The ground of the game ends at x 6368: no house, street or hedge from here on reaches farther than 6366 (`END` in `pipeline/unsurveyed.py`).
+
+## West of x 5800, from the motorway to Vallhamra (T56)
+558 houses in `pipeline/far/savedalen-west.json`. No survey here either, and the photo of 2025 stops at the border: all by the city's photo of 2021.
+- **Seen**: outlines where the map has them, roofs (shape, ridge, colour), gates, streets, drives, hedges as far as their shadow shows them.
+- **By shadows**: eaves of the villas, with the spread given above.
+- **By the lean of the walls in the photo**: the towers, 11.5 m beside neighbours of 25 m, the link between them 8.5 m.
+- **Guesses**: 6 m for the home for the old and the slabs, 4.6 m for the rows; walls, windows, doors.
+- The house at (5804, -1744) is new: the map still has the one that stood there before. Drawn off the photo.

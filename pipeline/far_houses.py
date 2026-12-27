@@ -9,7 +9,7 @@ A wide house whose roofs lie more than 3 m apart, as at the hospital, is cut alo
 Garages, sheds, annexes and what else Overture Maps lacks come off the base map as well, in the area "far", see small().
 One house a line: r, h, c, e, g, ro as in buildings.json, k the colour of the roof, d the way the doors of a garage face, towards its street, and that of a shed against a house, away from it (0 to 7, eighths of a turn from east over north).
 A home in a row of Robertshöjd or Sörensens gata has t, its place in the row from left to right seen from its front, and d for the way that front looks, see homes().
-A garage west of x -4500 has `way` instead of d: degrees from east over north, without a look of its own, see garage_fronts.py.
+A garage in a place of western_villas.py has `way` instead of d: degrees from east over north, without a look of its own, see garage_fronts.py and gates() in far_drives.py.
 """
 import json, pathlib, sys
 
@@ -44,6 +44,7 @@ GROUNDS = {"kviberg": {"WEST": 151600, "EAST": 153600, "SOUTH": 6400800, "MIDDLE
            "tuverows": {"WEST": 145700, "EAST": 146400, "SOUTH": 6402500, "MIDDLE": 6402800, "NORTH": 6403300}}
 LINKED = {"tuverows"}  # homes joined by flat garages, which the map has and the survey has no roof for: they stay, though smaller than LEAST
 SURVEYED = {"tuve", "tuverows"}  # villas whose outlines the map has metres beside their roofs: from_survey() of beyond_edge.py draws them anew
+ALIGNED, FITS = {"frolunda", "frolunda-north"}, 0.85  # houses that the map has in their own shape, but 1 to 2 m beside their roofs: align() moves them, if they then share that much with the roofs
 CHAIN, ONE_FLOOR = (-2920, 3880, -2640, 4000), 3.4  # m: the houses of one storey east on that hill, joined by their garages, for which the survey has one roof; and how high their eaves are at most. See chain()
 LOWEST = 18  # dm: a garage or shed on the slope there, whose eaves are lower than that above the middle of its ground, is drawn that high
 # Backa north of what backa_far.py lists: Sägengatan, Litteraturtorget, the church and the north of Backa Röd (T72), all of it off the height grid
@@ -51,10 +52,10 @@ AREAS["sagengatan"] = (0, 3950, 1003, 4500)
 GROUNDS["sagengatan"] = {"WEST": 147700, "EAST": 149200, "SOUTH": 6402350, "MIDDLE": 6402850, "NORTH": 6403400}
 AREAS["backatop"] = (0, 4500, 1003, 5150)  # and what is left of Backa north of that: the houses round its centre, slabs, villas in the north-west (T72)
 GROUNDS["backatop"] = {"WEST": 147700, "EAST": 149200, "SOUTH": 6402900, "MIDDLE": 6403450, "NORTH": 6404100}
-# Between the hospital and the railway: the villas of Sävenäs, and those of Partille beyond the edge of the city, where neither the base map nor the photo reaches (T56)
+# Between the hospital and the railway: the villas of Sävenäs, and those of Partille beyond the edge of the city, which since then come from far/savedalen-west.json, see HANDED_OVER (T56)
 AREAS["savenas"] = (4640, 1910, 5800, 2560)
 AREAS["savenaswest"] = (4500, 1910, 4640, 2560)
-# North of the railway: the works round the city's plant for waste, and Utby up to where the hills of outskirts.js have houses; in the south-east Partille again (T56)
+# North of the railway: the works round the city's plant for waste, and Utby up to where the hills of outskirts.js have houses; in the south-east works in Partille, where neither the base map nor the photo of 2025 reaches (T56)
 AREAS["utby"] = (4500, 2560, 5800, 3330)
 GROUNDS["utby"] = {"WEST": 152300, "EAST": 154100, "SOUTH": 6401000, "MIDDLE": 6401600, "NORTH": 6402200}
 LIKE = {"savenas", "utby"}  # where a villa that nobody measured gets the height of a measured one of the same area, by its place: the usual guess is 7 to 8 m, theirs are 2.9 to 6.8
@@ -177,7 +178,7 @@ DRIVEN = {"residential", "living_street", "service", "unclassified", "tertiary",
 ARCADES = {(5316.6, -960.2): (0.44, -0.9, 4.6), (5331.5, -927.7): (-0.43, 0.9, 4)}  # x, z: (east, north) and m, how far the wall of the shops at Spåntorget stands behind the edge of their roofs, on that side
 KINDS = {(-4483.8, 6612.1): {"c": "carport"},  # the roof over the pumps at Grevegårdsvägen, on posts
          **dict.fromkeys([(-2896.5, -3922), (-3154.5, -3902)], {"c": "garage", "g": 1, "d": 6}), **dict.fromkeys([(-2817.8, -3854.5), (-2664.8, -3824)], {"c": "shed", "g": 1}),  # the four in Tuve, see ADDED
-         **dict.fromkeys([(-4396.6, 6256.6), (-4394.1, 6234.9), (-4403.1, 6253.9), (-4362.8, 6620.1), (-4330.9, 6706.8), (-4356.5, 6636.7), (-4326.3, 6722.1), (-4367.4, 6651.3)], {"c": "shed"}), (-4107.4, 6280.8): {"c": "kiosk"},  # bicycles, bins and a kiosk in Tynnered
+         **dict.fromkeys([(-4396.6, 6256.6), (-4394.1, 6234.9), (-4403.1, 6253.9), (-4362.6, 6619.9), (-4331.0, 6705.3), (-4356.5, 6636.7), (-4326.3, 6722.1), (-4367.4, 6651.3)], {"c": "shed"}), (-4107.4, 6280.8): {"c": "kiosk"},  # bicycles, bins and a kiosk in Tynnered
          (4827.4, -877.9): {"c": "garages", "g": 1}, (5099.3, -844.45): {"c": "apartments"},
          **dict.fromkeys([(4736.4, -834.4), (4738.6, -836.65), (4703, -840.5), (4705.55, -835.7)], {"c": "apartments"})}  # x, z: what a house is, where the map has no word for it: the row behind the shops at Stabbetorget, the long house at Trätorget, the two south of Stabbetorget
 KINDS |= {(117.2, -4365): {"c": "school"}, (861.05, -4107.4): {"c": "church"},
@@ -289,6 +290,22 @@ def across(b, shapes, corners, tree):
             ring = shapely.geometry.polygon.orient(p.simplify(0.2)).exterior.coords[:-1]
             out.append({**b, "r": [[round(v * 10) for xy in ring for v in xy[:2]]], "low": float(np.mean([eaves.interpolate(eaves.project(shapely.Point(c[:2]))).z for c in ring]))})
     return out
+
+
+def align(found, shapes, tree):
+    """Moves each house to where its outline fits the roofs of the survey best (T70)."""
+    for b in found:
+        house = edge.outline(b)
+        roof = shapely.union_all([shapes[k] for k in tree.query(house, "intersects") if shapes[k].intersection(house).area > 0.3 * min(shapes[k].area, house.area)])
+        fit = lambda to: (g := shapely.affinity.translate(house, *to)).intersection(roof).area / g.union(roof).area
+        best, step = (0.0, 0.0), 1.0
+        while step > 0.1:
+            to = max(((best[0] + i * step, best[1] + j * step) for i in (0, -1, 1) for j in (0, -1, 1)), key=fit)  # the first of equals: where it is
+            if to == best:
+                step /= 2
+            best = to
+        if fit(best) > max(FITS, fit((0, 0)) + 0.02):
+            b["r"] = [[v + round(best[i % 2] * 10) for i, v in enumerate(ring)] for ring in b["r"]]
 
 
 def chain(mapped, shapes, survey, streets):
@@ -438,6 +455,8 @@ def read(raw, survey, name, area):
         drawn += joined
         mapped = edge.from_survey(others, area, survey, False, joined)
     found = drawn + [p for b in mapped if edge.outline(b).area >= (COTTAGE if b.get("c") == "allotment_house" else LEAST) and there(b) for p in lean(b, shapes, corners, tree) or across(b, shapes, corners, tree) or parts(b, shapes, corners, tree) for p in homes(p)] + links
+    if name in ALIGNED:
+        align(found, shapes, tree)
     for i, h in heights.measure(found, survey).items():
         found[i].update(h=round(h * 10), e=1)
         found[i].pop("g", None)
@@ -513,6 +532,10 @@ def read(raw, survey, name, area):
     return [arcade({**b, **KINDS.get(named(b, KINDS), {})}) for b in found]
 
 
+# The villas of Partille west of x 5800, which western_villas.py makes off the photo of 2021. Another place that takes ground from AREAS must be added here, or its houses stand there twice.
+HANDED_OVER = [(x0, -z1, x1, -z0) for x0, z0, x1, z1 in json.loads((far_layers.HERE / "far" / "savedalen-west.json").read_text(encoding="utf-8"))["boxes"]]
+
+
 def main(raw, data, only=None):
     def survey(name):
         return raw / (f"city-{name}" if name in GROUNDS else "city-far")
@@ -529,7 +552,7 @@ def main(raw, data, only=None):
         else:
             found = [b for name, area in AREAS.items() for b in read(raw, survey(name), name, area)]
         lists_have = {str(b["r"]) for b in far_layers.listed()}
-        far_layers.write_areas([b for b in found if str(b["r"]) not in lists_have])
+        far_layers.write_areas([b for b in found if str(b["r"]) not in lists_have and not any(within(b, box) for box in HANDED_OVER)])
     found = far_layers.main(data)
     print(f"{len(found)} houses, {sum('e' in b for b in found)} measured, {sum('k' in b for b in found)} roofs")
 

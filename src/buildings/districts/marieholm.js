@@ -21,6 +21,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('marieholm', [
   [3085.6, -3706.7, { style: CHURCH, plain: 1, walls: ['#cfc6b0'], roof: 'flat', felt: '#7f716e', cap: '#7fae9c', noPlant: 1, stack: 0, works: [{ at: [3071.2, -3708.6, 3082.2, -3691.8, 3092, -3698.2, 3081, -3715], skin: 'verdigris', walls: 0.12 }, { at: [3074.2, -3708, 3082.6, -3695.2, 3087.6, -3698.4, 3079.2, -3711.2], skin: 'verdigris', walls: 0.3, rise: 3, hip: [0.15, 0] }] }],
   [3067.6, -3726.2, { style: CHURCH, plain: 1, walls: ['#cfc6b0'], roof: 'flat', felt: '#7f716e', cap: '#7fae9c', noPlant: 1, stack: 0 }, 52, 1],
   [2382.2, -3780.4, home('#c8b48c', '#a8644c')],
+  [2007.8, -3482.1, works('#b4b5af', '#9a9d9a')], [2003.9, -3468.1, works('#b4b5af', '#8b8e8c')], [2061.7, -3566.6, works('#9aa3a6', '#7a868e')], [2064.9, -3558.8, works('#9aa3a6', '#808a90')], // by the quays
   [2178.2, -3788.8, works('#c4c7c5', '#7c868c', { works: [{ at: [2178, -3800.6, 2203.6, -3793, 2196.4, -3767, 2171, -3774.4], skin: 'light', walls: 0.2 }] })],
   [2422.8, -3805.6, works('#b4b7b4', '#4b545b', { works: [{ at: [2410, -3818.6, 2442, -3807, 2438, -3798, 2405.6, -3808.8], skin: 'light', walls: 0.15 }] })],
   [2197.1, -3849.3, works('#8d979e', '#59646e', { works: [{ at: [2165.4, -3890.4, 2243.6, -3867.4, 2227.4, -3810, 2150.6, -3832.4], skin: ['slate', 'dark'], walls: 0.1, rise: 2, rows: 3 }] })],
