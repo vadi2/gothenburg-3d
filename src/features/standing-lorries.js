@@ -7,6 +7,7 @@ import { NORTHERN_BUSES } from '../traffic/bus-depots-north.js';
 import * as DEPOTS from '../traffic/depots.js';
 import { LORRIES as CRANE_LORRIES, VANS as CRANE_VANS } from '../yards/brunnsbo-crane-yard.js';
 import { far, YARD } from '../yards/far.js';
+import * as RAILWAY from '../yards/railway-works-north.js';
 import { COUPLED } from './cars/trailer.js';
 
 const WHITE = '#e2e3e1', GREY = '#8f9598', YELLOW = '#d3a62c', SAND = '#cfc6b2', RED = '#8e1b1f', BLUE = '#1f3f6e', GREEN = '#24443f';
@@ -42,6 +43,7 @@ export default {
       const groups = [
         ...LORRIES.map((at) => lorry(at, ASPHALT)), ...TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4], { asphalt: ASPHALT })]),
         ...DEPOTS.LORRIES.map((at) => lorry(at)), ...DEPOTS.TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4])]), ...DEPOTS.BUSES.map((at) => [stand('bus', at, 0, at[4])]),
+        ...RAILWAY.LORRIES.map((at) => lorry(at)), ...RAILWAY.TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4])]), ...RAILWAY.BUSES.map((at) => [stand('bus', at, 0, at[4])]),
         ...CRANE_LORRIES.map((at) => [{ ...stand('lorry', at, 0, at[4]), always: true }]), ...CRANE_VANS.map((at, i) => [{ ...stand('van', at, 0, at[4]), looks: noName(i) }]),
         ...far('LORRIES').map((at) => lorry(at, YARD)), ...far('TRAILERS').map((at) => [stand('trailerAlone', at, 0, at[4], { asphalt: YARD })]),
         ...NORTHERN_BUSES.map((at) => [stand('bus', at, 0, at[4], { asphalt: YARD })]),
