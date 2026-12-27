@@ -4,6 +4,7 @@ Usage: python3 -I pipeline/ways_to_houses.py RAW_DIR public/data <place>   after
 Reads pipeline/far/<place>.json and <place>-houses.json; writes `doors` (x, z, ... m) into the houses, and src/yards/far/<place>.js. What is added by hand goes into a file beside it, src/yards/far/<place>-....js.
 "about" in <place>.json names the place in the head of that file. "streets": 1 lays the small streets too, where the game has none (outskirts.bin ends with them at x 5830: LIVED in build_outskirts.py). "nodrive": [[x, z], ...] there: houses that get no drive of their own.
 "fronts": [[x, z, way], ...]: flats whose doors are in the wall that looks that way, degrees from east over north; without it the longest one toward the street.
+"nopath": [[x, z], ...]: flats that get no path from their doors, where it would lead across a roundabout.
 "yards": [[[x, z], ...], ...]: more ground of asphalt, traced off the photo; it need not keep clear of the houses.
 "courts": [[x0, z0, x1, z1], ...]: the pitches and playgrounds there are drawn by hand, not from the map.
 "leave": [[x0, z0, x1, z1], ...]: grounds that are drawn by hand, where nothing is laid and no door is given.
@@ -26,7 +27,7 @@ FULL, LEAN = 5.6, 2.4  # m: the widest and the narrowest drive before a gate
 OWN_GARAGE = 14  # m: a garage as near as that is the house's
 BEFORE = 5  # m: as much is free before a gate
 ROW_HOME = 6.5  # m: how wide a home in a row is, with a door each
-SPOT = 6  # m: "nodrive" means the house within that
+SPOT = 6  # m: "nodrive" and "nopath" mean the house within that
 VOID = [END, -10000, 10000, 10000]  # x0, z0, x1, z1, m: beyond the last ground there is nothing to pave
 
 
@@ -54,6 +55,11 @@ def gate_of(shape, way):
     """The wall that looks where `way` says, degrees from east over north."""
     a = math.radians(way)
     return max(mapped.walls(shape), key=lambda w: w[1] @ (math.cos(a), math.sin(a)) + min(w[2], 3) * 0.1)
+
+
+def said(place, key, middle):
+    """Whether the house there is in the list `key` of <place>.json."""
+    return any(math.dist(q, (middle.x, -middle.y)) < SPOT for q in place.own.get(key, []))
 
 
 def lay_out(place):
@@ -93,7 +99,7 @@ def lay_out(place):
             for i in range(many):
                 door = front[3] + (front[4] - front[3]) * (i + 0.5) / many
                 b["doors"] += spot(door)
-                if laid := place.laid(door, front[1], *near, mapped.PATH + 0.4, solid):
+                if not said(place, "nopath", middle) and (laid := place.laid(door, front[1], *near, mapped.PATH + 0.4, solid)):
                     paths.append((laid[1], 1))
         elif b["c"] in VILLA:
             tries = [(w, w[3] + (w[4] - w[3]) * lot.uniform(0.3, 0.7)) for w in sides[:3] if w is sides[0] or toward(w) > 0.1]
@@ -106,7 +112,7 @@ def lay_out(place):
             back = min(sides, key=lambda w: float(w[1] @ front[1]) - min(w[2], 6) * 0.02)
             if back[1] @ front[1] < -0.7:
                 b["doors"] += spot(back[3] + (back[4] - back[3]) * lot.uniform(0.35, 0.65))
-            if any(p.distance(shape) < OWN_GARAGE for p in garages) or any(math.dist(q, (middle.x, -middle.y)) < SPOT for q in place.own.get("nodrive", [])):
+            if any(p.distance(shape) < OWN_GARAGE for p in garages) or said(place, "nodrive", middle):
                 continue
             along = (front[4] - front[3]) / front[2]
             for end, side in sorted(((front[3], -1), (front[4], 1)), key=lambda _: lot.random()):

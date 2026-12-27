@@ -1,8 +1,11 @@
 {
  "about": "Sävedalen in Partille, between the lines z -1500 and -1000: Vallhamra torg, Ljungkullen, Fröjas backe and villas (T67)",
  "year": 2021,
+ "photos": [2015, 2017, 2019, 2021], "walls": 0.8, "slabs": "photo",
   "toned": 1,
  "unsurveyed": 1,
+ "asphalt": [[6032.2, -1078.9], [6035.1, -1498.2]],
+ "bare": [[6151.9, -1062.3], [6160.3, -1021.0], [6158.2, -1138.5], [6112.6, -1095.0], [6119.9, -1035.2], [6147.4, -1141.1], [6100.9, -1079.5]],
  "streets": 1,
  "boxes": [[5800, -1499.5, 6364, -1000]],
  "yards": [

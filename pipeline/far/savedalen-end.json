@@ -1,8 +1,11 @@
 {
  "about": "Sävedalen in Partille, south of the line z -1000: villas, and flats round a court under glass (T67)",
  "year": 2021,
+ "photos": [2015, 2017, 2019, 2021], "walls": 0.8, "slabs": "photo",
   "toned": 1,
  "unsurveyed": 1,
+ "asphalt": [[5861.6, -649.1], [5853.6, -988.9], [6078.8, -511.9], [6040.0, -530.2], [6108.7, -991.8], [6114.9, -494.3], [6128.8, -512.5], [6130.8, -904.0], [6147.9, -853.2]],
+ "bare": [[6055.3, -853.6], [6153.6, -954.8]],
  "streets": 1,
  "boxes": [[5800, -1000, 6364, -400]],
  "seen": [

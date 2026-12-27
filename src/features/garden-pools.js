@@ -63,13 +63,7 @@ export default {
       const outline = s.round ? rim(s, 0.12) : s.ring ? wider(s.ring, s.deck[0]) : [[s.half[0] + s.deck[0], s.half[1] + s.deck[2]], [s.half[0] + s.deck[0], -s.half[1] - s.deck[3]], [-s.half[0] - s.deck[1], -s.half[1] - s.deck[3]], [-s.half[0] - s.deck[1], s.half[1] + s.deck[2]]];
       const ring = Float64Array.from(outline.flatMap(([u, v]) => place(s, u, v)));
       ctx.addCollider(ring, 'pool', w);
-      s.y = -Infinity;
-      let low = Infinity;
-      for (let i = 0; i < ring.length; i += 2) { const h = ctx.heightAt(ring[i], ring[i + 1]); s.y = Math.max(s.y, h); low = Math.min(low, h); }
-      for (let u = -1; u <= 1; u += 0.25) for (let v = -1; v <= 1; v += 0.25) { // a hump under the water would come up through it
-        if (!s.round || Math.hypot(u, v) <= 1) s.y = Math.max(s.y, ctx.heightAt(...place(s, u * s.half[0], v * s.half[1])));
-      }
-      s.foot = Math.min(-0.4, low - s.y - 0.1); // on a slope the side of the deck goes down to the lawn
+      s.edge = ring;
       pools.push(s);
     }
     ctx.gardenPools = pools;
@@ -78,7 +72,18 @@ export default {
     const time = { value: 0 }, solid = boardLook(ctx, new THREE.MeshLambertMaterial({ name: 'garden pool', vertexColors: true })), wet = poolWaterMaterial(THREE, time);
     for (const m of [solid, wet]) ctx.prepare(likeMesh(m));
     ctx.sky?.onChange?.((sky) => solid.color.setScalar(sky.rain ? 0.72 : 1));
+    /** How high it stands: asked for when it is built, for beyond the height grid the ground is not there yet while the features start. */
+    const stand = (s) => {
+      s.y = -Infinity;
+      let low = Infinity;
+      for (let i = 0; i < s.edge.length; i += 2) { const h = ctx.heightAt(s.edge[i], s.edge[i + 1]); s.y = Math.max(s.y, h); low = Math.min(low, h); }
+      for (let u = -1; u <= 1; u += 0.25) for (let v = -1; v <= 1; v += 0.25) { // a hump under the water would come up through it
+        if (!s.round || Math.hypot(u, v) <= 1) s.y = Math.max(s.y, ctx.heightAt(...place(s, u * s.half[0], v * s.half[1])));
+      }
+      s.foot = Math.min(-0.4, low - s.y - 0.1); // on a slope the side of the deck goes down to the lawn
+    };
     const build = (s) => {
+      stand(s);
       const { geometry, water: y } = poolModel(THREE, s), group = new THREE.Group();
       group.name = 'garden-pool';
       group.position.set(s.x, s.y, s.z);
