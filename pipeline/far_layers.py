@@ -89,6 +89,14 @@ def put(path, text):
         print(f"{path.name}: {len(text) / 1e6:.2f} MB")
 
 
+def pools(data):
+    """The swimming pools of water.json with 0.6 m around, in m, y to the north: nothing is paved there. Needs shapely, unlike the rest."""
+    import numpy as np
+    import shapely
+    rings = [w["r"] for w in json.loads((pathlib.Path(data) / "water.json").read_text())["water"] if w["c"] == "swimming_pool"]
+    return shapely.union_all([shapely.Polygon(np.reshape(r[0], (-1, 2)) / 10) for r in rings]).buffer(0.6)
+
+
 def main(data="public/data", trees=True):
     """trees=False: for far_trees.py, which is about to write them again."""
     data = pathlib.Path(data)

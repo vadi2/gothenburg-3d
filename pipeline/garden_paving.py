@@ -65,9 +65,10 @@ def read(raw, i, j):
     for year in YEARS:
         a = ndimage.gaussian_filter(photo(raw, year, i, j), (1.2, 1.2, 0))
         m = a.mean(2)
-        lit = m > SHADE * np.median(m)
+        blank = m > 0.998  # there the photo ends
+        lit = ~blank & (m > SHADE * np.median(m[~blank] if (~blank).any() else m))
         r, g, b = np.moveaxis(a, 2, 0)
-        for values, v in ((green, (g - (r + b) / 2) / np.maximum(m, 0.05)), (brown, (r - b) / np.maximum(m, 0.05)), (light, m / np.median(m[lit]))):
+        for values, v in ((green, (g - (r + b) / 2) / np.maximum(m, 0.05)), (brown, (r - b) / np.maximum(m, 0.05)), (light, m / np.median(m[lit] if lit.any() else m))):
             values.append(np.where(lit, v, np.nan))
     many = np.sum(np.isfinite(green), 0)
     pick = lambda v, n: np.take_along_axis(np.sort(np.array(v, np.float32), 0), np.maximum(n, 0)[None], 0)[0]  # nan sorts last

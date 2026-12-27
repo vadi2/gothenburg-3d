@@ -328,6 +328,7 @@ async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0
   return t;
 }
 
+const KEEP_OFF = new Set(['building', 'pool']); // no garden tree grows out of these
 /** Fills up the woods, and gardens with small trees. In each cell in random order, so that any first part of them is a fair sample. */
 async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, out, beside, groundAt, kept, gap, pause) {
   const chance = rng(4711), more = rng(1864), { spacing } = TREES[ctx.quality], [[, closest]] = spacing;
@@ -337,7 +338,7 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     const spruce = wood && random() < (evergreens ?? 0.38 + grove * 0.5), tall = (wood ? (spruce ? 15 : 13) : GARDEN) * (0.7 + 0.6 * random());
     const tree = [x, z, wide * (wood ? FULL : 1) * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28];
     if (!wanted || inReal(x, z) || onStreet(ctx, x, z)) return; // trees.js plants the real ones there. After the last random(), as below: new houses or streets move no tree elsewhere
-    if (amongCars(ctx, x, z) || ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building')) return; // houses of the city stand out here too
+    if (amongCars(ctx, x, z) || ROUND.some(([i, j]) => KEEP_OFF.has(ctx.blockedAt(x + i, z + j)?.kind))) return; // houses of the city stand out here too
     const real = beside(x, z); // one can ride into it: not on the last metres of the city's roads, nor in its water
     if (real && (byRoad(ctx, x, z) || ctx.blockedAt(x, z)?.kind === 'water')) return;
     if (!ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)) { if (real) ctx.edgeTrees.push([...tree, groundAt(x, z)]); else cellAt(x, z)[spruce ? 'spruce' : 'broad'].push(tree); } // far-yards.js, the tracks, car parks and what outskirts-clear.js lists.

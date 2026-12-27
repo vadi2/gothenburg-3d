@@ -1,9 +1,9 @@
 """Drives, forecourts and patios round the homes of a place beyond the height grid (pipeline/far/<place>.json), read off five of the city's aerial photos by garden_paving.py: src/yards/far/<place>-paving.js, which far-yards.js lays on the ground there (T56).
 
 Usage: python3 -I pipeline/far_paving.py RAW_DIR DATA_DIR PLACE [PLACE ...]    (after far_houses.py and far_hedges.py; needs what garden_paving.py needs; the photos go to RAW_DIR/orto-<year>, some 25 MB for a square kilometre; a minute or two)
-Source: Ortofoto 2017 to 2025 by Göteborgs Stad, CC0: nothing beyond the city's limits.
+Source: Ortofoto 2017 to 2025 by Göteborgs Stad, CC0: nothing beyond the city's limits, but for "photos".
 garden-paving.json is not for this: garden-paving.js lays it on the height grid, which ends there. Asphalt becomes YARDS, slabs PAVED; which of the two is a guess from the tone and the size. Look at the result over the photo: worn lawn, rock and bare earth can be in it. A spot in pipeline/far/<place>.json, "bare": [[x, z], ...], takes a piece out.
-Five more keys there, all optional: "drives": [[x0, z0, x1, z1], ...], where to look, if not in all "boxes" (works have yards traced by hand); "asphalt": [[x, z], ...], a spot in a piece that is asphalt, though its tone says slabs; "street" and "slabs": other values for STREET and SLABS; "slabs": "photo": each piece in a tone of its own, tones(); "unpaved": [[[x, z], ...], ...], outlines where nothing is paved, though the photos look like it: worn ground under trees.
+Seven more keys there, all optional: "drives": [[x0, z0, x1, z1], ...], where to look, if not in all "boxes" (works have yards traced by hand); "asphalt": [[x, z], ...], a spot in a piece that is asphalt, though its tone says slabs; "street" and "slabs": other values for STREET and SLABS; "slabs": "photo": each piece in a tone of its own, tones(); "photos": [year, ...], which photos to read, where those of 2023 and 2025 are blank (in Partille 2015, 2017, 2019 and 2021 are there), and "walls": m round a house that stay out, where the roofs lean out of their outlines in them; "unpaved": [[[x, z], ...], ...], outlines where nothing is paved, though the photos look like it: worn ground under trees.
 """
 import json, math, pathlib, subprocess, sys, tempfile
 
@@ -20,6 +20,7 @@ from western_villas import PER_M, YEAR, Photo
 
 SHADE = 95  # of 255: what the photo shows darker lies in the shade
 SLABS, STREET = "#8b867e", 250  # their colour; m2: a piece larger than this is a lane or a yard for all, of asphalt
+YEARS, WALLS = garden_paving.YEARS, garden_paving.HOUSE
 HEDGE = 0.6  # m: half as wide as one
 
 
@@ -89,10 +90,11 @@ def main(raw, data, *places):
     far_layers.main(data)
     for place in places:
         asked = json.loads((HERE / "far" / f"{place}.json").read_text())
-        there_already = shapely.transform(shapely.union_all([laid(place), laid("../far-yards-plan", [""]), *map(shapely.Polygon, asked.get("unpaved", []))]), lambda q: q * [1, -1])
+        there_already = shapely.transform(shapely.union_all([laid(place), laid("../far-yards-plan", [""]), *map(shapely.Polygon, asked.get("unpaved", []))]), lambda q: q * [1, -1]) | far_layers.pools(data)
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in asked.get("drives", asked["boxes"])])
         garden_paving.outlines = lambda: {place: area}
         garden_paving.DISTRICTS, garden_paving.PART, garden_paving.BARE = [place], {}, asked.get("bare") or [(0, 0)]
+        garden_paving.YEARS, garden_paving.HOUSE = asked.get("photos", YEARS), asked.get("walls", WALLS)
         with tempfile.TemporaryDirectory() as folder:  # the same layers, for a file of its own
             there = pathlib.Path(folder)
             for name in ("roads.json", "car-parks.json", "landuse.json", "rocks.json", "trees.json", "far-trees.txt", "outskirts.bin", "buildings.json"):
@@ -116,7 +118,8 @@ def main(raw, data, *places):
         colours = tones(slabs, Photo(raw / "west", asked.get("year", YEAR))) if colour == "photo" and slabs else [colour] * len(slabs)
         lists = {"YARDS": [[ring(c) for c in (p.exterior, *p.interiors)] for p in asphalt], "PAVED": [[k, ring(q.exterior)] for p, k in zip(slabs, colours) for q in whole(p)]}
         lists = [f"export const {name} = [\n" + "".join(f"  {json.dumps(row, separators=(',', ':')).replace('.0,', ',').replace('.0]', ']')},\n" for row in rows) + "];\n" for name, rows in lists.items()]
-        head = f"// Drives and patios of {place}, read off the city's aerial photos of 2017 to 2025 (CC0) by pipeline/far_paving.py, which writes this file: asphalt, then slabs. m, x east and z south.\n"
+        years = "2017 to 2025" if "photos" not in asked else f"{', '.join(map(str, asked['photos'][:-1]))} and {asked['photos'][-1]}"
+        head = f"// Drives and patios of {place}, read off the city's aerial photos of {years} (CC0) by pipeline/far_paving.py, which writes this file: asphalt, then slabs. m, x east and z south.\n"
         (HERE.parent / "src/yards/far" / f"{place}-paving.js").write_text(head + "".join(lists))
 
 
