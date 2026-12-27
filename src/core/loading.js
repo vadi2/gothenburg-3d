@@ -10,7 +10,7 @@
 // has moved for STILL the game starts with what there is and says in the console what it stopped waiting for.
 const SILENT = 30_000;   // ms without a byte: this download is given up
 const STILL = 60_000;    // ms in which nothing at all moved; a worker may be busy for long on a slow machine
-const MOST = 800_000;    // ms for one settling, however busy it is: only against something that never gets done. A slow machine with much else to do has taken 480 s, and lost its yards at 400
+const MOST = 700_000;    // ms for one settling, however busy it is: only against something that never gets done. A slow machine with much else to do has taken 480 s, and lost its yards at 400
 const SLICE = 50;        // ms of work between two breaths, so that the bar can move
 const CALM = 20;         // rounds in a row in which nothing happened
 const TIDY = 3000;       // ms at most for the browser to clear up what loading left behind: 600 as a rule, 2500 if it takes three rounds (below)

@@ -72,7 +72,7 @@ export const hurry = (page, on) => page.evaluate((fast) => {
 }, on);
 
 /** After page.goto: waits until the city is finished. The limit is only for a game that hangs, after it would have
- *  given up itself (MOST in src/core/loading.js) and before run-all.mjs stops the test: how long the city takes depends on the machine and on what runs beside it. It says how far the loading screen was. */
+ *  given up itself (MOST in src/core/loading.js, which begins once the features are built) and before run-all.mjs stops the test: how long the city takes depends on the machine and on what runs beside it. It says how far the loading screen was. */
 export const gameReady = async (page, options = {}) => {
   try { await page.waitForFunction(() => window.__game?.ready, null, { timeout: 900_000, ...options }); } catch (e) {
     const seen = await Promise.race([page.evaluate(() => `${document.querySelector('#loading-msg')?.textContent}, ${document.querySelector('#loading .bar')?.ariaValueNow}%`).catch(() => 'nothing'), new Promise((r) => { setTimeout(r, 5000, 'no answer'); })]);
