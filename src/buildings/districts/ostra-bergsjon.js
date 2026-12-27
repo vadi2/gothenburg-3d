@@ -30,7 +30,12 @@ const { LOOKS: OWN, named: HOUSES } = nameLooks('bergsjonSlab', [
   [5924.9, -5082.2, slab('#ddd6c6', '#c58a4a')], [5849.6, -4991.6, slab('#ddd6c6', '#c58a4a')], [5886.6, -5014.9, slab('#ddd6c6', '#c58a4a')],
   [5815.6, -4921.2, slab('#e3e0d6', '#7d98a6')], [5865.4, -4852.1, slab('#e3e0d6', '#7d98a6')], [5909.2, -4827.7, slab('#e3e0d6', '#7d98a6')],
 ]);
-Object.assign(LOOKS, OWN);
+/** The school south of the schoolyard: a flat white house whose lower wing has two storeys, and a brick one under gables. Their shadows on the photo of 2025 give the heights and slopes; what the walls are is a guess. */
+const flat = { style: LAMELLA, walls: ['#dcd8cc'], roof: 'flat', felt: '#5d6a73', cap: '#c9c9c4', noPlant: 1, stack: 0 };
+const gabled = { style: LAMELLA, walls: ['#9c5a43'], brick: 1, roof: 'gabled', pitch: 0.6, tiles: 1, felt: '#565d63', stack: 0, lights: 0 };
+const { LOOKS: SCHOOL, named: WINGS } = nameLooks('bergsjonSchool', [[5959.9, -4862.3, flat], [5974.5, -4851.4, flat], [5958.1, -4799.4, gabled], [5961.1, -4777.9, gabled], [5974.1, -4788.9, gabled], [5977.9, -4801.5, gabled]]);
+HOUSES.push(...WINGS);
+Object.assign(LOOKS, OWN, SCHOOL);
 for (const [to, wide] of [[100, 6.8], [-158, 6.1], [-136, 6.1]]) LOOKS[`bergsjonRow${to}`] = rowHome(to, wide, '#e6e0d2', // the three rows in the south-east under orange tiles: two storeys, balconies over the gardens
   [{ door: '#5b4a3c', u: 0.8, w: 0.95, glass: 1 }, { porch: '#e2e0d8', u: 0.5, w: 1.8, y: 2.5, deep: 1 }, pane(2, 3.8, 1.5, [1, 2.2]), pane(2, 0.8, 1.3, [3.6, 4.7]), pane(2, 4, 1.3, [3.6, 4.7])],
   [{ door: WHITE, u: 0.8, w: 0.95, glass: 1 }, pane(3, 1.9, 2.5, [0.6, 2.2]), { balcony: WHITE, u: 1, w: 3.6, y: 2.7, deep: 1.3 }, pane(3, 1.2, 2.2, [2.9, 4.7]), pane(2, 4.6, 1.4, [3.6, 4.7])], { pitch: 0.3 });

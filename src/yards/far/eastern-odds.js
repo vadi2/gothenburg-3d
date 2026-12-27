@@ -17,3 +17,4 @@ export const LINES = [[BED, disc(4622.6, -769.9, 1.4)], [BED, disc(4594.1, -815.
 /** The goals stand 2 m inside the fence, at the short ends. */
 export const BLOCKS = [...fence(PITCH, 3), ...goals([, , [[4912.0, -844.2], [4935.4, -858.6], [4921.5, -828.6]]])];
 export const HEDGES = [[[5669.5, -1161], [5677.6, -1155.4], [5672.5, -1147]], [[5662.5, -1147.5], [5668, -1145.5], [5670.6, -1149]]];
+export const GONE = [[5670, -1151, 4]]; // a plain box in the garden inside that hedge: lawn on the photo
