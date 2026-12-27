@@ -1,6 +1,7 @@
 // Where the water is and how far off its shore. No three.js or ctx here: the build runs this too.
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { E6 } from '../core/beyond-edge.js';
 import { isLow } from '../core/low-water.js';
 
 export function buildShore(water, extent, ground) {
@@ -39,8 +40,9 @@ export function buildShore(water, extent, ground) {
     return any;
   }
 
-  // Real shoreline only: not the seams between adjoining water polygons. What lies beyond the edge of the map is kept apart.
-  const [minx, miny, maxx, maxy] = extent;
+  // Real shoreline only: not the seams between adjoining water polygons. What lies beyond the edge of the map is kept apart,
+  // but for Mölndalsån where the city's streets go on over it.
+  const [minx, miny, maxx, maxy] = extent, [x0, z0, x1, z1] = E6, south = Math.max(-miny, z1);
   const edges = [], beyond = [], grid = new Grid(30);
   for (const p of polys) for (const r of p.rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
     const dx = r[i] - r[j], dz = r[i + 1] - r[j + 1], l = Math.hypot(dx, dz);
@@ -49,7 +51,7 @@ export function buildShore(water, extent, ground) {
     for (let k = 0; k < n; k++) {
       const ax = r[j] + (dx * k) / n, az = r[j + 1] + (dz * k) / n, bx = r[j] + (dx * (k + 1)) / n, bz = r[j + 1] + (dz * (k + 1)) / n;
       const mx = (ax + bx) / 2, mz = (az + bz) / 2;
-      const outside = mx < minx + 1.5 || mx > maxx - 1.5 || -mz < miny + 1.5 || -mz > maxy - 1.5;
+      const outside = mx < minx + 1.5 || mx > maxx - 1.5 || (-mz < miny + 1.5 && !(mx > x0 && mx < x1 && mz > z0 - 2 && mz < z1)) || -mz > maxy - 1.5;
       let nx = -dz / l, nz = dx / l; // towards land
       const wa = inWater(mx + nx * 0.4, mz + nz * 0.4), wb = inWater(mx - nx * 0.4, mz - nz * 0.4);
       if (wa === wb) continue;
@@ -61,7 +63,7 @@ export function buildShore(water, extent, ground) {
     }
   }
   // Coarse memo (one cell per shore grid cell) so that the city's 36,000 segments are sorted out cheaply.
-  const CELL = grid.cell, W = Math.ceil((maxx - minx) / CELL) + 3, H = Math.ceil((maxy - miny) / CELL) + 3;
+  const CELL = grid.cell, W = Math.ceil((maxx - minx) / CELL) + 3, H = Math.ceil((maxy + south) / CELL) + 3;
   const ox = Math.floor(minx / CELL) - 1, oz = Math.floor(-maxy / CELL) - 1, memo = new Uint8Array(W * H);
   /** False only where there is certainly no water: no shore in this cell and its centre is dry. */
   const maybeWater = (x, z) => wetCell(Math.floor(x / CELL), Math.floor(z / CELL));

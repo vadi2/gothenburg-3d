@@ -296,7 +296,7 @@ export function settle(buildings) {
     if (roof.felt) b.rc = roof.felt;
     if (roof.doors) b.doors = roof.doors;
     if (roof.solar) b.solar = roof.solar;
-    if (roof.attic) b.attic = 1; // the windows in the gables, which else go with the dormers by lot
+    if (roof.attic) b.attic = 1; // windows in the gables, which a house with a look of its own else has only with dormers
     if (roof.flat) b.rs = 'flat';
     if (roof.hipped) b.rs = 'hipped';
     if (roof.flat || roof.bare) b.bare = 1;

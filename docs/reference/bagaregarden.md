@@ -8,7 +8,7 @@ Heights: eaves measured from air photos in the City of Gothenburg's base map (CC
 
 | House | Place x,z | Real |
 |---|---|---|
-| Vättlefjäll and Aleklätt, Uddevallaplatsen | 2327,-1112; 2345,-1197 | 1914–15. Ground floor of handmade red brick, dark brown upright boards, steep tiles (w). White windows, bays of two floors, broad gables towards the square, low fences and front gardens (p). The corner of Ånäsvägen and Falkgatan is of 1924 and a little different (w) |
+| Vättlefjäll and Aleklätt, Uddevallaplatsen | 2327,-1112; 2345,-1197 | 1914–15. Ground floor of handmade red brick, dark brown upright boards, steep tiles (w). White windows, bays of two floors, broad gables towards the square, low fences and front gardens (p, black and white; by 2025 lawns, railings and trees, seen in the aerial photo). The corner of Ånäsvägen and Falkgatan is of 1924 and a little different (w) |
 | Kinnekulle and Halleberg, Viloplatsen | 2597,-1135; 2671,-1162 | 1919–22. Light upright boards (p) on plaster or handmade brick, tiled gabled roofs (w). Towards Härlandavägen Halleberg has a raised middle with a pediment and pilasters on a dark brick ground floor (p) |
 | Kungälvsgatan, north side | 2395,-1351 | 1917, national romantic (w) |
 | Kungälvsgatan, south side | 2408,-1311 | 1924, bent with the street, with a pediment (w); light all the way down (p) |

@@ -11,7 +11,7 @@ const home = (walls, felt, more) => ({ style: LAMELLA, walls: [].concat(walls), 
 const brick = (felt, more) => home(RED, felt, { brick: 1, ...more });
 const sheeted = (sheet, more) => brick(undefined, { sheet, ...more });
 /** Twelve floors under a skirt of sheet round a dark roof. */
-const tower = (sheet) => ({ style: LAMELLA, walls: RED, brick: 1, grounded: 1, skirt: [2.6, 3.4, '#4c4a4b'], sheet, stack: 0, noPlant: 1, balcony: rails('#cfd6da', { every: 2, min: 21 }) });
+export const tower = (sheet) => ({ style: LAMELLA, walls: RED, brick: 1, grounded: 1, skirt: [2.6, 3.4, '#4c4a4b'], sheet, stack: 0, noPlant: 1, balcony: rails('#cfd6da', { every: 2, min: 21 }) });
 /** The long house in fourteen parts: ribbons of windows in orange sheet to the outside, white panels and open galleries to its yards. */
 const YARDS = [[-2670, -4715], [-2690, -4715], [-2650, -4715], [-2670, -4695], [-2670, -4735], [-2640, -4745], [-2640, -4730], [-2640, -4765], [-2640, -4780], [-2640, -4795], [-2665, -4835], [-2675, -4820], [-2650, -4835], [-2680, -4812],
   [-2592, -4870], [-2592, -4840], [-2592, -4855], [-2592, -4885], [-2592, -4900], [-2607, -4870], [-2577, -4870]];
@@ -26,7 +26,7 @@ const field = (x0, z0, x1, z1, d0 = 2, d1 = 2) => {
 const SUN = { solar: { to: [0, -1] } };
 const basun = (cells) => home([CREAM, '#dccb9c'], '#c4693f', { pitch: 0.36, bend: 1, cells, balcony: rails('#d9d2bd', { to: [-0.7, -0.7] }) });
 const works = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, cap: felt, ...more });
-const garages = works('#a9a69d', '#6a7076', { noPlant: 1 });
+const garages = works('#a9a69d', '#6a7076', { style: PLAIN, noPlant: 1 }); // a gate for each car, where a hall has windows
 const boards = (wall, sheet, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'gabled', pitch: 0.25, sheet, ...more });
 const shed = { style: PLAIN, walls: ['#6f5a47'], roof: 'flat', felt: '#565c60', cap: '#4a4f50', board: 0.2, noPlant: 1 };
 
@@ -45,8 +45,10 @@ const { LOOKS, named } = nameLooks('kaveros', [
   [-2930, 4954, basun([field(-3018.5, 4886.6, -2964.9, 4916, 6), field(-2963.7, 4915, -2921.5, 4952), field(-2920.3, 4950.9, -2860.3, 5016.8, 2, 3),
     field(-2840.7, 5021, -2912.7, 4942.8, 7), field(-2913.9, 4943.7, -2957.3, 4905.7), field(-2958.4, 4906.8, -3013.3, 4876.8, 2, 6)])],
   [-2807, 5018, basun([field(-2839.6, 4989.3, -2799.3, 5028.4, 6), field(-2799.3, 5028.4, -2783.9, 5055, 3, 6), field(-2774, 5048.9, -2790.5, 5020.7, 6, 3), field(-2790.5, 5020.7, -2831.9, 4980.5, 2, 6)])],
-  // Flöjtgatan, 1953: three floors, blue balconies
-  ...all(brick('#8a5547', { balcony: rails('#5f7f9c') }), [[-2720, 4957], [-2669, 4994], [-2720, 5029], [-2700, 5155]]),
+  // Flöjtgatan, 1953: three floors, blue balconies; the pieces of pipeline/blocks/kaveros.py, with the low link between the two in the east
+  ...floors(3, [...all(brick('#94705c', { balcony: rails('#5f7f9c') }), [[-2719.5, 4931.8], [-2664.9, 4957.3], [-2679.1, 5029.5], [-2720, 5029], [-2700, 5155]]),
+    [-2741.4, 4967.5, brick('#94705c', { balcony: rails('#5f7f9c'), roof: 'gabled', hipAt: [-2742, -4994] })]]),
+  [-2668.1, 4994, brick(undefined, { roof: 'flat', tiles: 0, felt: '#7f8487', cap: '#6f7578', noPlant: 1, stack: 0 })],
   [-2876, 5137, brick('#96604b', { balcony: rails('#c9c4b4') })],
   // The care home, the youth clinic, the preschool by the church
   [-2950, 4984, home('#d9c6a0', '#a8453a', { pitch: 0.35, plain: 1 })], [-2930, 5054, home('#a9694f', '#b8593c', { brick: 1, pitch: 0.35, plain: 1 })],
@@ -54,15 +56,17 @@ const { LOOKS, named } = nameLooks('kaveros', [
   // Ruddalen: the hall over the ice oval, what stands beside it, the club houses, the old heating plant and its chimney
   [-3443, 4987, works('#c3c7c8', '#7b858b', { noPlant: 1 })], [-3391, 4934, works('#9aa0a2', '#7f888d')], [-3390, 4953, works('#9aa0a2', '#7f888d')], [-3394, 4945, garages], [-3396, 4958, garages], [-3398, 4981, works('#e4e5e2', '#dfe1df', { noPlant: 1 })],
   [-3467, 4875, works('#8f9294', '#6a747b')], [-3367, 4895, { style: LAMELLA, walls: ['#d8d5cb'], plain: 1, roof: 'flat', felt: '#d5d6d2', cap: '#c9cac6' }], [-3298, 4867, boards('#7d4a38', '#6b5a50')], [-3252, 4892, boards('#8a4a3a', '#7a5a4c')], [-3286, 4893, boards('#7d4a38', '#4b5257')], [-3272, 4906, boards('#7d4a38', '#4b5257')],
-  [-3224, 4981, works('#8c5344', '#8f979b', { brick: 1 })], [-3234, 4969, garages], [-3239, 4966, { style: PLAIN, walls: ['#9b9890'], blind: 1, gable: '#9b9890', roof: 'flat', felt: '#3a3a3a', cap: '#8a877f', noPlant: 1, shut: 1 }, 300, 1],
+  [-3224, 4981, { style: PLAIN, walls: ['#8c5344'], brick: 1, plain: 1, blind: 1, gable: '#8c5344', roof: 'flat', felt: '#8f979b', cap: '#8f979b', shop: { to: [], row: { y: 2, h: 0.6, w: 2.2, step: 4 } } }], [-3234, 4969, garages], [-3239, 4966, { style: PLAIN, walls: ['#9b9890'], blind: 1, gable: '#9b9890', roof: 'flat', felt: '#3a3a3a', cap: '#8a877f', noPlant: 1, shut: 1 }, 300, 1],
   ...all(garages, [[-2922, 4891], [-2872, 4937]]),
-  ...all(shed, [[-2984, 5003], [-2911, 5068], [-3254, 5077], [-2626, 5078], [-2512, 5092], [-2551, 5099], [-2600, 5100], [-2936, 5114], [-3322, 5153]]),
+  ...all(shed, [[-1978.1, 4991.5], [-2984, 5003], [-2911, 5068], [-3254, 5077], [-2626, 5078], [-2512, 5092], [-2551, 5099], [-2600, 5100], [-2936, 5114], [-3322, 5153]]),
   // East of the motorway
+  [-1758.7, 4940, works('#8b9094', '#646b70', { noPlant: 1 })], [-1656.6, 4942.5, boards('#6e5040', undefined, { roof: 'flat', felt: '#5a4a41' })],
   [-1639, 4902, { style: LAMELLA, walls: ['#b9bab6'], plain: 1, seed: 255, roof: 'flat', felt: '#7d8f6c', cap: '#8a949c' }], [-1656, 4981, garages], [-1610, 5001, works('#a7adb1', '#6d767d')], [-1517, 5030, works('#b9bab6', '#707a80')],
   [-1651, 5064, works('#9c6a52', '#5a6167', { brick: 1 })], [-1722, 5099, works('#c4c6c4', '#83898c')], [-1642, 5154, garages],
 ]);
 export { LOOKS };
 
+const HEAT_DOOR = [-3224, 4981, [-3204.5, 4966.1]]; // the heating plant's, in the wall to the yard, where the ground lies lowest
 const ACROSS = [[-3292, 5172], [-2700, 5155], [-2096, 5155]]; // they stand across the end of the height grid, z 5168
 
 /** Looks for Kaverös; ground floors for Flatås too. */
@@ -72,6 +76,7 @@ export function settle(buildings) {
     if (x < -40000 || x > -14000 || y > -48000 || b.mh) continue;
     const floor = houseAt(FLOORS, b.r[0]);
     if (floor) b.floor = floor[2];
+    if (houseAt([HEAT_DOOR], b.r[0])) b.doors = HEAT_DOOR[2];
     if (houseAt(ACROSS, b.r[0])) b.deep = 3;
   }
   return settleHouses(buildings, named, LOOKS);

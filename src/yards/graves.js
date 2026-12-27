@@ -3,12 +3,14 @@
 // invented, always in the same places: rows along every path and following its bends, back to back in pairs.
 // Which quarters have frames of granite round the graves is read off the aerial photo (pipeline/grave_quarters.py); each frame is invented.
 // There the rows spread from those along the paths over all the ground between them.
+// Beyond the city's streets (far-cemeteries.js) the rows themselves are read off the aerial photo, and only the stones on them are invented.
 import { doorways } from '../features/elbow-room.js';
 import { Grid } from '../core/spatial.js';
 import { barsOf, between } from '../features/elbow-room.js';
 import { STONES } from './grave-models.js';
-import { distSqToSegment, flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
-import { layersOf } from '../core/spare-time.js';
+import { distSqToSegment, flatToXZArray } from '../core/geo.js';
+import { layersOf, waiting } from '../core/spare-time.js';
+import { area, farCemeteries } from './far-cemeteries.js';
 
 const LAND = new Set(['cemetery', 'grave_yard']);
 const PAIRS = 5, PERIOD = 6.2;   // pairs of rows beside a path; m from one pair to the next, with the aisle between them
@@ -21,6 +23,7 @@ const FRAMED = { first: 0.9, period: 0.7, gap: 12 }; // m more to the first row 
 const FRAMES = [[2.3, 2.15], [2.3, 1.3], [1.6, 1.3]]; // m, long and wide: the first that has room
 const SHARE = { f: 0.75, g: 0.93 };                    // of the graves get one if it has room: in a lawn, on gravel
 const NEXT = 2.6, BEHIND = 3.4;                         // m between framed graves side by side, and from row to row, where no path or hedge gives the rows
+const STRIP = 0.4;               // m from the edge of a path to the stones, where two paths have room for a single row between them
 const EDGE = 1.2;                // m from the fence of the cemetery
 export const KINDS = ['low', 'arch', 'slab', 'rough', 'tall', 'cross'];
 // How common each kind is, one after the other, in an old quarter, a newer one, and one with small stones only.
@@ -40,24 +43,27 @@ export const quarterAt = ({ cell, yards }) => {
   return (x, z) => squares.get(key(Math.floor(x / cell), Math.floor(z / cell))) ?? '.';
 };
 
-/** Generator: pauses often. Returns { graves: [{ x, z, rot, kind, luck, big, frame: [long, wide] or missing }], hedges: [{ x, z, rot, len }] }; rot: the way the stone faces. */
+/** Generator: pauses often. Returns { graves: [{ x, z, rot, kind, luck, big, frame: [long, wide] or missing, share: only beyond the streets, the chance of a frame }], hedges: [{ x, z, rot, len }] }; rot: the way the stone faces. */
 export function* placeGraves(ctx) {
   const data = yield* layersOf(ctx, ['landuse', 'roads'], { 'cemetery-hedges': { hedges: [] }, 'cemetery-quarters': { cell: 1, yards: [] } });
   const graves = [], hedges = [], taken = new Grid(4), trees = new Grid(8), yards = [];
   for (const l of data.landuse.landuse) {
     if (!LAND.has(l.c)) continue;
-    const rings = l.r.map(flatToXZArray), inside = rings.map(ringTester);
-    const b = ringBounds(rings[0]);
-    yards.push({ box: [b.minx, b.minz, b.maxx, b.maxz], has: (x, z) => inside.every((test, i) => test(x, z) === !i) });
+    yards.push(area(l.r.map(flatToXZArray)));
   }
+  let places = null; // the cemeteries beyond the streets
+  farCemeteries(ctx).then((list) => { places = list; });
+  while (!places) { waiting(); yield; }
+  if (!ctx.terrain.drawnAt) places = []; // outskirts.js did not come, so there is no ground out there
+  for (const { land, paved } of places) for (const { box, has } of land) yards.push({ box, has: (x, z) => has(x, z) && !paved.some((path) => path.has(x, z)) });
   const quarterOf = quarterAt(data['cemetery-quarters']), framed = (x, z) => quarterOf(x, z) in SHARE;
-  const yardAt = (x, z) => yards.find(({ box: b, has }) => x > b[0] && x < b[2] && z > b[1] && z < b[3] && has(x, z));
+  const yardAt = (x, z) => yards.find(({ has }) => has(x, z));
   let n = 0;
   for (const t of ctx.trees.list) { if (!(++n % 2000)) yield; if (yards.some(({ box: b }) => t.x > b[0] && t.x < b[2] && t.z > b[1] && t.z < b[3])) trees.insert(t, t.x - 1, t.z - 1, t.x + 1, t.z + 1); }
   yield;
 
   const lines = data['cemetery-hedges'].hedges.map(flatToXZArray), green = new Grid(8);
-  lines.forEach((p, line) => {
+  [...lines, ...places.flatMap((place) => place.hedges)].forEach((p, line) => {
     for (let i = 0; i + 3 < p.length; i += 2) { const [ax, az, bx, bz] = p.slice(i, i + 4); green.insert([ax, az, bx, bz, line], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz)); }
   });
   /** The number of a hedge within r metres, or undefined. not: one to leave out. */
@@ -66,11 +72,11 @@ export function* placeGraves(ctx) {
 
   const inDoorway = yield* doorways(ctx); // the way out of a chapel
   const last = { x: 0, z: 0, dist: Infinity }; // the path nearest to the spot asked about before
-  const free = (x, z, off, yard) => {
+  const free = (x, z, off, yard, room = 0.7) => {
     if (off && last.dist + Math.hypot(x - last.x, z - last.z) < off - 0.26) return false; // it is still too near
     if (!yard.has(x + EDGE, z) || !yard.has(x - EDGE, z) || !yard.has(x, z + EDGE) || !yard.has(x, z - EDGE)) return false;
     if (taken.near(x, z, 1.1).some((q) => Math.hypot(q.x - x, q.z - z) < 1.1) || trees.at(x, z).some((t) => Math.hypot(t.x - x, t.z - z) < 1)) return false;
-    if (!off) { const path = ctx.nearestRoad(x, z, 4); if (path && path.dist < path.seg.width / 2 + 0.7) return false; } // a row along a hedge
+    if (!off) { const path = ctx.nearestRoad(x, z, 4); if (path && path.dist < path.seg.width / 2 + room) return false; } // a row along a hedge
     const road = off && ctx.nearestRoad(x, z, off + 1);
     if (off) { last.x = x; last.z = z; last.dist = road ? road.dist : Infinity; }
     if (road && (road.dist < off - 0.25 || road.dist < road.seg.width / 2 + 0.9)) return false; // here another path is nearer: its own rows
@@ -83,8 +89,9 @@ export function* placeGraves(ctx) {
     taken.insert(g, x, z, x, z);
   };
 
-  /** Generator: a row of graves `off` metres beside the line p; off may be a function of the place and the way across. */
-  function* row(p, side, off, face, mix, beside) {
+  /** Generator: a row of graves `off` metres beside the line p; off may be a function of the place and the way across. 0 for no grave there.
+   *  beside: the line is a path. room: m to keep from the edge of any path, for a row that may stand near a second one; without it a grave gives way where another path is nearer. */
+  function* row(p, side, off, face, mix, beside, room) {
     // The way across the line at each corner, so that rows go round the bends without a step.
     const across = [];
     for (let i = 0; i < p.length; i += 2) {
@@ -103,22 +110,26 @@ export function* placeGraves(ctx) {
         if ((x - lastX) ** 2 + (z - lastZ) ** 2 < APART * APART) continue;
         const yard = yardAt(x, z);
         lastX = x; lastZ = z;
-        // Glades that were never used, and single places left open.
-        const empty = beside && Math.sin(x * 0.043 + 2 * Math.sin(z * 0.021)) + Math.sin(z * 0.051 + x * 0.013) > 1.15;
-        if (!yard || empty || hash(x, z, 92) < (beside ? 0.2 : 0.12) || hedgeWithin(x, z, beside ? OWN : 0.65) !== undefined || !free(x, z, beside ? o : 0, yard)) continue;
+        // Glades that were never used, but not where the photo shows frames, and single places left open.
+        const empty = beside && !framed(x, z) && Math.sin(x * 0.043 + 2 * Math.sin(z * 0.021)) + Math.sin(z * 0.051 + x * 0.013) > 1.15;
+        if (!yard || empty || hash(x, z, 92) < (beside ? 0.2 : 0.12) || hedgeWithin(x, z, beside ? OWN : 0.65) !== undefined || !free(x, z, beside && !room ? o : 0, yard, room)) continue;
         put(x, z, Math.atan2(nx * face, nz * face) + 0.05 * (hash(z, x, 94) - 0.5), mix);
       }
     }
   }
   const quarter = (x, z) => { const taste = hash(x, z, 90); return QUARTERS[taste < 0.45 ? 0 : taste < 0.85 ? 1 : 2]; };
 
-  // First those along the hedges, all of one block of the same mix.
-  for (const [line, p] of lines.entries()) {
-    const mix = quarter(Math.floor(p[0] / 60), Math.floor(p[1] / 60)), taste = hash(p[1], p[0], 90);
+  const plant = (p, luck) => {
     for (let i = 0; i + 3 < p.length; i += 2) {
       const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], L = Math.hypot(dx, dz), many = Math.max(1, Math.round(L / 2.4));
-      for (let k = 0; k < many && L > 0.3; k++) hedges.push({ x: p[i] + dx * (k + 0.5) / many, z: p[i + 1] + dz * (k + 0.5) / many, rot: Math.atan2(dx, dz), len: L / many + 0.1, luck: taste });
+      for (let k = 0; k < many && L > 0.3; k++) hedges.push({ x: p[i] + dx * (k + 0.5) / many, z: p[i + 1] + dz * (k + 0.5) / many, rot: Math.atan2(dx, dz), len: L / many + 0.1, luck });
     }
+  };
+
+  // First those along the hedges, all of one block of the same mix.
+  for (const [line, p] of lines.entries()) {
+    const mix = quarter(Math.floor(p[0] / 60), Math.floor(p[1] / 60));
+    plant(p, hash(p[1], p[0], 90));
     for (const side of [-1, 1]) {
       yield* row(p, side, HEDGE, 1, mix);
       // Halfway to the next hedge; the one with the lower number does it for both.
@@ -134,16 +145,30 @@ export function* placeGraves(ctx) {
     }
   }
   n = 0;
+  const narrow = [];
   for (const s of data.roads.segments) {
     if (!(++n % 1500)) yield;
     if (s.t === 'rail' || s.br || s.tu) continue;
     const p = flatToXZArray(s.p), k = p.length >> 2 << 1;
     if (!yardAt(p[0], p[1]) && !yardAt(p[k], p[k + 1])) continue;
     const width = ctx.nearestRoad((p[0] + p[2]) / 2, (p[1] + p[3]) / 2, 1)?.seg.width ?? 2.5, mix = quarter(p[0], p[1]);
+    narrow.push({ p, width, mix });
     for (const side of [-1, 1]) for (let i = 0; i < 2 * PAIRS; i++) {
       const pair = i >> 1, off = width / 2 + 1.7 + pair * PERIOD + (i & 1) * BACK;
       yield* row(p, side, (x, z, nx, nz) => (framed(x + nx * off, z + nz * off) ? off + FRAMED.first + pair * FRAMED.period : off), i & 1 ? 1 : -1, mix, true);
     }
+  }
+  // Two paths so close that each refuses the rows of the other: one row between them, facing the path p with its backs close to the edge of the other, so that a frame has room.
+  for (const { p, width, mix } of narrow) for (const side of [-1, 1]) {
+    const first = width / 2 + 1.7;
+    yield* row(p, side, (x, z, nx, nz) => {
+      const reach = first + (framed(x + nx * first, z + nz * first) ? FRAMED.first : 0), ax = x + nx * reach, az = z + nz * reach, other = ctx.nearestRoad(ax, az, reach);
+      if (!other || other.dist > reach - 0.25) return 0;
+      const { dist, seg } = other, back = ctx.nearestRoad(ax - nx * 0.2, az - nz * 0.2, reach);
+      if (!(back?.dist > dist + 0.17)) return 0; // 0.2 m back it is farther by as much only if it runs beside p, not if it crosses or bends round
+      const off = reach + dist - seg.width / 2 - STRIP;
+      return off > first - 0.9 && !taken.near(x + nx * off, z + nz * off, 2).some((q) => Math.hypot(q.x - x - nx * off, q.z - z - nz * off) < 2) && off;
+    }, -1, mix, true, STRIP - 0.1);
   }
   // Quarters with frames have little empty ground: from every grave there more of them to both sides, in front and behind, facing the same way.
   n = 0;
@@ -155,6 +180,15 @@ export function* placeGraves(ctx) {
       const x = g.x + c * a + s * b, z = g.z - s * a + c * b, yard = framed(x, z) && yardAt(x, z);
       if (!yard || hash(x, z, 97) < 0.15 || hedgeWithin(x, z, 0.65) !== undefined || taken.near(x, z, NEXT - 0.1).some((o) => Math.hypot(o.x - x, o.z - z) < NEXT - 0.1) || !free(x, z, 0, yard)) continue;
       put(x, z, g.rot, QUARTERS[0]);
+    }
+  }
+  // Beyond the streets every row is known, and how many of its graves have a frame.
+  for (const place of places) {
+    for (const p of place.hedges) plant(p, hash(p[1], p[0], 90));
+    for (const { line, share } of place.rows) {
+      const first = graves.length;
+      yield* row(line, 1, 0.01, 1, quarter(Math.floor(line[0] / 60), Math.floor(line[1] / 60))); // on the line itself; 0 would mean no grave
+      for (const g of graves.slice(first)) g.share = share;
     }
   }
   // The frames, once all stones stand: not over another grave, a hedge, a path, a trunk, a lamp or out of the yard.
@@ -169,16 +203,17 @@ export function* placeGraves(ctx) {
   for (const g of graves) {
     if (!(++n % 100)) yield;
     const kind = quarterOf(g.x, g.z), s = Math.sin(g.rot), c = Math.cos(g.rot), first = (g.luck * 17) % 1 < 0.65 ? 0 : 1;
-    if ((g.luck * 41) % 1 >= (SHARE[kind] ?? 0)) continue;
+    if ((g.luck * 41) % 1 >= (g.share ?? SHARE[kind] ?? 0)) continue;
     const yard = yardAt(g.x, g.z), back = STONES[g.kind].size[2] / 2 + 0.12;
     for (const [long, wide] of FRAMES.slice(first)) {
-      const points = [];
-      for (const a of [-0.5, 0, 0.5]) for (let b = 0; b <= 3; b++) { const u = a * wide, v = (b / 3) * long - back; points.push([g.x + c * u + s * v, g.z - s * u + c * v]); }
+      const spot = (a, b) => { const u = a * wide, v = b * long - back; return [g.x + c * u + s * v, g.z - s * u + c * v]; }; // a: across, -0.5 to 0.5; b: along, 0 to 1
+      const points = [-0.5, 0, 0.5].flatMap((a) => [0, 1 / 3, 2 / 3, 1].map((b) => spot(a, b)));
       const here = (x, z, more) => within(g, [long, wide], back, x, z, more);
       const [mx, mz] = [g.x + s * (long / 2 - back), g.z + c * (long / 2 - back)];
       if (taken.near(mx, mz, 2).some((o) => o !== g && here(o.x, o.z, 0.45)) || lying.near(mx, mz, 2).some((o) => here(o[0], o[1], 0.06))) continue;
       if (trees.near(mx, mz, 2).some((t) => here(t.x, t.z, 0.35))) continue;
       if (points.some(([x, z]) => lyingOver(x, z) || hedgeWithin(x, z, 0.45) !== undefined || !yard?.has(x, z) || ctx.blockedAt(x, z) || ctx.postAt?.(x, z, 0.2))) continue;
+      if ([-0.25, 0.25].some((a) => [1 / 6, 1 / 2, 5 / 6].some((b) => { const [x, z] = spot(a, b); return ctx.postAt?.(x, z, 0.45) || hedgeWithin(x, z, 0.45) !== undefined; }))) continue; // a lamp or the end of a hedge between those points
       if (roadAt(mx, mz, 5) && points.some(([x, z]) => { const at = roadAt(x, z, 4); return at && at.dist < at.seg.width / 2 + 0.15; })) continue;
       g.frame = [long, wide];
       g.back = back;

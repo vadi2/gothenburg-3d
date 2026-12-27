@@ -1,7 +1,7 @@
 // Smoke test: build must already exist (npm run build). Starts `vite preview`, loads the game in
 // headless Chromium, checks it boots without feature errors, rides at least 10 m, and saves screenshots.
 // Usage: node tests/smoke.mjs [outDir]
-// run-all: 148 s, 5.4 GB
+// run-all: 148 s, 7.7 GB
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';

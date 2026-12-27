@@ -2,7 +2,7 @@
 // What it switches: src/core/quality.js. Someone with a strong graphics card is told about Cinematic once.
 // Cinematic is drawn at a higher resolution, which never drops by itself. When it stays choppy the player is asked.
 import { t } from '../core/i18n.js';
-import { cinematicPixelRatio, switchQuality } from '../core/quality.js';
+import { cinematicPixelRatio, isLight, switchQuality } from '../core/quality.js';
 
 const CHOPPY = 25, PATIENCE = 10; // fps; seconds in a row below it before asking
 const KEEP = 'gothenburg3d.keepCinematic', TOLD = 'gothenburg3d.toldCinematic';
@@ -50,7 +50,7 @@ export default {
     let first = true;
     ctx.onUpdate(() => {
       if (ctx.loading.active) return; // nothing to measure yet, nor anyone to tell
-      if (first) { first = false; if (!cinematic && !stored(TOLD) && strongCard(ctx.renderer)) tell(ctx); }
+      if (first) { first = false; if (!cinematic && !isLight() && !stored(TOLD) && strongCard(ctx.renderer)) tell(ctx); }
       watch?.();
     });
   },

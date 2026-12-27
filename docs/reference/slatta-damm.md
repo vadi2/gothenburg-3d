@@ -142,6 +142,19 @@ x -3250 to -2000, z -3565 to -3200: 191 houses in place of boxes (`pipeline/beyo
 - **Left out, though the maps have them:** a lawn on a high wall at -3207,-3429, terraces and glass over them at -3239,-3319, -3074,-3274, -2941,-3299 and -2976,-3348, a covered pool at -3030,-3530 and a stack of wood at -3192,-3202.
 - **Guessed:** all walls, doors and windows.
 
+## The slabs and square houses below the wood
+
+x -2600 to -2230, z -2850 to -2712: 10 houses in place of boxes (`pipeline/beyond_edge.py`, strip `tuveslabs`; looks in `slatta-damm-north.js`). Five slabs with hipped ends, two of them in two steps, and two square houses; with two more of my square ones and T43's four
+in the west they are one group, all under brown-pink tiles. East of them a slab under orange tiles, a long row of garages, and a wide low house under dark sheet against the wood.
+
+- **Measured:** outlines and all heights. **Seen** (city's photo of 2025): roofs, and balconies on the south sides, on the orange slab on the west side. **Guessed:** all walls; brick, as T43 gave the western ones. No photo from the street was found.
+- **Left out:** a box at -2307,-2814 on worn ground, which the map has.
+
+## Low sheds in the slope
+
+Eaves of sheds and annexes are measured above the middle of their ground, so on a steep slope a shed 1 to 2 m high lay in the lawn with only its roof showing. `pipeline/low_floors.mjs` lifts 18 of them, and the villas at -1535,-3281 and -1817,-3174, so that 1.1 m of wall shows at the highest corner (a choice, not measured).
+The pale strip in the lawn at -3208,-3563 is no roof: between the ground of the city and that beyond it, along z -3565, is a gap through which one sees the sky. The ground is Team A's.
+
 ## The villas in Tuve north of the height grid
 x -3250 to -2500, z -4004 to -3565: 356 houses in place of boxes, in `public/data/far-houses.json` (`python3 -I pipeline/far_houses.py data-raw public/data tuve`), looks in `src/buildings/districts/tuve-north.js`, and that no box stands there in `src/yards/far/tuve-north.js`.
 
@@ -190,3 +203,20 @@ Read off the city's aerial photo of 2025 for each house in its own frame, in `sr
 - **Moved with the house:** most outlines here lie 0.5 to 1.5 m beside the survey's, in every direction. A roof is moved as far as its house, or it would stand free of the wall.
 - **Colours:** read off the photo from 15 m² up, and for smaller ones that are plainly white. Those in the shade of the rows get the grey of `src/features/canopies.js`. The awnings of the pre-school and one of the supermarket look like glass; they are sheet here.
 - **Solar panels** on seven more pieces of the chains (`PANELS` in `slatta-damm.js`), place and size off the same photo, and there the chimneys too; how high these are is a guess.
+
+## The rows at Håkansdal
+
+x -2110 to -1890, z -4412 to -4070, beyond the height grid: 54 homes with steep gables in ten rows, each joined to the next by a flat garage (`pipeline/far_houses.py`, area `tuverows`; looks in `tuve-north.js`; drives by `pipeline/tuve_drives.py`).
+
+- **Measured:** outlines (the map's lie on the roofs in the photo) and the heights of the homes and of 11 garages. The survey has no roof for the other 43 garages: they get 2.6 m, the middle height of those that both it and the map have.
+- **Seen** (city's photo of 2025): colours of the roofs, one red, a few brown, the rest nearly black; rows of roof windows; a drive of asphalt from each garage to its lane. The shadows of the gables give a slope of about 45 degrees.
+- **Guessed:** walls of pale boards, windows and doors. No photo from the street was found.
+- **Missing:** the lanes (Team A's). Four garages at the ends of lanes have no drive, because the map's lane stops before them.
+
+## Nansensgatan's south side and the two courtyards
+
+- **Seen** (city's photo of 2025, its shadows brightened): the long terrace has a drive of asphalt before each home, with five beds and hedges between them, and 13 cars. What the map took for a small house at -1668,-2322 is one of them. Round the slabs at -1580,-2305, -1536,-2301 and -1491,-2297 the ground is asphalt, but for a strip of lawn along the south walls.
+- The three rows of garages open on that asphalt, north of them: there is none on their south side. **Guessed:** their red and pale boards, and their gates.
+- The courtyards at -2180,-2450 and -2105,-2440 each have a round of sand with swings, two more squares of sand and a paved place with seats. Which sort the small things in the sand are is a guess. So it is in the play yard at -1605,-2670.
+- The villa at -1943,-2393 has a yard of gravel behind it, up to its two sheds: seen, but a third of it lies in the shadow of the house. Not made: its round bay on the south gable, and the boats and caravans west of it.
+- **Left out:** the seats of the place in the west and in the east (the table south of the western swings is the game's own invention, on the spot where the photo has some); whether the ground north of the slab at -1491,-2297 is lawn or asphalt lies too deep in shadow.

@@ -29,6 +29,6 @@ for (const name of ['buildings', 'roads', 'water', 'landuse', 'furniture', 'tree
 }
 
 // Two pull requests that change the same house, and a merge that keeps both.
-const seen = new Map(), twice = json('public', 'buildings').buildings.filter((b) => { const k = String(b.r); return seen.has(k) || !seen.set(k, 1); });
-check('no house is there twice', !twice.length, twice.slice(0, 5).map((b) => b.r[0].slice(0, 2)).join('; '));
+const seen = new Map(), twice = [...json('public', 'buildings').buildings, ...json('dist', 'far-houses').buildings].filter((b) => { const k = String(b.r); return seen.has(k) || !seen.set(k, 1); });
+check('no house is there twice, nor in two lists of pipeline/far_layers.py', !twice.length, twice.slice(0, 5).map((b) => b.r[0].slice(0, 2)).join('; '));
 process.exit(bad ? 1 : 0);

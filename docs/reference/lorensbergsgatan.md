@@ -44,8 +44,16 @@ So from Lorensbergsgatan you look over the low houses at the plain yard sides of
 T40, `src/buildings/districts/lorensbergsgatan.js`; the *Game* notes on this page tell how it was before.
 - **All the houses in the two tables above and Avenyn 18 and 20**, with the heights measured in the drawings (above the base of each house, which is the highest ground at it: some pavements lie 0.3 to 0.8 m lower; no. 3 and the corner of Engelbrektsgatan are set lower for that). The ceramic slabs at Vasagatan are drawn 70 cm wide, twice their real size. The corner of Vasagatan and the corner of Engelbrektsgatan are cut into their high and low parts (`pipeline/blocks/lorensbergsgatan.py`).
 - **The yards**, heights from the roof edges in the city's base map: the shed behind the courthouse 5.2 m, the round terrace beside it 3.2 m, the red-roofed yard house at 562,775 4.6 m. The map gave the first two 16 and 20 m. That the yard at 518,735 is as low as no. 3 is seen in a photo; 4.8 m is (a).
-- **Not seen, so a guess (a)**: the fronts towards Avenyn of the two corner houses of 1882 (497,729 and 553,802; the second is on a photo now, av-22, see [Kungsportsavenyn](kungsportsavenyn.md)), where only wall colour, height and domes are set; the ground floors on Kristinelundsgatan behind the pillars; how many of the car park's office windows stand out as bays (built as one stack of five at the Södra Vägen end).
+- **Not seen, so a guess (a)**: the fronts towards Avenyn of the two corner houses of 1882 (497,729 and 553,802), where only wall colour, height and domes are set (both are on photos now: the first below, the second on av-22, see [Kungsportsavenyn](kungsportsavenyn.md)); the ground floors on Kristinelundsgatan behind the pillars; how many of the car park's office windows stand out as bays (built as one stack of five at the Södra Vägen end).
 - **Left out**: the raised corridor in a curve from the doctors' house to the terrace (it is not on the map); the courthouse's red roof towards the yard (a roof has one colour); its round stair tower.
+
+## The corner of Vasagatan and Avenyn, 497,729 (1882)
+Seen on orup-corner, a photo from the north-west across the crossing, grey winter light. *Game* (from 462,722 facing yaw 88, 13:00, aef00d6d): six rows of windows one above the other, smooth yellow plaster with stains, a dark roof with dormers.
+- **Four floors, not six**: a tall ground floor that is nearly all shop window in dark frames, and three tall floors above. Plaster cream-white, going grey, cut in grooves like stone; a ledge between ground floor and first floor, ledges and frames at the windows, an ornamented closed strip under a heavy cornice; the roof begins straight above it.
+- Window frames **dark brown**, narrow windows evenly spaced on Vasagatan.
+- Towards Avenyn a **middle part that stands forward a little under a flat triangular gable**; low dark mansard behind the cornice, no row of white dormers on Vasagatan.
+- **The cut corner carries a square dome of blue-grey sheet** with a flat top and a small dormer with a round top on each side.
+- The crossing is asphalt with tram tracks in it, a traffic island with a kerb of stone; the pavements are setts.
 
 ## The blocks on both sides
 - **North, by Vasagatan and Södra Vägen (564,702):** office and flats of the 1970s in **red-orange brick in patterns** `#a57658`, 47.8 m on Södra Vägen, eaves 21 m, ridge 26.9 m (m): a high hipped

@@ -443,6 +443,14 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   function curl(q, side, share) {
     for (const [j, half] of fist[side]) { q[j * 4] = q[j * 4 + 1] = 0; q[j * 4 + 2] = Math.sin(half * share); q[j * 4 + 3] = Math.cos(half * share); }
   }
+  const loose = joints.flatMap((n, i) => { const [, k, end] = /_Finger([1-4])(\d?)$/.exec(n) ?? []; return k ? [[i * 4, end ? 0.2 + 0.05 * k : 0.04 + 0.05 * k]] : []; });
+  /** A hand that hangs down curls by itself, the little finger most; in the recorded walks the women's are nearly straight, the men's half bent. */
+  function relax(q, share) {
+    for (const [i, half] of loose) {
+      const s = Math.sin(half * share), c = Math.cos(half * share), x = q[i], y = q[i + 1], z = q[i + 2], w = q[i + 3];
+      q[i] = x * c + y * s; q[i + 1] = y * c - x * s; q[i + 2] = z * c + w * s; q[i + 3] = w * c - z * s;
+    }
+  }
   function hold(q, sex, side, share) {
     take(q, HOLD[sex + side], ARM[side], share);
     curl(q, side, 1);
@@ -644,8 +652,9 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     return Math.abs(yaw) < 1.35 ? yaw : null;
   }
   /** s.heeds: seconds they go on looking; s.bored: seconds until they may look again; s.turn: how far the head is turned (radians). */
-  function heed(s, step, yaw) {
+  function heed(s, step, yaw, looks) { // looks: 1 to the left or -1 to the right before they cross
     s.heeds -= step; s.bored -= step;
+    if (looks) { s.heeds = 0; s.turn += (looks - s.turn) * Math.min(1, step * 6); return; }
     if (yaw === null) s.heeds = 0;
     else if (s.bored < 0) { s.bored = 7 + Math.random() * 8; if (Math.random() < 0.65) s.heeds = 1.4 + Math.random() * 2.2; }
     s.turn += ((s.heeds > 0 ? Math.max(-0.85, Math.min(0.85, yaw * 0.75)) : 0) - s.turn) * Math.min(1, step * 5);
@@ -693,6 +702,12 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
           const clip = clips[g.run ? `${e.sex}_run1` : s.walk], way = clip.way * (leg / clip.leg) * s.scale;
           const far = ((g.phase / (Math.PI * 2)) * (g.run ? 2 : STRIDE)) / way + p.seed;
           sample(clip, far * clip.seconds, B, hb, leg); blend(A, ha, B, hb, go);
+          if (!g.run && g.hurry > 0.01) { // over the street at red: the same way in the steps of a runner
+            const fast = clips[`${e.sex}_run1`];
+            sample(fast, (((g.phase / (Math.PI * 2)) * STRIDE) / (fast.way * (leg / fast.leg) * s.scale) + p.seed) * fast.seconds, B, hb, leg); blend(A, ha, B, hb, g.hurry * go);
+          }
+          if (!g.run) relax(A, go * (1 - g.hurry) * (e.sex === 'm' ? 0.25 + 0.4 * chance(p, 61.7) : 0.6 + 0.5 * chance(p, 61.7))); // runners have fists
+          if (!g.run) bend(A, ha, e, 1, X, go * ((e.sex === 'm' ? -0.11 : 0) + 0.12 * (chance(p, 41.3) - 0.5))); // in every recorded walk the men look 7 to 9 degrees down; and nobody holds the head quite like the next
         }
         // At a café table or on a bench: the arms talk while the rest sits; whoever is alone looks at a phone, on a bench not everybody.
         const talks = (g.table || (g.bench && up === 0)) && g.members.length > 1 && speaker(g) === p && !s.sip, texts = g.table ? g.members.length < 2 : g.bench && up < 0.5 && texting(g, p);
@@ -727,7 +742,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
         if (p.luggage) pull(A, ha, e, p.size / s.scale, p.luggage.stand);
         const phone = texts || (s.clip.endsWith('phone1') && go < 0.5);
         s.carry = (s.bag ? 1 << (s.bag - 1) : 0) | (g.mode === 'sit' && up < 0.5 ? DOWN : 0) | (rain ? 1 << (UMBRELLA - 1) : phone ? 1 << (PHONE - 1) : 0) | (((p.seed * 3.3) % 1) * 8 << 6);
-        if (d < NOTICE + 6) { heed(s, step, phone || s.sip || rain ? null : riderSeen(x, z, h)); if (Math.abs(s.turn) > 0.004) bend(A, ha, e, 1, Y, s.turn); }
+        if (d < NOTICE + 6) { heed(s, step, phone || s.sip || rain ? null : riderSeen(x, z, h), g.looks); if (Math.abs(s.turn) > 0.004) bend(A, ha, e, 1, Y, s.turn); }
         // The arms hang from the neck: who has turned it to the phone or the rider puts the hands back on the table.
         if (g.table && p.glass && up < 1) for (const i of [0, 1]) if (palms[i] && !(texts && i)) rest(A, ha, e, i, 1 - up, 0);
         write(s.row, A, ha, e); moved = true;

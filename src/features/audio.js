@@ -333,7 +333,7 @@ function createCity(ctx) {
     }
     for (const l of landuse) {
       if (++n % 50 === 0) yield;
-      const grid = GREEN.has(l.c) ? green : PLAZA.has(l.c) || l.yard === 2 ? plaza : l.c === 'gravel' ? yards : l.c === 'court' || l.c === 'bare' ? bare : null;
+      const grid = GREEN.has(l.c) ? green : PLAZA.has(l.c) || l.yard === 2 ? plaza : l.c === 'gravel' ? yards : (l.c === 'court' && l.yard !== 10) || l.c === 'bare' ? bare : null; // 10: asphalt
       if (!grid) continue;
       const rings = l.r.map(flatToXZArray), b = ringBounds(rings[0]);
       grid.insert({ rings, ...b }, b.minx, b.minz, b.maxx, b.maxz);
@@ -360,7 +360,7 @@ function createCity(ctx) {
     if (path?.cls === 'pedestrian' || path?.cls === 'steps') return { surface: 'sett', kerbed: false };
     if (within(yards, x, z)) return { surface: 'gravel', kerbed: false };
     const park = within(green, x, z);
-    if (path?.made !== undefined) return { surface: ['gravel', 'paving', 'paving', 'asphalt', 'gravel', 'paving', 'gravel'][path.made], kerbed: false };
+    if (path?.made !== undefined) return { surface: ['gravel', 'paving', 'paving', 'asphalt', 'gravel', 'paving', 'gravel', 'gravel', 'asphalt'][path.made], kerbed: false };
     if (within(bare, x, z)) return { surface: 'gravel', kerbed: false };
     if (path) return { surface: GRAVEL.has(path.cls) || park ? 'gravel' : 'paving', kerbed: false };
     if (park) return { surface: 'grass', kerbed: false };

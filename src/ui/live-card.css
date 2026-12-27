@@ -36,7 +36,7 @@
 #live-card em { display: inline-block; margin-top: 3px; padding: 0 6px; background: #ffffff1f; font: 11px/17px var(--type); }
 #live-card .all { color: var(--hud-accent); font-weight: 600; text-underline-offset: 2px; }
 /* On a phone the right side belongs to the thumb: the badge goes below the words of the menu (from the air above them), the card opens over the lower edge. */
-html.touch #live-card:not(.open) { left: var(--hud-gap); right: auto; top: 48px; bottom: auto; z-index: 4; }
+html.touch #live-card:not(.open) { left: var(--hud-gap); right: auto; top: calc(8px + var(--menu, 40px)); bottom: auto; z-index: 4; }
 html.touch #live-card.open { bottom: var(--hud-gap); z-index: 6; }
 html.touch #live-card .badge { min-height: 40px; }
 html.touch #live-card .card { background: #0e1c28f7; } /* it lies over other words */
@@ -45,4 +45,4 @@ html:has(#sky-ui:not(.closed)).touch #live-card:not(.open) { visibility: hidden;
 html.touch #live-card header button { width: 40px; height: 40px; }
 @media (prefers-reduced-motion: reduce) { #live-card.now .card .dot::after { animation: none; } }
 @media (max-width: 1240px) { html:not(.touch, .flying) #live-card:not(.open) { bottom: 7px; } html:not(.touch, .flying) #live-card.open { bottom: 44px; } }
-html.touch.flying #live-card:not(.open) { top: auto; bottom: 44px; }
+html.touch.flying #live-card:not(.open) { top: auto; bottom: calc(4px + var(--menu, 40px)); }

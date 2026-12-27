@@ -58,10 +58,10 @@ export function createLoadingScreen() {
       note.classList.toggle('shown', on);
       text(note, on ? t('Landing') : '');
     },
-    /** Nothing to ride through: says so and offers another try. */
+    /** Nothing to ride through: index.html says so and offers a way on. why: 'network', or an error. */
     fail(why) {
       clearInterval(facts);
-      window.__loadFailed?.(why);
+      window.__trouble(why);
     },
   };
 }

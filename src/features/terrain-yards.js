@@ -12,12 +12,15 @@ import { groundNoise } from './terrain.js';
 import { indexGreen } from './terrain-tree-beds.js';
 import { layersOf } from '../core/spare-time.js';
 import { DEPOTS } from '../yards/goods-rows.js';
+import { far, YARD } from '../yards/far.js';
 import { GOODS as BRUNNSBO_GOODS, PAINTS, WORKS as BRUNNSBO_WORKS } from '../yards/brunnsbo-works.js';
+import { GOODS as RAILWAY_GOODS, WORKS as RAILWAY_WORKS } from '../yards/railway-works.js';
+import { GOODS as NORTH_RAILWAY_GOODS, WORKS as NORTH_RAILWAY_WORKS } from '../yards/railway-works-north.js';
 import { GOODS as SLATTA_GOODS, WORKS as SLATTA_WORKS } from '../yards/slatta-damm-works-yard.js';
 import { GOODS as TUVE_GOODS, WORKS as TUVE_WORKS } from '../yards/tuve-works-yard.js';
 import { GOODS as TUVEVAGEN_GOODS, WORKS as TUVEVAGEN_WORKS } from '../yards/tuvevagen-works-yard.js';
 
-const GOODS = [...BRUNNSBO_GOODS, ...SLATTA_GOODS, ...TUVE_GOODS, ...TUVEVAGEN_GOODS], WORKS = [...BRUNNSBO_WORKS, ...SLATTA_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS]; // where a photo says what stands there
+const GOODS = [...BRUNNSBO_GOODS, ...SLATTA_GOODS, ...TUVE_GOODS, ...TUVEVAGEN_GOODS, ...RAILWAY_GOODS, ...NORTH_RAILWAY_GOODS], WORKS = [...BRUNNSBO_WORKS, ...SLATTA_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...RAILWAY_WORKS, ...NORTH_RAILWAY_WORKS]; // where a photo says what stands there
 const LEVELS = { standard: { large: 230, small: 100 }, cinematic: { large: 420, small: 190 } }; // m to which they are drawn
 const ROOM = 220;       // at most this many of each kind, or its own `room`
 const STEP = 6;         // m the camera may move before the nearest are chosen again
@@ -34,7 +37,7 @@ export const KINDS = {
   skip: { hx: 0.95, hz: 1.9, h: 1.35, large: true, wall: true, room: 300 },
   heap: { hx: 2.7, hz: 2.7, h: 1.8, large: true },
   pallets: { hx: 0.4, hz: 0.6, h: 0.9 },
-  stones: { hx: 0.45, hz: 0.6, h: 1 },
+  stones: { hx: 0.45, hz: 0.6, h: 1, room: 300 }, // the yard for stone in far/hokalla.js has more: the farthest stay plain boxes
   drum: { hx: 0.45, hz: 0.8, h: 1.6 },
   pipes: { hx: 1.05, hz: 1.25, h: 1.3 },
   barrier: { hx: 0.3, hz: 1, h: 0.8 },
@@ -88,6 +91,7 @@ export default {
     const at = new THREE.Vector2(Infinity, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
     const lean = new THREE.Quaternion(), spin = new THREE.Quaternion(), pos = new THREE.Vector3(), size = new THREE.Vector3(), n = [0, 1, 0];
     function placeOf(t, h) { // worked out once, when first seen
+      if (t.y !== undefined) return new Float32Array(m.compose(pos.set(t.x, t.y, t.z), spin.setFromAxisAngle(Y, t.rot), size.set(t.wide, t.tall, t.long)).elements);
       terrain.normalAt(t.x, t.z, n, 0);
       lean.setFromUnitVectors(Y, up.set(...n)).multiply(spin.setFromAxisAngle(Y, t.rot));
       pos.set(t.x, ctx.heightAt(t.x, t.z) - 0.02, t.z).addScaledVector(up, t.level * h * t.tall);
@@ -108,8 +112,8 @@ export default {
     ctx.onUpdate((dt) => {
       if (!ctx.trees) return; // planted during the first seconds
       if (!placed) {
-        // After the parked cars, or a barrier and a car end up on one spot, depending on who was faster (not for ever: ?only=... may leave the cars out).
-        const there = ctx.stats.parked || !ctx.traffic || ++waited > 900;
+        // After the parked cars, or a barrier and a car end up on one spot, depending on who was faster (not for ever: ?only=... may leave the cars out). And after far-yards.js, which always ends the wait: with [] if it fails.
+        const there = (ctx.stats.parked || !ctx.traffic || ++waited > 900) && ctx.farContainers !== null;
         if (!job && (!there || ctx.postsIndexed === false || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees the cars one frame later
         job ??= place(ctx);
         let step;
@@ -188,6 +192,9 @@ function* place(ctx) {
     for (let i = 0; i < 12; i++) if (ctx.blockedAt(...spot(t, (hx + clear) * Math.cos(i * 0.5236), (hz + clear) * Math.sin(i * 0.5236)))) return false;
     const X = hx + 0.5, Z = hz + 0.5, nx = Math.max(2, Math.ceil(2 * X / APART)), nz = Math.max(2, Math.ceil(2 * Z / APART));
     for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) if (!free(...spot(t, (2 * i / nx - 1) * X, (2 * j / nz - 1) * Z), rings, seen)) return false;
+    // The corner of a parked car does fit between two of those points, and postAt knows cars without their corners: round the outline closer together, and wider.
+    const steps = Math.ceil((2 * Math.max(hx, hz)) / 0.6);
+    for (let i = 0; i <= steps; i++) { const u = 2 * i / steps - 1; for (const [a, b] of [[u * hx, hz], [u * hx, -hz], [hx, u * hz], [-hx, u * hz]]) if (ctx.postAt?.(...spot(t, a, b), 0.8)) return false; }
     return true;
   };
 
@@ -213,6 +220,15 @@ function* place(ctx) {
       const paint = paints ? PAINTS[paints[(i + level) % paints.length]] : [1, 1, 1], worn = 0.8 + 0.4 * h(40 + level);
       out[kind].push({ x, z, rot: rot + (h(30 + level) - 0.5) * 0.02 + (h(50) < 0.5 ? Math.PI : 0), level, wide, tall, long, tint: paint.map((v) => v * worn) });
     }
+  }
+  if (terrain.drawnAt) for (const [kind, x, z, turn, colour, long, wide] of far('GOODS')) { // none beyond the map without its ground
+    const { hx, hz } = KINDS[kind];
+    out[kind].push({ x, z, y: terrain.drawnAt(x, z) + YARD, rot: (turn * Math.PI) / 180 + Math.PI / 2, level: 0, wide: wide ? wide / (2 * hx) : 1, tall: 1, long: long ? long / (2 * hz) : 1, tint: new ctx.THREE.Color(colour).toArray() });
+  }
+  // Those of far-yards.js: upright, at the height given there. They are solid already, so level 1: only level 0 gets a collider and a shade on the ground
+  for (const { kind = 'container', x, z, y, rot, wide, tall, long, colour } of ctx.farContainers ?? []) {
+    const model = KINDS[kind], turned = hash(x * 10, z * 10, 1) < 0.5 ? Math.PI : 0;
+    out[kind].push({ x, z, y, rot: rot + turned, level: 1, wide: wide / (2 * model.hx), tall: tall / model.h, long: long / (2 * model.hz), tint: new ctx.THREE.Color(colour).toArray() });
   }
   yield;
 

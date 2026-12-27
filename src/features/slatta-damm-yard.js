@@ -1,6 +1,10 @@
-// The cars in the yards of the works in Slätta Damm and by Tuvevägen (T73): they stand on bare ground, where no bays are painted. The lists: src/yards/slatta-damm-works-yard.js, tuve-works-yard.js and tuvevagen-works-yard.js.
+// The cars in the yards of the works in Slätta Damm and by Tuvevägen (T73): they stand where the photo has them, some between the lines of pipeline/traced_bays.py, most on bare ground. The lists: src/yards/slatta-damm-works-yard.js, tuve-works-yard.js and tuvevagen-works-yard.js.
+// And those along the railway east of there (T65), on bare ground: src/yards/railway-works.js and railway-works-north.js. And those before the terrace and the slabs on Nansensgatan, on asphalt: src/yards/slatta-damm-slabs.js.
 import { rng } from '../core/geo.js';
 import { fillBays } from '../traffic/car-park.js';
+import { CARS as RAILWAY_CARS } from '../yards/railway-works.js';
+import { CARS as NORTH_RAILWAY_CARS } from '../yards/railway-works-north.js';
+import { CARS as SLAB_CARS } from '../yards/slatta-damm-slabs.js';
 import { CARS } from '../yards/slatta-damm-works-yard.js';
 import { CARS as TUVE_CARS } from '../yards/tuve-works-yard.js';
 import { CARS as TUVEVAGEN_CARS } from '../yards/tuvevagen-works-yard.js';
@@ -12,8 +16,14 @@ export default {
   order: 61, // after the traffic
   init(ctx) {
     ctx.parking?.push(function* (cars, pick, found) {
-      const bays = [...CARS, ...TUVE_CARS, ...TUVEVAGEN_CARS].map(([x, z, turn, long, wide]) => ({ x, z, ax: Math.cos((turn * Math.PI) / 180), az: -Math.sin((turn * Math.PI) / 180), long, wide, painted: true }));
-      ctx.stats.slattaDammYard = fillBays(ctx, { bays, full: 1, on: () => false, floor: -PARKED }, cars, pick, found, rng(73));
+      const stats = { bays: 0, cars: 0 };
+      for (const yard of [CARS, TUVE_CARS, TUVEVAGEN_CARS, RAILWAY_CARS, NORTH_RAILWAY_CARS, SLAB_CARS]) { // each with a draw of its own: a car more or less in one changes no other
+        const bays = yard.map(([x, z, turn, long, wide]) => ({ x, z, ax: Math.cos((turn * Math.PI) / 180), az: -Math.sin((turn * Math.PI) / 180), long, wide, painted: true }));
+        const made = fillBays(ctx, { bays, full: 1, on: () => false, floor: yard === SLAB_CARS ? 0 : -PARKED }, cars, pick, found, rng(73));
+        stats.bays += made.bays;
+        stats.cars += made.cars;
+      }
+      ctx.stats.slattaDammYard = stats;
       yield;
     });
   },

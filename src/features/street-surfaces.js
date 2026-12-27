@@ -367,9 +367,10 @@ const COMMON = (deep) => /* glsl */`
     vec3 damp = pink ? vec3(0.4, 0.3, 0.22) : vec3(0.255, 0.235, 0.205), dry = pink ? vec3(0.56, 0.43, 0.325) : vec3(0.36, 0.335, 0.295);
     return mix(damp, dry, smoothstep(0.3, 0.65, 0.65 * far.x + 0.35 * mid.y)) * (0.42 + 0.6 * grain) * (0.92 + 0.16 * mid.z);
   }
-  // A courtyard among old houses: rolled gravel of one tone, a little darker where it stays damp, or setts with grit and moss in the joints.
+  // A courtyard among old houses: rolled gravel of one tone, a little darker where it stays damp, or setts with grit and moss in the joints. Or asphalt.
   // The dark is wide and soft, without an edge: from the air a yard is even ground, and stains with an outline look like camouflage.
   vec3 court(vec3 code) {
+    if (code.r < 0.87) return vec3(0.164, 0.156, 0.146) * asphalt(1.0, 0) + stones; // as a street
     vec4 far = textureLod(noise, vStreet * 0.011, 0.0), mid = textureLod(noise, vStreet * 0.05, 0.0), fine = texture2D(noise, vStreet * 0.31);
     float damp = smoothstep(0.25, 0.85, 0.6 * far.y + 0.3 * mid.z + 0.1 * fine.y), shade = 0.92 + 0.16 * fine.x;
     vec3 grit = mix(vec3(0.296, 0.262, 0.217), vec3(0.232, 0.204, 0.168), damp) * shade;
@@ -406,12 +407,19 @@ const COMMON = (deep) => /* glsl */`
     vec2 px = fwidth(vStreet);
     float edge = hw - abs(x), soft = 0.5 * (px.x + px.y) + 0.003;
     vec4 blotch = textureLod(noise, vStreet * 0.021, 0.0), fine = texture2D(noise, vStreet * 0.13), tufts = texture2D(noise, vStreet * 0.55);
+    bool reddish = kind > 7.5; // asphalt: as kind 3, but for its colour, and without moss at the sides
+    if (reddish) kind = 3.0;
     bool crushed = kind > 6.5; // beside a highway: grey granite, dark with road dirt
     if (kind < 0.5 || crushed) { // gravel, trodden pale in the middle; soil and grass creep in from the sides
       vec3 grain = asphalt(0.0, 2); float rim = edge - 0.36 * blotch.y - 0.2 * fine.x - 0.22 * tufts.y + 0.14;
       if (rim < 0.0) discard;
-      vec3 c = mix(vec3(0.27, 0.225, 0.165), vec3(0.4, 0.345, 0.265), smoothstep(0.0, 0.9, edge - 0.5 * blotch.x)) * (0.3 + 0.75 * grain);
+      vec3 c;
       if (crushed) c = mix(vec3(0.17, 0.16, 0.144), vec3(0.258, 0.249, 0.236), smoothstep(0.2, 0.7, 0.5 * blotch.z + 0.5 * tufts.z)) * (0.2 + 0.95 * grain);
+      else { // a little lighter and warmer than old asphalt, greyer in one block, browner in the next: measured in docs/reference/city-parks.md
+        float worn = smoothstep(0.0, 0.9, edge - 0.5 * blotch.x) * (0.72 + 0.56 * smoothstep(0.3, 0.7, 0.6 * blotch.z + 0.4 * fine.y));
+        float brown = smoothstep(0.35, 0.65, textureLod(noise, vStreet * 0.00023, 0.0).y);
+        c = mix(vec3(0.18, 0.163, 0.138), vec3(0.272, 0.25, 0.222), worn) * mix(vec3(0.98, 1.0, 1.04), vec3(1.03, 0.985, 0.9), brown) * (0.3 + 0.75 * grain);
+      }
       return mix(vec3(0.15, 0.17, 0.065) * (0.5 + 0.6 * grain), c, smoothstep(0.0, 0.3, rim + 0.1 * tufts.x - 0.03));
     }
     if (kind > 4.5) { // Seminarieparken: pale crushed stone between flat granite edging, which is the ribbon below
@@ -433,8 +441,8 @@ const COMMON = (deep) => /* glsl */`
     if (kind > 2.5) { // asphalt, old and pale: grass creeps over its sides, and moss and grit lie where nobody walks
       vec3 tone = asphalt(1.0, 0); float rim = edge - 0.14 * blotch.y - 0.1 * fine.x - 0.12 * tufts.y + 0.1;
       if (rim < 0.0) discard;
-      vec3 c = vec3(0.225, 0.212, 0.196) * tone * mix(0.8, 1.06, smoothstep(0.1, 0.7, edge)) + stones;
-      return mix(vec3(0.15, 0.145, 0.08) * (0.45 + 0.6 * tone), c, smoothstep(0.0, 0.2, rim - 0.12 * tufts.x));
+      vec3 c = (reddish ? vec3(0.23, 0.172, 0.152) : vec3(0.225, 0.212, 0.196)) * tone * mix(0.8, 1.06, smoothstep(0.1, 0.7, edge)) + stones;
+      return reddish ? c : mix(vec3(0.15, 0.145, 0.08) * (0.45 + 0.6 * tone), c, smoothstep(0.0, 0.2, rim - 0.12 * tufts.x)); // no moss on the reddish: paving of the same colour goes on beside it
     }
     float grit = texture2D(pattern, vStreet * 0.71).r, wear = 0.72 + 0.3 * blotch.x + 0.26 * blotch.z;
     if (kind > 1.5) { // steps: treads of 32 cm, worn pale at the front, dark where one meets the next

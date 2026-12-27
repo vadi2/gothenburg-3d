@@ -159,10 +159,25 @@ export function terrainTiles(T, low, high, water = []) {
     shores[spot(r, c)] = pieces;
   }
 
+  /** A place in a piece p, s and t of the way across it: its x (j = 0) or z (1). */
+  const inPiece = (p, j, s, t) => (p[j] * (1 - s) + p[2 + j] * s) * (1 - t) + (p[6 + j] * (1 - s) + p[4 + j] * s) * t;
+  /** Would the middle of a triangle stand out by a hand, with piece p split n x n? Pieces do not follow the steps of the corrections: one can span a sharp edge of rock. */
+  const standsOut = (p, n, down) => {
+    const high = (a, b) => T.heightAt(inPiece(p, 0, a / n, b / n), inPiece(p, 1, a / n, b / n));
+    for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {
+      const side = high(a + 1, b) + high(a, b + 1);
+      if ((side + high(a, b)) / 3 - high(a + 1 / 3, b + 1 / 3) > down + 0.1 || (side + high(a + 1, b + 1)) / 3 - high(a + 2 / 3, b + 2 / 3) > down + 0.1) return true;
+    }
+    return false;
+  };
   /** How often such a piece is split each way, for steps as short as those of a whole cell. */
-  const parts = (p, r, c) => {
+  const parts = (p, r, c) => (p.parts ??= countParts(p, r, c));
+  const countParts = (p, r, c) => {
     const n = r >= 0 && c >= 0 && r < rows - 1 && c < cols - 1 ? split[r * cols + c] * (twisted[r * cols + c] ? 2 : 1) : 1;
-    return n < 2 ? 1 : Math.max(1, Math.ceil(n * Math.max(Math.abs(p[2] - p[0]), Math.abs(p[4] - p[6]), Math.abs(p[7] - p[1]), Math.abs(p[5] - p[3]), Math.abs(p[4] - p[2]), Math.abs(p[6] - p[0])) / cell - 0.1));
+    if (n < 2) return 1;
+    let m = Math.max(1, Math.ceil(n * Math.max(Math.abs(p[2] - p[0]), Math.abs(p[4] - p[6]), Math.abs(p[7] - p[1]), Math.abs(p[5] - p[3]), Math.abs(p[4] - p[2]), Math.abs(p[6] - p[0])) / cell - 0.1));
+    if (T.fine?.at[r * cols + c]) while (m < 12 && standsOut(p, m, cellFit(T, r * cols + c).down)) m++;
+    return m;
   };
   const clamp = (v, n) => Math.min(Math.max(v, 0), n - 1);
   /** Is square a, b of cell r, c split once more? One step outside the cell it is in the cell beside it. */
@@ -218,7 +233,7 @@ export function terrainTiles(T, low, high, water = []) {
         for (const p of pieces) {
           const first = k / 3, n = parts(p, r, c);
           for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) {
-            const s = a / n, t = b / n, mix = (j) => (p[j] * (1 - s) + p[2 + j] * s) * (1 - t) + (p[6 + j] * (1 - s) + p[4 + j] * s) * t, x = mix(0), z = mix(1);
+            const x = inPiece(p, 0, a / n, b / n), z = inPiece(p, 1, a / n, b / n);
             // sunk as much as the whole cells next to it
             const u = (x - px(c)) / (px(c + 1) - px(c)), v = (z - pz(r)) / (pz(r + 1) - pz(r)), at = (e, f) => sink[clamp(f, rows) * cols + clamp(e, cols)];
             vertex(x, z, T.heightAt(x, z), (at(c, r) * (1 - u) + at(c + 1, r) * u) * (1 - v) + (at(c, r + 1) * (1 - u) + at(c + 1, r + 1) * u) * v);

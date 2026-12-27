@@ -25,7 +25,7 @@ Göteborg 01, 04", "Aschebergsgatan 53-59", "Landalagatan - Aschebergsgatan", "L
 
 | Aschebergsgatan 23 to 31 and Föreningsgatan 39 to 41, 1910s | red-brown brick | tiles with dormers towards the streets; red, pink, grey or brown sheet behind, a new colour at each house |
 | Erik Dahlbergsgatan 40 to 48 | *landshövdingehus* as further south | orange tiles, red sheet behind |
-| The four houses by the pond (239,2017 to 358,2128) | three floors of white or cream render on a foot of stone | tiles with hips |
+| The four blocks by the pond (239,2017 to 358,2128) | three floors of white or cream render on a foot of stone | tiles with hips |
 | The pump house of 1905, 15,1436 | white render, brown stone at corners and arches | dark, with hips |
 
 | The two low houses at 41,1483 and 64,1482 | yellow-grey brick | low gables, ridge north to south, tiles orange with lichen; a pale flat roof on the link between them |
@@ -59,8 +59,13 @@ Read off the city's aerial photo of 2025 by eye:
 
 - **The closed blocks** at 224,1397, 245,1290 and 300,1440 have tiles only on the slope towards the street. From there sheet goes on to the wall of the yard: dark slate on the first, red to brown on the second, blue-grey, brown and red on the third.
 - **Solar cells** at 199,1452: seven fields up the slope towards the south-west, four before the bend and three after it. At 56,1606 (day nursery, cut at its bend into two gabled wings): three fields towards the yard.
-- **Landala torg** (240,1567): two broad hipped roofs of brown sheet, side by side and shifted against each other. Not built: the fans and the lower roofs in the gap between them.
-- **The block by the pond** (322,2042): nine houses by the colour of their tiles; the longest, on the east side, is brown.
+- **Landala torg** (240,1567): two broad hipped roofs of brown sheet, side by side and shifted against each other. In the gap between them a lower roof with two fans, a row of small machines and a shaft (`landala-tops.js`): drawn on the slopes there, the real ones lie in a trough.
+- **The block by the pond** (322,2042): nine houses by the colour of their tiles; the longest, on the east side, is brown. On its northern end five red dormers towards the north, two pointed ones to the street and a broad one to the yard.
+- **Its three neighbours** (since 27 December; 239,2017, 257,2092 and 358,2128; `pipeline/blocks/landala.py`): the first two are eight and seven houses that step up the hill, each with tiles of its own; the third has one long roof, brown in the
+  west and the east, pinker in the north and south, with white-green hoods of sheet on the ridge, two stacks of brick in the east and red sheet where the wings meet. *Measured:* the eaves of each house (base map, less the 2 m by which the game's
+  ground is lower), and with them those of the nine houses round the pond's own court. They come to 9 to 10.5 m above the ground on the higher side: three floors, as OpenStreetMap counts them for the three.
+  The long brown house (328,2015) comes to 11.3 m. The eastern wing round the octagonal house (384,2113) comes to 12.6 m: four floors there are a guess. *Guessed:* the eaves of three houses whose corners the map leaves out
+  (240,1988; 266,2115; 274,2112), the exact place of a seam, to about a metre, and the height of the hoods.
 - **The care home** (595,2525): sheet on the slopes round the court, tiles outside, a square tower at the court's corner and an eight-sided one in the west. The heights of the towers are guesses. North-east of it a green play yard and, behind the curved walls of the survey, a paved yard with a round bed, half in the shade in the photo; that the bed is grass is a guess. The strips of pale sheet along the eaves of its two eastern wings are left out.
 - **The students' house** (556,2581): pale all over, four rows of solar panels. Its roof is folded a little, in the game it is flat.
 
@@ -74,3 +79,9 @@ Gibraltargatan's slabs (43,1535), the oval between the trees (71,1532), the scho
 **Measured:** outlines of beds and front gardens (survey), of squares, lawns and sand (photo, to a metre or so). **Assumed:** which shrubs and flowers grow there, their height, and what
 stands on the playgrounds. **Not built:** the terraces in the front gardens, the green roof of the shelter at 193,1656, the round pavilion at 198,1667 (still a square shed), the fountain-like
 climbing frames at 175,1629 and 217,1692. Paths of the map cross the big playground where the photo has none.
+
+**Since 27 December:** three more places of asphalt that the game had as worn grass: the yard between the two long bent houses (205,1490), the lane behind the eastern one, and the ground along the large block by
+Aschebergsgatan (365,1590). And the court of the block by the pond (320,2050): lawn right to its southern end, a walk of asphalt along the walls, the playground a patch of sand (`pipeline/johanneberg_ground.py`).
+How wide the walk is in the south is a guess: in the photo it lies in the shade of the house.
+Later that day: the drive between the three highest slabs (-35,1597), 7 to 10 m wide, with a paved court at each door between the planted islands; the play yard of pale sand beside them (12,1562);
+the drive round the octagonal house (345,2131), 6 m wide, and the paving from the court's eastern corner to its shelter; and the parking yard behind the block at 325,1230.

@@ -56,15 +56,16 @@ export function createBike(ctx) {
       chase.reset();
     },
     /** Snap to the nearest rideable road near x,z, on the right-hand side. facing: the way to go along it, if it
-     *  matters. outside: not under a roof, nor right beside one (for landings from the air). */
-    spawnOnRoad(x, z, facing = null, outside = false) {
+     *  matters. outside: not under a roof, nor right beside one (for landings from the air). here: at this very place, if it is free. */
+    spawnOnRoad(x, z, facing = null, outside = false, here = false) {
       const rideable = (s) => !['motorway', 'trunk', 'steps', 'layby'].includes(s.cls) && s.level === 0;
       let r = ctx.nearestRoad(x, z, 400, rideable);
       // Beyond the streets of the map: where you asked, or the nearest spot round it on the same level that is clear of walls, posts and parked cars, the camera too. From there you look at what you asked for.
       const openGround = () => {
-        const level = ctx.heightAt(x, z), ring = Array.from({ length: 8 }, (_, i) => [Math.sin(i * Math.PI / 4) * RADIUS, Math.cos(i * Math.PI / 4) * RADIUS]); // a thin wall slips between the points of clear()
+        const from = facing !== null && !outside && !here ? player.position.y : undefined; // starting over while riding: not up on the bridge above you
+        const level = ctx.heightAt(x, z, from), ring = Array.from({ length: 8 }, (_, i) => [Math.sin(i * Math.PI / 4) * RADIUS, Math.cos(i * Math.PI / 4) * RADIUS]); // a thin wall slips between the points of clear()
         const free = (px, pz) => {
-          player.spawn(px, pz, px === x && pz === z ? facing ?? 0 : Math.atan2(x - px, z - pz)); chase.view(eye, aim);
+          player.spawn(px, pz, px === x && pz === z ? facing ?? 0 : Math.atan2(x - px, z - pz), ctx.heightAt(px, pz, from)); chase.view(eye, aim);
           const { y } = player.position;
           const h = player.heading, car = (d) => ctx.parkedAt?.(px + Math.sin(h) * d, pz + Math.cos(h) * d, y, 1); // not in an empty bay or across an aisle, a car before you and one behind
           if ([2, 4, 5.5].some(car) && [-2, -4, -5.5].some(car)) return false;
@@ -73,8 +74,8 @@ export function createBike(ctx) {
             || ctx.nearestRoad(px, pz, 12, (s) => ['motorway', 'trunk'].includes(s.cls))); // Älvsborgsbron
         };
         if (free(x, z)) return true;
-        for (let d = 3; d <= 90; d += 3) for (let a = 0; a < 12; a++) {
-          const spot = (far) => [x + Math.sin(a * Math.PI / 6) * far, z + Math.cos(a * Math.PI / 6) * far];
+        for (const ways of [12, 48]) for (let d = 3; d <= 90; d += 3) for (let a = 0; a < ways; a++) { // on a steep slope the ground on the same level is a narrow strip: then in finer steps
+          const turn = (a * Math.PI * 2) / ways, spot = (far) => [x + Math.sin(turn) * far, z + Math.cos(turn) * far];
           if (!free(...spot(d))) continue;
           let back = 0; // right before a wall you see only that: up to 12 m back, as far as the ground is open
           while (back < 12 && free(...spot(d + back + 3))) back += 3;
@@ -83,7 +84,7 @@ export function createBike(ctx) {
         }
         return false;
       };
-      if ((!r || ((outside || facing === null) && r.dist > FAR_STREET)) && openGround()) return;
+      if ((!r || here || ((outside || facing === null) && r.dist > FAR_STREET)) && openGround()) return;
       const fits = ({ x: px, z: pz, seg }) => clear(px, pz) && !ctx.penAt?.(px, pz) && !ctx.parkedAt?.(px, pz, surfaceOf(seg, px, pz)) && !(outside && UNROOFED.some(([i, j]) => ctx.roofAt(px + i, pz + j)));
       // Starting over while riding: a street at your own height, not the bridge above you or the road below.
       if (r && facing !== null && !outside) {
