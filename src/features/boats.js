@@ -1,7 +1,7 @@
 // Boats: ferries on the real Stenpiren lines, open sightseeing boats looping Vallgraven, the river and
 // Stora Hamnkanalen, and boats moored along the quays. Generic liveries, no operator branding.
 //
-// Where boats may float is worked out offline by pipeline/build_boats.py against the water polygons, and all
+// Where boats may float is worked out offline by pipeline/build_boats.py, then ferry_lines.py, against the water polygons, and all
 // moving boats follow one timetable, so there is no per-frame collision work: position = f(time).
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 // Bundled rather than fetched: a separate 17 KB request queues behind the city layers and delayed the boot by 0.4-1 s.
@@ -136,6 +136,7 @@ export default {
     const tours = instances(tourGeo, boatMaterial(THREE, time, night, 0.5, { cut: true, lit: 1 }), nTours);
     const ferryMesh = instances(ferry(kit(THREE)), boatMaterial(THREE, time, night, 0.15, { lit: 1 }), nFerries);
     const panes = instances(glass(kit(THREE)), Object.assign(boatMaterial(THREE, time, night, 0.15, { lit: 1 }), { transparent: true, opacity: 0.24, depthWrite: false }), nFerries);
+    panes.instanceMatrix = ferryMesh.instanceMatrix; // the same places
     const ramps = instances(gangway(kit(THREE)), boatMaterial(THREE, time, night, 0), nFerries * 2), leaves = instances(gate(kit(THREE)), boatMaterial(THREE, time, night, 0), nFerries * 4);
     const wakes = instances(wakeGeometry(THREE), new THREE.MeshBasicMaterial({
       vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
@@ -153,7 +154,7 @@ export default {
     const list = [];
     for (let i = 0; i < nTours; i++) list.push({ kind: 'tour', x: 0, z: 0, heading: 0, speed: loop.length / lap });
     for (let i = 0; i < nFerries; i++) list.push({ kind: 'ferry', x: 0, z: 0, heading: 0, speed: 0, at: null, to: 0, left: 0, since: 0 });
-    // For who goes aboard (ferry-ride.js). at: 0 or 1, the end of its line where a ferry lies, or null under way; to: the end it sails to; left: s until it leaves, or arrives; since: s it has been lying there.
+    // For who goes aboard (ferry-ride.js). at: 0 or 1, the end of its line where a ferry lies, or null under way; to: the end it sails to, under way; left: s until it leaves, or arrives; since: s it has been lying there.
     ctx.boats = { moving: list, level, ferries: list.slice(nTours), berths: [], period: data.period, dwells: ferries.map((f) => f.dwell), stages: ferries.map((f) => f.stages), time, update,
       /** Where ferry i lies at that end of its line. */
       berthed(i, end) { const { line } = ferries[i], b = { x: 0, z: 0, heading: 0 }, m = FERRY_LEN * 0.35; pose(line, end ? line.length - m : m, FERRY_LEN, b); return b; } };
@@ -214,15 +215,15 @@ export default {
         const margin = FERRY_LEN * 0.35, dist = f.line.length - 2 * margin;
         pose(f.line, margin + dist * (back ? 1 - d : d), FERRY_LEN, b);
         const into = u % half, wait = f.dwell / 2; // half of the time at the pontoon lies before the turn of its clock, half after it
-        b.at = into < wait ? +back : into > half - wait ? +!back : null;
         b.to = back ? 0 : 1;
-        b.left = into < wait ? wait - into : into > half - wait ? half - into + wait : half - wait - into;
+        if (into < wait) { b.at = +back; b.left = wait - into; }
+        else if (into > half - wait) { b.at = +!back; b.left = half - into + wait; }
+        else { b.at = null; b.left = half - wait - into; }
         b.since = f.dwell - b.left;
         b.speed = ((back ? -1 : 1) * dist / run) * v * Math.min(1, k / e, (1 - k) / e);
         if (!inView(b, SEE.ferry)) return;
         placeGates(dummy, ramps, leaves, shownFerries, b, level, ctx.boats.berths, i);
-        place(ferryMesh, shownFerries, b, w++, FERRY_LEN, 8);
-        ferryMesh.getMatrixAt(shownFerries, dummy.matrix); panes.setMatrixAt(shownFerries++, dummy.matrix);
+        place(ferryMesh, shownFerries++, b, w++, FERRY_LEN, 8);
       });
       tours.count = shownTours; ferryMesh.count = shownFerries; wakes.count = w;
       panes.count = shownFerries; ramps.count = shownFerries * 2; leaves.count = shownFerries * 4;

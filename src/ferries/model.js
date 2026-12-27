@@ -33,8 +33,7 @@ const STANDING = PASSENGERS.filter(([, , , pose]) => pose < 3);
 /** Is there something in the way at x,z aboard? open: +1 or -1, the end whose gates are open; 0: none. */
 export function solid(x, z, open = 0) {
   const a = Math.abs(x), e = Math.abs(z);
-  if (e > SILL - 0.6 && (open * z <= 0 || a > DOOR)) return true;
-  if (e > SILL - 0.6) return false;
+  if (e > SILL - 0.6) return open * z <= 0 || a > DOOR;
   if (a > half(z) - RAIL) return true;
   if (e < HALL + 0.1 && (a > WALL - 0.1 || (e > HALL - 0.1 && a > DOORWAY))) return true;
   if (e > BENCH[0] && e < BENCH[1] && a > 2.1) return true;

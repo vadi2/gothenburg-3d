@@ -35,7 +35,9 @@ export default {
       }
       console.warn(`[ferry-ride] no pontoon where ferry ${ferry} ends at ${boats.stages[ferry][end]}`);
     }));
-    const berthOf = (ferry, end) => boats.berths.find((q) => q.ferry === ferry && q.end === end);
+    const berthOf = (b, end = b.at) => boats.berths.find((q) => ferries[q.ferry] === b && q.end === end);
+
+    const distance = (q) => Math.hypot(q.x - player.position.x, q.z - player.position.z);
 
     // ---------- A ferry as something to stand on
     let near = [], away = false; // the ferries round the player; away: someone looks for a street, and a ferry is none
@@ -46,16 +48,16 @@ export default {
       local.x = dx * cos - dz * sin; local.z = dx * sin + dz * cos;
       return local;
     }
-    const openEnd = (b) => (b.at !== null && openness(b) > WALKABLE && berthOf(ferries.indexOf(b), b.at) ? (b.at ? 1 : -1) : 0);
+    const openEnd = (b) => (b.at !== null && openness(b) > WALKABLE && berthOf(b) ? (b.at ? 1 : -1) : 0);
     /** How far along the open gangway of b the spot in `local` is, 0 to 1, or -1. */
     function gangwayAt(b) {
       const end = Math.abs(local.x) < DOOR && Math.abs(local.z) >= SILL ? openEnd(b) : 0;
       if (!end || local.z * end < 0) return -1;
-      const q = (local.z * end - SILL) / berthOf(ferries.indexOf(b), b.at).long;
+      const q = (local.z * end - SILL) / berthOf(b).long;
       return q < 1 ? q : -1;
     }
-    /** The ferry under x, z, its gangway included, with the height there; or null. */
     const found = { b: null, y: 0 };
+    /** The ferry under x, z, its gangway included, with the height there; or null. */
     function under(x, z) {
       if (ctx.mode !== 'ride' || ctx.placing || away) return null;
       for (const b of near) {
@@ -64,20 +66,20 @@ export default {
         const q = gangwayAt(b);
         if (q < 0 && !over(local.x, local.z)) continue;
         found.b = b;
-        found.y = q < 0 ? deck : deck + berthOf(ferries.indexOf(b), b.at).rise * q - FLAP.drop * Math.max(0, (q - FLAP.from) / (1 - FLAP.from));
+        found.y = q < 0 ? deck : deck + berthOf(b).rise * q - FLAP.drop * Math.max(0, (q - FLAP.from) / (1 - FLAP.from));
         return found;
       }
       return null;
     }
-    const { blockedAt, heightAt, spawnOnRoad } = { blockedAt: ctx.blockedAt, heightAt: ctx.heightAt, spawnOnRoad: player.spawnOnRoad };
+    const { blockedAt, heightAt } = ctx, { spawnOnRoad } = player;
     ctx.blockedAt = (x, z) => {
-      const on = near.length ? under(x, z) : null;
+      const on = under(x, z);
       if (!on) return blockedAt(x, z);
       return over(local.x, local.z) && solid(local.x, local.z, openEnd(on.b)) ? SHUT : null;
     };
-    ctx.heightAt = (x, z, y) => (near.length ? under(x, z)?.y : undefined) ?? heightAt(x, z, y);
+    ctx.heightAt = (x, z, y) => under(x, z)?.y ?? heightAt(x, z, y);
     const roof = { under: deck + HALL_ROOF.under, top: deck + HALL_ROOF.top };
-    ctx.addRoof((x, z) => (near.length && under(x, z) && underRoof(local.x, local.z) ? roof : null));
+    ctx.addRoof((x, z) => (under(x, z) && underRoof(local.x, local.z) ? roof : null));
     player.spawnOnRoad = (...where) => { away = true; try { spawnOnRoad(...where); } finally { away = false; } };
 
     // ---------- Aboard
@@ -88,8 +90,9 @@ export default {
     function board() {
       const p = player.position;
       const i = ctx.mode !== 'ride' || Math.abs(p.y - deck) > 1.5 ? -1 : was.findIndex((b) => { onto(b, p.x, p.z); return over(local.x, local.z); });
-      if (ferries[i] !== aboard) { aboard = ferries[i] ?? null; sailed = false; }
-      if (aboard && aboard.at === null) sailed = true;
+      const on = ferries[i] ?? null;
+      if (on !== aboard) { aboard = on; sailed = false; }
+      if (aboard?.at === null) sailed = true;
       return i;
     }
     /** Nobody is left standing in the gate: aside, aboard or ashore. */
@@ -97,7 +100,7 @@ export default {
       const p = player.position;
       for (const b of near) {
         if (b.at === null || openEnd(b)) continue;
-        const s = b.at ? 1 : -1, berth = berthOf(ferries.indexOf(b), b.at), { x, z } = onto(b, p.x, p.z), e = z * s;
+        const s = b.at ? 1 : -1, berth = berthOf(b), { x, z } = onto(b, p.x, p.z), e = z * s;
         if (!berth || Math.abs(x) > DOOR + 0.3 || e < INSIDE + 0.4 || e > SILL + berth.long) continue;
         const to = e < HALF_LENGTH + 0.2 ? Math.max(INSIDE, e - STEP_BACK * dt) : Math.min(SILL + berth.long + 0.1, e + STEP_BACK * dt);
         const w = world(b, x, to * s);
@@ -115,6 +118,8 @@ export default {
       return { here: false, left: b.to === end ? b.left : b.left + dwell + run };
     }
     const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
+    /** Neither aboard nor ashore: without the ferry one would stand in the river. */
+    const onGangway = () => !aboard && under(player.position.x, player.position.z) !== null;
     let hurrying = false;
     async function hurry() {
       const plan = panel.offer;
@@ -123,7 +128,8 @@ export default {
       try {
         panel.dark(true);
         await pause(FADE);
-        if (aboard && aboard === plan.ferry && plan.far) await cross(aboard, plan.wait());
+        if (ctx.mode !== 'ride' || aboard !== plan.ferry || onGangway()) return; // meanwhile somewhere else
+        if (plan.far) await cross(aboard, plan.wait());
         else boats.update(Math.max(0, plan.wait())); // who is aboard is carried along in the next frame
       } finally { panel.dark(false); hurrying = false; }
     }
@@ -142,14 +148,13 @@ export default {
     // ---------- In words
     function offer() {
       if (aboard) {
-        const b = aboard, i = ferries.indexOf(b), [here, there] = b.at === null ? [1 - b.to, b.to] : [b.at, 1 - b.at], names = boats.stages[i];
-        if (b.at === null) return { what: 'crossing', stage: names[there], left: b.left + OPENING, ferry: b, far: true, wait: b.left > 25 ? () => b.left - 9 : null };
+        const b = aboard, names = boats.stages[ferries.indexOf(b)];
+        if (b.at === null) return { what: 'crossing', stage: names[b.to], left: b.left + OPENING, ferry: b, far: true, wait: b.left > 25 ? () => b.left - 9 : null };
         const wait = b.left > LEAVE + 3 && b.since > 3 ? () => b.left - LEAVE - 0.2 : null;
-        return { what: sailed ? 'arrived' : 'aboard', stage: names[here], to: names[there], left: b.left, ferry: b, wait };
+        return { what: sailed ? 'arrived' : 'aboard', stage: names[b.at], to: names[1 - b.at], left: b.left, ferry: b, wait };
       }
-      const p = player.position;
       let best = null, dist = NEAR;
-      for (const q of boats.berths) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < dist) { dist = d; best = q; } }
+      for (const q of boats.berths) { const d = distance(q); if (d < dist) { dist = d; best = q; } }
       if (!best) return null;
       const lines = new Map();
       for (const q of boats.berths) {
@@ -159,13 +164,13 @@ export default {
       }
       const rows = [...lines.values()], to = boats.stages[best.ferry][1 - best.end], mine = lines.get(to);
       const soonest = () => Math.min(...boats.berths.filter((q) => q.stage === best.stage && boats.stages[q.ferry][1 - q.end] === to).map((q) => next(q.ferry, q.end)).map((n) => (n.here ? 0 : n.left)));
-      return { what: 'ashore', stage: best.stage, rows, ferry: null, wait: mine.here || mine.left < 6 ? null : () => soonest() + 0.5 };
+      return { what: 'ashore', stage: best.stage, rows, ferry: null, wait: mine.here || mine.left < 6 || onGangway() ? null : () => soonest() + 0.5 };
     }
     const panel = createFerryPanel(ctx, hurry);
 
     // ---------- Every frame
     let since = 1;
-    function look() { near = ferries.filter((b) => Math.hypot(b.x - player.position.x, b.z - player.position.z) < FEEL); }
+    function look() { near = ferries.filter((b) => distance(b) < FEEL); }
     ctx.onUpdate((dt) => {
       const i = board();
       if (aboard) player.carry(was[i], aboard);
@@ -179,12 +184,12 @@ export default {
     ctx.ferry = {
       get aboard() { return aboard; },
       /** On a ferry or its gangway: what is drawn there is what ctx.heightAt says. */
-      deckAt: (x, z) => near.length > 0 && under(x, z) !== null,
+      deckAt: (x, z) => under(x, z) !== null,
       /** Where no rain falls: under the roof of a ferry nearby. */
       sheltered: (x, z) => near.some((b) => { onto(b, x, z); return underRoof(local.x, local.z); }),
       /** The same for the shader of the rain: x, z, sine and cosine of the heading into `out`; returns the height of the roof, or null without a ferry nearby. */
       hall(out) {
-        const p = player.position, away = (b) => Math.hypot(b.x - p.x, b.z - p.z), b = near.reduce((q, r) => (!q || away(r) < away(q) ? r : q), null);
+        const b = near.reduce((q, r) => (q && distance(q) <= distance(r) ? q : r), null);
         if (!b) return null;
         out.set(b.x, b.z, Math.sin(b.heading), Math.cos(b.heading));
         return roof.top;
@@ -192,7 +197,7 @@ export default {
       /** Where one would stand ashore instead, or null for whoever is not aboard: the ferry will be elsewhere by then (quality.js). */
       ashore() {
         if (!aboard) return null;
-        const q = berthOf(ferries.indexOf(aboard), aboard.at ?? aboard.to) ?? boats.berths[0];
+        const q = berthOf(aboard, aboard.at ?? aboard.to) ?? boats.berths[0];
         return { x: q.x, z: q.z, heading: wrap(q.heading) };
       },
     };

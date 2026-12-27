@@ -4,7 +4,7 @@ enough to stand on deck in, and one of the two boats between Stenpiren and Lindh
 Usage: python3 -I pipeline/ferry_lines.py     (needs shapely + numpy)
 
 Changes only `ferries` and the phase of the sightseeing boats in src/features/boats.data.json, and leaves the loop and what is
-moored as they are: run it again after build_boats.py. `timetable` there and `plan` here prove that no two hulls ever meet.
+moored as they are: run it again after build_boats.py. `timetable` there and `gaps` here check, second by second, that no two hulls meet.
 """
 import importlib.util, json, math, pathlib
 import numpy as np
@@ -22,7 +22,7 @@ SPEED = {"A": 7.2, "B": 7.2, "C": 5.2}  # m/s at most: 14 and 10 knots
 BEND = {"A": 34, "B": 40, "C": 45}      # m: a corner of the map is rounded over this much to both sides
 STENPIREN = (-610, -125)
 STAGES = [["Lindholmspiren", "Stenpiren"], ["Lindholmspiren", "Stenpiren"], ["Pumpgatan", "Stenpiren"]]  # as they are called ashore: first and last point of each line
-# Where the map turns on the spot: the way out from the western side of the pontoon at Lindholmspiren, and that to Pumpgatan. First and last points; the map's own between them for A.
+# Where the map turns on the spot: the way out from the western side of the pontoon at Lindholmspiren, and that to Pumpgatan. First and last points; the map's own go on from there for A.
 ROUND = {
     "A": ([(-1610.1, -184.0), (-1640, -198), (-1662, -224), (-1654, -264), (-1614, -302), (-1568, -334), (-1515.3, -372)], []),
     "C": ([(-904.1, 365.9)], [(-760, 312), (-690, 268), (-672, 200), (-690, 60), (-712, -30), (-716, -75), (-700, -115), (-668, -129.5), (-612.2, -111.8)]),
@@ -30,7 +30,7 @@ ROUND = {
 
 
 def smooth(line, bend):
-    """Evenly spaced points, each the mean of its surroundings; straight for the last boat's length at both ends."""
+    """Evenly spaced points, each the mean of its surroundings; straight for the last 24 m at both ends."""
     n = round(line.length / 2)
     p = np.array([line.interpolate(i / n, normalized=True).coords[0] for i in range(n + 1)])
     s = np.linspace(0, line.length, n + 1)
