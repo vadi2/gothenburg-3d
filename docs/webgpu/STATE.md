@@ -111,6 +111,9 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **6727a786e on the Tuxedo** (two rides, Standard, card at 120 W): 80.4 and 80.2 pictures/s, slowest 1 % 27.8 and 28.1, card 8.6 and 8.7 ms, rays 6.5 and 6.6, the page's drawing 7.0 and 7.1: the finer crowns cost nothing. Of 3,303 pictures
   no mesh was ever in the wrong place. Puddles right; 21:15 under a lamp 136, 119, 103 (three.js 153, 123, 100). Weak at 21:15: crowns beside lamps are brighter than with three.js (53, 57, 25 against 34, 36, 22), and windows on the
   left of Avenyn that mirror the sky look lit too.
+- **Open: one picture in twelve comes late.** On the Tuxedo the middling gap is 11.4 ms, but 5 % take more than 27.7. Our drawing takes at most 11.8 ms in 99 of 100 pictures there, and in 700 pictures here the page's work was even (6 of them over 1.6
+  times the usual), so it is probably the card or the turns left out while it is behind. `&bench` now says it: under "where the time went", for pictures in time and late ones, the ms for the features, for drawing and for the rest (mostly waiting).
+  Looked at for more savings in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
 The owner lets this session go to 98 % of the weekly limit (27 December). The page's own drawing further: only what has changed looked at in every picture, as with the materials (`STILL`, `LOOK`). After that the light from all round, still two thirds of the rays; then memory.
