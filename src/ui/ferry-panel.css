@@ -1,4 +1,4 @@
-#ferry-panel { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); z-index: 4; box-sizing: border-box; max-width: calc(100vw - 28px); padding: 10px 16px 12px; background: var(--hud-bg); color: var(--hud-ink); font: 15px/1.35 var(--type); }
+#ferry-panel { position: fixed; left: 50%; top: 20px; transform: translateX(-50%); z-index: 4; box-sizing: border-box; width: max-content; max-width: calc(100vw - 28px); padding: 10px 16px 12px; background: var(--hud-bg); color: var(--hud-ink); font: 15px/1.35 var(--type); }
 #ferry-panel[hidden], #ferry-panel [hidden] { display: none; }
 #ferry-panel p { margin: 0 0 2px; font-size: 18px; font-weight: 700; text-wrap: balance; }
 #ferry-panel ul { list-style: none; margin: 0; padding: 0; }
@@ -10,6 +10,7 @@
 #ferry-panel kbd { font: 700 13px/21px var(--type); min-width: 21px; padding: 0 5px; box-sizing: border-box; text-align: center; color: #0e1c28; background: #fff; }
 @media (max-width: 1240px) { #ferry-panel { top: calc(20px + var(--menu, 40px)); } }
 html.touch #ferry-panel { top: calc(14px + var(--menu, 40px)); font-size: 14px; }
+@media (max-width: 640px) { html.touch #ferry-panel { top: calc(62px + var(--menu, 40px)); } } /* the clock waits above it (sky-controls.js) */
 html.touch #ferry-panel p { font-size: 16px; }
 html.touch #ferry-panel button { min-height: 44px; margin-bottom: -6px; }
 html.touch #ferry-panel kbd { display: none; }

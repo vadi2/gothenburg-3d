@@ -45,7 +45,8 @@ export function solid(x, z, open = 0) {
 export const over = (x, z) => Math.abs(z) < HALF_LENGTH && Math.abs(x) < half(z);
 
 export const HALL_ROOF = { under: HEAD, top: HEAD + 0.22 }; // m over the deck
-export const underRoof = (x, z) => Math.abs(z) < 10.8 && Math.abs(x) < 3.7;
+export const UNDER_ROOF = [3.7, 10.8];     // m from the middle, to the sides and to the ends
+export const underRoof = (x, z) => Math.abs(x) < UNDER_ROOF[0] && Math.abs(z) < UNDER_ROOF[1];
 
 /** Hull, hall and all that does not move. k: the kit of boats.js. */
 export function hull(k) {
@@ -61,8 +62,8 @@ export function hull(k) {
     k.box(0.05, 0.05, 2 * HALL - 0.5, s * (WALL - 0.12), D + 0.95, 0, STEEL, LIT); // something to lean on by the window
   }
   k.box(7.4, 0.22, 21.6, 0, top, 0, WHITE);
-  k.box(2 * WALL - 0.1, 0.02, 2 * HALL, 0, top - 0.02, 0, '#e4e7e6', LIT);
-  for (const x of [-1.3, 1.3]) for (let z = -7.5; z < 8; z += 2.5) k.box(0.16, 0.03, 1.2, x, top - 0.05, z, '#ffeccb', 3);
+  k.box(7.38, 0.02, 21.58, 0, top - 0.02, 0, '#e4e7e6', LIT); // ceiling, out to the edge of the roof
+  for (const x of [-1.3, 1.3]) for (let z = -7.5; z < 8; z += 2.5) k.box(0.16, 0.03, 1.2, x, top - 0.05, z, '#ffeccb', 5);
   for (const e of [-1, 1]) {
     k.box(2 * WALL, 0.36, 0.12, 0, top - 0.36, e * HALL, WHITE, LIT); // end wall, open in the middle
     for (const s of [-1, 1]) {
@@ -70,7 +71,7 @@ export function hull(k) {
       k.box(w, 0.8, 0.12, s * m, D, e * HALL, WHITE, LIT);
       k.box(0.12, HEAD, 0.14, s * DOORWAY, D, e * HALL, STEEL, LIT);
       k.box(0.5, 0.5, 0.1, s * 2.6, D + 0.18, e * (HALL + 0.1), '#dd6a2c', LIT); // lifebuoy in its box
-      k.box(0.5, 0.05, 0.3, s * 2.6, top - 0.05, e * 10.2, '#ffe2ae', 3); // deck lamps
+      k.box(0.5, 0.05, 0.3, s * 2.6, top - 0.05, e * 10.2, '#ffe2ae', 5); // deck lamps
       // Benches along the windows.
       const z = (BENCH[0] + BENCH[1]) / 2, l = BENCH[1] - BENCH[0];
       k.box(0.46, 0.06, l, s * 2.78, D + 0.42, e * z, '#a5714a', LIT);

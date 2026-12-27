@@ -180,6 +180,15 @@ export default {
       get aboard() { return aboard; },
       /** On a ferry or its gangway: what is drawn there is what ctx.heightAt says. */
       deckAt: (x, z) => near.length > 0 && under(x, z) !== null,
+      /** Where no rain falls: under the roof of a ferry nearby. */
+      sheltered: (x, z) => near.some((b) => { onto(b, x, z); return underRoof(local.x, local.z); }),
+      /** The same for the shader of the rain: x, z, sine and cosine of the heading into `out`; returns the height of the roof, or null without a ferry nearby. */
+      hall(out) {
+        const p = player.position, away = (b) => Math.hypot(b.x - p.x, b.z - p.z), b = near.reduce((q, r) => (!q || away(r) < away(q) ? r : q), null);
+        if (!b) return null;
+        out.set(b.x, b.z, Math.sin(b.heading), Math.cos(b.heading));
+        return roof.top;
+      },
       /** Where one would stand ashore instead, or null for whoever is not aboard: the ferry will be elsewhere by then (quality.js). */
       ashore() {
         if (!aboard) return null;

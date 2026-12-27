@@ -269,7 +269,8 @@ function polyline(flat, closed) {
 
 /**
  * Lambert with vertex colours, and the hull rocks gently. aTint says what a vertex is: 0 plain, 1 painted in the
- * instance colour, 2 window (lit warm at night), 3 lamp (shines in its own colour at night), 4 under such lamps (a little).
+ * instance colour, 2 window (lit warm at night), 3 lamp (shines in its own colour at night), 4 indoors, under such lamps (a little, and by day
+ * the ceiling gets light from the floor), 5 a lamp that is also on by day.
  * `lit` is the share of boats with somebody aboard after dark.
  */
 export function boatMaterial(THREE, time, night, rock, { cut = false, lit = 0.3 } = {}) {
@@ -286,7 +287,8 @@ export function boatMaterial(THREE, time, night, rock, { cut = false, lit = 0.3 
       .replace('#include <color_vertex>', `#include <color_vertex>
       vColor.rgb = color.rgb * mix(vec3(1.0), instanceColor.rgb, aTint < 1.5 ? aTint : 0.0);
       float aboard = step(fract(dot(instanceMatrix[3].xz, vec2(0.137, 0.291))), uLit);
-      vGlow = aTint < 1.5 ? vec3(0.0) : uNight * aboard * (aTint < 2.5 ? vec3(1.0, 0.62, 0.26) : color.rgb * (aTint < 3.5 ? vec3(1.3) : vec3(0.4, 0.33, 0.24)));`)
+      vGlow = aTint < 1.5 ? vec3(0.0) : uNight * aboard * (aTint < 2.5 ? vec3(1.0, 0.62, 0.26) : color.rgb * (aTint < 3.5 || aTint > 4.5 ? vec3(1.3) : vec3(0.4, 0.33, 0.24)));
+      if (aTint > 3.5) vGlow += (1.0 - uNight) * color.rgb * (aTint > 4.5 ? 0.7 : 0.32 * max(0.0, -normal.y));`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
       vHide = aHide; vAlong = position.z;
       float phase = instanceMatrix[3].x * 0.31 + instanceMatrix[3].z * 0.23;
