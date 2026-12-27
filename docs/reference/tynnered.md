@@ -10,17 +10,22 @@ Outlines come from Overture Maps, eaves from the city's base map, roofs and what
 - **Smyckegatan 2 to 92, Björkhöjdsgatan 1 to 45** (Smyckegården): slabs of the late 1960s in three to six storeys of light yellow brick, done up in the early 1990s. A round house of the same brick with a pale, very flat cone for a roof
   stands among them. The city's paper on new homes there, with photos: `01. Forprovningsrapport 1.pdf`, planbesked Björkhöjdsgatan, 2023.
 - **Turkosgatan** (Brf Tynnered, 362 homes): 1968, four storeys, yellow brick, hipped roofs, and every stairwell as a white strip up the wall. Planbesked SBF-2023-00522, with photos from the ground and one of the whole district from the air, looking south.
-- **Grevegårdsvägen 1 to 40**: pale walls, long bands of glazed balconies towards the yards, red-brown roofs. Seen on that photo from the air.
+- **Grevegårdsvägen 1 to 40**: pale walls, long bands of glazed balconies (on the photo of 2025 on the southern walls and the outer western one, on the slab in the south towards the yard), red-brown roofs. Seen on that photo from the air.
 - **The two square yards north-west of the roundabout**: red brick, pale fields between the windows, black hipped roofs. Same photo.
 - **Juvelgatan** (Hackan): four rows of two storeys, white with flat grey roofs, and double garages in front of them. Same photo.
 - **Björkhöjdsgatan 20**: about 110 small flats by Botrygg on the site of a preschool, plan in force since September 2017. Building in 2023 on the photo, finished in 2025. Decision of 10 December 2018, *Markanvisning för bostäder vid Björkhöjdsskolan*.
+
+- **Where the houses stand:** Overture's outlines in this district lay up to 2.4 m, mostly 1 to 2 m, beside the roofs the city measured from the air. 64 of its 80 houses were moved onto them (`align()` in `pipeline/far_houses.py`); the sheds are drawn from the survey itself; on the photo of 2025 they now
+  end at the feet of the walls. The older houses of Grimmered in `buildings.json` lie off by as much in places and were not moved.
+- **Stair doors and balconies:** read off the photo of 2025: each path from the yard ends at a door or its small roof, the balconies hang on both long sides of the slabs at Smyckegatan, but one, and round the yards mostly on the side of the doors, between them. 70 doors, `src/buildings/districts/tynnered-doors.js`, good to about half a metre.
+  In the shade of a yard a door is a guess: under the skylight of its stairs. All others, Turkosgatan and Juvelgatan among them, keep the doors the game gives them. The walks to the doors (`src/yards/far/tynnered-walks.js`) go straight out from each door that does not open onto paved ground already, 1.8 m wide; their width is a guess.
 
 ## What is a guess
 
 - The walls of the five new houses at Björkhöjdsgatan: no photo of them from the ground was found.
 - The colour of each villa's walls; the walls of the preschool and of both shops; doors and windows of the row houses.
-- How often a balcony comes along a slab, and which way those at (-4137, 6049) and (-4115, 6087) face.
-- Heights without a survey behind them: the villa at (-4211, 6155), 3 m.
+- How often a balcony comes along a slab.
+- The height of the villa at (-4211, 6154), 3 m: the survey gives 1.9 m, too low for a house.
 - Which play thing stands on which sand, how wide each path is, and which of the counted cars stands in which bay.
 
 ## What lies between the houses

@@ -16,9 +16,9 @@ export function boxes() {
     const [ux, uy, uz] = b.map((v, k) => v - a[k]), [vx, vy, vz] = d.map((v, k) => v - a[k]), n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], l = Math.hypot(...n);
     for (const q of [a, b, c, a, c, d]) { position.push(...q); normal.push(...n.map((v) => v / l)); color.push(shade, shade, shade); part.push(p); }
   };
-  /** Four sides and a lid between two rectangles: half width, back, front, height. lid: its shade, false: none. */
-  const box = ([w0, b0, f0, y0], [w1, b1, f1, y1], sides, p, lid = sides) => {
-    const lo = [[-w0, y0, f0], [w0, y0, f0], [w0, y0, b0], [-w0, y0, b0]], hi = [[-w1, y1, f1], [w1, y1, f1], [w1, y1, b1], [-w1, y1, b1]];
+  /** Four sides and a lid between two rectangles: half width, back, front, height. lid: its shade, false: none; aside: m to the left. */
+  const box = ([w0, b0, f0, y0], [w1, b1, f1, y1], sides, p, lid = sides, aside = 0) => {
+    const [lo, hi] = [[w0, b0, f0, y0], [w1, b1, f1, y1]].map(([w, b, f, y]) => [[aside - w, y, f], [aside + w, y, f], [aside + w, y, b], [aside - w, y, b]]);
     for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; quad(lo[i], lo[j], hi[j], hi[i], sides, p); }
     if (lid !== false) quad(...hi, lid, p);
   };
