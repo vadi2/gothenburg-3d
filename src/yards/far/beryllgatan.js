@@ -14,7 +14,6 @@ const PATHS = [
     [0, 37.3],
   ],
   [[-23.8, -21], [-20.8, -21], [-20.8, -13.9], [-14.3, -13.9], [-14.3, -12.1], [-20.8, -12.1], [-20.8, 1.1], [-14.3, 1.1], [-14.3, 2.9], [-20.8, 2.9], [-20.8, 51.7], [2, 51.7], [2, 53.4], [-23.8, 53.4]],
-  box(53, 7.7, 54.8, 11.1), // to the place between the hedges
 ];
 
 /** Each yard's own: the middle of the path that winds up from the southern one, its sand, the brown places between hedges, and what stands on the sand: sort, u, v. */
@@ -24,20 +23,23 @@ const OWN = [
   { way: [[54.8, 34.3], [55.2, 27], [56.7, 23], [58, 20.7]], sand: [[[9, 13.7], [15.5, 13.7], [15.5, 15], [23.4, 15], [23.4, 24], [15.5, 24], [15.5, 26], [9, 26]]], slabs: [box(48.4, 12.6, 53, 18.2)], play: [['tower', 11.8, 21.5], ['swings', 19.5, 18.8]] },
   { way: [[54.2, 34.3], [54.2, 30], [55.2, 25], [57.4, 20.2]], sand: [[[9, 13.7], [15.5, 13.7], [15.5, 17], [24, 17], [24, 26], [9, 26]]], slabs: [box(33.4, 18, 38.8, 23), box(49, 13.4, 54.8, 18)], play: [['tower', 11.8, 22], ['swings', 19.5, 21.5]] },
   { way: [[54.6, 34.3], [55.8, 28], [57, 23.5], [58.2, 20]], sand: [[[9, 13.7], [15.5, 13.7], [15.5, 14.6], [24, 14.6], [24, 24], [15.5, 24], [15.5, 26], [9, 26]]], slabs: [box(49, 12.9, 55, 18.4), box(48.4, 20, 53.7, 25.5)], play: [['tower', 11.8, 21.5], ['swings', 19.5, 18.5]] },
-  { way: [[54.6, 34.3], [54.6, 29], [56.4, 24], [58, 20.6]], sand: [box(14.5, 8.6, 21.5, 13.2), box(9, 23.5, 17.4, 29.4)], slabs: [box(46.6, 10.8, 55, 18), Array.from({ length: 12 }, (_, i) => [31 + 3.4 * Math.cos((i * Math.PI) / 6), 20 + 3.4 * Math.sin((i * Math.PI) / 6)])], play: [['tower', 18, 10.9], ['rocker', 12.5, 26.5]] },
+  { way: [[54.6, 34.3], [54.6, 29], [56.4, 24], [58, 20.2]], sand: [box(14.5, 8.6, 21.5, 13.2), box(9, 23.5, 17.4, 29.4)], slabs: [box(46.6, 10.8, 55, 18), Array.from({ length: 12 }, (_, i) => [31 + 3.4 * Math.cos((i * Math.PI) / 6), 20 + 3.4 * Math.sin((i * Math.PI) / 6)])], play: [['tower', 18, 10.9], ['rocker', 12.5, 26.5]] },
 ];
 
-/** Where that path goes: past the corner of the place between the hedges to the garden house, which has a way from the north as well. The houses of the first three yards stand nearer. */
+/** Where that path goes: past the corner of the place between the hedges to the garden house, on under its walls, and to its northern side as well. The houses of the first three yards stand nearer. */
 const garden = (n) => {
-  const { way } = OWN[n], [u, v] = way.at(-1), near = n < 3, wall = near ? 60.6 : 64.2, door = near ? 63.5 : 67.5;
+  const { way } = OWN[n], [u, v] = way.at(-1), near = n < 3, wall = near ? 60.6 : 64.7, door = near ? 63.5 : 67.5;
   return [
     [...way.map(([a, b]) => [a - WAY / 2, b]), ...way.map(([a, b]) => [a + WAY / 2, b]).reverse()],
-    [[55, 16.8], [wall, near ? 18.2 : 18.8], [wall, near ? 22.4 : 20.4], [u - WAY / 2, v]],
-    box(door, 7.7, door + 1.4, 14.7),
+    [[55, 16.8], [wall, near ? 18.2 : 18.8], [wall, near ? 22.4 : 20.4], [u - WAY / 2, v + 0.5]],
+    box(door, 7.7, door + 1.4, 15.2),
   ];
 };
+/** The way from the north to the place between the hedges: how far, m. In the third yard a tree's crown hides it in the photo. */
+const PLACE = [11.1, 11.1, 0, 13.5, 13, 11.1];
+const others = (n) => [...(PLACE[n] ? [box(53, 7.7, 54.8, PLACE[n])] : []), ...(n > 2 ? [box(-30, -12.5, -23.7, 3.2)] : [])]; // and the asphalt before the next block, behind the last three
 
-export const YARDS = everywhere((n) => [...PATHS, ...garden(n)].map((ring) => [laid(n, ring)]));
+export const YARDS = everywhere((n) => [...PATHS, ...garden(n), ...others(n)].map((ring) => [laid(n, ring)]));
 export const COURTS = everywhere((n) => [[BEDS, SOIL], [OWN[n].sand, SAND], [OWN[n].slabs, SLABS]].flatMap(([rings, colour]) => rings.map((ring) => [colour, laid(n, ring)])));
 
 /** On the sand, and at each end of it two tables with benches. */
