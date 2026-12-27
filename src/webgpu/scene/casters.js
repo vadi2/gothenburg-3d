@@ -367,7 +367,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
       fresh = false;
       worst = Math.max(worst, performance.now() - t0);
     },
-    /** How many times the city round the camera has been gone through. */
+    /** Which time the city round the camera is being gone through, or was last. */
     get round() { return round; },
     /** The city round the camera is not all named or sent yet. */
     get busy() { return !!walk || queue.length > 0 || !round; },

@@ -384,7 +384,7 @@ export function createRays(device, opts = {}) {
     wgsl: ({ group: g }) => text.replaceAll('RAYS_GROUP', String(g)).replace('RAYS_STEPS;', `${steps}u;`),
     /** Something is still on its way: keep calling update(). */
     get busy() { return !dead && ([...meshes.values()].some((m) => m.next) || stillDirty || !!stillJob || !!stillUpload || movingDirty || movingNew); },
-    /** For the speed test, in every picture: { moving: things, age: pictures since their tree was made, surface: of its nodes in m2, still: things, number: how many trees of them there have been, triangles: room taken, sending: is a new tree of them under way } */
+    /** For the speed test, in every picture: { moving: things, age: how often their tree has been fitted since it was made, or 15 at once if it has grown too much: then the next is a new one, surface: half of that of all its nodes, in m2, still: things, number: how many trees of them there have been, triangles: room taken, sending: is a new tree of them under way } */
     get now() {
       const { count: moving = 0, age = 0, surface = 0 } = movingTree ?? {};
       return { moving, age, surface: Math.round(surface), still: still?.count ?? 0, number: stillNumber, triangles: triRoom.used, sending: !!stillJob || !!stillUpload };
