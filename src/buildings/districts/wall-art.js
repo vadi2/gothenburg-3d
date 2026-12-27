@@ -51,7 +51,7 @@ import { gallery } from './eriksberg-fronts.js';
 import { DOOR_SHIFT } from '../styles.js';
 
 /** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `piece`: of a row that ../stepped-rows.js has cut, down to one garage. `gates`: openings in it, [from, to, half width, top]. `mapped`: the doors of the map, from s0 to s1, in parts of the wall.
- * `ground(s)`: how high it lies at the part `s` of the wall, `sunk(s)`: how far below the ground floor the door there stands, `deep(s)`: tells the shader; `sober`: added to the floors where the house has no moulding (SOBER in styles.js); `turns`: does the house turn away at the start and at the end, or meet another part of itself. */
+ * `ground(s)`: how high it lies at the part `s` of the wall and `before(s, out)` so many metres before it, `sunk(s)`: how far below the ground floor the door there stands, `deep(s)`: tells the shader; `sober`: added to the floors where the house has no moulding (SOBER in styles.js); `turns`: does the house turn away at the start and at the end, or meet another part of itself. */
 export function wallArt(t, list, w) {
   const { ax, ay, ux, uy, L, col } = w, nx = uy, ny = -ux;
   for (const a of list) {

@@ -47,12 +47,12 @@ const FRONTS = [
   [142.4, -1419.9, 'DSOqDS'], [155.8, -1422.9, 'SOD'], [154.1, -1431.3, 'DSq'],
   [191.2, -1432.9, 'ODSqSODqSOSDS'], [214.6, -1472, 'SDOqDSqODS'], [223.8, -1491.6, 'DSqSD'], [202.9, -1481.6, 'BDSBqBDBS'], [177.8, -1439.3, 'BDqSBSqDBSqSB'], [175.3, -1410.3, 'DSqS'],
 ];
-// The two towards the lane have white balconies, by the edge of a photo.
+// The two towards the lane have white balconies, by the edge of a photo; there they begin above the terrace and its screens (1.9 m).
 const COURT = [
-  [143.4, -1337.3, 'BDqSBSqDBDSq', 5], [150.2, -1308.7, 'SODqSSqDS'], [167.5, -1310.8, 'DSqSD'], [161.9, -1320.8, 'DqSB'], [159.4, -1339.9, 'ODqSOSDq'],
-  [172.6, -1378.2, 'DqSOSDqOqSDS'], [173.4, -1402.5, 'DSqS'], [159, -1382.8, 'BDqSBSqDBSD'],
+  [143.4, -1337.3, 'BDqSBSqDBDSq', 5, 1.9], [150.2, -1308.7, 'SODqSSqDS'], [167.5, -1310.8, 'DSqSD'], [161.9, -1320.8, 'DqSB'], [159.4, -1339.9, 'ODqSOSDq'],
+  [172.6, -1378.2, 'DqSOSDqOqSDS'], [173.4, -1402.5, 'DSqS'], [159, -1382.8, 'BDqSBSqDBSD', undefined, 1.9],
 ];
-const fronts = (list, more) => list.map(([x, y, cells, up]) => ({ kind: 'kgfront', near: [x, y], cells, up, brick: BRICK, ...more }));
+const fronts = (list, more) => list.map(([x, y, cells, up, over]) => ({ kind: 'kgfront', near: [x, y], cells, up, over, brick: BRICK, ...more }));
 const brick = { style: LAMELLA, walls: [BRICK], brick: 1, fresh: 1, tiles: 1, pitch: 0.42, felt: TILES, clay: CLAY, soffit: VERDIGRIS, plain: 1, art: fronts(FRONTS) };
 const court = { ...brick, art: fronts(COURT, { rail: '#d3d2cc' }) };
 // Landalagatan and Kapellgången: towards the street balconies along every floor from end to end, fronts of pale pink slabs
