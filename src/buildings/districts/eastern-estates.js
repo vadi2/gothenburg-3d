@@ -94,6 +94,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
     [4890.3, -782.1, 4898.3, -756.9, 6.6], [4896.7, -784.5, 4904.7, -759.4, 5.8]] } })],
   [4838.1, -739.6, southern],
   [4934.2, -925.1, school], [4937.6, -906.7, school], [4914.6, -897.8, school], [4928.9, -889, school],
+  // The hall among Sävenäs' villas, under low slopes of green sheet; its walls are a guess
+  [5181.6, -2346, { style: LAMELLA, walls: ['#dcd8cb'], roof: 'gabled', sheet: '#5c7a72', pitch: 0.16, plain: 1, stack: 0, noPlant: 1 }],
   // The new houses west of the street, on a deck with a garden
   [4736.6, -1287.4, white(4737, -1288)], [4711.5, -1244.6, white(4712, -1245)], [4699, -1217.5, white(4699, -1218)], [4688.3, -1189.9, white(4688, -1190)],
   [4656, -1242.7, { style: INDUSTRY, walls: ['#8d8c86'], roof: 'flat', felt: '#7d8268', noPlant: 1, blind: 1 }, 12, 1],
