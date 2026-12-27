@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { settleHeights } from '../src/buildings/classify.js';
 import { findLanes } from '../src/buildings/garage-lanes.js';
 import { GARAGE_DOORS, PLAIN, SHED_DOOR } from '../src/buildings/styles.js';
+import { orient, signedArea } from '../src/buildings/shapes.js';
+import { stepCityRows, stepRows } from '../src/buildings/stepped-rows.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
@@ -12,6 +14,7 @@ const KINDS = new Set(['garage', 'garages', 'shed', 'service']), SMALL = 60; // 
 const LANELESS = 0.08; // share of the garages that see no street within 30 m: 5 % on 26 December, 29 % while only those of roads.json counted
 const STEP = 0.4, OFF = 0.004; // m from the ground to a threshold, and the share of doors that are off by more: 12 of 7382 on 26 December, 446 of 6757 while they stood at the floor
 const SQUAT = 0.004; // share of doors in a wall under 1.75 m: 9 of them on 26 December, 109 while a pitched roof could take half the height
+const DUG_IN = 4; // pieces of rows that stand higher, or the hill behind them would cover the roof: 2 on 27 December
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { extruder } = await import('../src/buildings/extrude.js');
@@ -43,7 +46,22 @@ for (const { position: P, aWall: W, aFac: F } of tiles) {
 }
 const off = [...rises.values()].filter((d) => Math.abs(d.rise) > STEP).sort((a, b) => Math.abs(b.rise) - Math.abs(a.rise));
 const squat = [...rises.values()].filter((d) => d.wall < 1.75);
+// Rows of garages on a slope go down it in steps. First one of ten garages on ground that falls by 1 in 10 to the east, its gates to the south; then those of the city.
+const row = { c: 'garages', h: 25, r: [[0, 0, 300, 0, 300, 60, 0, 60]], lane: [0, -1] }, slope = (x) => 50 - x / 10, size = (b) => signedArea(orient(b.r[0], true));
+const steps = stepRows([row], slope), hangs = (b, ground) => { // m from the ground before the middle of its gates up to its floor
+  const r = orient(b.r[0], true), [e, n] = b.gates[0]; let best = null;
+  for (let i = 0; i < r.length; i += 2) {
+    const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], l = Math.hypot(dx, dy);
+    if (l && (dy * e - dx * n) / l > 0.99 && !(best?.l > l)) best = { l, x: (r[i] + r[k]) / 2, y: (r[i + 1] + r[k + 1]) / 2 };
+  }
+  return b.floor - ground(best.x + e * 0.5, -(best.y + n * 0.5));
+};
+const cut = stepCityRows(buildings, heightAt), cityRows = new Set(cut.flatMap((b) => b.of ?? [])), high = cut.filter((b) => b.of && hangs(b, heightAt) > 0.8);
 const checks = [
+  [steps.length >= 5 && steps.every((b) => Math.abs(hangs(b, slope)) < 0.3) && Math.abs(steps.reduce((sum, b) => sum + size(b), 0) - size(row)) < 0.01, `a row on a slope stands in ${steps.length} pieces, each with its gates at the ground, and nothing of it is lost`],
+  [stepRows([row], () => 50)[0] === row, 'on level ground it stays as it is'],
+  [cityRows.size >= 25 && high.length <= DUG_IN, `${cityRows.size} rows of the city in steps, ${high.length} pieces with gates more than 0.8 m above the ground (at most ${DUG_IN})`],
+  [buildings.every((b, i) => (cut[i].of ?? cut[i]) === b), 'and every house keeps its place in the list'],
   [rises.size > 5000 && off.length <= OFF * rises.size, `${off.length} of ${rises.size} shed doors more than ${STEP} m above or below the ground (at most ${Math.floor(OFF * rises.size)})`],
   [squat.length <= SQUAT * rises.size, `${squat.length} of them in a wall lower than a door (at most ${Math.floor(SQUAT * rises.size)})`],
   [own.length > 3000 && !without.length, `${without.length} of ${own.length} garages, sheds and service buildings without a door (none allowed)`],
@@ -52,4 +70,5 @@ const checks = [
 for (const [ok, what] of checks) console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
 for (const { c, h, r: [o] } of without.slice(0, 12)) console.log(`     (${Math.round(o[0] / 10)},${Math.round(-o[1] / 10)}) ${c}, ${h / 10} m`);
 for (const { x, z, rise } of off.slice(0, 12)) console.log(`     (${Math.round(x)},${Math.round(z)}) ${rise.toFixed(2)} m`);
+for (const b of high.slice(0, 12)) console.log(`     (${b.of.r[0][0] / 10},${-b.of.r[0][1] / 10}) ${hangs(b, heightAt).toFixed(2)} m`);
 process.exit(checks.every(([ok]) => ok) ? 0 : 1);
