@@ -1,7 +1,8 @@
 """The yards between the brick slabs of Landalabergen: walks of asphalt, squares of brick, lawns, the playground, front gardens and planted beds.
 
 Usage: python3 -I pipeline/landala_yards.py [DATA_DIR]   (default: public/data)
-Needs: pip install shapely. Run it after plot_edges.py and build_city.py; running it again changes nothing.
+Needs: pip install shapely. Run it after plot_edges.py and build_city.py; running it again changes nothing on data of 25 December. Later changes of others have moved lines since: look at the diff, and take only what you meant
+(the last three of WALKS went in like that).
 The beds and the front gardens are the closed low walls of the city's survey (plot-edges.json), the rest is read off its aerial photo of 2025, to a
 metre or so (docs/reference/landala.md). Writes the ground into landuse.json and the rows of shrubs into src/yards/landala-beds.js.
 """
