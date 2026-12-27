@@ -2,7 +2,7 @@
 
 Usage: python3 -I pipeline/landala_yards.py [DATA_DIR]   (default: public/data)
 Needs: pip install shapely. Run it after plot_edges.py and build_city.py; running it again changes nothing on data of 25 December. Later changes of others have moved lines since: look at the diff, and take only what you meant
-(the last three of WALKS went in like that).
+(COURTS, the last of PLAY and the last three of WALKS went in like that).
 The beds and the front gardens are the closed low walls of the city's survey (plot-edges.json), the rest is read off its aerial photo of 2025, to a
 metre or so (docs/reference/landala.md). Writes the ground into landuse.json and the rows of shrubs into src/yards/landala-beds.js.
 """
@@ -18,7 +18,8 @@ import pack
 # All in world metres, x and z as in the game.
 HERE = shapely.box(112, 1536, 292, 1796)    # Landalabergen: beds and front gardens
 TOWN = shapely.union_all([shapely.box(-80, 1430, 410, 1805),  # all that this script lays; it takes away whatever is marked "new" in it
-                          shapely.box(208, 1366, 242, 1424), shapely.box(606, 2510, 650, 2570)])  # a narrow court, and the care home's yards below Mossen
+                          shapely.box(208, 1366, 242, 1424), shapely.box(606, 2510, 650, 2570),  # a narrow court, and the care home's yards below Mossen
+                          shapely.box(300, 1212, 325, 1250), shapely.box(326, 2097, 380, 2148)])  # a parking yard, and the court of the octagonal house
 WALK = [(117, 1541.5), (127, 1535), (133, 1538), (172, 1598), (177, 1602), (184, 1614), (214, 1661), (219, 1668), (227, 1679),
         (256.5, 1725), (264, 1739), (299, 1791), (281.5, 1799),  # up to the walls of the houses in the east (275.5, 1789), (274, 1779), (257, 1752), (247, 1741), (235, 1735),
         (232.5, 1725), (228, 1717), (221, 1711.5), (212, 1711), (206, 1704), (208.5, 1697), (206, 1686), (191, 1661), (171, 1630), (150, 1599), (141, 1580), (124, 1555), (116, 1545)]
@@ -33,6 +34,14 @@ WALKS = [  # the wide ones elsewhere
      (191, 1492.5), (196, 1497), (189, 1499), (183, 1493.5), (180, 1492), (181, 1498), (184, 1505), (190, 1513), (188, 1516), (180, 1502), (170, 1487), (164, 1473), (167, 1473), (174, 1474.5), (180, 1473), (181, 1468), (176, 1452), (170, 1443)],  # the yard between the two long bent houses
     [(207.5, 1455.8), (213.5, 1452), (218.5, 1459), (226, 1463), (227.5, 1475), (229, 1481), (232, 1488), (227, 1492), (222, 1497), (219, 1495), (229.5, 1484.5), (225, 1479), (214, 1470), (205, 1461.5), (200.5, 1456), (198.5, 1446)],  # and the lane behind the eastern one
     [(338.5, 1553.5), (342.5, 1549.5), (366, 1588), (376, 1592), (380.5, 1592), (390, 1622), (386, 1630), (379, 1619)],  # along the large block by Aschebergsgatan
+]
+COURTS = [  # asphalt round the lawns that the map has there already
+    Polygon([(-26.5, 1572), (-22.5, 1572.5), (-21.5, 1577), (-19.5, 1580.5), (-12, 1580.5), (-6, 1577), (0, 1573), (1.5, 1590), (2.5, 1596), (-3.5, 1593), (-73, 1637), (-74.5, 1629), (-74, 1611), (-70, 1606), (-65, 1606.8), (-58, 1603.8),
+             (-50.5, 1599.8), (-48, 1597), (-48.5, 1593), (-51.8, 1590), (-48, 1587), (-44.2, 1585.3), (-44.2, 1590), (-41.5, 1592.3), (-37, 1592.6), (-34, 1591.2), (-30, 1588.5), (-27, 1585.5)]),  # the drive between the three highest slabs, and the courts at its doors
+    Point(345.2, 2131).buffer(16.2).difference(Point(345.2, 2131).buffer(10.3)),  # the drive round the octagonal house
+    Polygon([(361.5, 2098.5), (364, 2100), (377, 2124), (373, 2121), (370.3, 2122.5), (371.5, 2128), (371, 2134), (367, 2134), (366.6, 2126), (364, 2119.5), (361.5, 2116), (362.5, 2108), (362.5, 2103)]),  # and from the eastern corner to the shelter
+    Polygon([(303.5, 1214.5), (307, 1215.5), (311, 1222.5), (314.5, 1230.5), (317, 1234), (320, 1240), (322.5, 1248), (313.5, 1246.5), (308.5, 1237), (301.7, 1220)]),  # the parking yard behind the block at 325,1230
+    shapely.box(7, 1550.8, 17.2, 1571),  # round the play yard at Gibraltargatan
 ]
 DOOR_PATHS = [  # from the path between the slabs of the 1970s to their stairs
     [(302, 1671.5), (314, 1668.5)], [(325, 1705.5), (335.5, 1701.5)], [(331.5, 1724), (345, 1717.5)], [(347, 1739), (355.5, 1734)],
@@ -49,7 +58,8 @@ LAWN = [[(128.5, 1557.8), (132, 1555.7), (136, 1561), (131, 1563.6)], [(133.3, 1
 PLAY = [[(216.5, 1714), (220.5, 1714), (226.5, 1718.5), (230, 1725.5), (230.3, 1734), (227.3, 1740.5), (221.5, 1744.8), (214, 1746), (210.3, 1745), (210.6, 1740), (213, 1722), (215, 1717)],
         [(162.5, 1452.5), (166, 1452), (169.5, 1455), (171.5, 1461), (169.5, 1466), (165.5, 1466.5), (162.3, 1462)], [(306, 1677), (310, 1675.5), (313, 1680), (313.5, 1686.5), (310.2, 1689), (306, 1684)],
         [(341.5, 1664), (377.5, 1640.5), (386, 1638.5), (391.5, 1650), (392.5, 1661), (387, 1672), (378, 1675.5), (360, 1687), (352, 1676)],  # the preschool south of the hospital
-        [(616.6, 2531.5), (618.8, 2527.5), (622.2, 2522), (625, 2525), (625.8, 2531), (625, 2538.5), (620, 2535.8)]]  # green, by the care home
+        [(616.6, 2531.5), (618.8, 2527.5), (622.2, 2522), (625, 2525), (625.8, 2531), (625, 2538.5), (620, 2535.8)],  # green, by the care home
+        [(7.3, 1557.2), (15.5, 1556.8), (16.8, 1563), (16.8, 1567.6), (7.8, 1568)]]  # beside the highest slab at Gibraltargatan
 SAND = [[(37.2, 1508), (45.5, 1511), (49, 1525), (49.5, 1545), (47, 1562.5), (40, 1564)],  # both sides of the trees east of Landalabergen's highest slabs
         [(63.5, 1515), (70, 1511), (76, 1518), (80.5, 1530), (82.5, 1542), (79.5, 1550), (73, 1553), (66, 1550), (62, 1540), (60.5, 1525)],
         [(255.2, 1629), (273.6, 1617.2), (277, 1624), (278, 1631), (275, 1637), (268, 1637), (262, 1633), (259.6, 1635.6)]]  # and the yard of the school
@@ -154,12 +164,17 @@ def main(data):
     brick = cut([Polygon(p) for p in BRICK])
     ways = [LineString(corners(s["p"])).buffer(PATH if s["c"] in FOOT else LANE) for s in json.loads((data / "roads.json").read_text(encoding="utf-8"))["segments"]
             if s["t"] == "road" and len(s["p"]) > 3]
-    walk = shapely.union_all([*(Polygon(w).buffer(0) for w in (WALK, *WALKS)), *(LineString(p).buffer(DOOR_PATH / 2, cap_style="flat") for p in DOOR_PATHS)])
+    path = data / "landuse.json"
+    land = json.loads(path.read_text(encoding="utf-8"))
+    lawns = shapely.union_all([Polygon(corners(a["r"][0])).buffer(0) for a in land["landuse"] if a["c"] == "grass" and "new" not in a])
+    walk = shapely.union_all([*(Polygon(w).buffer(0) for w in (WALK, *WALKS)), *(c.difference(lawns) for c in COURTS), *(LineString(p).buffer(DOOR_PATH / 2, cap_style="flat") for p in DOOR_PATHS)])
     taken = shapely.union_all([taken, *(w for w in ways if w.intersects(walk))])
     lay(shapely.get_parts(walk), c="asphalt", yard=1)
 
-    path = data / "landuse.json"
-    land = json.loads(path.read_text(encoding="utf-8"))
+    for a in land["landuse"]:  # gravel gives way to the asphalt of COURTS, or it shows through
+        if a["c"] == "court" and (ground := Polygon(corners(a["r"][0]), [corners(h) for h in a["r"][1:]]).buffer(0)).intersects(paved := shapely.union_all(COURTS)):
+            rest = max(shapely.get_parts(ground.difference(paved)), key=lambda p: p.area)
+            a["r"] = [flat(r.coords[:-1]) for r in (rest.exterior, *rest.interiors)]
     land["landuse"] = [a for a in land["landuse"] if not ("new" in a and Point(corners(a["r"][0])[0]).within(TOWN))] + out  # "new": see pack.py
     pack.write_layer(path, land)
     rows = [[*line, round(wide, 1)] for line, wide in lines] + [[list(a), list(b), 1.3] for h in HEDGES + SHRUBS for a, b in zip(h, h[1:])]
