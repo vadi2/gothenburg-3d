@@ -8,7 +8,7 @@ import { alsoWalked, roadWidth } from '../core/road-width.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { keepRight, SHIFT_STEP } from './trams.js';
 import { calls } from './trams/lines.js';
-import { LEAST, SIGN_REACH, stopSigns } from './trams/stop-signs.js';
+import { SIGN_REACH, stopSigns } from './trams/stop-signs.js';
 
 const TOP = 0.3;                        // m above the ground: 6 cm over the rails, low enough to ride across
 const LENGTH = 31;                      // m, a whole tram and a step
@@ -247,7 +247,6 @@ function* furnish(ctx, group, laid, H, clear, free, platformAt) {
       if (!q || o < 0.9) continue;
       const p = at(q, o), s = over ? -1 : 1;
       if (!clearHere(p.x, p.z, q.rx, q.rz) || roofed(p, 1.2) || [0.6, SIGN_REACH].some((d) => ctx.postAt?.(p.x + q.rx * s * d, p.z + q.rz * s * d, 0.3, 1, 0)?.kind === 'tree')) continue;
-      if (here.length > LEAST && [0, 0.5, 1, SIGN_REACH].some((d) => ctx.roofAt?.(p.x + q.rx * s * d, p.z + q.rz * s * d))) continue; // so tall a board would be in the roof
       if (!w && !(free(p.x, p.z) && !ctx.blockedAt(p.x + q.rx * s * SIGN_REACH, p.z + q.rz * s * SIGN_REACH) && !signs.some((t) => Math.hypot(t.x - p.x, t.z - p.z) < 2))) continue;
       const mesh = new THREE.Mesh(sign(letter, here), material);
       mesh.position.set(p.x, floor(p.x, p.z) + platformAt(p.x, p.z, high ? floor(p.x, p.z) : undefined), p.z);

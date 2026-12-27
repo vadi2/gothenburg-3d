@@ -5,8 +5,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const W = 512, ROW = 56, TILE = 168, LEFT = 180, CASE = 160; // pixels: width of a board, height of a line on it, the square with the letter, where the lines begin, the timetable
 const RIGHT = W - LEFT, ACROSS = 3, LETTERS = 6; // pixels: a line on the board; lines and letters side by side in the picture
-export const LEAST = 3;                         // lines a board has room for, also with fewer
-const WIDE = 1.3, PX = WIDE / W, LOW = 2.42;    // m: the board, a pixel of it, and its lower edge above the platform
+const LEAST = 3;                                // lines a board has room for, also with fewer
+const WIDE = 1.3, PX = WIDE / W, LOW = 2.42, HIGH = 3, TALL = 3.1; // m: the board, a pixel of it; its lower edge above the platform, less if its upper one would be higher than HIGH, in the roof of the platform; the post
 export const SIGN_REACH = 0.07 + WIDE;          // m from the middle of the post to the end of the board
 const POST = '#23282b', FRAME = '#15181a', BLUE = '#38a3cd';
 
@@ -59,17 +59,17 @@ export function stopSigns(THREE, lines, letters) {
   const faces = (w, h, x, y, z, part) => [1, -1].map((s) => dress(new THREE.PlaneGeometry(w, h).rotateY(s > 0 ? 0 : Math.PI).translate(x, y, s * z), '#ffffff', part));
   const made = new Map();
   /** The part of a board x, y, w, h (pixels from its upper left corner) on both faces, the back turned so that one reads it there too. */
-  const on = (high, x, y, w, h, piece) => [1, -1].map((s) => dress(new THREE.PlaneGeometry(w * PX, h * PX).rotateY(s > 0 ? 0 : Math.PI)
-    .translate(0.07 + (s > 0 ? x + w / 2 : W - x - w / 2) * PX, LOW + (high - y - h / 2) * PX, s * 0.037), piece ? '#ffffff' : BLUE, piece));
+  const on = (high, low, x, y, w, h, piece) => [1, -1].map((s) => dress(new THREE.PlaneGeometry(w * PX, h * PX).rotateY(s > 0 ? 0 : Math.PI)
+    .translate(0.07 + (s > 0 ? x + w / 2 : W - x - w / 2) * PX, low + (high - y - h / 2) * PX, s * 0.037), piece ? '#ffffff' : BLUE, piece));
   return { material, sign(letter, calls) {
     const key = `${letter}|${calls.join()}`;
     if (made.has(key)) return made.get(key);
-    const high = Math.max(LEAST, calls.length) * ROW + 12, tall = Math.max(3.1, LOW + high * PX + 0.2); // pixels; m
+    const high = Math.max(LEAST, calls.length) * ROW + 12, low = Math.min(LOW, HIGH - high * PX); // pixels; m
     const geometry = mergeGeometries([
-      dress(new THREE.CylinderGeometry(0.055, 0.055, tall + 0.3, 10, 1, true).translate(0, (tall - 0.3) / 2, 0), POST), dress(new THREE.CircleGeometry(0.055, 10).rotateX(-Math.PI / 2).translate(0, tall, 0), POST),
-      box(WIDE + 0.05, high * PX + 0.05, 0.07, 0.07 + WIDE / 2, LOW + high * PX / 2, 0, FRAME), box(0.44, 0.58, 0.05, 0.28, 1.45, 0, POST), ...faces(0.4, 0.5, 0.28, 1.45, 0.027, [0, top, 128, CASE]),
-      ...(part.has(letter) ? on(high, 6, (high - TILE) / 2, TILE, TILE, part.get(letter)) : []), ...calls.flatMap(([n, way], k) => on(high, LEFT, 6 + k * ROW, RIGHT, ROW, part.get(`${n} ${way}`))),
-      ...(high > TILE + 12 ? [6, (high + TILE) / 2].flatMap((y) => on(high, 6, y, TILE, (high - TILE) / 2 - 6)) : []), // blue above and below the letter
+      dress(new THREE.CylinderGeometry(0.055, 0.055, TALL + 0.3, 10, 1, true).translate(0, (TALL - 0.3) / 2, 0), POST), dress(new THREE.CircleGeometry(0.055, 10).rotateX(-Math.PI / 2).translate(0, TALL, 0), POST),
+      box(WIDE + 0.05, high * PX + 0.05, 0.07, 0.07 + WIDE / 2, low + high * PX / 2, 0, FRAME), box(0.44, 0.58, 0.05, 0.28, 1.45, 0, POST), ...faces(0.4, 0.5, 0.28, 1.45, 0.027, [0, top, 128, CASE]),
+      ...(part.has(letter) ? on(high, low, 6, (high - TILE) / 2, TILE, TILE, part.get(letter)) : []), ...calls.flatMap(([n, way], k) => on(high, low, LEFT, 6 + k * ROW, RIGHT, ROW, part.get(`${n} ${way}`))),
+      ...(high > TILE + 12 ? [6, (high + TILE) / 2].flatMap((y) => on(high, low, 6, y, TILE, (high - TILE) / 2 - 6)) : []), // blue above and below the letter
     ]);
     made.set(key, geometry);
     return geometry;
