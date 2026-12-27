@@ -31,6 +31,35 @@ const centre = (felt, more) => ({ style: MODERN, walls: [BRICK], brick: 1, plain
 const oval = (x, z, a, b) => Array.from({ length: 20 }, (_, k) => [x + a * Math.cos((k * Math.PI) / 10), -z + b * Math.sin((k * Math.PI) / 10)]).flat();
 const roofHouse = (ring, h, wall, deck) => ({ ring, h, wall, gable: wall, blind: 1, noPlant: 1, deck, cap: deck });
 
+// What lies on the roof of the centre, off the aerial photo of 2025; how high each part stands above the next is a guess from its shadow.
+const lay = (skin, x0, z0, x1, z1, walls = 0.1, more) => ({ at: [x0, z0, x1, z0, x1, z1, x0, z1], skin, walls, ...more });
+const ROOFS = [
+  // The north-western part behind the round front: grey sheet in slanting pieces, cells along the curve, a raised strip with a white box
+  { at: [-3321.6, 6113.4, -3319.6, 6101.4, -3290.6, 6074.6, -3290.6, 6113.4], skin: 'slate', walls: 0.1, rise: 0.9, ridge: 1 },
+  { at: [-3290.4, 6090, -3290.4, 6073, -3278.2, 6058.6, -3278.2, 6090], skin: 'dark', walls: 0.1, rise: 0.9, ridge: 0 },
+  lay('zinc', -3290.4, 6090, -3271, 6113.4, 0.2), lay('slate', -3278, 6058.6, -3271, 6088, 1.8), lay('light', -3274.6, 6068, -3271.8, 6077, 2.9),
+  { at: [-3316.6, 6098.8, -3299, 6082.6, -3297, 6084.8, -3314.6, 6101], skin: 'panel', walls: 1.6 },
+  lay('dark', -3321, 6114.6, -3271.6, 6117.2, 1), lay('dark', -3258, 6089, -3244.6, 6096.5, 0.6),
+  // The middle: the raised hall under its cells, sedum and rows of coolers on both sides, a second box behind a dark court
+  lay('slate', -3299.8, 6127.5, -3272.2, 6180.5, 2.6), lay('panel', -3298, 6137.5, -3274.4, 6169, 2.75, { rows: 8, fill: 0.95 }),
+  ...[-3294, -3285.6].map((x) => lay('tarred', x, 6129.2, x + 4.8, 6133, 3.8)),
+  lay('dark', -3309, 6180.8, -3264, 6190.8), lay('zinc', -3301.6, 6191, -3273.8, 6201.4, 2.6), lay('tarred', -3292.6, 6194.6, -3283, 6197.6, 3.5),
+  lay('moss', -3307.2, 6135, -3300, 6180.6, 0.3), lay('moss', -3272, 6137, -3264.4, 6179.6, 0.3),
+  lay('sheet', -3315, 6146, -3308.6, 6178.4, 1.6, { rows: 9, fill: 0.72 }), lay('sheet', -3264, 6147, -3257.8, 6180, 1.6, { rows: 9, fill: 0.72 }),
+  lay('panel', -3319.2, 6147, -3316.4, 6198, 0.5), lay('panel', -3319.6, 6127, -3316.4, 6139, 0.5), lay('panel', -3318, 6199, -3297, 6201.8, 0.5), lay('panel', -3289, 6202, -3258, 6204.4, 0.5),
+  lay('green', -3249.4, 6172, -3247.2, 6206, 0.4),
+  // The lower grey roof between the two western parts, and the strip that runs south from it
+  lay('zinc', -3328.6, 6207.4, -3292.4, 6221.4, 0.15), lay('straw', -3310.4, 6207.6, -3306.2, 6220, 0.25), lay('slate', -3303.6, 6207.6, -3292.6, 6221.2, 1), lay('steel', -3291.6, 6209.4, -3285.4, 6269.4, 0.15),
+  // The south-western part and the one south of it: brown along the edges, grey inside, light wells
+  lay('brown', -3329.8, 6223.4, -3293.4, 6269, 1.2), lay('zinc', -3323, 6233, -3296, 6266.6, 1.3), lay('straw', -3312.6, 6245.6, -3303.6, 6251, 1.4), lay('tarred', -3312.6, 6251, -3303.6, 6262, 1.4),
+  lay('sheet', -3322.4, 6243.6, -3315, 6260, 2.4, { rows: 6, fill: 0.55 }), lay('light', -3299.6, 6251, -3297.4, 6254, 2),
+  lay('brown', -3331.8, 6270.6, -3303.8, 6294, 1.2), lay('straw', -3322.6, 6273, -3314.4, 6278, 1.3), lay('tarred', -3322.6, 6278, -3314.4, 6289, 1.3),
+  // The eastern part: brown, hipped, three white roof lights north of it, plant along its east side
+  { at: [-3284.4, 6268.8, -3284.4, 6222, -3259, 6222, -3259, 6268.8], skin: 'brown', walls: 0.3, rise: 2, hip: 0.27 },
+  ...[-3275, -3267.4, -3260].map((x) => lay('white', x, 6216.4, x + 5.2, 6219.4, 0.8)),
+  lay('slate', -3257.6, 6224, -3248, 6269.4, 0.2), lay('sheet', -3252, 6236, -3249, 6259, 1.3, { rows: 9, fill: 0.7 }),
+];
+
 /** The stepped blocks: pale concrete, balconies of glass in yellow frames. */
 const step = (to) => flat(PALE, '#77838c', { fresh: 1, glazed: 1, cap: '#b9bcb9', balcony: { cols: ['#d3bb5c'], every: 1, from: 1, to, both: 1, min: 9 } });
 const pavilion = (x, z, h) => roofHouse([x - 3.3, -z - 2.6, x + 2.2, -z - 3.6, x + 3.4, -z + 2.2, x - 2.2, -z + 3.4], h, '#e4e4df', '#e6e7e3');
@@ -48,7 +77,7 @@ const { LOOKS, named } = nameLooks('frtorg', [
   ...floors(8, all(step(SOUTH_EAST), [[-3098.8, 5943.5], [-3144.35, 5985.7], [-3189.65, 6027.95]])), ...floors(7, all(step(SOUTH_EAST), [[-3110, 5952.55], [-3155.5, 5994.85], [-3201.95, 6038.3]])), ...floors(6, all(step(SOUTH_EAST), [[-3116.2, 5962.05], [-3161.5, 6004.35]])), ...floors(6, [[-3213.55, 6043.8, step([0, -1])]]),
   ...floors(2, [[-3116.25, 5942.85, garden(-3117, 5926.5, 9.5)], [-3161.7, 5985, garden(-3160.5, 5966.5, 11.3)], [-3207.1, 6018.1, garden(-3207.5, 6010.5, 12.6)]]),
   // The shopping centre
-  ...floors(2, [[-3216.65, 6175.85, centre(BROWN, { solar: { at: [[-3287.5, 6137, -3287.5, 6169.5, 24]] }, tower: [roofHouse([-3259, -6078, -3244, -6078.6, -3244.4, -6088.5, -3259.4, -6088], 13.5, '#6d5d57', '#c9c6bc'), roofHouse([-3300, -6172, -3274, -6173, -3274.5, -6187, -3300.5, -6186], 13.5, '#5b6870', '#4d5a63')] })],
+  ...floors(2, [[-3216.65, 6175.85, centre(BROWN, { works: ROOFS, tower: [roofHouse([-3259, -6078, -3244, -6078.6, -3244.4, -6088.5, -3259.4, -6088], 13.5, '#6d5d57', '#c9c6bc')] })],
     [-3176.75, 6078, centre('#76848e', { solar: { at: [[-3169, 6064.5, -3142.5, 6064.5, 6], [-3174, 6072, -3138.5, 6073, 7.5], [-3178.5, 6080, -3139, 6081, 6.5], [-3183, 6087, -3139.5, 6088, 6.5], [-3187, 6094.5, -3140, 6096, 7]] },
       tower: [roofHouse([-3188.8, -6049.7, -3171, -6058.6, -3195.2, -6104.6, -3212.4, -6097], 11.6, '#7d8890', '#6d7c86')] })],
     [-3107.7, 6084.7, centre('#808f98')], [-3308.05, 6092.45, centre('#6a7982')],
