@@ -58,9 +58,9 @@ fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   let around = select(l.rgb * k.r, image.rgb, image.a > 0.0); // rough things have no image of their own: what comes from all round will do
   let below = c * (1.0 - k.g) * (l.rgb * k.r + sun / PI + lamps) + own + mirrors(f0, k.a, facing) * around;
   var out = below * (1.0 - coat) + around * coat;
-  if (leaf) { // as much as it throws back comes through, yellower: sun from behind, and some of what is all round
+  if (leaf) { // as much as it throws back comes through, yellower: sun from behind, and some of what is all round. Hardly any if it faces up, like grass: below is the ground
     let through = select(0.0, max(0.0, -dot(n, toSun)), toSun.y >= 0.0);
-    out += c * LEAF * (sunLight(at) * l.a * through / PI + 0.5 * l.rgb * k.r);
+    out += c * LEAF * (sunLight(at) * l.a * through / PI + (0.5 - 0.4 * max(0.0, n.y)) * l.rgb * k.r);
   }
   // The sun and the lamps in what shines a little
   let shiny = select(f0, vec3f(k.b * 0.25), coated);

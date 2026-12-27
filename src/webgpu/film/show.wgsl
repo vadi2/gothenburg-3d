@@ -26,7 +26,7 @@ fn agx(colour: vec3f, steep: f32, punch: f32) -> vec3f {
   c = contrast(c);
   c = pow(max(c, vec3f(0.0)), vec3f(punch));
   let luma = dot(c, vec3f(0.2126, 0.7152, 0.0722));
-  c = luma + (c - luma) * mix(1.1, 0.95, clamp((steep - 1.0) * 2.5, 0.0, 1.0)); // steeper is more colourful by itself
+  c = luma + (c - luma) * mix(1.04, 0.76, clamp((steep - 1.15) * 4.0, 0.0, 1.0)); // steeper is more colourful by itself: with this, grass, leaves and brick come out by day as they went in
   c = pow(max(outset * c, vec3f(0.0)), vec3f(2.2));
   return clamp(from2020 * c, vec3f(0.0), vec3f(1.0));
 }

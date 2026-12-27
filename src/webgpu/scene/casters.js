@@ -11,6 +11,7 @@ import { describe, uniformsOf } from './casters/kinds.js';
 const EVERY = 0.5, STEP = 8, JUMP = 80; // s, m: gone through again after both; a jump starts over
 const REACH = 700, NEARBY = 250, SMALL = 0.004; // m; what is smaller than this part of its distance is left out
 const STILL = 35044, ROOM = 65536, MOVERS = 6000; // rays' room for instances, and what is kept for those that move
+const drives = (o) => !!o.geometry.attributes.brake || o.name.startsWith('traffic-'); // every tram has brake lights; not platforms and rails
 const FIGURE = 2 | 8; // flags for the rays (docs/webgpu/rays.md): moves, and is a closed body that a ray from inside comes out of
 const LEVELS = [220, 420]; // m: further than these, a standing mesh is coarsened
 const SLICE = 0.8, RUSH = 4; // ms a picture for going through the scene and for sending: usual, and when there is nothing yet (start, jump)
@@ -152,11 +153,11 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
     else if (!r.moves && !r.matrix.equals(o.matrixWorld)) r.moves = true;
     return r;
   }
-  /** Many instances may change but seldom do (plants laid out anew as one rides): those stand still until they are gone through again. */
+  /** Many instances may change but seldom do (plants laid out anew as one rides): those stand still until they are gone through again. Not traffic: after a pause of the game it would leave its image behind. */
   function changedLately(o, r) {
     const { version, usage } = o.instanceMatrix, lately = usage !== STILL && (r.seen === undefined ? o.count < 1000 : r.seen !== version);
     r.seen = version;
-    return lately;
+    return lately || drives(o);
   }
   /** Where a mesh is, with all its instances. */
   function boxOf(o, r) {

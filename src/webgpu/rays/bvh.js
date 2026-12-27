@@ -283,6 +283,7 @@ export function buildTop({ transforms, slot, meshBox, word, tints, flags, number
     if (!(Math.abs(det) > 0) || !Number.isFinite(det)) continue; // scaled to nothing: how instances are hidden
     const r = 1 / det, mx = meshBox[s * 6], my = meshBox[s * 6 + 1], mz = meshBox[s * 6 + 2], ex = meshBox[s * 6 + 3], ey = meshBox[s * 6 + 4], ez = meshBox[s * 6 + 5];
     const cx = a * mx + b * my + c * mz + transforms[o + 3], cy = d * mx + e * my + f * mz + transforms[o + 7], cz = g * mx + h * my + k * mz + transforms[o + 11];
+    if (!Number.isFinite(cx + cy + cz)) continue; // nowhere: it would take every box above it along
     const hx = Math.abs(a) * ex + Math.abs(b) * ey + Math.abs(c) * ez, hy = Math.abs(d) * ex + Math.abs(e) * ey + Math.abs(f) * ez, hz = Math.abs(g) * ex + Math.abs(h) * ey + Math.abs(k) * ez;
     const px = 0.001 + 4e-7 * (Math.abs(cx) + hx), py = 0.001 + 4e-7 * (Math.abs(cy) + hy), pz = 0.001 + 4e-7 * (Math.abs(cz) + hz), at = count * 6, w = count * INSTANCE_WORDS;
     boxes[at] = cx - hx - px; boxes[at + 1] = cy - hy - py; boxes[at + 2] = cz - hz - pz; boxes[at + 3] = cx + hx + px; boxes[at + 4] = cy + hy + py; boxes[at + 5] = cz + hz + pz;
