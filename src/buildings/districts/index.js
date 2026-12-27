@@ -411,6 +411,7 @@ import * as brudaremossen from './brudaremossen.js';
 import * as hospitalPark from './hospital-park.js';
 import * as smorslottsparken from './smorslottsparken.js';
 import * as robertshojdOdds from './robertshojd-odds.js';
+import * as robertshojdTiles from './robertshojd-tiles.js';
 // T68
 import * as eastEdge from './east-edge.js';
 // T69
@@ -638,6 +639,7 @@ const DISTRICTS = [
   bjorkekarrVillasEast,
   stensjonFar, // before easternEstates, as kviberg
   easternEstates, // beyond the map, in a list of their own
+  robertshojdTiles, // after easternEstates, whose colours it replaces
   harlanda, harlandaAnnexes,
   kalltorp,
   bjorkekarrTops, // after Kålltorp, which sets what stands on its own roofs
