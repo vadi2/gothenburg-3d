@@ -55,6 +55,11 @@ GONE |= {  # T65
         (17318, -17562), (17459, -17420), (17504, -17408), (17410, -17455),  # huts where the hotel's tower stands now: src/features/landmarks/the-book.js
 }
 GONE |= {(-16658, 23204)}  # T73, Slätta Damm: a parked car on the drive before the long terrace
+GONE |= {  # T64, Krokslätt south of z 2300, once T53's: heights by guess, and no roof in the photo of 2025
+        (12990, -23246),  # the lawn behind a villa, with the villa's shadow on it
+        (10041, -26456),  # bare wood beside a car park
+        (12464, -29532), (18557, -25018),  # paving under a tree; a vegetable bed
+}
 # Outlines of something open that people walk through: a white frame of timber in front of Chalmers.
 OPEN = {(4929, -19969)}
 

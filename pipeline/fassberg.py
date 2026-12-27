@@ -128,6 +128,11 @@ def traced():
     return rows + [[x0, z0, x1, z1, round(math.dist((x0, z0), (x1, z1)) / BAY) + 1, turn, full] for x0, z0, x1, z1, turn, full in LINES]
 
 
+# Metres above the sea where the walls of houses begin that uphill.js leaves in the slope, as their look is `dug`. By their first corner, dm. The ground there was read in the game: of the
+# two of brick 2.1 m of wall show at the highest corner, as uphill.js has it, of the barn 2.9 m, as the eaves of so wide and steep a roof hang lower and lay close above the grass
+FLOORS = {(8915, -54655): 24.9, (8340, -54893): 29.7, (7145, -61849): 26.7}
+
+
 def main(raw="data-raw", data="public/data"):
     raw = pathlib.Path(raw)
     here = raw / "fassberg"
@@ -164,7 +169,8 @@ def main(raw="data-raw", data="public/data"):
         said, drive, steps = ek.ways(p, r, c, look, tree, near, walks)
         if look == "faBarn":
             said = {**said, "front": gate(p, near, shapely.union_all([q for q in tree.geometries if q is not p]))}
-        rows.append({**b, **said})
+        floor = FLOORS.get(tuple(b["r"][:2]))
+        rows.append({**b, **said, **({"floor": floor} if floor else {})})
         drives += drive
         slabs += steps
     bays = traced() + aisles(here, streets.buffer(0.1), used)
