@@ -65,7 +65,22 @@ const wrong = (list, ground) => {
   });
 };
 const badSteps = wrong(steps, slope), badCity = wrong(cut.filter((b) => b.of), heightAt);
+/** m of daylight under the walls of a piece built by itself, at most; less than 0 where they reach into the ground. */
+const daylight = (b, ground) => {
+  const { tiles: own } = extruder.build({ THREE, heightAt: ground, stats: {} }, [b], new Map(), []), r = b.r[0].map((v) => v / 10);
+  let foot = -Infinity, low = Infinity;
+  for (let i = 0; i < r.length; i += 2) {
+    const k = (i + 2) % r.length;
+    let y = Infinity;
+    for (const { position: P } of own) for (let j = 0; j < P.length; j += 3) if (Math.hypot(P[j] - r[i], -P[j + 2] - r[i + 1]) < 0.05) y = Math.min(y, P[j + 1]);
+    foot = Math.max(foot, y);
+    for (let j = 0; j < 20; j++) low = Math.min(low, ground(r[i] + ((r[k] - r[i]) * j) / 20, -(r[i + 1] + ((r[k + 1] - r[i + 1]) * j) / 20)));
+  }
+  return foot - low;
+};
+const inAir = cut.filter((b) => b.of && !(daylight(b, heightAt) < 0));
 const checks = [
+  [!inAir.length, `${inAir.length} pieces with daylight under a wall${inAir.slice(0, 9).map((b) => ` (${b.r[0][0] / 10},${-b.r[0][1] / 10})`)}`],
   [!badSteps.length && !badCity.length, `${badSteps.length} and ${badCity.length} pieces built without their gates or at another height${badCity.slice(0, 9).map((b) => ` (${b.r[0][0] / 10},${-b.r[0][1] / 10})`)}`],
   [stepRows([{ ...row, look: 'southGarage' }], slope).length === 1, 'a garage whose look has no gates stays whole'],
   [steps.length >= 5 && steps.every((b) => Math.abs(hangs(b, slope)) < 0.3) && Math.abs(steps.reduce((sum, b) => sum + size(b), 0) - size(row)) < 0.01, `a row on a slope stands in ${steps.length} pieces, each with its gates at the ground, and nothing of it is lost`],

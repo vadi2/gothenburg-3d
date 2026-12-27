@@ -110,8 +110,9 @@ export default {
     });
     ctx.background('buildings', ready);
     /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door), `edges` (roof edges round Haga Nygata), `walls`, see extrude.js, `hung` (house -> what its look hangs before its walls at the height of a shop's name, [x, z, metres to either side] each), and `gateTops` (house with gateways -> how high they may reach); `data` is final at once.
+     * `drawn`: `data` with the rows of garages on a slope in pieces, each with `of`, its row (stepped-rows.js).
      * `draw` puts more houses, as the extruder makes them, into a group of another feature (eastern-estates.js). */
-    ctx.buildings = { group, data: buildings, ready, draw };
+    ctx.buildings = { group, data: buildings, drawn, ready, draw };
     ctx.stats.buildings = buildings.length;
   },
 };
