@@ -9,7 +9,8 @@
 // Nothing here may stop the game for good: a download that has been silent for SILENT is given up, and when nothing at all
 // has moved for STILL the game starts with what there is and says in the console what it stopped waiting for.
 const SILENT = 30_000;   // ms without a byte: this download is given up
-const STILL = 60_000;    // ms in which nothing at all moved; a worker may be busy for long on a slow machine
+const STILL = 60_000;    // ms in which nothing at all moved, though this page had its turns; a worker may be busy for long on a slow machine
+const BUSY = 2000;       // ms: the page was busy itself if its turn comes this late. What the game waits for could not arrive meanwhile, so that is no stillness (a hidden tab gets a timer a second)
 const MOST = 700_000;    // ms for one settling, however busy it is: only against something that never gets done. A slow machine with much else to do has taken 480 s, and lost its yards at 400
 const SLICE = 50;        // ms of work between two breaths, so that the bar can move
 const CALM = 20;         // rounds in a row in which nothing happened
@@ -24,6 +25,8 @@ function createLoading() {
   const state = { work: 0, doing: '', active: true, stopped: false }; // stopped: for good, whoever takes a breath never comes back
   let moved = performance.now(), turn = moved, worked = 0, ids = 0, heard = 0, end = 0;
   const stir = () => { moved = performance.now(); };
+  /** The time now. A long wait for this turn, which was due soon after `from`, is not counted as stillness. */
+  const turned = (from) => { const now = performance.now(); if (now - from > BUSY) moved = Math.min(now, moved + now - from); return now; };
 
   // ---------- Downloads
   const plain = window.fetch.bind(window);
@@ -78,8 +81,10 @@ function createLoading() {
   /** Resolves with the promise's value, or rejects when nothing at all has moved for STILL, neither this nor anything else, since `since` or later. */
   function limited(name, promise, since = performance.now()) {
     return new Promise((resolve, reject) => {
+      let last = performance.now();
       const timer = setInterval(() => {
-        if (performance.now() - Math.max(moved, since) < STILL) return;
+        last = turned(last + 1000); // when it was due
+        if (last - Math.max(moved, since) < STILL) return;
         clearInterval(timer);
         for (const [id, p] of pending) if (p.promise === promise) pending.delete(id); // settle() need not wait for it again
         reject(new Error(`${name}: still not there, going on without it`));
@@ -99,6 +104,7 @@ function createLoading() {
     stir();
     for (let quiet = 0; quiet < calm;) {
       if (state.stopped) await pass();
+      const began = performance.now();
       worked = 0;
       round(STEP);
       const left = waiting();
@@ -109,7 +115,7 @@ function createLoading() {
       else if (quiet === calm - 1) await new Promise((r) => { setTimeout(r); }); // is it really quiet? A timer may be due. Once: a hidden tab gets one a second
       else if (quiet) await pass();
       else await breath();
-      const now = performance.now();
+      const now = turned(began);
       if (now - moved > STILL || now > until) {
         const names = left.length ? left : [state.doing || 'something'];
         if (!quietly) {
