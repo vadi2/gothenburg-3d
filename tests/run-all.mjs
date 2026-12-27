@@ -5,6 +5,7 @@
 // after another, for two at once are too much for 16 GB. Ends with one line that says what was tested and how it went.
 // Did all tests pass here on an earlier commit, and has only main been merged in since? Then a short run is enough (lib/short-run.mjs says when,
 // and which tests): on main all of them run again. --all runs them all the same.
+// Does the branch only change houses, yards and data of the city? Then the tests of the controls, sound and page are left out (lib/house-run.mjs). Again: on main all run, and --all runs them here.
 // --machine=1, 2 and 3 together run every test once: CI does all three at the same time, on three machines. With --machine, --only or --slow, build first (npm run build).
 // A few tests failed? Each runs once more, alone, when the others are done (lib/second-chance.mjs says which). If it passes, that counts, and it is named at the end as unstable. (Not with --slow, nor by hand with --only or --machine.)
 // --slow: the tests that open the game themselves, with a browser as slow as GitHub's worst (lib/slow-machine.mjs). slow-tests.yml does this every night, so no pull request waits for it.
@@ -16,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { freeMemory } from './lib/memory.mjs';
+import { houseRun } from './lib/house-run.mjs';
 import { NEAR } from './lib/near.mjs';
 import { secondChance, why } from './lib/second-chance.mjs';
 import { gitIn, next, shortRun } from './lib/short-run.mjs';
@@ -106,7 +108,12 @@ if (changed) {
 }
 if (slow && tests.some((t) => SHARE.includes(t))) { console.error('--slow is not for tests on the shared city: they step the game themselves, however long a picture takes'); process.exit(1); }
 if (!tests.length || only?.some((t) => !tests.includes(t))) { console.error('No such test:', only ?? 'none found'); process.exit(1); }
-const count = tests.length, short = full && !args.includes('--all') ? shortRun(repo, passes, commit, 'origin/main', tests) : {};
+const fewer = full && !args.includes('--all'), every = tests.length, houses = fewer ? houseRun(repo, commit, 'origin/main', tests) : {};
+if (houses.tests) {
+  tests = houses.tests;
+  console.log(`\nOnly houses, yards and their data are changed: ${tests.length} of ${every} tests, without ${houses.left.join(', ')}. --all runs those too.`);
+} else if (houses.why) console.log(`\nNo test is left out: ${houses.why}.`);
+const count = tests.length, short = fewer ? shortRun(repo, passes, commit, 'origin/main', tests) : {};
 if (short.tests) {
   tests = short.tests;
   console.log(`\nA short run, ${tests.length} of ${count} tests: all passed on ${short.commit}, and since then only main was merged in.`);
@@ -276,7 +283,7 @@ const close = results.flatMap((r) => r.near.map((n) => `  ${r.test}: ${n}`));
 if (close.length) console.log(`\nClose to a limit. The next change may turn the test red: repair some of it first, if your change adds to it.\n${close.join('\n')}`);
 if (full) {
   const repeated = results.filter((r) => r.ok && r.again).map((r) => `${r.name} (${r.again})`);
-  console.log(`\nFor the pull request:\nTests: ${failed.length ? `**${failed.length} of ${tests.length} FAILED** (${failed.join(', ')})` : `all ${tests.length} passed`} on ${commit}, with main up to ${main}, in ${Math.round((Date.now() - t0) / 60_000)} minutes${repeated.length ? `; run again: ${repeated.join(', ')}` : ''}${short.tests ? `; a short run, because all ${count} passed on ${short.commit} and only main was merged in since` : ''}`);
+  console.log(`\nFor the pull request:\nTests: ${failed.length ? `**${failed.length} of ${tests.length} FAILED** (${failed.join(', ')})` : `all ${tests.length} passed`} on ${commit}, with main up to ${main}, in ${Math.round((Date.now() - t0) / 60_000)} minutes${repeated.length ? `; run again: ${repeated.join(', ')}` : ''}${short.tests ? `; a short run, because all ${count} passed on ${short.commit} and only main was merged in since` : ''}${houses.tests ? `; only houses, yards and their data changed, so without ${houses.left.join(', ')}` : ''}`);
   if (!failed.length) {
     if (!short.tests) {
       const took = {};
