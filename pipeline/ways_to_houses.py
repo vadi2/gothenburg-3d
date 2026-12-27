@@ -48,7 +48,7 @@ class Known(mapped.Place):
         by_hand = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in self.own.get("courts", [])])
         self.play = [p for p in self.play if not by_hand.contains(p.centroid)]
         self.pitches = [(tags, p) for tags, p in self.pitches if not by_hand.contains(p.centroid)]
-        self.left = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in [*self.own.get("leave", []), VOID]])
+        self.left = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in [*self.own.get("leave", []), VOID]] + [far_layers.pools(data)])
 
 
 def gate_of(shape, way):

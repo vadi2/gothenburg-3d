@@ -1,4 +1,4 @@
-// Drives and patios of savedalen-end, read off the city's aerial photos of 2017 to 2025 (CC0) by pipeline/far_paving.py, which writes this file: asphalt, then slabs. m, x east and z south.
+// Drives and patios of savedalen-end, read off the city's aerial photos of 2015, 2017, 2019 and 2021 (CC0) by pipeline/far_paving.py, which writes this file: asphalt, then slabs. m, x east and z south.
 export const YARDS = [
   [[[5815.3,-989.8],[5817.1,-983.6],[5814.9,-982.9],[5812.8,-989.1]]],
   [[[5818.7,-898.2],[5818.3,-899.3],[5830.5,-903.7],[5832.6,-898.1],[5820.4,-893.6],[5819.9,-894.8],[5820.6,-895.6],[5820.8,-896.3],[5820.6,-897],[5819.6,-898.1]]],

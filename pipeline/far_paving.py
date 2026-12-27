@@ -90,7 +90,7 @@ def main(raw, data, *places):
     far_layers.main(data)
     for place in places:
         asked = json.loads((HERE / "far" / f"{place}.json").read_text())
-        there_already = shapely.transform(shapely.union_all([laid(place), laid("../far-yards-plan", [""]), *map(shapely.Polygon, asked.get("unpaved", []))]), lambda q: q * [1, -1])
+        there_already = shapely.transform(shapely.union_all([laid(place), laid("../far-yards-plan", [""]), *map(shapely.Polygon, asked.get("unpaved", []))]), lambda q: q * [1, -1]) | far_layers.pools(data)
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in asked.get("drives", asked["boxes"])])
         garden_paving.outlines = lambda: {place: area}
         garden_paving.DISTRICTS, garden_paving.PART, garden_paving.BARE = [place], {}, asked.get("bare") or [(0, 0)]
@@ -118,7 +118,8 @@ def main(raw, data, *places):
         colours = tones(slabs, Photo(raw / "west", asked.get("year", YEAR))) if colour == "photo" and slabs else [colour] * len(slabs)
         lists = {"YARDS": [[ring(c) for c in (p.exterior, *p.interiors)] for p in asphalt], "PAVED": [[k, ring(q.exterior)] for p, k in zip(slabs, colours) for q in whole(p)]}
         lists = [f"export const {name} = [\n" + "".join(f"  {json.dumps(row, separators=(',', ':')).replace('.0,', ',').replace('.0]', ']')},\n" for row in rows) + "];\n" for name, rows in lists.items()]
-        head = f"// Drives and patios of {place}, read off the city's aerial photos of 2017 to 2025 (CC0) by pipeline/far_paving.py, which writes this file: asphalt, then slabs. m, x east and z south.\n"
+        years = "2017 to 2025" if "photos" not in asked else f"{', '.join(map(str, asked['photos'][:-1]))} and {asked['photos'][-1]}"
+        head = f"// Drives and patios of {place}, read off the city's aerial photos of {years} (CC0) by pipeline/far_paving.py, which writes this file: asphalt, then slabs. m, x east and z south.\n"
         (HERE.parent / "src/yards/far" / f"{place}-paving.js").write_text(head + "".join(lists))
 
 
