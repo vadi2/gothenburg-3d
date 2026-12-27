@@ -11,7 +11,7 @@ const HOTEL = '39770,20045';       // but for this one in Torpa, by its first co
 const RIM = 0.32, RAISED = 0.24, LOW = 0.15; // m, the stone round the water: how wide, how high above the lawn with a deck and with paving
 const WALL = 1.2, FULL = 1.06;    // m, a pool of steel: its wall, the water in it
 const PLANK = 0.145, PAVE = 0.5;  // m
-const BLOCK = [0.5, 0.25], STEEP = 0.4; // m, the stones of a wall under the paving, long and tall; how high such a wall has to be to show them
+const BLOCK = [0.5, 0.25], STEEP = 0.6; // m, the stones of a wall under the paving, long and tall; how high such a wall has to be to show them, with the 0.4 m of it or so that are in the ground on a level lawn
 const GREYS = ['#8f8b82', '#97938a', '#86827a', '#9c978c', '#8a877f'];
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 

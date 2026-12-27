@@ -1,8 +1,9 @@
-// Eleven houses round Björkekärr that would begin half a metre or more too low in their slope: the ground floor from the city's survey, by pipeline/house_floors.py (T67).
+// Ten houses round Björkekärr that would begin half a metre or more too low in their slope: the ground floor from the city's survey, by pipeline/house_floors.py (T67).
 import { houseAt } from './settle.js';
 import FLOORS from './floors-torpa-east.js';
 
-export const HOUSES = FLOORS.filter(([x, z]) => !(x === 4167 && z === -1037)); // the middle one of five parts of a school under one roof, which must stay level
+const LEVEL = [[4167, -1037], [4170, -826]]; // parts of houses whose other parts stand high enough for the tool: the middle of a school under one roof, and the wing of a stepped house. They stay level with those
+export const HOUSES = FLOORS.filter(([x, z]) => !LEVEL.some((p) => p[0] === x && p[1] === z));
 
 export const LOOKS = {};
 export function settle(buildings) {
