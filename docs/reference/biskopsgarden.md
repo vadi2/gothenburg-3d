@@ -93,7 +93,7 @@ the balconies' side on the horseshoe, and every wall of the works in the south.
   sand with play things, two patches of blue rubber, a dark ball court at (-4756,-498), nine long beds on slabs at (-4675,-293), and a round allotment inside its hedge at (-4650,-326). **Guessed:** which sort each play thing is, and what grows where in the allotment.
   The roofs of the towers are clear mint green on that photo, about `#a0c7b9`; the game's sun makes them paler, so their colour in the code is darker than that.
 - Round Ryaskolan and the towers on Blåsvädersgatan, x -4860 to -4480, z -1000 to -636 (`src/yards/far/ryaskolan.js`), traced in the same way, seen: the path along the wood in the west, the paths to the trams' stop, the road beside the street, the lanes and
-  courts between the houses, the school's red ball court and a round of sand north of it, two trodden places at (-4707,-846) and (-4684,-840), slabs east of the long low house at (-4553,-653). **Guessed:** what stands on the sand and the trodden places.
+  courts between the houses, a round of sand north of the school's red ball court (which is in pitches.json), two trodden places at (-4707,-846) and (-4684,-840), slabs east of the long low house at (-4553,-653). **Guessed:** what stands on the sand and the trodden places.
   Left out: the bare ground at (-4722,-945), where a house was being built in 2025.
 - **Solar cells** on three of the works, seen: two large fields on (-4808,10), three on (-4894,-31), two narrow ones on (-4978,-114).
 
