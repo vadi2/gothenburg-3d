@@ -15,15 +15,15 @@ const row = (kind, x0, z0, x1, z1, n, [long, wide], turn, colours) => Array.from
 const SKIP = [5.8, 2.3], PALLET = [1.3, 1];
 export const GOODS = [
   // Skips in rows at the foot of the yard, and along its western edge
-  ...row('skip', -5457.5, -3.5, -5436.5, 1.5, 8, SKIP, 68, PAINT),
-  ...row('skip', -5460, 3.2, -5438.5, 8.5, 8, SKIP, 68, PAINT),
-  ...row('skip', -5443.5, 13.4, -5417, 12.6, 9, SKIP, 74, PAINT),
+  ...row('skip', -5457.5, -3.5, -5446, -0.8, 5, SKIP, 68, PAINT),
+  ...row('skip', -5460, 3.2, -5441.5, 7.7, 7, SKIP, 68, PAINT),
+  ...row('skip', -5443.5, 14, -5425, 13.2, 7, SKIP, 74, PAINT),
   ...row('skip', -5477, -10.5, -5463, -3.6, 4, SKIP, 66, PAINT),
   ...row('skip', -5498.5, -29, -5485, -17.5, 4, [6.5, 2.6], 55, ['#8d8980', '#6f655a']),
   // The bays at the top, walled with blocks of concrete, and what is sorted there
   ...row('skip', -5494, -79.5, -5476, -70.5, 6, SKIP, 60, [RUST, WHITE, BLUE]),
   ...row('skip', -5438, -97, -5434, -85, 4, SKIP, 70, [RUST, DARK]),
-  ...row('skip', -5444, -80, -5438, -84, 3, SKIP, 62, [BLUE, RUST]),
+  ...row('skip', -5449, -77, -5439.5, -82.5, 3, SKIP, 62, [BLUE, RUST]),
   // Stacks for the scaffolders and pipe layers round the loop
   ...row('timber', -5366, -50, -5363, -41, 3, [6, 2], 75, ['#a2693e']),
   ...row('skip', -5345.5, -36, -5344, -32, 2, [3, 1.6], 70, [YELLOW]),
@@ -67,7 +67,7 @@ export const BLOCKS = [
   container(-5320.4, 49.6, 85, BLUE),
   container(-5316.6, 49.4, 85, '#77736b'),
   container(-5311, 63.4, 35, BLUE),
-  container(-5315.5, 66, 35, DARK),
+  container(-5317.5, 67.5, 35, DARK),
   container(-5332, 80.5, -60, '#8a6a4c'),
   ...cores(GOODS),
 ];
@@ -78,7 +78,7 @@ export const HEAPS = [
   [-5449, -88, 6, 4, 1.8, -20, ['#cfcfc8', '#9aa4a3', '#b7a58d']], [-5358, -25, 6, 2.5, 0.9, 0, '#8a8983'],
 ];
 export const LORRIES = [
-  [-5508, -75.5, -5505.4, -65.4, '#e4e6e5', '#7b4a36'], [-5503.2, -61.6, -5497.4, -53.2, '#e4e6e5', '#8f918f'], [-5495.6, -52.8, -5487.6, -45.6, '#3d6ea8', '#dfe1df'], [-5462, -37.6, -5454.6, -27.4, '#3d6ea8', '#6d5a4c'], [-5470, -26.5, -5461, -18.5, '#3d6ea8', '#8a5136'],
+  [-5508, -75.5, -5505.4, -65.4, '#e4e6e5'], [-5503.2, -61.6, -5497.4, -53.2, '#e4e6e5'], [-5495.6, -52.8, -5487.6, -45.6, '#3d6ea8'], [-5462, -37.6, -5454.6, -27.4, '#3d6ea8'], [-5474.2, -20.6, -5465.2, -12.8, '#3d6ea8'],
   [-5376, 60.5, -5370, 74.5, '#e4e6e5', '#dcdedd'],
 ];
 export const ROWS = [[-5422.5, -7.8, -5412.5, -3.2, 5, 55, 100]];

@@ -12,4 +12,4 @@ export const container = (x, z, turn, colour) => [x, z, 6.1, 2.5, 2.6, turn, col
 /** A trailer of a lorry, parked: the box, which floats, and what carries it, which stops a bike. */
 export const trailer = (x, z, turn, colour = '#dfe1df') => [[x, z, 13.4, 2.5, 2.8, turn, colour, 1.15], [x, z, 12, 2.1, 1.2, turn, '#3c4247']];
 /** A plain block inside each skip and pack of a list of GOODS that has a size: their models are drawn only near the rider, this from the air too. */
-export const cores = (goods) => goods.flatMap(([kind, x, z, turn, colour, long, wide]) => ({ skip: [[x, z, long - 1.2, wide - 0.4, 0.7, turn, colour]], timber: [[x, z, long - 0.4, wide - 0.25, 0.95, turn, colour]] })[kind] ?? []);
+export const cores = (goods) => goods.flatMap(([kind, x, z, turn, colour, long, wide]) => ({ skip: [[x, z, long - 1.8, wide - 0.4, 0.7, turn, colour]], timber: [[x, z, long - 0.4, wide - 0.25, 0.95, turn, colour]] })[kind] ?? []);
