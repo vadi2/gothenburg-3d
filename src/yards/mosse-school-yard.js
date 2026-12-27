@@ -17,8 +17,9 @@ function king(x, z, half) {
 
 /** For BESIDE in features/pitches.js: surface, outline in metres, east and south, and dm above the ground. They lie on one another, and the later is seen. */
 export const MOSSE_SCHOOL_GROUND = [
-  // the small ball court: turf to its edge on every side, the lines are those of pipeline/far_pitches.py
-  ['turf', [[-4491.6, -2156.8], [-4484.5, -2159], [-4480.8, -2157.3], [-4482.4, -2142.7], [-4483.3, -2138.5], [-4495.3, -2140.2], [-4492.4, -2149.3]], null, HIGH],
+  // the small ball court: turf round it to the edge, in two pieces; the court itself with its lines is one of pipeline/far_pitches.py
+  ['turf', [[-4491.6, -2156.8], [-4484.5, -2159], [-4482.95, -2153.85], [-4489.98, -2154.83], [-4491.65, -2142.95], [-4495.3, -2140.2], [-4492.4, -2149.3]], null, HIGH],
+  ['turf', [[-4484.5, -2159], [-4480.8, -2157.3], [-4482.4, -2142.7], [-4483.3, -2138.5], [-4495.3, -2140.2], [-4491.65, -2142.95], [-4484.62, -2141.97], [-4482.95, -2153.85]], null, HIGH],
   // south of it bare earth between rocks, down to gravel by the wall
   ['mud', [[-4496.2, -2138.2], [-4468.9, -2136.4], [-4468.9, -2129.3], [-4475, -2126], [-4474.6, -2104.5], [-4475.6, -2096.8], [-4498, -2100.2], [-4499.9, -2103.5], [-4496.6, -2107.7], [-4494, -2111], [-4498.3, -2121], [-4496.2, -2126.8]]],
   ['greygravel', [[-4494, -2111], [-4484.5, -2114], [-4477, -2111.8], [-4476.2, -2107.7], [-4476, -2097], [-4496.9, -2100.2]], null, HIGH],
