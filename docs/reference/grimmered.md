@@ -281,5 +281,5 @@ lie some twenty allotments between it and the tramway, about 10 by 8 m each, in 
 ## Front doors and the paths to them, west of Grimmered and in its south (T70, 27 December)
 `pipeline/garden_paths.py` gives 968 villas a front door and leads a path to 539 of these and of the doors known before, laid as kind 4 of `garden-paving.json`; 295 stand within 1 m of paved ground already.
 - **A guess:** all of it but where the paving, the streets, the walls and the hedges are. No open source tells where a front door is, and the photo from above shows such narrow paths only here and there.
-- **The door in the middle of a bay:** the game draws a wooden house's door there, wherever the list has it, so the script puts it there too. Six doors still stand one bay beside their point, because of the house next to them.
+- **The door in the middle of a bay:** the game draws a wooden house's door there, wherever the list has it, so the script puts it there too.
 - **Without a path:** 182 doors. A hedge, fence or wall of the survey, a tree or another house closes every straight way, or there is no paved ground within 22 m.

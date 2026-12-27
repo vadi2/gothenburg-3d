@@ -66,7 +66,7 @@ def as_drawn(at, home, wide, others):
     bays = max(int(round(wall.length * 50) / 50 / (3.3 if wide else 2.9) + 0.2505), 1)  # baysOf(), BAY and BAY_BIAS in styles.js
     own = min(int(wall.project(at) / wall.length * bays), bays - 1)
     places = [wall.interpolate((min(max(b, 0), bays - 1) + 0.5) / bays, normalized=True).coords[0] for b in (own, own + 1, own - 1)]  # the game counts them the other way round
-    before = lambda x, y: shapely.LineString([(x + d * out[0], y + d * out[1]) for d in (0.2, 2.5)]).buffer(0.5, cap_style="flat")  # about as far and as wide as wallsAhead() in party.js looks
+    before = lambda x, y: shapely.LineString([(x + d * out[0], y + d * out[1]) for d in (0.2, 2.5)]).buffer(0.8, cap_style="flat")  # as far and as wide as wallsAhead() in party.js looks
     return next((p for p in places if not any(o.intersects(before(*p)) for o in [home, *others])), places[0]), out
 
 
