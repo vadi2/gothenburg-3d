@@ -18,7 +18,7 @@ POOLS = [  # x east, y north, metres
     [(2560.7, -1495.0), (2561.3, -1499.7), (2569.6, -1498.0), (2569.0, -1493.4)],
     [(2640.9, -1570.7), (2642.1, -1574.7), (2650.0, -1571.3), (2649.0, -1567.8)],
     round_pool(2061.3, -1250.7, 1.8),
-    # Sävedalen in Partille (T67), traced in the photo of 2021: to about half a metre; the last five lay under their winter covers
+    # Sävedalen in Partille (T67), traced in the photo of 2021: to about half a metre; five of them, from 5465, 2349 on, lay under their winter covers
     round_pool(5584.3, 2157.6, 1.9),
     round_pool(5972.2, 958.2, 2.0),
     round_pool(6016.4, 1867.6, 2.4),
@@ -37,6 +37,9 @@ POOLS = [  # x east, y north, metres
     [(5292.8, 2531.6), (5301.0, 2534.4), (5301.7, 2529.8), (5293.4, 2528.4)],
     [(5549.1, 2311.6), (5553.8, 2311.6), (5554.0, 2302.2), (5549.6, 2302.2)],
     [(5375.3, 2361.3), (5383.9, 2361.5), (5383.8, 2356.9), (5375.7, 2356.7)],
+    # beside a wall in the map: 0.8 m further north than the photo has them, for one to walk between
+    [(6064.3, 1956.7), (6072.8, 1956.8), (6073.0, 1952.2), (6064.3, 1952.1)],
+    [(5800.9, 2288.4), (5806.4, 2288.8), (5806.6, 2284.8), (5801.1, 2284.6)],
 ]
 
 path = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "public/data") / "water.json"

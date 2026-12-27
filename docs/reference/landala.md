@@ -16,7 +16,7 @@ Göteborg 01, 04", "Aschebergsgatan 53-59", "Landalagatan - Aschebergsgatan", "L
 | Sångsvanen, the block at Aschebergsgatan 53 to 59 | grey-beige render and boards in the north; red boards over pale roughcast at Landalagatan's corner | light red sheet in the north; in the west tiles outside and light red sheet on the flat part; orange tiles in the south, their flat part grey-brown with moss |
 | By Oscar Hanssons trappor (170,1786), the northern one of three | light red brick, two stacks of white balconies to the west; the windows between them are a guess | pale blue sheet, gabled; two wide dormers over the balconies, one broad one to the street |
 | Landalagatan and Kapellgången, 1970s | balconies of pale pink slabs along every floor between dark uprights; smooth beige slabs to the yard; a yellow-brown foot | sheet: red-brown towards the south-west, olive green with moss towards the north-east, there with a row of dark dormers about 8 m apart; the U-shaped house north of them mauve-brown with dormers |
-| Landalabergen, 1970s | brown-red brick, a thin line of concrete at every floor, low wide windows | tiles, low |
+| Landalabergen, 1970s | brown-red brick, a thin line of concrete at every floor, low wide windows; stacks of balconies about 6 m wide and 18 m apart on the south-western side, a narrow one on each gable (depth, height of the rails and their pale colour are guesses) | tiles, low; over every stack a small roof of verdigris |
 | Karl Gustavsgatan's new houses | dark red brick, upright white strips | tiles, low |
 | Övre Besvärsgatan | nearly black brick, brown balconies, concrete stairwells | tiles, low |
 | Landala kapell, 1885 | red boards laid flat, white pointed windows, a slate tower with a thin spire | pantiles |

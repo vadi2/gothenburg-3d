@@ -11,6 +11,15 @@ const toStreet = (look) => ({ ...look, sheetBy: { col: look.skirt[2], at: YARDS 
 const CONCRETE = '#aaa69c', TILES = '#c99273', VERDIGRIS = '#8fb8a5', CLAY = [0.76, 0.85]; // of the tiles as the photo has them, see `clay` in suburbs.js
 // Landalabergen: long slabs of red brick with a thin pale line of concrete at every floor and low, wide windows side by side.
 const slab = { style: MODERN, brick: 1, seed: 60, eaves: 0.5, tiles: 1, modernTiles: 1, pitch: 0.45, felt: TILES, clay: CLAY, bands: { col: CONCRETE, from: -0.035, to: 0.035, smooth: 1 } };
+// Landalabergen's slabs have stacks of balconies under small roofs of verdigris, on the aerial photo: 6 m wide and 18 m apart on the south-western side, evenly about its middle, and a narrow one on each gable.
+// `from`: on which floor they begin there, `north`: the same on the north-western gable; one higher where the ground lies more than a metre above the foot of the house.
+// The stack at (201.1, 1644.2) stands one window further north-west than on the photo, so that it hardly reaches over the entrance beside it. How far they stand out, and their colour, is a guess.
+const SLAB_STACKS = [[217.9, -1797.9], [227.6, -1812.8], [246.6, -1778.9], [256.3, -1793.8], [75.2, -1595.2], [84.8, -1610.2], [108.8, -1573.3], [118.6, -1588.2], [108.6, -1662.5], [118.3, -1677.4], [128.1, -1692.3],
+  [153, -1648.9], [162.8, -1663.8], [172.7, -1678.6], [182.5, -1693.5], [192.4, -1630.8], [201.1, -1644.2], [234.2, -1695.1], [243.8, -1710.1], [165, -1732.4], [174.8, -1747.3], [275.6, -1758.8], [285.3, -1773.6], [139.9, -1552.7], [149.7, -1567.6], [159.4, -1582.5]];
+const redSlab = (from, north = 1) => {
+  const stack = { rail: '#cfcac0', top: '#8dbfb1', deep: 1.4 };
+  return { ...slab, walls: ['#7f5a49', '#795544'], dress: { stacks: [{ ...stack, to: [-0.84, -0.55], min: 40, at: SLAB_STACKS, w: 6, from }, ...[[0.55, -0.84, 1], [-0.55, 0.84, north]].map(([x, y, from]) => ({ ...stack, to: [x, y], max: 16, u: 0.5, w: 3, from }))] } };
+};
 // Övre Besvärsgatan: nearly black brick, balconies and panels of brown sheet, stairwells of concrete.
 const dark = { style: LAMELLA, walls: ['#5b483f'], brick: 1, fresh: 1, tiles: 1, felt: TILES, clay: CLAY, pitch: 0.36,
   soffit: VERDIGRIS, balcony: { cols: ['#7d6257'], every: 4, from: 1, long: 1 }, wells: { col: '#8f8b82', every: 24 } };
@@ -40,7 +49,7 @@ const redBrick = (sheet) => ({ ...street(sheet, '#a8623f'), walls: ['#6d4a3e', '
 const swan = (sheet, felt) => ({ ...hovding, tiles: 1, walls: ['#62352c', '#5d3129'], seed: 205, skirt: [2.8, 2.7, sheet, 1], felt, dormers: 1 });
 
 export const LOOKS = {
-  ltSlab: { ...slab, walls: ['#7f5a49', '#795544'] },
+  ltSlab: redSlab(1), ltSlabEnd: redSlab(1, 2), ltSlabYard: redSlab(2), ltSlabHill: redSlab(2, 2),
   // The northern one of three houses down the slope by Oscar Hanssons trappor: two stacks of balconies in the west, one broad dormer to the street. The windows between the stacks are a guess.
   ltSlopeRow: slopeRow([[0.14, 0.33], [0.6, 0.79]], [[0.04, 0.1], [0.43, 0.5], [0.86, 0.93]], [0.47], { at: [0.49], wide: 3 }, [-0.89, -0.46]),
   ltDark: dark,
@@ -91,8 +100,8 @@ export const LOOKS = {
 };
 
 const HOUSES = [
-  [228, 1802, 'ltSlab', 178, 1], [257, 1783, 'ltSlab'], [85, 1599, 'ltSlab'], [118.5, 1577.5, 'ltSlab'], [123.9, 1673.8, 'ltSlab'], [173.4, 1667.5, 'ltSlab'], [198.5, 1667.2, 'ltArbour'],
-  [202.3, 1634.9, 'ltSlab'], [243.9, 1699.3, 'ltSlab'], [175.2, 1736.3, 'ltSlab'], [285.6, 1762.8, 'ltSlab'], [155.1, 1564, 'ltSlab'], [169.6, 1785.5, 'ltSlopeRow'],
+  [228, 1802, 'ltSlabEnd', 178, 1], [257, 1783, 'ltSlab'], [85, 1599, 'ltSlab'], [118.5, 1577.5, 'ltSlab'], [123.9, 1673.8, 'ltSlab'], [173.4, 1667.5, 'ltSlab'], [198.5, 1667.2, 'ltArbour'],
+  [202.3, 1634.9, 'ltSlabYard'], [243.9, 1699.3, 'ltSlabYard'], [175.2, 1736.3, 'ltSlabHill'], [285.6, 1762.8, 'ltSlabYard'], [155.1, 1564, 'ltSlabYard'], [169.6, 1785.5, 'ltSlopeRow'],
   [-35.5, 1620.8, 'ltDark'], [-63.4, 1542.8, 'ltDark'], [-16.2, 1538.2, 'ltDarkSolar'], [-40.8, 1465.3, 'ltDark'], [-21, 1465, 'ltDark'], [-63, 1466, 'ltDark'], [30.4, 1539.5, 'ltDark'],
   [98.5, 1362.2, 'ltBrick'], [152.7, 1332.1, 'ltBrickCourt'], [144.2, 1335.6, 'ltTerrace'], [165.8, 1380.5, 'ltBrickCourtSouth'], [198.7, 1452.5, 'ltBrickSolar'], [177, 1478.8, 'ltBrick'],
   [298.2, 1706.8, 'ltGalleryWest'], [333.9, 1683.7, 'ltGalleryEast'], [328.8, 1610.2, 'ltGalleryRound'],
