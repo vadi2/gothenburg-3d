@@ -129,7 +129,7 @@ def traced():
 
 
 # Metres above the sea where the walls of houses begin that uphill.js leaves in the slope, as their look is `dug`. By their first corner, dm. The ground there was read in the game: of the
-# two of brick 2.1 m of wall show at the highest corner, as uphill.js has it, of the barn 2.9 m, as its eaves reach far out and its roof lay close above the grass
+# two of brick 2.1 m of wall show at the highest corner, as uphill.js has it, of the barn 2.9 m, as the eaves of so wide and steep a roof hang lower and lay close above the grass
 FLOORS = {(8915, -54655): 24.9, (8340, -54893): 29.7, (7145, -61849): 26.7}
 
 
