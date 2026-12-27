@@ -220,7 +220,7 @@ const upstairs = (b) => VILLAS.has(b.look) && Math.abs(signedArea(b.r[0])) / 100
 /** The houses above, then white walls for every other home here whose colour the map does not know: that is what nearly all of them have. Returns how many were given a look. */
 export function settle(buildings, chance) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
-  const floors = [...FLOORS, ...EAST_FLOORS];
+  const floors = [...FLOORS, ...EAST_FLOORS, [3847, -1548, 33.2]]; // the last: the other half of the copper house, too little too low for the tool, goes up with the first
   for (const b of buildings) {
     if (b.r[0][0] > 30000) { const floor = houseAt(floors, b.r[0]); if (floor) b.floor = floor[2]; } // sunk into the slope else
     const here = inside(QUARTER, b.r[0][0] / 10, b.r[0][1] / 10);

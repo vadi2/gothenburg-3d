@@ -199,7 +199,7 @@ Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of
 - **Villas** have a window in each gable where the roof is high enough. *A guess*: the photos look down on the roofs.
 
 ## Ground floors
-Six houses began 0.5 to 1.2 m too low in their slope, among them the shop at (3319, -1785): `pipeline/house_floors.py` reads where they stand off the city's survey (`floors-kalltorp.js`, `floors-kalltorp-east.js`).
+Five houses began 0.5 to 1.2 m too low in their slope, among them the shop at (3319, -1785): `pipeline/house_floors.py` reads where they stand off the city's survey (`floors-kalltorp.js`, `floors-kalltorp-east.js`). The other half of the copper house at (3847, -1548) goes up with the first, by hand, so that the roofs still meet. The curved school at (4167, -1037) stays 0.2 to 0.6 m low: its parts are one row, and only one of them is far enough off.
 
 ## Still missing
 - What stands on the roofs of the new estate's neighbours by the tram line and of about 20 other houses.
