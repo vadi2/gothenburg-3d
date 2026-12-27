@@ -14,7 +14,7 @@ export const FELLED = [[6303, -4908.5]];
 
 /** Beds under film or net, all 0.6 m high and running north to south: x, z, how long, how wide, what covers it. */
 export const TUNNELS = [
-  [6254.3, -4920.1, 13.8, 1.6, FILM], [6256.4, -4924.2, 5.8, 1.5, FILM], [6256.6, -4918.2, 6.2, 1.4, NET], [6259.1, -4919.2, 4.5, 3.3, NET], [6259.9, -4915.4, 3.0, 1.8, FILM], [6261.1, -4924.2, 4.6, 1.9, FILM],
+  [6254.3, -4920.3, 13.2, 1.6, FILM], [6256.4, -4924.2, 5.8, 1.5, FILM], [6256.6, -4918.2, 6.2, 1.4, NET], [6259.1, -4919.2, 4.5, 3.3, NET], [6259.9, -4915.4, 3.0, 1.8, FILM], [6261.1, -4924.2, 4.6, 1.9, FILM],
   [6265.5, -4924.2, 4.5, 2.8, NET], [6268.6, -4924.5, 4.3, 3.1, NET], [6269.2, -4918.1, 8.1, 1.6, FILM], [6271.4, -4920.3, 12.2, 1.1, NET], [6272.9, -4919.2, 10.0, 1.5, FILM], [6274.5, -4919.7, 10.9, 1.2, FILM],
   [6276.2, -4920.2, 12.1, 1.6, NET], [6277.8, -4917.5, 6.7, 1.1, FILM], [6279.2, -4920.2, 12.2, 1.3, FILM], [6280.6, -4920.2, 12.2, 1.2, FILM], [6282.1, -4920.5, 12.0, 1.5, NET], [6283.8, -4920.6, 12.0, 1.5, NET],
   [6285.9, -4920.8, 12.0, 2.5, NET], [6288.2, -4920.9, 12.0, 1.5, FILM], [6289.9, -4920.9, 12.0, 1.5, FILM], [6291.4, -4921.1, 11.9, 1.4, FILM], [6294.4, -4918.2, 7.1, 1.4, FILM], [6296.1, -4922.3, 15.4, 1.8, FILM],
@@ -35,7 +35,7 @@ const SHEDS = [
   [6261.9, -4905.1, 3.9, 3.6, SHEET], [6277.1, -4905.6, 5.5, 4.0, SHEET], [6295.9, -4906.0, 3.9, 3.0, BLUISH], [6300.0, -4891.9, 4.8, 3.1, SHEET],
 ];
 
-/** Sheds with a door towards the beds (the one at the southern edge has them in the north), and round each block a fence: posts 3 m apart and a rail. */
+/** Sheds with a door towards the beds (the one at the southern edge has it in the north), and round each block a fence: posts 3 m apart and a rail. */
 export const BLOCKS = [
   ...SHEDS.flatMap(([x, z, wide, deep, roof], i) => [
     [x, z, wide - 0.3, deep - 0.3, 2, 0, WALLS[i % WALLS.length]], [x, z, wide, deep, 0.1, 0, roof, 2],
