@@ -16,6 +16,7 @@ A NEW PLACE:
     "squares": [[x, z], ...], houses of a town centre: slabs instead of grass round them, from wall to wall and out to the streets. A third number: it stands on a drum of that radius round the point, and the slabs go on under it.
     "numbers": 1, doors where the map has the numbers of the stairs, just inside the wall. "played": [[x, z], ...], playgrounds that another list has already, a point in each.
     "homes": ["<list>.json", ...], lists in pipeline/mapped/homes/ of houses known better than from the map, rows as in the list below: these are the houses then, and keep their height, roof and colour. Only a wall that the slope would bury gets higher. One of them may stand outside the boxes.
+    "standing": 1, the houses are in buildings.json already and stay as they are: only the yards are made, no list of houses. pipeline/mapped/doors/<place>.json then has the doors as the game draws them, [[x, z], ...], and the path goes to the one nearest to its street.
     Where the door on the upper side of a slope would lie in the ground, the house gets a "floor" (m above the sea, see extrude.js) at that door. One in "seen" goes before it.
 
 Outlines, streets, paths, levels and house numbers: Overture Maps and OpenStreetMap (ODbL). Nothing else is read: no free photo and no survey reaches here. So heights, roofs, colours, doors, paths, drives and hedges are guesses,
@@ -160,7 +161,7 @@ class Place:
     def __init__(self, raw, data, name, asked=None):
         """asked: what else pipeline/mapped/<name>.json says."""
         self.name, self.asked = name, asked or json.loads((HERE / f"mapped/{name}.json").read_text())
-        if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets", "gravel", "fine", "hedges", "fronts", "cut", "numbers", "played", "squares", "homes"}:
+        if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets", "gravel", "fine", "hedges", "fronts", "cut", "numbers", "played", "squares", "homes", "standing"}:
             raise SystemExit(f"{name}.json: nobody reads {', '.join(sorted(unknown))}")
         for *_, more in self.asked.get("looks", []) + self.asked.get("seen", []):
             if unknown := {*more, *(k for sort in SORTS for k in more.get(sort, {}))} - KEYS - {*SORTS}:
@@ -170,7 +171,7 @@ class Place:
         self.ways, self.numbers = fetch_map(raw / f"mapped/{name}.osm", *around)
         known = [b for file in self.asked.get("homes", []) for b in json.loads((HERE / "mapped/homes" / file).read_text())]
         self.found = [{"shape": shapely.Polygon(np.array(b["r"]).reshape(-1, 2) / 10), "class": b["c"], "num_floors": None,
-                       "known": {"look": None, "gables": None, "attic": None, **{k: v for k, v in b.items() if k != "r"}}} for b in known] or fetch_houses(raw / f"mapped/{name}.parquet", *around)
+                       "known": {"look": None, "gables": None, "attic": None, **{k: v for k, v in b.items() if k != "r"}}} for b in known] or self.standing(data) or fetch_houses(raw / f"mapped/{name}.parquet", *around)
         for x0, z0, x1, z1 in self.asked.get("cut", []):
             line = shapely.LineString([(x0, -z0), (x1, -z1)])
             crossed = [row for row in self.found if len(shapely.get_parts(shapely.ops.split(row["shape"], line))) > 1]
@@ -199,6 +200,13 @@ class Place:
         self.addresses = [(t["addr:street"], shapely.Polygon(p).centroid, t.get("building:levels"), t.get("roof:levels")) for t, p in self.ways if "addr:street" in t and len(p) > 3]
         self.entrances = [p for t, p in tagged_points(raw / f"mapped/{name}.osm") if "addr:housenumber" in t] if self.asked.get("fine") else []
 
+    def standing(self, data):
+        """The houses of buildings.json in this place, if they stay as they are."""
+        if not self.asked.get("standing"):
+            return []
+        rows = [(b, shapely.Polygon(np.array(b["r"][0]).reshape(-1, 2) / 10)) for b in json.loads((data / "buildings.json").read_text())["buildings"]]
+        return [{"shape": shape, "class": b["c"], "num_floors": None, "known": {"h": b["h"], "c": b["c"]}} for b, shape in rows if self.area.contains(shape.centroid)]
+
     @staticmethod
     def size(shape):
         """How long and how wide."""
@@ -210,6 +218,8 @@ class Place:
         others = [np.array(r).reshape(-1, 2) / 10 for r in ([b["r"][0] for b in json.loads((self.data / "buildings.json").read_text())["buildings"]]
                   + [b["r"][0] if isinstance(b["r"][0], list) else b["r"] for f in lists() if f != self.path and f.exists() for b in json.loads(f.read_text())])]
         self.beyond = [shapely.make_valid(shapely.Polygon(o)) for o in others if self.area.distance(shapely.Point(o[0])) < 60]
+        if self.asked.get("standing"):
+            self.beyond = [shape for shape in self.beyond if not self.area.contains(shape.centroid)]
         taken = shapely.union_all(self.beyond)
         out, left = [], [(x, z, more) for x, z, more in self.asked.get("seen", [])]
         for row in sorted(self.found, key=lambda row: -row["shape"].area):
@@ -311,6 +321,13 @@ def lay_out(place):
         n = min(large, key=lambda n: houses[n][0].distance(p), default=None)
         if n is not None and houses[n][0].distance(p) < NEAR:
             entrances[n].append(p)
+    if place.asked.get("standing"):
+        drawn = json.loads((HERE / f"mapped/doors/{place.name}.json").read_text())
+        for n in large:
+            here = [p for x, z in drawn if houses[n][0].exterior.distance(p := shapely.Point(x, -z)) < 0.7]
+            if here and (way := place.street(houses[n][0])):
+                many = houses[n][1]["class"] in ("apartments", "terrace")  # those have more than one front door, all on one side
+                entrances[n] = here if many else [min(here, key=way[0].distance)]
     shapely.prepare(blocked)
     for n, (shape, row, hand) in enumerate(houses):
         middle, area = shape.centroid, shape.area
@@ -675,8 +692,9 @@ def write(place, rows, drives, paths, left=shapely.Polygon(), script="mapped_pla
         gravel, slabs = [p.difference(left) for p in gravel], [(c, q) for c, p in slabs for q in shapely.get_parts(p.difference(left)) if q.geom_type == "Polygon"]
     gravel = [p for shape in gravel for p in shapely.get_parts(shape) if p.geom_type == "Polygon" and p.area > 0.8]
     rows.sort(key=lambda b: (min(b["r"][1::2]) // -400, min(b["r"][::2])))
-    place.path.parent.mkdir(exist_ok=True)
-    place.path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in rows) + "\n]\n")
+    if not place.asked.get("standing"):
+        place.path.parent.mkdir(exist_ok=True)
+        place.path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in rows) + "\n]\n")
     short = lambda points: "[" + ",".join(f"[{x:.1f},{-y:.1f}]".replace(".0,", ",").replace(".0]", "]") for x, y in points) + "]"
     rings = lambda p: "[" + ",".join(short(r.coords[:-1]) for r in (p.exterior, *p.interiors)) + "]"
     courts, play = grounds(place, closed, laid, [p for p in (outline(b) for b in rows if b["c"] == "kindergarten") if not any(yard.contains(p.centroid) for _, yard in place.schools)])
