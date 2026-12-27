@@ -1,4 +1,4 @@
-// The tiles of the long houses round Robertshöjdsgatan and Spåntorget, x 5000 to 5240, z -1100 to -630: some orange, some rust, some brown, all paler than the two reds they had (T67).
+// The tiles of the long houses round Robertshöjdsgatan and Spåntorget, x 5000 to 5500, z -1100 to -630: some orange, some rust, some brown, all paler than the two reds they had (T67).
 // Measured on the city's aerial photo of 2025 (CC0), each roof looked for where it leans to: the median of the brighter half of its reddish pixels, which is the slope in the sun. eastern-estates.js has all the rest of them.
 import { boxMiddle } from './settle.js';
 
@@ -8,6 +8,7 @@ const TILES = [ // x, z in m, colour
   [5055, -830, '#c97d5f'], [5165, -826, '#bf7f71'], [5180, -778, '#d18f7b'], [5149, -773, '#ca8e78'], [5230, -734, '#c1816a'], [5225, -790, '#bc806a'], [5052, -741, '#947a6d'],
   [5004, -724, '#ad786a'], [5179, -735, '#b49083'], [5149, -725, '#ac8a7a'], [5107, -683, '#968479'], [5072, -706, '#b69c95'], [5180, -693, '#bc9d93'], [5148, -675, '#bd9e94'],
   [5021, -645, '#bd7c6a'],
+  [5451.9, -964.5, '#dba386'], [5466.2, -951.1, '#d8976f'], [5479.6, -918.3, '#dba386'], [5469.8, -895.5, '#dba386'], [5498.1, -889.6, '#dba386'], [5484.6, -854.7, '#dba386'], // new, on the hill to the east
 ];
 const KEPT = [0.72, 1]; // of the photo's lightness and colour, as for the rows in savedalen.js
 

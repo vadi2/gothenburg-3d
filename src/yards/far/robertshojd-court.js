@@ -5,7 +5,7 @@ const COURT = [
   [5331, -831.5], [5329, -829.5], [5324.5, -824], [5319, -821], [5318, -822.3], [5305.5, -826], [5300.5, -831], [5300, -836], [5296.5, -844], [5286, -855], [5275, -855.8], [5271.5, -857], [5269, -862], [5260, -863.5]];
 const round = (x, z, r, from = 0, to = 24) => Array.from({ length: to - from + 1 - (to - from === 24) }, (_, i) => [+(x + r * Math.cos(((from + i) * Math.PI) / 12)).toFixed(2), +(z + r * Math.sin(((from + i) * Math.PI) / 12)).toFixed(2)]);
 
-export const WALKLESS = [COURT];
+export const WALKLESS = [COURT, [[5291, -849], [5295, -844.5], [5297, -846], [5294, -851]]]; // and the end of a path before the fence
 export const YARDS = [[[[5292.6, -875.5], [5293.4, -880.3], [5297.6, -880.3], [5299, -876.5], [5297, -872.3]]]]; // before the door in the corner
 export const COURTS = [['#87726b', COURT]];
 /** What lies on the slabs. */
@@ -26,7 +26,8 @@ const fence = (...line) => line.slice(1).flatMap((to, i) => [along(line[i], to, 
 const shed = (a, b, wide, doors) => {
   const long = Math.hypot(b[0] - a[0], b[1] - a[1]), [s, t] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long];
   const door = (at) => [-0.55, 0.55].map((d) => [a[0] + s * (at * long + d) + t * (wide / 2 + 0.02), a[1] + t * (at * long + d) - s * (wide / 2 + 0.02)]);
-  return [along(a, b, wide, 2.3, '#8a7460'), along(a, b, wide + 0.08, 0.15, '#6f6c66'), along(a, b, wide + 0.5, 0.14, '#5b4c40', 2.3), ...doors.map((at) => along(...door(at), 0.06, 2.05, '#4f463d'))];
+  const wider = (by) => [[a[0] - (s * by) / 2, a[1] - (t * by) / 2], [b[0] + (s * by) / 2, b[1] + (t * by) / 2], wide + by];
+  return [along(a, b, wide, 2.3, '#8a7460'), along(...wider(0.08), 0.15, '#6f6c66'), along(...wider(0.5), 0.14, '#5b4c40', 2.3), ...doors.map((at) => along(...door(at), 0.06, 2.05, '#4f463d'))];
 };
 const table = (x, z, turn) => [[x, z, 2, 0.8, 0.08, turn, '#d9dad6', 0.7], [x, z, 1.5, 0.12, 0.7, turn, '#8b8f8d']];
 export const BLOCKS = [
