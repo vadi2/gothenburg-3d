@@ -152,7 +152,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [5303, -819, pale({ to: [0, -1] })], [5293, -868, pale({ court: 1 })],
   // Robertshöjd north: slabs under hipped sheet, the long bent house round its yard
   ...[[5511, -1412], [5483, -1469], [5440, -1469], [5352, -1472], [5396, -1472]].map(([x, z]) => [x, z, { ...sheet(['#dcd8cb', '#d8d2bf'], '#5b6973', 0.25), balcony: { cols: ['#c9ccc9'], every: 4, from: 1, min: 14, to: [1, 0] } }]),
-  [5413, -1531, sheet(['#d9d5c8'], '#5b6973', 0.25)], [5417, -1566, flat(['#d9d6cb'], '#4b5860', { fresh: 1, balcony: { cols: ['#e6e5e0'], every: 3, from: 1, min: 12, to: [0, -1] } })],
+  [5413, -1531, sheet(['#d9d5c8'], '#5b6973', 0.25)],
   // The garages round the water tower (src/features/bjorkekarr-tower.js), red-brown boards down to the ground; 2.4 m high, here more, as the hill of the game slopes
   ...[[5066.55, -541.15, 46], [5064.3, -565.35, 34]].map(([x, z, h]) => [x, z, { street: 1, style: WOOD, walls: ['#8c563d'], roof: 'flat', felt: '#5c686b', cap: '#b9bdb9', blind: 1, noPlant: 1 }, h, 1]),
   // The hospital: the high house, white since its new cladding
@@ -200,7 +200,6 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   // Robertshöjd: the two half rings, point houses with a white box on the roof
   [5391.5, -1201.2, ring], [5460.8, -1200.5, ring],
   [5375.3, -1362, point(5374, -1361, '#8c8a85', '#7b7876')], [5343.9, -1342.3, point(5342, -1341, '#8c8a85', '#7b7876')], [5316.9, -1317.2, point(5315, -1316, '#8c8a85', '#7b7876')], [5295.3, -1286.2, point(5293, -1285, '#8c8a85', '#7b7876')],
-  [5425.4, -1356.8, point(5425, -1356, '#8c8a85', '#5f6a73')], [5469.5, -1355, point(5469, -1354, '#8c8a85', '#5f6a73')],
   [5277.9, -1214.8, point(5278, -1215, '#93503f', '#69737a')], [5292, -1169.6, point(5292, -1169.5, '#93503f', '#747f7a', 2.6)], [5307.3, -1134.2, point(5307, -1134, '#93503f', '#747f7a', 2.6)],
   // Spåntorget: one block under black sheet round its yard, French windows; the shops south of it
   [5341.4, -1016.4, { style: LAMELLA, walls: ['#9a4f3c'], brick: 1, roof: 'hipped', tiles: 1, sheet: '#454c50', pitch: 0.3, balcony: { cols: ['#e3e4e1'], every: 2, from: 1, min: 12, court: 1 } }],
