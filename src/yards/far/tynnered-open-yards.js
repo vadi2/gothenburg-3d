@@ -1,9 +1,13 @@
 // Yards and play grounds of southern Tynnered and by Beryllgatan that the game had as plain lawn, off the city's aerial photo of 2025 (T70): the contractor's yard with its sheds, the plot where rock is blasted,
-// the park of games, the kitchen garden before the food hall, three yards between the flats. How high things are, and what the swings and towers look like, is a guess.
+// the park of games, the kitchen garden before the food hall, four yards between the flats, the school's ball court. How high things are, and what the swings and towers look like, is a guess.
 // m, x east and z south; src/yards/far.js says what is read here.
+import { disc } from '../brunnsbo-towers.js';
 import { way } from '../far-yards-plan.js';
+import { lines, mast } from '../kviberg-grounds.js';
 
-const PINK = '#a28c85', SLAB = '#8f8d88', SAND = '#c9b08c', PALE = '#d3c7a4', BOARD = '#8a7350', SHED = '#77797b', RUST = '#6b4a30';
+const PINK = '#a28c85', SLAB = '#8f8d88', SAND = '#c9b08c', PALE = '#d3c7a4', BOARD = '#8a7350', SHED = '#77797b', RUST = '#6b4a30', GREEN = '#7a9b76';
+/** The green ball court of the school, (-4524, 5743): its corners, one of the long north-western side first. */
+const BALL = [[-4521.7, 5731.3], [-4534.9, 5746.2], [-4526.5, 5754.2], [-4513.3, 5739.3]];
 
 export const GRAVEL = [
   // The contractor's yard, (-4275, 6078)
@@ -33,6 +37,18 @@ export const COURTS = [
   // The play yard south of Smycketorget, (-4268, 6550): paths, and the round place in its hedge
   [PINK, [[-4280.4, 6527], [-4276.6, 6527], [-4275.6, 6531.2], [-4272, 6532.4], [-4263.4, 6530.2], [-4260.4, 6528.8], [-4260.6, 6530.8], [-4271.6, 6537], [-4270.2, 6545], [-4268.2, 6550], [-4267.4, 6555.4], [-4264, 6554.4], [-4260, 6552.7], [-4255.4, 6553.2], [-4252, 6557], [-4252, 6561.4], [-4254, 6563.6], [-4259, 6565], [-4262, 6569], [-4240.2, 6562.8], [-4239.6, 6564.7], [-4261.6, 6572.6], [-4263, 6575], [-4264, 6576.4], [-4266.6, 6571], [-4269, 6564], [-4270.6, 6556.4], [-4273, 6551], [-4275, 6544], [-4277.4, 6537], [-4280, 6534]]],
   [SLAB, [[-4288.4, 6531], [-4281.6, 6530.6], [-4280.6, 6534.6], [-4278, 6537.4], [-4279, 6540], [-4278.4, 6545], [-4276.6, 6550], [-4282, 6551.4], [-4284, 6547], [-4285.4, 6541.4], [-4288, 6536.6]], [[-4284.4, 6540.6], [-4281, 6539.6], [-4280.2, 6542.6], [-4283, 6543.7]]],
+  [GREEN, BALL],
+  // The seats at the end of the sand by the eastern house, (-4188, 6596)
+  [PINK, [[-4188.3, 6592], [-4185.3, 6590.7], [-4182.2, 6597.4], [-4184, 6599.3], [-4187, 6600.8], [-4189, 6600.7], [-4192.7, 6596.7], [-4193, 6595.3]]],
+];
+
+/** The lines of the ball court, and a round grating between the seats. */
+export const LINES = [...lines([, , [BALL[0], BALL[1], BALL[3]]]), ['#77796f', disc(-4187.7, 6598, 1.3)]];
+
+/** West of the school, round the ball court, and the way down to it from the north. */
+export const YARDS = [
+  [[[-4504.6, 5730], [-4513.2, 5739.4], [-4526.4, 5754.4], [-4531, 5751], [-4530.4, 5763], [-4526, 5766], [-4522.4, 5774.4], [-4506.4, 5742.7]]],
+  [way(2.6, [[-4512.6, 5717.6], [-4504, 5729.4]])],
 ];
 
 export const PAVED = [
@@ -50,6 +66,7 @@ export const PLAY = [
   ['swings', -4522.4, 6256.6, -0.9, 0.5, 1], ['rocker', -4258, 6555.6, 0.4, 0.5, 2], ['rocker', -4255.8, 6556.6, 1.3, 0.5, 0], ['nest', -4256.6, 6559.4, 0.4, 0.4, 3],
   ['bar', -4619.6, 5645.6, 0.2, 0.5, 0], ['bar', -4615.4, 5647, 1.4, 0.5, 1], ['bar', -4614.6, 5642.4, 0.6, 0.5, 3],
   ['tower', -4588.4, 5704, 0.4, 0.5, 1], ['rocker', -4585.6, 5700.6, 0.4, 0.5, 2],
+  ['tower', -4166.6, 6586.6, 0.5, 0.4, 1], ['greenTable', -4189.6, 6594.2, 0.6, 0.5, 0], ['greenBench', -4191.4, 6597.4, 2.2, 0.5, 0], ['greenBench', -4185.4, 6600.6, -0.4, 0.5, 0],
 ];
 
 /** A row of low boards along these points, each [x, z]. */
@@ -72,6 +89,8 @@ export const BLOCKS = [
   ...boards(BOARD, 0.35, 0.15, [[-4583.1, 5401], [-4571.8, 5393.5], [-4563.3, 5405.7]]), ...boards(BOARD, 0.35, 0.15, [[-4516, 6262.9], [-4514, 6260.6], [-4517, 6258.4]]),
   // The store in the park and the roof beside the ball ground
   [-4576.4, 5653.4, 4.2, 2.6, 2.5, -20, '#e1e3e2'], [-4557, 5658.4, 4.2, 2.6, 2.3, 0, '#35604a'],
+  // By the ball court: two low walls to sit on, and its mast
+  ...boards('#b6b2a8', 0.45, 0.5, [[-4535.4, 5741.2], [-4531, 5738.4]]), ...boards('#b6b2a8', 0.45, 0.5, [[-4528, 5734], [-4524.2, 5730.4]]), ...mast(-4519.3, 5747.3, [-4524.1, 5742.7], 8),
 ];
 
 export const HEAPS = [
@@ -83,4 +102,5 @@ export const HEDGES = [
   [[-4289.4, 6530], [-4288.8, 6536.6]], [[-4287.2, 6539], [-4283.6, 6549], [-4282.4, 6552.2], [-4276.4, 6550.9]], [[-4277.8, 6540], [-4275.6, 6546]],
   [[-4267.4, 6551.6], [-4262, 6550.2], [-4255.6, 6551.4], [-4251, 6555.6], [-4250.6, 6561.6]],
   [[-4592.8, 5403], [-4588.4, 5399.9], [-4585.6, 5404.2], [-4590.2, 5407.4], [-4592.8, 5403]],
+  [[-4196, 6595], [-4193.4, 6600], [-4190.4, 6604.6], [-4186, 6603.6]],
 ];
