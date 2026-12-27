@@ -248,7 +248,7 @@ export const extruder = {
         const k = (i + 2) % r.length, m = (b + 0.5) / bays;
         return ctx.heightAt(r[i] + (r[k] - r[i]) * m, -r[i + 1] - (r[k + 1] - r[i + 1]) * m) - base;
       };
-      const fromStreet = (soil) => (cellar ? (b) => soil(b) + cellar : soil); // as for a house without its cellar
+      const fromStreet = (soil) => (b) => soil(b) + cellar; // as for a house without its cellar
       // `footing`: a door only where the ground right before it is near its sill
       const footing = (r, i, at, bays) => { const soil = look?.footing ? soilIn(r)(i, bays)(at) : 0; return soil < 0.4 && soil > -1; };
       const clearIn = (r) => (i, at, bays) => !wallBefore(r, i, at, bays, room) && footing(r, i, at, bays) && !noDoorAt(b, r, i, at, bays) && !(sunk && ctx.heightAt(...before(r, i, at, bays)) > base + sunk);
@@ -340,11 +340,8 @@ export const extruder = {
           if (door && !ri && !office && style === LAMELLA && L > 14 && floors > 2 && !look?.tight && !blanks.length) door = openStairs(door - 1, bays, near, clear) + 1;
           // No bay can take a door at street level: then the entrance goes down to the ground, in a strip of wall of its own.
           const plainWall = !under && !mh && !low && !given && !gates.length && !look?.penny && !look?.row && !look?.pairs && !look?.stairwell && !look?.loft;
-          let sink = 0;
-          if (!door && wanted && plainWall && (fronts || doorBay(bays, line, roll) >= 0)) {
-            door = freeBay(Math.floor(roll * bays), [], bays, side, soil, clear, farBelow) + 1;
-            if (door) sink = -soil(door - 1);
-          } else if (cellar && door && plainWall && farBelow(soil(door - 1))) sink = -soil(door - 1);
+          if (!door && wanted && plainWall && (fronts || doorBay(bays, line, roll) >= 0)) door = freeBay(Math.floor(roll * bays), [], bays, side, soil, clear, farBelow) + 1;
+          const sink = door && plainWall && farBelow(soil(door - 1)) ? -soil(door - 1) : 0;
           const isBack = (q) => sunny.backs && sunny.sides.includes(q); // the entrances are on the other side
           const inBlank = (b) => blanks.some((o) => (b + 1) / bays > o[0] + 1e-9 && b / bays < o[1] - 1e-9);
           const steep = look?.grounded === 2;

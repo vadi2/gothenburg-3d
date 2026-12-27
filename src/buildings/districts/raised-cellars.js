@@ -1,6 +1,7 @@
-// The villas in and round the south of Grimmered whose eaves are too high for one floor and too low for two: the ground floor stands on a raised cellar, as in most Swedish villas of their time.
+// The villas in and round the south of Grimmered whose eaves are too high for one floor and too low for two: the ground floor stands on a raised cellar, as in many Swedish villas of the middle of the last century.
 // The heights are measured; the cellar is a guess, no source shows the walls.
 import { DISTRICTS } from '../../ui/map/districts.js';
+import { isMeasured } from '../classify.js';
 import { inside } from '../shapes.js';
 
 const EAVES = [40, 51]; // dm: below, one floor with an ordinary foot; above, the walls get two rows of windows
@@ -15,7 +16,7 @@ export const LOOKS = {};
 export function settle(buildings) {
   let raised = 0;
   for (const b of buildings) {
-    if (b.look || b.mh || !HOMES.has(b.c) || b.h < EAVES[0] || b.h > EAVES[1] || !own(b.r[0][0] / 10, -b.r[0][1] / 10)) continue;
+    if (b.look || b.mh || !isMeasured(b) || Math.abs(b.f) > 1 || !HOMES.has(b.c) || b.h < EAVES[0] || b.h > EAVES[1] || !own(b.r[0][0] / 10, -b.r[0][1] / 10)) continue;
     b.cellar = Math.min(MOST, b.h / 10 - FLOOR);
     raised++;
   }
