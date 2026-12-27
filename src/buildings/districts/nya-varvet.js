@@ -3,7 +3,7 @@
 // prison, the red house and Nobis: photos on Wikimedia Commons. The other walls are a guess. docs/reference/nya-varvet.md
 import { houseAt, settleHouses } from './settle.js';
 import { settleVillas } from './hagen-west.js';
-import { LAMELLA, MODERN, WOOD } from '../styles.js';
+import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
 
 const YELLOW = '#e0c47e', PALE = '#e8dfc8', RED = '#84392e', WHITE = '#ece9e1', TILES = '#c07a56', SHEET = '#474d52', FELT = '#5c656b';
 const plaster = (wall, more) => ({ style: LAMELLA, walls: [wall], plain: 1, lights: 0, ...more });
@@ -28,8 +28,8 @@ export const LOOKS = {
   nvMorgue: plaster(PALE, { pitch: 0.6, ...tiled }), nvBone: { style: LAMELLA, walls: [WHITE], plain: 1, blind: 1, gable: WHITE, pitch: 0.75, ...tiled },
   nvBarrack: barrack(), nvBarrackMid: barrack({ dress: pilasters(9.6, 0.8, [0.012, 0.25, 0.417, 0.583, 0.75, 0.988]) }),
   nvOuthouse: wood(RED, { pitch: 0.6, stack: 0, ...tiled }), nvDark: flat(RED, FELT, { style: WOOD }),
-  nvQuay: plaster(PALE, { pitch: 0.35, ...tiled }), nvQuaySmall: wood(RED, { pitch: 0.3, sheet: '#86625a' }), nvCliff: flat('#c9c5b9', FELT, { style: LAMELLA, plain: 1 }),
-  nvHallWest: flat('#c9ccca', '#454d54'), nvHallTop: flat('#d5d9d8', '#d8dddc'), nvHallSouth: flat('#c9ccca', '#4d565d'), nvHallLow: flat('#c9ccca', '#59636a'),
+  nvQuay: plaster('#b99c6e', { brick: 1, pitch: 0.35, tiles: 1, felt: '#8f6450' }), nvQuaySmall: wood(RED, { pitch: 0.3, sheet: '#86625a' }), nvCliff: { style: INDUSTRY, walls: ['#6e3a30'], roof: 'gabled', pitch: 0.22, sheet: '#4b555c', noPlant: 1, lights: 0 },
+  nvHallWest: { style: MODERN, walls: ['#e6e7e4'], roof: 'gabled', pitch: 0.2, sheet: '#3f464c', noPlant: 1, lights: 0 }, nvHallTop: flat('#e8eae8', '#dde2e1'), nvHallSouth: { style: MODERN, walls: ['#e6e7e4'], roof: 'gabled', pitch: 0.2, sheet: '#454d54', noPlant: 1, lights: 0 }, nvHallLow: flat('#c9ccca', '#59636a'),
   nvFlats: plaster(PALE, { pitch: 0.6, ...tiled }),
   nvShop: plaster('#b0644c', { brick: 1, pitch: 0.22, ...tiled }), nvShopLow: plaster('#b0644c', { brick: 1, pitch: 0.3, ...tiled }),
   nvShopWing: flat('#b0644c', FELT, { style: LAMELLA, brick: 1, plain: 1 }), nvCover: flat('#e4e8ea', '#e4e8ea', { blind: 1 }),
@@ -65,11 +65,18 @@ const VILLAS = [
 const GARAGES = [[-4741, 2974, 'Hip'], [-4734, 3070, 'P']];
 export const PANELS = [[-4731, 2723, '-3.1:0.2,-3:-0.6 0.4:4,-3:-0.6'], [-4627, 2979, '-5.7:-2.6,-4:-1.9 -2.3:0.9,-4:-1.9 1.4:5,-4:-2.9']]; // in the form of grimmered-panels.js
 
+/** The terrace in the roof of the white hall by the water. */
+const TOPS = [[-4548.8, 2493.1, [{ kind: 'pane', col: '#6d7375', w: 7.5, d: 17, at: [-4553.5, 2483.5] }]]];
+
 const within = (x, z) => x > -5005 && x < -4500 && z > 2480 && z < 3100 && (z < 2930 || x > -4766);
 
 /** Sets looks, roofs, walls and panels. Comes after grimmered.js, which has the villas south of z 2840. Returns how many houses it found. */
 export function settle(buildings, chance) {
   const found = settleHouses(buildings, NAMED.map(([x, z, look]) => [x, z, look]), LOOKS);
-  for (const b of buildings) if (LOOKS[b.look]) b.gables = houseAt(NAMED, b.r[0])[3];
+  for (const b of buildings) if (LOOKS[b.look]) {
+    b.gables = houseAt(NAMED, b.r[0])[3];
+    if (LOOKS[b.look].roof) b.rs = LOOKS[b.look].roof; // the survey has these as flat
+    b.tops = houseAt(TOPS, b.r[0])?.[2] ?? b.tops;
+  }
   return found + settleVillas(buildings, chance, { villas: VILLAS, panels: PANELS, garages: GARAGES, within });
 }
