@@ -15,11 +15,16 @@ Outlines come from Overture Maps, eaves from the city's base map, roofs and what
 - **Juvelgatan** (Hackan): four rows of two storeys, white with flat grey roofs, and double garages in front of them. Same photo.
 - **Björkhöjdsgatan 20**: about 110 small flats by Botrygg on the site of a preschool, plan in force since September 2017. Building in 2023 on the photo, finished in 2025. Decision of 10 December 2018, *Markanvisning för bostäder vid Björkhöjdsskolan*.
 
+- **Where the houses stand:** Overture's outlines in this district lay 1 to 2 m beside the roofs the city measured from the air. 65 of 171 were moved onto them (`align()` in `pipeline/far_houses.py`); on the photo of 2025 they now
+  end at the feet of the walls. The older houses of Grimmered in `buildings.json` lie off by as much in places and were not moved.
+- **Stair doors and balconies:** read off the photo of 2025: each path from the yard ends at a door or its small roof, the balconies hang on the other long side. 70 doors, `src/buildings/districts/tynnered-doors.js`, good to about half a metre.
+  Houses the shadows hide keep the doors the game gives them. The walks to the doors (`src/yards/far/tynnered-walks.js`) go straight out from each, 1.8 m wide; their width is a guess.
+
 ## What is a guess
 
 - The walls of the five new houses at Björkhöjdsgatan: no photo of them from the ground was found.
 - The colour of each villa's walls; the walls of the preschool and of both shops; doors and windows of the row houses.
-- How often a balcony comes along a slab, and which way those at (-4137, 6049) and (-4115, 6087) face.
+- How often a balcony comes along a slab.
 - Heights without a survey behind them: the villa at (-4211, 6155), 3 m.
 - Which play thing stands on which sand, how wide each path is, and which of the counted cars stands in which bay.
 
