@@ -1,5 +1,5 @@
 // What the page says when the game cannot go on (index.html): the graphics card gives up, memory runs out, the tab died last time,
-// no network, no WebGL 2. Each with a way on that works, and nothing of it for who simply left. Build first (npm run build).
+// no network, no WebGL 2, or no graphics card at work. Each with a way on that works, and nothing of it for who simply left. Build first (npm run build).
 // Usage: node tests/trouble.mjs [outDir]
 // run-all: 110 s, 3 GB
 import { spawn, execSync } from 'node:child_process';
@@ -299,6 +299,80 @@ for (const ready of [false, true]) {
   const words = await told(page);
   check('without the streets it asks to look at the connection', /Check your connection/.test(words) && !(await lighter(page).isVisible()), words.replaceAll('\n', ' '));
   await page.screenshot({ path: `${out}/trouble-network.png` });
+  await close(page);
+}
+
+// ---------- No graphics card at work: a notice before the city begins, and on from there. This browser does draw in software, but like in all our tests
+// a program drives it, and then the game says nothing (graphics-card.js). So here the browser says that a person sits in front of it.
+const person = (p) => p.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
+const anyway = (page) => page.getByRole('button', { name: /^(Continue anyway|Fortsätt ändå)$/ });
+const begun = (page) => page.waitForFunction(() => window.__game?.ctx.timings.bootStart, null, { timeout: 60_000 }).then(() => true, () => false);
+const quiet = async (page) => await begun(page) && !(await page.locator('#trouble').isVisible());
+/** The browser gives another name for what draws. */
+const named = (card) => async (p) => {
+  await person(p);
+  await p.addInitScript((name) => { const { getParameter } = WebGL2RenderingContext.prototype; WebGL2RenderingContext.prototype.getParameter = function (what) { return what === 0x9246 || what === this.RENDERER ? name : getParameter.call(this, what); }; }, card); // 0x9246: UNMASKED_RENDERER_WEBGL
+};
+{
+  const page = await open('', person);
+  const words = await told(page);
+  check('without a graphics card it says so, and where Chrome has the switch', /without the graphics card/.test(words) && /then System\. Switch on “Use graphics acceleration when available”/.test(words) && await anyway(page).isVisible() && !(await lighter(page).isVisible()), words.replaceAll('\n', ' '));
+  check('a screen reader reads it out, and the button has the focus', await page.getByRole('alertdialog', { name: /without the graphics card/, description: /Switch on/ }).isVisible() && await anyway(page).evaluate((b) => b === document.activeElement));
+  await page.screenshot({ path: `${out}/trouble-software.png` });
+  await page.waitForTimeout(1500);
+  check('nothing is built until one goes on, and a tab closed meanwhile is no crash', !(await page.evaluate(() => window.__game.ctx.timings.bootStart)) && !(await marked(page)));
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => window.__game.ready, null, { timeout: 120_000 });
+  check('Enter goes on, and the city loads', !(await page.locator('#trouble').isVisible()) && !(await page.evaluate(() => document.getElementById('credits-link').inert)) && !!(await marked(page)));
+  const { next, go } = await reopen(page);
+  await person(next);
+  await go();
+  check('the next visit is not asked again', await quiet(next));
+  await lose(next);
+  await told(next);
+  check('and another message has its own button', await again(next).isVisible() && !(await anyway(next).isVisible()));
+  await close(page);
+}
+{ // On a phone on its side, in Swedish, by touch, with storage switched off.
+  const page = await open('&lang=sv', async (p) => {
+    await person(p);
+    await p.addInitScript(() => { for (const store of ['localStorage', 'sessionStorage']) Object.defineProperty(window, store, { get() { throw new DOMException('switched off', 'SecurityError'); } }); });
+  }, { viewport: { width: 667, height: 320 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+  const words = await told(page), fits = () => page.evaluate(() => [...document.querySelectorAll('#trouble > :not([hidden])')].every((e) => { const b = e.getBoundingClientRect(); return b.top >= 0 && b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; }));
+  check('in Swedish', /utan grafikkortet/.test(words) && /sedan System\. Slå på/.test(words), words.replaceAll('\n', ' '));
+  await page.screenshot({ path: `${out}/trouble-software-side.png` });
+  const lying = await fits();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.screenshot({ path: `${out}/trouble-software-phone.png` });
+  check('all of it is on the screen of a small phone, on its side and upright', lying && await fits(), `on its side: ${lying}`);
+  await anyway(page).tap();
+  check('without storage it goes on all the same', await quiet(page));
+  await close(page);
+}
+for (const [browserName, userAgent, says] of [
+  ['Edge', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0', /then System and performance\. Switch on “Use graphics/],
+  ['Firefox', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0', /find Performance.*“Use hardware acceleration when available”/],
+  ['Firefox on a phone', 'Mozilla/5.0 (Android 16; Mobile; rv:146.0) Gecko/146.0 Firefox/146.0', /in the settings of your browser: hardware acceleration/],
+  ['another browser', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 OPR/127.0.0.0', /in the settings of your browser: hardware acceleration/],
+]) {
+  const page = await open('', person, { userAgent });
+  const words = await told(page);
+  check(`${browserName} is told of its own settings`, says.test(words), words.replaceAll('\n', ' '));
+  await close(page);
+}
+for (const card of ['ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0, D3D11)', 'llvmpipe (LLVM 19.1.7, 256 bits)', 'llvmpipe, or similar']) {
+  const page = await open('', named(card));
+  check(`${card}: told`, /without the graphics card/.test(await told(page)));
+  await close(page);
+}
+for (const card of ['ANGLE (Intel, Intel(R) HD Graphics 3000 Direct3D11 vs_4_1 ps_4_1, D3D11)', 'Intel(R) HD Graphics, or similar', 'Apple GPU', 'WebKit WebGL', '']) {
+  const page = await open('', named(card));
+  check(`${card || 'no name'}: nothing is said`, await quiet(page));
+  await close(page);
+}
+{
+  const page = await open('');
+  check('nor to a program that drives the browser, like all our tests', await quiet(page));
   await close(page);
 }
 
