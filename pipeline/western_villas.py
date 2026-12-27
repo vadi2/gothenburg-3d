@@ -38,6 +38,7 @@ import measure_heights as heights
 from far_houses import lists, of_areas
 import roof_colours
 from far_tanks import round_ones
+from roof_tone import toned
 from unsurveyed import LOW as SHEDS, Unsurveyed
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -198,7 +199,7 @@ def as_seen(p, h, photo, beside=None):
     return px, ring(lean), lambda x, y: (((x - box[0]) * PER_M).astype(int), ((box[3] - y - lean * h) * PER_M).astype(int))
 
 
-def colour(px, ring):
+def colour(px, ring, old=None):
     im = Image.new("L", px.shape[1::-1])
     ImageDraw.Draw(im).polygon(ring, fill=255)
     on = np.asarray(im) > 0
@@ -208,7 +209,10 @@ def colour(px, ring):
             break
         on = np.asarray(im) > 0
     k = roof_colours.dominant(px[on])
-    return k is not None and "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in k)
+    if k is None:
+        return False
+    k = "#" + "".join(f"{min(255, int(v / 8 + 0.5) * 8):02x}" for v in k)
+    return toned(k) if old else k
 
 
 def words(p, px, place):
@@ -289,8 +293,10 @@ KEYS = {  # what a pipeline/far/<place>.json may hold, one a line and by the alp
     "sheds",
     "slabs",  # far_paving.py
     "street",  # far_paving.py
+    "toned",  # the photo is that of 2021: roofs in the tones of 2025 (roof_tone.py)
     "unpaved",  # far_paving.py
     "walked",  # far_small_streets.py
+    "wide",  # far_osm_ground.py
     "year",
 }
 
@@ -405,7 +411,7 @@ def main(raw, data, only=None):
                 if w is None and not hand and c not in SHEDS and q.area >= HOME:
                     w = words(q, px, place)
                 b = {"r": r.reshape(-1).tolist(), "h": round(h * 10), "e" if told and c not in {*SHEDS, "annexe"} or c in ("detached", "semidetached_house") else "g": 1, "c": c}
-                rows.append({**b, **({"k": tone} if (tone := colour(px, seen)) and tone != "#ffffff" else {}), **({} if w is None else {"words": w})})
+                rows.append({**b, **({"k": tone} if (tone := colour(px, seen, asked.get("toned"))) and tone != "#ffffff" else {}), **({} if w is None else {"words": w})})
                 used = shapely.union(used, q)
                 continue
             x, y = heights.TO_CITY.transform(heights.ORIGIN[0] + r[:, 0] / 10 / heights.M_LON, heights.ORIGIN[1] + r[:, 1] / 10 / heights.M_LAT)
@@ -427,7 +433,7 @@ def main(raw, data, only=None):
             b = {"r": r.reshape(-1).tolist(), "h": round(max(h, 2.4 if w is not None else 2.2) * 10), "g" if h < LOW else "e": 1, "c": c}
             if courts := [ring_of(shapely.Polygon(c))[::-1].reshape(-1).tolist() for c in biggest(p).interiors]:  # of CUT; the other way round, as in buildings.json
                 b["holes"] = courts
-            tone = colour(px, seen)
+            tone = colour(px, seen, asked.get("toned"))
             if tone:
                 b["k"] = tone
             if sheds and c == "annexe":
