@@ -17,6 +17,10 @@ const speldose = flat(['#dcd6c8'], '#607880', { fresh: 1, balcony: { cols: ['#d5
 const lergok = flat(['#d9d5ca', '#cfcbc0'], DARK, { fresh: 1, foot: [3.4, '#4a4d4f'], glazed: 1, balcony: { cols: ['#d7a63a', '#a9623f', '#8ea0a8'], every: 2, from: 1, to: [0.75, 0.66], wide: 1, min: 9 } });
 const office = flat('#d8d6cc', undefined, { style: MODERN, roof: 'hipped', pitch: 0.12, sheet: '#b4c4b4', felt: undefined, cap: undefined });
 
+/** The parking house: open floors, for on the aerial photo the sun shines through them into its shadow. The way in from the street is a guess. */
+const DECK_BANDS = { kind: 'parked', slabs: [[-3, 0.5], [2.3, 3.4], [5.2, 6.3], [8.1, 9.2], [11, 12.1], [13.95, 15.05]], hex: '#a9aca9' };
+const PARKED = { ...DECK, art: [{ ...DECK_BANDS, near: [-3688.55, -5976.8], ways: [[52, 60, 2.7]] }, ...[[-3669.3, -6020.5], [-3699.6, -6014.95], [-3728.8, -5957.15]].map((near) => ({ ...DECK_BANDS, near }))] };
+
 const { LOOKS, named } = nameLooks('mandolin', [
   ...floors(9, STARS.map(star)),
   ...floors(7, [[-3747, 5802.55, speldose]]), ...floors(6, [[-3716.7, 5797.55, speldose]]), ...floors(5, [[-3690.75, 5793.25, speldose]]), ...floors(8, [[-3663.25, 5788.85, speldose]]),
@@ -28,7 +32,7 @@ const { LOOKS, named } = nameLooks('mandolin', [
   // Works and offices west of the street
   ...floors(2, [[-3878.8, 5797.4, flat('#b9bbb6', '#687880', { style: INDUSTRY })], [-3826.6, 5885.5, flat('#cfcfc8', '#d0d8d0', { style: INDUSTRY })], ...all(office, [[-3805.85, 5933.1], [-3751.5, 5945.4]]),
     [-3782, 5955.8, flat('#d8d6cc', '#c0d0c0', { style: MODERN })], [-3780.7, 5945.8, flat('#a9b8b4', '#889890', { style: MODERN })]]),
-  [-3704.6, 5990.05, DECK], [-3709.65, 6014.85, store('#a9aca9', SEDUM)],
+  [-3704.6, 5990.05, PARKED], [-3709.65, 6014.85, store('#a9aca9', SEDUM)],
   // Laundries, stores and garages; the younger ones under sedum
   ...all(store('#b9b3a4', FELT), [[-3569.4, 5760.65], [-3746.85, 5925]]), ...all(store('#8a7a68', '#707880'), [[-3809.4, 5838.75], [-3838.8, 5830.4], [-3537.3, 5812.7], [-3643.05, 5845.9]]),
   ...all(store('#77695a', SEDUM), [[-3583.6, 5882.35], [-3533.85, 5886.85], [-3570.65, 5935.75], [-3530.4, 6051.8]]), [-3536.2, 5944.15, store('#b9b3a4', FELT)],
