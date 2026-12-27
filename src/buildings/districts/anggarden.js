@@ -60,7 +60,7 @@ export const LOOKS = {
       { to: [-0.18, -0.98], parts: [{ door: '#5c4a3a', u: 5.6, w: 1.1, over: 1 }, panes(1.2, 2.4, [0.9, 2.4]), panes(1.4, 1.6, [3.9, 5.2]), panes(5.4, 1.6, [3.9, 5.2])] },
     ] } },
   angPlatsEnd: { style: LAMELLA, walls: ['#e6dcb8'], plain: 1, roof: 'hipped', pitch: 1.25, eaves: 0.3, felt: '#dc9c76', dormers: { col: '#a85c43', every: 5 } },
-  // By the Botanical Garden's old glasshouses (landmarks/botanical-old-glasshouses.js): one under green shade cloth, a brick lodge under tiles.
+  // By the Botanical Garden's old glasshouses (landmarks/botanical-old-glasshouses.js): one under green shade cloth (greyer here than it is: a green sheet is painted as copper), a brick lodge under tiles.
   botShade: { style: MODERN, walls: ['#7c8a82'], roof: 'gabled', sheet: '#7a7f74', pitch: 0.3, sober: 2, stack: 0 },
   botLodge: brick(BRICK, { roof: 'gabled', pitch: 0.75, felt: '#c07a55' }),
   // The Botanical Garden: office, gatehouses and marine botany in red brick under high hips of tiles, the office's older wing in copper, its end in

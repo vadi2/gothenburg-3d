@@ -11,7 +11,7 @@ import { colourRoofs } from '../src/buildings/roof-colours.js';
 import { boxMiddle } from '../src/buildings/districts/settle.js';
 import { ROOF_METAL } from '../src/buildings/styles.js';
 
-const GREY = 14; // between the strongest and the weakest of red, green and blue, 0 to 255: the greys had 6 to 13 on 27 December, copper read off the aerial photo has 15 and more
+const GREY = 14; // between the strongest and the weakest of red, green and blue, 0 to 255: nearly all greys had 5 to 14 on 27 December. Four pale or greenish paints up to 17 were repaired too and are not caught here: the copper that the builder makes of the photo's colours starts at 15
 const SMALL = 20; // m2: a hood or the top of a bay
 const COPPER = ['ltYellow', 'ltSheetGrey', 'schoolTiledSun', 'schoolTiledSunSouth', 'schoolTiledSunNorth', 'njTopsCorner', 'njEntitanTops']; // looked at in the photo of 2025: greenish copper, patched and streaked
 // Team A's, grey or painted, not repaired yet. Nothing is added here: a look that is repaired comes out.
