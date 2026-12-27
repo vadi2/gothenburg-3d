@@ -45,6 +45,8 @@ export function createHud(ctx) {
     if (e.code === 'KeyH' && !e.repeat && isGameKey(e)) toggleHints();
   });
 
+  // On a phone these two, the badge (live-card.css) and the hint about dragging stand clear of the menu, whose words may take two lines.
+  new ResizeObserver(([menu]) => document.documentElement.style.setProperty('--menu', `${menu.target.offsetHeight}px`)).observe(el('hud-menu'));
   [byBike, onFoot].forEach((b, i) => b.addEventListener('click', () => { ctx.player.walk(!!i); b.blur(); }));
   addEventListener('keydown', (e) => {
     if (e.code === 'KeyG' && !e.repeat && isGameKey(e)) ctx.player.walk();
