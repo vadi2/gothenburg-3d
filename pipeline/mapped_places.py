@@ -14,6 +14,7 @@ A NEW PLACE:
 
     One outline for two houses: "cut": [[x, z, x, z], ...], lines along which the outlines that they cross from side to side are cut; each part is then a house of its own.
     "squares": [[x, z], ...], houses of a town centre: slabs instead of grass round them, from wall to wall and out to the streets. A third number: it stands on a drum of that radius round the point, and the slabs go on under it.
+    "wide": 6.5 for a terrace that stands on the map as one house: a door to every home of about so many m, all on the side where most of them get to a street or a walk.
     "numbers": 1, doors where the map has the numbers of the stairs, just inside the wall. "played": [[x, z], ...], playgrounds that another list has already, a point in each.
     "homes": ["<list>.json", ...], lists in pipeline/mapped/homes/ of houses known better than from the map, rows as in the list below: these are the houses then, and keep their height, roof and colour. Only a wall that the slope would bury gets higher. One of them may stand outside the boxes.
     "standing": 1, the houses are in buildings.json already and stay as they are: only the yards are made, no list of houses. `node pipeline/drawn_doors.mjs <place>` first: the doors and the gates of the garages as the game draws them. A path goes to the door with the shortest way to a street or a walk, a drive to the gate.
@@ -61,7 +62,7 @@ NEAR = 4                                    # m: from a house to the point of an
 INSIDE = 4.5                                # m: a point this far within the walls
 STAIRS = 19                                 # m of front to a door of a house with flats
 SORTS = ("small", "garages", "terrace", "apartments", "detached")
-KEYS = {"look", "h", "g", "c", "k", "rs", "mh", "gables", "attic", "street", "nodoor", "nodrive", "gone", "among", "floor"}
+KEYS = {"look", "h", "g", "c", "k", "rs", "mh", "gables", "attic", "street", "nodoor", "nodrive", "gone", "among", "floor", "wide"}
 TOWN = 14                                   # m round the houses
 PLOT = 16                                   # m from a villa to the hedge along its street, at most
 FENCED, GARDEN = 0.6, 7                     # so many of the gardens behind terraces have a hedge between them, m long
@@ -340,6 +341,27 @@ def steps(place, shape):
     return parts or [shape]
 
 
+def homes_in_a_row(place, shape, sides, targets, wide, blocked):
+    """The doors of a terrace drawn as one house, one to a home `wide` m across: the wall of the first, the doors, and the ways to them. Where the front has steps, each is in the wall there."""
+    box = np.array(shape.minimum_rotated_rectangle.exterior.coords)
+    a, c = sorted((box[1] - box[0], box[2] - box[1]), key=lambda v: np.hypot(*v))
+    along, many, tries = c / np.hypot(*c), max(1, round(np.hypot(*c) / wide)), []
+    start = min((float(np.dot(p, along)) for p in box))
+    for out in (a / np.hypot(*a), -a / np.hypot(*a)):
+        found = []
+        for i in range(many):
+            at = start + np.hypot(*c) * (i + 0.5) / many
+            for w in (w for w in sides if np.dot(w[1], out) > 0.9):
+                on = (at - np.dot(w[3], along)) / np.dot(w[4] - w[3], along)
+                if 0 <= on <= 1:
+                    room = min(0.5, 0.8 / w[2])
+                    found.append((w, w[3] + (w[4] - w[3]) * min(max(on, room), 1 - room)))
+        led = [laid for w, door in found if (laid := next(filter(None, (place.laid(door, w[1], *t, PATH, blocked) for t in targets)), None))]
+        tries.append((len(led), len(found), found, led))
+    _, _, found, led = max(tries, key=lambda t: t[:2])
+    return found[0], [door for _, door in found], led
+
+
 def lay_out(place):
     """The rows of the list, and the drives and the paths."""
     rows, drives, paths, homes = [], [], [], []
@@ -412,7 +434,7 @@ def lay_out(place):
             bent = area < 0.87 * long * wide
             b["gables"] = said.get("gables", "W" if bent and named else ("W Hip" if lot.random() < 0.12 else "W") if bent else "" if named else "Hip" if lot.random() < 0.1 else "V" if long < 1.15 * wide and lot.random() < 0.5 else "")
             b["attic"] = 1
-        b.update({k: v for k, v in said.items() if k not in ("street", "nodoor", "nodrive", "gone")})
+        b.update({k: v for k, v in said.items() if k not in ("street", "nodoor", "nodrive", "gone", "wide")})
         b = {k: v for k, v in b.items() if v is not None}  # "gables": null leaves the roof to the look
         if b["rs"] != "gabled":
             b.pop("gables", None), b.pop("attic", None)
@@ -472,6 +494,10 @@ def lay_out(place):
                     way = place.street(shapely.Point(door + w[1]), None, True)
                     if laid := way and place.laid(door, w[1], *way, PATH + (0.4 if flats and row["class"] != "terrace" else 0), blocked):
                         paths.append((laid[1], 1 - lot.random() * (1 - LOOSE)))
+            elif said.get("wide") and row["class"] == "terrace":
+                front, doors, led = homes_in_a_row(place, shape, sides, targets, said["wide"], blocked)
+                paths += [(laid[1], 1 - lot.random() * (1 - LOOSE)) for laid in led]
+                b["doors"] = [round(float(v), 1) for d in doors for v in (d[0], -d[1])]
             elif (flats or works or school) and not said.get("nodoor"):
                 front = max(sides, key=lambda w: w[2] * (0.35 + max(0, toward(w, foot))) * (1 if open_to(w[0], w[1], DOOR) else 0.3))
                 many = max(1, round(front[2] / STAIRS))
@@ -498,7 +524,7 @@ def lay_out(place):
                     b["doors"] += [round(float(spot[0]), 1), round(float(-spot[1]), 1)]
         if b["c"] == "detached":
             homes.append((shape, near, lot, front if b.get("doors") else None, said))
-        if row["class"] == "terrace" and (entrances[n] or drawn and b.get("doors")):
+        if row["class"] == "terrace" and (entrances[n] or (drawn or said.get("wide")) and b.get("doors")):
             b["terrace"] = 1  # for between_gardens()
         rows.append(b)
     garages = [shape for (shape, _, _), b in zip(houses, rows) if b["c"] == "garage"]
