@@ -270,7 +270,10 @@ const { BRIDGES, FRONTS, SHAFTS } = await import('../src/yards/works-bridges.js'
 const loose = BRIDGES.flatMap((bridge) => [bridge.line[0], bridge.line.at(-1)].filter(([x, z]) => !inside(x, z) && !SHAFTS.some(([a, b, long, wide]) => Math.abs(x - a) < long / 2 && Math.abs(z - b) < wide / 2)
   && !BRIDGES.some((other) => other !== bridge && other.line.some(([a, b], i) => i && distSqToSegment(x, z, ...other.line[i - 1].slice(0, 2), a, b) < 0.01))));
 check(BRIDGES.length > 8 && !loose.length, `both ends of ${BRIDGES.length} bridges lie in a hall, on the ground or on another bridge${loose.map(([x, z]) => ` ${x},${z}`)}`);
-const footed = BRIDGES.flatMap(({ line }) => line.filter(([x, z, , leg = 1]) => leg && inside(x, z)));
+const footed = BRIDGES.flatMap(({ line, wide }) => line.filter(([x, z, , leg = 1], i) => {
+  const [a, b] = [line[Math.max(i - 1, 0)], line[Math.min(i + 1, line.length - 1)]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), [u, v] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+  return leg && [-0.5, 0.5].some((s) => inside(x - v * wide * s, z + u * wide * s));
+}));
 check(!footed.length, `none of their legs stands in a house${footed.map(([x, z]) => ` ${x},${z}`)}`);
 const misfits = FRONTS.flatMap(([, walls]) => walls).filter(([x0, z0, x1, z1]) => { const l = Math.hypot(x1 - x0, z1 - z0), [x, z, u, v] = [(x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / l, (z1 - z0) / l]; return !inside(x + v * 0.3, z - u * 0.3) || inside(x - v * 0.3, z + u * 0.3); });
 check(FRONTS.length > 60 && !misfits.length, `the gates and windows of ${FRONTS.length} halls there are on their walls and look outward${misfits.map(([x, z]) => ` ${x},${z}`)}`);
