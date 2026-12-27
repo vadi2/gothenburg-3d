@@ -2,7 +2,7 @@
 // water, in a wall or stuck: not in the gate as it closes, not when changing to the bike, the air or another place, not when the wait is skipped.
 // The game is stepped with a clock of its own. Build first (npm run build).
 // Usage: node tests/ferry-ride.mjs [outDir]
-// run-all: 80 s, 2 GB
+// run-all: 135 s, 2 GB
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { gameReady, startUndrawn } from './lib/frames.mjs';
@@ -30,7 +30,7 @@ await page.addInitScript(() => {
   navigator.getGamepads = () => [window.__pad];
 });
 await startUndrawn(page);
-const open = async (query) => { await page.goto(`http://localhost:${PORT}/?t=12&only=terrain,roads,buildings,water,bridges,boats,ferry-ride,posts,gamepad,look-around${query}`, { waitUntil: 'commit' }); await gameReady(page); };
+const open = async (query) => { await page.goto(`http://localhost:${PORT}/?t=12&only=terrain,roads,buildings,water,terrain-drape,bridges,boats,ferry-ride,posts,gamepad,look-around${query}`, { waitUntil: 'commit' }); await gameReady(page); };
 await open('&walk&x=-600&z=-125');
 
 await page.evaluate(() => {
@@ -53,7 +53,7 @@ await page.evaluate(() => {
     const watch = () => { if (!kit.dry()) r.wet++; r.steep = Math.max(r.steep, Math.abs(p.position.y - y)); y = p.position.y; };
     p.autopilot = { throttle: go };
     for (r.boarding = 0; r.boarding < 40 && b.at === q.end && kit.local(b).z * side > 2; r.boarding += dt) { kit.step(); watch(); }
-    p.autopilot = null; kit.step(60);
+    p.autopilot = { throttle: 0 }; kit.step(240); // a bike rolls on for a while
     r.aboard = ctx.ferry.aboard === b;
     const here = kit.local(b), eye = kit.local(b, ctx.camera.position), turn = p.heading - b.heading, from = p.position.clone();
     for (r.time = 0; r.time < 400 && b.at !== to.end; r.time += dt) {
