@@ -114,6 +114,7 @@ function* build(ctx, photo) {
     }
     return !DIRS.some(([i, j]) => ctx.blockedAt(x + i * 0.4, z + j * 0.4) || ctx.postAt?.(x, z, 0.35, i, j)) && !atDocks(x, z);
   };
+  const driven = (x, z) => [...lanes.at(x, z)].some(([ax, az, bx, bz, r, road]) => road && distSqToSegment(x, z, ax, az, bx, bz) < r * r);
   const cars = (x, z) => {
     let hit = false;
     for (const [ax, az, bx, bz, r, road] of lanes.at(x, z)) if (distSqToSegment(x, z, ax, az, bx, bz) < r * r) { if (!road) return -1; hit = true; }
@@ -208,7 +209,7 @@ function* build(ctx, photo) {
   }
   if (fences.length) ctx.posts.push({ kind: 'railing', items: fences, shade: [], parts: ({ x, z, to }) => [[0, 0, to.x - x, to.z - z, 0.03]] });
   for (let n = 0; n < PATIENCE && ctx.postsIndexed === false; n++) yield true; // signs and shelters keep off the railings
-  yield* furnish(ctx, group, laid, H, clear, free, platformAt);
+  yield* furnish(ctx, group, laid, H, clear, free, driven, platformAt);
   ctx.scene.add(group);
   /** Height of a platform on a viaduct above x,z, or undefined. */
   ctx.highPlatformAt = (x, z) => { const y = upstairs.at(x, z); return y > -Infinity ? y : undefined; };
@@ -219,7 +220,7 @@ function* build(ctx, photo) {
 }
 
 /** A sign at the front end of every platform, or beside the track where there is none (w: 0), and a shelter on the wide ones that have none on the map. */
-function* furnish(ctx, group, laid, H, clear, free, platformAt) {
+function* furnish(ctx, group, laid, H, clear, free, driven, platformAt) {
   const { THREE } = ctx, at = (q, o) => ({ x: q.x + q.rx * (q.face + o), z: q.z + q.rz * (q.face + o) });
   const roofs = [], shelters = [], signs = [];
   for (const { kind, items } of ctx.posts) if (kind === 'shelter') for (const { x, z } of items) roofs.push([x, z]);
@@ -241,16 +242,17 @@ function* furnish(ctx, group, laid, H, clear, free, platformAt) {
     // The board hangs over the platform where that is wide enough, and points away from the track elsewhere.
     const back = Math.max(0.9, w - 0.2);
     // A step aside where a footpath runs along the back of the platform.
-    const places = w ? [0, -0.45, 0.4].flatMap((d) => SIGN_OFF.map((off) => [off, back + d])) : BARE_ACROSS.flatMap((o) => BARE_OFF.map((off) => [off, o]));
-    if (here.length) for (const [off, o] of places) {
+    const places = w ? [0, -0.45, 0.4].flatMap((d) => SIGN_OFF.map((off) => [off, back + d])) : [false, true].flatMap((along) => BARE_ACROSS.flatMap((o) => BARE_OFF.map((off) => [off, o, along])));
+    if (here.length) for (const [off, o, along] of places) {
       const q = from(off), over = o - SIGN_REACH > 0.35;
       if (!q || o < 0.9) continue;
-      const p = at(q, o), s = over ? -1 : 1;
-      if (!clearHere(p.x, p.z, q.rx, q.rz) || roofed(p, 1.2) || [0.6, SIGN_REACH].some((d) => ctx.postAt?.(p.x + q.rx * s * d, p.z + q.rz * s * d, 0.3, 1, 0)?.kind === 'tree')) continue;
-      if (!w && !(free(p.x, p.z) && !ctx.blockedAt(p.x + q.rx * s * SIGN_REACH, p.z + q.rz * s * SIGN_REACH) && !signs.some((t) => Math.hypot(t.x - p.x, t.z - p.z) < 2))) continue;
+      const p = at(q, o), s = over ? -1 : 1, bx = along ? -q.rz : q.rx * s, bz = along ? q.rx : q.rz * s; // where the board points: along the track if it would be over a street
+      if (!clearHere(p.x, p.z, q.rx, q.rz) || roofed(p, 1.2) || [0.6, SIGN_REACH].some((d) => ctx.postAt?.(p.x + bx * d, p.z + bz * d, 0.3, 1, 0)?.kind === 'tree')) continue;
+      const tip = { x: p.x + bx * SIGN_REACH, z: p.z + bz * SIGN_REACH }; // not over a street: a lorry is higher
+      if (!w && !(free(p.x, p.z) && !ctx.blockedAt(tip.x, tip.z) && !driven(tip.x, tip.z) && !signs.some((t) => Math.hypot(t.x - p.x, t.z - p.z) < 2))) continue;
       const mesh = new THREE.Mesh(sign(letter, here), material);
       mesh.position.set(p.x, floor(p.x, p.z) + platformAt(p.x, p.z, high ? floor(p.x, p.z) : undefined), p.z);
-      mesh.rotation.y = Math.atan2(-q.rz * s, q.rx * s);
+      mesh.rotation.y = Math.atan2(-bz, bx);
       mesh.updateMatrix();
       mesh.matrixAutoUpdate = false; mesh.castShadow = true;
       mesh.userData = { maxDist: SIGN_FAR, letter, calls: here, at: stop };

@@ -47,11 +47,12 @@ try {
     // The signs at the stops: every line on them runs there that way, and none that does is missing.
     const boards = [], boardOf = new Map(), untrue = new Set(), bare = [];
     ctx.scene.traverse((o) => { if (o.material?.name === 'tram-stop-sign') boards.push(o.userData); });
-    for (const { calls, at } of boards) {
+    for (const { calls, at, letter } of boards) {
       boardOf.set(at.group, calls);
       const edge = ctx.trams.network.edges.find((e) => e.stops.includes(at)), k = Math.max(1, edge.cum.findIndex((s) => s >= at.s)), [ax, az, bx, bz] = edge.pts.subarray(2 * k - 2, 2 * k + 2), l = Math.hypot(bx - ax, bz - az), f = (at.s - edge.cum[k - 1]) / l;
       const c = { x: ax + (bx - ax) * f, z: az + (bz - az) * f, dx: (bx - ax) / l, dz: (bz - az) / l }, there = `${Math.round(c.x)}, ${Math.round(c.z)}`;
       if (!calls.length) untrue.add(`${there}: no line`);
+      if (!ctx.trams.platforms.some((p) => p[2] === letter && Math.hypot(p[0] - at.at[0], p[1] - at.at[1]) < 120)) untrue.add(`${there}: letter ${letter || 'missing'}`);
       for (const [n, way] of calls) if (!fits(n, way, c).ok) untrue.add(`${there}: line ${n} to ${lines.find((x) => x.n === n).ways[way].to}`);
       for (const [n, both] of ways) if (n !== at.not && both.some((way) => beside(way, c) < 1.5) && !calls.some((q) => q[0] === n)) untrue.add(`${there}: line ${n} is missing`);
     }
