@@ -255,7 +255,7 @@ function polyline(flat, closed) {
  * instance colour, 2 window (lit warm at night), 3 lamp (shines in its own colour at night).
  * `lit` is the share of boats with somebody aboard after dark.
  */
-function boatMaterial(THREE, time, night, rock, { cut = false, lit = 0.3 } = {}) {
+export function boatMaterial(THREE, time, night, rock, { cut = false, lit = 0.3 } = {}) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = time;
@@ -314,7 +314,7 @@ function glowGeometry(THREE) {
 
 // ---------- low-poly models. Bow towards +z, waterline at y = 0, metres.
 
-function kit(THREE) {
+export function kit(THREE) {
   const parts = [], c = new THREE.Color();
   function add(g, hex, tint = 0) {
     g = g.index ? g.toNonIndexed() : g;
