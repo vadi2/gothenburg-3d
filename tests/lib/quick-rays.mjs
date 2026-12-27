@@ -1,5 +1,5 @@
 // For city-page.mjs. The houses, streets and lawns of the whole city are a few meshes with millions of triangles, and a ray of three.js asks every one of them. Here a mesh is cut into
-// blocks of BLOCK triangles, each with the box around it, and a ray asks only the blocks whose box it meets. The answers are the same, in the same order: tests/quick-rays.mjs.
+// blocks of BLOCK triangles, each with the box around it, and a ray asks only the blocks whose box it meets. The answers are the same, in the same order, for meshes without broken corners: tests/quick-rays.mjs.
 
 /** Runs in the page as well, so it uses nothing from outside. Returns a function that puts back what three.js does by itself. */
 export function quickRays(THREE) {
