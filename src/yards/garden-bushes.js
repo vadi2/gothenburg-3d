@@ -1,13 +1,18 @@
 // Bushes where the city's aerial photos show a garden overgrown (pipeline/garden_bushes.py): lilac, hazel, mock orange, rhododendron. That there are bushes is seen,
 // how wide each is and which sort is invented. Rows for yards.js, placed by place.js after the paths, tables and sheds of gardens.js, which come first.
+import { MARGIN } from '../features/posts.js';
+
 const TO_DOOR = 1.6, APART = 0.55; // m from the leaves to a door; share of its width that a bush keeps from what else stands there
 /** Share of its width that is solid: half of the stems' thickness. */
 export const STEMS = 0.32;
 const RIM = Array.from({ length: 6 }, (_, i) => [Math.cos(i * 1.047), Math.sin(i * 1.047)]);
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
-/** Whether the stems of a bush, all round, are clear of posts, frames and fences: place.js's own question about a disc is a cross, and a corner of a carpet frame fits between its arms. */
-const clear = (ctx, x, z, wide) => { const d = Math.max(0, wide * STEMS - 0.4); return !RIM.some(([c, s]) => ctx.postAt?.(x + c * d, z + s * d, 0.4)); };
+/** Whether the stems of a bush are clear of posts, frames and fences. place.js's own question about a disc is a cross, and a corner of a carpet frame fits between its arms. */
+const clear = (ctx, x, z, wide) => {
+  const r = Math.min(MARGIN, wide * STEMS), d = wide * STEMS - r;
+  return d > 0 ? !RIM.some(([c, s]) => ctx.postAt?.(x + c * d, z + s * d, r)) : !ctx.postAt?.(x, z, r);
+};
 
 /** Generator. bushes: [[east, north, width], …] in dm; the tools are those of placeRows. Adds the bushes. */
 export function* placeGardenBushes(ctx, bushes, { free, lawn, crowded, trunk, doors, add }) {
