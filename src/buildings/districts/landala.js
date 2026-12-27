@@ -16,7 +16,8 @@ const inShade = (hex) => parseInt(hex.slice(1, 3), 16) < 0x70;
 const flats = (wall) => ({ style: LAMELLA, walls: [wall], tiles: 1, roof: 'hipped', pitch: 0.5, foot: [0.9, '#8b8782'] });
 
 export const LOOKS = {
-  pondWhite: flats('#dedbd0'), pondCream: flats('#d9d1bb'), pondRing: { ...flats('#d9d1bb'), joined: [6.4, 0.5] },
+  pondRing: { ...flats('#d9d1bb'), joined: [6.4, 0.5] }, pondWest: { ...flats('#d9d1bb'), joined: [6.4, 0.5] }, pondSouth: { ...flats('#dedbd0'), joined: [7.2, 0.5] },
+  pondOne: { ...flats('#dedbd0'), joined: [7.5, 0.5], stack: 0 },
   // Dormers, chimneys and porches of each are in landala-roofs.js, for all but two (`egnahemWings`); `egnahemPorch`: the door is in the porch; `egnahemHigh`: Skjutbanegatan.
   egnahem: asBuilt,
   egnahemHigh: { ...asBuilt, loft: 1, shut: 1 },
@@ -40,7 +41,11 @@ function shared(p, q) {
   return n;
 }
 
-const FLATS = [[538, 2506, 'scoutLodge'], [434, 2326, 'egnahemRow', 0, 0, '#c58a6a'], [492, 2333, 'egnahemRow', 0, 0, '#8f8560'], [239, 2017, 'pondCream'], [257, 2092, 'pondWhite'], [293.9, 1995.7, 'pondRing', 0, 0, '#cc8a60'], [327.9, 2015.0, 'pondRing', 0, 0, '#7d5a4c'], [350.5, 2058.8, 'pondRing', 0, 0, '#c08a68'], [336.8, 2077.1, 'pondRing', 0, 0, '#c48560'], [316.1, 2086.8, 'pondRing', 0, 0, '#c89068'], [302.3, 2069.1, 'pondRing', 0, 0, '#c08a6c'], [296.0, 2051.4, 'pondRing', 0, 0, '#bb8b70'], [291.6, 2033.8, 'pondRing', 0, 0, '#c08c70'], [288.8, 2015.8, 'pondRing', 0, 0, '#c98a66'], [358, 2128, 'pondWhite']];
+const FLATS = [[538, 2506, 'scoutLodge'], [434, 2326, 'egnahemRow', 0, 0, '#c58a6a'], [492, 2333, 'egnahemRow', 0, 0, '#8f8560'], [293.9, 1995.7, 'pondRing', 0, 0, '#cc8a60'], [327.9, 2015.0, 'pondRing', 0, 0, '#7d5a4c'], [350.5, 2058.8, 'pondRing', 0, 0, '#c08a68'], [336.8, 2077.1, 'pondRing', 0, 0, '#c48560'], [316.1, 2086.8, 'pondRing', 0, 0, '#c89068'], [302.3, 2069.1, 'pondRing', 0, 0, '#c08a6c'], [296.0, 2051.4, 'pondRing', 0, 0, '#bb8b70'], [291.6, 2033.8, 'pondRing', 0, 0, '#c08c70'], [288.8, 2015.8, 'pondRing', 0, 0, '#c98a66'],
+  // its three neighbours, cut in pipeline/blocks/landala.py
+  [221.8, 1989.3, 'pondWest', 0, 0, '#a58a7c'], [215.9, 2007.6, 'pondWest', 0, 0, '#bd8064'], [215.5, 2026.3, 'pondWest', 0, 0, '#bd8b74'], [223.2, 2044.0, 'pondWest', 0, 0, '#c98c6c'], [240.2, 1988.0, 'pondWest', 0, 0, '#c08a76'], [257.1, 1992.5, 'pondWest', 0, 0, '#cc7f52'], [261.3, 2010.8, 'pondWest', 0, 0, '#b07f6b'], [256.6, 2033.2, 'pondWest', 0, 0, '#cb977c'],
+  [230.4, 2074.9, 'pondSouth', 0, 0, '#c58c6e'], [237.7, 2095.4, 'pondSouth', 0, 0, '#c09384'], [250.8, 2116.6, 'pondSouth', 0, 0, '#c39584'], [266.4, 2115.2, 'pondSouth', 0, 0, '#c69c8e'], [274.4, 2111.5, 'pondSouth', 0, 0, '#d8a47c'], [285.7, 2099.6, 'pondSouth', 0, 0, '#d39a70'], [269.2, 2070.4, 'pondSouth', 0, 0, '#bb8f7a'],
+  [320.6, 2142.8, 'pondOne', 0, 0, '#a08462'], [341.4, 2100.8, 'pondOne', 0, 0, '#bd9b8d'], [383.9, 2113.2, 'pondOne', 0, 0, '#a98872'], [358.2, 2157.1, 'pondOne', 0, 0, '#bd988a']];
 
 /** Sets look, height and tiles of the houses on the hill, and the walls of their sheds, whose roofs keep the colour read off the photo. Returns how many houses were found. */
 export function settle(buildings, chance) {
