@@ -34,7 +34,7 @@ export function remember(ctx, ready = true) {
   if (!ready) { if (kept) attempt(() => sessionStorage.setItem(RESUME, kept)); return; }
   const p = ctx.player, { position: { x, z }, heading } = p, { fly, sky } = ctx;
   attempt(() => sessionStorage.setItem(RESUME, JSON.stringify({
-    ride: ctx.mode === 'ride' && { x, z, heading },
+    ride: ctx.mode === 'ride' && { x, z, heading }, walk: p.walking,
     fly: fly && { x: fly.target.x, y: fly.target.y, z: fly.target.z, dist: fly.dist, yaw: fly.yaw, pitch: fly.pitch },
     sky: sky && { time: sky.time, rain: sky.rain, running: sky.running },
   })));
@@ -65,6 +65,7 @@ export function resume(ctx) {
     ctx.fly.target.set(x, y, z);
     Object.assign(ctx.fly, view);
   }
+  ctx.player.walking = !!saved.walk;
   if (saved.ride) { ctx.player.spawn(saved.ride.x, saved.ride.z, saved.ride.heading); ctx.mode = 'ride'; }
   else { ctx.mode = 'fly'; ctx.player.model.visible = false; }
   return true;

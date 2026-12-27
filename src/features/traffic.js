@@ -675,7 +675,7 @@ export default {
         for (let j = Math.floor((cz - half) / CELL); j <= Math.floor((cz + half) / CELL); j++) for (const o of cells.get(i * 65537 + j) || []) consider(o);
       if (ctx.mode === 'ride' && !forBike && !v.dodge) {
         const b = ctx.player;
-        bikeBody.x = b.position.x; bikeBody.z = b.position.z; bikeBody.y = b.position.y; bikeBody.heading = b.heading; bikeBody.speed = b.speed;
+        bikeBody.x = b.position.x; bikeBody.z = b.position.z; bikeBody.y = b.position.y; bikeBody.heading = b.heading; bikeBody.speed = b.speed; bikeBody.type.length = b.walking ? 0.6 : 1.8;
         consider(bikeBody);
       }
       if (!around.length) return Infinity;
