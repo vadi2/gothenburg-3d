@@ -5,12 +5,12 @@ Then: python3 -I pipeline/far_houses.py data-raw public/data lists
 
 The pieces share their corners with the outline; the few new corners lie where the inner wall of one wing, drawn on, meets the outer wall of the next.
 """
+import json, pathlib, sys
+
 import shapely
 
-import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import far_layers
-import json
 
 # By the corner their outlines begin at, x and z in m: the wings, by number of the corner (from 0) or a new one
 WINGS = {
