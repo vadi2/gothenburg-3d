@@ -1,4 +1,4 @@
-// The halls, workshops and offices among the oil depots of Rya, x -5712 to -5012, z 905 to 1800, in the port west of them, north of that, and what was left in the east and by the roundabout north of the refinery (T61). Outlines and eaves are the city's survey (pipeline/far/rya-depots.json, rya-port.json, rya-halls.json, rya-rest.json), the colours of the roofs its aerial photo of 2025;
+// The halls, workshops and offices among the oil depots of Rya, x -5712 to -5012, z 905 to 1800, in the port west of them, north of that, and what was left in the east and by the roundabout in the north (T61). Outlines and eaves are the city's survey (pipeline/far/rya-depots.json, rya-port.json, rya-halls.json, rya-rest.json), the colours of the roofs its aerial photo of 2025;
 // the walls are a guess, drawn by lot from what works of this kind are built of: sheet in white, grey and blue, concrete, and some brick. Only the few houses named here have a look of their own.
 import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
 import { signedArea } from '../shapes.js';
