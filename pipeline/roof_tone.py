@@ -1,12 +1,13 @@
-"""Roofs read off the aerial photo of 2021 in the tones of that of 2025, from which all other roofs of the city come. The older one is washed out: the same roofs are lighter in it, and red ones paler.
+"""Roofs read off the aerial photo of 2021 in the tones of that of 2025, from which most other roofs of the city come. The older one is washed out: the same roofs are lighter in it, and red ones paler.
 
 Usage: python3 -I pipeline/roof_tone.py PLACE ...   ("savedalen-end": changes "k" in pipeline/far/<place>-houses.json, once; its pipeline/far/<place>.json then says "toned": 1)
 Then: python3 -I pipeline/far_layers.py
-If western_villas.py reads the roofs of a place again, take "toned" out and run this after it.
+western_villas.py reads the roofs of a place with "toned" in these tones, so this is only for places read before.
 
 CHANGE says what is added to a colour, by its brightness and by its warmth (red less blue). A pale and nearly grey roof is a darker, cooler grey in the newer photo; tiles only get redder.
-Measured on 879 homes at x 4400 to 6400, z -2540 to -300, each read off both photos with colour() of western_villas.py: medians of the difference, near ones counting most. For the middle one
+Measured on 879 homes at x 4400 to 5900, z -2540 to -570, each read off both photos with colour() of western_villas.py: medians of the difference, near ones counting most. For the middle one
 of them the largest of its three differences was 32 of 255 and is 24, and it was 8 (red) and 16 (green, blue) too light and is not any more. The rest is chance: another side of the roof was read, or a tree.
+roof_colours_molndal.py does the same for Mölndal, with one factor for each kind of roof; on these homes the table comes nearer (22 of 255 off in the mean, not 24).
 """
 import json, pathlib, sys
 
@@ -32,8 +33,12 @@ def toned(k):
     if light > WHITE:
         return k
     at = np.array([[np.interp(light, LIGHT, row[:, c]) for c in range(3)] for row in CHANGE])
+    green = rgb[1] > max(rgb[0], rgb[2])
     rgb = rgb + [np.interp(rgb[0] - rgb[2], WARM, at[:, c]) for c in range(3)]
-    rgb[1] = max(rgb[1], rgb[2] + (rgb[0] - rgb[2]) / 3)  # warm roofs are brown or red, as in the photo of 2025, never mauve
+    if rgb[0] >= rgb[2]:
+        rgb[1] = max(rgb[1], rgb[2] + (rgb[0] - rgb[2]) / 3)  # brown or red, as in the photo of 2025, never mauve
+    elif not green:
+        rgb[1] = min(rgb[1], (rgb[0] + rgb[2]) / 2 - 1)  # or the rounding makes grey ones greenish, and the game takes them for copper (verdigris() in colours.js)
     return "#" + "".join(f"{int(v):02x}" for v in np.clip(np.round(rgb / 8) * 8, 0, 248))
 
 
