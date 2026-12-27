@@ -288,6 +288,7 @@ import * as lackarebackRest from './lackareback-rest.js';
 import * as kikasHill from './kikas-hill.js';
 import * as delsjon from './delsjon.js';
 import * as bosgarden from './bosgarden.js';
+import * as vanortsgatan from './vanortsgatan.js';
 import * as stensjon from './stensjon.js';
 import * as enerbacken from './enerbacken.js';
 import * as kristinedal from './kristinedal.js';
@@ -713,6 +714,7 @@ const DISTRICTS = [
   lackarebackRest,
   delsjon,
   bosgarden,
+  vanortsgatan,
   stensjon,
   enerbacken,
   kristinedal,

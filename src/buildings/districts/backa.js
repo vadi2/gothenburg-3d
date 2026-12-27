@@ -118,7 +118,7 @@ function ballskarLook(b) {
   if (x < 860 || x > 1003 || z < -3920 || z > -3560 || r.length !== 8) return undefined;
   const u = [r[2] - r[0], r[3] - r[1]], v = [r[4] - r[2], r[5] - r[3]], a = Math.hypot(...u) / 10, c = Math.hypot(...v) / 10, area = a * c, long = a > c ? u : v;
   if (b.h > 50 && b.h < 62 && area > 120 && area < 170) return Math.abs(long[0]) > Math.abs(long[1]) ? 'backaPairSouth' : 'backaPairWest';
-  if (b.h < 32 && (b.c === 'garages' || (b.c === 'shed' && area > 34 && area < 52))) return 'backaStore';
+  if (b.h < 32 && (b.c === 'garages' || ((!b.c || b.c === 'shed') && area < 52))) return 'backaStore';
   return undefined;
 }
 
