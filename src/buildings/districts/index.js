@@ -606,7 +606,7 @@ const DISTRICTS = [
   kvibergTram, kvibergshusen, // before the next, for its sheds
   kortedala,
   tynnered,
-  tynneredSolar, // only solar panels, and three roofs under them
+  tynneredSolar, // only solar panels, and four roofs under them
   kviberg, // before grimmeredAnnexes too, for the annexes of the works, and before easternEstates, which takes every small house with a door that is left
   tuveNorth, // before grimmeredAnnexes, for the shape of its annexes, and before easternEstates
   easternSheds, // before grimmeredAnnexes, which takes every annexe that has no look yet
