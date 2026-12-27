@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gameReady } from './frames.mjs';
+import { quickRays } from './quick-rays.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -74,6 +75,7 @@ async function load(debug) {
     if (missing.length) throw new Error(`the city was not finished behind the loading screen: no ${missing.join(', ')}`);
     // What is built from now on would wait here to be drawn, and nothing ever is: 1.5 GB after a few hundred landings.
     await page.evaluate(() => { const { ctx } = window.__game; ctx._prepare.length = 0; ctx.prepare = () => {}; });
+    await page.evaluate(`(${quickRays})(window.__game.ctx.THREE); 0`); // 0: what it returns would undo it
     await tidy(page); // of what loading left behind, 0.5 GB
     say('ready', '');
     return { page, browser: context.browser(), context, log, close };
