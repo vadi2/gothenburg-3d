@@ -13,6 +13,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... karralund-sheds.json   (docs/reference/karralund.md)
        ... grimmered-west-sheds.json   (Grimmered south of z 3650 and west of it, docs/reference/grimmered.md)
        ... grimmered-estates.json, grimmered-north-west.json, grimmered-works.json, grimmered-villas.json, grimmered-black-rows.json, grimmered-south-works.json   (west and south of that, same page)
+       ... grimmered-on-the-survey.json   (southern Grimmered, after all of these: houses that stood beside their place, and sheds with no roof there; same page)
        ... hagen-west.json   (Hagen west of that, after grimmered-villas.json, whose five rows of terraces it replaces; docs/reference/hagen.md)
        ... hagen-church.json   (Hagen's hill, church and school, docs/reference/hagen.md)
        ... nya-varvet.json   (the old naval station and the villas round it, docs/reference/nya-varvet.md)

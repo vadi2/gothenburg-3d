@@ -1,9 +1,9 @@
-// The new homes on the hill in Kikås, Mölndal, x 4228 to 4440, z 4390 to 4663 (T64): cubes of two floors under dark felt, joined in pairs by lower parts with garages.
+// The new homes on the hill in Kikås, Mölndal, x 4228 to 4440, z 4390 to 4663 (T64): cubes of two floors under grey felt, joined in pairs by lower parts with garages.
 // Outlines: pipeline/kikas-hill.json. What was read off the photo of 2021 and what is a guess: docs/reference/lackareback.md.
 import { LAMELLA, PLAIN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const FELT = '#50565d', EDGE = '#8d908f';
+const FELT = '#757a82', EDGE = '#8d908f';
 const flat = (wall, more) => ({ style: LAMELLA, walls: [wall], roof: 'flat', felt: FELT, fresh: 1, plain: 1, cap: EDGE, noPlant: 1, stack: 0, grounded: 1, ...more });
 
 export const LOOKS = {
