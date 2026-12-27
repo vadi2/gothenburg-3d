@@ -8,8 +8,9 @@
   white. Tones are brought to those of 2025 by the medians of 1,015 roofs both photos show. The same script does the rest of Mölndal: `python3 -I pipeline/roof_colours_molndal.py data-raw public/data -4000 2000`
   (1,469 white roofs west of x 2000 on 24 December).
 - **Roof shapes** of the villas: gabled, hipped or flat, house by house in the same photo.
-- **Ridges, gables and dormers** of the 90 villas without a roof shape in the data, x 2000 to 2900 and z 3380 to 3930, compared one by one with the same photo (T59, 27 December): 36 were wrong, `src/buildings/districts/krokslatt-dal-roofs.js`.
-  Widths are good to about 0.5 m; how steep a gable is, is a guess. Not settled, the photo is too dark or the roof too mixed: 2011,3388; 2202,3520; 2140,3664; 2306,3813; 2034,3860.
+- **Ridges, gables and dormers** of the 90 villas without a roof shape in the data, x 2000 to 2900 and z 3380 to 3930, compared one by one with the same photo (T59, 27 December): 36 were wrong, 35 of them are put right in `src/buildings/districts/krokslatt-dal-roofs.js`.
+  Widths are good to about 0.5 m; how steep a gable is, is a guess. Not settled, the photo is too dark or the roof too mixed: 2011,3388; 2202,3520; 2140,3664; 2306,3813; 2034,3860. Left plain: 2035,3526,
+  a gambrel with a gable to the south that `gables.js` cannot draw, because the porch makes the box too deep: the edges of the gable would run across the wall.
 - **Thirteen roofs corrected in `parkgatan.js`** after it: 2396,3567 is flat and pale; 2318,3577 orange, not brown; 2058,3673 flat with a white edge; dark 2084,3516, 2066,3442, 2087,3699, 2118,3624 (its walls are red-brown, not grey) and
   2145,3583; orange 2056,3525 (gambrel, pale yellow walls), 2263,3606 and 2216,3628; 2165,3617 brown; 2167,3577 has two slopes, not four.
 - **Places** of the chimney (2496, 4115) and the two towers (2448, 4074 and 2518, 4070), from the photo of 2021, about 1 m.
