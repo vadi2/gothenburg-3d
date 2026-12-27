@@ -55,13 +55,6 @@ GONE |= {  # T65
         (17318, -17562), (17459, -17420), (17504, -17408), (17410, -17455),  # huts where the hotel's tower stands now: src/features/landmarks/the-book.js
 }
 GONE |= {(-16658, 23204)}  # T73, Slätta Damm: a parked car on the drive before the long terrace
-GONE |= {  # T70, southern Grimmered and west of it: no roof in the city's survey, nor in its photo of 2025
-        (-42895, -45949), (-42843, -30310), (-41427, -39253), (-41142, -31206), (-40086, -44635), (-37595, -40908),  # the shadow of the house or the shed south of it
-        (-37384, -38812), (-36315, -37028), (-36052, -39175), (-35878, -39041), (-35711, -42824), (-35683, -42778),
-        (-42640, -35087), (-41988, -46070), (-41826, -40271), (-41285, -31293), (-41021, -41700), (-40895, -40830),  # lawns, terraces, a pool; there until 2019: (-40742, -45171)
-        (-40742, -45171), (-40729, -40864), (-40421, -46198), (-39293, -39588), (-38468, -37296), (-38367, -41603),  # and (-38468, -37296); until 2021: (-41826, -40271)
-        (-37794, -41839), (-36512, -41386),
-}
 # Outlines of something open that people walk through: a white frame of timber in front of Chalmers.
 OPEN = {(4929, -19969)}
 
