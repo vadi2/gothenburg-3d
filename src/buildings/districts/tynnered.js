@@ -105,7 +105,7 @@ const { LOOKS, named } = nameLooks('tynnered', [
   ...[[-4396.6, 6256.6], [-4394.1, 6234.9], [-4403.1, 6253.9]].map(([x, z]) => [x, z, garage('#8a7763', '#66704e'), 28, 1]), // Smyckegården's bicycles, under roofs of sedum: boards are a guess
   [-4468.5, 6620.2, low('#d9d9d4', '#69757b', { shop: { to: [[-0.86, 0.51]], h: 2.8, canopy: '#dfe1dd', portal: null, min: 12 } })], // the shop of the petrol station
   [-4439.1, 6657.1, low('#a8795c', '#66757c', { brick: 1 })], // a preschool
-  [-4024.8, 6722.5, { style: LAMELLA, walls: ['#e3dfd4'], sober: 1, lights: 0, stack: 0, noPlant: 1, roof: 'hipped', tiles: 1, felt: '#d07f45', clay: [0.75, 0.9], pitch: 0.4 }], // the wash-house: walls and windows a guess; its door and chimney: WASH_HOUSE
+  [-4024.8, 6722.5, { style: LAMELLA, walls: ['#e3dfd4'], sober: 1, roof: 'hipped', tiles: 1, felt: '#d07f45', clay: [0.75, 0.9], pitch: 0.4 }], // the wash-house: walls and windows a guess; its door and chimney: WASH_HOUSE
 ]);
 export { LOOKS };
 
