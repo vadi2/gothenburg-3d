@@ -1,6 +1,6 @@
-// The houses beyond the height grid of the city (public/data/far-houses.json): without a browser, in a few minutes.
+// The houses beyond the height grid of the city (public/data/far-houses.json): without a browser, in half a minute.
 // Usage: node tests/far-houses.mjs
-// run-all: 250 s, 1 GB
+// run-all: 45 s, 1 GB
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { createServer } from 'vite';
@@ -37,16 +37,31 @@ const edges = JSON.parse(readFileSync('public/data/plot-edges.json', 'utf8'));
 const read = (name) => JSON.parse(readFileSync(`public/data/${name}.json`, 'utf8')).buildings;
 const houses = read('far-houses'), near = ([x, z], [u, v]) => Math.hypot(x - u, z - v) < 2;
 
+/** What may be at (x, z), in its order: `box` gives [minx, minz, maxx, maxz] of each. All against all took minutes. */
+const byPlace = (list, box, size = 64) => {
+  const cells = new Map(), none = [], cell = (i, j) => i * 100003 + j;
+  for (const item of list) {
+    const [i0, j0, i1, j1] = box(item).map((v) => Math.floor(v / size));
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = cell(i, j); if (cells.has(k)) cells.get(k).push(item); else cells.set(k, [item]); }
+  }
+  return (x, z) => cells.get(cell(Math.floor(x / size), Math.floor(z / size))) ?? none;
+};
+/** For byPlace: the box of a flat ring, and what is within 2.2 m of a point. */
+const box = (ring) => { const { minx, minz, maxx, maxz } = ringBounds(ring); return [minx, minz, maxx, maxz]; };
+const nearby = (list, spot) => byPlace(list, (item) => { const [x, z] = spot(item); return [x - 2.2, z - 2.2, x + 2.2, z + 2.2]; });
+
 const middles = houses.map((b) => boxMiddle(b.r[0]));
-const lost = HOUSES.filter((h) => !middles.some((m) => near(m, h)));
+const at = nearby(middles.keys(), (i) => middles[i]);
+const lost = HOUSES.filter((h) => !at(...h).some((i) => near(middles[i], h)));
 check(!lost.length, `each of the ${HOUSES.length} houses with a look of its own is there${lost.map((h) => ` ${h[0]},${h[1]}`)}`);
 const same = houses.length - new Set(houses.map((b) => String(b.r[0]))).size;
 check(!same, `none of them is there more than once (${same})`);
 const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800 || z < -3400);
-const twice = middles.filter((m) => city.some((c) => near(m, c)));
+const atCity = nearby(city, (c) => c);
+const twice = middles.filter((m) => atCity(...m).some((c) => near(m, c)));
 check(!twice.length, `none of them stands in buildings.json as well${twice.map((m) => ` ${m}`)}`);
 const TALLEST = [[5050.1, -2728.7, 45], [3762.75, 5459.05, 50], [-3553.8, 5876.4, 46.5], [-3251, 6312.9, 56]]; // m: the boiler house of the waste plant, surveyed: 44 m; the tower in Kvarnbyn, sixteen floors (docs/reference/molndal-centre.md); surveyed: the red tower on Mandolingatan, 46.3 m, and the hospital at Frölunda Torg, 55.9 m
-const doubled = houses.filter((b, i) => b.c !== 'annexe' && houses.some((a, j) => j < i && a.c !== 'annexe' && near(boxMiddle(a.r[0]), boxMiddle(b.r[0])))); // on the line between two areas
+const doubled = houses.filter((b, i) => b.c !== 'annexe' && at(...middles[i]).some((j) => j < i && houses[j].c !== 'annexe' && near(middles[j], middles[i]))); // on the line between two areas
 check(!doubled.length, `no house stands there twice${doubled.map((b) => ` ${boxMiddle(b.r[0])}`)}`);
 const odd = houses.filter((b) => !(b.h >= 18 && b.h < 10 * (TALLEST.find((t) => near(boxMiddle(b.r[0]), t))?.[2] ?? 44)));
 check(!odd.length, `${houses.length} houses from 1.8 to 44 m high, but for ${TALLEST.length} known ones${odd.map((b) => ` ${boxMiddle(b.r[0])}: ${b.h}`)}`); // the tower at Kortedala torg: 43.8
@@ -109,15 +124,6 @@ const rings = houses.map((b) => flatToXZArray(b.r[0])).map((ring) => {
   const xs = ring.filter((_, i) => !(i % 2)), zs = ring.filter((_, i) => i % 2);
   return { ring, kind: 'building', minx: Math.min(...xs), maxx: Math.max(...xs), minz: Math.min(...zs), maxz: Math.max(...zs) };
 });
-/** What may be at (x, z), in its order: `box` gives [minx, minz, maxx, maxz] of each. All against all took minutes. */
-const byPlace = (list, box, size = 64) => {
-  const cells = new Map(), none = [], cell = (i, j) => i * 100003 + j;
-  for (const item of list) {
-    const [i0, j0, i1, j1] = box(item).map((v) => Math.floor(v / size));
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const k = cell(i, j); if (cells.has(k)) cells.get(k).push(item); else cells.set(k, [item]); }
-  }
-  return (x, z) => cells.get(cell(Math.floor(x / size), Math.floor(z / size))) ?? none;
-};
 const housesAt = byPlace(rings, (c) => [c.minx, c.minz, c.maxx, c.maxz]);
 const inside = (x, z) => housesAt(x, z).find((c) => x > c.minx && x < c.maxx && z > c.minz && z < c.maxz && pointInRing(x, z, c.ring)) ?? null;
 const cell = { flat: [], pitched: [], tanks: [] };
@@ -160,10 +166,13 @@ check(stacks.length > 1000, 'balconies on the long houses');
 // The car parks between them, far-yards-plan.js: bays on their asphalt, none reaching into a house or over another one
 const baysOf = (rows) => rows.flatMap(([x0, z0, x1, z1, n, turn], row) => Array.from({ length: n }, (_, k) => ({ row, x: x0 + ((x1 - x0) * k) / (n - 1 || 1), z: z0 + ((z1 - z0) * k) / (n - 1 || 1), ax: Math.cos((turn * Math.PI) / 180), az: -Math.sin((turn * Math.PI) / 180) })));
 const ENDS = [-2.3, 2.3]; // m from the middle of a bay
-const strays = (bays, yards, inHouse) => [
-  ...bays.filter(({ x, z, ax, az }) => !yards.some(([ring]) => pointInRing(x, z, ring.flat())) || [0, ...ENDS].some((d) => inHouse(x + ax * d, z + az * d))),
-  ...bays.filter((a, i) => bays.some((b, j) => j > i && Math.hypot(a.x - b.x, a.z - b.z) < 2.2)),
-].map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`);
+const strays = (bays, yards, inHouse) => {
+  const yardsAt = byPlace(yards.map(([ring]) => ring.flat()), box), baysAt = nearby(bays.keys(), (i) => [bays[i].x, bays[i].z]);
+  return [
+    ...bays.filter(({ x, z, ax, az }) => !yardsAt(x, z).some((ring) => pointInRing(x, z, ring)) || [0, ...ENDS].some((d) => inHouse(x + ax * d, z + az * d))),
+    ...bays.filter((a, i) => baysAt(a.x, a.z).some((j) => j > i && Math.hypot(a.x - bays[j].x, a.z - bays[j].z) < 2.2)),
+  ].map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`);
+};
 const sidesOf = (ring) => ring.map((p, i) => [p, ring[(i + 1) % ring.length]]);
 const leftOf = ([[ax, az], [bx, bz]], [x, z]) => (bx - ax) * (z - az) - (bz - az) * (x - ax) > 0, crosses = (p, q) => leftOf(p, q[0]) !== leftOf(p, q[1]) && leftOf(q, p[0]) !== leftOf(q, p[1]);
 const walled = WAYS.filter((way) => way.some((ring) => sidesOf(ring).some(([[x, z], [u, v]]) => { const n = Math.ceil(Math.hypot(u - x, v - z)); return Array.from({ length: n }, (_, k) => k / n).some((t) => inside(x + (u - x) * t, z + (v - z) * t)); }))); // every metre of their edges
@@ -189,7 +198,9 @@ check(southern.length > 100 && bays.length > 700 && !astray.length, `${bays.leng
 /** Those bays that reach more than 0.3 m over the edge of their asphalt. */
 const overEdge = (list, yards) => {
   const edges = yards.flatMap((rings) => rings.flatMap((ring) => ring.map((p, i) => [...p, ...ring[(i + 1) % ring.length]])));
-  const paved = (x, z) => yards.some(([ring, ...holes]) => pointInRing(x, z, ring.flat()) && !holes.some((h) => pointInRing(x, z, h.flat()))) || edges.some((e) => distSqToSegment(x, z, ...e) < 0.3 ** 2);
+  const yardsAt = byPlace(yards.map((rings) => rings.map((ring) => ring.flat())), ([ring]) => box(ring));
+  const edgesAt = byPlace(edges, ([x0, z0, x1, z1]) => [Math.min(x0, x1) - 0.3, Math.min(z0, z1) - 0.3, Math.max(x0, x1) + 0.3, Math.max(z0, z1) + 0.3]);
+  const paved = (x, z) => yardsAt(x, z).some(([ring, ...holes]) => pointInRing(x, z, ring) && !holes.some((h) => pointInRing(x, z, h))) || edgesAt(x, z).some((e) => distSqToSegment(x, z, ...e) < 0.3 ** 2);
   return list.filter(({ x, z, ax, az }) => ENDS.some((d) => !paved(x + ax * d, z + az * d))).map((b) => ` row ${b.row}: ${Math.round(b.x)},${Math.round(b.z)}`);
 };
 const over = overEdge(bays, farSouth.YARDS);
@@ -222,7 +233,7 @@ check(level.length > 40 && level.every(({ x, z, ax, az }) => ENDS.every((d) => p
 const works = baysOf(WORKS_ROWS), amiss = [...strays(works, YARDS, inside), ...overEdge(works, YARDS), ...inStreet(works)];
 check(works.length > 90 && !amiss.length, `${works.length} bays in the works' yards by the river, on their asphalt, in no house and no street${amiss}`);
 // Of Backa's two places and Eklanda: what the check of every place at the end does not look at
-const northern = [...read('buildings').filter((b) => b.r[0][1] > 34000), ...houses].map((b) => flatToXZArray(b.r[0])), covered = (x, z) => northern.some((ring) => pointInRing(x, z, ring));
+const northern = byPlace([...read('buildings').filter((b) => b.r[0][1] > 34000), ...houses].map((b) => flatToXZArray(b.r[0])), box), covered = (x, z) => northern(x, z).some((ring) => pointInRing(x, z, ring));
 const touches = (ring, hit) => ring.some(([x, z], i) => { const [u, v] = ring[(i + 1) % ring.length], n = Math.ceil(Math.hypot(u - x, v - z)); return Array.from({ length: n }, (_, k) => k / n).some((t) => hit(x + (u - x) * t, z + (v - z) * t)); }); // every metre of its edge
 for (const [place, courts] of [['backa', 20], ['sagengatan', 20], ['eklanda', 9]]) { // and more courts than that
   const { COURTS, PLAY } = await import(`../src/yards/far/${place}.js`);
@@ -234,7 +245,7 @@ for (const [place, courts] of [['backa', 20], ['sagengatan', 20], ['eklanda', 9]
 // Those of the places that have a file of their own, src/yards/far/<place>.js
 const { far } = await vite.ssrLoadModule('/src/yards/far.js'), laid = await vite.ssrLoadModule('/src/features/far-yards.js');
 const everyHouse = [...read('buildings'), ...houses].map((b) => ({ deck: b.c === 'parking', xz: flatToXZArray(b.r[0]), ...ringBounds(flatToXZArray(b.r[0])) }));
-const inHouse = (x, z) => everyHouse.some((h) => x > h.minx && x < h.maxx && z > h.minz && z < h.maxz && pointInRing(x, z, h.xz));
+const everyAt = byPlace(everyHouse, (h) => box(h.xz)), inHouse = (x, z) => everyAt(x, z).some((h) => x > h.minx && x < h.maxx && z > h.minz && z < h.maxz && pointInRing(x, z, h.xz));
 const ground = [...laid.YARDS, ...laid.STRIPS, ...laid.GRAVEL, ...[...laid.COURTS, ...laid.PAVED].map(([, ...rings]) => rings)];
 const unread = laid.COURTS.filter(([colour]) => !/^#[0-9a-f]{6}$/.test(colour)).map(([colour]) => ` ${colour}`);
 check(!unread.length, `the colour of each of the ${laid.COURTS.length} courts can be read, as it says which photographed ground lies there (court-photos.js)${unread}`);
@@ -245,7 +256,8 @@ check(afar.length > 150 && !coveredTwice.length, `none of the ${afar.length} pit
 const kerbs = far('KERBS').map(([x0, z0, x1, z1, n]) => [x0, z0, x1, z1, n, (Math.atan2(z0 - z1, x1 - x0) * 180) / Math.PI]); // one behind the other: along their row
 const own = baysOf([...far('ROWS'), ...kerbs]), older = baysOf([...ROWS, ...farSouth.ROWS, ...FLATS_ROWS, ...HILL_ROWS, ...DEALER_ROWS, ...kortedala.ROWS, ...kortedala.TOWER_ROWS, ...KVIBERG_ROWS, ...WORKS_ROWS, ...VARVET_ROWS, ...SCHOOL_ROWS, ...TYNNERED_ROWS, ...BAYS, ...UTBY_ROWS]);
 const sides = kerbs.flatMap((row) => baysOf([row])).flatMap((b) => [-0.9, 0.9].map((d) => ({ ...b, x: b.x - b.az * d, z: b.z + b.ax * d })));
-const parkedTwice = own.filter((a) => older.some((b) => Math.hypot(a.x - b.x, a.z - b.z) < 2.2)).map((b) => ` twice: ${Math.round(b.x)},${Math.round(b.z)}`);
+const olderAt = nearby(older, ({ x, z }) => [x, z]);
+const parkedTwice = own.filter((a) => olderAt(a.x, a.z).some((b) => Math.hypot(a.x - b.x, a.z - b.z) < 2.2)).map((b) => ` twice: ${Math.round(b.x)},${Math.round(b.z)}`);
 const narrow = (rows) => rows.filter(([x0, z0, x1, z1, n, turn]) => { const a = (turn * Math.PI) / 180, px = (x1 - x0) / (n - 1), pz = (z1 - z0) / (n - 1), wide = Math.abs(px * Math.sin(a) + pz * Math.cos(a)); return wide < 1 ? Math.hypot(px, pz) < 5.4 : wide < 2; }).map((r) => ` narrow: ${r[0]},${r[1]}`);
 const badly = [...strays(own, ground, inHouse), ...overEdge(own, ground), ...inStreet(own), ...inStreet(sides, 0.4), ...parkedTwice, ...narrow([...far('ROWS'), ...kerbs])];
 check(kerbs.length > 30 && !badly.length, `${own.length} bays and places at the kerb of the places with a file of their own, with room for a car, on their asphalt, slabs or gravel, in no house and no street${badly}`);
@@ -275,6 +287,18 @@ const trailers = far('TRAILERS'), wrongTrailers = trailers.filter(([x0, z0, x1, 
   return Math.abs(l - 13.6) > 0.2 || [-6.8, 0, 6.8].some((k) => [-1.25, 1.25].some((q) => inHouse(x + u * k - v * q, z + v * k + u * q))) || trailers.some(([a, b, c, d], j) => j > i && Math.hypot((a + c) / 2 - x, (b + d) / 2 - z) < 2.8);
 });
 check(trailers.length > 25 && !wrongTrailers.length, `${trailers.length} trailers without a lorry, 13.6 m long, in no house and not in each other${wrongTrailers.map(([x, z]) => ` ${Math.round(x)},${Math.round(z)}`)}`);
+// The bridges and pipes at the car works, works-bridges.js
+const { BRIDGES, FRONTS, SHAFTS } = await import('../src/yards/works-bridges.js');
+const loose = BRIDGES.flatMap((bridge) => [bridge.line[0], bridge.line.at(-1)].filter(([x, z]) => !inside(x, z) && !SHAFTS.some(([a, b, long, wide]) => Math.abs(x - a) < long / 2 && Math.abs(z - b) < wide / 2)
+  && !BRIDGES.some((other) => other !== bridge && other.line.some(([a, b], i) => i && distSqToSegment(x, z, ...other.line[i - 1].slice(0, 2), a, b) < 0.01))));
+check(BRIDGES.length > 8 && !loose.length, `both ends of ${BRIDGES.length} bridges lie in a hall, on the ground or on another bridge${loose.map(([x, z]) => ` ${x},${z}`)}`);
+const footed = BRIDGES.flatMap(({ line, wide }) => line.filter(([x, z, , leg = 1], i) => {
+  const [a, b] = [line[Math.max(i - 1, 0)], line[Math.min(i + 1, line.length - 1)]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), [u, v] = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+  return leg && [-0.5, 0.5].some((s) => inside(x - v * wide * s, z + u * wide * s));
+}));
+check(!footed.length, `none of their legs stands in a house${footed.map(([x, z]) => ` ${x},${z}`)}`);
+const misfits = FRONTS.flatMap(([, walls]) => walls).filter(([x0, z0, x1, z1]) => { const l = Math.hypot(x1 - x0, z1 - z0), [x, z, u, v] = [(x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / l, (z1 - z0) / l]; return !inside(x + v * 0.3, z - u * 0.3) || inside(x - v * 0.3, z + u * 0.3); });
+check(FRONTS.length > 60 && !misfits.length, `the gates and windows of ${FRONTS.length} halls there are on their walls and look outward${misfits.map(([x, z]) => ` ${x},${z}`)}`);
 // Walls that the slope would hide, uphill.js: on a hillside that rises 7 m under a house of 10 m
 const { clearTheSlope } = await import('../src/buildings/uphill.js'), onSlope = (c, h, more) => ({ r: [[0, 0, 100, 0, 100, 100, 0, 100]], c, h, ...more });
 const slope = [onSlope('detached', 39), onSlope('garage', 28), onSlope('detached', 90), onSlope('detached', 18), onSlope('parking', 22), onSlope('detached', 39, { floor: 3 }), onSlope(null, 28), onSlope('retail', 55, { r: [[0, 0, 100, 0, 100, 900, 0, 900]] })];

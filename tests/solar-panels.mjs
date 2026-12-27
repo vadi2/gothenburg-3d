@@ -43,6 +43,7 @@ import { FLOORS as FLOORS_LANSMANSGARDEN } from '../src/buildings/districts/lans
 import FLOORS_GARAGES from '../src/buildings/districts/floors-garages.js';
 import { FLOORS as FLOORS_FREDRIKSKULLE } from '../src/buildings/districts/fredrikskulle.js';
 import { FLOORS as FLOORS_LACKAREBACK } from '../src/buildings/districts/lackareback-rest.js';
+import { FLOORS as FLOORS_VANORTSGATAN } from '../src/buildings/districts/vanortsgatan.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as NORTH } from '../src/buildings/districts/grimmered-solar.js';
@@ -73,6 +74,7 @@ import { PANELS as SKALLTORP } from '../src/buildings/districts/skalltorp.js';
 import { FLOORS as FLOORS_SKALLTORP_NORTH, PANELS as SKALLTORP_NORTH } from '../src/buildings/districts/skalltorp-north.js';
 import { PANELS as HAGEN_EDGE } from '../src/buildings/districts/hagen-edge.js';
 import { PANELS as PAVELUND } from '../src/buildings/districts/pavelund.js';
+import { PANELS as UTBY_NORTH_WEST } from '../src/buildings/districts/utby-north-west.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
 const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
@@ -81,6 +83,7 @@ const FLOORS = [...FLOORS_HOSPITAL,
 
 PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...HAGEN, ...HAGEN_CHURCH, ...NYA_VARVET, ...PAVELUND, ...HAGEN_EDGE, ...SKALLTORP, ...SKALLTORP_NORTH); // west and south of Grimmered
 
+PANELS.push(...UTBY_NORTH_WEST); // Utby (T54)
 PANELS.push(...TUVE_WEST); // the west of Tuve (T60)
 PANELS.push(...HELGERED); // three of the linked houses (T52)
 
@@ -134,6 +137,7 @@ FLOORS.push(...FLOORS_KAVEROS);
 FLOORS.push(...FLOORS_FREDRIKSKULLE); // Fredrikskulle in Mölndal (T63)
 FLOORS.push(...FLOORS_LANSMANSGARDEN); // Länsmansgården's western half (T52)
 FLOORS.push(...FLOORS_GARAGES);
+FLOORS.push(...FLOORS_VANORTSGATAN); // Vänortsgatan in Mölndal (T59)
 FLOORS.push(...FLOORS_BRUNNEHAGEN); // the parking deck at Gubbe-Lars Väg (T73)
 FLOORS.push(...FLOORS_KUNGSHOJD, ...FLOORS_OTTERHALLAN); // Kungshöjd and Otterhällan (T40)
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));

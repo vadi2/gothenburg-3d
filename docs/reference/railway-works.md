@@ -12,7 +12,7 @@ aerial photo of 2025 (Ortofoto, CC0). No photo from the street was found: **wall
 - **South of that:** a club house in three parts (-952,-2717) and a yard of about 110 containers, blue, white and rust, from -960,-2706 to -926,-2637. That some stand two high is a guess from their shadows. The hall of white cloth is at -984,-2652 in the photo;
   the base map has it 8 m further east.
 - **Between the brook and the railway street:** two dusty yards, with rows of open orange and rust-red containers (-820 to -795, -2895 to -2868), a hall in three parts (-778,-2787) and pale cabins. The ground is drawn as asphalt: the game's gravel is far more yellow than it is here.
-- **The depot in the loop** (-740 to -612, -2915 to -2795): three low houses with red-brown roofs. The two coaches in the photo are left out.
+- **The depot in the loop** (-740 to -612, -2915 to -2795): three low houses with red-brown roofs, and two white coaches.
 - **The hall with an eight-sided entrance** (-638,-2763): pale roof, solar panels in the north-east, the entrance under a roof like a tent, 9 m high.
 - **Two long houses with red walls** (-710,-2984 and -709,-3028), and a hall of 45 by 55 m with an office of brick round a court (-743,-3078).
 - **Along the railway:** halls of 3 to 8 m, and a double row of blue containers 47 m long (-603,-3012).
@@ -51,4 +51,4 @@ vehicles, boats and containers. Looks: `src/buildings/districts/railway-works.js
 
 ## Left
 - The northern half of the football pitch (z -2742 to -2690) has the colour of a meadow: from 150 m beyond the old edge `outskirts.js` colours the ground.
-- Machines, boats, lorries and scrap in the yards. The houses north of z -3562 are still boxes: at z -3568 the height grid ends.
+- Machines, boats and scrap in the yards. The houses north of z -3562 are still boxes: at z -3568 the height grid ends.

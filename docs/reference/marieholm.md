@@ -7,6 +7,7 @@ The houses are in `public/data/far-houses.json` (`pipeline/far_houses.py`, area 
 - **Outlines** Overture Maps, small ones and **eaves** the city's base map. **Roofs, solar cells, yards and where cars stood**: the city's aerial photo of 2025 (CC0).
 - **The shops** (2514, -4025): one row of 250 m in five or six roofs of their own heights, one with a point, two with solar cells; a green hall south of it (2493, -3866), a dark one with a white strip (2422, -3806).
 - **By the river**: a hall with seven ridges and one with three (2135, -3650), ridges at 2223, -3927 and 2197, -3849, then a chain of three halls from z -4040 to -4500, the southern one 12 m from the others: pale, dark and blue-grey roofs.
+- **The quays by the halls** (`src/yards/far/marieholm-quay.js`), aerial photo of 2025: concrete with a kerb and fenders from 2096.5, -3739 to 2078, -3681 and from 2068, -3654 to 2060, -3629, between them only the timbers that bore a deck; two green containers; three pairs of crane rails from the hall to the water; boulders down the bank north and south of it. By the southern hall two loading towers with covered conveyors into its wall, and walkways round two basins. The map has the water's edge further inland than the photo, 4 to 6 m at the two northern quays and 1 to 2 m at the southern one, so the quays stand over its water and the list QUAYS lets one ride there. Guesses: how high the conveyors, their towers and the crane rails are, and what the towers look like.
 - **At the northern edge**: solar cells at 2586, -4976 and 2767, -4982, a white hall with three low vaults (2783, -5063), a hall round three sides of its yard (2200, -5050), a tent of white cloth beside it and two more south of it (2172, -4905; 2196, -4912).
 - **The old homes** by the switchyard: four under orange tiles along the street (2587 to 2611, -4540 to -4620), houses round a yard (2572 to 2611, -4440 to -4485), a row of four (2667, -4587).
 - **The chapel** (3086, -3707): brown roofs with green copper edges, and a green copper roof with a ridge over the western wing.
@@ -23,4 +24,4 @@ The houses are in `public/data/far-houses.json` (`pipeline/far_houses.py`, area 
 - What Overture Maps or the base map has and the photo does not (lorries, containers, boats, jetties, a frame without a roof): left out, the second `GONE` list for this area.
 
 ## Left
-- Stacks of steel by the quay.
+- Tall grass grows through the concrete of the quays: `terrain-tall-grass.js` does not ask `ctx.farPaved` (Team A).
