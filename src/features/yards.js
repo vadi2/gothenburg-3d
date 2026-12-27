@@ -7,6 +7,7 @@ import { likeMesh } from '../core/warm-programs.js';
 import { placeRows } from '../yards/place.js';
 import { inBeds } from '../yards/seminary.js';
 import { hedge, shrub, bush, sprays, blooms, blossoms, paintBlossoms, blossomMaterial, bloomMaterial, wildBush, wildMaterial, paintFoliage, bodyMaterial, sprayMaterial, soilMaterial } from '../yards/plants.js';
+import { STEMS } from '../yards/garden-bushes.js';
 
 // reach: m to which plants are drawn; fine: with all corners; loose: with sprays that stick out; many: sprays per plant; bloom: m to which roses are drawn, blooms: bushes with them; twigs, farTwigs: of a bush in the woods, farTwig: size of the latter, wild: how many of those, up to wildReach m; room: plants at once
 const LEVELS = {
@@ -176,7 +177,7 @@ export default {
         grid = new Grid(32); talls = new Grid(32);
         job = null; // and with it 200 MB of lists of what stood where
         for (const r of [...rows, ...(ctx.hedges ?? []), ...(ctx.gardenHedges ?? [])]) (r.kind === 'bush' ? talls : grid).insert(r, r.x, r.z, r.x, r.z); // ctx.hedges: those of landmarks and parks (park-hedges.js), which bring their own colliders
-        ctx.posts.push({ kind: 'planting', items: rows.filter((r) => r.top === undefined), parts: ({ len, kind, wide, small = 1 }) => { if (kind === 'bush') return [[0, 0, 0, 0, wide * 0.32]]; const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, kind === 'hedge' ? 0.4 : 0.38 * small]]; } });
+        ctx.posts.push({ kind: 'planting', items: rows.filter((r) => r.top === undefined), parts: ({ len, kind, wide, small = 1 }) => { if (kind === 'bush') return [[0, 0, 0, 0, wide * STEMS]]; const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, kind === 'hedge' ? 0.4 : 0.38 * small]]; } });
         ctx.yardRocks = step.value.rocks; // yard-rocks.js
         ctx.gardenThings = gardens; // gardens.js
         ctx.planters = planters; // planters.js draws their rims; the soft shade of sky-contact.js would lie across their fronts
