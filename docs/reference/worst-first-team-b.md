@@ -32,7 +32,7 @@ Numbers such as 53-2 stay with their row.
 4. **56-34** Grey sheet roofs with brown streaks, -4470,-1700; 5580,-2846 (T56 first, then each for its own)
 5. **60-8** Torn yards without a car between the shops by the motorway, -3930,5760 (T57)
 6. **52-34** Yards laid as strips that begin and end in the lawn in Helgered, -4515,-3959 (T52)
-7. **57-38** Lawn from house to house between the slabs of Topasgatan, -3600,6575 (T57)
+7. **57-38** Lawn with one strip of asphalt between the slabs of Topasgatan, -3600,6575 (T57)
 8. **52-35** Workshops in Östergärde with pale blue, beige and brown roofs, in the photo grey, -5230,-4880 (T52)
 
 ## Everywhere in Team B's districts
@@ -82,7 +82,7 @@ None left.
 
 ## T64: Skår north of z 1700
 
-Places and outlines are right here, and most colours of tiled roofs. What is missing is mostly on the roofs. None of that is left; the row below lies beyond the old edge.
+Places and outlines are right here, and most colours of tiled roofs. What is missing is mostly on the roofs. None of that is left.
 
 None left.
 
@@ -94,7 +94,7 @@ None left.
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 56-34 | Grey sheet roofs with brown streaks: 5580,-2846; 5609,-2850; 5799,-2933 (T56), 4488,-684 (T67), -3397,-843; -4636,-2529; -4451,-391; -4420,-480, the large blocks round their yards -4482,-1645 and -4458,-1750, and the long slabs -4486,-2768; -4450,-2679; -4406,-2708; -3839,-2593 (each for its own) | The first two look like camouflage, dark with broad brown patches, and so do the blocks round their yards, the largest of all (`#59645f` in `biskopsgarden.js`); the others are fainter. The slabs are also too pale (`SAGE` in `biskopsgarden.js`). The paint makes any `sheet` with a breath of green into copper half gone green: `src/buildings/facade-shader.js`, "copper not yet green", as soon as green is some 6% above red and above blue too. So for example with `#4b5250`, `#56605f`, `#59645f`, `#7f8a86`, `#9aa7a0`, `#77827c`, `#7f8a82`, `#a9b4b0`. | Plain grey, on the slabs and the blocks round their yards dark grey-green. **The repair:** a grey whose green is no higher than its blue, or hardly higher than its red. Search a file of houses for such colours before looking at each roof. | A and A21 seen; the cause read in the code | from above, 60 m wide |
+| 56-34 | Grey sheet roofs with brown streaks: 5580,-2846; 5609,-2850; 5799,-2933 (T56), 4488,-684 (T67), -3397,-843; -4636,-2529; -4451,-391; -4420,-480, the large blocks round their yards -4482,-1645 and -4458,-1750, and the long slabs -4486,-2768; -4450,-2679; -4406,-2708; -3839,-2593 (each for its own) | The first two look like camouflage, dark with broad brown patches, and so do the blocks round their yards, among the largest (`#59645f` in `biskopsgarden.js`); the others are fainter. The slabs are also too pale (`SAGE` in `biskopsgarden.js`). The paint makes any `sheet` with a breath of green into copper half gone green: `src/buildings/facade-shader.js`, "copper not yet green", as soon as green is some 6% above red and above blue too. So for example with `#4b5250`, `#56605f`, `#59645f`, `#7f8a86`, `#9aa7a0`, `#77827c`, `#7f8a82`, `#a9b4b0`. | Plain grey, on the slabs and the blocks round their yards dark grey-green. **The repair:** a grey whose green is no higher than its blue, or hardly higher than its red. Search a file of houses for such colours before looking at each roof. | A and A21 seen; the cause read in the code | from above, 60 m wide, the blocks round their yards 150 m |
 
 ## T57: Högsbotorp, Högsbohöjd, Grimmered
 
@@ -113,7 +113,7 @@ Compared in `12a0ba5d`, tile by tile. Outlines and the colour of the tiles are r
 | 57-34 | The large car park south of the bus square at Frölunda Torg, x -3490 to -3350, z 6165 to 6280 (T57) | Lawn with a few bushes and faint grey streaks. The bus square north of it, -3420,6130, is one bare sheet of asphalt. | Asphalt and red setts with six long rows of bays, most of them full. On the bus square slanting platforms side by side, and buses. | A seen | from above, 150 m wide, -3420,6200 |
 | 57-35 | The roof of the centre at Frölunda Torg, x -3330 to -3240, z 6050 to 6290 (T57) | One flat brown sheet of about 90 by 240 m, with one field of solar panels, a small grey box and a white one on it. | Several roofs. The north-western part, -3310,6090, is dark grey, in slanting pieces. The middle part, -3290,6165, is a long raised roof, dark with solar panels in the north, plant in rows on both sides of it. The south-western part, -3312,6250, is brown along its edges and grey inside, with two light wells. A grey strip runs along it at x -3290. Only the east and north-east are plainly brown. | A seen | from above, 150 m wide, -3290,6120; -3290,6290, 45 m up, yaw 0 |
 | 57-36 | The grey building round a sunken court, -3710,6265 (T57) | Two thin separate bars, lawn between them; the car park north of it, -3710,6240, is empty. | One building of about 65 by 30 m: two long wings, joined in the east by a dark roof, plant under steel frames in the court, a paved forecourt in the west. Some 15 cars north of it. | A seen | from above, 110 m wide |
-| 57-38 | The yards between the slabs of Topasgatan and Briljantgatan, -3600,6575; -3560,6520; -3890,6650 (T57) | Lawn from house to house, on the last with a rectangle of sand. | Asphalt with a row of trees and small beds along the entrances; on the last a paved place in the west and a play yard behind a hedge. | A seen | from above, 110 m wide |
+| 57-38 | The yards between the slabs of Topasgatan and Briljantgatan, -3600,6575; -3560,6520; -3890,6650 (T57) | Lawn with one narrow strip of asphalt; on the last lawn with paths and a rectangle of sand. | Asphalt with a row of trees and small beds along the entrances; on the last a paved place in the west and a play yard behind a hedge. | A seen | from above, 110 m wide |
 | 61-25 | Round the long hall in Högsbo, -1596,4328 (T61) | The hall is there since #2213, on plain lawn. | A yard of gravel and asphalt in the west, x -1660 to -1605, z 4290 to 4350, with lorries and stacks; an asphalt lane along the hall; a car park in the south, -1582,4383. | A seen | from above, 170 m wide, -1640,4320 |
 
 ## T62: Toltorp west of x 1000, and T63: Toltorp and Mölndal east of it
@@ -449,7 +449,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 51-2 | Landala Egnahem, 270 to 560, 2180 to 2480 | #1502 | From the side hedges, sheds, garages, bushes, flagstones and paths in every garden; straight down from high up the bushes are not drawn. Left: fewer trees than in A. |
 | 59-4 | The closed blocks at 220,1395; 245,1290; 300,1440 | #1502 | Tiles only towards the street, with dormers; sheet towards the yard: slate grey, red, and blue-grey, brown, red and pale green house by house. |
 | 59-5 | The large house at 245,1570 | #1502 | Hipped roofs of brown sheet over both wings. Fans and machines in the gap since #2208. |
-| 59-6 | The long block round the yard, 330,2040 | #1502 | Tiles in steps house by house along the west and the south, brown in the north-east, lawn and trees in the yard. The red dormers are there and the tiles more orange since #2208, the lawn to the yard's southern end and a roof for every house since #2221. |
+| 59-6 | The long block round the yard, 330,2040 | #1502 | Tiles in steps house by house along the west and the south, brown in the north-east, lawn and trees in the yard. The red dormers are there and the tiles more orange since #2208; since #2221 the lawn reaches the yard's southern end and the houses have their own measured eaves. |
 | 59-7 | The large pale house at 560,2585 | #1502 | One pale folded roof with a field of solar cells. |
 | 59-8 | The round playground at 215,1735 | #1543 | Broad asphalt round the ring, the western half planted. |
 | 59-2 | Two bent houses, 204,1450 and 75,1600 | #1502 | Solar cells on both sides of the bend on each. |
