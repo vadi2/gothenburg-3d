@@ -51,11 +51,12 @@ def main(raw="data-raw", out="public/data", *names):
     outlines = dict(re.findall(r"\['([^']+)', \[([-\d,]+)\]\]", (ROOT.parent / "src/ui/map/districts.js").read_text(encoding="utf-8")))
     houses = [(b.get("c"), shape(b["r"])) for b in load("buildings", "buildings") if b.get("c") != "roof"]
     far_layers.main(out)
-    far = [(b.get("c") or ("house" if HOME[0] < g.area < HOME[1] and b["h"] < TALL else None), g) for b in load("far-houses", "buildings") if b.get("c") != "roof" for g in [shape(b["r"])]]
+    kind = lambda b, g: b.get("c") or ("house" if HOME[0] < g.area < HOME[1] and b["h"] < TALL else None)  # as in garden_paving.py
+    homes = [(kind(b, g), g) for b in load("buildings", "buildings") + load("far-houses", "buildings") if b.get("c") != "roof" for g in [shape(b["r"])]]
     ways = [line(s).buffer((WIDTH.get(s["c"]) or 1.2) + EDGE) for s in load("roads", "segments") if s["t"] == "road" and not s.get("tu") and len(s["p"]) >= 4]
     lands = [(name, shapely.Polygon(np.reshape([int(v) for v in outlines[name].split(",")], (-1, 2)) * [1, -1]), houses, ways) for name in DISTRICTS]
     beyond = ways + [w.buffer(EDGE) for w in ribbons(out)]
-    lands += [(name, shapely.box(x0, -z1, x1, -z0), houses + far, beyond) for name, (x0, z0, x1, z1) in PLACES.items()]
+    lands += [(name, shapely.box(x0, -z1, x1, -z0), homes, beyond) for name, (x0, z0, x1, z1) in PLACES.items()]
     assert set(names) <= {name for name, *_ in lands}, names
     lands = [land for land in lands if not names or land[0] in names]
     bushes = []
@@ -86,7 +87,9 @@ def main(raw="data-raw", out="public/data", *names):
             reach = round((APART + wide - 2.4) * PX)
             free[max(r - reach, 0):r + reach + 1, max(c - reach, 0):c + reach + 1] = False
             if not dim[r, c] or luck.random() < 0.5:
-                bushes.append([round((west + c / PX) * 10), round((north - r / PX) * 10), round(wide * 10)])
+                x, y = round((west + c / PX) * 10), round((north - r / PX) * 10)
+                if land.covers(shapely.Point(x / 10, y / 10)):  # else a run for this place alone would not find it again
+                    bushes.append([x, y, round(wide * 10)])
         print(f"{name}: {len(bushes) - before} bushes, {full.sum() / PX ** 2:.0f} of {gardens.area:.0f} m2 of garden grown over")
     (out / "garden-bushes.json").write_text(in_lines({"bushes": sorted(bushes)}))
 
