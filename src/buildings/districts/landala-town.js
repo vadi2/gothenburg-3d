@@ -20,9 +20,24 @@ const redSlab = (from, north = 1) => {
   const stack = { rail: '#cfcac0', top: '#8dbfb1', deep: 1.4 };
   return { ...slab, walls: ['#7f5a49', '#795544'], dress: { stacks: [{ ...stack, to: [-0.84, -0.55], min: 40, at: SLAB_STACKS, w: 6, from }, ...[[0.55, -0.84, 1], [-0.55, 0.84, north]].map(([x, y, from]) => ({ ...stack, to: [x, y], max: 16, u: 0.5, w: 3, from }))] } };
 };
-// Övre Besvärsgatan: nearly black brick, balconies and panels of brown sheet, stairwells of concrete.
+// Övre Besvärsgatan: nearly black brick, and pale balconies in stacks under small roofs of verdigris, where the aerial photo of 2025 has those roofs: [metres wide, [east, north], …]. A slanting photo of about 2015 shows
+// the stacks on the eastern walls as pale from top to bottom, with dark brick between them. The other walls are taken to be the same; how the rails look is a guess.
+const WEST = [-1, 0], EAST = [1, 0], NORTH = [0, 1], SOUTH = [0, -1], NW = [-0.54, 0.84], SE = [0.54, -0.84];
+const DARK_STACKS = [
+  [11, WEST, [-23.6, -1515], [-22.7, -1538.5], [-21.7, -1561.8]], [11, EAST, [-57.9, -1506.8], [-56.6, -1530], [-58, -1553.5], [-56.7, -1577]],
+  [13.5, WEST, [-70.6, -1502.8], [-69, -1582.5]], [8, WEST, [-69, -1532.7], [-70.6, -1552.5], [22.8, -1519.3], [23.7, -1539.8], [24.6, -1560.5]],
+  [8, EAST, [-10.8, -1512.3], [-9.9, -1536.3], [-8.8, -1562.8]], [8, NORTH, [-60.7, -1459.5], [-40, -1458.3]],
+  [8, NW, [-64, -1631.2], [-47, -1620.4], [-30, -1609.5], [-13, -1598.7]], [8, SE, [-55.5, -1641.5], [-38.3, -1630.5], [-21.5, -1619.7], [-4, -1608.6]]];
+const PALE = '#c9c6be';
+const darkStacks = DARK_STACKS.map(([wide, to, ...at]) => { const n = wide > 12 ? 3 : 2; return { to, at, n, w: (wide + 0.2) / n - 0.2, gap: 0.2, deep: 1.4, clear: 2.4, cover: wide > 12 ? 4 : 3, rail: PALE, field: '#8f8b82', top: '#8dbfb1' }; });
 const dark = { style: LAMELLA, walls: ['#5b483f'], brick: 1, fresh: 1, tiles: 1, felt: TILES, clay: CLAY, pitch: 0.36,
-  soffit: VERDIGRIS, balcony: { cols: ['#7d6257'], every: 4, from: 1, long: 1 }, wells: { col: '#8f8b82', every: 24 } };
+  soffit: VERDIGRIS, balcony: { cols: [PALE], at: [], every: 1, long: 1 }, wells: { col: '#8f8b82', every: 24 }, dress: { stacks: darkStacks } };
+// The eastern slab and the northern row have balconies along the whole sunny side: there the photo shows one row of awnings, white, grey and blue.
+const AWNINGS = [
+  ['#dcdbd6', [36, -1517.5], [36.8, -1532.5], [37.5, -1550.5], [37.9, -1559], [-66.5, -1472.6], [-60.5, -1472.3], [-52, -1471.7], [-47, -1471.4], [-40, -1471], [-33.5, -1470.7], [-15, -1472.4]],
+  ['#a9adae', [35.8, -1511], [36.6, -1528], [37.7, -1554.5], [38.4, -1568.5], [-43.5, -1471.2], [-20.5, -1472.6]],
+  ['#3f6285', [36.3, -1524], [37.2, -1543.5], [38.1, -1564], [-69.5, -1472.8]]];
+const awnings = (to) => AWNINGS.map(([top, ...at]) => ({ to, at, w: 3, deep: 1.3, top, from: Infinity })); // no balcony of its own, only the roof
 // Round Karl Gustavsgatan, 1971 to 1974: hard-burnt dark red brick, upright strips of white panels and windows.
 const brick = { style: LAMELLA, walls: ['#654b41'], brick: 1, fresh: 1, tiles: 1, pitch: 0.42, felt: TILES, clay: CLAY, soffit: VERDIGRIS, plain: 1,
   fields: { col: '#d8d6ce', at: [0.06, 0.27, 0.48, 0.69, 0.9].map((s) => [s, s + 0.055]) } };
@@ -52,7 +67,8 @@ export const LOOKS = {
   ltSlab: redSlab(1), ltSlabEnd: redSlab(1, 2), ltSlabYard: redSlab(2), ltSlabHill: redSlab(2, 2),
   // The northern one of three houses down the slope by Oscar Hanssons trappor: two stacks of balconies in the west, one broad dormer to the street. The windows between the stacks are a guess.
   ltSlopeRow: slopeRow([[0.14, 0.33], [0.6, 0.79]], [[0.04, 0.1], [0.43, 0.5], [0.86, 0.93]], [0.47], { at: [0.49], wide: 3 }, [-0.89, -0.46]),
-  ltDark: dark,
+  ltDark: dark, ltDarkEast: { ...dark, balcony: [dark.balcony, { to: EAST, cols: [PALE], every: 1, from: 0, min: 12 }], dress: { stacks: [...darkStacks, ...awnings(EAST)] } },
+  ltDarkSouth: { ...dark, dress: { stacks: [...darkStacks, { to: SOUTH, min: 12, every: 3.2, w: 2.8, deep: 1.25, clear: 2.2, rail: PALE }, ...awnings(SOUTH)] } },
   // Two rows of solar cells up both slopes, almost from end to end.
   ltDarkSolar: { ...dark, felt: '#c48a6a', cells: [[[-22.4, 1505], [-19.6, 1572], [-16.5, 1571.9], [-19.3, 1505]], [[-9.9, 1571.5], [-12.7, 1504.5], [-15.8, 1504.6], [-13, 1571.6]]].map((at) => ({ at, rows: 2, cols: 24, fill: [0.96, 0.96] })) },
   ltBrick: brick, ltBrickCourt: court(4.4, 22), ltBrickCourtSouth: court(12.3, 30.9),
@@ -102,7 +118,7 @@ export const LOOKS = {
 const HOUSES = [
   [228, 1802, 'ltSlabEnd', 178, 1], [257, 1783, 'ltSlab'], [85, 1599, 'ltSlab'], [118.5, 1577.5, 'ltSlab'], [123.9, 1673.8, 'ltSlab'], [173.4, 1667.5, 'ltSlab'], [198.5, 1667.2, 'ltArbour'],
   [202.3, 1634.9, 'ltSlabYard'], [243.9, 1699.3, 'ltSlabYard'], [175.2, 1736.3, 'ltSlabHill'], [285.6, 1762.8, 'ltSlabYard'], [155.1, 1564, 'ltSlabYard'], [169.6, 1785.5, 'ltSlopeRow'],
-  [-35.5, 1620.8, 'ltDark'], [-63.4, 1542.8, 'ltDark'], [-16.2, 1538.2, 'ltDarkSolar'], [-40.8, 1465.3, 'ltDark'], [-21, 1465, 'ltDark'], [-63, 1466, 'ltDark'], [30.4, 1539.5, 'ltDark'],
+  [-35.5, 1620.8, 'ltDark'], [-63.4, 1542.8, 'ltDark'], [-16.2, 1538.2, 'ltDarkSolar'], [-40.8, 1465.3, 'ltDarkSouth'], [-21, 1465, 'ltDarkSouth'], [-63, 1466, 'ltDarkSouth'], [30.4, 1539.5, 'ltDarkEast'],
   [98.5, 1362.2, 'ltBrick'], [152.7, 1332.1, 'ltBrickCourt'], [144.2, 1335.6, 'ltTerrace'], [165.8, 1380.5, 'ltBrickCourtSouth'], [198.7, 1452.5, 'ltBrickSolar'], [177, 1478.8, 'ltBrick'],
   [298.2, 1706.8, 'ltGalleryWest'], [333.9, 1683.7, 'ltGalleryEast'], [328.8, 1610.2, 'ltGalleryRound'],
   [198.4, 1324.8, 'ltHovdingBrown'], [224.6, 1396.8, 'ltHovdingRing'],
