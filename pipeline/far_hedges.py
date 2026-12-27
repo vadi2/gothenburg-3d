@@ -15,9 +15,9 @@ import shapely
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import far_layers
 from cemetery_hedges import surveyed
-from plot_edges import cut, once, outskirts
+from plot_edges import TYNNERED, cut, once, outskirts
 
-BOXES = [(-6050, -6750, -5008, -2400), (-5008, -6750, -4450, -5168)]  # m east and north: west, south, east, north; the ground is drawn as far as z 6752
+BOXES = [(-6050, -6750, -5008, -2400), (-5008, -6750, -4000, -5168)]  # m east and north: west, south, east, north; the ground is drawn as far as z 6752
 UNIT = 0.5  # m
 SHORTEST = 2  # m
 WIDER = {"utby-west": [(4400, -3900, 5000, -2670)],
@@ -38,7 +38,7 @@ def main(raw="data-raw", out="public/data", *only):
     lands["west"] = west - shapely.union_all([lands[p] for p in asked])
     if unknown := set(only) - set(lands):
         raise SystemExit(f"No place {', '.join(sorted(unknown))}: write pipeline/far/<place>.json first")
-    known = shapely.union_all([shapely.Polygon(np.reshape(b["area"], (-1, 2)) / 10) for b in json.loads((out / "plot-edges.json").read_text()).values() if b.get("area")])
+    known = shapely.union_all([shapely.Polygon(np.reshape(b["area"], (-1, 2)) / 10) for name, b in json.loads((out / "plot-edges.json").read_text()).items() if b.get("area") and name != TYNNERED])
     lands = {place: land if place == "west" else land - known for place, land in lands.items()}  # plot_edges.py has the hedges there
     far_layers.main(out)  # hedges stop at houses: at those of today
     everything = list(surveyed(raw))

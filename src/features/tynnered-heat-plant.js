@@ -8,7 +8,7 @@ import { slim } from '../yards/slim.js';
 const CHIMNEY = [-4559.7, 6469.2], TANK = [-4564, 6482.3], MAST = [-4535.7, 6501.5]; // x, z of their middles
 const TALL = 50, WIDE = 1.55, NARROW = 1.2; // m: the chimney, and half its width at the foot and at the top
 const HIGH = 36, FOOT = 2.2, HEAD = 0.6, STAGES = 12; // m: the mast, half its side at the foot and at the top; its panels, one above the other
-const BRICK = paint('#a57f6e', 'brick'), BAND = paint('#6f625c', 0), SOOT = paint('#2c2a29', 0), LID = paint('#c4cac3', 0), STEEL = paint('#a7adb0', 0), AERIAL = paint('#dfe2e1', 0);
+const BRICK = paint('#c39b87', 'brick'), BAND = paint('#6f625c', 0), SOOT = paint('#2c2a29', 0), LID = paint('#c4cac3', 0), STEEL = paint('#a7adb0', 0), AERIAL = paint('#dfe2e1', 0);
 
 export default {
   name: 'tynnered-heat-plant',
