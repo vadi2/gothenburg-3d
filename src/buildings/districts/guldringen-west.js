@@ -2,6 +2,8 @@
 // Beryllgatan's six blocks round a yard each, 1969, of concrete with red and grey stone in level bands, each with one corner higher; their parking decks, food hall and school; four slabs of four storeys; and the last villas of Påvelund.
 // Outlines and eaves are the city's survey, roofs, stairs and solar cells its aerial photo of 2025, walls the city museum's survey of modern Gothenburg. What is a guess: docs/reference/grimmered.md.
 import { INDUSTRY, LAMELLA, PLAIN, WOOD } from '../styles.js';
+import DOORS from './beryllgatan-doors.js';
+import { giveDoors } from './entrances.js';
 import { all, nameLooks, settleHouses } from './settle.js';
 import { settleVillas } from './hagen-west.js';
 
@@ -80,7 +82,7 @@ const PANELS = [
 
 const within = (x, z) => x > -4968 && x < -4715 && z > 5168 && z < 5372;
 
-/** Sets looks, roofs, walls and panels. Comes before grimmered-annexes.js. Returns how many houses it found. */
+/** Sets looks, roofs, walls, panels and the doors of Beryllgatan. Comes before grimmered-annexes.js. Returns how many houses it found. */
 export function settle(buildings, chance) {
-  return settleHouses(buildings, named, LOOKS) + settleVillas(buildings, chance, { villas: VILLAS, panels: PANELS, within });
+  return settleHouses(buildings, named, LOOKS) + settleVillas(buildings, chance, { villas: VILLAS, panels: PANELS, within }) + giveDoors(buildings, DOORS);
 }
