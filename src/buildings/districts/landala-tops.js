@@ -1,10 +1,11 @@
-// What stands on four roofs of Landala (T59): `b.tops`, see ../slope-works.js. Read off the city's aerial photo of 2025, to about a metre; how high it stands is a guess from the shadows.
+// What stands on some roofs of Landala (T59): `b.tops`, see ../slope-works.js. Read off the city's aerial photo of 2025, to about a metre; how high it stands is a guess from the shadows.
 import { houseAt } from './settle.js';
 
-const PALE = '#dfe0dc', DARK = '#34373a';
+const PALE = '#dfe0dc', DARK = '#34373a', RED = '#a8675b';
 /** A fan or another machine of white sheet, `w` along the eaves. */
 const machine = (w, d, up, ...at) => ({ kind: 'stack', w, d, up, col: PALE, at });
 const sheet = (col, w, d, x, z, way) => ({ kind: 'pane', col, w, d, at: [x, z], way });
+const HOOD = { kind: 'stack', w: 1.1, d: 2.6, up: 1.5, col: '#b5cfc2' };
 const chimney = (...at) => ({ kind: 'stack', w: 1.2, d: 0.9, up: 1.2, at });
 
 // The middle of the house (x, z), then its list.
@@ -24,6 +25,11 @@ export const TOPS = [
     { kind: 'box', col: '#94473f', w: 2.6, d: 2.2, at: [291.2, 2001.8] },
     chimney(288.4, 1998.5, 297.9, 1992.6),
   ]],
+  // The block round the octagonal house: white-green hoods of sheet along the ridge, in the east two stacks of red brick; strips of red sheet where the wings meet.
+  [320.6, 2142.8, [{ ...HOOD, at: [320, 2117, 320.8, 2126, 321.6, 2136.5, 322.3, 2147, 321.6, 2156.5] }]],
+  [341.4, 2100.8, [{ ...HOOD, at: [326, 2112.3, 336, 2107, 346, 2101.6] }, sheet(RED, 7.5, 2.6, 362.3, 2094.5)]],
+  [383.9, 2113.2, [{ kind: 'stack', w: 2.2, d: 1.2, up: 1.6, col: '#a3634f', at: [371.5, 2100.5, 387, 2129.5, 389.8, 2133.5] }]],
+  [358.2, 2157.1, [{ ...HOOD, at: [334, 2167, 346, 2167.2, 356.5, 2167, 366, 2160.6, 375, 2155] }, sheet(RED, 7.5, 2.6, 391, 2144)]],
   // The nursery's flat house: a pale strip along the northern side, vents.
   [374.4, 1687.2, [sheet('#8d8f87', 17.6, 2.4, 371.9, 1683.4, [-0.53, 0.85]), { kind: 'stack', w: 0.6, d: 0.6, up: 0.5, col: DARK, way: [-0.53, 0.85], at: [371.6, 1687.2, 371.8, 1691, 381, 1687.4] }]],
 ];
