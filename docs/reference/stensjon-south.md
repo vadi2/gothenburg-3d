@@ -22,7 +22,8 @@ Houses west of x 4000: `pipeline/stensjon-far.json`. East of it, Stensjöhöjd (
 
 ## The yards of Stensjöhöjd
 East of x 4000 all that lies between the houses is written by `python3 -I pipeline/mapped_places.py data-raw public/data stensjon-hill`, into `src/yards/far/stensjon-hill.js`: the walks and car parks from OpenStreetMap; the door towards
-the street, the path to it, the drive of each garage and the hedges are guesses, made as in the rest of Mölndal. The houses keep their heights, roofs and colours.
+the street, the path to it, the drive of each garage and the hedges are guesses, made as in the rest of Mölndal. The houses keep their heights, roofs and colours. The eight
+terraces of 1981 are one outline each on the map: how many homes are in each, one to 6.5 m, is a guess, and so is that they are entered from the walk between the two rows.
 
 ## Car parks
 Seven outlines from OpenStreetMap, with the lane between those of Kvarnbyvallen: `src/yards/far/stensjon.js`. How many cars stand there is a guess.
