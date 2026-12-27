@@ -258,6 +258,7 @@ import * as masthuggskajen from './masthuggskajen.js';
 import * as norraGuldheden from './norra-guldheden.js';
 import * as olofshojd from './olofshojd.js';
 import * as orgryte from './orgryte.js';
+import * as oldVillas from './old-villas.js';
 import * as olskroken from './olskroken.js';
 import * as olskrokstorget from './olskrokstorget.js';
 import * as osterOmHeden from './osterOmHeden.js';
@@ -617,7 +618,7 @@ const DISTRICTS = [
   grimmeredWorks, grimmeredSouthWorks, grimmeredFlats, grimmeredHill, grimmeredDealer, grimmeredGates, grimmeredSchool,
   grimmeredTops,
   grimmeredFloors,
-  raisedCellars, // after all that give a house in and round the south of Grimmered its look
+  raisedCellars, // after all that give a house in and round Grimmered its look
   gubbero,
   guldheden,
   guldhedenSingles,
@@ -794,6 +795,7 @@ const DISTRICTS = [
   kommendantsangen,
   handelshogskolan,
   idegranen,
+  oldVillas, // no looks, only roofs, after every table with villas
   haga, // last: it has a rule for every house in Haga that no table above has taken
 ];
 
