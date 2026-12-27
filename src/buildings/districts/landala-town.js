@@ -13,7 +13,7 @@ const CONCRETE = '#aaa69c', TILES = '#c99273', VERDIGRIS = '#8fb8a5', CLAY = [0.
 const slab = { style: MODERN, brick: 1, seed: 60, eaves: 0.5, tiles: 1, modernTiles: 1, pitch: 0.45, felt: TILES, clay: CLAY, bands: { col: CONCRETE, from: -0.035, to: 0.035, smooth: 1 } };
 // Landalabergen's slabs have stacks of balconies under small roofs of verdigris, on the aerial photo: 6 m wide and 18 m apart on the south-western side, evenly about its middle, and a narrow one on each gable.
 // `from`: on which floor they begin there, `north`: the same on the north-western gable; one higher where the ground lies more than a metre above the foot of the house.
-// The stack at (201.1, 1644.2) stands one window further north-west than on the photo, clear of the entrance beside it. How far they stand out, and their colour, is a guess.
+// The stack at (201.1, 1644.2) stands one window further north-west than on the photo, so that it hardly reaches over the entrance beside it. How far they stand out, and their colour, is a guess.
 const SLAB_STACKS = [[217.9, -1797.9], [227.6, -1812.8], [246.6, -1778.9], [256.3, -1793.8], [75.2, -1595.2], [84.8, -1610.2], [108.8, -1573.3], [118.6, -1588.2], [108.6, -1662.5], [118.3, -1677.4], [128.1, -1692.3],
   [153, -1648.9], [162.8, -1663.8], [172.7, -1678.6], [182.5, -1693.5], [192.4, -1630.8], [201.1, -1644.2], [234.2, -1695.1], [243.8, -1710.1], [165, -1732.4], [174.8, -1747.3], [275.6, -1758.8], [285.3, -1773.6], [139.9, -1552.7], [149.7, -1567.6], [159.4, -1582.5]];
 const redSlab = (from, north = 1) => {
