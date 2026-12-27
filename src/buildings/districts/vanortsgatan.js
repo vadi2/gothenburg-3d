@@ -2,9 +2,9 @@
 // with a strip of glazed balconies beside them, balconies to the yards; and two rows of white terraced homes before them. What was seen and what is a guess: docs/reference/bosgarden.md.
 // Outlines and heights: pipeline/blocks/vanortsgatan.py.
 import { LAMELLA } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { houseAt, settleHouses } from './settle.js';
 
-const WHITE = '#dcddd8', BRICK = '#6f5147', DARK = '#3d444a', FRAME = '#4a4f52', FELT = '#8f8d87', GLASS = '#aebbc0', DOOR = '#4b4f50', STOREY = 3, FLOORS = 6;
+const WHITE = '#dcddd8', BRICK = '#6f5147', DARK = '#3d444a', FRAME = '#4a4f52', FELT = '#8f8d87', GLASS = '#aebbc0', DOOR = '#4b4f50', STOREY = 3, LEVELS = 6;
 const flat = (wall, more) => ({ style: LAMELLA, walls: [wall], gable: wall, blind: 1, plain: 1, fresh: 1, stack: 0, roof: 'flat', felt: FELT, cap: '#c9cac6', board: 0.25, noPlant: 1, ...more });
 /** Floor by floor, from the one below the entrance: the ground falls seven metres along the western block, and a window that would lie in the ground is left out by terrace.js. */
 const upTo = (n, make) => Array.from({ length: n + 1 }, (_, i) => make(i - 1, (i - 1) * STOREY)).flat();
@@ -12,7 +12,7 @@ const DEEP = -9; // further down than the ground anywhere: a board stops at the 
 
 /** Towards the streets: on every floor single windows and, between them, long ones that go on as a dark board. Every third floor has the same pattern. `n`: which one the ground floor has. */
 const PATTERN = [[[0.3, 1.3], [1, 3.6], [0.6, 1.3], [1.5, 1.3]], [[0.9, 4.4], [0.7, 1.3], [1.6, 2.7]], [[1.8, 1.3], [0.5, 1.3], [1.3, 4.1], [0.8, 1.3]]]; // [wall before it, its length], metres
-const street = (L, n = 0) => upTo(FLOORS, (f, y) => {
+const street = (L, n = 0) => upTo(LEVELS, (f, y) => {
   const row = PATTERN[(f + n + 3) % 3], parts = [];
   for (let u = 0.4, i = 0; ; i++) {
     const [gap, wide] = row[i % row.length], at = u + gap;
@@ -23,11 +23,11 @@ const street = (L, n = 0) => upTo(FLOORS, (f, y) => {
   }
 });
 /** Glazed balconies one above the other, `w` metres wide: glass from floor to floor behind a low front, dark edges between. */
-const glazed = (u, w, n = FLOORS) => [{ board: DARK, raised: 1, u, w, y: [DEEP, n * STOREY - 0.1] }, ...upTo(n, (f, y) => [{ win: Math.round(w / 0.9), u: u + 0.12, w: w - 0.24, y: [y + 1.1, y + 2.75] }, { board: GLASS, raised: 1, off: 0.03, u: u + 0.05, w: w - 0.1, y: [y + 0.15, y + 1.05] }])];
+const glazed = (u, w, n = LEVELS) => [{ board: DARK, raised: 1, u, w, y: [DEEP, n * STOREY - 0.1] }, ...upTo(n, (f, y) => [{ win: Math.round(w / 0.9), u: u + 0.12, w: w - 0.24, y: [y + 1.1, y + 2.75] }, { board: GLASS, raised: 1, off: 0.03, u: u + 0.05, w: w - 0.1, y: [y + 0.15, y + 1.05] }])];
 /** Towards the yards: a window and a door to the balcony by turns, windows only up to the ground floor. `door`: metres to the entrance. */
 const yard = (L, door) => {
   const n = Math.max(1, Math.round(L / 3.9)), bay = L / n;
-  return [...upTo(FLOORS, (f, y) => Array.from({ length: n }, (_, i) => {
+  return [...upTo(LEVELS, (f, y) => Array.from({ length: n }, (_, i) => {
     const m = (i + 0.5) * bay, out = L > 9 && i % 2 === 0 && f > 0, at = Math.min(L - 3.1, Math.max(3.1, m)); // a balcony keeps clear of the corners
     if (door && f <= 0 && Math.abs(m - door) < 1.9) return [];
     return out ? [{ balcony: GLASS, u: at - 1.6, w: 3.2, y, deep: 1.4 }, { win: 2, u: at - 1, w: 2, y: [y + 0.1, y + 2.2] }] : [{ win: 2, u: m - 0.85, w: 1.7, y: [y + 0.85, y + 2.2] }];
@@ -57,7 +57,7 @@ const EAST = walls([
 const shaft = (to, turned) => {
   const white = turned ? 0 : 6.4;
   return flat(BRICK, { brick: 1, terrace: { unit: 9.6, white: FRAME, alike: 1, fronts: [{ to, parts: [
-    ...glazed(3.3, 3), { board: WHITE, raised: 1, u: white, w: 3.2, y: [DEEP, 18.1] }, ...upTo(FLOORS, (f, y) => [{ win: 1, u: white + [0.5, 1.4, 0.8][(f + 3) % 3], w: 1.3, y: [y + 0.95, y + 2.15] }]),
+    ...glazed(3.3, 3), { board: WHITE, raised: 1, u: white, w: 3.2, y: [DEEP, 18.1] }, ...upTo(LEVELS, (f, y) => [{ win: 1, u: white + [0.5, 1.4, 0.8][(f + 3) % 3], w: 1.3, y: [y + 0.95, y + 2.15] }]),
   ] }] } });
 };
 
@@ -87,9 +87,11 @@ const HOUSES = {
   vanRowWest: [[2574.05, 4719.85]], vanRowEast: [[2629.8, 4730.6]],
   vanDeck: [[2558.15, 4726.2], [2567.6, 4723.3], [2576.4, 4720.6], [2585.2, 4717.95], [2621.55, 4736.1], [2626.75, 4734.65], [2631.95, 4733.2], [2637.45, 4731.7], [2643.2, 4730.15]],
 };
+/** The parts of a block are one house on a slope: they share a ground floor. [x, z, metres above the sea]; x 2594 lies between the western houses and the eastern ones. */
+export const FLOORS = Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, /Row|Deck/.test(look) ? (x < 2594 ? 5.74 : 3.48) : x < 2594 ? 8.55 : 3.42]));
+
 export function settle(buildings) {
   const found = settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z]) => [x, z, look])), LOOKS);
-  // The parts of a block are one house on a slope: they share a ground floor. Metres above the sea; x 2594 lies between the western houses and the eastern ones.
-  for (const b of buildings) if (b.look in LOOKS) { const west = b.r[0][0] < 25940; b.floor = /Row|Deck/.test(b.look) ? (west ? 5.74 : 3.48) : west ? 8.55 : 3.42; b.exact = 1; }
+  for (const b of buildings) if (b.look in LOOKS) { b.floor = houseAt(FLOORS, b.r[0])[2]; b.exact = 1; }
   return found;
 }
