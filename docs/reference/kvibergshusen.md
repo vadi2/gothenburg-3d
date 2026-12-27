@@ -9,7 +9,7 @@ the works west of them. Until 25 December plain boxes of `outskirts.js` stood he
 - **Roofs**, their shape, colour, lift houses and solar panels: the city's aerial photo of 2025 (CC0). Tall houses lean outwards on it, so it also shows a wall: the balconies in the west of both slabs, the white ones along the
   south of the estate under tiles and the small red ones in its north, the white ones at Halvsekelsgatan.
 - **Yards**: asphalt, lanes, bays and how full they were, courts, play yards and the hedges of the long car park, off the same photo, to about a metre.
-- **Garden hedges** here and in kviberg-tram.md: Baskarta by Göteborgs Stad, CC0, through `pipeline/far_hedges.py` (`pipeline/far/kviberg-gardens.json`), but for three that are car park in the photo.
+- **Garden hedges** here and in kviberg-tram.md: Baskarta by Göteborgs Stad, CC0, through `pipeline/far_hedges.py` (`pipeline/far/kviberg-gardens.json`), but for three that are car park in the photo and three broad ones in Kvibergs Terrasser, which are made by hand.
 - **The three flats with gables across** (3593, -3380; 3626, -3430; 3657, -3479): place and width of the gables, the tiles and the hoods on the ridge off the same photo. How steep the gables are and how high the hoods, is a guess.
 - **Kvibergshusen** (Beväringsgatan): the southern slab (3586, -3595) is 240 m long, 13 m wide and 35 m high, twelve floors, of 1960 (Folke Blomqvist and Erik Friberger); the northern one (3549, -3761) 42 m high, fourteen floors, of 1961
   (Lennart Green). On the museum's photo from the east the southern one is white, with strips of small red balconies set in the wall about every seventh window and a dark red gable; the northern one pale cream.

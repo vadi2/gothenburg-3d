@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/far_hedges.py [RAW_DIR] [DATA_DIR] [PLACE ...]   (def
 Source: Baskarta SHP by Göteborgs Stad, CC0, the lines of the type "Häck". plot_edges.py does the same for its districts as far as the grid reaches, and what lies in one of those is left to it; beyond it the walls, fences and hedges of plot-edges.json would stand on other ground than the one that is drawn.
 
 Another place: its name, once pipeline/far/<place>.json has its boxes, or its "drives" if its houses come from elsewhere ("boxes": []). Add HEDGED = BUILT to src/yards/far/<place>.js, or the hedges that outskirts.bin makes up stand there as well.
-A hedge of the survey that has gone since: "gone" in pipeline/far/<place>.json, [[x, z], ...], m: a point within 1 m of each piece that this script would write.
+A hedge of the survey that has gone since, or that the yards of the game have by hand: "gone" in pipeline/far/<place>.json, [[x, z], ...], m: a point within 1 m of each piece that this script would write.
 A place without a survey: its hedges by hand, as seen on an aerial photo, in pipeline/far/hedges/<place>.json, a line each: [x, z, x, z, ...] in m, x east and z south.
 Output, both: {"unit": 0.5, "hedges": [[x, z, dx, dz, ...], ...]} in half metres, x east and z south, each point as its difference from the one before. Half a metre is what outskirts.js knows of any line.
 """
