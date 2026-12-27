@@ -17,6 +17,7 @@ What is written about the area: the city's "PM Kulturmiljö Biskopsgården" of 8
 | Car parks | full in the photo between the yards, half full in Solvädersbyn: 51 rows of bays (`MOSSE` in `pipeline/molndal_bays.py`), 28 yards of asphalt (`pipeline/asphalt_yards.py`) |
 
 `pipeline/svarte-mosse-sheds.json`, all of it read off the roof outlines of the city's base map (`byggnad_l`, Takkonturer), which lie on the photo of 2025 to a few decimetres:
+- A low annexe under a pale flat roof north of the hall at (-4578,-2486), 193 m2, eaves 2.2 m, and a shed by the play yard at (-4768,-1847). Both heights are measured, what they are used for is not known.
 - 117 garden sheds, most 3 by 4.3 m, with their measured eaves (3.0 m). They touch the walls in the survey; here they stand 0.15 m off. Left out: open roofs between two sheds, over the front doors.
 - 97 houses that Overture has 0.4 to 3 m beside their place, most of them 1 to 2 m too far south: each is shifted to where it fits the survey best, small ones then a little on, clear of their neighbours.
 

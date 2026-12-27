@@ -7,6 +7,7 @@ A pixel counts as paved if it is neither green nor brown over the years: a lawn 
 drive only now and then. The photos are too coarse for the edges, so rectangles square to the house are fitted to these pixels, as large as pays:
 each has to begin at a house, a street or a cycle path, or at another one. To add a district of src/ui/map/districts.js, put its name in DISTRICTS and run this
 with that name: the others then stay as they are; with --within (m east and north) so does what lies outside that box. Always run kalltorp_drives.py (after a run without names), toltorp_yards.py, pond_terraces.py, grimmered_grounds.py and grimmereds_by.py afterwards, in this order: they lay what is traced by eye, which this script does not know. If two pull requests that did so conflict, keep the names of both in DISTRICTS and PART, take the .json from main and do the same again.
+Between Hagen and Tynnered the file also has 208 narrow strips that close gaps between paved areas (T70, see src/yards/far/grimmered-joints.js). No script lays them: a new run there loses them, so take them over from the file before it.
 """
 import gzip, json, math, pathlib, sys, urllib.request
 

@@ -19,6 +19,8 @@ The houses are made by `pipeline/western_villas.py` from `pipeline/far/hokalla.j
 - **Every wall**: no photo of them was at hand. Colours, brick, windows and doors are made up.
   The white halls have their gate on the side that opens on the yard in the photo; how large it is, is a guess too.
 - Heights of what stands in the yards, and each single piece in a heap or a row of stacks: only where the row runs is read off. How high the masts and the fences are.
+- **Four houses the survey does not have**: the white hall (-1549, -4108), a dark shed (-1394, -4244), a long grey one (-1127, -3601) and a small pale one (-1452, -3675). Their outlines are read off the photo, their heights are judged by their shadows.
+- That the pale shelter by the stone yard (-1174, -3718) is round, and what the orange and yellow machine at (-1179, -3601) is.
 - That the pallets of the stone yard all hold cut stones, and which end of a trailer is its front.
 - In which bays the cars stand; how many there were in a row was counted. The buses are all 12 m long and in one colour each; the real ones are 13 to 20 m, most of them bent in the middle, nearly all white or blue.
 - Garden paths from the gates to the doors are not in the open data and are left out; drives are there.
