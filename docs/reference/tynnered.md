@@ -9,6 +9,7 @@ Outlines come from Overture Maps, eaves from the city's base map, roofs and what
   City museum, *Moderna Göteborg*, <https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_3_del_6.pdf>, p. 360.
 - **Smyckegatan 2 to 92, Björkhöjdsgatan 1 to 45** (Smyckegården): slabs of the late 1960s in three to six storeys of light yellow brick, done up in the early 1990s. A round house of the same brick with a pale, very flat cone for a roof
   stands among them. The city's paper on new homes there, with photos: `01. Forprovningsrapport 1.pdf`, planbesked Björkhöjdsgatan, 2023.
+- **The wash-house** by Grevegårdsvägen (-4024.8, 6722.5): the aerial photo shows orange tiles, a chimney at the ridge, and in the south-east a porch with slabs round the corner to the lane. Walls, windows and the height of the chimney are a guess.
 - **Turkosgatan** (Brf Tynnered, 362 homes): 1968, four storeys, yellow brick, hipped roofs, and every stairwell as a white strip up the wall. Planbesked SBF-2023-00522, with photos from the ground and one of the whole district from the air, looking south.
 - **Grevegårdsvägen 1 to 40**: pale walls, long bands of glazed balconies (on the photo of 2025 on the southern walls and the outer western one, on the slab in the south towards the yard), red-brown roofs. Seen on that photo from the air.
 - **The two square yards north-west of the roundabout**: red brick, pale fields between the windows, black hipped roofs. Same photo.
