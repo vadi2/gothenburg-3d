@@ -9,6 +9,8 @@
 // Read it with __game.stutters(), or open the game with ?stutter (ui/stutter-panel.js). Nothing is sent anywhere and nothing is kept: with the page
 // it is gone. If reports should ever be sent, summary() below is what there is to send, a few kB.
 // Not while loading, behind the full map or in a hidden tab. A normal frame costs a few looks at the clock and makes no garbage: tests/stutter.mjs.
+import { cardName } from './graphics-card.js';
+
 const SLOW = 50;       // ms: a frame shorter than this is no stutter
 const TIMES = 2;       // nor one shorter than this many times the usual frame,
 const LATELY = 2000;   // ms: the middle one of those in this time
@@ -39,7 +41,7 @@ export function createStutters(ctx, now = () => performance.now()) {
   const lengths = new Float32Array(RING), ends = new Float64Array(RING).fill(-Infinity);
   const waiting = [], last = [], causes = {}; // told after WAIT; the last ones; and { count, ms, worst } for each cause
   const long = [], arrived = [], cleared = []; // of the last seconds: what the browser said, files, and when memory was cleared up
-  let gpu, frames = 0, seconds = 0, count = 0, ready = 0;
+  let frames = 0, seconds = 0, count = 0, ready = 0;
 
   // ---------- What the browser tells
   const few = (list, item, most = 40) => { list.push(item); if (list.length > most) list.shift(); };
@@ -103,11 +105,9 @@ export function createStutters(ctx, now = () => performance.now()) {
 
   /** What there is to say about this visit, a few kB. */
   function summary() {
-    const gl = ctx.renderer.getContext(), more = gl.getExtension('WEBGL_debug_renderer_info');
-    gpu ??= gl.getParameter(more ? more.UNMASKED_RENDERER_WEBGL : gl.RENDERER); // once: the answer may take a while
     return {
       build: document.querySelector('meta[name=version]')?.content ?? '', quality: ctx.quality,
-      gpu, screen: `${innerWidth} x ${innerHeight}`, ratio: ctx.renderer.getPixelRatio(),
+      gpu: cardName(ctx.renderer), screen: `${innerWidth} x ${innerHeight}`, ratio: ctx.renderer.getPixelRatio(),
       minutes: round(seconds / 60), frames, perSecond: round(frames / seconds || 0), usual: round(usual(now())), count, causes,
       worst: [...last].sort((a, b) => b.ms - a.ms).slice(0, WORST),
     };
