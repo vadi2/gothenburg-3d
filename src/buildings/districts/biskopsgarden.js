@@ -94,15 +94,15 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   sunlit(lifted(-4140.4, -2434.1, WHITE, '#6d7577', [-0.21, 0.98], 3, 23)),
   lifted(-4108, -2185.2, PEACH, '#6f796f', [-0.21, 0.98], 4, 26, WEST),
   lifted(-4057.2, -2285.2, PEACH, '#6f796f', [-0.2, 0.98], 3, 22, WEST),
-  lifted(-4173.4, -2074.2, PEACH, '#6f796f', [-0.07, 1], 2, 24, WEST),
+  lifted(-4171.7, -2077.2, PEACH, '#6f796f', [-0.07, 1], 2, 24, WEST),
   // Friskväderstorget: pale panels and pale roofs, the northern one blue up to the second floor, the southern one with red window frames in its end; its lift houses are wide and as pale as the roof
   [-4450.9, -2005.9, high(['#dfe3e5'], '#d3d6d0', { to: WEST, foot: [5.9, '#3f6194'], works: lifts(-4450.9, -2005.9, [-0.16, 0.99], 3, 22, 'white') })],
   sunlit([-4414, -1904.3, high([PANEL], '#d6d8cd', { gable: PANEL, to: WEST, works: lifts(-4414.4, -1902.8, [0.033, 1], 7, 22, 'white', [6.1, 5.5]), art: [redFrames] })]),
   // Väderbodarna: yellow, but stacks of glazed balconies cover nearly all of the west front
   [-4229.6, -1793.9, high(['#d2bd8e'], '#67706f', { plain: 1, balcony: undefined, gable: '#d9c79a', strip: { from: 0.4, to: 0.6, col: '#e6d9c2' }, works: lifts(-4227.4, -1793.6, [0.041, 1], 7, 19.85, 'dark', [3.2, 7.3]), art: [bodar([18.6, 38.3, 58.1, 77.8, 97.5, 117.4], 13.6), bodar([3.1], 5), bodar([134.5], 8.8)] })],
-  lifted(-4195.6, -1642.2, WHITE, '#6b6866', [-0.06, 1], 3, 38, WEST),
-  lifted(-4264.9, -1561.5, WHITE, '#727b7c', [-0.99, 0.15], 3, 19, SOUTH),
-  lifted(-4183.4, -1541.7, WHITE, '#5b656c', [-0.06, 1], 3, 19, WEST),
+  lifted(-4195.6, -1642.2, WHITE, '#5f686f', [-0.06, 1], 3, 38, WEST),
+  lifted(-4265.3, -1563.5, WHITE, '#727b7c', [-0.99, 0.15], 3, 19, SOUTH),
+  lifted(-4184, -1543.7, WHITE, '#5b656c', [-0.06, 1], 3, 19, WEST),
   lifted(-4169.4, -1465.2, WHITE, '#59626a', [-0.07, 1], 4, 20, WEST),
   lifted(-4353.6, -532.5, WHITE, '#66717a', [-0.31, 0.95], 5, 13, EAST),
   lifted(-4356.1, -459.2, WHITE, '#66717a', [-0.32, 0.95], 5, 13, EAST),
@@ -117,7 +117,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   // Since 2015: white houses, rows and wings under pale or dark sheet
   ...of(modern(WHITE, '#565d61', { to: SOUTH }), [[-4089.1, -3182.1], [-4036.1, -3183], [-4033.5, -3153.7]]),
   sunlit([-2730.6, -2738, modern(WHITE, '#d5dadb')]), sunlit([-2772.9, -2706.7, modern(WHITE, '#d5dadb', { plain: 1 })]), // a school and its hall
-  ...of(row, [[-4019.8, -1770.7], [-4019.7, -1742.8], [-4069, -1636.4], [-4005.1, -1584.8], [-4009.6, -1667.8], [-3987.6, -1637.3]]),
+  ...of(row, [[-4020.6, -1775.2], [-4019.7, -1742.8], [-4071, -1638.8], [-4005.6, -1586.1], [-4009.6, -1667.8], [-3987.9, -1639.5]]),
   ...of(slab(WHITE, '#6d7f8d', { fresh: 1, tiles: 1, to: SOUTH }), [[-4016.4, -14.8], [-3977.8, -22.8]]),
   [-4034.1, -1619.4, low(WHITE, '#53616c', 'hipped')],
   [-4021.5, 559.4, low(WHITE, '#b9bfc0', 'gabled')],
@@ -137,7 +137,9 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   // Schools, nurseries and squares: one or two floors
   ...of(low(PEACH, '#c4714f', 'hipped', { tiles: 1 }), [[-2709.7, -2786], [-4001, -3004]]),
   ...of(low(CREAM, '#b9694c', 'gabled'), [[-4378.1, -1388.2], [-4428.8, -990.3], [-4208, 604.6]]),
-  ...of(low(WHITE, '#75682f'), [[-3001.5, -2930.3], [-3964.6, -2748.8], [-4079.9, -2425.9], [-4281.9, -1965]]),
+  ...of(low(WHITE, '#75682f'), [[-3001.5, -2930.3], [-3964.6, -2748.8]]),
+  ...of(low(WHITE, '#75682f', 'flat', { planted: 1 }), [[-4281.9, -1965], [-4494.7, -1688.7]]), // a nursery and an annexe under sedum
+  ...of(low(['#b5b0a4'], '#75682f', 'flat', { planted: 1, blind: 1 }), [[-4079.9, -2425.9], [-4124.9, -2328.8]]), // garages under sedum; what their walls are made of shows in no photo
   ...of(low(WHITE, '#5f676a'), [[-4378.2, -2509.4], [-3326.1, -2692.3], [-2829.4, -2572.3], [-4398.5, -2864], [-3995.7, -283.1]]),
   [-4376.8, -2920.2, low(WHITE, '#d9dcda')],
   ...of(low(['#d3cbb9'], '#74777a'), [[-4465.6, -2158.6], [-4462.4, -2096.1]]), // the school by Svarte mosse (T59)
