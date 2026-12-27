@@ -38,7 +38,7 @@ export function skipHidden(scene) {
   //   calm: those that have not moved for long and are not in `walk`, a list for each of LOOK frames
   //   casts: does anything in it cast a shadow
   //   off: those in none of these that may be shown at any time, dirty: to be sorted again, whole: every matrix has to be looked at
-  //   full: `children`, while a frame is drawn, world: the matrix that the children know }
+  //   woke: the frame in which `calm` was last looked at, full: `children`, while a frame is drawn, world: the matrix that the children know }
   const groups = new Map();
   const inside = (o) => groups.get(o)?.full ?? o.children;
   const empty = (o) => o.isMesh && o.layers.mask === 0 && inside(o).every(empty);
@@ -57,14 +57,17 @@ export function skipHidden(scene) {
     k.calm = turn - k.since > SETTLED;
     return k;
   }
-  /** Those whose turn it is. Has one of them moved after all? */
-  function wake(g) {
-    for (const o of g.calm?.[turn % LOOK] ?? []) {
+  /** Those whose turn it is, or was since the last time: a group inside a calm one is itself come by only in every LOOK-th frame. Has one of them moved after all? */
+  function wake(parent, g) {
+    if (!g.calm) return;
+    for (let t = Math.max(g.woke + 1, turn - LOOK + 1); t <= turn; t++) for (const o of g.calm[t % LOOK]) {
+      if (o.parent !== parent) { g.dirty = true; continue; } // gone, perhaps to another group
       const k = known.get(o);
       o.updateMatrixWorld();
-      if (o.visible && stampOf(o) === k.stamp) continue;
+      if (k && o.visible && stampOf(o) === k.stamp) continue;
       known.delete(o); g.dirty = true; // sort() works out the rest
     }
+    g.woke = turn;
   }
   let all = false; // somebody asks for every matrix: scene.updateMatrixWorld(true)
 
@@ -109,9 +112,9 @@ export function skipHidden(scene) {
 
   function watch(parent) {
     if (!parent || groups.has(parent) || parent.updateMatrixWorld !== THREE.Object3D.prototype.updateMatrixWorld) return;
-    const g = { walk: null, calm: null, seen: null, cast: null, off: [], casts: true, dirty: true, whole: false, full: null, world: new THREE.Matrix4() };
+    const g = { walk: null, calm: null, seen: null, cast: null, off: [], casts: true, dirty: true, whole: false, full: null, woke: -1, world: new THREE.Matrix4() };
     g.world.elements.fill(NaN); // none yet: like nothing, so the first walk goes everywhere
-    g.added = ({ child }) => { g.dirty = g.whole = true; child.matrixWorldNeedsUpdate = true; };
+    g.added = ({ child }) => { known.delete(child); g.dirty = g.whole = true; child.matrixWorldNeedsUpdate = true; };
     g.removed = () => { g.dirty = true; };
     parent.addEventListener('childadded', g.added);
     parent.addEventListener('childremoved', g.removed);
@@ -128,7 +131,7 @@ export function skipHidden(scene) {
       }
       const moved = all || !g.world.equals(this.matrixWorld);
       if (moved) g.world.copy(this.matrixWorld);
-      if (!moved) wake(g);
+      if (!moved) wake(this, g);
       sort(this, g);
       const list = (!moved && !g.whole && g.walk) || inside(this);
       g.whole = false;

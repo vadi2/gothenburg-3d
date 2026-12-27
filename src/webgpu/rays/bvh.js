@@ -295,13 +295,11 @@ export function buildTop({ transforms, slot, meshBox, word, tints, flags, number
   const again = count > 0 && before?.count === count && before.age < REFITS; // of as many things any tree is right, only not as good
   const { nodes, order } = again ? before : buildTree(boxes, count, 1), records = new Uint32Array(count * INSTANCE_WORDS);
   for (let i = 0; i < count; i++) { const from = order[i] * INSTANCE_WORDS; for (let k = 0; k < INSTANCE_WORDS; k++) records[i * INSTANCE_WORDS + k] = made[from + k]; }
-  if (again) {
-    const sorted = new Float32Array(count * 6);
-    for (let i = 0; i < count; i++) for (let k = 0; k < 6; k++) sorted[i * 6 + k] = boxes[order[i] * 6 + k];
-    const surface = refit(nodes, sorted), first = before.first ?? surface;
-    return { nodes, records, count, order, first, age: surface > 1.3 * first ? REFITS : before.age + 1 }; // something has jumped: a new tree next time
-  }
-  return { nodes, records, count, order, age: 0 };
+  const sorted = new Float32Array(count * 6);
+  for (let i = 0; i < count; i++) for (let k = 0; k < 6; k++) sorted[i * 6 + k] = boxes[order[i] * 6 + k];
+  const surface = count ? refit(nodes, sorted) : 0; // of a new tree: what the fitted ones are compared with
+  if (!again) return { nodes, records, count, order, first: surface, age: 0 };
+  return { nodes, records, count, order, first: before.first, age: surface > 1.3 * before.first ? REFITS : before.age + 1 }; // something has jumped: a new tree next time
 }
 
 /** What a worker does; also without one. -> [answer, buffers to hand over] */
