@@ -37,10 +37,10 @@
 #change-pins .pair i { position: absolute; left: 5px; bottom: 5px; padding: 0 6px; background: #0e1c28cc; font: 600 11px/17px var(--type); }
 #change-pins h2 { margin: 10px 0 2px; max-width: 402px; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
 #change-pins p { margin: 0 0 10px; color: var(--hud-dim); }
-#change-pins footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-#change-pins .ride { min-height: 36px; padding: 0 16px; background: var(--hud-accent); color: #0e1c28; font-weight: 700; }
+#change-pins footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+#change-pins .ride { min-height: 36px; padding: 0 12px; background: var(--hud-accent); color: #0e1c28; font-weight: 700; }
 #change-pins em { font-style: normal; color: var(--hud-dim); }
-#change-pins footer a { flex: none; color: var(--hud-accent); font-weight: 600; text-underline-offset: 2px; }
+#change-pins footer a { flex: none; margin-left: auto; color: var(--hud-accent); font-weight: 600; text-underline-offset: 2px; }
 #change-pins:has(.panel:not([hidden])) { z-index: 7; } /* what someone opened lies over the rest */
 @media (max-width: 1000px) { #change-pins .note { font-size: 15px; } }
 @media (max-width: 760px) { html:has(#sky-ui:not(.closed)) #change-pins .note { visibility: hidden; } } /* the panel of the clock lies there */
@@ -48,5 +48,5 @@ html.touch #change-pins .note { left: 12px; padding: 4px 4px 4px 10px; backgroun
 html.touch #change-pins .note:has(> span[hidden]) { padding: 0; background: none; } /* hidden: only the button to bring them back */
 html.touch #change-pins .note > span[hidden] ~ button { height: 40px; }
 /* Held sideways: the line left of the middle, where Show brings a pin, and what it opens right of it. */
-@media (max-height: 520px) { #change-pins .note { max-width: calc(50vw - 40px); } #change-pins .panel { max-width: calc(50vw - 37px); } #change-pins footer { flex-wrap: wrap; gap: 6px 14px; } }
+@media (max-height: 520px) { #change-pins .note { max-width: calc(50vw - 40px); } #change-pins .panel { max-width: calc(50vw - 37px); } }
 html.touch #change-pins header button { width: 40px; height: 40px; }
