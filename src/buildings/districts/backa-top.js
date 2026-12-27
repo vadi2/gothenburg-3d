@@ -50,7 +50,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('backaTop', [
   // The four brick houses, cut into their wings (pipeline/selma_wings.py); what lies on their roofs: selma-tops.js. First the one north of the car park, whose broad end has two ridges
   brick(883.15, -4864.25, '#8292a0', EAST), brick(894.6, -4841.3, '#868e97', SOUTH), brick(917.3, -4852.25, '#7b838b', WEST), flatBrick(923.05, -4851.4, '#7b838b'), brick(929.5, -4849.3, '#7b838b', EAST),
   brick(949.65, -4837.75, '#94a0ad', EAST), brick(968.2, -4811.9, '#868e97', SOUTH),
-  flatBrick(936.85, -4780.7, SOD, { works: [{ at: [930, -4773.2, 940.9, -4770.4, 938, -4763.4, 927.6, -4766.8], skin: 'tanTile', walls: 0.1 }] }), brick(960.8, -4788.25, '#4f6373', SOUTH), flatBrick(964.8, -4772.05, SOD),
+  flatBrick(936.85, -4780.7, SOD, { works: [{ at: [930, -4773.2, 940.9, -4770.4, 938, -4763.4, 927.6, -4766.8], skin: 'timber', walls: 0.1 }] }), brick(960.8, -4788.25, '#4f6373', SOUTH), flatBrick(964.8, -4772.05, SOD),
   brick(959.05, -4741.75, '#94a0ad', EAST), brick(935.75, -4736.8, '#8f98a1', SOUTH), brick(929.05, -4750.3, '#b9705a', EAST),
   fresh(995.9, -4771.95, '#8f9290', '#626f78', SOUTH), fresh(990.9, -4730.95, '#e0c25c', '#e0c572', SOUTH, ridged('#e0c572')), fresh(972.4, -4683.7, '#c9c5ba', '#6f7d85', SOUTH),
   fresh(994.3, -4669.75, '#dfe3e2', '#c3d2d6', EAST, ridged('#c3d2d6')), fresh(967.5, -4655.6, '#c5c2b8', '#55656f', SOUTH),
