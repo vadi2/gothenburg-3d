@@ -29,7 +29,7 @@ const DARK_STACKS = [
   [8, EAST, [-10.8, -1512.3], [-9.9, -1536.3], [-8.8, -1562.8]], [8, NORTH, [-60.7, -1459.5], [-40, -1458.3]],
   [8, NW, [-64, -1631.2], [-47, -1620.4], [-30, -1609.5], [-13, -1598.7]], [8, SE, [-55.5, -1641.5], [-38.3, -1630.5], [-21.5, -1619.7], [-4, -1608.6]]];
 const PALE = '#c9c6be';
-const darkStacks = DARK_STACKS.map(([wide, to, ...at]) => { const n = wide > 12 ? 3 : 2; return { to, at, n, w: (wide + 0.2) / n - 0.2, gap: 0.2, deep: 1.4, clear: 2.4, rail: PALE, field: '#8f8b82', top: '#8dbfb1' }; });
+const darkStacks = DARK_STACKS.map(([wide, to, ...at]) => { const n = wide > 12 ? 3 : 2; return { to, at, n, w: (wide + 0.2) / n - 0.2, gap: 0.2, deep: 1.4, clear: 2.4, cover: wide > 12 ? 4 : 3, rail: PALE, field: '#8f8b82', top: '#8dbfb1' }; });
 const dark = { style: LAMELLA, walls: ['#5b483f'], brick: 1, fresh: 1, tiles: 1, felt: TILES, clay: CLAY, pitch: 0.36,
   soffit: VERDIGRIS, balcony: { cols: [PALE], at: [], every: 1, long: 1 }, wells: { col: '#8f8b82', every: 24 }, dress: { stacks: darkStacks } };
 // The eastern slab and the northern row have balconies along the whole sunny side: there the photo shows one row of awnings, white, grey and blue.
