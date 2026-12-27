@@ -88,8 +88,10 @@ the drive round the octagonal house (345,2131), 6 m wide, and the paving from th
 
 ## Houses beside their place
 
-Compared with the roof edges of the city's base map on 27 December (`pipeline/landala-places.json`, run by `pipeline/krokslatt_sheds.py`). The map's villas in Landala Egnahem stood 1 to 2.8 m from their place, nearly all of them
-too far south; so did the long red-roofed blocks at Kapellgången: (105,1356) by 4 m, (169,1484) by 3.8 m, and four more by 1.8 to 2.5 m. 98 outlines moved, those of houses that touch together, each with its form unchanged,
+Compared with the roof edges of the city's base map on 27 December (`pipeline/landala-places.json`, run by `pipeline/krokslatt_sheds.py`). The map's villas in Landala Egnahem stood 1 to 2.6 m from their place, nearly all of them
+too far south; so did the long red-roofed blocks at Kapellgången: (105,1356) by 4 m, (169,1484) by 3.8 m, and five more by 1.9 to 2.4 m. 98 outlines moved, those of houses that touch together, each with its form unchanged,
 and with them the places in `landala.js`, `landala-roofs.js`, `landala-town.js` and the chapel in `src/features/landmarks/landala.js`. 16 bushes that then stood in a wall are gone.
-- Three villas on Skjutbanegatan, (497,2463), (516,2453) and (534,2443), moved 1.1 m of 2.4 to 2.8 m: the street lies too far south as well, and would run along their walls.
+The panels on the slab at (756,2782) moved with it, the asphalt of the yard (205,1490) reaches the new wall, and so do six doors in `entrances-mapped.js`, by hand: `entrances.py` would drop them, they are over 0.8 m from a wall in the source.
+- Three villas on Skjutbanegatan, (497,2463), (516,2453) and (534,2443), moved 1.1 m of 2.4 to 2.8 m: the street seems to lie too far south as well, and would run along their walls.
+- Two ways now run close along a wall, their lines 0.1 to 0.2 m from it: the stairs by the gable at (59,1350), which the survey has 0.7 m from it, and the garden path at (278,2229). The ways are where the map had them.
 - Left as they are: the blocks round closed courts, which stand about 1 m too far south as a whole, and the hut at (9,1607), which neither the base map nor the photo shows for certain.
