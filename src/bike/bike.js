@@ -143,6 +143,18 @@ export function createBike(ctx) {
     },
     /** Write where the chase camera sits and what it looks at (the landing ends here). */
     chaseView(eye, target) { (player.walking ? walk : chase).view(eye, target); },
+    /** What the player stands on went from one place to another ({ x, z, heading } each: a ferry): along with it, the camera too. */
+    carry(from, to) {
+      const turn = to.heading - from.heading, { camera } = ctx;
+      for (const v of [player.position, camera.position, ...(change ? [change.position] : [])]) {
+        const x = v.x - from.x, z = v.z - from.z;
+        v.x = to.x + x * Math.cos(turn) + z * Math.sin(turn); v.z = to.z - x * Math.sin(turn) + z * Math.cos(turn);
+      }
+      player.heading += turn;
+      model.position.copy(player.position); model.rotation.y = player.heading;
+      const q = round.setFromAxisAngle(camera.up, turn);
+      camera.quaternion.premultiply(q); change?.quaternion.premultiply(q);
+    },
     /** Off the bike or on it again, right here; from the air: how the next landing ends. */
     walk(on = !player.walking) {
       if (on === player.walking || ctx.mode === 'landing' || ctx.loading.active) return;
@@ -160,6 +172,7 @@ export function createBike(ctx) {
 
   const chase = createChaseCamera(ctx, player), eye = new THREE.Vector3(), aim = new THREE.Vector3();
   let lean = 0;        // radians into the corner
+  const round = new THREE.Quaternion();
   let change = null;   // from where the camera glides to its new place, off the bike or on it
 
   function glide(dt) {
