@@ -5,6 +5,8 @@
 //   Both: the View (back) button shows or hides the list of buttons.
 // Like touch-controls.js it drives player.autopilot only while in use and never replaces somebody else's.
 
+import { openDialog } from '../core/keys.js';
+
 const DEAD = 0.15;
 const LOOK = 2.6; // rad/s with the right stick all the way
 
@@ -43,6 +45,7 @@ export default {
       if (!pad) { connected = false; was = []; letGo(); ctx.pad = false; return; }
 
       const mode = ctx.mode, now = pad.buttons.map((b) => b.pressed);
+      if (openDialog()) { letGo(); was = now; return; } // a large picture lies over the city
       const hit = (i) => now[i] && !was[i];
       const x = axis(pad.axes[0]), y = axis(pad.axes[1]), rx = axis(pad.axes[2]), ry = axis(pad.axes[3]), gas = value(pad, 7), brake = value(pad, 6);
       const active = !!(x || y || rx || ry || gas || brake || now.some(Boolean));
