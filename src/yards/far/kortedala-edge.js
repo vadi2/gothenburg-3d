@@ -2,7 +2,7 @@
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south.
 import { strip } from '../kviberg-tram-yards.js';
 
-export const BUILT = [[3202, -5135, 3270, -5111], [3570, -5135, 3615, -5056], [3826, -5137, 3884, -5090], [3960, -5135, 4052, -5062], [4155, -5115, 4190, -5085], [3256, -2766, 3267, -2759], [3460, -2566, 3474, -2555], [3750, -4588, 3769, -4576]];
+export const BUILT = [[3202, -5135, 3270, -5111], [3570, -5135, 3615, -5056], [3826, -5137, 3884, -5090], [3960, -5135, 4052, -5062], [4155, -5115, 4190, -5085], [3256, -2766, 3267, -2759], [3460, -2566, 3474, -2555], [3750, -4588, 3769, -4576]], HEDGED = BUILT;
 
 export const YARDS = [
   // The school's yard, south of it and north of it; it ends where kortedala-yards.js begins
