@@ -6,7 +6,7 @@ RAW_DIR holds segments.parquet of extract_overture.py.
 Overture passes on the surface that people have mapped in OpenStreetMap. This adds "s" to the paths that have one:
 1 asphalt, 2 slabs or setts, 3 gravel or earth. src/features/roads.js guesses the others from what is around them.
 Paths are found by their place, because separate_tracks.py and the cuts at tunnels and bridges have changed the list since.
-build_city.py calls fix(); after running this by hand, run pack.py too.
+build_city.py calls fix(); after running this by hand, run seen_streets.py (7, reddish asphalt) and pack.py too.
 """
 import collections, json, math, pathlib, sys
 
