@@ -3,6 +3,7 @@
 Usage: python3 -I pipeline/far_small_streets.py RAW_DIR DATA_DIR PLACE [PLACE ...]    (after far_layers.py; what is downloaded stays in RAW_DIR/mapped)
 Source: OpenStreetMap, © its contributors (ODbL): the middle of each street and path. How wide each kind is: as in build_outskirts.py. Drives are far_paving.py's: run it after this, so that its slabs stop at the lanes.
 Writes src/yards/far/<place>-lanes.js: streets and the lanes of car parks to YARDS, paved walks to LINES, as they may cross a lawn that is drawn, the paths in the woods to GRAVEL; the trees that stand in one to FELLED.
+"joined" in pipeline/far/<place>.json, ["Name of a street", ...]: only these are laid, no walks and no paths: where far_paving.py found pieces of a lane, and they are to be one lane. Without the key: all.
 "walked" in pipeline/far/<place>.json, [[x0, z0, x1, z1], ...]: the walks there are traced by hand already. A place of mapped_places.py has its streets from there: "streets". The first of real streets (roads.json, T45) make this file needless there.
 """
 import json, pathlib, sys, types
@@ -44,6 +45,8 @@ def main(raw, data, *places):
             kind = t.get("highway")
             if not kind or len(points) < 2 or "tunnel" in t or t.get("service") == "driveway":
                 continue
+            if "joined" in asked and t.get("name") not in asked["joined"]:
+                continue
             line = shapely.LineString(points)
             if t.get("service") == "parking_aisle":
                 streets.append(line.buffer(AISLE / 2, cap_style="flat"))
@@ -54,6 +57,8 @@ def main(raw, data, *places):
                 (walks if paved else trails).append(line.buffer((WALK if paved else TRAIL) / 2))
         clean = lambda shape, *off: shape.intersection(area).difference(shapely.union_all([drawn, solid, *off])).simplify(0.1).buffer(-0.15, join_style="mitre").buffer(0.15, join_style="mitre")
         tar = clean(shapely.union_all(streets))
+        if "joined" in asked:  # beside a street that is drawn no slivers
+            tar = tar.buffer(-1, join_style="mitre").buffer(1, join_style="mitre")
         by_hand = boxes(asked.get("walked", []))
         paths = clean(shapely.union_all(walks), tar, by_hand)
         loose = clean(shapely.union_all(trails), tar, paths, by_hand, shapely.transform(laid(name), lambda q: q * [1, -1]))  # gravel and slabs lie equally high

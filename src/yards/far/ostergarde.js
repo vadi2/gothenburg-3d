@@ -35,6 +35,16 @@ export const ROWS = [
   [-5092.8, -4597, -5098.5, -4575, 8, 166, 55],
 ];
 
+/** Cars that stand singly, each with its place and a point ahead of it: before the workshops, along the lane, and in the fenced yards between them and the works. */
+const across = (x, z) => [x, z, x + 1, z - 0.07, 1, 100], along = (x, z) => [x, z, x - 0.07, z + 1, 1, 100];
+export const KERBS = [
+  ...[[-5246.2, -4967], [-5248.8, -4945.6], [-5247.6, -4939.4], [-5251.9, -4894.6], [-5252.2, -4891.9], [-5252.4, -4889.1], [-5251.9, -4883.7], [-5252.3, -4879], [-5254.4, -4849.7], [-5254.5, -4843.4], [-5254.8, -4840.8], [-5256, -4835]].map((c) => across(...c)), // nose to the first row
+  ...[[-5257, -4942.4], [-5260.9, -4908.7], [-5262, -4890.4], [-5262.7, -4884.3], [-5263.3, -4877.8]].map((c) => along(...c)), // along the fence, the other side of the lane
+  ...[[-5283.7, -4879.7], [-5283.6, -4875], [-5272.8, -4849.7], [-5267.7, -4844], [-5290, -4834.2], [-5280, -4834.4]].map((c) => across(...c)), ...[[-5281.3, -4889], [-5271.3, -4883.2], [-5267, -4882.5], [-5267.2, -4855.8], [-5271.5, -4844.6]].map((c) => along(...c)), // in the yards
+  ...[[-5222.6, -4982.4], [-5219.8, -4982.2], [-5215.6, -4981.6]].map((c) => along(...c)), // north of the rows
+  across(-5179.7, -4876.2), along(-5183.4, -4886.4), along(-5114.8, -4919), across(-5119.9, -4893.6), // between the other rows
+];
+
 const WHITE = '#dfe1df', YELLOW = '#dcae2c', BEIGE = '#c9b792';
 /** Those along the fence stand with their rear to it, those by the terminal with their rear to its gates. */
 const parked = (x, z, colour, turn = 266) => trailer(x, z, turn, colour);
@@ -42,5 +52,6 @@ const line = (x, z, step, colours) => [...colours].flatMap((c, i) => parked(x + 
 export const BLOCKS = [
   ...line(-5303.8, -5005.5, 3.3, 'wbw'), ...line(-5286.7, -5003, 3.8, 'wwywywyw'), ...line(-5243, -4998, 3.6, 'wywbwwwyyyybbbywybb'), ...line(-5170, -4990.5, 3.6, 'ybyw'), ...line(-5148.8, -4991, 7, 'yywywby'),
   ...parked(-5234, -5117.5, WHITE), ...parked(-5218.5, -5119, WHITE), ...parked(-5171.5, -5118.5, YELLOW), ...parked(-5140, -5118, WHITE), ...parked(-5132.5, -5117, BEIGE),
+  ...trailer(-5282, -4868.3, 3, WHITE, 12.4), [-5274.6, -4928.3, 6.1, 2.4, 2.6, 176, '#d9a52e'], [-5263.2, -4926.8, 6.1, 2.4, 2.6, 176, '#a8553c'], // in the fenced yards: a trailer and two containers
   ...parked(-5250.5, -5044, WHITE, 86), ...parked(-5242.5, -5043.5, WHITE, 86), ...parked(-5203, -5041.5, WHITE, 86), ...parked(-5199.5, -5041.3, WHITE, 86), ...parked(-5141.2, -5037.2, WHITE, 86), ...parked(-5129.7, -5036.5, WHITE, 86),
 ];

@@ -6,7 +6,7 @@ import { all, nameLooks, settleHouses } from './settle.js';
 
 const WEST = [-1, 0.07], EAST = [1, -0.07];
 const PALE = '#d3d5d0', WHITE = '#e6e7e3', GREY = '#9aa3a6', DARK = '#4a5157', BLUE = '#8295a1';
-const BEIGE_ROOF = '#8f8a84', GREY_ROOF = '#75808a', BLACK_ROOF = '#4b4a4e', FELT = '#4d565d';
+const FELT = '#4d565d';
 
 const hall = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat', felt, cap: GREY, noPlant: 1, ...more });
 const blind = (wall, felt) => hall(wall, felt, { blind: 1, gable: wall, cap: undefined });
@@ -15,12 +15,14 @@ const ridged = (wall, sheet, pitch, more) => ({ style: INDUSTRY, walls: [wall], 
 /** Its gates look away from the row or the hall that it leans on. */
 const shed = (wall, felt, gates = EAST) => ({ style: PLAIN, plain: 1, walls: [wall], roof: 'flat', felt, cap: felt, board: 0.18, rim: 0.06, gates });
 
-/** One row of workshops, 15.5 by 9.5 m each: the middles of the first and the last, the way their gates look, the wall, and the roof of each from north to south. */
-const row = ([x0, z0], [x1, z1], gates, wall, roofs) => roofs.map((sheet, i) => {
-  const t = i / (roofs.length - 1);
-  return [x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, { style: PLAIN, plain: 1, walls: [wall], roof: 'gabled', pitch: 0.3, sheet, stack: 0, lights: 0, gates }];
+/** Sheet of the workshops, all of it grey: the slope in the shade to the north, dark with dirt and moss, and the one in the sun. */
+const SHEETS = { b: ['#565b5b', '#9b9894'], g: ['#565b5d', '#8b8e90'], d: ['#434446', '#606163'], t: ['#66777d', '#8a999e'], w: ['#3d4246', '#c9ccca'] };
+const SOUTH = [[-5190, 0]]; // a spot far to the south of them, for `sheetBy`
+/** One row of workshops, 15.5 by 9.5 m each: the middles of the first and the last, the way their gates look, the wall, and the roof of each from north to south, a letter of SHEETS. */
+const row = ([x0, z0], [x1, z1], gates, wall, roofs) => [...roofs].map((letter, i) => {
+  const t = i / (roofs.length - 1), [sheet, col] = SHEETS[letter];
+  return [x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, { style: PLAIN, plain: 1, walls: [wall], roof: 'gabled', pitch: 0.3, sheet, sheetBy: { at: SOUTH, col }, stack: 0, lights: 0, gates }];
 });
-const roofs = (letters) => [...letters].map((l) => ({ b: BEIGE_ROOF, g: GREY_ROOF, d: BLACK_ROOF, t: '#7fa0ab', w: '#c9ccca' })[l]);
 
 /** Fields as `solar` in suburbs.js has them: [x, z, x, z, width]. */
 const NORTH_CELLS = [[-5344.3, -4974.2, -5300.4, -4967.2, 8.5], [-5346.7, -4962.6, -5301.3, -4954.7, 8.5]];
@@ -34,10 +36,10 @@ const { LOOKS, named } = nameLooks('ostergarde', [
   ...all(blind(PALE, '#cfd6d6'), [[-5259.5, -5112.9], [-5233.9, -5050.6], [-5195, -5048.3], [-5144.5, -5045.4]]),
   ...all(blind(BLUE, '#70838f'), [[-5200.9, -5110.6], [-5107.8, -5103.6], [-5309.6, -5053.4], [-5296.1, -5055.1], [-5170, -5042.9]]),
   // The rows
-  ...row([-5234.5, -4966.8], [-5244.1, -4833.2], WEST, PALE, roofs('bbbbgbgggggbbbg')),
-  ...row([-5198.2, -4964.1], [-5207.6, -4830.8], EAST, PALE, roofs('bbbbbgbbbbbbbbg')),
-  ...row([-5162.4, -4961.4], [-5171.4, -4837.3], WEST, PALE, roofs('gggggbggbggddt')),
-  ...row([-5126.2, -4959.2], [-5135.1, -4834.6], EAST, PALE, roofs('dddddddggggggw')),
+  ...row([-5234.5, -4966.8], [-5244.1, -4833.2], WEST, PALE, 'bbbbgbgggggbbbg'),
+  ...row([-5198.2, -4964.1], [-5207.6, -4830.8], EAST, PALE, 'bbbbbgbbbbbbbbg'),
+  ...row([-5162.4, -4961.4], [-5171.4, -4837.3], WEST, PALE, 'gggggbggbggddt'),
+  ...row([-5126.2, -4959.2], [-5135.1, -4834.6], EAST, PALE, 'dddddddggggggw'),
   // The low offices along their footpaths, and what was added on the other side
   ...all(hall(PALE, '#6d7982'), [[-5228.8, -4899.1], [-5213.4, -4898.2], [-5156.5, -4898.6], [-5141.1, -4897.6]]),
   [-5248.1, -4924.2, shed(DARK, '#3c444a', WEST)], [-5249.2, -4905.1, shed(GREY, '#a7968c', WEST)],

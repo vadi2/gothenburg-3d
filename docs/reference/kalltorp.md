@@ -200,6 +200,9 @@ Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of
 - **Flats and rows**: 42 of them have the end wall that shows in the city's aerial photos of 2017, 2021 and 2025 (`src/buildings/districts/kalltorp-ends.js`): nearly half have no window there, the others one or two columns, ten with balconies. A column stands in the window bay of the game nearest to its place in the photo; at (4034, -1002) one bay further west, so that it stands behind the balconies. *Guesses*: the northern end, which no photo shows, has the same windows, without balconies; that the rows' ends are smooth render from the ground to the ridge, while boards cover their upper floors in front; the door that the game puts in some blank ends. Ends that trees or shade hide keep their full rows of windows; so do the blocks round courtyards and the brick end at (3914, -1037), where the photos show such rows.
 - **Villas** have a window in each gable where the roof is high enough. *A guess*: the photos look down on the roofs.
 
+## Ground floors
+Five houses began 0.5 to 1.2 m too low in their slope, among them the shop at (3319, -1785): `pipeline/house_floors.py` reads where they stand off the city's survey (`floors-kalltorp.js`, `floors-kalltorp-east.js`, put together in `kalltorp-floors.js`). The other half of the copper house at (3847, -1548) goes up with the first, by hand, so that the roofs still meet. The curved school at (4167, -1037) stays 0.2 to 0.6 m low: its parts are one row, and only one of them is far enough off.
+
 ## Still missing
 - What stands on the roofs of the new estate's neighbours by the tram line and of about 20 other houses.
 - Floors: they wait for the count of floors of the whole city. The eaves of 35 houses were measured again on the base map on 25 December (`pipeline/heights.json`).

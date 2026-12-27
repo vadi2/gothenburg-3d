@@ -1,7 +1,7 @@
 // The western half of Länsmansgården, by the woods, its northern end and the hill behind it, beyond the old edge of the map: x -5000 to -4500, z -3200 to -2538, and x -5000 to -4000, z -3440 to -3200, and x -4500 to -4000, z -3750 to -3440.
 // Outlines and heights come from pipeline/beyond_edge.py. Roofs, their colours, chimneys, balconies and walls in the sun are read off the city's aerial photos of 2019 to 2025 (CC0); walls that no photo shows
 // have the colour of those that do. East of here: biskopsgarden.js. docs/reference/lansmansgarden-west.md.
-import { INDUSTRY, LAMELLA } from '../styles.js';
+import { INDUSTRY, LAMELLA, WOOD } from '../styles.js';
 import { LOOKS as DECKS } from './parking-west.js';
 import { houseAt, nameLooks, settleHouses } from './settle.js';
 
@@ -48,7 +48,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('lansman', [
   ...of({ style: INDUSTRY, walls: ['#a88a76'], roof: 'gabled', tiles: 1, pitch: 0.4, felt: '#94685a' }, [[-4100.5, -3460], [-4089.5, -3454], [-4075.5, -3451]]),
   ...of(pitched(BRICK, '#a5705f', { roof: 'gabled' }), [[-4032.5, -3622.5], [-4087.5, -3676.5]]),
   ...of(shed('#4b5157'), [[-4159, -3466.5], [-4308.5, -3471]]),
-  ...of(villa('#7c868d'), [[-4001.5, -3735], [-4003.5, -3719], [-4002.5, -3702], [-4000, -3684]]),
+  // Four of the narrow houses of Lilla Solstrålegatan; the others are in karrdalen.js, `karrdalEnd` is the next one
+  ...of(low(['#e4e2da'], '#70767b', { style: WOOD, cap: '#c4c8c8', board: 0.25, rim: 0.12, stack: 0, noPlant: 1 }), [[-4001.5, -3735], [-4003.5, -3719], [-4002.5, -3702], [-4000, -3684]]),
   // Below it by the tram: two towers in steps, and the houses of 2021 along the road
   ...of(high(WHITE, '#59626a', { cap: '#cfd2d0' }), [[-4120, -3354], [-4106, -3308]]),
   ...of(high(CREAM, '#535c64', { fresh: 1 }), [[-4031, -3332], [-4057, -3273], [-4034, -3249]]),
