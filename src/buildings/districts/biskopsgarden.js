@@ -54,7 +54,7 @@ const parkingHall = (x, z, gate, door, walks) => [x, z, low(['#b5b0a4'], '#75682
   art: [[gate, 5, '#7d8689'], [door, 1.1, '#5f6a6c']].map(([[wx, wz, m, h], w, hex]) => ({ kind: 'doorway', near: [wx, -wz], m, h, w, hex, stone: '#9a9c98' })),
   works: walks.flatMap(([ax, az, bx, bz]) => {
     const l = Math.hypot(bx - ax, bz - az), way = [(bx - ax) / l, (bz - az) / l];
-    return [box((ax + bx) / 2, (az + bz) / 2, way, l, 0.6, 0.15, 'light'), box(bx, bz, way, 1.1, 1.1, 1, 'steel')];
+    return [box((ax + bx) / 2, (az + bz) / 2, way, l, 0.7, 0.4, 'light'), box(bx, bz, way, 1.1, 1.1, 1, 'steel')];
   }) })];
 /** In the map a lane ends at a wall of each and a footpath at an end: there stand the gate and the door. Walks and vents are on the photo; what the walls and gates are made of, and how wide, shows in none. */
 const PARKING_HALLS = [
