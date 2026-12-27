@@ -1,10 +1,10 @@
 // The ground between the blocks of 2013 on Vänortsgatan in Mölndal (T59), off the city's aerial photo of 2021, to about a metre: asphalt from house to house, a lawn in each yard.
-// The houses: buildings/districts/vanortsgatan.js; the ground before them, along the bays: pipeline/asphalt_yards.py, as parked.js lays no bay beside YARDS. In the shade of the western block, x 2540 to 2555, the edge of the grass is a guess.
+// The houses: buildings/districts/vanortsgatan.js; the ground before them, along the bays: pipeline/asphalt_yards.py, as parked.js lays no bay beside YARDS. The path of car-parks.json at 2557, 4709 is the edge of the western lawn.
 export const YARDS = [
   // the western yard, down to the lane between the blocks
   [[[2580.5, 4675.8], [2588, 4675.4], [2590.5, 4683], [2594.5, 4694], [2601.5, 4708.5], [2592.5, 4711], [2555, 4722], [2547.5, 4725], [2541, 4739], [2537, 4741.5], [2528.5, 4741], [2529.2, 4738], [2533.4, 4727], [2530.2, 4725.5],
     [2534.8, 4714.5], [2538.3, 4716], [2542.7, 4705], [2539.3, 4704], [2544, 4693], [2547.5, 4694.2], [2549.2, 4690], [2561.7, 4688.7], [2562.3, 4692.3], [2574, 4691], [2573.7, 4687.5], [2580.5, 4686.8], [2580.5, 4683.8], [2581.5, 4683.6]],
-  [[2553.5, 4704], [2563, 4702.5], [2566, 4707], [2572, 4707.5], [2573, 4710.5], [2556, 4716.5], [2552.5, 4712]]],
+  [[2557.5, 4706], [2559, 4704.5], [2564, 4704], [2566, 4708.5], [2569.8, 4707], [2571, 4711], [2560, 4714.5]]],
   // the eastern one, with the garage in it, and the lane south of it
   [[[2588, 4675.4], [2595.2, 4674.8], [2596.2, 4685.7], [2602.6, 4685], [2603, 4688.3], [2614.7, 4687], [2614.5, 4684], [2626.3, 4682.8], [2626.7, 4686.2], [2638.8, 4685], [2638.5, 4681.5], [2647, 4680.6], [2650, 4695], [2646.5, 4695.8],
     [2648.7, 4707.3], [2652.5, 4706.4], [2653.8, 4712.3], [2657.3, 4711.8], [2658, 4722], [2652, 4720.5], [2645.4, 4720], [2611, 4722.8], [2604.5, 4724], [2601, 4708], [2594.5, 4694], [2590.5, 4683]],
