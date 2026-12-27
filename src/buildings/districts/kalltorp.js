@@ -194,7 +194,6 @@ const PANES = [
   [3677, -1032, 'N'], [3658, -1001, 'W'], [3552, -1096, 'N'],
 ];
 
-/** The houses above, then white walls for every other home here whose colour the map does not know: that is what nearly all of them have. Returns how many were given a look. */
 // Nearly square villas whose ridge runs across the longer side: in the photo of 2025 the slope away from the sun is the darker one.
 const TURNED = [
   [3732, -470], [3721, -509], [3725, -489], [3729, -950], [3788, -947], [3770, -828], [3742, -753], [3616, -774], [3717, -841], [3797, -844], [3664, -776], [3454, -550], [3767, -809],
@@ -206,6 +205,11 @@ const PATH_ENDS = { kallCopper_NORTH_LOW: [3856.7, -1540], kallCopper_SOUTH_LOW:
 // Flats round a corner: a ridge along each wing.
 const CORNERS = [[3513, -822], [3519, -854], [3694, -948], [3679, -815], [3488, -859], [3551, -856]];
 
+const VILLAS = new Set(['kallWhite', 'kallWhiteBoards', 'kallCream', 'kallYellow', 'kallBeige', 'kallPeach', 'kallGrey', 'kallBlue', 'kallBrown', 'kallRed', 'kallGreen']);
+/** A villa has a room under its roof, with a window in each gable: a guess, as in `extrude.js` for villas without a look of their own. Where the roof is too low for one, none is drawn. */
+const upstairs = (b) => VILLAS.has(b.look) && Math.abs(signedArea(b.r[0])) / 100 <= VILLA;
+
+/** The houses above, then white walls for every other home here whose colour the map does not know: that is what nearly all of them have. Returns how many were given a look. */
 export function settle(buildings, chance) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
@@ -215,6 +219,7 @@ export function settle(buildings, chance) {
     if (here && houseAt(CORNERS, b.r[0])) b.gables = 'W';
     if (here && BOXES.has(b.look)) b.doors = []; // the villa of boxes has its doors in the first one
     if (PATH_ENDS[b.look]) b.doors = PATH_ENDS[b.look];
+    if (here && upstairs(b)) b.attic = 1;
     if (here && b.c === 'annexe') { b.look = 'kallAnnexe'; n++; continue; }
     const inCourt = b.look?.startsWith('kallHof');
     if (inCourt || b.look === 'kallCentre') b.panes = houseAt(PANES, b.r[0])?.[2] ?? ''; // '': none, not left to chance
@@ -223,6 +228,7 @@ export function settle(buildings, chance) {
     const area = Math.abs(signedArea(b.r[0])) / 100;
     if (area < 55 || !here) continue;
     b.look = otherLook(b, area, chance);
+    if (upstairs(b)) b.attic = 1;
     n++;
   }
   return n;
