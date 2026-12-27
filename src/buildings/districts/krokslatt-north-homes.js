@@ -143,13 +143,13 @@ const HOUSES = [
   [1609.3, 2227.8, 'krokNorthYardStore'], [1614.3, 2245, 'krokNorthYardStore'], [1604.6, 2239.9, 'krokNorthPen'],
 ];
 // Dug into the slope behind it: a garage between two houses, whose floor lies a metre above its drive, not two. [x, z, m above the sea]
-const DUG = [[1312.7, 2255.2, 43.4]];
+export const FLOORS = [[1312.7, 2255.2, 43.4]];
 
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
     if (b.look === 'krokNorthYardStore' || b.look === 'krokNorthPen') { b.c = 'shed'; b.hut = 1; } // isLow() in ../classify.js
-    const dug = houseAt(DUG, b.r[0]);
+    const dug = houseAt(FLOORS, b.r[0]);
     if (dug) { b.floor = dug[2]; b.exact = 1; }
   }
   return found;
