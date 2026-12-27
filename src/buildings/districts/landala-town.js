@@ -49,7 +49,7 @@ const FRONTS = [
 ];
 // The two towards the lane have white balconies, by the edge of a photo; there they begin above the terrace and its screens (1.9 m).
 const COURT = [
-  [144, -1339.4, 'BDqSDSBqSDqBS', 5, 1.9], [150.2, -1308.7, 'SODqSSqDS'], [167.5, -1310.8, 'DSqSD'], [161.9, -1320.8, 'DqSB'], [160.1, -1342, 'SODqSOSDq'],
+  [144, -1339.4, 'BDqSDSBqSDqBS', 4, 1.9], [150.2, -1308.7, 'SODqSSqDS'], [167.5, -1310.8, 'DSqSD'], [161.9, -1320.8, 'DqSB'], [160.1, -1342, 'SODqSOSDq'],
   [173.3, -1380.3, 'DqOSqSDOSDq'], [173.4, -1402.5, 'DSqS'], [159.7, -1384.9, 'DSqBDqSDBSq', undefined, 1.9],
 ];
 const fronts = (list, more) => list.map(([x, y, cells, up, over]) => ({ kind: 'kgfront', near: [x, y], cells, up, over, brick: BRICK, ...more }));
