@@ -15,10 +15,10 @@ const round = (x, n = 1) => +x.toFixed(n);
  */
 function createShares(ctx, renderer) {
   const make = () => ({ n: 0, gap: 0, between: 0, features: 0, spare: 0, draw: 0, own: new Float64Array(ctx._took.length) }), quick = make(), slow = make();
-  let was = performance.now();
+  let was = performance.now(); const trail = window.__game.rays = []; // of each picture, what the rays' trees were like: for who looks from outside for what made one slow
   renderer.worked = (between) => {
     const now = performance.now(), s = now - was > LONG ? slow : quick;
-    s.n++; s.gap += now - was; s.between += +between; s.spare += ctx._spared(); s.draw += renderer.took; was = now;
+    s.n++; s.gap += now - was; s.between += +between; s.spare += ctx._spared(); s.draw += renderer.took; was = now; trail.push({ ms: round(now), round: renderer.ours.casters.round, ...renderer.ours.rays.now });
     for (let i = 0; i < ctx._owners.length; i++) { s.own[i] += ctx._took[i]; s.features += ctx._took[i]; }
   };
   const say = ({ n, gap, between, features, spare, draw, own }) => {

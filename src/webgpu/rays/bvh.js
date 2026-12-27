@@ -270,7 +270,7 @@ function refit(nodes, boxes) {
  * The tree over instances, and their records in the order of its leaves. transforms: 12 per instance (rows of mesh -> city); slot: the mesh's number or -1 to leave out;
  * meshBox: 6 per slot (centre, half); word: what a record says for each slot; tints, flags, number: per instance. `list`, if given, says which instances, `n` how many.
  * before: the answer of the last time, for what moves only a little from one picture to the next: its tree is kept (its `nodes` are written anew) and only fitted, REFITS times in a row.
- * -> { nodes, records (Uint32Array), count, and for the next time order, age, first }
+ * -> { nodes, records (Uint32Array), count, and for the next time order, age, first; surface: of all its nodes }
  */
 export function buildTop({ transforms, slot, meshBox, word, tints, flags, number, list, n, before }) {
   const boxes = new Float32Array(n * 6), made = new Uint32Array(n * INSTANCE_WORDS), mf = new Float32Array(made.buffer);
@@ -299,8 +299,8 @@ export function buildTop({ transforms, slot, meshBox, word, tints, flags, number
   const sorted = new Float32Array(count * 6);
   for (let i = 0; i < count; i++) for (let k = 0; k < 6; k++) sorted[i * 6 + k] = boxes[order[i] * 6 + k];
   const surface = count ? refit(nodes, sorted) : 0; // of a new tree: what the fitted ones are compared with
-  if (!again) return { nodes, records, count, order, first: surface, age: 0 };
-  return { nodes, records, count, order, first: before.first, age: surface > 1.3 * before.first ? REFITS : before.age + 1 }; // something has jumped: a new tree next time
+  if (!again) return { nodes, records, count, order, first: surface, surface, age: 0 };
+  return { nodes, records, count, order, first: before.first, surface, age: surface > 1.3 * before.first ? REFITS : before.age + 1 }; // something has jumped: a new tree next time
 }
 
 /** What a worker does; also without one. -> [answer, buffers to hand over] */

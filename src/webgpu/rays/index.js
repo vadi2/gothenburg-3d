@@ -103,7 +103,7 @@ export function createRays(device, opts = {}) {
   const instanceBuffer = create('instances', (2 * maxInstances + maxMoving) * INSTANCE), topBuffer = create('top', (2 * topNodes + movingNodes) * NODE);
   let count = 0, transforms = new Float32Array(0), meshOf = new Int32Array(0), tints = new Uint32Array(0), flags = new Uint32Array(0);
   let moving = new Int32Array(64), movingCount = 0, movingDirty = false, movingTree = null, movingNew = false;
-  let still = null, stillSide = 0, stillDirty = false, stillJob = null, stillUpload = null, stillStarted = 0, stillUses = new Set(), movingUses = new Set(), stillMs = 0, movingMs = 0;
+  let still = null, stillSide = 0, stillDirty = false, stillJob = null, stillUpload = null, stillStarted = 0, stillUses = new Set(), movingUses = new Set(), stillMs = 0, movingMs = 0, stillNumber = 0;
 
   const builders = makeBuilders(opts.workers ?? Math.max(1, Math.min(3, (globalThis.navigator?.hardwareConcurrency ?? 2) - 1)));
   const layout = device.createBindGroupLayout({ label: 'rays', entries: [0, 1, 2, 3, 4].map((i) => ({ binding: i, visibility: GPUShaderStage.COMPUTE | GPUShaderStage.FRAGMENT, buffer: { type: 'read-only-storage' } })) });
@@ -357,7 +357,7 @@ export function createRays(device, opts = {}) {
         device.queue.writeBuffer(inNodes ? topBuffer : instanceBuffer, (inNodes ? side * topNodes * NODE : side * maxInstances * INSTANCE) + from, source.buffer, source.byteOffset + from, bytes);
         u.done += bytes; budget -= bytes;
       }
-      if (u.done >= total) { stillSide = side; still = u.tree; stillUpload = null; setTable(0, [side * topNodes]); }
+      if (u.done >= total) { stillSide = side; still = u.tree; stillNumber++; stillUpload = null; setTable(0, [side * topNodes]); }
     }
     upload(budget);
     if (movingDirty) buildMoving();
@@ -384,6 +384,11 @@ export function createRays(device, opts = {}) {
     wgsl: ({ group: g }) => text.replaceAll('RAYS_GROUP', String(g)).replace('RAYS_STEPS;', `${steps}u;`),
     /** Something is still on its way: keep calling update(). */
     get busy() { return !dead && ([...meshes.values()].some((m) => m.next) || stillDirty || !!stillJob || !!stillUpload || movingDirty || movingNew); },
+    /** For the speed test, in every picture: { moving: things, age: pictures since their tree was made, surface: of its nodes in m2, still: things, number: how many trees of them there have been, triangles: room taken, sending: is a new tree of them under way } */
+    get now() {
+      const { count: moving = 0, age = 0, surface = 0 } = movingTree ?? {};
+      return { moving, age, surface: Math.round(surface), still: still?.count ?? 0, number: stillNumber, triangles: triRoom.used, sending: !!stillJob || !!stillUpload };
+    },
     get stats() {
       let triangles = 0, nodes = 0, waitingMeshes = 0, memory = transforms.byteLength + meshOf.byteLength * 3 + table.byteLength;
       for (const m of meshes.values()) {
