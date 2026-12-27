@@ -1,8 +1,10 @@
 // The north end of Backa, z -5150 to -4500 (T72): the slabs along Litteraturgatan and Backadalen, the new quarter round Selma Lagerlöfs torg. The villas west of them have what the map says.
 import { LAMELLA, MODERN } from '../styles.js';
-import { nameLooks, settleHouses } from './settle.js';
+import { houseAt, nameLooks, settleHouses } from './settle.js';
 import { DECK, NURSERY, WHITE, floorsOf, pinDecks, slab } from './backa.js';
 import { DECKS } from '../../yards/far/backa-top.js';
+import { DECKS as SHOP_DECKS } from '../../yards/far/selma-quarter.js';
+import { TOPS } from './selma-tops.js';
 
 const NOWHERE = 99, EAST = [1, 0], SOUTH = [-0.2, -0.98], WEST = [-1, 0]; // east and north
 const BLUE_GREY = '#5e6c76', DARK = '#4c565d', SOD = '#77603f', BRICK = '#a5644a', TILE = '#b86848';
@@ -42,7 +44,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('backaTop', [
   fresh(945.5, -4694.55, '#c9c5ba', SOD, SOUTH, { dress: undefined }),
   // round it
   fresh(905.4, -4856.4, BRICK, '#69767e', SOUTH, { brick: 1 }), fresh(967.7, -4825.25, BRICK, '#69767e', SOUTH, { brick: 1 }), fresh(951.2, -4780.7, BRICK, '#6f6245', SOUTH, { brick: 1 }), fresh(944.6, -4741.75, BRICK, '#69767e', SOUTH, { brick: 1 }),
-  fresh(995.9, -4771.95, '#8f9290', '#626f78', SOUTH), fresh(990.9, -4730.95, '#e0c25c', '#e3cd7e', SOUTH, ridged('#e3cd7e')), fresh(972.4, -4683.7, '#c9c5ba', '#6f7d85', SOUTH),
+  fresh(995.9, -4771.95, '#8f9290', '#626f78', SOUTH), fresh(990.9, -4730.95, '#e0c25c', '#e0c572', SOUTH, ridged('#e0c572')), fresh(972.4, -4683.7, '#c9c5ba', '#6f7d85', SOUTH),
   fresh(994.3, -4669.75, '#dfe3e2', '#c3d2d6', EAST, ridged('#c3d2d6')), fresh(967.5, -4655.6, '#c5c2b8', '#55656f', SOUTH),
   // Round three sides of a court: a wing under pale sheet, a front half under tiles and half under sheet, both with solar cells, and a wing under tiles
   steep(978.3, -4715.65, '#a0aab0', WEST, { sheet: '#a0aab0' }),
@@ -63,5 +65,11 @@ export const FLOORS = floorsOf(DECKS);
 export function settle(buildings) {
   const placed = settleHouses(buildings, HOUSES, LOOKS);
   pinDecks(buildings, FLOORS);
+  const shops = buildings.find((b) => houseAt([[894.2, -4696.7]], b.r[0]));
+  if (shops) Object.assign(shops, { floor: SHOP_DECKS[0].floor, exact: 1 }); // or the cars on its roof would stand in it
+  for (const place of TOPS) {
+    const house = buildings.find((b) => houseAt([place], b.r[0]));
+    if (house) house.tops = place[2];
+  }
   return placed;
 }
