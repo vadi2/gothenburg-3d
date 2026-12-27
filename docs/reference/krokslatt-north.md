@@ -28,6 +28,7 @@ From the same two sources. Looks: `src/buildings/districts/krokslatt-north-homes
 | Villas (1382, 2154), (1403, 2146), (1360, 2162) | hipped; the last has three wide dormers under red sheet |
 | Double villa (1428, 2279), (1440, 2278) | two houses with a wall between them: pink tiles on the western one; orange tiles with grey sheet over the middle on the eastern one |
 | Solar cells | also on (1441, 2060), (1331, 2091) and the preschool (1248, 2222) |
+| Gambrel roofs | the map gives them to (1384, 2071) and (1441, 2060); the photo of 2025 shows plain gables |
 | Patio (1487, 1763) | no roof but a paved deck at the end of the slab |
 | Twins (1399, 1964), (1408, 1995) | a mid grey ridge roof along the street with five white dormers, a second one behind it with four (three in the game), a white terrace along its south side |
 | Low house between the brick slabs (1468, 1904) | a low deck with a square court and a dark roof along its east side |

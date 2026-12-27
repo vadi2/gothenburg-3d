@@ -79,23 +79,24 @@ export const ROOFS = [
   [1487, 2197, '#807070'], // beside the common house of Olofshöjd, brown as that
 ];
 
-// Villas whose ridge runs across the longer side
+// Villas whose ridge runs across the longer side, and which have gables, also where the map says gambrel
 const TURNED = [[1384, 2071], [1360, 2232], [1440, 2278]];
 
 const box = (col, x, z, w, d) => ({ kind: 'box', w, d, col, at: [x, z] });
 const pane = (col, x, z, w, d) => ({ kind: 'pane', w, d, col, at: [x, z] });
 const cells = (x, z, w, d) => ({ kind: 'solar', w, d, at: [x, z] });
+const stacks = (...at) => ({ kind: 'stack', w: 0.7, d: 0.7, up: 1, at });
 
 // [x, z of the middle of the house, attics as in slope-works.js]; such a house gets no chimneys by chance: those the photo shows are listed here
 const TOPS = [
   // Villas: solar cells, red sheet on dormers, panes of glass, and the grey sheet over the middle of the double house
-  [1441, 2060, [cells(1437.4, 2060.3, 3, 2.6), cells(1443.3, 2058.6, 6, 3), cells(1438.3, 2063.6, 3.6, 1.7), cells(1444.2, 2061.8, 6.5, 1.7)]],
-  [1331, 2091, [cells(1330.1, 2087.3, 5.4, 2.6), cells(1333, 2086.4, 5.2, 2.6), cells(1334.9, 2093, 4, 3)]],
+  [1441, 2060, [cells(1437.5, 2062.2, 3.5, 2), cells(1443.5, 2060.3, 6.6, 2), cells(1438.7, 2064.1, 3.8, 1), cells(1444.3, 2062.1, 6.4, 1), stacks(1439.7, 2059.8)]],
+  [1331, 2091, [cells(1328.5, 2088.4, 6.2, 3), cells(1332.1, 2087.7, 7.2, 3), cells(1334.2, 2093.8, 2.9, 3)]],
   [1360, 2232, [{ kind: 'slope', col: '#587288', at: [1360, 2228] }, cells(1358.6, 2235, 6.8, 4)]],
-  [1384, 2071, [pane('#7d929c', 1384.6, 2073.6, 3.6, 3.4)]],
-  [1403, 2146, [pane('#778b94', 1403.8, 2148, 4.5, 2.6), { kind: 'gable', w: 2.2, d: 2.2, col: '#a9684f', at: [1401.6, 2142.2] }]],
-  [1360, 2162, [box('#b0555a', 1358.4, 2158, 4.5, 3), box('#b0555a', 1361.4, 2164.6, 6, 3), box('#b0555a', 1365.2, 2158, 2.6, 2.4)]],
-  [1248, 2222, [cells(1243, 2213, 12, 4.7), cells(1246.6, 2225.4, 11, 4.7), cells(1253.5, 2224.8, 7, 5)]], // the preschool
+  [1384, 2071, [pane('#7d929c', 1384.7, 2072.9, 3.5, 2.8), stacks(1385.9, 2069.3)]],
+  [1403, 2146, [pane('#778b94', 1403.8, 2148, 4.5, 2.6), { kind: 'gable', w: 2.2, d: 2.2, col: '#a9684f', at: [1401.6, 2142.2] }, stacks(1399.5, 2147.2, 1406.2, 2144.9)]],
+  [1360, 2162, [box('#9a5053', 1358.4, 2158, 4.5, 3), box('#9a5053', 1361.4, 2164.6, 6, 3), box('#9a5053', 1365.2, 2158, 2.6, 2.4), stacks(1357, 2163.1, 1362.7, 2161.1)]],
+  [1248, 2222, [cells(1241.4, 2214.7, 12, 4.4), cells(1245.1, 2226.4, 11, 4.4), cells(1250, 2222.2, 7, 5)]], // the preschool
   [1440, 2278, [pane('#5e646a', 1439.4, 2275.9, 11, 4.8), pane('#5e646a', 1440.8, 2280.7, 11, 4.8)]],
   [1261, 1418, [box('#5f9a86', 1263, 1413, 9, 4.6), box('#8a6468', 1252.4, 1413.7, 4, 3.4)]],
   // The row at Södra vägen: a dormer in copper to the street, sheet with boxes on it towards the hill, copper at the northern end and pink further on, chimneys along the ridge
