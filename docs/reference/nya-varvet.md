@@ -9,7 +9,7 @@ and x -4766 to -4500 down to z 3130 (`pipeline/nya-varvet.json`, `src/buildings/
   https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_1_del_2.pdf): which old house is of wood, stone or brick, its storeys, the shape of its roof, its year. So Nobis has its pilasters, the middle one of the three
   wooden barracks pilasters and a broad gable to the north, the marketenteri, the villas of 1916 and Virginska huset their own roofs, and the prison yellow brick.
 - **Seen in photos on Wikimedia Commons,** looked at only: Långa längan in yellow plaster under a black roof; Nobis in yellow boards with white pilasters, a green door and three chimneys of brick; the red wooden house
-  at (-4540,2625) with white dormers; the prison pale yellow under red tiles; the hall by the harbour with white panels, and dark roofs on its low parts.
+  at (-4540,2625) with white dormers; the prison pale yellow under red tiles; the hall by the harbour with white panels, and dark roofs on its low parts. On the photos from the air that the landlord shows: the office at (-4648,2506) in yellow brick, two dark red halls under the rock at (-4616,2523) and (-4597,2546), the hall by the harbour with pitched roofs on its western and southern parts.
 - **A guess:** the colour of every other wall. The old wooden houses with a look of their own are yellow, red or cream, the plaster houses pale; every house in the list of villas is white or cream, also the old ones
   (hus 59, 68, 69 and 71, the two villas of 1916); also where most doors and windows are.
 - **Hus 59**, (-4734,2829), has a roof that is longer on one side than the other, says the book; in the game both sides are alike.

@@ -326,6 +326,7 @@ import * as toltorpWestDoors from './toltorp-west-doors.js';
 import * as toltorpGarages from './toltorp-garages.js';
 import * as garageFloors from './garage-floors.js';
 import * as toltorpEastRoofs from './toltorp-east-roofs.js';
+import * as krokslattDalRoofs from './krokslatt-dal-roofs.js';
 import * as toltorpReservoir from './toltorp-reservoir.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
@@ -405,6 +406,8 @@ import * as brudaremossen from './brudaremossen.js';
 // T68
 import * as eastEdge from './east-edge.js';
 // T69
+import * as karingberget from './karingberget.js';
+import * as fiskeback from './fiskeback.js';
 // T70
 // T71
 // T72
@@ -522,6 +525,8 @@ const DISTRICTS = [
   // T68
   eastEdge, // before grimmeredAnnexes, for the roofs of its annexes
   // T69
+  karingberget, // before westernVillas
+  fiskeback, // before westernVillas
   // T70
   // T71
   // T72
@@ -758,6 +763,7 @@ const DISTRICTS = [
   garageFloors, // only garages: floors and gates
   toltorpReservoir,
   toltorpEastRoofs,
+  krokslattDalRoofs, // only roofs
   valhalla,
   parks,
   wieselgren,
