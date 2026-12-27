@@ -7,6 +7,7 @@ import { settleHeights } from '../buildings/classify.js';
 import { extruder } from '../buildings/extrude.js';
 import { garageLanes, openStores } from '../buildings/open-stores.js';
 import { LOOKS } from '../buildings/suburbs.js';
+import { stepRows } from '../buildings/stepped-rows.js';
 import { clearTheSlope } from '../buildings/uphill.js';
 import { withoutWrong } from '../buildings/without-wrong.js';
 import { STRIPS, YARDS } from './far-yards.js';
@@ -53,10 +54,10 @@ export default {
         garageLanes(known, segments, drives, [...YARDS, ...STRIPS]);
       }).catch((err) => console.warn('[eastern-estates] no streets for the garages:', err.message)); // they open at either end then
       const build = (houses) => extruder.build({ THREE: ctx.THREE, heightAt: ctx.farGround, footAt: (x, z) => Math.min(ctx.farGround(x, z), ctx.terrain.surfaceAt(x, z)) }, houses, new Map());
-      const { built, houses, wrong } = withoutWrong(known, build);
-      if (houses.length < all.length) {
-        const there = new Set(houses);
-        failed = new Set(all.filter((b) => !there.has(b)));
+      const pieces = stepRows(known, ctx.farGround), { built, houses, wrong } = withoutWrong(pieces, build);
+      if (houses.length < pieces.length || known.length < all.length) {
+        const asked = new Set(known), there = new Set(houses), missing = [...all.filter((b) => !asked.has(b)), ...pieces.filter((b) => !there.has(b))];
+        failed = new Set(missing.map((b) => b.of ?? b));
         console.error(`[eastern-estates] ${failed.size} houses left out, their looks are missing or wrong: ${[...failed].slice(0, 9).map((b) => `(${b.r[0][0] / 10}, ${-b.r[0][1] / 10}) ${b.look}`).join(', ')}`, ...wrong.slice(0, 3));
       }
       const group = new ctx.THREE.Group();
