@@ -12,6 +12,7 @@ const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT), RAIL = 0.95, WHITE = '#e6e4de';
  * `every`: about so many metres from one group of balconies to the next, on whole bays and beside the doors, or `at`: points [east, north] within 3 m of the wall, for
  * single ones, each before the window it is nearest to, or `u`: where the middle of the only group is, as a part of the wall's length.
  * `min`, `max`: only on walls of so many metres.
+ * `from`: the floor of the lowest balcony, where the ground lies high above the foot of the house; below it the wall stays as it is.
  * `n`, `w`, `gap`: balconies in a group, width of one, wall between them. `deep`: how far they stand out. `rail`: their colour.
  * `field`: colour of the wall behind them, with a glazed door and a window to each balcony. `between`: colour of the strip between two. `screen`: colour of the uprights at their sides. `tooth`: three-cornered, deepest at the right-hand end, or with -1 at
  * the left-hand one. `top`: a small roof over the uppermost one, in this colour.
@@ -51,7 +52,7 @@ export function dressStacks(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
       else { paint(p.col, 0); flat(a, b, -(p.low ?? 0), eaves, 0.02); }
       if (p.win) for (let f = 0; f < floors; f++) pane(m - p.win / 2, m + p.win / 2, f * fh + 0.85, f * fh + 2.2, 0.03, luck(m, f));
     }
-    const { n = 1, w, gap = 0, deep = 1.3, rail = WHITE, field, between, screen, tooth, top } = r, bw = L / bays, wide = n * w + (n - 1) * gap;
+    const { n = 1, w, gap = 0, deep = 1.3, rail = WHITE, field, between, screen, tooth, top, from } = r, bw = L / bays, wide = n * w + (n - 1) * gap;
     const outline = (a, b, d) => (tooth ? [[a, 0], [tooth > 0 ? b : a, d], [b, 0]] : [[a, 0], [a, d], [b, d], [b, 0]]);
     const starts = [];
     if (r.u !== undefined) starts.push(r.u * L - wide / 2);
@@ -74,14 +75,15 @@ export function dressStacks(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
     for (let s of starts) {
       s = Math.max(0.2, Math.min(s, L - wide - 0.2)); // not past the corner of the house
       if (r.every && [...doors].some((b) => { const m = (b + 0.5) * bw; return m > s - 0.95 && m < s + wide + 0.95; })) continue; // moved in from the corner, it would cover the edge of a door
-      if (field) { paint(field, 0); flat(s - 0.15, s + wide + 0.15, 0.1, eaves - 0.05, 0.02); }
-      if (between) { paint(between); for (let i = 1; i < n; i++) flat(s + i * (w + gap) - gap, s + i * (w + gap), 0.1, eaves - 0.4, 0.025); }
+      const low = from ? from * fh - 0.2 : 0.1;
+      if (field) { paint(field, 0); flat(s - 0.15, s + wide + 0.15, low, eaves - 0.05, 0.02); }
+      if (between) { paint(between); for (let i = 1; i < n; i++) flat(s + i * (w + gap) - gap, s + i * (w + gap), low, eaves - 0.4, 0.025); }
       for (let i = 0; i < n; i++) {
         const a = s + i * (w + gap), b = a + w;
         const [d0, d1, w0, w1] = i % 2 ? [a + 0.2, a + 1.05, a + 1.3, b - 0.3] : [b - 1.05, b - 0.2, a + 0.3, b - 1.3]; // door, window
-        if (field) for (let f = 0; f < floors; f++) { const y = f * fh; pane(d0, d1, y + 0.1, y + 2.2, 0.03, luck(a, f)); pane(w0, w1, y + 0.9, y + 2.2, 0.03, luck(a, f)); }
+        if (field) for (let f = from ?? 0; f < floors; f++) { const y = f * fh; pane(d0, d1, y + 0.1, y + 2.2, 0.03, luck(a, f)); pane(w0, w1, y + 0.9, y + 2.2, 0.03, luck(a, f)); }
         const edge = outline(a, b, deep);
-        for (let f = 1; f < floors; f++) {
+        for (let f = from ?? 1; f < floors; f++) {
           const y = f * fh;
           paint('#c9c7c0'); level(edge, y - 0.18, -1); level(edge, y, 1);
           paint(rail, 0); skirt(edge, y - 0.2, y + RAIL);
@@ -91,7 +93,7 @@ export function dressStacks(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
           paint(top); level(roof, eaves - 0.12, 1);
           paint(WHITE); level(roof, eaves - 0.3, -1); skirt(roof, eaves - 0.32, eaves - 0.1);
         }
-        if (screen) { paint(screen, 0); for (const u of i && gap < 0.3 ? [b] : [a, b]) plate(u, 0, u, deep * 0.85, fh * 0.96, eaves - 0.08); }
+        if (screen) { paint(screen, 0); for (const u of i && gap < 0.3 ? [b] : [a, b]) plate(u, 0, u, deep * 0.85, from ? low : fh * 0.96, eaves - 0.08); }
       }
     }
   }

@@ -57,7 +57,7 @@ const BY_HAND = [
   [-3411.3, 1880.5], // Klippan's flats by the empty yard: from the lane, where no photo shows it; their gable is closed
   [158.3, 1336.7], [164.3, 1354.2], [170.5, 1372.1], [176.6, 1389.8], // Kapellgången, to the court: where the planted beds along the wall leave a gap
   [158.5, 1381.2], [163.9, 1396.9], // and to the lane, where the game had them
-  [303.5, 1651.6], [314.2, 1668.1], [324.8, 1684.5], [335.6, 1701.1], [346.3, 1717.6], [356.8, 1733.8], // Landalagatan's eastern long house: at the end of the paved ways from the path in its yard
+  [293.5, 1636.2], [305.9, 1655.3], [314.2, 1668.1], [326.5, 1687.1], [335.6, 1701.1], [346.3, 1717.6], [356.8, 1733.8], [271.3, 1654.9], // the yard between Landalagatan's two long houses: where its paths end, seven at the eastern house and one at the western
   [349.1, 1507.2], // the fish shop at Kapellplatsen, under its awning
   [614.4, 2558.2], // the care home on Doktor Allards gata, towards the turning place
   [-491.5, 2585.4], [-576.6, 2770.5], [-769.3, 2415.7], [-352.1, 2545.5], // Sahlgrenska: the first by the canopy towards the street, the others where the game had them, now on the ground
