@@ -48,6 +48,7 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "Björkekärr": None,
     # T67
     "Torpa and Björkekärr, east of the outlines": VILLAS,
+    "Allotments by Delsjövägen": ALL,
     # T68
     "Björkekärr, eastern part": VILLAS,
     "Utby, south of the railway": VILLAS,
