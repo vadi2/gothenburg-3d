@@ -47,7 +47,7 @@ export const TOPS = [
   [960.8, -4788.25, roof({ from: [945.4, -4785], along: [27.6, 6.8], deep: 13.5, turn: -1, solar: [[8.7, 3.5, 12, 3.4]], bands: [[0, 0, 15.5, PALE], [0, 15.5, 28.3, SOD]] })],
   // the court by the square: its eastern wing and that along the square; the short one in the west has its ridge across
   [959.05, -4741.75, roof({ from: [956.7, -4723.8], along: [12.8, -32.9], deep: 8.6, turn: -1, bands: [[0, 9, 27, STONE], [1, 9, 27, DARK], [0, 27, 35.2, PALE], [1, 27, 35.2, '#7d95a3']] })],
-  [935.75, -4736.8, roof({ from: [919.7, -4738.3], along: [28.9, 11.3], deep: 8.6, turn: -1, solar: [[5.2, 2.2, 8.8, 2.8], [20, 2.2, 17.8, 2.8]], bands: [[0, 10, 30.8, RED], [1, 0, 10, DARK], [1, 10, 30.8, '#6d3b33']] })],
+  [935.75, -4736.8, roof({ from: [919.7, -4738.3], along: [28.9, 11.3], deep: 9, turn: -1, solar: [[5.2, 2.2, 8.8, 2.8], [20, 2.2, 17.8, 2.8]], bands: [[0, 10, 30.8, RED], [1, 0, 10, DARK, 8.6], [1, 10, 30.8, '#6d3b33', 8.6]] })],
   [929.05, -4750.3, [{ kind: 'slope', at: [930.6, -4753], col: '#6d3b33' }], { gables: 'V' }],
 ];
 
