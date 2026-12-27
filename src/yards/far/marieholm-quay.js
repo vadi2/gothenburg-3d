@@ -44,7 +44,7 @@ export const BLOCKS = [
   // Walkways round the basins north and south of the conveyors
   beam(2014, -3510, 2005.8, -3487, 1.7, DEPTH + 0.05, CONCRETE, -DEPTH), beam(2016, -3508, 2032, -3502, 1.3, 0.5, CONCRETE, -0.45), [2015.4, -3507.8, 4, 4, DEPTH + 0.08, 17, CONCRETE, -DEPTH],
   beam(1998, -3461, 1990.5, -3440, 1.7, DEPTH + 0.05, CONCRETE, -DEPTH), [1992, -3439, 4, 4, DEPTH + 0.08, 17, CONCRETE, -DEPTH],
-  ...loader(2007.8, -3482.1, 2039.8, -3468.9), ...loader(2003.9, -3468.1, 2035.4, -3456.5),
+  ...loader(2007.8, -3482.1, 2039.8, -3468.9), ...loader(2003.5, -3468.6, 2035.4, -3456.5),
   ...rails(2071, -3642.6, 2092.6, -3636.6), ...rails(2074, -3630.6, 2088, -3626.3), ...rails(2068.4, -3616.4, 2083, -3612.1, true),
   [2093.2, -3716.2, 6.1, 2.4, 2.4, 27, SKIP], [2092.4, -3711.6, 6.1, 2.4, 2.4, 27, SKIP], // turned as in the photo
 ];
