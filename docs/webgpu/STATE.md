@@ -103,6 +103,11 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   Trams and traffic always count as moving for the rays (`drives` in `scene/casters.js`): after a pause they were taken for still and left their image in puddles and shadows for up to three seconds.
   Colours: our steep film curve made strong ones stronger still (a lawn's blue from 48 to 26). By day they now come out as they went in (`show.wgsl`; night as before), and grass lets no light through from below. The lawn at
   Kungsportsplatsen, 19:15: 104, 117, 68 (three.js 99, 105, 62; before 107, 124, 58).
+- **6aefda55f on the Tuxedo** (two rides, Standard, card at 120 W): **78.4 and 83.2 pictures/s**, slowest 1 % 26.7 and 32.3, card 8.8 and 7.9 ms, rays 6.7 and 5.9, **the page's drawing 7.2 and 7.0** (8.7 before), no bump, no error. All rides since
+  67e48d4d were between 70 and 73. Rain at noon as bright as it should be (116, 116, 113), colours at noon right, 23:00 as before. Every matrix checked in a ride of 3,283 pictures: the copies of walls that are drawn first (`depth-first.js`)
+  stood at the origin for up to 7 pictures (drawn by three.js only), nothing else but a far tower's parts, 0.2 m.
+- **After that:** those copies stand right at once; the shore of a puddle has no edge any more (`coated` and `around` in `finish.wgsl` were yes or no); crowns within 25 m have 2,400 clumps for the rays.
+  Weak at 21:15: the ground under a lamp is 116, 102, 92, with three.js 153, 123, 100; lit windows on the left of Avenyn are hard to tell from those that mirror the sky.
 
 ## In work
 The owner lets this session go to 98 % of the weekly limit (27 December). The page's own drawing further: only what has changed looked at in every picture, as with the materials (`STILL`, `LOOK`). After that the light from all round, still two thirds of the rays; then memory.
@@ -116,7 +121,7 @@ card and in the rays' city, for which every feature that reads them again must b
 Load time: `main` of 27 December takes twice as long as that of 26 December, here 179 s with three.js and 194 s with this renderer (92 to 97 s before): not this renderer's doing. On the Tuxedo 101 to 108 s, three.js 115 s, 44 s before the merge.
 
 ## Waits for a measurement on the Tuxedo
-Rain at noon with the puddles, 21:15, one or two rides in Standard with the page's own drawing. Still to do: all of it at 175 W, when the owner has the laptop back in its full-power profile.
+The puddles' shores and the trees in them. Still to do: all of it at 175 W, when the owner has the laptop back in its full-power profile.
 
 ## Ideas taken from the Vancouver game (`vancouver.md`; ideas only, no text)
 Light from bounces kept in the world, in cells that remember where their rays hit, so that relighting needs no ray. Lamps: an exact sum without shadows times a traced, smoothed share.
