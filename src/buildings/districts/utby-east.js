@@ -3,7 +3,7 @@
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { EAST, homes, NORTH, SOUTH, store, WEST } from './bergsjon-east.js';
 import { box } from './biskopsgarden.js';
-import { all, nameLooks, settleHouses } from './settle.js';
+import { all, houseAt, nameLooks, settleHouses } from './settle.js';
 
 /** Rows of 1.5 floors, 7.7 m a home: doors to the street, two dormers of sheet to the garden. */
 const row = (wall, tiles, street, tin = '#8a6a5c') => homes(wall, { tiles: 1, felt: tiles, pitch: 0.55, steep: 1 }, street, { unit: 7.75, storeys: 1, dormers: 'gables', boxes: { col: tin, every: 7.75, sill: 1.1, to: street.map((v) => -v) } });
@@ -29,4 +29,10 @@ export const { LOOKS, named: HOUSES } = nameLooks('utbyEast', [
   [6233.2, -3245.8, ridged('#c9cdcc', '#eef0ee', 0.12)], [6350.6, -3321, hall('#8d979c', '#4a545c')],
 ]);
 
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+/** Villas with solar panels, fields as `solar` in ../panels.js has them; tests/solar-panels.mjs counts them. */
+export const PANELS = [[6302, -3773, '-6:6,-4.2:-0.5']];
+
+export function settle(buildings) {
+  for (const b of buildings) if (b.r[0][0] > 60000) b.solar ??= houseAt(PANELS, b.r[0])?.[2];
+  return settleHouses(buildings, HOUSES, LOOKS);
+}

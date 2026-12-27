@@ -92,7 +92,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kvibergshusen', [
 
   // By Kortedala's southern streets: the shop, the church round its small court, the nursery school and the schools
   [3719.3, -4518.3, { style: MODERN, walls: ['#b8a688'], brick: 1, roof: 'flat', felt: '#59646c', cap: '#d6d3c9' }], [3655.5, -4568.8, { style: MODERN, walls: ['#9c6a50'], brick: 1, roof: 'flat', felt: '#6b7b83', cap: '#7fa394', noPlant: 1, tower: [{ ring: [3654, 4588, 3671, 4590.5, 3673.8, 4571.5, 3656.8, 4568.7], h: 7.2, wall: '#9c6a50', brick: 1, cap: '#7fa394', top: '#7fa394', noPlant: 1 }] }],
-  [3745.6, -4571.1, { style: MODERN, walls: ['#cdbf9f'], brick: 0, roof: 'flat', felt: '#9b8883', noPlant: 1 }], ...all({ style: MODERN, walls: ['#a8704f'], brick: 1, roof: 'flat', felt: '#717474', cap: '#c9ccc8' }, [[3685.2, -4678.9], [3723.8, -4700.3]]),
+  [3745.6, -4571.1, { style: LAMELLA, plain: 1, walls: ['#cdbf9f'], roof: 'gabled', wings: 1, tiles: 1, felt: '#9b7a70', pitch: 0.25, lights: 0, stack: 0 }], ...all({ style: MODERN, walls: ['#a8704f'], brick: 1, roof: 'flat', felt: '#717474', cap: '#c9ccc8' }, [[3685.2, -4678.9], [3723.8, -4700.3]]),
 
   // Halvsekelsgatan
   [3533.9, -4843.7, point(151)], [3591.8, -4896.8, point(152)], [3647.4, -4954.7, point(157)],

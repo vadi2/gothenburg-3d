@@ -40,7 +40,7 @@ def main(raw, data, *places):
         solid = shapely.union_all([h for h in houses if h.intersects(area)]).buffer(0.05)
         drawn = shapely.union_all([line.buffer(STREETS[kinds[k]] / 2 - 0.3, cap_style="flat") for k, _, line in lines if k < kinds.index("path") and line.intersects(area)])
         streets, walks, trails = [], [], []
-        for t, points in fetch_map(raw / f"mapped/{name}.osm", *(round(v) for v in area.buffer(AROUND).bounds)):
+        for t, points in fetch_map(raw / f"mapped/{name}.osm", *(round(v) for v in area.buffer(AROUND).bounds))[0]:
             kind = t.get("highway")
             if not kind or len(points) < 2 or "tunnel" in t or t.get("service") == "driveway":
                 continue
