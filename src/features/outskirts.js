@@ -487,12 +487,12 @@ function drawnWays(ctx, data) {
 const isHighway = (ctx, mapped, line) => (mapped & 15) < HIGHWAYS || (((mapped & 15) === RAMP || mapped & 16) && line[0][0] < WEST && noStreet(ctx, line)); // 16: a bridge
 
 /** The hedges a rider can come close to, as rows for yards.js, in the places and heights of their strips; and what a bike bumps into. Gives the parts
- * that are left of each, by its number: none stands on a street, a drive or a car park, before a door, in a house, where unhedged(x, z), or beside a wall, a fence or a hedge that is surveyed. */
+ * that are left of each, by its number: none stands on a street, a drive or a car park, before a door, in a house, among swings and slides, where unhedged(x, z), or beside a wall, a fence or a hedge that is surveyed. */
 async function plantHedges(ctx, data, near, unhedged, clear, pause) {
   const wide = data.widths[HEDGE], rows = [], left = new Map();
   for (const [s, kind, mapped] of mappedLines(data)) {
     if (kind !== HEDGE || !mapped.some(([x, z]) => near(x, z))) continue;
-    const gone = (x, z) => unhedged(x, z) || byRoad(ctx, x, z) || clear.onWay(x, z, 0.5) || clear.paved(x, z) || !!ctx.blockedAt(x, z) || clear.taken(x, z, ...along(mapped, x, z));
+    const gone = (x, z) => unhedged(x, z) || ctx.farPlayAt?.(x, z) || byRoad(ctx, x, z) || clear.onWay(x, z, 0.5) || clear.paved(x, z) || !!ctx.blockedAt(x, z) || clear.taken(x, z, ...along(mapped, x, z));
     const fine = dense(mapped, 1), parts = fine.some((p) => gone(...p)) ? shown(fine, gone).filter((part) => lengthOf(part) > STUB).map(corners) : [mapped];
     left.set(s, parts);
     for (const part of parts) for (let i = 1; i < part.length; i++) {
