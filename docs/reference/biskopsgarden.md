@@ -60,7 +60,7 @@ Read off the city's aerial photo of 2025; outlines from Overture Maps, heights f
 ## The western end, x -5005 to -4500, z -1000 to 300
 
 403 houses since 26 December (`pipeline/biskopsgarden-west.json`, `src/buildings/districts/biskopsgarden-west.js`): outlines of the city's survey, heights measured in its base map, roofs in the colour
-of the aerial photo of 2025. West of x -5008 the ground of the game ends; there the plain boxes are still drawn.
+of the aerial photo of 2025. West of x -5008 the ground of the game ends; what stands there is under "The works west of those".
 
 Walls and balconies were read off the photos and texts of two reports, used only to look at: "PM Kulturmiljö Biskopsgården" (Göteborgs Stad, 2020) and "Kulturkonsekvensanalys Biskopsgården"
 (Göteborgs stadsmuseum, 2019).
@@ -77,8 +77,6 @@ Walls and balconies were read off the photos and texts of two reports, used only
 | (-4718,-567) | one storey under black felt, by the roundabout |
 | (-4875,60) and round it | works, shops and halls with flat roofs |
 
-A long curved house stands across the northern edge, (-4629,-1003): its boxes are still drawn (`ACROSS` in `src/features/outskirts.js`).
-
 Guessed: which slabs of the horseshoe are red brick and which are white (inner and outer row here), the yellow brick of the bent slab at (-4607,-783) and of the houses of two homes, the colours of each single home on Erik Väderhatts gata,
 the balconies' side on the horseshoe, and every wall of the works in the south.
 
@@ -92,6 +90,9 @@ the balconies' side on the horseshoe, and every wall of the works in the south.
 - Round Helge Zimdahls gata and the towers, x -4910 to -4490, z -640 to -180 (`src/yards/far/helge-zimdahls.js`), traced by hand on the photo of 2025, seen: foot paths between the houses, yards of asphalt before garages and towers,
   sand with play things, two patches of blue rubber, a dark ball court at (-4756,-498), nine long beds on slabs at (-4675,-293), and a round allotment inside its hedge at (-4650,-326). **Guessed:** which sort each play thing is, and what grows where in the allotment.
   The roofs of the towers are clear mint green on that photo, about `#a0c7b9`; the game's sun makes them paler, so their colour in the code is darker than that.
+- Round Ryaskolan and the towers on Blåsvädersgatan, x -4860 to -4480, z -1000 to -636 (`src/yards/far/ryaskolan.js`), traced in the same way, seen: the path along the wood in the west, the paths to the trams' stop, the road beside the street, the lanes and
+  courts between the houses, a round of sand north of the school's red ball court (which is in pitches.json), two trodden places at (-4707,-846) and (-4684,-840), slabs east of the long low house at (-4553,-653). **Guessed:** what stands on the sand and the trodden places.
+  Left out: the bare ground at (-4722,-945), where a house was being built in 2025.
 - **Solar cells** on three of the works, seen: two large fields on (-4808,10), three on (-4894,-31), two narrow ones on (-4978,-114).
 
 ## The works west of those, beyond the height grid (x -5170 to -5000, z -177 to 262)
@@ -101,6 +102,7 @@ West of the halls, x -5248 to -5171, a builders' yard: its hall, bays, container
 **Read off the aerial photo of 2025**
 - Place and size of 53 houses and parts of houses. The great hall east of the street has seven roofs side by side, a higher part in the north and a front of brick in the south; the one west of it is 84 by 91 m; solar cells on the hall at (-5135, 114).
 - Heights by shadows, which are about 1.3 times as long as a thing is high; brick and yellow walls where a strip of them shows. About a hundred parked cars and in which rows.
+- North and west of those (to x -5881, z -398), on the same photo: four halls of the substation, a white hall, two round basins with roofs in the wood, a yellow hall by the railway, a workshop and a shop out on the gravel. Four houses of the map are heaps of stone today (`GONE` in `src/features/outskirts.js`).
 
 **Guesses**
 - All other walls, windows and gates, storeys, which bays are empty. Sheds east of the great hall (x above -5000), stores of machines, containers and lorries are not there.
