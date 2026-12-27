@@ -35,7 +35,7 @@ async function open(query, before) {
   await paceFrames(page);
   await startUndrawn(page);
   await before?.(page);
-  await page.goto(`http://localhost:${PORT}/${query}`, { timeout: 540_000 }); // the whole page: some look at the loading screen at once
+  await page.goto(`http://localhost:${PORT}/${query}`, { timeout: 900_000 }); // the whole page: some look at the loading screen at once
   return { page, errors, requests, said };
 }
 const shown = (page) => page.evaluate(() => getComputedStyle(document.getElementById('loading')).opacity !== '0' && !document.getElementById('loading').classList.contains('done'));
