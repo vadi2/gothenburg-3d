@@ -55,6 +55,7 @@ export default {
 
       if (hit(8)) press('KeyH');
       if (hit(1)) press('KeyG');
+      if (hit(5)) press('KeyC'); // ferry-panel.js
 
       if (mode === 'ride') {
         const up = now[12] ? 1 : 0, down = now[13] ? 1 : 0, side = (now[14] ? 1 : 0) - (now[15] ? 1 : 0); // d-pad
