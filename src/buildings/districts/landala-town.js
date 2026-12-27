@@ -84,9 +84,9 @@ const HOUSES = [
   [228, 1802, 'ltSlab', 178, 1], [257, 1783, 'ltSlab'], [85, 1599, 'ltSlab'], [118.5, 1577.5, 'ltSlab'], [123.9, 1673.8, 'ltSlab'], [173.4, 1667.5, 'ltSlab'],
   [202.3, 1634.9, 'ltSlab'], [243.9, 1699.3, 'ltSlab'], [175.2, 1736.3, 'ltSlab'], [285.6, 1762.8, 'ltSlab'], [155.1, 1564, 'ltSlab'], [169.6, 1785.5, 'ltSlopeRow'],
   [-35.5, 1620.8, 'ltDark'], [-63.4, 1542.8, 'ltDark'], [-16.2, 1538.2, 'ltDarkSolar'], [-40.8, 1465.3, 'ltDark'], [-21, 1465, 'ltDark'], [-63, 1466, 'ltDark'], [30.4, 1539.5, 'ltDark'],
-  [102.5, 1362.4, 'ltBrick'], [151.7, 1334.3, 'ltBrick'], [164.8, 1382.7, 'ltBrick'], [198.7, 1452.5, 'ltBrickSolar'], [180.2, 1480.8, 'ltBrick'],
+  [98.5, 1362.2, 'ltBrick'], [152.7, 1332.1, 'ltBrick'], [165.8, 1380.5, 'ltBrick'], [198.7, 1452.5, 'ltBrickSolar'], [177, 1478.8, 'ltBrick'],
   [298.2, 1706.8, 'ltGalleryWest'], [333.9, 1683.7, 'ltGalleryEast'], [328.8, 1610.2, 'ltGalleryRound'],
-  [197.9, 1326.6, 'ltHovdingBrown'], [224.6, 1396.8, 'ltHovdingRing'],
+  [198.4, 1324.8, 'ltHovdingBrown'], [224.6, 1396.8, 'ltHovdingRing'],
   [216, 1271, 'ltErikRed', 0, 0, undefined, 4], [228, 1291, 'ltErikRed', 0, 0, undefined, 4], [240.3, 1311.5, 'ltErikRed', 0, 0, undefined, 3], [250.9, 1330.5, 'ltErikRed'], [258.4, 1344.8, 'ltErikRed'],
   [208, 1258, 'ltSheetRed'], [218, 1247, 'ltSheetRed'], [232, 1231, 'ltSheetPink'], [238, 1222, 'ltSheetPink'], [247, 1244, 'ltSheetGrey'], [256, 1262, 'ltSheetBrown'],
   [264, 1280, 'ltSheetRed'], [272, 1298, 'ltSheetPink'], [279, 1314, 'ltSheetPink'], [278, 1333, 'ltSheetRed'],
@@ -94,7 +94,7 @@ const HOUSES = [
   [292.6, 1366.0, 'ltStreetMauve'], [308.9, 1400.7, 'ltStreetRed'], [319.8, 1441.8, 'ltStreetOrange'], [310.6, 1468.5, 'ltYellowStrips'], [287.4, 1489.0, 'ltYellow'], [275.4, 1459.5, 'ltErikPlum'], [275.4, 1440.7, 'ltErikGrey'], [273.6, 1422.2, 'ltErikBlue'], [271.0, 1404.4, 'ltErikBlue'], [266.2, 1385.5, 'ltErikMauve'], [266.4, 1368.6, 'ltErikMauve'],
   [344.6, 1789.3, 'ltSwanPale'], [353.1, 1782.5, 'ltSwanPale'], [365.8, 1779.8, 'ltSwanPale'], [384.9, 1765.7, 'ltSwanPale'], [392.8, 1779.4, 'ltSwanPale'], [388.4, 1800.8, 'ltSwanPale'], [389.2, 1819.5, 'ltSwanPale'], [388.6, 1829.8, 'ltSwanTiled'], [351.6, 1801.8, 'ltSwanRed'], [360.6, 1812.4, 'ltSwanRed'], [366.8, 1824.2, 'ltSwanTiled'], [374.6, 1835.7, 'ltSwanTiled'], [383.1, 1852.8, 'ltSwanTiled'],
   [293.2, 1863.9, 'ltBoiler'],
-  [254.9, 1623, 'ltSchool'], [218.5, 1557.3, 'ltCentre'], [246.7, 1566.8, 'ltCentre'], [127.1, 1507.6, 'ltSixties'], [104.5, 1518.1, 'ltSixties'], [41, 1483, 'ltLow'], [64, 1482, 'ltLow'], [52.9, 1482.8, 'ltLink'], [14.6, 1481.8, 'ltCopper'], [15.4, 1435.8, 'ltPump'],
+  [254.9, 1623, 'ltSchool'], [218.5, 1557.3, 'ltCentre'], [246.7, 1566.8, 'ltCentre'], [126.1, 1505.4, 'ltSixties'], [103.5, 1515.9, 'ltSixties'], [41, 1483, 'ltLow'], [64, 1482, 'ltLow'], [52.9, 1482.8, 'ltLink'], [14.6, 1481.8, 'ltCopper'], [15.4, 1435.8, 'ltPump'],
 ];
 
 /** Sets the look of the houses above, and a height only where the map's is wrong. Returns how many were found. */
