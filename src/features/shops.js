@@ -681,8 +681,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
           s.asked = true; // one roll of the dice per facade, however many street points see it
           const key = Math.round(s.x * 10) + ',' + Math.round(s.z * 10);
           if (hash01(key) > share) continue;
-          if (seg.open) s.street = streetSide(ctx, s, e, yards, { x, z, dist: d, seg: { cls: 'pedestrian', width: 1, name: seg.n } });
-          else s.street ??= streetSide(ctx, s, e, yards);
+          if (seg.open || !s.street) s.street = streetSide(ctx, s, e, yards, seg.open && { x, z, dist: d, seg: { cls: 'pedestrian', width: 1, name: seg.n } });
           if (!s.street.ok || s.street.tight || corner(s)) continue;
           let m = Math.floor(hash01('m' + key) * mix.length);
           for (let t = 0; t < mix.length && sameNextDoor(s, mix[m]); t++) m = (m + 1) % mix.length;
@@ -893,7 +892,7 @@ function streetSide(ctx, s, e, yards, square) {
   const deep = s.back ?? 0;
   for (const [k, d] of [[0, 2.2], [0, deep + 0.3], [0, deep + 0.7], [1, deep + 0.7], [-1, deep + 0.7]]) // the second: another house right against the wall; the third: a ramp to the house door
     if (ctx.blockedAt(s.x + s.nx * d + ox * k, s.z + s.nz * d + oz * k)) return { ok: false };
-  const r = square ?? ctx.nearestRoad(s.x + s.nx * 2, s.z + s.nz * 2, 18, (g) => g.level >= 0);
+  const r = square || ctx.nearestRoad(s.x + s.nx * 2, s.z + s.nz * 2, 18, (g) => g.level >= 0);
   if (!r || r.seg.cls === 'motorway' || r.seg.cls === 'trunk') return { ok: false }; // nor beside its lanes, where Älvsborgsbron's tower stands
   const depth = (r.x - s.x) * s.nx + (r.z - s.z) * s.nz;
   if (depth < 0) return { ok: false };
