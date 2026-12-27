@@ -13,13 +13,16 @@ const WATER_TANK = [-6141, 625, 4.9, 9.3, '#e6e8e6']; // beside the eastern hall
 
 /** Pipes over the ground, see works-beyond.js; 1.2 m up in the wood and beside the road, high where they cross one; at their ends they go into the ground. */
 const pipes = (n, at, more) => ({ n, apart: 0.6, span: 12, straight: true, at: at.map(([x, z, y = 1.2]) => [x, z, y]), ...more });
-/** Over two streets and the railway; it stands only where the list says. */
-const BRIDGE = pipes(3, [[-6266.4, 819.5, -0.8], [-6266, 822, 7], [-6263.3, 858, 7], [-6261, 890, 7], [-6258.4, 925, 7], [-6255.8, 962, 7], [-6255.6, 964.5, -0.8]], { span: 40 });
+/** Over two streets and the railway, and over the railway alone; they stand only where the list says, beside the tracks. */
+const BRIDGES = [
+  pipes(3, [[-6266.4, 819.5, -0.8], [-6266, 822, 7], [-6263.5, 855, 7], [-6261, 890, 7], [-6259, 917, 7], [-6255.8, 962, 7], [-6255.6, 964.5, -0.8]], { span: 40 }),
+  pipes(7, [[-6281, 901, 6], [-6279.7, 927, 6]], { span: 40 }),
+];
 const RACKS = [
   pipes(2, [[-5878, 430.6, -0.8], [-5880, 430], [-5889, 428], [-5925, 509], [-5813, 718], [-5847, 777], [-5848.2, 779, -0.8]], { straight: false }), // over a hill: up and down with the ground
   pipes(3, [[-6096, 788, -0.8], [-6095, 790], [-6090, 801], [-6040, 797.5], [-5950, 799.5], [-5884, 799.5], [-5882, 799.5, -0.8]]),
-  pipes(7, [[-6591, 905, 6], [-6440, 896, 6], [-6350, 890, 6], [-6292, 887, 6], [-6281.5, 893, 6], [-6280.5, 916, 6]]),
-  BRIDGE,
+  pipes(7, [[-6591, 905, 6], [-6440, 896, 6], [-6345, 889.7, 6], [-6332, 889, 6], [-6292, 887, 6], [-6281.5, 893, 6], [-6281, 901, 6]]),
+  ...BRIDGES,
 ];
 
 export default {
@@ -35,7 +38,7 @@ export default {
     return worksBeyond(ctx, 'rya-halls', {
       tanks: [...TANKS, WATER_TANK], racks: RACKS, at: [-6100, 620],
       stand(solid) { for (const [x, z, way, pitch, tiers, word] of STACKS) solid(footOf(x, z, way, (word.length - 1) * pitch + longOf(word[0]), WIDE), tiers * TALL); },
-      draw(p, to, ground) { lattice(p, to, ground, BRIDGE, STEEL); },
+      draw(p, to, ground) { for (const one of BRIDGES) lattice(p, to, ground, one, STEEL); },
     });
   },
 };
