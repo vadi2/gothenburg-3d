@@ -36,7 +36,7 @@ fn rays_walk(origin: vec3f, direction: vec3f, most: f32, seed: f32, any_: bool) 
   let d0 = rays_safe(direction);
   var o = origin; var d = d0; var inv = 1.0 / d; var oct = rays_octant(d);
   var low = 0xffffffffu;                     // stack height at which the ray leaves the mesh it is in
-  var nodeBase = 0u; var triBase = 0u; var record = 0u; var number = 0u; var ground = false;
+  var nodeBase = 0u; var triBase = 0u; var record = 0u; var number = 0u; var ground = false; var closed = false;
   rays_stack[0] = vec2u(rays_table[0].y, 0x80000000u); var sp = 1u;
   var ng = vec2u(rays_table[0].x, 0x80000000u); // node group: first child, hits in the top byte, which are nodes in the lowest
   var tg = vec2u(0u);                        // leaf group: first primitive, hits
@@ -85,7 +85,7 @@ fn rays_walk(origin: vec3f, direction: vec3f, most: f32, seed: f32, any_: bool) 
         if (entry.z != (inst.mesh >> 20u)) { continue; }
         if (tg.y != 0u && sp < 40u) { rays_stack[sp] = tg; sp++; }
         if (ng.y > 0x00ffffffu && sp < 40u) { rays_stack[sp] = ng; sp++; }
-        low = sp; nodeBase = entry.x; triBase = entry.y; record = at; number = inst.number; ground = (inst.flags & 4u) != 0u;
+        low = sp; nodeBase = entry.x; triBase = entry.y; record = at; number = inst.number; ground = (inst.flags & 4u) != 0u; closed = (inst.flags & 8u) != 0u;
         let off = origin - vec3f(inst.r0.w, inst.r1.w, inst.r2.w);
         o = vec3f(dot(inst.r0.xyz, off), dot(inst.r1.xyz, off), dot(inst.r2.xyz, off));
         d = rays_safe(vec3f(dot(inst.r0.xyz, d0), dot(inst.r1.xyz, d0), dot(inst.r2.xyz, d0))); inv = 1.0 / d; oct = rays_octant(d);
@@ -95,7 +95,7 @@ fn rays_walk(origin: vec3f, direction: vec3f, most: f32, seed: f32, any_: bool) 
       let k = triBase + at;
       let e1 = vec3f(rays_tris[k].bx, rays_tris[k].by, rays_tris[k].bz); let e2 = vec3f(rays_tris[k].cx, rays_tris[k].cy, rays_tris[k].cz);
       let p = cross(d, e2); let det = dot(e1, p);
-      if (det == 0.0) { continue; }
+      if (det == 0.0 || (closed && det < 0.0)) { continue; } // closed: only the way in counts. A figure is coarser than the person drawn, whose skin may lie inside it
       let s = o - vec3f(rays_tris[k].ax, rays_tris[k].ay, rays_tris[k].az); let id = 1.0 / det;
       let u = dot(s, p) * id;
       let q = cross(s, e1);

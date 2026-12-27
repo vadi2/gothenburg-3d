@@ -11,6 +11,7 @@ import { describe, uniformsOf } from './casters/kinds.js';
 const EVERY = 0.5, STEP = 8, JUMP = 80; // s, m: gone through again after both; a jump starts over
 const REACH = 700, NEARBY = 250, SMALL = 0.004; // m; what is smaller than this part of its distance is left out
 const STILL = 35044, ROOM = 65536, MOVERS = 6000; // rays' room for instances, and what is kept for those that move
+const FIGURE = 2 | 8; // flags for the rays (docs/webgpu/rays.md): moves, and is a closed body that a ray from inside comes out of
 const LEVELS = [220, 420]; // m: further than these, a standing mesh is coarsened
 const SLICE = 0.8, RUSH = 4; // ms a picture for going through the scene and for sending: usual, and when there is nothing yet (start, jump)
 
@@ -118,7 +119,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
         const v = col.getX(i); // packed sRGB, red highest
         tint = (Math.floor(v / 65536) | (Math.floor(v / 256) & 255) << 8 | (v & 255) << 16) >>> 0;
       }
-      put(e, use(proto(bodies.protos[pose].key, () => bodies.protos[pose]), d).id, tint, 2);
+      put(e, use(proto(bodies.protos[pose].key, () => bodies.protos[pose]), d).id, tint, FIGURE);
     }
   }
   const scans = new WeakMap();
@@ -323,7 +324,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
     if (r.o.getWorldPosition(corner).distanceTo(eye) > NEARBY) return;
     const corners = r.box.move();
     if (!r.sent) { r.sent = true; rays.setMesh(r.id, { positions: corners, index: r.box.index, colours: r.colours, dynamic: true, label: 'rider', importance: 0 }); } else rays.updateMesh(r.id, corners);
-    put(identity, r.id, TINT, 2);
+    put(identity, r.id, TINT, FIGURE);
   }
 
   return {

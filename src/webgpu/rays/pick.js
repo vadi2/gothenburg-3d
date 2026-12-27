@@ -70,7 +70,7 @@ export function pick(world, origin, direction, most = 1e30, seed = -1, any = fal
         const q = at * TRI_WORDS, tri = inside.tris, g = (k) => float(tri[q + k]);
         const e1x = g(3), e1y = g(4), e1z = g(5), e2x = g(6), e2y = g(7), e2z = g(8);
         const px = d[1] * e2z - d[2] * e2y, py = d[2] * e2x - d[0] * e2z, pz = d[0] * e2y - d[1] * e2x, det = e1x * px + e1y * py + e1z * pz;
-        if (det === 0) continue;
+        if (det === 0 || (det < 0 && top.records[record + 14] & 8)) continue; // out of a closed body (rays.wgsl)
         const sx = o[0] - g(0), sy = o[1] - g(1), sz = o[2] - g(2), bu = (sx * px + sy * py + sz * pz) / det;
         const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, bv = (d[0] * qx + d[1] * qy + d[2] * qz) / det, t = (e2x * qx + e2y * qy + e2z * qz) / det;
         if (!(bu >= -1e-5 && bv >= -1e-5 && bu + bv <= 1.00001 && t > 0 && t < best)) continue;

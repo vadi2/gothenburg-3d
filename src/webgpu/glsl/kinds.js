@@ -40,6 +40,9 @@ export function surfaceOf(o, material) {
 
 // Each: a mark that tells the shader, and changes [find, replace, may be missing]; [from, to, replace, 'span'] replaces all from one to the other.
 const PATCHES = [
+  // People, prams, lamps, signs and cars dissolve before the lens: another grain in every picture (chunks.js, gTurn).
+  ...['vLens < 1.0 && ', 'vGlow.w > 0.005 && ', 'vGone > 0.005 && ', 'uLensBand && '].map((when) => [`${when}fract(`, [[`${when}fract(`, `${when}fract(gTurn() + `]]]),
+  ['vScan.y > 0.005 && grain < vScan.y', [['vScan.y > 0.005 && grain < vScan.y', 'vScan.y > 0.005 && fract(grain + gTurn()) < vScan.y']]],
   // Blades of grass (features/terrain-grass.js, terrain-tall-grass.js) face up for the light, whichever way they stand.
   ['diffuseColor.rgb = vGrass;', [['diffuseColor.rgb = vGrass;', 'diffuseColor.rgb = vGrass; gThin = 1.0;']]],
   ['vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;', [['vec3 nonPerturbedNormal = normal;', 'vec3 nonPerturbedNormal = normal; gThin = 1.0;']]],

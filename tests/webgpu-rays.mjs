@@ -241,6 +241,28 @@ async function add(rays, scene, id, spec) {
   rays.destroy();
 }
 
+// ---------- People: closed boxes that face outward; a ray from inside comes out, one from outside is stopped
+{
+  const THREE = await import('three'), { createBodies } = await import('../src/webgpu/scene/casters/bodies.js'), rays = createRays(fakeDevice(), { pick: true });
+  const { protos } = createBodies(THREE, () => 0xffffff);
+  let inward = 0;
+  for (const { build } of Object.values(protos)) {
+    const p = build().positions, at = (i) => new THREE.Vector3().fromArray(p, 3 * i);
+    for (let box = 0; box < p.length / 3; box += 36) {
+      const middle = new THREE.Vector3(); for (let i = 0; i < 36; i++) middle.addScaledVector(at(box + i), 1 / 36);
+      for (let i = box; i < box + 36; i += 3) { const a = at(i), n = at(i + 1).sub(a).cross(at(i + 2).sub(a)); if (n.dot(a.sub(middle)) <= 0) inward++; }
+    }
+  }
+  check(inward === 0, `${inward} triangles of the figures face inward`);
+  const sent = rays.setMesh(1, { positions: protos.stand.build().positions }); await settle(rays); await sent;
+  const both = (flags) => { place(rays, { instances: [{ mesh: 1, m: IDENTITY, flags }] }); return [rays.pick([0.02, 1.2, 0.08], [0, 0.1, 1]).t, rays.pick([0.02, 1.2, 3], [0, 0, -1]).t]; };
+  const [inside, before] = both(2 | 8), [plain] = both(2);
+  check(inside < 0, 'a ray from inside a figure does not come out');
+  check(Math.abs(before - 2.9) < 0.03, `a ray at a figure from outside: ${before}`);
+  check(plain > 0, 'without the flag it should be stopped');
+  rays.destroy();
+}
+
 // ---------- 3. Room in the buffers
 {
   const room = new Room(100000), held = new Map();

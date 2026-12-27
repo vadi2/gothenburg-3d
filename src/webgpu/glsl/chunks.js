@@ -75,6 +75,9 @@ const READ_OFF = /* glsl */`
 }
 `;
 
+/** What dissolves does so in a grid of dots that stands still on the screen. Added to its grain (kinds.js), this gives another grid in every picture, and the film makes one even veil of them. */
+const TURN = 'float gTurn() { return 0.618034 * mod(gShake.z, 64.0); }';
+
 /** The even white light, with the names that the features' shaders know. */
 const EVEN_LIGHT = /* glsl */`
 #define G_LIT
@@ -108,7 +111,7 @@ export function surfaceChunks(ShaderChunk) {
       }`,
     logdepthbuf_vertex: '', shadowmap_vertex: '', shadowmap_pars_vertex: '',
     // Fragment
-    clipping_planes_pars_fragment: `${OUTPUTS}\nuniform float gUnlit;\nuniform float gMoves;\nvarying vec3 vViewPosition_;`,
+    clipping_planes_pars_fragment: `${OUTPUTS}\nuniform float gUnlit;\nuniform float gMoves;\nuniform vec4 gShake;\nvarying vec3 vViewPosition_;\n${TURN}`,
     logdepthbuf_fragment: '', logdepthbuf_pars_fragment: '',
     shadowmap_pars_fragment: 'const vec4 sunShadowCascade[ 2 ] = vec4[ 2 ]( vec4( 0.0 ), vec4( 0.0 ) );',
     lights_fragment_begin: EVEN_LIGHT,

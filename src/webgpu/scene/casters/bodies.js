@@ -1,6 +1,7 @@
 // People and riders for the rays: a few figures of boxes in the postures that count, one of them per person where the drawn one stands (features/people-body.js
 // poses the built ones in a shader, people/scanned.js skins the scanned ones), and boxes round the bones of skinned meshes (the player's rider).
-const BOX = [0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5, 0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3]; // corners: bit 0 x, bit 1 y, bit 2 z
+// Corners: bit 0 x, bit 1 y, bit 2 z. All triangles face outward: the rays count on that (flag 8).
+const BOX = [0, 3, 1, 0, 2, 3, 4, 7, 6, 4, 5, 7, 0, 5, 4, 0, 1, 5, 2, 7, 3, 2, 6, 7, 0, 6, 2, 0, 4, 6, 1, 7, 5, 1, 3, 7];
 
 // Joints of each posture, m, facing +z: hip, neck, knees, feet, elbows, hands (left is +x).
 const stride = (phase) => {
