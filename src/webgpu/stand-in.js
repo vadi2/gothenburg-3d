@@ -40,9 +40,9 @@ export async function createStandIn(THREE, canvas, game) {
     for (const own of [m, assembler.uniforms(m)]) for (const k in own) { const v = own[k]?.isTexture ? own[k] : own[k]?.value; if (Array.isArray(v)) v.forEach(once); else once(v); }
   }
 
-  // Pictures that the card has not finished. &bench&flying=2 allows only so many: a turn of the page that comes too early is left out, and made up for as soon as one is finished, not
-  // at the next turn (that cost more than it gave, docs/webgpu/STATE.md). No limit without it, until it has been measured to be better.
-  const MOST = (measure && +asked.get('flying')) || Infinity; let flying = 0, turn = null, owed = false, early = false, making = false;
+  // Pictures that the card has not finished: at most three (docs/webgpu/STATE.md: without a limit the page waits up to 0.4 s in between, with two it is slower). A turn of the page that
+  // comes too early is left out, and made up for as soon as one is finished, not at the next turn. &bench&flying=2 tries another number, 99 none.
+  const MOST = (measure && +asked.get('flying')) || 3; let flying = 0, turn = null, owed = false, early = false, making = false;
   const landed = () => {
     flying--;
     if (!owed || !turn) return;

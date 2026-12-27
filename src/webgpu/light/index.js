@@ -17,10 +17,7 @@ const ROUNDS = [1, 2, 4, 8, 16], MIRROR_ROUNDS = 3;
 export async function createLight(device, { frameLayout, rays, sky }) {
   const lamps = createLamps(device), C = GPUShaderStage.COMPUTE, common = frameWGSL(0) + COMMON;
   const layoutOf = (label, kinds) => device.createBindGroupLayout({ label, entries: kinds.map((k, binding) => ({ binding, visibility: C, ...(k === 'list' ? { buffer: { type: 'read-only-storage' } } : k === 'out' ? { storageTexture: { format: LIGHT } } : { texture: { sampleType: k === 'depth' ? 'depth' : 'unfilterable-float' } }) })) });
-  const make = async (label, code, layouts, constants) => {
-    const module = device.createShaderModule({ label, code });
-    return device.createComputePipelineAsync({ label, layout: device.createPipelineLayout({ bindGroupLayouts: layouts }), compute: { module, entryPoint: 'main', constants } });
-  };
+  const make = (label, code, layouts, constants, entryPoint = 'main', module = device.createShaderModule({ label, code })) => device.createComputePipelineAsync({ label, layout: device.createPipelineLayout({ bindGroupLayouts: layouts }), compute: { module, entryPoint, constants } });
   const layouts = {
     trace: layoutOf('trace', ['in', 'in', 'in', 'depth', 'in', 'out', 'out', 'out', 'list', 'list']),
     gather: layoutOf('gather', ['in', 'in', 'depth', 'in', 'in', 'in', 'in', 'in', 'out', 'out', 'out']),
@@ -30,8 +27,9 @@ export async function createLight(device, { frameLayout, rays, sky }) {
     finish: layoutOf('finish', ['in', 'in', 'in', 'in', 'depth', 'in', 'in', 'out', 'out', 'list', 'list']),
   };
   const roundLayout = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: C, buffer: {} }] });
-  const [trace, gather, smooth, mirror, mirrorSmooth, finish] = await Promise.all([
-    make('trace', common + sky.wgsl({ group: 2 }) + rays.wgsl({ group: 3 }) + lamps.wgsl(1, 8) + TRACE, [frameLayout, layouts.trace, sky.layout, rays.layout], { GLOW: sky.glowUnit }),
+  const rayCode = common + sky.wgsl({ group: 2 }) + rays.wgsl({ group: 3 }) + lamps.wgsl(1, 8) + TRACE, rayModule = device.createShaderModule({ label: 'rays', code: rayCode });
+  const [sun, allRound, mirrors, gather, smooth, mirror, mirrorSmooth, finish] = await Promise.all([
+    ...['sun', 'allRound', 'mirrors'].map((name) => make(`rays: ${name}`, rayCode, [frameLayout, layouts.trace, sky.layout, rays.layout], name === 'sun' ? {} : { GLOW: sky.glowUnit }, name, rayModule)),
     make('gather', common + GATHER, [frameLayout, layouts.gather]),
     make('smooth', common + SMOOTH, [frameLayout, layouts.smooth, roundLayout]),
     make('mirror', common + MIRROR, [frameLayout, layouts.mirror]),
@@ -78,12 +76,15 @@ export async function createLight(device, { frameLayout, rays, sky }) {
     draw(encoder, surface, frame, { street, on = 0, moving } = {}) {
       lamps.update(street, on, moving);
       const r = room(surface), g = r.groups[turn ^= 1];
-      const run = (label, pipeline, ...groups) => {
+      const over = (x, label, pipeline, ...groups) => {
         const pass = encoder.beginComputePass({ label });
         pass.setPipeline(pipeline); pass.setBindGroup(0, frame); groups.forEach((group, i) => pass.setBindGroup(i + 1, group));
-        pass.dispatchWorkgroups(r.x, r.y); pass.end();
+        pass.dispatchWorkgroups(x, r.y); pass.end();
       };
-      run('trace', trace, g.trace, sky.bindGroup, rays.bindGroup);
+      const run = (...all) => over(r.x, ...all);
+      run('rays: sun', sun, g.trace, sky.bindGroup, rays.bindGroup);
+      over(Math.ceil(r.x / 2), 'rays: all round', allRound, g.trace, sky.bindGroup, rays.bindGroup);
+      run('rays: mirrors', mirrors, g.trace, sky.bindGroup, rays.bindGroup);
       run('gather', gather, g.gather);
       rounds.forEach(({ group }, i) => run(`smooth ${i}`, smooth, g.smooth[i], group));
       run('mirror', mirror, g.mirror);

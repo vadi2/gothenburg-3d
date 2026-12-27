@@ -33,12 +33,28 @@ const LONG_SHADOW = 12.0;
     let g = mix(1.0 - f.x, f.x, f32(o.x)) * mix(1.0 - f.y, f.y, f32(o.y));
     sum += g; a += g * textureLoad(aroundWas, r, 0); b += g * textureLoad(sunnyWas, r, 0);
   }
-  let ray = textureLoad(around, p, 0).rgb; let sun = textureLoad(sunny, p, 0).r;
+  // Light from all round: this pixel's own ray, or those of the four next to it (hasRay), of the same surface if there is one.
+  var ray = textureLoad(around, p, 0).rgb; var square = bright(ray) * bright(ray); var known = 1.0; // known 0: no ray near it, it keeps what it has
+  if (!hasRay(p)) {
+    var same = vec4f(0.0); var any_ = vec4f(0.0); var squares = vec2f(0.0);
+    for (var i = 0; i < 8; i++) { // the next ones, and if those are all sky, as round a leaf at the edge of a tree, those three away
+      if (i == 4 && any_.a > 0.0) { break; }
+      let k = i & 3; let r = p + vec2i(select(0, 2 * k - 1, k < 2), select(0, 2 * k - 5, k > 1)) * select(1, 3, i > 3);
+      if (any(r < vec2i(0)) || any(r >= size)) { continue; }
+      let there = textureLoad(depth, r, 0);
+      if (there <= 0.0) { continue; }
+      let c = textureLoad(around, r, 0).rgb; let b2 = bright(c) * bright(c); any_ += vec4f(c, 1.0); squares.y += b2;
+      if (abs(ahead(there) - metres) < 0.03 * metres + 0.05 && dot(unfold(textureLoad(shape, r, 0).xy), n) > 0.85) { same += vec4f(c, 1.0); squares.x += b2; }
+    }
+    if (same.a > 0.0) { ray = same.rgb / same.a; square = squares.x / same.a; } else { known = min(any_.a, 1.0); ray = any_.rgb / max(any_.a, 1.0); square = squares.y / max(any_.a, 1.0); }
+  }
+  let sun = textureLoad(sunny, p, 0).r;
   var count = 0.0; var countSun = 0.0;
   if (sum > 0.05) { a /= sum; b /= sum; count = min(a.a, LONG); countSun = min(b.b, LONG_SHADOW); }
   if (w.z > 0.5) { count = min(count, 8.0); countSun = min(countSun, 3.0); }
-  textureStore(aroundNow, p, vec4f(mix(a.rgb, ray, 1.0 / (count + 1.0)), count + 1.0));
-  let power = sqrt(mix(b.a * b.a, bright(ray) * bright(ray), 1.0 / (count + 1.0)));
+  let share = known / (count + 1.0);
+  textureStore(aroundNow, p, vec4f(mix(a.rgb, ray, share), count + known));
+  let power = sqrt(mix(b.a * b.a, square, share));
   textureStore(sunnyNow, p, vec4f(mix(b.r, sun, 1.0 / (countSun + 1.0)), mix(b.g, sun * sun, 1.0 / (countSun + 1.0)), countSun + 1.0, power));
   textureStore(surfaceNow, p, vec4f(s.xy, metres, 1.0));
 }

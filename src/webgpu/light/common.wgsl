@@ -19,6 +19,9 @@ fn ahead(depth: f32) -> f32 { return frame.projectionMatrix[3][2] / (1.0 + frame
 fn wayThrough(uv: vec2f) -> vec3f { return normalize(placeOf(uv, 0.5) - frame.cameraPosition); }
 fn bright(c: vec3f) -> f32 { return dot(c, vec3f(0.2126, 0.7152, 0.0722)); }
 
+/** Does this pixel send a ray for the light from all round in this picture? Every second does, like the white fields of a chessboard, and in the next picture the black ones. */
+fn hasRay(p: vec2i) -> bool { return ((p.x + p.y + i32(frame.gShake.z)) & 1) == 0; }
+
 var<private> dice: u32;
 fn throwDice(p: vec2i, salt: u32) { dice = (u32(p.x) * 1973u + u32(p.y) * 9277u + u32(frame.gShake.z) * 26699u + salt * 7919u) | 1u; }
 fn chance() -> f32 { // PCG (O'Neill 2014)

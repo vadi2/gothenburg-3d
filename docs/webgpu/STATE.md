@@ -1,5 +1,5 @@
 # The WebGPU renderer (T103): state
-Branch `webgpu-renderer`, made from aef00d6d8. Nothing goes to `main`. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
+Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 27 December (up to 696207eb9). Nothing goes to `main`. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
 
 ## Decisions (26 December)
 1. **What one sees first is rasterised, the light on it is traced.** Not a path tracer for everything, as T27's. Tracing the first hit too would need every surface of the game again as
@@ -56,9 +56,11 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **Rays:** the pieces of houses and shop fronts lay over one another (cut in the order of their list, up to 7 km wide): the sun's ray looked into 16 meshes, the one all round into 28. Now they are cut by place
   (`scene/casters/places.js`). Counted here at 480 x 270, steps in the tree per pixel, before and after: Avenyn sun 31 / 14, all round 61 / 27; Brunnsparken 28 / 16 and 54 / 29. Nothing is left out for lack of room
   any more (before: 205,000 and 618,000 triangles), on the card 33 and 50 MB instead of 60 and 66. Same picture. Measured: 30 % less time for the rays.
-- **Stutter:** with the card behind, Chrome makes the page wait in `writeBuffer` and `writeTexture` (7.4 and 3.4 s in one ride). At most two pictures under way took that away (page drawing, 99 %: 12 ms instead of 49)
-  but cost far more: 50 pictures/s, 68 with three, 82 without a limit, as Chrome waited 16 ms for its next turn after each one left out. So there is no limit now. To be measured: `&bench&flying=2` and `3`, where a turn
-  left out is made up for as soon as a picture is finished (`landed()` in `stand-in.js`).
+- **Stutter:** with the card behind, Chrome makes the page wait in `writeBuffer` and `writeTexture`, up to 0.4 s at a time. So at most **three pictures** may be under way, and a turn of the page that is left out is made
+  up for as soon as one is finished (`landed()` in `stand-in.js`). Measured at 6f6e103f8 with the card held to 120 W (the laptop's quiet profile: not to be compared with the table), Standard, pictures/s, slowest 1 %, gaps
+  over 50 ms: no limit 65 to 76, 11 to 22, 28 to 109; two 59 to 62, 21, 4; **three 72 to 73, 25, none**. `&bench&flying=2` tries another number, 99 none.
+- **Light from all round from every second pixel** (`hasRay` in `light/common.wgsl`), in turns like the fields of a chessboard; the others take that of their neighbours on the same surface (`gather.wgsl`). The rays are now
+  three passes, `rays: sun`, `rays: all round`, `rays: mirrors`, each with a time of its own in the bench. Not measured yet.
 - About one picture in ten takes over 9 ms longer on the card, at random; a test page without the game did that too. Perhaps Chrome or the driver; not proven.
 - **Nothing arrives late:** `renderer.settled(most)` also fills the rays' city, unseen, before the loading screen lifts and (2 s at most) before a landing or a jump. Cutting the houses at a new place costs
   about 0.5 s once; here a jump of 700 m was complete after 1.4 s. After a flight down from the air the walk starts anew, with the cuts already there.
@@ -66,7 +68,7 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - The page's own work for a picture, 7.8 ms: preparing the draws 30 %, the game 22 %, matrices 10 %, the list 8 %. JavaScript 6.2 GB in Standard: far too much.
 
 ## In work
-Lead: rays again for share=1 and Cinematic (fewer all round per pixel, a pass for each kind of ray so that each has a time), preparing the draws, memory.
+Lead: rays again for share=1 and Cinematic, by the times of the three passes; preparing the draws; memory.
 
 ## Next
 Weather, left open: trees stay in summer leaf with hardly any snow on them; nothing leaves tracks in the snow.
@@ -74,7 +76,7 @@ Streaming over the whole city; memory; the laptop's level; places side by side w
 Memory: here the page holds 3.7 GB of JavaScript, 760 MB of shapes and 410 MB of textures on the card after a ride. Too much for a 16 GB computer that does other things too.
 
 ## Waits for a measurement on the Tuxedo
-Standard, `share=1`, Cinematic as they are (no limit), and Standard with `flying=2` and `flying=3`.
+Standard, `share=1` and Cinematic as they are now (three pictures under way, half the rays all round), with the times of the three ray passes; and at 175 W, when the owner has the laptop back in its full-power profile.
 
 ## Ideas taken from the Vancouver game (`vancouver.md`; ideas only, no text)
 Light from bounces kept in the world, in cells that remember where their rays hit, so that relighting needs no ray. Lamps: an exact sum without shadows times a traced, smoothed share.
