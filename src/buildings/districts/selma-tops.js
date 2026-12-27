@@ -13,7 +13,7 @@ function roof({ from: [x0, z0], along: [dx, dz], deep, turn, bands = [], dormers
   const at = (s, off) => [x0 + ax * s - az * off * turn, z0 + az * s + ax * off * turn];
   const sheet = (s0, s1, low, top, col) => ({ kind: 'pane', at: at((s0 + s1) / 2, (low + top) / 2), w: s1 - s0, d: top - low, col });
   const sheets = bands.flatMap(([side, start, end, col, eaves = deep]) => { // round the windows, which lie at the same height
-    const low = side ? ridge + GAP : 0, top = side ? eaves : ridge - GAP, out = [];
+    const low = side ? ridge + GAP : 0, top = side ? eaves : Math.min(eaves, ridge - GAP), out = [];
     let s = start;
     for (const [m, off] of windows.filter(([m, off]) => m > start && m < end && off > low && off < top).sort((a, b) => a[0] - b[0])) {
       const left = m - WIDE / 2, right = m + WIDE / 2;
@@ -42,7 +42,7 @@ export const TOPS = [
   [949.65, -4837.75, roof({ from: [939.8, -4826.9], along: [6.4, -25.1], deep: 13.9, turn: 1, dormers: [[14.1, 2, 3, 2.6]],
     bands: [[0, 0, 10.2, BLUE], [0, 10.2, 20.1, DARK], [0, 20.1, 25.8, '#a2a6a6'], [1, 11, 20.4, STONE, 11.7], [1, 20.6, 25.8, PALE, 13.7]] })],
   [968.2, -4811.9, roof({ from: [940.8, -4812.2], along: [53.1, 13.7], deep: 14, turn: -1, dormers: [[20.1, 2.9, 6.2, 4], [40.1, 2.2, 3, 2.2]], solar: [[8.2, 3.4, 12.6, 3.7], [28, 3.1, 8.4, 4.6], [44.6, 5, 16.8, 1.8]],
-    bands: [[0, 0, 12.3, RED], [0, 12.3, 24, PALE], [0, 32.6, 44.5, '#b9b7bf'], [0, 44.5, 54.6, RED], [1, 2.2, 11.8, TILE, 13.3], [1, 12.1, 21.5, BLUE, 11.5], [1, 21.9, 32.9, DARK, 13.5], [1, 33.1, 42.6, BLUE, 11.5], [1, 42.9, 52.7, TILE, 13.7]] })],
+    bands: [[0, 0, 1.8, RED, 6.4], [0, 1.8, 12.3, RED], [0, 12.3, 24, PALE], [0, 32.6, 44.5, '#b9b7bf'], [0, 44.5, 54.6, RED], [1, 2.2, 11.8, TILE, 13.3], [1, 12.1, 21.5, BLUE, 11.5], [1, 21.9, 32.9, DARK, 13.5], [1, 33.1, 42.6, BLUE, 11.5], [1, 42.9, 52.7, TILE, 13.7]] })],
   // the court with the lawns: only its northern wing has a ridge
   [960.8, -4788.25, roof({ from: [945.4, -4785], along: [27.6, 6.8], deep: 13.5, turn: -1, solar: [[8.7, 3.5, 12, 3.4]], bands: [[0, 0, 15.5, PALE], [0, 15.5, 28.3, SOD]] })],
   // the court by the square: its eastern wing and that along the square; the short one in the west has its ridge across
