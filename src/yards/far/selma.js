@@ -29,3 +29,9 @@ export const BLOCKS = [[1270.7, -4548.7, 6, 2.2, 2.4, -55, '#dcdedd', 0.4], [127
 export const PLAY = [
   ['swings', 1196, -5033, 1.9, 0.5, 2], ['tower', 1172.5, -4977, 0.3, 0.6, 0], ['rocker', 1177.5, -4973.5, 0.2, 0.5, 1], ['sandpit', 1161, -4917, 0.1, 0.5, 3],
 ];
+
+/** The ground in the high court by the main street, dark planted beds round a place of pale slabs. It lies in shadow on the photo. */
+const SLABS = [[1065, -4637.7], [1077.3, -4633.4], [1085, -4626.1], [1080.8, -4621.4], [1069.2, -4624.9], [1064.2, -4630.9]];
+export const COURTS = [['#5f6a42', [[1052.4, -4626.6], [1087.1, -4611.3], [1094.5, -4628.1], [1059.8, -4643.4]], SLABS], ['#b3ada0', SLABS]];
+/** Bushes in its beds. */
+BLOCKS.push(...[[1057.6, -4628.4, 5], [1064.3, -4623.4, 6], [1081, -4617, 7], [1087.5, -4619.9, 5], [1061.2, -4638.6, 4], [1089, -4627.7, 5]].map(([x, z, long]) => [x, z, long, 2, 1.1, -24, '#4c5a34', 0]));

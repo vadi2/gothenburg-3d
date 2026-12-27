@@ -52,7 +52,7 @@ def lay(data, district, traced):
     paving = json.loads(file.read_text())
     old = paving["paved"]
     mine = [area.contains(shape(r[1]).representative_point()) for r in old]
-    before, rest, rows = mine.index(True) if any(mine) else len(old), [r for r, m in zip(old, mine) if not m], []
+    rows = []
     dm = lambda ring: [round(v) for v in np.array(ring.coords)[:-1].ravel()]
     for kind, name in enumerate(("asphalt", "slabs")):
         whole = shapely.union_all([shape(r) for r in traced[name]]) - taken
@@ -62,7 +62,13 @@ def lay(data, district, traced):
                 row = [kind, dm(p.exterior), *(dm(r) for r in p.interiors if shapely.Polygon(r).area > 100)]
                 if all(shape(r).geom_type == "Polygon" for r in row[1:]):
                     rows.append(row)
-    paving = {"areas": [a for a in paving["areas"] if not area.buffer(1).contains(shape(a))] + [traced["area"]], "paved": rest[:before] + sorted(rows) + rest[before:]}  # the rows of others stay where they are
+    # What stays as it was keeps its line, or two pull requests that touch these lists meet in every one.
+    fresh = sorted(r for r in rows if r not in old)
+    kept = [i for i, (r, m) in enumerate(zip(old, mine)) if not m or r in rows]
+    at = next((n for n, i in enumerate(kept) if mine[i]), len(kept))
+    paved = [old[i] for i in kept]
+    areas = [a for a in paving["areas"] if a == traced["area"] or not area.buffer(1).contains(shape(a))]
+    paving = {"areas": areas + ([] if traced["area"] in areas else [traced["area"]]), "paved": paved[:at] + fresh + paved[at:]}
     file.write_text(pack.in_lines(paving))
     print(f"{district}: {len(new)} pools added; {', '.join(f'{len(traced[k])} {k}' for k in ('wall', 'fence', 'hedge'))}; {len(rows)} pieces of paving")
 

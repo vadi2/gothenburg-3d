@@ -7,6 +7,7 @@ import { settleHeights } from '../buildings/classify.js';
 import { extruder } from '../buildings/extrude.js';
 import { garageLanes, openStores } from '../buildings/open-stores.js';
 import { LOOKS } from '../buildings/suburbs.js';
+import { clearTheSlope } from '../buildings/uphill.js';
 import { withoutWrong } from '../buildings/without-wrong.js';
 import { STRIPS, YARDS } from './far-yards.js';
 
@@ -42,6 +43,7 @@ export default {
       if (failed) throw new Error('no ground beyond the map');
       settleHeights({ stats: {} }, all);
       const known = all.filter((b) => !b.look || LOOKS[b.look]); // the others are named below. Asked now: some districts name only a kind in the data, and settle() makes a look of it
+      clearTheSlope(known, (x, z) => Math.max(ctx.farGround(x, z), ctx.terrain.surfaceAt(x, z)));
       openStores(known);
       await Promise.all([ctx.load('roads'), landBeyond()]).then(([{ segments }, land]) => {
         const drives = Array.from(mappedLines(land)).filter(([, kind]) => DRIVES.has(kind)).map(([, , line]) => line);

@@ -1,6 +1,7 @@
 // What stands in the works between Lillhagsbäcken and Tagenevägen (T72): the recycling works, its depot, the crane firm and the timber yard, after the city's
 // aerial photo of 2025. The rows stand to about a metre; how many lie on each other, and how high the piles are, was guessed from their shadows.
 // features/terrain-yards.js draws the goods with its own models, features/brunnsbo-works.js the walls and the piles. See docs/reference/brunnsbo.md.
+import { GOODS as YARD_GOODS, PILES as YARD_PILES } from './brunnsbo-crane-yard.js';
 
 /** Yards laid out here: features/terrain-yards.js invents nothing in them. [x, z] in m, laid flat for pointInRing. */
 export const WORKS = [
@@ -14,13 +15,14 @@ export const WORKS = [
 /** Linear colours: old paint and planks, some packs wrapped in foil */
 export const PAINTS = {
   blue: [0.035, 0.125, 0.25], teal: [0.05, 0.2, 0.26], sky: [0.2, 0.33, 0.42], rust: [0.14, 0.066, 0.04], red: [0.26, 0.05, 0.04], green: [0.06, 0.135, 0.05], lime: [0.14, 0.32, 0.13],
-  yellow: [0.5, 0.31, 0.02], orange: [0.36, 0.17, 0.08], pale: [0.42, 0.42, 0.4], white: [0.55, 0.56, 0.56], grey: [0.2, 0.2, 0.2], wood: [0.43, 0.31, 0.18], fresh: [0.6, 0.48, 0.29],
+  yellow: [0.5, 0.31, 0.02], orange: [0.36, 0.17, 0.08], pale: [0.42, 0.42, 0.4], white: [0.55, 0.56, 0.56], grey: [0.2, 0.2, 0.2], slate: [0.12, 0.13, 0.135], wood: [0.43, 0.31, 0.18], fresh: [0.6, 0.48, 0.29],
 };
 
 const OPEN = [1.3, 1.45, 1.6]; // a skip's model, drawn out to a large open container
 
 /** [kind, rot, colours by turns or null, how many high at most, [wide, tall, long] or null, the places [x, z] ...], all clear of lanes, rails, houses, walls and each other */
 export const GOODS = [
+  ...YARD_GOODS,
   ['container', 2.7, ['green'], 2, null, [1098.8, -2183], [1095.6, -2176.2], [1092.3, -2169.5], [1089.1, -2162.8], [1085.8, -2156]], // two high, a green wall
   ['container', 0.29, ['red'], 2, null, [918.1, -2088], [920.8, -2079.4], [923.5, -2070.8]], // the red containers that hold the wood
   ['container', 2.06, ['red'], 2, null, [930.7, -2072.1], [936.4, -2075.2]],
@@ -96,11 +98,6 @@ export const GOODS = [
   ['container', 1.52, ['red'], 1, null, [1447.2, -2499.6]],
   ['skip', 0.1, ['red', 'blue'], 1, OPEN, [1402.7, -2506.5], [1405.9, -2505.5], [1409.1, -2504.4], [1412.2, -2503.4]],
   ['skip', 0.2, ['red', 'rust'], 1, OPEN, [1392.6, -2509], [1396.7, -2505.4]],
-  ['container', 1.33, ['red'], 1, null, [1505.2, -2537.3], [1505.2, -2534.2]], // and its neighbour's
-  ['container', 1.33, ['red'], 1, null, [1517.8, -2546.2], [1516.7, -2542.3], [1515.6, -2538.4]],
-  ['container', 1.33, ['pale'], 2, null, [1508.6, -2547.9], [1507.6, -2544.7], [1506.6, -2541.5]],
-  ['container', 1.45, ['red'], 1, null, [1519.8, -2511], [1519.2, -2507.7], [1518.6, -2504.5]],
-  ['container', 2.84, ['pale'], 1, null, [1489.2, -2540.6]],
   ['timber', 1.35, ['wood', 'wood', 'white', 'wood', 'sky'], 3, null, [1155.8, -2584.4], [1155.4, -2582.6], [1154.9, -2580.8], [1154.5, -2579], [1154.1, -2577.2], [1153.6, -2575.4], [1153.2, -2573.6], [1152.8, -2571.8], [1152.4, -2570], [1151.9, -2568.2], [1151.5, -2566.4], [1151.1, -2564.6], [1150.6, -2562.8], [1150.2, -2561], [1149.8, -2559.2], [1149.3, -2557.4], [1148.9, -2555.6], [1148.5, -2553.8], [1148, -2552], [1147.6, -2550.2], [1147.2, -2548.4], [1146.7, -2546.6], [1146.3, -2544.8], [1145.9, -2543], [1145.5, -2541.2], [1145, -2539.4], [1144.6, -2537.6], [1144.2, -2535.8]], // along the western fence, and two deep
   ['timber', 1.35, ['wood', 'white', 'wood'], 2, null, [1160.3, -2581.7], [1159.9, -2579.9], [1159.5, -2578], [1159, -2576.1], [1158.6, -2574.2], [1158.2, -2572.3], [1157.8, -2570.5], [1157.3, -2568.6], [1156.9, -2566.7], [1156.5, -2564.8], [1156.1, -2562.9], [1155.7, -2561], [1155.2, -2559.2], [1154.8, -2557.3], [1154.4, -2555.4], [1154, -2553.5], [1153.5, -2551.6], [1153.1, -2549.8], [1152.7, -2547.9], [1152.3, -2546], [1151.9, -2544.1], [1151.4, -2542.2], [1151, -2540.3], [1150.6, -2538.5], [1150.2, -2536.6], [1149.7, -2534.7]],
   ['timber', 1.35, ['white', 'wood'], 2, null, [1160, -2596.4], [1159.1, -2593.6], [1158.2, -2590.8], [1157.4, -2588]],
@@ -166,6 +163,7 @@ export const WALLS = [
 
 /** Piles: [x, z, half length, half width, height, turn, what of] */
 export const PILES = [
+  ...YARD_PILES,
   [1013.8, -2171.5, 2.5, 3.2, 1.8, 0, 'grey'],
   [1024.6, -2163.6, 4.3, 5.4, 2.6, 0, 'rust'],
   [1035.1, -2162.1, 4, 4.3, 2.5, 0, 'pale'],
@@ -211,9 +209,6 @@ export const PILES = [
   [969.2, -2041.7, 13.7, 10.8, 4.5, 0.4, 'pale'],
   [1132.1, -2190.2, 6.8, 4.7, 1.6, 0.6, 'wood'],
   [1070.7, -1949.8, 3.9, 2.1, 1.2, 0.6, 'rust'],
-  [1492.6, -2499.2, 3.6, 5.3, 2, 0.1, 'rust'],
-  [1515, -2488, 7.8, 6.4, 2.6, 0.2, 'rust'],
-  [1478.6, -2524.4, 8.4, 2.8, 1.8, 0.2, 'rust'],
   [1351.2, -2514.6, 5, 4.2, 2, 0, 'rust'],
   [1342.8, -2574.8, 4.2, 7, 2, 0.2, 'rust'],
   [1351.2, -2545.4, 5.6, 3.4, 1.4, 0.3, 'yellow'],
