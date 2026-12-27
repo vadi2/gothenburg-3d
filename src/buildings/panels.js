@@ -1,4 +1,4 @@
-// Solar panels on the slopes of a house, where the city's aerial photo shows them: `b.solar`, fields with a space between, `u0:u1,v0:v1` in metres
+// Solar panels on the slopes of a house, or level on its flat roof, where the city's aerial photo shows them: `b.solar`, fields with a space between, `u0:u1,v0:v1` in metres
 // in the frame of the house (houseFrame in gables.js): u along its long side, positive towards R, v positive towards U.
 // `u0:u1,v0:v1,#8f4a42`: panels of another colour than the usual near-black.
 // Flat pieces in the mesh of the roof, so they cost no draw calls.
@@ -16,6 +16,12 @@ const SAMPLES = [0.1, 0.3, 0.5, 0.7, 0.9];
 export function solarFields(outer, text, roof) {
   const frame = houseFrame(outer), wings = roof.wings ?? (roof.planes ? [{ ...roof.box, planes: roof.planes }] : []), out = [];
   if (!frame) return out;
+  if (roof.kind === 'flat') {
+    return text.split(' ').map((field) => {
+      const [, , ink] = field.split(','), [u0, u1, v0, v1] = field.split(/[:,]/).map(Number);
+      return { ring: [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].flatMap((p) => frame.at(...p)), plane: [0, 0, 0], along: [frame.ax, frame.ay], ink };
+    });
+  }
   const slopes = wings.flatMap((w) => w.planes.map((plane, i) => ({ w, i, plane, hits: 0 })));
   for (const field of text.split(' ')) {
     const [, , ink] = field.split(','), [u0, u1, v0, v1] = field.split(/[:,]/).map(Number);
@@ -39,9 +45,9 @@ export function solarFields(outer, text, roof) {
 /** Draws them; `y`: height of the eaves. */
 export function drawSolar(t, fields, y, seed, col) {
   t.setFac(ROOF_METAL, seed, 0, 0);
-  for (const { ring, plane, ink } of fields) {
+  for (const { ring, plane, along = [1, 0], ink } of fields) {
     t.setColor(col.set(ink ?? PANEL));
-    const [a, c] = plane, slope = Math.hypot(a, c), long = Math.hypot(1, slope), ux = slope ? c / slope : 1, uy = slope ? -a / slope : 0, start = t.nv; // (ux, uy): along the eaves, the way the shader expects
+    const [a, c] = plane, slope = Math.hypot(a, c), long = Math.hypot(1, slope), [ux, uy] = slope ? [c / slope, -a / slope] : along, start = t.nv; // (ux, uy): along the eaves, the way the shader expects
     t.setNormal(-a / long, 1 / long, c / long);
     for (let v = 0; v < ring.length; v += 2) {
       const x = ring[v], n = ring[v + 1], dx = x - ring[0], dn = n - ring[1];
