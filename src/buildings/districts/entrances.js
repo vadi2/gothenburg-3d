@@ -9,7 +9,7 @@ const SHORT = 5; // m of wall: a shorter one often has no room for a door. A hou
 const LOW = 30; // dm: a house no higher than that has no room over a mapped door, and keeps its own
 const NO_HOUSE = new Set(['garage', 'shed', 'service']); // these have doors or openings of their own kind
 const TERRACES = new Set(['ltTerrace']); // a door may open onto these
-const STAIRWELLS = new Set(['ltDark', 'ltDarkSolar']); // slabs with a door in every stairwell, of which the map knows only those in one end
+const STAIRWELLS = new Set(['ltDark', 'ltDarkEast', 'ltDarkSouth', 'ltDarkSolar']); // slabs with a door in every stairwell, of which the map knows only those in one end
 // [x, z] on a wall. Guesses, because nobody has mapped these: in the middle of the wall towards the street or the path, which the city's aerial photo of 2025 shows.
 const BY_HAND = [
   [848.7, 2007.0], [1158.4, 1967.2], [1169.6, 1986.0], [889.5, 2091.6], [898.5, 2110.4], [907.6, 2129.2], // Gibraltargatan and Meijerbergsgatan

@@ -7,6 +7,7 @@ const station = { style: MODERN, walls: ['#7c7f7d'], plain: 1, roof: 'flat', fel
 const yard = { style: WOOD, walls: ['#4b443c'], plain: 1, blind: 1, gable: '#4b443c', stack: 0 };
 const barn = { style: WOOD, walls: ['#7d3327'], plain: 1, sober: 1, roof: 'gabled', tiles: 1, pitch: 0.62, eaves: 0.35, stack: 0 };
 const hall = { style: INDUSTRY, walls: ['#a9adab'], plain: 1, roof: 'gabled', pitch: 0.16, eaves: 0.3, stack: 0 };
+const riding = (sheet) => ({ ...hall, walls: ['#8f9492'], blind: 1, gable: '#8f9492', sheet });
 
 export const LOOKS = {
   brudStation: station,
@@ -19,7 +20,9 @@ export const LOOKS = {
   brudBarn: barn,
   brudBarnRed: { ...barn, tiles: 0, sheet: '#a4483c', pitch: 0.3 },
   brudWorks: { ...hall, sheet: '#747c7e' },
-  brudRiding: { ...hall, walls: ['#8f9492'], blind: 1, gable: '#8f9492', sheet: '#b9bfc2' },
+  brudRiding: riding('#bcc0c4'), // pale sheet, and at its western end an older or newer part under dark
+  brudRidingWest: riding('#5c6669'),
+  brudRidingPorch: { ...riding('#7f8a8f'), roof: 'flat', felt: '#7f8a8f', cap: '#6d777b', noPlant: 1, shut: 1 },
   brudManor: { style: LAMELLA, walls: ['#e4dcc6'], plain: 1, roof: 'gabled', tiles: 1, pitch: 0.5, eaves: 0.5, stack: 1 },
   brudSod: { style: WOOD, walls: ['#4a4640'], fresh: 1, plain: 1, roof: 'flat', felt: '#6a4a3a', cap: '#3f3c38', noPlant: 1 },
 };
@@ -29,7 +32,7 @@ const HOUSES = [ // x, z, look
   [5035.5, 1018.65, 'brudYard'], ...all('brudYardFlat', [[5084.95, 1026.15], [5012.45, 1035.15], [5020.75, 1039.55]]),
   [5360.75, 344.7, 'brudCellar'], [5366.45, 373.5, 'brudShed'], ...all('brudLodge', [[5294.35, 515.9], [5304.15, 533]]),
   ...all('brudBarn', [[5249.95, 3852.9], [5261.45, 3865.55], [5654, 3847.3], [5659.1, 3867], [5697.35, 3845.4], [5645.8, 3871.4], [5585.9, 3943.95]]),
-  ...all('brudBarnRed', [[5220.5, 3846.3], [5246.8, 3833.75]]), [5210.55, 3821.6, 'brudWorks'], [5498.5, 3776.1, 'brudRiding'], [5841.5, 3930.2, 'brudShed'],
+  ...all('brudBarnRed', [[5220.5, 3846.3], [5246.8, 3833.75]]), [5210.55, 3821.6, 'brudWorks'], [5507.85, 3778.05, 'brudRiding'], [5477.15, 3764.85, 'brudRidingWest'], [5520.05, 3797.1, 'brudRidingPorch'], [5841.5, 3930.2, 'brudShed'],
   [5624.25, 3921.05, 'brudManor'], [5721.5, 3939.35, 'brudSod'], [5813.4, 2461, 'brudShed'],
 ];
 
