@@ -152,7 +152,7 @@ function updateFly(dt) {
   } else if (ctx.mode === 'landing' && fly.landing(dt)) ctx.mode = 'ride';
 }
 
-/** The game cannot go on (index.html, which says so): nothing moves or sounds any more, and another try begins where this one ended. */
+/** The game cannot go on (index.html, which says so or loads it again): nothing moves or sounds any more, and another try begins where this one ended. */
 function stop() {
   loading.stopped = true;
   renderer.setAnimationLoop(null);
