@@ -4,7 +4,7 @@
 import { LAMELLA } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const WHITE = '#dcddd8', BRICK = '#7a5143', DARK = '#3d444a', FRAME = '#4a4f52', FELT = '#8f8d87', GLASS = '#aebbc0', DOOR = '#4b4f50', STOREY = 3, FLOORS = 6;
+const WHITE = '#dcddd8', BRICK = '#6f5147', DARK = '#3d444a', FRAME = '#4a4f52', FELT = '#8f8d87', GLASS = '#aebbc0', DOOR = '#4b4f50', STOREY = 3, FLOORS = 6;
 const flat = (wall, more) => ({ style: LAMELLA, walls: [wall], gable: wall, blind: 1, plain: 1, fresh: 1, stack: 0, roof: 'flat', felt: FELT, cap: '#c9cac6', board: 0.25, noPlant: 1, ...more });
 const upTo = (n, make) => Array.from({ length: n }, (_, f) => make(f, f * STOREY)).flat();
 
@@ -51,8 +51,13 @@ const EAST = walls([
   [2614.5, 4683.9, 2626.5, 4682.7, yard], [2626.5, 4682.7, 2626.9, 4686.2, yard], [2626.9, 4686.2, 2638.8, 4685, yard, 6], [2638.8, 4685, 2638.5, 4681.5, yard], [2638.5, 4681.5, 2647.1, 4680.6, yard],
   [2647.1, 4680.6, 2650, 4695.2, yard, 5.6], [2650, 4695.2, 2646.5, 4695.9, yard], [2646.5, 4695.9, 2648.8, 4707.4, yard, 5.8], [2648.8, 4707.4, 2652.7, 4706.6, yard],
 ]);
-/** The front of a shaft: bare brick, the balconies beside it, and a white part with windows, all from its left end. */
-const shaft = (to) => flat(WHITE, { clad: { col: BRICK, brick: 1, gables: 1, faces: [{ to }] }, terrace: { unit: 9.6, white: FRAME, alike: 1, fronts: [{ to, parts: glazed(3.2, 3) }] } });
+/** A shaft of brick. Its front in three parts: bare brick up to the box on the roof, the balconies, and a white part with windows, which ends a storey lower; from the left, or with `turned` from the right. */
+const shaft = (to, turned) => {
+  const white = turned ? 0 : 6.4;
+  return flat(BRICK, { brick: 1, terrace: { unit: 9.6, white: FRAME, alike: 1, fronts: [{ to, parts: [
+    ...glazed(3.3, 3), { board: WHITE, raised: 1, u: white, w: 3.2, y: [0.1, 18.1] }, ...upTo(FLOORS, (f, y) => [{ win: 1, u: white + [0.5, 1.4, 0.8][f % 3], w: 1.3, y: [y + 0.95, y + 2.15] }]),
+  ] }] } });
+};
 
 // The rows: home by home, dark glass and white boards to the north, a wide window under each roof to the south, and doors to the terraces between.
 const NORTH = [-0.3, 0.95], SOUTH = [0.3, -0.95];
@@ -69,7 +74,7 @@ const deck = flat(WHITE, { felt: '#b5a794', terrace: { unit: 3, white: FRAME, al
 
 export const LOOKS = {
   vanWest: flat(WHITE, { terrace: WEST }), vanEast: flat(WHITE, { terrace: EAST }),
-  vanShaftNorth: shaft([-0.1, 0.995]), vanShaftWest: shaft([-0.92, 0.38]), vanShaftEast: shaft([0.98, 0.2]),
+  vanShaftNorth: shaft([-0.1, 0.995], 1), vanShaftWest: shaft([-0.92, 0.38]), vanShaftEast: shaft([0.98, 0.2]),
   vanRowWest: LOW, vanRowEast: LONG, vanDeck: deck,
 };
 // The middle of each house, x and z.
