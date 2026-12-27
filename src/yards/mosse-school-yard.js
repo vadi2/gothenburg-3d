@@ -43,7 +43,7 @@ export const MOSSE_SCHOOL_GROUND = [
 
 /** Things as [sort, x, z, rot, luck, paint], see play-models.js. */
 const PLACES = [
-  [['nest', -4488.3, -2115.6, 0.3, 0.5, 3], ['tower', -4487.8, -2106.4, 0.2, 0.4, 0], ['rocker', -4482.4, -2126.8, 0.4, 0.5, 0], ['rocker', -4478.7, -2132, 0.9, 0.4, 2], ['rocker', -4479, -2127.3, 0.1, 0.7, 2], ['logs', -4477.4, -2120.4, 1.4, 0.5, 3]],
+  [['nest', -4488.3, -2115.6, 0.3, 0.5, 3], ['tower', -4487.8, -2106.4, 0.2, 0.4, 0]], // the rings and boxes beside them are in the city's survey (plot-edges.json)
   [['bar', -4501, -2053.6, 1.4, 0.5, 1]],
   [['rocker', -4420, -2045.5, 0.4, 0.5, 2], ['rocker', -4416, -2044.9, 0.8, 0.4, 2], ['greenTable', -4404, -2044, 0.1, 0.5, 0], ['greenTable', -4399.4, -2042.6, 0.1, 0.6, 0]],
 ];
