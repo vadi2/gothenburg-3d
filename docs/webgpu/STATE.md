@@ -73,7 +73,10 @@ Lead: rays again for share=1 and Cinematic, by the times of the three passes; pr
 ## Next
 Weather, left open: trees stay in summer leaf with hardly any snow on them; nothing leaves tracks in the snow.
 Streaming over the whole city; memory; the laptop's level; places side by side with the three.js game and with photos (`scripts/webgpu/jobs/tour.js` draws several places in one job).
-Memory: here the page holds 3.7 GB of JavaScript, 760 MB of shapes and 410 MB of textures on the card after a ride. Too much for a 16 GB computer that does other things too.
+Memory: most of it is the city's own. Counted here after loading with `main` of 27 December: the numbers of the shapes are 3.13 GB (places 930 MB, normals 630, colours 560, copies 310,
+indices 260), the same with three.js. (The heap that the browser tells here, 3760 MB, is only its upper limit; the Tuxedo's 4.3 to 6.2 GB are exact.) On the card then 280 MB of shapes and 420 MB of textures. Less would mean: normals and colours in 16 bits instead of 32 (about 400 MB), or shapes that are let go once they are on the
+card and in the rays' city, for which every feature that reads them again must be known.
+Load time: `main` of 27 December takes twice as long as that of 26 December, here 179 s with three.js and 194 s with this renderer (92 to 97 s before): not this renderer's doing.
 
 ## Waits for a measurement on the Tuxedo
 Standard, `share=1` and Cinematic as they are now (three pictures under way, half the rays all round), with the times of the three ray passes; and at 175 W, when the owner has the laptop back in its full-power profile.
