@@ -164,7 +164,7 @@ export default {
     };
 
     // ---------- Per frame
-    const last = { speed: 0, bumps: 0, sharp: false, distance: 0, x: 0, z: 0, riding: false, walked: 0 };
+    const last = { speed: 0, bumps: 0, sharp: false, distance: 0, x: 0, z: 0, riding: false };
     let nextTick = 0, brakeOn = false, kerbAt = 0, railAt = 0, scrapeAt = 0, hitAt = 0;
     let prepared = false, fastIn = 0, slowIn = 0, gust = 1, gullIn = rand(4, 9), bellIn = rand(8, 20), birdIn = rand(3, 8);
     let around = { hum: 0, humPan: 0, green: 0, shore: null };
@@ -177,7 +177,7 @@ export default {
       if (pedals) ride(dt, now);
       else if (last.riding) { synth.setTyres(state.surface ?? 'asphalt', 0); synth.setBrake(0, 0); synth.setMotor(state.motor = 0, 0); brakeOn = false; }
       last.riding = pedals;
-      if (riding && !pedals) stroll(dt);
+      if (riding && !pedals && !ctx.loading.active) stroll(dt); // not while a landing is prepared: those rounds go by in a rush, unseen
 
       if ((fastIn -= dt) <= 0) {
         fastIn = 0.08;
@@ -251,9 +251,9 @@ export default {
     /** A foot comes down every metre or so, further apart when one walks faster. */
     let stride = 0; // share of the next step
     function stroll(dt) {
-      const p = ctx.player, d = p.distance - last.walked, v = d / dt;
-      last.walked = p.distance;
-      if (d < 0 || v > 10) return; // just landed, or off the bike
+      const p = ctx.player, d = p.distance - last.distance, v = d / dt;
+      last.distance = p.distance;
+      if (d < 0 || v > 10) return; // just landed or got off the bike; or the sound was off for a while
       if (v < 0.1) { stride = 0.6; return; } // from standing the first foot comes down soon
       if ((stride += d / (0.5 + 0.23 * v)) < 1) return;
       stride %= 1;

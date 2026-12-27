@@ -85,6 +85,8 @@ html.touch.flying #hud-district { display: none; }
 html.touch.flying #hud-travel button { min-height: 44px; }
 html.touch:not(.flying) #hud-travel { display: none; } /* touch-controls.js has a button for it in the street */
 html.touch #hud { left: 14px; }
+html.touch.flying #hud { bottom: var(--menu, 40px); } /* "Ride" and "Walk" above the menu */
+html.touch.flying #hud:not([data-pad]) #hud-card { display: none; } /* empty then */
 html.touch #hud-card { max-width: calc(100vw - 144px); gap: 10px; } /* clear of the sprint button */
 html.touch #hud-speed b { font-size: 40px; }
 html.touch #hud-speed span { font-size: 12px; }
