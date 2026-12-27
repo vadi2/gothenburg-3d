@@ -1,7 +1,7 @@
 // What the page says when the game cannot go on (index.html): the graphics card gives up, memory runs out, the tab died last time,
 // no network, no WebGL 2, or no graphics card at work. Each with a way on that works, and nothing of it for who simply left. Build first (npm run build).
 // Usage: node tests/trouble.mjs [outDir]
-// run-all: 110 s, 3 GB
+// run-all: 160 s, 3 GB
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -347,6 +347,30 @@ const named = (card) => async (p) => {
   check('all of it is on the screen of a small phone, on its side and upright', lying && await fits(), `on its side: ${lying}`);
   await anyway(page).tap();
   check('without storage it goes on all the same', await quiet(page));
+  await close(page);
+}
+{ // Enlarged a lot in a low window, with a mouse: the button is below the edge.
+  const page = await open('', person, { viewport: { width: 320, height: 256 } });
+  await told(page);
+  await page.evaluate(() => { document.getElementById('loading').scrollTop = 0; });
+  const top = await page.evaluate(() => document.querySelector('#loading .title').getBoundingClientRect().top);
+  await page.mouse.move(160, 128);
+  await page.mouse.wheel(0, 1000);
+  const seen = await page.waitForFunction(() => document.getElementById('trouble-again').getBoundingClientRect().bottom <= innerHeight, null, { timeout: 10_000 }).then(() => true, () => false);
+  check('in a very low window one can scroll from the top to the button', top >= 0 && seen, `${top}`);
+  await close(page);
+}
+{ // Right after the question of a crash.
+  const page = await open('', async (p) => {
+    await person(p);
+    await p.addInitScript((k) => { sessionStorage.setItem(k, 'a tab that died'); window.focused = 0; addEventListener('focusin', () => { window.focused++; }); }, MARK);
+  });
+  const first = await told(page);
+  await page.keyboard.press('Enter');
+  await anyway(page).waitFor({ timeout: 60_000 }).catch(() => {});
+  check('after a crash both are asked, one after the other, and the second gets the focus anew', /stopped unexpectedly/.test(first) && /without the graphics card/.test(await told(page)) && await page.evaluate(() => window.focused) === 2);
+  await anyway(page).click();
+  check('and then the city begins', await quiet(page));
   await close(page);
 }
 for (const [browserName, userAgent, says] of [

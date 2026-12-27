@@ -76,7 +76,7 @@
         location.replace(url);
       }
       function setAside(on) { document.querySelectorAll('body > :not(#loading):not(script)').forEach(function (e) { e.inert = on; }); }
-      /** kind: one of SAY, or a title and a text. button: what the way on is called. */
+      /** kind: one of SAY, or a title and a text (which may speak of graphics, so the whole kind is compared). button: what the way on is called. */
       function show(kind, again, button) {
         var says = SAY[kind] || kind, heavy = /^(graphics|memory|stopped)$/.test(kind) && !new URLSearchParams(location.search).has('light');
         el('trouble-what').textContent = says[0];
@@ -91,7 +91,7 @@
         setAside(true);
         el('trouble-again').focus();
       }
-      function hide() { el('trouble').hidden = true; el('loading').classList.remove('failed'); setAside(false); }
+      function hide() { el('trouble-again').blur(); /* or a screen reader does not notice a second question right after this one */ el('trouble').hidden = true; el('loading').classList.remove('failed'); setAside(false); }
 
       /** Something to decide before the city begins. Resolves when the visitor goes on; never once the game is over. */
       function ask(kind, button) {
