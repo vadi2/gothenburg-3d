@@ -6,7 +6,7 @@ import { Grid } from '../core/spatial.js';
 import { Strips } from '../core/strips.js';
 import { alsoWalked, roadWidth } from '../core/road-width.js';
 import { likeMesh } from '../core/warm-programs.js';
-import { keepRight, LINE_SIGNS, SHIFT_STEP } from './trams.js';
+import { keepRight, SHIFT_STEP } from './trams.js';
 import { BOARDS, SIGN_REACH, stopSigns } from './trams/stop-signs.js';
 
 const TOP = 0.3;                        // m above the ground: 6 cm over the rails, low enough to ride across
@@ -224,7 +224,7 @@ function* furnish(ctx, group, laid, H, clear, platformAt) {
   while (!buildings) yield true;
   for (const b of buildings) if (b.open) for (let i = 0; i < b.r[0].length; i += 2) roofs.push([b.r[0][i] / 10, -b.r[0][i + 1] / 10]);
   yield;
-  const { models, material } = stopSigns(THREE, LINE_SIGNS);
+  const { models, material } = stopSigns(THREE, ctx.trams.lines);
   ctx.sky?.onChange(({ night }) => material.emissive.setScalar(SIGN_GLOW * night));
   ctx.prepare(likeMesh(material));
   for (const { rows, w, high } of laid) {
