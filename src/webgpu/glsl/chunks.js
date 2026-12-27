@@ -23,7 +23,10 @@ layout(location = 2) out highp vec4 gKind;
 layout(location = 3) out highp vec4 gGlow;
 layout(location = 4) out highp vec4 gWay;
 ${VARYINGS}
-${GLOBALS}vec2 folded(vec3 n) {
+${GLOBALS}/** Does it point anywhere? Not if it has no length, or was divided by none: relief on a triangle seen exactly edge-on comes out so, in a pixel here and there. (By its bits: a compiler may take it for granted that all is a number.) */
+bool points_(vec3 n) { return floatBitsToUint(abs(n.x) + abs(n.y) + abs(n.z)) - 1u < 0x7f7fffffu; }
+vec2 folded(vec3 n) {
+  if (!points_(n)) return vec2(0.0); // straight up
   n /= abs(n.x) + abs(n.y) + abs(n.z);
   vec2 f = n.y >= 0.0 ? n.xz : (1.0 - abs(n.zx)) * vec2(n.x >= 0.0 ? 1.0 : -1.0, n.z >= 0.0 ? 1.0 : -1.0);
   return f;
@@ -66,6 +69,7 @@ const READ_OFF = /* glsl */`
   #ifndef G_LIT
     facing_ = flat_;
   #endif
+  if (!points_(facing_)) facing_ = flat_;
   mat3 toCity_ = mat3(viewMatrix); // v * M turns back
   gl_FragColor = vec4(plain, diffuseColor.a);
   gShape = vec4(folded(facing_ * toCity_), folded(flat_ * toCity_));

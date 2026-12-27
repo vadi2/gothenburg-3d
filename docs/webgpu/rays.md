@@ -52,6 +52,10 @@ Avenyn, what the game shows within 250 m and 700 m of the camera:
 - Workbench: 20,000 rays in the city, WGSL and `pick` agree (hit, distance, normal, colour, any). In 32 bits: no self hit, no leaks at 2.5 km, also on a 5 km mesh. A 320 x 180 picture of traced
   depth against the game's own: 0.3 % of pixels go further (where its shaders move things), 2 % stop earlier (the same).
 
+- **Lost rays** (found with the Tuxedo, 27 December): a ray whose origin or way is not a number is sorted out by no box, walks its full 6,000 steps, and one single pixel of that kind held up the card for 17 ms, in 7 of 100
+  pictures at 1080p. They came from pixels whose normal had no length: relief on a triangle seen exactly edge-on, as in the folds of clothes. Such a pixel now takes the triangle's own normal (`points_` in `glsl/chunks.js`), and a ray
+  from nowhere or to nowhere ends at once. The sun's pass was never hit, as a comparison with such a normal is false. `scripts/webgpu/jobs/no-normal.js` looks for such pixels. The longest usual ray in 70 million took 420 steps.
+
 ## Open or weak
 - No speed measured on a graphics card. No coarser far meshes: every triangle that is given is traced.
 - Triangles are a hair (1e-5 of their size) wider than given, against leaks.

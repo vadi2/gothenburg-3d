@@ -33,6 +33,8 @@ fn rays_level(record: u32, n: vec3f) -> bool {
 /// The nearest hit, or with `any` just some hit; record = 0xffffffff: nothing.
 fn rays_walk(origin: vec3f, direction: vec3f, most: f32, seed: f32, any_: bool) -> RaysFound {
   var found = RaysFound(most, 0xffffffffu, 0u, vec2f(0.0));
+  // From nowhere or to nowhere (not a number, or without end): no box would be sorted out, and the ray would hold up the card for all of its RAYS_STEPS, 17 ms.
+  let ends = bitcast<vec3u>(abs(origin) + abs(direction)); if (any(ends >= vec3u(0x7f800000u))) { return found; }
   let d0 = rays_safe(direction);
   var o = origin; var d = d0; var inv = 1.0 / d; var oct = rays_octant(d);
   var low = 0xffffffffu;                     // stack height at which the ray leaves the mesh it is in
