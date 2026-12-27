@@ -7,6 +7,7 @@
 // job.js is the body of an async function (game, load, log, picture):
 //   const { start } = await load('index.js');      src/webgpu/index.js of your worktree, fresh each time, with all it imports
 //   await picture('street', canvas);               saves <out>/street.png
+//   await __profile(true); ...; log(await __profile(false));   where the page's time goes in between: per cent, function, file:line of the 45 longest, then the 45 longest lines
 //   return anything;                               printed as JSON
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -39,6 +40,11 @@ async function open() {
   page.on('console', (m) => { if (m.type() !== 'debug') said.push(`${m.type()}: ${m.text().slice(0, 1500)}`); });
   page.on('crash', () => console.log('CRASH after', last, said.slice(-25).join('\n')));
   page.on('pageerror', (e) => said.push(`page: ${e.stack ?? e}`));
+  const cdp = await page.context().newCDPSession(page);
+  await page.exposeFunction('__profile', async (on) => {
+    if (on) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start'); return ''; }
+    return longest((await cdp.send('Profiler.stop')).profile);
+  });
   await startUndrawn(page);
   const t0 = Date.now();
   await page.goto(`http://localhost:${port}/?ride&${new URLSearchParams(place)}`, { waitUntil: 'commit' });
@@ -46,6 +52,19 @@ async function open() {
   // The game stands still from here on: a job moves it with game.ctx._update(dt).
   await page.evaluate(() => { window.__game.ctx.renderer.setAnimationLoop(null); });
   console.log(`city ready after ${Math.round((Date.now() - t0) / 1000)} s`, JSON.stringify(place));
+}
+
+function longest({ nodes }) {
+  const by = new Map(), lines = new Map(); let all = 0;
+  const add = (map, key, n) => map.set(key, (map.get(key) ?? 0) + n);
+  for (const { callFrame: { functionName, url, lineNumber }, hitCount = 0, positionTicks = [] } of nodes) {
+    if (functionName === '(idle)') continue;
+    const file = url.replace(/^.*\//, ''); all += hitCount;
+    add(by, `${functionName || '?'} ${file}:${lineNumber + 1}`, hitCount);
+    for (const { line, ticks } of positionTicks) add(lines, `${file}:${line}`, ticks);
+  }
+  const top = (map) => [...map].sort((a, b) => b[1] - a[1]).slice(0, 45).map(([key, n]) => `${(100 * n / all).toFixed(1)} ${key}`).join('\n');
+  return `${top(by)}\n-- lines\n${top(lines)}`;
 }
 
 let jobs = 0;

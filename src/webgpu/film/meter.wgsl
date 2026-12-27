@@ -1,6 +1,6 @@
 // The exposure, as a camera's meter finds it: a histogram of how bright the picture is (on a log scale), its middle and upper part averaged,
 // and the eye's slow way to it. Night stays night: the darker the scene, the darker it may stay.
-struct Film { inSize: vec2f, outSize: vec2f, shake: vec2f, dt: f32, count: f32, night: f32, frame: f32, bias: f32, sky: f32, skyWas: mat4x4f, skyInverse: mat4x4f }
+struct Film { inSize: vec2f, outSize: vec2f, shake: vec2f, dt: f32, count: f32, night: f32, frame: f32, bias: f32, sky: f32, skyWas: mat4x4f, skyInverse: mat4x4f, white: vec3f, low: f32 }
 struct Meter { now: f32, was: f32, average: f32, spare: f32 }
 @group(0) @binding(0) var<uniform> F: Film;
 @group(0) @binding(1) var light: texture_2d<f32>;
@@ -16,8 +16,8 @@ const GRID = vec2u(160u, 96u);
   let c = textureLoad(light, vec2u(uv * F.inSize), 0).rgb;
   let L = dot(c, vec3f(0.2126, 0.7152, 0.0722));
   let bin = u32(clamp((log2(max(L, 1e-7)) - LOW) / SPAN * 127.0, 0.0, 127.0));
-  let d = (uv - vec2f(0.5, mix(0.62, 0.5, F.night))) * vec2f(1.6, 2.0);
-  atomicAdd(&bins[bin], u32(1.0 + 3.0 * max(0.0, 1.0 - dot(d, d)))); // the middle counts more, and by day the street more than the sky over it
+  let d = (uv - vec2f(0.5, 0.5 + 0.12 * F.low)) * vec2f(1.6, 2.0);
+  atomicAdd(&bins[bin], u32(1.0 + 3.0 * max(0.0, 1.0 - dot(d, d)))); // the middle counts more, and at dusk the street more than the sky over it
 }
 
 @compute @workgroup_size(1) fn settle() {

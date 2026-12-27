@@ -30,7 +30,7 @@ export async function createWeather(device, { frameLayout, rays, sky, light, lev
   const add = { srcFactor: 'one', dstFactor: 'one' }, over = { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' }, keep = { srcFactor: 'zero', dstFactor: 'one' };
   const [snowP, mistP, putP, flakeP] = await Promise.all([
     device.createComputePipelineAsync({ label: 'snow', layout: pipelineLayout(frameLayout, snowLayout, rays.layout), compute: { module: module('snow', `${frameWGSL(0)}${COMMON}${rays.wgsl({ group: 2 })}${SNOW}`) } }),
-    device.createComputePipelineAsync({ label: 'mist', layout: pipelineLayout(frameLayout, mistLayout), compute: { module: module('mist', `${frameWGSL(0)}${COMMON}${lampText(2)}${MIST}`) } }),
+    device.createComputePipelineAsync({ label: 'mist', layout: pipelineLayout(frameLayout, mistLayout, sky.layout), compute: { module: module('mist', `${frameWGSL(0)}${COMMON}${sky.wgsl({ group: 2 })}${lampText(2)}${MIST}`) } }),
     device.createRenderPipelineAsync({ label: 'mist put', layout: 'auto', vertex: { module: putModule }, fragment: { module: putModule, targets: [{ format: LIGHT, blend: { color: add, alpha: keep } }] } }),
     device.createRenderPipelineAsync({
       label: 'flakes', layout: pipelineLayout(frameLayout, flakeLayout, sky.layout),
@@ -103,7 +103,7 @@ export async function createWeather(device, { frameLayout, rays, sky, light, lev
       const r = mistRoom(pictures, light.lamps.version);
       device.queue.writeBuffer(mistNumbers, 0, new Float32Array([sigma, 150, 0, 0]));
       const pass = encoder.beginComputePass({ label: 'mist' });
-      pass.setPipeline(mistP); pass.setBindGroup(0, frame); pass.setBindGroup(1, r.group);
+      pass.setPipeline(mistP); pass.setBindGroup(0, frame); pass.setBindGroup(1, r.group); pass.setBindGroup(2, sky.bindGroup);
       pass.dispatchWorkgroups(Math.ceil(r.texture.width / 8), Math.ceil(r.texture.height / 8));
       pass.end();
       const put = encoder.beginRenderPass({ label: 'mist put', colorAttachments: [{ view: lit.createView(), loadOp: 'load', storeOp: 'store' }] });

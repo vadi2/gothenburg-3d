@@ -11,6 +11,8 @@ export const TRI_WORDS = 11;
 /** An instance, 16 words: three rows of city -> mesh, each with one coordinate of the mesh's centre in the city in the fourth place; mesh slot, tint, flags, number. */
 export const INSTANCE_WORDS = 16;
 
+const REFITS = 15;
+const FEW = 8; // so many instances fit into one node: how they are halved hardly matters, and working it out took most of the time
 const BINS = 16, DEEP = 40; // deeper than this, halves by count: the stack in the shader is finite
 const binLo = new Float32Array(3 * BINS * 3), binHi = new Float32Array(3 * BINS * 3), binN = new Int32Array(3 * BINS), rightCost = new Float64Array(BINS);
 const f32 = new Float32Array(1), u32 = new Uint32Array(f32.buffer);
@@ -40,7 +42,12 @@ export function buildTree(boxes, n, leafMax) {
     if (num <= leafMax) continue;
     let split = -1;
     const wx = cx1 - cx0, wy = cy1 - cy0, wz = cz1 - cz0;
-    if (depth[node] < DEEP && (wx > 0 || wy > 0 || wz > 0)) {
+    if (leafMax === 1 && num <= FEW && (wx > 0 || wy > 0 || wz > 0)) {
+      const axis = wx >= wy && wx >= wz ? 0 : wy >= wz ? 1 : 2, middle = 0.5 * (axis === 0 ? cx0 + cx1 : axis === 1 ? cy0 + cy1 : cz0 + cz1);
+      let i = first, j = first + num - 1;
+      while (i <= j) { if (mid[order[i] * 3 + axis] < middle) i++; else { const t = order[i]; order[i] = order[j]; order[j--] = t; } }
+      split = i;
+    } else if (depth[node] < DEEP && (wx > 0 || wy > 0 || wz > 0)) {
       binN.fill(0); binLo.fill(Infinity); binHi.fill(-Infinity);
       const sx = wx > 0 ? BINS * 0.9999 / wx : 0, sy = wy > 0 ? BINS * 0.9999 / wy : 0, sz = wz > 0 ? BINS * 0.9999 / wz : 0;
       for (let i = first; i < first + num; i++) {
@@ -227,7 +234,14 @@ export function refitMesh(mesh, soup) {
     triBox(boxes, i * 6, soup, t * 9, centre);
     for (let k = 0; k < 3; k++) half[k] = Math.max(half[k], -boxes[i * 6 + k], boxes[i * 6 + 3 + k]);
   }
+  refit(nodes, boxes);
+  return half;
+}
+
+/** The boxes in `nodes` once more, round primitives that have moved: `boxes` in the order of the leaves. -> the surface of all nodes, a measure of what a ray costs. */
+function refit(nodes, boxes) {
   const n = nodes.length / NODE_WORDS, own = new Float32Array(n * 6), kid = new Float32Array(48), all = new Float32Array(6);
+  let surface = 0;
   for (let i = n - 1; i >= 0; i--) { // children have higher numbers than their parents
     const w = i * NODE_WORDS, imask = nodes[w + 3] >>> 24;
     let used = 0, child = nodes[w + 4];
@@ -247,17 +261,18 @@ export function refitMesh(mesh, soup) {
       for (let k = 0; k < 3; k++) { all[k] = Math.min(all[k], kid[s * 6 + k]); all[3 + k] = Math.max(all[3 + k], kid[s * 6 + 3 + k]); }
     }
     own.set(all, i * 6);
-    if (used) fitNode(nodes, w, all, kid, used);
+    if (used) { fitNode(nodes, w, all, kid, used); surface += area(all[3] - all[0], all[4] - all[1], all[5] - all[2]); }
   }
-  return half;
+  return surface;
 }
 
 /**
  * The tree over instances, and their records in the order of its leaves. transforms: 12 per instance (rows of mesh -> city); slot: the mesh's number or -1 to leave out;
  * meshBox: 6 per slot (centre, half); word: what a record says for each slot; tints, flags, number: per instance. `list`, if given, says which instances, `n` how many.
- * -> { nodes, records (Uint32Array), count }
+ * before: the answer of the last time, for what moves only a little from one picture to the next: its tree is kept (its `nodes` are written anew) and only fitted, REFITS times in a row.
+ * -> { nodes, records (Uint32Array), count, and for the next time order, age, first }
  */
-export function buildTop({ transforms, slot, meshBox, word, tints, flags, number, list, n }) {
+export function buildTop({ transforms, slot, meshBox, word, tints, flags, number, list, n, before }) {
   const boxes = new Float32Array(n * 6), made = new Uint32Array(n * INSTANCE_WORDS), mf = new Float32Array(made.buffer);
   let count = 0;
   for (let j = 0; j < n; j++) {
@@ -277,9 +292,16 @@ export function buildTop({ transforms, slot, meshBox, word, tints, flags, number
     made[w + 12] = word[s]; made[w + 13] = tints ? tints[i] : 0xffffff; made[w + 14] = flags ? flags[i] : 0; made[w + 15] = number ? number[i] : i;
     count++;
   }
-  const { nodes, order } = buildTree(boxes, count, 1), records = new Uint32Array(count * INSTANCE_WORDS);
+  const again = count > 0 && before?.count === count && before.age < REFITS; // of as many things any tree is right, only not as good
+  const { nodes, order } = again ? before : buildTree(boxes, count, 1), records = new Uint32Array(count * INSTANCE_WORDS);
   for (let i = 0; i < count; i++) { const from = order[i] * INSTANCE_WORDS; for (let k = 0; k < INSTANCE_WORDS; k++) records[i * INSTANCE_WORDS + k] = made[from + k]; }
-  return { nodes, records, count };
+  if (again) {
+    const sorted = new Float32Array(count * 6);
+    for (let i = 0; i < count; i++) for (let k = 0; k < 6; k++) sorted[i * 6 + k] = boxes[order[i] * 6 + k];
+    const surface = refit(nodes, sorted), first = before.first ?? surface;
+    return { nodes, records, count, order, first, age: surface > 1.3 * first ? REFITS : before.age + 1 }; // something has jumped: a new tree next time
+  }
+  return { nodes, records, count, order, age: 0 };
 }
 
 /** What a worker does; also without one. -> [answer, buffers to hand over] */

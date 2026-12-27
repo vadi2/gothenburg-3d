@@ -3,7 +3,7 @@
 Changed outside my files, each small:
 - `features/trees.js`: one line, `near.mesh.userData.tiles = tiles`. Without it the rays see no trees.
 - `rays/index.js`: `setGlow(id, glow)`. `rays/rays.wgsl`, `rays/pick.js`: instance flag bit 2 (ground), see below.
-- `light/trace.wgsl`, `light/index.js`: `hit.glow * GLOW` with `GLOW: sky.glowUnit` (the raw value was about 2000 times too bright); since then also times `sky_u.lit`.
+- `light/trace.wgsl`, `light/index.js`: `hit.glow * GLOW` with `GLOW: sky.glowUnit` (the raw value was about 2000 times too bright); since then also times `sky_u.lamp`.
 
 ## What there is
 `createCasters(THREE, rays, { most })`: `update(scene, camera, dt)` once a picture before `rays.update()`, `again()`, `stats`

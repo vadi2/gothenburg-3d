@@ -36,5 +36,5 @@ const G = 0.55; // water drops and flakes throw light mostly onwards (Henyey & G
       sum += l.light * ((b - a) / h * beam(l.narrow, dir) * end * end * phase * exp(-M.sigma * max(tm - start, 0.0)));
     }
   }
-  textureStore(mist, p, vec4f(sum * (0.25 * M.sigma * lamps_u.on), 1.0));
+  textureStore(mist, p, vec4f(sum * (0.25 * M.sigma * lamps_u.on) * sky_u.lamp, 1.0));
 }

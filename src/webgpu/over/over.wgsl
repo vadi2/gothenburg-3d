@@ -7,7 +7,7 @@ override PANE: bool = false;          // glass whose colour is a reflection that
 override ADDITIVE: bool = false;      // light that is added
 override PREMULTIPLIED: bool = false; // the colour has its alpha in it already
 
-fn over_glow() -> f32 { return GLOW * sky_u.lit; }
+fn over_glow() -> vec3f { return GLOW * sky_u.lamp; }
 struct OverOut { @location(0) light: vec4f, @location(1) way: vec4f }
 
 fn over_unfold(f: vec2f) -> vec3f { // chunks.js: folded()
@@ -84,7 +84,7 @@ fn over_surface(colour: vec4f, shape: vec4f, kind: vec4f, glow: vec4f, pos: vec4
   }
   let air = airBetween(frame.cameraPosition, to, metres);
   // Whose motion the smoothing over time follows here: this, if it is what one sees.
-  let seen = select(a > 0.15, dot(out, vec3f(1.0)) > 3.0 * over_glow(), ADDITIVE);
+  let seen = select(a > 0.15, dot(out, vec3f(1.0)) > 3.0 * GLOW * sky_u.lit, ADDITIVE);
   return OverOut(vec4f(out * air.a + air.rgb * a, a), over_way(at, seen));
 }
 
@@ -100,6 +100,6 @@ fn over_painted(colour: vec4f, pos: vec4f) -> OverOut {
     out = pow(max(colour.rgb, vec3f(0.0)), vec3f(2.2)) * light * select(a, 1.0, PREMULTIPLIED);
   }
   let air = airBetween(frame.cameraPosition, to, metres);
-  let seen = select(a > 0.35, dot(out, vec3f(1.0)) > 3.0 * over_glow(), ADDITIVE);
+  let seen = select(a > 0.35, dot(out, vec3f(1.0)) > 3.0 * GLOW * sky_u.lit, ADDITIVE);
   return OverOut(vec4f(out * air.a + air.rgb * a, a), over_way(at, seen));
 }

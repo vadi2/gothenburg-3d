@@ -13,6 +13,7 @@ struct SkyNumbers {
   drift: vec2f, hazeBeta: f32, hazeHeight: f32, // how far the wind has carried the clouds, m; the haze near the ground: 1/m, m
   end: f32, frame: f32, cover: f32, snow: f32,  // where the drawn world ends, m (0: nowhere); how white the ground is
   solar: vec3f, lit: f32,             // irradiance of the sun above the air; how many times stronger than at night the lamps and lit windows are, so that dusk does not drown them
+  lamp: vec3f, spare: f32,            // the same as a colour: it takes back the white balance of the dusk, so that a lamp is as warm then as at night
   sh: array<vec4f, 9>,                // the sky's light as spherical harmonics, irradiance / pi
 }
 

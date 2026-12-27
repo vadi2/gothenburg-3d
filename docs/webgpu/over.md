@@ -13,7 +13,7 @@ Each thing is drawn with its own translated program. A second entry, `over`, is 
 One pass, after the light: blends over `lit` (premultiplied), reads depth, writes `way`. Sky and rays share group 3.
 - Translated materials: sun by one ray (`traceAny`), `skyAround` by the normal, their own glow, `airBetween`.
 - Glass (name has `glass` or `pane`, or `kind.b`): one traced ray for what it mirrors, by Fresnel. Painted panes (MeshBasic) glow at night with the lamps inside.
-- Additive (`shine`): colour times `sky.glowUnit` and `sky.lit`; points and halos of lamps times 3, unlit point lamps times 6, bulbs times 4.
+- Additive (`shine`): colour times `sky.glowUnit` and `sky_u.lamp`; points and halos of lamps times 3, unlit point lamps times 6, bulbs times 4.
 - ShaderMaterials have no surface: their colour as if it lay open to the sky with half the sun, and a glimmer at night.
 - Lines stay one pixel, as in WebGL. The catenary already widens to 1.1 px and fades instead of thinning.
 

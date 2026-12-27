@@ -8,16 +8,17 @@ const SHAPES = [ // crown: middle height, half width, half height; trunk: radius
   { crown: [5.45, 3.3, 4.55], trunk: 0.26, leaf: 0x566b38, bark: 0x5d574e }, // linden, full
   { crown: [6.2, 2.75, 3.9], trunk: 0.23, leaf: 0x566b38, bark: 0x5d574e }, // linden, oval
 ];
-const FAR = 600, DETAIL = 120; // m: no trees beyond; fewer and larger clumps beyond
+const FAR = 600, DETAIL = [45, 120]; // m: no trees beyond; fewer and larger clumps beyond each of these. The nearest are seen in puddles and panes
+const CLUMPS = [800, 120, 30];
 const AIR = 0.15; // share of light that passes a clump
 const shapeOf = (kind) => (kind === 0.25 ? 3 : kind === -0.25 ? 4 : kind === -0.375 ? 5 : Math.round(kind)); // as features/trees/close-up.js
 
-/** Trunk and clumps of one shape: detail 0 near, 1 further off. */
+/** Trunk and clumps of one shape: detail 0 close by, 1 near, 2 further off. */
 function crown(THREE, { crown: [cy, rx, ry], trunk, leaf, bark, cone }, detail, seed) {
-  const clumps = detail ? 30 : 120, size = Math.sqrt(1.25 * Math.PI * rx * ry / clumps * 2); // together they cover the crown's outline 1.25 times
+  const clumps = CLUMPS[detail], size = Math.sqrt(1.25 * Math.PI * rx * ry / clumps * 2); // together they cover the crown's outline 1.25 times
   const positions = [], colours = [], srgb = (hex, clear) => ((hex >> 16 & 255) | (hex & 0xff00) | (hex & 255) << 16 | Math.round(clear * 255) << 24) >>> 0;
   let s = seed; const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const sides = detail ? 3 : 6, high = cone ? cy : cy - ry * 0.2;
+  const sides = detail > 1 ? 3 : 6, high = cone ? cy : cy - ry * 0.2;
   for (let i = 0; i < sides; i++) {
     const a = i / sides * 2 * Math.PI, b = (i + 1) / sides * 2 * Math.PI, p = (t, y, r) => [Math.cos(t) * r, y, Math.sin(t) * r];
     positions.push(...p(a, 0, trunk), ...p(b, 0, trunk), ...p(b, high, trunk * 0.6), ...p(a, 0, trunk), ...p(b, high, trunk * 0.6), ...p(a, high, trunk * 0.6));
@@ -41,8 +42,8 @@ function crown(THREE, { crown: [cy, rx, ry], trunk, leaf, bark, cone }, detail, 
 }
 
 export function createTrees(THREE) {
-  const protos = []; // [shape * 2 + detail]
-  SHAPES.forEach((shape, i) => { for (const detail of [0, 1]) protos.push({ key: `tree.${i}.${detail}`, tris: 140, build: () => crown(THREE, shape, detail, 1234 + i * 77 + detail) }); });
+  const protos = []; // [shape * 3 + detail]
+  SHAPES.forEach((shape, i) => { CLUMPS.forEach((tris, detail) => protos.push({ key: `tree.${i}.${detail}`, tris, build: () => crown(THREE, shape, detail, 1234 + i * 77 + detail) })); });
   return {
     /** Items for the walk: one per tile of features/trees.js near enough. tiles: what it puts in the userData of 'trees-near'. */
     items(tiles, eye, add) {
@@ -57,7 +58,7 @@ export function createTrees(THREE) {
       for (let i = 0; i < n; i++) {
         const o = 16 * i, d = Math.hypot(mat[o + 12] - eye.x, mat[o + 14] - eye.z);
         if (d > FAR || (d > 350 && (i & 1))) continue; // any part of a tile is an even thinning of it
-        out(protos[(shapeOf(kind[2 * i]) % 6) * 2 + (d > DETAIL ? 1 : 0)], mat, o);
+        out(protos[(shapeOf(kind[2 * i]) % 6) * 3 + (d > DETAIL[1] ? 2 : d > DETAIL[0] ? 1 : 0)], mat, o);
       }
     },
   };

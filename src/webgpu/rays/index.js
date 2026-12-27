@@ -287,7 +287,7 @@ export function createRays(device, opts = {}) {
   function buildMoving() {
     const t0 = performance.now(), n = Math.min(movingCount, maxMoving);
     movingUses = slotsOf(moving, n);
-    movingTree = buildTop({ transforms, slot: slotOf, meshBox, word: words, tints, flags, list: moving, n });
+    movingTree = buildTop({ transforms, slot: slotOf, meshBox, word: words, tints, flags, list: moving, n, before: movingTree });
     movingDirty = false; movingNew = true;
     movingMs = performance.now() - t0;
   }

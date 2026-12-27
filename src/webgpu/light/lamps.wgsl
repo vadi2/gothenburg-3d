@@ -40,6 +40,6 @@ fn lampsAt(at: vec3f, n: vec3f, pick: bool) -> Lit {
     out.sum += light; all += b;
     if (pick && b > 0.0 && chance() * all < b) { out.which = k + 1u; }
   }
-  out.sum *= lamps_u.on;
+  out.sum *= lamps_u.on * sky_u.lamp;
   return out;
 }

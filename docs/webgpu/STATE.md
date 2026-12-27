@@ -93,6 +93,13 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **Dusk repaired:** white balance by the height of the sun (`WHITE` in `sky/index.js`), lamps, windows and shop fronts stronger while it is light (`sky.lit`, 16 at the most, 1 at night), near haze lit by all the sky instead of the glow
   round the sun, the meter looks at the street more than at the sky. Here at Avenyn, the road at 20:45: 88, 77, 70 of 255 (warm grey, as with three.js); at 21:15 a blue sky, lit shops and lamp heads. Night as before (82, 63, 47 against 81, 62, 46).
   Weak: grass is too vivid a green, most of all at dusk and night (three.js 102, 107, 52, ours 122, 142, 55 at Kungsportsplatsen, 19:15); the lamps' pools on the ground hardly show at 21:15; dark vehicles in the shade are nearly black.
+- **004a10a98 on the Tuxedo** (one ride, Standard, card at 120 W): 72.3 pictures/s, slowest 1 % 24.4, card 8.1 ms, rays 6.0 (sun 0.92, all round 4.12, mirrors 0.93), the page's drawing 8.7, no bump, no error. The purple is gone, lamps and
+  shops are lit at dusk, 23:00 as before, Kungsportsplatsen at 19:15 like three.js (whole picture 128, 132, 131 against 130, 126, 120). Wrong: rain at noon too bright, whitish lamps at 21:15, trees mirrored in puddles like heaps of
+  dark triangles, puddles with edges like sheet metal, fewer windows lit upstairs than with three.js.
+- **After that:** the meter looks lower only near dusk in dry weather (`sky.low`); lamps, windows and glows have the night's warmth at dusk too (`sky_u.lamp`, a colour); crowns within 45 m are finer for the rays (`DETAIL`, `CLUMPS` in
+  `scene/casters/trees.js`); puddles run out into the wet street (`shore_` in `glsl/kinds.js`).
+  The page's own work: the rays' tree of moving things is kept and only made to fit again, anew every 15 pictures or when it has got a third larger (`before` in `rays/bvh.js`); things that have not moved for 120 pictures are looked at in
+  every eighth only (`src/core/skip-hidden.js`, shared with the three.js game).
 
 ## In work
 The owner lets this session go to 98 % of the weekly limit (27 December). The page's own drawing further: only what has changed looked at in every picture, as with the materials (`STILL`, `LOOK`). After that the light from all round, still two thirds of the rays; then memory.
@@ -106,7 +113,7 @@ card and in the rays' city, for which every feature that reads them again must b
 Load time: `main` of 27 December takes twice as long as that of 26 December, here 179 s with three.js and 194 s with this renderer (92 to 97 s before): not this renderer's doing. On the Tuxedo 101 to 108 s, three.js 115 s, 44 s before the merge.
 
 ## Waits for a measurement on the Tuxedo
-Dusk: 20:45, 21:15, Kungsportsplatsen at 19:15, rain at noon, one ride in Standard. Still to do: all of it at 175 W, when the owner has the laptop back in its full-power profile.
+Rain at noon with the puddles, 21:15, one or two rides in Standard with the page's own drawing. Still to do: all of it at 175 W, when the owner has the laptop back in its full-power profile.
 
 ## Ideas taken from the Vancouver game (`vancouver.md`; ideas only, no text)
 Light from bounces kept in the world, in cells that remember where their rays hit, so that relighting needs no ray. Lamps: an exact sum without shadows times a traced, smoothed share.

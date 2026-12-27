@@ -19,10 +19,13 @@ export function createList(THREE) {
       if (o.isGroup) order = o.renderOrder;
       else if (o.isMesh || o.isLine || o.isPoints) {
         const { geometry, material } = o;
-        if (!o.frustumCulled || frustum.intersectsObject(o)) {
+        // As three's frustum.intersectsObject(o), whose sphere is wanted once more for the order.
+        let round = o.boundingSphere;
+        if (round === undefined) { if (geometry.boundingSphere === null) geometry.computeBoundingSphere(); round = geometry.boundingSphere; } else if (round === null) { o.computeBoundingSphere(); round = o.boundingSphere; }
+        sphere.copy(round).applyMatrix4(o.matrixWorld);
+        if (!o.frustumCulled || frustum.intersectsSphere(sphere)) {
           if (o.isSkinnedMesh) skeletons.add(o.skeleton);
-          if (o.boundingSphere !== undefined) { if (o.boundingSphere === null) o.computeBoundingSphere(); sphere.copy(o.boundingSphere); } else { if (geometry.boundingSphere === null) geometry.computeBoundingSphere(); sphere.copy(geometry.boundingSphere); }
-          const { z } = at.copy(sphere.center).applyMatrix4(o.matrixWorld).applyMatrix4(all);
+          const { z } = at.copy(sphere.center).applyMatrix4(all);
           if (Array.isArray(material)) { for (const group of geometry.groups) { const m = material[group.materialIndex]; if (m?.visible) push(o, geometry, m, group, order, z); } }
           else if (material.visible) push(o, geometry, material, null, order, z);
         }

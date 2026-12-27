@@ -12,7 +12,7 @@ import aroundText from './around.wgsl?raw';
 
 const SOLAR = [3.7, 3.59, 3.44]; // the sun above the air: with the air's toll a white surface facing a high sun gets radiance about 1
 const RG = 6360, RT = 6460;
-const UNIFORM = 320, SH_AT = 176;
+const UNIFORM = 336, SH_AT = 192;
 // Light on level ground from a clear sky and sun, lux, by the sun's height in degrees: for the closed lid and for how bright the hour is.
 const LUX = [[-18, 0.002], [-12, 0.02], [-9, 0.35], [-6, 5], [-3, 80], [0, 750], [5, 6000], [10, 14000], [20, 35000], [30, 55000], [46, 80000], [90, 105000]];
 // A camera's balance on a dry day by the sun's height: gains for red, green, blue. At night it leaves the lamps warm; round sunset three wavelengths alone make the light in the streets purple (measured there: 1.43, 0.77, 0.80
@@ -156,6 +156,8 @@ export async function createSky(device, { level = 'standard' } = {}) {
     white: [1, 1, 1],
     /** And its exposure, in stops more. */
     bias: 0,
+    /** 0..1: its meter looks at the street rather than at the sky. */
+    low: 0,
 
     /** Once a picture, before whatever reads the sky. See docs/webgpu/sky-and-film.md. */
     update(encoder, { sunDir: toSun, rain = 0, night = 0, fog = 0, snow = 0, seconds = 0, camera: eye = [0, 2, 0], moonDir = [-0.35, 0.55, 0.75], drift, end = 0, cover = 1 }) {
@@ -180,6 +182,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
       const evening = balance(el);
       sky.white = WHITE[0].slice(1).map((late, i) => mix(mix(1, late, night), evening[i], dry));
       sky.bias = 0.35 * golden; // and a little brighter: the shade is most of what one sees then
+      sky.low = dry * (1 - smooth(10, 25, el)) * (1 - night); // the meter looks at the street rather than at a sky that is far brighter
       const lid = (clearLux * 0.22 * 9) / (7 * 1e5);
       const lamps = mix(0.3, 1, night), glow = lamps * (1 + 1.6 * snow + 1.5 * fog); // a snowy city throws much more of its light back up, and fog keeps it over the streets
       const away = drift ?? [5.5 * seconds, -2.5 * seconds]; // the wind of sky-cloud-shade.js
@@ -196,6 +199,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
         ...away, hazeBeta, hazeHeight,
         end, frame % 64, cover, snow,
         ...SOLAR, sky.lit,
+        ...sky.white.map((now, i) => (sky.lit * WHITE[0][i + 1]) / now), 0,
       ]);
       device.queue.writeBuffer(uniform, 0, numbers);
 
