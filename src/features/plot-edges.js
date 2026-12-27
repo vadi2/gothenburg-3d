@@ -1,5 +1,6 @@
 // Picket fences and low granite walls round the plots of villas, walls of smooth blocks, iron railings, and fences of steel mesh. Where: src/yards/plots.js and surveyed-edges.js, placed together with the hedges by
 // yards.js, and the steps of stairs in gardens (garden-steps.js). It hands over its rows in ctx.plotEdges. One instanced mesh per kind holds what is near the camera.
+import { onGrid } from '../core/height-field.js';
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { farPicketFence, farRailing, farStoneWall, picketFence, plainWall, railing, smoothWall, steelFence, stoneStep, stoneWall, terraceWall, PAINT, STEEL, TERRACE } from '../yards/plot-models.js';
@@ -39,7 +40,7 @@ export default {
     const m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
     let grid = null; // of ctx.plotEdges, by their middles
     function piecesOf(r) {
-      const dx = Math.sin(r.rot), dz = Math.cos(r.rot), shape = shapeOf(r), many = Math.max(1, Math.round(r.len / (shape === 'steel' ? 2 : 1))), l = r.len / many, list = [], high = ctx.terrain?.drawnAt ?? ctx.heightAt, ground = (x, z) => high(x, z) - (ctx.sunkAt?.(x, z) ?? 0); // beyond the height grid heightAt() is up to 0.9 m off the ground one sees
+      const dx = Math.sin(r.rot), dz = Math.cos(r.rot), shape = shapeOf(r), many = Math.max(1, Math.round(r.len / (shape === 'steel' ? 2 : 1))), l = r.len / many, list = [], T = ctx.terrain, high = (x, z) => (T?.drawnAt && !onGrid(T, x, z) ? T.drawnAt : ctx.heightAt)(x, z), ground = (x, z) => high(x, z) - (ctx.sunkAt?.(x, z) ?? 0); // beyond the height grid heightAt() is up to 0.9 m off the ground one sees
       const [atStart, atEnd] = cornersOf(r, grid.near(r.x, r.z, r.len / 2 + REST), shapeOf), bent = atStart + atEnd ? 0.004 * hash(r.x, r.z) : 0; // m: at a corner one top lies a little over the other
       for (let i = 0; i < many; i++) {
         // At a corner the piece reaches further, on the same slope.
