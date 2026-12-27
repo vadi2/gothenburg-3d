@@ -106,7 +106,7 @@ export function createHud(ctx) {
     if (mode === 'fly') {
       set(district, area);
     } else {
-      const name = streetName();
+      const name = ctx.ferry?.aboard ? 'Göta älv' : streetName();
       set(street, name || area || 'Göteborg');
       set(district, name ? area : '');
       set(speed.firstElementChild, String(Math.round(Math.abs(ctx.player.speed) * 3.6)));
