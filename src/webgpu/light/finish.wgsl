@@ -52,10 +52,10 @@ fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   let at = placeOf(uv, d); let n = unfold(s.xy); let view = at - frame.cameraPosition; let metres = length(view); let to = view / metres;
   let toSun = sky_u.sunDir; let up = max(0.0, dot(n, toSun)); let sun = select(vec3f(0.0), sunLight(at) * l.a * up, toSun.y >= 0.0); let lamps = lampsAt(at, n, false).sum * select(l.a, 0.6, toSun.y >= 0.0);
   // A coat that mirrors (a pane, paint, water: kind.b is four times what it throws back straight on) lies over the surface itself, which shines by its colour if it is metal.
-  let facing = clamp(-dot(n, to), 0.02, 1.0); let coated = k.b > 0.02; let coat = select(0.0, k.b * 0.25 + (1.0 - k.b * 0.25) * pow(1.0 - facing, 5.0), coated);
+  let facing = clamp(-dot(n, to), 0.02, 1.0); let coated = smoothstep(0.02, 0.078, k.b); let coat = coated * (k.b * 0.25 + (1.0 - k.b * 0.25) * pow(1.0 - facing, 5.0)); // 0.08 is water: less is the shore of a puddle, which must not begin with an edge
   var own = textureLoad(glow, p, 0).rgb * GLOW; if (lamps_u.on > 0.0 && bright(own) > 0.1 * GLOW) { own *= lampHead(at, to); } own *= sky_u.lamp;
-  let f0 = mix(vec3f(select(0.04, 0.0, coated)), c, k.g); let image = textureLoad(mirrored, p, 0);
-  let around = select(l.rgb * k.r, image.rgb, image.a > 0.0); // rough things have no image of their own: what comes from all round will do
+  let f0 = mix(vec3f(0.04 * (1.0 - coated)), c, k.g); let image = textureLoad(mirrored, p, 0);
+  let around = mix(l.rgb * k.r, image.rgb, select(0.0, max(coated, 1.0 - smoothstep(0.33, 0.45, k.a)), image.a > 0.0)); // rough things (from 0.45: trace.wgsl) have no image of their own: what comes from all round will do
   let below = c * (1.0 - k.g) * (l.rgb * k.r + sun / PI + lamps) + own + mirrors(f0, k.a, facing) * around;
   var out = below * (1.0 - coat) + around * coat;
   if (leaf) { // as much as it throws back comes through, yellower: sun from behind, and some of what is all round. Hardly any if it faces up, like grass: below is the ground
@@ -63,7 +63,7 @@ fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
     out += c * LEAF * (sunLight(at) * l.a * through / PI + (0.5 - 0.4 * max(0.0, n.y)) * l.rgb * k.r);
   }
   // The sun and the lamps in what shines a little
-  let shiny = select(f0, vec3f(k.b * 0.25), coated);
+  let shiny = mix(f0, vec3f(k.b * 0.25), coated);
   if (k.a < 0.7 && up > 0.0) { out += min(sun * shine(n, to, toSun, k.a, shiny, 0.0), vec3f(60.0)); }
   if (k.a < 0.7 && toSun.y < 0.0) { out += lampsShine(at, n, to, k.a, shiny) * l.a; }
   textureStore(litNow, p, vec4f(out, ahead(d)));

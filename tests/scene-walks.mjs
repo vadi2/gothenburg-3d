@@ -4,6 +4,7 @@
 // run-all: 1 s
 import * as THREE from 'three';
 import { skipHidden } from '../src/core/skip-hidden.js';
+import { depthFirst } from '../src/core/depth-first.js';
 
 let failed = 0;
 const check = (what, ok, more = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${more === '' ? '' : ` (${more})`}`); if (!ok) failed++; };
@@ -142,6 +143,11 @@ check('and it is worth it', visited < there * 0.65, `visits ${(100 * visited / t
   check('and then in every frame', behind === 0, behind);
   group.position.x = 4; frames(1);
   check('at once when its group moves', x(d) === 7 && x(d.children[0]) === 7 && x(e) === 8);
+}
+{ // The copy that is drawn first (depth-first.js) stands where its wall does as soon as it is there: nobody may visit it for some frames
+  const walls = depthFirst(), wall = new THREE.Mesh(geometry), house = new THREE.Group(); wall.userData.depthFirst = true; wall.position.x = 40; house.position.x = 100; house.add(wall); house.updateMatrixWorld();
+  const copy = walls.add(wall); walls.update(new THREE.Vector3(100, 0, 0));
+  check('a wall drawn first stands in its place at once', copy.parent === wall && copy.matrixWorld.elements[12] === 140, copy.matrixWorld.elements[12]);
 }
 { // The same for a watched group in another, and for what goes from one group to another after a long rest
   const scene = new THREE.Scene(), hidden = skipHidden(scene), x = (o) => o.matrixWorld.elements[12], frames = (n) => { for (let i = 0; i < n; i++) { hidden.step(); scene.updateMatrixWorld(); hidden.begin(camera); hidden.end(); } };
