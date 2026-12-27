@@ -30,7 +30,7 @@ const NAMED = [
   [[-4055.0, 3080.4, 'hagenWing']],
   [[-4118.6, 3071.5, 'hagenCream', 0, 0, GREY], ''],
   [[-4090.2, 3085.4, 'hagenTurrets', 0, 0, '#b8705a'], 'u@0:2.5 D@-5:3 D@0:3.5 D@5:3'],
-  [[-4120.5, 3107.9, 'hagenRed'], 'W'],
+  [[-4121.3, 3108.4, 'hagenRed'], 'W'],
   [[-4068.4, 3036.6, 'hagenRoundTower', 0, 0, '#a8605a'], 'Hip'],
 ];
 const NAMED_ROOFS = NAMED.map(([[x, z], roof]) => [x, z, roof]); // in the form of VILLAS

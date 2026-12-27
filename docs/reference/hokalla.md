@@ -2,7 +2,7 @@
 
 x -2000 to -1000, z -4380 to -3450, and x -1700 to -1000 north of that to the edge of the game's ground. Some of the buses and part of the football ground lie a little further east, to x -940. Until 26 December plain boxes of `outskirts.js` on bare ground; only the terraces of Håkansdal in the north-west (x below -1905, z -4380 to -4080) were there, which are T73's.
 The houses are made by `pipeline/western_villas.py` from `pipeline/far/hokalla.json` and are in `pipeline/far/hokalla-houses.json`. The looks of the large ones: `src/buildings/districts/hokalla.js`. Yards, cars and what stands in the yards:
-`src/yards/far/hokalla.js`; the pitches for football, tennis and padel, with their goals and nets, are in `public/data/pitches.json` (T46). The buses: `src/traffic/bus-depots-north.js`, placed by `src/features/standing-lorries.js`.
+`src/yards/far/hokalla.js` and, for the goods in the yards and the garden by the offices, `hokalla-goods.js`; the pitches for football, tennis and padel, with their goals and nets, are in `public/data/pitches.json` (T46). The buses: `src/traffic/bus-depots-north.js`, placed by `src/features/standing-lorries.js`.
 
 ## Measured or read off
 - **Outlines and eaves**: the city's base map and its height model. **Roofs, solar cells, yards, bays, courts, stacks, buses**: the city's aerial photo of 2025 (CC0), to about half a metre.

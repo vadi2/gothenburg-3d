@@ -147,4 +147,8 @@ The game loads small binary copies (`public/data/*.bin`); `npm run build` and `n
 
 Controls — fly: WASD/QE/wheel, click a street to land. Ride: W/S, A/D, Shift sprint, drag or Q/E to look around, R reset to street, F or Esc fly. Click the clock to stop time, drag it to change the time.
 
-Data © Overture Maps Foundation and OpenStreetMap contributors (ODbL). See `public/credits.html` and `credits/`.
+## Licence
+Code: [GPL-3.0](LICENSE). Data: [ODbL 1.0](LICENSES/ODbL-1.0.txt). Our own texts, pictures and models: [CC BY 4.0](LICENSES/CC-BY-4.0.txt). This covers every version since the first commit;
+what is what, and how to name us, is in [`LICENSING.md`](LICENSING.md).
+
+Contains data © Overture Maps Foundation and OpenStreetMap contributors (ODbL). What others made keeps its own licence: see `public/credits.html` and `credits/`.
