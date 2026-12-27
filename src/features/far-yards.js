@@ -140,7 +140,7 @@ export default {
       for (const row of TYNNERED_ROWS) jobs.push([ground, row, on]);
       for (const row of GARDEN_ROWS) jobs.push([ground, row, on]);
       for (const row of GROUND_ROWS) jobs.push([ground, row, on]);
-      const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring))), paved = PAVED.map(([, ring]) => flatToXZArray(flat(ring)));
+      const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring))), paved = [...COURTS, ...PAVED].map(([, ring]) => flatToXZArray(flat(ring)));
       const lanes = far('YARDS').map((rings) => rings.map((ring) => flatToXZArray(flat(ring)))), onLane = (x, z) => lanes.some(([ring, ...holes]) => pointInRing(x, z, ring) && !holes.some((h) => pointInRing(x, z, h)));
       const higher = [...STRIPS, ...GRAVEL].map(([ring]) => flatToXZArray(flat(ring))).concat(paved); // laid over that asphalt
       for (const row of [...BAYS, ...UTBY_ROWS]) jobs.push([ground, row, on]); // after all of those above

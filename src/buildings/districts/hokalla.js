@@ -86,6 +86,6 @@ const IN_THE_LAWN = [[-1605.5, -3669.3]]; // garages in the city's survey, but n
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) if (b.words?.includes('@') && LOOKS[b.look]) b.gables = b.words;
-  for (const b of buildings) if (b.c === 'garage' && houseAt(IN_THE_LAWN, b.r[0])) { b.c = 'shed'; delete b.way; }
+  for (const b of buildings) if (b.c === 'garage' && houseAt(IN_THE_LAWN, b.r[0])) b.c = 'shed';
   return found;
 }
