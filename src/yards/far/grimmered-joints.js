@@ -1,5 +1,5 @@
 // The seams between paved areas that were drawn one by one, from Hagen to Tynnered (T70): strips of grass, most of them a hand to a third of a metre wide, where the aerial photo of 2025 has paving from one to the other.
-// Those between two drives or terraces of public/data/garden-paving.json are in that file, for they lie lower.
+// Those that join mostly the drives and terraces of public/data/garden-paving.json, or a car park, are in that file, for these lie lower. Where a strip has a yard on its other side, a step of about 7 cm stays.
 // Worked out by a program from the outlines of the paving: gaps under 0.8 m wide with no hedge in them and no grass on the photo, each in the material of what it joins most.
 // m, x east and z south; src/yards/far.js says what is read here.
 export const YARDS = [
@@ -343,7 +343,6 @@ export const PAVED = [
   ["#8a847e",[[-4834.1,3752.9],[-4830.6,3750.6],[-4831,3750.1],[-4834.2,3752.8]]],
   ["#78726c",[[-4754.8,4100],[-4761,4099.7],[-4760.8,4100.1],[-4754.8,4100.1]]],
   ["#7e786c",[[-4369.2,4176.9],[-4369.6,4177.6],[-4363.2,4183.2],[-4363.1,4183],[-4367,4179.7]]],
-  ["#9c9892",[[-4866.2,5168.2],[-4866.2,5168],[-4870.4,5168]]],
   ["#72665a",[[-4262.9,5888.9],[-4262.9,5889.4],[-4261.8,5888.7]]],
   ["#8a847e",[[-4224.5,6345.7],[-4224.5,6345],[-4225.6,6345.9]]],
   ["#847e72",[[-4200,6266.7],[-4200,6267.8],[-4199.8,6267.9],[-4199.7,6266.7]]],
