@@ -45,7 +45,7 @@ function chimney(p) {
   p.cyl(NARROW - 0.25, NARROW - 0.25, 0.06, 20, SOOT, 0, TALL + 0.02, 0);
 }
 
-const drum = (p) => p.cyl(4.1, 4.1, 1.5, 32, LID, 0, 3.6, 0);
+const drum = (p) => p.cyl(4.1, 4.1, 2.4, 32, LID, 0, 3.15, 0); // from inside the tank, whose roof lies behind a parapet
 
 function mast(p) {
   const side = (y) => FOOT + ((HEAD - FOOT) * y) / HIGH, corner = (k, y) => { const a = (k * Math.PI) / 2 + Math.PI / 4 + 0.65, r = side(y) * Math.SQRT2; return [Math.cos(a) * r, y, Math.sin(a) * r]; };

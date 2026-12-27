@@ -13,7 +13,7 @@ export const LOOKS = {
   // The rows. Flat: one long roof of sheet or felt. Dormers: one storey under a steep roof of tiles, two boxes for every home. Courts: homes round small gardens, wing by wing. High: two storeys under a low ridge.
   onneredFlat: flat(), onneredDormers: ridge(0.85, { tiles: 1, steep: 1, boxes: { every: 8, sill: 0.7 } }), onneredCourts: ridge(0.35), onneredHigh: ridge(0.3),
   onneredBlock: flat({ plain: 0 }), onneredBlockRidge: ridge(0.4, { plain: 0, tiles: 1 }), onneredTiles: ridge(0.35, { tiles: 1 }), onneredManor: home({ roof: 'hipped', pitch: 0.5 }),
-  onneredSchool: ridge(0.3), onneredSchoolFlat: flat({ walls: ['#d5cfc2'] }), onneredHall: flat({ style: INDUSTRY, walls: ['#c4c5c2'] }), onneredHeat: flat({ style: INDUSTRY, walls: ['#b04a2c'], noPlant: 1 }),
+  onneredSchool: ridge(0.3), onneredSchoolFlat: flat({ walls: ['#d5cfc2'] }), onneredHall: flat({ style: INDUSTRY, walls: ['#c4c5c2'] }), onneredHeat: flat({ style: INDUSTRY, walls: ['#b04a2c'] }),
 };
 
 const HOUSES = [ // x, z, look

@@ -1,5 +1,5 @@
-// The car parks between Grimmereds by and Tynnered, x -4900 to -4480, z 5230 to 5540, and three yards to play on in eastern Hagen, off the city's aerial photo of 2025 (T70). The streets, drives and paths round them: tynnered-homes-paving.js.
-/** The asphalt of the four that have bays: along the street of the red blocks, west of them, by the filling station, and round the shop at the roundabout. */
+// The car parks between Grimmereds by and Tynnered, x -4900 to -4480, z 5230 to 5540, and in eastern Hagen one more and three yards to play on, off the city's aerial photo of 2025 (T70). The streets, drives and paths round them: tynnered-homes-paving.js.
+/** The asphalt of the five that have bays: north of the preschool at (-4410, 3000), along the street of the red blocks, west of them, by the filling station, and round the shop at the roundabout. */
 export const YARDS = [
   [[[-4431.9, 2972.6], [-4407.4, 2968.3], [-4406.5, 2973.6], [-4404.5, 2978.4], [-4403.5, 2983.6], [-4431, 2988.5]]],
   [[[-4830.2, 5448.9], [-4832.5, 5450.7], [-4830.2, 5454], [-4775.2, 5415.8], [-4776.2, 5410.9], [-4785.6, 5411.9], [-4797.2, 5414.5], [-4797.9, 5413.6], [-4812.4, 5423.5], [-4830.2, 5434.2], [-4830.2, 5435.9], [-4832.2, 5437.3], [-4830.2, 5440.3]]],
