@@ -5,6 +5,8 @@ import { keys } from '../core/keys.js';
 import { buildRider } from './rider.js';
 import { createChaseCamera } from './camera.js';
 import { createLook } from './look.js';
+import { createWalk, readWalking, storeWalking } from './walk.js';
+import { lensOnFoot } from '../core/lens-fade.js';
 import { keepRight, roomAhead } from './keep-right.js';
 
 const MAX_SPEED = 8.5;       // m/s (~30 km/h)
@@ -21,11 +23,14 @@ const WALL_TURN = 2.5;       // rad/s at most that a wall turns the bike
 const DEAD_END = 12, WAY_OUT = 20; // m: with less than this ahead a landing turns round, if there is this much the other way
 const FAR_STREET = 150;      // m: a landing goes to no street that is further away, if there is open ground by the place itself
 const POST_RADIUS = 0.3;     // the same against trunks, lamps and other posts: a near miss is a miss
+const CHANGE = 0.7;          // s for the camera from the saddle to one's own eyes, and back
 const STEP = 1 / 60;         // longest physics step; slower frames are split up
 const PROBES = [0, 0.6, -0.6, 1.2, -1.2]; // where the front half of the bike's circle is tested, from its direction of travel
 // No gateway may be over the bike or, whichever way it faces, over the camera coming down 6 m behind: m east and south.
 const UNROOFED = [[0, 0], ...[3, 5, 7].flatMap((d) => Array.from({ length: 5 * d }, (_, i) => [Math.sin(i * 1.2566 / d) * d, Math.cos(i * 1.2566 / d) * d]))];
 const SLIDES = [0.15, 0.3, 0.45, 0.6, 0.8, 1, 1.2, 1.4]; // rad a blocked move may be bent to follow a wall
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
 export function createBike(ctx) {
   const model = buildRider(ctx);
@@ -44,16 +49,18 @@ export function createBike(ctx) {
     model,
     /** Set to {throttle: -1..1, steer: -1..1, boost: bool} to drive without a keyboard. */
     autopilot: null,
+    walking: readWalking(), // off the bike: walk.js moves the player then
     look: createLook(),  // which way you look, relative to the way ahead
     /** Place the bike at world x,z facing heading (radians). */
     spawn(x, z, heading = 0, y = ctx.heightAt(x, z)) {
       player.position.set(x, y, z);
       player.heading = heading; player.speed = 0; player.bumps = 0; player.distance = 0;
-      model.visible = true;
+      model.visible = !player.walking;
       model.position.copy(player.position); model.rotation.set(0, heading, 0); // there already while the camera lands
       lean = 0;
-      player.look.reset();
-      chase.reset();
+      player.look.reset(); player.look.limits();
+      chase.reset(); // on foot too: a landing asks what it would see
+      if (player.walking) walk.reset();
     },
     /** Snap to the nearest rideable road near x,z, on the right-hand side. facing: the way to go along it, if it
      *  matters. outside: not under a roof, nor right beside one (for landings from the air). here: at this very place, if it is free. */
@@ -135,12 +142,34 @@ export function createBike(ctx) {
       } else player.spawn(x, z, facing ?? 0);
     },
     /** Write where the chase camera sits and what it looks at (the landing ends here). */
-    chaseView(eye, target) { chase.view(eye, target); },
+    chaseView(eye, target) { (player.walking ? walk : chase).view(eye, target); },
+    /** Off the bike or on it again, right here; from the air: how the next landing ends. */
+    walk(on = !player.walking) {
+      if (on === player.walking || ctx.mode === 'landing' || ctx.loading.active) return;
+      player.walking = on;
+      storeWalking(on);
+      if (ctx.mode !== 'ride') return;
+      if (!calm.matches) change = { t: 0, position: ctx.camera.position.clone(), quaternion: ctx.camera.quaternion.clone() };
+      const { x, y, z } = player.position;
+      player.spawn(x, z, player.heading, y);
+    },
   };
   ctx.player = player;
+  const walk = createWalk(ctx, player), { spawnOnRoad } = player;
+  player.spawnOnRoad = (...where) => { spawnOnRoad(...where); if (player.walking) walk.toPavement(); };
 
   const chase = createChaseCamera(ctx, player), eye = new THREE.Vector3(), aim = new THREE.Vector3();
   let lean = 0;        // radians into the corner
+  let change = null;   // from where the camera glides to its new place, off the bike or on it
+
+  function glide(dt) {
+    if (!change) return;
+    change.t = Math.min(1, change.t + dt / CHANGE);
+    const k = THREE.MathUtils.smootherstep(change.t, 0, 1), { position, quaternion } = ctx.camera;
+    position.lerpVectors(change.position, position, k);
+    quaternion.slerp(change.quaternion, 1 - k);
+    if (change.t === 1) change = null;
+  }
 
   /** Height to stand at on street `seg` itself: up on its ramp or bridge, or under the one that crosses it. */
   function surfaceOf(seg, x, z) {
@@ -216,7 +245,13 @@ export function createBike(ctx) {
   }
 
   ctx.onUpdate((dt) => {
-    if (ctx.mode !== 'ride') { chase.rest(); return; }
+    lensOnFoot(player.walking, dt);
+    if (ctx.mode !== 'ride') {
+      change = null;
+      if (player.walking && ctx.mode === 'landing') walk.rest(dt); else chase.rest();
+      return;
+    }
+    if (player.walking) { walk.update(dt); glide(dt); return; }
     const ap = player.autopilot;
     let throttle, steerIn, boost;
     if (ap) { throttle = ap.throttle ?? 0; steerIn = ap.steer ?? 0; boost = !!ap.boost; }
@@ -239,6 +274,7 @@ export function createBike(ctx) {
     player.look.step(dt, player.speed);
     chase.update(dt, lean, BOOST_SPEED);
     model.userData.pose(dt, player, throttle);
+    glide(dt);
   });
 
   return player;
