@@ -1,0 +1,8 @@
+{
+ "about": "The villas and terraces of Stensjöhöjd, east of x 4000",
+ "streets": 1,
+ "homes": ["stensjon-hill.json"],
+ "boxes": [[4000, 5168, 4410, 5400], [4000, 5400, 4020, 5425]],
+ "looks": [],
+ "seen": []
+}

@@ -13,7 +13,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # -I leaves the script's folder out
 from build_outskirts import KINDS, STREETS, gardens
 
-AREAS = {"South of Stensjön": ("stensjon-far.json", (3375, 5169, 4405, 5425))}  # the houses, and x0, z0, x1, z1 in m: north of z 5169 the ground is the city's
+AREAS = {"South of Stensjön": ("stensjon-far.json", (3375, 5169, 4000, 5425))}  # the houses, and x0, z0, x1, z1 in m: north of z 5169 the ground is the city's
 GREEN = {"wood", "water", "rock", "yard"}  # no gardens there
 
 
