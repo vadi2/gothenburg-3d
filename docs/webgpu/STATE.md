@@ -63,10 +63,13 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   three passes, `rays: sun`, `rays: all round`, `rays: mirrors`, each with a time of its own in the bench.
   Measured at 92f13fed0 with the city of 27 December, card at 120 W, two rides each (pictures/s, slowest 1 %, card, of it rays, page's own drawing): Standard **68 and 73, 23 to 24, 8.6 to 8.9 ms, 6.6 to 6.8 ms, 8.6 to 9.3 ms**;
   `share=1` 65 to 66, 21 to 22, 12.7 to 13.4, 10.1 to 10.8; Cinematic **53 to 56, 26 to 28, 11.9 to 12.3, 8.9 to 9.2, 12.4 to 12.9**. In Standard the light from all round takes 4.3 ms, the mirrors 1.5, the sun 0.9.
-  So in Standard the page's own drawing now takes as long as the card: fewer rays alone will hardly help there. Each ride bumped into something once: something of the new city stands in its way.
+  So in Standard the page's own drawing now takes as long as the card: fewer rays alone will hardly help there. Each ride bumps once, at 171.7, 343.8: into the
+  post of a tram stop at 171.55, 343.38, about 1 m beside the way from 200, 375 to 165, 338. To do: move that point of the way in `bench.js` a metre or two; rides from before and after then differ a little.
 - **People close by** had two faults. The dots over someone nearer than about 4 m are the game's own dissolving (`src/core/lens-fade.js` and others: a grain fixed on the screen), not the halved rays; the grain now turns with every
   picture (`gTurn` in `glsl/chunks.js`), so that the smoothing makes a veil of it. And their shaded side was nearly black, as rays began inside the boxes that stand for them: those are marked as closed bodies (bit 3, `rays.md`),
-  and a ray from inside comes out. Seen here in one place by day; on fast legs a little grain is left.
+  and a ray from inside comes out. Seen on the Tuxedo
+  at 67e48d4dd in 14 rows of pictures, day and night: no flicker, an even fine weave for 4 to 6 pictures, nothing slower (Standard 70 and 73 pictures/s, Cinematic 55 and 56). Left open: at night white specks for two or three
+  pictures where a dark head dissolves before a brightly lit window; thin railings behind somebody who has just gone come back in pieces for a few pictures.
 - About one picture in ten takes over 9 ms longer on the card, at random; a test page without the game did that too. Perhaps Chrome or the driver; not proven.
 - **Nothing arrives late:** `renderer.settled(most)` also fills the rays' city, unseen, before the loading screen lifts and (2 s at most) before a landing or a jump. Cutting the houses at a new place costs
   about 0.5 s once; here a jump of 700 m was complete after 1.4 s. After a flight down from the air the walk starts anew, with the cuts already there.
@@ -86,7 +89,7 @@ card and in the rays' city, for which every feature that reads them again must b
 Load time: `main` of 27 December takes twice as long as that of 26 December, here 179 s with three.js and 194 s with this renderer (92 to 97 s before): not this renderer's doing. On the Tuxedo 101 to 108 s, three.js 115 s, 44 s before the merge.
 
 ## Waits for a measurement on the Tuxedo
-Standard and Cinematic with the closed bodies and the turning grain, and a look at someone walking close by; and at 175 W, when the owner has the laptop back in its full-power profile.
+Nothing new. Still to do: all of it at 175 W, when the owner has the laptop back in its full-power profile.
 
 ## Ideas taken from the Vancouver game (`vancouver.md`; ideas only, no text)
 Light from bounces kept in the world, in cells that remember where their rays hit, so that relighting needs no ray. Lamps: an exact sum without shadows times a traced, smoothed share.
