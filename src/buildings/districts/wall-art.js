@@ -48,7 +48,7 @@ import { glassbow, french, front, loggia } from './tower-fronts.js';
 import { gallery } from './eriksberg-fronts.js';
 import { DOOR_SHIFT } from '../styles.js';
 
-/** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `gates`: openings in it, [from, to, half width, top].
+/** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `piece`: of a row that ../stepped-rows.js has cut, down to one garage. `gates`: openings in it, [from, to, half width, top].
  * `ground(s)`: how high it lies at the part `s` of the wall, `sunk(s)`: how far below the ground floor the door there stands, `deep(s)`: tells the shader; `sober`: added to the floors where the house has no moulding (SOBER in styles.js); `turns`: does the house turn away at the start and at the end, or meet another part of itself. */
 export function wallArt(t, list, w) {
   const { ax, ay, ux, uy, L, col } = w, nx = uy, ny = -ux;
@@ -57,7 +57,7 @@ export function wallArt(t, list, w) {
     if (a.skip && nx * a.skip[0] + ny * a.skip[1] > 0.9) continue;
     if (a.near && Math.hypot(ax + (ux * L) / 2 - a.near[0], ay + (uy * L) / 2 - a.near[1]) > 4) continue;
     if (a.away && nx * (ax + (ux * L) / 2 - a.away[0]) + ny * (ay + (uy * L) / 2 - a.away[1]) < 0) continue;
-    if (L < (a.min ?? 4) || L > (a.max ?? Infinity)) continue;
+    if (L < (w.piece ? 2.6 : a.min ?? 4) || L > (a.max ?? Infinity)) continue;
     if (a.corners && w.turns.filter(Boolean).length !== a.corners) continue;
     t.setDepth(0);
     const here = a.drop ? { ...w, base: w.base - a.drop, foot: w.foot + a.drop, eaves: w.eaves + a.drop } : w;

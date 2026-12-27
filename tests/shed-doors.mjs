@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { settleHeights } from '../src/buildings/classify.js';
 import { findLanes } from '../src/buildings/garage-lanes.js';
-import { GARAGE_DOORS, PLAIN, SHED_DOOR } from '../src/buildings/styles.js';
+import { GARAGE_DOORS, PLAIN, SHED_DOOR, WALL } from '../src/buildings/styles.js';
 import { facing } from '../src/buildings/openings.js';
 import { orient, signedArea } from '../src/buildings/shapes.js';
 import { stepCityRows, stepRows } from '../src/buildings/stepped-rows.js';
@@ -54,7 +54,20 @@ const steps = stepRows([row], slope), hangs = (b, ground) => { // m from the gro
   return b.floor - ground((r[i] + r[k]) / 2 + e * 0.5, -((r[i + 1] + r[k + 1]) / 2 + n * 0.5));
 };
 const cut = stepCityRows(buildings, heightAt), cityRows = new Set(cut.flatMap((b) => b.of ?? [])), high = cut.filter((b) => b.of && hangs(b, heightAt) > 0.8);
+// As the extruder builds them: the pieces it gives no gates in the wall that was measured, or another floor.
+const wrong = (list, ground) => {
+  const made = extruder.build({ THREE, heightAt: ground, stats: {} }, list, new Map(), []), at = new Set();
+  for (const { position: P, aFac: F } of made.tiles) for (let i = 0; i < P.length / 3; i++) if ((F[i * 4] & 15) === PLAIN && F[i * 4 + 2] === GARAGE_DOORS) at.add(spot(P[i * 3], -P[i * 3 + 2]));
+  const near = (x, y) => [-1, 0, 1].some((a) => [-1, 0, 1].some((c) => at.has(`${Math.round(x * 5) + a},${Math.round(y * 5) + c}`)));
+  return list.filter((b, i) => {
+    const r = orient(b.r[0], true), g = facing(r, b.gates[0]), k = (g + 2) % r.length;
+    return !near(r[g], r[g + 1]) || !near(r[k], r[k + 1]) || Math.abs(made.walls[i * WALL] - b.floor) > 0.01;
+  });
+};
+const badSteps = wrong(steps, slope), badCity = wrong(cut.filter((b) => b.of), heightAt);
 const checks = [
+  [!badSteps.length && !badCity.length, `${badSteps.length} and ${badCity.length} pieces built without their gates or at another height${badCity.slice(0, 9).map((b) => ` (${b.r[0][0] / 10},${-b.r[0][1] / 10})`)}`],
+  [stepRows([{ ...row, look: 'southGarage' }], slope).length === 1, 'a garage whose look has no gates stays whole'],
   [steps.length >= 5 && steps.every((b) => Math.abs(hangs(b, slope)) < 0.3) && Math.abs(steps.reduce((sum, b) => sum + size(b), 0) - size(row)) < 0.01, `a row on a slope stands in ${steps.length} pieces, each with its gates at the ground, and nothing of it is lost`],
   [stepRows([row], () => 50)[0] === row, 'on level ground it stays as it is'],
   [cityRows.size >= 25 && high.length <= DUG_IN, `${cityRows.size} rows of the city in steps, ${high.length} pieces with gates more than 0.8 m above the ground (at most ${DUG_IN})`],
