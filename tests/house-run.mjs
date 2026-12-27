@@ -27,7 +27,7 @@ for (const f of ['src/buildings/extrude.js', 'src/buildings/roofs.js', 'src/bike
 }
 r = run([HOUSE, 'tests/keyboard.mjs']);
 check('a test that the branch changes is run', r.tests?.includes('keyboard') && r.left.includes('gamepad'), r);
-for (const line of ["ctx.quality === 'x'", 'CINEMATIC', 'if (rich) add()', 'if (f.lush) add()', 'ctx.onUpdate(f)', 'f().then(g)', 'ctx.later(f)', 'ctx.background(f)', 'ctx.waitFor(f)', 'ctx.spare()', 'ctx.load(f)', 'setTimeout(f)', 'setInterval(f)', 'requestAnimationFrame(f)', 'fetch(f)', 'new Worker(f)', 'new Promise(f)', 'await f', 'import(f)', 'yield* layersOf(ctx, f)']) for (const sign of '+-') {
+for (const line of ["ctx.quality === 'x'", 'CINEMATIC', 'if (rich) add()', 'if (f.lush) add()', 'ctx.onUpdate(f)', 'f().then(g)', 'ctx.later(f)', 'ctx.background(f)', 'ctx.waitFor(f)', 'ctx.spare()', 'ctx.load(f)', 'setTimeout(f)', 'setInterval(f)', 'requestAnimationFrame(f)', 'fetch(f)', 'new Worker(f)', 'new Promise(f)', 'await f', 'import(f)', 'yield* layersOf(ctx, f)', 'waiting()']) for (const sign of '+-') {
   r = run([HOUSE], ['+++ b/src/buildings/districts/haga.js', sign + line]);
   if (!BOOT.every((t) => r.tests?.includes(t)) || !r.left.includes('keyboard')) check(`the tests that boot the city, for "${sign}${line}"`, false, r);
 }
