@@ -95,6 +95,7 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "West of Grimmered": CLEARED,
     "Nya Varvet, eastern part": CLEARED,
     "Påvelund, eastern part": CLEARED,
+    "Southern Tynnered, beyond the height grid": ALL,
     # T65
     "Skälltorp": CLEARED, "Skälltorp north": CLEARED, "Skälltorp top": CLEARED,
     # T69
@@ -112,8 +113,9 @@ APART = {"Nya Varvet, western Hagen and Påvelund": 1.1, "Nya Varvet, eastern pa
 PART = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (2290, 9999)}
 CLEAR = {"motorway": 14, "trunk": 14, "standard_gauge": 9}  # m from the middle of the lanes or the track: no walls (CLEARED)
 EASTERN = {"Björkekärr, eastern part", "Utby, south of the railway", "Björkekärr to Utby, east of the height grid"}
-OUTSKIRTS = EASTERN | {"Biskopsgården, west of the outlines", "Norra Biskopsgården, by Svarte mosse"}  # some or all of whose streets are only in outskirts.bin: nothing in the game moves a line off those
-WITH_FAR = EASTERN | {"Torpa and Björkekärr, east of the outlines", "Gamlestaden, north of the outlines"}  # many of whose houses or sheds stand in far-houses.json
+TYNNERED = "Southern Tynnered, beyond the height grid"  # its hedges are in far-hedges.json (far_hedges.py), which also draws them from afar
+OUTSKIRTS = EASTERN | {"Biskopsgården, west of the outlines", "Norra Biskopsgården, by Svarte mosse", TYNNERED}  # some or all of whose streets are only in outskirts.bin: nothing in the game moves a line off those
+WITH_FAR = EASTERN | {"Torpa and Björkekärr, east of the outlines", "Gamlestaden, north of the outlines", TYNNERED}  # many of whose houses or sheds stand in far-houses.json
 BAY = 1.7  # m from the middle of a row of parking bays: nothing stands so far inside one
 BRIDGE, FOOTBRIDGE = 8, 3  # m, the same for every other street or track on a bridge, and for a path
 QUAY = 6  # m from the water of the river and the docks: quays have walls of their own
@@ -150,6 +152,12 @@ LOW, HIGH = 0.3, 1.6  # m, of a wall
 FLUSH, TERRACE = 0.1, 0.5  # m: in the inner city (INNER) a "wall" that stands up less than FLUSH is an edge in the paving, not a wall, unless the ground on its two sides differs by TERRACE; other low ones keep their height
 CELL = 0.5  # m, of the scanned ground
 STRIP = 600  # m, of it at once
+# m east and north: the linked homes at its western edge, without the tennis court south of them. What the survey calls fences between their gardens are plastered walls in the city's
+# aerial photo of 2025, and nearly all of them were measured at their top, 1.6 to 1.9 m over the ground; those that were not get TALL_WALL.
+TALL_WALLS, TALL_WALL, TALL_FROM = shapely.box(-5000, -6645, -4775, -6400) - shapely.box(-5000, -6645, -4945, -6588), 1.7, (1.4, 2.0)
+TYNNERED_ROWS = shapely.box(-4332, -6400, -4190, -6290)  # m east and north: four rows of small homes that the map calls flats
+PASSING = shapely.MultiPoint([(-4375, -5917), (-4214, -6095), (-4187, -6160), (-4345, -6145)]).buffer(12)  # fences of a pitch, a car park, flats and a preschool that come near a home
+BY_FLATS = 12  # m
 FAR = "Gamlestaden, north of the outlines"  # beyond the streets of roads.json; from outskirts.bin those that outskirts.js draws there
 # m east and north. Called walls there: the edges of the platforms and slabs along the railway, the kerb of a roundabout, and the tables and round seats in a schoolyard, which gamlestaden-north-things.js has
 FAR_WALLS = shapely.union_all([shapely.box(2218, 2500, 2290, 3450), shapely.Point(2399, 2872).buffer(12), shapely.box(2680, 2700, 2756, 2862)])
@@ -345,6 +353,8 @@ def district(raw, out, name, land, houses, survey, next_door):
         for kind in KINDS:
             elsewhere[kind] |= streets
         elsewhere["wall"] |= FAR_WALLS
+    if name == TYNNERED:
+        elsewhere["fence"] |= shapely.union_all([g for g in survey["hedge"] if land.intersects(g)]).buffer(0.5)
     if name in OUTSKIRTS:
         streets = outskirts(out, land)
         elsewhere = {kind: ground | streets for kind, ground in elsewhere.items()}
@@ -363,6 +373,13 @@ def district(raw, out, name, land, houses, survey, next_door):
         if setting == INNER:
             data[kind] = cut(data[kind], (land - near_homes) | others[kind == "fence"], False)
     data["steel"], data["railing"], data["blocks"] = [], [], []
+    low = {}  # of walls that keep another height than one from LOW to HIGH: id -> m
+    if name == TYNNERED:
+        data["hedge"] = []
+        tall = [g for g in data["fence"] if TALL_WALLS.contains(g)]
+        data["fence"] = [g for g in data["fence"] if not TALL_WALLS.contains(g)]
+        low = {id(g): h if TALL_FROM[0] < (h := wall_height(g, height)) < TALL_FROM[1] else TALL_WALL for g in tall}
+        data["wall"] += tall
     if setting == CLEARED:  # along the tracks of the Saltholmen line, which roads.json doesn't have, no garden's pickets
         beyond = json.loads((out / "beyond-rails.json").read_text())["tracks"]
         rails = shapely.union_all([g.buffer(BY_RAILS) for t in beyond if (g := shapely.LineString(np.reshape(t["p"], (-1, 2)) / 10)).dwithin(land, BY_RAILS)])
@@ -371,12 +388,19 @@ def district(raw, out, name, land, houses, survey, next_door):
         homes = shapely.union_all([gardens, *(g.buffer(PLOT) for c, g in near if c in (None, "residential") and g.area < SMALL)])
         if name == FAR:
             homes &= FAR_GARDENS
+        if name == TYNNERED:  # one that only passes a garden is not a garden's
+            homes = shapely.union_all([homes, TYNNERED_ROWS])
+            homes = shapely.union_all([g.buffer(0.1) for g in data["fence"] if g.intersection(homes).length > g.length / 2 and g.disjoint(PASSING)])
         wire = lambda g: g.disjoint(homes) or (g.length > 60 and g.intersects(WIRE)) or (FLATS.contains(g) and not g.dwithin(walls_of_houses, JOINED))
         data["steel"] = [g for g in data["fence"] if wire(g)]
         data["fence"] = [g for g in data["fence"] if not wire(g)]
         data["railing"] = [g for kind in ("fence", "steel") for g in data[kind] if IRON.contains(g.centroid)]
         for kind in ("fence", "steel"):
             data[kind] = [g for g in data[kind] if not IRON.contains(g.centroid)]
+        if name == TYNNERED:  # as in the inner city (INNER): beside the doors and terraces of flats no mesh, but iron
+            flats = shapely.union_all([g.buffer(BY_FLATS) for c, g in near if c == "apartments"])
+            data["railing"] = [g for g in data["steel"] if flats.contains(g)]
+            data["steel"] = [g for g in data["steel"] if not flats.contains(g)]
         data["railing"] += [g for g in data["fence"] if NO_PICKETS.contains(g.centroid)]
         data["fence"] = [g for g in data["fence"] if not NO_PICKETS.contains(g.centroid)]
     if setting == INNER:
@@ -403,11 +427,10 @@ def district(raw, out, name, land, houses, survey, next_door):
     if name in RIBBONS:
         streets = shapely.STRtree([g.buffer(BY_STREET, join_style="mitre") for g in ribbons(out) if g.intersects(land)])
         data = {kind: once(cut(beside(lines, streets), walls_of_houses, False), 0.3) for kind, lines in data.items()}  # moved ones may have come into a house, or onto another
-    low = {}  # of walls that keep a height under LOW: id -> m
-    if setting == INNER:
-        measured = {id(g): wall_measures(g, height) for g in data["wall"]}
-        data["wall"] = [g for g in data["wall"] if not (measured[id(g)][0] < FLUSH and measured[id(g)][1] < TERRACE)]
-        low = {id(g): measured[id(g)][0] for g in data["wall"] if FLUSH <= measured[id(g)][0] < LOW}
+    if setting == INNER or name == TYNNERED:
+        measured = {id(g): wall_measures(g, height) for g in data["wall"] if id(g) not in low}
+        data["wall"] = [g for g in data["wall"] if id(g) in low or not (measured[id(g)][0] < FLUSH and measured[id(g)][1] < TERRACE)]
+        low |= {id(g): measured[id(g)][0] for g in data["wall"] if id(g) not in low and FLUSH <= measured[id(g)][0] < LOW}
     high = lambda g: [round(10 * (low.get(id(g)) or min(HIGH, max(LOW, wall_height(g, height)))))]
     return {kind: [(high(g) if kind in ("wall", "blocks") else []) + flat(g) for g in sorted(data[kind], key=lambda g: g.coords[0])] for kind in ("wall", "blocks", "fence", "steel", "railing", "hedge")}
 
