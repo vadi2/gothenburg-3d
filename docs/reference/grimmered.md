@@ -279,6 +279,7 @@ lie some twenty allotments between it and the tramway, about 10 by 8 m each, in 
 - **Three yards to play on in eastern Hagen**, which the photo's grey had made asphalt: the school's at (-4481, 3107) is pale grit, the preschool's at (-4410, 3000) and the one between the rows at (-4500, 3910) have sand (`grimmereds-south.js`).
 
 ## Front doors and the paths to them, west of Grimmered and in its south (T70, 27 December)
-`pipeline/garden_paths.py` gives 955 villas a front door and leads a path to 534 of these and of the doors known before, laid as kind 4 of `garden-paving.json`; 297 stand on paved ground already.
+`pipeline/garden_paths.py` gives 968 villas a front door and leads a path to 539 of these and of the doors known before, laid as kind 4 of `garden-paving.json`; 295 stand within 1 m of paved ground already.
 - **A guess:** all of it but where the paving, the streets, the walls and the hedges are. No open source tells where a front door is, and the photo from above shows such narrow paths only here and there.
-- **Without a path:** 186 doors. The hedges, fences and walls of the survey close the way there from the door on a straight line, and no path may go through one.
+- **The door in the middle of a bay:** the game draws a wooden house's door there, wherever the list has it, so the script puts it there too. Six doors still stand one bay beside their point, because of the house next to them.
+- **Without a path:** 182 doors. A hedge, fence or wall of the survey, a tree or another house closes every straight way, or there is no paved ground within 22 m.
