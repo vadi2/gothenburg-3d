@@ -5,7 +5,7 @@ import { DECK, NURSERY, WHITE, floorsOf, pinDecks, slab } from './backa.js';
 import { DECKS } from '../../yards/far/backa-top.js';
 
 const NOWHERE = 99, EAST = [1, 0], SOUTH = [-0.2, -0.98], WEST = [-1, 0]; // east and north
-const BLUE_GREY = '#5e6c76', DARK = '#4c565d', SOD = '#77603f', BRICK = '#a5644a';
+const BLUE_GREY = '#5e6c76', DARK = '#4c565d', SOD = '#77603f', BRICK = '#a5644a', TILE = '#b86848', ALONG = [0.91, -0.41];
 /** Six to eight floors, the northernmost four: a dark roof and stacks of balconies with blue fronts. */
 const high = (x, z) => [x, z, { ...slab(0, 0, '#d3d5d1', WEST)[2], roof: 'flat', felt: DARK, cap: '#8fb4c6', dress: { stacks: [{ to: WEST, every: 12, w: 4.2, deep: 1.2, rail: '#7fa6b8', field: '#7fa6b8' }] } }];
 /** Three floors with a balcony or a garden for each home, under a hipped roof of blue-grey sheet. */
@@ -14,6 +14,8 @@ export const long = (x, z, to) => [x, z, { ...slab(0, 0, '#cfcabf', to)[2], shee
 export const fresh = (x, z, wall, felt, to, more) => [x, z, { style: LAMELLA, fresh: 1, walls: [wall], brick: 0, roof: 'flat', felt, cap: '#8b969c', stack: 0, sober: 1, lights: 0, noPlant: 1,
   balcony: { cols: [WHITE], from: NOWHERE, to }, dress: { stacks: [{ to, every: 6.5, w: 3.4, deep: 1.5, rail: '#c9cbc8', field: '#dfe0dd' }] }, ...more }];
 export const ridged = (sheet) => ({ roof: 'gabled', pitch: 0.3, sheet, eaves: 0.1 });
+/** The same under a steep roof whose ridge runs along `ridge` (east, north). */
+const steep = (ridge, more) => ({ roof: 'gabled', pitch: 0.55, ridge, eaves: 0.2, ...more });
 export const flat = (wall, felt, more) => ({ style: MODERN, walls: [wall], brick: 0, roof: 'flat', felt, cap: '#c3c8c8', ...more });
 
 export const { LOOKS, named: HOUSES } = nameLooks('backaTop', [
@@ -30,8 +32,11 @@ export const { LOOKS, named: HOUSES } = nameLooks('backaTop', [
   fresh(945.5, -4694.55, '#c9c5ba', SOD, SOUTH, { dress: undefined }),
   // round it
   fresh(905.4, -4856.4, BRICK, '#69767e', SOUTH, { brick: 1 }), fresh(967.7, -4825.25, BRICK, '#69767e', SOUTH, { brick: 1 }), fresh(951.2, -4780.7, BRICK, '#6f6245', SOUTH, { brick: 1 }), fresh(944.6, -4741.75, BRICK, '#69767e', SOUTH, { brick: 1 }),
-  fresh(995.9, -4771.95, '#8f9290', '#626f78', SOUTH), fresh(990.9, -4730.95, '#e0c25c', '#e3cd7e', SOUTH, ridged('#e3cd7e')), fresh(990.5, -4705.4, BRICK, '#69767e', SOUTH, { brick: 1 }), fresh(972.4, -4683.7, '#c9c5ba', '#6f7d85', SOUTH),
+  fresh(995.9, -4771.95, '#8f9290', '#626f78', SOUTH), fresh(990.9, -4730.95, '#e0c25c', '#e3cd7e', SOUTH, ridged('#e3cd7e')), fresh(972.4, -4683.7, '#c9c5ba', '#6f7d85', SOUTH),
   fresh(994.3, -4669.75, '#dfe3e2', '#c3d2d6', EAST, ridged('#c3d2d6')), fresh(967.5, -4655.6, '#c5c2b8', '#55656f', SOUTH),
+  // Round the court behind it: a wing under pale sheet, a front half under tiles and half under sheet, both with solar cells, and a wing under tiles
+  fresh(978.3, -4715.65, BRICK, '#a0aab0', WEST, { brick: 1, ...steep([0.3, 0.95], { sheet: '#a0aab0' }) }), fresh(980.65, -4703.6, BRICK, TILE, SOUTH, { brick: 1, ...steep(ALONG, { tiles: 1, cells: [{ at: [[973.9, -4702.6], [985.3, -4697.5], [986.5, -4700.2], [975.1, -4705.3]], rows: 2, cols: 10, fill: [0.96, 0.96] }] }) }),
+  fresh(994.45, -4697.25, BRICK, '#69767e', SOUTH, { brick: 1, ...steep(ALONG, { sheet: '#69767e', cells: [{ at: [[989.6, -4695.5], [996.4, -4692.4], [997.6, -4695.1], [990.8, -4698.2]], rows: 2, cols: 6, fill: [0.96, 0.96] }] }) }), fresh(1004.35, -4697.4, BRICK, TILE, EAST, { brick: 1, ...steep([0.44, 0.9], { tiles: 1 }) }),
   fresh(870.5, -4642.4, '#d2cec3', '#5b6a74', SOUTH), fresh(929.8, -4616.75, '#d2cec3', '#5b6a74', WEST), fresh(827, -4634.7, '#c9b394', '#5b6a74', EAST), fresh(841, -4611.35, '#c9b394', '#5b6a74', SOUTH), fresh(868.1, -4618.4, '#d2cec3', '#5b6a74', WEST), fresh(904.8, -4609, '#d2cec3', '#5b6a74', EAST),
   // west of the street: two long houses with a ridge, and homes under roofs of sedum
   fresh(808.1, -4733.95, '#b7bab7', '#46525c', EAST, ridged('#46525c')), fresh(785.6, -4680.5, '#b7bab7', '#46525c', EAST, ridged('#46525c')), fresh(731.5, -4554.65, '#a9a59b', '#555c60', [0.87, -0.49]),
