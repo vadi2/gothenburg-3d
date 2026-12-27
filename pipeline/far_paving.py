@@ -89,7 +89,7 @@ def main(raw, data, *places):
     far_layers.main(data)
     for place in places:
         asked = json.loads((HERE / "far" / f"{place}.json").read_text())
-        there_already = shapely.transform(shapely.union_all([laid(place), *map(shapely.Polygon, asked.get("unpaved", []))]), lambda q: q * [1, -1])
+        there_already = shapely.transform(shapely.union_all([laid(place), laid("../far-yards-plan", [""]), *map(shapely.Polygon, asked.get("unpaved", []))]), lambda q: q * [1, -1])
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in asked.get("drives", asked["boxes"])])
         garden_paving.outlines = lambda: {place: area}
         garden_paving.DISTRICTS, garden_paving.PART, garden_paving.BARE = [place], {}, asked.get("bare") or [(0, 0)]
