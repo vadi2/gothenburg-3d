@@ -363,7 +363,7 @@ function standing(ctx, material) {
 }
 
 /** The corners of triangles, those with a side longer than SIDE halved until none is left. Both neighbours of a side halve it at the same point. */
-function* cut(p) {
+export function* cut(p) {
   const todo = [];
   for (let i = 0; i < p.length; i += 9) todo.push([0, 3, 6].map((k) => [p[i + k], 0, p[i + k + 2]]));
   while (todo.length) {
