@@ -638,12 +638,12 @@ def asphalt(place, drives, solid, square):
 
 
 def neighbours(place):
-    """What the places round this one pave: their own files, so of two new places the first one is to be made twice."""
+    """What the places round this one pave, and the drives traced by hand in molndal-drives.js: their own files, so of two new places the first one is to be made twice."""
     found = []
     for file in (HERE.parent / "src/yards/far").glob("*.js"):
-        if file.stem != place.path.stem.removesuffix("-houses") and (HERE / f"mapped/{file.stem}.json").exists():
+        if file.stem == "molndal-drives" or file.stem != place.path.stem.removesuffix("-houses") and (HERE / f"mapped/{file.stem}.json").exists():
             for name, rows in re.findall(r"export const (YARDS|GRAVEL|PAVED) = \[\n(.*?)\];\n", file.read_text(), re.S):
-                for row in json.loads(f"[{rows.strip().rstrip(',')}]"):
+                for row in json.loads(f"[{re.sub(" //.*", "", rows).strip().rstrip(',')}]"):
                     whole, *holes = [[(x, -y) for x, y in ring] for ring in (row[1:] if name == "PAVED" else row)]
                     shape = shapely.make_valid(shapely.Polygon(whole, holes))
                     if shape.distance(place.area) < REACH:

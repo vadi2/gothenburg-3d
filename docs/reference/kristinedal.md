@@ -13,7 +13,7 @@ Houses: `pipeline/kristinedal.json` (put in by `pipeline/krokslatt_sheds.py`) an
   balconies; doors of teak with white slats beside them; brown garage doors. The deep slope starts a step above the short one.
 - **The two-storey houses** (17.8 x 9 m) have one slope, the higher side to the north, and a white foot with door and garage at the end towards the street. **The terrace** has a place for the car under the upper
   floor, between slanting brackets of concrete, a white balcony and blue boards, and closed side walls of brick over a white foot.
-- **Pale roofs**: the first home of the terrace, one garden wing (4697, 4658), and the carports that are white on the photo. The other roofs are black felt or tiles that shine in the photo's low sun: only a third of their differences was kept.
+- **Pale roofs**: the first home of the terrace, one garden wing (4697, 4658), and the carports that are white on the photo. The other roofs are felt or tiles in greys and browns, read again on 27 December by `pipeline/roofs_2021.py`, in the tones of the newer photo of 2025.
 
 ## Guesses
 - **All heights**: the city of Gothenburg's survey ends at its border. 2.6 m to the eaves of the low houses, 4.4 m (south) for the two-storey ones, 5.8 m for the terrace, 5.6 m for the cubes; from the photos of the guide.
