@@ -1,7 +1,7 @@
 """Roof colours of the row houses in southern Sävedalen, x 5460 to 5790, z -1090 to -570, home by home, read off the city's aerial photo of 2021. far_houses.py read them half a metre beside their place and gave some mossy roofs the orange of the next.
 
 Usage: python3 -I pipeline/savedalen_rows.py RAW_DIR   (changes "k" in pipeline/far-houses-areas.json, a house a line; twice changes nothing; again after far_houses.py. The photos are kept in RAW_DIR/west)
-Then: python3 -I pipeline/far_layers.py. The game keeps more of these tones than of others: `clay` in src/buildings/districts/savedalen.js. Source: orto_2021 by Göteborgs Stad, CC0.
+Then: python3 -I pipeline/far_layers.py. The game keeps more of the tan tones than of others: `clay` in src/buildings/districts/savedalen.js. Source: orto_2021 by Göteborgs Stad, CC0.
 """
 import json, pathlib, re, sys
 
