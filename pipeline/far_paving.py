@@ -88,15 +88,14 @@ def main(raw, data, *places):
     raw, data = pathlib.Path(raw).resolve(), pathlib.Path(data).resolve()
     far_layers.main(data)
     for place in places:
-        there_already = shapely.transform(laid(place), lambda q: q * [1, -1])
         asked = json.loads((HERE / "far" / f"{place}.json").read_text())
-        there_already = shapely.union_all([there_already, *(shapely.Polygon([(x, -z) for x, z in ring]) for ring in asked.get("unpaved", []))])
+        there_already = shapely.transform(shapely.union_all([laid(place), *map(shapely.Polygon, asked.get("unpaved", []))]), lambda q: q * [1, -1])
         area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in asked.get("drives", asked["boxes"])])
         garden_paving.outlines = lambda: {place: area}
         garden_paving.DISTRICTS, garden_paving.PART, garden_paving.BARE = [place], {}, asked.get("bare") or [(0, 0)]
         with tempfile.TemporaryDirectory() as folder:  # the same layers, for a file of its own
             there = pathlib.Path(folder)
-            for name in ("roads.json", "car-parks.json", "landuse.json", "rocks.json", "trees.json", "outskirts.bin", "buildings.json"):
+            for name in ("roads.json", "car-parks.json", "landuse.json", "rocks.json", "trees.json", "far-trees.txt", "outskirts.bin", "buildings.json"):
                 (there / name).symlink_to(data / name)
             garden_paving.main(raw, there)
             paved = json.loads((there / "garden-paving.json").read_text())["paved"]

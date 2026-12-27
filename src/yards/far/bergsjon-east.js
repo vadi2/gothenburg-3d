@@ -17,9 +17,11 @@ export const YARDS = [
   [[[6284.5, -4240], [6346.5, -4240], [6347.5, -4212.5], [6358.8, -4213], [6358, -4199.5], [6276.5, -4199.5], [6275.8, -4218.8], [6284.5, -4220]]], // garages in the south
 ];
 
-/** Slabs: Komettorget, with the way round the shop. */
+/** Slabs: Komettorget, up to the trams' loop and with the way round the shop; the platforms between the tracks and beside them. */
 export const PAVED = [
-  ['#867b6f', [[6238.2, -4880.5], [6256.5, -4880.5], [6258.2, -4841.5], [6287.5, -4841.5], [6287.5, -4829.5], [6262, -4829.5], [6259.5, -4822.5], [6250, -4827], [6238.2, -4839.5]]],
+  ['#867b6f', [[6228.4, -4841.8], [6236.2, -4838], [6250, -4827], [6259.5, -4822.5], [6262, -4829.5], [6287.5, -4829.5], [6287.5, -4841.5], [6258.2, -4841.5], [6256.5, -4883.8], [6239.6, -4886.4], [6239, -4888.4], [6228.8, -4892.4], [6226.4, -4891.6], [6224.4, -4886], [6230, -4877.9], [6234.2, -4870], [6235, -4863.3], [6234.6, -4855.8], [6232.1, -4846.7]]],
+  ['#9a938a', [[6175.5, -4946], [6171.6, -4946], [6194.9, -4913.2], [6217.4, -4880.6], [6220.2, -4877], [6224.2, -4877], [6220, -4882.5], [6202.8, -4907.5]]],
+  ['#9a938a', [[6174, -4934.2], [6174.6, -4932.2], [6190.4, -4910], [6212.8, -4877.4], [6218.9, -4869.4], [6219.7, -4868], [6222.3, -4868], [6220.2, -4872.1], [6213.4, -4881.5], [6202.6, -4894.8], [6181, -4926.8], [6177, -4933], [6175.8, -4933.9]]],
 ];
 
 /** Grit, sand, rubber and turf: colour, outline. None lies over another one. The three football pitches are in pitches.json, see pipeline/far_pitches.py. */
@@ -68,4 +70,26 @@ export const PLAY = [
   ['swings', 6030.5, -4900.8, 1.4, 0.6, 3], ['nest', 6061.0, -4862.5, 0.3, 0.4, 1], ['tower', 6338.5, -4924.0, 0.2, 0.6, 3], ['swings', 6330.0, -4910.0, 0.2, 0.4, 1], ['pyramid', 6329.8, -4918.2, 0.2, 0.5, 1], ['tower', 6217.6, -4611.0, 0.1, 0.6, 1],
   ['swings', 6209.6, -4626.0, 0.1, 0.4, 3], ['nest', 6225.6, -4609.0, 0.3, 0.5, 1], ['swings', 6275.0, -4702.0, 0.05, 0.5, 1], ['tower', 6280.4, -4702.2, 0.2, 0.4, 2], ['rocker', 6267.6, -4702.0, 0.5, 0.4, 0], ['tower', 6234.4, -4650.4, 0.1, 0.4, 1],
   ['logs', 6234.8, -4637.0, 1.4, 0.5, 3], ['pyramid', 6283.8, -4644.0, 0.2, 0.4, 1], ['tower', 6225.6, -4547.6, 0.2, 0.4, 2], ['swings', 6218.0, -4546.8, 0.1, 0.5, 1], ['swings', 6299.8, -4292.5, 1.5, 0.5, 3], ['tower', 6310.8, -4292.5, 0.1, 0.5, 2],
+];
+
+const STEEL = '#7d8486', BOARD = '#8b7c68', turnOf = (dx, dz) => (Math.atan2(-dz, dx) * 180) / Math.PI;
+/** The boards round the small pitch west of the trams, their corners cut off: x and z, on the long side towards the playground with a way in. */
+const RING = [[6057.1, -4859.3], [6054.6, -4858.4], [6048.9, -4851.8], [6049, -4849.6], [6065, -4835.7], [6067.6, -4836.6], [6073.8, -4843.2], [6073.4, -4845.8]];
+const [SX, SZ] = [6230.9, -4884.1], [LX, LZ] = [0.53, 0.848], ALONG = turnOf(LX, LZ);
+/** The shelter by the square, a long level roof on six posts, longer towards the south where the ground falls, and the boards round the pitch, with two rails on high posts over them behind the goals. The heights are a guess. */
+export const BLOCKS = [
+  [SX, SZ, 14.6, 2.8, 0.16, ALONG, '#4f5558', 2.5],
+  ...[-6.6, 0, 6.6].flatMap((u) => [-1.1, 1.1].map((v) => [SX + u * LX - v * LZ, SZ + u * LZ + v * LX, 0.12, 0.12, 2.56 + 0.03 * u, ALONG, STEEL])),
+  ...RING.flatMap(([ax, az], i) => {
+    const [bx, bz] = RING[(i + 1) % RING.length], dx = bx - ax, dz = bz - az, long = Math.hypot(dx, dz), turn = turnOf(dx, dz), n = Math.round(long / 2.6);
+    const at = (k) => [ax + dx * k, az + dz * k], goal = i === 1 || i === 5, high = goal || i === 2 || i === 6; // the short sides 2 and 6 begin with the last post of a goal's
+    return Array.from({ length: n }, (_, j) => {
+      const mid = at((j + 0.5) / n);
+      return [
+        [...at(j / n), 0.1, 0.1, high ? 3 : 1.25, turn, STEEL],
+        ...(i === 7 && j === 4 ? [] : [[...mid, long / n - 0.1, 0.06, 1.1, turn, BOARD]]),
+        ...(goal ? [2, 2.9].map((y) => [...mid, long / n, 0.05, 0.06, turn, STEEL, y]) : []),
+      ];
+    }).flat();
+  }),
 ];
