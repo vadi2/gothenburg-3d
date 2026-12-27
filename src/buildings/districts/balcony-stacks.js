@@ -13,13 +13,15 @@ const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT), RAIL = 0.95, WHITE = '#e6e4de';
  * single ones, each before the window it is nearest to, or `u`: where the middle of the only group is, as a part of the wall's length.
  * `min`, `max`: only on walls of so many metres.
  * `from`: the floor of the lowest balcony, where the ground lies high above the foot of the house; below it the wall stays as it is.
+ * `clear`: every group begins at the lowest floor that leaves so many metres above the ground at the wall, and not at all where only the uppermost would.
+ * `cover`: `field` reaches over so many whole bays, and a group placed with `at` stands in the middle of them, so that no window beside it is cut.
  * `n`, `w`, `gap`: balconies in a group, width of one, wall between them. `deep`: how far they stand out. `rail`: their colour.
  * `field`: colour of the wall behind them, with a glazed door and a window to each balcony. `between`: colour of the strip between two. `screen`: colour of the uprights at their sides. `tooth`: three-cornered, deepest at the right-hand end, or with -1 at
  * the left-hand one. `top`: a small roof over the uppermost one, in this colour.
  * `panels`: { from, upto, col, brick, win, low }, parts of the length from the ground to the eaves, `win`: one window up the middle on each floor, `low`: metres that
  * a coloured one goes on below the floor of the house, where the street falls.
  */
-export function dressStacks(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap }) {
+export function dressStacks(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap, ground }) {
   const nx = uy, ny = -ux, fh = eaves / floors;
   const P = (u, y, o, a = 1, b = 1, l = 2, e = 9) => t.vert(ax + ux * u + nx * o, base + y, -(ay + uy * u + ny * o), a, b, l, e);
   const paint = (hex, flags = F_RAISED) => { t.setColor(cap.set(hex)); t.setFac(PLAIN, seed, 1, flags); };
@@ -52,14 +54,14 @@ export function dressStacks(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
       else { paint(p.col, 0); flat(a, b, -(p.low ?? 0), eaves, 0.02); }
       if (p.win) for (let f = 0; f < floors; f++) pane(m - p.win / 2, m + p.win / 2, f * fh + 0.85, f * fh + 2.2, 0.03, luck(m, f));
     }
-    const { n = 1, w, gap = 0, deep = 1.3, rail = WHITE, field, between, screen, tooth, top, from } = r, bw = L / bays, wide = n * w + (n - 1) * gap;
+    const { n = 1, w, gap = 0, deep = 1.3, rail = WHITE, field, between, screen, tooth, top, clear, cover } = r, bw = L / bays, wide = n * w + (n - 1) * gap;
     const outline = (a, b, d) => (tooth ? [[a, 0], [tooth > 0 ? b : a, d], [b, 0]] : [[a, 0], [a, d], [b, d], [b, 0]]);
     const starts = [];
     if (r.u !== undefined) starts.push(r.u * L - wide / 2);
     else if (r.at) {
       if (bays) for (const [x, y] of r.at) {
         const u = (x - ax) * ux + (y - ay) * uy;
-        if (u > 0 && u < L && Math.abs((x - ax) * nx + (y - ay) * ny) < 3) starts.push((Math.floor(u / bw) + 0.5) * bw - wide / 2); // before a window of the shader's
+        if (u > 0 && u < L && Math.abs((x - ax) * nx + (y - ay) * ny) < 3) starts.push((cover % 2 === 0 ? Math.round(u / bw) : Math.floor(u / bw) + 0.5) * bw - wide / 2); // before a window of the shader's, or between two
       }
     } else if (r.every && L > wide + 8 && bays) {
       // From the edge of one bay to that of another, so that no window of the wall is cut in half, and never over a door.
@@ -73,10 +75,13 @@ export function dressStacks(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
       }
     }
     for (let s of starts) {
+      const [f0, f1] = cover ? [-1, 1].map((e) => Math.max(0, Math.min(L, s + wide / 2 + (e * cover * bw) / 2))) : [];
       s = Math.max(0.2, Math.min(s, L - wide - 0.2)); // not past the corner of the house
       if (r.every && [...doors].some((b) => { const m = (b + 0.5) * bw; return m > s - 0.95 && m < s + wide + 0.95; })) continue; // moved in from the corner, it would cover the edge of a door
+      const from = clear ? Math.max(r.from ?? 1, Math.ceil((Math.max(...[0, 0.5, 1].map((q) => ground((s + wide * q) / L))) + clear + 0.2) / fh)) : r.from;
+      if (clear && from > floors - 2) continue;
       const low = from ? from * fh - 0.2 : 0.1;
-      if (field) { paint(field, 0); flat(s - 0.15, s + wide + 0.15, low, eaves - 0.05, 0.02); }
+      if (field) { paint(field, 0); flat(f0 ?? s - 0.15, f1 ?? s + wide + 0.15, low, eaves - 0.05, 0.02); }
       if (between) { paint(between); for (let i = 1; i < n; i++) flat(s + i * (w + gap) - gap, s + i * (w + gap), low, eaves - 0.4, 0.025); }
       for (let i = 0; i < n; i++) {
         const a = s + i * (w + gap), b = a + w;
