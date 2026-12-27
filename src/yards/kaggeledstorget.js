@@ -13,7 +13,7 @@ export const BED = [11.2, 2.4, 19.4, 7.8], PLANTER = [6.7, 24.6, 9.5, 26.4];
 export const KAGGELED_GROUND = [BED, PLANTER].map((b) => ['grass', box(...b), undefined, 0.9]);
 
 /** The whole square: nobody hangs up carpets here (KEPT in pitches.js). */
-export const SQUARE = box(0, 0, 21.6, 39.5);
+export const KAGGELED_SQUARE = box(0, 0, 21.6, 39.5);
 
 /** Bollards of iron along the street. */
 export const BOLLARDS = Array.from({ length: 22 }, (_, i) => at(0.7, 1.6 + i * 1.7));
