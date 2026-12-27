@@ -53,3 +53,10 @@ const between = ([x0, z0], [x1, z1]) => {
   return Array.from({ length: n }, (_, i) => { const at = (i + 0.5) / n; return [x0 + (x1 - x0) * at, z0 + (z1 - z0) * at, long / n + 0.1, 0.16, TALL, turn, WALL]; });
 };
 export const BLOCKS = [...YARD.map((ring) => ring.slice(1, 5)), ...BEHIND].flatMap((line) => line.slice(1).flatMap((to, i) => between(line[i], to)));
+
+/** Two lanes of utby-rim-lanes.js end at x 5000: on round the next homes and back, and down to the car park in ostra-bergsjon.js. Traced on the photo. */
+export const YARDS = [
+  [[[5000, -4831.6], [5021, -4831], [5034, -4828.3], [5044.3, -4829.5], [5044, -4797.5], [5047, -4791.5], [5044, -4789.7], [5024, -4789.7], [5019, -4795.5], [5016, -4798.5], [5000, -4800.7],
+    [5000, -4806.5], [5015, -4806], [5015, -4800.5], [5032, -4799.4], [5038, -4802], [5040.5, -4806], [5040.5, -4822], [5038, -4826], [5021, -4827.7], [5015, -4826.3], [5000, -4826.1]]],
+  [[[5000, -5083.1], [5005, -5085.6], [5010, -5087], [5017, -5087.2], [5018, -5085], [5016.3, -5083], [5010, -5083.4], [5005, -5081.3], [5000, -5076]]],
+];

@@ -4,7 +4,7 @@ import { LAMELLA } from '../styles.js';
 import { boxMiddle } from './settle.js';
 import { east, pane } from './utbynas.js';
 
-const BRICK = '#d9d3c4', FRAME = '#e9e7df', DOOR = '#5b4a3c', BOARD = '#6b5a4b', EAVES = 30; // dm: the survey has 24 to 41, one storey all the same, for the courts and the slope
+const BRICK = '#d9d3c4', FRAME = '#e9e7df', DOOR = '#5b4a3c', BOARD = '#6b5a4b', EAVES = 30; // dm: the survey has 24 to 40, one storey all the same, for the courts and the slope
 const WIDE = 9.1, LONG = 18.6, IN_LINE = 20.6; // m, of a home: its gable, its long side, and that of the three in the south
 const glass = (...us) => us.flatMap((u) => [pane(3, u, 2.4, [0.5, 2.3]), { door: FRAME, u: u + 2.7, w: 0.95, glass: 1 }]), high = (...us) => us.map((u) => pane(1, u, 0.9, [1.6, 2.2]));
 /** The door in the gable, at its eastern corner, where the passage behind the wall opens; what faces the court is glass, the back has small windows under the eaves, unless the court of the next home lies there. */
