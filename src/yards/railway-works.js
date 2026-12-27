@@ -1,6 +1,6 @@
 // What stands in the yards of the works along the railway beyond the northern edge (T65): read off the city's aerial photo of 2025, to about half a metre. Metres, x east and z south.
 // Where things stand, their colour and how long they are is seen; what is in them, and which containers stand on each other, is a guess. Rows on painted bays are in pipeline/railway_works_bays.py.
-// Left out: machines and boats, for which there is no model that stands still; lorries, trailers and coaches are in railway-works-north.js. See docs/reference/railway-works.md.
+// Left out: machines, for which there is no model that stands still; boats are in boat-yards.json, the yard for stone in far/railway-stone-yard.js; lorries, trailers and coaches are in railway-works-north.js. See docs/reference/railway-works.md.
 
 /** The ground in which features/terrain-yards.js invents nothing, and the goods that stand there instead: both as in brunnsbo-works.js. */
 export const WORKS = [[-1003, -3130, -630, -3130, -556, -2832, -541, -2872, -505, -2872, -484, -2808, -520, -2690, -1003, -2634]];

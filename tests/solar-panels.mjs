@@ -58,6 +58,7 @@ import { NORTH_WEST_PANELS as NORTH_WEST } from '../src/buildings/districts/grim
 import { BLACK_ROW_PANELS as BLACK_ROWS } from '../src/buildings/districts/grimmered-black-rows.js';
 import { VILLA_PANELS as VILLAS } from '../src/buildings/districts/grimmered-villas.js';
 import { CORNER_PANELS as CORNER } from '../src/buildings/districts/grimmered-corner.js';
+import { REDRAWN_PANELS as REDRAWN } from '../src/buildings/districts/grimmered-redrawn.js';
 import { PANELS as SKAR } from '../src/buildings/districts/skar-panels.js';
 import { PANELS as GULMAREVAGEN } from '../src/buildings/districts/gulmarevagen.js';
 import { PANELS as BRACKE } from '../src/buildings/districts/bracke-villas.js';
@@ -86,7 +87,7 @@ const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA
 const FLOORS = [...FLOORS_HOSPITAL,
   ...FLOORS_NORTH, ...FLOORS_TUVE, ...FLOORS_SOUTH, ...FLOORS_WEST, ...FLOORS_HISINGEN, ...FLOORS_GULDHEDEN, ...FLOORS_NORRA, ...FLOORS_MOLNDAL, ...FLOORS_HARASGATAN];
 
-PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...HAGEN, ...HAGEN_CHURCH, ...NYA_VARVET, ...PAVELUND, ...HAGEN_EDGE, ...SKALLTORP, ...SKALLTORP_NORTH); // west and south of Grimmered
+PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...REDRAWN, ...HAGEN, ...HAGEN_CHURCH, ...NYA_VARVET, ...PAVELUND, ...HAGEN_EDGE, ...SKALLTORP, ...SKALLTORP_NORTH); // west and south of Grimmered
 
 PANELS.push(...UTBY_NORTH_WEST); // Utby (T54)
 PANELS.push(...UTBY_EAST); // Bergsjön (T66)

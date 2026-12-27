@@ -61,9 +61,10 @@ function beside(r) {
 
 { // Alone on a straight path, over a crossing that is green for 6.5 of 24 seconds: from every distance, at every moment and speed.
   const path = { xz: Float32Array.from([0, 0, 0, 900]), cum: Float32Array.from([0, 900]), len: 900, own: true, mid: 0, half: 1, base: 0, to: [] };
+  const wrong = (t) => { const s = t % 24; return s <= 12.5 ? Math.min(12.5 - s, s + 5) : Math.max(0, s - 19); }; // seconds from the nearest green
   let runs = 0, over = 0, worst = 0, stopped = 0;
   for (const from of [10, 20, 35, 50]) for (let start = 0; start < 24; start += 0.5) for (const pace of [4.2, 5, 6]) {
-    const r = newRider(path, from, () => 0.5), wrong = (t) => { const s = t % 24; return s <= 12.5 ? Math.min(12.5 - s, s + 5) : Math.max(0, s - 19); }; // seconds from the nearest green
+    const r = newRider(path, from, () => 0.5);
     r.v = pace; runs++;
     for (let f = 0, on = false; f < 3000; f++) {
       const t = start + f / 60;
@@ -74,6 +75,24 @@ function beside(r) {
     }
   }
   check('nobody rides over a red light', worst < 1 && over === runs && !stopped, `${over} of ${runs} got across, at most ${worst.toFixed(1)} s from green, limit 1; ${stopped} stopped on the street`);
+  { // The path turns sharply right before a crossing, as at (479, -770): whoever cuts that corner is on the crossing sooner than the path is, and closer to it than the path is long. Also at 20 frames a second.
+    const line = (xz) => { const cum = [0]; for (let k = 2; k < xz.length; k += 2) cum.push(cum.at(-1) + Math.hypot(xz[k] - xz[k - 2], xz[k + 1] - xz[k - 1])); return { xz: Float32Array.from(xz), cum: Float32Array.from(cum), len: cum.at(-1), own: true, mid: 1, half: 1.3, base: 1.6, to: [] }; };
+    const round = line([440, -757, 458.7, -763.9, 463.2, -765.4, 467.9, -767.4, 471.7, -768.5, 475.5, -769.9, 477.3, -770.7, 479.5, -772.1]), over = line([479.5, -772.1, 483.3, -766.8, 485.1, -764.3, 488.9, -759.6, 520, -720]);
+    round.to = [over];
+    const crosses = (x, z, dx, dz) => Math.abs((x - 483.3) * 0.816 - (z + 766.8) * 0.578) < 4 && Math.abs((z + 766.8) * 0.816 + (x - 483.3) * 0.578) < 5.09 && Math.abs(dx * 0.816 - dz * 0.578) < 0.8;
+    let runs = 0, across = 0, red = 0;
+    for (const fps of [60, 20]) for (let start = 0; start < 24; start += 0.5) for (const pace of [4.2, 5, 6]) {
+      const r = newRider(round, 5, () => 0.5);
+      r.v = pace; runs++;
+      for (let f = 0; f < 3000; f++) {
+        const t = start + f / fps;
+        if (f % 6 === 0) think(r, [], [], () => false, (x, z, dx, dz, later) => (crosses(x, z, dx, dz) ? { green: wrong(t + later) === 0, phase: 0 } : null));
+        move(r, 1 / fps, pace, () => 0.5);
+        if (crosses(r.x, r.z, Math.sin(r.h), Math.cos(r.h))) { across++; if (wrong(t) >= 1) red++; break; }
+      }
+    }
+    check('nor over one right behind a corner', across === runs && !red, `${across} of ${runs} got across, ${red} of them at red`);
+  }
   let close = Infinity, waited = 0;
   for (const gap of [2, 3, 4, 6]) for (const pace of [4.2, 5, 6]) { // three in a row, the ones behind faster, at a light that stays red
     const row = [0, 1, 2].map((i) => Object.assign(newRider(path, 40 - i * gap, () => 0.5), { v: pace, pace: pace + i * 0.5, seed: i }));
