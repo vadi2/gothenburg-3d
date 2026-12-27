@@ -78,6 +78,7 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
 5. Data: only open data with a compatible licence; add every new source to the credits: one `<li>…</li>` in `credits/t##.html`, a file with
    your number (the build puts them into the page; don't add to the list in `public/credits.html`, where every two PRs met).
    Only the block of photographed materials stays there: `scripts/fetch-materials.mjs` writes it.
+   What we make is open too, each part under its own licence: code GPL-3.0, data ODbL, our texts, pictures and models CC BY 4.0 (`LICENSING.md`; owner, 27 December). A source must allow that.
    No real brands/logos (no Västtrafik, Styr & Ställ, Liseberg logos). Shop names are invented.
 6. Network: open since 23 December, 06:20 UTC. If a site answers 429 (too many requests), wait as long as it asks and try
    once more, then use another source: all sessions share the same few addresses. Never work around a refusal.
