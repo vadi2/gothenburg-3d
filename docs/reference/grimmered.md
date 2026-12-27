@@ -177,7 +177,7 @@ Every roof of the city's base map that the game lacked was looked at in the aeri
   The outlines are measured, but for 15 that the survey closes across a corner: those are made rectangles. The heights of 61 are a guess: the survey gives under 2.1 m, or more than such a shed has.
 - **A second look** (27 December, `pipeline/grimmered-on-the-survey.json`), now in all of southern Grimmered and out to x -4500: 82 more houses, sheds and garages stood 0.7 to 1.7 m beside the survey's roof of the same
   shape, and moved onto it. 26 sheds of the old map, all with a guessed height, have no roof in the survey, and the photos of 2021 to 2025 show grass, a terrace or a pool there: they are gone. Five annexes that
-  both the survey and the photo have are new, with the survey's outlines; their eaves are the survey's too, 2.0 to 2.7 m above the ground beside them.
+  both the survey and the photo have are new, with the survey's outlines; their eaves are the survey's too, 2.0 to 2.7 m above the ground beside them. The hut in the wood at (-4867, 2513) is a shed with one door, no row of garages.
 - **Roofs of the wings:** 21 fall away from the house, 18 of them as the survey measured their edges (`src/buildings/districts/grimmered-wings.js`). 27 have a ridge, seen in the photos of 2021 and 2025; how steep it is is a guess. The others are flat, with no raised edge.
   That their walls are like those of the house is a guess.
 - **Left out:** 58, where the photo shows a terrace, a balcony, a pergola, the edge of a roof the game already has, or trees over it.
