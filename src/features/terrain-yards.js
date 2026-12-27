@@ -37,7 +37,7 @@ export const KINDS = {
   skip: { hx: 0.95, hz: 1.9, h: 1.35, large: true, wall: true, room: 300 },
   heap: { hx: 2.7, hz: 2.7, h: 1.8, large: true },
   pallets: { hx: 0.4, hz: 0.6, h: 0.9 },
-  stones: { hx: 0.45, hz: 0.6, h: 1 },
+  stones: { hx: 0.45, hz: 0.6, h: 1, room: 300 }, // the yard for stone in far/hokalla.js has more: the farthest stay plain boxes
   drum: { hx: 0.45, hz: 0.8, h: 1.6 },
   pipes: { hx: 1.05, hz: 1.25, h: 1.3 },
   barrier: { hx: 0.3, hz: 1, h: 0.8 },

@@ -4,6 +4,7 @@ import { inside } from '../shapes.js';
 import { settleHouses } from './settle.js';
 import { LAMELLA, WOOD } from '../styles.js';
 import { settleRoofs } from './landala-roofs.js';
+import { settleTops } from './landala-tops.js';
 
 const BROWNS = ['#66503f', '#5e4a3d', '#6b5444', '#625045'], SHED_WALLS = ['#5d4336', '#66503f', '#54463c', '#6f3a30'];
 const TILES = '#d0a080'; // most roofs here in the aerial photo of 2025, for those that lie in the shade of trees in it
@@ -39,12 +40,13 @@ function shared(p, q) {
   return n;
 }
 
-const FLATS = [[538, 2506, 'scoutLodge'], [434, 2326, 'egnahemRow', 0, 0, '#c58a6a'], [492, 2333, 'egnahemRow', 0, 0, '#8f8560'], [239, 2017, 'pondCream'], [257, 2092, 'pondWhite'], [293.9, 1995.7, 'pondRing', 0, 0, '#c4744f'], [327.9, 2015.0, 'pondRing', 0, 0, '#7d5a4c'], [350.5, 2058.8, 'pondRing', 0, 0, '#b0705a'], [336.8, 2077.1, 'pondRing', 0, 0, '#b5684a'], [316.1, 2086.8, 'pondRing', 0, 0, '#bd7a55'], [302.3, 2069.1, 'pondRing', 0, 0, '#b06f58'], [296.0, 2051.4, 'pondRing', 0, 0, '#a8715c'], [291.6, 2033.8, 'pondRing', 0, 0, '#b27460'], [288.8, 2015.8, 'pondRing', 0, 0, '#b9684c'], [358, 2128, 'pondWhite']];
+const FLATS = [[538, 2506, 'scoutLodge'], [434, 2326, 'egnahemRow', 0, 0, '#c58a6a'], [492, 2333, 'egnahemRow', 0, 0, '#8f8560'], [239, 2017, 'pondCream'], [257, 2092, 'pondWhite'], [293.9, 1995.7, 'pondRing', 0, 0, '#cc8a60'], [327.9, 2015.0, 'pondRing', 0, 0, '#7d5a4c'], [350.5, 2058.8, 'pondRing', 0, 0, '#c08a68'], [336.8, 2077.1, 'pondRing', 0, 0, '#c48560'], [316.1, 2086.8, 'pondRing', 0, 0, '#c89068'], [302.3, 2069.1, 'pondRing', 0, 0, '#c08a6c'], [296.0, 2051.4, 'pondRing', 0, 0, '#bb8b70'], [291.6, 2033.8, 'pondRing', 0, 0, '#c08c70'], [288.8, 2015.8, 'pondRing', 0, 0, '#c98a66'], [358, 2128, 'pondWhite']];
 
 /** Sets look, height and tiles of the houses on the hill, and the walls of their sheds, whose roofs keep the colour read off the photo. Returns how many houses were found. */
 export function settle(buildings, chance) {
   const homes = [];
   settleHouses(buildings, FLATS, LOOKS);
+  settleTops(buildings);
   for (const b of buildings) {
     if (b.mh || b.look || !inside(HILL, b.r[0][0] / 10, b.r[0][1] / 10)) continue;
     if (SHEDS.has(b.c)) { b.fc = SHED_WALLS[Math.floor(chance(b) * SHED_WALLS.length)]; b.rc ??= TILES; continue; }

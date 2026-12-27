@@ -286,6 +286,7 @@ KEYS = {  # what a pipeline/far/<place>.json may hold, one a line and by the alp
     "boxes",
     "cut",
     "drives",  # far_paving.py
+    "gone",  # far_hedges.py
     "links",
     "more",
     "seen",
@@ -302,7 +303,7 @@ KEYS = {  # what a pipeline/far/<place>.json may hold, one a line and by the alp
 
 def places():
     """{name: (boxes, seen, cut, more, whether to look for links(), year of the photo, file for the houses, whether small ones apart are sheds)}: those of the west, and every pipeline/far/<place>.json."""
-    out = {name: (boxes, SEEN.get(name, []), CUT.get(name, []), [], False, YEAR, HERE / f"{name}.json", False) for name, boxes in AREAS.items()}
+    out = {name: (boxes, SEEN.get(name, []), CUT.get(name, []), SEEN["more"].get(name, []), False, YEAR, HERE / f"{name}.json", False) for name, boxes in AREAS.items()}
     for path in sorted(PLACES.glob("*.json")):
         if not path.stem.endswith("-houses"):
             place = json.loads(path.read_text())
@@ -432,7 +433,7 @@ def main(raw, data, only=None):
             b = {"r": r.reshape(-1).tolist(), "h": round(max(h, 2.4 if w is not None else 2.2) * 10), "g" if h < LOW else "e": 1, "c": c}
             if courts := [ring_of(shapely.Polygon(c))[::-1].reshape(-1).tolist() for c in biggest(p).interiors]:  # of CUT; the other way round, as in buildings.json
                 b["holes"] = courts
-            tone = colour(px, seen, asked.get("toned"))
+            tone = next((k for x, z, k in SEEN["tones"] if math.dist((x, z), middle(q)) < 3), None) or colour(px, seen, asked.get("toned"))  # by hand where solar cells, a glass roof or one sunlit slope hide the colour
             if tone:
                 b["k"] = tone
             if sheds and c == "annexe":
