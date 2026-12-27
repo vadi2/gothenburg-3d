@@ -407,7 +407,7 @@ const COMMON = (deep) => /* glsl */`
     vec2 px = fwidth(vStreet);
     float edge = hw - abs(x), soft = 0.5 * (px.x + px.y) + 0.003;
     vec4 blotch = textureLod(noise, vStreet * 0.021, 0.0), fine = texture2D(noise, vStreet * 0.13), tufts = texture2D(noise, vStreet * 0.55);
-    bool reddish = kind > 7.5; // asphalt of red stone, else as kind 3
+    bool reddish = kind > 7.5; // asphalt: as kind 3, but for its colour, and without moss at the sides
     if (reddish) kind = 3.0;
     bool crushed = kind > 6.5; // beside a highway: grey granite, dark with road dirt
     if (kind < 0.5 || crushed) { // gravel, trodden pale in the middle; soil and grass creep in from the sides

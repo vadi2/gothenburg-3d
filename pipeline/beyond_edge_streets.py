@@ -30,7 +30,7 @@ from measure_heights import SITE, Remote
 
 MORE = [("lackareback", (3380, -4782, 4640, -4141)), ("allotments", (4640, 1500, 4800, 1808)),
         ("gruvgatan", (-1480, -5110, -950, -4480)), ("molndal", (500, -5110, 3380, -4141)),
-        ("grimmeredsby", (-5000, -5150, -4330, -4350)), ("kavas", (-4330, -5150, -4000, -4700))]  # houses from other scripts: lackareback.json, far-houses.json
+        ("grimmeredsby", (-5000, -5150, -4330, -4350)), ("kavas", (-4330, -5150, -4000, -4700))]  # houses from other scripts: lackareback.json, far-houses.json; the last two: pavelund.json, grimmered-*.json
 STRIPS = {}
 for name, area in [*((n, a) for n, (a, _) in beyond_edge.STRIPS.items()), *MORE]:
     STRIPS[name] = box(*area).difference(unary_union([CLIP, *STRIPS.values()]))  # slattadamm and tuveworks overlap by 5 m

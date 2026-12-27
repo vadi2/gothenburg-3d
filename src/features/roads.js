@@ -238,7 +238,7 @@ function laid(xz, squares, color, red = color.r) {
 }
 
 /**
- * A footpath: of what the map says (s.s, see pipeline/path_surfaces.py). Where it says nothing: slabs between houses, treads on steps,
+ * A footpath: of what the map says (s.s, see pipeline/path_surfaces.py; 7 by eye, pipeline/seen_streets.py). Where it says nothing: slabs between houses, treads on steps,
  * and over grass asphalt if people have laid it, gravel if they have only walked it. Or a driveway, over a yard or over grass.
  */
 function footpath(ctx, line, width, y, kind = null, s = null, rise = null, onStone = null) { // onStone(x, z): for a drive, where no soil lies beside it
