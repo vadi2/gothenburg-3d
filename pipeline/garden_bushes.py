@@ -56,7 +56,7 @@ def main(raw="data-raw", out="public/data", *names):
     ways = [line(s).buffer((WIDTH.get(s["c"]) or 1.2) + EDGE) for s in load("roads", "segments") if s["t"] == "road" and not s.get("tu") and len(s["p"]) >= 4]
     boxes = {name: shapely.box(x0, -z1, x1, -z0) for name, (x0, z0, x1, z1) in PLACES.items()}
     outline = lambda name: shapely.Polygon(np.reshape([int(v) for v in outlines[name].split(",")], (-1, 2)) * [1, -1])
-    lands = [(name, outline(name) - shapely.union_all(list(boxes.values())), houses, ways) for name in DISTRICTS]  # what lies in both is the box's
+    lands = [(name, outline(name) - shapely.union_all(list(boxes.values())).buffer(0.1, join_style="mitre"), houses, ways) for name in DISTRICTS]  # what lies in both, or on the line, is the box's
     beyond = ways + [w.buffer(EDGE) for w in ribbons(out)]
     lands += [(name, box, homes, beyond) for name, box in boxes.items()]
     assert set(names) <= {name for name, *_ in lands}, names

@@ -15,6 +15,7 @@ from car_park_ground import line, polygons, shape
 from garden_paving import WIDTH
 from pack import in_lines
 
+AREA = shapely.box(3399, 430, 3760, 1001)  # m east and north: all paving with its middle in here is this script's
 LEAST = 1.5  # m2 of a piece
 NARROW = 0.8  # m: slivers beside a wall or a street go
 
@@ -27,7 +28,8 @@ def main(out="public/data"):
     ground = shapely.union_all([p for _, p in pieces])
     near = lambda shapes: [g for g in shapes if g.intersects(ground)]
     data = load("garden-paving")
-    kept = [r for r in data["paved"] if not ground.buffer(0.2).covers(shape(r[1:]))]
+    assert all(AREA.covers(p.centroid) for _, p in pieces)
+    kept = [r for r in data["paved"] if not AREA.covers(shape(r[1:]).centroid)]
     over = near([shape(b["r"]) for b in load("buildings")["buildings"] if b.get("c") not in ("roof", "carport")])
     over += near([line(s).buffer(WIDTH.get(s["c"], 1.2), cap_style="flat") for s in load("roads")["segments"] if s["t"] == "road" and not s.get("tu") and len(s["p"]) >= 4])
     over = shapely.union_all(over + near([shape(r[1:]) for r in kept]))
