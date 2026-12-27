@@ -36,6 +36,11 @@ export const FIELDS = [
 export const GARDEN_ROWS = [[4203.4, -4592.2, 4203.4, -4589.2, 2, 0, 100], [4182.6, -4588.4, 4185.6, -4588, 2, 80, 100]];
 
 const BED = [1.5, 0.65]; // m, half its length and width: crop-models.js
+/** The ground of a row of allotments, [[x, z], …]: its line runs through the middle of the plots. */
+export const plotRing = ([[ax, az], [bx, bz]]) => {
+  const k = DEEP / 2 / Math.hypot(bx - ax, bz - az), nx = (az - bz) * k, nz = (bx - ax) * k;
+  return [[ax + nx, az + nz], [bx + nx, bz + nz], [bx - nx, bz - nz], [ax - nx, az - nz]];
+};
 const luckOf = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 const EXTRAS = [['greenhouse', 0.28], ['shed', 0.2], ['collars', 0.25], ['table', 0.15]]; // one of them, or none, at the end of a plot
 const SHIFT = 1.1; // m the collars, 3.3 m long, may stand from the middle: beside the compost and the barrel
