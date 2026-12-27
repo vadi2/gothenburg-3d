@@ -25,6 +25,7 @@ Houses: `pipeline/stensjon.json`, 257 houses, the church in five pieces and 114 
 - **From OpenStreetMap**: the car parks, the walks and the small streets.
 - **Guesses**: which villa has which drive, its path to the door, the hedges between the gardens and how many cars stand on the car parks. The free aerial photos show only the northern edge.
 - The doors and the gates of the garages are those the game draws, in `pipeline/mapped/doors/stensjon-villas.json`. Changed a house? Then `node pipeline/drawn_doors.mjs stensjon-villas` first.
+- A drive goes from the gate to the nearest street, as wide as the garage where there is room; the two garages by the school have theirs to the walk there.
 - A path goes from the door with the shortest way to a street or a walk, round the corner of the house if it must. Only the block at (4691, 4790) has none: its shortest would be over 20 m, side by side with those of its neighbours.
 
 ## Left as they were

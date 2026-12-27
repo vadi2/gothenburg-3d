@@ -373,8 +373,8 @@ def lay_out(place):
         said = {**({} if small else {k: v for k, v in said.items() if k not in SORTS}), **said.get(sort, {}), **hand}
         named = "look" in said  # then its roof is no guess either
         if among := said.pop("among", None):  # by a lot of its own, so that the other guesses stay
-            _, drawn = random.Random(f"{middle.y:.0f} {middle.x:.0f}").choices(among, [weight for weight, _ in among])[0]
-            said = {**{k: v for k, v in drawn.items() if k != "h" or not (address[1] or row["num_floors"])}, **said}
+            _, chosen = random.Random(f"{middle.y:.0f} {middle.x:.0f}").choices(among, [weight for weight, _ in among])[0]
+            said = {**{k: v for k, v in chosen.items() if k != "h" or not (address[1] or row["num_floors"])}, **said}
         long, wide = place.size(shape)
         row_of = row["class"] == "garages" and said.get("c", "garages") == "garages"
         works = area >= HOME and any(p.contains(middle) for p in place.works)
@@ -427,7 +427,8 @@ def lay_out(place):
                 if small and (gates := in_wall("gates", shape)):
                     wall = min(walls(shape), key=lambda w: shapely.LineString(w[3:]).distance(gates[0]))
                     middle = np.mean([p.coords[0] for p in gates], axis=0)
-                    ways = (laid for room in (max(2.4, min(5.6, wall[2] - 0.4)), 2.4) if (laid := place.way(middle, wall, room, blocked)))
+                    widest = max(2.4, min(5.6, wall[2] - 0.4))
+                    ways = (laid for foot in (False, True) for room in (widest, 5, 4.2, 3.4, 2.4) if room <= widest and (laid := place.way(middle, wall, room, blocked, foot)))  # to a walk if no street is near
                     drives.append((next(ways, None) or strip([middle, middle + wall[1] * APRON], 2.4).difference(blocked), 1))
                 elif not small:
                     doors = in_wall("doors", shape)
@@ -728,7 +729,10 @@ def write(place, rows, drives, paths, left=shapely.Polygon(), script="mapped_pla
     drawn = json.loads((HERE / f"mapped/doors/{name}.json").read_text()) if place.asked.get("standing") else {}
     doors = shapely.MultiPoint([(x, -z) for x, z in drawn.get("doors", [])])
     for shape, lot in paths:
-        rest = sorted((q for q in shapely.get_parts(shape.difference(laid).difference(beside)) if q.area >= 0.8), key=lambda q: -q.area)
+        rest = shape.difference(laid).difference(beside)
+        if doors:  # no thin strip along the path of the house next door
+            rest = rest.buffer(-0.2, join_style="mitre").buffer(0.2, join_style="mitre")
+        rest = sorted((q for q in shapely.get_parts(rest) if q.area >= (0.3 if doors and q.distance(doors) < 0.5 else 0.8)), key=lambda q: -q.area)
         if doors:  # the piece at the door, not the one beyond a drive that crosses it
             rest.sort(key=doors.distance)
         for piece in rest if place.asked.get("fine") else rest[:1]:
@@ -739,7 +743,7 @@ def write(place, rows, drives, paths, left=shapely.Polygon(), script="mapped_pla
                 slabs.append((SLABS[int(lot * 97) % len(SLABS)], piece))
     if not left.is_empty:
         gravel, slabs = [p.difference(left) for p in gravel], [(c, q) for c, p in slabs for q in shapely.get_parts(p.difference(left)) if q.geom_type == "Polygon"]
-    gravel = [p for shape in gravel for p in shapely.get_parts(shape) if p.geom_type == "Polygon" and p.area > 0.8]
+    gravel = [p for shape in gravel for p in shapely.get_parts(shape) if p.geom_type == "Polygon" and p.area > (0.3 if doors else 0.8)]
     rows.sort(key=lambda b: (min(b["r"][1::2]) // -400, min(b["r"][::2])))
     if not place.asked.get("standing"):
         place.path.parent.mkdir(exist_ok=True)
