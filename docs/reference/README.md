@@ -29,6 +29,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [hogsbo-works.md](hogsbo-works.md) | Beyond the southern edge: halls, a school with pitches on its roof, asphalt and parked cars; the walls are a guess |
 | [sisjon-works.md](sisjon-works.md) | South of them: a hall 300 m long, a shopping centre with cars on its roof, offices, villas; the walls are a guess |
 | [onnered.md](onnered.md) | Beyond the old edge of the map: rows of homes under flat sheet or steep tiles with broad dormers, courtyard homes, the heating plant; the walls are a guess |
+| [old-villas.md](old-villas.md) | Villas all over Team B's ground whose ridge ran the wrong way: how they were found on the city's photos, and what such a search misses |
 | [ostergarde.md](ostergarde.md) | The works by Hisingsleden: a lorry terminal, 58 small gabled workshops in four rows, two works under solar panels, dark padel halls, a golf range |
 | [sorred.md](sorred.md) | The north-western corner of the map: eleven white and blue-grey warehouses with their yards, the riding school, farms and allotments; walls and doors are a guess |
 | [car-works.md](car-works.md) | The car works by the western edge: halls of 200 to 400 m, the head office with its glass pyramids, seven parking decks, containers and bridges; walls are a guess |
