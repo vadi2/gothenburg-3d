@@ -19,7 +19,11 @@ try {
       const start = edges.find((e) => Math.hypot(end(e)[0] - x, end(e)[1] - z) < 3), seen = new Set([start]), last = [];
       if (!start) return null;
       for (const e of seen) { if (!e.next.length) last.push(e); for (const f of e.next) seen.add(f); }
-      return last.filter((e) => Math.hypot(end(e)[0] - x, end(e)[1] - z) < 1200).map((e) => [out(...end(e)), Math.hypot(end(e)[0] - e.returnBy.pts[0], end(e)[1] - e.returnBy.pts[1])]);
+      return last.filter((e) => Math.hypot(end(e)[0] - x, end(e)[1] - z) < 1200).flatMap((e) => ctx.trams.rounds.flatMap(({ steps }) => steps.flatMap((s, i) => {
+        if (s.e !== e) return [];
+        const { pts } = steps[(i + 1) % steps.length].e; // where it comes back
+        return [[out(...end(e)), Math.hypot(end(e)[0] - pts[0], end(e)[1] - pts[1])]];
+      })));
     };
     return Object.fromEntries(Object.entries(lines).map(([name, at]) => [name, follow(at)]));
   }, LINES);
