@@ -89,6 +89,7 @@ import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
 import * as grimmeredTops from './grimmered-tops.js';
 import * as grimmeredFloors from './grimmered-floors.js';
+import * as raisedCellars from './raised-cellars.js';
 import * as grimmeredEstates from './grimmered-estates.js';
 import * as grimmeredWorks from './grimmered-works.js';
 import * as grimmeredSouthWorks from './grimmered-south-works.js';
@@ -412,6 +413,7 @@ import * as brudaremossen from './brudaremossen.js';
 import * as hospitalPark from './hospital-park.js';
 import * as smorslottsparken from './smorslottsparken.js';
 import * as robertshojdOdds from './robertshojd-odds.js';
+import * as robertshojdTiles from './robertshojd-tiles.js';
 // T68
 import * as eastEdge from './east-edge.js';
 // T69
@@ -615,6 +617,7 @@ const DISTRICTS = [
   grimmeredWorks, grimmeredSouthWorks, grimmeredFlats, grimmeredHill, grimmeredDealer, grimmeredGates, grimmeredSchool,
   grimmeredTops,
   grimmeredFloors,
+  raisedCellars, // after all that give a house in and round the south of Grimmered its look
   gubbero,
   guldheden,
   guldhedenSingles,
@@ -639,6 +642,7 @@ const DISTRICTS = [
   bjorkekarrVillasEast,
   stensjonFar, // before easternEstates, as kviberg
   easternEstates, // beyond the map, in a list of their own
+  robertshojdTiles, // after easternEstates, whose colours it replaces
   harlanda, harlandaAnnexes,
   kalltorp,
   bjorkekarrTops, // after Kålltorp, which sets what stands on its own roofs

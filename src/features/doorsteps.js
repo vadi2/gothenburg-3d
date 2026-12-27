@@ -65,7 +65,7 @@ export default {
         const s = Math.sin(it.rot), c = Math.cos(it.rot), slope = (a, b) => -(nor[0] * a + nor[2] * b) / nor[1];
         return Float32Array.from(up.makeBasis(X.set(c, slope(c, -s), -s), Y.set(0, 1, 0), Z.set(s, slope(s, c), c)).setPosition(it.x, y + 0.012, it.z).elements);
       }
-      all.position.set(it.x, y + (sort === 'bike' || sort === 'stand' ? 0.03 : 0), it.z);
+      all.position.set(it.x, y + (it.up ?? (sort === 'bike' || sort === 'stand' ? 0.03 : 0)), it.z); // up: on a floor that is laid over a path
       all.rotation.set(0, it.rot, it.lean || 0);
       all.scale.setScalar(it.size || 1);
       all.updateMatrix();

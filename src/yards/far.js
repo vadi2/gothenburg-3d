@@ -10,6 +10,7 @@
 //   HEDGES   [[x, z], ...]      hedges along these lines (pipeline/mapped_places.py, open_places.py)
 //   FELLED   [x, z]             a tree of far-trees.bin that would stand in a street or a drive
 //   PATHLESS [[x, z], ...]      no gravel path within this outline: YARDS has asphalt there, and a path would lie on top of it
+//   WALKLESS [[x, z], ...]      nor a path of asphalt within this one: the ground of a place that covers it
 //   SURVEYED 'name'             a district of plot-edges.json with the real hedges: none are made up there
 // for features/far-yards.js, as in far-yards-plan.js:
 //   YARDS, PAVED, COURTS, GRAVEL   ground: asphalt, slabs, any colour, gravel
@@ -61,6 +62,7 @@ const NAMES = new Set([
   'TIMBER',
   'TRAILERS',
   'TUNNELS',
+  'WALKLESS',
   'YARDS',
 ]);
 const FILES = Object.entries(import.meta.glob('./far/*.js', { eager: true }));
