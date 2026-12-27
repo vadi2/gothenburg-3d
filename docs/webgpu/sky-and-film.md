@@ -15,7 +15,7 @@ One `update` per submit. In a program: `sky.wgsl({ group })` in front of your te
 - `sunLight(pos)` irradiance facing the sun, the game's cloud shade included: surface radiance = albedo / pi * sunLight * max(0, dot(n, sunDir)).
 - `skyAround(n)` irradiance / pi from the whole sky and ground: surface radiance = albedo * skyAround(n) * occlusion.
 - `airBetween(eye, dir, distance)` -> `vec4f(added, through)`: colour = colour * through + added. Apply to surfaces only, never to the sky.
-- JS: `sky.sunColour` (irradiance, for lights), `sky.white` (white balance, hand it to the film).
+- JS: `sky.sunColour` (irradiance, for lights), `sky.white` (white balance) and `sky.bias` (stops of exposure more), for the film.
 
 Method: Hillaire 2020 (transmittance 256x64, multiple scattering 32x32, sky view 192x108; ozone's red and the whole sky raised a little, see the
 shaders), clouds marched into a 512x512 dome, a 16th per picture (all at once after a jump in time, weather or place), the sky's light as nine spherical

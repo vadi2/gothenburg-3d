@@ -140,8 +140,10 @@ export async function createSky(device, { level = 'standard' } = {}) {
     sunColour: [0, 0, 0],
     /** The radiance that a glow of 1.0 in the game's materials (a lit window) should have in this renderer. */
     glowUnit: 5e-4,
-    /** A camera's white balance for this light, as gains for film.draw: it takes back a part of the colour of a low sun and of the lamps. */
+    /** A camera's white balance for this light, as gains for film.draw. */
     white: [1, 1, 1],
+    /** And its exposure, in stops more. */
+    bias: 0,
 
     /** Once a picture, before whatever reads the sky. See docs/webgpu/sky-and-film.md. */
     update(encoder, { sunDir: toSun, rain = 0, night = 0, fog = 0, snow = 0, seconds = 0, camera: eye = [0, 2, 0], moonDir = [-0.35, 0.55, 0.75], drift, end = 0, cover = 1 }) {
@@ -150,7 +152,8 @@ export async function createSky(device, { level = 'standard' } = {}) {
       const len = Math.hypot(...sunDir), s = sunDir.map((v) => v / len);
       const moonLen = Math.hypot(...moonDir), moon = moonDir.map((v) => v / moonLen);
       const el = Math.asin(clamp(s[1], -1, 1)) * 180 / Math.PI;
-      const haze = mix(mix(2.4, 3, rain), 4, fog);
+      const dry = (1 - rain) * (1 - fog), golden = (1 - smooth(10, 25, el)) * smooth(0, 10, el) * dry; // the hours before sunset
+      const haze = mix(mix(2.4 + golden, 3, rain), 4, fog); // a summer evening is hazier: a horizon nearly white, a golden sun
       const hazeBeta = Math.exp(mix(mix(Math.log(1.1e-4), Math.log(1.3e-3), rain), Math.log(0.012), fog));
       const hazeHeight = mix(mix(700, 1500, rain), 90, fog);
       const viewR = RG + clamp(camera[1], 2, 2000) / 1000;
@@ -161,10 +164,10 @@ export async function createSky(device, { level = 'standard' } = {}) {
       const disc = smooth(-0.3, 0.3, el) * (1 - 0.975 * rain) * murk;
       sky.sunColour = through.map((t, i) => t * SOLAR[i] * disc);
       const aloft = sunTransmittance(1.9, s[1], haze).map((t, i) => t * SOLAR[i]);
-      // A camera takes back some of the light's colour: of the orange of a low sun, and at night of the warmth of the lamps.
-      const tint = sunTransmittance(0.02, Math.max(s[1], 0.09), haze);
-      const low = 1 - smooth(4, 30, el), grey = (tint[0] + tint[1] + tint[2]) / 3;
-      sky.white = tint.map((t, i) => mix(clamp((grey / Math.max(t, 1e-3)) ** (0.3 * low * (1 - rain) * (1 - fog)), 0.8, 1.35), [0.95, 0.99, 1.07][i], night));
+      // A camera's balance: before sunset set for the shade, so that the streets are not blue and the sun is golden; a sun on the horizon would turn all of it pink: some of that is taken back.
+      const tint = sunTransmittance(0.02, Math.max(s[1], 0.09), haze), grey = (tint[0] + tint[1] + tint[2]) / 3, back = 0.3 * (1 - smooth(4, 30, el)) * (dry - golden);
+      sky.white = [[0.03, 1.01], [0, 0.97], [-0.05, 0.95]].map(([evening, late], i) => mix(clamp((grey / Math.max(tint[i], 1e-3)) ** back, 0.8, 1.35) * (1 + evening * golden), late, night));
+      sky.bias = 0.35 * golden; // and a little brighter: the shade is most of what one sees then
       const lid = (clearLux * 0.22 * 9) / (7 * 1e5);
       const lamps = mix(0.3, 1, night), glow = lamps * (1 + 1.6 * snow + 1.5 * fog); // a snowy city throws much more of its light back up, and fog keeps it over the streets
       const away = drift ?? [5.5 * seconds, -2.5 * seconds]; // the wind of sky-cloud-shade.js
@@ -175,8 +178,8 @@ export async function createSky(device, { level = 'standard' } = {}) {
         ...camera, seconds,
         ...sky.sunColour, fog,
         ...aloft, unit,
-        8.0e-6 * glow, 1.0e-5 * glow, 1.6e-5 * glow, shade,
-        5.0e-5 * glow, 3.8e-5 * glow, 3.0e-5 * glow, viewR,
+        1.35e-5 * glow, 1.1e-5 * glow, 1.0e-5 * glow, shade, // lit by the city: brown-black overhead, browner to the horizon
+        5.4e-5 * glow, 3.6e-5 * glow, 2.4e-5 * glow, viewR,
         0.95 * lid, 0.99 * lid, 1.06 * lid, haze,
         ...away, hazeBeta, hazeHeight,
         end, frame % 64, cover, snow,

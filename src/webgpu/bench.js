@@ -3,7 +3,7 @@
 // &share=0.67 (0.3 to 1): pixels traced per pixel shown, along each side; without it that of the level. It does not change on the way, or two rides could not be compared.
 import { t } from '../core/i18n.js';
 
-const WAY = [[545, 825], [482, 742], [383, 614], [319, 531], [225, 410], [200, 375], [165, 338], [137, 274], [124, 204], [106, 147]]; // x, z
+const WAY = [[545, 825], [482, 742], [383, 614], [319, 531], [225, 410], [200, 375], [170, 338], [137, 274], [124, 204], [106, 147]]; // x, z
 const WARM = 6000, LONGEST = 120000; // ms
 const round = (x, n = 1) => +x.toFixed(n);
 

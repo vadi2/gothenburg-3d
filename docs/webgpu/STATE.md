@@ -64,7 +64,7 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   Measured at 92f13fed0 with the city of 27 December, card at 120 W, two rides each (pictures/s, slowest 1 %, card, of it rays, page's own drawing): Standard **68 and 73, 23 to 24, 8.6 to 8.9 ms, 6.6 to 6.8 ms, 8.6 to 9.3 ms**;
   `share=1` 65 to 66, 21 to 22, 12.7 to 13.4, 10.1 to 10.8; Cinematic **53 to 56, 26 to 28, 11.9 to 12.3, 8.9 to 9.2, 12.4 to 12.9**. In Standard the light from all round takes 4.3 ms, the mirrors 1.5, the sun 0.9.
   So in Standard the page's own drawing now takes as long as the card: fewer rays alone will hardly help there. Each ride bumps once, at 171.7, 343.8: into the
-  post of a tram stop at 171.55, 343.38, about 1 m beside the way from 200, 375 to 165, 338. To do: move that point of the way in `bench.js` a metre or two; rides from before and after then differ a little.
+  post of a tram stop at 171.55, 343.38, about 1 m beside the way from 200, 375 to 165, 338. After 6ab8a4de6 that point was moved to 170, 338: rides from before and after differ a little.
 - **People close by** had two faults. The dots over someone nearer than about 4 m are the game's own dissolving (`src/core/lens-fade.js` and others: a grain fixed on the screen), not the halved rays; the grain now turns with every
   picture (`gTurn` in `glsl/chunks.js`), so that the smoothing makes a veil of it. And their shaded side was nearly black, as rays began inside the boxes that stand for them: those are marked as closed bodies (bit 3, `rays.md`),
   and a ray from inside comes out. Seen on the Tuxedo
@@ -82,6 +82,12 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   quarter less here in a ride, 2.9 to 2.2 ms, same picture; not measured on the Tuxedo. What is left in a ride here, middle values: matrices 1.8, list 1.2, `perf.js` 0.5. The list is short already (`skip-hidden.js`: 3,500 of 21,000).
 - **Night:** the camera's white balance leaves the lamps more of their warmth (`sky.white`). What glass mirrored of lit things was 2,000 times too bright
   (`over_seen` in `over.wgsl` had left out `GLOW`): that burnt out the shop fronts behind the glass verandas.
+
+- **6ab8a4de6 on the Tuxedo** (card at 120 W, two rides each): Standard 70 and 72 pictures/s, slowest 1 % 23 to 24; Cinematic 55 and 56, 27; the page's drawing 8.4 to 8.6 and 12.4 to 12.5 ms. Nothing gained that one could measure
+  from the shorter preparing. The jump of the clock is right from the first picture on, the verandas too.
+- **Evening and night, compared with three.js** at Avenyn, Kungsportsplatsen, Brunnsparken (and Haga), 19:15 and 23:00. Before sunset the air is hazier, the balance warmer and the exposure a third of a stop up (`golden` in
+  `sky/index.js`): the road at Avenyn is 76, 69, 69 of 255 where three.js has 78, 75, 74 and we had 56, 57, 66. Street lamps now also light what is beside and above them, half as strongly (`SPILL` in `lamps.wgsl`): house fronts
+  1.2 to 3 times as bright, still darker than with three.js; photos (`docs/reference/sky-and-light.md`) say that walls get darker upwards. The night sky is brown, not blue, as in the photos.
 
 ## In work
 The owner lets this session go to 98 % of the weekly limit (27 December). The page's own drawing further: only what has changed looked at in every picture, as with the materials (`STILL`, `LOOK`). After that the light from all round, still two thirds of the rays; then memory.

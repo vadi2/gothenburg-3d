@@ -32,10 +32,8 @@ const G = 0.55; // water drops and flakes throw light mostly onwards (Henyey & G
       let tm = t0 + h * tan(0.5 * (a + b));
       let out_ = l.at - (eye + to * tm); let d2 = max(dot(out_, out_), 0.04); let dir = out_ / sqrt(d2);
       let edge = d2 / (l.reach * l.reach); let end = max(0.0, 1.0 - edge * edge);
-      var beam = mix(1.0, 0.07 + 0.93 * smoothstep(0.05, 0.55, dir.y), min(l.narrow, 1.0));
-      if (l.narrow > 3.0) { beam = dipped(l.narrow, -dir); } // headlamps cut their cones out of the fog
       let phase = (1.0 - G * G) / pow(1.0 + G * G - 2.0 * G * dot(dir, to), 1.5);
-      sum += l.light * ((b - a) / h * beam * end * end * phase * exp(-M.sigma * max(tm - start, 0.0)));
+      sum += l.light * ((b - a) / h * beam(l.narrow, dir) * end * end * phase * exp(-M.sigma * max(tm - start, 0.0)));
     }
   }
   textureStore(mist, p, vec4f(sum * (0.25 * M.sigma * lamps_u.on), 1.0));
