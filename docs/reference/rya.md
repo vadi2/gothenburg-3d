@@ -183,3 +183,9 @@ Houses: `pipeline/far/rya-halls.json`, looks in `src/buildings/districts/rya-dep
 **Guessed**
 - Walls of the halls and their gates: the photo shows lorries at the docks, not the gates. The third hall is as high as the eastern one.
 - How high containers are stacked, by their shadows. How high the pipes run.
+
+## What was left in the east (x -5012 to -4940, z 1500 to 1660; x -4500 to -4225, z 465 to 985)
+Houses: `pipeline/far/rya-rest.json`, looks in `src/buildings/districts/rya-depots.js`. Asphalt and cars: `pipeline/works/rya-rest.json`. Pipes: `src/features/rya-rest.js`.
+- Measured (the city's survey): place, outline and height of 25 sheds, canopies and tents. The sports hall by the pitch and the store beside it were in the city's data already.
+- Read off the city's aerial photo of 2025 (CC0): three white tents, 21 rows of cars, the pair of hot water pipes, two fields of blue pipes that cross each other in the tank farm. Five outlines of the city's data stood askew over what is there now; they are gone.
+- Guessed: how high the tents are, how high the pipes lie, where their valves are, the walls of the hall.
