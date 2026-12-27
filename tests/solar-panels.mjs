@@ -39,6 +39,7 @@ import FLOORS_KARRALUND from '../src/buildings/districts/floors-karralund.js';
 import FLOORS_KAVEROS from '../src/buildings/districts/floors-kaveros.js';
 import { TORP_FLOORS } from '../src/buildings/districts/karralund.js';
 import FLOORS_DELSJON from '../src/buildings/districts/floors-delsjon.js';
+import { FLOORS as FLOORS_KALLTORP } from '../src/buildings/districts/kalltorp-floors.js';
 import { FLOORS as FLOORS_LANSMANSGARDEN } from '../src/buildings/districts/lansmansgarden-west.js';
 import FLOORS_GARAGES from '../src/buildings/districts/floors-garages.js';
 import { FLOORS as FLOORS_FREDRIKSKULLE } from '../src/buildings/districts/fredrikskulle.js';
@@ -139,6 +140,7 @@ FLOORS.push(...FLOORS_MASTHUGGET); // houses too high or too low, by the survey 
 FLOORS.push(...FLOORS_GODHEMS_BACKE); // Godhems Backe (T39)
 FLOORS.push(...FLOORS_SKAR_NORTH, ...FLOORS_KRISTINEDAL); // Skår north of z 1700, Kristinedal (T64)
 FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)
+FLOORS.push(...FLOORS_KALLTORP); // (T68)
 FLOORS.push(...FLOORS_KAVEROS);
 FLOORS.push(...FLOORS_FREDRIKSKULLE); // Fredrikskulle in Mölndal (T63)
 FLOORS.push(...FLOORS_LANSMANSGARDEN); // Länsmansgården's western half (T52)
