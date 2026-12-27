@@ -1,7 +1,7 @@
 // Fences at the riding ground at Helenedal by Boråsvägen (T67), read off the city's aerial photo of 2021 (CC0) to about half a metre: [x, z] of their corners. For features/karralund-paddocks.js; the sand and the pens: far/riding-school.js.
 // Guesses: that they have three rails, how high they are, and that the riding ground is open where a tree hides its eastern end. The gates are not to be seen either, so the pens have none.
 export const HELENEDAL_FENCES = [
-  [[5604.1, 3809.5], [5602.2, 3817.1], [5543.2, 3805.7], [5546.6, 3786.5], [5583, 3793.1], [5604.1, 3796.8]], // the sand
+  [[5604.1, 3809.5], [5602.2, 3817.1], [5543.2, 3805.7], [5546.6, 3786.5], [5583, 3793.2], [5600.4, 3796.5]], // the sand
   // north of the lane, and in it two lines from the wood down to the lane
   [[5622.5, 3812], [5643, 3805], [5658, 3797.6], [5669, 3792.6], [5669.5, 3787], [5664, 3780.6], [5656, 3772.6], [5650, 3769.3], [5639, 3768.6], [5634, 3780], [5628, 3790], [5623, 3803], [5622.5, 3812]],
   [[5650, 3769.3], [5650, 3801.5]],

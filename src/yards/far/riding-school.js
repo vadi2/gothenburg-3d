@@ -1,4 +1,4 @@
-// The riding ground at Helenedal by Boråsvägen, x 5590 to 5705, z 3765 to 3890 (T67): sand, pens for horses, the gravel round the stables, cars and trailers for horses, traced on the city's aerial
+// The riding ground at Helenedal by Boråsvägen, x 5543 to 5705, z 3765 to 3890 (T67): sand, pens for horses, the gravel round the stables, cars and trailers for horses, traced on the city's aerial
 // photo of 2021 (CC0) to about half a metre. The fences: riding-pens.js. No source says how high the trailers are, nor which end the hinges are on; the asphalt of helenedal.js lies under the gravel.
 export const COURTS = [
   ['#9b8f83', [[5546.9, 3786.9], [5583, 3793.5], [5603.8, 3797.2], [5601.9, 3816.7], [5543.6, 3805.3]]], // 58 by 19 m
@@ -19,13 +19,14 @@ export const KERBS = [
 ].map((at) => [...at, 1, 100]);
 
 const TYRE = '#1f2021', FRAME = '#6d7276';
-/** A trailer for two horses with its pole to the south, 3.6 m long without it: what stands on the ground stops a bike. */
+/** A trailer for two horses with its pole to the south, 3.6 m long without it. The dark box under it, the wheels and the foot of the pole stop a bike; what floats doesn't. */
 const horseBox = (x, z, turn, colour) => {
   const a = ((turn - 90) * Math.PI) / 180;
   const part = (u, v, l, w, h, col, ...lift) => [+(x + Math.cos(a) * u - Math.sin(a) * v).toFixed(2), +(z - Math.sin(a) * u - Math.cos(a) * v).toFixed(2), l, w, h, turn - 90, col, ...lift];
   return [
     part(-0.15, 0, 3.3, 1.75, 1.95, colour, 0.42), part(1.65, 0, 0.35, 1.5, 1.55, colour, 0.5), part(-0.15, 0, 3.1, 1.5, 0.1, colour, 2.37), // its body, lower and narrower in front, and the round roof
     part(-1.83, 0, 0.06, 1.6, 1.25, '#8b8f8d', 0.45), part(-1.83, 0, 0.05, 1.5, 0.6, '#3a3e41', 1.72), // the ramp, and the opening above it
+    part(-0.05, 0, 3.4, 1, 0.55, '#2b2d2f'),
     ...[-0.86, 0.86].flatMap((v) => [-0.55, 0.2].map((u) => part(u, v, 0.6, 0.2, 0.6, TYRE))),
     part(2.5, 0, 1.4, 0.12, 0.1, FRAME, 0.42), part(2.9, 0, 0.12, 0.12, 0.45, FRAME)];
 };

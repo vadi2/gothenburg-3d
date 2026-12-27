@@ -59,4 +59,7 @@ Outside the city: no survey of houses or ground, and the aerial photo of 2025 st
 
 ## Drives, patios and pools, all of Sävedalen
 - **Paving** in `src/yards/far/savedalen-*-paving.js` (`pipeline/far_paving.py`): what is grey in the photos of 2015, 2017, 2019 and 2021 alike, so no shadow and no car of one day. Slabs in the tone of the photo; which drives are of asphalt and which spots are bare rock was seen by eye. No survey tells the edges: they are off by up to half a metre.
+- **The old tennis court in the wood** at (5688, -877) and the playground below it at (5654, -850), in `src/yards/far/savedalen-court.js`: outlines, lines and ground seen in the photo of 2021. No net seen, none drawn. The two things to play on are seen as shadows only; what they are is a guess.
+- **The rows in the south** (5460 to 5790, -1090 to -570): roof tone of every home from the photo of 2021 (`pipeline/savedalen_rows.py`). Faded tan where the tiles are bare, olive where moss covers them.
+- **Green roofs**: six of old copper or painted sheet, their tone read off the same photo.
 - **Pools**: 20, by eye in the photo of 2021, and once more by their blue (`pipeline/skar_pools.py`). Place, size and outline seen; edge and deck guessed. Two stand 0.8 m further from their house than in the photo, where the map has the wall.

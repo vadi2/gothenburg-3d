@@ -52,7 +52,12 @@ const HOUSES = [ // x, z, look; the roofs in the colour of the photo
 // Solar cells on the southern slope of that home's western house, a vent between the two halves of the top row: x, z, `solar` as in panels.js.
 const CELLS = [5888.3, -1626.3, '-9.6:9.4,-7.3:-2.6 -9.6:-0.6,-2.6:-1.2 0.6:9.4,-2.6:-1.2'];
 
+// The rows south of it: tiles faded to tan or grown over with moss. How much of the photo's lightness and colour they keep, by comparing both from straight above.
+const ROWS = [5460, -1090, 5790, -570], FADED = [0.72, 1.1];
+
 const PAIRS = [5935, -2240, 5995, -2165]; // x0, z0, x1, z1, m
+
+const within = ([x0, z0, x1, z1], b) => { const [x, z] = boxMiddle(b.r[0]); return x >= x0 && x <= x1 && z >= z0 && z <= z1; };
 
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS), tower = buildings.find((b) => b.look === 'savedalenTower');
@@ -60,9 +65,9 @@ export function settle(buildings) {
   let more = 0;
   for (const b of buildings) {
     if (b.c === 'apartments' && Math.hypot(boxMiddle(b.r[0])[0] - CELLS[0], boxMiddle(b.r[0])[1] - CELLS[1]) < 1) b.solar = CELLS[2];
+    if (b.c === 'terrace' && within(ROWS, b)) b.clay = FADED;
     if (b.look || b.c !== 'semidetached_house' && b.c !== 'annexe') continue;
-    const [x, z] = boxMiddle(b.r[0]);
-    if (x < PAIRS[0] || x > PAIRS[2] || z < PAIRS[1] || z > PAIRS[3]) continue;
+    if (!within(PAIRS, b)) continue;
     more++;
     b.look = b.c === 'annexe' ? 'savedalenPairShed' : 'savedalenPair';
     if (b.c === 'annexe') b.rs = 'flat';
