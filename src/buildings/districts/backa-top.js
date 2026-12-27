@@ -60,13 +60,11 @@ export const { LOOKS, named: HOUSES } = nameLooks('backaTop', [
 ]);
 
 /** The parking decks, as in backa.js. */
-export const FLOORS = floorsOf(DECKS);
+export const FLOORS = floorsOf([...DECKS, ...SHOP_DECKS]);
 
 export function settle(buildings) {
   const placed = settleHouses(buildings, HOUSES, LOOKS);
   pinDecks(buildings, FLOORS);
-  const shops = buildings.find((b) => houseAt([[894.2, -4696.7]], b.r[0]));
-  if (shops) Object.assign(shops, { floor: SHOP_DECKS[0].floor, exact: 1 }); // or the cars on its roof would stand in it
   for (const place of TOPS) {
     const house = buildings.find((b) => houseAt([place], b.r[0]));
     if (house) house.tops = place[2];
