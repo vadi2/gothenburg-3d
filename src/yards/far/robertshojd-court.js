@@ -19,9 +19,9 @@ export const PLAY = [['swings', 5276.7, -864.2, 1.57, 0.5, 1], ['rocker', 5289, 
 /** A block from a to b, `wide` and `tall` in m. */
 const along = ([ax, az], [bx, bz], wide, tall, colour, ...lift) => [(ax + bx) / 2, (az + bz) / 2, +Math.hypot(bx - ax, bz - az).toFixed(2), wide, tall, +((Math.atan2(az - bz, bx - ax) * 180) / Math.PI).toFixed(1), colour, ...lift];
 const spots = ([ax, az], [bx, bz], n) => Array.from({ length: n + 1 }, (_, i) => [ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n]);
-/** A low board, which stops a bike, and above it a rail on posts. */
+/** A low board, which stops a bike, and above it a rail on posts, one at each corner. */
 const fence = (...line) => line.slice(1).flatMap((to, i) => [along(line[i], to, 0.06, 0.55, '#4a4d4b'), along(line[i], to, 0.07, 0.07, '#4a4d4b', 0.95),
-  ...spots(line[i], to, Math.ceil(Math.hypot(to[0] - line[i][0], to[1] - line[i][1]) / 2.4)).map(([x, z]) => [x, z, 0.08, 0.08, 1.02, 0, '#3b3e3d'])]);
+  ...spots(line[i], to, Math.ceil(Math.hypot(to[0] - line[i][0], to[1] - line[i][1]) / 2.4)).slice(i ? 1 : 0).map(([x, z]) => [x, z, 0.08, 0.08, 1.02, 0, '#3b3e3d'])]);
 /** From end to end, with doors at these parts of its length on the side to the left as one looks from a to b; the plinth and the roof stand out a little. */
 const shed = (a, b, wide, doors) => {
   const long = Math.hypot(b[0] - a[0], b[1] - a[1]), [s, t] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long];
