@@ -7,7 +7,7 @@ const SAND = [[95.6, 1364.4], [103.2, 1361.9], [108.4, 1370.9], [100.4, 1374]];
 // The map's footway along the house is no path of its own, all of it is one floor of asphalt: dm above the ground, over that path, also where the ground is uneven.
 const OVER_PATH = 1.9, WAY = [[60.6, 1360.2], [97.7, 1347.3], [116.5, 1377.3], [124.6, 1400.2]];
 /** The strip `half` metres to each side of a way, a piece for every stretch, lapped at the bends. */
-const strips = (way, half) => way.slice(1).map((b, i) => {
+export const strips = (way, half) => way.slice(1).map((b, i) => {
   const a = way[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, on = i + 2 < way.length ? 1.6 : 0;
   return [[a, 1, 0], [b, 1, on], [b, -1, on], [a, -1, 0]].map(([p, s, e]) => [p[0] - uz * half * s + ux * e, p[1] + ux * half * s + uz * e]);
 });
