@@ -412,7 +412,7 @@ export const TRAILERS = [
 
 /** The coach yard among the works, and the haulier's before the long hall at -1370,-4250: lorries with yellow cabs, and open skips between the containers. Each stands where it stood on the photo. */
 export const LORRIES = [
-  [-1558.2, -4286.8, -1558.1, -4303.2, '#dfe0dc', '#e4e4df'], [-1520.3, -4319.7, -1508.8, -4319.9, '#a8433f'], // in the coach yard: a trailer behind its lorry along the hedge, and a red one
+  [-1557.4, -4286.8, -1557.8, -4303.2, '#dfe0dc', '#e4e4df'], [-1520.3, -4319.7, -1508.8, -4319.9, '#a8433f'], // in the coach yard: a trailer behind its lorry along the hedge, and a red one
   [-1371.2, -4258.7, -1362.4, -4260.6, '#c9a227'], [-1363, -4257, -1370.9, -4254.8, '#c9a227'], [-1361.3, -4247, -1370.6, -4244.6, '#c9a227'], [-1386, -4253.5, -1381.8, -4246.8, '#c9a227'],
   [-1378.5, -4232, -1378.5, -4240, '#2f5f8a'], [-1393.6, -4216.6, -1382.6, -4220, '#e2e3e1'], [-1360, -4218.2, -1368.7, -4216, '#e2e3e1'],
 ];
