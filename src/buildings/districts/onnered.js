@@ -13,7 +13,7 @@ export const LOOKS = {
   // The rows. Flat: one long roof of sheet or felt. Dormers: one storey under a steep roof of tiles, two boxes for every home. Courts: homes round small gardens, wing by wing. High: two storeys under a low ridge.
   onneredFlat: flat(), onneredDormers: ridge(0.85, { tiles: 1, steep: 1, boxes: { every: 8, sill: 0.7 } }), onneredCourts: ridge(0.35), onneredHigh: ridge(0.3),
   onneredBlock: flat({ plain: 0 }), onneredBlockRidge: ridge(0.4, { plain: 0, tiles: 1 }), onneredTiles: ridge(0.35, { tiles: 1 }), onneredManor: home({ roof: 'hipped', pitch: 0.5 }),
-  onneredSchool: ridge(0.3), onneredSchoolFlat: flat({ walls: ['#d5cfc2'] }), onneredHall: flat({ style: INDUSTRY, walls: ['#c4c5c2'] }), onneredHeat: flat({ style: INDUSTRY, walls: ['#a2452f'] }),
+  onneredSchool: ridge(0.3), onneredSchoolFlat: flat({ walls: ['#d5cfc2'] }), onneredHall: flat({ style: INDUSTRY, walls: ['#c4c5c2'] }), onneredHeat: flat({ style: INDUSTRY, walls: ['#b04a2c'], noPlant: 1 }),
 };
 
 const HOUSES = [ // x, z, look
@@ -21,7 +21,7 @@ const HOUSES = [ // x, z, look
   ...all('onneredTiles', [[-5262.1, 5787.2], [-5698.9, 5948.8], [-5402.1, 6123.1], [-5364.6, 6127.2], [-5438.3, 6263.4], [-4594.5, 6344.6]]),
   ...all('onneredSchool', [[-5025.1, 5756.7], [-4622.9, 5769.1], [-5549.1, 5929.7], [-4585.1, 6426.4], [-5335.6, 6524.6], [-5750.1, 6548.2], [-4547.9, 6721.2]]),
   ...all('onneredSchoolFlat', [[-5587.5, 5195.9], [-5729.8, 5834.9], [-5718.2, 5835.1], [-5859.7, 6005.6], [-5897.8, 6031.6], [-5860.6, 6035.6], [-5425.5, 6554.7]]),
-  ...all('onneredHall', [[-5947.4, 5182.2], [-5372.3, 5715.1], [-4564, 6482.3]]), [-4554.2, 6464.2, 'onneredHeat'],
+  ...all('onneredHall', [[-5947.4, 5182.2], [-5372.3, 5715.1], [-4564, 6482.3], [-4532.7, 6497.8]]), ...all('onneredHeat', [[-4551.4, 6462.1], [-4559.4, 6468.1]]),
 ];
 
 const COURTS = 0.7; // a row that fills less than this part of the box round it stands round courts
