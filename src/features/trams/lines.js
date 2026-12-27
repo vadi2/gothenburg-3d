@@ -1,5 +1,6 @@
 // The tram lines on the game's tracks (not a feature of its own): which way each line of public/data/tram-lines.json (pipeline/tram_lines.py) goes at every switch, there and back.
 import { DM } from '../../core/geo.js';
+import { Grid } from '../../core/spatial.js';
 
 const BESIDE = 12;        // m: a track further from the line than this is not the line's
 const STEP = 6, CELL = 24; // m: how closely tracks and line are compared; how the line is sorted
@@ -25,7 +26,8 @@ export function rounds(net, lines) {
       if (steps.length && steps.at(-1).e === mine[0].e) mine.shift(); // turned on the way, see below
       steps.push(...mine);
       if (!last.next.length) { steps.at(-1).leaves = true; return; }
-      const round = turning(last, first, last === first && other.start > b.end);
+      // The way round: nothing if both are one edge or follow each other.
+      const round = last === first && other.start > b.end ? [] : cheapest(last, (e) => e.next.includes(first), (e) => e.len, TURN)?.slice(1);
       if (!round) { lost.push(`line ${n} cannot turn at ${ways[way].to}`); return; }
       // The sign changes at the last stop, or where the line ends.
       let at = steps.length - 1, turn = b.end, d = 0;
@@ -48,40 +50,39 @@ export function rounds(net, lines) {
   return { rounds: out, lost };
 }
 
-/** The edges from `last` to `first` without these two, by the shortest way; [] if they are the same one or follow each other, null if there is none. */
-function turning(last, first, same) {
-  if (same) return [];
-  const best = new Map([[last, { d: 0, by: null }]]), todo = [last];
-  let end = null;
-  while (todo.length) {
-    todo.sort((a, b) => best.get(b).d - best.get(a).d);
-    const e = todo.pop(), { d } = best.get(e);
-    if (e.next.includes(first)) { end = e; break; }
-    for (const f of e.next) if (d + f.len < TURN && d + f.len < (best.get(f)?.d ?? Infinity)) { best.set(f, { d: d + f.len, by: e }); todo.push(f); }
+/** The edges by the cheapest way from this one to the first for which isEnd is true, with both; cost(e): what an edge adds, less than `most` in all. null if there is no way. */
+function cheapest(from, isEnd, cost, most = Infinity) {
+  const best = new Map([[from, { d: 0, by: null }]]), todo = new Set([from]);
+  while (todo.size) {
+    let e = null;
+    for (const f of todo) if (!e || best.get(f).d < best.get(e).d) e = f;
+    todo.delete(e);
+    if (isEnd(e)) {
+      const out = [];
+      for (; e; e = best.get(e).by) out.unshift(e);
+      return out;
+    }
+    for (const f of e.next) {
+      const d = best.get(e).d + cost(f);
+      if (d < (best.get(f)?.d ?? most)) { best.set(f, { d, by: e }); todo.add(f); }
+    }
   }
-  if (!end) return null;
-  const out = [];
-  for (let e = end; e !== last; e = best.get(e).by) out.unshift(e);
-  return out;
+  return null;
 }
 
 /** The edges on which a line p (decimetres, y to the north) runs, from where it comes onto the network to where it leaves it; start, end: metres into the first and the last of them. */
 function along(net, p) {
-  const line = [], cells = new Map();
+  const line = [], near = new Grid(CELL);
   for (let i = 0; i < p.length; i += 2) line.push([p[i] * DM, -p[i + 1] * DM]);
   line.forEach(([bx, bz], i) => {
     if (!i) return;
     const [ax, az] = line[i - 1], l = Math.hypot(bx - ax, bz - az), piece = [ax, az, (bx - ax) / l, (bz - az) / l, l];
-    for (let x = Math.floor((Math.min(ax, bx) - BESIDE) / CELL); x <= Math.floor((Math.max(ax, bx) + BESIDE) / CELL); x++) for (let z = Math.floor((Math.min(az, bz) - BESIDE) / CELL); z <= Math.floor((Math.max(az, bz) + BESIDE) / CELL); z++) {
-      const k = `${x},${z}`;
-      if (!cells.has(k)) cells.set(k, []);
-      cells.get(k).push(piece);
-    }
+    near.insert(piece, Math.min(ax, bx) - BESIDE, Math.min(az, bz) - BESIDE, Math.max(ax, bx) + BESIDE, Math.max(az, bz) + BESIDE);
   });
   /** How far the line is from here, in a direction not too different. */
   const offAt = (x, z, dx, dz) => {
     let best = Infinity;
-    for (const [ax, az, ux, uz, l] of cells.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? []) {
+    for (const [ax, az, ux, uz, l] of near.at(x, z)) {
       if (ux * dx + uz * dz < 0.5) continue;
       const t = Math.max(0, Math.min(l, (x - ax) * ux + (z - az) * uz));
       best = Math.min(best, Math.hypot(ax + ux * t - x, az + uz * t - z));
@@ -120,24 +121,10 @@ function along(net, p) {
     const [ax, az] = line[i - 1], [bx, bz] = line[i], l = Math.hypot(bx - ax, bz - az), n = Math.ceil(l / STEP);
     for (let k = 0; k <= n; k++) points.push([ax + (bx - ax) * k / n, az + (bz - az) * k / n, (bx - ax) / l, (bz - az) / l]);
   }
-  const from = on(points), to = on(points.reverse()), said = (h) => h && [...h.e.pts.subarray(0, 2)].map(Math.round);
+  const from = on(points), to = on(points.reverse()), said = (h) => [...h.e.pts.subarray(0, 2)].map(Math.round);
   if (!from) return { from: 'nowhere', to: 'nowhere' };
-  const best = new Map([[from.e, { d: 0, by: null }]]), todo = [from.e], done = new Set();
-  while (todo.length) {
-    let i = 0;
-    for (let k = 1; k < todo.length; k++) if (best.get(todo[k]).d < best.get(todo[i]).d) i = k;
-    const [e] = todo.splice(i, 1);
-    if (done.has(e)) continue;
-    done.add(e);
-    if (e === to.e) break;
-    for (const f of e.next) {
-      const d = best.get(e).d + cost(f).sum;
-      if (d < (best.get(f)?.d ?? Infinity)) { best.set(f, { d, by: e }); todo.push(f); }
-    }
-  }
-  if (!done.has(to.e)) return { from: said(from), to: said(to) };
-  const steps = [];
-  for (let e = to.e; e; e = best.get(e).by) steps.unshift(e);
+  const steps = cheapest(from.e, (e) => e === to.e, (e) => cost(e).sum);
+  if (!steps) return { from: said(from), to: said(to) };
   const worst = steps.slice(1, -1).map(cost).reduce((a, b) => (b.off > a.off ? b : a), { off: 0 });
   return { steps, start: from.s, end: to.s, off: worst.off, at: worst.at };
 }

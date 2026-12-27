@@ -23,7 +23,7 @@ export function stopSigns(THREE, lines) {
     g.fillStyle = '#14191c'; g.beginPath(); g.arc(90, H / 2, 66, 0, 7); g.fill();
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `bold 104px ${sans}`; g.fillText(LETTERS[letter], 90, H / 2 + 6);
     // Three lines that stop here; the letters next to each other go opposite ways.
-    [1, 4, 8].map((n) => (n + set * 2 + (letter >> 1)) % lines.length).forEach((n, k) => {
+    [1, 4, 8].map((n) => (n + set * 2 + (letter >> 1)) % lines.length).filter((n) => lines[n]).forEach((n, k) => {
       const { n: number, box, ink, ways } = lines[n], y = 6 + k * 56;
       g.fillStyle = box; g.fillRect(180, y, 62, 54);
       g.fillStyle = ink; g.textAlign = 'center'; g.font = `bold 40px ${sans}`; g.fillText(number, 211, y + 29);

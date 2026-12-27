@@ -53,7 +53,7 @@ export default {
   order: 45,
   async init(ctx) {
     const { THREE } = ctx;
-    const [{ segments }, meta, { lines }] = await Promise.all([ctx.load('roads'), ctx.load('meta'), ctx.load('tram-lines')]);
+    const [{ segments }, meta, { lines }] = await Promise.all([ctx.load('roads'), ctx.load('meta'), ctx.load('tram-lines').catch((e) => { console.warn(`trams: no lines, so no trams (${e.message})`); return { lines: [] }; })]); // the tracks, the platforms and the lights at the stops do without
     const net = buildNetwork(segments, meta.extent_m, tramsBeyond(await farTracks(ctx), meta.extent_m, RAILS));
     const rand = rng(1879); // the year Gothenburg's first tram ran
     const bellFns = [];
@@ -203,7 +203,7 @@ export default {
         }
         for (const st of e.stops) {
           const d = base + st.s - t.s;
-          if (d > -1 && d < stopD && st.group !== t.lastStop) { stopD = d; stop = st; }
+          if (d > -1 && d < stopD && st.group !== t.lastStop && st.not !== t.line.n) { stopD = d; stop = st; }
         }
         base += e.len;
       }
@@ -404,8 +404,8 @@ export default {
 
     /** Puts a tram on step `at` of its round, s metres into that edge. */
     function start(t, at, s) {
-      const { e, way } = t.round.steps[at];
-      Object.assign(t, { first: at, path: [e], total: e.len, s, way, speed: 0, state: 'run', stuck: 0, held: 0, lastStop: null, exit: null });
+      const { e } = t.round.steps[at];
+      Object.assign(t, { first: at, path: [e], total: e.len, s, speed: 0, state: 'run', stuck: 0, held: 0, lastStop: null, exit: null });
       extend(t);
       turn(t);
     }
@@ -577,6 +577,7 @@ export default {
 
 /** Shares `count` trams out among the lines by their lengths, at least one each: so all of them run equally often, as in reality. */
 function share(lengths, count) {
+  if (!lengths.length) return [];
   const all = lengths.reduce((a, l) => a + l, 0), out = lengths.map((l) => Math.max(1, Math.floor(l / all * count)));
   const order = lengths.map((l, i) => [l / all * count - out[i], i]).sort((a, b) => b[0] - a[0]);
   for (let left = count - out.reduce((a, n) => a + n, 0), k = 0; left > 0; left--) out[order[k++ % order.length][1]]++;
@@ -667,7 +668,7 @@ export function buildNetwork(segments, extent, { pieces, open } = { pieces: [], 
     if (!hit) continue;
     const s = Math.min(hit.edge.len, hit.s + 8);
     if (hit.edge.stops.some((o) => Math.abs(o.s - s) < 60)) continue;
-    hit.edge.stops.push({ s, group: i });
+    hit.edge.stops.push({ s, group: i, not: NOT_FOR[`${STOPS[i]},${STOPS[i + 1]}`] });
     stopCount++;
   }
   const grid = new Grid(20);
@@ -683,10 +684,10 @@ export function buildNetwork(segments, extent, { pieces, open } = { pieces: [], 
 /** A track for both ways: whoever is on it or nearer to it goes first, the other waits SINGLE_ROOM before the switch. */
 function oneAtATime(edges) {
   for (const e of edges) if (e.single) {
-    const f = e.single, wait = -SINGLE_ROOM, clear = SINGLE_ROOM;
+    const f = e.single;
     for (const q of e.prev) {
-      q.crossings.push({ from: q.len + wait, other: f, otherFrom: wait, otherTo: f.len + clear });
-      for (const o of f.prev) q.crossings.push({ from: q.len + wait, other: o, otherFrom: o.len + wait, otherTo: o.len + f.len + clear });
+      q.crossings.push({ from: q.len - SINGLE_ROOM, other: f, otherFrom: -SINGLE_ROOM, otherTo: f.len + SINGLE_ROOM });
+      for (const o of f.prev) q.crossings.push({ from: q.len - SINGLE_ROOM, other: o, otherFrom: o.len - SINGLE_ROOM, otherTo: o.len + f.len + SINGLE_ROOM });
     }
   }
 }
@@ -1162,6 +1163,9 @@ function beamMesh(THREE, trams, lit) {
 }
 
 // ---------- Data (decimetres, x = east, y = north; Overture Maps 2026-12-16.0 / OpenStreetMap)
+
+/** Stops that a line passes though its trams run through them: at Virginsgatan line 5 has its own, 107 m before that of line 3. */
+const NOT_FOR = { '33736,3991': 5 };
 
 /** Tram stop positions [x, y, x, y, ...]: `railway=tram_stop` points in the infrastructure theme. */
 const STOPS = [

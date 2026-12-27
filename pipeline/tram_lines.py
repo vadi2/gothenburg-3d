@@ -6,7 +6,8 @@ Writes public/data/tram-lines.json: {"date", "lines": [{"n": number, "box", "ink
 and the same the other way]}]}, in decimetres, x to the east and y to the north, in the direction of travel. The part more than
 EDGE m beyond the map is left out. `node tests/tram-lines.mjs` says where the game's tracks do not let a line through.
 
-The ways of a relation lie in order in all but one of them (52774 has both tracks of the line to Angered); there the way is looked for among them.
+A line is the shortest way over the tracks of its relation from its first stop to its last: some relations go on into the turning loop behind the last stop, and
+one (52774) has both tracks of the line to Angered. A line that runs through a place twice would need more than that; none does.
 Lines, ends, colours and what is closed: docs/reference/trams-and-tracks.md.
 """
 import heapq, json, math, pathlib, urllib.parse, urllib.request
@@ -78,17 +79,7 @@ def through(ways, start, end):
 
 
 def route(relation, ways, nodes):
-    parts = [([place(o) for o in ways[m["ref"]]["geometry"]], ways[m["ref"]]["tags"].get("oneway") != "yes") for m in relation["members"] if m["type"] == "way"]
-    line = []
-    for p, _ in parts:
-        if line and line[-1] == p[-1] != p[0]:
-            p = p[::-1]  # a track used both ways
-        if line and line[-1] != p[0]:
-            break
-        line += p[1:] if line else p
-    else:
-        return line
-    # Not in order: from the stop that is furthest up the way to the one furthest down.
+    parts = [([place(o) for o in ways[m["ref"]]["geometry"]], ways[m["ref"]]["tags"].get("oneway") != "yes") for m in relation["members"] if m["type"] == "way" and m["role"] != "platform"]
     every = {q for p, _ in parts for q in p}
     stops = [min(every, key=lambda q: math.dist(q, place(nodes[m["ref"]]))) for m in relation["members"] if m["type"] == "node"]
     found = [r for a, b in ((stops[0], stops[-1]), (stops[-1], stops[0])) if (r := through(parts, a, b))]
@@ -110,7 +101,7 @@ def main():
             whole = shapely.LineString(route(relations[ref], ways, nodes))
             cut = whole.intersection(inside)
             if cut.geom_type != "LineString":  # it leaves the map and comes back: the game's part is the longest
-                cut = max(shapely.line_merge(cut).geoms if shapely.line_merge(cut).geom_type != "LineString" else [shapely.line_merge(cut)], key=lambda g: g.length)
+                cut = max(shapely.get_parts(shapely.line_merge(cut)), key=lambda g: g.length)
             p = [round(v * 10) for q in cut.simplify(FINE).coords for v in q]
             out.append({"to": to, "p": p})
             print(f"{n:3} to {to:16} {cut.length / 1000:5.1f} of {whole.length / 1000:5.1f} km, {len(p) // 2} points")

@@ -3,16 +3,17 @@
 import { cityPage } from './lib/city-page.mjs';
 
 const SECONDS = Number(process.argv[2]) || 900;
-const BESIDE = 13, AT_END = 750;     // m that a tram may be beside its line; how far from its end it may be on the way round, off both tracks
+const BESIDE = 13, TURN = 300;       // m that a tram may be beside its line; how far from an end inside the map it may be on the way round, off both tracks (257 seen)
 const LAST_STOP = 200;               // m from the end of its line within which its signs may name the way back while it is still on the track it came by
-const STILL = 90, JUMP = 15;         // s a tram may stand anywhere but at a stop; m it may move within a second
+const STILL = 90, AWAY = 200;        // s a tram may stand anywhere but at a stop, and be off the map
+const SLOW = 3;                      // m/s that each gets along at least, stops and time off the map included (5.9 seen)
 let failed = false;
 const check = (what, ok, seen) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what} (${seen})`); failed ||= !ok; };
 
 const city = await cityPage({ x: 0, z: 0, t: 17 });
 try {
-  const r = await city.page.evaluate(async ({ SECONDS, BESIDE, AT_END, LAST_STOP, STILL, JUMP }) => {
-    const { ctx } = window.__game, { list, lost } = ctx.trams, { lines } = await ctx.load('tram-lines'), was = ctx.trams.restarts ?? 0;
+  const r = await city.page.evaluate(async ({ SECONDS, BESIDE, TURN, LAST_STOP, SLOW }) => {
+    const { ctx } = window.__game, { list, lost, rounds } = ctx.trams, { lines } = await ctx.load('tram-lines'), was = ctx.trams.restarts ?? 0;
     const ways = new Map(lines.map((l) => [l.n, l.ways.map(({ p }) => { const q = []; for (let i = 0; i < p.length; i += 2) q.push([p[i] / 10, -p[i + 1] / 10]); return q; })]));
     /** How far a car is from a way of a line that goes in its direction. */
     const beside = (way, c) => {
@@ -23,9 +24,28 @@ try {
       }
       return best;
     };
-    const signs = ctx.scene.getObjectByName('tram-signs'), cell = signs.geometry.attributes.cell;
+    /** Whether a tram of line n may be here on this way: on its track, or near an end of the line inside the map, where it turns. d: m beside the line. */
+    const fits = (n, k, c) => {
+      const both = ways.get(n), d = beside(both[k], c), { steps } = rounds.find((r) => r.n === n);
+      if (d < BESIDE) return { ok: true, d };
+      const end = Math.min(...[0, 1].filter((w) => !steps.some((s) => s.leaves && s.way === w)).map((w) => Math.hypot(both[w].at(-1)[0] - c.x, both[w].at(-1)[1] - c.z)));
+      return { ok: end < (beside(both[1 - k], c) < BESIDE ? LAST_STOP : TURN), d };
+    };
+    // The whole way of every line, whether a tram gets there now or not.
+    const astray = new Set();
+    let metres = 0;
+    for (const { n, steps } of rounds) for (const { e, way, turn = Infinity } of steps) for (let i = 2, s = 0; i < e.pts.length; i += 2) {
+      const [ax, az, bx, bz] = e.pts.subarray(i - 2, i + 2), l = Math.hypot(bx - ax, bz - az), many = Math.ceil(l / 10);
+      for (let q = 0.5; q < many; q++) {
+        const c = { x: ax + (bx - ax) * q / many, z: az + (bz - az) * q / many, dx: (bx - ax) / l, dz: (bz - az) / l }, k = s + l * q / many > turn ? 1 - way : way, { ok, d } = fits(n, k, c);
+        if (!ok) astray.add(`line ${n} at ${Math.round(c.x)}, ${Math.round(c.z)} to ${lines.find((x) => x.n === n).ways[k].to}, ${Math.round(d)} m`);
+      }
+      s += l; metres += l;
+    }
+    const signs = ctx.scene.getObjectByName('tram-signs'), cell = signs.geometry.attributes.cell, row = (k) => Math.round(-cell.getY(k) * lines.length);
     const wrong = new Set(), sign = new Set(), still = new Map(), places = new Map(), moved = new Map(), seen = {}, jumps = new Set();
-    let looks = 0, stood = [0, ''], worst = [0, ''];
+    let looks = 0, stood = [0, ''], worst = [0, ''], gone = [0, ''];
+    const away = new Map();
     for (let i = 0; i < SECONDS * 5; i++) {
       ctx._update(0.2);
       if (i % 50 === 0) await new Promise((q) => { setTimeout(q); });
@@ -35,30 +55,34 @@ try {
         still.set(t, t.state === 'run' && t.speed < 0.05 ? (still.get(t) ?? 0) + 1 : 0);
         if (still.get(t) > stood[0]) stood = [still.get(t), at];
         const before = places.get(t);
-        places.set(t, t.state === 'away' ? null : [t.x, t.z]);
+        places.set(t, t.state === 'away' ? null : [t.x, t.z, t.speed]);
+        away.set(t, t.state === 'away' ? (away.get(t) ?? 0) + 1 : 0);
+        if (away.get(t) > gone[0]) gone = [away.get(t), `line ${n}`];
         if (t.state === 'away') return;
-        if (before) { const d = Math.hypot(t.x - before[0], t.z - before[1]); moved.set(t, (moved.get(t) ?? 0) + d); if (d > JUMP) jumps.add(at); }
+        if (before) { const d = Math.hypot(t.x - before[0], t.z - before[1]); moved.set(t, (moved.get(t) ?? 0) + d); if (d > Math.max(before[2], t.speed) + 3) jumps.add(at); }
         if (!c.visible) return;
         looks++;
         (seen[n] ??= [0, 0])[t.way]++;
-        if (Math.round(cell.getX(2 * j) * 3) !== t.way || lines[Math.round(-cell.getY(2 * j) * lines.length)]?.n !== n || Math.round(-cell.getY(2 * j + 1) * lines.length) !== Math.round(-cell.getY(2 * j) * lines.length)) sign.add(at);
-        const [way, back] = [ways.get(n)[t.way], ways.get(n)[1 - t.way]], d = beside(way, c), end = Math.min(...[way[0], way.at(-1)].map(([x, z]) => Math.hypot(x - c.x, z - c.z)));
-        if (d < BESIDE || end < (beside(back, c) < BESIDE ? LAST_STOP : AT_END)) { if (d < BESIDE && d > worst[0]) worst = [d, at]; return; }
+        if (Math.round(cell.getX(2 * j) * 3) !== t.way || lines[row(2 * j)]?.n !== n || row(2 * j + 1) !== row(2 * j)) sign.add(at);
+        const { ok, d } = fits(n, t.way, c);
+        if (ok) { if (d < BESIDE && d > worst[0]) worst = [d, at]; return; }
         wrong.add(`${at} to ${t.line.ways[t.way].to}, ${Math.round(d)} m`);
       });
     }
     const count = {};
     for (const t of list) count[t.line.n] = (count[t.line.n] ?? 0) + 1;
-    return { lost, looks, wrong: [...wrong], sign: [...sign], jumps: [...jumps], stood, worst, seen, count, restarts: (ctx.trams.restarts ?? 0) - was, slow: list.filter((t) => !((moved.get(t) ?? 0) > SECONDS)).map((t) => `line ${t.line.n}: ${Math.round(moved.get(t) ?? 0)} m`),
+    return { lost, looks, wrong: [...wrong], sign: [...sign], jumps: [...jumps], stood, worst, gone, astray: [...astray], km: metres / 1000, seen, count, restarts: (ctx.trams.restarts ?? 0) - was, slow: list.filter((t) => !((moved.get(t) ?? 0) > SLOW * SECONDS)).map((t) => `line ${t.line.n}: ${Math.round(moved.get(t) ?? 0)} m`),
       trams: list.map((t) => `${t.line.n}${'ab'[t.way]}:${Math.round(t.round.steps[t.first].from + t.s)}/${Math.round(t.round.len)}`) };
-  }, { SECONDS, BESIDE, AT_END, LAST_STOP, STILL, JUMP });
+  }, { SECONDS, BESIDE, TURN, LAST_STOP, SLOW });
   const say = (l) => l.slice(0, 8).join('; ') || 'none';
   check('every line can be followed on the tracks of the game', !r.lost.length, say(r.lost));
+  check('the whole way of every line is on its own tracks', r.km > 200 && !r.astray.length, `${Math.round(r.km)} km; wrong: ${say(r.astray)}`);
   check('all twelve lines run, both ways', Object.keys(r.count).length === 12 && Object.values(r.seen).every((w) => w[0] && w[1]), Object.entries(r.count).map(([n, k]) => `${n}: ${k}`).join(', '));
   check('every tram is on the tracks of its line, on the way its sign names', r.looks > 1000 && !r.wrong.length, `${r.looks} looks, up to ${r.worst[0].toFixed(1)} m beside, ${r.worst[1]}; wrong: ${say(r.wrong)}`);
   check('its signs show that number and that way', !r.sign.length, say(r.sign));
   check('no tram jumps', !r.jumps.length, say(r.jumps));
   check('nobody is stuck', !r.restarts && r.stood[0] < STILL, `${r.restarts} taken off the tracks, longest wait ${r.stood[0]} s, ${r.stood[1]}`);
+  check('who leaves the map comes back', r.gone[0] < AWAY, `at most ${r.gone[0]} s later, ${r.gone[1]}`);
   check('they get along', !r.slow.length, say(r.slow));
   if (process.argv[3]) console.log(r.trams.join(' '), JSON.stringify(r.seen));
   const errors = await city.errors();
