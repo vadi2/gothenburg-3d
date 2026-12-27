@@ -93,6 +93,7 @@ try {
       position.set(x, y, z);
     }
     for (const { t, was } of used) Object.assign(t, was);
+    for (let i = 0; i < 600; i++) ctx._update(0.1); // another may stand there by now: time to clear it up, before the next test counts who is stuck
     return { houses, tubes: tubes.length, blocked, posts, looks, rides, trams };
   });
   check('nor does a wall of their own stand in the way of a path or street below a road', !r.posts.length, r.posts.slice(0, 12).join(', ') || 'none');
