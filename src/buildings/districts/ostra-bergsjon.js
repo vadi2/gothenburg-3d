@@ -47,7 +47,7 @@ export function settle(buildings) {
   let found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
     const wing = houseAt(FLOORS, b.r[0]);
-    if (wing) b.floor = wing[2];
+    if (wing) { b.floor = wing[2]; b.exact = 1; }
     if (!b.n || b.look) continue;
     const [x, z] = boxMiddle(b.r[0]);
     if (x < AREA[0] || x > AREA[2] || z < AREA[1] || z > AREA[3]) continue;

@@ -7,14 +7,14 @@ import { pane, rowHome } from './utbynas.js';
 const PALE = '#e2dccd', RED = '#7d463b', LOW = [0.95, 2.15], HIGH = [3.05, 3.95];
 const row = (to, unit, dug = 0.65) => rowHome(to, unit, PALE,
   [{ door: '#6b4a38', u: 0.8, w: 1, glass: 1 }, { porch: '#8c7f6d', u: 0.4, w: 2, y: 2.6, deep: 1.4 }, pane(2, 3.2, 1.5, LOW), pane(1, 0.95, 0.8, HIGH), pane(2, 3.4, 1.3, HIGH)],
-  [{ door: '#e9e7df', u: 1, w: 0.95, glass: 1 }, pane(3, 2.4, 2.2, [0.7, 2.15]), pane(2, 1, 1.3, HIGH), pane(2, 3.4, 1.3, HIGH)], { pitch: 0.5, dug }); // so far into the slope that the front doors stand by the ground, not above a high foot; 0 where they are on the upper side
+  [{ door: '#e9e7df', u: 1, w: 0.95, glass: 1 }, pane(3, 2.4, 2.2, [0.7, 2.15]), pane(2, 1, 1.3, HIGH), pane(2, 3.4, 1.3, HIGH)], { pitch: 0.5, dug }); // so far into the slope that the front doors stand by the ground, not above a high foot; 0 where a door would sink into it
 
 export const LOOKS = {
   savedalenWestTower: { style: MODERN, walls: [RED], brick: 1, plain: 1, roof: 'flat', cap: '#5b4642', noPlant: 1 },
   savedalenWestHome: { style: LAMELLA, walls: [PALE], plain: 1, roof: 'gabled', pitch: 0.45, eaves: 0.5, stack: 0, grounded: 1 },
   savedalenWestSlab: { style: LAMELLA, walls: ['#e8e4d8'], plain: 1, tiles: 1, roof: 'gabled', pitch: 0.6, eaves: 0.4, stack: 1, grounded: 1 },
   savedalenWestSouth: row(-90, 9), savedalenWestSlant: row(-114, 9), savedalenWestPair: row(180, 9, 0),
-  savedalenWestWest: row(180, 6.5), savedalenWestEast: row(0, 6.5), savedalenWestTurnedEast: row(-15, 9), savedalenWestTurnedWest: row(165, 9, 0),
+  savedalenWestWest: row(180, 6.5, 0), savedalenWestEast: row(0, 6.5), savedalenWestTurnedEast: row(-15, 9, 0.5), savedalenWestTurnedWest: row(165, 9, 0),
 };
 
 export const HOUSES = [ // x, z, look
