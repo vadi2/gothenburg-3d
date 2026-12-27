@@ -89,6 +89,7 @@ import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
 import * as grimmeredTops from './grimmered-tops.js';
 import * as grimmeredFloors from './grimmered-floors.js';
+import * as raisedCellars from './raised-cellars.js';
 import * as grimmeredEstates from './grimmered-estates.js';
 import * as grimmeredWorks from './grimmered-works.js';
 import * as grimmeredSouthWorks from './grimmered-south-works.js';
@@ -616,6 +617,7 @@ const DISTRICTS = [
   grimmeredWorks, grimmeredSouthWorks, grimmeredFlats, grimmeredHill, grimmeredDealer, grimmeredGates, grimmeredSchool,
   grimmeredTops,
   grimmeredFloors,
+  raisedCellars, // after all that give a house in and round the south of Grimmered its look
   gubbero,
   guldheden,
   guldhedenSingles,
