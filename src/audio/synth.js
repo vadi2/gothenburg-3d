@@ -23,12 +23,12 @@ export const SURFACES = {
 /** A foot on each of them. thud: [Hz, s] of the weight coming down; tap: [Hz, share] of the heel on something hard;
  *  scuff: [from Hz, to Hz, s, share] of the sole; grains: how many little stones it moves. */
 const SOLES = {
-  asphalt: { level: 0.5, thud: [105, 0.014], tap: [1100, 0.1], scuff: [250, 1800, 0.03, 0.5] },
-  paving: { level: 0.5, thud: [120, 0.013], tap: [1400, 0.16], scuff: [250, 2000, 0.026, 0.4] },
-  sett: { level: 0.52, thud: [130, 0.012], tap: [1700, 0.2], scuff: [300, 2300, 0.028, 0.45] },
-  gravel: { level: 0.5, thud: [90, 0.014], tap: [0, 0], scuff: [500, 3500, 0.05, 0.3], grains: 40 },
-  grass: { level: 0.36, thud: [75, 0.018], tap: [0, 0], scuff: [300, 2200, 0.06, 0.45] },
-  deck: { level: 0.55, thud: [148, 0.04], tap: [620, 0.16], scuff: [200, 1300, 0.024, 0.25] },
+  asphalt: { level: 0.27, thud: [110, 0.009], tap: [1100, 0.1], scuff: [250, 1800, 0.03, 0.7] },
+  paving: { level: 0.27, thud: [125, 0.009], tap: [1400, 0.16], scuff: [250, 2000, 0.026, 0.6] },
+  sett: { level: 0.22, thud: [135, 0.008], tap: [1700, 0.14], scuff: [300, 2300, 0.028, 0.65] },
+  gravel: { level: 0.3, thud: [95, 0.009], tap: [0, 0], scuff: [500, 3500, 0.05, 0.5], grains: 40 },
+  grass: { level: 0.24, thud: [80, 0.012], tap: [0, 0], scuff: [300, 2200, 0.06, 0.7] },
+  deck: { level: 0.36, thud: [148, 0.03], tap: [620, 0.2], scuff: [200, 1300, 0.024, 0.5] },
 };
 const TAKES = 5, TAKE = 0.32; // different steps per surface, s each
 
@@ -316,7 +316,7 @@ export function createSynth(ac, random = Math.random) {
     for (let k = 0; k < TAKES; k++) {
       const start = k * TAKE + 0.002;
       for (const [at, amp] of [[start, 1], [start + rand(0.075, 0.1), rand(0.4, 0.6)]]) {
-        strike(d, at, 0.5 * amp, low * rand(0.92, 1.08), dull);
+        strike(d, at, 0.3 * amp, low * rand(0.92, 1.08), dull);
         if (hard) strike(d, at, hard * amp, high * rand(0.9, 1.1), 0.003);
         for (let i = 0, j = Math.floor(at * rate), n = Math.floor(long * 3 * rate); i < n; i++) d[j + i] += hiss[j + i] * share * amp * Math.min(1, i / rate / 0.004) * Math.exp(-i / rate / long) * (1 - i / n);
       }
