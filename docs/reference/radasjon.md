@@ -6,7 +6,7 @@ Houses: `pipeline/mapped/homes/radasjon-south.json`, 132 houses and 63 garages a
 ## Read off
 - **Outlines**: Overture Maps (from OpenStreetMap), laid over the City of Gothenburg's aerial photo of 2021 (CC0). Three are left out: the photo shows bare ground at (5212, 4588) and rows of boats at (5354, 4619) and (5370, 4613).
 - **Six flat roofs** round (5265, 4515), one even surface with an edge all round.
-- **Colours of the roofs north of z 4750**: that photo, house by house. Dark roofs shine in its low sun, so only half of their differences was kept.
+- **Colours of the roofs north of z 4750**: that photo, house by house. Read again on 27 December by `pipeline/roofs_2021.py`, in the tones of the newer photo of 2025: the first reading was a third too dark.
 
 ## Guesses
 - **All heights, that every other villa has gables, and which garages have a flat roof**: the city of Gothenburg's survey ends at its border. One storey for most, two for some, among them many where the ground falls steeply along the house; a one-storey villa whose uphill wall the slope would cover is up to 2 m higher, still with one row of windows.

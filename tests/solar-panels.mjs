@@ -45,6 +45,7 @@ import { FLOORS as FLOORS_FREDRIKSKULLE } from '../src/buildings/districts/fredr
 import { FLOORS as FLOORS_LACKAREBACK } from '../src/buildings/districts/lackareback-rest.js';
 import { FLOORS as FLOORS_OSTRA_BERGSJON } from '../src/buildings/districts/ostra-bergsjon.js';
 import { FLOORS as FLOORS_VANORTSGATAN } from '../src/buildings/districts/vanortsgatan.js';
+import { FLOORS as FLOORS_LANDALA } from '../src/buildings/districts/landala.js';
 import { FLOORS as FLOORS_KROKSLATT_NORTH } from '../src/buildings/districts/krokslatt-north-homes.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
@@ -141,7 +142,7 @@ FLOORS.push(...FLOORS_KAVEROS);
 FLOORS.push(...FLOORS_FREDRIKSKULLE); // Fredrikskulle in Mölndal (T63)
 FLOORS.push(...FLOORS_LANSMANSGARDEN); // Länsmansgården's western half (T52)
 FLOORS.push(...FLOORS_GARAGES);
-FLOORS.push(...FLOORS_VANORTSGATAN); // Vänortsgatan in Mölndal (T59)
+FLOORS.push(...FLOORS_VANORTSGATAN, ...FLOORS_LANDALA); // Vänortsgatan in Mölndal (T59)
 FLOORS.push(...FLOORS_OSTRA_BERGSJON); // two schools in eastern Bergsjön (T56)
 FLOORS.push(...FLOORS_KROKSLATT_NORTH); // a garage in a slope in Krokslätt (T65)
 FLOORS.push(...FLOORS_BRUNNEHAGEN); // the parking deck at Gubbe-Lars Väg (T73)

@@ -27,6 +27,10 @@ const STEP = flat('#e2d3ab', '#c8643a', { cap: '#b9582f', street: 1 });
 const tiled = (wall, felt, balcony, more) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', tiles: 1, felt, lights: 0, ...(balcony ? { balcony } : { plain: 1 }), ...more });
 /** Flats of five floors and more under red tiles; balconies on the side that faces `to`. */
 const tall = (to) => ({ ...tiled('#e2d3ab', '#b9584a', { cols: ['#d9b98a'], every: 2, from: 1, min: 20, to }) });
+/** The pale stone round the shops on Torpa's square. */
+const STONE = '#cbc7bc';
+/** Its chimneys of yellow brick, at these parts of the ridge from west to east. */
+const flues = (...at) => ({ stack: 0, chimneys: [{ at, size: [0.55, 0.45], up: 1.2, col: '#a48d62', brick: 1 }] });
 const garages = (felt, to) => ({ style: PLAIN, plain: 1, walls: ['#d9d3c2'], roof: 'gabled', pitch: 0.4, felt, gates: to });
 
 /** A box on a flat roof: its middle x, z, and how wide, deep and high it is, in metres. */
@@ -48,8 +52,9 @@ const HOUSES = [
   [4268, -1731, render(balconies(0, 10, 12))], [4434, -1880, render()], [4449, -1906, render()], [4408, -1826, render()], [4378, -1778, render()], [4339, -1733, render()], [4272, -1697, render()], [4217, -1678, render()], [4254, -1628, render()],
   // Low links and garages between the rows.
   [4109, -1886, garages('#a5846f', [-0.3, 0.95])], [4080, -1846, garages('#8f8078', [-0.3, 0.95])],
-  // Torpa's square: shops in two houses round it, a row of flats, a link south.
-  [4047, -1786, { ...low('#e2d3ab', '#b0785a', { pitch: 0.42 }), hipAt: [4090, 1830] }], [4071, -1769, low('#e2d3ab', '#7b7d72', { pitch: 0.42 })], [4075, -1741, brick()], [4072, -1724, low('#c9ad74', '#6d6058', { brick: 1 })],
+  // Kaggeledstorget, Torpa's square: shops in the three houses round it, over them brick (kaggeledstorget-art.js), and a link south.
+  [4047, -1786, { ...low('#b5975f', '#b0785a', { brick: 1, pitch: 0.42, foot: [0.75, STONE], ...flues(0.3, 0.51, 0.63) }), hipAt: [4090, 1830], art: [{ kind: 'torpaPiers', to: [0.566, -0.825], min: 30, long: 23, brick: '#b5975f', foot: STONE }] }],
+  [4071, -1769, low('#b09b72', '#7b7d72', { brick: 1, pitch: 0.42, foot: [3.05, STONE], ...flues(0.23, 0.47, 0.76, 0.93) })], [4075, -1741, { ...brick(), foot: [3.05, STONE], ...flues(0.18, 0.42, 0.58, 0.88) }], [4072, -1724, low('#c9ad74', '#6d6058', { brick: 1 })],
   // The slabs west of the main street, and what stands between them.
   [4016, -1740, slab(4016.5, -1743, [-0.87, -0.5])], [4028, -1721, slab(4027.6, -1724.1, [-0.87, -0.5])], [4037, -1702, slab(4037.4, -1705.2, [-0.93, -0.36])], [4046, -1682, slab(4047.1, -1685.1, [-0.96, -0.28])],
   [4031, -1736, flat('#cfcabd', '#5c6166')], [4051, -1696, flat('#cfcabd', '#5c6166')],

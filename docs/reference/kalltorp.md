@@ -200,7 +200,12 @@ Dormers, terraces cut into the slope, chimneys, roof windows and solar panels of
 
 Seen in the photo of 2025: 16 white vans in two rows and by the wall, 11 white box trailers and six open ones with their drawbars to the yard along the western edge, about 20 cars, most of them dark, and a small house at (3509,-1810) that is on no map. `src/features/filling-station.js` puts them there. **Guesses**: the sort of car, the trailers' height, the small house's height and walls. The trailers stand 1.4 m further east than in the photo, because the map's asphalt ends there.
 
-## The gardens east of Munkebäcksgatan, x 3400 to 3760, z -1000 to -430
+## The gardens east of Munkebäcksgatan, x 3400 to 3816, z -1000 to -430
 
-Seen in the photo of 2025: nearly every villa has a drive beside it, in the shade of the next house, and many a terrace of slabs on the garden side; the parking bays round the circle at (3671,-564) are asphalt, and so are the gaps between the flats on Sanatoriegatan. `pipeline/garden_paving.py` finds mostly strips along the streets here, because the drives lie in the shade, so the 235 pieces are traced by eye: `pipeline/kalltorp-drives.json`, laid by `pipeline/kalltorp_drives.py`. Edges are good to about half a metre. **Guesses**: asphalt or slabs, where a car or the shade covers the ground.
+Seen in the photo of 2025: nearly every villa has a drive beside it, in the shade of the next house, and many a terrace of slabs on the garden side; the parking bays round the circle at (3671,-564) are asphalt, and so are the gaps between the flats on Sanatoriegatan. `pipeline/garden_paving.py` finds mostly strips along the streets here, because the drives lie in the shade, so the 259 pieces are traced by eye: `pipeline/kalltorp-drives.json`, laid by `pipeline/kalltorp_drives.py`. Edges are good to about half a metre. **Guesses**: asphalt or slabs, where a car or the shade covers the ground.
 The bushes there are from `pipeline/garden_bushes.py`, as in the gardens towards Utby; which one stands where is invented.
+
+## Yards and car parks between the flats
+Traced off the photo of 2025: `YARDS` and `JUNCTIONS` ("Kålltorp (T68)") in `pipeline/asphalt_yards.py`, the row along Wingårdsgatan and the one at (3790, -505) in `pipeline/traced_bays.py`. The other bays are the map's own; the aisle or forecourt they are driven into from was lawn.
+- Shop by Wingårdsgatan (3427, -409): asphalt on all sides, right up to the street. Car park at (3446, 60): one long aisle behind the house, a bed at each end of the bays.
+- Sports hall (3860, -540): one grey place from its door to the turning circle and the street, without a kerb between them; the walls and fences the survey has there stay.

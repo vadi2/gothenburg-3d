@@ -1,4 +1,4 @@
-"""Drives, forecourts and patios between the houses of Kålltorp, x 3400 to 3760, z -1000 to -430 (T68): traced by eye off the city's aerial photo of 2025 (CC0) and
+"""Drives, forecourts and patios between the houses of Kålltorp, x 3400 to 3816, z -1000 to -430 (T68): traced by eye off the city's aerial photo of 2025 (CC0) and
 added to public/data/garden-paving.json. garden_paving.py finds too little here: the gardens are narrow, and most drives lie in the shade between two houses.
 
 Usage: python3 -I pipeline/kalltorp_drives.py [DATA_DIR]       (default: public/data) As often as you like: it takes away what it laid before.
@@ -15,7 +15,7 @@ from car_park_ground import line, polygons, shape
 from garden_paving import WIDTH
 from pack import in_lines
 
-AREA = shapely.box(3399, 430, 3760, 1001)  # m east and north: all paving with its middle in here is this script's
+AREA = shapely.box(3399, 430, 3816, 1001)  # m east and north: all paving with its middle in here is this script's
 LEAST = 1.5  # m2 of a piece
 NARROW = 0.8  # m: slivers beside a wall or a street go
 
