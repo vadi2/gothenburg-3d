@@ -16,8 +16,8 @@ const plates = (x, z, felt) => [x, z, high(['#dcdcd6'], felt, { fields: { col: '
 /** Klang's two: cream, plain. */
 const cream = (x, z) => [x, z, high(CREAM, '#5f676b', { balcony: railed('#e9e4d2', SOUTH), works: [box(x, z, [1, 0], 7, 5, 2.6, 'dark')] })];
 /** Eleven white towers under green sheet, so nearly flat that they are drawn flat; navy balconies in the south, the lift house north of the middle. */
-const green = ([x, z]) => [x, z, high(WHITE, '#9dbfb3', { balcony: { cols: [NAVY], every: 2, from: 0, min: 9, to: SOUTH }, works: [box(x, z - 3, [1, 0], 6, 4, 2.6, 'dark')] })];
-const point = hipped(BLUE, '#8b98a0', { pitch: 0.36, balcony: railed(FROST, SOUTH) });
+const green = ([x, z]) => [x, z, high(WHITE, '#7fb09f', { balcony: { cols: [NAVY], every: 2, from: 0, min: 9, to: SOUTH }, works: [box(x, z - 3, [1, 0], 6, 4, 2.6, 'dark')] })];
+const point = hipped(BLUE, '#74868f', { pitch: 0.36, balcony: railed(FROST, SOUTH) });
 const inner = (to) => slab(RED, '#535b61', { ...BRICKS, tiles: 1, to }), outer = (to) => slab(WHITE, '#565e64', { tiles: 1, to });
 
 const { LOOKS: BIG, named: HOUSES } = nameLooks('biskopWest', [

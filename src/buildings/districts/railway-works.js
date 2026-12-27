@@ -29,7 +29,7 @@ const { LOOKS, named: HOUSES } = nameLooks('railwayWorks', [
   [-993.1, -2909.7, works(PALE)], [-992.6, -2804.8, works(DARK)], [-993.3, -2826.6, works(GREY)], [-953.4, -2811.2, works(PALE)],
   [-923, -2821.5, office(WHITE, 0, { roof: 'gabled', pitch: 0.18, sheet: '#46525a', stack: 0 })],
   [-939.4, -2743.5, works(PALE)], [-953.6, -2734.6, works(PALE)], [-952.4, -2717.5, works(PALE)],
-  [-983.7, -2651.9, tent([1, 0])], // a hall of white cloth, open towards the containers
+  [-983.7, -2651.9, tent([0, 1], gate([0, 1], 5, 4))], // a hall of white cloth, its gate in the gable towards the open yard in the north: a guess, but in the east containers stand before it
   // Between the brook and the railway, from the south
   [-776.5, -2786.1, works(DARK)], [-786, -2789.9, works(DARK)], [-770.2, -2792.9, works(DARK)],
   [-637.8, -2763.2, works(PALE, {
