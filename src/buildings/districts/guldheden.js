@@ -145,7 +145,7 @@ export const LOOKS = {
   // The house by the roundabout, 1990s: white gables with stacks of balconies under tiles.
   roundabout: { style: LAMELLA, walls: ['#dedcd2'], roof: 'hipped', tiles: 1, joined: [7.5, 0.45, 3], upright: '#e4e2d9', felt: '#c58a6b', balcony: { cols: ['#e4e4de'], every: 1, min: 6, to: [0.77, -0.64], wide: 1 } },
   // Mossen: student slabs in grey, with a pale band under every row of windows.
-  mossenSunNorth: sunDeck(692.7, 2690.3, 716.4, 2678.8), mossenSunMiddle: sunDeck(709.4, 2729.8, 734, 2720.8), mossenSunSouth: sunDeck(722.1, 2770.5, 747.7, 2765), mossenSunLow: sunDeck(754, 2772.6, 761.3, 2788.3),
+  mossenSunNorth: sunDeck(692.7, 2690.3, 716.4, 2678.8), mossenSunMiddle: sunDeck(709.4, 2729.8, 734, 2720.8), mossenSunSouth: sunDeck(722.1, 2770.5, 747.7, 2765), mossenSunLow: sunDeck(752.2, 2773.4, 759.5, 2789.1),
   mossenGreen: { ...mossen, felt: '#77703f', planted: 1 },
   mossenCarport: { style: LAMELLA, walls: ['#8b8c89'], plain: 1, roof: 'flat', cap: '#8e8a78', felt: '#77703f', planted: 1 },
   // Syster Estrids gata, the west side, 2020: three alike in white render on a terrace of concrete, paved, over the cars. Read off the city's aerial photos of 2021 to 2025, which show
