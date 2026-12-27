@@ -55,7 +55,8 @@ const BY_HAND = [
   [3873.0, -534.4], // the long flats behind the school: from the paved yard, not from the rock behind it
   [-2762.0, 1752.9], // the white house on Seglaregatan: behind the railing that the city's survey has at its wall
   [-3411.3, 1880.5], // Klippan's flats by the empty yard: from the lane, where no photo shows it; their gable is closed
-  [161.0, 1344.5], // the block with the terrace at Kapellgången: to the walk along its court, between the balconies in the photo
+  [158.3, 1336.7], [164.3, 1354.2], [170.5, 1372.1], [176.6, 1389.8], // Kapellgången, to the court: where the planted beds along the wall leave a gap
+  [158.5, 1381.2], [163.9, 1396.9], // and to the lane, where the game had them
   [349.1, 1507.2], // the fish shop at Kapellplatsen, under its awning
   [614.4, 2558.2], // the care home on Doktor Allards gata, towards the turning place
   [-491.5, 2585.4], [-576.6, 2770.5], [-769.3, 2415.7], [-352.1, 2545.5], // Sahlgrenska: the first by the canopy towards the street, the others where the game had them, now on the ground

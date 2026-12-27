@@ -16,7 +16,7 @@ The hospital of 1872 stood here, by Victor von Gegerfelt; it got new wards in th
 - **The staff house** (-781,-4881), yellow plaster, a steep dark roof.
 
 ## Outside it
-- **The house round two courts** (-230,-4627), one storey high or two, inside a fence on a hill in the wood.
+- **The house round two courts** (-230,-4627), one storey high or two, under a dark roof that falls to all sides, its courts paved but for a strip of lawn, inside a fence on a hill in the wood.
 - **The water tower** (-610,-4958), round, about 22 m high, without windows.
 - **Villas** of all ages on the hills. 193 roofs were set by eye from the photo.
 
