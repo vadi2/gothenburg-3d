@@ -1,8 +1,8 @@
 // Krokslätt north of z 2300: houses by Utlandagatan and Mölndalsvägen and in Olofshöjd whose roofs are more than a colour. After the city's aerial photo of 2025;
 // the rise of the roofs is a guess from it. docs/reference/krokslatt-north.md
-import { INDUSTRY, LAMELLA } from '../styles.js';
+import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
 import { LOOKS as EKLANDAGATAN } from './eklandagatan.js';
-import { settleHouses } from './settle.js';
+import { houseAt, settleHouses } from './settle.js';
 
 /** Corners of a field on a roof: u metres along its first edge, v across; a, b, c are three corners of the roof, going round. */
 function field([ax, az], [bx, bz], [cx, cz]) {
@@ -128,6 +128,9 @@ export const LOOKS = {
   krokNorthShed: { ...SHED, roof: 'gabled', sheet: '#9aa3ab', pitch: 0.12 },
   krokNorthShedStrips: flats(SHED.walls[0], '#6f7780', { ...SHED, works: [4.4, 9, 13.6, 18.2].map((u) => ({ at: STRIPS_ROOF.quad(u, 0.2, u + 0.6, 7.6), skin: 'pale', walls: 0.05 })) }),
   krokNorthShedFlat: flats(SHED.walls[0], '#6b6f6e', SHED),
+  // Two low stores at Olofshöjd, open to the paved yard west of them. Red boards are a guess.
+  krokNorthYardStore: { style: PLAIN, walls: ['#7d2f26'], roof: 'flat', felt: '#5b666d', cap: '#4a5359', rim: 0.08, board: 0.15, noPlant: 1, doors: [[-0.96, -0.27]] },
+  krokNorthPen: { style: PLAIN, walls: ['#6b716c'], roof: 'flat', felt: '#2c7d66', cap: '#d6d6d0', rim: 0.08, board: 0.15, noPlant: 1, doors: [[0, -1]] }, // the pen between them, under a green cover
   krokNorthPatio: { style: LAMELLA, walls: ['#ab7f55'], brick: 1, shut: 1, plain: 1, roof: 'flat', felt: '#808284', cap: '#8a6a55', board: 0.9, noPlant: 1 },
 };
 
@@ -137,6 +140,16 @@ const HOUSES = [
   [1468, 1904, 'krokNorthPodium'], [1597, 1978, 'krokNorthLong'], [1635, 2044, 'krokNorthLongSouth'], [1468, 2190, 'krokNorthCommon'], [1243, 1349, 'krokNorthTip'], [1261, 1728, 'krokNorthClinic'],
   [1247, 1514, 'krokNorthBendCorner'], [1243, 1498, 'krokNorthBendWing'], [1268, 1511, 'krokNorthBendBrick'], [1287, 1503, 'krokNorthBendCream'], [1188, 1513, 'krokNorthCorner'],
   [1384, 1500, 'krokNorthShed'], [1394, 1520, 'krokNorthShedStrips'], [1452, 1573, 'krokNorthShedFlat'],
+  [1609.3, 2227.8, 'krokNorthYardStore'], [1614.3, 2245, 'krokNorthYardStore'], [1604.6, 2239.9, 'krokNorthPen'],
 ];
+// Dug into the slope behind it: a garage between two houses, whose floor lies at the drive. [x, z, m above the sea]
+const DUG = [[1312.7, 2255.2, 43.4]];
 
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export function settle(buildings) {
+  settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) {
+    if (b.look === 'krokNorthYardStore' || b.look === 'krokNorthPen') { b.c = 'shed'; b.hut = 1; } // isLow() in ../classify.js
+    const dug = houseAt(DUG, b.r[0]);
+    if (dug) { b.floor = dug[2]; b.exact = 1; }
+  }
+}

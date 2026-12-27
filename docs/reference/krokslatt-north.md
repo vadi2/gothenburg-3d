@@ -12,6 +12,7 @@ Looks: `src/buildings/districts/krokslatt-north.js`. Cuts: `pipeline/blocks/krok
 | Southern works (1818, 2186) | pink-brown tiles, one slope to the south with a row of roof windows; eaves 15.8 m |
 | Office at the crossing (1847, 2240) | blue-grey flat roof at 16.1 m with white pipes; behind it, by the river, a low part under a dark flat roof at 5.8 m, with a wooden terrace in its northern corner |
 | By the brewery (1954, 2231), (1998, 2242) | two floors under pale grey sheet (11.2 m), and four or five floors across the end (19.3 m) with a low dark hipped roof |
+| Small house beside them (1919, 2208) | pale brown brick with a window high in its south-east wall, one flat dark roof, 6.6 m |
 
 **Guessed:** the walls (kept from [krokslatt.md](krokslatt.md); white for the four floors, whose long side is white in the photo), how high the glass and the boxes stand on the roofs, the height of the flat
 part behind the old works, and how steep the roofs are. The works have blue and white awnings on their windows; the game has none.
@@ -47,6 +48,7 @@ The same two sources, and for Olofshöjd the text of the city's plan of 2016 (on
 | Olofshöjd, some fifty houses | one slope each, 1.9 m from eaves to high edge; which side it falls to is read off the heights of both eaves, house by house, in `olofshojd.js`. At (1470, 2107) the map does not say: guessed. The game gives the two bent ones, (1536, 2078) and (1639, 2354), a hipped roof |
 | The two new ones (1544, 2213), (1546, 2258) | 14 to 15 m to the eaves in the east, 4.8 m more in the west, paler orange. In the photo the roof is two slopes with a step of a metre or so between them; the game has one |
 | Lanes between the rows | paved, with bicycle roofs, beds and low sheds; the game had lawn. Paving read off the photo, `asphalt_yards.py` |
+| Two low stores at (1609, 2228) and (1614, 2245) | flat dark roofs, a paved yard west of them; between them a pen under a green cover (1605, 2240). Red boards, grey boards and the doors are a guess |
 | Slabs by Eklandagatan (1300, 1950) | dark sheet to the north and tiles to the south on three of them; heights of 19 houses from the base map |
 
 `pipeline/krokslatt-north-canopies.json` has 62 open roofs from the base map (its type "Skärmtak"): over doors, bicycles and terraces. Those on Mölndalsvägen's shop fronts are not in it.
@@ -126,3 +128,7 @@ The northern slope on the western half of (1818, 2186) looks brown in the photo 
 
 **Doors.** 74 on 34 houses are mapped in OpenStreetMap (`pipeline/entrances.py`, read on 25 December). On the five slabs by Eklandagatan, in ten houses of its rows and at (1474, 1927) they are guessed, in
 `entrances.js`: on the long wall that has a path along it, or towards street and yard.
+
+## Fences
+Round the offices, the brewery and the blocks of flats the fences are thin and dark in the photo, along the river too; none is a garden's of white pickets. `NO_PICKETS` in `pipeline/plot_edges.py`
+makes them railings of iron. That they are of iron, and how high, is a guess.
