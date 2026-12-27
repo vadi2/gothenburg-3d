@@ -20,7 +20,7 @@ const machine = (x, z, turn, colour) => {
 /** Posts and rails of a fence along a line, as BLOCKS. */
 const fence = (colour, high, ...line) => line.slice(1).flatMap(([x1, z1], i) => {
   const [x0, z0] = line[i], long = Math.hypot(x1 - x0, z1 - z0), turn = (-Math.atan2(z1 - z0, x1 - x0) * 180) / Math.PI, n = Math.round(long / 2.6);
-  const posts = Array.from({ length: n + 1 }, (_, k) => [x0 + ((x1 - x0) * k) / n, z0 + ((z1 - z0) * k) / n, 0.08, 0.08, high, 0, colour]);
+  const posts = Array.from({ length: n + 1 }, (_, k) => [x0 + ((x1 - x0) * k) / n, z0 + ((z1 - z0) * k) / n, 0.08, 0.08, high, 0, colour]).slice(i ? 1 : 0); // at a bend one post for both legs
   return [...posts, ...[0.15, high / 2, high - 0.06].map((lift) => [(x0 + x1) / 2, (z0 + z1) / 2, long, 0.05, 0.05, turn, colour, lift])];
 });
 
