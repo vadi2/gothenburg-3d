@@ -20,6 +20,10 @@ What is written about the area: the city's "PM Kulturmiljö Biskopsgården" of 8
 - 117 garden sheds, most 3 by 4.3 m, with their measured eaves (3.0 m). They touch the walls in the survey; here they stand 0.15 m off. Left out: open roofs between two sheds, over the front doors.
 - 97 houses that Overture has 0.4 to 3 m beside their place, most of them 1 to 2 m too far south: each is shifted to where it fits the survey best, small ones then a little on, clear of their neighbours.
 
+**On the roofs of the yards** (`src/buildings/districts/svarte-mosse-tops.js`, 27 December), read off the photo of 2025 wing by wing: solar panels along the eaves of every southern and eastern wing, on five yards
+also beside the ridge or towards the yard; 106 white hoods 3.3 m long beside the ridge of six yards; two small ones in each corner of three yards, a little house of pale sheet in those of two others.
+How the roof slopes: the edges of roof and ridge in the photos of 2021 and 2025, which lean opposite ways, put the ridge only 1.2 to 1.7 m above the eaves; the outer slope is a little steeper in its lowest 3 m, which is not drawn.
+
 ## Between the houses
 
 - **Walks and lanes** (`pipeline/svarte_mosse_ground.py` writes `src/yards/far/svarte-mosse-ground.js`): the lines are OpenStreetMap's, 126 paths, 47 footways and 48 service ways among them, the widths the photo's: 3.4 m for the walk that runs round a yard, 2 to 2.2 m for the others, 4.6 m for a lane with cars. Where a strip of less than 3 m stayed green between a car park and a lane, it is asphalt too, as in the photo. OpenStreetMap's lines lay up to 4 m beside the photo, on fences and walls: they are moved off the lines they run along, and at five places first to the right side of them (`ASIDE`).
@@ -32,6 +36,6 @@ What is written about the area: the city's "PM Kulturmiljö Biskopsgården" of 8
 
 - Which row has which colour: the photo in the report shows the mix, not every house. The colours of the sheds are a guess.
 - The walls of the seven flat rows, the nurseries and the slab: no photo from the street.
-- Not drawn: the green keys of the court for basketball, solar cells on most southern slopes of the yards, the small hatch houses on the corners of four of their roofs, the fenced patios before the ground floors.
+- Not drawn: the green keys of the court for basketball, the fenced patios before the ground floors.
 - Which sort each thing on the playgrounds is: read off its shadow. What the walks are made of: grey and pinkish in the photo, asphalt here.
 - `beyond_edge_streets.py` and `beyond_edge_green.py` have not run here: the streets with a name and the woods are still those of the coarse map.

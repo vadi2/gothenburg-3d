@@ -4,6 +4,7 @@
 import { BAY, INDUSTRY, LAMELLA, WOOD } from '../styles.js';
 import { boxMiddle, nameLooks, settleHouses } from './settle.js';
 import { houseFrame } from '../gables.js';
+import { settleTops } from './svarte-mosse-tops.js';
 
 const WHITE = ['#e4e2da', '#dedbd1'], BRICK = ['#6b4238', '#664036'], SLATE = '#454d54', TILES = '#968c89', ORANGE = '#cf7748';
 const SUN = [0.7, -1]; // [east, north]: walls to the south and to the east, as the yards lie
@@ -87,5 +88,5 @@ export function settle(buildings) {
   for (const b of buildings) if (LOOKS[b.look]) b.rs = LOOKS[b.look].roof; // read off the photo
   const small = here.filter((b) => !LOOKS[b.look]?.dormers).map((b) => b.r[0]);
   for (const b of buildings) if (LOOKS[b.look]?.dormers) giveHomes(b, small);
-  return found + sheds;
+  return found + sheds + settleTops(buildings);
 }
