@@ -95,7 +95,8 @@ export async function createStandIn(THREE, canvas, game) {
       flying++; device.queue.onSubmittedWorkDone().then(landed, landed);
       renderer.pictures = (renderer.pictures ?? 0) + 1;
       scene.onAfterRender(renderer, scene, camera);
-      renderer.began = now; renderer.took = performance.now() - now;
+      renderer.took = performance.now() - now;
+      renderer.worked?.(making); // bench.js
     },
     compile(what, camera, scene = game().scene) {
       fromAddress(game()); // early, so that the city is built in its weather

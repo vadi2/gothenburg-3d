@@ -10,31 +10,34 @@ const round = (x, n = 1) => +x.toFixed(n);
 
 /** What the page did before each picture, summed up for those that came in time and those that came late: a late one shows where its time went. */
 function createShares(ctx, renderer) {
-  const make = () => ({ n: 0, gap: 0, left: 0, update: 0, spare: 0, draw: 0, own: new Float64Array(ctx._took.length) }), quick = make(), slow = make();
-  const kept = { spare: 0, draw: 0, own: new Float64Array(ctx._took.length) };
+  const make = () => ({ n: 0, gap: 0, left: 0, early: 0, update: 0, spare: 0, draw: 0, own: new Float64Array(ctx._took.length) }), quick = make(), slow = make();
+  let open = make(), next = make(); // the work that delays the picture now awaited, and what delays only the one after it
+  const add = (to, from) => { for (const k in from) if (k !== 'own') to[k] += from[k]; for (let i = 0; i < ctx._owners.length; i++) to.own[i] += from.own[i]; };
+  const clear = (s) => { for (const k in s) if (k === 'own') s.own.fill(0); else s[k] = 0; };
+  // The game's own turn comes before this test's and shows its picture there, so its work delays the next one. A picture made between two turns shows in the coming one: its work delayed that.
+  renderer.worked = (between) => {
+    const s = between ? open : next, took = ctx._took;
+    s.draw += renderer.took; s.spare += ctx._spared(); s.early += +between;
+    for (let i = 0; i < ctx._owners.length; i++) { s.own[i] += took[i]; s.update += took[i]; }
+  };
   const say = ({ n, own, ...sums }) => {
     if (!n) return { pictures: 0 };
     const features = {};
     ctx._owners.forEach((name, i) => { features[name] = (features[name] ?? 0) + own[i]; });
     return {
-      pictures: n, 'ms since the last': round(sums.gap / n, 2), 'turns left out': round(sums.left / n, 2), 'ms for the city': round(sums.update / n, 2), 'of it spare': round(sums.spare / n, 2), 'ms for drawing': round(sums.draw / n, 2),
-      most: Object.fromEntries(Object.entries(features).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, ms]) => [name, round(ms / n, 2)])),
+      pictures: n, 'ms since the picture before': round(sums.gap / n, 2), 'turns without a picture': round(sums.left / n, 2), 'made between turns': round(sums.early / n, 2), 'ms for the features': round(sums.update / n, 2), 'of it spare': round(sums.spare / n, 2), 'ms for drawing': round(sums.draw / n, 2),
+      'features that take most, ms': Object.fromEntries(Object.entries(features).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, ms]) => [name, round(ms / n, 2)])),
     };
   };
   return {
-    /** In every turn of the page that begins at `now`; `gap`: ms since the last picture, 0 if there is no new one, `left`: turns left out since then. */
-    turn(now, gap, left) {
-      // Has the page been here before us in this turn? Then this turn's work shows only in the next gap, and what counts now is what was there the last time.
-      if (renderer.began <= now) this.keep();
-      if (gap) {
-        const s = gap > LONG ? slow : quick;
-        s.n++; s.gap += gap; s.left += left; s.draw += kept.draw; s.spare += kept.spare;
-        for (let i = 0; i < ctx._owners.length; i++) { s.own[i] += kept.own[i]; s.update += kept.own[i]; }
-      }
-      this.keep();
+    /** In every turn of the page, after the game's. `gap`: ms since the last picture, 0 if there is no new one. */
+    turn(gap) {
+      if (!gap) { open.left++; add(open, next); clear(next); return; }
+      open.n = 1; open.gap = gap; add(gap > LONG ? slow : quick, open); clear(open);
+      [open, next] = [next, open];
     },
-    keep() { kept.own.set(ctx._took); kept.draw = renderer.took ?? 0; kept.spare = ctx._spared(); },
     get result() { return { 'in time': say(quick), late: say(slow) }; },
+    stop() { renderer.worked = null; },
   };
 }
 
@@ -54,12 +57,12 @@ export async function bench(renderer) {
   player.autopilot = { throttle: 0, steer: 0 };
   await new Promise((next) => { setTimeout(next, WARM); });
 
-  const gaps = [], page = [], shares = createShares(ctx, renderer), begun = performance.now(); let goal = 1, was = begun, drawn = renderer.pictures, left = 0;
+  const gaps = [], page = [], shares = createShares(ctx, renderer), begun = performance.now(); let goal = 1, was = begun, drawn = renderer.pictures;
   ours.timer?.start();
   await new Promise((done) => {
     const step = (now) => {
-      if (renderer.pictures === drawn && now - begun < LONGEST) { shares.turn(now, 0, left++); requestAnimationFrame(step); return; } // the page left this turn out
-      shares.turn(now, now - was, left); left = 0;
+      if (renderer.pictures === drawn && now - begun < LONGEST) { shares.turn(0); requestAnimationFrame(step); return; } // the page left this turn out
+      shares.turn(now - was);
       gaps.push(now - was); was = now; drawn = renderer.pictures; page.push(renderer.took ?? 0);
       const p = player.position;
       while (goal < WAY.length && Math.hypot(WAY[goal][0] - p.x, WAY[goal][1] - p.z) < 9) goal++;
@@ -70,7 +73,7 @@ export async function bench(renderer) {
     };
     requestAnimationFrame((now) => { was = now; requestAnimationFrame(step); });
   });
-  ours.timer?.stop(); player.autopilot = { throttle: 0, steer: 0 };
+  shares.stop(); ours.timer?.stop(); player.autopilot = { throttle: 0, steer: 0 };
   await opened.device.queue.onSubmittedWorkDone();
   await new Promise((next) => { setTimeout(next, 300); }); // the last times are still on their way
 
