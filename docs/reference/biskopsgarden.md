@@ -89,6 +89,9 @@ the balconies' side on the horseshoe, and every wall of the works in the south.
   The works are one area up to their fences; their pale, dusty yards at (-4840,-160) and (-4800,-130) are drawn as asphalt too.
 - Walls, fences and hedges: the city's survey, as "Biskopsgården, west of the outlines" in `pipeline/plot_edges.py`. Two long fences beside gardens are of wire there, which is a guess: the survey only says "fence".
 - The football pitch of green artificial turf at (-4701,-104) is not in the map; it was measured on the photo (`ADDED` in `pipeline/pitches.py`). The activity court west of it (`src/yards/biskopsgarden-west-play.js`), seen: a running track in red and pink, inside it a blue field with bars, a grey one and a green strip with obstacles, and north of it a round pale plate in artificial grass. **Guessed:** which sort each thing on it is. Not built: a white thing with three lobes at (-4750,-85), about 3 m high, and the arcs painted on the grey.
+- Round Helge Zimdahls gata and the towers, x -4910 to -4490, z -640 to -180 (`src/yards/far/helge-zimdahls.js`), traced by hand on the photo of 2025, seen: foot paths between the houses, yards of asphalt before garages and towers,
+  sand with play things, two patches of blue rubber, a dark ball court at (-4756,-498), nine long beds on slabs at (-4675,-293), and a round allotment inside its hedge at (-4650,-326). **Guessed:** which sort each play thing is, and what grows where in the allotment.
+  The roofs of the towers are clear mint green on that photo, about `#a0c7b9`; the game's sun makes them paler, so their colour in the code is darker than that.
 - **Solar cells** on three of the works, seen: two large fields on (-4808,10), three on (-4894,-31), two narrow ones on (-4978,-114).
 
 ## The works west of those, beyond the height grid (x -5170 to -5000, z -177 to 262)
