@@ -1,4 +1,5 @@
 // Asphalt, bays and parked cars round the estates where the city's own streets have ended (REAL in ../core/beyond-edge.js) and lawn or wood was: src/yards/far-yards-plan.js in the east, far-yards-south.js in the south, rya-yards.js in the west. Laid on the hills of outskirts.js once these are there.
+import { signedArea } from '../buildings/shapes.js';
 import { distSqToSegment, flatToXZArray, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { onGrid } from '../core/height-field.js';
 import { Grid } from '../core/spatial.js';
@@ -58,6 +59,8 @@ YARDS.push(...GROUND_YARDS); GRAVEL.push(...GROUND_GRAVEL); COURTS.push(...GROUN
 YARDS.push(...RYA_YARDS); // in the west
 const MOWN = { putting: '#7d8f50', teeing: '#6c8043', fairway: '#647a3e', roughgrass: '#968c5c', bunker: '#d6ccb4' }; // the golf course: as in pitches.js, with its long grass and its sand
 const flat = (ring) => ring.flatMap(([x, z]) => [x * 10, -z * 10]);
+/** m that a painted line, a strip less than 0.2 m wide, lies above other things on a court: lines and courts are cut into other triangles, so on uneven ground a court comes up to 2 cm nearer, seldom more. */
+const painted = (ring) => { const long = ring.reduce((sum, [x, z], i) => { const [a, b] = ring.at(i - 1); return sum + Math.hypot(x - a, z - b); }, 0); return Math.abs(signedArea(flat(ring))) / 50 < 0.2 * long ? 0.025 : 0; };
 // The places that have a file of their own. New ones go there, not into the lists above
 for (const [list, name] of [[YARDS, 'YARDS'], [PAVED, 'PAVED'], [COURTS, 'COURTS'], [GROUND_LINES, 'LINES'], [GRAVEL, 'GRAVEL'], [PLAY, 'PLAY'], [EAST_BLOCKS, 'BLOCKS']]) list.push(...far(name));
 RINGS.push(...GAMLESTADEN_RINGS); GROUND_LINES.push(...GAMLESTADEN_LINES.map((rings) => ['#d9dbd4', ...rings])); // of Gamlestaden's courts and play yards
@@ -249,7 +252,7 @@ function draw(ctx, low, boards, gravel, courts, cemeteries, park) {
   const stone = new THREE.Color('#8c796d').toArray(), worn = (x, z) => stone.map((c) => c * (1 + 0.09 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) + 0.07 * Math.sin(z * 0.17 + x * 0.05))); // driven paler here and there
   lay('far-yards-gravel', [...[...GRAVEL.map((rings) => rings.map(flat)), ...paths(1), ...park.paths].map((rings) => [rings, worn]), [[flat(SITE[1])], new THREE.Color(SITE[0]).toArray()]], COURT, gravel, 'color');
   lay('far-yards-lawns', mown(false), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'lawn'), 'color');
-  lay('far-yards-rings', [...RINGS.flatMap(([colour, ...band]) => sectors(...band).map((ring) => [colour, ring])), ...GROUND_LINES].map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), COURT + 0.045, courts[1], 'color'); // lines and courts are cut into other triangles, so on uneven ground a court comes up to 2 cm nearer, seldom more
+  lay('far-yards-rings', [...RINGS.flatMap(([colour, ...band]) => sectors(...band).map((ring) => [colour, ring])), ...GROUND_LINES].map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour), painted(rings[0])]), COURT + 0.02, courts[1], 'color');
   for (const [i, layer] of PATTERN.entries()) {
     const plain = new THREE.MeshLambertMaterial({ vertexColors: true, ...over, polygonOffsetFactor: -2 - i, polygonOffsetUnits: -4 - 2 * i });
     lay(`far-yards-pattern-${i}`, layer.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT + 0.015 * (i + 1), i < 3 ? ctx.materials.cover(plain, 'granite-slabs') : plain, 'color'); // the last: what grows

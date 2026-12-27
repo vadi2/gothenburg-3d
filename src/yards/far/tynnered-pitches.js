@@ -13,8 +13,8 @@ const COURT = [[-4252.5, 6578.5], [-4243.9, 6601], [-4242.3, 6575]];
 
 // The green rubber, and blue circles in it: all of it is drawn at one height, so no two colours may overlap.
 const SPOT = [-4164.4, 5983.1], WHEEL = [-4160, 5995.3, 3.9], HUB = [-4160, 5995.3, 2.2];
-/** What of a ring lies within the wheel moves out to its edge. */
-const besideWheel = (ring) => ring.map(([x, z]) => { const [a, b, r] = WHEEL, k = r / Math.hypot(x - a, z - b); return k > 1 ? [a + (x - a) * k, b + (z - b) * k] : [x, z]; });
+/** What of a ring lies within the wheel moves out to just beyond its edge: from corner to corner a ring is straight. */
+const besideWheel = (ring) => ring.map(([x, z]) => { const [a, b, r] = WHEEL, k = (r + 0.1) / Math.hypot(x - a, z - b); return k > 1 ? [a + (x - a) * k, b + (z - b) * k] : [x, z]; });
 
 export const COURTS = [
   [TURF, LARGE], [TURF, SMALL], [TENNIS, HARD],
@@ -43,9 +43,10 @@ const boards = (a, b, high) => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(l / 4), turn = (Math.atan2(a[1] - b[1], b[0] - a[0]) * 180) / Math.PI;
   return Array.from({ length: n }, (_, k) => [...[0, 1].map((i) => a[i] + ((b[i] - a[i]) * (k + 0.5)) / n), l / n, 0.08, high, turn, BOARDS]);
 };
-const round = (ring, high) => ring.flatMap((a, i) => boards(a, ring[(i + 1) % 4], high));
+/** Round the small pitch, with the way in on either long side where the survey has it. */
+const ROUND = [[SMALL[0], [-4211.3, 6684.8]], [[-4210.1, 6684.3], SMALL[1]], [SMALL[1], SMALL[2]], [SMALL[2], [-4204.4, 6700.4]], [[-4205.7, 6700.8], SMALL[3]], [SMALL[3], SMALL[0]]];
 export const BLOCKS = [
-  ...PITCHES.flatMap(goals), ...round(SMALL, 1.1),
+  ...PITCHES.flatMap(goals), ...ROUND.flatMap(([a, b]) => boards(a, b, 1.1)),
   ...[[LARGE[0], LARGE[1]], [LARGE[2], LARGE[3]]].flatMap((ends) => fence(ends, 5, 1)), ...fence(HARD, 3), ...fence(RED, 3),
   ...[[-4247, 6643.9], [-4236.6, 6673], [-4198.3, 6659.5], [-4208.3, 6630.1]].map(([x, z], i) => [x + (i < 2 ? -0.8 : 0.8), z]).flatMap(([x, z]) => mast(x, z, [-4223.5, 6652], 12)),
   [-4243.1, 6588, 12.8, 0.04, 0.95, 19, '#59605c'], // the net
