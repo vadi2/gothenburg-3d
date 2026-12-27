@@ -16,15 +16,11 @@ const SAMPLES = [0.1, 0.3, 0.5, 0.7, 0.9];
 export function solarFields(outer, text, roof) {
   const frame = houseFrame(outer), wings = roof.wings ?? (roof.planes ? [{ ...roof.box, planes: roof.planes }] : []), out = [];
   if (!frame) return out;
-  if (roof.kind === 'flat') {
-    return text.split(' ').map((field) => {
-      const [, , ink] = field.split(','), [u0, u1, v0, v1] = field.split(/[:,]/).map(Number);
-      return { ring: [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].flatMap((p) => frame.at(...p)), plane: [0, 0, 0], along: [frame.ax, frame.ay], ink };
-    });
-  }
   const slopes = wings.flatMap((w) => w.planes.map((plane, i) => ({ w, i, plane, hits: 0 })));
   for (const field of text.split(' ')) {
     const [, , ink] = field.split(','), [u0, u1, v0, v1] = field.split(/[:,]/).map(Number);
+    const corners = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].flatMap((p) => frame.at(...p));
+    if (roof.kind === 'flat') { out.push({ ring: corners, plane: [0, 0, 0], along: [frame.ax, frame.ay], ink }); continue; }
     for (const s of slopes) s.hits = 0;
     for (const a of SAMPLES) for (const b of SAMPLES) {
       const p = frame.at(u0 + (u1 - u0) * a, v0 + (v1 - v0) * b);
@@ -34,7 +30,7 @@ export function solarFields(outer, text, roof) {
     }
     const best = slopes.reduce((q, s) => (s.hits > (q?.hits ?? 0) ? s : q), null);
     if (!best) continue;
-    const { w, i, plane } = best, corners = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].flatMap((p) => frame.at(...p));
+    const { w, i, plane } = best;
     const slope = clipToPlane(corners, w.planes.map((p, k) => (k === i ? p : [p[0], p[1], p[2] - CLEAR])), i);
     const ring = clipToPlane(slope, [[0, 0, 0], ...roofPlanes('hipped', w, w.hw)], 0); // a hipped roof is above 0 only within the walls
     if (ring.length > 4) out.push(ink ? { ring, plane, ink } : { ring, plane });
@@ -42,7 +38,7 @@ export function solarFields(outer, text, roof) {
   return out;
 }
 
-/** Draws them; `y`: height of the eaves. */
+/** Draws them; `y`: height of the eaves, or of a flat roof behind its parapet. */
 export function drawSolar(t, fields, y, seed, col) {
   t.setFac(ROOF_METAL, seed, 0, 0);
   for (const { ring, plane, along = [1, 0], ink } of fields) {

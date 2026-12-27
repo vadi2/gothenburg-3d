@@ -179,6 +179,23 @@ check(!hanging.length, `and over its walls and eaves, not beside them ${hanging.
 const corner = (b) => extruder.build({ THREE, heightAt: () => 0, stats: {} }, [b], new Map(), []).tiles.reduce((sum, o) => sum + o.position.length / 3, 0);
 const bare = found.filter((b) => corner(b) - corner({ ...b, solar: undefined }) < 4 * b.solar.split(' ').length);
 check(!bare.length, `every field is drawn ${bare.map(at).join(' ')}`);
+// And lies where it can be seen: not under a gable across, not cut off at a ridge or a hip, not in the air over a flat roof behind a parapet. Measured in the mesh, every 0.5 m of each field.
+const faces = (b) => extruder.build({ THREE, heightAt: () => 0, stats: {} }, [b], new Map(), []).tiles.flatMap(({ position: P, index: I }) => Array.from({ length: I.length / 3 }, (_, i) => [0, 1, 2].map((k) => [...P.subarray(I[i * 3 + k] * 3, I[i * 3 + k] * 3 + 3)])));
+const highest = (list, x, z) => list.reduce((top, [[ax, ay, az], [bx, by, bz], [cx, cy, cz]]) => {
+  const d = (bx - ax) * (cz - az) - (cx - ax) * (bz - az), v = ((x - ax) * (cz - az) - (cx - ax) * (z - az)) / d, w = ((bx - ax) * (z - az) - (x - ax) * (bz - az)) / d;
+  return Math.abs(d) > 1e-6 && v >= 0 && w >= 0 && v + w <= 1 ? Math.max(top, ay + (by - ay) * v + (cy - ay) * w) : top;
+}, -Infinity);
+const seen = (b) => {
+  const roof = faces({ ...b, solar: undefined }), all = faces(b), frame = houseFrame(orient(b.r[0], true));
+  const over = b.solar.split(' ').flatMap((f) => {
+    const [u0, u1, v0, v1] = f.split(/[:,]/).map(Number), n = Math.ceil((u1 - u0) / 0.5), m = Math.ceil((v1 - v0) / 0.5);
+    return Array.from({ length: n * m }, (_, i) => { const [x, y] = frame.at(u0 + ((i % n + 0.5) / n) * (u1 - u0), v0 + ((Math.floor(i / n) + 0.5) / m) * (v1 - v0)); return highest(all, x, -y) - highest(roof, x, -y); });
+  });
+  return over.filter((d) => d > 0.05 && d < 0.2).length / over.length;
+};
+const shares = found.filter((b) => houseAt(TYNNERED, b.r[0])).map((b) => [at(b), seen(b)]), hidden = shares.filter(([, s]) => s < 0.8);
+if (process.env.ALL) console.log(found.map((b) => [at(b), seen(b).toFixed(2)]).filter((s) => s[1] < 0.9).join(' | '));
+check(shares.length === TYNNERED.length && !hidden.length, `at least 80% of the panels of Tynnered lie open on their roof ${hidden.map(([p, s]) => `${p}: ${Math.round(s * 100)}%`).join(', ')}`);
 // The same for the chimneys, boxes, dormers and roof windows of Kärralund, placed piece by piece, see slope-works.js.
 const roofed = buildings.filter((b) => b.tops && houseAt(STACKS, b.r[0]));
 const astray = roofed.flatMap((b) => b.tops.flatMap(({ at: p }) => p.flatMap((x, i) => (i % 2 ? [] : [[x, p[i + 1]]]))).filter(([x, z]) => !clearOf([orient(b.r[0], true)], x, -z, 0)));

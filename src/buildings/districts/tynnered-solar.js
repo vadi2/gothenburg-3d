@@ -1,6 +1,6 @@
 // Solar panels on the roofs of Tynnered between Grimmered and the southern edge of the map (x -5000 to -4000, z 4850 to 6750), read by eye off the city's aerial photo of 2025,
 // field by field: villas, a hall and the new blocks of Smyckegården. Only what can be seen plainly. The other flats have theirs with their looks (tynnered.js, grimmered-hill.js, guldringen-west.js).
-// The photo leans: on those the fields are moved to where the roof is on the map.
+// The photo leans: on the tall new blocks the fields are moved to where the roof is on the map.
 import { boxMiddle } from './settle.js';
 
 export const LOOKS = {}; // only panels
@@ -40,7 +40,7 @@ export const PANELS = [
   [-4705, 6013, '-3.5:1.6,-3.2:-0.9'],
   [-4695, 6364, '-4.8:-0.8,-3.8:-0.4 5.6:7,-4.2:-0.5'],
   [-4688, 5844, '-8:1.9,0.6:4 1.9:7.8,2.5:4 -8.2:-4.3,-4.1:-0.9 -1:7.8,-4.1:-0.9'],
-  [-4687, 6409, '-4.8:1.8,-0.5:1.9 -6.6:0.9,-2.3:-0.5 4.7:6.8,-1.7:4'],
+  [-4687, 6409, '-5:1.8,-1.1:0.9 -6.4:0.9,-2.9:-1.1 4.7:6.8,-1.7:1.1 4.7:6.8,1.1:4'],
   [-4675, 6538, '-6.5:5,0.6:3.7 0.2:8.2,-1.6:-0.2 3.3:8.2,-5:-1.6'],
   [-4672, 6143, '2:8.4,-6:2.3 5:8.4,2.3:6.1'],
   [-4638, 5967, '-5.2:2.8,-4.7:-1.4'],
@@ -52,13 +52,13 @@ export const PANELS = [
   [-4426, 6255, '-18.5:0.7,2.7:5.1 -18.5:-1.8,1.4:2.7'],
   [-4417, 6291, '-0.6:18,-2.7:-1.6 -2.8:18,-5.1:-2.7'],
   [-4387, 6283, '8.3:10.8,-5:3.9 -7.3:6.8,-7.5:-5.3'],
-  [-4372, 6213, '-9.2:-5.9,-4.5:-1.1 1.3:8.2,-4.5:-1.1 -11:10,-7.8:-4.5 10.6:11.8,-4.7:4.1'],
+  [-4372, 6213, '-9.2:-5.9,-4.5:-1.1 1.3:8.2,-4.5:-1.1 -11:10,-7.3:-4.5 10.6:11.8,-4.7:4.1'],
   [-4369, 6250, '6.9:11.5,-4.4:4.4 -10.2:7.4,4.5:6.9 -8.9:7.1,-7.7:-5.2 -12.2:-8.9,-5.5:3.1'],
   [-4340, 4947, '-19.7:-12.1,-12.4:-4.8'],
   [-4318, 6205, '-5:4.4,-4.8:-1.3'],
   [-4304, 6225, '-7.9:-1.6,-1:7.3'],
   [-4285, 6150, '5.3:9.2,-4.9:-0.8'],
-  [-4265, 6162, '-0.8:3,-7:7'],
+  [-4265, 6162, '-1:2.9,2.6:6.9 -1:2.6,-7:-0.4'],
   [-4232, 6169, '-5.4:7.5,-4.4:-0.4'],
   [-4230, 6269, '-5:0.6,-4.5:-3.2 -6.5:3.9,-5.6:-4.5'],
   [-4227, 6130, '4.3:8.7,-0.4:2.7 -3.6:-0.5,-7.8:-0.3'],
@@ -66,10 +66,10 @@ export const PANELS = [
   [-4006, 6683, '-11.9:11.3,2.5:5.3'],
 ];
 
-/** Three villas the map has as flat, with the ridges and gables the photo shows (../gables.js). */
-const PITCHED = new Map([['-4285,6150', 'W'], ['-4265,6162', 'W'], ['-4318,6205', 'U@1:5']]);
+/** Three villas the map has as flat, and one with a single hipped roof over an outline with a wing: their ridges and gables as the photo shows them (../gables.js). */
+const PITCHED = new Map([['-4285,6150', 'W'], ['-4265,6162', 'V[-7.2:2.7] R@2.5:9.4/0.16'], ['-4318,6205', 'U@1:5'], ['-4687,6409', 'W Hip']]);
 
-/** Sets the panels, and the roofs of three villas under them. Returns 0: no house gets a look here. */
+/** Sets the panels, and the roofs of four villas under them. Returns 0: no house gets a look here. */
 export function settle(buildings) {
   const panels = new Map(PANELS.map(([x, z, text]) => [`${x},${z}`, text]));
   for (const b of buildings) {

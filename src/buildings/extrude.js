@@ -749,6 +749,7 @@ export const extruder = {
         || look?.terrace
         ? 0 : homes ? 0.55 : style === LAMELLA ? 0.2 : style === WOOD ? 0.3 : 0);
       const stepped = look?.attic && roof.kind === 'flat' && dressAttic(t, { ring: outer, next, y: yE, seed, sheet: roofCol, soffit: soffitCol, triangulate });
+      let felt = stepped ? stepped.y : yE; // where a flat roof lies, for the solar panels: behind a parapet it is lower than the top of the wall
       if (!stepped) { t.setColor(roofCol); t.setFac(seen?.tiles && roof.kind === 'inset' ? ROOF_TILE : roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0); }
       /** The colour of the slope round x, y that falls towards nx, ny. */
       const yardSide = look?.sheetBy;
@@ -879,7 +880,7 @@ export const extruder = {
           // Footprints with very short edges only take a thin coping; the odd one takes none.
           const lined = [COPING, 0.12].map((w) => rings.map((r) => insetRing(r, w))).find((l) => l.every(Boolean));
           if (lined) {
-            top = lined; yT = yE - (look?.rim ?? PARAPET);
+            top = lined; yT = yE - (look?.rim ?? PARAPET); felt = yT;
             parapet(t, rings, lined, yE, yT, look?.cap ? col.set(look.cap) : col.copy(roofCol).lerp(soffitCol, 0.35), seed);
             parapets++;
             if (look?.cap) fascia(t, rings, yE - (look.board ?? 0.38), yE, col, seed);
@@ -1049,7 +1050,7 @@ export const extruder = {
         }
       }
 
-      if (b.solar) drawSolar(t, solarFields(outer, b.solar, roof), yE, seed, col);
+      if (b.solar) drawSolar(t, solarFields(outer, b.solar, roof), felt, seed, col);
 
       // ---- the low box with a roof of its own on top of the ridge
       if (look?.hood && (roof.box || roof.wings)) {
