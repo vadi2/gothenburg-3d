@@ -305,11 +305,15 @@ const slope = [onSlope('detached', 39), onSlope('garage', 28), onSlope('detached
 clearTheSlope(slope, (x) => x * 0.7);
 const floors = slope.map((b) => b.floor?.toFixed(1)).join(' ');
 check(floors === '5.2 5.4 0.1 7.0  3.0 5.4 ', `on a hillside 2.1 m of a house shows uphill, 1.2 m of a garage or what has no kind, and decks, surveyed floors and large halls stay as they are: ${floors}`);
-const stacked = [...far('TIMBER').map(([x, z, long, wide, , turned]) => [x, z, long, wide, turned]), ...far('TANKS')], inHouses = stacked.filter(([x, z, long, wide, turned]) => {
+const lying = (name) => far(name).map(([x, z, long, wide, , turned]) => [x, z, long, wide, turned]);
+const inHouses = (stacks, least) => stacks.filter(([x, z, long, wide, turned]) => {
   const a = (turned * Math.PI) / 180, [u, v] = [Math.cos(a), -Math.sin(a)];
-  return !(long > 1 && wide > 1) || [-0.5, 0, 0.5].some((k) => [-0.5, 0.5].some((q) => inHouse(x + u * long * k - v * wide * q, z + v * long * k + u * wide * q)));
+  return !(long > least && wide > least) || [-0.5, 0, 0.5].some((k) => [-0.5, 0.5].some((q) => inHouse(x + u * long * k - v * wide * q, z + v * long * k + u * wide * q)));
 });
-check(stacked.length > 25 && !inHouses.length, `${stacked.length} stacks of planks and tanks, in no house${inHouses.map(([x, z]) => ` ${Math.round(x)},${Math.round(z)}`)}`);
+for (const [what, stacks, least] of [['stacks of planks and tanks', [...lying('TIMBER'), ...far('TANKS')], 1], ['pallets of stones', lying('STONES'), 0.8]]) {
+  const wrong = inHouses(stacks, least);
+  check(stacks.length > 25 && !wrong.length, `${stacks.length} ${what}, in no house${wrong.map(([x, z]) => ` ${Math.round(x)},${Math.round(z)}`)}`);
+}
 // The models in place of plain walls, boiler-houses.js: each has its house and is built whole, on a slope as well
 const { MODELS, houseOf } = await import('../src/features/boiler-houses.js'), { createKit } = await import('../src/core/landmark-kit.js'), { facade } = await import('../src/features/landmarks/facade.js');
 const broken = MODELS.filter((model) => {

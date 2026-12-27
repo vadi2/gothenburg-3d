@@ -19,6 +19,7 @@
 //   HEAPS                          heaps of gravel, chips or waste, and bushes, see heaps.js
 //   QUAYS                          where a quay among the BLOCKS lies over the water of the map: there one may ride
 //   TIMBER [x, z, long, wide, tall, turn]  stacks of planks, as BLOCKS
+//   STONES [x, z, long, wide, tall, turn, colour]  paving stones on pallets, as BLOCKS
 //   TUNNELS [x, z, long, wide, tall, turn, colour]  arches of film over beds on COURTS
 //   TANKS [x, z, long, wide, turn, colour]  tanks that lie on saddles, m across
 //   TRAILERS [x0, z0, x1, z1, colour]  for features/standing-lorries.js: trailers without a lorry, their rear end and their front (m)
@@ -53,6 +54,7 @@ const NAMES = new Set([
   'PLOTS',
   'QUAYS',
   'ROWS',
+  'STONES',
   'STRIPS',
   'SURVEYED',
   'TANKS',
