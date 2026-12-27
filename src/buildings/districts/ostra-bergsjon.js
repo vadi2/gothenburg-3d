@@ -1,7 +1,7 @@
 // Eastern Bergsjön, x 5000 to 6000, z -5152 to -4600 (T56): the looks of the rows and the slab blocks in pipeline/far/ostra-bergsjon-houses.json. The villas between them get theirs in western-villas.js.
 // docs/reference/ostra-bergsjon.md says what is measured, what is off the city museum's papers, and what is a guess.
 import { LAMELLA } from '../styles.js';
-import { boxMiddle, nameLooks, settleHouses } from './settle.js';
+import { boxMiddle, houseAt, nameLooks, settleHouses } from './settle.js';
 import { east, pane, rowHome } from './utbynas.js';
 
 const AREA = [4995, -5175, 6030, -4600], LOOKS = {}, WHITE = '#e9e7df'; // x0, z0, x1, z1, m
@@ -35,6 +35,8 @@ const flat = { style: LAMELLA, walls: ['#dcd8cc'], roof: 'flat', felt: '#5d6a73'
 const gabled = { style: LAMELLA, walls: ['#9c5a43'], brick: 1, roof: 'gabled', pitch: 0.6, tiles: 1, felt: '#565d63', stack: 0, lights: 0 };
 const { LOOKS: SCHOOL, named: WINGS } = nameLooks('bergsjonSchool', [[5959.9, -4862.3, flat], [5974.5, -4851.4, flat], [5958.1, -4799.4, gabled], [5961.1, -4777.9, gabled], [5974.1, -4788.9, gabled], [5977.9, -4801.5, gabled]]);
 HOUSES.push(...WINGS);
+/** Their ground floors, m above the sea: x, z of the middle of the wing. */
+export const FLOORS = [[5959.9, -4862.3, 93.9], [5974.5, -4851.4, 91.3], [5958.1, -4799.4, 92.6], [5961.1, -4777.9, 91.2], [5974.1, -4788.9, 91.2], [5977.9, -4801.5, 91.2]];
 Object.assign(LOOKS, OWN, SCHOOL);
 for (const [to, wide] of [[100, 6.8], [-158, 6.1], [-136, 6.1]]) LOOKS[`bergsjonRow${to}`] = rowHome(to, wide, '#e6e0d2', // the three rows in the south-east under orange tiles: two storeys, balconies over the gardens
   [{ door: '#5b4a3c', u: 0.8, w: 0.95, glass: 1 }, { porch: '#e2e0d8', u: 0.5, w: 1.8, y: 2.5, deep: 1 }, pane(2, 3.8, 1.5, [1, 2.2]), pane(2, 0.8, 1.3, [3.6, 4.7]), pane(2, 4, 1.3, [3.6, 4.7])],
@@ -44,6 +46,8 @@ export { HOUSES, LOOKS };
 export function settle(buildings) {
   let found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
+    const wing = houseAt(FLOORS, b.r[0]);
+    if (wing) b.floor = wing[2];
     if (!b.n || b.look) continue;
     const [x, z] = boxMiddle(b.r[0]);
     if (x < AREA[0] || x > AREA[2] || z < AREA[1] || z > AREA[3]) continue;

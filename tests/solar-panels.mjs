@@ -43,6 +43,7 @@ import { FLOORS as FLOORS_LANSMANSGARDEN } from '../src/buildings/districts/lans
 import FLOORS_GARAGES from '../src/buildings/districts/floors-garages.js';
 import { FLOORS as FLOORS_FREDRIKSKULLE } from '../src/buildings/districts/fredrikskulle.js';
 import { FLOORS as FLOORS_LACKAREBACK } from '../src/buildings/districts/lackareback-rest.js';
+import { FLOORS as FLOORS_OSTRA_BERGSJON } from '../src/buildings/districts/ostra-bergsjon.js';
 import { FLOORS as FLOORS_VANORTSGATAN } from '../src/buildings/districts/vanortsgatan.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
@@ -138,6 +139,7 @@ FLOORS.push(...FLOORS_FREDRIKSKULLE); // Fredrikskulle in Mölndal (T63)
 FLOORS.push(...FLOORS_LANSMANSGARDEN); // Länsmansgården's western half (T52)
 FLOORS.push(...FLOORS_GARAGES);
 FLOORS.push(...FLOORS_VANORTSGATAN); // Vänortsgatan in Mölndal (T59)
+FLOORS.push(...FLOORS_OSTRA_BERGSJON); // two schools in eastern Bergsjön (T56)
 FLOORS.push(...FLOORS_BRUNNEHAGEN); // the parking deck at Gubbe-Lars Väg (T73)
 FLOORS.push(...FLOORS_KUNGSHOJD, ...FLOORS_OTTERHALLAN); // Kungshöjd and Otterhällan (T40)
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
