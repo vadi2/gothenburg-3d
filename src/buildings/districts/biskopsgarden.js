@@ -49,7 +49,7 @@ const towers = (wall, places) => places.map(([x, z, sun]) => [x, z, tower(wall, 
 /** One look for several houses. */
 const of = (look, places) => places.map(([x, z]) => [x, z, look]);
 
-const NO_RIM = 0.7; // m: these outlines have edges too short for a rim, so the roof lies that much higher than what stands on it
+const NO_RIM = 0.7; // m: a flat roof less than 5 m up gets no rim, so it lies this much higher than where `works` begin
 /** A closed car park under sedum. `gate` and `door`: [x, z of the middle of their wall, metres along it as seen from outside, how high above the foot of the house]; `walks`: strips of sheet on the roof, [x, z, x, z], a vent at the end of each. */
 const parkingHall = (x, z, gate, door, walks) => [x, z, low(['#b5b0a4'], '#75682f', 'flat', { planted: 1, blind: 1,
   art: [[gate, 5, '#7d8689'], [door, 1.1, '#5f6a6c']].map(([[wx, wz, m, h], w, hex]) => ({ kind: 'doorway', near: [wx, -wz], m, h, w, hex, stone: '#9a9c98' })),
