@@ -2,6 +2,7 @@
 import { flatToXZArray, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
+import { heap, heapRing } from '../yards/heaps.js';
 import { BEDS, BLOCKS as EAST_BLOCKS, COURTS as EAST_COURTS, DECK, PLAY as EAST_PLAY, RINGS, ROWS, YARDS as EAST_YARDS } from '../yards/far-yards-plan.js';
 import { BLOCKS as SOUTH_BLOCKS, COURTS as SOUTH_COURTS, ROWS as SOUTH_ROWS, YARDS as SOUTH_YARDS } from '../yards/far-yards-south.js';
 import { FLATS_DECKS, FLATS_PLAY, FLATS_ROWS } from '../yards/far-yards-flats.js';
@@ -34,11 +35,11 @@ import { UTBY_ROWS } from '../yards/utby-yards.js';
 import { SORTS, build } from '../yards/play-models.js';
 import { streetMaterial } from './outskirts.js';
 import { COURT_PHOTOS, courtPhoto } from '../yards/court-photos.js';
-import { far } from '../yards/far.js';
+import { far, YARD } from '../yards/far.js';
 import { GAMLESTADEN_LINES, GAMLESTADEN_RINGS } from '../yards/gamlestaden-north-yards.js';
 import { slim } from '../yards/slim.js';
 
-const LIFT = 0.12, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
+const LIFT = YARD, COURT = 0.2;  // m above the ground as it is drawn: below the streets there, and on top of the yards
 const SIDE = 5;                  // m: no triangle has a longer side, so that they follow the ground
 const PARKED = 0.08;             // m: what parked.js adds to the height of every car
 const SUNK = 0.5;                // m: how deep the blocks go into the ground, which slopes
@@ -65,7 +66,7 @@ export default {
   init(ctx) {
     if (!ctx.outskirtsBuilding) return; // no ground there
     const outlines = new Grid(40);
-    for (const rings of [...YARDS, ...STRIPS, ...GRAVEL, ...[...FIELDS, ...JARNBROTT_FIELDS, ...TOFTA_FIELDS].map((ring) => [ring]), ...[...COURTS, ...PAVED, SITE, ...PATTERN.flat()].map(([, ring]) => [ring])]) {
+    for (const rings of [...YARDS, ...STRIPS, ...GRAVEL, ...[...FIELDS, ...JARNBROTT_FIELDS, ...TOFTA_FIELDS].map((ring) => [ring]), ...[...COURTS, ...PAVED].map(([, ...rings]) => rings), ...[SITE, ...PATTERN.flat()].map(([, ring]) => [ring])]) {
       const [xz, ...holes] = rings.map((ring) => flatToXZArray(flat(ring))), { minx, minz, maxx, maxz } = ringBounds(xz);
       outlines.insert({ xz, holes }, minx, minz, maxx, maxz);
     }
@@ -205,7 +206,7 @@ function draw(ctx, boards, gravel, courts, cemeteries, park) {
   lay('far-yards-asphalt', [...[...YARDS.map((rings) => rings.map(flat)), ...paths(0)].map((rings) => [rings, [0, 0, 0]]), ...STRIPS.map((rings) => [rings.map(flat), [0, 0, 0], 0, COURT - LIFT])], LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
   const mown = (sand) => park.ground.filter(([surface]) => (surface === 'bunker') === sand).map(([surface, ...rings]) => [rings, new THREE.Color(MOWN[surface]).toArray(), courtPhoto(MOWN[surface])]);
   lay('far-yards-courts', [...COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), ...mown(true)], COURT, courts[0], 'color');
-  lay('far-yards-paving', PAVED.map(([colour, ring]) => [[flat(ring)], new THREE.Color(colour).toArray()]), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs'), 'color', true);
+  lay('far-yards-paving', PAVED.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray()]), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs'), 'color', true);
   const stone = new THREE.Color('#8c796d').toArray(), worn = (x, z) => stone.map((c) => c * (1 + 0.09 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) + 0.07 * Math.sin(z * 0.17 + x * 0.05))); // driven paler here and there
   lay('far-yards-gravel', [...[...GRAVEL.map((rings) => rings.map(flat)), ...paths(1), ...park.paths].map((rings) => [rings, worn]), [[flat(SITE[1])], new THREE.Color(SITE[0]).toArray()]], COURT, gravel, 'color');
   lay('far-yards-lawns', mown(false), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'lawn'), 'color');
@@ -268,19 +269,49 @@ function isContainer(long, wide, tall, colour) {
   const short = Math.min(long, wide), other = Math.max(long, wide);
   return short > 2.35 && short < 2.9 && other > 5 && other < 14 && tall > 2.3 && tall < 3.1 && !HUTS.has(colour);
 }
+const WOOD = '#b08a5e', STEEL = '#777b7d', SADDLE = 0.35; // m: how far a tank lies above the ground
+const PACK = [1.15, 1.1]; // m: about as wide and as high as one pack of planks
 const INSIDE = { side: 0.036, end: 0.023, top: 0.07 }; // how much smaller the plain box is than the model of a container round it, at each side and end as a part of its width and length: behind the ribs and the slit between the doors, which stretch with it; m at the top
 
-/** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. Near the rider terrain-yards.js draws its container, with ribs and doors, round each box of that size on the ground: ctx.farContainers. */
+/** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. Near the rider terrain-yards.js draws its container, with ribs and doors, round each box of that size on the ground, and its packs of planks: ctx.farContainers. */
 function standing(ctx, material) {
   const { THREE } = ctx, high = ctx.terrain.drawnAt, posts = [], containers = [];
+  /** Nobody rides through what stands there. */
+  const solid = (x, z, long, wide, a) => { const c = Math.cos(a), s = Math.sin(a); ctx.addCollider(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c + v * s, z - u * s + v * c]; })), 'landmark'); };
   const parts = [...EAST_BLOCKS, ...SOUTH_BLOCKS, ...WALLS, ...WORKS_THINGS, ...ROW_WALLS, ...GROUND_THINGS].map(([x, z, long, wide, tall, turn, colour, lift]) => {
-    const foot = lift ?? -SUNK, top = (lift ?? 0) + tall, a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), y = high(x, z) + LIFT;
+    const foot = lift ?? -SUNK, top = (lift ?? 0) + tall, a = (turn * Math.PI) / 180, y = high(x, z) + LIFT;
     if (lift === undefined && long < THIN) posts.push({ x, z });
-    else if (lift === undefined && tall > STEP) ctx.addCollider(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c + v * s, z - u * s + v * c]; })), 'landmark');
+    else if (lift === undefined && tall > STEP) solid(x, z, long, wide, a);
     const boxed = lift === undefined && isContainer(long, wide, tall, colour), slim = (side) => (!boxed ? 0 : side * (side === Math.min(long, wide) ? INSIDE.side : INSIDE.end)), low = boxed ? INSIDE.top : 0;
     if (boxed) containers.push({ x, z, y, rot: wide > long ? a : a + Math.PI / 2, wide: Math.min(long, wide), long: Math.max(long, wide), tall, colour }); // the model lies along z
     return [new THREE.BoxGeometry(long - 2 * slim(long), top - foot - low, wide - 2 * slim(wide)).rotateY(a).translate(x, y + (foot + top - low) / 2, z), colour];
   });
+  for (const one of far('HEAPS')) {
+    if (one[7] === undefined) ctx.addCollider(heapRing(one), 'landmark');
+    for (const [shape, colour] of heap(THREE, one)) parts.push([shape.translate(0, high(one[0], one[1]) + LIFT, 0), colour]);
+  }
+  for (const [x, z, long, wide, tall, turn] of far('TIMBER')) { // packs beside and on each other, planks along the longer side; behind their joints, and far away instead of them, one plain box
+    const a = (turn * Math.PI) / 180, y = high(x, z) + LIFT, l = Math.max(long, wide), w = Math.min(long, wide), n = Math.max(1, Math.round(w / PACK[0])), levels = Math.max(1, Math.round(tall / PACK[1])), rot = long >= wide ? a + Math.PI / 2 : a;
+    for (let i = 0; i < n; i++) for (let k = 0; k < levels; k++) {
+      const v = ((i + 0.5) / n - 0.5) * w;
+      containers.push({ kind: 'timber', x: x + v * Math.cos(rot), z: z - v * Math.sin(rot), y: y + (k * tall) / levels, rot, wide: w / n, long: l, tall: tall / levels, colour: WOOD });
+    }
+    solid(x, z, long, wide, a);
+    parts.push([new THREE.BoxGeometry(long - 0.2, tall + SUNK - 0.07, wide - 0.2).rotateY(a).translate(x, y + (tall - 0.07 - SUNK) / 2, z), WOOD]);
+  }
+  for (const [x, z, long, wide, tall, turn, colour] of far('TUNNELS')) { // an arch of film over a bed, which follows the slope
+    const a = (turn * Math.PI) / 180, [y0, y1] = [-1, 1].map((k) => high(x + k * Math.cos(a) * long / 2, z - k * Math.sin(a) * long / 2) + COURT);
+    const arch = new THREE.CylinderGeometry(1, 1, 1, 10, 1, false, 0, Math.PI).rotateZ(Math.PI / 2); // its axis along x, its back up
+    parts.push([arch.scale(long, tall, wide / 2).rotateZ(Math.atan2(y1 - y0, long)).rotateY(a).translate(x, (y0 + y1) / 2, z), colour]);
+    solid(x, z, long, wide, a);
+  }
+  for (const [x, z, long, wide, turn, colour] of far('TANKS')) { // on two saddles, with dished ends
+    const a = (turn * Math.PI) / 180, r = wide / 2, y = high(x, z) + LIFT, half = long / 2, set = (g) => g.rotateY(a).translate(x, y, z);
+    const side = [0, 0.2, 0.4, 0.6, 0.8, 1].map((k) => [r * Math.sin((k * Math.PI) / 2), half - r * 0.45 * (1 - Math.cos((k * Math.PI) / 2))]), outline = [...side.map(([d, u]) => [d, -u]), ...side.reverse()].map(([d, u]) => new THREE.Vector2(d, u));
+    parts.push([set(new THREE.LatheGeometry(outline, 24).rotateZ(-Math.PI / 2).translate(0, SADDLE + r, 0)), colour]);
+    for (const u of [-0.3, 0.3]) parts.push([set(new THREE.BoxGeometry(0.25, SADDLE + r * 0.4 + SUNK, wide * 0.75).translate(u * long, (SADDLE + r * 0.4 - SUNK) / 2, 0)), STEEL]);
+    solid(x, z, long, wide, a);
+  }
   ctx.farContainers = containers;
   const things = PLAY.map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: high(x, z) + COURT, rot, luck, paint }));
   ctx.posts?.push({ kind: 'post', items: posts, parts: () => [[0, 0, 0, 0, THIN / 2]] });

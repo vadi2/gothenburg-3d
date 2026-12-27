@@ -6,6 +6,7 @@ import { homeDoors } from './home-doors.js';
 import { boxMiddle } from './settle.js';
 
 const AREA = [1000, -4440, 1262, -3530]; // x0, z0, x1, z1, m
+const WEST = 860; // x, m: what is built on to Backa's houses there has its look from here, for backa.js comes after grimmered-annexes.js, which takes every annexe that has none
 const LEGEND = -3911; // z: south of the middle of Sonettgatan's garages stand the houses of 1973, north of it those of 1980
 const E = [0.98, -0.17], W = [-0.98, 0.17], N = [0.17, 0.98], S = [-0.17, -0.98]; // the ways the walls look, [east, north]
 const SHEET = '#434b52', CREAM = '#e6d4a4', NOWHERE = 99; // `balcony` only keeps the doors off the side `to`: the balconies are in `dress`
@@ -64,7 +65,7 @@ export function settle(buildings) {
   for (const b of buildings) {
     if (b.look || b.words === undefined && b.c !== 'annexe') continue;
     const [x, z] = boxMiddle(b.r[0]);
-    if (x < AREA[0] || x > AREA[2] || z < AREA[1] || z > AREA[3]) continue;
+    if (x < (b.c === 'annexe' ? WEST : AREA[0]) || x > AREA[2] || z < AREA[1] || z > AREA[3]) continue;
     const look = lookOf(b, x, z);
     if (look) { b.look = look; found++; } else if (b.c === 'detached') b.fc = VILLA[Math.abs(Math.round(x * 3 + z)) % VILLA.length];
     if (b.words === 'flat') b.rs = 'flat';

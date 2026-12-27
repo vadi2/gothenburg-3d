@@ -1,11 +1,14 @@
 """The ground between the houses of a place beyond the city's streets (pipeline/far/<place>.json): car parks, drives, paths and rows of bays from OpenStreetMap (ODbL), how full each row stands off the city's aerial photo -> src/yards/far/<place>-ground.js (T60).
 
 Usage: python3 -I pipeline/far_osm_ground.py RAW_DIR public/data <place>      after far_houses.py: nothing is laid under a house
+For a place without a file in pipeline/far/, as Mistralen, whose houses are in buildings.json: its box after the name, x0 z0 x1 z1 in m.
 RAW_DIR as for western_villas.py; the map's answer stays in RAW_DIR/osm/<place>.json, take it away for a new one.
 It is worth it where the map has the bays one by one (amenity=parking_space), as in Järnbrott; elsewhere draw the car parks by hand, see src/yards/far.js. What the map does not have (beds, play yards, what a yard is made of) goes into src/yards/far/<place>.js by hand.
-Small streets are laid too, for outskirts.js has them only as a grey blur; the larger ones, from "unclassified" up, it draws itself. Where Team A brings the real streets of a place, take "residential" and "living_street" out of WIDE.
+"wide" in the place's file, optional, gives a street another width by its name: {"Ängstigen": 4.4}, where its hedges stand closer.
+Small streets are laid too where outskirts.js has them only as a grey blur, far from the old map; elsewhere, and the larger ones from "unclassified" up, it draws them itself.
+Trees of far-trees.bin that stand on any of this go into FELLED.
 """
-import json, math, pathlib, sys, time, urllib.parse, urllib.request
+import json, math, pathlib, sys, time, types, urllib.parse, urllib.request
 
 import numpy as np
 import shapely
@@ -14,6 +17,10 @@ import shapely.ops
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import far_layers
 import measure_heights as heights
+from build_outskirts import STREETS
+from far_gardens import outskirts
+from far_yards import DRAWN
+from mapped_places import felled
 from western_villas import PER_M, PLACES, Photo, YEAR
 
 SERVERS = ["https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass-api.de/api/interpreter"]
@@ -125,14 +132,15 @@ def pieces(shape):
                     yield [[[round(x, 1), round(-y, 1)] for x, y in r.coords[:-1]] for r in [p.exterior, *(h for h in p.interiors if shapely.Polygon(h).area > HOLE)]]
 
 
-def main(raw, data, place):
+def main(raw, data, place, *box):
     far_layers.main(data)
-    boxes = json.loads((PLACES / f"{place}.json").read_text())
+    boxes = {"boxes": [[float(v) for v in box]]} if box else json.loads((PLACES / f"{place}.json").read_text())
     area = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in boxes["boxes"]])
     x0, y0, x1, y1 = area.bounds
-    houses = [shapely.make_valid(shapely.Polygon(np.array(b["r"][0]).reshape(-1, 2) / 10, [np.array(h).reshape(-1, 2) / 10 for h in b["r"][1:]])) for b in json.loads((data / "far-houses.json").read_text())["buildings"]]
+    houses = [shapely.make_valid(shapely.Polygon(np.array(b["r"][0]).reshape(-1, 2) / 10, [np.array(h).reshape(-1, 2) / 10 for h in b["r"][1:]])) for f in ("far-houses", "buildings") for b in json.loads((data / f"{f}.json").read_text())["buildings"]]
     houses = shapely.union_all([p for p in houses if p.distance(area) < 1])
     hard, soft, spaces = [], [], []
+    drawn = shapely.union_all([line.buffer(DRAWN) for kind, _, line in outskirts(data / "outskirts.bin")[0] if kind <= list(STREETS).index("living_street") and line.intersects(area)])
     for e in fetch(raw / "osm" / f"{place}.json", x0, -y1, x1, -y0):
         tags, line = e.get("tags", {}), [((q["lon"] - heights.ORIGIN[0]) * heights.M_LON, (q["lat"] - heights.ORIGIN[1]) * heights.M_LAT) for q in e.get("geometry", [])]
         kind, closed = tags.get("highway"), len(line) > 3 and line[0] == line[-1]
@@ -145,7 +153,9 @@ def main(raw, data, place):
         elif tags.get("amenity") == "parking" and closed or kind and closed and tags.get("area") == "yes":
             out.append(shapely.make_valid(shapely.Polygon(line)))
         elif kind in WIDE:
-            out.append(shapely.LineString(line).buffer(WIDE.get(tags.get("service"), WIDE[kind]) / 2, cap_style=1 if kind in ("service", "residential") else 2, join_style=1, quad_segs=3))
+            wide = kind != "service" and boxes.get("wide", {}).get(tags.get("name")) or WIDE.get(tags.get("service"), WIDE[kind])
+            way = shapely.LineString(line)
+            out.append((way.difference(drawn) if kind in ("residential", "living_street") else way).buffer(wide / 2, cap_style=1 if kind in ("service", "residential") else 2, join_style=1, quad_segs=3))
     hard = shapely.union_all(hard).buffer(0.25, join_style=2).buffer(-0.25, join_style=2).difference(houses.buffer(0.1)).intersection(area)
     soft = shapely.union_all(soft).difference(shapely.union(houses, hard)).intersection(area) if soft else shapely.Polygon()
     rows = bays([p for p in spaces if area.contains(p.centroid) and p.intersection(houses).area < 1], Photo(raw / "west", boxes.get("year", YEAR)), shapely.union(hard, soft))
@@ -154,12 +164,13 @@ def main(raw, data, place):
     text = f"// Made by pipeline/far_osm_ground.py {place}, from OpenStreetMap (ODbL), how full the rows are from the city's aerial photo (CC0): don't edit, what is missing goes into {place}.js. Format: ../far.js\n"
     asphalt, gravel = list(pieces(hard)), list(pieces(soft))
     text += js("YARDS", asphalt) + js("ROWS", rows) + (js("GRAVEL", gravel) if gravel else "")
+    text += js("FELLED", felled(types.SimpleNamespace(data=data), shapely.union(hard, soft)))
     path = PLACES.parent.parent / "src/yards/far" / f"{place}-ground.js"
     path.write_text(text)
     print(place, len(asphalt), "pieces of asphalt,", round(hard.area), "m2;", len(gravel), "of gravel;", len(rows), "rows,", sum(r[4] for r in rows), "of", len(spaces), "bays,", round(sum(r[4] * r[6] for r in rows) / max(1, sum(r[4] for r in rows))), "% full;", len(text) // 1000, "kB")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
+    if len(sys.argv) not in (4, 8):
         raise SystemExit(__doc__)
-    main(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3])
+    main(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), *sys.argv[3:])
