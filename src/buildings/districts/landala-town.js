@@ -28,7 +28,7 @@ const DARK_STACKS = [
   [8, [-10.8, -1512.3], [-9.9, -1536.3], [-8.8, -1562.8], [-69, -1532.7], [-70.6, -1552.5], [22.8, -1519.3], [23.7, -1539.8], [24.6, -1560.5], [-60.7, -1459.5], [-40, -1458.3],
     [-64, -1631.2], [-47, -1620.4], [-30, -1609.5], [-13, -1598.7], [-55.5, -1641.5], [-38.3, -1630.5], [-21.5, -1619.7], [-4, -1608.6]]];
 const SIDES = [[-1, 0], [1, 0], [0.2, 0.98], [-0.54, 0.84], [0.54, -0.84]];
-const PALE = '#c9c6be', EVERY_FLOOR = { cols: [PALE], every: 1, from: 0, wide: 1, min: 12 };
+const PALE = '#c9c6be', EVERY_FLOOR = { cols: [PALE], every: 1, from: 0, min: 12 };
 const darkStacks = DARK_STACKS.flatMap(([wide, ...at]) => SIDES.map((to) => ({ to, at, n: wide > 12 ? 3 : 2, w: (wide > 12 ? wide - 0.4 : wide - 0.2) / (wide > 12 ? 3 : 2), gap: 0.2, deep: 1.4, clear: 2.4, rail: PALE, top: '#8dbfb1' })));
 const dark = { style: LAMELLA, walls: ['#5b483f'], brick: 1, fresh: 1, tiles: 1, felt: TILES, clay: CLAY, pitch: 0.36,
   soffit: VERDIGRIS, balcony: { cols: [PALE], at: [], every: 1, long: 1 }, wells: { col: '#8f8b82', every: 24 }, dress: { stacks: darkStacks } };
