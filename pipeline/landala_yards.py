@@ -71,6 +71,7 @@ SHRUBS = [  # brown masses in the photo, which was taken in March. At least 0.7 
     [(296, 1643), (298, 1649)], [(314.5, 1699), (319, 1706)], [(328, 1711), (332, 1713.3), (336.3, 1719)], [(327.5, 1693), (329, 1696.5)],  # between the slabs of the 1970s
     [(204.5, 1723), (204, 1729)], [(204, 1733), (204.6, 1737.5)],  # in the half of the ring without playthings
     [(221.5, 1382.5), (222, 1388)], [(223, 1392.5), (224.3, 1397)], [(226.8, 1404.3), (230.3, 1403.6)],  # in the narrow court
+    [(157.2, 1328.2), (159.4, 1332.2)], [(162.2, 1341), (164.9, 1349)], [(168.3, 1358.8), (171.1, 1367)], [(174.4, 1376.9), (177.2, 1385)], [(181.2, 1394), (182.2, 1397.2)],  # in the walled beds of Kapellgången's court
 ]
 NARROW, GARDEN = 2.7, 4.8  # m: how wide a bed with one row of shrubs is at most, and a front garden with its planted wall on the outside
 BAND = 1.0  # m from the outer edge of a front garden to the middle of its shrubs

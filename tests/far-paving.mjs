@@ -54,6 +54,22 @@ for (const b of buildings) {
 }
 check(gates > 1000 && paved > gates * 0.9, `${paved} of ${gates} garages have paving before the gate`);
 
+// Beyond the height grid no path, drive or hedge goes through a pool: paving lies as high as its water there
+const { onGrid } = await import('../src/core/height-field.js'), city = json('public/data/terrain.json');
+const { farByPlace } = await vite.ssrLoadModule('/src/yards/far.js'), { gardenPool } = await vite.ssrLoadModule('/src/yards/pools.js');
+const outer = (row) => (Array.isArray(row[0]?.[0]) ? row[0] : row[1]), ground = [], green = farByPlace('HEDGES').flat().map((line) => (Array.isArray(line[0]) ? line.flat() : line));
+for (const list of ['YARDS', 'GRAVEL', 'PAVED', 'COURTS']) for (const row of farByPlace(list).flat()) if (Array.isArray(outer(row)?.[0])) ground.push(outer(row).flat());
+const wet = json('public/data/water.json').water.filter(gardenPool).map((w) => flat(w.r[0])).filter((r) => !onGrid(city, r[0], r[1]));
+const covered = wet.filter((r) => {
+  const { minx, minz, maxx, maxz } = ringBounds(r), near = ground.filter((g) => { const b = ringBounds(g); return b.minx < maxx && b.maxx > minx && b.minz < maxz && b.maxz > minz; });
+  for (let x = minx + 0.2; x < maxx; x += 0.4) for (let z = minz + 0.2; z < maxz; z += 0.4) if (pointInRing(x, z, r) && (on(x, z) || near.some((g) => pointInRing(x, z, g)))) return true;
+  return green.some((h) => { // a point every 0.4 m
+    for (let i = 2; i < h.length; i += 2) for (let n = Math.ceil(Math.hypot(h[i] - h[i - 2], h[i + 1] - h[i - 1]) / 0.4), k = 0; k <= n; k++) if (pointInRing(h[i - 2] + (h[i] - h[i - 2]) * k / n, h[i - 1] + (h[i + 1] - h[i - 1]) * k / n, r)) return true;
+    return false;
+  });
+});
+check(wet.length > 14 && ground.length > 5000 && green.length > 1000 && !covered.length, `none of ${wet.length} pools lies under one of ${ground.length} yards and paths, or a hedge${covered.map((r) => ` ${r.slice(0, 2).map(Math.round)}`)}`);
+
 // The path to a door in the wall along x = 0, whose house lies west of it
 const wall = (x) => x < 0, street = (x) => x > 6, width = (r) => Math.hypot(r[0] - r.at(-2), r[1] - r.at(-1));
 const straight = pathTo(0, 0, street, wall);

@@ -17,6 +17,8 @@ const dark = { style: LAMELLA, walls: ['#5b483f'], brick: 1, fresh: 1, tiles: 1,
 // Round Karl Gustavsgatan, 1971 to 1974: hard-burnt dark red brick, upright strips of white panels and windows.
 const brick = { style: LAMELLA, walls: ['#654b41'], brick: 1, fresh: 1, tiles: 1, pitch: 0.42, felt: TILES, clay: CLAY, soffit: VERDIGRIS, plain: 1,
   fields: { col: '#d8d6ce', at: [0.06, 0.27, 0.48, 0.69, 0.9].map((s) => [s, s + 0.055]) } };
+// Kapellgången's court: stacks of balconies behind pale green glass, on the aerial photo, `at` metres from the southern end of the wall; under each a gap between the planted beds of the survey, where the entrances are.
+const court = (...at) => ({ ...brick, art: [{ kind: 'glassbays', to: [0.94, 0.33], min: 30, at, w: 8.4, from: 2, out: 1.3, frame: '#d9dfda', hues: ['#a6b2ab', '#afbab3'] }] });
 // Landalagatan and Kapellgången: towards the street balconies along every floor from end to end, fronts of pale pink slabs
 // between dark uprights; towards the yard smooth beige slabs. `to`: the way the balconies face.
 const gallery = (to, sheet, more) => ({ style: LAMELLA, walls: ['#aca08e'], fresh: 1, sheet, pitch: 0.3, foot: [3.4, '#9d8b6c'],
@@ -42,7 +44,7 @@ export const LOOKS = {
   ltDark: dark,
   // Two rows of solar cells up both slopes, almost from end to end.
   ltDarkSolar: { ...dark, felt: '#c48a6a', cells: [[[-22.4, 1505], [-19.6, 1572], [-16.5, 1571.9], [-19.3, 1505]], [[-9.9, 1571.5], [-12.7, 1504.5], [-15.8, 1504.6], [-13, 1571.6]]].map((at) => ({ at, rows: 2, cols: 24, fill: [0.96, 0.96] })) },
-  ltBrick: brick,
+  ltBrick: brick, ltBrickCourt: court(4.4, 22), ltBrickCourtSouth: court(12.3, 30.9),
   // The terrace along that one, over the lane west of it: a wall of concrete, and a screen from the edge to the house between two patios (0.4 m of it is in the deck).
   ltTerrace: { style: LAMELLA, blind: 1, gable: CONCRETE, walls: [CONCRETE], roof: 'flat', felt: '#a79f90', cap: '#c4c1b8', noPlant: 1, shut: 1, rim: 0.3, // so high that the ground stays below it
     works: [[135.7, 1327.4], [137.9, 1333.7], [141, 1342.7], [144, 1351.7], [147, 1360.6]].map(([x, z]) => ({ at: [x + 0.3, z - 0.1, x + 3.9, z - 1.34, x + 3.96, z - 1.17, x + 0.36, z + 0.07], skin: 'pale', walls: 2.2 })) },
@@ -88,7 +90,7 @@ const HOUSES = [
   [228, 1802, 'ltSlab', 178, 1], [257, 1783, 'ltSlab'], [85, 1599, 'ltSlab'], [118.5, 1577.5, 'ltSlab'], [123.9, 1673.8, 'ltSlab'], [173.4, 1667.5, 'ltSlab'], [198.5, 1667.2, 'ltArbour'],
   [202.3, 1634.9, 'ltSlab'], [243.9, 1699.3, 'ltSlab'], [175.2, 1736.3, 'ltSlab'], [285.6, 1762.8, 'ltSlab'], [155.1, 1564, 'ltSlab'], [169.6, 1785.5, 'ltSlopeRow'],
   [-35.5, 1620.8, 'ltDark'], [-63.4, 1542.8, 'ltDark'], [-16.2, 1538.2, 'ltDarkSolar'], [-40.8, 1465.3, 'ltDark'], [-21, 1465, 'ltDark'], [-63, 1466, 'ltDark'], [30.4, 1539.5, 'ltDark'],
-  [98.5, 1362.2, 'ltBrick'], [152.7, 1332.1, 'ltBrick'], [144.2, 1335.6, 'ltTerrace'], [165.8, 1380.5, 'ltBrick'], [198.7, 1452.5, 'ltBrickSolar'], [177, 1478.8, 'ltBrick'],
+  [98.5, 1362.2, 'ltBrick'], [152.7, 1332.1, 'ltBrickCourt'], [144.2, 1335.6, 'ltTerrace'], [165.8, 1380.5, 'ltBrickCourtSouth'], [198.7, 1452.5, 'ltBrickSolar'], [177, 1478.8, 'ltBrick'],
   [298.2, 1706.8, 'ltGalleryWest'], [333.9, 1683.7, 'ltGalleryEast'], [328.8, 1610.2, 'ltGalleryRound'],
   [198.4, 1324.8, 'ltHovdingBrown'], [224.6, 1396.8, 'ltHovdingRing'],
   [216, 1271, 'ltErikRed', 0, 0, undefined, 4], [228, 1291, 'ltErikRed', 0, 0, undefined, 4], [240.3, 1311.5, 'ltErikRed', 0, 0, undefined, 3], [250.9, 1330.5, 'ltErikRed'], [258.4, 1344.8, 'ltErikRed'],

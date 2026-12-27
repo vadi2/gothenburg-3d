@@ -2,6 +2,8 @@
 // By day drops are a faint veil. In the dark they show where a street lamp or the light of the bike catches them.
 // The drops live in a box that wraps around the camera and are moved in the vertex shader. Two draw calls, built the
 // first time it rains.
+import { UNDER_ROOF } from '../ferries/model.js';
+
 const DROPS = 14000, SPLASHES = 420;
 const LAMPS = 3;       // that light the drops
 const REACH = 11;      // m from the camera where splashes can still be seen
@@ -18,7 +20,7 @@ export function addRain(ctx) {
 function build(ctx) {
   const { THREE, scene, sky } = ctx, group = new THREE.Group();
   const lights = Array.from({ length: LAMPS + 1 }, () => new THREE.Vector4()); // xyz, w: how strong; the last is the bike's
-  const uniforms = { time: sky.uniforms.time, night: sky.uniforms.night, lights: { value: lights } };
+  const uniforms = { time: sky.uniforms.time, night: sky.uniforms.night, lights: { value: lights }, dry: { value: new THREE.Vector4() }, dryTop: { value: -1e4 } };
   const splashes = addSplashes(ctx, uniforms);
   group.name = 'rain';
   group.add(drops(THREE, uniforms), splashes.points);
@@ -39,6 +41,7 @@ function build(ctx) {
       const { position: p, heading: h } = ctx.player;
       lights[LAMPS].set(p.x + Math.sin(h) * 2.2, p.y + 0.8, p.z + Math.cos(h) * 2.2, 0.35 * sky.night);
     } else lights[LAMPS].w = 0;
+    uniforms.dryTop.value = ctx.ferry?.hall(uniforms.dry.value) ?? -1e4;
     splashes.update(dt, eye);
   });
   return group;
@@ -81,10 +84,12 @@ function drops(THREE, uniforms) {
   return new THREE.LineSegments(geo, new THREE.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false, toneMapped: false,
     vertexShader: /* glsl */`
-      attribute vec4 seed; uniform float time, night; varying vec4 vC;
+      attribute vec4 seed; uniform float time, night, dryTop; uniform vec4 dry; // the hall of a ferry: x, z, sine and cosine of its heading
+      varying vec4 vC;
       ${LIT}
       const vec3 BOX = vec3(30.0, 15.0, 30.0);
       const vec3 FALL = vec3(1.0, -7.5, 0.5);
+      const vec2 HALF = vec2(${UNDER_ROOF.map((m) => m.toFixed(1)).join()});
       void main() {
         vec3 p = mod(seed.xyz * BOX + FALL * time * (0.85 + 0.3 * seed.x) - cameraPosition, BOX) - BOX * 0.5;
         float d = length(p), lamp = lit(p + cameraPosition);
@@ -92,6 +97,8 @@ function drops(THREE, uniforms) {
         float day = 0.20 * (1.0 - night) + 0.05 * night;
         vC = vec4(mix(vec3(0.84, 0.87, 0.90), vec3(1.0, 0.86, 0.66), min(1.0, lamp * 3.0) * night),
           (day * smoothstep(15.0, 7.0, d) + 0.7 * lamp * smoothstep(15.0, 12.0, d)) * smoothstep(0.8, 2.5, d) * (1.0 - 0.7 * seed.w));
+        vec3 q = p + cameraPosition - vec3(dry.x, dryTop, dry.y);
+        if (q.y < 0.0 && abs(q.x * dry.w - q.z * dry.z) < HALF.x && abs(q.x * dry.z + q.z * dry.w) < HALF.y) vC.a = 0.0;
         gl_Position = projectionMatrix * viewMatrix * vec4(p + cameraPosition, 1.0);
       }`,
     fragmentShader: /* glsl */`
@@ -148,7 +155,7 @@ function addSplashes(ctx, { night, lights }) {
         // In front of the camera only, evenly over the ground.
         const a = facing + (Math.random() - 0.5) * 2, r = 1.5 + (REACH - 1.5) * Math.sqrt(Math.random());
         const x = eye.x + Math.sin(a) * r, z = eye.z + Math.cos(a) * r, h = ctx.heightAt(x, z, ground + 1);
-        at[3 * i] = x; at[3 * i + 1] = h + (ctx.floor?.above(x, z, h) ?? 0.05) + 0.012; at[3 * i + 2] = z;
+        at[3 * i] = x; at[3 * i + 1] = (ctx.ferry?.sheltered(x, z) ? -1e4 : h) + (ctx.floor?.above(x, z, h) ?? 0.05) + 0.012; at[3 * i + 2] = z;
       }
       place.needsUpdate = old.needsUpdate = true;
     },

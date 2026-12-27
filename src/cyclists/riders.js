@@ -198,6 +198,9 @@ export function think(r, movers, cars, post, light = () => null) {
     r.to = way;
     if (r.v > 0.6) r.wait = 0; // not for whoever stands and finds now this way, now that one
   } else {
+    // Where r was going to move over to, another rider may have stopped since: in a queue r would walk into whoever stands beside it.
+    const nearer = (m) => Math.abs(m.off + r.to) < Math.min(m.room, Math.abs(m.off + r.shift));
+    if ([...met, ...passed].some((m) => m.who && Math.abs(m.a) < 1 && (nearer(m) || over(r.to)(m)))) r.to = r.shift;
     let first = null;
     for (const m of met) if (hits(r.shift)(m) && (!first || m.a < first.a)) first = m;
     if (first) {

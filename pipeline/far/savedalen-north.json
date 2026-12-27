@@ -1,8 +1,11 @@
 {
  "about": "Sävedalen in Partille, north of the line z -2000: villas, Sävedalens kyrka and a school (T67)",
  "year": 2021,
+ "photos": [2015, 2017, 2019, 2021], "walls": 0.8, "slabs": "photo",
   "toned": 1,
  "unsurveyed": 1,
+ "asphalt": [[6019.5, -2248.4], [6035.5, -2517.9], [6124.6, -2299.7], [6197.7, -2077.9]],
+ "bare": [[5924.9, -2057.4]],
  "streets": 1,
  "courts": [[6015, -2020, 6040, -1985], [6040, -2420, 6130, -2340]],
  "boxes": [[5800, -2538, 6364, -2000]],

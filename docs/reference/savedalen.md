@@ -55,3 +55,8 @@ Outside the city: no survey of houses or ground, and the aerial photo of 2025 st
 - **By the lean of the walls in the photo**: the towers, 11.5 m beside neighbours of 25 m, the link between them 8.5 m.
 - **Guesses**: 6 m for the home for the old and the slabs, 4.6 m for the rows; walls, windows, doors.
 - The house at (5804, -1744) is new: the map still has the one that stood there before. Drawn off the photo.
+- **Roof colours**, read again where the roofs stand in that photo (`pipeline/leaning_roofs.py`): it is no true map, a roof lies 1 to 4 m beside its walls in it. Before, many tones were those of the wall or terrace behind: dark roofs pale blue, red ones pink. Garages and sheds as they were.
+
+## Drives, patios and pools, all of Sävedalen
+- **Paving** in `src/yards/far/savedalen-*-paving.js` (`pipeline/far_paving.py`): what is grey in the photos of 2015, 2017, 2019 and 2021 alike, so no shadow and no car of one day. Slabs in the tone of the photo; which drives are of asphalt and which spots are bare rock was seen by eye. No survey tells the edges: they are off by up to half a metre.
+- **Pools**: 18, by eye in the photo of 2021 (`pipeline/skar_pools.py`). Place, size and outline seen; edge and deck guessed.

@@ -284,4 +284,7 @@ export default {
   'comparing the southern districts with photos': 'södra stadsdelarna jämförda med foton', Coordinator: 'Samordnaren', 'Another agent': 'En annan agent',
   Stutters: 'Ryck', 'frames per second': 'bilder i sekunden', 'Copy report': 'Kopiera rapporten', Copied: 'Kopierat', 'new shader': 'ny shader',
   'to the graphics card': 'till grafikkortet', drawing: 'ritandet', 'clearing up memory': 'minnet städas', 'outside the game': 'utanför spelet',
+  'Ferry from {stage}': 'Färja från {stage}', 'To {stage}': 'Till {stage}', 'go aboard, leaves in {time}': 'gå ombord, går om {time}', 'comes in {time}': 'kommer om {time}', 'Come at once': 'Låt den komma nu',
+  'Aboard the ferry to {stage}': 'Ombord på färjan till {stage}', 'Leaves in': 'Går om', 'Leave now': 'Åk nu', 'Arrives in': 'Framme om', 'Straight to the other side': 'Direkt till andra sidan',
+  '{stage}: get off here': '{stage}: här går du av', 'Back to {stage} in': 'Tillbaka till {stage} om', 'Back at once': 'Åk tillbaka nu',
 };

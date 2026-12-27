@@ -358,6 +358,7 @@ function createCity(ctx) {
     && area.rings.reduce((inside, r) => inside !== pointInRing(x, z, r), false);
   const within = (grid, x, z) => grid.at(x, z).some((a) => covers(a, x, z));
 
+  const ABOARD = { surface: 'deck', kerbed: false };
   let ground = { surface: 'asphalt', kerbed: true }, groundAge = Infinity;
   const isPath = (s) => PATHS.has(s.cls), isRoad = (s) => !PATHS.has(s.cls);
   const ofSetts = (s) => stoneStreet(s) || !(settStreet(s) ?? 'pavers').startsWith('pavers'); // concrete pavers are smooth
@@ -392,6 +393,7 @@ function createCity(ctx) {
 
     /** { surface: key of SURFACES, kerbed: on a carriageway }, refreshed ten times a second. */
     surface(x, z, dt) {
+      if (ctx.ferry?.deckAt(x, z)) { groundAge = Infinity; return ABOARD; }
       if ((groundAge += dt) > 0.1) { groundAge = 0; ground = look(x, z); }
       return ground;
     },
