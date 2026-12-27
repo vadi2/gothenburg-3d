@@ -48,6 +48,7 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "Björkekärr": None,
     # T67
     "Torpa and Björkekärr, east of the outlines": VILLAS,
+    "Allotments by Delsjövägen": ALL,
     # T68
     "Björkekärr, eastern part": VILLAS,
     "Utby, south of the railway": VILLAS,
@@ -112,7 +113,7 @@ APART = {"Nya Varvet, western Hagen and Påvelund": 1.1, "Nya Varvet, eastern pa
 PART = {"Kvillebäcken": (-9999, -1260), "Gamlestaden": (2290, 9999)}
 CLEAR = {"motorway": 14, "trunk": 14, "standard_gauge": 9}  # m from the middle of the lanes or the track: no walls (CLEARED)
 EASTERN = {"Björkekärr, eastern part", "Utby, south of the railway", "Björkekärr to Utby, east of the height grid"}
-OUTSKIRTS = EASTERN | {"Biskopsgården, west of the outlines", "Norra Biskopsgården, by Svarte mosse"}  # some or all of whose streets are only in outskirts.bin: nothing in the game moves a line off those
+OUTSKIRTS = EASTERN | {"Allotments by Delsjövägen", "Biskopsgården, west of the outlines", "Norra Biskopsgården, by Svarte mosse"}  # some or all of whose streets are only in outskirts.bin: nothing in the game moves a line off those
 WITH_FAR = EASTERN | {"Torpa and Björkekärr, east of the outlines", "Gamlestaden, north of the outlines"}  # many of whose houses or sheds stand in far-houses.json
 BAY = 1.7  # m from the middle of a row of parking bays: nothing stands so far inside one
 BRIDGE, FOOTBRIDGE = 8, 3  # m, the same for every other street or track on a bridge, and for a path
