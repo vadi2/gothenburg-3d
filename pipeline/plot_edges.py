@@ -158,6 +158,9 @@ TALL_WALLS, TALL_WALL, TALL_FROM = shapely.box(-5000, -6645, -4775, -6400) - sha
 TYNNERED_ROWS = shapely.box(-4332, -6400, -4190, -6290)  # m east and north: four rows of small homes that the map calls flats
 PASSING = shapely.MultiPoint([(-4375, -5917), (-4214, -6095), (-4187, -6160), (-4345, -6145)]).buffer(12)  # fences of a pitch, a car park, flats and a preschool that come near a home
 BY_FLATS = 12  # m
+TYNNERED_BAYS = shapely.MultiLineString([  # m east and north: rows of bays drawn by src/yards/far-yards-tynnered.js and far-yards-south.js, a little nearer to a fence or a wall than the real ones
+    [(-4216, -6354), (-4208, -6367)], [(-4137.8, -6255.5), (-4125, -6278.5)], [(-4340.5, -6722), (-4336.5, -6733)], [(-4094, -5178), (-4087.3, -5197)],
+    [(-4090, -5366), (-4074.5, -5410)], [(-4130.7, -5441), (-4123.2, -5464)], [(-4092, -5440), (-4081, -5430)]]).buffer(2.2)
 FAR = "Gamlestaden, north of the outlines"  # beyond the streets of roads.json; from outskirts.bin those that outskirts.js draws there
 # m east and north. Called walls there: the edges of the platforms and slabs along the railway, the kerb of a roundabout, and the tables and round seats in a schoolyard, which gamlestaden-north-things.js has
 FAR_WALLS = shapely.union_all([shapely.box(2218, 2500, 2290, 3450), shapely.Point(2399, 2872).buffer(12), shapely.box(2680, 2700, 2756, 2862)])
@@ -355,6 +358,7 @@ def district(raw, out, name, land, houses, survey, next_door):
         elsewhere["wall"] |= FAR_WALLS
     if name == TYNNERED:
         elsewhere["fence"] |= shapely.union_all([g for g in survey["hedge"] if land.intersects(g)]).buffer(0.5)
+        elsewhere = {kind: ground | TYNNERED_BAYS for kind, ground in elsewhere.items()}
     if name in OUTSKIRTS:
         streets = outskirts(out, land)
         elsewhere = {kind: ground | streets for kind, ground in elsewhere.items()}
