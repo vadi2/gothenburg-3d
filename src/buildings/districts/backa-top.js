@@ -20,6 +20,14 @@ const steep = (x, z, felt, to, roof) => fresh(x, z, BRICK, felt, to, { brick: 1,
 const solar = (at, cols) => ({ cells: [{ at, rows: 2, cols, fill: [0.96, 0.96] }] });
 export const flat = (wall, felt, more) => ({ style: MODERN, walls: [wall], brick: 0, roof: 'flat', felt, cap: '#c3c8c8', ...more });
 
+/** On the shops' roof, beside the cars (yards/far/selma-quarter.js): sedum along the square, the stairs, the lift, and the wall of the ramp. */
+const SHOPS = [
+  { at: [877.6, -4727.2, 915.2, -4724, 918.7, -4707.8, 875.6, -4711.6], skin: 'sedum', walls: 0.15 },
+  { at: [872, -4723.2, 877, -4721.8, 873.8, -4709, 869, -4710.4], skin: 'slate', walls: 2.4 },
+  { at: [917.2, -4694.8, 922, -4693.8, 922.7, -4690.9, 917.9, -4691.9], skin: 'slate', walls: 2.4 },
+  { at: [873.4, -4681.9, 914.4, -4669.9, 914.5, -4669.6, 873.5, -4681.6], skin: 'light', walls: 1 },
+];
+
 export const { LOOKS, named: HOUSES } = nameLooks('backaTop', [
   high(708, -5144.45), high(590.4, -5139.25), high(656.2, -5098.9), high(722.4, -5058.7),
   long(929, -5061.6, WEST), long(927.5, -4986, WEST), long(926.3, -4910.8, WEST), long(960.8, -5033.75, EAST), long(959.5, -4944.9, EAST), long(986.5, -4874.35, SOUTH),
@@ -30,7 +38,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('backaTop', [
   // Selma Lagerlöfs torg: the house for culture and sport with its solar cells, the red pavilion, the shop with cars on its roof, the offices, the round tower
   [893.1, -4778.9, flat('#b9bcb8', '#66757d', { solar: { at: [[881.9, -4787.4, 876.1, -4762.8, 11.5], [905.9, -4781.7, 900.3, -4757.5, 9], [897.6, -4795, 891.6, -4763, 6.5]] } })],
   [880.7, -4742.1, { ...flat('#b8432f', '#b8432f'), roof: 'gabled', pitch: 0.2, sheet: '#b8432f', eaves: 0.1, stack: 0 }, 0, 0, '#b8432f'],
-  [894.2, -4696.7, flat('#a9a59b', '#a09e9c', { noPlant: 1 })], [856.8, -4707.4, flat('#8d9599', '#6b7980')],
+  [894.2, -4696.7, flat('#a9a59b', '#a09e9c', { noPlant: 1, works: SHOPS })], [856.8, -4707.4, flat('#8d9599', '#6b7980')],
   fresh(945.5, -4694.55, '#c9c5ba', SOD, SOUTH, { dress: undefined }),
   // round it
   fresh(905.4, -4856.4, BRICK, '#69767e', SOUTH, { brick: 1 }), fresh(967.7, -4825.25, BRICK, '#69767e', SOUTH, { brick: 1 }), fresh(951.2, -4780.7, BRICK, '#6f6245', SOUTH, { brick: 1 }), fresh(944.6, -4741.75, BRICK, '#69767e', SOUTH, { brick: 1 }),
