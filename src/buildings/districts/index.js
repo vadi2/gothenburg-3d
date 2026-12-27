@@ -325,6 +325,7 @@ import * as toltorpWestDoors from './toltorp-west-doors.js';
 import * as toltorpGarages from './toltorp-garages.js';
 import * as garageFloors from './garage-floors.js';
 import * as toltorpEastRoofs from './toltorp-east-roofs.js';
+import * as krokslattDalRoofs from './krokslatt-dal-roofs.js';
 import * as toltorpReservoir from './toltorp-reservoir.js';
 import * as torpa from './torpa.js';
 import * as valhalla from './valhalla.js';
@@ -754,6 +755,7 @@ const DISTRICTS = [
   garageFloors, // only garages: floors and gates
   toltorpReservoir,
   toltorpEastRoofs,
+  krokslattDalRoofs, // only roofs
   valhalla,
   parks,
   wieselgren,
