@@ -100,5 +100,5 @@ Small roofs, compared the same way (same list):
 - Gone, since neither the base map nor the photo of 2025 has them: the huts at (9,1607), (156,1596), now paved like the yard round it, and (51,1551).
 - The house on the walk at (198,1667) has eight sides. New: the hut under sedum north of it, (193,1656), from the photo alone, height a guess; and a hut at (348,1671), measured.
 - **The terrace** along the west side of the block at (153,1332): 4.3 m wide, 65 m long and round the northern corner. Its edge is level at 35.7 to 36.1 m in the base map, up to 6 m above the lane. Its wall was in `plot-edges.json` and is the house's now; five screens stand where the base map
-  has railings, 9 m apart; how high they are (1.8 m) and what the wall is made of are guesses. The edge is about 1 m higher than measured and the deck 0.3 m below it, since the game's ground by the house reaches 36.5 m.
+  has railings, 9 m apart; how high they are (1.8 m) and what the wall is made of are guesses. The edge is about 1 m higher than measured and the deck 0.3 m below it, since the game's ground by the house reaches 36.5 m. The two doors that the map knows open onto it; a third, to the court, is a guess from the paved walk in the photo.
 - Seen in the survey, but left out because a way of the map runs through: a garage at (473,2421) and a porch at (416,2391).
