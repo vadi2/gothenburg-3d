@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { settleHeights } from '../src/buildings/classify.js';
 import { findLanes } from '../src/buildings/garage-lanes.js';
 import { GARAGE_DOORS, PLAIN, SHED_DOOR } from '../src/buildings/styles.js';
+import { facing } from '../src/buildings/openings.js';
 import { orient, signedArea } from '../src/buildings/shapes.js';
 import { stepCityRows, stepRows } from '../src/buildings/stepped-rows.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
@@ -49,12 +50,8 @@ const squat = [...rises.values()].filter((d) => d.wall < 1.75);
 // Rows of garages on a slope go down it in steps. First one of ten garages on ground that falls by 1 in 10 to the east, its gates to the south; then those of the city.
 const row = { c: 'garages', h: 25, r: [[0, 0, 300, 0, 300, 60, 0, 60]], lane: [0, -1] }, slope = (x) => 50 - x / 10, size = (b) => signedArea(orient(b.r[0], true));
 const steps = stepRows([row], slope), hangs = (b, ground) => { // m from the ground before the middle of its gates up to its floor
-  const r = orient(b.r[0], true), [e, n] = b.gates[0]; let best = null;
-  for (let i = 0; i < r.length; i += 2) {
-    const k = (i + 2) % r.length, dx = r[k] - r[i], dy = r[k + 1] - r[i + 1], l = Math.hypot(dx, dy);
-    if (l && (dy * e - dx * n) / l > 0.99 && !(best?.l > l)) best = { l, x: (r[i] + r[k]) / 2, y: (r[i + 1] + r[k + 1]) / 2 };
-  }
-  return b.floor - ground(best.x + e * 0.5, -(best.y + n * 0.5));
+  const r = orient(b.r[0], true), [e, n] = b.gates[0], i = facing(r, [e, n]), k = (i + 2) % r.length;
+  return b.floor - ground((r[i] + r[k]) / 2 + e * 0.5, -((r[i + 1] + r[k + 1]) / 2 + n * 0.5));
 };
 const cut = stepCityRows(buildings, heightAt), cityRows = new Set(cut.flatMap((b) => b.of ?? [])), high = cut.filter((b) => b.of && hangs(b, heightAt) > 0.8);
 const checks = [
