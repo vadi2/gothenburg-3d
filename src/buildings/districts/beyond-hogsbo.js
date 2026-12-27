@@ -100,4 +100,14 @@ const HOUSES = [
   [-1818.6, 4463.9, 'southOffice'], [-1829.6, 4445.2, 'southOfficeWest'], [-2187, 4308.1, 'southSchool'], [-3023.4, 4203.9, 'southSports'],
 ];
 
-export const settle = (buildings) => settleHouses(buildings, HOUSES, { ...HOGSBO, ...HOJD, ...LOOKS });
+// The curved house has sheet of three colours: grey on its eastern slope down to the second bend, reddish on the southern hip, brown on the rest (aerial photo of 2025).
+const CURVE_SHEETS = [
+  { kind: 'slope', at: [-2308.5, 4143.5, -2294.5, 4174.3], col: '#6f7980' },
+  { kind: 'slope', at: [-2287.4, 4231], col: '#7a544a' },
+];
+
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, { ...HOGSBO, ...HOJD, ...LOOKS });
+  for (const b of buildings) if (b.look === 'southCurve') b.tops = CURVE_SHEETS;
+  return found;
+}

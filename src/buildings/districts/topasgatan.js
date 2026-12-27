@@ -65,7 +65,7 @@ const { LOOKS, named } = nameLooks('topas', [
     [-3064.35, 6730.6, low('#e4e2da', undefined, { roof: 'hipped', sheet: '#a9bcba', pitch: 0.45, cap: undefined })]]),
   ...floors(1, [[-3158.05, 6614.65, low('#a9aba6', '#66747e', { blind: 1, gable: '#a9aba6', shop: { to: [[1, 0]], h: 3.4, canopy: '#7d8a94', portal: null, min: 20 }, solar: { at: [[-3184, 6602, -3151, 6602, 14]] },
     tower: [{ ring: [-3193.5, -6536.5, -3179, -6536.3, -3153.4, -6554.5, -3153, -6590.6, -3186, -6590.6, -3193, -6589], h: 7.4, wall: '#8a6a55', gable: '#8a6a55', blind: 1, noPlant: 1, deck: SEDUM, cap: '#b9b5aa' }] })], [-3120.8, 6622.9, flat('#7d8a94', '#687880')]]),
-  ...floors(1, all(flat('#a39c8f', '#7d868d', { shut: 1 }), [[-3722.15, 6258.85], [-3699.4, 6280.8], [-3697.7, 6284.95]])), ...floors(2, [[-3707.45, 6275.35, flat('#a39c8f', '#727a80')]]),
+  ...floors(1, all(flat('#a39c8f', '#7d868d', { shut: 1, cap: '#8b9296' }), [[-3722.15, 6258.85], [-3699.4, 6280.8], [-3697.7, 6284.95]])), ...floors(2, [[-3707.45, 6275.35, flat('#a39c8f', '#727a80', { cap: '#8b9296' })]]),
   // Laundries under tiles, houses for the waste, sheds
   ...floors(1, all(hipped(WHITE, undefined, { felt: '#c4764c', tiles: 1, pitch: 0.34 }), [[-3882.6, 6398.3], [-3900.9, 6605.65]])),
   ...all(store('#4a4b4a', '#6c7880'), [[-3579.35, 6468.55], [-3359.5, 6589.05], [-3553.15, 6671.75], [-3516.05, 6749.3]]), ...all(store('#4a4b4a', SEDUM), [[-3363.6, 6517.55], [-3324.75, 6556.1]]), [-3255.5, 6536.2, store('#985a45', '#5f6469')],
