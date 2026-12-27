@@ -20,7 +20,8 @@ from plot_edges import cut, once, outskirts
 BOXES = [(-6050, -6750, -5008, -2400), (-5008, -6750, -4450, -5168)]  # m east and north: west, south, east, north; the ground is drawn as far as z 6752
 UNIT = 0.5  # m
 SHORTEST = 2  # m
-WIDER = {"utby-west": [(4400, -3900, 5000, -2670)]}  # x0, z0, x1, z1, m: hedges in more than the "boxes" of the place, where others have built the houses already
+WIDER = {"utby-west": [(4400, -3900, 5000, -2670)],
+         "bjorkekarr-villas": [(5000, -1870, 5572, -1495), (5000, -1495, 5630, -1330), (5000, -1330, 5728, -1145), (5000, -1145, 5745, -1110), (5000, -1110, 5800, -400)]}  # x0, z0, x1, z1, m: hedges in more than the "boxes" of the place, where others have built the houses already
 
 
 def main(raw="data-raw", out="public/data", *only):
