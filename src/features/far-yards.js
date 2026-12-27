@@ -75,6 +75,7 @@ export default {
       outlines.insert({ xz, holes, paving: paving.has(rings[0]) }, minx, minz, maxx, maxz);
     }
     const on = (x, z, unpaved = false) => outlines.at(x, z).some((o) => !(unpaved && o.paving) && pointInRing(x, z, o.xz) && !o.holes.some((h) => pointInRing(x, z, h)));
+    ctx.farLaid = on; // far-paving.js leads paths there
     /** Outskirts asks this before it plants a tree, yards.js before a bush. */
     ctx.farPaved = (x, z) => [[0, 0], [CLEAR, 0], [-CLEAR, 0], [0, CLEAR], [0, -CLEAR]].some(([a, b]) => on(x + a, z + b));
     const toys = new Grid(8); // what one plays on, with room for a trunk
