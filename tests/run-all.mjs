@@ -1,8 +1,8 @@
 // Runs every test in this folder, three at a time, and fails if one fails. New tests/*.mjs files are picked up by
 // themselves: exit 0 is a pass, results go to the folder given as the first argument. One that takes long, or more than 1 GB, says so at its top (GUESS below).
 // Usage: node tests/run-all.mjs [outDir] [--jobs=3] [--only=smoke,city] [--machine=1] [--all] [--slow] [--changed]
-// Without --only and --machine: every test on the last commit, which it builds in a folder of its own, so you can go on working. One half after the
-// other, because all at once is too much for 16 GB. Ends with one line that says what was tested and how it went.
+// Without --only and --machine: every test on the last commit, which it builds in a folder of its own, so you can go on working. Large tests one
+// after another, for two at once are too much for 16 GB. Ends with one line that says what was tested and how it went.
 // Did all tests pass here on an earlier commit, and has only main been merged in since? Then a short run is enough (lib/short-run.mjs says when,
 // and which tests): on main all of them run again. --all runs them all the same.
 // --machine=1, 2 and 3 together run every test once: CI does all three at the same time, on three machines. With --machine, --only or --slow, build first (npm run build).
