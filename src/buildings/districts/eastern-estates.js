@@ -61,6 +61,45 @@ const children = flat(['#a9b0af'], '#66727c', {
     [5007, -1414, 5007, -1406.8, 10.7, ROOMS], [5024, -1415.2, 5024, -1407.8, 10.5, ROOMS],
   ] },
 });
+/** Rows of solar panels one behind the other: [west, east, north, south, rows]. */
+const sheds = (...fields) => fields.flatMap(([x0, x1, z0, z1, n]) => Array.from({ length: n }, (_, i) => { const z = z0 + ((z1 - z0) * (i + 0.5)) / n; return [x0, z, x1, z, ((z1 - z0) / n) * 0.72]; }));
+/** The wards round four courts, off the photo of 2025: panels, four glass lanterns, the plant along the north. */
+const wards = flat(['#d9d7cf'], '#6b7780', { style: MODERN, noPlant: 1, cap: '#e3e6e6',
+  works: [...[[5173.2, -1527.4], [5216.7, -1527.4], [5260, -1527], [5299, -1564.4]].map(([x, z]) => box(x, z, 5.4, 5.2, 2.5, 'glass')), box(5188.7, -1568.5, 40.4, 4.2, 1.5, 'slate'), box(5213.2, -1569, 8.4, 6, 1.5, 'slate')],
+  solar: { at: sheds([5159.3, 5163, -1558.5, -1542.6, 10], [5164.4, 5168, -1558.5, -1542.6, 10], [5204.7, 5208, -1558.2, -1542.5, 10], [5209.5, 5213.3, -1558.2, -1542.5, 10], [5247.7, 5251.5, -1557.8, -1542, 10], [5252.5, 5256.2, -1557.8, -1542, 10], [5160.5, 5169.3, -1523.5, -1520.2, 2], [5173.3, 5187, -1524.2, -1519.3, 3], [5171.2, 5178.2, -1518.8, -1515.2, 2], [5194, 5207.7, -1535, -1531.2, 2], [5191.7, 5205.6, -1530, -1526.3, 2], [5203, 5218, -1523.8, -1518.4, 3], [5220, 5228.6, -1523.8, -1518.3, 3], [5210, 5217, -1517.9, -1514.5, 2], [5236, 5249.5, -1534.5, -1530.7, 2], [5235.5, 5247.7, -1529.7, -1526.2, 2], [5268.4, 5278.8, -1535, -1531.3, 2], [5246, 5261.5, -1523.5, -1518.3, 3], [5265, 5273.7, -1522.1, -1518.5, 2], [5254.5, 5261.5, -1517.3, -1514, 2], [5271.8, 5287.5, -1577.2, -1570, 4], [5290, 5295.5, -1558.7, -1546.5, 7], [5296.8, 5300.3, -1561, -1554.3, 4], [5303, 5310, -1567.2, -1562.3, 3], [5303, 5306.7, -1561, -1554.3, 4]) } });
+/** The children's hospital of before: a high house, brown terraces and two plant rooms on its roof. What its walls are made of is a guess. */
+const TERRACE = 'brown', oldChildren = flat(['#b5aca0'], '#6f7b85', { style: MODERN, noPlant: 1, cap: '#80675f', works: [
+  box(5085.5, -1431, 6.5, 7.5, 3, 'slate'), box(5085.3, -1394.6, 6.5, 7.5, 3, 'slate'), box(5089.3, -1442.5, 6, 9.5, 1, TERRACE), box(5093.3, -1428, 2, 16, 1, TERRACE), box(5085.2, -1415.5, 1.6, 24, 1, 'johannebergRose'), box(5093.3, -1400, 2, 15, 1, TERRACE), box(5089.8, -1386, 5.5, 14, 1, TERRACE), box(5089.5, -1421.5, 2.6, 2.6, 1.5, TERRACE),
+] });
+/** The low house east of it: two floors round two courts, grey felt with white parts in the north and the east. Its walls are a guess. */
+const lowChildren = flat(['#d5d0c4'], '#77848d', { style: MODERN, noPlant: 1, cap: '#e6e9e8', works: [
+  box(5114.8, -1462.8, 24.6, 13.6, 0.1), box(5134.9, -1460.7, 15.6, 32, 0.1), box(5132.2, -1408.4, 8.2, 29.6, 0.1), box(5141, -1399, 9.2, 11.4, 0.1), box(5105.2, -1419.5, 2, 3.8, 1.2), box(5123.4, -1411, 1.8, 2, 0.8), box(5122.9, -1387.5, 1.4, 1.8, 0.8),
+] });
+/** Flats by the wood, in steps with the slope: grey felt with a white edge. */
+const slope = flat(['#dcd8cb'], '#64727c', { noPlant: 1, cap: '#e4e6e3', balcony: { cols: ['#c9ccc9'], every: 4, from: 1, min: 14, to: [1, 0] } });
+/** South of the delivery yard: a white-roofed high house with solar cells round its plant, and the long low hall beside it with a raised middle. Walls: a guess. */
+const whiteTop = flat(['#dcdcd6'], '#dde3e4', { style: MODERN, noPlant: 1, cap: '#eef0ee', works: [box(5099.7, -1681, 5, 3.4, 1, 'white'), box(5090.8, -1690, 1.7, 1.4, 1.2, 'slate'), box(5110, -1689.6, 1.8, 1.4, 1.2, 'slate'), box(5128.6, -1687, 1.3, 1.6, 1, 'slate')],
+  solar: { at: [[5089.1, -1677.3, 5106.9, -1677.3, 5], [5090.3, -1681.2, 5096.7, -1681.2, 2.4], [5103.6, -1681, 5106, -1681, 2.2], [5108.3, -1678.1, 5126, -1678.1, 7.2]] } });
+const longHall = flat(['#c9c4b8'], '#72808a', { noPlant: 1, cap: '#aeb4b4', works: [box(5046.3, -1708.6, 29.6, 22.4, 3.6, 'zinc'), box(5079.6, -1699.8, 5.2, 4, 2.2, 'zinc')] });
+/** Two high houses under folded zinc, a low one between them with a garden on its roof: a pavilion, a pergola, planted beds. */
+const folded = (at, rows) => flat(['#a8968a'], '#6c7680', { style: MODERN, fresh: 1, noPlant: 1, cap: '#8b949a', works: [{ at, rows, rise: 1.3, hip: 0.5, skin: 'zinc' }] });
+const roofGarden = flat(['#a8968a'], '#a89683', { style: MODERN, noPlant: 1, cap: '#8b949a', works: [
+  { at: [5312, -1433.2, 5312, -1424.1, 5317.6, -1424.1, 5317.6, -1433.2], skin: 'zinc', walls: 3, rise: 0.6 }, box(5329, -1426.6, 3.2, 3.3, 3, 'zinc'), box(5325.5, -1421.2, 3.9, 3.1, 2.2, 'pale'),
+  box(5309.8, -1428.5, 2.2, 8.5, 0.4, 'hedge'), box(5332, -1427, 2, 9, 0.4, 'hedge'), box(5325.3, -1426.5, 2.6, 5, 0.5, 'brown'), box(5308, -1420, 5, 5, 0.4, 'hedge'), box(5313.7, -1421.8, 5, 1.6, 0.4, 'brown'), box(5319, -1419.8, 4, 4, 0.4, 'hedge'), box(5332.3, -1419, 2.2, 5, 0.4, 'hedge'),
+] });
+/** West of the wards: upper floors on a ring of terraces, and a hall with nine roof lights. */
+const upper = flat(['#c9c4b8'], '#7d7f7c', { noPlant: 1, cap: '#b9b4a8', works: [box(5014.5, -1592.5, 22.5, 10, 2.5, 'slate'), box(5014.2, -1577.5, 27.5, 15, 2.5, 'slate'), box(5014.2, -1567, 27, 5, 1.5, 'slate'), box(5014.2, -1556.5, 27.5, 15, 2.5, 'slate'), box(5014, -1546.5, 22.5, 4, 1.2, 'slate')] });
+const lights = flat(['#c9c4b8'], '#6f7b83', { noPlant: 1, cap: '#a7a8a5', works: [-1568.2, -1566, -1561.2, -1559, -1554.2, -1552, -1547.4, -1545.3, -1538.4, -1536.3].map((z) => box(5038, z, 1.9, 1.3, 0.8)) });
+/** Flats in four steps down the hill, black sheet under solar panels. */
+const steps = (...at) => flat(['#d8d2c4'], '#3f4a54', { noPlant: 1, cap: '#8d9296', solar: { at } });
+/** The long low house north of the high one: upper floors, coolers with three fans each, two fields of slats, a terrace, concrete with beds in the west. */
+const kitchen = flat(['#b9b4a8'], '#6f7b83', { noPlant: 1, cap: '#9aa0a2', works: [
+  box(5148.8, -1743.4, 8.5, 24.8, 3, 'slate'), box(5155.2, -1735.3, 4.3, 8.6, 3, 'slate'), box(5148.3, -1708.5, 8.7, 25.6, 3, 'slate'), box(5139.8, -1715.5, 5.3, 4, 1.3, 'concrete'), box(5157.6, -1748.5, 3, 17, 0.15, 'timber'),
+  box(5140.7, -1740.5, 5.6, 39, 0.1, 'drab'), box(5146, -1705.5, 21.6, 30, 0.1, 'drab'), box(5141.3, -1681.5, 13.4, 17.4, 0.1, 'tarred'), box(5138.8, -1754.5, 1.6, 9, 0.3, 'hedge'), box(5141.7, -1756, 1.6, 7, 0.3, 'hedge'), box(5138.8, -1735.5, 1.6, 5.5, 0.3, 'hedge'), box(5139, -1692, 4, 2, 0.3, 'hedge'),
+  ...[-1767.2, -1763.7].flatMap((z) => [box(5149.2, z, 6.9, 2.6, 1.4), ...[5147, 5149.1, 5151.2].flatMap((x) => disc(x, z, 0.8, 1.5, 'slate', 10))]),
+  ...[-1775.8, -1761.8].flatMap((z) => [5164.8, 5168.4].map((x) => ({ ...box(x, z, 3.4, 11.4, 1.3, 'steel'), rows: 12, fill: 0.6 }))),
+  box(5165.9, -1750.7, 7.8, 2.5, 1.5, 'pale'), box(5163.1, -1738.8, 1.5, 2, 1), box(5166.7, -1738.8, 1.5, 2, 1),
+] });
 const deck = { style: INDUSTRY, plain: 1, blind: 1, gable: '#3b3c3c', walls: ['#3b3c3c'], roof: 'flat', cap: '#a9a79f', board: 1.1, noPlant: 1, street: 1, hall: 2, bands: { col: '#a9a79f', from: 0, to: 0.4 },
   works: [box(5176.8, -1447.9, 5.3, 3.4, 3.6, 'concrete'), box(5175.8, -1349.9, 5.3, 3.2, 3.6, 'concrete'), box(5189, -1436, 0.3, 14, 1.7, 'concrete'), box(5188.8, -1387, 0.3, 66, 1.7, 'concrete')] };
 /** The deck's southern part, 100 m long: a planted roof, brown in the photo, two fields of solar panels and two stair houses. */
@@ -120,6 +159,12 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
   [5010.95, -1393.25, children], [5188.95, -1398.85, deck, DECK.high * 10, 1], [5195.7, -1299.2, deckSouth],
   // South-east of them a white-roofed one of two storeys round a yard, with its plant in the south-west, and the dark one beside it: walls of both and the height of the second are a guess
   [5133.8, -1289.9, flat(['#cfcabd'], '#cdd5d3', { noPlant: 1, works: [box(5125.6, -1276.5, 7, 9, 3, 'white')] })], [5098.4, -1295, { style: INDUSTRY, walls: ['#7d8285'], roof: 'flat', felt: '#454b54', noPlant: 1 }, 46, 1],
+  // The long low house at the wood behind the wards: its outline and eaves are the map's; what stands on it is off the photo of 2025, how high by the shadows. Its walls are a guess
+  [5153.35, -1731.55, kitchen],
+  [5235.7, -1550.3, wards], [5085.85, -1419.25, oldChildren], [5123.6, -1421.2, lowChildren], [5262.35, -1865.45, slope], [5273.65, -1852, slope], [5279.4, -1843.85, slope], [5232.6, -1874.65, slope], [5235.75, -1860.1, slope], [5006.7, -1571.8, upper], [5039.65, -1556.6, lights],
+  [5109.5, -1681.55, whiteTop], [5047.35, -1706.5, longHall], [5349.05, -1423.8, folded([5337.8, -1433.2, 5360.5, -1433.2, 5360.5, -1414.4, 5337.8, -1414.4], 2)], [5292.8, -1418.55, folded([5293.7, -1437.5, 5306.4, -1432.1, 5292.4, -1399.8, 5279.3, -1403.7], 3)], [5315.8, -1417.2, roofGarden],
+  // The bus stop's flats, four parts one below the other: seams off the photo, the two eaves in the middle a guess between those that are measured
+  [5315.05, -1466.15, steps([5312.7, -1475, 5312.7, -1455.5, 8.6])], [5315.95, -1483.0, steps([5312.8, -1476.8, 5318.0, -1487.4, 9])], [5322.25, -1494.7, steps([5318.7, -1488.8, 5324.7, -1501.1, 9])], [5330.65, -1508.9, steps([5326.1, -1502.1, 5332.6, -1515.5, 9])],
   // Behind the wards in the north, and the workshop at the western gate
   [5168, -1677.1, flat(['#b9b4a8'], '#66717a', { noPlant: 1 })], [5011.9, -1515.6, { style: INDUSTRY, walls: ['#9aa0a2'], roof: 'flat', felt: '#7b858b', noPlant: 1 }],
   // North of it a long low house with a ribbed roof, not in the map: its height and walls are a guess
