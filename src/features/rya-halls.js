@@ -1,12 +1,14 @@
 // The halls and the container yard north of the port of Rya, x -6592 to -5712, z 290 to 905 (T61): containers, five tanks and the pipes between the depots and the refineries.
 // Containers and the four great tanks are read off the city's aerial photo and survey (pipeline/port_goods.py, far_tanks.py); the pipes are traced on the photo of 2025 (CC0), their heights are a guess: docs/reference/rya.md.
 // The houses are in src/buildings/districts/rya-depots.js, the ground, lorries and trailers in src/yards/far/rya-halls.js.
+import { paint } from '../core/landmark-kit.js';
 import { STACKS } from '../landmarks/goods/rya-halls.js';
 import { TALL, WIDE, containers, floorOver, footOf, longOf } from '../landmarks/port-goods.js';
 import { TANKS } from '../landmarks/tanks/rya-halls.js';
 import { lattice, worksBeyond } from '../landmarks/works-beyond.js';
 import { COURTS } from '../yards/far/rya-halls.js';
 
+const STEEL = paint('#7b8386', 'smooth');
 const WATER_TANK = [-6141, 625, 4.9, 9.3, '#e6e8e6']; // beside the eastern hall, for its sprinklers
 
 /** Pipes over the ground, see works-beyond.js; 1.2 m up in the wood and beside the road, high where they cross one; at their ends they go into the ground. */
