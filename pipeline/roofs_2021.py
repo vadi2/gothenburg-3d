@@ -2,7 +2,8 @@
 
 Usage: python3 -I pipeline/roofs_2021.py RAW_DIR LIST.json ...   (changes "k" in the lists, one house a line; needs pillow, numpy and what western_villas.py needs. RAW_DIR: data-raw, the pictures are kept there)
 A roof keeps its colour where the photo ends across it, where a tree hides it (it would be green), and where too little of it is lit. Running it twice changes nothing.
-Then: python3 -I pipeline/mapped_places.py for lists in mapped/homes, and far_layers.py.
+Then: python3 -I pipeline/mapped_places.py for lists in mapped/homes; krokslatt_sheds.py public/data LIST.json for kristinedal.json, whose houses are in the city's own layers; and far_layers.py.
+kikas-hill.json has one colour for all, the middle of what this reads there, also in its look.
 """
 import io, json, math, pathlib, sys, time, urllib.request
 

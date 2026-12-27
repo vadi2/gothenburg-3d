@@ -5,7 +5,7 @@
  "looks": [],
  "seen": [
   [6313.5, 5158.5, {"look": "mapLogs", "h": 38}],
-  [6293, 5224.5, {"look": "mapEstate", "h": 76}],
+  [6293, 5224.5, {"look": "mapEstate", "h": 76, "gables": "V"}],
   [5300.1, 4003.5, {"rs": "gabled", "gables": "", "k": "#b09070"}],
   [5321.3, 4019.0, {"rs": "gabled", "gables": "", "k": "#b06a4e"}],
   [5291.4, 4055.4, {"rs": "gabled", "gables": "", "k": "#787070"}],
