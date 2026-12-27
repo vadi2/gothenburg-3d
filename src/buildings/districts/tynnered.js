@@ -1,5 +1,5 @@
 // Tynnered south of the Freja school, x -4500 to -4000, z 6000 to 6750: slabs and blocks round yards of the late 1960s on both sides of Skattegårdsvägen, row houses and villas between them, five houses of the 2020s
-// (public/data/far-houses.json, areas "frolunda" and "frolunda-north" of pipeline/far_houses.py). Outlines and eaves are the city's survey's, the colours of the roofs its aerial photo's of 2025.
+// (public/data/far-houses.json, areas "frolunda" and "frolunda-north" of pipeline/far_houses.py). Outlines are Overture's, moved onto the roofs of the city's survey; eaves are the survey's, the colours of the roofs its aerial photo's of 2025.
 // Walls: photos in the city's planning papers. What they say, and what is a guess: docs/reference/tynnered.md.
 import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { giveDoors } from './entrances.js';
@@ -8,12 +8,12 @@ import DOORS from './tynnered-doors.js';
 
 const WHITE = '#e6e8e4', STONE = '#b9b5aa', DARK = '#4f585c';
 
-/** Slabs of three to six storeys, their balconies on the side that faces `to`, a list of [east, north] on a bent one. */
+/** Slabs of three to six storeys, their balconies on the sides that face `to`, a list of [east, north]. */
 const slab = (wall, felt, to, more) => ({ style: LAMELLA, walls: [wall], sober: 1, lights: 0, stack: 0, grounded: 1, roof: 'hipped', felt, pasted: 1, pitch: 0.16, eaves: 0.5,
   balcony: to.map((t) => ({ cols: [WHITE], every: 2, from: 1, min: 14, to: t })), ...more });
 
 // Smyckegatan and Björkhöjdsgatan: light yellow brick, the older roofs under pale felt, the southern ones under orange tiles
-// Balconies on both long sides, as the photo shows; for the doors see tynnered-doors.js.
+// Balconies on both long sides, as the photo shows, but for the easternmost; for the doors see tynnered-doors.js.
 const WEST = [-0.87, -0.5], EAST = [0.87, 0.5], SOUTH = [0.5, -0.87], NORTH_WEST = [-0.5, 0.87];
 const honey = (to, more) => slab('#cfa564', '#d4c5ac', to, { brick: 1, foot: [0.8, STONE], ...more });
 const tiled = { felt: '#c98560', pasted: undefined, tiles: 1, pitch: 0.34 };
@@ -24,7 +24,7 @@ const turkos = (to, more) => slab('#c2a06a', '#7c868a', to, { brick: 1, foot: [0
 /** Its bent houses: where the ridge runs, metres east and north. */
 const corner = (...ridge) => ({ turn: [...ridge, 6.7], hips: 1 });
 
-// Grevegårdsvägen 1 to 40: pale walls, balconies behind glass towards the yards, red-brown roofs
+// Grevegårdsvägen 1 to 40: pale walls, balconies behind glass on the southern walls and the outer western one, on the slab in the south towards the yard; red-brown roofs
 const YARD_NORTH = [-0.36, 0.93], YARD_SOUTH = [0.36, -0.93], YARD_WEST = [-0.93, -0.36];
 const greve = (felt, more) => slab('#dfe5e6', felt, [], { glazed: 1, pasted: undefined, tiles: 1, pitch: 0.24, foot: [0.6, STONE], ...more });
 const behindGlass = (to) => ({ cols: ['#c9d8de'], every: 2, from: 1, min: 14, to });
@@ -46,7 +46,7 @@ const garage = (wall, felt, to) => ({ style: PLAIN, walls: [wall], roof: 'flat',
 const deck = { style: INDUSTRY, plain: 1, blind: 1, gable: '#6c6a66', walls: ['#6c6a66'], roof: 'flat', cap: '#b4b0a8', board: 0.9, deck: ['#8f8d89'], noPlant: 1, paved: 1, street: 1 };
 const low = (wall, felt, more) => ({ style: MODERN, walls: [wall], roof: 'flat', felt, noPlant: 1, ...more });
 
-/** Middle of each, x east and z south in metres, and its look; then its height in dm where the survey has none, and 1. */
+/** Middle of each, x east and z south in metres, and its look; then its height in dm where the survey has none or a wrong one, and 1. */
 const { LOOKS, named } = nameLooks('tynnered', [
   ...all(honey([WEST, EAST]), [[-4146.7, 6130.1], [-4097.1, 6158.3]]),
   ...all(honey([NORTH_WEST, SOUTH]), [[-4136.2, 6047.7], [-4114.2, 6086.0], [-4122.6, 6214.3]]),
@@ -60,7 +60,7 @@ const { LOOKS, named } = nameLooks('tynnered', [
     [-4217.0, 6548.6, [[-4203.3, -6589.3], [-4234.4, -6533.0], [-4194.0, -6510.6]]],
   ].map(([x, z, ridge]) => [x, z, turkos([TURKOS, NORTH], corner(...ridge))]),
   ...all(turkos([TURKOS]), [[-4083.9, 6488.4], [-4006.8, 6528.2], [-4169.4, 6535.1], [-4043.1, 6548.0], [-4128.6, 6594.6]]),
-  [-4059.7, 6594.6, turkos([LEVEL]), 90, 1], // the survey has two of its corners 5 and 11 m too low: the others stand at 34.2 m, as its twin's
+  [-4059.7, 6594.6, turkos([LEVEL]), 90, 1], // the survey has some of its corners metres too low: the others stand at 34.2 m, as its twin's
   [-4145.4, 6641.3, turkos([LEVEL])],
 
   [-4336.3, 6570.5, court([-4292.7, -6581.9], [-4355.7, -6605.5], [-4373.8, -6557.4], [-4311.0, -6533.8])],

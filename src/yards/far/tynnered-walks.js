@@ -1,5 +1,5 @@
 // The walks from the stair doors of southern Tynnered and of the hill beside it (districts/tynnered-doors.js,
-// grimmered-hill-doors.js) to the path they lead to on the aerial photo of 2025, 1.8 m wide, straight out from the door: asphalt like the path. m, x east and z south.
+// grimmered-hill-doors.js; for the other houses from the doors the game gives them, so if those move, these have to as well) to the path they lead to on the aerial photo of 2025, 1.8 m wide, straight out from the door: asphalt like the path. m, x east and z south. Then the seams between paved areas.
 export const YARDS = [
   [[[-4109.3,6177.8],[-4111.1,6178.9],[-4112,6177.3],[-4110.2,6176.2]]],
   [[[-4117.1,6164],[-4118.9,6165.1],[-4119.8,6163.5],[-4118,6162.5]]],
@@ -179,7 +179,7 @@ export const YARDS = [
   [[[-4030.7,6226.7],[-4028.4,6230.7],[-4030,6231.6],[-4032.3,6227.6]]],
   [[[-4044.7,6235.4],[-4042.7,6238.9],[-4044.2,6239.8],[-4046.2,6236.4]]],
   [[[-4058.6,6244.2],[-4057,6247.1],[-4058.5,6248],[-4060.2,6245.1]]],
-  // The seams between two paved areas that were drawn one by one: grass of a hand's width where there is none.
+  // The seams between two paved areas that were drawn one by one: strips of grass, mostly a third of a metre wide, where there is none.
   [[[-4500.1,6663.1],[-4497.6,6659.4],[-4496.3,6656.5],[-4496,6655.2],[-4496.3,6654.5],[-4498,6653.5],[-4500.1,6654.9],[-4500.1,6655.3],[-4498,6653.9],[-4496.3,6655.2],[-4497.9,6659.2],[-4500.1,6662.4]]],
   [[[-4493.5,6661.7],[-4491.7,6657.4],[-4488.4,6657.5],[-4487.6,6657.2],[-4492,6657.1],[-4493.8,6661.5],[-4500.1,6670.4],[-4500.1,6670.9]]],
   [[[-4443.3,6643.6],[-4443.3,6643.2],[-4449.8,6646.2],[-4449.7,6646.4],[-4447.2,6645.4]]],
