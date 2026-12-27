@@ -28,10 +28,10 @@ export const PLAY = [
 
 /** The allotments, (-4883, 5611): rows of plots, each the middle of its western and of its eastern end, two rows between one lane of grass and the next. */
 export const PLOTS = [
-  [[-4912.3, 5594.1], [-4881.2, 5577.2]], [[-4906.1, 5599.8], [-4876.8, 5583.8]],
-  [[-4905.2, 5608.9], [-4872.3, 5591]], [[-4897.2, 5613.6], [-4867.9, 5597.7]],
-  [[-4896.3, 5622.4], [-4862.6, 5604]], [[-4893.7, 5630], [-4859, 5611.2]],
-  [[-4887.4, 5636], [-4859, 5620.6]], [[-4881.2, 5641.7], [-4860.8, 5630.6]],
+  [[-4911.4, 5595.3], [-4893.8, 5584.2]], [[-4903.9, 5599.5], [-4878, 5584.5]],
+  [[-4905.2, 5608.9], [-4873.4, 5591.6]], [[-4897.2, 5613.6], [-4868.8, 5598.2]],
+  [[-4896.3, 5622.4], [-4864.7, 5605.2]], [[-4893.7, 5630], [-4859.9, 5611.7]],
+  [[-4887.4, 5636], [-4861.3, 5621.8]], [[-4881.2, 5641.7], [-4860.8, 5630.6]],
 ];
 
 /** A flat roof on posts: its middle, long, wide, how high its underside is, how thick, turned by, colour; and how many posts on either side, and how far in from the edges they stand. */
