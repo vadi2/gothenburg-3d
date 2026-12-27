@@ -37,6 +37,8 @@ AREAS = {
     # T52
     "guldheden": (["Guldheden"], None),
     "norra-guldheden": (["Norra Guldheden"], None),
+    # T68: Kålltorp, and its neighbours by the hospital park
+    "kalltorp": (["Kålltorp"], None), "kalltorp-east": ([None], (3910, -1100, 4169, -560)),
 }
 QUAY = 2.0   # m above the sea that is y = 0 in the game, as in build_terrain.py
 LEAST = 0.5  # m that a house has to stand too low
