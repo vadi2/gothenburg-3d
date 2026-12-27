@@ -20,7 +20,8 @@ from pack import write_layer
 from roof_colours import middle_m
 
 DATA = HERE.parent / "public/data"
-LEAST, MOST, ALIKE, GAIN = 0.7, 3, 0.9, 0.03  # m, m; how much of the house and the roof of the survey must be the same afterwards, and how much more than before (1: all)
+LEAST, MOST, ALIKE, GAIN = 0.7, 3, 0.85, 0.03  # m, m; how much of the house and the roof of the survey must be the same afterwards, and how much more than before (1: all)
+STAY = [(-3490, 3909), (-3779, 3931), (-4153, 3769)]  # x, z in these houses: the roof of the survey is of another shape, and in the photo of 2025 they stand right as they are
 TOUCH = 0.3  # m between two houses of one row
 
 
@@ -71,7 +72,7 @@ def main(raw):
     moves = {}
     for row in rows(shapes):
         whole = shapely.union_all(shapes[row]).buffer(0)
-        if not mine.contains(whole):
+        if not mine.contains(whole) or any(whole.contains(shapely.Point(x, -z)) for x, z in STAY):
             continue
         under = [r for r in roofs[over.query(whole, "intersects")] if r.intersection(whole).area > 0.3 * min(r.area, whole.area)]
         if not under:
