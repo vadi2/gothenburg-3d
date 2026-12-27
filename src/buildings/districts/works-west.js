@@ -62,7 +62,7 @@ const { LOOKS, named } = nameLooks('worksWest', [
   ...all(gabled(PALE, '#555b60', 0.12, EAST), [[-5037.3, 89], [-5037.5, 107.2], [-5037.5, 125.2], [-5037.5, 143.3], [-5037.5, 161.6], [-5037.5, 179.6], [-5037.5, 197.5]]),
   [-5033, 212.7, gabled(BRICK, '#50585e', 0.35, EAST, 'hipped')],
   [-5070.2, 212.9, blind(PALE, '#66747c')],
-  [-5865.8, 120.5, gabled(WHITE, '#e2e5e1', 0.15, [0.36, -0.93])], // a white hall of sheet on the works' western ground
+  [-5865.8, 120.5, gabled(WHITE, '#e2e5e1', 0.15, [0.36, 0.93])], // a white hall of sheet on the works' western ground
   [-5766.1, 23.9, hall(PALE, '#7f858b')], // the shop with its car park west of the gravel
   [-5780.7, 13.1, blind(PALE, '#7f858b')],
   [-5422.5, -19.9, gabled(PALE, '#a3a9ab', 0.12, [0.85, -0.52])], // the workshop on the gravel

@@ -60,7 +60,7 @@ Read off the city's aerial photo of 2025; outlines from Overture Maps, heights f
 ## The western end, x -5005 to -4500, z -1000 to 300
 
 403 houses since 26 December (`pipeline/biskopsgarden-west.json`, `src/buildings/districts/biskopsgarden-west.js`): outlines of the city's survey, heights measured in its base map, roofs in the colour
-of the aerial photo of 2025. West of x -5008 the ground of the game ends; there the plain boxes are still drawn.
+of the aerial photo of 2025. West of x -5008 the ground of the game ends; what stands there is under "The works west of those".
 
 Walls and balconies were read off the photos and texts of two reports, used only to look at: "PM Kulturmiljö Biskopsgården" (Göteborgs Stad, 2020) and "Kulturkonsekvensanalys Biskopsgården"
 (Göteborgs stadsmuseum, 2019).
