@@ -83,3 +83,5 @@ climbing frames at 175,1629 and 217,1692. Paths of the map cross the big playgro
 **Since 27 December:** three more places of asphalt that the game had as worn grass: the yard between the two long bent houses (205,1490), the lane behind the eastern one, and the ground along the large block by
 Aschebergsgatan (365,1590). And the court of the block by the pond (320,2050): lawn right to its southern end, a walk of asphalt along the walls, the playground a patch of sand (`pipeline/johanneberg_ground.py`).
 How wide the walk is in the south is a guess: in the photo it lies in the shade of the house.
+Later that day: the drive between the three highest slabs (-35,1597), 7 to 10 m wide, with a paved court at each door between the planted islands; the play yard of pale sand beside them (12,1562);
+the drive round the octagonal house (345,2131), 6 m wide, and the paving from the court's eastern corner to its shelter; and the parking yard behind the block at 325,1230.
