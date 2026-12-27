@@ -100,9 +100,9 @@ const HOUSES = [
   [-1818.6, 4463.9, 'southOffice'], [-1829.6, 4445.2, 'southOfficeWest'], [-2187, 4308.1, 'southSchool'], [-3023.4, 4203.9, 'southSports'],
 ];
 
-// The curved house has sheet of three colours: grey on its eastern slope down to the second bend, reddish on the southern hip, brown on the rest (aerial photo of 2025).
+// The curved house has sheet of three colours: grey on its eastern slope down to the second bend, reddish on the southern hip, brown on the rest; no chimneys (aerial photo of 2025).
 const CURVE_SHEETS = [
-  { kind: 'slope', at: [-2308.5, 4143.5, -2294.5, 4174.3], col: '#6f7980' },
+  { kind: 'slope', at: [-2294.5, 4174.3], end: [-2297, 4186, -2287, 4181.5], col: '#6f7980' },
   { kind: 'slope', at: [-2287.4, 4231], col: '#7a544a' },
 ];
 

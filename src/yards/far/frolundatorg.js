@@ -55,10 +55,11 @@ const PLATFORMS = [0.33, 0.23, 0, 0, 0, 0, 0].map((from, i) => {
   const at = (f) => [-3458.5 + i * 10 + f * (27.4 - i * 0.9), 6158.8 - f * 30];
   return [at(from), at(1)];
 });
-const beside = (line, d) => { const [[a, b], [c, e]] = line, l = Math.hypot(c - a, e - b), x = ((b - e) / l) * d, z = ((c - a) / l) * d; return line.map(([u, v]) => [u + x, v + z]); };
-
 /** The edges of the platforms, light. */
-export const LINES = PLATFORMS.flatMap((line) => [-1.7, 1.7].map((d) => ['#d9d4c8', way(0.3, beside(line, d))]));
+export const LINES = PLATFORMS.flatMap((line) => {
+  const [a, b, c, d] = way(3.4, line); // up one side, back down the other
+  return [[d, c], [a, b]].map((edge) => ['#d9d4c8', way(0.3, edge)]);
+});
 
 /** Slabs along the shops and on the squares. */
 export const PAVED = [
@@ -94,7 +95,7 @@ const SETTS = '#857973', LAWN = '#56663a';
 /** Play yards and what else is neither asphalt nor lawn. */
 export const COURTS = [
   ...LARGE.map(([x0, z0, x1, z1]) => [SETTS, [[x0 - 1.4, z0 - 2.8], [x1 + 1.4, z1 - 2.8], [x1 + 1.4, z1 + 2.8], [x0 - 1.4, z0 + 2.8]]]), // the bays are laid with setts
-  [LAWN, [[-3368, 6178.4], [-3358, 6178.4], [-3358, 6182], [-3368, 6182]]],
+  [LAWN, [[-3367, 6178.4], [-3358, 6178.4], [-3358, 6182], [-3367, 6182]]],
   [SLABS, [[-3319.7, 6045], [-3310, 6030], [-3296.7, 6024.2], [-3285, 6025.8], [-3285, 6041.7], [-3295, 6056.7], [-3311.7, 6060], [-3318.3, 6055]]],
   [SAND, disc(-3476.7, 6045, 5)],
   [RED, [[-3434.2, 6058.3], [-3418.3, 6055], [-3415, 6071.7], [-3431.7, 6073.3]]],
