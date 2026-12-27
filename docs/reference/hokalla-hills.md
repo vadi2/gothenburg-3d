@@ -10,7 +10,7 @@ The hospital of 1872 stood here, by Victor von Gegerfelt; it got new wards in th
 - **The half-moon** (-875,-4902): six floors of flats of 2010, on the place of the ward "Kristiansborg", white under dark felt, round a lawn. Its car park lies behind it, between three garages.
 - **Three white slabs** (-825,-4810; -750,-4818; -683,-4816), five and four floors, balconies to the west.
 - **Two pairs of flats under low hipped roofs:** (-692,-4730; -639,-4746), of about 2005, and (-875,-4641; -843,-4623), of 2008. On the aerial photo of 2025 light strips stand before the walls of the first pair, to the north, east and west: we read them as glazed balconies, one above the other. No photo from the ground confirms it.
-- **A school** in three wards of the 1960s with a glass passage before them (-826 to -772,-4706).
+- **A school** in three wards of the 1960s with a glass passage before them (-826 to -772,-4706). Between the wards and round them lie builders' goods on sand and earth, and a yard for waste with red and blue open containers (-742,-4682), before the workshop: `src/yards/far/hokalla-hall-yards.js`.
 - **A ward that stands alone** (-794,-4610), of the early 1960s: smooth white plaster on a light grey storey, three floors that fall to two up the slope.
 - **The boiler house** of 1956 (-641,-4674): two halves of red brick, whose roofs fall away from each other.
 - **The staff house** (-781,-4881), yellow plaster, a steep dark roof.
