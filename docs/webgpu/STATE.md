@@ -108,7 +108,9 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   stood at the origin for up to 7 pictures (drawn by three.js only), nothing else but a far tower's parts, 0.2 m.
 - **After that:** those copies stand right at once; the shore of a puddle has no edge any more (`coated` and `around` in `finish.wgsl` were yes or no); crowns within 25 m have 2,400 clumps for the rays, and every tree
   shape stays loaded; street lamps are stronger between sunset and night (`sky.lit`): under a lamp at Avenyn, 21:15, here 161, 144, 126 (before 141, 125, 111).
-  Weak at 21:15 on the Tuxedo, before that: the ground under a lamp 116, 102, 92, with three.js 153, 123, 100; lit windows on the left of Avenyn are hard to tell from those that mirror the sky.
+- **6727a786e on the Tuxedo** (two rides, Standard, card at 120 W): 80.4 and 80.2 pictures/s, slowest 1 % 27.8 and 28.1, card 8.6 and 8.7 ms, rays 6.5 and 6.6, the page's drawing 7.0 and 7.1: the finer crowns cost nothing. Of 3,303 pictures
+  no mesh was ever in the wrong place. Puddles right; 21:15 under a lamp 136, 119, 103 (three.js 153, 123, 100). Weak at 21:15: crowns beside lamps are brighter than with three.js (53, 57, 25 against 34, 36, 22), and windows on the
+  left of Avenyn that mirror the sky look lit too.
 
 ## In work
 The owner lets this session go to 98 % of the weekly limit (27 December). The page's own drawing further: only what has changed looked at in every picture, as with the materials (`STILL`, `LOOK`). After that the light from all round, still two thirds of the rays; then memory.
@@ -122,7 +124,7 @@ card and in the rays' city, for which every feature that reads them again must b
 Load time: `main` of 27 December takes twice as long as that of 26 December, here 179 s with three.js and 194 s with this renderer (92 to 97 s before): not this renderer's doing. On the Tuxedo 101 to 108 s, three.js 115 s, 44 s before the merge.
 
 ## Waits for a measurement on the Tuxedo
-The puddles' shores and the trees in them, 21:15, one ride in Standard and the check of all matrices. Still to do: all of it at 175 W, when the owner has the laptop back in its full-power profile.
+Still to do: all of it at 175 W, when the owner has the laptop back in its full-power profile.
 
 ## Ideas taken from the Vancouver game (`vancouver.md`; ideas only, no text)
 Light from bounces kept in the world, in cells that remember where their rays hit, so that relighting needs no ray. Lamps: an exact sum without shadows times a traced, smoothed share.
