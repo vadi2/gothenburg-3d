@@ -20,6 +20,18 @@ export const SURFACES = {
   deck: { level: 0.44, cutoff: 1500 },
 };
 
+/** A foot on each of them. thud: [Hz, s] of the weight coming down; tap: [Hz, share] of the heel on something hard;
+ *  scuff: [from Hz, to Hz, s, share] of the sole; grains: how many little stones it moves. */
+const SOLES = {
+  asphalt: { level: 0.5, thud: [105, 0.014], tap: [1100, 0.1], scuff: [250, 1800, 0.03, 0.5] },
+  paving: { level: 0.5, thud: [120, 0.013], tap: [1400, 0.16], scuff: [250, 2000, 0.026, 0.4] },
+  sett: { level: 0.52, thud: [130, 0.012], tap: [1700, 0.2], scuff: [300, 2300, 0.028, 0.45] },
+  gravel: { level: 0.5, thud: [90, 0.014], tap: [0, 0], scuff: [500, 3500, 0.05, 0.3], grains: 40 },
+  grass: { level: 0.36, thud: [75, 0.018], tap: [0, 0], scuff: [300, 2200, 0.06, 0.45] },
+  deck: { level: 0.55, thud: [148, 0.04], tap: [620, 0.16], scuff: [200, 1300, 0.024, 0.25] },
+};
+const TAKES = 5, TAKE = 0.32; // different steps per surface, s each
+
 export function createSynth(ac, random = Math.random) {
   let rate = ac.sampleRate; // of the buffer being filled; see buffer()
   const rand = (a, b) => a + random() * (b - a);
@@ -140,11 +152,11 @@ export function createSynth(ac, random = Math.random) {
     chain(o, g, out);
     o.start(t); o.stop(t + len + 0.01);
   }
-  function play(buf, { at = ac.currentTime, level, speed = 1, out = master }) {
+  function play(buf, { at = ac.currentTime, level, speed = 1, out = master, from = 0, long = buf.duration }) {
     const s = ac.createBufferSource();
     s.buffer = buf; s.playbackRate.value = speed;
     chain(s, gainNode(level), out);
-    s.start(at);
+    s.start(at, from, long);
   }
 
   // ---------- Wind in the ears: a low rumble and a rush that opens up with speed
@@ -297,6 +309,24 @@ export function createSynth(ac, random = Math.random) {
     strike(d, 0, 0.35, 640, 0.012); strike(d, 0, 0.16, 1490, 0.009); strike(d, 0, 0.4, 150, 0.018);
     fadeTail(d);
   }));
+  // ---------- Feet: first the heel, then the rest of the sole
+  const soles = (name) => once(`step:${name}`, () => buffer(TAKES * TAKE, 1, (d) => {
+    const { thud: [low, dull], tap: [high, hard], scuff: [from, to, long, share], grains = 0 } = SOLES[name], hiss = new Float32Array(d.length);
+    whiten(hiss); band(hiss, from, to); normalise(hiss, 0.3);
+    for (let k = 0; k < TAKES; k++) {
+      const start = k * TAKE + 0.002;
+      for (const [at, amp] of [[start, 1], [start + rand(0.075, 0.1), rand(0.4, 0.6)]]) {
+        strike(d, at, 0.5 * amp, low * rand(0.92, 1.08), dull);
+        if (hard) strike(d, at, hard * amp, high * rand(0.9, 1.1), 0.003);
+        for (let i = 0, j = Math.floor(at * rate), n = Math.floor(long * 3 * rate); i < n; i++) d[j + i] += hiss[j + i] * share * amp * Math.min(1, i / rate / 0.004) * Math.exp(-i / rate / long) * (1 - i / n);
+      }
+      for (let n = 0; n < grains; n++) strike(d, start + 0.2 * random() ** 1.3, 0.04 + 0.3 * random() ** 3, rand(900, 3200), rand(0.0008, 0.0025));
+      fadeTail(d.subarray(Math.floor(k * TAKE * rate), Math.floor((k + 1) * TAKE * rate)));
+    }
+    normalise(d);
+  }, HALF));
+  const feet = [-0.1, 0.1].map((side) => { const p = panner(side); p.connect(master); return p; });
+  let foot = 0;
   function fadeTail(d) {
     const n = Math.floor(d.length * 0.25);
     for (let i = 0; i < n; i++) d[d.length - 1 - i] *= i / n;
@@ -395,7 +425,7 @@ export function createSynth(ac, random = Math.random) {
     /** Calculate one more sound ahead of time, so that none has to be made in the middle of a ride. False when done. */
     prepare() {
       const next = [...Object.keys(SURFACES).map((n) => [`tyre:${n}`, () => texture(n)]), ['echo', echo], ['lapping', lapping], ['knock', knock],
-        ['rattle', rattle], ['clink', clink], ['click', click], ['putt', putt]].find(([key]) => !cache[key]);
+        ['rattle', rattle], ['clink', clink], ['click', click], ['putt', putt], ...Object.keys(SOLES).map((n) => [`step:${n}`, () => soles(n)])].find(([key]) => !cache[key]);
       next?.[1]();
       return !!next;
     },
@@ -455,6 +485,10 @@ export function createSynth(ac, random = Math.random) {
       }
     },
 
+    /** The next foot comes down. surface: a key of SURFACES; force: 1 at a walk. */
+    step(surface, force = 1) {
+      play(soles(surface), { level: SOLES[surface].level * force * rand(0.8, 1.1), speed: rand(0.94, 1.07), out: feet[foot ^= 1], from: Math.floor(rand(0, TAKES)) * TAKE, long: TAKE });
+    },
     /** One freewheel click. */
     tick(at, level = 1) { play(click(), { at, level: rand(0.1, 0.15) * level, speed: rand(0.95, 1.05) }); },
 

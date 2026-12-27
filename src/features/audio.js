@@ -1,5 +1,5 @@
 // Procedural sound (no samples) that follows the bike and the place: wind, tyres on different surfaces, freewheel,
-// brakes, kerbs, tram rails and collisions; traffic hum, leaves and birds in parks, water, gulls, passing trams.
+// brakes, kerbs, tram rails and collisions; footsteps on the same surfaces for who walks; traffic hum, leaves and birds in parks, water, gulls, passing trams.
 //
 // Browsers only allow audio after a user gesture, so nothing is created or indexed until the first key/tap.
 // V or the word at the bottom right toggles sound, the slider sets the volume; both choices are remembered.
@@ -138,7 +138,7 @@ export default {
       return { pan: pan * 0.8, gain: 1 / (1 + dist / falloff), dist };
     }
 
-    const played = { ticks: 0, gulls: 0, birds: 0, bells: 0, bumps: 0, kerbs: 0, rails: 0, scrapes: 0 }; // for tests
+    const played = { ticks: 0, gulls: 0, birds: 0, bells: 0, bumps: 0, kerbs: 0, rails: 0, scrapes: 0, steps: 0 }; // for tests
     let externalBells = false, lastBell = -Infinity, nextFarBell = 0;
     function gull(x, z) {
       if (!audible()) return;
@@ -164,7 +164,7 @@ export default {
     };
 
     // ---------- Per frame
-    const last = { speed: 0, bumps: 0, sharp: false, distance: 0, x: 0, z: 0, riding: false };
+    const last = { speed: 0, bumps: 0, sharp: false, distance: 0, x: 0, z: 0, riding: false, walked: 0 };
     let nextTick = 0, brakeOn = false, kerbAt = 0, railAt = 0, scrapeAt = 0, hitAt = 0;
     let prepared = false, fastIn = 0, slowIn = 0, gust = 1, gullIn = rand(4, 9), bellIn = rand(8, 20), birdIn = rand(3, 8);
     let around = { hum: 0, humPan: 0, green: 0, shore: null };
@@ -177,6 +177,7 @@ export default {
       if (pedals) ride(dt, now);
       else if (last.riding) { synth.setTyres(state.surface ?? 'asphalt', 0); synth.setBrake(0, 0); synth.setMotor(state.motor = 0, 0); brakeOn = false; }
       last.riding = pedals;
+      if (riding && !pedals) stroll(dt);
 
       if ((fastIn -= dt) <= 0) {
         fastIn = 0.08;
@@ -245,6 +246,19 @@ export default {
       state.surface = ground.surface; state.kerbed = ground.kerbed;
       synth.setTyres(ground.surface, v, ctx.sky?.rain ?? 0);
       Object.assign(last, { speed, bumps: p.bumps, sharp, distance: p.distance, x, z });
+    }
+
+    /** A foot comes down every metre or so, further apart when one walks faster. */
+    let stride = 0; // share of the next step
+    function stroll(dt) {
+      const p = ctx.player, d = p.distance - last.walked, v = d / dt;
+      last.walked = p.distance;
+      if (d < 0 || v > 10) return; // just landed, or off the bike
+      if (v < 0.1) { stride = 0.6; return; } // from standing the first foot comes down soon
+      if ((stride += d / (0.5 + 0.23 * v)) < 1) return;
+      stride %= 1;
+      state.surface = city.surface(p.position.x, p.position.z, 1).surface; // asked anew: a step belongs to the ground it falls on
+      synth.step(state.surface, 0.7 + 0.14 * v); played.steps++;
     }
 
     function randomCalls(dt) {
