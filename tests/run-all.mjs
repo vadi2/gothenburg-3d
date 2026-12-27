@@ -1,12 +1,12 @@
 // Runs every test in this folder, three at a time, and fails if one fails. New tests/*.mjs files are picked up by
 // themselves: exit 0 is a pass, results go to the folder given as the first argument. One that takes long, or more than 1 GB, says so at its top (GUESS below).
-// Usage: node tests/run-all.mjs [outDir] [--jobs=3] [--only=smoke,city] [--half=1] [--all] [--slow] [--changed]
-// Without --only and --half: every test on the last commit, which it builds in a folder of its own, so you can go on working. One half after the
+// Usage: node tests/run-all.mjs [outDir] [--jobs=3] [--only=smoke,city] [--machine=1] [--all] [--slow] [--changed]
+// Without --only and --machine: every test on the last commit, which it builds in a folder of its own, so you can go on working. One half after the
 // other, because all at once is too much for 16 GB. Ends with one line that says what was tested and how it went.
 // Did all tests pass here on an earlier commit, and has only main been merged in since? Then a short run is enough (lib/short-run.mjs says when,
 // and which tests): on main all of them run again. --all runs them all the same.
-// --half=1 and --half=2 together run every test once: CI does both at the same time, on two machines. With --half, --only or --slow, build first (npm run build).
-// A few tests failed? Each runs once more, alone, when the others are done (lib/second-chance.mjs says which). If it passes, that counts, and it is named at the end as unstable. (Not with --slow, nor by hand with --only or --half.)
+// --machine=1, 2 and 3 together run every test once: CI does all three at the same time, on three machines. With --machine, --only or --slow, build first (npm run build).
+// A few tests failed? Each runs once more, alone, when the others are done (lib/second-chance.mjs says which). If it passes, that counts, and it is named at the end as unstable. (Not with --slow, nor by hand with --only or --machine.)
 // --slow: the tests that open the game themselves, with a browser as slow as GitHub's worst (lib/slow-machine.mjs). slow-tests.yml does this every night, so no pull request waits for it.
 // --changed: the tests that the last commit adds or changes against its first parent, if they take less than FEW seconds together. For a pull request on GitHub (ci.yml, a trial: issue 2014).
 import { execFileSync, spawn } from 'node:child_process';
@@ -49,10 +49,10 @@ const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('='
 const out = resolve(args.find((a) => !a.startsWith('--')) || 'test-results');
 const jobs = Number(option('jobs') ?? 3); // more would slow down software rendering until tests time out
 if (!Number.isInteger(jobs) || jobs < 1) { console.error('--jobs is a whole number from 1'); process.exit(1); }
-const only = option('only')?.split(','), half = option('half'), slow = args.includes('--slow'), changed = args.includes('--changed');
-if (half && !['1', '2'].includes(half)) { console.error('--half is 1 or 2'); process.exit(1); }
+const only = option('only')?.split(','), machine = option('machine'), slow = args.includes('--slow'), changed = args.includes('--changed');
+if (machine && !['1', '2', '3'].includes(machine)) { console.error('--machine is 1, 2 or 3'); process.exit(1); }
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim();
-const full = !half && !only && !slow && !changed, repo = gitIn(process.cwd());
+const full = !machine && !only && !slow && !changed, repo = gitIn(process.cwd());
 let commit, main, passes = [], passesFile; // the full passes on this machine
 if (full) {
   if (git('status', '--porcelain')) { console.error('Commit first: a full run tests the last commit. For what is not committed yet: npm run build, then --only=...'); process.exit(1); }
@@ -86,11 +86,12 @@ const needs = new Map(readdirSync('tests').filter((f) => f.endsWith('.mjs') && f
 }));
 const seconds = (t) => needs.get(t).s;
 const memory = (t) => needs.get(t).gb ?? (says(/playwright|-page\.mjs/)(t) ? LITTLE : WITHOUT_BROWSER);
-// So that both halves take about as long. What counts are the tests of 6 GB and more, for they run one after another: those on a shared city are in the first
-// half, except the three longest, and of the others smoke. The second has loading and cinematic, and a shared city for its three.
-const inFirst = (t) => (SHARE.includes(t) ? !['bike-share-docks', 'histories-city', 'city-sense'].includes(t) : ['smoke', 'map', 'houses-drawn'].includes(t));
+// So that the three machines of CI take about as long. What counts are the tests of 6 GB and more, for they run one after another: those on a shared city are on the first
+// two, each with a city of its own, and the third has those that load one themselves: loading, smoke and cinematic. The others fill the first two up, and what is not named here is on the third.
+const SECOND = ['bike-share-docks', 'city-sense', 'cyclists', 'queues', 'live-card', 'ride-feel', 'lamp-programs', 'wet-streets'];
+const machineOf = (t) => (SECOND.includes(t) ? '2' : SHARE.includes(t) || ['map', 'houses-drawn'].includes(t) ? '1' : '3');
 let tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4))
-  .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)) && (!half || (half === '1') === inFirst(t)) && (!slow || only || (!SHARE.includes(t) && says(/\.launch\(|quality-page\.mjs/)(t))));
+  .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)) && (!machine || machineOf(t) === machine) && (!slow || only || (!SHARE.includes(t) && says(/\.launch\(|quality-page\.mjs/)(t))));
 if (changed) {
   const { ok, lines } = repo('diff', '--name-only', '--no-renames', '--diff-filter=AM', 'HEAD^1', 'HEAD', '--', 'tests/');
   if (!ok) { console.error('--changed needs the commit before the last one, too: a checkout with fetch-depth 2'); process.exit(1); }
@@ -243,16 +244,15 @@ if (changed) {
     process.exit(bad.length ? 1 : 0);
   }, STOP * 1000);
 }
-// One shared page is enough for the second half: only three tests use it there.
-await runAll(tests, half === '2' ? 1 : 2);
+await runAll(tests, 2);
 // If Linux killed a program for lack of memory while a test ran, its failure says nothing certain about the game: once more, with the machine to itself, and that counts.
 for (const next of again) results.push({ ...await run(next), again: 'alone after the memory ran out' });
 // What this branch changes; main is no branch. Not for a run by hand of a few tests: who repairs one wants to see it fail.
 const unstable = [], ci = process.env.GITHUB_ACTIONS, onMain = process.env.GITHUB_REF === 'refs/heads/main';
 const changes = full ? repo('diff', '--name-only', `${main}...${commit}`) : ci && !onMain ? repo('diff', '--name-only', 'HEAD^1', 'HEAD') : { ok: ci && !slow, lines: [] };
 for (const first of secondChance(results, changes.ok ? changes.lines : null)) {
-  // The machine is GitHub's for 50 minutes, with building before and after: if they run out, all that this run knows is lost.
-  const longest = Math.min(LIMIT, (2 * first.seconds + 180) * 1000), left = ci ? 43 * 60_000 - (Date.now() - t0) : LIMIT;
+  // The machine is GitHub's for 75 minutes (ci.yml), with building before and after: if they run out, all that this run knows is lost.
+  const longest = Math.min(LIMIT, (2 * first.seconds + 180) * 1000), left = ci ? 65 * 60_000 - (Date.now() - t0) : LIMIT;
   if (longest > left) { console.log(`\nNo time left to run ${first.name} again.`); continue; }
   const second = { ...await run(first, null, '-again', Math.min(LIMIT, left)), again: 'alone, after it had failed' };
   results[results.indexOf(first)] = second;
@@ -267,7 +267,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
 // A test without a result, or with one for only some of its parts, has not passed.
 const passed = tests.filter((t) => results.filter((r) => r.test === t && r.ok).length === (PARTS[t] ?? 1)), failed = tests.filter((t) => !passed.includes(t));
 // Read by the workflow's report jobs.
-if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed${half ? `_${half}` : ''}=${passed.join(' ')}\nunstable${half ? `_${half}` : ''}=${unstable.join(' | ')}\nfailed=${results.filter((r) => !r.ok).map((r) => `${r.name}: ${r.why}`).join(' | ')}\n`);
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed${machine ? `_${machine}` : ''}=${passed.join(' ')}\nunstable${machine ? `_${machine}` : ''}=${unstable.join(' | ')}\nfailed=${results.filter((r) => !r.ok).map((r) => `${r.name}: ${r.why}`).join(' | ')}\n`);
 if (process.env.GITHUB_ACTIONS) for (const r of results.filter((x) => !x.ok)) console.log(`::error title=Test ${r.name} failed::${r.why}`);
 if (unstable.length) console.log(`\nUnstable: failed, and passed when they ran again alone. Something in them depends on luck or on how fast the machine is:\n  ${unstable.join('\n  ')}`);
 if (least >= 0) console.log(`Least memory free: ${least.toFixed(1)} GB`);
