@@ -17,7 +17,7 @@ const FRONT = [{ from: 0, upto: 0.42, ...BOARDS }, { from: 0.58, upto: 1, ...BOA
 const STREET = [{ from: 0, upto: 1, bands: 1, every: 3.5, gap: 0.85, frame: FRAME, low: 1 }];
 const REACH = 28; // m from a wall to the middle of its own yard at most; the next yard, behind another wing, is 33 m away and more
 /** A block round the yards with these `corners`, under a low roof of tiles in this colour. */
-const block = (felt, corners) => {
+export const block = (felt, corners) => {
   const yards = corners.flatMap((c) => yard(...c));
   return { style: LAMELLA, walls: BRICK, brick: 1, plain: 1, grounded: 1, sober: 1, roof: 'hipped', tiles: 1, pitch: 0.3, felt,
     dress: { fronts: [{ yards, reach: REACH, min: 9, every: 23, parts: FRONT }, { yards, reach: REACH, away: 1, min: 14, parts: STREET }] } };

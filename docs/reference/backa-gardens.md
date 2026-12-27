@@ -8,6 +8,6 @@ Seen from above only, on the city's aerial photos of 2017 to 2025 (CC0). T72.
 - Rock comes through the lawns behind the houses in the north-west (30 to 50, -5070), bare or with moss.
 
 **In the game:** hedges from the survey (`pipeline/far_hedges.py`), drives and patios off the photos (`pipeline/far_paving.py`), both by the boxes in `pipeline/far/backa-gardens.json` and `backa-north-gardens.json`. The houses are those of `far_houses.py`, and south of z -3557 of `beyond_edge.py`.
-**A guess:** asphalt or slabs, from the tone and the size; the one colour of all slabs. Boards are slabs too.
+**A guess:** asphalt or slabs, from the tone and the size. Boards are slabs too. Each piece has its own tone, off the photo beside the others of the place ("slabs": "photo").
 **Not in the game:** walls and steps, sheds the survey lacks, pools, what stands on the patios.
 **The streets they stop at** are those of T45's branch `claude/t45-backa-selma` (its `outskirts.bin` of 26 December), which was not on `main` then: north of z -4600 `main` had hardly a street. Once it is, run `far_hedges.py` and `far_paving.py` for both places again and look what changed. On a tree without those streets `far_paving.py` takes them for yards: don't.
