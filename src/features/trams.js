@@ -10,6 +10,7 @@
 //   ctx.trams.list            [{ x, z, y, speed, state: 'run' | 'dwell' | 'away', cars, line, way }]
 //                             line: { n, box, ink, ways: [{ to }, { to }] }, of public/data/tram-lines.json; way: 0 or 1, it goes to line.ways[way].to
 //   ctx.trams.lines           all lines, as above
+//   ctx.trams.platforms       [[x, y, letter]]: where trams stop, decimetres, y to the north
 //   ctx.trams.rounds          the way of each line: [{ n, len, steps }], see trams/lines.js
 //   ctx.trams.onBell(fn)      fn({ x, z, reason: 'depart' | 'warning', tram }) - the bell hook
 //                             (nearby bells also ring through ctx.audio.tramBell when the audio feature is there)
@@ -25,7 +26,7 @@ import { bodyGeometry, dress } from './people-body.js';
 import { createBoarding } from './trams/boarding.js';
 import { ADVERTS, advertTexture } from './trams/adverts.js';
 import { farTracks, tramsBeyond } from './trams/beyond.js';
-import { rounds as roundsOf } from './trams/lines.js';
+import { rounds as roundsOf, wayAt } from './trams/lines.js';
 import { RAILS } from './beyond-rails.js';
 import { CAST_LIGHT, HANDED_OVER, HANDOVER, isRaised, lightFromAbove } from '../core/ground-light.js';
 
@@ -53,7 +54,7 @@ export default {
   order: 45,
   async init(ctx) {
     const { THREE } = ctx;
-    const [{ segments }, meta, { lines }] = await Promise.all([ctx.load('roads'), ctx.load('meta'), ctx.load('tram-lines').catch((e) => { console.warn(`trams: no lines, so no trams (${e.message})`); return { lines: [] }; })]); // the tracks, the platforms and the lights at the stops do without
+    const [{ segments }, meta, { lines, platforms = [] }] = await Promise.all([ctx.load('roads'), ctx.load('meta'), ctx.load('tram-lines').catch((e) => { console.warn(`trams: no lines, so no trams (${e.message})`); return { lines: [] }; })]); // the tracks, the platforms and the lights at the stops do without
     const net = buildNetwork(segments, meta.extent_m, tramsBeyond(await farTracks(ctx), meta.extent_m, RAILS));
     const rand = rng(1879); // the year Gothenburg's first tram ran
     const bellFns = [];
@@ -167,7 +168,7 @@ export default {
     const staticBlockedAt = ctx.blockedAt;
     ctx.blockedAt = (x, z) => staticBlockedAt(x, z) || (ctx.mode === 'ride' && !ctx.placing && carAt(x, z, 0, ctx.player.position.y)) || null;
 
-    ctx.trams = { list: trams, at: carAt, onBell(fn) { bellFns.push(fn); }, network: net, lines, rounds, lost };
+    ctx.trams = { list: trams, at: carAt, onBell(fn) { bellFns.push(fn); }, network: net, lines, platforms, rounds, lost };
     ctx.stats.trams = trams.length;
     ctx.stats.tramTrackKm = Math.round(net.edges.reduce((a, e) => a + e.len, 0) / 1000);
     ctx.stats.tramStops = net.stopCount;
@@ -431,8 +432,7 @@ export default {
       const { steps } = t.round;
       let i = 0, s = t.s;
       while (i < t.path.length - 1 && s > t.path[i].len) s -= t.path[i++].len;
-      const step = steps[(t.first + i) % steps.length];
-      t.way = step.turn !== undefined && s > step.turn - 1 ? 1 - step.way : step.way;
+      t.way = wayAt(steps[(t.first + i) % steps.length], s);
     }
 
     /** Puts a tram on its round, its front about `at` metres from the beginning, or as soon after that as there is room. */
@@ -678,7 +678,7 @@ export function buildNetwork(segments, extent, { pieces, open } = { pieces: [], 
     if (!hit) continue;
     const s = Math.min(hit.edge.len, hit.s + 8);
     if (hit.edge.stops.some((o) => Math.abs(o.s - s) < 60)) continue;
-    hit.edge.stops.push({ s, group: i, not: NOT_FOR[`${STOPS[i]},${STOPS[i + 1]}`] });
+    hit.edge.stops.push({ s, group: i, at: [STOPS[i], STOPS[i + 1]], not: NOT_FOR[`${STOPS[i]},${STOPS[i + 1]}`] });
     stopCount++;
   }
   const grid = new Grid(20);

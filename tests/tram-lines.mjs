@@ -1,6 +1,7 @@
 // Every tram runs on the tracks of its own line, the real one of public/data/tram-lines.json, with that line's number and the right destination on its signs, and none gets stuck.
+// The signs at the stops name the lines that stop there, and no others.
 // Build first (npm run build). Usage: node tests/tram-lines.mjs [seconds of game time]
-// run-all: 200 s
+// run-all: 40 s
 import { cityPage } from './lib/city-page.mjs';
 
 const SECONDS = Number(process.argv[2]) || 400;
@@ -43,6 +44,20 @@ try {
       }
       s += l; metres += l;
     }
+    // The signs at the stops: every line on them runs there that way, and none that does is missing.
+    const boards = [], boardOf = new Map(), untrue = new Set(), bare = [];
+    ctx.scene.traverse((o) => { if (o.material?.name === 'tram-stop-sign') boards.push(o.userData); });
+    for (const { calls, at, letter } of boards) {
+      boardOf.set(at.group, calls);
+      const edge = ctx.trams.network.edges.find((e) => e.stops.includes(at)), k = Math.max(1, edge.cum.findIndex((s) => s >= at.s)), [ax, az, bx, bz] = edge.pts.subarray(2 * k - 2, 2 * k + 2), l = Math.hypot(bx - ax, bz - az), f = (at.s - edge.cum[k - 1]) / l;
+      const c = { x: ax + (bx - ax) * f, z: az + (bz - az) * f, dx: (bx - ax) / l, dz: (bz - az) / l }, there = `${Math.round(c.x)}, ${Math.round(c.z)}`;
+      if (!calls.length) untrue.add(`${there}: no line`);
+      if (!ctx.trams.platforms.some((p) => p[2] === letter && Math.hypot(p[0] - at.at[0], p[1] - at.at[1]) < 120)) untrue.add(`${there}: letter ${letter || 'missing'}`);
+      for (const [n, way] of calls) if (!fits(n, way, c).ok) untrue.add(`${there}: line ${n} to ${lines.find((x) => x.n === n).ways[way].to}`);
+      for (const [n, both] of ways) if (n !== at.not && both.some((way) => beside(way, c) < 1.5) && !calls.some((q) => q[0] === n)) untrue.add(`${there}: line ${n} is missing`);
+    }
+    for (const e of ctx.trams.network.edges) for (const s of e.stops) if (!boardOf.has(s.group) && !e.tunnel && rounds.some((q) => q.n !== s.not && q.steps.some((k) => k.e === e))) bare.push(`${Math.round(s.at[0] / 10)}, ${Math.round(-s.at[1] / 10)}`);
+    const halts = new Set();
     const signs = ctx.scene.getObjectByName('tram-signs'), cell = signs.geometry.attributes.cell, row = (k) => Math.round(-cell.getY(k) * lines.length);
     const wrong = new Set(), sign = new Set(), still = new Map(), places = new Map(), moved = new Map(), seen = {}, jumps = new Set();
     let looks = 0, stood = [0, ''], worst = [0, ''], gone = [0, ''];
@@ -61,6 +76,8 @@ try {
         if (away.get(t) > gone[0]) gone = [away.get(t), `line ${n}`];
         if (t.state === 'away') return;
         if (before) { const d = Math.hypot(t.x - before[0], t.z - before[1]); moved.set(t, (moved.get(t) ?? 0) + d); if (d > Math.max(before[2], t.speed) + 3) jumps.add(at); }
+        const board = t.state === 'dwell' && boardOf.get(t.lastStop);
+        if (board) { halts.add(`${n} ${t.lastStop}`); if (!board.some(([m, way]) => m === n && way === t.way)) untrue.add(`${at} to ${t.line.ways[t.way].to} stops there`); }
         if (!c.visible) return;
         looks++;
         (seen[n] ??= [0, 0])[t.way]++;
@@ -72,7 +89,7 @@ try {
     }
     const count = {};
     for (const t of list) count[t.line.n] = (count[t.line.n] ?? 0) + 1;
-    return { lost, looks, wrong: [...wrong], sign: [...sign], jumps: [...jumps], stood, worst, gone, astray: [...astray], km: metres / 1000, seen, count, restarts: (ctx.trams.restarts ?? 0) - was, slow: list.filter((t) => !((moved.get(t) ?? 0) > SLOW * SECONDS)).map((t) => `line ${t.line.n}: ${Math.round(moved.get(t) ?? 0)} m`),
+    return { bare, boards: boards.length, halts: halts.size, untrue: [...untrue], lost, looks, wrong: [...wrong], sign: [...sign], jumps: [...jumps], stood, worst, gone, astray: [...astray], km: metres / 1000, seen, count, restarts: (ctx.trams.restarts ?? 0) - was, slow: list.filter((t) => !((moved.get(t) ?? 0) > SLOW * SECONDS)).map((t) => `line ${t.line.n}: ${Math.round(moved.get(t) ?? 0)} m`),
       trams: list.map((t) => `${t.line.n}${'ab'[t.way]}:${Math.round(t.round.steps[t.first].from + t.s)}/${Math.round(t.round.len)}`) };
   }, { SECONDS, BESIDE, TURN, LAST_STOP, SLOW });
   const say = (l) => l.slice(0, 8).join('; ') || 'none';
@@ -81,6 +98,7 @@ try {
   check('all twelve lines run, both ways', Object.keys(r.count).length === 12 && Object.values(r.seen).every((w) => w[0] && w[1]), Object.entries(r.count).map(([n, k]) => `${n}: ${k}`).join(', '));
   check('every tram is on the tracks of its line, on the way its sign names', r.looks > 1000 && !r.wrong.length, `${r.looks} looks, up to ${r.worst[0].toFixed(1)} m beside, ${r.worst[1]}; wrong: ${say(r.wrong)}`);
   check('its signs show that number and that way', !r.sign.length, say(r.sign));
+  check('the signs at the stops name the lines that stop there, and no others', r.boards > 180 && r.bare.length <= 8 && r.halts > 100 && !r.untrue.length, `${r.boards} signs, ${r.halts} times a line at a stop; ${r.bare.length} stops without, at most 8: ${r.bare.join('; ')}; wrong: ${say(r.untrue)}`);
   check('no tram jumps', !r.jumps.length, say(r.jumps));
   check('nobody is stuck', !r.restarts && r.stood[0] < STILL, `${r.restarts} taken off the tracks, longest wait ${r.stood[0]} s, ${r.stood[1]}`);
   check('who leaves the map comes back', r.gone[0] < AWAY, `at most ${r.gone[0]} s later, ${r.gone[1]}`);

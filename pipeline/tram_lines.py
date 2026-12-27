@@ -3,7 +3,7 @@
     python3 -I pipeline/tram_lines.py          asks OpenStreetMap (Overpass) once and keeps the answer in data-raw/tram-lines.json
 
 Writes public/data/tram-lines.json: {"date", "lines": [{"n": number, "box", "ink": colours of the number, "ways": [{"to": what the sign says, "p": [x, y, ...]},
-and the same the other way]}]}, in decimetres, x to the east and y to the north, in the direction of travel. The part more than
+and the same the other way]}], "platforms": [[x, y, "B2"], ...]: where trams stop, with the letter of the platform}, in decimetres, x to the east and y to the north, in the direction of travel. The part more than
 EDGE m beyond the map is left out. `node tests/tram-lines.mjs` says where the game's tracks do not let a line through.
 
 A line is the shortest way over the tracks of its relation from its first stop to its last: some relations go on into the turning loop behind the last stop, and
@@ -107,8 +107,9 @@ def main():
             print(f"{n:3} to {to:16} {cut.length / 1000:5.1f} of {whole.length / 1000:5.1f} km, {len(p) // 2} points")
         lines.append({"n": n, "box": box, "ink": ink, "ways": out})
     text = ",\n".join(json.dumps(line, ensure_ascii=False, separators=(",", ":")) for line in lines)
+    platforms = sorted({(*(round(v * 10) for v in place(o)), o["tags"]["ref"]) for o in nodes.values() if "ref" in o.get("tags", ()) and inside.contains(shapely.Point(place(o)))})
     date = raw["osm3s"]["timestamp_osm_base"][:10]
-    OUT.write_text(f'{{"source":"OpenStreetMap, ODbL","date":"{date}","lines":[\n{text}\n]}}\n', encoding="utf-8")
+    OUT.write_text(f'{{"source":"OpenStreetMap, ODbL","date":"{date}","lines":[\n{text}\n],\n"platforms":{json.dumps(platforms, separators=(",", ":"))}}}\n', encoding="utf-8")
     print(OUT.stat().st_size, "bytes")
 
 
