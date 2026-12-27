@@ -4,6 +4,7 @@ Usage: python3 -I pipeline/far_osm_ground.py RAW_DIR public/data <place>      af
 For a place without a file in pipeline/far/, as Mistralen, whose houses are in buildings.json: its box after the name, x0 z0 x1 z1 in m.
 RAW_DIR as for western_villas.py; the map's answer stays in RAW_DIR/osm/<place>.json, take it away for a new one.
 It is worth it where the map has the bays one by one (amenity=parking_space), as in Järnbrott; elsewhere draw the car parks by hand, see src/yards/far.js. What the map does not have (beds, play yards, what a yard is made of) goes into src/yards/far/<place>.js by hand.
+"wide" in the place's file, optional, gives a street another width by its name: {"Ängstigen": 4.4}, where its hedges stand closer.
 Small streets are laid too where outskirts.js has them only as a grey blur, far from the old map; elsewhere, and the larger ones from "unclassified" up, it draws them itself.
 Trees of far-trees.bin that stand on any of this go into FELLED.
 """
@@ -152,8 +153,9 @@ def main(raw, data, place, *box):
         elif tags.get("amenity") == "parking" and closed or kind and closed and tags.get("area") == "yes":
             out.append(shapely.make_valid(shapely.Polygon(line)))
         elif kind in WIDE:
+            wide = kind != "service" and boxes.get("wide", {}).get(tags.get("name")) or WIDE.get(tags.get("service"), WIDE[kind])
             way = shapely.LineString(line)
-            out.append((way.difference(drawn) if kind in ("residential", "living_street") else way).buffer(WIDE.get(tags.get("service"), WIDE[kind]) / 2, cap_style=1 if kind in ("service", "residential") else 2, join_style=1, quad_segs=3))
+            out.append((way.difference(drawn) if kind in ("residential", "living_street") else way).buffer(wide / 2, cap_style=1 if kind in ("service", "residential") else 2, join_style=1, quad_segs=3))
     hard = shapely.union_all(hard).buffer(0.25, join_style=2).buffer(-0.25, join_style=2).difference(houses.buffer(0.1)).intersection(area)
     soft = shapely.union_all(soft).difference(shapely.union(houses, hard)).intersection(area) if soft else shapely.Polygon()
     rows = bays([p for p in spaces if area.contains(p.centroid) and p.intersection(houses).area < 1], Photo(raw / "west", boxes.get("year", YEAR)), shapely.union(hard, soft))
