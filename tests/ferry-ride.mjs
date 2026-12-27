@@ -174,16 +174,18 @@ await page.keyboard.press('KeyC');
 await until(() => /leaves in/.test(document.querySelector('#ferry-panel').innerText) && !document.querySelector('#ferry-dark').classList.contains('on'));
 s = await state(); check('C: and there one is', !s.aboard && s.dry, s.text);
 // Who presses it on the gangway of a ferry that is about to leave: the next one lies elsewhere, and there would be only water.
-await page.evaluate(() => {
-  const { ctx, player: p } = window.__game, { boats } = ctx, q = boats.berths.find((o) => o.ferry === 1 && o.end === 0), b = window.__ferry.arrive(q, 20);
-  window.__ferry.ashore(q, true); window.__ferry.step(); boats.update(b.left - 6.7);
-  p.spawn(b.x - 15.5 * Math.sin(b.heading), b.z - 15.5 * Math.cos(b.heading), b.heading); window.__ferry.step(8);
-  dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyC' }));
-});
-await page.waitForTimeout(600); // longer than the picture takes to go dark
-await until(() => !document.querySelector('#ferry-dark').classList.contains('on'));
-await page.evaluate(() => window.__ferry.step(90));
-s = await state(); check('C on a gangway that goes in: aside, not into the river', s.dry, JSON.stringify(s));
+for (const [berth, out, left] of [[0, 15, 6], [3, 15.5, 6.7]]) { // out: m from the middle of the ship; left: s until she leaves
+  await page.evaluate(([berth, out, left]) => {
+    const { ctx, player: p } = window.__game, { boats } = ctx, kit = window.__ferry, q = boats.berths[berth], b = kit.arrive(q, 20), far = q.end ? out : -out;
+    kit.ashore(q, true); kit.step(); boats.update(b.left - left);
+    p.spawn(b.x + far * Math.sin(b.heading), b.z + far * Math.cos(b.heading), b.heading); kit.step(14);
+    dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyC' }));
+  }, [berth, out, left]);
+  await page.waitForTimeout(700); // longer than the picture takes to go dark
+  await until(() => !document.querySelector('#ferry-dark').classList.contains('on'));
+  await page.evaluate(() => window.__ferry.step(90));
+  s = await state(); check(`C on the gangway of berth ${berth} as it goes in: aside, not into the river`, s.dry, JSON.stringify(s));
+}
 await page.evaluate(() => { const { boats } = window.__game.ctx, q = boats.berths[0], b = window.__ferry.arrive(q, 6); window.__game.player.spawn(b.x + 0.7, b.z, b.heading + 0.4); window.__ferry.step(8); });
 s = await state(); const spot = s.spot;
 check('Aboard it says when she leaves', s.aboard && /Aboard the ferry to Stenpiren Leaves in \d:\d\d.*Leave now/.test(s.text), s.text);
