@@ -1,15 +1,16 @@
-// The halls, workshops and offices among the oil depots of Rya, x -5712 to -5012, z 905 to 1800, and in the port west of them (T61). Outlines and eaves are the city's survey (pipeline/far/rya-depots.json, rya-port.json), the colours of the roofs its aerial photo of 2025;
+// The halls, workshops and offices among the oil depots of Rya, x -5712 to -5012, z 905 to 1800, in the port west of them and north of that (T61). Outlines and eaves are the city's survey (pipeline/far/rya-depots.json, rya-port.json, rya-halls.json), the colours of the roofs its aerial photo of 2025;
 // the walls are a guess, drawn by lot from what works of this kind are built of: sheet in white, grey and blue, concrete, and some brick. Only the few houses named here have a look of their own.
 import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
 import { signedArea } from '../shapes.js';
 import { boxMiddle, nameLooks, settleHouses } from './settle.js';
 
-const AREAS = [[-5712, 905, -5012, 1802], [-6592, 905, -5712, 2100]]; // the depots, and the port west of them
+const AREAS = [[-5712, 905, -5012, 1802], [-6592, 905, -5712, 2100], [-6592, 290, -5712, 905]]; // the depots, the port west of them, the halls north of that
 const WHITE = '#e0e1dd', PALE = '#cdd0cc', GREY = '#a2abaf', BLUE = '#8799a4', CONCRETE = '#b5b1a7', BRICK = '#8a5a48', YELLOW = '#c3a676';
 const sheet = (wall, more) => ({ style: INDUSTRY, walls: [wall], brick: 0, roof: 'flat', ...more }), office = (wall, brick) => ({ style: LAMELLA, walls: [wall], brick, plain: 1, roof: 'flat', stack: 0, grounded: 1 });
 
 const shed = (wall) => ({ style: PLAIN, plain: 1, walls: [wall], brick: 0, roof: 'flat' }); // pump houses, stores and garages, not the red boards of a garden
 const tower = (wall, to, every = 2.9) => ({ ...shed(wall), art: [{ kind: 'quaygates', to, leaf: '#7d868a', every, min: 2.5 }] }); // from 6 m on a shed gets no door of the game's own, see isLow(); `to`: a wall with nothing before it, [east, north]
+const store = (docks, more) => sheet(WHITE, { cap: '#e4e8e8', hall: 1, art: docks.map((to) => ({ kind: 'quaygates', to, leaf: '#c9cdcc', every: 4.4, min: 30 })), ...more }); // a great hall for goods, gates for lorries side by side on the walls that look to `docks`
 
 const RULE = {
   ryaDepotWhite: sheet(WHITE, { cap: WHITE }), ryaDepotPale: sheet(PALE), ryaDepotGrey: sheet(GREY), ryaDepotBlue: sheet(BLUE), ryaDepotConcrete: sheet(CONCRETE), ryaDepotBrick: { ...sheet(BRICK), brick: 1 },
@@ -24,6 +25,8 @@ const { LOOKS: OWN, named } = nameLooks('ryaDepots', [
   [-5597.9, 1240, office(PALE, 0)], [-5168, 1751, office(BRICK, 1)], // the offices of the depots
   [-6174.8, 1437.2, office(PALE, 0)], // the office of the car terminal
   [-5118.8, 1027, tower(PALE, [0.47, -0.88])], [-5157.7, 1271.8, tower(PALE, [-0.1, 1])], [-5157.3, 1275.7, tower(PALE, [1, 0.07], 1.5)], [-5518.7, 1644.2, tower(GREY, [0.85, -0.53])], [-5372, 1699.5, tower(CONCRETE, [0, -1])], [-6156.3, 1001.9, tower(GREY, [0.06, -1], 2)], // sheds as high as a house
+  [-6204.2, 539.5, store([[-1, -0.09]], { solar: { at: [[-6235, 595.5, -6197, 592.5, 18], [-6194, 592, -6155, 589, 18]] } })], [-6516.6, 761.5, store([[0.96, -0.26]])], [-6436.8, 673, store([[-0.27, -0.96]])], [-6554.3, 563.3, store([[0.96, -0.28]])], // the halls for goods, where they are loaded
+  [-6454.3, 508.4, office('#6d7678', 0)], [-6444.4, 526, office('#6d7678', 0)], [-6294.8, 700.8, office(PALE, 0)], [-6271.3, 730.1, sheet(PALE, { hall: 1 })], // the lorry drivers' house, and where lorries are weighed and looked through
   [-5134.5, 1374, sheet('#a5583f', { felt: '#b9684c' })], [-5131, 1410, sheet('#a5583f', { felt: '#b9684c' })], // the two sheds by the railway under red sheet
 ]);
 export const LOOKS = { ...RULE, ...OWN };
