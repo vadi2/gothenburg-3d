@@ -4,7 +4,7 @@ import { houseAt, nameLooks, settleHouses } from './settle.js';
 import { DECK, NURSERY, WHITE, floorsOf, pinDecks, slab } from './backa.js';
 import { DECKS } from '../../yards/far/backa-top.js';
 import { DECKS as SHOP_DECKS } from '../../yards/far/selma-quarter.js';
-import { TOPS } from './selma-tops.js';
+import { TOPS, WING_FLOORS } from './selma-tops.js';
 
 const NOWHERE = 99, EAST = [1, 0], SOUTH = [-0.2, -0.98], WEST = [-1, 0]; // east and north
 const BLUE_GREY = '#5e6c76', DARK = '#4c565d', SOD = '#77603f', BRICK = '#a5644a', TILE = '#b86848';
@@ -65,12 +65,17 @@ export const { LOOKS, named: HOUSES } = nameLooks('backaTop', [
   ...[[877.9, -5039.6], [887.6, -4934.95], [788, -4544.2]].map(([x, z]) => [x, z, DECK]),
 ]);
 
-/** The parking decks, as in backa.js. */
-export const FLOORS = floorsOf([...DECKS, ...SHOP_DECKS]);
+const DECK_FLOORS = floorsOf([...DECKS, ...SHOP_DECKS]);
+/** The parking decks, as in backa.js, and the wings round Selma Lagerlöfs torg; also for tests/solar-panels.mjs. */
+export const FLOORS = [...DECK_FLOORS, ...WING_FLOORS];
 
 export function settle(buildings) {
   const placed = settleHouses(buildings, HOUSES, LOOKS);
-  pinDecks(buildings, FLOORS);
+  pinDecks(buildings, DECK_FLOORS);
+  for (const b of buildings) {
+    const wing = houseAt(WING_FLOORS, b.r[0]);
+    if (wing) Object.assign(b, { floor: wing[2], exact: 1 });
+  }
   for (const place of TOPS) {
     const house = buildings.find((b) => houseAt([place], b.r[0]));
     if (house) Object.assign(house, { tops: place[2] }, place[3]);
