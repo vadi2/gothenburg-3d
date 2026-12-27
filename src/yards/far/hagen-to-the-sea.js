@@ -24,3 +24,8 @@ export const ROWS = [
 ];
 /** The round terrace before the park house between the playing fields. */
 export const COURTS = [['#b5a99c', Array.from({ length: 20 }, (_, i) => [-4536.3 + Math.cos(i * Math.PI / 10) * 5.3, 5694.5 + Math.sin(i * Math.PI / 10) * 5.3])]];
+/** The deck by Önnered's flats, (-5973, 5652): its look is `onneredDeck` in onnered.js. Cars about as on the city's photo of 2025. */
+export const DECKS = [{
+  ring: [[-5993.4, 5659.2], [-5962.3, 5670.3], [-5953, 5644.2], [-5984.1, 5633.1]], high: 6.2,
+  rows: [[-5982.4, 5637.4, -5989.1, 5656.8, 8, 161, 50], [-5958, 5646, -5964, 5663, 7, 161, 57], [-5972.9, 5640.4, -5974.9, 5646.2, 3, 161, 100], [-5967.5, 5642, -5970.3, 5649.5, 3, 161, 67], [-5977.5, 5653.5, -5980, 5660, 3, 161, 67], [-5973, 5656, -5975.3, 5663, 3, 161, 33]],
+}];
