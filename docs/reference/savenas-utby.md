@@ -14,6 +14,14 @@ Sources: the city's papers for its new plan, a programme for its architecture of
 ## The works
 Outlines, heights and roofs as measured; walls, windows and gates are a guess, seen only from above. Two houses of the base map are gone (`GONE`): (4562,-2641), a floor of concrete today, and (4534,-2743), a yard. Containers stand where they stood in the photo of 2025.
 
+## The works in western Partille, x 5285 to 5800 (T56)
+z -2990 to -2672: the works between the wood and the railway, and the inn south of the motorway. `pipeline/far/partille-works-houses.json`, `src/buildings/districts/partille-works.js`, `src/yards/far/partille-works.js`. No survey of the city reaches here.
+- **Outlines**: OpenStreetMap's for 20 houses. Seven were missing and are traced on the photo of 2021: the grey hall (5609.4,-2849.6) and the low house beside it, and five links that join the offices in pairs.
+- **Seen on the photo of 2021**: which roofs are flat and which have a ridge, their colours (the long hall round its court is brick-red), asphalt, the gravel where machines are kept, and which bays were taken.
+- **Heights**: off the shadows, about 1 m of shadow to the north for 1 m of height: offices 9 to 10 m, the high hall 11.5, the long hall 7.5, the pale hall 7, the inn 6.
+- **Guesses**: all walls and windows; that the offices have three floors follows from their height.
+- **Left**: the glass roof between two offices at (5478,-2900).
+
 ## Utby
 - 837 houses with garages, sheds and the works, 763 eaves measured, 747 roofs with their colour from the photo of 2025.
 - **Walls**: a photograph over the plant (page 19 of the programme) shows about four villas in five in white or cream, one in eight in yellow, a few blue, grey or red. The game has about that (one in ten in yellow); which villa has which colour is a guess.
