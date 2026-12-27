@@ -11,7 +11,7 @@ const RACKS = [
   hot([[-4398, 743, -0.8], [-4398, 745, 1], [-4397, 797, 1], [-4418, 797.5, 1], [-4430, 906, 1], [-4458, 907, 1]]),
 ];
 /** Fields of pipes that cross: x0, z0, x1, z1. */
-const FIELDS = [[-4556, 590.5, -4541.5, 613.5], [-4578.5, 605.5, -4557.5, 612.5]], LOW = 0.7, HIGH = 1.35; // m: those from north to south, those from east to west above them
+const FIELDS = [[-4556, 590.5, -4541.5, 611.2], [-4578.5, 605.5, -4557.5, 611.2]], LOW = 0.7, HIGH = 1.35; // m: those from north to south, those from east to west above them
 
 export default {
   name: 'rya-rest',

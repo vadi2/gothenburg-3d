@@ -10,7 +10,7 @@ const sheet = (wall, more) => ({ style: INDUSTRY, walls: [wall], brick: 0, roof:
 
 const shed = (wall) => ({ style: PLAIN, plain: 1, walls: [wall], brick: 0, roof: 'flat' }); // pump houses, stores and garages, not the red boards of a garden
 const tower = (wall, to, every = 2.9) => ({ ...shed(wall), art: [{ kind: 'quaygates', to, leaf: '#7d868a', every, min: 2.5 }] }); // from 6 m on a shed gets no door of the game's own, see isLow(); `to`: a wall with nothing before it, [east, north]
-const store = (docks, more) => sheet(WHITE, { cap: '#e4e8e8', hall: 1, art: docks.map((to) => ({ kind: 'quaygates', to, leaf: '#c9cdcc', every: 4.4, min: 30 })), ...more }); // a great hall for goods, gates for lorries side by side on the walls that look to `docks`
+const store = (docks, more, min = 30) => sheet(WHITE, { cap: '#e4e8e8', hall: 1, art: docks.map((to) => ({ kind: 'quaygates', to, leaf: '#c9cdcc', every: 4.4, min })), ...more }); // a great hall for goods, gates for lorries side by side on the walls of `min` m and more that look to `docks`, [east, north]
 
 const RULE = {
   ryaDepotWhite: sheet(WHITE, { cap: WHITE }), ryaDepotPale: sheet(PALE), ryaDepotGrey: sheet(GREY), ryaDepotBlue: sheet(BLUE), ryaDepotConcrete: sheet(CONCRETE), ryaDepotBrick: { ...sheet(BRICK), brick: 1 },
@@ -25,7 +25,7 @@ const { LOOKS: OWN, named } = nameLooks('ryaDepots', [
   [-5597.9, 1240, office(PALE, 0)], [-5168, 1751, office(BRICK, 1)], // the offices of the depots
   [-6174.8, 1437.2, office(PALE, 0)], // the office of the car terminal
   [-5118.8, 1027, tower(PALE, [0.47, -0.88])], [-5157.7, 1271.8, tower(PALE, [-0.1, 1])], [-5157.3, 1275.7, tower(PALE, [1, 0.07], 1.5)], [-5518.7, 1644.2, tower(GREY, [0.85, -0.53])], [-5372, 1699.5, tower(CONCRETE, [0, -1])], [-6156.3, 1001.9, tower(GREY, [0.06, -1], 2)], // sheds as high as a house
-  [-6204.2, 539.5, store([[-1, -0.09]], { solar: { at: [[-6235, 595.5, -6197, 592.5, 18], [-6194, 592, -6155, 589, 18]] } })], [-6516.6, 761.5, store([[0.96, -0.26]])], [-6436.8, 673, store([[-0.27, -0.96]])], [-6554.3, 563.3, store([[0.96, -0.28]])], // the halls for goods, where they are loaded
+  [-6204.2, 539.5, store([[-1, -0.09]], { solar: { at: [[-6235, 595.5, -6197, 592.5, 18], [-6194, 592, -6155, 589, 18]] } })], [-6516.6, 761.5, store([[0.96, 0.26]], {}, 60)], [-6436.8, 673, store([[-0.27, 0.96]])], [-6554.3, 563.3, store([[0.96, 0.28]])], // the halls for goods, where they are loaded
   [-6454.3, 508.4, office('#6d7678', 0)], [-6444.4, 526, office('#6d7678', 0)], [-6294.8, 700.8, office(PALE, 0)], [-6271.3, 730.1, sheet(PALE, { hall: 1 })], // the lorry drivers' house, and where lorries are weighed and looked through
   ...[[-4457, 700.3], [-4471, 731], [-4455.5, 731.3], [-4487.3, 699.6], [-4442.3, 667.4], [-4456.2, 660.4], [-4430.1, 648.9]].map(([x, z]) => [x, z, { style: PLAIN, plain: 1, walls: ['#e6e8e5'], brick: 0, roof: 'gabled', pitch: 0.3, sheet: '#eef0ee' }]), // tents of white cloth
   [-4248.2, 632.3, sheet(PALE, { hall: 1 })], [-4267.8, 560.1, shed(GREY)], // the sports hall by the pitch, and a store beside it

@@ -19,7 +19,7 @@ const long = ([x, z, turn, colour]) => { const a = (turn * Math.PI) / 180; retur
 export const TRAILERS = [
   ...docked,
   ...[[-6492.5, 513, 57, CREAM], [-6404, 568, 126, GREY], [-6315.6, 491, 96, WHITE], [-6554, 467.5, 103, WHITE], [-6536, 485.5, 98, YELLOW], [-6543.5, 518, 108, WHITE], [-6532, 518.5, 98, YELLOW], [-6372, 756, 102, WHITE],
-    [-6455, 671.5, 106, CREAM], [-6448, 669.5, 106, WHITE], [-6441, 667.5, 106, RED]].map(long),
+    [-6455.2, 670.7, 106, CREAM], [-6448.2, 668.7, 106, WHITE], [-6441.2, 666.7, 106, RED]].map(long),
 ];
 /** The same with a lorry before them. */
 export const LORRIES = [
