@@ -2,7 +2,6 @@
 // off the city's aerial photo of 2025, docs/reference/krokslatt-north.md.
 import { LOOKS as EKLANDAGATAN } from './eklandagatan.js';
 import { LOOKS as KROKSLATT } from './krokslatt.js';
-import { LOOKS as SLOPE } from './krokslattSlope.js';
 import { boxMiddle, houseAt } from './settle.js';
 
 // The looks of other tables, for houses whose two slopes differ in colour: that of the second slope, and a point far off on the side it falls to.
@@ -93,7 +92,7 @@ const TOPS = [
   [1441, 2060, [cells(1437.5, 2062.2, 3.5, 2), cells(1443.5, 2060.3, 6.6, 2), cells(1438.7, 2064.1, 3.8, 1), cells(1444.3, 2062.1, 6.4, 1), stacks(1439.7, 2059.8)]],
   [1331, 2091, [cells(1328.5, 2088.4, 6.2, 3), cells(1332.1, 2087.7, 7.2, 3), cells(1334.2, 2093.8, 2.9, 3)]],
   [1360, 2232, [{ kind: 'slope', col: '#587288', at: [1360, 2228] }, cells(1358.6, 2235, 6.8, 4)]],
-  [1384, 2071, [pane('#7d929c', 1384.7, 2072.9, 3.5, 2.8), stacks(1385.9, 2069.3)]],
+  [1384, 2071, [pane('#7d929c', 1384.7, 2072.9, 3.5, 2.8), { ...stacks(1385.9, 2069.3), up: 1.9 }]],
   [1403, 2146, [pane('#778b94', 1403.8, 2148, 4.5, 2.6), { kind: 'gable', w: 2.2, d: 2.2, col: '#a9684f', at: [1401.6, 2142.2] }, stacks(1399.5, 2147.2, 1406.2, 2144.9)]],
   [1360, 2162, [box('#9a5053', 1358.4, 2158, 4.5, 3), box('#9a5053', 1361.4, 2164.6, 6, 3), box('#9a5053', 1365.2, 2158, 2.6, 2.4), stacks(1357, 2163.1, 1362.7, 2161.1)]],
   [1248, 2222, [cells(1241.4, 2214.7, 12, 4.4), cells(1245.1, 2226.4, 11, 4.4), cells(1250, 2222.2, 7, 5)]], // the preschool
