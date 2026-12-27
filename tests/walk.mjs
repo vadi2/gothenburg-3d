@@ -1,7 +1,7 @@
 // On foot: walks, stands still at once, looks round and stays so, goes along walls, up and down steps, not into the water, off the bike and
 // on it again; with keys, mouse, touch and gamepad. Build first (npm run build).
 // Usage: node tests/walk.mjs [outDir]
-// run-all: 60 s, 2 GB
+// run-all: 75 s, 2 GB
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { gameReady, startUndrawn } from './lib/frames.mjs';
@@ -21,7 +21,7 @@ let failed = 0;
 const t0 = Date.now();
 const check = (name, ok, detail = '') => { console.log(`${((Date.now() - t0) / 1000).toFixed(1).padStart(5)}s ${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
 const errors = [];
-const ONLY = 'terrain,roads,buildings,water,stairs,posts,gamepad,look-around,touch-controls';
+const ONLY = 'terrain,roads,buildings,water,bridges,stairs,posts,gamepad,look-around,touch-controls';
 
 /** A page with the streets, houses, water and steps of the city, and nothing that moves. */
 async function open(query, options) {
@@ -145,6 +145,55 @@ async function desktop() {
   check('goes along the walls', tour.along > 200, `${tour.along} steps`);
   check('never stuck', !tour.stuck.length, JSON.stringify(tour.stuck));
   check('and the eyes never jump', !tour.jumps, String(tour.jumps));
+
+  // Every stair around here with room at both ends: up it and down again.
+  const steps = await page.evaluate(() => {
+    const { ctx, player: p } = window.__game, dt = 1 / 60, found = [], report = { walked: 0, high: 0, bumps: [], short: [], under: [] };
+    for (const [x, z] of [[-690, 1000], [600, 1150], [-250, 250], [60, 60]]) ctx.nearestRoad(x, z, 700, (s) => { if (s.cls === 'steps' && !s.bridge && !(s.level < 0) && s.xz.length === 4 && !found.includes(s)) found.push(s); return false; });
+    for (const { xz: [x0, z0, x1, z1] } of found) {
+      const long = Math.hypot(x1 - x0, z1 - z0);
+      if (long < 5 || long > 30) continue;
+      for (const [ax, az, bx, bz] of [[x0, z0, x1, z1], [x1, z1, x0, z0]]) {
+        p.spawn(ax, az, Math.atan2(bx - ax, bz - az), ctx.groundAt(ax, az));
+        const clear = [0, 0.25, 0.5, 0.75, 1].every((t) => { const x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; return [[0, 0], [0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]].every(([i, j]) => !ctx.blockedAt(x + i, z + j)); }); // asked from here: what lies under a deck is open only to who is down there
+        if (!clear) continue;
+        ctx._update(dt); // the stones near here are laid
+        p.spawn(ax, az, Math.atan2(bx - ax, bz - az), ctx.groundAt(ax, az));
+        const at = `${ax.toFixed(0)},${az.toFixed(0)}`, y0 = p.position.y;
+        let eye = 0, bump = 0, least = 9, n = 0;
+        p.autopilot = { throttle: 1 };
+        for (; n < (long / 2.2) * 60 + 30 && Math.hypot(p.position.x - ax, p.position.z - az) < long; n++) {
+          ctx._update(dt);
+          const y = ctx.camera.position.y;
+          if (n) bump = Math.max(bump, Math.abs(y - eye));
+          eye = y;
+          least = Math.min(least, y - ctx.groundAt(p.position.x, p.position.z) - (ctx.stairAt?.(p.position.x, p.position.z) || 0));
+        }
+        report.walked++;
+        report.high = Math.max(report.high, Math.abs(p.position.y - y0));
+        if (Math.hypot(p.position.x - ax, p.position.z - az) < long - 0.3) report.short.push(at);
+        if (bump > 0.1) report.bumps.push(`${at} ${bump.toFixed(2)}`);
+        if (least < 1.2) report.under.push(`${at} ${least.toFixed(2)}`);
+      }
+    }
+    p.autopilot = null;
+    return report;
+  });
+  check('up and down the steps, all the way', steps.walked > 20 && steps.high > 2 && !steps.short.length, JSON.stringify(steps));
+  check('with calm eyes, never near the stone', !steps.bumps.length && !steps.under.length);
+
+  // Straight at the canal from Gustaf Adolfs torg, and along the quay.
+  const quay = await page.evaluate(() => {
+    const { ctx, player: p } = window.__game;
+    let dry = null;
+    for (let z = 0; z < 200 && !dry; z++) if (ctx.blockedAt(0, z)?.kind === 'water') dry = z;
+    p.spawn(0, dry - 8, 0, ctx.groundAt(0, dry - 8)); p.autopilot = { throttle: 1 };
+    let wet = 0;
+    for (let n = 0; n < 900; n++) { ctx._update(1 / 60); if (ctx.blockedAt(p.position.x, p.position.z)) wet++; }
+    p.autopilot = null;
+    return { shore: dry, wet, x: p.position.x, z: p.position.z };
+  });
+  check('stops at the edge of the canal, or goes along it', !quay.wet && quay.z > quay.shore - 6, JSON.stringify(quay));
   await d.context.close();
 }
 
