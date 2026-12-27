@@ -235,7 +235,7 @@ for (const [place, courts] of [['backa', 20], ['sagengatan', 20], ['eklanda', 9]
 // Those of the places that have a file of their own, src/yards/far/<place>.js
 const { far } = await vite.ssrLoadModule('/src/yards/far.js'), laid = await vite.ssrLoadModule('/src/features/far-yards.js');
 const everyHouse = [...read('buildings'), ...houses].map((b) => ({ deck: b.c === 'parking', xz: flatToXZArray(b.r[0]), ...ringBounds(flatToXZArray(b.r[0])) }));
-const everyAt = byPlace(everyHouse, (h) => box(h.xz)), inHouse = (x, z) => everyAt(x, z).some((h) => pointInRing(x, z, h.xz));
+const everyAt = byPlace(everyHouse, (h) => box(h.xz)), inHouse = (x, z) => everyAt(x, z).some((h) => x > h.minx && x < h.maxx && z > h.minz && z < h.maxz && pointInRing(x, z, h.xz));
 const ground = [...laid.YARDS, ...laid.STRIPS, ...laid.GRAVEL, ...[...laid.COURTS, ...laid.PAVED].map(([, ...rings]) => rings)];
 const unread = laid.COURTS.filter(([colour]) => !/^#[0-9a-f]{6}$/.test(colour)).map(([colour]) => ` ${colour}`);
 check(!unread.length, `the colour of each of the ${laid.COURTS.length} courts can be read, as it says which photographed ground lies there (court-photos.js)${unread}`);
