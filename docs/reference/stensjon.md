@@ -24,7 +24,8 @@ Houses: `pipeline/stensjon.json`, 257 houses, the church in five pieces and 114 
 `"standing": 1` there means that the houses stay as they are, in `buildings.json`: only what lies between them is made.
 - **From OpenStreetMap**: the car parks, the walks and the small streets.
 - **Guesses**: which villa has which drive, its path to the door, the hedges between the gardens and how many cars stand on the car parks. The free aerial photos show only the northern edge.
-- The doors are those the game draws, in `pipeline/mapped/doors/stensjon-villas.json`. Change the houses, and that list has to be taken from the game again.
+- The doors and the gates of the garages are those the game draws, in `pipeline/mapped/doors/stensjon-villas.json`. Changed a house? Then `node pipeline/drawn_doors.mjs stensjon-villas` first.
+- A path goes from the door with the shortest way to a street or a walk, round the corner of the house if it must. Only the block at (4691, 4790) has none: its shortest would be over 20 m, side by side with those of its neighbours.
 
 ## Left as they were
 What lies south of z 5168, where the height grid of the city ends, and the **streets, paths and trees**, which are Team A's.

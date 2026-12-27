@@ -16,7 +16,7 @@ A NEW PLACE:
     "squares": [[x, z], ...], houses of a town centre: slabs instead of grass round them, from wall to wall and out to the streets. A third number: it stands on a drum of that radius round the point, and the slabs go on under it.
     "numbers": 1, doors where the map has the numbers of the stairs, just inside the wall. "played": [[x, z], ...], playgrounds that another list has already, a point in each.
     "homes": ["<list>.json", ...], lists in pipeline/mapped/homes/ of houses known better than from the map, rows as in the list below: these are the houses then, and keep their height, roof and colour. Only a wall that the slope would bury gets higher. One of them may stand outside the boxes.
-    "standing": 1, the houses are in buildings.json already and stay as they are: only the yards are made, no list of houses. pipeline/mapped/doors/<place>.json then has the doors as the game draws them, [[x, z], ...], and the path goes to the one nearest to its street.
+    "standing": 1, the houses are in buildings.json already and stay as they are: only the yards are made, no list of houses. `node pipeline/drawn_doors.mjs <place>` first: the doors and the gates of the garages as the game draws them. A path goes to the door with the shortest way to a street or a walk, a drive to the gate.
     Where the door on the upper side of a slope would lie in the ground, the house gets a "floor" (m above the sea, see extrude.js) at that door. One in "seen" goes before it.
 
 Outlines, streets, paths, levels and house numbers: Overture Maps and OpenStreetMap (ODbL). Nothing else is read: no free photo and no survey reaches here. So heights, roofs, colours, doors, paths, drives and hedges are guesses,
@@ -47,6 +47,7 @@ from far_layers import lists
 LEAST, HOME, FLATS = 12, 60, 260            # m2: smaller outlines are left out; from HOME a house; from FLATS one with more than one home in it
 KERB = 0.1                                  # m: how far a drive runs into the street as it is drawn
 SILL = 0.6                                  # m: ground so far above the ground floor buries a door
+BLOCK = 20                                  # m: the longest path to a block that stands already: its stairs would all get one, side by side
 REACH, DRIVE, PATH = 45, 3.0, 1.3           # m: the longest path or drive; how wide each is
 FAR, GATE, DOOR = 120, 5, 2.5               # m: how far off the street of a lonely house may be; what is free before a gate, and before a door
 WIDE = {"living_street": "living_street", "residential": "residential", "service": "service", "unclassified": "unclassified", "tertiary": "tertiary"}  # streets with houses on them, and how wide they are drawn
@@ -290,6 +291,40 @@ class Place:
         return None
 
 
+    def way(self, start, wall, wide, blocked, foot=False):
+        """The shortest way from a door or a gate that the game draws to a street, straight, with a bend or along the wall and round the corner: its outline, or None. It crosses no street."""
+        roads = [(line, half) for _, _, line, half in self.streets if line.distance(shapely.Point(start)) < REACH + half]
+        found, (_, out, _, *ends) = [], wall
+        for line, half in roads + [(line, (WALK if paved else TRAIL) / 2) for paved, line in self.walks if foot and line.distance(shapely.Point(start)) < REACH]:
+            others = shapely.union_all([other.buffer(max(0.3, width - 0.5)) for other, width in roads if other is not line])
+            straight = self.laid(start, out, line, half, wide, blocked)
+            tries = [straight] if straight else []
+            for end in [] if straight else ends:
+                along = (end - start) / math.dist(end, start)
+                points = [start, start + out * (wide / 2 + 0.5), end + out * (wide / 2 + 0.5) + along * (wide / 2 + 0.5)]
+                points.append(np.array(shapely.ops.nearest_points(shapely.Point(points[-1]), line.buffer(half - KERB))[1].coords[0]))
+                if not strip([points[0] + out * 0.4, *points[1:]], wide + 0.4).intersects(blocked):
+                    tries.append((shapely.LineString(points), strip(points, wide)))
+            found += [(path.length, shape) for path, shape in tries if path.length < REACH and path.intersection(others).length < 0.5]
+        return min(found, key=lambda f: f[0], default=(0, None))[1]
+
+    def ways_in(self, shape, doors, blocked, apart):
+        """[(wall, door, outline of its path)] of a house that stands already: from the door that is nearest to a street, of those that get there; and in a long house, `apart` given,
+        from every staircase or home on that side, so many m apart."""
+        found = []
+        for door in doors:
+            wall = min(walls(shape), key=lambda w: shapely.LineString(w[3:]).distance(door))
+            path = self.way(np.array(door.coords[0]), wall, PATH, blocked, True)
+            if path and (apart is None or path.area < BLOCK * PATH):
+                found.append((path.area, wall, np.array(door.coords[0]), path))
+        found.sort(key=lambda f: f[0])
+        out = []
+        for area, wall, door, path in found if apart else found[:1]:
+            if not out or np.dot(wall[1], out[0][0][1]) > 0.8 and area < found[0][0] + 10 * PATH and min(math.dist(door, other) for _, other, _ in out) > apart:
+                out.append((wall, door, path))
+        return sorted(out, key=lambda f: float(np.dot(f[1], out[0][0][4] - out[0][0][3])))  # along the wall, as between_gardens() takes them
+
+
 def steps(place, shape):
     """A row of garages on a slope, in pieces."""
     box = np.array(shape.minimum_rotated_rectangle.exterior.coords)
@@ -321,18 +356,8 @@ def lay_out(place):
         n = min(large, key=lambda n: houses[n][0].distance(p), default=None)
         if n is not None and houses[n][0].distance(p) < NEAR:
             entrances[n].append(p)
-    if place.asked.get("standing"):
-        drawn = json.loads((HERE / f"mapped/doors/{place.name}.json").read_text())
-        for n in large:
-            here = [p for x, z in drawn if houses[n][0].exterior.distance(p := shapely.Point(x, -z)) < 0.7]
-            if here and (way := place.street(houses[n][0])):
-                many = houses[n][1]["class"] in ("apartments", "terrace")  # those have more than one front door, all on one side
-                here.sort(key=way[0].distance)
-                entrances[n] = here[:1]
-                for p in here[1:] if many else []:
-                    apart = 4 if houses[n][1]["class"] == "apartments" else 1  # one path for the two doors of one staircase
-                    if way[0].distance(p) < way[0].distance(here[0]) + 6 and min(map(p.distance, entrances[n])) > apart:
-                        entrances[n].append(p)
+    drawn = json.loads((HERE / f"mapped/doors/{place.name}.json").read_text()) if place.asked.get("standing") else None
+    in_wall = lambda what, shape: [p for x, z in drawn[what] if shape.exterior.distance(p := shapely.Point(x, -z)) < 0.7]
     shapely.prepare(blocked)
     for n, (shape, row, hand) in enumerate(houses):
         middle, area = shape.centroid, shape.area
@@ -398,7 +423,19 @@ def lay_out(place):
             b["h"] += 1
         if near is not None and sides:
             facing = sorted(sides, key=lambda w: -toward(w, foot) * 6 + near[0].distance(shapely.Point(w[0])) * 0.25 - min(w[2], 8) * 0.12 + (0 if open_to(w[0], w[1], GATE) else 20))
-            if b["c"] == "garages":
+            if drawn:
+                if small and (gates := in_wall("gates", shape)):
+                    wall = min(walls(shape), key=lambda w: shapely.LineString(w[3:]).distance(gates[0]))
+                    middle = np.mean([p.coords[0] for p in gates], axis=0)
+                    ways = (laid for room in (max(2.4, min(5.6, wall[2] - 0.4)), 2.4) if (laid := place.way(middle, wall, room, blocked)))
+                    drives.append((next(ways, None) or strip([middle, middle + wall[1] * APRON], 2.4).difference(blocked), 1))
+                elif not small:
+                    doors = in_wall("doors", shape)
+                    found = place.ways_in(shape, doors, blocked, 1 if row["class"] == "terrace" else 4 if row["class"] == "apartments" else None)
+                    paths += [(path, 1 - lot.random() * (1 - LOOSE) if flats else lot.random()) for _, _, path in found]
+                    if found:
+                        b["doors"], front = [round(float(v), 1) for _, door, _ in found for v in (door[0], -door[1])], found[0][:2]
+            elif b["c"] == "garages":
                 gate = max(facing, key=lambda w: w[2] * (0.6 + toward(w, foot)) * (1 if open_to(w[0], w[1], GATE) else 0.3))
                 b["way"] = round(math.degrees(math.atan2(gate[1][1], gate[1][0]))) % 360
                 room = near[0].distance(shapely.Point(gate[0])) - near[1]
@@ -460,7 +497,7 @@ def lay_out(place):
                     b["doors"] += [round(float(spot[0]), 1), round(float(-spot[1]), 1)]
         if b["c"] == "detached":
             homes.append((shape, near, lot, front if b.get("doors") else None, said))
-        if row["class"] == "terrace" and entrances[n]:
+        if row["class"] == "terrace" and (entrances[n] or drawn and b.get("doors")):
             b["terrace"] = 1  # for between_gardens()
         rows.append(b)
     garages = [shape for (shape, _, _), b in zip(houses, rows) if b["c"] == "garage"]
@@ -688,8 +725,12 @@ def write(place, rows, drives, paths, left=shapely.Polygon(), script="mapped_pla
              for p in whole(square.intersection(shapely.box(x, y, x + SLAB, y + SLAB)).difference(shapely.union_all([laid, homes.buffer(-0.3), models.buffer(-0.3), *[line.buffer(half) for _, _, line, half in place.streets]])))] if not square.is_empty else []
     laid = shapely.union(laid, square)
     beside = neighbours(place)
+    drawn = json.loads((HERE / f"mapped/doors/{name}.json").read_text()) if place.asked.get("standing") else {}
+    doors = shapely.MultiPoint([(x, -z) for x, z in drawn.get("doors", [])])
     for shape, lot in paths:
         rest = sorted((q for q in shapely.get_parts(shape.difference(laid).difference(beside)) if q.area >= 0.8), key=lambda q: -q.area)
+        if doors:  # the piece at the door, not the one beyond a drive that crosses it
+            rest.sort(key=doors.distance)
         for piece in rest if place.asked.get("fine") else rest[:1]:
             laid = shapely.union(laid, piece)
             if lot < LOOSE:
@@ -706,7 +747,7 @@ def write(place, rows, drives, paths, left=shapely.Polygon(), script="mapped_pla
     short = lambda points: "[" + ",".join(f"[{x:.1f},{-y:.1f}]".replace(".0,", ",").replace(".0]", "]") for x, y in points) + "]"
     rings = lambda p: "[" + ",".join(short(r.coords[:-1]) for r in (p.exterior, *p.interiors)) + "]"
     courts, play = grounds(place, closed, laid, [p for p in (outline(b) for b in rows if b["c"] == "kindergarten") if not any(yard.contains(p.centroid) for _, yard in place.schools)])
-    clear = shapely.union_all([laid, beside, *[p for _, p in courts], *place.pitched]).buffer(0.7) | left
+    clear = shapely.union_all([laid, beside, *[p for _, p in courts], *place.pitched]).buffer(0.7) | left | shapely.MultiPoint([(x, -z) for k in drawn.values() for x, z in k]).buffer(1.6)  # no hedge against a door
     lines, parked = pieces(behind, clear), bays(place, closed)
     if place.asked.get("hedges", 1):
         lines = hedges(place, rows, clear) + lines

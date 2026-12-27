@@ -77,8 +77,8 @@ const walls = read('buildings').map((b) => b.r[0]), inWall = ([x, z]) => walls.s
   return Math.hypot(ax + dx * t - x, az + dz * t - z) < 0.7;
 }));
 const standing = places.filter((p) => existsSync(`${PIPELINE}/mapped/${p}.json`) && JSON.parse(readFileSync(`${PIPELINE}/mapped/${p}.json`, 'utf8')).standing);
-const stray = standing.flatMap((p) => { const doors = JSON.parse(readFileSync(`${PIPELINE}/mapped/doors/${p}.json`, 'utf8')); return doors.length ? doors.filter((d) => !inWall(d)) : [p]; });
-check(!stray.length, `${standing.length} of them pave round houses of buildings.json, and every door they lead to is in a wall there${stray.map((d) => ` ${d}`)}`);
+const stray = standing.flatMap((p) => { const { doors, gates } = JSON.parse(readFileSync(`${PIPELINE}/mapped/doors/${p}.json`, 'utf8')), all = [...doors, ...gates]; return all.length ? all.filter((d) => !inWall(d)) : [p]; });
+check(!stray.length, `${standing.length} of them pave round houses of buildings.json, and every door and gate they lead to is in a wall there${stray.map((d) => ` ${d}`)}`);
 const shapes = new Set(houses.map((b) => String(b.r[0]))), unfinished = places.filter((p) => {
   const list = `${PLACES}${p}-houses.json`, ground = `src/yards/far/${p}.js`;
   return (standing.includes(p) ? existsSync(list) : !existsSync(list) || !JSON.parse(readFileSync(list, 'utf8')).every((b) => shapes.has(String(b.r)))) || (surveyed.includes(p) && !existsSync(`${PIPELINE}/far-hedges/${p}.json`)) || !existsSync(ground) || !/BUILT/.test(readFileSync(ground, 'utf8')) || !/HEDGED/.test(readFileSync(ground, 'utf8'));
