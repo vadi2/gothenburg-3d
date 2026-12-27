@@ -6,7 +6,7 @@ Gothenburg 3D is open: anyone may use it, change it and pass it on, also commerc
 |---|---|---|
 | **Code** | `src/`, `pipeline/`, `scripts/`, `tests/`, `renderer/`, `index.html`, the pages and scripts in `public/` and the files that build and test the game, except the lists of data and the pictures in them | [GNU General Public License, version 3](LICENSE) |
 | **Data** about the city | the files in `public/data/`, except the three named in the next row, and the lists in the code (see below) | [Open Database License 1.0](LICENSES/ODbL-1.0.txt) |
-| **Our own texts, pictures and models** | `docs/`, `credits/`, the `*.md` files, in `public/data/` the files `histories.json`, `history-links.json` and `statues.bin`, `models/`, `public/loading.webp`, pictures of the game (also those in `renderer/gallery/` and `renderer/web/`, and on the branch `pr-photos`), and in `public/models/` the bench, the shelter, the trim of houses and the wood of the lime trees | [Creative Commons Attribution 4.0](LICENSES/CC-BY-4.0.txt) |
+| **Our own texts, pictures and models** | `docs/`, `credits/`, the `*.md` files, in `public/data/` the files `histories.json`, `history-links.json` and `statues.bin`, `models/`, `public/loading.webp`, the materials `setts-arcs` and `asphalt-new` (made from the owner's photos; the photos themselves are not included), pictures of the game (also those in `renderer/gallery/` and `renderer/web/`, and on the branch `pr-photos`), and in `public/models/` the bench, the shelter, the trim of houses and the wood of the lime trees | [Creative Commons Attribution 4.0](LICENSES/CC-BY-4.0.txt) |
 | **What others made** | see below | their own licences |
 
 **Lists in the code.** Many houses, yards and streets are written down as lists of places and numbers in `src/`, `pipeline/` and `tests/`. Those lists are data, under the Open Database License: many come from OpenStreetMap, which asks for that. The code round them is under the GPL.
@@ -25,8 +25,7 @@ If you publish a changed or extended version of the data, you have to do so unde
 The licences above cover what is ours to give, and do not touch what comes from others; that goes for the artist's rights in a sculpture we modelled, too. All of it is named with its licence on the [credits page](public/credits.html) and in `credits/`, some also in a file beside it:
 
 - **Data:** OpenStreetMap and Overture Maps (ODbL; this is why ours is too), the City of Gothenburg, the Swedish National Heritage Board and the Geological Survey of Sweden (CC0), ESA WorldCover and the canopy heights by Meta and the World Resources Institute (CC BY 4.0), the Copernicus height model (terms of its own).
-- **Materials, skies, objects, clothes and people:** `public/materials/`, `public/sky/`, `public/shops/`, `public/cinematic/`, `public/models/people/`, the rider, the backpack and the helmet (CC0, CC BY and MIT).
-- **Two materials from the owner's own photos,** `setts-arcs` and `asphalt-new`: made for this game, and not under any of the three licences.
+- **Materials, skies, objects, clothes and people:** `public/materials/` and `public/cinematic/` (except our own two materials), `public/sky/`, `public/shops/`, `public/models/people/`, the rider, the backpack and the helmet (CC0, CC BY and MIT).
 - **The typefaces:** `public/fonts/` (SIL Open Font License 1.1).
 - **three.js** (MIT), and the review tools in `.claude/` (see `.claude/licences/`).
 
