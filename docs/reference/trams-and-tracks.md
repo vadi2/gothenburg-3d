@@ -91,10 +91,35 @@ Whoever is up there asks with their height: `ctx.platformAt(x, z, y)`; without o
 **Trams beyond the map** (T10 round 64): they used to vanish at the edge of the detailed map. Now they run on over the tracks of `beyond-rails.js` for the 500 m that have rails
 (`src/features/trams/beyond.js`), and come back on the track beside. Not at (-3973, -677): there a tunnel follows after 180 m that the data leaves out. On the line to Frölunda they end after 195 m, before the bridge of Tunnlandsgatan: as the land lies out there it is only
 2.8 m above the track (`LOW_BRIDGES`). The line to Frölunda by Axel Dahlströms torg
-and a track near Linnéplatsen were closed to trams since the first version ("a car park", "a house"); nothing stands on them now, so trams run there too. Hardly any trams: the track
-northwards over Slakthusgatan (2272, -2538), a single track in the map that is drawn in one direction only. No wires out there yet. Test: `tests/trams-beyond.mjs`.
+and a track near Linnéplatsen were closed to trams since the first version ("a car park", "a house"); nothing stands on them now, so trams run there too. No wires out there yet. Test: `tests/trams-beyond.mjs`.
 
 **Shelters**: a stop within 10 m of a shelter of the map, on the same side of the street, gets none of the game's own (`street-details.js`); 81 stood within 5 m of one before.
+
+## The lines, from 13 December 2026
+[The operator's line map of that day and its news page on the change; OpenStreetMap's 24 route relations, ODbL, as of 20 December 2026; T76, 27 December.] Twelve lines, every one as often as the next (8 minutes apart in the
+peaks, 10 by day), so the game has trams on each in proportion to its length. Number box and digits in the line's colour:
+
+| Line | From | To | Colour, digits | Runs by |
+|---|---|---|---|---|
+| 1 | Tynnered | Östra Sjukhuset | white, dark | Stenpiren |
+| 2 | Högsbotorp | Biskopsgården | yellow, dark | Seminariegatan, Vasaplatsen, Grönsakstorget, Brunnsparken |
+| 3 | Marklandsgatan | Kålltorp | blue, white | Mariaplan, Järntorget, Vasaplatsen, Valand, Brunnsparken |
+| 4 | Mölndal | Angered | green, white | Korsvägen, Valand, Brunnsparken |
+| 5 | Länsmansgården | Östra Sjukhuset | red, white | Lilla Bommen, Brunnsparken, Korsvägen, Virginsgatan |
+| 6 | Länsmansgården | Kortedala | orange, dark | Järntorget, Sahlgrenska, Korsvägen, Scandinavium |
+| 7 | Tynnered | Bergsjön | brown, white | Sahlgrenska, Vasaplatsen, Brunnsparken |
+| 8 | Frölunda | Angered | purple, white | Sahlgrenska, Korsvägen |
+| 9 | Kungssten | Angered | light blue, dark | Järntorget, Grönsakstorget, Brunnsparken |
+| 10 | Guldheden (Doktor Sydows Gata) | Lindholmen | light green, dark | Chalmers, Valand, Brunnsparken, Lilla Bommen |
+| 11 | Saltholmen | Bergsjön | black, white | Fjällgatan, Stenpiren, Brunnsparken |
+| 12 | Mölndal | Lindholmen | turquoise, dark | Korsvägen, Scandinavium, Drottningtorget |
+
+Left out: line 13 (five trips on weekday mornings, one way only) and the museum trams. **The stops Lana and Ekedal closed on 13 December 2026**; the map still has them. It also has places where no line stops (Älvsborgsplan, the
+reserve stops by Vasa Viktoriagatan, a third pair at Brunnsparken, two at Marklandsgatan, one at Wavrinskys Plats): on tracks of a line they are out of `STOPS` in `src/features/trams.js`, or its trams would stop there.
+`pipeline/tram_lines.py` fetches the lines, `src/features/trams/lines.js` finds each on the game's tracks, both ways, and `tests/tram-lines.mjs` rides them. A new timetable: change `LINES` in the script and run it.
+**One track for both ways**: the bridge over Slakthusgatan (2262,-2470), on the way to Angered. The data has it in one direction only; `SINGLE` in `trams.js` adds the other, and one tram waits for the other there.
+Sources: [line map](https://www.vasttrafik.se/globalassets/media/kartor/linjenatskartor/sparvagn/480580_sparvagn-stombuss-bat_a3.pdf), [closed stops](https://www.vasttrafik.se/om-vasttrafik/nyhetsarkiv/forandringar-i-sparvagnstrafiken-hallplatserna-ekedal-och-lana-dras-in/),
+[how often](https://www.vasttrafik.se/globalassets/media/dokument/styrelsehandlingar-och-protokoll/moten-2025/13-juni/nr-11.1-trafikplan-2026_rev.pdf) (page of the trams), OpenStreetMap relations 5455642 and 5455643 (line 1) and those in the script.
 
 ## Railway beds from above
 [The city's aerial photo, 2025, CC0, twelve places from Olskroken to Sävenäs and Backaplan looked at.] A track bed is a warm brown, 0.3 to 0.4 times as bright as a sunlit street beside it, brownest between the rails; the sleepers are hardly lighter

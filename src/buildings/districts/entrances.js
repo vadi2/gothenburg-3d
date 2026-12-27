@@ -8,6 +8,7 @@ const UNDER = 4.5; // m: the nearest mapped door within this of a canopy is the 
 const SHORT = 5; // m of wall: a shorter one often has no room for a door. A house whose doors all are in such walls keeps the ones it had.
 const LOW = 30; // dm: a house no higher than that has no room over a mapped door, and keeps its own
 const NO_HOUSE = new Set(['garage', 'shed', 'service']); // these have doors or openings of their own kind
+const TERRACES = new Set(['ltTerrace']); // a door may open onto these
 const STAIRWELLS = new Set(['ltDark', 'ltDarkSolar']); // slabs with a door in every stairwell, of which the map knows only those in one end
 // [x, z] on a wall. Guesses, because nobody has mapped these: in the middle of the wall towards the street or the path, which the city's aerial photo of 2025 shows.
 const BY_HAND = [
@@ -54,6 +55,7 @@ const BY_HAND = [
   [3873.0, -534.4], // the long flats behind the school: from the paved yard, not from the rock behind it
   [-2762.0, 1752.9], // the white house on Seglaregatan: behind the railing that the city's survey has at its wall
   [-3411.3, 1880.5], // Klippan's flats by the empty yard: from the lane, where no photo shows it; their gable is closed
+  [161.0, 1344.5], // the block with the terrace at Kapellgången: to the walk along its court, between the balconies in the photo
   [349.1, 1507.2], // the fish shop at Kapellplatsen, under its awning
   [614.4, 2558.2], // the care home on Doktor Allards gata, towards the turning place
   [-491.5, 2585.4], [-576.6, 2770.5], [-769.3, 2415.7], [-352.1, 2545.5], // Sahlgrenska: the first by the canopy towards the street, the others where the game had them, now on the ground
@@ -91,7 +93,7 @@ export function giveDoors(buildings, doors, field = 'doors', { low = LOW, short 
   let west = Infinity, east = -Infinity, north = Infinity, south = -Infinity;
   for (let i = 0; i < doors.length; i += 2) { west = Math.min(west, doors[i]); east = Math.max(east, doors[i]); north = Math.min(north, doors[i + 1]); south = Math.max(south, doors[i + 1]); }
   const reach = 200; // no house is longer than that
-  const near = buildings.filter((b) => { const x = b.r[0][0] / 10, z = -b.r[0][1] / 10; return !b.mh && b.c !== 'roof' && x > west - reach && x < east + reach && z > north - reach && z < south + reach; });
+  const near = buildings.filter((b) => { const x = b.r[0][0] / 10, z = -b.r[0][1] / 10; return !b.mh && b.c !== 'roof' && !TERRACES.has(b.look) && x > west - reach && x < east + reach && z > north - reach && z < south + reach; });
   const BESIDE = NEAR * 20, boxes = near.map((b) => { // dm: only the few houses beside a door are looked at closely
     const x = b.r[0].filter((_, i) => i % 2 === 0), y = b.r[0].filter((_, i) => i % 2);
     return [Math.min(...x) - BESIDE, Math.max(...x) + BESIDE, Math.min(...y) - BESIDE, Math.max(...y) + BESIDE];
