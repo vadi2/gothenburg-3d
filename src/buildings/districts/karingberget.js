@@ -43,7 +43,7 @@ const { LOOKS, named } = nameLooks('karingberget', [
   [-6406.45, 3041.05, hall(GREY, DARK, { pitch: 0.2 })],
   [-6415.15, 3024.45, flatHall(GREY, '#7a868d')],
   [-6237.9, 3124, hall('#c9c7ba', '#cdd0c9', { pitch: 0.3, plain: 1, blind: 1, terrace: { unit: 11, white: '#c9c7ba', homes: [{ line: [-6247.3, -3109.1, -6253.7, -3117.9], parts: [{ u: 2.2, w: 6.5, board: '#2c2f2e', y: [-4, 3.6] }] }] } })], // a tent, open towards the quay: the dark inside is a field on its short side
-  [-6268.8, 3431.7, hall(RED, '#333b43', { pitch: 0.06 })], // the black hall in the wood
+  [-6268.8, 3431.7, hall(RED, '#333b43', { pitch: 0.06 })], // the hall with the black roof, in the wood
   [-6133.05, 3481.25, hall(PALE, '#b9bfbf', { pitch: 0.1 })],
   [-6197.4, 3463.85, flatHall(GREY, '#414f57')],
   ...all(flatHall('#d8cfb8', '#59636c', { style: LAMELLA, plain: 1, stack: 0 }), [[-6039.35, 3376.5], [-6039.35, 3402.8]]), // low, between the wings of the H
