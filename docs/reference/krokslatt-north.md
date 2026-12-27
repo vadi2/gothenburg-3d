@@ -48,7 +48,7 @@ The same two sources, and for Olofshöjd the text of the city's plan of 2016 (on
 | Olofshöjd, some fifty houses | one slope each, 1.9 m from eaves to high edge; which side it falls to is read off the heights of both eaves, house by house, in `olofshojd.js`. At (1470, 2107) the map does not say: guessed. The game gives the two bent ones, (1536, 2078) and (1639, 2354), a hipped roof |
 | The two new ones (1544, 2213), (1546, 2258) | 14 to 15 m to the eaves in the east, 4.8 m more in the west, paler orange. In the photo the roof is two slopes with a step of a metre or so between them; the game has one |
 | Lanes between the rows | paved, with bicycle roofs, beds and low sheds; the game had lawn. Paving read off the photo, `asphalt_yards.py` |
-| Two low stores at (1609, 2228) and (1614, 2245) | flat dark roofs, a paved yard west of them; between them a pen under a green cover (1605, 2240). Red boards, grey boards and the doors are a guess |
+| Two low stores at (1609, 2228) and (1614, 2245) | flat dark roofs, a paved yard west of them; between them a green cloth over a frame (1605, 2240), in the game a small shed with a green roof. The walls and doors of all three are a guess |
 | Slabs by Eklandagatan (1300, 1950) | dark sheet to the north and tiles to the south on three of them; heights of 19 houses from the base map |
 
 `pipeline/krokslatt-north-canopies.json` has 62 open roofs from the base map (its type "Skärmtak"): over doors, bicycles and terraces. Those on Mölndalsvägen's shop fronts are not in it.
@@ -56,8 +56,6 @@ The same two sources, and for Olofshöjd the text of the city's plan of 2016 (on
 `pipeline/krokslatt-north-porch-roofs.json` has 50 roofs two floors up along the rows, about 2 x 4 m, from the base map (its type "Skärmtak", a roof without walls), 5.1 to 6.1 m high (two higher ones, 6.7 and 7.4 m in the map, are held to 6.1).
 Their lean in the photo agrees with that height; their shadows look shorter because the next one cuts them off. OpenStreetMap has the front doors on the wall right under 26 of them. Blue-grey sheet on top; the posts are a guess. Each was moved
 up to 1.5 m, to stand against the wall the game has.
-
-**Still missing:** in the yard at (1605, 2239) a green cloth over a frame; the game has a small shed with a green roof.
 
 ## North of Lyckholms, Vörtgatan and the car park
 
