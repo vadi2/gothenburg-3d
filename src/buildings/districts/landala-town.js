@@ -42,19 +42,21 @@ const awnings = (to) => AWNINGS.map(([top, ...at]) => ({ to, at, w: 3, deep: 1.3
 // [middle of the wall, its cells from left to right, floors above the ledge]. Where the oriels stand is on the aerial photo, by a strip of verdigris each has at the eaves, and so are most of the balconies; the windows between them are a guess.
 const BRICK = '#654b41';
 const FRONTS = [
-  [80, -1332, 'SDSSSqODSqODSS', 5], [118.4, -1345, 'ODqSODSqSODS', 5], [136.9, -1380.5, 'SODqSDSS', 4], [134, -1397.5, 'DSBD'], [122, -1387.4, 'SqDSDBD'], [107.4, -1358, 'BqODBSqD'], [78.8, -1348, 'BDqBSBqB'], [57.9, -1347.4, 'SDqS', 5],
+  [80, -1332, 'SDSSSqODSqODSS', 5], [109, -1330.9, 'SODq', 5], [118.9, -1345.9, 'qODqS', 5], [128.2, -1360.1, 'ODq', 5], [136.9, -1380.5, 'SODqSDSS', 5], [134, -1397.5, 'DSBD'], [122, -1387.4, 'SqDSDBD'], [113.9, -1368.6, 'SqB'], [105.2, -1354.5, 'DSqBS'], [98.7, -1344, 'D'], [78.8, -1348, 'BDqBSBqB'], [57.9, -1347.4, 'SDqS', 5],
   [158.6, -1457.8, 'ODqSOSDqSODSq'], [179.5, -1501.8, 'DSOqDSqOSDqS'], [203.1, -1514, 'SODqSDS'], [218.5, -1512.4, 'DSSD'], [205.2, -1529.5, 'BDqSBSDqBD'], [170.2, -1514.4, 'BDqSBSqDBDqSBSqD'], [142, -1455.6, 'BDqSBSqDBDqSBSqDS'],
   [142.4, -1419.9, 'DSOqDS'], [155.8, -1422.9, 'SOD'], [154.1, -1431.3, 'DSq'],
   [191.2, -1432.9, 'ODSqSODqSOSDS'], [214.6, -1472, 'SDOqDSqODS'], [223.8, -1491.6, 'DSqSD'], [202.9, -1481.6, 'BDSBqBDBS'], [177.8, -1439.3, 'BDqSBSqDBSqSB'], [175.3, -1410.3, 'DSqS'],
 ];
 // The two towards the lane have white balconies, by the edge of a photo; there they begin above the terrace and its screens (1.9 m).
 const COURT = [
-  [143.4, -1337.3, 'BDqSBSqDBDSq', 5, 1.9], [150.2, -1308.7, 'SODqSSqDS'], [167.5, -1310.8, 'DSqSD'], [161.9, -1320.8, 'DqSB'], [159.4, -1339.9, 'ODqSOSDq'],
-  [172.6, -1378.2, 'DqSOSDqOqSDS'], [173.4, -1402.5, 'DSqS'], [159, -1382.8, 'BDqSBSqDBSD', undefined, 1.9],
+  [144, -1339.4, 'BDqSDSBqSDqBS', 5, 1.9], [150.2, -1308.7, 'SODqSSqDS'], [167.5, -1310.8, 'DSqSD'], [161.9, -1320.8, 'DqSB'], [160.1, -1342, 'SODqSOSDq'],
+  [173.3, -1380.3, 'DqOSqSDOSDq'], [173.4, -1402.5, 'DSqS'], [159.7, -1384.9, 'DSqBDqSDBSq', undefined, 1.9],
 ];
 const fronts = (list, more) => list.map(([x, y, cells, up, over]) => ({ kind: 'kgfront', near: [x, y], cells, up, over, brick: BRICK, ...more }));
-const brick = { style: LAMELLA, walls: [BRICK], brick: 1, fresh: 1, tiles: 1, pitch: 0.42, felt: TILES, clay: CLAY, soffit: VERDIGRIS, plain: 1, art: fronts(FRONTS) };
+const brick = { style: LAMELLA, walls: [BRICK], brick: 1, fresh: 1, tiles: 1, pitch: 0.42, felt: TILES, clay: CLAY, soffit: VERDIGRIS, plain: 1, lights: 0, art: fronts(FRONTS) };
 const court = { ...brick, art: fronts(COURT, { rail: '#d3d2cc' }) };
+// Where a house stands in steps up the hill, the tiles of each lower part run on into the hipped end of the next one, north-west of it.
+const JOINED = [8.2, 0.42];
 // Landalagatan and Kapellgången: towards the street balconies along every floor from end to end, fronts of pale pink slabs
 // between dark uprights; towards the yard smooth beige slabs. `to`: the way the balconies face.
 const gallery = (to, sheet, more) => ({ style: LAMELLA, walls: ['#aca08e'], fresh: 1, sheet, pitch: 0.3, foot: [3.4, '#9d8b6c'],
@@ -83,7 +85,7 @@ export const LOOKS = {
   ltDarkSouth: { ...dark, dress: { stacks: [...darkStacks, { to: SOUTH, min: 12, every: 3.2, w: 2.8, deep: 1.25, clear: 2.2, rail: PALE }, ...awnings(SOUTH)] } },
   // Two rows of solar cells up both slopes, almost from end to end.
   ltDarkSolar: { ...dark, felt: '#c48a6a', cells: [[[-22.4, 1505], [-19.6, 1572], [-16.5, 1571.9], [-19.3, 1505]], [[-9.9, 1571.5], [-12.7, 1504.5], [-15.8, 1504.6], [-13, 1571.6]]].map((at) => ({ at, rows: 2, cols: 24, fill: [0.96, 0.96] })) },
-  ltBrick: brick, ltBrickCourt: court,
+  ltBrick: brick, ltBrickLow: { ...brick, joined: JOINED }, ltBrickMiddle: { ...brick, roof: 'gabled', hipAt: [90, -1315] }, ltBrickCourt: court, ltBrickCourtLow: { ...court, joined: JOINED },
   // The terrace along that one, over the lane west of it: a wall of concrete, and a screen from the edge to the house between two patios (0.4 m of it is in the deck).
   ltTerrace: { style: LAMELLA, blind: 1, gable: CONCRETE, walls: [CONCRETE], roof: 'flat', felt: '#a79f90', cap: '#c4c1b8', noPlant: 1, shut: 1, rim: 0.3, // so high that the ground stays below it
     works: [[135.7, 1327.4], [137.9, 1333.7], [141, 1342.7], [144, 1351.7], [147, 1360.6]].map(([x, z]) => ({ at: [x + 0.3, z - 0.1, x + 3.9, z - 1.34, x + 3.96, z - 1.17, x + 0.36, z + 0.07], skin: 'pale', walls: 2.2 })) },
@@ -131,7 +133,7 @@ const HOUSES = [
   [228, 1802, 'ltSlabEnd', 178, 1], [257, 1783, 'ltSlab'], [85, 1599, 'ltSlab'], [118.5, 1577.5, 'ltSlab'], [123.9, 1673.8, 'ltSlab'], [173.4, 1667.5, 'ltSlab'], [198.5, 1667.2, 'ltArbour'],
   [202.3, 1634.9, 'ltSlabYard'], [243.9, 1699.3, 'ltSlabYard'], [175.2, 1736.3, 'ltSlabHill'], [285.6, 1762.8, 'ltSlabYard'], [155.1, 1564, 'ltSlabYard'], [169.6, 1785.5, 'ltSlopeRow'],
   [-35.5, 1620.8, 'ltDark'], [-63.4, 1542.8, 'ltDark'], [-16.2, 1538.2, 'ltDarkSolar'], [-40.8, 1465.3, 'ltDarkSouth'], [-21, 1465, 'ltDarkSouth'], [-63, 1466, 'ltDarkSouth'], [30.4, 1539.5, 'ltDarkEast'],
-  [98.5, 1362.2, 'ltBrick'], [152.7, 1332.1, 'ltBrickCourt'], [144.2, 1335.6, 'ltTerrace'], [165.8, 1380.5, 'ltBrickCourt'], [198.7, 1452.5, 'ltBrickSolar'], [177, 1478.8, 'ltBrick'],
+  [84.5, 1339.2, 'ltBrickLow'], [112.2, 1350.2, 'ltBrickMiddle'], [125.9, 1377.2, 'ltBrick'], [152.7, 1334.3, 'ltBrickCourtLow'], [144.2, 1335.6, 'ltTerrace'], [166.5, 1382.6, 'ltBrickCourt'], [198.7, 1452.5, 'ltBrickSolar'], [177, 1478.8, 'ltBrick'],
   [298.2, 1706.8, 'ltGalleryWest'], [333.9, 1683.7, 'ltGalleryEast'], [328.8, 1610.2, 'ltGalleryRound'],
   [198.4, 1324.8, 'ltHovdingBrown'], [224.6, 1396.8, 'ltHovdingRing'],
   [216, 1271, 'ltErikRed', 0, 0, undefined, 4], [228, 1291, 'ltErikRed', 0, 0, undefined, 4], [240.3, 1311.5, 'ltErikRed', 0, 0, undefined, 3], [250.9, 1330.5, 'ltErikRed'], [258.4, 1344.8, 'ltErikRed'],
