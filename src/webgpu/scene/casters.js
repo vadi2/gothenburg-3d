@@ -11,7 +11,7 @@ import { describe, uniformsOf } from './casters/kinds.js';
 const EVERY = 0.5, STEP = 8, JUMP = 80; // s, m: gone through again after both; a jump starts over
 const REACH = 700, NEARBY = 250, SMALL = 0.004; // m; what is smaller than this part of its distance is left out
 const STILL = 35044, ROOM = 65536, MOVERS = 6000; // rays' room for instances, and what is kept for those that move
-const drives = (o) => !!o.geometry.attributes.brake || o.name.startsWith('traffic-'); // every tram has brake lights; not platforms and rails
+const drives = (o) => !!o.geometry.attributes.door || /^(traffic|cyclists-bikes)/.test(o.name); // all parts of a tram know how far its doors are open; platforms and rails do not
 const FIGURE = 2 | 8; // flags for the rays (docs/webgpu/rays.md): moves, and is a closed body that a ray from inside comes out of
 const LEVELS = [220, 420]; // m: further than these, a standing mesh is coarsened
 const SLICE = 0.8, RUSH = 4; // ms a picture for going through the scene and for sending: usual, and when there is nothing yet (start, jump)
