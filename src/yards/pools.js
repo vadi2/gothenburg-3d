@@ -159,6 +159,7 @@ function steel(T, s, put) {
   put(new T.RingGeometry(r - 0.02, r + 0.13, around, 1).rotateX(-Math.PI / 2).translate(0, WALL + 0.02, 0), POST);
   put(new T.CylinderGeometry(r + 0.13, r + 0.13, 0.06, around, 1, true).translate(0, WALL - 0.01, 0), POST);
   put(new T.RingGeometry(r, r + 0.4, around, 1).rotateX(-Math.PI / 2).translate(0, 0.035, 0), '#a7a196'); // gravel
+  if (s.foot < -0.4) put(new T.CylinderGeometry(r + 0.4, r + 0.4, 0.035 - s.foot, around, 1, true).translate(0, (0.035 + s.foot) / 2, 0), '#a7a196'); // built up where the lawn falls away
   for (let k = 0; k < posts; k++) { const a = (k / posts) * 2 * Math.PI; put(new T.BoxGeometry(0.06, WALL + 0.2, 0.12).translate(r + 0.06, WALL / 2 - 0.1, 0).rotateY(a), POST); }
   const turn = s.luck * 37 % 6.283, add = (g, colour) => put(g.rotateY(turn), colour);
   for (const v of [-0.24, 0.24]) add(bar(T, [r + 0.75, -0.05, v * 1.3], [r + 0.12, WALL + 0.55, v], 0.022), '#e4e7e8'), add(bar(T, [r - 0.55, 0.9, v * 1.2], [r + 0.02, WALL + 0.55, v], 0.022), '#e4e7e8'), add(bar(T, [r + 0.13, WALL + 0.55, v], [r + 0.01, WALL + 0.55, v], 0.022), '#e4e7e8');

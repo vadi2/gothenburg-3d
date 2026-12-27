@@ -19,8 +19,6 @@ LISTS = [  # houses in none of the AREAS, as in the lists of krokslatt_sheds.py:
     "kristinedal-east.json",
     "hogsbo-quarter.json",  # a new block of flats in the works south of Högsbo: the survey has its four houses as one (T61)
     "rya-west.json",  # beyond x -5008, as rya-refinery.json (T61)
-    "radasjon.json",
-    "radasjon-north.json",
     "stensjon-far.json",
     "lansmansgarden-far.json",  # north of the grid, z -3568; cut out of what beyond_edge.py finds in "lansmansgardenhill"
     "works-west.json",  # the works west of Biskopsgården's (T66)
