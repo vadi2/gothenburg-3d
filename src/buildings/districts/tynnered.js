@@ -3,7 +3,7 @@
 // Walls: photos in the city's planning papers. What they say, and what is a guess: docs/reference/tynnered.md.
 import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { giveDoors } from './entrances.js';
-import { all, nameLooks, settleHouses } from './settle.js';
+import { all, houseAt, nameLooks, settleHouses } from './settle.js';
 import DOORS from './tynnered-doors.js';
 
 const WHITE = '#e6e8e4', STONE = '#b9b5aa', DARK = '#4f585c';
@@ -105,9 +105,12 @@ const { LOOKS, named } = nameLooks('tynnered', [
   ...[[-4396.6, 6256.6], [-4394.1, 6234.9], [-4403.1, 6253.9]].map(([x, z]) => [x, z, garage('#8a7763', '#66704e'), 28, 1]), // Smyckegården's bicycles, under roofs of sedum: boards are a guess
   [-4468.5, 6620.2, low('#d9d9d4', '#69757b', { shop: { to: [[-0.86, 0.51]], h: 2.8, canopy: '#dfe1dd', portal: null, min: 12 } })], // the shop of the petrol station
   [-4439.1, 6657.1, low('#a8795c', '#66757c', { brick: 1 })], // a preschool
-  [-4024.8, 6722.5, { style: PLAIN, walls: ['#e3dfd4'], roof: 'hipped', tiles: 1, felt: '#bd7f60', pitch: 0.4, shut: 1 }], // the wash-house
+  [-4024.8, 6722.5, { style: LAMELLA, walls: ['#e3dfd4'], sober: 1, lights: 0, stack: 0, noPlant: 1, roof: 'hipped', tiles: 1, felt: '#d07f45', clay: [0.75, 0.9], pitch: 0.4 }], // the wash-house: walls and windows a guess; its door and chimney: WASH_HOUSE
 ]);
 export { LOOKS };
+
+/** The wash-house at Grevegårdsvägen, 2.9 m to its eaves: the door at the porch towards the garden, and the chimney (for slope-works.js), its height a guess. */
+const WASH_HOUSE = [-4019.6, 6726.7], CHIMNEY = { kind: 'stack', at: [-4024.6, 6721.2], w: 0.9, d: 0.9, up: 1.2 };
 
 const FOUR = new Set(named.filter(([, , look]) => LOOKS[look].wells || LOOKS[look].glazed).map((h) => h[2])); // Turkosgatan and Grevegårdsvägen
 
@@ -115,5 +118,8 @@ export function settle(buildings) {
   const found = settleHouses(buildings, named, LOOKS);
   for (const b of buildings) if (FOUR.has(b.look)) Object.assign(b, { f: 4, e: b.e && b.h }); // their eaves are all measured, also the one corrected above: see isMeasured in classify.js
   giveDoors(buildings, DOORS);
+  giveDoors(buildings, WASH_HOUSE, 'doors', { low: 28 });
+  const washHouse = buildings.find((b) => houseAt([[-4024.8, 6722.5]], b.r[0]));
+  if (washHouse) washHouse.tops = [CHIMNEY];
   return found;
 }
