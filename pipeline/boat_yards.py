@@ -1,4 +1,4 @@
-"""The boats that stand on land beside the western harbours, read off the city's aerial photo of April 2025.
+"""The boats that stand on land beside the western harbours, and six by the brook at the railway works (BROOK), read off the city's aerial photo of April 2025.
 
     python3 -I pipeline/boat_yards.py <folder of photos> [picture to check them on]
 
@@ -179,7 +179,7 @@ def apart(found):
 
 
 # Those by the brook at Slätta Damm's railway works (T65), one by one, as they are written: [x, z, heading, length, kind, colour].
-BROOK = [[-908.9, -3098.9, 0.2, 6.4, COVERED, "#4a5878"], [-906, -3100.2, 0.42, 6.8, COVERED, "#4a5878"], [-902.3, -3094.8, -0.58, 7.2, OPEN, "#f4f2ec"], [-898.9, -3092.6, -1.03, 7.2, OPEN, "#f4f2ec"],
+BROOK = [[-908.9, -3098.9, 0.2, 6.4, COVERED, "#4a5878"], [-906.0, -3100.2, 0.42, 6.8, COVERED, "#4a5878"], [-902.3, -3094.8, -0.58, 7.2, OPEN, "#f4f2ec"], [-898.9, -3092.6, -1.03, 7.2, OPEN, "#f4f2ec"],
          [-897.8, -3089.6, -1, 7.2, COVERED, "#7d8a80"], [-896.8, -3083.4, -1.04, 6.6, OPEN, "#e6dcc8"]]
 
 
