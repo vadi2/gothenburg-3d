@@ -118,8 +118,8 @@ export default {
       return { here: false, left: b.to === end ? b.left : b.left + dwell + run };
     }
     const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
-    /** Neither aboard nor ashore: without the ferry one would stand in the river. */
-    const onGangway = () => !aboard && under(player.position.x, player.position.z) !== null;
+    /** Neither aboard nor ashore: without the ferry one would stand in the river. Also while the gangway goes in, until clearGate has moved you ashore. */
+    const onGangway = () => !aboard && blockedAt(player.position.x, player.position.z) !== null;
     let hurrying = false;
     async function hurry() {
       const plan = panel.offer;

@@ -186,6 +186,34 @@ for (const [berth, out, left] of [[0, 15, 6], [3, 15.5, 6.7]]) { // out: m from 
   await page.evaluate(() => window.__ferry.step(90));
   s = await state(); check(`C on the gangway of berth ${berth} as it goes in: aside, not into the river`, s.dry, JSON.stringify(s));
 }
+// The gangway is closing already and moves you ashore, but there is still water under you: from the first moment the panel could offer it.
+for (const berth of [0, 1, 2, 3]) {
+  const pressed = await page.evaluate((berth) => {
+    const { ctx, player: p } = window.__game, { boats } = ctx, kit = window.__ferry, q = boats.berths[berth], b = kit.arrive(q, 20), s = q.end ? 1 : -1, sin = Math.sin(b.heading), cos = Math.cos(b.heading);
+    kit.ashore(q, true); kit.step(); boats.update(b.left - 6.2);
+    const x = 1.3, z = 15.3 * s; p.spawn(b.x + x * cos + z * sin, b.z - x * sin + z * cos, b.heading); kit.step(8); // 8: the panel is up to date
+    let n = 8; for (; n < 60 && !/Come at once/.test(document.querySelector('#ferry-panel').innerText); n++) kit.step();
+    const out = { n, left: b.left, far: Math.abs(kit.local(b).z) };
+    window.__run = ctx._update; ctx._update = () => {}; // as slow as a machine can be: not one frame until the time jumps
+    dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyC' }));
+    return out;
+  }, berth);
+  await page.waitForTimeout(700);
+  await until(() => !document.querySelector('#ferry-dark').classList.contains('on'));
+  await page.evaluate(() => { window.__game.ctx._update = window.__run; window.__ferry.step(90); });
+  s = await state(); check(`C while the gangway of berth ${berth} closes under you: ashore all the same`, s.dry, JSON.stringify({ ...pressed, dry: s.dry, spot: s.spot, text: s.text }));
+}
+// Pressed ashore, and aboard another ferry before it is dark: she does not leave early for that.
+const early = await page.evaluate(async () => {
+  const { ctx, player: p } = window.__game, { boats } = ctx, kit = window.__ferry, q = boats.berths[1], other = boats.berths.find((o) => o.ferry === 2 && o.stage === q.stage);
+  const c = kit.arrive(other, 5); kit.ashore(q, true); kit.step(8);
+  const offered = /Come at once/.test(document.querySelector('#ferry-panel').innerText), from = boats.time.value;
+  dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyC' }));
+  p.spawn(c.x, c.z, c.heading); kit.step(2);
+  await new Promise((r) => { setTimeout(r, 700); });
+  return { offered, aboard: ctx.ferry.aboard === c, moved: boats.time.value - from };
+});
+check('C, and aboard another ferry before it is dark: no jump', early.offered && early.aboard && early.moved < 10, JSON.stringify(early));
 await page.evaluate(() => { const { boats } = window.__game.ctx, q = boats.berths[0], b = window.__ferry.arrive(q, 6); window.__game.player.spawn(b.x + 0.7, b.z, b.heading + 0.4); window.__ferry.step(8); });
 s = await state(); const spot = s.spot;
 check('Aboard it says when she leaves', s.aboard && /Aboard the ferry to Stenpiren Leaves in \d:\d\d.*Leave now/.test(s.text), s.text);
