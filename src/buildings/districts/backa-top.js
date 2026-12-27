@@ -25,7 +25,7 @@ export const flat = (wall, felt, more) => ({ style: MODERN, walls: [wall], brick
 /** On the shops' roof, beside the cars (yards/far/selma-quarter.js): sedum along the square, the stairs, the lift, and the wall of the ramp. */
 const SHOPS = [
   { at: [877.6, -4727.2, 915.2, -4724, 918.7, -4707.8, 875.6, -4711.6], skin: 'sedum', walls: 0.15 },
-  { at: [872, -4723.2, 877, -4721.8, 873.8, -4709, 869, -4710.4], skin: 'slate', walls: 2.4 },
+  { at: [873.8, -4722.7, 877.4, -4721.7, 874.2, -4708.9, 870.6, -4709.9], skin: 'slate', walls: 2.4 },
   { at: [917.2, -4694.8, 922, -4693.8, 922.7, -4690.9, 917.9, -4691.9], skin: 'slate', walls: 2.4 },
   { at: [873.4, -4681.9, 914.4, -4669.9, 914.5, -4669.6, 873.5, -4681.6], skin: 'light', walls: 1 },
 ];
