@@ -8,7 +8,7 @@ export const WORKS = [
 
 /** Planks by the long house. */
 export const GOODS = [
-  ['timber', Math.PI / 2, ['wood', 'fresh'], 1, null, [-3825.6, -2566.7], [-3829, -2564.3], [-3829, -2563]],
+  ['timber', Math.PI / 2, ['wood', 'fresh'], 1, null, [-3824.1, -2566.7], [-3829, -2564.3], [-3829, -2563]],
 ];
 
 const row = (turn, long, wide) => (...at) => at.map(([x, z]) => [x, z, turn, long, wide]); // the first number: degrees from east to north
@@ -24,7 +24,7 @@ export const VANS = [
 /** The cars between them and in the lot west of them, those before the new house, and two by the long one. */
 export const CARS = [
   ...row(177, 4.9, 2.4)([-1361, -2270], [-1341.3, -2280.5], [-1341.4, -2272.9], [-1341.4, -2270.5], [-1341.4, -2268.1], [-1341.6, -2265.7]),
-  ...row(87, 4.9, 2.4)([-1340.3, -2257.6], [-1353.8, -2290.3]),
+  ...row(87, 4.9, 2.4)([-1340.3, -2257.6]),
   ...row(175, 4.8, 2.4)([-1378.9, -2275.7], [-1378.9, -2273], [-1379.4, -2265.1], [-1379.4, -2262.3], [-1379.8, -2259.6], [-1368.7, -2272.4], [-1368.2, -2263.5], [-1368.2, -2261]),
   ...row(90, 4.9, 2.4)([-1328.9, -2260.8], [-1326.4, -2260.8]),
   ...row(177, 4.9, 2.4)([-3818.3, -2596.4], [-3829.6, -2556.3], [-3829.8, -2553.7]),

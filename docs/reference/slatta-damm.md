@@ -225,6 +225,6 @@ x -2110 to -1890, z -4412 to -4070, beyond the height grid: 54 homes with steep 
 
 - **Measured** (building survey): the outlines of the hipped house at -3815,-2586, of the pale roof that joins it to the long house and of the two grey ones north and south of it, and their eaves, 3.6 to 4.1 m above the ground.
   The survey calls the three small ones canopies; the game gives them walls.
-- **Seen** (city's photo of 2025): both yards are asphalt from wall to wall. At the workshop, -1350,-2270, 15 white vans and 17 cars stand in rows. Its western roof is mid grey and hipped; the eastern one is brown to the north and orange-red to the south.
+- **Seen** (city's photo of 2025): both yards are asphalt from wall to wall. At the workshop, -1350,-2270, 20 white vans and 17 cars stand in rows. Its western roof is mid grey and hipped; the eastern one is brown to the north and orange-red to the south.
 - **Guessed:** walls, windows and doors.
-- **Left out:** one blue car by the north-western corner of the workshop, for which the game's house leaves no room, and the terrace and roof light at the hipped house.
+- **Left out:** two cars north of the workshop, for which the game's house and pavement leave no room, and the terrace and roof light at the hipped house.
