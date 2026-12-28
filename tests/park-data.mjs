@@ -174,6 +174,9 @@ for (const [name, x, z, sort] of [['west of the terraces in the south-west is pi
 // Woods that no map has, only the heights from space and the photo; and a clearing among them, a building site that those heights still show with trees.
 for (const [name, x, z, wood] of [["by Kviberg's cemetery is one", 3000, -3940, true], ['by Säveån is one', 3564, -2664, true], ['at (-6160, -3150) is gone', -6160, -3150, false]])
   check(`The wood ${name}`, ((kindAt(x, z) & 7) === 1) === wood, `${kindAt(x, z) & 7}`);
+// Between works and halls out there lies asphalt or lawn, as from space and on the photo, and rock on no garden's slope (far_yard_ground.py). build_outskirts.py alone makes gravel of it.
+const plain = [[1430, -4150, 'grass'], [2042, -3240, 'paved'], [3460, 5805, 'paved'], [4740, -2575, 'paved'], [-3330, -3010, 'lawn'], [320, -3520, 'lawn'], [-5700, 1550, 'yard']];
+for (const [x, z, what] of plain) check(`The ground at ${x}, ${z} is ${what}`, plan.kinds[kindAt(x, z) & 7] === what, plan.kinds[kindAt(x, z) & 7]);
 // Slottsskogen's west (small_parks.py): one tree at the place, of that kind, and gravel on the ground.
 const kindsAt = (x, z) => Object.entries(forest.trees).filter(([, l]) => l.some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, l[i + 1] / 10 + z) < 1)).map(([k]) => k);
 check('A Lombardy poplar stands on Azaleamattan', `${kindsAt(-1901.2, 2289.2)}` === 'poplar', `${kindsAt(-1901.2, 2289.2)}`);

@@ -86,7 +86,7 @@ const WOOD = 1, WATER = 4;                        // as in KINDS of the pipeline
 const FULL = 1.3; // the crowns of a wood reach into each other: seen from above, 83 to 92 % of it is crown, half of it 13 m high or more (heights from space, as in pipeline/outer_woods.py)
 const EVERGREENS = [null, 0.1, 0.35, 0.75]; // share of them in a wood, by bits 6-7 of the ground: see MIX in pipeline/outer_woods.py. The first: not known
 // Colour of the ground, and how much of the terrain's own grass it hides
-const GROUND = [['#6a7744', 0], ['#434a2b', 0.95], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#424a30', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
+const GROUND = [['#6a7744', 0], ['#434a2b', 0.95], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#424a30', 1], ['#7b766e', 0.8], ['#5f5d59', 0.95], ['#6a7744', 0.9]], ROAD = '#55534f';
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
 const PATH = 10, HEDGE = 11, BED = 12, ASPHALT_PATH = 13;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables; 13 is a path of asphalt, drawn as a street without lines
 const SURVEYED = ['Grimmered', 'West of Grimmered', 'Nya Varvet, western Hagen and Påvelund', 'Toltorp west', 'Toltorp under the rock', 'Toltorp far villas', 'Kyrkbyn', 'Bräcke, west of the outlines', 'North of Gulmårevägen', 'Biskopsgården and Tuve, beyond the outlines']; // districts of plot-edges.json with the real hedges: here none are made up
@@ -294,7 +294,7 @@ async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0
   const pixels = new Uint8Array(width * height * 4), rgb = (c) => { const v = parseInt(c.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255]; };
   const table = new Uint32Array(256), bytes = new Uint8Array(table.buffer), road = rgb(ROAD), out = new Uint32Array(pixels.buffer);
   for (let v = 0; v < 256; v++) {
-    const [c, hides] = GROUND[Math.min(v & 7, 5)], share = (v >> 3 & 3) / 3, a = share + hides * (1 - share), base = rgb(c);
+    const [c, hides] = GROUND[v & 7], share = (v >> 3 & 3) / 3, a = share + hides * (1 - share), base = rgb(c);
     for (let j = 0; j < 3; j++) bytes[v * 4 + j] = a ? (road[j] * share + base[j] * hides * (1 - share)) / a : base[j];
     bytes[v * 4 + 3] = Math.round(a * 255);
   }
