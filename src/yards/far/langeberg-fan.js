@@ -35,7 +35,7 @@ const beside = (line, off) => line.map(([x, z], i) => { const [u, w] = unit(line
 function rowsAlong(line, full) {
   const sums = [0];
   for (let i = 1; i < line.length; i++) sums.push(sums[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
-  const at = (s) => { const i = Math.min(Math.max(sums.findIndex((v) => v >= s), 1), line.length - 1), t = (s - sums[i - 1]) / (sums[i] - sums[i - 1]); return [0, 1].map((k) => line[i - 1][k] + (line[i][k] - line[i - 1][k]) * t); };
+  const at = (s) => { const i = Math.max(sums.findIndex((v, k) => v >= s || k === line.length - 1), 1), t = (s - sums[i - 1]) / (sums[i] - sums[i - 1]); return [0, 1].map((k) => line[i - 1][k] + (line[i][k] - line[i - 1][k]) * t); };
   const all = Math.floor(sums.at(-1) / BAY[0]), pieces = Math.ceil(all / PIECE), long = sums.at(-1) / pieces;
   return Array.from({ length: pieces }, (_, k) => {
     const [a, b] = [at(k * long), at((k + 1) * long)], [u, w] = unit(a, b), chord = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.floor(chord / BAY[0] + 0.1), rest = (chord - (n - 1) * BAY[0]) / 2;
@@ -45,3 +45,12 @@ function rowsAlong(line, full) {
 const MIDDLE = [[-638.5, 6213.5], [-633, 6218], [-627, 6220.5], [-621, 6221.5], [-615, 6220.3], [-609.5, 6217.5]]; // one row round the half-round bed by the street
 export const ROWS = [...BEDS.flatMap((bed, i) => [-1, 1].flatMap((side) => rowsAlong(beside(bed, side * (HALF + BAY[1] / 2)), 18 + ((i * 7) % 5) * 6))), ...rowsAlong(beside(MIDDLE, -BAY[1] / 2), 40)];
 export const COURTS = BEDS.map((bed) => ['#6b6154', [...beside(bed, HALF), ...beside(bed, -HALF).reverse()]]);
+/** Asphalt under rows of bays where langeberg.js has a gap: it follows the grey of the photo, and the cars that stood there are not grey. [x0, z0, x1, z1, turn], from bay to bay as in ROWS. */
+const GAPS = [
+  [-145.6, 6392.5, -150.6, 6406.9, -17], [-264.6, 6378.5, -236.9, 6382.7, 81], [-293, 6388.7, -281, 6388, 93], [-295.6, 6399.4, -280.6, 6405, 70], [-274.4, 6435.6, -279.4, 6446.5, -25],
+  ...ROWS.filter(([x0, z0, x1, z1]) => [[-561, 6177], [-565.5, 6168]].some(([x, z]) => Math.hypot(x - (x0 + x1) / 2, z - (z0 + z1) / 2) < 5)).map(([x0, z0, x1, z1, , turn]) => [x0, z0, x1, z1, turn]),
+];
+export const YARDS = GAPS.map(([x0, z0, x1, z1, turn]) => {
+  const a = (turn * Math.PI) / 180, u = [Math.cos(a) * 2.8, -Math.sin(a) * 2.8], [e, s] = unit([x0, z0], [x1, z1]).map((v) => v * 1.4);
+  return [[[x0 - e - u[0], z0 - s - u[1]], [x1 + e - u[0], z1 + s - u[1]], [x1 + e + u[0], z1 + s + u[1]], [x0 - e + u[0], z0 - s + u[1]]]];
+});
