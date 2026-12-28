@@ -7,6 +7,7 @@ Where it comes from, since 28 December (T63). `public/data/outskirts.bin` holds 
 |---|---|---|
 | grass, meadow, rock, water | as the map says | `build_outskirts.py` |
 | wood | the map's, and what is wood from space and on the photo | `build_outskirts.py`, `outer_woods.py` |
+| grass on a plot of works in the north, x -2000 to 1000 | as the photo of 2025 shows it, finer than from space | `outer_lawns.py` (T65) |
 | paved | asphalt, plain: works, shops, rail yards, building sites, wherever it is not green | `far_yard_ground.py` |
 | lawn | a garden on a slope, where `terrain.js` alone would draw rock | `far_yard_ground.py` |
 | yard | gravel with weeds and fields of old slabs: only quarries, tips and cleared land, 21 ha | `build_outskirts.py` |

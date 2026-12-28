@@ -2,6 +2,7 @@
 import { POSTWAR } from '../postwar.js';
 import * as anggardenNew from './anggarden-new.js';
 import * as anggardenRows from './anggarden-rows.js';
+import * as anggardenFelt from './anggarden-felt.js';
 import * as anggarden from './anggarden.js';
 import * as anggardenWest from './anggarden-west.js';
 import * as anggardenVillas from './anggarden-villas.js';
@@ -123,6 +124,7 @@ import * as flatas from './flatas.js';
 import * as kaveros from './kaveros.js';
 import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
+import * as hogsboTops from './hogsbo-tops.js';
 import * as harlanda from './harlanda.js';
 import * as harlandaAnnexes from './harlanda-annexes.js';
 import * as kalltorp from './kalltorp.js';
@@ -456,6 +458,7 @@ const DISTRICTS = [
   anggardenVillas, // and this one
   anggardenGarages, // and this one
   anggardenWest,
+  anggardenFelt, // before the list for all of Änggården
   anggarden,
   avenyn,
   bagaregarden,
@@ -661,6 +664,7 @@ const DISTRICTS = [
   bifrost,
   gruvgatan,
   hogsbohojd,
+  hogsboTops,
   torpaHospital,
   vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left

@@ -1,7 +1,7 @@
 """Lawn or asphalt between the houses beyond the edge of the map, for the ground map of public/data/outskirts.bin (T63).
 
 Usage: python3 -I pipeline/far_yard_ground.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data; needs rasterio; a few seconds)
-Run after build_outskirts.py, outer_woods.py and build_terrain.py. Running it again changes nothing. Sources: Copernicus Sentinel-2 (DAYS: summer days without a cloud, squares of 10 m; free for
+Run after build_outskirts.py, outer_woods.py, outer_lawns.py and build_terrain.py. Running it again changes nothing. Sources: Copernicus Sentinel-2 (DAYS: summer days without a cloud, squares of 10 m; free for
 every use), fetched from the open bucket "sentinel-cogs", and the land use of Overture Maps, as in build_outskirts.py.
 
 1. The map says "industrial", "commercial" or "retail" of a whole plot with its lawns, trees and car parks, and build_outskirts.py calls all of it a yard: the game draws gravel with weeds there, and fields of
@@ -15,7 +15,7 @@ import numpy as np
 from scipy import ndimage
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import build_outskirts, level_streets, pack
+import build_outskirts, level_streets, outer_lawns, pack
 from build_outskirts import KINDS, STRIP, YARD
 from far_parks import head_of, heights
 from measure_heights import M_LAT, M_LON, ORIGIN
@@ -101,6 +101,8 @@ def main(raw="data-raw", out="public/data"):
     build_outskirts.fetch(raw / "outer")
     kind[kind == new["lawn"]] = new["grass"]
     yard = np.isin(kind, [new["yard"], new["paved"]]) | (kind == new["grass"]) & beyond & covered(raw, head, YARD) & ~covered(raw, head, {"grass"})
+    for x0, z0, x1, z1 in outer_lawns.AREAS:  # what that made grass there, it saw on the photo, finer than from space
+        yard &= ~((kind == new["grass"]) & (x > x0) & (x < x1) & (-y > z0) & (-y < z1))
     green = greenness(raw, head)
     lawn = without_specks(green >= GREEN, yard)
     kind[yard] = np.where(lawn, new["grass"], np.where(covered(raw, head, ROUGH), new["yard"], new["paved"]))[yard]

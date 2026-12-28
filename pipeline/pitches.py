@@ -10,7 +10,7 @@ import json, math, pathlib, sys
 from shapely import make_valid, union_all, wkb
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from beyond_edge_green import NEAR, fetch
+from beyond_edge_green import MEADOWS, NEAR, fetch
 from build_city import CLIP, dm, polys, proj_geom
 
 # What the map calls it -> what src/features/pitches.js draws. The first word of a list counts.
@@ -36,10 +36,11 @@ SEEN = {(-3367, 456): "turf", (1905, 4056): "turf", (3085, -1083): "turf", (3660
         (-487, 1064): "turf",  # the ball court in the school yard in Haga: pale green, 2025 (T42)
         (-1714, 1916): "clay"}  # Majvallen's tennis court is brick-red; the map says gravel
 FOOTBALL = {(2464, 1837), (3911, -898)}  # by the lines in the same photo, where the map says something else or nothing
-GONE = [(2620, 107),  # a school stands there now
+GONE = [*MEADOWS, (2620, 107),  # a school stands there now
         (3899, -2417),  # a building site
         (4418, -1502), (-2812, 4434),  # a meadow and a glade, without lines or goals
         (-3625, 4474), (-3475, 4480),  # Ruddalen's, cut by the edge of the data: whole in ADDED
+        (3703, -291),  # gravel in the shape of a drop, without goals: bjorkekarr_yards.py
         (-1672, 3263)]  # not a pit but the red ground by the pole vault
 MOVED = {(-1619, 3277): (-1615.2, 3274.3, 50.3, 31),  # Slottsskogsvallen's grass, a few metres off in the map: middle, half length and half width in m
          (-941, -2576): (-940.9, -2576.4, 50.5, 30)}

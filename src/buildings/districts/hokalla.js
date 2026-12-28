@@ -6,7 +6,7 @@ import { modern, works } from './gamlestaden-north.js';
 import { gate, tent } from './railway-works.js';
 import { all, houseAt, nameLooks, settleHouses } from './settle.js';
 
-const PALE = '#ccd3d3', SLATE = '#5f6a74';
+const PALE = '#ccd3d3', SLATE = '#5f6a74', FELT = '#50555a';
 /** A hall under sheet, four low slopes. */
 const hipped = (wall, sheet, more) => ({ style: INDUSTRY, walls: [wall], roof: 'hipped', pitch: 0.2, sheet, felt: sheet, noPlant: 1, ...more });
 /** The same with two. */
@@ -19,7 +19,7 @@ const lantern = (skin, walls, rise, hip, ...at) => ({ at, skin, walls, rise, hip
 /** Solar cells in `rows` that lean towards the south a little. */
 const cells = (rows, ...at) => ({ at, skin: 'panel', walls: 0.3, rows, fill: 0.72 });
 
-const TENNIS = ridged('#8f979c', '#737d86', { blind: 1, gable: '#8f979c', ...gate([-0.92, -0.39], 1.6, 2.2) });
+const TENNIS = ridged('#8f979c', '#5a6066', { blind: 1, gable: '#8f979c', ...gate([-0.92, -0.39], 1.6, 2.2) });
 const SCHOOL = '#c9c2b2';
 const HOTEL = '#d9d5c9';
 
@@ -43,14 +43,14 @@ export const { LOOKS, named: HOUSES } = nameLooks('hokalla', [
     { at: [-1509, -4266, -1508.4, -4217, -1520.8, -4216, -1522, -4266], skin: 'sheet', walls: 0.1, rise: 1.2, ridge: 0.98 }] })],
   [-1416.7, -4277.8, modern('#dfe0da', PALE, { works: [lantern('blueglass', 0.8, 2.6, 0.25, -1424, -4287.6, -1423.4, -4267, -1410, -4267, -1410.4, -4287.6), lantern('light', 1, 1.6, 0.4, -1423, -4300, -1410.6, -4300, -1410.6, -4289.6, -1423, -4289.6)] })],
   [-1387.2, -4318.2, hipped('#c4c9c8', PALE)], [-1367.9, -4284.2, ridged('#c4c9c8', PALE)],
-  [-1573.3, -4116.9, hipped('#a9b0b1', SLATE)], [-1546.2, -3986.7, hipped('#a9b0b1', SLATE)], [-1531.8, -4000.5, works('#a9b0b1', '#566069')],
+  [-1573.3, -4116.9, hipped('#a9b0b1', FELT, { pasted: 1 })], [-1546.2, -3986.7, hipped('#a9b0b1', FELT, { pasted: 1 })], [-1531.8, -4000.5, works('#a9b0b1', '#566069')],
   ...all(tent([0, -1]), [[-1524.6, -4167.8], [-1558.5, -4167.5], [-1546.1, -4166.1]]), ...all(tent([1, 0]), [[-1232.3, -3618.2], [-1232.4, -3649.8], [-1231.7, -3630.9]]),
   [-1500.4, -4005.6, ridged('#a9b0b1', '#4b5661', { blind: 1, pitch: 0.12, ...gate([-1, 0], 2.6, 2.3) })],
   [-1548.7, -4108.5, tent([0.22, -0.98])], [-1394.2, -4243.9, works('#6b747b', '#454c58')], [-1126.7, -3601, works('#a9b0b1', '#7f8b94')], // not in the survey: read off the photo
   // The two halls for tennis with a low house between them
   [-1521.6, -3929.2, TENNIS], [-1510.9, -3880.8, TENNIS], [-1517.8, -3904.4, works('#c9cbc6', '#5a6670')],
   // By the course for miniature golf, and a hall by the road north of the works
-  [-1734.4, -4008.2, ridged('#d9d5c8', '#57636f', { pitch: 0.12 })], [-1698.3, -4461.7, ridged('#b9b4a8', '#7a868e', { pitch: 0.15 })],
+  [-1734.4, -4008.2, ridged('#d9d5c8', '#57636f', { pitch: 0.12 })], [-1698.3, -4461.7, ridged('#b9b4a8', '#596068', { pitch: 0.15 })],
   [-1666.7, -4006.1, modern('#d8c9a4', '#c4835f', { roof: 'gabled', pitch: 0.42 })],
   // The golf course's own house: low, pale, bent along the first tee, solar cells on all parts but one, the restaurant with a round end
   ...[[-1272.0, -4340.5, [cells(9, -1277, -4349, -1266, -4349, -1265.4, -4332, -1275.6, -4332)]], [-1278.1, -4302.2], [-1272.2, -4323.6, [cells(5, -1274, -4330, -1269, -4330, -1267, -4320, -1272, -4318.6)]], [-1266.8, -4319.1, [cells(6, -1268.6, -4329, -1264, -4330, -1261.4, -4315, -1266, -4312.4)]],
