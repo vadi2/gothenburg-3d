@@ -91,5 +91,6 @@ export function settle(buildings) {
   const small = here.filter((b) => !LOOKS[b.look]?.dormers).map((b) => b.r[0]);
   for (const b of buildings) if (LOOKS[b.look]?.dormers) giveHomes(b, small);
   giveDoors(buildings, DOORS, 'pathDoors'); // the walls they are on have no others
+  for (const b of buildings) if (b.pathDoors && LOOKS[b.look]) b.exactDoors = true; // or they would stand up to 1.6 m beside their walks
   return found + sheds + settleTops(buildings);
 }

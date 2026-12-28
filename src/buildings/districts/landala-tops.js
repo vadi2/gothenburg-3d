@@ -93,13 +93,13 @@ export const TOPS = [
   [374.4, 1687.2, [sheet('#8d8f87', 17.6, 2.4, 371.9, 1683.4, [-0.53, 0.85]), { kind: 'stack', w: 0.6, d: 0.6, up: 0.5, col: DARK, way: [-0.53, 0.85], at: [371.6, 1687.2, 371.8, 1691, 381, 1687.4] }]],
 ];
 
-/** Gives these houses what stands on their roofs. Returns how many were found. */
 /** Dormers as `b.perched` in ../read-off.js: the middle of the house, then x, z, windows side by side, colour. Sångsvanen's northern houses have four small ones towards the court. */
 const DORMERS = [
-  [365.8, 1779.8, [365.8, 1778.4, 1, '#a36661']],
-  [384.9, 1765.7, [376, 1771.6, 1, '#a36661'], [381.2, 1768.2, 1, '#a36661'], [385.9, 1770.2, 1, '#a36661']],
+  [365.8, 1779.8, [366.3, 1779.1, 1, '#a36661']],
+  [384.9, 1765.7, [376.5, 1772.4, 1, '#a36661'], [381.7, 1769, 1, '#a36661'], [385.9, 1770.2, 1, '#a36661']],
 ];
 
+/** Gives these houses what stands on their roofs. Returns how many were found. */
 export function settleTops(buildings) {
   let found = 0;
   for (const b of buildings) {
