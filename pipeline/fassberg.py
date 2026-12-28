@@ -121,7 +121,7 @@ def aisles(raw, asphalt, used):
         c = [(x, y) for x, y in ek.flat(shapely.from_wkb(r["geometry"])).coords]
         for (x0, y0), (x1, y1) in zip(c, c[1:]):
             long = math.dist((x0, y0), (x1, y1))
-            if long < 14 or seen(line := LineString([(x0, y0), (x1, y1)])):
+            if long < 14 or seen(LineString([(x0, y0), (x1, y1)])):
                 continue
             u, v = (x1 - x0) / long, (y1 - y0) / long
             for side in (-1, 1):
