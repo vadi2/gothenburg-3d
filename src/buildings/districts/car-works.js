@@ -31,6 +31,7 @@ const { LOOKS, named } = nameLooks('carWorks', [
   // An office in four parts, dark grey and brown, with plant in rows on the highest, and the one in the quarry's yard
   [-6563.4, -2815.6, office(GREY, '#7d868b')], [-6551.6, -2822.6, office(GREY, '#77746e', { noPlant: 0 })], [-6560.8, -2791.2, office(GREY, '#857d76')], [-6547.7, -2790.7, office(GREY, '#4a6077')],
   ...all(office(GREY, '#5d656c'), [[-6426.2, -893], [-6416.2, -903.6]]),
+  [-6391.2, -2365.8, office(WHITE, '#6b4a40', { planted: 1 })], // the low house under sedum by the works' entrance
   // Sheds, tents and stores under a ridge
   ...all(ridged(STEEL, '#454d55', 0.12), [[-6480.8, -3026.1], [-6481.6, -2973.7], [-6476.4, -2679.8], [-6271.6, -2192.8], [-6416.8, -2011.3]]),
   ...all(ridged(GREY, '#b4b7b1', 0.08), [[-6362.4, -2988.6], [-6376.2, -2938.2]]),
