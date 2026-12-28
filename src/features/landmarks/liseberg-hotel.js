@@ -8,7 +8,7 @@
 // middle rise. No names or logos: the sign only says HOTEL.
 // Local frame: metres from (1604, 1716), x east, z south.
 import { paint } from '../../core/landmark-kit.js';
-import { edges, lid, LIT, wall } from './facade.js';
+import { edges, inset, lid, LIT, wall } from './facade.js';
 import { forecourt, SOLIDS, YOUNG } from './liseberg-forecourt.js';
 
 const TAN = paint('#c2ae94', 'brick'), GREY = paint('#a09a92', 'brick'), ARCH = paint('#cbbba2', 0), STRING = paint('#5f574f', 0), PALE = paint('#cdc8ba', 0), CORNICE = paint('#a89c8a', 0);
@@ -24,11 +24,6 @@ const local = (ring) => ring.map(([x, z]) => [x - O[0], z - O[1]]);
 const PAVILION = local([[1573.1, 1708.8], [1575.1, 1702.4], [1585.2, 1695], [1591.8, 1695], [1591.6, 1707.7], [1584.8, 1712.5]]), CUPOLA = local([[1584.6, 1703.2]])[0];
 const HALL = local([[1610.2, 1671.6], [1628.1, 1671.7], [1628, 1709.4], [1610.2, 1715.1]]), HALL_FLOOR = 1, HALL_TOP = 6.8, CANOPY = local([[1647.7, 1701.2], [1630.2, 1706.9], [1629.1, 1703.3], [1646.6, 1697.7]]);
 
-/** The ring with every wall moved in by its own distance. */
-function inset(ring, by) {
-  const E = edges(ring).map((e, i) => ({ n: e.n, c: e.n[0] * e.a[0] + e.n[1] * e.a[1] - by(i) }));
-  return ring.map((_, i) => { const a = E[(i + ring.length - 1) % ring.length], b = E[i], d = a.n[0] * b.n[1] - a.n[1] * b.n[0]; return [(a.c * b.n[1] - b.c * a.n[1]) / d, (a.n[0] * b.c - b.n[0] * a.c) / d]; });
-}
 const on = (e, t, d = 0) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len + e.n[0] * d, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len + e.n[1] * d];
 const spread = (len, pitch, margin = 1.4) => { const n = Math.max(1, Math.round((len - margin * 2) / pitch)); return Array.from({ length: n + 1 }, (_, i) => margin + ((len - margin * 2) * i) / n); };
 

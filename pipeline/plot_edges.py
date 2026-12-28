@@ -144,7 +144,7 @@ OWN_FENCES += [[-4228.0, -6302.0, -4207.0, -6337.2, -4212.3, -6340.4, -4233.3, -
 WHITE_WALLS = shapely.MultiLineString([((-4445.3, -4756.6), (-4439.9, -4754.2)), ((-4439.5, -4766.4), (-4437.3, -4765.4)), ((-4470.1, -4806), (-4467.9, -4814), (-4466.7, -4814.6), (-4464, -4814)), ((-4354.8, -4713), (-4352.2, -4717.6)), ((-4361.1, -4681.8), (-4360.1, -4684.8)), ((-4351.8, -4674.2), (-4350.4, -4678.2)), ((-4461.4, -4796.5), (-4462, -4794.5)), ((-4449.9, -4795.6), (-4450.7, -4792.5)), ((-4435.2, -4777.1), (-4432.6, -4775.8))]).buffer(0.5)
 IRON = shapely.box(-1700, -3440, -1555, -3178)  # m east and north: Slottsskogsvallen, whose fences are railings of iron
 NO_PICKETS = shapely.union_all([shapely.box(1640, -2300, 2010, -1560), shapely.box(1400, -1945, 1640, -1690), shapely.box(1575, -2140, 1640, -1945)])  # Krokslätt's offices, brewery and blocks of flats: what would be a garden's fence is one of iron, thin and dark in the photo of 2025
-PARK_HOTEL = shapely.box(1525, -1775, 1590, -1705)  # m east and north: the forecourt of the hotel on Södra Vägen, whose beds have rims of smooth blocks and whose terraces have railings of iron
+PARK_HOTEL = shapely.box(1525, -1775, 1590, -1705)  # m east and north: the forecourt of the hotel on Södra Vägen: railings of iron round its terraces; the rims of its beds are drawn by src/features/landmarks/liseberg-forecourt.js
 WIRE = shapely.MultiPoint([(-4930, 400), (-4732, 700)]).buffer(12)  # m east and north: long fences that touch gardens but are of wire, through the wood and along the parking west of Biskopsgården
 FLATS = shapely.box(-5008, 1880, -4500, 2538)  # m east and north: the yards by Svarte mosse, where only what touches a house can be a garden's
 WHITE = shapely.box(-1636, -3378, -1618, -3366)  # the way in through its rows, whose walls src/features/landmarks/slottsskogsvallen.js draws
@@ -432,9 +432,9 @@ def district(raw, out, name, land, houses, survey, next_door):
         smooth = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in SMOOTH])
         data["blocks"] = [g for g in data["wall"] if smooth.contains(g.centroid)]
         data["wall"] = [g for g in data["wall"] if not smooth.contains(g.centroid)]
-    for rough, fine in (("wall", "blocks"), ("steel", "railing")):
-        data[fine] += [g for g in data[rough] if PARK_HOTEL.contains(g.centroid)]
-        data[rough] = [g for g in data[rough] if not PARK_HOTEL.contains(g.centroid)]
+    data["wall"] = [g for g in data["wall"] if not PARK_HOTEL.contains(g.centroid)]
+    data["railing"] += [g for g in data["steel"] if PARK_HOTEL.contains(g.centroid)]
+    data["steel"] = [g for g in data["steel"] if not PARK_HOTEL.contains(g.centroid)]
     if name in RIBBONS:
         streets = shapely.STRtree([g.buffer(BY_STREET, join_style="mitre") for g in ribbons(out) if g.intersects(land)])
         data = {kind: once(cut(beside(lines, streets), walls_of_houses, False), 0.3) for kind, lines in data.items()}  # moved ones may have come into a house, or onto another

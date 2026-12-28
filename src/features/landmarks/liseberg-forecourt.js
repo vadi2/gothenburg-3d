@@ -1,14 +1,15 @@
 // The forecourt of the park hotel on Södra Vägen: beds of shrubs, small conifers and boulders, two terraces under awnings, two round planters with a
 // young tree, benches, and a row of black bollards along the cycle path. Outlines of the beds and places of the awnings, planters and benches from
-// the city's aerial photo of 2025, what they look like from a photo of 2023 (looked at only). The rims of the raised beds and the railings round the
-// terraces are in the city's survey (public/data/plot-edges.json). Guesses: which plant stands where, the tables, all of the northern terrace, which
+// the city's aerial photo of 2025, what they look like from a photo of 2023 (looked at only). The rims of the raised beds stand
+// where the city has surveyed walls; the railings round the terraces are surveyed too (public/data/plot-edges.json). Guesses: how high the rims are, which plant stands where, the tables, all of the northern terrace, which
 // lies in the shade there. Used by liseberg-hotel.js, in its frame: metres from (1604, 1716), x east, z south; O is that point.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01, pointInRing, triangulateRings } from '../../core/geo.js';
+import { edges, inset } from './facade.js';
 import { body, leaves, shrub } from './planters.js';
 
 const O = [1604, 1716], local = (ring) => ring.map(([x, z]) => [x - O[0], z - O[1]]);
-const EARTH = paint('#5d5347', 0), RIM = paint('#b1afa9', 0), BLACK = paint('#1f2224', 0), CREAM = paint('#d8d2c2', 0), OAK = paint('#6d4634', 'wood'), THUJA = ['#35482b', '#465b34', '#2c3d26'].map((c) => paint(c, 0)), BOULDERS = ['#93897f', '#a8a49c', '#a3968a'].map((c) => paint(c, 0));
+const EARTH = paint('#5d5347', 0), RIM = paint('#b1afa9', 0), JOINT = paint('#8b8983', 0), BLACK = paint('#1f2224', 0), CREAM = paint('#d8d2c2', 0), OAK = paint('#6d4634', 'wood'), THUJA = ['#35482b', '#465b34', '#2c3d26'].map((c) => paint(c, 0)), BOULDERS = ['#93897f', '#a8a49c', '#a3968a'].map((c) => paint(c, 0));
 
 /** [outline, how high the earth stands over the paving, m] */
 const BEDS = [
@@ -25,12 +26,12 @@ const BEDS = [
   [[[1577.8, 1762.1], [1584.2, 1766.7], [1582.6, 1768], [1577, 1763.7]], 0.1],
   [[[1563.6, 1702.2], [1574.6, 1689.9], [1583.3, 1683.1], [1586.1, 1677.6], [1590.8, 1672.6], [1590.8, 1676], [1587.8, 1679.2], [1584.8, 1684.9], [1575.9, 1691.7], [1566, 1703.2]], 0.1],
 ].map(([ring, up]) => [local(ring), up]);
-const CUBES = local([[1572.2, 1769.6], [1575.2, 1768.6], [1578.3, 1767.3]]); // planters of 1.3 m, their rims surveyed too
+const CUBES = local([[1572.2, 1769.6], [1575.2, 1768.6], [1578.3, 1767.3]]); // planters of 1.3 m
 const ROUND = local([[1553.2, 1696.8], [1547, 1708.6]]), ROUND_R = 1.7;
-const TREES = local([[1553.2, 1696.8]]); // the other round one has its tree in the city's register
+const TREES = local([[1553.2, 1696.8], [1547, 1708.6], [1565.6, 1751.6], [1568.8, 1746.8], [1568.2, 1766]]); // all but the first in the city's register too, but no tree of the register grows in what stands in the way
 /** Rows of awnings along a wall: where it begins, the way it runs, how far off the middle of an awning stands, and where along it. */
 const ROWS = [
-  { from: [1563, 1725.4], to: [1568.9, 1707.5], off: 4.3, at: [3.4, 6.4, 9.4, 12.4, 15.4] },
+  { from: [1563, 1725.4], to: [1568.9, 1707.5], off: 4.3, at: [0.4, 3.4, 6.4, 9.4, 12.4] },
   { from: [1575.1, 1702.4], to: [1585.2, 1695], off: 3.3, at: [1.7, 4.7, 7.7, 10.7] },
 ].map(({ from, to, off, at }) => { const [a, b] = local([from, to]), l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = [u[1], -u[0]]; return { u, n, at: at.map((t) => [a[0] + u[0] * t + n[0] * off, a[1] + u[1] * t + n[1] * off]) }; });
 const HALF = 1.42, HIGH = 2.65; // m, of an awning
@@ -52,28 +53,31 @@ function boulder(f, o, w, hex) {
 }
 function conifer(f, o, tall, seed) { const at = (h) => tall * 0.27 * Math.min(1, (h + 0.08) * 6) * (1 - h) ** 0.7; body(f, o, tall, at, [0, 0.15, 0.6, 1], THUJA[2]); leaves(f, 420, o, tall, at, 0.13, THUJA, seed); }
 
-/** Earth with a kerb round it, and what grows there: about one plant or stone per square metre, none within a hand of the edge. */
+/** Rim of granite blocks along a ring, 0.3 m thick, `high` over the ground outside. */
+function raised(f, ground, ring, high) {
+  const inner = inset(ring, () => 0.3), P = ([x, z], [a, b], y) => [x, ground(a, b) + y, z];
+  edges(ring).forEach((e, i) => {
+    const j = (i + 1) % ring.length, [a, b, c, d] = [ring[i], ring[j], inner[j], inner[i]], N = [e.n[0], 0, e.n[1]];
+    f.quad(RIM, P(a, a, -0.3), P(b, b, -0.3), P(b, b, high), P(a, a, high), N); f.quad(RIM, P(d, a, high), P(c, b, high), P(b, b, high), P(a, a, high), [0, 1, 0]); f.quad(RIM, P(d, a, high - 0.2), P(c, b, high - 0.2), P(c, b, high), P(d, a, high), [-N[0], 0, -N[2]]);
+    for (let k = 0, n = Math.ceil(e.len / 1.3); k < n; k++) { const at = (d) => { const s = (k * e.len) / n + d; return [a[0] + ((b[0] - a[0]) * s) / e.len + N[0] * 0.004, a[1] + ((b[1] - a[1]) * s) / e.len + N[2] * 0.004]; }, u = at(0), v = at(0.015); f.fine.quad(JOINT, P(u, u, -0.1), P(v, v, -0.1), P(v, v, high), P(u, u, high), N); }
+  });
+}
+
+/** Earth with a kerb round it, and what grows there: about one plant or stone per square metre, none at the edge. */
 function bed(f, ground, [ring, up], seed) {
   const flat = Float64Array.from(ring.flat()), P = ([x, z], d) => [x, ground(x, z) + d, z], t = triangulateRings([ring.flatMap(([x, z]) => [x * 10, -z * 10])], 0), parts = [];
   for (let i = 0; i < t.length; i += 9) cut([[t[i], t[i + 2]], [t[i + 3], t[i + 5]], [t[i + 6], t[i + 8]]], 1.6, parts);
   for (const [a, b, c] of parts) f.tri(EARTH, P(a, up), P(b, up), P(c, up), [0, 1, 0]);
-  const mid = [0, 1].map((k) => ring.reduce((s, v) => s + v[k], 0) / ring.length);
-  if (up < 0.2) ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.6), q = (s) => [a[0] + ((b[0] - a[0]) * s) / n, a[1] + ((b[1] - a[1]) * s) / n], N = [b[1] - a[1], 0, a[0] - b[0]], out = Math.sign(N[0] * (a[0] - mid[0]) + N[2] * (a[1] - mid[1])) || 1; for (let k = 0; k < n; k++) f.quad(RIM, P(q(k), -0.1), P(q(k + 1), -0.1), P(q(k + 1), up), P(q(k), up), [N[0] * out, 0, N[2] * out]); });
-  const xs = ring.map((v) => v[0]), zs = ring.map((v) => v[1]), x0 = Math.min(...xs), z0 = Math.min(...zs), S = 1.05;
+  if (up > 0.2) raised(f, ground, ring, up + 0.13);
+  else for (const { a, b, len, n } of edges(ring)) { // a kerb, level with the earth
+    const parts = Math.ceil(len / 1.6), at = (k) => [a[0] + ((b[0] - a[0]) * k) / parts, a[1] + ((b[1] - a[1]) * k) / parts]; for (let k = 0; k < parts; k++) f.quad(RIM, P(at(k), -0.1), P(at(k + 1), -0.1), P(at(k + 1), up), P(at(k), up), [n[0], 0, n[1]]);
+  }
+  const xs = ring.map((v) => v[0]), zs = ring.map((v) => v[1]), x0 = Math.min(...xs), z0 = Math.min(...zs), S = 1.05, m = up > 0.2 ? 0.6 : 0.32;
   for (let i = 0; x0 + i * S < Math.max(...xs) + S; i++) for (let k = 0; z0 + k * S < Math.max(...zs) + S; k++) {
     const r = (q) => hash01(seed + i * 7.3 + k * 31.9 + q * 3.7), x = x0 + (i + 0.15 + 0.7 * r(1)) * S, z = z0 + (k + 0.15 + 0.7 * r(2)) * S;
-    if (![[0, 0], [0.32, 0], [-0.32, 0], [0, 0.32], [0, -0.32]].every(([a, b]) => pointInRing(x + a, z + b, flat))) continue;
+    if (![[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => pointInRing(x + a, z + b, flat))) continue;
     const o = P([x, z], up - 0.03), what = r(3), key = seed + i * 13 + k * 57;
     if (what < 0.36) boulder(f, o, 0.2 + 0.26 * r(4), BOULDERS[Math.floor(r(5) * 3)]); else if (what < 0.44) conifer(f, o, 1.2 + 0.8 * r(4), key); else shrub(f, o, 0.35 + 0.6 * r(4), 0.3 + 0.2 * r(6), Math.floor(r(5) * 4), key);
-  }
-}
-/** Ring of granite round a planter, `n` sides. */
-function rim(f, [x, z], r, n, y, h, turn) {
-  const P = (i, q, v) => { const a = turn + (i / n) * Math.PI * 2; return [x + Math.cos(a) * q, v, z + Math.sin(a) * q]; };
-  for (let i = 0; i < n; i++) {
-    const a = turn + ((i + 0.5) / n) * Math.PI * 2, N = [Math.cos(a), 0, Math.sin(a)], q = r - 0.3;
-    f.quad(RIM, P(i, r, y - 0.4), P(i + 1, r, y - 0.4), P(i + 1, r, y + h), P(i, r, y + h), N); f.quad(RIM, P(i, q, y + h), P(i + 1, q, y + h), P(i + 1, r, y + h), P(i, r, y + h), [0, 1, 0]); f.quad(RIM, P(i, q, y + h - 0.15), P(i + 1, q, y + h - 0.15), P(i + 1, q, y + h), P(i, q, y + h), [-N[0], 0, -N[2]]);
-    f.tri(EARTH, P(i, q, y + h - 0.12), P(i + 1, q, y + h - 0.12), [x, y + h - 0.02, z], [0, 1, 0]);
   }
 }
 /** A frame of dark steel on four posts with a cream cloth over it; under it two tables with chairs. */
@@ -96,13 +100,16 @@ function bench(p, ground, [x, z, a, b]) {
 
 export function forecourt(p, f, ground) {
   BEDS.forEach((b, i) => bed(f, ground, b, 11 + i * 50));
-  CUBES.forEach(([x, z], i) => { const h = ground(x, z) + 0.3; f.quad(EARTH, [x - 0.6, h, z - 0.6], [x + 0.6, h, z - 0.6], [x + 0.6, h, z + 0.6], [x - 0.6, h, z + 0.6], [0, 1, 0]); shrub(f, [x, h - 0.02, z], 0.8, 0.5, 3, 900 + i * 13); });
-  ROUND.forEach((c, i) => { const y = ground(...c); rim(f, c, ROUND_R, 16, y, 0.45, 0); for (let k = 0; k < 6; k++) { const a = k * 1.05 + i, r = 0.95; shrub(f, [c[0] + Math.cos(a) * r, y + 0.33, c[1] + Math.sin(a) * r], 0.35, 0.28, (k + i) % 4, 700 + k * 13 + i * 90); } });
+  CUBES.forEach(([x, z], i) => { const h = ground(x, z) + 0.6, q = square([x, z], 0.65); raised(f, ground, q, 0.72); f.quad(EARTH, ...q.map(([a, b]) => [a, h, b]), [0, 1, 0]); shrub(f, [x, h - 0.02, z], 0.7, 0.42, 3, 900 + i * 13); });
+  ROUND.forEach((c, i) => {
+    const y = ground(...c) + 0.33, q = round(c, ROUND_R); raised(f, ground, q, 0.45); for (const { a, b } of edges(q)) f.tri(EARTH, [a[0], y, a[1]], [b[0], y, b[1]], [c[0], y + 0.08, c[1]], [0, 1, 0]);
+    for (let k = 0; k < 6; k++) { const a = k * 1.05 + i; shrub(f, [c[0] + Math.cos(a) * 0.95, y, c[1] + Math.sin(a) * 0.95], 0.35, 0.28, (k + i) % 4, 700 + k * 13 + i * 90); }
+  });
   for (const row of ROWS) for (const c of row.at) awning(p, f, ground, c, row);
   for (const b of BENCHES) bench(p, ground, b);
   for (const [x, z] of BOLLARDS) { const y = ground(x, z); p.limb([x, y - 0.1, z], [x, y + 0.95, z], 0.13, 0.13, BLACK, 12); f.quad(BLACK, [x - 0.09, y + 0.955, z - 0.09], [x + 0.09, y + 0.955, z - 0.09], [x + 0.09, y + 0.955, z + 0.09], [x - 0.09, y + 0.955, z + 0.09], [0, 1, 0]); }
 }
-const square = ([x, z], r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]], round = ([x, z], r) => Array.from({ length: 10 }, (_, i) => [x + r * Math.cos(i * 0.6283), z + r * Math.sin(i * 0.6283)]);
+const square = ([x, z], r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]], round = ([x, z], r) => Array.from({ length: 16 }, (_, i) => [x + r * Math.cos((i * Math.PI) / 8), z + r * Math.sin((i * Math.PI) / 8)]);
 /** What a bike cannot ride through: the beds, planters, bollards and benches, and the tables under each awning. */
 export const SOLIDS = [...BEDS.map(([ring]) => ring), ...CUBES.map((c) => square(c, 0.65)), ...ROUND.map((c) => round(c, ROUND_R)), ...BOLLARDS.map((c) => square(c, 0.12)),
   ...BENCHES.map(([x, z, a, b]) => [[-0.95, -0.3], [0.95, -0.3], [0.95, 0.3], [-0.95, 0.3]].map(([s, d]) => [x + b * s + a * d, z - a * s + b * d])),
