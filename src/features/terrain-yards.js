@@ -1,7 +1,7 @@
 // What stands about on industrial land and building sites: rows of containers, stacks of pallets and paving stones, cable
 // drums, concrete pipes, skips, barriers and heaps of sand. Where such land is comes from the map; what stands there is
 // invented, but always in the same places; on the depots of yards/goods-rows.js and in the yards of yards/brunnsbo-works.js it is what the aerial photo shows. Each yard is laid out along its longest side, with lanes left to drive in.
-// Everything is placed once, a little per frame. Each kind is one instanced mesh that holds what is near the camera.
+// Everything is placed once, a little per frame. Each kind is one instanced mesh that holds what is near the camera; from farther away and from the air a few faces stand for each of them (`distant`).
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { boardLook, grain, BARE } from '../core/board-look.js';
 import { Grid } from '../core/spatial.js';
@@ -25,7 +25,7 @@ const GOODS = [...BRUNNSBO_GOODS, ...SLATTA_GOODS, ...LAST_GOODS, ...TUVE_GOODS,
 const LEVELS = { standard: { large: 230, small: 100 }, cinematic: { large: 420, small: 190 } }; // m to which they are drawn
 const ROOM = 220;       // at most this many of each kind, or its own `room`
 const STEP = 6;         // m the camera may move before the nearest are chosen again
-const MAX_ABOVE = 90;   // m above the ground at which they are too small to matter
+const MAX_ABOVE = 90;   // m above the ground from which only the few faces of `distant` are drawn
 const CELL = 19;        // m; one group in each square of this size, less than 15 m wide
 const HOUSE_CLEAR = 4;  // m from a wall: people have to get in and out
 const CLEAR = 7;        // m from the middle of a street or path that stays free, more for wide streets
@@ -77,7 +77,7 @@ export default {
     if (!terrain) return;
     const reach = LEVELS[ctx.quality] ?? LEVELS.standard;
     const materials = { large: goods(THREE, reach.large), small: boardLook(ctx, goods(THREE, reach.small)) };
-    const meshes = {}, model = models(THREE);
+    const afar = goods(THREE, 1e6), meshes = {}, model = models(THREE);
     for (const kind in KINDS) {
       const mesh = meshes[kind] = new THREE.InstancedMesh(model[kind], materials[KINDS[kind].large ? 'large' : 'small'], KINDS[kind].room ?? ROOM);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * mesh.instanceMatrix.count), 3);
@@ -86,7 +86,7 @@ export default {
       mesh.userData.noTile = true;
       scene.add(mesh);
     }
-    ctx.sky?.onChange?.((sky) => { for (const k in materials) materials[k].color.setScalar(sky.rain ? 0.75 : 1); });
+    ctx.sky?.onChange?.((sky) => { for (const m of [afar, ...Object.values(materials)]) m.color.setScalar(sky.rain ? 0.75 : 1); });
 
     let job = null, placed = null, due = [], listed = 0, waited = 0;
     const at = new THREE.Vector2(Infinity, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
@@ -123,6 +123,15 @@ export default {
         placed = {};
         terrain.yards = step.value; // what stands where
         for (const kind in KINDS) { placed[kind] = new Grid(32); ctx.stats[`yard_${kind}`] = step.value[kind].length; }
+        for (const [kind, geometry] of Object.entries(distant(THREE))) { // still by itself, core/perf.js draws what is in view of it
+          const items = step.value[kind].filter((t) => !t.boxed);
+          if (!items.length) continue;
+          const mesh = new THREE.InstancedMesh(geometry, afar, items.length), tint = new THREE.Color();
+          items.forEach((t, i) => { mesh.instanceMatrix.set(t.place ??= placeOf(t, KINDS[kind].h), 16 * i); mesh.setColorAt(i, tint.fromArray(t.tint)); });
+          mesh.name = `yard-${kind}-far`;
+          mesh.castShadow = mesh.receiveShadow = true;
+          scene.add(mesh);
+        }
         for (const kind in KINDS) {
           const items = step.value[kind], { hx, hz, wall } = KINDS[kind], sides = (t) => [hx * t.wide, hz * t.long];
           for (const t of items) placed[kind].insert(t, t.x, t.z, t.x, t.z);
@@ -229,7 +238,7 @@ function* place(ctx) {
   // Those of far-yards.js: upright, at the height given there. They are solid already, so level 1: only level 0 gets a collider and a shade on the ground
   for (const { kind = 'container', x, z, y, rot, wide, tall, long, colour } of ctx.farContainers ?? []) {
     const model = KINDS[kind], turned = hash(x * 10, z * 10, 1) < 0.5 ? Math.PI : 0;
-    out[kind].push({ x, z, y, rot: rot + turned, level: 1, wide: wide / (2 * model.hx), tall: tall / model.h, long: long / (2 * model.hz), tint: new ctx.THREE.Color(colour).toArray() });
+    out[kind].push({ x, z, y, rot: rot + turned, level: 1, boxed: true, wide: wide / (2 * model.hx), tall: tall / model.h, long: long / (2 * model.hz), tint: new ctx.THREE.Color(colour).toArray() });
   }
   yield;
 
@@ -439,6 +448,32 @@ export function models(THREE) {
   return {
     container: container(), hut: hut(), skip: skip(), heap: heap(), drum: drum(), pipes: pipes(), barrier: barrier(), timber: timber(), stones: wooden(stones, (i) => i < onPallet),
     pallets: wooden([0, 1, 2, 3, 4, 5].flatMap((i) => pallet(i * 0.147, i % 3 === 1 ? WOOD : GREY_WOOD, 0.03 * (hash(i, 0, 33) - 0.5))), () => true),
+  };
+}
+
+/** What stands for each kind from afar: always drawn, and close by hidden inside the model. */
+function distant(THREE) {
+  const block = ({ hx, hz, h }, side = 0.94) => { // no underside
+    const g = new THREE.BoxGeometry(2 * hx * side, h - 0.08, 2 * hz * 0.975).translate(0, (h - 0.08) / 2, 0), { count } = g.attributes.position;
+    g.setIndex([...g.index.array].filter((_, i) => i < 18 || i >= 24)).deleteAttribute('uv');
+    return g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(3 * count).fill(0.9), 3));
+  };
+  /** Rings of four corners [half width, height, half length], joined by [colour, from, to] and closed by [colour, ring]. */
+  const tray = (rings, bands, [lid, last]) => {
+    const pos = [], col = [], at = (r, i) => { const [w, y, l] = rings[r]; return [i === 0 || i === 3 ? -w : w, y, i < 2 ? -l : l]; };
+    const quad = (k, ...p) => { for (const i of [0, 1, 2, 0, 2, 3]) { pos.push(...p[i]); col.push(...(k.length ? k : [k, k, k])); } };
+    for (const [k, a, b] of bands) for (let i = 0; i < 4; i++) quad(k, at(a, i), at(b, i), at(b, (i + 1) % 4), at(a, (i + 1) % 4));
+    quad(lid, at(last, 3), at(last, 2), at(last, 1), at(last, 0));
+    const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    return g;
+  };
+  const heap = new THREE.ConeGeometry(2.5, 1.5, 9, 1, true).translate(0, 0.75, 0).deleteAttribute('uv');
+  heap.setAttribute('color', new THREE.BufferAttribute(new Float32Array(heap.attributes.position.array.length).fill(1), 3));
+  return {
+    container: block(KINDS.container), hut: block(KINDS.hut), timber: block(KINDS.timber), heap,
+    // its walls, the rim round it, the inside of the walls, and the rubble
+    skip: tray([[0.77, 0.12, 1.22], [0.92, 1.3, 1.87], [0.99, 1.3, 1.94], [0.91, 1.3, 1.86], [0.86, 0.7, 1.55]], [[1, 0, 1], [1.05, 2, 3], [0.5, 3, 4]], [[OWN, 0.16, 0.12], 4]),
   };
 }
 
