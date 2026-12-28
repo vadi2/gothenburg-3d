@@ -45,5 +45,7 @@ x 4228 to 4440, z 4390 to 4663, the northern part of Larssons berg. Houses: `pip
 
 ## Left as they were
 Most houses south of z 4750: the photo ends there. Beyond x 4640 lies Kristinedal ([kristinedal.md](kristinedal.md)). The cubes of Stensjöberg
-and a small block go on to z 4782 like their neighbours. Of the long school at (4119, 4753) it shows only the northern third; the rest of its outline is the map's, and its flat roof a guess.
+and a small block go on to z 4782 like their neighbours. Of the long school at (4119, 4753) it shows only the northern third; the rest of its outline is the map's, and the flat roofs there a guess.
+Since 28 December the northern part has the ridge that the photo shows (`pipeline/blocks/lackarebacksskolan.py`): both slopes are the same pale metal, the eastern one only looks blue, in shade. The hall beside it, (4065, 4725), has no
+ridge: it is a high hall with a flat white roof, and a lower part along its north and east.
 **Streets** are the map's since 25 December (`pipeline/beyond_edge_streets.py`), without the lanes to the six houses that are gone.

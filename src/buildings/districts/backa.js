@@ -55,7 +55,7 @@ const { LOOKS: LISTED, named: HOUSES } = nameLooks('backa', [
   // Skolörtsgatan's school: the first house, the second with its two wings, the way between them, the new wing, the hall, the store; and the nursery school south of them. The walls are guesses.
   [733.6, -3807.4, PLASTER, 0, 0, TILES], [731, -3774.2, PLASTER, 0, 0, TILES], [728.3, -3744.7, PLASTER, 0, 0, TILES],
   [737.9, -3752.3, { style: MODERN, walls: [WHITE], brick: 0, roof: 'flat', felt: '#c3cad0', cap: '#dfe3e5' }],
-  [761.9, -3744.7, { style: MODERN, walls: [CREAM], brick: 0, roof: 'gabled', pitch: 0.14, eaves: 0.4, soffit: WHITE, stack: 0, sheet: PLANTED, span: 24 }],
+  [761.9, -3744.7, { style: MODERN, walls: [CREAM], brick: 0, roof: 'gabled', pitch: 0.14, eaves: 0.4, soffit: WHITE, stack: 0, planted: 1, deck: ['#6b4f42'], span: 24 }],
   [759.1, -3821, { style: MODERN, walls: ['#8d5a45'], brick: 1, roof: 'flat', felt: '#4d5558', cap: '#6b7376' }],
   [712.3, -3713, { style: MODERN, walls: ['#7f8f8a'], brick: 0, roof: 'flat', felt: PLANTED, cap: '#c3c8c8' }],
   // homes under brown and red tiles by the wood north of it

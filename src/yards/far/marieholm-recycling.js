@@ -1,11 +1,8 @@
 // The yard where waste is sorted between the river and the main road, and the garden shop by the railway (T74): docs/reference/marieholm.md. See ../far.js.
 // Read off the city's aerial photo of 2025 (CC0), metres, x east and z south: what lies where on that day. Heights are guesses from the shadows.
-const CONCRETE = '#a29d92', RUST = '#8a4a3a', GREY = '#8b8c88', GREEN = '#4f6b5c', WOOD = ['#8f7e5c', '#867554', '#998866', '#7c6c4e'], WASTE = ['#7d796f', '#6d6a62', '#8b877c', '#6a6f73', '#7f6d60', '#98948a'], SOIL = '#75603f', DARK = '#4b4137', PALE = ['#918468', '#887b60', '#9b8f73'];
+import { skip, wall } from '../full-yards.js';
 
-/** A wall from point to point, `high` m. */
-const wall = (points, high, wide = 0.8, colour = CONCRETE) => points.slice(1).map(([x, z], i) => { const [u, v] = points[i]; return [(x + u) / 2, (z + v) / 2, Math.hypot(x - u, z - v) + wide, wide, high, +((Math.atan2(v - z, x - u) * 180) / Math.PI).toFixed(1), colour]; });
-/** An open container, `turn` 0 for one that lies from west to east: dark inside. */
-const skip = (x, z, turn = 0, colour = RUST, long = 6) => [[x, z, long, 2.45, 2, turn, colour], [x, z, long - 0.3, 2.15, 0.03, turn, '#3a3532', 2]];
+const CONCRETE = '#a29d92', RUST = '#8a4a3a', GREY = '#8b8c88', GREEN = '#4f6b5c', WOOD = ['#8f7e5c', '#867554', '#998866', '#7c6c4e'], WASTE = ['#7d796f', '#6d6a62', '#8b877c', '#6a6f73', '#7f6d60', '#98948a'], SOIL = '#75603f', DARK = '#4b4137', PALE = ['#918468', '#887b60', '#9b8f73'];
 
 export const HEAPS = [
   // Wood in the east, and chips of it along the northern wall
@@ -38,8 +35,6 @@ export const BLOCKS = [
   // The machines that sort, their belts, and the containers they fill
   [2258, -4771, 11, 2.6, 3.4, -80, GREY], ...skip(2265, -4769, 6, RUST, 7), [2260, -4751, 10, 9.5, 3, 4, CONCRETE], ...skip(2269.6, -4750, -85), ...skip(2263, -4741.5, 6), ...skip(2268, -4736.5, 6, GREEN), ...skip(2270, -4731, 6), ...skip(2270.6, -4726.5, 6),
   [2263.8, -4729, 11, 1.4, 2.6, -62, GREEN], ...skip(2230.6, -4750.5, 6, GREY), ...skip(2230.6, -4747.6, 6, GREY), ...skip(2229, -4739, 6, GREY), ...skip(2230.4, -4735, 6), [2237, -4742.5, 6.5, 2.4, 2.8, 5, GREEN], ...skip(2236, -4732.4, 5, RUST, 4), [2290.5, -4715, 9, 2.2, 2.8, -75, GREY],
-  // Two diggers
-  [2219, -4766, 4.2, 2.6, 1.1, 70, '#3b3d40'], [2219, -4766, 3.4, 2.4, 1.7, 70, '#c79a2e', 1.1], [2265, -4798.5, 4.2, 2.6, 1.1, 80, '#3b3d40'], [2265, -4798.5, 3.4, 2.4, 1.7, 80, '#c79a2e', 1.1],
   // The garden shop: its fence towards the street, beds of plants behind it, a row of them out on the car park
   ...wall([[2404.6, -3924], [2398.8, -3896], [2392.6, -3872], [2405.6, -3868.4]], 1.8, 0.1, '#6f7672'), [2406, -3921, 2.4, 5, 2.5, 5, '#dcdedd'],
   ...BEDS.map(({ x0, z0, x1, z1, wide, long, turn }) => [(x0 + x1) / 2, (z0 + z1) / 2, long, wide, 0.25, turn, POT, 0]),
