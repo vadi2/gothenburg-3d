@@ -16,7 +16,7 @@ of any size in `src/buildings/districts/lansmansgarden-west.js`. The city's heig
 | Beside them | a hall for cars under orange sheet, -4034,-3557; three rows of garages under brown tiles, -4100,-3460 to -4076,-3451 |
 | Two towers in steps, -4120,-3354 and -4106,-3308 | eight floors, white, dark flat roof |
 | A tower by the main road, -4000,-3396 | lower at two corners, pale grey roof, dark ones on the corners; its height, 16 m, from the shadow |
-| -4031,-3332 · -4057,-3273 · -4034,-3249 · -4039,-3212 | new in 2021; cream and white, dark roofs in steps: on the two long ones a strip of pale sheet along the wood, and slopes of dark and lighter sheet in turn that rise to the west (`src/buildings/districts/lansmansgarden-roofs.js`; how steep is a guess) |
+| -4031,-3332 · -4057,-3273 · -4034,-3249 · -4039,-3212 | new in 2021; cream and white, dark roofs in steps: on the two long ones a strip of grey sheet along the wood, and slopes of dark and lighter sheet in turn that rise to the west (`src/buildings/districts/lansmansgarden-roofs.js`; how steep is a guess) |
 | The bent house, -4089,-3182, and the shops, -4377,-2920 | dark ridges that meet at the bend, hipped gables and panels towards the paved yard; the shops' western part under dark felt, a joint of green glass, eight rows of panels on the white hall |
 | The school at -4294,-3300 | in the shape of an S, sedum on the roof |
 | The nursery at -4542,-2874 | in the shape of a cross, sedum, a white lantern 11 by 30 m over the middle |

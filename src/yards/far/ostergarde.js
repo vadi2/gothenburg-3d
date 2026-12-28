@@ -57,4 +57,5 @@ export const BLOCKS = [
   ...trailer(-5282, -4868.3, 3, WHITE, 12.4), [-5274.6, -4928.3, 6.1, 2.4, 2.6, 176, '#d9a52e'], [-5263.2, -4926.8, 6.1, 2.4, 2.6, 176, '#a8553c'], // in the fenced yards: a trailer and two containers
   ...parked(-5250.5, -5044, WHITE, 86), ...parked(-5242.5, -5043.5, WHITE, 86), ...parked(-5203, -5041.5, WHITE, 86), ...parked(-5199.5, -5041.3, WHITE, 86), ...parked(-5141.2, -5037.2, WHITE, 86), ...parked(-5129.7, -5036.5, WHITE, 86),
 ];
-export const GOODS = [['skip', -5294.7, -4768, 0, '#4f7f5a', 5, 2.4], ['container', -5276, -4767, 90, WHITE], ['hut', -5293, -4797, 0, WHITE, 3, 3]]; // in the yard of the small hall
+export const GOODS = [['skip', -5294.7, -4768, -10, '#4f9a72', 3.6, 2.2], ['container', -5275.4, -4766.6, -15, '#3d4c63', 4.6], ['hut', -5293, -4797, 0, WHITE, 3, 3]]; // in the yard of the small hall
+export const FELLED = [[-5274, -4775]]; // a tree of the survey in that yard: there is none
