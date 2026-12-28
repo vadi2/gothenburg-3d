@@ -46,6 +46,19 @@ in place of the boxes, x -5008 to -4180, z 2280 to 2510 (`pipeline/nya-varvet-qu
 - **Five boxes had no house in the photo:** containers, boats and stores at (-5012,2467), (-5001,2463), (-4801,2435), (-4274,2344) and (-4223,2290).
 - **Not there yet:** the green firewalls that cut the orange roof into parts, the round dormer on the hotel's western gable, garden tables, fences.
 
+## The new centre: flats, school and shops, x -4640 to -4430, z 2985 to 3115
+
+Five yellow blocks round a garden, a red school south of them and red shops west of them, in `src/buildings/districts/nya-varvet-centre.js` and `src/yards/far/nya-varvet-centre.js` (T70, 28 December).
+
+- **Written in the city museum's inventory of schools,** *Kunskapsbyggen* (2021:08), pages 112 and 113, https://www5.goteborg.se/prod/fastighetskontoret/etjanst/planobygg.nsf/vyFiler/Askim%20-%20Skola%20och%20bost%C3%A4der%20v%C3%A4ster%20om%20Gamla%20S%C3%A4r%C3%B6v%C3%A4gen-Plan%20ut%C3%B6kat%20f%C3%B6rfarande%20-%20samr%C3%A5d-10%20Kunskapsbyggen/$File/10.%20Kunskapsbyggen%20(samr%C3%A5d).pdf :
+  Nya Varvets skola, Finnjollegatan 1, is of 1993, by Abako Arkitekter, its grounds by Klas Forssell Konsult; it was planned together with the flats, higher and yellow like barracks, and the shops, low and falu red like the navy's stores.
+  Standing boards in falu red, parted by yellow and green mouldings; pale pink frames in ochre casings; canopies of sheet on green posts; a saddle roof of tiles with dormers of black sheet; a taller middle clad in sheet to the street, with doors of solid wood;
+  green glazed balconies on both gables; four units, each with its own small entrance to the yard. The stair in the middle, and the window up there, are of 2007.
+- **Seen in its photos,** looked at only: the upper windows in groups with the larger ones below, the band of glass under the gable of the middle, the red fences.
+- **Measured in the city's survey:** outlines and eaves. **Seen in the city's photo of 2025:** ridges, the chimneys, dormers, vents and glass on the roofs, the balconies along the north sides of the flats, paths, beds and walls of the garden.
+- **A guess:** how many windows there are and where, but for the middle of the school; the walls, windows and doors of the shops; how steep the roofs are; the heights of all in the garden; what grows in its beds; where exactly the balconies hang on the gables.
+- **Not there yet:** the clock and the vane of the middle, the benches, the garden's furniture, the ship to play on in the school's yard.
+
 ## Ankarhuset, (-4461.6,2859.5)
 
 - **Written in the museum's book,** page 328: a plastered stone house of three storeys under a saddle roof, with a door framed in limestone between ornaments of cast iron, anchors among them, 1805 to 1813.

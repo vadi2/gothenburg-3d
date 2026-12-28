@@ -1,6 +1,6 @@
 // Nya Varvet, the navy's yard from 1699 and a prison from 1870 to 1902, before the navy came back, x -5005 to -4500 and z 2500 to 3100 (pipeline/nya-varvet.json): Långa längan's western wing, the prison, Nobis, the barracks and the villas round the cemetery.
 // Outlines and eaves are the city's survey, and roofs were read by eye off its aerial photo of 2025. Dates, storeys and what the walls are made of: the city museum's book on its old houses; colours of Långa längan, the
-// prison, the red house and Nobis: photos on Wikimedia Commons. The other walls are a guess. docs/reference/nya-varvet.md
+// prison, the red house and Nobis: photos on Wikimedia Commons. The other walls are a guess. The flats, the school and the shops in the south: nya-varvet-centre.js. docs/reference/nya-varvet.md
 import { houseAt, settleHouses } from './settle.js';
 import { settleVillas } from './hagen-west.js';
 import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
@@ -34,9 +34,7 @@ export const LOOKS = {
   // The front to the water and the terrace between the two wings, a storey lower; before each wing a slope of glass goes up to its roof.
   nvHallDeck: flat('#e8eae8', '#a8a098', { cap: '#e8eae8', works: [[-4573.3, 2480.4, -4560.2, 2475.7, -4559.3, 2478.4, -4572.3, 2483.1], [-4551.9, 2472.7, -4539.2, 2468.2, -4538.2, 2470.8, -4551, 2475.4]].map((at) => ({ at, skin: 'blueglass', walls: 0.7, rise: 3.7, ridge: 1 })) }),
   nvHallSouth: { style: MODERN, walls: ['#e6e7e4'], roof: 'gabled', pitch: 0.2, sheet: '#454d54', noPlant: 1, lights: 0 }, nvHallLow: flat('#c9ccca', '#59636a'),
-  nvFlats: plaster(PALE, { pitch: 0.6, ...tiled }),
-  nvShop: plaster('#b0644c', { brick: 1, pitch: 0.22, ...tiled }), nvShopLow: plaster('#b0644c', { brick: 1, pitch: 0.3, ...tiled }),
-  nvShopWing: flat('#b0644c', FELT, { style: LAMELLA, brick: 1, plain: 1 }), nvCover: flat('#e4e8ea', '#e4e8ea', { blind: 1 }),
+  nvCover: flat('#e4e8ea', '#e4e8ea', { blind: 1 }),
   nvPreschool: wood('#c9a77c', { pitch: 0.45, tiles: 1, felt: '#776f68' }),
 };
 
@@ -49,10 +47,9 @@ const NAMED = [
   [-4540.3, 2625.2, 'nvRed', 'u@-3.4:1.3 u@0.8:1.3 u@5.8:1.3 d@-3.4:1.3 d@-0.8:1.3 d@3.4:1.3'],
   [-4648.5, 2506.2, 'nvQuay'], [-4682.1, 2506.3, 'nvQuaySmall'], [-4616, 2523.4, 'nvCliff'], [-4596.7, 2545.8, 'nvCliff'],
   [-4583.9, 2507.4, 'nvHallWest'], [-4548.2, 2494.5, 'nvHallTop'], [-4555.7, 2482.3, 'nvHallDeck'], [-4571.3, 2535.5, 'nvHallSouth'], [-4547.6, 2521.2, 'nvHallLow'],
-  [-4552.8, 3039.3, 'nvFlats'], [-4558.9, 3016.4, 'nvFlats'], [-4547.7, 3061.3, 'nvFlats'], [-4509.3, 3057.6, 'nvFlats'], [-4519.6, 3008.9, 'nvFlats'],
-  [-4598.2, 3039.4, 'nvShop'], [-4618.2, 3046.8, 'nvShop'], [-4613.6, 3078.9, 'nvShopLow'], [-4654.7, 3042.9, 'nvPreschool', 'W Hip'],
+  [-4654.7, 3042.9, 'nvPreschool', 'W Hip'],
   // Low wings of those above, in the colour of their house, and a hall under white cloth.
-  [-4545.3, 2634.7, 'nvRedLow'], [-4584.9, 3044.6, 'nvShopWing'], [-4623.8, 3030.8, 'nvShopWing'], [-4567.6, 2545.2, 'nvHallTop'], [-4515.1, 2529.6, 'nvHallLow'], [-4731.3, 2508.2, 'nvCover'],
+  [-4545.3, 2634.7, 'nvRedLow'], [-4567.6, 2545.2, 'nvHallTop'], [-4515.1, 2529.6, 'nvHallLow'], [-4731.3, 2508.2, 'nvCover'],
 ];
 
 // [x, z of the middle in metres, the roof in the words of gables.js].
