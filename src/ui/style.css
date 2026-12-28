@@ -119,8 +119,8 @@ html.touch #hud-district { font-size: 13px; }
 #credits-link { right: calc(var(--hud-gap) + 68px); }
 #updates-link { right: calc(var(--hud-gap) + 184px); }
 @media (max-width: 1240px) { html:not(.flying) :is(#credits-link, #updates-link, #contact-link) { bottom: 14px; } }
-@media (max-width: 880px) { html:not(.touch) #hud { bottom: 50px; } } /* the street has the width to itself, above the links */
-@media (max-width: 480px) { html.flying:not(.touch) #hud { bottom: 84px; } } /* and above the badge */
+@media (max-width: 980px) { html:not(.touch) #hud { bottom: 50px; } } /* the street has the width to itself, above the links */
+@media (max-width: 780px) { html.flying:not(.touch) #hud { bottom: 84px; } } /* and above the badge */
 html.touch :is(#credits-link, #updates-link, #contact-link) { right: 14px; bottom: 10px; font-size: 12px; }
 html.touch #credits-link { right: 74px; }
 html.touch #updates-link { bottom: 29px; } /* clear of the street */
