@@ -9,7 +9,7 @@ import { fencePlace } from './toltorp-school-yard.js';
 export const COURT = [[-1556.6, -993.2], [-1551.4, -996.4], [-1547.9, -996.9], [-1546, -995.7], [-1537.5, -980.4], [-1537.8, -977.1], [-1545.7, -972.9], [-1547.5, -973.6]];
 /** The bed of dogwood by the gate. */
 export const DOGWOOD = [[-1574.2, -969], [-1571.6, -969.8], [-1567.6, -972.6], [-1565, -973.6], [-1564, -975.4], [-1561.8, -975.4], [-1561.6, -967.6], [-1574.2, -968]];
-const UNDER = 1, OVER = 1.15, LINES = 1.25; // dm above the ground: on the asphalt, on that, and what is painted on both. Where two of them overlap the later one in RAMBERG_GROUND shows, whatever its height
+const DARK = 1.1, UNDER = 1, OVER = 1.15, LINES = 1.25; // dm above the ground: the dark asphalt (so high that the paler one below never comes through), on it, on that, and what is painted on both. Where two of them overlap the later one in RAMBERG_GROUND shows, whatever its height
 const court = (x0, x1, z0, z1, parts) => [[[x0, z0], [x1, z0]], [[x0, z1], [x1, z1]], [[x0, z0], [x0, z1]], [[x1, z0], [x1, z1]], ...parts].map((line) => ['playred', way(0.1, line), null, LINES]);
 
 const CURVE = [[-1560.4, -996.4], [-1556.4, -988], [-1554.4, -980.7], [-1556.4, -977.9]];
@@ -25,8 +25,14 @@ export const BRICKWORK = [
   [-1574.4, -1021.3, -1569.3, -1011.8], [-1567.5, -1004.1, -1561.9, -1002.5], [-1614.7, -1032.8, -1611.8, -1029.4], [-1613.3, -1022, -1610, -1018.9],
   [-1567.5, -990.1, -1561.1, -986.1], [-1577.9, -1014.3, -1574.9, -1011.1], // gone on the photos: grid stones lie round the beech, and the nest swing stands on turf
 ].map(([x0, z0, x1, z1]) => [x0 - 0.3, z0 - 0.3, x1 + 0.3, z1 + 0.3]);
+/** The asphalt of the yard, before and behind the houses: nearly black on the owner's photos, and so darker here than the car parks have it. The outlines are nearly those of pipeline/asphalt_yards.py. */
+const ASPHALT = [
+  [[-1620, -1039.6], [-1620, -1044.5], [-1600, -1051], [-1590, -1055], [-1583.6, -1056.4], [-1583.6, -1064], [-1567.5, -1064.5], [-1562.5, -1055], [-1559.5, -1047.8], [-1550, -1045], [-1549, -1041], [-1548, -1034], [-1543, -1028], [-1540.5, -1022], [-1540, -1012], [-1547, -1013], [-1547, -1032], [-1556.8, -1032], [-1556.7, -1038.4], [-1566, -1038.5], [-1566, -1041], [-1587, -1041], [-1587, -1038.6], [-1607, -1038.8], [-1607, -1040], [-1616.8, -1040], [-1616.8, -1039.6]],
+  [[-1617.8, -1015], [-1617.8, -1030], [-1616.8, -1040], [-1607, -1040], [-1607.4, -987.9], [-1587.6, -987.7], [-1587.4, -1023], [-1566, -1022.8], [-1566.2, -1004.4], [-1547, -1004.4], [-1547, -1013], [-1541, -1007], [-1535.7, -998.9], [-1541.4, -996], [-1533.2, -981.8], [-1528.5, -979.5], [-1534.6, -971], [-1536, -970.2], [-1541, -969], [-1562, -969.6], [-1561.8, -975.4], [-1564, -975.4], [-1565, -973.6], [-1567.6, -972.6], [-1571.6, -969.8], [-1574.2, -969], [-1574.6, -965.5], [-1581, -965.5], [-1582, -971.2], [-1594, -971.2], [-1603.5, -969.5], [-1608.6, -982.2], [-1612.4, -1000]],
+];
 /** For BESIDE in features/pitches.js. */
 export const RAMBERG_GROUND = [
+  ...ASPHALT.map((ring) => ['schoolasphalt', ring, null, DARK]),
   ['orange', oval(-1589.3, -984.3, 4.1, 2.8), null, UNDER], ['green', oval(-1589.3, -984.3, 3.1, 1.9), null, OVER],
   ['orange', oval(-1571, -973, 3.3, 3), null, UNDER], ['green', oval(-1571, -973, 2.4, 2.1), null, OVER],
   // Turf of rubber or grass from the swings to the ball court, under the big beech; its eastern edge is painted.
