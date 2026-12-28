@@ -1,6 +1,6 @@
 // The lorry stop by the roundabout of Rya, x -5722 to -5636, z 0 to 80 (T61): lanes between pumps, lorries that fill up, huts and heaps at the edges. Its asphalt is in rya-rest-ground.js, the houses in pipeline/far/rya-rest.json.
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south; heights are guesses. Format as in ../far.js.
-export const STRIPS = [[[-5722, 11], [-5664, 11], [-5664, 63], [-5703, 63], [-5722, 44]]]; // under the lines, which would float over the asphalt of the yard
+export const STRIPS = [[[[-5722, 11], [-5664, 11], [-5664, 63], [-5703, 63], [-5722, 44]]]]; // under the lines, which would float over the asphalt of the yard
 
 const PAINT = '#d9dbd4', WIDE = 0.075, STEP = 0.93; // m: half a line, from one bar of the crossing to the next
 const line = (x0, z0, x1, z1) => [PAINT, [[x0, z0 - WIDE], [x1, z1 - WIDE], [x1, z1 + WIDE], [x0, z0 + WIDE]]];

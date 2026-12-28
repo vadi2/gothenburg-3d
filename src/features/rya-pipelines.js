@@ -13,7 +13,7 @@ const pipes = (apart, r, at) => {
 const hot = (at) => pipes(1.3, 0.42, at), long = (at) => pipes(1.6, 0.35, at);
 const RUSTY = [
   [[-4976, 1455], [-4971, 1520], [-4970, 1555], [-4979, 1569]],
-  [[-4995, 1577.5], [-5047.5, 1630], [-5071, 1649], [-5067.5, 1700], [-5117.5, 1747.5]],
+  [[-4995, 1577.5], [-5033, 1615.5]], [[-5043.5, 1626], [-5047.5, 1630], [-5071, 1649], [-5067.5, 1700], [-5117.5, 1747.5]],
 ];
 const RACKS = [
   // The hot water: with teeth that let the pipes stretch; the rest of it, further east, is in rya-tanks.js

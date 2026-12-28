@@ -10,20 +10,20 @@ const WHITE = '#dfe1df', CREAM = '#cbbd91', RED = '#94473a', GREY = '#b0aca8', R
 const STEEL = [[-6301, 1055, 26, 10, 1.6, 88], [-6289, 1092, 34, 9, 2, 88], [-6277, 1100, 30, 8, 1.4, 88], [-6268, 1075, 26, 8, 1.2, 118], [-6257, 1147, 28, 5, 1.6, 95], [-6257.5, 1102, 29, 3, 1, -72],
   [-6318, 1274, 34, 7, 1.6, 172], [-6345, 1260, 22, 3.5, 1.4, 70], [-6247, 1301, 38, 6, 1.6, 168]];
 /** Trailers with nothing on them, only a frame on wheels: middle of the first and the last of a row, how many, the way they point. */
-const EMPTY = [[-6279, 1014, -6247, 1012, 11, -70], [-6225, 1007, -6204, 1005, 4, -72], [-6252, 1054, -6232, 1046, 7, -53], [-6223, 1042, -6200, 1034, 8, -50], [-6223, 1063, -6206, 1094, 8, 35], [-6178, 1043, -6173, 1055, 3, 28], [-6170, 1068, -6167, 1075, 3, 28]];
+const EMPTY = [[-6279, 1014, -6247, 1012, 11, -70], [-6228, 1006, -6221, 1005, 2, -72], [-6205.5, 1005, -6202, 1005, 2, -72], [-6252, 1054, -6232, 1046, 7, -53], [-6223, 1042, -6200, 1034, 8, -50], [-6223, 1063, -6206, 1094, 8, 35], [-6178, 1043, -6173, 1055, 3, 28], [-6170, 1068, -6167, 1075, 3, 28]];
 const FRAMES = ['#5d6062', '#3f5f8f', '#6b6d6c', '#565a5c', '#7a5147'];
 const frames = EMPTY.flatMap(([x0, z0, x1, z1, n, turn], row) => Array.from({ length: n }, (_, i) => {
-  const x = x0 + ((x1 - x0) * i) / (n - 1), z = z0 + ((z1 - z0) * i) / (n - 1), a = (turn * Math.PI) / 180, back = 3.6;
+  const x = x0 + ((x1 - x0) * i) / (n - 1 || 1), z = z0 + ((z1 - z0) * i) / (n - 1 || 1), a = (turn * Math.PI) / 180, back = 3.6;
   return [[x, z, 12, 1.1, 0.3, turn, FRAMES[(row * 2 + i * 3) % FRAMES.length], 0.95], [x + Math.cos(a) * back, z - Math.sin(a) * back, 3.8, 2.4, 0.95, turn, '#2e3032']];
 })).flat();
 export const BLOCKS = [...STEEL.flatMap((one) => stack(...one, RUST)), ...frames];
 
 /** Trailers without a lorry: rows of them side by side, x and z of the first and of the last, how many, the way they point, their colour. */
 const PARKED = [[-6371, 1066, -6350, 1067, 7, 85, WHITE], [-6371, 1111, -6350, 1111, 7, 88, WHITE], [-6370, 1146, -6344, 1148, 9, 82, CREAM], [-6340, 1163, -6338, 1196, 10, 176, CREAM], [-6371, 1207, -6345, 1208, 9, 80, WHITE],
-  [-6365, 1407, -6362, 1432, 8, 175, RED], [-6418, 1229, -6402, 1229, 5, 90, WHITE], [-6210.5, 1006, -6207.5, 1006, 2, -75, WHITE], [-6165, 1081, -6163, 1085, 2, 25, WHITE]];
+  [-6365, 1407, -6362, 1432, 8, 175, RED], [-6418, 1229, -6402, 1229, 5, 90, WHITE], [-6209.5, 1005.5, -6209.5, 1005.5, 1, -72, WHITE], [-6163.5, 1081, -6163.5, 1081, 1, 25, WHITE]];
 const HALF = 6.8; // m: half a trailer
 export const TRAILERS = PARKED.flatMap(([x0, z0, x1, z1, n, turn, colour]) => Array.from({ length: n }, (_, i) => {
-  const x = x0 + ((x1 - x0) * i) / (n - 1), z = z0 + ((z1 - z0) * i) / (n - 1), a = (turn * Math.PI) / 180, u = Math.cos(a) * HALF, v = -Math.sin(a) * HALF;
+  const x = x0 + ((x1 - x0) * i) / (n - 1 || 1), z = z0 + ((z1 - z0) * i) / (n - 1 || 1), a = (turn * Math.PI) / 180, u = Math.cos(a) * HALF, v = -Math.sin(a) * HALF;
   return [x - u, z - v, x + u, z + v, colour].map((q) => (typeof q === 'number' ? Math.round(q * 10) / 10 : q));
 }));
 
