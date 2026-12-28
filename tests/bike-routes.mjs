@@ -127,10 +127,10 @@ const edges = await city.page.evaluate(async () => {
   return { m: list.length * EVERY, list };
 });
 
-// Nor may anything stand on the middle of one, for longer than a rider can miss: 1.5 m.
+// Nor may a wall, house, railing or water shut the middle of one, for longer than a rider can miss: 1.5 m.
 const shut = await city.page.evaluate(async () => {
   const { ctx } = window.__game, me = ctx.player.position, kept = me.clone(), EVERY = 0.5, list = [];
-  ctx.placing = true; // only what stands still: a car or tram may be just passing where the test before left the bike
+  ctx.placing = true; // not traffic: a car may be just passing where the test before left the bike
   for (const s of (await ctx.load('roads')).segments) {
     if (s.c !== 'cycleway' || s.tu) continue;
     let run = null;
