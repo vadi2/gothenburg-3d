@@ -24,7 +24,7 @@ export const LOOKS = {
   // Three offices like a comb: bands of grey sheet and glass, the ends clad in black.
   mileBlack: { style: MODERN, seed: 80, walls: ['#8f9496'], roof: 'flat', felt: TAR, cap: '#2b2d2f', board: 0.6, gable: '#505458', foot: [2.4, '#505458'], bands: { col: '#c4c6c5', from: 0, to: 0.36, fronts: 1 } },
   // Between them and the street two low floors of white sheet, shops, with a car park on the roof.
-  mileLow: { style: MODERN, hall: 2, seed: 60, walls: ['#e0e2df'], roof: 'flat', felt: '#5b5d5e', cap: '#e6e7e4', board: 0.7 },
+  mileLow: { style: MODERN, hall: 2, seed: 60, walls: ['#e0e2df'], roof: 'flat', felt: '#767b80', cap: '#e6e7e4', board: 0.7 },
   // The long block at the crossing: pale brick, some of it laid as a lattice, and an ochre floor on top.
   mileLattice: modern('#b1a28d', TAR, { brick: 1, plain: 1, foot: [4, '#4a4643', 1], set: [3, 0.12, '#b98d45'], fields: { col: '#8e8172', at: [[0.18, 0.3], [0.45, 0.57], [0.72, 0.84]] } }),
   mileCream: modern('#d9d4c6', TAR, { balcony: rail('#d5d6d2', 2, SOUTH) }),
