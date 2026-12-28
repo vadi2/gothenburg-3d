@@ -132,6 +132,8 @@ The northern slope on the western half of (1818, 2186) looks brown in the photo 
 **Doors.** 74 on 34 houses are mapped in OpenStreetMap (`pipeline/entrances.py`, read on 25 December). On the five slabs by Eklandagatan, in ten houses of its rows and at (1474, 1927) they are guessed, in
 `entrances.js`: on the long wall that has a path along it, or towards street and yard.
 
+**The yard across the street from the hotel (1373, 1573)** is a contractor's, cut into the rock: a white cabin and a green skip in the northern corner, two pale containers, a grey store of two units, a blue container and two dark ones. `src/yards/far/sodra-vagen-yard.js`. The real floor is an even ramp, 2.5 m down to the west over 33 m, and ends at an upright rock face (the city's ground heights); the game's ground rounds that off and falls 2 m in the twelve metres in the middle, so the containers stand where it is nearly level, not where the photo has them, and the asphalt stops at the foot of the bank.
+
 ## Low houses without a use on the map
 The game made white and yellow cottages with windows and chimneys of them. Aerial photo of 2025; heights and outlines of the city's survey; `krokslatt-north-homes.js`. **Guesses:** all walls, and that those by a drive are garages.
 - **By the river (1829.5, 2162.8):** a flat annexe 2.4 m high between the two ends of the old works, dark in their shade.
