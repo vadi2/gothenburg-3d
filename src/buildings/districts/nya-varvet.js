@@ -69,10 +69,11 @@ const VILLAS = [
 const GARAGES = [[-4741, 2974, 'Hip'], [-4734, 3070, 'P']];
 export const PANELS = [[-4731, 2723, '-3.1:0.2,-3:-0.6 0.4:4,-3:-0.6'], [-4627, 2979, '-5.7:-2.6,-4:-1.9 -2.3:0.9,-4:-1.9 1.4:5,-4:-2.9']]; // in the form of grimmered-panels.js
 
-/** A tall chimney of blue sheet at the back of the northern hall under the rock. Its shadow on the photo of 2025, 32 m long where the eaves of the office throw one of 11 m, makes it about 27 m high. */
+/** What stands and lies on the roofs, as `tops` of slope-works.js. */
 const TOPS = [
+  // A tall chimney of blue sheet at the back of the northern hall under the rock. Its shadow on the photo of 2025, 32 m long where the eaves of the office throw one of 11 m, makes it about 27 m high
   [-4616, 2523.4, [{ kind: 'stack', col: '#6489a6', w: 1.1, d: 1.1, up: 20, round: 1, at: [-4623.6, 2524] }]],
-  // the preschool in the old staff building: a window in the roof for every room under it, and the chimney
+  // The preschool in the old staff building: twelve windows in its roof, and the chimney
   [-4644.1, 2733.5, [
     { kind: 'pane', w: 1, d: 1.2, at: [-4653.1, 2726.3, -4651.5, 2730, -4646.4, 2741.8, -4645, 2745.5, -4644.6, 2722.5, -4642.7, 2726.5, -4641.2, 2730.2, -4639.7, 2734.2, -4638, 2738, -4636.4, 2741.8, -4638.8, 2748, -4650.5, 2719.8] },
     { kind: 'stack', w: 0.9, d: 0.9, up: 1.4, at: [-4643.7, 2730.3] },

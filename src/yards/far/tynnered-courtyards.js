@@ -1,17 +1,15 @@
 // The yards between the yellow slabs of Turkosgatan in southern Tynnered, off the city's aerial photo of 2025 (T70). Two of them are laid out alike, (-4195, 6550) and (-4109, 6503): a round sand and a square one on slabs,
-// seats in the half round of a hedge, a small round place among shrubs with a path across the lawn, four bins sunk in the ground by the street. The third, (-4090, 6560), is a lawn with a long sand, seats and two strips for boules.
+// seats in the half round of a hedge, a small round place among shrubs with two paths to it, four bins sunk in the ground by the street. The third, (-4090, 6560), is a lawn with a long sand, seats and two strips for boules.
 // How high things are, and what the shrubs, towers and swings look like, is a guess. m, x east and z south; src/yards/far.js says what is read here.
 import { disc } from '../brunnsbo-towers.js';
 import { way } from '../far-yards-plan.js';
+import { arc } from '../kviberg-tram-yards.js'; // angles in degrees: 0 is east, 90 south
 import { bench, boards, round, table } from '../yard-things.js';
 
 const SAND = '#c9b08c', SLAB = '#8f8d88', PINK = '#a28c85', GRIT = '#a08c84', WOOD = '#a88a63', FRAME = '#6b5138', BRICK = '#4b4038', BIN = '#5f7f8c', LID = '#33383a';
 /** Shrubs without leaves, and evergreen ones. */
 const BARE = ['#6a6444', '#5f5c3c', '#746a4b'], GREEN = ['#4f5a34', '#5d683c', '#46502f'];
 const R = 3.9; // m: the round sand
-
-/** Points on a circle round x, z, from one angle to the other: 0 is east, 90 south. */
-const arc = (x, z, r, from, to, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const a = ((from + ((to - from) * i) / n) * Math.PI) / 180; return [x + r * Math.cos(a), z + r * Math.sin(a)]; });
 
 /** One of the two yards that are alike, `x`, `z` the middle of its round sand: every point below is so many m from there. */
 function yard(x, z) {
@@ -42,7 +40,7 @@ function yard(x, z) {
 }
 const YARDS_ALIKE = [yard(-4199, 6540), yard(-4113.2, 6493.4)], both = (name) => YARDS_ALIKE.flatMap((lists) => lists[name]);
 
-/** The long sand of the lawn, and the two strips for boules: outside and inside their frames of slabs. */
+/** The long sand of the lawn, and the two strips for boules: of each, the outer edge of its frame of slabs, then the strip inside it. */
 const LONG = [[-4100, 6543.4], [-4075.4, 6530.8], [-4071.6, 6537.6], [-4095, 6551.2], [-4096.6, 6551]];
 const BOULES = [
   [[[-4112.6, 6578.4], [-4106.8, 6575.2], [-4102.4, 6582], [-4107.8, 6586]], [[-4111.3, 6578.8], [-4107.1, 6576.4], [-4103.8, 6581.7], [-4107.6, 6584.6]]],

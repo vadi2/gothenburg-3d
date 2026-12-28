@@ -26,7 +26,7 @@ export const TYNNERED_COURTS = [
   [SAND, [[-4275, 6526], [-4265.2, 6523.8], [-4263.4, 6529.8], [-4272, 6532], [-4274.6, 6529.6]]],
   [SAND, [[-4271.4, 6537.4], [-4261, 6531.4], [-4257.8, 6543.6], [-4267.6, 6547.4]]],
   [SAND, [[-4452, 6663], [-4433, 6655], [-4427, 6677], [-4445, 6672]]],
-  // Turkosgatan (its other places to play and sit: far/tynnered-courtyards.js)
+  // Turkosgatan (its other places to play and sit: far/tynnered-courtyards.js; the seats at the end of this sand: far/tynnered-open-yards.js)
   [SAND, [[-4184.8, 6590], [-4178.7, 6586.3], [-4171.3, 6582.7], [-4166.7, 6580.2], [-4163, 6580.5], [-4156, 6582.3], [-4155, 6585], [-4160, 6588.7], [-4165.7, 6592.3], [-4171.7, 6593], [-4173.7, 6595.7], [-4178.7, 6599], [-4182, 6597.2]]],
 ];
 
