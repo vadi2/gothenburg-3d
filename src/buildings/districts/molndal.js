@@ -50,9 +50,9 @@ export const LOOKS = {
     [2767.2, 3816.3, 2771.5, 3831.1, 5], [2752.6, 3815.5, 2756.9, 3835.6, 6.5]] } }),
   // At the southern end, east of the river: a white house of two floors in two parts, long sheds, a service building with a black part.
   edgeLongWhite: { style: MODERN, walls: ['#e2e4e2'], roof: 'gabled', pitch: 0.12, sheet: '#dfe2e1', plain: 1, fresh: 1 },
-  edgeShedTwoTone: hall(['#b9bab4', '#a9aca6'], { hall: 1, roof: 'gabled', pitch: 0.14, sheet: '#8d9490', sheetBy: { col: '#c9ccca', at: [[2780, 4640]] } }), // pale sheet to the west, grey to the east
-  edgeShedGrey: hall(['#b9bab4', '#a9aca6'], { hall: 1, roof: 'gabled', pitch: 0.14, sheet: '#8d9490' }),
-  edgeService: hall(['#d3d5d4'], { hall: 1, felt: '#99a1a2', cap: '#e6e8e6' }),
+  edgeShedTwoTone: hall(['#b9bab4', '#a9aca6'], { hall: 1, roof: 'gabled', pitch: 0.14, sheet: '#6f7675', sheetBy: { col: '#a3a7a5', at: [[2780, 4640]] } }), // pale sheet to the west, grey to the east
+  edgeShedGrey: hall(['#b9bab4', '#a9aca6'], { hall: 1, roof: 'gabled', pitch: 0.14, sheet: '#6f7a7d' }),
+  edgeService: hall(['#d3d5d4'], { hall: 1, felt: '#7f878a', cap: '#e6e8e6' }),
   edgeServiceBlack: hall(['#4a4d4f'], { hall: 1, felt: '#3a3e41', cap: '#e6e8e6' }),
   edgeHallGrey: hall(['#c9cbca'], { felt: '#8a8a87' }),
   edgeHallDark: hall(['#c4c3bd', '#b4b5b2'], { felt: '#74716d' }),

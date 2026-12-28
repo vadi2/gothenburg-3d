@@ -15,6 +15,7 @@ A NEW PLACE:
     One outline for two houses: "cut": [[x, z, x, z], ...], lines along which the outlines that they cross from side to side are cut; each part is then a house of its own.
     "squares": [[x, z], ...], houses of a town centre: slabs instead of grass round them, from wall to wall and out to the streets. A third number: it stands on a drum of that radius round the point, and the slabs go on under it.
     "wide": 6.5 for a terrace that stands on the map as one house: a door to every home of about so many m, all on the side where most of them get to a street or a walk.
+    "lawns": [[x0, z0, x1, z1], ...]: no tarmac is made up here round halls, tanks and sheds that stand in a commercial area.
     "numbers": 1, doors where the map has the numbers of the stairs, just inside the wall. "played": [[x, z], ...], playgrounds that another list has already, a point in each.
     "homes": ["<list>.json", ...], lists in pipeline/mapped/homes/ of houses known better than from the map, rows as in the list below: these are the houses then, and keep their height, roof and colour. Only a wall that the slope would bury gets higher. One of them may stand outside the boxes.
     "standing": 1, the houses are in buildings.json already and stay as they are: only the yards are made, no list of houses. `node pipeline/drawn_doors.mjs <place>` first: the doors and the gates of the garages as the game draws them. A path goes to the door with the shortest way to a street or a walk, a drive to the gate.
@@ -163,7 +164,7 @@ class Place:
     def __init__(self, raw, data, name, asked=None):
         """asked: what else pipeline/mapped/<name>.json says."""
         self.name, self.asked = name, asked or json.loads((HERE / f"mapped/{name}.json").read_text())
-        if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets", "gravel", "fine", "hedges", "fronts", "cut", "numbers", "played", "squares", "homes", "standing"}:
+        if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets", "gravel", "fine", "hedges", "fronts", "cut", "numbers", "played", "squares", "homes", "standing", "lawns"}:
             raise SystemExit(f"{name}.json: nobody reads {', '.join(sorted(unknown))}")
         for *_, more in self.asked.get("looks", []) + self.asked.get("seen", []):
             if unknown := {*more, *(k for sort in SORTS for k in more.get(sort, {}))} - KEYS - {*SORTS}:
@@ -619,7 +620,7 @@ def asphalt(place, drives, solid, square):
     for park in place.parks:
         paved.append(park)
     town = solid.buffer(TOWN) if place.asked.get("fine") else None  # there a path is a paved walk like the others
-    wild = shapely.union(place.woods, place.water).buffer(1)
+    wild = shapely.union(place.woods, place.water).buffer(1).union(shapely.union_all([shapely.box(a, -d, c, -b) for a, b, c, d in place.asked.get("lawns", [])]))
     for land in place.works:  # tarmac round the halls, not down to the river or into the wood
         halls = shapely.union_all([p for p in shapely.get_parts(solid) if land.intersects(p.centroid)])
         paved.append(land.intersection(halls.buffer(YARD + 6).buffer(-6)).difference(wild))
@@ -773,6 +774,11 @@ def write(place, rows, drives, paths, left=shapely.Polygon(), script="mapped_pla
     rows.sort(key=lambda b: (min(b["r"][1::2]) // -400, min(b["r"][::2])))
     if not place.asked.get("standing"):
         place.path.parent.mkdir(exist_ok=True)
+        # courtyards are put into the list by hand (the map has such a house as a relation): they stay with the outline they were drawn in
+        kept = {tuple(b["r"]): b["holes"] for b in (json.loads(place.path.read_text()) if place.path.exists() else []) if "holes" in b}
+        for b in rows:
+            if tuple(b["r"]) in kept:
+                b["holes"] = kept[tuple(b["r"])]
         place.path.write_text("[\n" + ",\n".join(json.dumps(b, separators=(",", ":")) for b in rows) + "\n]\n")
     short = lambda points: "[" + ",".join(f"[{x:.1f},{-y:.1f}]".replace(".0,", ",").replace(".0]", "]") for x, y in points) + "]"
     rings = lambda p: "[" + ",".join(short(r.coords[:-1]) for r in (p.exterior, *p.interiors)) + "]"
