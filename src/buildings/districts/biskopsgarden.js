@@ -75,6 +75,20 @@ const hatches = (outer) => {
 };
 
 // Middle of each house (x east, z south, metres) and its look.
+// The roofs of the old institution's three later houses, as `works` (roof-works.js): the first has tiled slopes on all sides of a flat white middle, open towards its court; the two others one low ridge each.
+const LOW = 0.75; // m: so low a house has no parapet, and its roof lies higher than what `works` start from
+const tiles = (at, rise, ridge = 1, more) => ({ at, skin: 'deepTile', walls: LOW, rise, ridge, ...more }), lowRidge = (at) => ({ at, skin: 'oldTile', walls: LOW, rise: 1.6 });
+const INSTITUTION = [
+  [-4393.8, 40.1, [
+    tiles([-4390.6, 15.3, -4412.3, 33.4, -4407.8, 38.8, -4386.1, 20.7], 2.6), tiles([-4381.8, 23.7, -4388.8, 29.8, -4392.8, 25.9, -4386.1, 20.7], 2.6), // north-west, and its north-eastern end
+    tiles([-4387.4, 28.6, -4374.4, 43.9, -4379.7, 48.4, -4392.8, 33.1], 2.6), // north-east
+    tiles([-4390.9, 65, -4376.4, 52.4, -4381, 47.1, -4395.5, 59.7], 2.6), tiles([-4398.6, 55.9, -4388.1, 46.8, -4385, 50.5, -4395.5, 59.7], 2.6), // south: both slopes
+    tiles([-4370.8, 48.1, -4374.4, 43.9, -4379.7, 48.4, -4376.2, 52.6], 2.6), tiles([-4378, 58.8, -4370.4, 52.8, -4373.4, 49, -4381, 55], 1.6, 0.5), // the eastern corner, and what stands out there
+  ]],
+  [-4328.7, -2.9, [lowRidge([-4336.9, 8.2, -4336.6, -11.8, -4320.5, -11.7, -4320.8, 8.1])]],
+  [-4325.9, 24.3, [lowRidge([-4332.2, 33.9, -4332, 8.5, -4318.2, 8.4, -4315.7, 36.9])]],
+];
+
 export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   // Länsmansgården and Svartedalen, 1953 to 1960: slabs of three floors with a low roof, in yellow or red brick or cream plaster; the solar cells of the first six are in solar-west.js
   ...of(lansman([0.09, 0.19, 0.34, 0.43, 0.58, 0.68, 0.83, 0.92]), [[-4388.9, -3077.2], [-4287.6, -3143.9], [-4309.8, -3068.4], [-4341.6, -3002]]),
@@ -142,7 +156,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   ...of(old('#a9614a'), [[-4406.2, 53.1], [-4350.6, 17.4], [-4363.8, -9.6], [-4343.1, 50.8]]),
   [-4247.4, 50.8, old('#cf7748')],
   ...of(old('#c0583f'), [[-4364.8, 247.8], [-4339.3, 268.1]]),
-  ...of(low(CREAM, '#d9dbd8'), [[-4393.8, 40.1], [-4328.7, -2.9], [-4325.9, 24.3]]),
+  ...INSTITUTION.map(([x, z, works]) => [x, z, low(CREAM, '#d9dbd8', 'flat', { noPlant: 1, works })]),
   ...of(low(CREAM, '#5f656a', 'gabled'), [[-4139.7, 27.4], [-4094, -3.6], [-4071.8, 3.1]]),
   [-4113, 28.4, low(CREAM, '#625c5b', 'gabled')],
   // Terraces
