@@ -77,7 +77,7 @@ has a flat grey roof and parking places in front of its south side (seen): garag
 Seen: between the rows at Daltorpsgatan, and nearly everywhere else, a small garden to every house; paving only in the lanes and at the garages of the patio houses (2380 to 2745, 230 to 390), whose lanes are pale gravel or setts. Böskolan has a grey asphalt yard round
 all three houses with a planted island, climbing frames on gravel and a pitch of green turf; the school at Bögatan (2330,735) asphalt behind it and playgrounds on gravel. Örgryte nya kyrka stands on pale gravel, and so does the forecourt of Överås, where cars are parked. The outlines are read off the photo, to a metre or so.
 
-**Seen from straight above in 2025** (`src/yards/overas-grounds.js`): the drive of brownish gravel goes all round the villa, inside the low wall, with nine cars on it. The preschool at 1950,150 has a yard of gravel, sand and worn grass between the two wings and the hedge.
+**Seen from straight above in 2025** (`src/yards/overas-grounds.js`): the drive of brownish gravel goes all round the villa, inside the low wall, with nine cars on it (seven in the game: two stood where the map has a road). The preschool at 1950,150 has a yard of gravel, sand and worn grass between the two wings and the hedge.
 The ball courts at 2252,400, 2346,809 and 2464,1837 are artificial turf, bluish green, up to their fences. The playground at 2760,711 is gravel in a kerb with sand on its south side. Skårs kyrka's roof is blue-grey slate. Sorts of play things are guesses.
 The block with red roofs at 2182,1870 is blurred on the photo by the city itself: what looks like a glass roof there is only the blur, and the house stays as it is.
 
