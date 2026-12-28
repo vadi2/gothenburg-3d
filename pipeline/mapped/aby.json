@@ -1,4 +1,4 @@
-{"about": "Åby in Mölndal: Stallbacken, Kakelösagatan, Pedagogen Park and the offices south of them", "boxes": [[1000, 5730, 1480, 6737], [1480, 6080, 2000, 6737]], "streets": 1, "fine": 1, "looks": [
+{"about": "Åby in Mölndal: Stallbacken, Kakelösagatan, Pedagogen Park and the offices south of them", "boxes": [[1000, 5730, 1480, 6737], [1480, 6080, 2000, 6737]], "streets": 1, "fine": 1, "played": [[1470, 5990], [1190, 5985], [1297, 5820]], "looks": [
 [[1000, 5730, 2000, 6290], {"detached": {"among": [[4, {"look": "abyLow", "h": 32, "rs": "gabled", "k": "#5b4338"}], [3, {"look": "abyLow", "h": 32, "rs": "gabled", "k": "#4a4a4b"}], [4, {"look": "abySteep", "h": 34, "rs": "gabled", "k": "#5b4338"}], [2, {"look": "abySteep", "h": 34, "rs": "gabled", "k": "#7d4a3a"}]], "c": "detached"}, "terrace": {"look": "abyRow", "c": "terrace", "rs": "gabled", "k": "#5b4338"}, "small": {"look": "abyHut", "rs": "flat", "k": "#4b4a48"}, "garages": {"look": "abyHut", "k": "#4b4a48"}}],
 [[1000, 5730, 1360, 6270], {"apartments": {"among": [[2, {"look": "abyYellow", "h": 153}], [2, {"look": "abySlate", "h": 153}], [3, {"look": "abyLight", "h": 125}]], "rs": "flat", "k": "#4b4c4d", "gables": null, "attic": null}}],
 [[1590, 6080, 2000, 6480], {"apartments": {"among": [[3, {"look": "abyGreen"}], [2, {"look": "abyOrange"}], [3, {"look": "abySand"}], [3, {"look": "abyPale"}], [2, {"look": "abyGrey"}]], "rs": "flat", "k": "#6b6d6d", "gables": null, "attic": null}, "terrace": {"among": [[3, {"look": "abyBoards"}], [1, {"look": "abyBlack"}]], "c": "terrace", "rs": "flat", "k": "#6b6d6d", "gables": null, "attic": null}}],
@@ -15,7 +15,10 @@
 [1677.2, 6242.3, {"look": "abyNursery", "h": 42}],
 [1627.6, 6325.8, {"look": "abyLight"}],
 [1645.6, 6398.2, {"look": "abyLong"}],
-[1691.9, 6452.2, {"look": "abyLong", "h": 142}],
+[1691.9, 6452.2, {"look": "abyStable", "h": 48, "c": "service", "rs": "gabled", "gables": "W", "k": "#4d3029"}],
+[1462.6, 5974.6, {"gone": 1}],
+[1618.8, 6712.0, {"gone": 1}],
+[1642.1, 6722.0, {"gone": 1}],
 [1560.1, 6251.5, {"look": "abyOffice", "h": 72, "rs": "flat"}],
 [1579.8, 6309.4, {"look": "abyBrown", "h": 72, "rs": "flat"}],
 [1197.0, 6296.7, {"look": "abyBrown", "h": 110}],

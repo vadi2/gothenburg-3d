@@ -55,6 +55,8 @@ export const GARDEN_COURTS = [
   ['teal', ring(1367.1, 2626.6, 1.2)], ['green', ring(1368.8, 2629.4, 1.4)], ['green', [[1368.4, 2611.6], [1370.4, 2611.6], [1370.4, 2614.6], [1368.4, 2614.6]]],
   // the parking deck on Glasmästaregatan runs on to the end in the same concrete, level with the street there
   ['concrete', [[1544.3, 2882.6], [1576.6, 2890.6], [1569.9, 2917.6], [1537.7, 2909.6]], null, 1.4],
+  // the strip between the railway and Kungsbackaleden, (2335,2810): bare gravel, for years a place for builders' machines
+  ['greygravel', [[2287, 2712], [2293, 2712], [2314, 2759], [2335, 2806], [2356, 2853], [2377, 2900], [2399, 2955], [2373, 2956], [2353, 2900], [2336, 2853], [2320, 2806], [2303, 2759]]],
   // the car park below the wood, (1020,2712): that gravel is grey, the map's is beige (the outline: GRAVEL in pipeline/asphalt_yards.py)
   ['greygravel', [[993, 2711], [997, 2709], [1008, 2706], [1016, 2703], [1028, 2698], [1035, 2699], [1037, 2702], [1038, 2716], [1040, 2737], [1036, 2741], [1039, 2759], [1040, 2761], [1035.2, 2764], [1031, 2749], [1024, 2736], [1001, 2745], [1000.4, 2739.9], [1001.4, 2739.5], [1000.1, 2736.6], [995, 2722]]],
   // slabs behind the three houses on Ormgatan
