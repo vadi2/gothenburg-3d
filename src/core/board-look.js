@@ -18,7 +18,7 @@ export function grain(THREE, geometry, parts, what) {
       if (!kind || !uv) continue;
       const e = [1, 2].map((k) => ({ x: p.getX(i + k) - p.getX(i), y: p.getY(i + k) - p.getY(i), z: p.getZ(i + k) - p.getZ(i), u: uv.getX(i + k) - uv.getX(i), v: uv.getY(i + k) - uv.getY(i) }));
       const det = e[0].u * e[1].v - e[1].u * e[0].v || 1e-9, per = (a, b) => Math.hypot(...['x', 'y', 'z'].map((k) => (e[0][k] * a - e[1][k] * b) / det)); // metres for one unit of u or v
-      const U = per(e[1].v, e[0].v), V = per(e[1].u, e[0].u), upright = geo.userData.upright, up = V >= U || (upright && V > 2 * upright), wide = up ? U : V, many = Math.max(1, Math.round(wide / (upright ?? BOARD))), fit = wide > 0.27 ? many * BOARD : wide; // a wide panel: several boards, edge to edge
+      const U = per(e[1].v, e[0].v), V = per(e[1].u, e[0].u), upright = geo.userData.upright, up = V >= U || (upright && V > 2 * upright), wide = up ? U : V, many = Math.round(wide / (upright ?? BOARD)), fit = wide > 0.27 ? many * BOARD : wide; // a wide panel: several boards, edge to edge
       for (let k = 0; k < 3; k++) {
         const u = uv.getX(i + k), v = uv.getY(i + k);
         if (kind === SLAB) { out.set([u, v, kind + luck], at + 3 * k); continue; }

@@ -315,6 +315,8 @@ const solid = [], mesh = laid.standing({ THREE, terrain: { drawnAt: () => 0 }, a
 const fences = far('BLOCKS').filter(([, , long, wide, tall, , colour, lift]) => lift === undefined && laid.isFence(long, wide, tall, colour));
 const solidAt = byPlace(solid, box), open = fences.filter(([x, z]) => !solidAt(x, z).some((ring) => pointInRing(x, z, ring)));
 check(fences.length > 1700 && !open.length, `nobody rides through one of the ${fences.length} fences between gardens${open.map(([x, z]) => ` ${x},${z}`)}`);
+const legs = far('BLOCKS').filter(([, , long, wide, tall, , , lift]) => lift === undefined && long < 0.3 && wide >= 0.3 && wide < 1 && tall > 0.5), legWalls = legs.filter(([x, z]) => solidAt(x, z).some((ring) => pointInRing(x, z, ring)));
+check(legs.length > 20 && !legWalls.length, `none of the ${legs.length} legs of tables stops the camera like a wall${legWalls.map(([x, z]) => ` ${x},${z}`)}`);
 const { position, normal, grain: boards } = mesh.geometry.attributes, up = Array.from({ length: position.count / 3 }, (_, i) => 3 * i).filter((i) => Math.floor(boards.getZ(i)) === 2 && Math.abs(normal.getY(i)) < 0.1 && Math.max(...[0, 1, 2].map((k) => position.getY(i + k))) - Math.min(...[0, 1, 2].map((k) => position.getY(i + k))) > 1);
 const lyingBoards = up.filter((i) => [0, 1, 2].some((k) => Math.abs(Math.abs(boards.getY(i + k) - boards.getY(i + (k + 1) % 3)) - Math.abs(position.getY(i + k) - position.getY(i + (k + 1) % 3))) > 0.01));
 check(up.length === 8 * fences.length && !lyingBoards.length, `and the boards on all their ${up.length / 2} sides stand upright`);
