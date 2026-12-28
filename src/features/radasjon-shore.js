@@ -151,7 +151,7 @@ function rowingBoat(THREE) {
   one.setAttribute('color', new THREE.BufferAttribute(new Float32Array(3 * n).fill(1), 3));
   one.setAttribute('aTint', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1));
   for (const [z, w] of [[-1.7, 1], [-0.5, 1.4], [0.7, 1.24]]) k.box(w, 0.04, 0.24, 0, 0.22, z, '#9c8a6c');
-  for (const [z, long, w] of [[-0.55, 2.3, 1.04], [0.9, 0.6, 0.76]]) k.box(w, 0.03, long, 0, 0.03, z, '#8a7a60'); // floorboards
+  for (const [z, long, w] of [[-1.5, 0.4, 0.62], [-0.4, 1.8, 1], [0.8, 0.6, 0.72]]) k.box(w, 0.03, long, 0, 0.03, z, '#8a7a60'); // floorboards
   return mergeGeometries([one, k.done()]);
 }
 
