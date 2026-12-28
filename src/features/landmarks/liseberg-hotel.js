@@ -138,7 +138,7 @@ function northRoof(p, f, N) {
   const box = (ring, h, hex, lidHex) => { const r = local(ring), c = [(r[0][0] + r[2][0]) / 2, (r[0][1] + r[2][1]) / 2]; f.walls(r, TERRACE, TERRACE + h, hex); lid(f, r, c, TERRACE + h, lidHex); };
   box([[1602.8, 1672.2], [1608.6, 1672.2], [1608.6, 1680.4], [1602.8, 1680.4]], 3, WHITE, SHEET); box([[1598, 1690.6], [1601.7, 1690.6], [1601.7, 1699.6], [1598, 1699.6]], 2.8, WHITE, SHEET); // bar, stairs
   for (const [a, b] of local([[1594, 1696.4], [1607.2, 1698.6], [1606, 1691.8]])) { p.limb([a, TERRACE, b], [a, TERRACE + 0.7, b], 0.9, 1.15, OAK, 10); p.box(0.9, 0.9, 0.8, LEAF, a, TERRACE + 1.15, b); }
-  const east = [1, 2.8, 17.5, 18.75, 20, 28.7, 29.8, 31.1]; // between the bar, the stairs and the tubs
+  const east = [1, 2.8, 17.5, 18.75, 20, 28.7, 28, 31.1]; // between the bar, the stairs and the tubs
   for (let i = 0; i < 20; i++) { const west = i < 12, a = west ? w[0] + 1.2 + (i % 2) * 2 : e[0] - 1.6 - (i % 2) * 2.2, b = z0 + 2 + (west ? i * 2.5 : east[i - 12]); p.box(0.7, 0.05, 0.7, WHITE, a, TERRACE + 0.72, b); p.box(0.08, 0.7, 0.08, BLACK, a, TERRACE + 0.35, b); for (const s of [-1, 1]) p.box(0.45, 0.45, 0.45, i % 5 < 2 ? RED : BLACK, a, TERRACE + 0.23, b + s * 0.72); }
   f.quad(PINK, ...[[N[0], EAVE], [N[3], EAVE], [N[3], TOP + 0.3], [N[0], TOP + 0.3]].map(([[x, z], y]) => [x, y, z]), [0, 0, -1]); // the step up to the middle
   // Lean-to of red sheet against it.
@@ -185,7 +185,7 @@ function hall(p, f, arm, low, drop, ground) {
   for (const t of spread(e.len, 4.2, 2.6)) f.window(...on(e, t), ...e.n, 2.5, 3.2, 2.6, { frame: BLACK, bar: BLACK, fw: 0.08, out: 0.03, bars: [3, 1], depth: 0.2, lit: 0.6 }); for (const t of [10.5, 14.5]) f.window(...on(n, t), ...n.n, 2.5, 3.2, 2.6, { frame: BLACK, bar: BLACK, fw: 0.08, out: 0.03, bars: [3, 1], depth: 0.2, lit: 0.6 });
   for (const [x, z] of POSTS) p.limb([x, ground(x, z) - 0.3, z], [x, HALL_FLOOR, z], 0.22, 0.22, CONCRETE, 10);
   f.window(...on(n, 2.4), ...n.n, 1.65, 1.6, 2.4, { frame: BLACK, bar: BLACK, fw: 0.08, out: 0.03, bars: [1, 0], depth: 0.2, lit: 0.8 });
-  for (const t of [20, 25.5, 31, 36.5]) { const w = arm, P = (d, y) => { const q = on(w, t, d); return [q[0], y, q[1]]; }; p.limb(P(0, -0.75), P(5.4, -0.75), 0.08, 0.08, IRON, 4); p.limb(P(0, 1), P(4.6, -0.75), 0.04, 0.04, IRON, 4); } // it hangs from the wall
+  for (const t of [24.1, 30.9, 37.8]) { const w = arm, P = (d, y) => { const q = on(w, t, d); return [q[0], y, q[1]]; }; p.limb(P(0, -0.75), P(5.4, -0.75), 0.08, 0.08, IRON, 4); p.limb(P(0, 1), P(4.6, -0.75), 0.04, 0.04, IRON, 4); } // it hangs from the wall
   const c = [0, 1].map((k) => CANOPY.reduce((a, v) => a + v[k], 0) / 4); f.walls(CANOPY, -1.05, -0.8, IRON); lid(f, CANOPY, c, -0.8, SHEET); f.quad(IRON, ...CANOPY.map(([x, z]) => [x, -1.05, z]), [0, -1, 0]);
 }
 const POSTS = [...spread(37, 5.6, 1.2).map((t) => [23.7, -43.9 + t]), [18, -44]];
