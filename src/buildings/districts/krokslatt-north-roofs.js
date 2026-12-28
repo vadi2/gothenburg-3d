@@ -58,11 +58,11 @@ const HEIGHTS = [
   [1406, 1857, 170], [1375, 1757, 192], [1424, 1848, 169], [1379, 1843, 178], [1431, 1800, 178], [1438, 1817, 175], [1382, 1829, 179], [1316, 1779, 180],
   [1329, 1891, 170], [1357, 1891, 188], [1278, 1770, 170], [1307, 1848, 155], [1314, 1869, 179], [1285, 1791, 166], [1300, 1829, 167], [1292, 1810, 167],
   [1331, 1810, 194], [1354, 1871, 205], [1342, 1841, 198], [1348, 1856, 199], [1337, 1826, 198], [1291, 1763, 181],
-  // The blocks nearest the city, the slabs above the street with the clinic, and villas on the slope: the same map
+  // The blocks nearest the city, the slabs above the street, and villas on the slope: the same map
   [1198, 1359, 194], [1197, 1379, 199], [1161, 1406, 174], [1274, 1383, 197], [1198, 1399, 196], [1285, 1406, 183], [1162, 1423, 174], [1199, 1419, 196], [1164, 1440, 176],
   [1200, 1440, 202], [1241, 1457, 195], [1242, 1479, 194], [1334, 1487, 185], [1203, 1497, 192], [1344, 1506, 185], [1364, 1544, 179], [1355, 1524, 185],
-  [1261, 1728, 49], [1427, 1726, 137], [1191, 1807, 113], [1201, 1826, 114], [1203, 1849, 114], [1224, 1920, 101],
-  [1400, 2120, 31], [1350, 2196, 55], [1340, 2237, 40], [1318, 2262, 28], [1428, 2279, 50],
+  [1427, 1726, 137, 5], [1191, 1807, 113, 4], [1201, 1826, 114, 4], [1203, 1849, 114, 4], [1224, 1920, 101],
+  [1400, 2120, 31], [1350, 2196, 55], [1340, 2237, 40], [1428, 2279, 50],
   [1810, 2161, 125], [1810, 2172, 125], // the hall at Mölndalsvägen
 ];
 
@@ -165,12 +165,13 @@ const TOPS = [
 
 /** Sets roofs, attics and heights; it goes after the tables that give the houses their looks. Returns 0: they are counted there. */
 export function settle(buildings) {
-  const roofs = new Map(ROOFS.map(([x, z, ...roof]) => [`${x},${z}`, roof]));
   for (const b of buildings) {
     const ring = b.r[0], [x, z] = boxMiddle(ring);
     if (x < 1150 || x > 2020 || z < 1300 || z > 2310) continue;
-    const height = houseAt(HEIGHTS, ring)?.[2], roof = roofs.get(`${Math.round(x)},${Math.round(z)}`);
+    const [, , height, floors] = houseAt(HEIGHTS, ring) ?? [], roof = houseAt(ROOFS, ring)?.slice(2);
     if (height) b.h = b.e = height; // both: see isMeasured()
+    if (floors) b.f = floors;
+    else if (/^ekla(Block|Dormers)/.test(b.look) && b.h < 176) b.f = 6; // as its neighbours, whose eaves are as high but whose ground lies lower
     const second = houseAt(TWO_TONE, ring);
     if (second?.[2]) b.look = second[2];
     else if (second && LOOKS[`${b.look}TwoTone`]) b.look += 'TwoTone';
