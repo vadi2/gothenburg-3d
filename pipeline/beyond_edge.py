@@ -166,13 +166,14 @@ LOW = {(3102, 34517): 30, # a cottage in the hills north of Brunnsbo
        (-36724, 33545): 35, (-36377, 33204): 33, (-36896, 32732): 38,
        (-37138, 34201): 29, (-35257, 33717): 28, (-38030, 33720): 40, (-36990, 34324): 28, (-36473, 33013): 14, (-36237, 32944): 22, (-33945, 32550): 22, (-33510, 32413): 18, (-32755, 34406): 22, (-37159, 31996): 20,
        # north-west: three parking decks, an open steel frame, a gym, and small houses and annexes
-       (-42466, 31331): 30, (-43259, 26415): 30, (-41494, 14189): 30, (-40918, 14984): 28, (-35690, 30810): 28, (-43601, 9233): 30, (-41006, 7398): 45,
+       (-42466, 31331): 30, (-43259, 26415): 30, (-40918, 14984): 28, (-35690, 30810): 28, (-43601, 9233): 30, (-41006, 7398): 45,
        (-39620, 30695): 96, (-28513, 28603): 58, (-28573, 28584): 58, (-28639, 28570): 58, (-44060, 28799): 90}
 # One that was measured too low, on a plot that climbs behind it: a tiled villa in the west of Tuve, by its shadow. In dm above the middle of its slope, like all that are measured.
 TOO_LOW = {(-33901, 33375): 33}
 # First corners of houses drawn from the photo before their strip was: they stay, and the map's outlines under them are left out.
 BY_HAND = {(38872, -18722), (38903, -18693), (40275, -19429), (38972, -18647), (38698, -18575), (37620, -24054), (37582, -24515), (37791, -24579), (37686, -24362), (38028, -3624), (38422, -4297),
-           (4045, 27270)}  # the parking deck by Folkvisegatan's towers
+           (4045, 27270),  # the parking deck by Folkvisegatan's towers
+           (-41494, 14189)}  # the parking deck in Biskopsgården, districts/biskop-deck.js
 OPEN = {(10945, 25616)}  # a roof on posts that the map has as a house: canopies.js draws it
 TILED = 1.25      # a roof this much redder than blue has tiles, and so a slope
 

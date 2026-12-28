@@ -1,6 +1,6 @@
 // The open car parks of Guldheden and Medicinareberget: decks of concrete with painted bays and parked cars on the roof.
 // Measured on the city's base map: outlines and the top edge of each. Read off its photo of 2025: the rows of bays, the solar cells, the lawn on one
-// deck, the ramp cut into another, stair houses. Guessed: the fronts (bands of concrete with open strips between), floors every 2.9 m, how high the
+// deck, the ramp along the edge of another (it falls, here it is level), stair houses. Guessed: the fronts (bands of concrete with open strips between), floors every 2.9 m, how high the
 // solar roof stands. docs/reference/medicinareberget.md
 // Frame of each: x along its first side, z along the next one to the right of it, y = 0 near the ground at the corner between them.
 import { paint } from '../../core/landmark-kit.js';
@@ -47,7 +47,7 @@ function painting(f, { fields, rounds, lines }, y) {
     const h = y + 0.012 * (i + 1), at = (k) => [x + r * Math.cos((k * Math.PI) / 8), h, z + r * Math.sin((k * Math.PI) / 8)];
     for (let k = 0; k < 16; k += 2) f.quad(flat(hex), [x, h, z], at(k), at(k + 1), at(k + 2), UP);
   });
-  for (const [hex, x0, x1, z0, n] of lines) for (let k = 0; k < n; k++) { // each sign from two to four strokes
+  for (const [hex, x0, x1, z0, n] of lines) for (let k = 0; k < n; k++) { // each sign from three to five strokes
     const a = z0 + k * 2.2, b = a + 1.6, h = y + 0.012, w = 0.36, mid = (x0 + x1) / 2, pick = hash01(k * 5.7 + x0 * 3.1);
     field(hex, x0, x1, a, a + w, h);
     if (pick < 0.7) field(hex, x0, pick < 0.35 ? x1 : mid, b - w, b, h);
