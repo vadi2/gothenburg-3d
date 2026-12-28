@@ -8,7 +8,7 @@ import { POND } from '../yards/keillers-pond-ground.js';
 import { clump } from './pond-shores.js';
 
 const FROM = [-1530, -928], LEVEL = 0.05 - SUNK_BY; // the middle of the model, and the water below the ground
-const STONE = ['#67665c', '#595850', '#757268', '#626057'].map((hex) => paint(hex, 0)), MOSS = ['#5b5d46', '#51543d', '#666752'].map((hex) => paint(hex, 0)), WET = paint('#3b382f', 0);
+const STONE = ['#6b6b60', '#5b5b52', '#767469', '#646359'], MOSS = ['#5b5d49', '#50533f', '#656755'], WET = '#38352c';
 const EARTH = paint('#2c261d', 0), LITTER = paint('#3d3024', 0), BIN = paint('#17191a', 'smooth'), SLOT = paint('#050606', 0), LID = paint('#b7b2a4', 'smooth'), PALE = paint('#a8a59b', 'concrete'), IRON = paint('#8d8b84', 'steel');
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 
@@ -24,37 +24,42 @@ const BINS = [[-1565.1, -944.1, 2.3], [-1505.7, -939.2, 0.4], [-1491, -931.1, 0.
 const LIDS = [[-1513.1, -929.2, 0.45], [-1502.6, -917.2, 0.6]]; // round lids of concrete in the water by the wall
 const RING = POND.flat();
 const GRATE = [-1557.9, -944.2, 0.5];
-const REEDS = { x: -1550.4, z: -928.9, rx: 6.6, rz: 3.7, turn: 0.18, many: 300 };
+const REEDS = { x: -1550.4, z: -928.9, rx: 6.8, rz: 3.9, turn: 0.18, many: 420 };
 // Rhododendrons between the lane and the lawn: from x, to x, z of the two rows; and the red-twigged shrub south-west of the pond.
 const RHODODENDRONS = [[-1571, -1555.5], [-1551.5, -1539], [-1536, -1527.5]], ROWS = [-956.1, -954.2];
 
-/** The stones: rounded, squarish, with moss on top. Collected by colour: a model of a few hundred parts would be slow to join. */
-function stones() {
-  const piles = new Map();
-  const add = (hex, tri, nor) => { let pile = piles.get(hex); if (!pile) piles.set(hex, (pile = { pos: [], nor: [], index: [] })); for (const k of [0, 1, 2]) { pile.index.push(pile.pos.length / 3); pile.pos.push(...tri[k]); pile.nor.push(...nor[k]); } };
+/** The stones: rounded, squarish, with moss on top that thins out down their sides. */
+function stones(THREE) {
+  const pos = [], nor = [], col = [], [greys, greens, [wet]] = [STONE, MOSS, [WET]].map((list) => list.map((hex) => new THREE.Color(hex))), c = new THREE.Color();
   const SIDES = 9, BANDS = [[-1, 0.62], [-0.45, 0.98], [0.4, 1], [0.86, 0.68]]; // height and width of its rounds
   /** m: its middle; (ax, az): along the rim; r: half length, half height, half depth. */
   const stone = ([x, y, z], [ax, az], [rl, rh, rd], moss, seed) => {
-    const lean = (hash01(seed + 5) - 0.5) * 0.3, grey = STONE[Math.floor(hash01(seed + 1) * STONE.length)], green = MOSS[Math.floor(hash01(seed + 2) * MOSS.length)], mossy = hash01(seed + 3) < moss;
-    const at = (i, k) => {
-      const a = ((i % SIDES) / SIDES) * 2 * Math.PI + hash01(seed + 4), [h, w] = BANDS[k], n = 0.88 + 0.24 * hash01(seed * 3 + (i % SIDES) * 17 + k * 5), c = Math.cos(a), s = Math.sin(a), square = (Math.abs(c) ** 3 + Math.abs(s) ** 3) ** (-1 / 3); // between a round and a square
-      const u = c * square * w * n * rl, v = s * square * w * n * rd;
-      return [[x + ax * u - az * v, y + h * rh + lean * u * 0.4, z + az * u + ax * v], normal(c * w, h, s * w, ax, az)];
+    const lean = (hash01(seed + 5) - 0.5) * 0.3, grey = greys[Math.floor(hash01(seed + 1) * greys.length)], green = greens[Math.floor(hash01(seed + 2) * greens.length)], mossy = hash01(seed + 3) < moss ? 0.75 : 0.15;
+    const tone = (k, height, luck) => {
+      if (height < LEVEL + 0.12) return wet.toArray();
+      return c.copy(grey).lerp(green, Math.min(1, Math.max(0, mossy + (k - 2) * 0.3 + (luck - 0.5) * 0.6))).multiplyScalar(0.85 + 0.3 * luck).toArray();
     };
-    const top = [[x, y + rh * (0.98 + 0.12 * hash01(seed + 6)), z], [0, 1, 0]];
+    const at = (i, k) => {
+      const a = ((i % SIDES) / SIDES) * 2 * Math.PI + hash01(seed + 4), [h, w] = BANDS[k], n = 0.88 + 0.24 * hash01(seed * 3 + (i % SIDES) * 17 + k * 5), cos = Math.cos(a), sin = Math.sin(a), square = (Math.abs(cos) ** 3 + Math.abs(sin) ** 3) ** (-1 / 3); // between a round and a square
+      const u = cos * square * w * n * rl, v = sin * square * w * n * rd, high = y + h * rh + lean * u * 0.4;
+      return [[x + ax * u - az * v, high, z + az * u + ax * v], normal(cos * w, h, sin * w, ax, az), tone(k, high, hash01(seed * 11 + (i % SIDES) * 7 + k * 3))];
+    };
+    const top = [[x, y + rh * (0.98 + 0.12 * hash01(seed + 6)), z], [0, 1, 0], tone(4, y + rh, hash01(seed + 7))];
+    const face = (...corners) => { for (const [p, n, t] of corners) { pos.push(...p); nor.push(...n); col.push(...t); } };
     for (const i of range(SIDES)) for (const k of range(BANDS.length)) {
-      const up = BANDS[k][0] > -0.6 && k > 0, hue = k === 0 && y + BANDS[1][0] * rh < LEVEL + 0.12 ? WET : mossy && (k > 1 || (up && hash01(seed * 11 + i) < 0.5)) ? green : grey;
-      const a = at(i, k), b = at(i + 1, k), faces = k === BANDS.length - 1 ? [[a, top, b]] : [[a, at(i, k + 1), at(i + 1, k + 1)], [a, at(i + 1, k + 1), b]];
-      for (const f of faces) add(hue, f.map((c) => c[0]), f.map((c) => c[1]));
+      const a = at(i, k), b = at(i + 1, k);
+      if (k === BANDS.length - 1) face(a, top, b);
+      else { const c1 = at(i, k + 1), c2 = at(i + 1, k + 1); face(a, c1, c2, a, c2, b); }
     }
   };
-  return { stone, piles };
+  return { stone, pos, nor, col };
 }
 /** From a stone's own axes to the model's, one metre long. */
 function normal(u, h, v, ax, az) { const l = Math.hypot(u, h * 0.8, v) || 1; return [(ax * u - az * v) / l, (h * 0.8) / l, (az * u + ax * v) / l]; }
 
-function rim(p, ring) {
-  const { stone, piles } = stones(), skirt = [];
+/** The rim round the pond: `boulders` and the earth behind them, `skirt`, from the middle of the model. */
+function rim(THREE, ring) {
+  const { stone, pos, nor, col } = stones(THREE), skirt = [];
   let seed = 1;
   ring.forEach(([x0, z0], i) => {
     const [x1, z1] = ring[(i + 1) % ring.length], l = Math.hypot(x1 - x0, z1 - z0), ax = (x1 - x0) / l, az = (z1 - z0) / l, look = LOOK[kindOf(i)]; // clockwise seen from above: the land is on the left, (az, -ax)
@@ -69,13 +74,14 @@ function rim(p, ring) {
       }
     });
   });
-  p.tris(skirt, EARTH);
-  for (const [hex, pile] of piles) p.put(pile, hex);
+  const boulders = new THREE.BufferGeometry();
+  for (const [name, list] of [['position', pos], ['normal', nor], ['color', col]]) boulders.setAttribute(name, new THREE.Float32BufferAttribute(list, 3));
+  return { boulders, skirt };
 }
 
 const spot = ([x, z]) => [x - FROM[0], z - FROM[1]];
-function build(p) {
-  rim(p, POND.map(spot));
+function build(p, skirt) {
+  p.tris(skirt, EARTH);
   // Dead leaves and mud that the reeds hold, a finger above the water, as far as the stones in the south-west.
   const [cx, cz] = spot([-1552.2, -928.6]), mud = range(18).map((i) => { const a = (i / 18) * 2 * Math.PI, w = 0.82 + 0.3 * hash01(i * 7 + 3); return [cx + Math.cos(a) * 5.4 * w, LEVEL + 0.015, cz + Math.sin(a) * 3.1 * w]; });
   p.tris(mud.flatMap((c, i) => [...c, cx, LEVEL + 0.05, cz, ...mud[(i + 1) % mud.length]]), LITTER);
@@ -114,7 +120,7 @@ function reeds(THREE, y) {
     const x = REEDS.x + u * c - v * s, z = REEDS.z + u * s + v * c;
     if (inPond(x, z, 0.7)) spots.push([x, z, 1 - 0.35 * r * r]);
   }
-  const mesh = new THREE.InstancedMesh(clump(THREE, { blades: 13, tall: 1.15, wide: 0.014, lean: 0.75, spread: 0.36, colour: '#a8965f', heads: 0 }), new THREE.MeshLambertMaterial({ name: 'dry reeds', vertexColors: true, side: THREE.DoubleSide }), spots.length);
+  const mesh = new THREE.InstancedMesh(clump(THREE, { blades: 14, tall: 1.5, wide: 0.012, lean: 0.95, spread: 0.4, colour: '#a39474', heads: 0 }), new THREE.MeshLambertMaterial({ name: 'dry reeds', vertexColors: true, side: THREE.DoubleSide }), spots.length);
   const at = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), tint = new THREE.Color();
   spots.forEach(([x, z, k], i) => {
     const s = k * (0.85 + 0.3 * hash01(i * 7 + 4)), green = hash01(i * 11 + 5) < 0.2;
@@ -131,8 +137,13 @@ export default {
   order: 9,
   async init(ctx) {
     const { site, circle } = await createSites(ctx, 'keillers-pond', { flood: 0 }), ring = Float64Array.from(POND.flat());
-    const model = site('Pond in Keillers park', ...FROM, 0, ring, build);
-    ctx.scene.add(reeds(ctx.THREE, model.position.y + LEVEL));
+    const { boulders, skirt } = rim(ctx.THREE, POND.map(spot)), model = site('Pond in Keillers park', ...FROM, 0, ring, (p) => build(p, skirt));
+    const stone = new ctx.THREE.Mesh(boulders, ctx.materials.cover(new ctx.THREE.MeshLambertMaterial({ name: 'boulders', vertexColors: true }), 'rock', { relief: 1.2 }));
+    ctx.materials.near('rock', (x, z) => Math.hypot(x - FROM[0], z - FROM[1]) < 130);
+    stone.name = 'keillers-boulders';
+    stone.position.copy(model.position);
+    stone.castShadow = stone.receiveShadow = true;
+    ctx.scene.add(stone, reeds(ctx.THREE, model.position.y + LEVEL));
     for (const [x, z] of BINS) ctx.addCollider(circle(x, z, 0.3, 8), 'landmark');
     for (const [x0, x1] of RHODODENDRONS) ctx.addCollider([x0, ROWS[0] - 0.8, x1, ROWS[0] - 0.8, x1, ROWS[1] + 0.8, x0, ROWS[1] + 0.8], 'landmark');
     const row = (x0, x1, z, wide, h, luck, tint) => ({ x: (x0 + x1) / 2, z, rot: Math.PI / 2, len: x1 - x0, wide, h, kind: 'shrubs', luck, tint });
