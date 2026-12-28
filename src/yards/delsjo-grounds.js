@@ -2,7 +2,7 @@
 // Which sort each thing to play on is, and how high fences are, is a guess. The houses are in buildings/districts/golf-club.js, the pool in pipeline/skar_pools.py.
 import { playPlaces } from './kalltorp-play.js';
 
-const MATS = [[3449, 2929.3], [3451.7, 2929], [3454.5, 2928.6], [3457.2, 2928.3], [3459.9, 2928], [3462.7, 2927.7], [3465.4, 2927.3], [3468.1, 2927], [3470.9, 2926.7], [3473.6, 2926.4], [3476.3, 2926.2], [3479.1, 2926.1], [3481.8, 2926], [3484.5, 2925.9], [3487.3, 2925.8], [3490, 2925.6]]; // x, z of their middles
+const MATS = [[3449.6, 2929.2], [3452.5, 2928.7], [3455.1, 2928.1], [3457.8, 2927.6], [3460.5, 2927.2], [3462.8, 2926.9], [3465.5, 2926.6], [3467.8, 2926.2], [3470.4, 2925.7], [3472.6, 2925.4], [3475.1, 2925], [3478, 2924.9], [3480.3, 2924.8], [3482.7, 2924.6], [3485.1, 2924.5], [3487.8, 2924.3], [3490.1, 2924.2]]; // x, z of their middles
 
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. They lie on one another, and the later is seen. */
 export const DELSJO_GROUND = [

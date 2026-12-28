@@ -31,6 +31,7 @@ export default {
   'How it\'s built': 'Så byggs staden',
   'Credits & data': 'Källor och tack',
   Contact: 'Kontakt',
+  'Made with AI': 'Skapat med AI',
   'Do you have ideas, or would you like to use this city as part of something? Write to me:': 'Har du idéer, eller vill du använda staden i något eget? Skriv till mig:',
   '{percent} percent loaded': '{percent} procent laddat',
   'The city is ready': 'Staden är klar',
@@ -224,8 +225,8 @@ export default {
     'Agenter bygger Göteborg i 3D, sida vid sida. De senaste förbättringarna, med bilder före och efter.',
   'Ride through the city': 'Cykla genom staden',
   'How the city is built': 'Så byggs staden',
-  'Dozens of agents are rebuilding Gothenburg in 3D, all at the same time. Each has its own subject: trees, trams, bike paths, the houses of one district. This is what they finished most recently, before and after.':
-    'Dussintals agenter bygger Göteborg i 3D, alla på samma gång. Var och en har sitt eget område: träd, spårvagnar, cykelbanor eller husen i en stadsdel. Här är det senaste de har gjort klart, före och efter.',
+  'Dozens of AI agents are rebuilding Gothenburg in 3D, all at the same time. Each has its own subject: trees, trams, bike paths, the houses of one district. This is what they finished most recently, before and after.':
+    'Dussintals AI-agenter bygger Göteborg i 3D, alla på samma gång. Var och en har sitt eget område: träd, spårvagnar, cykelbanor eller husen i en stadsdel. Här är det senaste de har gjort klart, före och efter.',
   'Right now': 'Just nu',
   'Fetching the latest improvements…': 'Hämtar de senaste förbättringarna …',
   'Show the work of': 'Visa arbete av',

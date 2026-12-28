@@ -19,8 +19,10 @@
 //   LAWNS [[x, z], ...]            mown grass, where the game's own ground beyond the map is wild gravel; as high as COURTS
 //   STRIPS                         asphalt like YARDS, but higher, for under KERBS
 //   LINES                          what is painted on the courts: any colour
+//   BALLAST                        ground of any colour as COURTS, but so low that the beds of the tracks come out of it
 //   ROWS, DECKS, BLOCKS, PLAY      rows of bays with cars, decks with such rows on them, blocks, and what one plays on
 //   HEAPS                          heaps of gravel, chips or waste, and bushes, see heaps.js
+//   SCRAP                          heaps of old iron and parts, the numbers as HEAPS, always with a list of colours, see heaps.js
 //   QUAYS                          where a quay among the BLOCKS lies over the water of the map: there one may ride
 //   TIMBER [x, z, long, wide, tall, turn]  stacks of planks, as BLOCKS
 //   STONES [x, z, long, wide, tall, turn, colour]  paving stones on pallets, as BLOCKS
@@ -39,6 +41,7 @@
 // One a line and by the alphabet: two branches that each add one do not meet.
 const NAMES = new Set([
   'ACROSS',
+  'BALLAST',
   'BEDLESS',
   'BLOCKS',
   'BUILT',
@@ -64,6 +67,7 @@ const NAMES = new Set([
   'PLOTS',
   'QUAYS',
   'ROWS',
+  'SCRAP',
   'STONES',
   'STRIPS',
   'SURVEYED',
