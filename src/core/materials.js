@@ -176,6 +176,7 @@ export function createMaterials(ctx) {
   // their layers stayed empty there (?look=report tells). So look at one texel of the picture itself and of its smallest copy: in the colour
   // alpha is 255 all over, in the relief the occlusion is OPEN on average.
   function lost(names, colour, relief) {
+    if (renderer.ours) return []; // the WebGPU renderer brings them there itself, and has no WebGL to look with
     const gl = renderer.getContext(), { state, properties } = renderer, buffer = gl.createFramebuffer(), texel = new Uint8Array(4);
     const small = Math.log2(level.px), read = (texture, name, mip, channel) => {
       gl.framebufferTextureLayer(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, properties.get(texture).__webglTexture, mip, layers.get(name));

@@ -1,0 +1,142 @@
+# The WebGPU renderer (T103): state
+Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 28 December (up to 0591b9258). Nothing goes to `main`. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
+
+## Decisions (26 December)
+1. **What one sees first is rasterised, the light on it is traced.** Not a path tracer for everything, as T27's. Tracing the first hit too would need every surface of the game again as
+   code for rays, among them a house front of 1,000 lines. The graphics card draws 3 to 4 million triangles, the city in view, with exact edges and with the draw order and offsets that streets and parks rely on.
+2. **The game's own shaders are translated, not redone.** three.js puts a program together on a WebGL context that only remembers texts (`glsl/fake-gl.js`), with our own ends in place of its lights
+   (`glsl/chunks.js`): colour, normal, roughness, glow. `glsl/to-wgsl.js` turns that into WGSL. At Avenyn that is 202 programs, assembled in 0.12 s, all 404 texts valid. So all 87 files
+   with shaders of their own work, and new ones from `main` too. By kind and by hand only: what must mirror (windows, water, cars) and what painted light on the ground.
+3. **Rays see a simpler city:** triangles near the rider with one colour each, in a hierarchy of two levels, built in workers, coming and going as one rides.
+4. From T27 carry over: the hierarchy's form (eight children, 80 bytes, `src/bvh.cpp`) and `trace.wgsl`, ideas of `live.wgsl` (history, filter), lamps in a grid, haze. Not: C++ and Emscripten
+   (a second build for everybody, and the scene is in JavaScript), the export, `material.wgsl`.
+5. The features keep `ctx.renderer`: three's own class on that context without a card (`stand-in.js`). Pictures they make for themselves (the ground from above, for grass) are drawn by `ground.js`.
+
+## Parts and their interfaces
+| Part | Files | Gives |
+|---|---|---|
+| core | `src/webgpu/index.js`, `device.js`, `layout.js`, `scene/` | reads the three.js scene, draws the surface pictures (`SURFACE` in layout.js) |
+| shaders | `glsl/` | `toWGSL({ vertex, fragment })` |
+| rays | `rays/` | WGSL `traceAny`, `traceNearest`; `setMesh`, `removeMesh`, `setInstances` |
+| sky and film | `sky/`, `film/` | WGSL `skyLight(direction)`, `airBetween`; from light to the screen |
+| light | `light/` | sun shadows, light from the sky and bounces, reflections, lamps, noise filter |
+
+Rules for `src/webgpu/`: **never `import 'three'`**, take `THREE` from `ctx.THREE` (a second copy would miss the features' changes). WGSL in files of its own, `import text from './x.wgsl?raw'`. Imports relative.
+
+**Unit of light:** sunlit white is about 1, lamplit pavement about 0.0002, a material's glow of 1.0 is `sky.glowUnit`. `FRAME.gShake` is y up, `film.shake()` y down.
+
+## How to look at a change
+`npm run build`, then `node scripts/webgpu/workbench.mjs` once (one browser for all, with OUR renderer; `--renderer three` for the old one; 75 s), then a copy of `scripts/webgpu/jobs/look.js` (one place), `jobs/tour.js` (several) or
+`jobs/ride.js` (riding) with `node scripts/webgpu/job.mjs job.js --root <worktree> --out <folder>`: it draws with the worktree's code and takes the parts that have not changed from the running game (`parts`).
+No graphics card here: pictures can be checked, speed never. After drawing call `scene.onAfterRender(renderer, scene, camera)`: until then the scene lacks its hidden parts. Chromium needs `--enable-features=Vulkan` beside the flags for SwiftShader, or asking a canvas for WebGPU ends its graphics process.
+
+## Done
+- `?renderer=webgpu` shows and loads the whole game: all 202 programs translated, textures, skinned and blended shapes, near and far copies as `perf.js` picks them.
+- Traced sun shadows, light from all round with bounces, mirrors in the light pipeline; gathered over time and smoothed. Sky, clouds, exposure, smoothing, glare.
+- `&bench` (`bench.js`): the same 900 m every time, Avenyn to Brunnsparken at noon, then figures with a Copy button; `&share=0.67` fixes the traced pixels. Route checked: 67 s, no bumps.
+- Fewer pixels traced while the frame rate is poor (`pace.js`, moved by `core/perf.js`): 0.75 of the screen's per side in Standard, 1 in Cinematic, 0.42 at the least.
+- Texts through `t()`, with their Swedish.
+- **Roughness, metal and mirrors** by kind (`glsl/kinds.js`, `kinds.md`). `kind.b` is the share of mirror times its strength head on, times four. Mirrors are traced, kept over time (`light/mirror.wgsl`) and smoothed by roughness.
+- **Night:** every street lamp of the city in a grid, an exact sum, one ray for the shadow (`light/lamps.*`); headlamps, tail lamps, trams and the bike's lamp, the 24 nearest (`light/vehicles.js`). Lamp heads dazzle.
+- **Seen through:** glass, wires, nets, halos, spray, rain (`over/`, `over.md`).
+- Programs are made ahead (`raster.warm`, `compileAsync`): none is missing at a new place.
+- **Lost card:** the page comes back at the same place one level lower (`&level=low`), after the second time with three.js. So too when the card stops without a word: ten seconds on the way, or in a jump, with nothing finished, two minutes while the city is loading (`createWatch` in `pace.js`). Tried here in the built game with a card made silent: back at the same place, on the way and in a jump; when it stays silent while loading, with three.js.
+
+- **Weather:** fog, falling and lying snow, rain, by day and night (`weather/`, `weather.md`); time panel (T) or `&weather=snow`. Looked at from the street and from the air at 12 and 23.
+- **Speed test in a hidden Chrome:** `node scripts/webgpu/bench.mjs` after `npm run build`, no Playwright needed; tried here with the software renderer (it works; its times mean nothing).
+- **The built game is not the source:** the build takes the indentation out of some shader texts. The workbench loads `src/webgpu/` as it is, so what `kinds.js` changes must also be looked for in a run of `bench.mjs` (its `said`).
+
+## Measured on the Tuxedo (RTX 5090 laptop, mains, 1920 x 1080; all figures: issue #2100)
+| | before (83c031a96): pictures/s, slowest 1 %, card, of it rays | now (877ca6a16) |
+|---|---|---|
+| Standard (0.75) | 66, 18, 14.6 ms, 12.6 ms | **82, 30, 10.7 ms, 8.8 ms** (without the limit below) |
+| Standard, share=1 | 40, 10, 24.6 ms, 22.0 ms | 39, 19, 18.1 ms, 15.6 ms (with the limit) |
+| Cinematic | 36 to 43, 7 to 11, 23 to 27 ms, 20 to 24 ms | 40, 23, 15.1 ms, 12.4 ms (with the limit) |
+
+- **Rays:** the pieces of houses and shop fronts lay over one another (cut in the order of their list, up to 7 km wide): the sun's ray looked into 16 meshes, the one all round into 28. Now they are cut by place
+  (`scene/casters/places.js`). Counted here at 480 x 270, steps in the tree per pixel, before and after: Avenyn sun 31 / 14, all round 61 / 27; Brunnsparken 28 / 16 and 54 / 29. Nothing is left out for lack of room
+  any more (before: 205,000 and 618,000 triangles), on the card 33 and 50 MB instead of 60 and 66. Same picture. Measured: 30 % less time for the rays.
+- **Stutter:** with the card behind, Chrome makes the page wait in `writeBuffer` and `writeTexture`, up to 0.4 s at a time. So at most **three pictures** may be under way, and a turn of the page that is left out is made
+  up for as soon as one is finished (`landed()` in `stand-in.js`). Measured at 6f6e103f8 with the card held to 120 W (the laptop's quiet profile: not to be compared with the table), Standard, pictures/s, slowest 1 %, gaps
+  over 50 ms: no limit 65 to 76, 11 to 22, 28 to 109; two 59 to 62, 21, 4; **three 72 to 73, 25, none**. `&bench&flying=2` tries another number, 99 none.
+- **Light from all round from every second pixel** (`hasRay` in `light/common.wgsl`), in turns like the fields of a chessboard; the others take that of their neighbours on the same surface (`gather.wgsl`). The rays are now
+  three passes, `rays: sun`, `rays: all round`, `rays: mirrors`, each with a time of its own in the bench.
+  Measured at 92f13fed0 with the city of 27 December, card at 120 W, two rides each (pictures/s, slowest 1 %, card, of it rays, page's own drawing): Standard **68 and 73, 23 to 24, 8.6 to 8.9 ms, 6.6 to 6.8 ms, 8.6 to 9.3 ms**;
+  `share=1` 65 to 66, 21 to 22, 12.7 to 13.4, 10.1 to 10.8; Cinematic **53 to 56, 26 to 28, 11.9 to 12.3, 8.9 to 9.2, 12.4 to 12.9**. In Standard the light from all round takes 4.3 ms, the mirrors 1.5, the sun 0.9.
+  So in Standard the page's own drawing now takes as long as the card: fewer rays alone will hardly help there. Each ride bumps once, at 171.7, 343.8: into the
+  post of a tram stop at 171.55, 343.38, about 1 m beside the way from 200, 375 to 165, 338. After 6ab8a4de6 that point was moved to 170, 338: rides from before and after differ a little.
+- **People close by** had two faults. The dots over someone nearer than about 4 m are the game's own dissolving (`src/core/lens-fade.js` and others: a grain fixed on the screen), not the halved rays; the grain now turns with every
+  picture (`gTurn` in `glsl/chunks.js`), so that the smoothing makes a veil of it. And their shaded side was nearly black, as rays began inside the boxes that stand for them: those are marked as closed bodies (bit 3, `rays.md`),
+  and a ray from inside comes out. Seen on the Tuxedo
+  at 67e48d4dd in 14 rows of pictures, day and night: no flicker, an even fine weave for 4 to 6 pictures, nothing slower (Standard 70 and 73 pictures/s, Cinematic 55 and 56). Left open: at night white specks for two or three
+  pictures where a dark head dissolves before a brightly lit window; thin railings behind somebody who has just gone come back in pieces for a few pictures.
+- About one picture in ten takes over 9 ms longer on the card, at random; a test page without the game did that too. Perhaps Chrome or the driver; not proven.
+- **Nothing arrives late:** `renderer.settled(most)` also fills the rays' city, unseen, before the loading screen lifts and (2 s at most) before a landing or a jump. Cutting the houses at a new place costs
+  about 0.5 s once; here a jump of 700 m was complete after 1.4 s. After a flight down from the air the walk starts anew, with the cuts already there.
+- Tried in the built game (software card, 256 x 144, two minutes): no error, nothing that cannot be drawn, all patches found.
+- The page's own work for a picture, 7.8 ms: preparing the draws 30 %, the game 22 %, matrices 10 %, the list 8 %. JavaScript 6.2 GB in Standard: far too much.
+
+- **After a jump of the clock** (more than 2 degrees of the sun in one picture) the gathered light and the film's history are forgotten and the exposure follows at once (`turned` in `index.js`). Seen here from 12:00 to 23:00: right from the
+  third picture on; before, the walls kept daylight on them and the exposure took some ten seconds.
+- **The page's own drawing:** what stands at the origin (three quarters of the 630 draws) shares one block of numbers; whether something shines is looked up once, buffers are looked up only when they change. Preparing the draws takes a
+  quarter less here in a ride, 2.9 to 2.2 ms, same picture; not measured on the Tuxedo. What is left in a ride here, middle values: matrices 1.8, list 1.2, `perf.js` 0.5. The list is short already (`skip-hidden.js`: 3,500 of 21,000).
+- **Night:** the camera's white balance leaves the lamps more of their warmth (`sky.white`). What glass mirrored of lit things was 2,000 times too bright
+  (`over_seen` in `over.wgsl` had left out `GLOW`): that burnt out the shop fronts behind the glass verandas.
+
+- **6ab8a4de6 on the Tuxedo** (card at 120 W, two rides each): Standard 70 and 72 pictures/s, slowest 1 % 23 to 24; Cinematic 55 and 56, 27; the page's drawing 8.4 to 8.6 and 12.4 to 12.5 ms. Nothing gained that one could measure
+  from the shorter preparing. The jump of the clock is right from the first picture on, the verandas too.
+- **Evening and night, compared with three.js** at Avenyn, Kungsportsplatsen, Brunnsparken (and Haga), 19:15 and 23:00. Before sunset the air is hazier, the balance warmer and the exposure a third of a stop up (`golden` in
+  `sky/index.js`): the road at Avenyn is 76, 69, 69 of 255 where three.js has 78, 75, 74 and we had 56, 57, 66. Street lamps now also light what is beside and above them, half as strongly (`SPILL` in `lamps.wgsl`): house fronts
+  1.2 to 3 times as bright, still darker than with three.js; photos (`docs/reference/sky-and-light.md`) say that walls get darker upwards. The night sky is brown, not blue, as in the photos.
+- **f5bb5d33e on the Tuxedo** (one ride, Standard, card at 120 W): 71.9 pictures/s, slowest 1 % 23.5, card 8.7 ms, rays 6.7, the page's drawing 8.5, no bump, no error. 19:15 at Avenyn and 23:00 right; Kungsportsplatsen at 19:15
+  still darker than with three.js; **20:45 wrong:** a purple street, no lamp or window lit, a patch of orange haze.
+- **Dusk repaired:** white balance by the height of the sun (`WHITE` in `sky/index.js`), lamps, windows and shop fronts stronger while it is light (`sky.lit`, 16 at the most, 1 at night), near haze lit by all the sky instead of the glow
+  round the sun, the meter looks at the street more than at the sky. Here at Avenyn, the road at 20:45: 88, 77, 70 of 255 (warm grey, as with three.js); at 21:15 a blue sky, lit shops and lamp heads. Night as before (82, 63, 47 against 81, 62, 46).
+  Weak: the lamps' pools on the ground hardly show at 21:15; dark vehicles in the shade are nearly black.
+- **004a10a98 on the Tuxedo** (one ride, Standard, card at 120 W): 72.3 pictures/s, slowest 1 % 24.4, card 8.1 ms, rays 6.0 (sun 0.92, all round 4.12, mirrors 0.93), the page's drawing 8.7, no bump, no error. The purple is gone, lamps and
+  shops are lit at dusk, 23:00 as before, Kungsportsplatsen at 19:15 like three.js (whole picture 128, 132, 131 against 130, 126, 120). Wrong: rain at noon too bright, whitish lamps at 21:15, trees mirrored in puddles like heaps of
+  dark triangles, puddles with edges like sheet metal, fewer windows lit upstairs than with three.js.
+- **After that:** the meter looks lower only near dusk in dry weather (`sky.low`); lamps, windows and glows have the night's warmth at dusk too (`sky_u.lamp`, a colour); crowns within 45 m are finer for the rays (`DETAIL`, `CLUMPS` in
+  `scene/casters/trees.js`); puddles run out into the wet street (`shore_` in `glsl/kinds.js`).
+  The page's own work: the rays' tree of moving things is kept and only made to fit again, anew every 15 pictures or when it has got a third larger (`before` in `rays/bvh.js`); things that have not moved for 120 pictures are looked at in
+  every eighth only (`src/core/skip-hidden.js`, shared with the three.js game). Here in a ride: 1,600 instead of 8,400 objects visited for their matrices, 1.4 instead of 4.3 ms; the tree 0.3 instead of 1.5 ms. Not measured on the Tuxedo.
+  Trams and traffic always count as moving for the rays (`drives` in `scene/casters.js`): after a pause they were taken for still and left their image in puddles and shadows for up to three seconds.
+  Colours: our steep film curve made strong ones stronger still (a lawn's blue from 48 to 26). By day they now come out as they went in (`show.wgsl`; night as before), and grass lets no light through from below. The lawn at
+  Kungsportsplatsen, 19:15: 104, 117, 68 (three.js 99, 105, 62; before 107, 124, 58).
+- **6aefda55f on the Tuxedo** (two rides, Standard, card at 120 W): **78.4 and 83.2 pictures/s**, slowest 1 % 26.7 and 32.3, card 8.8 and 7.9 ms, rays 6.7 and 5.9, **the page's drawing 7.2 and 7.0** (8.7 before), no bump, no error. All rides since
+  67e48d4d were between 70 and 73. Rain at noon as bright as it should be (116, 116, 113), colours at noon right, 23:00 as before. Every matrix checked in a ride of 3,283 pictures: the copies of walls that are drawn first (`depth-first.js`)
+  stood at the origin for up to 7 pictures (drawn by three.js only), nothing else but a far tower's parts, 0.2 m.
+- **After that:** those copies stand right at once; the shore of a puddle has no edge any more (`coated` and `around` in `finish.wgsl` were yes or no); crowns within 25 m have 2,400 clumps for the rays, and every tree
+  shape stays loaded; street lamps are stronger between sunset and night (`sky.lit`): under a lamp at Avenyn, 21:15, here 161, 144, 126 (before 141, 125, 111).
+- **6727a786e on the Tuxedo** (two rides, Standard, card at 120 W): 80.4 and 80.2 pictures/s, slowest 1 % 27.8 and 28.1, card 8.6 and 8.7 ms, rays 6.5 and 6.6, the page's drawing 7.0 and 7.1: the finer crowns cost nothing. Of 3,303 pictures
+  no mesh was ever in the wrong place. Puddles right; 21:15 under a lamp 136, 119, 103 (three.js 153, 123, 100). Weak at 21:15: crowns beside lamps are brighter than with three.js (53, 57, 25 against 34, 36, 22; looked at again on 28 December: lit from the front by the lamp beside them, nothing counted twice, left so), and windows on the
+  left of Avenyn that mirror the sky look lit too.
+- **The stutter: a lost ray** (rays.md, "Lost rays"). On the Tuxedo one picture in twelve took over 25 ms at 80 pictures/s: "all round" or "mirrors" took 17.4 ms longer, 35.2 with `&bench&steps=12000` and 1.4 with `&steps=600`
+  (then 83.4 pictures/s, slowest 1 % 36.0 instead of 27.4, 108 late pictures instead of 372). Single pixels in the folds of clothes had a normal that was not a number, and their rays walked all of their 6,000 steps. Counted here on the
+  stretch with the most stalls, 1920 x 1080: 3 of 38 pictures before, none after. **ea58d3c6d on the Tuxedo** (120 W): no stall in more than 14,000 pictures. Standard 83.1 and 84.6 pictures/s, slowest 1 % 35.1 and 38.3, card 7.3 to 7.5 ms, rays
+  5.3 to 5.4, 122 and 71 late pictures; Cinematic 60.7 (55 to 56 before), 28.6, card 12.4 ms, rays 9.4: there the page needs 16 ms for a picture, its features 4.6 and our drawing 10.9.
+- **58e81fe0b on the Tuxedo** (30 rides, Standard, card at 120 W, middle values): 85.2 pictures/s, slowest 1 % 37.9, 74 gaps over 25 ms, none over 50, no error. Single slow pictures of "all round": 2 in 166,846 (64 in 66,553 before).
+- **Open: a slow start in some rides,** 7 of those 30: what traces takes 4 to 6 times as long, back to normal in steps within 1.3 s. Not the trees and not new buffers (none moved in any ride). In all 12 cases seen, the card's memory clock fell within 2 s
+  after the beginning, in none of the 30 other rides in their first 10 s; but it falls after the beginning, not before it. **Not the power limit either:** it came in 1 of 16 rides with `&share=0.5` too, at 85 W and both clocks up (2 of 16 as they are).
+  **Counted** (f30705456, `&bench&count`, 20 rides, 3 with it): the same steps, triangles and rays as before, 7 times the time; hardly anything on the card's bus; each pass by itself, in steps of 0.2 to 0.3 s. So it is the card or its driver (620.85.02), not our data. Another card or driver would tell; the owner's to decide.
+- **One of these rides ended the card's work** (Tuxedo, 28 December, near 534, 811): "Graphics SM Warp Exception, MMU Fault" in the system's log, a program that reached for an address that is not there; one in well over 100 rides, no `lost`, a frozen picture. Which pass is not known.
+- **What stops moving** no longer leaves the rays for some pictures (62d89c6cf, `rays.md`): on the ride of `&bench` here 15 times up to 1,272 things before, none now.
+- `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
+
+## In work
+The owner lets this session go to 98 % of the weekly limit (27 December). The page's own drawing further: only what has changed looked at in every picture, as with the materials (`STILL`, `LOOK`). After that the light from all round, still two thirds of the rays; then memory.
+
+## Next
+Weather, left open: trees stay in summer leaf with hardly any snow on them; nothing leaves tracks in the snow.
+Streaming over the whole city; memory; the laptop's level; places side by side with the three.js game and with photos (`scripts/webgpu/jobs/tour.js` draws several places in one job).
+Memory: on the Tuxedo, after clearing up, 5091 MB against 4896 with three.js: this renderer adds about 200 MB. Most of it is the city's own. Counted here after loading with `main` of 27 December: the numbers of the shapes are 3.13 GB (places 930 MB, normals 630, colours 560, copies 310,
+indices 260), the same with three.js. (The heap that the browser tells here, 3760 MB, is only its upper limit; the Tuxedo's 4.3 to 6.2 GB are exact.) On the card then 280 MB of shapes and 420 MB of textures. Less would mean: normals and colours in 16 bits instead of 32 (about 400 MB), or shapes that are let go once they are on the
+card and in the rays' city, for which every feature that reads them again must be known.
+Load time: `main` of 27 December takes twice as long as that of 26 December, here 179 s with three.js and 194 s with this renderer (92 to 97 s before): not this renderer's doing. On the Tuxedo 101 to 108 s, three.js 115 s, 44 s before the merge.
+
+## Waits for a measurement on the Tuxedo
+Still to do: all of it at 175 W, when the owner has the laptop back in its full-power profile.
+
+## Ideas taken from the Vancouver game (`vancouver.md`; ideas only, no text)
+Light from bounces kept in the world, in cells that remember where their rays hit, so that relighting needs no ray. Lamps: an exact sum without shadows times a traced, smoothed share.
+Rays for the sun only where a cheaper answer is unsure. Reflections moved by where the mirrored thing is. Pipelines made in a queue, the first picture with simple ones. After a lost device: start again one level lower, and say so.
