@@ -20,7 +20,7 @@ const { LOOKS: NAMED, named } = nameLooks('langeberg', [
   [-684.6, 6140.2, office(GREY, { felt: '#7f8488', works: [ // a cross of glass, and grey roofs that slope down from it
     { at: [-701.5, 6121.2, -656.2, 6152.3, -663, 6162.3, -708.5, 6131.7], skin: 'glass', walls: 2.4, rise: 3, hip: [0, 0.12] }, { at: [-674.6, 6125, -694.8, 6155.2, -705, 6148, -685.2, 6118], skin: 'glass', walls: 2.4, rise: 3 },
     { at: [-672.3, 6119.8, -648.6, 6136, -658.4, 6150.6, -681.9, 6134.5], skin: 'ash', walls: 0.4, rise: 2.6, hip: 0.22 }, { at: [-694, 6134, -664, 6154.4, -675.4, 6171, -705.2, 6150.6], skin: 'ash', walls: 0.4, rise: 2.6, hip: 0.22 },
-    { at: [-700.6, 6103.2, -683, 6115.2, -690.2, 6126, -707.6, 6114], skin: 'ash', walls: 0.4, rise: 2, hip: 0.25 }, { at: [-718.6, 6124.8, -699, 6138.2, -706.4, 6149.2, -725.8, 6136], skin: 'ash', walls: 0.4, rise: 2, hip: 0.25 },
+    { at: [-700.6, 6103.2, -683, 6115.2, -690.2, 6126, -707.6, 6114], skin: 'ash', walls: 0.4, rise: 2, hip: 0.25 }, { at: [-716.3, 6126.4, -699, 6138.2, -706.4, 6149.2, -723.5, 6137.6], skin: 'ash', walls: 0.4, rise: 2, hip: 0.25 },
   ] }), undefined, undefined, undefined, 6],
   ...all(office(WHITE), [[-624.1, 6089.3], [-659.6, 6076.2], [-597.9, 6146.1]]),
   [-600.5, 6043.9, store(WHITE)],
