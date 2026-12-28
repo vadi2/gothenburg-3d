@@ -312,4 +312,4 @@ renderer.setAnimationLoop(() => {
 if (params.has('stutter')) import('./ui/stutter-panel.js').then((m) => m.showStutters(stutters));
 
 window.__booting = true; // from here on, one error need not be the end: see index.html
-boot().catch((err) => { console.error('[loading]', err); window.__game.errors.push(err.message); if (window.__noMemory(err) || !ours?.usualWay(err)) cover.fail(err); });
+boot().catch((err) => { console.error('[loading]', err); window.__game.errors.push(err.message); if (ours) ours.usualWay(err); else cover.fail(err); });

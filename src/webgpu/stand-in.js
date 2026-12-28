@@ -43,9 +43,15 @@ export async function createStandIn(THREE, canvas, game) {
     console.error('[webgpu] the graphics card was lost:', why);
     if (!again(lost + 1)) tell(t('The graphics card stopped answering. Load the page again to go on.'));
   };
-  /** The city did not come about with this renderer: three.js tries it next. True: the page is on its way there. The canvas is spent, so it has to load again. */
-  const usualWay = (err) => { console.error('[webgpu]', err); return leaving || again(GIVEN_UP, String(err?.message ?? err).split('\n')[0].slice(0, 200)); };
-  try { context.configure({ device, format, alphaMode: 'opaque' }); } catch (err) { if (usualWay(err)) await new Promise(() => {}); throw err; }
+  /** The city did not come about with this renderer: three.js tries it next. The canvas is spent, so the page has to load again; without storage at an address that no longer asks for this renderer. */
+  const usualWay = (err) => {
+    console.error('[webgpu]', err);
+    if (leaving || again(GIVEN_UP, String(err?.message ?? err).split('\n')[0].slice(0, 200))) return;
+    const url = new URL(location.href);
+    url.searchParams.delete('renderer');
+    location.replace(url);
+  };
+  try { context.configure({ device, format, alphaMode: 'opaque' }); } catch (err) { usualWay(err); await new Promise(() => {}); }
   device.lost.then((why) => { if (why.reason !== 'destroyed') giveUp(why.message); });
   const told = new Set();
   device.onuncapturederror = ({ error }) => { const text = error.message.split('\n')[0]; if (!told.has(text) && told.size < 20) { told.add(text); console.error('[webgpu]', error.message); } };
