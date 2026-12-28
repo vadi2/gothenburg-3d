@@ -69,7 +69,7 @@ const { LOOKS, named } = nameLooks('jarnbrottNorth', [
   // Järnbrottshus, Björkås, the preschools, the school by Nymilsgatan
   ...all(home('#cf9c74', '#c97a48', { brick: 1, wings: 1, pitch: 0.34, balcony: undefined, plain: 1 }), [[-2134.2, 5405.6]]), ...all(home('#dccfae', '#a3705d', { wings: 1, pitch: 0.4, plain: 1 }), [[-2125.7, 5718.7], [-2168.8, 5755.4]]),
   ...all(flat('#c9ccc8', '#6b7780', { plain: 1, fresh: 1, noPlant: 1, solar: { at: [[-2684, 5459, -2664, 5461, 8]] } }), [[-2675.7, 5467.8]]), ...all(home('#e2dccb', '#56616a', { tiles: 0, roof: 'hipped', pitch: 0.25, plain: 1 }), [[-2523.9, 5492.5], [-2516.1, 5507.5]]),
-  ...floors(2, [...all(flat('#ddd5c3', '#41464b', { plain: 1 }), [[-2559.1, 5197.4], [-2565.7, 5232.6]]), ...all(home('#ddd5c3', '#bd7a5e', { balcony: undefined, plain: 1, pitch: 0.36 }), [[-2573.4, 5214.2], [-2553.3, 5215.9]])]),
+  ...floors(2, [...all(home('#ddd5c3', '#bd7a5e', { balcony: undefined, plain: 1, wings: 1, pitch: 0.75 }), [[-2563.8, 5215.1]])]),
   // Offices, works and what one parks in
   ...all(works('#c9c6bb', '#7e8b93'), [[-2133.9, 5315.9], [-2120.7, 5313.9], [-2121.2, 5336.4]]), ...all(flat('#d8d2c2', '#5d6b74', { plain: 1 }), [[-2106.8, 5335.8]]), ...all(works('#dcdad3', '#a5acb2'), [[-2023.5, 5331.4]]), ...all(works('#c4c6c4', '#66737b'), [[-2018.5, 5349.4]]), ...all(works('#b98c6c', '#c0917f'), [[-2187.6, 5380.1]]),
   ...all(works('#a9adaf', '#7a868e'), [[-2719.1, 5551.8]]), ...all({ ...works('#b5b4ae', '#93938f'), paved: 1, deck: ['#8f8d89'] }, [[-2675.7, 5219.1], [-2112.7, 5249.2], [-2092.4, 5537.6], [-2687.6, 5602.9]]),
