@@ -4,7 +4,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
-const BRICK = paint('#8a6656', 'brick'), LIGHT = paint('#9a6d5a', 'brick'), SLATE = paint('#3b3d41', 'slate'), GREEN = paint('#7fa393', 'copper'), PALE = paint('#8d9c95', 'copper');
+const BRICK = paint('#8a6656', 'brick'), LIGHT = paint('#9a6d5a', 'brick'), SLATE = paint('#6b757a', 'slate'), GREEN = paint('#7fa393', 'copper'), PALE = paint('#8d9c95', 'copper');
 const BROWN = paint('#5a4640', 0), PATINA = paint('#6f9685', 0), STEEL = paint('#e4e6e4', 0), DARK = paint('#2a2523', 0), CONCRETE = paint('#a3a196', 0), FLAGS = paint('#a59a8d', 'paving'), BELL = paint('#4b4a40', 0);
 
 // x along the ridge to the north-east, z towards Sankt Sigfridsgatan
