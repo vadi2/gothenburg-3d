@@ -8,7 +8,7 @@ import { POND } from '../yards/keillers-pond-ground.js';
 import { clump } from './pond-shores.js';
 
 const FROM = [-1530, -928], LEVEL = 0.05 - SUNK_BY; // the middle of the model, and the water below the ground
-const STONE = ['#6b6961', '#5b5952', '#7a766d', '#65605a'].map((hex) => paint(hex, 0)), MOSS = ['#575a3e', '#4d5139', '#64654c'].map((hex) => paint(hex, 0)), WET = paint('#3b382f', 0);
+const STONE = ['#67665c', '#595850', '#757268', '#626057'].map((hex) => paint(hex, 0)), MOSS = ['#5b5d46', '#51543d', '#666752'].map((hex) => paint(hex, 0)), WET = paint('#3b382f', 0);
 const EARTH = paint('#2c261d', 0), LITTER = paint('#3d3024', 0), BIN = paint('#17191a', 'smooth'), SLOT = paint('#050606', 0), LID = paint('#b7b2a4', 'smooth'), PALE = paint('#a8a59b', 'concrete'), IRON = paint('#8d8b84', 'steel');
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 
@@ -42,7 +42,7 @@ function stones() {
     };
     const top = [[x, y + rh * (0.98 + 0.12 * hash01(seed + 6)), z], [0, 1, 0]];
     for (const i of range(SIDES)) for (const k of range(BANDS.length)) {
-      const up = BANDS[k][0] > -0.6 && k > 0, hue = k === 0 && y + BANDS[1][0] * rh < LEVEL + 0.12 ? WET : mossy && (k > 1 || (up && hash01(seed * 11 + i) < 0.5)) ? green : k > 1 && hash01(seed * 7 + i) < 0.18 ? green : grey;
+      const up = BANDS[k][0] > -0.6 && k > 0, hue = k === 0 && y + BANDS[1][0] * rh < LEVEL + 0.12 ? WET : mossy && (k > 1 || (up && hash01(seed * 11 + i) < 0.5)) ? green : grey;
       const a = at(i, k), b = at(i + 1, k), faces = k === BANDS.length - 1 ? [[a, top, b]] : [[a, at(i, k + 1), at(i + 1, k + 1)], [a, at(i + 1, k + 1), b]];
       for (const f of faces) add(hue, f.map((c) => c[0]), f.map((c) => c[1]));
     }
