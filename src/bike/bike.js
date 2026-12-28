@@ -81,7 +81,7 @@ export function createBike(ctx) {
             || ctx.nearestRoad(px, pz, 12, (s) => ['motorway', 'trunk'].includes(s.cls))); // Älvsborgsbron
         };
         if (free(x, z)) return true;
-        for (const ways of [12, 48]) for (let d = 3; d <= 90; d += 3) for (let a = 0; a < ways; a++) { // on a steep slope the ground on the same level is a narrow strip: then in finer steps
+        for (const ways of [12, 48]) for (let d = 3; d <= 150; d += 3) for (let a = 0; a < ways; a++) { // on a steep slope the ground on the same level is a narrow strip: then in finer steps
           const turn = (a * Math.PI * 2) / ways, spot = (far) => [x + Math.sin(turn) * far, z + Math.cos(turn) * far];
           if (!free(...spot(d))) continue;
           let back = 0; // right before a wall you see only that: up to 12 m back, as far as the ground is open

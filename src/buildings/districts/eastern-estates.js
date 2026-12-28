@@ -21,7 +21,7 @@ const flat = (walls, felt, more) => ({ style: LAMELLA, walls, roof: 'flat', felt
 const white = (x, z) => flat(['#7b5a4b', '#84604f'], '#e6e9ea', { fresh: 1, noPlant: 1, works: [box(x, z, 4, 3, 1.4)], balcony: { cols: ['#d8dadb'], every: 3, from: 0, min: 12, to: [-0.4, -0.92] } });
 const dark = (more) => flat(['#8a8f90', '#6f7679'], '#59626a', { fresh: 1, ...more });
 /** Half a ring of brick under low sheet, rough render below, pale balconies towards the yard. */
-const ring = { style: LAMELLA, walls: ['#93503f'], brick: 1, roof: 'hipped', tiles: 1, sheet: '#4c565e', pitch: 0.2, foot: [2.8, '#b9b2a4'], balcony: { cols: ['#e4e3de'], every: 3, from: 1, min: 6, court: 1 } };
+const ring = { style: LAMELLA, walls: ['#93503f'], brick: 1, roof: 'hipped', tiles: 1, sheet: '#4c565e', pitch: 0.2, foot: [2.8, '#b9b2a4'], balcony: { cols: ['#e4e3de'], every: 3, from: 1, min: 6, court: 1, into: 1.3 } };
 const point = (x, z, wall, felt, h = 3) => flat([wall], felt, { brick: 1, noPlant: 1, works: [box(x, z, 7, 6, h)] });
 const sheet = (walls, colour, pitch) => ({ style: LAMELLA, walls, roof: 'hipped', tiles: 1, sheet: colour, pitch });
 const black = (to) => ({ ...sheet(['#9a4f3c'], '#4a5156', 0.3), brick: 1, balcony: { cols: ['#e9e8e4'], every: 2, from: 1, min: 12, to } });
@@ -100,8 +100,17 @@ const kitchen = flat(['#b9b4a8'], '#6f7b83', { noPlant: 1, cap: '#9aa0a2', works
   ...[-1775.4, -1761.8].flatMap((z) => [5164.8, 5168.4].map((x) => ({ ...box(x, z, 3.4, 11.4, 1.3, 'steel'), rows: 12, fill: 0.6 }))),
   box(5165.9, -1750.7, 7.8, 2.5, 1.5, 'pale'), box(5163.1, -1738.8, 1.5, 2, 1), box(5166.7, -1738.8, 1.5, 2, 1),
 ] });
+const UP = DECK.split[1];
 const deck = { style: INDUSTRY, plain: 1, blind: 1, gable: '#3b3c3c', walls: ['#3b3c3c'], roof: 'flat', cap: '#a9a79f', board: 1.1, noPlant: 1, street: 1, hall: 2, bands: { col: '#a9a79f', from: 0, to: 0.4 },
-  works: [box(5176.8, -1447.9, 5.3, 3.4, 3.6, 'concrete'), box(5175.8, -1349.9, 5.3, 3.2, 3.6, 'concrete'), box(5189, -1436, 0.3, 14, 1.7, 'concrete'), box(5188.8, -1387, 0.3, 66, 1.7, 'concrete')] };
+  works: [box(5176.8, -1447.9, 5.3, 3.4, 3.6, 'concrete'), box(5175.8, -1349.9, 5.3, 3.2, 3.6, 'concrete'), box(5189, -1436, 0.3, 14, 2.1, 'concrete'), box(5188.8, -1387, 0.3, 66, 2.1, 'concrete'),
+    // Its eastern half lies 1.3 m higher (base map), and at both ends the lane climbs to it round the end of the wall between them
+    { at: [5188.95, -1443, 5188.95, -1428.6, 5204.4, -1428.6, 5204.6, -1443], skin: 'floor', walls: UP }, { at: [5193.2, -1428.6, 5193.2, -1420.2, 5204.3, -1420.2, 5204.4, -1428.6], skin: 'floor', walls: UP },
+    { at: [5188.8, -1420.2, 5188.7, -1354, 5203.5, -1354, 5204.3, -1420.2], skin: 'floor', walls: UP },
+    ...[[-1449.2, -1443], [-1354, -1347.9]].flatMap(([n, s]) => [{ at: [5182, n, 5182, s, 5195, s, 5195, n], skin: 'floor', rise: UP, ridge: 1 }, { at: [5195, n, 5195, s, n < -1400 ? 5204.7 : 5203.4, s, n < -1400 ? 5204.7 : 5203.4, n], skin: 'floor', walls: UP }]),
+    // The ramp to the floor below, down between walls, here a dark mouth: the roof has no hole
+    box(5191, -1422.4, 4.2, 4, 0.03, 'dark'), box(5188.5, -1424.6, 9.2, 0.25, 1, 'concrete'), box(5188.3, -1428.6, 9.8, 0.3, 2.1, 'concrete'), box(5193.2, -1424.4, 0.3, 8.5, 2.1, 'concrete'), box(5191, -1420.2, 4.4, 0.3, 2.1, 'concrete'),
+    // The edge round the higher half
+    { at: [5204.65, -1449.3, 5203.35, -1347.8, 5203.65, -1347.8, 5204.95, -1449.3], skin: 'concrete', walls: UP + 1.1 }, box(5200, -1449.4, 9.8, 0.3, UP + 1.1, 'concrete'), box(5199, -1347.8, 9.4, 0.3, UP + 1.1, 'concrete')] };
 /** The deck's southern part, 100 m long: a planted roof, brown in the photo, two fields of solar panels and two stair houses. */
 const deckSouth = { ...deck, board: 0, felt: '#6d5836', works: [box(5177.4, -1342, 5, 7, 3, 'slate'), box(5193, -1253.8, 4.5, 4, 3, 'slate')],
   solar: { at: [[5183.5, -1335.8, 5196.4, -1259.5, 13.5], [5200, -1339.3, 5209.8, -1284, 13.4], [5207.6, -1283, 5209, -1271, 7]] } };
