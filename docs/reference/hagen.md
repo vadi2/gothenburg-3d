@@ -109,7 +109,12 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
 - **Roofs of the villas:** by the program of the section above, and 258 of them set by eye where it was unsure.
 - **Heights:** the tall house at (-5708,4096) has its eaves 17.2 m up, the school's new wing 7.9 m.
 - **A guess:** all walls but for the white ends that show, windows, doors, and which rows are of brick.
-- **Not there yet:** the school's new hall, balconies, solar panels, hedges and fences.
+- **Too new for the survey, or not in it (photo of 2025, `western-villas-seen.json`, "more"):** two dark halls full of solar cells and a pale one between them at (-5035,4340), 5 m by their shadows; nine narrow garages in a row at (-5326,4870), one long triangle in the survey;
+  fourteen more between those of the survey at (-5264,4814), so that both rows are closed. The long row at (-5500,4720) is 6.5 m to the eaves by its shadow, not 4, with terraces on a lower part to the south. Its north slope only looks black: that is shade.
+- **The petrol station at (-5624,4275):** the shop is in the survey, the roof over the pumps is not. That it is a roof on posts, not a wing of the house, is read from that; how high it is, is a guess.
+- **Yards there** (`src/yards/far/onnered-north.js`): four car parks with as many cars as in the photo, the school's ball court and climbing frame at (-5339,4570). **Pitches** (`HAND` in `pipeline/far_pitches.py`): one of turf and one of asphalt in a fence at (-5325,4797), a green tennis court
+  with a red border at (-5831,4825), a field with a small pitch in it at (-6541,4313).
+- **Not there yet:** the school's new hall south of the wing, balconies, hedges and fences.
 
 ## Hedges from Hagen to the sea and in Önnered
 
