@@ -39,11 +39,13 @@ import { drawSolar, solarFields } from './panels.js';
 import { before, noDoorAt, perched } from './read-off.js';
 import { dressStairwells, STAIRS_FROM } from './districts/stairwells.js';
 import { dressRow, pairedWall, CLOSED } from './districts/rows.js';
+import { dressLoggia, loggiaBays } from './districts/loggias.js';
 import { dressTerrace } from './districts/terrace.js';
 import { addStackRows } from './districts/stacks.js';
 import { dressShop } from './districts/shopfront.js';
 import { dressAttic } from './districts/attic.js';
 import { dressCasements } from './districts/casements.js';
+import { sideScreens } from './districts/balcony-stacks.js';
 import { dressRoof } from './districts/dressed-roof.js';
 import { ramp } from './districts/ramps.js';
 import { overhangs } from './overhangs.js';
@@ -470,6 +472,8 @@ export const extruder = {
           // A long front painted as several houses: the colour changes between two bays, so no window is cut in half.
           const hues = look?.hues && bays && !ri && !fire && !blind && L > 6 ? hueBays(L, bays, look.hues.every) : null, before = hues ? col.clone() : null;
           if (hues) cuts = [...new Set([...cuts, ...hues.map((b) => b / bays)])].sort((p, q) => p - q);
+          const loggias = look?.balcony?.into && bays && !ri && !fire && !gates.length && sunny.sides.includes(i) ? loggiaBays(bays, look.balcony, door) : null; // balconies let into the wall
+          if (loggias) cuts = [...new Set([...cuts, ...loggias.flatMap((b) => [b / bays, (b + 1) / bays])])].sort((p, q) => p - q);
           const deep = (s) => t.setDepth(mh ? 0 : rough ? base - t.sink - ctx.heightAt(ax + dx * s, -ay - dy * s) : fall(s) - t.sink);
           const gateAt = (s0, s1) => gates.find((o) => s0 >= o[0] - 1e-9 && s1 <= o[1] + 1e-9);
           t.setCorners(outsideCorner(r, i), outsideCorner(r, k));
@@ -477,6 +481,14 @@ export const extruder = {
           const carved = look?.row && !ri && pairedWall(L); // dressRow() draws this wall, with balconies let into it
           for (let q = 0; q < cuts.length - 1 && !carved; q++) {
             const s0 = cuts[q], s1 = cuts[q + 1];
+            const hollow = loggias?.find((b) => s0 >= b / bays - 1e-9 && s1 <= (b + 1) / bays + 1e-9 && !mapped.some((o) => o.s0 < (b + 1) / bays && o.s1 > b / bays));
+            if (hollow !== undefined) { // once for all pieces of the bay
+              const [from, to] = [hollow, hollow + 1].map((b) => b / bays), m = (from + to) / 2;
+              t.setSink(0);
+              if (s0 < from + 1e-9) dressLoggia(t, { ...look.balcony, brick: bits & F_BRICK }, { ax, ay, ux: dx / L, uy: dy / L, L, s0: from, s1: to, base, bottom, eaves, floors, seed, col, cap, foot: look.foot, deep, soil: ctx.heightAt(ax + dx * m, -ay - dy * m) - base });
+              t.setFac(kind, seed, count, bits);
+              continue;
+            }
             const w0 = place(s0), w1 = place(s1), px = ax + dx * w0, py = ay + dy * w0, qx = ax + dx * w1, qy = ay + dy * w1;
             if (rough) {
               const here = Math.floor(((s0 + s1) / 2) * bays), entry = [...entries.keys()].find((b) => Math.abs(b - here) <= side) ?? -1, down = entries.get(entry) ?? 0;
@@ -628,7 +640,7 @@ export const extruder = {
             const level = !roof.planes || roofAt(roof.planes, ax + dx / 2, ay + dy / 2) < 0.2;
             dressStairwells(t, look.stairwell, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, doors: door ? [(door - 0.5) / bays, ...more] : [], ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base, level, seed, col, cap });
           }
-          if (look?.corners && !ri && L > 3) piers(t, { col: look.corners, every: Infinity, out: 0.05 }, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves: eaves - (look.steep ? 0.05 : 0), floors, seed, col, cap }); // under a steep roof 5 cm lower, or its top comes through the tiles
+          if (look?.corners && !ri && L > 3) piers(t, { col: look.corners, every: Infinity, out: 0.05, feet: look.casements?.boards && [[ax, ay], [ax + dx, ay + dy]].map(([x, y]) => ctx.heightAt(x, -y) - base + look.casements.boards[0]) }, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves: eaves - (look.steep ? 0.05 : 0), floors, seed, col, cap }); // under a steep roof 5 cm lower, or its top comes through the tiles
           if (look?.piers && !ri && !fire && sunny.sides.includes(i)) piers(t, look.piers, { ax, ay, ux: dx / L, uy: dy / L, L, base, eaves, floors, seed, col, cap });
           if (look?.terrace && !ri && !fire) {
             const at = { ax, ay, ux: dx / L, uy: dy / L, L, base, bottom, col, cap, shut: (s) => { const gap = ahead(ax + dx * s, ay + dy * s, dy / L, -dx / L); return gap > 0 && gap <= 1; }, ground: (s) => ctx.heightAt(ax + dx * s, -ay - dy * s) - base };
@@ -672,7 +684,7 @@ export const extruder = {
       }
 
       // ---- balconies: stacks of them along the sunny long side of post-war blocks (`balconiesOf` in shops/house.js keeps shops from under them: change both)
-      for (const [nth, own] of [look?.balcony].flat().entries()) { // without a look once, with `own` undefined; the first entry is `sunny`
+      for (const [nth, own] of [look?.balcony].flat().entries()) if (!own?.into) { // without a look once, with `own` undefined; the first entry is `sunny`
         const round = nth && own.hole ? rings[1] : null, r = round ?? outer, n = r.length, fh = eaves / floors, sides = round ? lookSides(round, own).sides : nth ? lookSides(outer, own).sides.filter((i) => !next?.[i]) : sunny.sides, every = own?.every ?? (j < 0.5 ? 3 : 4);
         if (sides.length) col.set(look?.rail ?? BALCONY[Math.floor(j3 * BALCONY.length)]); // else it stays the colour of the wall, which the eaves and the attic need
         for (const i of sides) {
@@ -691,6 +703,7 @@ export const extruder = {
             const push = (from, n) => (look?.glazed ? glazed : stacks).push(x, base + fh * from, z, dx, dy, (own?.wide ? bw * 0.5 : Math.min(1.45, bw * 0.46)) * (own?.round ? -1 : 1), fh, n, col.r, col.g, col.b);
             if (!own || own.cols.length < 2) { if (own) col.set(own.cols[0]); push(first, count); }
             else for (let f = first; f < floors; f++) { col.set(own.cols[Math.floor(((b * 0.618 + f * 0.377 + i * 0.29 + j) % 1) * own.cols.length)]); push(f, 1); } // mixed floor by floor
+            if (own?.screen) { t.setColor(cap.set(own.screen)); sideScreens(t, x, z, dx, dy, Math.min(1.45, bw * 0.46) + 0.05, base + fh * first - 0.2, base + eaves - 0.2, seed); }
             balconies += count;
           }
         }

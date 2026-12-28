@@ -39,8 +39,8 @@ AREAS = {
     "norra-guldheden": (["Norra Guldheden"], None),
     # T68: Kålltorp, and the care lodge in the hospital park; not the curved school east of it, whose parts must stay level
     "kalltorp": (["Kålltorp"], None), "kalltorp-east": ([None], (3910, -700, 4160, -560)),
-    # T67: the houses in no outline round Björkekärr, to x 4500. In Torpa and Björkekärr themselves it finds none
-    "torpa-east": ([None], (3759, -2538, 4500, 1500)),
+    # T67, T56: the houses in no outline round Björkekärr, to x 4640. In Torpa and Björkekärr themselves it finds none
+    "torpa-east": ([None], (3759, -2538, 4640, 1500)),
 }
 QUAY = 2.0   # m above the sea that is y = 0 in the game, as in build_terrain.py
 LEAST = 0.5  # m that a house has to stand too low

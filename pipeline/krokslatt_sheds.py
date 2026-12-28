@@ -8,6 +8,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... skalltorp-sheds.json, skalltorp-north-sheds.json, skalltorp-top-sheds.json   (garages and wings of the villas there, after `beyond_edge.py roofs` for skalltorp; same page)
        ... krokslatt-survey.json   (small houses in southern Krokslätt that the base map has, docs/reference/krokslatt-survey.md)
        ... krokslatt-north-canopies.json   (open roofs on posts there, same page)
+       ... krokslatt-north-plant.json   (the plant house by Rusthållarebacken, on its real walls, same page)
        ... krokslatt-north-porch-roofs.json   (tall roofs over the doors of Olofshöjd, same page)
        python3 -I pipeline/krokslatt_sheds.py public/data south-edge.json   (beyond the map's edge in Mölndal, docs/reference/south-edge.md)
        ... karralund-sheds.json   (docs/reference/karralund.md)
