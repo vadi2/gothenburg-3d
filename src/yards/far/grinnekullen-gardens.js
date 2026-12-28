@@ -1,4 +1,4 @@
-// Written by pipeline/row_gardens.py: don't edit. Terraces of the rows (a guess), and the fences between them from the city's survey (CC0).
+// Written by pipeline/row_gardens.py: don't edit; one fence was taken out by hand, at (-2716.8, -4680.7), where a school is being built. Terraces of the rows (a guess), and the fences between them from the city's survey (CC0).
 export const COURTS = [
   ["#96918a",[[-2960.5,-4692.9],[-2963.8,-4693.6],[-2964.6,-4690.3],[-2961.3,-4689.6]]],
   ["#96918a",[[-2965.7,-4677.6],[-2967.3,-4678.0],[-2968.1,-4674.7],[-2966.4,-4674.3]]],
@@ -850,7 +850,6 @@ export const BLOCKS = [
   [-2863.1,-4687.7,2.85,0.1,1.5,168,"#7c6d5d"],
   [-2865.8,-4688.3,2.85,0.1,1.5,168,"#7c6d5d"],
   [-2868.5,-4688.9,2.85,0.1,1.5,168,"#7c6d5d"],
-  [-2716.8,-4680.7,2.47,0.1,1.5,-10,"#7c6d5d"],
   [-2914.1,-4406.9,2.47,0.1,1.5,-12,"#7c6d5d"],
   [-2911.7,-4406.4,2.47,0.1,1.5,-12,"#7c6d5d"],
   [-2941.3,-4450.0,2.23,0.1,1.5,-11,"#7c6d5d"],
