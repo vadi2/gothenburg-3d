@@ -52,7 +52,7 @@ export const LOOKS = {
   daleSportsHall: works('#a9694f', '#74797c', { cap: '#a35a44' }),
   // A big hall for football under a roof in low steps (the smaller one beside it is `daleWorksDark`); the walls are a guess.
   daleArena: works('#7c868d', '#5b6873'), daleWaterTank: works('#a5a39b', '#55636a', { plain: 1, blind: 1, gable: '#a5a39b' }),
-  daleWorksDark: works('#8f9294', '#57626a'), daleWorksPale: works('#b9bab6', '#66717a'), daleWorksPlum: works('#8c3f3a', '#7a5f70'), daleWorksTiled: works('#b9a98c', '#b5714f'),
+  daleWorksDark: works('#8f9294', '#57626a'), daleWorksPale: works('#b9bab6', '#66717a'), daleWorksPlum: works('#8c3f3a', '#7a5f70'),
   daleWasteSouth: wasteShed([0, -1]), daleWasteWest: wasteShed([-1, 0]), daleWasteEast: wasteShed([1, 0]),
   southDeck: deck('#8f8d88'), southDeckPale: deck('#aeb0aa'),
   daleOffice: flat('#cfd0cc', '#5f6c77', { seed: 255 }),
@@ -77,7 +77,7 @@ const HOUSES = [
   [-3889.8, 4509.4, 'daleSunBox'], [-3422.4, 4593.4, 'daleClubHouse'],
   // East of the motorway
   [-1669.5, 4484.4, 'daleWorksPlum'], [-1580.7, 4509.6, 'daleWorksDark'], [-1652.3, 4533.4, 'daleOffice'], [-1641.3, 4595.9, 'daleOffice'], [-1671.1, 4548.2, 'daleWorksDark'], [-1549.5, 4593.9, 'daleWorksPale'], [-1627.4, 4667.4, 'daleWorksDark'],
-  [-1516.4, 4678.8, 'daleWorksTiled'], [-1669.2, 4738.4, 'daleWorksPale'], [-1508.2, 4800.2, 'daleWorksDark'], [-1616.2, 4817.6, 'daleWorksPale'], [-1702.2, 4841.7, 'daleWorksDark'], [-1555.8, 4799, 'daleWorksPale'], [-1499.4, 4858.6, 'daleWorksDark'],
+  [-1669.2, 4738.4, 'daleWorksPale'], [-1508.2, 4800.2, 'daleWorksDark'], [-1616.2, 4817.6, 'daleWorksPale'], [-1702.2, 4841.7, 'daleWorksDark'], [-1555.8, 4799, 'daleWorksPale'], [-1499.4, 4858.6, 'daleWorksDark'],
 ];
 
 /** Where the ground floors of houses on the slope stand, by the city's survey. Not of the decks: those have their height above. */
