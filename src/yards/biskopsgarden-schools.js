@@ -20,8 +20,8 @@ export const SCHOOLS_GROUND = [
   // The ball court of old asphalt between the villas, and the strip of red gravel beside it
   ['asphalt', [[-4034.7, 134], [-4008, 117.4], [-3999, 127.5], [-4026.2, 145.5]]],
   ['redgravel', [[-4028.5, 120.1], [-4024.8, 123.8], [-4036.8, 132.3], [-4040.8, 127.6]]],
-  // Green round the blue tennis court, which is in pitches.json
-  ['courtgreen', [[-4157.7, 460.3], [-4140.9, 463.6], [-4147.6, 496], [-4164.5, 492.6]]],
+  // Green round the blue tennis court, which is in pitches.json; open where that lies, less 30 cm
+  ['courtgreen', [[-4157.7, 460.3], [-4140.9, 463.6], [-4147.6, 496], [-4164.5, 492.6], [-4157.7, 460.3], [-4155.8, 466.5], [-4160.5, 489.4], [-4150.2, 491.5], [-4145.5, 468.6], [-4155.8, 466.5]]],
 ];
 
 /** The four white lines of the forecourt's northern bays: from and to. */
