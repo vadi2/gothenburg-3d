@@ -33,6 +33,10 @@ Göteborg 01, 04", "Aschebergsgatan 53-59", "Landalagatan - Aschebergsgatan", "L
 Solar cells in the photo of 2025: both slopes of the slab at -16,1538, and the south-western slope of the bent house at 199,1452. Gutters and edges on Karl Gustavsgatan's and Övre Besvärsgatan's
 houses are verdigris green.
 
+**Steps in the roofs on Karl Gustavsgatan.** The western brick house stands in three steps up the hill: its eaves are 48.6, 51.2 and 54.1 m above the sea in the base map, one floor
+higher each time, at (107,1342) and (117,1358). The two by the lane have theirs at 52.9 and 55.5 m, with the step at (160,1363). In the aerial photo each higher part has a hipped end towards the
+north-west, and the ridge of the lower part runs into it. On all of them stand hoods of pale green sheet, one or two at each stairwell; two have a gangway beside the ridge. How high the hoods are is a guess.
+
 **Measured.** Where one house ends and the next begins in the two old blocks: read off the roofs in the aerial picture, to about half a metre
 (`pipeline/blocks/landala.py`). Roof edges in the base map: 55.2 m above the sea at Kapellplatsen 2, 50.3 m along Erik Dahlbergsgatan. Eaves above the street: 17.2 and 19.8 m, and 11.2 m along Erik Dahlbergsgatan.
 
