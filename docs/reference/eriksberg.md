@@ -121,5 +121,5 @@ Sources: the two plans above, and the city's aerial photos of 2015, 2017, 2021 a
 
 Missing: the glazed top at the arm's south end, the gutters and stairs on the school's roofs, the glass lifts west of the white houses, the open frame of -2987,547.
 
-**The harbour railway at Pölsebo** (-4190 to -3973, 837 to 973), aerial photo of 2025 and survey: a bed of grey crushed stone 25 to 40 m wide below two road bridges, with a small plot of asphalt and a hut at (-4148,914); east of the bridge a level yard of grey gravel up to Västra Eriksbergsgatan, bushes at its
-western end. By the laser scan the tracks there lie 2 to 3 m below the yard, behind a wall; the game's ground is a slope instead (`src/yards/far/polsebo-rails.js`).
+**The harbour railway at Pölsebo** (-4190 to -3973, 821 to 973), aerial photo of 2025 and survey: a bed of grey crushed stone 20 to 35 m wide in the west and below two road bridges, 10 to 15 m beside the yard, with a small plot of asphalt and a hut at (-4148,914); east of the bridge a level yard of grey gravel up to Västra Eriksbergsgatan, bushes at its
+western end. By the laser scan the tracks there lie 2 to 3 m below the yard, behind a wall; in the game the yard slopes and the wall is lower (`src/yards/far/polsebo-rails.js`).

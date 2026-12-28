@@ -1,6 +1,6 @@
 // The ground round the three long halls and the workshop beside them in Hökälla, x -855 to -720, z -4740 to -4665, and the field of earth east of these (T65); the rest of that ground is in ./hokalla-hills.js.
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south, to about half a metre. Heights are guesses, and what lies in the piles.
-const SAND = '#a39684', SLABS = '#8e7f76', EARTH = '#7b7060', FIELD = '#776b58', RUBBLE = '#6e7070';
+const SAND = '#a39684', SLABS = '#8e7f76', EARTH = '#7b7060', FIELD = '#776b58', RUBBLE = '#625f5b';
 const WOOD = '#8b7350', GREY = '#8a8d8c', PALE = '#c9c6bd', WHITE = '#dfe0dc', BLUE = '#2f63a0', RED = '#a8533b', GREEN = '#4c6b52';
 
 /** The way between the halls and the workshop, and the yard for waste south of it. */

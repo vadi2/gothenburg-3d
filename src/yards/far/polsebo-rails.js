@@ -1,5 +1,5 @@
-// The harbour railway at Pölsebo, beyond the old western edge, x -4190 to -3973, z 837 to 973 (T51): its wide bed of grey stone below the bridges, and the level yard of gravel between the tracks and Västra Eriksbergsgatan.
-// Traced on the city's aerial photo of 2025 and on the edges of its survey (both CC0), metres, x east and z south. Not built: the walls on either side of the cutting, as the game's ground there is a slope.
+// The harbour railway at Pölsebo, beyond the old western edge, x -4190 to -3973, z 821 to 973 (T51): its wide bed of grey stone below the bridges, and the level yard of gravel between the tracks and Västra Eriksbergsgatan.
+// Traced on the city's aerial photo of 2025 and on the edges of its survey (both CC0), metres, x east and z south. Not built: the yard's level floor. The game's ground slopes there, so the walls along the tracks are lower than the real ones.
 const STONE = '#77736f', YARD = '#686c70';
 
 export const YARDS = [
@@ -15,4 +15,6 @@ export const BALLAST = [
   [STONE, [[-4190, 936], [-4175, 929], [-4172, 924], [-4157, 918.5], [-4151.5, 919], [-4146.5, 922.5], [-4140, 919.5], [-4138, 912], [-4120, 904], [-4100, 893], [-4084, 881.5], [-4060, 866.5], [-4033, 852], [-4016, 843], [-3973, 821],
     [-3973, 836.5], [-3991, 845], [-4017.5, 859], [-4025, 863.5], [-4026, 866], [-4053, 880], [-4064, 900], [-4084, 909], [-4084.5, 913], [-4091, 914], [-4104, 920], [-4123, 932], [-4139, 942], [-4150, 951], [-4166, 966], [-4175, 971], [-4190, 973]]],
 ];
-export const BLOCKS = [[-4144.2, 915, 3, 2.6, 2.6, 25, '#b9bcba']]; // the hut
+export const GOODS = [['hut', -4144.2, 915, 25, '#8d938f', 3, 2.6]];
+/** The photo has no tree on that plot. */
+export const FELLED = [[-4144.5, 910.5]];
