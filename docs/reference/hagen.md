@@ -95,7 +95,7 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
   joins, and the higher eaves. **A guess:** how high the lower sides are, all walls and windows.
 - **Measured:** outlines and eaves of the others. **Seen in the photo of 2025:** flat, ridged or hipped, and the colours of the roofs. Two halls whose outline holds two roofs are cut where these meet.
 - **A guess:** walls, windows, doors, and what is a shop and what a workshop.
-- **Not there yet:** signs, car parks, loading bays.
+- **Not there yet:** signs, loading bays. The car parks are below.
 
 ## Between Hagen and the sea, and western Påvelund (T69)
 
@@ -125,3 +125,14 @@ Surveyed trees that no crown was seen of from space and that stand on asphalt he
 
 Nearly all white, and that is right. The photo of 2025 shows the south wall of houses some 300 to 500 m north of the plane's path (z about 3200 to 3450, 4220 to 4470 and 5280 to 5530). Of the 96 with most wall to see, 72 could be read by eye:
 59 white, 8 cream, 2 of red brick, 2 red, 1 yellow (`western-walls.js`). The others get a guess with the same shares. A program that took the colour off that strip read roofs and patios as often as walls.
+
+## Boats, car parks and yards from Hagen to the sea (T69)
+
+Traced on the photo of April 2025, after T77 had compared the game with it from straight above. Beside each place, what the photo shows and the game now has:
+
+- **Långedrag's northern boat yard, (-5580,3010):** one field of grey gravel with some 400 boats in rows, most of them bow to the east-north-east, white or under blue, green and grey covers (`pipeline/boat_yards.py`, `src/yards/far/langedrag-boats.js`). Two more boats on land at Hinsholmen's beach, (-5011,2482), bows to the west.
+- **Car parks,** with as many cars as stood there (`src/yards/far/hagen-car-parks.js`, `hagen-carports.js`): five double rows on worn grey gravel at (-5945,3690), without lines; asphalt at (-5190,2578), (-5030,2474), (-6430,3340), (-5799,3872), (-5205,4009), (-5127,3828) and (-5004,3910);
+  round the parking deck at (-5057,3852) and on top of it; under and between the carports at (-5040,2985).
+- **Yards:** the reddish square between two rows of trees at (-5654,4017); the schoolyard at (-6420,3805) with sand, green rubber and a ball court with round ends, 9 x 20 m, between boards; the ring of paths and the court at Lokattsbacken, (-5150,3370).
+- **The terrace at (-5201,3091):** 13 homes under one ridge, brick red, with two darker homes at the west end and a few paler ones in the east. Where one home ends and the next begins is a guess: 13 of equal width.
+- **A guess:** how high the boards round the ball court are (1.1 m).
