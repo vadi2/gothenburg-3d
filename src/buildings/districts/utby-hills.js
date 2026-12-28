@@ -7,6 +7,7 @@ import { LAMELLA, MODERN, WOOD } from '../styles.js';
 import { FRANTORP, frantorpHome } from './eastern-estates.js';
 import { longest } from './home-doors.js';
 import { boxMiddle, nameLooks, settleHouses } from './settle.js';
+import { dressRoofs } from './utby-tops.js';
 
 const AREA = [5000, -4600, 6000, -3330]; // x0, z0, x1, z1, m: Utbynäs and the northern edge too, what utbynas.js and utby-north.js leave
 const TRIM = '#eceae3', PLINTH = '#b3aea4';
@@ -52,24 +53,25 @@ const LOW = { 105: 0, 122: 1, 52: 2 }, BRICKS = ['#c9b796', '#d3c9b2', '#b98f72'
 for (const to in LOW) LOOKS[`utbyHillLow${to}`] = lowHome(+to, BRICKS[LOW[to]]);
 LOOKS['utbyHillLow-135'] = lowHome(-135, '#dcd8cc', { sheet: '#65727b', felt: undefined, tiles: 1 });
 
-/** Fjällbohemmet, 1939, a home for the poor and now flats: smooth render in pale yellow or grey-green, tall windows in white frames, dormers of sheet. The colours are off a photo in the city's programme for Fjällbo Park (2010); which house has which is a guess. */
-export const fjallboHome = (wall, more) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', pitch: 0.55, boxes: { col: '#d9d9d3', every: 7, sill: 0.5 }, balcony: { cols: ['#d9d9d3'], every: 3, from: 1, min: 14, to: [1, 0] }, ...more });
+/** Fjällbohemmet, 1939, a home for the poor and now flats: smooth render in pale yellow or grey-green, tall windows in white frames; the dormers are in utby-tops.js. The colours are off a photo in the city's programme for Fjällbo Park (2010); which house has which is a guess. */
+export const fjallboHome = (wall, more) => ({ style: LAMELLA, walls: [wall], roof: 'gabled', pitch: 0.55, steep: 1, balcony: { cols: ['#d9d9d3'], every: 3, from: 1, min: 14, to: [1, 0] }, ...more });
 export const YELLOW = '#e3d9ae', GREEN = '#b3bcae';
 
 // Middle of each house (x east, z south, metres) and its look
 /** A porch before two homes of a row on Lemmingsgatan's lanes: a door for each, and windows between. That it is shared is seen from above, what its front looks like is a guess. */
 const PORCH = wooden(FRANTORP[0], { blind: 1, terrace: { unit: 12, white: TRIM, fronts: [{ to: turned([1, 0], (LANES.East * Math.PI) / 180), parts: [{ door: '#7a5238', u: 1.6, w: 0.95, glass: 1 }, pane(2, 3.6, 1.6, [1.2, 2.3]), pane(2, 6.8, 1.6, [1.2, 2.3]), { door: '#7a5238', u: 9.6, w: 0.95, glass: 1 }] }] } });
 
+const PRESCHOOL = { style: WOOD, walls: ['#d8c9a4'], roof: 'gabled', tiles: 1, sheet: '#a5574f', pitch: 0.3, plain: 1 };
 const { LOOKS: OWN, named: HOUSES } = nameLooks('utbyHill', [
   [5520.85, -3479.25, PORCH],
-  [5519.2, -3960.9, fjallboHome(YELLOW)], [5530.1, -3913.3, fjallboHome(GREEN)], [5528.4, -3875.5, fjallboHome(YELLOW)], [5537.6, -3844.2, fjallboHome(YELLOW)], [5548.6, -3795.5, fjallboHome(YELLOW)], [5548.5, -4008.2, fjallboHome(GREEN, { boxes: 0 })],
+  [5519.2, -3960.9, fjallboHome(YELLOW)], [5530.1, -3913.3, fjallboHome(GREEN)], [5528.4, -3875.5, fjallboHome(YELLOW)], [5537.6, -3844.2, fjallboHome(YELLOW)], [5545.9, -3805.8, fjallboHome(YELLOW)], [5551.4, -3785.1, fjallboHome(YELLOW)], [5548.5, -4008.2, fjallboHome(GREEN)],
   // The house with shops on the ground floor at the roundabout, and the long one by Fjällbo's lane under orange tiles and solar panels: the walls are a guess
   [5490.4, -3414.9, { style: LAMELLA, walls: ['#d9cdb0'], roof: 'gabled', pitch: 0.3 }], [5352.4, -3795.8, { style: LAMELLA, walls: ['#e2ddcf'], roof: 'hipped', pitch: 0.5 }],
   // The church: a low flat house, its hall higher than the rest, and a bell tower in the west
   [5152.6, -3583.9, { style: MODERN, walls: ['#c7a98b'], brick: 1, roof: 'flat', felt: '#4b5358', noPlant: 1, cap: '#d8d8d2', works: [
     { at: [5131.9, -3578.4, 5164.1, -3590.7, 5167.8, -3580.2, 5135.6, -3567.7], skin: 'slate', walls: 3.2 }, { at: [5128, -3581.6, 5131.4, -3582.8, 5132.5, -3579.6, 5129.1, -3578.4], skin: 'pale', walls: 12 }] }],
-  // The preschool under red sheet
-  [5306.9, -3415.4, { style: WOOD, walls: ['#d8c9a4'], roof: 'gabled', tiles: 1, sheet: '#a5574f', pitch: 0.3, plain: 1 }],
+  // The preschool under red sheet, two wings with a ridge that turns and a third that ends against them
+  [5312.6, -3415.4, { ...PRESCHOOL, turn: [[5321.2, 3399.6], [5308.1, 3410.8], [5317.2, 3434.3], 7.76] }], [5296.4, -3419.3, { ...PRESCHOOL, ridge: [0.75, -0.66] }],
 ]);
 Object.assign(LOOKS, OWN);
 export { HOUSES, LOOKS };
@@ -106,6 +108,7 @@ function cottageLook(b, x, z, near) {
 
 export function settle(buildings) {
   let found = settleHouses(buildings, HOUSES, LOOKS);
+  dressRoofs(buildings);
   const about = (m) => ([, x, z]) => x > AREA[0] - m && x < AREA[2] + m && z > AREA[1] - m && z < AREA[3] + m, inside = about(0);
   const here = buildings.map((b) => [b, ...boxMiddle(b.r[0])]).filter(about(ROW)), near = (x, z) => here.filter(([, x1, z1]) => Math.hypot(x1 - x, z1 - z) < 25).map(([b]) => b);
   for (const [b, x, z] of here) {

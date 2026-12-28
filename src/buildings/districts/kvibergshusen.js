@@ -100,13 +100,13 @@ export const { LOOKS, named: HOUSES } = nameLooks('kvibergshusen', [
   [3533.9, -4843.7, point(151)], [3591.8, -4896.8, point(152)], [3647.4, -4954.7, point(157)],
   [3585.8, -4843.3, sheeted(left(151))], [3637.8, -4902.5, sheeted(left(153))], [3686, -4966.8, sheeted(left(157))], [3733.6, -5028.2, sheeted(left(150))],
   [3599.7, -4778.3, sheeted(left(61))], [3653.1, -4851.1, sheeted(left(63))], [3698.1, -4916.4, sheeted(left(65))], [3747.6, -4976.9, sheeted(left(68))],
-  [3715.1, -4850.9, tiled('#d9cdb4', undefined, [row(left(61), '#e5e2da', 9, 3.6)], { sheet: '#4a5863', pitch: 0.16, eaves: 0.25 })],
+  [3715.1, -4850.9, tiled('#d9cdb4', undefined, [row(left(61), '#e5e2da', 9, 3.6)], { sheet: '#2f373e', pitch: 0.16, eaves: 0.25 })],
   [3700.1, -5004.5, { style: MODERN, walls: ['#e2e0da'], brick: 0, roof: 'flat', felt: '#c9d2d2', cap: '#eceeec', noPlant: 1 }],
   ...all(flat('#8f8a80', '#5c676d'), [[3682.6, -4749.7], [3668.1, -4765.3], [3659.4, -4783.6], [3532.9, -4894.4], [3556.4, -4916.2]]),
 
   // The works in the west, and the yard of the woods
   [3274.4, -4824.4, flat('#a9aeae', '#58666a')], [3324.9, -4864.9, { ...flat('#a8a49a', '#707d84'), roof: 'gabled', tiles: 1, felt: undefined, sheet: '#707d84', pitch: 0.12, span: 40 }], [3396, -4902.1, flat('#b9b6ac', '#84939b')],
-  [3290.8, -4912.8, flat('#8f5c4a', '#5d6c74', { brick: 1 })], [3279.6, -4963.7, flat('#c9c6bb', '#c2cfce')], [3347.4, -5002.1, flat('#b1b5b3', '#586468')], [3247.9, -5047.5, flat('#a49c8d', '#68767a')], [3203.9, -5084.9, flat('#a49c8d', '#70808a')], [3432.3, -4932, flat('#7a6a55', '#857d74')],
+  [3290.8, -4912.8, flat('#8f5c4a', '#5d6c74', { brick: 1 })], [3347.4, -5002.1, flat('#b1b5b3', '#586468')], [3247.9, -5047.5, flat('#a49c8d', '#68767a')], [3203.9, -5084.9, flat('#a49c8d', '#70808a')], [3432.3, -4932, flat('#7a6a55', '#857d74')],
   [3303.4, -3915.3, { style: WOOD, walls: ['#8f3f33'], roof: 'gabled', tiles: 1, felt: undefined, sheet: '#bcc2ba', pitch: 0.3 }], [3332.9, -3943.7, flat('#8f3f33', '#929494')],
 ]);
 

@@ -12,12 +12,16 @@ const KNOWN = {
   '#a08c84': GRIT, '#bb9779': GRIT, '#a89d8a': GRIT, '#6b6154': SOIL, // Backa: the red pitch, sand in a playground, the haul road and the dug ground on the quay
   '#9b8f83': GRIT, '#807c75': GRIT, '#7f7a70': GRIT, // the riding ground at Helenedal: sand, the yard round the stables, the pens
   '#7a766f': GRIT, '#96691f': GRIT, '#8f8268': SOIL, '#8d857a': SLABS, // far/eastern-grounds.js: gravel, orange sand, where children have worn the grass away, slabs
+  '#6e6e70': GRIT, // grey gravel under the boats at Långedrag and the cars at Käringberget
   '#87726b': SLABS, // the reddish court at Robertshöjd
   '#77736f': GRIT, '#99958f': GRIT, // crushed stone between the tracks at Sävenäs, and the gravel road there
   '#b9a066': RUBBER,
   '#77736b': SLABS, '#77736d': SLABS, '#a59c8a': SLABS, '#a59f94': SLABS, '#b3aa9a': SLABS, '#8d8790': SLABS, '#86756d': SLABS, '#9c877a': SLABS,
   '#978a78': SLABS, '#8a837a': SLABS, '#8f7466': SLABS, '#8f877a': SLABS,
 };
+
+/** Grey gravel that cars park on: no bays are painted there (features/far-yards.js). */
+export const GREY_GRAVEL = new Set(['#6e6e70', '#7d7972', '#7f7a70', '#807c75']);
 
 /** The place in COURT_PHOTOS of what has this colour ('#rrggbb'). */
 export function courtPhoto(colour) {

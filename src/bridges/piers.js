@@ -4,6 +4,7 @@ import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { pileFoot } from '../core/low-water.js';
 import { inDock } from './pontoons.js';
 import { inPool } from './harbour-pool.js';
+import { BELLEVUE_JETTIES } from './bellevue-jetties.js';
 import { HARBOUR_MOUTH, REPLACED } from './harbour-mouth.js';
 
 const ABOVE = 0.2;    // m over the quay, below the platforms round houses and the jetties with a footpath
@@ -37,7 +38,7 @@ function* spread(r, step) {
 /** Every pier that stands in water and is not drawn as a jetty with a path on it already. */
 export function planPiers(lines, shore, deckAt, ground) {
   const list = [];
-  for (const { c, p, colour, solid } of lines ? [...lines, ...HARBOUR_MOUTH] : []) {
+  for (const { c, p, colour, solid } of lines ? [...lines, ...HARBOUR_MOUTH, ...BELLEVUE_JETTIES] : []) {
     if (c !== 'pier' || p.length < 4) continue;
     const xz = [...flatToXZArray(p)], n = xz.length, closed = n > 6 && Math.hypot(xz[0] - xz[n - 2], xz[1] - xz[n - 1]) < 0.2;
     if (inDock((xz[0] + xz[n - 2]) / 2, (xz[1] + xz[n - 1]) / 2)) continue; // afloat: pontoons.js
