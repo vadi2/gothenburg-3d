@@ -65,10 +65,10 @@ const hall = { style: LAMELLA, walls: ['#a9603f'], gable: '#a9603f', brick: 1, b
 
 // Middle of each house (x east, z south, metres) and its look
 const { LOOKS: OWN, named: HOUSES } = nameLooks('utbynas', [
-  [5577.8, -3993.8, fjallboHome(YELLOW, { boxes: 0 })], [5608.4, -3984.7, fjallboHome(YELLOW, { boxes: 0 })], [5637, -3974.4, fjallboHome(YELLOW, { boxes: 0 })],
+  [5577.8, -3993.8, fjallboHome(YELLOW)], [5608.4, -3984.7, fjallboHome(YELLOW)], [5637, -3974.4, fjallboHome(YELLOW)],
   [5570.9, -3905.2, fjallboHome(GREEN)], [5611.8, -3895.4, fjallboHome(YELLOW)], [5654, -3890.9, fjallboHome(GREEN)], [5702, -3884.1, fjallboHome(GREEN)], [5744.6, -3880.2, fjallboHome(YELLOW)], [5569.8, -3824.6, fjallboHome(YELLOW)],
-  [5744.1, -3821.6, fjallboHome(GREEN)], [5600.8, -3731.6, fjallboHome(GREEN)], [5683.9, -3729.4, fjallboHome(GREEN)], [5563.3, -3734.3, fjallboHome(WHITE, { boxes: { col: '#d9d9d3', every: 4, sill: 0.5 } })],
-  [5640.4, -3704.6, fjallboHome(YELLOW, { boxes: 0 })], [5688.4, -3799.4, fjallboHome(YELLOW, { boxes: 0, roof: 'hipped', pitch: 0.45 })],
+  [5744.1, -3821.6, fjallboHome(GREEN)], [5600.8, -3731.6, fjallboHome(GREEN)], [5683.9, -3729.4, fjallboHome(GREEN)], [5563.3, -3734.3, fjallboHome(WHITE)],
+  [5640.4, -3704.6, fjallboHome(YELLOW)], [5688.4, -3799.4, fjallboHome(YELLOW, { roof: 'hipped', pitch: 0.45 })],
   [5799.7, -3867.6, tower(ORANGE)], [5822.1, -3899.8, tower(ORANGE)], [5861.6, -3893.7, tower(OLIVE)], [5882.6, -3857.3, tower(OLIVE)],
   ...twin(5765.5, 5770.4, 5777.7, 5782.7)(-3911.3, -3890.1, -3914.2, -3890.1, -3914.2, -3891.5), ...twin(5716.4, 5720.6, 5728.1, 5733.6)(-3799.7, -3777.1, -3799.7, -3775.6, -3796.9, -3775.6), ...twin(5767.1, 5772, 5779.1, 5784.2)(-3802.5, -3781.1, -3802.5, -3778.3, -3801, -3778.3),
   [5891.1, -3920.2, curve()], [5916.4, -3899.6, curve()], [5922.8, -3877.1, curve()], [5929.6, -3856.8, curve()],
