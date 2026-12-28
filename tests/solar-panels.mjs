@@ -51,6 +51,7 @@ import { FLOORS as FLOORS_VANORTSGATAN } from '../src/buildings/districts/vanort
 import { FLOORS as FLOORS_LANDALA } from '../src/buildings/districts/landala.js';
 import { FLOORS as FLOORS_KROKSLATT_NORTH } from '../src/buildings/districts/krokslatt-north-homes.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
+import { PANELS as TYNNERED } from '../src/buildings/districts/tynnered-solar.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
 import { PANELS as NORTH } from '../src/buildings/districts/grimmered-solar.js';
 import { PANELS as SOUTH } from '../src/buildings/districts/grimmered-panels.js';
@@ -91,6 +92,7 @@ const FLOORS = [...FLOORS_HOSPITAL,
 
 PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...REDRAWN, ...HAGEN, ...HAGEN_CHURCH, ...NYA_VARVET, ...PAVELUND, ...HAGEN_EDGE, ...SKALLTORP, ...SKALLTORP_NORTH); // west and south of Grimmered
 
+PANELS.push(...TYNNERED); // Tynnered south of Grimmered (T70)
 PANELS.push(...UTBY_NORTH_WEST); // Utby (T54)
 PANELS.push(...UTBY_EAST); // Bergsjön (T66)
 PANELS.push(...TUVE_WEST); // the west of Tuve (T60)
@@ -130,7 +132,10 @@ drawSolar(t, [cut], 5, 0, new THREE.Color());
 const { position: p, normal: n } = t.arrays();
 check(t.nv === 4 && t.ni === 6 && corners.every(([x, y], i) => near(p[i * 3], x) && near(p[i * 3 + 1], 5 + roofAt(gabled.planes, x, y) + 0.1) && near(p[i * 3 + 2], -y)), 'drawn 0.1 m above the tiles');
 check(n[1] > 0 && n[2] > 0 && n[0] === 0, 'and turned up and to the south, as its slope is');
-check(solarFields(HOUSE, '-3:3,-3:-1', { kind: 'flat' }).length === 0, 'none on a flat roof');
+const [level] = solarFields(HOUSE, '-3:3,-3:-1', { kind: 'flat' }), l = new TileBuffer(64);
+drawSolar(l, [level], 5, 0, new THREE.Color());
+const { position: lp, normal: ln } = l.arrays();
+check(level.ring.join() === '2,1,8,1,8,3,2,3' && l.nv === 4 && lp.every((v, i) => i % 3 !== 1 || near(v, 5.1)) && ln[1] > 0 && ln[0] === 0 && ln[2] === 0, 'a field on a flat roof lies level, 0.1 m above it');
 
 PANELS.push(...BRUNNSBO, ...BRACKE);
 FLOORS.push(...FLOORS_KARRALUND, ...TORP_FLOORS);
@@ -154,11 +159,13 @@ FLOORS.push(...FLOORS_KROKSLATT_NORTH); // a garage in a slope in Krokslätt (T6
 FLOORS.push(...FLOORS_BRUNNEHAGEN); // the parking deck at Gubbe-Lars Väg (T73)
 FLOORS.push(...FLOORS_KUNGSHOJD, ...FLOORS_OTTERHALLAN); // Kungshöjd and Otterhällan (T40)
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
-buildings.push(...JSON.parse(readFileSync('public/data/far-houses.json', 'utf8')).buildings.filter((b) => b.r[0][1] > 34000)); // Backa's lie beyond the height grid
+buildings.push(...JSON.parse(readFileSync('public/data/far-houses.json', 'utf8')).buildings.filter((b) => b.r[0][1] > 34000 || houseAt(TYNNERED, b.r[0]))); // Backa's lie, and most of Tynnered's beyond the height grid
 settleHeights({ stats: {} }, buildings); // with all that the districts set
 const found = buildings.filter((b) => b.solar), at = (b) => boxMiddle(b.r[0]).map(Math.round).join();
 const lost = PANELS.filter(([x, z]) => !found.some((b) => at(b) === `${x},${z}`));
 check(!lost.length && found.length === PANELS.length, `${found.length} houses for ${PANELS.length} lines${lost.length ? `, none at ${lost.map(([x, z]) => `${x},${z}`).join(' ')}` : ''}`);
+const twice = found.filter((b) => LOOKS[b.look]?.solar || LOOKS[b.look]?.cells);
+check(!twice.length, `and none has panels from its look as well ${twice.map(at).join(' ')}`);
 const off = PANELS.flatMap(([x, z, text]) => {
   const b = found.find((o) => at(o) === `${x},${z}`), frame = b && houseFrame(orient(b.r[0], true));
   return !frame || text.split(' ').every((f) => { const [u0, u1, v0, v1] = f.split(/[:,]/).map(Number); return u0 < u1 && v0 < v1 && Math.max(-u0, u1) < frame.hl + 0.1 && Math.max(-v0, v1) < frame.hw + 0.1; }) ? [] : [`${x},${z}`];
@@ -174,6 +181,23 @@ check(!hanging.length, `and over its walls and eaves, not beside them ${hanging.
 const corner = (b) => extruder.build({ THREE, heightAt: () => 0, stats: {} }, [b], new Map(), []).tiles.reduce((sum, o) => sum + o.position.length / 3, 0);
 const bare = found.filter((b) => corner(b) - corner({ ...b, solar: undefined }) < 4 * b.solar.split(' ').length);
 check(!bare.length, `every field is drawn ${bare.map(at).join(' ')}`);
+// And lies where it can be seen: not under a gable across, not cut off at a ridge or a hip, not in the air over a flat roof behind a parapet. Measured in the mesh, every 0.5 m of each field.
+const faces = (b) => extruder.build({ THREE, heightAt: () => 0, stats: {} }, [b], new Map(), []).tiles.flatMap(({ position: P, index: I }) => Array.from({ length: I.length / 3 }, (_, i) => [0, 1, 2].map((k) => [...P.subarray(I[i * 3 + k] * 3, I[i * 3 + k] * 3 + 3)])));
+const highest = (list, x, z) => list.reduce((top, [[ax, ay, az], [bx, by, bz], [cx, cy, cz]]) => {
+  const d = (bx - ax) * (cz - az) - (cx - ax) * (bz - az), v = ((x - ax) * (cz - az) - (cx - ax) * (z - az)) / d, w = ((bx - ax) * (z - az) - (x - ax) * (bz - az)) / d;
+  return Math.abs(d) > 1e-6 && v >= 0 && w >= 0 && v + w <= 1 ? Math.max(top, ay + (by - ay) * v + (cy - ay) * w) : top;
+}, -Infinity);
+const seen = (b) => {
+  const roof = faces({ ...b, solar: undefined }), all = faces(b), frame = houseFrame(orient(b.r[0], true));
+  const over = b.solar.split(' ').flatMap((f) => {
+    const [u0, u1, v0, v1] = f.split(/[:,]/).map(Number), n = Math.ceil((u1 - u0) / 0.5), m = Math.ceil((v1 - v0) / 0.5);
+    return Array.from({ length: n * m }, (_, i) => { const [x, y] = frame.at(u0 + ((i % n + 0.5) / n) * (u1 - u0), v0 + ((Math.floor(i / n) + 0.5) / m) * (v1 - v0)); return highest(all, x, -y) - highest(roof, x, -y); });
+  });
+  return over.filter((d) => d > 0.05 && d < 0.2).length / over.length;
+};
+const shares = found.filter((b) => houseAt(TYNNERED, b.r[0])).map((b) => [at(b), seen(b)]), hidden = shares.filter(([, s]) => s < 0.8);
+if (process.env.ALL) console.log(found.map((b) => [at(b), seen(b).toFixed(2)]).filter((s) => s[1] < 0.9).join(' | '));
+check(shares.length === TYNNERED.length && !hidden.length, `at least 80% of the panels of Tynnered lie open on their roof ${hidden.map(([p, s]) => `${p}: ${Math.round(s * 100)}%`).join(', ')}`);
 // The same for the chimneys, boxes, dormers and roof windows of Kärralund, placed piece by piece, see slope-works.js.
 const roofed = buildings.filter((b) => b.tops && houseAt(STACKS, b.r[0]));
 const astray = roofed.flatMap((b) => b.tops.flatMap(({ at: p }) => p.flatMap((x, i) => (i % 2 ? [] : [[x, p[i + 1]]]))).filter(([x, z]) => !clearOf([orient(b.r[0], true)], x, -z, 0)));

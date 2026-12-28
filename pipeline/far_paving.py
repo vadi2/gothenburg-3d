@@ -19,13 +19,14 @@ from western_villas import PER_M, YEAR, Photo
 
 
 SHADE = 95  # of 255: what the photo shows darker lies in the shade
+DYED = 1.18  # times the green of a piece, beside the others of the place: more red or blue than setts and decks have
 SLABS, STREET = "#8b867e", 250  # their colour; m2: a piece larger than this is a lane or a yard for all, of asphalt
 YEARS, WALLS = garden_paving.YEARS, garden_paving.HOUSE
 HEDGE = 0.6  # m: half as wide as one
 
 
 def tones(slabs, photo):
-    """The colour of each piece: SLABS, as much lighter, darker and redder as the photo shows it beside the others of the place. Its darker part is left out, for that is mostly shade; a piece wholly in the shade stays SLABS."""
+    """The colour of each piece: SLABS, as much lighter, darker and redder as the photo shows it beside the others of the place. Its darker part is left out, for that is mostly shade; a piece wholly in the shade stays SLABS, and so does one as red as a roof that leans over it or a car, or as blue as a pool (DYED)."""
     seen = []
     for p in slabs:
         inner = max(getattr(p.buffer(-0.5), "geoms", [p.buffer(-0.5)]), key=lambda q: q.area)
@@ -42,6 +43,7 @@ def tones(slabs, photo):
     clear = seen.mean(axis=1) > SHADE
     base = np.array([int(SLABS[i:i + 2], 16) for i in (1, 3, 5)])
     share = np.where(clear[:, None], np.clip(seen / np.median(seen[clear], axis=0), 0.72, 1.2), 1) if clear.any() else np.ones_like(seen)
+    share[(share[:, 0] > share[:, 1] * DYED) | (share[:, 2] > share[:, 1] * DYED)] = 1
     return ["#" + "".join(f"{round(v / 6) * 6:02x}" for v in base * k) for k in share]
 
 
