@@ -4,9 +4,9 @@
 import { MODERN } from '../styles.js';
 import { giveDoors } from './entrances.js';
 import { flat, floors, nameLooks, settleHouses } from './settle.js';
-import { lift, white } from './topasgatan.js';
+import { lift, RUST, white } from './topasgatan.js';
 
-const RUST = '#9a5a4a', ACROSS = [0.856, -0.517], ALONG = [0.514, 0.858], YARD = [0.52, -0.86], WEST = [-0.86, -0.51]; // the way the wings run, [x, z], and the walls with balconies, [east, north]
+const ACROSS = [0.856, -0.517], ALONG = [0.514, 0.858], YARD = [0.52, -0.86], WEST = [-0.86, -0.51]; // the way the wings run, [x, z], and the walls with balconies, [east, north]
 
 const { LOOKS, named } = nameLooks('turkosEnd', [
   ...floors(4, [

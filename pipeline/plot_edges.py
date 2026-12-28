@@ -181,6 +181,7 @@ PRESCHOOL = 2.5  # m from the outline of its yard: there the game puts a fence o
 TERMINAL = shapely.box(-2300, -775, -1250, -600)  # m east and north: the ferries' quays at Masthuggskajen, whose fences are of steel though the huts beside them look like homes on the map
 LEFT_OUT = shapely.union_all([
     shapely.LineString([(-4833.5, -6173.6), (-4828.5, -6168.4), (-4821.3, -6167), (-4814.1, -6170.3), (-4808.6, -6175.5), (-4803.7, -6184.8), (-4804, -6191.7), (-4814.2, -6201)]).buffer(1.5),  # the low rim of an oval of gravel behind the villas of Tynnered: src/yards/far/oval-clearing.js
+    shapely.LineString([(-4449.2, -5220.2), (-4446.6, -5221.5), (-4423.2, -5252.4), (-4375.4, -5302), (-4334.8, -5353.9), (-4325.6, -5365.8), (-4282.6, -5430.5), (-4257.9, -5464.5)]).buffer(0.6, cap_style="flat"),  # the noise wall of Tynnered: src/yards/far/tynnered-noise-wall.js
     shapely.LineString([(977.8, -3196), (982.5, -3192.2), (994.2, -3189.7), (998.8, -3212.4)]).union(shapely.LineString([(977.8, -3196), (978.6, -3199.9)])).buffer(0.3),  # the railing of a parking deck: src/features/landmarks/forselius-deck.js
     # Gamlestaden: gates to the nursery's yard and to its small pen, where the survey has none; a long table; and rows of bays that the game has a little nearer to a fence
     shapely.MultiPoint([(2457.5, 2982.5), (2454, 2992.5)]).buffer(1.6), shapely.LineString([(2753.4, 2761), (2753.4, 2780)]).buffer(1),

@@ -1,6 +1,6 @@
-// The dark wall that keeps the noise of the motorway from Tynnered, and the bushes behind it (T70). Its line is that of the city's survey, where it is a fence ("Southern Tynnered, beyond the height grid" in
-// plot-edges.json); its height is a guess from its shadow in the city's aerial photo of 2025 (CC0). m, x east and z south.
-const TALL = 3, THICK = 0.3, STEP = 6, WALL = '#4a4c4b', CAP = '#8b8f8f'; // m; so long is a piece at most: each stands level on the slope, the next one a little higher
+// The dark wall that keeps the noise of the motorway from Tynnered, and the bushes behind it (T70). Its line is that of the city's survey, which calls it a fence (LEFT_OUT in
+// pipeline/plot_edges.py keeps that one out); its height is a guess from its shadow in the city's aerial photo of 2025 (CC0). m, x east and z south.
+const TALL = 3, THICK = 0.3, STEP = 6, WALL = '#4a4c4b', CAP = '#8b8f8f'; // m; so long is a piece at most: each stands level on the slope, the next one a little higher or lower
 const LINE = [[-4449.2, 5220.2], [-4446.6, 5221.5], [-4423.2, 5252.4], [-4375.4, 5302], [-4334.8, 5353.9], [-4325.6, 5365.8], [-4282.6, 5430.5], [-4257.9, 5464.5]];
 const ROW = 2.6; // m between two bushes
 
