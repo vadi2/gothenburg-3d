@@ -22,7 +22,7 @@ const { LOOKS, named } = nameLooks('fiskeback', [
   ...all(hall(RED, '#8e9294', 0.25), [[-6453.65, 6740.45], [-6450, 6729.55], [-6299.4, 6329]]),
   [-6208.75, 6139.85, { style: LAMELLA, walls: ['#c9b48a'], plain: 1, roof: 'gabled', pitch: 0.25, felt: '#5d6468', stack: 0 }],
   // A house round a court with a glass roof, solar panels on three sides of it.
-  [-6183.9, 5189.8, { style: LAMELLA, walls: ['#dfe2df'], plain: 1, stack: 0, roof: 'flat', felt: '#8b969d', cap: '#d3d6d3', noPlant: 1, solar: { at: [[-6187.3, 5195.4, -6181, 5193.3, 2.6], [-6179.3, 5196, -6177.3, 5203.6, 2], [-6176, 5192.9, -6173.1, 5202, 2.1]] }, works: [{ at: [-6190, 5184, -6184.6, 5183.4, -6184, 5187.5, -6188.9, 5189], skin: 'deepGlass' }] }],
+  [-6183.9, 5189.8, { style: LAMELLA, walls: ['#dfe2df'], plain: 1, stack: 0, roof: 'flat', felt: '#8b969d', cap: '#d3d6d3', noPlant: 1, solar: { at: [[-6194.1, 5181.4, -6190.2, 5192.4, 2], [-6187.3, 5195.4, -6181, 5193.3, 2.6], [-6179.3, 5196, -6177.3, 5203.6, 2], [-6176, 5192.9, -6173.1, 5202, 2.1]] }, works: [{ at: [-6190, 5184, -6184.6, 5183.4, -6184, 5187.5, -6188.9, 5189], skin: 'deepGlass', walls: 0.35 }] }],
   ...all(garages('#b87f76'), [[-6022.5, 6364.25], [-6018.9, 6397.8], [-6052.7, 6525.4], [-6027.6, 6544.7], [-6016.15, 6532.3]]),
   ...all(garages('#a4a8a4'), [[-6039.65, 5242.95], [-6151.45, 5280.2]]),
 ]);
