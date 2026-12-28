@@ -26,6 +26,8 @@ ROWS = [
     (2374, 4140.7, 2381.5, 4139.7, 4, 98, 2), (2375, 4146, 2382.4, 4145.3, 4, 98, 3), (2376.8, 4164, 2396, 4161.3, 8, 98, 6),
     # between the halls east of the motorway, and before the largest
     (2813.4, 3957.3, 2816, 3968.3, 5, 14, 4), (2827.2, 3951.8, 2829.6, 3962, 5, 14, 5), (2863.5, 4056.5, 2880.5, 4052, 7, 105, 5), (2805.5, 4095, 2812.9, 4129.2, 15, 12, 3), (2812, 4095, 2818.7, 4124.2, 13, 12, 4),
+    # before the two halls north of the mill; those along the eastern one stand slanted
+    (2185, 3458.7, 2205.6, 3453.9, 9, 104, 7), (2188, 3449.1, 2206.3, 3444.7, 8, 104, 5), (2218.5, 3451.4, 2271.5, 3438.4, 21, 104, 14), (2224.5, 3439.2, 2250.3, 3433.1, 10, 135, 8), (2255, 3431.7, 2269.5, 3428.2, 6, 104, 2),
 ]
 # The photo has these too, on level terraces. The ground of the game falls 0.8 to 3.4 m over the length of a bay there: bare lines up a slope, on which no car can stand. Not laid until the ground has its terraces
 STEEP = [
