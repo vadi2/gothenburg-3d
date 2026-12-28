@@ -1,4 +1,4 @@
-"""What the yards of the schools and kindergartens in Guldheden, a car park and the play place of one court there, the court of Stora Änggården and the walk before the stand of Slottsskogsvallen are paved with, and the court painted on one of them -> public/data/pitches.json (T52).
+"""What the yards of the schools and kindergartens in Guldheden, a car park and the play place of one court there, the court of Stora Änggården and the walks round the track of Slottsskogsvallen are paved with, and the court painted on one of them -> public/data/pitches.json (T52).
 
 Usage: python3 -I pipeline/guldheden_yards.py [DATA_DIR]   (default: public/data)
 Run after pitches.py, which makes the file anew. The map has these yards as lawn. Traced on the city's aerial photo of 2025, metres of the
@@ -18,6 +18,10 @@ YARDS = [
     # Slottsskogsvallen: the walk between the terraces and the track, and the way in under the stand.
     ("asphalt", [(-1671.6, 3324), (-1673.8, 3315), (-1675.6, 3301.5), (-1676.9, 3293), (-1677.7, 3284), (-1678.1, 3275), (-1676.9, 3260), (-1675.4, 3251.5), (-1672.8, 3242.4), (-1677.5, 3239.6), (-1680, 3248),
                  (-1682, 3260), (-1683, 3275.8), (-1695.5, 3275.8), (-1695.5, 3285.2), (-1683, 3285.2), (-1680.5, 3305), (-1676.5, 3319)]),
+    # The same between the lowest row of its main building and the bend of the track, and in the way through those rows.
+    ("asphalt", [(-1652.6, 3360.2), (-1651.4, 3359.3), (-1636.4, 3367.7), (-1624.3, 3367.7), (-1624.3, 3375), (-1620.2, 3375), (-1620.2, 3367.6), (-1607.1, 3367.5), (-1592.2, 3358.5), (-1590.9, 3355.1), (-1595.1, 3358.2), (-1599.8, 3360.9), (-1604.7, 3363.0), (-1609.8, 3364.5), (-1615.0, 3365.4), (-1620.3, 3365.7), (-1625.6, 3365.4), (-1630.8, 3364.5), (-1635.9, 3363.0), (-1640.8, 3360.9), (-1645.5, 3358.2), (-1649.7, 3355.1)]),
+    # The same round the northern bend, and the way in between the gate houses.
+    ("asphalt", [(-1662.7, 3206.8), (-1659.4, 3203.1), (-1655.7, 3199.8), (-1650.8, 3196.2), (-1646.4, 3193.8), (-1641.8, 3191.9), (-1637.1, 3190.4), (-1632.4, 3189.9), (-1631.6, 3178.6), (-1616.6, 3178.6), (-1615.4, 3189), (-1610.3, 3189.5), (-1606.9, 3191.1), (-1603, 3192.5), (-1598.4, 3194.6), (-1594.1, 3197.3), (-1591.5, 3199.4), (-1586.6, 3203.7), (-1581.9, 3209.7), (-1574.8, 3216.1), (-1574.7, 3218), (-1576.5, 3224.7), (-1578.5, 3218.9), (-1581.2, 3213.4), (-1584.6, 3208.4), (-1588.6, 3203.8), (-1593.2, 3199.8), (-1598.3, 3196.4), (-1603.8, 3193.7), (-1609.6, 3191.8), (-1615.5, 3190.6), (-1621.6, 3190.3), (-1627.7, 3190.7), (-1633.7, 3191.9), (-1639.5, 3193.9), (-1644.9, 3196.6), (-1650, 3200.1), (-1654.5, 3204.1), (-1658.5, 3208.7)]),
     # Guldhedsskolan, the east yard: from the path in the north round the pavilions to the long house, the cars south of the low wing.
     ("asphalt", [(110, 2150), (115, 2150), (121.5, 2154.5), (160, 2173), (167, 2160.5), (173, 2162.5), (168.5, 2171), (167.5, 2180), (170, 2187.5), (174, 2214), (196, 2259), (169, 2270), (155, 2262.5),
                  (130, 2252.5), (124.5, 2259), (168, 2281), (176, 2286), (180, 2293), (170, 2298), (135, 2298), (135, 2284), (116, 2280), (106, 2274), (110, 2267), (142.5, 2199), (142.5, 2192.5), (114, 2175), (110, 2175)]),

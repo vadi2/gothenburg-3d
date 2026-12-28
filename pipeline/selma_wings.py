@@ -25,11 +25,11 @@ WINGS = {
 }
 
 
-def main():
+def main(cuts=WINGS):
     houses, out, cut = json.loads(far_layers.AREAS.read_text(encoding="utf-8"))["buildings"], [], 0
     for b in houses:
         ring = b["r"][0]
-        wings = WINGS.get((ring[0] / 10, -ring[1] / 10)) if len(b["r"]) == 1 else None
+        wings = cuts.get((ring[0] / 10, -ring[1] / 10)) if len(b["r"]) == 1 else None
         corner = lambda c: ring[2 * c:2 * c + 2] if isinstance(c, int) else [round(c[0] * 10), round(-c[1] * 10)]
         if not wings or len(ring) / 2 <= max(c for w in wings for c in w if isinstance(c, int)):  # another house, or a wing already
             out.append(b)

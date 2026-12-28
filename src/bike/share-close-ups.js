@@ -73,7 +73,7 @@ export function closeUps(ctx, { stations, bikesOf, docksPer, bikes, docks, sign 
     if (near.length && y - ctx.heightAt(x, z) > reach) near.length = 0; // flying high above
     const list = near.sort((a, b) => a[0] - b[0]).slice(0, count).map(([, i]) => i);
     if (list.length !== shown.length || list.some((i) => !shown.includes(i))) show(list);
-    else maps.update(LOOK_EVERY);
+    else if (!ctx.covered) maps.update(LOOK_EVERY); // the big map needs the engine for itself
   });
   return (i, up) => {
     for (let [k, end] = bikesOf[i]; k < end; k++) at[16 * k + 13] += up;
