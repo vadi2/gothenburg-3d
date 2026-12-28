@@ -250,7 +250,7 @@ function squareHouse(p, f, foot) {
 }
 /** The porch of the square house: brick with an arched door, corners of pale stone, a steep tiled roof with its gable to the yard. */
 function porch(p, f, P, foot) {
-  const T = 2.85, W = 1.7, D = 2.1, y0 = 3.35, y1 = 5.75, Q = moved(P, D);
+  const T = 2.85, W = 1.7, D = 2.1, y0 = 3.35, y1 = 5.5, Q = moved(P, D);
   field(f, Q, BRICK, T - W, T + W, foot, y0); f.tri(BRICK, Q(T - W, y0), Q(T + W, y0), Q(T, y1 - 0.15), Q.n);
   for (const s of [-1, 1]) {
     const out = [P.u[0] * s, 0, P.u[2] * s], up = [out[0], 0.7, out[2]];
@@ -258,6 +258,7 @@ function porch(p, f, P, foot) {
     f.quad(TILE, P(T + s * (W + 0.3), y0 - 0.35, D + 0.22), P(T, y1, D + 0.22), P(T, y1, 0), P(T + s * (W + 0.3), y0 - 0.35, 0), up);
     f.quad(EDGE, P(T + s * (W + 0.3), y0 - 0.55, D + 0.23), P(T, y1 - 0.2, D + 0.23), P(T, y1 + 0.02, D + 0.23), P(T + s * (W + 0.3), y0 - 0.33, D + 0.23), P.n);
     f.quad(EDGE, P(T + s * (W + 0.3), y0 - 0.4, D + 0.22), P(T, y1 - 0.05, D + 0.22), P(T, y1 - 0.05, 0), P(T + s * (W + 0.3), y0 - 0.4, 0), up.map((v) => -v));
+    f.quad(EDGE, P(T + s * (W + 0.3), y0 - 0.4, 0), P(T + s * (W + 0.3), y0 - 0.4, D + 0.22), P(T + s * (W + 0.3), y0 - 0.35, D + 0.22), P(T + s * (W + 0.3), y0 - 0.35, 0), out);
     ledge(f, Q, POST, T + s * (W - 0.2) - 0.24, T + s * (W - 0.2) + 0.24, foot, 2.5, 0.05); f.quad(POST, P(T + s * (W + 0.05), foot, D - 0.45), P(T + s * (W + 0.05), foot, D + 0.05), P(T + s * (W + 0.05), 2.5, D + 0.05), P(T + s * (W + 0.05), 2.5, D - 0.45), out);
   }
   door(f, Q, T, 0.6, 1.5, 2.6, 0.45); round(f, Q, T, 2.45, 0.75, 0.75, null, 0.24);
@@ -327,4 +328,4 @@ function build(p, f, drop) {
 }
 
 const solids = [rect(-X, X, -N, 0), rect(E.x0, E.x1, E.z0, E.z1), rect(X, 39.75, -50, -38.45), rect(E.x0 - 2.1, E.x0, -20.8, -17.4), rect(E.x1, E.x1 + 3.1, -17.35, -16.95), rect(E.x1 + 4.3, E.x1 + 5.3, -17.35, -16.95), rect(E.x1 + 5.3, 59.1, -24.4, -16.4), ...[[0, 0.22], [3.22, 3.7], [6.7, 7.35], [10.35, 10.9], [13.9, 14.5], [17.5, 18.25], [21.25, 22.09]].map(([a, b]) => rect(X + a, X + b, -35.5, -35.05))];
-export default [{ name: 'Rambergsskolan', at: [-1597, -1013], gone: [[-1572, -1033], [-1557, -1016]], origin: [-1597.065, -989.55], heading: 0, door: [X + 3, -13], sea: 35, open: true, solids, tall: 14, build }]; // open: the map's outlines lie up to 2 m off the survey
+export default [{ name: 'Rambergsskolan', at: [-1597, -1013], gone: [[-1572, -1033], [-1557, -1016]], origin: [-1597.065, -989.55], heading: 0, door: [X + 3, -13], sea: 35, open: true, solids, roofs: [{ ring: rect(X, E.x0, -38.45, -35.05), under: 3.45, top: 5.3 }], tall: 14, build }]; // open: the map's outlines lie up to 2 m off the survey
