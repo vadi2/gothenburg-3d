@@ -1,15 +1,16 @@
-// Roofs of garages and sheds between Hagen, Önnered and Grimmered, x -5000 to -4000 and z 2700 to 6750, that the lists had wrong (T70): most of these with a ridge were flat,
-// and those that are flat had a ridge, for all but one only because no list says what shape their roof is.
-// Read off the city's aerial photo of 2025, where the slope away from the sun is darker than the other, with a sharp line between them: the ridge. A roof is flat if both halves are equally light, although
+// Roofs of garages and sheds between Hagen, Önnered and Grimmered, x -5000 to -4000 and z 2700 to 6750, that the game had wrong (T70). Most of those with a ridge were flat. Those that are flat
+// have no shape in the lists, or a wrong one, so the game gave them a ridge. Most of those in LOW had their ridge, but too steep.
+// Read off the city's aerial photo of 2025, where the slope away from the sun is darker than the other, with a sharp line between them, along the walls: the ridge (at an angle to them it is the edge of a shadow). A roof is flat if both halves are equally light, although
 // a ridge in that direction would put one of them in shade. Where a ridge would run from north to south both are always light: there the shadow on the ground tells, which has a point behind a gable.
 // A roof with one low slope looks the same as a flat one, and is flat here too. How steep they are is a guess.
-import { houseAt } from './settle.js';
+import { PLAIN } from '../styles.js';
+import { all, houseAt } from './settle.js';
 
 /** Middle of each, x east and z south in metres. */
-const RIDGED = [ // along the longer side
-  [-4015.2, 3799.4], [-4118, 3887.6], [-4482.5, 5943.2], [-4905, 5564.9], [-4833.6, 5080.1], [-4159.2, 2812.2],
+const RIDGED = [ // the ridge runs along the longer side
+  [-4015.2, 3799.4], [-4118, 3887.6], [-4482.5, 5943.2], [-4833.6, 5080.1], [-4159.2, 2812.2],
   [-4651, 3537.1], [-4277.4, 3775.2], [-4982, 2947.1], [-4923.9, 3270.6], [-4795.4, 4042.6], [-4245.4, 4576],
-  [-4925.1, 5250.6], [-4344, 4382], [-4063.9, 4544.8], [-4445.8, 6015.7], [-4122.1, 5245.2], [-4231.8, 2995.4],
+  [-4925.1, 5250.6], [-4063.9, 4544.8], [-4445.8, 6015.7], [-4122.1, 5245.2], [-4231.8, 2995.4],
   [-4954.2, 6489.9], [-4932, 4821.4], [-4828.2, 3066.6], [-4868.2, 6570.7], [-4972.5, 3518.8], [-4912.9, 6612.8],
   [-4895.4, 6496.2], [-4652.3, 3668.5], [-4876.1, 3327.9], [-4814, 3001.6], [-4248.4, 5042.5], [-4857.4, 3550.4],
   [-4787.3, 3114.4], [-4259.2, 3800.2], [-4898.6, 3313.2], [-4862.6, 4742.4], [-4793.5, 5289.5], [-4224, 6204],
@@ -22,11 +23,11 @@ const RIDGED = [ // along the longer side
   [-4362.9, 4387], [-4804.5, 3408.6], [-4897.6, 6551.2], [-4404.2, 6474.4], [-4765.9, 4101.2], [-4417.6, 3296.6],
   [-4731.9, 6004.7], [-4883.1, 6432.8], [-4147.3, 4428], [-4911.5, 3423.6], [-4540.4, 3353.1], [-4029.9, 4443],
   [-4803.4, 5078.6], [-4138.8, 2838.8], [-4022.6, 3317.6], [-4087.8, 4142.4], [-4054.9, 4451.4], [-4290.5, 2963.2],
-  [-4505.6, 3450], [-4480.5, 3336.1], [-4899.9, 3374], [-4904.4, 2909.4], [-4705.4, 3000.4], [-4796.7, 3041.8],
+  [-4505.6, 3450], [-4480.5, 3336.1], [-4899.9, 3374], [-4904.4, 2909.4],
   [-4683, 3099.5], [-4807.8, 3121], [-4748.4, 3188.8], [-4914.4, 3185.8], [-4376.3, 3456.2], [-4240.6, 3698.2],
   [-4366.4, 4275.6], [-4949.2, 5045.4], [-4087.5, 4488.2], [-4789.7, 5709.4],
 ];
-const TURNED = [ // from one long side to the other
+const TURNED = [ // the ridge runs across, from one long side to the other
   [-4488, 4781.8], [-4824.5, 5192.6], [-4102.8, 3907.8], [-4309.8, 3413.6], [-4705, 3569.5], [-4065.2, 2969.2],
   [-4000.7, 2973.6], [-4024.6, 2993.8], [-4217.8, 3091], [-4634.6, 3454.6], [-4433.5, 3279.1], [-4848.5, 3443.6],
   [-4558.4, 3665.5], [-4356.8, 3923.9], [-4303, 6203.4], [-4277.2, 6194.2], [-4859.5, 5264.5],
@@ -48,22 +49,26 @@ const FLAT = [
   [-4939.2, 6371.9], [-4663.2, 6432.8], [-4717.2, 6472.2], [-4724.6, 6484.2], [-4751, 6722.6], [-4073, 3880.8],
 ];
 
-export const LOOKS = { doubleGarage: { walls: ['#e3dfd3'], pitch: 0.12 } };
+export const LOOKS = { doubleGarage: { style: PLAIN, walls: ['#e3dfd3'], pitch: 0.12 } };
+
+const low = { rs: 'gabled', look: 'doubleGarage', hut: 1 }; // `hut`: sheet on the roof, not tiles
+/** [x, z, what is set on the house there]. */
+const ROOFS = [
+  ...all({ rs: 'gabled' }, RIDGED),
+  ...all({ rs: 'gabled', rx: 1, way: undefined }, TURNED), // `way`: garages beyond the old map have the degrees of their drive in it, which would keep the ridge from turning
+  ...all({ rs: 'hipped' }, HIPPED),
+  ...all(low, LOW),
+  ...all({ rs: 'flat' }, FLAT),
+];
 
 const KINDS = new Set(['garage', 'garages', 'shed', 'annexe']);
 
-/** After the other districts: some of these have a look already, and keep its walls. */
+/** After the other districts: some of these have a look already, and keep its walls. Returns how many it found. */
 export function settle(buildings) {
   let found = 0;
   for (const b of buildings) {
-    if (!KINDS.has(b.c)) continue;
-    const at = (list) => houseAt(list, b.r[0]), turned = at(TURNED), low = at(LOW);
-    const shape = turned || low || at(RIDGED) ? 'gabled' : at(HIPPED) ? 'hipped' : at(FLAT) && 'flat';
-    if (!shape) continue;
-    b.rs = shape;
-    if (turned) b.rx = 1;
-    if (low) { b.look = 'doubleGarage'; b.hut = 1; } // `hut`: gates in spite of a look, and sheet on the roof
-    found++;
+    const roof = KINDS.has(b.c) && houseAt(ROOFS, b.r[0]);
+    if (roof) { Object.assign(b, roof[2]); found++; }
   }
   return found;
 }

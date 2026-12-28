@@ -654,7 +654,7 @@ const DISTRICTS = [
   stensjonFar, // before easternEstates, as kviberg
   easternEstates, // beyond the map, in a list of their own
   gardenHuts, // after all that give one of them a look: only door and roof
-  outbuildingRoofs,
+  outbuildingRoofs, // likewise: only roofs, and the look of nine wide garages
   robertshojdTiles, // after easternEstates, whose colours it replaces
   harlanda, harlandaAnnexes,
   kalltorp,
