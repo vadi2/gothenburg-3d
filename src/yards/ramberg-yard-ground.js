@@ -9,7 +9,7 @@ import { fencePlace } from './toltorp-school-yard.js';
 export const COURT = [[-1556.6, -993.2], [-1551.4, -996.4], [-1547.9, -996.9], [-1546, -995.7], [-1537.5, -980.4], [-1537.8, -977.1], [-1545.7, -972.9], [-1547.5, -973.6]];
 /** The bed of dogwood by the gate. */
 export const DOGWOOD = [[-1574.2, -969], [-1571.6, -969.8], [-1567.6, -972.6], [-1565, -973.6], [-1564, -975.4], [-1561.8, -975.4], [-1561.6, -967.6], [-1574.2, -968]];
-const UNDER = 1, OVER = 1.15, LINES = 1.25; // dm above the ground: on the asphalt, on that, and what is painted on both
+const UNDER = 1, OVER = 1.15, LINES = 1.25; // dm above the ground: on the asphalt, on that, and what is painted on both. Where two of them overlap the later one in RAMBERG_GROUND shows, whatever its height
 const court = (x0, x1, z0, z1, parts) => [[[x0, z0], [x1, z0]], [[x0, z1], [x1, z1]], [[x0, z0], [x0, z1]], [[x1, z0], [x1, z1]], ...parts].map((line) => ['playred', way(0.1, line), null, LINES]);
 
 const CURVE = [[-1560.4, -996.4], [-1556.4, -988], [-1554.4, -980.7], [-1556.4, -977.9]];
@@ -19,18 +19,23 @@ const CHECKS = Array.from({ length: 64 }, (_, i) => [(i % 8) - 3.5, (i >> 3) - 3
   return ['white', [[x - 0.21, z - 0.21], [x + 0.21, z - 0.21], [x + 0.21, z + 0.21], [x - 0.21, z + 0.21]], null, UNDER];
 });
 
+/** The beds and planters of brick that features/landmarks/ramberg-yard.js builds, as [x0, z0, x1, z1]: surveyed-edges.js leaves out the walls the city measured there. */
+export const BRICKWORK = [
+  [-1580.3, -981.8, -1569.9, -979.7], [-1580.3, -997.7, -1572.4, -995.7], [-1580.2, -1004.3, -1572.5, -1002.1], [-1583.3, -1021.4, -1578.2, -1011.8],
+  [-1574.4, -1021.3, -1569.3, -1011.8], [-1567.5, -1004.1, -1561.9, -1002.5], [-1614.7, -1032.8, -1611.8, -1029.4], [-1613.3, -1022, -1610, -1018.9],
+].map(([x0, z0, x1, z1]) => [x0 - 0.3, z0 - 0.3, x1 + 0.3, z1 + 0.3]);
 /** For BESIDE in features/pitches.js. */
 export const RAMBERG_GROUND = [
-  ['orange', oval(-1589.3, -984.3, 4.1, 2.8), true, UNDER], ['green', oval(-1589.3, -984.3, 3.1, 1.9), true, OVER],
-  // Grid stones round the beech, up to the top of the steps.
-  ['slab', [[-1569.9, -995.8], [-1562.6, -994.5], [-1561.2, -986], [-1561.6, -979], [-1564.6, -976.2], [-1567.2, -977.4], [-1569.8, -979.6]], null, OVER],
-  ['orange', oval(-1571, -973, 3.3, 3), true, UNDER], ['green', oval(-1571, -973, 2.4, 2.1), true, OVER],
+  ['orange', oval(-1589.3, -984.3, 4.1, 2.8), null, UNDER], ['green', oval(-1589.3, -984.3, 3.1, 1.9), null, OVER],
+  ['orange', oval(-1571, -973, 3.3, 3), null, UNDER], ['green', oval(-1571, -973, 2.4, 2.1), null, OVER],
   // Turf of rubber or grass from the swings to the ball court, under the big beech; its eastern edge is painted.
   ['turf', [[-1582.5, -995.8], [-1561, -996.4], ...CURVE, [-1560, -976.8], [-1562.4, -980.5], [-1566, -982], [-1582.5, -982]], null, UNDER],
+  // Grid stones round the beech, up to the top of the steps.
+  ['slab', [[-1569.9, -995.8], [-1562.6, -994.5], [-1561.2, -986], [-1561.6, -979], [-1564.6, -976.2], [-1567.2, -977.4], [-1569.8, -979.6]], null, OVER],
   ['pink', [[-1583.7, -996.2], [-1582.7, -996.2], [-1582.7, -981], [-1583.7, -981]], null, UNDER],
   ['pink', [...CURVE.slice(0, 3), ...CURVE.slice(0, 3).reverse().map(([x, z]) => [x + 1.2, z - 0.4])], null, UNDER],
   ['orange', [[-1557.6, -977.4], [-1554.2, -979.4], [-1552.4, -978.6], [-1551.6, -971], [-1553, -971], [-1553.4, -974.2], [-1555.2, -975.8]], null, UNDER],
-  ['green', oval(-1556.5, -972.2, 4, 1.9), true, OVER], ['pink', oval(-1556.5, -972.2, 4.6, 2.5), true, UNDER],
+  ['pink', oval(-1556.5, -972.2, 4.6, 2.5), null, UNDER], ['green', oval(-1556.5, -972.2, 4, 1.9), null, OVER],
   ['turf', [[-1581.4, -1019.8], [-1571.2, -1019.8], [-1571.2, -1012], [-1572.6, -1004.6], [-1580.2, -1004.6], [-1581.4, -1012]], null, UNDER],
   ['turf', COURT, null, UNDER],
   ['turf', [[-1541.4, -996], [-1535.7, -998.9], [-1526, -985.7], [-1533.2, -981.8]], null, UNDER],
