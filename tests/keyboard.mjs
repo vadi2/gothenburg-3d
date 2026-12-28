@@ -45,13 +45,10 @@ try {
   check('M belongs to the game', await taken('KeyM', 'm'));
   const mapOpen = () => page.evaluate(() => window.__game.ctx.minimap.full.open);
   check('M opens the map', await mapOpen());
-  const before = await page.evaluate(() => { // in one go: the sound that the first V asked for may only now begin
-    const { on } = window.__game.ctx.audio;
-    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyV', key: 'v', bubbles: true, cancelable: true }));
-    return on;
-  });
-  await page.waitForFunction((b) => window.__game.ctx.audio.on !== b, before, { timeout: 60_000 });
-  check('V switches the sound, also with the map open', await mapOpen());
+  await page.evaluate(() => { const { audio } = window.__game.ctx; audio.setVolume(audio.volume); }); // from here there is sound; what the keys above asked for may not have begun yet
+  await page.waitForFunction(() => window.__game.ctx.audio.on, null, { timeout: 60_000 });
+  await taken('KeyV', 'v');
+  check('V switches the sound, also with the map open', !(await page.evaluate(() => window.__game.ctx.audio.on)) && await mapOpen());
   for (const [code, key] of [['KeyG', 'g'], ['Quote', "'"], ['Digit0', '0']]) check(`${code} belongs to the game with the map open`, await taken(code, key));
   check('ctrl+F stays with the browser with the map open', !(await taken('KeyF', 'f', { ctrlKey: true })));
   await taken('Escape', 'Escape');
