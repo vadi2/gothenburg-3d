@@ -9,17 +9,18 @@ import MIRROR from './mirror.wgsl?raw';
 import MIRROR_SMOOTH from './mirror-smooth.wgsl?raw';
 import FINISH from './finish.wgsl?raw';
 import { createLamps } from './lamps.js';
+import { createCount, PASSES } from '../rays/count.js';
 
 const LIGHT = 'rgba16float';
 const ROUNDS = [1, 2, 4, 8, 16], MIRROR_ROUNDS = 3;
 
-/** frameLayout: group 0. rays: createRays(), sky: createSky(). */
-export async function createLight(device, { frameLayout, rays, sky }) {
-  const lamps = createLamps(device), C = GPUShaderStage.COMPUTE, common = frameWGSL(0) + COMMON;
-  const layoutOf = (label, kinds) => device.createBindGroupLayout({ label, entries: kinds.map((k, binding) => ({ binding, visibility: C, ...(k === 'list' ? { buffer: { type: 'read-only-storage' } } : k === 'out' ? { storageTexture: { format: LIGHT } } : { texture: { sampleType: k === 'depth' ? 'depth' : 'unfilterable-float' } }) })) });
+/** frameLayout: group 0. rays: createRays(), sky: createSky(). counted: see rays/count.js. */
+export async function createLight(device, { frameLayout, rays, sky, counted = false }) {
+  const lamps = createLamps(device), count = counted ? createCount(device) : null, C = GPUShaderStage.COMPUTE, common = frameWGSL(0) + COMMON;
+  const layoutOf = (label, kinds) => device.createBindGroupLayout({ label, entries: kinds.map((k, binding) => ({ binding, visibility: C, ...(k === 'counts' ? { buffer: { type: 'storage' } } : k === 'list' ? { buffer: { type: 'read-only-storage' } } : k === 'out' ? { storageTexture: { format: LIGHT } } : { texture: { sampleType: k === 'depth' ? 'depth' : 'unfilterable-float' } }) })) });
   const make = (label, code, layouts, constants, entryPoint = 'main', module = device.createShaderModule({ label, code })) => device.createComputePipelineAsync({ label, layout: device.createPipelineLayout({ bindGroupLayouts: layouts }), compute: { module, entryPoint, constants } });
   const layouts = {
-    trace: layoutOf('trace', ['in', 'in', 'in', 'depth', 'in', 'out', 'out', 'out', 'list', 'list']),
+    trace: layoutOf('trace', ['in', 'in', 'in', 'depth', 'in', 'out', 'out', 'out', 'list', 'list', ...(count ? ['counts'] : [])]),
     gather: layoutOf('gather', ['in', 'in', 'depth', 'in', 'in', 'in', 'in', 'in', 'out', 'out', 'out']),
     smooth: layoutOf('smooth', ['in', 'in', 'in', 'out']),
     mirror: layoutOf('mirror', ['in', 'in', 'in', 'in', 'depth', 'in', 'in', 'in', 'out']),
@@ -27,9 +28,9 @@ export async function createLight(device, { frameLayout, rays, sky }) {
     finish: layoutOf('finish', ['in', 'in', 'in', 'in', 'depth', 'in', 'in', 'out', 'out', 'list', 'list']),
   };
   const roundLayout = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: C, buffer: {} }] });
-  const rayCode = common + sky.wgsl({ group: 2 }) + rays.wgsl({ group: 3 }) + lamps.wgsl(1, 8) + TRACE, rayModule = device.createShaderModule({ label: 'rays', code: rayCode });
+  const walk = rays.wgsl({ group: 3 }), rayCode = common + sky.wgsl({ group: 2 }) + (count?.wgsl(walk, 1, 10) ?? walk) + lamps.wgsl(1, 8) + TRACE, rayModule = device.createShaderModule({ label: 'rays', code: rayCode });
   const [sun, allRound, mirrors, gather, smooth, mirror, mirrorSmooth, finish] = await Promise.all([
-    ...['sun', 'allRound', 'mirrors'].map((name) => make(`rays: ${name}`, rayCode, [frameLayout, layouts.trace, sky.layout, rays.layout], name === 'sun' ? {} : { GLOW: sky.glowUnit }, name, rayModule)),
+    ...PASSES.map((name, i) => make(`rays: ${name}`, rayCode, [frameLayout, layouts.trace, sky.layout, rays.layout], { ...(name === 'sun' ? {} : { GLOW: sky.glowUnit }), ...(count && { RAYS_PASS: i }) }, name, rayModule)),
     make('gather', common + GATHER, [frameLayout, layouts.gather]),
     make('smooth', common + SMOOTH, [frameLayout, layouts.smooth, roundLayout]),
     make('mirror', common + MIRROR, [frameLayout, layouts.mirror]),
@@ -60,7 +61,7 @@ export async function createLight(device, { frameLayout, rays, sky }) {
     const groups = [0, 1].map((now) => {
       const was = 1 - now;
       return {
-        trace: bind('trace', [s.colour, s.shape, s.kind, s.depth, v.kept[was], v.around, v.sunny, v.mirrored, ...list]),
+        trace: bind('trace', [s.colour, s.shape, s.kind, s.depth, v.kept[was], v.around, v.sunny, v.mirrored, ...list, ...(count ? [{ buffer: count.buffer }] : [])]),
         gather: bind('gather', [s.shape, s.way, s.depth, v.around, v.sunny, v.aroundKept[was], v.sunnyKept[was], v.surfaceKept[was], v.aroundKept[now], v.sunnyKept[now], v.surfaceKept[now]]),
         smooth: ROUNDS.map((_, i) => bind('smooth', [v.surfaceKept[now], i ? v.smoothed[1 - (i & 1)] : v.aroundKept[now], v.sunnyKept[now], v.smoothed[i & 1]])),
         mirror: bind('mirror', [v.surfaceKept[now], v.surfaceKept[was], s.kind, s.way, s.depth, v.mirrored, v.mirrorKept[was], v.aroundKept[now], v.mirrorKept[now]]),
@@ -98,8 +99,10 @@ export async function createLight(device, { frameLayout, rays, sky }) {
     forget() { anew = true; },
     /** The lamps' grid and list, for weather/. */
     lamps,
+    /** Of the rays' steps, if they are counted (rays/count.js), else null. */
+    count,
     /** To look at while building: the views of all steps. */
     get views() { return made?.views; },
-    destroy() { lamps.destroy(); made?.textures.forEach((t) => t.destroy()); rounds.forEach(({ buffer }) => buffer.destroy()); made = null; },
+    destroy() { lamps.destroy(); count?.destroy(); made?.textures.forEach((t) => t.destroy()); rounds.forEach(({ buffer }) => buffer.destroy()); made = null; },
   };
 }

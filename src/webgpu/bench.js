@@ -2,6 +2,7 @@
 // &flying=2: so many pictures may be under way to the card (else three; 99: any number).
 // &steps=600: a ray gives up after so many steps through its tree (else rays/index.js: STEPS), to see whether one that finds no end holds up the card.
 // &room=130000: triangles that the rays' buffers hold from the start (else rays/index.js: LEVELS), to see what it costs when they have to grow on the way.
+// &count: the steps that the rays of each picture take, in `window.__game.rays` (rays/count.js). The counting itself costs time.
 // &share=0.67 (0.3 to 1): pixels traced per pixel shown, along each side; without it that of the level. It does not change on the way, or two rides could not be compared.
 import { t } from '../core/i18n.js';
 
@@ -20,10 +21,12 @@ function createShares(ctx, renderer) {
   const { queue } = device, { writeBuffer } = queue, { createBuffer } = device; let sent = 0, made = 0; // bytes in buffers, of all that draws; textures are not counted
   queue.writeBuffer = (buffer, at, data, from = 0, n = (data.length ?? data.byteLength) - from) => { sent += n * (data.BYTES_PER_ELEMENT ?? 1); writeBuffer.call(queue, buffer, at, data, from, n); };
   device.createBuffer = (d) => { made += d.size; return createBuffer.call(device, d); };
+  const { count } = renderer.ours.light; count?.take().catch(() => {}); // what has been counted so far is of no ride
   let was = performance.now(); const trail = window.__game.rays = []; // of each picture, what the rays' trees were like: for who looks from outside for what made one slow
   renderer.worked = (between) => {
     const now = performance.now(), s = now - was > LONG ? slow : quick;
     s.n++; s.gap += now - was; s.between += +between; s.spare += ctx._spared(); s.draw += renderer.took; was = now; trail.push({ ms: round(now), round: renderer.ours.casters.round, ...renderer.ours.rays.now, sent, made }); sent = made = 0;
+    const row = trail.at(-1); count?.take().then((steps) => { row.steps = steps; }, () => {});
     for (let i = 0; i < ctx._owners.length; i++) { s.own[i] += ctx._took[i]; s.features += ctx._took[i]; }
   };
   const say = ({ n, gap, between, features, spare, draw, own }) => {
