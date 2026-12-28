@@ -388,11 +388,13 @@ import * as abyEast from './aby-east.js';
 // T60
 import * as jarnbrottNorth from './jarnbrott-north.js';
 import * as frolundaTorgEast from './frolunda-torg-east.js';
+import * as hospitalRoofs from './hospital-roofs.js';
 import * as jarnbrottVillas from './jarnbrott-villas.js';
 import * as dragspelsgatan from './dragspelsgatan.js';
 import * as tofta from './tofta.js';
 // T61
 import * as hogsboWorks from './hogsbo-works.js';
+import * as hogsboRoofs from './hogsbo-roofs.js';
 import * as ryaDepots from './rya-depots.js';
 // T62
 import * as eklandaWest from './eklanda-west.js';
@@ -425,6 +427,7 @@ import * as fiskeback from './fiskeback.js';
 // T70
 import * as hallstenshagen from './hallstenshagen.js';
 import * as gardenHuts from './garden-huts.js';
+import * as outbuildingRoofs from './outbuilding-roofs.js';
 // T71
 // T72
 // T73
@@ -433,6 +436,8 @@ import * as grinnekullen from './grinnekullen.js';
 import * as brunnehagen from './brunnehagen.js';
 import * as slattaDammen from './slatta-dammen.js';
 import * as slattaDammLast from './slatta-damm-last.js';
+import * as steppedSchool from './stepped-school.js';
+import * as tuveNewSchool from './tuve-new-school.js';
 // T74
 import * as ballskar from './ballskar.js';
 import * as exportgatan from './exportgatan.js';
@@ -519,11 +524,13 @@ const DISTRICTS = [
   // T60
   jarnbrottNorth,
   frolundaTorgEast,
+  hospitalRoofs,
   jarnbrottVillas,
   dragspelsgatan,
   tofta,
   // T61
   hogsboWorks,
+  hogsboRoofs,
   ryaDepots,
   // T62
   eklandaWest, // before onnered, which takes every row beyond the map
@@ -556,6 +563,7 @@ const DISTRICTS = [
   brunnehagen,
   slattaDammen,
   slattaDammLast,
+  steppedSchool, tuveNewSchool,
   // T74
   ballskar, selma,
   exportgatanNorth, exportgatan, // the first before the second, which gives the rest there a look
@@ -653,6 +661,7 @@ const DISTRICTS = [
   stensjonFar, // before easternEstates, as kviberg
   easternEstates, // beyond the map, in a list of their own
   gardenHuts, // after all that give one of them a look: only door and roof
+  outbuildingRoofs, // likewise: only roofs, and the look of nine wide garages
   robertshojdTiles, // after easternEstates, whose colours it replaces
   harlanda, harlandaAnnexes,
   kalltorp,
