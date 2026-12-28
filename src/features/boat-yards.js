@@ -1,4 +1,4 @@
-// The boats that stand on land in the western harbours: Hinsholmskilen's big yard and the row along its road, and Fiskebäck.
+// The boats that stand on land in the western harbours: Långedrag's northern yard, Hinsholmskilen's big yard, the row along its road and two boats at the beach, and Fiskebäck.
 // Where each one stands, how long it is and what covers it is read off the aerial photo of April 2025 (pipeline/boat_yards.py).
 // Four models, each an InstancedMesh, which core/perf.js cuts into squares and leaves out far away.
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';

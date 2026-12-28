@@ -51,6 +51,7 @@ import { KARRALUND_GROUND } from '../yards/karralund-grounds.js';
 import { FLATS_GROUND } from '../yards/motorway-flats-gardens.js';
 import { YARD_GROUND } from '../yards/anggarden-yards.js';
 import { DELSJON_GROUND } from '../yards/delsjon-ground.js';
+import { ZOO_CAFE_GROUND } from '../yards/zoo-cafe.js';
 import { PAVILION_GROUND } from '../yards/pavilion-garden.js';
 import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
 import { CARE_GROUND } from '../yards/care-home-court.js';
@@ -97,7 +98,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 47
   ['gravel', [[1250.8, 345], [1281.2, 341.3], [1284, 341], [1284, 352], [1279, 354], [1276.6, 356], [1273, 357], [1272.6, 360], [1271, 359.6], [1266, 359.6], [1262.8, 361], [1260.6, 357.5], [1259.8, 361.8], [1252.5, 362.6], [1251.6, 352]]],
   ...KARRALUND_GROUND,
   ...BRUNNSBO_GROUND,
-  ...DELSJON_GROUND,
+  ...DELSJON_GROUND, ...ZOO_CAFE_GROUND,
   // The painted ball court south of Björkekärr's slabs, after the aerial photo of 2025 (pipeline/painted_court.py), without its butterflies.
   ['teal', [[2636.9, 2545.3], [2638.2, 2544.9], [2636.6, 2554.7], [2634.3, 2554.8]]],
   ['lime', [[2634.3, 2554.8], [2636.6, 2554.7], [2635.9, 2559.1], [2633.7, 2559.1]]],

@@ -24,6 +24,7 @@ import { toltorpYard } from './toltorp-school-yard.js';
 import { johannebergYard } from './johannebergsskolan-yard.js';
 import { toltorpWestPlay } from './toltorp-west-play.js';
 import { olofshojdPlay } from './olofshojd-corner.js';
+import { anggardenPlay } from './anggarden-play.js';
 import { guldhedenPlay, guldhedenYard } from './guldheden-play.js';
 import { krokslattPlay } from './krokslatt-play.js';
 import { fenceRound, fenceBars } from './preschool.js';
@@ -70,7 +71,7 @@ export function* placePlay(ctx, landuse) {
     if (a.c === 'playground' && isPlikta(inside)) { places.push(plikta(ctx)); continue; }
     if (a.c === 'playground' && isHeden(inside)) { places.push(hedenPlay(ctx)); continue; }
     const seed = [Math.round(minx), Math.round(maxz)], kit = KITS.find(([most]) => (a.c === 'playground' ? m2 : m2 / 5) < most)[1];
-    const paint = Math.floor(hash(...seed, 1) * 0.999 * PAINTS.length), turn = longestSide(rings[0]), given = nurseryThings(ctx, inside) ?? kalltorpNursery(ctx, inside) ?? hedenYard(ctx, inside) ?? yardThings(ctx, inside) ?? guldhedenYard(ctx, inside) ?? (known.some((t) => inside(t.x, t.z)) ? [] : null), things = given ?? [];
+    const paint = Math.floor(hash(...seed, 1) * 0.999 * PAINTS.length), turn = longestSide(rings[0]), given = nurseryThings(ctx, inside) ?? kalltorpNursery(ctx, inside) ?? hedenYard(ctx, inside) ?? yardThings(ctx, inside) ?? guldhedenYard(ctx, inside) ?? anggardenPlay(ctx, inside) ?? (known.some((t) => inside(t.x, t.z)) ? [] : null), things = given ?? [];
     const fence = fences.get(a), posts = fence ? fenceBars(fence) : [], soft = (x, z) => !sandy(x, z);
     const brunnsbo = brunnsboThings(ctx, inside);
     if (brunnsbo) things.push(...brunnsbo);

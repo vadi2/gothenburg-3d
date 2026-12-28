@@ -125,6 +125,8 @@ GONE = {(-40068, 37410), (-40083, 37249), (-40070, 37073), (-40039, 36899), (-40
         (-40372, 2243), (-41377, -3873), (-41539, -5286), (-44541, -5933), (-44835, -6769), (-39871, 19929),
         # west of the north-west: a car park, and cars in it that stood as sheds
         (-47601, 22132), (-47897, 20842), (-47811, 20822), (-47719, 20819), (-47907, 22376), (-47608, 20274),
+        # Länsmansgården: the yard of a preschool
+        (-45806, 31825),
         # south-east: caravans and pitches at the camping ground, car parks, the edge of a ball court, a ski jump, benches by the lake, beds
         (39125, -2275), (39080, -2487), (39566, -2864), (40062, -3062), (39185, -3297), (37612, -3553), (37680, -4321), (37991, -4471), (37655, -4492), (37770, -4503), (37803, -4687), (37796, -4708), (37778, -4711),
         (37781, -4771), (37776, -4833), (37684, -4861), (37680, -4937), (37752, -5027), (37817, -5107), (37649, -5102), (37738, -5180), (37646, -5243), (37729, -5253), (37773, -5337), (42394, -9711), (44841, -12165),
@@ -158,8 +160,8 @@ LOW = {(3102, 34517): 30, # a cottage in the hills north of Brunnsbo
        (10945, 25616): 45, (6926, 25986): 45, (6965, 25731): 45,
        # by Tuvevägen: a shell of bare concrete, about one floor
        (-14397, 30036): 30,
-       # Länsmansgården, the west: two parking decks, a slab like the measured ones beside it
-       (-44414, 32994): 30, (-44992, 27906): 30, (-45806, 31825): 112, (-40851, 34967): 24, (-40722, 34927): 24, (-40600, 34879): 24,
+       # Länsmansgården, the west: two parking decks, three rows of garages
+       (-44414, 32994): 30, (-44992, 27906): 30, (-40851, 34967): 24, (-40722, 34927): 24, (-40600, 34879): 24,
        # behind these: a parking deck, four villas
        (2106, 29855): 32, (5352, 29339): 32, (5310, 29307): 42, (6012, 27979): 45, (4554, 30416): 35,
        # the west of Tuve: three villas, and ten sheds and garages by the length of their shadows (2.85 m for a measured shed of 2.2 m)

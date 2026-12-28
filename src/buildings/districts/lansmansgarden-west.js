@@ -2,6 +2,7 @@
 // Outlines and heights come from pipeline/beyond_edge.py. Roofs, their colours, chimneys, balconies and walls in the sun are read off the city's aerial photos of 2019 to 2025 (CC0); walls that no photo shows
 // have the colour of those that do. East of here: biskopsgarden.js. docs/reference/lansmansgarden-west.md.
 import { INDUSTRY, LAMELLA, WOOD } from '../styles.js';
+import { LONG_NORTH, LONG_SOUTH } from './lansmansgarden-roofs.js';
 import { LOOKS as DECKS } from './parking-west.js';
 import { houseAt, nameLooks, settleHouses } from './settle.js';
 
@@ -31,7 +32,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('lansman', [
   ...of(yellow(BROWN), [[-4585, -3122], [-4629, -2985], [-4623, -2885], [-4507, -3352], [-4519, -3086], [-4593, -3024]]),
   ...of(yellow(SLATE), [[-4598, -2926], [-4511, -2994]]),
   [-4623, -3081, yellow(GREY)],
-  ...of(yellow(BROWN, SOUTH), [[-4606, -3181], [-4608, -3152], [-4487, -3277], [-4474, -3229]]),
+  ...of(yellow(BROWN, SOUTH), [[-4608, -3152], [-4487, -3277], [-4474, -3229]]),
   [-4530, -3305, yellow(NIGHT, EAST)], [-4525, -3214, yellow(BROWN, WEST)],
   // Three floors of red-brown brick in the south
   ...of(sage(), [[-4657, -2807], [-4699, -2736], [-4646, -2734], [-4708, -2658], [-4659, -2657], [-4537, -2629], [-4580, -2593], [-4671, -2586]]),
@@ -52,7 +53,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('lansman', [
   ...of(low(['#e4e2da'], '#70767b', { style: WOOD, cap: '#c4c8c8', board: 0.25, rim: 0.12, stack: 0, noPlant: 1 }), [[-4001.5, -3735], [-4003.5, -3719], [-4002.5, -3702], [-4000, -3684]]),
   // Below it by the tram: two towers in steps, and the houses of 2021 along the road
   ...of(high(WHITE, '#59626a', { cap: '#cfd2d0' }), [[-4120, -3354], [-4106, -3308]]),
-  ...of(high(CREAM, '#535c64', { fresh: 1 }), [[-4031, -3332], [-4057, -3273], [-4034, -3249]]),
+  [-4031, -3332, high(CREAM, '#535c64', { fresh: 1, works: LONG_NORTH })], [-4057, -3273, high(CREAM, '#535c64', { fresh: 1, works: LONG_SOUTH })], [-4034, -3249, high(CREAM, '#535c64', { fresh: 1 })],
+  [-3998.6, -3395, high(CREAM, '#a9adad', { fresh: 1 })], ...of(high(CREAM, '#4a5358', { fresh: 1 }), [[-3999.4, -3405.7], [-4008, -3390.8]]), // a tower beside the main road, lower at two corners
   [-4039, -3212, high(WHITE, '#535c64', { fresh: 1 })],
   // The white quarter: brown-grey sheet in the north, pale green-grey in the south
   ...of(SAND, [[-4722, -3162], [-4717, -3149], [-4743, -3130], [-4718, -3128], [-4750, -3117], [-4760, -3110], [-4730, -3101], [-4770, -3100], [-4677, -3097], [-4746, -3091], [-4778, -3089], [-4677, -3084], [-4754, -3081],
