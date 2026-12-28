@@ -13,6 +13,7 @@ import { FLOORS as FLOORS_HISINGEN, HEIGHTS } from '../src/buildings/districts/h
 import { FLOORS as FLOORS_HARASGATAN } from '../src/buildings/districts/harasgatan.js';
 import { FLOORS as FLOORS_KUNGSHOJD } from '../src/buildings/districts/kungshojd.js';
 import { FLOORS as FLOORS_OTTERHALLAN } from '../src/buildings/districts/otterhallan.js';
+import { FLOORS as FLOORS_SOLVADERSBYN } from '../src/buildings/districts/svarte-mosse.js';
 import { FLOORS as FLOORS_MORS_BACKE } from '../src/buildings/districts/mors-backe.js';
 import { FLOORS as FLOORS_GODHEMS_BACKE } from '../src/buildings/districts/godhems-backe.js';
 import { FLOORS as FLOORS_BORGEN } from '../src/buildings/districts/borgen.js';
@@ -140,6 +141,7 @@ check(level.ring.join() === '2,1,8,1,8,3,2,3' && l.nv === 4 && lp.every((v, i) =
 PANELS.push(...BRUNNSBO, ...BRACKE);
 FLOORS.push(...FLOORS_KARRALUND, ...TORP_FLOORS);
 FLOORS.push(...FLOORS_MORS_BACKE); // Mors Backe (T39)
+FLOORS.push(...FLOORS_SOLVADERSBYN); // Solvädersbyn (T59)
 FLOORS.push(...FLOORS_BORGEN); // Borgen (T39)
 FLOORS.push(...FLOORS_MAJNABBE); // Majnabbe's terminal, Paradisgatan (T39)
 FLOORS.push(...FLOORS_HANGMATTAN); // Hoppet, Ankaret and Sågängen (T39)

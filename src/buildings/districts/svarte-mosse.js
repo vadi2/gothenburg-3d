@@ -2,7 +2,7 @@
 // Outlines and eaves come from pipeline/beyond_edge.py. The yards and the rows: two photos in the city's report on Biskopsgården's heritage (2020). Roofs, porches and garages: the city's photo of 2025 (CC0).
 // The water tower among the rows is src/features/landmarks/blue-spider.js. docs/reference/svarte-mosse.md.
 import { BAY, INDUSTRY, LAMELLA, WOOD } from '../styles.js';
-import { boxMiddle, nameLooks, settleHouses } from './settle.js';
+import { boxMiddle, houseAt, nameLooks, settleHouses } from './settle.js';
 import { houseFrame } from '../gables.js';
 import { giveDoors } from './entrances.js';
 import { DOORS } from './svarte-mosse-doors.js';
@@ -42,6 +42,8 @@ const STEPS = [
   [[-4752.1, -1604.9], [[-4747.2, -1603.5], [-4757.1, -1606.3]]],
   [[-4728.4, -1598.6], [[-4723.8, -1597.6], [-4733.1, -1599.7]]],
 ];
+/** The uppermost home of the row at (-4713, -1857.8) is dug into its slope: the roof of its shed, 3 m below its own, says where the floor is. In the game, m. */
+export const FLOORS = [[-4722.7, -1859, 74.2]];
 const PAINTS = ['#e9e8e2', '#e7dfb9', '#e9e8e2', '#dfe6ea', '#e7dfb9'];
 
 // Middle of each house (x east, z south, metres) and its look.
@@ -111,7 +113,11 @@ export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) if (LOOKS[b.look]) b.rs = LOOKS[b.look].roof; // read off the photo
   const small = here.filter((b) => !LOOKS[b.look]?.casements?.attic).map((b) => b.r[0]);
-  for (const b of buildings) if (LOOKS[b.look]?.casements?.attic) giveHomes(b, small);
+  for (const b of buildings) if (LOOKS[b.look]?.casements?.attic) {
+    giveHomes(b, small);
+    const dug = houseAt(FLOORS, b.r[0]);
+    if (dug) { b.floor = dug[2]; b.exact = true; }
+  }
   giveDoors(buildings, DOORS, 'pathDoors'); // the walls they are on have no others
   for (const b of buildings) if (b.pathDoors && LOOKS[b.look]) b.exactDoors = true; // or they would stand up to 1.6 m beside their walks
   return found + sheds + settleTops(buildings);
