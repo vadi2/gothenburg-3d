@@ -17,7 +17,7 @@ const round = (x, n = 1) => +x.toFixed(n);
 function createShares(ctx, renderer) {
   const { device } = renderer.opened;
   const make = () => ({ n: 0, gap: 0, between: 0, features: 0, spare: 0, draw: 0, own: new Float64Array(ctx._took.length) }), quick = make(), slow = make();
-  const { queue } = device, { writeBuffer } = queue, { createBuffer } = device; let sent = 0, made = 0; // bytes, of all that draws
+  const { queue } = device, { writeBuffer } = queue, { createBuffer } = device; let sent = 0, made = 0; // bytes in buffers, of all that draws; textures are not counted
   queue.writeBuffer = (buffer, at, data, from = 0, n = (data.length ?? data.byteLength) - from) => { sent += n * (data.BYTES_PER_ELEMENT ?? 1); writeBuffer.call(queue, buffer, at, data, from, n); };
   device.createBuffer = (d) => { made += d.size; return createBuffer.call(device, d); };
   let was = performance.now(); const trail = window.__game.rays = []; // of each picture, what the rays' trees were like: for who looks from outside for what made one slow

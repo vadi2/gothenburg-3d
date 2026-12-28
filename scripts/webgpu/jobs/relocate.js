@@ -1,5 +1,5 @@
 // A job for the workbench: how often do the rays' buffers move during a ride down Avenyn (the one of &bench)? Moves the bike and goes through the city as the renderer does, but draws nothing:
-// about 3 minutes. Four sets of buffers on the same ride: Standard as it is, Standard with little room at the start, Cinematic, and the level below Standard. Says for each of them in which picture they moved.
+// about 3 minutes. Four sets of buffers on the same ride: Standard as it is, Standard with little room at the start, Cinematic, and the level below Standard. Says for each of them in which picture they moved. The city is that of the workbench: for Cinematic also start it with --quality cinematic.
 const { createRays } = await load('rays/index.js'), { createCasters } = await load('scene/casters.js'), { ctx } = game, { THREE, scene, camera, player, renderer } = ctx, { device } = renderer.opened;
 const WAY = [[545, 825], [482, 742], [383, 614], [319, 531], [225, 410], [200, 375], [170, 338], [137, 274], [124, 204], [106, 147]], WARM = 300;
 const sets = [['standard', 'standard', 1.3e6], ['little room', 'standard', 1.3e6, 131072], ['cinematic', 'high', 5e6], ['low', 'low', 5e5]].map(([name, level, most, room]) => {

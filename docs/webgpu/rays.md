@@ -42,7 +42,7 @@ Avenyn, what the game shows within 250 m and 700 m of the camera:
 | built and uploaded, 3 workers / page alone | 1.1 s / 3.4 s | 2.3 s / 6.8 s |
 | nodes per triangle; triangles + nodes per triangle | 0.138; 55 bytes | 0.139; 55 bytes |
 
-- Instances: fixed 16 MB (65,536; the still ones twice, to swap them whole). Triangles and nodes get their room at the start (`LEVELS.room`, `NODES`): with those 16 MB about 110 MB in Standard, 136 in Cinematic. They grow by about a quarter only if that is not enough.
+- Instances: fixed 16 MB (65,536; the still ones twice, to swap them whole). Triangles and nodes get their room at the start (`LEVELS.room`, `NODES`): with those 16 MB about 111 MB in Standard, 136 in Cinematic, 70 in the level below Standard; the list of meshes has 16,384 places (0.5 MB). They grow by about a quarter only if that is not enough.
 - Memory here without `pick`: under 3 MB plus kept small meshes. With `pick: true`: as much again as the card's triangles and nodes.
 - 60,000 still and 500 moving: `setInstances` 0.8 ms (median, 95th of 100: 1.1) with `still`, 3 ms without; the still tree 140 ms in its worker.
 

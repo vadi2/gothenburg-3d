@@ -100,7 +100,7 @@ export function createRays(device, opts = {}) {
   const room = opts.room ?? level.room, triRoom = new Room(Math.min(triMost, room)), nodeRoom = new Room(Math.min(nodeMost, Math.ceil(room * NODES)));
   let relocated = 0;
   let triBuffer = create('triangles', triRoom.size * TRI), nodeBuffer = create('nodes', nodeRoom.size * NODE);
-  let table = new Uint32Array(4 + 8 * 1024), tableBuffer = create('meshes', table.byteLength), tableFrom = 0, tableTo = table.length; // [from, to): words to write
+  let table = new Uint32Array(4 + 8 * 16384), tableBuffer = create('meshes', table.byteLength), tableFrom = 0, tableTo = table.length; // [from, to): words to write
 
   // Instances: what the caller gave last, and the trees over it. The still tree has two places on the card, so that a new one can arrive over several pictures.
   const instanceBuffer = create('instances', (2 * maxInstances + maxMoving) * INSTANCE), topBuffer = create('top', (2 * topNodes + movingNodes) * NODE);
@@ -371,7 +371,7 @@ export function createRays(device, opts = {}) {
     }
     // While meshes are still arriving, not again at once for each of them.
     if (stillDirty && !stillJob && !stillUpload && (performance.now() - stillStarted > 250 || ![...meshes.values()].some((m) => m.next))) startStill();
-    if (tableBuffer.size < table.byteLength) { tableBuffer.destroy(); tableBuffer = create('meshes', table.byteLength); group = null; tableFrom = 0; tableTo = table.length; }
+    if (tableBuffer.size < table.byteLength) { tableBuffer.destroy(); tableBuffer = create('meshes', table.byteLength); group = null; tableFrom = 0; tableTo = table.length; relocated++; }
     if (tableTo > tableFrom) { device.queue.writeBuffer(tableBuffer, tableFrom * 4, table, tableFrom, tableTo - tableFrom); tableFrom = Infinity; tableTo = 0; }
   }
 
@@ -387,7 +387,7 @@ export function createRays(device, opts = {}) {
     wgsl: ({ group: g }) => text.replaceAll('RAYS_GROUP', String(g)).replace('RAYS_STEPS;', `${steps}u;`),
     /** Something is still on its way: keep calling update(). */
     get busy() { return !dead && ([...meshes.values()].some((m) => m.next) || stillDirty || !!stillJob || !!stillUpload || movingDirty || movingNew); },
-    /** For the speed test, in every picture: { moving: things, age: how often their tree has been fitted since it was made, surface: half of that of all its nodes, in m2, still: things, number: how many trees of them there have been, triangles: room taken, sending: is a new tree of them under way, relocated: how often the triangles or the nodes have gone to a new buffer } */
+    /** For the speed test, in every picture: { moving: things, age: how often their tree has been fitted since it was made, surface: half of that of all its nodes, in m2, still: things, number: how many trees of them there have been, triangles: room taken, sending: is a new tree of them under way, relocated: how often the triangles, the nodes or the list of meshes have gone to a new buffer } */
     get now() {
       const { count: moving = 0, age = 0, surface = 0 } = movingTree ?? {};
       return { moving, age, surface: Math.round(surface), still: still?.count ?? 0, number: stillNumber, triangles: triRoom.used, sending: !!stillJob || !!stillUpload, relocated };
