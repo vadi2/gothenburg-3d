@@ -11,7 +11,7 @@ const alongSide = (p, q, r, deep = 1) => {
   const inwards = ([x, z]) => [x + (r[0] - q[0]) * deep, z + (r[1] - q[1]) * deep];
   return { at: [...p, ...q, ...inwards(q), ...inwards(p)], skin: 'steel', walls: 0.25 };
 };
-const NEW = { style: LAMELLA, walls: ['#e6e4de'], fresh: 1, plain: 1, roof: 'flat', deck: ['#75503f'], planted: 1, cap: '#8f979b', noPlant: 1 };
+const NEW = { style: LAMELLA, walls: ['#e6e4de'], fresh: 1, plain: 1, roof: 'flat', deck: ['#54362c'], planted: 1, cap: '#8f979b', noPlant: 1 };
 const NEW_HOUSES = [ // x, z, which way the balconies look, and where the sheet lies
   [6278.65, -1520.15, SOUTH, [[[6259.7, -1505.7], [6302.3, -1523.1], [6297.6, -1534.6], 0.36]]],
   [6316.15, -1521.7, WEST, [[[6314, -1517.6], [6307.8, -1540.5], [6316.6, -1542.8], 0.42], [[6313.7, -1500.6], [6309.4, -1516.3], [6319.6, -1519.1], 0.4]]],

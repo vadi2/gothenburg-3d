@@ -1,18 +1,13 @@
-// Single places between Björkekärr, Östra sjukhuset and Delsjön that the map and the city's kerbs lack, x 5095 to 5365 (T67): a school's lawns and bays, two car parks, a playground, a riding ring, a farmyard.
-// Traced on the city's aerial photo of 2025 (CC0), Helenedal on that of 2021, metres, x east and z south, to about half a metre. Which way a car looks is a guess. The rail across the ring: ../riding-pens.js.
+// Single places between Björkekärr, Östra sjukhuset and Delsjön that the map and the city's kerbs lack, x 5095 to 5365 (T67): a school's drive and bays, two car parks, a playground, a riding ring, a farmyard.
+// Traced on the city's aerial photo of 2025 (CC0), Helenedal on that of 2021, metres, x east and z south, to about half a metre. Which way a car looks is a guess. The rail across the ring: ../riding-pens.js; the school's lawns: ../school-lawns.js.
 import { oval } from '../oval.js';
 
-const ASPHALT = '#77787a', GRAVEL = '#8f8a82', LAWN = '#66713f', SAND = '#b3a184', WORN = '#a2947a', SLABS = '#a59c90', CONCRETE = '#a19d94', ORANGE = '#b3822f';
-const SCHOOL = [ // its lawns: along the eastern side up to the walk, and the strip before the southern one
-  [[5155.5, -1304], [5168.5, -1304], [5170, -1294], [5172.5, -1282], [5175, -1274], [5170, -1263], [5168, -1261.5], [5160.5, -1269], [5155.3, -1269]],
-  [[5122, -1269.6], [5143.4, -1269.6], [5143.4, -1267.2], [5122, -1267.2]],
-];
+const ASPHALT = '#6b6764', GRAVEL = '#7a766f', SAND = '#9d8d73', WORN = '#8f8268', SLABS = '#8d857a', CONCRETE = '#86837c', ORANGE = '#96691f';
 const RING = [[5349, 361], [5353, 360.4], [5359, 361.6], [5362, 365], [5361.8, 369], [5357, 388], [5353.6, 398], [5350, 399.8], [5345, 399.4], [5341.8, 396], [5341, 389], [5343, 380]];
 const PITCH = oval(5223.2, -350.3, 5.8); // of sand, with the swings
 
 export const COURTS = [
-  ...SCHOOL.map((ring) => [LAWN, ring]),
-  [ASPHALT, [[5122, -1267.2], [5161, -1267.2], [5161, -1259.5], [5122, -1259.5]]],
+  [ASPHALT, [[5107, -1299], [5116.5, -1299], [5118.4, -1270], [5122, -1267.2], [5161, -1267.2], [5168, -1261.5], [5170, -1256], [5130, -1255.4], [5121, -1257.5], [5108, -1266.5], [5100, -1275.5], [5106.5, -1282]]],
   // West of the villas on the hill north of the hospital
   [ASPHALT, [[5125.4, -1870], [5125.8, -1859], [5131, -1850.5], [5131.5, -1847], [5140, -1846.4], [5145.5, -1848.8], [5147, -1853], [5147, -1876.4], [5125.4, -1876.4]]],
   // In the wood by the road

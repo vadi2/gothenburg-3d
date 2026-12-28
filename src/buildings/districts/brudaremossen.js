@@ -25,7 +25,7 @@ export const LOOKS = {
   brudShed: { style: WOOD, walls: ['#6b2f25'], plain: 1, roof: 'gabled', sheet: '#8d9ba4', pitch: 0.15, eaves: 0.3, stack: 0 },
   brudBarn: barn,
   brudBarnRed: { ...barn, tiles: 0, sheet: '#a4483c', pitch: 0.3 },
-  brudWorks: { ...hall, roof: 'flat', felt: '#5b6367', cap: '#4e5659', noPlant: 1, works: [[5220, 3814.5], [5221.5, 3817], [5223, 3819.5], [5210, 3820], [5211.3, 3823]].map(roofLight) }, // one low slope of dark sheet
+  brudWorks: { ...hall, roof: 'flat', felt: '#6c7376', cap: '#4e5659', noPlant: 1, works: [[5220, 3814.5], [5221.5, 3817], [5223, 3819.5], [5210, 3820], [5211.3, 3823]].map(roofLight) }, // one low slope of dark sheet
   brudRiding: riding('#bcc0c4'), // pale sheet, and at its western end an older or newer part under dark
   brudRidingWest: riding('#5c6669'),
   brudRidingPorch: { ...riding('#7f8a8f'), roof: 'flat', felt: '#7f8a8f', cap: '#6d777b', noPlant: 1, shut: 1 },

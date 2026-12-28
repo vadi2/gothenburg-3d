@@ -29,7 +29,7 @@ export const LOOKS = {
   savedalenSchoolHall: { style: MODERN, walls: ['#b98d5c'], brick: 1, plain: 1, roof: 'flat', felt: '#c3cad0', cap: '#d5d8da', noPlant: 1 },
   savedalenNewSchool: { style: MODERN, walls: ['#9a8f80'], fresh: 1, plain: 1, roof: 'gabled', sheet: '#76838b', pitch: 0.2, eaves: 0.4, stack: 0 },
   savedalenSportsHall: { style: MODERN, walls: ['#9b5a43'], brick: 1, plain: 1, hall: 1, roof: 'flat', felt: '#7c8488', cap: '#6d7478', noPlant: 1, // a vault over the hall, its rise a guess, and flat roofs beside it
-    works: barrel([[6022.4, -2378.8], [6025.2, -2336.5]], [[6049.3, -2377.2], [6051.3, -2338.5]], 2.6, 'zinc') },
+    works: barrel([[6022.4, -2378.8], [6025.2, -2336.5]], [[6049.3, -2377.2], [6051.3, -2338.5]], 2.6, 'ash') },
   savedalenEdgeSchool: { style: MODERN, walls: ['#b98d5c'], brick: 1, plain: 1, roof: 'flat', felt: '#4d5356', cap: '#6d7478', noPlant: 1 }, // Oxledsskolan, what of it lies on the ground of the game; its walls are a guess
   savedalenNursery: { style: WOOD, walls: ['#8c3a2c'], plain: 1, roof: 'gabled', pitch: 0.3, eaves: 0.6, stack: 0 },
   savedalenFlats: { style: LAMELLA, walls: ['#c9a676'], brick: 1, roof: 'gabled', tiles: 1, pitch: 0.38, eaves: 0.5, stack: 0, grounded: 1, balcony: { cols: ['#e4e2da'], every: 2, from: 0, to: [-0.29, 0.96] } },
