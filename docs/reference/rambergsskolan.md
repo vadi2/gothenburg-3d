@@ -30,3 +30,17 @@ Built since 28 December 2026: `src/features/landmarks/ramberg-yard.js` (what sta
 - Beyond the lane, in the park: a standing stone, about 2 m, in a row of boulders.
 
 **Guesses**: the height of the ball court's posts and net; the backs of hut and shed; what is played on the climbing frame in the east, which only the aerial shows; the greenery in the beds (the photographs are from winter).
+
+## The pond in Keillers park
+
+Built since 28 December 2026: `src/features/keillers-pond.js` (rim, reeds, bins, bushes), `src/yards/keillers-pond-ground.js` (outline, gravel), `pipeline/keillers_pond.py` (outline, birches, a bench). The outline and the places are off the aerial photo of 2025.
+*Before*: water level with the lawn in the map's rough outline, straight walls round it from the city's survey, green reeds along the shore, grey paths.
+
+- About 58 x 32 m, narrow in the middle. The water lies about half a metre below the lawn, still and nearly black: it mirrors the trees.
+- The rim is of granite boulders, 0.6 to 1 m long, moss on top. Along the gravel in the north-west flat ones, level with it, a single row; at the tongue of lawn north of it a wall of rough ones; on the far side a low, dark, mossy wall that stands a hand above the lawn.
+- A bed of dry straw-yellow reeds, about 1 m high, in the western end, dead leaves and mud round it.
+- The paths are of red-brown to purple gravel (#7c5f5a in shade), 2.5 m wide, and widest at the north-western corner, where they meet. A drain with bars in it, near the stones.
+- Lamps: grey-green poles with a yellowish globe. Benches: light slats on ornate dark iron. Bins: round, black, with a sloping lid and a slot.
+- Tall birches with hanging twigs on the lawns by the water, oaks in the west, beeches up the hill. Rhododendrons, over 2 m, by the lane; a red-twigged bush south-west of the pond.
+
+**Guesses**: the depth of the water below the lawn (0.5 m); the wall in the south and east, seen only from afar and from the air; what the two round pale things in the water by the eastern wall are (here lids of concrete); which of the trees farther off are birches; the reeds stay dry in the game's season, as in the photographs.
