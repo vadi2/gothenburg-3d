@@ -6,12 +6,12 @@ import { east, pane, rowHome } from './utbynas.js';
 
 const AREA = [4995, -5175, 6030, -4600], LOOKS = {}, WHITE = '#e9e7df'; // x0, z0, x1, z1, m
 
-/** The twelve long rows of 1965 and after: one low storey under grey sheet, a lane with the doors in the east, a walled garden in the west. The bricks and boards are a guess. */
+/** The twelve long rows of 1965 and after: one low storey under grey sheet that runs on from home to home, a lane with the doors in the east, a walled garden in the west. The bricks and boards are a guess. */
 const BRICKS = ['#d9d3c4', '#c9b796', '#d3c9b2'];
 BRICKS.forEach((wall, i) => { LOOKS[`bergsjonLane${i}`] = rowHome(0, 7.1, wall,
   [{ door: '#5b4a3c', u: 0.8, w: 0.95, glass: 1 }, { porch: '#e2e0d8', u: 0.5, w: 1.9, y: 2.45, deep: 0.9 }, { board: '#6b5a4b', u: 2, w: 1.1, y: [0.2, 2.6] }, pane(2, 3.4, 1.2, [1.1, 2.2]), pane(2, 5.2, 1.2, [1.1, 2.2])],
   [{ door: WHITE, u: 0.8, w: 0.95, glass: 1 }, pane(3, 1.9, 2.4, [0.5, 2.3]), { board: '#6b5a4b', u: 4.4, w: 0.5, y: [0.2, 2.6] }, pane(2, 5, 1.6, [0.9, 2.2])],
-  { brick: 1, roof: 'flat', felt: '#5b6970', cap: '#e4e2da', noPlant: 1, ridge: undefined }); });
+  { brick: 1, roof: 'flat', felt: '#5b6970', noPlant: 1, ridge: undefined }); });
 
 /**
  * The small houses of two, three and four homes round their yards on the hill: orange or brown tiles between white fire walls. `to`: where the doors look, degrees from east over north.
@@ -32,8 +32,10 @@ const { LOOKS: OWN, named: HOUSES } = nameLooks('bergsjonSlab', [
 ]);
 /** The school south of the schoolyard: a flat white house whose lower wing has two storeys, and a brick one under gables. Their shadows on the photo of 2025 give the heights and slopes; what the walls are is a guess. */
 const flat = { style: LAMELLA, walls: ['#dcd8cc'], roof: 'flat', felt: '#5d6a73', cap: '#c9c9c4', noPlant: 1, stack: 0 };
+/** The west wing: rows of solar panels on two levels. Each: from x, z to x, z along its middle, and how wide. */
+const west = { ...flat, felt: '#6f8592', solar: { at: [[5961.7, -4929.2, 5961.7, -4925.5, 2.8], [5961.3, -4925.5, 5962.4, -4907.8, 3.8], [5962.9, -4906, 5963.4, -4887.8, 2.9], [5967.4, -4925.8, 5967.9, -4908.2, 4.4], [5968.1, -4907.2, 5968.7, -4890.7, 4.5]] } };
 const gabled = { style: LAMELLA, walls: ['#9c5a43'], brick: 1, roof: 'gabled', pitch: 0.6, tiles: 1, felt: '#565d63', stack: 0, lights: 0 };
-const { LOOKS: SCHOOL, named: WINGS } = nameLooks('bergsjonSchool', [[5959.9, -4862.3, flat], [5974.5, -4851.4, flat], [5958.1, -4799.4, gabled], [5961.1, -4777.9, gabled], [5974.1, -4788.9, gabled], [5977.9, -4801.5, gabled]]);
+const { LOOKS: SCHOOL, named: WINGS } = nameLooks('bergsjonSchool', [[5965.8, -4905.8, west], [5959.9, -4862.3, flat], [5974.5, -4851.4, flat], [5958.1, -4799.4, gabled], [5961.1, -4777.9, gabled], [5974.1, -4788.9, gabled], [5977.9, -4801.5, gabled]]);
 HOUSES.push(...WINGS);
 /** Their ground floors, m above the sea: x, z of the middle of the wing. */
 export const FLOORS = [[5959.9, -4862.3, 93.9], [5974.5, -4851.4, 91.3], [5958.1, -4799.4, 92.6], [5961.1, -4777.9, 91.2], [5974.1, -4788.9, 91.2], [5977.9, -4801.5, 91.2]];
