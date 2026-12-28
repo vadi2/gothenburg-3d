@@ -4,7 +4,7 @@ import { playPlaces } from './kalltorp-play.js';
 
 export const OVER_WAYS = 1.6; // dm above the ground: covers the map's drives and footpaths too, which lie 9 to 13 cm up
 const over = (surface, ...ring) => [surface, ring, null, OVER_WAYS];
-// Round the tree in the preschool's yard, inside eight timbers.
+// The round plot in the preschool's yard, inside eight timbers. In the photo a tree stands in it, at (-3397.5, 3396.5), which the city's trees do not have.
 const EIGHT = Array.from({ length: 8 }, (_, i) => { const a = ((i + 0.5) * Math.PI) / 4; return [-3396.9 + 4.7 * Math.cos(a), 3396.6 + 4.7 * Math.sin(a)]; });
 const PIT = [[-3406.6, 3394.4], [-3401.5, 3394.4], [-3401.5, 3401.2], [-3406.6, 3401.2]];
 
@@ -13,7 +13,7 @@ export const GRIMMERED_GROUND = [
   // The mosque: one floor from the cars in the west to the porch and along the slanting wing, with the way in from the street.
   over('redgravel', [-3185.8, 3421.6], [-3181, 3421], [-3158, 3420.4], [-3141, 3418.5], [-3121.5, 3416.5], [-3112.6, 3426.2], [-3117, 3426], [-3123, 3425.4], [-3136, 3433.8], [-3141.6, 3436.8], [-3141, 3440.4], [-3148.4, 3441.6], [-3149.6, 3439.2],
     [-3155.5, 3441.6], [-3163.5, 3446], [-3174, 3452.3], [-3179.4, 3457.2], [-3183, 3450.6], [-3185.8, 3443.6]),
-  over('mud', [-3160.2, 3420], [-3159, 3422.8], [-3157.2, 3424.8], [-3153.8, 3426], [-3142, 3425.4], [-3141.4, 3424], [-3141.4, 3420]), // beds
+  over('mud', [-3160.2, 3420], [-3159, 3422.8], [-3157.2, 3424.8], [-3153.8, 3426], [-3142, 3425.4], [-3141.4, 3424], [-3141.4, 3420]), // beds, not planted yet
   over('mud', [-3138.4, 3422.4], [-3136, 3422.6], [-3134.6, 3424.6], [-3134.8, 3426.6], [-3136.6, 3427.4], [-3138.6, 3426.2]),
   over('asphalt', [-3155.6, 3410.4], [-3154.6, 3406], [-3146.4, 3398], [-3146.4, 3392.8], [-3141.2, 3392.8], [-3141.2, 3410.4]), // behind the low wing
   over('greygravel', [-3112.6, 3426.4], [-3103.6, 3418.4], [-3106.8, 3413.6], [-3102.4, 3410.6], [-3096, 3411.4], [-3094.4, 3416.4], [-3102.6, 3421.6], [-3109.4, 3427]), // to the minaret
