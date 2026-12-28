@@ -463,10 +463,9 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-4578, 3727) 75 m long: in the game the street stops at about -4601,3697; lawn between the villas beyond; in the photo it goes on in a curve down to the next street at about -4555,3755.
 - (5428, 3932) 50 x 50 m: in the game a plain T-junction of 6 m roads with a thin arc of path round a lawn; in the photo a wide junction with a drop-shaped island, a turning lane and a half-round gravel lay-by 25 m wide.
 
-## T52: its houses and yards, more than fit in docs/found (14)
+## T52: its houses and yards, more than fit in docs/found (12)
 - (-5315, -4785) 18 x 10 m: in the game an empty pink yard with one tree; in the photo a grey flat hall at its west side and some 12 cars.
 - (-5880, -3720) 200 x 60 m: in the game one bare brown yard with some 20 loose little trees; in the photo a fenced street with lane lines and six zebra crossings runs through it, and hedges frame the two car parks.
-- (-4590, -3196) 60 x 55 m: in the game the preschool yard is lawn and one sand strip; in the photo it is mostly asphalt and gravel, with a tarmac apron 30 x 15 m and a second pitch.
 - (-4085, -3185) 75 x 40 m: in the game one bent slab with a flat roof; in the photo houses with dark mansard roofs, gables and stepped terraces round a paved yard.
 - (-4045, -3290) 2 x 70 x 16 m: in the game two long boxes with one straight flat roof; in the photo a row of eight set-back houses with grey roof terraces stepping up and down, timber decks between them.
 - (-6534, -2437) 24 x 8 m: in the game the factory roof is closed; in the photo a deep light well, and two more like it further east at about -6461 and -6389.
@@ -477,7 +476,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-4402, -2908) 27 x 32 m: in the game the lower part of the shopping hall has the same white roof as the hall; in the photo it is dark grey, with a glass joint, and the white hall carries rows of solar panels (about 300 m2).
 - (-6400, -2350) 90 x 80 m: in the game the ground between office and factory is blotchy gravel and grass; in the photo a paved forecourt with streets and crossings.
 - (-6391, -2366) 19 x 15 m: in the game nothing but gravel; in the photo a low building with a red-brown roof south-west of the works entrance.
-- (-6427, -893) 30 x 11 m: in the game missing; in the photo a grey row of offices or workshops with a small annex at its north-east corner.
 
 ## T54: its houses and yards, more than fit in docs/found (28)
 - (3588, -5086) 38 x 62 m: in the game the preschool roof is bright turquoise with ragged pale patches; in the photo evenly dark green.

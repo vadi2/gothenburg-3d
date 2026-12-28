@@ -1,6 +1,6 @@
 // The open car parks of Guldheden and Medicinareberget: decks of concrete with painted bays and parked cars on the roof.
-// Measured on the city's base map: outlines and the top edge of each. Read off its photo of 2025: the rows of bays, the solar cells, the lawn on one
-// deck, the ramp cut into another, stair houses. Guessed: the fronts (bands of concrete with open strips between), floors every 2.9 m, how high the
+// Measured on the city's base map: outlines and the top edge of each. Read off its photo of 2025: the rows of bays, the solar cells, the ramp
+// cut into one deck, stair houses. Guessed: the fronts (bands of concrete with open strips between), floors every 2.9 m, how high the
 // solar roof stands. docs/reference/medicinareberget.md
 // Frame of each: x along its first side, z along the next one to the right of it, y = 0 near the ground at the corner between them.
 import { paint } from '../../core/landmark-kit.js';
@@ -11,7 +11,7 @@ import { car } from './kville-car-park.js';
 
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0], DOWN = [0, -1, 0];
 const CONCRETE = paint('#aaa8a0', 'step'), VOID = flat('#292a29'), CEIL = flat('#5b5a55'), LAMP = paint('#e2dfd1', 'paneLit'), WHITE = flat('#dfe0dc'), POST = flat('#7d8486');
-const PALE = paint('#8f8b82', 'step'), DARK = paint('#64635f', 'step'), LAWN = flat('#6f7f42'), CELLS = flat('#2b3440'), GAP = flat('#a9b0b3'), HUT = flat('#8d9699');
+const PALE = paint('#8f8b82', 'step'), DARK = paint('#64635f', 'step'), CELLS = flat('#2b3440'), GAP = flat('#a9b0b3'), HUT = flat('#8d9699');
 const FLOOR = 2.9, PARAPET = 0.95, IN = 5.5; // m between floors, from the deck to its edge, one sees in
 
 function side(p, f, e, top, i, edge) {
@@ -33,9 +33,9 @@ function side(p, f, e, top, i, edge) {
 
 /**
  * `size` [along x, along z], `sea`: how high its edge is above the sea, `foot`: the same for y = 0, both in m; `open`: sides without a wall round the deck, where it meets the hill (0 = -z, 1 = +x, 2 = +z, 3 = -x). `rows`: bays [across, from, to, share that is taken, 'x' if the row runs along x], `floor` = the deck's
- * colour, `huts` [x0, x1, z0, z1, height above the edge], `ends` the same for parts beside the deck, from the ground up, `solar` / `lawn` / `ramp` = [x0, x1, z0, z1], `lamps` = [x, z] of lamp posts.
+ * colour, `huts` [x0, x1, z0, z1, height above the edge], `ends` the same for parts beside the deck, from the ground up, `solar` / `ramp` = [x0, x1, z0, z1], `lamps` = [x, z] of lamp posts.
  */
-const deck = ({ size: [W, L], sea, foot, open = [], rows = [], floor = PALE, huts = [], ends = [], solar, lawn, ramp, lamps = [] }) => (p, f) => {
+const deck = ({ size: [W, L], sea, foot, open = [], rows = [], floor = PALE, huts = [], ends = [], solar, ramp, lamps = [] }) => (p, f) => {
   const ring = rect(0, W, 0, L), top = sea - foot, roof = top - PARAPET, y = roof + 0.015;
   edges(ring).forEach((e, i) => side(p, f, e, top, i, open.includes(i) ? 0 : PARAPET));
   p.prism(p.grow(ring, -0.2), roof - 0.3, roof, CEIL, floor);
@@ -47,7 +47,6 @@ const deck = ({ size: [W, L], sea, foot, open = [], rows = [], floor = PALE, hut
   }
   for (const [x0, x1, z0, z1, h] of huts) p.block(x0, x1, roof, top + h, z0, z1, HUT);
   for (const [x0, x1, z0, z1, h] of ends) p.block(x0, x1, Math.min(p.ground(x0, z0), p.ground(x1, z1), p.ground(x0, z1), p.ground(x1, z0)) - 0.8, top + h, z0, z1, h ? HUT : CONCRETE);
-  if (lawn) { p.block(lawn[0], lawn[1], roof, roof + 0.35, lawn[2], lawn[3], CONCRETE); flatAt(LAWN, lawn.map((v, i) => v + (i % 2 ? -0.2 : 0.2)), roof + 0.36); }
   if (ramp) { // cut into the deck: dark below, with a wall on both sides
     flatAt(VOID, ramp, y);
     for (const x of ramp.slice(0, 2)) p.block(x - 0.12, x + 0.12, roof, roof + 0.9, ramp[2], ramp[3], CONCRETE);
@@ -76,9 +75,9 @@ export default [
   at('Car park, Ehrenströmsgatan', [64, 3107], [24.1, 3086.3], [46.9, 3065.8], {
     long: 84.2, sea: 64.7, foot: 54.1, huts: [[22.6, 26.4, 0.2, 3.2, 1.8]], rows: [[2.7, 6, 80, 0.05], [12.9, 9, 76, 0.08], [17.8, 9, 76, 0.04], [28, 6, 80, 0.06]], lamps: [[15.3, 18], [15.3, 42], [15.3, 66]],
   }),
-  // 1.8 m above the edge on the map: the game's hill is higher than the real one here and would come up through the deck. To the south it lies level with the hill.
-  at('Car park, Doktor Lindhs gata', [79, 2807], [52.9, 2795.5], [96.2, 2785], {
-    long: 35.3, sea: 79.1, foot: 70.5, open: [2], lawn: [6.5, 11.5, 1.5, 28], rows: [[3.4, 14, 42, 0.5, 'x'], [14.5, 28, 42, 0.5, 'x'], [19.4, 24, 42, 0.45, 'x'], [31.8, 24, 42, 0.4, 'x'], [15.2, 7, 32, 0.4]], lamps: [[22, 17]],
+  // 1.8 m above the edge on the map: the game's hill is higher than the real one here and would come up through the deck. To the south and west it lies level with the hill; there grass goes on to the house.
+  at('Car park, Doktor Lindhs gata', [84, 2806], [64.4, 2792.7], [96.2, 2785], {
+    long: 35.3, sea: 79.1, foot: 70.5, open: [2, 3], rows: [[3.4, 2.2, 30.2, 0.5, 'x'], [14.5, 16.2, 30.2, 0.5, 'x'], [19.4, 12.2, 30.2, 0.45, 'x'], [31.8, 12.2, 30.2, 0.4, 'x'], [3.4, 7, 32, 0.4]], lamps: [[10.2, 17]],
   }),
   at('Car park, Doktor Allards gata', [551, 3097], [536.2, 3095.7], [548.4, 3083.3], { long: 24.2, sea: 95.6, foot: 92.3, rows: [[2.9, 1, 14, 0.5], [14.4, 1, 22, 0.55]] }),
 ];
