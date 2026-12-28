@@ -22,8 +22,9 @@ import far_layers
 
 DISTRICTS = ["Landala Egnahem", "Kålltorp"]
 PLACES = {"Kålltorp to Utby": (3759, -2538, 5000, -270),
-          "Allotments by Delsjövägen": (3940, 985, 4330, 1285)}  # x0, z0, x1, z1, m
-COTTAGES = {"Allotments by Delsjövägen": [(4088, 1170, 4097, 1179), (4099, 1163, 4117, 1180), (4099, 1191, 4109, 1200)]}  # places whose homes are the cottages of allotments, and the beds there that all share: no bush, x0, z0, x1, z1, m
+          "Allotments by Delsjövägen": (3940, 985, 4330, 1285),
+          "Allotments by Östra sjukhuset": (4540, -1815, 4795, -1490)}  # x0, z0, x1, z1, m
+COTTAGES = {"Allotments by Delsjövägen": [(4088, 1170, 4097, 1179), (4099, 1163, 4117, 1180), (4099, 1191, 4109, 1200)], "Allotments by Östra sjukhuset": []}  # places whose homes are the cottages of allotments, and the beds there that all share: no bush, x0, z0, x1, z1, m
 PLOT = 14                    # m from the walls of a villa: its garden
 GREEN, LIGHT, ROUGH = 0.02, 0.8, 0.24  # a lawn: greener, lighter (as a share of the middle of the photo) and smoother than this
 PALE = 1.15                  # as light as this: paving, gravel, a terrace
@@ -60,7 +61,7 @@ def main(raw="data-raw", out="public/data", *names):
     outline = lambda name: shapely.Polygon(np.reshape([int(v) for v in outlines[name].split(",")], (-1, 2)) * [1, -1])
     lands = [(name, outline(name) - shapely.union_all(list(boxes.values())).buffer(0.1, join_style="mitre"), houses, ways) for name in DISTRICTS]  # what lies in both, or on the line, is the box's
     beyond = ways + [w.buffer(EDGE) for w in ribbons(out)]
-    lands += [(name, box, homes, beyond) for name, box in boxes.items()]
+    lands += [(name, box - shapely.union_all([b for n, b in boxes.items() if n != name and box.contains(b)]).buffer(0.1, join_style="mitre"), homes, beyond) for name, box in boxes.items()]  # a place inside another is a place of its own
     assert set(names) <= {name for name, *_ in lands}, names
     lands = [land for land in lands if not names or land[0] in names]
     bushes = []
