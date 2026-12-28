@@ -2,7 +2,7 @@
 // Place, radius and height of every tank are the city's survey (pipeline/far_tanks.py); pipes, walls and filling places are traced on its aerial photo of 2025 (CC0): docs/reference/rya.md. The houses are in src/buildings/districts/rya-depots.js, the ground in src/yards/far/rya-depots.js.
 import { paint } from '../core/landmark-kit.js';
 import { NOTHING, dice, frame, rectOf } from '../landmarks/plants.js';
-import { TANKS } from '../landmarks/tanks/rya-depots.js';
+import { TANKS as SURVEYED } from '../landmarks/tanks/rya-depots.js';
 import { beam, lattice, worksBeyond } from '../landmarks/works-beyond.js';
 import { strip } from './savenas-heat.js';
 
@@ -21,9 +21,9 @@ const HIGH = [
   rack(5, [[-5711, 1190], [-5710, 1350], [-5660, 1366], [-5600, 1387], [-5536, 1407], [-5498, 1412], [-5470, 1424], [-5446, 1441], [-5360, 1462], [-5305, 1478]]),
   rack(6, [[-5691, 1201.5], [-5684, 1201.3]]), over(6, [-5684, 1201.3], [-5657, 1200.6]), rack(6, [[-5657, 1200.6], [-5600, 1199], [-5500, 1195.5]]), rack(5, [[-5517, 1080], [-5504, 1080.5], [-5502, 1130], [-5499, 1191]]),
   over(6, [-5303, 1471], [-5281, 1469.4]), rack(6, [[-5281, 1469.4], [-5190, 1464], [-5110, 1452], [-5060, 1451], [-5016, 1445]]),
-  // Down to the river on both sides of the street, along the big street, and along the quay
-  rack(5, [[-5501, 1416], [-5512, 1450], [-5529, 1495], [-5543, 1540], [-5562, 1575], [-5580, 1606], [-5600, 1640], [-5594, 1672]]), rack(5, [[-5448, 1447], [-5502, 1489], [-5512, 1525], [-5531, 1558], [-5551, 1600], [-5562, 1627], [-5578, 1655], [-5588, 1684]]),
-  rack(8, [[-5303, 1482], [-5311, 1545], [-5318, 1620], [-5324, 1700], [-5329, 1742]]), rack(6, [[-5584, 1688, 5], [-5572, 1692, 5], [-5500, 1718, 5], [-5440, 1742, 5], [-5365, 1772, 5]]), rack(4, [[-5300, 1748, 5], [-5250, 1768, 5], [-5204, 1786, 5]]),
+  // Down to the river on both sides of the street, to the pipes of the mole in rya-quay.js, along the big street, and along the quay
+  rack(5, [[-5501, 1416], [-5512, 1450], [-5529, 1495], [-5543, 1540], [-5562, 1575], [-5580, 1606], [-5600, 1640], [-5594, 1672], [-5594.5, 1684], [-5598.5, 1697.8, 0.6]]), rack(5, [[-5448, 1447], [-5502, 1489], [-5512, 1525], [-5531, 1558], [-5551, 1600], [-5562, 1627], [-5578, 1655], [-5588, 1682], [-5594.8, 1697.8, 0.6]]),
+  rack(8, [[-5303, 1482], [-5311, 1545], [-5318, 1620], [-5324, 1700], [-5329, 1742]]), rack(6, [[-5591, 1696, 0.6], [-5584, 1688, 5], [-5572, 1692, 5], [-5500, 1718, 5], [-5440, 1742, 5], [-5365, 1772, 5]]), rack(4, [[-5300, 1748, 5], [-5250, 1768, 5], [-5204, 1786, 5]]),
   // To the lorries
   rack(4, [[-5127, 1162], [-5127, 1224], [-5064, 1218]]), rack(3, [[-5235, 1590], [-5170, 1589.5], [-5118, 1589.5], [-5114, 1622]]), rack(5, [[-5168.5, 1592], [-5166, 1640], [-5160, 1704]]),
   rack(3, [[-5668, 1437, 5], [-5612, 1439, 5], [-5590, 1452, 5], [-5570, 1463, 5], [-5525, 1476, 5]]), rack(2, [[-5085.6, 1309, 5], [-5080, 1350, 5], [-5074.7, 1400, 5], [-5074.7, 1446, 5]]),
@@ -31,6 +31,8 @@ const HIGH = [
 const LOW = [
   { n: 3, apart: 0.8, at: [[-5296, 1045, 0.8], [-5290, 1060, 0.8], [-5300, 1100, 0.8], [-5311, 1160, 0.8]] }, { n: 3, apart: 0.6, at: [[-5396.5, 1000, 0.8], [-5396.5, 1086, 0.8]] },
 ];
+/** The great tank by the crossing has a dark grey roof on the photo: the colour measured there, #688090, comes out bright blue in the game. */
+const TANKS = SURVEYED.map((tank) => (Math.hypot(tank[0] + 5477.4, tank[1] - 1096) < 1 ? [...tank.slice(0, 4), '#5c6469'] : tank));
 /** Tanks that stand in a round wall of steel, which would hold their oil: the middle, by which they are found, m. The height of these walls is a guess. */
 const WALLED = [[-5383.9, 1332.4], [-5396.2, 1370.5], [-5367.1, 1379.7], [-5355, 1341.6], [-5319.1, 1395], [-5315.9, 1364.6], [-5335.6, 1603.3], [-5332.8, 1577.4], [-5331.7, 1537.4], [-5326, 1518.1], [-5180.3, 1494.7], [-5180.1, 1170.3]], GAP = 2.4, SHARE = 0.55;
 /** Low walls round the tanks: how high, colour, the bends. */

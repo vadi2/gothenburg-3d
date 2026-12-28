@@ -16,7 +16,7 @@ from build_outskirts import KINDS, STREETS, gardens
 # The houses, x0, z0, x1, z1 in m (north of z 5169 the ground is the city's), and what is kept of it: east of x 4000 mapped_places.py makes the hedges, but the houses there count, or every lot would be drawn anew
 AREAS = {"South of Stensjön": (("stensjon-far.json", "mapped/homes/stensjon-hill.json"), (3375, 5169, 4405, 5425), (3375, 5169, 3998, 5425))}
 WALK = shapely.box(3975, -5316, 3998, -5268)  # a walk of Stensjöhöjd comes through here: no hedges
-GREEN = {"wood", "water", "rock", "yard"}  # no gardens there
+GREEN = {"wood", "water", "rock", "yard", "paved"}  # no gardens there
 
 
 def outskirts(path):

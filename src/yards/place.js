@@ -32,6 +32,7 @@ import { PLOT_ROWS as JARNBROTT_ROWS } from './jarnbrott-allotments.js';
 import { placeCourtPlants } from './court-plants.js';
 import { placeCourtRows } from './court-rows.js';
 import { placeAllotments } from './allotments.js';
+import { PLACED } from './placed-rocks.js';
 import { placeRocks } from './rocks.js';
 import { GARDEN_ROWS } from './karralund-gardens.js';
 import { FLATS_ROWS } from './motorway-flats-gardens.js';
@@ -324,7 +325,8 @@ export function* placeRows(ctx) {
   }
 
   const rocks = yield* placeRocks(ctx, data.bedrock.bedrock, { free: (x, z, room) => !drives.on(x, z) && free(x, z, room), crowded, skip: others, occupy });
-  count.rock = rocks.length;
+  count.rock = rocks.length - PLACED.length; // those that bedrock.json brought
+  count.placedRock = PLACED.length;
 
   // Beds on the lawns: two or three short rows beside each other.
   const seen = new Set();
