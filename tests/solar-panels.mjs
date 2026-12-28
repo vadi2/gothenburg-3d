@@ -76,6 +76,7 @@ import { PANELS as TUVE_WEST } from '../src/buildings/districts/tuve-west.js';
 import { PANELS as HELGERED } from '../src/buildings/districts/helgered.js';
 import { FLOORS as FLOORS_BACKA, PANELS as BACKA } from '../src/buildings/districts/backa.js';
 import { FLOORS as FLOORS_SAGEN, PANELS as SAGEN } from '../src/buildings/districts/sagengatan.js';
+import { FLOORS as FLOORS_BISKOP_DECK } from '../src/buildings/districts/biskop-deck.js';
 import { FLOORS as FLOORS_BRUNNEHAGEN } from '../src/buildings/districts/brunnehagen.js';
 import { FLOORS as FLOORS_TOP } from '../src/buildings/districts/backa-top.js';
 import { FLOORS as FLOORS_SELMA } from '../src/buildings/districts/selma.js';
@@ -160,6 +161,7 @@ FLOORS.push(...FLOORS_VANORTSGATAN, ...FLOORS_LANDALA); // Vänortsgatan in Möl
 FLOORS.push(...FLOORS_TORPA_EAST); // round Björkekärr (T67)
 FLOORS.push(...FLOORS_OSTRA_BERGSJON); // two schools in eastern Bergsjön (T56)
 FLOORS.push(...FLOORS_KROKSLATT_NORTH); // a garage in a slope in Krokslätt (T65)
+FLOORS.push(...FLOORS_BISKOP_DECK); // the parking deck in Biskopsgården beyond the old edge (T62)
 FLOORS.push(...FLOORS_BRUNNEHAGEN); // the parking deck at Gubbe-Lars Väg (T73)
 FLOORS.push(...FLOORS_HOGSBO_ROOFS); // two works in Högsbo (T61)
 FLOORS.push(...FLOORS_KUNGSHOJD, ...FLOORS_OTTERHALLAN); // Kungshöjd and Otterhällan (T40)
