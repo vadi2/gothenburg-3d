@@ -270,6 +270,7 @@ function* layAll(ctx, pitches, land, material, group, bare) {
     g.computeBoundingSphere();
     const m = new THREE.Mesh(g, material);
     m.name = 'pitches'; m.receiveShadow = true;
+    m.userData.noTile = true; // what lies on what goes by the order in the list: perf.js would cut it into squares, drawn nearest first, and a track came out on top of its own grass
     group.add(m);
     all.push(new THREE.BufferGeometry().setAttribute('position', g.attributes.position));
     yield;

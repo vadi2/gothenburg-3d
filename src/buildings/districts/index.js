@@ -397,6 +397,7 @@ import * as hogsboWorks from './hogsbo-works.js';
 import * as hogsboRoofs from './hogsbo-roofs.js';
 import * as ryaDepots from './rya-depots.js';
 // T62
+import * as biskopDeck from './biskop-deck.js';
 import * as eklandaWest from './eklanda-west.js';
 import * as langeberg from './langeberg.js';
 // T63
@@ -645,6 +646,7 @@ const DISTRICTS = [
   flatas,
   kaveros,
   southOfTheHospital,
+  biskopDeck, // before the districts round it
   biskopsgarden,
   mistralen,
   worksWest, // before biskopsgardenWest, which takes every house in its rectangle that has no look yet
