@@ -104,3 +104,20 @@ export function dressStacks(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
   }
   t.setNormal(nx, 0, -ny); t.setColor(col);
 }
+
+/** Upright screens at both sides of a stack of balconies, `wide` metres to each side of (x, z), from `from` to `to` in world height; the wall runs along the unit vector (dx, dy). `balcony.screen` in ../suburbs.js. */
+export function sideScreens(t, x, z, dx, dy, wide, from, to, seed) {
+  const DEEP = 1.1, THICK = 0.05, nx = dy, nz = dx;
+  t.setDepth(0); t.setFac(PLAIN, seed, 1, F_RAISED);
+  for (const side of [-1, 1]) for (const face of [-1, 1]) {
+    const u = side * wide + (face * THICK) / 2, px = x + dx * u, pz = z - dy * u, ends = face > 0 ? [DEEP, 0] : [0, DEEP];
+    t.setNormal(dx * face, 0, -dy * face);
+    for (const [o, y] of [[ends[0], from], [ends[1], from], [ends[1], to], [ends[0], to]]) t.vert(px + nx * o, y, pz + nz * o, 1, 1, 2, 9);
+    t.quad();
+  }
+  t.setNormal(nx, 0, nz);
+  for (const side of [-1, 1]) {
+    for (const [u, y] of [[-1, from], [1, from], [1, to], [-1, to]]) { const at = side * wide + (u * THICK) / 2; t.vert(x + dx * at + nx * DEEP, y, z - dy * at + nz * DEEP, 1, 1, 2, 9); }
+    t.quad();
+  }
+}
