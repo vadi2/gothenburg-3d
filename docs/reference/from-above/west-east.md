@@ -479,7 +479,7 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (3480, 2815) 75 x 50 m: in the game the golf club is two plain grey blocks on a lawn, joined by nothing; in the photo several wings with roofs at different heights, joined by a passage, with a paved court between them.
 - (3510, 3230) 105 x 65 m: in the game a striped football pitch with all its white lines and goals; in the photo an unmarked grass field without lines, with trodden earth at the edges.
 
-## T57: its houses and yards, more than fit in docs/found (17)
+## T57: its houses and yards, more than fit in docs/found (18)
 - **(-2380, 3975)** 22 x 75 m: in the game a hall with a dark ribbed roof stands east of the tram line; in the photo an open parking deck with cars in bays.
 - **(-2352, 4027)** 55 x 55 m: in the game the square is empty light concrete slabs with a few trees; in the photo reddish paving with benches, planting, a curved wall and a play place.
 - **(-2336, 3880)** 35 x 35 m: in the game the inside of the tram loop is bright lawn; in the photo it is paved stop area right up to the tracks, with two trees and a kiosk.
@@ -495,5 +495,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-2408, 3958) 14 x 75 m: in the game a sloping empty slab with a few cars at its north end; in the photo a parking deck with walls and about 35 marked bays.
 - (-2376, 4133) 7 x 6 m: in the game a pitch-black rectangle lies in the shade north of the long house, like a hole; in the photo there is a low roof beside the entrance.
 - (-2294, 3718) 22 x 22 m: in the game an empty grey patch; in the photo a round gravel playground with boulders and a blue play house.
+- (-2145, 3950) 42 x 45 m: the hipped tile roof is there; in the photo it also has an open court of 8 x 9 m with a glass roof in the south-west, at (-2153, 3943), and a second ridge along the south.
 - (-2120, 4070) 16 x 90 m: in the game the car park has cars in one row only, on its west edge, and no bays; in the photo two marked rows with some 40 cars.
 - (-2108, 3790) 10 x 100 m: in the game lawn, trees and a brown lane in front of the long house; in the photo a paved forecourt up to the street with parked cars.

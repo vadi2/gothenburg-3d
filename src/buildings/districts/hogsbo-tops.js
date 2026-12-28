@@ -2,10 +2,10 @@
 // The photo leans, the more the higher a house: everything is moved to where the roof is on the map. Runs after hogsbo.js and hogsbohojd.js, whose walls these houses keep.
 import { LOOKS as HOGSBO } from './hogsbo.js';
 import { LOOKS as HOJD } from './hogsbohojd.js';
-import { LAMELLA } from '../styles.js';
+import { LAMELLA, MODERN } from '../styles.js';
 import { houseAt } from './settle.js';
 
-const TEAL = '#4a8f94', PALE = '#d5d8d6', SLATE = '#57646f';
+const PALE = '#d5d8d6', SLATE = '#57646f';
 /** Pieces for ../roof-works.js, each given by its four corners. */
 const pieces = (skin, walls, ...at) => at.map((ring) => ({ at: ring, skin, walls }));
 /** Roof lights of 1.2 by 1.2 m round these places. */
@@ -52,9 +52,9 @@ export const LOOKS = {
     [-2040.3, 3983.7, -2029.8, 3983.7, -2029.8, 3980.2, -2040.3, 3980.1, 2, 10], [-2026.7, 3983.7, -2014.2, 3983.8, -2014.2, 3980.2, -2026.7, 3980.2, 2, 12],
     [-2088.7, 4075.4, -2088.7, 4073.4, -2085, 4073.4, -2085, 4075.4, 2, 2], [-2088.7, 4071.4, -2088.7, 4067.8, -2084.9, 4067.8, -2084.9, 4071.4, 2, 3],
     [-2088.7, 4065.2, -2088.7, 4055.9, -2084.9, 4055.9, -2084.9, 4065.2, 2, 9], [-2088.7, 4053.8, -2088.6, 4039.2, -2084.8, 4039.2, -2084.9, 4053.8, 2, 14],
-    [-2088.6, 4036.9, -2088.6, 4033, -2084.8, 4033, -2084.8, 4036.9, 2, 4], [-2001.4, 4120, -2001.4, 4110.8, -1997.6, 4110.8, -1997.6, 4120, 2, 9],
+    [-2088.6, 4036.9, -2088.6, 4033, -2084.8, 4033, -2084.8, 4036.9, 2, 4], [-2001.4, 4117, -2001.4, 4110.8, -1997.6, 4110.8, -1997.6, 4117, 2, 6],
     [-2001.4, 4108, -2001.3, 4093.2, -1997.6, 4093.3, -1997.6, 4108, 2, 14], [-2001.3, 4091.2, -2001.3, 4085.8, -1997.5, 4085.8, -1997.6, 4091.3, 2, 5],
-    [-2000.8, 4022, -2000.8, 4010.9, -1996.9, 4010.9, -1996.9, 4022, 2, 11], [-2000.8, 4009.9, -2000.7, 3995.5, -1996.8, 3995.5, -1996.9, 4009.9, 2, 14],
+    [-2000.8, 4020, -2000.8, 4010.9, -1996.9, 4010.9, -1996.9, 4020, 2, 9], [-2000.8, 4009.9, -2000.7, 3995.5, -1996.8, 3995.5, -1996.9, 4009.9, 2, 14],
     [-2000.7, 3993.3, -2000.7, 3985.8, -1996.8, 3985.8, -1996.8, 3993.3, 2, 7],
   ) },
   topsCourtNorth: { ...HOGSBO.torpCourt, cells: cells(
@@ -63,7 +63,7 @@ export const LOOKS = {
     [-2021.6, 3912.3, -2007.5, 3912.4, -2007.5, 3910.4, -2021.6, 3910.3, 1, 13], [-2090.1, 3917.1, -2090.1, 3929.8, -2086.5, 3929.8, -2086.4, 3917.1, 2, 12],
     [-2090.1, 3931.4, -2090.2, 3944, -2086.5, 3944, -2086.5, 3931.4, 2, 12],
   ) },
-  topsAnnex: { ...HOGSBO.torpShop, felt: TEAL },
+  topsAnnex: { style: MODERN, walls: ['#b0976c'], brick: 1, plain: 1, roof: 'flat', deck: ['#8fb5a6'], noPlant: 1 }, // pale green where the sun reaches it; walls like those of the house it stands against, a guess
   topsWhite: { ...HOGSBO.mintWhite, roof: 'gabled', pitch: 0.08, sheet: '#8b969e', eaves: 0.2 },
   topsBrick: { ...HOGSBO.mintBrick, wings: undefined, sheet: PALE },
   // The long bent house by the tram line: flat, with two parts a storey higher and white roof lights all over.
