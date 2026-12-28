@@ -389,6 +389,7 @@ import * as abyEast from './aby-east.js';
 import * as jarnbrottNorth from './jarnbrott-north.js';
 import * as frolundaTorgEast from './frolunda-torg-east.js';
 import * as hospitalRoofs from './hospital-roofs.js';
+import * as steppedVillas from './stepped-villas.js';
 import * as jarnbrottVillas from './jarnbrott-villas.js';
 import * as dragspelsgatan from './dragspelsgatan.js';
 import * as tofta from './tofta.js';
@@ -521,7 +522,7 @@ const DISTRICTS = [
   // T60
   jarnbrottNorth,
   frolundaTorgEast,
-  hospitalRoofs,
+  hospitalRoofs, steppedVillas,
   jarnbrottVillas,
   dragspelsgatan,
   tofta,
