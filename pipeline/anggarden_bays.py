@@ -12,6 +12,7 @@ from torpa_bays import main
 ROWS = [
     (-1750.4, 3313.2, -1732.9, 3311.8, 8, 7), (-1760.5, 3322.8, -1766.4, 3345.6, 10, 3),  # by the wood between Frölundaborg and the stadium
     (-1179.6, 2962.3, -1172.8, 2966.6, 4, 4), (-1277.6, 3132.9, -1273.6, 3139.3, 4, 2),  # beside the long slab
+    (-362.6, 2926.4, -333.8, 2926.4, 13, 13), (-328.8, 2927.2, -324, 2927.2, 3, 3), (-319, 2927.3, -304.6, 2927.4, 7, 7), (-358.7, 2938, -306.7, 2938.2, 23, 23),  # the hospital: the rows that no lane of the map serves
 ]
 
 if __name__ == "__main__":
