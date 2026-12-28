@@ -12,6 +12,10 @@ export const RINGS = [YARD, TUNNEL, SCRAP, [[1053, -1852], [1065, -1850], [1093,
 /** Part of BRUNNSBO_GROUND in brunnsbo-play.js. */
 export const GROUND = [
   ['gravel', YARD],
+  ['gravel', [ // the scrap yard's north, up to its fence
+    [1141, -2190.5], [1147, -2195.5], [1155, -2196.8], [1172, -2196.4], [1196, -2193.6], [1215, -2193.6], [1221, -2190], [1229, -2182.4], [1236.8, -2175], [1238.2, -2168], [1236.4, -2156], [1233.4, -2147.6],
+    [1226.6, -2140.6], [1220, -2136.8], [1182.6, -2163.8], [1150, -2187.4], [1147.4, -2189],
+  ]],
   ['redgravel', [[1053.5, -1857], [1056, -1853], [1063, -1844], [1067, -1847], [1072, -1850.5], [1077, -1850.5], [1092.5, -1860.5], [1090.5, -1866], [1079, -1859.5], [1066, -1855], [1060, -1857.5]]], // the way in from the west, below the ponds
   // Round the tunnel: gravel on both sides and down to the water, a lawn at the corner, the drive and the court before the building
   ['redgravel', [[1012, -1825], [1013.5, -1828], [1017, -1828.6], [1035, -1810.8], [1033, -1809], [1029, -1807.8], [1025.5, -1808], [1014, -1819.5]]],
@@ -85,15 +89,15 @@ export const GOODS = [
   ['container', 1, ['white'], 1, null, [1175.6, -2139]],
 ];
 
-/** The covers over the road where it goes underground, black slats in a frame that lies level with the street: features/brunnsbo-tunnel.js. The corners, west to east along the street and
+/** The covers over the road where it goes underground, black slats in a low frame: features/brunnsbo-tunnel.js. The corners, west to east along the street and
  *  back; how many fields its bright lines make; how far the slats lie above the ground. */
 export const COVERS = [
   { ring: [[993.6, -1853.3], [1022.1, -1876.9], [1034, -1861.1], [1007.4, -1838.4]], fields: 7, high: 1.1 },
-  { ring: [[1017.4, -1827.8], [1042.9, -1849.1], [1056.9, -1828.2], [1035.4, -1810.1]], fields: 7, high: 0.12 },
+  { ring: [[1017.7, -1827.4], [1043.2, -1848.7], [1056.9, -1828.2], [1035.4, -1810.1]], fields: 7, high: 0.12 },
 ];
 /** On the second one, seen from above: a pale strip across it, two white beams along it, a row of white hoods, each from and to, m wide, m high above the slats, colour. */
 export const BARS = [
-  [[1030.6, -1838.8], [1042.4, -1825.2], 2.6, 0.25, '#b9bdbc'], [[1039.4, -1829.6], [1051.6, -1839.9], 0.55, 1.1, '#d9d8d2'], [[1041.4, -1824.8], [1053.6, -1836.4], 0.55, 1.1, '#d9d8d2'],
+  [[1030.6, -1838.8], [1042.4, -1825.2], 2.6, 0.25, '#b9bdbc'], [[1039.4, -1829.6], [1049.8, -1838.4], 0.55, 1.1, '#d9d8d2'], [[1041.4, -1824.8], [1052.4, -1835.2], 0.55, 1.1, '#d9d8d2'],
 ];
 export const HOODS = { from: [1026.6, -1822.4], to: [1034.6, -1828.8], n: 7, colour: '#d3d6d5' };
 /** Low walls: the quay before the building, and the row of concrete blocks by the way in. From, to, m wide, high, colour. */
