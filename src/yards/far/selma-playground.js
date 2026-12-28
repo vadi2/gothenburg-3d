@@ -1,4 +1,4 @@
-// The yard of the houses west of Selma Lagerlöfs torg at (1000, -4985): a playground in sand, a red court, paths and beds (T74).
+// The yard between the houses north of Selma Lagerlöfs torg at (1000, -4985): a playground in sand, a red court, paths and beds (T74).
 // Traced on the city's aerial photo of 2025 (CC0) to about half a metre; how high things are, and what stands in the playground, is by eye off the same photo.
 import { way } from '../far-yards-plan.js';
 
