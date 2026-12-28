@@ -337,27 +337,5 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-129, 6025) long building; middle 20 x 14 m: in the game one brown hipped roof over the whole length; in the photo separate parts: a blue-grey roof in the middle at (-122,6031) and nearly flat parts beside it.
 - (-110, 6390) 90 x 40 m: in the game the car park is empty, with pale rubble along the hall wall; in the photo about 70 cars in marked rows on asphalt.
 
-## T69: its houses and yards, more than fit in docs/found (23)
+## T69: its houses and yards, more than fit in docs/found (1)
 - **(-6470, 4860)** 8 or more jetties, 60 to 120 m: in the game the marina has no jetties, no pier and no mooring posts; in the photo there are at least 8 long jetties and an L-shaped pier at about -6405,4825. Team A's: jetties and piers stand in its water.
-- (-6190, 5189) 25 x 30 m: in the game one hipped dark block with a sharp dark corner piece; in the photo flat-roofed atrium houses like their neighbours, with solar panels.
-- (-5867, 5880) 65 x 25 m, about 25 cars: in the game the car park between the garages is empty, without lines; in the photo marked bays with cars and trees.
-- (-5749, 5999) 20 x 40 m: in the game grass and trees; in the photo a green artificial pitch with white lines beside the school.
-- (-5735, 5868) 45 x 35 m: in the game the yard of the preschool is lawn with one brown patch; in the photo a playground with paths, sand and a pitch.
-- (-5730, 5838) 40 x 50 m, over 700 m2 of panels: in the game the roof of the preschool is bare metal; in the photo solar panels cover nearly all of it.
-- (-5549, 5920) 48 x 45 m: in the game one crumpled pale metal roof with folds in all directions over the whole building; in the photo a white roof on the west part, dark brown roofs on the east wing and the south part.
-- (-5315, 5410) 50 x 40 m: in the game a bare brown paved area spreads behind the houses; in the photo fenced gardens with lawn and a playground with sand and huts.
-- (-5271, 5811) 45 x 35 m: in the game lawn, one round slab and a patch of asphalt; in the photo two large sand areas with swings, a climbing frame and a small ball court.
-- (-6242, 6140) 30 x 40 m: in the game lawn with one pale jagged patch; in the photo a preschool yard with sand, play equipment and artificial grass, inside a fence.
-- (-5868, 6085) 40 x 70 m: in the game the school pitch is a straw-coloured meadow; in the photo an artificial green pitch (north half) and a red gravel pitch (south half) with a fence.
-- (-5751, 6543) 68 x 35 m: in the game one flat-looking dark roof with boxes; in the photo several gables, a lower middle part and saw-tooth dormers along the east side.
-- (-5747, 6590) 110 x 15 m, about 30 cars: in the game the car park of the big building is empty, without lines; in the photo a full row of cars.
-- (-5473, 6485) 16 x 20 m: in the game bare asphalt in the middle of the square; in the photo an oval of sand with swings and climbing frames, with hedges round it.
-- (-5354, 6535) 50 x 18 m: in the game bare asphalt with a shed; in the photo two sand areas with climbing frames and green play surfaces.
-- (-5344, 6368) two yards, about 25 cars: in the game the yards between the garages are empty; in the photo two rows of cars.
-- (-5324, 6158) 28 x 20 m: in the game lawn; in the photo a round playground with yellow sand, swings and a climbing frame, and smaller sand circles beside it.
-- (-5165, 6516) two yards of 35 x 35 m, about 27 cars: in the game the garage yards are empty; in the photo a double row of cars in each.
-- (-5139, 6452) 15 x 24 m: in the game bare asphalt; in the photo a sand playground with a climbing frame and swings.
-- (-5130, 6360) two yards, about 25 cars: in the game the yards between the garages are empty; in the photo a double row of cars in each.
-- (-5101, 6087) 37 x 20 m: in the game the tennis court is grey; in the photo it is green with a fence.
-- (-6395, 6675) 60 x 12 m, about 12 cars: in the game empty paving beside the hall; in the photo a row of marked bays with cars and low bushes.
-- (-5446, 6652) 45 x 45 m: in the game the roofs of the courtyard building are blue-grey; in the photo reddish brown tiles with large solar fields on three wings, about 400 m2.
