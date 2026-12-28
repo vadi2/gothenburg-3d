@@ -15,6 +15,7 @@ Read by eye off the city's aerial photo of 2025 (CC0), on 25 and 28 December 202
 | Eastern half of the parking deck, 1560,2900 | The same pale concrete to the end, one railing across. From the street it is entered on the level | Concrete on the ground |
 | Ormgatan, 1735,3088 | Bays with lines before the garages; behind the terrace five narrow gardens full of shrubs, slabs along the houses | The same, but only asphalt before the garages: the game's street and pavement leave 3 m there, too little for a car. What grows there is a guess |
 | Landshövdingegatan, 1708,3663 (photo of 2021) | Cars before the garages, no kerb between them and the street | Asphalt and cars; the game's pavement still runs between them and the street |
+| Between the railway and Kungsbackaleden, 2335,2712 to 2956 (photo of 2025) | A bare strip of grey gravel without trees | The gravel is there, but trees of the game still stand on it |
 | Between the halls, 2035,2845 | Roof decks in deep shade, grey where the photo is made brighter, with vans and cars along the edges and a pale walkway | The same |
 
 `pipeline/krokslatt_yards.py` makes the courts and lines, `src/yards/krokslatt-play.js` what stands at the school, `src/features/landmarks/krokslatt-stock.js` the stock of the works.
