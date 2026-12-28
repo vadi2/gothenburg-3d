@@ -85,7 +85,7 @@ export default {
       ctx.terrain.beyond = (x, z, y) => { const h = under(x, z, y), top = deckAt(x, z); return top !== null && top < (y ?? Infinity) + 1.5 ? Math.max(h, top) : h; };
       const screen = (ring) => ctx.addCollider(world(ring), 'screen', TOPS);
       for (const [a, b] of DECK_RAILS) screen(strip(DECK[a], DECK[b], 0.1));
-      screen(strip(DECK[1], DECK[2], 0.15)); screen(strip(DECK[2], DECK[3], 0.15)); screen(HALL);
+      screen(strip(DECK[1], DECK[2], 0.15)); screen(strip(DECK[2], DECK[3], 0.15)); screen(HALL); screen(walkRing);
       for (const q of COVER_POSTS) screen(round(q, 0.35));
       const hall = world(HALL), walk = world(walkRing);
       ctx.addRoof((x, z) => {
@@ -159,6 +159,7 @@ function cover(p, f) {
     p.box(1.3, 0.06, 0.16, LAMP, x, y, z);
   }
   const north = edges([DECK[1], DECK[2], DECK[3]].map(([x, z]) => [x, z]))[0], screen = { ...north, a: at(north, 4.2), len: north.len - 4.2 }; // a wind screen along the way to the footbridge, from beside the head of the stairs. From the deck one sees through it: its panes face north
+  railing(p, DECK[1], [...at(north, 1.5), HIGH]);
   glazed(p, f, screen, HIGH, (x, z) => heightOn(COVER, COVER_PARTS, x, z) ?? 13.4, { step: 2, tint: 0.2, seed: 3 });
 }
 
@@ -221,6 +222,8 @@ function footbridge(p, f, ground) {
   const ring = strip(...WALK, WALK_HALF), e = edges(ring), wide = strip(...WALK, WALK_HALF + 0.35);
   const lift = (r, h) => r.map((q) => [...q, walkFloor(...q) + h]);
   slab(f, lift(ring, 0), SQUARE, THICK, CORNERS, FLOOR, PALE, CONCRETE);
+  const south = ring[0][1] > ring[3][1] ? ring[0] : ring[3]; // of its doors: they stand askew to the end of the deck, so the floor goes on to there
+  slab(f, [DECK[2], DECK[3], [...south, HIGH]].map(([x, z, y]) => [x, z, y - 0.01]), [[0, 1, 2]], THICK, [0, 1, 2], FLOOR, PALE, CONCRETE);
   slab(f, lift(wide, 3.05), SQUARE, 0.2, CORNERS, ROOF, WOOD, EDGE);
   for (const i of [0, 2]) {
     glazed(p, f, e[i], walkFloor, (x, z) => walkFloor(x, z) + 2.85, { step: 2.1, tint: 0.16, seed: 30 + i });
