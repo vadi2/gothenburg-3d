@@ -2,4 +2,4 @@
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south; format as in ../far.js.
 export const ROWS = [[-4373.4, 1343, -4376.4, 1358, 7, 0, 100], [-4377, 1361, -4377.8, 1389, 12, 0, 100], [-4360.2, 1348.7, -4365, 1390, 17, 0, 100], [-4354.2, 1332.5, -4355, 1342.5, 5, 0, 100]];
 const PARK = [[-4381, 1329], [-4362, 1322], [-4352, 1322], [-4352, 1345], [-4357, 1375], [-4362.5, 1393], [-4381, 1393]];
-export const STRIPS = [[PARK]], PATHLESS = [PARK];
+export const YARDS = [[PARK]], PATHLESS = [PARK];
