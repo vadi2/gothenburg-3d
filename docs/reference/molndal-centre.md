@@ -9,6 +9,11 @@ There is no survey and no free aerial photo here: the city's end near z 4750 (lo
 Oblique air photos in the [study for the railway by Trafikverket](https://bransch.trafikverket.se/contentassets/9ba69fa5282e4141b2c981d467e29427/samrad-3/kapitel-7-7.2-fordjupade-analyser.pdf) (chapter 7.2) and on the pages of
 [Forsåker](https://forsaker.se), [Papyr](https://papyr.se) and [Kvarnbyn](https://www.kvarnbyn.net). Only looked at, nothing of them is in the game.
 
+- **The station** (3021, 5752), "Knutpunkt Mölndalsbro", 2001 to April 2003, by Wingårdhs: `src/features/molndal-station.js`. It stands up at the level of the bridge, with the trams, the slip road and the motorway passing below. OpenStreetMap has the outlines, the stairs,
+  the footbridge and the levels. The article and photos of "Årets byggen 2003" (NCC; only looked at) say the rest: a tram hall like the bow of a ferry, its roof rising to the north, where the end leans out over pale round columns behind dark slats with four bands of windows; clear glass in dark steel, with single panes in
+  orange, yellow, red, pale blue and pale green, and slate low down in the south; an open roof of sheet over boards on square wooden columns, with a long rising point; a roofed footbridge with high glass over the motorway; a hall over the railway platform with a dark head and stairs down inside.
+  **Guesses:** every height, where the columns stand, the paving of the forecourt, which panes have a colour. The game's bridge lies about 2 m too low there and has no bus lanes, so the forecourt slopes down to it. The footbridge goes on eastwards in OpenStreetMap; that part is not built.
+  The three glass shelters on the platform (OpenStreetMap: `shelter`) and the hall over it were villas in the game until then.
 - **By the bridge** (3300, 5600): Kvarnbyskolan, three floors of red brick under steep orange-red tiles, two low flat wings beside it; the fire station (3234, 5500), a grey block, a low hall and a red gable; a hotel of
   cream plaster under a dark red roof (3163, 5617); offices in beige brick and beige-pink plaster behind it.
 - **North of it**: the police (3129, 5305), three floors, brown-red with bands of windows, a pale flat roof; white offices with ribbon windows (3152, 5425); a zig-zag of flats in red-brown brick (3213, 5244).

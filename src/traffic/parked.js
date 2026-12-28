@@ -325,7 +325,10 @@ function* kerbs(ctx, segments, lanes, pick, recorded) {
       const rot = Math.atan2(ux, uz) + (random() - 0.5) * 0.03, f = type.wheelbase / 2, front = ground(x + ux * f, z + uz * f), back = ground(x - ux * f, z - uz * f);
       const left = ground(x + uz * 0.8, z - ux * 0.8), right = ground(x - uz * 0.8, z + ux * 0.8);
       cars.push({ x, z, y: (front + back) / 2 + ROAD_Y - LIFT, rot, pitch: -Math.atan2(front - back, 2 * f), roll: Math.atan2(left - right, 1.6), type, paint, looks: random(), kerb: true });
-      if (bay >= CLEAR) continue; // nobody has to move over for those
+      if (bay >= CLEAR) { // nobody has to move over for those, but whoever gives way to somebody else must not hit them
+        (lane.bays ??= []).push({ s, side, room: out - wide }); // m from the middle of the street
+        continue;
+      }
       const last = rows[rows.length - 1];
       if (last && s - 4.5 - last[1] < 10) last[1] = s + 4.5; else rows.push([s - 4.5, s + 4.5]);
     }

@@ -15,6 +15,11 @@ export function houseAt(list, r) {
   return list.find(([x, z]) => Math.abs(cx - x) < 2 && Math.abs(cz - z) < 2);
 }
 
+/** Orange tiles that have weathered to brown. */
+export const WEATHERED = { felt: '#a9826f', clay: [0.82, 0.8], tiles: 1, pitch: 0.34 };
+/** Brick chimneys beside the ridge: `at` parts of its length from west to east, `off` as in suburbs.js. */
+export const chimneys = (off, ...at) => [{ at, off, size: [0.55, 0.4], up: 1.1, col: '#8a5846' }];
+
 /** For a list with the look itself in each line: the table of looks (equal ones share a name: `prefix0`, `prefix1` ...) and the list with names. */
 export function nameLooks(prefix, houses) {
   const kinds = [...new Set(houses.map((h) => JSON.stringify(h[2])))];

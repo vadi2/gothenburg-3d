@@ -23,6 +23,7 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 | (-2705,-2698), (-2669,-2645), (-2611,-2595) | angled blocks of three floors under red tiles, a hipped roof |
 | Two parking halls (-4125,-2329), (-4080,-2426) | sedum on the roof, two strips of pale sheet with a vent at the end of each. In the map a lane ends at a wall of each and a footpath at an end: there the game has a gate and a door. How wide they are and what the walls are made of shows in no photo |
 | Terraces (-3012,-2891 to -2883,-2752) | two floors, cream walls, flat dark roofs, each a step from the next, green caps on the chimneys (not drawn) |
+| Parking deck (-4186,-1384) | an L of pale concrete, 83 by 67 m, two rows of cars on its northern arm, with an asphalt car park in the inner corner at the same height: in the city's laser scan both lie 50.0 to 50.6 m above the sea, 48.3 m in the game. There the deck is 0.3 m higher, for the game's ground comes up to 48.5 m inside it. Its walls are a guess (`src/buildings/districts/biskop-deck.js`) |
 | Rows of about 2020 (-4020,-1771 to -3988,-1637) | two floors, white, pale grey sheet |
 
 West of x -4500 the houses go on in [svarte-mosse.md](svarte-mosse.md).
@@ -113,3 +114,7 @@ West of the halls, x -5248 to -5171, a builders' yard: its hall, bays, container
 `src/yards/biskopsgarden-schools.js` and `pipeline/blocks/biskopsgarden_school.py`, after the city's aerial photo of 2025.
 - **Seen:** the large school at -4082,-178 has two courtyards, 21 x 21 m with a lawn in the middle, and 9 x 13 m, all paved; its forecourt is asphalt with four white lines in the north and a row of bays in the south, a clump of yellow-green shrubs, a play yard of reddish gravel with a sand pit in the west, and a pale bank south of the hedges. The middle wing of the school at -4113,28 has a dark grey-brown roof. At -4012,137 lies a ball court of asphalt, 30 x 20 m, with a strip of red gravel. The tennis court at -4153,479 is blue, 24 x 11 m, in greyish green inside a net.
 - **Guessed:** what is planted on the bank, the height of the net (3 m) and of the shrubs, which sort each play thing is.
+
+## The school with the stepped roof, (-3965, -2765)
+- **Measured:** its outline, the edges of its yards, the boxes with bushes (the city's survey). **Read off the photo of 2025:** three roofs, one on the other, under sedum with a pale rim; on the top a field of solar cells of 29 by 11 m and a raised one of 32 by 20 m where the cells lie in glass; white hoods beside and among them. In the north yard a turf court, a basketball court, a track of three lanes, sand to play on and a stage with a fan of pale gravel; in the south-west a round garden with a blue spot.
+- **From its shadow:** the roofs lie at about 3.4, 6.9 and 10.3 m. **Guessed:** the bands of windows, the colour of the walls, what stands on the sand. Left out: the steps to sit on at (-3945, -2815), the table tennis.
