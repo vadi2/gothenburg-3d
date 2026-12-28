@@ -2,16 +2,14 @@
 import { rng } from '../core/geo.js';
 import { fillBays } from '../traffic/car-park.js';
 
-/** Each: which way the cars point, east and south, whether lines are painted (1), and the middles of the cars, x and z in metres. */
+/** Each: which way the cars point, east and south, and the middles of the cars, x and z in metres. */
 const ROWS = [
   // the gravel below the wood, (1020, 2712)
-  [[1, -0.03], 0, [1035.2, 2704.6], [1035.2, 2713.2], [1035.2, 2716.2], [1035.4, 2719.4], [1036.6, 2724], [1036.6, 2727.2], [1037.2, 2730.2], [1037.6, 2733.2], [1038, 2736.2]],
-  [[0.95, -0.3], 0, [1020.2, 2714.2], [1016.4, 2719.2], [1017.4, 2722.2], [1022.4, 2720.6], [1023.4, 2723.4], [1023.8, 2726.4], [1018.2, 2728]],
-  // before the garages on Ormgatan
-  [[0.99, 0.15], 1, [1731.7, 3078.7], [1730.3, 3088.5], [1728.9, 3097.6]],
+  [[1, -0.03], [1035.2, 2704.6], [1035.2, 2713.2], [1035.2, 2716.2], [1035.4, 2719.4], [1036.6, 2724], [1036.6, 2727.2], [1037.2, 2730.2], [1037.6, 2733.2], [1038, 2736.2]],
+  [[0.95, -0.3], [1020.2, 2714.2], [1016.4, 2719.2], [1017.4, 2722.2], [1023.7, 2720.2], [1023.4, 2723.4], [1023.8, 2726.4], [1018.2, 2728]],
   // at the corner of Landshövdingegatan
-  [[0.35, -0.94], 0, [1697.4, 3661.6]],
-  [[0.15, -0.99], 0, [1713, 3663.4], [1723.6, 3663.8]],
+  [[0.35, -0.94], [1697.4, 3661.6]],
+  [[0.15, -0.99], [1713, 3663.4], [1723.6, 3663.8]],
 ];
 const LONG = 5, WIDE = 2.6; // m
 
@@ -21,8 +19,8 @@ export default {
   init(ctx) {
     ctx.parking?.push(function* (cars, pick, found) {
       let count = 0;
-      for (const [i, [[ax, az], lines, ...at]] of ROWS.entries()) {
-        const bays = at.map(([x, z]) => ({ x, z, ax, az, long: LONG, wide: WIDE, painted: !lines }));
+      for (const [i, [[ax, az], ...at]] of ROWS.entries()) {
+        const bays = at.map(([x, z]) => ({ x, z, ax, az, long: LONG, wide: WIDE, painted: true }));
         count += fillBays(ctx, { bays, full: 1, on: () => true }, cars, pick, found, rng(5300 + i)).cars;
         yield;
       }
