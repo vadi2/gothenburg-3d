@@ -91,7 +91,7 @@ export function createMapEngine(ctx) {
     return t;
   }
 
-  /** Keeps the `limit` tiles used last. Not counted: the coarsest, of which the whole city is a handful. */
+  /** Keeps the `limit` tiles used last. The coarsest stay and do not count: after a look at the whole city they alone filled the store, and every new tile went at once, for good. */
   function tidy(limit = KEEP) {
     const idle = [...tiles].filter(([key, t]) => t.scale !== COARSEST || !key.endsWith(theme));
     for (const [key, t] of idle.slice(0, Math.max(0, idle.length - limit))) { tiles.delete(key); t.image.close?.(); }
@@ -116,7 +116,7 @@ export function createMapEngine(ctx) {
     const span = TILE_PX / scale, seam = 0.5 / px, wanted = around(scale, x, z, halfW, halfH), missing = [];
     const out = Math.max(1, px * density * 1.5 / scale); // zoomed out so many times, it is still these tiles, and `most` of them
     const most = (halfW * 2 * out / span + 1) * (halfH * 2 * out / span + 1);
-    const limit = Math.max(KEEP, wanted.length * 2, ahead ? Math.min(KEEP_OPEN, most * 2.5) : 0);
+    const limit = Math.max(KEEP, wanted.length * 2, ahead ? Math.min(KEEP_OPEN, most * 3.5) : 0);
     g.save();
     g.scale(px, px);
     for (const [i, j] of wanted) {

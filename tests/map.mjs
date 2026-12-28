@@ -88,11 +88,13 @@ async function riding() {
     const { engine } = window.__game.ctx.minimap, { draw } = engine;
     window.whole = []; engine.draw = (...a) => { const all = draw(...a); if (a[0].canvas.closest('#map-view')) window.whole.push(all); return all; };
   });
-  const zoomed = {}, calm = () => page.waitForFunction(() => { // all it fetches for the next step has come
+  const zoomed = {}, calm = () => page.waitForFunction(() => { // whole, and all it fetches for the next step has come
     const n = window.whole.length, still = window.whole.at(-1) && n === window.before; window.before = n; return still;
-  }, null, { polling: 1500, timeout: 120000 });
-  await page.keyboard.press('0'); await calm();
-  for (const [i, key] of ['=', '=', '=', '-', '-', '-', '=', '='].entries()) {
+  }, null, { polling: 1500, timeout: 60_000 }).then(() => true, () => false);
+  await page.evaluate(() => { window.__game.ctx.minimap.full.view.px = 0.8; }); // where single houses can be told apart
+  await page.keyboard.press('0');
+  check('after a look at the whole city it comes to rest up close', await calm(), await page.evaluate(() => `drawn ${window.whole.length} times, ${window.whole.filter((all) => !all).length} with tiles missing`));
+  for (const [i, key] of ['=', '=', '=', '-', '-', '-', '-', '=', '='].entries()) {
     await page.evaluate(() => { window.whole = []; });
     await page.keyboard.press(key); await calm();
     zoomed[`${i + 1}${key === '=' ? '+' : '-'}`] = await page.evaluate(() => window.whole.filter((all) => !all).length);
