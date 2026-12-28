@@ -40,7 +40,7 @@ async function narrow(way, street = '') {
     covered.push(...await underTheClock(width));
     found.push(...await page.evaluate(([width, street]) => {
       if (street) document.getElementById('hud-street').textContent = street;
-      const all = [...document.querySelectorAll('#hud-speed, #hud-street, #hud-menu button, #credits-link, #updates-link, #sky-ui .sun')].filter((e) => e.checkVisibility({ visibilityProperty: true }))
+      const all = [...document.querySelectorAll('#hud-speed, #hud-street, #hud-menu button, #credits-link, #updates-link, #contact-link, #sky-ui .sun')].filter((e) => e.checkVisibility({ visibilityProperty: true }))
         .map((e) => { const text = document.createRange(); text.selectNodeContents(e); return [e.id || e.textContent, text.getBoundingClientRect()]; });
       return all.flatMap(([n, a], i) => all.slice(i + 1).filter(([, b]) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top).map(([m]) => `${width}: ${n} x ${m}`));
     }, [width, street]));

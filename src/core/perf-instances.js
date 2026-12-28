@@ -6,6 +6,8 @@ import * as THREE from 'three';
 
 /** Render layer of objects that exist only to cast shadows. */
 export const SHADOW_LAYER = 1;
+/** The same for traffic (`userData.moves`), whose shadows are drawn in every frame from the air as well: sun-shadow.js. */
+export const MOVING_LAYER = 2;
 const MIN_TRIS = 1500; // not worth it below this many triangles at full capacity
 
 const sphere = new THREE.Sphere(), pv = new THREE.Matrix4(), viewFrustum = new THREE.Frustum(), world = new THREE.Matrix4();
@@ -45,7 +47,7 @@ export function canCompact(mesh) {
   if (instanced(g).length && (mesh.instanceMatrix.usage === THREE.StaticDrawUsage || mesh.geometry.isInstancedBufferGeometry)) return false;
   const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
   if (mats.some((m) => /gl_InstanceID/.test((m.vertexShader || '') + String(m.onBeforeCompile)))) return false;
-  return ((g.index ?? g.attributes.position).count / 3) * mesh.instanceMatrix.count >= MIN_TRIS;
+  return mesh.userData.moves || ((g.index ?? g.attributes.position).count / 3) * mesh.instanceMatrix.count >= MIN_TRIS;
 }
 
 /**
@@ -53,7 +55,7 @@ export function canCompact(mesh) {
  * Returns {view(camera), cascade(i, frustum), restore()}.
  */
 export function compactInstances(mesh, mirror, { pixels, px }) {
-  const g = mesh.geometry, matrix = mesh.instanceMatrix, capacity = matrix.count, mask = mesh.layers.mask;
+  const g = mesh.geometry, matrix = mesh.instanceMatrix, capacity = matrix.count, mask = mesh.layers.mask, layer = mesh.userData.moves ? MOVING_LAYER : SHADOW_LAYER;
   if (!g.boundingSphere) g.computeBoundingSphere();
   const names = instanced(g), attributes = names.map((k) => g.attributes[k]);
   // A shader that reads per-instance values may swing parts (legs, wheels) a little outside the resting shape.
@@ -65,7 +67,7 @@ export function compactInstances(mesh, mirror, { pixels, px }) {
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     m.frustumCulled = false; m.count = 0;
     m.userData.noTile = true;
-    if (shadow) { m.layers.set(SHADOW_LAYER); m.frustumCulled = true; } // culled by CascadeFrustum
+    if (shadow) { m.layers.set(layer); m.frustumCulled = true; } // culled by CascadeFrustum
     else { m.layers.mask = mask; Object.defineProperty(m, 'castShadow', { value: false }); }
     mesh.add(m);
     return m;
@@ -134,8 +136,9 @@ export function compactInstances(mesh, mirror, { pixels, px }) {
       world.copy(mesh.matrixWorld);
       fill(inView, viewFrustum, camera.position, 0);
     },
-    /** frustum.minSize: smallest instance worth drawing into this cascade, m. */
-    cascade(i, frustum) {
+    /** frustum.minSize: smallest instance worth drawing into this cascade, m; layers: mask of those drawn now. */
+    cascade(i, frustum, layers) {
+      if (!(layers & (1 << layer))) return;
       if (!mesh.castShadow) { casters[i].visible = false; return; }
       world.copy(mesh.matrixWorld);
       fill(casters[i], frustum, null, frustum.minSize);

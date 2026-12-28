@@ -2051,7 +2051,7 @@ function createFleet(ctx) {
     m.instanceColor.setUsage(THREE.DynamicDrawUsage);
     m.count = 0;
     m.frustumCulled = false; // instances surround the player
-    m.castShadow = material !== pane && material !== paneNear;
+    m.castShadow = m.userData.moves = material !== pane && material !== paneNear;
     m.receiveShadow = true;
     if (m.castShadow) overLamplight(m); // or tyres look washed out under a street lamp
     ctx.scene.add(m);

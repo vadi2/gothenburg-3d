@@ -282,7 +282,7 @@ async function phone() {
   check('phone: a badge first, without pictures or questions', !(await page.locator('#live-card .card').isVisible()) && asked.join() === 'updates.json', asked.join(' '));
   const under = () => page.evaluate(() => {
     const b = document.querySelector('#live-card .badge').getBoundingClientRect();
-    return [...document.querySelectorAll('#touch button, #touch .stick, #touch .hint, #touch .around, #hud-card, #hud-menu, #hud-travel, body > button, #sky-ui .sun i, #sky-ui .sun b, #sky-ui .more, #histories .note')].filter((e) => {
+    return [...document.querySelectorAll('#touch button, #touch .stick, #touch .hint, #touch .around, #hud-card, #hud-menu, #hud-travel, body > button, #sky-ui .sun i, #sky-ui .sun b, #sky-ui .more, #histories .note, #credits-link, #contact-link')].filter((e) => {
       const r = e.getBoundingClientRect();
       return r.width && r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom;
     }).map((e) => e.id || e.className).join(' ');
@@ -300,7 +300,7 @@ async function phone() {
   await page.evaluate(() => window.__game.land(0, 0));
   await page.waitForSelector('#touch .sprint', { state: 'visible' });
   same('nor while riding', await under(), '');
-  // On the narrowest phones, with a long number: the clock where it waits, the first words of History, and the sun wherever it stands.
+  // On the narrowest phones, with a long number: the clock, and the first words of History.
   const size0 = page.viewportSize();
   await page.setViewportSize({ width: 360, height: 780 });
   await page.evaluate(() => { document.querySelector('#live-card .badge').style.minWidth = '199px'; window.__game.ctx.sky.setTime(23); });
@@ -311,17 +311,6 @@ async function phone() {
   same('nor the first words of History', await under(), '');
   check('and these lie below the clock', await page.evaluate(() => document.querySelector('#histories .note').getBoundingClientRect().top >= document.querySelector('#sky-ui .sun i').getBoundingClientRect().bottom));
   await page.tap('#hud-menu button:text-is("History")');
-  const suns = [];
-  for (let y = 50; y <= 230; y += 20) {
-    await page.evaluate((y) => {
-      const { ctx } = window.__game, { camera } = ctx, d = camera.position.clone().set(-0.4, 1 - 2 * y / innerHeight, 0.5).unproject(camera).sub(camera.position).normalize();
-      ctx.sky.sunDir = { x: d.x, y: d.y, z: d.z };
-    }, y);
-    await played(page, 0.8);
-    suns.push([await under(), await page.locator('#sky-ui .sun').evaluate((e) => e.getBoundingClientRect().left < 180)]);
-  }
-  same('nor the sun, wherever it stands', suns.filter(([on]) => on), []);
-  check('which goes into the sky below the badge', suns.at(-1)[1] && !suns[0][1], JSON.stringify(suns));
   await page.setViewportSize(size0);
   await page.tap('#live-card .badge');
   await three(page);

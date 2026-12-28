@@ -1,6 +1,6 @@
 // While riding, the far half of the shadow map is drawn in every other frame (sun-shadow.js): never more seldom, and in every frame when the camera turns or jumps, when frames
-// take long, and while the city is being built. From the air the near
-// half is drawn in every frame, so that the shadows of cars keep up with them, and the far one four times a second. The half that is kept must not be cleared, and the shaders always need both.
+// take long, and while the city is being built. The half that is kept must not be cleared, and the shaders always need both.
+// From the air all is drawn four times a second, and in between the traffic, over a copy of the near half without it, so that no car runs away from its shadow.
 // run-all: 1 s
 import * as THREE from 'three';
 
@@ -15,16 +15,24 @@ const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 16 / 9
 src.position.set(50, 100, 30); src.castShadow = true;
 scene.add(src, src.target);
 let broken = false;
+const log = []; // what the graphics card is asked to do, in turn
 const renderer = {
-  capabilities: { maxTextureSize: 8192 },
+  capabilities: { maxTextureSize: 8192 }, initRenderTarget() {}, setRenderTarget(t) { log.push(t === shadow.map ? 'bind' : 'bind something else'); },
+  copyTextureToTexture(from, to) { log.push(from === shadow.map.depthTexture ? 'keep' : to === shadow.map.depthTexture ? 'put back' : 'copy something else'); },
   shadowMap: {
     render(lights, s, view) { // as three.js does it
       const { shadow } = lights[0];
       if (!shadow.autoUpdate && !shadow.needsUpdate) { frames.push({ count: 0 }); return; }
-      shadow.map ??= new THREE.WebGLRenderTarget(shadow.mapSize.x * 2, shadow.mapSize.y);
-      const count = shadow.getViewportCount(), { map } = shadow;
+      shadow.map ??= new THREE.WebGLRenderTarget(shadow.mapSize.x * 2, shadow.mapSize.y, { depthTexture: new THREE.DepthTexture(shadow.mapSize.x * 2, shadow.mapSize.y) });
+      const count = shadow.getViewportCount(), { map } = shadow, drew = [];
       if (broken) throw new Error('on purpose');
       shadow.updateMatrices(lights[0], view);
+      log.push(`clear ${count}`);
+      for (let i = 0; i < count; i++) {
+        shadow.getViewport(i);
+        const { mask } = shadow.camera.layers;
+        log.push(`${i ? 'far' : 'near'}: ${(mask & 1 ? 'houses' : '') + (mask & 4 ? 'cars' : '')}`);
+      }
       frames.push({ count, cleared: map.scissorTest ? map.scissor.toArray().join() : 'all', far: shadow.getMatrix(1).elements.join(), near: shadow.getMatrix(0).elements.join() });
       shadow.needsUpdate = false;
     },
@@ -63,12 +71,24 @@ for (const [what, got] of [
 ]) check(`always all: ${what}`, got.slice(1) === all.slice(1), got);
 ctx.loading.active = false;
 ride(4, 16, { high: 100 });
-const air = ride(64, 16, { high: 100, step: 0 });
-check('from 100 m up the near half in every frame, all four times a second', !air.includes('0') && [3, 4, 5].includes(air.split('2').length - 1), air);
-check('and from 100 m up all of it as soon as the view has moved', (moved = ride(8, 16, { high: 100, step: 5 })) === all, moved);
+const WHOLE = 'clear 1,near: houses,keep,clear 2,put back,bind,near: cars,far: housescars', CARS = 'clear 1,put back,bind,near: cars';
+/** What each of n frames drew from 100 m: W the whole map, c the cars, - nothing. */
+const air = (n, how) => {
+  let all = '';
+  for (let i = 0; i < n; i++) { log.length = 0; ride(1, 16, { high: 100, step: 0, ...how }); const did = log.join(); all += did === WHOLE ? 'W' : did === CARS ? 'c' : did ? `(${did})` : '-'; }
+  return all;
+};
+const hover = air(64), at = () => [0, 1].map((i) => shadow.getMatrix(i).elements.join()).join();
+check('from 100 m up the cars in every frame, over the houses, and all four times a second', /^[Wc]+$/.test(hover) && [3, 4, 5].includes(hover.split('W').length - 1), hover);
+check('and from 100 m up all of it as soon as the view has moved', (moved = air(8, { step: 5 })) === 'WWWWWWWW', moved);
+air(1, { step: 5 });
+const drawnWith = at(); src.position.x += 1; // the sun goes on
+check('the cars are drawn from where the houses were', (moved = air(3)) === 'ccc' && at() === drawnWith, moved);
+ctx.loading.active = true; ride(1, 16, { high: 100, step: 50 }); ctx.loading.active = false; log.length = 0;
+check('no copy is used that belongs to an older map', (moved = air(2)) === '--', moved);
 ride(4, 16, { high: 1000 });
 const high = ride(8, 16, { high: 1000, step: 0 });
-check('from 1000 m up, where a car is a dot, nothing in between', !high.includes('1') && high.includes('0'), high);
+check('from 1000 m up, where a car is a dot, nothing in between', !high.includes('1') && high.includes('0') && shadow.camera.layers.mask === 7, high);
 ride(4, 16);
 broken = true;
 for (let i = 0; i < 2; i++) try { ride(1, 16); } catch { /* on purpose */ }
