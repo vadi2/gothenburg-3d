@@ -23,16 +23,40 @@ export const LOOKS = {
   eklaBlockPinkYard: twoTone({ ...EKLANDAGATAN.eklaDormers, dormers: 2 }, '#986060', [31400, 1e5]), // 17 degrees east of south, so that the short slope towards the next house is not pink
   eklaBlockBlueYard: twoTone(EKLANDAGATAN.eklaBlock, '#66727f', [-1e5, 1460]),
   eklaBlockRedYard: twoTone(EKLANDAGATAN.eklaBlock, '#80423f', [-1e5, 1460]),
+  eklaBlockSouthYard: twoTone(EKLANDAGATAN.eklaBlock, '#b07472', [1290, 1e5]),
 };
+// The corners of the two blocks south of Eklandagatan, where one ridge runs on round every bend: [x, z of the middle of the house, the ridge as x, z of its end, corner and other end,
+// half the depth of the house, colour of the tiles, and of the sheet on the slopes to the yard with a point in that yard]. Each end lies 3 m inside the next house of the row.
+const CORNERS = [
+  [1360, 1788, [1354.6, 1773.1, 1362.3, 1794.4, 1374.8, 1793.2], 7.5, '#b08460', '#857a80', [1372, 1778]],
+  [1353, 1765, [1356.6, 1778.7, 1349.4, 1758.8, 1366.5, 1757.8], 7.4, '#9a7359', '#b57876', [1372, 1778]],
+  [1442, 1836, [1440.5, 1822.3, 1445.9, 1834.5, 1429.4, 1844.1], 7.6, '#c18b66', '#a8625f', [1418, 1830]],
+  [1385, 1794, [1368.8, 1793.8, 1386.5, 1792.2, 1391.6, 1805.4], 7.6, '#c08a62'],
+  [1394, 1817, [1389.4, 1799.8, 1397.6, 1821.1, 1387.7, 1827.5], 7.6, '#bd8763'],
+  [1382, 1829, [1392.7, 1824.2, 1376.7, 1834.9, 1384.6, 1854.1], 7.5, '#b08a6e'],
+  [1379, 1843, [1392.7, 1824.2, 1376.7, 1834.9, 1384.6, 1854.1], 7.5, '#a58a75'],
+  [1388, 1864, [1382.3, 1848.5, 1390, 1866.6, 1399.8, 1861], 7.6, '#c68f60'],
+  [1278, 1770, [1282.7, 1784.4, 1275.2, 1764, 1286.5, 1763.2], 7.2, '#a97758', '#b06a68', [1300, 1785]],
+  [1316, 1779, [1329.5, 1805.4, 1313.3, 1761.6, 1294.5, 1762.8], 7.5, '#a87a5c', '#b48783', [1300, 1785]],
+  [1329, 1891, [1316.9, 1875.5, 1319.9, 1883.2, 1349.2, 1898.4], 7.6, '#c98e64', '#b3716c', [1333, 1868]],
+  [1357, 1890, [1355.4, 1875.4, 1359.6, 1886.8, 1344.5, 1899.1], 7.6, '#bf8b6b', '#b3716c', [1333, 1868]],
+];
+CORNERS.forEach(([,, [x0, z0, x1, z1, x2, z2], deep,, sheet, yard], i) => {
+  const look = { ...EKLANDAGATAN.eklaBlock, turn: [[x0, -z0], [x1, -z1], [x2, -z2], deep] };
+  LOOKS[`eklaCorner${i}`] = sheet ? twoTone(look, sheet, yard) : look;
+});
 // [x, z, look]; without a look: the one the house has, with 'TwoTone' behind its name
 const TWO_TONE = [[1314, 1923], [1304, 1956], [1293, 1990], [1262, 1358],
-  [1375, 1757, 'eklaBlockPaleYard'], [1405, 1760, 'eklaBlockPinkYard'], [1201, 1460, 'eklaBlockBlueYard'], [1200, 1440, 'eklaBlockRedYard'], [1202, 1481, 'eklaBlockRedYard'],
+  [1375, 1757, 'eklaBlockPaleYard'], [1405, 1760, 'eklaBlockPinkYard'], [1201, 1460, 'eklaBlockBlueYard'], [1200, 1440, 'eklaBlockRedYard'], [1202, 1481, 'eklaBlockRedYard'], [1290, 1763, 'eklaBlockSouthYard'],
   [1274, 1383, 'eklaRenderPink'], [1263, 1456, 'eklaRenderPeach'], [1287, 1453, 'eklaRenderGrey'], [1261, 1418, 'eklaRenderAttics'], [1463, 1707, 'krokGreyRow'], [1427, 1726, 'krokRedDark']];
 
-// Heights of the eaves by the south of Eklandagatan, in dm: the city's base map less the ground beside the house; the map's are up to a floor or two off.
+// Heights of the eaves in dm: the city's base map less the ground beside the house, so far as the game has the house stand above its lowest corner.
 const HEIGHTS = [
-  [1395, 1816, 175], [1353, 1763, 196], [1442, 1836, 170], [1384, 1794, 175], [1389, 1863, 169], [1406, 1857, 169], [1424, 1847, 170], [1379, 1843, 175], [1383, 1830, 175],
-  [1316, 1779, 190], [1356, 1889, 188], [1307, 1849, 161], [1314, 1869, 190], [1292, 1810, 168], [1331, 1810, 197], [1354, 1871, 201], [1342, 1840, 200], [1348, 1855, 200], [1337, 1826, 199],
+  // The two blocks south of Eklandagatan. The eastern one has its eaves at 47 m above the sea all the way round; the western one climbs with the hill, from 47.5 m in the north-east to 52.4 m in the south-west.
+  [1405, 1760, 222], [1394, 1817, 196], [1360, 1788, 205], [1353, 1765, 213], [1442, 1836, 189], [1385, 1794, 198], [1388, 1864, 191], [1422, 1781, 215],
+  [1406, 1857, 190], [1375, 1757, 212], [1424, 1848, 189], [1379, 1843, 198], [1431, 1800, 198], [1438, 1817, 195], [1382, 1829, 199], [1316, 1779, 200],
+  [1329, 1891, 190], [1357, 1891, 208], [1278, 1770, 190], [1307, 1848, 175], [1314, 1869, 199], [1285, 1791, 186], [1300, 1829, 187], [1292, 1810, 187],
+  [1331, 1810, 214], [1354, 1871, 225], [1342, 1841, 218], [1348, 1856, 219], [1337, 1826, 218], [1291, 1763, 201],
   [1318, 2262, 77], [1261, 1728, 79], // a house on a slope, and the clinic
 ];
 
@@ -69,6 +93,8 @@ export const ROOFS = [
   [1249, 1330, '#7c8284'], // a low hut by the point, in shadow on the photo: the colour is a guess
   [1274, 1383, '#74584c'], [1263, 1456, '#5c4a40'], [1287, 1453, '#504c4a'],
   [1262, 1358, '#c08050'], // the east side of the block that ends in a point: orange to the street, mauve to the court
+  [1290, 1763, '#7d6354'], // in the first block's northern row, dark to the street like its neighbours
+  [1164, 2293, '#c8937a'],
   // Slabs and flats further down
   [1422, 1911, '#d8d8d8'], [1458, 1952, '#d8d8d0'],
   [1567, 1896, '#c08a68', 'Hip u@-24:1.2 u@-20:1.2 u@-16:1.2 u@-12:1.2 u@-8:1.2 u@-4:1.2 d@-21:1.2 d@-13:1.2 d@-5:1.2 u@6:1.2 d@14:1.2'],
@@ -78,11 +104,12 @@ export const ROOFS = [
   [1487, 2197, '#807070'], // beside the common house of Olofshöjd, brown as that
 ];
 
-// Villas whose ridge runs across the longer side, and which have gables, also where the map says gambrel
-const TURNED = [[1384, 2071], [1360, 2232], [1440, 2278]];
+// Houses whose ridge runs across the longer side, and which have gables, also where the map says gambrel: villas, and one in the row north of Eklandagatan's first block
+const TURNED = [[1290, 1763], [1164, 2293], [1384, 2071], [1360, 2232], [1440, 2278]];
 
 const box = (col, x, z, w, d) => ({ kind: 'box', w, d, col, at: [x, z] });
 const pane = (col, x, z, w, d) => ({ kind: 'pane', w, d, col, at: [x, z] });
+const dormers = (col, w, d, ...at) => ({ kind: 'box', w, d, col, at });
 const cells = (x, z, w, d) => ({ kind: 'solar', w, d, at: [x, z] });
 const stacks = (...at) => ({ kind: 'stack', w: 0.7, d: 0.7, up: 1, at });
 
@@ -98,6 +125,21 @@ const TOPS = [
   [1248, 2222, [cells(1241.4, 2214.7, 12, 4.4), cells(1245.1, 2226.4, 11, 4.4), cells(1250, 2222.2, 7, 5)]], // the preschool
   [1440, 2278, [pane('#5e646a', 1439.4, 2275.9, 11, 4.8), pane('#5e646a', 1440.8, 2280.7, 11, 4.8)]],
   [1261, 1418, [box('#5f9a86', 1263, 1413, 9, 4.6), box('#8a6468', 1252.4, 1413.7, 4, 3.4)]],
+  // Corners of the blocks south of Eklandagatan: dormers in red sheet to the streets, wide ones and glass to the yards, chimneys by the ridge
+  [1316, 1779, [dormers('#b5605a', 2, 3.6, 1299.3, 1758.8, 1302.5, 1758.6, 1305.8, 1758.4, 1309, 1758.2, 1312.7, 1757.9),
+    dormers('#b5605a', 2, 3.8, 1319.4, 1765.9, 1320.7, 1769.4, 1322.2, 1773.4, 1323.4, 1776.6, 1324.9, 1780.6, 1326.3, 1784.4, 1328.2, 1789.5, 1329.4, 1792.6, 1330.5, 1795.6),
+    stacks(1308.5, 1763, 1314.5, 1767.5, 1320, 1784, 1324, 1794)]],
+  [1278, 1770, [pane('#8f9a97', 1282.6, 1774.5, 4.5, 4), stacks(1276, 1761.5, 1278.3, 1770, 1281, 1777)]],
+  [1329, 1891, [dormers('#c0705f', 1.6, 3.4, 1321.6, 1888.5, 1324, 1889.8, 1328.2, 1891.9, 1331, 1893.4, 1334, 1895, 1337.6, 1896.8, 1341.4, 1898.8, 1344, 1900.1),
+    dormers('#b3716c', 4, 3.6, 1326.5, 1881.7, 1335.6, 1886.4), stacks(1318.2, 1880.5, 1323.5, 1884.5, 1332, 1889, 1340.5, 1893.2)]],
+  [1357, 1890, [dormers('#c0705f', 1.6, 3.4, 1351.5, 1897.6, 1354, 1895.6, 1358.8, 1891.7, 1361.2, 1889.8), stacks(1350.2, 1894.2, 1356, 1889.4, 1357.5, 1880.5)]],
+  [1353, 1765, [stacks(1351.7, 1765.5, 1356.5, 1759, 1362, 1758.2)]],
+  [1360, 1788, [stacks(1357.5, 1782, 1361, 1790.5), pane('#5b5a5e', 1369.2, 1789.2, 4, 4)]],
+  [1385, 1794, [pane('#5b5550', 1382, 1788.4, 5.5, 4), stacks(1379.5, 1792.6, 1388, 1797)]],
+  [1394, 1817, [dormers('#a8625f', 5, 4, 1390, 1813.6), stacks(1392.7, 1808.5, 1396.3, 1817.5, 1393, 1823.8)]],
+  [1442, 1836, [dormers('#a8625f', 3, 3.4, 1451.6, 1835.4), stacks(1443.8, 1829.5, 1441.5, 1837.3, 1435, 1841)]],
+  [1379, 1843, [pane('#9db0ae', 1384.6, 1842.8, 6.5, 5), dormers('#9db0ae', 2, 3, 1373.8, 1841, 1375.3, 1844.8), stacks(1379.6, 1841.5)]],
+  [1388, 1864, [stacks(1386.3, 1857.5, 1389.6, 1865), pane('#6d5648', 1393.8, 1860.2, 7, 4.6)]],
   // The row at Södra vägen: a dormer in copper to the street, sheet with boxes on it towards the hill, copper at the northern end and pink further on, chimneys along the ridge
   [1463, 1707, [
     box('#8fbfae', 1448.4, 1678.2, 3.6, 4.4), pane('#8fbfae', 1443.5, 1685.5, 11, 4.6), pane('#b0605c', 1447.8, 1691.6, 9, 5), pane('#b0605c', 1476, 1734, 8, 5),
@@ -129,6 +171,8 @@ export function settle(buildings) {
     const tops = houseAt(TOPS, ring)?.[2];
     if (tops) b.tops = tops;
     if (houseAt(TURNED, ring)) { b.rx = 1; b.rs = 'gabled'; }
+    const corner = CORNERS.indexOf(houseAt(CORNERS, ring));
+    if (corner >= 0) { b.look = `eklaCorner${corner}`; b.rc = CORNERS[corner][4]; }
     if (!roof) continue;
     const [colour, gables] = roof;
     b.rc = colour;
