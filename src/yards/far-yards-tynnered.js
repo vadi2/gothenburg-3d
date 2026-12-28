@@ -1,7 +1,6 @@
 // What lies and stands between the houses of northern Tynnered (T70), for far-yards.js: play courts, pitches, bays with cars, also on the two parking decks, a pergola and play things.
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south, formats as in far-yards-plan.js. How many bays had a car is counted; which ones, heights and most sorts of play things are a guess.
 // The asphalt: far-yards-tynnered-ground.js. The pitches: far/tynnered-pitches.js. The houses: src/buildings/districts/tynnered.js.
-import { disc } from './brunnsbo-towers.js';
 
 const SAND = '#b99a6c', GRIT = '#a08674', SLAB = '#b3aa9a', RUBBER = '#5f8068', RIM = '#a9776f', WOOD = '#8b7a64';
 /** An oval: its middle and half its width and length. */
@@ -27,16 +26,8 @@ export const TYNNERED_COURTS = [
   [SAND, [[-4275, 6526], [-4265.2, 6523.8], [-4263.4, 6529.8], [-4272, 6532], [-4274.6, 6529.6]]],
   [SAND, [[-4271.4, 6537.4], [-4261, 6531.4], [-4257.8, 6543.6], [-4267.6, 6547.4]]],
   [SAND, [[-4452, 6663], [-4433, 6655], [-4427, 6677], [-4445, 6672]]],
-  // Turkosgatan
-  [SAND, disc(-4199, 6538, 4)],
-  [SAND, disc(-4113.5, 6491.5, 4.5)],
-  [SAND, [[-4191, 6535], [-4187, 6533], [-4185, 6537], [-4189, 6539]]],
-  [SAND, [[-4105, 6489], [-4101, 6487], [-4099, 6491], [-4103, 6493]]],
-  [SAND, [[-4099, 6550], [-4096, 6541], [-4074, 6532], [-4071, 6540], [-4095, 6551]]],
-  [SAND, disc(-4105, 6556, 5)],
+  // Turkosgatan (its other places to play and sit: far/tynnered-courtyards.js)
   [SAND, [[-4184.8, 6590], [-4178.7, 6586.3], [-4171.3, 6582.7], [-4166.7, 6580.2], [-4163, 6580.5], [-4156, 6582.3], [-4155, 6585], [-4160, 6588.7], [-4165.7, 6592.3], [-4171.7, 6593], [-4173.7, 6595.7], [-4178.7, 6599], [-4182, 6597.2]]],
-  [GRIT, [[-4112, 6579], [-4107, 6575.5], [-4103, 6581], [-4108, 6585]]],
-  [GRIT, [[-4099, 6581], [-4086, 6575], [-4083, 6580], [-4096, 6586]]],
 ];
 
 export const TYNNERED_ROWS = [
@@ -78,5 +69,5 @@ export const TYNNERED_BLOCKS = [-WIDE / 2, WIDE / 2].flatMap((v) => [
 export const TYNNERED_PLAY = [
   ['tower', -4030, 6109, 0.4, 0.4, 1], ['swings', -4029, 6122, 1.2, 0.6, 2], ['rocker', -4034, 6115, 0.2, 0.5, 0], ['tower', -4408, 6268, 0.6, 0.5, 2],
   ['swings', -4397, 6407, 0.9, 0.5, 1], ['tower', -4332, 6561.5, 0.4, 0.5, 0], ['tower', -4308, 6651.5, 0.5, 0.5, 2], ['swings', -4264, 6539, 0.2, 0.5, 1],
-  ['tower', -4439, 6667, 0.8, 0.5, 2], ['rocker', -4199, 6538, 0.5, 0.5, 1], ['rocker', -4113.5, 6491.5, 0.3, 0.6, 2], ['tower', -4083, 6539, 0.5, 0.4, 0], ['swings', -4173.4, 6588, 0.1, 0.5, 2],
+  ['tower', -4439, 6667, 0.8, 0.5, 2], ['swings', -4173.4, 6588, 0.1, 0.5, 2],
 ];

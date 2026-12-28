@@ -22,7 +22,7 @@ export const LOOKS = {
   nvGym: plaster(WHITE, { pitch: 0.5, ...tiled }),
   nvCube: flat(WHITE, '#aab8bf', { style: LAMELLA, plain: 1 }), nvCubeLow: flat(WHITE, FELT, { style: LAMELLA, plain: 1 }),
   nvNobis: wood('#e6d594', { pitch: 0.22, sheet: '#5a4a46', stack: 0, chimneys: brickStacks([0.15, 0.55, 0.9]), dress: pilasters(7.7, 0.65, [0.013, 2 / 9, 4 / 9, 5 / 9, 7 / 9, 0.987]) }),
-  nvStaff: plaster(PALE, { pitch: 0.65, ...tiled }),
+  nvStaff: plaster(PALE, { pitch: 0.65, ...tiled }), nvStaffLow: flat(PALE, '#77693f', { style: LAMELLA, plain: 1, planted: 1 }), // the preschool, its wing under sedum
   nvVirgin: wood(PALE, { steep: 1, pitch: 0.75, sheet: SHEET }),
   nvNobleman: wood(YELLOW, { pitch: 0.55, ...tiled }), nvAlm: wood(YELLOW, { pitch: 0.75, ...tiled }), nvRed: wood(RED, { pitch: 0.55, tin: WHITE, ...tiled }), nvRedLow: flat(RED, '#b89078', { style: WOOD }),
   nvMorgue: plaster(PALE, { pitch: 0.6, ...tiled }), nvBone: { style: LAMELLA, walls: [WHITE], plain: 1, blind: 1, gable: WHITE, pitch: 0.75, ...tiled },
@@ -43,7 +43,7 @@ export const LOOKS = {
 // [x, z, look], then the roof in the words of gables.js.
 const NAMED = [
   [-4528.2, 2592.9, 'nvLong'], [-4574.7, 2603.9, 'nvCanteen'], [-4575.1, 2595.1, 'nvCanteenNeck'], [-4573.4, 2590.5, 'nvLink'], [-4530.1, 3050.4, 'nvLink'], [-4506.9, 2566.3, 'nvArrest'],
-  [-4578.4, 2664.2, 'nvGym'], [-4559, 2657.3, 'nvGym'], [-4596, 2647.5, 'nvCube'], [-4602.1, 2653.1, 'nvCubeLow'], [-4525.8, 2686.4, 'nvNobis'], [-4644.1, 2733.5, 'nvStaff'],
+  [-4578.4, 2664.2, 'nvGym'], [-4559, 2657.3, 'nvGym'], [-4596, 2647.5, 'nvCube'], [-4602.1, 2653.1, 'nvCubeLow'], [-4525.8, 2686.4, 'nvNobis'], [-4644.1, 2733.5, 'nvStaff'], [-4651.4, 2704.9, 'nvStaffLow'],
   [-4541.2, 2725.2, 'nvVirgin', 'W'], [-4599.6, 2803.8, 'nvNobleman'], [-4629.4, 2842.7, 'nvAlm'], [-4613.9, 2778.2, 'nvMorgue'], [-4696.6, 2878.1, 'nvBone'],
   [-4559.8, 2907.5, 'nvBarrack'], [-4500.5, 2889.8, 'nvBarrack'], [-4518.1, 2943, 'nvBarrackMid', 'U@0:13'], [-4577.6, 2982.2, 'nvOuthouse'], [-4578.4, 2845.2, 'nvDark'],
   [-4540.3, 2625.2, 'nvRed', 'u@-3.4:1.3 u@0.8:1.3 u@5.8:1.3 d@-3.4:1.3 d@-0.8:1.3 d@3.4:1.3'],
@@ -70,7 +70,14 @@ const GARAGES = [[-4741, 2974, 'Hip'], [-4734, 3070, 'P']];
 export const PANELS = [[-4731, 2723, '-3.1:0.2,-3:-0.6 0.4:4,-3:-0.6'], [-4627, 2979, '-5.7:-2.6,-4:-1.9 -2.3:0.9,-4:-1.9 1.4:5,-4:-2.9']]; // in the form of grimmered-panels.js
 
 /** A tall chimney of blue sheet at the back of the northern hall under the rock. Its shadow on the photo of 2025, 32 m long where the eaves of the office throw one of 11 m, makes it about 27 m high. */
-const TOPS = [[-4616, 2523.4, [{ kind: 'stack', col: '#6489a6', w: 1.1, d: 1.1, up: 20, round: 1, at: [-4623.6, 2524] }]]];
+const TOPS = [
+  [-4616, 2523.4, [{ kind: 'stack', col: '#6489a6', w: 1.1, d: 1.1, up: 20, round: 1, at: [-4623.6, 2524] }]],
+  // the preschool in the old staff building: a window in the roof for every room under it, and the chimney
+  [-4644.1, 2733.5, [
+    { kind: 'pane', w: 1, d: 1.2, at: [-4653.1, 2726.3, -4651.5, 2730, -4646.4, 2741.8, -4645, 2745.5, -4644.6, 2722.5, -4642.7, 2726.5, -4641.2, 2730.2, -4639.7, 2734.2, -4638, 2738, -4636.4, 2741.8, -4638.8, 2748, -4650.5, 2719.8] },
+    { kind: 'stack', w: 0.9, d: 0.9, up: 1.4, at: [-4643.7, 2730.3] },
+  ]],
+];
 
 const within = (x, z) => x > -5005 && x < -4500 && z > 2480 && z < 3100 && (z < 2930 || x > -4766);
 
