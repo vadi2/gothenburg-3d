@@ -424,6 +424,7 @@ import * as karingberget from './karingberget.js';
 import * as fiskeback from './fiskeback.js';
 // T70
 import * as hallstenshagen from './hallstenshagen.js';
+import * as gardenHuts from './garden-huts.js';
 // T71
 // T72
 // T73
@@ -651,6 +652,7 @@ const DISTRICTS = [
   bjorkekarrVillasEast,
   stensjonFar, // before easternEstates, as kviberg
   easternEstates, // beyond the map, in a list of their own
+  gardenHuts, // after all that give one of them a look: only door and roof
   robertshojdTiles, // after easternEstates, whose colours it replaces
   harlanda, harlandaAnnexes,
   kalltorp,

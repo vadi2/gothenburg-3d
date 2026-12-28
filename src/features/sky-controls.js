@@ -1,6 +1,6 @@
 // The clock: a small sun, at night a moon, at the top right. A click stops it and lets it run again, dragging it changes the time.
 // From the air it stands on the top edge, which is the light of the whole day.
-// With the keyboard: Enter for a click, the arrow keys for a quarter of an hour. The word Weather in the menu, or key T, opens a panel with the rain.
+// With the keyboard: Enter for a click, the arrow keys for a quarter of an hour. The word Weather in the menu, or key T, opens the weather: rain (and fog and snow, where the renderer can show them).
 import { t } from '../core/i18n.js';
 import { formatTime, sunAt } from './sky-model.js';
 import './sky-controls.css';
@@ -8,13 +8,16 @@ import './sky-controls.css';
 const HOME = [128, 46];      // px from the right and from the top: where the clock stands
 const PER_HOUR = 70;         // px, for a clock that is dragged there
 const EDGE = 26;             // px, the height of the day along the top
+const WEATHERS = [['clear', 'Clear'], ['rain', 'Rain'], ['fog', 'Fog'], ['snow', 'Snow']];
 
 export function addControls(ctx, onOpen) {
   const { sky } = ctx;
   const ui = Object.assign(document.createElement('div'), { id: 'sky-ui', className: 'closed' });
+  const names = { Clear: t('Clear'), Rain: t('Rain'), Fog: t('Fog'), Snow: t('Snow') }, any = !!ctx.renderer.weathers;
   ui.innerHTML = `<button type="button" class="sun"><i></i><b></b></button>
-    <div class="more"><label><input type="checkbox"> ${t('Rain')}</label></div>`;
-  const [button, more] = ui.children, clock = button.lastElementChild, check = more.querySelector('input');
+    <div class="more">${any ? `<select aria-label="${t('Weather')}">${WEATHERS.map(([kind, name]) => `<option value="${kind}">${names[name]}</option>`).join('')}</select>` : `<label><input type="checkbox"> ${names.Rain}</label>`}</div>`;
+  const [button, more] = ui.children, clock = button.lastElementChild;
+  const check = any ? null : more.querySelector('input'), choice = any ? more.firstElementChild : null;
   const opener = Object.assign(document.createElement('button'), { type: 'button', id: 'weather-open', textContent: t('Weather'), title: t('Weather (T)') });
   const menu = document.getElementById('hud-menu');
   opener.setAttribute('aria-expanded', 'false');
@@ -36,11 +39,16 @@ export function addControls(ctx, onOpen) {
   const letGo = () => { if (held !== null) sky.run(held); held = null; };
   const turnTo = (h) => { const on = sky.running; sky.setTime(h); if (on) sky.run(true); };
   for (const e of ['pointerup', 'pointercancel']) addEventListener(e, letGo);
-  check.addEventListener('change', () => sky.setRain(check.checked));
+  check?.addEventListener('change', () => sky.setRain(check.checked));
+  // Chosen with the mouse, the arrows steer the bike again; with the arrows themselves, one goes on choosing.
+  let byMouse = false;
+  choice?.addEventListener('pointerdown', () => { byMouse = true; });
+  choice?.addEventListener('keydown', () => { byMouse = false; });
+  choice?.addEventListener('change', () => { sky.setWeather(choice.value); if (byMouse) choice.blur(); });
   // Keys pressed inside the panel must not steer the bike...
   ui.addEventListener('keydown', (e) => e.stopPropagation());
   // ...and after a mouse/touch interaction the keyboard goes straight back to it.
-  ui.addEventListener('pointerup', () => setTimeout(() => document.activeElement?.blur(), 0));
+  ui.addEventListener('pointerup', () => setTimeout(() => { if (document.activeElement !== choice || !choice) document.activeElement?.blur(); }, 0)); // (the list of the choice would close)
   addEventListener('keydown', (e) => { if (e.code === 'KeyT' && !e.repeat && !e.ctrlKey && !e.metaKey) toggle(); });
 
   // ---------- The clock itself
@@ -92,23 +100,26 @@ export function addControls(ctx, onOpen) {
     if (!ui.classList.contains('closed')) more.style.top = `${at.y > 40 && at.y < 190 ? at.y + 38 : 84}px`; // not over the clock
     ui.classList.toggle('left', at.x > width - 120); // no room for the time on its right
   }
+  /** No sun to see: a grey sky. */
+  const dull = () => !!(sky.rain || sky.fog || sky.snow);
+  const kindNow = () => (sky.snow || sky.snowLies ? 'snow' : sky.fog ? 'fog' : sky.rain ? 'rain' : 'clear');
   ctx.onUpdate(follow);
 
   let shown = '';
   sky.onChange(() => {
-    const now = formatTime(sky.time) + sky.running + sky.rain + (sky.night > 0.5);
+    const now = formatTime(sky.time) + sky.running + kindNow() + (sky.night > 0.5);
     if (now === shown) return; // it is called in every frame
     shown = now;
     clock.textContent = formatTime(sky.time);
     button.setAttribute('aria-label', `${t('Time of day')} ${formatTime(sky.time)}`);
     ui.classList.toggle('night', sky.night > 0.5);
-    ui.classList.toggle('rain', !!sky.rain);
+    ui.classList.toggle('rain', dull());
     const e = sunAt(sky.time).elevation;
-    document.documentElement.style.setProperty('--sky-ink', sky.night > 0.5 ? '#cfe0ff' : e < 17 && !sky.rain ? '#fff0c9' : '#fff');
+    document.documentElement.style.setProperty('--sky-ink', sky.night > 0.5 ? '#cfe0ff' : e < 17 && !dull() ? '#fff0c9' : '#fff');
     const goes = held ?? sky.running;
     ui.classList.toggle('stopped', !goes);
     button.title = goes ? t('Click to stop the clock, drag it or press the arrow keys to change the time') : t('Click to let the clock run, drag it or press the arrow keys to change the time');
-    check.checked = !!sky.rain;
+    if (check) check.checked = !!sky.rain; else choice.value = kindNow();
   });
 }
 
