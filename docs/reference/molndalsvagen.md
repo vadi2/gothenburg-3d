@@ -61,6 +61,6 @@ The hall at 2159,2580, between the road bridge and Almedalsvägen: outline and h
 - The heights at Eklandagatan (1318,1830) and (1399,1813): all houses of a block have the one height of the old outline. North of them, at (1181,1437) and (1303,1448), each house has its own, 16.8 to 22.4 m: the edge of the roof in the base map above the ground round the house.
 
 ## Still wrong
-- The roof of (2031,2843) is a car park in truth; eleven cars stand there now, off the photo of 2025.
+- No cars stand on the roof of (2031,2843), a car park in truth.
 - The gearbox factory's grey south gable has a spiral stair in truth.
 - At (2050,2840) the ground in front of the shop building rises in a bank, where in truth there is a level pavement.

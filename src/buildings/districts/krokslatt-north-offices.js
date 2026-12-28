@@ -1,7 +1,6 @@
 // Krokslätt north of z 2300: the offices of the 2010s north of Lyckholms, the stair at Vörtgatan's footbridge, and the car park with an open deck on top at Södra vägen, with its cars.
 // Walls off photos in the city's study of the brewery, roofs and cars off its aerial photo of 2025, heights off its base map; docs/reference/krokslatt-north.md says what is a guess.
 import { INDUSTRY, MODERN } from '../styles.js';
-import { CARS as BY_THE_ROAD } from './molndalsvagen.js';
 import { keepDecks, settleHouses } from './settle.js';
 
 const BRICK = '#4d403b', MOSS = '#6a4237', CONCRETE = '#a9a79f', SHADE = '#3b3c3c';
@@ -44,9 +43,8 @@ const HOUSES = [
 
 /** One way of standing: a point on the deck, the way the cars point, and the middle of each, given as x east, z south and turned into y north. */
 const row = (way, cars) => ({ on: [1481, -1616], way, cars: cars.map(([x, z]) => [x, -z]) });
-/** The cars on the car park, and those on the roof in molndalsvagen.js, for ../../features/roof-cars.js. */
+/** The cars on the car park, for ../../features/roof-cars.js. */
 export const CARS = [
-  ...BY_THE_ROAD,
   row([0.87, 0.49], [
     [1459.2, 1606.8], [1460.6, 1609], [1463.9, 1615.2], [1467.8, 1621.9], [1470.1, 1626.5], [1472.5, 1630.8], [1475, 1635], [1476.4, 1637.4], [1473.4, 1609.9], [1474.9, 1612.9], [1477.2, 1616.6],
     [1480.1, 1621.3], [1481.4, 1623.7], [1477.5, 1604.4], [1483.3, 1593], [1485.7, 1597.3],

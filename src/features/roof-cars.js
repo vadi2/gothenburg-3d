@@ -26,14 +26,14 @@ export default {
       for (let i = 0; i < list.length; i++) {
         if (i % 2000 === 1999) yield;
         const b = list[i];
-        if (b.c !== 'parking' && b.look !== 'mileLow') continue; // the shops of molndalsvagen.js have a car park on the roof
+        if (b.c !== 'parking') continue;
         const ring = flatToXZArray(b.r[0]);
         for (const row of left) {
           if (!pointInRing(row.on[0], -row.on[1], ring)) continue;
           left.delete(row);
           let low = Infinity;
           for (let k = 0; k < ring.length; k += 2) low = Math.min(low, ctx.heightAt(ring[k], ring[k + 1]));
-          const y = Math.max(low, b.floor ?? -Infinity) + (row.rise ?? 0) + b.h / 10 - PARAPET - LIFT + CLEAR, along = Math.atan2(row.way[0], -row.way[1]);
+          const y = Math.max(low, b.floor ?? -Infinity) + b.h / 10 - PARAPET - LIFT + CLEAR, along = Math.atan2(row.way[0], -row.way[1]);
           for (const [x, north] of row.cars) {
             let car = pick(random);
             for (let t = 0; t < 20 && (car.type.length > LONG || car.type.width > WIDE); t++) car = pick(random);
