@@ -5,7 +5,7 @@ import { disc } from '../brunnsbo-towers.js';
 import { way } from '../far-yards-plan.js';
 import { postRoof } from '../post-roof.js';
 
-const SLABS = '#a8a097', PALE = '#c9c1b0', SAND = '#bfa57d', LAWN = '#5b7a41', SOIL = '#5c4a3b', ROCK = '#8e8a82', BLUE = '#5f8bb0', WHITE = '#e3e4e0';
+const SLABS = '#a8a097', PALE = '#c9c1b0', SAND = '#bfa57d', LAWN = '#5b7a41', SOIL = '#5c4a3b', ROCK = '#76746d', BLUE = '#5f8bb0', WHITE = '#e3e4e0';
 const oval = (x, z, a, b) => Array.from({ length: 20 }, (_, k) => [x + a * Math.cos((k * Math.PI) / 10), z + b * Math.sin((k * Math.PI) / 10)]);
 
 export const YARDS = [
@@ -15,9 +15,10 @@ export const YARDS = [
   // The one by the shops on Topasgatan, round an island of grass
   [[[-3041, 6628], [-3036, 6628.8], [-3002, 6630.3], [-2996, 6631.5], [-2993, 6635], [-2992, 6640], [-2993, 6652], [-2996, 6655], [-3033.3, 6655]], [[-3036, 6641], [-3035, 6637], [-3031, 6634.5], [-3027.5, 6635.5], [-3026.5, 6639], [-3027, 6645], [-3029, 6646], [-3034.5, 6645]]],
   // Behind the shops, for lorries
-  [[[-3182.5, 6693.5], [-3148, 6693], [-3148, 6687.5], [-3117.5, 6687.2], [-3117.5, 6709.5], [-3122, 6710], [-3150, 6709.5], [-3164, 6711.5], [-3182.5, 6711.5]]],
+  [[[-3194.4, 6694], [-3148, 6693], [-3148, 6687.5], [-3117.5, 6687.2], [-3117.5, 6709.5], [-3122, 6710], [-3150, 6709.5], [-3164, 6711.5], [-3182, 6711]]],
   // West of the low white house of the hospital, and the turning place south of it
   [[[-3287, 6290], [-3280.8, 6290], [-3282.5, 6345.5], [-3270.5, 6345.5], [-3270.5, 6340], [-3265, 6340], [-3264.5, 6362], [-3271, 6362.5], [-3279, 6357.5], [-3287, 6349], [-3288.8, 6343]]],
+  [[[-3214, 6376.4], [-3191.2, 6376.4], [-3191.2, 6387.2]]], // The foot of the ramp in the parking deck
   // The paths of the park on the hill
   ...[
     [[-3520, 6463.5], [-3480, 6463], [-3473, 6457], [-3458, 6437], [-3444, 6412]],

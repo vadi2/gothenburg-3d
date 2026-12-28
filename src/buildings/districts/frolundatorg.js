@@ -3,6 +3,7 @@
 // Walls: described and pictured in the city museum's study of Järnbrott and Frölunda Torg; which gable is painted red and which blue is a guess, and so are the small houses' walls. docs/reference/frolunda.md
 import { MODERN } from '../styles.js';
 import { DECKS } from '../../yards/far/frolundatorg.js';
+import { PARAPET } from '../roofs.js';
 import { DECK, floorsOf, pinDecks } from './backa.js';
 import { lay, openRoofs, strip } from './roof-pieces.js';
 import { all, flat, floors, markStores, nameLooks, settleHouses, store } from './settle.js';
@@ -76,8 +77,8 @@ const PLANTED = (() => {
 })();
 /** The same on another one, `east` and `down` metres from it. */
 const moved = (works, east, down) => works.map((piece) => ({ ...piece, at: piece.at.map((v, i) => v + (i % 2 ? down : east)) }));
-/** The garden on the garage at the foot of each block, with its white pavilion. */
-const garden = (x, z, h, works) => flat('#b9b6ac', '#a5a094', { shut: 1, board: 0.9, cap: '#c9c7be', works, tower: [pavilion(x, z, h)] });
+/** The garden on the garage at the foot of each block, with its white pavilion. These roofs have no parapet, so the works begin that much under them. */
+const garden = (x, z, h, works) => flat('#b9b6ac', '#a5a094', { shut: 1, board: 0.9, cap: '#c9c7be', works: works.map((piece) => ({ ...piece, walls: piece.walls + PARAPET })), tower: [pavilion(x, z, h)] });
 const EAST = [1, 0], SOUTH_EAST = [0.7, -0.7], WHITE = '#e6e5df';
 
 const { LOOKS, named } = nameLooks('frtorg', [
