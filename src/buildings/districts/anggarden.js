@@ -123,7 +123,7 @@ const HOUSES = [
   [-1361, 2989, 'angTrams'], [-1368, 3020, 'angTramsPale'], [-1262, 2843, 'angVilla'], [-739, 2848, 'botStore'], [-768, 2797, 'botStore'],
   // The Botanical Garden.
   [-951, 2664, 'botOffice'], [-968, 2659, 'botCopper'], [-982, 2675, 'botEnd'], [-994, 2687, 'botGate'], [-1004, 2701, 'botGate'], [-1018, 2727, 'botMarine'], [-1008, 2713, 'botPlanted'], [-990, 2725, 'botWorkshop'], [-909, 2646, 'botPlanted'],
-  [-920, 2634, 'botShed'], [-881, 2652, 'botShed'], [-927, 2663, 'botStaff'], [-770, 2435, 'uniWhite'],
+  [-920, 2634, 'botShed'], [-881, 2652, 'botShed'], [-927, 2663, 'botStaff'],
   // Botanhuset, cut by the edges of its roofs: pipeline/blocks/anggarden.py.
   [-949, 2854, 'botHouse'], [-967, 2837, 'botHouse'], [-986, 2817, 'botHouse'], [-965, 2810, 'botHouse'], [-944, 2824, 'botHouse'], [-932, 2838, 'botHouse'], [-1021, 2789, 'botWing'], [-1012, 2805, 'botInstitute'], [-959, 2869, 'botInstitute'], [-983, 2842, 'botInstitute'],
   // The park's work yard.
@@ -131,7 +131,7 @@ const HOUSES = [
   // Medicinareberget.
   [-662, 2224, 'uniChildren'], [-675, 2257, 'uniChildren'], [-686, 2317, 'uniChildren'], [-669, 2294, 'uniPale'], [-685, 2285, 'uniPassage'], [-653, 2242, 'uniGlass'],
   [-684, 2236, 'uniPale'], [-636, 2252, 'uniLift'], [-467, 2107, 'uniGlass'], [-444, 2187, 'uniWhite'],
-  [-709, 2182, 'uniRed'], [-690, 2190, 'uniRed'], [-648, 2363, 'uniWhite'], [-676, 2406, 'uniMossy'], [-681, 2355, 'uniWhite'],
+  [-709, 2182, 'uniRed'], [-690, 2190, 'uniRed'], [-676, 2406, 'uniMossy'], [-681, 2355, 'uniWhite'],
   // The lower parts of the laboratories; their wings are in medicinareberget.js.
   [-459, 2259, 'uniYellow'], [-461, 2285, 'uniYellow'], [-445, 2243, 'uniYellow'], [-434, 2288, 'uniYellow'], [-434, 2233, 'uniYellow'], [-457, 2262, 'uniYellow'], [-426, 2259, 'uniYellow'], [-439, 2223, 'uniYellow'], [-467, 2303, 'uniYellow'],
   [-494, 2285, 'uniYellow'], [-436, 2323, 'uniYellow'], [-522, 2388, 'uniYellow'], [-514, 2289, 'uniYellow'],

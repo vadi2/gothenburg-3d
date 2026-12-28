@@ -1,4 +1,4 @@
-// The parked cars by the quays of Nya Varvet, x -4975 to -4320, z 2330 to 2515, for src/features/far-yards.js (T61). Read off the city's aerial photo of 2025; their asphalt is in car-parks.json.
+// The parked cars by the quays of Nya Varvet, x -4975 to -4320, z 2330 to 2515, and at Rya harbour, for src/features/far-yards.js (T61). Read off the city's aerial photo of 2025; their asphalt is in car-parks.json.
 
 /** Rows of bays, written like ROWS in far-yards-plan.js. */
 export const QUAY_ROWS = [
