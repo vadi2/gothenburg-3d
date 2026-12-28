@@ -2,6 +2,7 @@
 // Shapes, roofs and their colours: the city's aerial photos of 2015 to 2021. The church: brick, slate and the place of its tower after what the parish and Wikipedia write. Its windows, and the walls of all the others, are guesses. docs/reference/savedalen.md
 import { LAMELLA, MODERN, WOOD } from '../styles.js';
 import { boxMiddle, settleHouses } from './settle.js';
+import { barrel } from './stabbetorget.js';
 
 const BRICK = '#7d4333', SLATE = '#5a6167', OAK = '#5b4030', PANE = '#4b4540';
 const slit = (u, w, low, high, win = 1) => ({ u, w, win, y: [low, high] });
@@ -27,7 +28,9 @@ export const LOOKS = {
   savedalenLongSchool: { style: LAMELLA, walls: ['#b98d5c'], brick: 1, plain: 1, roof: 'gabled', sheet: '#7f8f98', pitch: 0.16, eaves: 0.5, stack: 0, sober: 1 },
   savedalenSchoolHall: { style: MODERN, walls: ['#b98d5c'], brick: 1, plain: 1, roof: 'flat', felt: '#c3cad0', cap: '#d5d8da', noPlant: 1 },
   savedalenNewSchool: { style: MODERN, walls: ['#9a8f80'], fresh: 1, plain: 1, roof: 'gabled', sheet: '#76838b', pitch: 0.2, eaves: 0.4, stack: 0 },
-  savedalenSportsHall: { style: MODERN, walls: ['#9b5a43'], brick: 1, plain: 1, hall: 1, roof: 'flat', felt: '#868e92', cap: '#6d7478', noPlant: 1 },
+  savedalenSportsHall: { style: MODERN, walls: ['#9b5a43'], brick: 1, plain: 1, hall: 1, roof: 'flat', felt: '#7c8488', cap: '#6d7478', noPlant: 1, // a vault over the hall, its rise a guess, and flat roofs beside it
+    works: barrel([[6022.4, -2378.8], [6025.2, -2336.5]], [[6049.3, -2377.2], [6051.3, -2338.5]], 2.6, 'zinc') },
+  savedalenEdgeSchool: { style: MODERN, walls: ['#b98d5c'], brick: 1, plain: 1, roof: 'flat', felt: '#4d5356', cap: '#6d7478', noPlant: 1 }, // Oxledsskolan, what of it lies on the ground of the game; its walls are a guess
   savedalenNursery: { style: WOOD, walls: ['#8c3a2c'], plain: 1, roof: 'gabled', pitch: 0.3, eaves: 0.6, stack: 0 },
   savedalenFlats: { style: LAMELLA, walls: ['#c9a676'], brick: 1, roof: 'gabled', tiles: 1, pitch: 0.38, eaves: 0.5, stack: 0, grounded: 1, balcony: { cols: ['#e4e2da'], every: 2, from: 0, to: [-0.29, 0.96] } },
   savedalenShelter: { style: MODERN, walls: ['#7b7f80'], plain: 1, blind: 1, gable: '#7b7f80', roof: 'flat', felt: '#565b60', cap: '#6d7275', rim: 0.08, noPlant: 1 }, // by the ball court
@@ -45,7 +48,7 @@ const HOUSES = [ // x, z, look; the roofs in the colour of the photo
   [6257.85, -2367.9, 'savedalenParish'], [6259.5, -2353.8, 'savedalenEntry'], [6262.8, -2343.9, 'savedalenParish'],
   [6132.7, -2414.15, 'savedalenOldSchool'], [6164, -2410.5, 'savedalenOldSchool'], [6147.3, -2408, 'savedalenSchoolLink'],
   [6111.65, -2447.35, 'savedalenLongSchool'], [6077.55, -2414.45, 'savedalenSchoolHall'], [6157, -2381.4, 'savedalenNewSchool'],
-  [6039.25, -2360.65, 'savedalenSportsHall'], [6054.7, -2327.1, 'savedalenNursery'],
+  [6039.25, -2360.65, 'savedalenSportsHall'], [6353.5, -1130, 'savedalenEdgeSchool'], [6054.7, -2327.1, 'savedalenNursery'],
   [6122.35, -2496.95, 'savedalenFlats'], [6140.65, -2519.95, 'savedalenFlats'], [6140.1, -2502, 'savedalenGarages'], [6078.2, -2383.5, 'savedalenShelter'],
   [6292.55, -2323.7, 'savedalenWhite'], [6295.55, -2329.35, 'savedalenWhite'],
   [5913.35, -1605.7, 'savedalenHomeLink'], [5623.05, -1513.6, 'savedalenGreenVilla'],

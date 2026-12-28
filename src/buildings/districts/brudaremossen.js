@@ -9,6 +9,12 @@ const barn = { style: WOOD, walls: ['#7d3327'], plain: 1, sober: 1, roof: 'gable
 const hall = { style: INDUSTRY, walls: ['#a9adab'], plain: 1, roof: 'gabled', pitch: 0.16, eaves: 0.3, stack: 0 };
 const riding = (sheet) => ({ ...hall, walls: ['#8f9492'], blind: 1, gable: '#8f9492', sheet });
 
+/** A roof light of the great barn at Helenedal round x, z: 5.6 by 1.3 m, turned by 25 degrees as its ridge line is. */
+const roofLight = ([x, z]) => {
+  const [ax, az] = [2.54, -1.18], [bx, bz] = [0.27, 0.59]; // half of its length, half of its width
+  return { at: [x - ax - bx, z - az - bz, x + ax - bx, z + az - bz, x + ax + bx, z + az + bz, x - ax + bx, z - az + bz], skin: 'pale', walls: 0.2 };
+};
+
 export const LOOKS = {
   brudStation: station,
   brudHall: { ...station, walls: ['#9a9d9b'], blind: 1, gable: '#9a9d9b', felt: '#a3a7a9', cap: '#7d8284' },
@@ -19,7 +25,7 @@ export const LOOKS = {
   brudShed: { style: WOOD, walls: ['#6b2f25'], plain: 1, roof: 'gabled', sheet: '#8d9ba4', pitch: 0.15, eaves: 0.3, stack: 0 },
   brudBarn: barn,
   brudBarnRed: { ...barn, tiles: 0, sheet: '#a4483c', pitch: 0.3 },
-  brudWorks: { ...hall, sheet: '#747c7e' },
+  brudWorks: { ...hall, roof: 'flat', felt: '#5b6367', cap: '#4e5659', noPlant: 1, works: [[5220, 3814.5], [5221.5, 3817], [5223, 3819.5], [5210, 3820], [5211.3, 3823]].map(roofLight) }, // one low slope of dark sheet
   brudRiding: riding('#bcc0c4'), // pale sheet, and at its western end an older or newer part under dark
   brudRidingWest: riding('#5c6669'),
   brudRidingPorch: { ...riding('#7f8a8f'), roof: 'flat', felt: '#7f8a8f', cap: '#6d777b', noPlant: 1, shut: 1 },
