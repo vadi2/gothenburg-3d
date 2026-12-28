@@ -71,7 +71,7 @@ export default {
       round.count = count;
       for (let i = 0; i < count; i++) {
         const t = {
-          id: trams.length, old: isOld(trams.length), line, round, way: 0, first: 0, path: [], s: 0, total: 0, speed: 0, state: 'run', dwell: 0, lastStop: null,
+          id: trams.length, old: isOld(trams.length), line, round, way: 0, first: 0, path: [], s: 0, total: 0, speed: 0, state: 'run', dwell: 0, extra: 0, lastStop: null,
           stuck: 0, held: 0, bellAt: 0, carSince: null, pushOn: 0, door: 0, brake: 0, brakeUntil: 0, x: 0, y: 0, z: 0, exit: null,
           body: new Float64Array(2 * (LENGTH / 5 + 1)), // points every 5 m, front to back
           cars: Array.from({ length: CARS }, () => ({ x: 0, z: 0, dx: 0, dz: 1, visible: false })),
@@ -221,7 +221,7 @@ export default {
       if (stop && stopD - step < 0.4) {
         t.state = 'dwell'; t.speed = 0; t.lastStop = stop.group;
         const gap = gapAhead(t);
-        t.dwell = 8 + 9 * rand() ** (gap < EVEN ? 0.5 : gap > 2 - EVEN ? 2 : 1) + Math.max(0, Math.min(8, (EVEN - gap) * 25)); // much too near: up to 8 s more
+        t.dwell = 8 + 9 * rand() ** (gap < EVEN ? 0.5 : gap > 2 - EVEN ? 2 : 1) + (t.extra = Math.max(0, Math.min(8, (EVEN - gap) * 25))); // much too near: up to 8 s more
       }
       // Safety net: a tram that got gridlocked out of sight starts over elsewhere on its line.
       t.stuck = t.speed < 0.05 && t.state === 'run' ? t.stuck + dt : 0;
