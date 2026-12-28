@@ -50,10 +50,10 @@ export default {
       const n = count * 3;
       for (let i = 0; i < n; i++) { // the first ones on the ground, side by side, the others on top of them
         const r = (k) => hash(cx + i, cz - i, k), low = i < n * 0.6, u = (2 * r(1) - 1) * a * (low ? 0.92 : 0.8), v = (2 * r(2) - 1) * b * (low ? 0.92 : 0.7);
-        const [x, z] = spot(cx, cz, -turn, u, v), y = ctx.heightAt(x, z) + (low ? -0.05 : top * (0.3 + 0.25 * r(3))), way = -turn + (r(4) < 0.5 ? 0 : Math.PI / 2) + (r(5) - 0.5) * 0.6, high = top * (0.2 + 0.4 * r(6)), light = 0.65 + 0.7 * r(7);
-        const colour = colours[Math.floor(r(8) * colours.length)], kind = r(9);
+        const [x, z] = spot(cx, cz, -turn, u, v), y = ctx.heightAt(x, z) + (low ? -0.05 : top * (0.3 + 0.25 * r(3))), lengthwise = r(4) >= 0.5, way = -turn + (lengthwise ? Math.PI / 2 : 0) + (r(5) - 0.5) * 0.6, high = top * (0.2 + 0.4 * r(6)), light = 0.65 + 0.7 * r(7);
+        const colour = colours[Math.floor(r(8) * colours.length)], kind = r(9), room = lengthwise ? a - Math.abs(u) : b - Math.abs(v); // to the heap's edge
         if (kind < 0.34) put('block', x, y, z, 0.35 + 0.8 * r(10) ** 2, high, 0.5 + 1.3 * r(11), way, colour, light, low ? 0 : (r(12) - 0.5) * 0.5);
-        else if (kind < 0.76) put('block', x, y + high * 0.6 * r(14), z, 0.1 + 0.2 * r(10), 0.1 + 0.16 * r(11), 1.4 + 2.8 * r(12), way, colour, light, (r(13) - 0.4) * 0.5);
+        else if (kind < 0.76) put('block', x, y + high * 0.6 * r(14), z, 0.1 + 0.2 * r(10), 0.1 + 0.16 * r(11), Math.min(1.4 + 2.8 * r(12), 1 + 2 * room), way, colour, light, (r(13) - 0.4) * 0.5);
         else if (kind < 0.9) { const thick = 0.15 + 0.4 * r(10) ** 2; put('tube', x, y + thick / 2, z, thick, thick, 1 + 2 * r(11), way, colour, light, low ? 0 : (r(12) - 0.5) * 0.6); }
         else { const wide = 0.6 + 0.8 * r(10); put('ring', x, y, z, wide, high * 0.6, wide, way, colour, light, (r(12) - 0.5) * 0.4); }
       }
@@ -69,17 +69,21 @@ export default {
     for (const [x, z, long, wide, high, turn, colour] of BLOCKS) { put('block', x, ctx.heightAt(x, z) - 0.2, z, long, high + 0.2, wide, -turn, colour); solid(x, z, long / 2, wide / 2, -turn); }
 
     // The gantry crane: a foot on each track, two legs on it that lean together, two girders over them with ties between, and the trolley with its hook
-    for (const [a, b] of TRACKS) { const { x, z } = line(a, b); beam(a, b, ctx.heightAt(x, z) - 0.2, 0.5, 0.3, CONCRETE); }
+    const PIECES = 9; // of a track, each on its own ground
+    for (const [a, b] of TRACKS) for (let i = 0; i < PIECES; i++) {
+      const [p, q] = [i, i + 1].map((k) => [a[0] + (b[0] - a[0]) * k / PIECES, a[1] + (b[1] - a[1]) * k / PIECES]), { x, z } = line(p, q);
+      beam(p, q, ctx.heightAt(x, z) - 0.3, 0.5, 0.4, CONCRETE);
+    }
     const { from, to, under } = GANTRY, main = line(from, to), s = Math.sin(main.turn), c = Math.cos(main.turn), base = ctx.heightAt(main.x, main.z), on = (across, along) => spot(main.x, main.z, main.turn, across, along);
-    const lean = Math.atan2(2.3, under - 0.6), high = Math.hypot(2.3, under - 0.6); // of a leg, from 3.3 m beside the girders to 1 m
     for (const side of [-0.85, 0.85]) beam(on(side, -main.long / 2), on(side, main.long / 2), base + under, 0.38, 0.9, CRANE);
     for (let i = 0; i <= 8; i++) beam(on(-0.85, (i / 8 - 0.5) * (main.long - 0.3)), on(0.85, (i / 8 - 0.5) * (main.long - 0.3)), base + under + 0.2, 0.2, 0.3, CRANE);
     for (const [a, b] of TRACKS) {
-      const way = line(a, b).turn, tx = Math.sin(way), tz = Math.cos(way), d = ((a[0] - main.x) * tz - (a[1] - main.z) * tx) / (s * tz - c * tx), foot = on(0, d); // where the girders cross the track
-      beam(spot(...foot, way, 0, -3.6), spot(...foot, way, 0, 3.6), base + 0.25, 0.4, 0.45, CRANE);
+      const way = line(a, b).turn, tx = Math.sin(way), tz = Math.cos(way), d = ((a[0] - main.x) * tz - (a[1] - main.z) * tx) / (s * tz - c * tx), foot = on(0, d), // where the girders cross the track
+        y = ctx.heightAt(...foot), rise = base + under - y - 0.5, lean = Math.atan2(2.3, rise), high = Math.hypot(2.3, rise); // a leg goes from 3.3 m beside the girders to 1 m
+      beam(spot(...foot, way, 0, -3.6), spot(...foot, way, 0, 3.6), y + 0.1, 0.4, 0.45, CRANE);
       for (const side of [-1, 1]) {
         const [x, z] = spot(...foot, way, 0, side * 3.3);
-        put('block', x, base + 0.6, z, 0.35, high, 0.35, way, CRANE, 1, side * lean);
+        put('block', x, y + 0.5, z, 0.35, high, 0.35, way, CRANE, 1, side * lean);
         solid(x, z, 0.4, 0.5, way);
       }
     }

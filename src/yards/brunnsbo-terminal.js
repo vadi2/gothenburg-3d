@@ -13,7 +13,7 @@ export const VANS = [[1287, -2643.4, 1288.8, -2650, WHITE], [1290.2, -2642.4, 12
 export const CARS = [
   [[0.25, -0.97], [[1248, -2661], [1260.3, -2657.2], [1263.8, -2658.4], [1297.4, -2646.2], [1300, -2643.4], [1328, -2647], [1334.6, -2646.8], [1337.8, -2646.2], [1341.4, -2647.2], [1335.8, -2678.6], [1342, -2677.6], [1347, -2677.8]]],
   [[-0.97, -0.25], [[1347.4, -2682], [1262, -2706.4], [1262.4, -2709], [1260, -2697.4], [1258.8, -2695], [1258, -2690.6]]],
-  [[0.95, -0.3], [[1362.6, -2639], [1363.4, -2641.4], [1364.4, -2643.6], [1365.6, -2646], [1366.6, -2648.4]]],
+  [[0.95, 0.27], [[1362.6, -2639], [1363.4, -2641.4], [1364.4, -2643.6], [1365.6, -2646], [1366.6, -2648.4]]],
 ];
 /** Bodies of lorries that stand on their legs at the gates: rear, front, colour. */
 export const BODIES = [
@@ -22,7 +22,7 @@ export const BODIES = [
 ];
 /** The loading houses along the southern wall, one at each gate, and the two open roofs beside them: features/brunnsbo-steel-yard.js. */
 export const GATES = { from: [1270.4, -2709.7], to: [1332.2, -2692.8], n: 13, wide: 4, deep: 3.4, high: 3.6 };
-export const ROOFS = [[1334.2, -2689.4, 3.2, 8.6, 3.4, '#5d6a6c'], [1340.2, -2686.6, 5.4, 8.6, 3.2, '#56666a']]; // x, z, across, along, height
+export const ROOFS = [[1334.2, -2689.4, 3.2, 8.6, 3.75, '#5d6a6c'], [1340.2, -2686.6, 5.4, 8.6, 3.2, '#56666a']]; // x, z, across, along, height
 export const TURN = -0.27; // of the hall
 /** Flat trailers and a bare frame: rear, front, m across, colour. */
 export const FLATS = [[[1366.2, -2682], [1367.8, -2668.6], 2.5, '#a99c86'], [[1376, -2697], [1373.4, -2686.4], 2.3, '#4a4d4e'], [[1359.6, -2656.4], [1357.6, -2650], 2.3, '#a99c86']];
