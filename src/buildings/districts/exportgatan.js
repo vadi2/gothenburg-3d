@@ -26,9 +26,9 @@ const { LOOKS: OWN, named: HOUSES } = nameLooks('exportgatan', [
   hall(1977, -4215, '#d8b84a', { noPlant: 1 }, '#3a4147'), hall(1902, -4149, '#dfe0dc', {}, '#657582'), hall(1821, -4158, '#d8b84a', {}, '#7b8482'),
   // Solar cells from end to end on two, a field of them on the third; a white edge round the fourth
   hall(1380, -3662, DARK, { noPlant: 1, solar: { at: [[1375.4, -3727, 1362.4, -3608, 13], [1393, -3725, 1382, -3606, 13]] } }, '#5a4c49'), hall(1487, -3848, GREY, { noPlant: 1, solar: { at: [[1478, -3859, 1509, -3851, 11], [1475, -3847, 1505, -3839, 11]] } }, '#4a565f'),
-  // A dark roof with two rows of long skylights; its part in the east is higher and white
+  // A dark roof with two rows of long skylights; its part in the east is pale, and drawn a little higher
   hall(1737.9, -4032.9, PALE, { noPlant: 1, works: [
-    { at: [1764.4, -4055.6, 1783, -4052.8, 1775.4, -4005.2, 1757.7, -4008], skin: 'pale', walls: 0.6 },
+    { at: [1765.7, -4055, 1782.4, -4052.4, 1775, -4005.8, 1758.3, -4008.4], skin: 'pale', walls: 0.9 },
     ...[[1716, -4048.5], [1728, -4046.5], [1739.7, -4044.7], [1751.7, -4042.7], [1707.7, -4034.6], [1719.6, -4032.8], [1731.5, -4030.8], [1743.2, -4029]].map(([x, z]) => ({ at: skylight(x, z), skin: 'glass', walls: 0.5 }))] }, '#59646d'),
   hall(1487, -3596, PALE, { solar: { at: [[1474, -3569, 1513, -3565, 28]] } }, '#8d9090'), hall(1386, -3818, '#d5d2c8', { cap: WHITE }, '#4c5156'),
   [1599, -3853, { style: PLAIN, plain: 1, walls: ['#7d9aa3'], roof: 'flat', noPlant: 1 }], // a round tower of 12 m at the corner of the office

@@ -13,7 +13,7 @@ x 1262 to 2000, z -4440 to -3530, and north of that x 1440 to 2000 up to z -5152
 - **North of z -4440** (`exportgatan-north`): seven white halls side by side with parked cars in the lanes between them; two great works of many parts, 208 by 188 m in the west, round a green court, and 173 by 105 m in the east; a haulier's terminal in the shape of an L with trailers along its docks; yards of a waste firm with green and rusty skips; builders' stacks of timber; an office of many parts round two yards, with a brown roof on posts over cars beside it. Nineteen pieces are missing in the survey, middles of halls, parts of that office and canopies, and were read off the photo (`more` in `pipeline/far/exportgatan-north.json`).
 
 - **A low brick house at (1790, -4916):** three wings under pale green sheet and a flat dark one in the east, round a garden with a path. The survey has one outline round it all; the wings are read off the photo.
-- **The hall at (1738, -4033):** dark roof with two rows of four skylights, a higher white part 18 m wide east of them.
+- **The hall at (1738, -4033):** dark roof with two rows of four skylights, a pale part 18 m wide east of them (how much higher, if at all, is a guess).
 
 ## Guesses
 All walls: no photo of them was at hand. Gates, windows and doors. Heights of trailers, containers and stacks. How many of each row of bays are taken is counted roughly, what cars they are is chance.

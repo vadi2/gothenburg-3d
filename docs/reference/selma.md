@@ -17,4 +17,4 @@ All walls: no photo of them was at hand that could be used. Doors, windows and t
 - On the terrace round the court two low walls cross where its two halves meet (1052, -4636; 1095, -4618): the game's, not the photo's.
 
 ## The yard at (1000, -4985)
-Between the houses north of the square: a playground in sand, about 30 by 25 m, a red court with four raised beds, asphalt paths and low beds of bushes, off the photo of 2025 (`src/yards/far/selma-playground.js`). What one plays on there, and all heights, are by eye.
+Between the houses north of the square: a playground in sand, about 30 by 25 m, a red court with four raised beds, asphalt paths, planted beds and bushes, off the photo of 2025 (`src/yards/far/selma-playground.js`). What one plays on there, and all heights, are by eye.
