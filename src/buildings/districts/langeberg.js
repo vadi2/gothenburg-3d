@@ -1,5 +1,5 @@
 // Works, offices, car dealers, a riding stable and a prison on both sides of Söderleden, west and south of Eklanda in Mölndal, x -1000 to 0, z 4000 to 6750 (pipeline/mapped/langeberg.json; in public/data/far-houses.json).
-// Shapes, colours and heights of the roofs are read off the city's aerial photo of 2021 and its shadows; no open source shows the walls: what they are made of is a guess in the manner of such places. docs/reference/langeberg.md
+// Shapes, colours and heights of the roofs are read off the city's aerial photo of 2021 and its shadows (the prison's northern house, the hall in the works yard and the dark roofs with solar panels: of 2025); no open source shows the walls: what they are made of is a guess in the manner of such places. docs/reference/langeberg.md
 import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { all, boxMiddle, nameLooks, settleHouses } from './settle.js';
 
@@ -56,7 +56,7 @@ const { LOOKS: NAMED, named } = nameLooks('langeberg', [
   // Solar panels in rows on a dark roof, a raised part in the middle and pale sheet over the round corner
   [-797.5, 6616.5, { ...showroom(PALE, EAST), felt: FELT,
     solar: { at: [[-825.5, 6556, -770.5, 6556, 8], [-825.5, 6576, -772, 6576, 8], [-826, 6596, -771, 6596, 8], [-826.5, 6616, -794, 6616, 8], [-779, 6616, -772, 6616, 7.5], [-827, 6625, -785.5, 6625, 5], [-828, 6686.7, -801, 6686.7, 24], [-799, 6686.7, -771, 6686.7, 24]] },
-    tower: [{ ring: [[-800.5, 6640], [-767.6, 6641], [-767.8, 6672], [-800.5, 6672]], h: 5.5, wall: '#9ba1a2', cap: '#d9dcda', deck: '#8b9290', blind: 1, noPlant: 1 }, { ring: [[-815.5, 6632], [-800.7, 6632], [-800.7, 6671], [-815.5, 6671]], h: 1, wall: '#9ba1a2', cap: '#9ba1a2', deck: '#7f8588', blind: 1, noPlant: 1 }],
+    tower: [{ ring: [-800.5, -6640, -767.6, -6641, -767.8, -6672, -800.5, -6672], h: 14.3, wall: '#8b9192', cap: '#d9dcda', deck: '#747b7b', gable: '#8b9192', blind: 1, noPlant: 1 }, { ring: [-815.5, -6632, -800.7, -6632, -800.7, -6671, -815.5, -6671], h: 9.6, wall: '#8b9192', cap: '#9ba1a2', deck: '#676d70', gable: '#8b9192', blind: 1, noPlant: 1 }],
     works: [{ at: [-770.4, 6673, -767, 6676.2, -757.6, 6687.6, -770.4, 6687.6], skin: 'estrid', walls: 0.5 }, { at: [-770.4, 6687.6, -757.6, 6687.6, -752, 6702.2, -770.4, 6702.2], skin: 'estrid', walls: 0.5 }, { at: [-768.6, 6702.2, -752, 6702.2, -752, 6710, -768.6, 6709.4], skin: 'estrid', walls: 0.5 }] }],
   [-27.1, 6540.2, showroom(WHITE, SOUTH)],
   [-400.5, 6517.8, store(WHITE)],

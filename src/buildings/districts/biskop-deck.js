@@ -1,12 +1,12 @@
 // The parking deck in Biskopsgården beyond the edge of the map, at (-4186, -1384): a pale slab of concrete in the shape of an L, with asphalt behind it at the same height (T62).
-// Its outline and the bays are read off the city's aerial photo of 2025, its height off the city's laser scan (both CC0): 50.3 m above the sea, 48.3 in the game. Here it lies 0.3 m higher, as the game's ground comes up to 48.5 m inside it.
-// The asphalt and the cars: src/yards/far/biskop-deck.js. What its walls look like shows in no open photo: a guess.
+// Its outline is read off the city's aerial photo of 2025, its height off the city's laser scan (both CC0): 50.3 m above the sea, 48.3 in the game. Here it lies 0.3 m higher, as the game's ground comes up to 48.5 m inside it.
+// The asphalt and the cars on the slab: src/yards/far/biskop-deck.js. What its walls look like shows in no open photo: a guess.
 import { INDUSTRY } from '../styles.js';
 import { nameLooks, settleHouses } from './settle.js';
 
 /** Metres in the game: the lowest ground round it, from where its height counts. */
 export const FLOOR = 45.2;
-const CONCRETE = '#c4c4b2', WALL = '#a9a69c';
+const CONCRETE = '#9b9c8c', WALL = '#9c998f';
 const { LOOKS, named } = nameLooks('biskopDeck', [
   [-4185.5, -1384.5, { style: INDUSTRY, plain: 1, blind: 1, gable: WALL, walls: [WALL], roof: 'flat', cap: CONCRETE, board: 1.1, deck: [CONCRETE], noPlant: 1, paved: 1, street: 1 }],
 ]);
