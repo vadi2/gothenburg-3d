@@ -40,6 +40,7 @@ Built since 28 December 2026: `src/features/keillers-pond.js` (rim, reeds, bins,
 - The rim is of granite boulders, 0.6 to 1 m long, moss on top. Along the gravel in the north-west flat ones, level with it, a single row; at the tongue of lawn north of it a wall of rough ones; on the far side a low, dark, mossy wall that stands a hand above the lawn.
 - A bed of dry straw-yellow reeds, about 1 m high, in the western end, dead leaves and mud round it.
 - The paths are of red-brown to purple gravel (#7c5f5a in shade), 2.5 m wide, and widest at the north-western corner, where they meet. A drain with bars in it, near the stones.
+- The lane between school and park (Villa Parkudden) is 6.2 m of asphalt from the wall to the lawn, without a pavement; the map had it 2 m too far south.
 - Lamps: grey-green poles with a yellowish globe. Benches: light slats on ornate dark iron. Bins: round, black, with a sloping lid and a slot.
 - Tall birches with hanging twigs on the lawns by the water, oaks in the west, beeches up the hill. Rhododendrons, over 2 m, by the lane; a red-twigged bush south-west of the pond.
 

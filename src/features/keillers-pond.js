@@ -20,7 +20,7 @@ const LOOK = [
   { long: 0.72, high: 0.27, deep: 0.3, courses: [-0.32, 0.06], moss: 0.3 },
   { long: 0.7, high: 0.27, deep: 0.28, courses: [-0.36, 0.02], moss: 0.75 },
 ];
-const BINS = [[-1561.5, -946.6, 2.3], [-1505.4, -939, 0.4], [-1491, -931.1, 0.4]]; // x, z, which way the slot faces
+const BINS = [[-1565.1, -944.1, 2.3], [-1505.4, -939, 0.4], [-1491, -931.1, 0.4]]; // x, z, which way the slot faces
 const LIDS = [[-1513.1, -929.2, 0.45], [-1502.6, -917.2, 0.6]]; // round lids of concrete in the water by the wall
 const GRATE = [-1557.9, -944.2, 0.5];
 const REEDS = { x: -1550.4, z: -928.9, rx: 6.6, rz: 3.7, turn: 0.18, many: 300 };
@@ -141,6 +141,7 @@ export default {
     const model = site('Pond in Keillers park', ...FROM, 0, ring, build);
     ctx.scene.add(reeds(ctx.THREE, model.position.y + LEVEL));
     for (const [x, z] of BINS) ctx.addCollider(circle(x, z, 0.3, 8), 'landmark');
+    for (const [x0, x1] of RHODODENDRONS) ctx.addCollider([x0, ROWS[0] - 0.8, x1, ROWS[0] - 0.8, x1, ROWS[1] + 0.8, x0, ROWS[1] + 0.8], 'landmark');
     const row = (x0, x1, z, wide, h, luck, tint) => ({ x: (x0 + x1) / 2, z, rot: Math.PI / 2, len: x1 - x0, wide, h, kind: 'shrubs', luck, tint });
     (ctx.gardenHedges ??= []).push(...RHODODENDRONS.flatMap(([x0, x1], n) => ROWS.map((z, k) => row(x0 + 0.6 * k, x1 - 0.4 * k, z, 2.3, 2.3 - 0.4 * k - 0.15 * n, 0.2 + 0.3 * n, [0.14, 0.25, 0.095]))),
       row(-1562.4, -1558.9, -924.6, 2.2, 1.5, 0.7, [0.34, 0.2, 0.14]));

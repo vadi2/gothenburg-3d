@@ -1,4 +1,4 @@
-"""The pond in Keillers park with the birches and the bin beside it, off the city's aerial photo of 2025 and photographs (T79).
+"""The pond in Keillers park with the birches, the bin and the ways beside it, off the city's aerial photo of 2025 and photographs (T79).
 
 Usage: python3 -I pipeline/keillers_pond.py [DATA_DIR]   (default: public/data)
 Run it after build_city.py, build_trees.py and crowns.py; running it again changes nothing. The outline is the one in src/yards/keillers-pond-ground.js, which is written by hand.
@@ -12,7 +12,15 @@ import pack
 
 OLD = [-15407, 9360]  # the first corner of the map's pond, dm east and north
 BIRCHES = [(-1543.2, -922.4), (-1546.4, -911.2), (-1534.4, -938.4), (-1522.8, -934.4), (-1516.4, -934), (-1518, -908.4), (-1525.6, -906.4)]  # m, east and south: "any" up to now
-MOVED = [("bench", (-1557.7, -933.8), (-1562.8, -934)), ("waste_basket", (-1558, -942.3), None)]  # out of the stones; None: the model has its own bin
+MOVED = [("bench", (-1557.7, -933.8), (-1564.3, -934)), ("waste_basket", (-1558, -942.3), None)]  # out of the stones; None: the model has its own bin
+
+# Points of roads.json, dm east and north: the lane lies 2 m further north, between the wall of the school and the lawn, and the paths go round the stones.
+MOVED_POINTS = {
+    (-15993, 9614): (-15993, 9630), (-15798, 9615): (-15798, 9634), (-15783, 9614): (-15783, 9634), (-15166, 9591): (-15166, 9612),
+    (-15644, 9466): (-15644, 9476), (-15568, 9446): (-15610, 9465), (-15308, 9426): (-15308, 9428), (-15599, 9414): (-15622, 9426), (-15604, 9320): (-15622, 9320),
+}
+MORE = [-15560, 9459, -15480, 9456, -15410, 9444]  # between the fork and the third of them the path follows the shore
+LANE = {"w": 62, "np": [0, 3]}  # Villa Parkudden here: 6.2 m between the wall and the lawn, no pavement
 
 
 def dm(point):
@@ -39,6 +47,21 @@ def main(data):
     if changed:
         pack.write_layer(data / "trees.json", layer)
         done.append(f"{changed} birches")
+    layer, changed = json.loads((data / "roads.json").read_text(encoding="utf-8")), 0
+    for s in layer["segments"]:
+        points = list(zip(s["p"][::2], s["p"][1::2]))
+        if not any(p in MOVED_POINTS for p in points):
+            continue
+        s["p"] = [v for p in points for v in MOVED_POINTS.get(p, p)]
+        if (-15644, 9466) in points:
+            at = 2 * points.index((-15568, 9446)) + 2
+            s["p"][at:at] = MORE
+        if s.get("n") == "Villa Parkudden":
+            s.update(LANE)
+        changed += 1
+    if changed:
+        pack.write_layer(data / "roads.json", layer)
+        done.append(f"{changed} ways")
     layer, changed = json.loads((data / "furniture.json").read_text(encoding="utf-8")), 0
     for kind, old, to in MOVED:
         flat = layer["points"][kind]
