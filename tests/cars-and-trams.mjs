@@ -42,6 +42,18 @@ try {
   check('the trams are found where they are', r.looks > 100 && r.found === r.looks, `${r.found} of ${r.looks}`);
   check('cars meet trams', r.met >= MET, `${r.met} drove past within 8 m of one, at least ${MET}`);
   check('nobody drives through a tram', r.inside.length <= INSIDE, `${r.inside.length}, at most ${INSIDE}${r.inside.length ? `: ${r.inside.slice(0, 20).join(', ')}` : ''}`);
+  // From the air their shadows are drawn in every frame, all others four times a second (src/core/sun-shadow.js, tests/kept-shadows.mjs).
+  const late = await city.page.evaluate(() => {
+    const out = [], kinds = { cars: /^traffic-/, trams: /^(old-)?trams/, cyclists: /^cyclists/ }, all = [];
+    window.__game.ctx.scene.traverse((o) => { if (o.isInstancedMesh && o.castShadow && o.userData.cascade === undefined) all.push(o); });
+    for (const [kind, name] of Object.entries(kinds)) {
+      const theirs = all.filter((o) => name.test(o.name)), copies = (o) => o.children.filter((c) => c.userData.cascade !== undefined);
+      if (!theirs.length) out.push(`no ${kind}`);
+      for (const o of theirs) if (copies(o).length !== 2 || copies(o).some((c) => c.layers.mask !== 8)) out.push(o.name);
+    }
+    return out;
+  });
+  check('the shadows of cars, trams and cyclists follow them in every frame', !late.length, late.join(', ') || 'none is late');
   const errors = await city.errors();
   check('no errors', !errors.length, errors.slice(0, 5).join(' | ') || 'none');
 } finally { await city?.close(); }

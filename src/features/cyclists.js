@@ -120,7 +120,7 @@ export default {
       const geo = withHelmet(THREE, bodyGeometry(THREE, level), level > 0), m = new THREE.InstancedMesh(geo, material, MOST);
       const own = (key) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4).setUsage(THREE.DynamicDrawUsage); geo.setAttribute(key, a); return a; };
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      m.frustumCulled = false; m.castShadow = m.receiveShadow = level > 0; m.customDepthMaterial = depth; m.count = 0; m.name = name;
+      m.frustumCulled = false; m.castShadow = m.receiveShadow = m.userData.moves = level > 0; m.customDepthMaterial = depth; m.count = 0; m.name = name;
       return { mesh: m, n: 0, anim: own('aAnim'), look: own('aLook'), col: own('aCol'), body: own('aBody') };
     }
     function* build(segments) {
