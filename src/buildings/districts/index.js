@@ -359,6 +359,7 @@ import * as utbyWest from './utby-west.js';
 import * as utbyNorthWest from './utby-north-west.js';
 import * as utbyRim from './utby-rim.js';
 import * as kortedalaEdge from './kortedala-edge.js';
+import * as bellevue from './bellevue.js';
 // T55
 import * as openPlaces from './open-places.js';
 import * as molndalCentre from './molndal-centre.js';
@@ -583,7 +584,7 @@ const DISTRICTS = [
   // T52
   // T53
   // T54
-  utbyWest, utbyNorthWest, utbyRim, kortedalaEdge,
+  utbyWest, utbyNorthWest, utbyRim, kortedalaEdge, bellevue,
   // T55
   // T56
   // T57
