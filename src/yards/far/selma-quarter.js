@@ -87,7 +87,10 @@ const shelter = (x, z, turn) => {
   const posts = [[-2.2, -1.4], [2.2, -1.4], [-2.2, 1.4], [2.2, 1.4]].map(([u, v]) => [x + u * c + v * s, z - u * s + v * c, 0.12, 0.12, 2.52, turn, '#6f7478']);
   return [[x, z, 5, 3.4, 0.14, turn, '#c3c9cc', 2.5], ...posts];
 };
+/** The roof along the southern wall of the long house, on posts by its outer edge, each as long as the ground there asks for; the city's survey has that roof 2.9 m above the ground. */
+const LOGGIA = [[990, -4828.6, 47.3, 1.5, 0.16, -14.3, '#d8d3c6', 2.75], ...[3.8, 3.55, 3.3, 3.05, 2.8, 2.8, 2.9, 3.1, 3.3].map((tall, i) => [967.8 + i * 5.52, -4833.7 + i * 1.41, 0.12, 0.12, tall, -14.3, '#d8d3c6'])];
 export const BLOCKS = [
+  ...LOGGIA,
   ...planter(867.4, -4756.8, 5.4, 3.2, -32), ...planter(877, -4753.4, 6, 2.6, -4), ...planter(916.6, -4746.4, 3, 1.8, -70), ...planter(923.8, -4717.6, 4.4, 2.2, -65), ...planter(920.1, -4723.5, 2, 2, 0), ...planter(916.6, -4806, 2.6, 2.6, 0),
   ...shelter(947.4, -4763.6, 38), // in the court
 ];

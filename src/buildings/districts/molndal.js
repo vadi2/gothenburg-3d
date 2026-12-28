@@ -36,11 +36,11 @@ export const LOOKS = {
   edgeMillLow: mill([RED], { hall: 2 }),
   edgeOffice: mill(['#a9794e'], { dress: { panel: CREAM, sill: 0.6 } }),
   // Across the road: red brick with white ornaments, and the lower houses beside it.
-  edgeDyer: mill([RED], { bands: { col: CREAM, from: -0.03, to: 0.03 }, roof: 'hipped', pitch: 0.4 }),
-  edgeDyerLow: mill([RED], { hall: 1, roof: 'gabled', pitch: 0.3 }),
+  edgeDyer: mill([RED], { bands: { col: CREAM, from: -0.03, to: 0.03 }, roof: 'hipped', pitch: 0.4, sheet: '#9a5a4c' }),
+  edgeDyerLow: mill([RED], { hall: 1, roof: 'gabled', pitch: 0.3, sheet: '#a8968e' }),
   // Two houses end to end: a grey one with rooflights along its ridge, a red one with a strip along its east side, and a low one of sheet.
   edgeDyerGrey: mill(['#7c4236'], { hall: 2, roof: 'gabled', pitch: 0.14, ridge: ALONG, sheet: '#a3abb0', hood: [8, 3.6, 0.12, '#8b9296', 0, '#66757a'] }),
-  edgeDyerRed: mill(['#7c4236'], { hall: 2, roof: 'gabled', pitch: 0.2, sheet: '#b5594a' }),
+  edgeDyerRed: mill(['#7c4236'], { hall: 2, roof: 'gabled', pitch: 0.2, sheet: '#a3766a' }),
   edgeDyerStrip: mill(['#7c4236'], { hall: 1, roof: 'skillion', pitch: 0.2, sheet: '#8c4238', falls: [3000, -4030] }),
   edgeDyerShed: hall(['#c9cbc8'], { hall: 1, roof: 'gabled', pitch: 0.16, sheet: '#a9adab' }),
 
