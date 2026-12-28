@@ -138,6 +138,8 @@ OWN_FENCES = [[-3271, -4013, -3020, -4057, -3034, -4135, -3285, -4091], [-603, -
 # Gamlestaden north of the outlines: the wall and the terraces of its stadium, and the cages of the ball courts at its schools (src/yards/gamlestaden-north-things.js)
 STADIUM = [2756, 3012, 2768, 3040, 2800, 3052, 2892, 3066, 2930, 3040, 2930, 2975, 2890, 2955, 2788.5, 2930, 2788.5, 2945, 2800, 2960, 2800, 3012]
 OWN_FENCES += [STADIUM, [2733, 2757, 2752.5, 2757, 2752.5, 2786, 2733, 2786], [2728, 2727, 2752.5, 2727, 2752.5, 2742, 2728, 2742], [2749, 3050, 2803, 3050, 2803, 3072, 2749, 3072]]
+# Juvelgatan, west of its four rows of homes: the fences between the patios (src/yards/far/juvelgatan.js)
+OWN_FENCES += [[-4228.0, -6302.0, -4207.0, -6337.2, -4212.3, -6340.4, -4233.3, -6305.1], [-4255.3, -6317.8, -4233.3, -6355.3, -4238.7, -6358.5, -4260.6, -6320.9], [-4282.2, -6333.4, -4260.7, -6371.2, -4266.1, -6374.2, -4287.6, -6336.4], [-4309.8, -6348.9, -4287.2, -6388.3, -4292.3, -6391.3, -4315.0, -6351.8]]
 # Called fences there, but white garden walls in the city's aerial photo: from the sheds to the homes of Grimmereds by, in m east and north (src/yards/traced-fences.js)
 WHITE_WALLS = shapely.MultiLineString([((-4445.3, -4756.6), (-4439.9, -4754.2)), ((-4439.5, -4766.4), (-4437.3, -4765.4)), ((-4470.1, -4806), (-4467.9, -4814), (-4466.7, -4814.6), (-4464, -4814)), ((-4354.8, -4713), (-4352.2, -4717.6)), ((-4361.1, -4681.8), (-4360.1, -4684.8)), ((-4351.8, -4674.2), (-4350.4, -4678.2)), ((-4461.4, -4796.5), (-4462, -4794.5)), ((-4449.9, -4795.6), (-4450.7, -4792.5)), ((-4435.2, -4777.1), (-4432.6, -4775.8))]).buffer(0.5)
 IRON = shapely.box(-1700, -3440, -1555, -3178)  # m east and north: Slottsskogsvallen, whose fences are railings of iron

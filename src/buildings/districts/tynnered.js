@@ -3,7 +3,7 @@
 // Walls: photos in the city's planning papers. What they say, and what is a guess: docs/reference/tynnered.md.
 import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { giveDoors } from './entrances.js';
-import { all, houseAt, nameLooks, settleHouses } from './settle.js';
+import { all, houseAt, nameLooks, settleHouses, store } from './settle.js';
 import DOORS from './tynnered-doors.js';
 
 const WHITE = '#e6e8e4', STONE = '#b9b5aa', DARK = '#4f585c';
@@ -48,7 +48,9 @@ const red = (to, ...ridge) => slab('#8a6050', '#4d4d4c', [], { brick: 1, foot: [
 const recent = (wall, felt, to, more) => ({ style: LAMELLA, walls: [wall], brick: 1, fresh: 1, roof: 'flat', felt, cap: DARK, balcony: { cols: [DARK], every: 2, from: 1, min: 14, to }, ...more });
 /** Juvelgatan: seven homes to a row, doors on the east, a garden with a shed on the west. */
 const glass = (u, w, low = 0.9) => [{ win: 2, u, w, y: [low, 2.2] }, { win: 2, u, w, y: [3.5, 4.7] }];
-const row = { style: LAMELLA, seed: 6, walls: ['#dedcd2'], blind: 1, gable: '#dedcd2', plain: 1, sober: 1, roof: 'flat', felt: '#8f9494', cap: '#6f7474', noPlant: 1, stack: 0,
+const VENTS = [0, 1, 2, 3, 4, 5, 6].map((home) => 0.125 + home * 0.142); // where the photo has a pale and a dark one on each home's roof
+const row = { style: LAMELLA, seed: 6, walls: ['#dedcd2'], blind: 1, gable: '#dedcd2', plain: 1, sober: 1, roof: 'flat', felt: '#8b8c90', cap: '#c4c4c0', noPlant: 1, stack: 0,
+  chimneys: [{ at: VENTS, off: 0.04, size: [0.25, 0.25], up: 0.25, col: '#c9cacb' }, { at: VENTS.map((v) => v + 0.012), off: -0.5, size: [0.2, 0.2], up: 0.2, col: '#4c4e50' }],
   terrace: { unit: 6.37, white: '#e6e5df', fronts: [{ to: [0.86, 0.5], parts: [{ door: '#6d4a35', u: 0.8, w: 0.95, over: 1 }, { win: 1, u: 0.9, w: 0.8, y: [3.7, 4.7] }, ...glass(3.3, 1.8)] }, { to: [-0.86, -0.5], parts: [...glass(0.7, 2.2, 0.3), ...glass(3.9, 1.6)] }] } };
 const villa = (wall, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'gabled', tiles: 1, pitch: 0.34, ...more });
 const villaPlaster = villa('#e2ddcf'), villaBrick = villa('#b88763', { brick: 1 }), villaPale = villa('#d8c9a2', { brick: 1 }), villaBoards = villa('#e4e2da', { style: WOOD });
@@ -91,6 +93,12 @@ const { LOOKS, named } = nameLooks('tynnered', [
   [-4426.0, 6254.6, recent('#cdc6b8', '#7b8489', [0.6, -0.8])], [-4387.4, 6282.7, recent('#cdc6b8', '#545d61', [0.6, -0.8])], [-4416.7, 6291.5, recent('#8d6a56', '#545d61', [-0.8, -0.6])],
 
   ...all(row, [[-4212.0, 6319.0], [-4239.2, 6334.7], [-4266.5, 6350.5], [-4294.0, 6366.0]]),
+  ...all(store('#d3cfc3', '#8f9092'), [
+    [-4233.5, 6307.7], [-4230.2, 6313.2], [-4227.2, 6318.7], [-4224.0, 6324.1], [-4221.0, 6329.6], [-4217.8, 6335.1], [-4214.7, 6340.5],
+    [-4260.8, 6323.4], [-4257.5, 6328.9], [-4254.5, 6334.4], [-4251.2, 6339.8], [-4248.3, 6345.3], [-4245.1, 6350.8], [-4241.9, 6356.2],
+    [-4288.1, 6339.1], [-4284.9, 6344.7], [-4281.7, 6350.1], [-4278.6, 6355.6], [-4275.6, 6361.1], [-4272.4, 6366.5], [-4269.2, 6372.0],
+    [-4315.2, 6355.1], [-4312.1, 6360.5], [-4309.1, 6365.9], [-4305.9, 6371.4], [-4302.8, 6376.8], [-4299.6, 6382.2], [-4296.6, 6387.7],
+  ]), // their sheds, all alike on the photo: the colour of their walls is a guess
   ...all(villaPlaster, [[-4238.3, 6101.2], [-4256.2, 6122.2], [-4312.3, 6140.3], [-4264.6, 6162.5], [-4342.2, 6187.6], [-4235.2, 6198.2], [-4185.9, 6223.6], [-4248.3, 6258.1], [-4318.8, 6287.7], [-4218.1, 6188.0]]),
   ...all(villaBrick, [[-4282.0, 6125.0], [-4284.9, 6149.9], [-4196.6, 6170.1], [-4253.5, 6182.5], [-4304.3, 6224.6], [-4208.0, 6259.5], [-4258.3, 6294.8], [-4313.8, 6320.7]]),
   ...all(villaPale, [[-4226.8, 6129.6], [-4232.3, 6169.1], [-4290.5, 6180.6], [-4318.3, 6204.9], [-4228.7, 6217.6], [-4299.2, 6280.9], [-4230.4, 6269.1]]),
