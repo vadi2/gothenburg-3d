@@ -25,6 +25,8 @@ Houses: `pipeline/rya.json` (put in by `pipeline/krokslatt_sheds.py`), looks: `s
 - The walls of the villas (pale boards), the slope of the two roofs with one ridge, and of the sheds and halls among the tanks: these photos do not show them.
 - Stairs, railings and gangways of the tanks: such things are there on the photos, but not each where the game puts it. The same for the supports of the pipes.
 - No name, sign or number is on anything.
+- **The car park at the basin and the builder's yard** (-4110,1540 and -3995,1600; `src/yards/far/rya-basin-lots.js`, the bays in `src/yards/far-yards-nya-varvet-quays.js`). **Photo of 2025:** the rows of bays and how many had a car, sixteen bays along the pipe bridge, containers round an open store, skips, a low building of four
+  bays at -4022,1641. **Off their shadows:** the containers of the store stand two high. The large hall's roof is grey-blue sheet, not brown.
 
 ## The power station and the heating plant (x -4800 to -4322, z 1270 to 1860)
 Houses: `pipeline/rya-works.json`, looks: `src/buildings/districts/rya-works.js`. Chimneys, silo, boiler house, stores, conveyors, tanks, pipes and what stands on roofs: `src/features/rya-works.js`.
@@ -193,3 +195,11 @@ Houses: `pipeline/far/rya-rest.json`, looks in `src/buildings/districts/rya-depo
 
 ## The contractors' yard round the yellow hall (x -5535 to -5290, z -120 to 90)
 `src/yards/far/rya-works-yard.js`, traced by eye on the photo of 2025. In the west grey-brown gravel with some 30 skips in rows, rubble, bays walled with concrete and lorries; in the east grey gravel round a loop, with stacks of boards, pipes and pallets; south of the lane a third yard. It goes on north of z -120, not drawn. Guessed: all heights, and what is in the stacks.
+
+## Seen from straight above (December 2026)
+Repaired after a comparison of the game with the photo of 2025, all in `src/yards/far/`: the lorry stop by the roundabout (`rya-lorry-stop.js`), the coal yard (`rya-coal-yard.js`), the staff's car parks (`rya-staff-park.js`, `rya-works-park.js`), the car park with hedges (`rya-hedged-park.js`) and the gate yard of the car terminal (`rya-gate-yard.js`).
+- **The goods in the port are those of 2023 on purpose:** that photo is sharp there, the one of 2025 is not. So the yards at (-6265, 1120), (-6021, 1832) and (-6086, 907) hold other cars and containers than on the photo of 2025.
+- Gone on the photo of 2025 and in the game: the canopy in the car park (-4359, 1363) and the old office of the port. The hall at (-4569, 1501) is one straight house of 33 x 10 m.
+- Hot water goes in pairs of thick pale pipes along the big street, with a zigzag that takes up the heat, and along the wood of Rya (`src/features/rya-pipelines.js`). The pipes of the eastern quay go on along the shore to the next quay (`rya-works.js`), those by the wood of the oil harbour down to the mole (`rya-depots.js`).
+- The hall at (-5814, 1418) and the factory at (-5169, 1307) were one roof each: they are cut where the colour of the roof changes. The yards by the bay and on the quays: `rya-scrap-yard.js`, `rya-quay-yard.js`. The white boxes at (-5974, 1215) are lorries without a trailer, 40 new ones on the photo of 2023.
+- Guessed: how high coal, sand, scrap, barriers and the pipes are, how deep the old basin on the eastern quay is, and the pumps of the lorry stop.

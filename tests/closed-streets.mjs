@@ -81,8 +81,9 @@ const mouths = roads.filter((s) => s.tu && STREETS.has(s.c)).flatMap((s) => { co
 const [west, south, east, north] = readLayer('meta').extent_m;
 const mayLeave = (x, z) => x < west + 60 || x > east - 60 || -z < south + 60 || -z > north - 60 || mouths.some(([a, b]) => Math.hypot(a - x, b - z) < 90);
 
-// Where a bike is left standing in the lane, beside cars in a lay-by: x, z and which way it points.
-const STANDS_AT = [['Mölndalsvägen', 1854.2, 2291.7, -2.5], ['Mölndalsvägen', 1897.6, 2390.5, 0.47], ['Järntorget', -868.1, 882.5, 2.86], ['Järntorget', -867.2, 882.8, 2.86]];
+// Where a bike is left standing in the lane, beside cars in a lay-by: x, z and which way it points. By turns, so that each begins with other cars: a bike set down
+// 1 m from where it was may stand right before the bumper of one that was just passing it.
+const STANDS_AT = [['Järntorget', -868.1, 882.5, 2.86], ['Mölndalsvägen', 1854.2, 2291.7, -2.5], ['Järntorget', -867.2, 882.8, 2.86], ['Mölndalsvägen', 1897.6, 2390.5, 0.47]];
 
 let city;
 try {
@@ -204,12 +205,12 @@ try {
     let shown = 0, all = 0;
     ctx.scene.traverse((o) => { const own = o.name === 'parked-far'; if (own) all += o.count; if ((own || o.parent?.name === 'parked-far') && o.layers.mask && (own ? o : o.parent).visible) shown += o.count; });
     const air = { shown, all, about: near(800, 2100, 1500), chalmers: near(800, 2110, 60) };
-    // Straight down on the largest car park: parked.js draws all up to where parked-far.js takes over.
+    // Straight down on the largest car park: parked.js draws all, those on roofs too, up to where parked-far.js takes over.
     ctx.camera.position.set(2222, ctx.heightAt(2222, 2756) + 60, 2756);
     ctx.camera.lookAt(2222, 0, 2756.01);
     ctx._update(0.01);
     const eye = ctx.camera.position;
-    air.close = standing.filter((c) => Math.hypot(c.x - eye.x, c.y - eye.y, c.z - eye.z) < 250).length;
+    air.close = ctx.posts.filter((p) => p.kind === 'vehicle').flatMap((p) => p.items).filter((c) => Math.hypot(c.x - eye.x, c.y - eye.y, c.z - eye.z) < 250).length;
     air.drawn = ctx.stats.parkedDrawn;
     land(...places[0]);
     const deck = standing.filter((c) => Math.hypot(c.x + 3314, c.z - 3866) < 60 && ctx.terraceAt(c.x, c.z)).map((c) => c.y + 0.08 - ctx.heightAt(c.x, c.z)); // 0.08: LIFT in parked.js
@@ -246,7 +247,7 @@ try {
           const on = (v.x - x) * sin + (v.z - z) * cos, half = v.type.length / 2; // m beyond the bike
           if (Math.abs(v.dodge) < 0.4 || Math.abs(on) > 22) continue;
           hitsKerb(v);
-          const stands = v.speed < 0.05 && Math.abs(on) < half + 0.9 && Math.hypot(v.x - x, v.z - z) < half + 3 ? (beside.get(v) ?? 0) + 1 : 0;
+          const stands = v.speed < 0.05 && v.room > 6 && Math.abs(on) < half + 0.9 && Math.hypot(v.x - x, v.z - z) < half + 3 ? (beside.get(v) ?? 0) + 1 : 0; // room: not in a queue
           beside.set(v, stands);
           if (stands === 300) stranded.push(`${v.type.name} at ${name}`);
           if (on > half) went.add(v);

@@ -93,7 +93,7 @@ GONE = [(-3206.5, -3566.7), (-3186.7, -3915.35), (-2938.2, -3892),  # Tuve: a wi
         (4562.4, -2640.9), (4533.8, -2742.7), (5131.7, -2732.6),  # works north of the railway: two pulled down, paved yards today, and the chimney of the waste plant, which src/features/savenas-waste.js builds
         (3838.3, -2481.2), (3978.3, -2492.8), (3884.9, -2495.8), (4136.6, -3101.3), (3960.4, -2887.6), (3981.7, -3100.1), (4210.3, -2504), (4205.7, -2502.2),
         (4194.75, -3455.6), (4070.4, -4807.05), (3781.4, -3376.2), (3844.1, -3378.2), (3908.1, -3380.0), (4323.4, -3766.2), (4318.2, -3769.4), (4348.4, -3820.3), (4344.1, -3823.1),
-        (-4117.0, 6268.6), (-4407.3, 6365.9), (-4438.1, 6391.2), (-4462.4, 6449.4), (-4150.9, 6717.6), (-4200.4, 6736.9), (-4079.6, 6747.4), (-4079.15, 6746.25), (-4448.6, 6751.3), (-4030.35, 6239.25),  # Tynnered: a ramp, a lorry, spots under trees, an open car park, two houses pulled down, and two that reach past the end of the ground (the first as each of the two sources has it), and the western end of a slab that is whole in far/tynnered-slab.json
+        (-4117.0, 6268.6), (-4407.3, 6365.9), (-4438.1, 6391.2), (-4462.4, 6449.4), (-4150.9, 6717.6), (-4200.4, 6736.9), (-4079.6, 6747.4), (-4079.15, 6746.25), (-4448.6, 6751.3), (-4030.35, 6239.25),  # Tynnered: a ramp, a lorry, spots under trees, an open car park, two houses pulled down, and two that reach past the end of the ground (the first as each of the two sources has it; it is in far/turkosgatan-end-houses.json), and the western end of a slab that is whole in far/tynnered-slab.json
         (3759.3, -4578.9)]  # two houses pulled down, a lorry, a playground, a row of patios, a house in two parts that ADDED has, the foot of the conveyor, a beach for volleyball, a playground, houses that ADDED has in parts or as one, and one that a box across the edge of this area has already
 
 # Gamlestaden north of the city's edge: the quarters round Lars Kaggsgatan, the rendered slabs below the hill, works along the railway (T74)
@@ -188,6 +188,7 @@ KINDS |= {(117.2, -4365): {"c": "school"}, (861.05, -4107.4): {"c": "church"},
           (979.3, -4329.75): {"h": 28, "g": 1, "c": "shed"}, **dict.fromkeys([(564, -4446), (531, -4382), (537, -4451)], {"c": "shed"})}  # two sheds under grass, the public house at Litteraturtorget by its shadow, and the large deck, level with the street in the east
 KINDS |= dict.fromkeys(SHELTERS, {"c": "carport", "h": 25, "g": 1})
 KINDS[894.25, -4696.7] = {"c": "parking"}  # the shops at Selma Lagerlöfs torg, with cars on their roof
+KINDS[2108.8, -3285.2] = {"c": "parking"}  # by the scrap yard at Marieholm, with cars on its roof (T74)
 KINDS[989.45, -4706.8] = {"c": "annexe"}  # a round stair tower against a house at Selma Lagerlöfs torg
 LEAN = [(5247.0, -670.0), (5224.3, -643.2), (5193.0, -624.0), (5160.0, -606.0), (5124.0, -597.0)]  # x, z: rows at Stockvagnsgatan under one roof with eaves at two heights: the base map has them without the double garages, which stand before them
 ACROSS = {  # x, z: long houses under tiles whose eaves step or whose tiles change: outlines off the base map, cut along these lines, x, z to x, z

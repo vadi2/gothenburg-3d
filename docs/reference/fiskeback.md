@@ -12,3 +12,4 @@ looks in `src/buildings/districts/fiskeback.js`. Read off the City of Gothenburg
 - **Boat halls by the fishing harbour**, z 6720 to 6750: dark roofs side by side. Swedish Wikipedia calls the net factory and the ice factory "falurött", of the 1960s, by Voldemars Vasilis. Red for all of them is a guess from that.
 - **The rows** belong to Önnered's estates and look like those: one-storey homes round courts and two-storey rows with a chimney a home, red or dark roofs, garages under red felt between them; in the north grey roofs and white ends.
 - **A guess:** the preschool's walls (-6209,6140), the garages', and all windows and doors but the offices'.
+- **The house round a court** (-6184,5190): flat roofs with solar panels on three sides and glass over the court, and a row of 23 bays along the street by the harbour's halls (-6394,6682), from the photo of 2025.

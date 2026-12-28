@@ -151,6 +151,11 @@ WHITE = shapely.box(-1636, -3378, -1618, -3366)  # the way in through its rows, 
 # The same for walls, along their middle: round the old prison of Härlanda (src/features/landmarks/harlanda-prison.js), and that same terrace of the factory
 OWN_WALLS = shapely.MultiLineString([[(2898, 1106), (2930, 1024)], [(2947, 1009), (2949, 1005), (2952, 1003), (2957, 1000), (2963, 998), (2969, 999), (2975, 1003), (2980, 1009), (2981, 1013), (2980, 1023), (2987, 1026)],
                                    [(-601, -1304.5), (-591, -1306.6), (-592, -1308), (-621, -1346)]]).buffer(2) | shapely.Polygon(np.reshape(STADIUM, (-1, 2)))
+# The walls of the terraces round the track of Slottsskogsvallen: src/features/landmarks/slottsskogsvallen-terraces.js.
+OWN_WALLS |= shapely.MultiLineString([[(-1632.5, -3190), (-1633, -3186), (-1636, -3181.9), (-1644.4, -3184.4), (-1651.9, -3187.9), (-1663.2, -3196.4), (-1671.3, -3206), (-1678.7, -3221)],
+                                      [(-1615.6, -3189.5), (-1615.2, -3186), (-1611.2, -3181.8), (-1603.7, -3183.7), (-1591.8, -3189.4), (-1581.6, -3198), (-1574.5, -3207), (-1568, -3220)],
+                                      [(-1581.9, -3209.7), (-1574.8, -3216.1), (-1574.7, -3224.5)], [(-1653.3, -3362.6), (-1660.3, -3356.8), (-1667.7, -3348), (-1670.9, -3342.7)],
+                                      [(-1590.5, -3362.9), (-1583.2, -3356.8), (-1576.7, -3349.3)]]).buffer(1)
 BESIDE = 0.8  # m from the middle of a wall to where the ground is read
 LOW, HIGH = 0.3, 1.6  # m, of a wall
 FLUSH, TERRACE = 0.1, 0.5  # m: in the inner city (INNER) a "wall" that stands up less than FLUSH is an edge in the paving, not a wall, unless the ground on its two sides differs by TERRACE; other low ones keep their height
@@ -180,6 +185,8 @@ COTTAGE = 14  # m2, as in src/yards/allotments.js: smaller ones are sheds
 PRESCHOOL = 2.5  # m from the outline of its yard: there the game puts a fence of its own
 TERMINAL = shapely.box(-2300, -775, -1250, -600)  # m east and north: the ferries' quays at Masthuggskajen, whose fences are of steel though the huts beside them look like homes on the map
 LEFT_OUT = shapely.union_all([
+    shapely.LineString([(-4833.5, -6173.6), (-4828.5, -6168.4), (-4821.3, -6167), (-4814.1, -6170.3), (-4808.6, -6175.5), (-4803.7, -6184.8), (-4804, -6191.7), (-4814.2, -6201)]).buffer(1.5),  # the low rim of an oval of gravel behind the villas of Tynnered: src/yards/far/oval-clearing.js
+    shapely.LineString([(-4449.2, -5220.2), (-4446.6, -5221.5), (-4423.2, -5252.4), (-4375.4, -5302), (-4334.8, -5353.9), (-4325.6, -5365.8), (-4282.6, -5430.5), (-4257.9, -5464.5)]).buffer(0.6, cap_style="flat"),  # the noise wall of Tynnered: src/yards/far/tynnered-noise-wall.js
     shapely.LineString([(977.8, -3196), (982.5, -3192.2), (994.2, -3189.7), (998.8, -3212.4)]).union(shapely.LineString([(977.8, -3196), (978.6, -3199.9)])).buffer(0.3),  # the railing of a parking deck: src/features/landmarks/forselius-deck.js
     # Gamlestaden: gates to the nursery's yard and to its small pen, where the survey has none; a long table; and rows of bays that the game has a little nearer to a fence
     shapely.MultiPoint([(2457.5, 2982.5), (2454, 2992.5)]).buffer(1.6), shapely.LineString([(2753.4, 2761), (2753.4, 2780)]).buffer(1),

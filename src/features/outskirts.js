@@ -20,7 +20,7 @@ import { pavedGardens } from '../yards/paving.js';
 import { outerClear } from '../yards/outer-clear.js';
 import { surveyedGround } from '../yards/surveyed-edges.js';
 import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
-import { isClear } from '../yards/outskirts-clear.js';
+import { isClear, isTreeless } from '../yards/outskirts-clear.js';
 import { FAR_HEDGES } from '../yards/far-hedges.js';
 import { far } from '../yards/far.js';
 import { area, farCemeteries } from '../yards/far-cemeteries.js';
@@ -82,11 +82,11 @@ const TREES = {                        // spacing of trees in the woods, m, up t
 const HOUSES_END = 4500;               // m
 const TANK = 3;                         // the kind of a storage tank
 const LOW = 45;                        // m above the ground: from there most trees hide behind others
-const WOOD = 1, WATER = 4;                        // as in KINDS of the pipeline
+const WOOD = 1, MEADOW = 2, YARD = 3, WATER = 4;  // as in KINDS of the pipeline
 const FULL = 1.3; // the crowns of a wood reach into each other: seen from above, 83 to 92 % of it is crown, half of it 13 m high or more (heights from space, as in pipeline/outer_woods.py)
 const EVERGREENS = [null, 0.1, 0.35, 0.75]; // share of them in a wood, by bits 6-7 of the ground: see MIX in pipeline/outer_woods.py. The first: not known
 // Colour of the ground, and how much of the terrain's own grass it hides
-const GROUND = [['#6a7744', 0], ['#434a2b', 0.95], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#424a30', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
+const GROUND = [['#6a7744', 0], ['#434a2b', 0.95], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#424a30', 1], ['#7b766e', 0.8], ['#5f5d59', 0.95], ['#6a7744', 0.9]], ROAD = '#55534f';
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
 const PATH = 10, HEDGE = 11, BED = 12, ASPHALT_PATH = 13;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables; 13 is a path of asphalt, drawn as a street without lines
 const SURVEYED = ['Grimmered', 'West of Grimmered', 'Nya Varvet, western Hagen and Påvelund', 'Toltorp west', 'Toltorp under the rock', 'Toltorp far villas', 'Kyrkbyn', 'Bräcke, west of the outlines', 'North of Gulmårevägen', 'Biskopsgården and Tuve, beyond the outlines']; // districts of plot-edges.json with the real hedges: here none are made up
@@ -243,7 +243,7 @@ async function build(ctx, { add, pause: rest }) {
   ctx.onUpdate(plantOnApproach(ctx, drawn.filter((d) => d.leafy), {
     step: (x, z) => ((kindAt(x, z) & 7) === WOOD ? limits.spacing.find(([m]) => out(x, z) < m)[1] : 0), close: limits.spacing[0][1], groundAt,
     free: (x, z) => out(x, z) > 0 && !inReal(x, z) && !taken(x, z)
-      && ((kindAt(x, z) & 7) !== WOOD || !byRoad(ctx, x, z) && !(kindAt(x, z) & 24) && !ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)), // outside the woods they stand where they really do
+      && ((kindAt(x, z) & 7) !== WOOD || !byRoad(ctx, x, z) && !(kindAt(x, z) & 24) && !ctx.farPaved?.(x, z) && !kept(x, z) && !isTreeless(x, z)), // outside the woods they stand where they really do
   }), 'outskirts');
   // From here on the ring is there: the ground beyond the height grid makes way, and the map colours what is left of it.
   for (const { geometry } of terrain.children) if (foldApron(geometry.attributes.position.array, inner)) { geometry.attributes.position.needsUpdate = true; geometry.computeBoundingSphere(); }
@@ -294,13 +294,23 @@ async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0
   const pixels = new Uint8Array(width * height * 4), rgb = (c) => { const v = parseInt(c.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255]; };
   const table = new Uint32Array(256), bytes = new Uint8Array(table.buffer), road = rgb(ROAD), out = new Uint32Array(pixels.buffer);
   for (let v = 0; v < 256; v++) {
-    const [c, hides] = GROUND[Math.min(v & 7, 5)], share = (v >> 3 & 3) / 3, a = share + hides * (1 - share), base = rgb(c);
+    const [c, hides] = GROUND[v & 7], share = (v >> 3 & 3) / 3, a = share + hides * (1 - share), base = rgb(c);
     for (let j = 0; j < 3; j++) bytes[v * 4 + j] = a ? (road[j] * share + base[j] * hides * (1 - share)) / a : base[j];
     bytes[v * 4 + 3] = Math.round(a * 255);
   }
   for (let r = 0; r < height; r++) {
     for (let i = r * width, end = i + width; i < end; i++) out[i] = table[ground[i]];
     if (r % 300 === 299) await pause();
+  }
+  // Only the colour: `ground` itself still says yard there.
+  for (const ring of far('MEADOWS')) {
+    const xz = ring.flat(), { minx, minz, maxx, maxz } = ringBounds(xz), inside = ringTester(xz), at = (v, from) => Math.floor((v - from) / pixel);
+    for (let r = at(minz, z0); r <= at(maxz, z0); r++) {
+      for (let c = at(minx, x0); c <= at(maxx, x0); c++) {
+        const i = r * width + c;
+        if ((ground[i] & 7) === YARD && inside(x0 + (c + 0.5) * pixel, z0 + (r + 0.5) * pixel)) out[i] = table[(ground[i] & ~7) | MEADOW];
+      }
+    }
   }
   // The river, the lakes and the ponds have water of their own (ringGeometry, waterGeometry). Its blue came over the banks: let the colour of the land reach into it, three pixels far.
   const wet = (i) => { const x = x0 + (i % width + 0.5) * pixel, z = z0 + (Math.floor(i / width) + 0.5) * pixel; return [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]].some(([a, b]) => cut.wet(x + a, z + b)); };
@@ -341,7 +351,7 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     if (amongCars(ctx, x, z) || ROUND.some(([i, j]) => KEEP_OFF.has(ctx.blockedAt(x + i, z + j)?.kind))) return; // houses of the city stand out here too
     const real = beside(x, z); // one can ride into it: not on the last metres of the city's roads, nor in its water
     if (real && (byRoad(ctx, x, z) || ctx.blockedAt(x, z)?.kind === 'water')) return;
-    if (!ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)) { if (real) ctx.edgeTrees.push([...tree, groundAt(x, z)]); else cellAt(x, z)[spruce ? 'spruce' : 'broad'].push(tree); } // far-yards.js, the tracks, car parks and what outskirts-clear.js lists.
+    if (!ctx.farPaved?.(x, z) && !kept(x, z) && !isTreeless(x, z)) { if (real) ctx.edgeTrees.push([...tree, groundAt(x, z)]); else cellAt(x, z)[spruce ? 'spruce' : 'broad'].push(tree); } // far-yards.js, the tracks, car parks and what outskirts-clear.js lists.
   };
   for (let r = 0; r < height; r++) {
     const z = z0 + (r + 0.5) * pixel;
@@ -1020,7 +1030,7 @@ function within(name) {
   }
   return (x, z) => grid.at(x, z).some((inside) => inside(x, z));
 }
-const PATHLESS = within('PATHLESS'), WALKLESS = within('WALKLESS');
-/** Where no path of this kind is drawn, as a function of x and z; undefined for streets, hedges and beds. */
-const unwalked = (kind) => (kind === PATH ? PATHLESS : kind === ASPHALT_PATH ? WALKLESS : undefined);
+const PATHLESS = within('PATHLESS'), WALKLESS = within('WALKLESS'), BEDLESS = within('BEDLESS');
+/** Where no path or bed of this kind is drawn, as a function of x and z; undefined for streets and hedges. */
+const unwalked = (kind) => (kind === PATH ? PATHLESS : kind === ASPHALT_PATH ? WALKLESS : kind === BED ? BEDLESS : undefined);
 const PLACED_HEDGES = far('HEDGES'), FELLED = new Set(far('FELLED').map(String));

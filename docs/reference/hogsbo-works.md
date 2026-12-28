@@ -30,3 +30,14 @@ Each was one flat roof in the game, for the map has one outline for each. `pipel
 - **Seen in the photo, traced by eye to about a metre:** air ducts, air handling, coolers and vents on the roofs, and the colours of the roofs. Roofs lean south there by about a quarter of their height; that is taken off.
   The three wings have orange sheet, one ridge that turns two corners; the roof behind the court is nearly white, the hall grey with three low folds and rooflights, its south-eastern annex white. The letters painted on the hall are left out.
 - **A guess:** how high the plant is, all walls but the pale blue of the tall part's northern front, and every window and gate.
+
+## Seen from straight above: yards, courts and roofs (61-27)
+
+Eleven places that were missing or wrong in the game, all read off the city's aerial photo of 2025 (CC0) to about a metre.
+
+- **Ground:** `src/yards/far/gruvgatan-park.js` has the car park at (-1870, 4893) and the playground at (-1972, 4553); `hogsbo-school.js` the new yard behind the school at (-1285, 5205). Which apparatus stands there is a guess, the photo shows only its size.
+- **Roofs:** the two ball courts on the sports hall (`src/buildings/districts/hogsbo-courts.js`); the two green hipped roofs with pyramids of glass at (-1639, 4902), cut in `pipeline/blocks/gruvgatan_pyramids.py`; the dark set-back floor on the western half of the white hall at (-1240, 6459).
+- **Courts:** the halls at (-1895, 6234) and (-1418, 6463) are open in the middle.
+- **The chimney** at (-1196, 5575): 41 m high by its shadow, `src/features/landmarks/hogsbo-chimney.js`.
+- **Taken away:** a shed at (-1312, 5000) that the map has in the wood, where the photo shows only trees.
+- **A guess:** the height of the stairs between the green roofs, of the upper floor of the white hall and of all plant; the brick of the chimney.

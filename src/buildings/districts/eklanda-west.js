@@ -13,7 +13,7 @@ export const LOOKS = {
   ewSkogFlats: flats([YELLOW, BRICK_RED, YELLOW]), ewSkogTower: flats([YELLOW], { pitch: 0.2 }), ewSkog: home([WHITE, CREAM, YELLOW, WHITE, '#a35541']),
   ewGard: home([ORANGE, OCHRE], { soffit: '#4b423b', cap: '#4b423b' }), ewLund: home([WHITE, SAND, CREAM, '#cfd3cf']), ewSlabs: home([WHITE, SAND, YELLOW, '#b0593f']),
   ewGrey: home([WHITE, GREY, WHITE, '#8f9596']), ewRows: home([WHITE, SAND, CREAM, GREY]), ewVilla: home([WHITE, CREAM, YELLOW, '#8e3f30'], { fresh: 0 }),
-  ewCare: home([CREAM], { pitch: 0.3, villa: 0, hall: 3 }), ewSchool: home([SAND], { pitch: 0.3, villa: 0 }), ewShop: home([WHITE], { pitch: 0.12, villa: 0 }),
+  ewCare: home([CREAM], { pitch: 0.12, villa: 0, hall: 3, tiles: 0, sheet: '#8f7767' }), ewCareBent: home([CREAM], { pitch: 0.12, villa: 0, bend: 1, sheet: '#8f7767', tiles: 0 }), ewCareBlue: home([CREAM], { pitch: 0.12, villa: 0, tiles: 0, sheet: '#7e95a1' }), ewSchool: home([SAND], { pitch: 0.3, villa: 0 }), ewShop: home([WHITE], { pitch: 0.12, villa: 0 }),
   ewShed: { style: PLAIN, walls: [WHITE, CREAM, SAND] }, ewShedRed: { style: PLAIN, walls: ['#a35541', OCHRE] }, ewShedBoards: { style: PLAIN, walls: ['#963f39'] },
 };
 
@@ -33,7 +33,7 @@ const STREETS = [
   [-445, 5450, 0, 6390, 'ewRows', 'ewRows'],
 ];
 const FLATS = 'apartments', ROWS = new Set(['terrace', 'semidetached_house']), SMALL = new Set(['garage', 'garages', 'carport', 'shed', 'annexe']), OWN = { retail: 'ewShop', school: 'ewSchool', kindergarten: 'ewSchool' };
-const CARE = [-111.9, 6015.4]; // the long bent house of the old people's home
+const CARE = [[-128.9, 6016.8, 'ewCare'], [-127.9, 6002.7, 'ewCareBlue'], [-109.7, 5984.5, 'ewCareBent'], [-130.5, 6035.4, 'ewCareBlue'], [-131.5, 6052.8, 'ewCare']]; // the long bent house of the old people's home in its parts
 
 /** Sets looks, roofs and doors. Comes before onnered.js, which takes every row beyond the map, and western-villas.js, which takes every house with `words`. Returns how many houses it found. */
 export function settle(buildings) {
@@ -44,7 +44,8 @@ export function settle(buildings) {
     if (!street) continue;
     found++;
     if (SMALL.has(b.c)) { b.look = street[5] === 'ewGard' ? 'ewShedBoards' : /^#[ab]/.test(b.k) && parseInt(b.k.slice(1, 3), 16) > parseInt(b.k.slice(5), 16) + 40 ? 'ewShedRed' : 'ewShed'; continue; }
-    b.look = Math.hypot(x - CARE[0], z - CARE[1]) < 5 ? 'ewCare' : OWN[b.c] ?? street[b.c === FLATS ? 4 : 5];
+    const care = CARE.find((o) => Math.hypot(x - o[0], z - o[1]) < 3);
+    b.look = care?.[2] ?? OWN[b.c] ?? street[b.c === FLATS ? 4 : 5];
     const words = b.words ?? '';
     b.rs = words.includes('W Hip') || words === 'Hip' ? 'hipped' : 'gabled';
     b.gables = words;

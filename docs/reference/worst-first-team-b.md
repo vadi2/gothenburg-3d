@@ -20,9 +20,9 @@ Numbers such as 53-2 stay with their row.
 - *Seen*: visible in the photo. *Measured*: counted or computed. *Written*: the book says so, and a house may have been rebuilt since; check the roof in A. Walls that no source describes are marked "not known".
 
 **Whose row it is.** A row belongs to the session whose ground it lies on; plain boxes beyond the old edge go by the rectangles of 26 December in [team-b.md](../team-b.md). Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
-- **T52:** 52-37 to 52-40 · **T55:** 55-23 · **T56:** 56-35 · **T57:** 57-39 · **T62:** 62-12 to 62-14 · **T73:** 73-37, 73-38 · all others: none
+- **T52:** 52-37 to 52-40 · **T56:** 56-35 · **T57:** 57-39 · **T62:** 62-12 to 62-14 · **T73:** 73-37, 73-38 · all others: none
 
-**Twelve rows are open.** Largest first: 73-37, 52-37, 55-23, 62-12, 73-38, 56-35, 52-38, 52-39, then the rest. T77 found all twelve; I looked at each again. What else is known, and smaller, stands in `docs/found/` and after "Left:" in the rows under "Struck off".
+**Eleven rows are open.** Largest first: 73-37, 52-37, 62-12, 73-38, 56-35, 52-38, 52-39, then the rest. T77 found all of them; I looked at each again. What else is known, and smaller, stands in `docs/found/` and after "Left:" in the rows under "Struck off".
 
 ## Everywhere in Team B's districts
 
@@ -70,7 +70,6 @@ None left.
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 55-23 | The station building of Mölndal, 3021,5752 (T55) | It stands on the ground across the tracks: they run into its walls and out again, and so does a carriageway of the slip road. | It stands over the tracks, at the level of the bridge beside it. | Seen in the game; *written*: [Mölndals resecentrum](https://sv.wikipedia.org/wiki/M%C3%B6lndals_resecentrum), "on the bridge". No open photo shows the place | 3021,5830, 60 m up, yaw 0, 40 degrees down |
 
 ## T64: Skår north of z 1700
 
@@ -753,6 +752,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 55-6 | The low house by the church, 2230,540 | #1189 | Dark ridged roofs round a small yard, and the green one in the south-east. |
 | 55-1 | Örgryte nya kyrka, 2295,480 | #1168 | The whole roof in copper green, brick unchanged. |
 | 55-12 | Anders Zornsgatan, 3030,540 | #1168 | Yellow and red brick, no white render left. Which house has which is still a guess. |
+| 55-23 | The station building of Mölndal, 3021,5752 | #2349 | It stands over the tracks, at the level of the bridge beside it. Left, Team A's: no tracks are drawn under it. |
 | 56-2 | The villas of Kålltorp, 3500 to 3700, -960 to -480 | #1158 | Gardens with lawn, hedges, beds and drives instead of paving, roofs house by house as in A. Fewer fruit trees than in the photo. |
 | 56-4 | Roofs of the square blocks, 3500 to 3800, -1180 to -980 | #1158, #1215 | Each house its own shade of tile, with a joint, and the ridges meet at the corners. The easternmost blocks, from x 3715, too since #1215. Rows of roof windows since #1309. |
 | 57-12 | Grimmered's western edge: -3985,3450; -3992,3203; -3985,3395 | #1398 | Solar panels on the south slope, a curved red roof, one house in three steps. |
