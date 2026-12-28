@@ -1,9 +1,7 @@
 // What stands on some roofs of Landala (T59): `b.tops`, see ../slope-works.js. Read off the city's aerial photo of 2025, to about a metre; how high it stands is a guess from the shadows.
 import { houseAt } from './settle.js';
 
-const PALE = '#dfe0dc', DARK = '#34373a', RED = '#a8675b';
-/** A fan or another machine of white sheet, `w` along the eaves. */
-const machine = (w, d, up, ...at) => ({ kind: 'stack', w, d, up, col: PALE, at });
+const DARK = '#34373a', RED = '#a8675b';
 const sheet = (col, w, d, x, z, way) => ({ kind: 'pane', col, w, d, at: [x, z], way });
 const HOOD = { kind: 'stack', w: 1.1, d: 2.6, up: 1.5, col: '#b5cfc2' };
 const chimney = (...at) => ({ kind: 'stack', w: 1.2, d: 0.9, up: 1.2, at });

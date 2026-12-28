@@ -14,7 +14,7 @@ ROWS = [
     (960, 2095.4, 960, 2152.6, 24, 13),  # and of the southern one
     (883.8, 1901, 901, 1892, 8, 2, 90), (904.8, 1891.5, 904.8, 1920.5, 13, 6, 15), (903.9, 1966, 903.9, 1993.7, 12, 4),  # Rosensköldsgatan: along the way in, and west of the slabs
     (934.7, 1999.5, 935, 2018.7, 7, 5, 145),  # east of its turning place
-    (710.8, 1596.3, 711, 1603.9, 4, 2), (714.3, 1608.3, 721.3, 1607.2, 4, 1),  # the yard behind Viktor Rydbergsgatan
+    (710.8, 1596.3, 711, 1603.9, 4, 2), (714.1, 1608.3, 719.1, 1607.6, 3, 1),  # the yard behind Viktor Rydbergsgatan
 ]
 
 if __name__ == "__main__":

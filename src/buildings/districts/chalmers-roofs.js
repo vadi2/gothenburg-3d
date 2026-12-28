@@ -45,11 +45,11 @@ export const PHYSICS = [
   ...[[564, 1914.6], [568.6, 1919]].map(([x, z]) => box([x - 2, z - 0.5, x + 1.2, z - 1.9, x + 2, z + 0.5, x - 1.2, z + 1.9], 'dark', 1.6)),
 ];
 
-/** The hall behind the square block with the court: five low ridges, a row of small square roof lights on the shady side of each, a room of pale sheet with two chimneys. */
+/** The hall behind the square block with the court: five low ridges, a row of small square roof lights on the shady side of each, a room of grey sheet with two chimneys. */
 const hall = alongEdge(731.2, 2188.3, 771.3, 2168.7), FALL = 0.7; // its edges as the city measured them; how high the ridges are is a guess
 const lights = (v, from, n) => Array.from({ length: n }, (_, i) => hall(from + i * 3.65 - 0.6, v - 0.6, from + i * 3.65 + 0.6, v + 0.6, { skin: 'pale', walls: FALL + 0.15 }));
 export const HALL = [
-  ...[[0, 5, 10.5], [10.5, 13.7, 17.2], [17.2, 21, 25.2], [25.2, 28.8, 32.1], [32.1, 35.7, 42.4]].map(([v0, ridge, v1]) => hall(0, v0, 43.3, v1, { skin: 'dark', rise: FALL, ridge: (ridge - v0) / (v1 - v0) })),
+  ...[[0.8, 5, 10.5], [10.5, 13.7, 17.2], [17.2, 21, 25.2], [25.2, 28.8, 32.1], [32.1, 35.7, 42.4]].map(([v0, ridge, v1]) => hall(0, v0, 43.3, v1, { skin: 'dark', rise: FALL, ridge: (ridge - v0) / (v1 - v0) })),
   ...lights(3.6, 7, 9), ...lights(12.5, 7, 9), ...lights(20.3, 7, 9), ...lights(28.6, 7, 3), ...lights(35, 7, 3),
   hall(17, 24, 37.2, 36, { skin: 'steel', walls: 3 }), hall(18.6, 27.6, 20, 29, { skin: 'pale', walls: 6 }), hall(30.4, 27.8, 31.8, 29.2, { skin: 'pale', walls: 6 }),
 ];
