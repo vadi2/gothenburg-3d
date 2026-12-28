@@ -1,5 +1,5 @@
 // The machines of builders and works yards, put together of boxes and drums, and the frame they are built in (T72).
-// Their sizes are those of the usual ones of their kind, a guess; none carries a name. Who places them reads that off a photo: features/brunnsbo-loading.js, features/backa-sites.js.
+// Their sizes are those of the usual ones of their kind, a guess; none carries a name. Who places them reads that off a photo: features/brunnsbo-loading.js, features/backa-sites.js, features/kalltorp-tractors.js.
 import { BoxGeometry, Color, CylinderGeometry, Float32BufferAttribute, Matrix4, Vector3 } from 'three';
 
 const DARK = '#26292b', GREY = '#9ba1a4', YELLOW = '#d3a11c', TRACK = '#3a3835';
@@ -35,6 +35,21 @@ export function loader(ctx, k) {
   k.box(2.3, 0.12, 1, 0, 0.12, 3.35, GREY); // the bucket: floor and back
   k.box(2.3, 0.85, 0.12, 0, 0.5, 2.9, YELLOW);
   k.solid(ctx, 1.2, -2.8, 3.8);
+}
+
+/** A tractor: large wheels behind, small ones ahead, a cab of glass over the rear axle. */
+export function tractor(ctx, k, colour) {
+  for (const side of [-1, 1]) {
+    for (const [r, wide, out, at] of [[0.82, 0.48, 0.88, -0.85], [0.52, 0.34, 0.8, 1.45]]) { k.drum(r, wide, side * out, r, at, DARK); k.drum(r * 0.52, wide + 0.02, side * out, r, at, '#c9b23a'); }
+    k.box(0.52, 0.1, 1.3, side * 0.86, 1.72, -0.85, colour); // the mudguards
+  }
+  k.box(0.6, 0.45, 3.2, 0, 0.85, 0.2, DARK);
+  k.box(0.85, 0.75, 1.9, 0, 1.4, 1.1, colour); // the engine
+  k.box(1.25, 1.35, 1.35, 0, 1.95, -0.7, '#3d484d'); // glass
+  for (const x of [-0.6, 0.6]) for (const z of [-1.36, -0.04]) k.box(0.1, 1.4, 0.1, x, 1.96, z, DARK); // its posts
+  k.box(1.4, 0.12, 1.55, 0, 2.68, -0.7, colour);
+  k.box(0.08, 0.8, 0.08, 0.35, 2.1, 0.9, DARK); // the exhaust
+  k.solid(ctx, 1.1, -1.7, 2.1);
 }
 
 /** Two tracks, `long` m, `apart` m from middle to middle, and what lies between them. */
