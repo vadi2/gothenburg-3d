@@ -8,14 +8,13 @@
 // middle rise. No names or logos: the sign only says HOTEL.
 // Local frame: metres from (1604, 1716), x east, z south.
 import { paint } from '../../core/landmark-kit.js';
-import { hash01 } from '../../core/geo.js';
-import { edges, lid, LIT, wall } from './facade.js';
-import { body, leaves, shrub } from './planters.js';
+import { edges, inset, lid, LIT, wall } from './facade.js';
+import { forecourt, SOLIDS, square, YOUNG } from './liseberg-forecourt.js';
 
 const TAN = paint('#c2ae94', 'brick'), GREY = paint('#a09a92', 'brick'), ARCH = paint('#cbbba2', 0), STRING = paint('#5f574f', 0), PALE = paint('#cdc8ba', 0), CORNICE = paint('#a89c8a', 0);
 const ROUGH = paint('#a3a5a7', 'granite'), SMOOTH = paint('#b9bbbc', 0), LEDGE = paint('#94928e', 0), BLIND = paint('#b1a593', 0), SASH = paint('#6f726c', 0), BLACK = paint('#1f2224', 0), IRON = paint('#85888a', 0);
 const OLIVE = paint('#a9a78c', 'ochre'), LISENE = paint('#cbc8b2', 'ochre'), PINK = paint('#cfc3b9', 'ochre'), WHITE = paint('#cfccc5', 'ochre'), MANSARD = paint('#3a5850', 'copper'), PINE = paint('#2c4038', 0), WINE = paint('#6e3436', 0);
-const RUST = paint('#8a5f4b', 'ochre'), SEAM = paint('#67402f', 0), ORANGE = paint('#b08a74', 'ochre'), BASE = paint('#a08f86', 'brick'), CONCRETE = paint('#a7a6a0', 0), ZINC = paint('#8d9399', 'copper'), FLAT = paint('#6c6f70', 0), SHEET = paint('#9ba19e', 'copper'), TILE = paint('#8d5b55', 'copper'), SEDUM = paint('#76704a', 0), BROWN = paint('#665348', 0), DECK = paint('#b9b0a4', 0), PATH = paint('#a08b80', 0), GOLD = paint('#dcb75c', 0), OAK = paint('#6d4634', 'wood'), RED = paint('#b03a3a', 0), LEAF = paint('#56663f', 0), EARTH = paint('#5d5347', 0), KERB = paint('#a09f9b', 0), STONE = paint('#93897f', 0);
+const RUST = paint('#8a5f4b', 'ochre'), SEAM = paint('#67402f', 0), ORANGE = paint('#b08a74', 'ochre'), BASE = paint('#a08f86', 'brick'), CONCRETE = paint('#a7a6a0', 0), ZINC = paint('#8d9399', 'copper'), FLAT = paint('#6c6f70', 0), SHEET = paint('#9ba19e', 'copper'), TILE = paint('#8d5b55', 'copper'), SEDUM = paint('#76704a', 0), BROWN = paint('#665348', 0), DECK = paint('#b9b0a4', 0), PATH = paint('#a08b80', 0), GOLD = paint('#dcb75c', 0), OAK = paint('#6d4634', 'wood'), RED = paint('#b03a3a', 0), LEAF = paint('#56663f', 0);
 
 const O = [1604, 1716], OUT = [[1614.8, 1732.9], [1628, 1750.7], [1614.7, 1760.4], [1601, 1743.3], [1586.6, 1763], [1571.2, 1751.8], [1580.2, 1739.5], [1577.2, 1730.1], [1563, 1725.4], [1568.9, 1707.5], [1584.8, 1712.5], [1591.6, 1707.7],
   [1591.9, 1664.4], [1609.9, 1664.8], [1610, 1686], [1615.4, 1686.1], [1615.4, 1691.8], [1619.9, 1690.6], [1626.1, 1710.1], [1652.9, 1701.6], [1658.4, 1718.9]].map(([x, z]) => [x - O[0], z - O[1]]);
@@ -25,11 +24,6 @@ const local = (ring) => ring.map(([x, z]) => [x - O[0], z - O[1]]);
 const PAVILION = local([[1573.1, 1708.8], [1575.1, 1702.4], [1585.2, 1695], [1591.8, 1695], [1591.6, 1707.7], [1584.8, 1712.5]]), CUPOLA = local([[1584.6, 1703.2]])[0];
 const HALL = local([[1610.2, 1671.6], [1628.1, 1671.7], [1628, 1709.4], [1610.2, 1715.1]]), HALL_FLOOR = 1, HALL_TOP = 6.8, CANOPY = local([[1647.7, 1701.2], [1630.2, 1706.9], [1629.1, 1703.3], [1646.6, 1697.7]]);
 
-/** The ring with every wall moved in by its own distance. */
-function inset(ring, by) {
-  const E = edges(ring).map((e, i) => ({ n: e.n, c: e.n[0] * e.a[0] + e.n[1] * e.a[1] - by(i) }));
-  return ring.map((_, i) => { const a = E[(i + ring.length - 1) % ring.length], b = E[i], d = a.n[0] * b.n[1] - a.n[1] * b.n[0]; return [(a.c * b.n[1] - b.c * a.n[1]) / d, (a.n[0] * b.c - b.n[0] * a.c) / d]; });
-}
 const on = (e, t, d = 0) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len + e.n[0] * d, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len + e.n[1] * d];
 const spread = (len, pitch, margin = 1.4) => { const n = Math.max(1, Math.round((len - margin * 2) / pitch)); return Array.from({ length: n + 1 }, (_, i) => margin + ((len - margin * 2) * i) / n); };
 
@@ -218,21 +212,12 @@ function hotel(p, f, drop, ground) {
   northRoof(p, f, [cutN[0], RING[11], RING[12], cutN[1]]); eastRoof(p, f, E); middle(p, f, E);
   pavilion(p, f, drop, ground); hall(p, f, E[13], low, drop, ground);
 
-  BEDS.forEach((b, i) => bed(p, f, ground, b, 11 + i * 50));
+  forecourt(p, f, ground);
   // The entrance: sign on a frame with climbing plants, two tubs, two flags without a mark.
   const g = low[6], m = g.len / 2, W = 4.1, at = (t, y, d) => { const q = on(g, t, d); return [q[0], y, q[1]]; }; sign(p, g, m, FOOT + 0.35, 1.3);
   for (const y of [FOOT + 0.15, FOOT + 1.85]) p.limb(at(m - W / 2 - 0.5, y, 0.27), at(m + W / 2 + 0.5, y, 0.27), 0.025, 0.025, BLACK, 4); for (const s of [-1, 1]) { p.limb(at(m + s * (W / 2 + 0.5), ground(...on(g, m + s * 2.3, 0.7)), 0.3), at(m + s * (W / 2 + 0.5), FOOT + 1.85, 0.27), 0.03, 0.03, BLACK, 4); for (let i = 0; i < 70; i++) { const a = i * 2.4, y = 0.9 + (i / 70) * 5.2, r = 0.18 + 0.12 * Math.sin(i * 1.7), q = at(m + s * (W / 2 + 0.5) + Math.cos(a) * r, y, 0.36 + Math.sin(a) * 0.1); f.fine.tri(LEAF, q, [q[0] + 0.14, q[1] + 0.03, q[2] + 0.05], [q[0] + 0.03, q[1] + 0.17, q[2]], [g.n[0], 0.4, g.n[1]]); } }
   for (const s of [-1, 1]) { const [x, z] = TUBS[s < 0 ? 0 : 1], h = ground(x, z); p.box(0.9, 0.75, 0.9, BLACK, x, h + 0.36, z); p.box(0.8, 0.06, 0.8, LEAF, x, h + 0.77, z); const [a, b] = FLAGS[s < 0 ? 0 : 1], y = ground(a, b); p.limb([a, y, b], [a, y + 8.6, b], 0.07, 0.04, SMOOTH, 8); f.quad(RED, [a + 0.05, y + 8.3, b], [a + 0.75, y + 7.5, b + 0.25], [a + 0.7, y + 5.9, b + 0.2], [a + 0.05, y + 6.2, b], [0, 0, 1]); f.quad(RED, [a + 0.05, y + 8.3, b], [a + 0.75, y + 7.5, b + 0.25], [a + 0.7, y + 5.9, b + 0.2], [a + 0.05, y + 6.2, b], [0, 0, -1]); }
 }
-/** Bed in front of the restaurants: gravel, boulders, shrubs, a low black fence between it and the wall. */
-function bed(p, f, ground, [e, t0, t1], seed) {
-  const low = (t, d) => { const q = on(e, t, d); return [q[0], ground(...q), q[1]]; }, n = Math.round((t1 - t0) / 1.05);
-  for (let i = 0; i < n; i++) { const a = t0 + ((t1 - t0) * i) / n, b = t0 + ((t1 - t0) * (i + 1)) / n, up = (q) => [q[0], q[1] + 0.12, q[2]]; f.quad(EARTH, up(low(a, 2.4)), up(low(b, 2.4)), up(low(b, 4.6)), up(low(a, 4.6)), [0, 1, 0]); f.quad(KERB, low(a, 4.6), low(b, 4.6), up(low(b, 4.6)), up(low(a, 4.6)), [e.n[0], 0, e.n[1]]);
-    const [x, y, z] = low(a, 2.3), [x1, y1, z1] = low(b, 2.3); for (const h of [0.35, 0.85]) p.limb([x, y + h, z], [x1, y1 + h, z1], 0.02, 0.02, BLACK, 4); p.limb([x, y, z], [x, y + 0.95, z], 0.03, 0.03, BLACK, 5); for (let k = 1; k < 6; k++) { const u = k / 6, X = x + (x1 - x) * u, Y = y + (y1 - y) * u, Z = z + (z1 - z) * u; p.limb([X, Y + 0.35, Z], [X, Y + 0.85, Z], 0.01, 0.01, BLACK, 3); }
-    const r = (k) => hash01(seed + i * 7.3 + k * 3.7), o = low((a + b) / 2, 3 + r(1) * 1.1), k = (o[1] += 0.1, i % 3); if (k === 1) { const w = 0.28 + r(2) * 0.25; body(f, o, w * 1.1, (h) => w * Math.sqrt(1 - h * h * 0.8), [0, 0.35, 0.75, 1], r(3) > 0.5 ? STONE : KERB); f.fine.quad(STONE, [o[0] - w * 0.4, o[1] + w * 1.04, o[2] - w * 0.4], [o[0] + w * 0.4, o[1] + w * 1.04, o[2] - w * 0.4], [o[0] + w * 0.4, o[1] + w * 1.04, o[2] + w * 0.4], [o[0] - w * 0.4, o[1] + w * 1.04, o[2] + w * 0.4], [0, 1, 0]); } else shrub(f, o, k ? 0.5 + r(4) * 0.4 : 0.9 + r(4) * 0.7, k ? 0.38 : 0.5, [0, 2, 3][Math.floor(r(5) * 3)], seed + i * 13);
-  }
-}
-const door = edges(OUT)[6], BEDS = [[edges(OUT)[5], 0.8, 9.6], [edges(OUT)[7], 5.4, 14.2]], TUBS = [-2.35, 2.35].map((t) => on(door, door.len / 2 + t, 0.75)), FLAGS = [-4.6, 4.6].map((t) => on(door, door.len / 2 + t, 3.6));
-const square = ([x, z], r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
+const door = edges(OUT)[6], TUBS = [-2.35, 2.35].map((t) => on(door, door.len / 2 + t, 0.75)), FLAGS = [-4.6, 4.6].map((t) => on(door, door.len / 2 + t, 3.6));
 
-export default [{ name: 'Park hotel', at: [1604, 1720], origin: O, heading: 0, door: on(door, door.len / 2, 1), build: hotel, fine: true, solids: [...BEDS.map(([e, a, b]) => [on(e, a, 2.3), on(e, b, 2.3), on(e, b, 4.6), on(e, a, 4.6)]), ...TUBS.map((c) => square(c, 0.45)), ...FLAGS.map((c) => square(c, 0.1)), PAVILION, ...POSTS.map((c) => square(c, 0.22))], roofs: [{ ring: HALL, under: HALL_FLOOR, top: HALL_TOP }, { ring: CANOPY, under: -1.05, top: -0.8 }] }];
+export default [{ name: 'Park hotel', at: [1604, 1720], origin: O, heading: 0, door: on(door, door.len / 2, 1), build: hotel, fine: true, trees: YOUNG, solids: [...SOLIDS, ...TUBS.map((c) => square(c, 0.45)), ...FLAGS.map((c) => square(c, 0.1)), PAVILION, ...POSTS.map((c) => square(c, 0.22))], roofs: [{ ring: HALL, under: HALL_FLOOR, top: HALL_TOP }, { ring: CANOPY, under: -1.05, top: -0.8 }] }];
