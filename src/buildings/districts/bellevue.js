@@ -47,8 +47,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('bellevue', [
   [3365.65, -2659.1, works(RED, STEEL, { brick: 1 }), 45, 1],
   [3377.2, -2646.9, works(RED, STEEL, { brick: 1, cap: STEEL, works: [[3366.3, -2649, 3379.8, -2656.3, 3386.2, -2646.8, 3371.8, -2638.7], [3371.8, -2638.7, 3386.2, -2646.8, 3390.8, -2638.4, 3376.6, -2630.2]].map((at) => ({ at, skin: ['glass', 'steel'], rise: 2.8, ridge: 0.3 })) }), 50, 1],
   [3401.2, -2656.85, works(RED, '#6b6967', { brick: 1, works: [[3393, -2644.5], [3401.2, -2650], [3404.2, -2652], [3407.7, -2654.3]].map(([x, z]) => piece(x, z, ACROSS, 2, 1.5, { skin: 'white', walls: 0.5 })) }), 75, 1],
-  [3419.65, -2648, ridged(RED, { brick: 1, roof: 'hipped', sheet: '#7d8a86', pitch: 0.4 }), 122, 1],
-  [3403.35, -2624.1, ridged(RED, { brick: 1, sheet: '#8d9190', pitch: 0.4, dormers: { col: '#6c7568', every: 5.5 } }), 121, 1],
+  [3419.65, -2648, ridged(RED, { brick: 1, roof: 'hipped', sheet: '#7d8a8a', pitch: 0.4 }), 122, 1],
+  [3403.35, -2624.1, ridged(RED, { brick: 1, sheet: '#8d9190', pitch: 0.4, dormers: { col: '#6f7575', every: 5.5 } }), 121, 1],
   [3396.4, -2635.75, works(RED, '#565e63', { brick: 1, cap: '#8d9190', works: [[3382.7, -2630], [3382, -2626.5], [3385, -2625.5], [3388.5, -2634], [3391.5, -2628.8], [3394.8, -2638.3], [3398, -2632.5], [3404.3, -2636], [3410.5, -2639.7]].map(([x, z]) => piece(x, z, ACROSS, 4, 1.5, { skin: 'white', walls: 0.3, rise: 0.3 })) }), 45, 1],
 
   // The shelters for boats on land, east of the works
