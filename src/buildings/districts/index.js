@@ -430,6 +430,7 @@ import * as karrdalen from './karrdalen.js';
 import * as grinnekullen from './grinnekullen.js';
 import * as brunnehagen from './brunnehagen.js';
 import * as slattaDammen from './slatta-dammen.js';
+import * as slattaDammLast from './slatta-damm-last.js';
 // T74
 import * as ballskar from './ballskar.js';
 import * as exportgatan from './exportgatan.js';
@@ -551,6 +552,7 @@ const DISTRICTS = [
   grinnekullen,
   brunnehagen,
   slattaDammen,
+  slattaDammLast,
   // T74
   ballskar, selma,
   exportgatanNorth, exportgatan, // the first before the second, which gives the rest there a look
