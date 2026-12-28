@@ -275,19 +275,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (2880, 5024) 80 x 20 m: in the game two half-circles of asphalt 35 m wide lie in the lawn, cut off straight at z 5023: (2880,5030) twice, at (2859,5030) and (2906,5030); on OpenStreetMap one lawn and a planted area.
 - (2820, 5730) 40 x 38 m: in the game the courtyard of this building is roofed over with one unbroken dark roof; on OpenStreetMap it is an open courtyard.
 
-## T61: its houses and yards, more than fit in docs/found (11)
-- **(-1870, 4893)** 35 x 85 m: in the game a lawn with smears and bushes; in the photo a car park with about 40 cars.
-- **(-1322, 5228)** 50 x 40 m: in the game two pale green ribbed metal roofs with a grey strip between them; in the photo two green ball courts with white lines on the roof terrace of the school.
-- (-1972, 4553) 25 x 22 m: in the game bare lawn in the courtyard; in the photo a playground with paving and sand.
-- (-1738, 5005) 45 x 60 m: in the game the north end of the factory is one flat block with one roof; in the photo a narrow tower that throws a shadow of 40 m, with lower wings on both sides and open yards between them.
-- (-1622, 4915) two blocks 35 x 35 m: in the game a flat pale green slab with four boxes; in the photo two hipped green roofs, each with a big glass pyramid, joined by a white stair tower.
-- (-1311, 5007) 8 x 27 m: in the game a black flat-roofed box stands in the wood 10 m from the road; in the photo nothing stands there, only bare trees and ground.
-- (-1285, 5205) 100 x 80 m: in the game speckled rubble, ragged brown patches and full-grown trees behind the school; in the photo a new school yard with winding paths, dog run or play area inside a fence, sand and lawns, hardly a tree.
-- (-1192, 5575) 4 m wide: in the game nothing; in the photo a tall chimney beside the hall, its shadow is 45 m long.
-- (-1894, 6237) 12 x 24 m: in the game the roof is closed; in the photo a deep courtyard with a rim of pipes and railings in its middle.
-- (-1388, 6459) 13 x 13 m: in the game the roof is closed; in the photo a square courtyard in the middle of the house.
-- (-1264, 6440) 45 x 35 m: in the game the whole house has one pale roof at one height; in the photo the western half carries a set-back dark upper floor full of machinery, only the eastern half is white.
-
 ## T69: its houses and yards, more than fit in docs/found (37)
 - **(-5035, 4341)** 55 x 45 m and 30 x 35 m: in the game bare asphalt and lawn; in the photo two large dark halls with solar panels and a pale annex.
 - **(-6470, 4860)** 8 or more jetties, 60 to 120 m: in the game the marina has no jetties, no pier and no mooring posts; in the photo there are at least 8 long jetties and an L-shaped pier at about -6405,4825.
