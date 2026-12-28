@@ -64,7 +64,7 @@ export const ROUND = [
   [1353, -2562, 1.3, 2, '#d5d5d0', 'tank'], [1356.7, -2560.8, 1.1, 2.2, '#c9c9c3', 'tank'], [1352.2, -2559, 0.7, 1.4, '#d9d9d4', 'tank'],
   ...[[1293.6, -2534.4], [1295.8, -2532.8], [1294.4, -2531.6], [1296.8, -2530.8], [1295.2, -2529], [1293.4, -2532.6]].map(([x, z]) => [x, z, 0.9, 1.2, '#4a3a30', 'ring']), // pipes on end
 ];
-/** Plain blocks: [x, z, long, wide, height, turn, colour, m above the ground]. */
+/** Plain blocks: [x, z, long, wide, height, turn, colour]. */
 export const BLOCKS = [
   [1365.3, -2512, 4.4, 3.6, 2.2, 1.5, '#8a3a34'], [1365.5, -2517, 1.8, 2, 1.2, 1.5, '#d5d2c8'], [1365.6, -2519.6, 1.7, 1.8, 1, 1.5, '#c9c5b8'], [1365.5, -2523.4, 2.2, 1.6, 1.3, 1.5, '#8d8f8e'], // along the eastern fence
   [1119.2, -2547.4, 4.4, 4, 2.7, -0.24, '#7c868c'], // the filling station's small house
