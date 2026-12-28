@@ -30,7 +30,7 @@ SEEN = {(-3367, 456): "turf", (1905, 4056): "turf", (3085, -1083): "turf", (3660
         (-3985, -2656): "turf", (304, -2569): "turf", (-4036, -2045): "turf",
         (-3568, 4460): "turf", (1176, 4251): "gravel",  # Ruddalen's; and south of Toltorp, in 2021
         (-941, -2576): "turf",  # on Minelundsvägen; the map says gravel
-        (2464, 1837): "deepturf", (2252, 400): "deepturf", (2346, 809): "deepturf", (3911, -898): "turf", (3889, -855): "turf",  # Skårsskolan's court, Böskolan's and the one by the tramway (T55); the two at the school east of the old edge of the map
+        (3525, 3219): "oldgrass", (2464, 1837): "deepturf", (2252, 400): "deepturf", (2346, 809): "deepturf", (3911, -898): "turf", (3889, -855): "turf",  # Skårsskolan's court, Böskolan's and the one by the tramway (T55); the two at the school east of the old edge of the map
         (1262, 2178): "redgravel",  # the ball court between Eklandagatan and Olofshöjd: pinkish, without lines
         (3593, 3668): "deepturf", (3580, 3725): "deepturf", (3617, 3706): "deepturf",  # darker and bluer than the others, in 2021 (T54)
         (-487, 1064): "turf",  # the ball court in the school yard in Haga: pale green, 2025 (T42)

@@ -473,8 +473,5 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-2938, 695) 5 x 55 m: in the game open water west of the jetty; in the photo a long floating pier lies alongside it.
 - (-2834, 677) 15 x 60 m: in the game the east side of the jetty is empty apart from small boats; in the photo a green cargo ship of about 60 m lies there and about eight more large old ships along both jetties.
 
-## T55: its houses and yards, more than fit in docs/found (4)
+## T55: its houses and yards, more than fit in docs/found (1)
 - (3721, 1788) 90 x 100 m: in the game a mown lawn with single small trees; in the photo a wet meadow of tall pale reed-like grass beside the golf course, with a ditch line.
-- (2736, 2782) 24 x 50 m: in the game the preschool is a U under one brown pitched roof, with lawn on both sides; in the photo a straight block of 14 x 50 m has the brown roof; low flat grey additions stand at its sides, and the yard to the west is paved and sandy.
-- (3480, 2815) 75 x 50 m: in the game the golf club is two plain grey blocks on a lawn, joined by nothing; in the photo several wings with roofs at different heights, joined by a passage, with a paved court between them.
-- (3510, 3230) 105 x 65 m: in the game a striped football pitch with all its white lines and goals; in the photo an unmarked grass field without lines, with trodden earth at the edges.

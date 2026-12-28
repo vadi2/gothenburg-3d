@@ -20,7 +20,7 @@ COURSE = {"golf_course", "fairway", "green", "rough", "tee"}
 PIXEL = 0.5        # m
 WHITE, GREY = 165, 45  # the darkest channel is at least this bright, and the channels are at most so far apart
 LEAST = 18         # m2
-NEITHER = [(3450, 2725, 12), (3286, 2225, 20), (3443, 2882, 20)]  # x, z, how far around, m: cloth by the clubhouse, the greenkeepers' yard, a path
+NEITHER = [(3450, 2725, 12), (3286, 2225, 20), (3443, 2882, 20), (3484, 2877, 10)]  # x, z, how far around, m: cloth by the clubhouse, the greenkeepers' yard, a path, cloth over the green to practise on
 
 FELLED = [33412, -21248]  # dm, y north: a mapped tree on the practice ground, not in the photo
 YARD = shapely.Polygon([(3281.5, -2201.5), (3295.0, -2186.0), (3304.0, -2183.0), (3312.0, -2191.0), (3318.0, -2201.0), (3315.0, -2207.0), (3296.0, -2233.0), (3291.0, -2246.0), (3285.0, -2243.0), (3276.0, -2229.0), (3277.0, -2217.0), (3273.0, -2211.0)])  # m, north up: open gravel in that photo

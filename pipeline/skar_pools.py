@@ -18,6 +18,7 @@ POOLS = [  # x east, y north, metres
     [(2560.7, -1495.0), (2561.3, -1499.7), (2569.6, -1498.0), (2569.0, -1493.4)],
     [(2640.9, -1570.7), (2642.1, -1574.7), (2650.0, -1571.3), (2649.0, -1567.8)],
     round_pool(2061.3, -1250.7, 1.8),
+    [(3437.2, -2404.8), (3443.8, -2400.0), (3446.0, -2402.8), (3440.2, -2408.0)],  # by Delsjön (T55), under its cover in the photo
     # Sävedalen in Partille (T67), traced in the photo of 2021: to about half a metre; five of them, from 5465, 2349 on, lay under their winter covers
     round_pool(5584.3, 2157.6, 1.9),
     round_pool(5972.2, 958.2, 2.0),

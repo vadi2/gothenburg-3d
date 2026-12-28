@@ -83,3 +83,8 @@ The block with red roofs at 2182,1870 is blurred on the photo by the city itself
 
 ## Not done
 The lighter and darker brick patterns of Wilhelmsberg, the dragons of Drakevillan, the bay windows of Smaragdödlan, the pale strip of sheet along the middle of some tiled roofs (2760,416 to 488). In 2025 being built: 2059,722; 2167,762; 2351,326.
+
+## By Delsjön and in Kallebäck, from straight above
+
+After the photo of 2025; heights are from shadows and the colours of walls are guesses. The preschool at (2736, 2782) is a long house under one hipped roof with low flat wings and open sheds. The golf club at (3442, 2822) has low links between its houses and a paved court with a round bed; what looks like bunkers on its practice ground at (3475, 2885) is white cloth over a green.
+The concrete hall at (3682, 2850) stands: it is dug into the slope, under a pale flat roof, between two free walls. The villa at (3441, 2401) is the black shed of the survey, with a lighter open roof, a terrace and a covered pool beside it: no larger house is to be seen.
