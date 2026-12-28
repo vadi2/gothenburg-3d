@@ -91,7 +91,7 @@ export function createFullMap(ctx, map, where) {
       resize(); centreOnMe();
       hover = mouse = null; notice = 0; tip.textContent = '';
     } else {
-      fingers.clear();
+      fingers.clear(); map.tidy();
       if (ctx.mode === 'ride') ctx.player.speed = speed;
     }
   }
@@ -173,7 +173,7 @@ export function createFullMap(ctx, map, where) {
     g.setTransform(density, 0, 0, density, 0, 0);
     g.fillStyle = map.land; g.fillRect(0, 0, W, H);
     g.translate(W / 2, H / 2);
-    map.draw(g, view.x, view.z, view.px, W / 2 / view.px, H / 2 / view.px, density);
+    map.draw(g, view.x, view.z, view.px, W / 2 / view.px, H / 2 / view.px, density, true);
     drawEdge();
     hover = mouse && streetAt(...mouse);
     if (hover) {

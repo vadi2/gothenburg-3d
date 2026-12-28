@@ -4,7 +4,7 @@
 import { INDUSTRY, MODERN, STONE } from '../styles.js';
 import { settleHouses } from './settle.js';
 import { ROOF_LIGHTS, withPanels } from './campus-panels.js';
-import { CHEMISTRY, LECTURE_ROOM, MATHEMATICS, PHYSICS } from './chalmers-roofs.js';
+import { CHEMISTRY, HALL, LECTURE_ROOM, MATHEMATICS, PHYSICS } from './chalmers-roofs.js';
 
 const COPPER = '#8ea896', BRICKS = ['#7b5243', '#73493c', '#805847'];
 
@@ -52,6 +52,7 @@ export const LOOKS = {
 for (const [name, base] of [['schoolGlass', 'schoolGlass'], ['courtSquare', 'courtSquare'], ['campusWest', 'campusSquares'], ['campusEast', 'campusSquares'],
   ['schoolNorth', 'schoolTower'], ['schoolSouth', 'schoolTower'], ['schoolRow', 'schoolTower']]) LOOKS[name] = withPanels(LOOKS[base], name);
 LOOKS.campusWest.works = CHEMISTRY;
+LOOKS.campusHall = { ...LOOKS.schoolLow, works: HALL };
 LOOKS.campusMaths = { ...LOOKS.campusSquares, works: MATHEMATICS };
 LOOKS.campusLecture = { ...LOOKS.campusRows, works: LECTURE_ROOM };
 LOOKS.campusPhysics = { ...LOOKS.campusRows, works: PHYSICS };
@@ -78,7 +79,7 @@ const PARTS = [
   [671, 1787.8, 'campusRows', 0, 0, '#8a9496', 1],
   [641.6, 1890.5, 'campusMaths', 0, 0, '#857062', 4], [616.7, 1923.5, 'campusLecture', 0, 0, '#4a5054', 2],
   [553.5, 1881, 'campusPhysics', 0, 0, '#e2dfda'], [556, 1940, 'campusSquares', 0, 0, '#7b858b'],
-  [657.2, 2368.2, 'schoolLow'], [764, 2195, 'schoolLow'], [720, 2148, 'courtSquare', 0, 0, '#565d61'],
+  [657.2, 2368.2, 'schoolLow'], [764, 2195, 'campusHall'], [720, 2148, 'courtSquare', 0, 0, '#565d61'],
   [488, 1542, 'lightHall'],
 ];
 const within = ([x0, y0, x1, y1], x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
