@@ -39,6 +39,7 @@ GONE = [(2620, 107),  # a school stands there now
         (3899, -2417),  # a building site
         (4418, -1502), (-2812, 4434),  # a meadow and a glade, without lines or goals
         (-3625, 4474), (-3475, 4480),  # Ruddalen's, cut by the edge of the data: whole in ADDED
+        (3703, -291),  # gravel in the shape of a drop, without goals: bjorkekarr_yards.py
         (-1672, 3263)]  # not a pit but the red ground by the pole vault
 MOVED = {(-1619, 3277): (-1615.2, 3274.3, 50.3, 31),  # Slottsskogsvallen's grass, a few metres off in the map: middle, half length and half width in m
          (-941, -2576): (-940.9, -2576.4, 50.5, 30)}

@@ -1,6 +1,6 @@
 """Nurseries, playgrounds, lawns, paved yards, a ball court and the hotel's pool in Västra Torpa and Björkekärr, which no map has: into landuse.json, water.json and pitches.json (T67).
 
-Usage: python3 -I pipeline/bjorkekarr_yards.py [DATA_DIR]    (default: public/data; after build_city.py and pitches.py, before asphalt_yards.py, which cuts these places out, and park_fences.py; it only adds what is missing: after a change in PLACES take the old ones out first)
+Usage: python3 -I pipeline/bjorkekarr_yards.py [DATA_DIR]    (default: public/data; after build_city.py and pitches.py, before asphalt_yards.py, which cuts these places out, and park_fences.py; it adds what is missing, and takes out the one pitch at NO_PITCH: after a change in PLACES take the old ones out first)
 Source: the city's aerial photo of 2025 (Ortofoto, CC0), read by eye to about a metre. Asphalt and gravel are in asphalt_yards.py; what stands on the play yards is invented by src/yards/play.js.
 """
 import json, math, pathlib, sys
