@@ -33,6 +33,7 @@ import { inflate } from '../src/core/unpack.js';
 import { roofAt, roofPlanes } from '../src/buildings/roofs.js';
 import { clearOf, inside, orient, signedArea, toSegment } from '../src/buildings/shapes.js';
 import { PANELS as KROKSLATT } from '../src/buildings/districts/krokslatt-roofs.js';
+import { PANELS as HOGSBO_TOPS } from '../src/buildings/districts/hogsbo-tops.js';
 import { HOUSES as FLOORS_KROKSLATT } from '../src/buildings/districts/krokslatt-ground.js';
 import { TileBuffer } from '../src/buildings/tile-buffer.js';
 import FLOORS_SKAR_NORTH from '../src/buildings/districts/floors-skar-north.js';
@@ -44,6 +45,7 @@ import { TORP_FLOORS } from '../src/buildings/districts/karralund.js';
 import FLOORS_DELSJON from '../src/buildings/districts/floors-delsjon.js';
 import { FLOORS as FLOORS_KALLTORP } from '../src/buildings/districts/kalltorp-floors.js';
 import { FLOORS as FLOORS_LANSMANSGARDEN } from '../src/buildings/districts/lansmansgarden-west.js';
+import { FLOORS as FLOORS_DECKS } from '../src/buildings/districts/biskopsgarden-decks.js';
 import FLOORS_GARAGES from '../src/buildings/districts/floors-garages.js';
 import { FLOORS as FLOORS_FREDRIKSKULLE } from '../src/buildings/districts/fredrikskulle.js';
 import { FLOORS as FLOORS_LACKAREBACK } from '../src/buildings/districts/lackareback-rest.js';
@@ -75,6 +77,7 @@ import { PANELS as TUVE_WEST } from '../src/buildings/districts/tuve-west.js';
 import { PANELS as HELGERED } from '../src/buildings/districts/helgered.js';
 import { FLOORS as FLOORS_BACKA, PANELS as BACKA } from '../src/buildings/districts/backa.js';
 import { FLOORS as FLOORS_SAGEN, PANELS as SAGEN } from '../src/buildings/districts/sagengatan.js';
+import { FLOORS as FLOORS_BISKOP_DECK } from '../src/buildings/districts/biskop-deck.js';
 import { FLOORS as FLOORS_BRUNNEHAGEN } from '../src/buildings/districts/brunnehagen.js';
 import { FLOORS as FLOORS_TOP } from '../src/buildings/districts/backa-top.js';
 import { FLOORS as FLOORS_SELMA } from '../src/buildings/districts/selma.js';
@@ -95,6 +98,7 @@ const FLOORS = [...FLOORS_HOSPITAL,
 PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...REDRAWN, ...HAGEN, ...HAGEN_CHURCH, ...NYA_VARVET, ...PAVELUND, ...HAGEN_EDGE, ...SKALLTORP, ...SKALLTORP_NORTH); // west and south of Grimmered
 
 PANELS.push(...TYNNERED); // Tynnered south of Grimmered (T70)
+PANELS.push(...HOGSBO_TOPS); // Högsbohöjd and Axel Dahlströms torg (T57)
 PANELS.push(...UTBY_NORTH_WEST); // Utby (T54)
 PANELS.push(...UTBY_EAST); // Bergsjön (T66)
 PANELS.push(...TUVE_WEST); // the west of Tuve (T60)
@@ -153,12 +157,13 @@ FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)
 FLOORS.push(...FLOORS_KALLTORP); // (T68)
 FLOORS.push(...FLOORS_KAVEROS);
 FLOORS.push(...FLOORS_FREDRIKSKULLE); // Fredrikskulle in Mölndal (T63)
-FLOORS.push(...FLOORS_LANSMANSGARDEN); // Länsmansgården's western half (T52)
+FLOORS.push(...FLOORS_LANSMANSGARDEN, ...FLOORS_DECKS); // Länsmansgården's western half, four parking decks of Biskopsgården (T52)
 FLOORS.push(...FLOORS_GARAGES);
 FLOORS.push(...FLOORS_VANORTSGATAN, ...FLOORS_LANDALA); // Vänortsgatan in Mölndal (T59)
 FLOORS.push(...FLOORS_TORPA_EAST); // round Björkekärr (T67)
 FLOORS.push(...FLOORS_OSTRA_BERGSJON); // two schools in eastern Bergsjön (T56)
 FLOORS.push(...FLOORS_KROKSLATT_NORTH); // a garage in a slope in Krokslätt (T65)
+FLOORS.push(...FLOORS_BISKOP_DECK); // the parking deck in Biskopsgården beyond the old edge (T62)
 FLOORS.push(...FLOORS_BRUNNEHAGEN); // the parking deck at Gubbe-Lars Väg (T73)
 FLOORS.push(...FLOORS_HOGSBO_ROOFS); // two works in Högsbo (T61)
 FLOORS.push(...FLOORS_KUNGSHOJD, ...FLOORS_OTTERHALLAN); // Kungshöjd and Otterhällan (T40)

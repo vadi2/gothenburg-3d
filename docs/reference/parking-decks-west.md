@@ -1,6 +1,6 @@
 # Parking decks on Hisingen, and two in Majorna
 
-Read on 25 December 2026 off the city's aerial photo of 2025 (Ortofoto 2025, Göteborgs Stad, CC0). x is east, y is north, in metres. In the game: `src/buildings/districts/parking-west.js`
+Read on 25 December 2026 off the city's aerial photo of 2025 (Ortofoto 2025, Göteborgs Stad, CC0). x is east, y is north, in metres. In the game: `src/buildings/districts/parking-west.js`, and `biskopsgarden-decks.js` for Biskopsgården
 (the houses, and where the cars stand) and `src/features/roof-cars.js` (puts them there).
 
 | Deck (x, y) | On the photo | In the game |
@@ -14,6 +14,9 @@ Read on 25 December 2026 off the city's aerial photo of 2025 (Ortofoto 2025, Gö
 | -2470, 651 (Lundby, under the rock) | Two decks: the northern one 28.8 to 29.9 m above the sea, the southern one 26.7 (survey); reddish asphalt, eight rows of cars, 142 in all, two of them beside the deck | Cut in two (`pipeline/blocks/lundby_levels.py`), level, 138 cars; the row against the wall between the decks moved out 1.4 m |
 | -1743, 1568 (Wieselgrensplatsen) | One pale deck at 14.6 m above the sea (survey), level with the streets but for the north side; a stair house, a dark roof with three vents let into it, a ramp in the south-west corner, 20 cars | One level, a metre higher than surveyed, because the game's street west of it is; without the ramp |
 | -1863, -15 (Lindholmen) | Pale deck round a slot, two white stair houses 5 m above it (survey), 16 cars | Three levels, flat, 15 cars, without the slot; the look is in `lindholmen.js` |
+| -4356, 2614 (Biskopsgården) | Grey asphalt, full of cars; its edge 71.8 to 72.7 m by the survey, less 2 m | Level at 72.2 m, 32 cars; seven places in the north-western corner, where the game's hill comes up through it, are left out |
+| -4263, 3087 | Grey asphalt, a row along each side; not in the survey | Level with the drive west of it, a guess; 29 cars |
+| -4447, 2880 and -4438, 2934 | Grey asphalt, a few cars; edges 79.1 and 79.2 m by the survey, less 2 m | Level at those heights, 6 cars each |
 
 **Not seen, assumed:** how the sides look. Those of the first three and of the two at Lundby are drawn as dark openings between bands of concrete; the garage has closed walls; the number of levels comes from the height in the map. The photo shows the roof edge up to a metre beside the map's
 outline: cars that would have stood in the parapet moved in, and five that then had no room are left out.

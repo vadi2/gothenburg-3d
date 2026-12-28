@@ -97,6 +97,9 @@ export const HOUSES = [
   [-1850.6, 4004.1, , 'I[-14.1:0] U@-14.8:14.5 U@18:5'],
 ];
 
+/** Those with solar panels, for tests/solar-panels.mjs. */
+export const PANELS = HOUSES.flatMap(([x, z, , , solar]) => (solar ? [[Math.round(x), Math.round(z), solar]] : []));
+
 /** The cars on the deck, for features/roof-cars.js. */
 export const CARS = [{ on: [-2375, -3967], way: [0.82, -0.57], cars: [[-2361, -3947], [-2362, -3949.5], [-2363.5, -3951.5], [-2371, -3959.5], [-2373, -3964.5], [-2378, -3972.5], [-2379, -3974.5], [-2383.5, -3980], [-2387, -3983.5], [-2391, -3990]] }];
 
