@@ -484,10 +484,10 @@ export default {
       // How far to the right and to the left there is room: up to the kerb, a row of parked cars, or those in a lay-by.
       const carsLeft = !lane.reverse && lane.shift > 0;
       let most = !lane.tight ? roomBeside(lane, v.type.width) : lane.shift < 0 || !lane.reverse ? 0.03 : 0.2, least = squeezed(lane) || carsLeft ? -0.03 : -Infinity;
-      if (lane.bays) for (const b of lane.bays) {
-        if (b.s < v.s - v.type.length / 2 - 3 || b.s > v.s + v.type.length / 2 + 9) continue;
-        const room = Math.max(0, b.room - b.side * (lane.offset + laneOffset(v)) - v.type.width / 2 - 0.2);
-        if (b.side === 1) most = Math.min(most, room); else least = Math.max(least, -room);
+      for (const b of lane.bays ?? []) { // before going round somebody we look as far as it takes to be back in the lane
+        if (b.s < v.s - v.type.length / 2 - 3 || b.s > v.s + v.type.length * 1.5 + (v.dodge ? 3 : 12)) continue;
+        const free = Math.max(0, b.room - b.side * (lane.offset + laneOffset(v)) - v.type.width / 2 - 0.2);
+        if (b.side === 1) most = Math.min(most, free); else least = Math.max(least, -free);
       }
 
       // The bike.
@@ -497,7 +497,7 @@ export default {
         if (dx * dx + dz * dz < 2500 && Math.abs(p.y - v.y) < 3) { // not above or below it
           const sh = Math.sin(v.heading), ch = Math.cos(v.heading);
           const f = dx * sh + dz * ch - v.type.length / 2, side = dz * sh - dx * ch; // side > 0: on our right
-          const clear = v.type.width / 2 + (v.dodge ? 0.8 : 0.55); // going around it: a little more
+          const clear = v.type.width / 2 + (v.dodge && f > 0.9 ? 0.8 : 0.55); // going around it: a little more, until we are beside it
           if (f > -0.8 && Math.abs(side) < clear) {
             forBike = true;
             v.bikeWait = v.speed < 0.7 && Math.abs(ctx.player.speed) < 0.5 ? v.bikeWait + dt : 0;
@@ -505,7 +505,7 @@ export default {
             // Who has begun may finish: 0.15 m more than it takes to begin, for in a bend the bike does not stay where it was beside us.
             const pass = v.type.width / 2 + 0.82, slack = v.dodge ? 0.15 : 0;
             const right = Math.min(2.6, carsLeft ? 2.6 : most) + slack - v.dodge, left = Math.max(-2.6, least) - slack - v.dodge;
-            const aside = side + pass > right ? side - pass : side - pass < left || side < 0 ? side + pass : side - pass;
+            const aside = v.dodge < 0 ? side - pass : side + pass > right ? side - pass : side - pass < left || side < 0 ? side + pass : side - pass;
             if (v.bikeWait > 3 && aside <= right && aside >= left && f > 0.9 && lead.gap > 6 && (v.dodge || !oncoming(v))) {
               v.dodge += Math.sign(aside) * Math.min(Math.abs(aside), 0.9 * dt);
               a = Math.min(a, (Math.min(0.6, (f - 1) / (Math.abs(aside) + 0.1)) - v.speed) * 4);
@@ -540,7 +540,7 @@ export default {
       }
 
       if (!forBike) { v.bikeWait = 0; const d = Math.max(least, Math.min(most, v.squeeze)) - v.dodge; v.dodge += Math.sign(d) * Math.min(Math.abs(d), v.speed * (d > 0 ? 0.2 : 0.15) * dt); }
-      if (v.dodge > most) v.dodge = Math.max(most, v.dodge - 0.5 * dt); // the kerb right beside us, or parked cars
+      if (v.dodge > most && !forBike) v.dodge = Math.max(most, v.dodge - 0.5 * dt); // the kerb right beside us, or parked cars
 
       a = Math.max(-8, Math.min(ACCEL, a));
       v.speed = Math.max(0, v.speed + a * dt);
