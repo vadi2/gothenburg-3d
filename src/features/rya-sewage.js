@@ -5,7 +5,7 @@ import { houseAt } from '../buildings/districts/settle.js';
 import { beam, mix, worksBeyond } from '../landmarks/works-beyond.js';
 
 const CONCRETE = paint('#a8a59c', 0), WALK = paint('#97999a', 0), LID = paint('#b9bab3', 0), STEEL = paint('#7b8386', 'smooth'), DARK = paint('#4a5054', 'smooth'), TIN = paint('#b9c0c2', 'smooth'), WHITE = paint('#e4e5e0', 'smooth'), BLUE = paint('#3f6f9c', 'smooth');
-const MURK = paint('#35332a', 'smooth'), OLIVE = paint('#4f4d31', 'smooth'), FOAM = paint('#6d6f6b', 0), DEEP = paint('#26241f', 'smooth'), RUST = paint('#6b4a3a', 0), POND = paint('#262e28', 'smooth'), ARM = paint('#4b5752', 'smooth');
+const MURK = paint('#35332a', 'smooth'), OLIVE = paint('#4f4d31', 'smooth'), SILT = paint('#3f3b30', 'smooth'), FOAM = paint('#6d6f6b', 0), DEEP = paint('#26241f', 'smooth'), RUST = paint('#7a6254', 0), PLATE = paint('#9b948a', 0), POND = paint('#262e28', 'smooth'), ARM = paint('#4b5752', 'smooth');
 
 /**
  * Basins. `at`: the corner in the north-west (of the slanting one in the north), x and z; `u`: the way along from there, to the east; `deep` goes to the right of that; long and deep in m; `rim`: how high its edge lies above the sea, m, 1.7 less than in the survey, as the ground does here. The water lies `low` m under the rim.
@@ -14,10 +14,10 @@ const MURK = paint('#35332a', 'smooth'), OLIVE = paint('#4f4d31', 'smooth'), FOA
 const BASINS = [
   { at: [-4705.6, 997.7], u: [0.9966, 0.0826], long: 107.5, deep: 134.5, rim: 10.4, low: 1, pools: [
     ...[[1.5, 34.4], [36.6, 69.8], [72, 104.5]].flatMap(([a, b]) => [[a, b, 6, 27, 4, 1, MURK], [a, b, 28.5, 61.5, 4, 1, MURK], [a, b, 75.5, 107.5, 4, 1, MURK], [a, b, 109, 129, 4, 1, MURK]]), [1.5, 104.5, 63.5, 67.5, 1, 1, MURK], [1.5, 104.5, 69, 73.5, 1, 1, MURK]] },
-  { at: [-4601.4, 1011], u: [0.9966, 0.0826], long: 27.6, deep: 59, rim: 12.4, low: 1.6, pools: [[1.5, 26.5, 2, 56, 4, 5, RUST]] },
+  { at: [-4601.4, 1011], u: [0.9966, 0.0826], long: 27.6, deep: 59, rim: 12.4, low: 1.6, pools: [1.5, 7.9, 14.3, 20.7].flatMap((a) => [[a, a + 2.1, 2, 56, 1, 5, PLATE], [a + 2.5, a + 4.9, 2, 56, 1, 5, RUST]]) }, // machinery in pairs, pale plates and rusty ones
   { at: [-4573.7, 1008.4], u: [0.9966, 0.0826], long: 98, deep: 74.5, rim: 12.2, low: 1.2, pools: [
     [1, 18, 4, 37, 3, 6, DEEP], [19.5, 31, 4, 37, 2, 6, DEEP], [1, 18, 41, 57, 3, 3, DEEP], [19.5, 31, 41, 57, 2, 3, DEEP], [33, 45, 5, 37, 1, 1, FOAM], [33, 45, 40.5, 57, 1, 1, FOAM],
-    ...[[4, 15], [16.5, 26], [27.5, 37], [44, 57]].map(([a, b]) => [47, 82, a, b, 4, 1, OLIVE]), [84, 95.5, 4, 37, 1, 1, FOAM], [84, 95.5, 41, 57, 1, 1, FOAM], [1, 44, 61.5, 69.5, 1, 1, FOAM]] },
+    ...[[4, 15], [16.5, 26], [27.5, 37], [44, 57]].map(([a, b]) => [47, 82, a, b, 4, 1, SILT]), [84, 95.5, 4, 37, 1, 1, FOAM], [84, 95.5, 41, 57, 1, 1, FOAM], [1, 44, 61.5, 69.5, 1, 1, FOAM]] },
   { at: [-4476, 1016.4], u: [0.9966, 0.0826], long: 51.2, deep: 68, rim: 13.7, low: 1, discs: 8.6, pools: [[2, 22, 2, 62, 1, 3, POND], [27, 48.5, 2, 62, 1, 3, POND]] },
   { at: [-4377, 1101], u: [0.7888, 0.6147], long: 62, deep: 111, rim: 9.4, low: 1, pools: [[2, 17.5, 3, 97.5, 1, 10, OLIVE], [20, 58.5, 3, 107, 4, 11, OLIVE]] },
   { at: [-4606.9, 1078.2], u: [0.9966, 0.0826], long: 28, deep: 62, rim: 10, pools: [] }, // under a lid of concrete

@@ -18,7 +18,7 @@ const { LOOKS, named } = nameLooks('ryaw', [
   [-4540.5, 1638.5, blind(WHITE, '#56606a', { cap: WHITE, art: [gates([-0.55, -0.83], '#aeb5b8', { until: 0.5, every: 9 })] })], [-4492.4, 1693.9, blind('#e9ebe8', '#d5d8d1', { cap: '#e9ebe8' })],
   [-4507.3, 1575, blind('#cfd6da', '#2d6190')], [-4539.1, 1540, blind('#d9dcd9', '#dfe2de', { art: [gates([0.72, 0.7], '#b4babb', { every: 6 })] })], ...all(blind('#c9cecd', ROOF), [[-4517.7, 1557], [-4493.8, 1556], [-4535.9, 1571.8], [-4507.9, 1631]]),
   // Round the crossing between them: offices and workshops
-  [-4540.7, 1477.4, { style: LAMELLA, walls: ['#c5c8c4'], roof: 'flat', felt: '#7b7f80', cap: '#dcdcd7', plain: 1, stack: 0 }], [-4568.3, 1501.8, blind('#a4a9aa', ROOF, { cap: '#a5473c' })], [-4570.9, 1471.1, hall('#b9bdbb', '#565c60', { cap: '#a5473c' })],
+  [-4540.7, 1477.4, { style: LAMELLA, walls: ['#c5c8c4'], roof: 'flat', felt: '#7b7f80', cap: '#dcdcd7', plain: 1, stack: 0 }], [-4569.2, 1506.5, blind('#a4a9aa', ROOF, { cap: '#a5473c' })], [-4570.9, 1471.1, hall('#b9bdbb', '#565c60', { cap: '#a5473c' })],
   [-4581.2, 1434.5, blind(GREY, '#75818a')], ...all(hall('#a9b0b1', '#919da4'), [[-4438.5, 1408.6], [-4462.7, 1482.1]]),
   // By the silo and out in the wood: grey sheet, a row of white site offices, sheds
   ...all(blind(GREY, '#6d777d'), [[-4709.6, 1598], [-4667.4, 1587.4], [-4416.8, 1741.9]]), [-4788.3, 1626.3, hall('#e4e6e3', '#dde0dd')], [-4352.1, 1400.5, blind('#9aa39f', '#8f9896')],
