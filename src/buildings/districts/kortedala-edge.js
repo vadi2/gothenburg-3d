@@ -36,7 +36,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kortedalaEdge', [
   [3852.9, -5118.0, { style: MODERN, walls: ['#e3e6df'], gable: '#e3e6df', blind: 1, roof: 'flat', felt: '#5f6d74', cap: '#e3e6df', noPlant: 1, shop: { to: [[-0.2, -0.98]], h: 3.4, canopy: '#dfe3dc', portal: null, min: 9 }, works: [{ at: [3849, -5126, 3874.5, -5120.5, 3872.4, -5110.6, 3847, -5116.2], skin: 'slate', walls: 1.8 }, { at: [3841, -5123.2, 3846.6, -5122, 3846.2, -5119.8, 3840.6, -5121], skin: 'white', walls: 1.4 }] }],
   [3869.6, -5098.6, { style: MODERN, walls: ['#d5d8d2'], roof: 'flat', felt: '#5b6a70', cap: '#e3e6df', noPlant: 1 }],
   [4170.1, -5098.4, KORTEDALA.kortCopper],
-  [3594.8, -5086.3, { style: LAMELLA, plain: 1, walls: ['#d9c9a4'], roof: 'gabled', sheet: '#7fa394', pitch: 0.2, wings: 1, lights: 0, stack: 0 }],
+  [3594.8, -5086.3, { style: LAMELLA, plain: 1, walls: ['#d9c9a4'], roof: 'gabled', sheet: '#55756f', pitch: 0.2, wings: 1, lights: 0, stack: 0 }],
   [3759.2, -4578.8, { style: LAMELLA, plain: 1, walls: ['#d9c9a4'], roof: 'gabled', tiles: 1, felt: '#9b7a70', pitch: 0.25, lights: 0, stack: 0 }],
   [3213.0, -5119.0, works('#d6d7d1', '#5f7180')], [3233.2, -5120.7, works('#d6d7d1', '#566775')],
   [3256.0, -5121.4, { style: WOOD, plain: 1, walls: ['#8f5a50'], roof: 'flat', felt: '#b3606a', cap: '#b3606a', noPlant: 1, stack: 0 }],

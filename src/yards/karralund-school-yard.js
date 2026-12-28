@@ -1,8 +1,8 @@
 // The yard of Kärralundsskolan, and the path with two round seats behind the long slab at 2850, 545 (T66), after the city's aerial photo of 2025, to about half a metre.
 // See docs/reference/karralund.md; what stands on the yard is in karralund-play.js.
 import { OVER_ASPHALT } from './karralund-gardens.js';
+import { OVER_PATH } from './over-path.js';
 
-const OVER_PATH = 1.6; // dm: covers the map's footway, which lies 8 to 10 cm up
 const round = (x, z, r) => Array.from({ length: 16 }, (_, i) => [x + r * Math.cos(i * Math.PI / 8), z + r * Math.sin(i * Math.PI / 8)]);
 const over = (surface, ...rings) => rings.map((ring) => [surface, ring, null, OVER_ASPHALT]);
 
