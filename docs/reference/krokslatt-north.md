@@ -134,6 +134,13 @@ The northern slope on the western half of (1818, 2186) looks brown in the photo 
 
 **The yard across the street from the hotel (1373, 1573)** is a contractor's, cut into the rock, its floor down to 2.5 m below the street: a white cabin and a green skip by the gate, pale containers in the west, a grey store of two units in the middle, a blue and some dark containers along the south wall. `src/yards/far/sodra-vagen-yard.js`; the asphalt covers its floor only, since the game's ground rounds the rock face off.
 
+## Low houses without a use on the map
+The game made white and yellow cottages with windows and chimneys of them. Aerial photo of 2025; heights and outlines of the city's survey; `krokslatt-north-homes.js`. **Guesses:** all walls, and that those by a drive are garages.
+- **By the river (1829.5, 2162.8):** a flat annexe 2.4 m high between the two ends of the old works, dark in their shade.
+- **By Rusthållarebacken (1520, 1855):** a house of six walls with two cut corners, 16 by 10 m, under one roof of pale grey sheet that falls 0.8 m to the north (flat in the game), behind a white wall. Taken to be a plant house.
+- **On Norra Krokslättsgatan (1600, 2020):** a pavilion 19 by 6 m under a low hipped roof of blue-grey sheet, eaves about 2.5 m up, a paved step on the side of the street.
+- **Flat garages:** grey (1212, 2176) on Eklandagatan, dark (1267, 2271), white (1174, 2282), red (1382, 2116), brown along the side of its house (1348, 2238). One with tiles and a ridge (1357, 2176).
+
 ## Fences
 Round the offices, the brewery and the blocks of flats the fences are thin and dark in the photo, along the river too; none is a garden's of white pickets. `NO_PICKETS` in `pipeline/plot_edges.py`
 makes them railings of iron. That they are of iron, and how high, is a guess.
