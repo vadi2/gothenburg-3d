@@ -1,8 +1,11 @@
-// The cars in the yards of the works at (-4215, 4845), along the long halls west of them at (-4350, 4940) and between the long garages at (-4365, 3990) and (-4335, 4040), as they stand on the city's aerial photo of 2025 (T70).
+// The cars in the yards of the works at (-4215, 4845), along the long halls west of them at (-4350, 4940) and between the long garages at (-4365, 3990) and (-4335, 4040) (T70), and in front of Nasirmoskén (T69), as they stand on the city's aerial photo of 2025.
 import { rng } from '../core/geo.js';
 import { fillBays } from '../traffic/car-park.js';
+import { OVER_WAYS } from '../yards/grimmered-grounds.js';
 
-/** The middle of the first and the last place, x and z in metres, how many, which way the cars point in degrees from east to north, and the share of places taken. */
+const LAID = OVER_WAYS / 10 - 0.08; // m: the ground laid at the mosque is higher than the asphalt of a car park, 8 cm, which every parked car stands on (LIFT in traffic/parked.js)
+
+/** The middle of the first and the last place, x and z in metres, how many, which way the cars point in degrees from east to north, and the share of places taken; for ground laid by hand, how far it lies above the usual asphalt. */
 const ROWS = [
   [-4356.4, 4513.3, -4356.4, 4559.7, 20, 0, 0.55], [-4369.7, 4547.9, -4369.7, 4561.4, 6, 0, 0.7], // by the garage of the black rows
   [-4438.6, 4670.3, -4422.7, 4664.1, 8, 108, 0.4], [-4410.1, 4691.3, -4404.8, 4689.4, 3, 108, 1], // round the garages of Grimmereds by
@@ -22,6 +25,7 @@ const ROWS = [
   [-4359.0, 5055.0, -4326.4, 5042.1, 14, 112, 0.8], [-4290.0, 5027.9, -4283.1, 5025.2, 4, 112, 1], [-4259.3, 5015.6, -4247.1, 5010.8, 6, 112, 0.6], // north of the last
   [-4470.3, 4901.4, -4468.6, 4907.4, 3, 18, 1], [-4414.3, 4965.3, -4412.4, 4970.3, 3, 22, 1], [-4407.4, 4981.9, -4405.7, 4986.4, 3, 22, 1], [-4424.6, 4974.7, -4418.4, 4991.9, 8, 18, 0.85], // at their western ends
   [-4367.6, 4000.7, -4367.6, 4011.7, 5, 0, 0.8], [-4332, 4034, -4332, 4047, 5, 0, 0.5], // garages
+  [-3176, 3451.4, -3157.4, 3440.2, 9, 127, 0.95, LAID], [-3183.2, 3423.6, -3183.2, 3441.8, 7, 5, 0.5, LAID], // Nasirmoskén: along the street, and in the west
 ];
 const LONG = 5, WIDEST = 2.6; // m
 
@@ -31,10 +35,10 @@ export default {
   init(ctx) {
     ctx.parking?.push(function* (cars, pick, found) {
       let count = 0;
-      for (const [i, [x0, z0, x1, z1, n, turn, full]] of ROWS.entries()) {
+      for (const [i, [x0, z0, x1, z1, n, turn, full, floor]] of ROWS.entries()) {
         const a = (turn * Math.PI) / 180, dx = (x1 - x0) / (n - 1), dz = (z1 - z0) / (n - 1), wide = Math.min(WIDEST, Math.hypot(dx, dz));
         const bays = Array.from({ length: n }, (_, k) => ({ x: x0 + dx * k, z: z0 + dz * k, ax: Math.cos(a), az: -Math.sin(a), long: LONG, wide, painted: true }));
-        count += fillBays(ctx, { bays, full, on: () => true }, cars, pick, found, rng(7000 + i)).cars;
+        count += fillBays(ctx, { bays, full, on: () => true, floor }, cars, pick, found, rng(7000 + i)).cars;
         yield;
       }
       ctx.stats.grimmeredYardCars = count;

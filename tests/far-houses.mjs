@@ -56,6 +56,8 @@ const lost = HOUSES.filter((h) => !at(...h).some((i) => near(middles[i], h)));
 check(!lost.length, `each of the ${HOUSES.length} houses with a look of its own is there${lost.map((h) => ` ${h[0]},${h[1]}`)}`);
 const same = houses.length - new Set(houses.map((b) => String(b.r[0]))).size;
 check(!same, `none of them is there more than once (${same})`);
+const outOfTown = middles.filter(([x, z]) => Math.hypot(x, z) > 12_000); // two in centimetres stood 54 km out, and the big map drew all the way there
+check(!outOfTown.length, `none stands kilometres out of town${outOfTown.map((m) => ` ${m.map(Math.round)}`)}`);
 const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800 || z < -3400);
 const atCity = nearby(city, (c) => c);
 const twice = middles.filter((m) => atCity(...m).some((c) => near(m, c)));

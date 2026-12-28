@@ -1,6 +1,7 @@
 // Landala north of the hill, house by house: the town of 1967 to 1977 that replaced the workers' quarter, and what was left standing of the older one.
 // From photos and the city's aerial picture of 2025, see docs/reference/landala.md, which also says what is a guess.
 import { LAMELLA, LANDSHOVDING, MODERN, STONE, WOOD } from '../styles.js';
+import { CENTRE_NORTH, CENTRE_SOUTH } from './landala-centre.js';
 import { slopeRow } from './norra-guldheden.js';
 import { settleHouses } from './settle.js';
 
@@ -121,7 +122,7 @@ export const LOOKS = {
   ltBoiler: { style: LAMELLA, walls: ['#b7a468'], brick: 1, roof: 'hipped', sheet: '#d6d9d6', pitch: 0.4, plain: 1 }, // of the Holtermanska hospital, whose other houses are in features/landmarks/holtermanska.js
   ltSchool: { style: STONE, walls: ['#84503f'], brick: 1, seed: 40, roof: 'hipped', sheet: '#a8563f', pitch: 0.5 }, // Landalaskolan
   // Landala torg: two broad hipped roofs of brown sheet side by side.
-  ltCentre: { style: MODERN, walls: ['#a79d8a'], seed: 60, foot: [4, '#5f2c28'], roof: 'hipped', sheet: '#7d625b', pitch: 0.3, span: 14 },
+  ltCentre: { style: MODERN, walls: ['#a79d8a'], seed: 60, foot: [4, '#5f2c28'], roof: 'flat', cap: '#7d625b', board: 0.2, works: CENTRE_NORTH },
   ltSixties: { style: LAMELLA, walls: ['#b7ab93'], brick: 1, felt: '#a9684c', tiles: 1 },
   ltLow: { style: LAMELLA, walls: ['#b7ab93'], brick: 1, roof: 'gabled', ridge: [0.12, 1], pitch: 0.24, felt: '#d79a68', tiles: 1, clay: CLAY }, // orange lichen
   ltLink: { style: LAMELLA, walls: ['#b7ab93'], brick: 1, roof: 'flat', felt: '#b4b8ae' }, // the low link between them
@@ -129,6 +130,7 @@ export const LOOKS = {
   ltArbour: { style: WOOD, walls: ['#6b5a4c'], brick: 0, plain: 1, stack: 0, roof: 'pyramidal', pitch: 0.4, sheet: '#b4695c', eaves: 0.35 }, // eight-sided, on the walk between the slabs; its walls are a guess
   ltPump: { style: STONE, walls: ['#dfdcd2'], seed: 40, roof: 'hipped', tiles: 1, felt: '#5a5250', pitch: 0.8, foot: [1.4, '#8b857b'] }, // the pumping station of 1905
 };
+LOOKS.ltCentreSouth = { ...LOOKS.ltCentre, works: CENTRE_SOUTH };
 
 const HOUSES = [
   [228, 1802, 'ltSlabEnd', 178, 1], [257, 1783, 'ltSlab'], [85, 1599, 'ltSlab'], [118.5, 1577.5, 'ltSlab'], [123.9, 1673.8, 'ltSlab'], [173.4, 1667.5, 'ltSlab'], [198.5, 1667.2, 'ltArbour'],
@@ -144,7 +146,7 @@ const HOUSES = [
   [292.6, 1366.0, 'ltStreetMauve'], [308.9, 1400.7, 'ltStreetRed'], [319.8, 1441.8, 'ltStreetOrange'], [310.6, 1468.5, 'ltYellowStrips'], [287.4, 1489.0, 'ltYellow'], [275.4, 1459.5, 'ltErikPlum'], [275.4, 1440.7, 'ltErikGrey'], [273.6, 1422.2, 'ltErikBlue'], [271.0, 1404.4, 'ltErikBlue'], [266.2, 1385.5, 'ltErikMauve'], [266.4, 1368.6, 'ltErikMauve'],
   [344.6, 1789.3, 'ltSwanPale'], [353.1, 1782.5, 'ltSwanPale'], [365.8, 1779.8, 'ltSwanPale'], [384.9, 1765.7, 'ltSwanPale'], [392.8, 1779.4, 'ltSwanPale'], [388.4, 1800.8, 'ltSwanPale'], [389.2, 1819.5, 'ltSwanPale'], [388.6, 1829.8, 'ltSwanTiled'], [351.6, 1801.8, 'ltSwanRed'], [360.6, 1812.4, 'ltSwanRed'], [366.8, 1824.2, 'ltSwanTiled'], [374.6, 1835.7, 'ltSwanTiled'], [383.1, 1852.8, 'ltSwanTiled'],
   [293.2, 1863.9, 'ltBoiler'],
-  [254.9, 1623, 'ltSchool'], [218.5, 1557.3, 'ltCentre'], [246.7, 1566.8, 'ltCentre'], [126.1, 1505.4, 'ltSixties'], [103.5, 1515.9, 'ltSixties'], [41, 1483, 'ltLow'], [64, 1482, 'ltLow'], [52.9, 1482.8, 'ltLink'], [14.6, 1481.8, 'ltCopper'], [15.4, 1435.8, 'ltPump'],
+  [254.9, 1623, 'ltSchool'], [218.5, 1557.3, 'ltCentre'], [246.7, 1566.8, 'ltCentreSouth'], [126.1, 1505.4, 'ltSixties'], [103.5, 1515.9, 'ltSixties'], [41, 1483, 'ltLow'], [64, 1482, 'ltLow'], [52.9, 1482.8, 'ltLink'], [14.6, 1481.8, 'ltCopper'], [15.4, 1435.8, 'ltPump'],
 ];
 
 /** Sets the look of the houses above, and a height only where the map's is wrong. Returns how many were found. */
