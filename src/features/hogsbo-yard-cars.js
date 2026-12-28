@@ -4,8 +4,8 @@ import { fillBays } from '../traffic/car-park.js';
 
 /** The middle of the car, x and z in metres, and which way it points in degrees from east to north. */
 const CARS = [
-  [-1889.5, 3605, 104], [-1887, 3613, 104], [-1884.5, 3625, 104], [-1874, 3609.5, 104], [-1871.5, 3603, 104], // round the shop at -1868, 3628
-  [-2113, 3768, 100], [-2116, 3814, 58], [-2128, 3834, 58], [-2131, 3840, 58], // in front of the long house at -2108, 3790
+  [-1889, 3612.3, 104], [-1887.2, 3618, 104], [-1884.5, 3625, 104], [-1872, 3607, 115], // round the shop at -1868, 3628
+  [-2105, 3781, 92], [-2106, 3788.5, 88], [-2107, 3795, 80], [-2116.5, 3814, 65], [-2128, 3835, 65], [-2131.5, 3841, 65], // along the lane in front of the long house at -2108, 3790
   [-2014, 3482, 90], // by the garden plots
 ];
 

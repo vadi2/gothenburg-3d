@@ -34,7 +34,7 @@ const SCHOOL_THINGS = [
 
 /** East of the school on Högsbohöjd: sand, a paved yard, and a paved court in the notch of its south side. */
 const HILL_SCHOOL = [
-  ['slab', box(-2755, 3962, -2740, 3973)], ['slab', box(-2721, 3961, -2713.4, 3990)], ['sand', box(-2713, 3956.5, -2704.5, 3965)],
+  ['slab', box(-2755, 3962, -2740, 3973), null, ON_YARD], ['slab', box(-2721, 3961, -2713.4, 3990), null, ON_YARD], ['sand', box(-2713, 3956.5, -2704.5, 3965)],
 ];
 const HILL_SCHOOL_THINGS = [
   ['sandpit', -2709, 3962, 0, 0.5, 1], ['swings', -2701.8, 3969, 1.57, 0.6, 1], ['nest', -2700.6, 3955.8, 0, 0.5, 2], ['rocker', -2707, 3984, 0.4, 0.3, 0], ['rocker', -2704, 3990, 1.5, 0.7, 1],
