@@ -1,5 +1,5 @@
 // The gardens in the two blocks by Mölndalsvägen, (1922,2683) and (1944,2764), the court of the bent block, (1798,2672), sand at a preschool, a school yard,
-// a playground in the wood, the eastern half of a parking deck and back gardens (T53), traced off the city's aerial photo of 2025.
+// a playground in the wood, the eastern half of a parking deck, a car park of gravel and back gardens (T53), traced off the city's aerial photo of 2025.
 // The gardens lie in the shadow of their houses there: made brighter, the photo shows paths, round paved places and beds, to about half a metre (a metre in the bent block). What grows in the beds is a guess. The sheds are houses of the map (pipeline/krokslatt-sheds.json).
 const ring = (x, z, r) => Array.from({ length: 16 }, (_, i) => [x + r * Math.cos((i * Math.PI) / 8), z + r * Math.sin((i * Math.PI) / 8)]);
 
@@ -44,17 +44,19 @@ export const GARDEN_COURTS = [
   // sand and paving in the yard of the preschool, (1354,2918)
   ['sand', [[1376.4, 2905.6], [1381.8, 2901], [1390, 2906.6], [1388.6, 2918.4], [1377.6, 2917.8]], null, 0.9],
   ['sand', [[1392.2, 2926.8], [1396.4, 2928.2], [1393.2, 2936.4], [1389.2, 2935]]],
-  // that yard: grey-pink paving, two green courts (their fences: krokslatt-play.js) and a smaller one, red ground for play
-  ['johannebergSetts', SCHOOL],
-  ['green', [[2023.8, 3140.6], [2029.5, 3138.4], [2034.5, 3152], [2027.5, 3154.6]]], ['green', [[2030, 3138.2], [2037, 3135.8], [2041.5, 3149], [2035, 3151.6]]],
-  ['mint', [[2014.6, 3146], [2020.6, 3143.6], [2023, 3151.4], [2017.8, 3153.8]]],
-  ['tartan', [[2018, 3163.8], [2022.6, 3162.6], [2026.7, 3167], [2027.4, 3174.4], [2023, 3176.8], [2019.6, 3174.2], [2018.2, 3168.6]]],
+  // the yard of the school, over the lanes of a car park that the map has there (1.4 dm: features/roads.js, DRIVE_Y): grey-pink paving, two green courts (their fences: krokslatt-play.js) and a smaller one, red ground for play
+  ['johannebergSetts', SCHOOL, null, 1.4],
+  ['green', [[2023.8, 3140.6], [2029.5, 3138.4], [2034.5, 3152], [2027.5, 3154.6]], null, 1.5], ['green', [[2030, 3138.2], [2037, 3135.8], [2041.5, 3149], [2035, 3151.6]], null, 1.5],
+  ['mint', [[2014.6, 3146], [2020.6, 3143.6], [2023, 3151.4], [2017.8, 3153.8]], null, 1.5],
+  ['tartan', [[2018, 3163.8], [2022.6, 3162.6], [2026.7, 3167], [2027.4, 3174.4], [2023, 3176.8], [2019.6, 3174.2], [2018.2, 3168.6]], null, 1.5],
   // the playground in the wood by Glasmästareplatsen, (1372,2632): green rubber under the swings, two round pieces on gravel, one by the path
   ['green', [[1364, 2635.6], [1367, 2634], [1374.6, 2632.6], [1379, 2633.4], [1382, 2634.6], [1382, 2637.8], [1379.6, 2640.6], [1374.6, 2642.6], [1370.6, 2641.2], [1366.2, 2641.6], [1363.6, 2638.4]]],
   ['gravel', [[1368.4, 2621.8], [1373.8, 2621.6], [1376.8, 2625.4], [1376.8, 2629.6], [1371.6, 2630.8], [1367, 2630.6], [1364.2, 2627]]],
   ['teal', ring(1367.1, 2626.6, 1.2)], ['green', ring(1368.8, 2629.4, 1.4)], ['green', [[1368.4, 2611.6], [1370.4, 2611.6], [1370.4, 2614.6], [1368.4, 2614.6]]],
   // the parking deck on Glasmästaregatan runs on to the end in the same concrete, level with the street there
-  ['concrete', [[1544.3, 2882.6], [1576.6, 2890.6], [1569.9, 2917.6], [1537.7, 2909.6]]],
+  ['concrete', [[1544.3, 2882.6], [1576.6, 2890.6], [1569.9, 2917.6], [1537.7, 2909.6]], null, 1.4],
+  // the car park below the wood, (1020,2712): that gravel is grey, the map's is beige (the outline: GRAVEL in pipeline/asphalt_yards.py)
+  ['greygravel', [[993, 2711], [997, 2709], [1008, 2706], [1016, 2703], [1028, 2698], [1035, 2699], [1037, 2702], [1038, 2716], [1040, 2737], [1036, 2741], [1039, 2759], [1040, 2761], [1035.2, 2764], [1031, 2749], [1024, 2736], [1001, 2745], [1000.4, 2739.9], [1001.4, 2739.5], [1000.1, 2736.6], [995, 2722]]],
   // slabs behind the three houses on Ormgatan
   ['slab', [[1757, 3082.2], [1758.4, 3082.4], [1757.6, 3088.4], [1764.8, 3089.6], [1764.6, 3091.8], [1757.4, 3090.8], [1756.8, 3095], [1755.2, 3094.8]]],
   ['slab', [[1755.2, 3095.4], [1757, 3095.6], [1755.8, 3103.2], [1754, 3103]]], ['slab', [[1753.2, 3108.4], [1755, 3108.6], [1754, 3115.6], [1752.2, 3115.4]]],

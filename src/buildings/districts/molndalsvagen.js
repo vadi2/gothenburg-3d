@@ -24,7 +24,7 @@ export const LOOKS = {
   // Three offices like a comb: bands of grey sheet and glass, the ends clad in black.
   mileBlack: { style: MODERN, seed: 80, walls: ['#8f9496'], roof: 'flat', felt: TAR, cap: '#2b2d2f', board: 0.6, gable: '#505458', foot: [2.4, '#505458'], bands: { col: '#c4c6c5', from: 0, to: 0.36, fronts: 1 } },
   // Between them and the street two low floors of white sheet, shops, with a car park on the roof.
-  mileLow: { style: MODERN, hall: 2, seed: 60, walls: ['#e0e2df'], roof: 'flat', felt: '#8e8f8c', cap: '#e6e7e4', board: 0.7 },
+  mileLow: { style: MODERN, hall: 2, seed: 60, walls: ['#e0e2df'], roof: 'flat', felt: '#767b80', cap: '#e6e7e4', board: 0.7 },
   // The long block at the crossing: pale brick, some of it laid as a lattice, and an ochre floor on top.
   mileLattice: modern('#b1a28d', TAR, { brick: 1, plain: 1, foot: [4, '#4a4643', 1], set: [3, 0.12, '#b98d45'], fields: { col: '#8e8172', at: [[0.18, 0.3], [0.45, 0.57], [0.72, 0.84]] } }),
   mileCream: modern('#d9d4c6', TAR, { balcony: rail('#d5d6d2', 2, SOUTH) }),
@@ -103,12 +103,13 @@ const HOUSES = [
   [2167, 2791, 'mileCars'], [2172, 3278, 'mileCarsDark'],
 ];
 
-/** The cars on the roof between the halls north of Krokslätts torg, off the aerial photo of 2025 (features/roof-cars.js). East and north, in metres. */
+/** The cars on the roof between the halls north of Krokslätts torg, off the aerial photo of 2025, for features/roof-cars.js. East and north, in metres.
+ * `rise`: this house stands on the slope, so far above its lowest corner (`up` in buildings/extrude.js). */
 export const CARS = [
-  { on: [2050, -2835], way: [0.344, -0.939], cars: [[2048, -2826], [2050.2, -2832], [2052.3, -2837.5]] },
-  { on: [2050, -2835], way: [0.97, 0.25], cars: [[2054, -2846.5], [2054.9, -2849], [2055.8, -2851.3]] },
-  { on: [2050, -2835], way: [0.3, -0.95], cars: [[2025.7, -2831], [2023.7, -2832.3]] },
-  { on: [2050, -2835], way: [0.94, 0.342], cars: [[2038, -2849.3], [2043, -2847.6], [2028, -2853]] },
-];
+  { way: [0.344, -0.939], cars: [[2048, -2826], [2050.2, -2832], [2052.3, -2837.5]] },
+  { way: [0.97, 0.25], cars: [[2054, -2846.5], [2054.9, -2849], [2055.8, -2851.3]] },
+  { way: [0.3, -0.95], cars: [[2025.7, -2831], [2023.7, -2832.3]] },
+  { way: [0.94, 0.342], cars: [[2038, -2849.3], [2043, -2847.6], [2028, -2853]] },
+].map((row) => ({ on: [2050, -2835], rise: 3.98, ...row }));
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
