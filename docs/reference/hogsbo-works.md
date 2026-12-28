@@ -20,3 +20,13 @@ Beyond the southern edge of the map, x -2000 to -1000, z 5168 to 5900. Read off 
 - **The building ground** goes on to z 5073 in the north, with light roads for lorries on the darker rock.
 - **The recycling yard** (-1160 to -1000, z 5535 to 5760) is paved all over; its heaps are waste, wood chips and soil. East of the street halls of concrete are being built: two decks are drawn as ground, for the slope would swallow slabs.
 - **A guess:** all heights, what is in the packs and heaps, and the number of pallets.
+
+## The factory by the motorway and the house of three wings (61-26)
+
+Each was one flat roof in the game, for the map has one outline for each. `pipeline/blocks/hogsbo_works.py` cuts them; looks and roofs are in `src/buildings/districts/hogsbo-roofs.js`. From the city's survey and its aerial photo of 2025 (both CC0).
+
+- **Measured:** the outlines and eaves of fourteen parts of the factory (-1713, 5119): the great hall 24.7 m above the sea, a cross block 32.6, the tall part 40.1 with a tower on it to 51.9; and of the five parts of the house (-1510, 4680).
+  In the survey the factory's walls stand at 15.0 to 15.4 m. The game's ground is up to 4 m lower in the west, so the walls there are longer than the real ones; the roofs lie where they should. Round the house the ground is 2 m too low: there the roofs lie 2 m low too, and the walls have their real height.
+- **Seen in the photo, traced by eye to about a metre:** air ducts, air handling, coolers and vents on the roofs, and the colours of the roofs. Roofs lean south there by about a quarter of their height; that is taken off.
+  The three wings have orange sheet, one ridge that turns two corners; the roof behind the court is nearly white, the hall grey with three low folds and rooflights, its south-eastern annex white. The letters painted on the hall are left out.
+- **A guess:** how high the plant is, all walls but the pale blue of the tall part's northern front, and every window and gate.
