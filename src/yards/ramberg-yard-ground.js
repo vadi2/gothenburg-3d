@@ -31,7 +31,7 @@ export const RAMBERG_GROUND = [
   // Turf of rubber or grass from the swings to the ball court, under the big beech; its eastern edge is painted.
   ['turf', [[-1582.5, -995.8], [-1561, -996.4], ...CURVE, [-1560, -976.8], [-1562.4, -980.5], [-1566, -982], [-1582.5, -982]], null, UNDER],
   // Grid stones round the beech, up to the top of the steps.
-  ['slab', [[-1569.9, -995.8], [-1562.6, -994.5], [-1561.2, -986], [-1561.6, -979], [-1564.6, -976.2], [-1567.2, -977.4], [-1569.8, -979.6]], null, OVER],
+  ['gridstone', [[-1569.9, -995.8], [-1562.6, -994.5], [-1561.2, -986], [-1561.6, -979], [-1564.6, -976.2], [-1567.2, -977.4], [-1569.8, -979.6]], null, OVER],
   ['pink', [[-1583.7, -996.2], [-1582.7, -996.2], [-1582.7, -981], [-1583.7, -981]], null, UNDER],
   ['pink', [...CURVE.slice(0, 3), ...CURVE.slice(0, 3).reverse().map(([x, z]) => [x + 1.2, z - 0.4])], null, UNDER],
   ['orange', [[-1557.6, -977.4], [-1554.2, -979.4], [-1552.4, -978.6], [-1551.6, -971], [-1553, -971], [-1553.4, -974.2], [-1555.2, -975.8]], null, UNDER],

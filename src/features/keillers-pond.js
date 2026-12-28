@@ -8,7 +8,7 @@ import { POND } from '../yards/keillers-pond-ground.js';
 import { clump } from './pond-shores.js';
 
 const FROM = [-1530, -928], LEVEL = 0.05 - SUNK_BY; // the middle of the model, and the water below the ground
-const STONE = ['#84827a', '#716f67', '#95918a', '#7c766b'].map((hex) => paint(hex, 'granite')), MOSS = ['#5c6a34', '#4c5a2d', '#6f7746'].map((hex) => paint(hex, 0)), WET = paint('#3b382f', 0);
+const STONE = ['#6b6961', '#5b5952', '#7a766d', '#65605a'].map((hex) => paint(hex, 0)), MOSS = ['#575a3e', '#4d5139', '#64654c'].map((hex) => paint(hex, 0)), WET = paint('#3b382f', 0);
 const EARTH = paint('#2c261d', 0), LITTER = paint('#3d3024', 0), BIN = paint('#17191a', 'smooth'), SLOT = paint('#050606', 0), LID = paint('#b7b2a4', 'smooth'), PALE = paint('#a8a59b', 'concrete'), IRON = paint('#8d8b84', 'steel');
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 
@@ -31,7 +31,7 @@ const RHODODENDRONS = [[-1571, -1555.5], [-1551.5, -1539], [-1536, -1527.5]], RO
 function stones() {
   const piles = new Map();
   const add = (hex, tri, nor) => { let pile = piles.get(hex); if (!pile) piles.set(hex, (pile = { pos: [], nor: [], index: [] })); for (const k of [0, 1, 2]) { pile.index.push(pile.pos.length / 3); pile.pos.push(...tri[k]); pile.nor.push(...nor[k]); } };
-  const SIDES = 7, BANDS = [[-1, 0.62], [-0.45, 0.98], [0.4, 1], [0.86, 0.68]]; // height and width of its rounds
+  const SIDES = 9, BANDS = [[-1, 0.62], [-0.45, 0.98], [0.4, 1], [0.86, 0.68]]; // height and width of its rounds
   /** m: its middle; (ax, az): along the rim; r: half length, half height, half depth. */
   const stone = ([x, y, z], [ax, az], [rl, rh, rd], moss, seed) => {
     const lean = (hash01(seed + 5) - 0.5) * 0.3, grey = STONE[Math.floor(hash01(seed + 1) * STONE.length)], green = MOSS[Math.floor(hash01(seed + 2) * MOSS.length)], mossy = hash01(seed + 3) < moss;
