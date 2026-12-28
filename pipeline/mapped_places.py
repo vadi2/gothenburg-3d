@@ -163,7 +163,7 @@ class Place:
     def __init__(self, raw, data, name, asked=None):
         """asked: what else pipeline/mapped/<name>.json says."""
         self.name, self.asked = name, asked or json.loads((HERE / f"mapped/{name}.json").read_text())
-        if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets", "gravel", "fine", "hedges", "fronts", "cut", "numbers", "played", "squares", "homes", "standing"}:
+        if unknown := self.asked.keys() - {"boxes", "looks", "seen", "about", "streets", "gravel", "fine", "hedges", "fronts", "cut", "numbers", "played", "squares", "homes", "standing", "yards"}:
             raise SystemExit(f"{name}.json: nobody reads {', '.join(sorted(unknown))}")
         for *_, more in self.asked.get("looks", []) + self.asked.get("seen", []):
             if unknown := {*more, *(k for sort in SORTS for k in more.get(sort, {}))} - KEYS - {*SORTS}:
@@ -188,7 +188,8 @@ class Place:
                       if t.get("highway") in WALKS | {"path", "track"} and len(p) > 1 and t.get("footway") != "crossing"]
         loose = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in self.asked.get("gravel", [])])  # a park where every walk is of gravel, whatever the map says
         self.walks = [(good and not loose.contains(line.centroid), line) for good, line in self.walks]
-        self.parks = [shapely.make_valid(shapely.Polygon(p)) for t, p in self.ways if t.get("amenity") == "parking" and len(p) > 3]
+        self.yards = shapely.union_all([shapely.Polygon([(x, -z) for x, z in ring]) for ring in self.asked.get("yards", [])])  # of gravel, drawn by hand after the photo: no asphalt there, nor bays
+        self.parks = [p for p in (shapely.make_valid(shapely.Polygon(p)) for t, p in self.ways if t.get("amenity") == "parking" and len(p) > 3) if p.intersection(self.yards).area < p.area / 2]
         self.aisles = [shapely.LineString(p) for t, p in self.ways if t.get("service") == "parking_aisle" and len(p) > 1]
         outlines = lambda *wanted: [(t, shapely.make_valid(shapely.Polygon(p))) for t, p in self.ways if len(p) > 3 and any(t.get(k) in v for k, v in wanted)]
         self.works, self.schools = [p for _, p in outlines(("landuse", ("industrial", "commercial")), ("amenity", ("recycling",)))], outlines(("amenity", ("school", "kindergarten")))
@@ -630,11 +631,11 @@ def asphalt(place, drives, solid, square):
         paved += [line.buffer(half, cap_style="round") for kind, _, line, half in place.streets] + [line.buffer(2.6, cap_style="flat") for line in place.aisles]
     thin = 0.45 if place.asked.get("fine") else 0.15  # half as wide as the strips that are left out, along the streets the game draws
     clean = lambda shape: shape.difference(shapely.union(drawn, solid.buffer(0.05))).simplify(0.1).buffer(-thin, join_style="mitre").buffer(thin, join_style="mitre")
-    tar = clean(shapely.union(shapely.union_all(paved).intersection(place.area), shapely.union_all(drives)))  # a drive may run on into the next place, to its street
+    tar = clean(shapely.union(shapely.union_all(paved).intersection(place.area), shapely.union_all(drives)).difference(place.yards))  # a drive may run on into the next place, to its street
     x0, y0, x1, y1 = place.area.buffer(REACH).bounds
     tiles = [shapely.box(x, y, x + TILE, y + TILE) for x in np.arange(x0, x1, TILE) for y in np.arange(y0, y1, TILE)]
     parts = lambda shape: [p for t in tiles for p in shapely.get_parts(shape.intersection(t)) if p.geom_type == "Polygon" and p.area > 1.5]
-    return tar, parts(tar), parts(clean(shapely.union_all(loose).intersection(place.area)).difference(tar))
+    return tar, parts(tar), parts(clean(shapely.union_all([*loose, place.yards]).intersection(place.area)).difference(tar))
 
 
 def neighbours(place):

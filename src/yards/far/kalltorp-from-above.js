@@ -4,7 +4,7 @@
 import { way } from '../far-yards-plan.js';
 import { mast } from '../kviberg-grounds.js';
 
-const STONE = '#656567', BROWN = '#5e564d', BALLAST = '#736b62', ROAD = '#8b817d', FIELD = '#7f736f', HAUL = '#7b7b7c', DRY = '#6d6c49', STRAW = '#857b5e', MATS = '#275a55', WEEDS = '#6d6a4c', CHALK = ['#d9dad4', '#cdcfc9', '#e2e2dc'], EARTH = ['#66625c', '#59554f', '#726d66'];
+const STONE = '#77736f', BROWN = '#5e564d', BALLAST = '#736b62', ROAD = '#8b817d', FIELD = '#7f736f', HAUL = '#99958f', DRY = '#6d6c49', STRAW = '#857b5e', MATS = '#275a55', WEEDS = '#6d6a4c', EARTH = ['#66625c', '#59554f', '#726d66'];
 
 export const YARDS = [
   // The car park at (4860, -1755), with its three beds
@@ -21,8 +21,8 @@ export const YARDS = [
 /** The car park at (4860, -1755) and the works yard: mapped paths of gravel would lie on their asphalt. */
 export const PATHLESS = [YARDS[0][0], YARDS[3][0]];
 export const COURTS = [
-  // Dark stone round the tracks south of the marshalling yard, brown between those of the main line
-  [STONE, [[3882.3, -2151.9], [3866.7, -2147.8], [3839.8, -2138.9], [3760.3, -2108.2], [3759.8, -2107.4], [3759.8, -2073.1], [3760.8, -2072.3], [3762, -2072.6], [3976.7, -2147.1], [3989.5, -2152], [3990, -2152.7], [3990, -2171.1], [3989.1, -2171.9], [3960.8, -2168.8]], [[3893, -2146], [3915, -2149.5], [3935, -2154], [3950, -2158.5], [3950, -2146], [3935, -2141.5], [3918, -2144], [3905, -2142.5], [3895, -2139.5], [3889, -2141]]],
+  // Dark stone round the tracks south of the marshalling yard, east of that in rail-gravel.js and in the same colour; brown between the tracks of the main line
+  [STONE, [[3908, -2123.3], [3976.7, -2147.1], [3989.5, -2152], [3990, -2152.7], [3990, -2171.1], [3989.1, -2171.9], [3960.8, -2168.8], [3906, -2157], [3907, -2149.5], [3881, -2143], [3880.2, -2140], [3908, -2130]], [[3893, -2146], [3915, -2149.5], [3935, -2154], [3950, -2158.5], [3950, -2146], [3935, -2141.5], [3918, -2144], [3905, -2142.5], [3895, -2139.5], [3889, -2141]]],
   [WEEDS, [[3889, -2141], [3893, -2146], [3915, -2149.5], [3935, -2154], [3950, -2158.5], [3950, -2146], [3935, -2141.5], [3918, -2144], [3905, -2142.5], [3895, -2139.5]]], // a corner of dry grass
   [STONE, [[3990, -2143.1], [3988.9, -2143.9], [3882.4, -2104.1], [3853.8, -2094.2], [3853.2, -2093.3], [3854.9, -2092.9], [3936.4, -2121.3], [3989.5, -2142.2]]],
   [STONE, [[3829.3, -2144.8], [3829, -2143.4], [3829.9, -2141.3], [3831, -2140.5], [3853.2, -2148.4], [3853.8, -2149.3], [3852.8, -2149.9]]],
@@ -49,10 +49,9 @@ export const COURTS = [
   [MATS, [[4471.6, 1212.8], [4482.4, 1207.4], [4483.7, 1209.7], [4472.6, 1215]]],
   [MATS, [[4465.5, 1226], [4485, 1216.8], [4503, 1208.8], [4505, 1212.5], [4487, 1220.8], [4466.5, 1230.3]]],
 ];
-/** On the dark stone: the road of the lorries and a bank of brown earth beside it. */
+/** On the dark stone: the road of the lorries, on from rail-gravel.js. */
 export const LINES = [
-  [BROWN, way(3, [[3762, -2101], [3785, -2105.5], [3805, -2111.5], [3822, -2118.5], [3832, -2123.5], [3845, -2132]])],
-  [HAUL, way(8.5, [[3760, -2091], [3778, -2092], [3790, -2096.5], [3805, -2102.5], [3823, -2108], [3838, -2116], [3850, -2126], [3862, -2136], [3875, -2142], [3890, -2146.5], [3910, -2152], [3930, -2157], [3952, -2163]])],
+  [HAUL, way(7.6, [[3906.8, -2153.2], [3930, -2158], [3952, -2163]])],
 ];
 /** How full each row is is counted; which bays are empty is a guess. */
 export const ROWS = [
@@ -70,7 +69,6 @@ export const ROWS = [
 /** One car, and a point ahead of it. */
 export const KERBS = [[4490, -2362.3, 4493, -2364.3, 1, 100]];
 export const HEAPS = [
-  [3854, -2116, 6.2, 5.4, 3, 20, CHALK], [3811, -2092, 3, 2.4, 1.6, 0, CHALK], [3861.5, -2123.5, 2.4, 1.8, 1.2, 0, EARTH], // by the marshalling yard
   [4080.3, 473.5, 9.5, 5.6, 3.2, 90, EARTH], [4072, 458, 4.6, 2.8, 1.8, 0, '#a7aca9'], // the works yard
 ];
 export const GOODS = [

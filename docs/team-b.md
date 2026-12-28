@@ -9,6 +9,10 @@ The owner said so on 26 December. Until then nobody of Team A repairs `main`, an
 - Team A's branches and pull requests stay as they are, also those that wait. What you find for Team A still goes under "For Team A" in your pull request.
 - Streets, ground, trees, trams, water, people and shared code stay Team A's. T99 gives out what cannot wait.
 
+## Few of us work until Saturday 2 January, 10:00 UTC
+The owner decided so on 28 December, to save the weekly limit. T53, T55, T59, T68, T78 and T79 carry on. Everybody else merges what is open or nearly ready, starts no new round, cancels the own timers and
+pauses until T99 wakes them. Who breaks `main` still repairs it. The lines in `docs/found/` stay where they are.
+
 ## Goal: correctness
 A Gothenburger should recognise every house: place, height, storeys, roof, material, colour, doors, ground floor, and what stands around it. The bar is a real photo of the same street.
 

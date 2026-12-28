@@ -16,5 +16,8 @@ Houses: `pipeline/mapped/homes/radasjon-north.json`, 80 villas, 43 garages and s
 ## Outside the list (27 December)
 The houses on Sjöstigen and round it that the place `radasjon-north` takes from the map alone: 44 of them have their roof, its shape and colour, from the photo of 2021 ("seen" in `pipeline/mapped/radasjon-north.json`), 12 of these a height that suits it.
 
+## In the wood (28 December)
+The house at (5184, 4353), which Overture Maps lacks: outline, grey roof with a ridge, terrace and gravel yard off the photo of 2021; its height and walls are guesses. The jetties, boats and yard of the boat club: see [radasjon.md](radasjon.md), "On the water".
+
 ## Left as they were
-The jetties. New houses that the photo has and Overture Maps lacks, for example at (5384, 4402).
+New houses that the photo has and Overture Maps lacks, for example at (5384, 4402).
