@@ -18,7 +18,6 @@ export const LOOKS = {
   mcPolice: office('#7d4a3e', { brick: 1, bands: { col: '#9a9c99', from: 0.02, to: 0.2 } }),
   mcTurned: flat('#8f5443', { brick: 1, cap: WHITE, balcony: { cols: [WHITE], every: 3, from: 1 } }),
   mcFire: flat('#8c8f8e', { style: MODERN, seed: 60, cap: '#7a4034', noPlant: 1 }), mcFireLow: flat('#8f4a3a', { style: INDUSTRY, brick: 1, noPlant: 1 }), mcFireRed: tiled(RED, { brick: 1 }),
-  mcStation: { style: MODERN, walls: ['#b9c4bd'], seed: 210, roof: 'flat', cap: '#7b8082', board: 0.8, noPlant: 1, fields: { col: '#d98b45', at: [[0.1, 0.2], [0.62, 0.7]] } },
   mcBrickHall: mill(RED, SMALL, { hall: 1, roof: 'gabled', pitch: 0.2, sheet: GREY_SHEET, cap: undefined }),
   // Kvarnbyskolan of 1925, the brick wings beside it, the hotel and the offices by the bridge
   mcSchool: tiled(RED, { brick: 1, art: [{ kind: 'grid', wall: RED, brick: 1, every: 2.9, w: 1.5, h: 1.9, frame: '#e4e2da', bars: 2 }], pitch: 0.95, loft: 1 }),

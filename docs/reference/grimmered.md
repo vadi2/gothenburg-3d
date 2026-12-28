@@ -239,7 +239,8 @@ List `pipeline/grimmered-dealer.json`, looks `src/buildings/districts/grimmered-
 
 ## Three villas that were wrong
 -3797,3318: a green curved roof with a flat wing on either side and a garage of its own; -3934,3564: a dark roof with a lower, flat part at the back; -3633,3209: orange and pink-red slopes in stepped parts.
-The first two are cut at the seams the aerial photos show (`pipeline/blocks/grimmered.py`), their heights guessed from the shadows; the third got its roof in `grimmered-roofs.js`. The walls are a guess. The preschool's court on Järnbrottsgatan is paved as in the photo (`pipeline/asphalt_yards.py`).
+The first two are cut at the seams the aerial photos show (`pipeline/blocks/grimmered.py`), their heights guessed from the shadows; the third got its roof in `grimmered-roofs.js`. The walls are a guess. The preschool's court on Järnbrottsgatan is paved as in the photo (`pipeline/asphalt_yards.py`). On it lie reddish gravel between
+the three houses, a round plot (the tree in its middle is not in the game yet), a square one, and south of them a lawn inside a ring of asphalt (`src/yards/grimmered-grounds.js`, air 2021). That something to play on stands in each plot can be seen, which things they are is a guess.
 
 ## Dalaskolan, -3890,3185
 Limewashed brick of 1923 and 1924 under a broken roof of slate, drawn by Ernst Bernhard; annexe of 1930 (Book). From the air: a hall with a red sheet roof between the two,
@@ -252,8 +253,9 @@ Sweden's first purpose-built mosque, 1976, enlarged to its present size in 2001 
 | Part | | How we know |
 |---|---|---|
 | Walls | Yellow brick, two floors; white bays with a window on each floor | South side: Photo. The other sides are a guess |
-| Roof | Red tiles; the bays end in folded points of sheet metal, four and four on the west wing, three on the west front | Air 2021 and 2025 |
+| Roof | Dark red-brown tiles; the bays end in folded points of sheet metal, four and four on the west wing, three on the west front | Air 2021 and 2025 |
 | North front | Three wider gables under tiles, the middle one largest | Air; brick and windows are a guess |
+| Yard | One floor of reddish gravel from the house to the street, no lawn and no drive round it; two beds by the south front, bare earth in the game so far; cars in a row along the street, a few in the west; asphalt behind the low wing (`src/yards/grimmered-grounds.js`) | Air 2021 and 2025. |
 | Porch | -3126.6,3419: brick piers, white front, round-headed window over the doors, small metal dome | Photo |
 | Large dome | About 6 m across on a square base, on the ridge of the slanting east wing, -3110,3420 | Size from Air, height from Photo |
 | Minaret | Eight sides, white, two galleries, metal dome, -3098,3415; about 11 m, a metre or two either way | Photo and the lean in Air |
