@@ -423,6 +423,7 @@ import * as eastEdge from './east-edge.js';
 import * as karingberget from './karingberget.js';
 import * as fiskeback from './fiskeback.js';
 // T70
+import * as hallstenshagen from './hallstenshagen.js';
 // T71
 // T72
 // T73
@@ -545,6 +546,7 @@ const DISTRICTS = [
   karingberget, // before westernVillas
   fiskeback, // before westernVillas
   // T70
+  hallstenshagen, // before westernVillas
   // T71
   // T72
   // T73

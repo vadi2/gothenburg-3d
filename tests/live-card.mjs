@@ -209,9 +209,11 @@ async function desktop() {
   for (const route of answers.held) await route.fulfill({ contentType: 'image/svg+xml', body: PAIR });
   await page.waitForTimeout(1500);
   same('behind a large picture the card stays as it is', await rows(page), ['Second new', EVIL, 'Trees']);
+  await page.evaluate(() => new MutationObserver((_, seen) => { seen.disconnect(); window.__keyboard = document.activeElement.closest('header')?.parentElement.className; }).observe(document.querySelector('#live-card ul'), { childList: true }));
   await page.keyboard.press('Escape');
   await until(async () => !(await rows(page)).includes('Trees'));
   same('and goes on when it is closed', await rows(page), ['While looking', 'Second new', EVIL]);
+  same('the keyboard leaves the row before that slides out', await page.evaluate(() => window.__keyboard), 'card');
   await page.keyboard.press('Enter');
   same('Enter does not land when the row it was on has gone', await mode(page), 'fly');
   await page.evaluate(() => document.activeElement.blur());
