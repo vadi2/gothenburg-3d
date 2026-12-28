@@ -61,10 +61,11 @@ const JOINED = [8.2, 0.42];
 // between dark uprights; towards the yard smooth beige slabs. `to`: the way the balconies face.
 const gallery = (to, sheet, more) => ({ style: LAMELLA, walls: ['#aca08e'], fresh: 1, sheet, pitch: 0.3, foot: [3.4, '#9d8b6c'],
   balcony: { cols: ['#cdb9a6'], every: 1, from: 0, to, wide: 1, min: 14 }, piers: { col: '#55524e', every: 5.8, out: 1.5, from: 1 }, ...more });
-const BOXES = { col: '#45403b', at: Array.from({ length: 17 }, (_, i) => (i + 0.5) / 17), wide: 2, sill: 0.35, to: [0.85, 0.52] };
-// The slopes to the north-east are green with moss and have a row of dark dormers; those towards the points `at` are red-brown.
+// Dark dormers above the balconies, about 9.8 m apart as on the aerial photo; `gap`: the place in the row where there is none.
+const boxes = (to, gap) => ({ col: '#45403b', at: Array.from({ length: 14 }, (_, i) => 0.06 + i * 0.069).filter((_, i) => i !== gap), wide: 2, sill: 0.35, to });
+// The slopes to the north-east are green with moss; those towards the points `at` are red-brown.
 // At a lower pitch the dormers run out through the ridge of the narrower house.
-const mossy = (to, ...at) => gallery(to, '#6a6446', { pitch: 0.36, boxes: BOXES, sheetBy: { col: '#805d55', at } });
+const mossy = (to, gap, ...at) => gallery(to, '#6a6446', { pitch: 0.36, boxes: boxes(to, gap), sheetBy: { col: '#805d55', at } });
 // Towards the yard seven stacks of balconies on each, about 19.5 m apart and 8.5 m wide, pale or grey as on the aerial photo; `at`: their middles, [east, north]. The yard lies 2 m above the foot of the houses, so they begin one floor higher than usual. Floors, fields and glass behind them are a guess.
 const yardStacks = (to, rail, at) => ({ dress: { stacks: [{ to, at, from: 2, n: 2, w: 4.2, gap: 0.1, deep: 1.5, rail, field: '#cfc2ae', screen: '#8f8a82' }] } });
 // Erik Dahlbergsgatan, 1915 to 1920: a ground floor of red brick, brown boards above it, steep tiled roofs.
@@ -96,9 +97,9 @@ export const LOOKS = {
     [[190.8, 1466.6], [197.6, 1473.4], [201, 1470], [194.2, 1463.2], 9], [[198.3, 1474.1], [206.9, 1482.7], [210.3, 1479.3], [201.7, 1470.7], 11],
     [[207.5, 1483.3], [216.2, 1492.1], [218, 1487], [210.9, 1479.9], 11],
   ].map((at) => ({ at: at.slice(0, 4), rows: 3, cols: at[4], fill: [0.97, 0.98] })) },
-  ltGalleryWest: { ...mossy([-0.85, -0.52], [283, 1717], [260, 1680], [310, 1750]),
+  ltGalleryWest: { ...mossy([-0.85, -0.52], 6, [283, 1717], [260, 1680], [310, 1750]),
     ...yardStacks([0.85, 0.52], '#b9bebf', [[270.6, -1654], [281.4, -1670.5], [292.3, -1687], [303.1, -1703.6], [313.9, -1720.1], [324.8, -1736.6], [335.6, -1753.1]]) },
-  ltGalleryEast: { ...mossy([0.85, 0.52], [322, 1690], [297, 1655], [350, 1732]),
+  ltGalleryEast: { ...mossy([0.85, 0.52], undefined, [322, 1690], [297, 1655], [350, 1732]),
     ...yardStacks([-0.85, -0.52], '#dedbd3', [[362.8, -1743.2], [352.1, -1726.6], [341.4, -1710.1], [330.7, -1693.6], [320, -1677.1], [309.3, -1660.6], [298.6, -1644]]) },
   ltGalleryRound: gallery([0.85, 0.52], '#68575a', { dormers: 1 }),
   ltHovdingBrown: { ...tiled, walls: ['#5f4335'], foot: [3.6, '#7a4d3e', 1], roof: 'gabled', bend: 1, pitch: 0.9, felt: TILES, clay: CLAY },
