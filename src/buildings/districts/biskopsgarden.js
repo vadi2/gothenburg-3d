@@ -3,6 +3,7 @@
 // walls that catch the sun in it; the walls on a side that shows in no photo have the same colour, and that brick is brick is a guess by its colour. docs/reference/biskopsgarden.md.
 import { houseFrame } from '../gables.js';
 import { INDUSTRY, LAMELLA } from '../styles.js';
+import { BENT, SHOPS, SHOP_CELLS } from './lansmansgarden-roofs.js';
 import { FLOORS } from './biskopsgarden-decks.js';
 import { LOOKS as DECKS } from './parking-west.js';
 import { withPanels } from './flat-roof-panels.js';
@@ -144,7 +145,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   ...towers(PALE, [[-4348.9, -924.8], [-4303.4, -956.5, 1], [-4260.1, -939.6, 1], [-4233.3, -901.4, 1], [-4290, -826.4], [-4246.4, -853.6]]),
   lifted(-4274.8, -1660.2, WHITE, '#727b7c', [-0.99, 0.16], 3, 19, SOUTH), [-4305.5, -1622.9, tiled(WHITE, '#cf7748', { roof: 'gabled', to: WEST })],
   // Since 2015: white houses, rows and wings under pale or dark sheet
-  ...of(modern(WHITE, '#565d61', { to: SOUTH }), [[-4089.1, -3182.1], [-4036.1, -3183], [-4033.5, -3153.7]]),
+  ...of(modern(WHITE, '#565d61', { to: SOUTH }), [[-4036.1, -3183], [-4033.5, -3153.7]]), [-4089.1, -3182.1, modern(WHITE, '#565d61', { to: EAST, works: BENT })],
+  [-4067.3, -3182.8, low(WHITE, '#7a5646')], // the small house in its yard
   sunlit([-2730.6, -2738, modern(WHITE, '#d5dadb')]), sunlit([-2772.9, -2706.7, modern(WHITE, '#d5dadb', { plain: 1 })]), // a school and its hall
   ...of(row, [[-4020.6, -1775.2], [-4019.7, -1742.8], [-4071, -1638.8], [-4005.6, -1586.1], [-4009.6, -1667.8], [-3987.9, -1639.5]]),
   ...of(slab(WHITE, '#6d7f8d', { fresh: 1, tiles: 1, to: SOUTH }), [[-4016.4, -14.8], [-3977.8, -22.8]]),
@@ -170,7 +172,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   ...of(low(WHITE, '#75682f', 'flat', { planted: 1 }), [[-4281.9, -1965], [-4494.7, -1688.7]]), // a nursery and an annexe under sedum
   ...PARKING_HALLS,
   ...of(low(WHITE, '#5f676a'), [[-4378.2, -2509.4], [-3326.1, -2692.3], [-2829.4, -2572.3], [-4398.5, -2864], [-3995.7, -283.1]]),
-  [-4376.8, -2920.2, low(WHITE, '#d9dcda')],
+  [-4376.8, -2920.2, low(WHITE, '#d9dcda', 'flat', { noPlant: 1, works: SHOPS, solar: { at: SHOP_CELLS } })],
   ...of(low(['#d3cbb9'], '#74777a'), [[-4465.6, -2158.6], [-4462.4, -2096.1]]), // the school by Svarte mosse (T59)
   [-4406.4, -2096.2, low(['#d3cbb9'], '#5b666f')], // its hall
   ...of(low(['#d3cbb9'], '#8d9599'), [[-4081.8, -178.2], [-4150.9, -147.3], [-4487, -1545.4], [-4282.6, -2983.8], [-4266.5, -1815.6], [-4341.7, -1073.2], [-4311.2, -1081.5]]),

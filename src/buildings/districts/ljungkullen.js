@@ -9,9 +9,23 @@ const flat = { style: LAMELLA, walls: ['#ded2a8'], plain: 1, roof: 'flat', felt:
 
 const court = { style: LAMELLA, walls: ['#d8cfb4'], plain: 1, roof: 'flat', felt: '#6f787d', cap: '#5b6266', noPlant: 1, balcony: { cols: ['#dfe3e2'], every: 2, from: 1, to: WEST } };
 
+// The court's roof of glass and its white bars, as in the photo of 2021: 1.5 m apart along the ridge, 2.6 m up the slope. How high the ridge lies is a guess.
+const GLASS = [[6338.4, -892.5], [6313.4, -851.7], [6284.8, -869.2], [6309.8, -909.9]], RISE = 1.6; // m, x east and z south: the two ends of its eastern side, then those of the western one
+/** A piece of that roof, from u0 to u1 along the ridge and v0 to v1 across it (0 to 1). */
+const pane = (u0, u1, v0, v1, more) => {
+  const [a, b, c, d] = GLASS, at = (u, v) => [0, 1].map((i) => (a[i] * (1 - u) + b[i] * u) * (1 - v) + (d[i] * (1 - u) + c[i] * u) * v);
+  return { at: [...at(u0, v0), ...at(u1, v0), ...at(u1, v1), ...at(u0, v1)], ...more };
+};
+const BAR = { skin: 'white' }, ACROSS = 32, ALONG = 13;
+const glazed = [
+  pane(0, 1, 0, 1, { skin: 'glass', walls: 0.2, rise: RISE }),
+  ...Array.from({ length: ACROSS + 1 }, (_, i) => pane((i / ACROSS) * 0.997, (i / ACROSS) * 0.997 + 0.003, 0, 1, { ...BAR, walls: 0.25, rise: RISE })),
+  ...Array.from({ length: ALONG + 1 }, (_, i) => { const v = (i / ALONG) * 0.995; return pane(0, 1, v, v + 0.005, { ...BAR, walls: 0.27 + RISE * (1 - Math.abs(2 * v - 1)) }); }),
+];
+
 export const LOOKS = {
   // Kvarnhjulsvägen: flats round a court under a roof of glass, and a low house under pale sheet.
-  ljungCourt: court, ljungGlass: { style: MODERN, walls: ['#a9c4c0'], plain: 1, roof: 'gabled', sheet: '#557a7c', pitch: 0.1, eaves: 0.1, stack: 0, noPlant: 1 },
+  ljungCourt: court, ljungGlass: { style: MODERN, walls: ['#a9c4c0'], plain: 1, roof: 'flat', felt: '#3c5257', cap: '#c9d6d4', noPlant: 1, works: glazed },
   ljungBelow: { style: LAMELLA, walls: ['#d8cfb4'], plain: 1, roof: 'gabled', sheet: '#c3c8cb', pitch: 0.14, eaves: 0.5, stack: 0, sober: 1 },
   ljungWest: slab(WEST), ljungSouth: slab(SOUTH),
   ljungTop: flat, ljungStep: { ...flat, paved: 1, deck: ['#a39c90'], board: 0.9, cap: '#8f8d80' }, // the lower floors come forward, with terraces on them
