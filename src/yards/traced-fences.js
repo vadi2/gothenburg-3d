@@ -51,6 +51,13 @@ export const TRACED = {
     ...none, look: { tall: 0.8, luck: 0.2 }, area: [-41150, -10040, -40790, -10040, -40790, -10500, -41150, -10500],
     steel: [[-41034, -10158, -41110, -10192, -41067, -10289, -40925, -10469, -40831, -10397, -40833, -10242, -40950, -10085, -41015, -10135]],
   },
+  // The net round the tennis court at (-4153, 479) by Biskopsgården's western edge (T66), 3 m high: a guess
+  'Biskopsgården, tennis court': {
+    ...none, look: { tall: 1.2, luck: 0.2 }, area: [-41670, -4580, -41380, -4580, -41380, -4980, -41670, -4980],
+    steel: [[-41577, -4603, -41409, -4636, -41476, -4960, -41645, -4926, -41577, -4603]],
+  },
+  // The yellow-green shrubs on the forecourt of the large school at (-4082, -178) (T66), about 5 m wide and as high as a person: how high is a guess
+  'Biskopsgården, school forecourt': { ...none, look: { h: 1.1 }, area: [-41190, 1450, -41110, 1450, -41110, 1610, -41190, 1610], hedge: [[-41157, 1573, -41166, 1530, -41161, 1486], [-41149, 1572, -41148, 1530, -41144, 1482], [-41141, 1566, -41130, 1530, -41127, 1488]] },
   // The clipped hedge on the lawn at the planted end of the courtyard at (499, 946), off the photo; its height is a guess
   'Vasastaden, courtyard': { ...none, look: { h: 0.7 }, area: [4860, -9240, 4930, -9240, 4930, -9330, 4860, -9330], hedge: [[4881, -9262, 4912, -9303]] },
   // The clipped hedge along the south side of the lawn at (-770, 1660) in Linnéstaden, off the photo; its height is a guess
