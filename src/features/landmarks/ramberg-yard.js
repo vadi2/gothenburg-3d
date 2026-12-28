@@ -217,17 +217,19 @@ function hut({ p, f, Y }) {
 }
 
 /** The small store behind the houses: a tiled roof with its ridge east to west, and a lower one before the doors in the south. */
-function store({ p, f, Y, bar }) {
+function store({ p, f, Y, tube }) {
   const y = Math.max(...STORE.map(Y)), low = Math.min(...STORE.map(Y)) - 0.4, eave = y + 2.5, ridge = y + 3.9, [[x0, z0], , [x1, z1]] = STORE, mid = (z0 + z1) / 2, out = 0.35, drop = eave - 0.2;
   p.walls(STORE, low, eave, WALL); p.prism(p.grow(STORE, 0.04), low, y + 0.2, KERB, KERB);
   for (const [z, side] of [[z0, -1], [z1, 1]]) {
     const slope = [[x0 - out, drop, z + side * out], [x1 + out, drop, z + side * out], [x1 + out, ridge, mid], [x0 - out, ridge, mid]];
     f.quad(TILE, ...slope, [0, 1, side * 0.6]); f.quad(FRAME, ...slope.map(([x, h, v]) => [x, h - 0.12, v]), [0, -1, -side * 0.6]);
+    f.quad(FRAME, slope[0], slope[1], ...[slope[1], slope[0]].map(([x, h, v]) => [x, h - 0.12, v]), [0, 0, side]);
+    for (const [i, j, n] of [[0, 3, -1], [1, 2, 1]]) f.quad(FRAME, slope[i], slope[j], ...[slope[j], slope[i]].map(([x, h, v]) => [x, h - 0.12, v]), [n, 0, 0]);
   }
   for (const [x, n] of [[x0, -1], [x1, 1]]) f.tri(WALL, [x, eave, z0], [x, eave, z1], [x, ridge - 0.1, mid], [n, 0, 0]);
   const porch = [[x0 + 0.4, eave - 0.1, z1], [x1 - 0.4, eave - 0.1, z1], [x1 - 0.4, y + 2.05, z1 + 2.6], [x0 + 0.4, y + 2.05, z1 + 2.6]];
-  f.quad(TILE, ...porch, [0, 1, 0.2]); f.quad(FRAME, ...porch.map(([x, h, z]) => [x, h - 0.08, z]), [0, -1, -0.2]);
-  for (const x of [x0 + 0.6, (x0 + x1) / 2, x1 - 0.6]) bar([x, low, z1 + 2.45], [x, y + 2.03, z1 + 2.45], 0.12, 0.12, SLAT);
+  f.quad(TILE, ...porch, [0, 1, 0.2]); f.quad(FRAME, ...porch.map(([x, h, z]) => [x, h - 0.08, z]), [0, -1, -0.2]); f.quad(FRAME, porch[3], porch[2], ...[porch[2], porch[3]].map(([x, h, z]) => [x, h - 0.08, z]), [0, 0, 1]);
+  for (const x of [x0 + 0.6, (x0 + x1) / 2, x1 - 0.6]) tube([[x, low, z1 + 2.45], [x, y + 2.03, z1 + 2.45]], 0.06, SLAT);
   for (const x of [x0 + 1.6, x1 - 1.6]) f.block(x, z1, 0, 1, 1.4, y, y + 1.95, 0.05, DOOR);
 }
 
