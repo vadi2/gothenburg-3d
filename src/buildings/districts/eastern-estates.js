@@ -221,6 +221,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('eastEstate', [
 /** The cottages of the allotments beside the hospital that are smaller than 28 m2: without a look classify.js takes them for sheds without windows. */
 LOOKS.eastEstateCottage = { style: WOOD, walls: PALETTE[WOOD] };
 const COLONY = [4500, -1810, 4790, -1490], SMALL = [18, 28]; // x0, z0, x1, z1, m; m2
+/** Roofs of cottages with a lower wing, read off the photo from above: x, z of the first corner, words as in ../gables.js. */
+const WINGED = [[4688, -1570.7, 'V[-2.46:4.09] ~0.65 L@-1.5:2.9/0.35']];
 
 /** Garages and sheds whose doors face a known way, `d` in far-houses.json: 0 to 7, eighths of a turn from east over north. */
 const doorway = (d) => `eastEstateDoors${d}`;
@@ -303,6 +305,8 @@ export function settle(buildings) {
     const r = b.r[0], x = r[0] / 10, z = -r[1] / 10, look = byPlace(b, x, z);
     if (look) { b.look = look; n++; continue; }
     if (b.c !== 'allotment_house' || !b.e || x < COLONY[0] || x > COLONY[2] || z < COLONY[1] || z > COLONY[3]) continue;
+    const winged = WINGED.find((w) => Math.hypot(w[0] - x, w[1] - z) < 1);
+    if (winged) b.gables = winged[2];
     const area = Math.abs(signedArea(r)) / 100;
     if (area >= SMALL[0] && area < SMALL[1]) { b.look = 'eastEstateCottage'; n++; }
   }
