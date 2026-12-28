@@ -337,23 +337,9 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-129, 6025) long building; middle 20 x 14 m: in the game one brown hipped roof over the whole length; in the photo separate parts: a blue-grey roof in the middle at (-122,6031) and nearly flat parts beside it.
 - (-110, 6390) 90 x 40 m: in the game the car park is empty, with pale rubble along the hall wall; in the photo about 70 cars in marked rows on asphalt.
 
-## T69: its houses and yards, more than fit in docs/found (37)
-- **(-5035, 4341)** 55 x 45 m and 30 x 35 m: in the game bare asphalt and lawn; in the photo two large dark halls with solar panels and a pale annex.
-- **(-6470, 4860)** 8 or more jetties, 60 to 120 m: in the game the marina has no jetties, no pier and no mooring posts; in the photo there are at least 8 long jetties and an L-shaped pier at about -6405,4825.
-- (-6535, 4311) 115 x 80 m: in the game a straw-coloured meadow; in the photo a mown green football field with goals and three small shelters.
-- (-5624, 4274) 12 x 38 m: in the game one pale house of 20 x 15 m with a gable roof; in the photo a flat L-shaped building with a narrow wing 22 m long to the north and solar panels on all of it.
-- (-5492, 4720) 63 x 17 m: in the game one plain pale grey roof; in the photo the north slope is black with a row of dormers and the south side has about 20 white dormers and a row of terraces.
-- (-5475, 4750) 60 x 35 m, about 25 cars: in the game the square by the bus stop is empty paving without lines; in the photo marked bays full of cars, a bus shelter and zebra crossings.
-- (-5430, 4690) 75 x 17 m, about 25 cars: in the game empty brown paving; in the photo two rows of parked cars in marked bays.
-- (-5410, 4491) 55 x 25 m: in the game the roof of the school is pale grey metal; in the photo dark, nearly all covered in solar panels.
-- (-5339, 4570) 40 x 40 m: in the game the yard of the school is lawn with two trees; in the photo paving, a small green ball court and a green play surface with a climbing frame.
-- (-5325, 4797) 45 x 35 m: in the game a blurred brown patch and a straw patch; in the photo two fenced pitches side by side, one bright green, one asphalt.
-- (-5149, 4242) 80 x 60 m, about 75 cars: in the game the car park by the football pitch is empty and blotched with grass, without lines; in the photo full of cars in marked bays.
+## T69: its houses and yards, more than fit in docs/found (23)
+- **(-6470, 4860)** 8 or more jetties, 60 to 120 m: in the game the marina has no jetties, no pier and no mooring posts; in the photo there are at least 8 long jetties and an L-shaped pier at about -6405,4825. Team A's: jetties and piers stand in its water.
 - (-6190, 5189) 25 x 30 m: in the game one hipped dark block with a sharp dark corner piece; in the photo flat-roofed atrium houses like their neighbours, with solar panels.
-- (-5831, 4825) 17 x 34 m: in the game the tennis court is grey like asphalt; in the photo it is green with a dark red border.
-- (-5814, 5253) about 12 houses: in the game the roofs are beige, tan and pink in turn; in the photo all are the same dark brown.
-- (-5326, 4870) 28 x 8 m: in the game a white garage roof is a long triangle that ends in a point; in the photo a straight row of narrow garages of equal depth.
-- (-5264, 4814) two rows of 80 m: in the game the garages are separate small dark sheds with gaps; in the photo two closed rows of flat garages with white and grey roofs in turn.
 - (-5867, 5880) 65 x 25 m, about 25 cars: in the game the car park between the garages is empty, without lines; in the photo marked bays with cars and trees.
 - (-5749, 5999) 20 x 40 m: in the game grass and trees; in the photo a green artificial pitch with white lines beside the school.
 - (-5735, 5868) 45 x 35 m: in the game the yard of the preschool is lawn with one brown patch; in the photo a playground with paths, sand and a pitch.
