@@ -3,6 +3,7 @@
 import { rng } from '../core/geo.js';
 import { fillBays } from '../traffic/car-park.js';
 import { CARS as KROKSLATT_CARS, VANS as KROKSLATT_VANS } from '../yards/krokslatt-yards.js';
+import { CARS as OLD_RIVER_CARS } from '../yards/old-river-yards.js'; // Torpa (T67), on gravel
 import { CARS as RAILWAY_CARS } from '../yards/railway-works.js';
 import { CARS as NORTH_RAILWAY_CARS } from '../yards/railway-works-north.js';
 import { CARS as LAST_CARS, VANS } from '../yards/slatta-damm-last-yards.js';
@@ -21,7 +22,7 @@ export default {
     const white = new ctx.THREE.Color('#eceeed');
     ctx.parking?.push(function* (cars, pick, found) {
       const stats = { bays: 0, cars: 0 };
-      for (const yard of [CARS, TUVE_CARS, TUVEVAGEN_CARS, RAILWAY_CARS, NORTH_RAILWAY_CARS, SLAB_CARS, LAST_CARS, VANS, KROKSLATT_CARS, KROKSLATT_VANS]) { // each with a draw of its own: a car more or less in one changes no other
+      for (const yard of [CARS, TUVE_CARS, TUVEVAGEN_CARS, RAILWAY_CARS, NORTH_RAILWAY_CARS, SLAB_CARS, LAST_CARS, VANS, OLD_RIVER_CARS, KROKSLATT_CARS, KROKSLATT_VANS]) { // each with a draw of its own: a car more or less in one changes no other
         const bays = yard.map(([x, z, turn, long, wide]) => ({ x, z, ax: Math.cos((turn * Math.PI) / 180), az: -Math.sin((turn * Math.PI) / 180), long, wide, painted: true }));
         const made = fillBays(ctx, { bays, full: 1, on: () => false, floor: ON_ASPHALT.includes(yard) ? 0 : -PARKED }, cars, WHITE_VANS.includes(yard) ? (random) => ({ ...pick(random, 'van'), paint: white }) : pick, found, rng(73));
         stats.bays += made.bays;
