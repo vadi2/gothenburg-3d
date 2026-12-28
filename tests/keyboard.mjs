@@ -57,6 +57,9 @@ try {
   check('on a French keyboard the comma, where others have M, opens nothing', !(await mapOpen()));
   await taken('Semicolon', 'm');
   check('and its M opens the map', await mapOpen());
+  await page.evaluate(() => document.getElementById('contact').showPopover());
+  await page.keyboard.press('Escape');
+  check('Esc closes the note with the address first, and the map stays', !(await page.locator('#contact').isVisible()) && await mapOpen());
   await taken('Escape', 'Escape');
   check('F belongs to the game', await taken('KeyF', 'f'));
   check('F takes off', (await mode()) === 'fly', await mode());
@@ -95,7 +98,17 @@ try {
   await frames(3); // the list takes over a new mode in the next frame, and a landing without a flight is over sooner
   await taken('KeyH', 'h');
   const riding = await shown();
-  check('the list shows the keys while riding', ['M: Map', 'V: Sound', 'F Esc: Fly over the city', 'T: Time and weather'].every((k) => riding.includes(k)), riding.join(', '));
+  check('the list shows the keys while riding', ['M: Map', 'V: Sound', 'F Esc: Fly over the city', 'T: Weather'].every((k) => riding.includes(k)), riding.join(', '));
+  const note = page.locator('#contact');
+  await page.click('#contact-link');
+  check('a click on Contact shows the address', await note.isVisible() && /^mailto:.+@/.test(await note.locator('a').getAttribute('href')));
+  await page.keyboard.press('Escape');
+  check('Esc closes that note, and no more than that', !(await note.isVisible()) && (await mode()) === 'ride', await mode());
+  await page.keyboard.press('Space');
+  check('and Space brakes again, it does not open it', !(await note.isVisible()));
+  await page.focus('#contact-link'); await page.keyboard.press('Enter'); await page.keyboard.press('Tab');
+  check('with keys one gets from the button to the address', await note.locator('a').evaluate((a) => a === document.activeElement));
+  await page.keyboard.press('Escape'); await page.evaluate(() => document.activeElement.blur());
   await taken('KeyF', 'f');
   await page.waitForFunction(() => /Scroll/.test(document.getElementById('hud-help').textContent), null, { timeout: 20_000 });
   const flying = await shown();

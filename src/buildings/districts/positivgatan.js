@@ -3,7 +3,7 @@
 // aerial photo of 2025 and its heights off its shadow. What the walls are like: the city museum's survey of Frölunda and a picture by the builder (looked at only); which of its houses holds what is a guess; the terraces, the care home and the nursery schools: as far as walls show from above, else a guess. docs/reference/frolunda.md
 import { LAMELLA, PLAIN } from '../styles.js';
 import { tower } from './kaveros.js';
-import { all, floors, nameLooks, settleHouses } from './settle.js';
+import { all, floors, houseAt, nameLooks, settleHouses } from './settle.js';
 
 const RED = ['#8f4f3e', '#894a3a'], SLATE = '#5b6a75', ORANGE = '#cf7a3c';
 const rails = (col, more) => ({ cols: [col], every: 3, from: 1, min: 14, ...more });
@@ -17,7 +17,7 @@ const ridge = (wall, sheet, more) => base(wall, { roof: 'gabled', pitch: 0.28, s
 const school = (felt, more) => flat(RED, felt, { brick: 1, cap: '#4a5258', ...more });
 const store = (wall, felt = SLATE) => ({ style: PLAIN, walls: [wall], roof: 'flat', felt, cap: felt, rim: 0.08, board: 0.15, noPlant: 1 });
 const FALU = '#a5402f', GREY = '#a9aca6', WHITE = '#dedcd3', TILED = '#c8623e';
-const care = base('#e3d3a4', { roof: 'hipped', wings: 1, pitch: 0.32, tiles: 1, felt: '#cf8154', plain: undefined, balcony: rails('#e6e4dc', { every: 3, from: 0 }) });
+const care = base('#e3d3a4', { roof: 'gabled', pitch: 0.32, tiles: 1, felt: '#cf8154', plain: undefined, balcony: rails('#e6e4dc', { every: 3, from: 0 }) });
 const altplatsen = (more) => ({ style: LAMELLA, walls: ['#94503d'], brick: 1, grounded: 1, stack: 0, lights: 0, sober: 1, ...more });
 
 const { LOOKS, named } = nameLooks('positiv', [
@@ -49,9 +49,19 @@ const { LOOKS, named } = nameLooks('positiv', [
 ]);
 export { LOOKS };
 
+/** The care home's roofs and their solar panels, off the aerial photo of 2025: [x, z, the ridges as words for ../gables.js, fields as in ../panels.js]. The photo leans, so they are moved to where the slopes are on the map. */
+const CARE_ROOFS = [
+  [-3132.9, 5297.8, 'V[0:13.3] L@-8.4:16.4/0.26 R@-1:16.6/0.26', '-21:-18.7,-9:-14.7 -18.7:-14.4,-10.8:-14.7 -14.4:0.2,-9:-11.3 -14.4:-8.4,-11.3:-14.7 1.5:5,2:14 20.6:28.8,-1.6:-6'],
+  [-3133.8, 5353, 'V[0:13.2] L@9.2:15.4/0.28 R@-0.8:16.6/0.26', '-28.5:-25.7,8.7:4 -16.7:-12.5,8.6:3 -12.5:-7.2,6.6:3 -8:1.3,8.6:6.8 1.8:3.4,2.3:-13.8 3.4:5,-1.7:-13.8 15:18,-3.5:-6.9 21:29.2,-1.4:-5.5'],
+];
+
 /** Looks for the houses round Positivgatan and Altplatsen. Returns how many were found. */
 export function settle(buildings) {
   const found = settleHouses(buildings, named, LOOKS);
-  for (const b of buildings) if (LOOKS[b.look]?.style === PLAIN) b.hut = 1; // else no doors: isLow() in ../classify.js
+  for (const b of buildings) {
+    if (LOOKS[b.look]?.style === PLAIN) b.hut = 1; // else no doors: isLow() in ../classify.js
+    const roof = houseAt(CARE_ROOFS, b.r[0]);
+    if (roof) [, , b.gables, b.solar] = roof;
+  }
   return found;
 }

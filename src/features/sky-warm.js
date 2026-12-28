@@ -1,8 +1,8 @@
 // The first nightfall and the first rain need new shader programs (lamp lights and wet ground change the ground,
 // walls, trees, ...). Compiling them all in one frame freezes the game for a moment, so they are prepared one per frame:
-//  - for the lamps while the clock runs or the player has opened the clock panel, and for what is built later as it comes.
+//  - for the lamps while the clock runs or the player has opened the weather panel, and for what is built later as it comes.
 //    By night the other way round: for the day. The browser gets them to build in the background first, and they are drawn once they are ready.
-//  - for rain after that, once the player opens the clock panel.
+//  - for rain after that, once the player opens the weather panel.
 // Whatever is not ready in time compiles as usual.
 import { scrapPaper } from '../core/first-draws.js';
 import { shape } from '../core/warm-programs.js';
@@ -16,7 +16,7 @@ export function addWarmUp(ctx, lamps, wet) {
   ctx.onUpdate((dt) => {
     // The lamps are placed in the background after the start; without them there is nothing to prepare yet.
     if (!ctx.lampHeads) return;
-    if (!(ctx.sky.running || steps) || !lamps.prepare()) return; // steps: the clock panel is there to set another time
+    if (!(ctx.sky.running || steps) || !lamps.prepare()) return; // steps: somebody has opened the weather panel
     if ((wait -= dt) <= 0) { wait = LOOK; look(); }
     ctx.stats.lampPrograms = queue.length;
     const next = queue.find((q) => !q.programs);
