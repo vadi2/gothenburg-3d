@@ -9,7 +9,7 @@
 // Local frame: metres from (1604, 1716), x east, z south.
 import { paint } from '../../core/landmark-kit.js';
 import { edges, inset, lid, LIT, wall } from './facade.js';
-import { forecourt, SOLIDS, YOUNG } from './liseberg-forecourt.js';
+import { forecourt, SOLIDS, square, YOUNG } from './liseberg-forecourt.js';
 
 const TAN = paint('#c2ae94', 'brick'), GREY = paint('#a09a92', 'brick'), ARCH = paint('#cbbba2', 0), STRING = paint('#5f574f', 0), PALE = paint('#cdc8ba', 0), CORNICE = paint('#a89c8a', 0);
 const ROUGH = paint('#a3a5a7', 'granite'), SMOOTH = paint('#b9bbbc', 0), LEDGE = paint('#94928e', 0), BLIND = paint('#b1a593', 0), SASH = paint('#6f726c', 0), BLACK = paint('#1f2224', 0), IRON = paint('#85888a', 0);
@@ -219,6 +219,5 @@ function hotel(p, f, drop, ground) {
   for (const s of [-1, 1]) { const [x, z] = TUBS[s < 0 ? 0 : 1], h = ground(x, z); p.box(0.9, 0.75, 0.9, BLACK, x, h + 0.36, z); p.box(0.8, 0.06, 0.8, LEAF, x, h + 0.77, z); const [a, b] = FLAGS[s < 0 ? 0 : 1], y = ground(a, b); p.limb([a, y, b], [a, y + 8.6, b], 0.07, 0.04, SMOOTH, 8); f.quad(RED, [a + 0.05, y + 8.3, b], [a + 0.75, y + 7.5, b + 0.25], [a + 0.7, y + 5.9, b + 0.2], [a + 0.05, y + 6.2, b], [0, 0, 1]); f.quad(RED, [a + 0.05, y + 8.3, b], [a + 0.75, y + 7.5, b + 0.25], [a + 0.7, y + 5.9, b + 0.2], [a + 0.05, y + 6.2, b], [0, 0, -1]); }
 }
 const door = edges(OUT)[6], TUBS = [-2.35, 2.35].map((t) => on(door, door.len / 2 + t, 0.75)), FLAGS = [-4.6, 4.6].map((t) => on(door, door.len / 2 + t, 3.6));
-const square = ([x, z], r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
 
 export default [{ name: 'Park hotel', at: [1604, 1720], origin: O, heading: 0, door: on(door, door.len / 2, 1), build: hotel, fine: true, trees: YOUNG, solids: [...SOLIDS, ...TUBS.map((c) => square(c, 0.45)), ...FLAGS.map((c) => square(c, 0.1)), PAVILION, ...POSTS.map((c) => square(c, 0.22))], roofs: [{ ring: HALL, under: HALL_FLOOR, top: HALL_TOP }, { ring: CANOPY, under: -1.05, top: -0.8 }] }];

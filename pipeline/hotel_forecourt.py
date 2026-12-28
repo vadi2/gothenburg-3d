@@ -2,7 +2,7 @@
 and there and on the verge the game grew grass; src/features/landmarks/liseberg-forecourt.js puts the beds on the paving.
 
 Usage: python3 -I pipeline/hotel_forecourt.py [DATA_DIR]   (default: public/data)
-Run after build_city.py. Towards the street and the cycle path the outline stays as mapped. Running it twice changes nothing.
+Run after build_city.py. Towards the street and the cycle path the outline stays as mapped, but for one straight piece (BY_PATH). Running it twice changes nothing.
 """
 import json, pathlib, sys
 

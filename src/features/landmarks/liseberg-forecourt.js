@@ -6,16 +6,16 @@
 import { paint } from '../../core/landmark-kit.js';
 import { hash01, pointInRing, triangulateRings } from '../../core/geo.js';
 import { edges, inset } from './facade.js';
-import { body, leaves, shrub } from './planters.js';
+import { body, conifer, shrub } from './planters.js';
 
 const O = [1604, 1716], local = (ring) => ring.map(([x, z]) => [x - O[0], z - O[1]]);
-const EARTH = paint('#5d5347', 0), RIM = paint('#b1afa9', 0), JOINT = paint('#8b8983', 0), BLACK = paint('#1f2224', 0), CREAM = paint('#d8d2c2', 0), OAK = paint('#6d4634', 'wood'), THUJA = ['#35482b', '#465b34', '#2c3d26'].map((c) => paint(c, 0)), BOULDERS = ['#93897f', '#a8a49c', '#a3968a'].map((c) => paint(c, 0));
+const EARTH = paint('#5d5347', 0), RIM = paint('#b1afa9', 0), JOINT = paint('#8b8983', 0), BLACK = paint('#1f2224', 0), CREAM = paint('#d8d2c2', 0), OAK = paint('#6d4634', 'wood'), BOULDERS = ['#93897f', '#a8a49c', '#a3968a'].map((c) => paint(c, 0));
 
 /** [outline, how high the earth stands over the paving, m] */
 const BEDS = [
   // Raised, in rims of granite: by the cycle path, and the round one before the southern arm.
   [[[1537.5, 1713.9], [1540.8, 1717.8], [1544, 1720.1], [1544.2, 1721.2], [1543.5, 1722.3], [1540.5, 1722.4], [1538, 1723.4], [1536.1, 1722.7], [1532.9, 1717.3], [1532.9, 1716.1], [1533.5, 1715]], 0.36],
-  [[[1538.5, 1727], [1538.7, 1726.1], [1540.7, 1724.9], [1544.1, 1726], [1544.6, 1727.3], [1542.9, 1731.3], [1542.1, 1731.7], [1541.2, 1731.3]], 0.5],
+  [[[1538.9, 1727], [1539.1, 1726.1], [1540.9, 1724.9], [1544.1, 1726], [1544.6, 1727.3], [1543, 1731.3], [1542.4, 1731.7], [1541.7, 1731.3]], 0.5],
   [[[1547.3, 1741.1], [1547.3, 1740.5], [1547.9, 1740], [1550.8, 1740.1], [1551.3, 1740.5], [1553.4, 1746.4], [1553.1, 1747.3], [1552.1, 1747.8], [1551.2, 1747.4]], 0.3],
   [[[1558.1, 1758.4], [1558.4, 1757.4], [1559.5, 1757.2], [1563.7, 1762.3], [1563.9, 1763], [1563.1, 1764.4], [1562.4, 1764.6], [1561.8, 1764.3]], 0.45],
   [Array.from({ length: 14 }, (_, i) => [1568.15 + 3.1 * Math.cos(i * 0.4488), 1765.7 + 3.1 * Math.sin(i * 0.4488)]), 0.3],
@@ -23,7 +23,7 @@ const BEDS = [
   [[[1560.6, 1705.2], [1562.2, 1706.8], [1560.2, 1712.7], [1557.6, 1712.4]], 0.1],
   [[[1556.2, 1716.3], [1559.1, 1716.2], [1557, 1722.9], [1556.8, 1723.8], [1556.2, 1726.3], [1557.2, 1728.1], [1565.7, 1731.1], [1566.4, 1731.6], [1556.9, 1732.2], [1553.3, 1728.2], [1553.6, 1724], [1555.2, 1723.8], [1556.2, 1721.7]], 0.1],
   [[[1569.8, 1744.6], [1570.9, 1745.1], [1566.5, 1750.7], [1566.2, 1752.9], [1566.7, 1753.9], [1574.8, 1759.9], [1573.1, 1760.6], [1571.4, 1758.3], [1566.5, 1756.3], [1563.2, 1752.9], [1563.5, 1750.1], [1565.5, 1748.5], [1565.5, 1747]], 0.1],
-  [[[1577.8, 1762.1], [1584.2, 1766.7], [1582.6, 1768], [1577, 1763.7]], 0.1],
+  [[[1577.8, 1762.1], [1583.4, 1766.1], [1582.3, 1767], [1577, 1763.7]], 0.1],
   [[[1563.6, 1702.2], [1574.6, 1689.9], [1583.3, 1683.1], [1586.1, 1677.6], [1590.8, 1672.6], [1590.8, 1676], [1587.8, 1679.2], [1584.8, 1684.9], [1575.9, 1691.7], [1566, 1703.2]], 0.1],
 ].map(([ring, up]) => [local(ring), up]);
 const CUBES = local([[1572.2, 1769.6], [1575.2, 1768.6], [1578.3, 1767.3]]); // planters of 1.3 m
@@ -51,7 +51,6 @@ function boulder(f, o, w, hex) {
   body(f, o, w * 1.1, (h) => w * Math.sqrt(1 - h * h * 0.8), [0, 0.35, 0.75, 1], hex);
   const y = o[1] + w * 1.04, r = w * 0.42; f.fine.quad(hex, [o[0] - r, y, o[2] - r], [o[0] + r, y, o[2] - r], [o[0] + r, y, o[2] + r], [o[0] - r, y, o[2] + r], [0, 1, 0]);
 }
-function conifer(f, o, tall, seed) { const at = (h) => tall * 0.27 * Math.min(1, (h + 0.08) * 6) * (1 - h) ** 0.7; body(f, o, tall, at, [0, 0.15, 0.6, 1], THUJA[2]); leaves(f, 420, o, tall, at, 0.13, THUJA, seed); }
 
 /** Rim of granite blocks along a ring, 0.3 m thick, `high` over the ground outside. */
 function raised(f, ground, ring, high) {
@@ -77,7 +76,7 @@ function bed(f, ground, [ring, up], seed) {
     const r = (q) => hash01(seed + i * 7.3 + k * 31.9 + q * 3.7), x = x0 + (i + 0.15 + 0.7 * r(1)) * S, z = z0 + (k + 0.15 + 0.7 * r(2)) * S;
     if (![[0, 0], [m, 0], [-m, 0], [0, m], [0, -m]].every(([a, b]) => pointInRing(x + a, z + b, flat))) continue;
     const o = P([x, z], up - 0.03), what = r(3), key = seed + i * 13 + k * 57;
-    if (what < 0.36) boulder(f, o, 0.2 + 0.26 * r(4), BOULDERS[Math.floor(r(5) * 3)]); else if (what < 0.44) conifer(f, o, 1.2 + 0.8 * r(4), key); else shrub(f, o, 0.35 + 0.6 * r(4), 0.3 + 0.2 * r(6), Math.floor(r(5) * 4), key);
+    if (what < 0.36) boulder(f, o, 0.2 + 0.26 * r(4), BOULDERS[Math.floor(r(5) * 3)]); else if (what < 0.44) { const tall = 1.2 + 0.8 * r(4); conifer(f, o, tall, tall * 0.27, 0.13, key); } else shrub(f, o, 0.35 + 0.6 * r(4), 0.3 + 0.2 * r(6), Math.floor(r(5) * 4), key);
   }
 }
 /** A frame of dark steel on four posts with a cream cloth over it; under it two tables with chairs. */
@@ -109,9 +108,10 @@ export function forecourt(p, f, ground) {
   for (const b of BENCHES) bench(p, ground, b);
   for (const [x, z] of BOLLARDS) { const y = ground(x, z); p.limb([x, y - 0.1, z], [x, y + 0.95, z], 0.13, 0.13, BLACK, 12); f.quad(BLACK, [x - 0.09, y + 0.955, z - 0.09], [x + 0.09, y + 0.955, z - 0.09], [x + 0.09, y + 0.955, z + 0.09], [x - 0.09, y + 0.955, z + 0.09], [0, 1, 0]); }
 }
-const square = ([x, z], r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]], round = ([x, z], r) => Array.from({ length: 16 }, (_, i) => [x + r * Math.cos((i * Math.PI) / 8), z + r * Math.sin((i * Math.PI) / 8)]);
+export const square = ([x, z], r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
+const round = ([x, z], r) => Array.from({ length: 16 }, (_, i) => [x + r * Math.cos((i * Math.PI) / 8), z + r * Math.sin((i * Math.PI) / 8)]);
 /** What a bike cannot ride through: the beds, planters, bollards and benches, and the tables under each awning. Of the round planters only the rim: trees.js wants 1.4 m free round a stem. */
-export const SOLIDS = [...BEDS.map(([ring]) => ring), ...CUBES.map((c) => square(c, 0.65)), ...ROUND.flatMap((c) => { const o = round(c, ROUND_R), i = round(c, ROUND_R - 0.25); return o.map((v, k) => [v, o[(k + 1) % 16], i[(k + 1) % 16], i[k]]); }), ...BOLLARDS.map((c) => square(c, 0.12)),
+export const SOLIDS = [...BEDS.map(([ring]) => ring), ...CUBES.map((c) => square(c, 0.65)), ...ROUND.flatMap((c) => { const o = round(c, ROUND_R), i = round(c, ROUND_R - 0.25); return o.map((v, k) => [v, o[(k + 1) % o.length], i[(k + 1) % o.length], i[k]]); }), ...BOLLARDS.map((c) => square(c, 0.12)),
   ...BENCHES.map(([x, z, a, b]) => [[-0.95, -0.3], [0.95, -0.3], [0.95, 0.3], [-0.95, 0.3]].map(([s, d]) => [x + b * s + a * d, z - a * s + b * d])),
   ...ROWS.flatMap(({ u, n, at }) => at.map(([x, z]) => [[-1.1, -1], [1.1, -1], [1.1, 1.15], [-1.1, 1.15]].map(([a, b]) => [x + u[0] * a + n[0] * b, z + u[1] * a + n[1] * b])))];
 export const YOUNG = TREES.map(([x, z]) => [x, z, 0.35]);
