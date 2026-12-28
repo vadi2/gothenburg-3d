@@ -12,9 +12,11 @@ const LINES = local([[-1392.7, 3927.1], [-1391.9, 3926.7], [-1391, 3926.6], [-13
 const HIGH = 2.2, EVERY = 14; // m over the ground; cross-pieces
 const WALLS = [local([[-1401, 3982.7], [-1378.9, 3975.4]]), local([[-1397.6, 3993.5], [-1369, 3984.6]])], WALL = 2.3;
 const STORE = local([[-1416.4, 4012.1], [-1424.1, 4014.2], [-1427.8, 4001.2], [-1420.1, 3999]]), EAVE = 2.8, RISE = 0.9; // its narrow sides first
+// What catches the bullets: two dark slopes at the eastern end, [the low edge, the high edge], both from the north. How high they are is a guess
+const CATCHERS = [[[-1368.5, 3917], [-1361, 3949.5], [-1365, 3915.7], [-1355.6, 3949.5]], [[-1375, 3958], [-1366.6, 3983], [-1368.6, 3957], [-1362.8, 3982]]].map(local), SLOPE = paint('#4b5357', 'roofing'), EDGE = paint('#a9a08c', 'wood'), LOW = 0.5, TALL = 3.2;
 const post = (k, i) => LINES[k].map((v, c) => v + (ALONG[c] * i) / EVERY);
 
-export default [{ name: 'The old range in Änggården', at: [-1422, 4007], origin: FROM, heading: 0, door: [-22, 42], solids: WALLS.map(([a, b]) => strip(a, b, 0.12)),
+export default [{ name: 'The old range in Änggården', at: [-1422, 4007], origin: FROM, heading: 0, door: [-22, 42], solids: [...WALLS, ...CATCHERS.map(([, , c, d]) => [c, d])].map(([a, b]) => strip(a, b, 0.12)),
   fences: Array.from({ length: EVERY + 1 }, (_, i) => [0, 3].map((k) => post(k, i))).flat().map(([x, z]) => [[x - 0.1, z - 0.1], [x + 0.1, z - 0.1], [x + 0.1, z + 0.1], [x - 0.1, z + 0.1]]), build }];
 
 function build(p, f) {
@@ -32,7 +34,19 @@ function build(p, f) {
       p.prism(strip(c, d, 0.07), low - 0.4, y + WALL, BOARDS, BOARDS); p.prism(strip(c, d, 0.13), y + WALL, y + WALL + 0.06, CAP, CAP);
     }
   }
+  for (const c of CATCHERS) catcher(p, f, c);
   store(p, f);
+}
+
+/** Boards from near the ground up to the east, in pieces that follow the ground, on posts at the back. */
+function catcher(p, f, [a, b, c, d]) {
+  const n = 8, mix = (s, e, i) => [0, 1].map((k) => s[k] + ((e[k] - s[k]) * i) / n), low = (i) => { const [x, z] = mix(a, b, i); return [x, p.ground(x, z) + LOW, z]; }, high = (i) => { const [x, z] = mix(c, d, i); return [x, p.ground(x, z) + TALL, z]; };
+  for (let i = 0; i < n; i++) {
+    f.quad(SLOPE, low(i), high(i), high(i + 1), low(i + 1), [0, 1, 0]);
+    f.quad(EDGE, low(i), high(i), high(i + 1), low(i + 1), [0, -1, 0]);
+    p.limb(low(i), low(i + 1), 0.12, 0.12, EDGE, 4); p.limb(high(i), high(i + 1), 0.08, 0.08, EDGE, 4);
+  }
+  for (let i = 0; i <= n; i += 2) { const [x, y, z] = high(i), [u, , v] = low(i); p.limb([x, p.ground(x, z) - 0.4, z], [x, y, z], 0.1, 0.1, BEAM, 4); p.limb([u, p.ground(u, v) - 0.4, v], low(i), 0.1, 0.1, BEAM, 4); p.limb(low(i), high(i), 0.09, 0.09, BEAM, 4); }
 }
 
 function store(p, f) {
