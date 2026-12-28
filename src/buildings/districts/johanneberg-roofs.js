@@ -1,9 +1,9 @@
 // The last houses of Johanneberg, Landala and Landala Egnahem that nobody had looked at: small ones in yards and beside roads. The city's aerial picture of
 // 2025 shows their roofs; the walls are a guess where docs/reference/johanneberg.md doesn't say otherwise.
 import { LAMELLA, MODERN, PLAIN, STONE } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { houseAt, keepDecks, settleHouses } from './settle.js';
 
-const FELT = '#64686a', MOSS = '#6b6040';
+const FELT = '#64686a', MOSS = '#6b6040', SAGE = '#9db0a8';
 const hut = (wall, deck, more) => ({ style: PLAIN, walls: [wall], roof: 'flat', cap: deck, deck: [deck], ...more });
 const flat = (wall, deck, more) => ({ style: MODERN, walls: [wall], seed: 60, roof: 'flat', cap: deck, deck: [deck], ...more });
 
@@ -25,6 +25,9 @@ export const LOOKS = {
   jrTiles: { style: LAMELLA, plain: 1, tiles: 1, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.6 },
   jrShop: flat('#cfcac0', '#5f6463'),
   jrPale: hut('#c9c6bd', '#c9d2d0'), jrWhite: hut('#c9c6bd', '#d3d0c6'), jrFelt: hut('#b7b1a6', FELT), jrMoss: hut('#c4bfb3', MOSS), jrGreen: hut('#b7b1a6', '#82742f'),
+  jrSky: hut('#b7b1a6', '#9aa6ac'), // a pale roof with strips of glass, north of a high block
+  // The three sheds behind Vidblicksgatan, always in the shade of the block: pale grey-green in the photo made brighter, and the two long ones with a ridge.
+  jrSage: hut('#b7b1a6', SAGE), jrSageRidge: { style: PLAIN, walls: ['#b7b1a6'], roof: 'gabled', pitch: 0.12, sheet: SAGE },
   // Beside the slabs over Eklandagatan: a narrow block in the slope, its roof all solar panels.
   jrSolar: hut('#a9a69e', '#8b9094', { noPlant: 1, solar: { at: [[1220.2, 1907.4, 1224.8, 1934, 4], [1224.1, 1906, 1228.5, 1933.2, 2.6]] } }), jrBlack: hut('#8f8b82', '#33383b'),
   jrShed: { style: PLAIN, walls: ['#74402f'], roof: 'gabled', pitch: 0.4, sheet: '#7f6a5f' },
@@ -38,21 +41,28 @@ export const LOOKS = {
 };
 
 const HOUSES = [
-  [428, 1740, 'jrSheet'], [463, 1739, 'jrFelt'], [505, 1650, 'jrMossy'], [512, 1832, 'jrBridge'],
+  [428, 1740, 'jrSheet'], [463, 1739, 'jrSky'], [505, 1650, 'jrMossy'], [512, 1832, 'jrBridge'],
   [45, 1596, 'jrNurseryWest', 0, 0, '#b5674f'], [63, 1606, 'jrNurserySouth', 0, 0, '#b5674f'], [374, 1687, 'jrNurseryFlat'], [345, 2130, 'jrPavilion'], [9, 1358, 'jrVilla'], [326.5, 1885.5, 'jrBarrack'],
   [1044, 1893, 'jrTiles', 0, 0, '#cf7c4a'], [433, 1645, 'jrTiles', 0, 0, '#c97a50'], [414, 2487.8, 'jrNursery', 0, 0, '#8a5a48'], [1124, 2271, 'jrShop'],
   [1014, 1769, 'jrPale'], [925, 1712, 'jrWhite'], [616, 1742, 'jrFelt'], [1126, 2157, 'jrGreen'], [893, 1662, 'jrMoss'],
   [1223.5, 1920.2, 'jrSolar'], [551.4, 2213.4, 'jrBlack'],
   [783, 2234, 'jrSlope'], [824, 2263, 'jrShed'], [514.2, 2473.2, 'jrShed'], [623, 2704, 'jrMossHip'], [185, 1483, 'jrMossHip'],
   [675.6, 1639.0, 'jrCopper'], [729.3, 1640.4, 'jrBlue'], [665.2, 1627.9, 'jrBlue'], [707.6, 1557.7, 'jrMoss'], [708.0, 1532.7, 'jrGreen'], [711.9, 1544.2, 'jrRed', 0, 0, '#b5674f'],
-  [706.4, 1589.1, 'jrPale'], [757.0, 1980.7, 'jrGreen'], [904.5, 2033.4, 'jrMoss'], [-45.6, 1580.3, 'jrMoss'], [718.7, 1661.3, 'jrFelt'], [706.6, 1666.3, 'jrFelt'],
-  [691.7, 1672.8, 'jrFelt'], [301.3, 1445.3, 'jrFelt'], [375.6, 1788.2, 'jrRed', 0, 0, '#c98672'], [381.6, 1781.5, 'jrRed', 0, 0, '#b98468'], [371.4, 1795.1, 'jrRed', 0, 0, '#b98468'],
+  [706.4, 1589.1, 'jrPale'], [757.0, 1980.7, 'jrGreen'], [904.5, 2033.4, 'jrMoss'], [-45.6, 1580.3, 'jrMoss'], [718.7, 1661.3, 'jrSageRidge'], [706.6, 1666.3, 'jrSage'],
+  [691.7, 1672.8, 'jrSageRidge'], [301.3, 1445.3, 'jrFelt'], [375.6, 1788.2, 'jrRed', 0, 0, '#c98672'], [381.6, 1781.5, 'jrRed', 0, 0, '#b98468'], [371.4, 1795.1, 'jrRed', 0, 0, '#b98468'],
   [22.4, 1466.8, 'jrWhite'], [236.6, 1461.3, 'jrGreen'], [917.7, 1701.7, 'jrFelt'], [623.5, 1730.9, 'jrBlack'], [71.4, 1620.5, 'jrWhite'], [101.1, 1493.3, 'jrWhite'],
   [79.7, 1466.2, 'jrPale'],
 ];
 
+// Low roofs that a higher house shades in the photo: the layer 'roofs' has that shade for their colour, and the game drew them black. What the shade leaves of the colour, made brighter by eye.
+const SHADED = [
+  [465.6, 2290.6, '#6f4d44'], [426.6, 1909.8, '#a09a95'], [608.2, 1965, '#7f9bb0'], [787, 1775, '#7d8183'], [1101.5, 1841.2, '#8a8480'], [900.6, 2302.1, '#8d9092'], [238.6, 1286.4, '#a3a9aa'],
+];
+
 export function settle(buildings) {
   const n = settleHouses(buildings, HOUSES, LOOKS);
+  keepDecks(buildings, LOOKS, /^jr(Felt|Sage|Sky)$/);
+  for (const b of buildings) { const shaded = houseAt(SHADED, b.r[0]); if (shaded) b.rc = shaded[2]; }
   for (const b of buildings) if (b.look === 'jrSlope') b.hut = 1; // an outbuilding, with gates, though the survey has no ground height for it
   return n;
 }

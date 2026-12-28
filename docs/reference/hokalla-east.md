@@ -12,7 +12,7 @@ x -1000 to 0, z -4500 to -4000, between the railway and the slabs of flats at Ba
 - **Villas** of all ages between and south of them (-850 to -350, -4350 to -4000), and under tiles, of about 1990, by the sports ground (-330 to -50, -4500 to -4130). About one roof in five was corrected by eye.
 - **By the main road:** the white office with solar cells and a round lift house (-870,-4489); a row of shops up to 9 m high (-857,-4275); flats over a workshop (-795,-4116).
 - **Flats:** three small houses under brown sheet round a lawn (-495,-4482; -465,-4457; -432,-4434), and three slabs of three floors (-28,-4136; -27,-4091; -7,-4058) of the same estate as those east of them (brunnsbo.md).
-- **The sports ground** (-165 to 85, -4460 to -4100): a field with the lines of American football over those of football, with a roofed stand 90 m long and a car park for about 120 cars; three smaller or older pitches, two tennis courts, changing rooms and a club house.
+- **The sports ground** (-165 to 85, -4460 to -4100): a field with the lines of American football over those of football, with a roofed stand 90 m long and a car park for about 120 cars; three smaller or older pitches, two tennis courts, changing rooms and a club house under a low gabled roof of dark brown-grey felt, with a flat strip and a white edge along its south and east. The lawn reaches the kerb of the street in the west.
 
 ## Guesses
 The heights of the lamps (22 and 26 m) and of the stand (3.2 m) come from their shadows, to about 3 m. The flats at (-495,-4482) are 8 m high: three floors are likely. Which pieces of ground are asphalt and which slabs: `pipeline/far_paving.py` takes everything
