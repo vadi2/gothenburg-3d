@@ -52,12 +52,18 @@ const TWO_TONE = [[1314, 1923], [1304, 1956], [1293, 1990], [1262, 1358],
 
 // Heights of the eaves in dm: the city's base map less the ground beside the house, so far as the game has the house stand above its lowest corner.
 const HEIGHTS = [
-  // The two blocks south of Eklandagatan. The eastern one has its eaves at 47 m above the sea all the way round; the western one climbs with the hill, from 47.5 m in the north-east to 52.4 m in the south-west.
-  [1405, 1760, 222], [1394, 1817, 196], [1360, 1788, 205], [1353, 1765, 213], [1442, 1836, 189], [1385, 1794, 198], [1388, 1864, 191], [1422, 1781, 215],
-  [1406, 1857, 190], [1375, 1757, 212], [1424, 1848, 189], [1379, 1843, 198], [1431, 1800, 198], [1438, 1817, 195], [1382, 1829, 199], [1316, 1779, 200],
-  [1329, 1891, 190], [1357, 1891, 208], [1278, 1770, 190], [1307, 1848, 175], [1314, 1869, 199], [1285, 1791, 186], [1300, 1829, 187], [1292, 1810, 187],
-  [1331, 1810, 214], [1354, 1871, 225], [1342, 1841, 218], [1348, 1856, 219], [1337, 1826, 218], [1291, 1763, 201],
-  [1318, 2262, 77], [1261, 1728, 79], // a house on a slope, and the clinic
+  // The two blocks south of Eklandagatan. Eaves above the sea, by the city's map (y = 0 in the game is 2 m above it): the eastern block 47 m all the way round;
+  // the western one climbs with the hill, from 47.5 m in the north-east to 52.4 m in the south-west.
+  [1405, 1760, 202], [1394, 1817, 176], [1360, 1788, 185], [1353, 1765, 193], [1442, 1836, 169], [1385, 1794, 178], [1388, 1864, 171], [1422, 1781, 195],
+  [1406, 1857, 170], [1375, 1757, 192], [1424, 1848, 169], [1379, 1843, 178], [1431, 1800, 178], [1438, 1817, 175], [1382, 1829, 179], [1316, 1779, 180],
+  [1329, 1891, 170], [1357, 1891, 188], [1278, 1770, 170], [1307, 1848, 155], [1314, 1869, 179], [1285, 1791, 166], [1300, 1829, 167], [1292, 1810, 167],
+  [1331, 1810, 194], [1354, 1871, 205], [1342, 1841, 198], [1348, 1856, 199], [1337, 1826, 198], [1291, 1763, 181],
+  // The blocks nearest the city, the slabs above the street with the clinic, and villas on the slope: the same map
+  [1198, 1359, 194], [1197, 1379, 199], [1161, 1406, 174], [1274, 1383, 197], [1198, 1399, 196], [1285, 1406, 183], [1162, 1423, 174], [1199, 1419, 196], [1164, 1440, 176],
+  [1200, 1440, 202], [1241, 1457, 195], [1242, 1479, 194], [1334, 1487, 185], [1203, 1497, 192], [1344, 1506, 185], [1364, 1544, 179], [1355, 1524, 185],
+  [1261, 1728, 49], [1427, 1726, 137], [1191, 1807, 113], [1201, 1826, 114], [1203, 1849, 114], [1224, 1920, 101],
+  [1400, 2120, 31], [1350, 2196, 55], [1340, 2237, 40], [1318, 2262, 28], [1428, 2279, 50],
+  [1810, 2161, 125], [1810, 2172, 125], // the hall at Mölndalsvägen
 ];
 
 // [x, z of the middle of the house in metres, east and south, colour, gables and dormers in the words of gables.js]
@@ -164,7 +170,7 @@ export function settle(buildings) {
     const ring = b.r[0], [x, z] = boxMiddle(ring);
     if (x < 1150 || x > 2020 || z < 1300 || z > 2310) continue;
     const height = houseAt(HEIGHTS, ring)?.[2], roof = roofs.get(`${Math.round(x)},${Math.round(z)}`);
-    if (height && b.g) b.h = b.e = height; // both: see isMeasured()
+    if (height) b.h = b.e = height; // both: see isMeasured()
     const second = houseAt(TWO_TONE, ring);
     if (second?.[2]) b.look = second[2];
     else if (second && LOOKS[`${b.look}TwoTone`]) b.look += 'TwoTone';

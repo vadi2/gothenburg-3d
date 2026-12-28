@@ -16,21 +16,21 @@ export const LOOKS = Object.fromEntries(Object.entries(SIDES).flatMap(([way, fal
 LOOKS.olofshojdNew = { ...HOME, falls: SIDES.E, pitch: 1, highest: 4.8, felt: '#d8875e' }; // the two of about 2020: twice as deep, so their high edge is higher
 
 const PORCH = '#8b98a4'; // the roof colour that only they have
-const TALL = 117; // dm, measured: four floors
+const TALL = 110; // dm, measured: four floors
 // Middle of each house on the map (x east, z south, metres) by the side its roof falls to, read off the heights of both eaves in the city's base map; a third number: its measured
-// height in dm, where the map's is more than 1.5 m off.
+// height in dm to its low eaves, where the map's is more than a metre off.
 const HOUSES = {
-  New: [[1546, 2258, 137], [1544, 2213]],
+  New: [[1546, 2258, 103], [1544, 2213, 107]],
   E: [
     [1456, 2227], [1475, 2262], [1561, 2190], [1633, 2260], [1639, 2292], [1475, 2293], [1496, 2320], [1493, 2355], [1556, 2149],
-    [1495, 2166], [1481, 2133], [1540, 2117], [1470, 2107],
+    [1495, 2166], [1481, 2133], [1540, 2117, 93], [1470, 2107],
   ],
   W: [
-    [1489, 2258], [1476, 2229], [1487, 2197], [1577, 2216], [1581, 2185], [1624, 2202], [1635, 2229], [1575, 2249], [1595, 2306], [1581, 2277], [1542, 2306],
-    [1601, 2338], [1612, 2365], [1658, 2322], [1658, 2288], [1653, 2260], [1606, 2168, 101], [1574, 2147], [1510, 2159], [1498, 2130], [1556, 2114, 90], [1536, 2078],
+    [1489, 2258], [1476, 2229], [1487, 2197], [1577, 2216, 103], [1581, 2185], [1624, 2202, 110], [1635, 2229, 112], [1575, 2249, 86], [1595, 2306], [1581, 2277, 80], [1542, 2306],
+    [1601, 2338], [1612, 2365], [1658, 2322], [1658, 2288], [1653, 2260], [1606, 2168, 101], [1574, 2147, 94], [1510, 2159], [1498, 2130], [1557, 2113, 108], [1536, 2078],
   ],
   S: [
-    [1505, 2210], [1536, 2172], [1623, 2313], [1512, 2290], [1506, 2070], [1477, 2081],
+    [1505, 2210], [1536, 2172], [1623, 2313], [1512, 2290, 87], [1506, 2070, 97], [1477, 2081, 108],
   ],
   N: [
     [1526, 2337], [1639, 2354], [1514, 2108],

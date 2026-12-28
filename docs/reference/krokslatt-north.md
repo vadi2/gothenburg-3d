@@ -119,11 +119,17 @@ The northern slope on the western half of (1818, 2186) looks brown in the photo 
 | Western row (1200, 1440), (1201, 1460), (1202, 1481) | orange and brown to the street with three to five narrow dormers a house; red, blue-grey and red sheet to the yards |
 | Curved rows (1274, 1383), (1263, 1456), (1287, 1453) | brown, brown and near-black on the north or street side; pink, peach and grey on the other. The yard between them is asphalt for cars, wall to wall |
 | South end (1247, 1514), (1268, 1511), (1287, 1503), (1188, 1513) | a steep edge of grey sheet or slate about 2.4 m wide along the street, brown, red and slate-grey behind it. The wing (1243, 1498) has an ordinary ridge roof, brown |
-| Clinic (1261, 1728) | a low pyramid of grey sheet, eaves 7.9 m above the ground; OpenStreetMap: once a chapel, brown brick |
-| House (1318, 2262) | eaves 49.8 m above the sea, 7.7 m above the ground downhill and 2 m uphill |
+| Clinic (1261, 1728) | a low pyramid of grey sheet, eaves 35.6 m above the sea, 5 m above the ground uphill and 6 m downhill; OpenStreetMap: once a chapel, brown brick |
+| House (1318, 2262) | eaves 49.8 m above the sea, 5.7 m above the ground downhill and 1 m uphill |
+| The two blocks south of the street, x 1270 to 1450, z 1750 to 1900 | the ridge runs round every corner. Eaves above the sea: 47.0 m all round the eastern block; the western one climbs from 47.5 m in the north-east to 52.4 m in the south-west. Most houses have tiles to the street and sheet of another colour to the court |
 | South of the court (1261, 1418) | orange to the street, dark to the court with two wide attics under flat sheet: one of 9 m in copper green, one of 4 m in mauve |
 | Open roofs in two courts (1254, 1401), (1526, 2161) | both are in the base map. The first lies in deep shadow, a long dark grey roof when the photo is brightened. Of the second the photo shows a row of white rafters at z 2158 to 2160, so perhaps a pergola; north of it a paved terrace with a sand pit |
 | Canopy (1485, 1896) | open pale roof along the brick slab, 3.5 m high; the game had a closed box of 9 m |
+
+**Heights.** The city's map gives eaves above the sea; y = 0 in the game is 2 m above it (`QUAY` in `pipeline/build_terrain.py`), and a house on a slope starts above its lowest corner (`up` in `extrude.js`). Some of
+our heights forgot one of the two. On 28 December all houses here were compared with the map: 40 were wrong by 1 to 5 m and are right now to about half a metre. Still too high: the car park (1478, 1617), whose decks climb, by up to 4 m.
+
+**Guessed** at the corners of the two blocks: the colours, by eye, and the exact places of dormers, chimneys and panes, read off a photo that leans.
 
 **Not yet:** the felt of the point falls to the court in the same slope as the tiles, and has a dormer there.
 
