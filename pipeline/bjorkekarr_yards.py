@@ -39,7 +39,10 @@ PLACES = [
     ("court", [(4187.1, -1242.3), (4192.8, -1242.3), (4192.8, -1229.8), (4188, -1229.8)]),
     ("playground", [(4203.7, -1260.8), (4214, -1260.8), (4214, -1245.4), (4206.2, -1245.4)]),
     ("playground", [(4251, -1207.6), (4263.8, -1207.6), (4263.8, -1199), (4251, -1199)]),
+    # the open gravel in the wood by Delsjön, which the map calls a football pitch and a box: a drop, and no goals or lines; grey ("yard": 9), and as gravel it also hides the path that the map has across it
+    ("gravel", [(3690, -322), (3678, -316), (3676, -308), (3680, -300), (3690, -288), (3695, -281), (3710, -277), (3712, -270), (3719, -270), (3719, -281), (3731, -280), (3733, -290), (3727, -296), (3721, -302), (3718, -309), (3708, -314), (3704, -320)]),
 ]
+NO_PITCH, NO_PITCH_CORNER = [37027, 2907], [36996, 3242]  # the map's box there: its middle in pitches.json, the first corner of its ground in landuse.json
 POOL = [(3977, -2004.5), (3991.5, -2009.5), (3994, -2002), (3979.5, -1997)]
 COURTS = [[39101, 8990, 172, 92, 57, "football", "turf"], [39261, 9244, 86, 56, -30, "basketball", "asphalt", None, 1]]  # the ball court and the one south of it, as in pitches.json; the last number is explained at ABOVE
 # the half round of grass in the school's yard; the steps beside it: src/features/bjorkekarr-school-stand.js
@@ -75,10 +78,11 @@ def square(middle, half):
 def add(path, layer, places):
     data = json.loads(path.read_text(encoding="utf-8"))
     there = [a["r"] for a in data[layer] if a.get("r")]
-    items = [{"r": [[round(v) for x, z in place for v in (x * 10, -z * 10)]], "c": kind, "new": 1} for kind, place in places]
+    items = [{"r": [[round(v) for x, z in place for v in (x * 10, -z * 10)]], "c": kind, **({"yard": 9} if kind == "gravel" else {}), "new": 1} for kind, place in places]
     new = [item for item in items if item["r"] not in there]
-    if new:
-        data[layer] += new
+    keep = [a for a in data[layer] if not (a.get("c") == "pitch" and a["r"][0][:2] == NO_PITCH_CORNER)]
+    if new or len(keep) < len(data[layer]):
+        data[layer] = keep + new
         pack.write_layer(path, data)
 
 
@@ -87,9 +91,10 @@ def main(out="public/data"):
     add(pathlib.Path(out) / "water.json", "water", [("swimming_pool", POOL)])
     path = pathlib.Path(out) / "pitches.json"
     pitches = json.loads(path.read_text(encoding="utf-8"))["pitches"]
+    keep = [i for i in pitches if i[:2] != NO_PITCH]
     new = [i for i in [*COURTS, ground("grass", MOUND), ground("mint", RUBBER), *(line(*ends) for ends in LANES), *(i for place in SQUARES for i in square(*place))] if i not in pitches]
-    if new:
-        path.write_text('{"pitches":[\n' + ",\n".join(json.dumps(i, separators=(",", ":")) for i in [*pitches, *new]) + "\n]}\n", encoding="utf-8")
+    if new or len(keep) < len(pitches):
+        path.write_text('{"pitches":[\n' + ",\n".join(json.dumps(i, separators=(",", ":")) for i in [*keep, *new]) + "\n]}\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
