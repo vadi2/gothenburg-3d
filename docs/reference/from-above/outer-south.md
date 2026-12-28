@@ -269,11 +269,5 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (3460, 5805) 250 x 250 m: in the game the Forsaker building area is rubble with sharp-edged slabs of cracked concrete, and without a single road; on OpenStreetMap it is a building site with one street running diagonally through it from (3410,5815) to (3500,5745).
 - (3530, 6400) 40 x 26 m: in the game empty lawn between the terraces; on OpenStreetMap a playground.
 
-## T59: its houses and yards, more than fit in docs/found (4)
-- (2800, 4632) 15 x 55 m: in the game a white roof; in the photo dark grey; the shed at (2768,4615) is pale in the game and dark grey too.
-- (2850, 4910) 120 x 110 m: in the game the yards round the industrial halls are rubble, grass and slabs of cracked concrete with blurred drives; on OpenStreetMap paved drives 4 m wide round the halls in a commercial area.
-- (2880, 5024) 80 x 20 m: in the game two half-circles of asphalt 35 m wide lie in the lawn, cut off straight at z 5023: (2880,5030) twice, at (2859,5030) and (2906,5030); on OpenStreetMap one lawn and a planted area.
-- (2820, 5730) 40 x 38 m: in the game the courtyard of this building is roofed over with one unbroken dark roof; on OpenStreetMap it is an open courtyard.
-
 ## T69: its houses and yards, more than fit in docs/found (1)
 - **(-6470, 4860)** 8 or more jetties, 60 to 120 m: in the game the marina has no jetties, no pier and no mooring posts; in the photo there are at least 8 long jetties and an L-shaped pier at about -6405,4825. Team A's: jetties and piers stand in its water.
