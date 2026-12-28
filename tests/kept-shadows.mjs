@@ -21,6 +21,7 @@ const renderer = {
   copyTextureToTexture(from, to, box) { if (box.max.x !== shadow.map.width / 2) log.push('too wide'); log.push(from === shadow.map.depthTexture ? 'keep' : to === shadow.map.depthTexture ? 'put back' : 'copy something else'); },
   shadowMap: {
     render(lights, s, view) { // as three.js does it
+      if (!lights.length) return; // as three.js does
       const { shadow } = lights[0];
       if (!shadow.autoUpdate && !shadow.needsUpdate) { frames.push({ count: 0 }); return; }
       shadow.map ??= new THREE.WebGLRenderTarget(shadow.mapSize.x * 2, shadow.mapSize.y, { depthTexture: new THREE.DepthTexture(shadow.mapSize.x * 2, shadow.mapSize.y) });
@@ -90,7 +91,7 @@ ctx.loading.active = true; ride(1, 16, { high: 40, step: 50 }); ctx.loading.acti
 check('no copy is used that belongs to an older map', (moved = air(2)) === '--', moved);
 air(1, { high: 500, step: 5 });
 check('from 500 m, where one still sees them drive, the cars too', (moved = air(3, { high: 500 })) === 'ccc', moved);
-shadow.needsUpdate = true; shadow._split = true; log.length = 0;
+shadow.needsUpdate = shadow._split = true; shadow._stillFits = shadow._onlyMoving = false; log.length = 0;
 renderer.shadowMap.render([], scene, camera);
 check('a picture without lights, drawn in between, neither draws nor copies', !log.length, log.join());
 ride(4, 16, { high: 1000 });

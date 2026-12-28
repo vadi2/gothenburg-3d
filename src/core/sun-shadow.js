@@ -406,7 +406,10 @@ export function installSunShadow(ctx) {
   sun.shadow.renderer = ctx.renderer;
   const { shadowMap } = ctx.renderer, render = shadowMap.render;
   // A picture without lights (the sky for the reflections, the light under the lamps) draws no map: no copy either, which would let go of its target.
-  shadowMap.render = (...args) => { if (args[0].length) sun.shadow.drawMap(() => render.apply(shadowMap, args)); };
+  shadowMap.render = (...args) => {
+    const draw = () => render.apply(shadowMap, args);
+    if (args[0].length) sun.shadow.drawMap(draw); else draw();
+  };
   sync();
   sun.shadow._shade = null; // starts at once: neither the sun nor the camera is in its place yet
   ctx.onUpdate(sync);
