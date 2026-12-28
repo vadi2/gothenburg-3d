@@ -1,5 +1,5 @@
 // Bushes where the city's aerial photos show a garden overgrown (pipeline/garden_bushes.py): lilac, hazel, mock orange, rhododendron. That there are bushes is seen,
-// how wide each is and which sort is invented. Rows for yards.js, placed by place.js after the paths, tables and sheds of gardens.js, which come first.
+// how wide each is and which sort is invented. Those of BUSHES in far/<place>.js come with a width. Rows for yards.js, placed by place.js after the paths, tables and sheds of gardens.js, which come first.
 import { MARGIN } from '../features/posts.js';
 
 const TO_DOOR = 1.6, APART = 0.55; // m from the leaves to a door; share of its width that a bush keeps from what else stands there

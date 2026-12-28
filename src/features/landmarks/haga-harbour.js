@@ -1,30 +1,20 @@
-// The old Dickson library (now Allégården) and Hagabadet by Södra Allégatan.
-// Outlines come from the map data, and the overall height of the second. Storeys, window rows, roofs, towers, portals
+// The old Dickson library (now Allégården) by Södra Allégatan.
+// The outline comes from the map data. Storeys, window rows, roofs, towers, portals
 // and colours are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, lid, rect } from './facade.js';
 
 const brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre');
 const ROUGH = paint('#8f8478', 'granite'), RED = brick('#a07f72'), RED_DARK = brick('#78594f'), BUFF = stone('#c0b299'), SLATES = paint('#50565a', 'slate'), COPPER = paint('#80ad9d', 'copper');
-const BATH = brick('#c9ba9d'), BATH_DARK = brick('#ad9d80'), CREAM = plaster('#ece3cd'), TIN = paint('#5c6264', 'copper');
-const ROOF_GLASS = paint('#51646c', 'pane'), FELT = paint('#6c6f70', 0);
+const FELT = paint('#6c6f70', 0);
 const OAK = paint('#4a3322', 'wood'), OAK_BAR = paint('#6a4a32', 'wood'), IRON = paint('#25292b', 0), LAMP = paint('#d2bb88', 'paneLit');
 
 export default [
   { name: 'Dicksonska folkbiblioteket', at: [-571, 853], origin: [-571, 841], heading: 178.2, door: [-6.4, 1.2], build: library },
-  { name: 'Hagabadet', at: [-625, 862], origin: [-617, 866], heading: 174, door: [9.5, 30.5], build: bathHouse },
 ];
 
 const at = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
 const lantern = (p, x, y, z) => { p.limb([x, y + 0.42, z], [x, y + 0.42, z + 0.5], 0.03, 0.03, IRON, 5); p.box(0.26, 0.44, 0.26, LAMP, x, y + 0.1, z + 0.5); p.box(0.36, 0.08, 0.36, IRON, x, y + 0.36, z + 0.5); };
-/** Glass roof with two slopes over a rectangle, long way along x, with a bar every two metres. */
-function skylight(f, x0, x1, z0, z1, y, rise, hex) {
-  const m = (z0 + z1) / 2, n = Math.max(1, Math.round((x1 - x0) / 2));
-  f.walls(rect(x0, x1, z0, z1), y - 1, y, hex);
-  for (const z of [z0, z1]) { const up = [0, 1, z > m ? 1 : -1]; f.quad(ROOF_GLASS, [x0, y, z], [x1, y, z], [x1, y + rise, m], [x0, y + rise, m], up); for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n; f.quad(hex, [x - 0.05, y + 0.04, z], [x + 0.05, y + 0.04, z], [x + 0.05, y + rise + 0.04, m], [x - 0.05, y + rise + 0.04, m], up); } }
-  for (const [x, s] of [[x0, -1], [x1, 1]]) f.tri(ROOF_GLASS, [x, y, z0], [x, y, z1], [x, y + rise, m], [s, 0, 0]);
-}
-
 /** The Dickson library, 1897: brick on a storey of rough granite, a heavy round doorway under a gable, and a round corner tower. */
 function library(p, f, drop) {
   const Z = -0.9, ring = [[12.9, Z], [-12.2, Z], [-11.6, -28], [-1.3, -28], [-1.3, -26.6], [10, -26], [9.7, -14.7], [12.9, -14.6]], EAVE = 8.4, LOW = 3.9;
@@ -55,33 +45,4 @@ function library(p, f, drop) {
     p.lathe([[2.6, -0.02], [3.4, 0], [2.55, 1], [1.35, 3.4], [0.5, 5.5], [0.06, 6.7]], 20, SLATES, X, 11.2, z); p.ball(0.2, COPPER, X, 18, z); p.cyl(0.03, 0.05, 1.5, 6, COPPER, X, 18.7, z); }
   f.drain(front, front.len - 0.4, -drop, EAVE - 0.35, { out: 0.2 }); f.drains(east, 0.5, -drop, EAVE - 0.35, { out: 0.2 });
   for (const [x, z] of [[-1, -9.5], [5.5, -17]]) f.chimney(x, z, 10, 16.4, 1.5, 0.9, RED_DARK);
-}
-
-/** Hagabadet, the bath house of 1876: a whole block in pale brick with round-arched windows, and a glass roof over the pool. */
-function bathHouse(p, f, drop) {
-  const ring = [[33.2, 28.2], [9.5, 28.1], [-14.4, 28.6], [-14.6, 17.1], [-8.4, -27], [15, -24], [39.8, -19.6]], EAVE = 12.8, LOW = 4.7, all = edges(ring);
-  const w = { frame: CREAM, fw: 0.17, bars: [1, 2], bar: OAK_BAR, sill: 0.16, lit: 0.45 }, inner = p.grow(ring, -13);
-  f.band(ring, -drop, 0.9, 0.16, C.granite); f.walls(ring, 0.9, EAVE, BATH); f.band(ring, LOW, LOW + 0.35, 0.18, CREAM); f.band(ring, 8.9, 9.05, 0.07, CREAM); f.band(ring, EAVE - 0.95, EAVE - 0.8, 0.09, CREAM); f.band(ring, EAVE - 0.4, EAVE, 0.5, CREAM);
-  for (let y = 1.5; y < LOW - 0.3; y += 0.62) f.band(ring, y, y + 0.1, 0.03, BATH_DARK);
-  f.courtRoof(ring, inner, EAVE, 17, TIN); f.walls(inner, 6, EAVE, CREAM, true); lid(f, inner, [12.5, 1.5], 6.5, FELT);
-  // The pool hall in the middle of the block.
-  f.walls(rect(5, 20, -5, 9.5), 6, 12, CREAM); skylight(f, 5, 20, -5, 9.5, 12.4, 3.4, COPPER);
-  for (const e of edges(rect(5, 20, -5, 9.5))) f.row(e, 4, 8, 1.6, 3, { ...w, arch: true, lit: 1, margin: 0.6 });
-  all.forEach((e, i) => {
-    const n = Math.max(2, Math.round((e.len - 1.6) / 3.45)), m = 0.8, corner = (t) => t < 0.5;
-    f.row(e, n, 1.4, 1.6, 2.7, { ...w, arch: true, lit: 0.6, margin: m }); f.row(e, n, 5.7, 1.35, 2.6, { ...w, arch: true, margin: m, at: (k) => (k % 2 ? {} : { hood: 0.2 }) }); f.row(e, n, 9.6, 1.2, 1.9, { ...w, margin: m });
-    for (const t of [0.4, e.len - 0.4]) if (!((i === 0 && t > 5) || (i === 1 && corner(t)))) f.pilaster(e, t, LOW + 0.35, EAVE - 0.95, 0.75, 0.16, CREAM);
-    for (let k = 1; k < n; k++) f.block(...at(e, m + ((e.len - 2 * m) * k) / n), ...e.n, 0.5, LOW + 0.35, EAVE - 0.95, 0.1, BATH_DARK);
-    f.drains(e, 1, -drop, EAVE - 0.4, { out: 0.2 });
-  });
-  // Entrance front: three wide bays under a pediment, with a pillared porch.
-  { const X = 9.5, z = 29.2, H = 6.4, M = rect(X - H, X + H, 20, z), e = edges(M)[2], T = 14.2;
-    f.band(M, -drop, 0.9, 0.16, C.granite); f.walls(M, 0.9, T, BATH); f.band(M, LOW, LOW + 0.35, 0.18, CREAM); f.band(M, T - 0.4, T, 0.4, CREAM); for (let y = 1.5; y < LOW - 0.3; y += 0.62) f.band(M, y, y + 0.1, 0.03, BATH_DARK);
-    f.pediment(X, z, 0, 1, H * 2, T, 3.6, 9, BATH, CREAM, TIN, 0.45); p.disc(0.95, CREAM, X, T + 1.35, z, 0, 1, 0.1); f.window(X, z + 0.12, 0, 1, T + 0.75, 1.2, 1.2, { frame: CREAM, fw: 0.1, arch: 0.6, bars: [1, 1], depth: 0.02 });
-    f.row(e, 3, 5.8, 2.1, 6, { ...w, arch: true, bars: [2, 5], margin: 0.7, lit: 1 }); for (const t of [0.45, 4.35, e.len - 4.35, e.len - 0.45]) f.pilaster(e, t, LOW + 0.35, T - 0.4, 0.7, 0.2, CREAM);
-    for (const s of [-1, 1]) f.window(X + s * 4.5, z, 0, 1, 1.4, 1.6, 2.7, { ...w, arch: true, lit: 0.8 });
-    f.window(X, z, 0, 1, 0.6, 2.3, 3.5, { arch: true, glass: OAK, panes: true, frame: BUFF, fw: 0.28, out: 0.2, bars: [1, 1], bar: OAK_BAR, proud: 0.05 });
-    f.block(X, z, 0, 1, 4.8, 4.55, 5.05, 1.7, BUFF); f.block(X, z, 0, 1, 5.1, 5.05, 5.2, 1.85, BUFF); for (const s of [-1, 1]) { f.block(X + s * 1.95, z + 1, 0, 1, 0.62, -drop, 0.6, 0.62, C.granite); p.cyl(0.21, 0.25, 3.5, 14, BUFF, X + s * 1.95, 2.45, z + 1.3); p.box(0.62, 0.3, 0.62, BUFF, X + s * 1.95, 4.4, z + 1.3); p.box(0.6, 0.2, 0.6, BUFF, X + s * 1.95, 0.68, z + 1.3); lantern(p, X + s * 2.8, 2.9, z); }
-    p.steps(X, z + 0.15, 0, 1, 3.2, 0.6, 1.5); }
-  for (const [x, z] of [[-8, 5], [31, 8], [27, -16], [0, -19]]) f.chimney(x, z, 14.5, 19.4, 1.7, 1, BATH_DARK);
 }

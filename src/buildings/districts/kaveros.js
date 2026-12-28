@@ -62,7 +62,7 @@ const { LOOKS, named } = nameLooks('kaveros', [
   // East of the motorway
   [-1758.7, 4940, works('#8b9094', '#646b70', { noPlant: 1 })], [-1656.6, 4942.5, boards('#6e5040', undefined, { roof: 'flat', felt: '#5a4a41' })],
   [-1639, 4902, { style: LAMELLA, walls: ['#b9bab6'], plain: 1, seed: 255, roof: 'flat', felt: '#7d8f6c', cap: '#8a949c' }], [-1656, 4981, garages], [-1610, 5001, works('#a7adb1', '#6d767d')], [-1517, 5030, works('#b9bab6', '#707a80')],
-  [-1651, 5064, works('#9c6a52', '#5a6167', { brick: 1 })], [-1722, 5099, works('#c4c6c4', '#83898c')], [-1642, 5154, garages],
+  [-1651, 5064, works('#9c6a52', '#5a6167', { brick: 1 })], [-1642, 5154, garages],
 ]);
 export { LOOKS };
 
