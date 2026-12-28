@@ -523,6 +523,7 @@ async function pins() {
 
   // The only pin lies behind the card: nobody can see it, so the line does not say "here", and its button leads there. The other one is in the next version: the button does not go there.
   for (const reducedMotion of ['no-preference', 'reduce']) {
+    now = Date.now(); // counted anew for each visit: on a slow machine the older one would be older than an hour
     const { page: hid, errors: wrong } = await visit({ saves: { ...copy, updates: [placed(17, 'Behind', 40, 0, 0), placed(18, 'Far away', 10, 4000, 0)], at: now }, closed: [], only: 'roads,live-card,change-pins', reducedMotion });
     await hid.waitForSelector('#change-pins .note', { state: 'visible' });
     await hid.waitForSelector('#live-card li', { state: 'visible' });
@@ -581,7 +582,7 @@ async function pins() {
   }
   // Show, again and again: from the newest that can be seen in this version to the oldest of the last hour, and round.
   for (const [device, width, height] of [['desktop'], ['phone', 412, 915], ['phone held sideways', 667, 360], ['wide phone held sideways', 915, 412]]) {
-    now = Date.now(); // counted anew for each device: on a slow machine the oldest would be older than an hour by the last one
+    now = Date.now(); // and for each device
     const hour = [placed(30, 'Next version', 10, 60, 0), placed(29, 'Newest', 37, 0, 0), placed(28, 'Second', 38, 700, 0), placed(27, 'Third', 39, 710, 5), placed(26, 'Fourth', 40, -900, 300), placed(25, 'Too old', 90, -150, 100)];
     hour[2].pictures.push({ src: `${RAW}28b.jpg`, place: 'Heden', detail: '', at: { x: -400, z: 0 } }); // two places of one change
     const options = width ? { viewport: { width, height }, hasTouch: true, isMobile: true } : {};
