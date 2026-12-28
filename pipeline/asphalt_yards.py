@@ -1,4 +1,4 @@
-"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T39, T43, T48, T51, T52, T54, T55, T56, T57, T60, T61, T63, T64, T65, T66, T67, T68, T69, T70, T73, T74);
+"""Yards of asphalt that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/car-parks.json (T08, T39, T43, T48, T51, T52, T53, T54, T55, T56, T57, T60, T61, T63, T64, T65, T66, T67, T68, T69, T70, T73, T74);
 those of gravel (T53, T60, T64, T65, T67) and cleared plots (T42) go to public/data/landuse.json.
 
 Usage: python3 -I pipeline/asphalt_yards.py public/data          after car_park_ground.py, and as often as you like: it first takes out what lies wholly inside its yards,

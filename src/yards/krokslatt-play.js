@@ -1,6 +1,6 @@
 // What stands on the green play grounds in the yard of Buråsskolan and in the wood by Glasmästareplatsen, and the fences of ball courts at a school on Ebbe Lieberathsgatan and beside the sports hall on Varbergsgatan (T53), after the city's
 // aerial photo of 2025. Where each thing stands is seen, to about half a metre; which sort it is and how high the fence is, is partly guessed from the shadows.
-// The ground is in the pitches layer (pipeline/krokslatt_yards.py), the fences at the school in the city's survey. See docs/reference/krokslatt-yards.md.
+// The ground at Buråsskolan and by the sports hall is in the pitches layer (pipeline/krokslatt_yards.py), the other in krokslatt-courts.js; Buråsskolan's fences are in the city's survey. See docs/reference/krokslatt-yards.md.
 import { placesOf } from './skar-play.js';
 import { baysOf, fenceBars } from './preschool.js';
 

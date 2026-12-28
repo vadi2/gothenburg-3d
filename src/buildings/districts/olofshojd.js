@@ -37,11 +37,12 @@ const HOUSES = {
   ],
 };
 
-/** Small vents of sheet, roof windows and hatches, and the lights over the lower strip towards the court: rows for ../slope-works.js, off the city's aerial photo of 2025, places in metres (x east, z south). */
-const vents = (...at) => ({ kind: 'stack', w: 0.35, d: 0.35, up: 0.6, col: '#6f655f', at }), hatches = (...at) => ({ kind: 'pane', w: 1.1, d: 1.1, col: '#4a4644', at });
+const vents = (...at) => ({ kind: 'stack', w: 0.35, d: 0.35, up: 0.6, col: '#6f655f', at });
+const hatches = (...at) => ({ kind: 'pane', w: 1.1, d: 1.1, col: '#4a4644', at });
 const lights = (...at) => ({ kind: 'box', w: 0.9, d: 2.6, col: '#a3adb5', at });
 /** The step in the roof along the court, from a to b: a dark line. */
 const step = ([ax, az], [bx, bz]) => ({ kind: 'pane', w: Math.hypot(bx - ax, bz - az), d: 0.3, col: '#6d4636', at: [(ax + bx) / 2, (az + bz) / 2] });
+/** Small vents of sheet, roof windows and hatches, and the lights over the lower strip towards the court: rows for ../slope-works.js, off the city's aerial photo of 2025, places in metres (x east, z south). */
 const TOPS = [
   // the four round the court
   [1512, 2290, [step([1496, 2295.6], [1529, 2285.6]), lights(1501.5, 2297, 1508.5, 2294.9, 1515.5, 2292.8, 1522, 2290.8, 1528.4, 2288.8), vents(1502, 2290, 1504, 2289.4, 1509, 2287.8, 1511, 2287.2, 1516, 2285.7, 1518, 2285.1, 1522.8, 2283.7, 1525, 2283)]],
