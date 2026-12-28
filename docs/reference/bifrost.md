@@ -26,3 +26,5 @@ Car parks and playgrounds: `pipeline/bifrost-yards.json`, for `asphalt_yards.py`
 
 ## Left as they were
 Everything south of the school and of Drivbänken, and the streets and paths (Team A's).
+
+**Gone, 28 December** (T53): four huts in the courtyard (1587,4989). OpenStreetMap has none there, and pictures by Sentinel-2 of 2026 show lawn; in 2020 there were dark spots.
