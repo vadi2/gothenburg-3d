@@ -42,6 +42,7 @@ import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
 import * as danaplatsen from './danaplatsen.js';
 import * as tynnered from './tynnered.js';
+import * as tynneredSolar from './tynnered-solar.js';
 import * as kortedala from './kortedala.js';
 import * as kviberg from './kviberg.js';
 import * as utby from './utby.js';
@@ -606,6 +607,7 @@ const DISTRICTS = [
   kvibergTram, kvibergshusen, // before the next, for its sheds
   kortedala,
   tynnered,
+  tynneredSolar, // only solar panels, and four roofs under them
   kviberg, // before grimmeredAnnexes too, for the annexes of the works, and before easternEstates, which takes every small house with a door that is left
   tuveNorth, // before grimmeredAnnexes, for the shape of its annexes, and before easternEstates
   easternSheds, // before grimmeredAnnexes, which takes every annexe that has no look yet
