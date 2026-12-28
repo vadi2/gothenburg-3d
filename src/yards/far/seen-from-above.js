@@ -1,4 +1,4 @@
-// Four yards west of Grimmered that were lawn, or a building site, off the city's aerial photo of 2025 (T70): the square by the old houses, (-4597, 2875), the preschool in Pavelund, (-4898, 3407),
+// Four places west of Grimmered, drawn after the city's aerial photo of 2025 (T70); before, they were lawn, the third a building site. The square by the old houses, (-4597, 2875), the preschool in Påvelund, (-4898, 3407),
 // the storage yard inside the slip road, (-4160, 3435), and what stands between the cabins, (-4110, 2690). Outlines and places are traced, to about half a metre; how high things are is a guess.
 // m, x east and z south; src/yards/far.js says what is read here.
 import { disc } from '../brunnsbo-towers.js';
@@ -12,7 +12,7 @@ const WHITE = '#dcdcd6', CONCRETE = '#a9a79f', STEEL = '#8d9290', DARK = '#33383
 const PIT = [[-4919.2, 3392.9], [-4913.3, 3392.9], [-4913.3, 3399.8], [-4919.2, 3399.8]];
 const CLIMB = [[-4903.5, 3398.4], [-4896.2, 3400.9], [-4898.6, 3406.3], [-4906.3, 3405.4]];
 const MAT = [[-4914.3, 3405.2], [-4909.9, 3405.6], [-4910.3, 3409], [-4911.8, 3412.2], [-4915, 3411.4]];
-const ROUND = disc(-4882.3, 3413, 2.3);
+const ROUND = disc(-4882.3, 3413, 2.1);
 const GRASS = [[-4906.8, 3406.6], [-4902.8, 3407.8], [-4902.8, 3418.5], [-4908, 3418.3], [-4910.2, 3417], [-4910, 3413.5], [-4908.3, 3411.5]];
 const EAST = [[-4882, 3395], [-4875.8, 3396.4], [-4870, 3422.8], [-4879, 3424.2]];
 
@@ -44,27 +44,27 @@ const shed = (x, z, long, wide, tall, turn, roof) => [[x, z, long - 0.3, wide - 
 const slabs = (x0, z0, x1, z1, n, long, tall) => Array.from({ length: n }, (_, i) => [x0 + ((x1 - x0) * i) / (n - 1), z0 + ((z1 - z0) * i) / (n - 1), 0.42, long, tall, 0, CONCRETE]);
 
 export const BLOCKS = [
-  // The preschool: the edge of the pit, frames and low fences, a grey shed, a toy boat, a bench on the grass
+  // The preschool: the edge of the pit, a low fence round the climbing frame, a grey shed, a toy boat, a bench on the grass
   ...boards(WHITE, 0.3, 0.18, [...PIT, PIT[0]]), ...fence(CLIMB, 0.9),
   ...shed(-4896.2, 3394.2, 1.6, 2.1, 1.9, 0, SHEET),
   [-4912.4, 3408.4, 2.6, 1.1, 0.5, 75, '#c4603c'], [-4886.8, 3410.4, 1.7, 0.5, 0.45, 0, WHITE],
-  // The storage yard: barriers of concrete, those at the back on edge
+  // The storage yard: rows of concrete slabs on edge, and a few single barriers
   ...slabs(-4170.7, 3432.1, -4167.8, 3432.1, 6, 3.7, 0.8), ...slabs(-4166.2, 3432.2, -4158.9, 3432.6, 14, 3.9, 0.8), ...slabs(-4170.6, 3428.7, -4162.6, 3428.6, 11, 2.3, 1), ...slabs(-4148.8, 3448.4, -4143.6, 3448.6, 10, 3.9, 0.8),
   ...[3428.2, 3429.1, 3430].map((z) => [-4159.9, z, 4, 0.5, 1.2, -6, CONCRETE]), ...[3445, 3445.8].map((z) => [-4146.4, z, 4, 0.5, 0.8, 0, CONCRETE]),
-  // a trailer without a load: its bed, wheels and legs
-  [-4144, 3428.4, 2.5, 14.4, 0.2, 0, '#87524c', 1], ...[3431.2, 3432.5, 3433.8].flatMap((z) => [-4145, -4143].map((x) => [x, z, 0.35, 1, 1, 0, DARK])), ...[-4144.8, -4143.2].map((x) => [x, 3424, 0.15, 0.15, 1, 0, STEEL]),
+  // a trailer without a load: its bed, the frame below, wheels and legs
+  [-4144, 3428.4, 2.5, 14.4, 0.2, 0, '#87524c', 1], [-4144, 3428.4, 0.9, 14, 0.98, 0, DARK], ...[3431.2, 3432.5, 3433.8].flatMap((z) => [-4145, -4143].map((x) => [x, z, 0.35, 1, 1, 0, DARK])), ...[-4144.8, -4143.2].map((x) => [x, 3424, 0.15, 0.15, 1, 0, STEEL]),
   // Between the cabins: sheds, lean-tos and sheets the survey does not have
   ...shed(-4091.9, 2654.7, 4.8, 3.6, 2.3, 54, '#d8d5c8'), ...shed(-4089.6, 2668.8, 5.6, 3, 2, -39, '#c9c9c4'), ...shed(-4075.9, 2677.2, 7.8, 3.6, 2.2, -52, '#b9aea6'), ...shed(-4067.9, 2687.2, 3.6, 3.2, 2.1, 40, '#b5aca4'),
   ...shed(-4121.6, 2673.3, 4.6, 2, 2, 43, SHEET), ...shed(-4127.3, 2664.6, 3.4, 3.2, 2.1, 45, '#8a7fa8'), ...shed(-4114.3, 2681.5, 2.6, 1.6, 1.9, -35, WHITE), ...shed(-4086.6, 2696.3, 3.8, 1.9, 1.9, -50, WHITE),
   ...shed(-4125.1, 2710.9, 5, 2.3, 2, -60, '#7d7f7c'), ...shed(-4123.7, 2717.4, 3.4, 2, 2, 60, '#bccfd8'), ...shed(-4122.1, 2721.9, 2.4, 2, 1.9, -55, WHITE), ...shed(-4105, 2722, 4.6, 2.4, 1.9, -42, '#6f7470'),
   ...boards(BOARDS, 1.6, 0.08, [[-4132.8, 2692.6], [-4129.4, 2688.4], [-4123.6, 2682.4]]), ...boards('#4f463c', 1.6, 0.08, [[-4090.4, 2678.6], [-4086, 2675], [-4080.8, 2670.4]]),
-  [-4087.1, 2676, 3.4, 1, 0.7, 48, WHITE], [-4096.4, 2670, 2.2, 1.2, 0.8, -39, '#5b86ad'], [-4092.2, 2672.2, 1.6, 1, 0.7, 20, STEEL], [-4090.6, 2694, 1.4, 1, 0.8, 30, '#4f7fae'],
+  [-4086.5, 2676.8, 3.4, 1, 0.7, 48, WHITE], [-4096.4, 2670, 2.2, 1.2, 0.8, -39, '#5b86ad'], [-4092.2, 2672.2, 1.6, 1, 0.7, 20, STEEL], [-4090.6, 2694, 1.4, 1, 0.8, 30, '#4f7fae'],
 ];
 
 /** Low piles, x, z, half their length and width, height, turn, colours: broken concrete in the storage yard, and what lies about between the cabins. */
 export const HEAPS = [
   [-4174, 3432.7, 2.3, 1, 0.7, 5, [WHITE, CONCRETE]],
-  ...[[-4094.6, 2665.6], [-4087.4, 2672.8], [-4097.2, 2694], [-4088.4, 2699.6], [-4137.6, 2672], [-4131.4, 2677], [-4120.6, 2707.8], [-4119.6, 2721.6], [-4125, 2668.6], [-4112.6, 2685.2]]
+  ...[[-4095.7, 2666.6], [-4087.4, 2672.8], [-4097.2, 2694], [-4088.4, 2699.6], [-4137.6, 2672], [-4131.4, 2677], [-4120.6, 2707.8], [-4119.6, 2721.6], [-4125, 2668.6], [-4112.6, 2685.2]]
     .map(([x, z], i) => [x, z, 1 + 0.15 * (i % 3), 0.7, 0.5 + 0.1 * (i % 4), 47 * i, [BOARDS, STEEL, i % 2 ? '#8c4a3c' : WHITE]]),
 ];
 /** Boards in piles between the cabins. */
@@ -84,5 +84,7 @@ export const PLAY = [
 ];
 /** No beds of vegetables between and round the cabins: the photo has wood there. */
 export const BEDLESS = [[[-4172, 2636], [-4068, 2636], [-4066, 2745], [-4172, 2745]]];
+/** The map's path would run through three of the sheds. */
+export const PATHLESS = [[[-4128, 2705], [-4112, 2705], [-4112, 2726], [-4128, 2726]]];
 /** The storage yard lies in a meadow of dry reed, not on a building site. */
 export const MEADOWS = [[[-4260, 3400], [-4120, 3400], [-4120, 3530], [-4260, 3530]]];

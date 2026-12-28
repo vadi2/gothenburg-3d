@@ -302,10 +302,14 @@ async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0
     for (let i = r * width, end = i + width; i < end; i++) out[i] = table[ground[i]];
     if (r % 300 === 299) await pause();
   }
+  // Only the colour: `ground` itself still says yard there.
   for (const ring of far('MEADOWS')) {
     const xz = ring.flat(), { minx, minz, maxx, maxz } = ringBounds(xz), inside = ringTester(xz), at = (v, from) => Math.floor((v - from) / pixel);
-    for (let r = at(minz, z0); r <= at(maxz, z0); r++) for (let c = at(minx, x0), i = r * width + c; c <= at(maxx, x0); c++, i++) {
-      if ((ground[i] & 7) === YARD && inside(x0 + (c + 0.5) * pixel, z0 + (r + 0.5) * pixel)) out[i] = table[(ground[i] & ~7) | MEADOW];
+    for (let r = at(minz, z0); r <= at(maxz, z0); r++) {
+      for (let c = at(minx, x0); c <= at(maxx, x0); c++) {
+        const i = r * width + c;
+        if ((ground[i] & 7) === YARD && inside(x0 + (c + 0.5) * pixel, z0 + (r + 0.5) * pixel)) out[i] = table[(ground[i] & ~7) | MEADOW];
+      }
     }
   }
   // The river, the lakes and the ponds have water of their own (ringGeometry, waterGeometry). Its blue came over the banks: let the colour of the land reach into it, three pixels far.
@@ -1027,6 +1031,6 @@ function within(name) {
   return (x, z) => grid.at(x, z).some((inside) => inside(x, z));
 }
 const PATHLESS = within('PATHLESS'), WALKLESS = within('WALKLESS'), BEDLESS = within('BEDLESS');
-/** Where no path of this kind is drawn, as a function of x and z; undefined for streets and hedges. */
+/** Where no path or bed of this kind is drawn, as a function of x and z; undefined for streets and hedges. */
 const unwalked = (kind) => (kind === PATH ? PATHLESS : kind === ASPHALT_PATH ? WALKLESS : kind === BED ? BEDLESS : undefined);
 const PLACED_HEDGES = far('HEDGES'), FELLED = new Set(far('FELLED').map(String));
