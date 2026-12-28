@@ -310,6 +310,16 @@ check(floors === '5.2 5.4 0.1 7.0  3.0 5.4 2.7 ', `on a hillside 2.1 m of a hous
 const knoll = [onSlope('retail', 55, { r: [[0, 0, 100, 0, 100, 900, 0, 900]] })];
 clearTheSlope(knoll, (x, z) => 4 - Math.abs(z + 45) / 10);
 check(Math.abs(knoll[0].floor + 0.3) < 0.05, `a knoll halfway along a wall of a large hall counts as well, not only its corners: ${knoll[0].floor.toFixed(2)}`);
+// What stands on the ground, drawn on a level one: the board fences, some given across instead of along
+const solid = [], mesh = laid.standing({ THREE, terrain: { drawnAt: () => 0 }, addCollider: (ring) => solid.push(ring) }, new THREE.MeshBasicMaterial());
+const fences = far('BLOCKS').filter(([, , long, wide, tall, , colour, lift]) => lift === undefined && laid.isFence(long, wide, tall, colour));
+const solidAt = byPlace(solid, box), open = fences.filter(([x, z]) => !solidAt(x, z).some((ring) => pointInRing(x, z, ring)));
+check(fences.length > 1700 && !open.length, `nobody rides through one of the ${fences.length} fences between gardens${open.map(([x, z]) => ` ${x},${z}`)}`);
+const legs = far('BLOCKS').filter(([, , long, wide, tall, , , lift]) => lift === undefined && long < 0.3 && wide >= 0.3 && wide < 1 && tall > 0.5), legWalls = legs.filter(([x, z]) => solidAt(x, z).some((ring) => pointInRing(x, z, ring)));
+check(legs.length > 20 && !legWalls.length, `none of the ${legs.length} legs of tables stops the camera like a wall${legWalls.map(([x, z]) => ` ${x},${z}`)}`);
+const { position, normal, grain: boards } = mesh.geometry.attributes, up = Array.from({ length: position.count / 3 }, (_, i) => 3 * i).filter((i) => Math.floor(boards.getZ(i)) === 2 && Math.abs(normal.getY(i)) < 0.1 && Math.max(...[0, 1, 2].map((k) => position.getY(i + k))) - Math.min(...[0, 1, 2].map((k) => position.getY(i + k))) > 1);
+const lyingBoards = up.filter((i) => [0, 1, 2].some((k) => Math.abs(Math.abs(boards.getY(i + k) - boards.getY(i + (k + 1) % 3)) - Math.abs(position.getY(i + k) - position.getY(i + (k + 1) % 3))) > 0.01));
+check(up.length === 8 * fences.length && !lyingBoards.length, `and the boards on all their ${up.length / 2} sides stand upright`);
 const lying = (name) => far(name).map(([x, z, long, wide, , turned]) => [x, z, long, wide, turned]);
 const inHouses = (stacks, least) => stacks.filter(([x, z, long, wide, turned]) => {
   const a = (turned * Math.PI) / 180, [u, v] = [Math.cos(a), -Math.sin(a)];
