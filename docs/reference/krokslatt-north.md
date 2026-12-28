@@ -127,7 +127,7 @@ The northern slope on the western half of (1818, 2186) looks brown in the photo 
 | Canopy (1485, 1896) | open pale roof along the brick slab, 3.5 m high; the game had a closed box of 9 m |
 
 **Heights.** The city's map gives eaves above the sea; y = 0 in the game is 2 m above it (`QUAY` in `pipeline/build_terrain.py`), and a house on a slope starts above its lowest corner (`up` in `extrude.js`). Some of
-our heights forgot one of the two. On 28 December all houses here were compared with the map: 40 were wrong by 1 to 5 m and are right now to about half a metre. Still too high: the car park (1478, 1617), whose decks climb, by up to 4 m.
+our heights forgot one of the two. On 28 December all houses here were compared with the map: 45 outside these two blocks were wrong by 1 to 5 m; those are within half a metre now, and a few others we left are 1 m too high. Still too high: the car park (1478, 1617), whose decks climb, by up to 4 m.
 
 **Guessed** at the corners of the two blocks: the colours, by eye, and the exact places of dormers, chimneys and panes, read off a photo that leans.
 
