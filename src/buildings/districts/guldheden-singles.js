@@ -46,7 +46,7 @@ export const LOOKS = {
   gsWhite: flat(WHITE, '#e2e4e2', '#e2e4e2'),
   gsWhiteRed: flat('#b5615a', '#e6e7e5', '#e6e7e5'),
   // Mossebergsskolan: long low wings round a yard, each under a lopsided roof of dark sheet; red brick (the city museum's book, and its south walls in the photo of 2017).
-  gsSchool: metal({ style: LAMELLA, roof: 'hipped', wings: 1, pitch: 0.22, brick: 1, plain: 1, sober: 2 }, '#98604f', '#59615f'),
+  gsSchool: metal({ style: LAMELLA, roof: 'hipped', wings: 1, pitch: 0.22, brick: 1, plain: 1, sober: 2 }, '#98604f', '#596161'),
   // The round tower of homes, white with rows of small windows, and round its western half a lower shell in pale blue-grey sheet and glass (2021, 2025).
   gsRound: flat('#e2e4e4', '#474c50', '#e2e4e4', { board: 0.6, sober: 0 }),
   gsShell: { style: MODERN, walls: ['#a3b1b8'], seed: 80, roof: 'flat', deck: ['#7d888f'], cap: '#dfe2e2', board: 0.4 },
