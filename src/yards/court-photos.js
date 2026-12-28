@@ -11,6 +11,7 @@ const KNOWN = {
   '#7d6e5c': GRASS, // the dead grass of the empty lot at Skälltorp
   '#857b5e': GRASS, '#6d6c49': GRASS, // dry and greener grass on the building ground at Kviberg
   '#a08c84': GRIT, '#bb9779': GRIT, '#a89d8a': GRIT, '#6b6154': SOIL, // Backa: the red pitch, sand in a playground, the haul road and the dug ground on the quay
+  '#a0a19e': GRIT, '#8ba077': GRASS, // crushed rock by the harbour, the greens of the driving range at Sörred
   '#9b8f83': GRIT, '#807c75': GRIT, '#7f7a70': GRIT, // the riding ground at Helenedal: sand, the yard round the stables, the pens
   '#6e6e70': GRIT, // grey gravel under the boats at Långedrag and the cars at Käringberget
   '#87726b': SLABS, // the reddish court at Robertshöjd
