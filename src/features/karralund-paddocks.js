@@ -1,13 +1,13 @@
-// What stands on the sand of Kärralund's riding school: fences of three rails and jumps. Places: yards/karralund-paddocks.js; the sand itself is drawn by pitches.js. The same fences beyond the map, at Helenedal: yards/riding-pens.js.
+// What stands on the sand of Kärralund's riding school: fences of three rails and jumps; and the horses' yard in the wood, with small roofs over hay. Places: yards/karralund-paddocks.js; the sand itself is drawn by pitches.js. The same fences beyond the map, at Helenedal: yards/riding-pens.js.
 import { BoxGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { FENCES, JUMPS } from '../yards/karralund-paddocks.js';
+import { FENCES, JUMPS, SHELTERS } from '../yards/karralund-paddocks.js';
 import { RIDING_FENCES } from '../yards/riding-ground.js';
 import { HELENEDAL_FENCES } from '../yards/riding-pens.js';
 import { slim } from '../yards/slim.js';
 
 const PIECE = 2.4, HIGH = 1.3, RAILS = [0.45, 0.85, 1.24]; // m: from post to post, a post, the middles of the rails
-const WOOD = '#8b8377', TOP = '#d8d5ca', STRIPES = ['#e8e6df', '#a5433a'];
+const WOOD = '#8b8377', TOP = '#d8d5ca', SHEET = '#dfe3e4', HAY = '#a8965c', STRIPES = ['#e8e6df', '#a5433a'];
 const JUMP = [3.8, 0.7]; // m: how long, how high
 
 export default {
@@ -56,6 +56,16 @@ export default {
       }
     }));
     scene.add(place('paddocks', () => FENCES.paddocks.forEach((line) => fence(line))));
+    scene.add(place('yard', () => {
+      FENCES.yard.forEach((line) => fence(line));
+      for (const [x, z, long, deep] of SHELTERS) {
+        const y = ctx.heightAt(x, z);
+        for (const i of [-1, 1]) for (const k of [-1, 1]) add(0.09, 2.2, 0.09, WOOD, x + i * (long / 2 - 0.2), y + 0.9, z + k * (deep / 2 - 0.2), 0);
+        add(long, 0.08, deep, SHEET, x, y + 2.02, z, 0);
+        add(long - 0.6, 0.8, deep - 0.6, HAY, x, y + 0.35, z, 0);
+        solid.push({ x, z, rot: Math.PI / 2, len: long });
+      }
+    }));
     scene.add(place('skatas', () => RIDING_FENCES.forEach((line) => fence(line)))); // the riding ground in the wood by Skatås
     const stop = () => ctx.posts.push({ kind: 'fence', items: solid, parts: ({ len }) => { const a = Math.max(0, len / 2 - 0.1); return [[0, -a, 0, a, 0.05]]; } });
     stop();

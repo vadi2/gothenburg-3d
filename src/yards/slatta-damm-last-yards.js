@@ -1,9 +1,11 @@
-// Two yards of asphalt with vans in rows (T73): beside the workshop by the main road at -1350,-2270 in Slätta Damm, and behind the long house at -3818,-2575. Off the city's aerial photo of 2025, to about half a metre. Metres, x east and z south.
+// Yards of asphalt with vans or cars in rows (T73): beside the workshop by the main road at -1350,-2270 in Slätta Damm, behind the long house at -3818,-2575, and by the workshop and the shops at -2800,-2600. Off the city's aerial photo of 2025, to about half a metre. Metres, x east and z south.
 
 /** Yards in which features/terrain-yards.js invents nothing and traffic/parked.js draws no bays of its own; the bays with lines at the second yard are in bays.json. */
 export const WORKS = [
   [-1383, -2257, -1382, -2278, -1371, -2281, -1357, -2288, -1337, -2290, -1336.6, -2284.9, -1339.6, -2254],
   [-3833, -2549, -3829, -2606, -3795, -2606, -3795, -2576, -3803, -2570, -3803, -2549],
+  [-2789, -2638.8, -2768.3, -2657.3, -2747.2, -2646.5, -2753, -2638, -2770.5, -2618, -2776, -2614.2, -2787.5, -2624.5],
+  [-2831, -2605.5, -2821, -2590.4, -2793.2, -2562.8, -2804, -2551, -2815.5, -2538.3, -2829, -2551, -2856, -2578, -2857, -2582, -2832, -2606],
 ];
 
 /** Planks by the long house. */
@@ -21,11 +23,14 @@ export const VANS = [
   ...row(177, 5.6, 2.5)([-1342, -2275.5], [-1341.8, -2263.2]),
 ];
 
-/** The cars between them and in the lot west of them, those before the new house, and two by the long one. */
+/** The cars between them and in the lot west of them, those before the new house, two by the long one, and those without lines by the workshop and the shops. */
 export const CARS = [
   ...row(177, 4.9, 2.4)([-1361, -2270], [-1341.3, -2280.5], [-1341.4, -2272.9], [-1341.4, -2270.5], [-1341.4, -2268.1], [-1341.6, -2265.7]),
   ...row(87, 4.9, 2.4)([-1340.3, -2257.6]),
   ...row(175, 4.8, 2.4)([-1378.9, -2275.7], [-1378.9, -2273], [-1379.4, -2265.1], [-1379.4, -2262.3], [-1379.8, -2259.6], [-1368.7, -2272.4], [-1368.2, -2263.5], [-1368.2, -2261]),
   ...row(90, 4.9, 2.4)([-1328.9, -2260.8], [-1326.4, -2260.8]),
   ...row(177, 4.9, 2.4)([-3818.3, -2596.4], [-3829.6, -2556.3], [-3829.8, -2553.7]),
+  ...row(127, 4.6, 2.2)([-2767.2, -2656.5], [-2769, -2654.2], [-2771, -2652], [-2775.6, -2649], [-2777.4, -2646.7], [-2779.2, -2644.8], [-2760.3, -2645], [-2762.2, -2643], [-2766.8, -2638.2], [-2773.2, -2632.3], [-2753.5, -2643.3], [-2757, -2639.3], [-2772.6, -2623.8]),
+  ...row(127, 4.6, 2.2)([-2820.8, -2551.2], [-2817.9, -2554.7]), ...row(131, 4.6, 2.2)([-2812, -2571]), ...row(42, 4.6, 2.2)([-2825, -2557.3]),
+  ...row(128, 4.6, 2.2)([-2862.5, -2744.8], [-2864.5, -2743.2], [-2867, -2741.1], [-2869, -2739.5], [-2871, -2737], [-2873.9, -2733.9], [-2878.4, -2731.1], [-2878.5, -2746.8], [-2883.4, -2742]),
 ];
