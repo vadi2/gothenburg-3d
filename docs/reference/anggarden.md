@@ -109,10 +109,10 @@ and the main building at the southern end (-1623,3379) with the hall behind it (
 The railings are in `pipeline/plot_edges.py` (the box `IRON`), the walks in `pipeline/guldheden_yards.py`.
 
 The low terraces round the track are in `slottsskogsvallen-terraces.js`, modelled with the pavilions and the main building.
-- **Measured** (base map and laser scan, m above the sea; the track lies at 18.6): round the northern bend steps from 18.9 to a walk at 20.3, its wall, whose top is at 20.6 in the west and 20.9 in the east, over ground at 19; two pairs of gate houses (21.4 and 21.75)
+- **Measured** (base map and laser scan, m above the sea; the track lies at 18.6): round the northern bend steps from 19.0 to a walk at 20.3 in the west and 20.4 in the east, its wall, whose top is at 20.6 in the west and 20.9 in the east, over ground at 19; two pairs of gate houses (21.4 and 21.75)
   with a stair between each; on the eastern side steps up to 20, at both ends of the main building up to 20.45.
 - **Read off the photo from the air** (2025): pale steps, a pinkish walk, grey tops of the walls, eight white flagpoles before them, 11 m high by their shadows; the main building's roof with its white rims, higher parts at both ends and chimneys; dark steps, grey benches and pale stairs before the wooden stand.
-- **Guess:** how many steps, the walls of the gate houses, the posts of the roof over the loading platform.
+- **Guess:** how many steps, how high the railing on the wall is, the walls of the gate houses, the posts of the roof over the loading platform.
 - **Different on purpose:** the game's ground lies up to 1.4 m higher than the real one in the south and 0.5 m in the west. The lowest rows would lie under the lawn, so they rise less there, and the south-western corner stands 0.6 m higher.
 
 ## Villas west and south of the rows

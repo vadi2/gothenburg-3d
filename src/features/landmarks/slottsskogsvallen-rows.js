@@ -1,7 +1,9 @@
 // What the stands and terraces of Slottsskogsvallen share: their own frame, and rows of steps and benches along a bent line.
 import { paint } from '../../core/landmark-kit.js';
 
-const UP = [0, 1, 0], DOWN = [0, -1, 0], CONCRETE = paint('#a19f98', 'step'), SHADE = paint('#4b4843', 0), RAIL = paint('#8d9294', 0);
+const UP = [0, 1, 0], DOWN = [0, -1, 0];
+const CONCRETE = paint('#a19f98', 'step'), SHADE = paint('#4b4843', 0);
+export const RAIL = paint('#8d9294', 0);
 
 /** World metres, x east and z south, in the frame of the house at `o`; heights below are metres above the sea, and `y` turns them into its own. */
 export const frame = (o, foot) => ({ origin: o, foot, local: (ring) => ring.map(([x, z]) => [x - o[0], z - o[1]]), y: (sea) => sea - foot });
@@ -33,22 +35,19 @@ export function along(f, a, b) {
     f.quad(hex, P(i, d0, y0), P(i, d1, y0), P(i, d1, y1), P(i, d0, y1), [x0 - x1, 0, z0 - z1]);
   };
   /** Steps of `rise` down from `y` at d0, each `tread` deep, with a bench on each but in the `gaps` for the stairways, and where the ground of `lawn`, the site, lies over the step. */
-  const rows = ({ n, d0, y, rise, tread, i0, i1, foot, hex, bench, back = 0, step = 1, gaps = [], lawn = null }) => {
+  const rows = ({ n, d0, y, rise, tread, i0, i1, foot, hex, bench, back = 0, gaps = [], lawn = null }) => {
     const fine = f.fine ?? f;
     for (let r = 0; r < n; r++) {
       const d = d0 + r * tread, h = y - r * rise;
-      strip(hex, d, h, d + tread, h, 1, i0, i1, step); strip(hex, d + tread, r === n - 1 ? foot : h - rise, d + tread, h, 0, i0, i1, step);
-      const cuts = [i0, ...gaps.flat(), i1], parts = [];
-      for (let c = 0; c < cuts.length; c += 2) {
-        if (!lawn) { parts.push([cuts[c], cuts[c + 1]]); continue; }
-        for (let i = cuts[c]; i < cuts[c + 1] - 1e-6; i += 0.25) parts.push([i, Math.min(i + 0.25, cuts[c + 1])]);
-      }
+      strip(hex, d, h, d + tread, h, 1, i0, i1); strip(hex, d + tread, r === n - 1 ? foot : h - rise, d + tread, h, 0, i0, i1);
+      const cuts = [i0, ...gaps.flat(), i1], parts = [], piece = lawn ? 0.25 : Infinity; // short pieces where the lawn may cover some of them
+      for (let c = 0; c < cuts.length; c += 2) for (let i = cuts[c]; i < cuts[c + 1] - 1e-6; i += piece) parts.push([i, Math.min(i + piece, cuts[c + 1])]);
       for (const [from, to] of parts) {
         const s = d + 0.12, e = s + 0.34;
-        if (to <= from || lawn && lawn.ground(...at((from + to) / 2, s)) > h + 0.05) continue;
-        strip(bench, s, h + 0.44, e, h + 0.44, 1, from, to, step); strip(bench, e, h + 0.34, e, h + 0.44, 0, from, to, step, fine);
-        strip(SHADE, s + 0.14, h, s + 0.14, h + 0.36, 0, from, to, step, fine); // the shade below it
-        if (back) { strip(bench, s, h + 0.44, s, h + 0.44 + back, 0, from, to, step, fine); strip(bench, s - 0.03, h + 0.44, s - 0.03, h + 0.44 + back, -1, from, to, step, fine); }
+        if (lawn && lawn.ground(...at((from + to) / 2, s)) > h + 0.05) continue;
+        strip(bench, s, h + 0.44, e, h + 0.44, 1, from, to); strip(bench, e, h + 0.34, e, h + 0.44, 0, from, to, 1, fine);
+        strip(SHADE, s + 0.14, h, s + 0.14, h + 0.36, 0, from, to, 1, fine); // the shade below it
+        if (back) { strip(bench, s, h + 0.44, s, h + 0.44 + back, 0, from, to, 1, fine); strip(bench, s - 0.03, h + 0.44, s - 0.03, h + 0.44 + back, -1, from, to, 1, fine); }
       }
     }
     // Closed at both ends.
