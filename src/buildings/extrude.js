@@ -374,7 +374,7 @@ export const extruder = {
           const mute = look?.blind === 'boards' ? WOOD : LAMELLA; // what it is made of
           const plain = blind && given; // a door in it stands in a wall of one floor, so that no window comes over it
           const wall = { ax, ay, dx, dy, L, bays: plain ? baysOf(L, BAY[LAMELLA]) : bays, reach: office && !blind ? (span - 1) / 2 : 0, base, eaves, fh: eaves / floors, floors: plain ? 1 : floors, near: b.doors ? undefined : PATH_NEAR, heightAt: ctx.heightAt, clear: (at) => clearIn(r)(i, at, plain ? baysOf(L, BAY[LAMELLA]) : bays),
-            exact: !!b.doors && !gates.length && yields(style, look) };
+            exact: !!(b.doors || b.exactDoors) && !gates.length && yields(style, look) };
           const mapped = given && wall.bays && !fire ? doorsOnWall(given, wall).filter((o) => !gates.some((q) => o.s1 > q[0] && o.s0 < q[1])) : NO_GATES;
           const { place, bay: inBays } = mapped.length ? bayWarp(mapped) : EVEN;
           if (given && bays && !fire && !blind && !gates.length) blanks = sunkBays(wall, place);
