@@ -25,14 +25,6 @@ const TILE_RED = '#9c5a3f';
 
 // The middle of the house (x, z), then its list.
 export const TOPS = [
-  // Landala torg, the northern roof: a shaft with a long machine by the seam between the two.
-  [218.5, 1557.3, [sheet(DARK, 6.5, 2.4, 215.8, 1568), machine(5.6, 1.5, 1.6, 217, 1570.2), machine(2.2, 1.4, 1.3, 210.8, 1572.6)]],
-  // The southern one: a lower roof with two fans, a dark step before it, a row of small machines along the seam.
-  [246, 1567, [
-    sheet('#77706d', 13, 2, 245.4, 1558.6), sheet(DARK, 15, 0.9, 246.2, 1561), sheet('#77655f', 17, 3.8, 247.4, 1563.9), sheet('#77655f', 17, 3.4, 249.5, 1567),
-    machine(1.7, 1.4, 1.6, 251.4, 1562.8, 247, 1568.6), machine(1, 1.1, 1.1, 227.2, 1567.2, 228.5, 1566.4, 229.8, 1565.5, 231.1, 1564.7, 232.4, 1563.8),
-    sheet('#c4c5bf', 16, 0.35, 226, 1572.4), sheet('#8a948c', 2.2, 2.2, 221, 1589.6),
-  ]],
   // The northern end of the block by the pond: five red dormers in a row to the north, two pointed ones to the street, a broad one to the yard. The row stands closer than in the photo: here a hip begins at 303.7.
   [294, 1996, [
     { kind: 'box', col: '#94473f', w: 1.5, d: 2.2, at: [289.7, 1988.4, 292.8, 1988.4, 295.9, 1988.4, 299, 1988.4, 302.1, 1988.4] },
