@@ -221,7 +221,7 @@ export default {
       if (stop && stopD - step < 0.4) {
         t.state = 'dwell'; t.speed = 0; t.lastStop = stop.group;
         const gap = gapAhead(t);
-        t.dwell = 8 + 9 * rand() ** (gap < EVEN ? 0.5 : gap > 2 - EVEN ? 2 : 1);
+        t.dwell = 8 + 9 * rand() ** (gap < EVEN ? 0.5 : gap > 2 - EVEN ? 2 : 1) + Math.max(0, Math.min(8, (EVEN - gap) * 25)); // much too near: up to 8 s more
       }
       // Safety net: a tram that got gridlocked out of sight starts over elsewhere on its line.
       t.stuck = t.speed < 0.05 && t.state === 'run' ? t.stuck + dt : 0;
