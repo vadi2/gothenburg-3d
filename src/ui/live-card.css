@@ -1,6 +1,6 @@
 /* The live card: a line of words beside the credits, or a plain dark panel above them. */
 #live-card { position: fixed; right: var(--hud-gap); bottom: 76px; z-index: 5; color: var(--hud-ink); font: 14px/1.35 var(--type); }
-#live-card:not(.open) { right: calc(var(--hud-gap) + 104px); bottom: 41px; } /* one line with the credits */
+#live-card:not(.open) { right: calc(var(--hud-gap) + 172px); bottom: 41px; } /* one line with the credits */
 #live-card[hidden], #live-card.open .badge, #live-card:not(.open) .card, html.live-card #updates-link { display: none; }
 #live-card .card { background: var(--hud-bg); }
 #live-card button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
