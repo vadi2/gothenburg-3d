@@ -31,7 +31,7 @@ Each was one flat roof in the game, for the map has one outline for each. `pipel
   The three wings have orange sheet, one ridge that turns two corners; the roof behind the court is nearly white, the hall grey with three low folds and rooflights, its south-eastern annex white. The letters painted on the hall are left out.
 - **A guess:** how high the plant is, all walls but the pale blue of the tall part's northern front, and every window and gate.
 
-## Seen from straight above: yards, courts and roofs (61-47)
+## Seen from straight above: yards, courts and roofs (61-27)
 
 Eleven places that were missing or wrong in the game, all read off the city's aerial photo of 2025 (CC0) to about a metre.
 
