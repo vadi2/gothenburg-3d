@@ -426,6 +426,7 @@ import * as fiskeback from './fiskeback.js';
 // T70
 import * as hallstenshagen from './hallstenshagen.js';
 import * as gardenHuts from './garden-huts.js';
+import * as outbuildingRoofs from './outbuilding-roofs.js';
 // T71
 // T72
 // T73
@@ -655,6 +656,7 @@ const DISTRICTS = [
   stensjonFar, // before easternEstates, as kviberg
   easternEstates, // beyond the map, in a list of their own
   gardenHuts, // after all that give one of them a look: only door and roof
+  outbuildingRoofs, // likewise: only roofs, and the look of nine wide garages
   robertshojdTiles, // after easternEstates, whose colours it replaces
   harlanda, harlandaAnnexes,
   kalltorp,
