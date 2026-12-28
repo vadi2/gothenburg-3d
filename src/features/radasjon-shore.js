@@ -9,7 +9,7 @@ import { model } from './street-models.js';
 const LIFT = 0.12;                    // m that the water is drawn above the ground (yards/far-parks.js)
 const LAKE = [5400, 4800];             // a place far from the banks, where the lake is level
 const OVER = 0.45, RAFT = 0.3;        // m, a deck and a raft above the water
-const WALK = 1.8, CROSSING = 2.2;     // m wide: the boardwalk, the bridge
+const WALK = 2.5, CROSSING = 2.2;     // m wide: the boardwalk, the bridge
 const RISE = 0.7;                     // m, how much higher the bridge is in its middle than a line between its ends
 const PIECE = 2;                      // m
 const PLANK = 0.3, THICK = 0.06;      // m
@@ -23,13 +23,20 @@ export default {
     if (!ctx.outskirtsBuilding) return; // no ground there
     const runs = [...DECKS.flatMap(([x0, z0, x1, z1, wide]) => stretches([[x0, z0], [x1, z1]], wide)), ...stretches(BOARDWALK, WALK), ...stretches(BRIDGE, CROSSING, true)];
     for (const r of runs) {
-      Object.assign(r, { long: Math.hypot(r.x1 - r.x0, r.z1 - r.z0), y0: null, y1: null });
-      Object.assign(r, { ux: (r.x1 - r.x0) / r.long, uz: (r.z1 - r.z0) / r.long });
-      const m = r.wide / 2 + 0.3, box = { minx: Math.min(r.x0, r.x1) - m, maxx: Math.max(r.x0, r.x1) + m, minz: Math.min(r.z0, r.z1) - m, maxz: Math.max(r.z0, r.z1) + m };
-      ctx.raiseGround((x, z, below) => (r.y0 === null || !onRun(r, x, z) ? below : Math.max(below, heightOn(r, x, z))), box);
+      const long = Math.hypot(r.x1 - r.x0, r.z1 - r.z0), m = r.wide / 2 + 0.4;
+      Object.assign(r, { long, ux: (r.x1 - r.x0) / long, uz: (r.z1 - r.z0) / long, y0: null, y1: null });
+      r.box = { minx: Math.min(r.x0, r.x1) - m, maxx: Math.max(r.x0, r.x1) + m, minz: Math.min(r.z0, r.z1) - m, maxz: Math.max(r.z0, r.z1) + m };
     }
-    const area = runs.reduce((a, r) => [Math.min(a[0], r.x0, r.x1), Math.min(a[1], r.z0, r.z1), Math.max(a[2], r.x0, r.x1), Math.max(a[3], r.z0, r.z1)], [Infinity, Infinity, -Infinity, -Infinity]);
-    ctx.addPassRule((x, z, c) => c.kind === 'water' && x > area[0] && z > area[1] && x < area[2] && z < area[3] && runs.some((r) => onRun(r, x, z)));
+    /** The top of the highest deck over x, z; undefined where there is none, or none yet. */
+    const topAt = (x, z) => {
+      let top;
+      for (const r of runs) if (r.y0 !== null && inBox(r.box, x, z) && onRun(r, x, z)) top = Math.max(top ?? -Infinity, heightOn(r, x, z));
+      return top;
+    };
+    // Not the higher of both: beside the drawn ground, on which the decks lie, ctx.heightAt is up to 1 m too high here.
+    for (const { box } of runs) ctx.raiseGround((x, z, below) => topAt(x, z) ?? below, box);
+    const area = runs.reduce((a, { box: b }) => ({ minx: Math.min(a.minx, b.minx), maxx: Math.max(a.maxx, b.maxx), minz: Math.min(a.minz, b.minz), maxz: Math.max(a.maxz, b.maxz) }), runs[0].box);
+    ctx.addPassRule((x, z, c) => c.kind === 'water' && inBox(area, x, z) && topAt(x, z) !== undefined);
     const boards = boardLook(ctx, new ctx.THREE.MeshLambertMaterial({ vertexColors: true }));
     ctx.later('radasjon-shore', async ({ add, until }) => {
       await until(() => !ctx.outskirtsBuilding);
@@ -66,11 +73,12 @@ function stretches(line, wide, bridge = false) {
   return out;
 }
 
+const inBox = (b, x, z) => x > b.minx && x < b.maxx && z > b.minz && z < b.maxz;
 const along = (r, x, z) => (x - r.x0) * r.ux + (z - r.z0) * r.uz;
 const heightOn = (r, x, z) => r.y0 + (r.y1 - r.y0) * Math.max(0, Math.min(1, along(r, x, z) / r.long));
 /** Over this deck, or in the gap at its bend. */
 function onRun(r, x, z) {
-  const t = along(r, x, z), room = r.bends ? 0.4 : 0.01;
+  const t = along(r, x, z), room = r.bends ? 0.4 : 0.05;
   return t > -room && t < r.long + room && Math.abs((z - r.z0) * r.ux - (x - r.x0) * r.uz) < r.wide / 2;
 }
 
@@ -124,7 +132,7 @@ function drawDecks(THREE, runs, water) {
 const HULL = [[-2, 0.52, 0.4, 0.06], [-1.95, 0.56, 0.4, 0.02], [-1.2, 0.72, 0.38, -0.1], [-0.2, 0.8, 0.38, -0.14], [0.8, 0.68, 0.43, -0.12], [1.5, 0.4, 0.51, -0.04], [2, 0.03, 0.6, 0.2]]; // [z, half width, gunwale, keel]
 const RIBS = 8;
 
-/** A rowing boat of 4 m, its waterline at 0: a round hull, seen from inside and outside, a flat stern and three seats. */
+/** A rowing boat of 4 m, its waterline at 0: a round hull, seen from inside and outside, a flat stern, floorboards and three seats. */
 function rowingBoat(THREE) {
   const pos = [], index = [], row = RIBS + 1;
   for (const [z, w, top, keel] of HULL) for (let i = 0; i < row; i++) {
@@ -143,6 +151,7 @@ function rowingBoat(THREE) {
   one.setAttribute('color', new THREE.BufferAttribute(new Float32Array(3 * n).fill(1), 3));
   one.setAttribute('aTint', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1));
   for (const [z, w] of [[-1.7, 1], [-0.5, 1.4], [0.7, 1.24]]) k.box(w, 0.04, 0.24, 0, 0.22, z, '#9c8a6c');
+  for (const [z, long, w] of [[-0.55, 2.3, 1.04], [0.9, 0.6, 0.76]]) k.box(w, 0.03, long, 0, 0.03, z, '#8a7a60'); // floorboards
   return mergeGeometries([one, k.done()]);
 }
 

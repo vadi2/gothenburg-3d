@@ -18,6 +18,12 @@ boats.forEach((a, i) => {
   for (const d of decks) if (shared(a, d) > TIGHT) faults.push(`the boat at ${a.x},${a.z} lies ${shared(a, d).toFixed(2)} m in the jetty at ${d.x.toFixed(1)},${d.z.toFixed(1)}`);
 });
 
+// The jetties hang together as in the photo: this many groups, each of which begins on the bank.
+const BANKS = 8, group = decks.map((_, i) => i), root = (i) => (group[i] === i ? i : root(group[i]));
+decks.forEach((a, i) => decks.slice(0, i).forEach((b, j) => { if (shared(a, b) > 0) group[root(i)] = root(j); }));
+const groups = new Set(decks.map((_, i) => root(i)));
+if (groups.size !== BANKS) faults.push(`${groups.size} groups of jetties, not ${BANKS}: they begin at ${[...groups].map((i) => DECKS[i].slice(0, 2)).join(' ')}`);
+
 /** From a point to the edge of a ring, 0 inside. */
 function away([x, z], ring) {
   let inside = false, least = Infinity;
