@@ -8,13 +8,23 @@
 // middle rise. No names or logos: the sign only says HOTEL.
 // Local frame: metres from (1604, 1716), x east, z south.
 import { paint } from '../../core/landmark-kit.js';
+<<<<<<< HEAD
 import { edges, inset, lid, LIT, wall } from './facade.js';
 import { forecourt, SOLIDS, YOUNG } from './liseberg-forecourt.js';
+=======
+import { hash01 } from '../../core/geo.js';
+import { edges, lid, LIT, wall } from './facade.js';
+import { body, leaves, shrub } from './planters.js';
+>>>>>>> origin/main
 
 const TAN = paint('#c2ae94', 'brick'), GREY = paint('#a09a92', 'brick'), ARCH = paint('#cbbba2', 0), STRING = paint('#5f574f', 0), PALE = paint('#cdc8ba', 0), CORNICE = paint('#a89c8a', 0);
 const ROUGH = paint('#a3a5a7', 'granite'), SMOOTH = paint('#b9bbbc', 0), LEDGE = paint('#94928e', 0), BLIND = paint('#b1a593', 0), SASH = paint('#6f726c', 0), BLACK = paint('#1f2224', 0), IRON = paint('#85888a', 0);
 const OLIVE = paint('#a9a78c', 'ochre'), LISENE = paint('#cbc8b2', 'ochre'), PINK = paint('#cfc3b9', 'ochre'), WHITE = paint('#cfccc5', 'ochre'), MANSARD = paint('#3a5850', 'copper'), PINE = paint('#2c4038', 0), WINE = paint('#6e3436', 0);
+<<<<<<< HEAD
 const RUST = paint('#8a5f4b', 'ochre'), SEAM = paint('#67402f', 0), ORANGE = paint('#b08a74', 'ochre'), BASE = paint('#a08f86', 'brick'), CONCRETE = paint('#a7a6a0', 0), ZINC = paint('#8d9399', 'copper'), FLAT = paint('#6c6f70', 0), SHEET = paint('#9ba19e', 'copper'), TILE = paint('#8d5b55', 'copper'), SEDUM = paint('#76704a', 0), BROWN = paint('#665348', 0), DECK = paint('#b9b0a4', 0), PATH = paint('#a08b80', 0), GOLD = paint('#dcb75c', 0), OAK = paint('#6d4634', 'wood'), RED = paint('#b03a3a', 0), LEAF = paint('#56663f', 0);
+=======
+const RUST = paint('#8a5f4b', 'ochre'), SEAM = paint('#67402f', 0), ORANGE = paint('#b08a74', 'ochre'), BASE = paint('#a08f86', 'brick'), CONCRETE = paint('#a7a6a0', 0), ZINC = paint('#8d9399', 'copper'), FLAT = paint('#6c6f70', 0), SHEET = paint('#9ba19e', 'copper'), TILE = paint('#8d5b55', 'copper'), SEDUM = paint('#76704a', 0), BROWN = paint('#665348', 0), DECK = paint('#b9b0a4', 0), PATH = paint('#a08b80', 0), GOLD = paint('#dcb75c', 0), OAK = paint('#6d4634', 'wood'), RED = paint('#b03a3a', 0), LEAF = paint('#56663f', 0), EARTH = paint('#5d5347', 0), KERB = paint('#a09f9b', 0), STONE = paint('#93897f', 0);
+>>>>>>> origin/main
 
 const O = [1604, 1716], OUT = [[1614.8, 1732.9], [1628, 1750.7], [1614.7, 1760.4], [1601, 1743.3], [1586.6, 1763], [1571.2, 1751.8], [1580.2, 1739.5], [1577.2, 1730.1], [1563, 1725.4], [1568.9, 1707.5], [1584.8, 1712.5], [1591.6, 1707.7],
   [1591.9, 1664.4], [1609.9, 1664.8], [1610, 1686], [1615.4, 1686.1], [1615.4, 1691.8], [1619.9, 1690.6], [1626.1, 1710.1], [1652.9, 1701.6], [1658.4, 1718.9]].map(([x, z]) => [x - O[0], z - O[1]]);
@@ -221,4 +231,8 @@ function hotel(p, f, drop, ground) {
 const door = edges(OUT)[6], TUBS = [-2.35, 2.35].map((t) => on(door, door.len / 2 + t, 0.75)), FLAGS = [-4.6, 4.6].map((t) => on(door, door.len / 2 + t, 3.6));
 const square = ([x, z], r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]];
 
+<<<<<<< HEAD
 export default [{ name: 'Park hotel', at: [1604, 1720], origin: O, heading: 0, door: on(door, door.len / 2, 1), build: hotel, fine: true, trees: YOUNG, solids: [...SOLIDS, ...TUBS.map((c) => square(c, 0.45)), ...FLAGS.map((c) => square(c, 0.1)), PAVILION, ...POSTS.map((c) => square(c, 0.22))], roofs: [{ ring: HALL, under: HALL_FLOOR, top: HALL_TOP }, { ring: CANOPY, under: -1.05, top: -0.8 }] }];
+=======
+export default [{ name: 'Park hotel', at: [1604, 1720], origin: O, heading: 0, door: on(door, door.len / 2, 1), build: hotel, fine: true, solids: [...BEDS.map(([e, a, b]) => [on(e, a, 2.3), on(e, b, 2.3), on(e, b, 4.6), on(e, a, 4.6)]), ...TUBS.map((c) => square(c, 0.45)), ...FLAGS.map((c) => square(c, 0.1)), PAVILION, ...POSTS.map((c) => square(c, 0.22))], roofs: [{ ring: HALL, under: HALL_FLOOR, top: HALL_TOP }, { ring: CANOPY, under: -1.05, top: -0.8 }] }];
+>>>>>>> origin/main

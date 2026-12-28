@@ -28,7 +28,7 @@ const BEDS = [
 ].map(([ring, up]) => [local(ring), up]);
 const CUBES = local([[1572.2, 1769.6], [1575.2, 1768.6], [1578.3, 1767.3]]); // planters of 1.3 m
 const ROUND = local([[1553.2, 1696.8], [1547, 1708.6]]), ROUND_R = 1.7;
-const TREES = local([[1553.2, 1696.8], [1547, 1708.6], [1565.6, 1751.6], [1568.8, 1746.8], [1568.2, 1766]]); // all but the first in the city's register too, but no tree of the register grows in what stands in the way
+const TREES = local([[1553.2, 1696.8], [1547, 1708.6], [1565.6, 1751.6], [1568.8, 1746.8], [1568.2, 1766]]); // all but the first are in the city's register too, but trees.js grows none of those inside something solid
 /** Rows of awnings along a wall: where it begins, the way it runs, how far off the middle of an awning stands, and where along it. */
 const ROWS = [
   { from: [1563, 1725.4], to: [1568.9, 1707.5], off: 4.3, at: [0.4, 3.4, 6.4, 9.4, 12.4] },
@@ -110,8 +110,8 @@ export function forecourt(p, f, ground) {
   for (const [x, z] of BOLLARDS) { const y = ground(x, z); p.limb([x, y - 0.1, z], [x, y + 0.95, z], 0.13, 0.13, BLACK, 12); f.quad(BLACK, [x - 0.09, y + 0.955, z - 0.09], [x + 0.09, y + 0.955, z - 0.09], [x + 0.09, y + 0.955, z + 0.09], [x - 0.09, y + 0.955, z + 0.09], [0, 1, 0]); }
 }
 const square = ([x, z], r) => [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]], round = ([x, z], r) => Array.from({ length: 16 }, (_, i) => [x + r * Math.cos((i * Math.PI) / 8), z + r * Math.sin((i * Math.PI) / 8)]);
-/** What a bike cannot ride through: the beds, planters, bollards and benches, and the tables under each awning. */
-export const SOLIDS = [...BEDS.map(([ring]) => ring), ...CUBES.map((c) => square(c, 0.65)), ...ROUND.map((c) => round(c, ROUND_R)), ...BOLLARDS.map((c) => square(c, 0.12)),
+/** What a bike cannot ride through: the beds, planters, bollards and benches, and the tables under each awning. Of the round planters only the rim: trees.js wants 1.4 m free round a stem. */
+export const SOLIDS = [...BEDS.map(([ring]) => ring), ...CUBES.map((c) => square(c, 0.65)), ...ROUND.flatMap((c) => { const o = round(c, ROUND_R), i = round(c, ROUND_R - 0.25); return o.map((v, k) => [v, o[(k + 1) % 16], i[(k + 1) % 16], i[k]]); }), ...BOLLARDS.map((c) => square(c, 0.12)),
   ...BENCHES.map(([x, z, a, b]) => [[-0.95, -0.3], [0.95, -0.3], [0.95, 0.3], [-0.95, 0.3]].map(([s, d]) => [x + b * s + a * d, z - a * s + b * d])),
   ...ROWS.flatMap(({ u, n, at }) => at.map(([x, z]) => [[-1.1, -1], [1.1, -1], [1.1, 1.15], [-1.1, 1.15]].map(([a, b]) => [x + u[0] * a + n[0] * b, z + u[1] * a + n[1] * b])))];
 export const YOUNG = TREES.map(([x, z]) => [x, z, 0.35]);
