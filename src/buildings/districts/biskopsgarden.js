@@ -3,9 +3,10 @@
 // walls that catch the sun in it; the walls on a side that shows in no photo have the same colour, and that brick is brick is a guess by its colour. docs/reference/biskopsgarden.md.
 import { houseFrame } from '../gables.js';
 import { INDUSTRY, LAMELLA } from '../styles.js';
+import { FLOORS } from './biskopsgarden-decks.js';
 import { LOOKS as DECKS } from './parking-west.js';
 import { withPanels } from './flat-roof-panels.js';
-import { nameLooks, settleHouses } from './settle.js';
+import { houseAt, nameLooks, settleHouses } from './settle.js';
 
 const EAST = [1, 0], WEST = [-1, 0], SOUTH = [0, -1];
 const CREAM = ['#e6d5a6', '#e0cd9b'], PEACH = ['#e2c3a0', '#dfc7a6'], WHITE = ['#e4e2da', '#dedbd1'], PINK = ['#d2b49e'], BROWN = ['#84553f'], OCHRE = '#d8bd86', YELLOW = ['#b8a17a', '#b09972'], WINE = ['#79503f', '#724838'], BLUSH = ['#e6d3c5'], PANEL = '#d9dad5', PALE = '#e9e2cd';
@@ -151,7 +152,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   // Schools, nurseries and squares: one or two floors
   ...of(low(PEACH, '#c4714f', 'hipped', { tiles: 1 }), [[-2709.7, -2786], [-4001, -3004]]),
   ...of(low(CREAM, '#b9694c', 'gabled'), [[-4378.1, -1388.2], [-4428.8, -990.3], [-4208, 604.6]]),
-  ...of(low(WHITE, '#75682f'), [[-3001.5, -2930.3], [-3964.6, -2748.8]]),
+  [-3001.5, -2930.3, low(WHITE, '#75682f')],
   ...of(low(WHITE, '#75682f', 'flat', { planted: 1 }), [[-4281.9, -1965], [-4494.7, -1688.7]]), // a nursery and an annexe under sedum
   ...PARKING_HALLS,
   ...of(low(WHITE, '#5f676a'), [[-4378.2, -2509.4], [-3326.1, -2692.3], [-2829.4, -2572.3], [-4398.5, -2864], [-3995.7, -283.1]]),
@@ -181,7 +182,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   [-4401.1, -1702.8, garages('#7c6a4e')],
   [-3169.1, -3186.2, hall('#8a4b3c', '#4d5458', 'gabled')],
   // Parking decks: open sides, asphalt on top
-  ...of(deck, [[-4263.5, -3087], [-4356.4, -2614.3], [-4186.6, -1383.6], [-4447.4, -2879.8], [-4438.1, -2934]]),
+  ...of(deck, [[-4263.5, -3087], [-4356.4, -2614.3], [-4447.4, -2879.8], [-4438.1, -2934]]),
   [-4359.3, -918.5, low(['#b9b6ac'], '#7d8588')],
 ]);
 
@@ -195,7 +196,10 @@ export function settle(buildings) {
     if (!look) continue;
     b.rs = look.roof; // read off the photo; the map has flat roofs on hipped houses
     if (look.hatched) b.tops = hatches(b.r[0]);
-    if (look.deck) b.rc = undefined; // as in parking-west.js
+    if (!look.deck) continue;
+    b.rc = undefined; // as in parking-west.js
+    const floor = houseAt(FLOORS, b.r[0]);
+    if (floor) Object.assign(b, { floor: floor[2], exact: 1 });
   }
   return found;
 }

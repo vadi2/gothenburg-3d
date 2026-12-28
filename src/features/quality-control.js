@@ -1,4 +1,4 @@
-// The Standard / Cinematic switch: among the words at the bottom right, and on small screens in the time-and-weather panel (key T).
+// The Standard / Cinematic switch: among the words at the bottom right, and on small screens in the weather panel (key T).
 // What it switches: src/core/quality.js. Someone with a strong graphics card is told about Cinematic once.
 // Cinematic is drawn at a higher resolution, which never drops by itself. When it stays choppy the player is asked.
 import { cardName } from '../core/graphics-card.js';
