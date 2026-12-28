@@ -11,7 +11,7 @@ export const LOOKS = {
   westernShop: { style: LAMELLA, walls: ['#dcd8cd'], plain: 1, roof: 'gabled', pitch: 0.25, stack: 0 },
 };
 
-const BIG = [[-5201, 3090.3, 'westernRow'], [-5276.4, 3432.7, 'westernBrown'], [-5115.3, 3661.2, 'westernShop']]; // x, z, look
+const BIG = [[-5276.4, 3432.7, 'westernBrown'], [-5115.3, 3661.2, 'westernShop']]; // x, z, look
 
 /** Sets the roofs, and the looks of the rows. Comes after grimmered.js, which gives the villas and their garages the walls. Returns how many houses it found. */
 export function settle(buildings) {
@@ -19,6 +19,7 @@ export function settle(buildings) {
   for (const b of buildings) {
     if (b.words === undefined || b.look) continue;
     found++;
+    if (b.c === 'terrace' && b.words === 'V') { b.look = 'westernRow'; b.rs = 'gabled'; b.gables = 'V'; continue; } // homes under one roof, its ridge along the row
     if (b.c === 'terrace') { b.look = 'westernStep'; continue; }
     b.rs = b.words === 'flat' ? 'flat' : b.words.includes('W Hip') ? 'hipped' : 'gabled';
     b.gables = b.words;

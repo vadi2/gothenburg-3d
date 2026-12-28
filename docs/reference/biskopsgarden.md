@@ -109,6 +109,16 @@ West of the halls, x -5248 to -5171, a builders' yard: its hall, bays, container
 **Guesses**
 - All other walls, windows and gates, storeys, which bays are empty. Sheds east of the great hall (x above -5000), stores of machines, containers and lorries are not there.
 
+## The schools and courts at x -4170 to -4000, z -200 to 500 (T66)
+
+`src/yards/biskopsgarden-schools.js` and `pipeline/blocks/biskopsgarden_school.py`, after the city's aerial photo of 2025.
+- **Seen:** the large school at -4082,-178 has two courtyards, 21 x 21 m with a lawn in the middle, and 9 x 13 m, all paved; its forecourt is asphalt with four white lines in the north and a row of bays in the south, a clump of yellow-green shrubs, a play yard of reddish gravel with a sand pit in the west, and a pale bank south of the hedges. The middle wing of the school at -4113,28 has a dark grey-brown roof. At -4012,137 lies a ball court of asphalt, 30 x 20 m, with a strip of red gravel. The tennis court at -4153,479 is blue, 24 x 11 m, in greyish green inside a net.
+- **Guessed:** what is planted on the bank, the height of the net (3 m) and of the shrubs, which sort each play thing is.
+
 ## The school with the stepped roof, (-3965, -2765)
 - **Measured:** its outline, the edges of its yards, the boxes with bushes (the city's survey). **Read off the photo of 2025:** three roofs, one on the other, under sedum with a pale rim; on the top a field of solar cells of 29 by 11 m and a raised one of 32 by 20 m where the cells lie in glass; white hoods beside and among them. In the north yard a turf court, a basketball court, a track of three lanes, sand to play on and a stage with a fan of pale gravel; in the south-west a round garden with a blue spot.
 - **From its shadow:** the roofs lie at about 3.4, 6.9 and 10.3 m. **Guessed:** the bands of windows, the colour of the walls, what stands on the sand. Left out: the steps to sit on at (-3945, -2815), the table tennis.
+
+## The school with the gym, (-2825, -2790)
+- **Read off the photo of 2025:** its three yards of asphalt, the ball court by the wood, the lawns, the green, red and sandy ground of the play yard, the cage round the green pitch, the lines on the ground, the moss on one slope of the gym's roof. The villa at -2722,-2873 has a red half-hipped roof with solar cells to the south.
+- **Guessed:** what each thing to play on is, how high the cage is, what the villa's walls are.
