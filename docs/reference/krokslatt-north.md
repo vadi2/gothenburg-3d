@@ -145,3 +145,12 @@ The game made white and yellow cottages with windows and chimneys of them. Aeria
 ## Fences
 Round the offices, the brewery and the blocks of flats the fences are thin and dark in the photo, along the river too; none is a garden's of white pickets. `NO_PICKETS` in `pipeline/plot_edges.py`
 makes them railings of iron. That they are of iron, and how high, is a guess.
+
+## Forecourts and yards between the villas
+Aerial photo of 2025. The game had lawn there, or a drive as narrow as a car. Outlines: `pipeline/asphalt_yards.py`, twelve entries under "northern Krokslätt"; gates: `GATES` in `krokslatt-north-homes.js`.
+- **Round Gyllenkrooksgatan:** the red house (1356, 1967) has its yard in the south-west, entered from that street; the house (1358, 2050) stands on asphalt on all sides but the east, where a strip runs along it;
+  between the white houses (1370, 2004) and (1380, 2036) lies a yard open to Utlandagatan; the house (1403, 2145) has one behind its white wall, open to the north; two bays for a car each at (1436, 2145) and (1437, 2157).
+- **Round Ljusstöparegatan:** a turning place south-east of the nursery (1272, 2240), pale and worn, half gravel perhaps; asphalt along the gable of (1254, 2260) up to the dark garage; a bay before (1268, 2286); one before the garage (1291, 2273),
+  whose gates therefore face north, not to the street; a yard with a row of cars north of the villa (1212, 2305), and one behind (1236, 2302), with a garage each.
+- Not in the city's survey, so not in the game: the long grey hut among the cars by the nursery (1270, 2228).
+- **Guesses:** that the ground is asphalt throughout, how it goes on in the shade of the houses, and that the three garages open to these yards.
