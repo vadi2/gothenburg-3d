@@ -77,7 +77,7 @@ const SURFACES = {
   mist: ['#8f99a3', ASPHALT, '#ffffff', 0], mustard: ['#b3913f', ASPHALT, '#ffffff', 0], palestone: ['#b3aea2', ASPHALT, '#ffffff', 0], cream: ['#c4b596', ASPHALT, '#ffffff', 0], // the entrance park, Slottsskogen: yards/entrance-ground.js, slottsskogen-ground.js
   scrub: ['#77705a', LAWN, '#ffffff', 0], scrubgreen: ['#6a6b46', LAWN, '#ffffff', 0], // beside the railway in Mölndal: river-scrub.js
   roughgrass: ['#8b8650', LAWN, '#ffffff', 0], // as the meadows beyond the edge of the map: riding-ground.js
-  oldgrass: ['#5f7a3c', LAWN, '#ffffff', 0.12], // football fields whose lines have all but grown out
+  oldgrass: ['#5f7a3c', LAWN, '#ffffff', 0.06], // football fields whose lines have all but grown out
   putting: ['#7d8f50', LAWN, '#ffffff', 0], teeing: ['#6c8043', LAWN, '#ffffff', 0], fairway: ['#647a3e', LAWN, '#ffffff', 0], // the golf course: pipeline/golf_grounds.py
   brightturf: ['#4f8a52', LAWN, '#e4e6de', 0.6], courtsage: ['#5d6e5f', ASPHALT, '#d3dbd0', 0.8], // in northern Önnered: pipeline/far_pitches.py
   deepturf: ['#4b6b49', LAWN, '#e4e6de', 0.9], // the pitches at (3593, 3667), the ball courts at (2252, 400), (2346, 809) and (2464, 1837)
@@ -189,7 +189,7 @@ export default {
   },
 };
 
-const KEPT = [SITE, HOGSBO_YARD, TORPA_COURT, KAGGELED_SQUARE, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...BLACK_ROW_GROUND, ...ROW_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND, ...PLATFORM_GROUND].map(([, ring]) => ring), ...PLACES].map((ring) => ring.flat());
+const KEPT = [SITE, HOGSBO_YARD, TORPA_COURT, KAGGELED_SQUARE, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...BLACK_ROW_GROUND, ...ROW_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND, ...PLATFORM_GROUND, ...DELSJO_GROUND].map(([, ring]) => ring), ...PLACES].map((ring) => ring.flat());
 /** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard, on Torpa's ball court, on a patio in Kålltorp or in a bed or on the paving of the new gardens of Kärralund and Kvillebäcken or of Härlanda's long rows, on its two small places, or in the gardens and yards of Änggården, on the cleared plot on Kilsgatan or on the platform of yards/hill-platform.js: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);

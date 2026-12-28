@@ -3,8 +3,6 @@
 import { LAMELLA } from '../styles.js';
 import { flat, markStores, settleHouses, store } from './settle.js';
 
-const wing = (ring, h) => ({ ring: ring.map(([x, z]) => [x, -z]).flat(), h, ground: 1, wall: '#e2e0d8', cap: '#d5d3ca', blind: 1 }); // a wall that holds back the slope
-
 export const LOOKS = {
   golfHouse: { style: LAMELLA, walls: ['#d9d3c4'], plain: 1, stack: 0, felt: '#3f4447', board: 0.35, noPlant: 1, grounded: 1 },
   golfLink: flat('#8d8f8a', '#6d7f8a', { cap: '#5c6a73' }),
@@ -15,10 +13,7 @@ export const LOOKS = {
   preschoolPorch: { style: LAMELLA, walls: ['#b5583c'], plain: 1, stack: 0, felt: '#6e5a4e', board: 0.3, noPlant: 1, grounded: 1, tiles: 1, lights: 0 },
   preschoolWing: flat('#b5583c', '#7d8286', { cap: '#e6e2d8' }),
   preschoolStore: store('#a3553d', '#7d8286'),
-  slopeHall: { ...flat('#b9b7ae', '#c9c6bb', { cap: '#d8d6cd' }), tower: [
-    wing([[3684, 2838], [3710.4, 2831.9], [3710.6, 2832.5], [3684.1, 2838.6]], 3),
-    wing([[3687, 2860.5], [3702, 2860.3], [3702, 2860.9], [3687, 2861.1]], 3),
-  ] },
+  slopeHall: store('#b9b7ae', '#c9c6bb'), // its two free walls: yards/far/mill-side-lots.js
 };
 
 const HOUSES = [
@@ -33,6 +28,8 @@ const RIDGES = { golfHouse: 'W U@6.7:11 D@-0.3:5', preschoolHall: 'Hip' };
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) if (RIDGES[b.look]) { b.rs = b.look === 'preschoolHall' ? 'hipped' : 'gabled'; b.gables = RIDGES[b.look]; } else if (b.look === 'preschoolPorch') b.rs = 'gabled';
+  const inn = buildings.find((b) => b.n === 'Delsjö Golfkrog');
+  if (inn) inn.rc = '#56626a'; // sheet, darker than the map has it
   markStores(buildings, LOOKS);
   return found;
 }
