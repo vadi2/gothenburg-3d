@@ -42,6 +42,7 @@ import * as eriksberg from './eriksberg.js';
 import * as eriksbergDocks from './eriksberg-docks.js';
 import * as danaplatsen from './danaplatsen.js';
 import * as tynnered from './tynnered.js';
+import * as tynneredSolar from './tynnered-solar.js';
 import * as kortedala from './kortedala.js';
 import * as kviberg from './kviberg.js';
 import * as utby from './utby.js';
@@ -89,6 +90,7 @@ import * as grimmeredAnnexes from './grimmered-annexes.js';
 import * as grimmeredSolar from './grimmered-solar.js';
 import * as grimmeredTops from './grimmered-tops.js';
 import * as grimmeredFloors from './grimmered-floors.js';
+import * as raisedCellars from './raised-cellars.js';
 import * as grimmeredEstates from './grimmered-estates.js';
 import * as grimmeredWorks from './grimmered-works.js';
 import * as grimmeredSouthWorks from './grimmered-south-works.js';
@@ -257,6 +259,7 @@ import * as masthuggskajen from './masthuggskajen.js';
 import * as norraGuldheden from './norra-guldheden.js';
 import * as olofshojd from './olofshojd.js';
 import * as orgryte from './orgryte.js';
+import * as oldVillas from './old-villas.js';
 import * as olskroken from './olskroken.js';
 import * as olskrokstorget from './olskrokstorget.js';
 import * as osterOmHeden from './osterOmHeden.js';
@@ -408,6 +411,11 @@ import * as savedalen from './savedalen.js';
 import * as vallhamra from './vallhamra.js';
 import * as ljungkullen from './ljungkullen.js';
 import * as brudaremossen from './brudaremossen.js';
+import * as hospitalPark from './hospital-park.js';
+import * as smorslottsparken from './smorslottsparken.js';
+import * as robertshojdOdds from './robertshojd-odds.js';
+import * as robertshojdTiles from './robertshojd-tiles.js';
+import * as torpaFloors from './torpa-floors.js';
 // T68
 import * as eastEdge from './east-edge.js';
 // T69
@@ -528,7 +536,7 @@ const DISTRICTS = [
   tuveTop,
   // T66
   // T67
-  savedalen, vallhamra, ljungkullen, brudaremossen,
+  savedalen, vallhamra, ljungkullen, brudaremossen, hospitalPark, smorslottsparken, robertshojdOdds, torpaFloors,
   // T68
   eastEdge, // before grimmeredAnnexes, for the roofs of its annexes
   // T69
@@ -600,6 +608,7 @@ const DISTRICTS = [
   kvibergTram, kvibergshusen, // before the next, for its sheds
   kortedala,
   tynnered,
+  tynneredSolar, // only solar panels, and four roofs under them
   kviberg, // before grimmeredAnnexes too, for the annexes of the works, and before easternEstates, which takes every small house with a door that is left
   tuveNorth, // before grimmeredAnnexes, for the shape of its annexes, and before easternEstates
   easternSheds, // before grimmeredAnnexes, which takes every annexe that has no look yet
@@ -611,6 +620,7 @@ const DISTRICTS = [
   grimmeredWorks, grimmeredSouthWorks, grimmeredFlats, grimmeredHill, grimmeredDealer, grimmeredGates, grimmeredSchool,
   grimmeredTops,
   grimmeredFloors,
+  raisedCellars, // after all that give a house in and round Grimmered its look
   gubbero,
   guldheden,
   guldhedenSingles,
@@ -635,6 +645,7 @@ const DISTRICTS = [
   bjorkekarrVillasEast,
   stensjonFar, // before easternEstates, as kviberg
   easternEstates, // beyond the map, in a list of their own
+  robertshojdTiles, // after easternEstates, whose colours it replaces
   harlanda, harlandaAnnexes,
   kalltorp,
   bjorkekarrTops, // after Kålltorp, which sets what stands on its own roofs
@@ -786,6 +797,7 @@ const DISTRICTS = [
   kommendantsangen,
   handelshogskolan,
   idegranen,
+  oldVillas, // no looks, only roofs, after every table with villas
   haga, // last: it has a rule for every house in Haga that no table above has taken
 ];
 

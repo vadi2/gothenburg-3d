@@ -62,7 +62,7 @@ const HOUSES = [
   // Björkekärr: homes of one floor round a yard; the panels on two of them are in bjorkekarr-tops.js.
   [3972, -1520, metal('#e2d6b4', '#8e8f8b', { pitch: 0.2, bend: 1 })], [4000, -1515, metal('#e2d6b4', '#6b7176', { pitch: 0.2 })], [3993, -1535, metal('#e2d6b4', '#8b8f92', { pitch: 0.12 })],
   // School, nurseries and homes in the woods: a ridge for every wing.
-  [4198, -1236, metal('#8f5b48', '#74857d', { brick: 1, pitch: 0.3 })],
+  [4198, -1236, metal('#8f5b48', '#7a807c', { brick: 1, pitch: 0.3 })],
   [4134, -1291, metal('#8f5b48', '#6b6865', { brick: 1, wings: 1 })], [4130, -1247, metal('#8f5b48', '#6b6865', { brick: 1, wings: 1 })],
   [4251, -1276, low('#e2d3ab', '#c4683f', { pitch: 0.45 })], [4188, -1271, metal('#8f5b48', '#6f7880', { brick: 1 })], [4373, -1263, low('#8f5b48', '#7b5548', { brick: 1, wings: 1 })],
   [4073.5, -1236, low('#e2d3ab', '#d98a5c', { wings: 1 })], [4169, -1231, flat('#e2dccb', '#68747a')], [4251, -1225, metal('#e2d3ab', '#bd7c6c', { wings: 1 })], [4279, -1197, low('#e2d3ab', '#d2824f')],
@@ -82,7 +82,7 @@ const HOUSES = [
   [4372.9, -874.7, low('#e2d3ab', '#c08a76', { tiles: 1 })], [4388.2, -876.8, flat('#e2d3ab', '#5c676c', { noPlant: 1 })],
   [4373.4, -855.1, low('#e2d3ab', '#c98a68', { tiles: 1 })], [4394.7, -865.5, low('#e2d3ab', '#c98a68', { tiles: 1, pitch: 0.45 })],
   // Two floors under orange tiles and a low house behind under pale green sheet.
-  [4488.2, -669.4, tiled('#eceae3', '#cf8a6c', null, { stack: 1 })], [4487.9, -684.6, { ...low('#eceae3'), roof: 'hipped', sheet: '#9aa7a0', stack: 1 }],
+  [4488.2, -669.4, tiled('#eceae3', '#cf8a6c', null, { stack: 1 })], [4487.9, -684.6, { ...low('#eceae3'), roof: 'hipped', sheet: '#a2a7a4', stack: 1 }],
   // The house that climbs its hill in steps of orange sheet: two with a terrace before the flats above, the top one and a wing up the hill.
   [4175.9, -797.7, STEP], [4180, -803, STEP], [4186.5, -805.6, metal('#e2d3ab', '#c8643a', { street: 1, overlook: 1, art: [{ kind: 'entrance', near: [4188, 807.8], y: 3, hood: 1.4 }] })], [4169.6, -825.8, metal('#e2d3ab', '#c8643a')],
   // Two parts that are entered through the house beside them: the dark wooden one at the end of a row, and the wing of a villa in Björkekärr, with that villa.

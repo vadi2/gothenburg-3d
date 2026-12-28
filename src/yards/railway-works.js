@@ -1,6 +1,6 @@
 // What stands in the yards of the works along the railway beyond the northern edge (T65): read off the city's aerial photo of 2025, to about half a metre. Metres, x east and z south.
 // Where things stand, their colour and how long they are is seen; what is in them, and which containers stand on each other, is a guess. Rows on painted bays are in pipeline/railway_works_bays.py.
-// Left out: machines and boats, for which there is no model that stands still; lorries, trailers and coaches are in railway-works-north.js. See docs/reference/railway-works.md.
+// Left out: machines, for which there is no model that stands still; boats are in boat-yards.json, the yard for stone in far/railway-stone-yard.js; lorries, trailers and coaches are in railway-works-north.js. See docs/reference/railway-works.md.
 
 /** The ground in which features/terrain-yards.js invents nothing, and the goods that stand there instead: both as in brunnsbo-works.js. */
 export const WORKS = [[-1003, -3130, -630, -3130, -556, -2832, -541, -2872, -505, -2872, -484, -2808, -520, -2690, -1003, -2634]];
@@ -143,7 +143,6 @@ export const CARS = eachCar([
   [90, -878.7, -2787.8, -875.5, -2787.9, -872.2, -2788, -869, -2788.1, -865.8, -2788.2, -873.3, -2773.3, -870.8, -2773.2, -868.4, -2773.2, -865.9, -2773.1, -863.5, -2773.1, -861, -2773, -880.2, -2772.8, -878.1, -2772.8, -875.9, -2772.8, -858.9, -2773.2],
   [108, -856.4, -2773.3, -853.6, -2773.3, -851, -2774],
   [0, -852.5, -2814, -852.4, -2811.4, -852.4, -2808.9, -852.3, -2806.3, -852.2, -2803.8, -852.1, -2801.2, -852.1, -2798.7, -852, -2796.1, -851.9, -2793.5, -851.9, -2791, -851.8, -2788.4, -851.7, -2785.9, -851.6, -2783.3, -851.6, -2780.8, -851.5, -2778.2, -856.8, -2809.5, -856.8, -2806.9, -856.8, -2804.2, -856.9, -2801.6, -856.9, -2799, -856.9, -2796.4, -856.9, -2793.8, -856.9, -2791.1, -856.9, -2788.5, -857, -2785.9, -857, -2783.2, -857, -2780.6, -857, -2778, -846, -2809, -845.9, -2806.3, -845.8, -2803.6, -845.6, -2800.9, -845.5, -2798.2, -885.5, -2788.2, -885, -2785.2, -885.5, -2782.8, -862, -2777.2],
-  [70, -890.5, -2784.5],
   [120, -880.3, -2784.2],
   [90, -879, -2762, -876.7, -2763.2, -874.7, -2763.2, -872.3, -2763.2, -874.5, -2751.8, -872.5, -2752], // by the football pitch
   [48, -864.5, -2763.2, -861.3, -2763.8],

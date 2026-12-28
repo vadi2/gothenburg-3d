@@ -1,4 +1,4 @@
-// The ground round the star houses, the long slabs and the works on Lergöksgatan, x -3950 to -3525, z 5770 to 6070 (T57): car parks, walks, play yards, the parking house, traced off the city's aerial photo of 2025 (CC0) to about a metre.
+// The ground round the star houses, the long slabs and the works on Lergöksgatan, x -3950 to -3525, z 5770 to 6070, and between the halls by the motorway north of them, x -4004 to -3860, z 5586 to 5835 (T57): car parks, walks, play yards, the parking house, traced off the city's aerial photo of 2025 (CC0) to about a metre.
 // The houses are in buildings/districts/mandolingatan.js. docs/reference/frolunda.md
 import { disc } from '../brunnsbo-towers.js';
 import { way } from '../far-yards-plan.js';
@@ -7,7 +7,7 @@ import { bays } from '../frolunda-shapes.js';
 /** Real houses and real hedges, see pipeline/far/mandolingatan.json. */
 export const BUILT = [[-3900, 5770, -3525, 5925], [-3850, 5925, -3525, 6045], [-3650, 5720, -3525, 5770], [-3535, 6045, -3525, 6055]], HEDGED = BUILT;
 
-const SLABS = '#a8a097', PALE = '#c9c1b0', SAND = '#bfa57d';
+const SLABS = '#a8a097', PALE = '#c9c1b0', SAND = '#bfa57d', SETTS = '#a08c84';
 
 /** Asphalt: car parks, then walks. */
 export const YARDS = [
@@ -16,6 +16,8 @@ export const YARDS = [
   [[[-3802.2, 5889.7], [-3795.8, 5875], [-3778.3, 5871.4], [-3763.3, 5890.3], [-3749.2, 5915.3], [-3751.9, 5924.1], [-3770.6, 5937.5], [-3787.5, 5938], [-3805, 5911.9], [-3818.1, 5911.1], [-3821.7, 5904.1]]], // Between the offices
   [[[-3547.8, 6041], [-3543.5, 6044.7], [-3520.2, 6016], [-3524.5, 6012.3]]], // Bays on Munspelsgatan, on Valthornsgatan and before the nursery school
   [[[-3532.8, 5896.4], [-3527.5, 5895.3], [-3521.7, 5924.1], [-3527, 5925.3]]],
+  [[[-3989, 5606], [-3957.5, 5586], [-3949, 5589], [-3926.5, 5628], [-3918, 5642], [-3913, 5655], [-3901, 5675], [-3901, 5679], [-3906, 5682], [-3895, 5700], [-3893, 5703], [-3886, 5712], [-3872, 5733], [-3866, 5735], [-3861, 5744], [-3862, 5756], [-3868, 5765], [-3916, 5797], [-3903, 5826], [-3904, 5830], [-3914, 5834],
+    [-3929, 5822], [-3939, 5812], [-3942, 5800], [-3943, 5797], [-3937.5, 5792], [-3947, 5775], [-3958, 5757], [-3973, 5764], [-3975, 5760], [-4003, 5722], [-4004, 5690], [-4000, 5640], [-4000, 5606]]], // Between the halls by the motorway
   ...[
     [3, [[-3712.5, 5822.5], [-3701.7, 5811.7], [-3680, 5807.5], [-3661.7, 5803.7], [-3638.3, 5800.8], [-3615, 5801.7], [-3588.3, 5802.5], [-3556.7, 5804.2]]],
     [3, [[-3645, 5780], [-3638.3, 5800.8], [-3639.2, 5815], [-3638.3, 5833.3], [-3628.3, 5850.8]]],
@@ -42,6 +44,7 @@ export const PAVED = [
 
 /** Play yards and what else is neither asphalt nor lawn. */
 export const COURTS = [
+  [SETTS, [[-3985, 5617.5], [-3965.6, 5649], [-3964, 5660], [-3969.4, 5664.6], [-3978, 5659.4], [-3992, 5637], [-3995, 5630]]], [SETTS, [[-3895.6, 5765], [-3864.2, 5745.4], [-3861.2, 5750.2], [-3892.6, 5769.8]]], // Bays laid with setts between the halls
   [SLABS, disc(-3697.2, 5859.1, 11)],
   [SAND, disc(-3707.5, 5862.8, 5)],
   [SLABS, disc(-3613.3, 5866.4, 9)],
@@ -57,6 +60,14 @@ export const COURTS = [
 ];
 
 export const ROWS = [
+  // Between the halls by the motorway, from the south
+  bays(-3930, 5738.8, -3943, 5746.8, 17),
+  bays(-3924, 5749, -3949, 5764.4, 10), bays(-3921, 5753.6, -3946, 5769, 20),
+  bays(-3921, 5767, -3943, 5780.6, 12), bays(-3918.3, 5771.6, -3940, 5785, 40),
+  bays(-3897.6, 5729.6, -3890.6, 5741, 10), bays(-3911.5, 5744, -3904, 5756, 10),
+  bays(-3893.4, 5767, -3863.4, 5748.4, 40),
+  bays(-3957.6, 5651.8, -3931.4, 5635.6, 85), bays(-3984, 5645, -3976.3, 5657, 100),
+  bays(-3966, 5685, -3961.4, 5693.4, 100),
   bays(-3889.4, 5842.5, -3876.1, 5834.7, 50),
   bays(-3883.3, 5853.3, -3845.6, 5831.9, 60),
   bays(-3878.9, 5859.1, -3839.4, 5836.9, 75),
@@ -80,6 +91,12 @@ export const DECKS = [
     [-3708.5, 5961.5, -3664, 6005, 25, 45, 25], [-3719.5, 5974, -3677.5, 6015, 23, 45, 35], [-3715.5, 5970, -3673.5, 6011, 23, 45, 45], [-3727, 5979, -3683, 6022, 24, 45, 15],
   ] },
 ];
+
+/** Along the lane between the halls. */
+export const KERBS = [[-3959.6, 5684.6, -3950.6, 5699.6, 3, 100]];
+
+/** The low wall behind the bays laid with setts. */
+export const BLOCKS = [[-3984.8, 5648.5, 27.2, 0.3, 1, -57.8, '#8f8d86'], [-3973.2, 5662.8, 10, 0.3, 1, -32.6, '#8f8d86']];
 
 export const PLAY = [
   ['tower', -3698.6, 5856.9, 0.3, 0.5, 0],

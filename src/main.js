@@ -11,6 +11,7 @@ import { look } from './core/look.js';
 import { optimiseScene, prepareScene } from './core/perf.js';
 import { createPost } from './core/post.js';
 import { onePass, warmPrograms } from './core/warm-programs.js';
+import { tellIfSoftware } from './core/graphics-card.js';
 import { isLight, readQuality, remember, resume } from './core/quality.js';
 import { createHud } from './ui/hud.js';
 import { createStutters } from './core/stutter.js';
@@ -100,18 +101,26 @@ async function goTo(x, z, still, along) {
   player.spawnOnRoad(x, z, along === null ? view : along + (back ? Math.PI : 0), swoop, along !== null);
   const from = camera.position.clone(), facing = camera.quaternion.clone();
   const at = player.position.clone(), { heading } = player;
-  cover.wait(true);
+  await prepare();
+  player.spawn(at.x, at.z, heading, at.y);
+  if (!swoop) return;
+  camera.position.copy(from); camera.quaternion.copy(facing);
+  ctx.mode = 'landing';
+  fly.landing = createLanding(ctx);
+}
+/** Builds what stands around the player before that is seen, while the picture stays as it is. words: over it, if it takes long. */
+async function prepare(words) {
+  cover.wait(true, words);
   loading.active = true;
   try { await visit({ calm: 8, most: PREPARE_MS, quietly: true }); await renderer.settled?.(2000); } finally {
     loading.active = false;
     cover.wait(false);
     clock.getDelta();
   }
-  player.spawn(at.x, at.z, heading, at.y);
-  if (!swoop) return;
-  camera.position.copy(from); camera.quaternion.copy(facing);
-  ctx.mode = 'landing';
-  fly.landing = createLanding(ctx);
+}
+/** Somewhere else at once, by something that travels on meanwhile (ferry-ride.js): `go` puts the player there, before and after all there is built. */
+function arrive(go) {
+  return (landing ??= (async () => { go(); await prepare(''); go(); chase(); })().catch((err) => console.error('[arriving]', err)).finally(() => { landing = null; }));
 }
 /** Builds what belongs around the bike, unseen. */
 async function visit(options) {
@@ -129,6 +138,7 @@ function chase() {
 function update(dt) { ctx._update(dt); }
 
 ctx.land = land; // the map sends you places
+ctx.arrive = arrive;
 
 function placeFly() {
   camera.position.set(
@@ -180,6 +190,7 @@ const BASICS = ['meta', 'buildings', 'roads']; // without these there is no city
 
 async function boot() {
   await window.__held; // the last visit ended badly, and the visitor is being asked how to go on (index.html)
+  await tellIfSoftware(renderer);
   ctx.mark('bootStart');
   let lost = null;
   for (const name of BASICS) ctx.load(name).catch((err) => { lost ??= err; });
@@ -215,7 +226,7 @@ async function boot() {
   ctx.timings.perf = Math.round(performance.now() - tp);
   if (!resume(ctx)) { // not after a switch of quality, which goes on where you were
     const sx = parseFloat(params.get('x')), sz = parseFloat(params.get('z'));
-    if (params.has('ride')) landNow(isNaN(sx) ? 0 : sx, isNaN(sz) ? 0 : sz); else ctx.mode = 'fly';
+    if (params.has('ride') || params.has('walk')) landNow(isNaN(sx) ? 0 : sx, isNaN(sz) ? 0 : sz); else ctx.mode = 'fly';
   }
   const riding = ctx.mode === 'ride', at = player.position.clone(), { heading } = player;
   /** To where the player begins. */

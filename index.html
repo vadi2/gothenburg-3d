@@ -33,6 +33,7 @@
   </div>
   <div id="hud" hidden>
     <ul id="hud-help" data-t aria-label="Keys"></ul>
+    <div id="hud-travel" role="group" data-t aria-label="How you get around"><button type="button" data-t title="By bike (G)">Ride</button><button type="button" data-t title="On foot (G)">Walk</button></div>
     <div id="hud-card">
       <div id="hud-speed"><b>0</b> <span>km/h</span></div>
       <div id="hud-place">
@@ -75,20 +76,33 @@
         location.replace(url);
       }
       function setAside(on) { document.querySelectorAll('body > :not(#loading):not(script)').forEach(function (e) { e.inert = on; }); }
-      function show(kind, again) {
-        var heavy = /graphics|memory|stopped/.test(kind) && !new URLSearchParams(location.search).has('light');
-        el('trouble-what').textContent = SAY[kind][0];
-        el('trouble-why').textContent = SAY[kind][1] + (heavy ? ' ' + t('The lighter version needs less.') : '');
+      /** kind: one of SAY, or a title and a text (which may speak of graphics, so the whole kind is compared). button: what the way on is called. */
+      function show(kind, again, button) {
+        var says = SAY[kind] || kind, heavy = /^(graphics|memory|stopped)$/.test(kind) && !new URLSearchParams(location.search).has('light');
+        el('trouble-what').textContent = says[0];
+        el('trouble-why').textContent = says[1] + (heavy ? ' ' + t('The lighter version needs less.') : '');
         el('trouble-lighter').hidden = !heavy;
         el('trouble-lighter').onclick = lighten;
         el('trouble-again').onclick = again;
+        el('trouble-again').textContent = button || t('Try again');
         el('trouble').hidden = false;
         el('loading').classList.remove('done');
         el('loading').classList.add('failed');
         setAside(true);
         el('trouble-again').focus();
       }
-      function hide() { el('trouble').hidden = true; el('loading').classList.remove('failed'); setAside(false); }
+      function hide() { el('trouble-again').blur(); /* or a screen reader does not notice a second question right after this one */ el('trouble').hidden = true; el('loading').classList.remove('failed'); setAside(false); }
+
+      /** Something to decide before the city begins. Resolves when the visitor goes on; never once the game is over. */
+      function ask(kind, button) {
+        return new Promise(function (go) {
+          if (over) return;
+          asking = true;
+          mark();
+          show(kind, function () { asking = false; mark(); hide(); go(); }, button);
+        });
+      }
+      window.__ask = ask; // for graphics-card.js
 
       // The tab may die altogether, and then nobody can say anything. So a mark stands in this tab's own storage while the city is there or on its
       // way, and goes when the page is left in the normal way. If it is still there, the tab died. A closed tab takes it along, and another tab has its own.
@@ -109,9 +123,7 @@
       if (last && !document.wasDiscarded) window.__held = Promise.resolve(navigator.locks && navigator.locks.query()).catch(function () {}).then(function (locks) {
         if (over) return new Promise(function () {});
         if (locks && locks.held.some(function (l) { return l.name === last; })) return;
-        asking = true;
-        mark();
-        return new Promise(function (go) { show('stopped', function () { asking = false; mark(); hide(); go(); }); });
+        return ask('stopped');
       });
 
       // A phone takes the graphics card's memory away while its screen is off. Nobody was looking then, so the page loads again by itself, once it is

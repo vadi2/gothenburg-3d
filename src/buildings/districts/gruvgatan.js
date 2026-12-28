@@ -3,7 +3,7 @@
 import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const BRICK = '#c08058', GLAZING = '#3d2326', PALE = '#cfdad6', COPPER = '#9db8a8', FELT = '#4b4d4f', OCHRE = '#c9ad78';
+const BRICK = '#c08058', GLAZING = '#3d2326', PALE = '#d1dad6', COPPER = '#9db8a8', FELT = '#4b4d4f', OCHRE = '#c9ad78';
 /** A slab of tinted glass in dark red frames from the ground to above the eaves, round [x, z]: `half` along the wall that looks [east, south], `deep` out of it and as far into it. */
 const bay = ([x, z], [e, s], half, deep, h) => ({
   ring: [[-half, -deep], [half, -deep], [half - Math.min(half * 0.4, deep * 0.8), deep], [Math.min(half * 0.4, deep * 0.8) - half, deep]].flatMap(([u, v]) => [x - s * u + e * v, -(z + e * u + s * v)]),

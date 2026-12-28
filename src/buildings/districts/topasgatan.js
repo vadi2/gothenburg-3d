@@ -65,7 +65,7 @@ const { LOOKS, named } = nameLooks('topas', [
     [-3064.35, 6730.6, low('#e4e2da', undefined, { roof: 'hipped', sheet: '#a9bcba', pitch: 0.45, cap: undefined })]]),
   ...floors(1, [[-3158.05, 6614.65, low('#a9aba6', '#66747e', { blind: 1, gable: '#a9aba6', shop: { to: [[1, 0]], h: 3.4, canopy: '#7d8a94', portal: null, min: 20 }, solar: { at: [[-3184, 6602, -3151, 6602, 14]] },
     tower: [{ ring: [-3193.5, -6536.5, -3179, -6536.3, -3153.4, -6554.5, -3153, -6590.6, -3186, -6590.6, -3193, -6589], h: 7.4, wall: '#8a6a55', gable: '#8a6a55', blind: 1, noPlant: 1, deck: SEDUM, cap: '#b9b5aa' }] })], [-3120.8, 6622.9, flat('#7d8a94', '#687880')]]),
-  ...floors(1, all(flat('#a39c8f', '#7d868d', { shut: 1 }), [[-3722.15, 6258.85], [-3699.4, 6280.8], [-3697.7, 6284.95]])), ...floors(2, [[-3707.45, 6275.35, flat('#a39c8f', '#727a80')]]),
+  ...floors(1, all(flat('#a39c8f', '#7d868d', { shut: 1, cap: '#8b9296' }), [[-3722.15, 6258.85], [-3699.4, 6280.8], [-3697.7, 6284.95]])), ...floors(2, [[-3707.45, 6275.35, flat('#a39c8f', '#727a80', { cap: '#8b9296' })]]),
   // Laundries under tiles, houses for the waste, sheds
   ...floors(1, all(hipped(WHITE, undefined, { felt: '#c4764c', tiles: 1, pitch: 0.34 }), [[-3882.6, 6398.3], [-3900.9, 6605.65]])),
   ...all(store('#4a4b4a', '#6c7880'), [[-3579.35, 6468.55], [-3359.5, 6589.05], [-3553.15, 6671.75], [-3516.05, 6749.3]]), ...all(store('#4a4b4a', SEDUM), [[-3363.6, 6517.55], [-3324.75, 6556.1]]), [-3255.5, 6536.2, store('#985a45', '#5f6469')],
@@ -76,7 +76,11 @@ const { LOOKS, named } = nameLooks('topas', [
   ...all(flat('#c9cdc9', TILES, { shut: 1 }), [[-3969.8, 5949.35], [-3961.9, 5963.2], [-3954.05, 5977.05], [-3947.6, 5988.55]]),
   [-3604.7, 6304.35, parked([-1.2, -0.2], 2.9, [[-3604.8, -6295.8], [-3604.65, -6312.8], [-3630.55, -6304.65, [[1.5, 8, 2.6]]]])],
   [-3569.7, 6303.8, parked([-2, -1], 2.4, [[-3569.85, -6295.35], [-3569.6, -6312.25], [-3560.55, -6303.65]])],
-  ...all(DECK, [[-3579.5, 6271.6], [-3705.3, 6630.9], [-3246.3, 6602.9], [-3244.8, 6701.65], [-3354.75, 6438.9], [-3337.3, 6446.1]]),
+  // North of the street: from it cars drive onto the roof at the south-western corner; the lower floor has its way in from the path in the east. That its other walls are closed is a guess
+  [-3579.5, 6271.6, { ...DECK, cap: undefined, art: [{ kind: 'parked', near: [-3539, -6271], slabs: [[2.1, 2.5]], hex: '#a9aca9', dark: '#989b98', deep: '#989b98', ways: [[6.2, 11.4, 2.05]] },
+    { kind: 'roofWall', hex: '#c2c5c4', skip: [0, -1] }, { kind: 'roofWall', hex: '#c2c5c4', to: [0, -1], at: [[7.7]] }],
+    tower: { ring: [-3609.9, -6268.4, -3605.5, -6268.4, -3605.5, -6264.7, -3609.9, -6264.7], h: 5, wall: '#6f6a66', gable: '#6f6a66', blind: 1, noPlant: 1, deck: '#5b5653', cap: '#5b5653' } }],
+  ...all(DECK, [[-3705.3, 6630.9], [-3246.3, 6602.9], [-3244.8, 6701.65], [-3354.75, 6438.9], [-3337.3, 6446.1]]),
 ]);
 export { LOOKS };
 

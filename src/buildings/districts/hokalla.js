@@ -1,5 +1,5 @@
 // The works between the golf course on Hisingen and the main road west of it, the bus depot, the school, the hotel and the football ground, x -2000 to -1000, z -4380 to -3450, and north of that to z -5150 east of x -1700 (T65).
-// The houses are in pipeline/far/hokalla-houses.json, made by pipeline/western_villas.py from hokalla.json beside it, built by src/features/eastern-estates.js. Outlines and eaves are the city's survey, roofs are read off its aerial photo of 2025 (CC0).
+// The houses are in pipeline/far/hokalla-houses.json, made by pipeline/western_villas.py from hokalla.json beside it, built by src/features/eastern-estates.js. Outlines and eaves are the city's survey, but for four small ones ("more" in hokalla.json); roofs are read off its aerial photo of 2025 (CC0).
 // Every colour of a wall is a guess: no photo of them was at hand. The villas west of the road have only their roofs, from the words in the list. See docs/reference/hokalla.md.
 import { INDUSTRY } from '../styles.js';
 import { modern, works } from './gamlestaden-north.js';
@@ -46,6 +46,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('hokalla', [
   [-1573.3, -4116.9, hipped('#a9b0b1', SLATE)], [-1546.2, -3986.7, hipped('#a9b0b1', SLATE)], [-1531.8, -4000.5, works('#a9b0b1', '#566069')],
   ...all(tent([0, -1]), [[-1524.6, -4167.8], [-1558.5, -4167.5], [-1546.1, -4166.1]]), ...all(tent([1, 0]), [[-1232.3, -3618.2], [-1232.4, -3649.8], [-1231.7, -3630.9]]),
   [-1500.4, -4005.6, ridged('#a9b0b1', '#4b5661', { blind: 1, pitch: 0.12, ...gate([-1, 0], 2.6, 2.3) })],
+  [-1548.7, -4108.5, tent([0.22, -0.98])], [-1394.2, -4243.9, works('#6b747b', '#454c58')], [-1126.7, -3601, works('#a9b0b1', '#7f8b94')], // not in the survey: read off the photo
   // The two halls for tennis with a low house between them
   [-1521.6, -3929.2, TENNIS], [-1510.9, -3880.8, TENNIS], [-1517.8, -3904.4, works('#c9cbc6', '#5a6670')],
   // By the course for miniature golf, and a hall by the road north of the works

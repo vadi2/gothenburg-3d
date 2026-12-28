@@ -99,6 +99,7 @@ async function desktop() {
   check('off: a click on the building lands', await landed(page));
   await takeOff(page);
 
+  await context.route('**/assets/**', (route) => route.fulfill({ status: 404 })); // a new version was published while this page was open: its files are gone
   await toggle.click();
   await page.waitForSelector('#histories', { state: 'attached' });
   await above(page, mine);
@@ -158,8 +159,13 @@ async function desktop() {
   same('which goes when the bike is far away', await heading(page), null);
   await takeOff(page);
   await page.mouse.click(...await bare(page, other));
-  await page.locator('#histories .ride').click();
+  await page.getByText('Ride there', { exact: true }).click();
   check('"Ride there" lands by that building', await landed(page) && await page.evaluate(([x, z]) => Math.hypot(window.__game.player.position.x - x, window.__game.player.position.z - z) < 80, other));
+  await page.waitForFunction(() => !window.__game.ctx.loading.active, null, { timeout: 60_000 });
+  await takeOff(page);
+  await page.mouse.click(...await bare(page, other));
+  await page.getByText('Walk there', { exact: true }).click();
+  check('"Walk there" too, on foot', await landed(page) && await page.evaluate(([x, z]) => window.__game.player.walking && Math.hypot(window.__game.player.position.x - x, window.__game.player.position.z - z) < 80, other));
   await page.waitForFunction(() => !window.__game.ctx.loading.active, null, { timeout: 60_000 });
   await page.keyboard.press('b');
   await played(page, 0.3);

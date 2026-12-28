@@ -37,6 +37,8 @@ import { BLACK_ROW_GROUND } from '../yards/black-rows.js';
 import { ROW_GROUND } from '../yards/harlanda-rows.js';
 import { PLACE_GROUND, PLACES } from '../yards/harlanda-places.js';
 import { TOLTORP_GROUND } from '../yards/toltorp-school-yard.js';
+import { KARL_GUSTAV_GROUND } from '../yards/karl-gustavsgatan-yard.js';
+import { KARL_GUSTAV_COURT } from '../yards/karl-gustavsgatan-court.js';
 import { MOSSE_SCHOOL_GROUND } from '../yards/mosse-school-yard.js';
 import { TOLTORP_WEST_GROUND } from '../yards/toltorp-west-play.js';
 import { OLOFSHOJD_GROUND } from '../yards/olofshojd-corner.js';
@@ -109,7 +111,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 47
   ...KAGGELED_GROUND,
   ...CARE_GROUND,
   ['mint', TORPA_COURT],
-  ...MOSSE_SCHOOL_GROUND,
+  ...MOSSE_SCHOOL_GROUND, ...KARL_GUSTAV_GROUND, ...KARL_GUSTAV_COURT,
   ...TOLTORP_WEST_GROUND, ...OLOFSHOJD_GROUND,
   ...GARDEN_GROUND,
   ...BLACK_ROW_GROUND,

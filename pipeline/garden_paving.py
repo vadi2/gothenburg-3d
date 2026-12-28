@@ -7,6 +7,7 @@ A pixel counts as paved if it is neither green nor brown over the years: a lawn 
 drive only now and then. The photos are too coarse for the edges, so rectangles square to the house are fitted to these pixels, as large as pays:
 each has to begin at a house, a street or a cycle path, or at another one. To add a district of src/ui/map/districts.js, put its name in DISTRICTS and run this
 with that name: the others then stay as they are; with --within (m east and north) so does what lies outside that box. Always run kalltorp_drives.py (after a run without names), toltorp_yards.py, pond_terraces.py, grimmered_grounds.py and grimmereds_by.py afterwards, in this order: they lay what is traced by eye, which this script does not know. If two pull requests that did so conflict, keep the names of both in DISTRICTS and PART, take the .json from main and do the same again.
+Between Hagen and Tynnered the file also has 208 narrow strips that close gaps between paved areas (T70, see src/yards/far/grimmered-joints.js). No script lays them: a new run there loses them, so take them over from the file before it.
 """
 import gzip, json, math, pathlib, sys, urllib.request
 
@@ -64,9 +65,10 @@ def read(raw, i, j):
     for year in YEARS:
         a = ndimage.gaussian_filter(photo(raw, year, i, j), (1.2, 1.2, 0))
         m = a.mean(2)
-        lit = m > SHADE * np.median(m)
+        blank = m > 0.998  # there the photo ends
+        lit = ~blank & (m > SHADE * np.median(m[~blank] if (~blank).any() else m))
         r, g, b = np.moveaxis(a, 2, 0)
-        for values, v in ((green, (g - (r + b) / 2) / np.maximum(m, 0.05)), (brown, (r - b) / np.maximum(m, 0.05)), (light, m / np.median(m[lit]))):
+        for values, v in ((green, (g - (r + b) / 2) / np.maximum(m, 0.05)), (brown, (r - b) / np.maximum(m, 0.05)), (light, m / np.median(m[lit] if lit.any() else m))):
             values.append(np.where(lit, v, np.nan))
     many = np.sum(np.isfinite(green), 0)
     pick = lambda v, n: np.take_along_axis(np.sort(np.array(v, np.float32), 0), np.maximum(n, 0)[None], 0)[0]  # nan sorts last

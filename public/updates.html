@@ -8,8 +8,10 @@
 <meta name="description" data-t content="Agents rebuild Gothenburg in 3D, side by side. The latest improvements, with pictures before and after.">
 <title data-t>How the city is built — Gothenburg 3D</title>
 <link rel="stylesheet" href="updates/style.css">
+<link rel="stylesheet" href="updates/viewer.css">
 <script src="language/pick.js" data-words="updates/page.js"></script>
 <link rel="modulepreload" href="updates/feed.js">
+<link rel="modulepreload" href="updates/viewer.js">
 <link rel="modulepreload" href="language/i18n.js">
 <link rel="modulepreload" href="language/sv.js">
 <script type="module" src="updates/page.js"></script>
@@ -36,14 +38,5 @@
   <p class="end"><button id="more" type="button" data-t hidden>Show more</button><span id="end" role="status"></span></p>
   <noscript><p>This page needs JavaScript to fetch the improvements.</p><p lang="sv">Sidan behöver JavaScript för att hämta förbättringarna.</p></noscript>
 </main>
-<dialog id="viewer" aria-labelledby="viewer-place">
-  <div class="viewer-head"><h2 id="viewer-place"></h2><button type="button" data-do="close" data-t aria-label="Close">✕</button></div>
-  <div class="stage"><img class="is-before" alt=""><img class="is-after" alt=""><i class="line"></i><b class="tag tag-before" data-t>Before</b><b class="tag tag-after" data-t>After</b></div>
-  <div class="viewer-foot">
-    <button type="button" data-do="previous" data-t>Previous</button>
-    <input id="wipe" data-t type="range" min="0" max="100" value="50" aria-label="Slide between before and after">
-    <button type="button" data-do="next" data-t>Next</button>
-  </div>
-</dialog>
 </body>
 </html>

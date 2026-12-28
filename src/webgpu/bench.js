@@ -50,7 +50,7 @@ export async function bench(renderer) {
   pace.hold(asked >= 0.3 && asked <= 1 ? asked : pace.top);
   ctx.sky.setTime(12); ctx.sky.setRain(false);
   const [[x, z], [x1, z1]] = WAY;
-  player.spawn(x, z, Math.atan2(x1 - x, z1 - z)); ctx.mode = 'ride';
+  player.walking = false; player.spawn(x, z, Math.atan2(x1 - x, z1 - z)); ctx.mode = 'ride';
   player.autopilot = { throttle: 0, steer: 0 };
   await new Promise((next) => { setTimeout(next, WARM); });
 

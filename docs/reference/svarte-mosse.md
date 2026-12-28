@@ -17,6 +17,7 @@ What is written about the area: the city's "PM Kulturmiljö Biskopsgården" of 8
 | Car parks | full in the photo between the yards, half full in Solvädersbyn: 51 rows of bays (`MOSSE` in `pipeline/molndal_bays.py`), 28 yards of asphalt (`pipeline/asphalt_yards.py`) |
 
 `pipeline/svarte-mosse-sheds.json`, all of it read off the roof outlines of the city's base map (`byggnad_l`, Takkonturer), which lie on the photo of 2025 to a few decimetres:
+- A low annexe under a pale flat roof north of the hall at (-4578,-2486), 193 m2, eaves 2.2 m, and a shed by the play yard at (-4768,-1847). Both heights are measured, what they are used for is not known.
 - 117 garden sheds, most 3 by 4.3 m, with their measured eaves (3.0 m). They touch the walls in the survey; here they stand 0.15 m off. Left out: open roofs between two sheds, over the front doors.
 - 97 houses that Overture has 0.4 to 3 m beside their place, most of them 1 to 2 m too far south: each is shifted to where it fits the survey best, small ones then a little on, clear of their neighbours.
 
@@ -31,6 +32,14 @@ How the roof slopes: the edges of roof and ridge in the photos of 2021 and 2025,
 - **The school** (-4460,-2110), traced on the photo of 2025: asphalt between and round its houses (`pipeline/asphalt_yards.py`, three yards), and on it a small ball court of turf, earth and gravel to climb on, a terrace of planks, rubber in blue and orange
   and squares for king (`src/yards/mosse-school-yard.js`). Its roofs are dark grey sheet, that of the hall bluer (`biskopsgarden.js`); in the photo each has a very low ridge, here they are flat. The green roof of the passage between two of the houses is not drawn.
 - **Walls, fences and hedges** are the city's survey (`pipeline/plot_edges.py`, "Norra Biskopsgården, by Svarte mosse"): round nearly every garden of Solvädersbyn, along the ground floors outside the yards, round the nurseries. The survey says only "fence": here steel mesh by the flats and round the ball courts, boards round the gardens and where one touches a house.
+
+## East of the tram, x -4390 to -3973
+
+Compared with the photo of 2025 on 27 December. Looks: `src/buildings/districts/biskopsgarden.js`. Outlines from the city's base map in `pipeline/missing_houses.json`:
+- **The curved garage** (-4125,-2329), 1285 m2 under sedum, with the base map's roof edge at 61.0 m, was a hut of 34 m2. New as well: the annexe under sedum (-4495,-1689) and seven sheds.
+- **Twelve houses stood 1.3 to 4.6 m beside their place**: the terraces at (-4021,-1775) and (-4071,-1639) over their own car bays, two rows more, three high slabs and five villas. Each has the outline of its roof edge now.
+- **Between the houses** (`pipeline/biskop_courts.py` writes `src/yards/far/biskop-courts.js`; `biskop-play.js` has what one plays on): four playgrounds, the yard of the nursery (-4282,-1965), patios, asphalt along the walls of the two southern courts, a bay before each home of the terraces.
+- Not known: what the walls of the garages are made of, and which sort each thing on the playgrounds is. Not drawn: the bare rock that fills most of the court at (-4275,-1630) and lies in that at (-4285,-2245).
 
 ## Not known
 

@@ -50,7 +50,7 @@ LOWEST = 18  # dm: a garage or shed on the slope there, whose eaves are lower th
 # Backa north of what backa_far.py lists: Sägengatan, Litteraturtorget, the church and the north of Backa Röd (T72), all of it off the height grid
 AREAS["sagengatan"] = (0, 3950, 1003, 4500)
 GROUNDS["sagengatan"] = {"WEST": 147700, "EAST": 149200, "SOUTH": 6402350, "MIDDLE": 6402850, "NORTH": 6403400}
-AREAS["backatop"] = (0, 4500, 1003, 5150)  # and what is left of Backa north of that: the houses round its centre, slabs, villas in the north-west (T72)
+AREAS["backatop"] = (0, 4500, 1003, 5150)  # and what is left of Backa north of that: the houses round its centre, slabs, villas in the north-west (T72). After it, selma_wings.py
 GROUNDS["backatop"] = {"WEST": 147700, "EAST": 149200, "SOUTH": 6402900, "MIDDLE": 6403450, "NORTH": 6404100}
 # Between the hospital and the railway: the villas of Sävenäs, and those of Partille beyond the edge of the city, which since then come from far/savedalen-west.json, see HANDED_OVER (T56)
 AREAS["savenas"] = (4640, 1910, 5800, 2560)
@@ -152,6 +152,7 @@ ADDED += [[[1715, 43491, 682, 44029, 597, 43866, 733, 43795, 706, 43745, 566, 43
           [[9750, 43254, 9829, 43248, 9836, 43342, 9758, 43347]]]  # a red shed beside a nursery school
 GONE += [(117.2, -4365), (857.7, -4107.4), (105.6, -3973), (72.6, -4117.8), (57, -4120.8), (612.5, -4442.4)]  # these two, a lawn, and strips of wall
 GONE += [(748.5, -5133.1)]  # an open car park at Backadalen, which the map has as a house
+GONE += [(990.5, -4705.4)]  # one outline round three sides of a court: four houses in far/backa-court-houses.json
 SHELTERS = [(33.7, -4035.5), (86.5, -3998.8), (193.5, -3982.4), (189.6, -3991.9)]  # x, z: roofs over bicycles between the slabs west of Litteraturgatan, off the photo; the map has none of them
 ADDED += [[[354, 40442, 392, 40422, 322, 40268, 282, 40288]], [[880, 40075, 916, 40055, 850, 39900, 814, 39918]], [[1950, 39906, 1988, 39886, 1921, 39742, 1882, 39761]], [[1888, 39952, 1935, 39934, 1900, 39886, 1856, 39904]]]
 GONE += [(2610.1, -5147.7), (2590, -5137.6), (2685.6, -5147.6), (2480.6, -5144.6), (2480.1, -5156.1), (2499.4, -5146.4)]  # those that reach over the end of the ground at z -5140, one of them in two halves cut slantwise: in ADDED up to there, but the one at 2685.6, of which too little is left
@@ -186,6 +187,7 @@ KINDS |= {(117.2, -4365): {"c": "school"}, (861.05, -4107.4): {"c": "church"},
           (592.7, -4379.1): {"h": 28}, (555.3, -4312.2): {"h": 28}, (398.2, -3983.9): {"h": 140}, (637.9, -3950.3): {"h": 22, "c": "parking"},
           (979.3, -4329.75): {"h": 28, "g": 1, "c": "shed"}, **dict.fromkeys([(564, -4446), (531, -4382), (537, -4451)], {"c": "shed"})}  # two sheds under grass, the public house at Litteraturtorget by its shadow, and the large deck, level with the street in the east
 KINDS |= dict.fromkeys(SHELTERS, {"c": "carport", "h": 25, "g": 1})
+KINDS[894.25, -4696.7] = {"c": "parking"}  # the shops at Selma Lagerlöfs torg, with cars on their roof
 KINDS[989.45, -4706.8] = {"c": "annexe"}  # a round stair tower against a house at Selma Lagerlöfs torg
 LEAN = [(5247.0, -670.0), (5224.3, -643.2), (5193.0, -624.0), (5160.0, -606.0), (5124.0, -597.0)]  # x, z: rows at Stockvagnsgatan under one roof with eaves at two heights: the base map has them without the double garages, which stand before them
 ACROSS = {  # x, z: long houses under tiles whose eaves step or whose tiles change: outlines off the base map, cut along these lines, x, z to x, z
@@ -533,7 +535,8 @@ def read(raw, survey, name, area):
 
 
 # The villas of Partille west of x 5800, which western_villas.py makes off the photo of 2021. Another place that takes ground from AREAS must be added here, or its houses stand there twice.
-HANDED_OVER = [(x0, -z1, x1, -z0) for x0, z0, x1, z1 in json.loads((far_layers.HERE / "far" / "savedalen-west.json").read_text(encoding="utf-8"))["boxes"] + [[5285, -2990, 5800, -2672], [5385, -825, 5480, -690], [5365, -690, 5400, -650]]]  # the last: its works, far/partille-works-houses.json, and the new quarter at Robertshöjd, far/smorslottet-houses.json
+HANDED_OVER = [(x0, -z1, x1, -z0) for x0, z0, x1, z1 in json.loads((far_layers.HERE / "far" / "savedalen-west.json").read_text(encoding="utf-8"))["boxes"] + [[5285, -2990, 5800, -2672], [5385, -825, 5480, -690], [5365, -690, 5400, -650],
+    [5080, -1385, 5095, -1375], [5010, -1570, 5025, -1550], [5265, -1862, 5275, -1854], [5226, -1874, 5238, -1866], [5315, -1492, 5326, -1480], [5384, -590, 5390, -585], [5448, -610, 5455, -604], [5028, -1322, 5034, -1316], [5094, -1240, 5101, -1230], [5414, -1572, 5421, -1565], [5442, -1350, 5449, -1343]]]  # its works, far/partille-works-houses.json, the new quarter at Robertshöjd, far/smorslottet-houses.json, and seven round the hospital with eaves at several heights under one outline, far/hospital-heights-houses.json, and the school south-east of it, far/robertshojd-school-houses.json, and two of the new quarter north of it, far/smorslottsparken-houses.json (T67)
 
 
 def main(raw, data, only=None):

@@ -21,6 +21,7 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 | The square at (-4440,-570) | one and two floors, flat grey roofs with edges of green copper |
 | (-3984,-3150) and round it | angled houses under orange tiles, pale red walls |
 | (-2705,-2698), (-2669,-2645), (-2611,-2595) | angled blocks of three floors under red tiles, a hipped roof |
+| Two parking halls (-4125,-2329), (-4080,-2426) | sedum on the roof, two strips of pale sheet with a vent at the end of each. In the map a lane ends at a wall of each and a footpath at an end: there the game has a gate and a door. How wide they are and what the walls are made of shows in no photo |
 | Terraces (-3012,-2891 to -2883,-2752) | two floors, cream walls, flat dark roofs, each a step from the next, green caps on the chimneys (not drawn) |
 | Rows of about 2020 (-4020,-1771 to -3988,-1637) | two floors, white, pale grey sheet |
 

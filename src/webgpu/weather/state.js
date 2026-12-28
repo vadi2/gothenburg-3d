@@ -17,5 +17,5 @@ export function weatherOf(ctx) {
   const { rain = 0, fog = 0, snow = 0, snowLies: lies = 0 } = ctx.sky;
   // The streets are asked for when snow lies for the first time. (ctx.load keeps them: the features have them already.)
   if (lies > 0 && of !== ctx && ctx.load) { of = ctx; ctx.load('roads').then((r) => { roads = { segments: r.segments, heightAt: (x, z, y) => ctx.heightAt(x, z, y) }; }, () => {}); }
-  return { rain, fog, snow, lies, rider: ctx.mode === 'ride' && ctx.player ? ctx.player.position : null, ground: roads };
+  return { rain, fog, snow, lies, rider: ctx.mode === 'ride' && ctx.player && !ctx.player.walking ? ctx.player.position : null, ground: roads };
 }

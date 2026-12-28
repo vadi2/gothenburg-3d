@@ -39,11 +39,11 @@ export const LOOKS = {
 
 const HOUSES = [
   [428, 1740, 'jrSheet'], [463, 1739, 'jrFelt'], [505, 1650, 'jrMossy'], [512, 1832, 'jrBridge'],
-  [45, 1596, 'jrNurseryWest', 0, 0, '#b5674f'], [63, 1606, 'jrNurserySouth', 0, 0, '#b5674f'], [374, 1687, 'jrNurseryFlat'], [345, 2130, 'jrPavilion'], [9, 1358, 'jrVilla'], [328, 1885, 'jrBarrack'],
-  [1044, 1893, 'jrTiles', 0, 0, '#cf7c4a'], [433, 1645, 'jrTiles', 0, 0, '#c97a50'], [414, 2489, 'jrNursery', 0, 0, '#8a5a48'], [1124, 2271, 'jrShop'],
+  [45, 1596, 'jrNurseryWest', 0, 0, '#b5674f'], [63, 1606, 'jrNurserySouth', 0, 0, '#b5674f'], [374, 1687, 'jrNurseryFlat'], [345, 2130, 'jrPavilion'], [9, 1358, 'jrVilla'], [326.5, 1885.5, 'jrBarrack'],
+  [1044, 1893, 'jrTiles', 0, 0, '#cf7c4a'], [433, 1645, 'jrTiles', 0, 0, '#c97a50'], [414, 2487.8, 'jrNursery', 0, 0, '#8a5a48'], [1124, 2271, 'jrShop'],
   [1014, 1769, 'jrPale'], [925, 1712, 'jrWhite'], [616, 1742, 'jrFelt'], [1126, 2157, 'jrGreen'], [893, 1662, 'jrMoss'],
   [1223.5, 1920.2, 'jrSolar'], [551.4, 2213.4, 'jrBlack'],
-  [783, 2234, 'jrSlope'], [824, 2263, 'jrShed'], [515, 2474, 'jrShed'], [623, 2704, 'jrMossHip'], [185, 1483, 'jrMossHip'],
+  [783, 2234, 'jrSlope'], [824, 2263, 'jrShed'], [514.2, 2473.2, 'jrShed'], [623, 2704, 'jrMossHip'], [185, 1483, 'jrMossHip'],
   [675.6, 1639.0, 'jrCopper'], [729.3, 1640.4, 'jrBlue'], [665.2, 1627.9, 'jrBlue'], [707.6, 1557.7, 'jrMoss'], [708.0, 1532.7, 'jrGreen'], [711.9, 1544.2, 'jrRed', 0, 0, '#b5674f'],
   [706.4, 1589.1, 'jrPale'], [757.0, 1980.7, 'jrGreen'], [904.5, 2033.4, 'jrMoss'], [-45.6, 1580.3, 'jrMoss'], [718.7, 1661.3, 'jrFelt'], [706.6, 1666.3, 'jrFelt'],
   [691.7, 1672.8, 'jrFelt'], [301.3, 1445.3, 'jrFelt'], [375.6, 1788.2, 'jrRed', 0, 0, '#c98672'], [381.6, 1781.5, 'jrRed', 0, 0, '#b98468'], [371.4, 1795.1, 'jrRed', 0, 0, '#b98468'],

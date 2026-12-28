@@ -88,7 +88,7 @@ const EVERGREENS = [null, 0.1, 0.35, 0.75]; // share of them in a wood, by bits 
 // Colour of the ground, and how much of the terrain's own grass it hides
 const GROUND = [['#6a7744', 0], ['#434a2b', 0.95], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#424a30', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
-const PATH = 10, HEDGE = 11, BED = 12;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables; 13 is a path of asphalt, drawn as a street without lines
+const PATH = 10, HEDGE = 11, BED = 12, ASPHALT_PATH = 13;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables; 13 is a path of asphalt, drawn as a street without lines
 const SURVEYED = ['Grimmered', 'West of Grimmered', 'Nya Varvet, western Hagen and Påvelund', 'Toltorp west', 'Toltorp under the rock', 'Toltorp far villas', 'Kyrkbyn', 'Bräcke, west of the outlines', 'North of Gulmårevägen', 'Biskopsgården and Tuve, beyond the outlines']; // districts of plot-edges.json with the real hedges: here none are made up
 const HIGHWAYS = 2, RAMP = 5, WEST = -3900; // ... but for the first two places in STREETS and their ramps, which are all west of this x
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']); // no street goes on from these
@@ -328,6 +328,7 @@ async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0
   return t;
 }
 
+const KEEP_OFF = new Set(['building', 'pool']); // no garden tree grows out of these
 /** Fills up the woods, and gardens with small trees. In each cell in random order, so that any first part of them is a fair sample. */
 async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, out, beside, groundAt, kept, gap, pause) {
   const chance = rng(4711), more = rng(1864), { spacing } = TREES[ctx.quality], [[, closest]] = spacing;
@@ -337,7 +338,7 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     const spruce = wood && random() < (evergreens ?? 0.38 + grove * 0.5), tall = (wood ? (spruce ? 15 : 13) : GARDEN) * (0.7 + 0.6 * random());
     const tree = [x, z, wide * (wood ? FULL : 1) * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28];
     if (!wanted || inReal(x, z) || onStreet(ctx, x, z)) return; // trees.js plants the real ones there. After the last random(), as below: new houses or streets move no tree elsewhere
-    if (amongCars(ctx, x, z) || ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building')) return; // houses of the city stand out here too
+    if (amongCars(ctx, x, z) || ROUND.some(([i, j]) => KEEP_OFF.has(ctx.blockedAt(x + i, z + j)?.kind))) return; // houses of the city stand out here too
     const real = beside(x, z); // one can ride into it: not on the last metres of the city's roads, nor in its water
     if (real && (byRoad(ctx, x, z) || ctx.blockedAt(x, z)?.kind === 'water')) return;
     if (!ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)) { if (real) ctx.edgeTrees.push([...tree, groundAt(x, z)]); else cellAt(x, z)[spruce ? 'spruce' : 'broad'].push(tree); } // far-yards.js, the tracks, car parks and what outskirts-clear.js lists.
@@ -421,7 +422,7 @@ async function farLines(data, out, byHomes, pause, surveyed) {
     const always = kind === HEDGE || kind === BED, real = kind < HIGHWAYS ? inE6 : inRealStreets; // of the others none is drawn between the real streets, but for a few ramps and bridges
     const half = data.widths[kind] / 2, points = dense(mapped, 1);
     for (const [i, p] of points.entries()) {
-      if (!near(p, true) || (!always && real(...p)) || (kind === PATH && pathless(...p))) continue;
+      if (!near(p, true) || (!always && real(...p)) || unwalked(kind)?.(...p)) continue;
       if (kind === HEDGE && byGardens(...p) && surveyed(...p)) continue;
       if (kind >= HEDGE) { green.add(...p, half); continue; }
       const [ax, az] = points[Math.max(i - 1, 0)], [bx, bz] = points[Math.min(i + 1, points.length - 1)], l = Math.hypot(bx - ax, bz - az) || 1;
@@ -625,7 +626,8 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
       const gone = (x, z) => surveyed(x, z) || isClear(x, z);
       if (line.some((p) => gone(...p))) kept = shown(dense(mapped, 1), gone);
     } else if (kind === BED) { if (dense(mapped, 1).some((q) => isClear(...q))) kept = []; } else kept = shown(line, isHighway(ctx, way.kind[s], line) ? inE6 : inRealStreets);
-    if (way.kind[s] === PATH && dense(mapped, 1).some((q) => pathless(...q))) kept = kept.flatMap((part) => shown(dense(part, 1), pathless));
+    const covered = unwalked(way.kind[s]);
+    if (covered && dense(mapped, 1).some((q) => covered(...q))) kept = kept.flatMap((part) => shown(dense(part, 1), covered));
     for (const part of kept) if (part.length > 1) runs.push([s, part, hedges.has(s)]);
   }
   const level = ([x, z]) => drawnAt(x, z); // but hedges on surfaceAt, or they would float
@@ -1009,11 +1011,16 @@ async function terrainReady(ctx) {
 
 // The places that have a file of their own, src/yards/far/<place>.js. New ones go there, not into the lists above
 for (const [list, name] of [[GONE, 'GONE'], [BUILT, 'BUILT'], [ACROSS, 'ACROSS'], [SURVEYED, 'SURVEYED'], [GARDENS, 'GARDENS'], [HEDGED, 'HEDGED']]) list.push(...far(name));
-const PATHLESS = new Grid(40);
-for (const ring of far('PATHLESS')) {
-  const xz = ring.flat(), { minx, minz, maxx, maxz } = ringBounds(xz);
-  PATHLESS.insert(ringTester(xz), minx, minz, maxx, maxz);
+/** Is this spot in one of the outlines in the lists of that name? */
+function within(name) {
+  const grid = new Grid(40);
+  for (const ring of far(name)) {
+    const xz = ring.flat(), { minx, minz, maxx, maxz } = ringBounds(xz);
+    grid.insert(ringTester(xz), minx, minz, maxx, maxz);
+  }
+  return (x, z) => grid.at(x, z).some((inside) => inside(x, z));
 }
-/** Is no gravel path drawn here? */
-const pathless = (x, z) => PATHLESS.at(x, z).some((inside) => inside(x, z));
+const PATHLESS = within('PATHLESS'), WALKLESS = within('WALKLESS');
+/** Where no path of this kind is drawn, as a function of x and z; undefined for streets, hedges and beds. */
+const unwalked = (kind) => (kind === PATH ? PATHLESS : kind === ASPHALT_PATH ? WALKLESS : undefined);
 const PLACED_HEDGES = far('HEDGES'), FELLED = new Set(far('FELLED').map(String));

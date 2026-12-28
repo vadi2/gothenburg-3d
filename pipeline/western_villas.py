@@ -215,6 +215,16 @@ def colour(px, ring, old=None):
     return toned(k) if old else k
 
 
+def middle(p):
+    """x, z of the middle of the box round a roof."""
+    return (p.bounds[0] + p.bounds[2]) / 2, -(p.bounds[1] + p.bounds[3]) / 2
+
+
+def by_hand(p):
+    """The colour that "tones" gives a roof, or None."""
+    return next((k for x, z, k in SEEN["tones"] if math.dist((x, z), middle(p)) < 3), None)
+
+
 def words(p, px, place):
     """A roof in the words of gables.js. Brightness on a grid along and across the house: how much of its spread is gone once it is cut where a ridge along it would lie, one across it, or a ridge with hips at both ends."""
     r = np.array(p.minimum_rotated_rectangle.exterior.coords)
@@ -287,8 +297,11 @@ KEYS = {  # what a pipeline/far/<place>.json may hold, one a line and by the alp
     "cut",
     "drives",  # far_paving.py
     "gone",  # far_hedges.py
+    "joined",  # far_small_streets.py
     "links",
     "more",
+    "nopath",  # ways_to_houses.py
+    "photos",  # far_paving.py
     "seen",
     "sheds",
     "slabs",  # far_paving.py
@@ -296,6 +309,7 @@ KEYS = {  # what a pipeline/far/<place>.json may hold, one a line and by the alp
     "toned",  # the photo is that of 2021: roofs in the tones of 2025 (roof_tone.py)
     "unpaved",  # far_paving.py
     "walked",  # far_small_streets.py
+    "walls",  # far_paving.py
     "wide",  # far_osm_ground.py
     "year",
 }
@@ -355,7 +369,6 @@ def main(raw, data, only=None):
         queue, whole = [], set()  # a roof, its corners with their heights (of `more` only how high the eaves are above the ground, m), and what is said of it by hand; the outlines that CUT has
         if said.get("tanks"):
             whole.update(k for ks, *_ in round_ones(shapes) for k in ks)
-        middle = lambda p: ((p.bounds[0] + p.bounds[2]) / 2, -(p.bounds[1] + p.bounds[3]) / 2)
         for middles, courts, cuts, tops, hand in cut_here:
             mine_too = [k for k, p in enumerate(shapes) if p.area > 60 and any(math.dist((p.centroid.x, -p.centroid.y), m) < 4 for m in middles)]
             whole.update(mine_too)
@@ -411,7 +424,7 @@ def main(raw, data, only=None):
                 if w is None and not hand and c not in SHEDS and q.area >= HOME:
                     w = words(q, px, place)
                 b = {"r": r.reshape(-1).tolist(), "h": round(h * 10), "e" if told and c not in {*SHEDS, "annexe"} or c in ("detached", "semidetached_house") else "g": 1, "c": c}
-                rows.append({**b, **({"k": tone} if (tone := colour(px, seen, asked.get("toned"))) and tone != "#ffffff" else {}), **({} if w is None else {"words": w})})
+                rows.append({**b, **({"k": tone} if (tone := by_hand(q) or colour(px, seen, asked.get("toned"))) and tone != "#ffffff" else {}), **({} if w is None else {"words": w})})
                 used = shapely.union(used, q)
                 continue
             x, y = heights.TO_CITY.transform(heights.ORIGIN[0] + r[:, 0] / 10 / heights.M_LON, heights.ORIGIN[1] + r[:, 1] / 10 / heights.M_LAT)
@@ -433,7 +446,7 @@ def main(raw, data, only=None):
             b = {"r": r.reshape(-1).tolist(), "h": round(max(h, 2.4 if w is not None else 2.2) * 10), "g" if h < LOW else "e": 1, "c": c}
             if courts := [ring_of(shapely.Polygon(c))[::-1].reshape(-1).tolist() for c in biggest(p).interiors]:  # of CUT; the other way round, as in buildings.json
                 b["holes"] = courts
-            tone = next((k for x, z, k in SEEN["tones"] if math.dist((x, z), middle(q)) < 3), None) or colour(px, seen, asked.get("toned"))  # by hand where solar cells, a glass roof or one sunlit slope hide the colour
+            tone = by_hand(q) or colour(px, seen, asked.get("toned"))  # by hand where solar cells, a glass roof or one sunlit slope hide the colour
             if tone:
                 b["k"] = tone
             if sheds and c == "annexe":

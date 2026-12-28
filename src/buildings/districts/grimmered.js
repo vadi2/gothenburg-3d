@@ -13,6 +13,7 @@ import { NORTH_WEST, NORTH_WEST_PANELS } from './grimmered-north-west.js';
 import { VILLAS, VILLA_PANELS } from './grimmered-villas.js';
 import { BLACK_ROWS, BLACK_ROW_PANELS } from './grimmered-black-rows.js';
 import { CORNER, CORNER_PANELS } from './grimmered-corner.js';
+import { PAIRS, REDRAWN, REDRAWN_PANELS } from './grimmered-redrawn.js';
 import { LOOKS as TERRACE_LOOKS, NAMED as TERRACES } from './grimmered-terraces.js';
 import { LOOKS as BRICK_LOOKS, NAMED as BRICK_ROWS, look as brickRow } from './grimmered-brick-rows.js';
 import { PANELS } from './grimmered-panels.js';
@@ -46,7 +47,7 @@ export const LOOKS = {
   // Four dormers of sheet on each slope.
   grimmeredRowGreen: row('#e6e2d6', { col: '#bccdbd' }),
   grimmeredRowRed: row('#e6e2d6', { col: '#ad5140' }),
-  grimmeredBrickRow: brickRow([-3497.6, 3652.4], [-3501.1, 3701.4], [0.085, 0.223, 0.368, 0.507, 0.643, 0.786, 0.926], undefined, { solar: { parts: [[1, 0, 0.31, 0.43, 0.06, 0.78]] } }),
+  grimmeredBrickRow: brickRow([-3497.4, 3651.4], [-3500.9, 3700.4], [0.085, 0.223, 0.368, 0.507, 0.643, 0.786, 0.926], undefined, { solar: { parts: [[1, 0, 0.31, 0.43, 0.06, 0.78]] } }),
   // Homes in a T round small gardens under low ridges of grey sheet. Their walls are hardly seen from above: a guess.
   grimmeredAtrium: { style: LAMELLA, walls: ['#a8735d'], brick: 1, plain: 1, roof: 'gabled', wings: 1, pitch: 0.14, sheet: '#667078', stack: 0, lights: 0 },
   blackRowEast: blackRow([1, -0.04]), blackRowWest: blackRow([-1, 0.04]),
@@ -80,11 +81,11 @@ const NAMED = [
   [-4066, 3203, 'worksGrey'], [-4052, 3189, 'worksGrey'], [-4098, 3240, 'worksPurple'], [-4016, 3159, 'worksBrown'],
   [-3398, 3185, 'grimmeredRowGreen'], [-3388, 3206, 'grimmeredRowGreen'],
   [-3378, 3228, 'grimmeredRowRed'], [-3391, 3250, 'grimmeredRowRed'], [-3369, 3262, 'grimmeredRowRed'],
-  [-3493, 3677, 'grimmeredBrickRow'],
+  [-3492, 3676, 'grimmeredBrickRow'],
   ...BRICK_ROWS, ...TERRACES,
-  [-4001, 4149, 'edgeCourt'], [-3996, 4170, 'edgeHall'], [-4159, 4150, 'edgeShop', 32, 1],
-  ...[[-3844, 3844], [-3845, 3859], [-3846, 3874], [-3809, 3847], [-3810, 3862], [-3811, 3876], [-3776, 3850], [-3776.5, 3865], [-3778, 3879]].map(([x, z]) => [x, z, 'grimmeredAtrium']),
-  ...[[-3483, 3660], [-3483, 3666], [-3484, 3673], [-3484, 3677], [-3484, 3680], [-3485, 3687], [-3485, 3694], [-3486, 3701]].map(([x, z]) => [x, z, 'grimmeredStore']),
+  [-4001, 4149, 'edgeCourt'], [-3996, 4170, 'edgeHall'], [-4159, 4151, 'edgeShop', 32, 1],
+  ...[[-3844, 3843], [-3845, 3857], [-3846, 3872], [-3810, 3845], [-3811, 3860], [-3812, 3875], [-3776, 3848], [-3777.1, 3864], [-3778, 3878]].map(([x, z]) => [x, z, 'grimmeredAtrium']),
+  ...[[-3482, 3659], [-3483, 3665], [-3483, 3672], [-3484, 3676], [-3484, 3679], [-3484, 3686], [-3485, 3693], [-3485, 3700]].map(([x, z]) => [x, z, 'grimmeredStore']),
   [-3413, 3396, 'grimmeredPreschool'], [-3380, 3402, 'grimmeredPreschool'], [-3400, 3378, 'grimmeredPreschool'],
   [-3571, 3854, 'grimmeredPreschool'], [-3600, 3824, 'grimmeredPreschool'], [-3575, 3813, 'grimmeredPreschool'],
   [-3640, 3798, 'grimmeredPreschool'], [-3659, 3814, 'grimmeredPreschool'], [-3635, 3814, 'grimmeredPreschool'], [-3588, 3769, 'grimmeredPreschoolNew'],
@@ -112,7 +113,7 @@ const HOUSES = {
     -3649, 4003, -3597, 3176, -3593, 3650, -3584, 3707, -3582, 3339, -3546, 3582, -3538, 3692, -3533, 3329, -3502, 3235, -3345, 3407, -3273, 3297, -3263, 3453,
   ],
   tanBrick: [
-    -3849, 3689, -3826, 3506, -3788, 3981, -3741, 3096, -3724, 3271, -3721, 3095, -3601, 3326, -3472, 3297, -3434, 3275, -3422, 3149, -3240, 3365,
+    -3849, 3688, -3826, 3506, -3788, 3981, -3741, 3096, -3724, 3271, -3721, 3095, -3601, 3326, -3472, 3297, -3434, 3275, -3422, 3149, -3240, 3365,
   ],
   apricot: [
     -3929, 3336, -3742, 3394, -3597, 4134, -3571, 3365, -3559, 3257, -3344, 3352, -3317, 3401,
@@ -132,10 +133,10 @@ const HOUSES = {
     -3766, 3397, -3682, 3121, -3642, 3138, -3569, 3979, -3564, 3999, -3555, 3299, -3532, 3178, -3516, 3974, -3500, 3171, -3497, 3974, -3312, 3236,
   ],
   unseen: [
-    -3966, 3524, -3966, 3558, -3965, 3605, -3965, 3821, -3960, 3287, -3949, 3650, -3940, 3627, -3938, 4130, -3928, 4097, -3896, 3372, -3894, 3542, -3894, 3868, -3887, 4138, -3874, 3670,
+    -3966, 3524, -3966, 3558, -3965, 3605, -3965, 3821, -3960, 3287, -3949, 3650, -3940, 3627, -3938, 4130, -3928, 4097, -3896, 3372, -3894, 3542, -3894, 3868, -3887, 4138, -3873, 3669,
     -3865, 3525, -3824, 3954, -3820, 3349, -3819, 3379, -3817, 3620, -3817, 3928, -3801, 3692, -3791, 3952, -3788, 3548, -3764, 3546, -3762, 3933, -3750, 3451, -3744, 3621, -3743, 3270,
-    -3738, 3547, -3737, 4131, -3735, 3212, -3725, 3931, -3725, 3990, -3722, 3391, -3722, 3421, -3717, 3646, -3711, 3963, -3708, 3895, -3706, 3602, -3704, 3483, -3704, 3559, -3703, 3917,
-    -3700, 3583, -3700, 3941, -3696, 3175, -3693, 3608, -3681, 3316, -3681, 3875, -3679, 3082, -3672, 3923, -3670, 3586, -3665, 3056, -3665, 3631, -3657, 4053, -3656, 3880, -3644, 4095,
+    -3738, 3547, -3737, 4131, -3735, 3212, -3725, 3931, -3725, 3988, -3722, 3391, -3722, 3421, -3717, 3646, -3711, 3963, -3708, 3895, -3706, 3602, -3704, 3483, -3704, 3559, -3703, 3917,
+    -3700, 3583, -3700, 3941, -3696, 3175, -3693, 3608, -3681, 3316, -3681, 3875, -3679, 3082, -3672, 3923, -3670, 3586, -3665, 3056, -3665, 3631, -3657, 4053, -3656, 3880, -3644, 4094,
     -3632, 4033, -3628, 3312, -3625, 3885, -3623, 3153, -3622, 3918, -3611, 3294, -3607, 3082, -3605, 3568, -3597, 3919, -3590, 3990, -3582, 3436, -3564, 3598, -3563, 3916, -3542, 3926,
     -3540, 3557, -3537, 3376, -3532, 3157, -3525, 3347, -3524, 3660, -3523, 3939, -3520, 3574, -3513, 3712, -3513, 3305, -3513, 4060, -3512, 3480, -3506, 3195, -3505, 3211, -3501, 3937,
     -3497, 3578, -3483, 3930, -3481, 3279, -3476, 3560, -3394, 3459, -3347, 3441, -3342, 3257, -3286, 3411, -3257, 3242,
@@ -143,10 +144,10 @@ const HOUSES = {
   // <table
 };
 
-// Wings that have an outline of their own (pipeline/blocks/grimmered.py), and the house whose walls they have: x, z of the middle of both.
-const WINGS = [[-3869, 3608, -3880, 3608], [-3957, 3295, -3960, 3287], [-3960, 3302, -3960, 3287], [-4274, 3036, -4270, 3033]];
+// Wings that have an outline of their own (pipeline/blocks/grimmered.py, grimmered_pairs.py), and the house whose walls they have: x, z of the middle of both.
+const WINGS = [[-3869, 3608, -3880, 3608], [-3957, 3295, -3960, 3287], [-3960, 3302, -3960, 3287], [-4274, 3036, -4270, 3033], ...PAIRS];
 
-const shapeOf = (roof) => { if (roof === 'flat') return 'flat'; return roof.startsWith('W Hip') ? 'hipped' : 'gabled'; };
+export const shapeOf = (roof) => { if (roof === 'flat') return 'flat'; return roof.startsWith('W Hip') ? 'hipped' : 'gabled'; };
 export const readAt = (at, x, z) => { for (const dx of [0, -1, 1]) for (const dz of [0, -1, 1]) { const k = at.get(`${Math.round(x) + dx},${Math.round(z) + dz}`); if (k) return k; } };
 
 const RING = DISTRICTS.find(([name]) => name === 'Grimmered')[1];
@@ -162,8 +163,8 @@ export function settle(buildings, chance) {
   let found = settleHouses(buildings, NAMED, LOOKS);
   const colours = new Map([...Object.entries(HOUSES), ...Object.entries(WESTERN_WALLS)].flatMap(([k, at]) => at.flatMap((x, i) => (i % 2 ? [] : [[`${x},${at[i + 1]}`, k]]))));
   const roofs = new Map(ROOFS.map(([x, z, text]) => [`${x},${z}`, text]));
-  const edge = new Map([...EDGE, ...WEST, ...SOUTH, ...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER].map(([x, z, roof, wall = 'unseen']) => [`${x},${z}`, { roof, wall }]));
-  const panels = new Map([...PANELS, ...SOUTH_PANELS, ...ESTATE_PANELS, ...NORTH_WEST_PANELS, ...VILLA_PANELS, ...BLACK_ROW_PANELS, ...CORNER_PANELS].map(([x, z, fields]) => [`${x},${z}`, fields]));
+  const edge = new Map([...EDGE, ...WEST, ...SOUTH, ...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...REDRAWN].map(([x, z, roof, wall = 'unseen']) => [`${x},${z}`, { roof, wall }]));
+  const panels = new Map([...PANELS, ...SOUTH_PANELS, ...ESTATE_PANELS, ...NORTH_WEST_PANELS, ...VILLA_PANELS, ...BLACK_ROW_PANELS, ...CORNER_PANELS, ...REDRAWN_PANELS].map(([x, z, fields]) => [`${x},${z}`, fields]));
   const homes = new Grid(NEAR), garages = [];
   for (const b of buildings) {
     if (ROOMY.test(b.look) && b.r[0][1] < -36500) b.room = ROOM;

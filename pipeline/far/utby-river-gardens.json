@@ -1,4 +1,5 @@
 {
+"slabs": "photo",
 "about": "The gardens of Utby between the river and utby-hills.json, from x 5000 to the city's edge: hedges, drives and patios only, the houses come from the older lists.",
 "boxes": [],
 "drives": [[5000, -3330, 5560, -3000], [5560, -3330, 5800, -3080]],

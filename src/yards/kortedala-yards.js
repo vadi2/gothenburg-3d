@@ -19,8 +19,7 @@ export const YARDS = [
   [[[4132, -4984.5], [4153.5, -4979.5], [4152, -4960.5], [4147, -4949], [4130.5, -4951.5]]],
   [[[4271.5, -5114.5], [4276.71, -5120], [4260.5, -5120]]],
   [[[4218.5, -5109.5], [4232.5, -5111], [4260, -5084], [4252.5, -5076.5], [4223.5, -5099.5]]],
-  // The schools: the yard between the wings, the turning place, and the car park by the tram; the front of the offices
-  [[[4049, -5086.5], [4066.5, -5081.5], [4071.5, -5069], [4104.03, -5120], [4050.5, -5120]]],
+  // The schools: the turning place, and the car park by the tram; the front of the offices
   [[[3975.5, -5057.5], [4008.5, -5061.5], [4024, -5051], [4019, -5031], [4008.5, -5018], [3991, -5020.5], [3975.5, -5041]], [[3991.5, -5045.5], [3998, -5047], [4003, -5039.5], [4000, -5030.5], [3993.5, -5031.5]]],
   [[[3824.5, -5113.5], [3864, -5106], [3862.5, -5094.5], [3823.5, -5102]]],
   // Round the park: the shops at the end of the towers, the garages by the main road and the long car park across it
