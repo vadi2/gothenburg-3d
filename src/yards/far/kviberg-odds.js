@@ -101,8 +101,8 @@ export const BLOCKS = [
   // Before the school: planters of rusty steel, the round bench, beds
   ...[[4846.7, -3269.3], [4849.3, -3266.7], [4849.6, -3260]].map(([x, z]) => [x, z, 1.3, 1.3, 0.6, 0, '#9a5b41']),
   ...arc(4882.4, -3278, 2.4, 0, 315, 7).map(([x, z], i) => [x, z, 0.5, 1.8, 0.45, -i * 45, OAK]), [4875.3, -3284, 6.6, 0.5, 0.45, -8, PALE], [4874.4, -3272.9, 4.6, 2.6, 0.4, 0, SOIL],
-  // The hut and benches of the garden plots, and a bench in the middle of each
-  [4258.1, -2831.4, 4, 3.6, 2.5, 5, '#596066'], [4256.6, -2822.8, 2.2, 0.6, 0.5, 0, OAK], [4259.9, -2822.8, 2.2, 0.6, 0.5, 0, OAK], ...WHEELS.map(([x, z]) => [x, z, 1.8, 0.6, 0.5, 10, OAK]),
+  // The hut and benches of the garden plots, and the bench in the middle of the first
+  [4258.1, -2831.4, 4, 3.6, 2.5, 5, '#596066'], [4256.6, -2822.8, 2.2, 0.6, 0.5, 0, OAK], [4259.9, -2822.8, 2.2, 0.6, 0.5, 0, OAK], [4284.2, -2861.1, 1.8, 0.6, 0.5, 10, OAK],
 ];
 
 /** A low hedge round the car park of the chapel. */
