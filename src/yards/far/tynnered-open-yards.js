@@ -4,6 +4,7 @@
 import { disc } from '../brunnsbo-towers.js';
 import { way } from '../far-yards-plan.js';
 import { lines, mast } from '../kviberg-grounds.js';
+import { boards } from '../yard-things.js';
 
 const PINK = '#a28c85', SLAB = '#8f8d88', SAND = '#c9b08c', PALE = '#d3c7a4', BOARD = '#8a7350', RUST = '#6b4a30', GREEN = '#7a9b76';
 /** The green ball court of the school, (-4524, 5743): its corners, one of the long north-western side first. */
@@ -72,12 +73,6 @@ export const PLAY = [
   ['tower', -4588.4, 5704, 0.4, 0.5, 1], ['rocker', -4585.6, 5700.6, 0.4, 0.5, 2],
   ['tower', -4166.6, 6586.6, 0.5, 0.4, 1], ['greenTable', -4189.6, 6594.2, 0.6, 0.5, 0], ['greenBench', -4191.4, 6597.4, 2.2, 0.5, 0], ['greenBench', -4186.6, 6599.7, -0.4, 0.5, 0],
 ];
-
-/** A row of low boards along these points, each [x, z]. */
-const boards = (colour, tall, thick, line) => line.slice(1).map(([x, z], i) => {
-  const [u, w] = line[i];
-  return [(x + u) / 2, (z + w) / 2, Math.hypot(x - u, z - w), thick, tall, (Math.atan2(w - z, x - u) * 180) / Math.PI, colour];
-});
 
 export const BLOCKS = [
   // The contractor's (its sheds are in pipeline/onnered-south.json): wood under a blue sheet, sheet iron, and three containers
