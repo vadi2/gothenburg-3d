@@ -31,3 +31,8 @@ The middles are x, z in metres.
 | 3710, -5105; 4273, -5126 | car park south of the street; yard with bays | bays and lanes on the photo | which bays are taken |
 
 The game's ground ends at z -5152. Beyond it, and not built: the long house's northern wing (4090, -5150 to 4050, -5180), the northern corner of its middle part, that of the hall (4017, -5159) and most of the hall's back part, with the terrace and the green area between them. The three end in a plain wall at z -5151.5.
+
+## Yards along the south of Kortedala: `src/yards/far/kortedala-south.js` (T54, 28 December)
+Off the aerial photo of 2025 (CC0): the car parks at (3316,-4648), (3685,-4490) and (3722,-4425), the gravel yard of the club house (4380,-5058) with its roof of battens and blue tank, the gravel car park along the wood (4426,-4951), the
+fenced pitch (3683,-4437) and the yard of the nursery school (4150,-4447) with its rings of sand and slabs. Between the two parts of the club house stands a low link under dark felt (`pipeline/far/kortedala-south-houses.json`).
+Guesses: how high things are, the link's height (2.6 m), what the play things are, which bays are taken.
