@@ -388,6 +388,7 @@ import * as abyEast from './aby-east.js';
 // T60
 import * as jarnbrottNorth from './jarnbrott-north.js';
 import * as frolundaTorgEast from './frolunda-torg-east.js';
+import * as hospitalRoofs from './hospital-roofs.js';
 import * as jarnbrottVillas from './jarnbrott-villas.js';
 import * as dragspelsgatan from './dragspelsgatan.js';
 import * as tofta from './tofta.js';
@@ -436,6 +437,8 @@ import * as grinnekullen from './grinnekullen.js';
 import * as brunnehagen from './brunnehagen.js';
 import * as slattaDammen from './slatta-dammen.js';
 import * as slattaDammLast from './slatta-damm-last.js';
+import * as steppedSchool from './stepped-school.js';
+import * as tuveNewSchool from './tuve-new-school.js';
 // T74
 import * as ballskar from './ballskar.js';
 import * as exportgatan from './exportgatan.js';
@@ -522,6 +525,7 @@ const DISTRICTS = [
   // T60
   jarnbrottNorth,
   frolundaTorgEast,
+  hospitalRoofs,
   jarnbrottVillas,
   dragspelsgatan,
   tofta,
@@ -560,6 +564,7 @@ const DISTRICTS = [
   brunnehagen,
   slattaDammen,
   slattaDammLast,
+  steppedSchool, tuveNewSchool,
   // T74
   ballskar, selma,
   exportgatanNorth, exportgatan, // the first before the second, which gives the rest there a look

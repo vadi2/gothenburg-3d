@@ -44,7 +44,7 @@ T52 put the houses that the map did not have in place; these are closer to the p
 |---|---|---|
 | -441,2184 | two floors, 6.8 m, and one floor of 3.3 m in the west, cut in `pipeline/blocks/medicinaregatan_modules.py` | Twelve narrow roof strips with bright blue edges and blue stairs: put together from modules. Until 2023 a larger flat house stood here |
 | -1909,2720 | 2.8 m | Black roof, in the park's work yard |
-| -770,2435 | the map's height | A very low hipped roof of blue-grey sheet with four small vents along the ridge |
+| -770,2435 | the map's height | A very low hipped roof of dark slate-grey sheet with four small vents along the ridge |
 
 No photo shows their walls: the colours are guesses.
 
