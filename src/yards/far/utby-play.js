@@ -1,4 +1,4 @@
-// Four places to play between the houses of Utby which the game had as lawn (T56): (5249, -3762), (5331, -3183), the small park at (5891, -3605) with its car park, and the painted road for children at (5651, -3290).
+// Four places to play between the houses of Utby which the game had as lawn, or as a bare square of sand (T56): (5249, -3762), (5331, -3183), the small park at (5891, -3605) with its car park, and the painted road for children at (5651, -3290).
 // Off the city's aerial photo of 2025 (CC0). How high things are, and what the towers and swings look like, is a guess. m, x east and z south; src/yards/far.js says what is read here.
 import { disc } from '../brunnsbo-towers.js';
 import { way } from '../far-yards-plan.js';
@@ -38,6 +38,8 @@ export const COURTS = [
 /** The painted road: its outer edge, round the middle, and the inner one at six tenths of it. */
 const LOOP = [[5639.6, -3299.5], [5642, -3299], [5645.8, -3295.3], [5645.5, -3293.5], [5640, -3287.2], [5638.2, -3287], [5634.9, -3291.2], [5635, -3293.8]], MIDDLE = [5640, -3293.5];
 const shrunk = (k) => LOOP.map((p) => p.map((v, i) => +(MIDDLE[i] + (v - MIDDLE[i]) * k).toFixed(2)));
+/** Asphalt at the height of the courts, under what is painted on it. */
+export const STRIPS = [[shrunk(1.1)], [disc(5347, -3179.2, 2.2, 2.2)]];
 export const LINES = [
   [YELLOW, [[5337.3, -3197], [5339.5, -3198.7], [5345.6, -3198.7], [5345.6, -3195.6], [5342.8, -3193.7], [5338.4, -3193.7]]], [MAROON, disc(5347, -3179.2, 2, 2)],
   [WHITE, LOOP, shrunk(0.976)], [WHITE, shrunk(0.6), shrunk(0.57)],
