@@ -1,6 +1,7 @@
 // Fences read off the city's aerial photo of 2025 (CC0) and the map by hand, where pipeline/plot_edges.py has no district or the survey lacks them. The same form as public/data/plot-edges.json, in decimetres, x east and y north.
 import { CAMP_EDGES } from './karralund-camp.js';
 import { COURT_EDGES } from './karralund-courts.js';
+import { GROUND_EDGES } from './hogsbo-grounds.js';
 import { PITCH_EDGES, PLATFORM_EDGES } from './hill-platform.js';
 import { ROW_EDGES } from './row-gardens.js';
 
@@ -9,6 +10,7 @@ const none = { wall: [], blocks: [], fence: [], steel: [], railing: [], hedge: [
 export const TRACED = {
   "Kärralund's courts": COURT_EDGES,
   "Kärralund's camping ground": CAMP_EDGES,
+  'Axel Dahlströms torg': { ...none, ...GROUND_EDGES },
   'The platform on the hill': PLATFORM_EDGES,
   'The pitches below it': PITCH_EDGES,
   'The rows on Örgryte Stomgata': ROW_EDGES,
@@ -17,6 +19,12 @@ export const TRACED = {
     ...none, area: [-9100, 2900, -7500, 2900, -7500, 1700, -9100, 1700],
     look: { tall: 0.8, luck: 0.2 }, // 2 m high (a guess; the model is 1.3 m at 0.51), galvanised
     steel: [[-8778, 2877, -8894, 2600], [-8915, 2548, -8055, 2181, -8192, 1794, -7963, 1704]],
+  },
+  // The straight mesh fence behind the halls west of Skälltorp, between their yard and the field with the park (T72). How high it is, is a guess.
+  'Behind the halls west of Skälltorp': {
+    ...none, area: [-9900, 33400, -9400, 33400, -9400, 32100, -9900, 32100],
+    look: { tall: 0.8, luck: 0.2 },
+    steel: [[-9872, 33330, -9836, 33200, -9772, 33026, -9702, 32850, -9640, 32650, -9566, 32430, -9490, 32240]],
   },
   // The court of the school in the wood in Mölndal (2170, 4015), off the photo of 2021: its eastern edge stands on a wall over the path. How high both are is a guess.
   'The school in the wood': {
