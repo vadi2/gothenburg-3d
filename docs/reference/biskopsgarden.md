@@ -107,3 +107,7 @@ West of the halls, x -5248 to -5171, a builders' yard: its hall, bays, container
 
 **Guesses**
 - All other walls, windows and gates, storeys, which bays are empty. Sheds east of the great hall (x above -5000), stores of machines, containers and lorries are not there.
+
+## The school with the stepped roof, (-3965, -2765)
+- **Measured:** its outline, the edges of its yards, the boxes with bushes (the city's survey). **Read off the photo of 2025:** three roofs, one on the other, under sedum with a pale rim; on the top a field of solar cells of 29 by 11 m and a raised one of 32 by 20 m where the cells lie in glass; white hoods beside them. In the north yard a turf court, a basketball court, a track of three lanes, sand to play on and a stage with a fan of pale gravel; in the south-west a round garden with a blue spot.
+- **From its shadow:** the roofs lie at about 3.4, 6.9 and 10.3 m. **Guessed:** the bands of windows, the colour of the walls, what stands on the sand. Left out: the steps to sit on at (-3945, -2815), the table tennis.
