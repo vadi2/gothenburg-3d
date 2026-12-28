@@ -1,5 +1,5 @@
 # The WebGPU renderer (T103): state
-Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 28 December (up to 0591b9258). Nothing goes to `main`. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
+Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 28 December (up to 0591b9258). On `main` as an opt-in, `?renderer=webgpu`, by the owner's word of 28 December (pull request #2332); it is not the default, and further work goes on in this branch. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
 
 ## Decisions (26 December)
 1. **What one sees first is rasterised, the light on it is traced.** Not a path tracer for everything, as T27's. Tracing the first hit too would need every surface of the game again as
