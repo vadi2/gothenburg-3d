@@ -23,6 +23,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [from-above/west-east.md](from-above/west-east.md) | The same for the west and the east of it, to the old edge of the map: 472 places |
 | [from-above/outer-north-west-east.md](from-above/outer-north-west-east.md) | The same beyond the old edge of the map in the north, west and east: 636 places |
 | [from-above/outer-south.md](from-above/outer-south.md) | The same beyond the old edge of the map in the south: 337 places |
+| [ground-beyond-the-edge.md](ground-beyond-the-edge.md) | What the ground between the houses beyond the old edge is made of, which script decides it and by what picture (T63) |
 | [open-geodata.md](open-geodata.md) | The city gives away its aerial photo, eaves heights and ground heights |
 | [walls-and-windows.md](walls-and-windows.md) | Neighbours differ in colour and material; brick is often yellow with red bands |
 | [houses-by-address.md](houses-by-address.md) | About thirty single houses with their place in the game's data, to set by hand |
