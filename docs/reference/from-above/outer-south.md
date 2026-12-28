@@ -260,14 +260,8 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (1412, 6580) 16 x 20 m: in the game a grey building with cut corners stands alone in the works yard; on OpenStreetMap no building there. It may have been pulled down, or be newer than OpenStreetMap: find a second source before removing it.
 - (1618, 6710) 12 x 20 m: in the game a grey building beside the street and a dark hut at (1641,6720); on OpenStreetMap neither, only a car park along the street.
 
-## T55: its houses and yards, more than fit in docs/found (7)
-- **(3142, 4533)** 21 x 29 m: in the game a lawn on the hill with a loop of road that ends blind; in the photo a flat-roofed house, scrub and a bare rock face about 20 x 30 m at (3108,4520).
-- **(3090, 5700)** 10 x 330 m: in the game the station platforms are missing, small roofed houses stand on grass between the tracks; on OpenStreetMap a platform about 8 m wide between the tracks from (3055,5560) to (3095,5835).
-- (3325, 4430) 60 x 60 m: in the game a car park is raw pale sand without rows or cars; the same at (3370,4470); in the photo grey gravel with fences and cars.
-- (3370, 4485) 80 x 60 m: in the game a pale field of sand; in the photo a grey gravel car park with four rows and cars; a second one at (3325,4440) is sand in the game too.
-- (3655, 5325) 20 x 22 m: in the game trees and lawn; on OpenStreetMap a playground, with a net of paths west of it and a passage under the railway at (3635,5365).
-- (3460, 5805) 250 x 250 m: in the game the Forsaker building area is rubble with sharp-edged slabs of cracked concrete, and without a single road; on OpenStreetMap it is a building site with one street running diagonally through it from (3410,5815) to (3500,5745).
-- (3530, 6400) 40 x 26 m: in the game empty lawn between the terraces; on OpenStreetMap a playground.
+## T55: its houses and yards, more than fit in docs/found (1)
+- (3108, 4520) 20 x 30 m: in the game lawn; in the photo scrub and a bare rock face beside the house on the hill at (3146, 4535), which stands now. Team A's: rock and scrub.
 
 ## T69: its houses and yards, more than fit in docs/found (1)
 - **(-6470, 4860)** 8 or more jetties, 60 to 120 m: in the game the marina has no jetties, no pier and no mooring posts; in the photo there are at least 8 long jetties and an L-shaped pier at about -6405,4825. Team A's: jetties and piers stand in its water.
