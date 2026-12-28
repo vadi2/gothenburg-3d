@@ -113,6 +113,9 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   roofed(1209.4, -2550.1, '#8d9aa1', BLUISH, { hall: 1, noPlant: 1 }), roofed(1202.3, -2527.4, '#8d9aa1', BLUISH, { roof: 'gabled', pitch: 0.2, span: 30, hall: 1, noPlant: 1 }), roofed(1247.3, -2524.5, '#8d9aa1', BLUISH, { noPlant: 1 }), roofed(1177.5, -2500.1, '#5b6469', BLUISH, { hall: 1, noPlant: 1 }),
   shop(1017.2, -2438.1), shop(1026.8, -2468.8), shop(1036.7, -2500.2), shop(1032.2, -2423.9, { noPlant: 1, solar: { at: [[1024, -2416, 1040, -2411, 11], [1027, -2430, 1042, -2425, 9]] } }), shop(1044.5, -2463.2), shop(1057.1, -2503.3),
   roofed(1415.8, -2543.5, '#8d979d', '#5d676e', LEVEL), roofed(1437.3, -2539.1, '#8d979d', '#7c868b', LEVEL), roofed(1460, -2537.4, '#8d979d', '#4f5961', LEVEL),
+  roofed(1194, -2140, '#a9aeb0', '#7f7e7a', { noPlant: 1 }), roofed(1191.5, -1827.9, '#a9aeb0', '#363c41', { noPlant: 1 }),
+  // The building of Tingstadstunneln: one slope up towards the river, measured in the city's survey. Its walls are a guess.
+  roofed(1049.1, -1813.7, '#b5b4ae', '#3a4145', { roof: 'lean_to', pitch: 0.51, falls: [10400, 18250], noPlant: 1, stack: 0, lights: 0 }),
   roofed(1070.5, -1979, '#a9aeb0', '#5f625f'),
   roofed(1067.8, -2079.8, '#8f9596', '#3b3e42', { noPlant: 1 }), roofed(1091.4, -2064.2, '#8f9596', '#3b3e42', { noPlant: 1 }), roofed(1111.5, -2054.1, '#c9ccca', '#8b8f8d', { noPlant: 1 }),
   roofed(1127.8, -2029.3, '#c9ccca', '#6d7376'), roofed(1155, -2026.5, '#c9ccca', '#6d7376'), roofed(1163, -2049.4, '#c9ccca', '#8b8f8d'),
