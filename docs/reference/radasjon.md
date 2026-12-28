@@ -17,5 +17,9 @@ Houses: `pipeline/mapped/homes/radasjon-south.json`, 132 houses and 63 garages a
 `src/yards/far/radasjon-villas.js`, for both shores: small streets, car parks and walks from OpenStreetMap; which house has a drive, where its door and its path are, and the hedges are guesses, made by that script from the place of each house. No way fits to the gates of 11 of the 76 garages.
 Where the street is on the upper side of a slope, the ground floor lies at the street and the cellar shows towards the lake (16 houses): before, their doors lay up to 2 m deep in the lawn. Walls that the slope buried are higher now; the worst was (5254, 4821), 3.6 m on a slope of 6 m.
 
-## Left as they were
-The bathing place and the jetties at (5350, 4640).
+## On the water (28 December)
+What stands where: `src/yards/radasjon-jetties.js` (jetties, rafts, 61 boats, the boardwalk, the bridge) and `src/yards/far/radasjon-shore.js` (sand, the paths to the bridge); drawn by `src/features/radasjon-shore.js`. One can ride on all of it but the rafts.
+- **Read off the photo of 2021**: the harbour at (5350, 4640) with its long jetty and nine boats in the water, the jetty with a corner, the boards along the shore, the rowing boats turned over on land; the long jetty from the sand, two rafts, two rows of boats
+  west of it; the boat club's jetties at (5484, 4545); the gravel of both yards (`yards` in `pipeline/mapped/radasjon-villas.json`): there are no marked bays there. The small beach at (4427, 4283), at the end of Stensjön, too.
+- **From OpenStreetMap**, south of where the photo ends: the boardwalk, 0.1 km of wood along the shore, the footbridge at (5312, 4931) with the paths on both sides, and three jetties round (5370, 4900).
+- **Guesses**: how high all of it lies, posts, rails, that the bridge is an arch of wood with a railing, the widths of boardwalk and bridge, the boats' shape and which have an engine. By the boardwalk's northern end the map has steps up the slope; the game has a path of gravel.

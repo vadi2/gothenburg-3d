@@ -7,19 +7,21 @@ import { boatMaterial, kit } from './boats.js';
 import { model } from './street-models.js';
 
 const LIFT = 0.12;                    // m that the water is drawn above the ground (yards/far-parks.js)
+const LAKE = [5400, 4800];             // a place far from the banks, where the lake is level
 const OVER = 0.45, RAFT = 0.3;        // m, a deck and a raft above the water
 const WALK = 1.8, CROSSING = 2.2;     // m wide: the boardwalk, the bridge
 const RISE = 0.7;                     // m, how much higher the bridge is in its middle than a line between its ends
+const PIECE = 2;                      // m
 const PLANK = 0.3, THICK = 0.06;      // m
-const APART = 4, DEEP = 1.6;          // m between the pairs of posts, and how far they go into the water
-const PLANKS = ['#b5afa2', '#aba597', '#bdb7aa'], POST = '#7d766a', RAIL = '#6f695e';
+const DEEP = 1.6;                     // m that the posts go into the water; a pair stands at every second piece
+const PLANKS = ['#8c877c', '#827d72', '#958f84'], POST = '#6a6459', RAIL = '#625d53';
 
 export default {
   name: 'radasjon-shore',
   order: 62, // after the ground beyond the map, as far-paving.js
   init(ctx) {
     if (!ctx.outskirtsBuilding) return; // no ground there
-    const runs = [...DECKS.map(([x0, z0, x1, z1, wide]) => ({ x0, z0, x1, z1, wide })), ...stretches(BOARDWALK, WALK), ...stretches(BRIDGE, CROSSING, true)];
+    const runs = [...DECKS.flatMap(([x0, z0, x1, z1, wide]) => stretches([[x0, z0], [x1, z1]], wide)), ...stretches(BOARDWALK, WALK), ...stretches(BRIDGE, CROSSING, true)];
     for (const r of runs) {
       Object.assign(r, { long: Math.hypot(r.x1 - r.x0, r.z1 - r.z0), y0: null, y1: null });
       Object.assign(r, { ux: (r.x1 - r.x0) / r.long, uz: (r.z1 - r.z0) / r.long });
@@ -47,16 +49,17 @@ export default {
   },
 };
 
-/** A line as straight pieces, each no longer than 3 m, so that they follow the ground. bridge: whether it is an arch. */
+/** A line as straight pieces, each no longer than PIECE, so that they follow the ground. bridge: whether it is an arch. */
 function stretches(line, wide, bridge = false) {
-  const out = [], whole = line.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - line[i][0], z - line[i][1]), 0);
+  const out = [], bends = line.length > 2, whole = line.slice(1).reduce((sum, [x, z], i) => sum + Math.hypot(x - line[i][0], z - line[i][1]), 0);
   let gone = 0;
   for (let i = 1; i < line.length; i++) {
-    const [ax, az] = line[i - 1], [bx, bz] = line[i], long = Math.hypot(bx - ax, bz - az), n = Math.ceil(long / 3);
+    const [ax, az] = line[i - 1], [bx, bz] = line[i], long = Math.hypot(bx - ax, bz - az), n = Math.ceil(long / PIECE);
     const at = (k) => [ax + (bx - ax) * k / n, az + (bz - az) * k / n];
     for (let k = 0; k < n; k++) {
       const [x0, z0] = at(k), [x1, z1] = at(k + 1), t0 = (gone + long * k / n) / whole, t1 = (gone + long * (k + 1) / n) / whole;
-      out.push({ x0, z0, x1, z1, wide, chain: line, t0, t1, bridge });
+      const posts = [...(k % 2 ? [] : [0.2]), ...(k === n - 1 ? [long / n - 0.2] : [])];
+      out.push({ x0, z0, x1, z1, wide, bends, posts, t0, t1, bridge });
     }
     gone += long;
   }
@@ -67,17 +70,17 @@ const along = (r, x, z) => (x - r.x0) * r.ux + (z - r.z0) * r.uz;
 const heightOn = (r, x, z) => r.y0 + (r.y1 - r.y0) * Math.max(0, Math.min(1, along(r, x, z) / r.long));
 /** Over this deck, or in the gap at its bend. */
 function onRun(r, x, z) {
-  const t = along(r, x, z), room = r.chain ? 0.4 : 0;
+  const t = along(r, x, z), room = r.bends ? 0.4 : 0.01;
   return t > -room && t < r.long + room && Math.abs((z - r.z0) * r.ux - (x - r.x0) * r.uz) < r.wide / 2;
 }
 
-/** How high both ends of every deck lie: jetties level over the lake, the boardwalk also over the ground it crosses, the bridge as an arch from bank to bank. */
+/** How high both ends of every piece lie: level over the lake, on the bank just above the ground; the bridge as an arch from bank to bank. */
 function level(runs, land, water) {
-  const ends = [BRIDGE[0], BRIDGE.at(-1)].map(([x, z]) => Math.max(land(x, z) + 0.1, water(x, z) + OVER));
+  const lake = water(...LAKE) + OVER, high = (r, x, z) => Math.max(lake, highest(land, r, x, z) + 0.12);
+  const ends = [BRIDGE[0], BRIDGE.at(-1)].map(([x, z]) => Math.max(lake, land(x, z) + 0.12));
   for (const r of runs) {
     if (r.bridge) [r.y0, r.y1] = [r.t0, r.t1].map((t) => ends[0] + (ends[1] - ends[0]) * t + RISE * 4 * t * (1 - t));
-    else if (r.chain) [r.y0, r.y1] = [[r.x0, r.z0], [r.x1, r.z1]].map(([x, z]) => Math.max(water(...BOARDWALK[7]) + OVER, highest(land, r, x, z) + 0.12));
-    else r.y0 = r.y1 = water(r.x1, r.z1) + OVER;
+    else Object.assign(r, { y0: high(r, r.x0, r.z0), y1: high(r, r.x1, r.z1) });
   }
 }
 
@@ -102,8 +105,8 @@ function drawDecks(THREE, runs, water) {
     const mid = [x0 + ux * long / 2, (y0 + y1) / 2, z0 + uz * long / 2];
     for (const s of [-side, side]) {
       box(0.12, 0.2, long, mid[0] - uz * s, mid[1] - THICK - 0.1, mid[2] + ux * s, yaw, POST, pitch);
-      for (let k = 0, n = Math.max(1, Math.round(long / APART)); k <= n; k++) {
-        const t = k / n * (long - 0.4) + 0.2, x = x0 + ux * t - uz * s, z = z0 + uz * t + ux * s, top = y0 + (y1 - y0) * t / long - THICK, foot = water(x, z) - DEEP;
+      for (const t of r.posts) {
+        const x = x0 + ux * t - uz * s, z = z0 + uz * t + ux * s, top = y0 + (y1 - y0) * t / long - THICK, foot = water(x, z) - DEEP;
         box(0.16, top - foot, 0.16, x, (top + foot) / 2, z, yaw, POST);
         if (r.bridge) box(0.09, 1.05, 0.09, x - uz * Math.sign(s) * 0.1, top + 0.55, z + ux * Math.sign(s) * 0.1, yaw, RAIL);
       }
@@ -118,12 +121,29 @@ function drawDecks(THREE, runs, water) {
   return grain(THREE, model(THREE, parts), parts, () => BARE);
 }
 
-/** A rowing boat of 4 m, its waterline at 0. */
+const HULL = [[-2, 0.52, 0.4, 0.06], [-1.95, 0.56, 0.4, 0.02], [-1.2, 0.72, 0.38, -0.1], [-0.2, 0.8, 0.38, -0.14], [0.8, 0.68, 0.43, -0.12], [1.5, 0.4, 0.51, -0.04], [2, 0.03, 0.6, 0.2]]; // [z, half width, gunwale, keel]
+const RIBS = 8;
+
+/** A rowing boat of 4 m, its waterline at 0: a round hull, seen from inside and outside, a flat stern and three seats. */
 function rowingBoat(THREE) {
-  const k = kit(THREE);
-  k.hull([[-2, 0.6, 0.4], [-1.2, 0.74, 0.38], [-0.2, 0.8, 0.38], [0.8, 0.68, 0.43], [1.5, 0.4, 0.52], [2, 0.04, 0.62]], { below: 0.14, flare: 0.72, band: '#d8d4c8', deck: 0.02, deckHex: '#a79a84' });
-  for (const [z, w] of [[-1.7, 1.2], [-0.5, 1.46], [0.7, 1.3]]) k.box(w, 0.04, 0.24, 0, 0.24, z, '#9c8a6c');
-  return k.done();
+  const pos = [], index = [], row = RIBS + 1;
+  for (const [z, w, top, keel] of HULL) for (let i = 0; i < row; i++) {
+    const a = Math.PI * i / RIBS, bulge = Math.sin(a) ** 0.6;
+    pos.push(-w * Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.8, top + (keel - top) * bulge, z);
+  }
+  for (let j = 0; j < HULL.length - 1; j++) for (let i = 0; i < RIBS; i++) {
+    const p = j * row + i, q = p + row;
+    index.push(p, p + 1, q, p + 1, q + 1, q);
+  }
+  for (let i = 1; i < RIBS; i++) index.push(0, i + 1, i);
+  const shell = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  shell.setIndex(index);
+  shell.computeVertexNormals();
+  const k = kit(THREE), one = shell.toNonIndexed(), n = one.attributes.position.count;
+  one.setAttribute('color', new THREE.BufferAttribute(new Float32Array(3 * n).fill(1), 3));
+  one.setAttribute('aTint', new THREE.BufferAttribute(new Float32Array(n).fill(1), 1));
+  for (const [z, w] of [[-1.7, 1], [-0.5, 1.4], [0.7, 1.24]]) k.box(w, 0.04, 0.24, 0, 0.22, z, '#9c8a6c');
+  return mergeGeometries([one, k.done()]);
 }
 
 /** Those in the water have an engine; those turned over lie on their gunwale. */
@@ -132,9 +152,9 @@ function drawBoats(THREE, land, water) {
   const engine = kit(THREE);
   engine.box(0.3, 0.55, 0.34, 0, 0.35, -2.15, '#23282c');
   const boat = rowingBoat(THREE), models = [
-    [TURNED, boat.clone().rotateZ(Math.PI).translate(0, 0.46, 0), land],
+    [TURNED, boat.clone().rotateZ(Math.PI).translate(0, 0.44, 0), land],
     [STANDING, boat.clone().translate(0, 0.14, 0), land],
-    [MOORED, mergeGeometries([boat, engine.done()]), water],
+    [MOORED, mergeGeometries([boat, engine.done()]).translate(0, 0.12, 0), water],
   ];
   return models.map(([list, geometry, ground]) => {
     const mesh = new THREE.InstancedMesh(geometry, material, list.length);
