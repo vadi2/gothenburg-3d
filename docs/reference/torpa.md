@@ -27,6 +27,17 @@ Source: Ortofoto 2017 and 2025, Göteborgs Stad (CC0). The photo shows roofs, an
 **A guess:** the grey-brown walls of the three houses at 2697,-2045 and the floors of all the parts above; the pale yellow boards of the farm, of which the photo shows only that the walls are light, and the red walls of the store, after its roof.
 Heights of what stands on the roofs, judged by its shadow (to about a metre). The walls of the largest hall, the one at the edge, the roundhouse, the white hall and the tank. The logos and letters on the roofs and on the depot are left out.
 
+## The banks of the old river, x 2600 to 3650
+The map calls all of it "industry", and the game paved it. On the aerial photo of 2025 it is wood and dry meadow down to the water, with a lawn along the road at (3340,-2190) in which an oval is left unmown. Traced by eye, to about a metre: `pipeline/old_river_banks.py`.
+
+| Place | Seen from above |
+|---|---|
+| 3382,-2378 | Timber yard on grey gravel before the long store: twelve or thirteen packs of planks of some 10 m side by side, shorter ones beside them; along the store things under blue and white tarpaulins, beams behind the lane. How high they lie is a guess |
+| 3516,-2458 | Two rows of garages, slanting from south-west to north-east, under flat dark sheet: thirteen roofs, one of them pale, a small hut behind them. Two were on the map, the others are traced, their heights (2.3 to 3 m) a guess. A yellow container, about 20 cars and vans |
+| 3376,-2318 | A hut in a small lot full of odds and ends (only the lot is drawn) |
+
+The woods between are far denser than in the game: hundreds of thin trunks, no tree more than a few metres from the next.
+
 ## Björkekärr
 Its outline touches the edge of the map at x 3715 to 3760, z -36 to 173, and no house of the data has its middle inside it. That is right as far as the photo of 2025 shows: woods in the north,
 and in the south (z 200 to 370) one large white roof, one angled house with orange tiles and white lanterns, and some rows, all of them in the data (from about 3722,350 to 3757,206) and all counted to Kärralund,

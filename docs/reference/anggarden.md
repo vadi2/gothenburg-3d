@@ -90,7 +90,7 @@ The hedges, fences and walls between the gardens are the surveyed ones (`pipelin
 Compared from straight above, eight views of 200 x 112 m. Every house in the quarter has the colour of its roof from `roofs.json`, read off that photo; the looks below had one colour of their own on top of it, and lost it: the slabs
 of 1945, the tarred villas, the teachers' house, the garages and Stora Änggården's store.
 - **Photo.** The slab at -1324,3234 has dark felt, the one at -1334,3308 stands in scaffolding with bare battens (grey here too). The teachers' small house to the east has red sheet. The pair at -1073,3250 has brown tiles, not the dark hips of its neighbour.
-  The three villas of 1938 throw the shadow of a top floor that is set back; how far (2.4 m) is a guess.
+  The three villas of 1938 step up to a small white top floor, each under roofs of its own: tiles and slabs, green copper, pale blue sheet (`stepped-villas.js`). Where each part lies is read off the photo, how high they are is a guess.
 - **The tram hall at Slottsskogsvallen** has two roofs, dark felt on the northern third, pale sheet on the rest: cut in `pipeline/blocks/anggarden.py`. Its yard with the tracks is paved (`pipeline/asphalt_yards.py`); it was lawn. The orange walls are
   OpenStreetMap's; windows, gates and that they are brick are guesses.
 
@@ -106,7 +106,14 @@ and the main building at the southern end (-1623,3379) with the hall behind it (
   the tower's lattice windows and balcony, the colonnade on each pavilion's roof, black iron railings along the track, the paved walk before the terraces.
 - **Guess:** the backs of all of them, the height of the stand's ridge, the number of rows, the steps between them.
 
-The railings are in `pipeline/plot_edges.py` (the box `IRON`), the walk in `pipeline/guldheden_yards.py`.
+The railings are in `pipeline/plot_edges.py` (the box `IRON`), the walks in `pipeline/guldheden_yards.py`.
+
+The low terraces round the track are in `slottsskogsvallen-terraces.js`, modelled with the pavilions and the main building.
+- **Measured** (base map and laser scan, m above the sea; the track lies at 18.6): round the northern bend steps from 19.0 to a walk at 20.3 in the west and 20.4 in the east, its wall, whose top is at 20.6 in the west and 20.9 in the east, over ground at 19; two pairs of gate houses (21.4 and 21.75)
+  with a stair between each; on the eastern side steps up to 20, at both ends of the main building up to 20.45.
+- **Read off the photo from the air** (2025): pale steps, a pinkish walk, grey tops of the walls, eight white flagpoles before them, 11 m high by their shadows; the main building's roof with its white rims, higher parts at both ends and chimneys; dark steps, grey benches and pale stairs before the wooden stand.
+- **Guess:** how many steps, how high the railing on the wall is, the walls of the gate houses, the posts of the roof over the loading platform.
+- **Different on purpose:** the game's ground lies up to 1.4 m higher than the real one in the south and 0.5 m in the west. The lowest rows would lie under the lawn, so they rise less there, and the south-western corner stands 0.6 m higher.
 
 ## Villas west and south of the rows
 Fourteen houses that stand by themselves (x -1577 to -1401, z 3489 to 3682, and -743,3172; -1203,3279), in `src/buildings/districts/anggarden-west.js`. The map's outlines say nothing of their roofs.
