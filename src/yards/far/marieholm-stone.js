@@ -43,7 +43,7 @@ export const STONES = [
   ...pallets([2126.6, -3102, 2131.4, -3100.2], 4, 6, [-0.35, 1.55], STONE), ...pallets([2153, -3090.6, 2161.4, -3087.4], 6, 2, [-0.3, 1.5], STONE), ...pallets([2148, -3105.8, 2158.4, -3102.2], 8, 1, [0, 0], STONE),
 ];
 /** Plastic pipes, black, side by side: two lots of them, off the shadows not higher than a man. */
-export const TANKS = [...between(2175.4, -2937.4, 2186.2, -2937.4, 10).map(([x, z], i) => [x + 0.2, z + 0.3 * (i % 3), 13, 0.95, 88, '#26282b']), ...between(2170, -2922, 2187, -2921.4, 15).map(([x, z], i) => [x, z + 0.3 * (i % 2), 13, 0.95, 88, '#26282b'])];
+export const TANKS = [...between(2175.4, -2937.4, 2186.2, -2937.4, 10).map(([x, z], i) => [x + 0.2, z + 0.3 * (i % 3), 13, 1.05, 88, '#26282b']), ...between(2170, -2922, 2187, -2921.4, 15).map(([x, z], i) => [x, z + 0.3 * (i % 2), 13, 1.05, 88, '#26282b'])];
 
 /** A mast of the line of 130 kV that crosses here: two legs `apart` m, of four posts each, and a beam that carries three wires. */
 const HIGH = 19, STEEL = '#7d9b9f';

@@ -59,9 +59,9 @@ export const ROWS = [
   // At the end of the hall between the depots
   [2119.9, -3243, 2115.9, -3230, 5, -16, 90],
 ];
-/** The deck north of the brick-red hall. */
+/** The deck north of the brick-red hall. A step of 0.4 m in its outline leaves it no room for a parapet, so its roof lies at the top of the walls, 0.7 m higher than `high` assumes: 3.3 m. */
 export const DECKS = [
-  { ring: [[2116.8, -3300.2], [2116, -3297.8], [2130.9, -3292.7], [2121, -3263.2], [2090.2, -3273.6], [2099.5, -3300.8]], high: 3.3, rows: [[2125.4, -3285.6, 2119, -3267.4, 7, -16, 80], [2111, -3281.6, 2113.4, -3288.8, 3, -16, 100], [2106, -3283, 2108.6, -3291.2, 3, -16, 100], [2094.5, -3278.1, 2095.3, -3280.5, 2, -16, 50]] },
+  { ring: [[2096.5, -3307.2], [2116.8, -3300.2], [2116, -3297.8], [2130.9, -3292.7], [2121, -3263.2], [2090.2, -3273.6], [2099.5, -3300.8], [2099.1, -3300.8], [2092.1, -3280.1], [2086.7, -3281.7], [2095, -3306.2]], high: 4, rows: [[2125.4, -3285.6, 2119, -3267.4, 7, -16, 80], [2111, -3281.6, 2113.4, -3288.8, 3, -16, 100], [2106, -3283, 2108.6, -3291.2, 3, -16, 100], [2095.2, -3278.1, 2096, -3280.5, 2, -16, 50]] },
 ];
 /** Lorries with a trailer behind the brick-red hall, and three small ones in the yard; standing-lorries.js. */
 export const LORRIES = [
