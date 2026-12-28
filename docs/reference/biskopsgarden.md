@@ -115,6 +115,14 @@ West of the halls, x -5248 to -5171, a builders' yard: its hall, bays, container
 - **Seen:** the large school at -4082,-178 has two courtyards, 21 x 21 m with a lawn in the middle, and 9 x 13 m, all paved; its forecourt is asphalt with four white lines in the north and a row of bays in the south, a clump of yellow-green shrubs, a play yard of reddish gravel with a sand pit in the west, and a pale bank south of the hedges. The middle wing of the school at -4113,28 has a dark grey-brown roof. At -4012,137 lies a ball court of asphalt, 30 x 20 m, with a strip of red gravel. The tennis court at -4153,479 is blue, 24 x 11 m, in greyish green inside a net.
 - **Guessed:** what is planted on the bank, the height of the net (3 m) and of the shrubs, which sort each play thing is.
 
+## Places seen from straight above, x -5005 to -4315, z -580 to 515 (T66)
+
+After the city's aerial photo of 2025: `src/yards/biskopsgarden-station.js`, `src/yards/far/biskop-station.js`, `src/yards/far/biskop-works-yards.js`, roofs in `biskopsgarden.js` and `biskopsgarden-west.js`.
+- **Seen:** a petrol station without a shop at -4461,148 (forecourt, island of grass, canopy of 16 x 11 m, six flagpoles, a tall yellow sign, a white pillar). The institution at -4394,40 has tiled slopes round a flat white middle; the two houses at -4328,-3 and -4326,24 one low ridge each.
+  A saw-tooth roof of six teeth at -4718,-567. Works at -4864,-102: a cream and a grey roof with a ridge each, a flat dark strip in the west, a flat part in the north-east, green along the street. An L of plant on the dark roof at -4718,190.
+  A road of grit in dry grass between the tanks at -4880,479. Grey grit with two pieces of grass, four transformers and switchgear at -4961,-258. About a dozen red machines, a long shed with roofs of five colours, two white huts and heaps of iron in the yard at -4853,-160; no trees there.
+- **Guessed:** how many pumps there are, every height, what the switchgear, the machines and the iron look like from the side. **Left out:** the pylon at -4992,-290, whose lines the game does not have.
+
 ## The school with the stepped roof, (-3965, -2765)
 - **Measured:** its outline, the edges of its yards, the boxes with bushes (the city's survey). **Read off the photo of 2025:** three roofs, one on the other, under sedum with a pale rim; on the top a field of solar cells of 29 by 11 m and a raised one of 32 by 20 m where the cells lie in glass; white hoods beside and among them. In the north yard a turf court, a basketball court, a track of three lanes, sand to play on and a stage with a fan of pale gravel; in the south-west a round garden with a blue spot.
 - **From its shadow:** the roofs lie at about 3.4, 6.9 and 10.3 m. **Guessed:** the bands of windows, the colour of the walls, what stands on the sand. Left out: the steps to sit on at (-3945, -2815), the table tennis.

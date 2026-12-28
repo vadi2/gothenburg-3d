@@ -11,7 +11,7 @@ const SKIN = {
   floor: ['#a2a092', ROOF_FLAT], yellow: ['#d9cf3c', PLAIN], concrete: ['#b3ada0', PLAIN], timber: ['#b39a82', PLAIN], orange: ['#a9573f', PLAIN], red: ['#c25a4e', PLAIN], dark: ['#4b545b', ROOF_FLAT], brown: ['#6d6461', ROOF_FLAT], light: ['#d6d8d4', ROOF_FLAT], tarred: ['#666a6a', ROOF_FLAT],
   landalaBrown: ['#7d625b', ROOF_METAL],
   estrid: ['#bcc6cd', ROOF_METAL], copper: ['#a9c8b9', ROOF_METAL], zinc: ['#6c7680', ROOF_METAL], ash: ['#706e6b', ROOF_FLAT], straw: ['#a88d5c', PLAIN],
-  redTile: ['#b0654a', ROOF_TILE], tanTile: ['#a5764c', ROOF_TILE],
+  redTile: ['#b0654a', ROOF_TILE], tanTile: ['#a5764c', ROOF_TILE], deepTile: ['#7a4334', ROOF_TILE], oldTile: ['#69463a', ROOF_TILE], soot: ['#2f3337', ROOF_FLAT],
   link: ['#ccd0c4', ROOF_METAL], copperPale: ['#a9c5b3', ROOF_METAL], stone: ['#b2b3a5', ROOF_METAL],
   verdigris: ['#86aa9b', ROOF_METAL],
   glass: ['#8fa5ac', ROOF_GLASS], deepGlass: ['#1d4655', ROOF_GLASS], green: ['#8fb8ab', ROOF_GLASS], panel: ['#2a333f', ROOF_GLASS], blueglass: ['#3d6d9c', ROOF_GLASS],

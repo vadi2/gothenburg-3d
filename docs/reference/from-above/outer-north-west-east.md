@@ -571,18 +571,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-1568, -2905) 38 x 22 m: in the game a stub of road that ends in the lawn; in the photo a paved car park with a row of trees.
 - (-1540, -2935) 42 x 18 m: in the game a narrow drive with a dead end in front of the old villa; in the photo a forecourt of red gravel with parked cars.
 
-## T66: its houses and yards, more than fit in docs/found (10)
-- (6139, -3478) 45 x 35 m: in the game a patch of grey cracked slabs ends at the railway, and more of them lie under the tracks at 6165,-3445; in the photo grass, bare earth and a storage place; gravel under the tracks.
-- (6161, -3390) 95 x 25 m: in the game the yard between the tracks is empty; in the photo about 50 open skips and containers stand in rows.
-- (6190, -3315) 60 x 40 m: in the game the recycling yard is a flat brown area between low walls; in the photo high heaps of scrap and rubble cover most of it.
-- (6388, -3095) 40 x 28 m: in the game the river sticks out about 40 m beyond the edge of the world and hangs in the sky (x 6368 to 6409); in the photo the river continues between its banks.
-- (6195, -2997) 60 x 80 m: in the game about 35 ordinary cars stand in neat rows on a clean yard; in the photo a scrap yard packed full of old machines, vans and parts, also inside the courtyard.
-- (-4961, -258) 88 x 83 m: in the game a cream-coloured sand pad with sharp corners, in lawn; in the photo a grey gravel yard with switchgear, transformers and a pylon.
-- (-4865, -106) 60 x 60 m: in the game the hall has one pale grey flat roof; in the photo three long ridged roofs, two cream and one dark grey, and a green annex to the south.
-- (-4853, -184) 35 x 35 m: in the game fifteen bushes and small trees stand in the middle of the machine yard; in the photo an open yard with rows of red machines, sheds and stored goods.
-- (-4716, -568) 36 x 33 m: in the game one flat dark roof; in the photo a saw-tooth roof with seven ridges.
-- (-4719, 185) 50 x 40 m: in the game the L-shaped office has a nearly white flat roof; in the photo a dark grey roof with a raised plant storey.
-
 ## T67: its houses and yards, more than fit in docs/found (6)
 - (6039, -2358) 34 x 50 m: in the game one flat light grey roof standing in lawn; in the photo a dark grey vaulted hall roof with a lower wing along the east side.
 - (6362, -2030) 10 x 11 m, two: in the game empty lawn on the east side of the street between z -2050 and -1980; in the photo two houses, at 6361,-2041 and 6367,-2021.
