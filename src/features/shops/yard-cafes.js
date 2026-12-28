@@ -8,6 +8,7 @@ import { ROSENLUND_CANAL as TERRACE_QUAY, TERRACE_TABLES } from '../../landmarks
 import { POND_TERRACES } from '../../yards/pond-terraces.js';
 import { DELSJON_CAFE } from '../../yards/delsjon-cafe.js';
 import { SLATTA_DAMM_CAFE } from '../../yards/slatta-damm-cafe.js';
+import { ZOO_CAFE } from '../../yards/zoo-cafe.js';
 import { LINNEGATAN_CAFES } from '../../yards/linnegatan-cafes.js';
 import { CAFE_SQUARE } from '../../landmarks/gronsakstorget.js';
 import { ALONG_DECK, DECK as MUSEUM_DECK, TABLES as MUSEUM_TABLES } from '../../bridges/museum-decks.js';
@@ -44,7 +45,7 @@ const YARDS = [
   },
   ...POND_TERRACES,
   ...DELSJON_CAFE,
-  CAFE_SQUARE,
+  CAFE_SQUARE, ZOO_CAFE,
   ...LINNEGATAN_CAFES,
   SLATTA_DAMM_CAFE,
 ];

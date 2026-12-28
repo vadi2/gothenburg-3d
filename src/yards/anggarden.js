@@ -5,10 +5,18 @@ import { Grid } from '../core/spatial.js';
 const AREA = [-1290, 2830, -920, 3290];                     // m, x and z
 const HOMES = new Set(['house', 'semidetached_house', 'terrace', 'detached']);
 const AWAY = 11, ASIDE = 2.6, SAME = 0.6, TO_STREET = 11;   // m: a shed from the wall and from the border, corners this near are one, on a street's side there is no garden
+// The kitchen garden at (-1190, 3385), see far/anggarden-things.js: what grows, the middle of the row, beds of 3 m in it, how it is turned. The rows are off the photo, what grows there is invented
+const LONG = 0.07, ACROSS = 1.64, APART = 3.25; // rad, rad, m from one bed of a row to the next
+const BEDS = [
+  ['greens', -1190.5, 3382.8, 3, LONG], ['potatoes', -1189.4, 3387.4, 3, LONG], ['beans', -1189.4, 3389.4, 3, LONG],
+  ...['greens', 'blooms', 'potatoes'].map((sort, i) => [sort, -1184.6 + i * 1.9, 3381.5 - i * 0.15, 1, ACROSS]), ...['potatoes', 'greens', 'beans'].map((sort, i) => [sort, -1183.6 + i * 1.8, 3387.4 - i * 0.12, 1, ACROSS]),
+  ...['blooms', 'greens'].map((sort, i) => [sort, -1200 + i * 2, 3383.2 - i * 0.14, 1, ACROSS]),
+];
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
 /** Generator: pauses now and then. free, crowded: what placeRows (place.js) knows; `gardens`: the lists of placeGardens, which get the sheds. */
 export function* placeRowGardens(ctx, { crowded, free }, gardens) {
+  for (const [sort, x, z, n, rot] of BEDS) for (let i = 0; i < n; i++) (gardens[sort] ??= []).push({ x: x + Math.cos(rot) * (i - (n - 1) / 2) * APART, z: z - Math.sin(rot) * (i - (n - 1) / 2) * APART, rot, luck: hash(x + i, z, 5) });
   const houses = [];
   for (const b of ctx.buildings.data) {
     const r = b.r[0], x = r[0] / 10, z = -r[1] / 10;

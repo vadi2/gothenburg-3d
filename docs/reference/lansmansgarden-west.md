@@ -15,7 +15,9 @@ of any size in `src/buildings/districts/lansmansgarden-west.js`. The city's heig
 | Three bent houses of six floors on the hill, -4116,-3653 · -4115,-3495 · -4172,-3398 | 21 to 22 m, up to 175 m long; peach walls, balconies on both sides, a flat dark roof with a row of lift houses and a wide edge of sheet: turquoise on the northern one, red on the others. The red ones step down twice at their ends (-4115,-3495 at both, -4172,-3398 in the north), under brown tiles |
 | Beside them | a hall for cars under orange sheet, -4034,-3557; three rows of garages under brown tiles, -4100,-3460 to -4076,-3451 |
 | Two towers in steps, -4120,-3354 and -4106,-3308 | eight floors, white, dark flat roof |
-| -4031,-3332 · -4057,-3273 · -4034,-3249 · -4039,-3212 | new in 2021; cream and white, dark roofs in steps |
+| A tower by the main road, -4000,-3396 | lower at two corners, pale grey roof, dark ones on the corners; its height, 16 m, from the shadow |
+| -4031,-3332 · -4057,-3273 · -4034,-3249 · -4039,-3212 | new in 2021; cream and white, dark roofs in steps: on the two long ones a strip of grey sheet along the wood, and slopes of dark and lighter sheet in turn that rise to the west (`src/buildings/districts/lansmansgarden-roofs.js`; how steep is a guess) |
+| The bent house, -4089,-3182, and the shops, -4377,-2920 | dark ridges that meet at the bend, hipped gables and panels towards the paved yard; the shops' western part under dark felt, a joint of green glass, eight rows of panels on the white hall |
 | The school at -4294,-3300 | in the shape of an S, sedum on the roof |
 | The nursery at -4542,-2874 | in the shape of a cross, sedum, a white lantern 11 by 30 m over the middle |
 | The house round a yard at -4723,-2863 | one floor, brown-red tiles |
@@ -25,6 +27,8 @@ of any size in `src/buildings/districts/lansmansgarden-west.js`. The city's heig
 
 - **Car parks:** ten with bays, 386 bays in all, and the garages' yard; the cars were counted row by row (`pipeline/lansmansgarden_bays.py`, `asphalt_yards.py`). The four decks have cars on top, counted as well.
 - **The sports ground:** a green pitch of 105 by 65 m, a basketball court beside it, four red tennis courts north of the school, and a training ground of 90 by 17 m with a red lane round blue and green rubber, -4809,-2540. South of the pitch a plain lawn.
+- **The preschool at -4600,-3190:** an apron of asphalt before its gate, a pitch of gravel, a round of sand (`src/yards/far/seen-from-above-west.js`). No house stands there.
+- **In the woods:** a pitch of grey gravel in two parts by the club house, -4930,-2985, and a court of dark asphalt, -4460,-2584.
 - **Others:** the round school's green pitch, a pitch of pinkish gravel at -4567,-3233, a worn tennis court by the towers, -4062,-3396.
 - **Playgrounds:** pits of sand among the yellow and red-brown houses, the nursery's winding path with three pits, four rounds in the school's yard (`src/yards/far/lansmansgarden-west.js`).
 
@@ -34,7 +38,7 @@ of any size in `src/buildings/districts/lansmansgarden-west.js`. The city's heig
 - Colours of walls that face north, the place of each balcony, doors.
 - How high the steps of the red houses are (18 and 13.5 m): from how far their edges lean in the photo of 2025. That the hall at -4034,-3557 is for cars is the map's word; its walls show in no photo.
 - Which sort each thing on the playgrounds is: read off its shadow.
-- The height of the garages (2.4 m) and of three houses that the base map has no eaves for: two decks (3 m) and the slab at -4606,-3181 (as the one beside it).
+- The height of the garages (2.4 m) and of two decks that the base map has no eaves for (3 m).
 
 ## Left
 
