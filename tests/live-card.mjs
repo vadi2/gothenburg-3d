@@ -50,7 +50,8 @@ await new Promise((r, j) => {
 const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
 const RAW = 'https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/', API = 'https://api.github.com/';
-const now = Date.now(), at = (minutes) => now - minutes * 60_000;
+let now = Date.now();
+const at = (minutes) => now - minutes * 60_000;
 const PAIR = '<svg xmlns="http://www.w3.org/2000/svg" width="1928" height="540"><rect width="960" height="540" fill="#357"/><rect x="968" width="960" height="540" fill="#b63"/></svg>';
 const saved = (id, agent, title, age, pictures = 1) => ({ id, agent, title, at: at(age), pictures: Array(pictures).fill({ src: `${RAW}${id}.jpg`, place: 'Haga', detail: '' }) });
 const pull = (number, title, age) => ({ number, title, body: `Secret words ![Before and after: Haga](${RAW}${number}.jpg)`, draft: false, merged_at: new Date(at(age)).toISOString(), updated_at: new Date(at(age)).toISOString(),
@@ -590,10 +591,10 @@ async function pins() {
     await hid.context().close();
   }
   // Show, again and again: from the newest that can be seen in this version to the oldest of the last hour, and round.
-  // (Young enough to stay within the hour, however slow this machine is.)
-  const hour = [placed(30, 'Next version', 10, 60, 0), placed(29, 'Newest', 37, 0, 0), placed(28, 'Second', 38, 700, 0), placed(27, 'Third', 39, 710, 5), placed(26, 'Fourth', 40, -900, 300), placed(25, 'Too old', 90, -150, 100)];
-  hour[2].pictures.push({ src: `${RAW}28b.jpg`, place: 'Heden', detail: '', at: { x: -400, z: 0 } }); // two places of one change
   for (const [device, width, height] of [['desktop'], ['phone', 412, 915], ['phone held sideways', 667, 360], ['wide phone held sideways', 915, 412]]) {
+    now = Date.now(); // counted anew for each device: on a slow machine the oldest would be older than an hour by the last one
+    const hour = [placed(30, 'Next version', 10, 60, 0), placed(29, 'Newest', 37, 0, 0), placed(28, 'Second', 38, 700, 0), placed(27, 'Third', 39, 710, 5), placed(26, 'Fourth', 40, -900, 300), placed(25, 'Too old', 90, -150, 100)];
+    hour[2].pictures.push({ src: `${RAW}28b.jpg`, place: 'Heden', detail: '', at: { x: -400, z: 0 } }); // two places of one change
     const options = width ? { viewport: { width, height }, hasTouch: true, isMobile: true } : {};
     const { page: tour, asked: looked, answers: news, errors: wrong } = await visit({ saves: { ...copy, updates: hour, at: now }, closed: [], only: 'roads,live-card,change-pins,touch-controls', reducedMotion: 'reduce', ...options });
     const button = tour.locator('#change-pins .go'), panel = tour.locator('#change-pins .panel');
