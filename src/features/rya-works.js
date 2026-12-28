@@ -18,7 +18,7 @@ const PIPES = [
   { n: 2, apart: 1.3, r: 0.42, at: [[-4477.8, 1387.8, 1], [-4507.8, 1426.7, 1], [-4495.6, 1436.7, 1], [-4502.2, 1446.7, 1]] },
   { n: 4, at: [[-4590, 1786.2, 0.8], [-4560, 1778.8, 0.8], [-4515, 1771.8, 0.8]] }, // oil, along the quay and the road above it
   { n: 4, at: [[-4502.5, 1776.2, 0.8], [-4485, 1774.5, 0.8], [-4473, 1770.5, 0.8]] },
-  { n: 5, at: [[-4463.8, 1767.3, 0.8], [-4435, 1760.4, 0.8], [-4400, 1755.4, 0.8], [-4373.7, 1761.7, 0.8], [-4353, 1774.4, 0.8], [-4333, 1793, 0.8], [-4311.5, 1805.4, 0.8], [-4300, 1809, 0.8]] },
+  { n: 5, at: [[-4463.8, 1767.3, 0.8], [-4435, 1760.4, 0.8], [-4400, 1755.4, 0.8], [-4373.7, 1761.7, 0.8], [-4353, 1774.4, 0.8], [-4333, 1793, 0.8], [-4322, 1799.5, 0.8], [-4305, 1801.5, 0.8], [-4290, 1813.5, 0.8], [-4277, 1815.5, 0.8], [-4258, 1810, 0.8], [-4240, 1800, 0.8], [-4207, 1779, 0.8], [-4206, 1757, 0.8], [-4191, 1751, 0.8]] }, // and on along the shore to the next quay
 ];
 /** x, z, radius and height, m. */
 const BIG = { at: [-4506, 1603.8], r: 5.4, high: 96.9 }, SLIM = { at: [-4560.4, 1391.8], r: 2.8, high: 94.1 }, SILO = { at: [-4731.6, 1606.3], r: 11.8, high: 57.8 };
@@ -28,7 +28,7 @@ const BOILER = { ends: [[-4637, 1656, 15], [-4594, 1711, 16]], high: 62, ring: 8
 const SILVER = [[-4539.4, 1361, 19], [-4536, 1364, 19.6], [-4532.8, 1366, 20.2]], STACK = [-4477.8, 1346]; // by the heating plant
 const CONES = [[-4487.5, 1413.3, 1.9, 9.2], [-4490, 1421.6, 1.5, 13.7]]; // two slim white tanks
 
-const SHEET = paint('#85888b', 'smooth'), LINE = paint('#dfe2e3', 'smooth'), SEAM = paint('#777a7d', 'smooth'), ROOF = paint('#5d6266', 0), BROWN = paint('#55504c', 'smooth'), VIOLET = paint('#66626e', 'smooth'), BLUE = paint('#7f8893', 'smooth');
+const SHEET = paint('#85888b', 'smooth'), LINE = paint('#dfe2e3', 'smooth'), SEAM = paint('#777a7d', 'smooth'), ROOF = paint('#5d6266', 0), BROWN = paint('#55504c', 'smooth'), VIOLET = paint('#66626e', 'smooth'), TOP = paint('#8b9094', 'smooth'), BLUE = paint('#7f8893', 'smooth');
 const CLAD = paint('#dfe2e0', 'smooth'), TIN = paint('#b9c0c2', 'smooth'), STEEL = paint('#7b8386', 'smooth'), DARK = paint('#4a5054', 'smooth'), PLANT = paint('#40464b', 'smooth');
 const CONCRETE = paint('#b9b09c', 0), GROOVE = paint('#8d8371', 0), BROWNER = paint('#958877', 0), WALL = paint('#a19d94', 0), RED = paint('#b5563f', 0);
 
@@ -39,6 +39,10 @@ const GALLERIES = [
   { a: [-4606.1, 1545.8, 33], b: [-4581.5, 1436, 2], w: 3.2, h: 3, hex: BLUE, legs: [0.3, 0.55, 0.8] },
   { a: [-4545, 1339, 24.5], b: [-4554.2, 1378, 14], w: 2.6, h: 2.6, hex: CLAD, legs: [0.6] },
   { a: [-4550.2, 1379, 12], b: [-4552.8, 1431, 0.8], w: 2.6, h: 2.6, hex: CLAD, legs: [0.15, 0.55] },
+  // Over the coal yard, to its heap: rya-coal-yard.js
+  { a: [-4604.2, 1203, 8], b: [-4606, 1224, 9], w: 2.2, h: 2.2, hex: CLAD, legs: [0.4, 0.95] },
+  { a: [-4606, 1223.4, 9], b: [-4576, 1241.4, 9], w: 2.4, h: 2.2, hex: CLAD, legs: [0.97] },
+  { a: [-4577, 1241, 8.6], b: [-4592.8, 1253.6, 5], w: 1.4, h: 1.2, hex: CLAD, legs: [] },
 ];
 /** Ducts of flue gas: the bends, and how thick. */
 const DUCTS = [
@@ -128,7 +132,8 @@ function round(p, to, ground) {
   p.cyl(1.6, 1.6, 2.4, 12, CLAD, ...to(DOME.at[0], ground(...DOME.at) + DOME.high + 0.6, DOME.at[1]));
 
   const { at: [x, z], r, high } = SILO, y = ground(x, z);
-  p.lathe([[r, -2], [r, high], [r - 0.3, high], [r - 0.3, high - 0.6], [0, high + 0.6]], 56, VIOLET, ...to(x, y, z));
+  p.lathe([[r, -2], [r, high], [r - 0.3, high], [r - 0.3, high - 0.6]], 56, VIOLET, ...to(x, y, z));
+  p.lathe([[r - 0.3, high - 0.6], [0, high + 0.6]], 56, TOP, ...to(x, y, z));
   const spot = (out, side, up) => { const [a, b] = stairs(out, side); return to(a, y + up, b); };
   for (const out of [0.4, 2.8]) for (const side of [-2.2, 2.2]) p.limb(spot(out, side, -1), spot(out, side, high + 1), 0.13, 0.13, STEEL, 4);
   const FLIGHT = 3.6, n = Math.floor(high / FLIGHT);
