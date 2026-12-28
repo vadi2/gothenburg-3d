@@ -116,6 +116,6 @@ North of the long house lies no hall but a yard for cars with a wall round it (2
 
 **Asphalt and cars, z 3910 to 4210.** Off the same photo: asphalt from wall to wall behind the shopping hall (2612, 3945), round the works by the river (2650, 4060), west and north of the mill (2390, 4120), and round the three
 halls east of the motorway (2840, 4050), in `asphalt_yards.py`; 11 rows of bays with the cars counted in them, in `molndal_bays.py`. Along the lanes that the map has as
-aisles the game lays the bays itself and leaves out any row of `bays.json` in the same place: there only the share of full ones is given (`LANES`). Five lawns between the halls: `molndal_yards.py`. Left out: the row along the hall's own wall, where the ground falls 1 m over the length of a bay.
+aisles the game lays the bays itself and leaves out any row of `bays.json` in the same place: there only the share of full ones is given (`LANES`). Five lawns between the halls: `molndal_yards.py`. Left out: the row along the hall's own wall, where the ground falls 1 m over the length of a bay. Five more rows with 36 cars before the two halls north of the mill (2225, 3445).
 At (2870, 3890) the photo of 2021 shows a plot levelled for building, about 45 by 70 m, bare below the railway. The game has a wooded slope there: bare ground on a slope looks like a wall of concrete, so it stays as it is until the
 ground has its terrace. What stands on the plot now is not known.
