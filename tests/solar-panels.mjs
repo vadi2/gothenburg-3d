@@ -33,6 +33,7 @@ import { inflate } from '../src/core/unpack.js';
 import { roofAt, roofPlanes } from '../src/buildings/roofs.js';
 import { clearOf, inside, orient, signedArea, toSegment } from '../src/buildings/shapes.js';
 import { PANELS as KROKSLATT } from '../src/buildings/districts/krokslatt-roofs.js';
+import { PANELS as HOGSBO_TOPS } from '../src/buildings/districts/hogsbo-tops.js';
 import { HOUSES as FLOORS_KROKSLATT } from '../src/buildings/districts/krokslatt-ground.js';
 import { TileBuffer } from '../src/buildings/tile-buffer.js';
 import FLOORS_SKAR_NORTH from '../src/buildings/districts/floors-skar-north.js';
@@ -95,6 +96,7 @@ const FLOORS = [...FLOORS_HOSPITAL,
 PANELS.push(...ESTATES, ...NORTH_WEST, ...VILLAS, ...BLACK_ROWS, ...CORNER, ...REDRAWN, ...HAGEN, ...HAGEN_CHURCH, ...NYA_VARVET, ...PAVELUND, ...HAGEN_EDGE, ...SKALLTORP, ...SKALLTORP_NORTH); // west and south of Grimmered
 
 PANELS.push(...TYNNERED); // Tynnered south of Grimmered (T70)
+PANELS.push(...HOGSBO_TOPS); // Högsbohöjd and Axel Dahlströms torg (T57)
 PANELS.push(...UTBY_NORTH_WEST); // Utby (T54)
 PANELS.push(...UTBY_EAST); // Bergsjön (T66)
 PANELS.push(...TUVE_WEST); // the west of Tuve (T60)
