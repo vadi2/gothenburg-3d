@@ -44,6 +44,7 @@ import { addStackRows } from './districts/stacks.js';
 import { dressShop } from './districts/shopfront.js';
 import { dressAttic } from './districts/attic.js';
 import { dressCasements } from './districts/casements.js';
+import { sideScreens } from './districts/balcony-stacks.js';
 import { dressRoof } from './districts/dressed-roof.js';
 import { ramp } from './districts/ramps.js';
 import { overhangs } from './overhangs.js';
@@ -691,6 +692,7 @@ export const extruder = {
             const push = (from, n) => (look?.glazed ? glazed : stacks).push(x, base + fh * from, z, dx, dy, (own?.wide ? bw * 0.5 : Math.min(1.45, bw * 0.46)) * (own?.round ? -1 : 1), fh, n, col.r, col.g, col.b);
             if (!own || own.cols.length < 2) { if (own) col.set(own.cols[0]); push(first, count); }
             else for (let f = first; f < floors; f++) { col.set(own.cols[Math.floor(((b * 0.618 + f * 0.377 + i * 0.29 + j) % 1) * own.cols.length)]); push(f, 1); } // mixed floor by floor
+            if (own?.screen) { t.setColor(cap.set(own.screen)); sideScreens(t, x, z, dx, dy, Math.min(1.45, bw * 0.46) + 0.05, base + fh * first - 0.2, base + eaves - 0.05, seed); }
             balconies += count;
           }
         }

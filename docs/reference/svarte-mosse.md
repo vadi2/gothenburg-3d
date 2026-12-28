@@ -8,9 +8,9 @@ What is written about the area: the city's "PM Kulturmiljö Biskopsgården" of 8
 
 | Where (x, z) | What |
 | --- | --- |
-| Eight closed yards (-4520.7,-2343.5 to -4557.6,-1927) | 1957 and 1958; dark red brick, four floors all the way round, one low hipped roof of dark grey sheet, white balconies on every front to the south and the east, towards the yard or away from it; large green yards with trees and bare rock |
+| Eight closed yards (-4520.7,-2343.5 to -4557.6,-1927) | 1957 and 1958; dark red brick, four floors all the way round, one low hipped roof of dark grey sheet, white balconies on every front to the south and the east, towards the yard or away from it, in the report's picture between pale upright screens that go up to the eaves; large green yards with trees and bare rock |
 | Water tower (-4728.3,-1781.9) | a drum about 27 m wide on twelve blue fins round a pale shaft; silvery sheet above, a rail and masts on the flat grey roof |
-| Solvädersbyn (-4640,-1700) | 58 rows of two or three homes, some four, upright boards in white, pale yellow and pale blue, white corners; steep roofs of grey-brown tiles; for each home a small gable on both sides of the ridge, and a shed with a ridged roof in the garden by the lane |
+| Solvädersbyn (-4640,-1700) | 58 rows of two or three homes, some four, upright boards in white, pale yellow and pale blue, white corners; steep roofs, grey-brown tiles on 24 rows and redder ones on 34 (photo of 2025), one roof of black ones in the report's picture; white windows and doors, boards nearly down to the ground, one window in the middle of each end gable and none below it; for each home a small gable on both sides of the ridge, and a shed with a ridged roof in the garden by the lane |
 | Nursery (-4645,-2201) | L-shaped, orange tiles; six fields of solar panels on the long eastern slope, a hood on the northern one (`svarte-mosse-tops.js`; how high it stands is a guess) |
 | Garages (-4677,-2474.7 and round it) | ridged roofs of grey sheet in the north; by the pond (-4790,-2130) of orange tiles |
 | Seven rows of two floors (-4587,-1553 and round it) | flat, blue-grey roofs with an edge of paler sheet |
@@ -45,6 +45,8 @@ Compared with the photo of 2025 on 27 December. Looks: `src/buildings/districts/
 
 ## Not known
 
+- What the report's picture of a yard also shows and the game does not draw: white doors with a pane beside them, a white panel under each window of the stairwells.
+- The front doors of the rows and the doors of the sheds: how they look and on which side of the shed they are is a guess.
 - Which row has which colour: the photo in the report shows the mix, not every house. The colours of the sheds are a guess.
 - The walls of the seven flat rows, the nurseries and the slab: no photo from the street.
 - Not drawn: the green keys of the court for basketball, the fenced patios before the ground floors.
