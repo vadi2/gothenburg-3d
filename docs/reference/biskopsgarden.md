@@ -23,6 +23,7 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 | (-2705,-2698), (-2669,-2645), (-2611,-2595) | angled blocks of three floors under red tiles, a hipped roof |
 | Two parking halls (-4125,-2329), (-4080,-2426) | sedum on the roof, two strips of pale sheet with a vent at the end of each. In the map a lane ends at a wall of each and a footpath at an end: there the game has a gate and a door. How wide they are and what the walls are made of shows in no photo |
 | Terraces (-3012,-2891 to -2883,-2752) | two floors, cream walls, flat dark roofs, each a step from the next, green caps on the chimneys (not drawn) |
+| Parking deck (-4186,-1384) | an L of pale concrete, 83 by 67 m, two rows of cars on its northern arm, with an asphalt car park in the inner corner at the same height: in the city's laser scan both lie 50.0 to 50.6 m above the sea, 48.3 m in the game. There the deck is 0.3 m higher, for the game's ground comes up to 48.5 m inside it. Its walls are a guess (`src/buildings/districts/biskop-deck.js`) |
 | Rows of about 2020 (-4020,-1771 to -3988,-1637) | two floors, white, pale grey sheet |
 
 West of x -4500 the houses go on in [svarte-mosse.md](svarte-mosse.md).
@@ -107,3 +108,7 @@ West of the halls, x -5248 to -5171, a builders' yard: its hall, bays, container
 
 **Guesses**
 - All other walls, windows and gates, storeys, which bays are empty. Sheds east of the great hall (x above -5000), stores of machines, containers and lorries are not there.
+
+## The school with the stepped roof, (-3965, -2765)
+- **Measured:** its outline, the edges of its yards, the boxes with bushes (the city's survey). **Read off the photo of 2025:** three roofs, one on the other, under sedum with a pale rim; on the top a field of solar cells of 29 by 11 m and a raised one of 32 by 20 m where the cells lie in glass; white hoods beside and among them. In the north yard a turf court, a basketball court, a track of three lanes, sand to play on and a stage with a fan of pale gravel; in the south-west a round garden with a blue spot.
+- **From its shadow:** the roofs lie at about 3.4, 6.9 and 10.3 m. **Guessed:** the bands of windows, the colour of the walls, what stands on the sand. Left out: the steps to sit on at (-3945, -2815), the table tennis.

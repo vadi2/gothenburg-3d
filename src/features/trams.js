@@ -108,7 +108,7 @@ export default {
         return m;
       };
       const meshes = model.body.map((g, i) => mesh(g, i, 's'));
-      for (const m of meshes) m.castShadow = true;
+      for (const m of meshes) m.castShadow = m.userData.moves = true;
       // Small parts, for the first slots only: flush() hands those to the closest trams. They share everything else with the bodies.
       const details = model.detail.map((g, i) => mesh(g, i, '-detail'));
       details.forEach((m, i) => { m.instanceMatrix = meshes[i].instanceMatrix; });

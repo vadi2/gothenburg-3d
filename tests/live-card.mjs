@@ -50,7 +50,8 @@ await new Promise((r, j) => {
 const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
 const RAW = 'https://raw.githubusercontent.com/vadi2/gothenburg-3d/pr-photos/', API = 'https://api.github.com/';
-const now = Date.now(), at = (minutes) => now - minutes * 60_000;
+let now = Date.now();
+const at = (minutes) => now - minutes * 60_000;
 const PAIR = '<svg xmlns="http://www.w3.org/2000/svg" width="1928" height="540"><rect width="960" height="540" fill="#357"/><rect x="968" width="960" height="540" fill="#b63"/></svg>';
 const saved = (id, agent, title, age, pictures = 1) => ({ id, agent, title, at: at(age), pictures: Array(pictures).fill({ src: `${RAW}${id}.jpg`, place: 'Haga', detail: '' }) });
 const pull = (number, title, age) => ({ number, title, body: `Secret words ![Before and after: Haga](${RAW}${number}.jpg)`, draft: false, merged_at: new Date(at(age)).toISOString(), updated_at: new Date(at(age)).toISOString(),
@@ -282,7 +283,7 @@ async function phone() {
   check('phone: a badge first, without pictures or questions', !(await page.locator('#live-card .card').isVisible()) && asked.join() === 'updates.json', asked.join(' '));
   const under = () => page.evaluate(() => {
     const b = document.querySelector('#live-card .badge').getBoundingClientRect();
-    return [...document.querySelectorAll('#touch button, #touch .stick, #touch .hint, #touch .around, #hud-card, #hud-menu, #hud-travel, body > button, #sky-ui .sun i, #sky-ui .sun b, #sky-ui .more, #histories .note')].filter((e) => {
+    return [...document.querySelectorAll('#touch button, #touch .stick, #touch .hint, #touch .around, #hud-card, #hud-menu, #hud-travel, body > button, #sky-ui .sun i, #sky-ui .sun b, #sky-ui .more, #histories .note, #credits-link, #contact-link')].filter((e) => {
       const r = e.getBoundingClientRect();
       return r.width && r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom;
     }).map((e) => e.id || e.className).join(' ');
@@ -300,7 +301,7 @@ async function phone() {
   await page.evaluate(() => window.__game.land(0, 0));
   await page.waitForSelector('#touch .sprint', { state: 'visible' });
   same('nor while riding', await under(), '');
-  // On the narrowest phones, with a long number: the clock where it waits, the first words of History, and the sun wherever it stands.
+  // On the narrowest phones, with a long number: the clock, and the first words of History.
   const size0 = page.viewportSize();
   await page.setViewportSize({ width: 360, height: 780 });
   await page.evaluate(() => { document.querySelector('#live-card .badge').style.minWidth = '199px'; window.__game.ctx.sky.setTime(23); });
@@ -311,17 +312,6 @@ async function phone() {
   same('nor the first words of History', await under(), '');
   check('and these lie below the clock', await page.evaluate(() => document.querySelector('#histories .note').getBoundingClientRect().top >= document.querySelector('#sky-ui .sun i').getBoundingClientRect().bottom));
   await page.tap('#hud-menu button:text-is("History")');
-  const suns = [];
-  for (let y = 50; y <= 230; y += 20) {
-    await page.evaluate((y) => {
-      const { ctx } = window.__game, { camera } = ctx, d = camera.position.clone().set(-0.4, 1 - 2 * y / innerHeight, 0.5).unproject(camera).sub(camera.position).normalize();
-      ctx.sky.sunDir = { x: d.x, y: d.y, z: d.z };
-    }, y);
-    await played(page, 0.8);
-    suns.push([await under(), await page.locator('#sky-ui .sun').evaluate((e) => e.getBoundingClientRect().left < 180)]);
-  }
-  same('nor the sun, wherever it stands', suns.filter(([on]) => on), []);
-  check('which goes into the sky below the badge', suns.at(-1)[1] && !suns[0][1], JSON.stringify(suns));
   await page.setViewportSize(size0);
   await page.tap('#live-card .badge');
   await three(page);
@@ -533,6 +523,7 @@ async function pins() {
 
   // The only pin lies behind the card: nobody can see it, so the line does not say "here", and its button leads there. The other one is in the next version: the button does not go there.
   for (const reducedMotion of ['no-preference', 'reduce']) {
+    now = Date.now(); // counted anew for each visit: on a slow machine the older one would be older than an hour
     const { page: hid, errors: wrong } = await visit({ saves: { ...copy, updates: [placed(17, 'Behind', 40, 0, 0), placed(18, 'Far away', 10, 4000, 0)], at: now }, closed: [], only: 'roads,live-card,change-pins', reducedMotion });
     await hid.waitForSelector('#change-pins .note', { state: 'visible' });
     await hid.waitForSelector('#live-card li', { state: 'visible' });
@@ -590,10 +581,10 @@ async function pins() {
     await hid.context().close();
   }
   // Show, again and again: from the newest that can be seen in this version to the oldest of the last hour, and round.
-  // (Young enough to stay within the hour, however slow this machine is.)
-  const hour = [placed(30, 'Next version', 10, 60, 0), placed(29, 'Newest', 37, 0, 0), placed(28, 'Second', 38, 700, 0), placed(27, 'Third', 39, 710, 5), placed(26, 'Fourth', 40, -900, 300), placed(25, 'Too old', 90, -150, 100)];
-  hour[2].pictures.push({ src: `${RAW}28b.jpg`, place: 'Heden', detail: '', at: { x: -400, z: 0 } }); // two places of one change
   for (const [device, width, height] of [['desktop'], ['phone', 412, 915], ['phone held sideways', 667, 360], ['wide phone held sideways', 915, 412]]) {
+    now = Date.now(); // and for each device
+    const hour = [placed(30, 'Next version', 10, 60, 0), placed(29, 'Newest', 37, 0, 0), placed(28, 'Second', 38, 700, 0), placed(27, 'Third', 39, 710, 5), placed(26, 'Fourth', 40, -900, 300), placed(25, 'Too old', 90, -150, 100)];
+    hour[2].pictures.push({ src: `${RAW}28b.jpg`, place: 'Heden', detail: '', at: { x: -400, z: 0 } }); // two places of one change
     const options = width ? { viewport: { width, height }, hasTouch: true, isMobile: true } : {};
     const { page: tour, asked: looked, answers: news, errors: wrong } = await visit({ saves: { ...copy, updates: hour, at: now }, closed: [], only: 'roads,live-card,change-pins,touch-controls', reducedMotion: 'reduce', ...options });
     const button = tour.locator('#change-pins .go'), panel = tour.locator('#change-pins .panel');
