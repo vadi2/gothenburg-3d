@@ -305,6 +305,7 @@ function sectors(x, z, r, R, from, to) {
   return Array.from({ length: n }, (_, i) => [at(i, R), at(i + 1, R), at(i + 1, r), ...(r ? [at(i, r)] : [])]);
 }
 
+const ON_TOP = 2.6; // m: how high a container lies that stands on another one
 const HUTS = new Set(['#d8d4c4', '#d8d0b4', '#dcd6bf']); // the builders' by the hospital: as large as a container, but none
 /** Has a block, its sides and height in m, the size of a container for ships or lorries, and not the colour of a hut? */
 function isContainer(long, wide, tall, colour) {
@@ -319,7 +320,7 @@ const STONE_GREY = 3.3; // the model's stones are this much darker than white: w
 const PACK = [1.15, 1.1]; // m: about as wide and as high as one pack of planks
 const INSIDE = { side: 0.036, end: 0.023, top: 0.07 }; // how much smaller the plain box is than the model of a container round it, at each side and end as a part of its width and length: behind the ribs and the slit between the doors, which stretch with it; m at the top
 
-/** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. Near the rider terrain-yards.js draws its container, with ribs and doors, round each box of that size on the ground, its packs of planks and its pallets of stones: ctx.farContainers. */
+/** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. Near the rider terrain-yards.js draws its container, with ribs and doors, round each box of that size on the ground or on another one, its packs of planks and its pallets of stones: ctx.farContainers. */
 export function standing(ctx, material) {
   const { THREE } = ctx, high = ctx.terrain.drawnAt, posts = [], containers = [];
   /** Nobody rides through what stands there. */
@@ -328,8 +329,8 @@ export function standing(ctx, material) {
     const foot = lift ?? -SUNK, top = (lift ?? 0) + tall, a = (turn * Math.PI) / 180, y = high(x, z) + LIFT;
     if (lift === undefined && long < THIN && wide < 1) posts.push({ x, z });
     else if (lift === undefined && tall > STEP) solid(x, z, long, wide, a);
-    const boxed = lift === undefined && isContainer(long, wide, tall, colour), slim = (side) => (!boxed ? 0 : side * (side === Math.min(long, wide) ? INSIDE.side : INSIDE.end)), low = boxed ? INSIDE.top : 0;
-    if (boxed) containers.push({ x, z, y, rot: wide > long ? a : a + Math.PI / 2, wide: Math.min(long, wide), long: Math.max(long, wide), tall, colour }); // the model lies along z
+    const boxed = (lift === undefined || lift === ON_TOP) && isContainer(long, wide, tall, colour), slim = (side) => (!boxed ? 0 : side * (side === Math.min(long, wide) ? INSIDE.side : INSIDE.end)), low = boxed ? INSIDE.top : 0;
+    if (boxed) containers.push({ x, z, y: y + (lift ?? 0), rot: wide > long ? a : a + Math.PI / 2, wide: Math.min(long, wide), long: Math.max(long, wide), tall, colour }); // the model lies along z
     const box = new THREE.BoxGeometry(long - 2 * slim(long), top - foot - low, wide - 2 * slim(wide)).rotateY(a).translate(x, y + (foot + top - low) / 2, z);
     if (lift !== undefined || !isFence(long, wide, tall, colour)) return [[box, colour]];
     const [thick, out] = CAP, cap = new THREE.BoxGeometry(...(long > wide ? [long, thick, wide + 2 * out] : [long + 2 * out, thick, wide])).rotateY(a).translate(x, y + top + thick / 2, z);

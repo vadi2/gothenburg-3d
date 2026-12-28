@@ -2,6 +2,7 @@
 import { POSTWAR } from '../postwar.js';
 import * as anggardenNew from './anggarden-new.js';
 import * as anggardenRows from './anggarden-rows.js';
+import * as anggardenFelt from './anggarden-felt.js';
 import * as anggarden from './anggarden.js';
 import * as anggardenWest from './anggarden-west.js';
 import * as anggardenVillas from './anggarden-villas.js';
@@ -456,6 +457,7 @@ const DISTRICTS = [
   anggardenVillas, // and this one
   anggardenGarages, // and this one
   anggardenWest,
+  anggardenFelt, // before the list for all of Änggården
   anggarden,
   avenyn,
   bagaregarden,

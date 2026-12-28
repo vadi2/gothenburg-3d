@@ -118,3 +118,7 @@ West of the halls, x -5248 to -5171, a builders' yard: its hall, bays, container
 ## The school with the stepped roof, (-3965, -2765)
 - **Measured:** its outline, the edges of its yards, the boxes with bushes (the city's survey). **Read off the photo of 2025:** three roofs, one on the other, under sedum with a pale rim; on the top a field of solar cells of 29 by 11 m and a raised one of 32 by 20 m where the cells lie in glass; white hoods beside and among them. In the north yard a turf court, a basketball court, a track of three lanes, sand to play on and a stage with a fan of pale gravel; in the south-west a round garden with a blue spot.
 - **From its shadow:** the roofs lie at about 3.4, 6.9 and 10.3 m. **Guessed:** the bands of windows, the colour of the walls, what stands on the sand. Left out: the steps to sit on at (-3945, -2815), the table tennis.
+
+## The school with the gym, (-2825, -2790)
+- **Read off the photo of 2025:** its three yards of asphalt, the ball court by the wood, the lawns, the green, red and sandy ground of the play yard, the cage round the green pitch, the lines on the ground, the moss on one slope of the gym's roof. The villa at -2722,-2873 has a red half-hipped roof with solar cells to the south.
+- **Guessed:** what each thing to play on is, how high the cage is, what the villa's walls are.
