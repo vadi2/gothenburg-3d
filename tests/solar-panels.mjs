@@ -44,6 +44,7 @@ import { TORP_FLOORS } from '../src/buildings/districts/karralund.js';
 import FLOORS_DELSJON from '../src/buildings/districts/floors-delsjon.js';
 import { FLOORS as FLOORS_KALLTORP } from '../src/buildings/districts/kalltorp-floors.js';
 import { FLOORS as FLOORS_LANSMANSGARDEN } from '../src/buildings/districts/lansmansgarden-west.js';
+import { FLOORS as FLOORS_DECKS } from '../src/buildings/districts/biskopsgarden-decks.js';
 import FLOORS_GARAGES from '../src/buildings/districts/floors-garages.js';
 import { FLOORS as FLOORS_FREDRIKSKULLE } from '../src/buildings/districts/fredrikskulle.js';
 import { FLOORS as FLOORS_LACKAREBACK } from '../src/buildings/districts/lackareback-rest.js';
@@ -153,7 +154,7 @@ FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)
 FLOORS.push(...FLOORS_KALLTORP); // (T68)
 FLOORS.push(...FLOORS_KAVEROS);
 FLOORS.push(...FLOORS_FREDRIKSKULLE); // Fredrikskulle in Mölndal (T63)
-FLOORS.push(...FLOORS_LANSMANSGARDEN); // Länsmansgården's western half (T52)
+FLOORS.push(...FLOORS_LANSMANSGARDEN, ...FLOORS_DECKS); // Länsmansgården's western half, four parking decks of Biskopsgården (T52)
 FLOORS.push(...FLOORS_GARAGES);
 FLOORS.push(...FLOORS_VANORTSGATAN, ...FLOORS_LANDALA); // Vänortsgatan in Mölndal (T59)
 FLOORS.push(...FLOORS_TORPA_EAST); // round Björkekärr (T67)
