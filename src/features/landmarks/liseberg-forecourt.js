@@ -28,7 +28,7 @@ const BEDS = [
 ].map(([ring, up]) => [local(ring), up]);
 const CUBES = local([[1572.2, 1769.6], [1575.2, 1768.6], [1578.3, 1767.3]]); // planters of 1.3 m
 const ROUND = local([[1553.2, 1696.8], [1547, 1708.6]]), ROUND_R = 1.7;
-const TREES = local([[1553.2, 1696.8], [1547, 1708.6], [1565.6, 1751.6], [1568.8, 1746.8], [1568.2, 1766]]); // all but the first are in the city's register too, but trees.js grows none of those inside something solid
+const TREES = local([[1553.2, 1696.8], [1565.6, 1751.6], [1568.8, 1746.8], [1568.2, 1766]]); // the last three are in the city's register too, but trees.js grows none of those inside something solid; the second round planter has its tree from there
 /** Rows of awnings along a wall: where it begins, the way it runs, how far off the middle of an awning stands, and where along it. */
 const ROWS = [
   { from: [1563, 1725.4], to: [1568.9, 1707.5], off: 4.3, at: [0.4, 3.4, 6.4, 9.4, 12.4] },
