@@ -10,7 +10,9 @@ import { capitals } from './stroke-letters.js';
 
 const BRICK = paint('#cdba90', 'brick'), PALE = paint('#dac99c', 'brick'), SHADE = paint('#a8936a', 'brick'), STONE = paint('#ddd6c6', 'ochre'), PLASTER = paint('#d9d0ba', 'ochre'), PLINTH = paint('#a9a79b', 'step');
 const RED = paint('#ab6555', 'copper'), RED_PLAIN = paint('#964f41', 0), ZINC = paint('#5f6564', 0), LOUVRE = paint('#6d3a2e', 0);
-const TIMBER = paint('#443024', 'wood'), SASH = paint('#4a3428', 0), LETTER = paint('#5b4a36', 0), GLASS = paint('#6d8488', 'pane'), BARS = paint('#e6e5de', 0), CANVAS = paint('#ecebe4', 0), PAVING = paint('#c9c2b2', 'step'), HOOP = paint('#6a5d4a', 0);
+const TIMBER = paint('#443024', 'wood'), SASH = paint('#4a3428', 0), LETTER = paint('#5b4a36', 0), GLASS = paint('#6d8488', 'pane'), BARS = paint('#e6e5de', 0), CANVAS = paint('#ecebe4', 0), PAVING = paint('#c9c2b2', 'step');
+// The chimney's own: tan with a touch of pink, darker than the walls; its head darker and pinker still.
+const SHAFT = paint('#ab9583', 'brick'), HEAD = paint('#97827a', 'brick'), HOOP = paint('#85524a', 0), VERDIGRIS = paint('#6d736a', 0), OPENING = paint('#5f4e46', 0);
 
 export default [{ name: 'Hagabadet', at: [-625, 862], origin: [-623.78, 835.21], heading: 174.91, door: [0, 1.5], sea: 2.6, build: bathHouse }];
 
@@ -26,6 +28,7 @@ function turned(p) {
     ...p, tris: (list, hex) => p.tris(list, hex, matrix),
     cyl: (a, b, h, n, hex, x, y, z) => { const [u, v] = put(x, z); p.cyl(a, b, h, n, hex, u, y, v); },
     ball: (r, hex, x, y, z) => { const [u, v] = put(x, z); p.ball(r, hex, u, y, v); },
+    prism: (ring, ...rest) => p.prism(ring.map((c) => put(...c)), ...rest),
     lathe: (profile, n, hex, x, y, z) => { const [u, v] = put(x, z); p.lathe(profile, n, hex, u, y, v); },
     steps: (x, z, nx, nz, ...rest) => p.steps(...put(x, z), nx * cos + nz * sin, nz * cos - nx * sin, ...rest),
   };
@@ -321,17 +324,28 @@ function chimney(p, f) {
   f.walls(ring, 9, 17.95, RED); f.band(ring, 15.2, 15.4, 0.12, ZINC); f.band(ring, 17.8, 17.95, 0.14, RED_PLAIN);
   for (const e of edges(ring)) f.window(...at(e, e.len / 2), ...e.n, 15.5, 1.05, 2, { arch: true, glass: LOUVRE, frame: BARS, fw: 0.1, out: 0.05, bars: [0, 9], bar: ZINC, depth: 0.15 });
   f.slope(eight(2.5), eight(1.5), 17.95, 19.5, RED);
-  const r = (y) => 1.33 - ((y - 19.3) / 18.7) * 0.41, tube = (y0, y1, out, hex) => p.cyl(r(y1) + out, r(y0) + out, y1 - y0, 28, hex, X, (y0 + y1) / 2, Z);
-  const on = (a, y, d) => [X + Math.cos(a) * (r(y) + d), y, Z + Math.sin(a) * (r(y) + d)];
-  // Flat sides: on a smooth round wall the courses of brick smear.
-  for (let i = 0; i < 28; i++) { const a = (i * Math.PI) / 14, b = a + Math.PI / 14, m = (a + b) / 2; f.quad(PALE, on(a, 19.3, 0), on(b, 19.3, 0), on(b, 38, 0), on(a, 38, 0), [Math.cos(m), 0, Math.sin(m)]); }
-  for (let y = 21.6; y < 33; y += 2.35) tube(y, y + 0.09, 0.025, HOOP);
-  // Its head: two mouldings, a zigzag and a row of small arches in relief, a ring that stands out, and a narrower rim.
-  tube(33.5, 33.75, 0.1, PALE); tube(36.75, 37.2, 0.14, PALE); tube(37.2, 37.45, 0.24, PALE); tube(37.85, 38, 0.06, STONE); p.cyl(0.62, 0.62, 0.04, 16, C.dark, X, 38.01, Z);
-  const n = 16, w = (Math.PI * 2) / n;
-  for (let i = 0; i < n; i++) {
-    const a = i * w, m = a + w / 2, N = [Math.cos(m), 0, Math.sin(m)];
-    for (const y of [34.2, 34.75]) { f.quad(SHADE, on(a, y, 0.05), on(m, y + 0.4, 0.05), on(m, y + 0.4 + 0.2, 0.05), on(a, y + 0.2, 0.05), N); f.quad(SHADE, on(m, y + 0.4, 0.05), on(a + w, y, 0.05), on(a + w, y + 0.2, 0.05), on(m, y + 0.4 + 0.2, 0.05), N); }
-    f.quad(SHADE, on(m - w * 0.28, 35.75, 0.05), on(m + w * 0.28, 35.75, 0.05), on(m + w * 0.28, 36.6, 0.05), on(m - w * 0.28, 36.6, 0.05), N);
+  // Brick on upright flat sides, a stack of 28-cornered drums, each a little narrower: on leaning sides or a smooth round wall the courses do not meet at the corners, and blur.
+  const r = (y) => 1.33 - ((y - 19.3) / 18.7) * 0.41, step = Math.PI / 14;
+  const on = (a, y, radius) => [X + Math.cos(a) * radius, y, Z + Math.sin(a) * radius];
+  const drum = (y0, y1, radius, hex) => p.prism(Array.from({ length: 28 }, (_, i) => { const [x, , z] = on(i * step, 0, radius); return [x, z]; }), y0, y1, hex, hex);
+  for (let i = 0; i < 6; i++) {
+    const y = 19.3 + i * 2.4;
+    drum(y, y + 1.2, r(y + 0.6), SHAFT); drum(y + 1.2, y + 2.4, r(y + 1.8), SHAFT);
+    if (i < 5) drum(y + 2.36, y + 2.42, r(y + 1.8) + 0.015, HOOP);
+  }
+  // Its head, darker and pinker: small openings, a zigzag, more openings, upright slots, and a rounded rim, green on top.
+  const R = 0.98;
+  drum(33.62, 33.86, R + 0.08, VERDIGRIS); drum(33.7, 37.2, R, HEAD);
+  drum(37.1, 37.25, R + 0.05, HEAD); drum(37.25, 37.7, R + 0.1, HEAD);
+  p.lathe([[R + 0.1, 37.7], [R + 0.07, 37.85], [R - 0.02, 37.96], [0.62, 38]], 28, VERDIGRIS, X, 0, Z); p.cyl(0.62, 0.62, 0.04, 16, C.dark, X, 37.99, Z);
+  for (let i = 0; i < 28; i++) {
+    const a = i * step, m = a + step / 2, N = [Math.cos(m), 0, Math.sin(m)];
+    /** From share u to share v of this side's width, with the heights of the four corners. */
+    const mark = (u, v, ya, yb, yc, yd, hex, out) => { const A = on(a, 0, R + out), B = on(a + step, 0, R + out), q = (t, y) => [A[0] + (B[0] - A[0]) * t, y, A[2] + (B[2] - A[2]) * t]; f.quad(hex, q(u, ya), q(v, yb), q(v, yc), q(u, yd), N); };
+    const hole = (y0, y1, u = 0.25) => mark(u, 1 - u, y0, y0, y1, y1, OPENING, 0.012);
+    hole(34.05, 34.22); if (i % 2) hole(34.36, 34.53);
+    const [y, z] = i % 2 ? [35.1, 34.75] : [34.75, 35.1];
+    mark(0, 1, y, z, z + 0.16, y + 0.16, OPENING, 0.02);
+    hole(35.5, 35.67); if (i % 2) hole(35.9, 36.8, 0.12);
   }
 }
