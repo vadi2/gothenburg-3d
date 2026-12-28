@@ -10,7 +10,7 @@ const corners = (x, z, [ux, uz], a, b) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].f
 /** The direction across the factory, from its western wall to its eastern. */
 const ACROSS = [0.98, -0.2];
 /** What stands on a roof, read off the photo, where a roof leans south by about a quarter of its height: `lean` m, taken off again; 0 where the place is the survey's. */
-const onRoof = (lean) => ({
+export const onRoof = (lean) => ({
   /** A box round (x, z): half its width, half its length along the factory, its height; `more`: rows. */
   box: (x, z, wide, long, walls, skin = 'white', more) => ({ at: corners(x, z - lean, ACROSS, wide, long), skin, walls, ...more }),
   /** An air duct along the points x, z, x, z ...: a box for each straight piece, half a width longer at both ends so that they meet in the bends. */
