@@ -2,7 +2,7 @@
 // Paths, beds, walls and sand were traced on the city's aerial photo of 2025; the canopies, posts, balconies and red fences were seen in the city museum's inventory of schools. All heights here are guesses. docs/reference/nya-varvet.md
 import { way } from '../far-yards-plan.js';
 
-const GREEN = '#2f7566', RED = '#7d3b2b', SHEET = '#565e60', WALL = '#b5aea1', EARTH = '#6a5540', SAND = '#b09a7c', CONCRETE = '#8a857b', SHRUBS = ['#4d5f34', '#5f6b3c', '#77603f'];
+const GREEN = '#2f7566', RED = '#7d3b2b', SHEET = '#565e60', WALL = '#b5aea1', EARTH = '#6a5540', SAND = '#b09a7c', CONCRETE = '#8a857b', SHRUBS = ['#4d5f34', '#5f6b3c', '#6a6a40'];
 const SCHOOL_WEST = [0.9992, 0.0406], SCHOOL_EAST = [0.9881, 0.154], MIDDLE = [0.9937, 0.1122]; // the way the fronts of the school run: east, north
 const turnOf = ([e, n]) => +((Math.atan2(n, e) * 180) / Math.PI).toFixed(1);
 /** An ellipse of `n` corners, half as long as `a` and `b`. */
@@ -53,7 +53,7 @@ export const BLOCKS = [
   ...canopy(-4481.75, 3088.9, MIDDLE, 6.2, 3.4, 3.7), [-4481.6, 3089.9, 5, 2.4, 0.75, turnOf(MIDDLE), CONCRETE], [-4481.77, 3088.45, 5, 0.6, 0.4, turnOf(MIDDLE), CONCRETE],
   // The western gable: a platform with steps before the door, and the glazed balconies that hang on both gables
   ...[[0, 1.8, 1.8], [1.1, 0.4, 1.35], [1.5, 0.4, 0.9], [1.9, 0.4, 0.45]].map(([out, deep, tall]) => [-4530.8 - out, 3101.34 + out * 0.04, 2.6, deep, tall, turnOf(SCHOOL_WEST) + 90, CONCRETE]),
-  ...balcony(-4530.56, 3097.32, SCHOOL_WEST, 5.2), ...balcony(-4431.65, 3087.66, SCHOOL_EAST, 4.3),
+  ...balcony(-4530.56, 3097.32, SCHOOL_WEST, 5.2), ...balcony(-4431.65, 3087.66, SCHOOL_EAST, 3.6),
   // Low red fences before the doors
   ...rail([-4486.8, 3116], [-4482.6, 3114.6]), ...rail([-4474.6, 3113.8], [-4470.4, 3115]),
 ];
