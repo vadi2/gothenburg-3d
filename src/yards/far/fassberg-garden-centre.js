@@ -28,7 +28,7 @@ const caravan = ([x, z, turn]) => {
 const rack = (x, z, long, wide, tall, turn, cloth) => {
   const n = Math.round(long / 2.6), at = (i) => ((i + 0.5) / n - 0.5) * long;
   return [[x, z, long - 0.4, wide - 0.4, 0.6, turn, '#b9b5aa'], [x, z, long, wide, 0.07, turn, cloth, tall - 0.07],
-    ...Array.from({ length: n }, (_, i) => [...from(x, z, turn, at(i), 0), 0.08, 0.08, tall - 0.05, turn, IRON]),
+    ...Array.from({ length: n }, (_, i) => [...from(x, z, turn, at(i), 0), 0.08, 0.08, tall - 0.3, turn, IRON]),
     ...Array.from({ length: n }, (_, i) => [...from(x, z, turn, at(i), 0), 2.1, wide - 0.5, 0.25 + 0.12 * ((i * 3) % 4), turn, LEAVES[(i * 3 + n) % 5], 0.6])];
 };
 /** A low planted strip between two rows of bays, from one end to the other. */
