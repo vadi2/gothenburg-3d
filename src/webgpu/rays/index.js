@@ -329,7 +329,7 @@ export function createRays(device, opts = {}) {
       stillUses = new Set();
       for (let i = 0; i < count; i++) if (!(flags[i] & 2)) stillUses.add(meshOf[i]);
     }
-    return stillNumber + (stillDirty ? 1 + !!(stillJob || stillUpload) : 0);
+    return stillNumber + +stillDirty + +!!(stillJob || stillUpload);
   }
 
   function startStill() {
