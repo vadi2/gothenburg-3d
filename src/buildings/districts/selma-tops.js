@@ -28,6 +28,16 @@ function roof({ from: [x0, z0], along: [dx, dz], deep, turn, bands = [], dormers
 }
 
 const both = (start, end, col) => [[0, start, end, col], [1, start, end, col]];
+/** The long house between the courts: steep grey sheet, and brown sheet on both sides of the ridge; a pair of dormers for every two homes to the north, a roof window for each room to the south. `s` metres along the southern wall from the west, `off` from that wall. */
+const LONG = (() => {
+  const RUST = '#66544c', at = (s, off) => [971.3 + 0.969 * s + 0.247 * off, -4834.3 + 0.247 * s - 0.969 * off];
+  return [
+    ...[4.55, 7.05].map((off) => ({ kind: 'pane', at: at(21.5, off), w: 43, d: 2.4, col: RUST })),
+    { kind: 'box', at: [4.4, 7.8, 15, 18.4, 25.7, 29, 36.1, 39.5].flatMap((s) => at(s, 9.6)), w: 2.4, d: 1.8, col: '#8b8f94' },
+    { kind: 'pane', at: Array.from({ length: 12 }, (_, i) => at(2.4 + i * 3.5, 1.3)).flat(), w: 0.9, d: 0.7 },
+  ];
+})();
+
 /** x and z of the middle of a house, what lies on its roof, and what else it has of its own. */
 export const TOPS = [
   [990.9, -4730.95, roof({ from: [975.1, -4728], along: [28.8, 7.3], deep: 14.1, turn: -1, bands: [[0, 8.9, 20.9, GREY], [1, 9.4, 18.4, GREY, 12.2]], dormers: [[15.6, 2.7]], windows: [[5.4, 2.2], [7.5, 2.2], [20.4, 11.6], [23.4, 11.6], [27.4, 8.9]] })],
@@ -43,6 +53,8 @@ export const TOPS = [
     bands: [[0, 0, 10.2, BLUE], [0, 10.2, 20.1, DARK], [0, 20.1, 25.8, '#a2a6a6'], [1, 11, 20.4, STONE, 11.7], [1, 20.6, 25.8, PALE, 13.7]] })],
   [968.2, -4811.9, roof({ from: [940.8, -4812.2], along: [53.1, 13.7], deep: 14, turn: -1, dormers: [[20.1, 2.9, 6.2, 4], [40.1, 2.2, 3, 2.2]], solar: [[8.2, 3.4, 12.6, 3.7], [28, 3.1, 8.4, 4.6], [44.6, 5, 16.8, 1.8]],
     bands: [[0, 0, 1.8, RED, 6.4], [0, 1.8, 12.3, RED], [0, 12.3, 24, PALE], [0, 32.6, 44.5, '#b9b7bf'], [0, 44.5, 54.6, RED], [1, 2.2, 11.8, TILE, 13.3], [1, 12.1, 21.5, BLUE, 11.5], [1, 21.9, 32.9, DARK, 13.5], [1, 33.1, 42.6, BLUE, 11.5], [1, 42.9, 52.7, TILE, 13.7]] })],
+  // the long house north of that court
+  [993.55, -4834.6, LONG],
   // the court with the lawns: only its northern wing has a ridge
   [960.8, -4788.25, roof({ from: [945.4, -4785], along: [27.6, 6.8], deep: 13.5, turn: -1, solar: [[8.7, 3.5, 12, 3.4]], bands: [[0, 0, 15.5, PALE], [0, 15.5, 28.3, SOD]] })],
   // the court by the square: its eastern wing and that along the square; the short one in the west has its ridge across
