@@ -1,7 +1,8 @@
 // Tall yellow grass where nobody mows: beside the highways, on the natural banks of the small rivers, on the shores at
-// Röda Sten and in Frihamnen, and on the meadows of landuse.json. All of it is invented, but always in the same places. It is placed around the rider only, in one instanced mesh.
+// Röda Sten and in Frihamnen, and on the unmown meadows of landuse.json. All of it is invented, but always in the same places. It is placed around the rider only, in one instanced mesh.
 import { Grid } from '../core/spatial.js';
 import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
+import { UNMOWN } from '../core/landuse-mesh.js';
 import { inParkHarbour } from '../bridges/park-harbour.js';
 import { toWild } from '../bridges/frihamnen-shore.js';
 import { likeMesh } from '../core/warm-programs.js';
@@ -46,7 +47,7 @@ export default {
     });
     const onTrack = (x, z) => { for (const [ax, az, bx, bz] of tracks.near(x, z, TRACK)) if (distSqToSegment(x, z, ax, az, bx, bz) < TRACK * TRACK) return true; return false; };
     ctx.load('landuse').then(({ landuse }) => { // the terrain's map of paved ground is too coarse to know them
-      for (const l of landuse) if (l.c === 'plaza' || l.c === 'pedestrian' || l.c === 'meadow') {
+      for (const l of landuse) if (l.c === 'plaza' || l.c === 'pedestrian' || (l.c === 'meadow' && l.yard === UNMOWN)) {
         const rings = l.r.map(flatToXZArray), b = ringBounds(rings[0]);
         (l.c === 'meadow' ? meadows : squares).insert(rings, b.minx, b.minz, b.maxx, b.maxz);
       }
