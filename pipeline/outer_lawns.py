@@ -20,6 +20,9 @@ AREAS = [[-2000, -5144, 1000, -2544]]
 # Rough ground that the photo cannot tell from a yard, under bare trees or trodden: outlines, x east and z south
 ROUGH = [[[584, -3992], [628, -3975], [612, -3940], [598, -3926], [572, -3940]],  # the plot at Backa Röd, its eastern half
          [[376, -3868], [412, -3868], [403, -3800], [396, -3784], [386, -3798], [362, -3812]]]  # the grove west of Litteraturgatan
+# Slopes so steep that the game shows bare rock where the photo has leaves, dry grass and scrub: meadow hides it
+SLOPES = [[[-1716, -3300], [-1700, -3322], [-1684, -3338], [-1668, -3334], [-1656, -3318], [-1652, -3306], [-1668, -3300], [-1690, -3288], [-1706, -3280]],  # by the street up the hill
+          [[-1662, -3662], [-1616, -3662], [-1604, -3604], [-1604, -3562], [-1660, -3562]]]  # round the six houses at the wood
 GRASS, MEADOW, YARD = 0, 2, 3  # their places in KINDS of build_outskirts.py
 GREEN, WARM, DARK = 0.035, 0.10, 60  # parts of the brightness, as in far_ground.py; what is darker lies in shadow
 FINE = 4  # pixels of the photo, half a metre
@@ -44,20 +47,25 @@ def main(raw="data-raw", out="public/data"):
     first += 2 * head["cols"] * head["rows"]
     step, west, north, wide = int(head["pixel"]), int(head["x0"]), int(head["z0"]), head["width"]
     rough = [Polygon(ring) for ring in ROUGH]
-    green = yards = 0
+    slopes = [Polygon(ring) for ring in SLOPES]
+    green = yards = dry = 0
     for x0, z0, x1, z1 in AREAS:
         for z in range(z0, z1, step):
             for x in range(x0, x1, step):
                 at = first + (z - north) // step * wide + (x - west) // step
+                middle = Point(x + step / 2, z + step / 2)
+                if whole[at] & 7 == GRASS and any(ring.contains(middle) for ring in slopes):
+                    whole[at] = whole[at] & ~7 | MEADOW
+                    dry += 1
                 if whole[at] & 7 == YARD:
                     yards += 1
-                    kind = MEADOW if any(ring.contains(Point(x + step / 2, z + step / 2)) for ring in rough) else GRASS if lawns(photo, x, z, step) else YARD
+                    kind = MEADOW if any(ring.contains(middle) for ring in rough) else GRASS if lawns(photo, x, z, step) else YARD
                     if kind != YARD:
                         whole[at] = whole[at] & ~7 | kind
                         green += 1
-    if green:
+    if green or dry:
         path.write_bytes(pack.compress(bytes(whole)))
-    print(f"{green} of {yards} squares of works are grass or meadow now")
+    print(f"{green} of {yards} squares of works are grass or meadow now, and {dry} of a slope are dry grass")
 
 
 if __name__ == "__main__":

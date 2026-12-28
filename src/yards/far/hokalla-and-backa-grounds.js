@@ -2,7 +2,7 @@
 // and the plot at (575, -3965), where a house was taken down. Off the city's aerial photo of 2025 (CC0), to about half a metre; how high the sheds are is a guess. src/yards/far.js says what is read here.
 import { way } from '../far-yards-plan.js';
 
-const GRIT = '#96938b', RED = '#a58a81', DRY = '#a08c6e', TRACK = '#95908a', CRUSHED = '#8f9192', SHED = '#4e5458';
+const GRIT = '#827e76', RED = '#91756d', DRY = '#8c7a5d', TRACK = '#817c75', CRUSHED = '#808384', SHED = '#4e5458';
 
 export const YARDS = [
   [[[-1578.5, -2916], [-1560.5, -2913.5], [-1559.6, -2907], [-1547, -2904.4], [-1538, -2902.4], [-1537.4, -2896.4], [-1546, -2896.6], [-1560, -2898.4], [-1578, -2900.6]]],
@@ -30,4 +30,21 @@ export const HEAPS = [[-1705.4, -4403.6, 3, 1.4, 0.9, 10, '#6e5f50'], [577.4, -3
 export const BLOCKS = [
   [-1699, -4417, 13, 2.6, 2.5, 100, SHED], [-1696.4, -4405.4, 7, 2.5, 0.9, 100, '#7d817d'], [-1712.6, -4427.6, 3, 2.4, 2.2, 95, '#9a5f4c'],
   [928, -4315, 9.4, 4.8, 2.7, 165, SHED], [905, -4316.4, 4, 3, 2.3, 80, '#55595b'],
+];
+
+// The yard for stone at (-1210, -3675): more rows of what lies there beside those of ./hokalla.js. The rows are seen, not each stack in them.
+const TONES = ['#a5a6a3', '#8f908d', '#b7b5ae', '#7d7f7f'];
+/** `n` stacks in a row from one place to another. */
+const row = (x0, z0, x1, z1, n) => Array.from({ length: n }, (_, i) => {
+  const t = i / (n - 1), k = (i * 7 + n) % 4;
+  return [x0 + (x1 - x0) * t, z0 + (z1 - z0) * t, 2 + 0.1 * k, 1.1 + 0.1 * ((i * 5) % 3), 0.7 + 0.3 * k, 3 * ((i % 3) - 1), TONES[(i * 3 + n) % 4]];
+});
+export const STONES = [
+  ...row(-1214.6, -3692.6, -1183.4, -3691.2, 13), ...row(-1212.8, -3687.8, -1183.2, -3686.2, 12), // the four rows in the north
+  ...row(-1205, -3674.6, -1192, -3674.8, 6), ...row(-1212, -3661.8, -1203.4, -3661, 4), ...row(-1211, -3666.6, -1189.6, -3665.8, 9), // the block in the middle
+  ...row(-1211.4, -3650.4, -1186.6, -3651.4, 10), ...row(-1210.6, -3642.4, -1189.4, -3643, 9), // and the southern ones
+  ...row(-1199, -3631.2, -1187, -3630.2, 5),
+  ...[-1241.8, -1239.2, -1236.6].flatMap((x) => row(x, -3687.2, x, -3671.4, 8)), // along the western fence
+  ...[-1228.8, -1226.2].flatMap((x) => row(x, -3683, x, -3668.6, 8)),
+  ...row(-1222.8, -3705.8, -1206, -3706.2, 7),
 ];

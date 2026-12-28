@@ -4,7 +4,7 @@ import { disc } from '../brunnsbo-towers.js';
 import { way } from '../far-yards-plan.js';
 import { bench, round } from '../yard-things.js';
 
-const SAND = '#b99b82', PINK = '#a5847c', RED = '#96584e', STONE = '#8f9294', WATER = '#4f8596', SOIL = '#7d6857', WOOD = '#8a6e50';
+const SAND = '#a58a72', PINK = '#8f6f68', RED = '#844c43', STONE = '#7f8385', WATER = '#4f8596', SOIL = '#7d6857', WOOD = '#8a6e50';
 const GREEN = '#46582f', STRAW = '#8c7a50';
 
 /** The basin of the fountain: x, z, radius of the water and of the paving round it. */
@@ -26,8 +26,11 @@ export const COURTS = [
   [RED, [[214.4, -3743.4], [219.6, -3740.6], [221.6, -3735.4], [217.6, -3735.4], [213.8, -3738.6]]],
   [PINK, way(1.6, [[219, -3778], [218.6, -3768], [217.4, -3761.4]])], [PINK, way(1.8, [[222.6, -3740], [222.4, -3735], [222.2, -3730.4]])],
   [PINK, way(1.6, [[205, -3755], [201, -3752.4], [196.4, -3752.6], [192, -3757], [188.6, -3752]])], [PINK, way(1.6, [[238.8, -3748], [243, -3751.6], [246.8, -3748], [249.6, -3743]])],
+];
+/** What lies on the paved ground: the beds, and round the water a ring of stone. */
+export const LINES = [
   ...BEDS.map(([x, z, r]) => [SOIL, disc(x, z, r)]),
-  [STONE, disc(X, Z, WIDE)], [WATER, disc(X, Z, WET)],
+  [STONE, disc(X, Z, WIDE), disc(X, Z, WET)], [WATER, disc(X, Z, WET)],
 ];
 
 /** Every so many corners of a ring a stone of its edge. */
