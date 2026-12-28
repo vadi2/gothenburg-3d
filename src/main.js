@@ -22,7 +22,9 @@ const cover = createLoadingScreen();
 const canvas = document.getElementById('c');
 // Cinematic smooths edges in its own texture (post.js); the canvas would only waste memory on it.
 // ?renderer=webgpu: a renderer of our own, with traced light (src/webgpu/); three.js if this browser cannot do it.
-const ours = new URLSearchParams(location.search).get('renderer') === 'webgpu' ? await (await import('./webgpu/stand-in.js')).createStandIn(THREE, canvas, () => ctx) : null;
+const ours = new URLSearchParams(location.search).get('renderer') === 'webgpu' ? await (await import('./webgpu/stand-in.js').catch(notThere)).createStandIn(THREE, canvas, () => ctx) : null;
+/** Its file did not come: often a page from just before a new version of the game was published. Loading again gets the new one. */
+function notThere(err) { console.error('[webgpu]', err); cover.fail('network'); return new Promise(() => {}); }
 const renderer = ours ?? new THREE.WebGLRenderer({ canvas, antialias: readQuality() !== 'cinematic' && !isLight(), powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, isLight() ? 1 : 2));
 renderer.setSize(innerWidth, innerHeight);
@@ -310,4 +312,4 @@ renderer.setAnimationLoop(() => {
 if (params.has('stutter')) import('./ui/stutter-panel.js').then((m) => m.showStutters(stutters));
 
 window.__booting = true; // from here on, one error need not be the end: see index.html
-boot().catch((err) => { console.error('[loading]', err); window.__game.errors.push(err.message); cover.fail(err); });
+boot().catch((err) => { console.error('[loading]', err); window.__game.errors.push(err.message); if (window.__noMemory(err) || !ours?.usualWay(err)) cover.fail(err); });
