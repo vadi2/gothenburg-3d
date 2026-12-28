@@ -95,7 +95,7 @@ html.touch #hud-speed span { font-size: 12px; }
 html.touch #hud-street { font-size: 20px; line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; hyphens: auto; overflow-wrap: anywhere; }
 html.touch #hud-district { font-size: 13px; }
 @media (max-height: 520px) { html.touch #hud-card { max-width: calc(100vw - 252px); } }
-@media (min-width: 1600px) and (min-height: 1200px) { #hud, #hud-menu, #credits-link, #updates-link, #live-card, #map-view .map-tip, #map-view .map-buttons { zoom: 1.3; } } /* big monitors */
+@media (min-width: 1600px) and (min-height: 1200px) { #hud, #hud-menu, #credits-link, #updates-link, #contact-link, #live-card, #map-view .map-tip, #map-view .map-buttons { zoom: 1.3; } } /* big monitors */
 @media (max-height: 420px) { #hud-help { grid-template-columns: repeat(4, auto); } }
 @media (prefers-reduced-motion: reduce) { #hud-help { transition: none; } }
 #map-view { position: fixed; inset: 0; z-index: 8; background: #e9e3d6; }
@@ -112,12 +112,19 @@ html.touch #hud-district { font-size: 13px; }
 #map-view button:hover { background: #2c4155; }
 #map-view.night button:hover { background: #5d7489; }
 #map-view button:focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 2px; }
-/* Over the words of the menu: where all this comes from. */
-#credits-link, #updates-link { position: fixed; bottom: 48px; z-index: 3; color: #fff; font-size: 14px; font-weight: 500; text-shadow: var(--sky-shade); text-underline-offset: 3px; }
-#credits-link { right: var(--hud-gap); }
-#updates-link { right: calc(var(--hud-gap) + 116px); }
-@media (max-width: 1240px) { html:not(.flying) :is(#credits-link, #updates-link) { bottom: 14px; } }
+/* Over the words of the menu: where all this comes from, and whom to write to. */
+#contact-link { padding: 0; border: 0; background: none; font-family: inherit; text-decoration: underline; cursor: pointer; }
+#credits-link, #updates-link, #contact-link { position: fixed; bottom: 48px; z-index: 3; color: #fff; font-size: 14px; font-weight: 500; text-shadow: var(--sky-shade); text-underline-offset: 3px; }
+#contact-link { right: var(--hud-gap); }
+#credits-link { right: calc(var(--hud-gap) + 68px); }
+#updates-link { right: calc(var(--hud-gap) + 184px); }
+@media (max-width: 1240px) { html:not(.flying) :is(#credits-link, #updates-link, #contact-link) { bottom: 14px; } }
 @media (max-width: 760px) { html:not(.touch) #hud { bottom: 50px; } } /* the street has the width to itself, above the links */
 @media (max-width: 480px) { html.flying:not(.touch) #hud { bottom: 84px; } } /* and above the badge */
-html.touch :is(#credits-link, #updates-link) { right: 14px; bottom: 10px; font-size: 12px; }
+html.touch :is(#credits-link, #updates-link, #contact-link) { right: 14px; bottom: 10px; font-size: 12px; }
+html.touch #credits-link { right: 74px; }
 html.touch #updates-link { bottom: 30px; } /* clear of the street */
+#contact { box-sizing: border-box; width: min(360px, calc(100vw - 24px)); inset: auto var(--hud-gap) 84px auto; padding: 14px 18px 16px; border: 0; background: var(--hud-bg); color: var(--hud-ink); font: 16px/1.4 var(--type); user-select: text; -webkit-user-select: text; }
+#contact p { margin: 0 0 8px; text-wrap: pretty; }
+#contact a { color: var(--hud-accent); font-size: 18px; font-weight: 600; text-underline-offset: 3px; }
+html.touch #contact { right: 12px; }

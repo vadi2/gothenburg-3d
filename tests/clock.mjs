@@ -25,19 +25,23 @@ check('a whole day in 15 minutes', Math.min(hours(a, b), hours(b, a)) < 0.02, `$
 check('it gets dark and light again', night > 0.3 && await page.evaluate(() => { const s = window.__game.ctx.sky; s.setTime(12); return s.night; }) === 0, night.toFixed(2));
 check('setTime makes it stand still', await pass(5) === 12);
 
-// The panel.
-await page.keyboard.press('t');
-const run = page.locator('#sky-ui .run'), slider = page.locator('#sky-ui input[type=range]');
-await run.click();
+// By hand: a click lets it run or stops it, the arrow keys turn it.
+const sun = page.locator('#sky-ui .sun'), click = () => sun.evaluate((e) => e.click());
+await click();
 b = await pass(15);
-check('the button lets it run', Math.abs(b - 12.4) < 0.02, b.toFixed(2));
-check('the clock on the panel follows', (await page.locator('#sky-ui button').first().textContent()).includes('12:24'));
-await slider.evaluate((el) => { el.value = 22; el.dispatchEvent(new Event('input')); });
+check('a click lets it run', Math.abs(b - 12.4) < 0.02, b.toFixed(2));
+check('the clock says so', (await sun.textContent()).includes('12:24'));
+await sun.focus();
+for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowLeft');
 b = await pass(15);
-check('it goes on from where the slider is put', Math.abs(b - 22.4) < 0.02, b.toFixed(2));
-await run.click();
+check('an arrow turns it by a quarter of an hour, and it goes on from there', Math.abs(b - 11.8) < 0.02, b.toFixed(2));
+await click();
 a = await time();
-check('the button stops it', await pass(5) === a);
+check('another click stops it', await pass(5) === a);
+await page.evaluate(() => document.activeElement.blur());
+await page.keyboard.press('t');
+const inPanel = await page.locator('#sky-ui .more').evaluate((e) => [...e.querySelectorAll('button, input')].filter((i) => i.checkVisibility()).map((i) => i.closest('label')?.textContent.trim() ?? i.className));
+check('the panel holds the weather, and no second clock', inPanel.join() === 'Rain', inPanel.join());
 
 await open(`?ride&x=0&z=0&t=8.5&${ONLY}`);
 await still();

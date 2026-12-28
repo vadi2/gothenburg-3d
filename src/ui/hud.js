@@ -18,7 +18,7 @@ const HINTS = {
   padFly: [['A', t('Land in the middle')], ['B', t('Ride or walk')], [t('Left stick'), t('Move')], [t('Right stick'), t('Turn')], ['RT', 'LT', t('Zoom')]],
   padExtra: [['View', t('Show or hide this')]],
   brief: [['M', t('Map')], ['H', t('All keys')]],
-  full: [['M', t('Map')], ['T', t('Time and weather')], ['V', t('Sound')], ['B', t('Buildings with a history')], ['H', t('Hide keys')]],
+  full: [['M', t('Map')], ['T', t('Weather')], ['V', t('Sound')], ['B', t('Buildings with a history')], ['H', t('Hide keys')]],
 };
 
 export function createHud(ctx) {

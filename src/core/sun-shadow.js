@@ -3,7 +3,8 @@
 // castShadow); during boot it is swapped for a SunLight that copies those values every frame.
 //  - Each cascade is a sphere around its slice of the view (from the air: around the ground in it), so its size does not change when the camera turns,
 //    and it moves in whole shadow texels, so edges do not crawl while riding.
-//  - From the air the map is only redrawn after the view has moved a little, or four times a second.
+//  - From the air the map is only redrawn after the view has moved a little, or four times a second. Its near half, with the cars one can
+//    follow with the eye, in every frame: their shadows would jump after them.
 //  - While riding, the coarse cascade is redrawn in every other frame: it is about half of all that is drawn for shadows, and nearly all of it stands still.
 //  - Things too small to show up in a cascade are not drawn into it.
 import * as THREE from 'three';
@@ -19,6 +20,7 @@ const LEVELS = {
 };
 const FADE = [0.15, 0.25];   // part of each cascade that blends into the next one, or into no shadow
 const AIR = 30;              // m above the ground from which the map is reused between frames
+const CARS = 600;            // m above the ground up to which the shadows of cars follow them in every frame; from there a car is 7 pixels long
 const SLACK = 0.05;          // extra size of a cascade that is reused
 const CASTER_REACH = 400;    // m towards the sun in which things can still cast into the view
 
@@ -125,9 +127,10 @@ class RideShadow extends SunLightShadow {
     centre.setFromMatrixColumn(view.matrix, 2).multiplyScalar(-1).normalize().multiplyScalar(this.altitude).add(view.position);
     const stale = this.altitude < AIR || now - this._drawnTime > 250
       || centre.distanceTo(this._drawnAt) > this.altitude * SLACK * 0.8;
-    this.needsUpdate ||= stale; // behind the loading screen several updates pass before the next picture
+    const asked = this.needsUpdate; // behind the loading screen several updates pass before the next picture
     if (stale) { this._drawnTime = now; this._drawnAt.copy(centre); }
-    this._keep = this.canKeepFar(view, now);
+    this._keep = stale || asked ? this.canKeepFar(view, now) : this.settled && this.map !== null && this.altitude < CARS;
+    this.needsUpdate = asked || stale || this._keep;
   }
 
   canKeepFar(view, now) {

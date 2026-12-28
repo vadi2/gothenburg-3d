@@ -1,6 +1,6 @@
 // The clock: a small sun, at night a moon, at the top right. A click stops it and lets it run again, dragging it changes the time.
 // From the air it stands on the top edge, which is the light of the whole day.
-// The word Weather in the menu, or key T, opens the rest: the time as a slider, rain.
+// With the keyboard: Enter for a click, the arrow keys for a quarter of an hour. The word Weather in the menu, or key T, opens a panel with the rain.
 import { t } from '../core/i18n.js';
 import { formatTime, sunAt } from './sky-model.js';
 import './sky-controls.css';
@@ -13,17 +13,15 @@ export function addControls(ctx, onOpen) {
   const { sky } = ctx;
   const ui = Object.assign(document.createElement('div'), { id: 'sky-ui', className: 'closed' });
   ui.innerHTML = `<button type="button" class="sun"><i></i><b></b></button>
-    <div class="more"><button type="button" class="run"></button><input type="range" min="0" max="23.75" step="0.25" aria-label="${t('Time of day')}">
-    <label><input type="checkbox"> ${t('Rain')}</label></div>`;
-  const [button, more] = ui.children, clock = button.lastElementChild, [run, range, label] = more.children;
-  const check = label.firstElementChild;
-  const opener = Object.assign(document.createElement('button'), { type: 'button', id: 'weather-open', textContent: t('Weather'), title: t('Time and weather (T)') });
+    <div class="more"><label><input type="checkbox"> ${t('Rain')}</label></div>`;
+  const [button, more] = ui.children, clock = button.lastElementChild, check = more.querySelector('input');
+  const opener = Object.assign(document.createElement('button'), { type: 'button', id: 'weather-open', textContent: t('Weather'), title: t('Weather (T)') });
   const menu = document.getElementById('hud-menu');
   opener.setAttribute('aria-expanded', 'false');
   opener.addEventListener('click', () => { toggle(); opener.blur(); }); // blur so Space/Enter stay game keys
   menu.append(opener);
   const day = Object.assign(document.createElement('div'), { id: 'day-edge' });
-  day.setAttribute('aria-hidden', 'true'); // the slider says the same
+  day.setAttribute('aria-hidden', 'true'); // the clock says the same
   document.body.append(day, ui);
 
   const toggle = () => {
@@ -32,15 +30,12 @@ export function addControls(ctx, onOpen) {
     if (open) onOpen();
   };
   const stopOrGo = () => sky.run(!sky.running);
-  run.addEventListener('click', stopOrGo);
   // The clock waits while it is held, and goes on from there.
   let held = null;
   const hold = () => { held ??= sky.running; sky.run(false); };
   const letGo = () => { if (held !== null) sky.run(held); held = null; };
   const turnTo = (h) => { const on = sky.running; sky.setTime(h); if (on) sky.run(true); };
-  range.addEventListener('pointerdown', hold);
   for (const e of ['pointerup', 'pointercancel']) addEventListener(e, letGo);
-  range.addEventListener('input', () => turnTo(range.valueAsNumber));
   check.addEventListener('change', () => sky.setRain(check.checked));
   // Keys pressed inside the panel must not steer the bike...
   ui.addEventListener('keydown', (e) => e.stopPropagation());
@@ -48,7 +43,11 @@ export function addControls(ctx, onOpen) {
   ui.addEventListener('pointerup', () => setTimeout(() => document.activeElement?.blur(), 0));
   addEventListener('keydown', (e) => { if (e.code === 'KeyT' && !e.repeat && !e.ctrlKey && !e.metaKey) toggle(); });
 
-  // ---------- Dragging the clock
+  // ---------- The clock itself
+  button.addEventListener('keydown', (e) => {
+    const way = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.code];
+    if (way) { e.preventDefault(); turnTo((sky.time + way / 4 + 24) % 24); }
+  });
   let grab = null, dragged = false; // { x, y, t0, dx, moved }
   button.addEventListener('pointerdown', (e) => {
     if (e.button) return;
@@ -108,10 +107,6 @@ export function addControls(ctx, onOpen) {
     const goes = held ?? sky.running;
     ui.classList.toggle('stopped', !goes);
     button.title = goes ? t('Click to stop the clock, drag to change the time') : t('Click to let the clock run, drag to change the time');
-    run.textContent = goes ? '❚❚' : '▶';
-    run.title = goes ? t('Stop the clock') : t('Let the clock run');
-    run.setAttribute('aria-label', run.title);
-    if (held === null && document.activeElement !== range) range.value = sky.time;
     check.checked = !!sky.rain;
   });
 }
