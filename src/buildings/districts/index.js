@@ -124,6 +124,7 @@ import * as flatas from './flatas.js';
 import * as kaveros from './kaveros.js';
 import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
+import * as hogsboTops from './hogsbo-tops.js';
 import * as harlanda from './harlanda.js';
 import * as harlandaAnnexes from './harlanda-annexes.js';
 import * as kalltorp from './kalltorp.js';
@@ -663,6 +664,7 @@ const DISTRICTS = [
   bifrost,
   gruvgatan,
   hogsbohojd,
+  hogsboTops,
   torpaHospital,
   vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left

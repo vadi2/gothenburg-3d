@@ -1,6 +1,7 @@
 // Fences read off the city's aerial photo of 2025 (CC0) and the map by hand, where pipeline/plot_edges.py has no district or the survey lacks them. The same form as public/data/plot-edges.json, in decimetres, x east and y north.
 import { CAMP_EDGES } from './karralund-camp.js';
 import { COURT_EDGES } from './karralund-courts.js';
+import { GROUND_EDGES } from './hogsbo-grounds.js';
 import { PITCH_EDGES, PLATFORM_EDGES } from './hill-platform.js';
 import { ROW_EDGES } from './row-gardens.js';
 
@@ -9,6 +10,7 @@ const none = { wall: [], blocks: [], fence: [], steel: [], railing: [], hedge: [
 export const TRACED = {
   "Kärralund's courts": COURT_EDGES,
   "Kärralund's camping ground": CAMP_EDGES,
+  'Axel Dahlströms torg': { ...none, ...GROUND_EDGES },
   'The platform on the hill': PLATFORM_EDGES,
   'The pitches below it': PITCH_EDGES,
   'The rows on Örgryte Stomgata': ROW_EDGES,

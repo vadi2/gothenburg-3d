@@ -22,7 +22,7 @@ LIST = pathlib.Path(__file__).with_name("ghosts.json")
 EDGE, ROOF = .4, .3  # share of the outline with an edge of the city's within 2 m, and of the ground under a roof: below both nobody knows it
 SOUTH, GAP = -2800, 250  # m: the border runs south of this north; what lies there within the city's outermost houses, GAP wide woods and all, is inside its map
 # First corners of outlines that a landmark in src/ is built on, whose look somebody read off a photo, or that stand in the city's photo of 2025.
-KEEP = {(-5380, -7846), (-31752, -37641), (-31617, -36634), (-29711, -36370), (-12126, 3175), (-10849, -9796), (-9840, 1558), (-9700, 1472),
+KEEP = {(-5380, -7846), (-31617, -36634), (-29711, -36370), (-12126, 3175), (-10849, -9796), (-9840, 1558), (-9700, 1472),
         (-9677, 1568), (-9239, 1891), (-8262, 1533), (-8237, 1313), (-8232, 1678), (-8134, 1603), (-7667, 7226),
         (-4855, 8899), (-3819, 8570), (-3315, 6292), (-2658, 8014), (-2046, 10442), (-1757, 9758), (-1713, 10418),
         (-1602, 9299), (1578, 7864), (4929, -19969), (5285, -771), (7692, -11392), (958, 10728), (13502, -7040),
