@@ -10,8 +10,8 @@ const PLANKS = '#8a857c', POSTS = '#6b6156', RAIL = '#79736a', TRACK = '#4c5052'
 /** From the top to the edge where one jumps: [x, z] of both, width, and along the way [share of it, metres above the ground at the edge]. `deck`: the length of the platform at the top. */
 const RAMPS = [
   { from: [4404, 1234], to: [4440, 1216.6], wide: 2.6, deck: 5.5, line: [[0, 17.4], [0.14, 17.2], [0.24, 14.3], [0.62, 4.6], [0.72, 2.9], [0.84, 1.8], [1, 1.3]] },
-  { from: [4437, 1242], to: [4463.5, 1229], wide: 1.8, deck: 2.5, line: [[0, 10], [0.1, 9.9], [0.65, 2.3], [0.8, 1.2], [1, 0.8]] },
-  { from: [4456.5, 1222], to: [4470.5, 1214.6], wide: 1.4, deck: 1.5, line: [[0, 5.2], [0.1, 5.1], [0.65, 1.2], [0.82, 0.7], [1, 0.5]] },
+  { from: [4437, 1242], to: [4463.5, 1229], wide: 1.8, deck: 2.5, line: [[0, 10.4], [0.1, 10.2], [0.65, 3.7], [0.8, 2.5], [1, 1.2]] },
+  { from: [4456.5, 1222], to: [4470.5, 1214.6], wide: 1.4, deck: 1.5, line: [[0, 7.4], [0.1, 7.2], [0.65, 2.9], [0.82, 1.6], [1, 0.9]] },
 ];
 /** Boards on edge along the mats. */
 const BOARDS = [

@@ -111,7 +111,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kviberg', [
   ...all({ style: WOOD, walls: ['#8a4a3a'], roof: 'gabled', tiles: 1, sheet: '#55595c', pitch: 0.4 }, [[4302.6, -3617.8], [4293.8, -3709.8], [4320.7, -3767.5], [4346.3, -3821.6]]),
   [3876.9, -3554.7, flat('#6b6f70', '#7b8a93')], [4226, -3557.1, flat('#6b6f70', '#b0a0a0')], [4022.8, -3763.8, flat('#a5795c', '#8fa2ae', { brick: 1 })], [4087.8, -3829.8, { style: LAMELLA, walls: ['#d8d3c6'], roof: 'flat', felt: '#56636b', cap: '#dfe3e2', noPlant: 1, plain: 1 }],
   [4171.9, -3907.1, { style: MODERN, walls: ['#9a6a55'], brick: 1, roof: 'flat', felt: '#65727a', noPlant: 1 }],
-  // The railway's building south of the marshalling yard: a house of two storeys under grey sheet with a wide dormer to the tracks, a low wing, and a taller part with green copper on its roof. The walls are a guess
+  // The railway's building south of the marshalling yard: a house of one storey under grey sheet with a wide dormer to the tracks, a low wing, and a taller part with green copper on its roof. The walls are a guess
   [4516.7, -2386, { style: LAMELLA, walls: ['#d3cdbf'], roof: 'gabled', tiles: 1, sheet: '#87949c', pitch: 0.28, ridge: [0.74, 0.67], stack: 0, lights: 0, plain: 1, boxes: { sill: 0.5, at: [0.62], wide: 6, to: [-0.67, 0.74] } }],
   ...all({ style: MODERN, walls: ['#a98a72'], brick: 1, roof: 'flat', felt: '#a5806f', bleached: 1, noPlant: 1 }, [[4532.4, -2403.4], [4553.8, -2409.1]]),
   [4545.6, -2412.5, { style: MODERN, walls: ['#cbbfa8'], roof: 'flat', deck: ['#b3b48c'], cap: '#6f7f7c', noPlant: 1 }],
