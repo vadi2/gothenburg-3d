@@ -1,7 +1,7 @@
 // What stands on the roofs of Fjällbo's blocks and of the school with the red roof in Utby: `b.tops`, see slope-works.js. Read off the city's aerial photo of 2025; how far the chimneys rise is a guess.
 import { houseAt } from './settle.js';
 
-const SHEET = '#b59a8c', GREY = '#b5aca6', RED = '#a8433c', PALE = '#cfd3cf';
+const SHEET = '#a78e81', GREY = '#b5aca6', RED = '#8c3b35', PALE = '#b9bebb', FLUE = '#8d8f90';
 const row = (x, zs) => zs.flatMap((z) => [x, z]);
 /** The old blocks, ridge north to south: small dormers `west` and `east` of the ridge, chimneys on it. Each list: x, then the z of all. */
 const old = (west, east, flues, col = SHEET) => [
@@ -37,14 +37,14 @@ const TOPS = [
   [5519.2, -3960.9, stair(5519.2, [[-3973.5, -3966.6], [-3957.5, -3951.1]], [[-3973.4, -3965.9], [-3958.8, -3951.5]], [-3963.5, -3960.5], -3961.9)],
   [5528.4, -3875.5, stair(5528.3, [[-3883.4, -3879.9], [-3874.3, -3868.6]], [[-3885.9, -3879.7], [-3869.1, -3865.4]], [-3876.3, -3873.1], -3875.3)],
   [5537.6, -3844.2, stair(5537.5, [[-3852.1, -3848.6], [-3842.9, -3837.4]], [[-3854.5, -3848.1], [-3837.6, -3834]], [-3844.9, -3841.9], -3843.8)],
-  // Two halves that stand back from each other, each with a ridge of its own
-  [5548.6, -3795.5, [...stair(5545.9, [[-3813.1, -3807], [-3801.8, -3798.5]], [[-3815, -3809.3], [-3802.4, -3797]], [-3808.3, -3805.4], -3807.1),
-    ...stair(5551.3, [[-3795, -3786.8], [-3781.9, -3778.5]], [[-3795.6, -3789.4], [-3782.6, -3777.5]], [-3787.9, -3784.8], -3786.8)]],
-  [5563.3, -3734.3, [...stair(5560.1, [[-3759.8, -3753.4], [-3743.6, -3737.4]], [[-3760, -3752.9], [-3745.3, -3737.4]], [-3749.9, -3746.8], -3748.1),
-    ...stair(5566.5, [[-3731.9, -3724.1], [-3716.1, -3708.4]], [[-3731.5, -3723.5], [-3715.9, -3708.3]], [-3721.3, -3718.3], -3720)]],
-  // The school: a field of panels on each wing
-  [5306.9, -3415.4, [{ kind: 'solar', w: 18.5, d: 5, at: [5317.7, -3421.8] }, { kind: 'solar', w: 15, d: 4, at: [5314, -3401.3] },
-    { kind: 'stack', w: 0.7, d: 0.7, up: 1.4, col: '#8d8f90', at: [5303.7, -3417.6, 5305, -3415.2, 5290.4, -3416] }]],
+  // Two houses in halves that stand back from each other, each half with a ridge of its own
+  [5545.9, -3805.8, stair(5545.9, [[-3813.1, -3807], [-3801.8, -3798.5]], [[-3815, -3809.3], [-3802.4, -3797]], [-3808.3, -3805.4], -3807.1)],
+  [5551.4, -3785.1, stair(5551.3, [[-3795, -3786.8], [-3781.9, -3778.5]], [[-3795.6, -3789.4], [-3782.6, -3777.5]], [-3787.9, -3784.8], -3786.8)],
+  [5560.1, -3749.4, stair(5560.1, [[-3759.8, -3753.4], [-3743.6, -3737.4]], [[-3760, -3752.9], [-3745.3, -3737.4]], [-3749.9, -3746.8], -3748.1)],
+  [5566.5, -3720.1, stair(5566.5, [[-3731.9, -3724.1], [-3716.1, -3708.4]], [[-3731.5, -3723.5], [-3715.9, -3708.3]], [-3721.3, -3718.3], -3720)],
+  // The school: a field of panels on two of its wings
+  [5312.6, -3415.4, [{ kind: 'solar', w: 18, d: 4.9, at: [5317, -3421.8] }, { kind: 'solar', w: 14, d: 4, at: [5312.8, -3402.1] }, { kind: 'stack', w: 0.7, d: 0.7, up: 1.4, col: FLUE, at: [5303.7, -3417.6, 5305, -3415.2] }]],
+  [5296.4, -3419.3, [{ kind: 'stack', w: 0.7, d: 0.7, up: 1.4, col: FLUE, at: [5291.2, -3417] }]],
 ];
 
 /** Gives these houses what stands on their roofs, and no roof windows by lot. */

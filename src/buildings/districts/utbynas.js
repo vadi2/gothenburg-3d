@@ -67,7 +67,7 @@ const hall = { style: LAMELLA, walls: ['#a9603f'], gable: '#a9603f', brick: 1, b
 const { LOOKS: OWN, named: HOUSES } = nameLooks('utbynas', [
   [5577.8, -3993.8, fjallboHome(YELLOW)], [5608.4, -3984.7, fjallboHome(YELLOW)], [5637, -3974.4, fjallboHome(YELLOW)],
   [5570.9, -3905.2, fjallboHome(GREEN)], [5611.8, -3895.4, fjallboHome(YELLOW)], [5654, -3890.9, fjallboHome(GREEN)], [5702, -3884.1, fjallboHome(GREEN)], [5744.6, -3880.2, fjallboHome(YELLOW)], [5569.8, -3824.6, fjallboHome(YELLOW)],
-  [5744.1, -3821.6, fjallboHome(GREEN)], [5600.8, -3731.6, fjallboHome(GREEN)], [5683.9, -3729.4, fjallboHome(GREEN)], [5563.3, -3734.3, fjallboHome(WHITE)],
+  [5744.1, -3821.6, fjallboHome(GREEN)], [5600.8, -3731.6, fjallboHome(GREEN)], [5683.9, -3729.4, fjallboHome(GREEN)], [5560.1, -3749.4, fjallboHome(WHITE)], [5566.5, -3720.1, fjallboHome(WHITE)],
   [5640.4, -3704.6, fjallboHome(YELLOW)], [5688.4, -3799.4, fjallboHome(YELLOW, { roof: 'hipped', pitch: 0.45 })],
   [5799.7, -3867.6, tower(ORANGE)], [5822.1, -3899.8, tower(ORANGE)], [5861.6, -3893.7, tower(OLIVE)], [5882.6, -3857.3, tower(OLIVE)],
   ...twin(5765.5, 5770.4, 5777.7, 5782.7)(-3911.3, -3890.1, -3914.2, -3890.1, -3914.2, -3891.5), ...twin(5716.4, 5720.6, 5728.1, 5733.6)(-3799.7, -3777.1, -3799.7, -3775.6, -3796.9, -3775.6), ...twin(5767.1, 5772, 5779.1, 5784.2)(-3802.5, -3781.1, -3802.5, -3778.3, -3801, -3778.3),
@@ -75,6 +75,8 @@ const { LOOKS: OWN, named: HOUSES } = nameLooks('utbynas', [
   [5852, -3444.4, hall], [5861.9, -3447.9, hall], [5880.4, -3454.6, hall], [5890.4, -3458.1, hall],
   // The house with shops by the car park, once part of the hospital, and the flats at Utbyvägen: the walls are a guess
   [5757.4, -3758.4, { style: LAMELLA, walls: ['#d8c79a'], roof: 'gabled', pitch: 0.45 }], [5639.2, -3472.6, { style: LAMELLA, walls: ['#dcd6c6'], roof: 'gabled', pitch: 0.36, balcony: { cols: ['#b9c0b8'], every: 3, from: 0, min: 14, to: [0.25, -0.97] } }],
+  // The low house by Fjällbo's lane under a flat roof of sedum with a pale edge: the walls are a guess
+  [5565.2, -3852.5, { style: LAMELLA, walls: ['#d9d3c4'], roof: 'flat', felt: '#75682f', planted: 1, cap: '#d5d0c4', noPlant: 1, stack: 0 }],
   // The low house under brown sheet by the road
   [5688.8, -3540.6, { style: LAMELLA, walls: ['#a9785a'], brick: 1, roof: 'gabled', tiles: 1, sheet: '#6b5350', pitch: 0.2 }],
 ]);
