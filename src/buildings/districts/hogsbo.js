@@ -20,7 +20,7 @@ const mintRidge = (wall, more) => ({ ...mint(wall), roof: 'gabled', wings: 1, pi
 const SOLAR = [[-2084.8, 3570.0, -2085.6, 3580.7, 2.9], [-2085.5, 3581.3, -2085.8, 3588.2, 2], [-2085.8, 3589.6, -2085.9, 3594.8, 2], [-2086.1, 3598.2, -2086.4, 3607.0, 2], [-2087.1, 3610.4, -2087.3, 3617.1, 2.9], [-2087.1, 3618.3, -2087.1, 3621.6, 2], [-2079.6, 3572.3, -2079.6, 3577.7, 3.9], [-2080.2, 3578.9, -2080.6, 3591.3, 3], [-2080.7, 3596.3, -2080.9, 3599.3, 3.3], [-2081.3, 3600.0, -2081.7, 3610.6, 3], [-2081.2, 3612.5, -2081.4, 3616.1, 4.1], [-2082.1, 3617.7, -2082.2, 3622.7, 3]];
 const plate = (x0, z0, x1, z1) => ({ at: [x0, z0, x1, z0, x1, z1, x0, z1] }); // a piece of `works` that lies straight
 const marklandsFelt = (walls, cap, works) => ({ style: LAMELLA, walls, brick: 1, roof: 'flat', felt: '#66767f', cap, board: 0.3, noPlant: 1, balcony: { cols: ['#c9ccc6'], every: 2, long: 1 }, works });
-const PENNY = { style: LAMELLA, walls: ['#b3b1a9'], roof: 'flat', cap: '#35383b', felt: '#3b3e42', board: 0.22, bands: { col: '#9d825f', from: 0.2, to: 0.76 }, plain: 1,
+const PENNY = { style: LAMELLA, walls: ['#b3b1a9'], roof: 'flat', cap: '#35383b', felt: '#525f68', board: 0.22, bands: { col: '#9d825f', from: 0.2, to: 0.76 }, plain: 1,
   penny: { frame: '#b0803f', white: '#e6e5e0', sheet: '#c3c3bd', hatch: '#937a5a', seam: '#7d6748', pipe: '#26292b',
     panel: '#c0c4c2', joint: '#a3a7a6', boards: '#8e6e68', green: '#3f7a5c' } };
 export const LOOKS = {

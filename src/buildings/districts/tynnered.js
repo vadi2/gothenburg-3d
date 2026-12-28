@@ -3,7 +3,7 @@
 // Walls: photos in the city's planning papers. What they say, and what is a guess: docs/reference/tynnered.md.
 import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { giveDoors } from './entrances.js';
-import { all, houseAt, nameLooks, settleHouses, store } from './settle.js';
+import { WEATHERED, all, chimneys, houseAt, nameLooks, settleHouses, store } from './settle.js';
 import DOORS from './tynnered-doors.js';
 
 const WHITE = '#e6e8e4', STONE = '#b9b5aa', DARK = '#4f585c';
@@ -16,7 +16,8 @@ const slab = (wall, felt, to, more) => ({ style: LAMELLA, walls: [wall], sober: 
 // Balconies on both long sides, as the photo shows, but for the easternmost; for the doors see tynnered-doors.js.
 const WEST = [-0.87, -0.5], EAST = [0.87, 0.5], SOUTH = [0.5, -0.87], NORTH_WEST = [-0.5, 0.87];
 const honey = (to, more) => slab('#cfa564', '#d4c5ac', to, { brick: 1, foot: [0.8, STONE], ...more });
-const tiled = { felt: '#c98560', pasted: undefined, tiles: 1, pitch: 0.34 };
+/** `gables`: words for ../gables.js; `ridge`: where on it, 0 to 1 from the west, the chimneys stand. */
+const tiled = (gables, ...ridge) => ({ ...WEATHERED, pasted: undefined, gables, chimneys: chimneys(-0.15, ...ridge) });
 
 // Turkosgatan: yellow brick under grey felt; every stairwell shows as a white strip on the side away from the balconies
 const TURKOS = [-0.88, -0.48], NORTH = [-0.48, 0.88], LEVEL = [0.48, -0.88];
@@ -65,7 +66,9 @@ const { LOOKS, named } = nameLooks('tynnered', [
   [-4136.2, 6047.7, honey([NORTH_WEST, SOUTH], { cells: cells([-4156.9, 6067.2], [-4108.8, 6039.7], ...over([[0.9, 3.1], [3.9, 6.1]], [30.8, 41.2], [42, 52.2])) })],
   [-4114.2, 6086, honey([NORTH_WEST, SOUTH], { cells: cells([-4134.8, 6106.1], [-4086.8, 6077.6], ...over([[0.8, 3]], [3.8, 17], [17.8, 31.6], [32.4, 46])) })],
   [-4122.6, 6214.3, honey([NORTH_WEST, SOUTH], { cells: cells([-4143.4, 6234.1], [-4095, 6206.2], ...over([[0.6, 2.4], [3, 5.2]], [30.2, 40.6], [41.4, 52])) })],
-  [-4036.5, 6209.4, honey([NORTH_WEST, SOUTH], tiled)], [-3997.4, 6220.6, honey([SOUTH], tiled)],
+  // Two whose tiles have weathered to brown, with small roofs over the stairs, as those next to them in topasgatan.js
+  [-4036.5, 6209.4, honey([NORTH_WEST, SOUTH], tiled('Hip X D@-23.5:5.4 D@24.5:5.4', 0.21, 0.515, 0.806))],
+  [-3997.4, 6220.6, honey([SOUTH], tiled('Hip X U@-31.5:5.4 U@16.3:5.4 U@64.3:5.4', 0.11, 0.217, 0.466, 0.807, 0.905))],
   [-4060.3, 6041.6, low('#cfa564', '#dfe4de', { brick: 1 })], // the round house
   [-4105.8, 6247.2, low('#c9a26a', '#68737a', { brick: 1, noPlant: 0, shop: { to: [WEST, SOUTH], h: 2.8, canopy: '#dfe1dd', portal: null, min: 20 } })], // the shops at Smycketorget
 
@@ -126,6 +129,7 @@ export function settle(buildings) {
   const found = settleHouses(buildings, named, LOOKS);
   for (const b of buildings) if (FOUR.has(b.look)) Object.assign(b, { f: 4, e: b.e && b.h }); // their eaves are all measured, also the one corrected above: see isMeasured in classify.js
   giveDoors(buildings, DOORS);
+  for (const b of buildings) if (LOOKS[b.look]?.gables) b.gables = LOOKS[b.look].gables;
   giveDoors(buildings, WASH_HOUSE, 'doors', { low: 28 });
   const washHouse = buildings.find((b) => houseAt([[-4024.8, 6722.5]], b.r[0]));
   if (washHouse) washHouse.tops = [CHIMNEY];

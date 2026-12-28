@@ -158,7 +158,7 @@ async function rideChecks() {
 const overlaps = (page) => page.evaluate(() => {
   const shown = (sel) => [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length);
   const mine = shown('#touch button, #touch .stick, #touch .hint, #touch .around');
-  const others = shown('body > canvas:not(#c), body > button, #hud > div, #hud-menu, #sky-ui .sun i, #sky-ui .sun b, #credits-link, #updates-link').filter((e) => e.offsetHeight);
+  const others = shown('body > canvas:not(#c), body > button, #hud > div, #hud-menu, #sky-ui .sun i, #sky-ui .sun b, #credits-link, #updates-link, #contact-link').filter((e) => e.offsetHeight);
   const hit = (a, b) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1; };
   return mine.flatMap((a, i) => [...others, ...mine.slice(i + 1)].filter((b) => hit(a, b)).map((b) => `${a.className} x ${b.id || b.className || b.tagName}`)).join(', ');
 });
@@ -182,7 +182,7 @@ async function fullScreen() {
   clash = await overlaps(page); check('nothing overlaps (ride)', !clash, clash);
   await page.setViewportSize({ width: H, height: W }); await play(0.2); await picture('landscape');
   clash = await overlaps(page); check('nothing overlaps (landscape)', !clash, clash);
-  // Turned to the evening sun, the clock keeps out of reach of the thumbs.
+  // Turned to the evening sun: there the clock once stood under the thumbs.
   await page.evaluate(() => { const { ctx, player: p } = window.__game, s = ctx.sky.sunDir; p.spawn(p.position.x, p.position.z, Math.atan2(s.x, s.z)); });
   await play(1.5);
   const under = await page.evaluate(() => ['.fly', '.street', '.sprint', '.stick'].filter((sel) => {

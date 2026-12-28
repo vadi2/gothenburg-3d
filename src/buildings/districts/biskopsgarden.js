@@ -154,7 +154,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   // Schools, nurseries and squares: one or two floors
   ...of(low(PEACH, '#c4714f', 'hipped', { tiles: 1 }), [[-2709.7, -2786], [-4001, -3004]]),
   ...of(low(CREAM, '#b9694c', 'gabled'), [[-4378.1, -1388.2], [-4428.8, -990.3], [-4208, 604.6]]),
-  ...of(low(WHITE, '#75682f'), [[-3001.5, -2930.3], [-3964.6, -2748.8]]),
+  [-3001.5, -2930.3, low(WHITE, '#75682f')],
   ...of(low(WHITE, '#75682f', 'flat', { planted: 1 }), [[-4281.9, -1965], [-4494.7, -1688.7]]), // a nursery and an annexe under sedum
   ...PARKING_HALLS,
   ...of(low(WHITE, '#5f676a'), [[-4378.2, -2509.4], [-3326.1, -2692.3], [-2829.4, -2572.3], [-4398.5, -2864], [-3995.7, -283.1]]),
@@ -184,7 +184,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   [-4401.1, -1702.8, garages('#7c6a4e')],
   [-3169.1, -3186.2, hall('#8a4b3c', '#4d5458', 'gabled')],
   // Parking decks: open sides, asphalt on top
-  ...of(deck, [[-4263.5, -3087], [-4356.4, -2614.3], [-4186.6, -1383.6], [-4447.4, -2879.8], [-4438.1, -2934]]),
+  ...of(deck, [[-4263.5, -3087], [-4356.4, -2614.3], [-4447.4, -2879.8], [-4438.1, -2934]]),
   [-4359.3, -918.5, low(['#b9b6ac'], '#7d8588')],
 ]);
 

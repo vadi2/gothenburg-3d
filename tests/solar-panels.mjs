@@ -52,6 +52,7 @@ import { FLOORS as FLOORS_OSTRA_BERGSJON } from '../src/buildings/districts/ostr
 import { FLOORS as FLOORS_VANORTSGATAN } from '../src/buildings/districts/vanortsgatan.js';
 import { FLOORS as FLOORS_LANDALA } from '../src/buildings/districts/landala.js';
 import { FLOORS as FLOORS_KROKSLATT_NORTH } from '../src/buildings/districts/krokslatt-north-homes.js';
+import { FLOORS as FLOORS_HOGSBO_ROOFS } from '../src/buildings/districts/hogsbo-roofs.js';
 import { STACKS } from '../src/buildings/districts/karralund-stacks.js';
 import { PANELS as TYNNERED } from '../src/buildings/districts/tynnered-solar.js';
 import { PANELS as WEST } from '../src/buildings/districts/solar-west.js';
@@ -75,6 +76,7 @@ import { PANELS as TUVE_WEST } from '../src/buildings/districts/tuve-west.js';
 import { PANELS as HELGERED } from '../src/buildings/districts/helgered.js';
 import { FLOORS as FLOORS_BACKA, PANELS as BACKA } from '../src/buildings/districts/backa.js';
 import { FLOORS as FLOORS_SAGEN, PANELS as SAGEN } from '../src/buildings/districts/sagengatan.js';
+import { FLOORS as FLOORS_BISKOP_DECK } from '../src/buildings/districts/biskop-deck.js';
 import { FLOORS as FLOORS_BRUNNEHAGEN } from '../src/buildings/districts/brunnehagen.js';
 import { FLOORS as FLOORS_TOP } from '../src/buildings/districts/backa-top.js';
 import { FLOORS as FLOORS_SELMA } from '../src/buildings/districts/selma.js';
@@ -159,7 +161,9 @@ FLOORS.push(...FLOORS_VANORTSGATAN, ...FLOORS_LANDALA); // Vänortsgatan in Möl
 FLOORS.push(...FLOORS_TORPA_EAST); // round Björkekärr (T67)
 FLOORS.push(...FLOORS_OSTRA_BERGSJON); // two schools in eastern Bergsjön (T56)
 FLOORS.push(...FLOORS_KROKSLATT_NORTH); // a garage in a slope in Krokslätt (T65)
+FLOORS.push(...FLOORS_BISKOP_DECK); // the parking deck in Biskopsgården beyond the old edge (T62)
 FLOORS.push(...FLOORS_BRUNNEHAGEN); // the parking deck at Gubbe-Lars Väg (T73)
+FLOORS.push(...FLOORS_HOGSBO_ROOFS); // two works in Högsbo (T61)
 FLOORS.push(...FLOORS_KUNGSHOJD, ...FLOORS_OTTERHALLAN); // Kungshöjd and Otterhällan (T40)
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
 buildings.push(...JSON.parse(readFileSync('public/data/far-houses.json', 'utf8')).buildings.filter((b) => b.r[0][1] > 34000 || houseAt(TYNNERED, b.r[0]))); // Backa's lie, and most of Tynnered's beyond the height grid

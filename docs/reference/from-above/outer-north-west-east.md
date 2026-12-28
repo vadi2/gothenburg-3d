@@ -496,11 +496,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (4265, -2820) 4 x 24 m across: in the game there is plain lawn; in the photo four round garden plots with spokes, each 24 m across, lie at 4284,-2861, 4231,-2804, 4265,-2805 and 4294,-2816, with paths between them.
 - (4585, -2993) 20 x 35 m: in the game there is lawn behind the terraces; in the photo a playground with two sand areas, a round play place and a path.
 
-## T56: its houses and yards, more than fit in docs/found (3)
-- (5891, -3605) 30 x 40 m: in the game the small park is empty lawn; in the photo a playground with sand areas, a gravel path and a row of nine parked cars at its south side.
-- (5651, -3290) 30 x 30 m: in the game there is lawn south of the terraces; in the photo an asphalt play area with a painted track, a sand place and paths.
-- (5971, -2956) 75 x 110 m: in the game the haulage yard is one empty even beige area; in the photo grey gravel with about 60 tank trailers, lorry bodies and containers.
-
 ## T61: its houses and yards, more than fit in docs/found (42)
 - **(-5700, 40)** 120 x 120 m: in the game the lorry stop is asphalt cut off along straight lines, with blotchy gravel north of it and a smear to the east, no lorry anywhere; in the photo asphalt and marked bays all over, with a fuel island for lorries.
 - **(-6265, 1120)** 60 x 110 m: in the game a few pipe stacks on an empty brown plain; in the photo a yard packed with several hundred new cars.
