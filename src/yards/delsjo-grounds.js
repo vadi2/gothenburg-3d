@@ -51,7 +51,7 @@ const PLACES = [{ // the preschool
   things: [['swings', 2724.5, 2780, 1.5, 0.4, 3], ['logs', 2723.4, 2788, 0.4, 0.5, 3], ['rocker', 2726, 2785, 0.8, 0.4, 0], ['sandpit', 2722.4, 2767, 0, 0.5, 3], ['logs', 2747.6, 2813, 0.2, 0.5, 3], ['rocker', 2751, 2804, 0.6, 0.4, 2]],
   edge: [],
 }];
-export const delsjoPlay = (ctx) => playPlaces(ctx, PLACES).map((place) => ({ ...place, up: 0.16 }));
+export const delsjoPlay = (ctx) => playPlaces(ctx, PLACES);
 
 /** Along the paddocks of the riding yard, [x, z] of their corners. For features/karralund-paddocks.js. */
 export const RIDING_YARD_FENCES = [

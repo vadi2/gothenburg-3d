@@ -1,4 +1,4 @@
-// Six places in Mölndal that looked wrong from straight above (docs/reference/from-above/outer-south.md): two car parks of gravel in the wood by the railway, the steps of a house on the hill, the platform of the station,
+// Seven places in Mölndal that looked wrong from straight above (docs/reference/from-above/outer-south.md): two car parks of gravel in the wood by the railway, the steps of a house on the hill, the platform of the station,
 // two playgrounds and the street through the building site at Forsåker (T55); and two walls and a stack of timber further north. The house is in pipeline/far/mill-side-houses.json.
 // The first three are traced on the city's aerial photo of 2021 (CC0), the others are as OpenStreetMap has them. Heights are guesses, and so is what stands on the playgrounds.
 import { way } from '../far-yards-plan.js';

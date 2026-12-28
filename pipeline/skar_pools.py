@@ -1,4 +1,4 @@
-"""Garden pools that the map lacks: three in Skår north of z 1700, traced in the city's aerial photo of 2025 (docs/reference/skar-north.md), and those of Sävedalen (docs/reference/savedalen.md).
+"""Garden pools that the map lacks: three in Skår north of z 1700, traced in the city's aerial photo of 2025 (docs/reference/skar-north.md), one by Delsjön, and those of Sävedalen (docs/reference/savedalen.md).
 
 Usage: python3 -I pipeline/skar_pools.py [DATA_DIR]   (default: public/data)
 Run after build_city.py. Running it twice changes nothing. build_terrain.py, if it follows, levels the ground round them; until then two stand on a slope, which src/features/garden-pools.js evens out. What they look like: src/yards/pools.js.

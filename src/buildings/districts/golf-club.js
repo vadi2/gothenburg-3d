@@ -13,7 +13,7 @@ export const LOOKS = {
   preschoolPorch: { style: LAMELLA, walls: ['#b5583c'], plain: 1, stack: 0, felt: '#6e5a4e', board: 0.3, noPlant: 1, grounded: 1, tiles: 1, lights: 0 },
   preschoolWing: flat('#b5583c', '#7d8286', { cap: '#e6e2d8' }),
   preschoolStore: store('#a3553d', '#7d8286'),
-  slopeHall: store('#b9b7ae', '#c9c6bb'), // its two free walls: yards/far/mill-side-lots.js
+  slopeHall: flat('#b9b7ae', '#c9c6bb', { gable: '#b9b7ae', blind: 1, shut: 1 }), // its two free walls: yards/far/mill-side-lots.js
 };
 
 const HOUSES = [
