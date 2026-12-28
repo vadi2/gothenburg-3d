@@ -17,6 +17,7 @@ const YARDS = [
   ...DELSJON_GROUND.map(([, ring]) => ring),
   ...STENSJON_YARDS.map(([ring]) => ring),
   ...RIDING_GROUND.map(([, ring]) => ring),
+  [[-1459, -3060], [-1440, -3058], [-1400, -3052], [-1393, -3040], [-1395, -3020], [-1402, -3008], [-1420, -2996], [-1428, -2986], [-1445, -2988], [-1455, -3000], [-1460, -3030]], // round the shell of bare concrete by Tuvevägen (T65)
   // the playgrounds of Bosgården, pipeline/bosgarden-yards.json (T62)
   [[1900.8, 4940.5], [1892.6, 4946.2], [1898.0, 4953.9], [1906.1, 4948.2]],
   [[2120.5, 5076.2], [2134.2, 5068.0], [2139.4, 5076.8], [2132.2, 5081.1], [2125.8, 5085.0]],

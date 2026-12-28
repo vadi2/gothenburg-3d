@@ -14,6 +14,8 @@ const pipes = (...at) => ({ kind: 'stack', w: 0.6, d: 0.6, up: 0.6, col: '#a9b3a
 /** Landalagatan: grey vents, and low dark pipes. */
 const vents = (...at) => ({ kind: 'stack', w: 0.9, d: 0.9, up: 1.2, col: '#77716c', at });
 const darkPipes = (...at) => ({ kind: 'stack', w: 0.6, d: 0.6, up: 0.6, col: '#4a4340', at });
+/** Sångsvanen, the block at Aschebergsgatan 53 to 59: chimneys clad in red sheet. */
+const flues = (...at) => ({ kind: 'stack', w: 0.7, d: 0.9, up: 1.3, col: '#8c564d', at });
 /** The round fans beside the pale hoods on Landalabergen: a pale ring with a dark opening. */
 const fans = (...at) => [{ kind: 'stack', w: 1.2, d: 1.2, up: 0.8, col: '#a7b4aa', round: 1, at }, { kind: 'stack', w: 0.75, d: 0.75, up: 0.9, col: '#3a3d3b', round: 1, at }];
 /** The gangway beside the ridge, `long` metres round its middle; on Landalabergen in the red of the tiles. */
@@ -73,8 +75,28 @@ export const TOPS = [
   // Landalagatan's two gallery houses: grey vents by the ridge at every stairwell, on the eastern one two larger hoods as well and a row of dark pipes towards the yard.
   [298.2, 1706.8, [vents(267.5, 1660, 278, 1676, 289, 1692.5, 300, 1709, 310.5, 1725.5, 321, 1742, 331.7, 1758), pipes(268.1, 1661.4, 278.6, 1677.4, 289.6, 1693.9, 300.6, 1710.4, 311.1, 1726.9, 321.6, 1743.4, 332.3, 1759.4)]],
   [333.9, 1683.7, [vents(323.1, 1666, 333.8, 1682.5, 344.2, 1699, 355, 1715.5, 365.7, 1732), { ...HOOD, col: '#a9aaa4', at: [301, 1633.5, 311.7, 1649.3] }, darkPipes(300.5, 1644.3, 305.8, 1652.4, 311, 1660.5, 316.3, 1668.6, 321.6, 1676.7, 326.9, 1684.8, 332.1, 1692.9, 337.4, 1701, 342.7, 1709.1, 347.9, 1717.2, 353.2, 1725.3, 358.5, 1733.4)]],
+  // Sångsvanen, from the western corner along the slope, round by the main road and back up the western side: two or three chimneys at every stairwell, by the ridge.
+  [344.6, 1789.3, [flues(342.5, 1789.6, 346.5, 1787)]],
+  [353.1, 1782.5, [flues(353.5, 1782.4)]],
+  [365.8, 1779.8, [flues(358.2, 1779.8, 362.8, 1777.2, 369.8, 1772.8, 363, 1788.4)]],
+  [384.9, 1765.7, [flues(378.3, 1767.2, 384.5, 1763.2, 388.5, 1767.2)]],
+  [392.8, 1779.4, [flues(391, 1776.4, 390.8, 1781.2, 390.8, 1784.6)]],
+  [388.4, 1800.8, [flues(389.7, 1790.4, 389.6, 1794, 387.2, 1800.4, 388.6, 1804.6, 386.5, 1809, 388, 1810.4, 388, 1813.5)]],
+  [389.2, 1819.5, [flues(385.9, 1817.4, 387.2, 1818.6, 387.8, 1821.6)]],
+  [388.6, 1829.8, [flues(388, 1826)]],
+  [351.6, 1801.8, [flues(347.7, 1794.4, 351.7, 1802.4)]],
+  [360.6, 1812.4, [flues(359, 1810.2, 361.5, 1814.4)]],
+  [366.8, 1824.2, [flues(365, 1821.4, 367.2, 1824.8)]],
+  [374.6, 1835.7, [flues(371.6, 1833, 373.6, 1836.6, 378, 1840.4)]],
+  [383.1, 1852.8, [flues(382.6, 1850.6, 385, 1853.8)]],
   // The nursery's flat house: a pale strip along the northern side, vents.
   [374.4, 1687.2, [sheet('#8d8f87', 17.6, 2.4, 371.9, 1683.4, [-0.53, 0.85]), { kind: 'stack', w: 0.6, d: 0.6, up: 0.5, col: DARK, way: [-0.53, 0.85], at: [371.6, 1687.2, 371.8, 1691, 381, 1687.4] }]],
+];
+
+/** Dormers as `b.perched` in ../read-off.js: the middle of the house, then x, z, windows side by side, colour. Sångsvanen's northern houses have four small ones towards the court. */
+const DORMERS = [
+  [365.8, 1779.8, [366.3, 1779.1, 1, '#a36661']],
+  [384.9, 1765.7, [376.5, 1772.4, 1, '#a36661'], [381.7, 1769, 1, '#a36661'], [385.9, 1770.2, 1, '#a36661']],
 ];
 
 /** Gives these houses what stands on their roofs. Returns how many were found. */
@@ -82,6 +104,7 @@ export function settleTops(buildings) {
   let found = 0;
   for (const b of buildings) {
     const line = !b.mh && houseAt(TOPS, b.r[0]);
+    if (!b.mh) b.perched ??= houseAt(DORMERS, b.r[0])?.slice(2);
     if (line) { b.tops = line[2]; found++; }
   }
   return found;
