@@ -3,13 +3,16 @@
 import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { all, boxMiddle, nameLooks, settleHouses } from './settle.js';
 
-const PALE = '#cfd2cd', GREY = '#9aa3a6', WHITE = '#e4e6e3', DARK = '#5d6468', BLUE = '#7d8f9e', SAND = '#cbbf9f', BRICK = '#8a5646', BOARDS = '#8a3b32', TILES = '#a35f4b';
+const PALE = '#cfd2cd', GREY = '#9aa3a6', WHITE = '#e4e6e3', DARK = '#5d6468', BLUE = '#7d8f9e', SAND = '#cbbf9f', BRICK = '#8a5646', BOARDS = '#8a3b32', RIBBED = '#bfc2ba', FELT = '#474e55', TILES = '#a35f4b';
 const NORTH = [0, 1], EAST = [1, 0], SOUTH = [0, -1], WEST = [-1, 0];
 const hall = (wall, more) => ({ style: INDUSTRY, walls: [wall], brick: +(wall === BRICK), roof: 'flat', cap: '#c3c8c9', noPlant: 1, ...more });
+const flatHouse = (wall, felt) => ({ style: LAMELLA, walls: [wall], plain: 1, stack: 0, lights: 0, sober: 1, roof: 'flat', felt, cap: '#d5d6d2', noPlant: 1 });
 const office = (wall, more) => hall(wall, { style: MODERN, ...more });
 const store = (wall) => hall(wall, { blind: 1, gable: wall, shop: { to: [], row: { y: 5, h: 0.7, w: 2.4, step: 9 } } }); // bare walls with a few windows high up
 const showroom = (wall, ...to) => hall(wall, { blind: 1, gable: wall, shop: { to, h: 3.4, every: 40, min: 12, canopy: DARK, portal: PALE } }); // glass from the ground towards the street, no names on it
 const gabled = (wall, sheet, pitch, more) => ({ style: INDUSTRY, walls: [wall], roof: 'gabled', pitch, sheet, noPlant: 1, ...more });
+/** Roof lights and plant on a flat roof, so many metres east and south each. */
+const lights = ([w, l], places, skin = 'white', walls = 0.5) => places.map(([x, z]) => ({ at: [x - w / 2, z - l / 2, x + w / 2, z - l / 2, x + w / 2, z + l / 2, x - w / 2, z + l / 2], skin, walls }));
 
 /** x east and z south of the middle in metres, and the look. */
 const { LOOKS: NAMED, named } = nameLooks('langeberg', [
@@ -17,8 +20,16 @@ const { LOOKS: NAMED, named } = nameLooks('langeberg', [
   [-684.6, 6140.2, office(GREY, { felt: '#7f8488', pyramid: { at: [-687.5, 6139.4], half: [24, 6], rise: 3, way: [0.87, -0.49] } }), undefined, undefined, undefined, 6],
   ...all(office(WHITE), [[-624.1, 6089.3], [-659.6, 6076.2], [-597.9, 6146.1]]),
   [-600.5, 6043.9, store(WHITE)],
-  // The prison
-  ...all({ style: LAMELLA, walls: [SAND], roof: 'hipped', pitch: 0.16, bend: 1, sheet: '#7f3f36', stack: 0, lights: 0, sober: 1, eaves: 0.4, plain: 1, noPlant: 1 }, [[-741.9, 5820.6], [-875, 5883.9], [-766.5, 5881.6], [-873.5, 5921.6]]),
+  // The prison: the northern house has a long slab, half its roof of glass, and a lower wing with ribs on its roof
+  [-744.7, 5811.8, { ...flatHouse(PALE, '#33383c'), works: [
+    { at: [-772.7, 5815.5, -719.9, 5797.5, -718.1, 5802.8, -770.9, 5820.8], skin: 'glass', walls: 0.6, rise: 0.25 },
+    { at: [-775.6, 5816.9, -773.1, 5816, -769.8, 5825.9, -772.3, 5826.7], skin: 'pale', walls: 0.65 }, { at: [-719.4, 5797.7, -716.9, 5796.8, -713.6, 5806.4, -716.1, 5807.2], skin: 'pale', walls: 0.65 },
+  ] }],
+  [-725.8, 5830, { ...flatHouse(PALE, RIBBED), works: [
+    { at: [-746.9, 5818.8, -738.8, 5816, -734.1, 5830, -742.2, 5832.8], skin: 'white', walls: 0.3, rows: 6, fill: 0.07 }, { at: [-742.3, 5833.4, -738.4, 5844.3, -704.6, 5832.8, -708.5, 5824.7], skin: 'white', walls: 0.3, rows: 8, fill: 0.06 },
+  ] }],
+  ...all(flatHouse(PALE, RIBBED), [[-776.7, 5823], [-712.5, 5800.8]]),
+  ...all({ style: LAMELLA, walls: [SAND], roof: 'hipped', pitch: 0.16, bend: 1, sheet: '#7f3f36', stack: 0, lights: 0, sober: 1, eaves: 0.4, plain: 1, noPlant: 1 }, [[-875, 5883.9], [-766.5, 5881.6], [-873.5, 5921.6]]),
   // The riding stable
   ...all(gabled(GREY, '#5f686c', 0.2), [[-846.8, 5989.2]]),
   ...all(gabled(PALE, '#a9b0b3', 0.2), [[-827.9, 6088.4]]),
@@ -27,7 +38,9 @@ const { LOOKS: NAMED, named } = nameLooks('langeberg', [
   [-563.9, 6449.1, office(SAND, { felt: '#ab6a62', cap: '#8f5049' })],
   [-497.6, 6454.1, { style: MODERN, walls: [SAND], roof: 'hipped', pitch: 0.14, bend: 1, sheet: '#ac6851', noPlant: 1 }],
   // Two halls with a street of glass between them, and a cube
-  ...all(hall(BRICK), [[-530.3, 6579.1], [-486.8, 6581.4]]),
+  [-530.3, 6579.1, hall(BRICK, { felt: FELT, works: [...lights([1.4, 4.5], [[-539.3, 6545], [-530.8, 6544.3], [-528, 6544.3], [-521.8, 6543.8], [-538.3, 6563], [-529.8, 6562.5], [-527, 6562.3], [-519.3, 6561.8], [-537, 6581.3], [-528.3, 6580.5], [-525.7, 6580.3], [-518, 6580]]),
+    ...lights([3.4, 3], [[-542, 6591], [-532.3, 6590.5], [-527, 6596.5], [-519.5, 6596.3]], 'sheet', 1), ...lights([2, 9], [[-533.2, 6597.5]], 'sheet', 1.2)] })],
+  [-486.8, 6581.4, hall(BRICK, { felt: FELT, pyramid: { at: [-484.3, 6586], half: [9, 4.6], rise: 3, way: [-0.07, 1] }, works: lights([3.6, 7], [[-493.3, 6558]], 'steel') })],
   [-207, 6567, office(DARK, { pyramid: { at: [-207.8, 6561.6], half: 4, rise: 2, way: [1, 0.05] } })],
   ...all(office(WHITE), [[-526.5, 6678.1], [-537.5, 6711], [-241.5, 6718.4], [-590.5, 5963.4], [-969, 6083.3]]),
   ...all(office(GREY), [[-237.5, 6479.2], [-594.2, 5921.2], [-969.6, 6501.1]]),
@@ -40,7 +53,11 @@ const { LOOKS: NAMED, named } = nameLooks('langeberg', [
   [-290, 6538, showroom(WHITE, NORTH)],
   [-638.7, 6444.9, showroom(GREY, NORTH, WEST)],
   [-726.7, 6486.5, showroom(BLUE, SOUTH, EAST)],
-  [-797.5, 6616.5, showroom(PALE, EAST)],
+  // Solar panels in rows on a dark roof, a raised part in the middle and pale sheet over the round corner
+  [-797.5, 6616.5, { ...showroom(PALE, EAST), felt: FELT,
+    solar: { at: [[-825.5, 6556, -770.5, 6556, 8], [-825.5, 6576, -772, 6576, 8], [-826, 6596, -771, 6596, 8], [-826.5, 6616, -794, 6616, 8], [-779, 6616, -772, 6616, 7.5], [-827, 6625, -785.5, 6625, 5], [-828, 6686.7, -801, 6686.7, 24], [-799, 6686.7, -771, 6686.7, 24]] },
+    tower: [{ ring: [[-800.5, 6640], [-767.6, 6641], [-767.8, 6672], [-800.5, 6672]], h: 5.5, wall: '#9ba1a2', cap: '#d9dcda', deck: '#8b9290', blind: 1, noPlant: 1 }, { ring: [[-815.5, 6632], [-800.7, 6632], [-800.7, 6671], [-815.5, 6671]], h: 1, wall: '#9ba1a2', cap: '#9ba1a2', deck: '#7f8588', blind: 1, noPlant: 1 }],
+    works: [{ at: [-770.4, 6673, -767, 6676.2, -757.6, 6687.6, -770.4, 6687.6], skin: 'estrid', walls: 0.5 }, { at: [-770.4, 6687.6, -757.6, 6687.6, -752, 6702.2, -770.4, 6702.2], skin: 'estrid', walls: 0.5 }, { at: [-768.6, 6702.2, -752, 6702.2, -752, 6710, -768.6, 6709.4], skin: 'estrid', walls: 0.5 }] }],
   [-27.1, 6540.2, showroom(WHITE, SOUTH)],
   [-400.5, 6517.8, store(WHITE)],
   [-417.8, 6484.8, office(BRICK, { felt: '#8a5a48' })],
@@ -53,6 +70,7 @@ const { LOOKS: NAMED, named } = nameLooks('langeberg', [
   ...all(store(DARK), [[-302.2, 6711.3], [-521, 5996.6]]),
   ...all(hall(PALE), [[-613.2, 6546.3], [-951.5, 6582.5]]),
   ...all(hall(GREY), [[-967.9, 6113.4], [-404.6, 6604.1]]),
+  [-919.3, 5747, hall(GREY, { felt: '#50585c' })], // in the works yard under the rock
   ...all(hall(BLUE), [[-923.1, 6454.1], [-619.6, 6621.8]]),
 ]);
 /** The kinds that are not in that list. */
