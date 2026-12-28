@@ -61,7 +61,7 @@ Avenyn, what the game shows within 250 m and 700 m of the camera:
   (`scripts/webgpu/jobs/relocate.js` counts it, without drawing). `&bench&room=130000` brings the old way back, `relocated` in the trail says in which picture it happened.
 - **A tree fitted round other things** (found with the Tuxedo): as many things moved as before, but not the same ones, and the old tree was used for them for one picture, up to 9 times as large as a new one. It is now made anew at once.
 - **Things that vanished for some pictures** (28 December): what had moved and now stood left the tree of what moves at once, but came into that of what stands only when the worker had made it, 3 to 7 pictures later on the Tuxedo, hundreds
-  of things at a time. `casters.js` now writes them among what moves until then (`leaving`).
+  of things at a time. `casters.js` now writes them among what moves until then (`leaving`). Counted here on the ride of `&bench`: 15 times 168 to 1,272 things for 2 to 17 pictures before, none now.
 - Aboard a ferry the picture is told nothing of the way the deck goes along with the camera (instances have no place of the picture before): shadows are softer there than at rest, without streaks.
 
 ## Open or weak
