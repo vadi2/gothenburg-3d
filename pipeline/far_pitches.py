@@ -2,7 +2,7 @@
 
 Usage: python3 -I pipeline/far_pitches.py [DATA_DIR]   (default: public/data)
 Run after pitches.py, which makes those of the city. Running it again changes nothing. Where they lie: Overture Maps (OpenStreetMap, ODbL). What each is made of and what is played there
-was read off the city's aerial photo of 2025 (Ortofoto, CC0), pitch by pitch; where that photo ends, it is as the map says. Only what is in SEEN is taken from the map, which also has building sites, overgrown ones and shooting ranges. HAND adds what it lacks.
+was read off the city's aerial photo of 2025 (Ortofoto, CC0), pitch by pitch; where that photo ends, it is as the map says, and in the south of Mölndal as docs/reference/aby.md and bifrost-south.md say. Only what is in SEEN is taken from the map, which also has building sites, overgrown ones and shooting ranges. HAND adds what it lacks.
 """
 import json, math, pathlib, sys
 
