@@ -427,6 +427,7 @@ import * as fiskeback from './fiskeback.js';
 import * as hallstenshagen from './hallstenshagen.js';
 import * as gardenHuts from './garden-huts.js';
 import * as outbuildingRoofs from './outbuilding-roofs.js';
+import * as turkosgatanEnd from './turkosgatan-end.js';
 // T71
 // T72
 // T73
@@ -551,6 +552,7 @@ const DISTRICTS = [
   fiskeback, // before westernVillas
   // T70
   hallstenshagen, // before westernVillas
+  turkosgatanEnd,
   // T71
   // T72
   // T73

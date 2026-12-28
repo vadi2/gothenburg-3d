@@ -26,8 +26,8 @@ const topas = (more) => hipped('#985a45', GREY, { brick: 1, balcony: { cols: [WH
 
 /** Briljantgatan: white walls, balconies drawn in between them, lift houses on the roof. Slabs lie along ACROSS or stand along ALONG. */
 const ACROSS = [0.983, 0.183], ALONG = [0.182, -0.983], SOUTH = [0.18, -0.98], EAST = [0.98, 0.18], GREEN = '#8c9a86', RUST = '#9a5a4a';
-const white = (to, rail, more) => hipped(WHITE, GREY, { balcony: { cols: [rail], every: 4, from: 0, to, min: 14 }, ...more });
-const lift = (x, z, way, h = 14) => ({ ring: plot(x, z, way, 5, 2.9), h, wall: '#7d8a94', gable: '#7d8a94', blind: 1, noPlant: 1, deck: '#7d8a94', cap: '#6b7780' });
+export const white = (to, rail, more) => hipped(WHITE, GREY, { balcony: { cols: [rail], every: 4, from: 0, to, min: 14 }, ...more });
+export const lift = (x, z, way, h = 14) => ({ ring: plot(x, z, way, 5, 2.9), h, wall: '#7d8a94', gable: '#7d8a94', blind: 1, noPlant: 1, deck: '#7d8a94', cap: '#6b7780' });
 
 /** The slabs by the interchange, as those next to them on Smyckegatan: yellow brick under orange tiles. */
 const WEST = [-0.87, -0.5], DOWN = [0.5, -0.87];
