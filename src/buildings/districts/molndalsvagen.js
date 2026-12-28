@@ -103,4 +103,13 @@ const HOUSES = [
   [2167, 2791, 'mileCars'], [2172, 3278, 'mileCarsDark'],
 ];
 
+/** The cars on the roof between the halls north of Krokslätts torg, off the aerial photo of 2025, for features/roof-cars.js. East and north, in metres.
+ * `rise`: this house stands on the slope, so far above its lowest corner (`up` in buildings/extrude.js). */
+export const CARS = [
+  { way: [0.344, -0.939], cars: [[2047.9, -2826], [2050.1, -2832], [2052.1, -2837.5]] },
+  { way: [0.97, 0.25], cars: [[2053.7, -2846.6], [2054.6, -2849.1], [2055.5, -2851.6]] },
+  { way: [0.3, -0.95], cars: [[2025.7, -2831], [2023.7, -2832.3]] },
+  { way: [0.94, 0.342], cars: [[2038, -2849.3], [2043, -2847.6], [2028, -2853]] },
+].map((row) => ({ on: [2050, -2835], rise: 3.98, ...row }));
+
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
