@@ -11,15 +11,15 @@ const SAND = '#c9b08c', SLAB = '#8f8d88', PINK = '#a28c85', GRIT = '#a08c84', WO
 const BARE = ['#6a6444', '#5f5c3c', '#746a4b'], GREEN = ['#4f5a34', '#5d683c', '#46502f'];
 const R = 3.9; // m: the round sand
 
-/** One of the two yards that are alike, `x`, `z` the middle of its round sand: every point below is so many m from there. */
-function yard(x, z) {
+/** One of the two yards that are alike, `x`, `z` the middle of its round sand: every point below is so many m from there. `screen`: the ends of the boards by its bins, on the survey's fence. */
+function yard(x, z, screen) {
   const at = ([u, v]) => [x + u, z + v], ring = (...points) => points.map(at);
   const square = ring([7.3, -4.4], [10.6, -6], [12.5, -2.7], [9.2, -0.9]), place = at([17, 23.5]);
   return {
     COURTS: [
       [SAND, disc(x, z, R)], [SAND, square],
       // Slabs south of the round sand and round the square one, and the half round north of it
-      [SLAB, [...ring([3.4, -2.6], [7, -5.8], [13.4, -9.6], [15, -6.8], [12.6, -5], [14.6, -1.6], [9, 2], [-8.3, 11.2], [-12, 4.4], [-8, 1.6]), ...arc(x, z, R, 172, -36)], square],
+      [SLAB, [...ring([3.4, -2.6], [7, -5.8], [13.4, -9.6], [13.7, -8.5], [11.2, -7], [13.3, -2.9], [14.6, -1.6], [9, 2], [-8.3, 11.2], [-12, 4.4], [-8, 1.6]), ...arc(x, z, R, 172, -36)], square],
       [PINK, [...ring([-8, 1.6], [-8.6, -1], [-7.5, -4.5], [-4.5, -7.6], [-0.5, -9.4], [3.3, -8.8], [7, -5.8], [3.4, -2.6]), ...arc(x, z, R, -36, -188)]],
       // The round place among the shrubs, the paths to it, and what the bins stand on
       [SLAB, disc(...place, 3)], [SLAB, way(0.9, ring([2, 32.4], [14.2, 25.2]))], [SLAB, way(0.9, ring([19.8, 21.9], [27.8, 18.6]))],
@@ -27,21 +27,21 @@ function yard(x, z) {
     ],
     BLOCKS: [
       ...boards(FRAME, 0.3, 0.12, [...square, square[0]]), ...table(...at([-2.6, -7]), 25, WOOD), ...table(...at([-6.3, -4.6]), 55, WOOD), ...bench(...at([15, 21.8]), 40, WOOD),
-      ...boards(BRICK, 1.5, 0.2, ring([15.4, 33], [22, 29.3])),
+      ...boards(BRICK, 1.5, 0.2, screen),
       ...[[18.8, 33.4, 0.85], [20.4, 36.4, 0.85], [21.3, 32.1, 0.5], [22.9, 35.1, 0.5]].flatMap(([u, v, r]) => [...round(...at([u, v]), r, 1.1, BIN), ...round(...at([u, v]), r * 0.8, 1.25, LID)]),
     ],
-    HEDGES: [arc(x, z - 0.6, 9.4, 205, 262, 5)],
+    HEDGES: [arc(x, z - 0.6, 10, 205, 262, 5)],
     HEAPS: [
-      [6, -10.4, 2.6, 1, 0.8, 0, BARE], [-9.8, -3, 1.6, 2.6, 1.3, 20, GREEN], [-8.4, 6.4, 1.6, 1.2, 0.9, 30, BARE], [14.4, -4, 0.8, 1.6, 0.8, 30, BARE],
+      [7.7, -9.3, 2.2, 1, 0.8, -15, BARE], [-10.7, -2, 1.4, 2.4, 1.3, 20, GREEN], [-8.4, 6.4, 1.6, 1.2, 0.9, 30, BARE], [13.6, -5.7, 1, 1.8, 0.8, 28, BARE],
       [13.2, 19.6, 2, 1, 0.9, 50, GREEN], [17.6, 18.6, 2.4, 1, 1, 0, GREEN], [21.4, 20, 1.4, 0.9, 0.8, -40, BARE], [12, 23, 1, 1.4, 0.7, 0, BARE], [16.4, 28, 2.6, 0.9, 0.7, 20, BARE], [21, 26.2, 1.4, 1, 0.8, 40, BARE],
     ].map(([u, v, ...bush]) => [...at([u, v]), ...bush]),
     PLAY: [['rocker', ...at([-1.5, -1.2]), 0.5, 0.5, 1], ['rocker', ...at([1.4, 0.4]), 1.3, 0.5, 2]],
   };
 }
-const YARDS_ALIKE = [yard(-4199, 6540), yard(-4113.2, 6493.4)], both = (name) => YARDS_ALIKE.flatMap((lists) => lists[name]);
+const YARDS_ALIKE = [yard(-4199, 6540, [[-4183.6, 6573.3], [-4176, 6569.1]]), yard(-4113.2, 6493.4, [[-4097.3, 6526.7], [-4090.2, 6522.9]])], both = (name) => YARDS_ALIKE.flatMap((lists) => lists[name]);
 
 /** The long sand of the lawn, and the two strips for boules: of each, the outer edge of its frame of slabs, then the strip inside it. */
-const LONG = [[-4100, 6543.4], [-4075.4, 6530.8], [-4071.6, 6537.6], [-4095, 6551.2], [-4096.6, 6551]];
+const LONG = [[-4100.7, 6544.4], [-4075.2, 6530.8], [-4071.8, 6537.3], [-4095, 6551.2], [-4096.6, 6551]];
 const BOULES = [
   [[[-4112.6, 6578.4], [-4106.8, 6575.2], [-4102.4, 6582], [-4107.8, 6586]], [[-4111.3, 6578.8], [-4107.1, 6576.4], [-4103.8, 6581.7], [-4107.6, 6584.6]]],
   [[[-4099.4, 6584.2], [-4085.2, 6575.6], [-4081.9, 6581], [-4095.4, 6589.2]], [[-4098, 6584.5], [-4085.6, 6577], [-4083.3, 6580.7], [-4095.2, 6587.8]]],
@@ -54,8 +54,8 @@ export const COURTS = [
 ];
 
 export const BLOCKS = [
-  ...both('BLOCKS'), ...bench(-4191.8, 6550.4, 28, FRAME), ...bench(-4097.4, 6506.6, 28, FRAME), ...boards(FRAME, 0.3, 0.12, [...LONG, LONG[0]]),
-  ...table(-4104.4, 6552.8, 25, WOOD), ...table(-4100.6, 6553.4, -40, WOOD), ...table(-4106.8, 6556, 75, WOOD), ...table(-4092.7, 6562, 65, WOOD), ...table(-4069.4, 6559.6, 20, WOOD), ...bench(-4083.4, 6546.9, 28, FRAME),
+  ...both('BLOCKS'), ...bench(-4191.8, 6550.4, 208, FRAME), ...bench(-4097.4, 6506.6, 208, FRAME), ...boards(FRAME, 0.3, 0.12, [...LONG, LONG[0]]),
+  ...table(-4104.4, 6552.8, 25, WOOD), ...table(-4100.6, 6553.4, -40, WOOD), ...table(-4106.8, 6556, 75, WOOD), ...table(-4092.7, 6562, 65, WOOD), ...table(-4069.4, 6559.6, 20, WOOD), ...bench(-4083.4, 6546.9, 208, FRAME),
 ];
 
 export const HEDGES = both('HEDGES');

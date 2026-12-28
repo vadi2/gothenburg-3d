@@ -1,7 +1,7 @@
-// The tennis court behind the atrium houses of southern Tynnered (T70): red on a green field with a grey rim, its fence and lamp, the asphalt path to it, and two small goals on the lawn beside.
+// The tennis court behind the atrium houses of southern Tynnered (T70): red on a green field with a grey rim, its fence and lamp and the asphalt path to it.
 // Traced off the city's aerial photo of 2025 (CC0) to about half a metre. The court lies 1 m further south than there, so that its lines fit the net, which stands where public/data/pitches.json has the court.
 // Guesses: how high the fence and the lamp are, off their shadows.
-import { tennis, WHITE } from '../court-lines.js';
+import { tennis } from '../court-lines.js';
 import { way } from '../far-yards-plan.js';
 import { fence } from '../kviberg-grounds.js';
 
@@ -16,6 +16,4 @@ export const COURTS = [[RIM, EDGE, FIELD], [GREEN, FIELD, COURT], [RED, COURT]];
 export const LINES = tennis([COURT[0], COURT[1], COURT[3]]);
 export const YARDS = [[way(2.3, [[-4946.4, 6577], [-4947.4, 6586], [-4948.3, 6594.9]])]];
 
-/** A goal on the lawn, 3.3 m wide and 2 m high, facing north and south: two posts and a bar, no net. */
-const goal = (x, z) => [[x - 1.6, z, 0.1, 0.1, 2, 0, WHITE], [x + 1.6, z, 0.1, 0.1, 2, 0, WHITE], [x, z, 3.3, 0.1, 0.1, 0, WHITE, 1.9]];
-export const BLOCKS = [...fence(EDGE, 3), [-4957.5, 6595.2, 0.12, 0.12, 4, 0, STEEL], [-4957.5, 6595.5, 0.35, 0.7, 0.16, 0, STEEL, 3.95], ...goal(-4979.3, 6601.2), ...goal(-4977, 6582)];
+export const BLOCKS = [...fence(EDGE, 3), [-4957.5, 6595.2, 0.12, 0.12, 4, 0, STEEL], [-4957.5, 6595.5, 0.35, 0.7, 0.16, 0, STEEL, 3.95]];
