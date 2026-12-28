@@ -48,3 +48,11 @@ In Styckjunkaren the photo's colours are edited warm, so how pink the corner hou
 the walls on Landsvägsgatan of the new houses are assumed.
 **Not certain in Kaptenen.** The walls of five houses that no street photo shows (west side's two in the middle, the two in the east, the north-east corner), all their doors, and the yards.
 **Not built.** The round stair towers in Kaptenen's yards. Box dormers and roof terraces on Östra Skansgatan, stair gables to the yard on Pilgatan. The patterns in yellow brick, the raised corners, round attic windows and corner bays of the other blocks on Haga Nygata.
+
+## Hagabadet (-613,867)
+Built by `src/features/landmarks/hagabadet.js`. Sources: the city museum's survey of 1993 with drawings of 1873, 1905 and 1931 and photos of 1960 to 1990 (https://samlingar.goteborgsstadsmuseum.se/carlotta/web/image/blob/1746526/Kulturhistorisk+dokumentation+1993.pdf), the city's roof lines, its aerial photo of 2025.
+- Two fronts, not parallel (8.6° apart): 48 m to Södra Allégatan, 47 m to Haga Östergata; 53 m between them. Eaves: 9.9 m in the middle and 8.35 on the wings in the north, 11.3 and 6.1 in the south, 6.1 along both sides.
+- The chimney stands at (-625.4,859.5), 38 m high: from the drawing of 1905, its shadow and its lean in the aerial photo. On an eight-sided housing clad in sheet metal with louvres under round arches; round pale brick with thin iron hoops, 2.65 m wide below, 1.85 m above; a crown of patterned brick.
+- Pale yellow brick, dressings of light stone and plaster, a plinth of three courses of limestone, roofs of red sheet metal. All windows of the old parts: two or three lights under one round arch, a small column between them, a roundel above, a panel of brick below.
+- Three arches at each entrance: the door in the middle in the north, two doors with a window between them in the south. The name of the baths, in capitals, only in the north; the band in the south is empty.
+**Assumed.** The profile of the wall and gate at the small east yard, what stands on the terrace, the turrets' balls and the handrails, which hidden walls of the middle are plastered. **Not built.** The lattice panes and carved capitals of the entrance, the planted strips along the sides.
