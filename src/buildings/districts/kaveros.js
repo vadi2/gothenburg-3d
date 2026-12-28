@@ -26,7 +26,7 @@ const field = (x0, z0, x1, z1, d0 = 2, d1 = 2) => {
 const SUN = { solar: { to: [0, -1] } };
 const basun = (cells) => home([CREAM, '#dccb9c'], '#c4693f', { pitch: 0.36, bend: 1, cells, balcony: rails('#d9d2bd', { to: [-0.7, -0.7] }) });
 const works = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, cap: felt, ...more });
-const offices = (at, cells) => ({ style: LAMELLA, walls: ['#b9bab6'], plain: 1, seed: 255, roof: 'hipped', pitch: 0.15, span: 17, sheet: '#7d8f6c', stack: 0, noPlant: 1, pyramid: { at, half: 5, rise: 3.5, from: 14.8, way: [0.98, 0.2] }, cells });
+const offices = (at, cells) => ({ style: LAMELLA, walls: ['#b9bab6'], plain: 1, seed: 255, roof: 'hipped', pitch: 0.15, span: 17, sheet: '#566a58', stack: 0, noPlant: 1, pyramid: { at, half: 5, rise: 3.5, from: 14.8, way: [0.98, 0.2] }, cells });
 const DOME = Array.from({ length: 12 }, (_, i) => [-1640.2 + 2.3 * Math.cos((i * Math.PI) / 6), -4898.8 + 2.3 * Math.sin((i * Math.PI) / 6)]).flat();
 const garages = works('#a9a69d', '#6a7076', { style: PLAIN, noPlant: 1 }); // a gate for each car, where a hall has windows
 const boards = (wall, sheet, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'gabled', pitch: 0.25, sheet, ...more });
@@ -62,7 +62,7 @@ const { LOOKS, named } = nameLooks('kaveros', [
   ...all(garages, [[-2922, 4891], [-2872, 4937]]),
   ...all(shed, [[-1978.1, 4991.5], [-2984, 5003], [-2911, 5068], [-3254, 5077], [-2626, 5078], [-2512, 5092], [-2551, 5099], [-2600, 5100], [-2936, 5114], [-3322, 5153]]),
   // East of the motorway
-  [-1758.7, 4940, works('#8b9094', '#646b70', { noPlant: 1 })], [-1656.6, 4942.5, boards('#6e5040', undefined, { roof: 'flat', felt: '#5a4a41', noPlant: 1, solar: { at: [[-1664, 4942.6, -1656.8, 4941, 3], [-1663.5, 4946.8, -1651, 4944.4, 3], [-1654.6, 4940.6, -1651.4, 4940, 3]] } })],
+  [-1758.7, 4940, works('#8b9094', '#646b70', { noPlant: 1 })], [-1656.6, 4942.5, boards('#6e5040', undefined, { roof: 'flat', felt: '#5a4a41', cap: '#5a4a41', noPlant: 1, solar: { at: [[-1664, 4942.6, -1656.8, 4941, 3], [-1663.5, 4946.8, -1651, 4944.4, 3], [-1654.6, 4940.6, -1651.4, 4940, 3]] } })],
   // ... the offices with a pyramid of glass on either roof, and the white stairs between them (pipeline/blocks/gruvgatan_pyramids.py)
   [-1656.4, 4914.3, offices([-1656.6, 4915.2], [{ at: [[-1672.1, 4907.1], [-1668.5, 4927.8], [-1664.4, 4925.8], [-1667.9, 4906.7]], rows: 4, cols: 15, fill: [0.92, 0.92] }, { at: [[-1646.7, 4911.5], [-1644.2, 4921.7], [-1640.7, 4921.2], [-1642.5, 4911.1]], rows: 4, cols: 8, fill: [0.92, 0.92] }, { at: [[-1651.2, 4906.8], [-1649.6, 4917.0], [-1647.7, 4916.7], [-1649.3, 4906.7]], rows: 2, cols: 8, fill: [0.92, 0.92] }, { at: [[-1664.8, 4931.0], [-1651.5, 4929.0], [-1652.5, 4925.0], [-1663.3, 4927.0]], rows: 3, cols: 11, fill: [0.92, 0.92] }])],
   [-1621.2, 4890.3, offices([-1621.7, 4890.4], [{ at: [[-1632.1, 4907.5], [-1621.9, 4905.0], [-1622.5, 4901.4], [-1632.8, 4903.3]], rows: 3, cols: 9, fill: [0.92, 0.92] }, { at: [[-1621.2, 4905.0], [-1610.2, 4902.7], [-1613.1, 4899.5], [-1621.8, 4901.2]], rows: 3, cols: 9, fill: [0.92, 0.92] }, { at: [[-1606.8, 4888.3], [-1608.3, 4872.5], [-1612.8, 4873.3], [-1611.2, 4889.8]], rows: 4, cols: 13, fill: [0.92, 0.92] }, { at: [[-1607.2, 4900.4], [-1607.9, 4895.2], [-1610.2, 4895.4], [-1609.4, 4900.8]], rows: 2, cols: 5, fill: [0.92, 0.92] }, { at: [[-1613.3, 4890.2], [-1614.2, 4884.8], [-1616.0, 4885.0], [-1615.2, 4890.6]], rows: 2, cols: 5, fill: [0.92, 0.92] }])],

@@ -4,7 +4,7 @@ import { paint } from '../../core/landmark-kit.js';
 
 const BRICK = paint('#b98452', 'brick'), RING = paint('#8c5c38', 'brick'), CONCRETE = paint('#b9b3a4', 0), IRON = paint('#3a3d3f', 0), SOOT = paint('#1d1d1d', 0);
 
-export default [{ name: 'Chimney in Högsbo', at: [-1195.7, 5575.5], origin: [-1195.7, 5575.5], heading: 0, sea: 0, door: [2, 0], fine: true, build }];
+export default [{ name: 'Chimney in Högsbo', at: [-1195.7, 5575.5], origin: [-1195.7, 5575.5], heading: 0, sea: 28.5, door: [2, 0], fine: true, build }];
 
 const HIGH = 41, FOOT = 1.5, TOP = 1.1, radius = (y) => FOOT + ((TOP - FOOT) * y) / HIGH;
 function build(p) {

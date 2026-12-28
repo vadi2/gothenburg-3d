@@ -33,7 +33,7 @@ const { LOOKS: OWN, named } = nameLooks('hogsboWorks', [
   // The first block of flats of the quarter that is being built there
   [-1596.6, 5253.9, home('#8a4f42')], [-1605.6, 5273.4, home('#cdbb98')], [-1568.7, 5266.1, home('#d8d4c8')], [-1585.8, 5296.8, home('#b98e62')],
   // The school under the wood, round a court, and beside it its sports hall in the slope, with two pitches on the roof
-  [-1293, 5286.6, { ...SCHOOL, paved: 1 }], [-1345.4, 5227.2, { ...SCHOOL, felt: '#b3b1a9', works: SMALL }], [-1333.6, 5227.2, { ...SCHOOL, paved: 1 }], [-1317.5, 5224.8, { ...SCHOOL, felt: '#b3b1a9', works: BIG }],
+  [-1293, 5286.6, { ...SCHOOL, paved: 1 }], [-1345.4, 5227.2, { ...SCHOOL, felt: '#b3b1a9', cap: '#c9c7bf', works: SMALL }], [-1333.6, 5227.2, { ...SCHOOL, paved: 1 }], [-1317.5, 5224.8, { ...SCHOOL, felt: '#b3b1a9', cap: '#c9c7bf', works: BIG }],
   // The hall with ten rows of north-lights
   [-1386.7, 5728.6, { ...sheet(PALE), noPlant: 1, works: [{ at: [-1398, 5715, -1349, 5711, -1344, 5770, -1392, 5775], skin: 'dark', walls: 0.3, rise: 1.5, rows: 10, fill: 0.8 }] }],
   // Offices under pale green sheet
