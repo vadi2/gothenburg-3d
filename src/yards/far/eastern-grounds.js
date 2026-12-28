@@ -1,5 +1,5 @@
 // Single places between Björkekärr, Östra sjukhuset and Delsjön that the map and the city's kerbs lack, x 5095 to 5365 (T67): a school's drive and bays, two car parks, a playground, a riding ring, a farmyard.
-// Traced on the city's aerial photo of 2025 (CC0), Helenedal on that of 2021, metres, x east and z south, to about half a metre. Which way a car looks is a guess. The rail across the ring: ../riding-pens.js; the school's lawns: ../school-lawns.js.
+// Traced on the city's aerial photo of 2025 (CC0), Helenedal on that of 2021, metres, x east and z south, to about half a metre. Which way a car looks is a guess. The rail across the ring: ../riding-pens.js.
 import { oval } from '../oval.js';
 
 const ASPHALT = '#6b6764', GRAVEL = '#7a766f', SAND = '#9d8d73', WORN = '#8f8268', SLABS = '#8d857a', CONCRETE = '#86837c', ORANGE = '#96691f';
@@ -22,7 +22,17 @@ export const COURTS = [
   // The yard between the barns at Helenedal
   [CONCRETE, [[5196.5, 3837.2], [5200, 3834.2], [5207, 3830], [5213, 3831.4], [5221, 3827.6], [5227, 3828.6], [5226.6, 3836.6], [5233, 3838.6], [5240, 3840], [5229, 3841], [5230.4, 3845.6], [5211.4, 3837.6], [5209.2, 3841.6]]],
 ];
-/** No path of the map on top of them. */
+/** The school's: north of it, along the eastern side up to the walk, the strip before the southern one, in its court, and one with trees by the drive. */
+export const LAWNS = [
+  [[5106, -1335], [5167.5, -1335], [5168.5, -1304], [5155.5, -1304], [5155.5, -1311], [5111, -1311], [5106, -1312]],
+  [[5155.5, -1304], [5168.5, -1304], [5170, -1294], [5172.5, -1282], [5175, -1274], [5178, -1264], [5174.5, -1257], [5170.2, -1257], [5168, -1261.5], [5160.5, -1269], [5155.3, -1269]],
+  [[5122, -1269.6], [5143.4, -1269.6], [5143.4, -1267.2], [5122, -1267.2]],
+  [[5130.2, -1299], [5143.6, -1299], [5143.6, -1281.6], [5130.2, -1281.6]],
+  [[5097, -1290], [5106.8, -1290], [5106.5, -1282], [5100, -1275.5], [5094.5, -1281.5]],
+];
+/** On the northern one: bare ground where they play. */
+export const LINES = [[WORN, [[5113, -1327.5], [5122, -1325.5], [5140, -1326], [5153, -1328.5], [5154, -1321], [5140, -1320.5], [5120, -1321.5]]]];
+/** No path of the map on top of the courts. */
 export const PATHLESS = COURTS.map(([, ring]) => ring), WALKLESS = PATHLESS;
 
 /** The bays with lines; what stood in them that day. */
@@ -32,7 +42,7 @@ export const ROWS = [
 ];
 /** One car each: where it stands, and a point ahead of it. On the gravel nobody painted a line. */
 export const KERBS = [
-  [5173.4, -1139.2, 40], [5178.4, -1134, 38], [5186.2, -1125.4, 60], [5193.3, -1121.4, 45], [5190.6, -1121, 45], [5197.8, -1116, 40], [5202, -1112.6, 55], [5204.2, -1110.2, 50], [5208.8, -1106, 45], // along the wood
+  [5174, -1138.4, 40], [5178.4, -1134, 38], [5186.2, -1125.4, 60], [5193.2, -1119.9, 45], [5190, -1122.4, 45], [5197.8, -1116, 40], [5202, -1112.6, 55], [5204.2, -1110.2, 50], [5208.8, -1106, 45], // along the wood
   [5181.8, -1117.2, 55], [5184.4, -1114.4, 55], [5188.8, -1110.4, 55], [5191.6, -1107.4, 40], [5194, -1104.9, 35], [5195.9, -1102.7, 35], [5197.8, -1101, 40], [5201.2, -1098.6, 60], // along the villas
 ].map(([x, z, turn]) => [x, z, x + Math.cos((turn * Math.PI) / 180), z - Math.sin((turn * Math.PI) / 180), 1, 100]);
 

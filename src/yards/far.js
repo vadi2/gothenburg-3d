@@ -14,6 +14,7 @@
 //   SURVEYED 'name'             a district of plot-edges.json with the real hedges: none are made up there
 // for features/far-yards.js, as in far-yards-plan.js:
 //   YARDS, PAVED, COURTS, GRAVEL   ground: asphalt, slabs, any colour, gravel
+//   LAWNS [[x, z], ...]            mown grass, where the game's own ground beyond the map is wild gravel; as high as COURTS
 //   STRIPS                         asphalt like YARDS, but higher, for under KERBS
 //   LINES                          what is painted on the courts: any colour
 //   ROWS, DECKS, BLOCKS, PLAY      rows of bays with cars, decks with such rows on them, blocks, and what one plays on
@@ -47,6 +48,7 @@ const NAMES = new Set([
   'HEDGED',
   'HEDGES',
   'KERBS',
+  'LAWNS',
   'LINES',
   'LORRIES',
   'PATHLESS',
