@@ -1,4 +1,4 @@
-// Garden huts between Hagen and Tynnered, x -5000 to -4050 and z 2700 to 6750, that the map calls garages: under 20 m², in a garden no car gets into. A garage has a wide door, a hut a narrow one (T70).
+// Garden huts between Hagen and Tynnered, x -5000 to -4050 and z 2700 to 6750, that the map calls garages: up to 34 m², in a garden no car gets into. A garage has a wide door, a hut a narrow one (T70).
 // That, and whether the roof has a ridge, is off the city's aerial photo of 2025. The walls stay a guess. Where far_drives.py has been, the lists in pipeline/ call them sheds too, or it would lay a drive to them.
 import { houseAt } from './settle.js';
 
@@ -10,6 +10,7 @@ const RIDGED = [
   [-4853.9, 6472.9], [-4668.9, 6494.6], [-4906.6, 6599.7], [-4903.6, 6632.1], [-4830.4, 6733.9],
   [-4692.9, 3063.9], [-4806.4, 5065.4], [-4808.9, 5146.6], [-4493.6, 6096.2], [-4962.2, 6222.1], [-4844.2, 6449.2],
   [-4926, 6460.8],
+  [-4603.1, 5966.2], [-4595.4, 6067.3], [-4915.1, 5597], [-4769.9, 5836.5],
 ];
 const FLAT = [ // or with one slope: too little to see
   [-4788.7, 3423.8], [-4757.5, 2764.9], [-4625.9, 2966.2], [-4949.6, 3910.4], [-4948.1, 3913.2], [-4880, 4735.5],
@@ -20,6 +21,10 @@ const FLAT = [ // or with one slope: too little to see
   [-4839.6, 3056], [-4873.3, 3176.6], [-4862.6, 3387.1], [-4884.1, 3391.4], [-4698.2, 3988.2], [-4060.3, 4758.6],
   [-4944.2, 5165], [-4646.8, 5697.1], [-4736.4, 5898.8], [-4602.2, 5910.6], [-4731.9, 6004.7], [-4849.1, 6442],
   [-4776.9, 6672.9],
+  [-4940.9, 6001.8], [-4940.6, 6226.1], [-4970.1, 6740.2], [-4890.4, 6265.9], [-4821.3, 6251.4], [-4574.5, 5980.1],
+  [-4859.6, 6009.6], [-4842.5, 6089], [-4540, 5938.6], [-4579.6, 6163.5], [-4713.8, 5800.6], [-4711.4, 6721.7],
+  [-4654.2, 6423.4], [-4506.9, 6082.1], [-4868.4, 5905.5], [-4669.5, 6724.5], [-4640.1, 6681.9], [-4867.4, 6355.8],
+  [-4639, 6486.8],
 ];
 
 export const LOOKS = {};
