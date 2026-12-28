@@ -15,6 +15,7 @@ const KNOWN = {
   '#a08c84': GRIT, '#bb9779': GRIT, '#a89d8a': GRIT, '#6b6154': SOIL, // Backa: the red pitch, sand in a playground, the haul road and the dug ground on the quay
   '#a0a19e': GRIT, '#8ba077': GRASS, // crushed rock by the harbour, the greens of the driving range at Sörred
   '#9b8f83': GRIT, '#807c75': GRIT, '#7f7a70': GRIT, // the riding ground at Helenedal: sand, the yard round the stables, the pens
+  '#7a766f': GRIT, '#96691f': GRIT, '#8f8268': SOIL, '#8d857a': SLABS, // far/eastern-grounds.js: gravel, orange sand, where children have worn the grass away, slabs
   '#6e6e70': GRIT, // grey gravel under the boats at Långedrag and the cars at Käringberget
   '#87726b': SLABS, // the reddish court at Robertshöjd
   '#77736f': GRIT, '#99958f': GRIT, // crushed stone between the tracks at Sävenäs, and the gravel road there
