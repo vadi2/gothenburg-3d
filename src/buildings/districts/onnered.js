@@ -72,6 +72,7 @@ export function settle(buildings) {
   let found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
     if (LOOKS[b.look]?.roof === 'gabled') { b.gables = b.words || undefined; b.tops = houseAt(TOPS, b.r[0])?.[2]; } // which way the ridges run, and their pitch
+    if (b.c === 'garage' && houseAt([[-5336.9, 5422.7]], b.r[0])) b.gates = [[0, -1]]; // to the lane, as its slab on the photo of 2025; the game would take the end in the grass
     if (b.c !== 'terrace' || b.words === undefined || b.look || boxMiddle(b.r[0])[1] < 5168) continue;
     b.look = row(b);
     b.gables = b.words;

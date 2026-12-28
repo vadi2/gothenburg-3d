@@ -12,4 +12,4 @@
 - **The yards of the south** (`src/yards/far/onnered-south-yards.js`, traced from the photo of 2025): nine car parks between the garages and by the church with as many cars as stand there, the yards of the preschools with their sand, paths and paint, the playgrounds between the rows, the school's green
   pitch with its lines, and the courts (`HAND` in `pipeline/far_pitches.py`). Which swing or tower stands where on the sand is read off the photo as far as it shows; how each looks is a guess.
 - **The church** at (-5750,6547) has three slopes and a taller eastern hall with five dormers in a row, **the school's hall** at (-5549,5930) a white flat roof beside two dark wings; both were one roof in the survey's outline. Solar panels: the preschool at (-5730,5838) and the courtyard house at (-5447,6660).
-- **Not there yet:** the panels on the rows; most garden fences.
+- **Not there yet:** the panels on the rows; most garden fences; the low bushes between the bays at Fiskebäck's harbour halls (-6394,6675).

@@ -19,6 +19,7 @@ from cemetery_hedges import surveyed
 from plot_edges import TYNNERED, cut, once, outskirts
 
 BOXES = [(-6050, -6750, -5008, -2400), (-5008, -6750, -4000, -5168)]  # m east and north: west, south, east, north; the ground is drawn as far as z 6752
+OPEN = shapely.box(-5340, -5428, -5333, -5424)  # the hedge of the survey has gone before the gate of a garage since: photo of 2025
 UNIT = 0.5  # m
 SHORTEST = 2  # m
 WIDER = {"utby-west": [(4400, -3900, 5000, -2670)],
@@ -37,7 +38,7 @@ def main(raw="data-raw", out="public/data", *only):
     traced = {p.stem: [shapely.LineString(np.reshape(h, (-1, 2)) * [1, -1]) for h in json.loads(p.read_text())] for p in sorted((far_layers.HERE / "far" / "hedges").glob("*.json"))}
     lands |= {place: shapely.union_all(lines).buffer(1) for place, lines in traced.items()}  # so that the houses and streets by them count
     west = shapely.union_all([shapely.box(*b) for b in BOXES])  # what a place takes of it, "west" leaves out
-    lands["west"] = west - shapely.union_all([lands[p] for p in asked])
+    lands["west"] = west - shapely.union_all([lands[p] for p in asked]) - OPEN
     if unknown := set(only) - set(lands):
         raise SystemExit(f"No place {', '.join(sorted(unknown))}: write pipeline/far/<place>.json first")
     known = shapely.union_all([shapely.Polygon(np.reshape(b["area"], (-1, 2)) / 10) for name, b in json.loads((out / "plot-edges.json").read_text()).items() if b.get("area") and name != TYNNERED])
