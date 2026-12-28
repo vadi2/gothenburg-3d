@@ -33,6 +33,8 @@ const lift = (x, z, way, h = 14) => ({ ring: plot(x, z, way, 5, 2.9), h, wall: '
 const WEST = [-0.87, -0.5], DOWN = [0.5, -0.87];
 const fields = (...spans) => spans.map(([from, to]) => `${from}:${to},-1.2:-5.6`).join(' ');
 // Their tiles have weathered to brown. Small roofs stand over the stairs (`gables`, words for ../gables.js), chimneys on the ridge, solar panels in fields (`panels`, see ../panels.js), all where the aerial photo of 2025 has them.
+/** Where the paths meet the wall of the southern house in that photo, on the side of its balconies: [x, z, ...], each a door. */
+const PATH_ENDS = [-3982, 5957.4, -3973.9, 5971.7, -3966.2, 5985.2, -3957.8, 6000, -3949.9, 6013.9, -3942, 6027.8, -3933.8, 6042.1, -3925.9, 6056];
 const honey = (to, more) => hipped('#cfa564', undefined, { ...WEATHERED, brick: 1, foot: [0.8, STONE], balcony: { cols: [WHITE], every: 2, from: 1, min: 14, to }, ...more });
 const low = (wall, felt, more) => flat(wall, felt, { style: MODERN, ...more });
 
@@ -53,7 +55,7 @@ const { LOOKS, named } = nameLooks('topas', [
     [-3925.65, 6559, white(EAST, RUST, { tower: [lift(-3921, 6520, ALONG, 12), lift(-3936, 6602, ALONG, 12)], cells: [...cells(-3928, 6558, ALONG, 24), ...cells(-3915, 6503, ALONG, 9)] })]]),
   // Yellow brick under tiles, and the northernmost slab on Turkosgatan
   ...floors(4, [[-3992.05, 6010.85, honey(DOWN, { chimneys: chimneys(-0.15, 0.46, 0.53), panels: '-14.3:-9.5,-1.6:-5.4 -9.5:-4.3,-3.4:-5.4 -4.3:-0.8,-2.4:-5.4 0.6:3.6,-2.3:-5.4 3.6:9.2,-3.3:-5.4 9.2:12.6,-1.6:-5.4' })],
-    [-3948.25, 6003.15, honey(WEST, { gables: 'Hip X D@-40:5.4 D@-7.5:5.4 D@8.5:5.4 D@41:5.4', chimneys: chimneys(0.15, 0.23, 0.395, 0.6, 0.715), panels: fields([-56.3, -51.5], [-50.5, -45.6], [-36.5, -29], [-28, -21.2], [-20.5, -11.2], [-3.8, 4.4], [11.2, 20.6]) })],
+    [-3948.25, 6003.15, honey(WEST, { doorsAt: PATH_ENDS, gables: 'Hip X D@-40:5.4 D@-7.5:5.4 D@8.5:5.4 D@41:5.4', chimneys: chimneys(0.15, 0.23, 0.395, 0.6, 0.715), panels: fields([-56.3, -51.5], [-50.5, -45.6], [-36.5, -29], [-28, -21.2], [-20.5, -11.2], [-3.8, 4.4], [11.2, 20.6]) })],
     [-3998.25, 6172.55, honey(WEST, { gables: 'Hip X U@-7.5:5.4 U@8.3:5.4', chimneys: chimneys(-0.12, 0.48, 0.54) })]]),
   ...floors(3, [[-3955.3, 6049.2, honey(WEST, { gables: 'Hip X U@-9:5.4 U@7:5.4', chimneys: chimneys(-0.12, 0.2, 0.56, 0.8), panels: fields([-27, -13.5], [-12.5, -10], [-7.5, 9.5], [11.5, 28]) })],
     [-3881.3, 6070.65, honey(WEST, { chimneys: chimneys(0.15, 0.24, 0.456, 0.78) })], [-3932.1, 6120.85, honey(DOWN, { chimneys: chimneys(0.12, 0.2, 0.37, 0.56, 0.74) })], [-3914.85, 6144.55, honey(DOWN, { chimneys: chimneys(-0.15, 0.2, 0.374, 0.586, 0.75) })],
@@ -98,6 +100,7 @@ export function settle(buildings) {
     const look = LOOKS[b.look];
     if (look?.gables) b.gables = look.gables;
     if (look?.panels) b.solar = look.panels;
+    if (look?.doorsAt) b.doors = look.doorsAt;
   }
   return found;
 }
