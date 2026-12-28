@@ -1,5 +1,5 @@
 // The filling station by Fredåsgatan and Göteborgsvägen in Mölndal: a white roof over two islands of pumps and the tall board with the prices north of it.
-// Places, the roof and the gutter along its middle off the city's aerial photo of 2021, the height of the roof from its survey, that of the board by its shadow; pumps, posts and what the board looks like are guesses.
+// Places, the roof and the gutter along its middle off the city's aerial photo of 2021, the height of the roof from its survey, that of the board by its shadow beside that of the roof; pumps, posts and what the board looks like are guesses.
 // There is no name and no brand. See docs/reference/molndal-gaps.md.
 import { paint } from '../../core/landmark-kit.js';
 import { rect } from './facade.js';
@@ -20,5 +20,5 @@ function build(p, f) {
   f.band(rect(...DECK), TOP - 0.22, TOP + 0.02, 0.03, EDGE);
   p.block(0.2, DECK[1] - 0.2, TOP, TOP + 0.05, MID - 0.12, MID + 0.12, GUTTER);
   for (const at of PUMPS) pump(p, f, at, UNDER);
-  sign(p, f, BOARD, 11.6, 10.4, 2.2);
+  sign(p, f, BOARD, 10, 8.8, 2.2);
 }
