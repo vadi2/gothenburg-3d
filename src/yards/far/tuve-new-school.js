@@ -14,7 +14,8 @@ const PAINT = ['#2f6f9f', '#dfe1de', '#dfe1de', '#5b88a6', '#8d979c', '#5b88a6',
 export const GOODS = [
   ...row(14, [-2697.6, -4661], [-2664.9, -4653.7], (x, z) => ['container', x, z, 77.5, '#a9adab', 8.6, 2.5]),
   ...row(8, [-2723.4, -4665.4], [-2705.4, -4661.4], (x, z, i) => ['container', x, z, 77.5, PAINT[i], 6, 2.45]),
+  ['skip', -2733.4, -4746, -62, '#b39a74', 5.6, 2.2], ['skip', -2730.6, -4747.4, -62, '#8f4a3c', 5.6, 2.2], ['skip', -2737.6, -4741.6, -50, '#39658c'], ['skip', -2739.4, -4735.4, -40, '#d8d8d2'],
 ];
-/** Skips along the wall. */
-export const STONES = [[-2733.4, -4746, 5.6, 2.2, 1.3, -62, '#b39a74'], [-2730.6, -4747.4, 5.6, 2.2, 1.3, -62, '#8f4a3c'], [-2737.6, -4741.6, 3.6, 1.8, 1.2, -50, '#39658c'], [-2739.4, -4735.4, 4.4, 1.9, 1.2, -40, '#d8d8d2']];
+/** A tree of the maps where the builders drive now. */
+export const FELLED = [[-2660, -4669]];
 export const PATHLESS = [SITE], WALKLESS = [SITE];

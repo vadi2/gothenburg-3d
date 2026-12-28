@@ -31,7 +31,7 @@ const HOODS = [[-3966, -2781.5], [-3961, -2778.5], [-3970.3, -2782], [-3985.7, -
 export const LOOKS = {
   steppedSchool: { style: LAMELLA, walls: ['#e4e2da', '#dedbd1'], roof: 'flat', felt: '#75682f', plain: 1, planted: 1, works: [
     ...floor(SECOND, SECOND_PIECES, FOOT), ...floor(THIRD, THIRD_PIECES, FOOT + STEP),
-    { at: [-3991.8, -2762, -3973.3, -2739.5, -3965.5, -2746.2, -3981.5, -2766.3], skin: 'panel', walls: TOP + 0.3, rows: 4, fill: 0.93 },
+    { at: [-3991.1, -2762.6, -3972.6, -2740.1, -3965.5, -2746.2, -3981.5, -2766.3], skin: 'panel', walls: TOP + 0.3, rows: 4, fill: 0.93 },
     { at: [-3983, -2769, -3962.5, -2744.5, -3947, -2756.8, -3968, -2781.5], skin: 'steel', walls: TOP + 0.9 }, // cells in glass over the hall in the middle
     { at: [-3983, -2769, -3962.5, -2744.5, -3947, -2756.8, -3968, -2781.5], skin: 'panel', walls: TOP + 0.98, rows: 9, fill: 0.9 },
     ...HOODS.map(([x, z]) => ({ at: [x - 1, z - 0.3, x + 0.2, z - 1.1, x + 1, z + 0.3, x - 0.2, z + 1.1], skin: 'white', walls: TOP + 1.7 })),

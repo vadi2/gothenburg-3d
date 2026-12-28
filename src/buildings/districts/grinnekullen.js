@@ -40,7 +40,7 @@ export const LOOKS = {
   grinneIce: { style: INDUSTRY, walls: ['#c3c8c9'], hall: 1, roof: 'gabled', pitch: 0.08, sheet: '#7f8b93', stack: 0 },
   grinneIceSide: { style: INDUSTRY, walls: ['#aab2b5'], hall: 1, roof: 'flat', cap: '#6b767c', deck: ['#59646b'], stack: 0 },
   grinneSchool: SCHOOL,
-  grinneSchoolSolar: { ...SCHOOL, solar: { parts: [[-1, 0, 0.16, 0.33, 0.15, 0.8], [-1, 0, 0.43, 0.6, 0.15, 0.8], [-1, 0, 0.65, 0.95, 0.15, 0.8], [1, 0, 0.07, 0.31, 0.15, 0.8], [1, 0, 0.38, 0.62, 0.15, 0.8], [1, 0, 0.64, 0.94, 0.15, 0.8]] } }, // as on the photo
+  grinneSchoolSolar: { ...SCHOOL, solar: { parts: [[-1, 0, 0.16, 0.33, 0.15, 0.8], [-1, 0, 0.43, 0.6, 0.15, 0.8], [-1, 0, 0.65, 0.95, 0.1, 0.55], [1, 0, 0.07, 0.31, 0.15, 0.8], [1, 0, 0.38, 0.62, 0.12, 0.7], [1, 0, 0.64, 0.94, 0.15, 0.8]] } }, // as on the photo
 };
 
 const middle = ([a, b, c], i) => (a[i] + c[i]) / 2;

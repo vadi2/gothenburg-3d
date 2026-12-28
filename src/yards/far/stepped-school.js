@@ -22,7 +22,7 @@ export const COURTS = [
 const four = ([ax, az], [bx, bz], [cx, cz], [dx, dz]) => [[[ax, az], [bx, bz]], [[bx, bz], [cx, cz]], [[cx, cz], [dx, dz]], [[dx, dz], [ax, az]]];
 /** On the asphalt: a track of three lanes along the east, squares to jump in. */
 export const LINES = [
-  ...[0, 1.2, 2.4].map((k) => [WHITE, way(0.08, [[-3901.6 + k, -2869.4], [-3907.6 + k, -2806.4]])]),
+  ...[0, 1.03, 2.06, 3.1].map((k) => [WHITE, way(0.08, [[-3902.9 + k, -2869], [-3907.3 + k, -2806.4]])]),
   ...[[-3955.7, -2838.6], [-3963.8, -2831.8]].flatMap(([x, z]) => four([x - 2.8, z], [x, z - 2.6], [x + 2.8, z], [x, z + 2.6]).map((line) => [WHITE, way(0.1, line)])),
 ];
 export const PLAY = [
