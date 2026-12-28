@@ -13,7 +13,7 @@ Outlines come from Overture Maps, eaves from the city's base map, roofs and what
 - **Turkosgatan** (Brf Tynnered, 362 homes): 1968, four storeys, yellow brick, hipped roofs, and every stairwell as a white strip up the wall. Planbesked SBF-2023-00522, with photos from the ground and one of the whole district from the air, looking south.
 - **Grevegårdsvägen 1 to 40**: pale walls, long bands of glazed balconies (on the photo of 2025 on the southern walls and the outer western one, on the slab in the south towards the yard), red-brown roofs. Seen on that photo from the air.
 - **The two square yards north-west of the roundabout**: red brick, pale fields between the windows, black hipped roofs. Same photo.
-- **Juvelgatan** (Hackan): four rows of two storeys, white with flat grey roofs, and double garages in front of them. Same photo. On the city's aerial photo of 2025 each home has a pale and a dark vent on the roof and, on the west, a patio of slabs up to a shed;
+- **Juvelgatan** (Hackan): four rows of two storeys, white with flat grey roofs, and double garages in front of them. Same photo. On the city's aerial photo of 2025 each home has a pale and a dark vent on the roof and, on the west, all but one a patio of slabs up to a shed;
   the city's survey has the fences between the patios. That these are of boards, their colour, the colour of the sheds' walls and the posts of the three white patio roofs are a guess.
 - **Björkhöjdsgatan 20**: about 110 small flats by Botrygg on the site of a preschool, plan in force since September 2017. Building in 2023 on the photo, finished in 2025. Decision of 10 December 2018, *Markanvisning för bostäder vid Björkhöjdsskolan*.
 
