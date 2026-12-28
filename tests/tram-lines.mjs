@@ -8,7 +8,7 @@ const SECONDS = Number(process.argv[2]) || 400;
 const BESIDE = 13, TURN = 300;       // m that a tram may be beside its line; how far from an end inside the map it may be on the way round, off both tracks (257 seen)
 const LAST_STOP = 200;               // m from the end of its line within which its signs may name the way back while it is still on the track it came by
 const STILL = 90, AWAY = 200;        // s a tram may stand anywhere but at a stop, and be off the map
-const BOTH_WAYS = 7200;               // s of game time in which each line has to be seen in both directions, looked at only as long as it takes: a tram goes round in 1.5 hours at most
+const BOTH_WAYS = 3600;              // s of game time in which each line has to be seen in both directions, looked at only as long as it takes: line 10, with two trams, goes round in 35 minutes
 const SLOW = 3;                      // m/s that each gets along at least, stops and time off the map included (5.9 seen)
 let failed = false;
 const check = (what, ok, seen) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what} (${seen})`); failed ||= !ok; };
@@ -88,7 +88,7 @@ try {
         wrong.add(`${at} to ${t.line.ways[t.way].to}, ${Math.round(d)} m`);
       });
     }
-    const slow = list.filter((t) => !((moved.get(t) ?? 0) > SLOW * SECONDS)).map((t) => `line ${t.line.n}: ${Math.round(moved.get(t) ?? 0)} m`);
+    const restarts = (ctx.trams.restarts ?? 0) - was, slow = list.filter((t) => !((moved.get(t) ?? 0) > SLOW * SECONDS)).map((t) => `line ${t.line.n}: ${Math.round(moved.get(t) ?? 0)} m`);
     // The two trams of line 10 may both be going the same way for a while: look on until each line was there both ways.
     const missing = () => lines.flatMap((l) => l.ways.flatMap(({ to }, k) => (seen[l.n]?.[k] ? [] : [`line ${l.n} to ${to}`])));
     let longer = 0;
@@ -97,9 +97,19 @@ try {
       if (longer % 10 === 0) await new Promise((q) => { setTimeout(q); });
       for (const t of list) if (t.state !== 'away' && t.cars[0].visible) (seen[t.line.n] ??= [0, 0])[t.way]++;
     }
+    // One that is taken off the tracks starts again far from the others of its line, not just behind one of them.
+    const near = [], p = ctx.player.position, place = (t) => (t.round.steps[t.first].from + t.s) % t.round.len;
+    for (const { n, len } of rounds) {
+      const all = list.filter((t) => t.line.n === n), t = all.find((o) => o.state === 'run' && Math.hypot(o.x - p.x, o.z - p.z) > 500);
+      if (!t || all.length < 2) continue;
+      Object.assign(t, { speed: 0, stuck: 60 });
+      ctx._update(0.001);
+      const gap = Math.min(...all.filter((o) => o !== t).map((o) => { const d = Math.abs(place(o) - place(t)); return Math.min(d, len - d); })) * all.length / len;
+      near.push([gap, n]);
+    }
     const count = {};
     for (const t of list) count[t.line.n] = (count[t.line.n] ?? 0) + 1;
-    return { bare, boards: boards.length, halts: halts.size, untrue: [...untrue], lost, looks, wrong: [...wrong], sign: [...sign], jumps: [...jumps], stood, worst, gone, astray: [...astray], km: metres / 1000, seen, count, restarts: (ctx.trams.restarts ?? 0) - was, slow, missing: missing(), longer,
+    return { bare, boards: boards.length, halts: halts.size, untrue: [...untrue], lost, looks, wrong: [...wrong], sign: [...sign], jumps: [...jumps], stood, worst, gone, astray: [...astray], km: metres / 1000, seen, count, restarts, slow, missing: missing(), longer, near,
       trams: list.map((t) => `${t.line.n}${'ab'[t.way]}:${Math.round(t.round.steps[t.first].from + t.s)}/${Math.round(t.round.len)}`) };
   }, { SECONDS, BESIDE, TURN, LAST_STOP, SLOW, BOTH_WAYS });
   const say = (l) => l.slice(0, 8).join('; ') || 'none';
@@ -112,6 +122,8 @@ try {
   check('no tram jumps', !r.jumps.length, say(r.jumps));
   check('nobody is stuck', !r.restarts && r.stood[0] < STILL, `${r.restarts} taken off the tracks, longest wait ${r.stood[0]} s, ${r.stood[1]}`);
   check('who leaves the map comes back', r.gone[0] < AWAY, `at most ${r.gone[0]} s later, ${r.gone[1]}`);
+  // Even trams, one taken out: the middle of the gap is a whole usual distance from both. Where another line's tram stands it starts further on.
+  check('one taken off starts again far from the others of its line', r.near.length > 6 && r.near.every(([gap]) => gap > 0.7), r.near.map(([gap, n]) => `${n}: ${gap.toFixed(2)}`).join(', '));
   check('they get along', !r.slow.length, say(r.slow));
   if (process.argv[3]) console.log(r.trams.join(' '), JSON.stringify(r.seen));
   const errors = await city.errors();
