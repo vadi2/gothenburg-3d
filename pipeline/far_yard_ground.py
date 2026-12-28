@@ -8,7 +8,6 @@ every use), fetched from the open bucket "sentinel-cogs", and the land use of Ov
    broken slabs. From space each square is green or it is not. What is green becomes grass, what is not becomes "paved", plain asphalt: of 36 such squares looked at on the city's photo, one was gravel.
    ROUGH land stays the yard it is where it is not green.
 2. terrain.js draws rock on every slope. Where one is green and a house stands near, it is a garden: "lawn", a green that hides the rock.
-3. For 1 km round the map terrain.js has a coarse map of paved ground of its own, and draws the same gravel there. That ground becomes "lawn" or "paved" too.
 """
 import gzip, json, os, pathlib, sys
 
@@ -25,11 +24,10 @@ DAYS = "20260528_S2B", "20260715_S2C", "20260824_S2C"
 TILE = "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/33/V/UE"
 RED, NEAR = "B04", "B08"  # leaves are dark in red light and bright just beyond it
 ROUGH = {"brownfield", "landfill", "quarry"}  # not "construction": most of those sites are finished, and asphalt; nor "railway", whose ballast is as dark as that
-GREEN = 0.4          # of (near - red) / (near + red), the most of the days, for a meadow is brown once it is mown: roofs and asphalt have 0 to 0.2, lawns 0.6 to 0.9
+GREEN = 0.4          # of (near - red) / (near + red), of the greenest of the days, for a meadow is brown once it is mown: roofs and asphalt have 0 to 0.2, lawns 0.6 to 0.9
 GARDEN = 0.3         # the same beside a house on a slope, whose roof and drive are in the same squares
 STEEP = 0.2          # m of rise per m: on less terrain.js draws no rock
 HOME = 40            # m from the middle of a house
-LAID = 0.3           # of terrain.js's own paved ground, 0 to 1: from there some of it shows
 SPECK = 3            # squares: fewer in one piece, asphalt in a lawn or lawn in asphalt, are taken for what lies around
 
 
@@ -66,17 +64,15 @@ def covered(raw, head, classes):
 
 
 def steepness(data, whole, first, head, x, y):
-    """m of rise per m, by the finer grid of the city as far as that goes, and how paved terrain.js has the ground there (0 beyond)."""
+    """m of rise per m, by the finer grid of the city as far as that goes."""
     of = lambda h, cell: np.hypot(*np.gradient(h, cell))
     at = lambda a, h: ndimage.map_coordinates(a, [(-y - h["z0"]) / h["cell"], (x - h["x0"]) / h["cell"]], order=1, mode="nearest")
     far = at(of(heights(whole, first, head) * head["scale"], head["cell"]), head)
     city = level_streets.heights(data)[0]
     buf = gzip.decompress((data / "terrain.bin").read_bytes())
     near = at(of(heights(buf, 0, city) * city["scale"], city["cell"]), city)
-    paved, n = city["paved"], city["cols"] * city["rows"]
-    laid = (np.frombuffer(buf, np.uint8, paved["cols"] * paved["rows"], 2 * n) >> 4).reshape(paved["rows"], paved["cols"]) / 15
     inner = (x > city["x0"]) & (x < city["x0"] + (city["cols"] - 1) * city["cell"]) & (-y > city["z0"]) & (-y < city["z0"] + (city["rows"] - 1) * city["cell"])
-    return np.where(inner, near, far), np.where(inner, at(laid, {**city, "cell": city["cell"] * paved["step"]}), 0)
+    return np.where(inner, near, far)
 
 
 def without_specks(green, within):
@@ -114,16 +110,14 @@ def main(raw="data-raw", out="public/data"):
     k, empty = head["unit"] / head["pixel"], np.ones((H, W), bool)
     empty[(down * k).astype(int).clip(0, H - 1), (right * k).astype(int).clip(0, W - 1)] = False
     home = ndimage.distance_transform_edt(empty) * head["pixel"] <= HOME
-    steep, laid = steepness(data, whole, first, head, x, y)
-    grass = (kind == new["grass"]) & beyond
-    kind[grass & (laid >= LAID)] = new["paved"]
-    kind[grass & (green >= GREEN) & (laid >= LAID) | grass & (green >= GARDEN) & home & (steep >= STEEP)] = new["lawn"]
+    steep = steepness(data, whole, first, head, x, y)
+    kind[(kind == new["grass"]) & beyond & (green >= GARDEN) & home & (steep >= STEEP)] = new["lawn"]
     ground = ground & 0b11111000 | kind
     was = np.frombuffer(whole, np.uint8, W * H, start).reshape(H, W) & 7
     head["kinds"] = KINDS
     path.write_bytes(pack.compress(json.dumps(head, separators=(",", ":")).encode() + b"\n" + bytes(whole[first:start]) + ground.tobytes() + bytes(whole[start + W * H:])))
     ha = lambda m: f"{m.sum() * head['pixel'] ** 2 / 1e4:.0f} ha"
-    print(f"{ha(yard)} of yards: {ha(yard & (kind == new['paved']))} paved, {ha(yard & (kind == new['yard']))} as it was, the rest green; {ha(kind == new['lawn'])} of lawn on slopes and paved ground; {(was != kind).sum()} pixels changed; {path.stat().st_size} bytes")
+    print(f"{ha(yard)} of yards: {ha(yard & (kind == new['paved']))} paved, {ha(yard & (kind == new['yard']))} as it was, the rest green; {ha(kind == new['lawn'])} of lawn on slopes; {(was != kind).sum()} pixels changed; {path.stat().st_size} bytes")
 
 
 if __name__ == "__main__":

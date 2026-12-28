@@ -8,7 +8,7 @@ Where it comes from, since 28 December (T63). `public/data/outskirts.bin` holds 
 | grass, meadow, rock, water | as the map says | `build_outskirts.py` |
 | wood | the map's, and what is wood from space and on the photo | `build_outskirts.py`, `outer_woods.py` |
 | paved | asphalt, plain: works, shops, rail yards, building sites, wherever it is not green | `far_yard_ground.py` |
-| lawn | a garden on a slope, where `terrain.js` alone would draw rock; and green land it takes for paved | `far_yard_ground.py` |
+| lawn | a garden on a slope, where `terrain.js` alone would draw rock | `far_yard_ground.py` |
 | yard | gravel with weeds and fields of old slabs: only quarries, tips and cleared land, 21 ha | `build_outskirts.py` |
 
 **What was wrong.** OpenStreetMap draws "industrial" round a whole plot, lawns, trees and car parks and all. All 1216 ha of it were "yard": pale rubble with squares of cracked slabs between houses.
