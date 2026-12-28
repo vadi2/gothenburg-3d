@@ -1,6 +1,6 @@
 """The ball court and the playgrounds between the long houses of Östra Torpa and in Rosendal, and the allotments east of Torpa, which the map of the game does not have: into landuse.json (T56).
 
-Usage: python3 -I pipeline/torpa_play.py [DATA_DIR]    (default: public/data; after build_city.py; it only adds what is missing: after a change in PLACES take the old ones out first)
+Usage: python3 -I pipeline/torpa_play.py [DATA_DIR]    (default: public/data; after build_city.py and beyond_edge_green.py; it takes out the map's area CUT and adds what is missing: after a change in PLACES take the old ones out first)
 Source: the city's aerial photo of 2025 (Ortofoto, CC0), read by eye to about half a metre. The colour of the court is in src/features/pitches.js, BESIDE.
 What stands on a playground is invented by src/yards/play.js, as everywhere.
 """
