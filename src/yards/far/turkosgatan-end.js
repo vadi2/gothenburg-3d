@@ -3,7 +3,7 @@
 import { disc } from '../brunnsbo-towers.js';
 import { way } from '../far-yards-plan.js';
 
-const SAND = '#c4a68c', SLABS = '#b3aa9a', BLUE = '#2f9fd6', WOOD = '#6f5f4b', GREEN = ['#4f5a34', '#5d683c', '#46502f'], BARE = ['#6a6444', '#5f5c3c', '#746a4b'];
+const SAND = '#c4a68c', SLABS = '#b3aa9a', BLUE = '#33779c', WOOD = '#6f5f4b';
 
 /** The drive past the northern wing, the way down the long wing in its shade, and the walks between. */
 export const YARDS = [
@@ -30,7 +30,7 @@ export const BLOCKS = [[-4058, 6705.9, 90], [-4054.3, 6706.2, 60], [-4084.9, 671
 
 export const HEDGES = [[[-4068, 6744.5], [-4057, 6738], [-4049.2, 6750.6]], [[-4068, 6744.5], [-4064.4, 6750.6]]];
 
-export const HEAPS = [
-  [-4050.1, 6715.8, 0.9, 0.9, 1, 0, GREEN], [-4047.6, 6716.2, 0.9, 0.9, 0.9, 40, GREEN], [-4047.6, 6711.6, 0.7, 0.7, 0.8, 0, BARE], [-4044.4, 6713, 0.9, 0.9, 1, 20, GREEN], [-4067.4, 6707.4, 0.8, 1.6, 1, 20, BARE],
-  [-4077.6, 6717.4, 2, 1.6, 1.5, 30, BARE], [-4074.6, 6720.6, 1.7, 1.7, 1.4, 0, BARE],
+export const BUSHES = [
+  [-4050.1, 6715.8, 1.8], [-4047.6, 6716.2, 1.8], [-4047.6, 6711.6, 1.4], [-4044.4, 6713, 1.8], [-4067, 6706.6, 1.5], [-4067.8, 6708.2, 1.5],
+  [-4077.6, 6717.4, 3], [-4074.6, 6720.6, 2.8],
 ];

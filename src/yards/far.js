@@ -31,6 +31,8 @@
 //   GOODS ['kind', x, z, turn, colour, long, wide]  one of its models (KINDS there), turned like a block; its size in m, or none for that of the model
 // for features/far-yards.js again:
 //   KERBS [x0, z0, x1, z1, n, full]  cars one behind the other at the kerb of a street of outskirts.js, or on YARDS and COURTS: middle of the first and last place (m), places, of a hundred taken. No lines; one place: where, and a point ahead of it
+// for place.js, beside garden-bushes.json:
+//   BUSHES   [x, z, wide]       leafy bushes, m; about as tall as wide, and none where a way, a wall or a post is
 // for features/gardens.js:
 //   PLOTS    [[x, z], [x, z]]   a row of allotments 8 m deep, from the middle of its one end to that of the other (as PLOT_ROWS in kortedala-allotments.js)
 // One a line and by the alphabet: two branches that each add one do not meet.
@@ -39,6 +41,7 @@ const NAMES = new Set([
   'BEDLESS',
   'BLOCKS',
   'BUILT',
+  'BUSHES',
   'COURTS',
   'DECKS',
   'FELLED',

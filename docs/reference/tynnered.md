@@ -44,3 +44,6 @@ The residential streets are missing: the ground beyond the map draws only the la
 
 There the ground of the game ends (`outskirts.bin`), and houses would hang in the air. Beyond it stand two more yards of Grevegårdsvägen, the row houses round patios, Smaragdgatan and Opaltorget with its new towers. If the ground is ever made longer, move the
 southern edge of `AREAS["frolunda"]` to -6990 and run it again: outlines and heights were looked at against the photo already.
+
+Two groups do cross the edge, with their northern ends on the ground: the slabs of Topasgatan, up to 28 m beyond it, and the white block at the southern end of Turkosgatan with its nursery, up to 58 m
+(`turkosgatan-end-houses.json`, `src/buildings/districts/turkosgatan-end.js`). From the south one sees their cellar walls over nothing. The block's yard ends at z = 6751.
