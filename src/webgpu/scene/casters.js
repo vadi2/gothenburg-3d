@@ -21,7 +21,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
   const protos = new Map(), sent = new Map(), records = new WeakMap(), asked = new WeakSet(), env = { night: 0, shopGlow: 0.6, nightIn: null, shopIn: null };
   const eye = new THREE.Vector3(), last = new THREE.Vector3(Infinity, 0, 0), was = new THREE.Vector3(), corner = new THREE.Vector3(), at = new THREE.Matrix4(), local = new THREE.Matrix4(), colour = new THREE.Color();
   const buffers = () => ({ transforms: new Float32Array(ROOM * 12), meshes: new Uint32Array(ROOM), tints: new Uint32Array(ROOM), flags: new Uint32Array(ROOM) });
-  let front = buffers(), back = buffers(), nextId = 1, wait = 0, round = 0, walk = null, rush = true, stillCount = 0, movers = [], skins = [], queue = [], fresh = false, triangles = 0, dropped = 0, worst = 0, walkMs = 0;
+  let front = buffers(), back = buffers(), nextId = 1, wait = 0, round = 0, walk = null, rush = true, stillCount = 0, movers = [], skins = [], queue = [], fresh = false, triangles = 0, dropped = 0, worst = 0, walkMs = 0, rider = null, rode = false;
 
   function proto(key, make) {
     let p = protos.get(key);
@@ -159,6 +159,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
     r.seen = version;
     return lately || drives(o);
   }
+  const shown = (o) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
   /** Where a mesh is, with all its instances. */
   function boxOf(o, r) {
     const g = o.geometry, version = o.isInstancedMesh ? o.instanceMatrix.version + o.count * 1e7 : g.attributes.position.version ?? 0;
@@ -280,6 +281,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
     [front, back] = [back, front];
     stillCount = stillN; fresh = true; movers = moving; triangles = sum; dropped = left;
     skins = skinned.filter((o) => o.material.visible && roleOf(o.material, o) === 'solid').map(skinOf);
+    if (skins.length) { rider = skins[0].o; rode = true; }
     // What is no longer named is kept a while, as far as there is room: after a jump the old place must not keep the new one out.
     let spare = most * 1.08 - sum;
     for (const [key, p] of [...protos].sort((a, b) => b[1].used - a[1].used)) {
@@ -340,6 +342,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
       was.copy(eye);
       env.night = env.nightIn?.value ?? 0; env.shopGlow = env.shopIn?.value ?? 0.6;
       const slice = ms ?? (rush ? RUSH : SLICE);
+      if (rider && shown(rider) !== rode) { rode = !rode; wait = 0; last.setX(Infinity); } // on the bike again, or off it
       if (!walk && wait <= 0 && (eye.distanceTo(last) > STEP || wait < -3)) {
         wait = EVERY; round++; last.copy(eye); walkMs = 0; walk = gather(scene);
       }
@@ -357,10 +360,10 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
       // What stands still is in the buffer in front already; what moves is written behind it.
       out = front; n = stillCount;
       for (const c of movers) {
-        if (!c.o.visible) continue;
+        if (!shown(c.o)) continue;
         if (c.info.people) writePeople(c); else write(c);
       }
-      for (const r of skins) writeSkin(r);
+      for (const r of skins) if (shown(r.o)) writeSkin(r);
       // Figures first used just now are sent at once: there are only a few.
       for (const k in bodies.protos) { const p = protos.get(bodies.protos[k].key); if (p?.state === 'new') send(p); }
       if (n || fresh) rays.setInstances({ count: n, transforms: front.transforms, meshes: front.meshes, tints: front.tints, flags: front.flags, still: fresh ? 0 : stillCount });
