@@ -51,6 +51,7 @@ import { PAVILION_GROUND } from '../yards/pavilion-garden.js';
 import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
 import { CARE_GROUND } from '../yards/care-home-court.js';
 import { KAGGELED_GROUND, KAGGELED_SQUARE } from '../yards/kaggeledstorget.js';
+import { KEILLERS_GROUND } from '../yards/keillers-pond-ground.js';
 import { RAMBERG_GROUND } from '../yards/ramberg-yard-ground.js';
 import { JOHANNEBERG_GROUND } from '../yards/johannebergsskolan-yard.js';
 
@@ -78,6 +79,7 @@ const SURFACES = {
   johannebergSetts: ['#988b86', ASPHALT, '#ffffff', 0], johannebergRed: ['#987a70', ASPHALT, '#ffffff', 0], johannebergPlanks: ['#776d64', ASPHALT, '#ffffff', 0], // by the schools of architecture and electronics: yards/johannebergsskolan-yard.js
   paddock: ['#a99e8e', SOIL, '#ffffff', 0], // a riding ground: yards/karralund-grounds.js
   painted: ['#cfcec6', ASPHALT, '#ffffff', 0], // the lines of a game, there too
+  parkgravel: ['#7c5f5a', GRAVEL, '#ffffff', 0], // porphyry: yards/keillers-pond-ground.js
   playred: ['#b0354c', ASPHALT, '#ffffff', 0], // painted games: yards/ramberg-yard-ground.js
   tartan: ['#8a4a3b', ASPHALT, '#e6e2da', 0.9], clay: ['#94674f', SOIL, '#ece6dc', 0.9], sand: ['#c0aa82', SOIL, '#3f62a0', 0.95], gravel: ['#a8998d', GRAVEL, '#d6d2c8', 0.35], greygravel: ['#8a857e', GRAVEL, '#ffffff', 0], redgravel: ['#958177', GRAVEL, '#ffffff', 0],
   ballcourt: ['#5088a6', ASPHALT, '#ffffff', 0], pink: ['#ae7b71', ASPHALT, '#ffffff', 0], teal: ['#3f9a82', ASPHALT, '#ffffff', 0], blue: ['#2b78ab', ASPHALT, '#ffffff', 0], sea: ['#4f8a80', ASPHALT, '#ffffff', 0], sky: ['#86a9b5', ASPHALT, '#ffffff', 0], lime: ['#95ad4d', ASPHALT, '#ffffff', 0], orange: ['#c98b50', ASPHALT, '#ffffff', 0], rubber: ['#50664f', ASPHALT, '#ffffff', 0], court: ['#968a79', ASPHALT, '#ffffff', 0], slab: ['#77766f', ASPHALT, '#ffffff', 0], rubble: ['#6e6b62', GRAVEL, '#ffffff', 0], mud: ['#6b6153', GRAVEL, '#ffffff', 0], grit: ['#5f6061', GRAVEL, '#ffffff', 0], straw: ['#85754c', LAWN, '#ffffff', 0],
@@ -110,7 +112,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 47
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
   ...LUNDEN_GROUND,
   ...JOHANNEBERG_GROUND,
-  ...RAMBERG_GROUND,
+  ...RAMBERG_GROUND, ...KEILLERS_GROUND,
   ...KAGGELED_GROUND,
   ...CARE_GROUND,
   ['mint', TORPA_COURT],
