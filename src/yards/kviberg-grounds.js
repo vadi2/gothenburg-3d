@@ -115,7 +115,7 @@ export const GROUND_PLAY = [
 
 const STEEL = '#8d9290', MESH = '#3c4642', TURN = (a, b) => (Math.atan2(-(b[1] - a[1]), b[0] - a[0]) * 180) / Math.PI;
 /** A goal in the middle of the line from a to b, `wide` and `high` m: two posts and the bar on them. */
-const goal = (a, b, wide, high) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = (s) => [0, 1].map((i) => (a[i] + b[i]) / 2 + ((b[i] - a[i]) * s) / l); return [...[-wide / 2, wide / 2].map((s) => [...at(s), 0.12, 0.12, high, 0, WHITE]), [...at(0), wide, 0.12, 0.12, TURN(a, b), WHITE, high - 0.12]]; };
+export const goal = (a, b, wide, high) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = (s) => [0, 1].map((i) => (a[i] + b[i]) / 2 + ((b[i] - a[i]) * s) / l); return [...[-wide / 2, wide / 2].map((s) => [...at(s), 0.12, 0.12, high, 0, WHITE]), [...at(0), wide, 0.12, 0.12, TURN(a, b), WHITE, high - 0.12]]; };
 export const goals = ([, , [o, p, q], full]) => [[o, q], [p, [p[0] + q[0] - o[0], p[1] + q[1] - o[1]]]].flatMap(([a, b]) => goal(a, b, ...(full ? [7.32, 2.44] : [5, 2])));
 /** Posts of a fence every 5 m along a closed ring, or only its first `sides`, and the rail on top of them. */
 export const fence = (ring, high, sides = ring.length) => ring.slice(0, sides).flatMap((a, i) => {
