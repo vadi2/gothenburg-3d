@@ -25,6 +25,9 @@ export const ROWS = [
   [1805, -4523.7, 1833.3, -4521.3, 10, 85, 70], [1533.3, -4568.7, 1558.3, -4564.7, 10, 81, 80], [1627.3, -4588.7, 1630, -4555.3, 12, 5, 40], [1520.7, -4673.7, 1515.3, -4658.7, 5, -20, 90],
 ];
 
+/** The garden between the four wings of the low brick house: lawn, and a path of grit down the middle. */
+export const COURTS = [['#6d6c49', [[1784.2, -4935.0], [1790.5, -4935.8], [1793.7, -4901.7], [1787.0, -4901.3]]], ['#a89d8a', [[1790.5, -4935.8], [1792.1, -4936.0], [1795.3, -4901.8], [1793.7, -4901.7]]], ['#6d6c49', [[1792.1, -4936.0], [1798.3, -4936.7], [1801.8, -4902.2], [1795.3, -4901.8]]]];
+
 /** The parking decks, whose cars stand on the roof of a house. */
 export const DECKS = [
   { ring: [[1524.7, -4529.5], [1529.7, -4560.6], [1561.7, -4555.4], [1556.7, -4524.3]], floor: 4.8, high: 2.9, rows: [[1532.2, -4555.6, 1529, -4532.3, 10, -9, 55], [1542.3, -4554.4, 1539.3, -4532.5, 9, -9, 60], [1546.9, -4551, 1545, -4536.9, 6, -9, 60], [1557.8, -4552.6, 1554.4, -4530, 10, -9, 80]] },
@@ -35,6 +38,8 @@ const container = (x, z, turn, colour, long) => [x, z, long, 2.45, 2.6, turn, co
 const stack = (x, z, turn, colour, long, wide, tall) => [x, z, long, wide, tall, turn, colour, 0];
 /** As BLOCKS in backa-works.js: x, z, length, width, height, turn, colour, and what it floats at, which stops no bike. All read off the photo; heights are guesses. */
 export const BLOCKS = [
+  // Three bushes in that garden
+  [1787.6, -4928, 2.2, 1.8, 1.3, 20, '#4c5a34', 0], [1798, -4920.5, 1.8, 1.6, 1.1, -15, '#4c5a34', 0], [1789.6, -4908.5, 2, 2, 1.4, 5, '#4c5a34', 0],
   ...[
     [1754, -5124.7, 50, WHITE, 12], [1756.7, -5125, 50, WHITE, 12], [1759.3, -5125.3, 50, WHITE, 12], [1762, -5125.7, 50, YELLOW, 12], [1764.7, -5126, 50, WHITE, 12], [1767.3, -5126.3, 50, WHITE, 12], [1805, -5123.7, 60, WHITE, 12],
     [1807.7, -5116.3, 62, WHITE, 12], [1807, -5108.7, 62, WHITE, 12], [1808.3, -5098, 62, WHITE, 12], [1807.7, -5086.3, 62, YELLOW, 12], [1820.7, -5097, 82, WHITE, 12], [1811.7, -5060.3, 60, WHITE, 12], [1812.3, -5051, 60, WHITE, 12],
