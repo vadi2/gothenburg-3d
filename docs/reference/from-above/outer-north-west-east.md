@@ -667,8 +667,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (1720, -3190) 60 x 70 m: in the game an empty brown yard; in the photo a hire yard with some 80 to 100 lifts and diggers in rows.
 - (1815, -3410) 50 x 75 m: in the game smooth pink sand (a second patch at 1755,-3420); in the photo a grey gravel yard with stacked timber, scrub and rubble.
 - (1922, -3235) 10 x 75 m: in the game the shore is scrub down to a straight edge; in the photo a wooden quay 10 m wide on piles.
-- (2065, -3420) 22 x 13 m: in the game nothing; in the photo a white hall or roofed stack north of the recycling yard.
-- (2166, -3130) 50 x 80 m: in the game a smooth brown polygon on bright lawn; in the photo a grey yard with rows of stacked kerb stones and heaps of rock, the whole way from motorway to railway.
 - (2590, -3125) 50 x 30 m: in the game the two sports halls have flat roofs; in the photo both are high arched roofs, the eastern one shining dark blue.
 - (1600, -2925) 150 x 60 m: in the game quay and water are empty; in the photo a ship of 35 m, floating houses at x 1590 to 1650, pontoons at 1645,-2955 and four houseboats at 1490,-2950.
 - (1885, -2832) 110 x 30 m: in the game the yard is smooth pink-orange sand; in the photo grey asphalt and gravel.
