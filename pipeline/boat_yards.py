@@ -181,6 +181,10 @@ def apart(found):
 # Those by the brook at Slätta Damm's railway works (T65), one by one, as they are written: [x, z, heading, length, kind, colour].
 BROOK = [[-908.9, -3098.9, 0.2, 6.4, COVERED, "#4a5878"], [-906.0, -3100.2, 0.42, 6.8, COVERED, "#4a5878"], [-902.3, -3094.8, -0.58, 7.2, OPEN, "#f4f2ec"], [-898.9, -3092.6, -1.03, 7.2, OPEN, "#f4f2ec"],
          [-897.8, -3089.6, -1, 7.2, COVERED, "#7d8a80"], [-896.8, -3083.4, -1.04, 6.6, OPEN, "#e6dcc8"]]
+# The boat club by Säveån at Bellevue (T54), read off the photo of 2025 in the same way.
+SAVEAN = [[3538.5, -2569.5, 1.82, 5.5, COVERED, "#1f78b8"], [3540.0, -2567.3, 1.82, 7.0, COVERED, "#2f86bd"], [3541.7, -2564.0, 1.82, 6.5, OPEN, "#f0e9de"], [3542.5, -2561.0, 1.82, 6.3, COVERED, "#8fb0ac"],
+          [3543.5, -2557.8, 1.82, 7.0, COVERED, "#1c7fd0"], [3549.8, -2555.0, 1.82, 5.5, COVERED, "#2a6fb5"], [3518.0, -2566.7, -2.83, 5.5, OPEN, "#f4f2ec"], [3484.3, -2562.3, 1.82, 6.5, COVERED, "#1c86d8"],
+          [3486.0, -2559.2, 1.82, 6.3, COVERED, "#8fb5ae"], [3487.2, -2555.7, 1.82, 6.0, OPEN, "#f4f2ec"], [3478.0, -2555.0, 1.82, 5.0, OPEN, "#f4f2ec"], [3479.5, -2551.5, 1.82, 5.5, OPEN, "#ece6cf"]]
 
 
 def main():
@@ -192,7 +196,7 @@ def main():
     for b in found:
         if not len(houses.query(hull(*b[:4]), "intersects")) and b[0] > DRAWN[0] + 4 and all(np.hypot(b[0] - o[0], b[1] - o[1]) > 1.7 for o in kept):
             kept.append(b)
-    kept = apart(kept) + BROOK
+    kept = apart(kept) + BROOK + SAVEAN
     OUT.write_text("[\n" + ",\n".join(json.dumps(b) for b in kept) + "\n]\n")
     print(len(kept), "boats:", [sum(b[4] == k for b in kept) for k in range(3)], "open, covered, sailing")
     if len(sys.argv) > 2:
