@@ -90,7 +90,7 @@ export function settle(buildings) {
   return giveDoors(buildings, [...mapped, ...measured, ...BY_HAND].flat());
 }
 
-/** `doors`: [x, z, x, z, ...] in metres, each on a wall. Every house that gets one has these doors and no others; as `field` 'pathDoors' only the walls that get one do, see path-doors.js. `low`, `short`: other limits than LOW and SHORT. */
+/** `doors`: [x, z, x, z, ...] in metres, each on a wall. Every house that gets one has these doors and no others; as `field` 'pathDoors' only the walls that get one do, see path-doors.js (in the middle of a bay each, or with `b.exactDoors` where they are listed). `low`, `short`: other limits than LOW and SHORT. */
 export function giveDoors(buildings, doors, field = 'doors', { low = LOW, short = SHORT } = {}) {
   let west = Infinity, east = -Infinity, north = Infinity, south = -Infinity;
   for (let i = 0; i < doors.length; i += 2) { west = Math.min(west, doors[i]); east = Math.max(east, doors[i]); north = Math.min(north, doors[i + 1]); south = Math.max(south, doors[i + 1]); }

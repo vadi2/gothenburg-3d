@@ -1,4 +1,4 @@
-// The villas in and round Grimmered whose eaves are too high for one floor and too low for two: the ground floor stands on a raised cellar, as in many Swedish villas of the middle of the last century.
+// The villas in and round Grimmered and in Högsbotorp whose eaves are too high for one floor and too low for two: the ground floor stands on a raised cellar, as in many Swedish villas of the middle of the last century.
 // The heights are measured; the cellar is a guess, no source shows the walls.
 import { DISTRICTS } from '../../ui/map/districts.js';
 import { isMeasured } from '../classify.js';
@@ -7,8 +7,8 @@ import { inside, nearestWall } from '../shapes.js';
 const EAVES = [40, 51]; // dm: below, one floor with an ordinary foot; above, the walls get two rows of windows
 const FLOOR = 3.3, MOST = 1.4; // m from the ground floor to the eaves, and of the cellar above the ground
 const HOMES = new Set(['detached', 'house', 'semidetached_house']);
-const RING = DISTRICTS.find(([name]) => name === 'Grimmered')[1];
-const own = (x, z) => (x > -5000 && x < -4000 && z > 2538) || inside(RING, x, z);
+const RINGS = DISTRICTS.filter(([name]) => name === 'Grimmered' || name === 'Högsbotorp').map(([, ring]) => ring);
+const own = (x, z) => (x > -5000 && x < -4000 && z > 2538) || (x >= -4000 && x < -3000 && z > 4300) || RINGS.some((ring) => inside(ring, x, z)); // west of Grimmered, south of it
 
 const SILL = 0.8, HEAD = 3, LEAST = 0.3; // m: the windows above the ground floor's floor, with half a metre for an annexe a little further down the slope, and the lowest cellar worth drawing
 
@@ -35,7 +35,7 @@ const CELL = 400, cell = (r, i = 0, j = 0) => (Math.floor(r[0] / CELL) + i) * 1e
 /** What stands round a house and may be a porch or an annexe of it, the highest first. */
 function lowerOnes(buildings) {
   const squares = new Map();
-  for (const o of buildings) if (o.r[0][0] < -30000 && o.r[0][1] < -25000 && !o.mh && o.h < (MOST + HEAD) * 10) {
+  for (const o of buildings) if (o.r[0][0] < -15000 && o.r[0][1] < -25000 && !o.mh && o.h < (MOST + HEAD) * 10) {
     const k = cell(o.r[0]);
     if (squares.has(k)) squares.get(k).push(o); else squares.set(k, [o]);
   }

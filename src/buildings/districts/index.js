@@ -100,6 +100,7 @@ import * as grimmeredHill from './grimmered-hill.js';
 import * as grimmeredDealer from './grimmered-dealer.js';
 import * as grimmeredGates from './grimmered-gates.js';
 import * as grimmeredSchool from './grimmered-school.js';
+import * as nyaVarvetCentre from './nya-varvet-centre.js';
 import * as nyaVarvetEast from './nya-varvet-east.js';
 import * as nyaVarvetQuays from './nya-varvet-quays.js';
 import * as hisingenFloors from './hisingen-floors.js';
@@ -557,6 +558,7 @@ const DISTRICTS = [
   hagen, // after grimmered
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
   nyaVarvet, // likewise
+  nyaVarvetCentre,
   nyaVarvetEast,
   nyaVarvetQuays,
   pavelund, // likewise
@@ -620,12 +622,12 @@ const DISTRICTS = [
   grimmeredWorks, grimmeredSouthWorks, grimmeredFlats, grimmeredHill, grimmeredDealer, grimmeredGates, grimmeredSchool,
   grimmeredTops,
   grimmeredFloors,
-  raisedCellars, // after all that give a house in and round Grimmered its look
   gubbero,
   guldheden,
   guldhedenSingles,
   hogsbo,
   hogsbotorp,
+  raisedCellars, // after all that give a house in and round Grimmered and in Högsbotorp its look
   beyondHogsbo,
   flatas,
   kaveros,
