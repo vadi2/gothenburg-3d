@@ -1,6 +1,6 @@
 # Team B: how a session works
 
-For the sessions T51 to T78. `CLAUDE.md` comes first; its item "Two teams" says what belongs to which team; who of us has which ground stands below. This adds what each of them needs besides.
+For the sessions T51 to T79. `CLAUDE.md` comes first; its item "Two teams" says what belongs to which team; who of us has which ground stands below. This adds what each of them needs besides.
 Then read in this folder's `reference/`: `README.md`, `open-geodata.md`, `houses-by-address.md`, `worst-first-team-b.md` and the files about your own ground.
 
 ## Team A pauses until Tuesday 29 December
@@ -61,6 +61,7 @@ Where there is no survey: `pipeline/open_places.py` takes any rectangle (T55). I
 T58 and T71 keep looking: at what is new each time, faults that repeat first.
 T77 looks at the whole map from the air only (owner, 28 December): roofs, yards, grounds, edges, whatever stands wrong or is missing when seen from above. Like T71 it writes what it finds into `docs/found/t##.md`.
 Outside the houses, at the owner's wish: T75 walking and the ferry, T76 which tram runs where.
+On Team A's ground, at the owner's wish: T78 Hagabadet, T79 Rambergsskolan with its yard and the pond in Keillers park (x -1610 to -1500, z -1050 to -905).
 
 **How.** Nearest to the old edge first: that is what a rider sees. Not house by house: `pipeline/western_villas.py`, the script that built Önnered (T69), works for any rectangle and gives each place files of its own in `pipeline/far/`; how, stands at its top. Not on `main` yet? Then merge `origin/claude/t69-far-places` into your branch and start;
 what it gets wrong you repair by eye against the photo. Large buildings, schools, churches and works need a look of their own. Give the houses front doors, drives, hedges and paths from the start: 5,744 houses on one bare lawn is what T71 found in Önnered. About 200 to 400 houses to a pull request, each on `main` before the next.
