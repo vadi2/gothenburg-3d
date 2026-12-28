@@ -395,6 +395,7 @@ import * as dragspelsgatan from './dragspelsgatan.js';
 import * as tofta from './tofta.js';
 // T61
 import * as hogsboWorks from './hogsbo-works.js';
+import * as hogsboRoofs from './hogsbo-roofs.js';
 import * as ryaDepots from './rya-depots.js';
 // T62
 import * as eklandaWest from './eklanda-west.js';
@@ -436,6 +437,8 @@ import * as grinnekullen from './grinnekullen.js';
 import * as brunnehagen from './brunnehagen.js';
 import * as slattaDammen from './slatta-dammen.js';
 import * as slattaDammLast from './slatta-damm-last.js';
+import * as steppedSchool from './stepped-school.js';
+import * as tuveNewSchool from './tuve-new-school.js';
 // T74
 import * as ballskar from './ballskar.js';
 import * as exportgatan from './exportgatan.js';
@@ -528,6 +531,7 @@ const DISTRICTS = [
   tofta,
   // T61
   hogsboWorks,
+  hogsboRoofs,
   ryaDepots,
   // T62
   eklandaWest, // before onnered, which takes every row beyond the map
@@ -560,6 +564,7 @@ const DISTRICTS = [
   brunnehagen,
   slattaDammen,
   slattaDammLast,
+  steppedSchool, tuveNewSchool,
   // T74
   ballskar, selma,
   exportgatanNorth, exportgatan, // the first before the second, which gives the rest there a look
