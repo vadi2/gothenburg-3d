@@ -9,4 +9,7 @@
 - **Roofs of the villas:** read by the program (see [hagen.md](hagen.md)), and some 300 of them set by eye where it was unsure.
 - **A guess:** all walls but for the white gables that show; windows; a door for every 8 m of a row on both its long sides; and how many windows a home has. The slope of the steep roofs, 0.85, is a guess too.
 - **The parking deck** at (-5973,5652): some 20 cars in rows, a low wall round it and one way in, from the north, all in the photo of 2025; the walls below, of bare concrete without gates, are a guess.
-- **Not there yet:** solar panels; fences, car parks, playgrounds.
+- **The yards of the south** (`src/yards/far/onnered-south-yards.js`, traced from the photo of 2025): nine car parks between the garages and by the church with as many cars as stand there, the yards of the preschools with their sand, paths and paint, the playgrounds between the rows, the school's green
+  pitch with its lines, and the courts (`HAND` in `pipeline/far_pitches.py`). Which swing or tower stands where on the sand is read off the photo as far as it shows; how each looks is a guess.
+- **The church** at (-5750,6547) has three slopes and a taller eastern hall with five dormers in a row, **the school's hall** at (-5549,5930) a white flat roof beside two dark wings; both were one roof in the survey's outline. Solar panels: the preschool at (-5730,5838) and the courtyard house at (-5447,6660).
+- **Not there yet:** the panels on the rows; most garden fences; the low bushes between the bays at Fiskebäck's harbour halls (-6394,6675).

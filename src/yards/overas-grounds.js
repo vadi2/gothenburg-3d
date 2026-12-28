@@ -3,15 +3,13 @@
 import { playPlaces } from './kalltorp-play.js';
 import { OVER_PATH } from './over-path.js';
 
-const OVER_BAYS = 1.2; // dm above the ground: covers the asphalt and the white lines of parked cars, which stand on it
-
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. They lie on one another, and the later is seen. */
 export const OVERAS_GROUND = [
   // The villa's drive goes all round the house, inside the low wall in the north and west (plot-edges.json); the forecourt alone is gravel on the map too, as that raises the ground, and the steps at the doors would be under it.
   ['gravel', [[1994.4, 640], [1994, 636], [1993, 633.4], [1991.7, 628], [1991.6, 625.6], [1992.2, 622], [1993.9, 618.1], [1995.9, 615], [1997.2, 613.7], [2000.6, 610.8], [2018.5, 598.2], [2021.5, 596.9], [2024.8, 596.2], [2029.4, 596.6],
     [2032, 597.2], [2036, 596.5], [2043, 605.5], [2051.5, 617.7], [2047.5, 621.5], [2041, 621], [2037.5, 625], [2032, 631], [2026, 635.5], [2019, 639.8], [2014, 644], [2008.5, 649], [2005, 652], [2001, 653.5], [1998, 657], [1992.5, 657], [1993, 650]]],
-  // the same again, higher, where the cars stand, but not at the doors, or it hides their steps
-  ['gravel', [[1994.4, 640], [1994, 636], [1993, 633.4], [1991.7, 628], [1991.6, 625.6], [1991.6, 623.4], [1998.6, 623.2], [2000, 624.8], [2004, 631], [2004.4, 637.6], [2013, 638.6], [2019, 636.4], [2022.5, 637.6], [2019, 639.8], [2014, 644], [2008.5, 649], [2005, 652], [2001, 653.5], [1998, 657], [1992.5, 657], [1993, 650]], null, OVER_BAYS],
+  // The same again, higher, where the cars stand: over the asphalt and the white lines under them. Not at the doors, or it hides their steps
+  ['gravel', [[1994.4, 640], [1994, 636], [1993, 633.4], [1991.7, 628], [1991.6, 625.6], [1991.6, 623.4], [1998.6, 623.2], [2000, 624.8], [2004, 631], [2004.4, 637.6], [2013, 638.6], [2019, 636.4], [2022.5, 637.6], [2019, 639.8], [2014, 644], [2008.5, 649], [2005, 652], [2001, 653.5], [1998, 657], [1992.5, 657], [1993, 650]], null, OVER_PATH],
   // The preschool at 1950, 150: gravel from wall to hedge, worn grass, sand and rubber
   ['gravel', [[1943.3, 137.3], [1960.8, 134.7], [1960.4, 131], [1963, 131], [1963.4, 139], [1966.6, 148], [1969, 155.5], [1970.2, 163], [1970.5, 171], [1962, 174], [1955, 173.6], [1950, 172], [1945.6, 172], [1945.8, 167.2], [1947.6, 166.5]]],
   ['dust', [[1946.5, 141], [1951, 139.8], [1955.5, 140.4], [1957, 143.5], [1957.2, 149], [1954.2, 146], [1951.5, 144.6], [1948.6, 147.2]]],
