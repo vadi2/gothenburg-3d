@@ -28,7 +28,7 @@ By shadows: in this photo they run 27 degrees west of north and are 1.17 times a
 ## Guessed
 
 - Every wall: what it is made of, its colour, windows, doors and gates. No open photo from the street was found.
-- The heights of what was put up after the photo: the prison's northern house (11 m, its wing 6.3 m, by their shadows in 2025, whose length for a metre is not known exactly), the hall in the works yard (5 m), a hall at (-173,6426), and the height of a tent hall at (-176,6391).
+- The heights of what was put up after the photo: the prison's northern house (11 m, its wing 6.3 m, by their shadows in 2025, whose length for a metre is not known exactly), the hall in the works yard (5 m), all above the middle of their ground (in `drawn` the prison's are about 2 m lower, for the game stands them on the upper part of the slope), a hall at (-173,6426), and the height of a tent hall at (-176,6391).
 - Which of the bays are taken. The bays themselves are OpenStreetMap's where it has them one by one, else rows are put where the car park has room, and twelve are set by hand after the photo.
 
 ## Not there

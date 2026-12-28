@@ -9,8 +9,8 @@ export const DECKS = [
     rows: [
       [-4228, -1403.4, -4152.5, -1415.2, 29, 99, 38], // along the street
       [-4227.8, -1393.2, -4166.5, -1402.2, 24, 99, 60], // along the edge to the asphalt
-      [-4147.6, -1390.8, -4142.6, -1357, 13, 9, 45], // along the path in the east
+      [-4147.8, -1390.8, -4142.8, -1357, 13, 9, 75], // along the path in the east
       [-4159.7, -1394.3, -4154.9, -1360, 13, 9, 12],
     ] },
 ];
-export const BLOCKS = [[-4184.3, -1393.7, 4, 2.2, 2.5, 99, '#dedcd0']]; // the hut over the stairs
+export const BLOCKS = [[-4182.6, -1394.6, 4, 2.2, 2.5, 99, '#dedcd0']]; // the hut over the stairs

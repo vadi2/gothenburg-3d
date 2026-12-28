@@ -26,7 +26,7 @@ const { LOOKS: NAMED, named } = nameLooks('langeberg', [
     { at: [-775.6, 5816.9, -773.1, 5816, -769.8, 5825.9, -772.3, 5826.7], skin: 'pale', walls: 0.65 }, { at: [-719.4, 5797.7, -716.9, 5796.8, -713.6, 5806.4, -716.1, 5807.2], skin: 'pale', walls: 0.65 },
   ] }],
   [-725.8, 5830, { ...flatHouse(PALE, RIBBED), works: [
-    { at: [-746.9, 5818.8, -738.8, 5816, -734.1, 5830, -742.2, 5832.8], skin: 'white', walls: 0.3, rows: 6, fill: 0.07 }, { at: [-742.3, 5833.4, -738.4, 5844.3, -704.6, 5832.8, -708.5, 5824.7], skin: 'white', walls: 0.3, rows: 8, fill: 0.06 },
+    { at: [-746.9, 5818.8, -738.8, 5816, -734.1, 5830, -742.2, 5832.8], skin: 'white', walls: 0.3, rows: 6, fill: 0.07 }, { at: [-741, 5836.2, -738.2, 5844.2, -704.6, 5832.8, -708.5, 5824.7], skin: 'white', walls: 0.3, rows: 8, fill: 0.06 },
   ] }],
   ...all(flatHouse(PALE, RIBBED), [[-776.7, 5823], [-712.5, 5800.8]]),
   ...all({ style: LAMELLA, walls: [SAND], roof: 'hipped', pitch: 0.16, bend: 1, sheet: '#7f3f36', stack: 0, lights: 0, sober: 1, eaves: 0.4, plain: 1, noPlant: 1 }, [[-875, 5883.9], [-766.5, 5881.6], [-873.5, 5921.6]]),
@@ -56,7 +56,7 @@ const { LOOKS: NAMED, named } = nameLooks('langeberg', [
   // Solar panels in rows on a dark roof, a raised part in the middle and pale sheet over the round corner
   [-797.5, 6616.5, { ...showroom(PALE, EAST), felt: FELT,
     solar: { at: [[-825.5, 6556, -770.5, 6556, 8], [-825.5, 6576, -772, 6576, 8], [-826, 6596, -771, 6596, 8], [-826.5, 6616, -794, 6616, 8], [-779, 6616, -772, 6616, 7.5], [-827, 6625, -785.5, 6625, 5], [-828, 6686.7, -801, 6686.7, 24], [-799, 6686.7, -771, 6686.7, 24]] },
-    tower: [{ ring: [-800.5, -6640, -767.6, -6641, -767.8, -6672, -800.5, -6672], h: 14.3, wall: '#8b9192', cap: '#d9dcda', deck: '#747b7b', gable: '#8b9192', blind: 1, noPlant: 1 }, { ring: [-815.5, -6632, -800.7, -6632, -800.7, -6671, -815.5, -6671], h: 9.6, wall: '#8b9192', cap: '#9ba1a2', deck: '#676d70', gable: '#8b9192', blind: 1, noPlant: 1 }],
+    tower: [{ ring: [-800.5, -6640, -769.4, -6641, -769.4, -6672, -800.5, -6672], h: 14.3, wall: '#8b9192', cap: '#d9dcda', deck: '#747b7b', gable: '#8b9192', blind: 1, noPlant: 1 }, { ring: [-815.5, -6632, -800.7, -6632, -800.7, -6671, -815.5, -6671], h: 9.6, wall: '#8b9192', cap: '#9ba1a2', deck: '#676d70', gable: '#8b9192', blind: 1, noPlant: 1 }],
     works: [{ at: [-770.4, 6673, -767, 6676.2, -757.6, 6687.6, -770.4, 6687.6], skin: 'estrid', walls: 0.5 }, { at: [-770.4, 6687.6, -757.6, 6687.6, -752, 6702.2, -770.4, 6702.2], skin: 'estrid', walls: 0.5 }, { at: [-768.6, 6702.2, -752, 6702.2, -752, 6710, -768.6, 6709.4], skin: 'estrid', walls: 0.5 }] }],
   [-27.1, 6540.2, showroom(WHITE, SOUTH)],
   [-400.5, 6517.8, store(WHITE)],
@@ -70,7 +70,7 @@ const { LOOKS: NAMED, named } = nameLooks('langeberg', [
   ...all(store(DARK), [[-302.2, 6711.3], [-521, 5996.6]]),
   ...all(hall(PALE), [[-613.2, 6546.3], [-951.5, 6582.5]]),
   ...all(hall(GREY), [[-967.9, 6113.4], [-404.6, 6604.1]]),
-  [-919.3, 5747, hall(GREY, { felt: '#50585c' })], // in the works yard under the rock
+  [-919.3, 5747, hall(GREY, { felt: '#50585c', street: 1 })], // in the works yard under the rock
   ...all(hall(BLUE), [[-923.1, 6454.1], [-619.6, 6621.8]]),
 ]);
 /** The kinds that are not in that list. */

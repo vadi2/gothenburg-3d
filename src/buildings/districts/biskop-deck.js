@@ -4,7 +4,7 @@
 import { INDUSTRY } from '../styles.js';
 import { nameLooks, settleHouses } from './settle.js';
 
-/** Metres in the game: the lowest ground round it, from where its height counts. */
+/** Metres in the game: from here its height counts, so that the slab lies at 48.6. The walls go on down to the ground. */
 export const FLOOR = 45.2;
 const CONCRETE = '#9b9c8c', WALL = '#9c998f';
 const { LOOKS, named } = nameLooks('biskopDeck', [
