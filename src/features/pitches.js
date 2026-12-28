@@ -43,6 +43,7 @@ import { KARL_GUSTAV_COURT } from '../yards/karl-gustavsgatan-court.js';
 import { MOSSE_SCHOOL_GROUND } from '../yards/mosse-school-yard.js';
 import { TOLTORP_WEST_GROUND } from '../yards/toltorp-west-play.js';
 import { OLOFSHOJD_GROUND } from '../yards/olofshojd-corner.js';
+import { GRIMMERED_GROUND } from '../yards/grimmered-grounds.js';
 import { GARDEN_GROUND } from '../yards/karralund-gardens.js';
 import { KARRALUND_GROUND } from '../yards/karralund-grounds.js';
 import { FLATS_GROUND } from '../yards/motorway-flats-gardens.js';
@@ -116,6 +117,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 47
   ...MOSSE_SCHOOL_GROUND, ...KARL_GUSTAV_GROUND, ...KARL_GUSTAV_COURT,
   ...TOLTORP_WEST_GROUND, ...OLOFSHOJD_GROUND,
   ...GARDEN_GROUND,
+  ...GRIMMERED_GROUND,
   ...BLACK_ROW_GROUND,
   ...ROW_GROUND, ...PLACE_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND,
   ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...SKALLTORP_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...PLATFORM_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND,
@@ -270,6 +272,7 @@ function* layAll(ctx, pitches, land, material, group, bare) {
     g.computeBoundingSphere();
     const m = new THREE.Mesh(g, material);
     m.name = 'pitches'; m.receiveShadow = true;
+    m.userData.noTile = true; // what lies on what goes by the order in the list: perf.js would cut it into squares, drawn nearest first, and a track came out on top of its own grass
     group.add(m);
     all.push(new THREE.BufferGeometry().setAttribute('position', g.attributes.position));
     yield;

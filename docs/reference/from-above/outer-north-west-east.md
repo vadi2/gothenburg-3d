@@ -482,11 +482,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-6391, -2366) 19 x 15 m: in the game nothing but gravel; in the photo a low building with a red-brown roof south-west of the works entrance.
 - (-6427, -893) 30 x 11 m: in the game missing; in the photo a grey row of offices or workshops with a small annex at its north-east corner.
 
-## T56: its houses and yards, more than fit in docs/found (3)
-- (5891, -3605) 30 x 40 m: in the game the small park is empty lawn; in the photo a playground with sand areas, a gravel path and a row of nine parked cars at its south side.
-- (5651, -3290) 30 x 30 m: in the game there is lawn south of the terraces; in the photo an asphalt play area with a painted track, a sand place and paths.
-- (5971, -2956) 75 x 110 m: in the game the haulage yard is one empty even beige area; in the photo grey gravel with about 60 tank trailers, lorry bodies and containers.
-
 ## T61: its houses and yards, more than fit in docs/found (42)
 - **(-5700, 40)** 120 x 120 m: in the game the lorry stop is asphalt cut off along straight lines, with blotchy gravel north of it and a smear to the east, no lorry anywhere; in the photo asphalt and marked bays all over, with a fuel island for lorries.
 - **(-6265, 1120)** 60 x 110 m: in the game a few pipe stacks on an empty brown plain; in the photo a yard packed with several hundred new cars.
