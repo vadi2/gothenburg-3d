@@ -7,7 +7,7 @@ export const POND = [[-1559.2,-940.6],[-1558.3,-942.2],[-1556.1,-943.2],[-1552.8
 /** The city's survey has its rim as walls: they lie in this box, x0, z0, x1, z1. */
 export const RIM = [-1561, -945, -1500, -911];
 /** Is this in the park round the pond? Its lamps are round globes, also beside the lane. */
-export const byPond = (x, z) => x > -1582 && x < -1484 && z > -955 && z < -895;
+export const byPond = (x, z) => x > -1586 && x < -1484 && z > -961 && z < -895;
 
 const near = POND.slice(35).concat(POND.slice(0, 6)); // where the gravel comes up to the stones, from the south-west to the north
 /** The paths, and how wide they are on the photo. The first two lie as pipeline/keillers_pond.py (MOVED_POINTS) puts them in roads.json. */

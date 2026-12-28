@@ -9,7 +9,7 @@ const AREAS = [
   { name: 'water-banks', COLS: 1024, ROWS: 512, X0: -1200, Z0: -460 },        // the canals, the moat, the harbour front and Mölndalsån in Gårda
   { name: 'water-banks-slottsskogen', COLS: 384, ROWS: 256, X0: -1760, Z0: 2030 }, // the ponds in the park
   { name: 'water-banks-nackros', COLS: 128, ROWS: 128, X0: 770, Z0: 1180 },   // Näckrosdammen by the university
-  { name: 'water-banks-ramberget', COLS: 64, ROWS: 64, X0: -1626, Z0: -1026 },  // the pond in Keillers park
+  { name: 'water-banks-ramberget', COLS: 64, ROWS: 64, X0: -1626, Z0: -1026, NEAR: 120 }, // the pond in Keillers park; the harbour is not far
 ];
 const NEAR = 350, COARSE = 8, LEVELS = 5; // m; cells that share one height of the ground; sizes of the map, down to cells of 48 m
 const LOW = -2, TALL = 62;                         // m; heights from LOW to LOW + TALL fit into the fourth byte
@@ -45,7 +45,7 @@ export function mirrorBanks(ctx, water) {
     if ((wait -= dt) < 0) {
       wait = 0.5;
       let best = AREAS[0], near = NEAR;
-      for (const area of AREAS) { const d = off(area, ctx.camera.position); if (d < near) { near = d; best = area; } }
+      for (const area of AREAS) { const d = off(area, ctx.camera.position); if (d < Math.min(near, area.NEAR ?? NEAR)) { near = d; best = area; } }
       if (!maps.has(best)) fetch(best);
       if (best !== shown && maps.get(best)) {
         shown = best;

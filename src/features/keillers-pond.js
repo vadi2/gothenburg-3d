@@ -1,7 +1,7 @@
 // The pond in Keillers park, below Rambergsskolan (T79): a rim of mossy granite boulders round dark water that lies half a metre lower, a bed of dry reeds, black bins and bushes.
 // Where they stand: the city's aerial photo of 2025; what they look like: photographs by the owner of the game. docs/reference/rambergsskolan.md says what is a guess.
 // The outline and the gravel: src/yards/keillers-pond-ground.js. The water: water.js, lowered by terrain-drape.js (SUNK_BY in core/low-water.js).
-import { hash01 } from '../core/geo.js';
+import { distSqToSegment, hash01, pointInRing } from '../core/geo.js';
 import { createSites, paint } from '../core/landmark-kit.js';
 import { SUNK_BY } from '../core/low-water.js';
 import { POND } from '../yards/keillers-pond-ground.js';
@@ -20,8 +20,9 @@ const LOOK = [
   { long: 0.72, high: 0.27, deep: 0.3, courses: [-0.32, 0.06], moss: 0.3 },
   { long: 0.7, high: 0.27, deep: 0.28, courses: [-0.36, 0.02], moss: 0.75 },
 ];
-const BINS = [[-1565.1, -944.1, 2.3], [-1505.4, -939, 0.4], [-1491, -931.1, 0.4]]; // x, z, which way the slot faces
+const BINS = [[-1565.1, -944.1, 2.3], [-1505.7, -939.2, 0.4], [-1491, -931.1, 0.4]]; // x, z, which way the slot faces
 const LIDS = [[-1513.1, -929.2, 0.45], [-1502.6, -917.2, 0.6]]; // round lids of concrete in the water by the wall
+const RING = POND.flat();
 const GRATE = [-1557.9, -944.2, 0.5];
 const REEDS = { x: -1550.4, z: -928.9, rx: 6.6, rz: 3.7, turn: 0.18, many: 300 };
 // Rhododendrons between the lane and the lawn: from x, to x, z of the two rows; and the red-twigged shrub south-west of the pond.
@@ -103,15 +104,7 @@ function bins(p) {
 }
 
 /** Is a spot inside the pond, at least `off` m from its rim? */
-function inPond(x, z, off) {
-  let odd = false, d = Infinity;
-  POND.forEach(([x1, z1], i) => {
-    const [x0, z0] = POND[(i + POND.length - 1) % POND.length], t = Math.max(0, Math.min(1, ((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2)));
-    d = Math.min(d, Math.hypot(x - x0 - t * (x1 - x0), z - z0 - t * (z1 - z0)));
-    if (z1 > z !== z0 > z && x < ((x0 - x1) * (z - z1)) / (z0 - z1) + x1) odd = !odd;
-  });
-  return odd && d > off;
-}
+const inPond = (x, z, off) => pointInRing(x, z, RING) && POND.every((b, i) => { const a = POND.at(i - 1); return distSqToSegment(x, z, ...a, ...b) > off * off; });
 
 /** Straw of last year, bent every way, with little green in it. */
 function reeds(THREE, y) {

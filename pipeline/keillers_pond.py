@@ -14,9 +14,9 @@ OLD = [-15407, 9360]  # the first corner of the map's pond, dm east and north
 BIRCHES = [(-1543.2, -922.4), (-1546.4, -911.2), (-1534.4, -938.4), (-1522.8, -934.4), (-1516.4, -934), (-1518, -908.4), (-1525.6, -906.4)]  # m, east and south: "any" up to now
 MOVED = [("bench", (-1557.7, -933.8), (-1564.3, -934)), ("waste_basket", (-1558, -942.3), None)]  # out of the stones; None: the model has its own bin
 
-# Points of roads.json, dm east and north: the lane lies 2 m further north, between the wall of the school and the lawn, and the paths go round the stones.
+# Points of roads.json, dm east and north: the lane runs along the wall of the school (3.3 m from it to the middle, wall 565 of the survey), and the paths go round the stones.
 MOVED_POINTS = {
-    (-15993, 9614): (-15993, 9630), (-15798, 9615): (-15798, 9634), (-15783, 9614): (-15783, 9634), (-15166, 9591): (-15166, 9612),
+    (-16039, 9606): (-16039, 9613), (-15993, 9614): (-15993, 9622), (-15798, 9615): (-15798, 9628), (-15783, 9614): (-15783, 9627),
     (-15644, 9466): (-15644, 9476), (-15568, 9446): (-15610, 9465), (-15308, 9426): (-15308, 9428), (-15599, 9414): (-15622, 9426), (-15604, 9320): (-15622, 9320),
 }
 MORE = [-15560, 9459, -15480, 9456, -15410, 9444]  # between the fork and the third of them the path follows the shore
@@ -35,6 +35,13 @@ def main(data):
             w["r"] = [new]
             pack.write_layer(data / "water.json", layer)
             done.append("the outline")
+    layer = json.loads((data / "landuse.json").read_text(encoding="utf-8"))
+    for area in layer["landuse"]:
+        for k, hole in enumerate(area["r"]):
+            if k and OLD in [hole[i:i + 2] for i in range(0, len(hole), 2)]:
+                area["r"][k] = new
+                pack.write_layer(data / "landuse.json", layer)
+                done.append("the hole in the park")
     layer = json.loads((data / "trees.json").read_text(encoding="utf-8"))
     trees, changed = layer["trees"], 0
     for tree in map(dm, BIRCHES):
