@@ -1,4 +1,5 @@
 {
+"slabs": "photo",
 "about": "The gardens of Utby south of the railway, from x 5000 to the city's edge: hedges, drives and patios only, the houses come from the older lists.",
 "boxes": [],
 "drives": [[5000, -2560, 5254, -2536], [5000, -2536, 5262, -2480], [5000, -2480, 5276, -2420], [5000, -2420, 5290, -2372], [5000, -2372, 5310, -2340], [5000, -2340, 5330, -1870]],
