@@ -15,11 +15,11 @@ const west = frame(...CENTRE, 1, 0), east = frame(...at(-2.5, 1.2), 0.804, -0.59
 const vent = (x, z, r = 0.75) => west.piece(x - r, x + r, z - r, z + r, 'white', 1.3, { rise: 0.35, hip: 0.5 });
 /** Two rows of eight fans at the end of a wing, from [x, z] south-east. */
 const fans = (x, z) => { const row = frame(...at(x, z), 0.643, 0.766); return [0, 2.7].flatMap((v) => [row.piece(-0.7, 8.8, -v - 0.75, -v + 0.75, 'steel', 0.8), ...Array.from({ length: 8 }, (_, i) => row.piece(i * 1.16 - 0.38, i * 1.16 + 0.38, -v - 0.38, -v + 0.38, 'white', 1.05))]); };
-const glassRoof = (f, a, b, c, d) => [f.piece(a, b, c, d, 'deepGlass', 0.35), f.piece(a, b, c + (d - c) * 0.36, c + (d - c) * 0.66, 'slate', 0.75), ...[c, d].map((v) => f.piece(a, b, v - 0.3, v + 0.3, 'white', 0.8)),
+const glassRoof = (f, a, b, c, d) => [f.piece(a + 0.06, b - 0.06, c, d, 'deepGlass', 0.35), f.piece(a + 0.03, b - 0.03, c + (d - c) * 0.36, c + (d - c) * 0.66, 'slate', 0.75), ...[c, d].map((v) => f.piece(a, b, v - 0.3, v + 0.3, 'white', 0.8)),
   ...Array.from({ length: Math.floor((b - a) / 2.4) }, (_, i) => f.piece(a + 2.4 * i, a + 2.4 * i + 0.12, c, d, 'zinc', 0.45))];
 const BIOTECH = [
   ...glassRoof(west, -40.5, -8.5, 4, 13), ...glassRoof(east, 1.5, 14.9, 0.3, 12.2),
-  corners('slate', 1.6, at(-13.2, -9.7), at(-8.5, -11.9), at(5.5, 21.5), at(-1.5, 23.5)), // the spine
+  corners('slate', 1.6, at(-12.8, -9.5), at(-8.5, -11.9), at(5.5, 21.5), at(-1.5, 23.5)), // the spine
   west.piece(-6.2, -3.2, 6.8, 10, 'white', 2.6),
   ...[[-27, -1], [-21.3, -1], [-26.2, 17.8], [-20.6, 17.8], [8.3, -19.3], [1.9, -14.5], [27.6, -5.3], [17.2, 3.2]].map(([x, z]) => vent(x + 1, z + 1)), ...[[0, -12.8], [3.4, -8.7], [14.4, -24.3]].map(([x, z]) => vent(x + 1, z + 1, 0.5)),
   ...fans(16.8, -24.9), ...fans(29.5, -7),
@@ -30,10 +30,10 @@ const wing = frame(-324.8, 2787, 0.794, 0.608);
 const north = (a, b, skin, walls, more) => wing.piece(a, b, -47.2, -33, skin, walls, { rise: 0.9, ridge: 0.47, ...more });
 const hoods = (u) => [-43, -36.6].map((v) => wing.piece(u - 1, u + 1, v - 1, v + 1, 'slate', 6));
 const SIX = [
-  wing.piece(-78.5, 49.6, -49.8, -32.9, ['verdigris', 'copperPale'], 0, { rise: 1.6, ridge: 0.56 }),
+  wing.piece(-76.7, 48, -49.8, -32.9, ['verdigris', 'copperPale'], 0, { rise: 1.6, ridge: 0.56 }),
   wing.piece(-75, -63.8, -45, -32.7, 'copperPale', 3.6, { rise: 0.6 }), north(-57, -34, 'stone', 4), wing.piece(38.5, 49.6, -45, -34.8, 'copperPale', 3.6, { rise: 0.6 }), north(8, 31, 'stone', 4),
   wing.piece(-19.3, -7.6, -44.3, -25, 'stone', 4.4),
-  wing.piece(-74.5, -61.8, -30.5, -1, 'stone', 0.9, { rise: 0.6 }), wing.piece(33.6, 47.8, -28, -0.5, 'stone', 0.9, { rise: 0.6 }),
+  wing.piece(-74.5, -61.8, -30.5, -1, 'stone', 0.9, { rise: 0.6 }), wing.piece(33.6, 46.5, -28, -0.9, 'stone', 0.9, { rise: 0.6 }),
   ...hoods(-37.4), ...hoods(11.4),
 ];
 

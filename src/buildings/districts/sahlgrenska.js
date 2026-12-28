@@ -22,7 +22,7 @@ const beam = (u, long, v, wide) => slab(u, u + long, v, v + wide, 59.2, STEEL, S
 const machine = (u, v, long, wide, up, col = '#8b9092') => slab(u, u + long, v, v + wide, 56 + up, col, col, ON_SLAB);
 const across = Array.from({ length: 29 }, (_, i) => 0.3 + 4.9 * i).map((u) => [u, u > 55 && u < 87]);
 const machines = [
-  ...[[0.3, 55.7], [87, 53.5]].flatMap(([u, long]) => [0.1, 1.9, 9.1, 10.3].map((v) => beam(u, long, v, BEAM))), beam(56, 31, 9.1, BEAM), beam(0.3, 140.2, 11.3, BEAM - 0.05),
+  ...[[0.3, 55.7], [87, 53.5]].flatMap(([u, long]) => [0.1, 1.9, 9.1, 10.3].map((v) => beam(u, long, v, BEAM))), beam(56, 31, 9.1, BEAM), beam(0.3, 140.2, 11.26, BEAM),
   ...across.map(([u, lift]) => (lift ? beam(u, BEAM, 8.6, 3.35) : beam(u, BEAM, 0.1, 11.85))),
   ...across.filter(([, lift], i) => !lift && i % 2 === 0).flatMap(([u]) => [0.1, 11.2].map((v) => slab(u, u + BEAM, v, v + BEAM, 59.1, STEEL, STEEL, ON_SLAB))),
   ...[[5, 2.8, 4, 3, 1.8], [12, 3, 6, 4.5, 2.2, '#77797a'], [19.5, 2.6, 5, 5.6, 2.4], [27, 3, 4, 2.5, 1.6, '#9da1a2'], [33, 4, 7, 3.6, 2.2], [42.5, 3, 5, 5, 2, '#77797a'], [50, 3.2, 3.5, 3.5, 2.2],
