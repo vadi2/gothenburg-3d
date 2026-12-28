@@ -9,7 +9,7 @@ const OUT = { trim: 0.02, frame: 0.04, pane: 0.055, bar: 0.07 }; // m off the bo
 /**
  * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres; up0, up1, upm: how far it rises above the eaves at its ends and in the middle. The look says with `casements`:
  * { frame: colour of the sashes, trim: of the wood round them, or that of the wall, door: colour, leaves: 1 or 2, every: metres from pair to pair, pair: half the way between the two, 0 for single windows,
- *   w, h: size, with w: 0 no windows, sill: metres over the floor, knee: metres of wall above the storeys for the low windows, lift: metres from the ground to the lowest floor, foot: colour of the wall below it, at most 0.8 m of it, boards: [m of the foot that show above the ground, m above the foot of the wall up to which boards hide the rest],
+ *   w, h: size, with w: 0 no windows, sill: metres over the floor, knee: metres of wall above the storeys for the low windows, lift: metres from the ground to the lowest floor, foot: colour of the wall below it, at most 0.8 m of it, boards: [m of the foot that show above the ground, m above the foot of the wall up to which boards hide the rest], doors then stand on the ground,
  *   cross: one bar across, at this part of the height, instead of two, 0: none, attic: [w, h] of the only window on a wall under a gable, in the middle and above the eaves, canopy: colour of the roof of a porch, with steps up to the door }.
  * `deep`: metres that a porch stands out; `solid` gets the outline [x, z, ...] of each with steps.
  */
@@ -60,11 +60,11 @@ export function dressCasements(t, { frame, trim, door: leaf = '#5a2023', leaves 
   if (w && gable && !attic && upm > 2.3) for (const s of L > 7 ? [-0.8, 0.8] : [0]) casement(L / 2 + s, eaves + (knee ? 0.1 : 0.3), 0.8, 1.1, 1);
 
   for (const at of doors) {
-    const wide = DOOR[leaves], a = at - wide / 2, b = at + wide / 2, y = lift;
-    paint(trim ?? wall); flat(a - TRIM, b + TRIM, y, y + HIGH + TRIM, OUT.trim);
-    paint(leaf); flat(a, b, y + 0.02, y + HIGH, OUT.frame);
-    paint('#22292b'); for (const m of leaves > 1 ? [-1, 1] : [0]) flat(at + m * 0.32 - 0.17, at + m * 0.32 + 0.17, y + 1.3, y + 1.85, OUT.pane);
-    if (leaves > 1) paint(frame), flat(at - 0.02, at + 0.02, y + 0.02, y + HIGH, OUT.pane);
+    const wide = DOOR[leaves], a = at - wide / 2, b = at + wide / 2, y = boards ? ground(Math.min(1, Math.max(0, at / L))) + 0.05 : lift, top = boards ? Math.min(y + HIGH, eaves - TRIM - 0.05) : y + HIGH; // boards down to the ground: the door too, and no higher than the wall
+    paint(trim ?? wall); flat(a - TRIM, b + TRIM, y, top + TRIM, OUT.trim);
+    paint(leaf); flat(a, b, y + 0.02, top, OUT.frame);
+    paint('#22292b'); for (const m of leaves > 1 ? [-1, 1] : [0]) flat(at + m * 0.32 - 0.17, at + m * 0.32 + 0.17, top - 0.8, top - 0.25, OUT.pane);
+    if (leaves > 1) paint(frame), flat(at - 0.02, at + 0.02, y + 0.02, top, OUT.pane);
     if (canopy) porch(at, y);
   }
 

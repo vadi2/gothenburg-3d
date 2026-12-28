@@ -46,7 +46,7 @@ Compared with the photo of 2025 on 27 December. Looks: `src/buildings/districts/
 ## Not known
 
 - What the report's picture of a yard also shows and the game does not draw: white doors with a pane beside them, a white panel under each window of the stairwells.
-- The front doors of the rows and the doors of the sheds: how they look and on which side of the shed they are is a guess.
+- The front doors of the rows and the doors of the sheds: how they look is a guess, and also that a shed has one on each long side.
 - Which row has which colour: the photo in the report shows the mix, not every house. The colours of the sheds are a guess.
 - The walls of the seven flat rows, the nurseries and the slab: no photo from the street.
 - Not drawn: the green keys of the court for basketball, the fenced patios before the ground floors.
