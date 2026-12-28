@@ -22,7 +22,7 @@ export default {
     ctx.parking?.push(function* (cars, pick) {
       if (!ctx.buildings) return; // ?only=
       const list = ctx.buildings.data;
-      const left = new Set(CARS), random = rng(48);
+      const left = new Set(CARS), random = rng(48), own = rng(53);
       for (let i = 0; i < list.length; i++) {
         if (i % 2000 === 1999) yield;
         const b = list[i];
@@ -34,10 +34,11 @@ export default {
           let low = Infinity;
           for (let k = 0; k < ring.length; k += 2) low = Math.min(low, ctx.heightAt(ring[k], ring[k + 1]));
           const y = Math.max(low, b.floor ?? -Infinity) + (row.rise ?? 0) + b.h / 10 - PARAPET - LIFT + CLEAR, along = Math.atan2(row.way[0], -row.way[1]);
+          const dice = row.rise ? own : random; // the cars on the other roofs stay as they were
           for (const [x, north] of row.cars) {
-            let car = pick(random);
-            for (let t = 0; t < 20 && (car.type.length > LONG || car.type.width > WIDE); t++) car = pick(random);
-            cars.push({ x, z: -north, y, rot: along + (random() < 0.7 ? 0 : Math.PI) + (random() - 0.5) * 0.04, pitch: 0, roll: 0, type: car.type, paint: car.paint, looks: random(), lot: true, onRoof: true });
+            let car = pick(dice);
+            for (let t = 0; t < 20 && (car.type.length > LONG || car.type.width > WIDE); t++) car = pick(dice);
+            cars.push({ x, z: -north, y, rot: along + (dice() < 0.7 ? 0 : Math.PI) + (dice() - 0.5) * 0.04, pitch: 0, roll: 0, type: car.type, paint: car.paint, looks: dice(), lot: true, onRoof: true });
           }
         }
       }
