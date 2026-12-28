@@ -4,7 +4,7 @@ import { distSqToSegment, flatToXZArray, pointInRing, ringBounds, rng, triangula
 import { onGrid } from '../core/height-field.js';
 import { Grid } from '../core/spatial.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
-import { heap, heapRing } from '../yards/heaps.js';
+import { heap, heapRing, scrap } from '../yards/heaps.js';
 import { BEDS, BLOCKS as EAST_BLOCKS, COURTS as EAST_COURTS, DECK, PLAY as EAST_PLAY, RINGS, ROWS, YARDS as EAST_YARDS } from '../yards/far-yards-plan.js';
 import { BLOCKS as SOUTH_BLOCKS, COURTS as SOUTH_COURTS, ROWS as SOUTH_ROWS, YARDS as SOUTH_YARDS } from '../yards/far-yards-south.js';
 import { FLATS_DECKS, FLATS_PLAY, FLATS_ROWS } from '../yards/far-yards-flats.js';
@@ -42,6 +42,7 @@ import { GAMLESTADEN_LINES, GAMLESTADEN_RINGS } from '../yards/gamlestaden-north
 import { slim } from '../yards/slim.js';
 
 const LIFT = YARD, COURT = 0.2;  // m above `terrain.drawnAt`, and the lawn is drawn 0.1 m below that: below the streets there, and on top of the yards
+const UNDER_TRACKS = 0.04;       // m, likewise: lower than the bed of a track (LIFT in beyond-rails.js)
 const PATH = -0.03;              // m, likewise, for paving straight on the grass, as a path to a door
 const FOOT = 0.3;                // m: how deep the sides of paving go
 const TOUCH = 0.1;               // m between two pieces of paving that are one
@@ -248,6 +249,7 @@ function draw(ctx, low, boards, gravel, courts, cemeteries, park) {
   lay('far-yards-asphalt', [...[...YARDS.map((rings) => rings.map(flat)), ...paths(0)].map((rings) => [rings, [0, 0, 0]]), ...STRIPS.map((rings) => [rings.map(flat), [0, 0, 0], 0, COURT - LIFT])], LIFT, Object.assign(streetMaterial(THREE), over), 'lane');
   const mown = (sand) => park.ground.filter(([surface]) => (surface === 'bunker') === sand).map(([surface, ...rings]) => [rings, new THREE.Color(MOWN[surface]).toArray(), courtPhoto(MOWN[surface])]);
   lay('far-yards-courts', [...COURTS.map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), ...mown(true)], COURT, courts[0], 'color');
+  lay('far-yards-ballast', far('BALLAST').map(([colour, ...rings]) => [rings.map(flat), new THREE.Color(colour).toArray(), courtPhoto(colour)]), UNDER_TRACKS, courts[0], 'color');
   lay('far-yards-paving', PAVED.map(([colour, ...rings], i) => [rings.map(flat), new THREE.Color(colour).toArray(), 0, low[i] ? PATH - COURT : 0]), COURT, ctx.materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true, ...over }), 'granite-slabs'), 'color', true);
   const stone = new THREE.Color('#8c796d').toArray(), worn = (x, z) => stone.map((c) => c * (1 + 0.09 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 2) + 0.07 * Math.sin(z * 0.17 + x * 0.05))); // driven paler here and there
   lay('far-yards-gravel', [...[...GRAVEL.map((rings) => rings.map(flat)), ...paths(1), ...park.paths].map((rings) => [rings, worn]), [[flat(SITE[1])], new THREE.Color(SITE[0]).toArray()]], COURT, gravel, 'color');
@@ -340,6 +342,10 @@ export function standing(ctx, material) {
   for (const one of far('HEAPS')) {
     if (one[7] === undefined) ctx.addCollider(heapRing(one), 'landmark');
     for (const [shape, colour] of heap(THREE, one)) parts.push([shape.translate(0, high(one[0], one[1]) + LIFT, 0), colour]);
+  }
+  for (const one of far('SCRAP')) {
+    ctx.addCollider(heapRing(one), 'landmark');
+    for (const [shape, colour] of scrap(THREE, one)) parts.push([shape.translate(0, high(one[0], one[1]) + LIFT, 0), colour]);
   }
   for (const [x, z, long, wide, tall, turn] of far('TIMBER')) { // packs beside and on each other, planks along the longer side; behind their joints, and far away instead of them, one plain box
     const a = (turn * Math.PI) / 180, y = high(x, z) + LIFT, l = Math.max(long, wide), w = Math.min(long, wide), n = Math.max(1, Math.round(w / PACK[0])), levels = Math.max(1, Math.round(tall / PACK[1])), rot = long >= wide ? a + Math.PI / 2 : a;
