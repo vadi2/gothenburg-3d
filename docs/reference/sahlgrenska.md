@@ -26,8 +26,8 @@ city's base map (Baskarta, CC0); a **guess** is marked. Looks: `src/buildings/di
   The wing at -531,2564: a gable to Per Dubbsgatan, five wide dormers on that side and one in the western end, five copper vents on the ridge. **Guess:** the windows in the dormers, the height of the vents.
 - **Roofs in steps** (photo of 2025; each measured in its own directions, the lean of the roof taken out by comparing with the map's outline). The northern wing of the central complex, -320,2753: copper with its ridge along the street, on it five blocks,
   pale stone and pale green in turn, 11 to 23 m long. The ward slab: machines under a frame of steel beams along the whole roof, one across every 4.9 m, and two pale lift houses. The Biotech Center, -648,2363: four dark wings with white edges, a spine
-  across, a glass roof with a dark strip along its middle on either side of it, eleven round exhausts and two rows of eight fans at each end in the north-east (`hospital-roofs.js`). -197,2719: flat and grey, a green machine room with two slots in it.
-  **Guess:** heights over the roof (3.6 to 4.4 m for the blocks, from shadows; 3 m for the frame), where each machine stands.
+  across, a glass roof with a dark strip along its middle on either side of it, eleven exhausts and two rows of eight fans at each end in the north-east (`hospital-roofs.js`). -197,2719: flat and grey, a green machine room with two slots in it.
+  **Guess:** heights over the roof (3.6 to 4.4 m for the blocks, from shadows; 3 m for the frame, how thick its beams are), where each machine stands.
 - **The four old houses by the hospital's helipad** in the photo of 2025 are gone since: see [sahlgrenska-life.md](sahlgrenska-life.md).
 - **The two angled houses at -609,2405 and -569,2446**, cut in `pipeline/blocks/guldhedens_terraces.py`: eaves of the base map, 63.7 and 60.7 m above the sea, and 57.7 and 57.6 m in their south-western parts, 26 and 21 m
   long, where the photo shows the fold across the roof. In the photo that step is a steep strip of sheet; in the game it is a wall. Salmon walls: the strips of wall seen from above at the south-western ends. **Guess:** the height of the

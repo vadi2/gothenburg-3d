@@ -44,20 +44,20 @@ const court = (() => {
   const steps = (n, a, b) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
   return [
     across(left, right, from, to, 'deepGlass', eaves, { rise }),
-    ...steps(16, from, to - 0.1).map((v, i) => across(left, right, v, v + (i % 15 ? 0.1 : 0.4), 'white', eaves + 0.06, { rise })),
+    ...steps(16, from, to - 0.1).map((v, i) => across(left, right, v - (i ? 0 : 0.3), v + (i % 15 ? 0.1 : 0.4), 'white', eaves + 0.06, { rise })),
     ...steps(11, left, right - 0.08).map((u) => across(u, u + 0.08, from, to, 'white', eaves + 0.06 + rise * (1 - Math.abs(u - mid) / (mid - left)))),
     across(left - 0.3, left + 0.1, from, to, 'white', eaves + 0.15), across(right - 0.1, right + 0.3, from, to, 'white', eaves + 0.15), across(mid - 0.2, mid + 0.2, from, to, 'white', eaves + rise + 0.15),
   ];
 })();
-// The machines that cool it: three bays between white rims, eight banks of ten round fans, the middle one half empty.
+// The machines that cool it: three bays between white rims, eight banks of ten fans, the middle one half empty.
 const cooling = frame(-391.5, 2284.5, 0.718, 0.696);
-/** A dark hole, nearly round: a square and the same one turned by 45 degrees. */
-const round = (u, v) => [cooling.piece(u - 0.33, u + 0.33, v - 0.33, v + 0.33, 'dark', 1.66), { at: [[u - 0.46, v], [u, v - 0.46], [u + 0.46, v], [u, v + 0.46]].flatMap(([a, b]) => cooling.piece(a, a, b, b).at.slice(0, 2)), skin: 'dark', walls: 1.67 }];
-const bank = (u, v) => [cooling.piece(u - 2.8, u + 2.8, v - 1.15, v + 1.15, 'light', 1.6), ...[-2, -1, 0, 1, 2].flatMap((i) => [-0.55, 0.55].flatMap((k) => round(u + i * 1.08, v + k)))];
+/** A dark hole: seen from the air a square on its corner looks round enough. */
+const hole = (u, v) => ({ at: [[u - 0.47, v], [u, v - 0.47], [u + 0.47, v], [u, v + 0.47]].flatMap(([a, b]) => cooling.piece(a, a, b, b).at.slice(0, 2)), skin: 'dark', walls: 1.66 });
+const bank = (u, v) => [cooling.piece(u - 2.8, u + 2.8, v - 1.15, v + 1.15, 'light', 1.6), ...[-2, -1, 0, 1, 2].flatMap((i) => [-0.55, 0.55].map((k) => hole(u + i * 1.08, v + k)))];
 
-const low = labs(0, 0), HIP = { rise: 0.7, hip: 0 };
-const LINK = [low.piece(25, 71.7, 90, 107, 'link', 1, HIP), low.piece(44.6, 59, 103.5, 120.3, 'link', 1.15, HIP), low.piece(35.5, 51.5, 102.6, 103.2, 'steel', 1.7)];
-const LINK_SOUTH = [low.piece(89.6, 188, 90, 107, 'link', 1, HIP), ...[[116.5, 127.3], [141.4, 150.4], [165.3, 176]].map(([a, b]) => low.piece(a, b, 104, a === 141.4 ? 113 : 116.3, 'link', 1.1, HIP))];
+const low = labs(0, 0), LOW = { rise: 0.7 };
+const LINK = [low.piece(25, 71.7, 90, 107, 'link', 1, LOW), low.piece(44.6, 59, 103.5, 120.3, 'link', 1.15, LOW), low.piece(35.5, 51.5, 102.6, 103.2, 'steel', 1.7)];
+const LINK_SOUTH = [low.piece(89.6, 188, 90, 107, 'link', 1, LOW), ...[[116.5, 127.3], [141.4, 150.4], [165.3, 176]].map(([a, b]) => low.piece(a, b, 104, a === 141.4 ? 113 : 116.3, 'link', 1.1, LOW))];
 
 export const LOOKS = {
   // Microbiology: yellow brick under dark felt, a lift house in copper where the wings meet and a long pale lantern north of it, a terrace and a low copper roof on a white house below it.
@@ -85,7 +85,7 @@ export const LOOKS = {
   mbLab: later('#d6cfbf', 60, '#e3e4e0', '#b7bdbd'),
   mbOffice: render('#7b6a5b', '#6b5a50', '#4b423c'),
   mbCooling: later('#56666e', 80, '#857b70', '#cbd5d8', { blind: 1, gable: '#56666e', noPlant: 1,
-    works: [...[-10.2, -1.7, 7].flatMap((u) => [-5.8, -1.2, 3.4].filter((v) => u !== -1.7 || v !== -1.2).flatMap((v) => bank(u, v))), ...[-6.1, 2.8].map((u) => cooling.piece(u - 0.25, u + 0.25, -7.8, 5.4, 'light', 1))] }),
+    works: [...[-10.2, -1.7, 6.6].flatMap((u) => [-5.8, -1.2, 3.4].filter((v) => u !== -1.7 || v !== -1.2).flatMap((v) => bank(u, v))), ...[-6.1, 2.8].map((u) => cooling.piece(u - 0.25, u + 0.25, -7.8, 5.4, 'light', 1))] }),
   // The laboratories of the 1970s in yellow brick: solar panels on nearly every roof (photo of 2025).
   // The low wing from one of them to the next: pale sheet with a slight ridge, one step lower along its northern side, and a square hall with a lean ridge to the south.
   mbLink: brick('#b99f74', '#b9bcb1', '#c3c6bf', { noPlant: 1, works: LINK }),

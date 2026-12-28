@@ -15,14 +15,16 @@ const ridged = (more) => ({ roof: 'hipped', wings: 1, eaves: 0.35, ...more });
 const at = (u, v) => [-394.1 + u * 0.794 - v * 0.608, -2738.9 - u * 0.608 - v * 0.794];
 const slab = (u0, u1, v0, v1, h, wall, cap, more) => ({ ring: [at(u0, v0), at(u0, v1), at(u1, v1), at(u1, v0)].flat(), h, wall, brick: 1, cap, deck: cap, ...more });
 const PALE = '#b8a98c', GRAVEL = '#6f6d67';
-const LIFTS = ['#c3d3c8', '#c9d8cd', { from: 56.7, brick: 0, blind: 1 }]; // two pale lift houses on it
-// Over its whole roof lies a frame of steel beams 3 m up, with machines below. Three beams along the south, two along the north, one across every 4.9 m.
-const beam = (u0, u1, v0, v1) => slab(u0, u1, v0, v1, 59.2, '#8d8c86', '#9b9a94', { from: 59.6, brick: 0, blind: 1 });
-const machine = (u, v, long, wide, up, col = '#8b9092') => slab(u, u + long, v, v + wide, 56 + up, col, col, { from: 56.7, brick: 0, blind: 1 });
+const ON_SLAB = { from: 56, brick: 0, blind: 1, noPlant: 1 }, LIFTS = ['#c3d3c8', '#c9d8cd', ON_SLAB]; // two pale lift houses on it
+// Over its whole roof lies a frame of steel beams 3 m up, with machines below: three along the south, two along the north, one across every 4.9 m, posts under every second.
+const STEEL = '#73726c', BEAM = 0.72; // block() draws nothing narrower
+const beam = (u, long, v, wide) => slab(u, u + long, v, v + wide, 59.2, STEEL, STEEL, { ...ON_SLAB, from: 59.4 });
+const machine = (u, v, long, wide, up, col = '#8b9092') => slab(u, u + long, v, v + wide, 56 + up, col, col, ON_SLAB);
+const across = Array.from({ length: 29 }, (_, i) => 0.3 + 4.9 * i).map((u) => [u, u > 55 && u < 87]);
 const machines = [
-  ...[[0.3, 56], [87, 140.5]].flatMap(([a, b]) => [beam(a, b, 0.2, 0.5), beam(a, b, 2, 2.3), beam(a, b, 9.4, 9.7), beam(a, b, 10.6, 10.9), beam(a, b, 11.6, 11.9)]), beam(56, 87, 9.4, 9.7), beam(56, 87, 11.6, 11.9),
-  ...Array.from({ length: 29 }, (_, i) => 0.3 + 4.9 * i).map((u) => (u > 55 && u < 87 ? beam(u, u + 0.3, 8.6, 11.9) : beam(u, u + 0.3, 0.2, 11.9))),
-  ...Array.from({ length: 15 }, (_, i) => 0.3 + 9.8 * i).filter((u) => u < 55 || u > 87).flatMap((u) => [0.2, 11.6].map((v) => slab(u, u + 0.3, v, v + 0.3, 58.9, '#8d8c86', '#8d8c86', { from: 56.7, brick: 0, blind: 1 }))), // posts
+  ...[[0.3, 55.7], [87, 53.5]].flatMap(([u, long]) => [0.1, 1.9, 9.1, 10.3].map((v) => beam(u, long, v, BEAM))), beam(56, 31, 9.1, BEAM), beam(0.3, 140.2, 11.3, BEAM - 0.05),
+  ...across.map(([u, lift]) => (lift ? beam(u, BEAM, 8.6, 3.35) : beam(u, BEAM, 0.1, 11.85))),
+  ...across.filter(([, lift], i) => !lift && i % 2 === 0).flatMap(([u]) => [0.1, 11.2].map((v) => slab(u, u + BEAM, v, v + BEAM, 59.1, STEEL, STEEL, ON_SLAB))),
   ...[[5, 2.8, 4, 3, 1.8], [12, 3, 6, 4.5, 2.2, '#77797a'], [19.5, 2.6, 5, 5.6, 2.4], [27, 3, 4, 2.5, 1.6, '#9da1a2'], [33, 4, 7, 3.6, 2.2], [42.5, 3, 5, 5, 2, '#77797a'], [50, 3.2, 3.5, 3.5, 2.2],
     [89, 3, 6, 4, 2.2], [97, 3.6, 4, 3, 1.6, '#9da1a2'], [104, 2.8, 7, 5.4, 2.3, '#77797a'], [113, 3, 5, 4, 2], [120, 3.4, 7, 4.6, 2.4], [129, 3, 4, 5, 1.8, '#77797a'], [135, 3.4, 3.6, 3, 1.6]].map((m) => machine(...m)),
 ];
