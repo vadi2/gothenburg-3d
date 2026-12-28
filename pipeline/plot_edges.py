@@ -157,7 +157,7 @@ STRIP = 600  # m, of it at once
 # aerial photo of 2025, and nearly all of them were measured at their top, 1.6 to 1.9 m over the ground; those that were not get TALL_WALL.
 TALL_WALLS, TALL_WALL, TALL_FROM = shapely.box(-5000, -6645, -4775, -6400) - shapely.box(-5000, -6645, -4945, -6588), 1.7, (1.4, 2.0)
 TYNNERED_ROWS = shapely.box(-4332, -6400, -4190, -6290)  # m east and north: four rows of small homes that the map calls flats
-PASSING = shapely.MultiPoint([(-4375, -5917), (-4214, -6095), (-4187, -6160), (-4345, -6145)]).buffer(12)  # fences of a pitch, a car park, flats and a preschool that come near a home
+PASSING = shapely.MultiPoint([(-4375, -5917), (-4214, -6095), (-4187, -6160), (-4345, -6145), (-4958, -6595)]).buffer(12)  # fences of two pitches, a car park, flats and a preschool that come near a home
 BY_FLATS = 12  # m
 TYNNERED_BAYS = shapely.MultiLineString([  # m east and north: rows of bays drawn by src/yards/far-yards-tynnered.js and far-yards-south.js, a little nearer to a fence or a wall than the real ones
     [(-4216, -6354), (-4208, -6367)], [(-4137.8, -6255.5), (-4125, -6278.5)], [(-4340.5, -6722), (-4336.5, -6733)], [(-4094, -5178), (-4087.3, -5197)],

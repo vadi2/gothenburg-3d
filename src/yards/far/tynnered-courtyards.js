@@ -7,7 +7,7 @@ import { bench, boards, round, table } from '../yard-things.js';
 
 const SAND = '#c9b08c', SLAB = '#8f8d88', PINK = '#a28c85', GRIT = '#a08c84', WOOD = '#a88a63', FRAME = '#6b5138', BRICK = '#4b4038', BIN = '#5f7f8c', LID = '#33383a';
 /** Shrubs without leaves, and evergreen ones. */
-const BARE = ['#6b5547', '#7a5f4e', '#5c5040'], GREEN = ['#4f5a34', '#5d683c', '#46502f'];
+const BARE = ['#6a6444', '#5f5c3c', '#746a4b'], GREEN = ['#4f5a34', '#5d683c', '#46502f'];
 const R = 3.9; // m: the round sand
 
 /** Points on a circle round x, z, from one angle to the other: 0 is east, 90 south. */
