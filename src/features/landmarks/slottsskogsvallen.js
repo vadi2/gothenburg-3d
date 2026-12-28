@@ -5,13 +5,13 @@
 import { paint } from '../../core/landmark-kit.js';
 import { edges, wall } from './facade.js';
 import { onWall } from './on-wall.js';
+import { along, frame } from './slottsskogsvallen-rows.js';
+import { TERRACES } from './slottsskogsvallen-terraces.js';
 
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0], DOWN = [0, -1, 0];
 const CREAM = paint('#d3c4a6', 'wood'), WHITE = flat('#e6e3d8'), FELT = paint('#59646e', 'roofing'), EDGE = flat('#d8d9d4'), CONCRETE = paint('#a19f98', 'step'), DARK_CONCRETE = paint('#77766f', 'step');
-const BENCH = flat('#a39c8d'), OLD_BENCH = flat('#7b6f60'), SEAT = flat('#5c6b7b'), TREAD = flat('#6f6b64'), SHADE = flat('#4b4843'), RAIL = flat('#8d9294'), BLACK = flat('#2b2d2e'), PANE = paint('#37434b', 'pane'), CAPITAL = flat('#a5bfbd'), BRASS = flat('#8d7747');
+const BENCH = flat('#a39c8d'), OLD_BENCH = flat('#7b6f60'), SEAT = flat('#5c6b7b'), TREAD = flat('#6f6b64'), RAIL = flat('#8d9294'), BLACK = flat('#2b2d2e'), PANE = paint('#37434b', 'pane'), CAPITAL = flat('#a5bfbd'), BRASS = flat('#8d7747');
 
-/** World metres, x east and z south, in the frame of the house at `o`; heights below are metres above the sea, and `y` turns them into its own. */
-const frame = (o, foot) => ({ origin: o, foot, local: (ring) => ring.map(([x, z]) => [x - o[0], z - o[1]]), y: (sea) => sea - foot });
 const centre = (ring) => [0, 1].map((k) => ring.reduce((s, v) => s + v[k], 0) / ring.length);
 const scaled = (ring, [cx, cz], k) => ring.map(([x, z]) => [cx + (x - cx) * k, cz + (z - cz) * k]);
 
@@ -23,62 +23,6 @@ function even(pts, n) {
     const d = (run.at(-1) * k) / n, i = Math.max(1, run.findIndex((r) => r >= d - 1e-6)), t = (d - run[i - 1]) / (run[i] - run[i - 1]);
     return [0, 1].map((q) => pts[i - 1][q] + (pts[i][q] - pts[i - 1][q]) * t);
   });
-}
-
-/**
- * What runs along a bent stand. `a` and `b`: the same number of points along two of its lines; a place is (i, d): i along them, a part of a step or whole, d metres from `a` towards `b` and beyond.
- * Everything is drawn from step i0 to i1.
- */
-function along(f, a, b) {
-  const at = (i, d) => {
-    const k = Math.max(0, Math.min(Math.floor(i), a.length - 2)), t = i - k, mix = (l) => [0, 1].map((q) => l[k][q] + (l[k + 1][q] - l[k][q]) * t), p = mix(a), q = mix(b);
-    const l = Math.hypot(q[0] - p[0], q[1] - p[1]);
-    return [p[0] + ((q[0] - p[0]) * d) / l, p[1] + ((q[1] - p[1]) * d) / l];
-  };
-  const P = (i, d, y) => { const [x, z] = at(i, d); return [x, y, z]; };
-  const wide = (i) => { const k = Math.round(i); return Math.hypot(a[k][0] - b[k][0], a[k][1] - b[k][1]); };
-  const out = (i) => { const [x0, z0] = at(i, 0), [x1, z1] = at(i, 1); return [x1 - x0, 0, z1 - z0]; };
-  /** The strip between (d0, y0) and (d1, y1), seen from above (1), from `b` (0) or from `a` (-1); a number may be a function of i. */
-  const strip = (hex, d0, y0, d1, y1, side, i0, i1, step = 1, layer = f) => {
-    const v = (n, i) => (typeof n === 'function' ? n(i) : n);
-    for (let i = i0; i < i1 - 1e-6; i += step) {
-      const k = Math.min(i + step, i1), o = out((i + k) / 2), dir = side === 1 ? UP : side === 2 ? DOWN : side === 0 ? o : o.map((n) => -n);
-      layer.quad(hex, P(i, v(d0, i), v(y0, i)), P(k, v(d0, k), v(y0, k)), P(k, v(d1, k), v(y1, k)), P(i, v(d1, i), v(y1, i)), dir);
-    }
-  };
-  /** The end of something at step i, from d0 to d1 and y0 to y1, seen from outside; `first`: at the lower steps. */
-  const end = (hex, i, first, d0, d1, y0, y1) => {
-    const [x0, z0] = at(i, 0), [x1, z1] = at(i + (first ? 0.01 : -0.01), 0);
-    f.quad(hex, P(i, d0, y0), P(i, d1, y0), P(i, d1, y1), P(i, d0, y1), [x0 - x1, 0, z0 - z1]);
-  };
-  /** Steps of `rise` down from `y` at d0, each `tread` deep, with a bench on each but in the `gaps` for the stairways, and where the ground of `lawn`, the site, lies over the step. */
-  const rows = ({ n, d0, y, rise, tread, i0, i1, foot, hex, bench, back = 0, step = 1, gaps = [], lawn = null }) => {
-    const fine = f.fine ?? f;
-    for (let r = 0; r < n; r++) {
-      const d = d0 + r * tread, h = y - r * rise;
-      strip(hex, d, h, d + tread, h, 1, i0, i1, step); strip(hex, d + tread, r === n - 1 ? foot : h - rise, d + tread, h, 0, i0, i1, step);
-      const cuts = [i0, ...gaps.flat(), i1], parts = [];
-      for (let c = 0; c < cuts.length; c += 2) {
-        if (!lawn) { parts.push([cuts[c], cuts[c + 1]]); continue; }
-        for (let i = cuts[c]; i < cuts[c + 1] - 1e-6; i += 0.25) parts.push([i, Math.min(i + 0.25, cuts[c + 1])]);
-      }
-      for (const [from, to] of parts) {
-        const s = d + 0.12, e = s + 0.34;
-        if (to <= from || lawn && lawn.ground(...at((from + to) / 2, s)) > h + 0.05) continue;
-        strip(bench, s, h + 0.44, e, h + 0.44, 1, from, to, step); strip(bench, e, h + 0.34, e, h + 0.44, 0, from, to, step, fine);
-        strip(SHADE, s + 0.14, h, s + 0.14, h + 0.36, 0, from, to, step, fine); // the shade below it
-        if (back) { strip(bench, s, h + 0.44, s, h + 0.44 + back, 0, from, to, step, fine); strip(bench, s - 0.03, h + 0.44, s - 0.03, h + 0.44 + back, -1, from, to, step, fine); }
-      }
-    }
-    // Closed at both ends.
-    for (const i of [i0, i1]) for (let r = 0; r < n; r++) end(CONCRETE, i, i === i0, d0 + r * tread, d0 + (r + 1) * tread, foot, y - r * rise);
-  };
-  /** Handrail of steel along d. */
-  const railing = (p, d, y, i0, i1, high = 1, step = 1) => {
-    for (const h of [high, high * 0.55]) strip(RAIL, d, y + h - 0.05, d, y + h, 0, i0, i1, step, f.fine ?? f);
-    for (let i = i0; i <= i1 + 1e-6; i += step) p.limb(P(i, d, y), P(i, d, y + high), 0.03, 0.03, RAIL, 4);
-  };
-  return { at, P, wide, strip, end, rows, railing };
 }
 
 /** A tall window under a point, in white bars, in the middle of a wall or `t` metres along it. */
@@ -109,7 +53,8 @@ const N = 28, BAY = 2; // steps along it; from one post to the next
 const BACK = even(S.local([[-1688.8, 3237.3], [-1689.6, 3240.4], [-1690.6, 3244.7], [-1691.6, 3249.2], [-1692.6, 3254.5], [-1693.7, 3260.4], [-1694.2, 3265.5], [-1694.7, 3273.6], [-1694.5, 3286], [-1692.8, 3299], [-1690.2, 3310.5], [-1687.5, 3320.2]]), N);
 const FRONT = even(S.local([[-1680.7, 3239.6], [-1682, 3244.4], [-1683, 3248.3], [-1684, 3253.7], [-1685.1, 3260.3], [-1685.8, 3266.2], [-1686.1, 3272.2], [-1686, 3285.5], [-1685.4, 3291], [-1684.5, 3297.6], [-1683.2, 3304.7], [-1681.5, 3311], [-1679.4, 3317.7]]), N);
 const WAY = [13, 16]; // steps between which one walks in under the stand
-const TERRACE = { n: 6, tread: 0.82, rise: 0.3, top: 20.8 }; // rows in the open before it; m above the sea
+const TERRACE = { n: 6, tread: 0.82, rise: 0.22, top: 20.8 }; // rows in the open before it; m above the sea. They rise 0.3, but the game's ground would hide the lowest ones
+const STAIRS = [4, 8]; // steps from the start of each half where one walks up through the rows
 const reach = (list, other, i, d) => { const [x0, z0] = list[i], [x1, z1] = other[i], l = Math.hypot(x1 - x0, z1 - z0); return [x0 + ((x1 - x0) * d) / l, z0 + ((z1 - z0) * d) / l]; };
 /** Outline of the stand and its terraces from step i0 to i1, for the bike. */
 const block = (i0, i1) => {
@@ -172,7 +117,11 @@ function stand(p, f) {
     const w = W(14);
     strip(CONCRETE, w - 0.35, y(TERRACE.top) + 0.02, w + 1.2, y(TERRACE.top) + 0.02, 1, i0, i1);
     for (const i of [i0, i1]) s.end(CONCRETE, i, i === i0, w - 0.35, w + 1.2, y(18), y(TERRACE.top) + 0.02);
-    s.rows({ n: TERRACE.n, lawn: p, d0: w + 1.2, y: y(TERRACE.top), rise: TERRACE.rise, tread: TERRACE.tread, i0, i1, foot: y(18), hex: CONCRETE, bench: BENCH, gaps: [[i0 + 4, i0 + 4.4], [i0 + 8, i0 + 8.4]] });
+    s.rows({ n: TERRACE.n, lawn: p, d0: w + 1.2, y: y(TERRACE.top), rise: TERRACE.rise, tread: TERRACE.tread, i0, i1, foot: y(18), hex: DARK_CONCRETE, bench: BENCH, gaps: STAIRS.map((k) => [i0 + k, i0 + k + 0.4]) });
+    for (const k of STAIRS) for (let q = 1; q < 2 * TERRACE.n; q++) { // pale stairs, two to each row
+      const d = w + 1.2 + (q * TERRACE.tread) / 2, h = y(TERRACE.top) + 0.015 - ((q - 1) * TERRACE.rise) / 2, a = i0 + k, b = a + 0.4;
+      strip(CONCRETE, d, h, d + TERRACE.tread / 2, h, 1, a, b, 0.4); strip(CONCRETE, d + TERRACE.tread / 2, h - TERRACE.rise / 2, d + TERRACE.tread / 2, h, 0, a, b, 0.4);
+    }
   }
 }
 
@@ -231,7 +180,9 @@ const HEXAGON = 4.55; // m from its middle to a corner
 const sixOf = (c) => Array.from({ length: 6 }, (_, k) => { const a = (k * Math.PI) / 3 + 0.12; return [c[0] + Math.cos(a) * HEXAGON, c[1] + Math.sin(a) * HEXAGON]; });
 const pavilion = ([name, at, ring, foot, door]) => {
   const F = frame(centre(ring), foot);
-  return { name: `Pavilion of Slottsskogsvallen, ${name}`, at, origin: F.origin, sea: foot, heading: 0, door: [0, 0], gates: false, open: true, tall: 8, fine: true, solids: [sixOf([0, 0])], build(p, f) {
+  const terraces = TERRACES[name]?.(F);
+  return { name: `Pavilion of Slottsskogsvallen, ${name}`, at, origin: F.origin, sea: foot, heading: 0, door: [0, 0], gates: false, open: true, tall: 8, fine: true, solids: [sixOf([0, 0])], fences: terraces?.fences, build(p, f) {
+    terraces?.build(p, f);
     const walls = sixOf([0, 0]), roof = F.local(ring), y = F.y, low = Math.min(...walls.map((v) => p.ground(...v))) - 0.8, FLOOR = y(24.7), BEAM = y(28.6), TOP = y(29);
     f.walls(walls, y(20.9), FLOOR - 0.1, CREAM); f.band(walls, low, y(20.9), 0.1, DARK_CONCRETE); p.prism(p.grow(walls, 0.22), FLOOR - 0.14, FLOOR, WHITE, FELT);
     const sides = edges(walls), front = sides.reduce((a, b) => (a.n[0] * door[0] + a.n[1] * door[1] > b.n[0] * door[0] + b.n[1] * door[1] ? a : b));
@@ -260,7 +211,8 @@ const mitred = (d) => EDGE_LINE.map((v, i) => { // the same line d metres farthe
   const n = [[-0.484, 0.875], [-0.253, 1.001], [0.26, 0.998], [0.517, 0.856]][i];
   return [v[0] + n[0] * d, v[1] + n[1] * d];
 });
-const ROWS = { deep: 14, n: 10, tread: 0.8, low: 18.9, rise: 0.29 };
+// `low`: the lowest row in the western and the eastern half, m above the sea. It is 18.9 in both, but the game's ground lies up to 0.9 m higher here: less steep, all ten show.
+const ROWS = { deep: 14, n: 10, tread: 0.8, low: [19.85, 19.5], top: 21.8 };
 const half = (line, west) => { // the part of a line on one side of the way through the middle
   const x = MIDDLE[west ? 0 : 1], t = (x - line[1][0]) / (line[2][0] - line[1][0]), cut = [x, line[1][1] + (line[2][1] - line[1][1]) * t];
   return M.local(west ? [line[0], line[1], cut] : [cut, line[2], line[3]]);
@@ -268,21 +220,29 @@ const half = (line, west) => { // the part of a line on one side of the way thro
 const HALVES = [true, false].map((west) => [half(EDGE_LINE, west), half(mitred(ROWS.deep), west)]);
 const ENDS = [[[-1662.9, 3370.7], [-1657.3, 3367.4], [-1651.9, 3370.6], [-1651.9, 3377], [-1657.3, 3380.3], [-1662.9, 3377.1]], [[-1594.2, 3370.8], [-1588.8, 3367.2], [-1583, 3370.4], [-1583, 3376.8], [-1588.5, 3380.3], [-1594.2, 3377]]].map(M.local);
 const ROOF = M.local([[-1651.9, 3370.3], [-1645.2, 3373], [-1638.5, 3377], [-1605.8, 3376.5], [-1599, 3372.2], [-1594.2, 3370.8], [-1594.2, 3377], [-1588.8, 3380.1], [-1602.2, 3388.4], [-1641.7, 3389.2], [-1657, 3380.1], [-1651.9, 3377]]);
+const UPPER = [[[-1652.6, 3379.3], [-1645.4, 3384.6], [-1635.6, 3384.4], [-1641.7, 3389.2], [-1657, 3380.1]], [[-1609.6, 3383.6], [-1603.4, 3383], [-1594.2, 3376.6], [-1588.8, 3380.1], [-1602.2, 3388.4]]].map(M.local); // the higher parts of that roof
 const HALL = M.local([[-1645.6, 3387], [-1641.7, 3389.2], [-1605.7, 3388.4], [-1605, 3418.7], [-1610, 3418.8], [-1609.7, 3431.5], [-1635.5, 3432.1], [-1635.8, 3419.1], [-1645.6, 3419.3]]);
 const SEATS = 9.4; // m from the lowest row to where the seats under the roof begin
+/** White rims along the edges `which` of a roof of the main building, `wide` metres in from them. */
+function rims(p, ring, which, y0, y1, wide = 0.6) {
+  const all = edges(ring), inner = ([x, z], n) => [x - n[0] * wide, z - n[1] * wide];
+  for (const k of which) { const { a, b, n } = all[k]; p.prism([a, b, inner(b, n), inner(a, n)], y0, y1, EDGE, EDGE); }
+}
+const CORNERS = TERRACES.south(M);
 function main(p, f) {
+  CORNERS.build(p, f);
   const y = M.y, low = y(18), under = y(26.1), low2 = Math.min(...HALL.map((v) => p.ground(...v)), ...ROOF.map((v) => p.ground(...v))) - 0.8;
-  const top = y(ROWS.low + ROWS.n * ROWS.rise), up = { n: 5, tread: 0.85, rise: 0.36 }, last = SEATS + up.n * up.tread, high = top + 0.5 + up.n * up.rise;
-  for (const [near, far] of HALVES) {
+  const top = y(ROWS.top), up = { n: 5, tread: 0.85, rise: 0.36 }, last = SEATS + up.n * up.tread, high = top + 0.5 + up.n * up.rise;
+  HALVES.forEach(([near, far], h) => {
     const s = along(f, far, near), n = near.length - 1, d = (q) => ROWS.deep - q; // rows() counts from the back
-    s.rows({ n: ROWS.n, lawn: p, step: 0.25, d0: d(ROWS.n * ROWS.tread), y: top, rise: ROWS.rise, tread: ROWS.tread, i0: 0, i1: n, foot: low, hex: DARK_CONCRETE, bench: OLD_BENCH });
+    s.rows({ n: ROWS.n, d0: d(ROWS.n * ROWS.tread), y: top, rise: (ROWS.top - ROWS.low[h]) / (ROWS.n - 1), tread: ROWS.tread, i0: 0, i1: n, foot: low, hex: DARK_CONCRETE, bench: OLD_BENCH });
     for (const i of [0, n]) s.end(CONCRETE, i, i === 0, d(SEATS), d(ROWS.n * ROWS.tread), low, top);
     s.strip(DARK_CONCRETE, d(SEATS), top, d(ROWS.n * ROWS.tread), top, 1, 0, n);
     s.railing(p, d(ROWS.n * ROWS.tread) , top, 0, n, 0.9, 0.25);
     s.rows({ n: up.n, d0: d(last), y: high, rise: up.rise, tread: up.tread, i0: 0, i1: n, foot: low, hex: DARK_CONCRETE, bench: SEAT, back: 0.36 });
     s.strip(CREAM, d(last), high, d(last), under + 0.1, 0, 0, n); // the wall behind them
     for (let i = 0; i <= n; i += n / 8) p.limb(s.P(i, d(last) + 0.1, high), s.P(i, d(last) + 0.1, under), 0.06, 0.06, BLACK, 4);
-  }
+  });
   // Between the two halves: white walls beside the way in, and the rows go on above it.
   const [w, e] = M.local(MIDDLE.map((x) => [x, 3367.5])), z0 = w[1], step = (q) => z0 + q;
   for (const [x, dir] of [[w[0], 1], [e[0], -1]]) p.prism(dir > 0 ? [[x - 0.12, step(0.3)], [x + 0.13, step(0.3)], [x + 0.13, step(SEATS)], [x - 0.12, step(SEATS)]] : [[x - 0.13, step(0.3)], [x + 0.12, step(0.3)], [x + 0.12, step(SEATS)], [x - 0.13, step(SEATS)]], low, top + 0.9, WHITE, WHITE);
@@ -291,7 +251,11 @@ function main(p, f) {
   p.block(w[0], e[0], low, top + 0.02, step(SEATS), step(last), DARK_CONCRETE);
   // One thin roof over all of it, a little higher at the back.
   p.prism(ROOF, under, y(26.35), EDGE, FELT);
-  for (const [x, z, a, b] of [[-14, 3.6, 2.4, 1.2], [-6, 5, 1.6, 0.9], [9, 4.2, 2, 1.4], [15, 3.4, 1.2, 1]]) p.block(x, x + a, y(26.3), y(27), z, z + b, FELT);
+  // At both ends its back part lies half a metre higher; chimneys stand along that edge. A white rim behind all of it.
+  const brink = y(26.35);
+  for (const ring of UPPER) p.prism(ring, brink - 0.1, brink + 0.5, FELT, FELT);
+  rims(p, ROOF, [7, 9], brink - 0.1, brink + 0.7); rims(p, ROOF, [8], brink - 0.1, brink + 0.2);
+  for (const [x, z] of M.local([[-1649, 3374.7], [-1646, 3376.4], [-1643.6, 3380.4], [-1635.7, 3381.4], [-1609.7, 3381.2], [-1606.8, 3381]])) p.box(0.75, 1.3, 0.75, FELT, x, brink + 0.6, z);
   // The backs, and rooms for the clubs below: two rows of windows in dark frames.
   const backs = [[ROOF[9], ROOF[10]], [ROOF[7], ROOF[8]], [ROOF[8], ROOF[9]]];
   backs.forEach(([a, b], k) => {
@@ -304,7 +268,7 @@ function main(p, f) {
   // The blocks at both ends: a row of five small windows towards the track.
   for (const ring of ENDS) {
     const body = p.grow(ring, -0.12), foot = Math.min(...body.map((v) => p.ground(...v))) - 0.8, roof = y(26.95);
-    f.walls(body, foot, roof - 0.1, CREAM); f.band(body, foot, y(20.6), 0.06, DARK_CONCRETE); p.prism(ring, roof - 0.22, roof, EDGE, FELT);
+    f.walls(body, foot, roof - 0.1, CREAM); f.band(body, foot, y(20.6), 0.06, DARK_CONCRETE); p.prism(ring, roof - 0.22, roof, EDGE, FELT); rims(p, ring, ring.keys(), roof - 0.1, roof + 0.2, 0.42);
     edges(body).forEach((e, i) => {
       if (e.n[1] > 0.3) return;
       const W = onWall(f, e, 0, 400 + i); W.quad(WHITE, e.len / 2 - 2.35, e.len / 2 + 2.35, y(24.2), y(24.28), 0.05);
@@ -315,16 +279,22 @@ function main(p, f) {
   const lid0 = y(23.75);
   for (const e of edges(HALL)) wall(f, e, low2, lid0, CREAM);
   f.band(HALL, lid0 - 0.25, lid0 + 0.02, 0.1, EDGE); p.prism(HALL, lid0 - 0.1, lid0, EDGE, FELT);
+  p.prism(HALL.slice(4, 8), lid0 - 0.2, lid0 + 0.45, CREAM, FELT); // its southern end is a little higher
+  rims(p, HALL, [5], lid0, lid0 + 0.6, 0.35); rims(p, HALL, [3, 7], lid0, lid0 + 0.15, 0.35);
+  // The loading platform on its western side, under a flat roof on posts.
+  const dock = M.local([[-1650.5, 3386.5], [-1645.8, 3386.5], [-1645.7, 3394.3], [-1650.4, 3394.3]]), cover = y(23.1);
+  p.prism(p.grow(dock, -0.35), low2, y(19.9), CONCRETE, CONCRETE); p.prism(dock, cover - 0.22, cover, EDGE, FELT);
+  rims(p, dock, [0, 2, 3], cover - 0.1, cover + 0.12, 0.25);
+  for (const [x, z] of [p.grow(dock, -0.45)].flatMap((q) => [q[0], q[3]])) p.limb([x, y(19.8), z], [x, cover - 0.2, z], 0.07, 0.07, WHITE, 6);
   const domes = [...[-1613.5, -1611.5, -1609.5].flatMap((x) => [3405, 3407, 3409].map((z) => [x, z])), ...[-1636.5, -1630.5, -1619.8, -1614.2].flatMap((x) => (x < -1625 ? [3400.7, 3406.5] : [3398.8]).map((z) => [x, z]))];
   for (const [x, z] of M.local(domes)) { p.box(1.1, 0.35, 1.1, EDGE, x, lid0 + 0.17, z); p.cyl(0.35, 0.72, 0.18, 4, WHITE, x, lid0 + 0.43, z); }
 }
 
-// For the bike: each half from where its rows come out of the lawn, the stairs between them from the first step.
-const LAWN = [[0.9, 2.2, 2.4], [1.3, 0, 0]], out = ([x, z], [x1, z1], d) => [x + ((x1 - x) * d) / Math.hypot(x1 - x, z1 - z), z + ((z1 - z) * d) / Math.hypot(x1 - x, z1 - z)];
-const seats = [...HALVES.map(([near, far], h) => [...near.map((v, i) => out(v, far[i], LAWN[h][i])), ...[...far].reverse()]), M.local([[MIDDLE[0], 3375.4], [MIDDLE[1], 3375.4], [MIDDLE[1], 3381], [MIDDLE[0], 3381]])];
+// For the bike: both halves, and the stairs between them from the first step.
+const seats = [...HALVES.map(([near, far]) => [...near, ...[...far].reverse()]), M.local([[MIDDLE[0], 3375.4], [MIDDLE[1], 3375.4], [MIDDLE[1], 3381], [MIDDLE[0], 3381]])];
 export default [
   { name: 'Stand of Slottsskogsvallen', at: [-1687, 3278], origin: S.origin, sea: S.foot, heading: 0, door: [-3, 0], gates: false, open: true, tall: 6, fine: true, solids: [block(0, WAY[0]), block(WAY[1], N)], build: stand },
   { name: "Timekeepers' tower", at: [-1676, 3329], origin: T.origin, sea: T.foot, heading: 0, door: [1.8, 1.1], gates: false, open: true, tall: 12, fine: true, solids: [LOWER], build: tower },
   ...PAVILIONS.map(pavilion),
-  { name: 'Slottsskogsvallen, main building', at: [-1623, 3379], also: [[-1633, 3405]], origin: M.origin, sea: M.foot, heading: 0, door: [0.5, 0], gates: false, fine: true, solids: seats, build: main },
+  { name: 'Slottsskogsvallen, main building', at: [-1623, 3379], also: [[-1633, 3405]], origin: M.origin, sea: M.foot, heading: 0, door: [0.5, 0], gates: false, fine: true, solids: seats, fences: CORNERS.fences, build: main },
 ];
