@@ -107,3 +107,9 @@ West of the halls, x -5248 to -5171, a builders' yard: its hall, bays, container
 
 **Guesses**
 - All other walls, windows and gates, storeys, which bays are empty. Sheds east of the great hall (x above -5000), stores of machines, containers and lorries are not there.
+
+## The schools and courts at x -4170 to -4000, z -200 to 500 (T66)
+
+`src/yards/biskopsgarden-schools.js` and `pipeline/blocks/biskopsgarden_school.py`, after the city's aerial photo of 2025.
+- **Seen:** the large school at -4082,-178 has two courtyards, 21 x 21 m with a lawn in the middle, and 9 x 13 m, all paved; its forecourt is asphalt with four white lines in the north and a row of bays in the south, a clump of yellow-green shrubs, a play yard of reddish gravel with a sand pit in the west, and a pale bank south of the hedges. The middle wing of the school at -4113,28 has a dark grey-brown roof. At -4012,137 lies a ball court of asphalt, 30 x 20 m, with a strip of red gravel. The tennis court at -4153,479 is blue, 24 x 11 m, in greyish green inside a net.
+- **Guessed:** what is planted on the bank, the height of the net (3 m) and of the shrubs, which sort each play thing is.

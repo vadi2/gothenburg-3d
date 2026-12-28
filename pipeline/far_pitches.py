@@ -47,7 +47,7 @@ SEEN = {
         (-4998, 4369), (-1488, -3943), (4530, -3324)],
     "tennis asphalt": [
         (3968, -2429), (-6060, 3204), (-3655, -3209), (-5096, 6102), (1106, -4953), (1097, -4918), (-5830, 4825),
-        (-4153, 479), (527, -5042), (3582, -5016), (4846, -3651)],
+        (527, -5042), (3582, -5016), (4846, -3651)],
     "basketball asphalt": [
         (2759, 6443), (4001, -3714), (-6106, 5264), (-3911, -2856), (-392, 5859), (-4551, -1146), (-4229, -988), (6142, -1211), (-4407, -2054), (692, -4992),
         (1464, 5978)],
@@ -70,7 +70,8 @@ SEEN = {
 }
 # Read off the photo with their size: one that pitches.py cuts off where its map ends, and one that is on no map. [x, z, half its length, half its width, degrees, sport, surface]
 HAND = [(-887, -2687, 53, 32.5, 89.4, "football", "grass"), (-4411.5, -3086.6, 11.8, 6.8, 83, "", "greygravel"),
-        (-4487.3, -2148.4, 6.3, 3.85, 82, "football", "turf")]
+        (-4487.3, -2148.4, 6.3, 3.85, 82, "football", "turf"),
+        (-4153, 479, 12, 5.6, 78.44, "tennis", "bluecourt")]  # only the court is blue: the green round it is in src/yards/biskopsgarden-schools.js
 SAME = 30    # m: what else lies so near to one of those is the same pitch
 
 
