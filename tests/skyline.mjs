@@ -1,5 +1,5 @@
-// The sun as the clock, and the names on the skyline: they stand where the thing itself is, a house hides them, a click on the sun stops the
-// clock, and dragging it changes the time. Build first (npm run build).
+// The clock at the top, and the names on the skyline, which stand where the thing itself is and which a house hides. A click on the clock stops
+// it, and dragging it changes the time. Build first (npm run build).
 // run-all: 150 s, 2 GB
 import { drawOnce, startUndrawn } from './lib/frames.mjs';
 import { check, finish, open, out, page } from './lib/quality-page.mjs';
@@ -15,9 +15,9 @@ const look = (heading) => page.evaluate((h) => { // the camera behind the bike, 
   c.lookAt(p.x + Math.sin(h) * 20, p.y + 5, p.z + Math.cos(h) * 20);
 }, heading);
 const clock = () => page.evaluate(() => {
-  const { ctx } = window.__game, s = ctx.sky.sunDir, c = ctx.camera, v = c.position.clone().addScaledVector(s, 900).project(c);
+  const { ctx } = window.__game;
   const b = document.querySelector('#sky-ui .sun').getBoundingClientRect(), ui = document.getElementById('sky-ui');
-  return { time: ctx.sky.time, text: ui.querySelector('.sun b').textContent, x: b.left, y: b.top, sun: [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight], behind: ui.classList.contains('behind') };
+  return { time: ctx.sky.time, text: ui.querySelector('.sun b').textContent, x: b.left, y: b.top };
 });
 /** The boxes of the clock, for overlapping(). */
 const clockBoxes = () => page.evaluate(() => ['i', 'b'].map((e) => { const r = document.querySelector(`#sky-ui .sun ${e}`).getBoundingClientRect(); return { name: 'the clock', l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
@@ -68,13 +68,13 @@ const toSun = await page.evaluate(() => { const s = window.__game.ctx.sky.sunDir
 await page.evaluate(() => { const { ctx } = window.__game; ctx.blockedReal = ctx.blockedAt; ctx.blockedAt = () => null; }); // an open field first
 await look(toSun); await pass(40);
 let c = await clock();
-check('the clock stands where the sun is', Math.hypot(c.x - c.sun[0], c.y - c.sun[1]) < 2, JSON.stringify(c));
-check('and shows the time', c.text === '19:00' && !c.behind, c.text);
+check('the clock stands at the top right, not on the sun before you', c.x > 1100 && c.y < 80, JSON.stringify(c));
+check('and shows the time', c.text === '19:00', c.text);
 await page.mouse.move(c.x, c.y); await page.mouse.down(); await page.mouse.move(c.x + 60, c.y + 35, { steps: 4 }); await page.mouse.up();
-await pass(1);
+await pass(20);
 let after = await clock();
-check('dragged down its way, it is later', after.time > c.time + 0.2 && after.time < c.time + 2, `${c.time} to ${after.time}`);
-check('and the sun is near the hand', Math.hypot(after.x - c.x - 60, after.y - c.y - 35) < 45, JSON.stringify(after));
+check('dragged to the right, it is later: 70 pixels are an hour', Math.abs(after.time - c.time - 60 / 70) < 0.05, `${c.time} to ${after.time}`);
+check('and it stays where it is', Math.hypot(after.x - c.x, after.y - c.y) < 1, JSON.stringify(after));
 const runs = () => page.evaluate(() => window.__game.ctx.sky.running && !document.getElementById('sky-ui').classList.contains('stopped')), panel = page.locator('#sky-ui .more');
 check('a drag does not start the clock', !(await runs()));
 await page.mouse.click(after.x, after.y);
@@ -92,7 +92,7 @@ await pass(5);
 c = await clock();
 await page.mouse.move(c.x, c.y); await page.mouse.down(); await page.mouse.move(c.x + 60, c.y + 35, { steps: 4 });
 const held = (await clock()).time; await pass(20);
-check('the clock waits while the sun is held', running && Math.abs((await clock()).time - held) < 1e-6, `${held} to ${(await clock()).time}`);
+check('the clock waits while it is held', running && Math.abs((await clock()).time - held) < 1e-6, `${held} to ${(await clock()).time}`);
 await page.mouse.up(); await pass(60);
 check('and runs on when it is let go', (await clock()).time > held + 0.05, `${held} to ${(await clock()).time}`);
 await page.evaluate(() => { window.__game.ctx.sky.run(false); window.__game.ctx.sky.setTime(19); });
@@ -116,10 +116,10 @@ await pass(60);
 check('no name shines through the wall', open1 > 1 && !(await names()).length, `${open1} before, ${(await names()).length} behind it`);
 await look(toSun); await pass(60);
 c = await clock();
-check('behind a house the sun is a ring', c.behind, JSON.stringify(c));
+check('towards the sun behind a house it stands there too', c.x > 1100 && c.y < 80, `${c.x},${c.y}`);
 await look(toSun + Math.PI); await pass(20);
 c = await clock();
-check('with the sun behind you the clock waits at the top right', c.x > 1100 && c.y < 80, `${c.x},${c.y}`);
+check('and with the sun behind you', c.x > 1100 && c.y < 80, `${c.x},${c.y}`);
 await page.evaluate(() => { const { ctx } = window.__game; ctx.blockedAt = ctx.blockedReal; ctx.sky.setTime(23.5); });
 await pass(5);
 c = await clock();
@@ -135,23 +135,14 @@ const seen = new Map();
 for (let k = 0; k < 8; k++) { await look(k * Math.PI / 4); await pass(60); for (const n of await names()) seen.set(n.name, n.far); }
 check('names on the skyline of the city', seen.size > 0, JSON.stringify([...seen]));
 await narrow('riding', 'Kungsportsavenyen');
-{
-  await page.setViewportSize({ width: 900, height: 700 });
+{ // Whatever the hour and wherever one looks, it stands in the same place, also where the sun is high in the picture.
+  const places = new Set();
   await page.evaluate(() => { window.__game.ctx.blockedAt = () => null; });
-  const under = new Set();
-  let inSky = 0;
-  // At 17:45 and 18:00 the sun would lie on the words, if it did not step aside. Later it is below them, however wide the letters are: that proves it is there at all.
-  for (const hour of [17.75, 18, 18.25, 18.5, 19, 19.5]) {
+  for (const hour of [6, 12, 17.75, 18.5, 19.5, 23]) {
     const s = await page.evaluate((h) => { const { sky } = window.__game.ctx; sky.setTime(h); return Math.atan2(sky.sunDir.x, sky.sunDir.z); }, hour);
-    for (let k = -12; k <= 12; k++) {
-      await look(s + k / 20); await pass(8);
-      const c = await clock();
-      if (Math.hypot(c.x - c.sun[0], c.y - c.sun[1]) < 2) inSky++;
-      for (const n of await page.evaluate(() => [...document.querySelectorAll('#hud-menu button')].filter((b) => { const r = b.getBoundingClientRect(); return b.checkVisibility() && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('#sky-ui'); }).map((b) => b.textContent))) under.add(n);
-    }
+    for (let k = -3; k <= 3; k++) { await look(s + k / 5); await pass(8); const c = await clock(); places.add(`${Math.round(c.x)},${Math.round(c.y)}`); }
   }
-  check('the sun never takes the clicks of the menu', !under.size && inSky > 50, `${[...under].join(', ')}; ${inSky} times in the sky`);
-  await page.setViewportSize({ width: 1280, height: 720 });
+  check('the clock never leaves its place while riding', places.size === 1, [...places].join(' '));
 }
 
 // From the air, with the game running by itself, as a player has it.

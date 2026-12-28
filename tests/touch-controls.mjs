@@ -182,7 +182,7 @@ async function fullScreen() {
   clash = await overlaps(page); check('nothing overlaps (ride)', !clash, clash);
   await page.setViewportSize({ width: H, height: W }); await play(0.2); await picture('landscape');
   clash = await overlaps(page); check('nothing overlaps (landscape)', !clash, clash);
-  // Turned to the evening sun, the clock keeps out of reach of the thumbs.
+  // Turned to the evening sun: there the clock once stood under the thumbs.
   await page.evaluate(() => { const { ctx, player: p } = window.__game, s = ctx.sky.sunDir; p.spawn(p.position.x, p.position.z, Math.atan2(s.x, s.z)); });
   await play(1.5);
   const under = await page.evaluate(() => ['.fly', '.street', '.sprint', '.stick'].filter((sel) => {

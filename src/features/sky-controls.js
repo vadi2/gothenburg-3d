@@ -1,15 +1,12 @@
-// The clock is the sun itself: it stands where the sun is in the picture. A click stops it and lets it run again, dragging it changes the time.
-// When the sun is behind you or down, the clock waits at the top right. From the air there is no sky to see: the top edge is the light of the whole day.
+// The clock: a small sun, at night a moon, at the top right. A click stops it and lets it run again, dragging it changes the time.
+// From the air it stands on the top edge, which is the light of the whole day.
 // The word Weather in the menu, or key T, opens the rest: the time as a slider, rain.
 import { t } from '../core/i18n.js';
-import { clearWay, onScreen } from '../ui/sight.js';
 import { formatTime, sunAt } from './sky-model.js';
 import './sky-controls.css';
 
-const FAR = 900;             // m: how far away the sun is, for its place on the screen
-const SIGHT = 400;           // m: houses further away hide nothing of the sky
-const HOME = [128, 46];      // px from the right and from the top: where the clock waits
-const PER_HOUR = 70;         // px, for a clock that is dragged at home
+const HOME = [128, 46];      // px from the right and from the top: where the clock stands
+const PER_HOUR = 70;         // px, for a clock that is dragged there
 const EDGE = 26;             // px, the height of the day along the top
 
 export function addControls(ctx, onOpen) {
@@ -51,20 +48,18 @@ export function addControls(ctx, onOpen) {
   ui.addEventListener('pointerup', () => setTimeout(() => document.activeElement?.blur(), 0));
   addEventListener('keydown', (e) => { if (e.code === 'KeyT' && !e.repeat && !e.ctrlKey && !e.metaKey) toggle(); });
 
-  // ---------- Dragging the sun
-  let grab = null, dragged = false; // { x, y, t0, dx, dy, along, moved }
+  // ---------- Dragging the clock
+  let grab = null, dragged = false; // { x, y, t0, dx, moved }
   button.addEventListener('pointerdown', (e) => {
     if (e.button) return;
     button.setPointerCapture(e.pointerId);
-    grab = { x: e.clientX, y: e.clientY, dx: at.x - e.clientX, dy: at.y - e.clientY, t0: sky.time, along: at.inSky, moved: false };
+    grab = { x: e.clientX, y: e.clientY, dx: at.x - e.clientX, t0: sky.time, moved: false };
   });
   button.addEventListener('pointermove', (e) => {
     if (!grab) return;
     if (!grab.moved && Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 5) return;
     if (!grab.moved) { grab.moved = true; hold(); }
-    const x = e.clientX + grab.dx, y = e.clientY + grab.dy;
-    if (ctx.mode === 'fly') turnTo(Math.max(0, Math.min(23.99, x / innerWidth * 24)));
-    else if (grab.along) turnTo(nearestHour(x, y));
+    if (ctx.mode === 'fly') turnTo(Math.max(0, Math.min(23.99, (e.clientX + grab.dx) / innerWidth * 24)));
     else turnTo(grab.t0 + (e.clientX - grab.x) / PER_HOUR);
   });
   button.addEventListener('pointerup', () => { dragged = !!grab?.moved; grab = null; });
@@ -73,59 +68,31 @@ export function addControls(ctx, onOpen) {
   day.addEventListener('pointerdown', (e) => turnTo(e.clientX / innerWidth * 24));
 
   // ---------- Where it stands
-  const spot = {};
   day.style.background = `linear-gradient(90deg, ${Array.from({ length: 49 }, (_, i) => `${light(sunAt(i / 2).elevation)} ${(i / 48 * 100).toFixed(1)}%`).join(', ')})`;
   day.innerHTML = [3, 6, 9, 12, 15, 18, 21].map((t) => `<span class="${sunAt(t).elevation > 3 ? 'light' : ''}" style="left: ${t / 24 * 100}%">${t}</span>`).join('');
 
-  const place = (dir, out) => { const c = ctx.camera.position; return onScreen(ctx.camera, c.x + dir.x * FAR, c.y + dir.y * FAR, c.z + dir.z * FAR, out); };
-  /** The hour whose place in the sky is nearest to a point of the screen, not far from the hour it is. */
-  function nearestHour(x, y) {
-    let best = sky.time, least = Infinity;
-    for (let t = sky.time - 2; t <= sky.time + 2; t += 1 / 30) {
-      const s = sunAt(t);
-      if (s.y < -0.01) continue;
-      const { x: px, y: py } = place(s, spot), far = Math.hypot(px - x, py - y);
-      if (far < least) { least = far; best = t; }
-    }
-    return best;
-  }
-
-  const at = { x: innerWidth - HOME[0], y: HOME[1], inSky: false };
-  let seen = true, wait = 0, words = { top: Infinity }; // where the menu is
+  const at = { x: innerWidth - HOME[0], y: HOME[1] };
+  let wait = 0, words = { top: Infinity }; // where the menu is
   /** Called in every frame. */
   function follow(dt) {
     if (ctx.loading.active) return; // the picture stands still while a jump is prepared
-    const { camera, mode } = ctx, flying = mode === 'fly', width = innerWidth;
-    camera.updateMatrixWorld();
+    const flying = ctx.mode === 'fly', width = innerWidth;
     if (day.hidden === flying) day.hidden = !flying;
-    let x = width - HOME[0], y = HOME[1], inSky = false;
+    let x = width - HOME[0], y = HOME[1];
     if (flying) { x = Math.max(20, Math.min(width - 20, sky.time / 24 * width)); y = EDGE; }
     else {
-      const look = (wait -= dt) <= 0;
-      if (look) { wait = 0.25; words = menu.getBoundingClientRect(); }
-      if (words.top < 60 && words.right > x - 26) y = words.bottom + (width < 380 && touch.contains('touch') ? 69 : 30); // below the words, not on them, and in the narrowest windows not on the changes of today
-      if (sky.sunDir.y > 0 && !sky.rain) {
-        const s = place(sky.sunDir, spot);
-        // Below the edge of the screen, above the street, clear of the thumbs and of the menu.
-        if (s.on && s.x > 30 && s.x < width - 30 && s.y > 30 && s.y < innerHeight * 0.72 && !underThumb(s, width) && !onMenu(s, width)) { ({ x, y } = s); inSky = true; }
-      }
-      if (look) seen = !inSky || clearWay(ctx, camera.position, sky.sunDir, SIGHT);
+      if ((wait -= dt) <= 0) { wait = 0.25; words = menu.getBoundingClientRect(); }
+      if (words.top < 60 && words.right > x - 26) y = words.bottom + (width < 380 && document.documentElement.classList.contains('touch') ? 69 : 30); // below the words, not on them, and in the narrowest windows not on the changes of today
     }
-    // From its corner into the sky and back in a moment, not in a jump; there it stays with the sky.
-    if (inSky !== at.inSky || flying !== at.flying) { at.from = [at.x, at.y]; at.go = 0; at.inSky = inSky; at.flying = flying; }
+    // From one place to the other in a moment, not in a jump.
+    if (flying !== at.flying) { at.from = [at.x, at.y]; at.go = 0; at.flying = flying; }
     at.go = Math.min(1, at.go + dt * 3);
     const k = at.go * at.go * (3 - 2 * at.go), [fx, fy] = at.from;
     at.x = fx + (x - fx) * k; at.y = fy + (y - fy) * k;
     button.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
-    if (!ui.classList.contains('closed')) more.style.top = `${at.y > 40 && at.y < 190 ? at.y + 38 : 84}px`; // not over the sun
+    if (!ui.classList.contains('closed')) more.style.top = `${at.y > 40 && at.y < 190 ? at.y + 38 : 84}px`; // not over the clock
     ui.classList.toggle('left', at.x > width - 120); // no room for the time on its right
-    ui.classList.toggle('behind', inSky && !seen);
   }
-  const touch = document.documentElement.classList;
-  /** Where the stick and the buttons are on a phone (src/features/touch-controls.js), with room for the time beside the sun. */
-  const underThumb = ({ x, y }, width) => touch.contains('touch') && y > innerHeight - 350 && (x < 200 || x > width - 260);
-  /** The menu stands at the top left in narrow windows and on phones, there with the changes of today below it. */
-  const onMenu = ({ x, y }, width) => words.top < 60 && y < words.bottom + (touch.contains('touch') ? 69 : 32) && (x < Math.max(330, words.right + 26) || width <= 600);
   ctx.onUpdate(follow);
 
   let shown = '';

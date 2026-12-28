@@ -83,6 +83,21 @@ async function riding() {
     for (let i = 0; i < 60 && !is[what](c = await colour(x, z)); i++) await wait(500);
     check(`where ${name} the map shows ${what}`, is[what](c), c.join());
   }
+  // Zooming shows no blurred squares that then turn sharp one by one: what the next step needs is there before it, and what was just seen is kept.
+  await page.evaluate(() => {
+    const { engine } = window.__game.ctx.minimap, { draw } = engine;
+    window.whole = []; engine.draw = (...a) => { const all = draw(...a); if (a[0].canvas.closest('#map-view')) window.whole.push(all); return all; };
+  });
+  const zoomed = {}, calm = () => page.waitForFunction(() => { // all it fetches for the next step has come
+    const n = window.whole.length, still = window.whole.at(-1) && n === window.before; window.before = n; return still;
+  }, null, { polling: 1500, timeout: 120000 });
+  await page.keyboard.press('0'); await calm();
+  for (const [i, key] of ['=', '=', '=', '-', '-', '-', '=', '='].entries()) {
+    await page.evaluate(() => { window.whole = []; });
+    await page.keyboard.press(key); await calm();
+    zoomed[`${i + 1}${key === '=' ? '+' : '-'}`] = await page.evaluate(() => window.whole.filter((all) => !all).length);
+  }
+  check('zooming in and out, the map is whole at once', Object.values(zoomed).every((n) => n < 3), JSON.stringify(zoomed));
   await page.keyboard.press('Escape'); await wait();
   check('Escape closes it', !(await state()).open);
 

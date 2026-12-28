@@ -24,7 +24,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #9db8cf; fon
 #landing-note.shown { visibility: visible; transition: visibility 0s .4s; }
 @media (prefers-reduced-motion: reduce) { #loading.done, #loading-bar { transition: none; } }
 
-/* HUD: words on the city itself, large where they matter. What is worked with (map, panels) stands on one plain dark ground. The sun is the clock: features/sky-controls.css. */
+/* HUD: words on the city itself, large where they matter. What is worked with (map, panels) stands on one plain dark ground. The clock is a small sun: features/sky-controls.css. */
 :root { --hud-bg: #0e1c28e8; --hud-ink: #fff; --hud-dim: #c3ccd3; --hud-accent: #ffd23e; --hud-gap: 24px; --sky-ink: #fff; --sky-shade: 0 0 14px #08121cb3, 0 1px 3px #08121ccc; }
 #hud { position: fixed; left: var(--hud-gap); bottom: 18px; z-index: 4; color: var(--hud-ink); text-shadow: var(--sky-shade); pointer-events: none;
   display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
