@@ -89,15 +89,15 @@ export const GOODS = [
   ['container', 1, ['white'], 1, null, [1175.6, -2139]],
 ];
 
-/** The covers over the road where it goes underground, black slats in a frame that lies level with the street: features/brunnsbo-tunnel.js. The corners, west to east along the street and
+/** The covers over the road where it goes underground, black slats in a low frame: features/brunnsbo-tunnel.js. The corners, west to east along the street and
  *  back; how many fields its bright lines make; how far the slats lie above the ground. */
 export const COVERS = [
   { ring: [[993.6, -1853.3], [1022.1, -1876.9], [1034, -1861.1], [1007.4, -1838.4]], fields: 7, high: 1.1 },
-  { ring: [[1017.4, -1827.8], [1042.9, -1849.1], [1056.9, -1828.2], [1035.4, -1810.1]], fields: 7, high: 0.12 },
+  { ring: [[1017.7, -1827.4], [1043.2, -1848.7], [1056.9, -1828.2], [1035.4, -1810.1]], fields: 7, high: 0.12 },
 ];
 /** On the second one, seen from above: a pale strip across it, two white beams along it, a row of white hoods, each from and to, m wide, m high above the slats, colour. */
 export const BARS = [
-  [[1030.6, -1838.8], [1042.4, -1825.2], 2.6, 0.25, '#b9bdbc'], [[1039.4, -1829.6], [1051.6, -1839.9], 0.55, 1.1, '#d9d8d2'], [[1041.4, -1824.8], [1053.6, -1836.4], 0.55, 1.1, '#d9d8d2'],
+  [[1030.6, -1838.8], [1042.4, -1825.2], 2.6, 0.25, '#b9bdbc'], [[1039.4, -1829.6], [1049.8, -1838.4], 0.55, 1.1, '#d9d8d2'], [[1041.4, -1824.8], [1052.4, -1835.2], 0.55, 1.1, '#d9d8d2'],
 ];
 export const HOODS = { from: [1026.6, -1822.4], to: [1034.6, -1828.8], n: 7, colour: '#d3d6d5' };
 /** Low walls: the quay before the building, and the row of concrete blocks by the way in. From, to, m wide, high, colour. */
