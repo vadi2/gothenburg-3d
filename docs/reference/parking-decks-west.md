@@ -16,7 +16,7 @@ Read on 25 December 2026 off the city's aerial photo of 2025 (Ortofoto 2025, Gö
 | -1863, -15 (Lindholmen) | Pale deck round a slot, two white stair houses 5 m above it (survey), 16 cars | Three levels, flat, 15 cars, without the slot; the look is in `lindholmen.js` |
 | -4356, 2614 (Biskopsgården) | Grey asphalt, full of cars; its edge 71.8 to 72.7 m by the survey, less 2 m | Level at 72.2 m, 32 cars; seven places in the north-western corner, where the game's hill comes up through it, are left out |
 | -4263, 3087 | Grey asphalt, a row along each side; not in the survey | Level with the drive west of it, a guess; 29 cars |
-| -4447, 2880 and -4438, 2934 | Grey asphalt, a few cars; edges 79.2 and 79.1 m by the survey, less 2 m | Level at those heights, 6 cars each |
+| -4447, 2880 and -4438, 2934 | Grey asphalt, a few cars; edges 79.1 and 79.2 m by the survey, less 2 m | Level at those heights, 6 cars each |
 
 **Not seen, assumed:** how the sides look. Those of the first three and of the two at Lundby are drawn as dark openings between bands of concrete; the garage has closed walls; the number of levels comes from the height in the map. The photo shows the roof edge up to a metre beside the map's
 outline: cars that would have stood in the parapet moved in, and five that then had no room are left out.
