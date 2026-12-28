@@ -115,8 +115,8 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   (then 83.4 pictures/s, slowest 1 % 36.0 instead of 27.4, 108 late pictures instead of 372). Single pixels in the folds of clothes had a normal that was not a number, and their rays walked all of their 6,000 steps. Counted here on the
   stretch with the most stalls, 1920 x 1080: 3 of 38 pictures before, none after. **ea58d3c6d on the Tuxedo** (120 W): no stall in more than 14,000 pictures. Standard 83.1 and 84.6 pictures/s, slowest 1 % 35.1 and 38.3, card 7.3 to 7.5 ms, rays
   5.3 to 5.4, 122 and 71 late pictures; Cinematic 60.7 (55 to 56 before), 28.6, card 12.4 ms, rays 9.4: there the page needs 16 ms for a picture, its features 4.6 and our drawing 10.9.
-- **Open: a slow start in some rides.** At about x 535, z 811 to 516, 787 "all round" takes up to five times as long for some 55 pictures and comes down in steps of 13 to 17 pictures; the card's clock falls only later. Either the tree of what
-  moves (made anew every 16 pictures) or the walk that swaps coarse pieces for fine ones (about 14 pictures). `&bench` keeps a trail for it: `window.__game.rays`, for each picture its time, the round of `casters.js` and `rays.now`.
+- **Open: a slow start in some rides,** about 1 in 12. The trail of such a ride (Tuxedo, `01d252a95`) shows the same trees as in the others; only what traces is slow. Suspicion: a rays' buffer that has just been made anew. Since 28 December they
+  have their room from the start (`rays.md`, "Buffers that move"). Whether that was it only many rides on the Tuxedo can tell: about 30 without a slow one.
   `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work

@@ -1,6 +1,7 @@
 // ?renderer=webgpu&bench: a ride that is the same every time, down Avenyn to Brunnsparken at noon, and then one block of figures with a button that copies it.
 // &flying=2: so many pictures may be under way to the card (else three; 99: any number).
 // &steps=600: a ray gives up after so many steps through its tree (else rays/index.js: STEPS), to see whether one that finds no end holds up the card.
+// &room=130000: triangles that the rays' buffers hold from the start (else rays/index.js: LEVELS), to see what it costs when they have to grow on the way.
 // &share=0.67 (0.3 to 1): pixels traced per pixel shown, along each side; without it that of the level. It does not change on the way, or two rides could not be compared.
 import { t } from '../core/i18n.js';
 
@@ -14,11 +15,15 @@ const round = (x, n = 1) => +x.toFixed(n);
  * From the end of one picture to the end of the next, by the page's own clock: the browser's time of a turn may lie one turn back when the page was busy.
  */
 function createShares(ctx, renderer) {
+  const { device } = renderer.opened;
   const make = () => ({ n: 0, gap: 0, between: 0, features: 0, spare: 0, draw: 0, own: new Float64Array(ctx._took.length) }), quick = make(), slow = make();
+  const { queue } = device, { writeBuffer } = queue, { createBuffer } = device; let sent = 0, made = 0; // bytes, of all that draws
+  queue.writeBuffer = (buffer, at, data, from = 0, n = (data.length ?? data.byteLength) - from) => { sent += n * (data.BYTES_PER_ELEMENT ?? 1); writeBuffer.call(queue, buffer, at, data, from, n); };
+  device.createBuffer = (d) => { made += d.size; return createBuffer.call(device, d); };
   let was = performance.now(); const trail = window.__game.rays = []; // of each picture, what the rays' trees were like: for who looks from outside for what made one slow
   renderer.worked = (between) => {
     const now = performance.now(), s = now - was > LONG ? slow : quick;
-    s.n++; s.gap += now - was; s.between += +between; s.spare += ctx._spared(); s.draw += renderer.took; was = now; trail.push({ ms: round(now), round: renderer.ours.casters.round, ...renderer.ours.rays.now });
+    s.n++; s.gap += now - was; s.between += +between; s.spare += ctx._spared(); s.draw += renderer.took; was = now; trail.push({ ms: round(now), round: renderer.ours.casters.round, ...renderer.ours.rays.now, sent, made }); sent = made = 0;
     for (let i = 0; i < ctx._owners.length; i++) { s.own[i] += ctx._took[i]; s.features += ctx._took[i]; }
   };
   const say = ({ n, gap, between, features, spare, draw, own }) => {
@@ -30,7 +35,7 @@ function createShares(ctx, renderer) {
       'made between turns': each(between), 'features that take most, ms': Object.fromEntries(Object.entries(most).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, ms]) => [name, each(ms)])),
     };
   };
-  return () => { renderer.worked = null; return { 'in time': say(quick), late: say(slow) }; };
+  return () => { renderer.worked = null; delete queue.writeBuffer; delete device.createBuffer; return { 'in time': say(quick), late: say(slow) }; };
 }
 
 export async function bench(renderer) {

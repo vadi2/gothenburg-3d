@@ -20,13 +20,13 @@ import { createWeather } from './weather/index.js';
 const DEGREE = Math.PI / 180;
 
 /** opened: from openDevice(). Everything that draws; it knows nothing of the page. parts: those of another renderer on the same card, to use instead of new ones (jobs of the workbench, which work on one part). */
-export async function createRenderer({ device, features }, { THREE, assembler = createAssembler(THREE), textures = createTextures(device, features), format = 'rgba8unorm', level = 'standard', parts = {}, timed = false, steps }) {
+export async function createRenderer({ device, features }, { THREE, assembler = createAssembler(THREE), textures = createTextures(device, features), format = 'rgba8unorm', level = 'standard', parts = {}, timed = false, steps, room }) {
   const buffers = parts.buffers ?? createBuffers(device), raster = parts.raster ?? createRaster(device, { THREE, assembler, buffers, textures, toWGSL });
   const listOf = createList(THREE), surface = createSurface(device), main = raster.frameOf('main camera');
   const clip = new THREE.Matrix4(), clipWas = new THREE.Matrix4(), shaken = new THREE.Matrix4(), inverse = new THREE.Matrix4(), toView = new THREE.Vector3();
   const timer = timed ? createTimer(device) : null, size = [0, 0];
   let number = 0, seconds = 0, lights = null, over = null, hurry = 0; const sunWas = new THREE.Vector3(), sunNow = new THREE.Vector3();
-  const rays = parts.rays ?? createRays(device, { level, steps }), casters = parts.casters ?? createCasters(THREE, rays, { most: { low: 5e5, standard: 1.3e6, high: 5e6 }[level] });
+  const rays = parts.rays ?? createRays(device, { level, steps, room }), casters = parts.casters ?? createCasters(THREE, rays, { most: { low: 5e5, standard: 1.3e6, high: 5e6 }[level] });
   const [sky, film] = await Promise.all([parts.sky ?? createSky(device, { level }), parts.film ?? createFilm(device, { format, level })]), light = await createLight(device, { frameLayout: raster.frameLayout, rays, sky });
   const weather = await createWeather(device, { frameLayout: raster.frameLayout, rays, sky, light, level });
 

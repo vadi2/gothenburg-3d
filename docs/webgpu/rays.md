@@ -42,7 +42,7 @@ Avenyn, what the game shows within 250 m and 700 m of the camera:
 | built and uploaded, 3 workers / page alone | 1.1 s / 3.4 s | 2.3 s / 6.8 s |
 | nodes per triangle; triangles + nodes per triangle | 0.138; 55 bytes | 0.139; 55 bytes |
 
-- Instances: fixed 16 MB (65,536; the still ones twice, to swap them whole). Buffers grow by about a quarter, so up to that much more is slack. So 1.5 million triangles are some 100 to 120 MB on the card.
+- Instances: fixed 16 MB (65,536; the still ones twice, to swap them whole). Triangles and nodes get their room at the start (`LEVELS.room`, `NODES`): with those 16 MB about 110 MB in Standard, 136 in Cinematic. They grow by about a quarter only if that is not enough.
 - Memory here without `pick`: under 3 MB plus kept small meshes. With `pick: true`: as much again as the card's triangles and nodes.
 - 60,000 still and 500 moving: `setInstances` 0.8 ms (median, 95th of 100: 1.1) with `still`, 3 ms without; the still tree 140 ms in its worker.
 
@@ -55,6 +55,11 @@ Avenyn, what the game shows within 250 m and 700 m of the camera:
 - **Lost rays** (found with the Tuxedo, 27 December): a ray whose origin or way is not a number is sorted out by no box, walks its full 6,000 steps, and one single pixel of that kind held up the card for 17 ms, in 7 of 100
   pictures at 1080p. They came from pixels whose normal had no length: relief on a triangle seen exactly edge-on, as in the folds of clothes. Such a pixel now takes the triangle's own normal (`points_` in `glsl/chunks.js`), and a ray
   from nowhere or to nowhere ends at once. The sun's pass was never hit, as a comparison with such a normal is false. `scripts/webgpu/jobs/no-normal.js` looks for such pixels. The longest usual ray in 70 million took 420 steps.
+
+- **Buffers that move** (28 December). They used to begin small, and grew or closed their holes in a new buffer: 15 to 19 times until the end of the ride of `&bench`, 6 or 7 of them on the way. In about 1 of 12 rides on the Tuxedo everything that traces was
+  4 to 7 times as slow for a second, with the same trees as in the other rides, and got better in steps of 0.3 s. The suspicion, not proven: a new buffer lies badly at first. Now they do not move at all on that ride
+  (`scripts/webgpu/jobs/relocate.js` counts it, without drawing). `&bench&room=130000` brings the old way back, `relocated` in the trail says in which picture it happened.
+- **A tree fitted round other things** (found with the Tuxedo): as many things moved as before, but not the same ones, and the old tree was used for them for one picture, up to 9 times as large as a new one. It is now made anew at once.
 
 ## Open or weak
 - No speed measured on a graphics card. No coarser far meshes: every triangle that is given is traced.

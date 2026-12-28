@@ -7,7 +7,9 @@ import { Room } from './alloc.js';
 import { pick } from './pick.js';
 
 const NODE = NODE_WORDS * 4, TRI = TRI_WORDS * 4, INSTANCE = INSTANCE_WORDS * 4;
-const LEVELS = { standard: { triangles: 1.5e6, upload: 4 * 2 ** 20 }, high: { triangles: 6e6, upload: 8 * 2 ** 20 } };
+// room: triangles that the buffers hold from the start, and NODES as many nodes. Growing, or closing holes, makes a new buffer, and that is to be avoided during a ride (docs/webgpu/rays.md).
+const LEVELS = { low: { triangles: 1.5e6, upload: 4 * 2 ** 20, room: 9e5 }, standard: { triangles: 1.5e6, upload: 4 * 2 ** 20, room: 1.6e6 }, high: { triangles: 6e6, upload: 8 * 2 ** 20, room: 2e6 } };
+const NODES = 0.2; // for each triangle; along Avenyn it is 0.14
 const STEPS = 6000; // through the trees, before a ray gives up; the longest usual one takes about 300
 const GREY = 0x808080;
 const NORMALIZED = { Int8Array: 127, Uint8Array: 255, Int16Array: 32767, Uint16Array: 65535 };
@@ -77,7 +79,7 @@ function makeBuilders(wanted) {
 }
 
 /**
- * opts: level 'standard' | 'high'; steps: see STEPS; maxTriangles; maxInstances; uploadBytes per picture; workers (0: build on the page); pick: true keeps a copy of everything here so that
+ * opts: level 'low' | 'standard' | 'high'; steps: see STEPS; room: see LEVELS; maxTriangles; maxInstances; uploadBytes per picture; workers (0: build on the page); pick: true keeps a copy of everything here so that
  * pick() works (for tests); onEvict(id): a mesh made room for a more important one.
  */
 export function createRays(device, opts = {}) {
@@ -95,7 +97,8 @@ export function createRays(device, opts = {}) {
   // Meshes. A version is one build of a mesh: `live` is on the card and can be hit, `next` is on its way.
   const meshes = new Map(), slots = [], freeSlots = [], waiting = []; // waiting: meshes whose next version is built and waits for upload
   let reserved = 0;
-  const triRoom = new Room(Math.min(triMost, 1 << 17)), nodeRoom = new Room(Math.min(nodeMost, 1 << 15));
+  const room = opts.room ?? level.room, triRoom = new Room(Math.min(triMost, room)), nodeRoom = new Room(Math.min(nodeMost, Math.ceil(room * NODES)));
+  let relocated = 0;
   let triBuffer = create('triangles', triRoom.size * TRI), nodeBuffer = create('nodes', nodeRoom.size * NODE);
   let table = new Uint32Array(4 + 8 * 1024), tableBuffer = create('meshes', table.byteLength), tableFrom = 0, tableTo = table.length; // [from, to): words to write
 
@@ -229,7 +232,7 @@ export function createRays(device, opts = {}) {
     old.destroy();
     if (tri) triBuffer = buffer; else nodeBuffer = buffer;
     for (const b of blocks) { b.v[at] = b.at; if (b.m.live === b.v) writeEntry(b.m); }
-    group = null;
+    group = null; relocated++;
     return true;
   }
   const take = (kind, n) => {
@@ -384,10 +387,10 @@ export function createRays(device, opts = {}) {
     wgsl: ({ group: g }) => text.replaceAll('RAYS_GROUP', String(g)).replace('RAYS_STEPS;', `${steps}u;`),
     /** Something is still on its way: keep calling update(). */
     get busy() { return !dead && ([...meshes.values()].some((m) => m.next) || stillDirty || !!stillJob || !!stillUpload || movingDirty || movingNew); },
-    /** For the speed test, in every picture: { moving: things, age: how often their tree has been fitted since it was made, or 15 at once if it has grown too much: then the next is a new one, surface: half of that of all its nodes, in m2, still: things, number: how many trees of them there have been, triangles: room taken, sending: is a new tree of them under way } */
+    /** For the speed test, in every picture: { moving: things, age: how often their tree has been fitted since it was made, surface: half of that of all its nodes, in m2, still: things, number: how many trees of them there have been, triangles: room taken, sending: is a new tree of them under way, relocated: how often the triangles or the nodes have gone to a new buffer } */
     get now() {
       const { count: moving = 0, age = 0, surface = 0 } = movingTree ?? {};
-      return { moving, age, surface: Math.round(surface), still: still?.count ?? 0, number: stillNumber, triangles: triRoom.used, sending: !!stillJob || !!stillUpload };
+      return { moving, age, surface: Math.round(surface), still: still?.count ?? 0, number: stillNumber, triangles: triRoom.used, sending: !!stillJob || !!stillUpload, relocated };
     },
     get stats() {
       let triangles = 0, nodes = 0, waitingMeshes = 0, memory = transforms.byteLength + meshOf.byteLength * 3 + table.byteLength;

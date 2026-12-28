@@ -11,7 +11,7 @@ export const TRI_WORDS = 11;
 /** An instance, 16 words: three rows of city -> mesh, each with one coordinate of the mesh's centre in the city in the fourth place; mesh slot, tint, flags, number. */
 export const INSTANCE_WORDS = 16;
 
-const REFITS = 15;
+const REFITS = 15, GROWN = 1.3;
 const FEW = 8; // so many instances fit into one node: how they are halved hardly matters, and working it out took most of the time
 const BINS = 16, DEEP = 40; // deeper than this, halves by count: the stack in the shader is finite
 const binLo = new Float32Array(3 * BINS * 3), binHi = new Float32Array(3 * BINS * 3), binN = new Int32Array(3 * BINS), rightCost = new Float64Array(BINS);
@@ -269,7 +269,8 @@ function refit(nodes, boxes) {
 /**
  * The tree over instances, and their records in the order of its leaves. transforms: 12 per instance (rows of mesh -> city); slot: the mesh's number or -1 to leave out;
  * meshBox: 6 per slot (centre, half); word: what a record says for each slot; tints, flags, number: per instance. `list`, if given, says which instances, `n` how many.
- * before: the answer of the last time, for what moves only a little from one picture to the next: its tree is kept (its `nodes` are written anew) and only fitted, REFITS times in a row.
+ * before: the answer of the last time, for what moves only a little from one picture to the next: its tree is kept (its `nodes` are written anew) and only fitted, REFITS times in a row,
+ * unless it grows by more than GROWN: then as many things have come as have gone, or something has jumped, and it is made anew at once.
  * -> { nodes, records (Uint32Array), count, and for the next time order, age, first; surface: of all its nodes }
  */
 export function buildTop({ transforms, slot, meshBox, word, tints, flags, number, list, n, before }) {
@@ -293,14 +294,16 @@ export function buildTop({ transforms, slot, meshBox, word, tints, flags, number
     made[w + 12] = word[s]; made[w + 13] = tints ? tints[i] : 0xffffff; made[w + 14] = flags ? flags[i] : 0; made[w + 15] = number ? number[i] : i;
     count++;
   }
-  const again = count > 0 && before?.count === count && before.age < REFITS; // of as many things any tree is right, only not as good
-  const { nodes, order } = again ? before : buildTree(boxes, count, 1), records = new Uint32Array(count * INSTANCE_WORDS);
+  const sorted = new Float32Array(count * 6), fit = ({ nodes, order }) => {
+    for (let i = 0; i < count; i++) for (let k = 0; k < 6; k++) sorted[i * 6 + k] = boxes[order[i] * 6 + k];
+    return count ? refit(nodes, sorted) : 0;
+  };
+  let tree = count > 0 && before?.count === count && before.age < REFITS ? before : null, surface = 0, age = 0, first = 0; // of as many things any tree is right, only not as good
+  if (tree) { surface = fit(tree); age = tree.age + 1; first = tree.first; if (surface > GROWN * first) tree = null; }
+  if (!tree) { tree = buildTree(boxes, count, 1); first = surface = fit(tree); age = 0; }
+  const { nodes, order } = tree, records = new Uint32Array(count * INSTANCE_WORDS);
   for (let i = 0; i < count; i++) { const from = order[i] * INSTANCE_WORDS; for (let k = 0; k < INSTANCE_WORDS; k++) records[i * INSTANCE_WORDS + k] = made[from + k]; }
-  const sorted = new Float32Array(count * 6);
-  for (let i = 0; i < count; i++) for (let k = 0; k < 6; k++) sorted[i * 6 + k] = boxes[order[i] * 6 + k];
-  const surface = count ? refit(nodes, sorted) : 0; // of a new tree: what the fitted ones are compared with
-  if (!again) return { nodes, records, count, order, first: surface, surface, age: 0 };
-  return { nodes, records, count, order, first: before.first, surface, age: surface > 1.3 * before.first ? REFITS : before.age + 1 }; // something has jumped: a new tree next time
+  return { nodes, records, count, order, first, surface, age };
 }
 
 /** What a worker does; also without one. -> [answer, buffers to hand over] */

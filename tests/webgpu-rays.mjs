@@ -214,6 +214,20 @@ async function add(rays, scene, id, spec) {
   rays.destroy();
 }
 
+// What moves: as many things as before, but others. Their tree is made anew at once, not fitted round things that lie elsewhere.
+{
+  const rays = createRays(fakeDevice(), { pick: true }), scene = { meshes: new Map(), instances: [] }, things = () => Array.from({ length: 300 }, (_, i) => ({ mesh: 1, m: transform(90), flags: 2 }));
+  await add(rays, scene, 1, { positions: scatter(20, 1, 1) });
+  scene.instances = things(); place(rays, scene); await settle(rays);
+  const { surface, age } = rays.now;
+  place(rays, scene); await settle(rays);
+  check(rays.now.age === age + 1, `the same things: their tree is ${rays.now.age} pictures old, not ${age + 1}`);
+  scene.instances = things(); place(rays, scene); await settle(rays);
+  check(rays.now.age === 0 && rays.now.surface < 1.3 * surface, `as many others: age ${rays.now.age}, surface ${rays.now.surface} after ${surface}`);
+  compare(rays, scene, 700, [-90, -90, -90], [90, 90, 90], 'others that move');
+  rays.destroy();
+}
+
 // ---------- 2. Far from the middle of the city: no hit from 1 cm above, no gap between neighbours
 {
   const rays = createRays(fakeDevice(), { pick: true }), n = 64, at = [2400, 30, -2450];
@@ -290,7 +304,7 @@ async function add(rays, scene, id, spec) {
 
 // ---------- 4. Meshes come and go 2,000 times, in little room
 {
-  const most = 220000, rays = createRays(fakeDevice(), { pick: true, maxTriangles: most, uploadBytes: 300000, onEvict: (id) => scene.meshes.delete(id) }), scene = { meshes: new Map(), instances: [] };
+  const most = 220000, rays = createRays(fakeDevice(), { pick: true, room: 1 << 15, maxTriangles: most, uploadBytes: 300000, onEvict: (id) => scene.meshes.delete(id) }), scene = { meshes: new Map(), instances: [] };
   const shapes = [scatter(4000, 5, 0.5), scatter(700, 5, 1), scatter(60, 5, 3), scatter(1, 1, 2), scatter(9000, 5, 0.3), scatter(1500, 5, 0.8)];
   let buffers = new Set(), turns = 0, refused = 0;
   for (let i = 0; i < 90; i++) scene.instances.push({ mesh: i, m: transform(50), flags: i < 80 ? 0 : 2 });
