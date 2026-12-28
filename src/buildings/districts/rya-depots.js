@@ -33,6 +33,7 @@ const { LOOKS: OWN, named } = nameLooks('ryaDepots', [
   ...[[-5853.95, 1405.15, '#7f9099'], [-5842.1, 1414.2, '#d3dad8'], [-5818.55, 1413.95, '#8c6050'], [-5811.75, 1424, '#9e6e5a'], [-5835.2, 1451.65, '#6d7c86'], [-5828.95, 1431.8, '#4d5a62']].map(([x, z, felt]) => [x, z, sheet(GREY, { hall: 1, felt })]), // one hall in the port under six kinds of roof
   ...[[-5184.65, 1304.7, '#5d676c', GREY], [-5184.5, 1285.6, '#5d6b75', GREY], [-5170.95, 1300.75, '#d2d1c6', PALE], [-5158, 1293.35, '#6a747a', GREY], [-5183.3, 1319.1, '#c98a78', PALE], [-5182.1, 1335.7, '#53616b', GREY], [-5161.95, 1321.25, '#64727c', PALE]].map(([x, z, felt, wall]) => [x, z, sheet(wall, { hall: 1, felt })]), // the factory by the railway, built bit by bit
   [-5117.75, 1637.5, sheet(WHITE, { hall: 1, felt: '#edf0ef', cap: '#edf0ef' })], [-5112.5, 1696.65, sheet(GREY, { hall: 1, felt: '#75838b' })], // a white tent and a long hall beside the rails
+  [-4529.75, 681.5, sheet(WHITE, { hall: 1, felt: '#e4e6e3', cap: '#e4e6e3', noPlant: 1 })], // the long white shed at the northern edge of the works
   [-5134.5, 1374, sheet('#a5583f', { felt: '#b9684c' })], [-5131, 1410, sheet('#a5583f', { felt: '#b9684c' })], // the two sheds by the railway under red sheet
 ]);
 export const LOOKS = { ...RULE, ...OWN };
