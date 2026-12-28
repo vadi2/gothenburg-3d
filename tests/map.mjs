@@ -95,7 +95,7 @@ async function riding() {
   await page.keyboard.press('0');
   check('after a look at the whole city it comes to rest up close', await calm(), await page.evaluate(() => `drawn ${window.whole.length} times, ${window.whole.filter((all) => !all).length} with tiles missing`));
   for (const [i, key] of ['=', '=', '=', '-', '-', '-', '-', '=', '='].entries()) {
-    await page.evaluate(() => { window.whole = []; });
+    await page.evaluate(() => { window.whole = []; window.before = null; });
     await page.keyboard.press(key); await calm();
     zoomed[`${i + 1}${key === '=' ? '+' : '-'}`] = await page.evaluate(() => window.whole.filter((all) => !all).length);
   }

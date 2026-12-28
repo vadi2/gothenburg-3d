@@ -116,7 +116,7 @@ export function createMapEngine(ctx) {
     const span = TILE_PX / scale, seam = 0.5 / px, wanted = around(scale, x, z, halfW, halfH), missing = [];
     const out = Math.max(1, px * density * 1.5 / scale); // zoomed out so many times, it is still these tiles, and `most` of them
     const most = (halfW * 2 * out / span + 1) * (halfH * 2 * out / span + 1);
-    const limit = Math.max(KEEP, wanted.length * 2, ahead ? Math.min(KEEP_OPEN, most * 3.5) : 0);
+    const limit = Math.max(KEEP, scale === COARSEST ? 0 : wanted.length * 2, ahead ? Math.min(KEEP_OPEN, most * 3.5) : 0);
     g.save();
     g.scale(px, px);
     for (const [i, j] of wanted) {
