@@ -8,15 +8,17 @@ import { giveDoors } from './entrances.js';
 import { DOORS } from './svarte-mosse-doors.js';
 import { settleTops } from './svarte-mosse-tops.js';
 
-const WHITE = ['#e4e2da', '#dedbd1'], BRICK = ['#6b4238', '#664036'], SLATE = '#454d54', TILES = '#968c89', ORANGE = '#cf7748';
+const WHITE = ['#e4e2da', '#dedbd1'], BRICK = ['#6b4238', '#664036'], SLATE = '#454d54', TILES = '#968c89', RED_TILES = '#94766b', ORANGE = '#cf7748';
 const SUN = [0.7, -1]; // [east, north]: walls to the south and to the east, as the yards lie
-const RAILS = { cols: ['#e9e9e5'], every: 3, from: 1, min: 14 };
+const RAILS = { cols: ['#e9e9e5'], screen: '#c4c8c9', every: 3, from: 1, min: 14 };
 /** Four floors of dark red brick round a yard, white balconies on every front to the south and the east, one low roof of dark sheet all the way round. */
 const yard = { style: LAMELLA, walls: BRICK, brick: 1, roof: 'hipped', sheet: SLATE, tiles: 1, pitch: 0.3, stack: 0, balcony: [{ ...RAILS, to: SUN, both: 1 }, { ...RAILS, hole: 1, to: SUN }] };
 /** The one whose eastern wing has them towards the yard instead. */
 const yardWest = { ...yard, balcony: [{ ...RAILS, to: [0, -1], both: 1 }, { ...RAILS, hole: 1, to: SUN }, { ...RAILS, hole: 1, to: [-1, 0] }] };
-/** Homes of upright boards under steep brown tiles, two windows up in each gable. */
-const row = (wall) => ({ style: WOOD, walls: [wall], roof: 'gabled', tiles: 1, felt: TILES, pitch: 0.85, steep: 1, dormers: 'gables', corners: '#f0efe9', plain: 1, stack: 0, lights: 0 });
+/** Homes of upright boards nearly down to the ground, white windows, one up in the middle of each gable, steep tiles: read off the picture in the city's report. */
+const SASH = '#eceae4';
+const row = (wall, tiles) => ({ style: WOOD, walls: [wall], roof: 'gabled', tiles: 1, felt: tiles, pitch: 0.85, steep: 1, corners: '#f0efe9', plain: 1, stack: 0, lights: 0,
+  casements: { frame: SASH, trim: '#f0efe9', door: '#e3e1da', leaves: 1, every: 3.2, pair: 0, w: 1.3, h: 1.2, sill: 0.9, cross: 0, attic: [1.5, 1.15], lift: 0.1, foot: '#8d8c88', boards: [0.2, 0.9] } });
 const HOME = 9.6, BESIDE = 1.3, WAY = 0.7, GUTTER = 3, EAVES = 32; // m of a row for each home, about; m from the side of a shed to the middle of a door, as wished and at least; dm: the survey measures the gutter, which hangs lower than the top of the wall; and no wall is lower than this, where the ground beside it made it so
 const low = (walls, felt, roof = 'flat', more = {}) => ({ style: LAMELLA, walls, roof, plain: 1, ...(roof === 'flat' || more.tiles ? { felt } : { sheet: felt, pitch: 0.3 }), ...more });
 const garages = (sheet, gates) => ({ style: INDUSTRY, walls: ['#b9b4a6'], roof: 'gabled', sheet, pitch: 0.12, gates });
@@ -24,6 +26,8 @@ const of = (look, places) => places.map(([x, z]) => [x, z, look]);
 const shed = (wall) => ({ style: WOOD, walls: [wall], roof: 'gabled', tiles: 1, felt: TILES, pitch: 0.6, steep: 1, plain: 1, blind: 'boards', gable: wall, corners: '#f0efe9' });
 const SURVEYED = [[-4574.1, -1726], [-4536.6, -1780.8], [-4708.6, -1700.7], [-4752.6, -1612.3]];
 const HUTS = [[-4681.9, -1790], [-4701.5, -1843.4], [-4703.6, -1819.8], [-4712.1, -1818.7], [-4600.4, -1794.2], [-4586.7, -1791.4], [-4687, -1791.1], [-4688, -1721.2], [-4602.8, -1718.4], [-4702.7, -1709.7], [-4619.5, -1709], [-4525.2, -1706.4], [-4617.7, -1664.9], [-4710.2, -1656], [-4696.8, -1653.2], [-4641.1, -1638.4], [-4716.6, -1628.5]];
+/** Rows whose tiles are grey-brown in the photo of 2025; those of the others are redder. */
+const GREY = [[-4706.2, -1879], [-4670.6, -1864.3], [-4713, -1857.8], [-4645.9, -1854.2], [-4627, -1848.4], [-4572.6, -1828.3], [-4539.5, -1816.8], [-4529.2, -1795.3], [-4555.9, -1780.1], [-4529.4, -1773.4], [-4559.9, -1755], [-4532.9, -1751], [-4741.7, -1739.5], [-4711.6, -1737.3], [-4536.7, -1728.6], [-4580.3, -1657], [-4557.2, -1650.2], [-4571, -1634.3], [-4580.9, -1614.2], [-4752.1, -1604.9], [-4628.1, -1602.1], [-4603.8, -1599.2], [-4728.4, -1598.6], [-4688.9, -1587.7]];
 const PAINTS = ['#e9e8e2', '#e7dfb9', '#e9e8e2', '#dfe6ea', '#e7dfb9'];
 
 // Middle of each house (x east, z south, metres) and its look.
@@ -32,7 +36,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('mosse', [
   [-4541.1, -2231, yardWest, 0, 0, undefined, 4],
   [-4636.1, -2528.8, { style: LAMELLA, walls: WHITE, roof: 'gabled', sheet: '#6f7878', pitch: 0.2, balcony: { cols: ['#e6e6e2'], every: 4, from: 1, min: 14, to: [0, -1] } }],
   // Solvädersbyn: one colour for a house, white and pale yellow the most
-  ...[[-4706.3, -1879], [-4670.6, -1864.3], [-4713, -1857.8], [-4645.9, -1854.2], [-4626.9, -1848.5], [-4675.2, -1843.2], [-4602.7, -1839], [-4572.5, -1828.3], [-4630.9, -1822.1], [-4676.6, -1819], [-4605.4, -1818.4], [-4539.5, -1816.8], [-4574.3, -1805.7], [-4656.4, -1799], [-4632.2, -1796.3], [-4529.2, -1795.3], [-4555.9, -1780.2], [-4529.4, -1773.4], [-4657.1, -1769.2], [-4676.8, -1768], [-4634.9, -1767], [-4616.2, -1759.6], [-4583, -1757.9], [-4559.9, -1755], [-4532.9, -1751], [-4741.7, -1739.5], [-4711.6, -1737.3], [-4677.1, -1737.4], [-4588.7, -1732.7], [-4536.7, -1728.6], [-4624, -1728.3], [-4564, -1723.6], [-4654.1, -1712], [-4738.8, -1710.8], [-4714.8, -1695], [-4680.1, -1692.1], [-4655.8, -1685.9], [-4636, -1682.4], [-4742.6, -1680.2], [-4717.7, -1671.6], [-4683.9, -1666.3], [-4643.7, -1658.1], [-4580.3, -1657], [-4748, -1654.7], [-4557.2, -1650.2], [-4612.9, -1646.3], [-4670.3, -1640.6], [-4570.9, -1634.2], [-4753.9, -1631.4], [-4621.1, -1621.8], [-4580.9, -1614.2], [-4697.5, -1614.1], [-4668.5, -1606.1], [-4752.1, -1604.9], [-4628.1, -1602.1], [-4603.8, -1599.2], [-4728.4, -1598.6], [-4688.9, -1587.7]].map(([x, z], i) => [x, z, row(PAINTS[(i * 3) % 5])]),
+  ...[[-4706.3, -1879], [-4670.6, -1864.3], [-4713, -1857.8], [-4645.9, -1854.2], [-4626.9, -1848.5], [-4675.2, -1843.2], [-4602.7, -1839], [-4572.5, -1828.3], [-4630.9, -1822.1], [-4676.6, -1819], [-4605.4, -1818.4], [-4539.5, -1816.8], [-4574.3, -1805.7], [-4656.4, -1799], [-4632.2, -1796.3], [-4529.2, -1795.3], [-4555.9, -1780.2], [-4529.4, -1773.4], [-4657.1, -1769.2], [-4676.8, -1768], [-4634.9, -1767], [-4616.2, -1759.6], [-4583, -1757.9], [-4559.9, -1755], [-4532.9, -1751], [-4741.7, -1739.5], [-4711.6, -1737.3], [-4677.1, -1737.4], [-4588.7, -1732.7], [-4536.7, -1728.6], [-4624, -1728.3], [-4564, -1723.6], [-4654.1, -1712], [-4738.8, -1710.8], [-4714.8, -1695], [-4680.1, -1692.1], [-4655.8, -1685.9], [-4636, -1682.4], [-4742.6, -1680.2], [-4717.7, -1671.6], [-4683.9, -1666.3], [-4643.7, -1658.1], [-4580.3, -1657], [-4748, -1654.7], [-4557.2, -1650.2], [-4612.9, -1646.3], [-4670.3, -1640.6], [-4570.9, -1634.2], [-4753.9, -1631.4], [-4621.1, -1621.8], [-4580.9, -1614.2], [-4697.5, -1614.1], [-4668.5, -1606.1], [-4752.1, -1604.9], [-4628.1, -1602.1], [-4603.8, -1599.2], [-4728.4, -1598.6], [-4688.9, -1587.7]].map(([x, z], i) => [x, z, row(PAINTS[(i * 3) % 5], GREY.some(([u, w]) => Math.hypot(u - x, w - z) < 1) ? TILES : RED_TILES)]),
   // Garages: ridged roofs of grey sheet in the north, orange tiles by the pond
   ...of(garages('#6f7a80', [1, 0]), [[-4677, -2474.7], [-4736.6, -2437.8], [-4683.6, -2436.2], [-4717.4, -2434.5], [-4648.2, -2423.3]]),
   ...of({ ...garages(undefined, [0, -1]), tiles: 1, felt: ORANGE, pitch: 0.3 }, [[-4792.4, -2194.9], [-4784.6, -2158.3], [-4790.6, -2121.7], [-4784.8, -2045.5]]),
@@ -55,7 +59,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('mosse', [
 ]);
 
 /** The sheds in the gardens of the rows, by the lanes (pipeline/svarte-mosse-sheds.json); what colour each has is a guess. */
-const GARDEN = Object.fromEntries(['#8a5a48', '#e4e2da', '#a89a86', '#e4e2da', '#dfd6b0'].map((wall, i) => [`mosseShed${i}`, shed(wall)]));
+const GARDEN = Object.fromEntries(['#8a5a48', '#e4e2da', '#a89a86', '#e4e2da', '#dfd6b0'].map((wall, i) => [`mosseShed${i}`, { ...shed(wall), blind: undefined, casements: { frame: SASH, trim: '#f0efe9', door: wall === '#e4e2da' ? '#cfcdc5' : SASH, leaves: 1, w: 0, foot: '#8d8c88', boards: [0.12, 0.9] } }]));
 Object.assign(LOOKS, GARDEN);
 
 /** A small gable for each home of the row on both sides of the ridge, and a door on the side with the sheds, clear of them. `sheds`: their outlines, dm. */
@@ -88,8 +92,8 @@ export function settle(buildings) {
   for (const b of here) if (b.c === 'shed') { b.look = `mosseShed${(sheds++ * 3) % 5}`; b.rc = TILES; }
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) if (LOOKS[b.look]) b.rs = LOOKS[b.look].roof; // read off the photo
-  const small = here.filter((b) => !LOOKS[b.look]?.dormers).map((b) => b.r[0]);
-  for (const b of buildings) if (LOOKS[b.look]?.dormers) giveHomes(b, small);
+  const small = here.filter((b) => !LOOKS[b.look]?.casements?.attic).map((b) => b.r[0]);
+  for (const b of buildings) if (LOOKS[b.look]?.casements?.attic) giveHomes(b, small);
   giveDoors(buildings, DOORS, 'pathDoors'); // the walls they are on have no others
   for (const b of buildings) if (b.pathDoors && LOOKS[b.look]) b.exactDoors = true; // or they would stand up to 1.6 m beside their walks
   return found + sheds + settleTops(buildings);
