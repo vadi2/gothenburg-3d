@@ -4,22 +4,21 @@ import { INDUSTRY, LAMELLA } from '../styles.js';
 import { CLOSED } from './rows.js';
 import { houseAt, nameLooks, settleHouses } from './settle.js';
 
-/** The sides of the factory's plant, along its walls and across. */
-const ALONG = [0.2, 0.98], ACROSS = [0.98, -0.2];
-/** What stands on a roof, read off the photo, where a roof leans south by a quarter of its height: `lean` m, taken off again. */
+const round = (n) => Math.round(n * 100) / 100;
+/** Four corners round (x, z) for `works`: `a` to either side along the direction [ux, uz], `b` across it. */
+const corners = (x, z, [ux, uz], a, b) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([u, v]) => [round(x + ux * a * u - uz * b * v), round(z + uz * a * u + ux * b * v)]);
+/** The direction across the factory, from its western wall to its eastern. */
+const ACROSS = [0.98, -0.2];
+/** What stands on a roof, read off the photo, where a roof leans south by about a quarter of its height: `lean` m, taken off again; 0 where the place is the survey's. */
 const onRoof = (lean) => ({
   /** A box round (x, z): half its width, half its length along the factory, its height; `more`: rows. */
-  box(x, z, wide, long, walls, skin = 'white', more) {
-    const at = [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([u, v]) => [x + ACROSS[0] * wide * u + ALONG[0] * long * v, z - lean + ACROSS[1] * wide * u + ALONG[1] * long * v]);
-    return { at: at.map((q) => Math.round(q * 100) / 100), skin, walls, ...more };
-  },
-  /** An air duct along the points x, z, x, z ...: a box for each straight piece. */
+  box: (x, z, wide, long, walls, skin = 'white', more) => ({ at: corners(x, z - lean, ACROSS, wide, long), skin, walls, ...more }),
+  /** An air duct along the points x, z, x, z ...: a box for each straight piece, half a width longer at both ends so that they meet in the bends. */
   duct(points, width = 0.9, walls = 1.2, skin = 'pale') {
     const pieces = [];
     for (let i = 0; i + 3 < points.length; i += 2) {
-      const [x0, z0, x1, z1] = points.slice(i, i + 4), l = Math.hypot(x1 - x0, z1 - z0), h = width / 2, ux = (x1 - x0) / l * h, uz = (z1 - z0) / l * h;
-      const at = [x0 - ux + uz, z0 - uz - ux, x1 + ux + uz, z1 + uz - ux, x1 + ux - uz, z1 + uz + ux, x0 - ux - uz, z0 - uz + ux];
-      pieces.push({ at: at.map((q, k) => Math.round((k % 2 ? q - lean : q) * 100) / 100), skin, walls });
+      const [x0, z0, x1, z1] = points.slice(i, i + 4), l = Math.hypot(x1 - x0, z1 - z0);
+      pieces.push({ at: corners((x0 + x1) / 2, (z0 + z1) / 2 - lean, [(x1 - x0) / l, (z1 - z0) / l], (l + width) / 2, width / 2), skin, walls });
     }
     return pieces;
   },
@@ -57,18 +56,19 @@ const HALL = [
 const works = (felt, more) => ({ style: INDUSTRY, walls: ['#c4c6c4'], brick: 0, roof: 'flat', felt, cap: felt, noPlant: 1, ...more });
 const TALL = { hall: 6, walls: ['#8798a8'] }, LOW = { hall: 1, grounded: 1 };
 const orange = { style: LAMELLA, walls: ['#d3cab4'], plain: 1, grounded: 1, sober: 1, stack: 0, noPlant: 1 };
-const flat = (felt, more) => ({ style: INDUSTRY, walls: ['#d9d8d1'], brick: 0, roof: 'flat', felt, cap: felt, noPlant: 1, ...more });
+const flat = (felt, more) => works(felt, { walls: ['#d9d8d1'], ...more });
 
-/** The middle of the piece, x and z; its look; where its floor lies, in metres above the sea: in the survey, or nearer to the game's ground where that is lower (the hall, the west of the factory). */
+/** The middle of the piece, x and z; its look; its floor in metres above the sea: 15.2 as in the survey, less in the west and the main hall of the factory, where the game's ground is lower; the house of three wings on the game's
+ * ground, 2 m below the survey's. */
 const HOUSES = [
   [-1713, 5119.2, works('#5e656a', { hall: 3, works: HALL }), 13.2],
   [-1683.2, 5092.6, works('#666d70', { works: low.duct([-1684.1, 5100, -1680.5, 5099.4, -1676.8, 5115.9, -1673.6, 5131.8]) }), 15.2],
-  [-1734.2, 5030.3, works('#697072', { ...TALL, hall: 4, works: [onRoof(0).box(-1714.3, 5020.3, 1.7, 2.2, 2.7, 'sheet'), mid.box(-1733.2, 5035.2, 1, 2.3, 1, 'drab'), mid.box(-1724.6, 5033.8, 1, 3, 1.8, 'pale', { rows: 3, fill: 0.9 }), mid.box(-1719.6, 5032.7, 1, 3, 1.8, 'pale', { rows: 3, fill: 0.9 })] }), 15.2],
+  [-1734.2, 5030.3, works('#697072', { ...TALL, hall: 4, works: [mid.box(-1733.2, 5035.2, 1, 2.3, 1, 'drab'), mid.box(-1724.6, 5033.8, 1, 3, 1.8, 'pale', { rows: 3, fill: 0.9 }), mid.box(-1719.6, 5032.7, 1, 3, 1.8, 'pale', { rows: 3, fill: 0.9 })] }), 15.2],
   [-1734.5, 5003.3, works('#626a6d', { ...TALL, tower: [
     { style: CLOSED, ring: [-1744.5, -4998.5, -1738.5, -5026, -1729.5, -5024, -1734.5, -4998], h: 36.7, wall: '#a9b0b2', cap: '#6f7677', noPlant: 1 },
     { style: CLOSED, ring: [-1744, -4999, -1743, -5002.2, -1734.4, -5001.2, -1735, -4998.6], from: 36.7, h: 38.7, wall: '#8d9495', cap: '#6f7677', noPlant: 1 }],
-  works: [high.box(-1727.5, 5028.4, 1.8, 1.6, 1.5, 'sheet')] }), 15.2],
-  [-1725.9, 4987, works('#8b8a86', { ...TALL, hall: 4 }), 15.2], [-1715.2, 5006.8, works('#747470', { works: [low.box(-1714.3, 5015.6, 2.8, 0.5, 1)] }), 15.2],
+  works: [high.box(-1727.5, 5026, 1.8, 1.6, 1.5, 'sheet')] }), 15.2],
+  [-1725.9, 4987, works('#8b8a86', { ...TALL, hall: 4 }), 15.2], [-1715.2, 5006.8, works('#747470', { works: [low.box(-1714.3, 5015.6, 2.8, 0.5, 1), onRoof(0).box(-1714.3, 5018.7, 1.7, 1.7, 13.4, 'sheet')] }), 15.2],
   [-1760.7, 5018.5, works('#8a8f92', { works: [low.box(-1764.6, 5009.9, 1.2, 0.8, 1.2)] }), 15.2], [-1696.3, 5037.6, works('#6b7173'), 15.2], [-1768, 5040.5, works('#c9993f', { walls: ['#d3a348'] }), 15.2],
   [-1768.2, 5052.8, works('#6a6e71', LOW), 12.4],
   [-1764.5, 5136.7, works('#77838b', { ...LOW, works: [[-1766.3, 5147.3], [-1760.4, 5145.8]].map(([x, z]) => low.box(x, z, 2.2, 5, 1.7, 'sheet', { rows: 4, fill: 0.6 })) }), 11.6],
@@ -84,6 +84,7 @@ const HOUSES = [
 ];
 const { LOOKS, named } = nameLooks('hogsboRoofs', HOUSES.map((h) => h.slice(0, 3)));
 export { LOOKS };
+export const FLOORS = HOUSES.map(([x, z, , floor]) => [x, z, floor]); // for tests/solar-panels.mjs
 
 /** Gives each piece its look and its floor. */
 export function settle(buildings) {
@@ -91,7 +92,7 @@ export function settle(buildings) {
   for (const b of buildings) {
     if (!(b.look in LOOKS)) continue;
     b.floor = houseAt(HOUSES, b.r[0])[3]; b.exact = 1;
-    b.deep = 3; // the factory stands across the end of the height grid, z 5168
+    b.deep = 3; // the factory stands across the end of the height grid, z 5168; no harm to the others
   }
   return found;
 }
