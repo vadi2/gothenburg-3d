@@ -5,7 +5,7 @@ const WHITE = '#e2e3e1', RED = '#9c4a3e', BLUE = '#2f7fae', SAND = '#cfc6b2', GR
 /** x, z of the rear end and of the front, colour of the cab, and of the trailer behind it: features/standing-lorries.js. */
 export const LORRIES = [
   [1243, -2656, 1245.5, -2665, WHITE], [1255.5, -2653, 1258, -2662, WHITE], [1284, -2644.2, 1286.7, -2653.8, WHITE], [1306, -2638.6, 1308.6, -2648.2, WHITE], [1309.4, -2637, 1312, -2646.6, WHITE], [1311.9, -2634.8, 1316.5, -2651, WHITE, SAND],
-  [1343, -2639, 1347.5, -2655.6, GREY, RED], [1331.3, -2693.6, 1329, -2684.2, WHITE], [1358.8, -2697, 1367.2, -2702.6, WHITE],
+  [1343, -2639, 1347.5, -2655.6, GREY, RED], [1330.4, -2690, 1328.1, -2680.6, WHITE], [1358.8, -2697, 1367.2, -2702.6, WHITE],
 ];
 export const TRAILERS = [[1268, -2648.4, 1271.9, -2661.6, WHITE], [1271.5, -2647.8, 1275.3, -2661, WHITE], [1275, -2646.8, 1278.6, -2660, WHITE], [1318, -2634, 1322, -2647, SAND], [1347.3, -2640.6, 1351.4, -2654, SAND]];
 export const VANS = [[1287, -2643.4, 1288.8, -2650, WHITE], [1290.2, -2642.4, 1292, -2649, WHITE]];
