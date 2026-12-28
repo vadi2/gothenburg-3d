@@ -1,5 +1,5 @@
 // The start of the WebGPU renderer (?renderer=webgpu) in browsers that do less than they should: whatever goes wrong, a city comes, with three.js if need be,
-// and the page says why. Build first (npm run build).
+// and the page says why if it can. Build first (npm run build).
 // Usage: node tests/webgpu-start.mjs
 // run-all: 60 s, 2 GB
 import { spawn, execSync } from 'node:child_process';
@@ -63,7 +63,7 @@ r = await start(() => {
   GPUCanvasContext.prototype.getCurrentTexture = () => { throw new DOMException('no picture', 'OperationError'); };
   Object.defineProperty(window, 'sessionStorage', { get() { throw new DOMException('switched off', 'SecurityError'); } });
 });
-check('the same without storage: it says so and does not load for ever', !!r.trouble && r.loads === 1, shown(r));
+check('the same without storage: three.js, and it does not load for ever', usual(r) && r.loads === 2, shown(r));
 
 r = await start(null, (page) => page.route(/stand-in-[^/]*\.js/, (route) => route.fulfill({ status: 404, body: '' })));
 check('its file is gone since a new version was published: try again', /Try again/.test(r.trouble) && r.loads === 1, shown(r));
