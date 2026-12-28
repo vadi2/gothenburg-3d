@@ -24,7 +24,7 @@ three.js + Vite, no framework. Built by many parallel agents, each doing ONE tin
 `ctx.load(layer)`, `ctx.heightAt(x,z)` / `ctx.setHeightFn`, `ctx.addCollider(ring, kind)`, `ctx.addPassRule`,
 `ctx.blockedAt(x,z)`, `ctx.addRoad`, `ctx.nearestRoad(x,z,r,filter)`, `ctx.player`, `ctx.mode`,
 `ctx.timings`, `ctx.stats`, `ctx.mark(name)`. `ctx.quality` is `'standard'` or `'cinematic'` (`?quality=`, or the
-switch in the time panel, key T): read it once in `init`, it never changes while the city runs (`src/core/quality.js`). World units are metres; three.js z = -north.
+switch in the weather panel, key T): read it once in `init`, it never changes while the city runs (`src/core/quality.js`). World units are metres; three.js z = -north.
 **The city appears finished.** The loading screen waits for every download, `ctx.spare()` step and `ctx.later()` job, and `__game.ready` means that
 all of it is there, or was given up, which the console then says. Whatever else your feature starts itself (a worker, a promise, a timer) must be waited for: `ctx.background(name, promise)`,
 or `ctx.waitFor(name, () => stillBusy)`. Nothing may arrive or pop up once the screen has gone; `tests/loading.mjs` watches that. What is only
