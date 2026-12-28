@@ -393,6 +393,7 @@ import * as dragspelsgatan from './dragspelsgatan.js';
 import * as tofta from './tofta.js';
 // T61
 import * as hogsboWorks from './hogsbo-works.js';
+import * as hogsboRoofs from './hogsbo-roofs.js';
 import * as ryaDepots from './rya-depots.js';
 // T62
 import * as eklandaWest from './eklanda-west.js';
@@ -525,6 +526,7 @@ const DISTRICTS = [
   tofta,
   // T61
   hogsboWorks,
+  hogsboRoofs,
   ryaDepots,
   // T62
   eklandaWest, // before onnered, which takes every row beyond the map
