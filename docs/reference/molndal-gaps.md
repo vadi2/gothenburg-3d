@@ -5,6 +5,7 @@ Of what OpenStreetMap has there and the city's base map does not, these stand in
 | What | From open data | Guessed |
 |---|---|---|
 | Petrol station on Vänortsgatan (2609, 4637) | Outlines: OpenStreetMap. The city's aerial photo of 2021 (CC0): white roof over the pumps with a red edge and a gutter along the middle, a lower roof to the shop, sedum on the shop and on the higher part in the south-east, machines on the roof, a place for waste bins, a high thin sign in the east, asphalt all round. Heights by the length of the shadows, 1.4 times the height: 5.3 m over the pumps, the shop lower. | Walls, windows, the gate of the wash hall (that it is one), pumps, the board of the sign. No name and no brand. |
+| Filling station by Fredåsgatan (2538, 3946) | Outline of the roof and its height, 6.2 m: the city's base map. The photo: white roof, a dark gutter along its middle, asphalt all round but for two beds, a high thin board north of it whose shadow gives it 11.6 m. | The pumps (the roof hides them), the posts, what the board shows. |
 | Bridges of Södra Porten (2985, 4522) | Lines: OpenStreetMap ("bridge") and the photo, with one white roof from the northern house over the middle one to the southern, and on over Flöjelbergsgatan. | Their level (that of the middle roof, 27 m above the sea), walls of glass between dark posts. |
 
 In that photo roofs lean 0.6 m to the east and 0.8 m to the south for every metre of height; what lies on the ground is within half a metre of the map.

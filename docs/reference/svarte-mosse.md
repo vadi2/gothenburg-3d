@@ -43,6 +43,8 @@ Compared with the photo of 2025 on 27 December. Looks: `src/buildings/districts/
 - **Between the houses** (`pipeline/biskop_courts.py` writes `src/yards/far/biskop-courts.js`; `biskop-play.js` has what one plays on): four playgrounds, the yard of the nursery (-4282,-1965), patios, asphalt along the walls of the two southern courts, a bay before each home of the terraces.
 - Not known: what the walls of the garages are made of, and which sort each thing on the playgrounds is. Not drawn: the bare rock that fills most of the court at (-4275,-1630) and lies in that at (-4285,-2245).
 
+- **From the air, 28 December:** the preschool (-4749, -1877) is three houses under low ridges with the entrances between them (`pipeline/blocks/svarte_mosse_preschool.py`); Klarvädersgatan opens at its southern end (-4408, -1655) into a car park.
+
 ## Not known
 
 - What the report's picture of a yard also shows and the game does not draw: white doors with a pane beside them, a white panel under each window of the stairwells.

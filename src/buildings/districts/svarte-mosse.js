@@ -62,7 +62,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('mosse', [
   // Nurseries and a workshop
   [-4645.4, -2200.8, low(WHITE, '#d98a52', 'gabled', { tiles: 1, wings: 1, pitch: 0.35 })],
   [-4728.6, -2368.4, low(['#b98f7c'], '#6d6a68', 'gabled', { wings: 1, pitch: 0.25 })],
-  [-4748.9, -1876.1, low(['#b98f7c'], '#8a7d74', 'gabled', { pitch: 0.12 })],
+  ...of(low(['#b98f7c'], '#6b6660', 'gabled', { pitch: 0.12, fresh: 1 }), [[-4745.7, -1894.5], [-4748.6, -1878.2], [-4751.9, -1859.8]]), // three houses in a row, and the low roofs behind the entrances between them
+  ...of(low(['#b98f7c'], '#67635e'), [[-4748.9, -1886.7], [-4751.8, -1870.4]]),
   [-4771.1, -2015.3, low(WHITE, '#b9c2c2')], [-4773.4, -1969.8, low(WHITE, '#b9c2c2')],
   [-4553.4, -1677.7, low(WHITE, '#b8c6ca')],
   ...[[-4536.6, -2256.2], [-4652.9, -1954.1]].map((at) => [...at, low(WHITE, '#7d8a80'), 28, 1]), // sheds in the yards, which the base map gives the height of the roofs round them
