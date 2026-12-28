@@ -25,6 +25,8 @@ Houses: `pipeline/rya.json` (put in by `pipeline/krokslatt_sheds.py`), looks: `s
 - The walls of the villas (pale boards), the slope of the two roofs with one ridge, and of the sheds and halls among the tanks: these photos do not show them.
 - Stairs, railings and gangways of the tanks: such things are there on the photos, but not each where the game puts it. The same for the supports of the pipes.
 - No name, sign or number is on anything.
+- **The car park at the basin and the builder's yard** (-4110,1540 and -3995,1600; `src/yards/far/rya-basin-lots.js`). **Photo of 2025:** the rows of bays and which had a car, sixteen bays along the pipe bridge, containers round an open store, skips, a low building of four
+  bays at -4022,1641. **Off their shadows:** the containers of the store stand two high. The large hall's roof is grey-blue sheet, not brown.
 
 ## The power station and the heating plant (x -4800 to -4322, z 1270 to 1860)
 Houses: `pipeline/rya-works.json`, looks: `src/buildings/districts/rya-works.js`. Chimneys, silo, boiler house, stores, conveyors, tanks, pipes and what stands on roofs: `src/features/rya-works.js`.

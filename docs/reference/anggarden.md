@@ -156,3 +156,11 @@ The café in the middle of the Botanical Garden (-659,2928), `src/features/landm
 - Asphalt before three of them (`asphalt_yards.py`): -1284,3208, -1219,3278 and -965,2948. At -1005,3028 it is in `src/yards/anggarden-yards.js`: it reaches the street, which has no pavement on that side, and the script would stop 3 m short.
 - Six that the map does not have stand in the city's survey (`pipeline/missing_houses.json`): garages at -1282,3225, -1261,3218, -1020,3145, -953,2977 and -1556,3563, and a white hall, 5 by 10 m, in the yard of the tram depot (-1351,2994). Outline, height and roof are measured. That the hall has a gate, how the walls look and which side opens at -1020,3145 are guesses; at the first two and at -953,2977 the drive ends at the door, and the one at -1556,3563 opens to the street. The siding that ran on into the hall ends before it. The one at -1556,3563 stands 2.4 m further north than in the survey, at the kerb: the street of the game is wider than the real one. The path there now goes round it.
 - The one at -1079,3209 is left as it was: the photo doesn't show which side opens.
+
+## Seen from straight above (photo of 2025, T61)
+
+- **Roofs:** nine flat houses round -985,3225 and the four of the old range have felt, nearly black (`anggarden-felt.js`); the slab at -1300,3090 dark grey felt with pipes and chimneys about every 17 m. Walls of the range's houses are a guess.
+- **The hospital's car park by the wood,** -330,2928: four rows, asphalt up to the trees (`asphalt_yards.py`, `anggarden_bays.py`); nearly every place was taken.
+- **The old range:** a second field of dry grass, a bank of earth, and at the eastern end two dark slopes, 5 by 33 m and 6 by 26 m. That they rise to the east, to about 3 m, is a guess.
+- **Playground,** -1051,2908: sand, a tower with a slide to the south-west, a frame to climb, swings (`anggarden-play.js`). Which sort the last ones are is a guess.
+- **Kitchen garden,** -1190,3385: beds in rows, blue frames under glass, a fence, a store (`far/anggarden-things.js`, `anggarden.js`). What grows there is invented.
