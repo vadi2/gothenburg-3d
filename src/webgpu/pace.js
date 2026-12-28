@@ -17,3 +17,12 @@ export function createPace(level) {
     hold(x) { held = x; },
   };
 }
+
+/**
+ * Has the card stopped? To be asked once a second: finished: how many pictures it has finished so far; waiting: is somebody waiting for another one. True when `most` answers in a row were the same.
+ * It counts the questions, not the time: after a sleep of the computer, or of the page, the clock has gone on and the card has not had its turn yet.
+ */
+export function createWatch(most = 10) {
+  let before = -1, still = 0;
+  return (finished, waiting) => { still = waiting && finished === before ? still + 1 : 0; before = finished; return still >= most; };
+}

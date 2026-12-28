@@ -40,7 +40,7 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **Night:** every street lamp of the city in a grid, an exact sum, one ray for the shadow (`light/lamps.*`); headlamps, tail lamps, trams and the bike's lamp, the 24 nearest (`light/vehicles.js`). Lamp heads dazzle.
 - **Seen through:** glass, wires, nets, halos, spray, rain (`over/`, `over.md`).
 - Programs are made ahead (`raster.warm`, `compileAsync`): none is missing at a new place.
-- **Lost card:** the page comes back at the same place one level lower (`&level=low`), after the second time with three.js. Never tried with a real loss.
+- **Lost card:** the page comes back at the same place one level lower (`&level=low`), after the second time with three.js. So too when the card stops without a word: ten seconds with a picture under way and none finished (`createWatch` in `pace.js`).
 
 - **Weather:** fog, falling and lying snow, rain, by day and night (`weather/`, `weather.md`); time panel (T) or `&weather=snow`. Looked at from the street and from the air at 12 and 23.
 - **Speed test in a hidden Chrome:** `node scripts/webgpu/bench.mjs` after `npm run build`, no Playwright needed; tried here with the software renderer (it works; its times mean nothing).
@@ -118,7 +118,8 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **58e81fe0b on the Tuxedo** (30 rides, Standard, card at 120 W, middle values): 85.2 pictures/s, slowest 1 % 37.9, 74 gaps over 25 ms, none over 50, no error. Single slow pictures of "all round": 2 in 166,846 (64 in 66,553 before).
 - **Open: a slow start in some rides,** 7 of those 30: what traces takes 4 to 6 times as long, back to normal in steps within 1.3 s. Not the trees and not new buffers (none moved in any ride). In all 12 cases seen, the card's memory clock fell within 2 s
   after the beginning, in none of the 30 other rides in their first 10 s; but it falls after the beginning, not before it. **Not the power limit either:** it came in 1 of 16 rides with `&share=0.5` too, at 85 W and both clocks up (2 of 16 as they are).
-  The sun's pass doubles twice in the half second before. Asked for in issue #2100: 20 rides with `&bench&count` (`rays/count.js`), whether the rays then take more steps (our data) or as many (the card, its driver; next guess: a buffer outside the card's memory).
+  **Counted** (f30705456, `&bench&count`, 20 rides, 3 with it): the same steps, triangles and rays as before, 7 times the time; hardly anything on the card's bus; each pass by itself, in steps of 0.2 to 0.3 s. So it is the card or its driver (620.85.02), not our data. Another card or driver would tell; the owner's to decide.
+- **One of these rides ended the card's work** (Tuxedo, 28 December, near 534, 811): "Graphics SM Warp Exception, MMU Fault" in the system's log, a program that reached for an address that is not there; one in well over 100 rides, no `lost`, a frozen picture. Which pass is not known.
 - **What stops moving** no longer leaves the rays for some pictures (62d89c6cf, `rays.md`): on the ride of `&bench` here 15 times up to 1,272 things before, none now.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 

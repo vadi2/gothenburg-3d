@@ -3,7 +3,7 @@
 import { createRenderer, openDevice } from './index.js';
 import { createAssembler } from './glsl/assemble.js';
 import { createTextures } from './scene/textures.js';
-import { createPace, levelFor } from './pace.js';
+import { createPace, createWatch, levelFor } from './pace.js';
 import { createMoving } from './light/vehicles.js';
 import { fromAddress, weatherOf } from './weather/state.js';
 import { readQuality, remember } from '../core/quality.js';
@@ -26,11 +26,14 @@ export async function createStandIn(THREE, canvas, game) {
   const pace = createPace(level), context = canvas.getContext('webgpu'); // now, and not before: a canvas that has given one kind of context gives no other
   if (!context) return failed(new Error('the canvas gives no context'));
   context.configure({ device, format, alphaMode: 'opaque' });
-  device.lost.then((why) => {
-    if (why.reason === 'destroyed') return;
-    console.error('[webgpu] the graphics card was lost:', why.message);
+  let over = false;
+  const giveUp = (why) => {
+    if (over) return;
+    over = true;
+    console.error('[webgpu] the graphics card was lost:', why);
     if (attempt(() => sessionStorage.setItem(LOST, lost + 1) ?? true)) { attempt(() => remember(game(), window.__game.ready)); location.reload(); } else tell(t('The graphics card stopped answering. Load the page again to go on.'));
-  });
+  };
+  device.lost.then((why) => { if (why.reason !== 'destroyed') giveUp(why.message); });
   const told = new Set();
   device.onuncapturederror = ({ error }) => { const text = error.message.split('\n')[0]; if (!told.has(text) && told.size < 20) { told.add(text); console.error('[webgpu]', error.message); } };
 
@@ -43,13 +46,16 @@ export async function createStandIn(THREE, canvas, game) {
 
   // Pictures that the card has not finished: at most three (docs/webgpu/STATE.md: without a limit the page waits up to 0.4 s in between, with two it is slower). A turn of the page that
   // comes too early is left out, and made up for as soon as one is finished, not at the next turn. &bench&flying=2 tries another number, 99 none.
-  const MOST = (measure && +asked.get('flying')) || 3; let flying = 0, turn = null, owed = false, early = false, making = false;
+  const MOST = (measure && +asked.get('flying')) || 3; let flying = 0, finished = 0, turn = null, owed = false, early = false, making = false;
   const landed = () => {
-    flying--;
+    flying--; finished++;
     if (!owed || !turn) return;
     owed = false; making = true;
     try { turn(); } finally { making = false; early = true; }
   };
+  // A card can also stop without a word: `lost` never comes, and the last picture stays (seen on the Tuxedo, 28 December). Not while the city is loading: programs that are being made may hold a picture up.
+  const frozen = createWatch();
+  setInterval(() => { if (frozen(finished, flying > 0 && !document.hidden && !!window.__game?.ready)) giveUp('it has finished no picture for ten seconds'); }, 1000);
   const loop = renderer.setAnimationLoop;
 
   let target = null, last = performance.now(); const size = new THREE.Vector2();
