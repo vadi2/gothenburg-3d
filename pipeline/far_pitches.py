@@ -7,6 +7,7 @@ was read off the city's aerial photo of 2025 (Ortofoto, CC0), pitch by pitch; wh
 import json, math, pathlib, sys
 
 import shapely
+import shapely.affinity
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 from build_city import dm, polys
@@ -72,12 +73,12 @@ SEEN = {
 HAND = [(-887, -2687, 53, 32.5, 89.4, "football", "grass"), (-4411.5, -3086.6, 11.8, 6.8, 83, "", "greygravel"),
         (-4487.3, -2148.4, 6.3, 3.85, 82, "football", "turf"),
         # Northern Önnered: a tennis court with its red border, one pitch of turf and one of asphalt side by side, and a field with a small pitch mown in it.
-        (-5830.5, 4824.9, 16.8, 8.6, 110.88, "", "faded"), (-5830.7, 4824.5, 12.2, 5.8, 110.88, "tennis", "courtgreen", 1.3),
+        (-5830.5, 4824.9, 16.8, 8.6, 110.88, "", "faded"), (-5830.7, 4824.5, 12.2, 5.8, 110.88, "tennis", "courtsage", 1.3),
         (-5330.4, 4802.3, 16.6, 8, 142, "football", "brightturf"), (-5319.2, 4789.2, 18, 9.2, 142, "multi", "asphalt"),
         (-6541, 4313, 58, 34, 175, "", "grass"), (-6500, 4291, 9.2, 6, 0, "football", "grass", 1.3),
         # Southern Önnered: a pitch of green turf and one of red gravel by the school, and a tennis court with its pale border.
         (-5868.2, 6082.2, 14.9, 13, 159.8, "football", "brightturf"), (-5876.5, 6106.5, 14.6, 12.6, 160, "football", "redgravel"),
-        (-5095.9, 6100.8, 17.6, 9.2, 174.3, "", "mint"), (-5095.9, 6100.8, 12.2, 5.8, 174.3, "tennis", "courtgreen", 1.3),
+        (-5095.9, 6100.8, 17.6, 9.2, 174.3, "", "mint"), (-5095.9, 6100.8, 12.2, 5.8, 174.3, "tennis", "courtsage", 1.3),
         (-4153, 479, 12, 5.6, 78.44, "tennis", "bluecourt")]  # only the court is blue: the green round it is in src/yards/biskopsgarden-schools.js
 SAME = 30    # m: what else lies so near to one of those is the same pitch
 
@@ -101,6 +102,11 @@ def main(data="public/data"):
     if wanted:
         sys.exit(f"not on the map: {wanted}")
     hand = [[round(x * 10), round(-z * 10), round(l * 10), round(w * 10), turn, sport, surface, None, *(up or [UP])] for x, z, l, w, turn, sport, surface, *up in HAND]
+    for p in hand:
+        if not p[5] and any(q is not p and math.dist(p[:2], q[:2]) < 50 for q in hand):  # the border round a court is ground with an outline, not a second pitch
+            box = shapely.affinity.rotate(shapely.box(p[0] - p[2], p[1] - p[3], p[0] + p[2], p[1] + p[3]), p[4], (p[0], p[1]))
+            p[7] = [round(v) for at in box.exterior.coords[:-1] for v in at]
+            p[2:5] = [round((max(p[7][k::2]) - min(p[7][k::2])) / 2) for k in (0, 1)] + [0]
     found += hand
     rest = [i for i in json.loads(path.read_text())["pitches"]
             if all(math.dist(i[:2], q[:2]) >= 20 for q in found) and all(math.dist(i[:2], q[:2]) >= SAME * 10 for q in hand)]
