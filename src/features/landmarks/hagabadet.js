@@ -1,14 +1,14 @@
 // Hagabadet, once Renströmska bad- och tvättanstalten: two long fronts of pale yellow brick, 1876, and between them the swimming hall and the round chimney of 1906.
 // Measured: outline and eaves from the city's roof lines; what stands where on the roofs, and the chimney's place and height, from the aerial photo of 2025 and its shadows (38 m, as on the
-// drawing of 1905); the fronts from the drawings of 1873, the sides and the hall from those of 1905, and the photos of 1960 to 1990 in the city museum's survey (1993): see docs/reference/haga.md.
-// Guessed: the wall of the small east yard, which parts of the middle are plastered, what stands on the terrace, the colour of the louvred housing below the chimney.
+// drawing of 1905); the fronts from the drawings of 1873 (the wings' upper storey: 1931), the sides and the hall from those of 1905, and the photos of 1960 to 1990 in the city museum's survey (1993): see docs/reference/haga.md.
+// What is guessed is listed there.
 // The two fronts are not parallel. The north block is drawn in the frame of the site (+x west, +z north), all the rest in a second one with its +z out of the front to Haga Östergata.
 import * as THREE from 'three';
 import { C, paint } from '../../core/landmark-kit.js';
 import { at, edges, facade, lid, rect } from './facade.js';
 import { capitals } from './stroke-letters.js';
 
-const BRICK = paint('#cdba90', 'brick'), PALE = paint('#dac99c', 'brick'), SHADE = paint('#a8936a', 'brick'), STONE = paint('#ddd6c6', 'ochre'), PLASTER = paint('#d9d0ba', 'ochre'), PLINTH = paint('#a9a69c', 'step');
+const BRICK = paint('#cdba90', 'brick'), PALE = paint('#dac99c', 'brick'), SHADE = paint('#a8936a', 'brick'), STONE = paint('#ddd6c6', 'ochre'), PLASTER = paint('#d9d0ba', 'ochre'), PLINTH = paint('#a9a79b', 'step');
 const RED = paint('#ab6555', 'copper'), RED_PLAIN = paint('#964f41', 0), ZINC = paint('#5f6564', 0), LOUVRE = paint('#6d3a2e', 0);
 const TIMBER = paint('#443024', 'wood'), SASH = paint('#4a3428', 0), LETTER = paint('#5b4a36', 0), GLASS = paint('#6d8488', 'pane'), BARS = paint('#e6e5de', 0), CANVAS = paint('#ecebe4', 0), PAVING = paint('#c9c2b2', 'step'), HOOP = paint('#6a5d4a', 0);
 
@@ -37,8 +37,8 @@ const course = (f, e, t0, t1, y0, y1, out, hex) => f.block(...at(e, (t0 + t1) / 
 const box = (f, x0, x1, z0, z1, y0, y1, hex, top = hex) => { const r = rect(x0, x1, z0, z1); f.walls(r, y0, y1, hex); f.quad(top, ...r.map(([x, z]) => [x, y1, z]), [0, 1, 0]); };
 
 /** Round-arched frieze: a course that stands on small arches, with the shade of the wall behind them. y: the foot of the arches, 0.62 m below its top. */
-function frieze(f, e, t0, t1, y, hex = PALE, step = 0.36) {
-  const n = Math.max(1, Math.round((t1 - t0) / step)), w = (t1 - t0) / n, r = w * 0.32, out = 0.14, N = [e.n[0], 0, e.n[1]], P = (t, v, d) => { const [x, z] = at(e, t, d); return [x, y + v, z]; };
+function frieze(f, e, t0, t1, y, hex = PALE) {
+  const n = Math.max(1, Math.round((t1 - t0) / 0.36)), w = (t1 - t0) / n, r = w * 0.32, out = 0.14, N = [e.n[0], 0, e.n[1]], P = (t, v, d) => { const [x, z] = at(e, t, d); return [x, y + v, z]; };
   f.quad(SHADE, P(t0, 0, 0.012), P(t1, 0, 0.012), P(t1, 0.5, 0.012), P(t0, 0.5, 0.012), N);
   course(f, e, t0, t1, y + 0.44, y + 0.62, out + 0.06, hex);
   const top = 0.45, arch = [4, 3, 2, 1, 0].map((k) => [Math.cos((k * Math.PI) / 4) * r, top - r - 0.03 + Math.sin((k * Math.PI) / 4) * r]);
@@ -65,7 +65,7 @@ function archBand(f, x, z, nx, nz, y, r0, r1, leg, out, hex, second = hex, n = 1
  * A window of `k` lights under one round arch: small columns between them, a plastered field with a roundel above, and an arch of brick round it all.
  * inn: a facade of its own for what stands inside the opening, since `f` cuts everything out of it. o.panel: brick field in a frame, from the plinth to the sill.
  */
-function arched(f, inn, x, z, nx, nz, y, w, h, { k = 2, panel = true, stones = false, lit = 0.45, hood = 1 } = {}) {
+function arched(f, inn, x, z, nx, nz, y, w, h, { k = 2, panel = true, stones = false, lit = 0.45 } = {}) {
   const hw = w / 2, spring = h - hw, r = w / k / 2 - 0.035, d = -0.13, N = [nx, 0, nz], P = (u, v, q = d) => [x + nz * u + nx * q, y + v, z - nx * u + nz * q];
   f.window(x, z, nx, nz, y, w, h, { arch: true, frame: stones ? STONE : PALE, fw: 0.1, out: 0.04, bars: [0, 1], bar: SASH, depth: 0.24, lit });
   const low = spring + (k > 2 ? 0.12 : -0.08), n = 6 * k, foot = (u) => { const c = (Math.floor((u + hw) / (w / k)) + 0.5) * (w / k) - hw; return low + Math.sqrt(Math.max(0, r * r - (u - c) ** 2)); };
@@ -75,7 +75,7 @@ function arched(f, inn, x, z, nx, nz, y, w, h, { k = 2, panel = true, stones = f
   for (let i = 1; i < k; i++) { const u = -hw + (w * i) / k, b = [x + nz * u + nx * -0.2, z - nx * u + nz * -0.2]; inn.block(...b, nx, nz, 0.09, y, y + low, 0.1, STONE); for (const [v, s] of [[0, 0.16], [low - 0.14, 0.14]]) inn.block(...b, nx, nz, 0.16, y + v, y + v + s, 0.13, STONE); }
   f.block(x, z, nx, nz, w + 0.3, y - 0.14, y - 0.02, 0.12, STONE);
   if (panel) { f.block(x, z, nx, nz, w, FLOOR + 0.06, y - 0.16, 0.03, PALE); f.block(x, z, nx, nz, w - 0.3, FLOOR + 0.2, y - 0.3, 0.045, SHADE); }
-  if (hood) archBand(f, x, z, nx, nz, y + spring, hw + (stones ? 0.12 : 0.3), hw + 0.5, stones ? 0 : 0.35, 0.07, stones ? BRICK : PALE, stones ? STONE : PALE, stones ? 13 : 9);
+  archBand(f, x, z, nx, nz, y + spring, hw + (stones ? 0.12 : 0.3), hw + 0.5, stones ? 0 : 0.35, 0.07, stones ? BRICK : PALE, stones ? STONE : PALE, stones ? 13 : 9);
 }
 
 /** Brick walls on a foot that reaches below the ground. */
@@ -84,24 +84,25 @@ const house = (f, ring, drop, top) => { f.walls(ring, -drop, FLOOR, PLINTH); f.w
 const plinth = (f, e, drop, t0 = 0, t1 = e.len) => { course(f, e, t0, t1, -drop, 0.42, 0.2, PLINTH); course(f, e, t0, t1, 0.42, FLOOR - 0.16, 0.13, PLINTH); course(f, e, t0, t1, FLOOR - 0.16, FLOOR, 0.19, PLINTH); };
 
 /** Roof with a ridge along x or z ('x', 'z') from u0 to u1, at v = m and height y: eaves at v0 (height y0) and v1 (y1). e0, e1: how far the ridge stops short of each end, 0 = upright, in `gable`. */
-function ridged(f, along, [u0, u1], [v0, v1], [y0, y, y1], m, [e0, e1], { gable = null, over = 0.4, ends = over } = {}) {
-  const P = (u, h, v) => (along === 'x' ? [u, h, v] : [v, h, u]), up = [0, 1, 0], a = u0 - (e0 ? ends : 0), b = u1 + (e1 ? ends : 0);
+function ridged(f, along, [u0, u1], [v0, v1], [y0, y, y1], m, [e0, e1], { gable = null, over = 0.4 } = {}) {
+  const P = (u, h, v) => (along === 'x' ? [u, h, v] : [v, h, u]), up = [0, 1, 0], a = u0 - (e0 ? over : 0), b = u1 + (e1 ? over : 0);
   const w0 = v0 - over, w1 = v1 + over, h0 = y0 + 0.01, h1 = y1 + 0.01, R0 = P(u0 + e0, y, m), R1 = P(u1 - e1, y, m);
   f.quad(RED, P(a, h0, w0), P(b, h0, w0), R1, R0, up); f.quad(RED, P(a, h1, w1), P(b, h1, w1), R1, R0, up);
   if (e0) f.tri(RED, P(a, h0, w0), P(a, h1, w1), R0, up); if (e1) f.tri(RED, P(b, h0, w0), P(b, h1, w1), R1, up);
-  for (const [v, h, w] of [[v0, h0, w0], [v1, h1, w1]]) if (over) f.quad(RED_PLAIN, P(a, h, w), P(b, h, w), P(b, h, v), P(a, h, v), [0, -1, 0]);
+  for (const [v, h, w] of [[v0, h0, w0], [v1, h1, w1]]) f.quad(RED_PLAIN, P(a, h, w), P(b, h, w), P(b, h, v), P(a, h, v), [0, -1, 0]);
   if (gable) for (const [u, e, s] of [[u0, e0, -1], [u1, e1, 1]]) if (!e) f.tri(gable, P(u, y0, v0), P(u, y1, v1), P(u, y, m), along === 'x' ? [s, 0, 0] : [0, 0, s]);
 }
 /** One slope of roof over x0..x1, z0..z1, at height y0 along x0 and y1 along x1. */
-const slope = (f, x0, x1, z0, z1, y0, y1, hex = RED) => f.quad(hex, [x0, y0, z0], [x1, y1, z0], [x1, y1, z1], [x0, y0, z1], [0, 1, 0]);
+const slope = (f, x0, x1, z0, z1, y0, y1) => f.quad(RED, [x0, y0, z0], [x1, y1, z0], [x1, y1, z1], [x0, y0, z1], [0, 1, 0]);
 /** Fire wall across the roofs, capped with sheet metal: its top follows `line` [[x, y], ...] at depth z. */
-function fireWall(f, z, line, foot, w = 0.32) {
+function fireWall(f, z, line, foot) {
+  const z0 = z - 0.16, z1 = z + 0.16;
   for (let i = 0; i + 1 < line.length; i++) {
-    const [[a, h], [b, k]] = [line[i], line[i + 1]], z0 = z - w / 2, z1 = z + w / 2;
+    const [[a, h], [b, k]] = [line[i], line[i + 1]];
     f.quad(RED_PLAIN, [a, h, z0], [b, k, z0], [b, k, z1], [a, h, z1], [0, 1, 0]);
     for (const [q, s] of [[z0, -1], [z1, 1]]) { f.quad(PLASTER, [a, foot, q], [b, foot, q], [b, k - 0.12, q], [a, h - 0.12, q], [0, 0, s]); f.quad(RED_PLAIN, [a, h - 0.12, q], [b, k - 0.12, q], [b, k, q], [a, h, q], [0, 0, s]); }
   }
-  for (const [[x, h], s] of [[line[0], -1], [line.at(-1), 1]]) f.quad(PLASTER, [x, foot, z - w / 2], [x, foot, z + w / 2], [x, h, z + w / 2], [x, h, z - w / 2], [s, 0, 0]);
+  for (const [[x, h], s] of [[line[0], -1], [line.at(-1), 1]]) f.quad(PLASTER, [x, foot, z0], [x, foot, z1], [x, h, z1], [x, h, z0], [s, 0, 0]);
 }
 /** Brick chimney with a cap of sheet metal, and a red box with louvres. */
 const stack = (f, x, z, y0, y1, w = 0.9, d = 0.6) => { f.walls(rect(x - w / 2, x + w / 2, z - d / 2, z + d / 2), y0, y1, BRICK); box(f, x - w / 2 - 0.1, x + w / 2 + 0.1, z - d / 2 - 0.1, z + d / 2 + 0.1, y1 - 0.45, y1 - 0.25, PALE); box(f, x - w / 2 - 0.12, x + w / 2 + 0.12, z - d / 2 - 0.12, z + d / 2 + 0.12, y1, y1 + 0.1, ZINC); };
@@ -130,7 +131,7 @@ function bathHouse(p, f, drop) {
 function portal(f, x, z, y, w, h, door) {
   const s = y + h - w / 2;
   archBand(f, x, z, 0, 1, s, w / 2 + 0.14, w / 2 + 0.46, 0, 0.06, PALE, STONE, 9); archBand(f, x, z, 0, 1, s, w / 2, w / 2 + 0.14, s - y, 0.1, STONE);
-  if (door) f.window(x, z, 0, 1, y, w, h, { arch: true, fw: 0, glass: TIMBER, panes: true, bars: [1, 1], depth: 0.55 });
+  if (door) f.window(x, z, 0, 1, y, w, h, { arch: true, fw: 0.06, out: 0.05, frame: STONE, glass: TIMBER, panes: true, bars: [1, 1], depth: 0.55 });
   else f.window(x, z, 0, 1, y + 0.75, w, h - 0.75, { arch: true, fw: 0.06, out: 0.05, frame: STONE, bars: [2, 2], bar: TIMBER, thick: 0.06, depth: 0.45, lit: 1 });
 }
 /** Square corner turret: a moulded head, and a pointed metal cap with a ball. */
@@ -146,7 +147,7 @@ const finial = (p, x, y, z) => { p.lathe([[0.2, 0], [0.1, 0.25], [0.3, 0.42], [0
 function northBlock(p, f, inn, drop) {
   const EAVE = 9.9, WING = 8.35, B = -12, win = (...a) => arched(f, inn, ...a);
   for (const [x0, x1, z, side] of [[9.8, 23.8, -0.55, 1], [-23.95, -9.8, -0.3, -1]]) {
-    const ring = rect(x0, x1, B + 0.3, z), [, right, front] = edges(ring), end = side > 0 ? right : edges(ring)[3];
+    const ring = rect(x0, x1, B + 0.3, z), [, right, front, left] = edges(ring), end = side > 0 ? right : left;
     house(f, ring, drop, WING);
     for (const [e, t0, t1] of [[front, side > 0 ? -0.15 : 0.1, side > 0 ? front.len - 0.1 : front.len + 0.15], [end, -0.15, end.len]]) {
       plinth(f, e, drop, t0, t1); frieze(f, e, t0, t1, 4.75, STONE); course(f, e, t0, t1, 5.37, 5.52, 0.27, STONE); course(f, e, t0, t1, 5.52, 5.66, 0.12, STONE);
@@ -158,9 +159,9 @@ function northBlock(p, f, inn, drop) {
     const pair = (e, t) => { for (const s of [-0.48, 0.48]) f.window(...at(e, t + s), ...e.n, 6.35, 0.68, 1.35, { arch: true, frame: PALE, fw: 0.12, out: 0.05, bars: [0, 1], bar: SASH }); course(f, e, t - 0.98, t + 0.98, 6.08, 6.2, 0.1, STONE); };
     for (let i = 0; i < 5; i++) pair(front, 0.45 + ((front.len - 0.9) * (i + 0.5)) / 5);
     pair(end, end.len / 2);
-    ridged(f, 'x', [x0, x1], [B + 0.3, z], [WING, 10.9, WING], (B + z) / 2, side > 0 ? [0, 5.6] : [5.6, 0]);
+    ridged(f, 'x', [x0, x1], [B + 0.3, z], [WING, 10.9, WING], (B + z) / 2, side > 0 ? [0, 5.6] : [5.6, 0], { gable: BRICK });
     stack(f, side * 20, -5, 9.5, 12.5, 0.85, 1.7);
-    f.drain(front, side > 0 ? front.len - 0.6 : 0.6, 0, WING - 0.1, { out: 0.22, hex: RED_PLAIN }); f.drain(end, side > 0 ? 0.5 : end.len - 0.5, 0, WING - 0.1, { out: 0.22, hex: RED_PLAIN });
+    f.drain(front, side > 0 ? front.len - 0.6 : 0.6, -drop, WING - 0.1, { out: 0.22, hex: RED_PLAIN }); f.drain(end, side > 0 ? 0.5 : end.len - 0.5, -drop, WING - 0.1, { out: 0.22, hex: RED_PLAIN });
     if (side > 0) panes(f, [12, 9.8, -8.2], [20, 9.8, -8.2], [20, 9.02, -10], [12, 9.02, -10], 8); // long roof light on the slope to the yard
   }
   // The middle: a shoulder on each side of the entrance bay, which stands a little forward between two light buttresses.
@@ -173,7 +174,7 @@ function northBlock(p, f, inn, drop) {
   }
   for (const s of [left, right]) { frieze(f, s, 0.1, s.len - 0.1, EAVE - 0.8); course(f, s, 0, s.len, EAVE - 0.16, EAVE, 0.32, PALE); }
   course(f, back, 0, back.len, EAVE - 0.16, EAVE, 0.32, PALE);
-  // Lowest first: plinths and three flights of steps, columns with leaf capitals, three arches; a string course; three triple windows; frieze, lettering, cornice.
+  // Lowest first: plinths and three flights of steps, columns with plain capitals (the real ones have carved leaves), three arches; a string course; three triple windows; frieze, lettering, cornice.
   course(f, e, 0, e.len, -drop, FLOOR, 0.05, PLINTH);
   for (const k of [-1, 0, 1]) { portal(f, k * 2.85, OUT, FLOOR, 2.3, 3.75, !k); p.steps(k * 2.85, OUT + 0.05, 0, 1, 2.1, FLOOR, 0.04); }
   for (const x of [-4.05, -1.425, 1.425, 4.05]) {
@@ -198,7 +199,7 @@ function northBlock(p, f, inn, drop) {
   const m = (y) => ((y - EAVE) / 3.8) * -6, T = [0, 12.4, m(12.4)];
   f.tri(RED, [-M, 11.12, OUT], [M, 11.12, OUT], T, [0, 1, 0]); for (const s of [-1, 1]) f.tri(RED, [s * M, 11.12, OUT], [s * M, 11.12, m(11.12)], T, [0, 1, 0]);
   for (const x of [-2.9, 2.9]) stack(f, x, -8.6, 11.6, 14.3, 1.1, 0.8);
-  for (const [t, s] of [[0.35, front], [front.len - 0.35, front]]) f.drain(s, t, 0, EAVE - 0.15, { out: 0.24, hex: RED_PLAIN });
+  f.drains(front, 0.35, -drop, EAVE - 0.15, { out: 0.24, hex: RED_PLAIN });
 }
 
 /** To Haga Östergata: one tall storey, with a raised middle part between two turrets. */
@@ -206,20 +207,20 @@ function southBlock(q, g, ing, drop) {
   const EAVE = 6.1, TOP = 11.3, H = 7.5, PIER = 4.3, Z = 0.12, win = (...a) => arched(g, ing, ...a);
   for (const s of [-1, 1]) {
     const x1 = s < 0 ? -23.7 : EAST, [a, b] = [Math.min(s * H, x1), Math.max(s * H, x1)], front = edges(rect(a, b, SOUTH_BACK, 0))[2], n = 4;
-    house(g, rect(a, b, SOUTH_BACK, 0), drop, EAVE);
+    house(g, s < 0 ? rect(a + 0.5, b, SOUTH_BACK, 0) : rect(a, b - 0.5, SOUTH_BACK, 0), drop, EAVE); // short of the side walls, which have windows where its back would meet them
     const [t0, t1] = s > 0 ? [-0.15, front.len] : [0, front.len + 0.15];
     plinth(g, front, drop, t0, t1); frieze(g, front, t0, t1, EAVE - 0.86); course(g, front, t0, t1, EAVE - 0.24, EAVE, 0.3, PALE);
     for (let i = 0; i < n; i++) win(at(front, 0.7 + ((front.len - 1.4) * (i + 0.5)) / n)[0], 0, 0, 1, 1.95, 1.35, 2.3);
     ridged(g, 'x', [a, b], [SOUTH_BACK, 0], [EAVE, 8.7, EAVE], SOUTH_BACK / 2, s > 0 ? [0, 5.4] : [5.4, 0]);
     for (const x of [12.6, 15.2, 17.8]) vent(g, s * x, -2.1, 7, 7.75, 0.42);
     stack(g, s * 17, -5.6, 8, 10.1);
-    g.drain(front, s > 0 ? front.len - 0.3 : 0.3, 0, EAVE - 0.1, { out: 0.26, hex: RED_PLAIN }); g.drain(front, s > 0 ? 0.5 : front.len - 0.5, 0, EAVE - 0.1, { out: 0.26, hex: RED_PLAIN });
+    g.drain(front, s > 0 ? front.len - 0.3 : 0.3, -drop, EAVE - 0.1, { out: 0.26, hex: RED_PLAIN }); g.drain(front, s > 0 ? 0.5 : front.len - 0.5, -drop, EAVE - 0.1, { out: 0.26, hex: RED_PLAIN });
   }
   const body = rect(-H, H, SOUTH_BACK, Z), [back, right, front, left] = edges(body), P0 = 0.4; // P0: how far the corner parts stand out
   house(g, body, drop, TOP); plinth(g, front, drop, 3, 12);
   for (const s of [left, right, back]) { frieze(g, s, 0.1, s.len - 0.1, TOP - 0.86); course(g, s, 0, s.len, TOP - 0.24, TOP, 0.3, PALE); }
-  const across = [[...edges(rect(-PIER, PIER, -1, Z)).slice(2, 3)], ...[-1, 1].map((s) => edges(rect(Math.min(s * H, s * PIER), Math.max(s * H, s * PIER), -1, Z + P0)).filter((e) => e.n[1] > 0.5 || Math.abs(e.n[0]) > 0.5))];
-  for (const s of [-1, 1]) house(g, rect(Math.min(s * H, s * PIER), Math.max(s * H, s * PIER), -1, Z + P0), drop, TOP);
+  const corners = [rect(-H, -PIER, -1, Z + P0), rect(PIER, H, -1, Z + P0)], across = [[edges(rect(-PIER, PIER, -1, Z))[2]], ...corners.map((r) => edges(r).slice(1))]; // slice: all but the back
+  for (const r of corners) house(g, r, drop, TOP);
   across.forEach((list, corner) => list.forEach((e) => {
     const [t0, t1] = corner && e.n[1] > 0.5 ? [-0.1, e.len + 0.1] : [0, e.len];
     if (corner) plinth(g, e, drop, t0, t1);
@@ -247,26 +248,25 @@ function southBlock(q, g, ing, drop) {
 /** The two long sides: one tall storey under a frieze that runs on round the corners of the block. */
 function sides(g, ing, drop) {
   const EAVE = 6.1, win = (...a) => arched(g, ing, ...a);
-  const side = (x, s, z0, z1) => { const [x0, x1] = [Math.min(x, x - s), Math.max(x, x - s)]; return edges(rect(x0, x1, z1, z0))[s > 0 ? 1 : 3]; };
-  /** e: wall, d: metres from the south front to its near end; the windows are given by their distance from that front. */
+  /** x: the wall's plane, s: the way it faces, d0 and d1: metres from the south front to its two ends. The windows are given by their distance from that front too. */
   const dress = (x, s, d0, d1, { two = [], narrow = [], wide = [], boiler = [], cellar = [], pipes = [] }) => {
-    const e = side(x, s, -d0, -d1), corner = d0 === 0 ? 0.15 : 0, [t0, t1] = s > 0 ? [0, e.len + corner] : [-corner, e.len], pt = (d) => [x, -d];
-    house(g, rect(Math.min(x, x - s), Math.max(x, x - s), -d1, -d0), drop, EAVE);
+    const ring = rect(Math.min(x, x - s), Math.max(x, x - s), -d1, -d0), e = edges(ring)[s > 0 ? 1 : 3], corner = d0 === 0 ? 0.15 : 0, [t0, t1] = s > 0 ? [0, e.len + corner] : [-corner, e.len], pt = (d) => [x, -d];
+    house(g, ring, drop, EAVE);
     plinth(g, e, drop, t0, t1); frieze(g, e, t0, t1, EAVE - 0.86); course(g, e, t0, t1, EAVE - 0.24, EAVE, 0.3, PALE);
     for (const d of two) win(...pt(d), s, 0, 1.95, 1.3, 2.25);
     for (const d of narrow) win(...pt(d), s, 0, 2.3, 0.7, 1.6, { k: 1, panel: false });
     // A flat arch over a wide window with an apron of stone.
     for (const d of wide) { g.window(...pt(d), s, 0, 1.85, 3.5, 2.75, { arch: 1.1, frame: PALE, fw: 0.3, out: 0.07, bars: [3, 1], bar: SASH, thick: 0.06, depth: 0.3, lit: 1 }); g.block(...pt(d), s, 0, 3.5, 1.3, 1.65, 0.06, STONE); }
     for (const d of boiler) { g.window(...pt(d), s, 0, FLOOR, 2.5, 3.7, { arch: true, frame: PALE, fw: 0.12, out: 0.05, bars: [3, 3], bar: SASH, depth: 0.35, lit: 0.5 }); archBand(g, ...pt(d), s, 0, FLOOR + 2.45, 1.4, 1.52, 0.2, 0.07, PALE); }
-    for (const d of cellar) g.window(...pt(d), s, 0, 0.12, 1, 0.68, { fw: 0, proud: 0.2, bars: [2, 0], bar: SASH, depth: 0.03, lit: 0 });
-    for (const d of pipes) g.drain(e, s > 0 ? e.len - (d - d0) : d - d0, 0, EAVE - 0.1, { out: 0.26, hex: RED_PLAIN });
+    for (const d of cellar) g.window(...pt(d), s, 0, 0.48, 1, 0.44, { frame: STONE, fw: 0.05, out: 0.03, proud: 0.13, bars: [2, 0], bar: SASH, depth: 0.1, lit: 0 });
+    for (const d of pipes) g.drain(e, s > 0 ? e.len - (d - d0) : d - d0, -drop, EAVE - 0.1, { out: 0.26, hex: RED_PLAIN });
   };
   dress(EAST, 1, 0, 42.2, { two: [2.9, 5.9, 8.8, 21.3, 36, 39.7], wide: [13.9], boiler: [26, 29.1, 32.2], cellar: [5.9, 18, 21.3, 36, 39.7], pipes: [9.9, 24.1, 41.7] });
   dress(-23.7, -1, 0, 9, { two: [5.7], cellar: [5.7] });
   dress(WEST, -1, 9, 38.9, { two: [23, 28], narrow: [11.6, 18.6, 31, 38], wide: [15, 34.4], cellar: [18.6, 22, 25, 28], pipes: [9.5, 20.1, 30] });
 }
 
-/** Between the two blocks, 1906: swimming hall, dressing rooms, two yards, and a row of low roofs along each street. */
+/** Between the two blocks, 1906: swimming hall, dressing rooms, a roof terrace, a small yard, and a row of low roofs along each street. */
 function middle(q, g) {
   const EAVE = 6.1, HALL = [-7.8, 9.5], AXIS = 0.85, N = -23.7, S = -9;
   // Low roofs along the streets.
@@ -285,8 +285,8 @@ function middle(q, g) {
   fireWall(g, -19.4, [[WEST + 0.06, EAVE + 0.35], [-20.7, 9.8], [-14.3, 12.5], [HALL[0], 10.1]], 5);
   fireWall(g, -18.8, [[HALL[1], 10.1], [14.2, 11.8], [19.8, 9.8], [EAST - 0.06, EAVE + 0.35]], 5);
   fireWall(g, -24, [[9.4, 9.2], [EAST - 0.06, EAVE + 0.35]], 5); fireWall(g, -34, [[9.4, 9.2], [EAST - 0.06, EAVE + 0.35]], 4.4); fireWall(g, -29.8, [[WEST + 0.06, EAVE + 0.35], [-18, 9.05]], 5);
-  // Terrace between the roofs on the east, over the boilers.
-  g.quad(PAVING, [9.4, 6.9, -24], [19.8, 6.9, -24], [19.8, 6.9, -18.8], [9.4, 6.9, -18.8], [0, 1, 0]); g.walls(rect(19.4, 19.8, -23.9, -18.9), 6.5, 7.9, PLASTER); stack(g, 17, -21, 6.9, 10.6, 1.2, 0.8); vent(g, 13, -21.6, 6.9, 9.2, 1.3);
+  // Flat terrace between the roofs on the east, south of the boiler room.
+  g.quad(PAVING, [9.4, 6.9, -24], [19.8, 6.9, -24], [19.8, 6.9, -18.8], [9.4, 6.9, -18.8], [0, 1, 0]); box(g, 19.4, 19.8, -23.9, -18.9, 6.5, 7.9, PLASTER, RED_PLAIN); stack(g, 17, -21, 6.9, 10.6, 1.2, 0.8); vent(g, 13, -21.6, 6.9, 9.2, 1.3);
   // The swimming hall: a glass roof on an upright frame, and a turret with louvres at each end of it.
   g.walls(rect(...HALL, N, S), 5, 9.65, PLASTER); ridged(g, 'z', [N, S], HALL, [9.65, 13.2, 9.65], AXIS, [0, 0], { gable: PLASTER, over: 0.1 }); fireWall(g, N, [[HALL[0], 10.1], [AXIS, 13.6], [HALL[1], 10.1]], 6);
   { const x0 = AXIS - 5.05, x1 = AXIS + 5.05, z0 = -20.4, z1 = -12.6, y = 12.75, top = 15.15, r = rect(x0, x1, z0, z1);
@@ -295,22 +295,22 @@ function middle(q, g) {
     for (const z of [z0 - 0.55, z1 + 0.55]) vent(g, AXIS, z, 12.6, 16.3, 0.95); }
   // Dressing rooms, with round corners to the yards, and roof lights round the foot of the chimney.
   { const [x0, x1] = [-8.2, 9.4], z = -39, R = 2.2, arc = (x, a) => Array.from({ length: 6 }, (_, i) => [x + Math.cos(a + (i * Math.PI) / 10) * R, z + R + Math.sin(a + (i * Math.PI) / 10) * R]);
-    const ring = [[x0, N], ...arc(x0 + R, Math.PI), ...arc(x1 - R, Math.PI * 1.5), [x1, N]], ridge = [[AXIS, N], [AXIS, -33.8]];
+    const ring = [[x0, N], ...arc(x0 + R, Math.PI), ...arc(x1 - R, Math.PI * 1.5), [x1, N]], A = [AXIS, 11.6, N], B = [AXIS, 11.6, -33.8]; // A, B: the ends of the ridge
     g.walls(ring, 4, 9, PLASTER); g.band(ring, 8.82, 9, 0.2, RED_PLAIN);
-    const eave = (v) => [v[0], 9, v[1]], [A, B] = ridge.map(([a, b]) => [a, 11.6, b]); g.quad(RED, eave(ring[0]), eave(ring[1]), B, A, [0, 1, 0]); g.quad(RED, eave(ring.at(-1)), eave(ring.at(-2)), B, A, [0, 1, 0]); for (let i = 1; i + 2 < ring.length; i++) g.tri(RED, eave(ring[i]), eave(ring[i + 1]), B, [0, 1, 0]);
-    for (const [x, n, z0, z1] of [[x1, 1, -38, -34.3], [x0, -1, -36.6, -24.4]]) { const k = Math.round((z1 - z0) / 1.2); for (let i = 0; i < k; i++) g.window(x, z0 + ((z1 - z0) * (i + 0.5)) / k, n, 0, 7.1, 0.7, 1.3, { frame: PLASTER, fw: 0.06, out: 0.03, bars: [0, 1], bar: SASH }); }
+    const eave = (v) => [v[0], 9, v[1]]; g.quad(RED, eave(ring[0]), eave(ring[1]), B, A, [0, 1, 0]); g.quad(RED, eave(ring.at(-1)), eave(ring.at(-2)), B, A, [0, 1, 0]); for (let i = 1; i + 2 < ring.length; i++) g.tri(RED, eave(ring[i]), eave(ring[i + 1]), B, [0, 1, 0]);
+    for (const [x, n, z0, z1] of [[x1, 1, -36.6, -34.3], [x0, -1, -36.6, -24.4]]) { const k = Math.round((z1 - z0) / 1.2); for (let i = 0; i < k; i++) g.window(x, z0 + ((z1 - z0) * (i + 0.5)) / k, n, 0, 7.1, 0.7, 1.3, { frame: PLASTER, fw: 0.06, out: 0.03, bars: [0, 1], bar: SASH }); }
     skylight(g, -0.2, 1.9, -35, -32, 10.6, 12.1);
     for (const [a, b] of [[-3.4, -2], [3.9, 5.3]]) { const y = (x) => 11.6 - (Math.abs(x - AXIS) * 2.6) / (AXIS - x0) + 0.12; panes(g, [a, y(a), -33.5], [a, y(a), -28.3], [b, y(b), -28.3], [b, y(b), -33.5], 5); } }
   g.quad(RED, [-9.5, 8.6, -43], [9.4, 8.6, -44.5], [9.4, 8.6, -36.5], [-9.5, 8.6, -36.5], [0, 1, 0]); skylight(g, 0.5, 6.5, -42.6, -39.6, 8.6, 9.3); // up against the north block
-  // West yard: a terrace for the bathers, with an awning.
+  // The bathers' terrace on a low roof in the west, 4.4 m up, with an awning.
   g.quad(PAVING, [-18, 4.4, -40], [-8, 4.4, -40], [-8, 4.4, -19.4], [-18, 4.4, -19.4], [0, 1, 0]);
-  { const e = edges(rect(-19, -18, -39.6, -19.4))[1]; g.walls(rect(-18.3, -18, -39.6, -19.4), 4.4, 8.7, PLASTER); g.row(e, 7, 5, 1.3, 2.4, { arch: true, frame: PALE, fw: 0.12, out: 0.04, bars: [1, 1], bar: SASH, margin: 0.6 }); }
+  { const e = edges(rect(-19, -18, -39.6, -19.4))[1]; box(g, -18.3, -18, -39.6, -19.4, 4.4, 8.7, PLASTER, RED_PLAIN); g.row(e, 7, 5, 1.3, 2.4, { arch: true, frame: PALE, fw: 0.12, out: 0.04, bars: [1, 1], bar: SASH, margin: 0.6 }); }
   box(g, -10.7, -8.2, N, -19.4, 4.4, 9.2, PLASTER, RED_PLAIN);
   g.quad(CANVAS, [-16.9, 7.2, -37.9], [-10.4, 7.2, -37.9], [-10.4, 7.6, -34], [-16.9, 7.6, -34], [0, 1, 0]); g.quad(CANVAS, [-16.9, 7.18, -37.9], [-10.4, 7.18, -37.9], [-10.4, 7.58, -34], [-16.9, 7.58, -34], [0, -1, 0]); for (const [x, z] of [[-16.8, -37.8], [-10.5, -37.8], [-16.8, -34.1], [-10.5, -34.1]]) q.cyl(0.05, 0.05, 3, 6, BARS, x, 5.9, z);
   for (let i = 0; i < 6; i++) { const z = -32.2 + i * 1.5; box(g, -17.4, -15.5, z, z + 0.65, 4.4, 4.75, BARS, CANVAS); }
   for (const d of [23, 28]) vent(g, -18.8, -d, 8.2, 9.9, 1.1);
   // East yard: under glass, behind a wall to Kaponjärgatan with glass over it.
-  g.quad(PAVING, [9.4, 3.9, -45], [19.2, 3.9, -45], [19.2, 3.9, -34], [9.4, 3.9, -34], [0, 1, 0]); panes(g, [9.4, 5.2, -43], [9.4, 5.2, -34.2], [15, 4.9, -34.2], [15, 4.9, -43], 6); g.walls(rect(18.9, 19.2, -42.2, -34), 3.9, 6.3, PLASTER);
+  g.quad(PAVING, [9.4, 3.9, -45], [19.2, 3.9, -45], [19.2, 3.9, -34], [9.4, 3.9, -34], [0, 1, 0]); panes(g, [9.4, 5.2, -43], [9.4, 5.2, -34.2], [15, 4.9, -34.2], [15, 4.9, -43], 6); box(g, 18.9, 19.2, -42.2, -34, 3.9, 6.3, PLASTER, RED_PLAIN);
   g.walls(rect(EAST - 0.4, EAST - 0.1, -45.6, -42.2), -1, 4.3, BRICK); g.block(EAST - 0.1, -43.9, 1, 0, 3.4, 4.2, 4.35, 0.08, STONE); g.window(EAST - 0.1, -43.5, 1, 0, 0.15, 2, 3.2, { glass: TIMBER, panes: true, frame: STONE, fw: 0.16, out: 0.08, bars: [1, 1], depth: 0.25 });
   g.walls(rect(9.4, EAST - 0.25, -45.6, -42.3), 4.3, 5.9, GLASS); panes(g, [9.4, 5.92, -45.8], [EAST - 0.15, 5.92, -45.8], [EAST - 0.15, 5.92, -42.2], [9.4, 5.92, -42.2], 14);
 }
@@ -322,14 +322,16 @@ function chimney(p, f) {
   for (const e of edges(ring)) f.window(...at(e, e.len / 2), ...e.n, 15.5, 1.05, 2, { arch: true, glass: LOUVRE, frame: BARS, fw: 0.1, out: 0.05, bars: [0, 9], bar: ZINC, depth: 0.15 });
   f.slope(eight(2.5), eight(1.5), 17.95, 19.5, RED);
   const r = (y) => 1.33 - ((y - 19.3) / 18.7) * 0.41, tube = (y0, y1, out, hex) => p.cyl(r(y1) + out, r(y0) + out, y1 - y0, 28, hex, X, (y0 + y1) / 2, Z);
-  const on = (a, y, d) => [X + Math.cos(a) * (r(y) + d), y, Z + Math.sin(a) * (r(y) + d)], flat = (y0, y1, d, hex) => { for (let i = 0; i < 28; i++) { const a = (i * Math.PI) / 14, b = a + Math.PI / 14, m = (a + b) / 2; f.quad(hex, on(a, y0, d), on(b, y0, d), on(b, y1, d), on(a, y1, d), [Math.cos(m), 0, Math.sin(m)]); } }; // flat sides, or the courses of brick smear
-  flat(19.3, 38, 0, PALE); for (let y = 21.6; y < 33; y += 2.35) tube(y, y + 0.09, 0.025, HOOP);
+  const on = (a, y, d) => [X + Math.cos(a) * (r(y) + d), y, Z + Math.sin(a) * (r(y) + d)];
+  // Flat sides: on a smooth round wall the courses of brick smear.
+  for (let i = 0; i < 28; i++) { const a = (i * Math.PI) / 14, b = a + Math.PI / 14, m = (a + b) / 2; f.quad(PALE, on(a, 19.3, 0), on(b, 19.3, 0), on(b, 38, 0), on(a, 38, 0), [Math.cos(m), 0, Math.sin(m)]); }
+  for (let y = 21.6; y < 33; y += 2.35) tube(y, y + 0.09, 0.025, HOOP);
   // Its head: two mouldings, a zigzag and a row of small arches in relief, a ring that stands out, and a narrower rim.
   tube(33.5, 33.75, 0.1, PALE); tube(36.75, 37.2, 0.14, PALE); tube(37.2, 37.45, 0.24, PALE); tube(37.85, 38, 0.06, STONE); p.cyl(0.62, 0.62, 0.04, 16, C.dark, X, 38.01, Z);
   const n = 16, w = (Math.PI * 2) / n;
   for (let i = 0; i < n; i++) {
     const a = i * w, m = a + w / 2, N = [Math.cos(m), 0, Math.sin(m)];
-    for (const [s, y] of [[1, 34.2], [1, 34.75]]) f.quad(SHADE, on(a, y, 0.05), on(m, y + 0.4 * s, 0.05), on(m, y + 0.4 * s + 0.2, 0.05), on(a, y + 0.2, 0.05), N), f.quad(SHADE, on(m, y + 0.4 * s, 0.05), on(a + w, y, 0.05), on(a + w, y + 0.2, 0.05), on(m, y + 0.4 * s + 0.2, 0.05), N);
+    for (const y of [34.2, 34.75]) { f.quad(SHADE, on(a, y, 0.05), on(m, y + 0.4, 0.05), on(m, y + 0.4 + 0.2, 0.05), on(a, y + 0.2, 0.05), N); f.quad(SHADE, on(m, y + 0.4, 0.05), on(a + w, y, 0.05), on(a + w, y + 0.2, 0.05), on(m, y + 0.4 + 0.2, 0.05), N); }
     f.quad(SHADE, on(m - w * 0.28, 35.75, 0.05), on(m + w * 0.28, 35.75, 0.05), on(m + w * 0.28, 36.6, 0.05), on(m - w * 0.28, 36.6, 0.05), N);
   }
 }
