@@ -87,7 +87,7 @@ export default {
       }
       return false;
     };
-    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !ctx.terraceAt?.(x, z) && !parked(x, z) && !onSquare(x, z) && !onTrack(x, z) && !(ctx.trackBedAt?.(x, z) > 0) && !onEdge(x, z) && !ctx.nearestRoad(x, z, 12, high)
+    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !ctx.bridges?.inWater(x, z) /* where a pier lies over it */ && !ctx.farPaved?.(x, z) && !ctx.terraceAt?.(x, z) && !parked(x, z) && !onSquare(x, z) && !onTrack(x, z) && !(ctx.trackBedAt?.(x, z) > 0) && !onEdge(x, z) && !ctx.nearestRoad(x, z, 12, high)
       && !(ctx.nearestRoad(x, z, 13.1) && WIDTHS.some(([w, like]) => ctx.nearestRoad(x, z, w / 2 + CLEAR, like))) && !(ctx.streetDetails?.pavedAt?.(x, z) > 0);
     const tuftsIn = (bx, bz) => {
       const out = [], n = Math.round(BLOCK / STEP);
