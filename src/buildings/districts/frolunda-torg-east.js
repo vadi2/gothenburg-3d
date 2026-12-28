@@ -13,10 +13,13 @@ const brick = (walls, felt, more) => ({ style: LAMELLA, walls: [walls], brick: 1
 const quiet = { style: LAMELLA, walls: ['#8f6440'], grounded: 1, sober: 1, roof: 'gabled', pitch: 0.36, sheet: '#c6cdd0', stack: 0, balcony: rails('#d8dcdc', { to: [0.8, -0.8] }), boxes: { sill: 0.6, bay: 12, wide: 2, col: '#b9c1c5' } };
 const sedum = (felt, more) => ({ style: LAMELLA, walls: ['#d7d3c8'], grounded: 1, sober: 1, fresh: 1, roof: 'flat', felt, cap: '#4d4b48', noPlant: 1, stack: 0, balcony: rails('#c9cbc9'), ...more });
 
+/** The long bent house: orange tiles on one side of the ridge, dark brown on the other, which is the outer one in its western arm and that of the yard in its southern one. */
+const BROWN_SIDE = { col: '#64473a', at: [[-2845, 5135], [-2868, 5165], [-2880, 5195], [-2845, 5222], [-2810, 5232], [-2775, 5228]] };
+
 const { LOOKS, named } = nameLooks('frolundaTorgEast', [
   ...floors(13, all(tower, [[-2989.6, 5290.2], [-2935.1, 5319.8], [-2878, 5356.7], [-2958.7, 5392.4], [-2903.4, 5421.4], [-2995.1, 5458.1], [-2940, 5487], [-2976.3, 5550.6]])),
   // Saxofongatan: the long bent house of red and yellow brick, the short one beside it, the one of seven floors in the bend, clad in sheet
-  ...floors(3, [...all(brick('#a5644a', '#c0714d', { roof: 'hipped', bend: 1, wells: { col: '#cba768', every: 17, brick: 1 }, balcony: rails(PALE, { to: [-0.5, -0.9] }) }), [[-2818.2, 5182.6]]), ...all(brick('#a9694d', '#9c614b', { balcony: rails(PALE, { to: [0, -1] }) }), [[-2919.4, 5197.1]])]),
+  ...floors(3, [...all(brick('#a5644a', '#c0714d', { roof: 'hipped', bend: 1, felt: '#cf8258', sheetBy: BROWN_SIDE, wells: { col: '#cba768', every: 17, brick: 1 }, balcony: rails(PALE, { to: [-0.5, -0.9] }) }), [[-2818.2, 5182.6]]), ...all(brick('#a9694d', '#9c614b', { balcony: rails(PALE, { to: [0, -1] }) }), [[-2919.4, 5197.1]])]),
   ...floors(7, all({ style: LAMELLA, walls: ['#e2ded2'], grounded: 1, sober: 1, roof: 'flat', felt: '#dfe3e2', cap: '#c9cdcc', stack: 0, noPlant: 1, balcony: rails('#c98a5a', { every: 2, to: [-1, 0.3] }) }, [[-2788.3, 5190.6]])),
   // The quarter behind the ice hall: four floors and an attic under pale sheet
   ...floors(4, all(quiet, [[-2801.6, 5539.1], [-2770.8, 5559.8], [-2787.4, 5596.6], [-2838, 5557.4], [-2869.6, 5604.9]])),
