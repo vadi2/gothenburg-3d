@@ -8,9 +8,9 @@ import { fencePlace } from './toltorp-school-yard.js';
 /** The outline of the ball court, x and z in metres. */
 export const COURT = [[-1556.6, -993.2], [-1551.4, -996.4], [-1547.9, -996.9], [-1546, -995.7], [-1537.5, -980.4], [-1537.8, -977.1], [-1545.7, -972.9], [-1547.5, -973.6]];
 /** The bed of dogwood by the gate. */
-export const DOGWOOD = [[-1574.2, -969], [-1571.6, -969.8], [-1567.4, -974.6], [-1561.8, -974.4], [-1561.6, -967.6], [-1574.2, -968]];
+export const DOGWOOD = [[-1574.2, -969], [-1571.6, -969.8], [-1567.6, -972.6], [-1565, -973.6], [-1564, -975.4], [-1561.8, -975.4], [-1561.6, -967.6], [-1574.2, -968]];
 const UNDER = 1, OVER = 1.15, LINES = 1.25; // dm above the ground: on the asphalt, on that, and what is painted on both
-const court = (x0, x1, z0, z1, parts) => [[[x0, z0], [x1, z0]], [[x0, z1], [x1, z1]], [[x0, z0], [x0, z1]], [[x1, z0], [x1, z1]], ...parts].map((line) => ['red', way(0.1, line), null, LINES]);
+const court = (x0, x1, z0, z1, parts) => [[[x0, z0], [x1, z0]], [[x0, z1], [x1, z1]], [[x0, z0], [x0, z1]], [[x1, z0], [x1, z1]], ...parts].map((line) => ['playred', way(0.1, line), null, LINES]);
 
 const CURVE = [[-1560.4, -996.4], [-1556.4, -988], [-1554.4, -980.7], [-1556.4, -977.9]];
 /** The round chessboard before the eastern house. */
@@ -22,6 +22,8 @@ const CHECKS = Array.from({ length: 64 }, (_, i) => [(i % 8) - 3.5, (i >> 3) - 3
 /** For BESIDE in features/pitches.js. */
 export const RAMBERG_GROUND = [
   ['orange', oval(-1589.3, -984.3, 4.1, 2.8), true, UNDER], ['green', oval(-1589.3, -984.3, 3.1, 1.9), true, OVER],
+  // Grid stones round the beech, up to the top of the steps.
+  ['slab', [[-1569.9, -995.8], [-1562.6, -994.5], [-1561.2, -986], [-1561.6, -979], [-1564.6, -976.2], [-1567.2, -977.4], [-1569.8, -979.6]], null, OVER],
   ['orange', oval(-1571, -973, 3.3, 3), true, UNDER], ['green', oval(-1571, -973, 2.4, 2.1), true, OVER],
   // Turf of rubber or grass from the swings to the ball court, under the big beech; its eastern edge is painted.
   ['turf', [[-1582.5, -995.8], [-1561, -996.4], ...CURVE, [-1560, -976.8], [-1562.4, -980.5], [-1566, -982], [-1582.5, -982]], null, UNDER],
@@ -34,7 +36,7 @@ export const RAMBERG_GROUND = [
   ['turf', [[-1541.4, -996], [-1535.7, -998.9], [-1526, -985.7], [-1533.2, -981.8]], null, UNDER],
   ['turf', [[-1608.4, -980.4], [-1605.6, -981.2], [-1602.8, -972.4], [-1605.4, -971.2]], null, UNDER],
   ['pink', [[-1605.4, -981.6], [-1604.6, -981.8], [-1601.9, -972], [-1602.7, -971.8]], null, UNDER],
-  ['bark', DOGWOOD, null, UNDER], ...CHECKS,
+  ['darkbark', DOGWOOD, null, UNDER], ...[[-1571.7, -971.9], [-1570.2, -974.4]].map(([x, z]) => ['tartan', [[x - 0.45, z - 0.25], [x + 0.45, z - 0.25], [x + 0.45, z + 0.25], [x - 0.45, z + 0.25]], null, LINES]), ...CHECKS,
   ...court(-1579, -1574.9, -978.8, -975.6, [[[-1579, -977.7], [-1574.9, -977.7]], [[-1577, -978.8], [-1577, -975.6]]]),
   ...court(-1579, -1574.9, -974.6, -971.2, [[[-1577, -974.6], [-1577, -971.2]]]),
   ...court(-1604, -1595.4, -987, -983.6, [[[-1601.1, -987], [-1601.1, -983.6]], [[-1598.3, -987], [-1598.3, -983.6]], [[-1604, -985.3], [-1595.4, -985.3]]]),
@@ -43,11 +45,11 @@ export const RAMBERG_GROUND = [
 /** Things as [sort, x, z, rot, luck, paint], see play-models.js. */
 const THINGS = [['tower', -1536.4, -994.6, 0.9, 0.4, 3], ['logs', -1531, -987.4, 0.6, 0.5, 3], ['nest', -1576.5, -1013.2, 0.2, 0.4, 3]];
 const round = [...COURT, COURT[0]].slice(1).map((v, i) => [i ? COURT[i] : COURT[0], v]);
-const WIRE = [ // along the lane, on either side of the gate, and along the park in the east
-  [[-1599, -967.6], [-1580.4, -967.4]], [[-1575, -967], [-1541, -965.4]], [[-1541, -965.4], [-1507, -962.4]], [[-1607.4, -971.4], [-1602.4, -967.9]], [[-1602.4, -967.9], [-1599, -967.6]],
-];
-/** The net round the ball court and the wire above the walls, as places for placePlay(). */
-export const rambergYard = (ctx) => [
-  { x: -1550, z: -1003, r: 30, edge: [], things: onGround(ctx, THINGS) },
-  { ...fencePlace(-1547, -985, 16, [5.5, round]), dye: '#2f8f70' }, fencePlace(-1553, -967, 52, [1.9, WIRE]),
-].map(({ dye, ...place }) => (dye ? { ...place, fence: { ...place.fence, colour: dye } } : place));
+// The wire stands on the ground of the yard, behind the walls to the lane and the street: west and east of the gate.
+const LOW = [[[-1599, -967.6], [-1580.4, -967.4]], [[-1607.4, -971.4], [-1602.4, -967.9]], [[-1602.4, -967.9], [-1599, -967.6]]], HIGH = [[[-1575, -967], [-1541, -965.4]], [[-1541, -965.4], [-1507, -962.4]]];
+/** The things to climb on, the net round the ball court and the wire above the walls, as places for placePlay(). */
+export const rambergYard = (ctx) => {
+  const net = fencePlace(-1547, -985, 16, [5.5, round]);
+  net.fence.colour = '#2f8f70';
+  return [{ x: -1550, z: -1003, r: 30, edge: [], things: onGround(ctx, THINGS) }, net, fencePlace(-1593, -968, 16, [2, LOW]), fencePlace(-1541, -965, 36, [2.6, HIGH])];
+};
