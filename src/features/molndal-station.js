@@ -18,6 +18,7 @@ const HIGH = 9.8, THICK = 0.5; // m: the floor of the hall, and what carries it
 const DECK = local([[3005.4, 5751.7], [3018.6, 5749.8], [3050.5, 5746], [3049.4, 5751.7], [3036, 5759.5], [3019.3, 5769.3], [3007.3, 5779.1], [3006.8, 5796.4], [3013.5, 5793.4], [3028.9, 5786.4], [3036, 5783.1]])
   .map((q, i) => [...q, [HIGH, HIGH, HIGH, HIGH, HIGH, HIGH, 9.3, 7.5, 7.65, 7.96, 8.09][i]]);
 const DECK_PARTS = [[0, 1, 5], [1, 2, 3], [1, 3, 5], [4, 10, 9], [4, 9, 5], [5, 9, 8], [5, 8, 6], [6, 8, 7], [0, 5, 6]];
+const DECK_RIM = [0, 1, 2, 3, 4, 10, 9, 8, 7, 6];
 const DECK_RAILS = [[0, 6], [6, 7], [3, 4], [4, 10]]; // open edges
 // The open roof over the bus stops: two long points, the southern one rises.
 const COVER = local([[3005.4, 5751.7], [3018.6, 5749.8], [3050.5, 5746], [3049.4, 5751.7], [3019.3, 5769.3], [3007.3, 5779.1], [3014.5, 5757]]).map((q, i) => [...q, [14.3, 13.9, 13.5, 13.5, 13.2, 16.6, 13.4][i]]);
@@ -35,6 +36,7 @@ const SHELTERS = [[[3077.1, 5629.2], [3079.5, 5644.6], [3076.3, 5645.1], [3073.9
 
 const along = (s, d) => [TRAIN[0] + TURN[0] * s + TURN[1] * d, TRAIN[1] + TURN[1] * s - TURN[0] * d];
 const trainRing = (s0, s1, half = TRAIN_HALF) => [along(s0, -half), along(s0, half), along(s1, half), along(s1, -half)];
+const TRAIN_POSTS = [along(1.6, -1.9), along(1.6, 1.9), along(34, -1.9), along(34, 1.9)]; // under its two ends
 const round = ([x, z], r) => Array.from({ length: 8 }, (_, i) => [x + Math.sin(i * Math.PI / 4) * r, z + Math.cos(i * Math.PI / 4) * r]);
 const strip = ([ax, az], [bx, bz], half) => { const l = Math.hypot(bx - ax, bz - az), u = -((bz - az) / l) * half, v = ((bx - ax) / l) * half; return [[ax + u, az + v], [bx + u, bz + v], [bx - u, bz - v], [ax - u, az - v]]; };
 /** The height at x, z of a surface of triangles over corners [x, z, height]; null beside it. */
@@ -58,8 +60,8 @@ export default {
     let stands = false;
     ctx.addPassRule((x, z, c) => low.has(c.data) && (!stands || ctx.player.position.y > TOPS - 1.5));
     const solid = (ring, h) => { const data = { r: [ring.flatMap(([x, z]) => [Math.round((x + O[0]) * 10), Math.round(-(z + O[1]) * 10)])], h }; low.add(data); ctx.addCollider(world(ring), 'building', data); };
-    for (const q of [...UNDER, ...WALK_POSTS]) solid(round(q, 0.5), 50);
-    solid(LIFT, 45); solid(strip(...STAIR, 1.2), 45); solid(trainRing(6, 21), 90);
+    for (const q of [...UNDER, ...WALK_POSTS, ...TRAIN_POSTS]) solid(round(q, 0.5), 50);
+    solid(LIFT, 45); solid(strip(...STAIR, 1.2), 45); solid(trainRing(6, 26.5), 90);
     for (const [a, b, c, d] of SHELTERS) solid(strip([(a[0] + d[0]) / 2, (a[1] + d[1]) / 2], [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2], 0.25), 27);
     for (const ring of [HALL, DECK, walkRing, trainRing(0, TRAIN_LONG), ...SHELTERS]) ctx.addCollider(world(ring), 'canopy'); // canopies.js: keeps the trees out, and lets the rider in
 
@@ -99,12 +101,12 @@ export default {
   },
 };
 
-const UP = [0, 1, 0], DOWN = [0, -1, 0];
-/** A slab over corners [x, z, height]: top, underside `thick` lower, and its edge along the first `n` corners. */
-function slab(f, corners, parts, thick, n, top, under, edge) {
+const UP = [0, 1, 0], DOWN = [0, -1, 0], SQUARE = [[0, 1, 2], [0, 2, 3]], CORNERS = [0, 1, 2, 3];
+/** A slab over corners [x, z, height]: top, underside `thick` lower, and its edge along the corners of `rim`. */
+function slab(f, corners, parts, thick, rim, top, under, edge) {
   const P = (i, d = 0) => { const [x, z, y] = corners[i]; return [x, y - d, z]; };
   for (const part of parts) { f.tri(top, ...part.map((i) => P(i)), UP); f.tri(under, ...part.map((i) => P(i, thick)), DOWN); }
-  for (const { a, b, n: [x, z] } of edges(corners.slice(0, n))) f.quad(edge, [a[0], a[2] - thick, a[1]], [b[0], b[2] - thick, b[1]], [b[0], b[2], b[1]], [a[0], a[2], a[1]], [x, 0, z]);
+  for (const { a, b, n: [x, z] } of edges(rim.map((i) => corners[i]))) f.quad(edge, [a[0], a[2] - thick, a[1]], [b[0], b[2] - thick, b[1]], [b[0], b[2], b[1]], [a[0], a[2], a[1]], [x, 0, z]);
 }
 
 /** Glass from y0 to y1 (heights, or of x and z) between posts about `step` apart, with a rail across every `rows` and here and there a pane of another colour. */
@@ -134,7 +136,7 @@ function railing(p, [ax, az, ay], [bx, bz, by]) {
 function column(p, ground, [x, z], top, r = 0.42) { const y = ground(x, z) - 0.6; p.cyl(r, r, top - y, 16, CONCRETE, x, (top + y) / 2, z); }
 
 function build(p, f, ground) {
-  slab(f, DECK, DECK_PARTS, THICK, 11, FLOOR, PALE, CONCRETE);
+  slab(f, DECK, DECK_PARTS, THICK, DECK_RIM, FLOOR, PALE, CONCRETE);
   for (const [a, b] of DECK_RAILS) railing(p, DECK[a], DECK[b]);
   for (const q of UNDER) column(p, ground, q, (heightOn(DECK, DECK_PARTS, ...q) ?? HIGH) - THICK + 0.05);
   cover(p, f);
@@ -146,7 +148,7 @@ function build(p, f, ground) {
 }
 
 function cover(p, f) {
-  slab(f, COVER, COVER_PARTS, 0.3, 6, ROOF, WOOD, EDGE);
+  slab(f, COVER, COVER_PARTS, 0.3, [0, 1, 2, 3, 4, 5], ROOF, WOOD, EDGE);
   for (const [x, z] of COVER_POSTS) {
     const y0 = heightOn(DECK, DECK_PARTS, x, z), y1 = heightOn(COVER, COVER_PARTS, x, z) - 0.25;
     p.box(0.5, y1 - y0, 0.5, WOOD, x, (y0 + y1) / 2, z);
@@ -156,8 +158,8 @@ function cover(p, f) {
     const y = heightOn(COVER, COVER_PARTS, x, z) - 0.33;
     p.box(1.3, 0.06, 0.16, LAMP, x, y, z);
   }
-  const north = edges([DECK[1], DECK[2], DECK[3]].map(([x, z]) => [x, z]))[0]; // a wind screen along the way to the footbridge
-  glazed(p, f, north, HIGH, (x, z) => heightOn(COVER, COVER_PARTS, x, z) ?? 13.4, { step: 2, tint: 0.2, seed: 3 });
+  const north = edges([DECK[1], DECK[2], DECK[3]].map(([x, z]) => [x, z]))[0], screen = { ...north, a: at(north, 4.2), len: north.len - 4.2 }; // a wind screen along the way to the footbridge, from beside the head of the stairs. From the deck one sees through it: its panes face north
+  glazed(p, f, screen, HIGH, (x, z) => heightOn(COVER, COVER_PARTS, x, z) ?? 13.4, { step: 2, tint: 0.2, seed: 3 });
 }
 
 function tramHall(p, f, ground) {
@@ -166,7 +168,7 @@ function tramHall(p, f, ground) {
   const top = (x, z) => BOW + ((STERN - BOW) * (z - nw[1])) / (sw[1] - nw[1]);
   p.prism(floor, HIGH - THICK, HIGH, PALE, FLOOR);
   const roof = [nw, ne, se, sw].map((q) => [...q, top(...q) + 0.35]);
-  slab(f, p.grow([nw, ne, se, sw], 0.25).map((q, i) => [...q, roof[i][2]]), [[0, 1, 2], [0, 2, 3]], 0.4, 4, ROOF, WOOD, EDGE);
+  slab(f, p.grow([nw, ne, se, sw], 0.25).map((q, i) => [...q, roof[i][2]]), SQUARE, 0.4, CORNERS, ROOF, WOOD, EDGE);
   // The sides: straight glass above the floor, and a wedge of it before that, up to where the end leans out
   for (const [i, near, far, foot] of [[1, ne, se, fe], [3, nw, sw, fw]]) {
     const n = edges(HALL)[i].n, len = Math.hypot(far[0] - foot[0], far[1] - foot[1]), e = i === 1 ? { a: foot, b: far, n, len } : { a: far, b: foot, n, len };
@@ -217,23 +219,23 @@ function stairs(p, f, ground) {
 
 function footbridge(p, f, ground) {
   const ring = strip(...WALK, WALK_HALF), e = edges(ring), wide = strip(...WALK, WALK_HALF + 0.35);
-  const lift = (r, h) => r.map((q) => [...q, walkFloor(...q) + h]), SQUARE = [[0, 1, 2], [0, 2, 3]];
-  slab(f, lift(ring, 0), SQUARE, THICK, 4, FLOOR, PALE, CONCRETE);
-  slab(f, lift(wide, 3.05), SQUARE, 0.2, 4, ROOF, WOOD, EDGE);
+  const lift = (r, h) => r.map((q) => [...q, walkFloor(...q) + h]);
+  slab(f, lift(ring, 0), SQUARE, THICK, CORNERS, FLOOR, PALE, CONCRETE);
+  slab(f, lift(wide, 3.05), SQUARE, 0.2, CORNERS, ROOF, WOOD, EDGE);
   for (const i of [0, 2]) {
     glazed(p, f, e[i], walkFloor, (x, z) => walkFloor(x, z) + 2.85, { step: 2.1, tint: 0.16, seed: 30 + i });
     const n = Math.round(e[i].len / 4.2); // brackets of steel outside
     for (let k = 1; k < n; k++) { const s = (e[i].len * k) / n, a = at(e[i], s, 0.05), b = at(e[i], s, 0.5), y = walkFloor(...a); beam(p, [a[0], y - 0.45, a[1]], [b[0], y - 0.1, b[1]], 0.14, STEEL); beam(p, [b[0], y - 0.1, b[1]], [a[0], y + 2.9, a[1]], 0.1, STEEL); }
   }
-  glazed(p, f, e[1], walkFloor, (x, z) => walkFloor(x, z) + 2.85, { seed: 33 });
+  for (const i of [1, 3]) glazed(p, f, e[i], walkFloor, (x, z) => walkFloor(x, z) + 2.85, { rows: 1, step: 1.1, tint: 0, seed: 30 + i }); // doors
   for (const q of WALK_POSTS) column(p, ground, q, walkFloor(...q) - THICK + 0.05);
 }
 
 function trainHall(p, f, ground) {
   const HEAD = 10, GLASS_FROM = 6, SOFFIT = 10.7, roofAt = (s) => 17.4 - (2.2 * s) / TRAIN_LONG, s = (x, z) => (x - TRAIN[0]) * TURN[0] + (z - TRAIN[1]) * TURN[1];
-  const ends = [[0, 0], [TRAIN_LONG, 0]].map(([d]) => d), foot = Math.min(ground(...along(GLASS_FROM, 0)), ground(...along(21, 0))) - 0.3;
-  const roof = trainRing(...ends, TRAIN_HALF + 0.2);
-  slab(f, roof.map((q) => [...q, roofAt(s(...q)) + 0.3]), [[0, 1, 2], [0, 2, 3]], 0.35, 4, ROOF, WOOD, EDGE);
+  const foot = Math.min(ground(...along(GLASS_FROM, 0)), ground(...along(21, 0))) - 0.3;
+  const roof = trainRing(0, TRAIN_LONG, TRAIN_HALF + 0.2);
+  slab(f, roof.map((q) => [...q, roofAt(s(...q)) + 0.3]), SQUARE, 0.35, CORNERS, ROOF, WOOD, EDGE);
   // The stairs come down inside: straight up from the platform in the north, the underside climbs to the footbridge in the south
   const under = (d) => foot + (WALK_END - THICK - foot) * Math.min(1, Math.max(0, (d - 21) / 12));
   const face = (s0, s1, y0, y1, side, o) => glazed(p, f, { a: along(s0, side * TRAIN_HALF), b: along(s1, side * TRAIN_HALF), len: s1 - s0, n: [side * TURN[1], -side * TURN[0]] }, (x, z) => y0(s(x, z)), (x, z) => y1(s(x, z)), o);
@@ -253,7 +255,7 @@ function trainHall(p, f, ground) {
   f.quad(PALE, P(a, foot), P(b, foot), P(c, under(33)), P(d, under(33)), DOWN); f.quad(PALE, P(d, under(33)), P(c, under(33)), P(g, under(33)), P(h, under(33)), DOWN);
   const way = { ...north, a: along(GLASS_FROM, -TRAIN_HALF), b: along(GLASS_FROM, TRAIN_HALF) }, back = { a: h, b: g, len: 2 * TRAIN_HALF, n: TURN };
   glazed(p, f, way, foot, SOFFIT, { rows: 3, tint: 0, seed: 50 }); glazed(p, f, back, WALK_END + 2.8, roofAt(TRAIN_LONG), { rows: 1, tint: 0, seed: 51 });
-  for (const side of [-1, 1]) { column(p, ground, along(1.6, side * 1.9), SOFFIT + 0.05, 0.25); column(p, ground, along(34, side * 1.9), under(34) + 0.05, 0.3); }
+  for (const [i, q] of TRAIN_POSTS.entries()) column(p, ground, q, (i < 2 ? SOFFIT : under(34)) + 0.05, 0.3);
 }
 
 /** A roof on posts over the platform, with a wall of glass down the middle. */
