@@ -20,12 +20,19 @@ ROWS = [
     # along the street east of the motorway: the hall at (2958, 4142) and the gatehouse beside it
     (2941, 4119, 2942.6, 4126.8, 4, 10, 2), (2944.6, 4138.5, 2945.6, 4146, 4, 10, 1), (2935, 4090.5, 2937.5, 4103, 6, 10, 2), (2931.5, 4079.5, 2947, 4075.5, 7, 100, 0),
     (2891.4, 3949.2, 2908.2, 3943.4, 7, 107, 5), (2894.4, 3958.6, 2904, 3955.2, 4, 107, 3),  # the walled yard north of the long house
+    # behind the shopping hall by the river, and round the works south of it
+    (2619.9, 3967.2, 2621.2, 3973, 3, 9, 3), (2669, 4032.5, 2671.7, 4067, 14, 5, 5), (2657, 4125, 2671.5, 4124.6, 7, 90, 6),
+    # the car park west of the mill: what its lanes do not have, see LANES
+    (2374, 4140.7, 2381.5, 4139.7, 4, 98, 2), (2375, 4146, 2382.4, 4145.3, 4, 98, 3), (2376.8, 4164, 2396, 4161.3, 8, 98, 6),
+    # between the halls east of the motorway, and before the largest
+    (2813.4, 3957.3, 2816, 3968.3, 5, 14, 4), (2827.2, 3951.8, 2829.6, 3962, 5, 14, 5), (2863.5, 4056.5, 2880.5, 4052, 7, 105, 5), (2805.5, 4095, 2812.9, 4129.2, 15, 12, 3), (2812, 4095, 2818.7, 4124.2, 13, 12, 4),
 ]
 # The photo has these too, on level terraces. The ground of the game falls 0.8 to 3.4 m over the length of a bay there: bare lines up a slope, on which no car can stand. Not laid until the ground has its terraces
 STEEP = [
     (2668.3, 3627.2, 2677.5, 3624.2, 4, 108, 1), (2695.8, 3650, 2697.8, 3655.2, 3, 20, 2), (2695.2, 3631.5, 2697.5, 3638, 3, 20, 2), (2698.8, 3617.5, 2704.2, 3633, 7, 20, 0),
     (2754.8, 3716.6, 2778, 3756.6, 18, 27, 12), (2766.5, 3717.5, 2771.9, 3727, 5, 29, 2), (2780.7, 3741.8, 2786.3, 3751.8, 5, 29, 2), (2781.5, 3759.3, 2807.5, 3747.8, 10, 75, 2),
     (2891.8, 3962.5, 2902.6, 3999.5, 15, 12, 5), (2906.5, 4012, 2918.5, 4043, 13, 12, 4),  # before the long house at (2921, 4011)
+    (2625.4, 3919.5, 2632.5, 3966, 19, 9, 14),  # along the wall of the shopping hall by the river
 ]
 # Seen too, but the lanes of the game run over them, or leave no room between lane and house
 UNDER_LANES = [(2452.5, 3417, 2483, 3488, 30, 20, 12), (2722.6, 3655, 2734.2, 3684.8, 13, 21, 9), (2565, 3592, 2571, 3607, 6, 20, 1)]
@@ -50,6 +57,12 @@ MOSSE = [
     (-4687, -1804.3, -4669, -1803.1, 8, 86, 3), (-4679, -1792.2, -4669, -1791.8, 5, 88, 4), (-4716.7, -1844.5, -4706.2, -1844.1, 5, 88, 3), (-4715.5, -1833, -4704, -1832.6, 5, 88, 1),
 ]
 
+# Lanes that the map has as aisles of a car park: the game lays the bays along them itself. First and last point as in roads.json (dm), per cent of the bays on both sides that have a car
+LANES = [
+    (26189, -39202, 26104, -39591, 92),  # behind the shopping hall by the river
+    (24073, -41309, 23751, -41364, 50), (24102, -41477, 23770, -41513, 60),  # the car park west of the mill
+]
+
 
 def main(out="public/data"):
     bays, fill = [], []
@@ -57,6 +70,7 @@ def main(out="public/data"):
         ends = [round(v * 10) for v in (x0, -z0, x1, -z1)]
         bays.append([*ends, n, LONG, WIDE, way])
         fill.append([*ends, round(100 * cars / n)])
+    fill += [list(row) for row in LANES]
     for name, new in (("bays", bays), ("car-park-fill", fill)):
         path = pathlib.Path(out) / f"{name}.json"
         lines = path.read_text(encoding="utf-8").split("\n")

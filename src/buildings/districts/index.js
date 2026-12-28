@@ -423,6 +423,7 @@ import * as eastEdge from './east-edge.js';
 import * as karingberget from './karingberget.js';
 import * as fiskeback from './fiskeback.js';
 // T70
+import * as hallstenshagen from './hallstenshagen.js';
 // T71
 // T72
 // T73
@@ -430,6 +431,7 @@ import * as karrdalen from './karrdalen.js';
 import * as grinnekullen from './grinnekullen.js';
 import * as brunnehagen from './brunnehagen.js';
 import * as slattaDammen from './slatta-dammen.js';
+import * as slattaDammLast from './slatta-damm-last.js';
 // T74
 import * as ballskar from './ballskar.js';
 import * as exportgatan from './exportgatan.js';
@@ -544,6 +546,7 @@ const DISTRICTS = [
   karingberget, // before westernVillas
   fiskeback, // before westernVillas
   // T70
+  hallstenshagen, // before westernVillas
   // T71
   // T72
   // T73
@@ -551,6 +554,7 @@ const DISTRICTS = [
   grinnekullen,
   brunnehagen,
   slattaDammen,
+  slattaDammLast,
   // T74
   ballskar, selma,
   exportgatanNorth, exportgatan, // the first before the second, which gives the rest there a look
