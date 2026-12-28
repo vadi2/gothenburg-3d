@@ -75,11 +75,11 @@ function brick(p, f, e, { blind = [], balconies = [] }) {
   });
 }
 /** The cut corners: glass doors with a balcony on every floor, between grey brick. */
-function cut(p, f, e, from = 0) {
+function cut(p, f, e) {
   wall(f, e, FOOT, TOP, TAN); const c = e.len / 2;
   for (const s of [-1, 1]) f.block(...on(e, c + s * 1.85), ...e.n, 0.95, FOOT, TOP - 0.9, 0.04, GREY);
   for (let k = 0; k < FLOORS; k++) {
-    f.window(...on(e, c), ...e.n, floor(k) + 0.05, 2.5, 2.55, { frame: SASH, bar: SASH, fw: 0.1, out: 0.04, bars: [2, 1], depth: 0.2, lit: 0.6 }); if (k >= from) balcony(p, f, e, c, floor(k), 3.3, 0.9);
+    f.window(...on(e, c), ...e.n, floor(k) + 0.05, 2.5, 2.55, { frame: SASH, bar: SASH, fw: 0.1, out: 0.04, bars: [2, 1], depth: 0.2, lit: 0.6 }); if (k > 0) balcony(p, f, e, c, floor(k), 3.3, 0.9);
     for (const s of [-1, 1]) if (e.len > 6) f.window(...on(e, c + s * 3), ...e.n, floor(k) + 0.6, 0.95, 1.85, { frame: PALE, bar: SASH, fw: 0.12, out: 0.05, bars: [1, 1], depth: 0.2, lit: 0.5 });
   }
 }
@@ -137,23 +137,25 @@ function northRoof(p, f, N) {
   railing(p, [up[0], up[1], up[2], up[3]], top - 0.05, 1.05, 0.9);
   const box = (ring, h, hex, lidHex) => { const r = local(ring), c = [(r[0][0] + r[2][0]) / 2, (r[0][1] + r[2][1]) / 2]; f.walls(r, TERRACE, TERRACE + h, hex); lid(f, r, c, TERRACE + h, lidHex); };
   box([[1602.8, 1672.2], [1608.6, 1672.2], [1608.6, 1680.4], [1602.8, 1680.4]], 3, WHITE, SHEET); box([[1598, 1690.6], [1601.7, 1690.6], [1601.7, 1699.6], [1598, 1699.6]], 2.8, WHITE, SHEET); // bar, stairs
-  for (const [a, b] of local([[1594, 1696.4], [1607.2, 1698.6], [1606, 1691.8]])) { p.limb([a, TERRACE, b], [a, TERRACE + 0.7, b], 0.9, 1.15, OAK, 10); f.block(a, b - 0.4, 0, 1, 0.9, TERRACE + 0.7, TERRACE + 1.6, 0.8, LEAF); }
-  for (let i = 0; i < 22; i++) { const west = i < 12, a = west ? w[0] + 1.2 + (i % 2) * 2 : e[0] - 1.6 - (i % 2) * 2.2, b = z0 + 2 + (west ? i * 2.5 : 18 + (i - 12) * 1.6 - (i > 19 ? 32 : 0)); p.box(0.7, 0.05, 0.7, WHITE, a, TERRACE + 0.72, b); p.box(0.08, 0.7, 0.08, BLACK, a, TERRACE + 0.35, b); for (const s of [-1, 1]) p.box(0.45, 0.45, 0.45, i % 5 < 2 ? RED : BLACK, a, TERRACE + 0.23, b + s * 0.72); }
-  // Lean-to of red sheet against the middle.
+  for (const [a, b] of local([[1594, 1696.4], [1607.2, 1698.6], [1606, 1691.8]])) { p.limb([a, TERRACE, b], [a, TERRACE + 0.7, b], 0.9, 1.15, OAK, 10); p.box(0.9, 0.9, 0.8, LEAF, a, TERRACE + 1.15, b); }
+  const east = [1, 2.8, 17.5, 18.75, 20, 28.7, 29.8, 31.1]; // between the bar, the stairs and the tubs
+  for (let i = 0; i < 20; i++) { const west = i < 12, a = west ? w[0] + 1.2 + (i % 2) * 2 : e[0] - 1.6 - (i % 2) * 2.2, b = z0 + 2 + (west ? i * 2.5 : east[i - 12]); p.box(0.7, 0.05, 0.7, WHITE, a, TERRACE + 0.72, b); p.box(0.08, 0.7, 0.08, BLACK, a, TERRACE + 0.35, b); for (const s of [-1, 1]) p.box(0.45, 0.45, 0.45, i % 5 < 2 ? RED : BLACK, a, TERRACE + 0.23, b + s * 0.72); }
+  f.quad(PINK, ...[[N[0], EAVE], [N[3], EAVE], [N[3], TOP + 0.3], [N[0], TOP + 0.3]].map(([[x, z], y]) => [x, y, z]), [0, 0, -1]); // the step up to the middle
+  // Lean-to of red sheet against it.
   const [sw, se] = [N[0], N[3]], at = (q, z, y) => [q[0] + (q === sw ? 0.9 : -0.9), y, z - O[1]], [lo, hi] = [TERRACE + 3.2, TOP + 3.7];
   f.quad(ZINC, at(sw, 1702, TERRACE), at(se, 1702, TERRACE), at(se, 1702, lo), at(sw, 1702, lo), [0, 0, -1]); f.quad(TILE, at(sw, 1701.7, lo), at(se, 1701.7, lo), at(se, 1710.2, hi), at(sw, 1710.2, hi), [0, 1, -0.3]);
   for (const [q, n] of [[sw, -1], [se, 1]]) f.quad(ZINC, at(q, 1702, TERRACE), at(q, 1710.2, TERRACE), at(q, 1710.2, hi), at(q, 1702, lo), [n, 0, 0]);
 }
 /** The east arm: red sheet with standing seams, hipped at the far end, with hatches in both slopes. */
 function eastRoof(p, f, E) {
-  const [n, e, s] = [E[13], E[14], E[15]], O1 = 0.5, y0 = TOP - 0.1, rise = 5, half = e.len / 2;
+  const [n, e, s] = [E[13], E[14], E[15]], O1 = 0.5, y0 = TOP + 0.08, rise = 5, half = e.len / 2;
   const g = cross(on(n, 0, O1), on(n, 1, O1), on(e, 0, O1), on(e, 1, O1)), h = cross(on(e, 0, O1), on(e, 1, O1), on(s, 0, O1), on(s, 1, O1)), west = s.len - 0.5, a = on(n, n.len - west, O1), d = on(s, west, O1);
-  const mid = (u) => { const q = on(e, half), t = on(e, half, -u); return [q[0] + t[0] - q[0], t[1]]; }, hip = mid(half), end = mid(west), P = ([x, z], y) => [x, y, z], top = y0 + rise;
+  const mid = (u) => on(e, half, -u), hip = mid(half), end = mid(west), P = ([x, z], y) => [x, y, z], top = y0 + rise;
   f.quad(TILE, P(a, y0), P(g, y0), P(hip, top), P(end, top), [n.n[0], 1.5, n.n[1]]); f.quad(TILE, P(d, y0), P(h, y0), P(hip, top), P(end, top), [s.n[0], 1.5, s.n[1]]); f.tri(TILE, P(g, y0), P(h, y0), P(hip, top), [e.n[0], 1.5, e.n[1]]); f.tri(ZINC, P(a, y0), P(d, y0), P(end, top), [-e.n[0], 0, -e.n[1]]);
   for (const [q, r] of [[a, g], [g, h], [h, d]]) p.limb(P(q, y0), P(r, y0), 0.09, 0.09, WINE, 5); p.limb(P(hip, top), P(end, top), 0.1, 0.1, WINE, 5); for (const q of [g, h]) p.limb(P(q, y0), P(hip, top), 0.08, 0.08, WINE, 5);
   for (const [x, z] of [[1616.5, 1719], [1622, 1721], [1633, 1714], [1634.4, 1717.5], [1638, 1712.5], [1640.4, 1717], [1619.5, 1729], [1628, 1727], [1636, 1724.2]].map(([x, z]) => [x - O[0], z - O[1]])) {
     const north = (n.a[0] - x) * n.n[0] + (n.a[1] - z) * n.n[1], south = (s.a[0] - x) * s.n[0] + (s.a[1] - z) * s.n[1], y = y0 + (rise * (Math.min(north, south) + O1)) / (half + O1), w = north < south ? n.n : s.n;
-    f.block(x, z, ...w, 1.5, y - 0.6, y + 0.75, 1.1, ZINC); f.window(x + w[0] * 1.1, z + w[1] * 1.1, ...w, y - 0.35, 1.1, 0.9, { frame: ZINC, bar: BLACK, fw: 0.06, out: 0.02, bars: [1, 0], depth: 0.05, lit: 0.4 });
+    f.block(x, z, ...w, 1.5, y - 0.6, y + 0.75, 1.1, ZINC); f.quad(ZINC, ...[[-1, -0.6], [1, -0.6], [1, 0.75], [-1, 0.75]].map(([u, v]) => [x + w[1] * u * 0.75, y + v, z - w[0] * u * 0.75]), [-w[0], 0, -w[1]]); f.window(x + w[0] * 1.1, z + w[1] * 1.1, ...w, y - 0.35, 1.1, 0.9, { frame: ZINC, bar: BLACK, fw: 0.06, out: 0.02, bars: [1, 0], depth: 0.05, lit: 0.4 });
   }
 }
 /** The storey of grey sheet over the middle, the pale block where the red roof begins, and what stands on the rusty arm. */
@@ -176,13 +178,14 @@ function pavilion(p, f, drop, ground) {
   p.limb([x, FOOT + 3.1, z], [x, FOOT + 3.7, z], 0.4, 0.1, PALE, 8);
 }
 /** The low hall between the north and the east arm: its block stands back under it, the rest of it on posts. A canopy beside it. */
-function hall(p, f, low, drop, ground) {
+function hall(p, f, arm, low, drop, ground) {
   for (const i of [14, 15, 16, 17]) wall(f, low[i], -drop, HALL_FLOOR, BASE); const [n, e] = edges(HALL), P = (y) => HALL.map(([x, z]) => [x, y, z]);
   f.quad(CONCRETE, ...P(HALL_FLOOR), [0, -1, 0]); f.quad(SEDUM, ...P(HALL_TOP - 0.15), [0, 1, 0]);
   for (const g of [n, e]) { wall(f, g, HALL_FLOOR, HALL_TOP, ZINC); f.block(...on(g, g.len / 2), ...g.n, g.len, HALL_TOP - 0.25, HALL_TOP + 0.1, 0.08, PALE); f.block(...on(g, g.len / 2), ...g.n, g.len, HALL_FLOOR, HALL_FLOOR + 0.35, 0.06, CONCRETE); }
   for (const t of spread(e.len, 4.2, 2.6)) f.window(...on(e, t), ...e.n, 2.5, 3.2, 2.6, { frame: BLACK, bar: BLACK, fw: 0.08, out: 0.03, bars: [3, 1], depth: 0.2, lit: 0.6 }); for (const t of [10.5, 14.5]) f.window(...on(n, t), ...n.n, 2.5, 3.2, 2.6, { frame: BLACK, bar: BLACK, fw: 0.08, out: 0.03, bars: [3, 1], depth: 0.2, lit: 0.6 });
   for (const [x, z] of POSTS) p.limb([x, ground(x, z) - 0.3, z], [x, HALL_FLOOR, z], 0.22, 0.22, CONCRETE, 10);
   f.window(...on(n, 2.4), ...n.n, 1.65, 1.6, 2.4, { frame: BLACK, bar: BLACK, fw: 0.08, out: 0.03, bars: [1, 0], depth: 0.2, lit: 0.8 });
+  for (const t of [20, 25.5, 31, 36.5]) { const w = arm, P = (d, y) => { const q = on(w, t, d); return [q[0], y, q[1]]; }; p.limb(P(0, -0.75), P(5.4, -0.75), 0.08, 0.08, IRON, 4); p.limb(P(0, 1), P(4.6, -0.75), 0.04, 0.04, IRON, 4); } // it hangs from the wall
   const c = [0, 1].map((k) => CANOPY.reduce((a, v) => a + v[k], 0) / 4); f.walls(CANOPY, -1.05, -0.8, IRON); lid(f, CANOPY, c, -0.8, SHEET); f.quad(IRON, ...CANOPY.map(([x, z]) => [x, -1.05, z]), [0, -1, 0]);
 }
 const POSTS = [...spread(37, 5.6, 1.2).map((t) => [23.7, -43.9 + t]), [18, -44]];
@@ -194,16 +197,17 @@ function hotel(p, f, drop, ground) {
   // Forecourt side: granite foot, ledge, brick.
   const L = (i) => low[i].len;
   foot(f, low[3], drop, ground, [[4, 3], [9, 1.9], [14, 3], [19.5, 3]]); foot(f, low[4], drop, ground, [[3.7, 4], [9.5, 3.4, true], [15.3, 4]]); foot(f, low[5], drop, ground, [[4.2, 3.6], [10.6, 1.8]]);
-  foot(f, low[6], drop, ground, [[L(6) / 2, 3.1, true], [L(6) / 2 - 3.1, 1.8], [L(6) / 2 + 3.1, 1.8]]); foot(f, low[7], drop, ground, [[4.4, 1.8], [10.8, 3.6]]); foot(f, low[8], drop, ground, [[3.6, 3.6], [9.4, 3.6], [15.2, 3.6]]); foot(f, low[9], drop, ground, [[4.2, 3.4], [9.2, 1.8], [13.2, 1.8]]);
+  foot(f, low[6], drop, ground, [[L(6) / 2, 3.1, true], [L(6) / 2 - 3.1, 1.8], [L(6) / 2 + 3.1, 1.8]]); foot(f, low[7], drop, ground, [[4.4, 1.8], [10.8, 3.6]]); foot(f, low[8], drop, ground, [[3.6, 3.6], [9.4, 3.6], [15.2, 3.6]]); foot(f, low[9], drop, ground, [[2.1, 1.8]]);
   for (let i = 3; i < 10; i++) { const a = OUT[i], b = OUT[i + 1], c = IN[i + 1], d = IN[i]; f.quad(LEDGE, [a[0], FOOT, a[1]], [b[0], FOOT, b[1]], [c[0], FOOT, c[1]], [d[0], FOOT, d[1]], [0, 1, 0]); }
+  f.quad(BROWN, ...[OUT[10], OUT[11], RING[10], IN[10]].map(([x, z]) => [x, FOOT - 0.02, z]), [0, 1, 0]); // the pavilion's roof goes on into the corner
   for (const i of [4, 8]) railing(p, [on(low[i], 0.15, -0.12), on(low[i], L(i) - 0.15, -0.12)], FOOT, 0.95, 0.2);
   brick(p, f, E[3], { balconies: [1, 4], blind: [3] }); brick(p, f, E[4], { balconies: [1, 3] }); brick(p, f, E[5], { balconies: [0, 2, 3], blind: [1] }); brick(p, f, E[7], { balconies: [1, 2, 4], blind: [3] }); brick(p, f, E[8], { balconies: [1, 3] }); brick(p, f, E[9], { balconies: [1, 3], blind: [2] });
-  cut(p, f, E[6], 1);
+  cut(p, f, E[6]);
   for (const [i, t] of [[5, 0.95], [5, E[5].len - 0.5], [7, 0.5], [7, E[7].len - 0.95], [9, 0.95], [3, E[3].len - 0.95]]) f.drain(E[i], t, FOOT, TOP - 0.7, { out: 0.12, hex: IRON });
 
   // The other arms. The north one: the first metres belong to the middle, which is higher.
   const [c0, c1, c2] = E, A = E[10], B = E[12], SOUTH = 12.5; rusty(f, c0, drop); rusty(f, c1, drop, true); rusty(f, c2, drop);
-  pink(f, part(A, 0, SOUTH), drop, TOP); pink(f, part(A, SOUTH, 24), drop); olive(p, f, part(A, 24, A.len), drop); olive(p, f, E[11], drop); olive(p, f, part(B, 0, 21.2), drop); pink(f, part(B, 21.2, B.len - SOUTH), drop); pink(f, part(B, B.len - SOUTH, B.len), drop, TOP);
+  pink(f, part(A, 0, SOUTH), drop, TOP + 0.3); pink(f, part(A, SOUTH, 24), drop); olive(p, f, part(A, 24, A.len), drop); olive(p, f, E[11], drop); olive(p, f, part(B, 0, 21.2), drop); pink(f, part(B, 21.2, B.len - SOUTH), drop); pink(f, part(B, B.len - SOUTH, B.len), drop, TOP + 0.3);
   white(f, E[13], drop, ground); white(f, E[14], drop, ground); const s = E[15]; white(f, part(s, 0, 29), drop, ground); white(f, part(s, 29, s.len), drop, ground, ORANGE);
 
   // Hollow cornice along the brick, flat roof with a kerb, the green mansard, the stair tower of rust.
@@ -212,7 +216,7 @@ function hotel(p, f, drop, ground) {
   const cutN = [on(A, SOUTH), on(B, B.len - SOUTH)]; lid(f, [...RING.slice(0, 11), ...cutN, ...RING.slice(13)], MID, TOP + 0.3, FLAT);
   for (const k of [3, 7]) { const [a, b, c, d] = RING.slice(k, k + 4); f.quad(SHEET, ...[a, b, c, d].map(([x, z]) => [x, TOP + 0.36, z]), [0, 1, 0]); } // the two brick arms, pale from the air
   northRoof(p, f, [cutN[0], RING[11], RING[12], cutN[1]]); eastRoof(p, f, E); middle(p, f, E);
-  pavilion(p, f, drop, ground); hall(p, f, low, drop, ground);
+  pavilion(p, f, drop, ground); hall(p, f, E[13], low, drop, ground);
 
   BEDS.forEach((b, i) => bed(p, f, ground, b, 11 + i * 50));
   // The entrance: sign on a frame with climbing plants, two tubs, two flags without a mark.
