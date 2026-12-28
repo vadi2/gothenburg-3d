@@ -50,7 +50,7 @@ const { LOOKS, named } = nameLooks('positiv', [
 export { LOOKS };
 
 /** The care home's roofs and their solar panels, off the aerial photo of 2025: [x, z, the ridges as words for ../gables.js, fields as in ../panels.js]. The photo leans, so they are moved to where the slopes are on the map. */
-const CARE = [
+const CARE_ROOFS = [
   [-3132.9, 5297.8, 'V[0:13.3] L@-8.4:16.4/0.26 R@-1:16.6/0.26', '-21:-18.7,-9:-14.7 -18.7:-14.4,-10.8:-14.7 -14.4:0.2,-9:-11.3 -14.4:-8.4,-11.3:-14.7 1.5:5,2:14 20.6:28.8,-1.6:-6'],
   [-3133.8, 5353, 'V[0:13.2] L@9.2:15.4/0.28 R@-0.8:16.6/0.26', '-28.5:-25.7,8.7:4 -16.7:-12.5,8.6:3 -12.5:-7.2,6.6:3 -8:1.3,8.6:6.8 1.8:3.4,2.3:-13.8 3.4:5,-1.7:-13.8 15:18,-3.5:-6.9 21:29.2,-1.4:-5.5'],
 ];
@@ -58,10 +58,10 @@ const CARE = [
 /** Looks for the houses round Positivgatan and Altplatsen. Returns how many were found. */
 export function settle(buildings) {
   const found = settleHouses(buildings, named, LOOKS);
-  for (const b of buildings) if (LOOKS[b.look]?.style === PLAIN) b.hut = 1; // else no doors: isLow() in ../classify.js
   for (const b of buildings) {
-    const care = houseAt(CARE, b.r[0]);
-    if (care) [, , b.gables, b.solar] = care;
+    if (LOOKS[b.look]?.style === PLAIN) b.hut = 1; // else no doors: isLow() in ../classify.js
+    const roof = houseAt(CARE_ROOFS, b.r[0]);
+    if (roof) [, , b.gables, b.solar] = roof;
   }
   return found;
 }

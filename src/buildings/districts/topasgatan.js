@@ -4,7 +4,7 @@
 import { INDUSTRY, MODERN, PLAIN } from '../styles.js';
 import { DECKS } from '../../yards/far/topasgatan.js';
 import { DECK, floorsOf, pinDecks } from './backa.js';
-import { all, flat, floors, markStores, nameLooks, settleHouses, store } from './settle.js';
+import { WEATHERED, all, chimneys, flat, floors, markStores, nameLooks, settleHouses, store } from './settle.js';
 
 const SEDUM = '#6b6340', WHITE = '#e8e6de', STONE = '#b9b5aa', GREY = '#66747f', TILES = '#b56a4b';
 /** The walls of a parking house on a slope, `high` above its zero, with a band `mid` between two floors; `walls`: [the middle of each, its ways in]. They are closed: no light falls through them into the shadow on the aerial photo. */
@@ -30,10 +30,10 @@ const white = (to, rail, more) => hipped(WHITE, GREY, { balcony: { cols: [rail],
 const lift = (x, z, way, h = 14) => ({ ring: plot(x, z, way, 5, 2.9), h, wall: '#7d8a94', gable: '#7d8a94', blind: 1, noPlant: 1, deck: '#7d8a94', cap: '#6b7780' });
 
 /** The slabs by the interchange, as those next to them on Smyckegatan: yellow brick under orange tiles. */
-const WEST = [-0.87, -0.5], DOWN = [0.5, -0.87], WEATHERED = '#a9826f', AGED = [0.82, 0.8];
-const chimneys = (off, ...at) => [{ at, off, size: [0.55, 0.4], up: 1.1, col: '#8a5846' }], fields = (...spans) => spans.map(([from, to]) => `${from}:${to},-1.2:-5.6`).join(' ');
+const WEST = [-0.87, -0.5], DOWN = [0.5, -0.87];
+const fields = (...spans) => spans.map(([from, to]) => `${from}:${to},-1.2:-5.6`).join(' ');
 // Their tiles have weathered to brown. Small roofs stand over the stairs (`gables`, words for ../gables.js), chimneys on the ridge, solar panels in fields (`panels`, see ../panels.js), all where the aerial photo of 2025 has them.
-const honey = (to, more) => hipped('#cfa564', undefined, { felt: WEATHERED, clay: AGED, tiles: 1, pitch: 0.34, brick: 1, foot: [0.8, STONE], balcony: { cols: [WHITE], every: 2, from: 1, min: 14, to }, ...more });
+const honey = (to, more) => hipped('#cfa564', undefined, { ...WEATHERED, brick: 1, foot: [0.8, STONE], balcony: { cols: [WHITE], every: 2, from: 1, min: 14, to }, ...more });
 const low = (wall, felt, more) => flat(wall, felt, { style: MODERN, ...more });
 
 const { LOOKS, named } = nameLooks('topas', [
@@ -94,6 +94,10 @@ export function settle(buildings) {
   const found = settleHouses(buildings, named, LOOKS);
   pinDecks(buildings, floorsOf(DECKS)); // the cars stand on their roofs: far-yards.js
   markStores(buildings, LOOKS);
-  for (const b of buildings) if (LOOKS[b.look]) Object.assign(b, { gables: LOOKS[b.look].gables ?? b.gables, solar: LOOKS[b.look].panels ?? b.solar });
+  for (const b of buildings) {
+    const look = LOOKS[b.look];
+    if (look?.gables) b.gables = look.gables;
+    if (look?.panels) b.solar = look.panels;
+  }
   return found;
 }

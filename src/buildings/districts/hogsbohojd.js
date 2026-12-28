@@ -6,6 +6,7 @@ import { boxMiddle, settleHouses } from './settle.js';
 const BROWN = '#75665f', WHITE = '#cdd1d2', SAGE = '#80857b', IRON = '#3a3f42';
 const rebuilt = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'hipped', tiles: 1, pitch: 0.3, felt: BROWN, balcony: { cols: ['#dcdcd8'], every: 3, min: 9 }, ...more });
 const recent = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall], brick: 1, yard: SAGE, roof: 'flat', cap: IRON, felt: '#5f6e78', board: 0.3, balcony: { cols: [IRON], every: 3, min: 9 }, ...more });
+const point = (more) => recent(SAGE, { brick: 0, yard: undefined, ...more });
 
 // What lies on the roofs of the new blocks, off the aerial photo of 2025, x east and z south in metres. Flat pieces are 0.1 m thick; the heights of the others follow their shadows, roughly.
 const piece = (skin, walls, ...at) => ({ at, skin, walls });
@@ -48,9 +49,9 @@ export const LOOKS = {
   vaxelGarageRow: { style: PLAIN, walls: ['#8a6458'], pitch: 0.4, roof: 'gabled', felt: '#6f5b50', plain: 1 },
   hojdenWhite: recent('#bfbdb7', { noPlant: 1, works: WHITE_ROOF, solar: { at: WHITE_PANELS } }),
   hojdenRose: recent('#9c897f'),
-  hojdenPoint: recent(SAGE, { brick: 0, yard: undefined }),
-  hojdenPointWest: recent(SAGE, { brick: 0, yard: undefined, noPlant: 1, solar: { at: [[-2899.4, 3641.5, -2901, 3652, 1.2], [-2896.8, 3645.7, -2897.7, 3650, 2.6], [-2887.6, 3644, -2889.2, 3653, 3.4]] } }),
-  hojdenPointEast: recent(SAGE, { brick: 0, yard: undefined, noPlant: 1, works: liftBoxes([-2853.6, 3652]), solar: { at: [[-2861.3, 3649, -2862.8, 3657.5, 3.2], [-2858.2, 3652.7, -2858.8, 3655.8, 1.5], [-2853.7, 3654.4, -2854.2, 3657.5, 1.4], [-2849.1, 3649.3, -2851, 3661, 1.6]] } }),
+  hojdenPoint: point(),
+  hojdenPointWest: point({ noPlant: 1, solar: { at: [[-2899.4, 3641.5, -2901, 3652, 1.2], [-2896.8, 3645.7, -2897.7, 3650, 2.6], [-2887.6, 3644, -2889.2, 3653, 3.4]] } }),
+  hojdenPointEast: point({ noPlant: 1, works: liftBoxes([-2853.6, 3652]), solar: { at: [[-2861.3, 3649, -2862.8, 3657.5, 3.2], [-2858.2, 3652.7, -2858.8, 3655.8, 1.5], [-2853.7, 3654.4, -2854.2, 3657.5, 1.4], [-2849.1, 3649.3, -2851, 3661, 1.6]] } }),
   hojdenCare: recent('#857f76', { brick: 0, yard: undefined, cap: '#8a5a3f', plain: 1, balcony: undefined, noPlant: 1, works: CARE_ROOF, tower: CARE_TOP }),
   // The point houses west of Tunnlandsgatan: low blue-grey sheet roofs in two slopes; the last few metres on the outer side, nearly white in the aerial photo, are not told apart here.
   hojdPoint: { style: LAMELLA, walls: ['#c9c7c0'], roof: 'gabled', pitch: 0.12, sheet: '#8d9ca6', balcony: { cols: ['#d8d8d3'], every: 2, min: 6 } },

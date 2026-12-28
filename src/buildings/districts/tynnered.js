@@ -3,7 +3,7 @@
 // Walls: photos in the city's planning papers. What they say, and what is a guess: docs/reference/tynnered.md.
 import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { giveDoors } from './entrances.js';
-import { all, houseAt, nameLooks, settleHouses, store } from './settle.js';
+import { WEATHERED, all, chimneys, houseAt, nameLooks, settleHouses, store } from './settle.js';
 import DOORS from './tynnered-doors.js';
 
 const WHITE = '#e6e8e4', STONE = '#b9b5aa', DARK = '#4f585c';
@@ -17,7 +17,7 @@ const slab = (wall, felt, to, more) => ({ style: LAMELLA, walls: [wall], sober: 
 const WEST = [-0.87, -0.5], EAST = [0.87, 0.5], SOUTH = [0.5, -0.87], NORTH_WEST = [-0.5, 0.87];
 const honey = (to, more) => slab('#cfa564', '#d4c5ac', to, { brick: 1, foot: [0.8, STONE], ...more });
 /** `gables`: words for ../gables.js; `ridge`: where on it, 0 to 1 from the west, the chimneys stand. */
-const tiled = (gables, ...ridge) => ({ felt: '#a9826f', clay: [0.82, 0.8], pasted: undefined, tiles: 1, pitch: 0.34, gables, chimneys: [{ at: ridge, off: -0.15, size: [0.55, 0.4], up: 1.1, col: '#8a5846' }] });
+const tiled = (gables, ...ridge) => ({ ...WEATHERED, pasted: undefined, gables, chimneys: chimneys(-0.15, ...ridge) });
 
 // Turkosgatan: yellow brick under grey felt; every stairwell shows as a white strip on the side away from the balconies
 const TURKOS = [-0.88, -0.48], NORTH = [-0.48, 0.88], LEVEL = [0.48, -0.88];
