@@ -41,7 +41,10 @@ Compared with the photo of 2025 on 27 December. Looks: `src/buildings/districts/
 - **The curved garage** (-4125,-2329), 1285 m2 under sedum, with the base map's roof edge at 61.0 m, was a hut of 34 m2. New as well: the annexe under sedum (-4495,-1689) and seven sheds.
 - **Twelve houses stood 1.3 to 4.6 m beside their place**: the terraces at (-4021,-1775) and (-4071,-1639) over their own car bays, two rows more, three high slabs and five villas. Each has the outline of its roof edge now.
 - **Between the houses** (`pipeline/biskop_courts.py` writes `src/yards/far/biskop-courts.js`; `biskop-play.js` has what one plays on): four playgrounds, the yard of the nursery (-4282,-1965), patios, asphalt along the walls of the two southern courts, a bay before each home of the terraces.
-- Not known: what the walls of the garages are made of, and which sort each thing on the playgrounds is. Not drawn: the bare rock that fills most of the court at (-4275,-1630) and lies in that at (-4285,-2245).
+- Not known: what the walls of the garages are made of, and which sort each thing on the playgrounds is.
+
+- **From the air, 28 December:** the preschool (-4749, -1877) is three houses under low ridges with the entrances between them (`pipeline/blocks/svarte_mosse_preschool.py`); Klarvädersgatan opens at its southern end (-4408, -1655) into a car park.
+- **Also from the air, 28 December, by the photo of 2025:** the precinct beside the long block (-4446,-1930), paved, with lawns and pits of sand; the playground (-4040,-2005) with asphalt, green rubber and a yard of sand; the yard of the preschool (-3985,-2005) with red paving, paths, beds, sheds and a round stage (all in `pipeline/biskop_courts.py`, `biskop-play.js`, `src/yards/biskop-north-play.js`). The knolls in the courts at (-4275,-1630) and (-4285,-2245) are bare rock among dry grass (`src/yards/placed-rocks.js`): where each hump lies is seen, how high it is and its shape are guesses. So are the height of the tubs in the precinct and what grows in them (`src/yards/biskop-tubs.js`).
 
 ## Not known
 
