@@ -115,10 +115,12 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   (then 83.4 pictures/s, slowest 1 % 36.0 instead of 27.4, 108 late pictures instead of 372). Single pixels in the folds of clothes had a normal that was not a number, and their rays walked all of their 6,000 steps. Counted here on the
   stretch with the most stalls, 1920 x 1080: 3 of 38 pictures before, none after. **ea58d3c6d on the Tuxedo** (120 W): no stall in more than 14,000 pictures. Standard 83.1 and 84.6 pictures/s, slowest 1 % 35.1 and 38.3, card 7.3 to 7.5 ms, rays
   5.3 to 5.4, 122 and 71 late pictures; Cinematic 60.7 (55 to 56 before), 28.6, card 12.4 ms, rays 9.4: there the page needs 16 ms for a picture, its features 4.6 and our drawing 10.9.
-- **Open: a slow start in some rides,** about 1 in 12. The trail of such a ride (Tuxedo, `01d252a95`) shows the same trees as in the others; only what traces is slow. Suspicion: a rays' buffer that has just been made anew. Since 28 December they
-  have their room from the start (`rays.md`, "Buffers that move"). Whether that was it only many rides on the Tuxedo can tell: about 30 without a slow one. Asked for in issue #2100 (58e81fe0b or later).
+- **58e81fe0b on the Tuxedo** (30 rides, Standard, card at 120 W, middle values): 85.2 pictures/s, slowest 1 % 37.9, 74 gaps over 25 ms, none over 50, no error. Single slow pictures of "all round": 2 in 166,846 (64 in 66,553 before).
+- **Open: a slow start in some rides,** 7 of those 30: what traces takes 4 to 6 times as long, back to normal in steps within 1.3 s. Not the trees and not new buffers (none moved in any ride). In all 12 cases seen, the card's memory clock fell within 2 s
+  after the beginning, in none of the 30 other rides in their first 10 s. Suspicion, not proven: the card's own power control at its limit of 120 W. Asked for in issue #2100: 16 rides with `&share=0.5` and 16 as they are, with the clocks read ten times a second.
+  A higher power limit is the owner's to set. If it is the power, the game could trace fewer rays for that second.
 - **What stops moving** no longer leaves the rays for some pictures (62d89c6cf, `rays.md`): on the ride of `&bench` here 15 times up to 1,272 things before, none now.
-  `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
+- `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
 The owner lets this session go to 98 % of the weekly limit (27 December). The page's own drawing further: only what has changed looked at in every picture, as with the materials (`STILL`, `LOOK`). After that the light from all round, still two thirds of the rays; then memory.

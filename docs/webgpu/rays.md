@@ -57,7 +57,7 @@ Avenyn, what the game shows within 250 m and 700 m of the camera:
   from nowhere or to nowhere ends at once. The sun's pass was never hit, as a comparison with such a normal is false. `scripts/webgpu/jobs/no-normal.js` looks for such pixels. The longest usual ray in 70 million took 420 steps.
 
 - **Buffers that move** (28 December). They used to begin small, and grew or closed their holes in a new buffer: 15 to 19 times until the end of the ride of `&bench`, 6 or 7 of them on the way. In about 1 of 12 rides on the Tuxedo everything that traces was
-  4 to 7 times as slow for a second, with the same trees as in the other rides, and got better in steps of 0.3 s. The suspicion, not proven: a new buffer lies badly at first. Now they do not move at all on that ride
+  4 to 7 times as slow for a second, with the same trees as in the other rides, and got better in steps of 0.3 s. The suspicion that a new buffer lies badly at first was wrong: the slow start stayed (STATE.md). Now they do not move at all on that ride
   (`scripts/webgpu/jobs/relocate.js` counts it, without drawing). `&bench&room=130000` brings the old way back, `relocated` in the trail says in which picture it happened.
 - **A tree fitted round other things** (found with the Tuxedo): as many things moved as before, but not the same ones, and the old tree was used for them for one picture, up to 9 times as large as a new one. It is now made anew at once.
 - **Things that vanished for some pictures** (28 December): what had moved and now stood left the tree of what moves at once, but came into that of what stands only when the worker had made it, 3 to 7 pictures later on the Tuxedo, hundreds
