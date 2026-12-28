@@ -1,6 +1,6 @@
 // By hand: the riding grounds and paddocks of the stable at Långeberg, their fences and shelters, x -895 to -745, z 5985 to 6215; the double fence round the prison north of it; the garden plots in the wood at (-727, 5625).
 // Traced on the city's aerial photos of 2021 and 2025 (CC0), the prison's fences on OpenStreetMap (ODbL); x east and z south in metres (T62). How high fences, sheds and shelters are is a guess.
-const FINE = '#807c75', TROD = '#7f7a70', TAN = '#9b8f83', SLATE = '#70756f', PLOTS = '#7f7066'; // sand and grit, see court-photos.js
+const FINE = '#807c75', TROD = '#7f7a70', TAN = '#9b8f83', SLATE = '#70756f', PLOTS = '#7f7066', SETTS = '#8b8984'; // sand and grit, and hard grey ground, see court-photos.js
 const LARGE = [[-890.7, 6048.3], [-864.8, 6041.4], [-849.6, 6094.3], [-874.3, 6106.9]], SMALL = [[-863, 6040.7], [-844.3, 6034], [-833.6, 6071.6], [-852, 6078.6]], ARENA = [[-806, 6066.4], [-786, 6061.2], [-774.5, 6090], [-769.8, 6118], [-787.5, 6124.6], [-800, 6083]];
 const FIELD = [[-842.6, 6031.5], [-801.5, 6019.5], [-789.8, 6056.2], [-832, 6069.4]];
 const PENS = [ // between the tracks, and in the wood
@@ -13,7 +13,7 @@ const PLOT = [[-742.6, 5585], [-732.5, 5583.3], [-729.5, 5599.5], [-722, 5611.5]
 export const COURTS = [
   [TROD, [[-890, 6018], [-880, 6016.5], [-873, 6012.3], [-849, 6010], [-818, 6001.5], [-803, 5997], [-801, 6001], [-811.5, 6001.5], [-818, 6006.5], [-816.5, 6019], [-843.5, 6027], [-844.3, 6031.5], [-864.3, 6038.5], [-891, 6046], [-900, 6043.5], [-853.5, 6029], [-857, 6018], [-889, 6028]]], // between the stables
   [FINE, LARGE], [FINE, SMALL], [TAN, ARENA], [TROD, FIELD], ...PENS.map((ring) => [TROD, ring]), [SLATE, IN_THE_WOOD],
-  [PLOTS, PLOT],
+  [PLOTS, PLOT], [SETTS, [[-764.4, 5890], [-748.6, 5890], [-748.6, 5906.6], [-764.4, 5906.6]]], // the last: the yard inside the prison
 ];
 
 const TURN = ([ax, az], [bx, bz]) => (Math.atan2(az - bz, bx - ax) * 180) / Math.PI;

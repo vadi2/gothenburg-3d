@@ -33,4 +33,6 @@ By shadows: in this photo they run 27 degrees west of north and are 1.17 times a
 
 ## Not there
 
+- The low ridges on the red sheet of (-564,6449), which is flat in the game; the main building of the prison (-767,5882) and the orange roof at (-498,6454) have only a sloping edge, no ridge.
+- The rows of small trees in the beds of the fan-shaped car park (-635,6225): the beds are there, bare.
 - Pavements and lines on the small streets, as in Eklanda; the gates of the prison, the fences and gates of the works; goods and containers in the yards, but for the works yard at (-950,5690).

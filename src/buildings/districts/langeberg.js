@@ -40,7 +40,7 @@ const { LOOKS: NAMED, named } = nameLooks('langeberg', [
   ...all(gabled(BOARDS, '#6d757a', 0.35), [[-831.8, 6016.6], [-878, 6030.6]]),
   // Roofs of red and orange sheet by the crossing
   [-563.9, 6449.1, office(SAND, { felt: '#ab6a62', cap: '#8f5049' })],
-  [-497.6, 6454.1, { style: MODERN, walls: [SAND], roof: 'hipped', pitch: 0.14, bend: 1, sheet: '#ac6851', noPlant: 1, works: [{ at: [-507.7, 6450.1, -488, 6460.3, -488, 6460.3, -505.7, 6463.2], skin: 'glass', walls: 3.8 }] }],
+  [-497.6, 6454.1, { style: MODERN, walls: [SAND], roof: 'hipped', pitch: 0.14, bend: 1, sheet: '#ac6851', noPlant: 1, works: [{ at: [-507.7, 6450.1, -488, 6460.3, -505.7, 6463.2, -505.7, 6463.2], skin: 'glass', walls: 1.8 }] }],
   // Two halls with a street of glass between them, and a cube
   [-530.3, 6579.1, hall(BRICK, { felt: FELT, works: [...lights([1.4, 4.5], [[-539.3, 6545], [-530.8, 6544.3], [-528, 6544.3], [-521.8, 6543.8], [-538.3, 6563], [-529.8, 6562.5], [-527, 6562.3], [-519.3, 6561.8], [-537, 6581.3], [-528.3, 6580.5], [-525.7, 6580.3], [-518, 6580]]),
     ...lights([3.4, 3], [[-542, 6591], [-532.3, 6590.5], [-527, 6596.5], [-519.5, 6596.3]], 'sheet', 1), ...lights([2, 9], [[-533.2, 6597.5]], 'sheet', 1.2)] })],
@@ -71,7 +71,7 @@ const { LOOKS: NAMED, named } = nameLooks('langeberg', [
   [-400.5, 6517.8, store(WHITE)],
   // An eight-sided tower, and beside it a roof that is steep to the north and gentle to the south, with a terrace
   [-424.1, 6475.5, { style: MODERN, walls: [BRICK], brick: 1, roof: 'hipped', pitch: 0.3, bend: 1, sheet: '#8d6f60', noPlant: 1 }],
-  [-417.8, 6488.4, office(BRICK, { felt: '#5d5149', works: [{ at: [-435.6, 6480.8, -411, 6480.4, -411, 6498.2, -434.6, 6499.2], skin: ['brown', 'redTile'], walls: 0.7, rise: 2.4, ridge: 0.33 }, { at: [-411, 6486.2, -399.8, 6485.6, -399.8, 6497.7, -411, 6498.2], skin: 'redTile', walls: 0.7, rise: 2.4, ridge: 0 }] })],
+  [-417.8, 6488.4, office(BRICK, { felt: '#5d5149', works: [{ at: [-435.6, 6480.8, -411, 6480.4, -411, 6498.2, -434.6, 6499.2], skin: ['landalaBrown', 'pinkSheet'], walls: 0.7, rise: 2.4, ridge: 0.33 }, { at: [-411, 6486.2, -399.8, 6485.6, -399.8, 6497.7, -411, 6498.2], skin: 'pinkSheet', walls: 0.7, rise: 2.4, ridge: 0 }] })],
   // Stores and works
   [-505.7, 6582.7, office(PALE, { works: [{ at: [-503, 6548.8, -498.8, 6615.8, -508.2, 6616.6, -512.6, 6549.4], skin: 'glass', walls: 0.8, rise: 0.8, ridge: 1 }] })], // the street of glass
   [-989.8, 6436.4, store(PALE)],
