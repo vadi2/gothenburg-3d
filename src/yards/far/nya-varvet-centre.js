@@ -2,13 +2,13 @@
 // Paths, beds, walls and sand were traced on the city's aerial photo of 2025; the canopies, posts, balconies and red fences were seen in the city museum's inventory of schools. All heights here are guesses. docs/reference/nya-varvet.md
 import { way } from '../far-yards-plan.js';
 
-const GREEN = '#2f7566', RED = '#7d3b2b', SHEET = '#565e60', WALL = '#b5aea1', EARTH = '#6a5540', SAND = '#b09a7c', CONCRETE = '#8a857b', SHRUBS = ['#4d5f34', '#5f6b3c', '#6a6a40'];
+const GREEN = '#2f7566', RED = '#7d3b2b', SHEET = '#565e60', WALL = '#b5aea1', EARTH = '#5c4a3b', SAND = '#b09a7c', CONCRETE = '#8a857b', SHRUBS = ['#4d5f34', '#5f6b3c', '#6a6a40'];
 const SCHOOL_WEST = [0.9992, 0.0406], SCHOOL_EAST = [0.9881, 0.154], MIDDLE = [0.9937, 0.1122]; // the way the fronts of the school run: east, north
 const turnOf = ([e, n]) => +((Math.atan2(n, e) * 180) / Math.PI).toFixed(1);
-/** An ellipse of `n` corners, half as long as `a` and `b`. */
+/** An ellipse of `n` corners round (x, z): `a` and `b` are its half axes, to the east and to the south. */
 const oval = (x, z, a, b, n = 18) => Array.from({ length: n }, (_, i) => [+(x + a * Math.cos((2 * Math.PI * i) / n)).toFixed(2), +(z + b * Math.sin((2 * Math.PI * i) / n)).toFixed(2)]);
 const MIDDLE_BED = oval(-4523.4, 3030.8, 7.4, 4.7);
-/** Its north-eastern quarter, from the north round to the east, but for the ends. */
+/** The north-eastern quarter of an ellipse round the middle of the path that runs round that bed, but for the ends. */
 const arc = (a, b) => oval(-4525, 3030.6, a, b, 36).slice(28, 36);
 
 /** A block from one point to the next along a line. */
@@ -28,7 +28,7 @@ export const YARDS = [
 export const COURTS = [
   [EARTH, MIDDLE_BED, oval(-4523.6, 3030.8, 3.4, 2.4, 12)], [CONCRETE, oval(-4523.6, 3030.8, 3.4, 2.4, 12)], // the bed in the middle, and the terrace in it
   [EARTH, oval(-4541, 3025.4, 2, 1.7, 10)], [EARTH, oval(-4532.8, 3023.2, 1.5, 0.9, 10)], [EARTH, [...arc(10.8, 8.6), ...arc(13, 10.6).reverse()]],
-  ['#8f8c85', [[-4511.8, 3020.8], [-4508.8, 3020.2], [-4505.8, 3035.4], [-4509.6, 3036.2]]], // small stones
+  ['#807c75', [[-4511.8, 3020.8], [-4508.8, 3020.2], [-4505.8, 3035.4], [-4509.6, 3036.2]]], // small stones
   [SAND, [[-4512.6, 3131.4], [-4494, 3132.05], [-4488.7, 3137.35], [-4487.2, 3142], [-4492, 3145], [-4504, 3142.6], [-4513, 3138.5]]], // south of the school's yard
 ];
 
@@ -47,14 +47,15 @@ export const BLOCKS = [
   // The low pale wall that winds through the garden, open where the path crosses it
   ...along([[-4514.6, 3037], [-4513, 3038.1], [-4511.2, 3038.9], [-4509.2, 3039.4], [-4507, 3039.6], [-4504.9, 3039.3], [-4503, 3038.5], [-4501.2, 3037.1], [-4499.3, 3035.3], [-4497.4, 3033.5], [-4495.4, 3031.8]], 0.4, 0.4, WALL),
   ...along([[-4486.9, 3027.4], [-4486.1, 3025], [-4485.1, 3022.6], [-4483.9, 3020.2], [-4482.4, 3017.8], [-4480.5, 3015.6], [-4478.4, 3013.9], [-4475.9, 3012.5], [-4473.2, 3011.4], [-4470.2, 3010.7], [-4467.2, 3010.3], [-4464.4, 3010.1], [-4461.6, 3010]], 0.4, 0.4, WALL),
-  // At the school's four doors to its yard, and at the wide one of the middle to the street; under most of them a platform or a step, as the ground lies lower than the floor
+  // At the school's four doors to its yard, and under most of them a platform or a step, as the ground lies lower than the floor
   ...canopy(-4484.94, 3112.88, SCHOOL_WEST, 3.2, 2.2, 2.9), ...canopy(-4507.43, 3113.8, SCHOOL_WEST, 3.2, 2.2, 3.1), ...canopy(-4472.76, 3111.88, SCHOOL_EAST, 3.2, 2.2, 3.3), ...canopy(-4451.12, 3108.51, SCHOOL_EAST, 3.2, 2.2, 3.2),
   [-4507.46, 3113.3, 2.4, 1.2, 0.35, turnOf(SCHOOL_WEST), CONCRETE], ...[[-4472.83, 3111.4, 1.3, 0.7], [-4472.68, 3112.3, 0.5, 0.35], [-4451.19, 3108, 1.3, 0.6], [-4451.04, 3108.9, 0.5, 0.3]].map(([x, z, deep, tall]) => [x, z, 2.4, deep, tall, turnOf(SCHOOL_EAST), CONCRETE]),
-  ...canopy(-4481.75, 3088.9, MIDDLE, 6.2, 3.4, 3.7), [-4481.6, 3089.9, 5, 2.4, 0.75, turnOf(MIDDLE), CONCRETE], [-4481.77, 3088.45, 5, 0.6, 0.4, turnOf(MIDDLE), CONCRETE],
+  // The door to the street lies in a gap between the two houses, 4 m wide and as deep: a roof over it, and before it one on posts that is wider than the gap
+  ...canopy(-4481.95, 3085.5, MIDDLE, 5.8, 1.6, 3.7), [-4481.5, 3088.7, 4, 4.8, 0.14, turnOf(MIDDLE), SHEET, 3.7], [-4481.5, 3088.8, 4, 3.8, 0.45, turnOf(MIDDLE), CONCRETE], [-4481.8, 3086.7, 4, 0.4, 0.25, turnOf(MIDDLE), CONCRETE],
   // The western gable: a platform with steps before the door, and the glazed balconies that hang on both gables
   ...[[0, 1.8, 1.8], [1.1, 0.4, 1.35], [1.5, 0.4, 0.9], [1.9, 0.4, 0.45]].map(([out, deep, tall]) => [-4530.8 - out, 3101.34 + out * 0.04, 2.6, deep, tall, turnOf(SCHOOL_WEST) + 90, CONCRETE]),
   ...balcony(-4530.56, 3097.32, SCHOOL_WEST, 5.2), ...balcony(-4431.65, 3087.66, SCHOOL_EAST, 3.6),
-  // Low red fences before the doors
+  // Low red fences before the two doors nearest the middle
   ...rail([-4486.8, 3116], [-4482.6, 3114.6]), ...rail([-4474.6, 3113.8], [-4470.4, 3115]),
 ];
 
