@@ -367,6 +367,7 @@ import * as bellevue from './bellevue.js';
 import * as openPlaces from './open-places.js';
 import * as molndalCentre from './molndal-centre.js';
 import * as brannas from './brannas.js';
+import * as golfClub from './golf-club.js';
 // T56
 import * as ostraBergsjon from './ostra-bergsjon.js';
 import * as savedalenWest from './savedalen-west.js';
@@ -513,7 +514,7 @@ const DISTRICTS = [
   aby,
   // T54
   // T55
-  openPlaces, molndalCentre, brannas,
+  openPlaces, molndalCentre, brannas, golfClub,
   // T56
   ostraBergsjon, // before westernVillas, which gives every row a flat roof
   utbyNorth, // before utbyHills too

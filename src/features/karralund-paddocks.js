@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { FENCES, JUMPS, SHELTERS } from '../yards/karralund-paddocks.js';
 import { RIDING_FENCES } from '../yards/riding-ground.js';
 import { HELENEDAL_FENCES } from '../yards/riding-pens.js';
+import { RIDING_YARD_FENCES } from '../yards/delsjo-grounds.js';
 import { slim } from '../yards/slim.js';
 
 const PIECE = 2.4, HIGH = 1.3, RAILS = [0.45, 0.85, 1.24]; // m: from post to post, a post, the middles of the rails
@@ -67,6 +68,7 @@ export default {
       }
     }));
     scene.add(place('skatas', () => RIDING_FENCES.forEach((line) => fence(line)))); // the riding ground in the wood by Skatås
+    scene.add(place('riding-yard', () => RIDING_YARD_FENCES.forEach((line) => fence(line)))); // south of it, by Delsjön
     const stop = () => ctx.posts.push({ kind: 'fence', items: solid, parts: ({ len }) => { const a = Math.max(0, len / 2 - 0.1); return [[0, -a, 0, a, 0.05]]; } });
     stop();
 

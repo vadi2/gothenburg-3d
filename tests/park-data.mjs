@@ -92,7 +92,7 @@ for (const o of OVALS) {
 // Beyond the old edge of the map (pipeline/beyond_edge_green.py), and a playground in Änggården (gardens.py): dm, y north. The edge cut through the second.
 const { REAL } = await import('../src/core/beyond-edge.js'), { pitches } = JSON.parse(readFileSync('public/data/pitches.json')), forest = readLayer('trees');
 for (const [x, y, c] of [[38890, 8550, 'pitch'], [38000, -15000, 'allotments'], [38700, 3900, 'sand'], [-10520, -29150, 'playground']]) check(`There is ${c} at ${x / 10}, ${-y / 10}`, landuse.some((l) => l.c === c && on(x, y, l)), 'landuse.json');
-for (const [x, z] of [[2464, 1837], [3911, -898], [3889, -855]]) check(`The court at ${x}, ${z} is for football, on artificial turf`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 3 && p[5] === 'football' && p[6] === 'turf'), 'pitches.json');
+for (const [x, z, turf] of [[2464, 1837, 'deepturf'], [2252, 400, 'deepturf'], [2346, 809, 'deepturf'], [3911, -898, 'turf'], [3889, -855, 'turf']]) check(`The court at ${x}, ${z} is for football, on artificial turf`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 3 && p[5] === 'football' && p[6] === turf), 'pitches.json');
 const whole = pitches.filter((p) => !p[7]), twice = whole.filter((p, i) => whole.some((q, k) => k < i && Math.hypot(p[0] - q[0], p[1] - q[1]) < 50));
 check('No pitch is there twice', !twice.length, twice.map((p) => `${p[0] / 10},${-p[1] / 10}`).join(' ') || 'none');
 for (const [x, z, surface] of [[2224, 5666, 'turf'], [-4350, -3085, 'turf'], [-4411, -3087, 'greygravel']]) check(`Beyond the streets there is a pitch of ${surface} at ${x}, ${z}`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 3 && p[6] === surface), 'pitches.json');
@@ -107,7 +107,7 @@ const { areas: asphalt } = JSON.parse(readFileSync('public/data/car-parks.json')
 check('No asphalt over the sand of that school yard', ![[38700, 3900], [38900, 4650], [38600, 4180]].some(([x, y]) => asphalt.some((r) => on(x, y, { r }))), 'car-parks.json');
 // The golf course: sand where the photo of 2025 has it and none where the map had it, and an open yard for the greenkeepers.
 const bunker = ([x, z]) => landuse.some((l) => l.c === 'bunker' && on(10 * x, -10 * z, l));
-check("The golf course's bunkers lie where they do now", [[3496, 3154], [3483, 2878], [3263, 2263]].every(bunker) && ![[3422, 2607], [3413, 2630], [3455, 2138], [3180, 2398]].some(bunker), 'golf_bunkers.py');
+check("The golf course's bunkers lie where they do now", [[3496, 3154], [3424, 2929], [3263, 2263]].every(bunker) && ![[3483, 2878], [3422, 2607], [3413, 2630], [3455, 2138], [3180, 2398]].some(bunker), 'golf_bunkers.py');
 // What is mown there lies in pitches.json (golf_grounds.py), or it would not show on the lawn round it.
 const mown = pitches.filter((p) => ['putting', 'teeing', 'fairway'].includes(p[6])).map((p) => ({ c: p[6], sport: p[5], x: p[0], y: p[1], r: [p[7]] })), flags = mown.filter((p) => p.sport === 'golf');
 const greens = landuse.filter((l) => l.c === 'green');
