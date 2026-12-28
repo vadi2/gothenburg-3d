@@ -156,8 +156,9 @@ export default {
   // ---------- Sound, clock and weather, picture quality
   'Sound on or off (V)': 'Ljud på eller av (V)',
   Volume: 'Volym',
-  'Click to stop the clock, drag to change the time': 'Klicka för att stanna klockan, dra för att ändra tiden',
-  'Click to let the clock run, drag to change the time': 'Klicka för att låta klockan gå, dra för att ändra tiden',
+  'Time of day': 'Tid på dygnet',
+  'Click to stop the clock, drag it or press the arrow keys to change the time': 'Klicka för att stanna klockan, dra den eller tryck på piltangenterna för att ändra tiden',
+  'Click to let the clock run, drag it or press the arrow keys to change the time': 'Klicka för att låta klockan gå, dra den eller tryck på piltangenterna för att ändra tiden',
   'Weather (T)': 'Väder (T)',
   Rain: 'Regn',
   'Picture quality': 'Bildkvalitet',

@@ -45,6 +45,11 @@ export function createHud(ctx) {
     if (e.code === 'KeyH' && !e.repeat && isGameKey(e)) toggleHints();
   });
 
+  // The note with the address opens and closes by itself (index.html). It must not leave Space and Enter to its button after a click, and Escape only closes it.
+  const contact = document.getElementById('contact');
+  document.getElementById('contact-link').addEventListener('click', (e) => { if (e.detail) e.currentTarget.blur(); }); // 0: pressed with a key, which goes on from there
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && contact.matches(':popover-open')) e.stopPropagation(); }, true);
+
   // On a phone these two, the badge (live-card.css) and the hint about dragging stand clear of the menu, whose words may take two lines.
   new ResizeObserver(([menu]) => document.documentElement.style.setProperty('--menu', `${menu.target.offsetHeight}px`)).observe(el('hud-menu'));
   [byBike, onFoot].forEach((b, i) => b.addEventListener('click', () => { ctx.player.walk(!!i); b.blur(); }));

@@ -18,7 +18,7 @@ let broken = false;
 const log = []; // what the graphics card is asked to do, in turn
 const renderer = {
   capabilities: { maxTextureSize: 8192 }, initRenderTarget() {}, setRenderTarget(t) { log.push(t === shadow.map ? 'bind' : 'bind something else'); },
-  copyTextureToTexture(from, to) { log.push(from === shadow.map.depthTexture ? 'keep' : to === shadow.map.depthTexture ? 'put back' : 'copy something else'); },
+  copyTextureToTexture(from, to, box) { if (box.max.x !== shadow.map.width / 2) log.push('too wide'); log.push(from === shadow.map.depthTexture ? 'keep' : to === shadow.map.depthTexture ? 'put back' : 'copy something else'); },
   shadowMap: {
     render(lights, s, view) { // as three.js does it
       const { shadow } = lights[0];
@@ -27,11 +27,11 @@ const renderer = {
       const count = shadow.getViewportCount(), { map } = shadow, drew = [];
       if (broken) throw new Error('on purpose');
       shadow.updateMatrices(lights[0], view);
-      log.push(`clear ${count}`);
+      log.push(`clear ${map.scissorTest ? map.scissor.toArray().join('/') : 'all'}`);
       for (let i = 0; i < count; i++) {
         shadow.getViewport(i);
         const { mask } = shadow.camera.layers;
-        log.push(`${i ? 'far' : 'near'}: ${(mask & 1 ? 'houses' : '') + (mask & 4 ? 'cars' : '')}`);
+        log.push(`${i ? 'far' : 'near'}: ${(mask & 1 ? 'houses' : '') + (mask & 8 ? 'cars' : '')}`);
       }
       frames.push({ count, cleared: map.scissorTest ? map.scissor.toArray().join() : 'all', far: shadow.getMatrix(1).elements.join(), near: shadow.getMatrix(0).elements.join() });
       shadow.needsUpdate = false;
@@ -42,6 +42,7 @@ const ctx = { scene, camera, renderer, sun: src, quality: 'standard', mode: 'rid
 swapSun(ctx);
 const shadow = installSunShadow(ctx), sun = scene.children.find((o) => o.name === 'sun');
 let turn = 0, moved;
+shadow.onCascade = (i, frustum, layers) => log.push(`fill ${i}:${layers}`);
 /** Frames of `ms`: what each drew. */
 function ride(n, ms, { step = 0.13, angle = 0, high = 2 } = {}) {
   frames.length = 0;
@@ -70,25 +71,31 @@ for (const [what, got] of [
   ['while the city is being built', (ctx.loading.active = true, ride(8, 16))],
 ]) check(`always all: ${what}`, got.slice(1) === all.slice(1), got);
 ctx.loading.active = false;
-ride(4, 16, { high: 100 });
-const WHOLE = 'clear 1,near: houses,keep,clear 2,put back,bind,near: cars,far: housescars', CARS = 'clear 1,put back,bind,near: cars';
-/** What each of n frames drew from 100 m: W the whole map, c the cars, - nothing. */
+ride(4, 16, { high: 40 });
+const HALF = `clear 0/0/${shadow.map.width / 2}/${shadow.map.height}`, WHOLE = `fill 0:3,${HALF},near: houses,keep,fill 0:8,fill 1:11,clear all,put back,bind,near: cars,far: housescars`, CARS = `fill 0:8,${HALF},put back,bind,near: cars`;
+/** What each of n frames drew from 40 m: W the whole map, c the cars, - nothing. */
 const air = (n, how) => {
   let all = '';
-  for (let i = 0; i < n; i++) { log.length = 0; ride(1, 16, { high: 100, step: 0, ...how }); const did = log.join(); all += did === WHOLE ? 'W' : did === CARS ? 'c' : did ? `(${did})` : '-'; }
+  for (let i = 0; i < n; i++) { log.length = 0; ride(1, 16, { high: 40, step: 0, ...how }); const did = log.join(); all += did === WHOLE ? 'W' : did === CARS ? 'c' : did ? `(${did})` : '-'; }
   return all;
 };
 const hover = air(64), at = () => [0, 1].map((i) => shadow.getMatrix(i).elements.join()).join();
-check('from 100 m up the cars in every frame, over the houses, and all four times a second', /^[Wc]+$/.test(hover) && [3, 4, 5].includes(hover.split('W').length - 1), hover);
-check('and from 100 m up all of it as soon as the view has moved', (moved = air(8, { step: 5 })) === 'WWWWWWWW', moved);
+check('from 40 m up the cars in every frame, over the houses, and all four times a second', /^[Wc]+$/.test(hover) && [3, 4, 5].includes(hover.split('W').length - 1), hover);
+check('and from 40 m up all of it as soon as the view has moved', (moved = air(8, { step: 5 })) === 'WWWWWWWW', moved);
 air(1, { step: 5 });
+check('the far half begins where the near one fades, also when that was begun before', shadow._cascadeData[1].x === shadow._cascadeData[0].z);
 const drawnWith = at(); src.position.x += 1; // the sun goes on
 check('the cars are drawn from where the houses were', (moved = air(3)) === 'ccc' && at() === drawnWith, moved);
-ctx.loading.active = true; ride(1, 16, { high: 100, step: 50 }); ctx.loading.active = false; log.length = 0;
+ctx.loading.active = true; ride(1, 16, { high: 40, step: 50 }); ctx.loading.active = false; log.length = 0;
 check('no copy is used that belongs to an older map', (moved = air(2)) === '--', moved);
+air(1, { high: 500, step: 5 });
+check('from 500 m, where one still sees them drive, the cars too', (moved = air(3, { high: 500 })) === 'ccc', moved);
+shadow.needsUpdate = true; shadow._split = true; log.length = 0;
+renderer.shadowMap.render([], scene, camera);
+check('a picture without lights, drawn in between, neither draws nor copies', !log.length, log.join());
 ride(4, 16, { high: 1000 });
 const high = ride(8, 16, { high: 1000, step: 0 });
-check('from 1000 m up, where a car is a dot, nothing in between', !high.includes('1') && high.includes('0') && shadow.camera.layers.mask === 7, high);
+check('from 1000 m up, where a car is a dot, nothing in between', !high.includes('1') && high.includes('0') && shadow.camera.layers.mask === 11, high);
 ride(4, 16);
 broken = true;
 for (let i = 0; i < 2; i++) try { ride(1, 16); } catch { /* on purpose */ }

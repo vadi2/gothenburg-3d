@@ -1,6 +1,6 @@
 # Team B: how a session works
 
-For the sessions T51 to T77. `CLAUDE.md` comes first; its item "Two teams" says what belongs to which team; who of us has which ground stands below. This adds what each of them needs besides.
+For the sessions T51 to T78. `CLAUDE.md` comes first; its item "Two teams" says what belongs to which team; who of us has which ground stands below. This adds what each of them needs besides.
 Then read in this folder's `reference/`: `README.md`, `open-geodata.md`, `houses-by-address.md`, `worst-first-team-b.md` and the files about your own ground.
 
 ## Team A pauses until Tuesday 29 December

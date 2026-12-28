@@ -46,7 +46,7 @@ export function addControls(ctx, onOpen) {
   // ---------- The clock itself
   button.addEventListener('keydown', (e) => {
     const way = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.code];
-    if (way) { e.preventDefault(); turnTo((sky.time + way / 4 + 24) % 24); }
+    if (way) { e.preventDefault(); turnTo(sky.time + way / 4); }
   });
   let grab = null, dragged = false; // { x, y, t0, dx, moved }
   button.addEventListener('pointerdown', (e) => {
@@ -100,13 +100,14 @@ export function addControls(ctx, onOpen) {
     if (now === shown) return; // it is called in every frame
     shown = now;
     clock.textContent = formatTime(sky.time);
+    button.setAttribute('aria-label', `${t('Time of day')} ${formatTime(sky.time)}`);
     ui.classList.toggle('night', sky.night > 0.5);
     ui.classList.toggle('rain', !!sky.rain);
     const e = sunAt(sky.time).elevation;
     document.documentElement.style.setProperty('--sky-ink', sky.night > 0.5 ? '#cfe0ff' : e < 17 && !sky.rain ? '#fff0c9' : '#fff');
     const goes = held ?? sky.running;
     ui.classList.toggle('stopped', !goes);
-    button.title = goes ? t('Click to stop the clock, drag to change the time') : t('Click to let the clock run, drag to change the time');
+    button.title = goes ? t('Click to stop the clock, drag it or press the arrow keys to change the time') : t('Click to let the clock run, drag it or press the arrow keys to change the time');
     check.checked = !!sky.rain;
   });
 }

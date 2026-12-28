@@ -7,7 +7,7 @@ import * as THREE from 'three';
 /** Render layer of objects that exist only to cast shadows. */
 export const SHADOW_LAYER = 1;
 /** The same for traffic (`userData.moves`), whose shadows are drawn in every frame from the air as well: sun-shadow.js. */
-export const MOVING_LAYER = 2;
+export const MOVING_LAYER = 3; // 2 is for sheets that only the grass sees
 const MIN_TRIS = 1500; // not worth it below this many triangles at full capacity
 
 const sphere = new THREE.Sphere(), pv = new THREE.Matrix4(), viewFrustum = new THREE.Frustum(), world = new THREE.Matrix4();

@@ -117,7 +117,7 @@ class RideShadow extends SunLightShadow {
   _stillFits = false;
   _onlyMoving = false; // nothing else is drawn in this frame
   _split = false; // is the near half drawn in two steps, first what stands still?
-  _layers = [ALL, ALL]; // what is being drawn into each cascade
+  _near = ALL; // the layers being drawn into the near cascade; the far one always gets all
   _far = { time: -Infinity, kept: true, eye: new THREE.Vector3(), axis: new THREE.Vector3() }; // when and from where the coarse cascade was drawn, and whether it was used again since
   _keep = false;
   _drawnAt = new THREE.Vector3();
@@ -138,7 +138,7 @@ class RideShadow extends SunLightShadow {
       || centre.distanceTo(this._drawnAt) > this.altitude * SLACK * 0.8;
     const asked = this.needsUpdate; // behind the loading screen several updates pass before the next picture
     if (stale) { this._drawnTime = now; this._drawnAt.copy(centre); }
-    this._keep = (stale || asked) && this.canKeepFar(view, now);
+    this._keep = this.canKeepFar(view, now);
     this._split = this.settled && this.map !== null && this.altitude >= AIR && this.altitude < CARS;
     this.needsUpdate = asked || stale || (this._split && this._stillFits);
     this._onlyMoving = this.needsUpdate && !asked && !stale;
@@ -153,20 +153,18 @@ class RideShadow extends SunLightShadow {
   /** Calls draw(), which draws the map, once or twice. */
   drawMap(draw) {
     if (!this.needsUpdate) { draw(); return; }
+    this._stillFits = this._onlyMoving;
     try {
       if (this._onlyMoving) this.drawNear(draw, MOVING);
       else if (this._split) {
-        this._stillFits = false;
         this.drawNear(draw, STILL);
         this.copyNear(this.map, this._still ??= this.nearHalf());
         this._stillFits = this.needsUpdate = true;
-        this._layers = [MOVING, ALL];
+        this._near = MOVING;
         draw();
-      } else {
-        this._stillFits = false;
-        if (this._keep) this.drawNear(draw, ALL); else draw();
-      }
-    } finally { this._layers = [ALL, ALL]; this.camera.layers.mask = ALL; this._keep = false; }
+      } else if (this._keep) this.drawNear(draw, ALL);
+      else draw();
+    } finally { this._near = ALL; this._keep = false; }
   }
 
   /**
@@ -178,7 +176,7 @@ class RideShadow extends SunLightShadow {
     map.scissorTest = true;
     map.scissor.set(0, 0, map.width / 2, map.height);
     this._viewportCount = 1;
-    this._layers = [layers, ALL];
+    this._near = layers;
     try { draw(); } finally { this._viewportCount = 2; map.scissorTest = false; }
   }
 
@@ -195,8 +193,8 @@ class RideShadow extends SunLightShadow {
 
   /** three.js asks for this after it has cleared the map, just before it draws the cascade. */
   getViewport(i) {
-    this.camera.layers.mask = this._layers[i];
-    if (i === 0 && this._layers[0] === MOVING) {
+    this.camera.layers.mask = i ? ALL : this._near;
+    if (i === 0 && this._near === MOVING) {
       this.copyNear(this._still, this.map);
       this.renderer.setRenderTarget(this.map); // copying lets go of it
     }
@@ -222,13 +220,12 @@ class RideShadow extends SunLightShadow {
   }
 
   fillCascade(i) {
-    this.camera.layers.mask = this._layers[i];
-    this.onCascade?.(i, this._frustums[i], this._layers[i]);
+    this.onCascade?.(i, this._frustums[i], i ? ALL : this._near);
   }
 
   updateMatrices(sun, view) {
     if (!view) return;
-    const over = this._layers[0] === MOVING; // the near half has been begun: it stays where it is
+    const over = this._near === MOVING; // the near half has been begun: it stays where it is
     if (over) this.fillCascade(0);
     if (this._onlyMoving) return;
     const inset = (Math.ceil(this.radius) + 1) / this.mapSize.x; // filtering must not read the other cascade
@@ -408,7 +405,8 @@ export function installSunShadow(ctx) {
   };
   sun.shadow.renderer = ctx.renderer;
   const { shadowMap } = ctx.renderer, render = shadowMap.render;
-  shadowMap.render = (...args) => sun.shadow.drawMap(() => render.apply(shadowMap, args));
+  // A picture without lights (the sky for the reflections, the light under the lamps) draws no map: no copy either, which would let go of its target.
+  shadowMap.render = (...args) => { if (args[0].length) sun.shadow.drawMap(() => render.apply(shadowMap, args)); };
   sync();
   sun.shadow._shade = null; // starts at once: neither the sun nor the camera is in its place yet
   ctx.onUpdate(sync);

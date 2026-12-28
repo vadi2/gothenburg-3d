@@ -41,7 +41,7 @@ check('another click stops it', await pass(5) === a);
 await page.evaluate(() => document.activeElement.blur());
 await page.keyboard.press('t');
 const inPanel = await page.locator('#sky-ui .more').evaluate((e) => [...e.querySelectorAll('button, input')].filter((i) => i.checkVisibility()).map((i) => i.closest('label')?.textContent.trim() ?? i.className));
-check('the panel holds the weather, and no second clock', inPanel.join() === 'Rain', inPanel.join());
+check('the panel holds the weather (and the picture quality where there is no room among the words), and no second clock', inPanel.filter((n) => n !== 'Cinematic').join() === 'Rain', inPanel.join());
 
 await open(`?ride&x=0&z=0&t=8.5&${ONLY}`);
 await still();
