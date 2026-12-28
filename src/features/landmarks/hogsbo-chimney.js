@@ -1,10 +1,10 @@
 // The chimney beside the hall north of the recycling yard in Högsbo, which no map has: the city's aerial photo of 2025 (CC0) shows its foot on a slab of concrete, a shadow of 45 m, and pale orange walls with rings near the top.
-// Beyond the city's height grid: `sea` is the ground as the game draws it there. Its height is worked out from the shadow, its material a guess. docs/reference/hogsbo-works.md
+// Beyond the city's height grid: `sea` is the ground as the game draws it there, plus the 2 m between the sea and the game's zero. Its height is worked out from the shadow, its material a guess. docs/reference/hogsbo-works.md
 import { paint } from '../../core/landmark-kit.js';
 
 const BRICK = paint('#b98452', 'brick'), RING = paint('#8c5c38', 'brick'), CONCRETE = paint('#b9b3a4', 0), IRON = paint('#3a3d3f', 0), SOOT = paint('#1d1d1d', 0);
 
-export default [{ name: 'Chimney in Högsbo', at: [-1195.7, 5575.5], origin: [-1195.7, 5575.5], heading: 0, sea: 28.5, door: [2, 0], fine: true, build }];
+export default [{ name: 'Chimney in Högsbo', at: [-1195.7, 5575.5], origin: [-1195.7, 5575.5], heading: 0, sea: 30.6, door: [2, 0], fine: true, build }];
 
 const HIGH = 41, FOOT = 1.5, TOP = 1.1, radius = (y) => FOOT + ((TOP - FOOT) * y) / HIGH;
 function build(p) {
