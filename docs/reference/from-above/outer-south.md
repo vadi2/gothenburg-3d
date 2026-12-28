@@ -246,20 +246,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (3500, 6340) 130 x 130 m: in the game a large new building stands in lawn, car parks beside it have no way in; on OpenStreetMap streets round the car parks and a footpath from the north.
 - (1175, 6603) 130 x 6 m: in the game the works street west of the roundabout is lost in one field of asphalt with rubble patches; on OpenStreetMap a street 6 m wide from the roundabout at (1221,6605) westwards, with a path along it and side streets.
 
-## T53: its houses and yards, more than fit in docs/found (12)
-- **(1463, 5974)** 20 x 10 m: in the game a long red-brown house with a chimney stands in the middle of the playground; on OpenStreetMap there is no house there, but an asphalt basketball court 19 x 10 m. It may have been pulled down, or be newer than OpenStreetMap: find a second source before removing it.
-- **(1167, 6060)** 22 x 22 m each: in the game the two large office blocks have one unbroken dark roof; on OpenStreetMap each has two open courtyards about 22 m square: (1167,6060), (1205,6080), (1128,6138), (1167,6158).
-- (1397, 5234) 69 x 67 m: in the game a bare rectangle of sand without lines or goals; on OpenStreetMap a football pitch.
-- (1587, 4989) 25 x 24 m: in the game a group of four dark huts close together in the courtyard; on OpenStreetMap the courtyard is open grass there.
-- (1016, 5473) 34 x 40 m: in the game a bare rectangle of sand; on OpenStreetMap a tennis court.
-- (1187, 5984) 40 x 70 m: in the game a sand field the size of a pitch with one swing and one slide; no photo here in any year, the fault shows in the game itself.
-- (1380, 5512) 12 x 17 m: in the game two red houses on the grass south of the car park, at (1380,5512) and (1357,5508); on OpenStreetMap no buildings there. They may have been pulled down, or be newer than OpenStreetMap: find a second source before removing them.
-- (1471, 5952) 14 x 31 m: in the game only sand with faint grey patches; on OpenStreetMap a small football pitch.
-- (1231, 6228) 14 x 20 m: in the game the large apartment block has one unbroken dark roof; on OpenStreetMap it has two open courtyards, at (1234,6217) and (1228,6240).
-- (1330, 6376) 21 x 12 m: in the game a grey building in the yard north of the large hall; on OpenStreetMap no building there, only a service road ending near it.
-- (1412, 6580) 16 x 20 m: in the game a grey building with cut corners stands alone in the works yard; on OpenStreetMap no building there. It may have been pulled down, or be newer than OpenStreetMap: find a second source before removing it.
-- (1618, 6710) 12 x 20 m: in the game a grey building beside the street and a dark hut at (1641,6720); on OpenStreetMap neither, only a car park along the street.
-
 ## T55: its houses and yards, more than fit in docs/found (1)
 - (3108, 4520) 20 x 30 m: in the game lawn; in the photo scrub and a bare rock face beside the house on the hill at (3146, 4535), which stands now. Team A's: rock and scrub.
 

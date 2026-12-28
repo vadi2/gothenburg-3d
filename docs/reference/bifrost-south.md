@@ -21,3 +21,8 @@ No free aerial photo and no survey reaches here: the photo of 2021 ends at z 475
 
 ## The ground
 As under "The ground" in [stensjon-south.md](stensjon-south.md): one height every 48 m south of z 5168.
+
+**Checked from space, 28 December** (T53), after T77 had compared the game with OpenStreetMap from straight above. Second source: pictures of 2026 by Sentinel-2, one point for 10 m.
+- The two red houses on the grass (1380,5512; 1357,5508) are not there, and gone from the game.
+- The football pitch (1397,5234) is bright green turf. The tennis court (1016,5473) looks dull grey-brown: asphalt here, a guess. Both have their lines from `features/pitches.js`.
+- The four huts in the courtyard (1587,4989) of `bifrost.json` are not there: lawn.

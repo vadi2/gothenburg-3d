@@ -59,10 +59,11 @@ export const PLAY = [
   ['swings', 3522.4, 6413.6, 0.6, 0.5, 2], ['tower', 3533.6, 6408.6, 1, 0.6, 1], ['rocker', 3541.6, 6405.6, 0.4, 0.5, 0], ['rocker', 3526.6, 6420, 1.4, 0.5, 2],
 ];
 
-/** One car each, as they stood that day: where, which way it looks, and how far it is moved that way, m: off the beam. */
+/** One car each, most of them as they stood that day: where, which way it looks, and how far it is moved that way, m: off the beam and out of the lane. */
 const NORTH_EAST = [0.88, -0.47], NORTH_WEST = [-0.42, -0.91];
 export const KERBS = [
-  ...[[3310.2, 4451], [3312, 4453.4], [3313.2, 4455.6], [3324.6, 4444.4], [3331.6, 4481], [3347.6, 4477.6], [3350, 4482], [3352, 4486.4], [3360.4, 4466]].map((p) => [p, NORTH_EAST, 0.8]),
+  // Five of these stood in the lane that the map has through the gravel: they stand elsewhere at the beams
+  ...[[3312.8, 4430.6, -0.8], [3316.4, 4437.4, -0.8], [3317.7, 4439.8, -0.8], [3320.2, 4444.6, -0.8], [3339.2, 4495.4, 0], [3347.6, 4477.6, 0.3], [3350, 4482, 0.3], [3352, 4486.4, 0.6], [3360.4, 4466, 0.3]].map(([x, z, off]) => [[x, z], NORTH_EAST, off]),
   ...[[3354.6, 4467.8], [3355.9, 4470.4], [3359.6, 4476.6], [3361.2, 4480.6], [3365.4, 4487.6], [3372.8, 4465.6], [3378.6, 4477]].map((p) => [p, NORTH_EAST, -0.8]),
   ...[[3325.8, 4457.6], [3330.4, 4455.2], [3333.2, 4454], [3339, 4450.8]].map((p) => [p, NORTH_WEST, 0.8]),
 ].map(([[ox, oz], [dx, dz], off]) => { const x = ox + dx * off, z = oz + dz * off; return [x, z, x + dx, z + dz, 1, 100]; });

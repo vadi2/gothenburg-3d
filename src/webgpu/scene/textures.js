@@ -56,20 +56,39 @@ export function createTextures(device, features) {
     device.queue.submit([work.finish()]);
   }
 
+  /** Numbers in memory; flip: the last row first. */
+  function write(to, { data, width, height, depth = 1 }, flip) {
+    const n = data.length / (width * height * depth), row = width * n;
+    if (flip) { const turned = new data.constructor(data.length); for (let r = 0; r < height; r++) turned.set(data.subarray(r * row, (r + 1) * row), (height - 1 - r) * row); data = turned; }
+    device.queue.writeTexture(to, data, { bytesPerRow: row * data.BYTES_PER_ELEMENT, rowsPerImage: height }, [width, height, depth]);
+  }
+
+  let told = false;
+  /** What the browser has drawn or decoded, straight from there. It may refuse that at once, with an error (a canvas that it keeps on the card in a way WebGPU cannot read): then through memory, which takes longer. */
+  function take(e, to, source, flipY, premultipliedAlpha, width, height) {
+    try { device.queue.copyExternalImageToTexture({ source, flipY }, { ...to, premultipliedAlpha }, [width, height]); } catch (err) {
+      if (!told) { told = true; console.warn('[webgpu] pictures go to the card through memory:', err.message); }
+      try {
+        if (!e.format.startsWith('rgba8unorm')) throw new Error(`no way for ${e.format}`);
+        const paper = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true });
+        paper.drawImage(source, 0, 0);
+        const { data } = paper.getImageData(0, 0, width, height);
+        if (premultipliedAlpha) for (let i = 0; i < data.length; i++) if (i % 4 < 3) data[i] = data[i] * data[i | 3] / 255;
+        write(to, { data, width, height }, flipY);
+      } catch (why) { console.error(`[webgpu] the picture ${e.texture.label} is missing:`, why); }
+    }
+  }
+
   /** One picture into one layer and level: numbers in memory, or something that the browser has drawn or decoded. */
   function send(e, t, image, layer, level = 0, x = 0, y = 0) {
     const { width, height } = image;
     if (!width || !height) return;
     const to = { texture: e.texture, mipLevel: level, origin: [x, y, layer] };
-    if (image.data) {
-      const n = image.data.length / (width * height * (image.depth || 1)), row = width * n;
-      let { data } = image;
-      if (t.flipY) { const turned = new data.constructor(data.length); for (let r = 0; r < height; r++) turned.set(data.subarray(r * row, (r + 1) * row), (height - 1 - r) * row); data = turned; }
-      device.queue.writeTexture(to, data, { bytesPerRow: row * data.BYTES_PER_ELEMENT, rowsPerImage: height }, [width, height, image.depth || 1]);
-    } else if (image instanceof HTMLElement || image instanceof ImageBitmap || image instanceof OffscreenCanvas) { // else it is only a size, and will be filled in otherwise
+    if (image.data) write(to, { data: image.data, width, height, depth: image.depth || 1 }, t.flipY);
+    else if (image instanceof HTMLElement || image instanceof ImageBitmap || image instanceof OffscreenCanvas) { // else it is only a size, and will be filled in otherwise
       if (image instanceof HTMLImageElement && !image.complete) return;
       // As WebGL does: a decoded picture (ImageBitmap) is never turned over here.
-      device.queue.copyExternalImageToTexture({ source: image, flipY: t.flipY && !(image instanceof ImageBitmap) }, { ...to, premultipliedAlpha: t.premultiplyAlpha }, [width, height]);
+      take(e, to, image, t.flipY && !(image instanceof ImageBitmap), t.premultiplyAlpha, width, height);
     }
   }
 
