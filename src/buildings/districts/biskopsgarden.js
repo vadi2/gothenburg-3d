@@ -3,9 +3,10 @@
 // walls that catch the sun in it; the walls on a side that shows in no photo have the same colour, and that brick is brick is a guess by its colour. docs/reference/biskopsgarden.md.
 import { houseFrame } from '../gables.js';
 import { INDUSTRY, LAMELLA } from '../styles.js';
+import { FLOORS } from './biskopsgarden-decks.js';
 import { LOOKS as DECKS } from './parking-west.js';
 import { withPanels } from './flat-roof-panels.js';
-import { nameLooks, settleHouses } from './settle.js';
+import { houseAt, nameLooks, settleHouses } from './settle.js';
 
 const EAST = [1, 0], WEST = [-1, 0], SOUTH = [0, -1];
 const CREAM = ['#e6d5a6', '#e0cd9b'], PEACH = ['#e2c3a0', '#dfc7a6'], WHITE = ['#e4e2da', '#dedbd1'], PINK = ['#d2b49e'], BROWN = ['#84553f'], OCHRE = '#d8bd86', YELLOW = ['#b8a17a', '#b09972'], WINE = ['#79503f', '#724838'], BLUSH = ['#e6d3c5'], PANEL = '#d9dad5', PALE = '#e9e2cd';
@@ -195,7 +196,10 @@ export function settle(buildings) {
     if (!look) continue;
     b.rs = look.roof; // read off the photo; the map has flat roofs on hipped houses
     if (look.hatched) b.tops = hatches(b.r[0]);
-    if (look.deck) b.rc = undefined; // as in parking-west.js
+    if (!look.deck) continue;
+    b.rc = undefined; // as in parking-west.js
+    const floor = houseAt(FLOORS, b.r[0]);
+    if (floor) Object.assign(b, { floor: floor[2], exact: 1 });
   }
   return found;
 }

@@ -15,6 +15,8 @@ const ridged = (wall, sheet, pitch) => ({ style: INDUSTRY, walls: [wall], brick:
 const { LOOKS, named } = nameLooks('carWorks', [
   // The long halls: the body and paint shops, the hall beside them, the one in the south
   ...all(hall(PALE, '#d3d6d2'), [[-6478.4, -2499.9], [-6527.2, -2427.7], [-6455, -2427.2], [-6190.9, -2530.9], [-6233, -1913.3]]),
+  // The two halls of the haulier at Halvorsäng, the second a year younger than the photo, and the darker strip that stands higher at the first one's end
+  ...all(hall(PALE, '#dfe2df'), [[-6099.1, -389.1], [-6300.6, -369.7]]), [-5982.3, -306.1, hall(PALE, '#59626b')],
   // Strips a little higher than the roof round them
   ...all(hall(WHITE, '#dfe2df'), [[-6563.4, -2524], [-6490.9, -2524], [-6419.2, -2531.9], [-6263.2, -2560.6], [-6199.9, -2530.8], [-6136.5, -2530.5]]),
   ...all(hall(WHITE, '#e3e6e4'), [[-6160, -2011.8]]),
