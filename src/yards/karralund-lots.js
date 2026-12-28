@@ -14,7 +14,7 @@ export const LOTS_GROUND = [
   ['hogsbogravel', YARD_RING],
   // The car park by the preschool; the map's lane runs through it.
   ['asphalt', CAR_PARK, null, OVER_PATH],
-  ['gravel', [[3142.5, 917.5], [3152, 912], [3154, 919], [3170.3, 943.5], [3168, 948], [3162.5, 952], [3156, 953], [3146, 934], [3141, 929]], null, OVER_PATH], // that of Stora Torp
+  ['gravel', [[3142.5, 917.5], [3152, 912], [3154, 919], [3170.3, 943.5], [3168, 948], [3162.5, 952], [3154.7, 953.7], [3144.7, 934.7], [3141, 929]], null, OVER_PATH], // that of Stora Torp
   // The preschool's yard: sand, and east of it paving with a sand pit and four play places in green rubber
   ['sand', PRESCHOOL, null, OVER_PATH],
   ...[['paved', [[3098, 782.5], [3127, 773.5], [3128.5, 781], [3124.5, 786.5], [3112, 788], [3100, 793]]],
@@ -36,8 +36,8 @@ export const TO_PRESCHOOL = [-0.6, 0.8];
 export const BY_TORP = [[3155.6, 925.7], [3156.9, 928.1], [3158.2, 930.5], [3159.5, 932.9], [3160.8, 935.3], [3162.1, 937.7], [3163.4, 940.1], [3148.7, 937.1], [3150, 939.5], [3151.3, 941.9], [3152.6, 944.3], [3153.9, 946.7], [3155.2, 949.1]];
 export const TO_TORP = [0.87, -0.5];
 
-/** Play things on the preschool's yard, for karralund-play.js. */
+/** Play things on the preschool's yard, for karralund-play.js; its ground is high throughout. */
 export const LOTS_PLACES = [{
-  things: [['tower', 3120, 780.5, 0.4, 0.4, 2], ['rocker', 3103, 787.5, 0.4, 0.5, 1], ['logs', 3115.8, 790.3, 0.3, 0.5, 3], ['swings', 3073.5, 807, 0.3, 0.3, 3], ['rocker', 3079.5, 804.5, 0.6, 0.6, 2], ['rocker', 3084.5, 803.8, 1.2, 0.4, 1], ['logs', 3111, 783.6, 1.2, 0.5, 3]],
+  things: [['tower', 3120, 780.5, 0.4, 0.4, 2], ['rocker', 3103, 787.5, 0.4, 0.5, 1], ['logs', 3115.8, 790.3, 0.3, 0.5, 3], ['swings', 3072.1, 804.3, 0.3, 0.3, 3], ['rocker', 3078.1, 801.8, 0.6, 0.6, 2], ['rocker', 3084.5, 803.8, 1.2, 0.4, 1], ['logs', 3111, 783.6, 1.2, 0.5, 3]],
   edge: [[3091.3, 786.9, 3096, 785.9], [3096, 785.9, 3098, 793.6], [3098, 793.6, 3093.4, 795.2], [3093.4, 795.2, 3091.3, 786.9]],
 }];

@@ -1,6 +1,7 @@
 // The playgrounds between the slabs of Kärralund (T66), after the city's aerial photo of 2025, to about half a metre: gravel, sand, low timbers, and what stands on them.
 // Where each thing stands is seen; from above it is often a guess which sort it is. See docs/reference/karralund.md.
-import { SCHOOLS_PLACES } from './biskopsgarden-schools.js';
+import { OVER_PATH } from './over-path.js';
+import { SCHOOLS_HOUSE, SCHOOLS_PLACES } from './biskopsgarden-schools.js';
 import { COURT_PLACES } from './biskopsgarden-west-play.js';
 import { LOTS_PLACES } from './karralund-lots.js';
 import { playPlaces } from './kalltorp-play.js';
@@ -51,4 +52,8 @@ const PLACES = [
 ];
 
 const UP = 0.16; // m: the timbers show above the sand, which lies on the lawn
-export const karralundPlay = (ctx) => playPlaces(ctx, [...PLACES, ...COURT_PLACES, ...LOTS_PLACES, ...SCHOOLS_PLACES]).map((place) => ({ ...place, up: UP }));
+const HIGH = OVER_PATH / 10; // m: how high the ground lies that covers a path
+export const karralundPlay = (ctx) => [
+  ...playPlaces(ctx, [...PLACES, ...COURT_PLACES, ...SCHOOLS_PLACES]).map((place) => ({ ...place, up: UP })),
+  ...playPlaces(ctx, [...LOTS_PLACES, ...SCHOOLS_HOUSE]).map((place) => ({ ...place, up: UP + HIGH, things: place.things.map((t) => ({ ...t, y: t.y + HIGH })) })),
+];
