@@ -393,6 +393,7 @@ import * as dragspelsgatan from './dragspelsgatan.js';
 import * as tofta from './tofta.js';
 // T61
 import * as hogsboWorks from './hogsbo-works.js';
+import * as hogsboRoofs from './hogsbo-roofs.js';
 import * as ryaDepots from './rya-depots.js';
 // T62
 import * as biskopDeck from './biskop-deck.js';
@@ -426,6 +427,7 @@ import * as fiskeback from './fiskeback.js';
 // T70
 import * as hallstenshagen from './hallstenshagen.js';
 import * as gardenHuts from './garden-huts.js';
+import * as outbuildingRoofs from './outbuilding-roofs.js';
 // T71
 // T72
 // T73
@@ -525,6 +527,7 @@ const DISTRICTS = [
   tofta,
   // T61
   hogsboWorks,
+  hogsboRoofs,
   ryaDepots,
   // T62
   eklandaWest, // before onnered, which takes every row beyond the map
@@ -655,6 +658,7 @@ const DISTRICTS = [
   stensjonFar, // before easternEstates, as kviberg
   easternEstates, // beyond the map, in a list of their own
   gardenHuts, // after all that give one of them a look: only door and roof
+  outbuildingRoofs, // likewise: only roofs, and the look of nine wide garages
   robertshojdTiles, // after easternEstates, whose colours it replaces
   harlanda, harlandaAnnexes,
   kalltorp,
