@@ -14,7 +14,7 @@ const TO = { North: [0.115, 0.993], South: [-0.115, -0.993], East: [0.993, -0.11
 /** The walls of a home with its notch on the left as one looks down the roof, each from corner to corner: metres down the roof and to the left of the middle, and what is on it (see terrace.js). */
 const WALLS = [
   [[LOW, -SIDE], [LOW, 0.2], [{ win: 2, u: 1, w: 2.4, y: [0.95, 1.9] }]], // the kitchen, towards the lane
-  [[NOTCH, 0.2], [NOTCH, SIDE], [{ win: 1, u: 0.8, w: 0.8, y: [1, 2.1] }, { door: DOOR, u: 2.4, w: 1 }]], // three homes have a narrower notch: only the door fits there
+  [[NOTCH, 0.2], [NOTCH, SIDE], [{ win: 1, u: 0.8, w: 0.8, y: [1, 2.1] }, { door: DOOR, u: 2.2, w: 1 }]], // three homes have a narrower notch: the door fits there, the window only in one
   [[NOTCH, SIDE], [-LOW, SIDE], [{ win: 2, u: 1.6, w: 1.8, y: [0.95, 2.1] }, { win: 3, u: 5, w: 3.6, y: [0.2, 2.2] }, { win: 1, u: 10.2, w: 1.4, y: [0.95, 2.1] }, { win: 1, u: 6, w: 0.7, y: [3.2, 4.5] }, { win: 1, u: 7.1, w: 0.7, y: [3.2, 4.5] }]], // the garden
   [[-LOW, SIDE], [-LOW, -SIDE], [{ win: 1, u: 1.1, w: 1.4, y: [1, 2.1] }, { win: 1, u: 5.9, w: 1.4, y: [1, 2.1] }]],
   [[-LOW, -SIDE], [LOW, -SIDE], [{ win: 1, u: 5.9, w: 0.7, y: [3.2, 4.5] }]], // towards the garden next door
