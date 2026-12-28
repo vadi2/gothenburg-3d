@@ -28,7 +28,6 @@ function turned(p) {
     ...p, tris: (list, hex) => p.tris(list, hex, matrix),
     cyl: (a, b, h, n, hex, x, y, z) => { const [u, v] = put(x, z); p.cyl(a, b, h, n, hex, u, y, v); },
     ball: (r, hex, x, y, z) => { const [u, v] = put(x, z); p.ball(r, hex, u, y, v); },
-    prism: (ring, ...rest) => p.prism(ring.map((c) => put(...c)), ...rest),
     lathe: (profile, n, hex, x, y, z) => { const [u, v] = put(x, z); p.lathe(profile, n, hex, u, y, v); },
     steps: (x, z, nx, nz, ...rest) => p.steps(...put(x, z), nx * cos + nz * sin, nz * cos - nx * sin, ...rest),
   };
@@ -326,22 +325,22 @@ function chimney(p, f) {
   f.slope(eight(2.5), eight(1.5), 17.95, 19.5, RED);
   // Brick on upright flat sides, a stack of 28-cornered drums, each a little narrower: on leaning sides or a smooth round wall the courses do not meet at the corners, and blur.
   const r = (y) => 1.33 - ((y - 19.3) / 18.7) * 0.41, step = Math.PI / 14;
-  const on = (a, y, radius) => [X + Math.cos(a) * radius, y, Z + Math.sin(a) * radius];
-  const drum = (y0, y1, radius, hex) => p.prism(Array.from({ length: 28 }, (_, i) => { const [x, , z] = on(i * step, 0, radius); return [x, z]; }), y0, y1, hex, hex);
+  const on = (a, radius) => [X + Math.cos(a) * radius, Z + Math.sin(a) * radius];
+  const drum = (y0, y1, radius, hex) => p.prism(Array.from({ length: 28 }, (_, i) => on(i * step, radius)), y0, y1, hex, hex);
   for (let i = 0; i < 6; i++) {
     const y = 19.3 + i * 2.4;
     drum(y, y + 1.2, r(y + 0.6), SHAFT); drum(y + 1.2, y + 2.4, r(y + 1.8), SHAFT);
     if (i < 5) drum(y + 2.36, y + 2.42, r(y + 1.8) + 0.015, HOOP);
   }
   // Its head, darker and pinker: small openings, a zigzag, more openings, upright slots, and a rounded rim, green on top.
-  const R = 0.98;
-  drum(33.62, 33.86, R + 0.08, VERDIGRIS); drum(33.7, 37.2, R, HEAD);
+  const R = 0.93;
+  drum(33.62, 33.86, R + 0.14, VERDIGRIS); drum(33.7, 37.2, R, HEAD);
   drum(37.1, 37.25, R + 0.05, HEAD); drum(37.25, 37.7, R + 0.1, HEAD);
   p.lathe([[R + 0.1, 37.7], [R + 0.07, 37.85], [R - 0.02, 37.96], [0.62, 38]], 28, VERDIGRIS, X, 0, Z); p.cyl(0.62, 0.62, 0.04, 16, C.dark, X, 37.99, Z);
   for (let i = 0; i < 28; i++) {
     const a = i * step, m = a + step / 2, N = [Math.cos(m), 0, Math.sin(m)];
     /** From share u to share v of this side's width, with the heights of the four corners. */
-    const mark = (u, v, ya, yb, yc, yd, hex, out) => { const A = on(a, 0, R + out), B = on(a + step, 0, R + out), q = (t, y) => [A[0] + (B[0] - A[0]) * t, y, A[2] + (B[2] - A[2]) * t]; f.quad(hex, q(u, ya), q(v, yb), q(v, yc), q(u, yd), N); };
+    const mark = (u, v, ya, yb, yc, yd, hex, out) => { const A = on(a, R + out), B = on(a + step, R + out), q = (t, y) => [A[0] + (B[0] - A[0]) * t, y, A[1] + (B[1] - A[1]) * t]; f.quad(hex, q(u, ya), q(v, yb), q(v, yc), q(u, yd), N); };
     const hole = (y0, y1, u = 0.25) => mark(u, 1 - u, y0, y0, y1, y1, OPENING, 0.012);
     hole(34.05, 34.22); if (i % 2) hole(34.36, 34.53);
     const [y, z] = i % 2 ? [35.1, 34.75] : [34.75, 35.1];
