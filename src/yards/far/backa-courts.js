@@ -1,11 +1,11 @@
-// The courts and forecourts of Backa's estates that sagengatan.js does not have, traced off the city's aerial photo of 2025 (CC0) to about a metre: the L-shaped houses' court (870,-4535),
-// the new houses north of it, two courts at Backa Röd, and the yard of the nursery school at (945,-4445). The streets and footpaths that lead here belong to the network. See docs/reference/brunnsbo.md.
+// The courts and forecourts of Backa's estates that sagengatan.js does not have, traced off the city's aerial photo of 2025 (CC0) to about a metre: the court with the L-shaped house (870,-4535),
+// the new houses north of it, two courts at Backa Röd, and the yard of the nursery school at (945,-4445). The streets that lead here belong to the network. See docs/reference/brunnsbo.md.
 import { disc } from '../brunnsbo-towers.js';
 import { way } from '../far-yards-plan.js';
 
 const SLABS = '#8a7b71', CREAM = '#a29985', WORN = '#83786f', SAND = '#b89c7d', SOIL = '#7f6c58', GRASS = '#6f7f45', RUBBER = '#4d6e4a', TURF = '#35603f', WHITE = '#d4d8d3', BUSHES = '#7d6647', WOOD = '#9a7650';
 
-// The L-shaped houses: one walk round two lawns. Its outer edge from the corner between the houses, clockwise
+// By the L-shaped house: one walk round two lawns. Its outer edge from the corner between the houses, clockwise
 const WALK = [[852, -4560], [858, -4563.4], [865, -4562], [883, -4557.8], [884, -4556.4], [882.5, -4552.5], [885, -4550], [891, -4545.5], [897, -4538.5], [900, -4534], [907, -4533], [910, -4531], [900, -4530.5], [890, -4528], [881, -4524.5], [877.4, -4518.5],
   [869, -4507], [865, -4505], [860.4, -4510], [858.6, -4513.6], [868, -4512.4], [874, -4520.6], [876.6, -4525], [876.6, -4538], [871, -4541], [864, -4545], [861, -4548.5], [859, -4555], [855, -4555.5], [854, -4551.5], [849, -4543], [844, -4534], [843.5, -4531], [836.9, -4533.2], [850.1, -4558]];
 const LAWNS = [[[860, -4556.5], [865, -4558.3], [871, -4558.4], [875, -4554], [876.6, -4549], [876.2, -4540.8], [871, -4543.8], [865, -4546.6], [862, -4549]],
@@ -42,7 +42,7 @@ export const COURTS = [
 
 /** Beds along the walks, the planted strip between the cars, and the lines of the small pitch. */
 export const LINES = [
-  [BUSHES, [[855.2, -4555.2], [857.6, -4555], [858.8, -4550], [856, -4549.6]]], [BUSHES, [[871.4, -4557.6], [874.6, -4553.6], [876, -4549], [875.2, -4549], [873.4, -4553.4], [871, -4556]]], [BUSHES, [[881.4, -4551], [884.4, -4548.4], [881, -4547.4]]],
+  [BUSHES, [[855.2, -4555.2], [857.6, -4555], [858.8, -4550], [856, -4549.6]]], [BUSHES, [[871.4, -4557.6], [874.6, -4553.6], [876, -4549], [875.6, -4549], [875, -4552], [873.4, -4553.9], [871, -4556]]], [BUSHES, [[881.4, -4551], [884.4, -4548.4], [881, -4547.4]]],
   [BUSHES, way(1.5, [[887.6, -4620.4], [886.6, -4614], [884.4, -4606], [881.6, -4596.4]])], [BUSHES, disc(887.2, -4620, 2.6)], [BUSHES, disc(155.6, -4037.9, 1.2, 0.8)],
   ...PITCH.map((a, i) => [WHITE, way(0.08, [a, PITCH[(i + 1) % 4]])]),
 ];
@@ -50,11 +50,12 @@ export const LINES = [
 /** Rows of bays: by the new houses, slanting in the paving between them, and at Backa Röd, where the photo has none taken. */
 export const ROWS = [[812.9, -4618.8, 811.5, -4614, 3, 344, 35], [823.9, -4616.4, 822.6, -4611.6, 3, 344, 35], [881.9, -4612.6, 879, -4603.6, 4, 311, 90], [889.8, -4612, 888.3, -4608.8, 2, 311, 100], [198.2, -4011.6, 194.4, -4003.8, 4, 333, 0]];
 
-/** Boxes of wood in the plots; the blue and white covers behind the office; the nursery school's shed, and its canopy, which is round on one side in the photo. Heights are guesses. */
+/** Boxes of wood in the plots; the blue and white covers behind the office; the nursery school's shed, and its canopy on posts, which is round on one side in the photo. Heights are guesses. */
 export const BLOCKS = [
   ...[[884.6, -4521.6], [888.4, -4522.8], [893.6, -4525.4], [896.8, -4525.8], [886.4, -4518]].map(([x, z]) => [x, z, 2.2, 1.1, 0.35, 340, WOOD]),
   ...[[223.9, -4087.3, '#c9ccca'], [226.6, -4086, '#2f6ea3'], [229.4, -4084.7, '#3f8ab0'], [232.2, -4083.4, '#b5b3a4']].map(([x, z, colour]) => [x, z, 2.9, 6, 2.6, 335, colour]),
-  [952.3, -4446.8, 3, 6, 2.4, 0, '#5c5a55'], [971.6, -4451.4, 6.4, 9.6, 2.8, 345, '#737d7b'],
+  [952.3, -4446.8, 3, 6, 2.4, 0, '#5c5a55'], [971.6, -4451.4, 6.4, 9.6, 0.15, 345, '#737d7b', 2.6],
+  ...[[970, -4456.4], [975.4, -4454.9], [967.8, -4447.9], [973.2, -4446.4]].map(([x, z]) => [x, z, 0.14, 0.14, 2.6, 345, WOOD]),
 ];
 
 /** What one plays on: which it is was guessed from the shadows. */
@@ -62,6 +63,3 @@ export const PLAY = [
   ['tower', 869.6, -4527, 0.4, 0.5, 1], ['swings', 868.4, -4534.6, 0.3, 0.5, 2], ['rocker', 873.6, -4533, 0.2, 0.5, 0], ['rocker', 867.4, -4519, 0.8, 0.5, 3], ['logs', 872.8, -4549.6, 1.2, 0.5, 0],
   ['tower', 956.8, -4446.4, 0.1, 0.5, 2], ['swings', 984, -4456.4, 0.1, 0.5, 1], ['rocker', 987.6, -4442.4, 0.4, 0.5, 2],
 ];
-
-/** The mapped footpaths end at these courts: they would lie on top of them. */
-export const WALKLESS = [WALK, PASSAGE, PARKING, EDGE, LONG_YARD, OFFICE_YARD, NURSERY];
