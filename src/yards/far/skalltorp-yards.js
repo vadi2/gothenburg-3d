@@ -2,7 +2,7 @@
 // Traced on the city's aerial photo of 2025 (CC0). Which sort each thing in the park is was guessed from its shadow. What each list is: src/yards/far.js. The vans: features/skalltorp-yard-vans.js
 import { strip } from '../kviberg-tram-yards.js';
 
-const RUBBER = '#a5715a', SLABS = '#9c877a', EARTH = '#6b6154', CONCRETE = '#b5b0a5', NEW = '#55565a', DRY = '#7d6e5c', GRIT = '#7f7066', STONE = '#70756f', FIELD = '#76784f';
+const RUBBER = '#a5715a', SLABS = '#9c877a', EARTH = '#6b6154', CONCRETE = '#b5b0a5', NEW = '#55565a', DRY = '#7d6e5c', RUBBLE = '#6c5e50', STONE = '#76746d', FIELD = '#76784f';
 
 export const YARDS = [
   // The paths of the park, from the one along the fence of the depot in the north
@@ -34,9 +34,9 @@ export const COURTS = [
   [CONCRETE, [[-958.4, -3356.4], [-953, -3354.2], [-952.2, -3351], [-958, -3352]]],
   // The turning place at the end of the new asphalt, and the street as far as the next halls
   [NEW, [[-829, -3884], [-826, -3883], [-825.4, -3880], [-821, -3868], [-817, -3854], [-813, -3840], [-806.8, -3818], [-818.4, -3818], [-822, -3832], [-823, -3841], [-825, -3847], [-828, -3849.6], [-832, -3850.6], [-836, -3851], [-841, -3854], [-843.6, -3858], [-845, -3866], [-844, -3874], [-840, -3878], [-834, -3879.6]]],
-  // The empty lot: dead grass in the north, brown grit with greyer stone in it in the south
+  // The empty lot: dead grass in the north, brown rubble with grey stone in it in the south
   [DRY, [[-531, -2795.4], [-524, -2796], [-484, -2802], [-481.4, -2800], [-479, -2785], [-476.4, -2768], [-473.4, -2763], [-490, -2760.8], [-507, -2760], [-524, -2759], [-527, -2775]]],
-  [GRIT, [[-524, -2758.8], [-507, -2759.8], [-490, -2760.6], [-473.4, -2762.8], [-470, -2755], [-468, -2743], [-464, -2726], [-460, -2706], [-472, -2712], [-490, -2714], [-508, -2714], [-516, -2730], [-521, -2745]], ...stone],
+  [RUBBLE, [[-524, -2758.8], [-507, -2759.8], [-490, -2760.6], [-473.4, -2762.8], [-470, -2755], [-468, -2743], [-464, -2726], [-460, -2706], [-472, -2712], [-490, -2714], [-508, -2714], [-516, -2730], [-521, -2745]], ...stone],
   ...stone.map((ring) => [STONE, ring]),
   // The field between its ditches
   [FIELD, [[-764, -2940], [-748, -2945.4], [-733, -2949], [-697, -2961], [-673, -2969], [-655, -2972], [-646.4, -2972], [-648, -2964], [-672, -2948.6], [-697, -2941], [-730, -2935], [-758, -2929]]],
