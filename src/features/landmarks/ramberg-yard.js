@@ -45,15 +45,15 @@ const SWINGS = [[-1576.4, -988.6, 0.15, NAVY], [-1580.4, -986.4, 0.1, PALE], [-1
 const LONG = [0.5, -0.866]; // the way the seesaw points
 const SHRUBS = [[-1570.2, -968.7, 5, 0.3], [-1564.4, -969, 5, 0.6], [-1564.4, -971.4, 5, 0.8]]; // the dogwood: middle, length, and what makes each different
 const STAIR = [...spot([-1565.6, -976]), -0.5, 0.866]; // the middle of its top edge, and the way down
-const TABLES = [[-1536.8, -974.6, 0.6], [-1540, -971.4, 0.1]], BENCHES = [[-1558.6, -967.9], [-1551, -967.6], [-1543.7, -967.2], [-1536.8, -966.8]], PLANTERS = [[-1613.3, -1031.6], [-1611.7, -1021.3]];
+const TABLES = [[-1536.8, -974.6, 0.6], [-1540, -971.4, 0.1]], BENCHES = [[-1558.6, -967.9], [-1551, -967.6], [-1543.7, -967.2], [-1536.8, -966.8]], PLANTERS = [[-1613.3, -1031.1], [-1611.6, -1020.4]], BINS = [[-1550.6, -1005.65], [-1552.5, -1005.65]];
 const POLES = [[-1573.2, -968.4, 6, PALE, true], [-1594.6, -970.3, 11, PALE], [-1569.4, -991.2, 5.2, ZINC], [-1552.5, -970.6, 5.2, ZINC]];
 const STONE = spot([-1599.4, -954.6]), ROCKS = [[-1606.4, -953.2, 0.55], [-1603.9, -953.7, 0.62], [-1602.7, -954.2, 0.66], [-1601.1, -954.5, 0.5], [-1597.2, -953.8, 0.5], [-1592.4, -952.9, 0.6]];
 const GATE = [[-1580.2, -967.6], [-1575.2, -967.4]].map(spot);
 
 const thick = (lines, d) => lines.flatMap((line) => run(line).map(([a, b]) => strip(a, b, d)));
 export default [{
-  name: "Rambergsskolan's yard", at: [-1528.1, -972], gone: [[-1610.3, -985.4]], origin: FROM, heading: 0, door: [0, 0], open: true, build,
-  solids: [HUT, ...ROCKS.map(([x, z, r]) => square(spot([x, z]), r)), square(STONE, 0.5, 0.35), ...run([...PLAY, PLAY[0]]).map(([a, b]) => strip(a, b, 0.12)), ...PLANTERS.map((c) => square(spot(c), 1))],
+  name: "Rambergsskolan's yard", at: [-1528.1, -972], origin: FROM, heading: 0, door: [0, 0], open: true, build,
+  solids: [HUT, ...ROCKS.map(([x, z, r]) => square(spot([x, z]), r)), square(STONE, 0.5, 0.35), ...run([...PLAY, PLAY[0]]).map(([a, b]) => strip(a, b, 0.12)), ...PLANTERS.map((c) => square(spot(c), 1.3)), ...BINS.map((c) => square(spot(c), 0.8, 0.4))],
   fences: [...BEDS.map(([ring]) => ring), ...thick(FENCES, 0.08), ...run([...RIM, RIM[0]]).map(([a, b]) => strip(a, b, 0.08)), square(BALL, 0.9), square(SEESAW, 0.6, 0.9), square(BARS, 1.7, 0.12), SHED,
     ...TABLES.map(([x, z]) => square(spot([x, z]), 0.9)), ...BENCHES.map((c) => square(spot(c), 0.9, 0.35)), ...POLES.map((c) => square(spot(c), 0.1))],
   hedges: SHRUBS.map(([x, z, len, luck]) => { const [lx, lz] = spot([x, z]); return { x: lx, z: lz, rot: Math.PI / 2, len, kind: 'shrubs', luck, h: 1.5, wide: 1.6 }; }),
@@ -134,7 +134,7 @@ function court({ p, f, Y, bar, tube }) {
   for (const [at, to] of [[[-1552.6, -994.2], [-1541.6, -975.6]], [[-1541.9, -976.2], [-1552.9, -994.8]]].map(local)) { // the board looks along the court
     const l = Math.hypot(to[0] - at[0], to[1] - at[1]), d = [(to[0] - at[0]) / l, (to[1] - at[1]) / l], y = Y(at), q = (o, h, s = 0) => [at[0] + d[0] * o - d[1] * s, y + h, at[1] + d[1] * o + d[0] * s];
     p.limb(q(0, -0.3), q(0, 3.1), 0.07, 0.07, ZINC, 8); tube([q(0, 3), q(0.75, 3.2)], 0.05, ZINC);
-    f.block(...[q(0.75, 0)[0], q(0.75, 0)[2]], ...d, 1.5, y + 2.75, y + 3.7, 0.04, BOARDS);
+    for (const s of [1, -1]) f.block(...[q(0.75, 0)[0], q(0.75, 0)[2]], ...d.map((v) => v * s), 1.5, y + 2.75, y + 3.7, 0.04, BOARDS);
     tube(range(9).map((i) => q(1.05 + 0.22 * Math.cos((i * Math.PI) / 4), 3.05, 0.22 * Math.sin((i * Math.PI) / 4))), 0.015, paint('#c5502c', 0), 4);
   }
 }
@@ -191,7 +191,7 @@ function bars({ Y, tube }) {
 
 /** Steps between cheeks of granite, from the upper yard with the beech and the ball court down to the lower one. */
 function stair({ p, f, Y }) {
-  const [x, z, nx, nz] = STAIR, q = (d, o) => [x + nx * d - nz * o, z + nz * d + nx * o], top = Y([x, z]) + 0.06, foot = Y(q(1.9, 0)), n = Math.max(3, Math.round((top - foot) / 0.14)), rise = (top - foot) / n;
+  const [x, z, nx, nz] = STAIR, q = (d, o) => [x + nx * d - nz * o, z + nz * d + nx * o], top = Y([x, z]) + 0.06, foot = 0.1 + Math.max(...[-1.25, 0, 1.25].map((o) => Y(q(1.9, o)))), n = Math.max(3, Math.round((top - foot) / 0.14)), rise = (top - foot) / n;
   for (const i of range(n)) p.prism([q(i * 0.36, -1.25), q(i * 0.36 + 0.38, -1.25), q(i * 0.36 + 0.38, 1.25), q(i * 0.36, 1.25)], foot - 0.5, top - i * rise, KERB, TREAD);
   for (const o of [-1.45, 1.45]) p.prism([q(-0.2, o - 0.2), q(n * 0.36 + 0.1, o - 0.2), q(n * 0.36 + 0.1, o + 0.2), q(-0.2, o + 0.2)], foot - 0.5, top + 0.14, KERB, KERB);
 }
@@ -239,13 +239,13 @@ function furniture({ p, f, Y, bar, tube }) {
     for (const h of [0.62, 0.8]) bar([x - 0.85, y + h, z + 0.3], [x + 0.85, y + h, z + 0.3], 0.04, 0.13, hex);
     for (const u of [-0.65, 0.65]) tube([[x + u, y - 0.1, z - 0.2], [x + u, y + 0.42, z - 0.2], [x + u, y + 0.42, z + 0.25], [x + u, y + 0.86, z + 0.32]], 0.025, DARK, 5);
   });
-  for (const c of PLANTERS) { const o = spot(c), y = Y(o); p.cyl(1.05, 1.05, 0.75, 14, BRICKS[1], o[0], y + 0.2, o[1]); p.cyl(0.88, 0.88, 0.08, 14, SOIL, o[0], y + 0.56, o[1]); }
+  for (const c of PLANTERS) { const o = spot(c), y = Y(o); p.cyl(1.65, 1.65, 0.75, 14, BRICKS[1], o[0], y + 0.05, o[1]); p.cyl(1.42, 1.42, 0.08, 14, SOIL, o[0], y + 0.41, o[1]); }
   for (const [x, z, high, hex, lamps = hex !== PALE] of POLES) {
     const o = spot([x, z]), y = Y(o);
     p.limb([o[0], y - 0.3, o[1]], [o[0], y + high, o[1]], 0.075, 0.045, hex, 8);
     if (!lamps) p.ball(0.08, hex, o[0], y + high, o[1]); else for (const s of [-1, 1]) { tube([[o[0], y + high - 0.1, o[1]], [o[0] + s * 0.55, y + high, o[1]]], 0.025, ZINC, 5); bar([o[0] + s * 0.4, y + high, o[1]], [o[0] + s * 0.85, y + high + 0.04, o[1]], 0.2, 0.07, DARK); }
   }
-  for (const x of [-1548.8, -1546.9]) { const o = spot([x, -1005]), y = Y(o); f.block(o[0], o[1], 0, 1, 1.6, y, y + 1.15, 0.8, BIN); p.block(o[0] - 0.84, o[0] + 0.84, y + 1.15, y + 1.25, o[1] - 0.05, o[1] + 0.85, BIN); }
+  for (const c of BINS) { const [x, z] = spot(c), y = Y([x, z]); p.block(x - 0.8, x + 0.8, y, y + 1.15, z - 0.4, z + 0.4, BIN); p.block(x - 0.84, x + 0.84, y + 1.15, y + 1.25, z - 0.45, z + 0.45, BIN); }
   const n = spot([-1586.2, -988.4]), y = Y(n); // the notice board at the corner of the long house
   for (const u of [-0.6, 0.6]) tube([[n[0] + u, y - 0.2, n[1]], [n[0] + u, y + 1.95, n[1]]], 0.035, ZINC);
   bar([n[0] - 0.6, y + 1.4, n[1]], [n[0] + 0.6, y + 1.4, n[1]], 0.06, 1, BOARDS);
