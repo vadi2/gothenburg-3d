@@ -235,6 +235,7 @@ List `pipeline/grimmered-dealer.json`, looks `src/buildings/districts/grimmered-
 - **Seen in the aerial photo of 2025:** asphalt, slabs, pitches, ball court, bays and how full they are.
 - **A guess:** the walls of the long house (-4474,5898), of Johannesgården (-4396,6081) and its neighbour, of the villas and sheds; the height of the fence.
 - **Not there yet:** the street past the school and the church, which is missing among the streets.
+- **The school's southern yard and the round playground at (-4030, 6115)**, off the aerial photo of 2025 (28 December): the beds, the painted court with its rays, the steps, the sand of the long jump, the goals and seats, and the playground's rings and surfaces are where the photo has them. Heights, what grows in the beds and the sorts of play things are a guess; the gravel pitch was far too white and has the photo's grey now.
 
 ## Three villas that were wrong
 -3797,3318: a green curved roof with a flat wing on either side and a garage of its own; -3934,3564: a dark roof with a lower, flat part at the back; -3633,3209: orange and pink-red slopes in stepped parts.

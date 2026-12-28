@@ -2,7 +2,7 @@
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south, formats as in far-yards-plan.js. How many bays had a car is counted; which ones, heights and most sorts of play things are a guess.
 // The asphalt: far-yards-tynnered-ground.js. The pitches: far/tynnered-pitches.js. The houses: src/buildings/districts/tynnered.js.
 
-const SAND = '#b99a6c', GRIT = '#a08674', SLAB = '#b3aa9a', RUBBER = '#5f8068', RIM = '#a9776f', WOOD = '#8b7a64';
+const SAND = '#b99a6c', GRIT = '#a08674', SLAB = '#b3aa9a', WOOD = '#8b7a64';
 /** An oval: its middle and half its width and length. */
 const oval = (x, z, a, b) => Array.from({ length: 24 }, (_, i) => [x + a * Math.cos(i * Math.PI / 12), z + b * Math.sin(i * Math.PI / 12)].map((v) => Math.round(v * 10) / 10));
 
@@ -11,9 +11,7 @@ export const TYNNERED_COURTS = [
   [SLAB, [[-4426.7, 6273.3], [-4416.7, 6260], [-4406.7, 6251.7], [-4396.7, 6255], [-4393.3, 6261.7], [-4383.3, 6265], [-4400, 6283.3], [-4402.5, 6286.7], [-4420, 6276.7]], oval(-4408, 6268, 3.5, 7)],
   [SAND, oval(-4408, 6268, 3.5, 7)],
   [SLAB, [[-4391, 6222], [-4383, 6219], [-4377, 6231], [-4362, 6224], [-4359, 6229], [-4381, 6243], [-4386, 6236]]],
-  // The play ground in the park and the courts beside it
-  [RIM, oval(-4030, 6116, 12.3, 16.5), oval(-4030, 6116, 10.6, 14.8)],
-  [RUBBER, oval(-4030, 6116, 10.6, 14.8)],
+  // The courts beside the play ground in the park (far/freja-school-yard.js)
   [GRIT, [[-4016, 6124], [-4000, 6120], [-3998.5, 6130], [-4013, 6133]]],
   [SAND, [[-4099, 6043], [-4093, 6043], [-4094, 6055], [-4099, 6055]]],
   // The yards of Briljantgatan
@@ -67,7 +65,7 @@ export const TYNNERED_BLOCKS = [-WIDE / 2, WIDE / 2].flatMap((v) => [
   Array.from({ length: 24 }, (_, i) => [...at(((i - 11.5) * LONG) / 24, 0), 0.07, WIDE + 0.6, 0.12, TURN, WOOD, 2.42]));
 
 export const TYNNERED_PLAY = [
-  ['tower', -4030, 6109, 0.4, 0.4, 1], ['swings', -4029, 6122, 1.2, 0.6, 2], ['rocker', -4034, 6115, 0.2, 0.5, 0], ['tower', -4408, 6268, 0.6, 0.5, 2],
+  ['tower', -4408, 6268, 0.6, 0.5, 2],
   ['swings', -4397, 6407, 0.9, 0.5, 1], ['tower', -4332, 6561.5, 0.4, 0.5, 0], ['tower', -4308, 6651.5, 0.5, 0.5, 2], ['swings', -4264, 6539, 0.2, 0.5, 1],
   ['tower', -4439, 6667, 0.8, 0.5, 2], ['swings', -4173.4, 6588, 0.1, 0.5, 2],
 ];

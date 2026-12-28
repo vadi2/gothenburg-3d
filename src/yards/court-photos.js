@@ -4,7 +4,7 @@ const HARD = 0, GRIT = 1, SOIL = 2, GRASS = 3, SLABS = 4, RUBBER = 5; // HARD: a
 
 // Colours that the rule below gets wrong, by what the lists call them.
 const KNOWN = {
-  '#76746d': GRIT, '#7d7972': GRIT, '#8f7568': GRIT, '#9b8d80': GRIT, '#d6ccb4': GRIT, // the last: the golf course's sand
+  '#70756f': GRIT, '#76746d': GRIT, '#7d7972': GRIT, '#8f7568': GRIT, '#9b8d80': GRIT, '#d6ccb4': GRIT, // the last: the golf course's sand
   '#a08a63': SOIL, '#8a705a': SOIL, '#5c4a3b': SOIL, '#5f5a3c': SOIL, // wood chips, trodden earth, beds
   '#41664a': GRASS, '#445a3c': GRASS, '#5a5644': GRASS, // the artificial turf of the padel cages and of the pitch in Backa, weeds
   '#7f7066': GRIT, '#726a65': GRIT, '#6c5e50': SOIL, '#8b8058': GRASS, // eastern Bergsjön and Utby: pitches of grit, rubble, trodden ground, the dry grass of the solar park
@@ -13,7 +13,7 @@ const KNOWN = {
   '#9b8f83': GRIT, '#807c75': GRIT, '#7f7a70': GRIT, // the riding ground at Helenedal: sand, the yard round the stables, the pens
   '#87726b': SLABS, // the reddish court at Robertshöjd
   '#b9a066': RUBBER,
-  '#77736b': SLABS, '#77736d': SLABS, '#a59c8a': SLABS, '#a59f94': SLABS, '#b3aa9a': SLABS, '#8d8790': SLABS, '#a4897f': SLABS, '#9c877a': SLABS,
+  '#77736b': SLABS, '#77736d': SLABS, '#a59c8a': SLABS, '#a59f94': SLABS, '#b3aa9a': SLABS, '#8d8790': SLABS, '#86756d': SLABS, '#9c877a': SLABS,
   '#978a78': SLABS, '#8a837a': SLABS, '#8f7466': SLABS, '#8f877a': SLABS,
 };
 
