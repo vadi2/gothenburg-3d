@@ -2,7 +2,7 @@
 // Traced on the city's aerial photo of 2025 (CC0). Which sort each thing in the park is was guessed from its shadow. What each list is: src/yards/far.js. The vans: features/skalltorp-yard-vans.js
 import { strip } from '../kviberg-tram-yards.js';
 
-const RUBBER = '#a5715a', SLABS = '#a98f87', EARTH = '#6b6154', CONCRETE = '#b5b0a5', NEW = '#55565a', DRY = '#857b5e', FIELD = '#76784f';
+const RUBBER = '#a5715a', SLABS = '#9c877a', EARTH = '#6b6154', CONCRETE = '#b5b0a5', NEW = '#55565a', DRY = '#857b5e', FIELD = '#76784f';
 
 export const YARDS = [
   // The paths of the park, from the one along the fence of the depot in the north
@@ -17,7 +17,7 @@ export const YARDS = [
   [[[-993, -3322], [-983.4, -3322], [-977, -3302.6], [-970, -3284.4], [-964.4, -3265], [-957, -3243], [-949.4, -3224], [-949.4, -3212], [-956.2, -3221.4], [-971.4, -3230.4], [-986, -3205], [-999, -3214], [-1024.7, -3215.4], [-997.4, -3262.1], [-982.7, -3287.4], [-997.3, -3295.9], [-1001, -3305.6]]],
 ];
 /** The lawns of the park lie round its paths; here they are only kept free of the gravel paths the game makes up. */
-export const PATHLESS = [[[-1006, -3402], [-945, -3400], [-944, -3344], [-950, -3332], [-988, -3332]]];
+export const PATHLESS = [[[-1006, -3408], [-944, -3402], [-944, -3344], [-950, -3332], [-988, -3332]]];
 
 const bark = Array.from({ length: 18 }, (_, i) => [-968.8 + (4.7 - 0.3 * Math.sin(i)) * Math.cos((i * Math.PI) / 9), -3384 + 5 * Math.sin((i * Math.PI) / 9)]);
 export const COURTS = [
@@ -51,4 +51,4 @@ export const GOODS = [
   ['drum', -974.4, -3261, 60, '#33332f'], ['drum', -975.6, -3258.8, 60, '#33332f'], ['drum', -976.8, -3256.6, 60, '#33332f'], ['drum', -978, -3254.4, 60, '#33332f'],
 ];
 /** Heaps of rubble in the lot; how high is a guess. */
-export const HEAPS = [[-489.4, -2719.4, 6, 4, 1.4, 10, '#8d8678'], [-480.4, -2720.4, 8, 3, 1, 15, '#8d8678'], [-485, -2727.6, 3.6, 3.4, 1.2, 0, '#8d8678']];
+export const HEAPS = [[-487.6, -2720, 2.8, 2.2, 1.2, 10, '#8d8678'], [-480, -2720.8, 4.8, 1.3, 0.9, 12, '#8d8678'], [-485, -2726.8, 1.8, 2.2, 1.1, 0, '#8d8678']];

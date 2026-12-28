@@ -15,7 +15,7 @@ export default {
   init(ctx) {
     ctx.parking?.push(function* (cars, pick, found) {
       const bays = VANS.map(([x, z, [ax, az]]) => ({ x, z, ax, az, long: 5.3, wide: 2.4, painted: true }));
-      ctx.stats.skalltorpYardVans = fillBays(ctx, { bays, full: 1, on: () => false }, cars, (random) => pick(random, 'van'), found, rng(3265)).cars;
+      ctx.stats.skalltorpYardVans = fillBays(ctx, { bays, full: 1, on: () => false, floor: 0.04 }, cars, (random) => pick(random, 'van'), found, rng(3265)).cars;
       yield;
     });
   },
