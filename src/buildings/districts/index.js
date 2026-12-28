@@ -620,12 +620,12 @@ const DISTRICTS = [
   grimmeredWorks, grimmeredSouthWorks, grimmeredFlats, grimmeredHill, grimmeredDealer, grimmeredGates, grimmeredSchool,
   grimmeredTops,
   grimmeredFloors,
-  raisedCellars, // after all that give a house in and round Grimmered its look
   gubbero,
   guldheden,
   guldhedenSingles,
   hogsbo,
   hogsbotorp,
+  raisedCellars, // after all that give a house in and round Grimmered and in Högsbotorp its look
   beyondHogsbo,
   flatas,
   kaveros,
