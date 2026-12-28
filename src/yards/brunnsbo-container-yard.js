@@ -107,4 +107,4 @@ export const KERBS = [
   ...[[998, -1810.6], [1000.4, -1812.6], [1002.6, -1814.6], [1005, -1816.6]].map(([x, z]) => [[x, z], [x + 1.6, z - 1.3], 0.6, 0.8, '#6f6e69']),
 ];
 /** The small pale house beside the way in, and the white box behind it: x, z, long, wide, high, turn, colour of wall and roof. */
-export const HUTS = [[1071, -1846, 7.6, 5, 2.7, 1.02, '#b7b8a9', '#a9ae9f'], [1074, -1838, 4, 2, 2.2, 1.02, '#e6e6e2', '#eeeeea']];
+export const HUTS = [[1071, -1846, 7.6, 5, 2.7, 1.02, '#b7b8a9', '#a9ae9f'], [1074.4, -1837.8, 4, 2, 2.2, 1.02, '#e6e6e2', '#eeeeea']];
