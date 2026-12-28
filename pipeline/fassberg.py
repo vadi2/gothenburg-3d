@@ -61,7 +61,7 @@ BLOCKS = [  # x, z of the first and the last of two rows of cars back to back, o
 LINES = [(113, 6510, 102.5, 6533, -18, 90), (118, 6511, 145, 6518.5, 75, 95), (152, 6520, 187, 6530.5, 75, 95), (102, 6549.5, 127.5, 6555.5, 78, 85), (40.5, 6733, 62, 6735.5, 90, 80), (50, 6687, 63, 6688, 90, 75),
          (707.1, 6412.4, 727.1, 6405.7, 109, 0), (713.8, 6428.5, 736.2, 6421, 109, 0), (719.3, 6446.6, 740.5, 6438.7, 109, 20), (722.8, 6455.2, 739.7, 6449.7, 109, 12),  # the garden centre's
          (726.3, 6462.3, 744.8, 6456.4, 109, 55), (724.4, 6474.4, 742.8, 6468.6, 109, 95), (722.4, 6482.7, 739.7, 6476.8, 109, 0), (751.6, 6433.8, 757.2, 6432, 109, 100),
-         (28.3, 6483.3, 24.5, 6501, -10, 90), (33.4, 6483.3, 30.5, 6506, -8, 85), (10, 6673.7, 35, 6680, 76, 60), (9, 6690, 27, 6695, 76, 60), (3, 6705, 20, 6710, 76, 55)]  # x, z of its ends, the way the cars stand, how many of a hundred bays are taken
+         (28.3, 6483.3, 24.5, 6501, -10, 90), (33.4, 6483.3, 30.5, 6506, -8, 85), (9, 6690, 27, 6695, 76, 60), (3, 6705, 20, 6710, 76, 55)]  # x, z of its ends, the way the cars stand, how many of a hundred bays are taken
 BAY, HALF = 2.6, 2.7  # m: from car to car, and from the middle of two rows to one of them
 ROOM = 5  # m that a barn wants free before its gate
 AISLE = 6.2  # m from the middle of a lane of a car park to the cars beside it
