@@ -39,7 +39,7 @@ const DECK_LOW = 0.11;                             // on a bridge the rails lie 
 const RAIL_Y = 0.24;                               // rail top above heightAt (roads.js 0.18 + terrain-drape.js 0.06)
 const MAX_TURN = 1.1;                              // rad; sharper joints are switches taken backwards
 const DOOR_TIME = 1.3;                             // s to open or close
-const EVEN = 0.8, HELD = 120;                      // trams of a line keep their distance: who comes nearer to the one ahead than this much of the usual one stops longer, and off the map up to so many s
+const EVEN = 0.95, HELD = 120;                     // trams of a line keep their distance: who comes nearer to the one ahead than this much of the usual one stops longer, and off the map up to so many s
 const isOld = (id) => id % 5 === 1 || id % 5 === 3;    // two in five trams are of the older type (tram-model.js)
 const NEAR = 38, NEAR_TRAMS = 4;                    // m from the camera and how many trams show their inside
 const BEHIND = 150;                                  // m: trams further off are skipped when behind the camera or in full fog
@@ -226,7 +226,7 @@ export default {
       // Safety net: a tram that got gridlocked out of sight starts over elsewhere on its line.
       t.stuck = t.speed < 0.05 && t.state === 'run' ? t.stuck + dt : 0;
       const p = ctx.player?.position;
-      if (t.stuck > 45 && !(p && Math.hypot(p.x - t.x, p.z - t.z) < 400)) { ctx.trams.restarts = (ctx.trams.restarts || 0) + 1; place(t, rand() * t.round.len); }
+      if (t.stuck > 45 && !(p && Math.hypot(p.x - t.x, p.z - t.z) < 400)) { ctx.trams.restarts = (ctx.trams.restarts || 0) + 1; place(t, widest(t)); }
 
       if (t.exit && t.s - LENGTH > t.total) { t.state = 'away'; t.dwell = 4 + rand() * 20; t.speed = 0; }
       pose(t);
@@ -456,6 +456,14 @@ export default {
       let gap = len;
       for (const o of trams) if (o !== t && o.round === t.round) gap = Math.min(gap, (at(o) - at(t) + len) % len);
       return gap * count / len;
+    }
+
+    /** The middle of the longest stretch of its round without another tram of its line, metres from the beginning. */
+    function widest(t) {
+      const { steps, len } = t.round, at = trams.filter((o) => o !== t && o.round === t.round).map((o) => (steps[o.first].from + o.s) % len).sort((a, b) => a - b);
+      let from = rand() * len, most = 0; // anywhere if it is the only one
+      at.forEach((a, i) => { const gap = (at[i + 1] ?? at[0] + len) - a; if (gap > most) { most = gap; from = a; } });
+      return (from + most / 2) % len;
     }
 
     function isFree(x, z, r, self) {

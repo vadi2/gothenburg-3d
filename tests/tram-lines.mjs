@@ -8,13 +8,14 @@ const SECONDS = Number(process.argv[2]) || 400;
 const BESIDE = 13, TURN = 300;       // m that a tram may be beside its line; how far from an end inside the map it may be on the way round, off both tracks (257 seen)
 const LAST_STOP = 200;               // m from the end of its line within which its signs may name the way back while it is still on the track it came by
 const STILL = 90, AWAY = 200;        // s a tram may stand anywhere but at a stop, and be off the map
+const BOTH_WAYS = 7200;               // s of game time in which each line has to be seen in both directions, looked at only as long as it takes: a tram goes round in 1.5 hours at most
 const SLOW = 3;                      // m/s that each gets along at least, stops and time off the map included (5.9 seen)
 let failed = false;
 const check = (what, ok, seen) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what} (${seen})`); failed ||= !ok; };
 
 const city = await cityPage({ x: 0, z: 0, t: 17 });
 try {
-  const r = await city.page.evaluate(async ({ SECONDS, BESIDE, TURN, LAST_STOP, SLOW }) => {
+  const r = await city.page.evaluate(async ({ SECONDS, BESIDE, TURN, LAST_STOP, SLOW, BOTH_WAYS }) => {
     const { ctx } = window.__game, { list, lost, rounds } = ctx.trams, { lines } = await ctx.load('tram-lines'), was = ctx.trams.restarts ?? 0;
     const ways = new Map(lines.map((l) => [l.n, l.ways.map(({ p }) => { const q = []; for (let i = 0; i < p.length; i += 2) q.push([p[i] / 10, -p[i + 1] / 10]); return q; })]));
     /** How far a car is from a way of a line that goes in its direction. */
@@ -87,15 +88,24 @@ try {
         wrong.add(`${at} to ${t.line.ways[t.way].to}, ${Math.round(d)} m`);
       });
     }
+    const slow = list.filter((t) => !((moved.get(t) ?? 0) > SLOW * SECONDS)).map((t) => `line ${t.line.n}: ${Math.round(moved.get(t) ?? 0)} m`);
+    // The two trams of line 10 may both be going the same way for a while: look on until each line was there both ways.
+    const missing = () => lines.flatMap((l) => l.ways.flatMap(({ to }, k) => (seen[l.n]?.[k] ? [] : [`line ${l.n} to ${to}`])));
+    let longer = 0;
+    for (; missing().length && longer < BOTH_WAYS; longer++) {
+      for (let i = 0; i < 5; i++) ctx._update(0.2);
+      if (longer % 10 === 0) await new Promise((q) => { setTimeout(q); });
+      for (const t of list) if (t.state !== 'away' && t.cars[0].visible) (seen[t.line.n] ??= [0, 0])[t.way]++;
+    }
     const count = {};
     for (const t of list) count[t.line.n] = (count[t.line.n] ?? 0) + 1;
-    return { bare, boards: boards.length, halts: halts.size, untrue: [...untrue], lost, looks, wrong: [...wrong], sign: [...sign], jumps: [...jumps], stood, worst, gone, astray: [...astray], km: metres / 1000, seen, count, restarts: (ctx.trams.restarts ?? 0) - was, slow: list.filter((t) => !((moved.get(t) ?? 0) > SLOW * SECONDS)).map((t) => `line ${t.line.n}: ${Math.round(moved.get(t) ?? 0)} m`),
+    return { bare, boards: boards.length, halts: halts.size, untrue: [...untrue], lost, looks, wrong: [...wrong], sign: [...sign], jumps: [...jumps], stood, worst, gone, astray: [...astray], km: metres / 1000, seen, count, restarts: (ctx.trams.restarts ?? 0) - was, slow, missing: missing(), longer,
       trams: list.map((t) => `${t.line.n}${'ab'[t.way]}:${Math.round(t.round.steps[t.first].from + t.s)}/${Math.round(t.round.len)}`) };
-  }, { SECONDS, BESIDE, TURN, LAST_STOP, SLOW });
+  }, { SECONDS, BESIDE, TURN, LAST_STOP, SLOW, BOTH_WAYS });
   const say = (l) => l.slice(0, 8).join('; ') || 'none';
   check('every line can be followed on the tracks of the game', !r.lost.length, say(r.lost));
   check('the whole way of every line is on its own tracks', r.km > 200 && !r.astray.length, `${Math.round(r.km)} km; wrong: ${say(r.astray)}`);
-  check('all twelve lines run, both ways', Object.keys(r.count).length === 12 && Object.values(r.seen).every((w) => w[0] && w[1]), Object.entries(r.count).map(([n, k]) => `${n}: ${k}`).join(', '));
+  check('all twelve lines run, both ways', Object.keys(r.count).length === 12 && !r.missing.length, `${Object.entries(r.count).map(([n, k]) => `${n}: ${k}`).join(', ')}; looked ${r.longer} s longer; missing: ${say(r.missing)}`);
   check('every tram is on the tracks of its line, on the way its sign names', r.looks > 1000 && !r.wrong.length, `${r.looks} looks, up to ${r.worst[0].toFixed(1)} m beside, ${r.worst[1]}; wrong: ${say(r.wrong)}`);
   check('its signs show that number and that way', !r.sign.length, say(r.sign));
   check('the signs at the stops name the lines that stop there, and no others', r.boards > 180 && r.bare.length <= 8 && r.halts > 100 && !r.untrue.length, `${r.boards} signs, ${r.halts} times a line at a stop; ${r.bare.length} stops without, at most 8: ${r.bare.join('; ')}; wrong: ${say(r.untrue)}`);
