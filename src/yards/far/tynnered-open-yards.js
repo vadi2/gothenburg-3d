@@ -5,7 +5,7 @@ import { disc } from '../brunnsbo-towers.js';
 import { way } from '../far-yards-plan.js';
 import { lines, mast } from '../kviberg-grounds.js';
 
-const PINK = '#a28c85', SLAB = '#8f8d88', SAND = '#c9b08c', PALE = '#d3c7a4', BOARD = '#8a7350', SHED = '#77797b', RUST = '#6b4a30', GREEN = '#7a9b76';
+const PINK = '#a28c85', SLAB = '#8f8d88', SAND = '#c9b08c', PALE = '#d3c7a4', BOARD = '#8a7350', RUST = '#6b4a30', GREEN = '#7a9b76';
 /** The green ball court of the school, (-4524, 5743): its corners, one of the long north-western side first. */
 const BALL = [[-4521.7, 5731.3], [-4534.9, 5746.2], [-4526.5, 5754.2], [-4513.3, 5739.3]];
 
@@ -78,8 +78,7 @@ const boards = (colour, tall, thick, line) => line.slice(1).map(([x, z], i) => {
 });
 
 export const BLOCKS = [
-  // The contractor's: three long sheds and a lower one, wood under a blue sheet, sheet iron, and three containers
-  [-4262.3, 6053, 9.2, 3, 2.9, 29, SHED], [-4259, 6057.9, 9.2, 3, 2.7, 31, SHED], [-4255.8, 6062, 8.6, 3.4, 2.8, 31, SHED], [-4253, 6067, 8.8, 2.9, 2.8, 32, SHED],
+  // The contractor's (its sheds are in pipeline/onnered-south.json): wood under a blue sheet, sheet iron, and three containers
   [-4248.8, 6071.7, 7, 6.6, 2.6, 32, '#2a7dbb'], [-4245.3, 6076.3, 5.6, 2, 2.4, 32, '#cfd0c8'],
   [-4276.7, 6057.4, 3.2, 4.6, 1, 29, '#7d8a90'], [-4274.3, 6062.6, 4.2, 4.2, 1, 29, '#7e9592'], [-4287.4, 6065.4, 3.4, 1.8, 0.9, 29, '#a9aaa4'],
   [-4267.1, 6089.7, 6.06, 2.44, 2.59, 27, RUST], [-4265.9, 6092, 6.06, 2.44, 2.59, 27, RUST], [-4271.8, 6095.3, 6.06, 2.44, 2.59, 27, '#5e4a2c'], [-4262.4, 6078.8, 2.3, 2.3, 2.2, 12, '#2b7fc0'],
