@@ -359,6 +359,8 @@ import * as utbyWest from './utby-west.js';
 import * as utbyNorthWest from './utby-north-west.js';
 import * as utbyRim from './utby-rim.js';
 import * as kortedalaEdge from './kortedala-edge.js';
+import * as kortedalaNorth from './kortedala-north.js';
+import * as bellevue from './bellevue.js';
 // T55
 import * as openPlaces from './open-places.js';
 import * as molndalCentre from './molndal-centre.js';
@@ -397,6 +399,7 @@ import * as hogsboWorks from './hogsbo-works.js';
 import * as hogsboRoofs from './hogsbo-roofs.js';
 import * as ryaDepots from './rya-depots.js';
 // T62
+import * as biskopDeck from './biskop-deck.js';
 import * as eklandaWest from './eklanda-west.js';
 import * as langeberg from './langeberg.js';
 // T63
@@ -428,6 +431,7 @@ import * as fiskeback from './fiskeback.js';
 import * as hallstenshagen from './hallstenshagen.js';
 import * as gardenHuts from './garden-huts.js';
 import * as outbuildingRoofs from './outbuilding-roofs.js';
+import * as turkosgatanEnd from './turkosgatan-end.js';
 // T71
 // T72
 // T73
@@ -555,6 +559,7 @@ const DISTRICTS = [
   fiskeback, // before westernVillas
   // T70
   hallstenshagen, // before westernVillas
+  turkosgatanEnd,
   // T71
   // T72
   // T73
@@ -591,7 +596,7 @@ const DISTRICTS = [
   // T52
   // T53
   // T54
-  utbyWest, utbyNorthWest, utbyRim, kortedalaEdge,
+  utbyWest, utbyNorthWest, utbyRim, kortedalaEdge, kortedalaNorth, bellevue,
   // T55
   // T56
   // T57
@@ -645,6 +650,7 @@ const DISTRICTS = [
   flatas,
   kaveros,
   southOfTheHospital,
+  biskopDeck, // before the districts round it
   biskopsgarden,
   mistralen,
   worksWest, // before biskopsgardenWest, which takes every house in its rectangle that has no look yet

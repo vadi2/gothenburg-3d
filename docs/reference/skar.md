@@ -73,3 +73,6 @@ low gables, 10 m wide, over its garden side, each in the plane of the wall and o
 The big shop at 2185, 1870 and the hall south of it, 2173, 1941, are blurred in
 the city's photo on purpose: they are left as they are, only the asphalt round them is new.
 Goods (`GOODS` in `src/yards/kalleback-site.js`): *seen* a yellow stack and three boxes in green, orange and green along the drive, small things between the heaps and the southern containers; *guess* what they are: planks, skips, pallets, stones, pipes and cable drums.
+
+**The gardens of the three rows at 2215, 1590** (`src/yards/row-gardens.js`), T54. *Seen* (photo of 2025): 27 homes with a plot each, 5.5 m wide and 15 to 17 m deep, between most of them a hedge or a fence, some shared by two; a hedge along the path in the west. The fence between
+the paved places by the doors is a *guess* where the photo has only shade, and so is what the fences are made of. The hedge stands about a metre further east than in the survey: the game's path is wider than the real one and lay on it.

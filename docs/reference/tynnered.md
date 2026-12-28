@@ -31,6 +31,7 @@ Outlines come from Overture Maps, eaves from the city's base map, roofs and what
 - The walls of the five new houses at Björkhöjdsgatan: no photo of them from the ground was found.
 - The colour of each villa's walls; the walls of the preschool and of both shops; doors and windows of the row houses.
 - How often a balcony comes along a slab.
+- The height of the noise wall by the motorway, 3 m; at the end of Turkosgatan the walls of the preschool and the doors on the shaded side of the block.
 - The height of the villa at (-4211, 6154), 3 m: the survey gives 1.9 m, too low for a house.
 - Which play thing stands on which sand, how wide each path is, and which of the counted cars stands in which bay.
 
@@ -43,4 +44,7 @@ The residential streets are missing: the ground beyond the map draws only the la
 ## South of z 6752
 
 There the ground of the game ends (`outskirts.bin`), and houses would hang in the air. Beyond it stand two more yards of Grevegårdsvägen, the row houses round patios, Smaragdgatan and Opaltorget with its new towers. If the ground is ever made longer, move the
-southern edge of `AREAS["frolunda"]` to -6990 and run it again: outlines and heights were looked at against the photo already.
+southern edge of `AREAS["frolunda"]` to -6990 and run it again: outlines and heights were looked at against the photo already. Then take away `turkosgatan-end-houses.json`, whose houses come with the area, and the two lines of the block in `GONE` of `pipeline/far_houses.py`.
+
+Two groups do cross the edge, with their northern ends on the ground: the slabs of Topasgatan, up to 28 m beyond it, and the white block at the southern end of Turkosgatan with its nursery, up to 60 m
+(`turkosgatan-end-houses.json`, `src/buildings/districts/turkosgatan-end.js`). From the south one sees their cellar walls over nothing. The block's yard ends at z = 6751.
