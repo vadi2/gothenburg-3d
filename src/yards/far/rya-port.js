@@ -29,7 +29,7 @@ export const TRAILERS = PARKED.flatMap(([x0, z0, x1, z1, n, turn, colour]) => Ar
 
 /** The row behind the fence by the street, no two alike: grey roofs, a cream one, green, red and rusty ones. */
 for (const [i, colour] of [CREAM, '#a5673f', GREY, GREY, '#a9b8a4', GREY, GREY, GREY, '#a58d80', '#b8584f', GREY, GREY, '#b5706a', GREY, GREY, null, '#b0713f', null, null, null, '#a9b0a6', GREY].entries()) {
-  if (colour) TRAILERS.push([-6357.2 - i * 0.2, 1301 + i * 3.45, -6344.2 - i * 0.2, 1303 + i * 3.45, colour]);
+  if (colour) TRAILERS.push([-6357.5 - i * 0.2, 1301 + i * 3.45, -6344.05 - i * 0.2, 1303 + i * 3.45, colour]);
 }
 
 /** The quay and the ramp to the car ships of pale concrete, the reddish ground of the container yard, and the darker one of the car fields. */
