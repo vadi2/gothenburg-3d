@@ -117,8 +117,8 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   5.3 to 5.4, 122 and 71 late pictures; Cinematic 60.7 (55 to 56 before), 28.6, card 12.4 ms, rays 9.4: there the page needs 16 ms for a picture, its features 4.6 and our drawing 10.9.
 - **58e81fe0b on the Tuxedo** (30 rides, Standard, card at 120 W, middle values): 85.2 pictures/s, slowest 1 % 37.9, 74 gaps over 25 ms, none over 50, no error. Single slow pictures of "all round": 2 in 166,846 (64 in 66,553 before).
 - **Open: a slow start in some rides,** 7 of those 30: what traces takes 4 to 6 times as long, back to normal in steps within 1.3 s. Not the trees and not new buffers (none moved in any ride). In all 12 cases seen, the card's memory clock fell within 2 s
-  after the beginning, in none of the 30 other rides in their first 10 s. Suspicion, not proven: the card's own power control at its limit of 120 W. Asked for in issue #2100: 16 rides with `&share=0.5` and 16 as they are, with the clocks read ten times a second.
-  A higher power limit is the owner's to set. If it is the power, the game could trace fewer rays for that second.
+  after the beginning, in none of the 30 other rides in their first 10 s; but it falls after the beginning, not before it. **Not the power limit either:** it came in 1 of 16 rides with `&share=0.5` too, at 85 W and both clocks up (2 of 16 as they are).
+  The sun's pass doubles twice in the half second before. Asked for in issue #2100: 20 rides with `&bench&count` (`rays/count.js`), whether the rays then take more steps (our data) or as many (the card, its driver; next guess: a buffer outside the card's memory).
 - **What stops moving** no longer leaves the rays for some pictures (62d89c6cf, `rays.md`): on the ride of `&bench` here 15 times up to 1,272 things before, none now.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
