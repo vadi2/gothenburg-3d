@@ -193,3 +193,9 @@ Houses: `pipeline/far/rya-rest.json`, looks in `src/buildings/districts/rya-depo
 
 ## The contractors' yard round the yellow hall (x -5535 to -5290, z -120 to 90)
 `src/yards/far/rya-works-yard.js`, traced by eye on the photo of 2025. In the west grey-brown gravel with some 30 skips in rows, rubble, bays walled with concrete and lorries; in the east grey gravel round a loop, with stacks of boards, pipes and pallets; south of the lane a third yard. It goes on north of z -120, not drawn. Guessed: all heights, and what is in the stacks.
+
+## Seen from straight above (December 2026)
+Repaired after a comparison of the game with the photo of 2025, all in `src/yards/far/`: the lorry stop by the roundabout (`rya-lorry-stop.js`), the coal yard (`rya-coal-yard.js`), the staff's car parks (`rya-staff-park.js`, `rya-works-park.js`), the car park with hedges (`rya-hedged-park.js`) and the gate yard of the car terminal (`rya-gate-yard.js`).
+- **The goods in the port are those of 2023 on purpose:** that photo is sharp there, the one of 2025 is not. So the yards at (-6265, 1120), (-6021, 1832) and (-6086, 907) hold other cars and containers than on the photo of 2025.
+- Gone on the photo of 2025 and in the game: the canopy in the car park (-4359, 1363) and the old office of the port. The hall at (-4569, 1501) is one straight house of 33 x 10 m.
+- Guessed: how high coal, sand and barriers are, and the pumps of the lorry stop.

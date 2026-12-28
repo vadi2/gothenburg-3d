@@ -509,33 +509,16 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (4265, -2820) 4 x 24 m across: in the game there is plain lawn; in the photo four round garden plots with spokes, each 24 m across, lie at 4284,-2861, 4231,-2804, 4265,-2805 and 4294,-2816, with paths between them.
 - (4585, -2993) 20 x 35 m: in the game there is lawn behind the terraces; in the photo a playground with two sand areas, a round play place and a path.
 
-## T61: its houses and yards, more than fit in docs/found (42)
-- **(-5700, 40)** 120 x 120 m: in the game the lorry stop is asphalt cut off along straight lines, with blotchy gravel north of it and a smear to the east, no lorry anywhere; in the photo asphalt and marked bays all over, with a fuel island for lorries.
-- **(-6265, 1120)** 60 x 110 m: in the game a few pipe stacks on an empty brown plain; in the photo a yard packed with several hundred new cars.
-- **(-4282, 1195)** 40 x 90 m: in the game wild gravel ground with a few trees; in the photo an asphalt car park with about 60 cars in rows.
-- **(-6535, 1330)** 50 x 120 m: in the game an empty brown plain with a few loose bushes; in the photo a car park with rows of hedges and about 100 cars.
-- **(-6234, 1428)** 22 x 45 m: in the game the long hall ends at z about 1411, brown ground beyond; in the photo it goes on for another 45 m under a white roof.
-- **(-6146, 1609)** 70 x 60 m: in the game two grounds lie in the same plane, grey and pink break through each other in jagged triangles; in the photo even paving.
-- **(-4727, 1605)** 33 m across: in the game the silo has a purple top about 33 m across; in the photo a grey top about 23 m across.
-- **(-4576, 1244)** 55 x 40 m: in the game an empty pale concrete yard; in the photo a black coal or fuel yard with a long conveyor bridge over it.
-- **(-6021, 1832)** 95 x 95 m: in the game an empty plain with some 15 containers in its north-east corner; in the photo a block of containers, six long rows side by side.
+## T61: its houses and yards, more than fit in docs/found (23)
 - (-6536, 690) 17 x 20 m: in the game the hall's shadow falls on the asphalt stub as a black rectangle, but not on the grass and gravel beside it, which is fully lit; in the photo one unbroken shadow.
-- (-6246, 1094) 20 x 3 m: in the game a stack of long brown pipes lies across the railway track; in the photo the track is clear.
 - (-6190, 1045) 70 x 60 m: in the game an empty brown plain; in the photo a light gravel yard with rows of trailers and containers.
-- (-6086, 907) 110 x 35 m: in the game an empty brown plain with one container; in the photo a paved container yard with about ten stacks, blue, red and grey.
 - (-5907, 737) 4 m: in the game the railway track is interrupted by a gap of about 4 m, its two ends out of line; in the photo it runs through.
 - (-5560, 600) 65 x 45 m: in the game grey crazy-paved rectangles round the white tanks; in the photo grass and bare rock.
 - (-5500, 913) 5 x 250 m: in the game missing; in the photo a broad bundle of white pipes along the whole north side of the road.
 - (-5478, 1097) 43 m across: in the game the tank's roof is bright blue; in the photo dark grey.
 - (-5203, 905) 120 m seen: in the game nothing north of the road but a strip of asphalt; in the photo a thick white double pipe with a zigzag bend runs all along it.
-- (-4725, 739) 45 x 45 m: in the game about ten trees stand inside the tank pen, between tanks and pipes; in the photo bare concrete, no tree.
 - (-4720, 695) 50 x 30 m: in the game a skewed rectangle of paving slabs; in the photo dry grass in a banked enclosure.
-- (-4590, 1039) 26 x 58 m: in the game the block of 20 basins at the sewage works is filled with flat brick red; in the photo open concrete channels in grey, with rusty machinery.
-- (-4530, 678) 24 x 9 m: in the game trees and paving slabs; in the photo a long white building.
-- (-4511, 1031) 36 x 54 m: in the game sixteen basins are bright olive yellow; in the photo dark grey-brown water.
 - (-6360, 1340) 14 x 78 m: in the game 21 equal red boxes in a row at even distances; in the photo only a fence and a yard with rusty pipes there.
-- (-6175, 1438) 35 x 40 m: in the game a flat pale pink roof; in the photo pitched roofs, dark grey-brown.
-- (-6150, 1640) 90 x 80 m: in the game an empty pink plain; in the photo the terminal's gate yard with lanes, islands, kerbs and a fence.
 - (-5974, 1215) 20 x 45 m: in the game some 40 blank white boxes without windows or wheels; in the photo rows of parked cars.
 - (-5814, 1418) 55 x 14 m: in the game the whole hall roof is one grey-green; in the photo its northern part is rust-red with rooflights, the rest dark grey and blue-grey.
 - (-5646, 1601) 45 x 45 m: in the game a square of grey crazy paving in a gravel field; in the photo bare earth and dry grass.
@@ -548,8 +531,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-4920, 1570) 140 m long: in the game bare ground along the forest edge; in the photo two thick pale pipelines on supports, running south-east along Rya forest.
 - (-4825, 1731) 40 x 40 m: in the game a rectangle of grey paving slabs by the bay; in the photo gravel and scrub.
 - (-4770, 1620) 10 x 30 m: in the game an empty concrete yard; in the photo a second long white hall beside the first, and stored goods.
-- (-4569, 1501) 35 x 35 m: in the game a dark L-shaped building with odd stubs; in the photo one straight dark roof of about 33 x 10 m.
-- (-4359, 1362) 8 x 17 m: in the game a light building stands in the middle of an otherwise empty car park; in the photo no building there, and about 40 cars in two rows.
 - (-5220, 1822) 110 x 25 m: in the game the quay edge is ragged grass, gravel and slab patches; in the photo a paved quay road along a straight sloping stone edge.
 - (-4320, 1820) 70 x 50 m: in the game the quay is wild gravel with grass and a slab patch; the pipeline ends in mid-air at about -4300,1808; in the photo a paved quay with stored goods, a water basin of 20 x 10 m, and the pipeline going on along the shore.
 
