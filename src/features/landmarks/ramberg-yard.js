@@ -12,7 +12,7 @@ const BRICKS = ['#8f4f35', '#7c4632', '#a0603f'].map((hex) => paint(hex, 'handma
 const BOARDS = paint('#e6e7e4', 'smooth'), BLUE = paint('#2c4f9c', 'smooth'), ZINC = paint('#8f979b', 'steel'), NAVY = paint('#2b3d56', 'steel'), PALE = paint('#dcdedb', 'smooth'), CHAIN = paint('#6d757a', 0), RUBBER = paint('#1f2122', 0);
 const GREEN = paint('#1f6d5c', 'smooth'), CREAM = paint('#d8d3bd', 'smooth'), HOLE = paint('#14211e', 0), STEEL = paint('#c6cacb', 'smooth'), KERB = paint('#8d887e', 'granite'), TREAD = paint('#77726a', 'step');
 const WALL = paint('#e4e3dc', 'battens'), FRAME = paint('#eceae2', 'smooth'), TILE = paint('#b8562d', 'tile'), DOOR = paint('#c9cfce', 'smooth'), SLAT = paint('#33302d', 'wood'), BIN = paint('#2a5fa8', 'smooth');
-const ROCK = ['#7f7c74', '#6c6a62', '#8b867b'].map((hex) => paint(hex, 'granite')), DARK = paint('#2a2c2d', 0);
+const ROCK = ['#7f7c74', '#6c6a62', '#8b867b'].map((hex) => paint(hex, 0)), DARK = paint('#2a2c2d', 0);
 
 const FROM = [-1578, -985], spot = ([x, z]) => [x - FROM[0], z - FROM[1]], local = (ring) => ring.map(spot);
 /** A rectangle given by its corners in the metres of the map. */
@@ -39,6 +39,7 @@ const RIM = local(CORNERS.flatMap(([x, z, from], i) => {
 }));
 const PLAY = local(COURT);
 const HUT = local([[-1527.9, -965.5], [-1534.4, -970.3], [-1528.3, -978.5], [-1521.8, -973.7]]);
+const STORE = local([[-1567.2, -1051.9], [-1561.1, -1051.9], [-1561.1, -1047.5], [-1567.2, -1047.5]]); // north of the low house, seen only from the air
 const SHED = local([[-1610.2, -989], [-1608, -982.7], [-1610.4, -981.9], [-1612.6, -988.2]]);
 const BALL = spot([-1557.6, -981.2]), SEESAW = spot([-1571, -973]), BARS = spot([-1589.4, -984.3]);
 const SWINGS = [[-1576.4, -988.6, 0.15, NAVY], [-1580.4, -986.4, 0.1, PALE], [-1565.4, -999, 0.5, ZINC]].map(([x, z, turn, hex]) => [...spot([x, z]), turn, hex]);
@@ -53,7 +54,7 @@ const GATE = [[-1580.2, -967.6], [-1575.2, -967.4]].map(spot);
 const thick = (lines, d) => lines.flatMap((line) => run(line).map(([a, b]) => strip(a, b, d)));
 export default [{
   name: "Rambergsskolan's yard", at: [-1528.1, -972], origin: FROM, heading: 0, door: [0, 0], open: true, build,
-  solids: [HUT, ...ROCKS.map(([x, z, r]) => square(spot([x, z]), r)), square(STONE, 0.5, 0.35), ...run([...PLAY, PLAY[0]]).map(([a, b]) => strip(a, b, 0.12)), ...PLANTERS.map((c) => square(spot(c), 1.3)), ...BINS.map((c) => square(spot(c), 0.8, 0.4))],
+  solids: [HUT, STORE, ...ROCKS.map(([x, z, r]) => square(spot([x, z]), r)), square(STONE, 0.5, 0.35), ...run([...PLAY, PLAY[0]]).map(([a, b]) => strip(a, b, 0.12)), ...PLANTERS.map((c) => square(spot(c), 1.3)), ...BINS.map((c) => square(spot(c), 0.8, 0.4))],
   fences: [...BEDS.map(([ring]) => ring), ...thick(FENCES, 0.08), ...run([...RIM, RIM[0]]).map(([a, b]) => strip(a, b, 0.08)), square(BALL, 0.9), square(SEESAW, 0.6, 0.9), square(BARS, 1.7, 0.12), SHED,
     ...TABLES.map(([x, z]) => square(spot([x, z]), 0.9)), ...BENCHES.map((c) => square(spot(c), 0.9, 0.35)), ...POLES.map((c) => square(spot(c), 0.1))],
   hedges: SHRUBS.map(([x, z, len, luck]) => { const [lx, lz] = spot([x, z]); return { x: lx, z: lz, rot: Math.PI / 2, len, kind: 'shrubs', luck, h: 1.5, wide: 1.6 }; }),
@@ -72,7 +73,7 @@ function build(p, f) {
   const make = { p, f, Y, bar, tube };
   for (const [ring, high, lines] of BEDS) bed(make, ring, high, lines);
   for (const line of FENCES) rails(make, line, () => 0);
-  rink(make); court(make); swings(make); ball(make); seesaw(make); bars(make); stair(make); hut(make); shed(make); furniture(make); stems(make); park(make); gate(make);
+  rink(make); court(make); swings(make); ball(make); seesaw(make); bars(make); stair(make); hut(make); store(make); shed(make); furniture(make); stems(make); park(make); gate(make);
 }
 
 /** A fence of three rails; it stands `up(v)` metres above the ground. */
@@ -213,6 +214,21 @@ function hut({ p, f, Y }) {
     const P = along(e), pane = (t) => { const [x, , z] = P(t, 0); f.window(x, z, ...e.n, y + 1.35, 1.35, 1.1, { frame: FRAME, fw: 0.09, out: 0.04, depth: 0.06, bars: [2, 1], lit: 0.4 }); };
     pane(e.len * 0.25); if (i !== door) pane(e.len * 0.75); else { const [x, , z] = P(e.len * 0.7, 0); f.block(x, z, ...e.n, 1, y, y + 2.1, 0.05, DOOR); f.block(x, z, ...e.n, 1.6, low, y + 0.02, 1, KERB); }
   });
+}
+
+/** The small store behind the houses: a tiled roof with its ridge east to west, and a lower one before the doors in the south. */
+function store({ p, f, Y, bar }) {
+  const y = Math.max(...STORE.map(Y)), low = Math.min(...STORE.map(Y)) - 0.4, eave = y + 2.5, ridge = y + 3.9, [[x0, z0], , [x1, z1]] = STORE, mid = (z0 + z1) / 2, out = 0.35, drop = eave - 0.2;
+  p.walls(STORE, low, eave, WALL); p.prism(p.grow(STORE, 0.04), low, y + 0.2, KERB, KERB);
+  for (const [z, side] of [[z0, -1], [z1, 1]]) {
+    const slope = [[x0 - out, drop, z + side * out], [x1 + out, drop, z + side * out], [x1 + out, ridge, mid], [x0 - out, ridge, mid]];
+    f.quad(TILE, ...slope, [0, 1, side * 0.6]); f.quad(FRAME, ...slope.map(([x, h, v]) => [x, h - 0.12, v]), [0, -1, -side * 0.6]);
+  }
+  for (const [x, n] of [[x0, -1], [x1, 1]]) f.tri(WALL, [x, eave, z0], [x, eave, z1], [x, ridge - 0.1, mid], [n, 0, 0]);
+  const porch = [[x0 + 0.4, eave - 0.1, z1], [x1 - 0.4, eave - 0.1, z1], [x1 - 0.4, y + 2.05, z1 + 2.6], [x0 + 0.4, y + 2.05, z1 + 2.6]];
+  f.quad(TILE, ...porch, [0, 1, 0.2]); f.quad(FRAME, ...porch.map(([x, h, z]) => [x, h - 0.08, z]), [0, -1, -0.2]);
+  for (const x of [x0 + 0.6, (x0 + x1) / 2, x1 - 0.6]) bar([x, low, z1 + 2.45], [x, y + 2.03, z1 + 2.45], 0.12, 0.12, SLAT);
+  for (const x of [x0 + 1.6, x1 - 1.6]) f.block(x, z1, 0, 1, 1.4, y, y + 1.95, 0.05, DOOR);
 }
 
 /** The dark shelter at the corner of the long house: a flat roof on posts, walls of slats with gaps. */
