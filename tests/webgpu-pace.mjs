@@ -4,7 +4,7 @@ import { createWatch } from '../src/webgpu/pace.js';
 let failed = 0;
 const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); failed += !ok; };
 /** After how many questions it says that the card has stopped; 0: never. pictures(i), waits(i): what is so at question i. */
-const after = (pictures, waits = () => true, most = 100) => { const watch = createWatch(); for (let i = 1; i <= most; i++) if (watch(pictures(i), waits(i))) return i; return 0; };
+const after = (pictures, waits = () => true, most = 100) => { const watch = createWatch(10); for (let i = 1; i <= most; i++) if (watch(pictures(i), waits(i))) return i; return 0; };
 
 check(after((i) => 60 * i) === 0, 'a card that draws');
 check(after((i) => Math.floor(i / 9)) === 0, 'one that takes nine seconds for a picture');

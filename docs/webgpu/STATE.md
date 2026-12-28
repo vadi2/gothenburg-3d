@@ -40,7 +40,7 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **Night:** every street lamp of the city in a grid, an exact sum, one ray for the shadow (`light/lamps.*`); headlamps, tail lamps, trams and the bike's lamp, the 24 nearest (`light/vehicles.js`). Lamp heads dazzle.
 - **Seen through:** glass, wires, nets, halos, spray, rain (`over/`, `over.md`).
 - Programs are made ahead (`raster.warm`, `compileAsync`): none is missing at a new place.
-- **Lost card:** the page comes back at the same place one level lower (`&level=low`), after the second time with three.js. So too when the card stops without a word: ten seconds with a picture under way and none finished (`createWatch` in `pace.js`).
+- **Lost card:** the page comes back at the same place one level lower (`&level=low`), after the second time with three.js. So too when the card stops without a word: ten seconds on the way, or in a jump, with nothing finished, two minutes while the city is loading (`createWatch` in `pace.js`). Tried here in the built game with a card made silent: back at the same place after 11 s.
 
 - **Weather:** fog, falling and lying snow, rain, by day and night (`weather/`, `weather.md`); time panel (T) or `&weather=snow`. Looked at from the street and from the air at 12 and 23.
 - **Speed test in a hidden Chrome:** `node scripts/webgpu/bench.mjs` after `npm run build`, no Playwright needed; tried here with the software renderer (it works; its times mean nothing).

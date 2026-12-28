@@ -53,9 +53,12 @@ export async function createStandIn(THREE, canvas, game) {
     owed = false; making = true;
     try { turn(); } finally { making = false; early = true; }
   };
-  // A card can also stop without a word: `lost` never comes, and the last picture stays (seen on the Tuxedo, 28 December). Not while the city is loading: programs that are being made may hold a picture up.
-  const frozen = createWatch();
-  setInterval(() => { if (frozen(finished, flying > 0 && !document.hidden && !!window.__game?.ready)) giveUp('it has finished no picture for ten seconds'); }, 1000);
+  // A card can also stop without a word: `lost` never comes, and the last picture stays (seen on the Tuxedo, 28 December). While the city is loading, programs that are being made may hold it up for long.
+  let filling = 0; const frozen = createWatch(10), stuck = createWatch(120); // filling: settled() waits for the card
+  setInterval(() => {
+    const waits = flying + filling > 0 && !document.hidden, ready = !!window.__game?.ready, riding = frozen(finished, waits && ready), loading = stuck(finished, waits && !ready);
+    if (riding || loading) giveUp(`it has finished nothing for ${riding ? 'ten seconds' : 'two minutes'}`);
+  }, 1000);
   const loop = renderer.setAnimationLoop;
 
   let target = null, last = performance.now(); const size = new THREE.Vector2();
@@ -88,7 +91,8 @@ export async function createStandIn(THREE, canvas, game) {
         if (!casters.busy && !ours.busy()) { if (!again) break; again = false; casters.again(); }
         await new Promise((next) => { setTimeout(next, casters.busy ? 0 : 10); });
       }
-      await device.queue.onSubmittedWorkDone();
+      filling++;
+      try { await device.queue.onSubmittedWorkDone(); } finally { filling--; finished++; }
     },
     /** Only what nobody else can make for us is drawn into a texture: the ground from above (terrain-grass.js). Mirrors, painted light and trial draws are not needed here. */
     render(scene, camera) {
