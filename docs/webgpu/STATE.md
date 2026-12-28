@@ -109,14 +109,15 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **After that:** those copies stand right at once; the shore of a puddle has no edge any more (`coated` and `around` in `finish.wgsl` were yes or no); crowns within 25 m have 2,400 clumps for the rays, and every tree
   shape stays loaded; street lamps are stronger between sunset and night (`sky.lit`): under a lamp at Avenyn, 21:15, here 161, 144, 126 (before 141, 125, 111).
 - **6727a786e on the Tuxedo** (two rides, Standard, card at 120 W): 80.4 and 80.2 pictures/s, slowest 1 % 27.8 and 28.1, card 8.6 and 8.7 ms, rays 6.5 and 6.6, the page's drawing 7.0 and 7.1: the finer crowns cost nothing. Of 3,303 pictures
-  no mesh was ever in the wrong place. Puddles right; 21:15 under a lamp 136, 119, 103 (three.js 153, 123, 100). Weak at 21:15: crowns beside lamps are brighter than with three.js (53, 57, 25 against 34, 36, 22), and windows on the
+  no mesh was ever in the wrong place. Puddles right; 21:15 under a lamp 136, 119, 103 (three.js 153, 123, 100). Weak at 21:15: crowns beside lamps are brighter than with three.js (53, 57, 25 against 34, 36, 22; looked at again on 28 December: lit from the front by the lamp beside them, nothing counted twice, left so), and windows on the
   left of Avenyn that mirror the sky look lit too.
 - **The stutter: a lost ray** (rays.md, "Lost rays"). On the Tuxedo one picture in twelve took over 25 ms at 80 pictures/s: "all round" or "mirrors" took 17.4 ms longer, 35.2 with `&bench&steps=12000` and 1.4 with `&steps=600`
   (then 83.4 pictures/s, slowest 1 % 36.0 instead of 27.4, 108 late pictures instead of 372). Single pixels in the folds of clothes had a normal that was not a number, and their rays walked all of their 6,000 steps. Counted here on the
   stretch with the most stalls, 1920 x 1080: 3 of 38 pictures before, none after. **ea58d3c6d on the Tuxedo** (120 W): no stall in more than 14,000 pictures. Standard 83.1 and 84.6 pictures/s, slowest 1 % 35.1 and 38.3, card 7.3 to 7.5 ms, rays
   5.3 to 5.4, 122 and 71 late pictures; Cinematic 60.7 (55 to 56 before), 28.6, card 12.4 ms, rays 9.4: there the page needs 16 ms for a picture, its features 4.6 and our drawing 10.9.
 - **Open: a slow start in some rides,** about 1 in 12. The trail of such a ride (Tuxedo, `01d252a95`) shows the same trees as in the others; only what traces is slow. Suspicion: a rays' buffer that has just been made anew. Since 28 December they
-  have their room from the start (`rays.md`, "Buffers that move"). Whether that was it only many rides on the Tuxedo can tell: about 30 without a slow one.
+  have their room from the start (`rays.md`, "Buffers that move"). Whether that was it only many rides on the Tuxedo can tell: about 30 without a slow one. Asked for in issue #2100 (58e81fe0b or later).
+- **What stops moving** no longer leaves the rays for some pictures (62d89c6cf, `rays.md`): on the ride of `&bench` here 15 times up to 1,272 things before, none now.
   `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
