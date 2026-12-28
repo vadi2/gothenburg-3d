@@ -14,4 +14,5 @@ export const HELENEDAL_FENCES = [
   [[5671, 3811.5], [5684, 3804.9]],
   [[5597, 3780], [5608, 3782], [5611, 3789.5], [5598, 3787.5], [5597, 3780]], // the one north of the track
   [[5550, 3810.8], [5575, 3814.8], [5587.5, 3820.3], [5589.8, 3829], [5590, 3850], [5599, 3857.8]], // the meadow's edge, up to the cars
+  [[5341.4, 386.8], [5355.6, 389.7]], // far north of it all, by the hall with grass on its roof at Brudarebacken: across the ring of far/eastern-grounds.js
 ];

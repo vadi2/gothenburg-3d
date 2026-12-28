@@ -9,6 +9,15 @@ import { houseAt, keepDecks, settleHouses } from './settle.js';
 const { southDark, southNew, southTower } = BEYOND;
 const flat = (walls, felt, more) => ({ style: LAMELLA, walls: [walls], roof: 'flat', felt, cap: '#6d767d', board: 0.3, plain: 1, ...more });
 const works = (walls, felt, more) => ({ style: INDUSTRY, walls: [walls], roof: 'flat', felt, cap: felt, ...more });
+/** The football hall: its four corners, x and z, north-west first. The house in the data is the hall and the lower part that bends round its east side; how low that is comes from the shadow on it. */
+const ARENA = [-3475.4, 4808, -3360.8, 4781.4, -3342.9, 4859.4, -3458, 4886], LOW = 7.5, BANDS = 8;
+/** On the lower roof up to the hall's: a vault of long bands that rises 4 m, darker in the north, and one field of solar cells along its southern side. How much it rises is a guess. A little inside the walls of the hall, or the two would flicker. */
+const VAULT = (() => {
+  const [ax, az, bx, bz, cx, cz, dx, dz] = ARENA.map((v, i) => v + ([-3409.3, 4833.7][i % 2] - v) * 0.004), foot = 14.1 - LOW, up = (v) => foot + 4 * (1 - (2 * v - 1) ** 2);
+  const side = (v) => [ax + (dx - ax) * v, az + (dz - az) * v, bx + (cx - bx) * v, bz + (cz - bz) * v]; // west end, east end
+  const between = (v0, v1, skin, more = 0) => { const [x0, z0, x1, z1] = side(v0), [x2, z2, x3, z3] = side(v1), a = up(v0) + more, b = up(v1) + more; return { at: [x0, z0, x1, z1, x3, z3, x2, z2], skin, walls: Math.min(a, b), rise: Math.abs(a - b), ridge: a > b ? 0 : 1 }; };
+  return [...Array.from({ length: BANDS }, (_, i) => between(i / BANDS, (i + 1) / BANDS, i < 3 ? 'slate' : 'zinc')), between(0.69, 0.78, 'panel', 0.15)];
+})();
 /** An open parking deck as in parking-west.js, for the cars of ../../features/roof-cars.js. */
 const deck = (col) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: '#a9a79f', walls: ['#a9a79f'], roof: 'flat', cap: '#a9a79f', board: 1.1, deck: [col], noPlant: 1, paved: 1, street: 1 });
 const RED = '#8c4635', TILES = '#b0623e'; // the old hospital: its brick stands beside the new one in the architects' photo
@@ -51,7 +60,7 @@ export const LOOKS = {
   daleShops: flat('#cfcbbf', '#5f6a71', { cap: '#b9c6bd' }),
   daleSportsHall: works('#a9694f', '#74797c', { cap: '#a35a44' }),
   // A big hall for football under a roof in low steps (the smaller one beside it is `daleWorksDark`); the walls are a guess.
-  daleArena: works('#7c868d', '#5b6873'), daleWaterTank: works('#a5a39b', '#55636a', { plain: 1, blind: 1, gable: '#a5a39b' }),
+  daleArena: { ...works('#7c868d', '#6f8896'), noPlant: 1, works: VAULT, tower: [{ ring: ARENA.map((v, i) => (i % 2 ? -v : v)), h: 14.1, wall: '#7c868d', gable: '#7c868d', blind: 1, noPlant: 1, deck: '#5b6873', cap: '#5b6873' }] }, daleWaterTank: works('#a5a39b', '#55636a', { plain: 1, blind: 1, gable: '#a5a39b' }),
   daleWorksDark: works('#8f9294', '#57626a'), daleWorksPale: works('#b9bab6', '#66717a'), daleWorksPlum: works('#8c3f3a', '#7a5f70'),
   daleWasteSouth: wasteShed([0, -1]), daleWasteWest: wasteShed([-1, 0]), daleWasteEast: wasteShed([1, 0]),
   southDeck: deck('#8f8d88'), southDeckPale: deck('#aeb0aa'),
@@ -106,6 +115,7 @@ export function settle(buildings) {
     const floor = houseAt(FLOORS, b.r[0]), doors = houseAt(DOORS, b.r[0]);
     if (floor) b.floor = floor[2];
     if (doors) b.doors = doors[2];
+    if (LOOKS[b.look]?.works === VAULT) b.h = b.e = LOW * 10; // the data has the height of the hall for all of it
     if (LOOKS[b.look]?.gates) b.hut = 1; // a door as a shed has them
   }
   keepDecks(buildings, LOOKS);

@@ -17,7 +17,7 @@ const wide = (path, garden) => home('#c9bda2', 9.4, path, garden,
 /** Two floors, 5.5 m wide. */
 const narrow = home('#d9d4c6', 5.5, NORTH, SOUTH,
   [{ door: '#5b6b72', u: 0.6, w: 1, over: 1 }, window(2, 2.6, 1.9, 0.95, 2.1), window(1, 0.7, 0.8, 3.5, 4.6), window(2, 2.6, 1.9, 3.5, 4.6)],
-  [{ door: '#8b8f8c', u: 0.5, w: 0.95, glass: 1 }, window(3, 1.8, 2.9, 0.3, 2.1), window(2, 0.5, 1.6, 3.5, 4.6), window(2, 3, 1.7, 3.5, 4.6)], { sheet: '#8499a6' });
+  [{ door: '#8b8f8c', u: 0.5, w: 0.95, glass: 1 }, window(3, 1.8, 2.9, 0.3, 2.1), window(2, 0.5, 1.6, 3.5, 4.6), window(2, 3, 1.7, 3.5, 4.6)], { sheet: '#646f77' });
 /** One floor and rooms under the roof, each home a step above the next. */
 const green = (unit, path, garden) => home('#e0dbce', unit, path, garden,
   [{ door: '#6d4a35', u: 0.7, w: 1, over: 1 }, window(2, 2.6, 1.6, 0.95, 2.1), window(1, 5, 0.9, 1.1, 2.1)],
