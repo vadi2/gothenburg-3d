@@ -12,6 +12,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... krokslatt-north-porch-roofs.json   (tall roofs over the doors of Olofshöjd, same page)
        python3 -I pipeline/krokslatt_sheds.py public/data south-edge.json   (beyond the map's edge in Mölndal, docs/reference/south-edge.md)
        ... karralund-sheds.json   (docs/reference/karralund.md)
+       ... hogsbo-canopies.json   (open roofs in the yards of two schools in Högsbotorp and on Högsbohöjd, off the aerial photo of 2025)
        ... grimmered-west-sheds.json   (Grimmered south of z 3650 and west of it, docs/reference/grimmered.md)
        ... grimmered-estates.json, grimmered-north-west.json, grimmered-works.json, grimmered-villas.json, grimmered-black-rows.json, grimmered-south-works.json   (west and south of that, same page)
        ... grimmered-on-the-survey.json   (southern Grimmered, after all of these: houses that stood beside their place, and sheds with no roof there; same page)

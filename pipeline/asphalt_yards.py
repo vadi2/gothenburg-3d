@@ -1110,6 +1110,17 @@ BISKOPSGARDEN = json.loads(pathlib.Path(__file__).with_name("biskopsgarden-yards
 YARDS |= {f"Biskopsgården, {name}": rings for name, rings in BISKOPSGARDEN["asphalt"].items()}
 # Paths to the doors of blocks, and drives to garages: [width in m, points of the middle]. OpenStreetMap's paths; the last metres to a door or a gate are a guess (T62)
 WALKS = [way for name in ("bosgarden", "bifrost") for way in json.loads(pathlib.Path(__file__).with_name(f"{name}-yards.json").read_text())["paths"]]
+# Högsbohöjd and round Axel Dahlströms torg, seen from straight above (T57)
+YARDS |= {
+    "round the shop at -1868,3628": [[(-1891, 3606), (-1869, 3606), (-1869.5, 3611), (-1872, 3614), (-1884.6, 3618), (-1880.3, 3633.5), (-1883, 3636), (-1887, 3620), (-1894, 3606)]],
+    "yard of the school on Axel Dahlströms torg": [[(-1969, 3976.5), (-1927, 3976.5), (-1926, 3967.5), (-1902.6, 3967.5), (-1912.8, 3998.5), (-1924, 4000), (-1929.5, 4000), (-1929.5, 3998), (-1954, 3998), (-1955, 4000), (-1969, 4000)]],
+    "where one turns before that school": [[(-1904, 3985.5), (-1889, 3973), (-1883, 3966), (-1876.5, 3966), (-1876.5, 4010), (-1884, 4009), (-1911, 3998.5)]],
+    "drive and yard of the brown house at -1970,3490": [[(-2010, 3486.5), (-1986.7, 3487), (-1986.7, 3501), (-1995.5, 3501), (-1996.3, 3497), (-2004, 3497.5), (-2010, 3497)]],
+    "horseshoe of bays at -2948,3540": [[(-2978, 3528), (-2969, 3521), (-2958, 3518), (-2945, 3518), (-2940.5, 3519.5), (-2940.5, 3555), (-2943.5, 3557.5), (-2960, 3554.5), (-2973, 3551), (-2979.5, 3545)]],
+    "in front of the long house at -2108,3790": [[(-2122, 3741), (-2118.5, 3741), (-2112, 3760), (-2109, 3775), (-2108.5, 3790), (-2111, 3800), (-2121, 3818), (-2133, 3838), (-2139, 3846), (-2146, 3846), (-2117, 3795), (-2118, 3768), (-2123, 3761)]],
+    "western parking deck by the tram street": [[(-2383, 3926), (-2374.5, 3933), (-2424, 4003), (-2430, 3992)]],
+    "between the terraces at -3296,3775": way(2.8, (-3291.5, 3746), (-3296.5, 3775), (-3299, 3792), (-3300, 3802)),
+}
 # The same, for yards of gravel: they go to public/data/landuse.json
 GRAVEL = {
     "gravel north of the red-roofed house at 1782, 588, Överås": [[(1770.5, 527), (1772.5, 523.5), (1782, 523.5), (1780.5, 548), (1784, 552), (1787.5, 560), (1787, 567.3), (1775, 567.6), (1773, 562), (1771, 545)]],  # T55

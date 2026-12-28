@@ -2,10 +2,10 @@
 // The photo leans, the more the higher a house: everything is moved to where the roof is on the map. Runs after hogsbo.js and hogsbohojd.js, whose walls these houses keep.
 import { LOOKS as HOGSBO } from './hogsbo.js';
 import { LOOKS as HOJD } from './hogsbohojd.js';
-import { LAMELLA, MODERN } from '../styles.js';
+import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { houseAt } from './settle.js';
 
-const PALE = '#d5d8d6', SLATE = '#57646f';
+const PALE = '#d5d8d6', SLATE = '#57646f', CONCRETE = '#a39d90';
 /** Pieces for ../roof-works.js, each given by its four corners. */
 const pieces = (skin, walls, ...at) => at.map((ring) => ({ at: ring, skin, walls }));
 /** Roof lights of 1.2 by 1.2 m round these places. */
@@ -76,6 +76,10 @@ export const LOOKS = {
       [-2122.2, 3789.2], [-2121.2, 3788.2], [-2119.8, 3785], [-2120.3, 3780.3], [-2125.9, 3766.5], [-2123.8, 3762.6], [-2125.4, 3756.4],
       [-2125.8, 3753.9], [-2130.2, 3758.4], [-2128.6, 3755.7], [-2131.2, 3753.8], [-2131.6, 3750], [-2127.2, 3750.8], [-2126.1, 3747.4]),
   ] },
+  // The open parking deck east of the tram street, its cars along the eastern edge
+  topsDeck: { style: INDUSTRY, plain: 1, blind: 1, gable: CONCRETE, walls: [CONCRETE], roof: 'flat', cap: CONCRETE, board: 1.1, deck: ['#8f8b80'], noPlant: 1, paved: 1, street: 1 },
+  // Two low roofs that were black: one on the building site, one beside the entrance of the long house
+  topsPale: { style: MODERN, walls: ['#a8a59c'], plain: 1, roof: 'flat', deck: ['#a9adb0'], noPlant: 1 }, topsLow: { style: MODERN, walls: ['#a8a59c'], plain: 1, roof: 'flat', deck: ['#7f8d98'], noPlant: 1 },
   topsHall: { style: LAMELLA, walls: ['#c8cbc7'], roof: 'hipped', tiles: 1, pitch: 0.25, felt: '#c9714c' },
 };
 
@@ -85,11 +89,14 @@ export const HOUSES = [
   [-2039.4, 4050, 'topsCourt'], [-2044, 3927, 'topsCourtNorth'], [-1995.2, 3973, 'topsAnnex'],
   [-2536.9, 3790.2, 'topsWhite', , '-14.5:-2.5,2.8:6.8 0.5:12.5,2.8:6.8 -11.5:0.3,-6.4:-0.6 5:15,-6.4:-0.6'],
   [-2507, 3882.1, 'topsBrick', 'I', '-6:12.5,-4.3:-0.4'], [-2481.9, 3886, 'topsBrick', 'I', '-7.5:11.4,-3.8:-0.4'],
-  [-2137.4, 3793.5, 'topsBent'], [-2147.5, 3939.7, 'topsHall', 'Hip'],
+  [-2137.4, 3793.5, 'topsBent'], [-2147.5, 3939.7, 'topsHall', 'Hip'], [-2375, 3967, 'topsDeck'], [-3067.4, 3597.8, 'topsPale'], [-2375.8, 4133.2, 'topsLow'],
   [-2514.6, 3714.1, , , '-19:-5.5,-5.2:-0.4 -4.2:19.2,-5.2:-0.4'], // the whole southern side
   [-1876.2, 3623.8, , , '-7.6:-2.3,0.7:5.2 -1.8:2.5,0.7:5.2 3.2:7.6,0.7:5.2 -7.6:-2.3,-5.2:-0.7 -1.8:2.5,-5.2:-0.7 3.2:7.6,-5.2:-0.7'],
   [-1850.6, 4004.1, , 'I[-14.1:0] U@-14.8:14.5 U@18:5'],
 ];
+
+/** The cars on the deck, for features/roof-cars.js. */
+export const CARS = [{ on: [-2375, -3967], way: [0.82, -0.57], cars: [[-2361, -3947], [-2362, -3949.5], [-2363.5, -3951.5], [-2371, -3959.5], [-2373, -3964.5], [-2378, -3972.5], [-2379, -3974.5], [-2383.5, -3980], [-2387, -3983.5], [-2391, -3990]] }];
 
 export function settle(buildings) {
   let found = 0;

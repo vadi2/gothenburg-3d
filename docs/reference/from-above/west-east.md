@@ -479,22 +479,5 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (3480, 2815) 75 x 50 m: in the game the golf club is two plain grey blocks on a lawn, joined by nothing; in the photo several wings with roofs at different heights, joined by a passage, with a paved court between them.
 - (3510, 3230) 105 x 65 m: in the game a striped football pitch with all its white lines and goals; in the photo an unmarked grass field without lines, with trodden earth at the edges.
 
-## T57: its houses and yards, more than fit in docs/found (18)
-- **(-2380, 3975)** 22 x 75 m: in the game a hall with a dark ribbed roof stands east of the tram line; in the photo an open parking deck with cars in bays.
-- **(-2352, 4027)** 55 x 55 m: in the game the square is empty light concrete slabs with a few trees; in the photo reddish paving with benches, planting, a curved wall and a play place.
-- **(-2336, 3880)** 35 x 35 m: in the game the inside of the tram loop is bright lawn; in the photo it is paved stop area right up to the tracks, with two trees and a kiosk.
-- (-3067, 3597) 8 x 12 m: in the game a pitch-black rectangle lies in the courtyard like a hole; the photo still shows the building site there.
-- (-2948, 3540) 45 x 50 m: in the game an oval of rings with grass between them and six cars; in the photo an asphalt car park with some 30 cars in a horseshoe and a small planted island.
-- (-3300, 3765) 14 x 90 m: in the game the lane between the terraces is a stone-paved strip 14 m wide from wall to wall; in the photo an asphalt lane about 3 m wide with front gardens and hedges.
-- (-3178, 3765) 22 x 22 m: in the game a small dark-roofed hut on lawn; in the photo a round paved place with a pattern and planted beds.
-- (-3125, 3850) 45 x 20 m: in the game two patches of weedy sand; in the photo a sand pit and a round red play surface with equipment.
-- (-2905, 4018) 40 x 25 m: in the game a patch of weedy sand; in the photo an orange and a bright blue round play surface with climbing frames.
-- (-2740, 3992) 14 x 12 m: in the game the notch in the school's south side is lawn; in the photo a paved court with a roof over it.
-- (-2708, 3965) 30 x 70 m: in the game lawn and a bare slab east of the school; in the photo a schoolyard with pergolas, sand pits and play equipment.
-- (-2540, 3770) 20 x 60 m: in the game a stone-paved field 20 m wide; in the photo a gravel path 3 m wide with rock and scrub on both sides.
-- (-2408, 3958) 14 x 75 m: in the game a sloping empty slab with a few cars at its north end; in the photo a parking deck with walls and about 35 marked bays.
-- (-2376, 4133) 7 x 6 m: in the game a pitch-black rectangle lies in the shade north of the long house, like a hole; in the photo there is a low roof beside the entrance.
-- (-2294, 3718) 22 x 22 m: in the game an empty grey patch; in the photo a round gravel playground with boulders and a blue play house.
+## T57: its houses and yards, more than fit in docs/found (1)
 - (-2145, 3950) 42 x 45 m: the hipped tile roof is there; in the photo it also has an open court of 8 x 9 m with a glass roof in the south-west, at (-2153, 3943), and a second ridge along the south.
-- (-2120, 4070) 16 x 90 m: in the game the car park has cars in one row only, on its west edge, and no bays; in the photo two marked rows with some 40 cars.
-- (-2108, 3790) 10 x 100 m: in the game lawn, trees and a brown lane in front of the long house; in the photo a paved forecourt up to the street with parked cars.
