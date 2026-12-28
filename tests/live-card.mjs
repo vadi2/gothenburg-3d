@@ -283,7 +283,7 @@ async function phone() {
   check('phone: a badge first, without pictures or questions', !(await page.locator('#live-card .card').isVisible()) && asked.join() === 'updates.json', asked.join(' '));
   const under = () => page.evaluate(() => {
     const b = document.querySelector('#live-card .badge').getBoundingClientRect();
-    return [...document.querySelectorAll('#touch button, #touch .stick, #touch .hint, #touch .around, #hud-card, #hud-menu, #hud-travel, body > button, #sky-ui .sun i, #sky-ui .sun b, #sky-ui .more, #histories .note, #credits-link, #contact-link')].filter((e) => {
+    return [...document.querySelectorAll('#touch button, #touch .stick, #touch .hint, #touch .around, #hud-card, #hud-menu, #hud-travel, body > button, #sky-ui .sun i, #sky-ui .sun b, #sky-ui .more, #histories .note, #credits-link, #contact-link, #ai-label')].filter((e) => {
       const r = e.getBoundingClientRect();
       return r.width && r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom;
     }).map((e) => e.id || e.className).join(' ');
