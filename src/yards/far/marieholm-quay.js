@@ -1,10 +1,10 @@
 // The quays by the halls on the river, x 1985 to 2120, z -3770 to -3435 (T74): docs/reference/marieholm.md. See ../far.js.
 // Places, sizes and colours are read off the city's aerial photo of 2025 (CC0), metres, x east and z south. How high the conveyors, their towers and the crane rails are is a guess.
+import { beam } from '../full-yards.js';
+
 const CONCRETE = '#918b81', KERB = '#857f75', TIMBER = '#6a5d4d', STEEL = '#8d9496', BELT = '#8fa9b3', RUST = '#8a6a50', SKIP = '#2a9a80';
 const DEPTH = 3; // m: how far walls and posts reach below the ground, into the water
 
-/** A block along the line from one point to the other. */
-const beam = (x0, z0, x1, z1, wide, tall, colour, lift) => [(x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0), wide, tall, (Math.atan2(z0 - z1, x1 - x0) * 180) / Math.PI, colour, lift];
 /** Points every `step` m along that line. */
 const along = (x0, z0, x1, z1, step) => { const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / step); return Array.from({ length: n + 1 }, (_, i) => [x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n]); };
 

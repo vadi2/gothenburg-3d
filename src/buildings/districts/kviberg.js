@@ -52,7 +52,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kviberg', [
   [4206.4, -2556.4, flat('#d5d8d4', '#9aa3a5')],
   [4122.6, -2691.1, ridged('#a39c8e', '#7f868a', { pitch: 0.12 })], [4217.1, -2689.2, hip('#a9aca6', '#59646c', { pitch: 0.3, wings: 1 })],
   [4235.4, -2651.8, ridged('#5a6166', '#454e55', { pitch: 0.06 })], [4248.1, -2610.8, ridged('#7a868d', '#556069', { pitch: 0.1 })], [4263.9, -2580.2, ridged('#7d8a92', '#56626b', { pitch: 0.2 })],
-  [4314.4, -2692, ridged('#a5aaa8', '#66727a', { pitch: 0.1 })], [4319.6, -2615.8, hip('#cfd3d0', '#8b98a1', { pitch: 0.14, steep: 1 })], [4389.1, -2649.4, hip('#b5b9b5', '#69757c', { pitch: 0.1, steep: 1 })],
+  [4314.4, -2692, ridged('#a5aaa8', '#66727a', { pitch: 0.1 })], [4319.6, -2615.8, hip('#cfd3d0', '#8b98a1', { pitch: 0.14, steep: 1, works: [{ at: [4304.5, -2618.6, 4327.7, -2626.8, 4331.3, -2615.6, 4307.6, -2607.3], skin: 'glass', walls: 2.8, rise: 2.4, hip: 0.18 }] })], [4389.1, -2649.4, hip('#b5b9b5', '#69757c', { pitch: 0.1, steep: 1 })],
   [4391.3, -2695.3, ridged('#c9cdca', '#dfe4e2', { pitch: 0.14 })], [4390.4, -2684.9, flat('#c9cdca', '#5b7a8c')], [4433.1, -2730.4, ridged('#7e96a3', '#71828e', { pitch: 0.08 })], [4423.3, -2717.8, flat('#a5aaa8', '#a8b0b0')], [4427.9, -2707.8, flat('#7d8589', '#56626b')],
   [4465.6, -2584.7, flat('#8d979c', '#56626b')], [4465.2, -2754.5, flat('#5a86a6', '#5f8fb0')], [4440.3, -2750.2, flat('#a39c8e', '#b5ad97')],
   [4411.9, -2751.4, flat('#a9adab', '#98a0a0', { footing: 1 })], // on a slope: no door high above the ground
@@ -73,7 +73,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kviberg', [
   // The barracks, and what was added for sport and school
   ...all(barracks({ roof: 'gabled', pitch: 0.6 }), [[3785.4, -3295.1], [3907.5, -3301.2]]),
   ...all({ ...barracks({ pitch: 0.8 }), sheet: undefined, felt: '#b4674b' }, [[3981.2, -3140.6]]), [3989.4, -3102.1, { style: WOOD, walls: ['#9c4b3c'], roof: 'gabled', tiles: 1, felt: '#b4674b', pitch: 0.6 }], [3975.8, -3090.4, { style: WOOD, walls: ['#9c4b3c'], roof: 'gabled', tiles: 1, sheet: '#5a5f60', pitch: 0.35 }],
-  [4000.7, -3273.7, flat('#8d8f88', '#6b6144')], [4054.6, -3132.8, { style: MODERN, walls: ['#b98a5a'], roof: 'flat', felt: '#69757c', noPlant: 1 }], [4214.6, -3144.7, { style: MODERN, walls: ['#d5d6d2'], roof: 'flat', felt: '#b9c2c8', noPlant: 1 }],
+  [4000.7, -3273.7, flat('#8d8f88', '#6b6144', { works: [{ at: [3982.7, -3270.3, 3979.7, -3307.3, 4015.9, -3310.4, 4017.9, -3272.4], skin: 'panel', walls: 0.25, rows: 4, fill: 0.96 }] })], [4054.6, -3132.8, { style: MODERN, walls: ['#b98a5a'], roof: 'flat', felt: '#69757c', noPlant: 1 }], [4214.6, -3144.7, { style: MODERN, walls: ['#d5d6d2'], roof: 'flat', felt: '#b9c2c8', noPlant: 1 }],
   [4334.6, -3184.8, { style: MODERN, walls: ['#8f5c4a'], brick: 1, roof: 'flat', felt: '#59656d', noPlant: 1 }], [4341.4, -3253.6, flat('#8f5c4a', '#515a66')],
   // The landeri at Kvibergsnäs, of about 1800: boards under old tiles, the main house towards the river with its two wings before it, and its store
   [4416.8, -2830.3, { ...villa('#e6dcb8', '#b5583f', 'hipped'), pitch: 0.55 }, 72, 1], [4425.7, -2835.4, flat('#e6dcb8', '#a8654a', { style: WOOD })], [4398.8, -2850.2, villa('#e6dcb8', '#a8654a')], [4420.9, -2855.8, villa('#e6dcb8', '#8b5a45')], [4441.4, -2846.9, villa('#9c4b3c', '#a8683f')],
@@ -99,7 +99,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kviberg', [
     { at: [3975, -3527.2, 3996.5, -3525.4, 3988.6, -3436, 3967.5, -3437.8], skin: 'steel', walls: 1.6 }, { at: [3942.8, -3529, 3974.6, -3526.3, 3972.4, -3499.6, 3941.2, -3502.2], skin: 'steel', walls: 0.9 },
     { at: [3950, -3519.6, 3977, -3517.4, 3976.2, -3508.8, 3949.2, -3511], skin: 'pale', walls: 1.3, rows: 2, fill: 0.4 }] }), 125, 1],
   [4049, -3475.7, plant('#5d6163', '#7f7e7d', { style: MODERN, blind: undefined, cap: '#6a6d6e', works: [
-    { at: [3996.4, -3525, 4108.8, -3515.4, 4105.4, -3470, 3993, -3479.6], skin: 'steel', rise: 2.2, ridge: 1 }, { at: [3993, -3479.6, 4105.4, -3470, 4101.8, -3426.6, 3989.6, -3436], skin: 'steel', rise: 2.2, ridge: 0 },
+    { at: [3996.4, -3525, 4108.8, -3515.4, 4105.4, -3470, 3993, -3479.6], skin: 'brown', rise: 2.2, ridge: 1 }, { at: [3993, -3479.6, 4105.4, -3470, 4101.8, -3426.6, 3989.6, -3436], skin: 'brown', rise: 2.2, ridge: 0 },
     { at: [3995, -3471.5, 4100.9, -3462.2, 4099.7, -3447.6, 3993.6, -3456.8], skin: 'panel', walls: 1.25, rise: 0.75, ridge: 0 }] })],
   [4141.9, -3470.7, plant('#a9b6b8', '#aebabb', { style: MODERN, blind: undefined, works: [
     { at: [4109.8, -3498.4, 4180, -3492.4, 4175.9, -3445, 4105.8, -3448.6], skin: ['slate', 'sheet'], walls: 0.3, rise: 1.9, ridge: 0.14, rows: 2 },

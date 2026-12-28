@@ -47,7 +47,7 @@ SEEN = {
         (-4998, 4369), (-1488, -3943), (4530, -3324)],
     "tennis asphalt": [
         (3968, -2429), (-6060, 3204), (-3655, -3209), (1106, -4953), (1097, -4918),
-        (-4153, 479), (527, -5042), (3582, -5016), (4846, -3651)],
+        (527, -5042), (3582, -5016), (4846, -3651)],
     "basketball asphalt": [
         (2759, 6443), (4001, -3714), (-6106, 5264), (-3911, -2856), (-392, 5859), (-4551, -1146), (-4229, -988), (6142, -1211), (-4407, -2054), (692, -4992),
         (1464, 5978)],
@@ -77,7 +77,8 @@ HAND = [(-887, -2687, 53, 32.5, 89.4, "football", "grass"), (-4411.5, -3086.6, 1
         (-6541, 4313, 58, 34, 175, "", "grass"), (-6500, 4291, 9.2, 6, 0, "football", "grass", 1.3),
         # Southern Önnered: a pitch of green turf and one of red gravel by the school, and a tennis court with its pale border.
         (-5868.2, 6082.2, 14.9, 13, 159.8, "football", "brightturf"), (-5876.5, 6106.5, 14.6, 12.6, 160, "football", "redgravel"),
-        (-5095.9, 6100.8, 17.6, 9.2, 174.3, "", "mint"), (-5095.9, 6100.8, 12.2, 5.8, 174.3, "tennis", "courtgreen", 1.3)]
+        (-5095.9, 6100.8, 17.6, 9.2, 174.3, "", "mint"), (-5095.9, 6100.8, 12.2, 5.8, 174.3, "tennis", "courtgreen", 1.3),
+        (-4153, 479, 12, 5.6, 78.44, "tennis", "bluecourt")]  # only the court is blue: the green round it is in src/yards/biskopsgarden-schools.js
 SAME = 30    # m: what else lies so near to one of those is the same pitch
 
 
