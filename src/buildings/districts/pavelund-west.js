@@ -21,7 +21,7 @@ export const LOOKS = {
   }), pavWestSchoolFlat: flat(), pavWestSchoolWhite: flat({ walls: ['#d9dcdc'] }), pavWestTiles: home({ roof: 'gabled', pitch: 0.3, tiles: 1 }),
   pavWestHall: flat({ style: INDUSTRY, walls: ['#b6b8b6'] }), pavWestHallHip: home({ style: INDUSTRY, roof: 'hipped', pitch: 0.25, walls: ['#c4c5c2'] }),
   pavWestHallEast: flat({ style: INDUSTRY, walls: ['#8f9698'], solar: { at: [[-5041.6, 4349, -5020, 4328.8, 19]] } }), pavWestHallMid: flat({ style: INDUSTRY, walls: ['#8a5a4a'], solar: { at: [[-5061.2, 4365.7, -5046.3, 4353.3, 16]] } }),
-  pavWestShop: flat({ style: MODERN, walls: ['#d5d8d6'], solar: { at: [[-5632.2, 4281.8, -5632.2, 4291.3, 3.6], [-5628.7, 4282.7, -5616.8, 4280.6, 4.2]] } }),
+  pavWestShop: flat({ style: MODERN, walls: ['#d5d8d6'], solar: { at: [[-5631.2, 4282.9, -5629.1, 4292.1, 3.6], [-5628.7, 4282.7, -5616.8, 4280.6, 4.2]] } }),
 };
 
 const HOUSES = [ // x, z, look

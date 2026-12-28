@@ -23,7 +23,7 @@ export const LOOKS = {
   onneredFlat: flat(), onneredDormers: ridge(0.85, { tiles: 1, steep: 1, boxes: { every: 8, sill: 0.7 } }), onneredCourts: ridge(0.35), onneredHigh: ridge(0.3),
   onneredBlock: flat({ plain: 0 }), onneredBlockRidge: ridge(0.4, { plain: 0, tiles: 1 }), onneredTiles: ridge(0.35, { tiles: 1 }), onneredManor: home({ roof: 'hipped', pitch: 0.5 }),
   onneredSchool: ridge(0.3), onneredSchoolFlat: flat({ walls: ['#d5cfc2'] }),
-  onneredSolarHigh: panels([-5729, 5819.6, -5729, 5841.6, 8.8], [-5730.2, 5841.6, -5730.2, 5845.7, 6.9]), onneredSolarEast: panels([-5713.8, 5822.4, -5713.8, 5831.2, 3.2], [-5718.4, 5822.4, -5718.4, 5838, 3.2], [-5717.6, 5838.5, -5717.6, 5848.4, 3]),
+  onneredSolarHigh: panels([-5729, 5819.6, -5729, 5841.6, 8.8], [-5730.2, 5841.6, -5730.2, 5845.7, 6.9]), onneredSolarEast: panels([-5713.8, 5822.4, -5713.8, 5831.2, 3.2], [-5718.4, 5822.4, -5718.4, 5838, 3.2], [-5718.4, 5838.5, -5718.4, 5848.4, 3]),
   onneredSolarWest: panels([-5744.4, 5823.2, -5744.4, 5828.4, 3.2], [-5738.4, 5823.2, -5738.4, 5828.4, 1.7], [-5742, 5828.4, -5742, 5833.7, 8.3]), onneredSolarSouth: panels([-5731.2, 5852.4, -5731.2, 5860.8, 13.4]),
   onneredHall: flat({ style: INDUSTRY, walls: ['#c4c5c2'] }), onneredHeat: flat({ style: INDUSTRY, walls: ['#b5613f'] }),
   // A deck of cars, level with the lane in the west and dug in there; low walls between the bays, as on the photo. The cars: DECKS in yards/far/hagen-to-the-sea.js.

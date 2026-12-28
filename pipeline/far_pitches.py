@@ -73,7 +73,7 @@ HAND = [(-887, -2687, 53, 32.5, 89.4, "football", "grass"), (-4411.5, -3086.6, 1
         (-4487.3, -2148.4, 6.3, 3.85, 82, "football", "turf"),
         # Northern Önnered: a tennis court with its red border, one pitch of turf and one of asphalt side by side, and a field with a small pitch mown in it.
         (-5830.5, 4824.9, 16.8, 8.6, 110.88, "", "faded"), (-5830.7, 4824.5, 12.2, 5.8, 110.88, "tennis", "courtgreen", 1.3),
-        (-5330.4, 4802.3, 16.6, 8.1, 142, "football", "brightturf"), (-5319.2, 4789.2, 18, 9.2, 142, "multi", "asphalt"),
+        (-5330.4, 4802.3, 16.6, 8, 142, "football", "brightturf"), (-5319.2, 4789.2, 18, 9.2, 142, "multi", "asphalt"),
         (-6541, 4313, 58, 34, 175, "", "grass"), (-6500, 4291, 9.2, 6, 0, "football", "grass", 1.3),
         # Southern Önnered: a pitch of green turf and one of red gravel by the school, and a tennis court with its pale border.
         (-5868.2, 6082.2, 14.9, 13, 159.8, "football", "brightturf"), (-5876.5, 6106.5, 14.6, 12.6, 160, "football", "redgravel"),
