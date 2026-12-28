@@ -30,7 +30,7 @@ import { PARAPET } from '../buildings/roofs.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HILLS_COURTS, HILLS_PLAY } from '../yards/brunnsbo-hills.js';
 import { ROW_WALLS } from '../yards/brunnsbo-rows.js';
-import { boardLook, grain } from '../core/board-look.js';
+import { PAINTED, boardLook, grain } from '../core/board-look.js';
 import { model } from './street-models.js';
 import { BAYS } from '../yards/hospital-ways.js';
 import { UTBY_ROWS } from '../yards/utby-yards.js';
@@ -49,7 +49,7 @@ const SIDE = 5;                  // m: no triangle has a longer side, so that th
 const PARKED = 0.08;             // m: what parked.js adds to the height of every car
 const SUNK = 0.5;                // m: how deep the blocks go into the ground, which slopes
 const STEP = 0.5;                // m: what a bike does not get over
-const THIN = 0.3;                // m: a post, which does not stop the camera
+const THIN = 0.3;                // m: a post or a bench's leg, up to twice as wide, which does not stop the camera
 const PIECES = 3, FLAT = 0.02;   // of a line of 5 m, where the ground bends by more than FLAT m: in one piece its middle sinks into the asphalt on a crest
 const CLEAR = 2.5;               // m beside a yard without a tree
 const YARDS = [...EAST_YARDS, ...SOUTH_YARDS, ...KORTEDALA_YARDS, ...ROW_LANES], PAVED = [...KORTEDALA_PAVED, ...ROW_TERRACES], COURTS = [...EAST_COURTS, ...SOUTH_COURTS], PLAY = [...EAST_PLAY, ...FLATS_PLAY, ...HILL_PLAY, ...SCHOOL_PLAY, ...TYNNERED_PLAY], GRAVEL = [...BARRACKS_GRAVEL, ...KORTEDALA_GRAVEL, ...HILL_GRAVEL];
@@ -311,23 +311,30 @@ function isContainer(long, wide, tall, colour) {
   const short = Math.min(long, wide), other = Math.max(long, wide);
   return short > 2.35 && short < 2.9 && other > 5 && other < 14 && tall > 2.3 && tall < 3.1 && !HUTS.has(colour);
 }
+const FENCES = new Set(['#8a4334', '#7c6d5d', '#a09584']), PLANK = 0.15, CAP = [0.04, 0.03]; // garden fences: their colours, m a board; how high the board on top is, and how far it stands out at each side
+/** Is a block a fence of boards between gardens? */
+export const isFence = (long, wide, tall, colour) => FENCES.has(colour) && Math.min(long, wide) < 0.13 && tall > 1;
 const WOOD = '#b08a5e', STEEL = '#777b7d', SADDLE = 0.35; // m: how far a tank lies above the ground
 const STONE_GREY = 3.3; // the model's stones are this much darker than white: with it they get the colour that is given
 const PACK = [1.15, 1.1]; // m: about as wide and as high as one pack of planks
 const INSIDE = { side: 0.036, end: 0.023, top: 0.07 }; // how much smaller the plain box is than the model of a container round it, at each side and end as a part of its width and length: behind the ribs and the slit between the doors, which stretch with it; m at the top
 
 /** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. Near the rider terrain-yards.js draws its container, with ribs and doors, round each box of that size on the ground, its packs of planks and its pallets of stones: ctx.farContainers. */
-function standing(ctx, material) {
+export function standing(ctx, material) {
   const { THREE } = ctx, high = ctx.terrain.drawnAt, posts = [], containers = [];
   /** Nobody rides through what stands there. */
   const solid = (x, z, long, wide, a) => { const c = Math.cos(a), s = Math.sin(a); ctx.addCollider(Float64Array.from([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c + v * s, z - u * s + v * c]; })), 'landmark'); };
-  const parts = [...EAST_BLOCKS, ...SOUTH_BLOCKS, ...WALLS, ...WORKS_THINGS, ...ROW_WALLS, ...GROUND_THINGS].map(([x, z, long, wide, tall, turn, colour, lift]) => {
+  const parts = [...EAST_BLOCKS, ...SOUTH_BLOCKS, ...WALLS, ...WORKS_THINGS, ...ROW_WALLS, ...GROUND_THINGS].flatMap(([x, z, long, wide, tall, turn, colour, lift]) => {
     const foot = lift ?? -SUNK, top = (lift ?? 0) + tall, a = (turn * Math.PI) / 180, y = high(x, z) + LIFT;
-    if (lift === undefined && long < THIN) posts.push({ x, z });
+    if (lift === undefined && long < THIN && wide < 2 * THIN) posts.push({ x, z });
     else if (lift === undefined && tall > STEP) solid(x, z, long, wide, a);
     const boxed = lift === undefined && isContainer(long, wide, tall, colour), slim = (side) => (!boxed ? 0 : side * (side === Math.min(long, wide) ? INSIDE.side : INSIDE.end)), low = boxed ? INSIDE.top : 0;
     if (boxed) containers.push({ x, z, y, rot: wide > long ? a : a + Math.PI / 2, wide: Math.min(long, wide), long: Math.max(long, wide), tall, colour }); // the model lies along z
-    return [new THREE.BoxGeometry(long - 2 * slim(long), top - foot - low, wide - 2 * slim(wide)).rotateY(a).translate(x, y + (foot + top - low) / 2, z), colour];
+    const box = new THREE.BoxGeometry(long - 2 * slim(long), top - foot - low, wide - 2 * slim(wide)).rotateY(a).translate(x, y + (foot + top - low) / 2, z);
+    if (lift !== undefined || !isFence(long, wide, tall, colour)) return [[box, colour]];
+    const [thick, out] = CAP, cap = new THREE.BoxGeometry(...(long > wide ? [long, thick, wide + 2 * out] : [long + 2 * out, thick, wide])).rotateY(a).translate(x, y + top + thick / 2, z);
+    box.userData.upright = PLANK;
+    return [box, cap].map((shape) => [shape, colour, PAINTED]);
   });
   for (const one of far('HEAPS')) {
     if (one[7] === undefined) ctx.addCollider(heapRing(one), 'landmark');
@@ -365,7 +372,7 @@ function standing(ctx, material) {
   const things = PLAY.map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: high(x, z) + COURT, rot, luck, paint }));
   ctx.posts?.push({ kind: 'post', items: posts, parts: () => [[0, 0, 0, 0, THIN / 2]] });
   ctx.posts?.push({ kind: 'play', items: things, parts: ({ sort }) => SORTS[sort].bars });
-  const pieces = [grain(THREE, model(THREE, parts), parts, () => 0), ...things.map((t) => build(THREE, t.sort, t.paint, t.luck).rotateY(t.rot).translate(t.x, t.y, t.z))];
+  const pieces = [grain(THREE, model(THREE, parts), parts, (_, n) => parts[n][2] ?? 0), ...things.map((t) => build(THREE, t.sort, t.paint, t.luck).rotateY(t.rot).translate(t.x, t.y, t.z))];
   const mesh = new THREE.Mesh(mergeGeometries(pieces), material);
   mesh.name = 'far-yards-things';
   mesh.castShadow = mesh.receiveShadow = true;
