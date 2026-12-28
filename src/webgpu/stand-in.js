@@ -12,27 +12,40 @@ import { t } from '../core/i18n.js';
 /** game(): the features' ctx, for the hour, the weather and the street lamps. Resolves with the renderer, or null if this browser cannot do it: then three.js draws, and the visitor is told once. */
 export async function createStandIn(THREE, canvas, game) {
   // How often the card has given up while this tab was open: each time the city comes back drawn more simply.
-  const LOST = 'gothenburg3d.lost', lost = Number(attempt(() => sessionStorage.getItem(LOST))), asked = new URLSearchParams(location.search), level = levelFor(readQuality(), lost, asked.get('level'));
-  if (!level) { tell(t('The city is drawn in the usual way.')); return null; }
+  const LOST = 'gothenburg3d.lost', WHY = 'gothenburg3d.why', GIVEN_UP = 2, lost = Number(attempt(() => sessionStorage.getItem(LOST))), asked = new URLSearchParams(location.search), level = levelFor(readQuality(), lost, asked.get('level'));
+  if (!level) {
+    const why = attempt(() => sessionStorage.getItem(WHY));
+    tell(`${why ? `${t('The new way of drawing did not start.')} ` : ''}${t('The city is drawn in the usual way.')}${why ? ` (${why})` : ''}`);
+    return null;
+  }
   let opened;
   try { opened = await openDevice(); } catch (err) { tell(`${err.message} ${t('The city is drawn in the usual way.')}`); return null; }
-  const failed = (err) => { console.error('[webgpu]', err); tell(`${t('The new way of drawing did not start.')} ${t('The city is drawn in the usual way.')}`); opened.device.destroy(); return null; };
-  const { device } = opened, assembler = createAssembler(THREE, canvas), { renderer } = assembler;
-  const format = navigator.gpu.getPreferredCanvasFormat();
-  const textures = createTextures(device, opened.features), measure = asked.has('bench');
+  const failed = (err) => { console.error('[webgpu]', err); tell(`${t('The new way of drawing did not start.')} ${t('The city is drawn in the usual way.')} (${err.message})`); opened.device.destroy(); return null; };
+  const { device } = opened, measure = asked.has('bench');
   const number = (name) => (measure && Math.max(0, Math.round(+asked.get(name)))) || undefined; // of the speed test
-  let ours;
-  try { ours = await createRenderer(opened, { THREE, assembler, textures, format, level, timed: measure, steps: number('steps'), room: number('room'), counted: measure && asked.has('count') }); } catch (err) { return failed(err); }
-  const pace = createPace(level), context = canvas.getContext('webgpu'); // now, and not before: a canvas that has given one kind of context gives no other
+  let ours, assembler, textures, format;
+  try {
+    assembler = createAssembler(THREE, canvas); textures = createTextures(device, opened.features); format = navigator.gpu.getPreferredCanvasFormat();
+    ours = await createRenderer(opened, { THREE, assembler, textures, format, level, timed: measure, steps: number('steps'), room: number('room'), counted: measure && asked.has('count') });
+  } catch (err) { return failed(err); }
+  const { renderer } = assembler, pace = createPace(level), context = canvas.getContext('webgpu'); // now, and not before: a canvas that has given one kind of context gives no other
   if (!context) return failed(new Error('the canvas gives no context'));
-  context.configure({ device, format, alphaMode: 'opaque' });
-  let over = false;
+  let over = false, leaving = false;
+  /** Loads the page again, where it was; times: how often the card counts as lost from now on. False without storage, as nobody would know it then. */
+  const again = (times, why = '') => {
+    over = true;
+    leaving = !!attempt(() => { sessionStorage.setItem(WHY, why); sessionStorage.setItem(LOST, times); return true; });
+    if (leaving) { attempt(() => remember(game(), window.__game.ready)); location.reload(); }
+    return leaving;
+  };
   const giveUp = (why) => {
     if (over) return;
-    over = true;
     console.error('[webgpu] the graphics card was lost:', why);
-    if (attempt(() => sessionStorage.setItem(LOST, lost + 1) ?? true)) { attempt(() => remember(game(), window.__game.ready)); location.reload(); } else tell(t('The graphics card stopped answering. Load the page again to go on.'));
+    if (!again(lost + 1)) tell(t('The graphics card stopped answering. Load the page again to go on.'));
   };
+  /** The city did not come about with this renderer: three.js tries it next. True: the page is on its way there. The canvas is spent, so it has to load again. */
+  const usualWay = (err) => { console.error('[webgpu]', err); return leaving || again(GIVEN_UP, String(err?.message ?? err).split('\n')[0].slice(0, 200)); };
+  try { context.configure({ device, format, alphaMode: 'opaque' }); } catch (err) { if (usualWay(err)) await new Promise(() => {}); throw err; }
   device.lost.then((why) => { if (why.reason !== 'destroyed') giveUp(why.message); });
   const told = new Set();
   device.onuncapturederror = ({ error }) => { const text = error.message.split('\n')[0]; if (!told.has(text) && told.size < 20) { told.add(text); console.error('[webgpu]', error.message); } };
@@ -65,7 +78,7 @@ export async function createStandIn(THREE, canvas, game) {
   const list = (m) => (Array.isArray(m) ? m : [m]);
   const setRatio = renderer.setPixelRatio;
   Object.assign(renderer, {
-    ours, opened, pace,
+    ours, opened, pace, usualWay,
     /** This renderer shows fog and snow: the time panel offers them (features/sky-controls.js). */
     weathers: true,
     /** The card has enough to do: this turn of the page is better left out as a whole (main.js). */
