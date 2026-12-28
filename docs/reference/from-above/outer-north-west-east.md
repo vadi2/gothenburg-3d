@@ -635,7 +635,7 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-3240, -3245) 45 x 140 m: in the game a carpet of pale cracked stone between the villas north of the roundabout; in the photo wood and a brown scrub plot.
 - (-2724, -2872) 18 x 12 m: in the game a pale grey sheet-metal roof; in the photo a red tiled hipped roof with solar panels on its south side.
 
-## T74: its houses and yards, more than fit in docs/found (38)
+## T74: its houses and yards, more than fit in docs/found (36)
 - **(2015, -4990)** 30 x 110 m: in the game the quay is pale scrub with grass; in the photo an asphalt quay with parking bays and a straight edge.
 - **(1896, -4460)** 60 x 90 m: in the game four separate square blocks with two thin strips between them; in the photo two long blocks of 25 x 85 m, whose middle parts are missing in the game.
 - **(1996, -4700)** 6 x 290 m: in the game a straight strip of pale scrub and grass runs north to south (z -4845 to -4555) right through yards and under houses; in the photo asphalt and roofs.
