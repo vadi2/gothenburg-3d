@@ -16,7 +16,7 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
 
 /** Generator: pauses now and then. free, crowded: what placeRows (place.js) knows; `gardens`: the lists of placeGardens, which get the sheds. */
 export function* placeRowGardens(ctx, { crowded, free }, gardens) {
-  for (const [sort, x, z, n, rot] of BEDS) for (let i = 0; i < n; i++) gardens[sort].push({ x: x + Math.cos(rot) * (i - (n - 1) / 2) * 3.05, z: z - Math.sin(rot) * (i - (n - 1) / 2) * 3.05, rot, luck: hash(x + i, z, 5) });
+  for (const [sort, x, z, n, rot] of BEDS) for (let i = 0; i < n; i++) (gardens[sort] ??= []).push({ x: x + Math.cos(rot) * (i - (n - 1) / 2) * 3.05, z: z - Math.sin(rot) * (i - (n - 1) / 2) * 3.05, rot, luck: hash(x + i, z, 5) });
   const houses = [];
   for (const b of ctx.buildings.data) {
     const r = b.r[0], x = r[0] / 10, z = -r[1] / 10;

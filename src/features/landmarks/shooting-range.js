@@ -13,7 +13,7 @@ const HIGH = 2.2, EVERY = 14; // m over the ground; cross-pieces
 const WALLS = [local([[-1401, 3982.7], [-1378.9, 3975.4]]), local([[-1397.6, 3993.5], [-1369, 3984.6]])], WALL = 2.3;
 const STORE = local([[-1416.4, 4012.1], [-1424.1, 4014.2], [-1427.8, 4001.2], [-1420.1, 3999]]), EAVE = 2.8, RISE = 0.9; // its narrow sides first
 // What catches the bullets: two dark slopes at the eastern end, [the low edge, the high edge], both from the north. How high they are is a guess
-const CATCHERS = [[[-1368.5, 3917], [-1361, 3949.5], [-1365, 3915.7], [-1355.6, 3949.5]], [[-1375, 3958], [-1366.6, 3983], [-1368.6, 3957], [-1362.8, 3982]]].map(local), SLOPE = paint('#46505a', 'roofing'), EDGE = paint('#a9a08c', 'wood'), LOW = 0.5, TALL = 3.2;
+const CATCHERS = [[[-1368.5, 3917], [-1361, 3949.5], [-1365, 3915.7], [-1355.6, 3949.5]], [[-1375, 3958], [-1366.6, 3983], [-1368.6, 3957], [-1362.8, 3982]]].map(local), SLOPE = paint('#4b5357', 'roofing'), EDGE = paint('#a9a08c', 'wood'), LOW = 0.5, TALL = 3.2;
 const post = (k, i) => LINES[k].map((v, c) => v + (ALONG[c] * i) / EVERY);
 
 export default [{ name: 'The old range in Änggården', at: [-1422, 4007], origin: FROM, heading: 0, door: [-22, 42], solids: [...WALLS, ...CATCHERS.map(([, , c, d]) => [c, d])].map(([a, b]) => strip(a, b, 0.12)),

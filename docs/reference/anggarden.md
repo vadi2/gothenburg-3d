@@ -159,8 +159,8 @@ The café in the middle of the Botanical Garden (-659,2928), `src/features/landm
 
 ## Seen from straight above (photo of 2025, T61)
 
-- **Roofs:** nine flat houses round -985,3225 and the four of the old range have felt, nearly black (`anggarden-felt.js`); the slab at -1300,3090 dark grey felt with pipes and chimneys about every 17 m. Walls of the range's houses are a guess.
+- **Roofs:** nine flat houses round -985,3225 have felt, nearly black, the long house of the old range and its wing slate blue-grey, the two small ones north of it grey sheet (`anggarden-felt.js`); the slab at -1300,3090 dark grey felt with pipes in groups every 24 m, a few smaller ones between them. Walls of the range's houses are a guess.
 - **The hospital's car park by the wood,** -330,2928: four rows, asphalt up to the trees (`asphalt_yards.py`, `anggarden_bays.py`); nearly every place was taken.
-- **The old range:** a second field of dry grass, a bank of earth, and at the eastern end two dark slopes, 5 by 33 m and 6 by 26 m. That they rise to the east, to about 3 m, is a guess.
-- **Playground,** -1051,2908: sand, a tower with a slide to the south-west, a frame to climb, swings (`anggarden-play.js`). Which sort the last ones are is a guess.
+- **The old range:** a second field of trodden, bare ground, a bank of earth, and at the eastern end two dark slopes, 5 by 33 m and 6 by 26 m. That they rise to the east, to about 3 m, is a guess.
+- **Playground,** -1051,2908: trodden earth, a tower with a slide to the south-west, a frame to climb, swings (`anggarden-play.js`). Which sort the last ones are is a guess.
 - **Kitchen garden,** -1190,3385: beds in rows, blue frames under glass, a fence, a store (`far/anggarden-things.js`, `anggarden.js`). What grows there is invented.

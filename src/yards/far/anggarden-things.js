@@ -1,8 +1,11 @@
 // What stands in two corners of Änggården (T61): the frames and the fence of the kitchen garden at (-1190, 3385), and the bank of earth between the two fields of the old range at (-1370, 3952).
 // Traced on the city's aerial photo of 2025 (CC0); how high things are is a guess. What grows in the garden is in anggarden.js, its ground in anggarden-yards.js. Format as in ../far.js.
 const TURN = 4, BOARDS = '#7b6a55', FRAME = '#4c6780', PANES = '#7f97a6', RAIL = '#6f6353';
-/** A frame of boards under old windows. */
-const frame = (x, z, long, wide) => [[x, z, long, wide, 0.38, TURN, BOARDS], [x, z, long - 0.12, wide - 0.12, 0.42, TURN, PANES], ...Array.from({ length: Math.round(long / 1.1) + 1 }, (_, i) => [x + (i / Math.round(long / 1.1) - 0.5) * (long - 0.1), z - (i / Math.round(long / 1.1) - 0.5) * (long - 0.1) * Math.tan((TURN * Math.PI) / 180), 0.06, wide, 0.45, TURN, FRAME])];
+/** Boards under old windows: lights of about 1.1 m side by side, each by itself, so that the row follows the ground. */
+const frame = (x, z, long, wide) => {
+  const n = Math.round(long / 1.1), each = long / n, tilt = Math.tan((TURN * Math.PI) / 180);
+  return Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * each).flatMap((on) => [[each, wide, 0.36, BOARDS], [each - 0.04, wide - 0.04, 0.4, FRAME], [each - 0.16, wide - 0.16, 0.42, PANES]].map(([l, w, tall, colour]) => [x + on, z - on * tilt, l, w, tall, TURN, colour]));
+};
 /** A low fence: posts and two rails. */
 const fence = ([x0, z0], [x1, z1]) => {
   const long = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(long / 2.4), turn = (Math.atan2(z0 - z1, x1 - x0) * 180) / Math.PI, at = (i) => [x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n];
@@ -13,6 +16,6 @@ const ROUND = [[-1193.2, 3379.5], [-1178.2, 3377.6], [-1177.2, 3384.5], [-1177.6
 export const BLOCKS = [
   ...[3387.3, 3389.1, 3390.9].flatMap((z) => frame(-1198.7, z, 3.4, 1.4)), ...frame(-1190.4, 3380.9, 5.4, 0.9),
   ...ROUND.slice(1).flatMap((p, i) => fence(ROUND[i], p)),
-  [-1193.4, 3377.4, 1.3, 2.6, 1.6, 4, '#b9b3ba'], [-1189.4, 3378.3, 1.5, 0.7, 0.8, 2, '#3b3f3a'], [-1191.6, 3377.4, 0.6, 2.6, 0.5, 8, '#a58562'], // a store for tools, a box and planks before it
+  [-1193.4, 3377.4, 1.3, 2.6, 1.6, 4, '#aba69f'], [-1189.4, 3378.3, 1.5, 0.7, 0.8, 2, '#3b3f3a'], [-1191.6, 3377.4, 0.6, 2.6, 0.5, 8, '#a58562'], // a store for tools, a box and planks before it
 ];
-export const HEAPS = [[-1369.5, 3951.6, 21, 4.2, 1.8, 13, '#6f6450']];
+export const HEAPS = [[-1368.8, 3951.7, 18, 4, 1.7, 13, '#5d5743']];
