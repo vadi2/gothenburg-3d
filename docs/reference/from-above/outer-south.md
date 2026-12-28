@@ -288,13 +288,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-3150, 6695) 90 x 20 m: in the game rubble, lawn and a dead-end stub south of the shop; in the photo the delivery yard of asphalt with containers.
 - (-3014, 6643) 22 x 14 m: in the game a strip of rubble in the lawn; in the photo a petrol station canopy with an asphalt yard, kiosks beside it.
 
-## T59: its houses and yards, more than fit in docs/found (5)
-- (2800, 4632) 15 x 55 m: in the game a white roof; in the photo dark grey; the shed at (2768,4615) is pale in the game and dark grey too.
-- (2850, 4910) 120 x 110 m: in the game the yards round the industrial halls are rubble, grass and slabs of cracked concrete with blurred drives; on OpenStreetMap paved drives 4 m wide round the halls in a commercial area.
-- (2880, 5024) 80 x 20 m: in the game two half-circles of asphalt 35 m wide lie in the lawn, cut off straight at z 5023: (2880,5030) twice, at (2859,5030) and (2906,5030); on OpenStreetMap one lawn and a planted area.
-- (2820, 5730) 40 x 38 m: in the game the courtyard of this building is roofed over with one unbroken dark roof; on OpenStreetMap it is an open courtyard.
-- (2167, 6072) 45 x 95 m: in the game the yard between the flats is rubble with loose islands of paving; no photo here in any year, the fault shows in the game itself.
-
 ## T60: its houses and yards, more than fit in docs/found (15)
 - **(-2757, 5295)** 85 x 60 m: in the game the long white building stands on a lawn; in the photo asphalt all round it, with parked cars, up to the car park beside it.
 - **(-2229, 4890)** 40 x 70 m: in the game ragged brown patches of asphalt with small trees standing in them; in the photo a play and exercise square of pale paving, a winding path and a clean lawn.
