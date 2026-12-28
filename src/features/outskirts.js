@@ -82,7 +82,7 @@ const TREES = {                        // spacing of trees in the woods, m, up t
 const HOUSES_END = 4500;               // m
 const TANK = 3;                         // the kind of a storage tank
 const LOW = 45;                        // m above the ground: from there most trees hide behind others
-const WOOD = 1, WATER = 4;                        // as in KINDS of the pipeline
+const WOOD = 1, MEADOW = 2, YARD = 3, WATER = 4;  // as in KINDS of the pipeline
 const FULL = 1.3; // the crowns of a wood reach into each other: seen from above, 83 to 92 % of it is crown, half of it 13 m high or more (heights from space, as in pipeline/outer_woods.py)
 const EVERGREENS = [null, 0.1, 0.35, 0.75]; // share of them in a wood, by bits 6-7 of the ground: see MIX in pipeline/outer_woods.py. The first: not known
 // Colour of the ground, and how much of the terrain's own grass it hides
@@ -301,6 +301,16 @@ async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0
   for (let r = 0; r < height; r++) {
     for (let i = r * width, end = i + width; i < end; i++) out[i] = table[ground[i]];
     if (r % 300 === 299) await pause();
+  }
+  // Only the colour: `ground` itself still says yard there.
+  for (const ring of far('MEADOWS')) {
+    const xz = ring.flat(), { minx, minz, maxx, maxz } = ringBounds(xz), inside = ringTester(xz), at = (v, from) => Math.floor((v - from) / pixel);
+    for (let r = at(minz, z0); r <= at(maxz, z0); r++) {
+      for (let c = at(minx, x0); c <= at(maxx, x0); c++) {
+        const i = r * width + c;
+        if ((ground[i] & 7) === YARD && inside(x0 + (c + 0.5) * pixel, z0 + (r + 0.5) * pixel)) out[i] = table[(ground[i] & ~7) | MEADOW];
+      }
+    }
   }
   // The river, the lakes and the ponds have water of their own (ringGeometry, waterGeometry). Its blue came over the banks: let the colour of the land reach into it, three pixels far.
   const wet = (i) => { const x = x0 + (i % width + 0.5) * pixel, z = z0 + (Math.floor(i / width) + 0.5) * pixel; return [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]].some(([a, b]) => cut.wet(x + a, z + b)); };
@@ -1020,7 +1030,7 @@ function within(name) {
   }
   return (x, z) => grid.at(x, z).some((inside) => inside(x, z));
 }
-const PATHLESS = within('PATHLESS'), WALKLESS = within('WALKLESS');
-/** Where no path of this kind is drawn, as a function of x and z; undefined for streets, hedges and beds. */
-const unwalked = (kind) => (kind === PATH ? PATHLESS : kind === ASPHALT_PATH ? WALKLESS : undefined);
+const PATHLESS = within('PATHLESS'), WALKLESS = within('WALKLESS'), BEDLESS = within('BEDLESS');
+/** Where no path or bed of this kind is drawn, as a function of x and z; undefined for streets and hedges. */
+const unwalked = (kind) => (kind === PATH ? PATHLESS : kind === ASPHALT_PATH ? WALKLESS : kind === BED ? BEDLESS : undefined);
 const PLACED_HEDGES = far('HEDGES'), FELLED = new Set(far('FELLED').map(String));
