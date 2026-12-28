@@ -76,8 +76,8 @@ export default {
     const { THREE, scene, camera, terrain } = ctx;
     if (!terrain) return;
     const reach = LEVELS[ctx.quality] ?? LEVELS.standard;
-    const materials = { large: goods(THREE, reach.large), small: boardLook(ctx, goods(THREE, reach.small)) };
-    const afar = goods(THREE, 1e6), meshes = {}, model = models(THREE);
+    const materials = { large: goods(THREE, reach.large), small: boardLook(ctx, goods(THREE, reach.small)), afar: goods(THREE, 1e6) }; // afar: never sinks into the ground
+    const meshes = {}, model = models(THREE);
     for (const kind in KINDS) {
       const mesh = meshes[kind] = new THREE.InstancedMesh(model[kind], materials[KINDS[kind].large ? 'large' : 'small'], KINDS[kind].room ?? ROOM);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * mesh.instanceMatrix.count), 3);
@@ -86,7 +86,7 @@ export default {
       mesh.userData.noTile = true;
       scene.add(mesh);
     }
-    ctx.sky?.onChange?.((sky) => { for (const m of [afar, ...Object.values(materials)]) m.color.setScalar(sky.rain ? 0.75 : 1); });
+    ctx.sky?.onChange?.((sky) => { for (const k in materials) materials[k].color.setScalar(sky.rain ? 0.75 : 1); });
 
     let job = null, placed = null, due = [], listed = 0, waited = 0;
     const at = new THREE.Vector2(Infinity, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
@@ -98,13 +98,16 @@ export default {
       pos.set(t.x, ctx.heightAt(t.x, t.z) - 0.02, t.z).addScaledVector(up, t.level * h * t.tall);
       return new Float32Array(m.compose(pos, lean, size.set(t.wide, t.tall, t.long)).elements);
     }
+    function fill(mesh, kind, items) {
+      const places = mesh.instanceMatrix.array, tints = mesh.instanceColor.array;
+      items.forEach((t, i) => { places.set(t.place ??= placeOf(t, KINDS[kind].h), 16 * i); tints.set(t.tint, 3 * i); });
+    }
     function show(kind, x, z) {
       const mesh = meshes[kind], near = [], far = (KINDS[kind].large ? reach.large : reach.small) + STEP;
       for (const t of placed[kind].near(x, z, far)) { const d = Math.hypot(t.x - x, t.z - z); if (d < far) near.push([d, t]); }
       const room = mesh.instanceMatrix.count;
       if (near.length > room) near.sort((a, b) => a[0] - b[0]).length = room;
-      const places = mesh.instanceMatrix.array, tints = mesh.instanceColor.array;
-      near.forEach(([, t], i) => { places.set(t.place ??= placeOf(t, KINDS[kind].h), 16 * i); tints.set(t.tint, 3 * i); });
+      fill(mesh, kind, near.map(([, t]) => t));
       mesh.count = near.length;
       mesh.visible = near.length > 0;
       mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
@@ -126,8 +129,9 @@ export default {
         for (const [kind, geometry] of Object.entries(distant(THREE))) { // still by itself, core/perf.js draws what is in view of it
           const items = step.value[kind].filter((t) => !t.boxed);
           if (!items.length) continue;
-          const mesh = new THREE.InstancedMesh(geometry, afar, items.length), tint = new THREE.Color();
-          items.forEach((t, i) => { mesh.instanceMatrix.set(t.place ??= placeOf(t, KINDS[kind].h), 16 * i); mesh.setColorAt(i, tint.fromArray(t.tint)); });
+          const mesh = new THREE.InstancedMesh(geometry, materials.afar, items.length);
+          mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * items.length), 3);
+          fill(mesh, kind, items);
           mesh.name = `yard-${kind}-far`;
           mesh.castShadow = mesh.receiveShadow = true;
           scene.add(mesh);
@@ -281,7 +285,8 @@ function* place(ctx) {
 
 // ---------- Models: plain geometry with a colour per corner; the paint comes from the instance ----------
 
-export function models(THREE) {
+/** What both the models and what stands for them from afar are made with. */
+const shaping = (THREE) => {
   /** Triangles or quads [a, b, c, (d)], each flat, anticlockwise seen from outside. */
   const faces = (list) => {
     const pos = [], nor = [], col = [], u = new THREE.Vector3(), v = new THREE.Vector3();
@@ -303,6 +308,11 @@ export function models(THREE) {
     for (let i = 0; i < a.length; i++) a[i] = c[i % 3];
     return g.setAttribute('color', new THREE.BufferAttribute(a, 3));
   };
+  return { faces, dye };
+};
+
+export function models(THREE) {
+  const { faces, dye } = shaping(THREE);
   /** From corner to corner. */
   const box = (x0, y0, z0, x1, y1, z1, k = 1) => dye(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), k);
   const both = (fn) => [-1, 1].flatMap(fn);
@@ -453,27 +463,26 @@ export function models(THREE) {
 
 /** What stands for each kind from afar: always drawn, and close by hidden inside the model. */
 function distant(THREE) {
-  const block = ({ hx, hz, h }, side = 0.94) => { // no underside
-    const g = new THREE.BoxGeometry(2 * hx * side, h - 0.08, 2 * hz * 0.975).translate(0, (h - 0.08) / 2, 0), { count } = g.attributes.position;
-    g.setIndex([...g.index.array].filter((_, i) => i < 18 || i >= 24)).deleteAttribute('uv');
-    return g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(3 * count).fill(0.9), 3));
+  const { faces, dye } = shaping(THREE);
+  /** Shares of the width and length, and the height of its foot: behind the ribs and the slit between the doors, above the bearers. */
+  const block = ({ hx, hz, h }, wide, long, y = 0) => {
+    const g = new THREE.BoxGeometry(2 * hx * wide, h - 0.08 - y, 2 * hz * long).translate(0, (h - 0.08 + y) / 2, 0);
+    return dye(g.setIndex([...g.index.array].filter((_, i) => i < 18 || i >= 24)), 0.9); // no underside
   };
-  /** Rings of four corners [half width, height, half length], joined by [colour, from, to] and closed by [colour, ring]. */
-  const tray = (rings, bands, [lid, last]) => {
-    const pos = [], col = [], at = (r, i) => { const [w, y, l] = rings[r]; return [i === 0 || i === 3 ? -w : w, y, i < 2 ? -l : l]; };
-    const quad = (k, ...p) => { for (const i of [0, 1, 2, 0, 2, 3]) { pos.push(...p[i]); col.push(...(k.length ? k : [k, k, k])); } };
-    for (const [k, a, b] of bands) for (let i = 0; i < 4; i++) quad(k, at(a, i), at(b, i), at(b, (i + 1) % 4), at(a, (i + 1) % 4));
-    quad(lid, at(last, 3), at(last, 2), at(last, 1), at(last, 0));
-    const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    g.computeVertexNormals();
-    return g;
+  const skip = () => {
+    const ring = (w, y, l) => [[-w, y, -l], [w, y, -l], [w, y, l], [-w, y, l]];
+    const band = (k, a, b) => a.map((_, i) => [k, a[i], b[i], b[(i + 1) % 4], a[(i + 1) % 4]]);
+    const inside = ring(0.91, 1.3, 1.86), rubble = ring(0.86, 0.7, 1.55);
+    return faces([
+      ...band(1, ring(0.77, 0.12, 1.22), ring(0.92, 1.3, 1.87)), // its walls
+      ...band(1.05, ring(0.99, 1.3, 1.94), inside), // the rim round it
+      ...band(0.5, inside, rubble), // the inside of the walls
+      [[OWN, 0.16, 0.12], ...[...rubble].reverse()],
+    ]);
   };
-  const heap = new THREE.ConeGeometry(2.5, 1.5, 9, 1, true).translate(0, 0.75, 0).deleteAttribute('uv');
-  heap.setAttribute('color', new THREE.BufferAttribute(new Float32Array(heap.attributes.position.array.length).fill(1), 3));
   return {
-    container: block(KINDS.container), hut: block(KINDS.hut), timber: block(KINDS.timber), heap,
-    // its walls, the rim round it, the inside of the walls, and the rubble
-    skip: tray([[0.77, 0.12, 1.22], [0.92, 1.3, 1.87], [0.99, 1.3, 1.94], [0.91, 1.3, 1.86], [0.86, 0.7, 1.55]], [[1, 0, 1], [1.05, 2, 3], [0.5, 3, 4]], [[OWN, 0.16, 0.12], 4]),
+    container: block(KINDS.container, 0.928, 0.954), hut: block(KINDS.hut, 0.94, 0.975), timber: block(KINDS.timber, 0.9, 0.975, 0.11),
+    skip: skip(), heap: dye(new THREE.ConeGeometry(2.5, 1.5, 9, 1, true).translate(0, 0.75, 0), 1),
   };
 }
 
