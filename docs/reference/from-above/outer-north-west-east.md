@@ -7,9 +7,10 @@ The photo is `orto_2025`; where it is blank, in Partille and in the far east, it
 What the game draws only near the ground (`MAX_ABOVE`: fences and hedges between plots below 60 m, other hedges 70, containers 90, graves, play equipment and garden beds 160) was looked at with those limits lifted. What is missing here is missing from close by too.
 Sorted by the session whose ground or subject it is, the largest first. Team B's houses and yards are in `docs/found/`; only what did not fit there is here, at the end. Sizes are read off the picture, to a few metres.
 **Check first whether it still stands:** the photo is over a year old. Near a building site the game may be newer than the photo.
+**The ground between the houses is new since 28 December** ([ground-beyond-the-edge.md](../ground-beyond-the-edge.md)): where a line says gravel, rubble or cracked slabs, there is plain asphalt or lawn now. What else it says still stands.
 Delete a line in the pull request that repairs it, and this file when it is empty. A place that is right after all: delete the line too, and say why there.
 
-## T01: rock and the height of the ground (63)
+## T01: rock and the height of the ground (59)
 - **(890, -4370)** 70 x 60 m: in the game flat empty lawn; in the photo a bare grey rock knoll with rough grass.
 - **(2880, -4690)** 120 x 280 m: in the game a pale yellow meadow with a stair-stepped edge to a smooth dark green floor; in the photo a steep slope of bare dark rock with pines.
 - **(3085, -4392)** 40 x 140 m: in the game a yellow meadow runs diagonally through the wood; in the photo closed wood with a little rock.
@@ -19,7 +20,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - **(660, -3060)** 130 x 120 m: in the game a smooth yellow meadow with single trees and a white thread of a path; in the photo grey rock ledges, heather and birch wood.
 - **(2459, -3240)** 120 x 100 m: in the game a closed green wood; in the photo a large slope of bare grey rock with only grass in the cracks and few trees.
 - **(-5540, -2600)** 45 x 300 m: in the game a bare yellow strip with stepped, blurred edges through the wood; in the photo wood with rock and a path about 2 m wide.
-- **(-1700, -2870)** 30 x 230 m: in the game a band of pale cracked stone runs along the wood edge behind all the villas; in the photo brown leaf litter under trees, only small grey rock faces.
 - **(-190, -2920)** 80 x 115 m: in the game smooth grey-beige sand on both sides of the path; in the photo a leafless wood with two steep grey rock ridges.
 - **(-95, -2760)** 60-90 x 180 m (z -2870 to -2700): in the game a smooth grey-beige sand plain; in the photo a wood, with a bare cracked rock top of about 60 x 80 m in the south and rock ledges north of it.
 - **(45, -2850)** 90 x 120 m: in the game a bare plain of smooth grey sand; in the photo rough grey rock ledges with heather and trees.
@@ -28,9 +28,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - **(2942, -2785)** 80 x 80 m: in the game the hill is a smooth pale grey-beige smear; in the photo steep dark rock with dense trees and brush.
 - **(4425, -2065)** 150 x 130 m: in the game the hillside above the road is a smooth yellow meadow with soft grey spots and loose trees; in the photo a wooded slope with steep bare rock.
 - **(-6500, -600)** 120 x 120 m: in the game the quarry floor is a blurred pink sheet with big zigzag waves; in the photo grey crushed rock, heaps, wheel tracks and a steep rock face.
-- **(-4428, 1334)** 40 x 40 m: in the game a rectangle of grey paving slabs lies under the pipeline and across the road; in the photo grass, rock and the plain road.
-- **(-4235, 1700)** 50 x 45 m, several: in the game at least five rectangles of grey paving slabs, laid askew under two roads between z 1650 and 1790; in the photo one wide gravel road, rock and dry grass.
-- **(-4758, 1857)** 45 x 40 m: in the game a straight-edged rectangle of grey paving slabs on the wild headland, and a second one of about 35 x 35 m at -4737,1896; in the photo unbroken rock and scrub.
 - **(-5380, 2840)** 110 x 120 m: in the game a smooth sand-coloured surface with a zigzag shore; in the photo bare grey rock with heath and a rocky shore.
 - **(-5340, 2760)** 100 x 300 m: in the game a flat even beige sheet on both sides of the shore path; in the photo rock cliffs along the water and rocky heath with scrub.
 - **(-5290, 2590)** 75 x 100 m: in the game a flat even beige sheet with a straight-cut shore; in the photo bare ridged grey rock falling into the sea, scrub in the cracks.
@@ -494,13 +491,11 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-5127, 3828) 120 x 60 m: in the game strips of gravel, slabs and grass with jagged edges along the walls; in the photo straight kerbs.
 - (-5004, 3910) 60 x 40 m: in the game streets run together into one brown surface with ragged grass scraps; in the photo a clear street with kerbs. For Team A: the street.
 
-## T73's ground, but Team A's: water, wetland and rock (4)
+## T73's ground, but Team A's: water, wetland and rock (2)
 - **(-2510, -3995)** 60 x 3 m: in the game nothing crosses the pools; in the photo a wooden footbridge of about 60 m over the wetland.
 - **(-2450, -3900)** 250 x 500 m: in the game the wetland is bright straw yellow with square steps along the wood; in the photo brown reeds and grey willow scrub that merge into the trees.
-- **(-3330, -3010)** 100 x 90 m: in the game pale grey cracked slabs lie like a torn carpet across six gardens; in the photo brown leafy slope with bare trees, no pale stone.
-- (-3240, -3245) 45 x 140 m: in the game a carpet of pale cracked stone between the villas north of the roundabout; in the photo wood and a brown scrub plot.
 
-## T74: its houses and yards, more than fit in docs/found (36)
+## T74: its houses and yards, more than fit in docs/found (33)
 - **(2015, -4990)** 30 x 110 m: in the game the quay is pale scrub with grass; in the photo an asphalt quay with parking bays and a straight edge.
 - **(1896, -4460)** 60 x 90 m: in the game four separate square blocks with two thin strips between them; in the photo two long blocks of 25 x 85 m, whose middle parts are missing in the game.
 - **(1996, -4700)** 6 x 290 m: in the game a straight strip of pale scrub and grass runs north to south (z -4845 to -4555) right through yards and under houses; in the photo asphalt and roofs.
@@ -514,14 +509,11 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (1015, -4445) 20 x 60 m: in the game speckled gravel and slabs along the building; in the photo a grass bank with a path.
 - (1478, -4760) 35 x 110 m: in the game speckled gravel and slabs with a blurred asphalt sausage in it; in the photo rough grass in the north and a worn grey yard with a loop in the south.
 - (1605, -4375) 50 x 38 m: in the game a hard-edged plot half cracked slabs, half speckled gravel; in the photo dark rough grass with trees.
-- (1770, -4255) 95 x 45 m: in the game speckled gravel; in the photo a mown field, straw brown.
 - (1896, -4443) 5 x 130 m: in the game a straight strip of scrub 4 to 5 m wide runs east to west through the yards (x 1850 to 1980), a second one at 2310,-4498 along the north side of the big hall; in the photo asphalt.
 - (2020, -4205) 20 x 55 m: in the game the whole hall roof is black; in the photo the east quarter is cream-white with roof lights.
 - (2545, -4615) 60 x 110 m: in the game an empty brown yard; in the photo a pale gravel hire yard full of excavators, pipes and stacks.
-- (2590, -4790) 10 to 20 m each: in the game patches of grey cracked stone slabs lie at random in the scrub (also at 1800,-3385, 2042,-3240 and 2350,-4965); in the photo nothing of the kind.
 - (2640, -4677) 32 x 22 m: in the game the roof is mint-white all over; in the photo only the west third is pale green, the rest dark grey.
 - (1390, -4040) 45 x 90 m: in the game a smooth two-coloured beige plate with razor-sharp edges; in the photo the worn, stained floor of a demolished hall.
-- (1430, -4150) 90 x 45 m: in the game cracked slabs and speckled gravel; in the photo a meadow with some trees and bushes.
 - (1590, -4020) 90 x 130 m: in the game one roof with scattered boxes; in the photo two halls: the northern dark blue-grey with a regular grid of white square skylights, the southern greenish and lower with two rows of vents.
 - (1735, -4115) 45 x 42 m: in the game featureless brown ground; in the photo a new black asphalt yard with white arrows and lorry charging posts.
 - (1978, -3870) 45 x 65 m: in the game the hall roof is nearly white all over; in the photo only its west half, the east half is dark blue-grey.

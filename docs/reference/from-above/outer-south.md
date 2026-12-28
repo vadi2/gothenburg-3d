@@ -7,6 +7,7 @@ The photo is `orto_2025`; where it is blank it is `orto_2021`. It is from early 
 What the game draws only near the ground (`MAX_ABOVE`: fences and hedges between plots below 60 m, other hedges 70, containers 90, graves, play equipment and garden beds 160) was looked at with those limits lifted. What is missing here is missing from close by too.
 Sorted by the session whose ground or subject it is, the largest first. Team B's houses and yards are in `docs/found/`; only what did not fit there is here, at the end. Sizes are read off the picture, to a few metres.
 **Check first whether it still stands:** the photo is over a year old. Near a building site the game may be newer than the photo.
+**The ground between the houses is new since 28 December** ([ground-beyond-the-edge.md](../ground-beyond-the-edge.md)): where a line says gravel, rubble or cracked slabs, there is plain asphalt or lawn now. What else it says still stands.
 Delete a line in the pull request that repairs it, and this file when it is empty. A place that is right after all: delete the line too, and say why there.
 
 **Why so many streets are missing:** `pipeline/build_outskirts.py` gives the small streets a line only up to `MINOR`, 1400 m from the old play area, or inside `LIVED`. Farther off they "stay pixels", of 8 m, in the picture of the ground: the grey smears below. In `outskirts.bin` there is no line within 40 m of (-2430, 6385), (-3788, 6400), (-2830, 6420), (-2180, 6490), (-3795, 5700), (-3150, 5584) or (-3135, 5820). There are lines at (-3955, 5880) and (-1375, 5512): those two have another cause.
@@ -245,7 +246,7 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (3500, 6340) 130 x 130 m: in the game a large new building stands in lawn, car parks beside it have no way in; on OpenStreetMap streets round the car parks and a footpath from the north.
 - (1175, 6603) 130 x 6 m: in the game the works street west of the roundabout is lost in one field of asphalt with rubble patches; on OpenStreetMap a street 6 m wide from the roundabout at (1221,6605) westwards, with a path along it and side streets.
 
-## T53: its houses and yards, more than fit in docs/found (13)
+## T53: its houses and yards, more than fit in docs/found (12)
 - **(1463, 5974)** 20 x 10 m: in the game a long red-brown house with a chimney stands in the middle of the playground; on OpenStreetMap there is no house there, but an asphalt basketball court 19 x 10 m. It may have been pulled down, or be newer than OpenStreetMap: find a second source before removing it.
 - **(1167, 6060)** 22 x 22 m each: in the game the two large office blocks have one unbroken dark roof; on OpenStreetMap each has two open courtyards about 22 m square: (1167,6060), (1205,6080), (1128,6138), (1167,6158).
 - (1397, 5234) 69 x 67 m: in the game a bare rectangle of sand without lines or goals; on OpenStreetMap a football pitch.
@@ -257,7 +258,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (1231, 6228) 14 x 20 m: in the game the large apartment block has one unbroken dark roof; on OpenStreetMap it has two open courtyards, at (1234,6217) and (1228,6240).
 - (1330, 6376) 21 x 12 m: in the game a grey building in the yard north of the large hall; on OpenStreetMap no building there, only a service road ending near it.
 - (1412, 6580) 16 x 20 m: in the game a grey building with cut corners stands alone in the works yard; on OpenStreetMap no building there. It may have been pulled down, or be newer than OpenStreetMap: find a second source before removing it.
-- (1565, 6350) 40 x 70 m: in the game a rubble field between the houses; no photo here in any year, the fault shows in the game itself.
 - (1618, 6710) 12 x 20 m: in the game a grey building beside the street and a dark hut at (1641,6720); on OpenStreetMap neither, only a car park along the street.
 
 ## T55: its houses and yards, more than fit in docs/found (7)
@@ -269,12 +269,11 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (3460, 5805) 250 x 250 m: in the game the Forsaker building area is rubble with sharp-edged slabs of cracked concrete, and without a single road; on OpenStreetMap it is a building site with one street running diagonally through it from (3410,5815) to (3500,5745).
 - (3530, 6400) 40 x 26 m: in the game empty lawn between the terraces; on OpenStreetMap a playground.
 
-## T59: its houses and yards, more than fit in docs/found (5)
+## T59: its houses and yards, more than fit in docs/found (4)
 - (2800, 4632) 15 x 55 m: in the game a white roof; in the photo dark grey; the shed at (2768,4615) is pale in the game and dark grey too.
 - (2850, 4910) 120 x 110 m: in the game the yards round the industrial halls are rubble, grass and slabs of cracked concrete with blurred drives; on OpenStreetMap paved drives 4 m wide round the halls in a commercial area.
 - (2880, 5024) 80 x 20 m: in the game two half-circles of asphalt 35 m wide lie in the lawn, cut off straight at z 5023: (2880,5030) twice, at (2859,5030) and (2906,5030); on OpenStreetMap one lawn and a planted area.
 - (2820, 5730) 40 x 38 m: in the game the courtyard of this building is roofed over with one unbroken dark roof; on OpenStreetMap it is an open courtyard.
-- (2167, 6072) 45 x 95 m: in the game the yard between the flats is rubble with loose islands of paving; no photo here in any year, the fault shows in the game itself.
 
 ## T69: its houses and yards, more than fit in docs/found (37)
 - **(-5035, 4341)** 55 x 45 m and 30 x 35 m: in the game bare asphalt and lawn; in the photo two large dark halls with solar panels and a pale annex.
