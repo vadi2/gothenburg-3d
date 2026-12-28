@@ -32,6 +32,7 @@ import { SLOTTSSKOGEN_GROUND } from '../yards/slottsskogen-ground.js';
 import { LINDHOLMSTORGET_GROUND } from '../yards/lindholmstorget.js';
 import { PARK_GROUND } from '../yards/park-ground.js';
 import { RIDING_GROUND } from '../yards/riding-ground.js';
+import { SCRUB_GROUND } from '../yards/river-scrub.js';
 import { TERRACE_GROUND } from '../yards/skar-terraces.js';
 import { PLATFORM_GROUND } from '../yards/hill-platform.js';
 import { BLACK_ROW_GROUND } from '../yards/black-rows.js';
@@ -55,6 +56,8 @@ import { PAVILION_GROUND } from '../yards/pavilion-garden.js';
 import { CHURCH_GROUND } from '../yards/hogsbo-church.js';
 import { CARE_GROUND } from '../yards/care-home-court.js';
 import { KAGGELED_GROUND, KAGGELED_SQUARE } from '../yards/kaggeledstorget.js';
+import { KEILLERS_GROUND } from '../yards/keillers-pond-ground.js';
+import { RAMBERG_GROUND } from '../yards/ramberg-yard-ground.js';
 import { JOHANNEBERG_GROUND } from '../yards/johannebergsskolan-yard.js';
 
 export const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that. What lies on a yard of asphalt (car-park-ground.js: higher) or beyond the city (coarser) says its own height, in dm, after its outline
@@ -70,8 +73,10 @@ const SURFACES = {
   turf: ['#5c7040', LAWN, '#e4e6de', 0.9], grass: ['#667a3c', LAWN, '#dfe2d8', 0.75], asphalt: ['#6a6a68', ASPHALT, '#d6d5cd', 0.75], concrete: ['#8f8d86', ASPHALT, '#e0dfd8', 0.7],
   dust: ['#8a7f70', SOIL, '#ffffff', 0], // the ponies' ring in Slottsskogen
   mist: ['#8f99a3', ASPHALT, '#ffffff', 0], mustard: ['#b3913f', ASPHALT, '#ffffff', 0], palestone: ['#b3aea2', ASPHALT, '#ffffff', 0], cream: ['#c4b596', ASPHALT, '#ffffff', 0], // the entrance park, Slottsskogen: yards/entrance-ground.js, slottsskogen-ground.js
+  scrub: ['#77705a', LAWN, '#ffffff', 0], scrubgreen: ['#6a6b46', LAWN, '#ffffff', 0], // beside the railway in Mölndal: river-scrub.js
   roughgrass: ['#8b8650', LAWN, '#ffffff', 0], // as the meadows beyond the edge of the map: riding-ground.js
   putting: ['#7d8f50', LAWN, '#ffffff', 0], teeing: ['#6c8043', LAWN, '#ffffff', 0], fairway: ['#647a3e', LAWN, '#ffffff', 0], // the golf course: pipeline/golf_grounds.py
+  brightturf: ['#4f8a52', LAWN, '#e4e6de', 0.6], courtsage: ['#5d6e5f', ASPHALT, '#d3dbd0', 0.8], // in northern Önnered: pipeline/far_pitches.py
   deepturf: ['#4b6b49', LAWN, '#e4e6de', 0.9], // the pitches at (3593, 3667)
   darkturf: ['#505f4c', LAWN, '#e4e6de', 0.9], // yards/care-home-court.js
   blueturf: ['#3b679d', LAWN, '#e4e6de', 0.9], // padel at (-4421,210)
@@ -84,6 +89,9 @@ const SURFACES = {
   johannebergSetts: ['#988b86', ASPHALT, '#ffffff', 0], johannebergRed: ['#987a70', ASPHALT, '#ffffff', 0], johannebergPlanks: ['#776d64', ASPHALT, '#ffffff', 0], // by the schools of architecture and electronics: yards/johannebergsskolan-yard.js
   paddock: ['#a99e8e', SOIL, '#ffffff', 0], // a riding ground: yards/karralund-grounds.js
   painted: ['#cfcec6', ASPHALT, '#ffffff', 0], // the lines of a game, there too
+  parkgravel: ['#5d4e4a', GRAVEL, '#ffffff', 0], // porphyry: yards/keillers-pond-ground.js
+  schoolasphalt: ['#3b3b40', ASPHALT, '#ffffff', 0], // the yard of Rambergsskolan: yards/ramberg-yard-ground.js
+  gridstone: ['#6f6860', ASPHALT, '#ffffff', 0], playred: ['#b0354c', ASPHALT, '#ffffff', 0], // painted games: yards/ramberg-yard-ground.js
   tartan: ['#8a4a3b', ASPHALT, '#e6e2da', 0.9], clay: ['#94674f', SOIL, '#ece6dc', 0.9], sand: ['#c0aa82', SOIL, '#3f62a0', 0.95], gravel: ['#a8998d', GRAVEL, '#d6d2c8', 0.35], greygravel: ['#8a857e', GRAVEL, '#ffffff', 0], redgravel: ['#958177', GRAVEL, '#ffffff', 0],
   ballcourt: ['#5088a6', ASPHALT, '#ffffff', 0], pink: ['#ae7b71', ASPHALT, '#ffffff', 0], teal: ['#3f9a82', ASPHALT, '#ffffff', 0], blue: ['#2b78ab', ASPHALT, '#ffffff', 0], sea: ['#4f8a80', ASPHALT, '#ffffff', 0], sky: ['#86a9b5', ASPHALT, '#ffffff', 0], lime: ['#95ad4d', ASPHALT, '#ffffff', 0], orange: ['#c98b50', ASPHALT, '#ffffff', 0], rubber: ['#50664f', ASPHALT, '#ffffff', 0], court: ['#968a79', ASPHALT, '#ffffff', 0], slab: ['#77766f', ASPHALT, '#ffffff', 0], rubble: ['#6e6b62', GRAVEL, '#ffffff', 0], mud: ['#6b6153', GRAVEL, '#ffffff', 0], grit: ['#5f6061', GRAVEL, '#ffffff', 0], straw: ['#85754c', LAWN, '#ffffff', 0],
   pale: ['#b5a98f', GRAVEL, '#ffffff', 0], stone: ['#98958a', ASPHALT, '#ffffff', 0], bark: ['#8a6a45', SOIL, '#ffffff', 0], red: ['#8e4735', ASPHALT, '#ecdfd4', 0.8], faded: ['#785652', ASPHALT, '#d9cfca', 0.6],
@@ -105,7 +113,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 47
   ['teal', [[2638.6, 2544.9], [2644.9, 2546.0], [2643.6, 2551.1], [2646.2, 2555.1], [2637.0, 2554.7]]],
   ['blue', [[2644.9, 2546.0], [2647.1, 2547.1], [2649.8, 2556.0], [2646.2, 2555.1], [2643.6, 2551.1]]],
   // Parks: the entrance park and Slottsskogen, a small yellow place north of Götaplatsen, a pitch without lines in the woods beyond the eastern edge.
-  ...ENTRANCE_GROUND, ...SLOTTSSKOGEN_GROUND, ...PARK_GROUND, ...RIDING_GROUND, ...LINDHOLMSTORGET_GROUND,
+  ...ENTRANCE_GROUND, ...SLOTTSSKOGEN_GROUND, ...PARK_GROUND, ...RIDING_GROUND, ...SCRUB_GROUND, ...LINDHOLMSTORGET_GROUND,
   ['mustard', [[725.7, 957.1], [731.9, 955.8], [735.3, 959.4], [731.7, 963.6], [726.6, 961.9]]],
   ['redgravel', [[4273.5, -309], [4302, -323], [4307, -320], [4316, -308], [4323, -287], [4329, -273], [4333.5, -261], [4327, -257], [4315, -257], [4301, -244], [4296, -251], [4293, -268], [4287, -288], [4280, -303]]],
   ['lime', [[2637.0, 2554.7], [2646.2, 2555.1], [2647.1, 2558.2], [2646.2, 2566.2], [2641.8, 2564.4], [2636.3, 2559.1]]],
@@ -115,6 +123,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 47
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
   ...LUNDEN_GROUND,
   ...JOHANNEBERG_GROUND,
+  ...RAMBERG_GROUND, ...KEILLERS_GROUND,
   ...KAGGELED_GROUND,
   ...CARE_GROUND,
   ['mint', TORPA_COURT],
@@ -136,7 +145,7 @@ function courtsOf(sport, hl, hw, surface) {
   switch (sport) {
     case 'football':
       if (hl >= 45 && hw >= 25) return one(FOOTBALL);
-      return one(['turf', 'deepturf', 'darkturf', 'asphalt', 'tartan'].includes(surface) ? SMALL_FOOTBALL : PLAIN_FOOTBALL, hl - 0.6, hw - 0.6); // on small lawns nobody paints lines
+      return one(['turf', 'deepturf', 'darkturf', 'brightturf', 'asphalt', 'tartan'].includes(surface) ? SMALL_FOOTBALL : PLAIN_FOOTBALL, hl - 0.6, hw - 0.6); // on small lawns nobody paints lines
     case 'hockey': return hl >= 40 ? one(HOCKEY) : one(MULTI, hl - 0.5, hw - 0.5);
     case 'basketball': return one(BASKETBALL, Math.min(14, hl - 0.4), Math.min(7.5, hw - 0.4));
     case 'tennis': return hl < 11.5 ? one(MULTI, hl - 0.3, hw - 0.3) : across(Math.max(1, Math.floor((2 * hw) / 14.5)), 11.885, Math.min(5.485, hw - 0.1), TENNIS);

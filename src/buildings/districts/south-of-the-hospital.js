@@ -40,6 +40,8 @@ export const LOOKS = {
   daleOldHospital: ward({ pitch: 0.42, felt: TILES, tiles: 1, eaves: 0.3 }),
   daleOldHospitalLong: ward({ pitch: 0.3, sheet: '#96553d', eaves: 0.2 }),
   daleOldHospitalLow: ward({ pitch: 0.3, felt: '#8a6a58', tiles: 1, eaves: 0.3 }),
+  daleOldHospitalPale: flat(RED, '#bccabd', { brick: 1, cap: '#c9d5c8' }),
+  daleOldHospitalTerrace: flat(RED, '#8f8b86', { brick: 1, cap: '#c4c1b9', noPlant: 1 }),
   // The hospital's main block of before, its kitchen and the hall beside it. Red-brown roofs; of the walls only a strip at the southern end shows, which is as red as brick
   daleOldMain: { style: LAMELLA, walls: [RED], brick: 1, roof: 'flat', felt: '#a0573e', cap: '#a0573e', board: 0.3, plain: 1, noPlant: 1,
     works: [box(-2130, 4410, -2124.2, 4423), box(-2134.3, 4455.5, -2124, 4460.5), box(-2132.5, 4468.5, -2124.5, 4475.5), box(-2133, 4508.5, -2127, 4520)] },
@@ -73,7 +75,7 @@ const HOUSES = [
   [-2836.6, 4526.8, 'daleSlopeSlab'], [-2624.3, 4539.8, 'daleSlopeSlab'], [-2707.3, 4564.5, 'daleSlopeSlab'], [-2792.4, 4580, 'daleSlopeSlab'], [-2579.6, 4589.1, 'daleSlopeSlab'], [-2661.8, 4595.7, 'daleSlopeSlab'], [-2752.7, 4603.9, 'daleSlopeSlab'],
   [-2869.6, 4580.9, 'daleSlopeSlab'], [-2423.9, 4501.9, 'daleSlopeBlue'], [-2366.3, 4551.8, 'daleSlopeSlab'], [-2432.6, 4657.1, 'daleSlopeBlue'], [-2447.4, 4721.6, 'daleSlopeBlue'],
   [-1938.9, 4557.3, 'daleYardNorth'], [-1947, 4660.8, 'daleYardSouth'], [-2013.5, 4686.2, 'daleYardWest'],
-  [-2249.4, 4494.9, 'daleOldHospital'], [-2223.8, 4547.6, 'daleOldHospital'], [-2223.7, 4612.1, 'daleOldHospital'], [-2177.3, 4580.9, 'daleOldHospital'], [-2177.7, 4644.6, 'daleOldHospital'], [-2111.2, 4589.6, 'daleOldHospitalLong'], [-2011.7, 4543.2, 'daleOldHospitalLow'],
+  [-2244.5, 4477.2, 'daleOldHospital'], [-2265.2, 4535, 'daleOldHospitalPale'], [-2252.9, 4544.7, 'daleOldHospitalPale'], [-2254.1, 4529, 'daleOldHospitalTerrace'], [-2223.8, 4547.6, 'daleOldHospital'], [-2223.7, 4612.1, 'daleOldHospital'], [-2177.3, 4580.9, 'daleOldHospital'], [-2177.7, 4644.6, 'daleOldHospital'], [-2111.2, 4589.6, 'daleOldHospitalLong'], [-2011.7, 4543.2, 'daleOldHospitalLow'],
   [-2127.4, 4463, 'daleOldMain'], [-2194.6, 4476.2, 'daleOldKitchen'], [-2148.5, 4423.4, 'daleOldHall'],
   [-2172.8, 4744.3, 'daleNewWhite'], [-2176.8, 4780.4, 'daleNewWhite'], [-2181.9, 4817.9, 'daleNewWhite'], [-1928, 4754.4, 'daleNewGrey'], [-1917.2, 4796.6, 'daleNewGrey'], [-2350.9, 4850.2, 'daleNewGrey'], [-2402.1, 4853.8, 'daleNewGrey'],
   [-2269.2, 4859.1, 'daleNewTiled'], [-2439.8, 4834.2, 'daleNewTeal'], [-2117.6, 4751.6, 'daleTower'],

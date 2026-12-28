@@ -38,6 +38,7 @@ SEEN = {(-3367, 456): "turf", (1905, 4056): "turf", (3085, -1083): "turf", (3660
 FOOTBALL = {(2464, 1837), (3911, -898)}  # by the lines in the same photo, where the map says something else or nothing
 GONE = [*MEADOWS, (2620, 107),  # a school stands there now
         (3899, -2417),  # a building site
+        (4330, -417),  # gravel in the wood: in ADDED as it lies
         (4418, -1502), (-2812, 4434),  # a meadow and a glade, without lines or goals
         (-3625, 4474), (-3475, 4480),  # Ruddalen's, cut by the edge of the data: whole in ADDED
         (3703, -291),  # gravel in the shape of a drop, without goals: bjorkekarr_yards.py
@@ -59,7 +60,8 @@ ADDED = [# South of z 4480, on the asphalt of src/features/far-yards.js: no outl
          # Länsmansgården (T52): the sports ground with its tennis courts, two and two, an old one by the towers, and those of the two schools and of a yard
          [-48380, 26694, 523, 323, 81, "football", "turf"], [-47999, 26184, 139, 61, 80.3, "basketball", "asphalt"], [-48567, 28475, 180, 177, 82, "tennis", "clay"], [-48619, 28121, 180, 177, 82, "tennis", "clay"],
          [-40617, 33964, 172, 88, 68, "tennis", "asphalt"], [-43056, 32226, 201, 131, 142.9, "football", "turf"], [-45671, 32331, 201, 97, 82.9, "football", "gravel"], [-46661, 27625, 98, 82, 82, "multi", "asphalt"],
-         [9124, -41309, 85, 47, 46, "football", "turf"]]  # the ball court of Toltorpsskolan, off the photo of 2021, so short that its goals stand inside the cage (pipeline/toltorp-yards.json, steel)
+         [9124, -41309, 85, 47, 46, "football", "turf"],  # the ball court of Toltorpsskolan, off the photo of 2021, so short that its goals stand inside the cage (pipeline/toltorp-yards.json, steel)
+         [43272, 4195, 160, 73, 92, "", "redgravel"]]  # gravel in the wood, partly overgrown (T68)
 
 
 def main(raw, out):

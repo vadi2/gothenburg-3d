@@ -8,9 +8,11 @@ const KNOWN = {
   '#a08a63': SOIL, '#8a705a': SOIL, '#5c4a3b': SOIL, '#5f5a3c': SOIL, // wood chips, trodden earth, beds
   '#41664a': GRASS, '#445a3c': GRASS, '#5a5644': GRASS, // the artificial turf of the padel cages and of the pitch in Backa, weeds
   '#7f7066': GRIT, '#726a65': GRIT, '#6c5e50': SOIL, '#8b8058': GRASS, // eastern Bergsjön and Utby: pitches of grit, rubble, trodden ground, the dry grass of the solar park
+  '#77705a': GRASS, // the scrub by Västkustbanan
   '#7d6e5c': GRASS, // the dead grass of the empty lot at Skälltorp
   '#857b5e': GRASS, '#6d6c49': GRASS, // dry and greener grass on the building ground at Kviberg
   '#8f7068': GRIT, '#7d807f': GRIT, '#938f81': GRIT, '#857c76': GRIT, '#8f6f68': SLABS, '#827e76': GRIT, '#91756d': GRIT, '#8c7a5d': SOIL, '#7d6857': SOIL, '#817c75': GRIT, '#808384': GRIT, // Hökälla and Backa: gravel and red stone, a garden's paving, a paddock
+  '#6d6a4c': GRASS, '#5e564d': GRIT, '#736b62': GRIT, '#8b817d': GRIT, '#7f736f': GRIT, // far/kalltorp-from-above.js: brown stone, the grass and the road by the marshalling yard, the gravel field by the beach pitches
   '#a08c84': GRIT, '#bb9779': GRIT, '#a89d8a': GRIT, '#6b6154': SOIL, // Backa: the red pitch, sand in a playground, the haul road and the dug ground on the quay
   '#a0a19e': GRIT, '#8ba077': GRASS, // crushed rock by the harbour, the greens of the driving range at Sörred
   '#9b8f83': GRIT, '#807c75': GRIT, '#7f7a70': GRIT, // the riding ground at Helenedal: sand, the yard round the stables, the pens

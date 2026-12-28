@@ -39,7 +39,9 @@ x 6000 to 6362, z -4180 to -3080. `pipeline/far/utby-east.json` and `utby-yards-
 - **Streets, drives and patios** between the homes, z -4030 to -3640: `far_paving.py`, off five photos (`src/yards/far/utby-east-paving.js`, written by the script). Which is slabs and which asphalt is its guess, but for the places in `asphalt` in `pipeline/far/utby-east.json`, set by hand. Traced by hand (`utby-east.js`): the street north of the rows with its six drives, the avenue's two lanes and the street in the south.
 - **The avenue** has a strip of lawn with trees between its lanes. The photo reader takes the worn ground there for asphalt: `unpaved` in `pipeline/far/utby-east.json`.
 - **The nursery school** (6114,-3921) has three wings side by side, each with a ridge, in place of the one outline of the base map (`more`); two floors, seen on its lower side. The game's ground there is 8 to 16 m above the city's survey, and steeper, so its wings stand like steps. When the ground is right they will stand level by themselves.
-- **Left**: the heaps of scrap and of wood (one plain box before), the wagons on the sidings.
+- **Sleepers and scrap** (`src/yards/far/utby-scrap.js`): stacks of sleepers in rows on a paved place at (6139,-3478), dry grass on both sides, stones under the tracks; heaps of scrap in the recycling yard and its bays. Seen on the photo of 2025; the heaps' heights are guesses from their shadows, and what lies in them is made up.
+- **Not there any more**: a school at (6106,-3541) and about 50 skips at (6161,-3390) are on the photo of 2021 only. In 2025 both are bare ground, as in the game.
+- **Left**: the heap of wood, the wagons on the sidings.
 
 ## The solar park (T66)
 x 5620 to 6135, z -3335 to -3180, west of the scrap yard: `src/features/solar-park.js`, the grass under it in `src/yards/far/solar-park.js`. 69 rows in three fields, a lane between the western two and a ditch between the eastern two.
@@ -52,7 +54,7 @@ x 6000 to 6362, z -3060 to -2538 (south of that they are of `savedalen-north`): 
 - **Seen on the photo of 2021** (it covers more of Partille than the one of 2025): colours and shapes of the roofs, by eye for 50 villas; hedges, by hand in `pipeline/far/hedges/partille-west.json`, as there is no survey of them; car parks and which bays were taken; playgrounds; tent halls, tanks, containers.
 - **Heights**: off the shadows for the large buildings, about 1 m of shadow to the north for 1 m of height; for the villas a guess by size and kind of roof.
 - **The rows** x 6070 to 6124 have homes of 5.9 m, counted by their canopies; doors to the paths between them, gardens on the other side.
-- **Guesses**: all walls, and the front doors of the three houses of flats. In the scrap yard only how close the old vehicles stand is seen, not which one stands where. The game's cars stand there, too new for scrap.
+- **Guesses**: all walls, and the front doors of the three houses of flats. In the scrap yard (`partille-scrap.js`) the photo shows where vehicles and parts are packed, how they are turned and where rust prevails; which thing stands where is made up. The whole cars are the game's, too new for scrap.
 - **Streets, drives and patios** (`src/yards/far/partille-west-ways.js`): the map beyond the edge has only the motorway and the main street here, so the four streets of the villas, the lanes and the paths between the rows were traced on the photo, with their width: 7.5 m for the street west of the villas, 5.2 m for the three across. So were the drives, which cars stood on them, the slabs and three dug beds.
 - **By each door of the rows** stands a shed under a roof that reaches to the wall, 2.5 m wide and 3 m from it: seen. Its height, its boards, the fences between the gardens and how deep each patio is are guesses.
 - **Left**: the hall across x 6000 at z -3005 (T56's ground), houses that reach over the end of the drawn ground at x 6368.
