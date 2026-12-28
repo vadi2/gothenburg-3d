@@ -37,6 +37,8 @@ export const LOOKS = {
   abyLight: flat(['#d9d5ca'], { fresh: 1, balcony: { cols: ['#8a8c8c'], every: 3, from: 0, min: 12 } }),
   abyTimber: { style: WOOD, plain: 1, walls: ['#33443a'], hues: { cols: ['#33443a', '#b9603c', '#7a2d28', '#a89a96', '#33443a', '#b9603c'], every: 9 }, roof: 'gabled', pitch: 1, eaves: 0.15, sheet: '#4d5558', stack: 0, dormers: { col: '#3c4a4c', every: 9 } },
   abyChapel: villa(['#8a5b4b'], { villa: 0, pitch: 0.6, stack: 0 }),
+  // The long low house by the yard of gravel south of Stallbacken: dark red boards, a dark red-brown roof
+  abyStable: { style: WOOD, plain: 1, walls: ['#6b2f27'], roof: 'gabled', pitch: 0.4, eaves: 0.4, stack: 0 },
   // Offices and halls
   abyBrown: office(['#6b4c3f'], { brick: 1 }),
   abyOffice: office(['#b9bab6', '#8f9698', '#d3d1c9']),

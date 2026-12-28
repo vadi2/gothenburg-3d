@@ -2,7 +2,7 @@
 
 x 1190 to 1890, z 4690 to 5170: the yellow estate of 1968 to 1971 west of Toltorpsgatan with its garages, school, nursery, shops and church, the home for the old north of it, and the villas on Fallströmsgatan east of it.
 One can ride here, and until 25 December every house was one of the plain boxes of `outskirts.js`.
-Houses: `pipeline/bifrost.json` (109, put in by `pipeline/krokslatt_sheds.py`), looks: `src/buildings/districts/bifrost.js`, the garage doors: `bifrost-art.js`.
+Houses: `pipeline/bifrost.json` (105, put in by `pipeline/krokslatt_sheds.py`), looks: `src/buildings/districts/bifrost.js`, the garage doors: `bifrost-art.js`.
 Car parks and playgrounds: `pipeline/bifrost-yards.json`, for `asphalt_yards.py` and `bosgarden_yards.py`.
 
 ## Read off
