@@ -2,11 +2,11 @@
 // The school's paving is in far-yards-school.js, its low walls and stands are the city's survey. How high things are, what grows in the beds and what the play things look like is a guess.
 // m, x east and z south; src/yards/far.js says what is read here.
 import { pointInRing } from '../../core/geo.js';
-import { disc } from '../brunnsbo-towers.js';
+import { way } from '../far-yards-plan.js';
 import { fence } from '../kviberg-grounds.js';
 import { boards, round, table } from '../yard-things.js';
 
-const SOIL = '#5d5345', CHIPS = '#a08f7c', SAND = '#b99a6c', TURF = '#3f7a52', PAINTED = '#7c7b76', FAINT = '#93928d', WHITE = '#dcdcd6', STEEL = '#8d9290';
+const SOIL = '#5c4a3b', CHIPS = '#8a705a', SAND = '#b99a6c', TURF = '#3f7a52', PAINTED = '#7c7b76', FAINT = '#93928d', WHITE = '#dcdcd6', STEEL = '#8d9290';
 const LEAVES = ['#53672f', '#5f7436', '#475a2c'], CONIFER = '#34472b', STONE = '#a5a29b';
 
 /** The beds of shrubs in the lawns and in front of the school. */
@@ -17,9 +17,9 @@ const BEDS = [
   [[-4414.3, 5879.8], [-4410.4, 5885], [-4415.3, 5895.2], [-4418.8, 5890.8]],
   [[-4431.6, 5896], [-4421, 5895.4], [-4419.3, 5898.2], [-4429.6, 5899.9]],
   [[-4416, 5904], [-4412.4, 5908.4], [-4417.5, 5918.2], [-4420.2, 5914.6]],
-  [[-4406.4, 5866.6], [-4403.2, 5868.4], [-4409.4, 5879.6], [-4412, 5877]],
+  [[-4404.6, 5867.4], [-4403.2, 5868.4], [-4409.4, 5879.6], [-4412, 5877]],
 ];
-/** What of two of them is bare. */
+/** Strips of chips along two of them, where nothing grows. */
 const BARE = [
   [[-4440.1, 5866.8], [-4438.5, 5869.1], [-4443.2, 5877.3], [-4445.2, 5875.4]],
   [[-4433.2, 5893.8], [-4423, 5893], [-4421, 5895.4], [-4431.6, 5896]],
@@ -40,10 +40,7 @@ const shrubs = (ring) => {
 /** The painted court before the stage: rays from its middle, faint by now. */
 const COURT = [[-4437.4, 5844.3], [-4422.3, 5843.9], [-4417.4, 5849.2], [-4424.6, 5860.8], [-4437.6, 5861.8]];
 const SUN = [-4432, 5849.6], RAYS = 16;
-const ray = (i, from, to) => {
-  const a = (i / RAYS) * 2 * Math.PI, at = (r, half) => [SUN[0] + r * Math.cos(a) - half * Math.sin(a), SUN[1] + r * Math.sin(a) + half * Math.cos(a)];
-  return [at(from, -0.12), at(to, -0.12), at(to, 0.12), at(from, 0.12)];
-};
+const ray = (i, from, to) => way(0.24, [from, to].map((r) => { const a = (i / RAYS) * 2 * Math.PI; return [SUN[0] + r * Math.cos(a), SUN[1] + r * Math.sin(a)]; }));
 
 // The playground: round at both ends, from one middle to the other, in rings of three colours
 const NORTH = [-4028.6, 6110.6], SOUTH = [-4032, 6120.4], LEAN = Math.atan2(SOUTH[1] - NORTH[1], SOUTH[0] - NORTH[0]);
@@ -76,7 +73,7 @@ export const HEAPS = [
   ...[[-4394.8, 5824.4], [-4395.2, 5829.6], [-4392.8, 5828.2], [-4391.7, 5826.2]].map(([x, z], i) => [x, z, 0.8, 0.55, 0.7, 40 * i, STONE]),
 ];
 
-/** A goal between two posts, its net left out: posts, bar and two stays behind. */
+/** A goal between two posts, its net left out: posts, bar and, on the ground, the frame that reaches `deep` m behind them. */
 const goal = ([x, z], [u, w], deep = 1.4) => {
   const wide = Math.hypot(u - x, w - z), turn = (Math.atan2(z - w, u - x) * 180) / Math.PI, [a, b] = [((w - z) / wide) * deep, ((x - u) / wide) * deep], bar = (i, lift) => [(x + u) / 2 + a * i, (z + w) / 2 + b * i, wide, 0.09, 0.09, turn, WHITE, lift];
   return [bar(0, 2), bar(1, 0.05), ...[[x, z], [u, w]].flatMap(([p, q]) => [[p, q, 0.09, 0.09, 2.05, turn, WHITE], [p + a / 2, q + b / 2, 0.07, deep, 0.07, turn, WHITE, 0.05]])];
@@ -88,7 +85,7 @@ export const BLOCKS = [
   ...[[0.45, 5841.05], [0.3, 5842.15], [0.15, 5843.25]].map(([tall, z], i) => [-4430.6 + 0.5 * i, z, 13, 1.1, tall, 1.5, '#a89c84']),
   // The gravel pitch: its goals, the fence along two of its sides
   ...goal([-4393.9, 5914.9], [-4398.1, 5911.9]), ...goal([-4364.9, 5875], [-4360.2, 5878.4]),
-  ...fence([[-4407.6, 5901.6], [-4390, 5920.4]], 4, 1), ...fence([[-4364.2, 5872.8], [-4352, 5880.4]], 4, 1),
+  ...[[[-4407.6, 5901.6], [-4390, 5920.4]], [[-4364.2, 5872.8], [-4352, 5880.4]]].flatMap((line) => [...fence(line, 4, 1), [...line[1], 0.08, 0.08, 4, 0, '#3c4642']]),
   // Seats of concrete along the walks, and the five by the pitch
   seat(-4391.9, 5838.8, 2, 65), seat(-4389.6, 5841.6, 2, -25), seat(-4388.6, 5845.3, 2, -25), seat(-4380.2, 5837.2, 2, 0), seat(-4371.4, 5837.2, 1.2, 0), seat(-4396.4, 5815.2, 2.8, 68), seat(-4393.2, 5813, 2.8, 68),
   ...[[-4393.6, 5884.4], [-4392.4, 5883.2], [-4393.4, 5882.6], [-4392.2, 5881.4], [-4391.2, 5881.6]].map(([x, z]) => seat(x, z, 1.1, 50)),
