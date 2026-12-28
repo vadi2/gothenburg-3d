@@ -48,7 +48,7 @@ export function createHud(ctx) {
   // The note with the address opens and closes by itself (index.html). It must not leave Space and Enter to its button after a click, and Escape only closes it.
   const contact = document.getElementById('contact');
   document.getElementById('contact-link').addEventListener('click', (e) => { if (e.detail) e.currentTarget.blur(); }); // 0: pressed with a key, which goes on from there
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && contact.matches(':popover-open')) e.stopPropagation(); }, true);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && contact.matches(':popover-open')) e.stopImmediatePropagation(); }, true); // not the map or a history below it either
 
   // On a phone these two, the badge (live-card.css) and the hint about dragging stand clear of the menu, whose words may take two lines.
   new ResizeObserver(([menu]) => document.documentElement.style.setProperty('--menu', `${menu.target.offsetHeight}px`)).observe(el('hud-menu'));

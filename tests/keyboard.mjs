@@ -57,6 +57,9 @@ try {
   check('on a French keyboard the comma, where others have M, opens nothing', !(await mapOpen()));
   await taken('Semicolon', 'm');
   check('and its M opens the map', await mapOpen());
+  await page.evaluate(() => document.getElementById('contact').showPopover());
+  await page.keyboard.press('Escape');
+  check('Esc closes the note with the address first, and the map stays', !(await page.locator('#contact').isVisible()) && await mapOpen());
   await taken('Escape', 'Escape');
   check('F belongs to the game', await taken('KeyF', 'f'));
   check('F takes off', (await mode()) === 'fly', await mode());
