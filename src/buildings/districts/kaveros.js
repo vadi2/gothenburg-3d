@@ -26,7 +26,7 @@ const field = (x0, z0, x1, z1, d0 = 2, d1 = 2) => {
 const SUN = { solar: { to: [0, -1] } };
 const basun = (cells) => home([CREAM, '#dccb9c'], '#c4693f', { pitch: 0.36, bend: 1, cells, balcony: rails('#d9d2bd', { to: [-0.7, -0.7] }) });
 const works = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, cap: felt, ...more });
-const offices = (at, cells) => ({ style: LAMELLA, walls: ['#b9bab6'], plain: 1, seed: 255, roof: 'hipped', pitch: 0.15, sheet: '#7d8f6c', stack: 0, noPlant: 1, pyramid: { at, half: 5, rise: 3.2, from: 15.1, way: [0.98, 0.2] }, cells });
+const offices = (at, cells) => ({ style: LAMELLA, walls: ['#b9bab6'], plain: 1, seed: 255, roof: 'hipped', pitch: 0.15, span: 17, sheet: '#7d8f6c', stack: 0, noPlant: 1, pyramid: { at, half: 5, rise: 3.5, from: 14.8, way: [0.98, 0.2] }, cells });
 const DOME = Array.from({ length: 12 }, (_, i) => [-1640.2 + 2.3 * Math.cos((i * Math.PI) / 6), -4898.8 + 2.3 * Math.sin((i * Math.PI) / 6)]).flat();
 const garages = works('#a9a69d', '#6a7076', { style: PLAIN, noPlant: 1 }); // a gate for each car, where a hall has windows
 const boards = (wall, sheet, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'gabled', pitch: 0.25, sheet, ...more });
