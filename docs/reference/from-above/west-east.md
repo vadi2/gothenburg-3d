@@ -478,6 +478,3 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (2736, 2782) 24 x 50 m: in the game the preschool is a U under one brown pitched roof, with lawn on both sides; in the photo a straight block of 14 x 50 m has the brown roof; low flat grey additions stand at its sides, and the yard to the west is paved and sandy.
 - (3480, 2815) 75 x 50 m: in the game the golf club is two plain grey blocks on a lawn, joined by nothing; in the photo several wings with roofs at different heights, joined by a passage, with a paved court between them.
 - (3510, 3230) 105 x 65 m: in the game a striped football pitch with all its white lines and goals; in the photo an unmarked grass field without lines, with trodden earth at the edges.
-
-## T57: its houses and yards, more than fit in docs/found (1)
-- (-2145, 3950) 42 x 45 m: the hipped tile roof is there; in the photo it also has an open court of 8 x 9 m with a glass roof in the south-west, at (-2153, 3943), and a second ridge along the south.

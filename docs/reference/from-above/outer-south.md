@@ -11,7 +11,7 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 
 **Why so many streets are missing:** `pipeline/build_outskirts.py` gives the small streets a line only up to `MINOR`, 1400 m from the old play area, or inside `LIVED`. Farther off they "stay pixels", of 8 m, in the picture of the ground: the grey smears below. In `outskirts.bin` there is no line within 40 m of (-2430, 6385), (-3788, 6400), (-2830, 6420), (-2180, 6490), (-3795, 5700), (-3150, 5584) or (-3135, 5820). There are lines at (-3955, 5880) and (-1375, 5512): those two have another cause.
 
-## T01: rock and the height of the ground (35)
+## T01: rock and the height of the ground (37)
 - **(-6366, 4570)** 120 x 70 m: in the game a smooth lawn with a few trees; in the photo bare grey rock, heather and scrub.
 - **(-6231, 4240)** 110 x 110 m: in the game a flat empty lawn; in the photo a hill of bare grey rock with heather.
 - **(-6179, 4345)** 110 x 60 m: in the game a smooth lawn between the houses; in the photo one large slab of bare grey rock.
@@ -26,6 +26,8 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - **(-4000, 6752)** 900 m wide: in the game the world ends in a straight line at z 6752 with blue nothing behind it, in the middle of a housing estate; in the photo the blocks, the street and the tram go on.
 - **(900, 6752)** about 3600 m long: in the game the ground stops in a straight line at z about 6752 along the whole block (x -890 to 2700) with flat pale blue beyond; houses at (2545,6755) and (2380,6750) and a road stub at (2272,6760) stand on or over the edge; in the photo the town and fields go on (photo west of x about 1060 only).
 - **(3100, 6752)** 3900 x 1 m: in the game the world ends in a straight line at z 6752 with plain pale blue behind it; it cuts through a block of flats at (2810,6748), a pond at (2950,6750), houses at (3700,6752), (3945,6752) and (4740,6752); roads and tracks stop about 10 to 20 m before it, for example (3422,6725).
+- **(-3965, 6757)** 13 x 60 m: in the game an eight-storey slab sticks 17 m out over the edge of the map into the blue; in the photo it stands on lawn and paths. The houses stand right: the ground ends at z 6752.
+- **(-3548, 6767)** 60 x 30 m: in the game two long slab blocks stick 30 m out over the edge of the map into the blue, at -3570 and -3526; in the photo they stand among lawns and yards. The houses stand right: the ground ends at z 6752.
 - (-5836, 4252) 70 x 60 m: in the game lawn with a few small grey flakes; in the photo a hill of stepped bare rock down to the street.
 - (-4420, 4625) 50 x 40 m, and 40 x 30 m at -4465,4655: in the game plain dark green forest floor; in the photo bare rock slabs in the wood.
 - (-3415, 4310) 80 x 80 m: in the game green floor; in the photo bare slabs of grey rock between the pines.
@@ -266,27 +268,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (3655, 5325) 20 x 22 m: in the game trees and lawn; on OpenStreetMap a playground, with a net of paths west of it and a passage under the railway at (3635,5365).
 - (3460, 5805) 250 x 250 m: in the game the Forsaker building area is rubble with sharp-edged slabs of cracked concrete, and without a single road; on OpenStreetMap it is a building site with one street running diagonally through it from (3410,5815) to (3500,5745).
 - (3530, 6400) 40 x 26 m: in the game empty lawn between the terraces; on OpenStreetMap a playground.
-
-## T57: its houses and yards, more than fit in docs/found (19)
-- **(-3620, 6095)** 70 x 90 m: in the game two flat boxes stand on an empty lawn inside the junction; in the photo a petrol station: canopy over the pumps, wash hall and asphalt all round.
-- **(-3465, 6485)** 130 x 110 m: in the game a flat lawn with a few trees, and a path that stops in the middle; in the photo a park on a hill of bare rock and brush, with a ring of paths, playground and pavilion.
-- **(-3200, 6355)** 55 x 105 m: in the game a hall with a bare pale metal roof; in the photo an open parking deck with marked bays and a triangular ramp well at its south end.
-- **(-3965, 6757)** 13 x 60 m: in the game an eight-storey slab sticks 17 m out over the edge of the map into the blue; in the photo it stands on lawn and paths.
-- **(-3548, 6767)** 60 x 30 m: in the game two long slab blocks stick 30 m out over the edge of the map into the blue, at -3570 and -3526; in the photo they stand among lawns and yards.
-- **(-3249, 6601)** 35 x 77 m: in the game a hall with a bare pale metal roof; in the photo a parking deck in two halves with marked bays and ramps.
-- **(-3247, 6702)** 35 x 78 m: in the game a hall with a bare pale metal roof; in the photo the second parking deck, with marked bays.
-- (-3410, 4895) 45 x 35 m: in the game a lawn between the skating hall, the football hall and the white house; in the photo a paved yard, wall to wall.
-- (-3402, 4830) 140 x 85 m: in the game the football hall has a flat roof with 20 boxes; in the photo a vaulted roof in long bands, no boxes, a row of solar panels 115 m long and a lower blue strip round the east side.
-- (-3130, 5165) 20 x 12 m: in the game lawn among trees; in the photo a playground with a blue rubber ground, a second round one 20 m north-west, and paths through the park that are missing too.
-- (-3030, 5226) 65 x 35 m: in the game the walled yards on both sides of the church are closed by green ribbed roofs; in the photo open grass courts behind a red wall. The church is a plain gable in the game, a stepped brown roof with an open front in the photo.
-- (-3726, 5990) 30 m across: in the game the round end of the car park deck is closed by a flat roof; in the photo it is an open spiral ramp with a hole in the middle.
-- (-3625, 5680) 30 x 30 m: in the game the raised middle of the red school roof is bare; in the photo most of it is covered with solar panels.
-- (-3130, 5935) 60 x 90 m: in the game the raised courtyards between the angular towers are flat dark-green ribbed roofs with nothing on them; in the photo gardens with paths, beds and glasshouses.
-- (-3065, 5730) 25 x 50 m: in the game the courtyard is a black slab with a pale triangle; in the photo a garden court with paths and beds; the next court at -3114,5845 the same.
-- (-3230, 6300) 60 x 110 m: in the game lawn between the tall office house, the shopping centre and the parking deck; in the photo streets, bays and paving, wall to wall.
-- (-3170, 6672) 14 x 17 m: in the game the shop roof is closed; in the photo a square courtyard with a terrace is cut out of its south-west part.
-- (-3150, 6695) 90 x 20 m: in the game rubble, lawn and a dead-end stub south of the shop; in the photo the delivery yard of asphalt with containers.
-- (-3014, 6643) 22 x 14 m: in the game a strip of rubble in the lawn; in the photo a petrol station canopy with an asphalt yard, kiosks beside it.
 
 ## T59: its houses and yards, more than fit in docs/found (5)
 - (2800, 4632) 15 x 55 m: in the game a white roof; in the photo dark grey; the shed at (2768,4615) is pale in the game and dark grey too.
