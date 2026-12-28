@@ -104,7 +104,7 @@ export const GROUNDS = [
 ];
 
 /** Nothing is planted on these. */
-export const GROUND_PLACES = [...[...SQUARE, ...SCHOOL, ...HILL_SCHOOL, ...BIG, ...SMALL, ...ROUND, ...LOOP, ...GRAVELS, ...SANDS].filter(([, , , above]) => !above).map(([, outline]) => outline), GARDEN];
+export const GROUND_PLACES = [...[...SQUARE, ...SCHOOL, ...BIG, ...SMALL, ...ROUND, ...LOOP, ...GRAVELS, ...SANDS].filter(([, , , above]) => !above), ...HILL_SCHOOL].map(([, outline]) => outline).concat([GARDEN]);
 
 /** Play places: x, z, how far they reach and what stands there. */
 export const GROUND_THINGS = [
