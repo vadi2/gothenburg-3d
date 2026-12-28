@@ -21,7 +21,7 @@ const { LOOKS, named } = nameLooks('tofta', [
   ...all(sheet('#c9ab72', '#c6d0d3', { brick: 1 }), [[-2258.7, 6472.4]]), ...all(flat('#b98d63', '#9fb8ae', { brick: 1, plain: 1, noPlant: 1 }), [[-2311.4, 6468]]),
   ...all(low('#c6b18a', '#b06a50', { brick: 1 }), [[-2811.6, 6505.9], [-2790, 6516.1], [-2824.7, 6482.9]]),
   ...all(works('#cfd2cf', '#66727a'), [[-2877.2, 6519.8]]), ...all(works('#b4b8b8', '#687880'), [[-2288.3, 6493.6], [-2323.9, 6532.3], [-2321.9, 6560.7], [-2341.1, 6683.9], [-2235.8, 6628.1]]), ...all(works('#8f999e', '#66747c'), [[-2379.9, 6675.8]]),
-  ...all(works('#dfe3e2', '#e0e8e8', { shut: 1 }), [[-2333.2, 6702.8]]), ...all(works('#c4c9c8', '#c8d0d0'), [[-2028, 6664.8]]), ...all(sheet('#cfc4ad', '#4f5d58', { roof: 'hipped', pitch: 0.4 }), [[-2988.2, 6709.4]]), ...all(flat('#cfc4ad', '#5d6c6c', { noPlant: 1 }), [[-2991.1, 6723.2]]),
+  ...all(works('#dfe3e2', '#e0e8e8', { shut: 1 }), [[-2333.2, 6702.8]]), ...all(works('#c4c9c8', '#c8d0d0'), [[-2028, 6664.8]]), ...all(sheet('#cfc4ad', '#4f5d5d', { roof: 'hipped', pitch: 0.4 }), [[-2988.2, 6709.4]]), ...all(flat('#cfc4ad', '#5d6c6c', { noPlant: 1 }), [[-2991.1, 6723.2]]),
   ...all(works('#d3d4d0', '#575e63', { cap: '#c9ccca', noPlant: 1 }), [[-3019.6, 6496.1], [-2990.7, 6493.2]]), // the petrol station by the roundabout, see ../../yards/far/outer-south.js
   ...all(flat('#c8c3b8', '#565a5b', { plain: 1, noPlant: 1 }), [[-2412.1, 6448.4], [-2385.4, 6472.1], [-2383.8, 6498.9], [-2423.2, 6494.1]]),
   ...all({ ...garages('#dfd3b4', '#cd8152'), roof: 'gabled', pitch: 0.3 }, [[-2499.2, 6527.1], [-2475.1, 6530.3]]),
