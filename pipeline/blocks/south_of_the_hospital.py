@@ -1,6 +1,13 @@
 # Two houses south of Högsbo's hospital, beyond the old edge of the map, each one outline on the map. Cut where the aerial photo of 2025 shows a seam in the roof; the eaves of each part but one are
 # measured on the city's survey as in measure_heights.py. They all come from beyond_edge.py.
 BLOCKS = [
+    # The long house of the old hospital: its red part with high walls, and south of it, up the slope, the later one under pale sheet round a terrace. The terrace's height is a guess
+    ((-22433, -44293), 22, [
+        (6.8, [-22510,-44285,-22602,-45255,-22424,-45273,-22399,-45013,-22358,-45017,-22344,-44863,-22298,-44868,-22287,-44759,-22333,-44755,-22314,-44554,-22353,-44551,-22330,-44303,-22375,-44299,-22372,-44276,-22430,-44271,-22433,-44293], {"e": 1}),  # -2244,4477
+        (4.2, [-22603,-45269,-22685,-45261,-22701,-45430,-22616,-45438], {"e": 1}),  # -2265,4535
+        (3.4, [-22608,-45325,-22616,-45438,-22633,-45612,-22490,-45626,-22479,-45503,-22446,-45506,-22424,-45273,-22474,-45268,-22479,-45313], {"e": 1}),  # -2253,4545
+        (2.4, [-22602,-45255,-22603,-45269,-22608,-45325,-22479,-45313,-22474,-45268], {"e": 1}),  # -2254,4529
+    ]),
     # Three floors round three yards and on along the slope
     ((-26877, -48597), 56, [
         (11.1, [-27193,-46759,-27193,-46883,-27229,-46883,-27229,-46888,-26694,-46888,-26692,-46759], {"e": 1}),  # -2694,4682
