@@ -5,10 +5,11 @@ import { hash01 } from '../../core/geo.js';
 const RUSTY = ['#573628', '#4b382c', '#64442f', '#443a33', '#77706a'], PAINTED = ['#dcdcd4', '#b7bcbc', '#8f9498', '#4f6350', '#2a4f7c', '#7d3a33', '#c9b48a', '#5f666b'];
 // Where they are packed: middle, half its length and width, the way the rows run and how the things stand to them (degrees), of a hundred cars, vans; the rest are parts. Rusty or painted.
 const PLACES = [
-  [6176, -3027, 9.5, 9, -8, 80, 25, 35, 0], [6197, -3027.6, 11, 7.6, 8, 45, 35, 30, 0], [6217, -3025, 8, 9, -10, 15, 25, 25, 0], [6200, -3015.4, 22, 2.6, 8, 85, 55, 25, 0], // north of the house
+  [6176, -3027, 9.5, 9, -8, 80, 25, 35, 0], [6197, -3027.6, 11, 7.6, 8, 45, 35, 30, 0], [6217, -3027.4, 8, 6.4, -10, 15, 25, 25, 0], [6195, -3014.7, 17, 2.6, 8, 85, 55, 25, 0], // north of the house
   [6200.6, -2991, 7.4, 4, 8, 20, 25, 30, 0], [6188.6, -2985.6, 3, 7, 8, 80, 35, 25, 0], [6202, -2982.6, 5.4, 4, 8, 5, 30, 30, 0], // in its court
   [6180, -2966, 8, 6.4, 8, 85, 10, 15, 1], [6194.6, -2965, 3, 8, 8, 85, 10, 20, 1], [6209.6, -2966, 8, 6.4, 8, 80, 10, 15, 1], [6225.8, -2968, 4.6, 6, 8, 85, 5, 15, 1], // along the street: rust
   [6225.6, -2994, 3, 12, 8, 80, 25, 30, 1], // east of it
+  [6219, -3015.6, 6, 2.6, 8, 85, 40, 30, 0], // and by its north-eastern corner
 ];
 const GLASS = '#1f2528';
 const LONG = 5.2, WIDE = 2.9; // m: the room for one
