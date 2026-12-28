@@ -34,7 +34,7 @@ Outside the city: no survey of houses or ground, and the aerial photo of 2025 st
 - Ljungkullen (6085 to 6365, -1395 to -1190): built in 1968, three floors (energy declarations and adverts of nos. 1, 3 and 5). Twelve slabs under low dark roofs with pale yellow gables; four that step down to the south, three floors, then two, then one, with a terrace on each step. Service houses of one floor between them, a parking deck at (6205, -1249): outline, stair houses, rows of bays and where the cars stand off the photo; in it the northern half lies half a floor higher, in the game it is level. The big house beside it (6294, -1269), pale green sheet with two courts in the roof, is not named on the map: drawn as a plain hall.
 - Fröjas backe (5990 to 6180, -1145 to -965): white villas of two floors under shallow dark roofs. The carport along each is not on the map: a strip of 8 by 3.3 m on the side where the photo shows it, its size a guess.
 - Utmarksvägen, Harvägen, Illervägen: the map says flats, the photo shows houses of one or two homes; drawn as such.
-- Oxledsskolan (6371, -1134) lies beyond the end of the ground and is left out.
+- Oxledsskolan (6371, -1134) lies half beyond the end of the ground (x 6368): its western part stands there, flat and dark; 7 m high is a guess, as are its walls.
 
 ## Kvarnhjulsvägen and the villas in the south (z -1000 to -500)
 - (6310, -878): flats on three sides of a court under a roof of glass (photo). Its shadow and that of the villas beside Fröjas backe in the same photo make it about 8.7 m high, three floors; the walls are a guess. West of it four roofs for cars in a row, moved to where the photo shows them; the map has them 5 to 10 m farther east.
@@ -63,3 +63,12 @@ Outside the city: no survey of houses or ground, and the aerial photo of 2025 st
 - **The rows in the south** (5460 to 5790, -1090 to -570): roof tone of every home, of its slope in the sun, from the photo of 2025, on which moss has gone from many since 2021 (nine homes under the shadow of a tree there still have their tone of 2021; `pipeline/savedalen_rows.py`). Faded tan where the tiles are bare, olive where moss covers them.
 - **Green roofs**: six of old copper or painted sheet, their tone read off the same photo. The dark one at (5623, -1514) lies on a ridge from north to south; the wing to the east that the photo shows is not drawn.
 - **Pools**: 20, by eye in the photo of 2021, and once more by their blue (`pipeline/skar_pools.py`). Place, size and outline seen; edge and deck guessed. Two stand 0.8 m further from their house than in the photo, where the map has the wall.
+
+## The eastern edge, and what the map lacks west of it
+Read off the photos of 2025 (up to x 6000) and 2021, about half a metre exact.
+- **Seven houses no map has**: slabs of flats at (6348, -1752) and (6352, -1717), a house in two steps from (6311, -1625) to (6365, -1649), villas at (6361, -2040) and (6363, -2019), and Oxledsskolan. Those that go on beyond the ground end at x 6366. As high as their neighbours: a guess. Doors: guesses.
+- **The new houses by Vallhamra torg**: brown and green stonecrop on the roof, grey sheet along the side of the balconies.
+- **The court at (6311, -881)**: glass between white bars, 2.7 m apart across the slope and about 1.5 m along it. That its ridge is 1.6 m high is a guess.
+- **The sports hall at (6039, -2361)**: a grey vault over the hall, flat roofs in the east. Its rise, 2.6 m, is a guess.
+- **Helenedal's great barn (5211, 3822)**: one low slope of dark sheet with five roof lights, concrete between the barns.
+- **Grounds** (`src/yards/far/eastern-grounds.js`): the school at (5140, -1290), the car parks at (5135, -1862) and (5192, -1118), the playground behind the kiosk at (5223, -350), the riding ring of orange sand at (5351, 380) with one rail across it. The pitch at (5462, -1508) is green with white lines.

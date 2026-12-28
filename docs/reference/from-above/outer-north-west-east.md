@@ -486,14 +486,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-4716, -568) 36 x 33 m: in the game one flat dark roof; in the photo a saw-tooth roof with seven ridges.
 - (-4719, 185) 50 x 40 m: in the game the L-shaped office has a nearly white flat roof; in the photo a dark grey roof with a raised plant storey.
 
-## T67: its houses and yards, more than fit in docs/found (6)
-- (6039, -2358) 34 x 50 m: in the game one flat light grey roof standing in lawn; in the photo a dark grey vaulted hall roof with a lower wing along the east side.
-- (6362, -2030) 10 x 11 m, two: in the game empty lawn on the east side of the street between z -2050 and -1980; in the photo two houses, at 6361,-2041 and 6367,-2021.
-- (5461, -1508) 20 x 13 m: in the game a plain brick-red rectangle; in the photo a green artificial pitch with white lines.
-- (6290, -1510) 90 x 90 m: in the game all roofs of the new quarter are plain dark red sheet; in the photo they are brown-green planted roofs with grey sheet parts and roof terraces.
-- (6297, -855) 35 x 50 m: in the game the big courtyard is covered by one flat turquoise plane; in the photo a glazed roof with a fine white grid of bars and the yard visible below.
-- (6350, -1120) 30 x 70 m: in the game a sand strip with a path across it and lawn; in the photo a large dark-roofed school or nursery with a paved yard, half beyond the edge of the map.
-
 ## T69: its houses and yards, more than fit in docs/found (6 of 20 left)
 - (-6535, 3460) 110 x 60 m: in the game lawn; in the photo bare rock with pines above the yard. For Team A: the ground.
 - (-5900, 3135) 120 x 50 m: in the game an even yellow lawn down to the water; in the photo a wide belt of brown reeds. For Team A: the ground.

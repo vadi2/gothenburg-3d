@@ -61,7 +61,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('gamNorth', [
   // Shops, offices and a deck for cars across the street
   [2784.1, -2588.3, modern('#9a9d9c', '#a7a29a', { paved: 1, works: [{ at: [2750.4, -2605.6, 2758.6, -2602.4, 2780.2, -2555.8, 2772, -2552.6], skin: 'copper', walls: 0.5 }] })], [2751.9, -2575.6, modern('#8c4f42', '#56626b', { brick: 1, works: [{ at: [2745, -2603.8, 2749.4, -2605.6, 2771, -2552, 2766.6, -2550.3], skin: 'blueglass', walls: 0.3 }] })],
   // The people's house of 1959: red brick, and two houses in render
-  [2709.2, -2665.9, modern(RED, '#4b5359', { brick: 1 })], [2755, -2649.7, modern('#d6cfbd', '#a9b3b0')], [2720.2, -2628.8, modern(RED, '#4b5359', { brick: 1 }), 38],
+  [2709.2, -2665.9, modern(RED, '#4b5359', { brick: 1 })], [2755, -2649.7, modern('#d6cfbd', '#4f575c')], [2720.2, -2628.8, modern(RED, '#4b5359', { brick: 1 }), 38],
   // The school of 1919: boards over a high foot of brick, hipped tiles. North of it that of 1950 in red brick, three storeys along the street; the new wing in the yard and the gate between them
   [2689.1, -2738.5, { style: LANDSHOVDING, plain: 1, walls: ['#d8bf80'], foot: [3.8, '#9c7664', 1], roof: 'hipped', tiles: 1, felt: ORANGE, ...stacks(12, '#7d5043') }],
   [2710.8, -2832.2, { style: LAMELLA, plain: 1, walls: ['#8f5443'], brick: 1, roof: 'gabled', tiles: 1, felt: ORANGE, ...stacks(16, '#9cc0ad') }],
