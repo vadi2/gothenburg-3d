@@ -100,6 +100,9 @@ export const HOUSES = [
 /** The cars on the deck, for features/roof-cars.js. */
 export const CARS = [{ on: [-2375, -3967], way: [0.82, -0.57], cars: [[-2361, -3947], [-2362, -3949.5], [-2363.5, -3951.5], [-2371, -3959.5], [-2373, -3964.5], [-2378, -3972.5], [-2379, -3974.5], [-2383.5, -3980], [-2387, -3983.5], [-2391, -3990]] }];
 
+/** The court under glass in the hall's roof and its strips of light, see ../slope-works.js. */
+const HALL_TOPS = [{ kind: 'terrace', at: [-2156.2, 3945], w: 8, d: 8, cheek: '#d9dbd6' }, { kind: 'pane', at: [-2135, 3940.6], w: 12.4, d: 1.7, col: '#d9dbd6' }, { kind: 'pane', at: [-2141, 3952.6], w: 5, d: 1, col: '#d9dbd6' }, { kind: 'pane', at: [-2150.4, 3954], w: 1, d: 5, col: '#d9dbd6' }];
+
 export function settle(buildings) {
   let found = 0;
   for (const b of buildings) {
@@ -113,6 +116,7 @@ export function settle(buildings) {
     }
     if (gables) b.gables = gables;
     if (solar) b.solar = solar;
+    if (look === 'topsHall') b.tops = HALL_TOPS;
   }
   return found;
 }

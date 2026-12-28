@@ -4,6 +4,7 @@
 import { INDUSTRY, MODERN, PLAIN } from '../styles.js';
 import { DECKS } from '../../yards/far/topasgatan.js';
 import { DECK, floorsOf, pinDecks } from './backa.js';
+import { lay, openRoofs } from './roof-pieces.js';
 import { WEATHERED, all, chimneys, flat, floors, markStores, nameLooks, settleHouses, store } from './settle.js';
 
 const SEDUM = '#6b6340', WHITE = '#e8e6de', STONE = '#b9b5aa', GREY = '#66747f', TILES = '#b56a4b';
@@ -37,6 +38,10 @@ const fields = (...spans) => spans.map(([from, to]) => `${from}:${to},-1.2:-5.6`
 const PATH_ENDS = [-3982, 5957.4, -3973.9, 5971.7, -3966.2, 5985.2, -3957.8, 6000, -3949.9, 6013.9, -3942, 6027.8, -3933.8, 6042.1, -3925.9, 6056];
 const honey = (to, more) => hipped('#cfa564', undefined, { ...WEATHERED, brick: 1, foot: [0.8, STONE], balcony: { cols: [WHITE], every: 2, from: 1, min: 14, to }, ...more });
 const low = (wall, felt, more) => flat(wall, felt, { style: MODERN, ...more });
+
+/** A deck in two halves behind a wall along x: the western one of darker asphalt; huts at both ends of the bays beside the wall, and between them a passage with walls from one z to the other. */
+const halved = (x, north, [from, to], south) => ({ ...DECK, felt: '#7b7b7a', works: [lay('ash', x - 16.4, north, x, south, 0.04), lay('pale', x - 0.15, north, x + 0.15, south, 1), lay('light', x + 0.4, north, x + 5.6, north + 2.4, 2.4), lay('light', x + 0.4, south - 5, x + 5.6, south, 2.4),
+  ...[from, to].map((z) => lay('pale', x, z - 0.12, x + 5.6, z + 0.12, 1))] });
 
 const { LOOKS, named } = nameLooks('topas', [
   ...floors(3, [[-3609.8, 6625.4, topas()]]), // 9.5 m high, the others 10.7 or more
@@ -87,13 +92,15 @@ const { LOOKS, named } = nameLooks('topas', [
   [-3579.5, 6271.6, { ...DECK, cap: undefined, art: [{ kind: 'parked', near: [-3539, -6271], slabs: [[2.1, 2.5]], hex: '#a9aca9', dark: '#989b98', deep: '#989b98', ways: [[6.2, 11.4, 2.05]] },
     { kind: 'roofWall', hex: '#c2c5c4', skip: [0, -1] }, { kind: 'roofWall', hex: '#c2c5c4', to: [0, -1], at: [[7.7]] }],
     tower: { ring: [-3609.9, -6268.4, -3605.5, -6268.4, -3605.5, -6264.7, -3609.9, -6264.7], h: 5, wall: '#6f6a66', gable: '#6f6a66', blind: 1, noPlant: 1, deck: '#5b5653', cap: '#5b5653' } }],
-  ...all(DECK, [[-3705.3, 6630.9], [-3246.3, 6602.9], [-3244.8, 6701.65], [-3354.75, 6438.9], [-3337.3, 6446.1]]),
+  ...all(DECK, [[-3705.3, 6630.9], [-3354.75, 6438.9], [-3337.3, 6446.1]]),
+  [-3246.3, 6602.9, halved(-3246.4, 6565.6, [6613.4, 6618.2], 6640.2)], [-3244.8, 6701.65, halved(-3245.1, 6664.4, [6712.4, 6717.2], 6738.8)],
 ]);
 export { LOOKS };
 
 /** Looks for the houses on Topasgatan and Briljantgatan. Returns how many were found. */
 export function settle(buildings) {
   const found = settleHouses(buildings, named, LOOKS);
+  openRoofs(buildings, [[-3158.05, 6614.65, [[-3175.6, 6664], [-3164.6, 6664], [-3164.6, 6680], [-3175.6, 6680]]]]); // the court in the middle of the shops
   pinDecks(buildings, floorsOf(DECKS)); // the cars stand on their roofs: far-yards.js
   markStores(buildings, LOOKS);
   for (const b of buildings) {
