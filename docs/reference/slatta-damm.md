@@ -231,6 +231,6 @@ x -2110 to -1890, z -4412 to -4070, beyond the height grid: 54 homes with steep 
 
 ## Car parks and the meadow, seen straight down
 
-- **Read off the photo of 2025:** the asphalt, its edges and the cars of the lot at -2770,-2640, round the shops at -2825,-2565, of the two lots at -2875,-2740 and -2855,-2718, of the northern half of the car park at -2300,-2740, and the row of 89 bays north of the garages at -2220,-2343 with 37 cars. The meadow at -2530,-2650 has no pitches: an oval path was mown in it. In it, at -2592,-2690, lies asphalt with two goals and nets.
+- **Read off the photo of 2025:** the asphalt, its edges and the cars of the lot at -2770,-2640, round the shops at -2825,-2565, of the two lots at -2875,-2740 and -2855,-2718, of the northern half of the car park at -2300,-2740, and the row of 88 bays north of the garages at -2220,-2343 with 37 cars. The meadow at -2530,-2650 has no pitches: an oval path was mown in it. In it, at -2592,-2690, lies asphalt with two goals and nets.
 - **Guessed:** how high the nets are.
 - **Left out:** wood, bins and trailers behind the shops; most bays along the eastern side of the car park at -2300,-2740.

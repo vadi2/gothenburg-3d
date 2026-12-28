@@ -618,6 +618,12 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-5057, 3851) 46 x 18 m: in the game the parking deck has a plain empty pale roof with a rim; in the photo an open deck with cars, and a row of cars along its south side.
 - (-5004, 3910) 60 x 40 m: in the game street, yards and parking run together into one brown surface with ragged grass scraps; in the photo a clear street with kerbs, and a car park with about 20 cars.
 
+## T73's ground, but Team A's: water, wetland and rock (4)
+- **(-2510, -3995)** 60 x 3 m: in the game nothing crosses the pools; in the photo a wooden footbridge of about 60 m over the wetland.
+- **(-2450, -3900)** 250 x 500 m: in the game the wetland is bright straw yellow with square steps along the wood; in the photo brown reeds and grey willow scrub that merge into the trees.
+- **(-3330, -3010)** 100 x 90 m: in the game pale grey cracked slabs lie like a torn carpet across six gardens; in the photo brown leafy slope with bare trees, no pale stone.
+- (-3240, -3245) 45 x 140 m: in the game a carpet of pale cracked stone between the villas north of the roundabout; in the photo wood and a brown scrub plot.
+
 ## T74: its houses and yards, more than fit in docs/found (38)
 - **(2015, -4990)** 30 x 110 m: in the game the quay is pale scrub with grass; in the photo an asphalt quay with parking bays and a straight edge.
 - **(1896, -4460)** 60 x 90 m: in the game four separate square blocks with two thin strips between them; in the photo two long blocks of 25 x 85 m, whose middle parts are missing in the game.
