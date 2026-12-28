@@ -136,12 +136,12 @@ export const LOOKS = {
   krokNorthRiverAnnexe: { ...HUT, walls: ['#4a4d4e'], felt: '#45494c', cap: '#3a3e40' }, // of the old works, between their two ends; it lies in the shade on the photo
   krokNorthPlant: { ...HUT, walls: ['#b4b0a6'], felt: '#98a4a8', cap: '#7d878b', gates: [0.26, 0.97] }, // six walls and two cut corners
   krokNorthPavilion: { style: PLAIN, walls: ['#d2cbb9'], roof: 'hipped', sheet: '#93a7b0', pitch: 0.3, eaves: 0.25, gates: [-0.86, -0.51] }, // on Norra Krokslättsgatan, entered from the street
-  krokNorthGarageStreet: { ...HUT, walls: ['#c9c4b6'], felt: '#a3a7a8', cap: '#8c8f90', gates: [-0.96, -0.28] }, // between two houses on Eklandagatan
+  krokNorthGarageStreet: { ...HUT, walls: ['#c9c4b6'], felt: '#a3a7a8', cap: '#8c8f90', gates: [-0.96, 0.28] }, // between two houses on Eklandagatan
   krokNorthGarageDark: { ...HUT, walls: ['#e2dfd6'], felt: '#3d4245', cap: '#33383a', gates: [-0.34, 0.94] },
-  krokNorthGarageWhite: { ...HUT, walls: ['#e6e3da'], felt: '#d8d8d4', cap: '#c4c4c0', gates: [-0.38, 0.93] },
+  krokNorthGarageWhite: { ...HUT, walls: ['#e6e3da'], felt: '#d8d8d4', cap: '#c4c4c0', gates: [0.36, -0.93] },
   krokNorthGarageRed: { ...HUT, walls: ['#e2dfd6'], felt: '#9a4f4c', cap: '#7e403e', gates: [0.34, -0.94] },
   krokNorthGarageBrown: { ...HUT, walls: ['#e2dfd6'], felt: '#7a665e', cap: '#65544d', gates: [-0.24, 0.97] }, // along the side of a house
-  krokNorthGarageTiles: { style: PLAIN, walls: ['#e2dfd6'], roof: 'gabled', pitch: 0.35, tiles: 1, gates: [-0.94, -0.33] },
+  krokNorthGarageTiles: { style: PLAIN, walls: ['#e2dfd6'], roof: 'gabled', pitch: 0.35, tiles: 1, gates: [0.33, 0.94] },
   krokNorthPatio: { style: LAMELLA, walls: ['#ab7f55'], brick: 1, shut: 1, plain: 1, roof: 'flat', felt: '#808284', cap: '#8a6a55', board: 0.9, noPlant: 1 },
 };
 
@@ -157,13 +157,14 @@ const HOUSES = [
 ];
 const LOW = new Set(['krokNorthYardStore', 'krokNorthPen', 'krokNorthRiverAnnexe', 'krokNorthPlant', 'krokNorthPavilion']);
 // Dug into the slope behind it: a garage between two houses, whose floor lies a metre above its drive, not two. [x, z, m above the sea]
-export const FLOORS = [[1312.7, 2255.2, 43.4]];
+// The plant house: level with the paved court before its door.
+export const FLOORS = [[1312.7, 2255.2, 43.4], [1520.2, 1855.3, 12.1]];
 
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
     if (LOW.has(b.look)) { b.c = 'shed'; b.hut = 1; } // isLow() in ../classify.js
-    if (b.look?.startsWith('krokNorthGarage')) { b.c = 'garage'; b.g = 1; } // the same: with a look it takes only those with `g`
+    if (b.look?.startsWith('krokNorthGarage')) b.c = 'garage';
     const dug = houseAt(FLOORS, b.r[0]);
     if (dug) { b.floor = dug[2]; b.exact = 1; }
   }
