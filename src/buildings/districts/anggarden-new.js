@@ -6,7 +6,7 @@ import { keepDecks, settleHouses } from './settle.js';
 const flat = (deck, cap, more) => ({ style: LAMELLA, roof: 'flat', deck: [deck], cap, board: 0.3, plain: 1, noPlant: 1, fresh: 1, ...more });
 export const LOOKS = {
   anModules: flat('#5f656a', '#3f9cc0', { walls: ['#d3d5d4'] }),
-  anSheetHall: { style: LAMELLA, walls: ['#dedcd5'], roof: 'hipped', pitch: 0.14, sheet: '#66757f', plain: 1, chimneys: [{ at: [0.27, 0.43, 0.58, 0.74], size: [0.35, 0.35], up: 0.7, col: '#cfd3d4' }], stack: 0 },
+  anSheetHall: { style: LAMELLA, walls: ['#dedcd5'], roof: 'hipped', pitch: 0.14, sheet: '#4c5862', lights: 0, plain: 1, chimneys: [{ at: [0.27, 0.43, 0.58, 0.74], size: [0.35, 0.35], up: 0.7, col: '#cfd3d4' }], stack: 0 },
   anKiosk: { style: WOOD, walls: ['#778899'], roof: 'hipped', pitch: 0.4, sheet: '#c07878', plain: 1 },
   anBlackShed: flat('#33393c', '#2a2e30', { style: WOOD, walls: ['#4b4d4c'], brick: 1 }),
   anGardenShed: flat('#454745', '#33393c', { style: PLAIN, walls: ['#6f675b'], street: 1, gates: [-1, 0] }), // along the fence east of the university's yard, open to the yard

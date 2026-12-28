@@ -10,4 +10,5 @@ x -6592 to -5500, z -5152 to -3090, and x -6050 to -5500 down to z -2538 (two ta
 - **Allotments** at (-5700, -4600): 95 cottages and sheds from the survey, some 60 beds. Not there: greenhouses and tarpaulins.
 - **Quarry** at (-6130, -3130): only its ground.
 - **Traced by hand** (`sorred-by-hand-houses.json`): the dark hall at (-5875, -2910), which the survey lacks; the riding hall and its stable, which it has as one house 2.4 m high.
+- **Houses in the wood** round (-6310, -4600): open gardens with a lane between them, and a gravel yard with some ten cars, two caravans, boats under blue covers and heaps of stone along its western edge (photo of 2025). No tree of the game stands in the gardens (`outskirts-clear.js`); the photo has a few single ones, and the lane is not drawn.
 - **Lists:** `pipeline/far/sorred.json`, `src/buildings/districts/sorred.js`, `src/yards/far/sorred.js`.
