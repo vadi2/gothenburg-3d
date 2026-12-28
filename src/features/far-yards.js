@@ -36,7 +36,7 @@ import { BAYS } from '../yards/hospital-ways.js';
 import { UTBY_ROWS } from '../yards/utby-yards.js';
 import { SORTS, build } from '../yards/play-models.js';
 import { streetMaterial } from './outskirts.js';
-import { COURT_PHOTOS, courtPhoto } from '../yards/court-photos.js';
+import { COURT_PHOTOS, courtPhoto, GREY_GRAVEL } from '../yards/court-photos.js';
 import { far, YARD } from '../yards/far.js';
 import { GAMLESTADEN_LINES, GAMLESTADEN_RINGS } from '../yards/gamlestaden-north-yards.js';
 import { slim } from '../yards/slim.js';
@@ -143,7 +143,7 @@ export default {
       for (const row of TYNNERED_ROWS) jobs.push([ground, row, on]);
       for (const row of GARDEN_ROWS) jobs.push([ground, row, on]);
       for (const row of GROUND_ROWS) jobs.push([ground, row, on]);
-      const gravel = GRAVEL.map(([ring]) => flatToXZArray(flat(ring))), paved = [...COURTS, ...PAVED].map(([, ring]) => flatToXZArray(flat(ring)));
+      const gravel = [...GRAVEL, ...COURTS.filter(([colour]) => GREY_GRAVEL.has(colour)).map(([, ring]) => [ring])].map(([ring]) => flatToXZArray(flat(ring))), paved = [...COURTS, ...PAVED].map(([, ring]) => flatToXZArray(flat(ring)));
       const lanes = far('YARDS').map((rings) => rings.map((ring) => flatToXZArray(flat(ring)))), onLane = (x, z) => lanes.some(([ring, ...holes]) => pointInRing(x, z, ring) && !holes.some((h) => pointInRing(x, z, h)));
       const higher = [...STRIPS, ...GRAVEL].map(([ring]) => flatToXZArray(flat(ring))).concat(paved); // laid over that asphalt
       for (const row of [...BAYS, ...UTBY_ROWS]) jobs.push([ground, row, on]); // after all of those above
