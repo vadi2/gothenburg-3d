@@ -20,6 +20,11 @@ The houses are in `public/data/far-houses.json`, made by `python3 -I pipeline/fa
 ## Guesses
 The pale yellow of the main house at Kvibergsnäs and its wings, and the walls of the villas of Utby: the photo shows their roofs only. Colours of all walls that the photo from above does not show: the pale and grey sheet of the plant, the works along the road, the plastered and brick houses of the estate outside the two developments named. Where the gates and doors of the works are. The colours of the conveyors, the chimney and the two blue halls are seen in the photo.
 
+## North of the plant and along the railway (T54, 28 December)
+Off the aerial photo of 2025 (CC0). `src/yards/far/savenas-offices.js`: the car parks, drives and mown lawns round the offices and the long workshop (4310,-2670). `src/yards/far/savenas-rails.js`: the railway's store with its stacks
+of rails and sleepers on dark ballast (4740,-2575), and the pale gravel yard east of it with lorries and stored goods (4900,-2660). The workshop (4320,-2616) has a glass lantern of 25 x 12 m in its roof.
+Guesses: how high the stacks and the lantern are, what lies under covers, which bays are taken.
+
 ## Left
 - The barracks: how high ridges, cones and gables rise is by eye (the survey ends at the eaves), windows are counted only where a photo shows the wall; the walls that look away from both yards and the park are filled in the same way. The steps between the yards, their lamps and bollards are missing. The western wing had a tent over it in 2025: the wing is drawn like the eastern one.
 - The villas of Utby have ordinary looks here; east of x 4500: `savenas-utby.md`.

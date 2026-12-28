@@ -25,5 +25,9 @@ The middles are x, z in metres.
 | 3233, -5120 | works in two parts and a red shed | outline, heights, roofs | walls |
 | 3759, -4579 | wing of the preschool | outline, roof | walls |
 | 3261, -2764; 3467, -2562 and -2556 | shed; two garden sheds | the first is surveyed, the two others are read off the photo | walls |
+| 3911, -5134 | tall house beside the store, its deck to the east | outline, 14.6 m; dark flat roof with two rooms for machines; the deck lies as high as the ground of the survey | pale walls, offices; the low wall along the deck |
+| 4312, -5135; 4286, -5116 | long house under red tiles, in two parts | outlines, 11 m; panels on the slope towards the main road | brick walls, balconies |
+| 4260, -5136 | low house in the yard before it, tiled | outline, 4.3 m | walls |
+| 3710, -5105; 4273, -5126 | car park south of the street; yard with bays | bays and lanes on the photo | which bays are taken |
 
 The game's ground ends at z -5152. Beyond it, and not built: the long house's northern wing (4090, -5150 to 4050, -5180), the northern corner of its middle part, that of the hall (4017, -5159) and most of the hall's back part, with the terrace and the green area between them. The three end in a plain wall at z -5151.5.
