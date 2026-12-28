@@ -13,7 +13,7 @@ const canopy = (x, z, roof) => [x, z, { style: PLAIN, plain: 1, walls: ['#8f959a
 export const { LOOKS, named: HOUSES } = nameLooks('exportgatanNorth', [
   // Offices: a small tower and a long house before the great works in the west, the wide low one by the car park, the houses round the yard at the main crossing.
   // The wide low one: three wings under pale green sheet and a flat one in the east, round a garden
-  office(1718, -4817, '#b9b2a4', '#687880', 3), office(1695, -4758, '#8d9599', '#77858c', 3), brick(1789.5, -4916, '#c3cfcb', { noPlant: 1 }), office(1806.5, -4920.3, BRICK, '#4b5257', 1, { brick: 1, noPlant: 1 }), office(1692, -4610, BRICK, '#788088', 3, { brick: 1 }), office(1657, -4634, BRICK, '#708088', 1, { brick: 1 }),
+  office(1718, -4817, '#b9b2a4', '#687880', 3), office(1695, -4758, '#8d9599', '#77858c', 3), brick(1789.5, -4916, '#c3cfcb', { wings: 1, pitch: 0.22 }), office(1806.5, -4920.3, BRICK, '#4b5257', 1, { brick: 1, noPlant: 1 }), office(1692, -4610, BRICK, '#788088', 3, { brick: 1 }), office(1657, -4634, BRICK, '#708088', 1, { brick: 1 }),
   office(1629, -4515, RED, '#788088', 3, { brick: 1 }), office(1650, -4501, RED, '#707880', 3, { brick: 1 }),
   office(1585, -4519, PALE, '#a8b8b8', 3), office(1654, -4476, '#b9b2a4', '#788890', 4), office(1886, -4486, '#a59f94', '#7f8890', 2), office(1915, -4481, '#a59f94', '#7f8890', 2), office(1877, -4863, '#d9dad6', '#708088', 1),
   // The hall with solar cells from end to end on its southern wing
