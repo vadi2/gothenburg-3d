@@ -130,7 +130,7 @@ Nearly all white, and that is right. The photo of 2025 shows the south wall of h
 
 Traced on the photo of April 2025, after T77 had compared the game with it from straight above. Beside each place, what the photo shows and the game now has:
 
-- **Långedrag's northern boat yard, (-5580,3010):** one field of grey gravel with some 400 boats in rows, most of them bow to the east-north-east, white or under blue, green and grey covers (`pipeline/boat_yards.py`, `src/yards/far/langedrag-boats.js`). Two more boats on land at Hinsholmen's beach, (-5011,2482), bows to the west.
+- **Långedrag's northern boat yard, (-5580,3010):** one field of grey gravel with some 450 boats in rows, most of them bow to the east-north-east, white or under blue, green and grey covers (`pipeline/boat_yards.py`, `src/yards/far/langedrag-boats.js`). Two more boats on land at Hinsholmen's beach, (-5011,2482), bows to the west.
 - **Car parks,** with as many cars as stood there (`src/yards/far/hagen-car-parks.js`, `hagen-carports.js`): five double rows on worn grey gravel at (-5945,3690), without lines; asphalt at (-5190,2578), (-5030,2474), (-6430,3340), (-5799,3872), (-5205,4009), (-5127,3828) and (-5004,3910);
   round the parking deck at (-5057,3852) and on top of it; under and between the carports at (-5040,2985).
 - **Yards:** the reddish square between two rows of trees at (-5654,4017); the schoolyard at (-6420,3805) with sand, green rubber and a ball court with round ends, 9 x 20 m, between boards; the ring of paths and the court at Lokattsbacken, (-5150,3370).
