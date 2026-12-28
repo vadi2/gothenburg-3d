@@ -269,30 +269,12 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (3460, 5805) 250 x 250 m: in the game the Forsaker building area is rubble with sharp-edged slabs of cracked concrete, and without a single road; on OpenStreetMap it is a building site with one street running diagonally through it from (3410,5815) to (3500,5745).
 - (3530, 6400) 40 x 26 m: in the game empty lawn between the terraces; on OpenStreetMap a playground.
 
-## T61: its houses and yards, more than fit in docs/found (11)
-- **(-1870, 4893)** 35 x 85 m: in the game a lawn with smears and bushes; in the photo a car park with about 40 cars.
-- **(-1322, 5228)** 50 x 40 m: in the game two pale green ribbed metal roofs with a grey strip between them; in the photo two green ball courts with white lines on the roof terrace of the school.
-- (-1972, 4553) 25 x 22 m: in the game bare lawn in the courtyard; in the photo a playground with paving and sand.
-- (-1738, 5005) 45 x 60 m: in the game the north end of the factory is one flat block with one roof; in the photo a narrow tower that throws a shadow of 40 m, with lower wings on both sides and open yards between them.
-- (-1622, 4915) two blocks 35 x 35 m: in the game a flat pale green slab with four boxes; in the photo two hipped green roofs, each with a big glass pyramid, joined by a white stair tower.
-- (-1311, 5007) 8 x 27 m: in the game a black flat-roofed box stands in the wood 10 m from the road; in the photo nothing stands there, only bare trees and ground.
-- (-1285, 5205) 100 x 80 m: in the game speckled rubble, ragged brown patches and full-grown trees behind the school; in the photo a new school yard with winding paths, dog run or play area inside a fence, sand and lawns, hardly a tree.
-- (-1192, 5575) 4 m wide: in the game nothing; in the photo a tall chimney beside the hall, its shadow is 45 m long.
-- (-1894, 6237) 12 x 24 m: in the game the roof is closed; in the photo a deep courtyard with a rim of pipes and railings in its middle.
-- (-1388, 6459) 13 x 13 m: in the game the roof is closed; in the photo a square courtyard in the middle of the house.
-- (-1264, 6440) 45 x 35 m: in the game the whole house has one pale roof at one height; in the photo the western half carries a set-back dark upper floor full of machinery, only the eastern half is white.
-
-## T62: its houses and yards, more than fit in docs/found (10)
-- (-997, 5970) 42 x 38 m: in the game a flat pale pink roof; in the photo a dark brown hipped roof with a small courtyard in the middle.
-- (-775, 5860) whole perimeter: in the game no fence round the prison; in the photo (2025) a high double fence round the whole site.
-- (-850, 6075) two pitches, 40 x 60 m and 25 x 40 m: in the game one large shapeless field of pale yellow sand between the stables; in the photo two fenced grey riding grounds with straight sides and gravel yards between.
-- (-825, 6180) 40 x 60 m: in the game lawn; in the photo fenced horse paddocks along a track.
-- (-498, 6458) 18 x 11 m: in the game no glass in the roof; in the photo a triangular glass roof and stepped, hipped parts round it.
-- (-485, 6340) three rows of houses: in the game flat white roofs; in the photo pitched roofs, dark to the north and light to the south.
-- (-477, 6560) 30 x 70 m: in the game the hall's right part has a violet-grey roof, the link beside it pale metal, no roof light; in the photo the link is a glass roof of about 10 x 70 m, and a glass roof light of about 11 x 18 m stands at (-481,6553).
-- (-250, 6400) 60 x 60 m: in the game few cars and no hedge; in the photo full rows of cars and a path with a hedge.
-- (-129, 6025) long building; middle 20 x 14 m: in the game one brown hipped roof over the whole length; in the photo separate parts: a blue-grey roof in the middle at (-122,6031) and nearly flat parts beside it.
-- (-110, 6390) 90 x 40 m: in the game the car park is empty, with pale rubble along the hall wall; in the photo about 70 cars in marked rows on asphalt.
+## T59: its houses and yards, more than fit in docs/found (5)
+- (2800, 4632) 15 x 55 m: in the game a white roof; in the photo dark grey; the shed at (2768,4615) is pale in the game and dark grey too.
+- (2850, 4910) 120 x 110 m: in the game the yards round the industrial halls are rubble, grass and slabs of cracked concrete with blurred drives; on OpenStreetMap paved drives 4 m wide round the halls in a commercial area.
+- (2880, 5024) 80 x 20 m: in the game two half-circles of asphalt 35 m wide lie in the lawn, cut off straight at z 5023: (2880,5030) twice, at (2859,5030) and (2906,5030); on OpenStreetMap one lawn and a planted area.
+- (2820, 5730) 40 x 38 m: in the game the courtyard of this building is roofed over with one unbroken dark roof; on OpenStreetMap it is an open courtyard.
+- (2167, 6072) 45 x 95 m: in the game the yard between the flats is rubble with loose islands of paving; no photo here in any year, the fault shows in the game itself.
 
 ## T69: its houses and yards, more than fit in docs/found (37)
 - **(-5035, 4341)** 55 x 45 m and 30 x 35 m: in the game bare asphalt and lawn; in the photo two large dark halls with solar panels and a pale annex.
