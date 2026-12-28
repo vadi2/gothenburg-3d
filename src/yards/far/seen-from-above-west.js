@@ -1,5 +1,5 @@
-// Yards west of Biskopsgården that the game had as bare ground: the golf club's driving range and the preschool in Länsmansgården, two car parks at the car works, and the yard of the quarry by Hisingsleden
-// with what stands in it. Traced on the city's aerial photo of 2025 (CC0), as is the filled ground by the harbour (its outline: car-works.js). Formats: ../far.js. docs/reference/car-works.md
+// Yards west of Biskopsgården that the game had as bare ground: the golf club's driving range; in Länsmansgården the preschool, a pitch and a court in the woods; at the car works three car parks and the entrance;
+// the yard of the quarry by Hisingsleden with what stands in it, and the filled ground by the harbour. Traced on the city's aerial photo of 2025 (CC0). Formats: ../far.js. docs/reference/car-works.md, lansmansgarden-west.md
 import { way } from '../far-yards-plan.js';
 
 const disc = (x, z, r, wide = r) => Array.from({ length: 20 }, (_, i) => [x + r * Math.cos((i * Math.PI) / 10), z + wide * Math.sin((i * Math.PI) / 10)]);
@@ -31,11 +31,11 @@ export const COURTS = [
   ['#b5a795', [[-4620.7, -3187.3], [-4600.7, -3184.7], [-4592.7, -3183.3], [-4593.3, -3175.3], [-4603.3, -3175.7], [-4620, -3178.7], [-4626, -3181], [-4624, -3184.7]]], // the preschool's pitch of gravel
   // By the entrance of the car works: beds of sedum, and one of gravel with a path
   ['#6b4a40', [[-6391, -2361.5], [-6370, -2361.5], [-6370, -2356], [-6391, -2356]]], ['#6b4a40', [[-6391.5, -2353], [-6374, -2353], [-6374, -2347.5], [-6391.5, -2347.5]]], [ROCK, [[-6390, -2347], [-6375, -2347], [-6375, -2326], [-6390, -2326]]],
-  // Länsmansgården: the pitch of gravel by the club house in the wood in two parts, with its track, the court of asphalt in its clearing, the yard of the bent house, planks between two of the long ones
+  // Länsmansgården: the pitch of gravel by the club house in the wood in two parts, with its track, the court of asphalt in its clearing, the yard of the bent house, planks between the two long ones and at their northern end
   ['#8f9596', [[-4937, -3004.5], [-4915.5, -2993], [-4921, -2979], [-4945.5, -2992]]], ['#8f9596', [[-4944, -2989.5], [-4920.5, -2975], [-4926, -2966], [-4938, -2974], [-4943, -2982]]],
   [ROCK, way(2.5, [[-4919, -2975], [-4917, -2965], [-4912, -2953]])],
   ['#5f5a58', [[-4470, -2603], [-4458, -2609.5], [-4450, -2608], [-4448, -2592], [-4445, -2586], [-4444, -2570], [-4452, -2561], [-4470, -2557.5], [-4480, -2561], [-4485, -2566], [-4474, -2571], [-4473, -2585], [-4470, -2595]]],
-  ['#c2b8a6', [[-4087, -3193], [-4062.5, -3195], [-4062, -3188], [-4088.5, -3188]]], ['#b08f5e', [[-4051.5, -3305.5], [-4041, -3305.5], [-4041, -3298.5], [-4051.5, -3298.5]]],
+  ['#c2b8a6', [[-4087, -3193], [-4062.5, -3195], [-4062, -3188], [-4088.5, -3188]]], ['#b08f5e', [[-4037.2, -3301.1], [-4050, -3306.8], [-4046.2, -3314], [-4033.6, -3308.4]]], ['#b08f5e', [[-4014.9, -3350.4], [-4027.6, -3356], [-4025.6, -3360.6], [-4012.9, -3355]]],
 ];
 
 /** The tracks of wheels on the filled ground: one every few metres between these four, each from north to south. */
@@ -56,7 +56,7 @@ export const LINES = [
   ...tracks.map((ring) => ['#8b8c8a', ring]),
   ['#c9c5bb', way(1.5, [[-6382.5, -2347], [-6384, -2337], [-6381, -2326]])], ['#4d5150', way(0.25, [[-4945.5, -2992], [-4937, -3004.5], [-4915.5, -2993], [-4921, -2979], [-4945.5, -2992]])], // a path, the edge of the pitch
   // On the court: four squares, and what is painted at its edges
-  ...[[-4459.9, -2586.9, 3.4, 0.1], [-4459.9, -2585.2, 3.4, 0.1], [-4459.9, -2583.5, 3.4, 0.1]].flatMap(([x, z, l, w]) => [[WHITE, [[x, z - w / 2], [x + l, z - w / 2], [x + l, z + w / 2], [x, z + w / 2]]]]),
+  ...[-2586.9, -2585.2, -2583.5].map((z) => [WHITE, [[-4459.9, z - 0.05], [-4456.5, z - 0.05], [-4456.5, z + 0.05], [-4459.9, z + 0.05]]]),
   ...[-4459.9, -4458.2, -4456.5].map((x) => [WHITE, [[x - 0.05, -2586.9], [x + 0.05, -2586.9], [x + 0.05, -2583.5], [x - 0.05, -2583.5]]]),
   [WHITE, disc(-4470, -2582, 1.6, 2.4)], ['#63c3cf', disc(-4473.5, -2561.5, 1.8)], ['#b9d3c6', disc(-4467, -2560.2, 1.8, 0.9)],
   ...GREENS.flatMap(([x, z, r, ...rings]) => [[GREEN, disc(x, z, r)], ...rings.flatMap((colour, i) => (i % 2 ? [] : [[colour, disc(x, z, rings[i + 1])]]))]),
@@ -99,10 +99,10 @@ export const STONES = [
 ];
 const barriers = Array.from({ length: 20 }, (_, i) => ['barrier', -6479 + i * 3.1, -907, 90, i % 2 ? WHITE : YELLOW]);
 export const GOODS = [
-  ['container', -6478.6, -900.2, 90, WHITE, 12.6, 2.5], ['container', -6495, -891, 90, '#6f7477', 9.6, 2.6], ['skip', -6496.2, -883.2, 0, RUST, 4.6, 2.5], ['hut', -6492.8, -859.6, 0, '#b8544e', 5, 3], ['hut', -6420.4, -836.4, 90, '#c9b49a', 3.4, 2.8],
+  ['container', -6495, -891, 90, '#6f7477', 9.6, 2.6], ['skip', -6496.2, -883.2, 0, RUST, 4.6, 2.5], ['hut', -6492.8, -859.6, 0, '#b8544e', 5, 3], ['hut', -6420.4, -836.4, 90, '#c9b49a', 3.4, 2.8],
   ['timber', -6504, -901, 30, PLANKS, 4, 1.4], ['timber', -6501, -896, -35, PLANKS, 4, 1.4], ['timber', -6501.2, -888, 10, RUST, 3.6, 1.4], ['timber', -6512.4, -884.8, 5, PLANKS, 4, 2], ['stones', -6492, -893, 0, WHITE], ['stones', -6492.2, -891, 0, WHITE], ['stones', -6491.6, -889, 0, WHITE], ...barriers,
   // The filled ground: a row along its middle, pipes in it, and what stands at its south-eastern edge
-  ['container', -6273, -217.6, -75, RUST], ['container', -6272, -213.4, -75, '#54302a'], ['container', -6270.8, -209.4, -75, RUST], ['skip', -6269, -203, -78, '#7b8a86', 5, 2.4], ['stones', -6267.6, -197, 0, PALE], ['stones', -6266.6, -194, 0, PALE], ['timber', -6265.6, -186, 90, '#6b7a82', 5, 2],
+  ['container', -6272.3, -217.7, 15, '#54302a'], ['container', -6271.6, -213.8, 15, RUST, 4], ['container', -6271.2, -210.3, 15, '#54302a'], ['container', -6270.3, -207.2, 15, RUST], ['container', -6269, -200.6, 15, '#c9b792'], ['skip', -6270.5, -203.9, 15, '#7b8a86', 3.6, 2], ['stones', -6267.6, -197, 0, PALE], ['stones', -6266.6, -194, 0, PALE], ['timber', -6265.6, -186, 90, '#6b7a82', 5, 2],
   ['timber', -6263.6, -170, 88, RUST, 7, 2.2], ...[-6260.4, -6257.6, -6254.8].map((x) => ['timber', x, -156.5, 88, '#9a6a4c', 12, 2]), ['pallets', -6257, -69, 0, PLANKS], ['pallets', -6257, -66, 0, PLANKS],
   ['container', -6255.7, -54, 90, BLUE], ['container', -6255.6, -47.6, 90, BLUE], ['skip', -6254.5, -34, 90, PALE, 7, 3], ['hut', -6252.6, -23, 0, PALE, 6, 3], ['skip', -6254, -8, 88, RUST, 8, 2],
   ['container', -6124, -84, 40, '#3f9a8c'], ['container', -6122, -81, 40, '#3f9a8c'], ['stones', -6117, -79, 40, PALE], ['stones', -6115, -76.6, 40, PALE], ['container', -6151, -29.4, 36, WHITE], ['container', -6142.6, -35, 36, BLUE], ['timber', -6283, -252, -5, YELLOW, 7, 2],

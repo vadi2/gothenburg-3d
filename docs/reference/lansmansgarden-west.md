@@ -38,7 +38,7 @@ of any size in `src/buildings/districts/lansmansgarden-west.js`. The city's heig
 - Colours of walls that face north, the place of each balcony, doors.
 - How high the steps of the red houses are (18 and 13.5 m): from how far their edges lean in the photo of 2025. That the hall at -4034,-3557 is for cars is the map's word; its walls show in no photo.
 - Which sort each thing on the playgrounds is: read off its shadow.
-- The height of the garages (2.4 m) and of three houses that the base map has no eaves for: two decks (3 m).
+- The height of the garages (2.4 m) and of two decks that the base map has no eaves for (3 m).
 
 ## Left
 

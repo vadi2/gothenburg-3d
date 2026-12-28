@@ -3,7 +3,7 @@
 x -6592 to -5880, z -3090 to 0. Read off the city's aerial photo of 2025 and its survey; no photo from the street was used, so walls, windows and doors are a guess.
 
 - **Halls:** the long one at (-6478, -2500), 217 by 210 m and 12.5 m high, with two higher parts in its south; beside it one of 218 by 146 m (-6191, -2531); in the south one of 400 m along the slope (-6233, -1913), 8 m, with a store of 18 m on its north-eastern side and a strip under pale ribbed roofing on its eastern one. White roofs, all but flat; strips of 6 to 19 m run a little higher across them.
-- **Traced by hand** (`car-works-by-hand-houses.json`, 46 outlines): the survey cuts these halls across from corner to corner or lacks them. Heights it does not give are from the shadows on the photo: a wall of 10.2 m casts one of 16.7 m, so 1.63 m a metre.
+- **Traced by hand** (`car-works-by-hand-houses.json`, 53 outlines): the survey cuts these halls across from corner to corner or lacks them. Heights it does not give are from the shadows on the photo: a wall of 10.2 m casts one of 16.7 m, so 1.63 m a metre.
 - **Head office** (-5987, -2393): steps of pale roofs with four pyramids of glass, a slab across them, a wing in the wood.
 - **Office at (-6552, -2808):** four parts, dark grey and brown roofs, the brown one highest with plant in rows. Its heights are a guess from the shadows. **The quarry's yard** (-6460, -890): crushed grey rock, a grey row of offices, loaders and dumpers, blocks of concrete in rows, caravans.
 - **From straight above** (`src/yards/far/seen-from-above-west.js`): car parks at (-6310, -2790) and (-6551, -1578), grey filled ground with the tracks of wheels at (-6340, -110).

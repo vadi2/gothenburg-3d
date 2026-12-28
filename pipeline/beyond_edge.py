@@ -160,7 +160,7 @@ LOW = {(3102, 34517): 30, # a cottage in the hills north of Brunnsbo
        (10945, 25616): 45, (6926, 25986): 45, (6965, 25731): 45,
        # by Tuvevägen: a shell of bare concrete, about one floor
        (-14397, 30036): 30,
-       # Länsmansgården, the west: two parking decks, a slab like the measured ones beside it
+       # Länsmansgården, the west: two parking decks, three rows of garages
        (-44414, 32994): 30, (-44992, 27906): 30, (-40851, 34967): 24, (-40722, 34927): 24, (-40600, 34879): 24,
        # behind these: a parking deck, four villas
        (2106, 29855): 32, (5352, 29339): 32, (5310, 29307): 42, (6012, 27979): 45, (4554, 30416): 35,

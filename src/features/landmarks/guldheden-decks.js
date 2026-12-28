@@ -75,7 +75,7 @@ export default [
   at('Car park, Ehrenströmsgatan', [64, 3107], [24.1, 3086.3], [46.9, 3065.8], {
     long: 84.2, sea: 64.7, foot: 54.1, huts: [[22.6, 26.4, 0.2, 3.2, 1.8]], rows: [[2.7, 6, 80, 0.05], [12.9, 9, 76, 0.08], [17.8, 9, 76, 0.04], [28, 6, 80, 0.06]], lamps: [[15.3, 18], [15.3, 42], [15.3, 66]],
   }),
-  // 1.8 m above the edge on the map: the game's hill is higher than the real one here and would come up through the deck. To the south and west it lies level with the hill; there grass goes on to the house.
+  // 1.8 m above the edge on the map: the game's hill is higher than the real one here and would come up through the deck. To the south and west it lies level with the hill; in the west 12 m of grass lie between it and the house.
   at('Car park, Doktor Lindhs gata', [84, 2806], [64.4, 2792.7], [96.2, 2785], {
     long: 35.3, sea: 79.1, foot: 70.5, open: [2, 3], rows: [[3.4, 2.2, 30.2, 0.5, 'x'], [14.5, 16.2, 30.2, 0.5, 'x'], [19.4, 12.2, 30.2, 0.45, 'x'], [31.8, 12.2, 30.2, 0.4, 'x'], [3.4, 7, 32, 0.4]], lamps: [[10.2, 17]],
   }),
