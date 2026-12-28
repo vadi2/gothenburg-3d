@@ -296,6 +296,7 @@ export function createRays(device, opts = {}) {
     movingMs = performance.now() - t0;
   }
 
+  /** -> the number that the still tree will have which holds them all (see `now`): until then, what has just stopped moving is in neither. */
   function setInstances(s) {
     const n = Math.min(s.count, maxInstances);
     if (s.count > maxInstances) console.warn(`rays: ${s.count} instances, room for ${maxInstances}`);
@@ -328,6 +329,7 @@ export function createRays(device, opts = {}) {
       stillUses = new Set();
       for (let i = 0; i < count; i++) if (!(flags[i] & 2)) stillUses.add(meshOf[i]);
     }
+    return stillNumber + (stillDirty ? 1 + !!(stillJob || stillUpload) : 0);
   }
 
   function startStill() {
@@ -384,6 +386,8 @@ export function createRays(device, opts = {}) {
       return group;
     },
     steps,
+    /** How many still trees there have been. */
+    get stillNumber() { return stillNumber; },
     wgsl: ({ group: g }) => text.replaceAll('RAYS_GROUP', String(g)).replace('RAYS_STEPS;', `${steps}u;`),
     /** Something is still on its way: keep calling update(). */
     get busy() { return !dead && ([...meshes.values()].some((m) => m.next) || stillDirty || !!stillJob || !!stillUpload || movingDirty || movingNew); },

@@ -60,6 +60,9 @@ Avenyn, what the game shows within 250 m and 700 m of the camera:
   4 to 7 times as slow for a second, with the same trees as in the other rides, and got better in steps of 0.3 s. The suspicion, not proven: a new buffer lies badly at first. Now they do not move at all on that ride
   (`scripts/webgpu/jobs/relocate.js` counts it, without drawing). `&bench&room=130000` brings the old way back, `relocated` in the trail says in which picture it happened.
 - **A tree fitted round other things** (found with the Tuxedo): as many things moved as before, but not the same ones, and the old tree was used for them for one picture, up to 9 times as large as a new one. It is now made anew at once.
+- **Things that vanished for some pictures** (28 December): what had moved and now stood left the tree of what moves at once, but came into that of what stands only when the worker had made it, 3 to 7 pictures later on the Tuxedo, hundreds
+  of things at a time. `casters.js` now writes them among what moves until then (`leaving`).
+- Aboard a ferry the picture is told nothing of the way the deck goes along with the camera (instances have no place of the picture before): shadows are softer there than at rest, without streaks.
 
 ## Open or weak
 - No speed measured on a graphics card. No coarser far meshes: every triangle that is given is traced.

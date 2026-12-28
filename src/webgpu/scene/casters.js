@@ -21,7 +21,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
   const protos = new Map(), sent = new Map(), records = new WeakMap(), asked = new WeakSet(), env = { night: 0, shopGlow: 0.6, nightIn: null, shopIn: null };
   const eye = new THREE.Vector3(), last = new THREE.Vector3(Infinity, 0, 0), was = new THREE.Vector3(), corner = new THREE.Vector3(), at = new THREE.Matrix4(), local = new THREE.Matrix4(), colour = new THREE.Color();
   const buffers = () => ({ transforms: new Float32Array(ROOM * 12), meshes: new Uint32Array(ROOM), tints: new Uint32Array(ROOM), flags: new Uint32Array(ROOM) });
-  let front = buffers(), back = buffers(), nextId = 1, wait = 0, round = 0, walk = null, rush = true, stillCount = 0, movers = [], skins = [], queue = [], fresh = false, triangles = 0, dropped = 0, worst = 0, walkMs = 0, rider = null, rode = false;
+  let front = buffers(), back = buffers(), nextId = 1, wait = 0, round = 0, walk = null, rush = true, stillCount = 0, movers = [], skins = [], queue = [], fresh = false, triangles = 0, dropped = 0, worst = 0, walkMs = 0, rider = null, rode = false, leaving = [], until = 0;
 
   function proto(key, make) {
     let p = protos.get(key);
@@ -279,6 +279,8 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
     }
     // Done: in front with it.
     [front, back] = [back, front];
+    // What moved until now goes on being written until the tree that holds it among what stands is there, or its shadow would be gone for some pictures.
+    const on = new Set(moving.map((c) => c.o)); leaving = [...new Set([...movers, ...leaving])].filter((c) => !c.info.people && !on.has(c.o)); until = Infinity;
     stillCount = stillN; fresh = true; movers = moving; triangles = sum; dropped = left;
     skins = skinned.filter((o) => o.material.visible && roleOf(o.material, o) === 'solid').map(skinOf);
     if (skins.length) { rider = skins[0].o; rode = true; }
@@ -359,6 +361,8 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
       } else if (!walk && round) rush = false;
       // What stands still is in the buffer in front already; what moves is written behind it.
       out = front; n = stillCount;
+      if (rays.stillNumber >= until) leaving = [];
+      for (const c of leaving) if (shown(c.o)) write(c);
       for (const c of movers) {
         if (!shown(c.o)) continue;
         if (c.info.people) writePeople(c); else write(c);
@@ -366,7 +370,8 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
       for (const r of skins) if (shown(r.o)) writeSkin(r);
       // Figures first used just now are sent at once: there are only a few.
       for (const k in bodies.protos) { const p = protos.get(bodies.protos[k].key); if (p?.state === 'new') send(p); }
-      if (n || fresh) rays.setInstances({ count: n, transforms: front.transforms, meshes: front.meshes, tints: front.tints, flags: front.flags, still: fresh ? 0 : stillCount });
+      const number = n || fresh ? rays.setInstances({ count: n, transforms: front.transforms, meshes: front.meshes, tints: front.tints, flags: front.flags, still: fresh ? 0 : stillCount }) : 0;
+      if (fresh) until = number;
       fresh = false;
       worst = Math.max(worst, performance.now() - t0);
     },

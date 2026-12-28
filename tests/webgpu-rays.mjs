@@ -361,6 +361,22 @@ async function add(rays, scene, id, spec) {
   check(!(await e), 'destroy settles what was on its way');
 }
 
+// What stops moving goes from the tree of what moves into that of what stands (scene/casters.js), and is in one of them in every picture, however late the new tree comes.
+{
+  const THREE = await import('three'), { createCasters } = await import('../src/webgpu/scene/casters.js'), rays = createRays(fakeDevice(), { pick: true }), casters = createCasters(THREE, rays);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(), boat = new THREE.InstancedMesh(new THREE.BoxGeometry(10, 10, 10), new THREE.MeshLambertMaterial(), 1);
+  boat.castShadow = true; boat.instanceMatrix.setUsage(THREE.DynamicDrawUsage); boat.setMatrixAt(0, new THREE.Matrix4().makeTranslation(0, 0, -50)); scene.add(boat);
+  const ground = new THREE.Mesh(new THREE.BoxGeometry(400, 1, 400), new THREE.MeshLambertMaterial()); ground.position.y = -20; ground.receiveShadow = true; scene.add(ground); scene.updateMatrixWorld();
+  const there = () => Math.abs(rays.pick([0, 0, 0], [0, 0, -1]).t - 45) < 0.01, next = async (moves) => { if (moves) boat.instanceMatrix.needsUpdate = true; casters.update(scene, camera, 1, 1000); rays.update(); await new Promise((f) => { setTimeout(f, 0); }); };
+  for (let i = 0; i < 60; i++) await next(true);
+  check(there() && rays.now.moving === 1, `a boat under way: ${rays.now.moving} moving`);
+  let gone = 0;
+  for (let i = 0; i < 60; i++) { await next(false); gone += +!there(); }
+  check(rays.now.moving === 0 && rays.now.still === 2, `it has stopped: ${rays.now.moving} moving, ${rays.now.still} still`);
+  check(gone === 0, `it was in neither tree in ${gone} pictures`);
+  rays.destroy();
+}
+
 // Large meshes are cut by place (scene/casters/places.js): every triangle once, no piece too large, and anew when the mesh or the part of it that is drawn changes.
 {
   const { createPlaces } = await import('../src/webgpu/scene/casters/places.js'), places = createPlaces();

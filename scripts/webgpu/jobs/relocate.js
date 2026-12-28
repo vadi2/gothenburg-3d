@@ -6,7 +6,7 @@ const sets = [['standard', 'standard', 1.3e6], ['little room', 'standard', 1.3e6
   const rays = createRays(device, { level, room }), casters = createCasters(THREE, rays, { most });
   return { name, rays, casters, was: 0, moves: [], jumps: 0, most: 0, nodes: 0 };
 });
-ctx.sky.setTime(12); ctx.sky.setRain(false); ctx.mode = 'ride'; player.spawn(...WAY[0], Math.atan2(WAY[1][0] - WAY[0][0], WAY[1][1] - WAY[0][1]));
+ctx.sky.setTime(12); ctx.sky.setRain(false); ctx.mode = 'ride'; player.walking = false; player.spawn(...WAY[0], Math.atan2(WAY[1][0] - WAY[0][0], WAY[1][1] - WAY[0][1]));
 let goal = 1, n = 0, held = 0; const t0 = performance.now(), wait = () => new Promise((f) => { setTimeout(f, 0); });
 for (; goal < WAY.length && performance.now() - t0 < 600000; n++) {
   const p = player.position;
