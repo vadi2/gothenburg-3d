@@ -159,12 +159,16 @@ const LOW = new Set(['krokNorthYardStore', 'krokNorthShedWhite', 'krokNorthPen',
 // Dug into the slope behind it: a garage between two houses, whose floor lies a metre above its drive, not two. [x, z, m above the sea]
 // The plant house: level with the paved court before its door.
 export const FLOORS = [[1312.7, 2255.2, 43.4], [1520.2, 1855.3, 12.1]];
+// Garages before whose gates the aerial photo has a yard with a car, and the game had a bare wall there. [x, z, that wall's way out: east, north]
+const GATES = [[1291.6, 2273.2, -0.32, 0.95], [1240.2, 2281.6, 0.31, -0.95], [1217.5, 2288.3, 0.26, -0.97]];
 
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
     if (LOW.has(b.look)) { b.c = 'shed'; b.hut = 1; } // isLow() in ../classify.js
     if (b.look?.startsWith('krokNorthGarage')) b.c = 'garage';
+    const gate = houseAt(GATES, b.r[0]);
+    if (gate) { b.c = 'garage'; b.gates = [gate.slice(2)]; }
     const dug = houseAt(FLOORS, b.r[0]);
     if (dug) { b.floor = dug[2]; b.exact = 1; }
   }
