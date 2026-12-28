@@ -15,3 +15,18 @@ Built by hand since 28 December 2026 (`src/features/landmarks/rambergsskolan.js`
 **The low house between them**: tiles in two steps (ridge 10.3 m, 6.6 and 3.7 m), 14 small windows in the strip between, under it an arcade of six round arches, 3 m wide.
 
 **Guesses**: the northern gable is the southern one again; the northern and eastern sides of the square house and the back of the low house, which no photograph shows; the panes of the windows in the west; the doors of the third gable, half hidden by trees.
+
+## The yard
+
+Built since 28 December 2026: `src/features/landmarks/ramberg-yard.js` (what stands), `src/yards/ramberg-yard-ground.js` (paint, net, wire), "yard of Rambergsskolan" in `pipeline/asphalt_yards.py`, `pipeline/ramberg_school.py` (paths, trees). Places: the aerial photo of 2025, to about half a metre.
+*Before*: lawn with the map's footpaths across it.
+
+- Asphalt from wall to wall. The walls to the lane and the street are of rough granite, a wire fence stands behind them. The way in is a gate at (-1577.7,-967.5).
+- By the gate a rink, 17 x 6 m with round corners: white boards 0.95 m high, a blue rail on top, two goals of bent tube. In front of it painted courts in dark pink.
+- Raised beds of old brick, 0.4 to 0.6 m high, with fences of three grey timber rails standing in them. A bed of dogwood with wine-red stems right inside the gate.
+- Rubber turf under the swings and in the ball court, with edges in pink, orange and green. The ball court has weathered boards with a white top one, a green net and two baskets.
+- A climbing ball of green and cream panels, a seesaw, bars, a stair with rails, a white hut of battens with a red tiled roof, a shed, dark benches, blue bins.
+- Trees: pollarded limes along the wall, a large beech between the houses, a slim tree before the arcade.
+- Beyond the lane, in the park: a standing stone, about 2 m, in a row of boulders.
+
+**Guesses**: the height of the ball court's posts and net; the backs of hut and shed; what is played on the climbing frame in the east, which only the aerial shows; the greenery in the beds (the photographs are from winter).
