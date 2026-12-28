@@ -23,18 +23,17 @@ export const GOODS = [
   ['pipes', 0.2, null, 1, null, [1813.6, 1684], [1814.4, 1687.5]],
   ['pallets', 0.1, null, 1, null, ...grid(1810.6, 1708.4, 1.7, 1.7, 5, 2)],
   ['skip', 0.1, ['yellow', 'rust'], 1, null, [1814.6, 1679.6], [1814, 1701.4]],
-  // before the small workshop
+  // before the small workshop, about three metres from where they stand: the map's lane is there
   ['container', EAST, ['slate'], 1, null, [1778.6, 1640.3]],
-  ['timber', 0.05, ['wood'], 1, null, [1782.2, 1638.6]],
-  ['pallets', 0.1, ['teal'], 1, null, ...grid(1783.8, 1636, 1.1, 1.5, 2, 2), ...grid(1784, 1640.8, 1.1, 1.5, 2, 2)],
+  ['timber', 0.05, ['wood'], 1, null, [1780.4, 1636]],
+  ['pallets', 0.1, ['teal'], 1, null, ...grid(1786.8, 1636, 1.1, 1.5, 2, 2), ...grid(1787.4, 1640.8, 1.1, 1.5, 2, 2)],
   ['drum', 0.3, null, 1, [2, 2, 2], [1779.8, 1652.6]],
   ['pallets', 0.1, null, 1, null, ...grid(1777.6, 1645, 1.6, 1.8, 3, 2)],
   // along the long hall, from the north: pallets, a tarpaulin, sheet metal, white crates in long rows, two containers
   ['pallets', 0.15, null, 1, null, ...grid(1781, 1660.4, 1.5, 1.9, 3, 4, 0.25)],
   ['container', 0.15, ['pale'], 1, [1.3, 0.55, 0.95], [1784.6, 1671.4]],
   ['timber', EAST + 0.15, ['rust', 'wood', 'rust'], 1, null, [1785.4, 1676], [1785.6, 1677.6], [1785.8, 1679.2]],
-  ['timber', EAST + 0.15, ['white'], 1, [0.85, 0.8, 0.48], ...grid(1785.2, 1682.8, 2.6, 1.6, 2, 11, 0.24)],
-  ['timber', EAST + 0.15, ['white'], 1, [0.85, 0.8, 0.48], ...grid(1790.6, 1680.8, 2.6, 1.6, 2, 5, 0.24)],
+  ['timber', EAST + 0.15, ['white'], 1, [0.85, 0.8, 0.48], ...grid(1785.2, 1682.8, 2.6, 1.6, 2, 11, 0.24), ...grid(1794, 1680.8, 1, 1.6, 1, 5, 0.24)],
   ['container', 0.15, ['white'], 1, [1, 1, 0.75], [1789.4, 1703.4]],
   ['container', 0.15, ['green'], 1, null, [1791, 1716.4]],
 ];
@@ -42,7 +41,7 @@ export const GOODS = [
 const row = (turn, long, wide) => (...at) => at.map(([x, z]) => [x, z, turn, long, wide]); // the first number: degrees from east to north
 
 /** The firm's white lorries of its long hall: vans here. */
-export const VANS = row(12, 6, 2.6)([1793.6, 1721.6], [1794, 1724.4]);
+export const VANS = row(12, 6, 2.6)([1792.2, 1721.9], [1792.6, 1724.7]);
 
 /** The cars at the corner of Framnäsgatan. */
 export const CARS = [

@@ -23,4 +23,7 @@ if __name__ == "__main__":
     out = pathlib.Path((sys.argv[1:2] or ["public/data"])[0])
     main(out, ROWS)
     fill = out / "car-park-fill.json"
-    fill.write_text(re.sub(re.escape(MISREAD) + r"\d+", MISREAD + "0", fill.read_text()))
+    text, found = re.subn(re.escape(MISREAD) + r"\d+", MISREAD + "0", fill.read_text())
+    if found != 1:
+        sys.exit(f"{MISREAD} is {found} times in {fill}, not once")
+    fill.write_text(text)

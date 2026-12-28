@@ -1108,14 +1108,13 @@ YARDS |= {f"Tuve west, {name}": rings for name, rings in {
 # Biskopsgården's western end and the works south of it (T66)
 BISKOPSGARDEN = json.loads(pathlib.Path(__file__).with_name("biskopsgarden-yards.json").read_text(encoding="utf-8"))
 YARDS |= {f"Biskopsgården, {name}": rings for name, rings in BISKOPSGARDEN["asphalt"].items()}
-# Paths to the doors of blocks, and drives to garages: [width in m, points of the middle]. OpenStreetMap's paths; the last metres to a door or a gate are a guess (T62)
-WALKS = [way for name in ("bosgarden", "bifrost") for way in json.loads(pathlib.Path(__file__).with_name(f"{name}-yards.json").read_text())["paths"]]
-# The same, for yards of gravel: they go to public/data/landuse.json
 YARDS |= {  # T65
     "Krokslätt, car park between the offices and the railway": [[(2022.5, 2229.5), (2026.5, 2231), (2035, 2248), (2043, 2264), (2050, 2279), (2056, 2292), (2046, 2301), (2036, 2305), (2027, 2310.5), (2021, 2306), (1993, 2283.5), (1989.5, 2277.5), (1985.8, 2270)]],
     "Krokslätt, the way into the car park at Framnäsgatan": [[(1732, 2229.3), (1737.5, 2229), (1737.6, 2219), (1750, 2228), (1750, 2239), (1747.4, 2242), (1744, 2249), (1735.5, 2247), (1733, 2238)]],
 }
-
+# Paths to the doors of blocks, and drives to garages: [width in m, points of the middle]. OpenStreetMap's paths; the last metres to a door or a gate are a guess (T62)
+WALKS = [way for name in ("bosgarden", "bifrost") for way in json.loads(pathlib.Path(__file__).with_name(f"{name}-yards.json").read_text())["paths"]]
+# The same, for yards of gravel: they go to public/data/landuse.json
 GRAVEL = {
     "gravel north of the red-roofed house at 1782, 588, Överås": [[(1770.5, 527), (1772.5, 523.5), (1782, 523.5), (1780.5, 548), (1784, 552), (1787.5, 560), (1787, 567.3), (1775, 567.6), (1773, 562), (1771, 545)]],  # T55
     "gravel lot on the hill, Skälltorp (T65)": [[(-409.7, -3405.5), (-375.7, -3414.4), (-372.5, -3393), (-373, -3389.6), (-400.8, -3387.5), (-407, -3393)]],
