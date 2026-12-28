@@ -161,3 +161,11 @@ Aerial photo of 2025. The game had lawn there, or a drive as narrow as a car. Ou
 - **Care home and student houses:** a forecourt where the drive of the care home (1450, 1950) ends; the court of the student houses (1530, 2083) round its sheds; a paved strip along the student house (1545, 2258), pale in the photo, and a bay at its corner.
 - Not in the city's survey, so not in the game: the long grey hut among the cars by the nursery (1270, 2228).
 - **Guesses:** that the ground is asphalt throughout, how it goes on in the shade of the houses, and that the three garages open to these yards.
+
+## Car parks and the depot
+Aerial photo of 2025. The game had bare ground there.
+- **Between the offices and the railway (2024, 2275):** worn, partly reddish asphalt. Two rows either side of a low fence, one either side of the hedge along the street, one along the railway, one behind the office: 94 bays, 50 cars. `pipeline/krokslatt_bays.py`.
+- **At the corner of Framnäsgatan (1750, 2215):** asphalt without lines, twelve cars along the edges, the way in from the west. `src/yards/krokslatt-yards.js`, as the depot.
+- **The depot beside the long hall (1792, 1660):** along the hall white crates in rows, pallets, sheet metal, two containers, white lorries (vans in the game); along the road white bales, logs, heaps, a blue box.
+- Beyond the edge of the map, in `src/yards/far/works-and-car-dealer.js`: the works at (920, -2575) with asphalt all round but for the lawn in the south, and the car dealer's hall at (-1360, -2710) with about 95 cars, two deep along the street.
+- **Not in the game:** the painted slanting bays in the middle of the depot (the lane of the map lies on them), the dealer's third row along the street, and others where the map's lane lies, the machines, the reddish colour, the low fence between the rows and the dealer's dark fence. **Guesses:** what the crates and heaps are.

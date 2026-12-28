@@ -4,6 +4,7 @@ import { SQUARE_GROUND } from './brunnsbo-square.js';
 import { disc, TOWER_GROUND } from './brunnsbo-towers.js';
 import { placesOf, thingsIn } from './skar-play.js';
 import { GROUND as CRANE_YARD_GROUND } from './brunnsbo-crane-yard.js';
+import { GROUND as CONTAINER_YARD_GROUND } from './brunnsbo-container-yard.js';
 import { GROUND as STEEL_YARD_GROUND } from './brunnsbo-steel-yard.js';
 
 const LINE = 0.05, SQUARE = 0.54; // m: half as wide as a painted line, and a square of the chess board
@@ -21,6 +22,7 @@ function chess(x, z, turn) {
 export const BRUNNSBO_GROUND = [
   ...CRANE_YARD_GROUND,
   ...STEEL_YARD_GROUND,
+  ...CONTAINER_YARD_GROUND,
   ['concrete', [[800.8, -2578.2], [810, -2575.4], [808.6, -2570.6], [799.4, -2573.4]]], // before the doors to the court at 805,-2570
   ['asphalt', [[430.3, -2369.9], [388.1, -2320.5], [391, -2318], [412.5, -2342.4], [434.6, -2366.2]]], // before the garages by Romangatan, to the kerb
   ['asphalt', [[385, -2316.7], [341, -2264.3], [343.5, -2262.1], [387.5, -2314.4]]],

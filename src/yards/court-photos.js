@@ -10,9 +10,11 @@ const KNOWN = {
   '#7f7066': GRIT, '#726a65': GRIT, '#6c5e50': SOIL, '#8b8058': GRASS, // eastern Bergsjön and Utby: pitches of grit, rubble, trodden ground, the dry grass of the solar park
   '#7d6e5c': GRASS, // the dead grass of the empty lot at Skälltorp
   '#857b5e': GRASS, '#6d6c49': GRASS, // dry and greener grass on the building ground at Kviberg
+  '#8f7068': GRIT, '#7d807f': GRIT, '#938f81': GRIT, '#857c76': GRIT, '#8f6f68': SLABS, '#827e76': GRIT, '#91756d': GRIT, '#8c7a5d': SOIL, '#7d6857': SOIL, '#817c75': GRIT, '#808384': GRIT, // Hökälla and Backa: gravel and red stone, a garden's paving, a paddock
   '#a08c84': GRIT, '#bb9779': GRIT, '#a89d8a': GRIT, '#6b6154': SOIL, // Backa: the red pitch, sand in a playground, the haul road and the dug ground on the quay
   '#a0a19e': GRIT, '#8ba077': GRASS, // crushed rock by the harbour, the greens of the driving range at Sörred
   '#9b8f83': GRIT, '#807c75': GRIT, '#7f7a70': GRIT, // the riding ground at Helenedal: sand, the yard round the stables, the pens
+  '#7a766f': GRIT, '#96691f': GRIT, '#8f8268': SOIL, '#8d857a': SLABS, // far/eastern-grounds.js: gravel, orange sand, where children have worn the grass away, slabs
   '#6e6e70': GRIT, // grey gravel under the boats at Långedrag and the cars at Käringberget
   '#87726b': SLABS, // the reddish court at Robertshöjd
   '#77736f': GRIT, '#99958f': GRIT, // crushed stone between the tracks at Sävenäs, and the gravel road there

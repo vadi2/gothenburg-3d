@@ -31,6 +31,10 @@ const long = (wall, more) => ({ style: LAMELLA, walls: [wall], grounded: 2, stac
 const MIDDLE = [-3642, -5656, -3619.5, -5652, -3614.5, -5692, -3635, -5696];
 /** The higher boxes on the corners of the meander, turned with it. */
 const STAIRS = [[-3781.5, 5473.5], [-3711, 5513.5], [-3769, 5529], [-3694.5, 5610.5], [-3752.5, 5626], [-3678, 5707.5]].map(([x, z]) => ({ at: [[-5.5, -4], [5.5, -4], [5.5, 4], [-5.5, 4]].flatMap(([a, b]) => [x + a * 0.986 + b * 0.165, z - a * 0.165 + b * 0.986]), skin: 'zinc', walls: 1.1 }));
+/** Solar cells over most of the school's raised middle: each field's corners, and its rows. Its roof is 3.2 m above the others, on which these pieces stand. */
+const CELLS = [[[-3639, 5669, -3627.8, 5668, -3626.6, 5684, -3636.2, 5686], 8], [[-3626.4, 5670, -3618.2, 5668.4, -3616.9, 5680.6, -3625.4, 5682], 6], [[-3639.4, 5664.6, -3634.4, 5663.8, -3634, 5667.4, -3639.2, 5668.2], 2], [[-3626, 5664.8, -3619.2, 5662.4, -3618.6, 5666.8, -3626, 5668.4], 2],
+  [[-3636, 5687.4, -3631.4, 5686.6, -3630.8, 5692.6, -3635.2, 5693.4], 3], [[-3630, 5689, -3625.2, 5688.4, -3624.8, 5693, -3629.4, 5693.8], 2], [[-3624.4, 5687.6, -3616.4, 5686.6, -3616, 5691, -3624, 5692.4], 2], [[-3623, 5682.8, -3616.6, 5681.8, -3616.4, 5685.6, -3622.8, 5686.6], 2]]
+  .map(([at, rows]) => ({ at, rows, fill: 0.92, skin: 'panel', walls: 3.36 }));
 const works = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, cap: felt, hall: 1, ...more });
 const low = (wall, felt, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'flat', felt, cap: '#3d4448', noPlant: 1, stack: 0, ...more });
 const young = long('#e4dfd0', { roof: 'gabled', pitch: 0.16, sheet: '#8f999e', balcony: rails({ every: 2 }) });
@@ -47,7 +51,7 @@ const { LOOKS, named } = nameLooks('altfiol', [
   [-3868.1, 5410.6, low('#9a5b45', '#8c8f8d', { brick: 1 })], [-3865.8, 5643.8, low('#9a5b45', '#6e6650', { brick: 1 })], [-3647.3, 5643.6, low('#7b6a55', '#6b5a40')],
   // The nursery school of 1979 and Slottsbergsskolan
   [-3657.6, 5604.3, low('#a9553f', undefined, { roof: 'gabled', pitch: 0.3, sheet: '#7f8c90' })], [-3607, 5622.5, low('#9a5b45', undefined, { brick: 1, roof: 'gabled', pitch: 0.14, sheet: '#56626b' })],
-  ...floors(2, [[-3580.2, 5599, low('#9a5b45', '#56626b', { brick: 1, grounded: 1 })], [-3633.6, 5678.4, low('#d8cfba', undefined, { skirt: [7, 2, '#9d5650'], sheet: '#9d5650', grounded: 1, tower: [{ ring: MIDDLE, h: 10.8, wall: '#9d5650', blind: 1, noPlant: 1, deck: '#9d5650', cap: '#8a4a45' }] })]]),
+  ...floors(2, [[-3580.2, 5599, low('#9a5b45', '#56626b', { brick: 1, grounded: 1 })], [-3633.6, 5678.4, low('#d8cfba', undefined, { skirt: [7, 2, '#9d5650'], sheet: '#9d5650', grounded: 1, works: CELLS, tower: [{ ring: MIDDLE, h: 10.8, wall: '#9d5650', blind: 1, noPlant: 1, deck: '#9d5650', cap: '#8a4a45' }] })]]),
   [-3997.1, 5183.8, { style: WOOD, walls: ['#8c4a3c'], roof: 'gabled', pitch: 0.12, sheet: '#7d7074' }], ...floors(1, [[-3987.5, 5330.8, low('#6d5b4c', '#56626b')]]), [-3917.6, 5539.2, { style: PLAIN, walls: ['#7b6a55'], roof: 'flat', felt: '#7b8588', noPlant: 1 }],
   // Lergöksgatan's works
   [-3959.2, 5623, works('#c9ced0', '#87a0ae')], [-3923.2, 5689, works('#a9aeb0', '#66757c')], [-3909.4, 5725.6, works('#7a8388', '#3b464e')], [-3885, 5724, works('#9aa1a4', '#66757c')], [-3968, 5733.2, works('#b3a48e', '#6b757b')], [-3883.2, 5749.2, works('#d4d2c8', '#5f6d76', { hall: 2 })],
