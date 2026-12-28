@@ -388,6 +388,7 @@ import * as abyEast from './aby-east.js';
 // T60
 import * as jarnbrottNorth from './jarnbrott-north.js';
 import * as frolundaTorgEast from './frolunda-torg-east.js';
+import * as hospitalRoofs from './hospital-roofs.js';
 import * as jarnbrottVillas from './jarnbrott-villas.js';
 import * as dragspelsgatan from './dragspelsgatan.js';
 import * as tofta from './tofta.js';
@@ -396,6 +397,7 @@ import * as hogsboWorks from './hogsbo-works.js';
 import * as hogsboRoofs from './hogsbo-roofs.js';
 import * as ryaDepots from './rya-depots.js';
 // T62
+import * as biskopDeck from './biskop-deck.js';
 import * as eklandaWest from './eklanda-west.js';
 import * as langeberg from './langeberg.js';
 // T63
@@ -523,6 +525,7 @@ const DISTRICTS = [
   // T60
   jarnbrottNorth,
   frolundaTorgEast,
+  hospitalRoofs,
   jarnbrottVillas,
   dragspelsgatan,
   tofta,
@@ -643,6 +646,7 @@ const DISTRICTS = [
   flatas,
   kaveros,
   southOfTheHospital,
+  biskopDeck, // before the districts round it
   biskopsgarden,
   mistralen,
   worksWest, // before biskopsgardenWest, which takes every house in its rectangle that has no look yet
