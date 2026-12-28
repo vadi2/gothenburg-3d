@@ -22,8 +22,8 @@ const raised = (paint, more) => slab(paint, undefined, { roof: 'hipped', pitch: 
 
 // The parking house east of the centre: floors, ways in and the stretch of brick in the east from the elevations in the risk analysis of October 2024 (docs/reference/frolunda.md); the red of its brick is a guess
 const DECK_BANDS = { kind: 'parked', slabs: [[-4.5, -2.25], [-0.25, 0.6], [2.6, 3.45], [5.45, 6.3], [8.3, 10.35]], hex: '#a9aca9' };
-/** Where the ramp comes up through all floors, and the huts of its stairs. */
-const RAMP = [[-3214, 6376.4], [-3191.2, 6376.4], [-3191.2, 6387.2]];
+/** Where the ramp comes up through all floors, its sharp end cut off: a roof with a corner below 50 degrees gets no parapet. */
+const RAMP = [[-3212.4, 6376.4], [-3191.2, 6376.4], [-3191.2, 6387.2], [-3212.4, 6377.2]];
 const PARKED = { ...DECK, felt: '#8f8b86', cap: '#e6e6e2', works: [lay('white', -3210.8, 6355.6, -3206.8, 6360, 3), lay('white', -3176.6, 6312.2, -3171.6, 6321.5, 3), lay('white', -3179, 6400, -3175.4, 6405.2, 3)], art: [
   { ...DECK_BANDS, near: [-3172.75, -6357.55], ways: [[29.4, 38.3, 2.7]], brick: { hex: BRICK, from: 40.9, to: 93.3, piers: [[40.9, 42.8], [58.1, 60], [75.1, 77], [91.4, 93.3]] } },
   { ...DECK_BANDS, near: [-3219.95, -6332.5], ways: [[39, 50.5, 2.4]] },
@@ -69,7 +69,7 @@ const pavilion = (x, z, h) => roofHouse([x - 3.3, -z - 2.6, x + 2.2, -z - 3.6, x
 /** What grows on the northernmost of these garages: lawns, the path that winds through them, beds and bushes, and pergolas of glass by the towers. */
 const PLANTED = (() => {
   const walk = [[-3128, 5976], [-3125.6, 5965], [-3126.6, 5953], [-3124, 5946], [-3124.5, 5937], [-3118, 5929.5], [-3108, 5920], [-3103, 5911.5]];
-  const north = [{ at: [-3130.4, 5934, -3100.4, 5906, -3101.4, 5933.8, -3121.8, 5952.8], skin: 'lawn', walls: 0.08 }, lay('floor', -3125.4, 5923.6, -3119.6, 5929.6, 0.16),
+  const north = [{ at: [-3130.4, 5934, -3100.4, 5906, -3101.4, 5933.8, -3121.8, 5952.8], skin: 'lawn', walls: 0.08 }, { at: [-3124.4, 5927.4, -3119, 5922.4, -3115.2, 5926.4, -3120.6, 5931.4], skin: 'floor', walls: 0.16 },
     lay('hedge', -3129.8, 5936, -3127.6, 5943.5, 0.9), lay('hedge', -3114.4, 5932.6, -3108.4, 5935, 0.8), lay('hedge', -3109, 5914.4, -3105.6, 5917, 0.8), lay('moss', -3113, 5939.4, -3110, 5941.6, 0.4), lay('green', -3103.6, 5918.6, -3101.2, 5924.4, 2.4), lay('green', -3105.4, 5929.4, -3101.6, 5932, 2.4)];
   const south = [{ at: [-3130.4, 5934, -3121.8, 5952.8, -3122.4, 5971.4, -3132.4, 5980.6], skin: 'lawn', walls: 0.08 },
     lay('hedge', -3131, 5948, -3129, 5957, 0.9), lay('hedge', -3124, 5957.6, -3122.6, 5963.6, 0.7), lay('moss', -3131.4, 5961, -3128.2, 5969.4, 0.4)];

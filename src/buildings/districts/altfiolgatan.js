@@ -2,7 +2,6 @@
 // (White Arkitekter, rebuilt after 2000), Slottsbergsskolan and the works on Lergöksgatan. Outlines and heights: the city's survey (pipeline/far/altfiolgatan.json), but the rows' heights are set here, as it has the northern one only 3.5 to 4.2 m high, and Banjogatan was traced off the photo. What the walls of the rows, the long houses and the school
 // are like: the city museum's survey of Frölunda (looked at only); roofs: the aerial photo of 2025. The order of the rows' colours, the works, the small houses by the car parks and the four younger blocks are a guess. docs/reference/frolunda.md
 import { INDUSTRY, LAMELLA, PLAIN, WOOD } from '../styles.js';
-import { lay } from './roof-pieces.js';
 import { all, floors, nameLooks, settleHouses } from './settle.js';
 
 const FELT = '#7f8a8d', EDGE = '#33393c', PARTY = '#a3614a';

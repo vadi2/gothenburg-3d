@@ -43,7 +43,8 @@ export { LOOKS };
 /** Looks for the houses round Mandolingatan. Returns how many were found. */
 export function settle(buildings) {
   const found = settleHouses(buildings, named, LOOKS);
-  openRoofs(buildings, [[-3704.6, 5990.05, [[-3742.4, 5975], [-3741.6, 5982.4], [-3738, 5990], [-3730.6, 5995.8], [-3721.8, 5995.2]]]]);
+  // Its two sharp ends are cut off: a roof with a corner below 50 degrees gets no parapet
+  openRoofs(buildings, [[-3704.6, 5990.05, [[-3741, 5976.4], [-3742.2, 5976.6], [-3741.6, 5982.4], [-3738, 5990], [-3730.6, 5995.8], [-3723.4, 5995.3], [-3722.9, 5994.1]]]]);
   pinDecks(buildings, floorsOf(DECKS)); // its cars stand on its roof: far-yards.js
   markStores(buildings, LOOKS);
   return found;
