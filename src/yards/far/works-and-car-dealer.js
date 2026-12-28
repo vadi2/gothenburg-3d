@@ -18,12 +18,11 @@ export const ROWS = [
   // round the hall: two deep along the street (three on the photo, but the lane of the map lies on the third)
   [-1400.6, -2757.2, -1384, -2765, 8, 120, 100], [-1381.5, -2766, -1370, -2769.4, 5, 112, 100], [-1367.4, -2769.9, -1347, -2772.2, 9, 101, 100],
   [-1398.1, -2752.9, -1383.9, -2759.7, 7, 120, 100], [-1380.7, -2761.2, -1369.4, -2764.6, 5, 112, 100], [-1366.4, -2765, -1346.1, -2767.4, 9, 101, 100],
-  // along the western fence; what stands south of it, and the row north of the works, is in public/data/bays.json
+  // along the western fence; what stands south of it, and the row north of the works, is in public/data/bays.json, the row at x -1306 in ../tuve-works-yard.js
   [-1398, -2741, -1386.8, -2714.5, 11, 32, 90],
   // two deep before the hall, and one along its other side
   [-1386, -2741.2, -1377.8, -2718, 10, 172, 100], [-1377.9, -2731, -1374.6, -2721.4, 5, 172, 100], [-1375.4, -2715.3, -1372.2, -2707.6, 4, 172, 75], [-1367.8, -2697.3, -1365.7, -2692.2, 3, 172, 100],
   [-1361.2, -2692.4, -1356.6, -2681.6, 5, 172, 100], [-1358.2, -2676.8, -1350.3, -2661.2, 7, 172, 100], [-1334, -2713.5, -1321.8, -2693, 9, 20, 90],
-  [-1306.9, -2665, -1307.1, -2655.5, 5, 172, 90],
 ];
 
 /** Cars that stand by themselves: where, and a point ahead. */
