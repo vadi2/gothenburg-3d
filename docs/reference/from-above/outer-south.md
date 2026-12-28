@@ -276,23 +276,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (2820, 5730) 40 x 38 m: in the game the courtyard of this building is roofed over with one unbroken dark roof; on OpenStreetMap it is an open courtyard.
 - (2167, 6072) 45 x 95 m: in the game the yard between the flats is rubble with loose islands of paving; no photo here in any year, the fault shows in the game itself.
 
-## T60: its houses and yards, more than fit in docs/found (15)
-- **(-2757, 5295)** 85 x 60 m: in the game the long white building stands on a lawn; in the photo asphalt all round it, with parked cars, up to the car park beside it.
-- **(-2229, 4890)** 40 x 70 m: in the game ragged brown patches of asphalt with small trees standing in them; in the photo a play and exercise square of pale paving, a winding path and a clean lawn.
-- **(-2985, 6492)** 65 x 20 m: in the game a lawn with a loop of lane and five cars; in the photo a petrol station: a long flat-roofed building with a canopy, asphalt and parking all round.
-- **(-2255, 6455)** 70 x 110 m: in the game one huge solid block with a flat white roof; in the photo five narrow bars with pitched pale roofs, joined by small wings, with gardens and three courtyards between them.
-- (-2253, 4543) 22 x 36 m: in the game the south wing has the same red pitched roof as the rest; in the photo it is a low flat building with a pale green metal roof.
-- (-2867, 4818) 30 x 45 m: in the game the courtyard is flat lawn; in the photo a hump of bare rock lies in its middle, with two sand playgrounds and paved walks along the walls.
-- (-2580, 4980) 40 x 45 m: in the game lawn in front of the church; in the photo a paved forecourt with a ring drive and a path from the street.
-- (-2566, 5252) 38 x 14 m: in the game the south wing is a flat black box stuck to a red roof; in the photo four tiled red wings round the courtyard, the south one pale red.
-- (-2425, 5200) 65 x 40 m: in the game a lawn; in the photo a worn gravel pitch framed by trees.
-- (-2233, 4813) 25 x 20 m: in the game a lawn; in the photo a paved square with an oval traffic playground or ball court inside a fence.
-- (-2817, 5580) 25 x 50 m: in the game six cars on a small strip in the lawn; in the photo a walled car park for about 40 cars fills the courtyard.
-- (-2336, 6096) 28 x 25 m: in the game an empty lawn on the corner; in the photo a playground with paths, equipment and a green play surface.
-- (-3000, 6680) 90 x 90 m: in the game ragged patches of gravel and rubble in the lawn round the parking and the restaurant; in the photo clean asphalt with marked bays and cut grass.
-- (-2047, 6665) 20 x 22 m: in the game only the pale shop stands in a lawn with a loop of lane; in the photo a petrol station: a dark canopy as large as the shop next to it, the whole plot of 80 x 60 m asphalt.
-- (-2005, 6740) 25 x 40 m: in the game the restaurant sticks out over the edge of the map into the blue at -1998,6755; in the photo it stands in the middle of a paved plot.
-
 ## T61: its houses and yards, more than fit in docs/found (11)
 - **(-1870, 4893)** 35 x 85 m: in the game a lawn with smears and bushes; in the photo a car park with about 40 cars.
 - **(-1322, 5228)** 50 x 40 m: in the game two pale green ribbed metal roofs with a grey strip between them; in the photo two green ball courts with white lines on the roof terrace of the school.
@@ -305,18 +288,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-1894, 6237) 12 x 24 m: in the game the roof is closed; in the photo a deep courtyard with a rim of pipes and railings in its middle.
 - (-1388, 6459) 13 x 13 m: in the game the roof is closed; in the photo a square courtyard in the middle of the house.
 - (-1264, 6440) 45 x 35 m: in the game the whole house has one pale roof at one height; in the photo the western half carries a set-back dark upper floor full of machinery, only the eastern half is white.
-
-## T62: its houses and yards, more than fit in docs/found (10)
-- (-997, 5970) 42 x 38 m: in the game a flat pale pink roof; in the photo a dark brown hipped roof with a small courtyard in the middle.
-- (-775, 5860) whole perimeter: in the game no fence round the prison; in the photo (2025) a high double fence round the whole site.
-- (-850, 6075) two pitches, 40 x 60 m and 25 x 40 m: in the game one large shapeless field of pale yellow sand between the stables; in the photo two fenced grey riding grounds with straight sides and gravel yards between.
-- (-825, 6180) 40 x 60 m: in the game lawn; in the photo fenced horse paddocks along a track.
-- (-498, 6458) 18 x 11 m: in the game no glass in the roof; in the photo a triangular glass roof and stepped, hipped parts round it.
-- (-485, 6340) three rows of houses: in the game flat white roofs; in the photo pitched roofs, dark to the north and light to the south.
-- (-477, 6560) 30 x 70 m: in the game the hall's right part has a violet-grey roof, the link beside it pale metal, no roof light; in the photo the link is a glass roof of about 10 x 70 m, and a glass roof light of about 11 x 18 m stands at (-481,6553).
-- (-250, 6400) 60 x 60 m: in the game few cars and no hedge; in the photo full rows of cars and a path with a hedge.
-- (-129, 6025) long building; middle 20 x 14 m: in the game one brown hipped roof over the whole length; in the photo separate parts: a blue-grey roof in the middle at (-122,6031) and nearly flat parts beside it.
-- (-110, 6390) 90 x 40 m: in the game the car park is empty, with pale rubble along the hall wall; in the photo about 70 cars in marked rows on asphalt.
 
 ## T69: its houses and yards, more than fit in docs/found (37)
 - **(-5035, 4341)** 55 x 45 m and 30 x 35 m: in the game bare asphalt and lawn; in the photo two large dark halls with solar panels and a pale annex.

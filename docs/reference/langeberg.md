@@ -29,9 +29,10 @@ By shadows: in this photo they run 27 degrees west of north and are 1.17 times a
 
 - Every wall: what it is made of, its colour, windows, doors and gates. No open photo from the street was found.
 - The heights of what was put up after the photo: the prison's northern house (11 m, its wing 6.3 m, by their shadows in 2025, whose length for a metre is not known exactly), the hall in the works yard (5 m), all above the middle of their ground (in `drawn` the prison's are about 2 m lower, for the game stands them on the upper part of the slope), a hall at (-173,6426), and the height of a tent hall at (-176,6391).
-- Which of the bays are taken. The bays themselves are OpenStreetMap's where it has them one by one, else rows are put where the car park has room, and twelve are set by hand after the photo.
+- Which of the bays are taken. The bays themselves are OpenStreetMap's where it has them one by one, else rows are put where the car park has room, and 26 are set by hand after the photo.
 
 ## Not there
 
-- The triangle of glass at (-498,6454), and the low ridges on the red sheet of (-564,6449), which is flat in the game; the main building of the prison (-767,5882) has only a sloping edge, no ridge.
-- Pavements and lines on the small streets, as in Eklanda; the fences and gates of the prison and of the works; goods and containers in the yards, but for the works yard at (-950,5690).
+- The low ridges on the red sheet of (-564,6449), which is flat in the game; the main building of the prison (-767,5882) and the orange roof at (-498,6454) have only a sloping edge, no ridge.
+- The rows of small trees in the beds of the fan-shaped car park (-635,6225): the beds are there, bare.
+- Pavements and lines on the small streets, as in Eklanda; the gates of the prison, the fences and gates of the works; goods and containers in the yards, but for the works yard at (-950,5690).
