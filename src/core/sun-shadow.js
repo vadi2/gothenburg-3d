@@ -3,13 +3,14 @@
 // castShadow); during boot it is swapped for a SunLight that copies those values every frame.
 //  - Each cascade is a sphere around its slice of the view (from the air: around the ground in it), so its size does not change when the camera turns,
 //    and it moves in whole shadow texels, so edges do not crawl while riding.
-//  - From the air the map is only redrawn after the view has moved a little, or four times a second.
+//  - From the air the map is only redrawn after the view has moved a little, or four times a second. The cars one can follow with the eye
+//    would run away from their shadows meanwhile: they are drawn in every frame, over a copy of the near half without them.
 //  - While riding, the coarse cascade is redrawn in every other frame: it is about half of all that is drawn for shadows, and nearly all of it stands still.
 //  - Things too small to show up in a cascade are not drawn into it.
 import * as THREE from 'three';
 import { SunLight } from 'three/addons/lights/SunLight.js';
 import { SunLightShadow } from 'three/addons/lights/SunLightShadow.js';
-import { SHADOW_LAYER, apparentSize } from './perf-instances.js';
+import { MOVING_LAYER, SHADOW_LAYER, apparentSize } from './perf-instances.js';
 
 // map: texels per cascade; near, far: m, end of each cascade at street level; radius: texels, blur of the edges;
 // samples: lookups per pixel (three.js does 5, which turns to grain when each covers more than a texel)
@@ -19,6 +20,8 @@ const LEVELS = {
 };
 const FADE = [0.15, 0.25];   // part of each cascade that blends into the next one, or into no shadow
 const AIR = 30;              // m above the ground from which the map is reused between frames
+const CARS = 600;            // m above the ground up to which the shadows of traffic follow it in every frame; from there a car is 7 pixels long
+const STILL = 1 | (1 << SHADOW_LAYER), MOVING = 1 << MOVING_LAYER, ALL = STILL | MOVING; // layers
 const SLACK = 0.05;          // extra size of a cascade that is reused
 const CASTER_REACH = 400;    // m towards the sun in which things can still cast into the view
 
@@ -103,10 +106,18 @@ class RideShadow extends SunLightShadow {
   landing = null;
   /** Intensity of the light. Set every frame. */
   light = 0;
-  /** Called with (index, frustum) for each cascade before it is drawn. */
+  /** Called with (index, frustum, mask of the layers drawn) for each cascade before it is drawn. */
   onCascade = null;
   /** May the coarse cascade be kept? Not while the city is being built. Set every frame. */
   settled = false;
+  /** Set once. */
+  renderer = null;
+  /** From the air: a copy of the near half without what moves, and whether it belongs to the map in use. */
+  _still = null;
+  _stillFits = false;
+  _onlyMoving = false; // nothing else is drawn in this frame
+  _split = false; // is the near half drawn in two steps, first what stands still?
+  _near = ALL; // the layers being drawn into the near cascade; the far one always gets all
   _far = { time: -Infinity, kept: true, eye: new THREE.Vector3(), axis: new THREE.Vector3() }; // when and from where the coarse cascade was drawn, and whether it was used again since
   _keep = false;
   _drawnAt = new THREE.Vector3();
@@ -125,9 +136,12 @@ class RideShadow extends SunLightShadow {
     centre.setFromMatrixColumn(view.matrix, 2).multiplyScalar(-1).normalize().multiplyScalar(this.altitude).add(view.position);
     const stale = this.altitude < AIR || now - this._drawnTime > 250
       || centre.distanceTo(this._drawnAt) > this.altitude * SLACK * 0.8;
-    this.needsUpdate ||= stale; // behind the loading screen several updates pass before the next picture
+    const asked = this.needsUpdate; // behind the loading screen several updates pass before the next picture
     if (stale) { this._drawnTime = now; this._drawnAt.copy(centre); }
     this._keep = this.canKeepFar(view, now);
+    this._split = this.settled && this.map !== null && this.altitude >= AIR && this.altitude < CARS;
+    this.needsUpdate = asked || stale || (this._split && this._stillFits);
+    this._onlyMoving = this.needsUpdate && !asked && !stale;
   }
 
   canKeepFar(view, now) {
@@ -136,17 +150,55 @@ class RideShadow extends SunLightShadow {
       && view.position.distanceToSquared(eye) < KEEP.moved ** 2 && -axis.setFromMatrixColumn(view.matrix, 2).normalize().dot(was) > KEEP.turned;
   }
 
-  /**
-   * Calls draw(), which draws the map. If the coarse cascade is kept, its half of the map and the matrix it was drawn with stay as they are:
-   * three.js clears the map first, but only within the scissors. The shaders always need both cascades, so the count is 1 only in here.
-   */
+  /** Calls draw(), which draws the map, once or twice. */
   drawMap(draw) {
-    if (!this._keep) { draw(); return; }
+    if (!this.needsUpdate) { draw(); return; }
+    this._stillFits = this._onlyMoving;
+    try {
+      if (this._onlyMoving) this.drawNear(draw, MOVING);
+      else if (this._split) {
+        this.drawNear(draw, STILL);
+        this.copyNear(this.map, this._still ??= this.nearHalf());
+        this._stillFits = this.needsUpdate = true;
+        this._near = MOVING;
+        draw();
+      } else if (this._keep) this.drawNear(draw, ALL);
+      else draw();
+    } finally { this._near = ALL; this._keep = false; }
+  }
+
+  /**
+   * Only the near half. The other one and the matrix it was drawn with stay as they are: three.js clears the map first, but only within
+   * the scissors. The shaders always need both cascades, so the count is 1 only in here.
+   */
+  drawNear(draw, layers) {
     const { map } = this;
     map.scissorTest = true;
     map.scissor.set(0, 0, map.width / 2, map.height);
     this._viewportCount = 1;
-    try { draw(); } finally { this._viewportCount = 2; map.scissorTest = false; this._keep = false; }
+    this._near = layers;
+    try { draw(); } finally { this._viewportCount = 2; map.scissorTest = false; }
+  }
+
+  nearHalf() {
+    const { width, height, depthTexture } = this.map, half = new THREE.WebGLRenderTarget(width / 2, height, { format: THREE.RedFormat });
+    half.depthTexture = new THREE.DepthTexture(width / 2, height, depthTexture.type); // of the same kind, or it cannot be copied
+    this.renderer.initRenderTarget(half);
+    return half;
+  }
+
+  copyNear(from, to) {
+    this.renderer.copyTextureToTexture(from.depthTexture, to.depthTexture, new THREE.Box2(new THREE.Vector2(), new THREE.Vector2(this._still.width, this._still.height)));
+  }
+
+  /** three.js asks for this after it has cleared the map, just before it draws the cascade. */
+  getViewport(i) {
+    this.camera.layers.mask = i ? ALL : this._near;
+    if (i === 0 && this._near === MOVING) {
+      this.copyNear(this._still, this.map);
+      this.renderer.setRenderTarget(this.map); // copying lets go of it
+    }
+    return super.getViewport(i);
   }
 
   /** The shade of the shaders below, in the last numbers of the cascades, which three.js leaves free. */
@@ -164,11 +216,18 @@ class RideShadow extends SunLightShadow {
   constructor() {
     super();
     this._frustums = this._frustums.map((_, i) => new CascadeFrustum(i));
-    this.camera.layers.enable(SHADOW_LAYER);
+    this.camera.layers.mask = ALL;
+  }
+
+  fillCascade(i) {
+    this.onCascade?.(i, this._frustums[i], i ? ALL : this._near);
   }
 
   updateMatrices(sun, view) {
     if (!view) return;
+    const over = this._near === MOVING; // the near half has been begun: it stays where it is
+    if (over) this.fillCascade(0);
+    if (this._onlyMoving) return;
     const inset = (Math.ceil(this.radius) + 1) / this.mapSize.x; // filtering must not read the other cascade
     const res = this.mapSize.x * (1 - 2 * inset);
     // Seen from the air the nearest ground is far away: move the cascades out with it.
@@ -197,6 +256,7 @@ class RideShadow extends SunLightShadow {
     const keep = this.getViewportCount() === 1;
     let begin = view.near;
     for (let i = 0; i < 2; i++) {
+      if (i === 0 && over) { begin = this._cascadeData[0].z; continue; }
       const end = ends[i], fade = end - FADE[i] * (end - begin);
       this._cascadeData[i].set(i ? begin : -1e10, end, fade, this._cascadeData[i].w); // w: see shadeSky()
       if (i && keep) break;
@@ -236,12 +296,12 @@ class RideShadow extends SunLightShadow {
       cam.updateProjectionMatrix();
       cam.updateMatrixWorld();
       this._viewports[i].set(i + inset, inset, 1 - 2 * inset, 1 - 2 * inset);
-            this._updateMatrix(cam, this._matrices[i], this._frustums[i], this._viewports[i]);
+      this._updateMatrix(cam, this._matrices[i], this._frustums[i], this._viewports[i]);
       this._frustums[i].minSize = this.altitude > AIR ? texel * 2 : i * FAR_MIN;
       // Close to the ground this cascade is used for two frames at most, while the camera moves on: hence the 2 m. From the air it is reused for longer.
       this._frustums[i].used = i && this.altitude < AIR
         ? { eye: view.getWorldPosition(new THREE.Vector3()), axis, begin: begin - 2, ground: view.position.y - this.altitude } : null;
-      this.onCascade?.(i, this._frustums[i]);
+      this.fillCascade(i);
       if (i === 0) this.normalBias = 0.02 + texel * 0.5;
       begin = fade;
     }
@@ -343,8 +403,13 @@ export function installSunShadow(ctx) {
     ctx.camera.updateMatrix();
     sun.shadow.schedule(ctx.camera);
   };
+  sun.shadow.renderer = ctx.renderer;
   const { shadowMap } = ctx.renderer, render = shadowMap.render;
-  shadowMap.render = (...args) => sun.shadow.drawMap(() => render.apply(shadowMap, args));
+  // A picture without lights (the sky for the reflections, the light under the lamps) draws no map: no copy either, which would let go of its target.
+  shadowMap.render = (...args) => {
+    const draw = () => render.apply(shadowMap, args);
+    if (args[0].length) sun.shadow.drawMap(draw); else draw();
+  };
   sync();
   sun.shadow._shade = null; // starts at once: neither the sun nor the camera is in its place yet
   ctx.onUpdate(sync);

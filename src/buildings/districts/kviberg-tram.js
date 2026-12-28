@@ -110,19 +110,18 @@ export const { LOOKS, named: HOUSES } = nameLooks('kvibergTram', [
   // Fanjunkaregatan: pairs of homes; two that nobody measured are as high as their neighbours
   ...all(pair, [[3470.4, -3165.7], [3506.4, -3155.8], [3453.6, -3115.4], [3437.6, -3068.6], [3421.5, -3025.7]]), ...all(pair, [[3497.6, -3103.9], [3490.1, -3054.2]]).map((h) => [...h, 66, 1]),
   [3520.7, -3187.8, { style: WOOD, walls: ['#d8d2c2'], roof: 'gabled', tiles: 1, felt: '#3f474e', pitch: 0.3, eaves: 0.3 }],
-  // The home for the old in the bend north of the street, and the flats in front of it
-  [3480.9, -3317.1, { style: LAMELLA, walls: ['#e8e5db'], brick: 0, roof: 'hipped', wings: 1, tiles: 1, felt: '#8f5a46', pitch: 0.45, eaves: 0.5, plain: 1, stack: 0, fresh: 1 }],
+  // The flats in front of the home for the old, which is in bellevue.js
   [3484.3, -3263.9, block('#d9d4c6', [balconies([0, -1], GREYBAR)], { roof: 'gabled', felt: undefined, sheet: '#41484e', tiles: 1, pitch: 0.14, eaves: 0.2, span: 20 }), 0, 0, '#41484e', 3],
   [3614.7, -3317.1, block(PALE, [balconies([0.94, -0.34], GREYBAR)], { cap: '#4c5358' }), 0, 0, '#4f5a63', 5],
 
   // The yard of the cemetery: one long house with cross wings, three sheds
   [3246.8, -3178.5, barn('#83705a', { wings: 1 })], [3301.7, -3209.4, barn('#9a6a4e')], [3297.4, -3176.1, barn('#b8714f')], [3298.4, -3152.1, barn('#a86c50')],
 
-  // Works by Säveån
+  // Works by Säveån; the warehouse and the block round a hall are in bellevue.js
   [3292.4, -2662.2, { style: LAMELLA, walls: ['#d9c8a6'], brick: 0, roof: 'gabled', tiles: 1, felt: '#a9644a', pitch: 0.4, eaves: 0.4, plain: 1, stack: 0 }, 0, 0, 0, 4],
   [3201.2, -2566, flat('#c9ccc8', '#e2e4de', { cap: '#e9e9e4' })],
-  [3346.6, -2552.1, flat('#8f5c4a', '#4d565e', { brick: 1 })], [3312, -2610.1, flat('#a87a5e', '#5b656d', { brick: 1 })], [3328.8, -2585.7, ridged('#8d9a94', '#7b827f')], [3420.1, -2575.4, flat('#9aa0a2', '#626b72')],
-  [3394.7, -2642.1, flat('#9c5f4c', '#4f5960', { brick: 1 })], [3372.6, -2626.2, ridged('#8a9094', '#7d858a', { pitch: 0.08 })], [3350.7, -2620.8, flat('#7c5a45', '#7a4f3a')], [3331.4, -2617.8, flat('#8d9296', '#7f8588')],
+  [3312, -2610.1, flat('#a87a5e', '#5b656d', { brick: 1 })], [3328.8, -2585.7, ridged('#8d9a94', '#7b827f')], [3420.1, -2575.4, flat('#9aa0a2', '#626b72')],
+  [3372.6, -2626.2, ridged('#8a9094', '#7d858a', { pitch: 0.08 })], [3350.7, -2620.8, flat('#7c5a45', '#7a4f3a')], [3331.4, -2617.8, flat('#8d9296', '#7f8588')],
   [3348.9, -2671.4, flat('#cfd2cc', '#cfd6cb')], [3345.8, -2658.7, flat('#a58f78', '#c0a88c')], [3302.4, -2645.4, flat('#b3aa98', '#69776c')], [3433.5, -2612.6, ridged('#b46a58', '#b8695a', { pitch: 0.1 })],
   // The house in the wood
   [3599.8, -2630, { style: WOOD, walls: ['#d9c79a'], roof: 'gabled', tiles: 1, felt: '#7f8588', pitch: 0.4, eaves: 0.5 }], [3714.8, -2608.1, flat('#6d6257', '#41484c')],

@@ -8,7 +8,7 @@ import { createServer } from 'vite';
 globalThis.location = { search: '' }; // passages.js reads the address
 const { settleHeights } = await import('../src/buildings/classify.js');
 const { extruder } = await import('../src/buildings/extrude.js');
-const HOUSES = (await Promise.all(['eastern-estates', 'gamlestaden-north', 'kviberg-west', 'marieholm', 'kviberg', 'kortedala', 'utby', 'kviberg-tram', 'kvibergshusen'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
+const HOUSES = (await Promise.all(['eastern-estates', 'gamlestaden-north', 'kviberg-west', 'marieholm', 'kviberg', 'kortedala', 'utby', 'kviberg-tram', 'kvibergshusen', 'kortedala-north', 'bellevue'].map((name) => import(`../src/buildings/districts/${name}.js`)))).flatMap((d) => d.HOUSES);
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // terrain.js, which it imports, asks for import.meta.env
 const { placeHouses, withHedges } = await vite.ssrLoadModule('/src/features/outskirts.js'), { read: unpack } = await vite.ssrLoadModule('/src/core/land-beyond.js');
 const { inflate } = await import('../src/core/unpack.js');
@@ -56,6 +56,8 @@ const lost = HOUSES.filter((h) => !at(...h).some((i) => near(middles[i], h)));
 check(!lost.length, `each of the ${HOUSES.length} houses with a look of its own is there${lost.map((h) => ` ${h[0]},${h[1]}`)}`);
 const same = houses.length - new Set(houses.map((b) => String(b.r[0]))).size;
 check(!same, `none of them is there more than once (${same})`);
+const outOfTown = middles.filter(([x, z]) => Math.hypot(x, z) > 12_000); // two in centimetres stood 54 km out, and the big map drew all the way there
+check(!outOfTown.length, `none stands kilometres out of town${outOfTown.map((m) => ` ${m.map(Math.round)}`)}`);
 const city = read('buildings').map((b) => boxMiddle(b.r[0])).filter(([x, z]) => x > 3600 || z > 4800 || z < -3400);
 const atCity = nearby(city, (c) => c);
 const twice = middles.filter((m) => atCity(...m).some((c) => near(m, c)));
