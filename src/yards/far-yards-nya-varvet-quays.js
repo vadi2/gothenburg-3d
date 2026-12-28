@@ -1,4 +1,4 @@
-// The parked cars by the quays of Nya Varvet, x -4975 to -4320, z 2330 to 2515, for src/features/far-yards.js (T61). Read off the city's aerial photo of 2025; their asphalt is in car-parks.json.
+// The parked cars by the quays of Nya Varvet, x -4975 to -4320, z 2330 to 2515, and at Rya harbour, for src/features/far-yards.js (T61). Read off the city's aerial photo of 2025; their asphalt is in car-parks.json.
 
 /** Rows of bays, written like ROWS in far-yards-plan.js. */
 export const QUAY_ROWS = [
@@ -20,4 +20,7 @@ export const QUAY_ROWS = [
   [-4607.5, 3064, -4588, 3058.5, 8, 103, 88], [-4600, 3073.5, -4586, 3069.5, 6, 103, 65], [-4596, 3079, -4584, 3075.5, 5, 103, 75], [-4600.5, 3091.5, -4581, 3086.5, 8, 103, 70],
   [-4582.7, 3024.5, -4579.3, 3022.4, 2, -48, 100], [-4582.2, 3029.4, -4578.8, 3027.6, 2, -48, 100], [-4574.8, 3055, -4572.2, 3051.4, 2, -55, 100],
   [-4554.5, 3075.8, -4531, 3074.8, 7, 50, 75], [-4553.5, 3081.4, -4533.5, 3080.8, 6, 50, 75], [-4649, 2773, -4643.6, 2787, 6, 18, 100],
+  // Rya harbour: the car park at the basin, two rows that face each other, a third east of them, the bays round the island in the west; then those along the pipe bridge, of which the last three were taken (T61)
+  [-4107.5, 1543.5, -4113.5, 1553.5, 5, -30, 100], [-4115, 1556, -4118.4, 1561.7, 3, -30, 0], [-4102.4, 1546, -4110.4, 1559.3, 6, -30, 0], [-4088.2, 1547.3, -4100.2, 1566.5, 9, -30, 55],
+  [-4126.7, 1532, -4124.7, 1537, 3, 20, 100], [-4121.4, 1526.4, -4119.4, 1531.8, 3, 20, 0], [-4038.7, 1591, -4023.4, 1619.6, 13, 25, 0], [-4022.1, 1622, -4019.6, 1626.8, 3, 25, 100],
 ];

@@ -2,6 +2,7 @@
 import { POSTWAR } from '../postwar.js';
 import * as anggardenNew from './anggarden-new.js';
 import * as anggardenRows from './anggarden-rows.js';
+import * as anggardenFelt from './anggarden-felt.js';
 import * as anggarden from './anggarden.js';
 import * as anggardenWest from './anggarden-west.js';
 import * as anggardenVillas from './anggarden-villas.js';
@@ -392,6 +393,7 @@ import * as abyEast from './aby-east.js';
 import * as jarnbrottNorth from './jarnbrott-north.js';
 import * as frolundaTorgEast from './frolunda-torg-east.js';
 import * as hospitalRoofs from './hospital-roofs.js';
+import * as steppedVillas from './stepped-villas.js';
 import * as jarnbrottVillas from './jarnbrott-villas.js';
 import * as dragspelsgatan from './dragspelsgatan.js';
 import * as tofta from './tofta.js';
@@ -456,6 +458,7 @@ const DISTRICTS = [
   anggardenVillas, // and this one
   anggardenGarages, // and this one
   anggardenWest,
+  anggardenFelt, // before the list for all of Änggården
   anggarden,
   avenyn,
   bagaregarden,
@@ -529,7 +532,7 @@ const DISTRICTS = [
   // T60
   jarnbrottNorth,
   frolundaTorgEast,
-  hospitalRoofs,
+  hospitalRoofs, steppedVillas,
   jarnbrottVillas,
   dragspelsgatan,
   tofta,

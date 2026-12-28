@@ -43,6 +43,8 @@ export const LOOKS = {
   lackSchoolLong: flat(['#8f5a48'], { brick: 1, felt: '#6b7278' }),
   lackSchoolLow: flat(['#8f5a48'], { brick: 1, felt: '#8b9092' }),
   lackSchoolWhite: flat(['#8f5a48'], { brick: 1, felt: '#d3d5d5' }),
+  lackSchoolNorth: ridged(['#8f5a48'], { brick: 1, tiles: undefined, sheet: '#dfe3e4', fold: [[-9.4, 17.6, 4], [5.9, -20.9, 4]] }), // one white sheet: its eastern side is blue in the photo because it lies in the shade
+  lackSchoolMiddle: ridged(['#8f5a48'], { brick: 1, tiles: undefined, sheet: '#7f878b', pitch: 0.22 }),
 };
 for (const look of Object.values(LOOKS)) if (look.style === LAMELLA) look.grounded = 1; // doors on the real ground, see ground-doors.js
 
@@ -70,10 +72,12 @@ const HOUSES = {
   lackCube: [[4565.6, 4666.8], [4553.5, 4671.5], [4541.4, 4674.3], [4583.6, 4688.4], [4570.9, 4689.8], [4558.1, 4692.4], [4546.1, 4696.6], [4533.8, 4701.9], [4521.4, 4706.9], [4580.4, 4711.3], [4568.4, 4711.6], [4555.9, 4715.3], [4543.9, 4719.5], [4532.1, 4723.9], [4519.9, 4726.7], [4572.8, 4732.8], [4560.1, 4735.3], [4548.2, 4739.6], [4536.1, 4744.0], [4524.2, 4748.4], [4570.8, 4753.2], [4559.1, 4758.6], [4547.0, 4763.7], [4534.9, 4768.2], [4574.9, 4772.4], [4562.9, 4777.6], [4550.8, 4782.2]],
   lackHospGreen: [[3475.4, 4692.9]],
   lackHospBrown: [[3494.2, 4702.6]],
-  lackSchoolWhite: [[4075.7, 4713.4]],
+  lackSchoolWhite: [[4080.6, 4710.8], [4071.3, 4716.1]],
+  lackSchoolNorth: [[4093.8, 4675.3]],
+  lackSchoolMiddle: [[4113.8, 4722.3]],
   lackNursery: [[3585.3, 4719.3, 62, 1]],
-  lackSchoolLow: [[4042.7, 4745.5]],
-  lackSchoolLong: [[4125.8, 4741.2]],
+  lackSchoolLow: [[4042.7, 4745.5], [4105.7, 4688]],
+  lackSchoolLong: [[4125.8, 4781.8]],
 };
 
 export const settle = (buildings) => settleHouses(buildings, Object.entries(HOUSES).flatMap(([look, at]) => at.map(([x, z, ...more]) => [x, z, look, ...more])), LOOKS);

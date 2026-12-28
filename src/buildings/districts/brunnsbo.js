@@ -82,7 +82,7 @@ const paleGarages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#cdbfa6'
 
 const PLANTED = [[371.8, -2673.7], [387.3, -2635.8]];
 /** A low house in the yard between the pale towers, with stonecrop on its flat roof. The walls are a guess. */
-const planted = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#8a8d8b'], roof: 'flat', cap: '#c9cbc7', noPlant: 1, gates: [-1, 0] }, 0, 0, '#6b6034'];
+const planted = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#8a8d8b'], roof: 'flat', cap: '#a9aba4', planted: 1, rim: 0.12, noPlant: 1, gates: [-1, 0] }, 0, 0, '#8c8a3c'];
 /** Two short rows of four homes: one floor and an attic with a wide box dormer for each on both sides, by the aerial photo. The walls are a guess. */
 const PAIRS = { style: WOOD, walls: ['#b9b2a4'], brick: 0, roof: 'gabled', pitch: 0.7, eaves: 0.3, sheet: '#6e6d6a', footing: 1, villa: 1, boxes: { col: '#8a8984', bay: 4.7, wide: 2, sill: 0.6 } };
 

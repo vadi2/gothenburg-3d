@@ -3,6 +3,7 @@ export const BUILT = [[-6592, 3000, -6000, 4205]];
 export const HEDGED = BUILT;
 /** The four car parks of the works, traced off the city's photo of 2025, and the cars there. The first goes on in hagen-to-the-sea.js, east of x -6000. */
 export const YARDS = [
+  [[[-6474.5, 2969], [-6461.4, 2973.4], [-6407.5, 3000], [-6456.8, 3000], [-6452.6, 2988.6], [-6472, 2981.4], [-6478, 2979.5]]], // the northern end of the quay, where the land of karingberget.json has ended
   [[[-6016, 3129.5], [-6012, 3127.8], [-6003.5, 3133.5], [-6000, 3137], [-6000, 3145], [-6006, 3141], [-6015, 3134.8]]],
   [[[-6000, 3186], [-6004, 3187.5], [-6004.5, 3197], [-6006, 3206], [-6004, 3211], [-6000, 3212]]],
   [[[-6027.5, 3190.8], [-6022, 3188.5], [-6012, 3205.5], [-6013, 3210.5], [-6017.8, 3209]]],
