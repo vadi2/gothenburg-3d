@@ -132,6 +132,8 @@ The northern slope on the western half of (1818, 2186) looks brown in the photo 
 **Doors.** 74 on 34 houses are mapped in OpenStreetMap (`pipeline/entrances.py`, read on 25 December). On the five slabs by Eklandagatan, in ten houses of its rows and at (1474, 1927) they are guessed, in
 `entrances.js`: on the long wall that has a path along it, or towards street and yard.
 
+**The yard across the street from the hotel (1373, 1573)** is a contractor's, cut into the rock, its floor down to 2.5 m below the street: a white cabin and a green skip by the gate, pale containers in the west, a grey store of two units in the middle, a blue and some dark containers along the south wall. `src/yards/far/sodra-vagen-yard.js`; the asphalt covers its floor only, since the game's ground rounds the rock face off.
+
 ## Fences
 Round the offices, the brewery and the blocks of flats the fences are thin and dark in the photo, along the river too; none is a garden's of white pickets. `NO_PICKETS` in `pipeline/plot_edges.py`
 makes them railings of iron. That they are of iron, and how high, is a guess.
