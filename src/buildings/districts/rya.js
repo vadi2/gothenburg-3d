@@ -29,7 +29,7 @@ const { LOOKS, named } = nameLooks('rya', [
   [-4136.8, 1570.4, { style: LAMELLA, walls: ['#4a657f'], roof: 'gabled', sheet: '#43484d', pitch: 0.12, plain: 1, stack: 0 }], [-4163.4, 1521.4, blind('#e1e2de', '#d6d8d2')],
   ...all({ style: LAMELLA, walls: ['#e6e6e1'], roof: 'flat', felt: '#55504e', cap: '#dcdcd7', plain: 1, stack: 0 }, [[-4080.8, 1571.8], [-4082.4, 1587.2]]),
   // The two quays: the large hall with glazed gates towards the road; opposite the long one of ochre boards with windows in a band, two floors at its landward end, and a hut
-  [-4053.2, 1627.4, ridged('#e4e5e2', '#4c4745', { pitch: 0.06, blind: 1, gable: '#e4e5e2', art: [{ kind: 'quaygates', to: [0.88, 0.48], leaf: '#8a9092', pane: '#2f3a40', until: 0.62 }] })],
+  [-4053.2, 1627.4, ridged('#e4e5e2', '#566673', { pitch: 0.06, blind: 1, gable: '#e4e5e2', art: [{ kind: 'quaygates', to: [0.88, 0.48], leaf: '#8a9092', pane: '#2f3a40', until: 0.62 }] })],
   [-4147.7, 1627, ochre([2.1, 5.2])], [-4135.5, 1659.4, ochre([2.3])], [-4109.9, 1704.3, blind('#dcdcd6', '#9c5238', { board: 0.1, cap: '#9c5238' })],
   // The white hall by the bridge, with gates towards its yard, the house for training firemen at its end (its tower is in rya-harbour.js), and the grey store above
   [-4034.7, 1532.6, blind('#d5d9d8', '#dde3e0', { art: [{ kind: 'quaygates', to: [-0.29, -0.96], leaf: '#c3c8c8', every: 4.6 }] })], [-4064.4, 1531, hall('#a3a29b', '#7d8285', { cap: '#8b8c88' })], [-4015, 1498.9, blind('#8f9ba3', '#8c9aa3')],
