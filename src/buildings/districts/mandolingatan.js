@@ -15,7 +15,7 @@ const STARS = [[-3578.4, 5737.3], [-3626.8, 5748.9], [-3571.1, 5786.75], [-3727.
 const speldose = flat(['#dcd6c8'], '#607880', { fresh: 1, balcony: { cols: ['#d5d2c8', '#a9623f', '#8ea0a8'], every: 2, from: 0, to: [0.16, -0.99], wide: 1, min: 12 } });
 /** Pale to the street, over shops behind dark fronts; to the yard glazed balconies in three colours. */
 const lergok = flat(['#d9d5ca', '#cfcbc0'], DARK, { fresh: 1, foot: [3.4, '#4a4d4f'], glazed: 1, balcony: { cols: ['#d7a63a', '#a9623f', '#8ea0a8'], every: 2, from: 1, to: [0.75, 0.66], wide: 1, min: 9 } });
-const office = flat('#d8d6cc', undefined, { style: MODERN, roof: 'hipped', pitch: 0.12, sheet: '#b4c4b4', felt: undefined, cap: undefined });
+const office = flat('#d8d6cc', undefined, { style: MODERN, roof: 'hipped', pitch: 0.12, sheet: '#bcc4b4', felt: undefined, cap: undefined });
 
 /** The parking house: open floors, for on the aerial photo the sun shines through them into its shadow. The round ramp in the west stays closed. The way in from the street is a guess. */
 const DECK_BANDS = { kind: 'parked', slabs: [[-3, 0.5], [2.3, 3.4], [5.2, 6.3], [8.1, 9.2], [11, 12.1], [13.95, 15.05]], hex: '#a9aca9' };

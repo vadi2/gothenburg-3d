@@ -23,7 +23,7 @@ const pitched = (walls, felt, more) => low(walls, felt, { roof: 'hipped', tiles:
 const edged = (cap, felt, tops) => high(PEACH, felt, { cap, board: 1.4, works: tops.map(([x, z]) => ({ at: [x - 2.6, z - 2.6, x + 2.6, z - 2.6, x + 2.6, z + 2.6, x - 2.6, z + 2.6].map((v) => Math.round(v * 10) / 10), skin: 'dark', walls: 2.4 })) });
 /** The new quarter of white houses, about 2010: villas and rows of two floors, sheet with a white edge. */
 const villa = (sheet) => ({ style: LAMELLA, walls: WHITE, roof: 'gabled', sheet, pitch: 0.25, fresh: 1, trim: 1, plain: 1, stack: 0 });
-const SAND = villa('#928b86'), MINT = villa('#a0aba6');
+const SAND = villa('#928b86'), MINT = villa('#a0abab');
 const shed = (felt) => ({ style: INDUSTRY, walls: ['#8b8f8f'], roof: 'flat', felt, noPlant: 1 });
 
 export const { LOOKS, named: HOUSES } = nameLooks('lansman', [

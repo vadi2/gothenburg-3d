@@ -56,7 +56,7 @@ export const LOOKS = {
   edgeServiceBlack: hall(['#4a4d4f'], { hall: 1, felt: '#3a3e41', cap: '#e6e8e6' }),
   edgeHallGrey: hall(['#c9cbca'], { felt: '#8a8a87' }),
   edgeHallDark: hall(['#c4c3bd', '#b4b5b2'], { felt: '#74716d' }),
-  edgeHallSlate: hall(['#c4c3bd', '#b4b5b2'], { felt: '#565b5a' }),
+  edgeHallSlate: hall(['#c4c3bd', '#b4b5b2'], { felt: '#595b5a' }),
   // The black hall: a parking deck (its cars: features/krokslatt-deck-cars.js), a hall with rooflights like saw-teeth, glass to the south, and two flat ones.
   edgeBlackDeck: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#a3a19d', noPlant: 1 }),
   edgeBlackLow: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#626668', noPlant: 1 }),
@@ -71,7 +71,7 @@ export const LOOKS = {
   edgeOrangeHalf: villa(['#d9d8d2'], { felt: '#c9764f', pitch: 0.4 }),
   edgeAnnexe: flat(['#d9d8d2'], { felt: '#6b6d6b', hall: 1 }),
   edgeYardBlack: hall(['#c4c3bd'], { felt: '#3d4344', noPlant: 1 }),
-  edgeYardDark: hall(['#c4c3bd'], { roof: 'gabled', pitch: 0.12, sheet: '#565b5a' }),
+  edgeYardDark: hall(['#c4c3bd'], { roof: 'gabled', pitch: 0.12, sheet: '#595b5a' }),
   edgeYardPale: hall(['#c4c3bd'], { roof: 'skillion', pitch: 0.06, sheet: '#a4acae', falls: [3000, -4100] }),
   edgeCanopy: flat(['#e2e2de'], { cap: '#e2e2de', hall: 1 }),
 
@@ -92,7 +92,7 @@ export const LOOKS = {
   // Villas, nearly all in light render.
   edgeVilla: villa(LIGHT),
   edgeVillaHipped: villa(LIGHT, { roof: 'hipped', pitch: 0.45 }),
-  edgeVillaSheet: villa(LIGHT, { roof: 'hipped', tiles: undefined, sheet: '#98a39e' }),
+  edgeVillaSheet: villa(LIGHT, { roof: 'hipped', tiles: undefined, sheet: '#9da39e' }),
   edgeVillaFlat: flat(LIGHT, { cap: '#e4e3dd' }),
 };
 for (const look of Object.values(LOOKS)) if (look.style === LAMELLA) look.grounded = 1; // doors on the real ground, see ground-doors.js
