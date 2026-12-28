@@ -11,6 +11,7 @@ const KNOWN = {
   '#857b5e': GRASS, '#6d6c49': GRASS, // dry and greener grass on the building ground at Kviberg
   '#a08c84': GRIT, '#bb9779': GRIT, '#a89d8a': GRIT, '#6b6154': SOIL, // Backa: the red pitch, sand in a playground, the haul road and the dug ground on the quay
   '#9b8f83': GRIT, '#807c75': GRIT, '#7f7a70': GRIT, // the riding ground at Helenedal: sand, the yard round the stables, the pens
+  '#656567': GRIT, '#6d6a4c': GRASS, '#5e564d': GRIT, '#736b62': GRIT, '#8b817d': GRIT, '#7f736f': GRIT, '#7b7b7c': GRIT, // far/kalltorp-from-above.js: the stone, the grass and the road by the marshalling yard, the gravel field by the beach pitches
   '#87726b': SLABS, // the reddish court at Robertshöjd
   '#b9a066': RUBBER,
   '#77736b': SLABS, '#77736d': SLABS, '#a59c8a': SLABS, '#a59f94': SLABS, '#b3aa9a': SLABS, '#8d8790': SLABS, '#86756d': SLABS, '#9c877a': SLABS,
