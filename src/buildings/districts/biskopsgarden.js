@@ -170,7 +170,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   [-4148.8, 52.6, slope(CREAM, '#626e76', 0.18, WEST)], [-4142.8, 48.3, slope(CREAM, '#535f5f', 0.2, EAST)],
   // A school of five wings; on the gym in the north-west moss lies on one slope
   ...[[-2801.6, -2772.2, '#a9705c'], [-2765.9, -2782.8, '#ab735c'], [-2824.5, -2741, '#b8764f'], [-2805.4, -2722.5, '#b06a4d']].map(([x, z, felt]) => [x, z, low(PEACH, felt, 'gabled', { tiles: 1 })]),
-  [-2814.8, -2803.8, low(PEACH, '#a9623f', 'gabled', { tiles: 1, cells: { at: [[-2825, -2828.9, -2790.2, -2791.7, -2797, -2785.4, -2831.8, -2822.6]], rows: 1, cols: 1, fill: [1, 1], col: '#6c5f3e' } })],
+  [-2814.8, -2803.8, low(PEACH, '#a9623f', 'gabled', { tiles: 1, cells: [{ at: [[-2825, -2828.9], [-2790.2, -2791.7], [-2797, -2785.4], [-2831.8, -2822.6]], rows: 1, cols: 1, fill: [1, 1], col: '#6c5f3e' }] })],
   // A villa by the school
   [-2722.4, -2873.1, low(WHITE, '#a4503e', 'half_hipped', { tiles: 1, solar: { parts: [[0, -1, 0.15, 0.9, 0.15, 0.75]] } })],
   [-4268.4, -1745.7, low(WHITE, '#7f8a84')],

@@ -5,7 +5,7 @@ import { disc } from '../brunnsbo-towers.js';
 import { way } from '../far-yards-plan.js';
 import { fence } from '../kviberg-grounds.js';
 
-const GRIT = '#a08c84', EDGE = '#77736d', ASPHALT = '#6e6e6d', TURF = '#446f35', SAND = '#a08c84', PATH = '#827e76', GREEN = '#4c7350', YELLOW = '#b08a35', ROCK = '#8b8781';
+const GRIT = '#a08c84', EDGE = '#77736d', ASPHALT = '#6e6e6d', TURF = '#5c7038', GRASS = '#5f7040', SAND = '#a08c84', PATH = '#827e76', GREEN = '#4c7350', YELLOW = '#b08a35', ROCK = '#8b8781';
 const WEST = [[-3112.6, -4959.5], [-3103, -4961.3], [-3092, -4959], [-3079, -4956.5], [-3079.5, -4946], [-3082.5, -4928], [-3085.6, -4907], [-3088, -4902], [-3098, -4903], [-3108, -4907.5], [-3120.5, -4909.5], [-3121.5, -4918], [-3116.5, -4938]];
 const EAST = [[-3069.5, -4941], [-3060, -4939.5], [-3030, -4932], [-2993.5, -4925], [-2994, -4920], [-3001, -4884.5], [-3003.4, -4882], [-3077, -4897.2], [-3074, -4901], [-3065.6, -4935.5]];
 /** The fence round the green pitch, and what of the ground inside is not in pitches.json: grey on three sides, turf up to the car park in the south. */
@@ -29,7 +29,9 @@ export const COURTS = [
   [GRIT, WEST], [GRIT, EAST], [EDGE, [NW, NE, FENCE[1], FENCE[0]]], [EDGE, [NW, FENCE[0], FENCE[5], SW]], [EDGE, [NE, SE, FENCE[2], FENCE[1]]], [TURF, [SW, FENCE[4], FENCE[3], SE]],
   [ASPHALT, LOT, ...LAWNS], [SAND, TRACK], [SAND, YARD],
 ];
-export const LINES = [...bayGrid(ROWS), [PATH, way(2.8, LANE)], [GREEN, disc(-3261.4, -4665, 4)], [GREEN, disc(-3249.8, -4667.6, 4)], [YELLOW, disc(-3253.6, -4660.4, 3)]];
+/** The round beds at the western ends of the rows, 8 m long. */
+const ENDS = [[-3185.4, -4762.6], [-3186.6, -4746], [-3184.8, -4727.4]].map(([x, z]) => disc(0, 0, 1).map(([u, v]) => [x + u * 2.1, z + v * 4]));
+export const LINES = [...bayGrid(ROWS), ...ENDS.map((bed) => [GRASS, bed]), [PATH, way(2.8, LANE)], [GREEN, disc(-3261.4, -4665, 4)], [GREEN, disc(-3249.8, -4667.6, 4)], [YELLOW, disc(-3253.6, -4660.4, 3)]];
 export const BLOCKS = [...fence(FENCE, 4), ...fence([[-3066.4, -4936], [-3074.8, -4901]], 5, 1), ...fence([[-2992.8, -4920], [-3000.6, -4884.6]], 5, 1), ...fence([[-3078, -4897.8], [-2998, -4879.4]], 1.2, 1), ...fence([[-3125.5, -4904.8], [-3090, -4896.8]], 3, 1)];
 /** West of the first pitch. */
 export const HEDGES = [[[-3126.6, -4921], [-3121.6, -4942], [-3117, -4960]]];
