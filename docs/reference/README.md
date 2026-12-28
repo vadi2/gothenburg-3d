@@ -19,6 +19,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 ## By subject
 | File | The one thing to remember |
 |---|---|
+| [from-above/middle.md](from-above/middle.md) | The middle of the city from straight above beside the aerial photo: 463 places that differ, by session |
+| [from-above/west-east.md](from-above/west-east.md) | The same for the west and the east of it, to the old edge of the map: 472 places |
 | [open-geodata.md](open-geodata.md) | The city gives away its aerial photo, eaves heights and ground heights |
 | [walls-and-windows.md](walls-and-windows.md) | Neighbours differ in colour and material; brick is often yellow with red bands |
 | [houses-by-address.md](houses-by-address.md) | About thirty single houses with their place in the game's data, to set by hand |
