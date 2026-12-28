@@ -3,6 +3,7 @@
 // brick, concrete and sheet: under a white roof they are white, and what is as high as three storeys is an office. Only the few houses named here and in sisjon-works.js have a look of their own.
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { signedArea } from '../shapes.js';
+import { BIG, SMALL } from './hogsbo-courts.js';
 import { SISJON } from './sisjon-works.js';
 import { boxMiddle, nameLooks, settleHouses } from './settle.js';
 
@@ -23,7 +24,7 @@ const OFFICE = [8.5, 1600], HALL = 1500; // m high and m2 at most; m2 at least
 
 const home = (wall) => ({ style: LAMELLA, walls: [wall], brick: 1, plain: 1, roof: 'flat', stack: 0, grounded: 1 });
 
-const SCHOOL = { style: LAMELLA, walls: ['#c9c2b3'], brick: 0, plain: 1, roof: 'flat', noPlant: 1, stack: 0, grounded: 1 }, TURF = '#41664a';
+const SCHOOL = { style: LAMELLA, walls: ['#c9c2b3'], brick: 0, plain: 1, roof: 'flat', noPlant: 1, stack: 0, grounded: 1 };
 
 /** x and z of the middle, the look. */
 const { LOOKS: OWN, named } = nameLooks('hogsboWorks', [
@@ -32,7 +33,7 @@ const { LOOKS: OWN, named } = nameLooks('hogsboWorks', [
   // The first block of flats of the quarter that is being built there
   [-1596.6, 5253.9, home('#8a4f42')], [-1605.6, 5273.4, home('#cdbb98')], [-1568.7, 5266.1, home('#d8d4c8')], [-1585.8, 5296.8, home('#b98e62')],
   // The school under the wood, round a court, and beside it its sports hall in the slope, with two pitches on the roof
-  [-1293, 5286.6, { ...SCHOOL, paved: 1 }], [-1345.4, 5227.2, { ...SCHOOL, felt: TURF }], [-1333.6, 5227.2, { ...SCHOOL, paved: 1 }], [-1317.5, 5224.8, { ...SCHOOL, felt: TURF }],
+  [-1293, 5286.6, { ...SCHOOL, paved: 1 }], [-1345.4, 5227.2, { ...SCHOOL, felt: '#b3b1a9', works: SMALL }], [-1333.6, 5227.2, { ...SCHOOL, paved: 1 }], [-1317.5, 5224.8, { ...SCHOOL, felt: '#b3b1a9', works: BIG }],
   // The hall with ten rows of north-lights
   [-1386.7, 5728.6, { ...sheet(PALE), noPlant: 1, works: [{ at: [-1398, 5715, -1349, 5711, -1344, 5770, -1392, 5775], skin: 'dark', walls: 0.3, rise: 1.5, rows: 10, fill: 0.8 }] }],
   // Offices under pale green sheet

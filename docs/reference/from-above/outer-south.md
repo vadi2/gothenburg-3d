@@ -312,19 +312,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-2047, 6665) 20 x 22 m: in the game only the pale shop stands in a lawn with a loop of lane; in the photo a petrol station: a dark canopy as large as the shop next to it, the whole plot of 80 x 60 m asphalt.
 - (-2005, 6740) 25 x 40 m: in the game the restaurant sticks out over the edge of the map into the blue at -1998,6755; in the photo it stands in the middle of a paved plot.
 
-## T61: its houses and yards, more than fit in docs/found (11)
-- **(-1870, 4893)** 35 x 85 m: in the game a lawn with smears and bushes; in the photo a car park with about 40 cars.
-- **(-1322, 5228)** 50 x 40 m: in the game two pale green ribbed metal roofs with a grey strip between them; in the photo two green ball courts with white lines on the roof terrace of the school.
-- (-1972, 4553) 25 x 22 m: in the game bare lawn in the courtyard; in the photo a playground with paving and sand.
-- (-1738, 5005) 45 x 60 m: in the game the north end of the factory is one flat block with one roof; in the photo a narrow tower that throws a shadow of 40 m, with lower wings on both sides and open yards between them.
-- (-1622, 4915) two blocks 35 x 35 m: in the game a flat pale green slab with four boxes; in the photo two hipped green roofs, each with a big glass pyramid, joined by a white stair tower.
-- (-1311, 5007) 8 x 27 m: in the game a black flat-roofed box stands in the wood 10 m from the road; in the photo nothing stands there, only bare trees and ground.
-- (-1285, 5205) 100 x 80 m: in the game speckled rubble, ragged brown patches and full-grown trees behind the school; in the photo a new school yard with winding paths, dog run or play area inside a fence, sand and lawns, hardly a tree.
-- (-1192, 5575) 4 m wide: in the game nothing; in the photo a tall chimney beside the hall, its shadow is 45 m long.
-- (-1894, 6237) 12 x 24 m: in the game the roof is closed; in the photo a deep courtyard with a rim of pipes and railings in its middle.
-- (-1388, 6459) 13 x 13 m: in the game the roof is closed; in the photo a square courtyard in the middle of the house.
-- (-1264, 6440) 45 x 35 m: in the game the whole house has one pale roof at one height; in the photo the western half carries a set-back dark upper floor full of machinery, only the eastern half is white.
-
 ## T62: its houses and yards, more than fit in docs/found (10)
 - (-997, 5970) 42 x 38 m: in the game a flat pale pink roof; in the photo a dark brown hipped roof with a small courtyard in the middle.
 - (-775, 5860) whole perimeter: in the game no fence round the prison; in the photo (2025) a high double fence round the whole site.
