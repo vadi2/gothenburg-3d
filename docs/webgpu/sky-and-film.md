@@ -1,0 +1,44 @@
+# Sky and film (`src/webgpu/sky/`, `src/webgpu/film/`)
+
+## The unit of light
+Linear Rec. 709 radiance. A white surface facing a high clear sun has radiance about 1 (1 unit is about 30,000 cd/m2). Day, dusk and night keep their
+real ratios (noon sky 0.02..0.3, sun at 12 degrees 0.01..0.8, sun 5 degrees under 0.0003, night sky 0.00001..0.00005). So lamps must be in the same unit:
+lit pavement under a street lamp about 0.0001..0.0003, a lit window 0.0003..0.001 (`sky.glowUnit` = radiance of a glow of 1.0 in the game's materials).
+All of that at night: while it is light, lamps and lit things are `sky.lit` times as strong (up to 16), and as warm as at night whatever the white balance (`sky_u.lamp` in a program), or dusk would drown them.
+
+## Sky
+`const sky = await createSky(device, {})`; each picture `sky.update(encoder, { sunDir, night, rain, fog, seconds, camera, end })` before whatever reads it
+(`sunDir`, `night`, `rain` from `ctx.sky`, `moonDir` from `ctx.sky.uniforms.moonDir.value`; arrays or three's vectors; `fog` 0..1, `drift`, `cover` optional; `end`: metres where the drawn
+world stops, the haze closes it there).
+One `update` per submit. In a program: `sky.wgsl({ group })` in front of your text, `sky.layout` in the pipeline layout, `sky.bindGroup` set at that group.
+
+- `skyLight(dir)` radiance, clouds included, no sun disc; below the horizon a lit ground. `skySeen(dir)`: with sun, moon, stars.
+- `sunLight(pos)` irradiance facing the sun, the game's cloud shade included: surface radiance = albedo / pi * sunLight * max(0, dot(n, sunDir)).
+- `skyAround(n)` irradiance / pi from the whole sky and ground: surface radiance = albedo * skyAround(n) * occlusion.
+- `airBetween(eye, dir, distance)` -> `vec4f(added, through)`: colour = colour * through + added. Apply to surfaces only, never to the sky.
+- JS: `sky.sunColour` (irradiance, for lights), `sky.white` (white balance) and `sky.bias` (stops of exposure more), for the film; `sky.low`, for its meter; `sky.lit`, for the lamps.
+
+Method: Hillaire 2020 (transmittance 256x64, multiple scattering 32x32, sky view 192x108; ozone's red and the whole sky raised a little, see the
+shaders), clouds marched into a 512x512 dome, a 16th per picture (all at once after a jump in time, weather or place), the sky's light as nine spherical
+harmonics, renewed every 8th picture. Costs to watch on a card: `skyLight` 2 texture reads, `airBetween` 1; the cloud pass is 128x128 texels of 40 steps.
+
+## Film
+`const film = await createFilm(device, { format })`; `film.draw(encoder, { light, depth, way, to, width, height, seconds, night, white, shake, inverse, clipWas })`.
+`light` rgba16float, `depth` depth32float (near 1, far 0), `way` as `SURFACE` in layout.js; all three the size of the canvas or down to half of it. `to` is the canvas view.
+**Shake:** `film.shake(number)` (also exported) gives pixels of the light picture; FRAME.gShake.xy = that, and the picture must be moved by it:
+`clip.x += 2 * shake.x / width * clip.w; clip.y -= 2 * shake.y / height * clip.w`. Pass the same pair to `draw`.
+`inverse` (FRAME's gInverse) and `clipWas` (gClipWas) let the sky follow the camera. `film.reset()` after a jump of the camera.
+The exposure can be read back from `film.meter` (now, before, log2 of the average). The smoothing pass makes 18 texture reads a pixel.
+In order: meter (histogram, slow adaption, night stays dark), gathering over time and step up in size, glare (dual filter, 4 %), AgX with a little punch,
+white balance, vignette, grain, dither.
+
+## Checked (workbench, a synthetic street; software rendering, no speed measured)
+Hours 9..24, rain, fog, mist; still pictures at 100/67/50 %; a moving box and a walking camera: no trails; a fence of 3 cm bars holds at 67 %.
+
+## Open and weak
+- Not yet tried against the real city or on a graphics card: exposure, haze (visibility 35 km, the game's own fog ends at 1.6 km: pass `end`) and lamp
+  strengths will need a look there.
+- The light at dusk is violet (measured on the road, sun 3 degrees under the horizon: 1.0, 0.8, 1.2). The table `WHITE` in `sky/index.js` balances it by the height of the sun.
+- Clouds are not the ones that shade the ground (the shade is the game's repeating pattern); only the sun's disc goes in with it.
+- Cumulus look soft and alike near the horizon; no rain streaks, wet ground, rainbow or snow. No moonlight on the ground (it would be 0.000005).
+- Stars are few and faint. The moon is always full, where the game has it.

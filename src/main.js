@@ -21,7 +21,9 @@ const cover = createLoadingScreen();
 
 const canvas = document.getElementById('c');
 // Cinematic smooths edges in its own texture (post.js); the canvas would only waste memory on it.
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: readQuality() !== 'cinematic' && !isLight(), powerPreference: 'high-performance' });
+// ?renderer=webgpu: a renderer of our own, with traced light (src/webgpu/); three.js if this browser cannot do it.
+const ours = new URLSearchParams(location.search).get('renderer') === 'webgpu' ? await (await import('./webgpu/stand-in.js')).createStandIn(THREE, canvas, () => ctx) : null;
+const renderer = ours ?? new THREE.WebGLRenderer({ canvas, antialias: readQuality() !== 'cinematic' && !isLight(), powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, isLight() ? 1 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = !look('noshade');
@@ -48,7 +50,7 @@ const features = Object.entries(modules)
 
 const player = ctx._as('bike', () => createBike(ctx));
 const updateHud = createHud(ctx);
-const draw = createPost(ctx), first = firstDraws(ctx), stutters = createStutters(ctx);
+const draw = ours ? () => ours.render(scene, camera) : createPost(ctx), first = firstDraws(ctx), stutters = createStutters(ctx);
 window.__game.stutters = stutters.report;
 function drawFrame() {
   try { draw(); } finally { ctx._drawn?.(); } // perf.js: all is as before, also if drawing failed
@@ -110,7 +112,7 @@ async function goTo(x, z, still, along) {
 async function prepare(words) {
   cover.wait(true, words);
   loading.active = true;
-  try { await visit({ calm: 8, most: PREPARE_MS, quietly: true }); } finally {
+  try { await visit({ calm: 8, most: PREPARE_MS, quietly: true }); await renderer.settled?.(2000); } finally {
     loading.active = false;
     cover.wait(false);
     clock.getDelta();
@@ -258,6 +260,7 @@ async function boot() {
     ctx._update(0.001);
     drawFrame();
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); // until it is really drawn
+    await ours?.settled();
     cover.show('', FINISHED + (1 - FINISHED) * (k + 3) / 4);
     await loading.breath();
   }
@@ -292,6 +295,7 @@ window.__game.land = landNow;
 window.__game.player = player;
 
 renderer.setAnimationLoop(() => {
+  if (renderer.behind?.()) return; // only the new renderer (src/webgpu/stand-in.js)
   const dt = Math.min(clock.getDelta(), 0.1);
   stutters.begin();
   if (!loading.active) {
