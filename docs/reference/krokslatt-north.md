@@ -139,7 +139,8 @@ The game made white and yellow cottages with windows and chimneys of them. Aeria
 - **By the river (1829.5, 2162.8):** a flat annexe 2.4 m high between the two ends of the old works, dark in their shade.
 - **By Rusthållarebacken (1520, 1855):** a house of six walls with two cut corners, 16 by 10 m, under one roof of pale grey sheet that falls 0.8 m to the north (flat in the game), behind a white wall. Taken to be a plant house.
 - **On Norra Krokslättsgatan (1600, 2020):** a pavilion 19 by 6 m under a low hipped roof of blue-grey sheet, eaves about 2.5 m up, a paved step on the side of the street.
-- **Flat garages:** grey (1212, 2176) on Eklandagatan, dark (1267, 2271), white (1174, 2282), red (1382, 2116), brown along the side of its house (1348, 2238). One with tiles and a ridge (1357, 2176).
+- **Flat garages:** grey (1212, 2176) on Eklandagatan, dark (1267, 2271), red (1382, 2116), brown along the side of its house (1348, 2238). One with tiles and a ridge (1357, 2176). The first has asphalt from its two gates across the cycle path to the kerb.
+- **White flat shed** (1174, 2282): no garage, for the survey has a fence across its northern end, by the path, and in the south lies the garden. That its door is there is a guess.
 
 ## Fences
 Round the offices, the brewery and the blocks of flats the fences are thin and dark in the photo, along the river too; none is a garden's of white pickets. `NO_PICKETS` in `pipeline/plot_edges.py`

@@ -138,7 +138,7 @@ export const LOOKS = {
   krokNorthPavilion: { style: PLAIN, walls: ['#d2cbb9'], roof: 'hipped', sheet: '#93a7b0', pitch: 0.3, eaves: 0.25, gates: [-0.86, -0.51] }, // on Norra Krokslättsgatan, entered from the street
   krokNorthGarageStreet: { ...HUT, walls: ['#c9c4b6'], felt: '#a3a7a8', cap: '#8c8f90', gates: [-0.96, 0.28] }, // between two houses on Eklandagatan
   krokNorthGarageDark: { ...HUT, walls: ['#e2dfd6'], felt: '#3d4245', cap: '#33383a', gates: [-0.34, 0.94] },
-  krokNorthGarageWhite: { ...HUT, walls: ['#e6e3da'], felt: '#d8d8d4', cap: '#c4c4c0', gates: [0.36, -0.93] },
+  krokNorthShedWhite: { ...HUT, walls: ['#e6e3da'], felt: '#d8d8d4', cap: '#c4c4c0', gates: [0.36, -0.93] }, // no garage: a fence stands across its northern end, and in the south lies the garden
   krokNorthGarageRed: { ...HUT, walls: ['#e2dfd6'], felt: '#9a4f4c', cap: '#7e403e', gates: [0.34, -0.94] },
   krokNorthGarageBrown: { ...HUT, walls: ['#e2dfd6'], felt: '#7a665e', cap: '#65544d', gates: [-0.24, 0.97] }, // along the side of a house
   krokNorthGarageTiles: { style: PLAIN, walls: ['#e2dfd6'], roof: 'gabled', pitch: 0.35, tiles: 1, gates: [0.33, 0.94] },
@@ -152,10 +152,10 @@ const HOUSES = [
   [1247, 1514, 'krokNorthBendCorner'], [1243, 1498, 'krokNorthBendWing'], [1268, 1511, 'krokNorthBendBrick'], [1287, 1503, 'krokNorthBendCream'], [1188, 1513, 'krokNorthCorner'],
   [1384, 1500, 'krokNorthShed'], [1394, 1520, 'krokNorthShedStrips'], [1452, 1573, 'krokNorthShedFlat'],
   [1829.5, 2162.8, 'krokNorthRiverAnnexe'], [1520.2, 1855.3, 'krokNorthPlant'], [1600.5, 2020.2, 'krokNorthPavilion'], [1212, 2176.2, 'krokNorthGarageStreet'], [1267, 2271.5, 'krokNorthGarageDark'],
-  [1174.1, 2281.7, 'krokNorthGarageWhite'], [1382.2, 2116.2, 'krokNorthGarageRed'], [1348.4, 2237.8, 'krokNorthGarageBrown'], [1356.8, 2175.7, 'krokNorthGarageTiles'],
+  [1174.1, 2281.7, 'krokNorthShedWhite'], [1382.2, 2116.2, 'krokNorthGarageRed'], [1348.4, 2237.8, 'krokNorthGarageBrown'], [1356.8, 2175.7, 'krokNorthGarageTiles'],
   [1609.3, 2227.8, 'krokNorthYardStore'], [1614.3, 2245, 'krokNorthYardStore'], [1604.6, 2239.9, 'krokNorthPen'],
 ];
-const LOW = new Set(['krokNorthYardStore', 'krokNorthPen', 'krokNorthRiverAnnexe', 'krokNorthPlant', 'krokNorthPavilion']);
+const LOW = new Set(['krokNorthYardStore', 'krokNorthShedWhite', 'krokNorthPen', 'krokNorthRiverAnnexe', 'krokNorthPlant', 'krokNorthPavilion']);
 // Dug into the slope behind it: a garage between two houses, whose floor lies a metre above its drive, not two. [x, z, m above the sea]
 // The plant house: level with the paved court before its door.
 export const FLOORS = [[1312.7, 2255.2, 43.4], [1520.2, 1855.3, 12.1]];
