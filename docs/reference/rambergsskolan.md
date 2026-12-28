@@ -1,0 +1,17 @@
+# Rambergsskolan at the foot of Ramberget (T79)
+
+Built by hand since 28 December 2026 (`src/features/landmarks/rambergsskolan.js`), after seven photographs by the owner of the game: for looking only, not in the repository. Plan, eaves and ridges: the city's base map. Roofs: its aerial photo of 2025. Both CC0. Heights are above y = 0, 35 m above the sea, about the yard at the southern gable. The story of the school is in `public/data/histories.json`.
+*Before*: three plain blocks of brick, with straight gables and even rows of windows.
+
+**The long house** (-1597,-1013), 19.5 x 50 m, eaves 10.85 m, ridge 20.9 m.
+- Red-brown brick with pale joints, one course on end over a plinth of granite. In sun the wall is orange-brown (#c07d52 in a low winter sun), not red.
+- Both ends are gables with a waving edge under a narrow strip of wine-red sheet: five steps to each side, top 21.5 m. From the top down: three broad windows; two ogee windows with small triangles of glass between their heads; two tall ones with herringbone brick over them; three low pointed arches at the ground.
+- To the yard: windows in threes, a round white clock between the second and the third, a cream bay on a bracket of brick under a pointed roof, the arched door below it with a carved stone beside it, a row of dormers with round heads.
+- To the west a third gable, 12 m wide, 20 to 32 m from the southern end, its own roof running back to the ridge; tall narrow windows in fours, two arched doors.
+- On the ridge four towers of red sheet with louvres in two pairs, a steel rail between them.
+
+**The square house** (-1556,-1018), 18.3 x 22.5 m, eaves 14.7 m, top 20.3 m: hipped roof with two towers. South: three windows at the top, three ogees, three tall ones, low pointed ones at the ground. A porch with a steep tiled roof to the yard, corners of grey stone. East of it a low wall with an arch, and a shed.
+
+**The low house between them**: tiles in two steps (ridge 10.3 m, 6.6 and 3.7 m), 14 small windows in the strip between, under it an arcade of six round arches, 3 m wide.
+
+**Guesses**: the northern gable is the southern one again; the northern and eastern sides of the square house and the back of the low house, which no photograph shows; the panes of the windows in the west; the doors of the third gable, half hidden by trees.
