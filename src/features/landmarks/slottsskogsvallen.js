@@ -181,7 +181,7 @@ const sixOf = (c) => Array.from({ length: 6 }, (_, k) => { const a = (k * Math.P
 const pavilion = ([name, at, ring, foot, door]) => {
   const F = frame(centre(ring), foot);
   const terraces = TERRACES[name]?.(F);
-  return { name: `Pavilion of Slottsskogsvallen, ${name}`, at, origin: F.origin, sea: foot, heading: 0, door: [0, 0], gates: false, open: true, tall: 8, fine: true, solids: [sixOf([0, 0])], fences: terraces?.fences, build(p, f) {
+  return { name: `Pavilion of Slottsskogsvallen, ${name}`, at, origin: F.origin, sea: foot, heading: 0, door: [0, 0], gates: false, open: true, tall: 8, fine: true, solids: [sixOf([0, 0])], fences: terraces?.fences, pits: terraces?.pits, build(p, f) {
     terraces?.build(p, f);
     const walls = sixOf([0, 0]), roof = F.local(ring), y = F.y, low = Math.min(...walls.map((v) => p.ground(...v))) - 0.8, FLOOR = y(24.7), BEAM = y(28.6), TOP = y(29);
     f.walls(walls, y(20.9), FLOOR - 0.1, CREAM); f.band(walls, low, y(20.9), 0.1, DARK_CONCRETE); p.prism(p.grow(walls, 0.22), FLOOR - 0.14, FLOOR, WHITE, FELT);

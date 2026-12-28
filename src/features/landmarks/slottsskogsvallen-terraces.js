@@ -36,6 +36,7 @@ const NORTH_WEST = {
   wall: { top: 20.6, ...wallOf(-77, -16.4,
     [[-1679.4, 3222], [-1677.6, 3217], [-1675, 3211.5], [-1671.5, 3205.5], [-1668, 3201.1], [-1663.5, 3196.3], [-1657.9, 3191.7], [-1651.9, 3187.6], [-1644.4, 3184], [-1638.7, 3182.1], [-1635, 3181.4]],
     [[-1678.7, 3222], [-1675.1, 3213.7], [-1671.2, 3206.9], [-1666.1, 3200], [-1662.2, 3196.2], [-1656.1, 3191.4], [-1651, 3188.2], [-1644.3, 3184.8], [-1638.4, 3182.8], [-1635, 3182.2]]) },
+  pit: [[-1643.2, 3187.4], [-1633.6, 3185.6], [-1632.9, 3189.4], [-1642.4, 3191.6]], // here the smooth ground bulges through the steps
   poles: [[-1657.1, 3188.2], [-1649.9, 3183.9], [-1642.4, 3180.6], [-1633.1, 3178.4]],
   booths: [[[-1636.5, 3181.5], [-1631.9, 3181.2], [-1631.8, 3182.5], [-1636.4, 3182.8]], [[-1636.3, 3184.4], [-1631.7, 3184.2], [-1631.6, 3185.7], [-1636.2, 3186]]], lid: 21.4,
   cheek: [[-1631.7, 3190.2], [-1632.4, 3190.4], [-1633.3, 3185.7], [-1632.6, 3185.6]],
@@ -74,7 +75,7 @@ function steps(p, f, F, { a, b, top, low = LOWEST, n, hex, bank }) {
   const lowest = (i) => y - Math.min(n, Math.ceil(s.wide(i) / TREAD - 1e-6)) * rise;
   s.strip(FACE, s.wide, foot, s.wide, lowest, 0, 0, last);
   if (bank) s.strip(SOIL, -2.4, (i) => p.ground(...s.at(i, -2.4)) - 0.1, 0, y - 0.02, 1, 0, last);
-  for (let i = 0; i < last; i++) p.bare(s.at(i, bank ? 0 : -3), s.at(i + 1, bank ? 0 : -3), s.at(i + 1, s.wide(i + 1)), s.at(i, s.wide(i)));
+  for (let i = 0; i < last; i++) p.bare(s.at(i, bank ? 0 : -3), s.at(i + 1, bank ? 0 : -3), s.at(i + 1, s.wide(i + 1) + 0.4), s.at(i, s.wide(i) + 0.4)); // no blade of grass leans in
 }
 /** A wall between two lines with the walk inside it. */
 function walk(f, F, { a, b, top }, { back, c, top: level }) {
@@ -108,7 +109,7 @@ function northern(p, f, F, part) {
 const outline = (F, { steps: { a, b }, wall }) => F.local([...b, ...(wall ? [...wall.a].reverse() : [...a].reverse())]);
 
 export const TERRACES = {
-  'north-western': (F) => ({ fences: [outline(F, NORTH_WEST), ...NORTH_WEST.booths.map(F.local)], build: (p, f) => northern(p, f, F, NORTH_WEST) }),
+  'north-western': (F) => ({ fences: [outline(F, NORTH_WEST), ...NORTH_WEST.booths.map(F.local)], pits: [F.local(NORTH_WEST.pit)], build: (p, f) => northern(p, f, F, NORTH_WEST) }),
   'north-eastern': (F) => ({ fences: [outline(F, NORTH_EAST), ...NORTH_EAST.booths.map(F.local), outline(F, EAST)], build: (p, f) => { northern(p, f, F, NORTH_EAST); steps(p, f, F, EAST.steps); } }),
   south: (F) => ({ fences: [outline(F, SOUTH_EAST), outline(F, SOUTH_WEST)], build: (p, f) => { for (const t of [SOUTH_EAST, SOUTH_WEST]) steps(p, f, F, t.steps); } }),
 };
