@@ -39,8 +39,6 @@ html.touch #hud-help { display: none; }
 #touch .around { position: absolute; right: 24px; bottom: 322px; max-width: calc(40vw - 24px); box-sizing: border-box;
   padding: 7px 12px; border-radius: 18px; text-align: center; text-wrap: balance; background: rgba(16, 28, 40, .6); transition: opacity .6s; }
 @media (max-height: 520px) { #touch .around { bottom: 206px; } }
-@media (min-height: 521px) { #touch :is(.sprint, .small, .around) { margin-bottom: 26px; } } /* clear of "Made with AI" */
-@media (min-width: 1600px) and (min-height: 1200px) { #touch :is(.sprint, .small, .around) { margin-bottom: 48px; } } /* which is larger there */
 #touch button.on { background: rgba(255, 255, 255, .9); color: #10202e; }
 #touch .hint { position: absolute; left: 50%; bottom: calc(52px + var(--menu, 40px)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 48px);
   box-sizing: border-box; padding: 8px 16px; border-radius: 20px; text-align: center; text-wrap: balance; background: rgba(16, 28, 40, .6); }

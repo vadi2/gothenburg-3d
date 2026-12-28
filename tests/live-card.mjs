@@ -170,7 +170,7 @@ async function desktop() {
     const frame = img.parentElement.getBoundingClientRect(), r = img.getBoundingClientRect(), middle = (frame.left + frame.width / 2 - r.left) / r.width;
     return middle > 0 && middle < 0.49 ? 'before' : middle > 0.51 && middle < 1 ? 'after' : middle;
   })), ['before', 'after']);
-  check('the plain link gives way', !(await page.locator('#updates-link').isVisible()));
+  check('"Made with AI" stays', await page.locator('#updates-link').isVisible());
   await page.screenshot({ path: `${out}/live-card.png` });
 
   await large('card', page, asked, page.locator('#live-card .pair').nth(1));
@@ -271,7 +271,7 @@ async function desktop() {
 async function unpublished() {
   const { page, asked, errors } = await visit({ published: false });
   await played(page, 3);
-  check('a build without a list: no card, no questions, the plain link', !(await page.locator('#live-card').count()) && !asked.length && await page.locator('#updates-link').isVisible(), asked.join(' '));
+  check('a build without a list: no card, no questions, only "Made with AI"', !(await page.locator('#live-card').count()) && !asked.length && await page.locator('#updates-link').isVisible(), asked.join(' '));
   same('no errors (unpublished)', errors, []);
   await page.context().close();
 }
@@ -283,7 +283,7 @@ async function phone() {
   check('phone: a badge first, without pictures or questions', !(await page.locator('#live-card .card').isVisible()) && asked.join() === 'updates.json', asked.join(' '));
   const under = () => page.evaluate(() => {
     const b = document.querySelector('#live-card .badge').getBoundingClientRect();
-    return [...document.querySelectorAll('#touch button, #touch .stick, #touch .hint, #touch .around, #hud-card, #hud-menu, #hud-travel, body > button, #sky-ui .sun i, #sky-ui .sun b, #sky-ui .more, #histories .note, #credits-link, #contact-link, #ai-label')].filter((e) => {
+    return [...document.querySelectorAll('#touch button, #touch .stick, #touch .hint, #touch .around, #hud-card, #hud-menu, #hud-travel, body > button, #sky-ui .sun i, #sky-ui .sun b, #sky-ui .more, #histories .note, #credits-link, #contact-link')].filter((e) => {
       const r = e.getBoundingClientRect();
       return r.width && r.left < b.right && b.left < r.right && r.top < b.bottom && b.top < r.bottom;
     }).map((e) => e.id || e.className).join(' ');

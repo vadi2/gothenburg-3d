@@ -60,7 +60,6 @@ export function createLiveCard() {
     const now = feed.list();
     if (!now.length) return;
     root.hidden = false;
-    document.documentElement.classList.add('live-card'); // the plain link gives way
     words();
     if (busy || !open) return; // pictures are fetched only for who sees them
     busy = true;

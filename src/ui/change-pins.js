@@ -10,7 +10,7 @@ import './change-pins.css';
 
 const HOUR = 3600_000, HOURS = 6, MOST = 12; // how far back; pins at once
 const LINE = 58, LETTER = 8.6, WIDEST = 250; // px: the line up to the words of a pin; about the width of a letter; of the words
-const CLICKED_THROUGH = '#hud-card, #hud-help, #ai-label, #touch .hint'; // panels that elementFromPoint does not see
+const CLICKED_THROUGH = '#hud-card, #hud-help, #touch .hint'; // panels that elementFromPoint does not see
 const STEER = /^(Key[WASDQE]|Arrow.*)$/;
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), low = matchMedia('(max-height: 520px)'); // a phone held sideways: as in the style sheet
 const NEAR = 0.07; // two places closer than this part of the camera's distance share a pin
