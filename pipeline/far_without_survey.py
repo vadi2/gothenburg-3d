@@ -8,7 +8,7 @@ Which look each house gets is for a file of your own in src/buildings/districts/
 What is known and what is not: outlines are drawn off photos by people, about 0.5 m right. Homes in a row, which the map cuts one by one, are one house here, so that one ridge runs over all of them.
 Heights are guesses by the kind of house (EAVES), unless "seen" says better: they have `g`. With "shadows": 100 every house over 100 m2 whose shadow falls on open ground gets its eaves from that shadow, see shadow().
 With "works": "commercial" what the map gives no kind is that, or a shed if it is small, and no home or garage.
-Parts of one house with heights of their own go into "drawn": [[class, eaves, [[x, z], ...]], ...], outlines by hand, x east and z south in metres; what the map has there gives way. A house on a slope gets as much more as its middle lies over its lowest corner.
+Parts of one house with heights of their own go into "drawn": [[class, eaves, [[x, z], ...]], ...], outlines by hand, x east and z south in metres, after it that of its yard if it has one; what the map has there gives way. A house on a slope gets as much more as its middle lies over its lowest corner.
 """
 import gzip, json, math, pathlib, sys
 
@@ -140,7 +140,7 @@ def main(raw, data, name):
     beyond_edge.fetch(source, around)
     photo, ground = Photo(raw / "west", plan["year"]), Drawn(data / "outskirts.bin")
     found = [(shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)), b["c"]) for b in beyond_edge.houses(source, around)]
-    by_hand = [(shapely.Polygon([(x, -z) for x, z in line]), c, eaves) for c, eaves, line in plan.get("drawn", [])]
+    by_hand = [(shapely.Polygon([(x, -z) for x, z in line]), c, eaves, *yard) for c, eaves, line, *yard in plan.get("drawn", [])]
     every = shapely.STRtree([p for p, *_ in found + by_hand])
     theirs = elsewhere(data, path, area)
     rows, used, left = [], shapely.Polygon(), {(x, z): hand for x, z, *hand in plan["seen"]}
@@ -176,6 +176,8 @@ def main(raw, data, name):
             b["k"] = tone
         if w is not None:
             b["words"] = w
+        if yard := drawn[1:]:
+            b["holes"] = [[round(v * 10) for x, z in line for v in (x, -z)] for line in yard]
         rows.append(b)
         used = shapely.union(used, q)
     if left:

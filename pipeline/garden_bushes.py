@@ -23,7 +23,8 @@ import far_layers
 DISTRICTS = ["Landala Egnahem", "Kålltorp"]
 PLACES = {"Kålltorp to Utby": (3759, -2538, 5000, -270),
           "Allotments by Delsjövägen": (3940, 985, 4330, 1285),
-          "Allotments by Östra sjukhuset": (4540, -1815, 4795, -1490)}  # x0, z0, x1, z1, m
+          "Allotments by Östra sjukhuset": (4540, -1815, 4795, -1490),
+          "Western Toltorp": (0, 3000, 1000, 4570)}  # x0, z0, x1, z1, m
 COTTAGES = {"Allotments by Delsjövägen": [(4088, 1170, 4097, 1179), (4099, 1163, 4117, 1180), (4099, 1191, 4109, 1200)], "Allotments by Östra sjukhuset": []}  # places whose homes are the cottages of allotments, and the beds there that all share: no bush, x0, z0, x1, z1, m
 PLOT = 14                    # m from the walls of a villa: its garden
 GREEN, LIGHT, ROUGH = 0.02, 0.8, 0.24  # a lawn: greener, lighter (as a share of the middle of the photo) and smoother than this
