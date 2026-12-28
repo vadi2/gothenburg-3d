@@ -12,6 +12,10 @@ export const RINGS = [YARD, TUNNEL, SCRAP, [[1053, -1852], [1065, -1850], [1093,
 /** Part of BRUNNSBO_GROUND in brunnsbo-play.js. */
 export const GROUND = [
   ['gravel', YARD],
+  ['gravel', [ // the scrap yard's north, up to its fence
+    [1141, -2190.5], [1147, -2195.5], [1155, -2196.8], [1172, -2196.4], [1196, -2193.6], [1215, -2193.6], [1221, -2190], [1229, -2182.4], [1236.8, -2175], [1238.2, -2168], [1236.4, -2156], [1233.4, -2147.6],
+    [1226.6, -2140.6], [1220, -2136.8], [1182.6, -2163.8], [1150, -2187.4], [1147.4, -2189],
+  ]],
   ['redgravel', [[1053.5, -1857], [1056, -1853], [1063, -1844], [1067, -1847], [1072, -1850.5], [1077, -1850.5], [1092.5, -1860.5], [1090.5, -1866], [1079, -1859.5], [1066, -1855], [1060, -1857.5]]], // the way in from the west, below the ponds
   // Round the tunnel: gravel on both sides and down to the water, a lawn at the corner, the drive and the court before the building
   ['redgravel', [[1012, -1825], [1013.5, -1828], [1017, -1828.6], [1035, -1810.8], [1033, -1809], [1029, -1807.8], [1025.5, -1808], [1014, -1819.5]]],
