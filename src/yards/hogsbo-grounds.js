@@ -75,11 +75,9 @@ const LOOP = [
   ['concrete', ring(-2334.5, 3895.5, -2330, 3890, -2318, 3877.5, -2309, 3870.5, -2307.5, 3872, -2316, 3880, -2324, 3889, -2331.5, 3897)],
 ];
 
-/** By the tram street: a playground of pale gravel with boulders, and the rough grass on both sides of the gravel path east of it. */
+/** By the tram street: a playground of pale gravel with boulders. */
 const GRAVELS = [
   ['pale', ring(-2307.5, 3709, -2299, 3710.5, -2290.5, 3722.5, -2297, 3727, -2302.5, 3720), null, ON_YARD],
-  ['roughgrass', ring(-2543.6, 3729, -2528.6, 3753, -2518.6, 3769, -2512.4, 3779, -2517, 3778, -2522, 3770, -2530, 3760, -2531, 3751, -2541, 3749, -2548, 3738)],
-  ['roughgrass', ring(-2540, 3727, -2525.4, 3751, -2515.4, 3767, -2505.4, 3783, -2504, 3782, -2517.5, 3759, -2520, 3757, -2538.5, 3727)],
 ];
 const GRAVEL_THINGS = [['tower', -2299.5, 3717, 0.5, 0.2, 2]];
 
