@@ -14,7 +14,7 @@ const TO = { North: [0.115, 0.993], South: [-0.115, -0.993], East: [0.993, -0.11
 /** The walls of a home with its notch on the left as one looks down the roof, each from corner to corner: metres down the roof and to the left of the middle, and what is on it (see terrace.js). */
 const WALLS = [
   [[LOW, -SIDE], [LOW, 0.2], [{ win: 2, u: 1, w: 2.4, y: [0.95, 1.9] }]], // the kitchen, towards the lane
-  [[NOTCH, 0.2], [NOTCH, SIDE], [{ door: DOOR, u: 0.6, w: 1 }, { win: 1, u: 2.2, w: 0.8, y: [1, 2.1] }]],
+  [[NOTCH, 0.2], [NOTCH, SIDE], [{ win: 1, u: 0.8, w: 0.8, y: [1, 2.1] }, { door: DOOR, u: 2.4, w: 1 }]], // three homes have a narrower notch: only the door fits there
   [[NOTCH, SIDE], [-LOW, SIDE], [{ win: 2, u: 1.6, w: 1.8, y: [0.95, 2.1] }, { win: 3, u: 5, w: 3.6, y: [0.2, 2.2] }, { win: 1, u: 10.2, w: 1.4, y: [0.95, 2.1] }, { win: 1, u: 6, w: 0.7, y: [3.2, 4.5] }, { win: 1, u: 7.1, w: 0.7, y: [3.2, 4.5] }]], // the garden
   [[-LOW, SIDE], [-LOW, -SIDE], [{ win: 1, u: 1.1, w: 1.4, y: [1, 2.1] }, { win: 1, u: 5.9, w: 1.4, y: [1, 2.1] }]],
   [[-LOW, -SIDE], [LOW, -SIDE], [{ win: 1, u: 5.9, w: 0.7, y: [3.2, 4.5] }]], // towards the garden next door
@@ -46,19 +46,22 @@ const HOUSES = [
 ];
 const nameOf = (way, wall) => 'hallstens' + way + (wall === CREAM ? 'Cream' : '');
 
+const homes = Object.fromEntries(HOUSES.map(([way, wall, houses]) => [nameOf(way, wall), home(wall, way, houses)]));
 export const LOOKS = {
-  ...Object.fromEntries(HOUSES.map(([way, wall, houses]) => [nameOf(way, wall), home(wall, way, houses)])),
+  ...homes,
   hallstensShed: store(WHITE), hallstensShedPale: store(WHITE, '#c3c9c8'), // in the gardens; the roofs as on the photo
 };
 
-const inside = (x, z) => x > -4985 && x < -4770 && z > 6416 && z < 6635, SHED = 60; // m2 at most; the rows of garages north of there and at (-4775, 6485) are larger
+const SHED = 60; // m2 at most; the rows of garages are larger
+const ours = (x, z) => HOUSES.some(([, , houses]) => houses.some(([hx, hz]) => Math.hypot(x - hx, z - hz) < 18));
 
 /** Sets looks and heights. Comes before westernVillas, which takes every house here that is left. Returns how many houses it found. */
 export function settle(buildings) {
   const lines = HOUSES.flatMap(([way, wall, houses]) => houses.map(([x, z]) => [x, z, nameOf(way, wall), EAVES * 10, 1]));
   let found = settleHouses(buildings, lines, LOOKS);
   for (const b of buildings) {
-    if (b.look || b.mh || !inside(...boxMiddle(b.r[0])) || Math.abs(signedArea(b.r[0])) > SHED * 100) continue;
+    if (b.look in homes) b.e = b.h; // measured, so not less for the roof on top
+    if (b.look || b.mh || !ours(...boxMiddle(b.r[0])) || Math.abs(signedArea(b.r[0])) > SHED * 100) continue;
     b.look = parseInt((b.k ?? '#606870').slice(1, 3), 16) > 170 ? 'hallstensShedPale' : 'hallstensShed'; b.rs = 'flat'; found++;
   }
   markStores(buildings, LOOKS);
