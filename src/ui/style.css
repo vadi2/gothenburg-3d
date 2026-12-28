@@ -124,10 +124,8 @@ html.touch #hud-district { font-size: 13px; }
 html.touch :is(#credits-link, #updates-link, #contact-link) { right: 14px; bottom: 10px; font-size: 12px; }
 html.touch #credits-link { right: 74px; }
 html.touch #updates-link { bottom: 29px; } /* clear of the street */
-/* As advertisements say it: while the city loads, and then in the row of those links, where it opens "How the city is built". */
-.ai-label { padding: 1px 7px 2px; border: 1px solid; color: #fff; font-size: 12px; font-weight: 600; line-height: 16px; white-space: nowrap; text-decoration: none; }
-#loading .ai-label { position: absolute; bottom: 24px; }
-#updates-link.ai-label { margin-bottom: -2px; font-size: 12px; font-weight: 600; }
+/* As advertisements say it, in the row of those links. It opens "How the city is built". */
+#updates-link { margin-bottom: -2px; padding: 1px 7px 2px; border: 1px solid; font-size: 12px; font-weight: 600; line-height: 16px; white-space: nowrap; text-decoration: none; }
 #updates-link:hover { background: #ffffff2e; }
 html.touch #updates-link { padding: 0 5px 1px; }
 @media (min-width: 1000px) { html.touch #updates-link { right: 176px; bottom: 9px; } } /* a tablet has room for it beside the others */
