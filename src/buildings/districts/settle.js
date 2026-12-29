@@ -1,5 +1,6 @@
 // For districts listed house by house: [x east, z south, look, height in decimetres where the map only guesses it, 1 to use that height even so, colour of the roof, floors counted on a photo],
 // x and z the middle of the box around the house, in metres.
+import { Grid } from '../../core/spatial.js';
 import { LAMELLA, PLAIN } from '../styles.js';
 
 /** The middle of the box around the ring `r`, x east and z south in metres. */
@@ -9,10 +10,18 @@ export function boxMiddle(r) {
   return [(x0 + x1) / 20, -(y0 + y1) / 20];
 }
 
+const grids = new WeakMap(), asked = new WeakSet(); // of lists
 /** The line of `list`, [x, z, ...], that means the house with the ring `r`: its middle to within 2 m. */
 export function houseAt(list, r) {
-  const [cx, cz] = boxMiddle(r);
-  return list.find(([x, z]) => Math.abs(cx - x) < 2 && Math.abs(cz - z) < 2);
+  const [cx, cz] = boxMiddle(r), here = ([x, z]) => Math.abs(cx - x) < 2 && Math.abs(cz - z) < 2;
+  if (list.length < 16) return list.find(here);
+  let grid = grids.get(list);
+  if (!grid) { // most lists are asked about every house of the city. One made for a single question is not worth a grid
+    if (!asked.has(list)) { asked.add(list); return list.find(here); }
+    grids.set(list, grid = new Grid(40));
+    for (const line of list) grid.insert(line, line[0] - 2, line[1] - 2, line[0] + 2, line[1] + 2);
+  }
+  return grid.at(cx, cz).find(here); // in the order of the list
 }
 
 /** Orange tiles that have weathered to brown. */
