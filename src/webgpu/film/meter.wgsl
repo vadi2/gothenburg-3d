@@ -37,7 +37,11 @@ const GRID = vec2u(160u, 96u);
   let average = sum / max(weight, 1.0);
   // What the average becomes on the picture: middle grey by day, far less in the dark.
   let key = mix(0.052, 0.27, smoothstep(mix(-13.0, -14.5, F.night), -5.0, average)); // dusk is darker than its meter says, or it looks like day
-  let goal = clamp(log2(key) - average, -2.5, 11.2) + F.bias;
+  // How much light falls on what is in view, and how much would with the sun on everything. A street all in shade stays a little darker than one in the sun, as on a photo: a third of the difference in stops.
+  var is: vec3f; var would: vec3f;
+  for (var i = 0; i < 3; i++) { is[i] = f32(atomicExchange(&fallen[i], 0u)) + 1.0; would[i] = f32(atomicExchange(&fallen[i + 3], 0u)) + 1.0; }
+  let shady = clamp(-1.0 - log2(is.g / would.g), 0.0, 2.5) * F.adapt;
+  let goal = clamp(log2(key) - average, -2.5, 11.2) + F.bias - 0.33 * shady;
   var e = goal;
   if (F.count > 0.5 && meter.now > 0.0) {
     let had = log2(meter.now);
@@ -47,11 +51,9 @@ const GRID = vec2u(160u, 96u);
   let now = exp2(e);
   meter.was = select(now, meter.now, F.count > 0.5);
   meter.now = now;
-  meter.average = average;
+  meter.average = average; meter.spare = log2(is.g / would.g);
   // The white balance. In the shade light comes from the blue sky; a camera, like the eye, takes most of that back, a white wall is white again. How blue the light is on all that is in view
   // is held against what it would be with the sun on everything: a street in the sun stays as it is, and the shade in it is blue as on a photo.
-  var is: vec3f; var would: vec3f;
-  for (var i = 0; i < 3; i++) { is[i] = f32(atomicExchange(&fallen[i], 0u)) + 1.0; would[i] = f32(atomicExchange(&fallen[i + 3], 0u)) + 1.0; }
   let bluer = (is / is.g) / (would / would.g); // more than 1: more of this colour than in the sun
   let white = mix(vec3f(1.0), clamp(pow(bluer, vec3f(-0.6)), vec3f(1.0, 1.0, 0.6), vec3f(1.25, 1.0, 1.0)), F.adapt);
   meter.white = select(white, mix(meter.white, white, 1.0 - exp(-F.dt * 1.2)), F.count > 0.5 && meter.white.g > 0.0);
