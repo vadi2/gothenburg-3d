@@ -1,13 +1,13 @@
-"""The cemeteries beyond the city's own streets, those of Kviberg, Nya Varvet and Backa: public/data/far-cemeteries.json (T46).
+"""The cemeteries beyond the city's own streets, those of Kviberg, Nya Varvet, Backa and Västra Frölunda: public/data/far-cemeteries.json (T46).
 
 Usage: python3 -I pipeline/far_cemeteries.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pillow, pyproj, pyshp, scipy, shapely, tifffile)
 It reads nothing that other scripts write, but for the canopy heights; nothing has to run after it.
 Sources, all by Göteborgs Stad, CC0, no account needed: Baskarta SHP for the edges of the paths, hedges, walls and every single tree; Ortofoto 2025 for the
 rows of graves and which of them have frames. How high the trees are: canopy heights by Meta and WRI (canopy.py), CC BY 4.0.
 
-Writes {places: [{name, gravel, land, paths, rows, hedges, walls, fences, trees}]}, in decimetres, x east and y north:
+Writes {places: [{name, gravel, land, paths, plots, rows, hedges, walls, fences, trees}]}, in decimetres, x east and y north:
 land: rings round it all, one after the other. No tree is made up there, and a grave stands nowhere else.
-paths: [ring, hole, ...] each. rows: [x, y, x, y, frames], frames: how many graves of ten have a frame of granite. hedges: lines. walls, fences: as in cemetery-walls.json. trees: x, y, height, 1 if evergreen, one after the other.
+paths: [ring, hole, ...] each. plots: rings of gravel, parts of those paths, on which graves stand. rows: [x, y, x, y, frames], frames: how many graves of ten have a frame of granite. hedges: lines. walls, fences: as in cemetery-walls.json. trees: x, y, height, 1 if evergreen, one after the other.
 src/features/cemetery-walls.js builds the walls, src/yards/graves.js sets the stones along the rows, src/features/far-yards.js lays the paths, outskirts.js plants the trees.
 """
 import json, pathlib, sys, urllib.request, zipfile
@@ -29,6 +29,7 @@ from measure_heights import CELL, M_LAT, M_LON, ORIGIN, Remote, SITE, TO_CITY, T
 # walls: (outline, what the walls in it are made of, the fence on them), after the city's inventories: docs/reference/cemetery-walls.md; the others are taken to be rough blocks.
 # fences: of net, which the survey leaves out. laid: (width, line) of paths that it leaves out too, off the photo; between two backs lies one more, and what it has itself in that land does not count.
 # backs, single: only where low hedges stand between the graves that the survey leaves out: those hedges (with a row on each side), and rows without one. No other rows are looked for within 8 m of them.
+# rows: (from, to, how many graves of ten have a frame), where the photo has been read by eye and rows_of looks for none: it tells no rows apart on gravel. plots: gravel with graves on it. open: gravel without.
 PLACES = [
     {"name": "Kvibergs kyrkogård", "gravel": 0, "land": [
         [(2876, -3651), (2864, -3684), (2896, -3769), (2957, -3789), (3004, -3824), (3044, -3759), (3044, -3731), (3071, -3697), (3114, -3685), (3221, -3580), (3271, -3584), (3325, -3626), (3321, -3666), (3299, -3716), (3334, -3837), (3386, -3946), (3482, -3921), (3511, -4039), (3537, -4044), (3583, -3987), (3533, -3899), (3483, -3827), (3453, -3743), (3429, -3644), (3389, -3486), (3360, -3371), (3320, -3250), (3143, -3321), (3137, -3330), (3121, -3279), (2970, -3219), (2929, -3271), (2931, -3330), (2921, -3394), (2893, -3501), (2881, -3634)],
@@ -76,6 +77,31 @@ PLACES = [
      "single": [(599, -4113.5, 616.5, -4103.5), (628, -4097, 643, -4090), (653, -4085, 672, -4075), (677, -4072, 709, -4055.5), (597.5, -4108.5, 619, -4097.5), (647, -4082, 671, -4070), (682, -4060, 699, -4050), (586, -4098, 619, -4081), (640, -4068, 657, -4061), (670, -4051, 680, -4047)],
      "walls": [([(745, -4160), (781, -4160), (780, -4153), (770, -4122), (753, -4093), (745, -4092)], "red", None), ([(825, -4132), (842, -4132), (842, -4090), (825, -4090)], "rubble", "railing")],
      "fences": [[(580.3, -4110.8), (551.3, -4055.7)], [(556, -4053.3), (681, -3991.2)], [(686.5, -3995), (706, -4046)]]},
+    {"name": "Västra Frölunda kyrkogård", "gravel": 1, "land": [
+        [(-1729.1, 6558.1), (-1724.1, 6555.7), (-1697.5, 6552.0), (-1692.1, 6550.4), (-1659.3, 6544.1), (-1653.2, 6544.8), (-1648.2, 6549.7), (-1650.8, 6570.5), (-1650.1, 6592.9), (-1648.1, 6620.9), (-1651.1, 6626.0), (-1646.4, 6632.1), (-1642.9, 6675.7), (-1758.2, 6678.7), (-1758.4, 6645.1), (-1757.3, 6638.6), (-1752.6, 6633.0), (-1745.6, 6626.9), (-1744.4, 6591.0), (-1743.3, 6576.1), (-1742.8, 6562.3), (-1739.7, 6561.9), (-1738.8, 6566.0), (-1729.1, 6564.7)],
+    ], "fields": [], "bare": [], "ways": [],
+     "plots": [[(-1724.1, 6559.7), (-1711.5, 6556.9), (-1696.8, 6556.5), (-1696.4, 6588.0), (-1709.7, 6587.1), (-1723.9, 6586.1)],
+               [(-1693.1, 6558.5), (-1658.3, 6555.3), (-1656.7, 6591.0), (-1669.5, 6590.3), (-1687.3, 6589.1), (-1692.7, 6588.4)],
+               [(-1725.5, 6588.7), (-1709.7, 6589.9), (-1687.3, 6592.7), (-1690.1, 6619.5), (-1696.6, 6619.5), (-1712.5, 6615.5), (-1713.9, 6609.7), (-1718.1, 6605.9), (-1724.1, 6605.9)],
+               [(-1685.8, 6593.1), (-1656.5, 6595.7), (-1655.3, 6624.6), (-1661.6, 6623.7), (-1672.3, 6620.9), (-1688.7, 6620.4)],
+               [(-1729.7, 6628.3), (-1724.1, 6626.5), (-1722.0, 6662.9), (-1728.3, 6663.1)]],
+     "open": [[(-1722.7, 6618.5), (-1689.9, 6622.7), (-1657.2, 6626.1), (-1652.7, 6626.0), (-1650.9, 6628.8), (-1654.6, 6631.6), (-1659.3, 6633.0), (-1659.7, 6640.5), (-1663.5, 6640.5), (-1665.1, 6628.8), (-1673.3, 6627.4), (-1690.1, 6625.7), (-1705.0, 6625.5), (-1709.2, 6624.1), (-1724.1, 6626.0), (-1725.5, 6624.6)]],
+     "rows": [(-1722.9, 6585.4, -1724.0, 6558.5, 8), (-1719.4, 6585.7, -1720.4, 6560.0, 8), (-1716.2, 6585.7, -1717.2, 6560.0, 8), (-1712.4, 6585.7, -1713.4, 6560.0, 8),
+              (-1710.0, 6585.7, -1710.8, 6558.3, 8), (-1705.7, 6579.8, -1706.2, 6556.7, 8), (-1700.5, 6585.9, -1700.8, 6556.9, 8), (-1697.6, 6575.1, -1697.8, 6558.8, 8),
+              (-1690.3, 6588.2, -1690.8, 6566.3, 8), (-1686.3, 6588.7, -1687.3, 6558.3, 8), (-1682.1, 6588.7, -1683.1, 6558.3, 8), (-1677.3, 6589.1, -1678.6, 6557.4, 8),
+              (-1673.1, 6589.1, -1674.4, 6557.4, 8), (-1669.8, 6589.6, -1671.1, 6556.9, 8), (-1665.6, 6589.6, -1666.9, 6556.9, 8), (-1661.9, 6590.1, -1663.2, 6556.5, 8),
+              (-1658.8, 6590.1, -1660.1, 6556.5, 8), (-1724.8, 6604.1, -1725.4, 6589.1, 8), (-1722.4, 6604.5, -1723.0, 6589.6, 8), (-1718.5, 6605.0, -1719.1, 6590.1, 8),
+              (-1714.4, 6616.2, -1715.2, 6590.1, 8), (-1710.2, 6617.1, -1711.0, 6590.3, 8), (-1705.5, 6617.1, -1706.3, 6590.3, 8), (-1701.1, 6617.1, -1701.9, 6590.3, 8),
+              (-1695.4, 6617.1, -1694.9, 6592.1, 8), (-1691.7, 6619.0, -1690.3, 6592.9, 8), (-1685.5, 6621.3, -1684.9, 6593.8, 8), (-1681.4, 6621.8, -1681.9, 6594.3, 8),
+              (-1678.1, 6621.8, -1678.7, 6594.3, 8), (-1673.8, 6622.3, -1674.9, 6594.7, 8), (-1669.9, 6622.3, -1671.0, 6594.7, 8), (-1666.2, 6623.2, -1667.3, 6595.5, 8),
+              (-1662.0, 6623.2, -1663.1, 6595.5, 8), (-1658.0, 6623.2, -1659.1, 6595.5, 8), (-1717.1, 6662.4, -1719.3, 6625.5, 6), (-1720.2, 6625.5, -1718.1, 6662.4, 6),
+              (-1709.4, 6662.1, -1711.6, 6624.8, 6), (-1712.6, 6624.8, -1710.3, 6662.1, 6), (-1698.6, 6661.0, -1701.0, 6626.0, 6), (-1701.9, 6626.0, -1699.5, 6661.0, 6),
+              (-1690.5, 6661.0, -1692.9, 6626.5, 6), (-1693.8, 6626.5, -1691.5, 6661.0, 6), (-1682.6, 6660.5, -1684.6, 6627.4, 6), (-1685.5, 6627.4, -1683.5, 6660.5, 6),
+              (-1674.5, 6660.5, -1676.7, 6628.1, 6), (-1677.7, 6628.1, -1675.4, 6660.5, 6), (-1665.8, 6659.6, -1667.9, 6628.9, 6), (-1668.9, 6628.9, -1666.7, 6659.6, 6),
+              (-1653.2, 6661.0, -1656.0, 6633.0, 6), (-1656.9, 6633.0, -1654.1, 6661.0, 6), (-1726.5, 6662.4, -1728.3, 6629.3, 6), (-1738.2, 6617.1, -1739.0, 6591.0, 0),
+              (-1735.4, 6617.1, -1736.2, 6591.0, 0), (-1732.6, 6617.1, -1733.4, 6591.0, 0), (-1729.8, 6617.1, -1730.6, 6591.0, 0), (-1739.6, 6662.4, -1740.4, 6634.9, 0),
+              (-1736.3, 6662.4, -1737.1, 6634.9, 0), (-1733.1, 6662.4, -1733.9, 6634.9, 0), (-1730.3, 6662.4, -1731.1, 6634.9, 0), (-1730.1, 6584.0, -1730.7, 6566.3, 0),
+              (-1700.8, 6666.1, -1659.7, 6665.7, 0)]},
 ]
 LAYERS = {"kommunikation": ("Vägkant, ej kantsten", "Vägkant, med kantsten"), "markdetaljer": ("Mur", "Häck"), "markanvandning_p": ("Lövträd", "Barrträd")}
 SNAP, FAR, PAIR = 2.5, 6, 12  # m: a loose end of an edge goes on to the next line so near; if there is none, to one so far; else two loose ends meet
@@ -319,8 +345,10 @@ def main(raw="data-raw", out="public/data"):
         paths = shapely.union_all([paths_between(edges, land).difference(there), laid])
         cuts = shapely.union_all([paths.buffer(0.7), *(g.buffer(0.1) for g in joined([g for g in edges + found["Mur"] if g.intersects(land)]))])
         rim = land.boundary.buffer(1)
+        plots, bare = (shapely.union_all([shapely.Polygon(r).buffer(0) for r in place.get(k, ())]) for k in ("plots", "open"))
+        plots = plots.difference(paths.buffer(0.3))
         faces = [shapely.Polygon(f).buffer(0) for f in place["fields"]]
-        faces += [f for f in shapely.get_parts(land.difference(cuts)) if f.boundary.intersection(rim).length < 0.2 * f.length]  # what lies outside the outer paths has no graves
+        faces += [] if "rows" in place else [f for f in shapely.get_parts(land.difference(cuts)) if f.boundary.intersection(rim).length < 0.2 * f.length]  # what lies outside the outer paths has no graves
         hedges = [p for g in found["Häck"] for p in shapely.get_parts(g.intersection(land)) if p.geom_type == "LineString" and p.length > 1.5]
         kept = []
         for g in sorted(hedges, key=lambda g: -g.length):  # drawn twice, once for each side
@@ -346,11 +374,13 @@ def main(raw="data-raw", out="public/data"):
             c = field.representative_point()
             print(f"({c.x:.0f}, {c.y:.0f}) {field.area:.0f} m2: {len(lines)} rows, {turn:.0f} degrees, {period:.1f} m, {strength:.2f}, frames {frames}")
         rows += [(q, 0) for p in [*single, *(side for p in backs for side in both_sides(p))] for q in shapely.get_parts(p.difference(paths.buffer(0.7))) if q.length > 2]
-        paths = shapely.union_all([paths, *(f.buffer(0.8) for f in squares)]).buffer(0.01).simplify(0.12)
+        rows += [(shapely.LineString([(a, b), (c, d)]), n) for a, b, c, d, n in place.get("rows", ())]
+        paths = shapely.union_all([paths, plots, bare, *(f.buffer(0.8) for f in squares)]).buffer(0.01).simplify(0.12)
         built, fences = walls_of(raw, place, land, box, surveyed)
         trees = packed_trees(found, land, paths, tall)
         places.append({"name": place["name"], "gravel": place["gravel"], "land": [flat(shapely.Polygon(r).exterior)[:-2] for r in place["land"]],
                        "paths": [[flat(r)[:-2] for r in (p.exterior, *p.interiors)] for p in shapely.get_parts(paths)],
+                       "plots": [flat(p.exterior)[:-2] for p in shapely.get_parts(plots)],
                        "rows": [[*flat(p), n] for p, n in rows], "hedges": [flat(p) for p in kept],
                        "walls": built, "fences": fences,
                        "trees": trees})

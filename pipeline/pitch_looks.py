@@ -18,6 +18,7 @@ OLIVE, NIGHT, PALE = -9, 235, 370  # blue less red, and red, green and blue toge
 # Off the same photo; x east and z south, m.
 GONE = [(-2868.3, 2181.6),  # a second pitch over the end of the big one in Kungsladugård
         (-3709.3, 434.6),  # a ball court in Sörhallen where there is only an open place of gravel
+        (-3463.2, 1127.2),  # a red one by the crane quay, where there are now beds with shrubs
         (-2352.6, 1412.5), (-2300.5, 1391.7),  # two on one field
         (-3224.6, 2401.5), (-3184.3, 2398.9)]  # and two on one of turf
 NEW = [[-32178, -24017, 430, 200, 3.2, "football", "turf"],
