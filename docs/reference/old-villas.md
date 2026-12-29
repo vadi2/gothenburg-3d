@@ -1,7 +1,7 @@
 # Older villas whose roof was a guess (T69)
 
 Row 69-16 of [worst-first-team-b.md](worst-first-team-b.md). Many villas have no shape of roof in the map's data (`rs`). The game then guesses it from the outline: a ridge along the longer side. Where a villa is nearly
-square, that is wrong nearly as often as right. 137 roofs were wrong and are put right in `src/buildings/districts/old-villas.js`: in 101 the ridge ran the wrong way, in the others a wing, a gable or a hip was missing. Since 29 December the table also has 11 rows of T41 from Bagaregården, Lunden and Gamlestaden, read by eye off the same photo.
+square, that is wrong nearly as often as right. 137 roofs were wrong and are put right in `src/buildings/districts/old-villas.js`: in 101 the ridge ran the wrong way, in the others a wing, a gable or a hip was missing. Since 29 December the table also has 12 rows of T41 and T07 from Bagaregården, Lunden, Gamlestaden and Kungsladugård, read by eye off the same photo.
 
 - **Looked through:** 2,163 villas of 45 to 330 m² without `rs` on Team B's ground, but for Grimmered, Brunnsbo and x 2000 to 2900, z 3380 to 3930, which others had gone over by eye.
 - **How they were found:** the city's aerial photos show which slopes the sun lights, from the south in 2025 and from the south-east in 2023. In Mölndal, where those two are blank, the photo of 2021 has it from the

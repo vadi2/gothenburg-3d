@@ -1,14 +1,14 @@
 // Harbour and workshop land: Ringön, Gullbergsvass, Backaplan's sheds, the yards along the railway. The map has most houses there without
 // a class and without a height, and the guess for those is a town house of three to six floors. Real ones are halls of one tall room,
-// in sheet metal or brick, with a few plain offices between them. Which is which, and their colours, is made up.
+// in sheet metal or brick, with a few plain offices between them. Which is which, and the colours of their walls, is made up.
 import { INDUSTRY, LAMELLA } from '../styles.js';
 import { signedArea } from '../shapes.js';
 import { landIn } from './land.js';
 
-const SHEET = ['#8b8d8c', '#6d7173', '#a3a5a3', '#774539', '#5b6064', '#7c8583'];
+const SHEET = ['#8b8d8c', '#6d7173', '#a3a5a3', '#774539', '#5b6064', '#7c8586'];
 export const LOOKS = {
-  sheetHall: { style: INDUSTRY, hall: 1, walls: ['#a3a7a6', '#8c989c', '#c4c0b4', '#5d6b72', '#7b4038', '#b9b3a4', '#cfcfc8'], roof: 'gabled', sheet: SHEET, h: [58, 34] },
-  brickHall: { style: INDUSTRY, hall: 1, walls: ['#7a4a3c', '#8a5a48', '#b09468', '#6f4438'], brick: 1, roof: 'gabled', sheet: SHEET, h: [52, 26] },
+  sheetHall: { style: INDUSTRY, hall: 1, walls: ['#a3a7a6', '#8c989c', '#c4c0b4', '#5d6b72', '#7b4038', '#b9b3a4', '#cfcfc8'], roof: 'gabled', sheet: SHEET, asSeen: 1, h: [58, 34] },
+  brickHall: { style: INDUSTRY, hall: 1, walls: ['#7a4a3c', '#8a5a48', '#b09468', '#6f4438'], brick: 1, roof: 'gabled', sheet: SHEET, asSeen: 1, h: [52, 26] },
   yardOffice: { style: LAMELLA, plain: 1, walls: ['#b59c74', '#8c5b4b', '#a98f6c', '#7d5144'], brick: 1, roof: 'flat', cap: '#5c6064', h: [66, 34] },
 };
 // The same halls under the roof that the map and the photo from the air know, not one of sheet by lot.

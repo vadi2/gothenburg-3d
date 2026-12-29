@@ -16,7 +16,7 @@ export default [
 const UP = [0, 1, 0], AISLE = 6.7, EAVE = 16, RIDGE = 24.5, MID = 2.5, NORTH = -5.9, SOUTH = 10.9;
 const WINDOW = { arch: true, frame: DRESSED, fw: 0.26, bars: [1, 4], bar: PIPE, thick: 0.025, lit: 1 };
 const LOW = { ...WINDOW, fw: 0.2, bars: [0, 1], lit: 0.4 };
-const wallOf = (x0, z0, x1, z1, n) => ({ a: [x0, z0], b: [x1, z1], n, len: Math.hypot(x1 - x0, z1 - z0) });
+export const wallOf = (x0, z0, x1, z1, n) => ({ a: [x0, z0], b: [x1, z1], n, len: Math.hypot(x1 - x0, z1 - z0) });
 const north = (z, x0, x1) => wallOf(x0, z, x1, z, [0, -1]), south = (z, x0, x1) => wallOf(x0, z, x1, z, [0, 1]);
 
 /** A pair of windows side by side in the middle of a wall. */
@@ -58,22 +58,22 @@ function ringCross(p, x, y, z, turn) {
   }
 }
 
-/** Gable rising over the roof behind it: `half` wide each side of (x, z), shoulders at y0, tip at y1, with a coping and stepped corbels. */
-function gable(f, x, z, n, half, y0, y1) {
+/** Gable rising over the roof behind it: `half` wide each side of (x, z), shoulders at y0, tip at y1, with a coping and stepped corbels (`steps`). */
+export function gable(f, x, z, n, half, y0, y1, { stone = STONE, cope = DRESSED, steps = true } = {}) {
   const thick = 0.5;
   const P = (u, y, d) => [x - n[1] * u + n[0] * d, y, z + n[0] * u + n[1] * d], N = [n[0], 0, n[1]];
-  f.tri(STONE, P(-half, y0, 0), P(half, y0, 0), P(0, y1, 0), N); f.tri(STONE, P(-half, y0, -thick), P(half, y0, -thick), P(0, y1, -thick), [-n[0], 0, -n[1]]);
+  f.tri(stone, P(-half, y0, 0), P(half, y0, 0), P(0, y1, 0), N); f.tri(stone, P(-half, y0, -thick), P(half, y0, -thick), P(0, y1, -thick), [-n[0], 0, -n[1]]);
   const l = Math.hypot(half, y1 - y0), cu = half / l, cy = (y1 - y0) / l, k = 0.35 / cu;
   for (const s of [-1, 1]) {
     const lip = s * (half + 0.12), top = y1 + 0.12 * (cy / cu), side = [-n[1] * s * cy, cu, n[0] * s * cy];
-    f.quad(DRESSED, P(lip, y0, 0.16), P(0, top, 0.16), P(0, top, -thick), P(lip, y0, -thick), side);
-    f.quad(DRESSED, P(lip, y0, 0.16), P(0, top, 0.16), P(0, top - k, 0.16), P(lip, y0 - k, 0.16), N);
-    f.quad(DRESSED, P(lip, y0 - k, 0.16), P(0, top - k, 0.16), P(0, top - k, 0), P(lip, y0 - k, 0), side.map((v) => -v));
-    f.quad(DRESSED, P(lip, y0, -thick), P(0, top, -thick), P(0, y1, -thick), P(s * half, y0, -thick), [-n[0], 0, -n[1]]);
-    f.quad(DRESSED, P(lip, y0, 0.16), P(lip, y0 - k, 0.16), P(lip, y0 - k, -thick), P(lip, y0, -thick), [-n[1] * s, 0, n[0] * s]);
-    for (let u = 0.55; u < half - 0.2; u += 0.62) { // corbels stepping up under the coping
+    f.quad(cope, P(lip, y0, 0.16), P(0, top, 0.16), P(0, top, -thick), P(lip, y0, -thick), side);
+    f.quad(cope, P(lip, y0, 0.16), P(0, top, 0.16), P(0, top - k, 0.16), P(lip, y0 - k, 0.16), N);
+    f.quad(cope, P(lip, y0 - k, 0.16), P(0, top - k, 0.16), P(0, top - k, 0), P(lip, y0 - k, 0), side.map((v) => -v));
+    f.quad(cope, P(lip, y0, -thick), P(0, top, -thick), P(0, y1, -thick), P(s * half, y0, -thick), [-n[0], 0, -n[1]]);
+    f.quad(cope, P(lip, y0, 0.16), P(lip, y0 - k, 0.16), P(lip, y0 - k, -thick), P(lip, y0, -thick), [-n[1] * s, 0, n[0] * s]);
+    for (let u = 0.55; steps && u < half - 0.2; u += 0.62) { // corbels stepping up under the coping
       const y = y0 + (y1 - y0) * (1 - u / half) - k, a = s * u - 0.12, b = s * u + 0.12;
-      f.fine.quad(DRESSED, P(a, y - 0.62, 0.12), P(b, y - 0.62, 0.12), P(b, y + 0.1, 0.12), P(a, y + 0.1, 0.12), N);
+      f.fine.quad(cope, P(a, y - 0.62, 0.12), P(b, y - 0.62, 0.12), P(b, y + 0.1, 0.12), P(a, y + 0.1, 0.12), N);
       f.fine.quad(SHADE, P(a - 0.26, y - 0.4, 0.02), P(b + 0.26, y - 0.4, 0.02), P(b + 0.26, y + 0.1, 0.02), P(a - 0.26, y + 0.1, 0.02), N);
     }
   }

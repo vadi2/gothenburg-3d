@@ -7,7 +7,7 @@ import { houseAt } from './settle.js';
 // [x east, z south, words for gables.js], the middle of the box around the house.
 const ROOFS = [
   // Bagaregården; the last six are one row under one roof, with gables over the walls between them
-  [2637.2, -1587.2, 'I UD@-3:7.5'], [2636.7, -1505.4, 'I UD@2.5:5.5'],
+  [2637.25, -1587.15, 'V R@0:9.5'], [2636.7, -1505.4, 'I UD@2.5:5.5'],
   [2525.2, -1467.8, 'V RL@-1:7'], [2531.5, -1472.4, 'V RL@3.9:8 X'], [2537.9, -1477, 'V RL@-3.9:8 X'], [2544.2, -1481.6, 'V RL@3.9:8 X'], [2550.6, -1486.2, 'V RL@-3.9:8 X'], [2557, -1490.9, 'V'],
   // Gamlestaden: the brick office of the bearing works
   [2795.6, -2392.9, 'I Hip U@0:8'],
@@ -36,6 +36,8 @@ const ROOFS = [
   [3034.25, 273.3, 'V'],
   // Kålltorp
   [3470.05, -529.85, 'V'],
+  // Kungsladugård
+  [-2209.65, 2621.15, 'I UD@0:8.5'],
   // Skår
   [2101.75, 1024.25, 'I UD@-2.7:7.5'], [2309.65, 916.4, 'W'], [2672.95, 1912.95, 'V L@0.5:7'], [2681.7, 1966.55, 'W'], [2768.9, 2032.3, 'V'], [2779.15, 2239.05, 'W'],
   // Slätta Damm
