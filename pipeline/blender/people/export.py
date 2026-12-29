@@ -225,11 +225,21 @@ def under(whole, S, T, U):
         if over[0]: back = .02 * np.array(way); posed['legs'][i] -= back; whole[i] -= back # what stays at the hem lies behind it, also while walking
     return ~hid[T].all(1)
 trousers = lambda o: any(k in o.name for k in ('jean', 'pants', 'trouser'))
+def rounded(o, coarse=4000):
+    """Trousers of few large faces crumple into spikes above the shoe and end in a jagged hem: evened out below the knee, and every face cut into four on a smooth curve."""
+    if len(o.data.vertices) > coarse: return
+    bm = bmesh.new(); bm.from_mesh(o.data); to = {}
+    for v in bm.verts:
+        much = min(1, max(0, (.42 - v.co.z) / .12)) * .5; by = [e.other_vert(v).co for e in v.link_edges if e.is_boundary or not v.is_boundary] # a hem follows only itself
+        if much and by: to[v] = v.co.lerp(sum(by, Vector()) / len(by), much)
+    for v, c in to.items(): v.co = c
+    bm.to_mesh(o.data); bm.free(); o.modifiers.new('fine', 'SUBSURF').levels = 1
 drapes = sorted((o for o in O if o.name.endswith('-drape')), key=trousers) # the top first
 tucked = any(c and c.get('hem') == 1 for c in CAST[who]['drape'].values())
 for o in drapes:
     for m in list(o.modifiers): o.modifiers.remove(m)
     spot = 'legs' if trousers(o) else 'top'
+    if spot == 'legs': rounded(o)
     add(o, spot, under if spot == 'legs' and not tucked else None); c, n = cloth(o, spot); paste(c.convert('RGBA'), spot)
     if n: paste(mend(picture(n, 'RGB'), spot), spot, on=normal)
     if spot == 'top' and 'folds' in more: folds(more['folds'])

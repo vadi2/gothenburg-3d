@@ -227,6 +227,7 @@ async function draw(ctx, tracks, pause) {
       const m = new THREE.Mesh(g, material);
       m.name = `beyond-rails-${name}`;
       m.matrixAutoUpdate = false;
+      m.receiveShadow = true;
       if (name === 'rails') m.userData.maxDist = SEEN;
       group.add(m);
     }

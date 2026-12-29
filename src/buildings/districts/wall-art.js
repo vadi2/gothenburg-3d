@@ -28,6 +28,7 @@ import { KUNGSHOJD } from './kungshojd-art.js';
 import { SODRA } from './sodra-vagen-art.js';
 import { TORPA_SCHOOL } from './torpa-school.js';
 import { ANAS } from './anas-art.js';
+import { KVILLETORGET } from './bramaregarden-art.js';
 import { BANERS } from './banersgatan-art.js';
 import { JAKOBSDAL } from './jakobsdal-art.js';
 import { JATTESTEN } from './jattesten-art.js';
@@ -128,7 +129,7 @@ const KINDS = {
       paint(c); const r = R * 0.2; quad([[u - r, y], [u, y - r], [u + r, y], [u, y + r]], out + 0.0012);
     }
   },
-  ...BAGAREGARDEN, ...SKF, ...MARGARINE, ...ANAS, ...SVANGATAN, ...RENEN, ...BANERS, ...GARDA, ...OLSKROKEN, ...GODHEM, ...BORGEN, ...PARKING, ...MAJNABBE, ...JAKOBSDAL,
+  ...BAGAREGARDEN, ...SKF, ...MARGARINE, ...ANAS, ...KVILLETORGET, ...SVANGATAN, ...RENEN, ...BANERS, ...GARDA, ...OLSKROKEN, ...GODHEM, ...BORGEN, ...PARKING, ...MAJNABBE, ...JAKOBSDAL,
   ...FRISKVADER,
   /** Straight flight of steel up along the wall to a door on the first floor. */
   stair({ paint, flat, quad, box }, { hex }, { L, eaves, floors }) {

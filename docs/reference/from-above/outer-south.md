@@ -114,9 +114,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-2482, 4945) 40 m long: in the game only two bare tracks in lawn; in the photo a tram stop with platforms, shelter and a path across the tracks.
 - (-3840, 6729) 25 m short: in the game the double tram track stops dead in a lawn 25 m before the edge of the map; in the photo it runs on south-west beside the street.
 
-## T35: shadows (1)
-- **(-5588, 4926)** all of the outer ground: in the game shadows lie only on streets, paving and houses, cut off at their edge, and never on grass, gravel or forest floor, so houses and trees seem to float: the outer ground is built with `ground.receiveShadow = false` (src/features/outskirts.js:182); also (-6536, 690), (5000, -1000), (5500, -3500), (-5300, -1500), (0, 5500); in the photo shadows lie on everything.
-
 ## T45, T16: streets (127)
 - **(-4607, 4439)** 75 m: in the game the ramp crosses both carriageways of the motorway at the same level, as a brown band over the lanes; in the photo it is a bridge high over the motorway, with railings.
 - **(-4535, 4235)** 30 x 90 m: in the game the motorway ends in a brown blob on the forest floor; in the photo it goes into a tunnel mouth with a concrete front in cut rock, and the eastern carriageway lies under a ribbed roof for 80 m or more.
