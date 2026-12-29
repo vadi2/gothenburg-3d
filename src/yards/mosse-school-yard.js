@@ -34,6 +34,9 @@ export const MOSSE_SCHOOL_GROUND = [
   ['concrete', [[-4434, -2025.5], [-4428.5, -2025], [-4431, -2007.5], [-4436, -2008]], null, HIGH], // broad steps down to the large ball court
   // the map's footway between the houses is no path of its own, all of it is one floor of asphalt
   ...[[[-4447.2, -2196], [-4449.7, -2162.5], [-4456.5, -2118.7], [-4459.4, -2100]], [[-4462.3, -2084], [-4467.5, -2054]]].map((way) => ['asphalt', [...way.map(([x, z]) => [x - 1.5, z]), ...way.map(([x, z]) => [x + 1.5, z]).reverse()], null, OVER_PATH]),
+  // the school street under the bridge and on to the wall behind the arcade
+  ['asphalt', [[-4473, -2069], [-4470, -2089], [-4466.5, -2099], [-4454.5, -2099], [-4457, -2086], [-4465.5, -2086], [-4468.5, -2069]], null, HIGH],
+  ['asphalt', [[-4467.5, -2104.5], [-4463.8, -2104.5], [-4465, -2097], [-4467.5, -2097]], null, HIGH],
   // rubber: blue in the west, two shades of orange by the large ball court
   ['blue', [[-4503.4, -2057.7], [-4499.3, -2057.7], [-4498.3, -2050.2], [-4500.8, -2048.5]], null, HIGH],
   ['orange', [[-4422.8, -2048], [-4412, -2046.8], [-4412.4, -2041.8], [-4423.7, -2043.1]], null, HIGH],
