@@ -1,4 +1,4 @@
-// Ponds and lakes beyond the city's streets are whole sheets of water on the ground, level and without houses or trees in them; and the golf course at Hökälla
+// Ponds and lakes beyond the city's streets are whole sheets of water on the ground, level and without houses or trees in them, and mirror their banks; and the golf course at Hökälla
 // has its greens, sand and trees. No browser; needs far-houses.json, which the build puts together: npm run build && node tests/far-parks.mjs
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
@@ -8,6 +8,7 @@ import { flatToXZArray, ringBounds } from '../src/core/geo.js';
 import { onGrid } from '../src/core/height-field.js';
 import { groundSink, terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
+import { levelBodies } from '../src/core/water-mirror.js';
 import { area as outline } from '../src/yards/far-cemeteries.js';
 import { farParks, waterGeometry } from '../src/yards/far-parks.js';
 import { area, middle, readLayer } from './lib/sense.mjs';
@@ -37,6 +38,9 @@ for (const { kind, flats, rings } of waters) {
   if (below) buried.push(middle(rings[0]));
 }
 check('Every pond and lake is covered with water from shore to shore', waters.length > 100 && !holed.length, `${waters.length} waters, not ${at(holed) || 'one'} left open`);
+// far_parks.py leaves out water where the ground is steep: not by the joint of the two grids, in the middle of a shore. Points in Delsjön and by the lake at (4922, -60).
+const dry = [[4808, 2884], [4808, 3320], [4811, 2080], [4811, -130]].filter(([x, z]) => !waters.some(({ rings }) => outline(rings).has(x, z)));
+check('The lakes keep their water where the city ends', !dry.length, at(dry) || 'all four points');
 check('No ground comes through the water', !buried.length, at(buried) || 'none');
 
 const uneven = waters.filter(({ kind, rings }) => {
@@ -48,6 +52,20 @@ const uneven = waters.filter(({ kind, rings }) => {
   return kind === 'lake' && Math.max(...heights) - Math.min(...heights) > 1.1;
 }).map(({ rings: [shore] }) => middle(shore));
 check('Lakes are level', !uneven.length, at(uneven) || 'all');
+
+// Reeds and wet earth lie at the height of the ground as it is drawn: where water climbs a bank they would do so too.
+const climbs = [];
+for (const water of waters) if (water.kind === 'lake') {
+  const p = (await waterGeometry(THREE, [water], ring, inner, surfaceAt, async () => {})).attributes.position.array, heights = p.filter((_, i) => i % 3 === 1).sort(), level = heights[heights.length >> 1];
+  let off = 0;
+  for (const y of heights) if (Math.abs(y - level) > 0.3) off++;
+  if (off > 0.05 * heights.length) climbs.push(middle(water.rings[0]));
+}
+check('Their water does not climb the banks', !climbs.length, at(climbs) || 'none of them');
+
+const mirrors = levelBodies(await waterGeometry(THREE, waters, ring, inner, surfaceAt, async () => {}), true).slice(1);
+const blind = [[4300, 2500], [5899, 2787], [-4883, -2164], [-950, 4250]].filter(([x, z]) => !mirrors.some(({ box }) => x > box.min.x && x < box.max.x && z > box.min.z && z < box.max.z));
+check('The large ones can mirror their banks', !blind.length, at(blind) || `${mirrors.length} waters can`);
 
 const lakes = waters.map(({ rings }) => outline(rings)), wet = (x, z) => lakes.some(({ has }) => has(x, z));
 const houses = [...readLayer('far-houses').buildings, ...readLayer('buildings').buildings].map((b) => middle(flatToXZArray(b.r[0]))).filter((p) => wet(...p));

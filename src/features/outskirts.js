@@ -197,6 +197,7 @@ async function build(ctx, { add, pause: rest }) {
   if (ctx.water) {
     const mesh = new THREE.Mesh(await waterGeometry(THREE, park.waters, ring, inner, surfaceAt, pause), ctx.water.material);
     mesh.name = 'outskirts-water';
+    ctx.water.far = [mesh.geometry]; // for water-mirror.js
     mesh.matrixAutoUpdate = false;
     mesh.receiveShadow = true;
     group.add(mesh);
