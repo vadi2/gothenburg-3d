@@ -586,7 +586,8 @@ function stepAside(t, hedges) {
   for (let turn = 0; turn < 3; turn++) {
     const row = inHedge(hedges, t.x, t.z);
     if (!row) return true;
-    const [ax, az, bx, bz, far] = row, l = Math.hypot(bx - ax, bz - az), nx = (bz - az) / l, nz = (ax - bx) / l, off = (t.x - ax) * nx + (t.z - az) * nz, by = (off < 0 ? -far : far) * 1.01 - off;
+    const [ax, az, bx, bz, far] = row, l = Math.hypot(bx - ax, bz - az), out = Math.atan2(t.z - az, t.x - ax); // out: straight away from a round bush, which has no length
+    const [nx, nz] = l ? [(bz - az) / l, (ax - bx) / l] : [Math.cos(out), Math.sin(out)], off = (t.x - ax) * nx + (t.z - az) * nz, by = (off < 0 ? -far : far) * 1.01 - off;
     t.x += nx * by;
     t.z += nz * by;
   }
