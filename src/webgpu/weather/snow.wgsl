@@ -83,14 +83,14 @@ fn wearAt(at: vec3f, wobble: f32) -> Wear {
   return w;
 }
 
-/** How much of the sky's snow comes down here: rays upwards, a few ways chosen by the place itself, so that nothing flickers. */
+/** How much of the sky's snow comes down here: rays upwards, a few ways chosen by the place itself, so that nothing flickers, and changing gently from place to place, so that snow ends in a wavy edge. */
 fn open_(at: vec3f, flat_: vec3f, metres: f32) -> f32 {
   if (metres > 220.0) { return 1.0; }
   let from_ = at + flat_ * (0.1 + 0.0015 * metres) + vec3f(0.0, 0.08, 0.0);
-  let cell = at * 9.0; let n = select(1, 2, metres < 60.0);
+  let spot = at.xz + at.y * 0.37; let turn = noise(spot * 2.6) + 0.35 * noise(spot * 11.0); let lean = noise(spot * 3.7 + 19.0); let n = select(1, 2, metres < 60.0);
   var sum = 0.0;
   for (var i = 0; i < n; i++) {
-    let a = 2.0 * PI * hash(cell + f32(i) * 17.0); let r = (hash(cell + 31.0 + f32(i) * 17.0) + f32(i)) / f32(n) * 0.75;
+    let a = 2.0 * PI * (turn * 1.5 + f32(i) * 0.5); let r = (lean + f32(i)) / f32(n) * 0.75;
     if (!traceAny(from_, normalize(vec3f(cos(a) * r, 1.0, sin(a) * r)), 30.0, chance())) { sum += 1.0; }
   }
   return mix(0.12, 1.0, sum / f32(n));
@@ -114,6 +114,14 @@ fn open_(at: vec3f, flat_: vec3f, metres: f32) -> f32 {
     let moves = length((textureLoad(way, p, 0).xy - (was.xy / was.w * vec2f(0.5, -0.5) + 0.5 - uv)) * frame.gSize.xy) > 1.2 || textureLoad(way, p, 0).z > 0.9;
     let rider = S.rider.w > 0.5 && length(at.xz - S.rider.xz) < 1.1 && at.y > S.rider.y + 0.22 && at.y < S.rider.y + 2.3;
     let water = k.b > 0.05 && k.b < 0.1 && k.a < 0.37 && flat_.y > 0.8;
+    // A crown is seen from below, and there no leaf looks up. Rime dulls its green all through, and snow hangs in it in clumps.
+    let crown = isLeaf(k) || isTreePicture(k); var rime = 0.0;
+    if (crown) {
+      let clumps = (noise(at.xy * 1.9) + noise(at.zy * 1.9 + 40.0)) * 0.3 + (noise(at.xy * 6.0) + noise(at.zy * 6.0 + 40.0)) * 0.2; // trees far off are flat pictures: seen from any side it must not run in stripes
+      rime = S.lies * (0.12 + 0.36 * smoothstep(0.34, 0.62, clumps)); // under a half: it stays a leaf, which light comes through
+      let grey = dot(c.rgb, vec3f(0.3, 0.6, 0.1)); c = vec4f(mix(c.rgb, grey * vec3f(1.1, 0.98, 0.8), 0.65 * S.lies), c.a);
+      c = vec4f(mix(c.rgb, vec3f(0.78, 0.80, 0.84), rime), c.a);
+    }
     if (up > 0.0 && !moves && !rider && !water) {
       throwDice(p, 9u);
       var wear = Wear(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
