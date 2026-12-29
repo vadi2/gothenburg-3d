@@ -53,6 +53,7 @@ export default {
     for (const front of FRONTS) {
       const { wide, at } = measure(front);
       ctx.addCollider(flat([at(0, 0), at(wide, 0), at(wide, 2), at(0, 2)]), 'landmark');
+      ctx.addCollider(flat([at(wide - 0.4, 2), at(wide, 2), at(wide, BACK), at(wide - 0.4, BACK)]), 'landmark'); // on this side the ground is lower than the roof: one would come in below it
       ctx.addCollider(flat([at(0, -3), at(wide, -3), at(wide, BACK), at(0, BACK)]), 'canopy'); // canopies.js: keeps the trees out, and lets the rider in
       for (const [a, b] of ribs(front)) for (const p of [a, b]) ctx.addCollider(flat(strip([p[0] - 0.25, p[1]], [p[0] + 0.25, p[1]], 0.25)), 'landmark');
       const line = ribs(front);
@@ -85,13 +86,15 @@ export default {
 
       // One rides on the bridge as on any other: up there on it, below it on the ground. Its railings stop who is up there. The same on the roof of the fronts: below it is the tunnel.
       const under = ctx.terrain.beyond, roofs = FRONTS.map((front) => ({ ...measure(front), top: front.top }));
+      const near = [...FRONTS.flatMap((front) => { const { wide, at } = measure(front); return [at(0, 0), at(wide, 0), at(wide, BACK), at(0, BACK)]; }), ...strip(DECK.from, DECK.to, DECK.half)];
+      const [x0, z0, x1, z1] = [Math.min, Math.max].flatMap((far) => [0, 1].map((k) => far(...near.map((q) => q[k])))); // nearly every height is asked for outside of that
       const topAt = (x, z) => {
         const t = onDeck(x, z);
         if (t !== null) return deckY(t);
         return roofs.find(({ wide, of }) => { const [s, d] = of(x, z); return s > 0 && s < wide && d > 0 && d < BACK; })?.top ?? null;
       };
       ctx.terrain.beyond = (x, z, y) => {
-        const h = under(x, z, y), top = topAt(x, z);
+        const h = under(x, z, y), top = x < x0 || x > x1 || z < z0 || z > z1 ? null : topAt(x, z);
         if (top === null) return h;
         return top < (y ?? Infinity) + 1.5 ? Math.max(h, top) : h;
       };
