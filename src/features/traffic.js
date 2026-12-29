@@ -501,7 +501,7 @@ export default {
       let most = !lane.tight ? roomBeside(lane, v.type.width) : lane.shift < 0 || !lane.reverse ? 0.03 : 0.2, least = squeezed(lane) || carsLeft ? -0.03 : -Infinity;
       for (const b of lane.bays ?? []) { // before going round somebody we look as far as it takes to be back in the lane
         if (b.s < v.s - v.type.length / 2 - 3 || b.s > v.s + v.type.length * 1.5 + (v.dodge ? 3 : 12)) continue;
-        const free = Math.max(0, b.room - b.side * (lane.offset + laneOffset(v)) - v.type.width / 2 - 0.2);
+        const free = Math.max(0, b.room - b.side * (lane.offset + laneOffset(v)) - v.type.width / 2 - 0.2 - Math.max(0, v.type.length - 5) * 0.035); // the tail of a long one swings out
         if (b.side === 1) most = Math.min(most, free); else least = Math.max(least, -free);
       }
 
