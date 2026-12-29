@@ -35,7 +35,7 @@ check('The ground at 1480, 2510 is no rock, with outcrops round it', !rocks.some
 const { woods } = readLayer('trees');
 for (const [x, y] of [[-7550, -12320], [5150, -29400], [13650, 8260]]) check(`The slope at ${x / 10}, ${-y / 10} is a thicket`, groves.some((g) => on(x, y, g)), 'trees.json');
 for (const [x, y] of [[-12500, -16800], [4320, -41100]]) check(`The gap at ${x / 10}, ${-y / 10} is wood`, woods.some((g) => on(x, y, g)), 'trees.json');
-check('The strip below Ramberget is long grass, and no wood', readLayer('landuse').landuse.some((l) => l.c === 'meadow' && l.yard === 12 && on(-19000, 5050, l)) && ![...woods, ...groves].some((g) => on(-19000, 5050, g)), 'landuse.json, trees.json');
+check('The strip below Ramberget is long grass, and no wood', readLayer('landuse').landuse.some((l) => l.c === 'meadow' && l.yard === 12 && on(-19000, 5050, l)) && ![[-19000, 5050], [-18700, 5100]].some(([x, y]) => [...woods, ...groves].some((g) => on(x, y, g))), 'landuse.json, trees.json');
 
 // The yard of Öster om Heden is a garden, and beds lie on top of the park round them (landuse-mesh.js draws them last).
 const { landuse } = readLayer('landuse');

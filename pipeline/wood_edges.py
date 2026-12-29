@@ -28,7 +28,8 @@ from measure_heights import M_LAT, M_LON, ORIGIN, Remote
 
 SIDE = KM * 1000                              # m
 CITY = shapely.box(-3965, -4135, 3752, 2532)  # x, y of the map without its margin; beyond it beyond_edge_green.py has them
-PLANTED = {"allotments", "cemetery"}           # no woods: beds, huts and graves stand under those crowns
+PLANTED = {"allotments", "cemetery", "grave_yard"}  # no woods: beds, huts and graves stand under those crowns
+UNMOWN = 12                                   # nor these meadows ("yard"): src/core/landuse-mesh.js
 GROVE = [(992, -1164), (1004, -1161), (1022, -1172), (1027, -1180), (1020, -1194), (1016, -1200), (1004, -1204), (999, -1190), (993, -1178)]  # large trees beside a shaft of the railway tunnel, all of it one building site on the map
 ROOM = 6.5                                    # m between two trees in it: the photo shows crowns that touch, not the trunks
 ROOF, LOW, SMALL = 13, 4, 600                 # crowns close where 60% of a square so many m wide has a crown over so many m; so many m2 and more of it
@@ -88,7 +89,7 @@ def main(raw="data-raw", data="public/data"):
     tall = canopy.heights(pathlib.Path(raw), WEST, NORTH, SIDE, ORIGIN, M_LON, M_LAT, Remote)
     known = np.concatenate([np.reshape(v, (-1, 2)) / 10 for v in trees["trees"].values()])
     chance, green = crowned(pathlib.Path(raw), trees["trees"], painted(outline(l["r"]) for l in land if l["c"] in OPEN))
-    woods = closed(tall, shut | painted(outline(l["r"]) for l in land if l["c"] in PLANTED), (chance > EVEN) & (green < GREEN))
+    woods = closed(tall, shut | painted(outline(l["r"]) for l in land if l["c"] in PLANTED or (l["c"] == "meadow" and l.get("yard") == UNMOWN)), (chance > EVEN) & (green < GREEN))
     grown = painted(woods)
     new = canopy.tops(tall, known, shut | grown, WEST, NORTH)
     new = new[chance[tuple(((v // CELL).astype(int) for v in (NORTH - new[:, 1], new[:, 0] - WEST)))] > SURE]
