@@ -49,7 +49,7 @@ fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   let p = vec2i(id.xy);
   if (any(p >= vec2i(frame.gSize.xy))) { return; }
   let d = textureLoad(depth, p, 0); let uv = middle(p);
-  if (d <= 0.0) { let c = skySeen(wayThrough(uv)); textureStore(lit, p, vec4f(c, 1.0)); textureStore(litNow, p, vec4f(c, 0.0)); return; }
+  if (d <= 0.0) { let c = skySeen(wayThrough(uv)); textureStore(lit, p, vec4f(c, 0.0)); textureStore(litNow, p, vec4f(c, 0.0)); return; }
   let c = textureLoad(colour, p, 0).rgb; var k = textureLoad(kind, p, 0); let leaf = isLeaf(k); let tree = isTreePicture(k); let back = 2.0 * k.r; if (leaf) { k.b = 0.0; } if (tree) { k.r = 1.0; } let s = textureLoad(shape, p, 0); let l = textureLoad(smoothed, p, 0);
   let at = placeOf(uv, d); let n = unfold(s.xy); let view = at - frame.cameraPosition; let metres = length(view); let to = view / metres;
   let toSun = sky_u.sunDir; let up = max(0.0, dot(n, toSun)); let sun = select(vec3f(0.0), sunLight(at) * l.a * select(vec3f(up), back * mix(vec3f(1.0), vec3f(1.12, 1.05, 0.55), max(0.0, dot(to, toSun))), tree), toSun.y >= 0.0); let lamps = lampsAt(at, n, false).sum * select(l.a, 0.6, toSun.y >= 0.0);

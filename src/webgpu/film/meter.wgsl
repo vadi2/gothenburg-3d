@@ -14,11 +14,12 @@ const GRID = vec2u(160u, 96u);
 
 @compute @workgroup_size(8, 8) fn collect(@builtin(global_invocation_id) id: vec3u) {
   let uv = (vec2f(id.xy) + 0.5) / vec2f(GRID);
-  let c = textureLoad(light, vec2u(uv * F.inSize), 0).rgb;
-  let L = dot(c, vec3f(0.2126, 0.7152, 0.0722));
+  let c = textureLoad(light, vec2u(uv * F.inSize), 0); // a: 0 where the sky is (light/finish.wgsl)
+  let L = dot(c.rgb, vec3f(0.2126, 0.7152, 0.0722));
   let bin = u32(clamp((log2(max(L, 1e-7)) - LOW) / SPAN * 127.0, 0.0, 127.0));
   let d = (uv - vec2f(0.5, 0.5 + 0.12 * F.low)) * vec2f(1.6, 2.0);
-  atomicAdd(&bins[bin], u32(1.0 + 3.0 * max(0.0, 1.0 - dot(d, d)))); // the middle counts more, and at dusk the street more than the sky over it
+  // The middle counts more, and at dusk the street more than the sky over it. By day the sky counts a third: under bright clouds the city would be gloomy.
+  atomicAdd(&bins[bin], u32(round((8.0 + 24.0 * max(0.0, 1.0 - dot(d, d))) * mix(1.0, 0.33, F.adapt * (1.0 - c.a)))));
 }
 
 @compute @workgroup_size(1) fn settle() {
