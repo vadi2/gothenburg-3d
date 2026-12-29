@@ -36,7 +36,7 @@ const HOUSES = [
   [-1358, 1409, 'hsbTower', 30.6, 2], // Virvelvindsgatan 2
   [-1396, 1383, 'hsbTower', 29.5, 2], // Hallegatan 15
   [-1373, 1341, 'hsbTower', 29.7, 2], // Hallegatan 13
-  [-1310, 1339, 'hsbCentre', 10.7],
+  [-1311, 1335, 'hsbCentre', 9.7], [-1312, 1379, 'hsbCentre', 9.6],
   [-1402, 1187, 'hillVilla', 7.3], // Hallegatan 6
   [-1413, 1157, 'hillVilla', 9.9], // Hallegatan 4
   [-1373, 1127, 'hillVilla', 8.2], // Hallegatan 2
