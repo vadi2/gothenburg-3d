@@ -1,4 +1,4 @@
-// The cars on the roofs of parking decks. Where they stand: buildings/districts/parking-west.js, south-of-the-hospital.js, works-roofs.js, molndal-south-roofs.js, krokslatt-north-offices.js, lorensberg-deck.js, biskopsgarden-decks.js, fyrklover.js and hogsbo-tops.js. src/traffic/parked.js draws them with all others.
+// The cars on the roofs of parking decks. Where they stand: buildings/districts/parking-west.js, south-of-the-hospital.js, works-roofs.js, molndal-south-roofs.js, krokslatt-north-offices.js, lorensberg-deck.js, biskopsgarden-decks.js, fyrklover.js, hogsbo-tops.js and decks-from-above.js. src/traffic/parked.js draws them with all others.
 import { flatToXZArray, pointInRing, rng } from '../core/geo.js';
 import { PARAPET, behindParapet } from '../buildings/roofs.js';
 import { signedArea } from '../buildings/shapes.js';
@@ -38,10 +38,13 @@ export default {
           let low = Infinity;
           for (let k = 0; k < ring.length; k += 2) low = Math.min(low, ctx.heightAt(ring[k], ring[k + 1]));
           let top = Math.max(low, b.floor ?? -Infinity) + (row.rise ?? 0) + b.h / 10 - PARAPET;
-          if (b.works) for (let n = 0; n < PATIENCE && !ctx.buildings.walls; n++) yield 'wait';
-          if (b.works && ctx.buildings.walls) { // where the house as built has its roof: on a slope that is higher
-            const [base, eaves] = ctx.buildings.walls.subarray(ctx.buildings.drawn.indexOf(b) * WALL);
-            top = base + eaves - (behindParapet(Math.abs(signedArea(ring)), b.h / 10) ? PARAPET : 0);
+          if (b.works) { // where the house as built has its roof: on a slope that is higher
+            for (let n = 0; n < PATIENCE && !ctx.buildings.walls; n++) yield 'wait';
+            const { walls, drawn } = ctx.buildings;
+            if (walls) {
+              const [base, eaves] = walls.subarray(drawn.indexOf(b) * WALL);
+              top = base + eaves - (behindParapet(Math.abs(signedArea(ring)), b.h / 10) ? PARAPET : 0);
+            }
           }
           const y = top - LIFT + CLEAR, along = Math.atan2(row.way[0], -row.way[1]);
           const dice = row.rise ? own : random; // the cars on the other roofs stay as they were

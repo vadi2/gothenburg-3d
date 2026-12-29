@@ -64,9 +64,8 @@ export function settle(buildings, chance) {
     const area = Math.abs(signedArea(b.r[0])) / 100, j = chance(b), k = (j * 37) % 1;
     if (area < 60) continue; // huts and garages have a rule of their own
     b.look = OFFICE.has(b.c) ? 'yardOffice' : area > 1500 ? (k < 0.75 ? 'sheetHall' : 'brickHall') : k < 0.5 || b.c ? 'sheetHall' : k < 0.8 || area < 200 ? 'brickHall' : 'yardOffice';
-    const { h } = LOOKS[b.look];
-    const [x, y] = r;
-    if (LOOKS[b.look].sheet && x > 14000 && y > -9000 && y < 25380 && b.rc) b.look += b.ro === 'flat' ? 'Flat' : 'Seen'; // T41's part of the city: only there it was compared with the photo
+    const { h, sheet } = LOOKS[b.look], [x, y] = r;
+    if (sheet && x > 14000 && y > -9000 && y < 25380 && b.rc) b.look += b.ro === 'flat' ? 'Flat' : 'Seen'; // T41's part of the city: only there it was compared with the photo
     if (!b.e) b.h = Math.round((h[0] + h[1] * ((j * 91) % 1)) * (area < 300 ? 0.72 : area > 3000 ? 1.25 : 1));
     found++;
   }

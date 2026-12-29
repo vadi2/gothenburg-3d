@@ -227,10 +227,10 @@ function clothes(p, f, drop) {
   p.cyl(0.9, 0.9, 1.4, 12, BLACK, -3, RIDGE + 0.5, 3);
   // Five strips of glass across the ridge, off the aerial photo of 2025.
   for (const x of [-18.7, -10.8, 4.5, 12.2, 19.6]) for (const end of [-11.5, 9]) {
-    const y = RIDGE - Math.abs(end - 1) * 0.14, P = (dx, up, z) => [x + dx, (z === 1 ? RIDGE : y) + up, z];
+    const P = (dx, up, z) => [x + dx, RIDGE - Math.abs(z - 1) * 0.14 + up, z]; // up from the roof
     for (const s of [-1, 1]) {
       f.quad(UNLIT, P(s * 1.3, 0.1, 1), P(s * 1.3, 0.1, end), P(0, 1, end), P(0, 1, 1), [s, 1, 0]);
-      for (let i = 1; i < 9; i++) { const z = 1 + (end - 1) * i / 9, up = RIDGE - Math.abs(z - 1) * 0.14; p.limb([x + s * 1.3, up + 0.13, z], [x, up + 1.03, z], 0.04, 0.04, PALE, 3); }
+      for (let i = 1; i < 9; i++) { const z = 1 + (end - 1) * i / 9; p.limb(P(s * 1.3, 0.13, z), P(0, 1.03, z), 0.04, 0.04, PALE, 3); }
     }
     f.tri(PALE, P(-1.3, 0, end), P(1.3, 0, end), P(0, 1, end), [0, 0, Math.sign(end - 1)]);
   }

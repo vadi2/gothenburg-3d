@@ -65,7 +65,7 @@ function tower(p, f, drop) {
       f.quad(CROWN, P(-w, y, d), P(w, y, d), P(HALF, y, 0), P(-HALF, y, 0), [0, -1, 0]);
     }
     // Seen from above: a ring of copper that slopes, a flat grey middle, a white lantern.
-    const [l, r] = [-1, 1].map((s) => P(s * MIDDLE * Math.tan(Math.PI / 8), 0, MIDDLE - APOTHEM - FLARE)).map(([x, , z]) => [x, TOP + 0.9, z]), up = [n[0] * 0.3, 1, n[2] * 0.3];
+    const [l, r] = [-1, 1].map((s) => P(s * MIDDLE * Math.tan(Math.PI / 8), TOP + 0.9, MIDDLE - APOTHEM)), up = [n[0] * 0.3, 1, n[2] * 0.3];
     f.quad(COPPER, P(-wide(0.3), TOP, 0.3), P(wide(0.3), TOP, 0.3), r, l, up);
     f.tri(FELT, l, r, [0, TOP + 1, 0], [0, 1, 0]);
   }

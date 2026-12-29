@@ -214,13 +214,14 @@ const ROOFS = [
   [2610.4, -79.9, { shaped: 1, rc: '#c07a58' }], [2651.5, -92.1, { shaped: 1, rc: '#c07a58' }], [2692.4, -100.4, { shaped: 1, rc: '#c07a58' }], [1916.5, -437.3, { shaped: 1, rc: '#7c878d' }],
   [1844.1, -2509.25, { shaped: 1, rc: '#83898c' }],
   [1646, -2279.1, { look: 'sheetHallSeen', shaped: 1, rc: '#73797c' }], [1624.3, -2263.2, { look: 'brickHallFlat', rc: '#83898c' }],
+  ...DECKS,
 ];
 
 export const LOOKS = {}; // each keeps the look that its table gave it
 
 export function settle(buildings) {
   for (const b of buildings) {
-    const roof = houseAt(ROOFS, b.r[0])?.[2] ?? houseAt(DECKS, b.r[0])?.[2];
+    const roof = houseAt(ROOFS, b.r[0])?.[2];
     if (!roof) continue;
     const { shaped, tops, ...own } = roof;
     Object.assign(b, own);
