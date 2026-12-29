@@ -195,7 +195,7 @@ function* place(ctx) {
 
   /** seen: on the photo it stands there, so it may be as close to a street as it is, and the photo tells what the ground is. */
   const free = (x, z, rings, seen) => {
-    if (EMPTY.some((r) => pointInRing(x, z, r)) || !pointInRing(x, z, rings[0]) || rings.slice(1).some((r) => pointInRing(x, z, r))) return false;
+    if ((!seen && EMPTY.some((r) => pointInRing(x, z, r))) || !pointInRing(x, z, rings[0]) || rings.slice(1).some((r) => pointInRing(x, z, r))) return false;
     if (ctx.blockedAt(x, z) || (!seen && terrain.pavedAt(x, z) < 0.6) || onGreen(x, z) || byPlanks(x, z, 2) || onSlipway(x, z)) return false;
     const road = ctx.nearestRoad(x, z, 16);
     const half = (road?.seg.width || 0) / 2;

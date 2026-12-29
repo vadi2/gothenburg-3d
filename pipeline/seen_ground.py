@@ -1,6 +1,6 @@
 """Ground in the inner city that the map or the other scripts have wrong, read by eye off the city's aerial photo of 2025 (Ortofoto, CC0), to about a metre (T42).
 
-Usage: python3 -I pipeline/seen_ground.py [public/data]    after building_sites.py, inner_yards.py and rail_yards.py. Running it twice changes nothing.
+Usage: python3 -I pipeline/seen_ground.py [public/data]    after build_city.py (the pond), car_park_ground.py, building_sites.py, inner_yards.py and rail_yards.py. Running it twice changes nothing.
 
 What lies under an outline is cut away, in landuse.json and among the areas of car-parks.json, and the ground below is laid there, less houses and streets.
 The rows of cars on it are in traced_bays.py. The photo does not tell asphalt from fine grey stone for certain: under rows of parked cars it is taken for asphalt.
