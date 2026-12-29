@@ -62,7 +62,7 @@ export const BUSHES = [[3508.6, -4556.6, 1.6], [3510.2, -4557.4, 1.9], [3511.6, 
 const solids = BANKS.map(({ ring }) => { const [mx, mz] = [0, 1].map((k) => ring.reduce((s, p) => s + p[k], 0) / ring.length); return ring.map(([x, z]) => { const d = Math.hypot(x - mx, z - mz); return local([mx + (x - mx) * (1 - 0.5 / d), mz + (z - mz) * (1 - 0.5 / d)]); }); });
 
 /** One rides under it: its outline, and the heights of its two sides over the ground in the middle. */
-const roof = { ring: rect(-HALF - 0.12, HALF + 0.12, -LONG - 0.1, LONG + 0.1), under: BELLY, top: TOP + 0.29 };
+const roof = { ring: rect(-HALF - 0.12, HALF + 0.12, -LONG - 0.1, LONG + 0.1), under: BELLY + 0.1, top: TOP + 0.29 }; // the 0.1: at the western edge, where the path is highest, the camera takes a roof under 2 m for none
 
 export default { name: 'lyktan', house: AT, at: AT, turn: TURN, solids, high: 5.5, roof, build };
 
