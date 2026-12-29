@@ -60,6 +60,10 @@ for (const c of courts) {
   const made = sink(c, hill, { position: { array: Float32Array.from(pos), size: 3 } }, [Uint32Array.from(idx)]), p = made.attrs.position, all = made.lists[0], bend = [];
   const whole = flat(pos, idx), left = flat(p, all);
   for (const i of all) { const x = p[3 * i], z = p[3 * i + 2], [u, t] = c.at(x, z); if (t > 0.01 && u > -1 && u < c.width + 1 && t < 20) bend.push(Math.abs(p[3 * i + 1] - 0.5 - ground(x, z))); }
+  // Packed normals (pack-geometry.js) come out as the plain ones do.
+  const up = (Type, full) => ({ array: Type.from(pos, (_, i) => (i % 3 === 1 ? full : 0)), size: 3, full }), lit = ([Type, full]) => sink(c, hill, { position: { array: Float32Array.from(pos), size: 3 }, normal: up(Type, full) }, [Uint32Array.from(idx)]).attrs.normal;
+  const plain = lit([Float32Array, 1]), packed = lit([Int16Array, 32767]), off = plain.reduce((m, v, i) => Math.max(m, Math.abs(v - packed[i] / 32767)), 0);
+  check(plain.length > pos.length && off < 1e-4, `${c.name}: packed light on the lowered ground is at most ${off.toExponential(1)} off`);
   bend.sort((a, b) => a - b);
   check(Math.abs(whole - left) < 1, `${c.name}: lowering the ground loses ${Math.abs(whole - left).toFixed(2)} of ${whole.toFixed(0)} m2`);
   check(bend.length > 200 && bend[bend.length >> 1] < 0.35, `${c.name}: the sheet follows the new ground, half of ${bend.length} corners within ${bend[bend.length >> 1].toFixed(2)} m`);
