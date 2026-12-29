@@ -178,7 +178,8 @@ function pupilsHouse(p, f, drop) {
   saddle(f, true, -9.55, 12.4, -2.65, 5.4, EAVE, RIDGE, DULL, PALE, 0.55, 0.5);
   // Lower back part under a lean-to roof, in upright boards.
   const [en, ee, , ew] = edges(ell);
-  f.band(ell, -drop, 0.5, 0.08, RUBBLE); f.walls(ell, 0.5, 2.9, TAR); f.row(en, 3, 1.3, 1, 1.3, { ...o, hood: 0, at: (i) => (i === 1 ? { glass: OAK, sill: 0, bars: [1, 1] } : {}) });
+  f.band(ell, -drop, 0.5, 0.08, RUBBLE); f.walls(ell, 0.5, 2.9, TAR); f.row(en, 3, 1.3, 1, 1.3, { ...o, hood: 0, skip: (i) => i === 1 });
+  f.window(...on(en, en.len / 2), ...en.n, 0.55, 0.95, 2.05, { ...door, hood: 0 }); p.steps(...on(en, en.len / 2, 0.08), ...en.n, 1.5, 0.54, 0.6);
   for (const d of [ee, ew]) f.tri(TAR, [d.a[0], 2.9, -6.5], [d.a[0], 2.9, -2.65], [d.a[0], 3.95, -2.65], [d.n[0], 0, 0]);
   slab(f, true, -9.9, -0.4, -2.6, 3.95, -6.95, 2.76, DULL, PALE);
   for (const x of [-4.5, 6.5]) f.chimney(x, mid, RIDGE - 0.4, RIDGE + 1.05, 0.95, 0.7, BRICK);

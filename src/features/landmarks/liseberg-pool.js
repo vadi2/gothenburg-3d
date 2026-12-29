@@ -6,7 +6,7 @@
 // Local frames: +z = the front towards the pool, x along it, y = 0 on the paving at the door.
 import { hash01 } from '../../core/geo.js';
 import { paint } from '../../core/landmark-kit.js';
-import { at, edges, joints, lid, LIT, rect, UNLIT } from './facade.js';
+import { at, edges, joints, lid, LIT, rect, threshold, UNLIT } from './facade.js';
 
 const flat = (hex) => paint(hex, 0);
 const PINK = flat('#b98b85'), GROOVE = flat('#a57a75'), WHITE = flat('#e6e2da'), FOOT = paint('#8f8a84', 'granite'), STEP = paint('#a9a49b', 'step'), DECK = paint('#8d8172', 'wood');
@@ -44,7 +44,7 @@ const white = (o) => ({ frame: WHITE, fw: 0.14, out: 0.07, depth: 0.14, bars: [1
 /** Window under a white shelf, as in the photo of the long house. */
 const shelved = (f, x, z, nz, y, w, h) => { f.window(x, z, 0, nz, y, w, h, white({ bars: [1, 0] })); f.fine.block(x, z, 0, nz, w + 0.7, y + h + 0.16, y + h + 0.34, 0.2, WHITE); };
 /** White double door with panes, a deep white lintel over it. */
-function pair(f, x, z, nz, y = 0.05) {
+function pair(p, f, x, z, nz, y = threshold(p, x, z, 0, nz, 1.9)) {
   f.window(x, z, 0, nz, y, 1.9, 2.25, { ...DOORS, fw: 0.16, fan: false });
   f.block(x, z, 0, nz, 2.7, y + 2.45, y + 3.05, 0.12, WHITE); f.fine.block(x, z, 0, nz, 3, y + 3.05, y + 3.2, 0.24, WHITE);
 }
@@ -172,7 +172,7 @@ function restaurant(p, f, drop, ground) {
   // The low part to the east with a terrace on top, and the taller house at its end.
   pinkWalls(f, LOW, drop, UP + 0.1, { eave: false }); f.band(LOW, UP - 0.3, UP + 0.1, 0.14, WHITE); lid(f, LOW, [45, -3], UP + 0.1, DECK);
   for (const i of [2, 3, 4]) { const e = edges(LOW)[i]; rail(p, f, i === 4 ? [38.4, 0] : e.a, i === 4 ? [e.a[0], 0] : e.b, UP + 0.1); const k = Math.max(1, Math.round(e.len / 4)); for (let j = 0; j <= k; j++) f.block(...at(e, Math.min(e.len - 0.2, Math.max(0.2, (e.len * j) / k))), ...e.n, 0.34, 0.3, UP - 0.3, 0.1, WHITE); if (i === 2) f.row(e, k, 0.9, 1.7, 2, white({ skip: (j) => j === 1 })); }
-  pair(f, 44.2, 0.17, 1, ground(44.2, 0.7) + 0.05); rail(p, f, [W1, 0], [37.3, 0], UP + 0.1);
+  pair(p, f, 44.2, 0.17, 1); rail(p, f, [W1, 0], [37.3, 0], UP + 0.1);
   p.block(37.3, 38.4, -drop, UP - 0.02, 0, 1.6, WHITE); p.block(37.3, 38.4, UP - 0.02, UP + 0.1, 0, 1.62, DECK); rail(p, f, [37.3, 1.54], [38.34, 1.54], UP + 0.1); rail(p, f, [38.34, 1.54], [38.34, 0], UP + 0.1); // landing of the east stair
   pinkWalls(f, EAST, drop, 9.2, { eave: false }); f.band(EAST, 8.8, 9.25, 0.12, WHITE); lid(f, EAST, [71, 1], 9.1, FELT);
   const q = edges(EAST); for (const i of [0, 2]) { f.row(q[i], 3, 5.6, 1.2, 1.4, white()); f.row(q[i], 3, 1, 1.2, 1.6, white()); } for (const e of q) for (const t of [0.15, e.len - 0.15]) f.block(...at(e, t), ...e.n, 0.3, 0.3, 8.8, 0.08, WHITE);
@@ -200,7 +200,7 @@ function longHouse(p, f, drop, ground) {
     for (let i = 0; i <= n; i++) f.block(Math.min(x1 - 0.2, Math.max(x0 + 0.2, x0 + i * w)), z1, 0, 1, 0.38, 0.3, y - 0.45, 0.1, WHITE);
     for (let i = 0; i < n; i++) {
       const x = x0 + (i + 0.5) * w, g = Math.max(0, ground(x, z1 + 0.5)), through = x > GATE[0] - 1 && x < GATE[1] + 1; // the ground rises to the west
-      if (through); else if (i % 3 === 1) pair(f, x, z1, 1, g + 0.05); else shelved(f, x, z1, 1, g + 0.95, 1.7, 2.1);
+      if (through); else if (i % 3 === 1) pair(p, f, x, z1, 1); else shelved(f, x, z1, 1, g + 0.95, 1.7, 2.1);
       if (y > 9) f.window(x, z1, 0, 1, 5.35, 2.9, 2.5, { frame: WHITE, fw: 0.1, out: 0.05, depth: 0.5, bars: [2, 0], thick: 0.04, lit: 0.5 }); // wide dark openings
       else if (y > 7) f.window(x, z1, 0, 1, 5, 1.4, 1.5, white());
       f.window(x, z0, 0, -1, y > 7 ? 5.2 : 1, 1.4, 1.5, white()); if (y > 9 && !through) shelved(f, x, z0, -1, 0.95, 1.7, 2.1);
@@ -234,7 +234,7 @@ function hall(p, f, drop, ground) {
   for (const e of es) if (e.n[1] <= 0.9) f.row(e, Math.floor(e.len / 4), 0.95, 1.5, 1.6, white());
   // Front: a gate to the hall on the pool side of the long house, a low part with small windows and a passage on the other.
   f.window(7.9, -1.3, 0, 1, 0.05, 3.4, 2.6, { frame: WHITE, fw: 0.2, out: 0.08, depth: 0.5, bars: [3, 0], glass: LIT });
-  for (const x of [-7, -9.6, -15.6]) f.window(x, -1.75 + (x + 7) * 0.032, 0, 1, 1, 0.95, 1.1, white()); pair(f, -12.6, -1.95, 1);
+  for (const x of [-7, -9.6, -15.6]) f.window(x, -1.75 + (x + 7) * 0.032, 0, 1, 1, 0.95, 1.1, white()); pair(p, f, -12.6, -1.95, 1);
 }
 
 /** Low white kiosk with a hatch, its flat roof inside a white rim. */
