@@ -19,8 +19,8 @@ function lamplit({ t, at, ux, uy, nx, ny, paint, flat }, { ax, ay }, u, y, w, h)
 export const KORTEDALA = {
   /**
    * One wall of a tower. Its plan has twelve corners: four wings, and between them walls that stand back. A wing's front has a stack of small balconies between two rows of
-   * windows, a wall that stands back a small window beside the inner corner and a row of windows, the short sides nothing. `rail`: the balconies' colour, `wall`: that of the sheet by the ground. `hall`: walls that face
-   * this way and stand back have the way in, beside the inner corner.
+   * windows, a wall that stands back a small window beside the inner corner and a row of windows, the short sides nothing. `rail`: the balconies' colour, `wall`: that of the sheet by the ground. `hall`: the wall
+   * of more than 6 m that faces this way and stands back has the way in, beside the inner corner.
    */
   kortStar(pens, { rail, hall, wall: white }, wall) {
     const { paint, flat, pane, box, nx, ny } = pens, { L, eaves, turns, ground } = wall, wing = turns[0] && turns[1];
@@ -31,7 +31,7 @@ export const KORTEDALA = {
     if (!wing) { small.push(inner(0.75)); windows.push(inner(Math.min(2.5, L - 1.3))); }
     else if (L < 11) { stacks.push(L * 0.62); windows.push(L * 0.3, L * 0.84); }
     else { stacks.push(L * 0.42); windows.push(L * 0.18, L * 0.6, L * 0.86); small.push(L * 0.73); }
-    const way = !wing && hall && nx * hall[0] + ny * hall[1] > 0.9, foot = Math.min(ground(0), ground(1));
+    const way = !wing && L > 6 && nx * hall[0] + ny * hall[1] > 0.9, foot = Math.min(ground(0), ground(1));
     for (let y = eaves - HIGHEST; y - LOWEST > Math.max(ground(0), ground(1)); y -= STOREY) {
       if (way && y - STOREY - LOWEST <= foot) break; // the hall takes the lowest floor
       for (const u of windows) lamplit(pens, wall, u, y, 1.35, 1.3);
@@ -55,10 +55,11 @@ export const KORTEDALA = {
   },
   /**
    * The front of the Forum house: a white ground floor of pillars and glass, a ledge, a white upper floor with groups of tall windows, and with `copper` a high band of green
-   * sheet above it, with a clock at the part `clock` of its length: marks and hands without a face. `awning`: [from, to, colour], in m.
+   * sheet above it, with a clock at the part `clock` of its length: marks and hands without a face. `awning`: [from, to, colour], in m;
+   * `doors`: which group of the ground floor, from the left and from 0, is the way in.
    */
-  kortForum({ paint, flat, quad, pane, box }, { copper, clock, awning, every = 3.8, doors = 1 }, { L, eaves, foot }) {
-    const LEDGE = 3.5, n = Math.max(1, Math.round(L / every)), w = L / n, head = copper ? eaves - 3.2 : eaves;
+  kortForum({ paint, flat, quad, pane, box }, { copper, clock, awning, doors }, { L, eaves, foot }) {
+    const LEDGE = 3.5, n = Math.max(1, Math.round(L / 3.8)), w = L / n, head = copper ? eaves - 3.2 : eaves;
     paint('#e6e8e4'); flat(0, L, foot, eaves, 0.03);
     for (let i = 0; i < n; i++) {
       const u = i * w, a = u + 0.75, b = u + w - 0.3, way = i === doors;
@@ -91,6 +92,7 @@ export const KORTEDALA = {
    * `pipe`. `fascia`: over the canopy of `shop` runs a long green board. The canopy hangs 2.8 m high.
    */
   kortShop({ paint, plaster, flat, pane, box }, { wall, set, every, fascia, pipe }, { L, eaves }) {
+    if (eaves < 6) return; // the low shop has no upper floor
     const BOARD = 3.75, n = Math.max(1, Math.round(L / every)), w = L / n, pier = pipe ? 0.9 : 0.55, y0 = BOARD + 0.75, y1 = eaves - 0.75, one = (w - pier) / set;
     plaster(wall); flat(0, L, 2.7, eaves, 0.03);
     for (let i = 0; i < n; i++) {

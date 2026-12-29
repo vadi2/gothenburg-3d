@@ -58,7 +58,7 @@ for (const [k, seat] of SEATS.entries()) {
   const halves = [lens(3, mid - SEAT, PLANTED), lens(mid + SEAT, long - 3, PLANTED)];
   HALVES.push(...halves); PATTERN[3].push(...halves.map((ring) => [BED, ring]));
   for (const s of [0, Math.PI]) for (const turn of [-0.7, 0, 0.7]) {
-    const a = Math.atan2(ex, ez) + s + turn;
-    WALLS.push([x + Math.sin(a) * SEAT, z + Math.cos(a) * SEAT, 1.8, 0.35, 0.42, (a * 180) / Math.PI, '#8b8780']);
+    const a = Math.atan2(ex, ez) + s + turn, r = turn ? SEAT : SEAT - 0.33; // the middle one stands before the end wall of the bed
+    WALLS.push([x + Math.sin(a) * r, z + Math.cos(a) * r, 1.8, 0.35, 0.42, (a * 180) / Math.PI, '#8b8780']);
   }
 }
