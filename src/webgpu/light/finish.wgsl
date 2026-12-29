@@ -58,7 +58,7 @@ fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   var own = textureLoad(glow, p, 0).rgb * GLOW; if (lamps_u.on > 0.0 && bright(own) > 0.1 * GLOW) { own *= lampHead(at, to); } own *= sky_u.lamp;
   let f0 = mix(vec3f(0.04 * (1.0 - coated)), c, k.g); let image = textureLoad(mirrored, p, 0);
   let around = mix(l.rgb * k.r, image.rgb, select(0.0, max(coated, 1.0 - smoothstep(0.33, 0.45, k.a)), image.a > 0.0)); // rough things (from 0.45: trace.wgsl) have no image of their own: what comes from all round will do
-  let below = c * (1.0 - k.g) * (l.rgb * k.r + sun / PI + lamps) + own + mirrors(f0, k.a, facing) * around;
+  let below = c * (1.0 - k.g) * (l.rgb * k.r + sun / PI + lamps) + own + mirrors(f0, k.a, facing) * (1.0 - coated) * around; // under a coat only the coat mirrors
   var out = below * (1.0 - coat) + around * coat;
   if (leaf && !tree) { // as much as it throws back comes through, yellower: sun from behind, and some of what is all round. Hardly any if it faces up, like grass: below is the ground
     let through = select(0.0, max(0.0, -dot(n, toSun)), toSun.y >= 0.0);
