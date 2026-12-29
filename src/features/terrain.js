@@ -248,7 +248,7 @@ export function groundNoise(THREE) {
 
 // The photographed materials (src/core/materials.js) that lie over the drawn ground once they have arrived. What is drawn
 // decides which one a pixel gets, and keeps the colours, the wear and all that is larger than a picture.
-const PHOTOS = ['lawn', 'forest-floor', 'rock', 'gravel', 'asphalt-worn', 'concrete-slabs', 'soil'];
+const PHOTOS = ['lawn', 'forest-floor', 'rock', 'gravel', 'asphalt-new', 'concrete-slabs', 'soil'];
 const LAID = /* glsl */`
 const int G_LAWN = 0, G_WOOD = 1, G_ROCK = 2, G_GRAVEL = 3, G_ASPHALT = 4, G_SLABS = 5, G_SOIL = 6; // as in PHOTOS
 int groundPhoto = G_LAWN;       // which photo
@@ -295,7 +295,7 @@ vec3 openLand(vec2 p, vec2 q, vec3 near, vec3 mid, float wide, float grit, float
     float y = mod(l.y + 24.0, 16.0), bay = step(min(y, 16.0 - y), 5.0);
     float line = max(pLine(abs(mod(l.x, 2.5) - 1.25), 0.05, pixel) * bay, pLine(min(y, 16.0 - y), 0.05, pixel));
     line *= step(2.5, min(rim2.x, rim2.y)) * smoothstep(-0.25, 0.12, near.r * 0.7 + mid.r + grit * 0.5) * 0.75;
-    vec3 tar = mix(vec3(0.135, 0.134, 0.135), vec3(0.19, 0.183, 0.17), clamp(0.5 + mid.r + wide, 0.0, 1.0)) * (1.0 + grit * 0.45 + mid.g * 0.25);
+    vec3 tar = ${ASPHALT_GREY} * (1.0 + grit * 0.45 + mid.g * 0.12 + wide * 0.2);
     float oil = step(0.45, pHash(floor(vec2(l.x + 1.25, l.y + 24.0) / vec2(2.5, 8.0)))) * (1.0 - smoothstep(0.03, 0.12, pixel));
     tar *= 1.0 - 0.35 * oil * bay * (1.0 - smoothstep(0.2, 0.9, length(vec2(mod(l.x + 1.25, 2.5) - 1.25, min(y, 16.0 - y) - 1.6)) + near.g)); // dripped by parked cars
     float crack = clamp(max(near.b, 0.0) * smoothstep(0.0, 0.2, mid.g) + max(mid.b, 0.0) * 0.8, 0.0, 1.0);
