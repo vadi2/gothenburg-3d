@@ -29,6 +29,8 @@ GAP = 20                       # m between two roads: over wider ones there is a
 GREY = 0.13                    # (red - blue) / brightness from which on it is earth or withered grass
 DARK = 0.13                    # brightness below which the photo tells nothing: that takes after what lies round it
 THIN = 0.8                     # m: narrower strips are only the rim of the road in the photo
+UNDER = 0.6                    # m that a field reaches under the roads beside it
+SCRAP = 80, 5                  # m2, m: a smaller and narrower rest of lawn at a field is the shade of a tree or a sign
 LEAST, HOLE = 25, 40           # m2: smaller fields are left out, smaller islands filled
 SUNK = 130                     # m before a tunnel: there the road lies in a cutting
 BUSH = 0.47, 0.15, 1.75        # bare bushes are as grey as asphalt, but darker than this, with branches and shade in turn (deviation / mean of the brightness), and reach at least so far, m, to every side: a barrier and its shade don't
@@ -39,6 +41,9 @@ ASPHALT = 0.7                  # of a chink's edge lies at asphalt, not at setts
 FIELDS = {  # x, z, m: places that are one field of asphalt on the photo, whatever lies between their lanes in the map
     "Heden's bus station": [(462, 499), (497, 476), (503, 477), (506, 488), (514, 500), (528, 513), (515, 523), (498, 540), (492, 539), (463, 511)],
     "Parkgatan and Viktoriagatan": [(-142, 805), (-128, 805), (-119, 827), (-116, 850), (-135, 850), (-139, 843), (-161, 848), (-161, 837), (-151, 831), (-146, 820)],
+}
+JUNCTIONS = {  # the same for junctions: holes too large for a chink are filled too, and the bus lanes across it get no kerb
+    "Engelbrektsgatan and Södra Vägen": [(744, 823), (756, 818), (772, 826), (768, 836), (757, 845), (743, 834)],
 }
 CAR = 2.5                      # m: what is not grey but smaller than this is a car or a painted line
 
@@ -85,10 +90,14 @@ def stone_names():
     return {n for k in ("HAGA", "SQUARES", "DARK", "WALL_TO_WALL") for n in re.findall(r"'([^']+)'", re.search(rf"const {k} = new Set\(\[(.*?)\]\)", code, re.S)[1])}
 
 
+def plot(ring):
+    return shapely.Polygon([(x, -z) for x, z in ring])
+
+
 def chinks(segments):
     """The small holes that streets of asphalt leave between them where they meet."""
     named = stone_names()
-    asphalt, other = [], []
+    asphalt, other, drives = [], [], []
     for s, g in segments:
         if s.get("tu") or s.get("br"):
             continue
@@ -98,15 +107,21 @@ def chinks(segments):
         elif s["c"] in USUAL:
             stone = s.get("s") in (2, 4, 5, 6) or s.get("no") == 1 or s["c"] == "pedestrian" or s.get("n") in named
             (other if stone else asphalt).append(g.buffer((s["w"] / 10 if s.get("w") else USUAL[s["c"]]) / 2, cap_style="flat"))
+            if s["c"] == "service" and not stone:
+                drives.append(asphalt[-1])
     ground = shapely.union_all(asphalt + other)
     closed = ground.buffer(SLIT / 2, quad_segs=2).buffer(-SLIT / 2, quad_segs=2)
-    tree, found = shapely.STRtree(asphalt), []
+    tree, found, seen = shapely.STRtree(asphalt), [], [plot(ring) for ring in JUNCTIONS.values()]
     for hole in (shapely.Polygon(ring) for p in polygons(closed) for ring in p.interiors):
-        if hole.area > CHINK:
+        if hole.area > CHINK and not any(p.contains(hole.centroid) for p in seen):
             continue
         near = shapely.union_all([asphalt[k] for k in tree.query(hole.buffer(1))]).buffer(SLIT)
         if hole.exterior.intersection(near).length > ASPHALT * hole.exterior.length:
             found.append(hole.buffer(SLIT / 2, join_style="mitre"))  # a little under the streets, so that no line of ground stays along them
+    found += [g.intersection(p) for p in seen for g in drives if g.intersects(p)]
+    # The thin ends of a hole count as closed; they belong to it.
+    tree = shapely.STRtree(found)
+    found += [slit.buffer(0.1) for slit in polygons(closed.difference(ground)) if slit.area > 0.3 and len(tree.query(slit, predicate="intersects"))]
     return polygons(shapely.union_all(found))
 
 
@@ -120,8 +135,10 @@ def main(raw, data):
     gaps = wide.buffer(GAP / 2, quad_segs=4).buffer(-GAP / 2, quad_segs=4).difference(wide)
     away = [g.buffer(width(s) / 2 + 1.5, cap_style="flat") for s, g in roads if s.get("br")]
     away += [g.boundary.buffer(SUNK) for s, g in roads if s.get("tu")]
+    rails = [g.buffer(2.2) for s, g in segments if s["t"] == "rail" and not s.get("tu") and s["c"] != "tram"]
     away += [g.buffer(2.2) for s, g in segments if s["t"] == "rail" and not s.get("tu")]
-    away += [shape(b["r"]).buffer(0.5) for b in read("buildings", "buildings")] + [shape(w["r"]) for w in read("water", "water") if w.get("r")]
+    solid = [shape(b["r"]).buffer(0.5) for b in read("buildings", "buildings")] + [shape(w["r"]) for w in read("water", "water") if w.get("r")]
+    away += solid
     tree = shapely.STRtree(away)
     found = []
     x0, y0, x1, y1 = (math.floor(v / SIDE) for v in gaps.bounds)
@@ -144,17 +161,21 @@ def main(raw, data):
     laid = laid.intersection(gaps)
     # Up to the roads, for a slit of grass would stay along them; then without holes that are cars and signs.
     laid = laid.union(gaps.intersection(laid.buffer(0.9))).buffer(0)
-    laid = laid.union(shapely.union_all([shapely.Polygon([(x, -z) for x, z in ring]) for ring in FIELDS.values()]))
+    rest = [p for p in polygons(gaps.difference(laid)) if p.area < SCRAP[0] and p.buffer(-SCRAP[1] / 2).is_empty and not p.disjoint(laid)]
+    laid = laid.union(shapely.union_all(rest + [plot(ring) for ring in FIELDS.values()]))
+    laid = laid.union(laid.buffer(UNDER, join_style="mitre").intersection(wide))
+    solids = shapely.STRtree(solid + rails)
+    clear = lambda p: p.difference(shapely.union_all([solids.geometries[k] for k in solids.query(p)]))
     out = []
     for p in polygons(laid):
         p = shapely.Polygon(p.exterior, [h for h in p.interiors if shapely.Polygon(h).area > HOLE])
         if p.area < LEAST:
             continue
-        p = p.simplify(0.25).buffer(0)
+        p = clear(p.simplify(0.25).buffer(0))
         for q in polygons(p):
             q = q.normalize()
             out.append([dm(list(ring.coords)[:-1]) for ring in (q.exterior, *q.interiors)])
-    small = [[dm(list(ring.coords)[:-1]) for ring in (q.exterior, *q.interiors)] for q in (p.simplify(0.1).normalize() for p in chinks([v for v in segments if v[0]["t"] in ("road", "rail")]))]
+    small = [[dm(list(ring.coords)[:-1]) for ring in (q.exterior, *q.interiors)] for q in (q.simplify(0.1).normalize() for p in chinks([v for v in segments if v[0]["t"] in ("road", "rail")]) for q in polygons(clear(p)))]
     rows = lambda list_: ",\n".join(json.dumps(a, separators=(",", ":")) for a in sorted(list_))
     text = f'{{"areas":[\n{rows(out)}\n],"chinks":[\n{rows(small)}\n]}}\n'
     (data / "road-asphalt.json").write_text(text, encoding="utf-8")
