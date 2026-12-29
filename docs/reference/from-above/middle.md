@@ -392,21 +392,18 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (1672, 150) 28 x 45 m: in the game it is part of one big lilac roof; in the photo a separate parking deck with white bays, and a narrow lane west of it.
 - (1615, 680) 32 x 65 m: in the game one dull red hipped roof with a brown flat piece; in the photo five or six separate roofs: brown, bright red, pink sheds and dark grey.
 
-## T43: Lindholmen, Lundby, Backaplan, Ringön (16)
+## T43: Lindholmen, Lundby, Backaplan, Ringön (13)
 - (1335, -1455) 35 x 5 m: in the photo an orange-edged ramp runs along the street before the tunnel's southern building; the game lacks it.
-- (-2027, -1377) 60 x 40 m: in the game lawn with loose cars round a lone restaurant; in the photo a parking deck stands here.
+- (-2027, -1377) 60 x 40 m: the parking deck by the restaurant is only its concrete floor in the game; in the photo it stands a storey above the car park north of it.
 - (-2052, -800) 90 x 30 m: in the game lawn; in the photo bare grey rock.
 - (-1977, -792) 90 x 15 m: in the game bits of paving and a wooded slope; in the photo a continuous car park at the viewpoint with a bare rock slope south of it. The car park at (-1797,-841) is in bits as well.
 - (-1941, -672) 40 x 12 m: in the game a red roof; in the photo grey with solar panels.
-- (-1570, -987) 60 x 40 m: in the game lawn; in the photo an asphalt school yard with play areas. The same at (-1759,-1872).
-- (-1089, -1017) 15 x 50 m: in the game plain lawn; in the photo a playground with red paving, and trees.
 - (-834, -601) 130 x 110 m: in the game a trimmed lawn with a straight quay edge; in the photo birch scrub, and a stony overgrown shore. The heaps of scrap and material north of it are missing.
 - (-782, -680) 60 x 5 m: in the game a short wooden jetty; in the photo a long steel ramp from the yard out over the water. The ferry berth north of it is a plain beige T in the game and a steel ramp with side towers in the photo.
 - (-752, -1185) 25 x 12 m: in the game no house on the east bank of the creek; in the photo a house with solar panels.
 - (-745, -990) 55 x 50 m: in the game a green field with brown patches and pale sheds; in the photo rows of timber raised beds laid out like a fan on gravel, and a red and orange play structure at (-705,-960).
-- (-651, -1179) 45 x 35 m: in the game lawn; in the photo a mini-golf course.
-- (-536, -741) 27 x 24 m: in the game bare quay; in the photo two bright blue padel courts.
-- (-227, -991) 35 x 9 m: in the game a flat sand-coloured shape; in the photo a boat-shaped pool with green water, and small houses and play equipment west of it that the game lacks.
+- (-636, -1191) 12 x 6 m: in the photo a hut with a bright blue roof stands by the mini-golf; the game lacks it.
+- (-250, -1000) 40 x 40 m: in the photo small houses and play equipment stand west of the green pool of the play park; the game lacks them.
 - (-2047, -567) 60 x 50 m: in the game an empty yard; in the photo about 100 brightly coloured lifts and machines.
 - (-2043, -580) 14 x 17 m: in the game a red gable; in the photo a white pyramid like a tent, and solar panels on the wing east of it.
 
