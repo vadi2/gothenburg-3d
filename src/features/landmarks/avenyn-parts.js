@@ -1,6 +1,15 @@
 // Pieces shared by the houses of Kungsportsavenyn: crowns over windows, balconies of the post-war houses, thin railings.
 import { board, ledge, range, UP, DOWN } from './boards.js';
 
+/** A wall from `a` to `b` as edges() gives it. `n` says only which side is outside: rounded, it would leave windows without their hole. */
+export function wallOf(a, b, n) {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]), q = [(b[1] - a[1]) / len, (a[0] - b[0]) / len], k = q[0] * n[0] + q[1] * n[1] < 0 ? -1 : 1;
+  return { a, b, n: q.map((v) => k * v || 0), len };
+}
+
+/** The inner side of an edge that stands up round a flat roof, `d` metres out of the wall. */
+export const kerb = (f, P, hex, t0, t1, y0, y1, d = 0) => f.quad(hex, P(t0, y0, d), P(t1, y0, d), P(t1, y1, d), P(t0, y1, d), P.n.map((v) => -v));
+
 /** The same board, `d` metres further out and starting `t` metres along. */
 export const shift = (P, d, t = 0) => { const a = P(t, 0, d); return board([a[0], a[2]], [P.u[0], P.u[2]], [P.n[0], P.n[2]]); };
 

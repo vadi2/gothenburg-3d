@@ -96,7 +96,7 @@ function build(p, f, drop) {
     p.limb([m, 19.36 + h, z0 + 4], [m, 19.36 + h, z1 - 4], 0.07, 0.07, RIB, 4);
     for (let z = z0 + 4; z <= z1 - 3.9; z += (z1 - z0 - 8) / 4) for (const x of [x0, x1]) p.limb([x, 19.36, z], [m, up(m, (z0 + z1) / 2), z], 0.04, 0.04, RIB, 4);
   }
-  range(9).forEach((i) => { const z = -12.5 - 4.1 * i; f.dormer(1.9 - z * 0.013, z, -1, 0, 16.75, 1.7, 1.5, 2.6, POST, ROOF, { rise: 0, trim: 0.16, sill: 0.1, frame: POST, bars: [1, 0], fw: 0.05 }); });
+  range(9).forEach((i) => { const z = -12.5 - 4.1 * i; f.dormer(1.9 - z * 0.013, z, -1, 0, 16.75, 1.7, 1.5, 2.6, POST, ROOF, { rise: 0, trim: 0.16, sill: 0.32, frame: POST, bars: [1, 0], fw: 0.05 }); });
   for (const z of [-20, -27, -33, -52]) p.box(1.1, 1.5, 2.2, CARVED, 23.6, 19.4, z);
 
   // The glazed tents of the restaurants on both sides of the stairs, one peak each.

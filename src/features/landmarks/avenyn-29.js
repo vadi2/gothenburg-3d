@@ -5,7 +5,7 @@
 // aerial photo of 2025; the yard sides are drawn plainly, unseen. Local frame: +x along the avenue towards the south, z = 0 its building line,
 // +z into the block. Heights are metres above the sea; Y() takes them to the model's own.
 import { paint } from '../../core/landmark-kit.js';
-import { rail, shift } from './avenyn-parts.js';
+import { kerb, rail, shift } from './avenyn-parts.js';
 import { along, field, ledge, range, UP } from './boards.js';
 import { edges, lid, rect } from './facade.js';
 import { counter } from './haga-dragonen.js';
@@ -36,12 +36,12 @@ function build(p, f, drop) {
   // No. 29.
   {
     const E = 31.85, at = range(9).map((i) => 1.13 + 1.868 * i);
-    skin(AV, MARBLE, 0, A, null, 16.7); skin(AV, CREAM, 0, A, 16.7, E); course(AV, MARBLE, 0, A, 16.55, 16.75, 0.12); course(AV, COPPER, -0.05, A, E, E + 0.3, 0.3);
+    skin(AV, MARBLE, 0, A, null, 16.7); skin(AV, CREAM, 0, A, 16.7, E); course(AV, MARBLE, 0, A, 16.55, 16.75, 0.12); course(AV, COPPER, -0.05, A, E, E + 0.3, 0.3); kerb(f, AV, COPPER, 0, A, Y(E + 0.1), Y(E + 0.3));
     for (const s of [19.95, 22.85, 25.75, 28.65]) for (const t of at) win(AV, t, s, 1.15, 1.6, { frame: GREEN, bar: GREEN, sill: 0.1 });
     for (const t of at) win(AV, t, 16.95, 1.1, 2.2, { frame: GREEN, bar: GREEN }); rail(p, AV, 0.3, A - 0.3, Y(16.75), 0.4, GREEN); course(AV, MARBLE, 0.2, A - 0.2, 16.6, 16.75, 0.5);
     for (const i of range(6)) { const t = 1.6 + 2.8 * i; win(AV, t, 13.8, 2.1, 1.7, { bars: [2, 0] }); const a = t - 1.2, b = t + 1.2; f.quad(CLOTH, AV(a, Y(15.95), 0.03), AV(b, Y(15.95), 0.03), AV(b, Y(15.35), 0.75), AV(a, Y(15.35), 0.75), [0, 1, -1]); field(f, AV, CLOTH, a, b, Y(15.1), Y(15.35), 0.75); }
     // The storey set back behind a terrace, grey flat roof.
-    const q = rect(0, A, 2.6, D); for (const e of edges(q)) { const P = along(e), s = e.n[1] > 0.9 ? 31 : e.n[0] ? 31.4 : E; skin(P, CREAM, 0, e.len, s, 34.6); course(P, COPPER, 0, e.len, 34.6, 34.8, 0.25); if (e.n[1] < -0.9) for (const t of range(6)) win(P, 1.6 + 2.8 * t, E + 0.35, 2, 1.9, { frame: GREEN, bar: GREEN }); }
+    const q = rect(0, A, 2.6, D); for (const e of edges(q)) { const P = along(e); if (e.n[1] < 0.9) skin(P, CREAM, 0, e.len, e.n[0] ? 31.4 : E, 34.6); course(P, COPPER, 0, e.len, 34.6, 34.8, 0.25); if (e.n[1] < -0.9) for (const t of range(6)) win(P, 1.6 + 2.8 * t, E + 0.35, 2, 1.9, { frame: GREEN, bar: GREEN }); }
     lid(f, q, [8, 9], Y(34.8), FELT); f.quad(FELT, [0, Y(E + 0.1), 0], [A, Y(E + 0.1), 0], [A, Y(E + 0.1), 2.6], [0, Y(E + 0.1), 2.6], UP); rail(p, AV, 0.2, A - 0.2, Y(E + 0.3), -0.25, IRON); p.box(2.2, 1.6, 2, FELT, 11, Y(35.4), 10);
     const N = along({ a: [0, 0], b: [0, D], n: [-1, 0], len: D }); skin(N, CREAM, 0, D, 28, E); field(f, N, CREAM, 0, D, Y(30.5), Y(32), 0);
     skin(back, WHITE, 0, A, null, 34.6); for (const t of range(5)) for (const s of [11, 14, 17, 20, 22.9, 25.8, 28.7, 32]) win(back, 1.8 + 3.4 * t, s, 1.5, 1.5);
@@ -67,4 +67,4 @@ function build(p, f, drop) {
 }
 
 export default [{ name: 'Kungsportsavenyn 29-35', at: [549, 881], also: [[541, 887], [568, 907], [561, 911]], origin: [544.8, 871.2], heading: 307.4, sea: SEA - 0.15, build,
-  shops: SHOPS.map((s) => { const m = middles(s); return counter(FRONT, m.filter((_, i) => i !== s[3]), m[s[3]], Y(s[4] + 2.65), Y(13.7), false, { y: Y(s[4] > 0 && s[0] > 17 ? 13.03 : 12.78), out: 0.21 }); }) }];
+  shops: SHOPS.map((s) => { const m = middles(s); return counter(FRONT, m.filter((_, i) => i !== s[3]), m[s[3]], Y(s[4] + 2.65), Y(Math.max(13.7, s[4] + 3.85)), false, { y: Y(s[4] > 0 && s[0] > 17 ? 13.03 : 12.78), out: 0.21 }); }) }];

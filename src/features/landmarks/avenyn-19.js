@@ -77,7 +77,7 @@ function build(p, f, drop) {
 
   // Teatergatan and the yard: plain plaster.
   { const P = along(back); for (const t of [2.9, 7.7, 12.95, 18.2, 23]) { win(P, t, 9.8, 1.3, 2.6, { sill: 0.14 }); win(P, t, SILL, 1.3, 3.8, { sill: 0.14, hood: 0.3 }); win(P, t, 25.1, 0.85, 1.05, { bars: [1, 0] }); } course(P, TRIM, 0, W, FLOOR - 0.4, FLOOR - 0.1, 0.25); course(P, TRIM, -0.3, W + 0.3, 23.3, CORNICE, 0.5); course(P, EDGE, -0.25, W + 0.25, EAVE - 0.05, EAVE + 0.16, 0.4); }
-  { const P = along(south); for (const t of [18.5, 24, 29.5, 35]) for (const [s, h] of [[SILL, 3], [25.1, 1.05]]) win(P, t, s, 1.2, h); course(P, EDGE, -0.25, D + 0.25, EAVE - 0.05, EAVE + 0.16, 0.4); }
+  { const P = along(south); for (const t of [18.5, 24, 29.5]) for (const [s, h] of [[SILL, 3], [25.1, 1.05]]) win(P, t, s, 1.2, h); course(P, EDGE, -0.25, D + 0.25, EAVE - 0.05, EAVE + 0.16, 0.4); }
 
   // Tiled roof with a hip at both ends, two boxes and a chimney on it.
   { const o = 0.38, y = Y(EAVE + 0.14), [x0, x1, z0, z1] = [-o, W + o, -o, D + o], m = W / 2, top = Y(EAVE + 5), a = [m, top, 13], b = [m, top, D - 13];

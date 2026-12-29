@@ -59,7 +59,7 @@ function build(p, f, drop) {
   /** Round-topped roof window on the steep lower slope of the roof. */
   const eye = (P, t) => {
     const w = 1.15, y0 = TOP + 0.1, line = [[-0.5, 0], [-0.5, 1.25], [-0.4, 1.55], [-0.22, 1.76], [0, 1.83], [0.22, 1.76], [0.4, 1.55], [0.5, 1.25], [0.5, 0]].map(([u, v]) => [t + u * (w + 0.35), y0 + v]);
-    gable(P, line, SHEET, 2.4, -0.5); const [x, , z] = P(t, 0, -0.5); f.window(x, z, P.n[0], P.n[2], Y(y0 + 0.35), 0.8, 1.2, { arch: 0.4, frame: SHEET, fw: 0.08, out: 0.03, bars: [1, 0], bar: GREY });
+    gable(P, line, SHEET, 2.4, -0.35); const [x, , z] = P(t, 0, -0.35); f.window(x, z, P.n[0], P.n[2], Y(y0 + 0.35), 0.8, 1.2, { arch: 0.4, frame: SHEET, fw: 0.08, out: 0.03, bars: [1, 0], bar: GREY });
   };
   /** Iron balcony on scrolls, `w` wide; round or straight in front. */
   const balcony = (P, t, s, w, round, deep = 1.25) => {
@@ -103,7 +103,7 @@ function build(p, f, drop) {
   }
   // Recesses with round balconies, a wide arched window below, twin arched ones on top.
   for (const i of [2, 6]) {
-    const P = B[i]; arched(P, 1.5, 1.7); low(P, 1.5, 1.5); bands(P, 3, [[1.5, 0.95]]); eye(board([i === 2 ? 5.6 : 17.9, 0.4], [1, 0], [0, -1]), 1.5);
+    const P = B[i]; arched(P, 1.5, 1.7); low(P, 1.5, 1.5); bands(P, 3, [[1.5, 0.95]]); eye(board([i === 2 ? 5.6 : 17.9, 0], [1, 0], [0, -1]), 1.5); f.quad(PLASTER, ...[[0, -0.05], [3, -0.05], [3, 1.2], [0, 1.2]].map(([x, z]) => [x + (i === 2 ? 5.6 : 17.9), Y(TOP - 0.05), z]), DOWN);
     FLOORS.forEach(([s, h], k) => { if (k < 3) win(P, 1.5, s - 0.7, 1.25, h + 0.75, { frame: GREY, fw: 0.16, bars: [1, 1], hood: k < 2 ? 0.16 : 0 }); else for (const u of [-0.5, 0.5]) win(P, 1.5 + u, s - 0.4, 0.62, h + 0.35, { arch: 0.31, frame: BAND, fw: 0.16, bars: [0, 1] }); balcony(P, 1.5, s - 0.78, 2.8, true, 1.75); });
   }
   // The middle: three axes, a stone portal, and above the stepped cornice a curved gable with three small windows.
@@ -115,13 +115,13 @@ function build(p, f, drop) {
     course(P, STONE, 2.85, 6.45, SEA + 3.6, SEA + 4.05, 0.85); crown(f, P, 4.65, 3.8, 4.05, 1.25, 0.8, STONE, STONE, 2); }
   // Kristinelundsgatan (the board runs from the back to the corner): a gable at both ends, four axes, a stack of balconies, four axes.
   { const P = side, T = (z) => S - z, rows = [7.4, 10, 12.6, 15.2, 21.6, 24.2, 26.8, 29.4], stone = [12.6, 15.2, 21.6, 24.2];
-    for (const z of rows) { axis(P, T(z), 1, stone.includes(z)); if (z < 27) arched(P, T(z), 1.05); low(P, T(z), 1.2); }
+    for (const z of rows) { axis(P, T(z), 1, stone.includes(z)); if (z < 27) { arched(P, T(z), 1.05); low(P, T(z), 1.2); } }
     for (const z of [2.8, S - 2.75]) {
       axis(P, T(z), 1.15, true, [0, 1, 2]); for (const u of [-0.95, 0, 0.95]) win(P, T(z) + u, FLOORS[3][0], 0.55, 2.05, { arch: 0.27, frame: BAND, fw: 0.2, bars: [0, 1] }); arched(P, T(z), 1.3); low(P, T(z), 1.5);
       gable(P, bell(T(z), 5.2, TOP, 4.3), YELLOW, 5, 0.1); { const [x, , w] = P(T(z), 0, 0.1); f.window(x, w, P.n[0], P.n[2], Y(TOP + 0.75), 1.1, 1, { arch: 0.55, frame: BAND, fw: 0.24, out: 0.06, bars: [1, 0], bar: SASH }); }
     }
     FLOORS.forEach(([s, h], k) => { win(P, T(18.4), s - 0.7, 1.2, h + 0.7, k === 3 ? { arch: 0.28, frame: BAND, fw: 0.24 } : { hood: 0.14 }); balcony(P, T(18.4), s - 0.78, 2.9, false, 1.15); }); arched(P, T(18.4), 1.05);
-    win(P, T(29), SEA + 0.1, 2.5, 4.9, { arch: true, frame: DARK, fw: 0.35, out: 0.08, glass: OAK, door: true });
+    win(P, T(29.25), SEA + 0.1, 2.5, 4.9, { arch: true, frame: DARK, fw: 0.35, out: 0.08, glass: OAK, door: true });
     bands(P, S, [...rows.map((z) => [T(z), 0.68]), [T(18.4), 0.85], [T(2.8), 0.75], [T(S - 2.75), 0.75]]);
     for (const z of [7, 9.6, 12.2, 14.8, 21.8, 24.4, 27, 29.6]) eye(P, T(z)); }
   { const P = B[14], n = 8; range(n).forEach((k) => { const t = (E[14].len * (k + 0.5)) / n; axis(P, t, 1.05, k % 3 === 1); arched(P, t, 1.05); low(P, t, 1.1); if (k % 2) eye(P, t); }); bands(P, E[14].len, range(n).map((k) => [(E[14].len * (k + 0.5)) / n, 0.7])); }
@@ -140,4 +140,4 @@ function build(p, f, drop) {
 }
 
 export default [{ name: 'Kungsportsavenyn 27', at: [523, 862], origin: [528.6, 850.2], heading: 307.4, sea: SEA - 0.15, build,
-  shops: SHOPS.map(([ts, door]) => counter(FRONT, ts, door, 2.35, 3.2, false, { y: 2.68, out: 0.12 })) }];
+  shops: SHOPS.map(([ts, door]) => counter(FRONT, ts, door, 2.35, 4, false, { y: 2.68, out: 0.12 })) }];

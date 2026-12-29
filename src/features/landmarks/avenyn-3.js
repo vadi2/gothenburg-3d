@@ -5,7 +5,8 @@
 // Outlines and eaves from the city's base map, colours of the roofs from its aerial photo of 2025. Local frame: +x along the avenue
 // towards the south, z = 0.3 its building line, +z into the block. Heights are metres above the sea; Y() takes them to the model's own.
 import { paint } from '../../core/landmark-kit.js';
-import { along, board, field, ledge, range, UP } from './boards.js';
+import { along, board, field, ledge, range, UP, DOWN } from './boards.js';
+import { wallOf } from './avenyn-parts.js';
 import { edges, lid } from './facade.js';
 import { counter } from './haga-dragonen.js';
 
@@ -16,7 +17,6 @@ const SASH = paint('#3f3b39', 0), BLACK = paint('#262424', 0), OAK = paint('#4f3
 
 const SEA = 6.2, Y = (s) => s - SEA;
 const E3 = 20, E5 = 19.75, E17 = 20.2; // eaves: no. 3, the row, no. 17
-const wallOf = (a, b, n) => ({ a, b, n, len: Math.hypot(b[0] - a[0], b[1] - a[1]) });
 const AVENUE = wallOf([-1.3, 0.3], [107.5, 0.3], [0, -1]), STOR = wallOf([-1.3, 0.3], [-1.1, 37], [-1, 0]), VASA = wallOf([107.5, 0.3], [107.4, 26.7], [1, 0]);
 const RING3 = [[-1.1, 37], [-1.3, 0.3], [34.9, 0.3], [34.9, 12.7], [15.9, 13], [16.1, 39.5], [2.2, 40.3], [0.5, 39.7]];
 const RING5 = [[34.9, 0.3], [80.6, 0.3], [80.6, 15.7], [71.6, 15.7], [71.6, 19.8], [49.3, 19.8], [49.3, 15.8], [34.9, 15.8]];
@@ -129,7 +129,7 @@ function build(p, f, drop) {
   const roof = (x0, x1, z0, z1, s, rise, hex, h0, h1, X = true) => {
     const o = 0.45, u0 = (X ? x0 : z0) - (h0 ? o : 0), u1 = (X ? x1 : z1) + (h1 ? o : 0), v0 = (X ? z0 : x0) - o, v1 = (X ? z1 : x1) + o, m = (v0 + v1) / 2, Q = (u, y, v) => (X ? [u, Y(y), v] : [v, Y(y), u]);
     const a = Q(u0 + h0, s + rise, m), b = Q(u1 - h1, s + rise, m);
-    for (const v of [v0, v1]) f.quad(hex, Q(u0, s, v), Q(u1, s, v), b, a, UP);
+    for (const v of [v0, v1]) f.quad(hex, Q(u0, s, v), Q(u1, s, v), b, a, UP); f.quad(hex, Q(u0, s, v0), Q(u1, s, v0), Q(u1, s, v1), Q(u0, s, v1), DOWN);
     f.tri(hex, Q(u0, s, v0), Q(u0, s, v1), a, h0 ? UP : X ? [-1, 0, 0] : [0, 0, -1]); f.tri(hex, Q(u1, s, v0), Q(u1, s, v1), b, h1 ? UP : X ? [1, 0, 0] : [0, 0, 1]);
   };
   roof(-1.2, 23, 0.3, 12.9, E3, 3.1, RED, 6.5, 0); roof(23, 34.9, 0.3, 12.8, E3, 2.6, GREY, 0, 0); roof(-1.1, 16, 0.3, 39.6, E3, 3.4, RUST, 8, 8, false);
