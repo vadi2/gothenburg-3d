@@ -5,14 +5,15 @@
 // The outline stays in the list of buildings (`keep`), so collisions, shops and the indoor streets of passages.js work as before.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01, pointInRing } from '../../core/geo.js';
-import { LIT, ROOM, UNLIT, edges } from './facade.js';
+import { LIT, UNLIT, edges } from './facade.js';
 import { northFront, northSolids, slats } from './nordstan-north.js';
+import { castRoof, femmanRoof, HOTEL_COURTS, hotelRoof, marbleRoof, squareRoof, yardRoof } from './nordstan-roofs.js';
 import { onWall, rod, flatRoof, hut, mid, toward, FELT, STEEL, PLANT, LOUVRE, SEAM } from './on-wall.js';
 
 const slabs = 66; // kind 2 with sawn, veined slabs
 const stone = (hex) => paint(hex, slabs), cast = (hex) => paint(hex, 'concrete'), smooth = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre'), metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), flat = (hex) => paint(hex, 0);
 const DARK = flat('#26292b');
-const VERDIGRIS = metal('#86b09d'), UP = [0, 1, 0], DOWN = [0, -1, 0];
+const VERDIGRIS = metal('#86b09d'), REDTILE = paint('#8a4a3c', 'tile'), DRAB = metal('#8d897b'), UP = [0, 1, 0], DOWN = [0, -1, 0];
 
 // The site's axes follow the streets: +x along Postgatan to the east, +z along Östra Hamngatan to the canal.
 const ORIGIN = [130, -150], HEADING = 15.9, C = Math.cos((HEADING * Math.PI) / 180), S = Math.sin((HEADING * Math.PI) / 180);
@@ -41,6 +42,9 @@ const PLOTS = {
   hotel: plot([143.5, -121], [244.9, -150.5], [260.3, -105.6], [213.4, -92.1], [156.5, -75.7]),
   femman: plot([147, -133.5], [121.9, -226.6], [137, -234.2], [177.4, -245.3], [193.3, -250.1], [199.9, -236.9], [214.8, -210.1], [211.9, -208.7], [215.7, -200.8], [219, -202.4], [240.1, -164.4], [241.5, -160.3]),
 };
+
+/** Height of the roofs over the indoor streets: there the courts of the houses end. */
+const arcades = (p) => p.ground(...L([46, -100])) + 8.62;
 
 /** The bank of 1971-73 on Östra Hamngatan: rough cast aluminium, window boxes on every other floor, paired pipes. */
 function castHouse(p, f, g) {
@@ -95,12 +99,12 @@ function castHouse(p, f, g) {
   f.slope(lip, top, y0 + 0.12, y1, UNLIT);
   edges(lip).forEach(({ a, b, len }, i) => { const c = top[(i + 1) % 4], d = top[i], n = Math.round(len / 1.6); for (let k = 0; k <= n; k += 1) { const t = k / n, m = (u, v) => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t], [x, z] = m(a, b), [u, v] = m(d, c); rod(f, [x, y0 + 0.16, z], [u, y1 + 0.04, v], 0.05, STEEL); } });
   f.band(top, y1 - 0.05, y1 + 0.3, 0.35, RUST);
-  flatRoof(p, f, p.grow(top, 0.3), y1 + 0.3, { up: 0.25, coping: RUST, busy: 1.2 });
+  castRoof(p, f, L, top, y1 + 0.3, arcades(p));
 }
 
 /** The savings bank of 1971-73: a grid of pale marble, piers that run past the roof, three windows to a bay. */
 function marbleHouse(p, f, g) {
-  const ring = PLOTS.marble, M = stone('#b9b8b1'), P2 = stone('#c4c3bc'), CAP = flat('#3c4042'), ATTIC = metal('#3e4448'), G = 4.4, H = 3.35, N = 5, TOP = G + N * H, rows = Array.from({ length: N }, (_, k) => [G + k * H + 0.95, G + k * H + 2.75]);
+  const ring = PLOTS.marble, M = stone('#b9b8b1'), P2 = stone('#c4c3bc'), CAP = flat('#3c4042'), G = 4.4, H = 3.35, N = 5, TOP = G + N * H, rows = Array.from({ length: N }, (_, k) => [G + k * H + 0.95, G + k * H + 2.75]);
   edges(ring).forEach((e, i) => {
     const street = i === 0 || i === 3, w = onWall(f, e, g, 23 + i, !street), n = Math.round(e.len / 3.64), s = e.len / n;
     if (street) w.shops(P2, G, n, 0.75, { sign: 0.8, depth: 0.5 }); else w.quad(M, 0, e.len, 0, G);
@@ -112,13 +116,7 @@ function marbleHouse(p, f, g) {
     for (let k = 0; k < N; k++) w.box(P2, 0, e.len, G + k * H - 0.05, G + k * H + 0.42, 0, 0.14, false);
     for (let k = 0; k <= n; k++) { const t = Math.min(e.len - 0.32, Math.max(0.32, s * k)); w.box(P2, t - 0.32, t + 0.32, street ? 0.02 : G, TOP + 0.75, 0, 0.32); w.box(CAP, t - 0.36, t + 0.36, TOP + 0.75, TOP + 0.95, -0.1, 0.37); }
   });
-  const lip = p.grow(ring, -1), top = p.grow(ring, -4.2), y = g + TOP + 0.5;
-  f.slope(ring, lip, y, y + 0.02, M); f.slope(lip, top, y, y + 3, ATTIC); f.band(top, y + 2.95, y + 3.15, 0.2, CAP);
-  edges(lip).forEach(({ a, b, len, n }, i) => { // roof windows in the slope
-    const c = top[(i + 1) % 4], d = top[i], q = (t, k, o) => [0, 1].map((j) => (a[j] + (b[j] - a[j]) * t) * (1 - k) + (d[j] + (c[j] - d[j]) * t) * k + n[j] * o), m = Math.round(len / 3.64);
-    for (let j = 1; j < m - 1; j++) { if (j % 7 === 5) continue; const v = [[(j + 0.16) / m, 0.3], [(j + 0.84) / m, 0.3], [(j + 0.84) / m, 0.8], [(j + 0.16) / m, 0.8]].map(([t, k]) => { const [x, z] = q(t, k, 0.05); return [x, y + 3 * k + 0.05, z]; }); f.quad(j % 3 ? UNLIT : ROOM, ...v, [n[0], 1, n[1]]); }
-  });
-  flatRoof(p, f, p.grow(top, 0.1), y + 3.15, { up: 0.2, coping: CAP, busy: 1.1 });
+  marbleRoof(p, f, L, ring, g + TOP + 0.5, arcades(p));
 }
 
 /** The insurance house of 1937 on the square's corner: yellow brick, ribbons of timber windows, and a sandstone gable with a clock. */
@@ -152,9 +150,9 @@ function thule(p, f, g) {
     } else ribbon(0, e.len);
   });
   // Low copper roof with a deep eaves.
-  const r = [ring[0], ring[1], ring[2], ring[3]], lip = p.grow(r, 0.55), y = g + EAVE, inner = p.grow(r, -6);
-  f.band(p.grow(r, 0.05), y - 0.05, y + 0.22, 0.5, VERDIGRIS); f.slope(lip, inner, y + 0.22, y + 2.1, VERDIGRIS);
-  flatRoof(p, f, inner, y + 2.1, { up: 0.1, coping: VERDIGRIS, busy: 0.8 });
+  const r = [ring[0], ring[1], ring[2], ring[3]], lip = p.grow(r, 0.55), y = g + EAVE;
+  f.band(p.grow(r, 0.05), y - 0.05, y + 0.22, 0.5, VERDIGRIS);
+  yardRoof(p, f, lip, y + 0.22, { hex: VERDIGRIS, yard: [[0.28, 0.74], [0.4, 0.88]], floor: arcades(p), seed: 401 });
   for (const [k, h] of [[0.86, 3.2], [0.8, 4]]) { const [x, z] = mid([toward(r, k)[0]]); p.limb([x, y + 1, z], [x, y + 1 + h, z], 0.05, 0.04, STEEL, 6); for (const o of [0.6, 1.3]) p.box(0.3, 0.9, 0.16, PLANT, x + 0.2, y + h - o, z); }
 }
 
@@ -172,7 +170,7 @@ function terrazzo(p, f, g) {
     for (let k = 0; k <= n; k++) for (const o of [-0.3, 0.3]) { const t = s * k + o; if (t > 0.1 && t < e.len - 0.1) w.box(W2, t - 0.17, t + 0.17, G, TOP - 0.35, 0, 0.26); }
     w.box(W2, 0, e.len, TOP - 0.35, TOP, 0, 0.32);
   });
-  flatRoof(p, f, ring, g + TOP, { coping: W2 });
+  yardRoof(p, f, ring, g + TOP, { hex: DRAB });
 }
 
 /** The two houses beside the main entrance: pale stone, wide windows of five or six panes, copper railings along the roof. */
@@ -197,19 +195,20 @@ function paleHouse(p, f, g, ring, bays, seed, glassEnd) {
     w.box(T2, 0, e.len, AWN - 0.02, AWN + 0.16, 0, 0.12); w.box(T2, 0, e.len, TOP - 0.16, TOP, 0, 0.1);
     for (let q = 1.5; q < e.len; q += 3.6) w.box(BRONZE, q - 0.05, q + 0.05, TOP - 0.5, TOP - 0.4, 0, 0.9); // brackets of the awnings
   });
-  flatRoof(p, f, ring, g + TOP, { up: 0.3, coping: T2, busy: 0.9 });
-  // Copper storey behind a railing.
-  const rail = p.grow(ring, -0.8), box = p.grow(ring, -4.5), y = g + TOP;
+  const roof = p.grow(ring, -1.2), corners = ring.length === 5 && glassEnd ? [0, 2, 3, 4] : [0, 1, 2, 4];
+  f.slope(ring, roof, g + TOP, g + TOP + 0.02, T2);
+  yardRoof(p, f, corners.map((i) => roof[i]), g + TOP, { lot: roof, hex: VERDIGRIS, yard: glassEnd ? [[0.3, 0.72], [0.52, 0.94]] : [[0.3, 0.72], [0.12, 0.62]], floor: arcades(p), seed: seed + 350 });
+  // The railing.
+  const rail = p.grow(ring, -0.8), y = g + TOP;
   for (const { a, b, len } of edges(rail)) { const n = Math.max(1, Math.round(len / 1.5)); for (const h of [0.5, 1.05]) rod(f, [a[0], y + h, a[1]], [b[0], y + h, b[1]], 0.035, VERDIGRIS); for (let k = 0; k < n; k++) rod(f, [a[0] + ((b[0] - a[0]) * k) / n, y - 0.3, a[1] + ((b[1] - a[1]) * k) / n], [a[0] + ((b[0] - a[0]) * k) / n, y + 1.05, a[1] + ((b[1] - a[1]) * k) / n], 0.03, VERDIGRIS); }
-  hut(p, f, toward(box, glassEnd ? 0.75 : 0.6), y - 0.3, y + 2.3, VERDIGRIS, VERDIGRIS);
-  const [cx, cz] = mid(box); for (const o of [-6, 0, 6]) { p.box(2.6, 1.5, 2.2, VERDIGRIS, cx, y + 3, cz + o); p.cyl(1, 1, 0.5, 14, VERDIGRIS, cx, y + 3.9, cz + o); }
 }
 
 /** The main entrance: a glazed street between the two pale houses, vaulted, with a dark curved front. */
 function entrance(p, f, g) {
-  const [a, b] = plot([164.8, -13.2], [174.3, -15.5]), back = L([155.2, -66])[1], x0 = a[0] - 0.05, x1 = b[0] + 0.05, z = (a[1] + b[1]) / 2 - 0.4, spring = g + 14.6, rise = 2.6, FR = flat('#33373a');
-  f.barrel(x0, x1, back, z, spring, rise, UNLIT, 'z', { ribs: STEEL, pitch: 2.4, end: null, purlins: 3, n: 8 });
+  const [a, b] = plot([164.8, -13.2], [174.3, -15.5]), back = L([155.2, -66])[1], x0 = a[0] - 0.05, x1 = b[0] + 0.05, z = (a[1] + b[1]) / 2 - 0.4, spring = g + 14.6, rise = 2.6, FR = flat('#33373a'), SHEET = metal('#666a6d');
+  f.barrel(x0, x1, back, z, spring, rise, SHEET, 'z', { ribs: STEEL, pitch: 2.4, end: null, purlins: 3, n: 8 });
   f.walls([[x0, back], [x0, z], [x1, z], [x1, back]], g + 9, spring, UNLIT);
+  { const m = (x0 + x1) / 2, at = (k) => back + (z - back) * k, y = spring + rise; p.block(m - 1.5, m + 1.5, y - 0.4, y + 0.35, at(0.3), at(0.72), STEEL); for (let k = 0; k < 10; k++) f.quad(UNLIT, [m - 1.4, y + 0.37, at(0.303 + k * 0.0415)], [m + 1.4, y + 0.37, at(0.303 + k * 0.0415)], [m + 1.4, y + 0.37, at(0.339 + k * 0.0415)], [m - 1.4, y + 0.37, at(0.339 + k * 0.0415)], UP); } // sheet with one strip of glass along the crest
   const m = (x0 + x1) / 2, r = (x1 - x0) / 2, arch = (x) => spring + rise * Math.sqrt(Math.max(0, 1 - ((x - m) / r) ** 2)), n = 8, N = [0, 0, 1];
   for (let i = 0; i < n; i++) { const q0 = x0 + ((x1 - x0) * i) / n, q1 = x0 + ((x1 - x0) * (i + 1)) / n, low = Math.abs((q0 + q1) / 2 - m) < 2.7 ? g + 4 : g - 1; f.quad(i % 3 ? UNLIT : LIT, [q0, low, z], [q1, low, z], [q1, arch(q1), z], [q0, arch(q0), z], N); }
   for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n; rod(f, [x, Math.abs(x - m) < 2.6 ? g + 4 : g - 0.5, z + 0.08], [x, arch(x), z + 0.08], 0.05, FR); }
@@ -234,11 +233,11 @@ function bronzeHouse(p, f, g) {
     for (const [t, dir] of [[0, -1], [e.len, 1]]) { const o = w.P(0, 0, 0), u = w.P(1, 0, 0); f.quad(B, w.P(t, G, 0), w.P(t, G, 0.35), w.P(t, TOP, 0.35), w.P(t, TOP, 0), [(u[0] - o[0]) * dir, 0, (u[2] - o[2]) * dir]); }
     w.ledge(B2, 0, e.len, TOP, 0, 0.35);
   });
-  flatRoof(p, f, ring, g + TOP, { coping: B2 });
+  yardRoof(p, f, ring, g + TOP, { hex: VERDIGRIS, yard: [[0.3, 0.72], [0.05, 0.4]], floor: arcades(p), seed: 421, cells: 3 });
 }
 
 /** Plastered canal houses: shops, then `floors` rows of `n` windows in surrounds, a cornice and a roof behind it. */
-function canalHouse(p, f, g, ring, { wall, trim, low, floors, n, h, base = 4.1, seed, roof, w: width = 1.15, tall = 1.75 }) {
+function canalHouse(p, f, g, ring, { wall, trim, low, floors, n, h, base = 4.1, seed, roof, yard, w: width = 1.15, tall = 1.75 }) {
   const TOP = base + floors * h + 0.4, E = edges(ring);
   E.forEach((e, i) => {
     const w = onWall(f, e, g, seed + i);
@@ -252,12 +251,12 @@ function canalHouse(p, f, g, ring, { wall, trim, low, floors, n, h, base = 4.1, 
     w.box(trim, 0, e.len, TOP - 0.3, TOP, 0, 0.4);
   });
   const y = g + TOP, lip = p.grow(ring, 0.05), k = p.grow(ring, -2.6);
-  f.slope(lip, k, y, y + 2.6, roof); flatRoof(p, f, k, y + 2.6, { up: 0.05, coping: roof, busy: 0.7 });
+  f.slope(lip, k, y, y + 2.6, roof); yardRoof(p, f, k, y + 2.6, { hex: roof, rise: 0.9, yard, floor: arcades(p), seed: seed + 360 });
 }
 
 /** The chemist's house of 1912-14 at the corner of Nils Ericsonsgatan: pale render, a big tiled roof, a tall gable and a green spire. */
 function chemist(p, f, g) {
-  const ring = PLOTS.chemist, W = plaster('#c9bda8'), T = plaster('#d8cdb9'), LOW = paint('#8d8377', 'granite'), TILE = paint('#a2603f', 'tile'), G = 4.4, H = 3.5, TOP = G + 4 * H + 0.4, OAK = flat('#e2dccb');
+  const ring = PLOTS.chemist, W = plaster('#c9bda8'), T = plaster('#d8cdb9'), LOW = paint('#8d8377', 'granite'), TILE = paint('#8c5240', 'tile'), SHEET = metal('#a3abb0'), G = 4.4, H = 3.5, TOP = G + 4 * H + 0.4, OAK = flat('#e2dccb');
   const E = edges(ring);
   const windows = (w, a, b, y0, floors, n, s = 0) => w.cols(n, 1.2, a, b).forEach(([t0, t1]) => { for (let k = s; k < s + floors; k++) { const y = y0 + k * H + 0.9; w.box(T, t0 - 0.2, t1 + 0.2, y - 0.16, y, 0, 0.14); w.pane(t0, t1, y, y + 1.85, { d: 0.05, depth: 0.03, n: 2, rails: [y + 1.3], frame: OAK, bar: 0.07 }); for (const [q0, q1] of [[t0 - 0.16, t0], [t1, t1 + 0.16]]) w.box(T, q0, q1, y, y + 1.85, 0, 0.1); w.box(T, t0 - 0.16, t1 + 0.16, y + 1.85, y + 2.03, 0, 0.1); } });
   E.forEach((e, i) => {
@@ -271,7 +270,7 @@ function chemist(p, f, g) {
   });
   // Roof: hipped, steep, with a flat top. The gable stands in the canal front, at the corner of the square.
   const y = g + TOP, lip = p.grow(ring, 0.5), ridge = toward(p.grow(ring, -6), 0.62);
-  f.slope(lip, ridge, y, y + 8.4, TILE); f.band(ridge, y + 8.3, y + 8.5, 0.15, VERDIGRIS); p.prism(ridge, y + 8.2, y + 8.45, VERDIGRIS, VERDIGRIS);
+  f.slope(lip, ridge, y, y + 8.4, TILE); f.band(ridge, y + 8.3, y + 8.5, 0.15, SHEET); p.prism(ridge, y + 8.2, y + 8.45, SHEET, SHEET);
   const s = E[4], w = onWall(f, s, g, 97), c = 7.2, half = 5.4, D = 0.5, line = [[-half, 0], [half, 0], [half, 3.4], [half * 0.82, 4.4], [half * 0.72, 6.4], [half * 0.42, 7.6], [half * 0.3, 9], [0, 9.8], [-half * 0.3, 9], [-half * 0.42, 7.6], [-half * 0.72, 6.4], [-half * 0.82, 4.4], [-half, 3.4]];
   line.forEach((a, i) => { const b = line[(i + 1) % line.length], back = -7; f.tri(W, w.P(c + a[0], TOP + a[1], D), w.P(c + b[0], TOP + b[1], D), w.P(c, TOP + 3, D), w.N); if (i) f.quad(i === 1 || i === line.length - 1 ? W : VERDIGRIS, w.P(c + a[0], TOP + a[1], D + 0.12), w.P(c + b[0], TOP + b[1], D + 0.12), w.P(c + b[0], TOP + b[1], back), w.P(c + a[0], TOP + a[1], back), i < 7 ? [w.P(c + 1, 0, 0)[0] - w.P(c, 0, 0)[0], 0.8, w.P(c + 1, 0, 0)[2] - w.P(c, 0, 0)[2]] : [w.P(c, 0, 0)[0] - w.P(c + 1, 0, 0)[0], 0.8, w.P(c, 0, 0)[2] - w.P(c + 1, 0, 0)[2]]); });
   w.box(W, c - half, c + half, G + 0.25, TOP, 0, D);
@@ -286,11 +285,12 @@ function hotel(p, f, g) {
   edges(ring).forEach((e, i) => {
     const w = onWall(f, e, g, 101 + i, i !== 1 && i !== 2), n = Math.round(e.len / 3.1);
     if (i === 1) { w.shops(W, 4.6, 8, 0.8, { sign: 0.8, depth: 0.6 }); w.grid(W, 4.6, G, w.cols(8, e.len / 8 - 1.4), [[5.3, 7.8]], (t0, t1, y0, y1) => w.pane(t0, t1, y0, y1, { n: 3, reveal: W })); w.box(T, 0, e.len, 4.45, 4.62, 0, 1.6); } else w.quad(W, 0, e.len, 0, G);
-    w.grid(W, G, TOP, w.cols(n, 1.7), Array.from({ length: N }, (_, k) => [G + k * H + 0.75, G + k * H + 2.55]), (t0, t1, y0, y1) => w.pane(t0, t1, y0, y1, { widths: [1.1, 0.6], reveal: T, frame: T, depth: 0.2 }));
-    for (let k = 0; k <= N; k++) w.quad(SEAM, 0, e.len, G + k * H - 0.02, G + k * H + 0.02, 0.012);
+    // To the north two courts are open; between them stand the ends of the wings.
+    const gaps = i ? [] : HOTEL_COURTS.map((c) => c.map((v) => { const [x, z] = L(v); return ((x - e.a[0]) * (e.b[0] - e.a[0]) + (z - e.a[1]) * (e.b[1] - e.a[1])) / e.len; })), parts = i ? [[0, e.len]] : [[0, gaps[0][0]], [gaps[0][1], gaps[1][0]], [gaps[1][1], e.len]];
+    for (const [a, b] of parts) w.grid(W, G, TOP, w.cols(Math.round((n * (b - a)) / e.len), 1.7, a, b), Array.from({ length: N }, (_, k) => [G + k * H + 0.75, G + k * H + 2.55]), (t0, t1, y0, y1) => w.pane(t0, t1, y0, y1, { widths: [1.1, 0.6], reveal: T, frame: T, depth: 0.2 }), a, b);
+    for (let k = 0; k <= N; k++) for (const [a, b] of parts) w.quad(SEAM, a, b, G + k * H - 0.02, G + k * H + 0.02, 0.012);
   });
-  flatRoof(p, f, ring, g + TOP, { coping: T, busy: 1.1 });
-  hut(p, f, toward(p.grow(ring, -8), 0.5), g + TOP - 0.7, g + TOP + 2.7, LOUVRE);
+  hotelRoof(p, f, L, ring, g + TOP, arcades(p));
 }
 
 /** The department store of 1971-73, rebuilt in pale stone towards Nils Ericsonsgatan in 2007, two floors added on top in 2010. */
@@ -306,10 +306,7 @@ function femman(p, f, g) {
     w.grid(face, G, TOP, w.cols(n, s - 1), Array.from({ length: N }, (_, k) => [G + k * H + 1, G + k * H + 2.9]), (t0, t1, y0, y1) => w.pane(t0, t1, y0, y1, { n: 4, reveal: T, frame: T, depth: 0.25 }));
   });
   f.band(p.grow(ring, -0.01), g + TOP - 0.25, g + TOP, 0.12, T);
-  flatRoof(p, f, ring, g + TOP, { coping: T, busy: 1.2, taken: toward(ring, 0.78).flat() });
-  const up = toward(ring, 0.74), y = g + TOP - 0.7; // the two added floors: glass and metal, well back from the street
-  edges(up).forEach((e, i) => { const w = onWall(f, e, y, 141 + i, true), n = Math.max(1, Math.round(e.len / 3.4)); w.grid(PLANT, 0, 7.6, w.cols(n, e.len / n - 0.5), [[0.7, 3.1], [4.3, 6.7]], (t0, t1, y0, y1) => w.pane(t0, t1, y0, y1, { n: 2, reveal: PLANT, frame: T })); });
-  flatRoof(p, f, up, y + 7.6, { coping: PLANT, busy: 1.2 });
+  femmanRoof(p, f, L, ring, g + TOP, arcades(p));
 }
 
 /** The bank of 1972-75 by Kanaltorgsgatan: a concrete frame, slabs of red granite, tall narrow windows, a set-back top floor. */
@@ -337,7 +334,7 @@ function carPark(p, f, g, ground) {
   const TINTS = ['#6d7478', '#8e2f2a', '#c9cbca', '#2d3b52', '#3a3d3e', '#7b7f80'].map(flat), LAMP = flat('#cfcab8');
   edges(ring).forEach((e, i) => {
     const w = onWall(f, e, g, 181 + i), n = Math.max(1, Math.round(e.len / 5.2)), s = e.len / n;
-    if (i === 0 || i === 14) { w.quad(K, 0, e.len, 0, TOP + 1); return; } // against the bank, and over Spannmålsgatan's roof
+    if (i === 0) { w.quad(K, 0, e.len, 0, TOP + 1); return; } // against the bank
     if (e.len < 5) { for (let k = 0; k <= N; k++) w.quad(k % 2 ? K : K2, 0, e.len, G + k * H - 0.25, G + k * H + 0.95, 0.12); w.quad(K, 0, e.len, -1.5, TOP + 0.9); return; }
     const gate = Math.abs((gx - e.a[0]) * e.n[0] + (gz - e.a[1]) * e.n[1]) < 1 ? ((gx - e.a[0]) * (e.b[0] - e.a[0]) + (gz - e.a[1]) * (e.b[1] - e.a[1])) / e.len : -99;
     // Street level: concrete panels with steel gates, and room for the street that runs through.
@@ -388,7 +385,7 @@ function streets(p, f, at) {
     for (const [x, z, s] of [[x0, z0, -1], [x1, z1, 1]]) f.tri(UNLIT, [x + nx, y + 0.35, z + nz], [x - nx, y + 0.35, z - nz], [x, y + 0.35 + h, z], [(x1 - x0) * s, 0, (z1 - z0) * s]);
   };
   roof([49.1, -95.2], [46.3, -105], [121.9, -130], [133.6, -118.7]); ridge([54, -101.5], [122, -122.5], 2.6); // Postgatan, west
-  roof([121.9, -130], [96.3, -222.6], [121.9, -226.6], [147, -133.5]); ridge([112, -217], [134, -136], 3.6); // the square
+  squareRoof(p, f, L, roof([121.9, -130], [96.3, -222.6], [121.9, -226.6], [147, -133.5]), y);
   roof([121.9, -130], [147, -133.5], [143.5, -121], [133.6, -118.7]); roof([133.6, -118.7], [143.5, -121], [156.5, -75.7], [146.2, -73]); ridge([139, -119], [150.5, -77], 2.4);
   roof([143.5, -121], [147, -133.5], [241.5, -160.3], [244.9, -150.5]); ridge([152, -129], [236, -153.5], 2.6);
   roof([83.9, -52.8], [92.5, -45.7], [150.3, -64.2], [146.2, -73]); ridge([95, -52], [145, -67.5], 2.2);
@@ -424,8 +421,8 @@ export default [{
     terrazzo(p, f, at([120, 5])); paleHouse(p, f, at([147, -3]), PLOTS.paleWest, [[3.4, 1], [10.6, 6], [10.4, 6], [8.6, 6], [1.8, 0]].reverse(), 51, false);
     paleHouse(p, f, at([184, -14]), PLOTS.paleEast, [[2, 0], [8, 5], [8.4, 5]].reverse(), 57, true); entrance(p, f, at([170, -10]));
     bronzeHouse(p, f, at([206, -20]));
-    canalHouse(p, f, at([228, -26]), PLOTS.white, { wall: plaster('#d3cdbf'), trim: plaster('#e2ddd1'), low: plaster('#d9d3c6'), floors: 4, n: 7, h: 3.3, seed: 71, roof: metal('#565b5d') });
-    canalHouse(p, f, at([241, -30]), PLOTS.pink, { wall: plaster('#cda08f'), trim: plaster('#e9e3d8'), low: plaster('#e4ddd0'), floors: 4, n: 4, h: 3.2, seed: 81, roof: metal('#5d6263'), w: 1.2 });
+    canalHouse(p, f, at([228, -26]), PLOTS.white, { wall: plaster('#d3cdbf'), trim: plaster('#e2ddd1'), low: plaster('#d9d3c6'), floors: 4, n: 7, h: 3.3, seed: 71, roof: VERDIGRIS, yard: [[0.4, 0.85], [0.35, 0.85]] });
+    canalHouse(p, f, at([241, -30]), PLOTS.pink, { wall: plaster('#cda08f'), trim: plaster('#e9e3d8'), low: plaster('#e4ddd0'), floors: 4, n: 4, h: 3.2, seed: 81, roof: REDTILE, yard: [[0.25, 0.8], [0.3, 0.65]], w: 1.2 });
     chemist(p, f, at([268, -72])); hotel(p, f, at([252, -130])); femman(p, f, at([222, -190])); bank(p, f, at([5, -254])); carPark(p, f, at([120, -327])); northFront(f, ...NORTH, GATES[0], p.ground);
     streets(p, f, at);
   },

@@ -159,9 +159,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 ## T10: trams (1)
 - (-1390, 3090) 45 x 100 m: tram depot: in the game about ten tracks in brown ballast that fan out to the full width; in the photo the tracks lie sunk in a reddish paved yard and are hardly seen, and only the two running tracks have ballast. The steel portals over the yard are bigger in the photo.
 
-## T36: Nordstan, by Hisingsbron, Kvillebäcken (44)
-- **(-402, -1955)** 107 x 92 m: in the game one solid block with a pale flat roof; in the photo dark sloping roofs round an open courtyard of about 50 x 45 m.
-- **(-324, -2011)** 88 x 80 m: in the game one solid block with a pale flat roof; in the photo dark sloping roofs round an open three-sided courtyard about 40 m across.
+## T36: Nordstan, by Hisingsbron, Kvillebäcken (42)
 - **(350, -1810)** 60 x 70 m: in the game a low grey shed on bare paving; in the photo a concrete works: a tall mixing tower with a conveyor, a floor white with cement dust and about ten red and blue mixer lorries.
 - **(150, -1300)** 80 x 90 m: in the game concrete slabs with a few loose containers; in the photo a stone yard with eight long heaps of setts and kerbstones, pallets of stone along the street and pale dust on the ground.
 - **(195, -1688)** 60 x 55 m: in the game a smooth cream tent roof; in the photo a stepped flat roof with a small glass pyramid on top and about 600 m2 of solar panels round it.
