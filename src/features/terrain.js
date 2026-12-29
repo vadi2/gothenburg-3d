@@ -157,7 +157,9 @@ export function beyondUniforms(THREE) {
 /** Draws that map once the trees have been asked for, which nothing at the start waits for. */
 function mapWoods(ctx) {
   const { THREE } = ctx, uniforms = woodsUniforms(THREE);
-  let asked = false;
+  let asked = false, mapped;
+  /** Settles when woodAt and rockAt are there, or will not come. */
+  ctx.terrain.woodsMapped = new Promise((resolve) => { mapped = resolve; });
   ctx.onUpdate(() => {
     if (asked) return;
     asked = true;
@@ -229,7 +231,7 @@ function mapWoods(ctx) {
         const holds = c >= 0 && r >= 0 && c < w && r < h && data[(r * w + c) * 4 + 2] > SOIL * 0.7 ? EARTH_HOLDS : ctx.terrain.woodAt(x, z) > 0.5 ? SOIL_HOLDS : 0;
         return (1 - n[1]) * 11 - holds > 0.76;
       };
-    });
+    }).catch((err) => console.warn('[terrain] no map of woods and rocks:', err.message)).then(mapped);
   });
 }
 
