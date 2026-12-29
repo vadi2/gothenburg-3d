@@ -483,9 +483,9 @@ export const extruder = {
             const s0 = cuts[q], s1 = cuts[q + 1];
             const hollow = loggias?.find((b) => s0 >= b / bays - 1e-9 && s1 <= (b + 1) / bays + 1e-9 && !mapped.some((o) => o.s0 < (b + 1) / bays && o.s1 > b / bays));
             if (hollow !== undefined) { // once for all pieces of the bay
-              const [from, to] = [hollow, hollow + 1].map((b) => b / bays), m = (from + to) / 2;
+              const from = hollow / bays, p0 = place(from), p1 = place((hollow + 1) / bays), m = (p0 + p1) / 2; // p0, p1: where the bay really is, beside mapped doors
               t.setSink(0);
-              if (s0 < from + 1e-9) dressLoggia(t, { ...look.balcony, brick: bits & F_BRICK }, { ax, ay, ux: dx / L, uy: dy / L, L, s0: from, s1: to, base, bottom, eaves, floors, seed, col, cap, foot: look.foot, deep, soil: ctx.heightAt(ax + dx * m, -ay - dy * m) - base });
+              if (s0 < from + 1e-9) dressLoggia(t, { ...look.balcony, brick: bits & F_BRICK }, { ax, ay, ux: dx / L, uy: dy / L, L, s0: p0, s1: p1, base, bottom, eaves, floors, seed, col, cap, foot: look.foot, deep, soil: ctx.heightAt(ax + dx * m, -ay - dy * m) - base });
               t.setFac(kind, seed, count, bits);
               continue;
             }

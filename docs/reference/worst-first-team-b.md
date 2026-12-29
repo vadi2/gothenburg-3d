@@ -20,9 +20,9 @@ Numbers such as 53-2 stay with their row.
 - *Seen*: visible in the photo. *Measured*: counted or computed. *Written*: the book says so, and a house may have been rebuilt since; check the roof in A. Walls that no source describes are marked "not known".
 
 **Whose row it is.** A row belongs to the session whose ground it lies on; plain boxes beyond the old edge go by the rectangles of 26 December in [team-b.md](../team-b.md). Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
-- **T53:** 53-34, 53-35 · **T70:** 70-19, 70-20 · all others: none
+- **T53:** 53-34, 53-35 · all others: none
 
-**Four rows are open**, all under "From the street", largest first. What else is known, and smaller, stands in `docs/found/` and after "Left:" in the rows under "Struck off".
+**Two rows are open**, all under "From the street", largest first. What else is known, and smaller, stands in `docs/found/` and after "Left:" in the rows under "Struck off".
 
 ## Everywhere in Team B's districts
 
@@ -141,8 +141,6 @@ The one list by size, across all sessions; in brackets whose ground it is. Every
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 70-20 | The six blocks of four floors round open yards, Beryllgatan, x -4900 to -4600, z 5450 to 5720 (T70) | The brown bands are too narrow, the balconies hang outside. | Wider brown-red bands with grey-beige fields between the windows, balconies let into the wall, a passage through the ground floor by the corner. *Written*: some corners stand on a pillar. | B5 p. 4, Anette Lindgren, seen | -4835,5590, yaw 320; -4820,5575, yaw 300 |
-| 70-19 | Hallstenshagen, about 80 homes round -4917,6456 (T70) | White and cream render, small upright windows in the gables, white walls between the plots. | Upright boards, grey-blue on the house in the photo, *written*: mostly in shades of yellow; a narrow band of windows along the gable; no eaves; *written*: high plank fences between the houses. | B5 p. 6, Magnus Haglund, seen and written | -4900,6500, 16 m up, yaw 0; -4900,6480, yaw 320 |
 | 53-35 | The printing works Wezäta, Grafiska vägen, 2227,3084 (T53) | Two floors of evenly spaced windows and a green edge. | Red brick; two floors with bands of windows, a third one set back with a band of its own and a green copper edge; a deep porch on brick pillars, red awnings. | B4 pp. 86, 88, Rickard Ribbås, seen | 2160,3110, yaw 75; 2215,3150, yaw 35; 2165,3060, yaw 115 |
 | 53-34 | The corner house of Olofshöjd in the south-west, about 1508,2365 (T53) | A cream timber house on a stone ground floor, under a brown hipped roof. | Orange-red brick, three to four floors, a high edge of brown sheet over a pale concrete ground floor with a band of windows. The next house, 1487,2340, is of the same brick, with shop windows below. | B4 p. 60, Sanja Peter, seen | 1470,2392, yaw 50; 1500,2400, yaw 0 |
 
@@ -784,3 +782,5 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 69-18 | Björnekulla, x -5460 to -5140, z 5410 to 5720 (T69) | T69, 29 December | Whole rows in upright boards, ochre-yellow, pale white or peach, closed at both ends; white door niches, a white line above the windows, a thin black edge. Left: the aerial photo shows the colour of four rows, that of the others is a guess; so are the garden sides. |
 | 69-19 | Källängen, Slätvarsgatan, -6000,5190 (T69) | T69, 29 December | Closed gables and strips between the homes of red-brown brick, cream boards upstairs, cream, pale blue or white below, red doors under small roofs, a white chimney for each home. Left: the garden sides are a guess; the homes round courts in the west are still in white render. |
 | 69-20 | Pärt Antons gata, x -5740 to -5600, z 4640 to 4900 (T69) | T69, 29 December | Upright panels in a colour for each front of a home, mostly pale blue-grey, roofs that slope to the gardens, white balconies, and open white carports with closed stores in place of the garages. Left: which home has which colour is a guess; the cells on some carports and the slatted fences are not there. |
+| 70-19 | Hallstenshagen, about 80 homes round -4917,6456 (T70) | T70, 29 December | Upright boards, one narrow band of windows along each gable, fences of planks between the gardens. The city's aerial photo of 2025 shows most homes white today, 17 yellow, and the fences in the same two colours: so they are painted. Left: which home is the grey-blue one of the photo is a guess (the bluest in 2025, -4881,6492), and so are the length of the bands and the windows at the ground. |
+| 70-20 | The six blocks round open yards, Beryllgatan, x -4900 to -4600, z 5450 to 5720 (T70) | T70, 29 December | Wider brown-red bands with grey-beige fields between the windows, balconies let into the wall from the ground floor up, the raised corners open below on pillars. Left: the way through from there into the yard, which ends at a wall with a door; how many pillars there are is a guess. |
