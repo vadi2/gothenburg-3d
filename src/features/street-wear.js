@@ -118,7 +118,7 @@ export function* createWear(ctx, streets) {
       if (repaired && vColor.r > ${REDDISH}) { // red asphalt, a piece of a larger field: its colour, no size and no seam
         repairX = dFdx(vStreet); repairY = dFdy(vStreet);
         if (photoOn > 0.0) repair = photoFixed(1, vStreet, repairX, repairY);
-        diffuseColor = vec4(PATCH_GREY * vColor.rgb * mix(vec3(1.0), repair.tint, photoOn) * (0.78 + 0.28 * soften(vStreet * 0.9) + 0.16 * soften(vStreet * 4.3)), vColor.a);
+        diffuseColor = vec4(PATCH_GREY * vColor.rgb * mix(vec3(1.0), repair.tint, photoOn) * (0.78 + 0.28 * soften(vStreet * 0.9) + 0.16 * soften(vStreet * 4.3)), opacity * vColor.a);
       } else if (repaired) {
         vec2 whole = vColor.gb * ${PATCH_MAX}.0 * 0.5, in2 = whole - abs(repairM);
         float edge = min(in2.x, in2.y), odd = fract(whole.x * 37.0);
@@ -131,7 +131,7 @@ export function* createWear(ctx, streets) {
         // The joint is sealed with a finger's width of tar, worn off here and there.
         float tar = (1.0 - smoothstep(0.006, 0.014 + pixel, abs(edge - 0.014))) * smoothstep(0.2, 0.5, soften(vStreet * 1.6 + 3.0)) / (1.0 + 6.0 * pixel);
         diffuseColor.rgb *= 1.0 - 0.72 * tar;
-        diffuseColor.a = mix(vColor.a, 1.0, tar) * smoothstep(-0.5 * pixel - 0.003, 0.5 * pixel + 0.003, edge);
+        diffuseColor.a = opacity * mix(vColor.a, 1.0, tar) * smoothstep(-0.5 * pixel - 0.003, 0.5 * pixel + 0.003, edge);
       }
       // The setts between the rails, photographed. The strip begins again every ${M} m: three pictures of 1.4 m, pressed a little.
       Photo sett = PHOTO_NONE;

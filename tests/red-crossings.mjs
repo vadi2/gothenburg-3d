@@ -12,10 +12,14 @@ try {
   city = await cityPage({ t: 13, draws: true });
   const seen = [];
   for (const [x, z] of AT) {
-    await city.page.evaluate(([x, z]) => { const { player } = window.__game; player.spawn(x + 12, z + 12, 0); }, [x, z]);
-    seen.push(await city.page.evaluate(([x, z]) => {
-      const { ctx } = window.__game, { THREE, scene, renderer } = ctx;
-      for (let i = 0; i < 60; i++) ctx._update(1 / 30); // the paint near the rider is laid
+    seen.push(await city.page.evaluate(async ([x, z]) => {
+      const { ctx, land } = window.__game, { THREE, scene, renderer } = ctx;
+      land(x + 12, z + 12);
+      // The street around is laid one tile after the other, as time allows. Then the photos fade in.
+      const laid = () => { const at = scene.getObjectByName('street-details').userData.laid; return !!at && Math.hypot(at.x - x, at.z - z) < 50; };
+      for (let i = 0; i < 3000 && !laid(); i++) { ctx._update(0.02); if (i % 20 === 19) await new Promise((done) => { setTimeout(done, 0); }); }
+      if (!laid()) return null;
+      for (let i = 0; i < 60; i++) ctx._update(1 / 30);
       const eye = new THREE.PerspectiveCamera(20, 1, 1, 40), gl = renderer.getContext(), y = ctx.heightAt(x, z);
       eye.position.set(x, y + 20, z); eye.up.set(0, 0, -1); eye.lookAt(x, y, z); eye.updateMatrixWorld();
       renderer.render(scene, eye);
@@ -26,7 +30,7 @@ try {
       return red / (w * h);
     }, [x, z]));
   }
-  seen.forEach((share, i) => check(`the crossing at ${AT[i].join(' ')} is red`, share >= RED, `${(100 * share).toFixed(1)}% of what is seen from above`));
+  seen.forEach((share, i) => check(`the crossing at ${AT[i].join(' ')} is red`, share !== null && share >= RED, share === null ? 'its street was never laid' : `${(100 * share).toFixed(1)}% of what is seen from above`));
   const errors = await city.errors();
   check('no page errors', !errors.length, errors.join(' | '));
 } catch (e) { exit = 1; console.error(e); } finally { await city?.close(); }
