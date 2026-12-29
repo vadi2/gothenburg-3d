@@ -20,7 +20,7 @@ export const LOOKS = {
   parkGreenStairs: open('#a59c92', { hall: 3, bands: { col: CONCRETE, from: 0, to: 0.4 }, tower: stairs(12, [-2343.5, -1080.6, -2337.3, -1077.2, -2334.7, -1082.1, -2340.8, -1085.5], [-2354.9, -1085.9, -2348.8, -1082.8, -2342.4, -1094.0, -2348.5, -1097.4]).map((o) => ({ ...o, wall: '#9fb5a4', gable: '#9fb5a4', cap: '#aac2b0', top: '#aac2b0' })) }),
   parkShops: open('#aba899', { gable: '#cfc3ae', walls: ['#cfc3ae'], cap: '#b48f7f' }),
   parkTibergs: open('#b3ab9a', { gable: '#d8c8ab', walls: ['#d8c8ab'], cap: '#d9cdb6' }), // behind the furniture shop at Bangatan 19
-  parkMoss: closed('#6b5f35', { gable: CONCRETE, walls: [CONCRETE], board: 0.4, planted: 1 }), // a closed garage under moss
+  parkMoss: closed('#4f4a2e', { gable: CONCRETE, walls: [CONCRETE], board: 0.4 }), // a closed garage under moss, one even olive-brown
 };
 
 // [x east, y north, look, height in m where the map only guesses it], see settlePostwar()
