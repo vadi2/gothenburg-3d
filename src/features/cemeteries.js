@@ -34,7 +34,7 @@ export default {
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * room).fill(1), 3);
       for (const a of [mesh.instanceMatrix, mesh.instanceColor]) a.setUsage(THREE.DynamicDrawUsage);
       Object.assign(mesh, { name: `grave-${name}`, count: 0, visible: false, frustumCulled: false, castShadow: shadow, receiveShadow: true });
-      mesh.userData.noTile = true; // also because perf-instances.js would copy the lists while a look around is still filling them
+      mesh.userData.noTile = true;
       scene.add(mesh);
       meshes[name] = mesh;
     };
@@ -114,14 +114,10 @@ export default {
       if (ctx.spare(() => job.next().done)) job = null;
     });
 
-    /** Chooses what is drawn round x, z, a few graves at a time: near a large cemetery there are thousands. The last choice stays until all is done. */
+    /** Chooses what is drawn round x, z, a few graves at a time: near a large cemetery there are thousands. The last choice stays until all is done: the shadow rays of
+     *  WebGPU (webgpu/scene/casters.js) read these lists at any time, so nothing is written before that. */
     function* lookAround(x, z) {
-      const count = {}, add = (name, place, tint) => {
-        const mesh = meshes[name], i = count[name] ?? 0;
-        if (i >= mesh.instanceMatrix.count) return;
-        mesh.instanceMatrix.array.set(place, 16 * i); mesh.instanceColor.array.set(tint, 3 * i);
-        count[name] = i + 1;
-      };
+      const chosen = Object.fromEntries(Object.keys(meshes).map((k) => [k, []])), add = (name, ...looks) => { if (chosen[name].length < meshes[name].instanceMatrix.count) chosen[name].push(looks); };
       let n = 0;
       for (const it of grid.near(x, z, level.reach)) {
         if (!(++n % MANY)) yield;
@@ -149,7 +145,8 @@ export default {
       for (const k in meshes) {
         if (k.endsWith('afar') && !leap) continue;
         const mesh = meshes[k];
-        mesh.count = count[k] ?? 0;
+        chosen[k].forEach(([place, tint], i) => { mesh.instanceMatrix.array.set(place, 16 * i); mesh.instanceColor.array.set(tint, 3 * i); });
+        mesh.count = chosen[k].length;
         mesh.visible = mesh.count > 0;
         if (mesh.visible) mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
       }
