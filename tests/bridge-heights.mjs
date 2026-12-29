@@ -91,9 +91,12 @@ for (const uppers of [[2, 2], [1, 2]]) {
 }
 
 { // A footway 4 m wide along x = 0 looks 3 m to each side, for gaps; a roadway 3 m wide runs across it and ends 2.5 m beyond its middle.
-  const at = (x, z, nx, nz) => ({ x, z, y: 0.4, nx, nz, tilt: 0, piece: {} });
-  const beyond = (street) => besideRoads([{ hw: 1.5, pts: [at(-9, 5, 0, 1), at(2.5, 5, 0, 1)] }], () => street)(at(0, 0, 1, 0), at(0, 10, 1, 0), 3, 2).flatMap((c) => c.free).filter(([r, l]) => r >= 2 || l <= -2).length;
-  check('nothing of a footway hangs over the street where a ramp across it ends; elsewhere it closes the gap', !beyond(true) && beyond(false) > 0, `${beyond(true)} parts over a street, ${beyond(false)} elsewhere`);
+  const at = (h) => (x, z, nx, nz) => ({ x, z, y: h, h, nx, nz, tilt: 0, piece: {} });
+  const cuts = (h, street) => { const p = at(h); return besideRoads([{ hw: 1.5, pts: [p(-9, 5, 0, 1), p(2.5, 5, 0, 1)] }], () => street)(p(0, 0, 1, 0), p(0, 10, 1, 0), 3, 2); };
+  const beyond = (c) => c.flatMap((s) => s.free).filter(([r, l]) => l - r > 0.01 && (r >= 2 || l <= -2)).length, low = beyond(cuts(0.4, true)), gap = beyond(cuts(0.4, false)), high = beyond(cuts(4, true));
+  check('nothing of a footway hangs over the street where a ramp across it ends; elsewhere it closes the gap', !low && gap > 0 && high === gap, `${low} parts over a street, ${gap} elsewhere, ${high} high above a street`);
+  const own = (c) => c.reduce((sum, { a, b, free }) => sum + free.reduce((w, [r, l, r1, l1]) => w + (Math.max(0, Math.min(2, l) - Math.max(-2, r)) + Math.max(0, Math.min(2, l1) - Math.max(-2, r1))) / 2, 0) * Math.abs(b.z - a.z), 0);
+  check('and the footway itself stays whole', Math.abs(own(cuts(0.4, true)) - own(cuts(0.4, false))) < 0.01, `${own(cuts(0.4, true)).toFixed(2)} m2 of ${own(cuts(0.4, false)).toFixed(2)}`);
 }
 
 // ---------- The city.
