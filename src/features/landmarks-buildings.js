@@ -17,7 +17,7 @@
 // Local frame: metres, +x along `heading` (degrees counter-clockwise from east), +z out of the main front, y = 0 at the door.
 // A worker shapes the models (core/worker-landmarks.js), two seconds of work, while the main thread goes on with the rest of the city.
 // landmarks-ready.js waits for them before the first feature that looks where their steps are.
-import { createSites } from '../core/landmark-kit.js';
+import { createSites, SEA } from '../core/landmark-kit.js';
 import { toAttribute } from '../core/pack-geometry.js';
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
@@ -28,7 +28,6 @@ import { turfMaterial } from '../landmarks/turf.js';
 import { clearLamps } from '../bridges/stone.js';
 import { loadPassages, passageHeight, resample } from './passages.js';
 
-const SEA = 2; // m above the sea where the game's height is 0
 // Started right away: it has to load its code and tell which houses there are before we can begin.
 const modeller = startWorker();
 
