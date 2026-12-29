@@ -643,11 +643,11 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
   }
 
   // Whoever has the rider in front of them, within NOTICE metres, may look for a moment, and again after a while: the eyes first, then the head.
-  const NOTICE = 14, glance = [0, 0];
+  const NOTICE = 14, GREET = 5, glance = [0, 0]; // GREET: for a visitor on foot, so that they look when they pass and not long before
   /** Where the rider is for somebody at x, z who faces h: to the left (radians), or null when there is nothing to see. */
   function riderSeen(x, z, h) {
     const { position } = ctx.player, dx = position.x - x, dz = position.z - z;
-    if (ctx.mode !== 'ride' || dx * dx + dz * dz > NOTICE * NOTICE) return null;
+    if (ctx.mode !== 'ride' || dx * dx + dz * dz > (ctx.player.walking ? GREET : NOTICE) ** 2) return null;
     const yaw = Math.atan2(dx * Math.cos(h) - dz * Math.sin(h), dx * Math.sin(h) + dz * Math.cos(h));
     return Math.abs(yaw) < 1.35 ? yaw : null;
   }
@@ -656,7 +656,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     s.heeds -= step; s.bored -= step;
     if (looks) { s.heeds = 0; s.turn += (looks - s.turn) * Math.min(1, step * 6); return; }
     if (yaw === null) s.heeds = 0;
-    else if (s.bored < 0) { s.bored = 7 + Math.random() * 8; if (Math.random() < 0.65) s.heeds = 1.4 + Math.random() * 2.2; }
+    else if (s.bored < 0) { s.bored = 7 + Math.random() * 8; if (Math.random() < (ctx.player.walking ? 0.8 : 0.65)) s.heeds = 1.4 + Math.random() * 2.2; }
     s.turn += ((s.heeds > 0 ? Math.max(-0.85, Math.min(0.85, yaw * 0.75)) : 0) - s.turn) * Math.min(1, step * 5);
   }
   /** The face, once the bones of this row are written: the eyes find the rider from where the head now is. */

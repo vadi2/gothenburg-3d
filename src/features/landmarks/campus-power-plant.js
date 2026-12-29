@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { UNLIT, at, edges } from './facade.js';
 
-const RED = paint('#9c604a', 'brick'), BROWN = paint('#7b5243', 'brick'), CONCRETE = paint('#a5a7a5', 'step'), FELT = paint('#4d5458', 'roofing'), PALE = paint('#c6c8c4', 0), PLATE = paint('#a2a7a8', 0), JOINT = paint('#7f8584', 0);
+const RED = paint('#9c604a', 'brick'), BROWN = paint('#7b5243', 'brick'), CONCRETE = paint('#a5a7a5', 'concrete'), FELT = paint('#4d5458', 'roofing'), PALE = paint('#c6c8c4', 0), PLATE = paint('#a2a7a8', 0), JOINT = paint('#7f8584', 0);
 const STEEL = paint('#b4bbbe', 0), WHITE = paint('#dddeda', 0), IRON = paint('#6d7376', 0), HOIST = paint('#a4463f', 0), SHAFT = paint('#6f2b2f', 0), GUTTER = paint('#8d9293', 0), DARK = paint('#2b2e30', 0), SAND = paint('#c6b8a8', 'roofing');
 
 const MID = [624, 2000], ZERO = 57; // the model's height 0 in metres above the sea

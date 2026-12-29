@@ -35,7 +35,7 @@ export const LOOKS = {
   molinSlate: east('#c9bda9', 5, '#4d4f52', { ...yardSheet('#8a5753', 314, 1236) }),
   molinOrange: east('#d0c4a6', 5, '#8a5242'),
   molinRed: east('#c8baa0', 5, RED),
-  molinGrey: east('#cdc6b6', 5, '#8b968a'),
+  molinGrey: east('#cdc6b6', 5, '#91978b'),
   molinBlack: east('#d2cbbb', 5, '#4a4d50', { art: [bay([0.9, 0.44], 3, '#dedbd2', '#d3d1ca')] }),
   molinGreenDormers: east('#cabf9f', 4, '#7a5842', { ...yardSheet(RED, 341, 1315), art: [dormers([0.9, 0.44], '#8fb09d', 5)] }),
   molinTile: east('#cfc2a4', 4, '#7a5842', yardSheet(RED, 349, 1332)),

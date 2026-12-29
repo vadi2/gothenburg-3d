@@ -60,6 +60,10 @@ Seen [radhuset]:
 Seen [bf G5]: white render, `#c7c8ca` in half shade; **varnished orange-brown doors** `#a35536` in all five arches, the only strong colour on the house; dark green
 frames in the arched windows above. Game at 10,45: right shape, but dark brown doors and pale frames.
 
+**East and north sides**, from the owner's building history with measured drawings ([Higab 2011](https://temp.higab.se/app/uploads/2015/11/BorsenVoU20111212.pdf), elevations on p. 58, first drawings of 1844 on p. 26):
+the ground is level all round and the foot is low and even, in light fine-hewn granite from Lysekil, as are the steps. Östra Hamngatan had three street doors; two became windows in 1870, and one is left, up a few steps.
+Postgatan has nine arched bays, with a flat-topped gateway to the yard in the middle one and two small windows over it. Built that way in the game on 29 December.
+
 ## Window frames
 Seen [bf H1, H2, H3, M4, A3, G4, haga-winter]: frames are **dark and coloured**: wine red `#532a21`, red-brown `#683834`, dark brown `#2a140f`, dark green, grey. On
 wooden houses the surround, gutter and downpipe have **the wall's own colour**, or a slightly different one. Glass is set back 10–15 cm (estimated).

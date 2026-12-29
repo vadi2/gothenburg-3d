@@ -19,7 +19,7 @@ Changed outside my files, each small:
 - Vehicles, trams, outskirts' lifted roofs, shop panes, lamps (`kinds.js`): split into parts as their shaders treat them. Originals
   are used where `perf.js` draws copies. Sky, painted light and everything not `solid` (glass, wires) is left out.
 - Ground: the city lays it in layers, some hidden a few cm above the one seen, so rays started underneath (black strips at
-  Avenyn). Mostly level meshes are flagged; a ray going up passes a near-level triangle of theirs from below within 0.5 m of height.
+  Avenyn). Mostly level meshes are flagged; a ray that begins less than 0.8 m under a triangle of theirs comes out (`rays.md`).
 
 ## Glow and the hour
 `glow` is the material's own emissive; values that follow the hour come from the materials' uniforms (`uNight`, `shopGlow`, read

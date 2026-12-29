@@ -2,7 +2,7 @@
 import { paint } from '../core/landmark-kit.js';
 import { at, edges } from '../features/landmarks/facade.js';
 
-export const FELT = paint('#6c777c', 'roofing'), DARK = paint('#33383b', 'enamel'), CELLS = paint('#20272f', 'enamel'), VENT = paint('#a9b0b2', 'enamel'), CONCRETE = paint('#a5a29a', 'step');
+export const FELT = paint('#6c777c', 'roofing'), DARK = paint('#33383b', 'enamel'), CELLS = paint('#20272f', 'enamel'), VENT = paint('#a9b0b2', 'enamel'), CONCRETE = paint('#a5a29a', 'concrete');
 
 /** Corners in the city's coordinates [x, z], seen from the site's origin. */
 export const from = ([x, z]) => (ring) => ring.map(([a, b]) => [a - x, b - z]);
