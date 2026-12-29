@@ -1,7 +1,7 @@
 // What the page says when the game cannot go on (index.html): the graphics card gives up, memory runs out, the tab died last time,
 // no network, no WebGL 2, or no graphics card at work. Each with a way on that works, and nothing of it for who simply left. Build first (npm run build).
 // Usage: node tests/trouble.mjs [outDir]
-// run-all: 160 s, 3 GB
+// run-all: 280 s, 3 GB
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';

@@ -17,12 +17,12 @@ From its roof terrace (photo [pier-view], April 2025 (a), looking over the river
 
 ## Götaplatsen
 Photos [gotaplatsen-snow], December 2021, dusk; [poseidon-low], against the sun. *Game* from 686,1019, 24 m up, facing yaw 143, field of view 30, 21:00, and from 748,1112 facing yaw 100. The square is one of the best places in the game: halls, stairs, bowl and figure are right. Left:
-- **At dusk the walls go dark brown** `#342a29` and only the seven arches glow, strong orange. In the game the wall is nearly as light as the arches, so they do not stand out.
-- **Lines of light**: under the museum's cornice, along the edge of each flight of stairs and along the front of the low granite walls on both sides. In the game two street lamps.
-- **Poseidon is lit in green** from the bowl, the water with it.
+- **At dusk the walls go dark brown** `#342a29` and only the seven arches glow, strong orange. In the game the wall is nearly as light as the arches, so they do not stand out. **Done** (T18 #875, T09 #1200), looked at again on 29 December at 21:00 and 22:30.
+- **Lines of light**: under the museum's cornice, along the edge of each flight of stairs and along the front of the low granite walls on both sides. In the game two street lamps. **Done** (T18 #875, T09 #1200), looked at again on 29 December at 21:00 and 22:30.
+- **Poseidon is lit in green** from the bowl, the water with it. **Done** (T18 #875, T09 #1200), looked at again on 29 December at 21:00 and 22:30.
 - **To the right of the museum a lower brick hall with the same round arches**, lit inside as well, faces the square. In the game that wall is blank.
 - The sky at that hour is a clear, even blue `#387aaf`; in the game blue too since T18's round 44, with clouds.
-- **Poseidon by day**: against the sun the bronze is dark brown to black, green only in folds. In the game an even pale green, like painted plaster. Water falls from the raised shell in many thin strings and makes a mist; the game has a few thin lines.
+- **Poseidon by day**: against the sun the bronze is dark brown to black, green only in folds. In the game an even pale green, like painted plaster. Water falls from the raised shell in many thin strings and makes a mist; the game has a few thin lines. The bronze is dark green-brown since #875; the water is as it was.
 - Winter only: spruces with warm white lights in groups round the bowl, snow with grey tracks on the road.
 
 ## Scandinavium's entrance, from 1198,772 facing yaw 165

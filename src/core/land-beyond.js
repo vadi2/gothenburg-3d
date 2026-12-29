@@ -46,8 +46,14 @@ export function* mappedLines(land) {
   const large = rounded.get(land);
   for (const [s, kind, line] of asMapped(land)) yield [s, kind, large.get(s) ?? line];
 }
+// Points of the map that lie 1 to 4 m beside the real lanes, as mapped and where they belong: before Gnistängstunneln, off the city's photo of 2025 (yards/gnistang-fronts.js).
+const MOVED = new Map([
+  [[-4259.5, 3578], [-4258.4, 3582.2]], [[-4249, 3519], [-4251.1, 3518.6]], [[-4249.5, 3580], [-4246.2, 3584]],
+  [[-4537.5, 4227.5], [-4537.9, 4226.7]], [[-4544.5, 4224], [-4547.4, 4221.4]], [[-4567.5, 4276], [-4570.1, 4274.5]], [[-4580, 4311], [-4581.8, 4310]],
+].map(([from, to]) => [from.join(), to]));
+
 function* asMapped({ way, streets, unit, x0, z0 }) {
-  for (let s = 0, first = 0; s < streets; first += way.count[s++]) yield [s, way.kind[s] & 15, Array.from({ length: way.count[s] }, (_, i) => [x0 + way.x[first + i] * unit, z0 + way.z[first + i] * unit])];
+  for (let s = 0, first = 0; s < streets; first += way.count[s++]) yield [s, way.kind[s] & 15, Array.from({ length: way.count[s] }, (_, i) => { const p = [x0 + way.x[first + i] * unit, z0 + way.z[first + i] * unit]; return way.kind[s] & 14 ? p : MOVED.get(p.join()) ?? p; })];
 }
 
 /** The parts of a line, whose points are close together, where hidden(x, z) is false. */

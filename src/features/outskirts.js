@@ -21,6 +21,7 @@ import { pavedGardens } from '../yards/paving.js';
 import { outerClear } from '../yards/outer-clear.js';
 import { surveyedGround } from '../yards/surveyed-edges.js';
 import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
+import { atFront } from '../yards/gnistang-fronts.js';
 import { isClear, isTreeless } from '../yards/outskirts-clear.js';
 import { FAR_HEDGES } from '../yards/far-hedges.js';
 import { far } from '../yards/far.js';
@@ -158,12 +159,12 @@ async function build(ctx, { add, pause: rest }) {
   const gardens = await ctx.load('garden-paving').then(pavedGardens, () => null); // lanes, drives and car parks beside houses
   await ctx.pitchesKnown; // pitches.js
   const places = [...await cemeteries, park], tended = [...places.flatMap(({ land }) => land), ...ponds.map(area)];
-  const kept = (x, z) => onTrack?.(x, z) || gardens?.on(x, z) || parks?.on(x, z) || ctx.pitchAt?.(x, z) || tended.some(({ has }) => has(x, z));
+  const kept = (x, z) => atFront(x, z) || onTrack?.(x, z) || gardens?.on(x, z) || parks?.on(x, z) || ctx.pitchAt?.(x, z) || tended.some(({ has }) => has(x, z));
   const beside = (x, z) => byHomes(x, z) || inGrid(x, z) && (out(x, z) < BY_MAP || byGardens(x, z) || REAL.some(([x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0)) < BY_MAP));
   const groundAt = (x, z) => (inGrid(x, z) ? undefined : drawnAt(x, z)); // where the city's terrain does not reach
   ctx.edgeTrees = [];
   const singles = await singleTrees();
-  await plantSingles(ctx, singles.filter((t) => (t.surveyed && t.high) || !ctx.onFarPaving?.(t.x, t.z)), { cellAt, beside, groundAt, pause, chance: rng(1987), shut: (x, z) => FELLED.has(`${x},${z}`) || onTrack?.(x, z) || ctx.farPlayAt?.(x, z) || ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building') });
+  await plantSingles(ctx, singles.filter((t) => (t.surveyed && t.high) || !ctx.onFarPaving?.(t.x, t.z)), { cellAt, beside, groundAt, pause, chance: rng(1987), shut: (x, z) => FELLED.has(`${x},${z}`) || atFront(x, z) || onTrack?.(x, z) || ctx.farPlayAt?.(x, z) || ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building') });
   await sowTrees(ctx, data, cellAt, out, beside, groundAt, kept, gapsBetween(singles), pause);
   const lot = rng(1864);
   for (const [x, z, tall, evergreen] of places.flatMap(({ trees }) => trees)) ctx.edgeTrees.push([x, z, tall * 0.7, tall, evergreen, lot(), lot() * 6.28, groundAt(x, z)]);
@@ -192,7 +193,7 @@ async function build(ctx, { add, pause: rest }) {
   const terrain = await terrainReady(ctx);
   const ground = new THREE.Mesh(await ringGeometry(THREE, ring, inner, river, pause), terrain.children[0].material);
   ground.userData.noTile = true;
-  ground.receiveShadow = false;
+  ground.receiveShadow = true;
   ground.renderOrder = terrain.renderOrder;
   group.add(ground);
   if (ctx.water) {
@@ -210,7 +211,7 @@ async function build(ctx, { add, pause: rest }) {
     mesh.name = `outskirts-${geometry.name}`;
     mesh.matrixAutoUpdate = false;
     mesh.userData.noTile = true;
-    mesh.receiveShadow = false;
+    mesh.receiveShadow = true;
     group.add(mesh);
     if (geometry.userData.seen < Infinity) nearOnly.push(mesh);
   }
@@ -586,7 +587,8 @@ function stepAside(t, hedges) {
   for (let turn = 0; turn < 3; turn++) {
     const row = inHedge(hedges, t.x, t.z);
     if (!row) return true;
-    const [ax, az, bx, bz, far] = row, l = Math.hypot(bx - ax, bz - az), nx = (bz - az) / l, nz = (ax - bx) / l, off = (t.x - ax) * nx + (t.z - az) * nz, by = (off < 0 ? -far : far) * 1.01 - off;
+    const [ax, az, bx, bz, far] = row, l = Math.hypot(bx - ax, bz - az), out = Math.atan2(t.z - az, t.x - ax); // out: straight away from a round bush, which has no length
+    const [nx, nz] = l ? [(bz - az) / l, (ax - bx) / l] : [Math.cos(out), Math.sin(out)], off = (t.x - ax) * nx + (t.z - az) * nz, by = (off < 0 ? -far : far) * 1.01 - off;
     t.x += nx * by;
     t.z += nz * by;
   }
