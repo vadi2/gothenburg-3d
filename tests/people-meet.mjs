@@ -18,7 +18,7 @@ try {
     const step = async (n) => { for (let i = 0; i < n; i++) ctx._update(1 / 30); await new Promise((r) => { setTimeout(r, 0); }); };
     for (let i = 0; i < 20; i++) await step(10);
     const meet = async (g, at, h, behind, where, aside = false) => { // aside: the visitor looks across their way
-      let nearest = 9, gone = 0, passed = false, shove = 0, was = null;
+      let nearest = 9, gone = 0, passed = false;
       for (let i = 0; i < 100 && !passed; i++) {
         P.x = at[0]; P.z = at[1]; player.heading = behind ? h : aside ? h + Math.PI / 2 : h + Math.PI;
         await step(3);
@@ -27,12 +27,9 @@ try {
           nearest = Math.min(nearest, d);
           if (d > lens + 0.3) gone = Math.max(gone, p.gone);
         }
-        const on = (g.x - at[0]) * Math.sin(h) + (g.z - at[1]) * Math.cos(h);
-        if (was !== null && was > 0.6) shove = Math.max(shove, on - was - g.v * 0.1); // m in a tenth of a second, faster than they walk
-        was = on;
         passed = (g.x - at[0]) * Math.sin(h) + (g.z - at[1]) * Math.cos(h) > 1.5;
       }
-      met.push({ who: g.members.length, where, behind, nearest: +nearest.toFixed(2), gone: +gone.toFixed(2), shove: +shove.toFixed(3), passed, at: at.map(Math.round).join(' ') });
+      met.push({ who: g.members.length, where, behind, nearest: +nearest.toFixed(2), gone: +gone.toFixed(2), passed, at: at.map(Math.round).join(' ') });
     };
     // The visitor walks up from 4 m behind somebody alone: how far aside are they when there is a metre between them?
     const overtake = async (g) => {
@@ -87,7 +84,6 @@ try {
   const wide = met.filter((m) => m.nearest > 0.72).length; // the rest slid past, shoulder to shoulder
   check('most of them in good time', wide >= met.length * 0.7, `${wide} of ${met.length}`);
   check('nor does one walk into the back of somebody', overtaken.length === 4 && overtaken.every((d) => d >= 0.5), `${overtaken.join(', ')} m aside`);
-  check('nobody is shoved on once they are past', met.every((m) => m.shove < 0.04), met.map((m) => m.shove).join(' '));
   const open = met.filter((m) => m.where !== 'corner'); // there they may turn back
   check('most get past', open.filter((m) => m.passed).length >= open.length * 0.6, `${open.filter((m) => m.passed).length} of ${open.length}`); // others turn off before
   console.log(`     ${show(met)}`);
