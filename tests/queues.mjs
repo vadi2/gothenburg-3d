@@ -2,7 +2,7 @@
 // minutes of game time at each place and measures how long anybody stands, and counts who drives through whom. And nobody tips over
 // where streets lie above, below or beside each other: every wheel keeps to its own street. Draws nothing.
 // Build first (npm run build). Usage: node tests/queues.mjs [outDir]
-// run-all: 75 s
+// run-all: 105 s
 import { cityPage } from './lib/city-page.mjs';
 
 const PLACES = [['Redbergsplatsen', 1548, -808], ['Partihandelsgatan', 1368, -1256], ['Södra Allégatan', -380, 880]]; // the last: a cycle path pushes its two lanes onto one line
