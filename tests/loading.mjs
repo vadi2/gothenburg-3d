@@ -193,7 +193,7 @@ if (part !== 1) {
           game = g;
           const { errors } = g, push = errors.push;
           window.__told = []; // when
-          errors.push = (e) => { window.__told.push(performance.now()); return push.call(errors, e); };
+          errors.push = (e) => { if (window.__told.push(performance.now()) === 1) fetch('/data/meta.json'); return push.call(errors, e); }; // something else moves just then, as may happen on a slow machine
           for (const n of ['one', 'two']) g.ctx.background(n, new Promise(() => {}));
           g.ctx.background('slow', new Promise((r) => { setTimeout(r, 3000); }).then(() => { window.__slow = true; }));
         } });

@@ -24,7 +24,7 @@ const STEP = 0.1;        // s of the game per round: what looks around "twice a 
 function createLoading() {
   const downloads = new Map(), pending = new Map(), watched = [], told = new Set();
   const state = { work: 0, doing: '', active: true, stopped: false }; // stopped: for good, whoever takes a breath never comes back
-  let moved = performance.now(), turn = moved, worked = 0, ids = 0, heard = 0, end = 0, excused = 0;
+  let moved = performance.now(), turn = moved, worked = 0, ids = 0, heard = 0, end = 0, excused = 0, lost = NaN;
   const stir = () => { moved = performance.now(); excused = 0; };
   /** The time now. A long wait for this turn, which was due soon after `from`, is not counted as stillness. */
   const turned = (from) => {
@@ -84,13 +84,15 @@ function createLoading() {
   }
   const waiting = () => [...new Set([...downloads.values(), ...[...pending.values()].map((p) => p.name), ...watched.filter((w) => !w.lost && w.busy()).map((w) => w.name)])];
 
-  /** Resolves with the promise's value, or rejects when nothing at all has moved for STILL, neither this nor anything else, since `since` or later. */
+  /** Resolves with the promise's value, or rejects when nothing at all has moved for STILL, neither this nor anything else, since `since` or later.
+   *  What is waited for one after the other since the same moment has been as still by then, so it is given up with the first, whatever moves in between. */
   function limited(name, promise, since = performance.now()) {
     return new Promise((resolve, reject) => {
       let last = performance.now();
       const timer = setInterval(() => {
         last = turned(last + 1000); // when it was due
-        if (last - Math.max(moved, since) < STILL) return;
+        if (since !== lost && last - Math.max(moved, since) < STILL) return;
+        lost = since;
         clearInterval(timer);
         for (const [id, p] of pending) if (p.promise === promise) pending.delete(id); // settle() need not wait for it again
         reject(new Error(`${name}: still not there, going on without it`));
