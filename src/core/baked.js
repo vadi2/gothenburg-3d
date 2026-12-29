@@ -1,6 +1,7 @@
 // Some of what the city needs takes a minute to work out and is the same for every visitor: where hedges, beds and gravestones stand. scripts/bake.mjs works it out once,
 // when the site is published: it opens the finished game, keeps what the generators below return, and names the files in index.html, <meta name="baked">.
 // The visitor's browser then only reads it. Without the files (a build at home, the tests, ?only=) everything is worked out here as before.
+import { pack, rounded, unpack } from './columns.js';
 import { waiting } from './spare-time.js';
 
 const known = typeof document === 'undefined' || new URLSearchParams(location.search).has('only') ? '' : document.querySelector('meta[name="baked"]')?.content ?? '';
@@ -15,7 +16,7 @@ export function fetchBaked(quality) {
   }
 }
 
-/** For a generator: result = yield* baked(ctx, name, () => work(ctx)). The result must be plain data: what JSON can hold. Whatever else the work does to the city has to be done from the result: `fresh` tells whether it was worked out here. */
+/** For a generator: result = yield* baked(ctx, name, () => work(ctx)). The result must be plain data (columns.js). Whatever else the work does to the city has to be done from the result: `fresh` tells whether it was worked out here. */
 export function* baked(ctx, name, work) {
   const file = `${name}-${ctx.quality}`;
   if (files.has(file)) {
@@ -23,10 +24,10 @@ export function* baked(ctx, name, work) {
     files.get(file).then((d) => { data = d; }, (err) => { lost = err; });
     files.delete(file);
     while (!data && !lost) { waiting(); yield; }
-    if (data) return { result: data, fresh: false };
+    if (data) return { result: yield* unpack(data), fresh: false };
     console.warn(`[baked] working out ${file} here:`, lost.message);
   }
-  const result = yield* work();
-  globalThis.__bake?.(file, result);
+  const result = yield* rounded(yield* work());
+  globalThis.__bake?.(file, JSON.stringify(pack(result)));
   return { result, fresh: true };
 }

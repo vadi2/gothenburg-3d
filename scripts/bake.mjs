@@ -18,24 +18,17 @@ const browser = await pw.chromium.launch();
 
 /** Opens the game and waits until the city is there. Returns what was worked out in it, as text, and what one can count. */
 async function city(quality) {
-  const page = await browser.newPage({ viewport: { width: 640, height: 400 } }), t = Date.now();
-  await page.addInitScript(() => {
-    const kept = window.__kept = {};
-    const check = (v, at) => {
-      if (v === undefined || v === null || typeof v === 'boolean' || typeof v === 'string') return;
-      if (typeof v === 'number' ? Number.isFinite(v) : Array.isArray(v) || Object.getPrototypeOf(v) === Object.prototype) { if (typeof v === 'object') for (const k in v) check(v[k], `${at}.${k}`); return; }
-      throw new Error(`${at} is no plain data: ${v?.constructor?.name ?? typeof v} ${v}`);
-    };
-    window.__bake = (file, result) => { check(result, file); kept[file] = JSON.stringify(result); };
-  });
+  const page = await browser.newPage({ viewport: { width: 640, height: 400 } }), t = Date.now(), faults = [];
+  page.on('pageerror', (err) => faults.push(err.message)); // of a feature that broke while the city was built
+  await page.addInitScript(() => { const kept = window.__kept = {}; window.__bake = (file, text) => { kept[file] = text; }; });
   await page.goto(`${url}?t=14&quality=${quality}`, { waitUntil: 'commit' });
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 900_000, polling: 500 });
   const found = await page.evaluate(() => {
-    const { ctx, errors } = window.__game, { yards, gardens, yardRocks } = ctx.stats;
-    return { kept: window.__kept, errors, counts: JSON.stringify({ yards, gardens, yardRocks, edges: ctx.plotEdges.length, planters: ctx.planters.length }) };
+    const { ctx, errors } = window.__game, { yards, gardens, yardRocks, graves } = ctx.stats;
+    return { kept: window.__kept, errors, counts: JSON.stringify({ yards, gardens, yardRocks, graves }) };
   });
   await page.close();
-  if (found.errors.length) throw new Error(`the game reports: ${found.errors.join('; ')}`);
+  if (faults.push(...found.errors)) throw new Error(`the game reports: ${faults.join('; ')}`);
   console.log(`${quality}: ready after ${((Date.now() - t) / 1000).toFixed(0)} s, ${Object.keys(found.kept).length} worked out in the browser`);
   return found;
 }
