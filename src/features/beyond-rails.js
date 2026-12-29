@@ -56,7 +56,7 @@ export default {
 /** Is the track paved at q: does it lie in a yard or a street, between asphalt on both sides? */
 function inAsphalt(ctx, q, across) {
   if ([-1, 1].every((side) => ASIDE.some((u) => { const at = across(q, side * u); return ctx.onFarYard?.(...at) || ctx.onFarPaving?.(...at); }))) return true;
-  const street = ctx.nearestRoad(q.x, q.z, 9);
+  const street = ctx.nearestRoad(q.x, q.z, 9, (s) => !s.bridge); // not what crosses above
   return !!street && street.dist < street.seg.width / 2 + 1;
 }
 
@@ -265,7 +265,7 @@ function bridgeEnds(bridges) {
 /** Gives every section its height: that of the ground, evened out along the track but not at its ends; a bridge goes straight from one bank to the other.
  *  Where a bridge ends in the air at the edge of the map (`ends`), the track goes down gently from that height until it meets the ground. */
 export function level(line, H, ends, even = EVEN.standard_gauge) {
-  const ground = line.map((q) => H(q.x, q.z));
+  const bare = line.map((q) => H(q.x, q.z)), ground = bare.slice(); // the land, and the bed on it
   for (const way of [1, -1]) {
     const start = way > 0 ? 0 : line.length - 1, y = ends?.(line[start].x, line[start].z) - DECK;
     const height = (i) => y - Math.abs(line[i].d - line[start].d) * FALL;
@@ -276,12 +276,12 @@ export function level(line, H, ends, even = EVEN.standard_gauge) {
     while (line[j]?.deck) j++;
     // From the top of one bank to that of the other: the map has a bridge begin where the slope of the bank does, or a little below.
     const top = (at, way) => { let best = at; for (let k = at; line[k] && !line[k].deck && Math.abs(line[k].d - line[at].d) <= BANKS; k += way) if (ground[k] > ground[best] + 0.05) best = k; return best; };
-    const a = i ? top(i - 1, -1) : 0, b = j < line.length ? top(j, 1) : line.length - 1, long = line[b].d - line[a].d || 1, lowest = Math.min(...ground.slice(i, j));
+    const a = i ? top(i - 1, -1) : 0, b = j < line.length ? top(j, 1) : line.length - 1, long = line[b].d - line[a].d || 1, lowest = Math.min(...bare.slice(i, j));
     const rise = line[i].d === line[0].d || j === line.length ? 0 : Math.max(0, Math.min(ARCH * long, lowest + HEADROOM - (ground[a] + ground[b]) / 2)); // so much higher in the middle, for what goes below
     if (rise + (ground[a] + ground[b]) / 2 - lowest > CLEARS) for (let k = a + 1; k < b; k++) {
       const t = (line[k].d - line[a].d) / long;
       const y = ground[a] + (ground[b] - ground[a]) * t + 4 * rise * t * (1 - t);
-      if (y - ground[k] > CLEARS) line[k].deck = true; // so high above the slope of its bank it is a bridge there too
+      if (y - bare[k] > CLEARS) line[k].deck = true; // so high above the slope of its bank it is a bridge there too
       ground[k] = y;
       line[k].bank = true;
     } else for (let k = i; k < j; k++) line[k].deck = false; // a crossing

@@ -3,8 +3,8 @@
 // The rail/tram segments are digitised in the direction of travel (right-hand running), so they
 // form a directed graph. Each tram follows its line there and back (trams/lines.js), with the number and
 // the destination of that way on its signs. Trams stop at the real stops, slow down in curves, keep their
-// distance, give way at junctions and brake (ringing) for the bike. They run on beyond the map as far
-// as there are rails (beyond-rails.js), leave there and come back on the opposite track.
+// distance, give way at junctions and brake (ringing) for the bike. They run on beyond the map for
+// REACH m (its rails: beyond-rails.js), leave there and come back on the opposite track.
 //
 // For other features:
 //   ctx.trams.list            [{ x, z, y, speed, state: 'run' | 'dwell' | 'away', cars, line, way }]
