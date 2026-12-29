@@ -81,7 +81,7 @@ export default {
       });
       return { mesh, boats, see };
     });
-    // The motor boats between the booms of Sannegårdshamnen (../bridges/pontoons.js), bow to the pontoon, and those by Feskekörka.
+    // The motor boats between the booms of Sannegårdshamnen (../bridges/pontoons.js), bow to the pontoon, those by Feskekörka and two between the houseboats on Ringön.
     const berths = [...(ctx.bridges?.berths ?? []), ...CANAL_BOATS, ...BY_HOUSEBOATS];
     [coveredBoat, windscreenBoat, cabinBoat].forEach((build, k) => {
       const here = berths.filter((b) => b.kind === k);

@@ -1,26 +1,49 @@
-// The houseboats and jetties in the basin on Ringön lie in the water, not in one another, each at a jetty, and no boat is moored on top of them.
-// No browser or build needed: node tests/ringon-houseboats.mjs
+// The houseboats and jetties in the basin on Ringön, as they are drawn: in the water, not in one another, each house at a jetty; and of the moored
+// boats just those in their way are gone. No browser or build needed: node tests/ringon-houseboats.mjs
 import { readFileSync } from 'node:fs';
-import { byHouseboats, outlines } from '../src/landmarks/ringon-houseboats.js';
+import { BERTHS, HOUSEBOATS, byHouseboats } from '../src/landmarks/ringon-houseboats.js';
 import { distSqToSegment, pointInRing } from '../src/core/geo.js';
 import { openCity, readLayer } from './lib/sense.mjs';
 
-const HOUSES = 13;
+/** Draws nothing, but keeps for each piece (all since one `at`) the rectangle round its points, in its own frame. */
+const pieces = [];
+const add = (...points) => { const p = pieces.at(-1); for (const [u, v] of points) { p.u.push(u); p.v.push(v); } };
+HOUSEBOATS.build({
+  at: (e, n, turn) => pieces.push({ e, n, turn, u: [], v: [] }),
+  box: (u0, u1, v0, v1) => add([u0, v0], [u1, v1]),
+  prism: (ring) => add(...ring), railing: (ring) => add(...ring), windows: (ring) => add(...ring), poly: (ring) => add(...ring),
+  quad: (a, b, c, d) => add(a, b, c, d), beam: (a, b) => add(a, b), finish() {},
+});
+const turned = ({ e, n, turn }, u, v) => [e + u * Math.cos(turn) - v * Math.sin(turn), n + u * Math.sin(turn) + v * Math.cos(turn)];
+const rectangle = (at, u0, u1, v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => turned(at, u, v));
+const rings = pieces.map((p) => rectangle(p, Math.min(...p.u), Math.max(...p.u), Math.min(...p.v), Math.max(...p.v)));
+const HOUSES = 13, jetties = rings.slice(0, -HOUSES), houses = rings.slice(-HOUSES);
+
 const { wetAt } = openCity({ buildings: [], segments: [], water: readLayer('water').water });
-const rings = outlines(), houses = rings.slice(0, HOUSES), jetties = rings.slice(HOUSES);
-const flat = (ring) => ring.flat();
 /** Points every quarter of a metre round a ring. */
 const along = (ring) => ring.flatMap(([x, y], i) => { const [a, b] = ring[(i + 1) % ring.length], k = Math.ceil(Math.hypot(a - x, b - y) * 4); return Array.from({ length: k }, (_, j) => [x + ((a - x) * j) / k, y + ((b - y) * j) / k]); });
-const away = ([e, n], ring) => (pointInRing(e, n, flat(ring)) ? 0 : Math.sqrt(Math.min(...ring.map(([x, y], i) => distSqToSegment(e, n, x, y, ...ring[(i + 1) % ring.length])))));
+const away = ([e, n], ring) => (pointInRing(e, n, ring.flat()) ? 0 : Math.sqrt(Math.min(...ring.map(([x, y], i) => distSqToSegment(e, n, x, y, ...ring[(i + 1) % ring.length])))));
 const gap = (a, b) => Math.min(...along(a).map((p) => away(p, b)), ...along(b).map((p) => away(p, a)));
+/** How deep one lies in the other, m. */
+const depth = (a, b) => Math.max(0, ...[[a, b], [b, a]].flatMap(([p, q]) => along(p).filter(([e, n]) => pointInRing(e, n, q.flat())).map(([e, n]) => Math.sqrt(Math.min(...q.map(([x, y], i) => distSqToSegment(e, n, x, y, ...q[(i + 1) % 4])))))));
+const pairs = (list) => list.flatMap((a, i) => list.slice(i + 1).map((b, j) => [i + 1, i + 2 + j, a, b]));
 
 let failed = 0;
 const check = (name, bad, all) => { console.log(`${bad.length ? 'FAIL' : 'ok  '} ${name} (${bad.length ? bad.join('; ') : all})`); if (bad.length) failed++; };
-const no = (i) => `house ${i + 1}`;
-check('Every house lies in the water', houses.flatMap((r, i) => { const dry = along(r).filter(([e, n]) => !wetAt(e, -n)).length; return dry ? [`${no(i)}: ${dry} places on land`] : []; }), `${houses.length} houses`);
-check('No house lies in another', houses.flatMap((a, i) => houses.slice(i + 1).flatMap((b, j) => (gap(a, b) < 0.3 ? [`${no(i)} and ${no(i + 1 + j)}: ${gap(a, b).toFixed(1)} m`] : []))), 'at least 0.3 m between them');
-check('Every house lies at a jetty, not in it', houses.flatMap((r, i) => { const d = Math.min(...jetties.map((j) => gap(r, j))); return d > 0 && d < 2 ? [] : [`${no(i)}: ${d.toFixed(1)} m`]; }), 'less than 2 m from it');
+const dry = (ring) => along(ring).filter(([e, n]) => !wetAt(e, -n)).length;
+check('Every house lies in the water', houses.flatMap((r, i) => (dry(r) ? [`house ${i + 1}: ${dry(r)} places on land`] : [])), `${houses.length} houses`);
+// A jetty may touch land with one end: its width and a metre of each side.
+check('The jetties lie in the water', jetties.flatMap((r, i) => (dry(r) > 20 ? [`jetty ${i + 1}: ${dry(r)} places on land`] : [])), `${jetties.length} jetties`);
+check('No house lies in another', pairs(houses).flatMap(([i, j, a, b]) => (gap(a, b) < 0.2 ? [`${i} and ${j}: ${gap(a, b).toFixed(1)} m`] : [])), 'at least 0.2 m between them');
+check('No jetty lies in another', pairs(jetties).flatMap(([i, j, a, b]) => (depth(a, b) > 0.05 ? [`${i} and ${j}: ${depth(a, b).toFixed(2)} m`] : [])), 'their decks have one height');
+check('Every house lies at a jetty, not in it', houses.flatMap((r, i) => { const d = Math.min(...jetties.map((j) => gap(r, j))); return d > 0 && d < 2 ? [] : [`house ${i + 1}: ${d.toFixed(1)} m`]; }), 'less than 2 m from it');
+
 const { moored } = JSON.parse(readFileSync('src/features/boats.data.json', 'utf8'));
-const boats = Array.from({ length: moored.length / 4 }, (_, i) => [moored[4 * i + 1] / 10, moored[4 * i + 2] / 10]).filter(([e, n]) => !byHouseboats(e, -n));
-check('No boat is moored on top of them', boats.filter((p) => rings.some((r) => away(p, r) < 4)).map(([e, n]) => `${e}, ${n}`), `${boats.length} boats elsewhere`);
+const boats = Array.from({ length: moored.length / 4 }, (_, i) => [moored[4 * i + 1] / 10, moored[4 * i + 2] / 10]), nearest = (p) => Math.min(...rings.map((r) => away(p, r)));
+const stay = boats.filter(([e, n]) => !byHouseboats(e, -n)), gone = boats.filter(([e, n]) => byHouseboats(e, -n));
+const names = (list) => list.map(([e, n]) => `${e}, ${n}`);
+check('No boat is moored on top of them', names(stay.filter((p) => nearest(p) < 4)), `${stay.length} boats elsewhere`);
+check('Only boats in their way are gone', names(gone.filter((p) => nearest(p) > 6)), `${gone.length} boats`);
+const hulls = BERTHS.map(({ x, z, heading }) => rectangle({ e: x, n: -z, turn: heading - Math.PI / 2 }, -3.1, 3.1, -1.15, 1.15)); // the hull in features/boats.js, bow along its z
+check('The two boats among them touch nothing', hulls.flatMap((h, i) => rings.flatMap((r, j) => (gap(h, r) < 0.1 ? [`boat ${i + 1} and piece ${j + 1}`] : []))), 'at least 0.1 m');
 process.exit(failed ? 1 : 0);

@@ -1,7 +1,7 @@
 // The houseboats of a small hotel in the basin at the quay park on Ringön (docs/reference/ringon-park.md, "The basin"): places, sizes and roofs from the city's aerial photo of 2025,
 // walls from photos of the houses. Three kinds: white steel frames round black walls with one coloured panel; low houses of boards with round windows; one of two floors in corrugated sheet.
 // Which walls belong to which of the low houses, and all heights, are guesses. The name stays away.
-// Frame of a house: u from the jetty out into the basin, v to the left, y up from the water.
+// Frame of a house: u from the jetty out into the basin (the sixth and seventh lie along theirs), v to the left, y up from the water.
 import { pointInRing } from '../core/geo.js';
 
 const deg = Math.PI / 180;
@@ -25,22 +25,15 @@ const HOUSES = [
   [562.5, 1507.6, -56, 11, 3.9, boards, SLATE],
   [566.9, 1510.8, -56, 11.3, 3.7, boards, LARCH],
 ];
-/** Floating jetties: from, to [east, north], and how wide, m. */
-const JETTIES = [[[537.3, 1563.7], [559.3, 1524], 2.4], [[559.3, 1534.6], [555.2, 1532.2], 1.6], [[524, 1525.7], [547.7, 1541.3], 2.2], [[568.7, 1521], [550.7, 1509.7], 2], [[550, 1509], [560.3, 1492], 2.5], [[515.7, 1547.8], [537.7, 1562.5], 2], [[513.4, 1546.7], [516.5, 1540.3], 1.3], [[582.1, 1495], [565.7, 1485.3], 2.6]];
+/** Floating jetties: from, to [east, north], and how wide, m. Side jetties end at the edge of the one they join: decks on top of each other would flicker. */
+const JETTIES = [[[535.9, 1562.9], [559.3, 1524], 2.4], [[559.3, 1534.6], [556, 1532.6], 1.6], [[524, 1525.7], [547.3, 1541], 2.2], [[568.7, 1521], [550.7, 1509.7], 2], [[550.45, 1508.25], [560.3, 1492], 2.5], [[515.7, 1547.8], [535.5, 1561.07], 2], [[513.4, 1546.7], [516.5, 1540.3], 1.3], [[582.1, 1495], [565.7, 1485.3], 2.6]];
 const DECK = 0.5; // m over the water
 
 /** The water they take up, world x, z: the boats that boats.data.json has there give way. */
 const BASIN = [500, -1530, 500, -1575, 545, -1575, 575, -1520, 586, -1496, 582, -1486, 545, -1490];
-export const byHouseboats = (x, z) => x > 499 && x < 586 && pointInRing(x, z, BASIN);
-/** And two that do lie there, for boats.js: a motor yacht at the jetty and a small boat between two houses. */
-export const BERTHS = [[553.6, 1515.2, 33, 2, 0.1], [522.6, 1546.3, 118, 1, 0.5]].map(([x, n, bow, kind, tone]) => ({ x, z: -n, kind, tone, heading: Math.atan2(Math.cos(bow * deg), -Math.sin(bow * deg)) }));
-
-/** What floats there, as rings of [east, north]: thirteen houses, then the jetties. */
-export const outlines = () => [
-  ...HOUSES.map(([e, n, turn, long, wide]) => block(e, n, turn * deg, -long / 2, long / 2, wide)),
-  ...JETTIES.map(([[e, n], [e1, n1], wide]) => block(e, n, Math.atan2(n1 - n, e1 - e), 0, Math.hypot(e1 - e, n1 - n), wide)),
-];
-const block = (e, n, turn, u0, u1, wide) => [[u0, -1], [u1, -1], [u1, 1], [u0, 1]].map(([u, v]) => [e + u * Math.cos(turn) - (v * wide * Math.sin(turn)) / 2, n + u * Math.sin(turn) + (v * wide * Math.cos(turn)) / 2]);
+export const byHouseboats = (x, z) => pointInRing(x, z, BASIN);
+/** And two that do lie there, for boats.js: a cabin boat at the jetty (a motor yacht there, twice as long) and a small one between two houses. */
+export const BERTHS = [[553.6, 1515.2, 33, 2, 0.1], [522.2, 1546.5, 123, 1, 0.5]].map(([x, n, bow, kind, tone]) => ({ x, z: -n, kind, tone, heading: Math.atan2(Math.cos(bow * deg), -Math.sin(bow * deg)) }));
 
 function jetty(s, [e0, n0], [e1, n1], wide) {
   const l = Math.hypot(e1 - e0, n1 - n0), h = wide / 2, n = Math.round(l / 0.3), d = l / n;
@@ -62,9 +55,10 @@ function panes(put, a, b, n, y0, y1) {
   put(a, b, y0, y1, DARK, 0);
   for (let i = 0; i < n; i++) put(a + i * w + 0.05, a + (i + 1) * w - 0.05, y0 + 0.07, y1 - 0.07, GLASS, 0.015);
 }
-function ladder(s, u, v, y0, y1, k) {
-  for (const o of [-0.22, 0.22]) s.beam([u - 0.5, v + o, y0], [u + 0.3, v + o, y1 + 0.5], 0.03, 0.03, k, 4);
-  for (let y = y0 + 0.3; y < y1; y += 0.3) { const x = u - 0.5 + (0.8 * (y - y0)) / (y1 + 0.5 - y0); s.beam([x, v - 0.22, y], [x, v + 0.22, y], 0.02, 0.02, k, 4); }
+/** Up from (u, v), leaning over by `lean` at its top, half a metre above the roof. */
+function ladder(s, u, v, y0, y1, k, lean) {
+  for (const o of [-0.22, 0.22]) s.beam([u, v + o, y0], [u + lean, v + o, y1 + 0.5], 0.03, 0.03, k, 4);
+  for (let y = y0 + 0.3; y < y1; y += 0.3) { const x = u + (lean * (y - y0)) / (y1 + 0.5 - y0); s.beam([x, v - 0.22, y], [x, v + 0.22, y], 0.02, 0.02, k, 4); }
 }
 const rect = (u0, u1, v) => [[u0, -v], [u1, -v], [u1, v], [u0, v]];
 
@@ -86,10 +80,10 @@ function framed(s, L, W, colour) {
   }
   panes((v0, v1, y0, y1, k, out) => endPatch(s, 1, to + 0.02 + out, v0, v1, y0, y1, k), -wall + 0.1, wall - 0.1, 3, 0.6, top - 0.35);
   panes((v0, v1, y0, y1, k, out) => endPatch(s, -1, -from - 0.03 + out, v0, v1, y0, y1, k), -0.2, wall - 0.3, 2, 0.6, 2.7);
-  ladder(s, a + 1.5, -h + 0.7, 0.56, top, DARK);
+  ladder(s, a + 1, -h + 0.7, 0.56, top, DARK, 0.8);
+  s.box(a + 1.25, a + 2, -h + 0.35, -h + 1.05, top - 0.32, top + 0.02, INK); // its hatch
   s.railing(rect(a + 0.2, a + 5.2, h - 0.25), top, 1, DARK, 1.7);
   for (const d of both) s.box(b - 1.75, b - 0.25, Math.min(d * 0.1, d * (h - 0.35)), Math.max(d * 0.1, d * (h - 0.35)), top + 0.02, top + 0.1, FRAME, CELL);
-  s.box(a - 0.35, a, -0.25, 0.25, 0.3, 1.1, DARK); // the outboard engine
 }
 
 /** A low house of boards: round windows, a glazed end with a small deck to the basin. */
@@ -109,7 +103,7 @@ function boards(s, L, W, colour, cover, c0, c1) {
   s.box(a + 0.15, b - 0.5, -h, h, top - 0.2, top, DARK, ROOF);
   if (cover) { const at = (t) => a + 0.2 + (L - 0.75) * t, [u, w, v, y] = [at(c0), at(c1), h - 0.05, top + 0.02]; s.quad([u, -v, y], [w, -v, y], [w, v, y], [u, v, y], cover); }
   s.railing(rect(a + 0.25, a + L * 0.34, h - 0.1), top, 0.95, RAIL, 1.5);
-  ladder(s, a + 0.45, -h + 0.5, 0.45, top, RAIL);
+  ladder(s, a + 0.08, -h + 0.5, 0.45, top, RAIL, 0);
   s.railing([[to + 0.1, -h + 0.08], [b - 0.08, -h + 0.08], [b - 0.08, h - 0.08], [to + 0.1, h - 0.08]], 0.45, 0.95, RAIL, 1.4, true);
 }
 function round(s, side, at, u, y, r) {
