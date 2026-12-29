@@ -1,7 +1,8 @@
 // The restaurant boat below Kungsportsbron: it lies where the map has it, clear of the quay, the bridge, the sightseeing boats and all
-// that is moored there, and the shed stands beside the street. No browser or build needed: node tests/moat-boat.mjs
+// that is moored there, and the shed stands beside the street. The ships of the museum at Packhuskajen lie clear of each other. No browser or build needed: node tests/moat-boat.mjs
 import { readFileSync } from 'node:fs';
 import { SHED, atTourBoats, outline, tourCorners, world } from '../src/landmarks/moat-boat.js';
+import { clearShips } from '../src/landmarks/afloat.js';
 import { isShip } from '../src/landmarks/ships.js';
 import { distSqToSegment, pointInRing } from '../src/core/geo.js';
 import { readLayer } from './lib/sense.mjs';
@@ -33,4 +34,13 @@ check('Open boats lie beside each other and the jetty', !over.length && jetty > 
 const { segments } = readLayer('roads'), shed = along([[SHED.u0, SHED.v0], [SHED.u1, SHED.v0], [SHED.u1, SHED.v1], [SHED.u0, SHED.v1]].map((p) => world(...p)));
 const road = Math.min(...segments.filter((r) => r.t === 'road' && r.c !== 'footway').map((r) => Math.min(...shed.map(([e, n]) => toLine(e, n, r.p)))));
 check('The shed stands beside the street', road > 3.5, `${road.toFixed(1)} m from the middle of it`);
+// The ship museum: the patrol boat lies elsewhere than on the map, Kalmarsund has left.
+const pairs = (r) => r.reduce((a, v, i) => (i % 2 ? a : [...a, [v / 10, r[i + 1] / 10]]), []);
+const fleet = clearShips({ buildings: readLayer('buildings').buildings, water: readLayer('water').water, segments: [] }).filter((b) => Math.hypot(b.r[0][0] + 4000, b.r[0][1] - 2300) < 1200).map((b) => ({ n: b.n, ring: along(pairs(b.r[0])) }));
+const hugin = fleet.find((b) => b.n === 'HMS Hugin')?.ring ?? [], beside = fleet.filter((b) => b.n !== 'HMS Hugin').map((b) => [b.n, gap(hugin, b.ring)]).sort((a, b) => a[1] - b[1]);
+const clash = fleet.flatMap((a) => fleet.filter((b) => a !== b && a.ring.some(([e, n]) => pointInRing(e, n, b.ring.flat()))).map((b) => `${a.n} in ${b.n}`));
+check('The patrol boat lies beside the monitor', beside[0][0] === 'Sölve' && beside[0][1] < 1.5 && !fleet.some((b) => b.n === 'Kalmarsund'), beside.slice(0, 2).map(([n, d]) => `${n} ${d.toFixed(1)} m`).join(', '));
+check('No museum ship lies in another', fleet.length > 8 && !clash.length, clash.join(', ') || `${fleet.length} vessels`);
+const afloat = Array.from({ length: moored.length / 4 }, (_, i) => [moored[4 * i + 1] / 10, moored[4 * i + 2] / 10]);
+check('It lies in open water', hugin.every(wet) && gap(afloat, hugin) > 5 && least(hugin) > 4, `nearest moored boat ${gap(afloat, hugin).toFixed(1)} m, course ${least(hugin).toFixed(1)} m`);
 process.exit(failed ? 1 : 0);

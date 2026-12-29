@@ -6,8 +6,12 @@ import { isShip } from './ships.js';
 /** Moored ships that landmarks-river.js models by itself: middle in metres, east and north. */
 export const VIKING = { e: -86.5, n: 616 }, EIRA = { e: -612.2, n: -202.6 };
 
-/** Ships that the map still has but that have left: the hotel ship Astoria was towed from Gullbergskajen to Sundsvall in September 2017. */
-const LEFT = new Set(['Astoria']);
+/** Ships that the map still has but that have left: the hotel ship Astoria was towed from Gullbergskajen to Sundsvall in September 2017.
+ *  Kalmarsund is on none of the aerial photos of 2021, 2023 and 2025. */
+const LEFT = new Set(['Astoria', 'Kalmarsund']);
+
+/** Ships that lie elsewhere than the map has them, with their outline there, off the aerial photos of 2023 and 2025: the patrol boat is outside the monitor Sölve. */
+const MOVED = { 'HMS Hugin': [-4268, 2015, -4290, 1997, -4341, 1949, -4425, 1836, -4483, 1729, -4455, 1702, -4389, 1788, -4318, 1890, -4279, 1953] };
 
 /** Middles (decimetres, east and north) of all that floats: islands of the map there are no land. */
 export function moorings(buildings) {
@@ -29,22 +33,21 @@ const modelled = ({ p, br }) => !!br && MODELLED.some(([x, y, r]) => { for (let 
 
 /** Takes ships and houseboats, the islands they lie on and the ways on board out of the layers. Returns the vessels, last one first. */
 export function clearShips({ buildings, water, segments }) {
-  const ships = [], at = moorings(buildings);
+  const ships = [], left = [], at = moorings(buildings);
   for (let i = buildings.length - 1; i >= 0; i--) {
     const b = buildings[i];
-    if (LEFT.has(b.n)) buildings.splice(i, 1);
-    if (LEFT.has(b.n) || !isShip(b)) continue;
+    if (!LEFT.has(b.n) && !isShip(b)) continue;
     buildings.splice(i, 1);
-    ships.push(b);
+    (LEFT.has(b.n) ? left : ships).push(b);
   }
   for (const w of water) if (w.r?.length > 1) w.r = w.r.filter((r, k) => !k || !at.some(([x, y]) => pointInRing(x, y, r)));
   // Footways and the destroyer's mine rails would become bridges through the hulls.
-  const decks = ships.map((s) => ({ r: s.r[0], b: ringBounds(s.r[0]) }));
+  const decks = [...ships, ...left].map((s) => ({ r: s.r[0], b: ringBounds(s.r[0]) }));
   const aboard = ({ p }) => decks.some(({ r, b }) => {
     if (p[0] < b.minx - 5 || p[0] > b.maxx + 5 || p[1] < b.minz - 5 || p[1] > b.maxz + 5) return false;
     for (let i = 2; i < p.length; i += 2) if (!pointInRing((p[i - 2] + p[i]) / 2, (p[i - 1] + p[i + 1]) / 2, r)) return false;
     return true;
   });
   for (let i = segments.length - 1; i >= 0; i--) if (aboard(segments[i]) || modelled(segments[i])) segments.splice(i, 1);
-  return ships;
+  return ships.map((b) => (MOVED[b.n] ? { ...b, r: [MOVED[b.n]] } : b));
 }

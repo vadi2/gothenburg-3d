@@ -1,5 +1,5 @@
 // The ships and floating decks of the museum at Packhuskajen, after the museum's own photo from straight above and some from the quay
-// (docs/reference/torget-library-kuggen.md). Places, lengths and headings are the map's; what stands where on a deck is read off the photo
+// (docs/reference/torget-library-kuggen.md). Places, lengths and headings are the map's (but for the patrol boat's: afloat.js); what stands where on a deck is read off the photo
 // from above, heights off the others: guesses to about a metre. Local frame as in ship-parts.js: u to the bow, v to port, y up from the water.
 import { DROP } from '../core/low-water.js';
 import { DECK, DECK_A, DECK_B, GANGWAYS, HALF } from '../bridges/museum-decks.js';
@@ -107,19 +107,6 @@ export function patrolBoat(m) {
   for (const d of [-1, 1]) lettering(m, 'P151', L * 0.52, d, 1.05, 0.95, '#cdb98f');
   rails(m, -L * 0.97, L * 0.95, EARTH); ensign(s, -L + 0.4, rail(-L));
 }
-/** Kalmarsund, minelayer: the same paint, high square houses aft of the middle, a crane on the quarterdeck. */
-export const TENDER = { deck: 2.2, bow: 1.7, stern: 0.2, hull: OLIVE, boot: BLACK, floor: '#4f5c5c', transom: 0.75, bulwark: 0.6, coat: camouflage(11) };
-export function navalTender(m) {
-  const { s, L, B, deck, rail } = m, y = deck(0);
-  const a = house(m, -L * 0.42, L * 0.3, B * 0.66, y, 2.3, OLIVE, SOOT, { step: 3.6, nose: 0.9 }), b = house(m, -L * 0.3, L * 0.24, B * 0.58, a, 2.2, EARTH, SOOT, { step: 2.8, nose: 0.9 }), c = house(m, L * 0.0, L * 0.22, B * 0.62, b, 2, OLIVE, SOOT, { step: 0.95, sill: 0.42, nose: 0.9 });
-  s.box(-L * 0.34, -L * 0.28, -1, 1, a, b + 1.7, OLIVE, SOOT); const u = L * 0.02, t = c + 6;
-  for (const [p, v] of [[0.8, 0], [-0.8, -0.8], [-0.8, 0.8]]) s.beam([u + p, v, c - 0.1], [u, 0, t], 0.09, 0.07, SOOT, 5);
-  for (const [f, w] of [[0.4, 1.4], [0.62, 1.9], [0.85, 1.2]]) s.beam([u, -w, c + 6 * f], [u, w, c + 6 * f], 0.06, 0.06, SOOT, 4); s.beam([u, 0, t - 0.2], [u, 0, t + 2.2], 0.06, 0.03, SOOT, 5);
-  s.beam([-L * 0.55, 1, y], [-L * 0.55, 1, y + 2.4], 0.28, 0.24, EARTH, 8, true); s.beam([-L * 0.55, 1, y + 2.3], [-L * 0.72, 0.6, y + 3.6], 0.2, 0.15, EARTH, 6); s.beam([-L * 0.72, 0.6, y + 3.6], [-L * 0.8, 0.4, y + 1], 0.13, 0.1, EARTH, 6);
-  for (const d of [-1, 1]) lettering(m, '13', L * 0.68, d, 2, 1, '#d9dad6');
-  rails(m, -L * 0.96, -L * 0.45, EARTH, 2); ports(m, -L * 0.3, L * 0.5, 3, 1.35); ensign(s, -L + 0.6, rail(-L));
-}
-
 /** Nordkaparen, submarine: grey, a flat walk on top, a sail with periscopes and two white hatches for the visitors. */
 export function submarine({ s, L, B }) {
   const r = (t) => B * Math.sqrt(Math.max(0, 1 - Math.abs(t) ** (t > 0 ? 3.4 : 2.1))), top = (t) => 1.55 * Math.sqrt(Math.max(0, 1 - Math.abs(t) ** (t > 0 ? 6 : 3)));
@@ -245,9 +232,9 @@ export function museumDecks(s) {
   const a = Math.atan2(348, 214), cb = Math.cos(a), sb = Math.sin(a), at = (u, v) => [-406 + u * cb - v * sb, 224 + u * sb + v * cb]; for (const [u0, u1, v0, v1] of [[-0.9, 4.5, -2.6, -0.7], [12, 16.3, 1.3, 2.7], [-3, -1, 1, 2.6]]) solids.push([at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)]);
   s.at(0, 0, 0);
   for (const [p, q] of GANGWAYS) gangway(s, W(p), W(q), HALF);
-  // Not for bikes: to the ferry, the destroyer, the monitor, the submarine and the lightship.
+  // Not for bikes: to the ferry, the destroyer, the monitor, the submarine, the lightship, and over the monitor to the patrol boat.
   const land = LANDING + 0.03;
-  for (const [p, q, half] of [[[-383, 266.5, y], [-394.4, 264.6, land]], [[-398.1, 241.8, y], [-397.6, 257.6, land]], [[-398, 262.4, land], [-402.4, 265.6, 5]], [[-402.6, 235.4, y], [-415.8, 242.9, 3.1]], [[-419.4, 209.2, y], [-433.4, 215.6, 3.15]], [[-416.6, 204.4, y], [-422.3, 196, 1.15]], [[-434, 214, 3.1], [-428.3, 211, 1.75], 0.5], [[-404.6, 223.6, y], [-402.6, 224.7, 2.7], 0.5]]) gangway(s, p, q, half ?? 0.65);
+  for (const [p, q, half] of [[[-383, 266.5, y], [-394.4, 264.6, land]], [[-398.1, 241.8, y], [-397.6, 257.6, land]], [[-398, 262.4, land], [-402.4, 265.6, 5]], [[-402.6, 235.4, y], [-415.8, 242.9, 3.1]], [[-419.4, 209.2, y], [-433.4, 215.6, 3.15]], [[-416.6, 204.4, y], [-422.3, 196, 1.15]], [[-434, 214, 3.1], [-428.3, 211, 1.75], 0.5], [[-404.6, 223.6, y], [-402.6, 224.7, 2.7], 0.5], [[-436.9, 175.6, 1.1], [-439.8, 177.6, 2.05], 0.45]]) gangway(s, p, q, half ?? 0.65);
   for (const v of [-0.95, 0.95]) { const d = [v * 0.517, v * 0.856]; gangway(s, [-371 + d[0], 245.4 + d[1], DROP + 0.04], [-376.6 + d[0], 249.4 + d[1], 1.4], 0.75, { side: BLUEBAND, floor: '#3e5f97', high: 0.9 }); }
   return solids.map(ccw);
 }
