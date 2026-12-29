@@ -203,7 +203,7 @@ export default {
       else if (g.decks.some(isFootbridge)) { footLegs(g, structure); continue; }
       supports(g, structure, g.high ? tall : columns, ground, segments, owned);
     }
-    landSupports(decks.filter((d) => d.land), structure, columns);
+    landSupports(decks.filter((d) => d.land), structure, columns, inWater);
     const rocks = new Soup(THREE), stones = [], bollards = [], granitePosts = [], tubePosts = [], chains = new Soup(THREE);
     planEdges(shore, segments); planMoat(shore, landuse);
     for (const e of shore.edges) {
@@ -1346,12 +1346,15 @@ function supports(g, structure, columns, ground, segments, owned) {
 }
 
 /** Columns with a crosshead under bridges on land, where plan.js found room for them: one under a path, a pair under a road. */
-function landSupports(decks, structure, columns) {
+function landSupports(decks, structure, columns, inWater) {
   for (const d of decks) {
     const wide = d.hw > 2.5, w = d.hw * 0.85;
     for (const { x, z, y, base, nx, nz, foot } of d.pts) {
       if (!foot) continue;
-      for (const f of feet(d)) columns.push(x + nx * d.hw * f, base - 0.8, z + nz * d.hw * f, y - base - 0.27); // up to the crosshead
+      for (const f of feet(d)) {
+        const cx = x + nx * d.hw * f, cz = z + nz * d.hw * f, low = (inWater(cx, cz) ? Math.min(base, lowWater(base)) : base) - 0.8; // the river lies lower than the ground of the map there
+        columns.push(cx, low, cz, y - low - 1.07); // up to the crosshead
+      }
       for (const e of [-w, w]) structure.beam([x, y - 0.75, z], [x + nx * e, y - 0.62, z + nz * e], wide ? 0.5 : 0.32, wide ? 0.35 : 0.18, 'concrete');
     }
   }
