@@ -12,10 +12,11 @@ The houses are made by `pipeline/western_villas.py` from `pipeline/far/hokalla.j
 - **The hotel** (-1320, -4060): a square house of 16 m, a low one of dark sheet in the north, lawn on the roofs between them, a pool in the yard; a house with stonecrop on its roof across the road (-1218, -4118). The golf course's own house (-1267, -4300) has solar cells on all parts but one and a round southern end.
 - **The bus depot** (-1500 to -1265, -3840 to -3590) and three more yards for buses south and east of it: 137 buses, each where it stood.
 - **The yard for stone** (-1210, -3640): stacks in rows across it, bays for sand and gravel in its south-eastern corner. The ground is grey and reddish gravel; more rows in `src/yards/far/hokalla-and-backa-grounds.js`. Drawn as pallets of paving stones and as heaps; white bags stand among them in the photo.
-- **The football ground** (-1040, -3650): two artificial pitches with white lines, one of grass north of them, and the long flat club house with solar cells.
+- **The football ground** (-1040, -3650): two pitches of dark green artificial turf with white lines, one of grass north of them, and the long flat club house with solar cells.
 - **The villas** west of the main road and on the hill (-1920, -3530): roofs read one by one.
 
 - **Ground that the map calls works** is lawn in the photo for the most part along the main road: `pipeline/outer_lawns.py` makes 1002 of 14,790 squares of 8 m grass or meadow, x -2000 to 1000, z -5144 to -2544.
+- **The six houses at the wood** (-1645, -3590): three pairs with paved terraces behind and in front, low walls round the middle pair and along the drive, rough stone under the garden across it: `src/yards/far/hokalla-six-houses.js`. In the photo each terrace is level; the game's ground is one even slope there, so they lie on it.
 - **The gravel plot** (-1598, -4490): red and grey fields, a way in from the main road. **The hall** (-1698, -4462): dark roof, gravel yard with a long shed south of it. **The two big halls** (-1573, -4117), (-1546, -3987): dark grey felt.
 
 ## Guesses

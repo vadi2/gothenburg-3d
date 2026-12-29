@@ -53,7 +53,7 @@ export const LOOKS = {
   brunneShop: { style: INDUSTRY, ...flat('#d3d2cb', '#6e7f86', { blind: 1, cap: '#59656b', board: 0.5, shop: { to: [WEST], h: 2.9, canopy: '#59656b', portal: null } }) },
   brunneDeck: { style: MODERN, ...flat('#b4b5b0', '#6f7072', { blind: 1, cap: '#c4c6c2' }) }, // cars stand on it: DECKS in yards/far/brunnehagen.js
   brunneSedum: { style: WOOD, ...flat('#8d7a66', '#665f48', { plain: 1, cap: '#777b78', board: 0.25 }) },
-  brunnePale: { style: WOOD, walls: ['#e3e0d6', '#d5c79c', '#c9d0cc'], plain: 1, roof: 'gabled', pitch: 0.2, sheet: '#8ea6ae', stack: 0 },
+  brunnePale: { style: WOOD, walls: ['#e3e0d6', '#d5c79c', '#c9d0cc'], plain: 1, roof: 'gabled', pitch: 0.2, sheet: '#646f77', stack: 0 },
   brunneRowA: { style: WOOD, walls: ['#b9b3a4'], plain: 1, roof: 'gabled', pitch: 0.09, sheet: '#6e7a80', stack: 0 },
   brunneRowB: { style: WOOD, walls: ['#a3563f'], plain: 1, roof: 'gabled', pitch: 0.09, sheet: '#6e7a80', stack: 0 },
   brunneLink: { style: WOOD, walls: ['#d9d2c0', '#b98f5e', '#c9c4b6'], plain: 1, roof: 'gabled', pitch: 0.5, tiles: 1, felt: '#c0694a', stack: 0 }, // Gunnestorps bygata: each home a step behind the next
