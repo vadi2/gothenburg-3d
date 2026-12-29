@@ -5,7 +5,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { capitals } from '../landmarks/stroke-letters.js';
 
 const X = -1395.8, Z = 890.3, HW = 3.4, HD = 3.8, EAVES = 2.75, OUT = 0.55, RISE = 1.75, TOP = 0.75; // half its width and depth; TOP: half the lantern
-const GREEN = paint('#869a68', 'battens'), RED = '#7f302c', DARK_RED = '#662420', FOOT = '#4d4c49', PALE = '#d9d7ce', DOOR = '#a9b98a', GLASS = paint('#39444a', 'paneLit'), WHITE = '#eceae2';
+const GREEN = paint('#869a68', 'battens'), RED = '#703a36', DARK_RED = '#5a2a27', FOOT = '#4d4c49', PALE = '#d9d7ce', DOOR = '#a9b98a', GLASS = paint('#39444a', 'paneLit'), WHITE = '#eceae2';
 
 /** A flat piece that faces N, whichever way round its corners are given. */
 const face = (p) => (hex, a, b, c, d, N) => {
