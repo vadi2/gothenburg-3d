@@ -307,37 +307,20 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-2243, 3027) 34 x 34 m: in the game the courtyard of the green-roofed houses is lawn with two rows of bushes; in the photo a square of grey gravel with a bright blue flower-shaped pool, and hedges round it.
 - (-2128, 3115) 55 x 15 m: in the game a plain pale metal roof with chimneys; in the photo a white roof with six long fields of solar panels and projecting bays.
 
-## T41: Gamlestaden, Bagaregården, Lunden (30)
-- **(2290, -1950)** 110 x 130 m: in the game a dark roof with some 60 separate white boxes in a grid; in the photo a light blue-grey continuous sawtooth roof, plain and flat in the north-east.
+## T41: Gamlestaden, Bagaregården, Lunden (13)
 - **(2290, -2235)** 60 x 40 m: in the game lawn with trees; in the photo a pale paved quay square down to the water.
-- **(2303, -2392)** 25 x 45 m: in the game the office tower has an open triangular court with lawn at the bottom and a pale yellow roof; in the photo a blue glass roof covers the court, round it a brown roof with solar panels.
 - **(2466, -2357)** 6 x 5 m: in the game a triangular hole in the carriageway of the overpass, grass shows through; in the photo closed asphalt.
-- **(2861, -1635)** 55 x 22 m: in the game a parking deck is drawn as a hall with a pale roof, no cars; in the photo an open deck with painted bays and cars.
-- **(2184, -796)** 42 x 26 m: in the game the church has a black-grey roof and a black tower cap; in the photo the whole roof is bright green copper, with a round east end and small green towers.
-- **(2650, -90)** 100 x 45 m: in the game one orange tiled block up to 40 m deep; in the photo a slim orange house about 15 m deep, and in front of it to the south a separate low dark flat-roofed building of 50 x 14 m with a light-well between.
-- **(2880, -570)** 62 x 20 m: in the game a pale grey-green hall roof without cars; in the photo an open parking deck with painted bays and cars.
-- **(2885, -530)** 50 x 28 m: in the game a light grey flat roof with boxes; in the photo an open parking deck in three parts with cars and hedges.
-- (3090, -2490) 170 x 110 m: in the game flat grey with scattered boxes; in the photo two large sawtooth fields with skylights and a walkway between.
+- (2184, -796) 42 x 26 m: in the game the church's east end is straight; in the photo it is round, and small green towers stand on the roof.
 - (2127, -2193) 32 x 40 m: in the game lawn with two small sheds; in the photo a fenced gravel yard full of boats under blue covers and containers.
-- (2309, -2093) 28 x 26 m: in the game white; in the photo dark grey.
-- (2385, -1962) 60 x 38 m: in the game plain dark; in the photo five long glass skylights.
-- (2393, -2012) 45 x 38 m: in the game flat dark grey; in the photo a pale green hipped copper roof with a sunk middle.
 - (2445, -2399) 18 m long: in the game a black gap runs across the deck of the overpass, another one lies on the ramp at (2483,-2371); in the photo smooth asphalt.
 - (2813, -2355) 45 x 40 m: in the game paving; in the photo a garden with big trees and grass.
-- (2985, -2400) 65 x 90 m: in the game pale green-white; in the photo dark grey with long glass strips, only the east part is white.
 - (2215, -1750) 80 x 110 m: in the game the substation stands in a lawn with a zigzag edge; in the photo asphalt and gravel with transformers, switchgear and a fence.
-- (2305, -1500) 50 x 60 m: in the game the two eastern blocks are dark charcoal; in the photo pale blue-grey to white sheet metal, the same as the western one.
-- (2530, -1477) 52 x 13 m: in the game the row of five houses has white walls standing up through the roof and no visible ridge; in the photo one red tile roof with hipped ends and dormers.
-- (2685, -1650) 80 x 90 m: in the game the school has one pale blue flat roof; in the photo several dark grey parts with more than 600 m2 of solar panels.
 - (2152, -822) 14 m across: in the game lawn; in the photo a round paved place with a wall and a fountain in the middle, north-west of the church.
 - (2293, -1040) 110 x 90 m: in the game a kerb of small round trees and grass strips round the kiosk and between the lanes; in the photo the whole triangle is asphalt and paving.
 - (2445, -1141) 12 x 100 m: in the game no ditch; in the photo an open walled brook runs along the east side of the street.
-- (2780, -672) 60 x 14 m: in the game the long house has flat black and white annexes on its street side and is brown in one half; in the photo one house with a red tile roof and no annexes, only forecourt.
-- (2305, -190) 17 m across: in the game the water tower has a grey-black roof; in the photo a bright green copper roof with a lantern.
 - (2450, -190) between two houses: in the game lawn; in the photo a paved yard with driveway and annexes.
 - (2545, -20) 60 x 60 m: in the game lawn with cracked paving; in the photo an asphalt schoolyard, with a rock outcrop and a wooden stage at (2560,10).
 - (3095, -545) 60 x 70 m: in the game lawn with trees; in the photo a storage yard with timber, stones and pallets round the houses, dense shrubs to the east.
-- (3027, 57) 14 x 13 m: in the game a grey villa; in the photo no house, an open plot of asphalt and gravel, 28 x 24 m.
 
 ## T43: Rambergsstaden, Lindholmen (8)
 - **(-2595, -1087)** 68 x 20 m: in the game only the end of the hall and an empty yard; in the photo a separate long building with a brown sedum roof and grey plant room stands in front of it.

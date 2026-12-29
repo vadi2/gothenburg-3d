@@ -34,6 +34,7 @@ Shape and colour of every roof in the table were read by eye off Göteborgs Stad
 Orange tiles: Neptun, Tomten, Hästskosömfabriken, the two old houses at Apotekarnes. Red sheet: the mill along Tomtegatan, Remfabriken, the school, 1745,-461. Green sheet or
 copper: Drivhuset, 1620,208, the front of Gårda Fabriker, Tomten's corner at the river, 1521,810. White: 1559,265 and 1563,310. Stonecrop: 1609,310. Pale sheet sloping on all sides:
 the offices on Johan Willins gata. The program behind `pipeline/roofs.json` calls 1510,597 flat; it is an old hipped roof.
+What stands and lies on the roofs (glass, panels, parking decks, plant) is in [roofs-from-above.md](roofs-from-above.md).
 
 ## Towers
 - The spinning mill's stands on the east side of the house of 1910, at 1515,571, about 7.5 m square [aerial photo]: brick to a little over the eaves, then a curved skirt of red sheet, a lantern and a cap with a pole [study, p. 38]. The square house in the yard at 1557,605 is only a stair under a plain red pyramid; the tower stood there in the game until 26 December.
@@ -48,8 +49,7 @@ The homes at 1563,-287 to 1627,-378 and at 1582,-437 and 1598,-463 are white bec
 seen. The tram depot's walls are brown from the air; its roof is at about 6 m [map].
 
 ## Still missing
-- A sloping roof on 1745,-461: the program finds none that fits its outline, so it is flat. The green edge
-  of the roof at 1521,810.
+- The green edge of the roof at 1521,810.
 - The clock faces on Tomten's tower and the firm's name on Remfabriken's white gable.
 - The mill's ornaments: the brackets between the windows at the top of the house of 1910 and the narrow windows of its tower; the car park's lattice, glazed balconies on Vestagatan.
 - The house of 2,800 m2 at 1660,-275 in the base map is gone: the aerial photo of 2025 shows a cleared plot full of rubble. In the game it is bare ground.

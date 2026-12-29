@@ -212,6 +212,7 @@ const ROOFS = [
   // Pieces that pipeline/blocks/garda_from_above.py cut, without a colour of their own in the layer of roofs
   [1935.6, -420.5, { rc: '#8d9294' }], [2060.9, -2233.4, { rc: '#8a8b8c' }], [2653.2, -72.1, { rc: '#4f555a' }],
   [2610.4, -79.9, { shaped: 1, rc: '#c07a58' }], [2651.5, -92.1, { shaped: 1, rc: '#c07a58' }], [2692.4, -100.4, { shaped: 1, rc: '#c07a58' }], [1916.5, -437.3, { shaped: 1, rc: '#7c878d' }],
+  [1844.1, -2509.25, { shaped: 1, rc: '#83898c' }],
   [1646, -2279.1, { look: 'sheetHallSeen', shaped: 1, rc: '#73797c' }], [1624.3, -2263.2, { look: 'brickHallFlat', rc: '#83898c' }],
 ];
 

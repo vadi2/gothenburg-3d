@@ -185,6 +185,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [savedalen.md](savedalen.md) | Sävedalens kyrka, Ugglums skola, Bockemossen, Vallhamra torg and the villas in Partille: what the photo shows, what is a guess |
 | [torpa.md](torpa.md) | The ball-bearing works, the roundhouse and Sävenäs farm from above; walls of the works not known |
 | [garda.md](garda.md) | Brick from every decade, the yellow tenement on the east side, and which towers are still missing |
+| [roofs-from-above.md](roofs-from-above.md) | What lies on the roofs from Gårda to Gamlestaden: glass, panels, parking decks, plant; which heights are guesses |
 | [bagaregarden.md](bagaregarden.md) | Landshövdingehus of 1914 to 1925, block by block: floors, walls and roofs, and what is still missing |
 | [strommensberg.md](strommensberg.md) | The hill north-east of Bagaregården: point houses and slabs of 1944 to 1958, colour, roof and balconies house by house |
 | [stampen.md](stampen.md) | Between Svingeln and Gullbergsån: Lilla Bält house by house, the offices of Stora Bält, Östra Realskolan, the brick homes on Norra Ågatan |
