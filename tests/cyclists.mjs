@@ -61,9 +61,10 @@ function beside(r) {
 
 { // Alone on a straight path, over a crossing that is green for 6.5 of 24 seconds: from every distance, at every moment and speed.
   const path = { xz: Float32Array.from([0, 0, 0, 900]), cum: Float32Array.from([0, 900]), len: 900, own: true, mid: 0, half: 1, base: 0, to: [] };
+  const wrong = (t) => { const s = t % 24; return s <= 12.5 ? Math.min(12.5 - s, s + 5) : Math.max(0, s - 19); }; // seconds from the nearest green
   let runs = 0, over = 0, worst = 0, stopped = 0;
   for (const from of [10, 20, 35, 50]) for (let start = 0; start < 24; start += 0.5) for (const pace of [4.2, 5, 6]) {
-    const r = newRider(path, from, () => 0.5), wrong = (t) => { const s = t % 24; return s <= 12.5 ? Math.min(12.5 - s, s + 5) : Math.max(0, s - 19); }; // seconds from the nearest green
+    const r = newRider(path, from, () => 0.5);
     r.v = pace; runs++;
     for (let f = 0, on = false; f < 3000; f++) {
       const t = start + f / 60;
@@ -74,6 +75,24 @@ function beside(r) {
     }
   }
   check('nobody rides over a red light', worst < 1 && over === runs && !stopped, `${over} of ${runs} got across, at most ${worst.toFixed(1)} s from green, limit 1; ${stopped} stopped on the street`);
+  { // The path turns sharply right before a crossing, as at (479, -770): whoever cuts that corner is on the crossing sooner than the path is, and closer to it than the path is long. Also at 20 frames a second.
+    const line = (xz) => { const cum = [0]; for (let k = 2; k < xz.length; k += 2) cum.push(cum.at(-1) + Math.hypot(xz[k] - xz[k - 2], xz[k + 1] - xz[k - 1])); return { xz: Float32Array.from(xz), cum: Float32Array.from(cum), len: cum.at(-1), own: true, mid: 1, half: 1.3, base: 1.6, to: [] }; };
+    const round = line([440, -757, 458.7, -763.9, 463.2, -765.4, 467.9, -767.4, 471.7, -768.5, 475.5, -769.9, 477.3, -770.7, 479.5, -772.1]), over = line([479.5, -772.1, 483.3, -766.8, 485.1, -764.3, 488.9, -759.6, 520, -720]);
+    round.to = [over];
+    const crosses = (x, z, dx, dz) => Math.abs((x - 483.3) * 0.816 - (z + 766.8) * 0.578) < 4 && Math.abs((z + 766.8) * 0.816 + (x - 483.3) * 0.578) < 5.09 && Math.abs(dx * 0.816 - dz * 0.578) < 0.8;
+    let runs = 0, across = 0, red = 0;
+    for (const fps of [60, 20]) for (let start = 0; start < 24; start += 0.5) for (const pace of [4.2, 5, 6]) {
+      const r = newRider(round, 5, () => 0.5);
+      r.v = pace; runs++;
+      for (let f = 0; f < 3000; f++) {
+        const t = start + f / fps;
+        if (f % 6 === 0) think(r, [], [], () => false, (x, z, dx, dz, later) => (crosses(x, z, dx, dz) ? { green: wrong(t + later) === 0, phase: 0 } : null));
+        move(r, 1 / fps, pace, () => 0.5);
+        if (crosses(r.x, r.z, Math.sin(r.h), Math.cos(r.h))) { across++; if (wrong(t) >= 1) red++; break; }
+      }
+    }
+    check('nor over one right behind a corner', across === runs && !red, `${across} of ${runs} got across, ${red} of them at red`);
+  }
   let close = Infinity, waited = 0;
   for (const gap of [2, 3, 4, 6]) for (const pace of [4.2, 5, 6]) { // three in a row, the ones behind faster, at a light that stays red
     const row = [0, 1, 2].map((i) => Object.assign(newRider(path, 40 - i * gap, () => 0.5), { v: pace, pace: pace + i * 0.5, seed: i }));
@@ -101,6 +120,19 @@ function beside(r) {
     if (long) level++;
   }
   check('of two side by side one falls back', !level, `${level} of ${pairs} are still inside each other after 3 s`);
+  let walked = 0, queues = 0;
+  for (const aside of [0.7, 0.9, 1.1]) for (const lead of [-0.4, -0.2, 0, 0.2, 0.4]) for (const first of [0, 1]) for (const to of [0, 1]) for (const beyond of [0, 0.9]) { // two side by side in a queue as wide as the path; one was about to move over to where the other stands now, or beyond
+    const wide = { ...path, half: 2, base: 1 }, shifts = [0, aside], front = [-0.6, 0.2, 1, 1.8].map((shift) => ({ x: shift - 1, z: 37, vx: 0, vz: 0, room: 0.5 }));
+    const row = shifts.map((shift, i) => Object.assign(newRider(wide, i ? 35 - 2.5 + lead : 35 - 2.5, () => 0.5), { x: shift - 1, v: 0, seed: i ^ first, shift, to: i === to ? shifts[1 - i] + (i ? -beyond : beyond) : shift }));
+    let close = false;
+    for (let f = 0; f < 114; f++) { // for as long as they wait: later they push past
+      for (const r of row) { if ((f + 3 * r.seed) % 6 === 0) think(r, [...front, ...others(row, r)], [], () => false); move(r, 1 / 60, 4.2, () => 0.5); }
+      close ||= inside(row);
+    }
+    queues++;
+    if (close) walked++;
+  }
+  check('in a queue nobody walks sideways into whoever stands beside', !walked, `${walked} of ${queues}`);
   let near = Infinity;
   for (const deg of [50, 80, 100, 120]) for (const side of [1, -1]) for (const behind of [0, 1, 2, 3]) for (const pace of [4.2, 5, 6]) for (const from of [[59, 25], [50, 40], [40, 50]]) { // somebody waits at a red light just round a corner, or gets there just before
     const w = (deg * Math.PI) / 180, ex = side * Math.sin(w), ez = Math.cos(w), corner = { xz: Float32Array.from([0, 0, 0, 60, 600 * ex, 60 + 600 * ez]), cum: Float32Array.from([0, 60, 660]), len: 660, own: true, mid: 0, half: 1.3, base: 0.65, to: [] };

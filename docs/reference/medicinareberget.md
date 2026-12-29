@@ -12,6 +12,8 @@ outlines and roof edges in metres above the sea. A **guess** is marked. `src/bui
 - **Cut along their roofs** (map; `pipeline/blocks/medicinareberget.py`): the map had one outline, and the game one height, where the roofs lie up to 16 m apart. The four wings of experimental biomedicine,
   -458,2269 (15.2 to 16.7 m, links of 2.5 to 10.7 m between them), Medicinarlängan, -380,2448 (three slabs of 16.1 to 18.9 m across a house of 2.8 to 9.1 m), forensic medicine, -490,2043 (15.8 m; 4.5 to 8.6 m at
   its northern end, some of it under moss), the Biotech Center, -648,2376 (20.1, 10.0 and 9.0 m), neuroscience, biomedicine, and the round hall at -381,2522.
+- **Roofs read again from straight above** (photo of 2025): over Natrium's court a glass roof of 21 x 31 m with one ridge in a white grid, panels on nearly all the rest; its cooling machines at -393,2282, eight banks of ten fans in three bays; the low
+  wings at -485,2324 and -418,2386, pale grey-green sheet with a slight ridge, a square hall on the south side. **Guess:** the rise of these roofs (0.7 to 1.5 m).
 - **Solar panels** (photo of 2025, field by field; a roof leans off its foot there, which is taken out again): the laboratories, Natrium, the slabs, forensic medicine, Lyktan, Academicum, -460,2097, -492,2157 and -406,2457.
 - **Guess:** how far the square exhausts of the four wings stand above their roofs (4.2 m, from their shadows), and the raised roofs at -460,2097, -492,2157 and -498,2051 (2.5 to 3 m).
 - **Guess:** the walls of Academicum, of the laboratories at -530,2284 and of the low offices at -572,2228.
@@ -21,10 +23,10 @@ The game gave these the roofs of factories, and walls stuck up through two of th
 
 | Where | Edge | On the roof (photo, 2025) |
 | --- | --- | --- |
-| -558,2052 Medicinaregatan | 66.1 | Dark, nearly empty, a ramp down on the western side; painted games and names, left out |
+| -558,2052 Medicinaregatan | 66.1 | Dark, empty, a pale ramp down along the western side behind a wall (level in the game); large painted words and a round picture, in the game signs that mean nothing |
 | -23,3045 Ehrenströmsgatan | 63.1, stair 66.8 | Solar cells on a frame over the northern half, two rows of cars in the sun |
 | 64,3107 Ehrenströmsgatan | 64.7, stair 66.5 | Pale, four rows of bays, nearly empty |
-| 79,2807 Doktor Lindhs gata | 77.3, in the game 79.1: its hill stands higher here; no wall to the south, where the deck meets it | A lawn along the western side, five rows |
+| 84,2806 Doktor Lindhs gata | 77.3, in the game 79.1: its hill stands higher here; no wall to the south and west, where the deck meets it | Five rows; between it and the house 12 m of grass on the ground |
 | 551,3097 Doktor Allards gata | 95.6 | Two rows |
 
 **Guess:** the fronts (bands of concrete with open strips), floors every 2.9 m, the height of the solar frame. The outer ramp at 551,3097 is not built.

@@ -1,6 +1,8 @@
 // Hills. Loads the height grid (pipeline/build_terrain.py: the city's laser-scanned ground), makes ctx.heightAt follow it
 // and draws the ground. Flat layers are laid onto the hills later by terrain-drape.js.
 // The river, canals and quays are y = 0.
+import { ASPHALT_GREY } from '../core/asphalt-look.js';
+import { inside } from '../core/beyond-edge.js';
 import { withStrips } from '../core/beyond-edge.js';
 import { HILL, NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
 import { inflate } from '../core/unpack.js';
@@ -24,9 +26,8 @@ export default {
     const [head, [buf, fine], { water }, { buildings }] = await Promise.all([ctx.load('terrain'), bin, ctx.load('water'), ctx.load('buildings')]);
     const t0 = performance.now();
     const T = terrainField(head, buf, fine);
-    // T.beyond: the heights outside this grid, once outskirts.js has brought them
-    const x1 = T.x0 + (T.cols - 1) * T.cell, z1 = T.z0 + (T.rows - 1) * T.cell;
-    ctx.setHeightFn((x, z) => (T.beyond && (x < T.x0 || z < T.z0 || x > x1 || z > z1) ? T.beyond : T.heightAt)(x, z));
+    // T.beyond: the heights outside the city, T.outside (x0, z0, x1, z1, m), once outskirts.js has brought them. This grid goes on for a kilometre there, but its streets lie higher
+    ctx.setHeightFn((x, z, y) => (T.beyond && !inside(T.outside, x, z) ? T.beyond(x, z, y) : T.heightAt(x, z)));
     ctx.terrain = T;
     T.water = lowRings(water, buildings); // where the ground is cut open
 
@@ -156,7 +157,9 @@ export function beyondUniforms(THREE) {
 /** Draws that map once the trees have been asked for, which nothing at the start waits for. */
 function mapWoods(ctx) {
   const { THREE } = ctx, uniforms = woodsUniforms(THREE);
-  let asked = false;
+  let asked = false, mapped;
+  /** Settles when woodAt and rockAt are there, or will not come. */
+  ctx.terrain.woodsMapped = new Promise((resolve) => { mapped = resolve; });
   ctx.onUpdate(() => {
     if (asked) return;
     asked = true;
@@ -228,7 +231,7 @@ function mapWoods(ctx) {
         const holds = c >= 0 && r >= 0 && c < w && r < h && data[(r * w + c) * 4 + 2] > SOIL * 0.7 ? EARTH_HOLDS : ctx.terrain.woodAt(x, z) > 0.5 ? SOIL_HOLDS : 0;
         return (1 - n[1]) * 11 - holds > 0.76;
       };
-    });
+    }).catch((err) => console.warn('[terrain] no map of woods and rocks:', err.message)).then(mapped);
   });
 }
 
@@ -247,7 +250,7 @@ export function groundNoise(THREE) {
 
 // The photographed materials (src/core/materials.js) that lie over the drawn ground once they have arrived. What is drawn
 // decides which one a pixel gets, and keeps the colours, the wear and all that is larger than a picture.
-const PHOTOS = ['lawn', 'forest-floor', 'rock', 'gravel', 'asphalt-worn', 'concrete-slabs', 'soil'];
+const PHOTOS = ['lawn', 'forest-floor', 'rock', 'gravel', 'asphalt-new', 'concrete-slabs', 'soil'];
 const LAID = /* glsl */`
 const int G_LAWN = 0, G_WOOD = 1, G_ROCK = 2, G_GRAVEL = 3, G_ASPHALT = 4, G_SLABS = 5, G_SOIL = 6; // as in PHOTOS
 int groundPhoto = G_LAWN;       // which photo
@@ -294,7 +297,7 @@ vec3 openLand(vec2 p, vec2 q, vec3 near, vec3 mid, float wide, float grit, float
     float y = mod(l.y + 24.0, 16.0), bay = step(min(y, 16.0 - y), 5.0);
     float line = max(pLine(abs(mod(l.x, 2.5) - 1.25), 0.05, pixel) * bay, pLine(min(y, 16.0 - y), 0.05, pixel));
     line *= step(2.5, min(rim2.x, rim2.y)) * smoothstep(-0.25, 0.12, near.r * 0.7 + mid.r + grit * 0.5) * 0.75;
-    vec3 tar = mix(vec3(0.135, 0.134, 0.135), vec3(0.19, 0.183, 0.17), clamp(0.5 + mid.r + wide, 0.0, 1.0)) * (1.0 + grit * 0.45 + mid.g * 0.25);
+    vec3 tar = ${ASPHALT_GREY} * (1.0 + grit * 0.45 + mid.g * 0.12 + wide * 0.2);
     float oil = step(0.45, pHash(floor(vec2(l.x + 1.25, l.y + 24.0) / vec2(2.5, 8.0)))) * (1.0 - smoothstep(0.03, 0.12, pixel));
     tar *= 1.0 - 0.35 * oil * bay * (1.0 - smoothstep(0.2, 0.9, length(vec2(mod(l.x + 1.25, 2.5) - 1.25, min(y, 16.0 - y) - 1.6)) + near.g)); // dripped by parked cars
     float crack = clamp(max(near.b, 0.0) * smoothstep(0.0, 0.2, mid.g) + max(mid.b, 0.0) * 0.8, 0.0, 1.0);
@@ -320,6 +323,8 @@ vec3 openLand(vec2 p, vec2 q, vec3 near, vec3 mid, float wide, float grit, float
   if (weeds > 0.5 && groundPhoto == G_SOIL) groundPhoto = G_LAWN;
   return mix(c, weed, weeds * 0.9);
 }
+/** Ringön, the island of workshops: between the railway, the road to Hisingsbron and the river (T43, docs/reference/ringon-park.md). */
+bool onRingon(vec2 at) { return at.x > -260.0 && at.x < 950.0 && at.y > -2080.0 && at.y < min(-1100.0, -932.0 - 0.59 * at.x); }
 vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float open, float paved) {
   float pixel = max(length(px), length(py));
   float grit = drawnGrain(p, px, py) * 1.3;
@@ -328,6 +333,7 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float ope
   // Fields of 26 x 19 m, every other row shifted.
   vec2 f = q / vec2(26.0, 19.0); f.x += floor(f.y) * 0.37;
   float field = pHash(floor(f));
+  if (onRingon(vGround.xz)) field = 0.45 + 0.55 * field; // nobody has laid slabs there: all asphalt
   float stain = smoothstep(0.08, 0.4, mid.g + near.g * 0.35);
   // Where people walk, some 3 m wide and winding: rubbed pale and clean, with chewing gum trodden in.
   float walked = 1.0 - smoothstep(0.1, 0.45, abs(sin(q.x * 0.09 + 1.6 * sin(q.y * 0.061)) + mid.r * 0.5));
@@ -367,10 +373,10 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float ope
     return mix(slab, vec3(0.31, 0.293, 0.277) * (1.0 + grit * 0.5) * (1.0 - 0.4 * pLine(abs(min(rim.x, rim.y) - 0.15), 0.01, pixel)), kerb);
   }
   groundPhoto = G_ASPHALT;
-  vec3 asphalt = mix(vec3(0.17, 0.168, 0.166), vec3(0.225, 0.213, 0.195), clamp(0.5 + wide * 1.2 + mid.r * 0.9, 0.0, 1.0));
-  asphalt *= 1.0 + (field - 0.7) * 0.5 + grit * 0.5 + mid.g * 0.25 - stain * 0.3 + walked * 0.12;
+  // The grey of the streets (core/asphalt-look.js) in one even tone, as car parks and yards have in the city's aerial photo: clouds in it look like poured concrete.
+  vec3 asphalt = ${ASPHALT_GREY} * (0.97 + (field - 0.7) * 0.3 + wide * 0.15 + grit * 0.5 + near.g * 0.08 - stain * 0.05);
   float crack = max(near.b, 0.0) * smoothstep(0.0, 0.25, mid.g + 0.05) + max(mid.b, 0.0) * 0.6;
-  asphalt *= 1.0 - 0.75 * clamp(crack * 1.6, 0.0, 1.0);
+  asphalt *= 1.0 - 0.45 * clamp(crack * 1.6, 0.0, 1.0);
   // One mended patch in some of the 9 x 7 m cells.
   vec2 g = q / vec2(9.0, 7.0), id = floor(g); float luck = pHash(id + 3.7);
   if (luck > 0.6) {
@@ -378,7 +384,7 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float ope
     vec2 d = abs((fract(g) - 0.5) * vec2(9.0, 7.0)) - half2 + near.g * 0.04;
     float edge = max(d.x, d.y);
     float inside = 1.0 - smoothstep(-pixel, pixel, edge);
-    asphalt = mix(asphalt, mix(asphalt, vec3(0.115, 0.115, 0.117), 0.65) * (1.0 + (luck - 0.8) * 1.5 + grit * 0.35), inside * 0.85);
+    asphalt = mix(asphalt, mix(asphalt, vec3(0.095, 0.096, 0.098), 0.65) * (1.0 + (luck - 0.8) * 1.5 + grit * 0.35), inside * 0.85);
     asphalt *= 1.0 - 0.4 * pLine(abs(edge + near.r * 0.05), 0.02, pixel) * smoothstep(-0.25, 0.1, near.g + mid.b);
   }
   return asphalt;
@@ -555,7 +561,11 @@ export function groundSurface(ctx, material, wild) {
           stone *= 1.0 - side * smoothstep(0.05, 0.12, holds);
         }
         if (stone * natural > 0.0) {
-          grass = mix(grass, rock(p, px, py, near, mid, rockTilt), stone);
+          vec3 bed = rock(p, px, py, near, mid, rockTilt);
+          // Steeper than the ice left it (from about 42 degrees, in full at 57): blasted or broken off, dark and brown, with rust where water runs down.
+          float broken = smoothstep(0.26, 0.46, slope);
+          bed = mix(bed, mix(bed * vec3(0.66, 0.61, 0.54), vec3(0.17, 0.115, 0.07), smoothstep(0.1, 0.24, mid.b + near.g * 0.3) * 0.45), broken);
+          grass = mix(grass, bed, stone);
           rockTilt *= stone * natural;
           if (stone * natural > 0.5) groundPhoto = G_ROCK;
         }
@@ -568,7 +578,7 @@ export function groundSurface(ctx, material, wild) {
         soaks = natural * (1.0 - stone);
         diffuseColor.rgb = mix(base * (1.0 + grain * 0.35), grass, natural);
         if (photoOn > 0.0 && groundPhotoOn > 0.0 && max(dot(px, px), dot(py, py)) < 0.12) { // from 0.35 m per pixel nothing is left of it
-          ${wild ? '' : 'if (natural < 0.5) { groundPhoto = G_GRAVEL; if (vColor.b > 0.25 && (vColor.r < 0.65 || vColor.r > 0.96)) groundPhotoOn = 0.0; } // street-surfaces.js paves the squares and the yards with setts'}
+          ${wild ? '' : 'if (natural < 0.5) { groundPhoto = G_GRAVEL; if (vColor.b > 0.25 && (vColor.r < 0.65 || vColor.r > 0.96 || abs(vColor.r - 0.86) < 0.01)) groundPhotoOn = 0.0; /* 0.86: asphalt in yards */ } // street-surfaces.js paves the squares and the yards with setts'}
           skin = groundPick(groundPhoto, groundPhotoAt, alongStreets(px), alongStreets(py));
           groundPhotoOn *= photoOn * groundReady(groundPhoto);
           // The rocks here are greyer than the one in the picture, and so are the fallen leaves.
@@ -577,7 +587,9 @@ export function groundSurface(ctx, material, wild) {
           diffuseColor.rgb *= mix(vec3(1.0), skin.tint, groundPhotoOn);
           skin.tilt *= groundPhotoOn; skin.occlusion = mix(1.0, skin.occlusion, groundPhotoOn);
         }
-        ${wild ? 'diffuseColor.rgb = mix(diffuseColor.rgb, other.rgb * (1.0 + near.r * 0.5 + mid.g * 0.4), other.a);' : ''}
+        ${wild ? `diffuseColor.rgb = mix(diffuseColor.rgb, other.rgb * (1.0 + near.r * 0.5 + mid.g * 0.4), other.a);
+        float dry = 1.0 - other.a * (1.0 - smoothstep(0.013, 0.022, other.g - other.b)); // grey there is asphalt: rain stays on it, and it has not the relief of the turf or rock below
+        soaks *= dry; rockTilt *= dry; skin.tilt *= dry; skin.occlusion = mix(1.0, skin.occlusion, dry);` : ''}
       }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       normal = normalize(normal - mat3(viewMatrix) * rolledBack(rockTilt));

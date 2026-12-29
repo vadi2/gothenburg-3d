@@ -30,7 +30,7 @@ export const GROUND_GRAVEL = [
   [[[4392.2, -3514.6], [4406.2, -3516.8], [4408.4, -3497], [4414, -3495.6], [4417.6, -3469.6], [4397, -3471.6], [4395, -3480], [4394.2, -3484.4], [4392.2, -3492.8]]], // the eastern half of the playground in the park
   [[[4322.2, -4989], [4317.4, -5003.6], [4344.2, -5010.8], [4347.8, -4995], [4371, -4993.8], [4377, -4986.6], [4385.6, -4947.6], [4353.4, -4941], [4342, -4976], [4321, -4970.8]]], // round the green pitch at Kortedala ...
   [[[4278, -4955.2], [4281.2, -4955], [4294.2, -4917.4], [4350.6, -4936.4], [4353, -4932.6], [4322.2, -4915.8], [4290.6, -4907.4]]],
-  [[[4366, -5028], [4403.5, -5043.5], [4426.5, -4990], [4424, -4971], [4390.4, -4968.2], [4383, -4981.6], [4380.6, -5001.2]]], // ... and where bales and stones for paving are kept
+  [[[4365.5, -5031.5], [4380, -5032.5], [4391.5, -5037], [4407, -5041.5], [4410, -5031], [4414.5, -5027.5], [4415, -5022], [4421.5, -5003], [4429, -4980], [4425, -4971], [4390.4, -4968.2], [4379, -4990], [4380.6, -5001.2], [4377, -5014], [4365.5, -5014.5]]], // ... and where bales and stones for paving are kept
   [[[4153.8, -3988.8], [4177.8, -3995.4], [4180, -3960.6], [4186.6, -3960.6], [4186.6, -3995.4], [4206.2, -3997.6], [4219.2, -3967], [4210.6, -3962.8], [4175.6, -3946.6], [4139.6, -3951], [4145.2, -3958.4], [4156, -3962.6]]],
 ];
 
@@ -76,7 +76,7 @@ export const GROUND_COURTS = [
 /** A line from p to q, w m wide. */
 const line = ([x0, z0], [x1, z1], w = 0.15) => { const l = Math.hypot(x1 - x0, z1 - z0), a = (-(z1 - z0) / l) * w / 2, b = ((x1 - x0) / l) * w / 2; return [WHITE, [[x0 + a, z0 + b], [x1 + a, z1 + b], [x1 - a, z1 - b], [x0 - a, z0 - b]]]; };
 /** Lines of a pitch from its corner `o`, `p` at the other end of its long side, `q` across from `o`: round it, in the middle, and a box at either end; a full-sized one has the smaller box and the circle too. */
-function lines([, , [o, p, q], full]) {
+export function lines([, , [o, p, q], full]) {
   const long = Math.hypot(p[0] - o[0], p[1] - o[1]), wide = Math.hypot(q[0] - o[0], q[1] - o[1]);
   const at = (u, v) => [0, 1].map((i) => o[i] + ((p[i] - o[i]) * u) / long + ((q[i] - o[i]) * v) / wide);
   const run = (...points) => points.slice(1).map((b, i) => line(at(...points[i]), at(...b)));
@@ -115,15 +115,15 @@ export const GROUND_PLAY = [
 
 const STEEL = '#8d9290', MESH = '#3c4642', TURN = (a, b) => (Math.atan2(-(b[1] - a[1]), b[0] - a[0]) * 180) / Math.PI;
 /** A goal in the middle of the line from a to b, `wide` and `high` m: two posts and the bar on them. */
-const goal = (a, b, wide, high) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = (s) => [0, 1].map((i) => (a[i] + b[i]) / 2 + ((b[i] - a[i]) * s) / l); return [...[-wide / 2, wide / 2].map((s) => [...at(s), 0.12, 0.12, high, 0, WHITE]), [...at(0), wide, 0.12, 0.12, TURN(a, b), WHITE, high - 0.12]]; };
-const goals = ([, , [o, p, q], full]) => [[o, q], [p, [p[0] + q[0] - o[0], p[1] + q[1] - o[1]]]].flatMap(([a, b]) => goal(a, b, ...(full ? [7.32, 2.44] : [5, 2])));
-/** Posts of a fence every 5 m along a closed ring and the rail on top of them. */
-const fence = (ring, high) => ring.flatMap((a, i) => {
+export const goal = (a, b, wide, high) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = (s) => [0, 1].map((i) => (a[i] + b[i]) / 2 + ((b[i] - a[i]) * s) / l); return [...[-wide / 2, wide / 2].map((s) => [...at(s), 0.12, 0.12, high, 0, WHITE]), [...at(0), wide, 0.12, 0.12, TURN(a, b), WHITE, high - 0.12]]; };
+export const goals = ([, , [o, p, q], full]) => [[o, q], [p, [p[0] + q[0] - o[0], p[1] + q[1] - o[1]]]].flatMap(([a, b]) => goal(a, b, ...(full ? [7.32, 2.44] : [5, 2])));
+/** Posts of a fence every 5 m along a closed ring, or only its first `sides`, and the rail on top of them. */
+export const fence = (ring, high, sides = ring.length) => ring.slice(0, sides).flatMap((a, i) => {
   const b = ring[(i + 1) % ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(l / 5), at = (k) => [0, 1].map((j) => a[j] + ((b[j] - a[j]) * k) / n);
   return Array.from({ length: n }, (_, k) => [[...at(k), 0.08, 0.08, high, TURN(a, b), MESH], [...at(k + 0.5), l / n, 0.06, 0.06, TURN(a, b), MESH, high - 0.06]]).flat();
 });
 /** A mast, its lamps across the way to the pitch round (x, z). */
-const mast = (x, z, [mx, mz], high = 13.5) => { const turn = TURN([x, z], [mx, mz]) + 90; return [[x, z, 0.22, 0.22, high, turn, STEEL], [x, z, 1.9, 0.3, 0.4, turn, '#c9cdca', high - 0.3]]; };
+export const mast = (x, z, [mx, mz], high = 13.5) => { const turn = TURN([x, z], [mx, mz]) + 90; return [[x, z, 0.22, 0.22, high, turn, STEEL], [x, z, 1.9, 0.3, 0.4, turn, '#c9cdca', high - 0.3]]; };
 /** Nets: the ends of each, and its height with the gap below it. The sand has several courts side by side, which share a line of posts. */
 const net = (a, b, n, high, gap) => Array.from({ length: n + 1 }, (_, k) => { const at = (s) => [0, 1].map((i) => a[i] + ((b[i] - a[i]) * s) / n); return [[...at(k), 0.12, 0.12, high, TURN(a, b), STEEL], ...(k < n ? [[...at(k + 0.5), Math.hypot(b[0] - a[0], b[1] - a[1]) / n, 0.03, high - gap, TURN(a, b), '#59605c', gap]] : [])]; }).flat();
 const middle = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];

@@ -19,6 +19,13 @@ import { bronzes as terraceBronzes } from './landmarks-city/square-details.js';
 import { POSTS, buildTheatre } from './landmarks-city/theatre.js';
 import { TOMB, TOMB_BRONZES, TOMB_HOLES, buildTomb, tombLevel, tombRing, tombShrubs } from './landmarks-city/rohss-tomb.js';
 import { addParkTower } from './landmarks-city/park-tower.js';
+import { addRoseChannel } from './landmarks-city/rose-channel.js';
+import { addWaterPlay } from './landmarks-city/water-play.js';
+import { addVasaplatsen } from './landmarks-city/vasaplatsen.js';
+import { ERICSSON_BRONZES, addJohnEricsson } from './landmarks-city/john-ericsson.js';
+import { FISHER_BRONZES, FISHER_TONES, addFishers } from './landmarks-city/fisktorget.js';
+import { POLHEM_FIGURE, addPolhem } from './landmarks-city/polhem.js';
+import { SPRING_BRONZE, addSpring } from './landmarks-city/varen.js';
 import { addParkRides } from './landmarks-city/park-rides.js';
 import { addMilestone } from './landmarks-city/backaplan-milestone.js';
 import { addFogelbergTower } from './landmarks-city/fogelberg-tower.js';
@@ -108,7 +115,6 @@ export default {
     ctx.addCollider(grave, 'landmark'); (ctx.groundHoles ??= []).push(...TOMB_HOLES);
     const dark = await createSites(ctx, 'landmarks-city, tomb', { flood: 0 }); // no lamp shines on it at night
     const tomb = dark.site('Röhss family tomb', TOMB.x, TOMB.z, TOMB.rot, grave, (p, drop) => buildTomb(THREE, p, drop), () => tombLevel(ctx.heightAt));
-    dark.noGrass();
     (ctx.gardenHedges ??= []).push(...tombShrubs(tomb.position.y));
     for (const f of PARK_FOUNTAINS) {
       const basin = site(f.name, f.x, f.z, 0, solid(f.x, f.z, f.hedge ? f.hedge.r + f.hedge.wide / 2 - 0.1 : f.r, 24), (p, drop) => buildParkFountain(THREE, p, drop, f));
@@ -154,9 +160,17 @@ export default {
     addParkRides(ctx, sites);
     try { await addCoasters(ctx, sites); } catch (err) { console.error('[landmarks-city] no roller coasters', err); }
     addLibraryLawn(ctx, sites);
+    addWaterPlay(ctx, sites);
+    addRoseChannel(ctx, dark);
+    const polhem = addPolhem(ctx, dark), fishers = addFishers(ctx, dark);
+    dark.noGrass();
+    addVasaplatsen(ctx, sites);
+    const ericsson = addJohnEricsson(ctx, sites);
     addFogelbergTower(ctx, sites);
     addMilestone(ctx, sites);
+    const spring = addSpring(sites);
     addLisebergBridge(ctx, site);
+    sites.noGrass();
     // They join the street lamps (halo, and real light near the rider) once sky-hung-lamps.js has made its list.
     ctx.onUpdate(() => {
       if (!lights.length || ctx.stats.hungLamps === undefined) return;
@@ -182,6 +196,10 @@ export default {
       park.add(statue(THREE, mat, figures.wrestlers, [wrestlersAt(ctx.heightAt)], '#7d9c8d'));
       for (const [name, places] of TOMB_BRONZES) tomb.add(statue(THREE, dark.mat, figures[name], places, '#66857a', UNLIT));
       karl.add(statue(THREE, mat, figures.mask, MASKS, '#82bda9'));
+      for (const [name, places] of ERICSSON_BRONZES) ericsson.add(statue(THREE, mat, figures[name], places, '#56665a', UNLIT));
+      for (const [name, places] of FISHER_BRONZES) fishers.add(statue(THREE, dark.mat, figures[name], places, FISHER_TONES[0], UNLIT, FISHER_TONES[1]));
+      polhem.add(statue(THREE, polhem.material, figures[POLHEM_FIGURE[0]], POLHEM_FIGURE[1], '#aca79c', KIND.granite, '#59544a'));
+      spring.add(statue(THREE, mat, figures[SPRING_BRONZE[0]], SPRING_BRONZE[1], '#56665a', UNLIT));
     } catch (e) { console.warn('[landmarks-city] no statues', e); }
     ctx.stats.landmarksCity = group.children.length;
 
@@ -422,9 +440,9 @@ async function loadStatues(THREE) {
   return out;
 }
 
-/** Bronzes of one kind in a single mesh: `k` metres per unit, feet at height y; a light version takes over from across the square. */
-function statue(THREE, mat, lods, places, hex, kind = KIND.bronze) {
-  const lod = new THREE.LOD(), patina = new THREE.Color(hex), metal = new THREE.Color('#33291c'), c = new THREE.Color(), move = new THREE.Matrix4(), one = new THREE.Matrix4();
+/** Bronzes of one kind in a single mesh: `k` metres per unit, feet at height y; a light version takes over from across the square. `deep`: the colour in the folds. */
+function statue(THREE, mat, lods, places, hex, kind = KIND.bronze, deep = '#33291c') {
+  const lod = new THREE.LOD(), patina = new THREE.Color(hex), metal = new THREE.Color(deep), c = new THREE.Color(), move = new THREE.Matrix4(), one = new THREE.Matrix4();
   lods.forEach((g, i) => {
     const { shade } = g.userData, n = g.attributes.normal, col = new Uint8Array(shade.length * 3), count = shade.length, all = new THREE.BufferGeometry();
     for (let v = 0; v < count; v++) { // green where rain reaches, dark metal in the folds and underneath

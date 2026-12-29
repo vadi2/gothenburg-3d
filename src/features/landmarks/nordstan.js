@@ -10,7 +10,7 @@ import { northFront, northSolids, slats } from './nordstan-north.js';
 import { onWall, rod, flatRoof, hut, mid, toward, FELT, STEEL, PLANT, LOUVRE, SEAM } from './on-wall.js';
 
 const slabs = 66; // kind 2 with sawn, veined slabs
-const stone = (hex) => paint(hex, slabs), cast = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre'), metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), flat = (hex) => paint(hex, 0);
+const stone = (hex) => paint(hex, slabs), cast = (hex) => paint(hex, 'concrete'), smooth = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre'), metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), flat = (hex) => paint(hex, 0);
 const DARK = flat('#26292b');
 const VERDIGRIS = metal('#86b09d'), UP = [0, 1, 0], DOWN = [0, -1, 0];
 
@@ -44,7 +44,7 @@ const PLOTS = {
 
 /** The bank of 1971-73 on Östra Hamngatan: rough cast aluminium, window boxes on every other floor, paired pipes. */
 function castHouse(p, f, g) {
-  const ring = PLOTS.cast, E = edges(ring), M = cast('#666b6e'), LIGHT = cast('#7f8486'), PIPE = flat('#3b3630'), BOX = cast('#5b6063'), RUST = metal('#7c5f50'), F = [4.1, 7.7, 11.3], EAVE = 15.4;
+  const ring = PLOTS.cast, E = edges(ring), M = smooth('#666b6e'), LIGHT = smooth('#7f8486'), PIPE = flat('#3b3630'), BOX = smooth('#5b6063'), RUST = metal('#7c5f50'), F = [4.1, 7.7, 11.3], EAVE = 15.4;
   /** Joints between the castings. */
   const joints = (w, t0, t1, d = 0.012) => { for (const y of F.flatMap((q) => [q + 0.12, q + 1.02, q + 3.02])) w.quad(SEAM, t0, t1, y - 0.03, y + 0.03, d); };
   const corner = 4.4, pairs = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + corner + ((b - a - 2 * corner) / n) * i); // where the pipes are
@@ -160,7 +160,7 @@ function thule(p, f, g) {
 
 /** 1984-86: white terrazzo with paired pilasters and deep blind bays. */
 function terrazzo(p, f, g) {
-  const ring = PLOTS.terrazzo, W = cast('#c6c4bb'), W2 = cast('#d0cec6'), LOW = paint('#3f4241', 'granite'), SEA = paint('#3f6d6b', 'pane'), G = 4.3, H = 3.3, N = 5, TOP = G + N * H + 0.6;
+  const ring = PLOTS.terrazzo, W = smooth('#c6c4bb'), W2 = smooth('#d0cec6'), LOW = paint('#3f4241', 'granite'), SEA = paint('#3f6d6b', 'pane'), G = 4.3, H = 3.3, N = 5, TOP = G + N * H + 0.6;
   edges(ring).forEach((e, i) => {
     const w = onWall(f, e, g, 41 + i), n = Math.round(e.len / 3.2), s = e.len / n;
     if (i !== 3) { w.quad(W, 0, e.len, 0, TOP); if (i !== 1) return; }
@@ -220,7 +220,7 @@ function entrance(p, f, g) {
 
 /** 1967: three floors of bronze window bands hung over two storeys of glass. */
 function bronzeHouse(p, f, g) {
-  const ring = PLOTS.bronze, B = cast('#75654f'), B2 = flat('#57493a'), G = 8.6, H = 3.4, TOP = G + 3 * H + 0.7;
+  const ring = PLOTS.bronze, B = smooth('#75654f'), B2 = flat('#57493a'), G = 8.6, H = 3.4, TOP = G + 3 * H + 0.7;
   edges(ring).forEach((e, i) => {
     const w = onWall(f, e, g, 61 + i);
     if (i !== 3) { w.quad(B, 0, e.len, 0, TOP); return; }
@@ -282,7 +282,7 @@ function chemist(p, f, g) {
 
 /** Hotel and shops between Postgatan and Köpmansgatan: no picture of it found, so a plain front of its time. */
 function hotel(p, f, g) {
-  const ring = PLOTS.hotel, W = cast('#b0aca3'), T = flat('#4b4a47'), G = 8.4, H = 3.1, N = 5, TOP = G + N * H + 0.7;
+  const ring = PLOTS.hotel, W = smooth('#b0aca3'), T = flat('#4b4a47'), G = 8.4, H = 3.1, N = 5, TOP = G + N * H + 0.7;
   edges(ring).forEach((e, i) => {
     const w = onWall(f, e, g, 101 + i, i !== 1 && i !== 2), n = Math.round(e.len / 3.1);
     if (i === 1) { w.shops(W, 4.6, 8, 0.8, { sign: 0.8, depth: 0.6 }); w.grid(W, 4.6, G, w.cols(8, e.len / 8 - 1.4), [[5.3, 7.8]], (t0, t1, y0, y1) => w.pane(t0, t1, y0, y1, { n: 3, reveal: W })); w.box(T, 0, e.len, 4.45, 4.62, 0, 1.6); } else w.quad(W, 0, e.len, 0, G);
@@ -417,7 +417,7 @@ function streets(p, f, at) {
 }
 
 export default [{
-  name: 'Nordstan', at: [80, -10], origin: ORIGIN, heading: HEADING, door: L([46, -98]), keep: 210, gates: false, fine: true, solids: northSolids(...NORTH, GATES[0]),
+  name: 'Nordstan', at: [80, -10], origin: ORIGIN, heading: HEADING, door: L([46, -98]), keep: 210, gone: [[92, -229]], gates: false, fine: true, solids: northSolids(...NORTH, GATES[0]),
   build(p, f) {
     const at = (v) => p.ground(...L(v)); // height of the pavement
     castHouse(p, f, at([32, -153])); marbleHouse(p, f, at([56, -71])); thule(p, f, at([80, 5]));

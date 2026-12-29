@@ -2,6 +2,7 @@
 // yard (T72). Where they are: yards/brunnsbo-works.js. The containers and stacks round them are drawn by terrain-yards.js.
 import { BoxGeometry, Color, Float32BufferAttribute, BufferGeometry, Matrix4, Mesh, MeshLambertMaterial, Quaternion, Vector3 } from 'three';
 import { PILES, WALLS } from '../yards/brunnsbo-works.js';
+import { slim } from '../yards/slim.js';
 
 const CONCRETE = ['#a29d92', '#98938a', '#aba699'], THICK = 0.4, PIECE = 5; // m
 const RUST = '#6b4632', DARK = '#33322f', GREY = '#7d8186', PALE = '#b9bcbc', BLUE = '#47627f', BROWN = '#5d4a39', WOOD = '#a3855c';
@@ -77,6 +78,6 @@ export default {
     const mesh = new Mesh(geo, new MeshLambertMaterial({ vertexColors: true }));
     mesh.name = 'brunnsbo-works';
     mesh.castShadow = mesh.receiveShadow = true;
-    ctx.scene.add(mesh);
+    ctx.scene.add(slim(mesh));
   },
 };

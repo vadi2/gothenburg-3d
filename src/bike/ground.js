@@ -11,7 +11,8 @@ const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 't
 /** How far the surface drawn at x,z lies above ctx.heightAt there. y: the height of who asks, for bridges.
  *  now: as it is drawn at this moment. Without it, a pavement that is still to be laid counts too. */
 export function surface(ctx, x, y, z, now = false) {
-  const platform = ctx.platformAt?.(x, z) || ctx.islandAt?.(x, z, y); // tram-platforms.js, ramp-islands.js
+  if (ctx.ferry?.deckAt(x, z)) return 0; // ferry-ride.js
+  const platform = ctx.platformAt?.(x, z, y) || ctx.islandAt?.(x, z, y); // tram-platforms.js, ramp-islands.js
   if (platform) return platform;
   if ((ctx.bridges?.poolAt(x, z, y) ?? null) !== null) return 0; // boards: harbour-pool.js
   const down = ctx.bridges?.sunkUnder?.(x, z, y); // tunnel-mouths.js
@@ -31,7 +32,7 @@ export function surface(ctx, x, y, z, now = false) {
     else if (over < PAVEMENT_REACH && KERBED.has(s.cls)) pavement = true;
     return false;
   });
-  path = Math.max(path, ctx.trackBedAt?.(x, z) || -1, ctx.baysAt?.(x, z) || -1, ctx.laidAt?.(x, z) || -1, ctx.stairAt?.(x, z, true) || -1, ctx.indoorFloor?.(x, z) || -1); // track-beds.js, traffic/parked.js, yards/laid-ground.js, stairs.js, nordstan-inside.js
+  path = Math.max(path, ctx.trackBedAt?.(x, z) || -1, ctx.baysAt?.(x, z) || -1, ctx.laidAt?.(x, z) || -1, ctx.farStreetAt?.(x, z) || -1, ctx.stairAt?.(x, z, true) || -1, ctx.indoorFloor?.(x, z) || -1); // track-beds.js, traffic/parked.js, yards/laid-ground.js, outskirts.js, stairs.js, nordstan-inside.js
   // At its ends a bridge dips below the street on the bank; higher up there is only its deck.
   if (ctx.bridges?.deckUnder(x, z, y)) return Math.max(0, Math.max(street, path) + ctx.groundAt(x, z) - ctx.heightAt(x, z, y));
   if (street > 0) return Math.max(street, path);

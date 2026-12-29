@@ -1,6 +1,6 @@
 // What stands on flat roofs: north-lights in rows, long low ridges, plant, solar panels, planted beds, walls against fire. Where and what: `works` of a look.
 // Every piece stands on four corners A, B, C, D and may have walls and a ridge that runs along A-B. A table of pieces: districts/torpa-roofs.js, kalltorp-roofs.js.
-import { F_RAISED, PLAIN, ROOF_FLAT, ROOF_GLASS, ROOF_METAL } from './styles.js';
+import { F_RAISED, PLAIN, ROOF_FLAT, ROOF_GLASS, ROOF_METAL, ROOF_TILE } from './styles.js';
 
 // Colour, what the shader makes of it, and 2 for a planted roof.
 const SKIN = {
@@ -8,10 +8,14 @@ const SKIN = {
   white: ['#e2e3df', ROOF_METAL], cream: ['#d5d1c0', ROOF_METAL], sheet: ['#a9b0b3', PLAIN], pale: ['#d9dad5', PLAIN], drab: ['#8d867d', PLAIN],
   johannebergRose: ['#9a6a5c', ROOF_METAL], johannebergCopper: ['#8db09e', ROOF_METAL], johannebergBlue: ['#5d8ba6', PLAIN],
   slate: ['#545d67', ROOF_METAL], steel: ['#868d94', ROOF_METAL], sedum: ['#75503f', ROOF_FLAT, 2], moss: ['#4a4630', ROOF_FLAT, 2], lawn: ['#586b38', ROOF_FLAT, 3], hedge: ['#3c4a2a', ROOF_FLAT, 3],
-  yellow: ['#d9cf3c', PLAIN], concrete: ['#b3ada0', PLAIN], timber: ['#b39a82', PLAIN], orange: ['#a9573f', PLAIN], red: ['#c25a4e', PLAIN], dark: ['#4b545b', ROOF_FLAT], brown: ['#6d6461', ROOF_FLAT], light: ['#d6d8d4', ROOF_FLAT], tarred: ['#666a6a', ROOF_FLAT],
+  floor: ['#a2a092', ROOF_FLAT], yellow: ['#d9cf3c', PLAIN], concrete: ['#b3ada0', PLAIN], timber: ['#b39a82', PLAIN], orange: ['#a9573f', PLAIN], red: ['#c25a4e', PLAIN], dark: ['#4b545b', ROOF_FLAT], brown: ['#6d6461', ROOF_FLAT], light: ['#d6d8d4', ROOF_FLAT], tarred: ['#666a6a', ROOF_FLAT],
+  landalaBrown: ['#7d625b', ROOF_METAL], pinkSheet: ['#a56a5e', ROOF_METAL],
   estrid: ['#bcc6cd', ROOF_METAL], copper: ['#a9c8b9', ROOF_METAL], zinc: ['#6c7680', ROOF_METAL], ash: ['#706e6b', ROOF_FLAT], straw: ['#a88d5c', PLAIN],
+  redTile: ['#b0654a', ROOF_TILE], tanTile: ['#a5764c', ROOF_TILE], deepTile: ['#7a4334', ROOF_TILE], oldTile: ['#69463a', ROOF_TILE], soot: ['#2f3337', ROOF_FLAT],
+  turf: ['#3f7a4c', ROOF_FLAT],
+  paleBlue: ['#8fa6b0', ROOF_METAL], link: ['#ccd0c4', ROOF_METAL], copperPale: ['#a9c5b3', ROOF_METAL], stone: ['#b2b3a5', ROOF_METAL],
   verdigris: ['#86aa9b', ROOF_METAL],
-  glass: ['#8fa5ac', ROOF_GLASS], green: ['#8fb8ab', ROOF_GLASS], panel: ['#2a333f', ROOF_GLASS], blueglass: ['#3d6d9c', ROOF_GLASS],
+  glass: ['#8fa5ac', ROOF_GLASS], deepGlass: ['#1d4655', ROOF_GLASS], green: ['#8fb8ab', ROOF_GLASS], panel: ['#2a333f', ROOF_GLASS], blueglass: ['#3d6d9c', ROOF_GLASS],
 };
 
 /**
@@ -66,7 +70,7 @@ function slab(t, ring, mid) {
   const l = Math.hypot(...n) || 1, back = n[0] * (a[0] - mid[0]) + n[1] * (a[1] - mid[1]) + n[2] * (a[2] - mid[2]) < 0;
   n = n.map((q) => (back ? -q : q) / l);
   const long = Math.hypot(...e) || 1, along = (p) => p.reduce((s, q, i) => s + ((q - a[i]) * e[i]) / long, 0);
-  const wide = (t.f & 15) === ROOF_METAL ? 0 : long; // on sheet metal a length means a row of roof windows
+  const wide = [ROOF_METAL, ROOF_TILE].includes(t.f & 15) ? 0 : long; // on sheet and tiles a length means a row of roof windows
   t.setNormal(...n);
   for (const p of ring) { const u = along(p); t.vert(...p, u, Math.sqrt(Math.max(0, p.reduce((s, q, i) => s + (q - a[i]) ** 2, 0) - u * u)), wide, 0); }
   const v = t.nv - ring.length;

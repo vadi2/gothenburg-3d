@@ -12,14 +12,14 @@ const DEEP = 1.5, BOX = 1.25, LOGGIA = 0.7, TOWER = 2.5, STRIP = 1.7, BACK = -5;
 
 /**
  * One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres, seen from outside left to right; `ground(s)`: how high it lies at the part `s` of it; `doors`: the middles of its entrances, as parts of it; `gates`: its gateways, as wallOpenings() in passages.js gives them, with the height of their tops. Each entry of `rows` is for the walls
- * that face `to`, [east, north], if it has that, from `min` to `max` metres long and, with `near`, whose middle is within 6 m of this point [east, north]. Its `parts` go from `from` to `upto`,
+ * that face `to`, [east, north], if it has that, from `min` to `max` metres long and, with `near`, whose middle is within 6 m of this point [east, north], or, with `yards`, that one of these points lies before, at most `reach` (45) m away, or with `away: 1` none of them. Its `parts` go from `from` to `upto`,
  * parts of the length, or with `every` of a stretch of about so many metres that repeats. The bays with a door stay as they are on the ground floor.
  * `gallery`: colour of the fronts of open galleries on every floor above the ground, with uprights in `post` about every 6 metres, and brown doors, or with `doors: 0` without: long balconies.
  * With `screen`, a colour, every other stretch between them has a screen before the ground floor, as high as a man's chest, but not by the stairs. `ways`: where winding stairs end at it, parts of the stretch: gaps in the fronts.
  * `spiral`: winding stairs before a gallery, with a front of sheet in this colour that winds along and a round roof, one at each of `at`, parts of the stretch.
  * `hood`: colour of round hoods on the eaves, half a barrel that runs back into a roof which rises `slope` per metre, 5.5 m wide, one at each of `at`, as over stairs.
  * `bands`: a band of windows on every floor in `frame`, without it none, about `every` metres long and `gap` from the ends of its stretch, on a wall in this colour or, where it is 1, the house's own brick, 2 its own dark boards;
- * `line`: a thin level line at each floor; `only`: just on these floors, counted from 0 at the ground, and nothing on the others.
+ * `above`: metres at the bottom that are left bare, for the foot of the house; `sill`: colour of a level panel of sheet under the windows of every floor; `low: 1`: no window over a door down at the ground (`lowDoors`, parts of the wall too); `line`: a thin level line at each floor; `only`: just on these floors, counted from 0 at the ground, and nothing on the others.
  * `loggias`: colour of the fronts of `n` stacks of loggias side by side.
  * `stairs`: colour of a tower with the stairs before the wall and a little higher than the roof, with a strip of windows in `edge` up both its sides.
  * `bare`: the house's own brick without windows, or with 2 its own dark boards, with `line` as above; `smooth`: 1 for no moulding along its top.
@@ -29,7 +29,7 @@ const DEEP = 1.5, BOX = 1.25, LOGGIA = 0.7, TOWER = 2.5, STRIP = 1.7, BACK = -5;
  * `props`: colour of slanting pillars before the ground floor, one about every 6 metres.
  * `ground`: colour of the band over a ground floor of glass; bands and loggias may stand above it with `first: 1`.
  */
-export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, bays, doors: entrances, gates = [], seed, col, cap, ground }) {
+export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, bays, doors: entrances, lowDoors = [], gates = [], seed, col, cap, ground }) {
   const nx = uy, ny = -ux, fh = eaves / floors, bw = L / Math.max(1, bays);
   let off = 0; // metres that everything is moved out, for the front of the tower
   const P = (u, y, o, a = 1, b = 1, l = 2, e = 9) => t.vert(ax + ux * u + nx * (o + off), base + y, -(ay + uy * u + ny * (o + off)), a, b, l, e);
@@ -159,11 +159,13 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
       const n = Math.max(1, Math.round((b - a) / p.every)), step = (b - a) / n, gap = p.gap ?? 0.35;
       const skin = p.bands === 1 ? brick : p.bands === 2 ? boards : (...at) => { paint(p.bands, 0); flat(...at, 0.02); };
       if (p.only) for (const f of p.only) cover(a, b, f * fh, Math.min(eaves, (f + 1) * fh), skin);
-      else cover(a, b, first * fh, eaves, skin);
+      else cover(a, b, first * fh + (p.above ?? 0), eaves, skin);
       for (let f = first; f < floors; f++) for (let i = 0; i < n && p.frame && (!p.only || p.only.includes(f)); i++) {
         const l = a + i * step + gap, r = a + (i + 1) * step - gap;
+        if (p.low && !f && lowDoors.some((s) => s * L + 1 > l && s * L - 1 < r)) continue;
         if (free(l, r, f) && over(l, r) < f * fh + 0.9) windows(l, r, f * fh + 0.95, f * fh + 2.25, p.frame, f);
       }
+      if (p.sill) { paint(p.sill, 0); for (let f = Math.max(1, first); f < floors; f++) flat(a, b, f * fh - 0.45, f * fh + 0.86, 0.035); }
       if (p.line) lines(a, b, p.line);
     },
     loggias(p, a, b, first) {
@@ -236,9 +238,12 @@ export function dressFronts(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
       for (let i = 0; i < n; i++) { const l = a + i * step + 0.2, r = l + step - 0.4; if (free(l, r, 0) && over(l, r) < 1.5) windows(l, r, 0.15, fh - 0.55, '#4a4a48', 40); }
     },
   };
+  /** Does this point lie before the wall, at most `reach` metres away? */
+  const before = (reach) => ([x, y]) => { const u = (x - ax) * ux + (y - ay) * uy, o = (x - ax) * nx + (y - ay) * ny; return u > 0 && u < L && o > 0 && o < reach; };
   for (const r of rows) {
     if (r.to && nx * r.to[0] + ny * r.to[1] < 0.85 || L < (r.min ?? 0) || L > (r.max ?? Infinity)) continue;
     if (r.near && Math.hypot(ax + (ux * L) / 2 - r.near[0], ay + (uy * L) / 2 - r.near[1]) > 6) continue;
+    if (r.yards && r.yards.some(before(r.reach ?? 45)) === !!r.away) continue;
     const times = r.every ? Math.max(1, Math.round(L / r.every)) : 1, M = L / times;
     for (let k = 0; k < times; k++) for (const p of r.parts) for (const kind in KINDS) if (p[kind]) KINDS[kind](p, (k + p.from) * M, (k + p.upto) * M, p.first ?? 0);
   }

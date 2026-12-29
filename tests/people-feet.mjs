@@ -7,7 +7,7 @@
 // A picnic is on grass, not on a playground or a car park in the park.
 // Drivers brake for them, and nobody waits for ever for a car that stands in their way. And faces: eyes blink now and then and open again, find what they are to look at, and mouths move in speech only.
 // Build first (npm run build). Usage: node tests/people-feet.mjs [outDir]. Writes people-feet-report.json.
-// run-all: 27 s
+// run-all: 70 s
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
@@ -113,7 +113,8 @@ try {
       const { ctx, land } = window.__game, { THREE } = ctx;
       land(x, z);
       // The slabs are built and looked up a slice per frame. Carry on until people are there and the slabs have settled.
-      const triangles = () => { let n = 0; ctx.scene.getObjectByName('street-details')?.traverse((o) => { if (o.isMesh && !o.isInstancedMesh) n += o.geometry.attributes.position.count; }); return n; };
+      let details; // looked for only until it is there: that takes long in a city of so many objects
+      const triangles = () => { let n = 0; (details ??= ctx.scene.getObjectByName('street-details'))?.traverse((o) => { if (o.isMesh && !o.isInstancedMesh) n += o.geometry.attributes.position.count; }); return n; };
       let known = -1, calm = 0;
       for (let i = 0; i < 6000 && calm < 300; i++) {
         ctx._update(1 / 30);
@@ -130,20 +131,27 @@ try {
       ray.far = 1.5;
       // A ray looks at every triangle of a mesh, and streets and lawns are meshes of the whole city. So those are cut up here into the
       // triangles over each 4 m square nearby. What has moved or changed since is asked as a whole.
-      const CELL = 4, cut = [], whole = [], square = (v) => Math.floor(v / CELL), v = new THREE.Vector3();
+      const CELL = 4, cut = [], whole = [], square = (v) => Math.floor(v / CELL), ball = new THREE.Sphere();
       for (const o of ground) {
         const { index, attributes: { position }, drawRange } = o.geometry, count = index?.count ?? position.count;
         if (count < 600 || Array.isArray(o.material) || o.isSkinnedMesh || o.isBatchedMesh || o.geometry.morphAttributes.position) { whole.push(o); continue; }
-        const squares = new Map(), end = Math.min(count, drawRange.start + drawRange.count);
-        for (let i = drawRange.start; i + 2 < end; i += 3) {
-          const t = [i, i + 1, i + 2].map((k) => (index ? index.getX(k) : k)), p = t.map((k) => { v.fromBufferAttribute(position, k).applyMatrix4(o.matrixWorld); return [v.x, v.z]; });
-          const [x0, x1] = [Math.min(p[0][0], p[1][0], p[2][0]), Math.max(p[0][0], p[1][0], p[2][0])], [z0, z1] = [Math.min(p[0][1], p[1][1], p[2][1]), Math.max(p[0][1], p[1][1], p[2][1])];
+        const squares = new Map(), end = Math.min(count, drawRange.start + drawRange.count), m = o.matrixWorld.elements;
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        ball.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
+        // Millions of triangles in every place, nearly all of them far away: no lists before one is near.
+        if (Math.abs(ball.center.x - cam.x) < ball.radius + 40 && Math.abs(ball.center.z - cam.z) < ball.radius + 40) for (let i = drawRange.start; i + 2 < end; i += 3) {
+          let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+          for (let k = i; k < i + 3; k++) {
+            const n = index ? index.getX(k) : k, px = position.getX(n), py = position.getY(n), pz = position.getZ(n), wx = m[0] * px + m[4] * py + m[8] * pz + m[12], wz = m[2] * px + m[6] * py + m[10] * pz + m[14];
+            if (wx < x0) x0 = wx; if (wx > x1) x1 = wx; if (wz < z0) z0 = wz; if (wz > z1) z1 = wz;
+          }
+          if (!(x0 < cam.x + 40 && x1 > cam.x - 40 && z0 < cam.z + 40 && z1 > cam.z - 40)) continue;
+          const t = [i, i + 1, i + 2].map((k) => (index ? index.getX(k) : k));
           for (let a = square(Math.max(x0, cam.x - 40)); a <= square(Math.min(x1, cam.x + 40)); a++) for (let b = square(Math.max(z0, cam.z - 40)); b <= square(Math.min(z1, cam.z + 40)); b++) {
             const k = `${a},${b}`;
             if (squares.has(k)) squares.get(k).push(...t); else squares.set(k, [...t]);
           }
         }
-        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
         for (const [k, list] of squares) {
           const g = new THREE.BufferGeometry(), piece = new THREE.Mesh(g, o.material);
           g.setAttribute('position', position); g.setIndex(list); g.boundingSphere = o.geometry.boundingSphere;
@@ -268,7 +276,9 @@ try {
     land(x, z);
     const layer = ctx.scene.getObjectByName('people-scanned'), { joints, data, stride } = layer.userData.bones, bind = new THREE.Matrix4(), body = new THREE.Matrix4();
     const guests = () => ctx.crowd.groups.filter((g) => g.table && g.mode === 'sit' && !g.up && Math.hypot(g.x - x, g.z - z) < 35).flatMap((g) => g.members.map((p, i) => ({ g, p, i }))).filter(({ p }) => p.glass && p.scan?.row >= 0);
-    for (let i = 0; i < 100 && guests().length < 6; i++) await step(30);
+    await step(60);
+    // Chance seats the guests when one arrives, 2 to 16 of them, and after that nobody comes: too few, and one arrives again.
+    for (let i = 0; i < 20 && guests().length < 8; i++) { land(0, 2000); await step(60); land(x, z); await step(60); }
     await step(40); // who was drawn at the place before keeps a row for a second
     // Where a joint is in the world: where it is in the model, moved by its matrix in the row of this person, then by the matrix of the body.
     const where = ({ scan }, name) => {

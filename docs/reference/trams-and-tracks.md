@@ -49,7 +49,8 @@ the south-western way into the depot on Ringön (-460,-1540), the yard at (2263,
 **Between the tracks** at Mariaplan, at the junction (-3262, 1990), in the depot in Majorna and up to Hisingsbron at (-225, -1222) the photo shows asphalt, not lawn: `JUNCTIONS` in `pipeline/asphalt_yards.py`, which unlike `YARDS` reaches up to the carriageways.
 South-west of the first two the tracks do lie in gravel.
 
-**A missing track** (25 December). Overture has a way that is both tramway and bus lane only as a road. `MISSING` in `pipeline/planned_tracks.py` adds the one where that broke a track: Järntorget towards
+**Missing tracks** (25 and 26 December). Overture has a way that is both tramway and bus lane only as a road. OpenStreetMap has eight of them, 900 m in all, and `MISSING` in `pipeline/planned_tracks.py` adds
+them: both tracks of Norra Hamngatan from Brunnsparken to Drottningtorget, the track to the west in Stampgatan from (588, -44) by the station to there, and Järntorget towards
 Stenpiren. Första Långgatan west of x -925 keeps its gravel: on the photo the ground beside the rails is browner there than the asphalt further east.
 
 **Crossings** [the same, "Övergångar över spår", 2023-10-24]: the surface between the tracks is black or grey asphalt; across the path a **yellow line** (slabs or thick paint); bollards 90 cm high,
@@ -62,7 +63,8 @@ Next to stops the aerial photo shows **broad, faded yellow bars** parallel to th
 **Platforms.** Cream edge stones, white ribbed strip, glass shelter, railing on the street side, blue stop signs, many waiting people.
 **Stop signs** [the Marklandsgatan photos above]: a wide dark board, about 1.3 m by 0.45 m (judged by eye), at head height and a half: a light blue square `#38a3cd` with the
 platform's letter in white on a black disc, beside it up to four lines, each number in its line's colour with the destination in white. Posts are thick and nearly black. The
-operator's logo under the letter is left out in the game. Drawn on every platform since T10 round 38. Not drawn yet: black-and-yellow posts at the end of the platform, dark brick-red paving.
+operator's logo under the letter is left out in the game. Drawn on every platform since T10 round 38,
+since T76 with the lines that really stop there and the letter it has on OpenStreetMap; the board is higher where more than three lines stop, up to five (assumed); where the game has no platform the sign stands at the nearest free place, its board along the track if it would hang over a street. No sign where no line stops. Not drawn yet: black-and-yellow posts at the end of the platform, dark brick-red paving.
 **Long roofs** [the same photos]: over the whole platform, on both sides of the tracks and doubled on the south side: milky plastic sheets bent over thin black ribs, a nearly black steel frame, one row of
 thick square posts, arms rising from each to both eaves. Drawn since T10 round 44 (`src/features/trams/barrel-roof.js`), 2 m wide (two of them stand 2.1 m apart), 3.05 m up to the eaves and 0.42 m of rise, all by eye.
 **Wires.** Dense at Järntorget: a web of crossing spans with small ring-shaped junctions, against the sky from every direction.
@@ -82,6 +84,48 @@ such curves in the data (T10 round 39), and `street-wear.js` bends the rails bet
 
 **Stops at night** (T10 round 52, no photo by night looked at): white strip lights under the roofs, the boards lit from within, and a lamp on the nearest tram pole where a platform had none within 13 m. All three are a guess after what such stops have.
 **The ground at stops** (T10 round 53): the map has the roofs but not what they stand on, so 52 of 190 stood in the grass. `pipeline/stop_ground.py` lays asphalt under them and up to the platform (`stop-ground.json`); squares and setts stay. That it is asphalt is a guess.
+**Stops on a viaduct** (T10 round 61; the city's aerial photo of 2025): only two of the 222 places where trams stop lie high up, Eketrägatan and the one by the footbridge at (-1290,-1486). At both, a pale platform runs
+along either side of the tracks, its railing about 3.6 to 4.1 m from the middle of the track, with one roof of about 10.5 m by 1.6 m against the railing. Eketrägatan's are reached by stairs in the west and a path in the east, the other's from
+the footbridge, which crosses the tracks on the level. `pipeline/tram_stop_decks.py` adds them as footways on the first level, so the viaduct gets wider there; the stairs and paths of the map ran into the tracks and end on the platforms now.
+Whoever is up there asks with their height: `ctx.platformAt(x, z, y)`; without one it means the ground below. Test: `tests/viaduct-stops.mjs`. **A guess:** the height, 0.3 m above the deck as at other stops, and the look of the shelters. The masts of the wires go by their own height too: solid on the deck, and not in the street below.
+
+**Trams beyond the map** (T10 round 64): they used to vanish at the edge of the detailed map. Now they run on over the tracks of `beyond-rails.js` for 500 m (`REACH` in `trams.js`)
+(`src/features/trams/beyond.js`), and come back on the track beside. Not at (-3973, -677): there a tunnel follows after 180 m that the data leaves out. On the line to Frölunda they end after 195 m, before the bridge of Tunnlandsgatan: as the land lies out there it is only
+2.8 m above the track (`LOW_BRIDGES`). The line to Frölunda by Axel Dahlströms torg
+and a track near Linnéplatsen were closed to trams since the first version ("a car park", "a house"); nothing stands on them now, so trams run there too. No wires out there yet. Test: `tests/trams-beyond.mjs`.
+
+**Tracks beyond the map** (T10 round 65, `beyond-rails.js`): rails and a proper bed on all 138 km, where only the first 500 m had them. Seen in the aerial photo of 2025: ballast with slopes on open ground, one bed under tracks that lie side by side,
+rails in asphalt through yards, squares and streets (no ballast there). A road or path that crosses above on a bridge does not count as such a street. Bridges begin at the tops of the two banks and stand on pillars, with room below; one with less than 2.5 m below it is
+drawn as ordinary track, because the land of the game lacks the cut there (Kviberg, (3545,-3232)). Tracks that Overture tags as tunnel but that lie in the open at the station of Mölndal are in the data (`COVERED` in `pipeline/beyond_rails.py`).
+**Guesses:** the pale concrete and parapets of the viaduct in Biskopsgården are from the photo, its thickness and the distance of its pillars are not; nor are the pillars of the railway's bridges. The heights are those of the game's land, evened out over 30 m each way for trams and 60 m for trains, and 8 m in asphalt.
+
+**Shelters**: a stop within 10 m of a shelter of the map, on the same side of the street, gets none of the game's own (`street-details.js`); 81 stood within 5 m of one before.
+
+## The lines, from 13 December 2026
+[The operator's line map of that day and its news page on the change; OpenStreetMap's 24 route relations, ODbL, as of 20 December 2026; T76, 27 December.] Twelve lines, every one as often as the next (8 minutes apart in the
+peaks, 10 by day), so the game has trams on each in proportion to its length. Number box and digits in the line's colour:
+
+| Line | From | To | Colour, digits | Runs by |
+|---|---|---|---|---|
+| 1 | Tynnered | Östra Sjukhuset | white, dark | Stenpiren |
+| 2 | Högsbotorp | Biskopsgården | yellow, dark | Seminariegatan, Vasaplatsen, Grönsakstorget, Brunnsparken |
+| 3 | Marklandsgatan | Kålltorp | blue, white | Mariaplan, Järntorget, Vasaplatsen, Valand, Brunnsparken |
+| 4 | Mölndal | Angered | green, white | Korsvägen, Valand, Brunnsparken |
+| 5 | Länsmansgården | Östra Sjukhuset | red, white | Lilla Bommen, Brunnsparken, Korsvägen, Virginsgatan |
+| 6 | Länsmansgården | Kortedala | orange, dark | Järntorget, Sahlgrenska, Korsvägen, Scandinavium |
+| 7 | Tynnered | Bergsjön | brown, white | Sahlgrenska, Vasaplatsen, Brunnsparken |
+| 8 | Frölunda | Angered | purple, white | Sahlgrenska, Korsvägen |
+| 9 | Kungssten | Angered | light blue, dark | Järntorget, Grönsakstorget, Brunnsparken |
+| 10 | Guldheden (Doktor Sydows Gata) | Lindholmen | light green, dark | Chalmers, Valand, Brunnsparken, Lilla Bommen |
+| 11 | Saltholmen | Bergsjön | black, white | Fjällgatan, Stenpiren, Brunnsparken |
+| 12 | Mölndal | Lindholmen | turquoise, dark | Korsvägen, Scandinavium, Drottningtorget |
+
+Left out: line 13 (five trips on weekday mornings, one way only) and the museum trams. **The stops Lana and Ekedal closed on 13 December 2026**; the map still has them. It also has places where no line stops (Älvsborgsplan, the
+reserve stops by Vasa Viktoriagatan, a third pair at Brunnsparken, two at Marklandsgatan, one at Wavrinskys Plats): on tracks of a line they are out of `STOPS` in `src/features/trams.js`, or its trams would stop there.
+`pipeline/tram_lines.py` fetches the lines, `src/features/trams/lines.js` finds each on the game's tracks, both ways, and `tests/tram-lines.mjs` rides them. A new timetable: change `LINES` in the script and run it.
+**One track for both ways**: the bridge over Slakthusgatan (2262,-2470), on the way to Angered. The data has it in one direction only; `SINGLE` in `trams.js` adds the other, and one tram waits for the other there.
+Sources: [line map](https://www.vasttrafik.se/globalassets/media/kartor/linjenatskartor/sparvagn/480580_sparvagn-stombuss-bat_a3.pdf), [closed stops](https://www.vasttrafik.se/om-vasttrafik/nyhetsarkiv/forandringar-i-sparvagnstrafiken-hallplatserna-ekedal-och-lana-dras-in/),
+[how often](https://www.vasttrafik.se/globalassets/media/dokument/styrelsehandlingar-och-protokoll/moten-2025/13-juni/nr-11.1-trafikplan-2026_rev.pdf) (page of the trams), OpenStreetMap relations 5455642 and 5455643 (line 1) and those in the script.
 
 ## Railway beds from above
 [The city's aerial photo, 2025, CC0, twelve places from Olskroken to Sävenäs and Backaplan looked at.] A track bed is a warm brown, 0.3 to 0.4 times as bright as a sunlit street beside it, brownest between the rails; the sleepers are hardly lighter
@@ -103,3 +147,8 @@ The bridge lies about 11 degrees north of east on the photo; in the game 8, wher
 Tracks lead from the pit to the wall of the roundhouse, so none of them ends at a buffer stop. Eleven of them are on the map, and two more tracks lead away from the pit; the photo shows a few more in the south, half under asphalt, which the game does not have.
 **A guess:** girders, pivot and wheels under the bridge, the railings, the look of the hut, and the gates (4.3 m high, 3.5 m wide, 2.9 m where two tracks lie close).
 **Left out:** a small sunken landing in the wall in the north-west (3076,-2027), and the engines and vans that stand in the yard on the photo.
+
+## The coaches on the sidings at Marieholm
+[The city's aerial photo of 2025, straightened along each track; T10, 26 December.] West of the main line, x 2170 to 2240, z -3440 to -2880, about 110 old coaches, vans and wagons stand on nine sidings, many coupled close, with a steam engine by the level crossing
+at z -3045 and a shed about 5.5 m wide and 149 m long over the westernmost track, its roof two thirds rust and one third pale sheet. Most coaches measure 22 to 23 m, most vans 7 to 14 m, all about 3 m wide. Where each begins and ends and the colour of its roof
+are in `src/features/trams/yard-wagons-list.js`. The ground is grey stone, reddish gravel west of the shed. **A guess:** the colours and windows of their sides, the type of the engine, what lies in the open wagons, and the shed's walls and doors.

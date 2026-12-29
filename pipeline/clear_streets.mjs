@@ -57,7 +57,7 @@ for (const h of city.all) {
 // driveway; but one on the pavement, or at the edge of a bus lane, beats one in the lane or across the street.
 const WALK = ['footway', 'path', 'pedestrian', 'steps'], SLOW = [...WALK, 'service', 'busway', 'unknown'], NEAR = 4;
 for (const h of city.all) {
-  if (h.b.c !== 'shelter' || h.area > SMALL) continue;
+  if (h.b.c !== 'shelter' || h.area > SMALL || city.onViaduct(h)) continue;
   const lane = (e) => (surface(e) || e.s.c === 'cycleway') && !e.s.br && !(e.s.lv < 0); // a shelter may stand under a bridge
   const points = city.pointsIn(h), on = share(points, (x, z) => city.linesAt(x, z).some(lane));
   if (on <= TOUCH) continue;

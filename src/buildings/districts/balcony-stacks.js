@@ -11,13 +11,17 @@ const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT), RAIL = 0.95, WHITE = '#e6e4de';
  * look away from this point [east, north] in the yard:
  * `every`: about so many metres from one group of balconies to the next, on whole bays and beside the doors, or `at`: points [east, north] within 3 m of the wall, for
  * single ones, each before the window it is nearest to, or `u`: where the middle of the only group is, as a part of the wall's length.
+ * `min`, `max`: only on walls of so many metres.
+ * `from`: the floor of the lowest balcony, where the ground lies high above the foot of the house; below it the wall stays as it is.
+ * `clear`: every group begins at the lowest floor that leaves so many metres above the ground at the wall, and not at all where only the uppermost would.
+ * `cover`: `field` reaches over so many whole bays, and a group placed with `at` stands in the middle of them, so that no window beside it is cut.
  * `n`, `w`, `gap`: balconies in a group, width of one, wall between them. `deep`: how far they stand out. `rail`: their colour.
  * `field`: colour of the wall behind them, with a glazed door and a window to each balcony. `between`: colour of the strip between two. `screen`: colour of the uprights at their sides. `tooth`: three-cornered, deepest at the right-hand end, or with -1 at
  * the left-hand one. `top`: a small roof over the uppermost one, in this colour.
  * `panels`: { from, upto, col, brick, win, low }, parts of the length from the ground to the eaves, `win`: one window up the middle on each floor, `low`: metres that
  * a coloured one goes on below the floor of the house, where the street falls.
  */
-export function dressStacks(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap }) {
+export function dressStacks(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, bays, door, seed, col, cap, ground }) {
   const nx = uy, ny = -ux, fh = eaves / floors;
   const P = (u, y, o, a = 1, b = 1, l = 2, e = 9) => t.vert(ax + ux * u + nx * o, base + y, -(ay + uy * u + ny * o), a, b, l, e);
   const paint = (hex, flags = F_RAISED) => { t.setColor(cap.set(hex)); t.setFac(PLAIN, seed, 1, flags); };
@@ -42,7 +46,7 @@ export function dressStacks(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
   if (door) for (let b = (door - 1) % ENTRANCES; b < bays; b += ENTRANCES) doors.add(b);
 
   for (const r of rows) {
-    if (nx * r.to[0] + ny * r.to[1] < 0.8) continue;
+    if (nx * r.to[0] + ny * r.to[1] < 0.8 || L < (r.min ?? 0) || L > (r.max ?? Infinity)) continue;
     if (r.away && nx * (ax + (ux * L) / 2 - r.away[0]) + ny * (ay + (uy * L) / 2 - r.away[1]) < 0) continue;
     for (const p of r.panels ?? []) {
       const a = p.from * L, b = p.upto * L, m = (a + b) / 2;
@@ -50,14 +54,14 @@ export function dressStacks(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
       else { paint(p.col, 0); flat(a, b, -(p.low ?? 0), eaves, 0.02); }
       if (p.win) for (let f = 0; f < floors; f++) pane(m - p.win / 2, m + p.win / 2, f * fh + 0.85, f * fh + 2.2, 0.03, luck(m, f));
     }
-    const { n = 1, w, gap = 0, deep = 1.3, rail = WHITE, field, between, screen, tooth, top } = r, bw = L / bays, wide = n * w + (n - 1) * gap;
+    const { n = 1, w, gap = 0, deep = 1.3, rail = WHITE, field, between, screen, tooth, top, clear, cover } = r, bw = L / bays, wide = n * w + (n - 1) * gap;
     const outline = (a, b, d) => (tooth ? [[a, 0], [tooth > 0 ? b : a, d], [b, 0]] : [[a, 0], [a, d], [b, d], [b, 0]]);
     const starts = [];
     if (r.u !== undefined) starts.push(r.u * L - wide / 2);
     else if (r.at) {
       if (bays) for (const [x, y] of r.at) {
         const u = (x - ax) * ux + (y - ay) * uy;
-        if (u > 0 && u < L && Math.abs((x - ax) * nx + (y - ay) * ny) < 3) starts.push((Math.floor(u / bw) + 0.5) * bw - wide / 2); // before a window of the shader's
+        if (u > 0 && u < L && Math.abs((x - ax) * nx + (y - ay) * ny) < 3) starts.push((cover % 2 === 0 ? Math.round(u / bw) : Math.floor(u / bw) + 0.5) * bw - wide / 2); // before a window of the shader's, or between two
       }
     } else if (r.every && L > wide + 8 && bays) {
       // From the edge of one bay to that of another, so that no window of the wall is cut in half, and never over a door.
@@ -71,16 +75,20 @@ export function dressStacks(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
       }
     }
     for (let s of starts) {
+      const [f0, f1] = cover ? [-1, 1].map((e) => Math.max(0, Math.min(L, s + wide / 2 + (e * cover * bw) / 2))) : [];
       s = Math.max(0.2, Math.min(s, L - wide - 0.2)); // not past the corner of the house
       if (r.every && [...doors].some((b) => { const m = (b + 0.5) * bw; return m > s - 0.95 && m < s + wide + 0.95; })) continue; // moved in from the corner, it would cover the edge of a door
-      if (field) { paint(field, 0); flat(s - 0.15, s + wide + 0.15, 0.1, eaves - 0.05, 0.02); }
-      if (between) { paint(between); for (let i = 1; i < n; i++) flat(s + i * (w + gap) - gap, s + i * (w + gap), 0.1, eaves - 0.4, 0.025); }
+      const from = clear ? Math.max(r.from ?? 1, Math.ceil((Math.max(...[0, 0.5, 1].map((q) => ground((s + wide * q) / L))) + clear + 0.2) / fh)) : r.from;
+      if (clear && from > floors - 2) continue;
+      const low = from ? from * fh - 0.2 : 0.1;
+      if (field) { paint(field, 0); flat(f0 ?? s - 0.15, f1 ?? s + wide + 0.15, low, eaves - 0.05, 0.02); }
+      if (between) { paint(between); for (let i = 1; i < n; i++) flat(s + i * (w + gap) - gap, s + i * (w + gap), low, eaves - 0.4, 0.025); }
       for (let i = 0; i < n; i++) {
         const a = s + i * (w + gap), b = a + w;
         const [d0, d1, w0, w1] = i % 2 ? [a + 0.2, a + 1.05, a + 1.3, b - 0.3] : [b - 1.05, b - 0.2, a + 0.3, b - 1.3]; // door, window
-        if (field) for (let f = 0; f < floors; f++) { const y = f * fh; pane(d0, d1, y + 0.1, y + 2.2, 0.03, luck(a, f)); pane(w0, w1, y + 0.9, y + 2.2, 0.03, luck(a, f)); }
+        if (field) for (let f = from ?? 0; f < floors; f++) { const y = f * fh; pane(d0, d1, y + 0.1, y + 2.2, 0.03, luck(a, f)); pane(w0, w1, y + 0.9, y + 2.2, 0.03, luck(a, f)); }
         const edge = outline(a, b, deep);
-        for (let f = 1; f < floors; f++) {
+        for (let f = from ?? 1; f < floors; f++) {
           const y = f * fh;
           paint('#c9c7c0'); level(edge, y - 0.18, -1); level(edge, y, 1);
           paint(rail, 0); skirt(edge, y - 0.2, y + RAIL);
@@ -90,9 +98,26 @@ export function dressStacks(t, rows, { ax, ay, ux, uy, L, base, eaves, floors, b
           paint(top); level(roof, eaves - 0.12, 1);
           paint(WHITE); level(roof, eaves - 0.3, -1); skirt(roof, eaves - 0.32, eaves - 0.1);
         }
-        if (screen) { paint(screen, 0); for (const u of i && gap < 0.3 ? [b] : [a, b]) plate(u, 0, u, deep * 0.85, fh * 0.96, eaves - 0.08); }
+        if (screen) { paint(screen, 0); for (const u of i && gap < 0.3 ? [b] : [a, b]) plate(u, 0, u, deep * 0.85, from ? low : fh * 0.96, eaves - 0.08); }
       }
     }
   }
   t.setNormal(nx, 0, -ny); t.setColor(col);
+}
+
+/** Upright screens at both sides of a stack of balconies, `wide` metres to each side of (x, z), from `from` to `to` in world height; the wall runs along the unit vector (dx, dy). `balcony.screen` in ../suburbs.js. */
+export function sideScreens(t, x, z, dx, dy, wide, from, to, seed) {
+  const DEEP = 1.1, THICK = 0.05, nx = dy, nz = dx;
+  t.setDepth(0); t.setFac(PLAIN, seed, 1, F_RAISED);
+  for (const side of [-1, 1]) for (const face of [-1, 1]) {
+    const u = side * wide + (face * THICK) / 2, px = x + dx * u, pz = z - dy * u, ends = face > 0 ? [DEEP, 0] : [0, DEEP];
+    t.setNormal(dx * face, 0, -dy * face);
+    for (const [o, y] of [[ends[0], from], [ends[1], from], [ends[1], to], [ends[0], to]]) t.vert(px + nx * o, y, pz + nz * o, 1, 1, 2, 9);
+    t.quad();
+  }
+  t.setNormal(nx, 0, nz);
+  for (const side of [-1, 1]) {
+    for (const [u, y] of [[-1, from], [1, from], [1, to], [-1, to]]) { const at = side * wide + (u * THICK) / 2; t.vert(x + dx * at + nx * DEEP, y, z - dy * at + nz * DEEP, 1, 1, 2, 9); }
+    t.quad();
+  }
 }

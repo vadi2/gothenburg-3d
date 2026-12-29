@@ -27,6 +27,9 @@ const WHITE_CORNERS = [{ to: [0.47, 0.88], from: 0, upto: 0.35 }, { to: [-0.88, 
 const EAST = [0.96, 0.29], MUSTARD = '#ac9d7e', BRICK = '#81523e', RED = '#8a4234';
 const SHOPS = { style: LAMELLA, walls: [MUSTARD], roof: 'gabled', pitch: 0.55, felt: '#d58f68', tiles: 2, plain: 1, hall: 2, sober: 2 };
 const CLUB = { style: LAMELLA, walls: [BRICK], brick: 1, roof: 'gabled', pitch: 0.84, steep: 1, felt: '#bf7a5d', soffit: RED, tiles: 2, plain: 1, hall: 1, sober: 2 };
+/** Pointed windows in the gable whose middle is at x east, y north. */
+const lancets = (x, y) => ({ kind: 'lancets', near: [x, y], wall: BRICK, pitch: CLUB.pitch });
+const PORCH = { w: 5.3, out: 2 };
 const CHIMNEY = [-3632.8, 1247.8]; // east, north
 const stack = (r) => [-r, -r, r, -r, r, r, -r, r].map((v, i) => v + CHIMNEY[i % 2]);
 // Read off the aerial photo of 2025, see ../slope-works.js: windows set back in cuts of the slope, between cheeks and fins of dark red sheet; low chimneys; the glass gable to the yard.
@@ -56,8 +59,8 @@ export const LOOKS = {
   // Three later point blocks by the crossing: salmon plaster, white corners and balconies, low hipped roofs of grey sheet.
   jattPoint: { style: LAMELLA, walls: ['#cda491'], roof: 'hipped', pitch: 0.18, sheet: '#8b9396', fresh: 1, seed: 6, stretch: WHITE_CORNERS, balcony: { cols: ['#dcdcd6'], every: 2, to: [-0.45, -0.89] } },
   // Shops, boilers and a youth club under one roof, 1954: mottled brick, steep orange tiles with dark red edges, and the tall chimney with a black head.
-  jattClub: CLUB,
-  jattClubSouth: { ...CLUB, tower: [{ ring: stack(0.85), h: 15.4, ground: 1, wall: BRICK, brick: 1, cap: BRICK }, { ring: stack(1), h: 18.8, from: 15.4, wall: '#2f3134', cap: '#2f3134' }] },
+  jattClub: { ...CLUB, art: [lancets(-3643.9, 1264)] },
+  jattClubSouth: { ...CLUB, art: [lancets(-3630.9, 1225.3), { kind: 'porch', near: [-3640, 1233.7], wall: BRICK, w: PORCH.w, out: PORCH.out }], tower: [{ ring: stack(0.85), h: 15.4, ground: 1, wall: BRICK, brick: 1, cap: BRICK }, { ring: stack(1), h: 18.8, from: 15.4, wall: '#2f3134', cap: '#2f3134' }] },
   jattClubLow: { style: LAMELLA, walls: [BRICK], brick: 1, plain: 1, hall: 1, roof: 'flat', cap: RED, board: 0.3, deck: ['#b46c62'] },
 };
 
@@ -83,7 +86,6 @@ export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) if (/^jatt(Shop|Club)/.test(b.look)) {
     b.tops = houseAt(TOPS, b.r[0])?.[2];
-    if (/^jattClub(South)?$/.test(b.look)) b.attic = 1; // windows high in the gables
     if (b.look === 'jattClubSouth') b.noDoor = [CHIMNEY[0], -CHIMNEY[1]];
   }
   return found;

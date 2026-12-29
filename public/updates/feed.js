@@ -44,6 +44,8 @@ export function createFeed(base, { onChange, every = EVERY, tested = true, needs
     get busy() { return busy; },
     /** Whether the list is still the one of the copy. */
     get onlyCopy() { return doneAt === feed.copy?.at; },
+    /** Whether it is in the game that is published beside this list (scripts/updates-copy.mjs). */
+    isLive: (u) => u.at <= feed.copy?.built,
     /** Newest first, with none missing between them. */
     list: () => [...known.values()].filter((u) => u.at >= feed.from).sort((a, b) => b.at - a.at || b.id - a.id),
     older, start, again,

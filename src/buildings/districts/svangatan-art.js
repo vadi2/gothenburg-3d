@@ -3,12 +3,12 @@
 const WHITE = '#cfcabe', JOINT = '#aaa598', TRIM = '#ddd9ce', WORN = '#8f8778', GLASS = '#39434a', FRAME = '#e4e1d8', SHEET = '#a4543f';
 
 /** Points [u, y] of an arch over `m`, `r` wide to each side, its foot at `y`. */
-const arch = (m, y, r, n = 10) => Array.from({ length: n + 1 }, (_, i) => [m + Math.cos((i / n) * Math.PI) * r, y + Math.sin((i / n) * Math.PI) * r]);
+export const arch = (m, y, r, n = 10) => Array.from({ length: n + 1 }, (_, i) => [m + Math.cos((i / n) * Math.PI) * r, y + Math.sin((i / n) * Math.PI) * r]);
 /** A flat shape seen from `m`, y: `line` counts against the clock. */
-const fan = (quad, m, y, line, out) => { for (let i = 0; i + 1 < line.length; i++) quad([[m, y], line[i], line[i + 1], line[i + 1]], out); };
+export const fan = (quad, m, y, line, out) => { for (let i = 0; i + 1 < line.length; i++) quad([[m, y], line[i], line[i + 1], line[i + 1]], out); };
 
 /** What lies behind the outline `line` of a gable, right to left as seen from the street: a slope or a cheek for each of its edges, from `out` to `back`. */
-function behind({ t, at, ux, uy }, line, out, back) {
+export function behind({ t, at, ux, uy }, line, out, back) {
   for (let i = 0; i + 1 < line.length; i++) {
     const [p, q] = [line[i], line[i + 1]], l = Math.hypot(q[0] - p[0], q[1] - p[1]), a = (q[1] - p[1]) / l, b = (p[0] - q[0]) / l;
     t.setNormal(ux * a, b, -uy * a);

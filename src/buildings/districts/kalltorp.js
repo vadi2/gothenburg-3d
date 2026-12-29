@@ -5,6 +5,8 @@ import { LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { inside, signedArea } from '../shapes.js';
 import { houseAt, settleHouses } from './settle.js';
 import { TOPS } from './kalltorp-tops.js';
+import { addEnds } from './kalltorp-ends.js';
+import { FLOORS } from './kalltorp-floors.js';
 import * as MUNKEBACK from './kalltorp-roofs.js';
 import * as GREEN from './kalltorp-green-roofs.js';
 import { BOX_ANNEXE, BOX_EAST, BOX_LOW, BOX_WEST, CENTRE_ROOF, CORNER_ROOF, DECK, OFFICE_ROOF, SCHOOL_SHOP, STATION_LOW, STATION_ROOF, STORE_NORTH, STORE_ROOF, SUNNY_ROOF, TERRACE_SUN, WHITE_TOP } from './kalltorp-centre.js';
@@ -173,7 +175,12 @@ const HOUSES = [
   [3820, -528, 'kallSheet'], [3794, -519, 'kallSheetWhite'], [3834, -501, 'kallSheetWhite'], [3808, -489, 'kallSheet'],
   [3868, -549, 'kallSunny'], [3845, -531, 'kallSedumWing'], [3837, -851, 'kallSchoolHall'], [3891, -425, 'kallSchoolDark'], [3895, -436, 'kallSchoolDark'], [3887, -414, 'kallSchoolDark'],
   [3772, -451, 'kallSheetPale'], [3784, -466, 'kallSheet'], [3763, -458, 'kallLong'],
+  // White flats of two and of three floors that otherLook() would find too: here because kalltorp-ends.js knows their end walls.
+  [3333, -1681, 'kallFlats'], [3424, -544, 'kallFlats'], [3420, -515, 'kallFlats'], [3417, -485, 'kallFlats'],
+  [3709, -1747, 'kallSlab'], [3668, -1730, 'kallSlab'], [3587, -1589, 'kallSlab'], [3512, -396, 'kallSlab'], [3471, -393, 'kallSlab'], [3417, -371, 'kallSlab'], [3549, -367, 'kallSlab'],
+  [3531, -329, 'kallSlab'], [3425, -297, 'kallSlab'], [3471, -161, 'kallSlab'], [3527, -12, 'kallSlab'], [3682, 38, 'kallSlab'], [3520, 45, 'kallSlab'], [3457, 55, 'kallSlab'],
 ];
+addEnds(HOUSES, LOOKS);
 
 // Metres east and north: from Härlanda church to 300 m beyond the edge of the map, Torpavallsgatan and Kålltorp's last slabs.
 const QUARTER = [3130, 1870, 3240, 1690, 3380, 1560, 3390, 1480, 3235, 1270, 3400, 1120, 3480, 1050, 3375, 430, 3420, -125, 4060, -200, 4060, 1910, 3800, 1910, 3420, 1850];
@@ -194,7 +201,6 @@ const PANES = [
   [3677, -1032, 'N'], [3658, -1001, 'W'], [3552, -1096, 'N'],
 ];
 
-/** The houses above, then white walls for every other home here whose colour the map does not know: that is what nearly all of them have. Returns how many were given a look. */
 // Nearly square villas whose ridge runs across the longer side: in the photo of 2025 the slope away from the sun is the darker one.
 const TURNED = [
   [3732, -470], [3721, -509], [3725, -489], [3729, -950], [3788, -947], [3770, -828], [3742, -753], [3616, -774], [3717, -841], [3797, -844], [3664, -776], [3454, -550], [3767, -809],
@@ -206,15 +212,22 @@ const PATH_ENDS = { kallCopper_NORTH_LOW: [3856.7, -1540], kallCopper_SOUTH_LOW:
 // Flats round a corner: a ridge along each wing.
 const CORNERS = [[3513, -822], [3519, -854], [3694, -948], [3679, -815], [3488, -859], [3551, -856]];
 
+const VILLAS = new Set(['kallWhite', 'kallWhiteBoards', 'kallCream', 'kallYellow', 'kallBeige', 'kallPeach', 'kallGrey', 'kallBlue', 'kallBrown', 'kallRed', 'kallGreen']);
+/** A villa has a room under its roof, with a window in each gable: a guess, as in `extrude.js` for villas without a look of their own. Where the roof is too low for one, none is drawn. */
+const upstairs = (b) => VILLAS.has(b.look) && Math.abs(signedArea(b.r[0])) / 100 <= VILLA;
+
+/** The houses above, then white walls for every other home here whose colour the map does not know: that is what nearly all of them have. Returns how many were given a look. */
 export function settle(buildings, chance) {
   let n = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
+    if (b.r[0][0] > 30000) { const floor = houseAt(FLOORS, b.r[0]); if (floor) b.floor = floor[2]; } // sunk into the slope else
     const here = inside(QUARTER, b.r[0][0] / 10, b.r[0][1] / 10);
     if (here && (b.tops = houseAt(TOPS, b.r[0])?.[2])) b.panes = ''; // what the photo shows; roof windows then only from there and from PANES
     if (here && houseAt(TURNED, b.r[0])) b.rx = 1;
     if (here && houseAt(CORNERS, b.r[0])) b.gables = 'W';
     if (here && BOXES.has(b.look)) b.doors = []; // the villa of boxes has its doors in the first one
     if (PATH_ENDS[b.look]) b.doors = PATH_ENDS[b.look];
+    if (here && upstairs(b)) b.attic = 1;
     if (here && b.c === 'annexe') { b.look = 'kallAnnexe'; n++; continue; }
     const inCourt = b.look?.startsWith('kallHof');
     if (inCourt || b.look === 'kallCentre') b.panes = houseAt(PANES, b.r[0])?.[2] ?? ''; // '': none, not left to chance
@@ -223,6 +236,7 @@ export function settle(buildings, chance) {
     const area = Math.abs(signedArea(b.r[0])) / 100;
     if (area < 55 || !here) continue;
     b.look = otherLook(b, area, chance);
+    if (upstairs(b)) b.attic = 1;
     n++;
   }
   return n;

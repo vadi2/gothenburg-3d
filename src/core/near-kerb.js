@@ -15,7 +15,7 @@ export function nearKerb(ctx, x, z, r, filter) {
   return hit;
 }
 
-const USUAL = 2.1; // m: the pavement of street-details.js with its kerb, where none is measured
+export const USUAL = 2.1; // m: the pavement of street-details.js with its kerb, where none is measured
 /** m from the asphalt to the back of the pavement on the side of x,z of the street { seg } of ctx.nearestRoad(), 0 if there is none: from pipeline/no_pavements.py and pavement_widths.py. */
 export function pavementWidth({ seg }, x, z) {
   const { np, pv } = seg.way ?? {}, p = seg.xz;

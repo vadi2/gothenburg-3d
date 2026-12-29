@@ -1,39 +1,38 @@
 // The signs at the tram stops (not a feature of its own): a dark post with a wide board and a timetable case, after photos of
-// Marklandsgatan (docs/reference/trams-and-tracks.md). The operator's logo is left out. One picture holds all boards.
+// Marklandsgatan (docs/reference/trams-and-tracks.md): the letter of the platform, and every line that stops there with its number, colour and destination. The operator's logo is left out.
+// One picture holds all letters and one row for each line and way; a board is put together from them.
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const LETTERS = 'ABCD', SETS = 2;               // boards: each letter with two choices of lines
-export const BOARDS = LETTERS.length * SETS;
-const W = 512, H = 180, CASE = 160;             // pixels: a board, and the timetable under the boards
-const WIDE = 1.3, HIGH = WIDE * H / W, LOW = 2.42; // m: the board, and its lower edge above the platform
+const W = 512, ROW = 56, TILE = 168, LEFT = 180, CASE = 160; // pixels: width of a board, height of a line on it, the square with the letter, where the lines begin, the timetable
+const RIGHT = W - LEFT, ACROSS = 3, LETTERS = 6; // pixels: a line on the board; lines and letters side by side in the picture
+const LEAST = 3;                                // lines a board has room for, also with fewer
+const WIDE = 1.3, PX = WIDE / W, LOW = 2.42, HIGH = 3, TALL = 3.1; // m: the board, a pixel of it; its lower edge above the platform, less if its upper one would be higher than HIGH, in the roof of the platform; the post
 export const SIGN_REACH = 0.07 + WIDE;          // m from the middle of the post to the end of the board
-const POST = '#23282b', FRAME = '#15181a';
+const POST = '#23282b', FRAME = '#15181a', BLUE = '#38a3cd';
 
-/** Returns models: geometry of the sign with board i = letter + 4 * set, all for one material. The board points to +x, its faces to +z and -z. */
-export function stopSigns(THREE, lines) {
-  const canvas = document.createElement('canvas'), across = 2, down = BOARDS / across;
-  canvas.width = W * across; canvas.height = H * down + CASE;
-  const g = canvas.getContext('2d'), sans = '"Helvetica Neue", Arial, sans-serif';
+/** Returns sign(letter, calls): the geometry of a sign, all for one material. calls: [[number of the line, 0 or 1 of its ways], ...]. The board points to +x, its faces to +z and -z. letters: all there are. */
+export function stopSigns(THREE, lines, letters) {
+  const rows = lines.flatMap(({ n, box, ink, ways }) => ways.map(({ to }, way) => ({ key: `${n} ${way}`, n, box, ink, to })));
+  const canvas = document.createElement('canvas'), down = Math.ceil(letters.length / LETTERS) * TILE, top = down + Math.ceil(rows.length / ACROSS) * ROW; // top: of the timetable
+  canvas.width = Math.max(LETTERS * TILE, ACROSS * RIGHT); canvas.height = top + CASE;
+  const g = canvas.getContext('2d'), sans = '"Helvetica Neue", Arial, sans-serif', part = new Map();
   g.fillStyle = FRAME; g.fillRect(0, 0, canvas.width, canvas.height);
   g.textBaseline = 'middle';
-  for (let i = 0; i < BOARDS; i++) {
-    const letter = i % 4, set = i >> 2;
-    g.save(); g.translate(W * (i % across), H * Math.floor(i / across));
-    g.fillStyle = '#38a3cd'; g.fillRect(6, 6, 168, H - 12);
-    g.fillStyle = '#14191c'; g.beginPath(); g.arc(90, H / 2, 66, 0, 7); g.fill();
-    g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `bold 104px ${sans}`; g.fillText(LETTERS[letter], 90, H / 2 + 6);
-    // Three lines that stop here; the letters next to each other go opposite ways.
-    [1, 4, 8].map((n) => (n + set * 2 + (letter >> 1)) % lines.length).forEach((n, k) => {
-      const [box, ink, ...names] = lines[n], y = 6 + k * 56;
-      g.fillStyle = box; g.fillRect(180, y, 62, 54);
-      g.fillStyle = ink; g.textAlign = 'center'; g.font = `bold 40px ${sans}`; g.fillText(n + 1, 211, y + 29);
-      g.fillStyle = '#f2f2ee'; g.textAlign = 'left'; g.font = `36px ${sans}`; g.fillText(names[letter % 2], 256, y + 29, W - 266);
-      if (k) { g.fillStyle = '#50585c'; g.fillRect(180, y - 2, W - 188, 2); }
-    });
-    g.restore();
-  }
+  letters.forEach((letter, i) => {
+    const x = TILE * (i % LETTERS), y = TILE * Math.floor(i / LETTERS), m = TILE / 2;
+    part.set(letter, [x, y, TILE, TILE]);
+    g.fillStyle = BLUE; g.fillRect(x, y, TILE, TILE);
+    g.fillStyle = '#14191c'; g.beginPath(); g.arc(x + m, y + m, 66, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `bold ${letter.length > 1 ? 76 : 104}px ${sans}`; g.fillText(letter, x + m, y + m + 6);
+  });
+  rows.forEach(({ key, n, box, ink, to }, i) => {
+    const x = RIGHT * (i % ACROSS), y = down + ROW * Math.floor(i / ACROSS);
+    part.set(key, [x, y, RIGHT, ROW]);
+    g.fillStyle = box; g.fillRect(x, y + 1, 62, ROW - 2);
+    g.fillStyle = ink; g.textAlign = 'center'; g.font = `bold 40px ${sans}`; g.fillText(n, x + 31, y + 30);
+    g.fillStyle = '#f2f2ee'; g.textAlign = 'left'; g.font = `36px ${sans}`; g.fillText(to, x + 76, y + 30, RIGHT - 86);
+  });
   // The timetable: columns of small print. Beside it plain white, for whatever has a colour of its own.
-  const top = H * down;
   g.fillStyle = '#eceae3'; g.fillRect(0, top, 128, CASE);
   g.fillStyle = '#38a3cd'; g.fillRect(8, top + 8, 112, 18);
   for (let c = 0; c < 4; c++) for (let r = 0; r < 17; r++) {
@@ -58,14 +57,21 @@ export function stopSigns(THREE, lines) {
   };
   const box = (w, h, d, x, y, z, colour) => dress(new THREE.BoxGeometry(w, h, d).translate(x, y, z), colour);
   const faces = (w, h, x, y, z, part) => [1, -1].map((s) => dress(new THREE.PlaneGeometry(w, h).rotateY(s > 0 ? 0 : Math.PI).translate(x, y, s * z), '#ffffff', part));
-  const middle = 0.07 + WIDE / 2, y = LOW + HIGH / 2;
-  const solid = [
-    dress(new THREE.CylinderGeometry(0.055, 0.055, 3.4, 10, 1, true).translate(0, 1.4, 0), POST), dress(new THREE.CircleGeometry(0.055, 10).rotateX(-Math.PI / 2).translate(0, 3.1, 0), POST),
-    box(WIDE + 0.05, HIGH + 0.05, 0.07, middle, y, 0, FRAME),
-    box(0.44, 0.58, 0.05, 0.28, 1.45, 0, POST),
-  ];
-  const models = Array.from({ length: BOARDS }, (_, i) => mergeGeometries([
-    ...solid, ...faces(WIDE, HIGH, middle, y, 0.037, [W * (i % across), H * Math.floor(i / across), W, H]), ...faces(0.4, 0.5, 0.28, 1.45, 0.027, [0, top, 128, CASE]),
-  ]));
-  return { models, material };
+  const made = new Map();
+  /** The part of a board x, y, w, h (pixels from its upper left corner) on both faces, the back turned so that one reads it there too. */
+  const on = (high, low, x, y, w, h, piece) => [1, -1].map((s) => dress(new THREE.PlaneGeometry(w * PX, h * PX).rotateY(s > 0 ? 0 : Math.PI)
+    .translate(0.07 + (s > 0 ? x + w / 2 : W - x - w / 2) * PX, low + (high - y - h / 2) * PX, s * 0.037), piece ? '#ffffff' : BLUE, piece));
+  return { material, sign(letter, calls) {
+    const key = `${letter}|${calls.join()}`;
+    if (made.has(key)) return made.get(key);
+    const high = Math.max(LEAST, calls.length) * ROW + 12, low = Math.min(LOW, HIGH - high * PX); // pixels; m
+    const geometry = mergeGeometries([
+      dress(new THREE.CylinderGeometry(0.055, 0.055, TALL + 0.3, 10, 1, true).translate(0, (TALL - 0.3) / 2, 0), POST), dress(new THREE.CircleGeometry(0.055, 10).rotateX(-Math.PI / 2).translate(0, TALL, 0), POST),
+      box(WIDE + 0.05, high * PX + 0.05, 0.07, 0.07 + WIDE / 2, low + high * PX / 2, 0, FRAME), box(0.44, 0.58, 0.05, 0.28, 1.45, 0, POST), ...faces(0.4, 0.5, 0.28, 1.45, 0.027, [0, top, 128, CASE]),
+      ...(part.has(letter) ? on(high, low, 6, (high - TILE) / 2, TILE, TILE, part.get(letter)) : []), ...calls.flatMap(([n, way], k) => on(high, low, LEFT, 6 + k * ROW, RIGHT, ROW, part.get(`${n} ${way}`))),
+      ...(high > TILE + 12 ? [6, (high + TILE) / 2].flatMap((y) => on(high, low, 6, y, TILE, (high - TILE) / 2 - 6)) : []), // blue above and below the letter
+    ]);
+    made.set(key, geometry);
+    return geometry;
+  } };
 }

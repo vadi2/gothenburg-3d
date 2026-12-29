@@ -48,3 +48,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           FAILED: ${{ steps.tests.outputs.failed }}
+
+  # ci.yml goes on when it cannot work out the hedges and graves in advance (scripts/bake.mjs): the site then only takes longer to load, and nobody would notice.
+  baked:
+    name: The live site is worked out in advance
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          page=$(curl -fsSL --retry 3 "https://$GITHUB_REPOSITORY_OWNER.github.io/${GITHUB_REPOSITORY#*/}/")
+          grep -q 'name="baked"' <<< "$page" || bash scripts/note-unstable.sh "The live site takes longer to load than it should" "scripts/bake.mjs: failed when the site went out, see the job 'Build the site' of the last run on main. T99 repairs it."
+        env:
+          GH_TOKEN: ${{ github.token }}

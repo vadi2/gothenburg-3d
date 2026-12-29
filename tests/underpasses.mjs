@@ -1,4 +1,4 @@
-// The underpasses for bikes and walkers, on the ground the game has: built where they were measured, high enough inside, and ridden down to and up again without a step.
+// The underpasses for bikes and walkers, and the short tunnels of streets, on the ground the game has: built where they were measured, high enough inside, and ridden down to and up again without a step.
 // Needs no browser: node tests/underpasses.mjs. If it fails because heights or paths have changed: `python3 -I pipeline/underpasses.py public/data data-raw`, then level_streets.py.
 import { readFileSync } from 'node:fs';
 import { openPlan, packPlan } from '../src/bridges/plan.js';
@@ -9,7 +9,7 @@ import { roadWidth } from '../src/core/road-width.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { findTrenches } from '../src/core/trenches.js';
 import { inflate } from '../src/core/unpack.js';
-import { HEADROOM } from '../src/core/underpasses.js';
+import { HEADROOM, STREET_HEADROOM } from '../src/core/underpasses.js';
 
 const PATHS = new Set(['cycleway', 'path', 'footway', 'pedestrian']);
 let failed = 0;
@@ -25,11 +25,18 @@ const paths = () => segments.filter((s) => s.t === 'road' && PATHS.has(s.c)).red
 const long = segments.filter((s) => s.fl).map((s) => length(s.p)), measured = long.length, before = paths();
 const T = findTrenches(segments, { ground, owns: (s) => plan.owned.has(s) }), { runs } = T.underpasses, tubes = runs.filter((r) => r.tube);
 
-const places = { Klippan: [-2573, 1144], Oscarsleden: [-3303, 1922], Ullevigatan: [1407, -16], Lundbyleden: [-707, -1349], Sofierogatan: [1840, 1585], 'Munkebäcks Allé': [3448, -1628] }, near = ([x, z]) => tubes.some((t) => t.pts.some((q) => Math.hypot(q.x - x, q.z - z) < 25));
+const places = { Klippan: [-2573, 1144], Oscarsleden: [-3303, 1922], Ullevigatan: [1407, -16], Lundbyleden: [-707, -1349], Sofierogatan: [1840, 1585], 'Munkebäcks Allé': [3448, -1628] }, near = ([x, z], kind = 'path') => tubes.some((t) => t[kind] && t.pts.some((q) => Math.hypot(q.x - x, q.z - z) < 25));
 const e6 = [ground(1857, 1611), ground(1874, 1677)];
 const missing = Object.keys(places).filter((k) => !near(places[k]));
-check('the measured underpasses are there', tubes.length >= 10 && !missing.length, `${tubes.length} of ${measured}, ${missing.length ? `without ${missing.join(', ')}` : 'the busiest among them'}`);
+check('the measured underpasses are there', tubes.length >= 16 && !missing.length, `${tubes.length} of ${measured}, ${missing.length ? `without ${missing.join(', ')}` : 'the busiest among them'}`);
 check('the E6 lies as high as it was measured above Sofierogatan, 12.7 m, and south of it, 13.9 m', Math.abs(e6[0] - 12.7) < 0.5 && Math.abs(e6[1] - 13.9) < 0.5, `${e6.map((y) => y.toFixed(1)).join(' and ')} m`);
+// Ordinary streets: through a hill, and twice under a highway, at Banehagsgatan with the cycle path beside it. Almedalsvägen passes below a bridge on level ground, and is no tunnel.
+const drives = { Solhusgatan: [3426, 3403], Otterklintsvägen: [-3930, 2430], Banehagsgatan: [-3447, 2081], 'the cycle path beside it': [-3444, 2077] }, undug = Object.keys(drives).filter((k) => !near(drives[k], k.startsWith('the') ? 'path' : 'street')), high = tubes.filter((t) => t.street).map((t) => Math.min(...t.pts.map((q) => q.depth)));
+check('streets go through their short tunnels', !undug.length && high.length >= 3 && Math.min(...high) > STREET_HEADROOM + 0.1, `${undug.length ? `without ${undug.join(', ')}` : `${high.length} of them`}, ${Math.min(...high).toFixed(2)} m from the floor to the ground above at least`);
+check('Almedalsvägen goes on below the bridge', !segments.some((s) => s.n === 'Almedalsvägen' && s.tu), 'no tunnel');
+// The path lies almost a metre higher than the street beside it: it may not hang over the lanes, nor leave a gap.
+const shared = tubes.filter((t) => !t.street && Math.hypot(t.pts[0].x + 3444, t.pts[0].z - 2077) < 30).flatMap((t) => t.pts.filter((q) => q.d < -0.5)), aside = shared.map((q) => { const s = T.at(q.x + q.nx * -q.hw, q.z + q.nz * -q.hw, true, T.at(q.x, q.z, true)?.run, 1); return s?.run.street ? s.off - s.hw : NaN; });
+check('the cycle path beside Banehagsgatan ends where the street does', shared.length > 4 && aside.every((d) => Math.abs(d) < 0.15), `${aside.map((d) => d.toFixed(2)).join(' ')} m between them`);
 const bank = ground(1863, 1586), steps = ground(2243, 2450);
 check('the bank lies on the underpass at Sofierogatan, and the ground by the steps at Sankt Sigfridsgatan stays up', bank > 9.5 && steps > 10, `${bank.toFixed(1)} m, at least 9.5, and ${steps.toFixed(1)} m, at least 10`);
 check('cutting the paths loses none of them', Math.abs(paths() - before) < 5, `${(paths() - before).toFixed(1)} m of ${Math.round(before)}`);
@@ -60,13 +67,15 @@ check('no mouth is without a way up', short === 0, `${short} are, ${at.short}`);
 const DRIVEN = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service']);
 const pit = runs.filter((r) => !r.tube).flatMap(({ pts }) => pts.flatMap((q, i) => (i && Math.min(q.depth, pts[i - 1].depth) > 0.3 ? [[pts[i - 1], q]] : []))), over = new Set();
 const goesOn = (s, x, z) => [0, s.p.length - 2].some((i) => ends.has(`${s.p[i]},${s.p[i + 1]}`) && Math.hypot(s.p[i] / 10 - x, -s.p[i + 1] / 10 - z) < 2); // the end of a way up, where the path goes on
+/** Whether (x, z) lies beyond the end of a street that goes on there as a way down to its own tunnel. i: where the piece asked for ends. */
+const past = (s, i, x, z) => [[2, 0, 2], [s.p.length - 2, s.p.length - 2, s.p.length - 4]].some(([at, e, o]) => i === at && ends.has(`${s.p[e]},${s.p[e + 1]}`) && (x - s.p[e] / 10) * (s.p[e] - s.p[o]) - (z + s.p[e + 1] / 10) * (s.p[e + 1] - s.p[o + 1]) > 0);
 for (const s of segments) if (!s.tu && !s.sunk && !s.br && (s.t === 'rail' || DRIVEN.has(s.c) || PATHS.has(s.c) || s.c === 'steps')) {
   const drive = s.t === 'rail' || DRIVEN.has(s.c), half = s.t === 'rail' ? 1 : drive ? roadWidth(s) / 2 - 0.5 : 0; // a wall may stand on the very edge of a street beside it; of a path only its middle: beside a mouth its edge may be cut off
   for (let i = 2; i < s.p.length; i += 2) {
     const [ax, az, bx, bz] = [s.p[i - 2] / 10, -s.p[i - 1] / 10, s.p[i] / 10, -s.p[i + 1] / 10], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.5) || 1;
     for (const [a, b] of pit) {
       if (Math.max(Math.min(a.x, b.x) - Math.max(ax, bx), Math.min(ax, bx) - Math.max(a.x, b.x), Math.min(a.z, b.z) - Math.max(az, bz), Math.min(az, bz) - Math.max(a.z, b.z)) > 12) continue;
-      if (drive) for (const [q, o] of [[a, 0], [a, a.hw], [a, -a.hw], [b, 0], [b, b.hw], [b, -b.hw]]) { if (distSqToSegment(q.x + q.nx * o, q.z + q.nz * o, ax, az, bx, bz) < half * half) over.add(`${s.c} ${say(q)}`); }
+      if (drive) for (const [q, o] of [[a, 0], [a, a.hw], [a, -a.hw], [b, 0], [b, b.hw], [b, -b.hw]]) { if (!past(s, i, q.x + q.nx * o, q.z + q.nz * o) && distSqToSegment(q.x + q.nx * o, q.z + q.nz * o, ax, az, bx, bz) < half * half) over.add(`${s.c} ${say(q)}`); }
       for (let k = 0; k <= n; k++) { const x = ax + (bx - ax) * k / n, z = az + (bz - az) * k / n; if (goesOn(s, x, z)) continue; const t = (x - a.x) * (b.x - a.x) + (z - a.z) * (b.z - a.z); if (t > 0 && t < (b.x - a.x) ** 2 + (b.z - a.z) ** 2 && distSqToSegment(x, z, a.x, a.z, b.x, b.z) < (a.hw - 0.3) ** 2) over.add(`${s.c} ${Math.round(x)},${Math.round(z)}`); }
     }
   }

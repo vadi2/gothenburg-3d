@@ -2,7 +2,7 @@
 // and that no English is left on the start screen, while riding and flying, in the list of keys, on the map, on updates.html and on credits.html.
 // Loads only a few features of the city. Build first (npm run build).
 // Usage: node tests/language.mjs [outDir]
-// run-all: 40 s
+// run-all: 85 s, 1.6 GB
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -68,6 +68,7 @@ const saved = { at: now, from: now - 3000 * 60_000, scanned: 100, open: [{ id: 9
 /** `languages`: what the browser prefers, first one first. */
 async function visit(path, { languages = ['sv-SE', 'en'], before, ...options } = {}) {
   const context = await browser.newContext({ locale: languages[0], viewport: { width: 1280, height: 720 }, ...options }), page = await context.newPage(), said = [];
+  context.setDefaultTimeout(120_000); // a picture of a page that is busy loading took more than the usual 30 s on GitHub
   page.on('console', (m) => { if (m.text().includes('[language]')) said.push(m.text()); });
   page.on('pageerror', (e) => said.push(String(e)));
   await page.addInitScript((list) => Object.defineProperty(navigator, 'languages', { get: () => list }), languages);
@@ -134,7 +135,7 @@ try {
     if (msg === 'Laddar') await noEnglish('on it', page);
     go();
     await page.waitForSelector('#loading.failed');
-    same(`and without the script, ${languages[0]}`, await page.locator('#loading-msg').textContent(), broken);
+    same(`and without the script, ${languages[0]}`, await page.locator('#trouble-what').textContent(), broken);
     if (msg === 'Laddar') await noEnglish('there', page);
     await context.close();
   }

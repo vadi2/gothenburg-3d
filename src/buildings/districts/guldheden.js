@@ -27,6 +27,8 @@ function columns(n, x0, z0, x1, z1) {
   const long = Math.hypot(x1 - x0, z1 - z0), ox = (z0 - z1) / long, oz = (x1 - x0) / long;
   return Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * 1.75).map((o) => [x0 + ox * o, z0 + oz * o, x1 + ox * o, z1 + oz * o, 1.65]);
 }
+const careTile = { style: LAMELLA, walls: ['#93705f'], roof: 'gabled', tiles: 1, felt: '#cb8862', plain: 1 };
+const careEaves = (at) => ({ at, rows: 1, cols: 1, fill: [1, 1], col: '#a3b7bd' }); // see solar.js
 const careCourt = { style: LAMELLA, walls: ['#93705f'], roof: 'gabled', tiles: 1, felt: '#b0704f', plain: 1, sheetBy: { col: '#8996a0', at: [[592, 2517], [600, 2526], [606, 2518]] } };
 
 /** Guldhedsskolan's pavilions and its houses under tiles, each also with solar panels below. */
@@ -108,7 +110,9 @@ export const LOOKS = {
   oliveWide: { style: LAMELLA, walls: ['#a59a7e'], brick: 1, felt: '#a48677', roof: 'hipped', tiles: 1, stack: 0, balcony: { cols: ['#cdc8ba'], every: 3, min: 12 } }, // a low wide roof with only small windows in it
   // Doktor Allards gata: the care home (1993) in flamed, pale red render with tiled wings and lower parts under blue-grey sheet, the students' wedge of grey-green
   // panels under a white roof, and the long pale house of Teknikparken with its green roof.
-  careTile: { style: LAMELLA, walls: ['#93705f'], roof: 'gabled', tiles: 1, felt: '#cb8862', plain: 1 },
+  careTile, // with pale sheet along the eaves of the eastern wings: towards the forecourt, and on both sides
+  careTileLong: { ...careTile, cells: [careEaves([[603.2, 2550.8], [625.1, 2566.3], [626.5, 2564.3], [604.6, 2548.8]])] },
+  careTileEast: { ...careTile, cells: [careEaves([[637.2, 2548.6], [622.0, 2570.7], [624.1, 2572.1], [639.3, 2550.0]]), careEaves([[632.1, 2578.1], [646.8, 2555.3], [644.7, 2553.9], [630.0, 2576.7]])] },
   // Round the court the slopes are sheet, and at its corner stands a low square tower of it.
   careCourt,
   careCourtTower: { ...careCourt, tower: { ring: [600.5, -2537, 594, -2545.5, 602.5, -2552, 609, -2543.5], h: 11.4, wall: '#93705f', cap: '#8996a0', tent: { rise: 1.8, sheet: '#8996a0' } } },
@@ -141,7 +145,7 @@ export const LOOKS = {
   // The house by the roundabout, 1990s: white gables with stacks of balconies under tiles.
   roundabout: { style: LAMELLA, walls: ['#dedcd2'], roof: 'hipped', tiles: 1, joined: [7.5, 0.45, 3], upright: '#e4e2d9', felt: '#c58a6b', balcony: { cols: ['#e4e4de'], every: 1, min: 6, to: [0.77, -0.64], wide: 1 } },
   // Mossen: student slabs in grey, with a pale band under every row of windows.
-  mossenSunNorth: sunDeck(692.7, 2690.3, 716.4, 2678.8), mossenSunMiddle: sunDeck(709.4, 2729.8, 734, 2720.8), mossenSunSouth: sunDeck(722.1, 2770.5, 747.7, 2765), mossenSunLow: sunDeck(754, 2772.6, 761.3, 2788.3),
+  mossenSunNorth: sunDeck(692.7, 2690.3, 716.4, 2678.8), mossenSunMiddle: sunDeck(709.4, 2729.8, 734, 2720.8), mossenSunSouth: sunDeck(722.1, 2770.5, 747.7, 2765), mossenSunLow: sunDeck(752.2, 2773.4, 759.5, 2789.1),
   mossenGreen: { ...mossen, felt: '#77703f', planted: 1 },
   mossenCarport: { style: LAMELLA, walls: ['#8b8c89'], plain: 1, roof: 'flat', cap: '#8e8a78', felt: '#77703f', planted: 1 },
   // Syster Estrids gata, the west side, 2020: three alike in white render on a terrace of concrete, paved, over the cars. Read off the city's aerial photos of 2021 to 2025, which show
@@ -244,7 +248,7 @@ const HOUSES = [
   [372, 2664, 'oliveRow'], [396, 2709, 'oliveRow'], [415, 2760, 'oliveRow'], [428, 2814, 'oliveRow'], [438, 2875, 'oliveRow'],
   [338, 2664, 'oliveEnd'], [362, 2709, 'oliveEnd'], [382, 2757, 'oliveEnd'], [397, 2807, 'oliveEnd'], [408, 2856, 'oliveEnd'], [415, 2906, 'oliveEnd'],
   [486, 2834, 'studyHome'], [482, 2803, 'studyHomeNorth'], [473, 2810.6, 'studyPorch'],
-  [583, 2520, 'careCourt', 90, 1], [570, 2527, 'careOctagon', 75, 1], [606, 2537, 'careCourtTower', 90, 1], [605, 2516, 'careSheet', 75, 1], [590, 2538, 'careSheet', 75, 1], [618, 2554, 'careTile', 90, 1], [634, 2563, 'careTile'],
+  [583, 2520, 'careCourt', 90, 1], [570, 2527, 'careOctagon', 75, 1], [606, 2537, 'careCourtTower', 90, 1], [605, 2516, 'careSheet', 75, 1], [590, 2538, 'careSheet', 75, 1], [618, 2554, 'careTileLong', 90, 1], [634, 2563, 'careTileEast'],
   [555, 2581, 'wedge'], [571, 2593, 'wedgeEnd'], [670, 2532, 'teknikpark'], // Johanneberg Science Park: landmarks/science-park.js
   [706, 2684, 'mossenSunNorth'], [723, 2725, 'mossenSunMiddle'], [736, 2767, 'mossenSunSouth'], [727, 2695, 'mossenGreen'], [742, 2739, 'mossenGreen'], [758, 2781, 'mossenSunLow'], [696, 2721.3, 'mossenCarport'], [702.4, 2744.8, 'mossenCarport'], [718.2, 2784, 'mossenCarport'],
   [451, 3113, 'yellowRow'], [423, 3088, 'yellowRow'], [394, 3064, 'yellowRow'], [367, 3041, 'yellowRow'], [339, 3019, 'yellowRow'],

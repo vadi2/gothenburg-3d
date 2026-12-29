@@ -47,6 +47,8 @@ export const LOOKS = {
   northLow: { style: MODERN, seed: 60, walls: ['#a8a08c'], roof: 'flat', felt: '#8c9eaa', cap: '#d9d8d2', bands: { col: '#e4e5e2', from: 0, to: 0.3 }, works: [
     box(1951.8, 2225.8, 1961, 2233.3, 1956.3, 2239, 'dark', 3.4),
   ] },
+  // Between the two rows by the brewery: two floors of brown brick under one dark roof.
+  northRowBrick: { style: LAMELLA, walls: ['#9a7a68'], brick: 1, plain: 1, roof: 'flat', felt: '#5d6970', cap: '#4d565c', board: 0.2, noPlant: 1 },
   northHigh: { style: MODERN, walls: ['#dcdcd6'], roof: 'hipped', pitch: 0.14, sheet: '#545d63' },
 };
 
@@ -55,7 +57,7 @@ const HOUSES = [
   [1731, 2020, 'northOffice'], [1729, 2023, 'northTerrace'],
   [1803, 2158, 'northWorks'], [1810, 2161, 'northHallBack'], [1810, 2172, 'northHall'], [1818, 2186, 'northWorksSouth'],
   [1847, 2240, 'northCorner'], [1863, 2245, 'northDeck'],
-  [1954, 2231, 'northLow'], [1998, 2242, 'northHigh'],
+  [1954, 2231, 'northLow'], [1998, 2242, 'northHigh'], [1918.8, 2207.8, 'northRowBrick'],
 ];
 
 export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

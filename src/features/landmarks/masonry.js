@@ -29,6 +29,9 @@ export function buttress(f, x, z, nx, nz, w, y0, stages, hex, cap, pitch = 1.1) 
   });
 }
 
+/** The direction half way between two walls, for a buttress on the corner where they meet. */
+export function bisect({ n: a }, { n: b }) { const l = Math.hypot(a[0] + b[0], a[1] + b[1]); return [(a[0] + b[0]) / l, (a[1] + b[1]) / l]; }
+
 /** Row of small brackets under a cornice; their tops are at `y`. */
 export function corbels(f, e, y, hex, { pitch = 0.8, w = 0.3, h = 0.32, d = 0.2 } = {}) {
   const n = Math.max(1, Math.round(e.len / pitch));

@@ -9,7 +9,9 @@ import { slabs, tracks, gate, letterbox, table, trampoline, flagpole, toolShed, 
 import { leafMaterial, soil, greens, potatoes, beans, blooms, humps, AFAR, compost, barrel, border, roses, borderAfar } from '../yards/crop-models.js';
 import { CROPS } from '../yards/allotments.js';
 import { plotGround } from '../yards/plot-ground.js';
-import { placeFarAllotments } from '../yards/kortedala-allotments.js';
+import { farByPlace } from '../yards/far.js';
+import { PLOT_ROWS, placeFarAllotments } from '../yards/kortedala-allotments.js';
+import { PLOT_ROWS as JARNBROTT_ROWS } from '../yards/jarnbrott-allotments.js';
 import { PAINT } from '../yards/plot-models.js';
 
 const AREA = 120, SEEN = 900; // m: the ground of the allotments is one mesh for each square of this size, shown from this far
@@ -63,7 +65,7 @@ export default {
 
     const groups = [], m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), nor = [0, 1, 0];
     function* prepare() {
-      const { gate: gates } = ctx.gardenThings, beyond = ctx.outskirtsBuilding !== undefined ? placeFarAllotments(ctx.gardenThings) : [];
+      const { gate: gates } = ctx.gardenThings, gardens = ctx.outskirtsBuilding !== undefined ? [PLOT_ROWS, JARNBROTT_ROWS, ...farByPlace('PLOTS')].map((rows) => placeFarAllotments(ctx.gardenThings, rows)) : []; // each place a mesh of its own: it shows by its distance
       Object.assign(ctx.gardenThings, { gate: gates.filter((g) => !g.ajar), ajar: gates.filter((g) => g.ajar), trim: ctx.gardenThings.shed, panes: ctx.gardenThings.greenhouse, soil: [] });
       ctx.gardenThings.bedding = [...ctx.gardenThings.border, ...ctx.gardenThings.roses];
       const squares = new Map();
@@ -77,7 +79,7 @@ export default {
         ground.add(mesh); areas.push(mesh);
         yield;
       }
-      if (beyond.length) { // beyond the city's own terrain, once the hills there have come
+      for (const beyond of gardens) { // beyond the city's own terrain, once the hills there have come
         while (ctx.outskirtsBuilding) { waiting(); yield; }
         const { x, z } = beyond[0], high = terrain.drawnAt;
         if (high) {

@@ -1,4 +1,4 @@
-# Heden's southern side: the brick front, the playground, the hotel; Opalen
+# Heden's southern side: the brick front, the playground, the hotel; the court; Opalen
 
 Source: [heden-air], page 7, one large air photo from the city, spring, sun from the south, no later than 2020 (chestnuts in flower). Position fitted to nine corners of houses, right to about 20 of 1900 pixels:
 **-64,643, 557 m up, facing yaw 95, pitch -29, field of view 11.4**. Places on the ground are worked out from that, good to about 5 m; colours are what the pixel shows. (a) = assumed, (w) = written there.
@@ -36,6 +36,18 @@ The long back of the third block towards the yard is cream plaster, as in the ga
 - **Built since** (T40, `src/buildings/districts/hotel-heden.js`, `pipeline/blocks/hotel_heden.py`, `pipeline/hotel_yards.py`), from the air photo enlarged and the aerial photo of 2025: the walls are upright boards, not plaster. Nine wings, three round rooms and the entrance, each with its own roof;
   the three gables stand on both sides of the eastern wing; two six-sided rooms under copper at the entrance and an eight-sided one with a glass lantern in the small yard; copper caps at the north-western and south-western corners, a pink cone in the second yard. In 2025 there was scaffolding round the western wing.
   Not built: the door of the entrance, three dormers of the slate wing by the red hall, the brown gables that take turns with the pink dormers on the northern wing, the white summer house in the northern yard, the fountain and flags before the entrance (T46), the terrace door and long glass front of the western wing. Not seen: the front towards Sten Sturegatan, hidden by trees; its dormers are from the aerial photo.
+
+## The county's administrative court, Sten Sturegatan 14 (T40)
+Main house about 865,470, set-back front about 885,508, wing towards the street about 893,532. Source: [court-front], a photo from before the rebuilding of 2023 to 2025, autumn, thin cloud. Its place was found by the shape of the house in the air photo of 2025 (a).
+- **Red-brown brick**, `#a1705b` in light, `#93644c` in shade: broad upright piers from the ground to the top floor, brick between the windows as well. No white.
+- **Five floors in the main house.** Windows in groups between the piers: large ones, and narrow ones side by side with small upright fins of brick between them; pale grey metal panels `#b9c3c3` between the two floors under the top one. Under the roof a band of low windows from pier to pier.
+- **Over it an attic of blue-grey standing-seam sheet** `#91a7b4`, set back, and on that a second one under a thin dark roof that sticks out.
+- **The entrance** is a bay of blue-grey glass over floors two to four, above a glass porch on the ground floor.
+- **The wing: two floors of brick, and on them two floors entirely of blue-grey glass** in upright panes with dark bands at the floors, standing out a little over the brick.
+- **Before it** a wide pale forecourt of slabs `#e3ddd7` and of setts `#b4aca0` near the street, small patches of lawn, a young tree in a square frame of dark posts, bicycles by the door. Old trees along the street further north-west (air).
+- **Since then**: rebuilt and extended by Peab for Skandia Fastigheter: an extension of four floors, 2,200 to 2,300 m² in all, a new entrance, solar cells on the new roofs, done by the turn of 2025 to 2026 (w: [Peab](https://peab.se/projekt/forvaltningsratten-pa-heden-goteborg/), [Skandia](https://www.skandiafastigheter.se/om-oss/inspiration/social-hallbarhetsinsats-i-goteborgsprojekt/)).
+  In 2025 solar cells lie on a long roof at the back, about (898,467) to (922,497), probably the extension (a) and a terrace with plants on the wing (air). No photo of the finished fronts found.
+- *Game* (Standard, f48679a9, 834,512 facing yaw 72): heights and the old outline fit, the long back part is missing in the data; it is a **nearly white office with bands of dark windows** from end to end, no brick, no piers, no glass wing.
 
 ## Round Opalen, Skånegatan (T40)
 - **The hotel tower, 1055,625**, 50 m: **nearly white** `#e4e3e0`, a close grid of pale panels with small dark windows in some of them, about ten floors (a), above them a band about five floors high (a) in blue-grey glass `#6a8292`, the line between them level; the narrow end is grey and closed, with one thin upright strip of glass. *Game*: dark grey bands from top to bottom.

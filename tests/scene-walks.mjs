@@ -4,6 +4,7 @@
 // run-all: 1 s
 import * as THREE from 'three';
 import { skipHidden } from '../src/core/skip-hidden.js';
+import { depthFirst } from '../src/core/depth-first.js';
 
 let failed = 0;
 const check = (what, ok, more = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${more === '' ? '' : ` (${more})`}`); if (!ok) failed++; };
@@ -122,6 +123,44 @@ check('and it is worth it', visited < there * 0.65, `visits ${(100 * visited / t
   hidden.begin(own);
   check('a camera with a layer of its own sees all', scene.children.length === 200, scene.children.length);
   hidden.end();
+}
+{ // What has long stood still is visited in every 8th frame only, but found when it moves after all, or gets a child, or its group moves
+  const scene = new THREE.Scene(), hidden = skipHidden(scene), group = new THREE.Group(), frames = (n) => { for (let i = 0; i < n; i++) { hidden.step(); scene.updateMatrixWorld(); } };
+  for (let i = 0; i < 40; i++) { const house = new THREE.Group(); house.position.set(i, 0, 0); house.add(new THREE.Mesh(geometry)); group.add(house); }
+  scene.add(group); group.position.x = 3; hidden.watch(group); hidden.watch(scene);
+  let visits = 0; for (const o of group.children) { const own = o.updateMatrixWorld; o.updateMatrixWorld = function (force) { visits++; own.call(this, force); }; }
+  frames(1); hidden.renew(); frames(1); visits = 0; frames(8);
+  check('still, but not for long: visited in every frame', visits === 320, visits);
+  frames(200); hidden.renew(); frames(2); visits = 0; frames(8);
+  check('still for long: once in eight frames', visits === 40, visits);
+  const [a, b, c, d, e] = group.children, late = new THREE.Object3D(), x = (o) => o.matrixWorld.elements[12];
+  a.position.x = 50; late.position.x = 7; b.add(late); c.children[0].position.x = 9; frames(8);
+  check('found within 8 frames when it moves, or gets a child, or something in it moves', x(a) === 53 && x(late) === 11 && x(c.children[0]) === 14, [x(a), x(late), x(c.children[0])]);
+  d.visible = false; frames(9); d.position.x = 60; d.visible = true; frames(1);
+  check('what was hidden and is shown somewhere else is there at once', x(d) === 63, x(d));
+  d.position.x = 3;
+  let behind = 0; for (let i = 0; i < 30; i++) { a.position.x += 1; frames(1); if (x(a) !== a.position.x + 3) behind++; }
+  check('and then in every frame', behind === 0, behind);
+  group.position.x = 4; frames(1);
+  check('at once when its group moves', x(d) === 7 && x(d.children[0]) === 7 && x(e) === 8);
+}
+{ // The copy that is drawn first (depth-first.js) stands where its wall does as soon as it is there: nobody may visit it for some frames
+  const walls = depthFirst(), wall = new THREE.Mesh(geometry), house = new THREE.Group(); wall.userData.depthFirst = true; wall.position.x = 40; house.position.x = 100; house.add(wall); house.updateMatrixWorld();
+  const copy = walls.add(wall); walls.update(new THREE.Vector3(100, 0, 0));
+  check('a wall drawn first stands in its place at once', copy.parent === wall && copy.matrixWorld.elements[12] === 140, copy.matrixWorld.elements[12]);
+}
+{ // The same for a watched group in another, and for what goes from one group to another after a long rest
+  const scene = new THREE.Scene(), hidden = skipHidden(scene), x = (o) => o.matrixWorld.elements[12], frames = (n) => { for (let i = 0; i < n; i++) { hidden.step(); scene.updateMatrixWorld(); hidden.begin(camera); hidden.end(); } };
+  const row = (parent) => { for (let i = 0; i < 40; i++) { const o = new THREE.Group(); o.position.x = i; parent.add(o); } hidden.watch(parent); return parent; };
+  const earlier = row(new THREE.Group()), outer = row(new THREE.Group()), inner = row(new THREE.Group());
+  scene.add(earlier, outer); earlier.position.z = 5; outer.add(inner); hidden.watch(scene);
+  for (const n of [2, 200, 20, 200, 20]) { frames(n); hidden.renew(); } frames(20); // a group inside a calm one is sorted later than that
+  const kids = inner.children.slice(); let late = 0;
+  for (const o of kids) { o.position.x = 100; frames(9); if (x(o) !== 100) late++; o.position.x = 200; frames(1); if (x(o) !== 200) late++; }
+  check('a watched group in another: each is found when it moves, and then in every frame', late === 0, late);
+  let wrong = 0;
+  for (const o of outer.children.slice(0, 24)) { earlier.add(o); frames(1); o.position.x = 300; frames(9); if (x(o) !== 300) wrong++; }
+  check('what goes to another group after a long rest is found there', wrong === 0, wrong);
 }
 { // Hidden, but something may ask where it is
   const scene = new THREE.Scene(), hidden = skipHidden(scene);

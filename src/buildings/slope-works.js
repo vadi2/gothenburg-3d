@@ -5,7 +5,7 @@
 //   'gable'    dormer under a pointed roof in the colour `col`, its ridge runs level back into the slope; the wall under the point in the colour `wall`, or white
 //   'terrace'  cut into the roof: a floor, a glazed wall behind it; `over`: length of the dormer that begins at that wall, under sheet in the colour `col`; `cheek`: colour of its low sides and front, without `over` also round the glass, or white
 //   'pane'     roof window, or in the colour `col` a sheet or gangway that lies on the roof
-//   'slope'    sheet in the colour `col` over the whole slope, up to its hips and valleys; without `w` and `d`
+//   'slope'    sheet in the colour `col` over the whole slope, up to its hips and valleys; without `w` and `d`. `end`: [x, z, x, z], only the part to the left of this line, seen from above from its first point to its second
 //   'solar'    field of solar panels, each about 1 by 1.7 m
 //   'tiles'    the tiles have the colour `col` inside `at`, there the corners of one convex outline, which may reach past the roof; the colour is drawn as it is, so darker than on a sunlit photo
 //   'stack'    chimney of brick, or rendered in the colour `col`; `up`: metres above the roof, 1 without it; `round`: 1 for a round one, like the top of a stairwell
@@ -36,10 +36,10 @@ export function slopeWorks(t, from, tops, col, seed) {
   }
   for (const { kind, s, w, d } of works) if (kind === 'terrace') cut(t, from, s, w, d);
   const until = t.ni;
-  for (const { kind, s, w, d, col: paint, up, over, deep, wall, round, cheek } of works) {
+  for (const { kind, s, w, d, col: paint, up, over, deep, wall, round, cheek, end } of works) {
     if (kind === 'stack') stack(t, s, w, d, up ?? 1, col.set(paint ?? BRICK), !paint, seed, round);
     else if (kind === 'pane') { t.setColor(col.set(paint ?? GLASS)); t.setFac(ROOF_METAL, seed, 0, 0); lying(t, s, w, d, 0.07); }
-    else if (kind === 'slope') { t.setColor(col.set(paint)); t.setFac(ROOF_METAL, seed, 0, 0); clad(t, from, until, s, 0.05); }
+    else if (kind === 'slope') { t.setColor(col.set(paint)); t.setFac(ROOF_METAL, seed, 0, 0); clad(t, from, until, s, 0.05, end); }
     else if (kind === 'solar') solar(t, s, w, d, col, seed);
     else if (kind === 'terrace') terrace(t, s, w, d, over ?? 0, deep, col, paint, seed, cheek ?? RENDER);
     else if (kind === 'gable') gable(t, s, w, d, deep, col, paint, wall, seed);
@@ -126,18 +126,29 @@ function lying(t, s, w, d, h) {
   face(t, s, [[-a, -b, h], [a, -b, h], [a, b, h], [-a, b, h]], [0, 1 / l, -s.g / l], [[0, 0], [w, 0], [w, d], [0, d]]);
 }
 
-/** The triangles from `from` to `until` that lie in the plane of the slope `s`, once more, `h` above it. */
-function clad(t, from, until, s, h) {
+/** The triangles from `from` to `until` that lie in the plane of the slope `s`, once more, `h` above it; with `end` only what is to the left of that line. */
+function clad(t, from, until, s, h, end) {
   const l = Math.hypot(1, s.g);
   for (let i = from; i < until; i += 3) {
-    const corners = [0, 1, 2].map((k) => {
+    let corners = [0, 1, 2].map((k) => {
       const a = t.idx[i + k] * 3, x = t.pos[a] - s.x, z = t.pos[a + 2] - s.z, u = x * s.along[0] + z * s.along[1], v = x * s.up[0] + z * s.up[1];
       return [u, v, h, t.pos[a + 1] - s.y - s.g * v]; // last: how far it is from the plane
     });
     const [[ua, va], [ub, vb], [uc, vc]] = corners;
     if ((ub - ua) * (vc - va) - (uc - ua) * (vb - va) < 1e-3 || corners.some((c) => Math.abs(c[3]) > 0.03)) continue; // upright, seen from below, or another slope
+    if (end) corners = leftOf(corners, s, end);
+    if (corners.length < 3) continue;
     face(t, s, corners, [0, 1 / l, -s.g / l], corners.map(([u, v]) => [u, v * l]));
   }
+}
+
+/** What is left of the convex face `corners`, [u, v, ...] on the slope `s`, to the left of the line from (ax, az) to (bx, bz). */
+function leftOf(corners, s, [ax, az, bx, bz]) {
+  const side = ([u, v]) => { const [x, , z] = point(s, u, v, 0); return (bz - az) * (x - ax) - (bx - ax) * (z - az); };
+  return corners.flatMap((a, i) => {
+    const b = corners[(i + 1) % corners.length], p = side(a), q = side(b), kept = p >= 0 ? [a] : [];
+    return p * q < 0 ? [...kept, a.map((c, k) => c + (b[k] - c) * p / (p - q))] : kept;
+  });
 }
 
 function solar(t, s, w, d, col, seed) {

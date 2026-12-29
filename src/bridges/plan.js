@@ -11,13 +11,16 @@ import { levelTracks } from './tram-decks.js';
 import { AS_IS, BRIDGE, cutRailBridges, cutStreet, findRaised, findViaducts, layFlat, widthOf } from './raised.js';
 import { isLattice } from './lattice-place.js';
 import { findHoles, STREETS } from './holes.js';
+import { levelAsphalt } from './level-asphalt.js';
 import { tiltDecks } from './tilt.js';
 import { roadWidth } from '../core/road-width.js';
 
 const STEP = 3;          // m between deck samples
 export const HEADROOM = 1.2;    // a deck further than this above you is a ceiling, not a floor
 export const STEP_DOWN = 1;     // a floor further than this below you is one to fall down to, not to ride on to
+const BEND = 0.6;        // m: how far the round end of a piece fills the wedge to the next one at its full width
 const EDGE = 0.5;        // forgiveness beyond the railing, so tight corners on narrow footbridges don't trap a bike
+const STILL_STREET = 0.3; // m: a deck lower than this is still the street that it comes from
 export const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 /** Decks with a crossfall where they are low (tilt.js): ramps for cars. */
 export const leans = (d) => d.land && !d.rail && !PATHS.has(d.s.c) && d.s.c !== 'cycleway';
@@ -182,10 +185,11 @@ function plan({ segments, shore, ground }) {
     decks.push(d); owned.add(s);
   }
   levelAgain(decks, fixed);
+  levelAsphalt(decks, (d) => (d.rail ? d.s.c === 'tram' : isCar(d.s)), stays(segments, owned, fixed));
   for (const d of decks) if (d.land && d.rail) comeDown(d.pts);
   meetAgain(decks);
 
-  const { grid, deckAt } = indexDecks(decks);
+  const { grid, deckAt, trackAt } = indexDecks(decks);
   levelPaths(decks, deckAt);
   // Tracks in a raised street lie on top of whichever deck is the highest there.
   for (const d of decks) if (d.land && d.rail) for (const p of d.pts) {
@@ -219,9 +223,31 @@ function plan({ segments, shore, ground }) {
     }
   }
   besideStreets(decks, segments, owned, ground);
+  const flat = layFlat(segments, owned, (x, z) => trackAt('tram', x, z, widthOf({ t: 'rail' })));
   openPassages(grid, segments, owned, ground);
   chooseFeet(decks.filter((d) => d.land), land.free);
-  return { decks, deckAt, cuts: [...railCuts, ...longer, ...land.cuts, ...layFlat(segments, owned)] };
+  return { decks, deckAt, cuts: [...railCuts, ...longer, ...land.cuts, ...flat] };
+}
+
+const isCar = (s) => !PATHS.has(s.c) && s.c !== 'cycleway';
+
+/** Which samples keep their height in levelAsphalt: at a bridge over water (fixed), and low ones where a street on the ground goes on from them or crosses them. */
+function stays(segments, owned, fixed) {
+  const node = (x, y) => x * 1e6 + y, ends = new Set(), streets = new Grid(20);
+  for (const s of segments) if ((s.t === 'road' || s.c === 'tram') && !s.tu && !(s.lv < 0) && !owned.has(s)) {
+    // Ways for people cross a path in the middle of its line as well.
+    if (isCar(s)) ends.add(node(s.p[0], s.p[1])).add(node(...s.p.slice(-2))); else for (let i = 0; i < s.p.length; i += 2) ends.add(node(s.p[i], s.p[i + 1]));
+    const xz = flatToXZArray(s.p), r = widthOf(s) / 2;
+    if (s.t === 'road' && isCar(s)) for (let i = 0; i + 3 < xz.length; i += 2) {
+      const [ax, az, bx, bz] = xz.subarray(i, i + 4);
+      streets.insert({ ax, az, bx, bz, r }, Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r);
+    }
+  }
+  return (p) => {
+    const k = node(Math.round(p.x * 10), Math.round(-p.z * 10));
+    if (p.keep && fixed.has(k)) return true;
+    return p.h < STILL_STREET && ((p.keep && ends.has(k)) || streets.at(p.x, p.z).some((q) => distSqToSegment(p.x, p.z, q.ax, q.az, q.bx, q.bz) < q.r * q.r));
+  };
 }
 
 /** finishDeck smooths each track by itself, which took those that raised.js had made level a little apart again. Where they join a bridge over water they stay. */
@@ -248,6 +274,13 @@ const LANDED = 0.12; // m above the ground up to which a deck is over at its end
 function landed({ a, b, d, i }, start) {
   const p = start ? a : b;
   return !d.rail && !p.wet && p.h < LANDED && !d.pts[start ? i - 1 : i + 1]?.piece;
+}
+
+/** How wide the deck still is beside a piece's end, `along` of its length l, on one side: the asphalt over to a neighbour stops there with the piece, if the next one has none. */
+function pastPiece(q, along, l, left) {
+  if (Math.max(-along, along - 1) * l < BEND) return Infinity;
+  const next = q.d.pts[q.i + (along < 0 ? -1 : 1)]?.piece, usual = q.d.hw + 0.4;
+  return next ? Math.max(usual, left ? next.l : next.r) : usual;
 }
 
 /** Is x, z past the end of a deck that comes down to land there? q: the piece nearest to it; past its start, or its end. */
@@ -288,7 +321,7 @@ function indexDecks(decks) {
       // Where ramps, stairs or streets on land overlap or part, you are on the one whose middle is nearest, of those at your height.
       const cap = along !== t;
       const ox = x - a.x - t * dx, oz = z - a.z - t * dz;
-      const left = ox * -dz + oz * dx > 0, off = ox * ox + oz * oz, drawn = left ? q.l - (q.inL ?? 0) : q.r - (q.inR ?? 0);
+      const left = ox * -dz + oz * dx > 0, off = ox * ox + oz * oz, drawn = Math.min(left ? q.l - (q.inL ?? 0) : q.r - (q.inR ?? 0), cap ? pastPiece(q, along, Math.sqrt(l2), left) : Infinity);
       const wedge = off > q.d.hw * q.d.hw ? (left ? q.wedgeL : q.wedgeR) : undefined, w = drawn + (skip || wedge ? 0 : EDGE);
       if (off > w * w) continue;
       const h = wedge ? wedge[0] + t * (wedge[1] - wedge[0]) : a.y + t * (b.y - a.y) + (a.tilt || b.tilt ? lean(a, b, t, left ? Math.sqrt(off) : -Math.sqrt(off)) : 0);
@@ -300,12 +333,30 @@ function indexDecks(decks) {
     return best;
   }
 
-  /** Height of street s itself at (x, z), whatever else lies above or below; undefined where it isn't raised.
+  /** Does a deck reach at least `within` m beyond (x, z) to either side, as it is drawn, at a height between low and high? In a bend its stretches end aslant: at the
+   *  line across the corner, not at right angles. skip: this deck, or this stretch of one, doesn't count. */
+  const coveredAt = (x, z, low, high, within, skip = null) => grid.at(x, z).some((q) => {
+    const { a, b, d } = q;
+    if (d === skip || q === skip) return false;
+    const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, off = ((x - a.x) * -dz + (z - a.z) * dx) / Math.sqrt(l2);
+    if (Math.abs(off) > d.hw) return false; // most of them: asked a hundred thousand times
+    const l = Math.min(d.hw, q.l - (q.inL ?? 0)), r = -Math.min(d.hw, q.r - (q.inR ?? 0));
+    // How far (x, z) lies to the left of the line from p, o beside the middle there, to n, m beside it.
+    const left = (p, o, n, m) => {
+      const px = p.x + p.nx * o, pz = p.z + p.nz * o, dx = n.x + n.nx * m - px, dz = n.z + n.nz * m - pz;
+      return (dx * (z - pz) - dz * (x - px)) / (Math.hypot(dx, dz) || 1);
+    };
+    if (left(a, r, b, r) <= within || left(b, l, a, l) <= within || left(a, l, a, r) < 0 || left(b, r, b, l) < 0) return false;
+    const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2)), y = a.y + t * (b.y - a.y) + lean(a, b, t, off);
+    return y > low && y < high;
+  });
+
+  /** Height of street s itself (or of the tracks that carry it) at (x, z), whatever else lies above or below; undefined where it isn't raised.
    *  within: m past the end of the raised part that still count as on it. */
   const heightOn = (s, x, z, within = Infinity) => {
     let best = Infinity, y;
     for (const { a, b, d } of grid.at(x, z)) {
-      if (d.s !== s) continue;
+      if (d.s !== s && !(s.onTracks && d.land && d.rail)) continue;
       const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, along = ((x - a.x) * dx + (z - a.z) * dz) / l2, t = Math.max(0, Math.min(1, along));
       if (Math.abs(along - t) * Math.sqrt(l2) > within) continue;
       const off = Math.hypot(x - a.x - t * dx, z - a.z - t * dz);
@@ -325,7 +376,7 @@ function indexDecks(decks) {
     }
     return y;
   };
-  return { grid, deckAt, heightOn, trackAt };
+  return { grid, deckAt, coveredAt, heightOn, trackAt };
 }
 
 /**
@@ -671,7 +722,7 @@ export function packPlan({ segments, shore, ground }) {
   for (const { wet, up, piece: q, foot } of pts) out.push(wet | up << 1 | !!q?.shared << 2 | !!foot << 3 | (q?.gapL ?? 0) * 2 << 4 | (q?.gapR ?? 0) * 2 << 8 | !!q?.open << 12 | !!q?.streetL << 13 | !!q?.streetR << 14);
   tiltDecks(decks, ground, leans);
   layWedges(decks, deckAt, ground);
-  const raised = new Set(decks.map((d) => d.s)), onLand = copy.filter((s) => s.t === 'road' && !s.tu && !(s.lv < 0) && !raised.has(s) && STREETS.test(s.c));
+  const raised = new Set(decks.map((d) => d.s)), onLand = copy.filter((s) => s.t === 'road' && !s.tu && !(s.lv < 0) && !raised.has(s) && !s.onTracks && STREETS.test(s.c));
   const cells = findHoles(decks.filter((d) => !isJetty(d)), onLand.map((s) => ({ xz: flatToXZArray(s.p), half: roadWidth(s) / 2 })), shore.inWater, ground);
   out.push(cells.length);
   for (const { i, j, y, land } of cells) out.push(i, j, land, ...y.map((v) => Math.round(v * 100)));
@@ -679,7 +730,7 @@ export function packPlan({ segments, shore, ground }) {
 }
 
 /**
- * Cuts the streets where ramps start and returns { decks, owned (their streets), deckAt, heightOn, trackAt, holes }. A deck has samples
+ * Cuts the streets where ramps start and returns { decks, owned (their streets), deckAt, coveredAt, heightOn, trackAt, holes }. A deck has samples
  * pts: [{ x, z, y: surface, base: ground, h: rise, s: distance along it, nx, nz: to its left, wet, up, piece, tilt: see tilt.js }].
  */
 export function openPlan(a, segments) {
@@ -707,12 +758,12 @@ export function openPlan(a, segments) {
     d.box = [x0 / UNITS, z0 / UNITS, x1 / UNITS, z1 / UNITS];
     dress(d);
   }
-  const { deckAt, heightOn, trackAt } = indexDecks(decks);
+  const { deckAt, coveredAt, heightOn, trackAt } = indexDecks(decks);
   for (const d of decks) for (const { piece: q, more } of d.pts) if (q) {
     q.shared = !!(more & 4); q.open = !!(more & 4096); q.streetL = !!(more & 8192); q.streetR = !!(more & 16384);
     q.gapL = (more >> 4 & 15) / 2 || null; q.gapR = (more >> 8 & 15) / 2 || null;
     q.l = d.hw + (q.gapL ?? 0.4); q.r = d.hw + (q.gapR ?? 0.4);
   }
   const holes = Array.from({ length: a[F + n] }, (_, k) => { const [i, j, land, ...y] = a.subarray(F + n + 1 + 7 * k, F + n + 8 + 7 * k); return { i, j, land, y: y.map((v) => v / 100) }; });
-  return { decks, owned, deckAt, heightOn, trackAt, holes };
+  return { decks, owned, deckAt, coveredAt, heightOn, trackAt, holes };
 }

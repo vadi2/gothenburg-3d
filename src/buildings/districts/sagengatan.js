@@ -1,4 +1,4 @@
-// Backa north of backa.js, z -4500 to -3950 (T72): Sägengatan's courts of red brick, the north of Backa Röd, the new blocks along Litteraturgatan, Selma Lagerlöfs torg and Backa kyrka.
+// Backa north of backa.js, z -4500 to -3950 (T72): Sägengatan's courts of red brick, the north of Backa Röd, the new blocks along Litteraturgatan, Litteraturtorget and Backa kyrka.
 // Outlines and heights: pipeline/far_houses.py, area "sagengatan". Roofs, solar cells and, as the city's aerial photo of 2025 looks at them from the south-east, the walls on that side are read off it;
 // what Sägengatan is made of is from the city museum's Moderna Göteborg, volume 3, the church after photos of it. docs/reference/brunnsbo.md says what is measured and what is a guess.
 import { CHURCH, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
@@ -46,7 +46,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('sagengatan', [
   ...[[630.4, -4452.7], [592.7, -4379.1], [555.3, -4312.2], [504.4, -4244.1], [404.8, -4210.1], [376.4, -4164.8]].map((at) => sod(...at)),
   ...[[564, -4446], [531, -4382], [537, -4451], [513, -4295], [437.8, -4246.6], [400, -4174]].map((at) => pavilion(...at)),
   // its nursery schools under brown felt, the one in the wood under a dark roof with a wing, and Skälltorpsskolan
-  [259.2, -4141.2, NURSERY, 0, 0, '#6d4b43'], [115.1, -4265, { ...NURSERY, roof: 'hipped', wings: 1 }, 0, 0, '#8d827c'], [948.2, -4435.5, { ...NURSERY, walls: ['#b9b3a6'], wings: 1, pitch: 0.12, sheet: BLACK }, 0, 0, BLACK],
+  [259.2, -4141.2, flat('#8b4c3a', '#6d4b43', { planted: 1, deck: ['#6d4b43'], works: [
+    { at: [251.5, -4152, 256.5, -4163, 276.5, -4153, 268, -4134.5], skin: 'sedum', walls: 0.9 }, { at: [238.4, -4161.2, 243.4, -4171.2, 253.3, -4166.4, 248, -4154.8], skin: 'sedum', walls: 0.6 }] })], [115.1, -4265, { ...NURSERY, roof: 'hipped', wings: 1 }, 0, 0, '#8d827c'], [948.2, -4435.5, { ...NURSERY, walls: ['#b9b3a6'], wings: 1, pitch: 0.12, sheet: BLACK }, 0, 0, BLACK],
   [117.2, -4365, flat('#c9c2b4', '#75828b', { solar: { at: [
     [74.8, -4341.4, 86.4, -4364.7, 1.5], [76.9, -4340.4, 88.5, -4363.6, 1.5], [79, -4339.3, 90.7, -4362.6, 1.5], [81.1, -4338.3, 92.8, -4361.5, 1.5], [86.4, -4343.5, 94.9, -4360.5, 1.5], [88.5, -4342.4, 97, -4359.4, 1.5],
     [90.6, -4341.4, 99.1, -4358.4, 1.5], [92.7, -4340.3, 101.2, -4357.3, 1.5], [94.8, -4339.3, 103.3, -4356.3, 1.5], [96.9, -4338.2, 105.4, -4355.2, 1.5], [99, -4337.2, 107.5, -4354.2, 1.5], [101.1, -4336.1, 109.6, -4353.1, 1.5],
@@ -57,7 +58,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('sagengatan', [
   [479.4, -4099.8, fresh('#cbac6d', GREY_SHEET, SOUTH_WEST), 0, 0, GREY_SHEET], [502.2, -4129.1, fresh('#d3bd8e', GREY_SHEET, SOUTH_EAST), 0, 0, GREY_SHEET], [487.9, -4122.1, TERRACE],
   [654.8, -4407.8, fresh(PLUM, '#8ea1ae', SOUTH_EAST), 0, 0, '#8ea1ae'], [631.8, -4379.2, fresh(PLUM, '#8ea1ae', SOUTH_WEST), 0, 0, '#8ea1ae'], [639.8, -4404.4, TERRACE],
   [686, -4479.2, { ...fresh('#d5d3cc', '#4b5862', SOUTH_EAST), roof: 'flat', felt: '#4b5862' }],
-  // Selma Lagerlöfs torg: homes over shops, the health centre, the culture house, the grocer's
+  // Litteraturtorget: homes over shops, public rooms, the grocer's
   [455, -4019.6, { ...fresh('#d6d1c4', '#5d6973', SOUTH_EAST), roof: 'flat', felt: '#5d6973', noPlant: 1,
     solar: { at: [[446.9, -3996.1, 468.5, -4042.9, 5.4], [442.3, -4000.4, 444, -4004.1, 4.7], [445.9, -4008.2, 449, -4015, 4.7], [452.8, -4023.1, 458.9, -4036.3, 4.7], [461.2, -4041.3, 463.3, -4045.8, 4.7]] } }],
   [433.8, -3989.4, flat('#a9a296', '#55616a')],
@@ -69,7 +70,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('sagengatan', [
   [861.05, -4107.4, { style: CHURCH, walls: ['#ebe8e0'], brick: 0, roof: 'gabled', pitch: 0.75, sheet: '#8fb0a0', hipAt: [1, -0.2], eaves: 0.35, soffit: '#a98f6a',
     tower: { ring: TOWER, h: 15.5, wall: '#ebe8e0', gable: '#ebe8e0', style: PLAIN, blind: 1, noPlant: 1, cap: '#59635f', ground: 1, tent: { rise: 9, sheet: '#5b6163', over: 0.75, cross: '#d0a640' },
       arches: [[-1.1, 11.2, 0.95, 1.9, DARK], [1.1, 11.2, 0.95, 1.9, DARK], [0, 0.5, 1.7, 2.3, '#55483b', WEST], [0, 6, 1, 0.5, DARK, WEST], [0, 6, 0.6, 1.1, DARK, [0.2, 1]], [0, 6, 0.6, 1.1, DARK, [-0.2, -1]]] } }, 0, 0, '#8fb0a0'],
-  [739.6, -4007, flat('#8b5a45', '#6d6a66', { brick: 1 })], [868.3, -4025.2, { ...PLASTER, pitch: 0.6 }, 0, 0, '#8d6757'],
+  [739.6, -4007, { ...PLASTER, walls: ['#8b5a45'], brick: 1, pasted: 1, pitch: 0.2, stack: 0 }, 0, 0, '#7b7c7c'], [868.3, -4025.2, { ...PLASTER, pitch: 0.6 }, 0, 0, '#8d6757'],
   // what is left of the farm below it: the long barn, the red house, a store; and the red shed of the nursery school at the edge
   [854.2, -4311.2, { style: PLAIN, plain: 1, walls: ['#8b3f30'], brick: 0, stack: 0, gates: SOUTH_EAST, noPlant: 1, roof: 'gabled', pitch: 0.7, eaves: 0.4 }, 0, 0, '#b4654b'], [888.8, -4323.8, { style: WOOD, walls: ['#8b3f30'], brick: 0, roof: 'gabled', pitch: 0.65, eaves: 0.4, corners: WHITE }, 0, 0, '#96685a'],
   [905.2, -4340.1, { ...STORE, walls: ['#8b3f30'], roof: 'gabled', pitch: 0.2, sheet: '#dc9a68' }, 0, 0, '#dc9a68'], [979.3, -4329.75, { ...STORE, walls: ['#8b3f30'], roof: 'gabled', pitch: 0.35 }, 0, 0, '#6d2f35'],

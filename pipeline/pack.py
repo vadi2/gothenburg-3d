@@ -43,7 +43,7 @@ SPEC = {
                                             ("n", "str"), ("rs", "str"), ("ro", "str"), ("rx", "int"), ("fc", "str"), ("rc", "str"), ("s", "int"), ("wa", "int"), ("wh", "int"), ("f", "int")])],
     "roads": [("segments", "objects", [("t", "str"), ("c", "str"), ("p", "flat", "line"), ("sc", "str"), ("br", "int"),
                                        ("tu", "int"), ("lv", "int"), ("n", "str"), ("bs", "flat"), ("w", "int"), ("e", "int"),
-                                       ("no", "int"), ("ow", "int"), ("s", "int"), ("f", "int"), ("ln", "int"), ("np", "flat"), ("fl", "flat"), ("pv", "flat")])],
+                                       ("no", "int"), ("ow", "int"), ("s", "int"), ("f", "int"), ("ln", "int"), ("np", "flat"), ("fl", "flat"), ("pv", "flat"), ("cl", "int")])],
     "water": [("water", "objects", [("r", "rings"), ("l", "flat"), ("c", "str"), ("n", "str")])],
     "landuse": [("landuse", "objects", [("r", "rings"), ("c", "str"), ("yard", "int")])],
     "furniture": [("points", "dict", [("k", "str"), ("p", "flat")]),
@@ -237,6 +237,10 @@ write_bin = write_layer  # the older scripts call it so
 
 
 def main(folder, bins=False):
+    if bins:
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+        import far_layers
+        far_layers.main(folder)
     for layer in SPEC:
         src = pathlib.Path(folder) / f"{layer}.json"
         dst = src.with_suffix(".bin")

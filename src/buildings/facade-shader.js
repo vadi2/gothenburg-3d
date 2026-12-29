@@ -551,6 +551,9 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       if (style == 10) {
         float tile = fHash(floor(vec2(u / 0.24, v / 0.36)) + seed * 60.0) - 0.5;
         float moss = smoothstep(0.52, 0.8, fNoise(vec2(u, v) * 0.8 + seed * 45.0)) * (1.0 - smoothstep(0.5, 6.0, v));
+        // Not on every roof: some are washed. Grey tiles get none: the aerial photo shows little on them, and a colour read off that photo already includes it.
+        float most = max(base.r, max(base.g, base.b));
+        moss *= smoothstep(0.25, 0.6, fract(seed * 57.3)) * smoothstep(0.15, 0.5, (most - min(base.r, min(base.g, base.b))) / max(most, 0.001));
         float shade = fLine(v, 0.36, 0.07, px.y) * 0.35 + fLine(u, 0.24, 0.05, px.x) * 0.22;
         vec3 drawn = vec3((1.0 + tile * 0.24 * grain) * (1.0 - shade));
         float round_ = 0.4 * clamp(s.x, -1.2, 1.2) * sin(u * 26.18);
@@ -573,7 +576,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       bool lying = abs(dot(viewMatrix[1].xyz, nrm)) >= 0.999;
       float streak = fNoise(!lying ? vec2(u * 1.5 + seed * 40.0, v * 0.2) : vec2(u, v) * 0.22 + seed * 40.0);
       vec3 c = base * (1.0 + n * 0.12 + sheet * 0.035 * grain + (streak - 0.5) * 0.24);
-      if (base.g > base.r * 1.12 && base.g > base.b) c = mix(c, vec3(0.17, 0.15, 0.11), (lying ? 0.14 : 0.45) * smoothstep(lying ? 0.4 : 0.6, 0.85, streak)); // copper not yet green
+      if (base.g > base.r * 1.12 && base.g > base.b && base.g > 0.16) c = mix(c, vec3(0.17, 0.15, 0.11), (lying ? 0.14 : 0.45) * smoothstep(lying ? 0.4 : 0.6, 0.85, streak)); // copper not yet green. Verdigris is pale: dark green sheet is painted
       float seam = fLine(u, 0.6, 0.05, px.x);
       if (close > 0.0) {
         float across = fract(u / 0.6 + 0.5) - 0.5; // from the nearest seam, in strips
@@ -1380,7 +1383,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (kind < 0.8 && L > 4.0 && !banded) {
       float k = max(0.0, floor((up + 0.6) / fh)), y = up - k * fh;
       bool gable = k < 0.5 && kind < 0.4 && floors > 3.5;
-      if (up > -1.0 && k < floors - 2.5 && (k < 0.5 || kind < 0.55)) {
+      bool shut = lift > 0.0 && g0 + k * fh + head - 0.16 - lift < 0.96; // the ground is so high that the window below is walled up, as above
+      if (!shut && up > -1.0 && k < floors - 2.5 && (k < 0.5 || kind < 0.55)) {
         d = fHood(vec2(x, y), w, gable); dSun = fHood(vec2(x, y) + sunAt, w, gable);
         if (gable) field = fCov(max(abs(x) * 0.42 + y - 0.46, 0.1 - y), px1);
       }
@@ -1437,9 +1441,11 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (style >= 1 && style <= 4 && !piece && u < 0.8 && L > 9.0 && near > 0.0 && v > 0.15 - below && v < H - 0.1) {
     float a = (u - 0.24) / 0.055, r0 = 0.055;
     float body = fCov(abs(u - 0.24) - r0, px.x) * near;
-    // Leaking joints and splashes at the foot have left the wall beside it dark.
-    float leak = fNoise(vec2(u * 9.0, v * 0.35 + seed * 30.0)) * (1.0 - fract(v / 2.0) * 0.6);
-    c *= 1.0 - near * (0.85 * leak * (1.0 - smoothstep(0.08, 0.42, abs(u - 0.27))) + 0.2 * (1.0 - smoothstep(0.2, 1.1, length(vec2(u - 0.3, v + below)))));
+    // Dust and damp have darkened the wall beside it a little, and splashes its foot. Where a joint leaks, a stain runs down from it and fades.
+    float under_ = (1.0 - fract(v / 2.0)) * 2.0, leaks = step(fHash(vec2(ceil(v / 2.0), seed * 90.0)), 0.16) * step(ceil(v / 2.0) * 2.0, H);
+    float run = leaks * smoothstep(0.0, 0.12, under_) * (1.0 - smoothstep(0.3, 1.9, under_)) * (0.6 + 0.4 * fNoise(vec2(u * 22.0, v * 0.9 + seed * 50.0)));
+    float damp = 0.28 * fNoise(vec2(u * 9.0, v * 0.35 + seed * 30.0)) * (1.0 - smoothstep(0.08, 0.42, abs(u - 0.27)));
+    c *= 1.0 - near * (damp + 0.4 * run * (1.0 - smoothstep(0.04, 0.13 + 0.08 * under_, abs(u - 0.26))) + 0.2 * (1.0 - smoothstep(0.2, 1.1, length(vec2(u - 0.3, v + below)))));
     float shade = fCov(abs(u + toSun.x * 0.1 - 0.24) - r0, px.x + 0.01) * near * (1.0 - body);
     if (sunny) fSun *= 1.0 - 0.85 * shade; else c *= 1.0 - 0.2 * shade;
     vec3 tin = mix(vec3(0.3, 0.31, 0.31), base * 0.85, step(0.5, fract(seed * 17.0))) * (1.0 - 0.35 * fLine(v, 2.0, 0.05, px.y));

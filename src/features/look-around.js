@@ -1,4 +1,5 @@
 // Look around while riding: drag with the mouse, or with a thumb on the right part of a touch screen, or hold Q or E.
+// On foot you walk where you look, and Q and E are steps to the side: bike/walk.js.
 // The city follows the pointer, as on the map. The right stick of a gamepad does the same, see gamepad.js.
 import { keys } from '../core/keys.js';
 import { STICK_SIDE } from './touch-controls.js';
@@ -32,7 +33,7 @@ export default {
     ctx.onUpdate((dt) => {
       if (ctx.mode !== 'ride') { release(); return; }
       const side = (keys.has('KeyQ') ? 1 : 0) - (keys.has('KeyE') ? 1 : 0);
-      if (side) look.turn(side * KEYS * dt, 0);
+      if (side && !ctx.player.walking) look.turn(side * KEYS * dt, 0);
     });
   },
 };
