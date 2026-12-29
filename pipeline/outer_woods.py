@@ -24,7 +24,7 @@ from build_city import CLIP
 from measure_heights import M_LAT, M_LON, ORIGIN, Remote
 
 AREA = -7000, -7000, 7000, 6000     # m, west, south, east, north: whole km round all of the ground map
-WOOD, MEADOW, WATER, ROAD = 1, 2, 4, 24  # the first three: their places in KINDS of build_outskirts.py; the bits of a road
+WOOD, MEADOW, WATER, ROCK, ROAD = 1, 2, 4, 5, 24  # the first four: their places in KINDS of build_outskirts.py; the bits of a road
 SIDE = 14000                        # m, of the square of canopy heights that begins in the north-west of AREA
 TALL, LEAST_TALL, SURE = 5, 0.2, 0.95  # m; the least share of the ground around, 24 m wide, under crowns that high; and the least sum of that share and the chance that the photo shows crowns
 # Woods read off the photo by eye, because their trees were too low when the heights were measured: x, z of the outline in m, z south.
@@ -82,12 +82,15 @@ SEEN = [
     [(-4450, 1498), (-4388, 1498), (-4377, 1540), (-4395, 1550), (-4429, 1550), (-4443, 1537)],
     [(-4450, 1620), (-4408, 1623), (-4422, 1654), (-4450, 1661)],
     [(-5013, 3668), (-4944, 3627), (-4937, 3637), (-4937, 3651), (-4971, 3672), (-5016, 3692)],  # south of the main road at (-4979, 3657)
+    [(1308, -4543), (1318, -4551), (1330, -4550), (1341, -4538), (1341, -4527), (1332, -4520), (1318, -4523), (1309, -4531)],  # in the bends of the slip roads at (1330, -4500)
+    [(1300, -4480), (1305, -4487), (1322, -4486), (1340, -4478), (1343, -4460), (1338, -4449), (1325, -4452), (1310, -4456), (1300, -4468)],
     # These two were read off the photo of 2021, as that of 2025 ends north of them.
     [(425, 4130), (456, 4130), (470, 4150), (487, 4200), (497, 4235), (450, 4235), (444, 4190), (430, 4150)],  # a ravine in the woods of Toltorp
     [(1670, 4130), (1820, 4130), (1822, 4160), (1800, 4195), (1770, 4225), (1735, 4225), (1690, 4190)],  # a wet thicket south of the path
 ]
 VERGE = 3                           # m from the edge of a street, a path or a house
 LEAST = 0.3                         # ha: smaller groups of trees are no wood
+GAP, ROOFED = 0.35, 0.4            # ha; a patch of meadow or rock up to that size with wood on nearly all sides is wood too, if the chance that the photo shows crowns is that high on the mean
 PATCH = 4                           # pixels: of all in such a square, 32 m wide, the bits are the same
 MIX = [0.2, 0.5]                    # share of evergreens: up to the first the bits are 1, up to the second 2, then 3. 0: not known, no wood, or trees.js has the real trees
 
@@ -181,6 +184,16 @@ def main(raw="data-raw", out="public/data"):
     trees &= ~cleared
     ground[cleared & (kind == WOOD) & ~real] &= ROAD
     ground[inside(REEDS)] = MEADOW
+    for open_ground in (MEADOW, ROCK):
+        gaps, n = ndimage.label((kind == open_ground) & free)
+        index = np.arange(1, n + 1)
+        size = np.bincount(gaps.ravel(), minlength=n + 1)[1:] * step ** 2 / 1e4
+        roofed = ndimage.mean(crown, gaps, index) >= ROOFED
+        for i in index[(size <= GAP) & roofed]:
+            here = gaps == i
+            rim = ndimage.binary_dilation(here) & ~here
+            if (kind[rim] == WOOD).mean() > 0.9:
+                trees |= here
     trees[trees] = ~beside(whole, head, np.c_[x[trees], y[trees]])
     parts, _ = ndimage.label(trees | (ground & 7 == WOOD))
     big = np.bincount(parts.ravel()) * step ** 2 / 1e4 >= LEAST
