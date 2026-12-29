@@ -89,6 +89,7 @@ const SURFACES = {
   deepturf: ['#4b6b49', LAWN, '#e4e6de', 0.9], // the pitches at (3593, 3667) and (-1040, -3635), the ball courts at (2252, 400), (2346, 809) and (2464, 1837)
   darkturf: ['#505f4c', LAWN, '#e4e6de', 0.9], // yards/care-home-court.js
   blueturf: ['#3b679d', LAWN, '#e4e6de', 0.9], // padel at (-4421,210)
+  trodden: ['#5b564a', SOIL, '#ffffff', 0], slate: ['#51575a', ASPHALT, '#ffffff', 0], paleturf: ['#6c8563', LAWN, '#e4e6de', 0.9], // yards/slottsskogen-ground.js
   darkbark: ['#66493c', SOIL, '#ffffff', 0], // yards/lindholmstorget.js
   yellow: ['#c9a035', ASPHALT, '#ffffff', 0], // soft ground under swings: yards/hogsbo-grounds.js
   bluecourt: ['#24709f', ASPHALT, '#e8ecec', 0.9], courtgreen: ['#647261', ASPHALT, '#ffffff', 0], // tennis at (-4153,479), and round it
@@ -157,7 +158,7 @@ function courtsOf(sport, hl, hw, surface) {
   switch (sport) {
     case 'football':
       if (hl >= 45 && hw >= 25) return one(FOOTBALL);
-      return one(['turf', 'deepturf', 'darkturf', 'brightturf', 'asphalt', 'tartan'].includes(surface) ? SMALL_FOOTBALL : PLAIN_FOOTBALL, hl - 0.6, hw - 0.6); // on small lawns nobody paints lines
+      return one(['turf', 'deepturf', 'darkturf', 'brightturf', 'paleturf', 'asphalt', 'tartan'].includes(surface) ? SMALL_FOOTBALL : PLAIN_FOOTBALL, hl - 0.6, hw - 0.6); // on small lawns nobody paints lines
     case 'hockey': return hl >= 40 ? one(HOCKEY) : one(MULTI, hl - 0.5, hw - 0.5);
     case 'basketball': return one(BASKETBALL, Math.min(14, hl - 0.4), Math.min(7.5, hw - 0.4));
     case 'tennis': return hl < 11.5 ? one(MULTI, hl - 0.3, hw - 0.3) : across(Math.max(1, Math.floor((2 * hw) / 14.5)), 11.885, Math.min(5.485, hw - 0.1), TENNIS);

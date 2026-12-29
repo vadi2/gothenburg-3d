@@ -1,4 +1,4 @@
-// Bushes and hedges in places that have no feature of their own (T59, T48); yards.js draws them: on the dry strip by the railway in Mölndal, in the tubs of the precinct in Norra Biskopsgården in the courts of Eriksberg and in Lundby.
+// Bushes and hedges in places that have no feature of their own (T59, T48); yards.js draws them: on the dry strip by the railway in Mölndal, in the tubs of the precinct in Norra Biskopsgården, in the courts of Eriksberg and in Lundby.
 import { TUB, TUBS } from '../yards/biskop-tubs.js';
 import { COURT_HEDGES } from '../yards/eriksberg-hedges.js';
 import { RED_SHRUBS } from '../yards/lundby-wild.js';
