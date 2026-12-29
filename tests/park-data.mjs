@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { readLayer } from './lib/sense.mjs';
 import { landuseMesh } from '../src/core/landuse-mesh.js';
 import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../src/core/geo.js';
+import { WEST_GROUND, westPlay } from '../src/yards/west-play.js';
 import { footpathColor, PER_METRE } from '../src/core/ribbons.js';
 
 let failed = 0;
@@ -193,4 +194,14 @@ for (const [x, z, what] of plain) check(`The ground at ${x}, ${z} is ${what}`, p
 const kindsAt = (x, z) => Object.entries(forest.trees).filter(([, l]) => l.some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, l[i + 1] / 10 + z) < 1)).map(([k]) => k);
 check('A Lombardy poplar stands on Azaleamattan', `${kindsAt(-1901.2, 2289.2)}` === 'poplar', `${kindsAt(-1901.2, 2289.2)}`);
 for (const [x, z] of [[-1856, 2741], [-1883, 2756], [-1572, 2134], [-1535, 2176]]) check(`There is gravel at ${x}, ${z}`, landuse.some((l) => l.c === 'gravel' && on(10 * x, -10 * z, l)), 'landuse.json');
+// The playgrounds that src/yards/west-play.js lays by hand: what one plays on stands on its own ground, beside the ways and in no house.
+const floors = WEST_GROUND.map(([, ring]) => ring.flat()), dm = ({ p }, x, z) => p.some((_, i) => i % 2 === 0 && i + 3 < p.length && distSqToSegment(10 * x, -10 * z, p[i], p[i + 1], p[i + 2], p[i + 3]) < 14 ** 2);
+const { segments } = readLayer('roads'), houses = readLayer('buildings').buildings, things = westPlay({ heightAt: () => 0 }).flatMap((place) => place.things);
+const badly = things.filter(({ x, z }) => !floors.some((ring) => pointInRing(x, z, ring)) || segments.some((s) => dm(s, x, z)) || houses.some((h) => on(10 * x, -10 * z, h)));
+check('What stands on the playgrounds in the west is on their ground, 1.4 m from the ways and in no house', things.length > 60 && !badly.length, `${badly.map(({ x, z }) => [x, z].join(' ')).join(', ') || 'all'} of ${things.length}`);
+// small_parks.py once more on its own work: an area whose first corner had moved was laid twice.
+const areas = new Map();
+for (const { c, r, new: ours } of landuse) if (ours) { const key = c + r.map((ring) => ring.map((v, i) => (i % 2 ? '' : `${v},${ring[i + 1]}`)).sort().join(' ')).sort().join(' '); areas.set(key, (areas.get(key) ?? 0) + 1); }
+const laidTwice = [...areas.values()].filter((n) => n > 1).length;
+check('No ground is laid twice', areas.size > 500 && !laidTwice, `${laidTwice} of ${areas.size}`);
 process.exit(failed ? 1 : 0);

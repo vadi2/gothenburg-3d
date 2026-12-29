@@ -30,6 +30,7 @@ from measure_heights import CELL, M_LAT, M_LON, ORIGIN, Remote, SITE, TO_CITY, T
 # fences: of net, which the survey leaves out. laid: (width, line) of paths that it leaves out too, off the photo; between two backs lies one more, and what it has itself in that land does not count.
 # backs, single: only where low hedges stand between the graves that the survey leaves out: those hedges (with a row on each side), and rows without one. No other rows are looked for within 8 m of them.
 # rows: (from, to, how many graves of ten have a frame), where the photo has been read by eye and rows_of looks for none: it tells no rows apart on gravel. plots: gravel with graves on it. open: gravel without.
+# beds: lawns with graves so narrow that paths_between takes them for paths.
 PLACES = [
     {"name": "Kvibergs kyrkogård", "gravel": 0, "land": [
         [(2876, -3651), (2864, -3684), (2896, -3769), (2957, -3789), (3004, -3824), (3044, -3759), (3044, -3731), (3071, -3697), (3114, -3685), (3221, -3580), (3271, -3584), (3325, -3626), (3321, -3666), (3299, -3716), (3334, -3837), (3386, -3946), (3482, -3921), (3511, -4039), (3537, -4044), (3583, -3987), (3533, -3899), (3483, -3827), (3453, -3743), (3429, -3644), (3389, -3486), (3360, -3371), (3320, -3250), (3143, -3321), (3137, -3330), (3121, -3279), (2970, -3219), (2929, -3271), (2931, -3330), (2921, -3394), (2893, -3501), (2881, -3634)],
@@ -86,8 +87,16 @@ PLACES = [
                [(-1685.8, 6593.1), (-1656.5, 6595.7), (-1655.3, 6624.6), (-1661.6, 6623.7), (-1672.3, 6620.9), (-1688.7, 6620.4)],
                [(-1729.7, 6628.3), (-1724.1, 6626.5), (-1722.0, 6662.9), (-1728.3, 6663.1)]],
      "open": [[(-1722.7, 6618.5), (-1689.9, 6622.7), (-1657.2, 6626.1), (-1652.7, 6626.0), (-1650.9, 6628.8), (-1654.6, 6631.6), (-1659.3, 6633.0), (-1659.7, 6640.5), (-1663.5, 6640.5), (-1665.1, 6628.8), (-1673.3, 6627.4), (-1690.1, 6625.7), (-1705.0, 6625.5), (-1709.2, 6624.1), (-1724.1, 6626.0), (-1725.5, 6624.6)]],
+     "beds": [[(-1722.7, 6626.0), (-1717.1, 6624.8), (-1714.5, 6663.1), (-1720.5, 6663.1)],
+              [(-1715.1, 6624.8), (-1710.6, 6624.1), (-1708.9, 6625.5), (-1706.7, 6661.5), (-1707.8, 6662.7), (-1712.7, 6662.7)],
+              [(-1704.6, 6625.7), (-1698.3, 6625.0), (-1695.8, 6661.9), (-1702.2, 6662.1)],
+              [(-1696.6, 6625.0), (-1690.2, 6625.8), (-1688.0, 6661.5), (-1693.8, 6661.9)],
+              [(-1688.2, 6625.9), (-1681.8, 6627.1), (-1679.7, 6661.3), (-1686.1, 6661.7)],
+              [(-1680.5, 6626.8), (-1673.8, 6627.5), (-1671.9, 6661.4), (-1677.8, 6661.9)],
+              [(-1671.6, 6627.9), (-1665.1, 6628.9), (-1663.3, 6660.4), (-1669.3, 6660.8)],
+              [(-1659.5, 6636.3), (-1658.3, 6633.2), (-1654.6, 6631.7), (-1653.3, 6635.8), (-1650.4, 6668.5), (-1657.2, 6660.8)]],
      "rows": [(-1722.9, 6585.4, -1724.0, 6558.5, 8), (-1719.4, 6585.7, -1720.4, 6560.0, 8), (-1716.2, 6585.7, -1717.2, 6560.0, 8), (-1712.4, 6585.7, -1713.4, 6560.0, 8),
-              (-1710.0, 6585.7, -1710.8, 6558.3, 8), (-1705.7, 6579.8, -1706.2, 6556.7, 8), (-1700.5, 6585.9, -1700.8, 6556.9, 8), (-1697.6, 6575.1, -1697.8, 6558.8, 8),
+              (-1710.3, 6585.7, -1710.6, 6574.9, 8), (-1705.7, 6579.8, -1706.2, 6556.7, 8), (-1700.5, 6585.9, -1700.8, 6556.9, 8), (-1697.6, 6575.1, -1697.8, 6558.8, 8),
               (-1690.3, 6588.2, -1690.8, 6566.3, 8), (-1686.3, 6588.7, -1687.3, 6558.3, 8), (-1682.1, 6588.7, -1683.1, 6558.3, 8), (-1677.3, 6589.1, -1678.6, 6557.4, 8),
               (-1673.1, 6589.1, -1674.4, 6557.4, 8), (-1669.8, 6589.6, -1671.1, 6556.9, 8), (-1665.6, 6589.6, -1666.9, 6556.9, 8), (-1661.9, 6590.1, -1663.2, 6556.5, 8),
               (-1658.8, 6590.1, -1660.1, 6556.5, 8), (-1724.8, 6604.1, -1725.4, 6589.1, 8), (-1722.4, 6604.5, -1723.0, 6589.6, 8), (-1718.5, 6605.0, -1719.1, 6590.1, 8),
@@ -345,7 +354,8 @@ def main(raw="data-raw", out="public/data"):
         paths = shapely.union_all([paths_between(edges, land).difference(there), laid])
         cuts = shapely.union_all([paths.buffer(0.7), *(g.buffer(0.1) for g in joined([g for g in edges + found["Mur"] if g.intersects(land)]))])
         rim = land.boundary.buffer(1)
-        plots, bare = (shapely.union_all([shapely.Polygon(r).buffer(0) for r in place.get(k, ())]) for k in ("plots", "open"))
+        plots, bare, beds = (shapely.union_all([shapely.Polygon(r).buffer(0) for r in place.get(k, ())]) for k in ("plots", "open", "beds"))
+        paths = paths if beds.is_empty else paths.difference(beds)
         plots = plots.difference(paths.buffer(0.3))
         faces = [shapely.Polygon(f).buffer(0) for f in place["fields"]]
         faces += [] if "rows" in place else [f for f in shapely.get_parts(land.difference(cuts)) if f.boundary.intersection(rim).length < 0.2 * f.length]  # what lies outside the outer paths has no graves
