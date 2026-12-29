@@ -350,4 +350,7 @@ const upside = [...far('BUILT'), ...far('GARDENS')].filter(([x0, z0, x1, z1]) =>
 check(!upside.length && !nameless.length, `their areas run from north-west to south-east, their hedges are in plot-edges.json${upside.map((a) => ` ${a}`)}${nameless}`);
 const empty = far('BUILT').filter(([x0, z0, x1, z1]) => !everyHouse.some((h) => h.minx < x1 && h.maxx > x0 && h.minz < z1 && h.maxz > z0));
 check(!empty.length, `and there are real houses in each of the ${far('BUILT').length} areas without boxes${empty.map((a) => ` ${a}`)}`);
+const { inlaid } = await import('../src/yards/inlaid.js');
+const laidIn = JSON.stringify(inlaid(['A', 'a'], inlaid(['B', 'b'], ['C', 'c']), ['D', 'd']));
+check(laidIn === JSON.stringify([['A', 'a', 'b', 'd'], ['B', 'b', 'c'], ['C', 'c'], ['D', 'd']]), `a court has a hole for each that lies directly in it: ${laidIn}`);
 process.exit(bad ? 1 : 0);

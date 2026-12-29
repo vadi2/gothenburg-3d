@@ -37,7 +37,7 @@ function railing(f, e, y, inset = 0.25) {
 }
 const flat = (f, x0, x1, z0, z1, y, hex = FELT) => f.quad(hex, [x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], [0, 1, 0]);
 
-/** Large windows of the two shop floors: `n` bays along a wall from t0 to t1, those of the ground floor as high as the street there. shops.js opens shops in those of the ground floor; `back`: m behind the house's outline. */
+/** Large windows of the two shop floors: `n` bays along a wall from t0 to t1, those of the ground floor as high as the street there. shops.js opens shops in those of the ground floor; `back`: m behind the house's outline. In the passage nobody gets to a door: the windows there only show rooms. */
 function shops(f, level, e, t0, t1, n, { ground = true, first = true, awn = () => null, back = 0 } = {}) {
   const step = (t1 - t0) / n;
   for (let i = 0; i < n; i++) {
@@ -45,7 +45,7 @@ function shops(f, level, e, t0, t1, n, { ground = true, first = true, awn = () =
     if (ground) {
       const cloth = awn(i), up = Math.max(0, level(...at(e, t0 + step * (i + 0.5), back + 0.5))); // the street rises 1.4 m towards the east
       f.window(...p, ...e.n, up + 0.42, step - 0.45, SHOP - 0.42, { ...shop, bars: [3, 0] });
-      f.bays.push({ x: p[0], z: p[1], nx: e.n[0], nz: e.n[1], w: step - 0.45, back, dry: !!cloth });
+      if (back < 1) f.bays.push({ x: p[0], z: p[1], nx: e.n[0], nz: e.n[1], w: step - 0.45, back, dry: !!cloth });
       if (cloth) awning(f, ...p, e.n, step - 0.35, up + SHOP + 0.2, 0.5, 1.3, cloth); // clear of the name of the shop below it
     }
     if (first) { f.window(...p, ...e.n, SILL2, step - 0.9, HIGH2, { ...shop, bars: [3, 0], lit: 0.7 }); f.block(...p, ...e.n, step - 0.8, SILL2 + HIGH2 - 0.02, SILL2 + HIGH2 + 0.18, 0.12, METAL); }

@@ -18,6 +18,7 @@
 // A worker shapes the models (core/worker-landmarks.js), two seconds of work, while the main thread goes on with the rest of the city.
 // landmarks-ready.js waits for them before the first feature that looks where their steps are.
 import { createSites } from '../core/landmark-kit.js';
+import { toAttribute } from '../core/pack-geometry.js';
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { heightField } from '../core/height-field.js';
@@ -105,11 +106,12 @@ export default {
 
     let triangles = 0;
     const made = new Map();
-    const mesh = ({ arrays, sphere: [x, y, z, r], ...rest }) => {
+    const mesh = ({ attributes, index, sphere: [x, y, z, r], ...rest }) => {
       const geometry = new THREE.BufferGeometry();
-      for (const name in arrays) geometry.setAttribute(name, new THREE.BufferAttribute(...arrays[name]));
+      for (const name in attributes) geometry.setAttribute(name, toAttribute(THREE, attributes[name]));
+      if (index) geometry.setIndex(new THREE.BufferAttribute(index, 1));
       geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, y, z), r);
-      triangles += geometry.attributes.position.count / 3;
+      triangles += (geometry.index ?? geometry.attributes.position).count / 3;
       return { ...rest, geometry };
     };
     ctx.landmarksReady = modeller.model({ jobs, grid, quality: ctx.quality }, (one) => made.set(one.i, one)).then(() => {
@@ -120,8 +122,9 @@ export default {
         if (bays.length) (ctx.modelBays ??= []).push(...bays); // shops.js opens shops in them
         if (panes.length) (ctx.modelPanes ??= []).push(...panes.map((q) => ({ ...q, of: name }))); // and puts rooms behind these
         const m = place(name, x, z, rot, mesh(house));
+        m.userData.house = true; // for the rays of src/webgpu/
         if (houses[i].deck) m.userData.terrace = true; // people and bikes use its floor
-        if (details) place(`${name}, details`, x, z, rot, mesh(details), m);
+        if (details) place(`${name}, details`, x, z, rot, mesh(details), m).userData.house = true;
       }
       noGrass(bare);
       ctx.stats.landmarkBuildings = group.children.length;

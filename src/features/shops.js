@@ -1287,7 +1287,8 @@ function* publishTables(ctx, shops, atlas, asphalt) {
     if (wanted.has(trunks.key(Math.floor(x / 8), Math.floor(z / 8)))) trunks.insert(list[i], x, z, x, z);
   }
   const streets = ctx.streetIndexJob?.result; // there once the furniture stands
-  const inTree = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8);
+  // Trees, and what a square of its own feature has: those are not in the furniture's `room`.
+  const onSomething = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8) || /^(square-|seat$)/.test(ctx.postAt?.(x, z, 0.33)?.kind);
   // What things outside stand on, from the threshold: the ground often falls away from the wall, and kerbs, slabs and streets for walking lie on top of it.
   const paved = (x, z, y) => Math.max(ctx.floor?.above(x, z, y) ?? 0, ctx.streetDetails?.pavedAt?.(x, z) || -Infinity, asphalt?.on(x, z) || -Infinity); // below 0 in yards, where the ground is drawn a little lower
   for (const s of shops) s.level = (u, d) => { const x = s.x + s.nz * u + s.nx * d, z = s.z - s.nx * u + s.nz * d, y = ctx.heightAt(x, z); return y + paved(x, z, y) - s.y; };
@@ -1306,7 +1307,7 @@ function* publishTables(ctx, shops, atlas, asphalt) {
       table.y = low + 0.35 * slope;
       const at = (i, j) => [s.x + s.nz * (u + i) + s.nx * (d + j), s.z - s.nx * (u + i) + s.nz * (d + j)], [x, z] = at(0, 0);
       const t = { x, y: s.y + table.y, z, rot: Math.atan2(s.nx, s.nz), third, group: hoursOf(s.type), shuts: shutsOf(s), ...(long && { long, top: TOP, seats: SIX }) };
-      if (spots.some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || inWay(...at(i, j), 0.22) || onAsphalt(ctx, ...at(i, j)) || ctx.bays?.on(...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
+      if (spots.some(([i, j]) => ctx.blockedAt(...at(i, j)) || onSomething(...at(i, j)) || inWay(...at(i, j), 0.22) || onAsphalt(ctx, ...at(i, j)) || ctx.bays?.on(...at(i, j)) || (streets && onTrack(streets, ...at(i, j), 0.35))) || room?.fits(t, parts) === false) return false;
       room?.add(t, parts);
       return items.push(t);
     });
@@ -1315,7 +1316,7 @@ function* publishTables(ctx, shops, atlas, asphalt) {
   const boards = [];
   for (const [i, s] of shops.entries()) {
     if (i % 500 === 499) yield;
-    placeBoard(s, atlas, room, boards, (x, z) => ctx.blockedAt(x, z) || inTree(x, z) || inWay(x, z, 0.4) || onAsphalt(ctx, x, z) || ctx.bays?.on(x, z) || (streets && onTrack(streets, x, z, 0.6)));
+    placeBoard(s, atlas, room, boards, (x, z) => ctx.blockedAt(x, z) || onSomething(x, z) || inWay(x, z, 0.4) || onAsphalt(ctx, x, z) || ctx.bays?.on(x, z) || (streets && onTrack(streets, x, z, 0.6)));
   }
   yield;
   const goods = [];
@@ -1324,7 +1325,7 @@ function* publishTables(ctx, shops, atlas, asphalt) {
     s.goods = s.drop > SLOPE || s.tables.length ? [] : goodsOf(s, doorOf(s)).filter((g) => {
       const at = (i, j) => [s.x + s.nz * (g.u + i) + s.nx * (g.d + j), s.z - s.nx * (g.u + i) + s.nz * (g.d + j)], corners = [[-0.75, 0.27], [0.75, 0.27], [0, 0.27]], under = corners.map(([i, j]) => s.level(g.u + i, g.d + j));
       g.y = Math.min(...under);
-      if (Math.max(...under) - g.y > 0.12 || corners.some(([i, j]) => ctx.blockedAt(...at(i, j)) || inTree(...at(i, j)) || inWay(...at(i, j), 0) || (streets && onTrack(streets, ...at(i, j), 0.6)))) return false;
+      if (Math.max(...under) - g.y > 0.12 || corners.some(([i, j]) => ctx.blockedAt(...at(i, j)) || onSomething(...at(i, j)) || inWay(...at(i, j), 0) || (streets && onTrack(streets, ...at(i, j), 0.6)))) return false;
       const [x, z] = at(0, 0), it = { x, z, y: s.y + g.y, rot: Math.atan2(s.nx, s.nz), group: hoursOf(s.type), shuts: shutsOf(s) };
       if (room?.fits(it, FOOT) === false) return false;
       room?.add(it, FOOT);
