@@ -89,10 +89,11 @@ function build(ctx, list, material, spots, onGround = (x, z) => ctx.heightAt(x, 
     const x = (o[0] + o[4]) / 2, z = (o[1] + o[5]) / 2;
     return ctx.bridges.trackAt('tram', x, z, BESIDE) > onGround(x, z) + 2;
   };
+  let kerb = 0.3; // m of air between a post and a street
   const onStreet = (x, z, which = null) => {
     if (high) return false;
     const r = ctx.nearestRoad(x, z, 8, which);
-    return !!r && r.dist < r.seg.width / 2 + 0.3;
+    return !!r && r.dist < r.seg.width / 2 + kerb;
   };
   const pillars = [], aloft = []; // what a bike bumps into: aloft on a viaduct
   const driven = (s) => !WALK.has(s.cls) && !alsoWalked(s.way);
@@ -223,6 +224,7 @@ function build(ctx, list, material, spots, onGround = (x, z) => ctx.heightAt(x, 
       for (let x = x0 + 5; x < x1; x += 10) for (let z = z0 + 5; z < z1; z += 10) post(x, z);
     }
     if (!posts.length) for (const [x, z] of refused.splice(0)) post(x, z, driven); // a roof all over a footpath: rather there than in the air
+    if (!posts.length) { kerb = -0.3; for (const [x, z] of refused.splice(0)) post(x, z, driven); kerb = 0.3; } // or on the kerb of a street that it reaches over
     if (panes) { // bars from one long side to the other, a heavier one at every post
       const k = Math.hypot(o[2] - o[0], o[3] - o[1]) > Math.hypot(o[4] - o[2], o[5] - o[3]) ? 0 : 2, on = (a, c, t) => [o[a % 8] + (o[c % 8] - o[a % 8]) * t, o[(a + 1) % 8] + (o[(c + 1) % 8] - o[(a + 1) % 8]) * t];
       const m = Math.max(1, Math.round((long - 2 * inset) / SPAN)), each = Math.max(1, Math.round((long - 2 * inset) / m / 1.4)), many = m * each;
