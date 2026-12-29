@@ -33,7 +33,7 @@ export default {
       for (const [[u0, v0], [u1, v1]] of [[[-a, b], [-a, -b]], [[a, -b], [a, b]], [[-a, -b], [a, -b]], [[a, b], [-a, b]]]) quad(hex, p(u1, v1, y), p(u1, v1, low), p(u0, v0, low), p(u0, v0, y));
     };
     for (const s of SILLS) across(s, 0.28, 0.25, 0.1, PALE);
-    for (const s of SLABS) across(s, 1.4, 0.4, 0.09, PALE);
+    for (const s of SLABS) across(s, 1.4, 0.4, 0.15, PALE); // the map's footpaths cross there: above them, 0.1 m
 
     // Both edges of the narrow part, metre by metre; in the spiral closer.
     const spiral = near(...SPIRAL_FROM), end = at.at(-1), steps = [];

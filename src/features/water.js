@@ -5,6 +5,7 @@ import { isLow, isSunk } from '../core/low-water.js';
 import { SPANS_GLSL, mirrorSpans } from '../bridges/mirrored.js';
 import { poolWater } from '../bridges/harbour-pool.js';
 import { PLASKIS } from './paddling-pool.js';
+import { resample } from './passages.js';
 import { brookHalves, isBrook } from '../yards/stora-mattan-brook.js';
 import { gardenPool } from '../yards/pools.js';
 import { BANKS_GLSL, mirrorBanks } from '../core/water-banks.js';
@@ -36,7 +37,7 @@ export default {
         while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : DARK.has(w.n) || isSunk(w) ? BLACK : 0, isLow(w) || pool ? (w.c === 'stream' ? 0.8 : 1) : isSunk(w) ? 0.3 : 0);
         ctx.addCollider(flatToXZArray(w.r[0]), 'water', w);
       } else if (w.l) {
-        const xz = flatToXZArray(w.l), brook = isBrook(w);
+        const brook = isBrook(w), xz = brook ? resample(flatToXZArray(w.l), 1.2).flat() : flatToXZArray(w.l); // its edge follows the ground so closely, and so must the water
         lines.push({ xz, width: 2, y: 0.05, color: brook ? shaded : flowing, halves: brook ? brookHalves(xz) : undefined });
       }
     }

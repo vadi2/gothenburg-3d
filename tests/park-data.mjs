@@ -8,6 +8,8 @@ import { landuseMesh } from '../src/core/landuse-mesh.js';
 import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../src/core/geo.js';
 import { WEST_GROUND, westPlay } from '../src/yards/west-play.js';
 import { SCHOOL_YARDS } from '../src/yards/school-yards.js';
+import { PARK_PERGOLAS, PARK_PICNICS, PARK_SETTINGS } from '../src/yards/park-tables.js';
+import { isBrook } from '../src/yards/stora-mattan-brook.js';
 import { footpathColor, PER_METRE } from '../src/core/ribbons.js';
 
 let failed = 0;
@@ -202,6 +204,10 @@ const floors = WEST_GROUND.map(([, ring]) => ring.flat()), dm = ({ p }, x, z) =>
 const { segments } = readLayer('roads'), houses = readLayer('buildings').buildings, things = westPlay({ heightAt: () => 0 }).flatMap((place) => place.things);
 const badly = things.filter(({ x, z }) => !floors.some((ring) => pointInRing(x, z, ring)) || segments.some((s) => dm(s, x, z)) || houses.some((h) => on(10 * x, -10 * z, h)));
 check('What stands on the playgrounds in the west is on their ground, 1.4 m from the ways and in no house', things.length > 60 && !badly.length, `${badly.map(({ x, z }) => [x, z].join(' ')).join(', ') || 'all'} of ${things.length}`);
+// Tables and pergolas in the parks, and the brook across Stora mattan.
+const stands = [...PARK_PICNICS, ...PARK_SETTINGS, ...PARK_PERGOLAS], amiss = stands.filter(({ x, z }) => segments.some((s) => dm(s, x, z)) || houses.some((h) => on(10 * x, -10 * z, h)));
+check('The tables and pergolas in the parks stand 1.4 m from the ways and in no house', stands.length > 10 && !amiss.length, `${amiss.map(({ x, z }) => [x, z].join(' ')).join(', ') || 'all'} of ${stands.length}`);
+check('The brook across Stora mattan is one line of the map', readLayer('water').water.filter(isBrook).length === 1, 'water.json');
 // A house over most of a yard hides it: then the yard, or the house, is in the wrong place. The crane at Eriksberg stands on legs over its playground.
 const hidden = [...WEST_GROUND, ...SCHOOL_YARDS].filter(([, ring]) => {
   const flat = ring.flat(), { minx: x0, minz: z0, maxx: x1, maxz: z1 } = ringBounds(flat), above = houses.filter(({ r, n }) => n !== 'Eriksbergs bockkran' && r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x0, r[0][i + 1] / 10 + z0) < 300));

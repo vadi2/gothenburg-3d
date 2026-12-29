@@ -72,7 +72,7 @@ export function picnic(T, fine) {
 
 /** A small round table on a post with three seats round it, each on a post of its own and with a low back. 2.2 m across. */
 export function setting(T, fine) {
-  const n = fine ? 20 : 8, parts = [[cyl(T, 0.3, 0.3, 0.035, 0, 0.72, 0, n), TIMBERS[1]], [limb(T, [0, -DEEP, 0], [0, 0.71, 0], 0.035, fine ? 10 : 4), '#4a4f50']];
+  const n = fine ? 20 : 8, parts = [[cyl(T, 0.3, 0.3, 0.035, n, 0, 0.72, 0), TIMBERS[1]], [limb(T, [0, -DEEP, 0], [0, 0.71, 0], 0.035, fine ? 10 : 4), '#4a4f50']];
   for (let i = 0; i < 3; i++) {
     const turn = (g) => g.rotateY((i * 2 * Math.PI) / 3);
     parts.push([turn(new T.BoxGeometry(0.44, 0.04, 0.4).translate(0, 0.45, 0.8)), TIMBERS[i]], [turn(new T.BoxGeometry(0.44, 0.2, 0.035).rotateX(0.15).translate(0, 0.72, 1.03)), TIMBERS[i]]);

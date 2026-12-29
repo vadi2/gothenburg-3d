@@ -4,7 +4,7 @@ const RED = '#a8402f', GREEN = '#6c7752'; // times the colour of the timber: pai
 
 /** Slottsskogen's orchard: long tables in the grass and at the second round of gravel. */
 export const PARK_PICNICS = [
-  { x: -1871.5, z: 2766.6, rot: -0.75, paint: RED }, { x: -1850.6, z: 2755, rot: 0.15, paint: RED }, { x: -1859.2, z: 2763, rot: -0.6, paint: RED }, { x: -1881.2, z: 2755, rot: -0.15, paint: '#c9d0d4' },
+  { x: -1870.7, z: 2765.2, rot: -0.75, paint: RED }, { x: -1850.6, z: 2755, rot: 0.15, paint: RED }, { x: -1859.2, z: 2763, rot: -0.6, paint: RED }, { x: -1881.6, z: 2754.7, rot: -0.15, paint: '#c9d0d4' },
 ];
 /** On its first round: small tables, each with three seats. */
 export const PARK_SETTINGS = [{ x: -1858, z: 2740.6, rot: 0.3 }, { x: -1854.2, z: 2739.4, rot: 1.2 }, { x: -1856.2, z: 2744.2, rot: 2.1 }];
