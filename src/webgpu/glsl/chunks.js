@@ -57,7 +57,7 @@ const READ_OFF = /* glsl */`
     #endif
     facing_ = normal; flat_ = nonPerturbedNormal;
   #else
-    if (gUnlit > 0.5) { light_ = lit; plain = vec3(0.0); } else plain = min(lit, vec3(1.0)); // wires and the like are drawn unlit for speed; what shines is drawn so because it shines
+    if (gUnlit > 0.5) { light_ = lit * gUnlit; plain = vec3(0.0); } else plain = min(lit, vec3(1.0)); // wires and the like are drawn unlit for speed; what shines is drawn so because it shines
     facing_ = flat_ = vec3(0.0, 0.0, 1.0);
   #endif
   if (gSurface.w > 0.5) { rough = gSurface.x; metal = gSurface.y; mirror = gSurface.z; if (mirror > 1.5) { mirror = 0.0; gThin = 1.0; } }

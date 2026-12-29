@@ -194,15 +194,11 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (27, -1030) 10 x 38 m: in the game a red roof; in the photo grey.
 - (28, -1039) 12 x 40 m: in the game a red tiled roof; in the photo grey-green sheet.
 
-## T39: Majorna, Masthugget (17)
-- **(-1905, 1138)** 50 x 45 m: in the game one beige slab with crooked roof planes and a small black court, plus a pale green hall to the west; in the photo an L of orange-red houses on the south and east, a white barrel-vaulted hall in the middle, and an open car park (17 x 28 m) where the green hall stands.
-- **(-1814, 1318)** 32 x 95 m: in the game one continuous low blue-grey metal roof joins the three towers on the east side of the street; in the photo the ground between the towers is an open dark deck or yard, nothing roofed in metal.
+## T39: Majorna, Masthugget (13)
 - (-2032, 1118) 38 x 30 m: in the game a patch of speckled scrub (brown and green spots) on a lawn; in the photo a sand playground with equipment and a square hedge maze at its north-west corner.
 - (-1586, 1195) 22 x 65 m: in the game two strips of speckled scrub and lawns beside the football pitch; in the photo one gravel school playground with equipment, benches and play lines.
 - (-1440, 990) 15 x 12 m: in the game the part of a roof that lies in shadow is pure black, like a hole: the terrace roof here is black from the shadow line on; in the photo shaded roofs stay grey-blue and readable. Same at (-1584,1095), (-1405,960).
 - (-1400, 915) 40 x 60 m: Masthuggstorget: in the game a bare square of chequered slabs with a few trees; in the photo an oval garden (about 30 x 45 m) with ring of hedges and beds round a statue or fountain, trees in the ring, gravel round it, parked cars along both sides.
-- (-1315, 1049) 16 x 25 m: in the game the long curved house runs on to the west end under one roof; in the photo a separate house stands there with a brown and pale green gabled roof, with a gap of about 5 m to the next.
-- (-1262, 1080) 85 x 15 m: in the game the whole curved house has one mauve-brown pitched roof; in the photo it is red to the garden and black on top, the next piece orange, and the wing at the east end (15 x 30 m) flat and blue-grey.
 - (-2015, 1710) 90 x 90 m: top of the hill: in the game a flat green and red-brown meadow; in the photo grey bare rock and heather with scattered trees.
 - (-1925, 1274) 22 x 38 m: in the game a patch of speckled brown-green scrub between lawns; in the photo a round-edged sand playground in a hedge, and grey asphalt all round it instead of lawn.
 - (-1822, 1221) 17 x 80 m: in the game a plain lawn strip behind the long low house; in the photo a paved roof terrace with planted squares and trees, right up to the rock; the house itself has a raised strip along the ridge with solar panels, plain in the game.

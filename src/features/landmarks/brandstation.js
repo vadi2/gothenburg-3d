@@ -3,8 +3,8 @@
 // were measured in them against the map's outlines. The hose tower and the roofs follow air photographs: the tower's height and head, everything
 // towards the yards and the station's front on Fjärde Långgatan above its five rows of windows are guesses. Names and signs are left out.
 import { paint } from '../../core/landmark-kit.js';
-import { hash01 } from '../../core/geo.js';
-import { edges, rect } from './facade.js';
+import { climber } from './climber.js';
+import { edges, rect, threshold } from './facade.js';
 import { corbels } from './masonry.js';
 
 const UP = [0, 1, 0], DOWN = [0, -1, 0], N = [0, -1], S = [0, 1], W = [-1, 0], E = [1, 0];
@@ -12,14 +12,14 @@ const brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), flat 
 const RED = brick('#a37b6d'), PALE = brick('#b0a090'), DEEP = brick('#93695d'), YELLOW = brick('#9c927f'), GREIGE = brick('#9d8d7f'), LEMON = brick('#a9997b');
 const SHEET = sheet('#8f5a53'), LEAD = sheet('#6f7376'), FOOT = paint('#a39a90', 'granite'), STONE = paint('#8c8780', 'step'), LIME = paint('#d6d2c4', 'ochre');
 const DARK = flat('#17181a'), IRON = flat('#2b2e30'), GREY = flat('#565c60'), CANVAS = flat('#42484c'), GREEN = flat('#29443a'), WHITE = flat('#c9c8c0'), SASH = flat('#4d413a'), BLUE = flat('#3b5166');
-const OAK = paint('#62452f', 'wood'), AMBER = paint('#a86a2c', 'wood'), DECK = paint('#8d7a62', 'wood'), IVY = ['#3d5232', '#4b6239', '#34472c', '#566b41'].map(flat);
+const OAK = paint('#62452f', 'wood'), AMBER = paint('#a86a2c', 'wood'), DECK = paint('#8d7a62', 'wood'), IVY = ['#34472c', '#3d5232', '#4b6239', '#566b41'].map(flat);
 
 const frame = { origin: [-1030.2, 965.4], heading: 10.9, door: [13.2, -6] }; // one frame for both sides of the street: x along it, z south
 const world = (x, z) => { const a = (10.9 * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return [-1030.2 + x * c + z * s, 965.4 - x * s + z * c]; };
 const LEAN = rect(41.5, 58, 34.6, 37.6), TERRACES = [rect(12.7, 14.7, 1.2, 7.9), rect(12.9, 14.8, 17.2, 38.4)], PLANKS = [rect(10.1, 11.4, -30.6, -16.4), rect(15.6, 29, -13.1, -12)];
 
 export default [
-  { name: 'Old fire station, Nordhemsgatan', ...frame, at: world(21, 28), also: [world(25, 5), world(25, 50), world(29.4, 17), world(31.4, 39), world(45, 21)], solids: [LEAN, ...TERRACES], build: station },
+  { name: 'Old fire station, Nordhemsgatan', ...frame, at: world(21, 28), also: [world(25, 5), world(25, 50), world(29.4, 17), world(31.4, 39), world(45, 21)], solids: [LEAN, ...TERRACES], build: station, fine: true },
   { name: 'Workshop of 1898, Nordhemsgatan', ...frame, at: world(22, -28), also: [world(16, -50), world(45, -18)], solids: PLANKS, build: workshop },
 ];
 
@@ -72,11 +72,8 @@ function station(p, f, drop) {
     f.chimney(X - 7.5, mid + 2.2, 15.5, 18.9, 1, 0.8, RED); f.chimney(x + 5.5, mid - 2.6, 15.2, 18.6, 0.8, 0.8, RED);
     for (const [q, t] of [[w, 0.3], [w, 14.1], [street, 0.3]]) f.drain(q, t, -drop, 12.9, { out: 0.12, hex: SHEET });
   }
-  // Ivy over the whole back of the northern house.
-  for (let i = 0; i < 3200; i++) {
-    const r = (k) => hash01(i * 7.13 + k * 31.7), z = -1.5 + r(1) * 14.2, y = 0.2 + r(2) * (12.3 - 2 * r(6)), s = 0.14 + r(3) * 0.17, d = 0.04 + r(4) * 0.2, a = (r(5) - 0.5) * 1.6, c = Math.cos(a) * s, v = Math.sin(a) * s, x = 35.72;
-    f.tri(IVY[i % 4], [x + d + 0.08, y - s * 1.1, z + v], [x + d, y + v + s * 0.4, z + c], [x + d - 0.02, y - v + s * 0.4, z - c], [1, 0.3, 0]);
-  }
+  // Ivy over the whole back of the northern house. It swells over the course at LINE, which stands 0.2 m out of the wall.
+  climber(f, (z, y, d) => [35.72 + d + 0.16 * Math.max(0, 1 - Math.max(0, Math.abs(y - LINE - 0.1) - 0.6)), y, z], [1, 0, 0], [-1.5, 12.7, 0, 12.5], (z, y) => y < 11.4 + 0.7 * Math.sin(z * 0.9) + 0.5 * Math.sin(z * 2.3 + 1), IVY);
 
   // The long hall between them: eight gateways, sixteen round-headed windows over them.
   const [, he, , hw] = edges(HALL), pitch = 30.6 / 8;
@@ -97,6 +94,7 @@ function station(p, f, drop) {
   for (const x of [40.2, 49.6]) for (const s of [-1, 1]) { const Q = (t, y, q) => [x + q, 8.42 + 3.88 * t + y, 28.2 + s * 6.8 * (1 - t)]; f.quad(SHEET, Q(0, 0.35, -0.2), Q(0, 0.35, 0.2), Q(1, 0.35, 0.2), Q(1, 0.35, -0.2), UP); for (const k of [-1, 1]) f.quad(RED, Q(0, 0, k * 0.2), Q(1, 0, k * 0.2), Q(1, 0.35, k * 0.2), Q(0, 0.35, k * 0.2), [k, 0, 0]); }
   for (let i = 0; i < 8; i++) { const x = 34.4 + i * 3.05; for (const [z, n] of [[34.6, S], [21.8, N]]) { f.window(x, z, ...n, 5.3, 1.1, 1.8, { ...o, bars: [1, 1] }); if (n === N ? x > 53 || x < 38 : x < 41) f.window(x, z, ...n, 1.6, 1.2, 2, { ...o, bars: [1, 1] }); } }
   for (const z of [24.4, 28.2, 32]) { f.window(58, z, ...E, 5.3, 1.1, 1.8, { ...o, bars: [1, 1] }); f.window(58, z, ...E, z === 28.2 ? 0.9 : 1.9, z === 28.2 ? 1.8 : 1.1, z === 28.2 ? 2.8 : 1.8, z === 28.2 ? { glass: OAK, frame: DEEP, bar: OAK, bars: [1, 1], fw: 0.12, out: 0.04 } : { ...o, bars: [1, 1] }); }
+  p.steps(58, 28.2, ...E, 2.4, 0.89, 0.4);
   const lean = (ring, y0, y1, high) => { // `high`: z of the taller side
     const [[x0, z0], [x1], [, z1]] = ring, H = (z) => (z === high ? y1 : y0), over = high === z0 ? [0, 0.3] : [-0.3, 0], k = (y1 - y0) / (z1 - z0);
     f.walls(ring, -drop, y0, RED); for (const [x, n] of [[x0, -1], [x1, 1]]) f.tri(RED, [x, y0, z0], [x, y0, z1], [x, y1, high], [n, 0, 0]);
@@ -141,7 +139,7 @@ function workshop(p, f, drop) {
       for (let j = 0; j < 9; j++) f.block(...at((i + 0.5) * step + (j - 4) * 0.34), ...e.n, 0.17, 6.98, 7.18, 0.07, YELLOW); f.block(...c, ...e.n, step - 0.5, 7.18, 7.44, 0.08, YELLOW);
       for (const s of [-0.72, 0.72]) f.window(...at((i + 0.5) * step + s), ...e.n, 8.35, 1.1, 1.45, { ...o, fw: 0.07, bars: [2, 2] });
       const paint1 = k < 3 ? BLUE : IRON;
-      if (k === 1 || k === 11) f.window(...c, ...e.n, 0.1, 2.3, 2.65, { glass: k === 1 ? BLUE : AMBER, door: true, frame: paint1, bar: k === 1 ? IRON : OAK, bars: [1, 2], fw: 0.1, out: 0.03 });
+      if (k === 1 || k === 11) f.door(...c, ...e.n, 2.75, 2.3, { glass: k === 1 ? BLUE : AMBER, door: true, frame: paint1, bar: k === 1 ? IRON : OAK, bars: [1, 2], fw: 0.1, out: 0.03 });
       else f.window(...c, ...e.n, 0.75, 2.55, 2.3, { ...o, frame: paint1, bars: k < 3 ? [5, 3] : [3, 2], lit: 0.8 });
       if (k === 1) awning(f, ...c, e.n, 2.9, 2.75, 3.45, 0.75, SASH);
       if (k > 2 && k < 7) awning(f, ...c, e.n, 3.35, 2.85, 3.7, 1.05, GREEN);
@@ -174,7 +172,7 @@ function workshop(p, f, drop) {
   f.walls(SHED, -drop, 4.6, LEMON); f.band(SHED, 4.35, 4.6, 0.16, IRON);
   f.quad(LEAD, [11.1, 4.55, -56.4], [11.1, 4.55, NE - 0.04], [22.6, 6.3, NE - 0.04], [22.6, 6.3, -56.4], UP); for (const [z, q] of [[-56.4, -1], [NE - 0.03, 1]]) f.tri(LEMON, [11.45, 4.6, z], [22.6, 4.6, z], [22.6, 6.3, z], [0, 0, q]); f.quad(LEMON, [22.6, 4.6, -56.4], [22.6, 4.6, NE], [22.6, 6.3, NE], [22.6, 6.3, -56.4], E);
   for (const [z, w] of [[-53.4, 3.4], [-46.2, 2.2]]) { f.window(11.45, z, ...W, 1.15, w, 2.1, { ...o, frame: IRON, bars: [2, 0], lit: 0.9 }); }
-  f.window(11.45, -49.6, ...W, 0.75, 1.5, 2.5, { glass: OAK, frame: IRON, bar: OAK, bars: [1, 1], fw: 0.1, out: 0.03 });
+  f.window(11.45, -49.6, ...W, threshold(p, 11.45, -49.6, ...W, 1.5), 1.5, 2.9, { glass: OAK, frame: IRON, bar: OAK, bars: [1, 1], fw: 0.1, out: 0.03 });
   { const P = onto(11.45, -50.8, W); f.quad(SHEET, P(-5.2, 3.75), P(5.2, 3.75), P(5.2, 3.45, 0.8), P(-5.2, 3.45, 0.8), UP); f.quad(SASH, P(-5.2, 3.7), P(5.2, 3.7), P(5.2, 3.4, 0.8), P(-5.2, 3.4, 0.8), DOWN); f.quad(SHEET, P(-5.2, 3.38, 0.8), P(5.2, 3.38, 0.8), P(5.2, 3.47, 0.8), P(-5.2, 3.47, 0.8), [-1, 0, 0]); }
   const YARD = rect(22.62, 35.2, -57, NE - 0.03); f.walls(YARD, -drop, 4.4, GREIGE); f.quad(LEAD, [22.62, 4.4, -57], [35.2, 4.4, -57], [35.2, 4.4, NE], [22.62, 4.4, NE], UP); f.band(YARD, 4.2, 4.42, 0.12, IRON);
 
@@ -183,7 +181,7 @@ function workshop(p, f, drop) {
   f.walls(G, -drop, 1.05, STONE); f.walls(G, 1.05, top, GREIGE); f.block(43.15, z, ...S, 19.6, 3.72, 3.92, 0.08, DEEP); f.block(43.15, z, ...S, 19.6, 3.45, 3.52, 0.05, DEEP); f.band(G, top - 0.2, top, 0.24, SASH);
   for (let i = 0; i < 8; i++) for (const [y, h] of [[4.75, 1.75], [7.75, 1.7]]) for (const [q, n] of [[z, S], [-24, N]]) { const x = EAST + step * (i + 0.5); f.window(x, q, ...n, y, 1.15, h, b); f.block(x, q, ...n, 1.4, y - 0.12, y, 0.07, DEEP); }
   for (const x of [35, 38.2, 41.3]) f.window(x, z, ...S, 0.85, 2.35, 2.35, { ...b, frame: IRON, bars: [2, 1], lit: 0.9 }); awning(f, 38.2, z, S, 9, 2.95, 3.4, 0.9, IRON);
-  for (const x of [47.6, 49.7]) f.window(x, z, ...S, 1.75, 1.15, 1.45, b); f.window(51.9, z, ...S, 1.12, 1.1, 2.3, { glass: AMBER, frame: SASH, bar: AMBER, bars: [1, 1], fw: 0.1, out: 0.03 });
+  for (const x of [47.6, 49.7]) f.window(x, z, ...S, 1.75, 1.15, 1.45, b); f.window(51.9, z, ...S, threshold(p, 51.9, z, ...S, 1.1), 1.1, 2.5, { glass: AMBER, frame: SASH, bar: AMBER, bars: [1, 1], fw: 0.1, out: 0.03 });
   f.hip(G[0][0], G[1][0], G[0][1], z, top, 13, SHEET, { over: 0.24, end: 0, wall: GREIGE }); f.chimney(39, -20.4, 11.6, 14, 0.8, 0.8, DEEP); f.chimney(48, -20.4, 11.6, 14, 0.8, 0.8, DEEP);
   f.drain({ a: [G[0][0], z], b: [G[1][0], z], n: S, len: 19.6 }, 19.35, -drop, top - 0.2, { out: 0.08, hex: SASH });
 
