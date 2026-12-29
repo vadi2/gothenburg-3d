@@ -71,3 +71,10 @@ that look black. In JPEG copies the shade is only noise. The hue is still off: r
 | (29, 1285), Annedal | A garden 4 m down between walls with three places of slabs, a paved way above it with planted beds | `front_lawns.py`; what grows in the beds is invented |
 | (-770, 1660), Linnéstaden | A lawn of some 260 m² in the deep shade of the houses, a clipped hedge zigzagging along its south side | `front_lawns.py`, `traced-fences.js`; the hedge's height is a guess |
 | (889, 893), off Avenyn | A long wall; smooth asphalt above it, a lawn and old paving below | `asphalt_yards.py`, `front_lawns.py`, `traced-fences.js`; the wall's height over the asphalt is a guess |
+
+## Open ground read by hand (T42, 29 December 2026)
+Car parks, gravel and cleared fields where neither the map nor `inner_yards.py` was right: outlines in `pipeline/seen_ground.py`, rows of cars in `traced_bays.py`, both off the photo of 2025. Things to know:
+- Fine grey stone and worn asphalt look the same on the photo. Under rows of parked cars (155, -595) asphalt is assumed, and so are painted bays there: the photo shows low bars between the rows, no lines.
+- The pear-shaped "pond" by Nordostpassagen (-1145, 1543) lies empty on the photo, half of it full of sand. It may hold shallow water in summer; the game has it dry.
+- `terrain-yards.js` scatters containers over industrial land and building sites by chance; its list `EMPTY` holds places where the photo shows none.
+- A path through a yard of asphalt gets slabs or a grassy edge unless it is in `BLACK` in `seen_streets.py` ("s": 8 in `roads.json`): then the yard is all there is.
