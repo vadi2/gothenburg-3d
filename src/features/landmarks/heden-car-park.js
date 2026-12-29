@@ -10,7 +10,7 @@ import { onWall, rod } from './on-wall.js';
 
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0], DOWN = [0, -1, 0];
 const PINE = paint('#b9a688', 'lap'), LATH = flat('#ad9c80'), SHADE = flat('#857862'), BACK = flat('#3f3932'), SOFFIT = flat('#e2ccaa'), BEAM = flat('#a89272'), RIM = flat('#cfcdc6');
-const FOOT = paint('#97948c', 'step'), CONCRETE = paint('#a8a69e', 'step'), DECK = flat('#a3a398'), CEIL = flat('#b4d4ff'), RIB = flat('#9dbce6'), WEB = flat('#9c9d9b'), INSIDE = flat('#a9adb0'), TRACK = flat('#a04f3c'), STEEL = flat('#8f9696'), WHITE = flat('#e2e1da');
+const FOOT = paint('#97948c', 'step'), CONCRETE = paint('#a8a69e', 'concrete'), DECK = flat('#a3a398'), CEIL = flat('#b4d4ff'), RIB = flat('#9dbce6'), WEB = flat('#9c9d9b'), INSIDE = flat('#a9adb0'), TRACK = flat('#a04f3c'), STEEL = flat('#8f9696'), WHITE = flat('#e2e1da');
 const TURF = flat('#6f6547'), DARK = flat('#2b2d2e'), DOOR = flat('#5d686b'), FRAME = flat('#34383a'), AWNING = flat('#33373a');
 
 const [OX, OZ] = [-83.8, 89.9], IN = { x0: -79.7, x1: -2.7, z0: 2.7, z1: 87.2 }, LOW = TOP - 0.45; // the roof's outline, the walls under it, its underside

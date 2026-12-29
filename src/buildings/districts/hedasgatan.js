@@ -50,7 +50,7 @@ export const LOOKS = {
   hedasGreyRoof: pale('#d9d3c4', [NE, SW, SE], { ...SHEET('#8d969d') }),
   hedasBlueRoof: pale('#cfc2a6', [NE, SW, SE], { ...SHEET('#88959f') }),
   hedasGreenRoof: pale('#d6cdb8', [NE, NW], { ...SHEET('#8d9b8e') }),
-  hedasPaleRoof: pale('#d3cbb9', [NE, SE], { ...SHEET('#9da99f') }),
+  hedasPaleRoof: pale('#d3cbb9', [NE, SE], { ...SHEET('#a6ada3') }),
   hedasBrownRoof: pale('#cdbfa8', [NE, SW, SE], { ...SHEET('#8d8582') }),
   hedasPaleBrick: row('#b39b78', 6, CREAM, [SW, NW], { foot: brick('#a08a6b') }),
   // The corner of Hedåsgatan, a round tower under a grey cap.

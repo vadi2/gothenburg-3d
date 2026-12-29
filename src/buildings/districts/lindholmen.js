@@ -11,11 +11,6 @@ const metal = (col, more) => home([col], { roof: 'gabled', sheet: col, ...more }
 /** Red brick under a planted roof. */
 const red = (more) => home(['#9b6455'], { brick: 1, deck: ['#6d5c3f'], planted: 1, ...more });
 
-// The great hall M1: metres from its north-west corner, along the north front and along the west front.
-const m1 = (u, v) => [-1351.1 + 0.865 * u + 0.507 * v, 199.9 + 0.502 * u - 0.862 * v];
-const part = (u0, u1, v0, v1) => [...m1(u0, v0), ...m1(u0, v1), ...m1(u1, v1), ...m1(u1, v0)];
-const M1 = { ground: 1, brick: 1, wall: '#76503f', cap: '#4b4543' };
-
 export const LOOKS = {
   dockWhite: home(['#dcdddf']),
   dockSand: home(['#d3c9b8']),
@@ -29,11 +24,6 @@ export const LOOKS = {
   dockTower: metal('#93a687'),
   whiteBands: { style: MODERN, walls: ['#dadddd'], seed: 45, roof: 'flat', cap: '#d8dada' },
   yardBrick: { style: MODERN, walls: ['#6d443a', '#7a4d40'], brick: 1, seed: 140, roof: 'flat', cap: '#55595b' },
-  m1: { style: INDUSTRY, hall: 2, walls: ['#7a5347'], brick: 1, roof: 'flat', cap: '#4b4543', tower: [
-    { ...M1, ring: part(-0.1, 124.1, -0.1, 9.5), h: 24, style: MODERN, seed: 140 },
-    { ...M1, ring: part(-0.8, 12, 9.4, 21.5), h: 28.5, style: MODERN, seed: 130 },
-    { ...M1, ring: part(112, 124.8, 9.4, 21.5), h: 28.5, style: MODERN, seed: 130 },
-  ] },
   // Chalmers' campus: red-brown brick with bands of windows, flat dark roofs, sheds of brick from the yard's time between them.
   campusRed: { style: MODERN, walls: ['#7d4a3b'], brick: 1, seed: 62, roof: 'flat', cap: '#55595b', deck: ['#4b4f53'] },
   campusBanded: { style: LAMELLA, plain: 1, walls: ['#84503f'], brick: 1, roof: 'flat', cap: '#55595b', deck: ['#4b4f53'], bands: { col: '#a98a78', from: 0.12, to: 0.2 } },
@@ -92,7 +82,6 @@ const HOUSES = [
   [-1408, 202, 'dockGreen'], [-1398, 228, 'dockOrange'], [-1377, 245, 'dockTower'],
   [-1417, 68, 'whiteBands'], [-1390, 7, 'whiteBands'],
   // Götaverken
-  [-1278, 201, 'm1', 14.5],
   // Not in the notes: brick like their neighbours, or as the map has them (a)
   [-1306, 291, 'yardBrick'], [-1313, 89, 'yardBrick'], [-1350, 83, 'yardBrick'], [-1247, 42, 'yardBrick'], [-1240, 300, 'yardBrick', 7],
   [-1204, 309, 'yardBrick', 13],

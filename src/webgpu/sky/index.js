@@ -158,7 +158,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
     bias: 0,
     /** 0..1: its meter looks at the street rather than at the sky. */
     low: 0,
-    /** 0..1: how far its white balance follows the light on what is in view: by day, in dry weather. Lower down the sun's height gives it (WHITE). */
+    /** 0..1: how far its white balance and exposure follow the light on what is in view, and how much less the sky counts for the meter: by day, in dry weather. Lower down the sun's height gives it (WHITE). */
     adapt: 0,
 
     /** Once a picture, before whatever reads the sky. See docs/webgpu/sky-and-film.md. */
