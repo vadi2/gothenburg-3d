@@ -68,6 +68,7 @@ const saved = { at: now, from: now - 3000 * 60_000, scanned: 100, open: [{ id: 9
 /** `languages`: what the browser prefers, first one first. */
 async function visit(path, { languages = ['sv-SE', 'en'], before, ...options } = {}) {
   const context = await browser.newContext({ locale: languages[0], viewport: { width: 1280, height: 720 }, ...options }), page = await context.newPage(), said = [];
+  context.setDefaultTimeout(120_000); // a picture of a page that is busy loading took more than the usual 30 s on GitHub
   page.on('console', (m) => { if (m.text().includes('[language]')) said.push(m.text()); });
   page.on('pageerror', (e) => said.push(String(e)));
   await page.addInitScript((list) => Object.defineProperty(navigator, 'languages', { get: () => list }), languages);
