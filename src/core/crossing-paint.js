@@ -9,7 +9,7 @@ const SQUARE = 0.5, EVERY = 1.1, ZEBRA = 3; // m
 const RIDE = 2.6;            // the width of a path that the map does not know
 const EDGE = 0.2;            // from the edge of the street to the first square
 const SKEW = 1.2;            // tan of the sharpest slant
-const RED = [2.25, 1.02, 0.9]; // of the asphalt it is mixed into: faded, as most of it is
+const RED = [2.15, 1.29, 1.2]; // times the grey of a patch in street-wear.js, whose shader tells it by a red above 2: 1.5, 0.9 and 0.84 times the street, as faded as in the aerial photo of 2025
 
 /** The path that crosses street p at x,z: { skew, w }: metres along the street per metre across it, and its width. Null: none there. */
 function pathOver(ctx, { x, z, p }) {

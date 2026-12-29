@@ -14,12 +14,14 @@ const FALLS_TWO = 1.1;   // the same for two garages side by side: they stand le
 const STEP = 0.5;        // m, about: from one piece to the next
 const SHOWS = 0.3;       // m of wall over the ground at its highest corner: such a garage is dug into the hill behind it. With the 1.2 m of clearTheSlope() in uphill.js gates hung 2 m up
 const KINDS = new Set(['garage', 'garages']);
-/** The rows of buildings.json that are cut: x east, z south of their middle, in metres. All on Team B's ground. */
+/** The rows of buildings.json that are cut: x east, z south of their middle, in metres. */
 const CITY = [
   [-4894, 4822], [-4608, 3798], [-4600, 3811], [-4418, 3665], [-4375, 3934], [-4352, 4165], [-4265, 4409], [-4242, 4424], [-4223, 4430], [-4064, 3710],
   [-4058, 3725], [-3050, 4847], [-2998, 4109], [-2992, 4074], [-2974, 4853], [-2872, 4937], [-2622, 3805], [-2042, -3483], [359, -2292],
   [407, -2347], [634, 3459], [1056, 2864], [1195, 3308], [1403, 4922], [1725, 3242], [2693, 1947], [2715, 1992], [2806, 538],
   [2979, 3051], [3257, -137], [3326, 4914], [3688, 80], [3705, -1236], [788, -3125], [-4652, 3726],
+  [2825, -1440], [2558, -429], [-2435, -2306], [-3458, -1936], [1509, 3609], [3193, -1633], [3078, -1523], [-3454, 2565], [-3985, -2337], [1979, -191],
+  [-1864, -1395], [-1515, -1330], [2953, -1300], [2719, -1321], [2580, -348],
 ];
 
 /** `houses` with each row of garages whose gates look down on a slope in pieces, which have `of`: the row they are from. After garageLanes() and clearTheSlope(). `around`: all houses that may stand before the gates. */
