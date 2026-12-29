@@ -18,6 +18,7 @@ const RAIL_Y = 0.195;        // with LIFT just above the rails, which terrain-dr
 const SLOPE = 3;             // m on which the rails rise to the 5 cm more that they lie at outside a street, and their rust thins out
 const LINES = 900;           // about how many rows of pixels a window has
 const CRACK_MAX = 16;        // m, no crack is longer
+const REDDISH = '2.0';       // a patch redder than this is no repair but red asphalt, see red()
 const PATCH_MAX = 8;         // m, no repair is longer
 const SIZE = 1024, M = 4;    // the texture is SIZE px square and its strips repeat every M metres along the street
 
@@ -99,7 +100,7 @@ export function* createWear(ctx, streets) {
         transformed.xz += normal.xz * max(0.0, 0.55 * pixel / half0 - 1.0);
       }
       vStreet = (modelMatrix * vec4(position, 1.0)).xz;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${CHIPS}\n${photo.glsl}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>${CHIPS}\n${photo.glsl}\n#define PATCH_GREY (0.7 * ${ASPHALT_GREY})`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       if (vMapUv.x > ${((STRIP.paint[0] - 6) / SIZE).toFixed(5)} && vMapUv.x < ${((STRIP.paint[1] + 6) / SIZE).toFixed(5)}) {
         float soft = fwidth(vStreet.x) + fwidth(vStreet.y), old = 0.65 * soften(vStreet * 1.7) + 0.35 * soften(vStreet * 9.0);
@@ -114,7 +115,11 @@ export function* createWear(ctx, streets) {
       vec2 inPatch = (vMapUv - vec2(${(ITEM.patch[0] / SIZE).toFixed(5)}, ${(1 - ITEM.patch[3] / SIZE).toFixed(5)})) * ${(SIZE / (ITEM.patch[2] - ITEM.patch[0])).toFixed(4)}; // 0 to 1 in it
       vec2 repairM = (inPatch - 0.5) * vColor.gb * ${PATCH_MAX}.0, repairX = dFdx(repairM), repairY = dFdy(repairM);
       bool repaired = vMapUv.x > ${((ITEM.patch[0] - 4) / SIZE).toFixed(5)} && inPatch.y > -0.02 && inPatch.y < 1.02;
-      if (repaired) {
+      if (repaired && vColor.r > ${REDDISH}) { // red asphalt, a piece of a larger field: its colour, no size and no seam
+        repairX = dFdx(vStreet); repairY = dFdy(vStreet);
+        if (photoOn > 0.0) repair = photoFixed(1, vStreet, repairX, repairY);
+        diffuseColor = vec4(PATCH_GREY * vColor.rgb * mix(vec3(1.0), repair.tint, photoOn) * (0.78 + 0.28 * soften(vStreet * 0.9) + 0.16 * soften(vStreet * 4.3)), vColor.a);
+      } else if (repaired) {
         vec2 whole = vColor.gb * ${PATCH_MAX}.0 * 0.5, in2 = whole - abs(repairM);
         float edge = min(in2.x, in2.y), odd = fract(whole.x * 37.0);
         if (whole.y > 1.1 && odd < 0.4) edge = min(edge, max(whole.x * (odd * 2.0 - 0.3) - repairM.x, whole.y * (0.1 + odd) - repairM.y)); // dug twice: a corner is missing
@@ -122,7 +127,7 @@ export function* createWear(ctx, streets) {
         float pixel = max(length(repairX), length(repairY));
         if (photoOn > 0.0) repair = photoFixed(1, repairM, repairX, repairY);
         float grain = mix(0.8 + 0.4 * soften(vStreet * 60.0), 1.0, smoothstep(0.004, 0.02, pixel));
-        diffuseColor.rgb = 0.7 * ${ASPHALT_GREY} * vColor.r * mix(vec3(grain), repair.tint, photoOn) * (0.78 + 0.28 * soften(vStreet * 0.9) + 0.16 * soften(vStreet * 4.3));
+        diffuseColor.rgb = PATCH_GREY * vColor.r * mix(vec3(grain), repair.tint, photoOn) * (0.78 + 0.28 * soften(vStreet * 0.9) + 0.16 * soften(vStreet * 4.3));
         // The joint is sealed with a finger's width of tar, worn off here and there.
         float tar = (1.0 - smoothstep(0.006, 0.014 + pixel, abs(edge - 0.014))) * smoothstep(0.2, 0.5, soften(vStreet * 1.6 + 3.0)) / (1.0 + 6.0 * pixel);
         diffuseColor.rgb *= 1.0 - 0.72 * tar;
@@ -147,7 +152,8 @@ export function* createWear(ctx, streets) {
       float steel = step(${STRIP.rail[0]}.0, px) * step(px, ${STRIP.rail[1]}.0) * smoothstep(0.12, 0.3, lum);
       float iron = step(${ITEM.manhole[0]}.0, px) * step(py, ${ITEM.manhole[3]}.0) * smoothstep(0.03, 0.12, lum);
       float roughnessFactor = mix(mix(0.92 - 1.4 * min(lum, 0.3), 0.5, iron), 0.42, steel);
-      roughnessFactor = mix(roughnessFactor, sett.roughness, setts);`)
+      roughnessFactor = mix(roughnessFactor, sett.roughness, setts);
+      if (repaired) roughnessFactor = mix(0.9, repair.roughness, photoOn); // matt like the street around it, or the sun makes it shine brown`)
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = max(0.8 * steel, 0.7 * iron);')
       // Only metal shows the sky; looking it up for stone as well made Cinematic frames about 15% slower.
       .replace('#include <lights_fragment_maps>', 'if (metalnessFactor > 0.01) {\n#include <lights_fragment_maps>\n}');
@@ -462,7 +468,7 @@ export function* createWear(ctx, streets) {
     out.solid.out.push([at, ...order.flatMap((k) => (k < 2 ? [-x, 0, -z] : [x, 0, z]))]);
   }
 
-  /** Red asphalt on a quad: that of a repaired patch, without its seam. */
+  /** Red asphalt on a quad: that of a repaired patch, without its seam. col: times the grey of a patch, its red above REDDISH, by which the shader knows it. */
   function red(out, a, b, c, d, col) {
     const [x0, y0, x1, y1] = ITEM.patch;
     put(out, a, b, c, d, [x0 + 20, y0 + 20, x0 + 20, y1 - 20, x1 - 20, y1 - 20, x1 - 20, y0 + 20], col);
