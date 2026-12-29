@@ -1002,7 +1002,8 @@ export function farBanks(ring, inner, water, cut) {
       if (l < 0.05) continue;
       for (let k = 0; k < parts; k++) {
         const t = (k + 0.5) / parts, mx = ax + (bx - ax) * t, mz = az + (bz - az) * t;
-        if (onGrid(inner, mx, mz) || mx < ring.x0 || mz < ring.z0 || mx > x1 || mz > z1) continue;
+        // Along the last of the ground the water is cut off there: no shore, or a bank would dam the river.
+        if (onGrid(inner, mx, mz) || mx < ring.x0 + 0.1 || mz < ring.z0 + 0.1 || mx > x1 - 0.1 || mz > z1 - 0.1) continue;
         const wet = cut.wet(mx + nx * 0.4, mz + nz * 0.4);
         if (wet === cut.wet(mx - nx * 0.4, mz - nz * 0.4)) continue; // where two waters meet
         const [a, b, c, d] = [k / parts, (k + 1) / parts].flatMap((e) => {
