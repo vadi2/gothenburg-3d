@@ -24,8 +24,8 @@ Read on 26 December for T60. Sources: the city's survey of the district's herita
 | the church (-2566,5913) | 1964 | red brick | flat |
 | the home for treatment (-2564,6002) | 1967, up a steep slope | dark brown brick | low, tiles of concrete |
 | the villa Fridelund (-2465,6252) | a preschool since 1956 | wood | red, a gable to every side |
-| "Kommandobryggorna", Dragspelsgatan (sixteen, x -2920 to -2710, z 5747 to 6345) | 1961-62, wedges of twelve floors in an arc round car parks | silver, corrugated aluminium; balconies along the south-east and west, only windows to the north | two slopes of grey sheet from a ridge on the skew |
-| Käppen, Pianogatan (x -3021 to -2831, z 5841 to 6349) | 1961-62, one bent slab of four floors, some 800 m of it | pale | flat, dark felt, a hood over each stair |
+| "Kommandobryggorna", Dragspelsgatan (sixteen, x -2920 to -2710, z 5747 to 6345) | 1961-62, wedges of twelve floors in an arc round car parks | corrugated aluminium in dark silver-grey on a pale foot; level rows of windows and three stacks of balconies on the south-east and the west, glass from end to end round the bow in the south, only narrow windows to the north and none on its two ends (the city museum's *Moderna Göteborg*, volume 3, part 5, p. 79; the leaning walls in the aerial photos of 2017 to 2025) | two slopes of grey sheet from a ridge on the skew |
+| Käppen, Pianogatan (x -3021 to -2831, z 5841 to 6349) | 1961-62, one bent slab of four floors, some 800 m of it | red-brown brick, window doors with pale railings, small windows between large ones (same page); pairs of white balconies towards the middle of the curve, none on the north side of the southern part (aerial photos); those on the west and south are a guess | flat, dark felt, a hood over each stair |
 | three point blocks, Norra Dragspelsgatan (-2840,6000) | about 2008, eight floors | white | flat, white |
 | Västra Frölunda church (-2690,6495) | 1866, neo-Gothic, the tower to the west, about 40 m to the tip of its spire | granite | slate; the spire copper |
 | the parish hall (-2649,6454) | 1965, longer since the 1980s | dark red brick | flat, edged with copper |
