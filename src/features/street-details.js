@@ -417,7 +417,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
     for (; k < WIDE_STEPS; k++) {
       const d = far + k * STEP_W;
       if (ctx.blockedAt(qx(d), qz(d))?.kind === 'building') return state | (k << 3);
-      if (streets.covering(qx(d + STEP_W), qz(d + STEP_W), M_ALL) || ctx.terrain?.pavedAt(qx(d + STEP_W), qz(d + STEP_W)) < 0.5) break; // a street or a lawn
+      if (streets.covering(qx(d + STEP_W), qz(d + STEP_W), M_ALL) || ctx.terrain?.pavedAt(qx(d + STEP_W), qz(d + STEP_W)) < 0.5 || ctx.bridges?.inWater(qx(d + STEP_W), qz(d + STEP_W))) break; // a street, a lawn or the moat
     }
     return state | OPEN | (k << 3);
   }
