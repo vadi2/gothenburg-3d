@@ -12,9 +12,8 @@ export function fetchBaked(quality) {
   for (const file of known.split(' ')) {
     const [name, level] = file.split('.');
     if (level !== quality) continue;
-    const answer = fetch(`${import.meta.env?.BASE_URL ?? '/'}baked/${file}.json`).then((a) => { if (!a.ok) throw new Error(`${a.status}`); return a.json(); });
-    answer.catch(() => {}); // baked() says so
-    files.set(`${name}.${level}`, answer);
+    files.set(`${name}.${level}`, fetch(`${import.meta.env?.BASE_URL ?? '/'}baked/${file}.json`).then((a) => { if (!a.ok) throw new Error(`${a.status}`); return a.json(); })
+      .then((data) => ({ data }), (err) => ({ err }))); // baked() says what went wrong
   }
 }
 
@@ -23,7 +22,7 @@ export function* baked(ctx, name, work) {
   const file = `${name}.${ctx.quality}`;
   if (files.has(file)) {
     let got = null;
-    files.get(file).then((data) => { got = { data }; }, (err) => { got = { err }; });
+    files.get(file).then((answer) => { got = answer; });
     files.delete(file);
     while (!got) { waiting(); yield; }
     try {
