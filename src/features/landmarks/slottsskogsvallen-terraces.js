@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { RAIL, along } from './slottsskogsvallen-rows.js';
 
-const PALE = paint('#bdb9aa', 'step'), WORN = paint('#a19e94', 'step'), FACE = paint('#8f8c83', 'step'), WALK = paint('#9c8a82', 'paving'), WALL = paint('#8e8d88', 'step'), SOIL = paint('#5e5a46', 0);
+const PALE = paint('#bdb9aa', 'concrete'), WORN = paint('#a19e94', 'concrete'), FACE = paint('#8f8c83', 'concrete'), WALK = paint('#9c8a82', 'paving'), WALL = paint('#8e8d88', 'concrete'), SOIL = paint('#5e5a46', 0);
 const POLE = paint('#e4e5e2', 0), BOARDS = paint('#d3c4a6', 'wood'), LID = paint('#5f6365', 'roofing'), HATCH = paint('#34383a', 0);
 const TREAD = 0.86, LOWEST = 18.96; // m: depth of a step; height of the lowest one above the sea
 
