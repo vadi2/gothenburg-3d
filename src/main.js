@@ -17,6 +17,7 @@ import { createHud } from './ui/hud.js';
 import { createStutters } from './core/stutter.js';
 import { createLoadingScreen } from './ui/loading-screen.js';
 import { fetchAhead } from './core/ahead.js';
+import { fetchBaked } from './core/baked.js';
 
 const cover = createLoadingScreen();
 
@@ -197,6 +198,7 @@ async function boot() {
   ctx.mark('bootStart');
   let lost = null;
   for (const name of BASICS) ctx.load(name).catch((err) => { lost ??= err; });
+  fetchBaked(ctx.quality);
   if (!params.has('only')) fetchAhead(ctx.quality);
   const report = (name, err) => { console.error(`[feature ${name}]`, err); window.__game.errors.push(`${name}: ${err.message}`); if (window.__noMemory(err)) cover.fail(err); };
   let i = 0, built = 0;
