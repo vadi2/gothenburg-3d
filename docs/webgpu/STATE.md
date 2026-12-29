@@ -134,7 +134,7 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **Clouds after sunset** (29 December, Heden 21:00 and 21:30) have shape: pink where they look to the west, grey-blue below; they were flat salmon patches (sky-and-film.md).
 - **Rain without pale veins** (29 December, Kungsportsavenyn's upper end and Korsvägen): surfaces rougher than 0.45 have no image of their own and take the light from all round, mostly sky; the strip round each puddle shone with it, brighter than puddle
   and street. In rain all paving now has a film smooth enough (0.24 to 0.36) for a traced image (`glsl/kinds.js`); lamps draw long streaks at night. Cost: mirror rays for 51 instead of 39 % of the pixels in one view, time not measured.
-  Under a coat (pane, paint, water) only the coat mirrors: both together gave a puddle at a low angle 0.67 of the light instead of 0.45 (`finish.wgsl`). Dry places look as before.
+  Under a coat (pane, paint, water) only the coat mirrors, and metal by its colour: both together gave a puddle at a low angle 0.67 of the light instead of 0.45 (`finish.wgsl`). So water and panes are a little darker at low angles, by day too; four dry places looked at.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
