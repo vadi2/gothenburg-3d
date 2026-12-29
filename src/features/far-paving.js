@@ -1,6 +1,6 @@
 // What is paved round the homes beyond the old edge: drives, lanes between rows, car parks, patios and paths, read off the city's survey and its photo from the air (pipeline/far_drives.py, public/data/far-paving.json).
 // In squares of CELL m, one mesh of asphalt and one of slabs each, which are drawn only from nearby. The streets of outskirts.js lie on top of it.
-import { distSqToSegment, inRing, ringBounds } from '../core/geo.js';
+import { distSqToSegment, inRings, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { YARD } from '../yards/far.js';
 import { cutInto } from './far-yards.js';
@@ -26,8 +26,8 @@ export default {
   init(ctx) {
     if (!ctx.outskirtsBuilding) return; // no ground there
     const grid = new Grid(40), listed = ctx.farPaved;
-    const on = (x, z) => grid.at(x, z).some(({ within, holes }) => within(x, z) && !holes.some((hole) => hole(x, z)));
-    const lay = (rings) => { const { minx, minz, maxx, maxz } = ringBounds(rings[0]); grid.insert({ within: inRing(rings[0]), holes: rings.slice(1).map(inRing) }, minx, minz, maxx, maxz); };
+    const on = (x, z) => grid.at(x, z).some((within) => within(x, z));
+    const lay = (rings) => { const { minx, minz, maxx, maxz } = ringBounds(rings[0]); grid.insert(inRings(rings), minx, minz, maxx, maxz); };
     ctx.onFarPaving = on;
     ctx.farPaved = (x, z) => !!listed?.(x, z) || on(x, z) || on(x + CLEAR, z) || on(x - CLEAR, z) || on(x, z + CLEAR) || on(x, z - CLEAR);
     /** Outskirts waits for this before it plants its trees. */

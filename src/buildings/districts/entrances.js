@@ -1,6 +1,7 @@
 // Gives houses the doors that OpenStreetMap knows on their walls (pipeline/entrances.py), and those under the canopies of the city's base map (pipeline/canopy_doors.py); where neither has any, some are set by hand.
 import CANOPY from './entrances-canopy.js';
 import MAPPED from './entrances-mapped.js';
+import { ringBounds } from '../../core/geo.js';
 import { Grid } from '../../core/spatial.js';
 import { inside } from '../shapes.js';
 
@@ -99,14 +100,14 @@ export function giveDoors(buildings, doors, field = 'doors', { low = LOW, short 
   const near = buildings.filter((b) => { const x = b.r[0][0] / 10, z = -b.r[0][1] / 10; return !b.mh && b.c !== 'roof' && !TERRACES.has(b.look) && x > west - reach && x < east + reach && z > north - reach && z < south + reach; });
   const BESIDE = NEAR * 20, boxes = new Grid(400); // dm: only the few houses beside a door are looked at closely
   for (const b of near) {
-    const x = b.r[0].filter((_, i) => i % 2 === 0), y = b.r[0].filter((_, i) => i % 2), x0 = Math.min(...x) - BESIDE, x1 = Math.max(...x) + BESIDE, y0 = Math.min(...y) - BESIDE, y1 = Math.max(...y) + BESIDE;
-    boxes.insert({ b, x0, x1, y0, y1 }, x0, y0, x1, y1);
+    const { minx, minz, maxx, maxz } = ringBounds(b.r[0]), box = [minx - BESIDE, minz - BESIDE, maxx + BESIDE, maxz + BESIDE]; // its z is y here
+    boxes.insert({ b, box }, ...box);
   }
   const own = new Map(), room = new Map(); // for each house: its doors, and the longest wall that has one
   for (let i = 0; i < doors.length; i += 2) {
     if (DROPPED.some(([x, z]) => Math.hypot(x - doors[i], z - doors[i + 1]) < 0.5)) continue;
     const x = doors[i] * 10, y = -doors[i + 1] * 10;
-    const beside = boxes.at(x, y).filter((o) => x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1).map((o) => o.b);
+    const beside = boxes.at(x, y).filter(({ box: [x0, y0, x1, y1] }) => x > x0 && x < x1 && y > y0 && y < y1).map(({ b }) => b);
     let best = null, house = null;
     for (const b of beside) for (const r of b.r) {
       const w = wallAt(r, x, y);

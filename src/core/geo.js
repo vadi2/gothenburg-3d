@@ -83,8 +83,11 @@ export function ringTester(xz) {
   };
 }
 
-/** (x, z) => pointInRing for this ring, which must not change afterwards: with an index if it is a long one. */
-export const inRing = (xz) => (xz.length > 48 ? ringTester(xz) : (x, z) => pointInRing(x, z, xz));
+/** (x, z) => is that in the first of these rings and in none of the others, its holes? They must not change afterwards: long ones get an index. */
+export function inRings(rings) {
+  const [within, ...holes] = rings.map((xz) => (xz.length > 48 ? ringTester(xz) : (x, z) => pointInRing(x, z, xz)));
+  return holes.length ? (x, z) => within(x, z) && !holes.some((hole) => hole(x, z)) : within;
+}
 
 /** Squared distance from point to segment. */
 export function distSqToSegment(px, pz, ax, az, bx, bz) {

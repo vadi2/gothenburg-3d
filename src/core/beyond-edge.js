@@ -18,11 +18,11 @@ export const STREETS = [[3380, 4141, 4640, 4782], [-4330, 3034, -4180, 4700], [-
 
 /** Is x, z in the area [x0, z0, x1, z1]? */
 export const inside = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
-/** (x, z) => is that in one of these areas? For a long list that is asked about often. The list may still grow. */
+/** (x, z) => is that in one of these areas? For a long list that is asked about often. The list may grow until the first question. */
 export function inAny(areas) {
-  let grid, count = -1;
+  let grid;
   return (x, z) => {
-    if (count !== areas.length) { grid = new Grid(200); count = areas.length; for (const area of areas) grid.insert(area, ...area); }
+    if (!grid) { grid = new Grid(200); for (const area of areas) grid.insert(area, ...area); }
     return grid.at(x, z).some((area) => inside(area, x, z));
   };
 }
