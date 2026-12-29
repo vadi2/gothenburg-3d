@@ -35,6 +35,8 @@ export function inset(ring, by) {
 export const at = (e, t, d = 0) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len + e.n[0] * d, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len + e.n[1] * d];
 /** Height of the ground half a metre outside wall `e`, by metres from e.a (on the front of a rect() that is its right end, +x). */
 export const outside = (p, e) => (t) => p.ground(...at(e, t, 0.5));
+/** Where a door `w` wide at (x, z), looking towards (nx, nz), has to begin: 3 cm above the highest ground before it. */
+export const threshold = (p, x, z, nx, nz, w = 1.5) => Math.max(...[-w / 2, 0, w / 2].map((u) => p.ground(x + nz * u + nx * 0.4, z - nx * u + nz * 0.4))) + 0.03;
 
 /** Roof over a ring that is star-shaped around `c`; `y` is a height or a function (x, z). */
 export function lid(f, ring, c, y, hex) {

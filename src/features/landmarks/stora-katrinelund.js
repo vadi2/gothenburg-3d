@@ -4,7 +4,7 @@
 // southern end of the western wing's yard front, the manor's gables, which sides of the cistern have doors.
 // Local frames: x east, z south, y = 0 at the ground floor. The three houses of the yard stand almost square to each other.
 import { paint } from '../../core/landmark-kit.js';
-import { edges, rect } from './facade.js';
+import { edges, rect, threshold } from './facade.js';
 
 const WHITE = paint('#d9dad5', 'battens'), TRIM = paint('#e4e4df', 0), RUBBLE = paint('#8a8378', 'rubble'), STONE = paint('#9b968c', 'granite');
 const SASH = paint('#8d9b88', 0), SASH_WHITE = paint('#dfe0da', 0), DOOR = paint('#8794a3', 'wood'), GREEN = paint('#7d8f7c', 'wood'), DARK_GREEN = paint('#35493c', 'wood');
@@ -188,7 +188,7 @@ function cistern(p, f, drop, ground) {
     const w = e.len, q = (i - first + n) % n, beam = (y, h) => put(f, e, w / 2, y, y + h, w, 0.05, TIMBER);
     beam(0, 0.2); beam(H - 0.22, 0.22);
     for (const t of [0.09, w - 0.09]) put(f, e, t, 0.2, H - 0.22, 0.18, 0.055, TIMBER);
-    if (q === 0 || q === 2) { f.window(...spot(e, w / 2 + 0.25), ...e.n, 0.2, 1.25, 2.2, { frame: TIMBER, fw: 0.12, out: 0.06, glass: GREEN, bars: [1, 0], depth: 0.08, planks: true }); put(f, e, w / 2, 2.55, 2.71, w, 0.05, TIMBER); for (let k = 0, top = 0.17; k < 8; k++, top -= 0.18) { const d = 0.5 + k * 0.35, low = ground(...spot(e, w / 2 + 0.25, d)); if (low > top - 0.03) break; put(f, e, w / 2 + 0.25, low - 0.4, top, 1.4, d, STONE); } return; }
+    if (q === 0 || q === 2) { const sill = Math.max(0.2, threshold(p, ...spot(e, w / 2 + 0.25), ...e.n, 1.25)); f.window(...spot(e, w / 2 + 0.25), ...e.n, sill, 1.25, 2.4 - sill, { frame: TIMBER, fw: 0.12, out: 0.06, glass: GREEN, bars: [1, 0], depth: 0.08, planks: true }); put(f, e, w / 2, 2.55, 2.71, w, 0.05, TIMBER); for (let k = 0, top = 0.17; k < 8; k++, top -= 0.18) { const d = 0.5 + k * 0.35, low = ground(...spot(e, w / 2 + 0.25, d)); if (low > top - 0.03) break; put(f, e, w / 2 + 0.25, low - 0.4, top, 1.4, d, STONE); } return; }
     beam(1.18, 0.16);
     if (q % 3 === 1) for (const s of [-1, 1]) { // a cross of braces
       const P = (u, y) => { const [x, z] = spot(e, w / 2 + u, 0.05); return [x, y, z]; }, k = w / 2 - 0.2;

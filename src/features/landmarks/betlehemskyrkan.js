@@ -5,7 +5,7 @@
 // Local frame: x along Vasagatan to the east, z south (the street front looks that way). Heights are metres above the sea; Y() takes them to the model's own.
 import { paint } from '../../core/landmark-kit.js';
 import { along, field, ledge, UP } from './boards.js';
-import { at, edges } from './facade.js';
+import { at, edges, threshold } from './facade.js';
 import { counter } from './haga-dragonen.js';
 import { capitals } from './stroke-letters.js';
 
@@ -36,8 +36,8 @@ function build(p, f, drop) {
   for (const [x, w] of [[-3.6, 1.25], [-1.5, 0.65], [0, 1.2], [1.6, 0.65], [3.5, 1.2]]) f.window(MID + x, 1.4, 0, 1, Y(17.3), w, 1.3, { ...win, glass: STAINED, bar: CONCRETE, frame: CONCRETE, depth: 0.1, bars: [Math.round(w * 4), 4], thick: 0.04 });
 
   // The entrance: a wide opening under a dark board, doors of oak with small square panes.
-  const P = along(SOUTH), a = s(MID) - 4.45, b = s(MID) + 4.45, head = Y(15.7);
-  f.window(MID, 1.4, 0, 1, Y(12.05), 8.9, head - Y(12.05), { frame: BRICK, fw: 0.02, out: 0.01, depth: 1.5, glass: OAK, door: true, bars: [0, 0], handle: false });
+  const P = along(SOUTH), a = s(MID) - 4.45, b = s(MID) + 4.45, head = Y(15.7), sill = threshold(p, MID, 1.4, 0, 1, 8.9);
+  f.window(MID, 1.4, 0, 1, sill, 8.9, head - sill, { frame: BRICK, fw: 0.02, out: 0.01, depth: 1.5, glass: OAK, door: true, bars: [0, 0], handle: false });
   for (const u of [-3.6, -2.5, 2.5, 3.6]) for (const c of [-0.17, 0.17]) for (const y of [13.15, 13.5, 13.85, 14.75]) field(f, P, paint('#e3c47a', 0), s(MID + u + c) - 0.09, s(MID + u + c) + 0.09, Y(y), Y(y) + 0.2, -1.42);
   ledge(f, P, BLACK, a - 0.15, b + 0.15, head, head + 0.95, 0.5); field(f, P, BLACK, a, b, head, head + 0.95, 0.51);
   capitals(f, (u, v, d) => P(s(MID) + (SOUTH.a[0] < SOUTH.b[0] ? u : -u), head + 0.26 + v, 0.52 + d), 'BETLEHEMSKYRKAN', 0.07, 0.04, LETTER);
