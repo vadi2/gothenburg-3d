@@ -27,10 +27,10 @@ const HOUSES = [
   [566.9, 1510.8, -56, 11.3, 3.7, boards, LARCH],
 ];
 /** Floating jetties: from, to [east, north], and how wide, m. Side jetties end at the edge of the one they join: decks on top of each other would flicker. */
-const JETTIES = [[[535.9, 1562.9], [559.3, 1524], 2.4], [[524, 1525.7], [547.5, 1541.13], 2.2], [[565.3, 1518.87], [550.7, 1509.7], 2], [[550.45, 1508.25], [560.3, 1492], 2.5], [[515.7, 1547.8], [535.5, 1561.07], 2], [[513.4, 1546.7], [516.5, 1540.3], 1.3]];
-/** Gangways: from the quay down to a jetty. */
-const GANGWAYS = [[[560.5, 1535.3], [555.7, 1532.42]], [[568.1, 1520.63], [565.3, 1518.87]]];
-const DECK = 0.5, QUAY = DROP; // m over the water
+const JETTIES = [[[535.9, 1562.9], [559.3, 1524], 2.4], [[524, 1525.7], [547.5, 1541.13], 2.2], [[564.07, 1518.1], [550.7, 1509.7], 2], [[550.45, 1508.25], [560.3, 1492], 2.5], [[515.7, 1547.8], [535.5, 1561.07], 2], [[513.4, 1546.7], [516.5, 1540.3], 1.3]];
+/** Gangways: from the top of the quay's edge down to a jetty. */
+const GANGWAYS = [[[560.04, 1535.02], [555.7, 1532.42]], [[567.97, 1520.55], [564.07, 1518.1]]];
+const DECK = 0.5, QUAY = DROP + 0.35; // m over the water; the quay with its raised granite edge (COPING in features/bridges.js)
 
 /** The water they take up, world x, z: the boats that boats.data.json has there give way, and so do the map's jetties (../bridges/piers.js), older and in other places. */
 const BASIN = [500, -1530, 500, -1575, 545, -1575, 575, -1520, 575, -1499, 545, -1490];

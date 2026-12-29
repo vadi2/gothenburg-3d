@@ -4,8 +4,10 @@ import { readFileSync } from 'node:fs';
 import { BERTHS, HOUSEBOATS, byHouseboats } from '../src/landmarks/ringon-houseboats.js';
 import { planPiers } from '../src/bridges/piers.js';
 import { distSqToSegment, pointInRing } from '../src/core/geo.js';
+import { DROP } from '../src/core/low-water.js';
 import { openCity, readLayer } from './lib/sense.mjs';
 
+const EDGE = 0.35; // m, the quay's raised edge: COPING in src/features/bridges.js
 /** Draws nothing, but keeps for each piece (all since one `at`) the rectangle round its points, in its own frame. */
 const pieces = [];
 const add = (...points) => { const p = pieces.at(-1); for (const [u, v] of points) { p.u.push(u); p.v.push(v); } };
@@ -13,7 +15,7 @@ HOUSEBOATS.build({
   at: (e, n, turn) => pieces.push({ e, n, turn, u: [], v: [] }),
   box: (u0, u1, v0, v1) => add([u0, v0], [u1, v1]),
   prism: (ring) => add(...ring), railing: (ring) => add(...ring), windows: (ring) => add(...ring), poly: (ring) => add(...ring),
-  quad: (a, b, c, d) => add(a, b, c, d), beam: (a, b) => add(a, b), finish() {},
+  quad: (a, b, c, d) => { pieces.at(-1).from ??= a[2]; add(a, b, c, d); }, beam: (a, b) => add(a, b), finish() {},
 });
 const turned = ({ e, n, turn }, u, v) => [e + u * Math.cos(turn) - v * Math.sin(turn), n + u * Math.sin(turn) + v * Math.cos(turn)];
 const rectangle = (at, u0, u1, v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => turned(at, u, v));
@@ -39,7 +41,7 @@ check('No house lies in another', pairs(houses).flatMap(([i, j, a, b]) => (gap(a
 check('No jetty lies in another', pairs(jetties).flatMap(([i, j, a, b]) => (depth(a, b) > 0.05 ? [`${i} and ${j}: ${depth(a, b).toFixed(2)} m`] : [])), 'their decks have one height');
 const joints = pairs(jetties).filter(([, , a, b]) => gap(a, b) < 0.15).length;
 check('Side jetties reach the one they join', joints === 3 ? [] : [`${joints} of 3 joints closed`], '3 joints');
-check('Every gangway ends at a jetty', rings.slice(0, GANGWAYS).flatMap((g, i) => (jetties.some((j) => gap(g, j) < 0.15) && dry(g) ? [] : [`gangway ${i + 1}`])), 'and begins on land');
+check('Every gangway ends at a jetty', rings.slice(0, GANGWAYS).flatMap((g, i) => (jetties.some((j) => gap(g, j) < 0.15) && dry(g) && pieces[i].from > DROP + EDGE ? [] : [`gangway ${i + 1}`])), 'and begins on the quay, on top of its edge');
 check('Every house lies at a jetty, not in it', houses.flatMap((r, i) => { const d = Math.min(...jetties.map((j) => gap(r, j))); return d > 0 && d < 2 ? [] : [`house ${i + 1}: ${d.toFixed(1)} m`]; }), 'less than 2 m from it');
 
 const { moored } = JSON.parse(readFileSync('src/features/boats.data.json', 'utf8'));
