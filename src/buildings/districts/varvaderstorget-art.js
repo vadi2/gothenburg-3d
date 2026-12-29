@@ -79,9 +79,11 @@ function shops({ paint, plaster, flat, pane, box }, a, b, top, ground, seed) {
   for (let i = 0; i < n; i++) {
     const u0 = a + i * w + 0.35, u1 = a + (i + 1) * w - 0.35, g = Math.max(ground(u0, 0.4), ground((u0 + u1) / 2, 0.4), ground(u1, 0.4)), foot = Math.min(ground(u0, 0), ground(u1, 0)) - 0.4;
     const open = i % 2 === 0, d0 = H(i) < 0.5 ? u0 : u1 - 1.3, sill = g + 0.45;
-    plaster(WALL); flat(u0, u1, foot, sill, 0.05); paint(GROOVE); box(u0, u1, sill - 0.07, sill, 0.11);
+    plaster(WALL); flat(u0, u1, foot, sill, 0.05);
     paint(FRAME); flat(u0, u1, sill, 2.62, 0.04);
-    const [p, q] = open ? (d0 === u0 ? [u0 + 1.3, u1] : [u0, u1 - 1.3]) : [u0, u1], m = Math.max(1, Math.round((q - p) / 1.6)), shut = !open && H(i + 40) < 0.3;
+    const [p, q] = open ? (d0 === u0 ? [u0 + 1.3, u1] : [u0, u1 - 1.3]) : [u0, u1]; // beside the door
+    paint(GROOVE); box(p, q, sill - 0.07, sill, 0.11);
+    const m = Math.max(1, Math.round((q - p) / 1.6)), shut = !open && H(i + 40) < 0.3;
     if (shut) { paint('#a8a9a5'); flat(p + 0.12, q - 0.12, sill + 0.08, 2.5, 0.06); paint('#8d8f8b'); for (let y = sill + 0.2; y < 2.45; y += 0.14) flat(p + 0.12, q - 0.12, y, y + 0.02, 0.065); }
     else for (let j = 0; j < m; j++) pane(p + ((q - p) * j) / m + 0.06, p + ((q - p) * (j + 1)) / m - 0.06, sill + 0.08, 2.5, 0.06);
     if (open) {
@@ -89,7 +91,7 @@ function shops({ paint, plaster, flat, pane, box }, a, b, top, ground, seed) {
       paint(FRAME); flat(d0, d0 + 1.3, foot, 2.62, 0.07); pane(d0 + 0.12, d0 + 1.18, y + 0.12, y + 2.1, 0.09); pane(d0 + 0.12, d0 + 1.18, y + 2.2, Math.max(y + 2.3, 2.5), 0.09);
       paint('#b9bcbc'); box(d0 + 1, d0 + 1.04, y + 0.75, y + 1.4, 0.15, 0.09);
     }
-    if (H(i + 20) < 0.45) { paint(BLINDS[Math.floor(H(i + 60) * 4)]); box(u0, u1, 2.2 + Math.max(0, g), 2.6, 0.22); }
+    if (H(i + 20) < 0.45 && g < 0.3) { paint(BLINDS[Math.floor(H(i + 60) * 4)]); box(u0, u1, 2.2 + Math.max(0, g), 2.6, 0.22); }
   }
   plaster(WALL);
   for (let i = 0; i <= n; i++) { const u = a + i * w, p = Math.max(a, u - 0.35), q = Math.min(b, u + 0.35); box(p, q, Math.min(ground(p, 0.2), ground(q, 0.2)) - 0.4, top, 0.24); }
@@ -98,10 +100,10 @@ function shops({ paint, plaster, flat, pane, box }, a, b, top, ground, seed) {
 const groundOf = ({ L, before }) => (u, out) => before(Math.min(1, Math.max(0, u / L)), out);
 
 export const VARVADER = {
-  /** The side towards the square. `turns`: the canopy goes on round the corner at the start and at the end of the wall; `from`: metres from its start where the shops begin, `upto`: where they end; `up`: how much higher the upper floor lies than on the low rows. */
+  /** The side towards the square. `turns`: the canopy goes on round the corner at the start and at the end of the wall; `from`: metres from its start where the shops begin, `upto`: where they end; `up`: how much further up the bare wall beyond `upto` has its grooves. */
   varShops(tools, { turns = [0, 0], from = 0, upto, up = 0 }, w) {
     const p = pens(tools), { L, eaves } = w, ground = groundOf(w), end = upto ?? L, top = 3.62;
-    grooves(p, end, L, 0.2, 3.7 + up);
+    if (end < L) grooves(p, end, L, 0.2, 3.7 + up);
     for (const [a, b] of besideGates(w, from, end)) {
       if (b - a > 2) shops(p, a, b, 3.1, ground, w.ax + w.ay);
       else if (b - a > 0.1) { p.plaster(WALL); p.flat(a, b, w.foot, 3.1, 0.24); }
@@ -134,7 +136,7 @@ export const VARVADER = {
       for (const m of wide > 2 ? [4.9] : [3.2, 4.7]) { const a = Math.min(u + m, L - 1.1) - 0.5, s = 1.55; paint(FRAME); flat(a, a + 1.2, s, s + 0.9, 0.03); pane(a + 0.08, a + 1.12, s + 0.08, s + 0.82, 0.045); }
     }
   },
-  /** The first `long` metres of the front stand `out` metres forward on five round arches of pale stone, with a band of windows on two sides and a lid of pale sheet. */
+  /** The first `long` metres of the front stand `out` metres forward on five round arches of pale stone, with a band of windows on three sides and a lid of pale sheet. */
   varArcade(tools, { long, out }, w) {
     const p = pens(tools), { paint, plaster, quad, flat, pane, face, back, across, post, box } = p, { eaves } = w, ground = groundOf(w);
     const n = 5, bw = long / n, r = bw / 2 - 0.13, spring = 2.6, head = spring + r + 0.22, N = 12, stone = head + 0.34, sill = eaves - 2.6, lintel = eaves - 1.15, door = long - 2.6;
@@ -159,7 +161,7 @@ export const VARVADER = {
     const y = ground(door + 0.95, 0.3);
     paint(FRAME); flat(door, door + 1.9, y - 0.3, y + 2.5, 0.05); for (const u of [door + 0.1, door + 1]) { pane(u, u + 0.8, y + 0.12, y + 2.05, 0.07); pane(u, u + 0.8, y + 2.12, y + 2.42, 0.07); }
     for (const u of [2.2, 5.2]) { const f = ground(u + 1, 0.3) + 0.9; paint(SHEET); box(u, u + 2, f, f + 1.3, 0.07); for (const [a, hex] of [[0.1, '#d7d5cc'], [0.72, '#b9c7c9'], [1.34, '#d9c9a4']]) { paint(hex); flat(u + a, u + a + 0.55, f + 0.2, f + 1.05, 0.08); } }
-    paint(UNDER); face([0, -1, 0], [long, head, out], [0, head, out], [0, head, 0], [long, head, 0]);
+    paint(UNDER); face([0, -1, 0], [long, head - 0.02, out - 0.25], [0, head - 0.02, out - 0.25], [0, head - 0.02, 0], [long, head - 0.02, 0]);
     paint(STONE); box(-0.08, long + 0.08, head, stone - 0.1, out + 0.08); box(-0.14, long + 0.14, stone - 0.1, stone, out + 0.14);
     plaster(WALL); box(0, long, stone, sill, out);
     plaster(WALL); for (const way of [-1, 1]) across(way > 0 ? long : 0, 0, out - 0.25, 2.75, head, way); // closed over the way through

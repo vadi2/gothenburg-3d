@@ -30,7 +30,7 @@ const E1 = [[-4416.9, -641.2], [-4429.7, -601.6], [-4412.9, -596.9], [-4400.4, -
 const HALL = [[-4431.5, -540.5], [-4437, -519], [-4419.5, -513.6], [-4413.5, -535]]; // the higher middle of the large house
 
 const LINKED = house([
-  { kind: 'varArcade', to: WEST, min: 40, long: 11.5, out: 5 }, { kind: 'varShops', to: WEST, min: 40, from: 11.5, turns: [0, 1], up: 1.4 },
+  { kind: 'varArcade', to: WEST, min: 40, long: 11.5, out: 5 }, { kind: 'varShops', to: WEST, min: 40, from: 11.5, turns: [0, 1] },
   { kind: 'varShops', to: SOUTH, min: 30, upto: 14, turns: [1, 0], up: 1.4 }, { kind: 'varBack', to: EAST }, { kind: 'varBack', to: NORTH, min: 10 }, { kind: 'varEnd', to: NORTH, max: 10 },
 ], [on(HALL, 0, 22.2, 0, 18.3, { skin: 'sheet', walls: EDGE + 2.6 }), on(HALL, 0.3, 21.6, 0.3, 17.7, { skin: 'dark', walls: EDGE + 2.64 }), ...[[3, 4], [4, 11], [8, 14], [15, 13]].map(([a, b]) => on(HALL, a, 1.6, b, 1.3, { skin: 'link', walls: EDGE + 3.7 }))]);
 
