@@ -119,8 +119,8 @@ function digging(court, ground) {
 }
 
 /**
- * Lowers what lies on the ground in front of the wall: cuts the triangles there finely enough and moves them down. attrs: { name: { array, size } } with
- * position; lists: index lists; bounds: the box of each as { lo, hi }, which is kept right. Returns { attrs: { name: array }, lists } or null if nothing lies there.
+ * Lowers what lies on the ground in front of the wall: cuts the triangles there finely enough and moves them down. attrs: { name: { array, size, full } } with
+ * position; full: what stands for 1 in its numbers; lists: index lists; bounds: the box of each as { lo, hi }, which is kept right. Returns { attrs: { name: array }, lists } or null if nothing lies there.
  */
 export function sink(court, ground, attrs, lists, bounds = null) {
   const names = Object.keys(attrs).sort((a, b) => (b === 'position') - (a === 'position')), pos = attrs.position.array, { box, ux, uz, fx, fz } = court;
@@ -129,7 +129,7 @@ export function sink(court, ground, attrs, lists, bounds = null) {
   const wx = court.x + fx * court.behind, wz = court.z + fz * court.behind, start = {}, s = fx * uz - fz * ux > 0 ? 1 : -1; // s = 1: the front lies to the right of the wall's direction
   let width = 0;
   for (const n of names) { start[n] = width; width += attrs[n].size; }
-  const count = pos.length / 3, extra = [], normal = start.normal;
+  const count = pos.length / 3, extra = [], normal = start.normal, full = attrs.normal?.full ?? 1;
   const corner = (i) => { const v = []; for (const n of names) { const { array, size } = attrs[n]; for (let k = 0; k < size; k++) v.push(array[i * size + k]); } return v; };
   const put = (poly, down, made) => {
     const first = count + extra.length / width;
@@ -140,7 +140,7 @@ export function sink(court, ground, attrs, lists, bounds = null) {
         w[1] = y < bare ? y + (bare - y) * Math.min(1, by) : y;
         if (normal) {
           const e = 0.4, a = floor(v[0] - e, v[2]) - floor(v[0] + e, v[2]), b = floor(v[0], v[2] - e) - floor(v[0], v[2] + e), l = Math.hypot(a, 2 * e, b);
-          if (Number.isFinite(l)) { w[normal] = a / l; w[normal + 1] = 2 * e / l; w[normal + 2] = b / l; }
+          if (Number.isFinite(l)) { w[normal] = full * a / l; w[normal + 1] = full * 2 * e / l; w[normal + 2] = full * b / l; }
         }
       }
       for (const x of w) extra.push(x);

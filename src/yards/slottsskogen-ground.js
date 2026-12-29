@@ -1,5 +1,5 @@
 // Ground in Slottsskogen that the map has as lawn or as narrow paths, after the city's aerial photo of 2025, to about 0.3 m: the children's zoo and its
-// riding ring, and Plikta's squares and coloured rubber. And, last, a practice pitch in the east. The fences round the first two are the surveyed ones in animal-park.json.
+// riding ring, and Plikta's squares and coloured rubber. Then some places in the rest of the park and one in Botaniska trädgården. And, last, a practice pitch in the east. The fences round the first two are the surveyed ones in animal-park.json.
 const round = (x, z, r, n = 8) => Array.from({ length: n }, (_, i) => { const a = (i * 2 * Math.PI) / n; return [x + r * Math.cos(a), z + r * Math.sin(a)]; });
 
 /** The sand of the riding ring, up to its fence, and the gravel walk round it. */
@@ -36,5 +36,24 @@ const PRACTICE = [
   ['slab', [[4008, 3150], [4011, 3150], [4011.4, 3160], [4020, 3161], [4034, 3168], [4040, 3172], [4039, 3184], [4006, 3182], [4008, 3164]]],
 ];
 
+/** The deer pen's flat part, trodden bare; the gravel pitch by the brook on Stora mattan; the fenced black court by Slottsskogsvallen (what is played there is not known); and the
+ *  turf round the small pitch beside Majvallen's big one, which fills the corner up to the fence. */
+const DEER = [[-1689, 2194], [-1684, 2191], [-1676, 2187.5], [-1661.7, 2187], [-1650, 2188], [-1645, 2191.7], [-1640, 2195], [-1646.7, 2200.8], [-1640.4, 2206.7], [-1639.6, 2213.3], [-1643, 2218], [-1650, 2220.8], [-1655, 2225],
+  [-1661.7, 2221.7], [-1668.3, 2224], [-1673.3, 2220], [-1675.8, 2214], [-1675, 2208.4], [-1680, 2209], [-1684, 2201.7]];
+const STORA = [[-1219.6, 2507.5], [-1205, 2500.7], [-1202.9, 2501.1], [-1200, 2507.9], [-1197.1, 2515.7], [-1192.9, 2525.7], [-1192.3, 2529.3], [-1200, 2533.9], [-1210.7, 2539.3], [-1212.5, 2535.7], [-1215, 2522.9], [-1217.9, 2512.1]];
+const COURT = [[-1709.6, 3128.6], [-1688.2, 3158.8], [-1717, 3179.4], [-1738.6, 3149.3]];
+const CORNER = [[-1778, 1924], [-1766.7, 1926], [-1750, 1930.7], [-1747.6, 1934], [-1741.3, 1972], [-1738.7, 1978.7], [-1750.7, 1985.3], [-1764.7, 1990.7], [-1768.4, 1988]];
+
+/** The pale concrete channel round Plikta's southern side, down to the brook. The map's stream runs on under it, hidden by the playground's gravel. */
+const CHANNEL = [[-1248.4, 1961.6], [-1245.4, 1963.3], [-1242, 1963.6], [-1238, 1967.4], [-1234, 1970.6], [-1229, 1973.2], [-1224, 1974.9], [-1218, 1975.6], [-1213.5, 1975.4], [-1210, 1973.6], [-1206, 1971.9]];
+const band = (line, half) => { // one side of the line there, and the other back
+  const side = (s) => line.map(([x, z], i) => { const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) / half; return [x - (s * (b[1] - a[1])) / l, z + (s * (b[0] - a[0])) / l]; });
+  return [...side(1), ...side(-1).reverse()];
+};
+
+/** Botaniska trädgården, between the wood and the glasshouses: a bed of gravel in the lawn, and a terrace south of it, inside the surveyed fence. */
+const HERBS = [[-648, 2741], [-643.4, 2740], [-641.6, 2745], [-642, 2750.6], [-645.6, 2750.6], [-648, 2746.6]];
+const TERRACE = [[-644.8, 2764.8], [-637.4, 2764.1], [-637.8, 2769], [-639, 2774.4], [-643, 2775], [-649.4, 2770.4], [-647.6, 2768.4]];
+
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. What comes later lies on top. */
-export const SLOTTSSKOGEN_GROUND = [['slab', SQUARE], ['redgravel', ZOO], ['gravel', WALK], ['dust', RING], ...PLIKTA_GROUND, ...PRACTICE];
+export const SLOTTSSKOGEN_GROUND = [['slab', SQUARE], ['redgravel', ZOO], ['gravel', WALK], ['dust', RING], ['trodden', DEER], ['redgravel', STORA], ['slate', COURT], ['paleturf', CORNER], ...PLIKTA_GROUND, ['palestone', band(CHANNEL, 0.7)], ['redgravel', HERBS], ['gravel', TERRACE], ...PRACTICE];
