@@ -35,6 +35,8 @@ export function inset(ring, by) {
 export const at = (e, t, d = 0) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len + e.n[0] * d, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len + e.n[1] * d];
 /** Height of the ground half a metre outside wall `e`, by metres from e.a (on the front of a rect() that is its right end, +x). */
 export const outside = (p, e) => (t) => p.ground(...at(e, t, 0.5));
+/** Is a `window` with these options a door? Timber with an upright in it and few rails is one; many rails are louvres. */
+export const isDoor = ({ door, glass, bars = [1, 2] }) => door ?? (typeof glass === 'string' && kindOf(glass) === KIND.wood && bars[0] > 0 && bars[1] < 4);
 /** Where a door `w` wide at (x, z), looking towards (nx, nz), has to begin: 3 cm above the highest ground before it. */
 export const threshold = (p, x, z, nx, nz, w = 1.5) => Math.max(...[-w / 2, 0, w / 2].map((u) => p.ground(x + nz * u + nx * 0.4, z - nx * u + nz * 0.4))) + 0.03;
 
@@ -179,8 +181,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       count++;
       // No window or door where a gateway will be cut (landmarks/gateways.js): half of one would be left.
       if (f.gates.length) for (let u = -w / 2 - fw; u <= w / 2 + fw; u += (w / 2 + fw) / 4) for (const v of [0.1, h / 2, h - 0.1]) if (inBlocks(f.gates, x + nz * u, y + v, z - nx * u)) return;
-      // Timber with an upright in it and few rails is a door; many rails are louvres.
-      const door = o.door ?? (typeof o.glass === 'string' && kindOf(o.glass) === KIND.wood && bars[0] > 0 && bars[1] < 4);
+      const door = isDoor(o);
       const smooth = w >= 1.2 && y < 12; // near the street: more corners in the arch
       x += nx * proud; z += nz * proud;
       const N = [nx, 0, nz], hw = w / 2, spring = h - w * 0.866, at = (u, v, d) => [x + nz * u + nx * d, y + v, z - nx * u + nz * d], pt = (q, d) => at(q[0], q[1], d);

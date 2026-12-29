@@ -8,7 +8,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { edges, rect } from './facade.js';
 import { buttress } from './masonry.js';
-import { CHAPEL, FLOOR, slope } from '../../landmarks/klippan-rock.js';
+import { CHAPEL, CUT, FLOOR, REACH, slope } from '../../landmarks/klippan-rock.js';
 
 const RED = paint('#7e5a4c', 'brick'), PALE = paint('#9d917a', 'brick'), DRESS = paint('#a9997a', 0), CAPS = paint('#c9c5b8', 'step');
 const SLATE = paint('#686763', 'slate'), COPPER = paint('#7fa996', 'copper'), RUST = paint('#97714a', 0), TRACERY = paint('#8a4f3e', 0), DOOR = paint('#6b332b', 'wood');
@@ -162,16 +162,16 @@ function railing(p, line, h = 0.95) {
 function chapel(p, f, drop, ground) {
   // The rock: a walled top, and on the south a slope of bare rock and turf with the stair in it. The ground itself, lawn, gravel and rock,
   // is laid by landmarks-klippan-rock.js.
-  const [north, east, south, west] = edges(TOP); f.walls(TOP, -drop - 0.5, F, WALL);
+  const [north, east, south, west] = edges(TOP); f.walls([...TOP.slice(0, 3), [STAIR + HALF, 13], [STAIR + HALF, CUT], [STAIR - HALF, CUT], [STAIR - HALF, 13], TOP[3]], -drop - 0.5, F, WALL);
   for (const [e, t0, t1, seed] of [[north, 3, 13, 1], [north, 17, 29, 2], [west, 0.5, 9, 3], [west, 11.5, 19, 4], [east, 4, 15, 5]]) ivy(f, e, t0, t1, ground, F + 0.1, seed);
   for (const e of [north, east, west]) { f.block((e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2, ...e.n, e.len + 0.3, F - 0.1, F + 0.12, 0.15, PARAPET); f.back((e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2, ...e.n, e.len, F, F + 0.12, PARAPET); }
   for (const [a, b] of [[-16.4, STAIR - HALF], [STAIR + HALF, 15.8]]) { const m = (a + b) / 2; f.block(m, 12.7, 0, 1, b - a, F - 0.4, F + 0.36, 0.4, PARAPET); f.back(m, 12.7, 0, 1, b - a, F, F + 0.36, PARAPET); railing(p, [[a + 0.1, F + 0.36, 12.9], [b - 0.1, F + 0.36, 12.9]], 0.8); }
   railing(p, [[-16.3, F + 0.12, 12.8], [-16.3, F + 0.12, -7.3], [15.7, F + 0.12, -7.3], [15.7, F + 0.12, 12.8]]);
   const height = (a, c) => slope(a, c, ground(a, c));
-  for (const [a, s] of [[STAIR - HALF - 0.06, 1], [STAIR + HALF + 0.06, -1]]) for (let c = 13; c < 19.4; c += 0.6) { // the cheeks of the stair, up to the turf
+  for (const [a, s] of [[STAIR - HALF - 0.06, 1], [STAIR + HALF + 0.06, -1]]) for (let c = 13; c < 12.8 + REACH; c += 0.6) { // the cheeks of the stair, up to the turf
     const d = c + 0.6; f.quad(PARAPET, [a, ground(a, c) - 0.5, c], [a, ground(a, d) - 0.5, d], [a, height(a, d) + 0.02, d], [a, height(a, c) + 0.02, c], [s, 0, 0]);
   }
-  p.steps(STAIR, 13, 0, 1, 2 * HALF, F, 0.4); p.bare([-18.8, 9.8], [18, 9.8], [18, 13], [-18.8, 13]); p.bare([-18.8, 13], [4.6, 13], [4.6, 18.7], [-16, 18.7]); p.bare([4.6, 13], [18, 13], [15.5, 16], [4.6, 16.4]);
+  p.steps(STAIR, CUT, 0, 1, 2 * HALF, F, 0.31); p.bare([-18.8, 9.8], [18, 9.8], [18, 13], [-18.8, 13]); p.bare([-18.8, 13], [4.6, 13], [4.6, 20.2], [-16, 20.2]); p.bare([4.6, 13], [18, 13], [15.5, 16], [4.6, 16.4]);
 
   // The chapel.
   const [x0, x1, m, h] = NAVE, [c0, c1, cm, ch] = CHOIR, [z0, z1, pm, ph] = PORCH, N = m - h, S = m + h;
@@ -199,10 +199,10 @@ function chapel(p, f, drop, ground) {
   // Round the forecourt.
   lamp(p, f, STAIR + 1.75, F, 12.1); lamp(p, f, STAIR - 1.75, F, 12.1); const l1 = height(STAIR - 1.9, 16.6), l2 = height(STAIR + 2.1, 18.6); lamp(p, f, STAIR - 1.9, l1, 16.6); lamp(p, f, STAIR + 2.1, l2, 18.6);
   belltower(p, f, -6.4, 16.2, height(-6.4, 16.2) + 0.1);
-  const L = rect(8.6, 11.2, 13.05, 15.7), foot = ground(9.9, 15.7), lift = F + 2.9; // the lift shaft, its door at the foot of the rock
+  const L = rect(8.6, 11.2, 13.05, 15.7), foot = height(9.9, 16.2), lift = F + 2.9; // the lift shaft, its door at the foot of the rock
   f.walls(L, foot - 0.8, lift, SHAFT); f.band(L, lift, lift + 0.14, 0.06, ZINC); f.quad(ZINC, ...L.map(([a, b]) => [a, lift + 0.13, b]), [0, 1, 0]);
   f.block(9.9, 15.7, 0, 1, 1.5, foot - 0.4, foot + 2.35, 0.06, IRON); f.block(9.9, 15.7, 0, 1, 1.1, foot, foot + 2.15, 0.1, DOORS); f.block(9.9, 13.05, 0, -1, 1.1, F, F + 2.15, 0.08, IRON);
 }
 
 export default [{ name: 'Sankta Birgittas kapell', at: [-3398, 1788], ...CHAPEL,
-  solids: [TOP, [[-16.4, 10], [STAIR - HALF, 13], [STAIR - HALF, 18.6], [-15, 18.6], [-18.2, 13], [-18.2, 11.2]], [[STAIR + HALF, 13], [15.8, 10], [17.6, 11.2], [17.6, 13], [15.5, 15.9], [5.5, 15.9], [3.4, 18.6], [STAIR + HALF, 18.6]]], build: chapel }];
+  solids: [TOP, [[-16.4, 10], [STAIR - HALF, 13], [STAIR - HALF, 20], [-15, 20], [-18.2, 13], [-18.2, 11.2]], [[STAIR + HALF, 13], [15.8, 10], [17.6, 11.2], [17.6, 13], [15.5, 15.9], [5.5, 15.9], [3.4, 20], [STAIR + HALF, 20]]], build: chapel }];

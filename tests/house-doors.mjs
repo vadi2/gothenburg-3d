@@ -6,19 +6,18 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createKit, modelSite } from '../src/core/landmark-kit.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
-import { facade, LIT, ROOM } from '../src/features/landmarks/facade.js';
+import { facade, isDoor, LIT, ROOM } from '../src/features/landmarks/facade.js';
 
-const HANG = 0.35, BURIED = 0.25; // m: a high step, or a site cabin on its timbers; and the threshold that a slope hides
-// What is meant to be so, or waits for whoever owns the house: file, a point of the city (x, z) within 1.5 m of the door, why. No point: every door of that file.
+const HANG = 0.35, BURIED = 0.25, UPSTAIRS = 2.2; // m: a high step, or a site cabin on its timbers; the threshold that a slope hides; higher than this it is a balcony's or a loft's
+// What waits for whoever owns the house, or can't be better on its slope: file, a point of the city (x, z) within 1.5 m of the door or null for every door of that file, how far off it is at most (m), why.
 const KNOWN = [
-  ['barken.js', [-1095, 981], 'cabin on a cabin, building site'], ['villa-ideborg.js', [-879, 1245], 'opens onto the terrace of the house beside it'],
-  ['garden-entrance.js', [534, 72], 'hatch of the stable'],
-  ['gamla-matte.js', [926, 2413], 'the street before the porch lies far lower; its stair is not built'], ['sjomanshuset.js', [-1733, 903], 'slope'],
+  ['garden-entrance.js', [534, 72], 1, 'hatch of the stable'],
+  ['sjomanshuset.js', [-1733, 903], 0.45, 'slope'],
   // Team B's
-  ['childrens-hospital.js', [-706, 2252], 'slope'], ['microtechnology.js', [520, 1778], 'slope'],
-  ['botanical-pavilion.js', [-665, 2931], 'no steps yet'], ['botanical-pavilion.js', [-645, 2932], 'no steps yet'], ['botanical-pavilion.js', [-644, 2927], 'no steps yet'], ['botanical-pavilion.js', [-655, 2937], 'no steps yet'],
-  ['sahlgrenska-life.js', [-518, 2664], 'cabin on a building site'], ['alvsborgs-kyrka.js', [-4905, 3509], 'slope'], ['buraskyrkan.js', [1326, 2887], 'slope'],
-  ['johannebergskyrkan.js', [796, 1808], 'no steps yet'], ['fridkulla-terrace.js', null, 'fifteen doors along a street that climbs'],
+  ['alvsborgs-kyrka.js', [-4905, 3509], 0.55, 'slope'], ['buraskyrkan.js', [1326, 2887], 0.3, 'slope'],
+  ['botanical-pavilion.js', null, 0.55, 'four doors without steps'], ['johannebergskyrkan.js', [796, 1808], 1.55, 'no steps yet'],
+  ['childrens-hospital.js', [-706, 2252], 0.7, 'slope'], ['microtechnology.js', [520, 1778], 0.45, 'slope'], ['landala.js', [65, 1457], 0.7, 'slope'],
+  ['fridkulla-terrace.js', null, 0.9, 'thirteen doors along a street that climbs'], ['sahlgrenska-life.js', [-518, 2664], 0.3, 'cabin on a building site'],
 ];
 
 const DATA = new URL('../public/data/', import.meta.url), HOUSES = new URL('../src/features/landmarks/', import.meta.url);
@@ -51,7 +50,7 @@ for (const file of readdirSync(HOUSES).filter((f) => f.endsWith('.js')).sort()) 
     const world = (a, c) => [x + a * cos + c * sin, z - a * sin + c * cos], level = terrain.heightAt(...world(...(b.door ?? [0, 0]))), ground = (a, c) => terrain.heightAt(...world(a, c)) - level;
     const ring = [[-30, -30], [30, -30], [30, 30], [-30, 30]].flatMap(([a, c]) => world(a, c)), found = [];
     /** The house's own facade, that also notes its doors: a filled opening near the ground, of planks or panels. */
-    const noting = (f) => { const draw = f.window; f.gates = []; f.bays = []; f.window = (...a) => { const o = a[7]; if (o?.glass && a[4] < 4 && (o.door || o.planks || o.panes || o.bar === o.glass)) found.push(a); return draw.apply(f, a); }; return f; };
+    const noting = (f) => { const draw = f.window; f.gates = []; f.bays = []; f.window = (...a) => { const o = a[7]; if (o && isDoor(o)) found.push(a); return draw.apply(f, a); }; return f; };
     let pos;
     try {
       const site = modelSite(kit, terrain.heightAt, x, z, rot, ring, (p, drop) => {
@@ -65,8 +64,8 @@ for (const file of readdirSync(HOUSES).filter((f) => f.endsWith('.js')).sort()) 
       doors++;
       const before = (u, d) => [dx + nz * u + nx * d, dz - nx * u + nz * d], g = [-w / 2, 0, w / 2].map((u) => ground(...before(u, 0.4)));
       const buried = Math.max(...g) - y, hang = y - Math.max(g[1], modelTop(pos, ...before(0, 0.35), y + 0.4));
-      if (buried <= BURIED && hang <= HANG) continue;
-      const at = world(dx, dz), i = KNOWN.findIndex(([f, p]) => f === file && (!p || Math.hypot(p[0] - at[0], p[1] - at[1]) < 1.5));
+      if ((buried <= BURIED && hang <= HANG) || y - Math.max(...g) > UPSTAIRS) continue;
+      const at = world(dx, dz), i = KNOWN.findIndex(([f, p, most]) => f === file && Math.max(buried, hang) <= most && (!p || Math.hypot(p[0] - at[0], p[1] - at[1]) < 1.5));
       if (i >= 0) used.add(i); else wrong.push(`${b.name} (${file}) at ${at.map(Math.round).join(', ')}: ${buried > BURIED ? `${buried.toFixed(2)} m under the ground` : `${hang.toFixed(2)} m over the ground, no step`}`);
     }
   }
@@ -76,5 +75,6 @@ let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
 check('every house can be built without a browser', houses > 500 && !broken.length, broken.join('; ') || `${houses} houses`);
 check('no door hangs in the air or is buried: `threshold` in facade.js says where one has to begin', doors > 500 && !wrong.length, wrong.join('; ') || `${doors} doors, ${used.size} known`);
-KNOWN.forEach(([file, at, why], i) => { if (!used.has(i)) console.log(`     no longer needed in KNOWN: ${file} ${at ?? ''} (${why})`); });
+const over = KNOWN.filter((_, i) => !used.has(i));
+check('KNOWN names no door that is right by now: delete its line', !over.length, over.map(([file, at]) => `${file} ${at ?? ''}`).join('; ') || `${KNOWN.length} lines`);
 process.exit(failed ? 1 : 0);

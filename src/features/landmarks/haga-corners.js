@@ -199,7 +199,7 @@ function eaves(p, f, drop) {
       if (!door) F.block(t, w + 0.3, y - 0.14, y, 0.09, LIGHT);
       if (k) for (let u = -w / 2; u <= w / 2 + 0.01; u += w / (w > 1.6 ? 6 : 4)) f.block(...at(e, t + u), ...e.n, 0.1, y + 2.36, y + 2.5, 0.025, BAND); // dotted course over the window
     }));
-    if (gate) { const y = threshold(p, ...at(e, gate[0]), ...e.n, 1.7); F.keep(gate[0] - 1.2, gate[0] + 1.2, 0, gate[1] ? 5 : 3); F.window(gate[0], y, 1.7, gate[1] ? 3.2 - y : 2.1, { ...o, frame: LIGHT, fw: gate[1] ? 0.4 : 0.1, out: 0.1, arch: !!gate[1], glass: DOOR, bar: DOOR, bars: [1, 3], door: true }); }
+    if (gate) { const y = threshold(p, ...at(e, gate[0]), ...e.n, 1.7); F.keep(gate[0] - 1.2, gate[0] + 1.2, 0, gate[1] ? 3.7 : 3); F.window(gate[0], y, 1.7, gate[1] ? 3.2 - y : 2.1, { ...o, frame: LIGHT, fw: gate[1] ? 0.4 : 0.1, out: 0.1, arch: !!gate[1], glass: DOOR, bar: DOOR, bars: [1, 3], door: true }); }
     for (const [t, w] of shops) F.window(t, 0.45, w, 1.7, { ...o, frame: SASH, fw: 0.08, bars: [w > 2 ? 1 : 0, 0], lit: 0.9 });
     F.lines([2.85, 3.3, 3.75, 4.2, 4.65], 0.17, BAND); for (const y of SILL.slice(1)) F.lines([y + 0.02, y + 1.72], 0.16, BAND); F.lines([1, 1.6], 0.03, BAND);
     F.brackets(18.35, 18.95, 0.85, 0.16, 0.75, EAVES); F.block(L / 2, L, 18.2, 18.32, 0.08, BAND);

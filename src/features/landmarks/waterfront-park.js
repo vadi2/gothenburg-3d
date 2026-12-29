@@ -1,6 +1,6 @@
 // Kristus Konungens katolska kyrka. The plan follows the map's outline, slightly simplified; everything else is an interpretation.
 import { C, paint } from '../../core/landmark-kit.js';
-import { edges, rect } from './facade.js';
+import { edges, rect, threshold } from './facade.js';
 import { buttress, corbels, feet, gableCorbels, lantern, niches } from './masonry.js';
 
 const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step');
@@ -47,5 +47,5 @@ function catholic(p, f, drop) {
   dress(neck, 8); f.quad(VERDIGRIS, ...neck.map(([a, b]) => [a, 8, b]), [0, 1, 0]);
   dress(house, 11.4); for (const e of edges(house)) { corbels(f, e, 11.05, CLINKER_DARK, { pitch: 0.75, h: 0.3, d: 0.18 }); } f.band(house, 4.25, 4.41, 0.05, CLINKER_DARK); f.hip(9.4, 20, -11, 11.1, 11.4, 14.2, VERDIGRIS, { over: 0.4, end: 4.5 });
   edges(house).forEach((e, i) => { if (i === 1) return; const n = i === 3 ? 6 : 3; for (const y of [1.6, 4.9, 8.2]) f.row(e, n, y, 1.2, 1.7, { ...w, lit: 0.5, skip: (k) => (i === 3 && (k === 2 || k === 3)) || (i === 0 && k === 1 && y < 2) }); });
-  { const [x, z] = at(edges(house)[0], 5.3); f.window(x, z, 0, -1, -0.5, 1.4, 2.6, { proud: 0.15, glass: OAK, frame: CLINKER_TRIM, fw: 0.2, out: 0.12, bars: [1, 1], bar: OAK_BAR, hood: 0.6 }); }
+  { const [x, z] = at(edges(house)[0], 5.3); const sill = threshold(p, x, z, 0, -1, 1.4); f.window(x, z, 0, -1, sill, 1.4, 2.1 - sill, { proud: 0.15, glass: OAK, frame: CLINKER_TRIM, fw: 0.2, out: 0.12, bars: [1, 1], bar: OAK_BAR, hood: 0.6 }); }
 }

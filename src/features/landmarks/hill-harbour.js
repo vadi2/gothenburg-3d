@@ -2,7 +2,7 @@
 // Plans follow the map outlines; the pale walls and the brown-red roof of the warehouse come from the map data.
 // Everything else (heights, roofs, windows, doors, ornament) is an interpretation.
 import { C, paint } from '../../core/landmark-kit.js';
-import { edges, rect } from './facade.js';
+import { edges, rect, threshold } from './facade.js';
 
 const metal = (hex) => paint(hex, 'copper'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre'), wood = (hex) => paint(hex, 'wood');
 const STORE = plaster('#e2cfa6'), STORE_RIB = plaster('#ead9b6'), STORE_LOW = stone('#a99f8c'), STORE_ROOF = paint('#8c6a5c', 'tile'), HATCH = wood('#3f5a4a'), HATCH_BAR = wood('#567262');
@@ -23,10 +23,12 @@ function warehouse(p, f, drop) {
   f.band(R, -drop, 0.5, 0.2, C.granite); f.walls(R, 0.5, LOW - 0.25, STORE_LOW); f.band(R, LOW - 0.25, LOW, 0.2, STORE_RIB); f.walls(R, LOW, EAVE, STORE); f.band(R, EAVE - 0.35, EAVE, 0.4, STORE_RIB);
   f.hip(-34, 34, -10.6, 10.6, EAVE, 20, STORE_ROOF, { over: 0.5, end: 0, wall: STORE });
   const [back, right, front, left] = edges(R);
+  /** A door from the ground up to `head`. */
+  const door = (e, t, wide, head, o) => { const q = at(e, t), sill = threshold(p, ...q, ...e.n, wide); f.window(...q, ...e.n, sill, wide, head - sill, { ...hatch, planks: false, frame: STORE_RIB, proud: 0.21, glass: OAK, bar: OAK_BAR, ...o }); };
   for (const e of [back, front]) {
     const step = e.len / N;
     f.row(e, N, 1.3, 1.9, 1.8, { ...w, bars: [3, 1], skip: (i) => hoist(i) || i === 5 || i === 11 });
-    f.row(e, N, 0.15, 1.9, 2.9, { ...hatch, planks: false, frame: STORE_RIB, fw: 0.22, proud: 0.21, skip: (i) => i !== 5 && i !== 11, glass: OAK, bar: OAK_BAR, hood: 0.8 });
+    for (const i of [5, 11]) door(e, (i + 0.5) * step, 1.9, 3.05, { fw: 0.22, hood: 0.8 });
     f.row(e, N, 0.9, 2.3, 2.6, { ...hatch, bars: [3, 1], skip: (i) => !hoist(i) });
     for (let s = 0; s < 3; s++) { f.row(e, N, LOW + 0.85 + s * H, 1.7, 1.6, { ...w, skip: hoist }); f.row(e, N, LOW + 0.3 + s * H, 1.9, 2.3, { ...hatch, skip: (i) => !hoist(i) }); }
     for (let i = 0; i <= N; i++) { const t = Math.min(Math.max(i * step, 0.4), e.len - 0.4); f.block(...at(e, t), e.n[0], e.n[1], 0.75, 0.5, EAVE - 0.35, 0.22, STORE_RIB); }
@@ -41,7 +43,7 @@ function warehouse(p, f, drop) {
     for (const t of [0.95, e.len / 3, (e.len * 2) / 3, e.len - 0.95]) pipe(p, e, t, 0.2, EAVE - 0.35);
   }
   for (const e of [right, left]) {
-    f.row(e, 5, 1.3, 1.9, 1.8, { ...w, bars: [3, 1], skip: (i) => i === 2 }); f.row(e, 5, 0.15, 2, 3, { ...hatch, planks: false, glass: OAK, bar: OAK_BAR, proud: 0.21, fw: 0.24, frame: STORE_RIB, skip: (i) => i !== 2 });
+    f.row(e, 5, 1.3, 1.9, 1.8, { ...w, bars: [3, 1], skip: (i) => i === 2 }); door(e, e.len / 2, 2, 3.15, { fw: 0.24 });
     for (let s = 0; s < 3; s++) f.row(e, 5, LOW + 0.85 + s * H, 1.7, 1.6, w);
     for (let i = 0; i <= 5; i++) f.block(...at(e, Math.min(Math.max((i * e.len) / 5, 0.4), e.len - 0.4)), e.n[0], e.n[1], 0.75, 0.5, EAVE - 0.35, 0.22, STORE_RIB);
     f.row(span(e, 5, e.len - 5), 3, EAVE + 0.7, 1.4, 1.5, w); f.row(span(e, 8.6, e.len - 8.6), 1, EAVE + 3.4, 1.3, 1.3, { ...w, arch: true, sill: 0 });

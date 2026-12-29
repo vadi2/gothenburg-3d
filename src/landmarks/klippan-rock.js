@@ -4,6 +4,7 @@ import { hash01 } from '../core/geo.js';
 
 export const CHAPEL = { origin: [-3400.6, 1786.6], heading: 7.05, door: [-1.1, 20.5] };
 export const FLOOR = 5, TOP = [-16.4, 15.8, -7.4, 13]; // height of the walled top, 0.2 m over the rock as the survey has it; its x from, to and z from, to
+export const CUT = 11.2; // z of the stair's first step: the upper ones are cut into the top
 
 const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (t) => t * t * (3 - 2 * t), between = (a, b, v) => ease(clamp((v - a) / (b - a)));
 /** Smooth noise, -1 to 1. */
@@ -11,7 +12,9 @@ export function noise(x, z) {
   const i = Math.floor(x), k = Math.floor(z), u = ease(x - i), v = ease(z - k), h = (a, b) => hash01((i + a) * 157 + (k + b) * 113 + 7.3);
   return 2 * ((h(0, 0) * (1 - u) + h(1, 0) * u) * (1 - v) + (h(0, 1) * (1 - u) + h(1, 1) * u) * v) - 1;
 }
-const run = (a) => (a < 3.4 ? 6.4 : a > 6 ? 3.4 : 6.4 - ((a - 3.4) * 3) / 2.6); // how far the slope reaches south of the wall
+/** How far the slope reaches south of the wall, beside the stair. */
+export const REACH = 8;
+const run = (a) => (a < 3.4 ? REACH : a > 6 ? 3.4 : REACH - ((a - 3.4) * (REACH - 3.4)) / 2.6); // less towards the east
 const wave = (a, c) => Math.sin(a * 0.9 + 1.3 * Math.sin(c * 0.55)) * Math.sin(c * 0.95 - a * 0.35 + 0.8);
 
 /** How bare the rock is: above 0 it shows, below 0 grass grows on it. */
