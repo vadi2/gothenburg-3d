@@ -43,25 +43,29 @@ function post({ t, at, ux, uy, nx, ny, paint }, u, out, r, y0, y1, hex) {
 
 export const FRISKVADER = {
   /** A wall in `wall` with level rows of windows, see row(); `rows`: how high the middle of each is, or with `under` how far below the eaves, or [that, height of the windows]; `foot`: [colour, up to this height]; `joints`: colour of the joints between panels of
-   * `every` metres; `pipes`: metres between the downpipes; `skip`: stretches [from, to] without windows. */
-  bands(pens, { wall, rows, under, h = 1.35, a = 0.3, b = 0.3, foot, joints, every = 5.5, pipes, skip = [], ...look }, { L, eaves, foot: low, ground, seed }) {
+   * `every` metres; `pipes`: metres between the downpipes; `skip`: stretches [from, to, row] without windows, in all rows if none is named;
+   * `doors`: where a door stands on the ground, without windows over it on that floor. */
+  bands(pens, { wall, rows, under, h = 1.35, a = 0.3, b = 0.3, foot, joints, every = 5.5, pipes, skip = [], doors = [], ...look }, { L, eaves, foot: low, ground, seed }) {
     const { paint, plaster, flat, box } = pens, soil = (u) => ground(Math.min(1, Math.max(0, u / L)));
     plaster(wall); flat(0, L, low, eaves, 0.02);
     if (foot) { plaster(foot[0]); flat(0, L, low, foot[1], 0.03); }
     const mids = rows.map((r) => [].concat(r)).map(([y, own = h]) => [under ? eaves - y : y, own]);
     if (joints) { paint(joints); const n = Math.round(L / every); for (let i = 1; i < n; i++) flat((i * L) / n - 0.02, (i * L) / n + 0.02, Math.max(low, foot?.[1] ?? low), eaves, 0.03); }
-    for (const [y, own] of mids) row(pens, { ...look, a, b: L - b, y, h: own }, seed, (u, v, y0) => Math.max(soil(u), soil(v)) < y0 - 0.12 && !skip.some(([p, q]) => u > p - 0.6 && v < q + 0.6));
+    mids.forEach(([y, own], i) => row(pens, { ...look, a, b: L - b, y, h: own }, seed, (u, v, y0) => Math.max(soil(u), soil(v)) < y0 - 0.12
+      && !skip.some(([p, q, only = i]) => only === i && u > p - 0.6 && v < q + 0.6) && !doors.some((m) => u < m + 0.75 && v > m - 0.75 && y0 < soil(m) + 2.3)));
+    for (const m of doors) { const g = soil(m); paint(WHITE); flat(m - 0.62, m + 0.62, g, g + 2.22, 0.07); paint('#84524d'); flat(m - 0.52, m + 0.52, g + 0.04, g + 2.12, 0.08); pens.pane(m - 0.3, m + 0.3, g + 1.1, g + 1.95, 0.09); }
     if (pipes) { paint('#d5d6d1'); for (let u = 0.25; u < L; u += pipes) box(u - 0.06, u + 0.06, Math.max(low, soil(u)), eaves, 0.16); }
   },
-  /** Flat bays `w` metres wide round each place in `at`, from `y0` up to the eaves, `out` metres before the wall, with windows round the corner too; to the left of each a stack of balconies `bw` metres wide with closed fronts in `rail`. */
-  staircases(pens, { at, w = 5.2, out = 1, bw = 2.5, y0, rows, h = 1.35, wall, rail = WHITE, ...look }, on) {
+  /** Flat bays `w` metres wide round each place in `at`, from `y0` up to the eaves, `out` metres before the wall, with windows round the corner too; to the left of each a stack of balconies `bw` metres wide with closed fronts in `rail`.
+   * `door`: the bay goes down to the ground, with the way in under a small roof. */
+  staircases(pens, { at, w = 5.2, out = 1, bw = 2.5, y0, rows, h = 1.35, wall, rail = WHITE, door, ...look }, on) {
     const { t, paint, plaster, flat, pane, box } = pens, bar = closed(pens), ys = rows.map((y) => (y < 0 ? on.eaves + y : y));
     for (const m of at) {
-      const a = m - w / 2, b = m + w / 2;
-      plaster(wall); box(a, b, y0, on.eaves + 0.05, out);
+      const a = m - w / 2, b = m + w / 2, g = door ? on.ground(m / on.L) : -Infinity;
+      plaster(wall); box(a, b, door ? Math.min(on.ground(a / on.L), on.ground(b / on.L)) - 0.3 : y0, on.eaves + 0.05, out);
       const sides = [side(t, on, a, out, 0), side(t, on, b, out, 1)];
       for (const y of ys) {
-        row(pens, { ...look, a: a + 0.05, b: b - 0.05, y, h, group: [2, 0.72, 0.3], out: out + 0.01 }, on.seed + m, () => true);
+        if (y - h / 2 > g + 2.75) row(pens, { ...look, a: a + 0.05, b: b - 0.05, y, h, group: [2, 0.72, 0.3], out: out + 0.01 }, on.seed + m, () => true);
         paint(look.fill); sides[1].flat(0, out, y - h / 2 - 0.06, y + h / 2 + 0.06, 0.02);
         sides[1].pane(0.12, out - 0.12, y - h / 2, y + h / 2, 0.035);
         const floor = y - h / 2 - 0.92; // of the balcony, with its door
@@ -70,6 +74,9 @@ export const FRISKVADER = {
         paint(rail); bar(a - bw, a, floor - 0.1, floor + 0.98, out + 0.14, out + 0.08); bar(a - bw, a - bw + 0.06, floor - 0.1, floor + 0.98, out + 0.08, 0.1);
         paint('#6d706e'); bar(a - bw, a, floor + 1.06, floor + 1.1, out + 0.13, out + 0.09);
       }
+      if (!door) continue;
+      paint(WHITE); flat(m - 1.3, m + 1.3, g, g + 2.4, out + 0.02); box(m - 1.6, m + 1.6, g + 2.48, g + 2.62, out + 1.1, out);
+      for (const s of [-1.2, 0.05]) pane(m + s, m + s + 1.15, g + 0.12, g + 2.3, out + 0.035);
     }
   },
   /** Shops under a canopy on thin white posts, where the ground lies no lower than `least` metres under the floor: dark frames on a white foot, here and there a shutter; at each place in `at` a glazed entrance under a roof of glass. Where it is lower: concrete, and the
@@ -160,11 +167,15 @@ export const FRISKVADER = {
         const u = U(i), v = U(i + 1), y = Y(i), z = Y(i + 1), d = Math.hypot(v - u, z - y), s = (z - y) / d, c = (v - u) / d;
         paint(copper); t.setNormal(-s * pens.ux, c, s * pens.uy); put(u, y, o); put(v, z, o); put(v, z + 0.18, 0); put(u, y + 0.18, 0); t.quad(); // the sheet
         t.setNormal(nx, 0, -ny); put(u, y - 0.2, o); put(v, z - 0.2, o); put(v, z, o); put(u, y, o); t.quad(); // its edge
-        paint('#55685f'); put(u + 0.0, y, o + 0.012); put(u + 0.045, y, o + 0.012); put(u + 0.045, y - 0.2, o + 0.012); put(u, y - 0.2, o + 0.012); t.quad();
+        paint('#55685f'); put(u, y - 0.2, o + 0.012); put(u + 0.045, y - 0.2, o + 0.012); put(u + 0.045, y, o + 0.012); put(u, y, o + 0.012); t.quad();
         paint('#b9ad8c'); t.setNormal(s * pens.ux, -c, -s * pens.uy); put(v, z - 0.2, o); put(u, y - 0.2, o); put(u, y - 0.2, 0); put(v, z - 0.2, 0); t.quad(); // from below
         if (v <= body + 0.5) { plaster(wall); pens.quad([[Math.max(a, u), h], [Math.min(body, v), h], [Math.min(body, v), z - 0.2], [Math.max(a, u), y - 0.2]], out); }
       }
     }
+  },
+  /** What is seen from below of a part that hangs in the air, `deep` metres in from this wall: the walls of extrude.js have no floor under them. */
+  underside({ t, at, paint }, { hex, deep }, { L }) {
+    paint(hex); t.setNormal(0, -1, 0); at(L, 0.01, 0); at(0, 0.01, 0); at(0, 0.01, -deep); at(L, 0.01, -deep); t.quad();
   },
   /** Round pillars in `hex` before the wall, `out` metres from it, one every `step` metres up to `top`. */
   pillars(pens, { hex, out, r = 0.17, step, top }, { L, ground }) {
@@ -173,21 +184,21 @@ export const FRISKVADER = {
   /** The gable of a sports hall under a round roof that rises `rise` metres: a white ground floor with red doors behind posts, and before it, from `y0` up into the arch, a painting of our own: a wood with a sun, leaves and two at play. */
   mural(pens, { y0, rise, out = 0.4, doors, turn = 0 }, { L, eaves, ground, foot: low }) {
     const { paint, plaster, flat, box, quad } = pens, hw = L / 2, s = rise / hw, top = (u) => { const d = Math.min(u, L - u); return eaves + Math.min(2.2 * s * d, 0.35 * rise + 0.9 * s * d, 0.75 * rise + 0.25 * s * d) - 0.05; };
-    const g = Math.min(ground(0.1), ground(0.9)), lift = paint;
+    const g = Math.min(ground(0.1), ground(0.9));
     plaster('#e2e2dc'); flat(0, L, low, y0, 0.03);
     for (const u of doors) { paint('#a5302c'); flat(u - 0.5, u + 0.5, g, g + 2.05, 0.05); }
     paint('#c9cac5'); for (let u = 0.3; u < L; u += 2.1) box(u - 0.06, u + 0.06, g - 0.3, y0, 0.16, 0.05);
     paint('#d9dad4'); box(0, L, y0 - 0.12, y0 + 0.02, out);
     const knees = [0, 0.27, 0.62, 1, 1.38, 1.73, 2].map((k) => k * hw), GREENS = ['#4c7f3d', '#38663c', '#7ea33f'];
     paint('#567f3c'); box(0, L, y0, eaves, out); for (let i = 0; i < 6; i++) quad([[knees[i], eaves], [knees[i + 1], eaves], [knees[i + 1], top(knees[i + 1])], [knees[i], top(knees[i])]], out);
-    const disc = (m, y, r, hex, o, k = 1) => { lift(hex); const P = (i) => [m + Math.cos((i * Math.PI) / 6) * r, y + Math.sin((i * Math.PI) / 6) * r * k]; for (let i = 0; i < 3; i++) for (const e of [0, 6]) quad(e ? [P(i), P(i + 1), P(-i - 1), P(-i)] : [P(6 - i - 1), P(6 - i), P(6 + i), P(7 + i)], o); };
-    const stroke = (p, w, hex, o) => { lift(hex); for (let i = 1; i < p.length; i++) { const [a, b] = p[i - 1], [c, d] = p[i], l = Math.hypot(c - a, d - b), x = (-(d - b) / l) * w, y = ((c - a) / l) * w; quad([[a - x, b - y], [c - x, d - y], [c + x, d + y], [a + x, b + y]], o); } };
+    const disc = (m, y, r, hex, o, k = 1) => { paint(hex); const P = (i) => [m + Math.cos((i * Math.PI) / 6) * r, y + Math.sin((i * Math.PI) / 6) * r * k]; for (let i = 0; i < 3; i++) for (const e of [0, 6]) quad(e ? [P(i), P(i + 1), P(-i - 1), P(-i)] : [P(6 - i - 1), P(6 - i), P(6 + i), P(7 + i)], o); };
+    const stroke = (p, w, hex, o) => { paint(hex); for (let i = 1; i < p.length; i++) { const [a, b] = p[i - 1], [c, d] = p[i], l = Math.hypot(c - a, d - b), x = (-(d - b) / l) * w, y = ((c - a) / l) * w; quad([[a - x, b - y], [c - x, d - y], [c + x, d + y], [a + x, b + y]], o); } };
     const H = eaves - y0, X = (k) => (turn ? 1 - k : k) * L, Y = (k) => y0 + k * H, tall = (k, f) => y0 + f * (top(X(k)) - y0), o = out;
-    for (let i = 0; i < 9; i++) { const k = (i + 0.5) / 9, w = L / 13; lift(['#263f34', '#345a3a', '#2f4c46'][i % 3]); quad([[X(k) - w, Y(0.02)], [X(k) + w, Y(0.02)], [X(k) + w * 0.5, tall(k, 0.62 + 0.3 * luck(3 + turn, i))], [X(k) - w * 0.4, tall(k, 0.6 + 0.3 * luck(5 + turn, i))]], o + 0.01); }
+    for (let i = 0; i < 9; i++) { const k = (i + 0.5) / 9, w = L / 13; paint(['#263f34', '#345a3a', '#2f4c46'][i % 3]); quad([[X(k) - w, Y(0.02)], [X(k) + w, Y(0.02)], [X(k) + w * 0.5, tall(k, 0.62 + 0.3 * luck(3 + turn, i))], [X(k) - w * 0.4, tall(k, 0.6 + 0.3 * luck(5 + turn, i))]], o + 0.01); }
     disc(X(0.76), Y(0.72), H * 0.23, '#e0892f', o + 0.02); disc(X(0.76), Y(0.72), H * 0.15, '#efb64a', o + 0.028);
     for (let i = 0; i < 34; i++) { // leaves
       const u = X(0.06 + 0.88 * luck(11 + turn, i)), y = tall(0.06 + 0.88 * luck(11 + turn, i), 0.08 + 0.8 * luck(17 + turn, i)), a = luck(23, i) * 6.28, r = 0.35 + 0.5 * luck(29, i), c = Math.cos(a) * r, e = Math.sin(a) * r;
-      lift([...GREENS, '#c96a2b', '#d9c04a', '#8c3b2c'][i % 6]); const q = [[u - c, y - e], [u + e * 0.4, y - c * 0.4], [u + c, y + e], [u - e * 0.4, y + c * 0.4]];
+      paint([...GREENS, '#c96a2b', '#d9c04a', '#8c3b2c'][i % 6]); const q = [[u - c, y - e], [u + e * 0.4, y - c * 0.4], [u + c, y + e], [u - e * 0.4, y + c * 0.4]];
       if (q.every(([p, v]) => p > 0.1 && p < L - 0.1 && v > y0 + 0.05 && v < top(p))) quad(q, o + 0.034 + i * 0.0004);
     }
     for (const [k, y, m] of [[0.27, 0.5, 1], [0.55, 0.38, -1]]) { // two at play: head, shirt, arms and legs
@@ -195,7 +206,7 @@ export const FRISKVADER = {
       disc(u + 0.08 * m, v + H * 0.27, r * 0.85, line, z);
       stroke([[u - 0.1, hip], [u - 0.42 * m, v - H * 0.24], [u - 0.75 * m, v - H * 0.38]], 0.13, line, z); stroke([[u + 0.1, hip], [u + 0.5 * m, v - H * 0.2], [u + 0.42 * m, v - H * 0.4]], 0.13, line, z);
       stroke([[u - 0.95 * m, v + H * 0.02], [u - 0.5 * m, v - H * 0.02], [u, v + H * 0.12], [u + 0.55 * m, v + H * 0.13], [u + 0.95 * m, v + H * 0.3]], 0.09, line, z);
-      lift(m > 0 ? '#d98a4a' : '#6f9fc0'); quad([[u - 0.27, hip - 0.12], [u + 0.27, hip - 0.12], [u + 0.36, v + H * 0.16], [u - 0.36, v + H * 0.16]], z + 0.006);
+      paint(m > 0 ? '#d98a4a' : '#6f9fc0'); quad([[u - 0.27, hip - 0.12], [u + 0.27, hip - 0.12], [u + 0.36, v + H * 0.16], [u - 0.36, v + H * 0.16]], z + 0.006);
     }
     disc(X(0.42), Y(0.86), 0.28, '#efefe8', o + 0.055);
   },
