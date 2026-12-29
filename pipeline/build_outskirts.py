@@ -1,7 +1,7 @@
 """The land around the play area, as far as one can see: public/data/outskirts.bin.
 
 Usage: python3 -I pipeline/build_outskirts.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
-Run after build_terrain.py (needs its heights and its RAW_DIR/dem). Fetches the map data it needs into RAW_DIR/outer.
+Run after build_terrain.py (needs its heights and its RAW_DIR/dem), and then far_heights.py: the heights here are a radar satellite's, with roofs and treetops in them. Fetches the map data it needs into RAW_DIR/outer.
 
 The game's city is cut out along a straight line. What lies beyond is only looked at from afar, so it is kept very simple:
 a coarse height grid, a ground map with 8 m pixels, streets as centre lines, and every house as a box.
