@@ -10,6 +10,7 @@ const DIP = 0.35;                                     // m the way must go down 
 const LOST = 3;                                       // m of a stair we would rather lay partly on a street than lose
 const HAIRPIN = 2;                                    // radians: a line that turns back like this is two stairs
 const FLIGHT = 2;                                     // m at least of a part of a stair that we lay by itself
+const FEW = 4, SHOWS = 0.2, PLINTH = 1.25;            // levels of a small stair, m of stone seen beside any stair even on level ground, times its climb that the side may show
 const STEEP = [RISE / LEAST, 0.72, 0.9, 1.2];         // m up for each m along: what we try, one after the other
 const SOUND = { rise: 0.32, bury: 0.15, side: 0.6, end: 0.45, lead: 1.5 }; // m at most: of a step, of ground above the middle and the edges of a tread, of the step on to the stair, above the ground
 
@@ -93,9 +94,19 @@ const part = (way, s0, s1) => Float64Array.from([s0, ...between(way.corners.map(
 
 /**
  * The parts of a stair on which steps fit, [{ way, levels }], with levels as levelsOf() gives them: as a rule all of it. A long one with a spot
- * where none do, such as a ledge of rock, is laid up to there and on from behind it. None where the ground is flat.
+ * where none do, such as a ledge of rock, is laid up to there and on from behind it. None where the ground is flat, or where it would be a plinth.
  */
-export function flightsOf(way, half, ground) {
+export const flightsOf = (way, half, ground) => layAll(way, half, ground).filter((f) => !isPlinth(f, half, ground));
+
+/** Two or three steps on ground that falls away beside them look like a plinth that leads nowhere: at the top their side is higher than they climb. */
+function isPlinth({ way, levels }, half, ground) {
+  if (levels.length > FEW) return false;
+  const first = levels[0].y, last = levels.at(-1).y, [x, z, nx, nz] = way.at(first > last ? 0 : way.length);
+  const beside = Math.min(ground(x + nx * half, z + nz * half), ground(x - nx * half, z - nz * half));
+  return Math.max(first, last) - beside + SHOWS > PLINTH * Math.abs(last - first);
+}
+
+function layAll(way, half, ground) {
   const whole = levelsOf(way, half, ground);
   if (whole.length) return whole.length < 3 ? [] : [{ way, levels: whole }]; // the map says steps, the ground is flat
   const flights = [];
