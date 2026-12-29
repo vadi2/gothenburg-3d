@@ -3,7 +3,7 @@
 Usage: python3 -I pipeline/road_medians.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, rasterio, shapely)
 The map has a line for every carriageway and slip road, and between them the game grows grass. Often there is none: the lanes lie side by side on one field of asphalt with a barrier or hatching between them.
 So this looks at the gaps between such roads on the city's aerial photo, and keeps the parts that are grey. Grass is green or, in early spring, brown. Gravel is as grey as asphalt from above, and counts as such.
-Where streets meet, their ribbons leave small holes in which the ground below shows, as pale scraps in the middle of the junction. Those need no photo: they are "chinks", without kerbs.
+Where streets meet, their ribbons leave small holes in which the ground below shows, as pale scraps in the middle of the junction. Those need no photo: they are "chinks", laid as high as a street and without kerbs.
 Run it again after roads.json has changed. Running it twice changes nothing.
 
 Source: Ortofoto 2025 by Göteborgs Stad, CC0; that of 2021 where it is blank, in Mölndal.
@@ -36,6 +36,10 @@ USUAL = {**MAIN, "tertiary": 8, "residential": 6.5, "unclassified": 6, "living_s
 TRAM = 1.4                     # m from the middle of a tram track to the edge of its bed
 CHINK, SLIT = 30, 0.8          # m2: larger holes may be islands or squares; m: so far apart two streets still count as touching
 ASPHALT = 0.7                  # of a chink's edge lies at asphalt, not at setts or tracks
+FIELDS = {  # x, z, m: places that are one field of asphalt on the photo, whatever lies between their lanes in the map
+    "Heden's bus station": [(462, 499), (497, 476), (503, 477), (506, 488), (514, 500), (528, 513), (515, 523), (498, 540), (492, 539), (463, 511)],
+    "Parkgatan and Viktoriagatan": [(-142, 805), (-128, 805), (-119, 827), (-116, 850), (-135, 850), (-139, 843), (-161, 848), (-161, 837), (-151, 831), (-146, 820)],
+}
 CAR = 2.5                      # m: what is not grey but smaller than this is a car or a painted line
 
 
@@ -140,6 +144,7 @@ def main(raw, data):
     laid = laid.intersection(gaps)
     # Up to the roads, for a slit of grass would stay along them; then without holes that are cars and signs.
     laid = laid.union(gaps.intersection(laid.buffer(0.9))).buffer(0)
+    laid = laid.union(shapely.union_all([shapely.Polygon([(x, -z) for x, z in ring]) for ring in FIELDS.values()]))
     out = []
     for p in polygons(laid):
         p = shapely.Polygon(p.exterior, [h for h in p.interiors if shapely.Polygon(h).area > HOLE])

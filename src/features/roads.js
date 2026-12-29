@@ -4,7 +4,7 @@ import { flatToXZArray, pooled, buildRibbons, distSqToSegment, pointInRing, ring
 import { packRibbons } from '../core/ribbons.js';
 import { pathRise } from '../core/path-rise.js';
 import { COLORS } from '../core/landuse-mesh.js';
-import { ROAD_WIDTH, isHighway, isRamp, roadWidth } from '../core/road-width.js';
+import { KERBED, ROAD_WIDTH, isHighway, isRamp, roadWidth } from '../core/road-width.js';
 import { halfAt, roadTapers, tapered } from '../core/road-taper.js';
 import { carriagewayRed, settStreet, squareRed, STONE_RED, walkingArea, walkingOnly } from '../core/street-stone.js';
 import { Grid } from '../core/spatial.js';
@@ -35,6 +35,7 @@ export default {
     const squares = indexSquares(landuse, new THREE.Color('#b9b0a0'));
     const parks = await carParks(landuse).catch((e) => console.warn('car-parks.json, for the edges of the lanes:', e.message));
     hard = parks ? (x, z) => parks.on(x, z) > 0 : indexSquares(landuse, new THREE.Color(), ['asphalt']); // without the file, the fields of asphalt alone
+    ctx.inChink = (x, z) => parks?.inChink(x, z) ?? false; // a small hole between streets that meet: street-details.js lays no kerb there
     ctx.progress('Paving the streets');
     const roads = [], paths = [], rails = [];
     const asphalt = new THREE.Color('#4b4e53'),
@@ -90,10 +91,14 @@ export default {
           else if (DRIVEWAYS.has(s.c) && !s.br) {
             if (drive && s.sc !== 'parking_aisle') for (const end of [1, 2]) if (s.e & end) trodden(ctx, line, end, w, paths);
             if (rows) { // at heights that asphalt drives don't have
-              const round = rounded(line);
-              paths.push({ xz: round, width: w, y: DRIVE_Y - 0.0025 - 0.005 * (paths.length % 3), colors: laid(round, rows === STONE_RED.rows ? nowhere : onSquare, plaza, rows), tips: s.e });
+              later.push(() => {
+                const clear = cutBack(ctx, s, line, isAsphalt);
+                if (!clear) return;
+                const round = rounded(clear);
+                paths.push({ xz: round, width: w, y: DRIVE_Y - 0.0025 - 0.005 * (paths.length % 3), colors: laid(round, rows === STONE_RED.rows ? nowhere : onSquare, plaza, rows), tips: s.e });
+              });
             } else later.push(() => { // once all streets are known
-              const clear = offTheStones(ctx, s, line);
+              const clear = cutBack(ctx, s, line, isStone);
               if (!clear) return;
               const runs = splitRuns(cutAtEdges(clear, onGravel), onGravel);
               if (runs.some((run) => run.on)) seg.drawn = seg.drawn.flatMap((l) => (l === line ? runs.filter((run) => !run.on).map((run) => run.xz) : [l])); // there one stands on the gravel itself
@@ -103,11 +108,12 @@ export default {
             });
           }
           else {
-            roads.push({ xz: taper?.xz ?? line, halves: taper?.halves, width: w, y: top, color, tips: s.e });
+            if (taper || s.br || deck) roads.push({ xz: taper?.xz ?? line, halves: taper?.halves, width: w, y: top, color, tips: s.e });
+            else later.push(() => { const clear = cutBack(ctx, s, line, isStone); if (clear) roads.push({ xz: clear, width: w, y: top, color, tips: s.e }); });
             if ((isHighway(s) || (isRamp(s) && s.w)) && !s.br) verge(ctx, taper?.xz ?? line, w, taper?.halves, paths);
           }
         }
-        if (top === ROAD_Y && color === asphalt && !isPath && !setts && !DRIVEWAYS.has(s.c)) for (const l of lines) ends.push([l, w, rows]); // no wedge on the ground below a deck
+        if (top === ROAD_Y && color === asphalt && !isPath && !DRIVEWAYS.has(s.c)) for (const l of lines) ends.push([l, w, rows, !!setts]); // no wedge on the ground below a deck
         if (s.c === 'cycleway' && !y && !deck) cycleEnds.push([xz, w]);
         // no: closed to cars, see pipeline/street_access.py. way: the street as loaded, by which bridges.js knows it. top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
         // made: once known, what a footpath is made of (kind in core/ribbons.js).
@@ -167,17 +173,17 @@ export default {
  * The map cuts streets into parts, and each is drawn with square ends. Where the next part goes on at an angle that leaves
  * a wedge without asphalt on the outside of the bend: short ribbons [{ xz, width, stone: between two streets of setts }] around such corners.
  */
-function bends(streets) {
+function bends(streets) { // the fourth of each: paved from wall to wall, it needs no wedge and covers those of others
   const nodes = new Map(), out = [];
-  for (const [p, width, stone] of streets) for (const [a, b] of [[0, 2], [p.length - 2, p.length - 4]]) {
+  for (const [p, width, stone, whole] of streets) for (const [a, b] of [[0, 2], [p.length - 2, p.length - 4]]) {
     const l = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1]);
     if (!l) continue;
-    const key = Math.round(p[a] * 10) * 1e6 + Math.round(p[a + 1] * 10), arm = { x: p[a], z: p[a + 1], ux: (p[b] - p[a]) / l, uz: (p[b + 1] - p[a + 1]) / l, width, stone };
+    const key = Math.round(p[a] * 10) * 1e6 + Math.round(p[a + 1] * 10), arm = { x: p[a], z: p[a + 1], ux: (p[b] - p[a]) / l, uz: (p[b + 1] - p[a + 1]) / l, width, stone, whole };
     if (nodes.has(key)) nodes.get(key).push(arm); else nodes.set(key, [arm]);
   }
   for (const arms of nodes.values()) for (let i = 1; i < arms.length; i++) for (let j = 0; j < i; j++) {
     const a = arms[i], b = arms[j], turn = Math.PI - Math.acos(Math.max(-1, Math.min(1, a.ux * b.ux + a.uz * b.uz)));
-    if (turn < 0.1 || turn > 1.8) continue;
+    if (a.whole || b.whole || turn < 0.1 || turn > 1.8) continue;
     const ox = -(a.ux + b.ux), oz = -(a.uz + b.uz); // outwards; another street that leaves that way covers the wedge
     if (arms.some((c) => c !== a && c !== b && c.ux * ox + c.uz * oz > 0.3 * Math.hypot(ox, oz))) continue;
     const width = Math.min(a.width, b.width), l = width / 2 * Math.tan(turn / 2) + 0.3, s = 0.05 / Math.hypot(b.ux - a.ux, b.uz - a.uz);
@@ -187,12 +193,13 @@ function bends(streets) {
   return out;
 }
 
-/** An asphalt drive s without the ends that lie on a street of setts or pavers, where they would show: they begin in its middle. Null if nothing is left. */
-function offTheStones(ctx, s, line) {
+const isStone = (seg) => !!(settStreet(seg.way) || carriagewayRed(seg.way)), isAsphalt = (seg) => KERBED.has(seg.cls) && !isStone(seg);
+/** Street s without the ends that lie on a street of another kind, of setts or pavers or of asphalt, where they would show: they begin in its middle. Null if nothing is left. */
+function cutBack(ctx, s, line, other) {
   const on = (x, z) => { // the filter hook visits every road around
     let hit = false;
     ctx.nearestRoad(x, z, 12, (seg) => {
-      if (!hit && seg.way !== s && !seg.bridge && !PATHS.has(seg.cls) && (settStreet(seg.way) || carriagewayRed(seg.way))) hit = beside(seg.xz, seg.width / 2 - 0.05, x, z);
+      if (!hit && seg.way !== s && !seg.bridge && !PATHS.has(seg.cls) && other(seg)) hit = beside(seg.xz, seg.width / 2 - 0.05, x, z);
       return false;
     });
     return hit;
@@ -200,7 +207,7 @@ function offTheStones(ctx, s, line) {
   for (const end of [1, 2]) {
     if (s.e & end) continue; // loose: it leads to no street
     const p = end === 1 ? line.slice() : backwards(line);
-    let i = 0, from = 0, to = 0; // the drive leaves the stones on piece i, between these shares of it
+    let i = 0, from = 0, to = 0; // it leaves that street on piece i, between these shares of it
     const at = (k) => on(p[i] + (p[i + 2] - p[i]) * k, p[i + 1] + (p[i + 3] - p[i + 1]) * k);
     for (; i + 3 < p.length; i += 2, from = 0) {
       const step = Math.min(1, 0.25 / Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]));
@@ -208,7 +215,7 @@ function offTheStones(ctx, s, line) {
       if (to < 1) break;
     }
     if (i + 3 >= p.length) return null;
-    if (!i && !from) continue; // the stones end where it begins
+    if (!i && !from) continue; // that street ends where it begins
     for (let k = 0; k < 5; k++) { const half = (from + to) / 2; if (at(half)) from = half; else to = half; }
     p[i] += (p[i + 2] - p[i]) * from; p[i + 1] += (p[i + 3] - p[i + 1]) * from;
     line = end === 1 ? p.slice(i) : backwards(p.slice(i));
