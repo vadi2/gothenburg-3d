@@ -403,7 +403,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-752, -1185) 25 x 12 m: in the game no house on the east bank of the creek; in the photo a house with solar panels.
 - (-745, -990) 55 x 50 m: in the game a green field with brown patches and pale sheds; in the photo rows of timber raised beds laid out like a fan on gravel, and a red and orange play structure at (-705,-960).
 - (-636, -1191) 12 x 6 m: in the photo a hut with a bright blue roof stands by the mini-golf; the game lacks it.
-- (-250, -1000) 40 x 40 m: in the photo small houses and play equipment stand west of the green pool of the play park; the game lacks them.
+- (-250, -1000) 40 x 40 m: in the photo small houses and play equipment stand west of the green, boat-shaped bowl in the play park; the game lacks them.
 - (-2047, -567) 60 x 50 m: in the game an empty yard; in the photo about 100 brightly coloured lifts and machines.
 - (-2043, -580) 14 x 17 m: in the game a red gable; in the photo a white pyramid like a tent, and solar panels on the wing east of it.
 

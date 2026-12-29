@@ -228,7 +228,7 @@ function step(s, [[u0, v0], [u1, v1]], side, G, EAVES, RIDGE) {
   s.quad([u, a, top], [u, b, top], [low, b, foot], [low, a, foot], GREY_ROOF, true);
   s.quad([u, a, RIDGE - 0.1], [u, b, RIDGE - 0.1], [u, b, top], [u, a, top], STUCCO, true);
   s.quad([u + side * 0.05, a + 0.6, RIDGE + 0.5], [u + side * 0.05, b - 0.6, RIDGE + 0.5], [u + side * 0.05, b - 0.6, top - 0.35], [u + side * 0.05, a + 0.6, top - 0.35], STUDIO, true);
-  for (const v of [a, b]) s.quad([low, v, foot - 0.2], [u, v, RIDGE - 0.1], [u, v, top], [low, v, foot], STUCCO, true);
+  for (const v of [a, b]) s.quad([low, v, foot - 0.2], [u, v, RIDGE - 0.1], [u, v, top], [low, v, foot], GREY_ROOF, true);
 }
 
 /** What the aerial photo shows on the shed on the west quay: felt almost black north of `line`, with white roof lights in two rows. */
