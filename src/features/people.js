@@ -57,6 +57,7 @@ const PRAMS = 0.04, PRAM_PLACES = [[-811, 920, 240, 0.1], [-235, 450, 240, 0.1]]
 const STATION = [440, -170, 270, 0.3];  // x, z, m around it, share of the walking groups on their way to or from a train or coach
 const CLEAR = [3.7, 0.6];            // m in front of the camera that stay free of people: behind a bike (the rider is at 4.9), and on foot, where one meets them face to face
 const CUPS = [3.2, 0.64];            // m from which lens-fade.js hides who sits at a table, in the same two cases
+const SHOULDERS = 0.65;               // m between the middle of a walker and a visitor on foot, at least: just beyond where lens-fade.js begins
 const LEFT = -0.25;                  // how far to the left of the middle of a path they walk at most, 1: its right edge
 const DARING = 0.6, USUAL = 1.3, BRISK = 1.8, RUN = 2.8; // share of the groups that cross at red when nothing comes; m/s
 const PATIENCE = 25;                // s that they wait for a car or tram in their way: longer than one stands at a stop
@@ -361,7 +362,7 @@ export default {
       if (legs === LEGS_IN.SHORTS) top = rand() < 0.75 ? TOP.TEE : TOP.SWEATER; // dressed for one kind of weather
       if (top === TOP.TEE) flags &= ~F_HAT;
       const tone = (rand() * SKINS.length) | 0, dark = SKINS.length - tone; // dark skin goes with dark hair
-      return { woman, child, gone: 0, near: 1, side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
+      return { woman, child, gone: 0, near: 1, x: 0, z: 0, side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
         hips: child ? 0.52 : woman ? between(0.75, 1) : between(0, 0.25), belly: child ? 0.15 : rand() ** 3, style, top, legs,
         shirt: packed(pick(top === TOP.COAT ? COATS : TOPS), 0.2), trousers: packed(pick(legs === LEGS_IN.JEANS ? JEANS : LEGS), 0.2), skin: packed(SKINS[tone], 0.08),
         hair: packed(dark > 4 ? pick(HAIRS) : pick(dark > 3 ? DARK_HAIRS : DARK_HAIRS.slice(2)), 0.2) };
@@ -1168,6 +1169,11 @@ export default {
             while (p.near > 0 && blocked(p.near)) p.near = Math.max(0, p.near - 0.2);
             x = g.x + (x - g.x) * p.near; z = g.z + (z - g.z) * p.near;
           }
+          if (foot && bike.on && !g.table && g.mode !== 'sit') { // a bend in the path, or a hurried visitor: shoulders slide past each other
+            const rx = x - bike.x, rz = z - bike.z, off = Math.hypot(rx, rz) || 1e-3, k = SHOULDERS / off;
+            if (k > 1 && !solidAt(bike.x + rx * k, bike.z + rz * k)) { x = bike.x + rx * k; z = bike.z + rz * k; }
+          }
+          p.x = x; p.z = z;
           // Nobody stands in a corner of the picture: who gets nearer to the lens than the rider is dissolves, quickly.
           const ahead = ride && d < 7 ? (x - cp.x) * look.x + (z - cp.z) * look.z : 9;
           if (ahead < 9 || p.gone) p.gone = Math.max(0, Math.min(1, p.gone + dt * (ahead > -1 && ahead < (p.gone && !foot ? clear + 0.4 : clear) && (!foot || Math.hypot(x - cp.x, z - cp.z) < clear) ? 6 : -4)));

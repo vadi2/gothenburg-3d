@@ -3,7 +3,7 @@
 // run-all: 40 s
 import { cityPage } from './lib/city-page.mjs';
 
-const MEET = 12, SQUARE = 3, CORNER = [329.9, 773.5], TOUCH = 0.45, LENS = 0.7; // meetings on footpaths, and of pairs on a square; where the corner of a house leaves 35 cm beside the path; m between the middle of somebody and the visitor; m within which people may dissolve
+const MEET = 12, SQUARE = 3, CORNER = [329.9, 773.5], TOUCH = 0.6, LENS = 0.7; // meetings on footpaths, and of pairs on a square; where the corner of a house leaves 35 cm beside the path; m between the middle of somebody and the visitor; m within which people may dissolve
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
 
@@ -23,8 +23,7 @@ try {
         P.x = at[0]; P.z = at[1]; player.heading = behind ? h : h + Math.PI;
         await step(3);
         for (const p of g.members) {
-          const c = Math.cos(g.h), s = Math.sin(g.h), row = Math.min(g.shrink, g.file), back = p.back + (1 - row) * (p.side > 0 ? 0.55 : p.back > 0.5 ? 0.75 : -0.55);
-          const d = Math.hypot(g.x - c * p.side * row * p.near - s * back * p.near - at[0], g.z + s * p.side * row * p.near - c * back * p.near - at[1]);
+          const d = Math.hypot(p.x - at[0], p.z - at[1]);
           nearest = Math.min(nearest, d);
           if (d > lens + 0.3) gone = Math.max(gone, p.gone);
         }
@@ -64,6 +63,8 @@ try {
   check('nobody dissolves in front of somebody on foot', met.every((m) => !m.gone), show(met.filter((m) => m.gone)));
   const through = met.filter((m) => m.nearest < TOUCH);
   check('and they walk round the visitor, not through', !through.length, show(through));
+  const wide = met.filter((m) => m.nearest > 0.72).length; // the rest slid past, shoulder to shoulder
+  check('most of them in good time', wide >= met.length * 0.7, `${wide} of ${met.length}`);
   const open = met.filter((m) => m.where !== 'corner'); // there they may turn back
   check('most get past', open.filter((m) => m.passed).length >= open.length * 0.6, `${open.filter((m) => m.passed).length} of ${open.length}`); // others turn off before
   console.log(`     ${show(met)}`);
