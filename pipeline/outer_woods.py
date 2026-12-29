@@ -5,7 +5,7 @@ Run after build_outskirts.py, which starts that file anew. Running it again chan
 World Resources Institute, CC BY 4.0) and the city's photo of 2025 (CC0); some 110 squares of it more than that script needs are fetched into RAW_DIR.
 It ends at the border of Mölndal and Partille: what lies beyond stays not known.
 
-1. Where trees stand close together by those heights, and the photo, which is the younger, has the look of crowns too, the ground becomes wood.
+1. Where those heights show trees and the photo, which is the younger, has the look of crowns, the ground becomes wood: the surer the one is, the less the other has to be.
 2. The map only says "wood". Bits 6-7 of its pixels now say how much of the wood around is green on that photo of early spring: see MIX.
 """
 import gzip, json, pathlib, sys, time
@@ -25,7 +25,7 @@ from measure_heights import M_LAT, M_LON, ORIGIN, Remote
 AREA = -7000, -7000, 7000, 6000     # m, west, south, east, north: whole km round all of the ground map
 WOOD, WATER, ROAD = 1, 4, 24         # the first two: their places in KINDS of build_outskirts.py; the bits of a road
 SIDE = 14000                        # m, of the square of canopy heights that begins in the north-west of AREA
-TALL, LEAST_TALL, SURE = 5, 0.2, 0.95  # m: crowns that high cover at least LEAST_TALL of the ground around, 24 m wide, and that share and the chance that the photo shows crowns come to SURE together
+TALL, LEAST_TALL, SURE = 5, 0.2, 0.95  # m; the least share of the ground around, 24 m wide, under crowns that high; and the least sum of that share and the chance that the photo shows crowns
 # Woods read off the photo by eye, because their trees were too low when the heights were measured: x, z of the outline in m, z south.
 SEEN = [
     [(-4644, -573), (-4607, -586), (-4570, -591), (-4549, -567), (-4545, -545), (-4570, -542), (-4572, -509), (-4594, -488), (-4597, -467), (-4624, -470),
