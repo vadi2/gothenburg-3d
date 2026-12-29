@@ -57,7 +57,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (450, 4138) 25 x 130 m: in the game a bare sand-yellow strip through the wood; in the photo (2021) closed wood.
 - (1756, 4166) 100 x 65 m: in the game an open, blurry sand-yellow field with a few tiny trees south of the path at z 4132; in the photo (2021) wood on both sides of the path.
 
-## T07: houses and yards in no district, and shared roof code (68)
+## T07: houses and yards in no district, and shared roof code (67)
 - **(885, -1220)** 50 x 40 m: in the game weeds and stone patches; in the photo a new black asphalt car park with four rows of white bays.
 - **(1090, -1330)** 30 x 35 m: in the game the corner building has the same flat white roof as the wing; in the photo a hipped red-brown metal roof with a small court on top.
 - **(1265, -1320)** 75 x 32 m: in the game a plain dark grey roof; in the photo four solar fields lie on it, about 900 m2.
@@ -107,7 +107,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (125, -190) 20 x 90 m: in the game a street with a blue glass strip down the middle; in the photo a broad pink-paved roof terrace with two rows of planting boxes.
 - (350, -590) 20 x 40 m: in the game the mint-green wing simply goes on; in the photo a separate higher block with a dark flat roof and white rim.
 - (460, -335) 180 x 20 m: in the game about 15 cars and empty ground; in the photo a full car park with some 90 cars in two rows.
-- (775, -225) 95 x 60 m: in the game a blank white roof; in the photo white and grey terraces on several levels, a white glass hall in the courtyard and planting.
 - (985, -590) 80 x 12 m: in the game the strip in front of the hall is empty; in the photo a row of about 40 parked cars and bicycle stands.
 - (1258, -490) 75 x 30 m: in the game a blank pale roof; in the photo two office blocks, each with three deep slots, planted terraces and plant.
 - (-1902, 243) 60 x 55 m: in the game a plain roof; in the photo solar panels in saw-tooth rows cover nearly all of it.

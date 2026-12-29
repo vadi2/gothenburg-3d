@@ -1,7 +1,8 @@
-"""The blocks south of the central station, from Polhemsplatsen to Stampgatan, whose outlines hold parts of different heights.
+"""The blocks south of the central station, from Polhemsplatsen to Stampgatan, whose outlines hold parts of different heights, and one that had the wrong height.
 Lines and heights: the roof edges in the city's base map (CC0), 3.4 m above the sea taken off for the ground. What stands on the roofs: src/buildings/districts/station-tops.js."""
 
-# What the pieces of one building share: the roll of the dice that gives it its walls (cut_levels.py), its ground in square metres and its height as one house
+# What the pieces of one building share: the roll of the dice that gives it its walls (cut_levels.py), its ground in square metres and its height as one house.
+# White: an office of 4,000 m2 gets the wide windows of the last decades (src/buildings/classify.js)
 WHITE = {"c": "office", "fc": "#E9EBE9", "s": 253085, "wa": 4029, "wh": 253, "rs": "flat"}
 HOTEL = {"s": 230052, "wa": 2703, "wh": 221, "rs": "flat"}
 COPPER = {"s": 258711, "wa": 1499, "wh": 198, "rs": "flat"}
@@ -19,7 +20,7 @@ BLOCKS = [
         (21.2, [6678,1403,7305,1588,7346,1447,7307,1435,7095,1369,7049,1355,7128,1067,6695,939,6599,1264,6647,1298,6656,1342,6691,1361], HOTEL),
         (6.6, [7307,1435,7344,1310,7130,1246,7095,1369], HOTEL),
     ]),
-    # Two office blocks whose south side leans back over its last 6 m
+    # Two office blocks whose south side leans back over its last 5 to 6 m
     ((7464, 1607), 4, [
         (21.5, [8020,1771,8080,1574,7521,1410,7464,1607], COPPER),
         (14.9, [8080,1574,8093,1523,7537,1359,7521,1410], COPPER),
@@ -30,6 +31,6 @@ BLOCKS = [
     ]),
     # By the roundabout: one house, 10.6 m to the edge of the roof, not 6
     ((9455, 2479), 7, [
-        (10.6, [9296,2990,10091,3237,10328,3019,10251,2913,10220,2825,10193,2690,9455,2479], {"rs": "flat"}),
+        (10.6, [9296,2990,10091,3237,10328,3019,10251,2913,10220,2825,10193,2690,9455,2479], {"e": 1, "s": 335262, "wa": 4826, "wh": 62, "rs": "flat"}),
     ]),
 ]

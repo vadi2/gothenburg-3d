@@ -161,7 +161,7 @@ export const extruder = {
       const joins = look?.joined && rings.length === 1; // a whole block with its yard has no house next door
       const party = joins || look?.skirt?.[3] ? beside(bi, outer) : null; // the walls against the next house of the block: the roof runs on over them
       const roof = steeple ? { kind: 'flat', eaves: h } : (party && joins && joinedRoof(outer, party, look.joined, h)) || planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (hut ? 0.2 : 0.7), look?.skirt?.[3] ? party : null);
-      const works = b.works ?? look?.works; // `b.works`: on a house without a look, or one that only its roof tells from others
+      const works = b.works ?? look?.works; // `b.works`: on a house without a look
       if (roof.kind !== 'flat') pitched++;
       const planted = look?.planted ? 2 : look?.paved ? 3 : 0; // see the roofs in facade-shader.js. Round a top floor that is set back lies a terrace
       const photo = look?.asSeen && b.rc; // `sheet` is only a guess there, for houses whose roof nobody could read off the photo
