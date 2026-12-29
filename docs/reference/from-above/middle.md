@@ -57,7 +57,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (450, 4138) 25 x 130 m: in the game a bare sand-yellow strip through the wood; in the photo (2021) closed wood.
 - (1756, 4166) 100 x 65 m: in the game an open, blurry sand-yellow field with a few tiny trees south of the path at z 4132; in the photo (2021) wood on both sides of the path.
 
-## T07: houses and yards in no district, and shared roof code (77)
+## T07: houses and yards in no district, and shared roof code (72)
 - **(885, -1220)** 50 x 40 m: in the game weeds and stone patches; in the photo a new black asphalt car park with four rows of white bays.
 - **(1090, -1330)** 30 x 35 m: in the game the corner building has the same flat white roof as the wing; in the photo a hipped red-brown metal roof with a small court on top.
 - **(1265, -1320)** 75 x 32 m: in the game a plain dark grey roof; in the photo four solar fields lie on it, about 900 m2.
@@ -79,14 +79,9 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - **(665, -185)** 65 x 55 m: in the game a blank white roof; in the photo a strong green copper roof with white plant.
 - **(690, -480)** 150 x 80 m: in the game a bare brown yard with weeds; in the photo the bus yard: asphalt with bays and about 30 blue-white buses.
 - **(690, -120)** 50 x 45 m: in the game a blank white roof; in the photo a large blue glass pyramid (22 x 22 m) in the middle of it.
-- **(860, -250)** 95 x 75 m: in the game a flat pink-red sheet with crooked holes; in the photo steep tile roofs in red, orange and yellow with gables and turrets round two courtyards.
 - **(875, -505)** 80 x 110 m: in the game one blank white sheet; in the photo two dark grey roofs with white rims and rooflights, a planted courtyard (30 x 18 m) and a glass passage between them.
-- **(1005, -150)** 90 x 185 m: in the game the whole block has the same grey roof; in the photo bright red on the west side, orange, pink and brown houses on the east side, and grey only at the south end.
 - **(1010, -560)** 230 x 90 m: in the game one blank white sheet with small boxes; in the photo a row of long white and dark roofs with a deep glazed slot, big rooflights, plant and a white round tank (12 m) at the south-east corner.
 - **(1150, -600)** 130 x 25 m: in the game the narrow east wing is white too; in the photo it is dark grey and covered with five fields of solar panels.
-- **(1150, -160)** 100 x 170 m: in the game one flat even pink-red roof with boxes; in the photo a chain of pitched roofs in brown, red and orange with rows of dormers, and a dark roof with solar panels in the south-west.
-- **(1165, -205)** 75 x 14 m: in the game red tiles; in the photo a long bright copper-green roof.
-- **(1335, -465)** 140 x 14 m: in the game one long evenly red roof; in the photo separate houses: red, a yellow-orange piece, a green copper piece (25 m) and red again, and a copper-green house at the south end.
 - **(-1286, 756)** 67 x 51 m: in the game a closed roof with four rows of rooflights and ventilation boxes; in the photo an open parking deck with marked bays and a curved ramp along the south side.
 - **(-1167, 636)** 75 x 53 m: in the game a closed roof with four rows of rooflights; in the photo an open parking deck with about 100 cars.
 - **(1574, 960)** 125 x 100 m: in the game the Focus parking deck is a plain hall roof with 20 small boxes; in the photo it is an open parking deck with painted bays, cars, lamps, two stair houses and a ramp in the north-east.
