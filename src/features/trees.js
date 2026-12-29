@@ -131,7 +131,7 @@ export default {
       if (done || !data) return;
       const t = performance.now();
       ctx.spare(() => { const step = job.next(); done = !!step.done; return done || step.value; }, 4); // a city without trees looks bare: these first
-      if (done) ctx.treesComing = false;
+      if (done) { ctx.treesComing = false; data = null; }
       ctx.stats.treesMs = Math.round(spent += performance.now() - t);
     });
   },

@@ -6,9 +6,9 @@ const LINE = 5; // m: the painted lines of parked.js
 
 const NONE = [], grids = new WeakMap(); // for each list of trees
 /** The trees of `list` in this box. There are thousands of car parks: to go through all trees for each took a quarter of the time the city needs to load. */
-function treesIn(list, { minx, minz, maxx, maxz }) {
+function treesIn(ctx, list, { minx, minz, maxx, maxz }) {
   let grid = grids.get(list);
-  if (!grid) { grids.set(list, grid = new Grid(40)); for (const t of list) grid.insert(t, t.x, t.z, t.x, t.z); }
+  if (!grid) { grids.set(list, grid = new Grid(40)); for (const t of list) grid.insert(t, t.x, t.z, t.x, t.z); ctx.whenBuilt?.(() => grids.delete(list)); }
   return grid.near((minx + maxx) / 2, (minz + maxz) / 2, Math.max(maxx - minx, maxz - minz) / 2).filter((t) => t.x > minx && t.x < maxx && t.z > minz && t.z < maxz);
 }
 
@@ -18,7 +18,7 @@ export function fillBays(ctx, { bays, full, on, off = () => false, floor = 0 }, 
   const high = ctx.groundAt ?? ctx.heightAt, me = ctx.player.position, stats = { bays: bays.length, cars: 0 };
   // Round the bays, with room to spare for any car and a trunk that touches it: only few of the city's trees need the look at the square.
   const box = ringBounds(bays.flatMap(({ x, z, long, wide }) => { const r = long + wide + 5; return [x - r, z - r, x + r, z + r]; }));
-  const trees = treesIn(ctx.trees?.list ?? NONE, box).filter((t) => on(t.x, t.z));
+  const trees = treesIn(ctx, ctx.trees?.list ?? NONE, box).filter((t) => on(t.x, t.z));
   const solid = (x, z) => ctx.postAt?.(x, z, 0.5);
   for (const { x, z, ax, az, long, wide, painted } of bays) {
     const dx = (ax * long) / 2, dz = (az * long) / 2; // from the middle to the far end
