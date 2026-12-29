@@ -1,6 +1,6 @@
 // The fronts of row houses, home by home: every other home is the mirror image of its neighbour, so that doors, garages and balconies
 // stand in pairs. The wall behind is one without windows (`blind`); everything on it is flat pieces and boxes in the mesh of the walls.
-import { MODERN, PLAIN, F_RAISED, DOOR_SHIFT, HOME, GARAGE_DOORS } from '../styles.js';
+import { LAMELLA, MODERN, PLAIN, F_RAISED, DOOR_SHIFT, HOME, GARAGE_DOORS } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 
 const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT);
@@ -8,10 +8,11 @@ const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT);
 /**
  * A look's `terrace` is { unit, white, fronts: [{ to, parts }] }: metres from home to home, the colour of the window frames, and what each
  * home has on the walls that face `to` [east, north]. A part is { u, w } from the edge of the home that it shares with its twin, and
- * { win: panes, y: [from, to] }, { board: colour, y } a field of boards (`raised`: one that starts above the ground, without splashes along its foot), { door: colour, over: 1 with a light above it, glass: 1 with a pane in it },
+ * { win: panes, y: [from, to] }, { board: colour, y } a field of boards (`raised`: one that starts above the ground, without splashes along its foot; `smooth`: a sheet or render instead of boards; a list of colours: one of them by chance for every front of a home), { door: colour, over: 1 with a light above it, glass: 1 with a pane in it },
  * { balcony: colour of the front, y: its floor, deep } or { box: colour, roof, h, deep, door: colour of the garage door, canopy: how much further its roof runs }.
  * A box with `win` and `y` has a window instead of the garage door. `off`: how far out from the wall a box stands (a shed in the garden), or how
  * far behind it a window lies (below 0, in the wall behind a terrace). Without `door` and `roof` a box is a fence. `alike` homes are not mirrored; a part with `once` is only on the first one of a wall. `off` on a board: so much further out. A front can have a `unit` of its own.
+ * { canopy: colour, y: its underside, deep } is a flat little roof over a door.
  * { porch: colour, y, deep } is a roof of sheet on white posts along the front, `y` its edge at the wall, 0.2 m lower at the posts.
  * Instead of `fronts` a look can have `homes`, [{ line: [x0, y0, x1, y1], parts }], for homes that have to meet something else, as the terraces on the roof: the front of
  * each in metres east and north, in the way the wall runs, the house on the left; a wall takes the parts that lie on it.
@@ -52,7 +53,11 @@ export function dressTerrace(t, d, { ax, ay, ux, uy, L, base, bottom, col, cap, 
       if (p.once && i) return;
       const [u0, u1] = at(p), mid = (u0 + u1) / 2, g = Math.min(0.5, low(mid));
       if (p.win && !p.box) pane(u0, u1, p.y[0], p.y[1], p.win, luck(p.y[0] > 2.4 ? 1 : 0), 0.05 + (p.off ?? 0));
-      else if (p.board) { paint(p.board, p.raised ? F_RAISED : 0); flat(u0, u1, Math.max(p.y[0], bottom - base), p.y[1], 0.03 + (p.off ?? 0)); }
+      else if (p.board) {
+        paint(Array.isArray(p.board) ? p.board[luck(5) % p.board.length] : p.board, p.raised ? F_RAISED : 0);
+        if (p.smooth) t.setFac(LAMELLA | (15 << 4), 90, 1, p.raised ? F_RAISED : 0);
+        flat(u0, u1, Math.max(p.y[0], bottom - base), p.y[1], 0.03 + (p.off ?? 0));
+      } else if (p.canopy && !p.box) { paint(p.canopy); slab(u0, u1, p.y, p.y + 0.12, p.deep); }
       else if (p.balcony) {
         paint('#d9d8d2'); slab(u0, u1, p.y - 0.2, p.y, p.deep);
         paint(p.balcony); flat(u0, u1, p.y - 0.05, p.y + 0.95, p.deep + 0.03); side(u0, p.y, p.y + 0.95, 0, p.deep, -1); side(u1, p.y, p.y + 0.95, 0, p.deep, 1);

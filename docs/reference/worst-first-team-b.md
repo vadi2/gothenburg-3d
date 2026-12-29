@@ -20,9 +20,9 @@ Numbers such as 53-2 stay with their row.
 - *Seen*: visible in the photo. *Measured*: counted or computed. *Written*: the book says so, and a house may have been rebuilt since; check the roof in A. Walls that no source describes are marked "not known".
 
 **Whose row it is.** A row belongs to the session whose ground it lies on; plain boxes beyond the old edge go by the rectangles of 26 December in [team-b.md](../team-b.md). Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
-- **T53:** 53-34, 53-35 · **T69:** 69-18 to 69-20 · all others: none
+- **T53:** 53-34, 53-35 · all others: none
 
-**Five rows are open**, all under "From the street", largest first. What else is known, and smaller, stands in `docs/found/` and after "Left:" in the rows under "Struck off".
+**Two rows are open**, all under "From the street", largest first. What else is known, and smaller, stands in `docs/found/` and after "Left:" in the rows under "Struck off".
 
 ## Everywhere in Team B's districts
 
@@ -141,10 +141,7 @@ The one list by size, across all sessions; in brackets whose ground it is. Every
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 69-18 | Björnekulla, Västes gata and Östes gata, 215 homes, x -5460 to -5140, z 5410 to 5720 (T69) | White render. | Low houses in upright boards, ochre-yellow and white. | B5 p. 14, Magnus Haglund, seen | -5110,5620, 12 m up, yaw 0; -5210,5492, yaw 340 |
 | 53-35 | The printing works Wezäta, Grafiska vägen, 2227,3084 (T53) | Two floors of evenly spaced windows and a green edge. | Red brick; two floors with bands of windows, a third one set back with a band of its own and a green copper edge; a deep porch on brick pillars, red awnings. | B4 pp. 86, 88, Rickard Ribbås, seen | 2160,3110, yaw 75; 2215,3150, yaw 35; 2165,3060, yaw 115 |
-| 69-19 | Källängen, Slätvarsgatan, -6000,5190 (T69) | White render on a stone foot. | Cream-coloured boards, strong red-brick gables and strips of brick between the homes, red doors, low roofs. | B5 p. 26, Magnus Haglund, seen | -5985,5240, yaw 0; -6065,5195, yaw 60 |
-| 69-20 | Pärt Antons gata, x -5740 to -5600, z 4640 to 4900 (T69) | Cream render on a stone cellar with barred windows, with garages. | Two floors, upright profiled panels, pale blue-grey in the photo, *written*: in several colours, roofs that slope one way with a black edge, open carports. | B5 p. 24, Magnus Haglund, seen and written | -5690,4768, yaw 160; -5655,4768, yaw 200 |
 | 53-34 | The corner house of Olofshöjd in the south-west, about 1508,2365 (T53) | A cream timber house on a stone ground floor, under a brown hipped roof. | Orange-red brick, three to four floors, a high edge of brown sheet over a pale concrete ground floor with a band of windows. The next house, 1487,2340, is of the same brick, with shop windows below. | B4 p. 60, Sanja Peter, seen | 1470,2392, yaw 50; 1500,2400, yaw 0 |
 
 ## Struck off
@@ -782,5 +779,8 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | 59-14 | The slabs and the shop at Friskväderstorget, -4414,-1910; -4451,-2006 (T59) | #2410 | Level rows of windows in red-brown frames on the long slab, flat bays with balconies beside them, shops under a canopy on white posts; light blue boards and a blue foot on the short one; the shop in red-brown brick with a thin row of high windows. |
 | 59-15 | Sjumilaskolan, -4443,-2092 (T59) | #2410 | Yellow plaster under low vaults of felt, three porches and a bridge under green copper, an arcade on red pillars, two sports halls with painted gables. Their roofs are felt in A, not copper as this row said. |
 | 66-18 | The two rows at Vårväderstorget, x -4490 to -4400, z -653 to -525, and the larger house beside them (T66) | T66, 29 December | Shops under a long canopy of pale sheet on pairs of columns, a band of dark windows over them, an edge of grey sheet with standing seams; the western row in three steps, the eastern in two; the house on five round arches; dark roofs with the pale strip. Left: the sides to the car parks, the doors and the shop windows are guesses; in the square the stairs, beds and bowls are not as in B5. |
+| 69-18 | Björnekulla, x -5460 to -5140, z 5410 to 5720 (T69) | T69, 29 December | Whole rows in upright boards, ochre-yellow, pale white or peach, closed at both ends; white door niches, a white line above the windows, a thin black edge. Left: the aerial photo shows the colour of four rows, that of the others is a guess; so are the garden sides. |
+| 69-19 | Källängen, Slätvarsgatan, -6000,5190 (T69) | T69, 29 December | Closed gables and strips between the homes of red-brown brick, cream boards upstairs, cream, pale blue or white below, red doors under small roofs, a white chimney for each home. Left: the garden sides are a guess; the homes round courts in the west are still in white render. |
+| 69-20 | Pärt Antons gata, x -5740 to -5600, z 4640 to 4900 (T69) | T69, 29 December | Upright panels in a colour for each front of a home, mostly pale blue-grey, roofs that slope to the gardens, white balconies, and open white carports with closed stores in place of the garages. Left: which home has which colour is a guess; the cells on some carports and the slatted fences are not there. |
 | 70-19 | Hallstenshagen, about 80 homes round -4917,6456 (T70) | T70, 29 December | Upright boards, one narrow band of windows along each gable, fences of planks between the gardens. The city's aerial photo of 2025 shows most homes white today, 17 yellow, and the fences in the same two colours: so they are painted. Left: which home is the grey-blue one of the photo is a guess (the bluest in 2025, -4881,6492), and so are the length of the bands and the windows at the ground. |
 | 70-20 | The six blocks round open yards, Beryllgatan, x -4900 to -4600, z 5450 to 5720 (T70) | T70, 29 December | Wider brown-red bands with grey-beige fields between the windows, balconies let into the wall from the ground floor up, the raised corners open below on pillars. Left: the way through from there into the yard, which ends at a wall with a door; how many pillars there are is a guess. |
