@@ -78,6 +78,7 @@ PATHS = {
 CUT, LANES_END = (-15783, -30979, -16946, -32186), (-1560.4, 3137)
 PLOTS = (-1158, 3468)  # the kitchen gardens in Änggården: the shade of the wood on them had been taken for evergreens
 PAVED = [[(-1571.9, 3046.1), (-1577, 3052.5)], [(-1624.3, 3176.9), (-1624.2, 3189.3)]]  # both ends of the walk, across the pavement and the lane: asphalt
+CROSSED = [[(1371.5, -572.5), (1366, -577), (1352, -588), (1344, -594.4), (1335, -602.5)], [(1351, -588.8), (1340, -578), (1330, -568), (1321.5, -560.5)]]  # the gravel paths of the walled cemetery by the railway at Svingeln, by the photo: its graves stand along them
 BIRCHES = [(-1655, 3090), (-1640, 3070), (-1613, 3066), (-1600, 3086), (-1613, 3114), (-1636, 3118)]  # weeping birches round the basin, older than the park
 MORE = [(-1649.8, 3090.2)]
 FELLED = [(-1579.2, 3100.4), (-1589.6, 3120.4), (-1620, 2363.6), (-1640, 2204.8), (-651.6, 2740.4), (-650, 2745.2)]  # on the lane and beside it, in the pens, and on the lawn by Botaniska's glasshouses: nothing stands there
@@ -89,12 +90,17 @@ WOODS = {
 }
 # Slopes under brushwood of some 1 to 4 m on the photo, too low for the heights of canopy.py: they were lawns with a few trees. Between two rows of
 # houses in the west of Masthugget, on both sides of the rock on Skansberget, and inside a turning loop of the trams.
+# Then the hill of Skansen Lejonet, west and north of the tower, and the edge of the reed bed at (1480, 2505).
 THICKETS = [
     [(-1275, 1372), (-1259, 1372), (-1256, 1386), (-1252, 1400), (-1252, 1425), (-1249, 1440), (-1247, 1465), (-1261, 1465), (-1266, 1440), (-1270, 1415)],
     [(-772, 1202), (-764, 1200), (-753, 1212), (-740, 1226), (-737, 1234), (-745, 1240), (-748, 1250), (-757, 1252), (-772, 1264), (-779, 1256), (-783, 1246), (-776, 1228)],
     [(-737, 1240), (-722, 1244), (-710, 1262), (-711, 1288), (-740, 1288), (-746, 1262), (-738, 1254)],
     [(523, 2911), (530, 2918), (531, 2945), (527, 2958), (505, 2960), (495, 2946), (505, 2937), (516, 2922)],
+    [(1283, -795), (1300, -812), (1318, -822), (1330, -826), (1332, -812), (1322, -803), (1313, -790), (1310, -778), (1300, -772), (1285, -776)],
+    [(1340, -836), (1362, -834), (1380, -826), (1384, -818), (1366, -816), (1354, -820), (1345, -824)],
+    [(1500, 2482), (1512, 2478), (1520, 2500), (1518, 2530), (1505, 2535), (1500, 2520), (1505, 2505)],
 ]
+OPENED = [(-1990, -560), (-1822, -560), (-1822, -480), (-1990, -480)]  # no wood any more: rough grass between the motorway and the railway, and a few saplings
 STEMS = 3.6  # m between two bushes in them
 # Beyond the eastern edge: a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
 GROUND = [
@@ -202,7 +208,7 @@ def main(raw="data-raw", data="public/data"):
             at = next(i for i in range(0, len(s["p"]), 2) if tuple(s["p"][i:i + 2]) == STARTS[key[:2]])
             s = s | {"p": s["p"][at:]}
         segments.append(s | {"p": flat(PATHS[key])} if key in PATHS else s)
-    ends = [{"t": "road", "c": "footway", "p": flat(p), "s": 1, "new": 1} for p in PAVED]
+    ends = [{"t": "road", "c": "footway", "p": flat(p), "s": kind, "new": 1} for kind, lines in ((1, PAVED), (3, CROSSED)) for p in lines]
     layer["segments"] = segments + [s for s in ends if s not in segments]
     pack.write_layer(data / "roads.json", layer)
 
@@ -228,6 +234,9 @@ def main(raw="data-raw", data="public/data"):
         print(name, "touches", len(near), "woods")
         parts = [g for g in shapely.get_parts(wood.difference(shapely.union_all(near))) if g.area > 100]
         layer["woods"] += [w for g in parts if (w := {"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)]}) not in layer["woods"]]
+    for w in layer["woods"]:
+        if (g := outline(w["r"])).intersects(ring(OPENED).buffer(-1)):
+            w["r"] = [dm(r.coords[:-1]) for r in (g.difference(ring(OPENED)).exterior,)]
     pack.write_layer(data / "trees.json", layer)
 
     layer = load("canopy")  # it leaves out what no map called a wood

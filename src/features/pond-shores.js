@@ -1,13 +1,15 @@
 // The edge between still water and land: wet earth, sedge and reeds round ponds and lakes, a stone rim round pools.
 // Where the reeds stand is made up; the outlines of the water are from the map.
-import { distSqToSegment, flatToXZArray } from '../core/geo.js';
+import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { isSunk } from '../core/low-water.js';
 import { poolWater } from '../bridges/harbour-pool.js';
 import { PLASKIS } from './paddling-pool.js';
+import { REED_BEDS } from '../yards/park-ground.js';
 import { gardenPool } from '../yards/pools.js';
 
 const NATURAL = new Set(['pond', 'lake', 'reservoir']), BUILT = new Set(['reflecting_pool', 'swimming_pool']);
 const STEP = 2.2;       // m between points along the shore
+const CLUMPS = 1.3;     // m from one clump to the next in a bed away from the shore
 const RIM = 0.35, RIM_UP = 0.1, HIGH_RIM = { Spegeldammen: 0.2 }; // m, width and height of a stone rim
 // Across the wet edge, from the water to the land: [m outwards, how much it hides, brightness].
 const ACROSS = [[-0.8, 0, 0.55], [-0.08, 0.6, 0.6], [0.16, 0.7, 0.95], [0.7, 0, 1.25]];
@@ -36,6 +38,14 @@ export default {
           plant(ctx, shore, stands, rnd);
         }
       });
+    }
+
+    for (const ring of REED_BEDS.map((p) => p.flat())) {
+      const { minx, minz, maxx, maxz } = ringBounds(ring);
+      for (let x = minx; x < maxx; x += CLUMPS) for (let z = minz; z < maxz; z += CLUMPS) {
+        const px = x + rnd() * CLUMPS, pz = z + rnd() * CLUMPS;
+        if (pointInRing(px, pz, ring)) stands[0].push([px, ctx.heightAt(px, pz), pz, 0.7 + 0.5 * rnd()]);
+      }
     }
 
     const edge = new THREE.BufferGeometry();
