@@ -36,7 +36,15 @@ export function* chevrons(ctx, streets) {
         if (b - a < LEAST) continue;
         const at = (off, ahead) => [x - p.uz * side * off + p.ux * way(p) * ahead, z + p.ux * side * off + p.uz * way(p) * ahead];
         const tip = same ? (a + b) / 2 : b, run = Math.min(4, same ? (b - a) * 0.6 : b - a);
-        for (const end of same ? [a, b] : [a]) if (ground(ctx, streets, ...at(end, run)) && ground(ctx, streets, ...at(tip, 0))) out.push([at(tip, 0), at(end, run), at(end, run + STROKE), at(tip, STROKE)]);
+        const stroke = (end) => { // shorter where the ground narrows ahead
+          for (; Math.abs(end - tip) > LEAST / 3; end += Math.sign(tip - end) * STEP) {
+            const all = [at(tip, 0), at(end, run), at(end, run + STROKE), at(tip, STROKE)];
+            if (all.every(([u, v]) => free(ctx, streets, u, v))) return all;
+          }
+          return null;
+        };
+        const strokes = (same ? [a, b] : [a]).map(stroke);
+        if (strokes.every(Boolean)) out.push(...strokes); // no half of an arrow
       }
     }
   }
@@ -55,7 +63,15 @@ export function forkBeside(ctx, streets, p, x, z) {
   return !!next && next.dot * way(p) * way(next.q) > 0 && forks(p, next.q, x, z);
 }
 
-const ground = (ctx, streets, x, z) => ctx.onMedian(x, z) || streets.covering(x, z, 1 << MAJOR);
+/** May an arrow reach to x,z? It is paved there, and no lane: between the edge lines of no road. */
+function free(ctx, streets, x, z) {
+  if (streets.around(x, z).some((o) => {
+    if (o.kind !== MAJOR || along(o, x, z) % o.len === 0) return false;
+    const off = (x - o.ax) * -o.uz + (z - o.az) * o.ux, lines = edgeLines(o), [least, most] = lines.length > 1 ? [Math.min(...lines), Math.max(...lines)] : [-o.hw, o.hw];
+    return off > least && off < most;
+  })) return false;
+  return ctx.onMedian(x, z) || !!streets.covering(x, z, 1 << MAJOR);
+}
 
 /** The carriageway on that side of p at x,z, if nothing but paved ground lies between: { q, to: m to its nearer edge line, paved: m between the two asphalts, dot }. */
 function across(ctx, streets, p, x, z, side, from) {
