@@ -225,7 +225,7 @@ function plan({ segments, shore, ground }) {
   besideStreets(decks, segments, owned, ground);
   const flat = layFlat(segments, owned, (x, z) => trackAt('tram', x, z, widthOf({ t: 'rail' })));
   openPassages(grid, segments, owned, ground);
-  chooseFeet(decks.filter((d) => d.land), land.free);
+  chooseFeet(decks, roomBelow(decks, segments, grid));
   return { decks, deckAt, cuts: [...railCuts, ...longer, ...land.cuts, ...flat] };
 }
 
@@ -674,15 +674,30 @@ const endsOn = (a, b) => touches(b, a[0], a[1]) || touches(b, a[a.length - 2], a
 /** Where columns stand under a deck on land, across it in shares of half its width. */
 export const feet = (d) => (d.hw > 2.5 ? [-0.55, 0.55] : [0]);
 
+/** Tells whether a column of deck d that is y high at (x, z) and r around stands clear of every street, path and track that passes below: on the ground, or on a lower deck. */
+function roomBelow(decks, segments, grid) {
+  const MOST = 1.1, lines = new Grid(20), own = new Set(decks.map((d) => d.s));
+  for (const s of segments) if ((s.t === 'road' || s.t === 'rail') && !s.tu && !(s.t === 'rail' && s.lv < 0 && s.c !== 'tram')) {
+    const hw = widthOf(s) / 2, m = hw + MOST, raised = own.has(s);
+    for (let i = 2; i < s.p.length; i += 2) {
+      const ax = s.p[i - 2] / 10, az = -s.p[i - 1] / 10, bx = s.p[i] / 10, bz = -s.p[i + 1] / 10;
+      lines.insert({ s, hw, raised, ax, az, bx, bz }, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
+    }
+  }
+  const above = (e, x, z, y) => e.raised && grid.at(x, z).some(({ a, b, d }) => d.s === e.s && (a.y + b.y) / 2 > y - 1.5 && distSqToSegment(x, z, a.x, a.z, b.x, b.z) < (d.hw + MOST) ** 2);
+  return (d, x, z, y, r) => !lines.at(x, z).some((e) => e.s !== d.s && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < (e.hw + r) ** 2 && !above(e, x, z, y));
+}
+
 /** Marks the samples under which columns stand, moved along where a street is in the way. */
 function chooseFeet(decks, free) {
   const taken = new Grid(20);
   for (const d of decks) {
+    if (!d.land) continue;
     const apart = d.hw > 2.5 ? 22 : 14;
     for (const p of d.pts) {
-      const { x, z, h, nx, nz } = p;
-      if (h < 2.6 || taken.near(x, z, apart).some((c) => c.hw === d.hw && Math.hypot(c.x - x, c.z - z) < apart)) continue;
-      if (!feet(d).every((f) => free(x + nx * d.hw * f, z + nz * d.hw * f, 1.1))) continue;
+      const { x, z, y, h, nx, nz } = p;
+      if (h < 2.6 || taken.near(x, z, apart).some((c) => c.hw === d.hw && Math.hypot(c.x - x, c.z - z) < apart && Math.abs((c.x - x) * nx + (c.z - z) * nz) < 2 * d.hw + 1)) continue; // not those of a bridge beside it
+      if (!feet(d).every((f) => free(d, x + nx * d.hw * f, z + nz * d.hw * f, y, 1.1))) continue;
       taken.insert({ x, z, hw: d.hw }, x, z, x, z);
       p.foot = true;
     }
