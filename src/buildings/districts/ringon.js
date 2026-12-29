@@ -44,10 +44,15 @@ export const LOOKS = {
   ringTall: { style: LAMELLA, plain: 1, walls: [PALE], roof: 'flat', cap: '#a7adb0', board: 0.4, deck: ['#a3b0b0'] },
   ringDark: flat(['#3b3f41']),
   ringSilo: flat(['#dcddd8'], { cap: '#c9cac5', deck: ['#d5d6d1'] }), // the concrete works' row of silos
+  // By the Tingstad tunnel, off the aerial photo of 2025; walls as guessed as the rest.
+  ringRoundSilo: flat(['#c4c4be'], { blind: 1, gable: '#c4c4be', cap: '#a9a9a4', deck: ['#a8a8a2'] }), // the round silo, 35 m
+  ringTwoTone: ridge(['#7d3a32'], { sheet: '#6b4c42', sheetBy: { col: '#a34a3f', at: [[1365, -1650]] } }), // red sheet to the south-west, brown to the north-east
+  ringTunnel: flat(['#8f9290'], { blind: 1, gable: '#8f9290', cap: '#6d7478', deck: ['#6f777b'] }), // the tunnel's southern building
   ringPark: flat(['#a9aca9'], { deck: ['#8d9395'] }), // the rail and tram depots
 };
 
 const HOUSES = [
+  [1336, 1639, 'ringRoundSilo'], [1384, 1682, 'ringTwoTone'], [1379, 1656, 'ringDark'], [1332, 1477, 'ringTunnel'], [1334, 1473, 'ringTunnel'], [1325, 1465, 'ringTunnel'],
   // The report shows these, or the aerial photo does.
   [594, 1986, 'ringTent'], [653, 1964, 'ringConcrete', 7.3, 2], [555, 1958, 'ringTent'], [516, 1943, 'ringTent'], [662, 1935, 'ringTent', 3.5, 1],
   [388, 1918, 'ringPark'], [29, 1778, 'ringPark'], [912, 1736, 'ringBlueSilver'],

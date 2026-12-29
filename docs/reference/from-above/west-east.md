@@ -339,14 +339,10 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (3095, -545) 60 x 70 m: in the game lawn with trees; in the photo a storage yard with timber, stones and pallets round the houses, dense shrubs to the east.
 - (3027, 57) 14 x 13 m: in the game a grey villa; in the photo no house, an open plot of asphalt and gravel, 28 x 24 m.
 
-## T43: Rambergsstaden, Lindholmen (8)
-- **(-2595, -1087)** 68 x 20 m: in the game only the end of the hall and an empty yard; in the photo a separate long building with a brown sedum roof and grey plant room stands in front of it.
-- **(-2465, -560)** 50 x 55 m: in the game an empty paved plot beside the depot; in the photo a new angled building with dark roofs, about finished outside.
+## T43: Rambergsstaden, Lindholmen (4)
 - (-2285, -1280) 70 x 60 m: in the game lawn and loose asphalt patches surround the open-air pool; in the photo a continuous light stone and timber deck reaches the pool on all sides.
 - (-2370, -690) 80 x 80 m: in the game weedy waste ground with two containers; in the photo a lorry yard: pale gravel and asphalt, some 25 trailers and lorries in rows.
-- (-2320, -953) 70 x 45 m: in the game the whole angular block has one dark wine-red metal roof; in the photo three parts: red with many dormers in the west, pale pink-red with roof terraces in the south, orange tiles in the two northern wings.
 - (-2535, -460) 60 x 50 m: in the game weedy waste ground eats into the car park; in the photo asphalt with rows of cars, a fenced works yard with red markings, a brown bank below.
-- (-2348, -255) 30 x 65 m: in the game one flat grey roof; in the photo a broad yellow-brown planted roof with a smaller grey top storey standing on it.
 - (-2225, -540) 110 x 120 m: in the game a blotchy brown-grey surface with three trees standing in it; in the photo a fresh, almost black, sharp-edged asphalt field without trees.
 
 ## T45, T16: streets (56)

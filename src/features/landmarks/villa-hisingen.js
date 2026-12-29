@@ -1,20 +1,17 @@
-// Heymanska villan on the corner of Vasagatan and Viktoriagatan, and two churches on Hisingen: Lundby gamla kyrka and
-// Rambergskyrkan. Outlines come from the map data. Heights, windows, roofs, turrets, materials and colours are
-// interpretations, and so is which part of Rambergskyrkan is church and which is parish house.
+// Heymanska villan on the corner of Vasagatan and Viktoriagatan, and Lundby gamla kyrka on Hisingen.
+// Outlines come from the map data. Heights, windows, roofs, turrets, materials and colours are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, lid, rect } from './facade.js';
 
-const brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre');
+const stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre');
 const ROUGH = paint('#938b80', 'granite'), BUFF = stone('#bcb09b'), IRON = paint('#25292b', 0), LAMP = paint('#d2bb88', 'paneLit'), FELT = paint('#65686a', 0);
 const VILLA = plaster('#c9bfa9'), VILLA_TRIM = stone('#a99f8d'), VILLA_ROOF = paint('#76564a', 'tile'), VERDIGRIS = paint('#84a89a', 'copper');
 const LIME = plaster('#e0ddd3'), LIME_TRIM = plaster('#ebe8de'), LIME_ROOF = paint('#815c4c', 'tile'), SHINGLE = paint('#4b423b', 'wood'), SHINGLE_TRIM = paint('#5f544a', 'wood');
-const YELLOW = brick('#b3a283'), YELLOW_DARK = brick('#94846a'), METAL = paint('#74827c', 'copper'), CONCRETE = stone('#b9b6ad');
 const OAK = paint('#4c3727', 'wood'), OAK_BAR = paint('#694d38', 'wood'), WHITE_BAR = C.trim;
 
 export default [
   { name: 'Heymanska villan', at: [-97, 1000], origin: [-97, 1000], heading: 105.9, door: [2.2, 10.4], build: villa },
   { name: 'Lundby gamla kyrka', at: [-3079, -617], origin: [-3079, -617], heading: 2.2, door: [-7.2, 7], hall: true, build: lundby },
-  { name: 'Rambergskyrkan', at: [-1658, -1394], origin: [-1658, -1394], heading: -100.1, door: [-5, 14.4], hall: true, build: ramberg },
 ];
 
 const mid = (e) => [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2];
@@ -70,22 +67,3 @@ function lundby(p, f, drop) {
 }
 
 /** Rambergskyrkan: post-war yellow brick, a tall church room with a steep copper roof and a low parish house. */
-function ramberg(p, f, drop) {
-  const slot = { frame: CONCRETE, fw: 0.09, bars: [0, 5], bar: CONCRETE, depth: 0.4, lit: 1, sill: 0.08 }, wide = { frame: CONCRETE, fw: 0.1, bars: [2, 0], bar: OAK_BAR, sill: 0.1, lit: 0.6 };
-  const block = (r, eave) => { f.band(r, -drop, 0.3, 0.06, CONCRETE); f.walls(r, 0.3, eave, YELLOW); f.band(r, eave - 0.32, eave, 0.14, METAL); return edges(r); };
-  // Church room, ridge along x, brick gables with a pattern of slots.
-  const church = rect(-13.3, 4.4, -16.3, -3.9), [cBack, cSouth, cFront, cNorth] = block(church, 9.8); f.hip(-13.3, 4.4, -16.3, -3.9, 9.8, 19.5, METAL, { over: 0.25, end: 0, wall: YELLOW });
-  f.row(cBack, 9, 3.6, 0.6, 5.2, { ...slot, margin: 1 }); for (const x of [-12, -10.2, 3.4]) f.window(x, -3.9, 0, 1, 3.6, 0.6, 5.2, slot);
-  for (const [e, s] of [[cSouth, 1], [cNorth, -1]]) { const x = mid(e)[0], c = mid(e)[1]; for (let i = -3; i <= 3; i++) f.window(x, c + i * 1.35, s, 0, 4 + Math.abs(i) * 0.35, 0.5, 10.8 - Math.abs(i) * 2.1, { ...slot, bars: [0, 7 - Math.abs(i)] }); }
-  // Parish house, one tall storey over a basement, flat roof with a wide edge.
-  const house = rect(-8.6, 15, 0.3, 11.65), [, hSouth, , hWest] = block(house, 5.4); lid(f, p.grow(house, 0.14), [3, 6], 5.41, FELT); for (const [a, b] of [[-1.4, 15]]) f.row({ a: [b, 11.65], b: [a, 11.65], len: b - a, n: [0, 1] }, 5, 1.5, 2.3, 2, { ...wide, margin: 0.4 });
-  f.row(hSouth, 3, 1.5, 2.3, 2, { ...wide, margin: 0.6 }); for (const x of [7, 10, 13]) f.window(x, 0.3, 0, -1, 1.5, 1.9, 2, wide); f.row(hWest, 3, 1.5, 2.3, 2, { ...wide, margin: 0.8, at: () => ({}) });
-  // Glazed link between the two, and the entrance facing the street.
-  const link = rect(-8.55, 2.65, -4.2, 0.5); block(link, 4.4); lid(f, link, [-3, -2], 4.41, FELT); for (const z of [-2.8, -0.9]) { f.window(2.65, z, 1, 0, 0.4, 1.4, 3.3, { ...slot, bars: [1, 2] }); f.window(-8.55, z, -1, 0, 0.4, 1.4, 3.3, { ...slot, bars: [1, 2] }); }
-  { const X = -5, porch = rect(-8.6, -1.4, 9, 13.3); block(porch, 6); lid(f, p.grow(porch, 0.14), [X, 11], 6.01, FELT); for (const x of [X - 1.9, X, X + 1.9]) f.window(x, 13.3, 0, 1, 0.2, 1.7, 2.6, { glass: OAK, panes: true, frame: CONCRETE, fw: 0.1, out: 0.08, bars: [1, 1], bar: OAK_BAR, depth: 0.3, proud: 0.06 });
-    f.block(X, 13.3, 0, 1, 6.8, 3.15, 3.4, 1.7, CONCRETE); for (const s of [-1, 1]) p.cyl(0.08, 0.08, 3.3, 8, IRON, X + s * 3, 1.5, 14.7); p.box(0.14, 1.9, 0.12, METAL, X, 4.8, 13.42); p.box(1.15, 0.14, 0.12, METAL, X, 5.15, 13.42); p.steps(X, 13.36, 0, 1, 6, 0.2, 1.4); }
-  // Ridge cross and a slim open bell frame at the north gable.
-  for (const [x, z] of [[-15.1, -9.4], [-15.1, -7.4], [-16.9, -9.4], [-16.9, -7.4]]) p.box(0.34, 18 + drop, 0.34, CONCRETE, x, (18 - drop) / 2, z);
-  for (const y of [7, 12.5, 17.85]) { for (const z of [-9.4, -7.4]) p.box(2.1, 0.3, 0.3, CONCRETE, -16, y, z); for (const x of [-15.1, -16.9]) p.box(0.3, 0.3, 2.3, CONCRETE, x, y, -8.4); }
-  p.roof([[-17.3, -9.8], [-14.7, -9.8], [-14.7, -7], [-17.3, -7]], 18, 20.6, METAL); p.lathe([[0.75, 0], [0.62, 0.35], [0.45, 1], [0.1, 1.25]], 14, C.bronze ?? IRON, -16, 14.6, -8.4); p.limb([-16.9, 16.1, -8.4], [-15.1, 16.1, -8.4], 0.08, 0.08, IRON, 6); cross(p, -16, 20.5, -8.4);
-}

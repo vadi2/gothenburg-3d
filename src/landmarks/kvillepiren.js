@@ -10,11 +10,11 @@ const LOOKS = {
   // wall: long sides; end: short sides; rail and post: galleries; frame: round windows; door
   ostindia: { wall: '#775a4a', end: '#725545', rail: '#6f2d2c', post: '#753230', frame: '#50211f', door: '#4a2320', roof: '#6b3533', edge: '#762826' },
   ostindiaRed: { wall: '#693434', end: '#643032', rail: '#6f2d2c', post: '#753230', frame: '#50211f', door: '#4a2320', roof: '#6b3533', edge: '#762826' },
-  newcastle: { wall: '#cbc0a9', end: '#d5d8d8', rail: '#dfe1e0', post: '#e2e4e2', frame: '#d9dcdb', door: '#c9cccb', roof: '#7e8384', edge: '#d9dbda', soffit: '#dcdcd6' },
+  newcastle: { wall: '#cbc0a9', end: '#d5d8d8', rail: '#dfe1e0', post: '#e2e4e2', frame: '#d9dcdb', door: '#c9cccb', roof: '#4a525c', edge: '#d9dbda', soffit: '#dcdcd6' },
   skagen: { wall: '#a18a6d', end: '#84887a', rail: '#35393a', post: '#a9ad97', frame: '#2f3435', door: '#3a4143', roof: '#3f4346', edge: '#5d6055', soffit: '#a3a596' },
   danske: { wall: '#a7967e', end: '#ab9b84', rail: '#292b2c', post: '#b59a72', frame: '#242728', door: '#2b2e2f', roof: '#3d4144', edge: '#4a4038' },
   caribbean: { wall: '#ab9678', end: '#a79477', rail: '#58ab9e', post: '#5fb3a6', frame: '#4f9b90', door: '#24282a', roof: '#6d7678', edge: '#58ab9e' },
-  amerika: { wall: '#a1865f', end: '#a4644a', rail: '#3f2a26', post: '#a1865f', frame: '#33221f', door: '#3a2723', roof: '#40302b', edge: '#3f2a26' },
+  amerika: { wall: '#a1865f', end: '#a4644a', rail: '#3f2a26', post: '#a1865f', frame: '#33221f', door: '#3a2723', roof: '#4a525c', edge: '#3f2a26' },
 };
 const paint = (s) => {
   s.detailsFirst = true;
@@ -227,7 +227,7 @@ export const KVILLEPIREN = [
     [-771, 935, { ...turquoise, front: Wt }], [-794, 939, { ...turquoise, front: E }], [-779, 983, { ...turquoise, front: E }], [-769, 965, HUT],
   ], [[-784, 938, 1.4], [-783.3, 941.5, 1.4], [-782.6, 945, 1.4], [-785, 928, 1.4]]),
   block('Kvillepiren, orange', [
-    [-795, 755, { ...amerika, front: E, floors: 7, lift: true }], [-845, 748, { ...amerika, front: E, floors: 5, lift: true }], [-826, 731, { ...amerika, front: So, floors: 4 }], [-830, 775, { ...amerika, front: So, floors: 6, lift: true }],
+    [-830, 775, { ...amerika, front: So, floors: 6, lift: true }],
   ]),
   block('Kvillepiren, small houses', [[-772, 1064, { h: 3.2, wall: PINE }], [-773, 1024, HUT], [-739, 973, KIOSK], [-723, 995, HUT], [-694, 965, KIOSK], [-757, 736, HUT], [-770, 720, HUT], [-807, 773, HUT]]),
 ];

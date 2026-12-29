@@ -36,7 +36,8 @@ export const LOOKS = {
   rockHouse: plaster('#8f5a4b', { brick: 1, deck: ['#7d898e'], balcony: undefined }), rockStair: plaster('#8f5a4b', { brick: 1, plain: 1, balcony: undefined, noPlant: 1, deck: ['#8f999d'] }),
   rockBase: plaster('#a5a296', { plain: 1, balcony: undefined, noPlant: 1, deck: ['#94877f'] }),
   pierHouse: { style: MODERN, walls: ['#5a443b'], brick: 1, seed: 45, roof: 'flat', cap: '#463935' },
-  harbourOffice: { style: MODERN, homes: 0, walls: ['#b4bf6a'], seed: 45, roof: 'flat', cap: '#d4d8d2', deck: PALE }, // bands of glass with yellow-green between
+  harbourOffice: { style: MODERN, homes: 0, walls: ['#b4bf6a'], seed: 45, roof: 'flat', cap: '#d4d8d2', deck: ['#7d6b38'], planted: 1, noPlant: 1,
+    tower: [{ ring: [-2347, 270, -2337, 263, -2350.5, 240.5, -2361, 247], h: 18.4, wall: '#8b9498', blind: 1, cap: '#7d878d', noPlant: 1 }] }, // bands of glass with yellow-green between; on the planted roof a grey top floor, 2025
 };
 
 // A point inside each house (metres east and north), its look, its height in metres where the map has none.
