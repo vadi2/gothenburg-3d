@@ -1,4 +1,4 @@
-// The yard of the hauliers east of the bus terminal in Lundby: a sheet of asphalt with cars along its fences, lorries, trailers, containers and skips. Traced on the city's aerial photo of 2025 (CC0): places and colours are its own, the makes are not known. Format: ../far.js; x east and z south in metres.
+// The yard of the hauliers east of the bus terminal in Lundby: a sheet of asphalt with cars along its fences (the rows by the fence in the west: bays.json), lorries, trailers, containers and skips. Traced on the city's aerial photo of 2025 (CC0): places and colours are its own, the makes are not known. Format: ../far.js; x east and z south in metres.
 const WHITE = '#e2e3e1', GREY = '#8f9598', BLUE = '#1f5f9e', SAND = '#cfc6b2', RUST = '#8a4a34', YELLOW = '#d3a62c';
 
 export const YARDS = [
@@ -8,10 +8,6 @@ export const YARDS = [
 export const COURTS = [['#8b8a80', [[-3255, -1045], [-3243, -1038.3], [-3250.8, -1025.8], [-3262.5, -1031.7]]]];
 
 export const ROWS = [
-  [-3265.8, -1089.2, -3285.5, -1063, 10, 155, 100],
-  [-3287, -1060.3, -3305, -1020, 13, 155, 100],
-  [-3260, -1078.3, -3273.3, -1052.5, 10, 155, 90],
-  [-3280, -1043.3, -3290, -1021.3, 6, 155, 85],
   [-3249.2, -1078.8, -3229.5, -1068.3, 5, 152, 100],
   [-3220.3, -1063.3, -3181.7, -1041.7, 9, 151, 100],
   [-3176.3, -1038, -3153.3, -1026.7, 6, 154, 100],
