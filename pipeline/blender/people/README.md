@@ -24,6 +24,7 @@ What went wrong on the way, so that nobody repeats it:
 - Arms close to the hips drag the cuffs off the wrists; cuffs are pinned and the arms held a little out.
 - The clear dome over the iris covers it in a game; it is dropped and the shine is the shader's.
 - The body under the clothes is never exported.
+- Trousers of under 4000 points crumple into spikes above the shoe and end in a jagged hem: `rounded` in `export.py` evens them out below the knee and cuts every face into four.
 - The hem of a sweater rolls up over the waistband of some trousers: `hem=.7` holds it.
 - Cloth on the body itself folds along the edge of the chest muscles, sinks between the buttocks and hangs on belt loops: it falls on a smooth
   shape instead, whose level slices are convex and which reaches round the trousers.
