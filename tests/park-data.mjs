@@ -103,6 +103,7 @@ for (const [x, z, turf] of [[2464, 1837, 'deepturf'], [2252, 400, 'deepturf'], [
 const whole = pitches.filter((p) => !p[7]), twice = whole.filter((p, i) => whole.some((q, k) => k < i && Math.hypot(p[0] - q[0], p[1] - q[1]) < 50));
 for (const [x, z, surface] of [[-2338.5, 1406, 'worngrass'], [-3217.8, 2401.7, 'deepturf'], [-3728, -691, 'greygravel'], [-3659, 879, 'paleturf'], [-3090.6, 2493, 'brightturf'], [-2148, -1335, 'nightturf']]) check(`The pitch at ${x}, ${z} is ${surface}`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 1 && p[6] === surface), 'pitch_looks.py');
 const mistakes = [[-2868.3, 2181.6], [-2352.6, 1412.5], [-2300.5, 1391.7], [-3224.6, 2401.5], [-3184.3, 2398.9]].filter(([x, z]) => pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 1));
+check('No asphalt under the gravel pitch at -3728, -691', !landuse.some((l) => l.c === 'asphalt' && on(-37280, 6910, l)), 'inner_yards.py goes before pitch_looks.py');
 check('No pitch that is part of another one, or gone', !mistakes.length, mistakes.join(' ') || 'pitch_looks.py');
 check('No pitch is there twice', !twice.length, twice.map((p) => `${p[0] / 10},${-p[1] / 10}`).join(' ') || 'none');
 for (const [x, z, surface] of [[2224, 5666, 'turf'], [-4350, -3085, 'deepturf'], [-4411, -3087, 'greygravel']]) check(`Beyond the streets there is a pitch of ${surface} at ${x}, ${z}`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 3 && p[6] === surface), 'pitches.json');

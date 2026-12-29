@@ -1,7 +1,7 @@
 """How the pitches look on the City of Gothenburg's aerial photo of 2025 (CC0): the shade of artificial grass, and a few places the map has wrong -> pitches.json, landuse.json.
 
 Usage: python3 -I pipeline/pitch_looks.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data; squares of the photo that are not in RAW_DIR yet are fetched, as in crowns.py)
-Run it after pitches.py and far_pitches.py, and before wood_edges.py. Running it twice changes nothing.
+Run it after pitches.py, far_pitches.py and inner_yards.py, and before wood_edges.py. Running it twice changes nothing.
 """
 import json, math, pathlib, sys
 
