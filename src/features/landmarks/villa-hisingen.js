@@ -1,5 +1,5 @@
 // Heymanska villan on the corner of Vasagatan and Viktoriagatan, and two churches on Hisingen: Lundby gamla kyrka and
-// Rambergskyrkan. Outlines come from the map data. Heights, windows, roofs, turrets, materials and colours are
+// Rambergskyrkan. Outlines come from the map data (the additions of Lundby gamla kyrka: the city's survey). Heights, windows, roofs, turrets, materials and colours are
 // interpretations, and so is which part of Rambergskyrkan is church and which is parish house.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, lid, rect } from './facade.js';
@@ -7,19 +7,22 @@ import { edges, lid, rect } from './facade.js';
 const brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre');
 const ROUGH = paint('#938b80', 'granite'), BUFF = stone('#bcb09b'), IRON = paint('#25292b', 0), LAMP = paint('#d2bb88', 'paneLit'), FELT = paint('#65686a', 0);
 const VILLA = plaster('#c9bfa9'), VILLA_TRIM = stone('#a99f8d'), VILLA_ROOF = paint('#76564a', 'tile'), VERDIGRIS = paint('#84a89a', 'copper');
-const LIME = plaster('#e0ddd3'), LIME_TRIM = plaster('#ebe8de'), LIME_ROOF = paint('#815c4c', 'tile'), SHINGLE = paint('#4b423b', 'wood'), SHINGLE_TRIM = paint('#5f544a', 'wood');
+const LIME = plaster('#e0ddd3'), LIME_TRIM = plaster('#ebe8de'), LIME_ROOF = paint('#8f5f49', 'tile'), SHINGLE = paint('#4b423b', 'wood'), RED = paint('#8c4236', 'wood'), RED_TRIM = paint('#733329', 'wood');
 const YELLOW = brick('#b3a283'), YELLOW_DARK = brick('#94846a'), METAL = paint('#74827c', 'copper'), CONCRETE = stone('#b9b6ad');
 const OAK = paint('#4c3727', 'wood'), OAK_BAR = paint('#694d38', 'wood'), WHITE_BAR = C.trim;
 
+/** Lundby gamla kyrka, off the city's survey: the porch and the sacristy on its south side, and the bell tower that stands by itself in the churchyard. */
+const ADDED = [rect(-10.6, -4.1, 5.9, 8.9), rect(-0.9, 4.85, 5.9, 8.9)], BELLS = [-3, 22];
+const TOWER = [[-3.1, 0.2], [-1.7, -2.2], [1.6, -2.2], [3.1, 0], [1.7, 2.3], [-1.6, 2.3]].map(([x, z]) => [BELLS[0] + x, BELLS[1] + z]);
+
 export default [
   { name: 'Heymanska villan', at: [-97, 1000], origin: [-97, 1000], heading: 105.9, door: [2.2, 10.4], build: villa },
-  { name: 'Lundby gamla kyrka', at: [-3079, -617], origin: [-3079, -617], heading: 2.2, door: [-7.2, 7], hall: true, build: lundby },
+  { name: 'Lundby gamla kyrka', at: [-3079, -617], origin: [-3079, -617], heading: 2.2, door: [-7.2, 9.6], hall: true, solids: [...ADDED, TOWER], build: lundby },
   { name: 'Rambergskyrkan', at: [-1658, -1394], origin: [-1658, -1394], heading: -100.1, door: [-5, 14.4], hall: true, build: ramberg },
 ];
 
 const mid = (e) => [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2];
 const lantern = (p, x, y, z) => { p.limb([x, y + 0.42, z], [x, y + 0.42, z + 0.5], 0.03, 0.03, IRON, 5); p.box(0.26, 0.44, 0.26, LAMP, x, y + 0.1, z + 0.5); p.box(0.36, 0.08, 0.36, IRON, x, y + 0.36, z + 0.5); };
-const cross = (p, x, y, z, k = 1) => { p.box(0.1 * k, 1.5 * k, 0.1 * k, C.gold, x, y + 0.75 * k, z); p.box(0.8 * k, 0.1 * k, 0.1 * k, C.gold, x, y + 1.05 * k, z); };
 
 /** Heymanska villan: a town villa in pale plaster on granite, with a round corner tower, a bowed porch and tiled roofs. */
 function villa(p, f, drop) {
@@ -48,25 +51,37 @@ function villa(p, f, drop) {
   f.drain(south, south.len - 0.5, -drop, EAVE - 0.35, { out: 0.24 }); f.drain(side(17.4, 5.8, 8), 0.4, -drop, 7.05, { out: 0.24 });
 }
 
-/** Lundby gamla kyrka: a small whitewashed village church with a three-sided choir and a dark wooden bell turret. */
+/** Lundby gamla kyrka: a small whitewashed village church with a three-sided choir, a porch and a sacristy under copper, and a bell tower of red boards that stands south of it. No picture of the tower's sides was at hand: its height is by its shadow, the rest a guess. */
 function lundby(p, f, drop) {
   const EAVE = 4.7, ring = [[4.85, 5.9], [-10.9, 5.9], [-10.9, -6.1], [4.85, -6.1], [7.5, -2.6], [7.5, 2.4]].reverse(), all = edges(ring);
   const w = { frame: LIME_TRIM, fw: 0.18, bars: [2, 4], bar: WHITE_BAR, arch: true, sill: 0.16, lit: 0.9, depth: 0.34 };
   f.band(ring, -drop, 0.35, 0.16, ROUGH); f.walls(ring, 0.35, EAVE, LIME); f.band(ring, EAVE - 0.28, EAVE, 0.28, LIME_TRIM);
   f.band(ring, EAVE - 0.07, EAVE - 0.01, 0.42, LIME_TRIM);
   // Roof: gable in the west, sloping round the choir in the east.
-  { const g = p.grow(ring, 0.42), W = -11.35, y = EAVE - 0.02, R0 = [W, 11, -0.1], R1 = [1.6, 11, -0.1], up = [0, 1, 0], P = ([x, z]) => [Math.max(x, W), y, z];
+  { const g = p.grow(ring, 0.42), W = -11.35, y = EAVE - 0.02, R0 = [W, 11, -0.1], R1 = [4.7, 11, -0.1], up = [0, 1, 0], P = ([x, z]) => [Math.max(x, W), y, z];
     for (const e of edges(g)) { if (e.n[0] < -0.9) continue; const a = P(e.a), b = P(e.b); if (Math.abs(e.n[0]) < 0.2) { const [l, r] = a[0] < b[0] ? [a, b] : [b, a]; f.quad(LIME_ROOF, l, r, R1, R0, up); } else f.tri(LIME_ROOF, a, b, R1, up); }
     f.tri(LIME, [-10.9, EAVE, -6.1], [-10.9, EAVE, 5.9], [-10.9, 10.85, -0.1], [-1, 0, 0]); }
-  for (const x of [-3.6, 0.6, 3.6].slice(0, 2)) for (const [z, s] of [[5.9, 1], [-6.1, -1]]) f.window(x, z, 0, s, 1.5, 1.35, 2.35, w); f.window(-7.2, -6.1, 0, -1, 1.5, 1.35, 2.35, w);
+  for (const x of [-7.2, -3.6, 0.6]) f.window(x, -6.1, 0, -1, 1.5, 1.35, 2.35, w);
+  f.window(-2.5, 5.9, 0, 1, 1.5, 1.35, 2.35, w); // between the porch and the sacristy
   for (const e of all) if (Math.abs(e.n[0]) > 0.3 && e.n[0] > 0) f.window(...mid(e), ...e.n, 1.5, 1.15, 2.35, { ...w, bars: [1, 4] });
-  // South door with a small tiled porch roof, and a door in the west gable.
-  f.window(-7.2, 5.9, 0, 1, 0.2, 1.5, 2.7, { arch: true, glass: OAK, planks: true, frame: BUFF, fw: 0.24, out: 0.16, bars: [1, 1], bar: OAK_BAR, depth: 0.36, proud: 0.16 }); f.pediment(-7.2, 5.9, 0, 1, 2.6, 3.4, 0.95, 0.1, LIME, LIME_TRIM, LIME_ROOF, 0.55); p.steps(-7.2, 6.06, 0, 1, 2.2, 0.2, 0.7); lantern(p, -5.75, 2, 5.9);
+  // The porch with the south door, and the sacristy: lean-tos under copper.
+  for (const lean of ADDED) {
+    const LOW = 3, [x0, x1] = [Math.min(...lean.map(([x]) => x)), Math.max(...lean.map(([x]) => x))], z0 = 5.9, z1 = 8.9, over = 0.25;
+    f.band(lean, -drop, 0.35, 0.16, ROUGH); f.walls(lean, 0.35, LOW, LIME);
+    for (const [x, s] of [[x0, -1], [x1, 1]]) f.tri(LIME, [x, LOW, z0], [x, LOW, z1], [x, EAVE - 0.3, z0], [s, 0, 0]);
+    const [a, b, c, d] = [[x0 - over, LOW - 0.1, z1 + over], [x1 + over, LOW - 0.1, z1 + over], [x1 + over, EAVE - 0.3, z0], [x0 - over, EAVE - 0.3, z0]];
+    f.quad(VERDIGRIS, a, b, c, d, [0, 1, 0.5]); f.quad(LIME_TRIM, a, b, c, d, [0, -1, -0.5]);
+  }
+  f.window(-7.2, 8.9, 0, 1, 0.2, 1.4, 2.3, { arch: true, glass: OAK, planks: true, frame: BUFF, fw: 0.2, out: 0.12, bars: [1, 1], bar: OAK_BAR, depth: 0.36, proud: 0.12 }); p.steps(-7.2, 9.06, 0, 1, 2.2, 0.2, 0.7); lantern(p, -5.75, 2, 8.9);
+  f.window(2, 8.9, 0, 1, 1.2, 0.8, 1.2, { ...w, arch: false, bars: [1, 2] });
   f.window(-10.9, -0.1, -1, 0, 0.2, 1.6, 2.9, { arch: true, glass: OAK, planks: true, frame: BUFF, fw: 0.26, out: 0.16, bars: [1, 1], bar: OAK_BAR, depth: 0.36, proud: 0.16 }); p.steps(-11.06, -0.1, -1, 0, 2.3, 0.2, 0.7); f.window(-10.9, -0.1, -1, 0, 6.2, 0.8, 1.3, { ...w, bars: [1, 2] });
-  // Turret over the west end.
-  { const X = -8.6, Z = -0.1, sq = (h) => rect(X - h, X + h, Z - h, Z + h), b = sq(1.5); f.walls(b, 8.6, 14, SHINGLE); f.band(b, 11.3, 11.42, 0.1, SHINGLE_TRIM); f.band(b, 13.8, 14, 0.24, SHINGLE_TRIM);
-    for (const e of edges(b)) for (const s of [-1, 1]) f.window(mid(e)[0] + e.n[1] * s * 0.6, mid(e)[1] - e.n[0] * s * 0.6, ...e.n, 11.7, 0.7, 1.55, { arch: true, glass: IRON, frame: SHINGLE_TRIM, fw: 0.08, bars: [0, 6], bar: SHINGLE_TRIM, depth: 0.1 });
-    p.lathe([[1.4, -0.02], [2.5, 0], [2.2, 0.5], [1.2, 1.3], [0.85, 1.7], [0.8, 2.7], [1.1, 2.8], [0.45, 3.6], [0.04, 5.6]], 8, SHINGLE, X, 14, Z); p.ball(0.18, C.gold, X, 19.6, Z); cross(p, X, 19.7, Z, 0.8); }
+  // The bell tower: boards leaning inwards, louvres before the bells, and a steep roof of shingles.
+  { const [X, Z] = BELLS, FOOT = -drop - 0.8, TOP = 5.9, small = (k) => TOWER.map(([x, z]) => [X + (x - X) * k, Z + (z - Z) * k]), head = small(0.62), eave = small(0.78);
+    edges(TOWER).forEach((e, i) => { const a = head[i], b = head[(i + 1) % 6]; f.quad(RED, [e.a[0], FOOT, e.a[1]], [e.b[0], FOOT, e.b[1]], [b[0], TOP, b[1]], [a[0], TOP, a[1]], [e.n[0], 0.15, e.n[1]]); });
+    for (const e of edges(small(0.67))) f.window(...mid(e), ...e.n, 4.1, 0.75, 1.3, { glass: IRON, frame: RED_TRIM, fw: 0.08, bars: [0, 5], bar: RED_TRIM, depth: 0.05 });
+    f.band(head, TOP - 0.2, TOP, 0.12, RED_TRIM);
+    for (const e of edges(eave)) { f.tri(SHINGLE, [e.a[0], TOP - 0.1, e.a[1]], [e.b[0], TOP - 0.1, e.b[1]], [X, 9.2, Z], [e.n[0], 0.7, e.n[1]]); f.tri(SHINGLE, [e.a[0], TOP - 0.1, e.a[1]], [e.b[0], TOP - 0.1, e.b[1]], [X, TOP - 0.1, Z], [0, -1, 0]); }
+    p.ball(0.14, C.gold, X, 9.3, Z); }
 }
 
 /** Rambergskyrkan: post-war yellow brick, a tall church room with a steep copper roof and a low parish house. */
