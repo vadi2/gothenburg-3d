@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { packed, shared, toAttribute, wideFormats } from '../src/core/pack-geometry.js';
 import { compactInstances } from '../src/core/perf-instances.js';
 import { createFloor } from '../src/features/people-floor.js';
+import trenches from '../src/features/terrain-trenches.js';
 import { closeGeometry, growWood, LINDEN } from '../src/features/trees/close-up.js';
 
 let failed = 0, seed = 1;
@@ -97,5 +98,21 @@ const grown = lime.attributes.normal, kept = grown.count - 36;
 let astray = 0;
 for (let i = 0; i < 3 * kept; i++) astray = Math.max(astray, Math.abs(grown.array[i] - leaves.array[i]));
 check('leaves of a packed tree keep their light when it gets its wood', kept > 0 && astray < 1e-4, `${kept} corners, at most ${astray.toExponential(1)} off`);
+
+/** A paved square with a hole cut into it, and all its corners and what they say. */
+async function cut(change) {
+  const square = change(new THREE.PlaneGeometry(40, 40, 20, 20).rotateX(-Math.PI / 2)), scene = new THREE.Scene(), n = square.attributes.normal;
+  square.deleteAttribute('uv');
+  for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
+  const mesh = new THREE.Mesh(square), jobs = [];
+  mesh.name = 'landuse'; scene.add(mesh);
+  trenches.init({ THREE, scene, stats: {}, _background: [], groundHoles: [[-3, -3, 3, -3, 3, 3, -3, 3]], background: (_, job) => jobs.push(job) });
+  await Promise.all(jobs);
+  const { index, attributes: { position: p, normal } } = mesh.geometry;
+  return { corners: p.count, text: Array.from(index.array, (i) => [p.getX(i), p.getZ(i), normal.getX(i), normal.getY(i), normal.getZ(i)].map((v) => v.toFixed(3)).join()).join(' ') };
+}
+const few = (g) => { const all = g.attributes.normal; const to = new Int16Array(4 * all.count); g.setAttribute('normal', toAttribute(THREE, { array: to, itemSize: 3, normalized: true, stride: 4 })); return g; };
+const plain = await cut((g) => g), less = await cut(few);
+check('a hole cut into packed ground leaves the rest as it is', plain.corners > 441 && less.text === plain.text, `${plain.corners} and ${less.corners} corners`);
 
 process.exit(failed ? 1 : 0);

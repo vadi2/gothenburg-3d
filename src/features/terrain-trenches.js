@@ -1,6 +1,7 @@
 // Opens the ground above the cuttings of tunnel-mouths.js, the low stone of Götaplatsen and the pit of the turntable in Sävenäs (ctx.groundHoles): the terrain, parks and streets lie across them like a lid.
 // Waits for the workers that make those meshes; the scene is cut into tiles after that.
 import { cutHoles } from '../core/trenches.js';
+import { fromAttribute, toAttribute } from '../core/pack-geometry.js';
 import { sink } from '../core/tram-courts.js';
 
 const GROUND = ['landuse', 'roads', 'paths'];
@@ -17,10 +18,12 @@ export default {
       const t0 = performance.now(), box = [Infinity, Infinity, -Infinity, -Infinity];
       for (const h of holes) for (let i = 0; i < 8; i += 2) { box[0] = Math.min(box[0], h[i]); box[1] = Math.min(box[1], h[i + 1]); box[2] = Math.max(box[2], h[i]); box[3] = Math.max(box[3], h[i + 1]); }
       const listsOf = (g) => g.userData.tiles?.lists ?? [g.index ? g.index.array : new Uint32Array(g.attributes.position.count).map((_, i) => i)];
+      /** All its numbers, also those that perf.js has packed: size = how many there are for a corner. */
+      const numbers = (a) => { const { array, stride } = fromAttribute(a); return { array, size: stride }; };
       /** Gives a mesh new corners and triangles. attrs: { name: array } */
       const replace = (mesh, attrs, lists) => {
         const g = mesh.geometry, { tiles } = g.userData, next = new THREE.BufferGeometry();
-        for (const name in attrs) next.setAttribute(name, new THREE.BufferAttribute(attrs[name], g.attributes[name].itemSize, g.attributes[name].normalized));
+        for (const name in attrs) next.setAttribute(name, toAttribute(THREE, { ...fromAttribute(g.attributes[name]), array: attrs[name] }));
         if (tiles) next.userData.tiles = { ...tiles, lists };
         const index = new Uint32Array(lists.reduce((n, l) => n + l.length, 0));
         let o = 0;
@@ -33,7 +36,7 @@ export default {
         const g = mesh.geometry, names = Object.keys(g.attributes), pos = g.attributes.position;
         if (!pos?.count) return;
         names.sort((a, b) => (b === 'position') - (a === 'position'));
-        const made = !holes.length ? null : cutHoles(holes, names.map((n) => ({ array: g.attributes[n].array, size: g.attributes[n].itemSize })), listsOf(g), g.userData.tiles);
+        const made = !holes.length ? null : cutHoles(holes, names.map((n) => numbers(g.attributes[n])), listsOf(g), g.userData.tiles);
         if (made) replace(mesh, Object.fromEntries(names.map((n, i) => [n, made.attrs[i]])), made.lists);
       };
       const terrain = scene.getObjectByName('terrain');
@@ -47,7 +50,7 @@ export default {
       for (const court of courts) for (const mesh of [...(terrain?.children ?? []), ...[...GROUND, 'rails'].map((name) => scene.getObjectByName(name))]) if (mesh?.geometry.attributes.position?.count) {
         const g = mesh.geometry, { tiles } = g.userData, attrs = {};
         if (!tiles && !g.boundingBox) g.computeBoundingBox();
-        for (const name in g.attributes) attrs[name] = { array: g.attributes[name].array, size: g.attributes[name].itemSize };
+        for (const name in g.attributes) attrs[name] = numbers(g.attributes[name]);
         const bounds = tiles ?? { lo: g.boundingBox.min.toArray(), hi: g.boundingBox.max.toArray() };
         const made = sink(court, ctx.hillAt, attrs, listsOf(g), bounds);
         if (made) replace(mesh, made.attrs, made.lists);
