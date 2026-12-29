@@ -7,18 +7,20 @@ import { waiting } from './spare-time.js';
 const known = typeof document === 'undefined' || new URLSearchParams(location.search).has('only') ? '' : document.querySelector('meta[name="baked"]')?.content ?? '';
 const files = new Map();
 
-/** Fetches what there is for this quality, with the first layers of the city. */
+/** Fetches what there is for this quality, with the first layers of the city. In the names: the work, the quality, and a number that changes with the content, so that no browser keeps an old one. */
 export function fetchBaked(quality) {
-  for (const file of known.split(' ').filter((name) => name.endsWith(`-${quality}`))) {
-    const answer = fetch(`${import.meta.env.BASE_URL}baked/${file}.json`).then((a) => { if (!a.ok) throw new Error(`${a.status}`); return a.json(); });
+  for (const file of known.split(' ')) {
+    const [name, level] = file.split('.');
+    if (level !== quality) continue;
+    const answer = fetch(`${import.meta.env?.BASE_URL ?? '/'}baked/${file}.json`).then((a) => { if (!a.ok) throw new Error(`${a.status}`); return a.json(); });
     answer.catch(() => {}); // baked() says so
-    files.set(file, answer);
+    files.set(`${name}.${level}`, answer);
   }
 }
 
 /** For a generator: result = yield* baked(ctx, name, () => work(ctx)). The result must be plain data (columns.js). Whatever else the work does to the city has to be done from the result: `fresh` tells whether it was worked out here. */
 export function* baked(ctx, name, work) {
-  const file = `${name}-${ctx.quality}`;
+  const file = `${name}.${ctx.quality}`;
   if (files.has(file)) {
     let data = null, lost = null;
     files.get(file).then((d) => { data = d; }, (err) => { lost = err; });

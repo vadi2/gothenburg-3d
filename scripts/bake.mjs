@@ -1,9 +1,10 @@
 // node scripts/bake.mjs <folder of a finished build> [quality ...]
 // Works out once what every visitor's browser would otherwise work out while it loads (src/core/baked.js): opens the game, keeps the results in <folder>/baked/
-// and names them in its index.html. Then it opens the game again and compares: the city must come out the same, or the folder is left as it was.
+// and names them in its index.html. Then it opens the game again and counts: as much must stand in the city as before, or it ends with 1, and then the folder is not to be used: give it a copy.
 // BASE_PATH as for the build. Takes about as long as the city takes to load, twice for each quality.
 import { execSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { gzipSync } from 'node:zlib';
 import { preview } from 'vite';
@@ -25,7 +26,9 @@ async function city(quality) {
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 900_000, polling: 500 });
   const found = await page.evaluate(() => {
     const { ctx, errors } = window.__game, { yards, gardens, yardRocks, graves } = ctx.stats;
-    return { kept: window.__kept, errors, counts: JSON.stringify({ yards, gardens, yardRocks, graves }) };
+    // Also what the work might do besides returning something, which a file would not do: things to bump into, and new properties of ctx.
+    const solid = ctx.yardRocks.filter(({ x, z }) => ctx.blockedAt(x, z)).length, posts = ctx.posts.map(({ kind, items }) => `${kind} ${items.length}`).sort();
+    return { kept: window.__kept, errors, counts: JSON.stringify({ yards, gardens, yardRocks, graves, solid, posts, ctx: Object.keys(ctx).sort() }) };
   });
   await page.close();
   if (faults.push(...found.errors)) throw new Error(`the game reports: ${faults.join('; ')}`);
@@ -39,7 +42,8 @@ try {
   for (const quality of levels) {
     before[quality] = await city(quality);
     for (const [file, text] of Object.entries(before[quality].kept)) {
-      writeFileSync(`${dir}/baked/${file}.json`, text); files.push(file);
+      const name = `${file}.${createHash('sha256').update(text).digest('hex').slice(0, 8)}`;
+      writeFileSync(`${dir}/baked/${name}.json`, text); files.push(name);
       console.log(`${file}: ${(text.length / 1e6).toFixed(1)} MB, ${(gzipSync(text).length / 1e6).toFixed(2)} MB to download`);
     }
   }
@@ -51,9 +55,7 @@ try {
     if (after.counts !== before[quality].counts) throw new Error(`another city came out:\n${before[quality].counts}\n${after.counts}`);
   }
 } catch (err) {
-  writeFileSync(page0, plain);
-  rmSync(`${dir}/baked`, { recursive: true, force: true });
-  console.error(`Not baked: ${err.message}`);
+  console.error(`${process.env.GITHUB_ACTIONS ? '::warning title=Not baked, the city takes longer to load::' : 'Not baked: '}${err.message.replaceAll('\n', ' ')}`);
   process.exitCode = 1;
 }
 await browser.close();

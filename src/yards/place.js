@@ -70,6 +70,7 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
 /**
  * Generator: pauses often. Returns rows { x, z, rot, len, kind: 'hedge' | 'shrubs' | 'fence' | 'wall' | 'blocks' | 'railing' | 'steel', luck, h, tall?, up? } with their middle in x, z and
  * their length along (sin rot, cos rot), and how many there are of each sort.
+ * Visitors get what it returns from a file (../core/baked.js): plain data only, and what it does to ctx on the way does not happen for them. features/yards.js makes the rocks solid.
  */
 export function* placeRows(ctx) {
   const data = yield* layersOf(ctx, ['landuse', 'roads'], { bedrock: { bedrock: [] }, soil: { brush: [] }, 'plot-edges': {}, 'garden-steps': {}, 'garden-paving': { areas: [], paved: [] }, 'garden-bushes': { bushes: [] }, 'beyond-rails': { tracks: [] }, 'far-houses': { buildings: [] } });
