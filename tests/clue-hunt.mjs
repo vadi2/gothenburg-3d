@@ -165,7 +165,7 @@ async function game() { // The whole game, once
   // As if the signs were on, and that of the church in the left half of the picture: its card would open where the stamp is.
   await page.evaluate(async () => { const { histories } = window.__game.ctx, signs = histories.make(await histories.fetch()); Object.assign(signs.place('tyska-kyrkan'), { on: true, left: 100 }); });
   await guess(page, [-104, 88], [-104, 52]);
-  check('found', /Found[^]*Tyska kyrkan[^]*With one hint\. A silver stamp\./.test(await card(page)), await card(page));
+  check('found', /Found[^]*Tyska kyrkan[^]*With one hint\. A silver stamp\.\s+Nordstaden: 1 of \d/.test(await card(page)), await card(page));
   same('its story is open', await page.evaluate(() => document.querySelector('#histories .card:not([hidden]) h2')?.textContent), 'Tyska kyrkan');
   await drawOnce(page);
   await screenshot(page, { path: `${out}/clue-hunt-found.png` });

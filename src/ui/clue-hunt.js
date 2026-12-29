@@ -4,7 +4,7 @@
 import { el } from '../../public/updates/feed.js';
 import { lang, t } from '../core/i18n.js';
 import { button, keepToItself } from './live-feed.js';
-import { createAlbumPage, metres, stampOf } from './clue-hunt-album.js';
+import { createAlbumPage, districtOf, metres, stampOf } from './clue-hunt-album.js';
 import { choose, FAR, HINTS, north, progress, towards } from './clue-hunt-state.js';
 import './clue-hunt.css';
 
@@ -100,7 +100,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     title.textContent = t('Found');
     const name = el('strong', '', story.name), words = el('div');
     name.lang = 'sv';
-    words.append(name, el('p', '', [t('Without a hint. A gold stamp.'), t('With one hint. A silver stamp.'), t('With all the hints. A bronze stamp.')][hints - 1]));
+    words.append(name, el('p', '', [t('Without a hint. A gold stamp.'), t('With one hint. A silver stamp.'), t('With all the hints. A bronze stamp.')][hints - 1]), el('p', 'district', districtOf(won.clue, known, album)));
     texts.replaceChildren(picture, words);
     acts.replaceChildren(act(t('Next clue'), 'I', 'RS', next, true), act(t('Its story'), '', '', () => tales.tell(won.clue.place)));
     more.replaceChildren();
