@@ -30,41 +30,36 @@ export default {
     const list = [];
     for (const b of buildings) if (OPEN_CLASSES.has(b.c)) { b.open = true; list.push(b); } // buildings.js and passages.js skip these
     // Solid while the city is being furnished, so nobody puts a tree or a kiosk under a roof; open once you can play.
-    const spots = goodSpots(ctx, segments);
+    const spotsClearOf = goodSpots(ctx, segments);
     for (const b of list) ctx.addCollider(flatToXZArray(b.r[0]), 'canopy', b);
-    ctx.addPassRule((x, z, c) => c.kind === 'canopy' && (ctx.mode !== 'loading' || spots.asking));
+    ctx.addPassRule((x, z, c) => c.kind === 'canopy' && ctx.mode !== 'loading');
     ctx.addPassRule((x, z, c) => c.kind === 'screen' && c.data != null && ctx.mode === 'ride' && ctx.player.position.y < c.data - 1.5); // below the viaduct
     ctx.stats.canopies = list.length;
     const material = canopyLook(ctx, new ctx.THREE.MeshLambertMaterial({ vertexColors: true })); // photos are asked for before the first frame
     // Posts keep off the streets, which are registered later: build when the first frame starts.
     let built = false;
-    ctx.onUpdate(() => { if (!built) { built = true; build(ctx, list, material, spots); } });
-    /** More of them, on ground that comes later: eastern-estates.js, which says how high it is. */
-    ctx.addCanopies = (more, heightAt) => build(ctx, more, canopyLook(ctx, new ctx.THREE.MeshLambertMaterial({ vertexColors: true })), spots, heightAt);
+    ctx.onUpdate(() => { if (!built) { built = true; build(ctx, list, material, spotsClearOf(ctx.buildings?.entrances)); } });
+    /** More of them, on ground that comes later: eastern-estates.js, which says how high it is and where the doors of the houses there are. */
+    ctx.addCanopies = (more, heightAt, entrances) => build(ctx, more, canopyLook(ctx, new ctx.THREE.MeshLambertMaterial({ vertexColors: true })), spotsClearOf(entrances), heightAt);
   },
 };
 
-/** What a post keeps out of. hidden(x, z): deep in a house, which carries the roof there. bad(x, z, w): on a track in use, before a door or in the water. */
+/** What a post keeps out of, for those near these doors ([x, z, ...]). hidden(x, z): deep in a house, which carries the roof there. bad(x, z, w): on a track in use, before a door or in the water. */
 function goodSpots(ctx, segments) {
   const tracks = new Grid(16);
   for (const s of segments) if (s.t === 'rail' && !s.tu && !(s.lv < 0) && (s.c === 'tram' || s.c === 'standard_gauge')) for (let i = 0, p = s.p; i + 3 < p.length; i += 2) {
     const [ax, az, bx, bz] = [p[i] / 10, -p[i + 1] / 10, p[i + 2] / 10, -p[i + 3] / 10];
     tracks.insert([ax, az, bx, bz, s], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
   }
-  let inDoorway = null;
-  const deepIn = (kind, x, z) => {
-    spots.asking = true;
-    const all = [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]].every(([a, b]) => ctx.blockedAt(x + a, z + b)?.kind === kind);
-    spots.asking = false;
-    return all;
-  };
+  const deepIn = (kind, x, z) => [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]].every(([a, b]) => ctx.blockedAt(x + a, z + b)?.kind === kind);
   const onTrack = (x, z, w) => tracks.near(x, z, TRAM + w).some(([ax, az, bx, bz, s]) => distSqToSegment(x, z, ax, az, bx, bz) < (TRAM + w) ** 2 && !(ctx.bridges?.heightOn(s, x, z) > ctx.heightAt(x, z) + 1)); // or the track is on a bridge above
-  const spots = {
-    asking: false, // then the roofs themselves are not in the way
-    hidden: (x, z) => deepIn('building', x, z),
-    bad: (x, z, w) => onTrack(x, z, w) || (inDoorway ??= doorways(ctx).next().value)([x, z, x, z, w]) || deepIn('water', x, z),
+  return (entrances = []) => { // none if the houses could not be built
+    const inDoorway = doorways({ buildings: { entrances } }).next().value;
+    return {
+      hidden: (x, z) => deepIn('building', x, z),
+      bad: (x, z, w) => onTrack(x, z, w) || inDoorway([x, z, x, z, w]) || deepIn('water', x, z),
+    };
   };
-  return spots;
 }
 
 function build(ctx, list, material, spots, onGround = (x, z) => ctx.heightAt(x, z)) {
@@ -109,9 +104,10 @@ function build(ctx, list, material, spots, onGround = (x, z) => ctx.heightAt(x, 
     const wind = Math.sign(area) || 1; area = Math.abs(area);
     if (isBarrel(b)) {
       solid.foot = [(o[0] + o[4]) / 2, (o[1] + o[5]) / 2, EVER, EVER];
-      const q = barrelRoof(solid, b, { heightAt, free: (x, z) => !onStreet(x, z, driven), frame: c('#484c4f'), sheet: c('#c4c4b8'), luck: 0.3 });
+      const q = barrelRoof(solid, b, { heightAt, free: (x, z) => !onStreet(x, z, driven) && (high || !spots.bad(x, z, 0.1)), frame: c('#484c4f'), sheet: c('#c4c4b8'), luck: 0.3 });
       const e = ringBounds(q.o);
       roofsAt.insert(q, e.minx, e.minz, e.maxx, e.maxz);
+      (high ? aloft : pillars).push(...q.posts);
       return;
     }
     // Guessed heights are for houses; people-sized roofs are lower.
