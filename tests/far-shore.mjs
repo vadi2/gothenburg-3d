@@ -1,5 +1,5 @@
 // In dry weather one sees across the river: houses on the far shore beyond the reach of the fog, by day pale, at night with lit windows. In rain not.
-// And the ground beyond the city's own height grid takes the shadows of the houses and trees that stand on it.
+// And the ground, streets and tracks beyond the city's own height grid are set to take shadows, as those in the city do.
 // Build first (npm run build). Usage: node tests/far-shore.mjs
 import { cityPage } from './lib/city-page.mjs';
 
@@ -56,8 +56,9 @@ try {
     window.__game.ctx.scene.getObjectByName(name)?.traverse((o) => { if (o.isMesh && !o.isInstancedMesh) list.push([o.name || name, o.receiveShadow]); });
     return list;
   }));
-  const bare = [...new Set(outer.filter(([, shaded]) => !shaded).map(([name]) => name))];
-  check('shadows fall on the ground, the streets and the tracks out there', outer.length > 5 && !bare.length, `${outer.length} meshes${bare.length ? `, not on ${bare}` : ''}`);
+  const names = new Set(outer.map(([name]) => name)), bare = new Set(outer.filter(([, shaded]) => !shaded).map(([name]) => name));
+  const missing = ['outskirts', 'outskirts-streets', 'beyond-rails-beds'].filter((name) => !names.has(name));
+  check('shadows fall on the ground, the streets and the tracks out there', !bare.size && !missing.length, `${outer.length} meshes${bare.size ? `, not on ${[...bare]}` : ''}${missing.length ? `, missing: ${missing}` : ''}`);
   const errors = await city.errors();
   check('no page errors', !errors.length, errors.join(' | '));
 } catch (e) { exit = 1; console.error(e); } finally { await city?.close(); }
