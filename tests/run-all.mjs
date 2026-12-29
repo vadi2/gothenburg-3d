@@ -37,7 +37,7 @@ const LOADING = 7.9, DRAWING = 8.6, LOADED = 6.7; // a shared city, with a test 
 // Tests that load the city or draw many large pictures, on all processors at once: only one of these at a time, and none starts while a shared city loads. Beside both parts of houses-drawn, cinematic was
 // not even loaded after 400 s on GitHub (25 December), and alone with smoke it had passed in 140. Beside houses-drawn
 // and blue-hour the shared city was not there after 540 s, and alone in 276 (27 December).
-const PAINTERS = ['cinematic', 'houses-drawn', 'loading', 'smoke'];
+const PAINTERS = ['cinematic', 'houses-drawn', 'loading', 'loading-faults', 'smoke'];
 // Long tests that take --part=1/n: the parts run as tests of their own, and the test passes if every part does.
 const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2, 'houses-drawn': 2 };
 

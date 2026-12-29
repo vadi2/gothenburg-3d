@@ -15,7 +15,12 @@ export const paceFrames = (page) => page.addInitScript(() => {
   const raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (fn) => {
     if (held) { held.push(fn); return 0; }
-    return raf((t) => { fn(t); if (!window.__undrawn) gl?.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); });
+    return raf((t) => {
+      fn(t);
+      if (window.__undrawn && !window.__drew) return; // nothing to wait for: 30 s less for the whole city
+      window.__drew = false;
+      gl?.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    });
   };
   window.__holdFrames = (on) => {
     if (on) { held ??= []; return; }
@@ -37,7 +42,9 @@ const draw = (on) => {
   const render = window.__render ??= renderer.render;
   window.__undrawn = !on;
   renderer.render = on ? render : function (scene, cam) {
-    if (cam !== camera && this.getRenderTarget()) render.call(this, scene, cam);
+    if (cam === camera || !this.getRenderTarget()) return;
+    window.__drew = true; // in Cinematic that is a dozen in every frame
+    render.call(this, scene, cam);
   };
 };
 
