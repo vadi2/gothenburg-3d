@@ -64,9 +64,9 @@ const reversed = (p) => { const out = []; for (let i = p.length - 2; i >= 0; i -
 
 export const nearestCourt = (courts, x, z) => courts.reduce((best, c) => (best && Math.hypot(best.x - x, best.z - z) <= Math.hypot(c.x - x, c.z - z) ? best : c), null);
 
-/** The height of the ground with the courts dug into it: ground(x, z) is the hill. */
-export const dug = (courts, ground) => (x, z) => {
-  const y = ground(x, z);
+/** The height of the ground with the courts dug into it: ground(x, z) is the hill. near: the height one is at, passed on to it. */
+export const dug = (courts, ground) => (x, z, near) => {
+  const y = ground(x, z, near);
   for (const { box, floorAt } of courts) if (x > box[0] && x < box[2] && z > box[1] && z < box[3]) return Math.min(y, floorAt(x, z));
   return y;
 };

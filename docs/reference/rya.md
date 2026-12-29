@@ -25,6 +25,8 @@ Houses: `pipeline/rya.json` (put in by `pipeline/krokslatt_sheds.py`), looks: `s
 - The walls of the villas (pale boards), the slope of the two roofs with one ridge, and of the sheds and halls among the tanks: these photos do not show them.
 - Stairs, railings and gangways of the tanks: such things are there on the photos, but not each where the game puts it. The same for the supports of the pipes.
 - No name, sign or number is on anything.
+- **The car park at the basin and the builder's yard** (-4110,1540 and -3995,1600; `src/yards/far/rya-basin-lots.js`, the bays in `src/yards/far-yards-nya-varvet-quays.js`). **Photo of 2025:** the rows of bays and how many had a car, sixteen bays along the pipe bridge, containers round an open store, skips, a low building of four
+  bays at -4022,1641. **Off their shadows:** the containers of the store stand two high. The large hall's roof is grey-blue sheet, not brown.
 
 ## The power station and the heating plant (x -4800 to -4322, z 1270 to 1860)
 Houses: `pipeline/rya-works.json`, looks: `src/buildings/districts/rya-works.js`. Chimneys, silo, boiler house, stores, conveyors, tanks, pipes and what stands on roofs: `src/features/rya-works.js`.
@@ -114,3 +116,90 @@ Houses: `pipeline/rya-north.json`, by `far_houses.py`, looks: `src/buildings/dis
 
 **Guesses**
 - All walls, windows and gates, storeys, which bays are empty, the pipes between the tanks. The machines and heaps in the west are not there.
+
+## The oil depots (x -5712 to -5012, z 905 to 1802)
+Houses: `pipeline/far/rya-depots.json`, looks: `src/buildings/districts/rya-depots.js`. Tanks, pipes, filling places: `src/features/rya-depots.js`; asphalt: `pipeline/works_ground.py`; containers and lorries: `src/yards/far/rya-depots.js`.
+
+**Measured** (the same survey, read by machine)
+- Place, radius and height of 205 tanks (`pipeline/far_tanks.py`: every roof that is a circle), radius 1.3 to 20 m, 3 to 22 m high. Outlines and heights of 213 of the 226 houses; 13 more are only drawn as walls or open roofs there: their outlines are the survey's, some of their heights a guess (3 to 6 m).
+
+**Read off the aerial photo of 2025**
+- Colours of tanks and roofs. Two tanks by the slope in the north are rust red on top.
+- The pipes: along both streets to the river, along the quay, east to west at z 1200, and from the middle of the depots to the railway. How many lie side by side is by eye. Bridges at (-5280, 1193), (-5148, 1199) and (-5130, 1398).
+- Twelve tanks stand in a round wall of steel of their own; low walls run round the depot at (-5430, 1060) and round three tanks at (-5140, 1515).
+- Fourteen platforms where lorries are filled, at (-5165, 1660) and (-5067, 1190), lorries and containers, 21 rows of parked cars.
+
+**Guesses**
+- How high the pipes lie (5 to 7 m), the height of the round walls (a good half of their tanks), of the low walls (1.6 and 2 m), the shape of the platforms and what stands in the two steel frames.
+- All walls of the houses, their windows and gates. No name, sign or number is on anything.
+- The piers and the ships south of the quay: see the last section.
+
+## The port west of the depots (x -6592 to -5712, z 905 to 2100)
+Houses: `pipeline/far/rya-port.json`, looks: `src/buildings/districts/rya-depots.js`. Containers and new cars: `pipeline/port_goods.py`, `src/landmarks/port-goods.js`, `src/features/rya-port-cars.js`. Tanks, pipes, timber, wagons, masts: `src/features/rya-port.js`. Ground: `src/yards/far/rya-port.js`.
+
+**Measured** (the city's survey, Baskarta, CC0): outlines and eaves of 77 houses; place, radius and height of 51 tanks (`pipeline/far_tanks.py`), most 20.6 m high.
+
+**Read off the city's aerial photo of 2023** (CC0; over the port it is far sharper than that of 2025, and what stands there changes every day)
+- 1,805 stacks of containers and some 5,300 new cars, one by one by a program: place, direction, length and colour. Of a stack only the uppermost container is seen. Looked over by eye on the photo: a row of dark cars between white ones is missing here and there, and some containers in the yards by the quay.
+- 87 new lorries without a load (rows counted by eye), 76 trailers, steel in piles, timber in white film, 19 goods wagons, 28 high masts with lamps, the pipes along the street and round the car terminal.
+- How many containers stand on each other, for each yard as a whole, from the length of their shadows: two by the quay, four or five in the northern blocks.
+
+**Read off the photo of 2025**: the two offices at (-6313, 1503) and (-6248, 1544) are gone, sand lies there.
+
+**Guesses**
+- Which stacks are one container lower (one in five), the colours of all but the uppermost, the height of timber and wagons, of the masts (30 m) and pipes (6 m), which model of car a row holds, all walls of the houses.
+- No name, sign or number is on anything.
+- Reach stackers, tractors and the men at work are not there.
+
+## The water's edge of the port (x -6592 to -5000, z 1600 to 2120)
+Cranes: `src/landmarks/quay-cranes.js`. Ships: `src/landmarks/cargo-ships.js`. Their places, piers, pipes and ropes: `src/features/rya-quay.js`.
+
+**Read off the city's aerial photo of 2023** (CC0)
+- Four cranes on two rails 31 m apart (z 2057.5 and 2088.5): two of a pink make with a wide girder and a large engine house, two white ones with a light blue boom. Their widths, the length of the booms and how far these reach. A fifth stands west of the edge of the game's world.
+- Heights of the cranes: the photo leans south by about 0.43 m for each metre up, so the top of each shows how high it is.
+- Ten straddle carriers, orange with a white cab: place and direction.
+- Six ships and two boats: place, direction, length, width, colour of the deck, the long white tanks on it, the ramp of the ship for cars. The one with containers is really longer and lies partly beyond the edge of the world: here 108 m. Ships change every day.
+- The piers of the tankers, their bridges to the mole, footbridges, round piers for the ropes, the bunch of pipes along the mole.
+
+**Guessed**
+- Everything that is only seen from the side: hulls, windows, bridges, the legs of the cranes, piles, loading arms. Piers 3 m above the river. The front of the quay stands 4 m further south than on the photo, and with it the ship with containers: the bank that the game draws reaches that far.
+- The ground of the game rises to 5 m under the cranes, where the real quay is level. Each leg stands on the ground as it is.
+- Pipes on the piers: how many. Ropes: which spot they go to.
+- What the ship carries under the uppermost containers, and how high they stand.
+- A sailing tug on the photo is left out.
+
+## The halls north of the port (x -6592 to -5712, z 290 to 905)
+Houses: `pipeline/far/rya-halls.json`, looks in `src/buildings/districts/rya-depots.js`. Asphalt, rows and stacks: `pipeline/works/rya-halls.json`. Concrete, lorries and trailers: `src/yards/far/rya-halls.js`. Pipes: `src/features/rya-halls.js`.
+
+**Measured** (the city's survey)
+- Two great halls for goods, 20,000 m2 and 14 m high, 30,000 m2 and 15 m high; ten smaller houses; four tanks 46 to 47 m wide and 15 to 19 m high. One more, white and 9 m high, holds water beside the eastern hall.
+
+**Read off the city's aerial photo of 2025** (CC0)
+- The third hall, in the west: the survey leaves it out, for the world ends in it. Its outline up to that edge. The driver's lorry check with its two houses, and the roof over the dock of the eastern hall.
+- The lorry park: an ellipse of asphalt round a long dark house, two fields of concrete with lorries side by side. 150 bays for cars in all.
+- 30 ha of asphalt and gravel, the concrete yards of the southern hall, the drives round the tanks, the solar panels on the eastern hall, the pipes in the wood and beside the road, and the bridge of steel that takes three of them over two streets and the railway.
+- The gravel yard in the east is empty. In 2023 cars stood there under roofs of solar cells: the survey still has nine of those, the game leaves them out.
+
+**Read off the photo of 2023**, for there that of 2025 is blurred: 80 stacks of containers with their colours, the lorries before the eastern hall, the cars south of it.
+
+**Guessed**
+- Walls of the halls and their gates: the photo shows lorries at the docks, not the gates. The third hall is as high as the eastern one.
+- How high containers are stacked, by their shadows. How high the pipes run.
+
+## What was left in the east (x -5012 to -4940, z 1500 to 1660; x -4500 to -4225, z 465 to 985)
+Houses: `pipeline/far/rya-rest.json`, looks in `src/buildings/districts/rya-depots.js`. Asphalt and cars: `pipeline/works/rya-rest.json`. Pipes: `src/features/rya-rest.js`.
+- Measured (the city's survey): place, outline and height of 28 sheds, canopies and tents. The sports hall by the pitch and the store beside it were in the city's data already.
+- Read off the city's aerial photo of 2025 (CC0): three white tents, 21 rows of cars, the pair of hot water pipes, two fields of blue pipes that cross each other in the tank farm. Five outlines of the city's data stood askew over what is there now; they are gone.
+- Guessed: how high the tents are, how high the pipes lie, where their valves are, the walls of the hall.
+- The last single boxes, by the survey too: five cabins in the wood above Nya Varvet (-4110, 2400). Off the photo alone: the roof over the pumps of the filling station by the roundabout (-5734, 31), the gravel yard of the white hall (-5866, 120), and a container on the spit in the oil harbour. What stood as a house 114 m long at (-5358, 864) is a wall of rock beside the railway. The filling station itself, the white hall and the yellow one at (-5340, 24) are T66's: `pipeline/works-west.json`.
+
+## The contractors' yard round the yellow hall (x -5535 to -5290, z -120 to 90)
+`src/yards/far/rya-works-yard.js`, traced by eye on the photo of 2025. In the west grey-brown gravel with some 30 skips in rows, rubble, bays walled with concrete and lorries; in the east grey gravel round a loop, with stacks of boards, pipes and pallets; south of the lane a third yard. It goes on north of z -120, not drawn. Guessed: all heights, and what is in the stacks.
+
+## Seen from straight above (December 2026)
+Repaired after a comparison of the game with the photo of 2025, all in `src/yards/far/`: the lorry stop by the roundabout (`rya-lorry-stop.js`), the coal yard (`rya-coal-yard.js`), the staff's car parks (`rya-staff-park.js`, `rya-works-park.js`), the car park with hedges (`rya-hedged-park.js`) and the gate yard of the car terminal (`rya-gate-yard.js`).
+- **The goods in the port are those of 2023 on purpose:** that photo is sharp there, the one of 2025 is not. So the yards at (-6265, 1120), (-6021, 1832) and (-6086, 907) hold other cars and containers than on the photo of 2025.
+- Gone on the photo of 2025 and in the game: the canopy in the car park (-4359, 1363) and the old office of the port. The hall at (-4569, 1501) is one straight house of 33 x 10 m.
+- Hot water goes in pairs of thick pale pipes along the big street, with a zigzag that takes up the heat, and along the wood of Rya (`src/features/rya-pipelines.js`). The pipes of the eastern quay go on along the shore to the next quay (`rya-works.js`), those by the wood of the oil harbour down to the mole (`rya-depots.js`).
+- The hall at (-5814, 1418) and the factory at (-5169, 1307) were one roof each: they are cut where the colour of the roof changes. The yards by the bay and on the quays: `rya-scrap-yard.js`, `rya-quay-yard.js`. The white boxes at (-5974, 1215) are lorries without a trailer, 40 new ones on the photo of 2023.
+- Guessed: how high coal, sand, scrap, barriers and the pipes are, how deep the old basin on the eastern quay is, and the pumps of the lorry stop.

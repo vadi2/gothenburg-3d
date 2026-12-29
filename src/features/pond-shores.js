@@ -1,7 +1,7 @@
 // The edge between still water and land: wet earth, sedge and reeds round ponds and lakes, a stone rim round pools.
 // Where the reeds stand is made up; the outlines of the water are from the map.
 import { distSqToSegment, flatToXZArray } from '../core/geo.js';
-import { EXTENT } from '../ui/map/kinds.js';
+import { isSunk } from '../core/low-water.js';
 import { poolWater } from '../bridges/harbour-pool.js';
 import { PLASKIS } from './paddling-pool.js';
 import { gardenPool } from '../yards/pools.js';
@@ -27,7 +27,7 @@ export default {
     for (const w of water) {
       // Stora dammen is plain "water" on the map; the small ones of that kind are fountains.
       if (!w.r || poolWater(w) || !(NATURAL.has(w.c) || BUILT.has(w.c) || w.c === 'water' && size(w.r[0]) > 1000)) continue;
-      if (w.n === PLASKIS || gardenPool(w)) continue; // have a rim of their own
+      if (w.n === PLASKIS || gardenPool(w) || isSunk(w)) continue; // have a rim of their own
       w.r.forEach((ring, hole) => {
         const shore = walk(flatToXZArray(ring), hole > 0);
         if (BUILT.has(w.c)) rim(ctx, shore, HIGH_RIM[w.n] ?? RIM_UP, stone);
@@ -118,7 +118,7 @@ export function walk(xz, island) {
 }
 
 /** On the straight line where the map cuts a lake: water goes on there, see far-shores.js. */
-const atEdge = ({ x, z }) => Math.abs(x - EXTENT.minx) < 0.3 || Math.abs(x - EXTENT.maxx) < 0.3 || Math.abs(z - EXTENT.minz) < 0.3 || Math.abs(z - EXTENT.maxz) < 0.3;
+const atEdge = ({ x, z }) => Math.min(Math.abs(x + 3973), Math.abs(x - 3759), Math.abs(z + 2538), Math.abs(z - 4141)) < 0.3; // extent_m in meta.json
 
 /** m from the edge of the nearest path or street: they cross ponds on footbridges, where neither mud nor reeds belong. */
 function pathNear(ctx, x, z) {
@@ -194,7 +194,7 @@ function plant(ctx, shore, stands, rnd) {
 }
 
 /** One clump: bent blades of two triangles, dark at the foot. Reed mace carries brown heads. */
-function clump(THREE, { blades, tall, wide, lean, spread, colour, heads }) {
+export function clump(THREE, { blades, tall, wide, lean, spread, colour, heads }) {
   const pos = [], nor = [], col = [], c = new THREE.Color(colour), head = new THREE.Color('#4b2f1b'), rnd = random(5);
   const tri = (pts, shades, base) => pts.forEach((p, i) => { pos.push(...p); nor.push(0, 1, 0); col.push(base.r * shades[i], base.g * shades[i], base.b * shades[i]); });
   for (let b = 0; b < blades; b++) {

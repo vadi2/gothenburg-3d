@@ -12,11 +12,13 @@ const later = (wall, seed, deck, cap, more) => ({ style: MODERN, walls: [wall], 
 const box = (corners, h, wall, cap, more) => ({ ring: [...corners].reverse().flatMap(([x, z]) => [x, -z]), h, wall, cap, deck: cap, ...more });
 
 /** Places on roofs in the houses' own directions: `u` metres along [dx, dz] from [ox, oz], `v` across it to the right. */
-const frame = (ox, oz, dx, dz) => {
+export const frame = (ox, oz, dx, dz) => {
   const at = (u, v) => [ox + dx * u - dz * v, oz + dz * u + dx * v];
   return {
     /** Solar panels on the rectangles [u from, u to, v from, v to], `up` metres above the roof. */
     cells: (rects, up = 0) => rects.map(([a, b, c, d]) => (b - a >= d - c ? [...at(a, (c + d) / 2), ...at(b, (c + d) / 2), d - c, up] : [...at((a + b) / 2, c), ...at((a + b) / 2, d), b - a, up])),
+    /** One of the `works` on the rectangle a to b along, c to d across; its ridge runs along `u`. */
+    piece: (a, b, c, d, skin, walls, more) => ({ at: [...at(a, c), ...at(b, c), ...at(b, d), ...at(a, d)], skin, walls, ...more }),
     box: (a, b, c, d, h, wall, cap, more) => box([at(a, c), at(b, c), at(b, d), at(a, d)], h, wall, cap, more),
   };
 };
@@ -28,25 +30,51 @@ const wing = (h, cells, stacks) => {
   const f = labs(4.2, 2.1);
   return lab(f.cells(cells), { tower: stacks.map(([u, v]) => f.box(u - 0.7, u + 0.7, v - 0.7, v + 0.7, h + 4.2, '#dfe1e0', '#dfe1e0', { style: PLAIN })) });
 };
-const crown = labs(4.8, 2.5), white = labs(2.4, 1), natrium = labs(4.5, 3.1), forensic = frame(-496.3, 2057.9, 0.474, -0.881);
+const crown = labs(4.8, 2.5), white = labs(2.4, 1), natrium = labs(4.2, 3.7), natriumTop = labs(4.9, 4.2), forensic = frame(-496.3, 2057.9, 0.474, -0.881);
 const slab = (at) => render('#d8d0bd', '#6f7a81', '#d9d8d1', { noPlant: 1, solar: { at } });
 /** On one of the three slabs of Medicinarlängan. */
 const long = (ox, oz, rects) => slab(frame(ox, oz, 0.882, -0.471).cells(rects));
+
+// Natrium's court lies under glass with one ridge, in a white grid. Heights over the felt of its lower roof.
+const COURT = { from: 24.3, to: 55.3, left: 128, right: 149, eaves: 5.1, rise: 1.5 };
+const court = (() => {
+  const { from, to, left, right, eaves, rise } = COURT, turned = labs(4.9, 4.2), mid = (left + right) / 2;
+  /** A piece whose ridge runs across the labs' long direction. */
+  const across = (a, b, c, d, skin, walls, more) => { const { at } = turned.piece(a, b, c, d); return { at: [...at.slice(2), ...at.slice(0, 2)], skin, walls, ...more }; };
+  const steps = (n, a, b) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
+  return [
+    across(left, right, from, to, 'deepGlass', eaves, { rise }),
+    ...steps(16, from, to - 0.1).map((v, i) => across(left, right, v - (i ? 0 : 0.3), v + (i % 15 ? 0.1 : 0.4), 'white', eaves + 0.06, { rise })),
+    ...steps(11, left, right - 0.08).map((u) => across(u, u + 0.08, from, to, 'white', eaves + 0.06 + rise * (1 - Math.abs(u - mid) / (mid - left)))),
+    across(left - 0.3, left + 0.1, from, to, 'white', eaves + 0.15), across(right - 0.1, right + 0.3, from, to, 'white', eaves + 0.15), across(mid - 0.2, mid + 0.2, from, to, 'white', eaves + rise + 0.15),
+  ];
+})();
+// The machines that cool it: three bays between white rims, eight banks of ten fans, the middle one half empty.
+const cooling = frame(-391.5, 2284.5, 0.718, 0.696);
+/** A dark hole: seen from the air a square on its corner looks round enough. */
+const hole = (u, v) => ({ at: [[u - 0.47, v], [u, v - 0.47], [u + 0.47, v], [u, v + 0.47]].flatMap(([a, b]) => cooling.piece(a, a, b, b).at.slice(0, 2)), skin: 'dark', walls: 1.66 });
+const bank = (u, v) => [cooling.piece(u - 2.8, u + 2.8, v - 1.15, v + 1.15, 'light', 1.6), ...[-2, -1, 0, 1, 2].flatMap((i) => [-0.55, 0.55].map((k) => hole(u + i * 1.08, v + k)))];
+
+const low = labs(0, 0), LOW = { rise: 0.7 };
+const LINK = [low.piece(25, 71.7, 90, 107, 'link', 1, LOW), low.piece(44.6, 59, 103.5, 120.3, 'link', 1.15, LOW), low.piece(35.5, 51.5, 102.6, 103.2, 'steel', 1.7)];
+const LINK_SOUTH = [low.piece(89.6, 188, 90, 107, 'link', 1, LOW), ...[[116.5, 127.3], [141.4, 150.4], [165.3, 176]].map(([a, b]) => low.piece(a, b, 104, a === 141.4 ? 113 : 116.3, 'link', 1.1, LOW))];
 
 export const LOOKS = {
   // Microbiology: yellow brick under dark felt, a lift house in copper where the wings meet and a long pale lantern north of it, a terrace and a low copper roof on a white house below it.
   mbYellow: brick('#bfa77c', FELT, '#c9c5b8'),
   mbYellowMain: brick('#bfa77c', FELT, '#c9c5b8', { tower: [box([[-119.5, 2472], [-111.5, 2476.5], [-116.5, 2486], [-124.5, 2482]], 26.5, COPPER, COPPER), box([[-101, 2436.8], [-99.7, 2437.5], [-107.3, 2453.4], [-108.7, 2452.7]], 23.8, '#c9cdce', '#c9cdce', { style: PLAIN })] }),
   // Its northern end: copper slopes round a flat middle of felt, on which five white exhausts stand in a row.
-  mbNorth: brick('#bfa77c', '#5f6562', COPPER, { skirt: [2.3, 2.2, '#5f6562', 1], sheet: COPPER, noPlant: 1, stack: 0, tower: [0, 1, 2, 3, 4].map((i) => box([[-89.9, 2418.2], [-88.8, 2418.7], [-89.3, 2419.8], [-90.4, 2419.3]].map(([x, z]) => [x - 1.03 * i, z + 2.4 * i]), 15.6, '#dfe1e0', '#dfe1e0', { style: PLAIN })) }),
+  mbNorth: brick('#bfa77c', '#616562', COPPER, { skirt: [2.3, 2.2, '#616562', 1], sheet: COPPER, noPlant: 1, stack: 0, tower: [0, 1, 2, 3, 4].map((i) => box([[-89.9, 2418.2], [-88.8, 2418.7], [-89.3, 2419.8], [-90.4, 2419.3]].map(([x, z]) => [x - 1.03 * i, z + 2.4 * i]), 15.6, '#dfe1e0', '#dfe1e0', { style: PLAIN })) }),
   mbLow: render('#dcdad2', '#93baab', '#dcdad2'),
   mbSheds: brick('#a9926c', '#596067', '#4b5055'),
   // Natrium, 2023: seven floors behind a pale screen with a pattern of slanting lines, a dark floor for the machines set in from the edge, a glass roof over the court.
   mbNatrium: later('#cfc9b9', 80, '#5a5f64', '#d8d3c5', {
-    tower: [box([[-379.3, 2306], [-339.8, 2344], [-376.2, 2382.7], [-414.8, 2344]], 31.5, '#4d5257', '#50565b'), box([[-375.7, 2326.3], [-360.7, 2340.7], [-382, 2363.3], [-397, 2348.5]], 33.2, '#9fb5b8', '#4c6f7a')],
+    tower: [natriumTop.box(110.5, 165.5, 12, 67.5, 31.5, '#4d5257', '#50565b', { noPlant: 1 }), natriumTop.box(127, 131, 14.5, 23, 33.5, '#4d5257', '#5a5f64', { noPlant: 1 })],
+    works: [...court, ...[[128.8, 16.6], [128.8, 18.4]].map(([u, v]) => natriumTop.piece(u - 0.7, u + 0.7, v - 0.7, v + 0.7, 'white', 7.8)), // two white fans on the stairs, four tall pipes
+      ...[[113.8, 34.2], [113.8, 38.3], [161.6, 34.2], [161.6, 38.3]].map(([u, v]) => natriumTop.piece(u - 0.45, u + 0.45, v - 0.45, v + 0.45, 'white', 8))],
     noPlant: 1,
-    solar: { at: [...natrium.cells([[112, 166, 67.9, 72.5], [166.4, 171, 11.5, 67]]), ...natrium.cells([[112.5, 126.5, 17, 30], [117, 126.5, 30, 34.5], [118, 126.5, 38, 42], [111.5, 126.5, 42, 61], [128, 142.5, 57, 61.5],
-      [151, 162.3, 17, 31], [151, 158, 31, 33], [151, 158, 37, 41], [151, 162.3, 41, 61]], 4.4)] },
+    solar: { at: [...natrium.cells([[111, 166, 68.7, 73], [166.7, 172, 11.5, 67.2]]), ...natriumTop.cells([[112.5, 116.5, 17, 30], [116.5, 126.5, 17, 34.5], [118.5, 126.5, 38, 42], [112.5, 118.5, 42.5, 61], [118.5, 126.5, 42, 61], [122.5, 128, 63, 66.3], [128, 142.5, 57, 66.3],
+      [142.5, 147, 61.5, 66.3], [147, 155.5, 58.5, 66.3], [151, 164, 17, 31], [151, 158.5, 31, 33], [151, 157.8, 37.5, 41], [151, 164, 41.3, 57], [156.5, 164, 57, 61.2]], 4.4)] },
   }),
   // The conference centre of 1994 in red brick under pale blue sheet, Academicum of 2004 under pale green.
   mbLyktan: brick('#9a5f4a', '#8796a4', '#a9b4bd'),
@@ -56,9 +84,12 @@ export const LOOKS = {
   // The laboratories of the 1990s on the slope (the glass roof along their northern side is not built); the low houses of the administration; machines.
   mbLab: later('#d6cfbf', 60, '#e3e4e0', '#b7bdbd'),
   mbOffice: render('#7b6a5b', '#6b5a50', '#4b423c'),
-  mbCooling: later('#56666e', 80, '#3d4f59', '#7d8c93', { blind: 1, gable: '#56666e' }),
+  mbCooling: later('#56666e', 80, '#857b70', '#cbd5d8', { blind: 1, gable: '#56666e', noPlant: 1,
+    works: [...[-10.2, -1.7, 6.6].flatMap((u) => [-5.8, -1.2, 3.4].filter((v) => u !== -1.7 || v !== -1.2).flatMap((v) => bank(u, v))), ...[-6.1, 2.8].map((u) => cooling.piece(u - 0.25, u + 0.25, -7.8, 5.4, 'light', 1))] }),
   // The laboratories of the 1970s in yellow brick: solar panels on nearly every roof (photo of 2025).
-  mbLink: brick('#b99f74', '#cdcfc4', '#c3c6bf'),
+  // The low wing from one of them to the next: pale sheet with a slight ridge, one step lower along its northern side, and a square hall with a lean ridge to the south.
+  mbLink: brick('#b99f74', '#b9bcb1', '#c3c6bf', { noPlant: 1, works: LINK }),
+  mbLinkSouth: { style: LAMELLA, walls: ['#cfc9bb'], plain: 1, sober: 2, grounded: 2, roof: 'flat', deck: ['#b9bcb1'], cap: '#c3c6bf', board: 0.4, noPlant: 1, works: LINK_SOUTH },
   mbWingA: wing(16.7, [[10.7, 20.2, -2, 1.2], [6.8, 10.7, -0.3, 1.3], [20.2, 24.3, -0.3, 1.3], [9.7, 28.3, 2.9, 6.5], [5.2, 7.2, 3, 6.4]], [[3, -1], [32, -1], [3, 5], [32, 5]]),
   mbWingB: wing(16.2, [[9.8, 16, 13.1, 18.3], [17.8, 27.4, 13.1, 18.3], [10, 24.6, 20.2, 23.8], [26.5, 30.7, 20.2, 23.8]], [[33, 13.7], [3.5, 22.3], [33, 22.3]]),
   mbWingC: wing(15.2, [[7.8, 15.9, 40, 43.4], [17.2, 21.3, 40, 43.4], [23.5, 27.7, 40, 43.4], [40, 58, 40.7, 42.3], [5.6, 39, 44.8, 48.2], [40.4, 61.2, 44.8, 48.2]], [[4, 41], [33, 40.7], [65, 41], [4, 47], [65, 46.7]]),
@@ -96,7 +127,7 @@ const HOUSES = [
   [-379, 2350, 'mbNatrium'], [-414, 2142, 'mbLyktanSquare'], [-404, 2156, 'mbLyktan'], [-376, 2127, 'mbAcademicum'], [-530, 2284, 'mbLab'], [-572, 2228, 'mbOffice'],
   [-393, 2282, 'mbCooling'], [-517, 2170, 'mbHut'], [-422, 2056, 'mbHut'], [-411, 2068, 'mbHut'],
   // Many of these are cut from one outline by the edges of their roofs: pipeline/blocks/medicinareberget.py.
-  [-467, 2291, 'mbWingD'], [-455, 2279, 'mbWingC'], [-450, 2251, 'mbWingB'], [-439, 2238, 'mbWingA'], [-514, 2307, 'mbNeuro'], [-457, 2341, 'mbBiomedicine'], [-492, 2375, 'mbLundberg'], [-485, 2324, 'mbLink'],
+  [-467, 2291, 'mbWingD'], [-455, 2279, 'mbWingC'], [-450, 2251, 'mbWingB'], [-439, 2238, 'mbWingA'], [-514, 2307, 'mbNeuro'], [-457, 2341, 'mbBiomedicine'], [-492, 2375, 'mbLundberg'], [-485, 2324, 'mbLink'], [-418, 2386, 'mbLinkSouth'],
   [-498, 2051, 'mbForensic'], [-482, 2022, 'mbForensicLow'], [-469, 2031, 'mbMoss'], [-496, 2016, 'mbMoss'], [-460, 2097, 'mbCrown'], [-492, 2157, 'mbPanels'],
   [-362, 2417, 'mbSlabNorth'], [-349, 2471, 'mbSlabMiddle'], [-331, 2534, 'mbSlabSouth'], [-381, 2522, 'mbRound'], [-406, 2457, 'mbWhiteRoof'], [-273, 2480, 'mbDome'],
 ];

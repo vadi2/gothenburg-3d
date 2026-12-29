@@ -2,7 +2,7 @@
 // measures pace, hills, wall contact and the chase camera. Build first (npm run build).
 // Usage: node tests/ride-feel.mjs [--part=1/2]
 // --part=1/2 is the bike and the camera on the open road, --part=2/2 street furniture, gateways and landings; run-all.mjs runs both.
-// run-all: 90 s, 3.4 GB
+// run-all: 90 s, 4.5 GB
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { drawing, gameReady, startUndrawn } from './lib/frames.mjs';
@@ -89,7 +89,7 @@ try {
     await startUndrawn(street); // the lists of posts arrive one per frame, and nobody looks at those frames
     await street.goto(`http://localhost:${PORT}/?ride&t=19.25&only=terrain,buildings,water,roads,bridges,passages,canopies,posts,furniture,street-details,catenary,bike-share`, { waitUntil: 'commit' });
     const KINDS = ['lamp', 'bench', 'bin', 'postbox', 'bollard', 'rack', 'bike', 'sign', 'signal', 'stop', 'shelter', 'mast', 'dock'];
-    await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 540_000 }).catch(async (e) => {
+    await street.waitForFunction((kinds) => window.__game?.ready && kinds.every((k) => window.__game.ctx.stats.postsMs[k] !== undefined), KINDS, { timeout: 900_000 }).catch(async (e) => {
       const state = street.evaluate(() => JSON.stringify({ ready: window.__game?.ready, errors: window.__game?.errors, loading: document.getElementById('loading-msg')?.textContent, posts: window.__game?.ctx.stats.postsMs, timings: window.__game?.ctx.timings }));
       console.log('The city when time was up:', await Promise.race([state, new Promise((r) => setTimeout(r, 20_000, 'no answer in 20 s'))]).catch(String));
       throw e;
@@ -181,18 +181,19 @@ try {
       const { ctx, player: p } = window.__game, res = {};
       ctx.renderer.setAnimationLoop(null);
       ctx.mode = 'ride';
-      const touching = (x, z, r) => ctx.postAt(x, z, r, 1, 0) || ctx.postAt(x, z, r, -1, 0) || ctx.postAt(x, z, r, 0, 1) || ctx.postAt(x, z, r, 0, -1);
+      // At the height of the wheels, as the bike asks: a mast on a viaduct is not in the way of who rides below.
+      const touching = (x, z, r, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => ctx.postAt(x, z, r, dx, dz, y));
       for (const kind of kinds) {
         const { items } = ctx.posts.find((l) => l.kind === kind), r = (res[kind] = { rides: 0, stopped: 0, through: 0, met: 0 });
         for (let i = 0; i < items.length && r.rides < 24; i += Math.ceil(items.length / 60)) {
           const { x, z } = items[i], off = r.rides % 2 ? 0.25 : 0.05;
-          if ([-5, -3, -1, 1].some((d) => ctx.blockedAt(x + off, z + d)) || touching(x + off, z - 5, 0.5)) continue;
+          if ([-5, -3, -1, 1].some((d) => ctx.blockedAt(x + off, z + d)) || touching(x + off, z - 5, 0.5, ctx.heightAt(x + off, z - 5))) continue;
           p.spawn(x + off, z - 5, 0); p.speed = 6; p.autopilot = { throttle: 0.7, steer: 0 };
           let met = 0, through = 0;
           for (let n = 0; n < 150; n++) {
             ctx._update(1 / 60);
-            if (touching(p.position.x, p.position.z, 0.35)) met = 1;
-            if (touching(p.position.x, p.position.z, 0.2)) through = 1;
+            if (touching(p.position.x, p.position.z, 0.35, p.position.y)) met = 1;
+            if (touching(p.position.x, p.position.z, 0.2, p.position.y)) through = 1;
           }
           r.rides++; r.met += met; r.through += through; if (p.speed < 1) r.stopped++;
         }

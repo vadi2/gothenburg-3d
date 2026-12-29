@@ -198,6 +198,9 @@ export function think(r, movers, cars, post, light = () => null) {
     r.to = way;
     if (r.v > 0.6) r.wait = 0; // not for whoever stands and finds now this way, now that one
   } else {
+    // Where r was going to move over to, another rider may have stopped since: in a queue r would walk into whoever stands beside it.
+    const nearer = (m) => Math.abs(m.off + r.to) < Math.min(m.room, Math.abs(m.off + r.shift));
+    if ([...met, ...passed].some((m) => m.who && Math.abs(m.a) < 1 && (nearer(m) || over(r.to)(m)))) r.to = r.shift;
     let first = null;
     for (const m of met) if (hits(r.shift)(m) && (!first || m.a < first.a)) first = m;
     if (first) {
@@ -223,9 +226,17 @@ export function think(r, movers, cars, post, light = () => null) {
   const covers = (d, spare = 0) => cars.find((c) => coveredBy(c, d, spare));
   spot(0, r.shift);
   const flee = covers(0, TOUCH); // it would hit r where r is now, or touches r already: off its way, whatever the speed
+  const straight = !bend && dx * sin + dz * cos > 0.99;
+  let far = 0; // m that r rides until the place that stopsAt looked at: in a sharp bend r cuts the corner, and has only half as far to go as along the path
   const stopsAt = (d) => { // is the light at at.x, at.z red when r gets there?
-    const lamp = on ? null : light(at.x, at.z, at[2], at[3], d / Math.max(r.v, 1));
-    return !!lamp && !lamp.green && !(r.over && r.phase === lamp.phase);
+    far = d;
+    if (on) return false;
+    const red = (x, z, dx, dz) => { const lamp = light(x, z, dx, dz, far / Math.max(r.v, 1)); return !!lamp && !lamp.green && !(r.over && r.phase === lamp.phase); };
+    if (straight) return red(at.x, at.z, at[2], at[3]);
+    const [, , px, pz] = at, [x, z] = side(r, d, ends), ux = side(r, d + BEND, ends)[0] - x, uz = ends[1] - z, l = Math.hypot(ux, uz) || 1;
+    ridden(r, d, ends);
+    far = Math.min(d, Math.hypot(ends[0] - r.x, ends[1] - r.z));
+    return red(...ends, ux / l, uz / l) || red(at.x, at.z, px, pz); // on the crossing behind the corner r is sooner than the path is
   };
   let jam = false;
   for (let d = 0.8; d < 4 + r.v * 2.2; d += 1.2) {
@@ -235,7 +246,8 @@ export function think(r, movers, cars, post, light = () => null) {
     if (d < 1.5 && (red ? (r.v * r.v) / 7 > d : r.v > 1 && !blocked(r.shift, d, d + 1.3, 0.4, parked))) break; // too late to stop, or better out of the way of a car, unless it stands right there
     jam = !!car && parked(car);
     r.held = HELD;
-    r.limit = Math.min(r.limit, d < 2.2 ? 0 : Math.sqrt(3.4 * (d - 2)));
+    if (!red) far = d;
+    r.limit = Math.min(r.limit, far < 2.2 ? 0 : Math.sqrt(3.4 * (far - 2)));
     break;
   }
   const through = (shift, spare) => { // would r walk sideways through a car, from this line to that one?

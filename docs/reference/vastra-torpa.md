@@ -126,8 +126,17 @@ Photo of 2025, places to about half a metre: solar panels along the bent home at
 Asphalt: the drive along the bent block at 4215,-920, the ground by the street at 4085,-930 (a building site in the photo), the ramp at 4105,-914, the courts of two groups of homes at 3985,-1500 and 4395,-1215, and a car park with rows of six and five bays at 3884,-1423 (eight and five in the photo: the game's lane into it lies where the last two are). The pale deck behind the row at 4113,-930 is not in the game.
 A white awning, about 6 by 3 m, on the terrace of the home at 4119,-1242; its height (2.7 m) is a guess. No house stands on the lawns at 4485,-925 and 4120,-1238, where a box of the distance did.
 
+## Kaggeledstorget, the square (4036 to 4077, -1789 to -1737)
+From photos in [B], page 79, and [A] of 2025 (`src/yards/kaggeledstorget.js`, `kaggeledstorget-art.js`, `src/features/kaggeledstorget.js`, `landmarks-city/varen.js`).
+- Read off the photos: golden brown brick over pale stone with shop windows on all three sides; in the northern house piers of brick on pale feet between them; setts in fields with paler bands; a large weeping
+  birch in a planted bed behind a low white rail, white benches, a grey bin; "Våren", a bronze by Erik Grate, 1951, on a pale plinth; iron bollards along the street; chimneys of yellow brick.
+- Measured on [A], to about half a metre: the bed under the birch, its crown (about 8 m), the 22 bollards, the smaller planted box (4058,-1755), the chimneys of the northern and eastern house.
+- Guessed: the height of the birch (6.9 m, about the ridges round it), the southern house's chimneys (four of them, places by eye), the bushes, the pale stone on the walls away from the square, how the bed is edged.
+- Not as it is: the piers stand out 0.3 m from a flat wall, where in reality the windows stand back. The figure is a clothed one the game had, not Grate's. The bands between the setts are those of every square in the game.
+  The shops are invented; which trades there are (food, pizzeria, health, pets, café) follows [B]. The dark thing at (4058,-1763) on [A] is left out: it could not be made out.
+
 ## Not done
-- Yellow-brown chimneys instead of red ones, the course of slanted bricks under the eaves, the stone round the shops and the arcade on the square.
+- Yellow-brown chimneys instead of red ones on the rows away from the square, the course of slanted bricks under the eaves, and on the square a real recess behind the piers of the northern house.
 
 ## Asphalt round the works and the flats by the railway (4000 to 4250, -1995 to -1850)
 [A]: asphalt round both works (4060,-1940; 4095,-1965) with bays on the south side of the first, the northern half of the long car park beside the rails, and a car park before the flats at 4215,-1930. How many cars stand there is by eye.

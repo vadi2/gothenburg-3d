@@ -93,6 +93,7 @@ export function createPost(ctx) {
    */
   const focus = (noon) => {
     const away = camera.position.distanceTo(ctx.player.position);
+    if (ctx.player.walking) { lens.value.set(20, 0); return; } // eyes look at one thing after another, and all of it is sharp
     lens.value.set(Math.max(20, away * 4), 0.0021 * (1 - THREE.MathUtils.smoothstep(away, 12, 40)) * (1 - noon));
   };
 

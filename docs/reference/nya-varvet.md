@@ -9,7 +9,9 @@ and x -4766 to -4500 down to z 3130 (`pipeline/nya-varvet.json`, `src/buildings/
   https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_1_del_2.pdf): which old house is of wood, stone or brick, its storeys, the shape of its roof, its year. So Nobis has its pilasters, the middle one of the three
   wooden barracks pilasters and a broad gable to the north, the marketenteri, the villas of 1916 and Virginska huset their own roofs, and the prison yellow brick.
 - **Seen in photos on Wikimedia Commons,** looked at only: Långa längan in yellow plaster under a black roof; Nobis in yellow boards with white pilasters, a green door and three chimneys of brick; the red wooden house
-  at (-4540,2625) with white dormers; the prison pale yellow under red tiles; the hall by the harbour with white panels, and dark roofs on its low parts.
+  at (-4540,2625) with white dormers; the prison pale yellow under red tiles; the hall by the harbour with white panels, and dark roofs on its low parts. On the photos from the air that the landlord shows: the office at (-4648,2506) in yellow brick, two dark red halls under the rock at (-4616,2523) and (-4597,2546), the hall by the harbour with pitched roofs on its western and southern parts.
+  The office has a dark third storey that stands in from the brick (1.1 m, a guess); the front of the hall by the harbour at (-4549,2494) is a storey lower than its two wings, with a terrace between them and a slope of glass before each; the hall at (-4584,2507) has a glazed balcony in its gable to the water (its size is a guess).
+- **Worked out:** the blue chimney at (-4624,2524) is about 27 m high. On the photo of 2025 its shadow is 32 m long, and that of the office's eaves, 9.2 m up, 11 m.
 - **A guess:** the colour of every other wall. The old wooden houses with a look of their own are yellow, red or cream, the plaster houses pale; every house in the list of villas is white or cream, also the old ones
   (hus 59, 68, 69 and 71, the two villas of 1916); also where most doors and windows are.
 - **Hus 59**, (-4734,2829), has a roof that is longer on one side than the other, says the book; in the game both sides are alike.
@@ -43,6 +45,19 @@ in place of the boxes, x -5008 to -4180, z 2280 to 2510 (`pipeline/nya-varvet-qu
 - **A guess:** how many windows most walls have and where, every wall that no photo shows (the workshops in the west, the works in the east), and all doors but those named above.
 - **Five boxes had no house in the photo:** containers, boats and stores at (-5012,2467), (-5001,2463), (-4801,2435), (-4274,2344) and (-4223,2290).
 - **Not there yet:** the green firewalls that cut the orange roof into parts, the round dormer on the hotel's western gable, garden tables, fences.
+
+## The new centre: flats, school and shops, x -4640 to -4430, z 2985 to 3115
+
+Five yellow blocks round a garden, a red school south of them and red shops west of them, in `src/buildings/districts/nya-varvet-centre.js` and `src/yards/far/nya-varvet-centre.js` (T70, 28 December).
+
+- **Written in the city museum's inventory of schools,** *Kunskapsbyggen* (2021:08), pages 112 and 113, https://www5.goteborg.se/prod/fastighetskontoret/etjanst/planobygg.nsf/vyFiler/Askim%20-%20Skola%20och%20bost%C3%A4der%20v%C3%A4ster%20om%20Gamla%20S%C3%A4r%C3%B6v%C3%A4gen-Plan%20ut%C3%B6kat%20f%C3%B6rfarande%20-%20samr%C3%A5d-10%20Kunskapsbyggen/$File/10.%20Kunskapsbyggen%20(samr%C3%A5d).pdf :
+  Nya Varvets skola, Finnjollegatan 1, is of 1993, by Abako Arkitekter, its grounds by Klas Forssell Konsult; it was planned together with the flats, higher and yellow like barracks, and the shops, low and falu red like the navy's stores.
+  Standing boards in falu red, parted by yellow and green mouldings; pale pink frames in ochre casings; canopies of sheet on green posts; a saddle roof of tiles with dormers of black sheet; a middle clad in black sheet, to the yard through both storeys and to the street as a taller dormer, with doors of solid wood;
+  green glazed balconies on both gables; four units, each with its own small entrance to the yard. The stair in the middle, and the window up there, are of 2007.
+- **Seen in its photos,** looked at only: the upper windows in groups with the larger ones below, the band of glass under the gable of the middle, the red fences.
+- **Measured in the city's survey:** outlines and eaves, but for the middle of the school: 10.4 m under a flat roof there, eaves at 9.2 m under a gable in the game, which is a guess. **Seen in the city's photo of 2025:** ridges, the chimneys, dormers, vents and glass on the roofs, the balconies along the north sides of the flats, paths, beds and walls of the garden.
+- **A guess:** how many windows there are and where, but for the middle of the school; the walls, windows and doors of the shops; how steep the roofs are; the heights of all in the garden; what grows in its beds; where exactly the balconies hang on the gables.
+- **Not there yet:** the clock and the vane of the middle, the benches, the garden's furniture, the ship to play on in the school's yard.
 
 ## Ankarhuset, (-4461.6,2859.5)
 
