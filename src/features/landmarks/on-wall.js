@@ -37,6 +37,7 @@ export function onWall(f, e, g, seed, far = false) {
       if (widths) { const sum = widths.reduce((a, b) => a + b, 0); let s = 0; for (const q of widths) at.push((s += q) / sum); } else for (let i = 1; i <= n; i++) at.push(i / n);
       for (let i = 0; i + 1 < at.length; i++) {
         const a = t0 + (t1 - t0) * at[i], b = t0 + (t1 - t0) * at[i + 1], h = hash01(seed * 7919 + 31 * count++), h2 = hash01(seed * 613 + 57 * count);
+        if (shop && b - a > 0.5 && y1 - y0 > 1.5 && y0 < 1.35) { const [x, y, z] = P((a + b) / 2, y0, g0); f.panes?.push({ x, y, z, nx: N[0], nz: N[2], w: b - a, h: y1 - y0 }); }
         w.quad(shop ? SHOP : h < lit ? (h < lit * 0.4 ? LIT : ROOM) : UNLIT, a, b, y0, y1, g0);
         if (!shop && h2 < blinds) thin(BLIND, a, b, y1 - (y1 - y0) * (h2 < blinds * 0.4 ? 1 : 0.3 + 1.2 * h2), y1, g0 + 0.012);
       }

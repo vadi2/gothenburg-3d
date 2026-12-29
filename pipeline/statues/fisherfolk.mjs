@@ -8,20 +8,20 @@ const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const LODS = { lods: [5200, 520] };
 
 /** A trouser leg over a boot. */
-function leg(s, hip, knee, ankle, toe, wide = 1) {
+export function leg(s, hip, knee, ankle, toe, wide = 1) {
   s.limb(hip, knee, 0.108 * wide, 0.082 * wide, 0.03); s.limb(knee, ankle, 0.082 * wide, 0.076 * wide, 0.02);
   for (const [t, e] of [[0.08, 1], [0.4, -1], [0.66, 1], [0.86, -1]]) { const [x, y, z] = mix(knee, ankle, t); s.chain([[x - 0.06 * e, y + 0.045, z + 0.035, 0.01], [x, y, z + 0.068 * wide, 0.018], [x + 0.055 * e, y - 0.04, z + 0.035, 0.01]], 0.02); }
   const sole = mix(ankle, toe, 0.62); sole[1] = 0.052;
   s.limb([ankle[0], 0.06, ankle[2] - 0.03], sole, 0.054, 0.06, 0.02); s.limb(sole, [toe[0], 0.045, toe[2]], 0.058, 0.044, 0.02);
 }
 /** A sleeve with its creases. e: -1 his right, 1 his left. */
-function sleeve(s, e, shoulder, elbow, wrist, r = 0.074) {
+export function sleeve(s, e, shoulder, elbow, wrist, r = 0.074) {
   s.limb(shoulder, shoulder, r * 1.08, r * 1.08, 0.045); s.limb(shoulder, elbow, r, r * 0.88, 0.03); s.limb(elbow, wrist, r * 0.88, r * 0.7, 0.02);
   for (const [a, b, l] of [[shoulder, elbow, [0.45, 0.68, 0.88]], [elbow, wrist, [0.15, 0.4, 0.66]]]) for (const t of l) { const [x, y, z] = mix(a, b, t); s.chain([[x - 0.05 * e, y - 0.02, z + 0.035, 0.009], [x, y + 0.01, z + r * 0.78, 0.015], [x + 0.05 * e, y + 0.045, z + 0.03, 0.009]], 0.018); }
   s.limb(mix(elbow, wrist, 0.86), mix(elbow, wrist, 1.02), r * 0.84, r * 0.86, 0.006); // cuff
 }
 /** palm: its middle; along: to the fingers; side: to the little finger's side away from the thumb; down: out of the palm. curl 0 flat to 1 a fist. */
-function hand(s, palm, along, side, down, curl) {
+export function hand(s, palm, along, side, down, curl) {
   const at = (u, v, w) => palm.map((q, i) => q + along[i] * u + side[i] * v + down[i] * w);
   s.limb(at(-0.085, 0, 0), at(-0.03, 0, 0), 0.031, 0.03, 0.015);
   s.limb(at(-0.01, -0.022, 0), at(0.035, -0.024, 0), 0.021, 0.019, 0.015); s.limb(at(-0.01, 0.022, 0), at(0.035, 0.024, 0), 0.021, 0.019, 0.015);
@@ -33,12 +33,12 @@ function hand(s, palm, along, side, down, curl) {
   s.chain([[...at(-0.02, -0.03, 0.008), 0.018], [...at(0.02, -0.05, 0.022 + 0.012 * curl), 0.0145], [...at(0.045, -0.044 + 0.02 * curl, 0.03 + 0.024 * curl), 0.011]], 0.007);
 }
 /** Maps points of an upright head round [0, 0, 0] (between the ears; +z is where it looks) to its place: nod down, tilt to its left, turn to its left. */
-const pose = (c, nod, tilt, turn) => {
+export const pose = (c, nod, tilt, turn) => {
   const [cn, sn, cr, sr, ct, st] = [Math.cos(nod), Math.sin(nod), Math.cos(tilt), Math.sin(tilt), Math.cos(turn), Math.sin(turn)];
   return ([x, y, z, ...r]) => { const y1 = y * cn - z * sn, z1 = y * sn + z * cn, x2 = x * cr - y1 * sr, y2 = x * sr + y1 * cr; return [c[0] + x2 * ct + z1 * st, c[1] + y2, c[2] + z1 * ct - x2 * st, ...r]; };
 };
 /** A broad, plain face. Returns the tools for what is on the head: [limb, chain, ball]. */
-function face(s, T, { old = 0, narrow = 1 }) {
+export function face(s, T, { old = 0, narrow = 1 }) {
   const limb = (a, b, r, q = r, m = 0.01, carve) => s.limb(T(a), T(b), r, q, m, carve), chain = (l, m) => s.chain(l.map(T), m), ball = (c, r, m, carve) => s.ball(T(c), [r, r, r], m, 0, carve);
   limb([0, 0.03, -0.028], [0, 0.028, 0.012], 0.084 * narrow, 0.078 * narrow, 0.03); limb([0, -0.03, 0.026], [0, -0.062, 0.04], 0.058 * narrow, 0.045 * narrow, 0.035);
   limb([-0.036, 0.03, 0.077], [0.036, 0.03, 0.077], 0.014, 0.014, 0.015); // brow
@@ -55,7 +55,7 @@ function face(s, T, { old = 0, narrow = 1 }) {
   return [limb, chain, ball];
 }
 /** A jersey: belly, chest, shoulders, neck; from the hips [y, z] to the neck [y, z]. */
-function trunk(s, [y0, z0], [y1, z1], fat = 1) {
+export function trunk(s, [y0, z0], [y1, z1], fat = 1) {
   const at = (t) => [y0 + (y1 - y0) * t, z0 + (z1 - z0) * t];
   for (const [t, half, r] of [[0, 0.075, 0.125], [0.28, 0.07, 0.132], [0.55, 0.075, 0.128], [0.78, 0.09, 0.115]]) { const [y, z] = at(t); s.limb([-half, y, z], [half, y, z], r * fat, r * fat, 0.06); }
   const [y, z] = at(0.93); s.limb([-0.15, y - 0.02, z - 0.02], [0.15, y - 0.02, z - 0.02], 0.068, 0.068, 0.05);

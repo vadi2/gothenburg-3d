@@ -3,7 +3,7 @@
 // Plans follow the map outlines, a little simplified in the yards. Street fronts and colours are read off photographs, heights scaled
 // from the width of each front on the map. Side streets that no photo shows repeat the front, and yards are guesses. Signs are left out.
 import { paint } from '../../core/landmark-kit.js';
-import { edges } from './facade.js';
+import { edges, threshold } from './facade.js';
 import { strip } from './old-town.js';
 import { at, balcony, round } from './school-jarntorget.js';
 
@@ -27,6 +27,8 @@ export function front(f, e) {
     e,
     block(t, w, y0, y1, d, hex) { f.block(...at(e, t), ...n, w, y0, y1, d, hex); },
     window(t, y, w, h, o = {}) { taken.push([t - w / 2 - (o.fw ?? 0.1), t + w / 2 + (o.fw ?? 0.1), y - 0.05, y + h + 0.12]); f.window(...at(e, t), ...n, y, w, h, { fw: 0.1, out: 0.04, bars: [1, 1], lit: 0.4, depth: 0.18, ...o }); },
+    /** The same for a door, from the ground before it up to `head`. Returns where it begins. */
+    door(t, head, w, o) { const y = f.threshold(...at(e, t), ...n, w); F.window(t, y, w, head - y, o); return y; },
     /** Keep horizontal joints out of this stretch of wall. */
     keep(t0, t1, y0, y1) { taken.push([t0, t1, y0, y1]); },
     /** Thin horizontal lines at the heights `ys`, broken by whatever is in the wall. */
@@ -91,7 +93,7 @@ function ochre(p, f, drop) {
       F.corners([t - 2.35, t + 2.35], MID + 0.6, 12.1, 0.62, UP);
     }
     if (doorAt !== undefined) { // arched doorway under a panel on consoles
-      F.block(doorAt, 2.7, B - 0.4, 4.55, 0.08, TRIM); F.keep(doorAt - 1.4, doorAt + 1.4, 0, 4.9); F.window(doorAt, 0.12, 1.5, 3.5, { frame: LOW, fw: 0.22, out: 0.1, arch: true, glass: wood('#5d4a45'), bar: wood('#4a3a37'), bars: [1, 3], door: true, proud: 0.08 }); F.block(doorAt, 2.9, 4.55, 4.75, 0.35, TRIM); F.block(doorAt, 1.9, -drop, 0.12, 0.4, FOOT);
+      F.block(doorAt, 2.7, B - 0.4, 4.55, 0.08, TRIM); F.keep(doorAt - 1.4, doorAt + 1.4, 0, 4.9); const sill = F.door(doorAt, 3.62, 1.5, { frame: LOW, fw: 0.22, out: 0.1, arch: true, glass: wood('#5d4a45'), bar: wood('#4a3a37'), bars: [1, 3], door: true, proud: 0.08 }); F.block(doorAt, 2.9, 4.55, 4.75, 0.35, TRIM); F.block(doorAt, 1.9, -drop, sill, 0.4, FOOT);
     }
     F.lines([2.05, 2.55, 3.05, 3.55, 4.05, 4.5], 0.045, JOINT); F.lines([5.9, 6.5, 7.1, 7.7, 8.3, 8.9, 10, 10.6, 11.2, 11.8], 0.03, FAINT);
     F.block(L / 2, L, 12.72, 12.86, 0.14, TRIM); F.brackets(13, 13.75, 0.66, 0.24, 0.5, TRIM);
@@ -115,7 +117,7 @@ function white(p, f, drop) {
     for (const [y, d] of [[4.75, 0.2], [8.5, 0.1], [12.1, 0.1]]) F.block(L / 2, L, y, y + 0.2, d, TRIM);
     ts.forEach((t, i) => {
       const rich = bold.includes(i);
-      if (i === doorAt) { F.window(t, 0.1, 1.5, 3.7, { ...o, fw: 0.3, out: 0.12, glass: wood('#4a3a35'), bar: wood('#3a2d2a'), bars: [1, 3], door: true }); F.hood(t, 4.1, 2.3, TRIM); F.block(t, 1.9, -drop, 0.1, 0.4, FOOT); }
+      if (i === doorAt) { const sill = F.door(t, 3.8, 1.5, { ...o, fw: 0.3, out: 0.12, glass: wood('#4a3a35'), bar: wood('#3a2d2a'), bars: [1, 3], door: true }); F.hood(t, 4.1, 2.3, TRIM); F.block(t, 1.9, -drop, sill, 0.4, FOOT); }
       else { F.window(t, SILL[0], 1.05, 1.8, { ...o, arch: 0.22 }); F.block(t, 1.4, SILL[0] - 0.16, SILL[0], 0.12, TRIM); f.window(...at(e, t), ...e.n, 0.4, 0.8, 0.5, { frame: FOOT, fw: 0.05, out: 0.02, bars: [0, 0], glass: IRON }); }
       SILL.slice(1).forEach((y, k) => { F.window(t, y, 1.05, 2.05, o); F.block(t, 1.45, y - 0.18, y - 0.02, 0.14, TRIM); if (k < 2) { F.block(t, 1.3, y + 2.2, y + 2.42, 0.06, TRIM); F.hood(t, y + 2.42, 1.7, TRIM, rich ? 'tri' : null, 0.42); } });
     });
@@ -148,8 +150,8 @@ function domed(p, f, drop) {
     for (const t of [a, b]) { F.block(t, 0.95, MID, HIGH, 0.09, WALL); F.keep(t - 0.5, t + 0.5, MID, HIGH); }
     ts.forEach((t, i) => {
       upper(F, t, 1.1); F.window(t, SILL[0] + (i === gate ? 1 : 0), 1.1, i === gate ? 1.35 : 2.25, o); F.block(t, 1.4, SILL[0] - 0.14, SILL[0], 0.1, TRIM);
-      if (i === gate) F.window(t, 0.05, 2.3, 2.55, { ...o, glass: wood('#4a322e'), bar: wood('#3b2825'), bars: [3, 0], door: true });
-      else if (doors.includes(i)) F.window(t, 0.1, 1.2, 2.4, { ...o, glass: wood('#7a5a44'), bar: wood('#634835'), bars: [0, 2], door: true });
+      if (i === gate) F.door(t, 2.6, 2.3, { ...o, glass: wood('#4a322e'), bar: wood('#3b2825'), bars: [3, 0], door: true });
+      else if (doors.includes(i)) F.door(t, 2.5, 1.2, { ...o, glass: wood('#7a5a44'), bar: wood('#634835'), bars: [0, 2], door: true });
       else F.window(t, 0.75, 1.7, 1.6, { ...o, bars: [0, 0], lit: 0.8 });
     });
     F.lines([1.2, 1.9, 3.6, 4.3, 5, 5.7], 0.045, JOINT); F.lines([7.4, 8.1, 8.8, 9.5, 10.2, 11.5, 12.2, 12.9, 13.6], 0.03, JOINT, a - 0.47, a + 0.47, 0.1);
@@ -166,7 +168,7 @@ function domed(p, f, drop) {
   for (const [y0, y1, d] of [[MID - 0.2, MID + 0.1, 0.16], [10.72, 10.95, 0.14], [HIGH, HIGH + 0.16, 0.12], [15.75, 16, 0.42], [16, 16.6, 0.58]]) f.band(drum, y0, y1, d, d === 0.58 ? TRIM : WALL);
   for (const e of edges(drum)) {
     const q = out(e), F = front(f, e); if (q < 0.1) continue;
-    if (Math.abs(q - 1) < 0.01 || Math.abs(q - Math.SQRT1_2) < 0.01) { upper(F, e.len / 2, 0.98); F.window(e.len / 2, SILL[0], 1.05, 2.25, o); if (q < 0.9) F.window(e.len / 2, 0.75, 1.1, 1.6, { ...o, bars: [0, 0], lit: 0.8 }); else F.window(e.len / 2, 0.08, 1.1, 2.45, { ...o, glass: wood('#4a322e'), bar: wood('#3b2825'), bars: [1, 2], door: true }); }
+    if (Math.abs(q - 1) < 0.01 || Math.abs(q - Math.SQRT1_2) < 0.01) { upper(F, e.len / 2, 0.98); F.window(e.len / 2, SILL[0], 1.05, 2.25, o); if (q < 0.9) F.window(e.len / 2, 0.75, 1.1, 1.6, { ...o, bars: [0, 0], lit: 0.8 }); else F.door(e.len / 2, 2.53, 1.1, { ...o, glass: wood('#4a322e'), bar: wood('#3b2825'), bars: [1, 2], door: true }); }
     F.lines([1.2, 1.9, 3.6, 4.3, 5, 5.7], 0.045, JOINT); F.brackets(15.35, 15.75, 0.61, 0.18, 0.3, TRIM);
   }
   const Y = 16.6, att = ringOf(3.62); f.walls(att, Y, Y + 1.05, WALL); f.band(att, Y + 1.05, Y + 1.25, 0.12, TRIM); p.prism(ringOf(3.7), Y + 1.2, Y + 1.25, TRIM, TRIM);
@@ -198,7 +200,7 @@ function eaves(p, f, drop) {
       if (!door) F.block(t, w + 0.3, y - 0.14, y, 0.09, LIGHT);
       if (k) for (let u = -w / 2; u <= w / 2 + 0.01; u += w / (w > 1.6 ? 6 : 4)) f.block(...at(e, t + u), ...e.n, 0.1, y + 2.36, y + 2.5, 0.025, BAND); // dotted course over the window
     }));
-    if (gate) { F.keep(gate[0] - 1.2, gate[0] + 1.2, 0, gate[1] ? 5 : 3); F.window(gate[0], 0.05, 1.7, gate[1] ? 3.9 : 2.1, { ...o, frame: LIGHT, fw: gate[1] ? 0.4 : 0.1, out: 0.1, arch: !!gate[1], glass: DOOR, bar: DOOR, bars: [1, 3], door: true }); }
+    if (gate) { const y = threshold(p, ...at(e, gate[0]), ...e.n, 1.7); F.keep(gate[0] - 1.2, gate[0] + 1.2, 0, gate[1] ? 3.7 : 3); F.window(gate[0], y, 1.7, gate[1] ? 3.2 - y : 2.1, { ...o, frame: LIGHT, fw: gate[1] ? 0.4 : 0.1, out: 0.1, arch: !!gate[1], glass: DOOR, bar: DOOR, bars: [1, 3], door: true }); }
     for (const [t, w] of shops) F.window(t, 0.45, w, 1.7, { ...o, frame: SASH, fw: 0.08, bars: [w > 2 ? 1 : 0, 0], lit: 0.9 });
     F.lines([2.85, 3.3, 3.75, 4.2, 4.65], 0.17, BAND); for (const y of SILL.slice(1)) F.lines([y + 0.02, y + 1.72], 0.16, BAND); F.lines([1, 1.6], 0.03, BAND);
     F.brackets(18.35, 18.95, 0.85, 0.16, 0.75, EAVES); F.block(L / 2, L, 18.2, 18.32, 0.08, BAND);
