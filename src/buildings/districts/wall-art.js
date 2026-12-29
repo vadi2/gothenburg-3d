@@ -12,6 +12,7 @@ import { MOAT } from './stora-nygatan-art.js';
 import { OPALEN } from './opalen-art.js';
 import { BAGAREGARDEN } from './bagaregarden-art.js';
 import { HEDEN_SIDE } from './engelbrektsgatan-art.js';
+import { FRISKVADER } from './friskvader-art.js';
 import { SKF } from './skf-art.js';
 import { MARGARINE } from './margarine-art.js';
 import { SKANE } from './skanegatan-art.js';
@@ -43,8 +44,8 @@ import { BORGEN } from './borgen-art.js';
 import { MAJNABBE } from './majnabbe-art.js';
 import { KARL_GUSTAV } from './karl-gustavsgatan-art.js';
 import { PARKING } from './parking-art.js';
+import { DRAGSPEL } from './dragspelsgatan-art.js';
 import { KAGGELED } from './kaggeledstorget-art.js';
-import { FRISKVADER } from './friskvader-art.js';
 import { KORTEDALA } from './kortedala-art.js';
 import { LAMELLA, MODERN, PLAIN, F_BRICK, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
@@ -109,7 +110,7 @@ export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
 const BLOOMS = [['#6b4a9c', '#8d6fc0', '#3f2f6e'], ['#3f62a8', '#6f93cf', '#29417a'], ['#e9e6ee', '#cfcbe0', '#8a7fb0'], ['#9a5fae', '#c08fd0', '#5f3578']], LEAF = ['#4a6b4f', '#34563f', '#6d8a5c'];
 
 const KINDS = {
-  ...JATTESTEN, ...KAGGELED, ...KORTEDALA, ...KARL_GUSTAV, ...FRISKVADER,
+  ...JATTESTEN, ...KAGGELED, ...KORTEDALA, ...KARL_GUSTAV, ...DRAGSPEL,
   ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...HEDEN_SIDE, ...SKANE, ...TOLTORP_SCHOOL, ...BOSGARDEN, ...LORENS, ...STURE, ...HAMNKANAL, ...KRON, ...FAIR, ...BRUNNSPARKEN, ...SODRA, ...KUNGSHOJD, ...TORPA_SCHOOL, ...BIFROST, ...WORKS, ...GULDHEDEN, ...RYA,
   /** The whole wall in plaster, and from 2 m up a round field full of flowers. */
   flowers({ paint, plaster, quad, flat }, { wall, seed }, { L, eaves }) {
@@ -126,6 +127,7 @@ const KINDS = {
     }
   },
   ...BAGAREGARDEN, ...SKF, ...MARGARINE, ...ANAS, ...SVANGATAN, ...RENEN, ...BANERS, ...GARDA, ...OLSKROKEN, ...GODHEM, ...BORGEN, ...PARKING, ...MAJNABBE, ...JAKOBSDAL,
+  ...FRISKVADER,
   /** Straight flight of steel up along the wall to a door on the first floor. */
   stair({ paint, flat, quad, box }, { hex }, { L, eaves, floors }) {
     const top = eaves / floors, n = Math.round(top / 0.18), run = Math.min(L - 1.7, n * 0.25), a = 0.2, b = a + run, W = 1.05;
