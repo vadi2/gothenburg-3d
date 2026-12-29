@@ -109,7 +109,7 @@ WOODS = {
     "Sanna": [(-3892, 2522), (-3914, 2523), (-3935, 2538), (-3950, 2555), (-3936, 2572), (-3934, 2590), (-3946, 2612), (-3962, 2630), (-3971, 2638), (-3971, 2694), (-3902, 2654)],
 }
 # Closed belts of old trees round Trädgårdsföreningen, over bare earth and leaves where the map has lawn: along the moat in the west, towards Nya Allén in the east and south,
-# along the canal in the north, and round the paths south of the Palm House.
+# along the canal in the north, and round the paths south of the Palm House. The last: Molinsparken.
 BELTS = [
     [(516, 37), (509, 49), (494, 61), (497, 80.5), (477.5, 104.5), (463, 114), (439, 129.6), (413, 145), (393.6, 159.6), (377, 183.5), (368.5, 207.5), (371, 220), (375.7, 251), (374.5, 294), (378, 339.6), (375.7, 358.7),
      (349, 378), (362, 402), (392.5, 385), (409, 371), (411.6, 342), (407, 313), (411.6, 287), (414, 270), (431, 246), (441.6, 235), (441.6, 203), (435.6, 188), (422, 181), (418.8, 169), (420, 157), (417.6, 150), (439, 145),
@@ -120,6 +120,7 @@ BELTS = [
     [(517, 0.4), (553, 0.4), (589, -0.8), (620, 6.4), (627.3, 29), (617.7, 14.8), (589, 7.6), (572, 10), (553, 14.8), (541, 18.4), (531.5, 19.6), (514.7, 12.4)],
     [(517, 220), (546, 239.6), (545, 256), (526.7, 259), (512, 232)],
     [(477.5, 207), (496, 207), (496, 236), (486, 236), (477, 215)],
+    [(239, 1113.5), (277, 1114.5), (282.5, 1125), (285, 1137), (312, 1165), (314, 1181.6), (304, 1181.6), (285.5, 1171.5), (279, 1161), (277, 1139), (261, 1138.6), (245, 1145), (240, 1131)],
 ]
 # Slopes under brushwood of some 1 to 4 m on the photo, too low for the heights of canopy.py: they were lawns with a few trees. Between two rows of
 # houses in the west of Masthugget, on both sides of the rock on Skansberget, and inside a turning loop of the trams.
