@@ -29,6 +29,7 @@ for (const { id, area, theme, ...clue } of clues) {
   const h = story.get(id), bad = (why) => faults.push(`${id}: ${why}`);
   if (!h) { bad('no such history'); continue; }
   if (!isDrawn(id)) bad('no picture for its stamp');
+  else try { if (/NaN|undefined/.test(stamp({ id, theme }, h.years.en ?? h.years, 'gold'))) bad('a fault in its stamp'); } catch (err) { bad(`its stamp: ${err.message}`); }
   for (const group of [area, theme]) if (!album.includes(`['${group}', `)) bad(`no "${group}" in the album`);
   const known = new Set(`${JSON.stringify(h.years)} ${h.en} ${h.sv}`.match(/\d+/g)), names = words(h.name).filter((w) => w.length > 2 && !COMMON.has(w));
   for (const lang of ['en', 'sv']) {
@@ -302,7 +303,16 @@ async function phone() { // On a phone, where nothing can be stored
     const { ctx } = window.__game, c = document.getElementById('clue-hunt'), line = c.querySelector('.fold'), tap = () => { line.click(); ctx.hunt.update(0.4); return [c.classList.contains('folded'), line.ariaExpanded]; };
     return [tap(), tap()];
   }), [[true, 'false'], [false, 'true']]);
+  await page.evaluate(() => { document.querySelector('#clue-hunt .fold').click(); window.__game.ctx.hunt.update(0.4); });
   check('found', await find(page));
+  same('a find opens the folded card; riding on folds it, and a tap opens it again', await page.evaluate(() => {
+    const { ctx } = window.__game, c = document.getElementById('clue-hunt'), line = c.querySelector('.fold'), at = (speed) => { ctx.player.speed = speed; for (let i = 0; i < 5; i++) ctx.hunt.update(0.4); return c.classList.contains('folded'); };
+    const seen = [at(0), at(5)], { left, top, width, height } = line.getBoundingClientRect();
+    document.elementFromPoint(left + width / 2, top + height / 2)?.closest('button')?.click(); // what a finger would meet
+    seen.push(at(5));
+    ctx.player.speed = 0;
+    return seen;
+  }), [false, true, false]);
   await page.evaluate(() => window.__game.ctx.hunt.page.open());
   same('in the album of this visit', (await album_(page)).stamps, 1);
   await page.evaluate(() => document.querySelector('#clue-album .shut').click());

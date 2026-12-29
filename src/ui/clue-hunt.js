@@ -39,7 +39,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
   root.hidden = true;
   root.setAttribute('aria-label', t('Clue hunt'));
   say.setAttribute('role', 'status');
-  const fold = button('fold', '', '', () => { [unfolded, shut] = root.classList.contains('folded') ? [true, false] : [false, true]; }); // on a phone only: see update()
+  const fold = button('fold', '', '', () => { unfolded = root.classList.contains('folded'); shut = !unfolded; }); // on a phone only: see update()
   fold.append(title);
   head.append(fold, count);
   root.append(head, texts, say, acts, more);
@@ -225,6 +225,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
       clearTimeout(note);
       root.hidden = !saying;
       root.classList.remove('found', 'folded');
+      fold.ariaExpanded = 'true';
       head.hidden = acts.hidden = more.hidden = saying;
       if (saying) {
         texts.replaceChildren(el('p', '', t('The clues are off. “Clues” in the menu brings them back.')));

@@ -39,7 +39,10 @@ export default {
     function arrange(flying) {
       const from = flying ? ctx.fly.target : ctx.player.position;
       for (const p of places) p.d = Math.hypot(p.x - from.x, p.z - from.z);
-      const wanted = places.filter((p) => place(p) && p.d > NEAR && p.d < FAR && (flying || p.seen) && !ctx.unnamed?.(p.x, p.z)).sort((a, b) => a.d - b.d).slice(0, MOST[mode]);
+      const wanted = places
+        .filter((p) => place(p) && p.d > NEAR && p.d < FAR && (flying || p.seen) && !ctx.unnamed?.(p.x, p.z))
+        .sort((a, b) => a.d - b.d)
+        .slice(0, MOST[mode]);
       const boxes = [...(ctx.pinWords ?? []), ...panelBoxes()];
       for (const p of wanted) {
         p.node ??= make(p);
