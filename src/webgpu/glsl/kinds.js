@@ -11,7 +11,8 @@ float gMirror = 0.0;   // how much of the pixel is one
 float gStraight = 0.08; // what the mirror throws back seen straight on: 0.08 a pane with its two faces, 0.04 one coat of paint, 0.02 water
 float gRough = -1.0;
 float gMetal = -1.0;
-float gThin = 0.0;     // 1: a leaf, which the sun shines through
+float gThin = 0.0;     // 1: a leaf, which the sun shines through; 2: a picture of a whole tree
+float gBack = 0.0;     // and how much of the sun it throws back here, its own shade and what comes through its leaves included
 vec3 gOwn = vec3(0.0); // light of its own, besides what the chunks find
 #endif
 `;
@@ -48,8 +49,10 @@ const PATCHES = [
   ['vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;', [['vec3 nonPerturbedNormal = normal;', 'vec3 nonPerturbedNormal = normal; gThin = 1.0;']]],
   // Leaves (features/trees.js): the sun comes through them, worked out by the light. The pictures of trees far off know which way their leaves face.
   ['* through * SUN_COLOR', [['#ifdef SUN_COLOR\n      float ', '#endif', 'gThin = step(0.5, vLeaf.w);', 'span']]],
-  ['vec4 cardSun = ', [['#ifdef SUN_COLOR\n    vec3 to = SUN_DIRECTION', '#endif', `gThin = 1.0;
+  ['vec4 cardSun = ', [['#ifdef SUN_COLOR\n    vec3 to = SUN_DIRECTION', '#endif', `gThin = 2.0; vec3 sun_ = SUN_DIRECTION * mat3(viewMatrix); gBack = max(0.0, cardSun.a * 2.0 - 0.4 + dot((cardSun.rgb - 0.5) * 3.2, vec3(vTurn.x * sun_.x + vTurn.y * sun_.z, sun_.y, vTurn.x * sun_.z - vTurn.y * sun_.x)));
   { vec3 w_ = (cardSun.rgb - 0.5) * 3.2; normal = normalize(mat3(viewMatrix) * (vec3(vTurn.x * w_.x - vTurn.y * w_.z, w_.y + 0.2, vTurn.y * w_.x + vTurn.x * w_.z) + 1e-4)); }`, 'span']]],
+  // The leaves of trees near by are painted darker the further inside the crown they are, down to a fifth. Here that shade is traced: only a little of the paint stays (vertex shader of the close-up model; in the near one `color` is the hue).
+  ['if (aUv.x >= 0.0 && dot(aOut, toEye)', [['if (abs(iKind.x - 0.4) < 0.05) vColor.rgb', 'vColor.rgb *= mix(1.0, (0.7 + 0.3 * color.r) / max(color.r, 0.1), max(vLeaf.w, 0.0));\nif (abs(iKind.x - 0.4) < 0.05) vColor.rgb']]],
   // Houses: buildings/facade-shader.js. A pane is dark inside, lit at night, and mirrors by itself; frames and walls do not.
   ['vec3 fMirror(vec3 back', [
     // (the painting stays, uncalled: a return inside it would leave code that WGSL warns about)
@@ -169,7 +172,7 @@ function placeOf(text, find, from = 0) {
   const m = found.exec(text);
   return m && [m.index, m.index + m[0].length];
 }
-/** The fragment shader `text` with the above done to it. The same text always gives the same: three's cache keys stay good. */
+/** The shader `text`, vertex or fragment, with the above done to it. The same text always gives the same: three's cache keys stay good. */
 export function patched(text) {
   for (const [mark, changes] of PATCHES) {
     if (!text.includes(mark)) continue;

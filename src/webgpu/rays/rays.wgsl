@@ -105,7 +105,8 @@ fn rays_walk(origin: vec3f, direction: vec3f, most: f32, seed: f32, any_: bool) 
       // A hair wider than the triangle, so that no ray slips between two that share an edge.
       if (u >= -1e-5 && v >= -1e-5 && u + v <= 1.00001 && t > 0.0 && t < found.t) {
         let clear = rays_tris[k].colour >> 24u;
-        if (clear != 0u && rays_chance(seed, number, rays_tris[k].id) < f32(clear) / 255.0) { continue; }
+        if (clear == 1u) { if (det < 0.0) { continue; } } // a shell: solid from outside, and a ray from inside comes out
+        else if (clear != 0u && rays_chance(seed, number, rays_tris[k].id) < f32(clear) / 255.0) { continue; }
         // The ground is drawn in layers, and one that is not seen may lie a little above the one that is: a ray out of the ground goes through it.
         if (ground && det < 0.0 && t * d0.y > 0.0 && t * d0.y < 0.5 && rays_level(record, cross(e1, e2))) { continue; }
         found = RaysFound(t, record, k, vec2f(u, v));

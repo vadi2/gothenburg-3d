@@ -11,6 +11,7 @@ const SHAPES = [ // crown: middle height, half width, half height; trunk: radius
 const FAR = 600, DETAIL = [25, 45, 120]; // m: no trees beyond; fewer and larger clumps beyond each of these. The nearest are seen in puddles and panes
 const CLUMPS = [2400, 800, 120, 30];
 const AIR = 0.15; // share of light that passes a clump
+const SHELL = 1 / 255; // rays from inside come out (docs/webgpu/rays.md): the drawn trunk leans and bends a little, and its bark may lie inside this straight one
 const shapeOf = (kind) => (kind === 0.25 ? 3 : kind === -0.25 ? 4 : kind === -0.375 ? 5 : Math.round(kind)); // as features/trees/close-up.js
 
 /** Trunk and clumps of one shape: detail 0 beside the rider to 3 far off. */
@@ -21,8 +22,8 @@ function crown(THREE, { crown: [cy, rx, ry], trunk, leaf, bark, cone }, detail, 
   const sides = detail > 2 ? 3 : 6, high = cone ? cy : cy - ry * 0.2;
   for (let i = 0; i < sides; i++) {
     const a = i / sides * 2 * Math.PI, b = (i + 1) / sides * 2 * Math.PI, p = (t, y, r) => [Math.cos(t) * r, y, Math.sin(t) * r];
-    positions.push(...p(a, 0, trunk), ...p(b, 0, trunk), ...p(b, high, trunk * 0.6), ...p(a, 0, trunk), ...p(b, high, trunk * 0.6), ...p(a, high, trunk * 0.6));
-    colours.push(srgb(bark, 0), srgb(bark, 0));
+    positions.push(...p(a, 0, trunk), ...p(b, high, trunk * 0.6), ...p(b, 0, trunk), ...p(a, 0, trunk), ...p(a, high, trunk * 0.6), ...p(b, high, trunk * 0.6)); // facing outward
+    colours.push(srgb(bark, SHELL), srgb(bark, SHELL));
   }
   const u = new THREE.Vector3(), v = new THREE.Vector3(), n = new THREE.Vector3();
   for (let i = 0; i < clumps; i++) {

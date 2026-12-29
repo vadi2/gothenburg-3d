@@ -277,6 +277,20 @@ async function add(rays, scene, id, spec) {
   rays.destroy();
 }
 
+// ---------- Trees: from inside a trunk a ray comes out, from outside it is stopped; clumps of leaves stop it from both sides
+{
+  const THREE = await import('three'), { createTrees } = await import('../src/webgpu/scene/casters/trees.js'), rays = createRays(fakeDevice(), { pick: true });
+  const { protos } = createTrees(THREE), { positions, colours } = protos[0].build(), shell = colours.findIndex((c) => c >>> 24 !== 1); // the trunk comes first
+  check(shell === 12, `the trunk of a tree near by has ${shell} triangles`);
+  const sent = rays.setMesh(1, { positions, colours }); await settle(rays); await sent;
+  place(rays, { instances: [{ mesh: 1, m: IDENTITY, flags: 0 }] }); await settle(rays);
+  check(rays.pick([0.05, 1, 0.02], [1, 0, 0.1]).t < 0 && rays.pick([0.05, 1, 0.02], [-1, 0, 0.1]).t < 0, 'a ray from inside a trunk does not come out');
+  const before = rays.pick([3, 1, 0.02], [-1, 0, 0]).t;
+  check(Math.abs(before - 2.78) < 0.05, `a ray at a trunk from outside: ${before}`);
+  check(rays.pick([0, 6.3, 0], [1, 0, 0.1]).t > 0 && rays.pick([9, 6.3, 0], [-1, 0, 0]).t > 0, 'the crown stops rays from inside and from outside');
+  rays.destroy();
+}
+
 // ---------- 3. Room in the buffers
 {
   const room = new Room(100000), held = new Map();

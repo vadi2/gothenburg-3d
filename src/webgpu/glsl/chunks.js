@@ -2,7 +2,7 @@
 // A surface writes down what it is, into the pictures of gbuffer.js:
 //   0 colour    rgb: how much light it gives back; a: how solid it is, for what is laid over something else
 //   1 shape     xy: normal, zw: the flat normal of the triangle; both in the city's axes, folded into two numbers each (folded() below)
-//   2 kind      r: how open it is to the sky (its own nooks, 0..1), g: metal, b: how much of a mirror it is besides (panes, water), a: roughness
+//   2 kind      r: how open it is to the sky (its own nooks, 0..1), in the picture of a tree half of how much of the sun it throws back, g: metal, b: how much of a mirror it is besides (panes, water), a: roughness
 //   3 glow      rgb: light of its own; a: how solid
 //   4 way       xy: where it was in the picture before, minus where it is now, in widths and heights; z: 1 if it moved by itself; w: how solid
 //
@@ -73,7 +73,8 @@ const READ_OFF = /* glsl */`
   mat3 toCity_ = mat3(viewMatrix); // v * M turns back
   gl_FragColor = vec4(plain, diffuseColor.a);
   gShape = vec4(folded(facing_ * toCity_), folded(flat_ * toCity_));
-  gKind = vec4(open, metal, gThin > 0.5 ? 1.0 : min(mirror, 0.98), rough); // mirror: four times what it throws back seen straight on, to use all of the 8 bits; 1 is a leaf
+  if (gThin > 1.5) open = 0.5 * gBack;
+  gKind = vec4(open, metal, gThin > 1.5 ? 0.992 : gThin > 0.5 ? 1.0 : min(mirror, 0.98), rough); // mirror: four times what it throws back seen straight on, to use all of the 8 bits; 1 is a leaf, 0.992 the picture of a tree
   gGlow = vec4(light_, diffuseColor.a);
   gWay = vec4((vClipWas.xy / vClipWas.w - vClipNow.xy / vClipNow.w) * vec2(0.5, -0.5), gMoves, diffuseColor.a);
 }

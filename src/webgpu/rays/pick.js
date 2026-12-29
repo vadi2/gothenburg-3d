@@ -14,7 +14,7 @@ export const chance = (seed, instance, triangle) => { // as rays_chance
 };
 
 /**
- * world: { tops: [{ nodes, records, root? }], mesh(word) -> { nodes, tris, glow } or null }, root: the first node, if not 0. seed < 0: everything is solid.
+ * world: { tops: [{ nodes, records, root? }], mesh(word) -> { nodes, tris, glow } or null }, root: the first node, if not 0. seed < 0: what lets light through is solid, too.
  * -> { t, instance, triangle, bary, normal, colour, glow, moved }, t < 0: nothing
  */
 export function pick(world, origin, direction, most = 1e30, seed = -1, any = false) {
@@ -75,7 +75,8 @@ export function pick(world, origin, direction, most = 1e30, seed = -1, any = fal
         const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, bv = (d[0] * qx + d[1] * qy + d[2] * qz) / det, t = (e2x * qx + e2y * qy + e2z * qz) / det;
         if (!(bu >= -1e-5 && bv >= -1e-5 && bu + bv <= 1.00001 && t > 0 && t < best)) continue;
         const colour = tri[q + 9], through = colour >>> 24;
-        if (seed >= 0 && through && chance(seed, top.records[record + 15], tri[q + 10]) < through / 255) continue;
+        if (through === 1) { if (det < 0) continue; } // out of a shell (rays.wgsl)
+        else if (seed >= 0 && through && chance(seed, top.records[record + 15], tri[q + 10]) < through / 255) continue;
         if (det < 0 && t * d0[1] > 0 && t * d0[1] < 0.5 && top.records[record + 14] & 4) { // out of the ground (rays.wgsl)
           const rec = top.records, nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x;
           const w = [0, 1, 2].map((k) => float(rec[record + k]) * nx + float(rec[record + 4 + k]) * ny + float(rec[record + 8 + k]) * nz);

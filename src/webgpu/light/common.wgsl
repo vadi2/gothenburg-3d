@@ -39,4 +39,7 @@ fn round(n: vec3f) -> vec3f { // a way out of a matt surface, the more often the
 }
 
 /** What kind.b says beside how much of a mirror it is: a leaf, which the sun shines through. */
-fn isLeaf(kind: vec4f) -> bool { return kind.b > 0.99; }
+fn isLeaf(kind: vec4f) -> bool { return kind.b > 0.985; }
+/** Of these, one in the picture of a whole tree (features/trees/cards.js, above.js): flat, through the middle of the crown, with the shade inside the crown painted in.
+ * kind.r is not how open it is, but half of how much of the sun it throws back. */
+fn isTreePicture(kind: vec4f) -> bool { return kind.b > 0.985 && kind.b < 0.996; }
