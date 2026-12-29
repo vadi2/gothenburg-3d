@@ -4,9 +4,8 @@
 import { el } from '../../public/updates/feed.js';
 import { lang, t } from '../core/i18n.js';
 import { button, keepToItself } from './live-feed.js';
-import { createAlbumPage, metres } from './clue-hunt-album.js';
+import { createAlbumPage, metres, stampOf } from './clue-hunt-album.js';
 import { choose, FAR, HINTS, progress, towards } from './clue-hunt-state.js';
-import { GRADES, stamp } from './clue-hunt-stamps.js';
 import './clue-hunt.css';
 
 const SLOW = 5;                    // m/s: faster than this nobody is looking at a house
@@ -33,6 +32,7 @@ const said = {
  */
 export function createClueHunt(ctx, { clues, tales, album, leave }) {
   const { player } = ctx, known = clues.map((clue) => ({ ...clue, place: tales.place(clue.id) })).filter((clue) => clue.place);
+  const away = (c) => tales.wallsAway(c.place); // m from the bike
   const root = el('section'), head = el('header'), title = el('b'), count = button('count', '', t('Open the album (J)'), () => page.open()), texts = el('div', 'texts'), say = el('p', 'say'), acts = el('div', 'acts'), more = el('div', 'more');
   root.id = 'clue-hunt';
   root.hidden = true;
@@ -48,7 +48,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
   let on = false, clue = null, won = null, offer = null; // the clue one is at; the one just found { clue, x, z }; one that is far away
   let from = null, last = NaN, stood = 0, wait = 0, unfolded = false, pad = null, note = 0;
   const aside = new Set();
-  const page = createAlbumPage({ clues: known, album, far: (c) => tales.wallsAway(c.place), open: (c) => { tales.tell(c.place); }, take: (c) => give(c) });
+  const page = createAlbumPage({ clues: known, album, far: away, open: (c) => { tales.tell(c.place); }, take: (c) => give(c) });
 
   // ---------- What the card says
   const key = (letter, onPad) => el('kbd', '', ctx.pad ? onPad : letter);
@@ -70,7 +70,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     else if (offer) {
       title.textContent = t('Clue');
       texts.replaceChildren(el('p', 'far'));
-      acts.replaceChildren(act(t('Show me the clue'), '', '', () => give(offer.clue), true));
+      acts.replaceChildren(act(t('Show me the clue'), '', '', () => give(offer), true));
       more.replaceChildren(link(t('Just explore'), leave));
       where();
     } else {
@@ -92,7 +92,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
   }
   function drawFind() {
     const { hints } = album.find(won.clue.id), { story } = won.clue.place, picture = el('div', 'stamp');
-    picture.innerHTML = stamp(won.clue, story.years.en ?? story.years, GRADES[hints - 1]);
+    picture.innerHTML = stampOf(won.clue, album.find(won.clue.id));
     title.textContent = t('Found');
     const name = el('strong', '', story.name), words = el('div');
     name.lang = 'sv';
@@ -104,9 +104,9 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
   const direction = ({ place: { parts: [{ x, z }] } }) => said[towards(x - player.position.x, z - player.position.z)]();
   /** How far it is from here: of a clue once somebody has asked for a hint, and of one that is far away. */
   function where() {
-    const line = texts.querySelector('.where, .far'), it = clue ?? offer?.clue;
+    const line = texts.querySelector('.where, .far'), it = clue ?? offer;
     if (!line) return;
-    const about = { far: metres(tales.wallsAway(it.place)), direction: direction(it) }, text = clue ? t('From here: about {far} {direction}.', about) : t('The nearest clue left is {far} away, {direction}.', about);
+    const about = { far: metres(away(it)), direction: direction(it) }, text = clue ? t('From here: about {far} {direction}.', about) : t('The nearest clue left is {far} away, {direction}.', about);
     if (line.textContent !== text) line.textContent = text;
   }
   const tell = (text) => { say.textContent = text; };
@@ -124,13 +124,13 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
   }
   /** The next clue: what the album says one was at, if it is not far, or the nearest. */
   function next() {
-    const far = (c) => tales.wallsAway(c.place), kept = known.find(({ id }) => id === album.now && !album.has(id));
+    const kept = known.find(({ id }) => id === album.now && !album.has(id));
     if (won) tales.close(); // its story
     won = clue = offer = null;
-    if (kept && !aside.has(kept.id) && far(kept) <= FAR) { give(kept); return; }
-    const found = choose(known, album, far, aside);
+    if (kept && !aside.has(kept.id) && away(kept) <= FAR) { give(kept); return; }
+    const found = choose(known, album, away, aside);
     if (found && found.far <= FAR) { give(found.clue); return; }
-    offer = found?.clue ? { clue: found.clue } : null;
+    offer = found?.clue ?? null;
     tell('');
     draw();
   }
@@ -172,7 +172,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
   function guess() {
     if (!clue) return;
     if (Math.abs(player.speed) > SLOW) { tell(t('Slow down first, and look at it.')); return; }
-    const far = tales.wallsAway(clue.place), seen = ahead(SEEN);
+    const far = away(clue), seen = ahead(SEEN);
     if (seen?.place === clue.place) {
       if (Math.min(seen.far, far) <= BEFORE) found(); else tell(t('Perhaps. Go closer to be sure.'));
       return;
@@ -189,8 +189,8 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     return far < last ? t('But warmer than before.') : t('And colder than before.');
   }
   function found() {
-    const { x, z } = player.position, today = new Date(), day = [today.getFullYear(), today.getMonth() + 1, today.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
-    album.add(clue.id, day);
+    const { x, z } = player.position;
+    album.add(clue.id, new Date().toLocaleDateString('sv')); // 2026-12-29
     won = { clue, x, z };
     clue = null;
     unfolded = true;
@@ -221,12 +221,12 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
       clearTimeout(note);
       root.hidden = !saying;
       root.classList.remove('found', 'folded');
+      head.hidden = acts.hidden = more.hidden = saying;
       if (saying) {
         texts.replaceChildren(el('p', '', t('The clues are off. “Clues” in the menu brings them back.')));
-        head.hidden = acts.hidden = more.hidden = true;
         tell('');
         note = setTimeout(() => { root.hidden = true; }, NOTE * 1000);
-      } else head.hidden = acts.hidden = more.hidden = false;
+      }
       if (on && from) draw();
       if (!on) page.close();
     },
@@ -258,9 +258,9 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
         return;
       }
       where();
-      if (offer && tales.wallsAway(offer.clue.place) <= FAR) next();
+      if (offer && away(offer) <= FAR) next();
       if (!clue) return;
-      if (stood > LINGER[0] && player.position.distanceTo(from) > RODE && tales.wallsAway(clue.place) < LINGER[1] && ahead(BEFORE, LINGER[2])?.place === clue.place) found();
+      if (stood > LINGER[0] && player.position.distanceTo(from) > RODE && away(clue) < LINGER[1] && ahead(BEFORE, LINGER[2])?.place === clue.place) found();
     },
   };
 }

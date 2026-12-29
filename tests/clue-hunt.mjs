@@ -55,6 +55,8 @@ same('?hunt wins', starts('?hunt', true, 'off'), true);
   same('two tabs fill one album', [again.find('a'), again.find('b')], [{ hints: 2, day: '2026-01-02' }, { hints: 1, day: '2026-01-03' }]);
   again.see('c', 3); again.see('c', 2);
   same('a hint once seen stays seen', createAlbum(store).hints('c'), 3);
+  createAlbum(store).now = 'd'; one.now = 'e';
+  same('also when another tab writes', createAlbum(store).hints('c'), 3);
   for (const broken of ['{', '7', 'null', '{"found":{"a":[9,"x"],"b":4},"hints":{"c":"d"},"now":3}']) {
     const a = createAlbum(memory({ 'g3d-hunt-album': broken }));
     same(`an album that is ${broken}`, [a.has('a'), a.has('b'), a.hints('c'), a.now], [false, false, 1, null]);
@@ -80,6 +82,8 @@ await new Promise((r, j) => {
   server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
 });
 const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+
+const SOFTWARE = 'gothenburg3d.software';
 
 /** A browser of its own. `person`: it says that nobody steers it. `storage`: what is remembered; null: it refuses to store. */
 async function visitor({ person = false, storage = {}, ...options } = {}) {
@@ -152,6 +156,8 @@ async function game() { // The whole game, once
   same('nor does looking the other way', [await say(page), await placeOf(page)], ['Very warm. Look around you.', 'tyska-kyrkan']);
   await page.keyboard.press('KeyI');
   check('a hint, and how far from here', (await card(page)).includes(tyska.en[1]) && /From here: about \d+ m to the /.test(await card(page)) && !(await card(page)).includes(tyska.en[2]), await card(page));
+  // As if the signs were on, and that of the church in the left half of the picture: its card would open where the stamp is.
+  await page.evaluate(async () => { const { histories } = window.__game.ctx, signs = histories.make(await histories.fetch()); Object.assign(signs.place('tyska-kyrkan'), { on: true, left: 100 }); });
   await guess(page, [-104, 88], [-104, 52]);
   check('found', /Found[^]*Tyska kyrkan[^]*With one hint\. A silver stamp\./.test(await card(page)), await card(page));
   same('its story is open', await page.evaluate(() => document.querySelector('#histories .card:not([hidden]) h2')?.textContent), 'Tyska kyrkan');
@@ -171,15 +177,14 @@ async function game() { // The whole game, once
   await click(page, 'Another clue');
   check('another one', ![null, second, 'tyska-kyrkan'].includes(await placeOf(page)), await placeOf(page));
   // Standing before it for a while, without a key; stepped here, so that it takes no time.
-  await page.evaluate(() => { window.__game.ctx.hunt.page.open(); });
-  await page.evaluate((n) => { document.querySelectorAll('#clue-album li button')[n].click(); }, await page.evaluate(() => [...document.querySelectorAll('#clue-album li button')].findIndex((b) => b.className === 'empty')));
+  await page.evaluate(() => { window.__game.ctx.hunt.page.open(); document.querySelector('#clue-album .empty').click(); });
   await page.waitForFunction(() => !document.querySelector('#clue-album[open]'));
   const third = await placeOf(page);
   check('a clue taken in the album', !!third, third);
   check('and found', await find(page), third);
   check('without a hint: gold', (await card(page)).includes('A gold stamp.'), await card(page));
   await click(page, 'Next clue');
-  const lingered = await page.evaluate(({ x, z }) => {
+  const [x, z] = story.get(await placeOf(page)).at[0], lingered = await page.evaluate(({ x, z }) => {
     const { ctx } = window.__game, { player, camera } = ctx, step = (dt) => ctx.hunt.update(dt);
     for (let r = 8; r < 70; r += 6) for (let a = 0; a < 6.28; a += 0.2) {
       const px = x + r * Math.sin(a), pz = z + r * Math.cos(a), y = ctx.heightAt(px, pz) + 1.6;
@@ -193,7 +198,7 @@ async function game() { // The whole game, once
       player.speed = 6; step(0.3); // on to the next place
     }
     return 'never';
-  }, { x: story.get(await placeOf(page)).at[0][0], z: story.get(await placeOf(page)).at[0][1] });
+  }, { x, z });
   same('standing before it for two seconds is enough', lingered, 'found');
   await open('&hunt', false);
   same('the album is still there after loading again', await page.evaluate(() => { window.__game.ctx.hunt.page.open(); return document.querySelector('#clue-album .sum').textContent; }), `3 of ${all}`);
@@ -203,13 +208,16 @@ async function game() { // The whole game, once
 }
 
 async function without() { // Somebody who does not want it
-  const { page, context, open, errors, asked } = await visitor({ person: true, storage: { 'gothenburg3d.software': 'yes' } }); // it has read that there is no graphics card: src/core/graphics-card.js
+  const { page, context, open, errors, asked } = await visitor({ person: true, storage: { [SOFTWARE]: 'yes' } }); // it has read that there is no graphics card: src/core/graphics-card.js
+  await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { window.link = document.getElementById('explore-link'); }));
   await open('&explore', false);
   same('?explore: no card, nothing fetched, nothing remembered', [await card(page), asked.length, await saved(page, 'g3d-hunt')], [null, 0, null]);
   await open('', false);
   check('on by itself for a person', (await card(page))?.startsWith('Clue'), await card(page));
-  await click(page, 'Just explore');
-  same('a word how to get it back', [await card(page), await saved(page, 'g3d-hunt')], ['The clues are off. “Clues” in the menu brings them back.', 'off']);
+  same('a word how to get it back', await page.evaluate(() => { // in one go: it stays for some seconds
+    [...document.querySelectorAll('#clue-hunt button')].find((b) => b.textContent === 'Just explore').click();
+    return [document.getElementById('clue-hunt').innerText, localStorage.getItem('g3d-hunt')];
+  }), ['The clues are off. “Clues” in the menu brings them back.', 'off']);
   await page.waitForFunction(() => document.getElementById('clue-hunt').hidden, null, { timeout: 60000 });
   asked.length = 0;
   await open('', false);
@@ -221,6 +229,36 @@ async function without() { // Somebody who does not want it
   same('the menu brings it back', [await saved(page, 'g3d-hunt'), await page.getAttribute('#clue-hunt-toggle', 'aria-pressed')], ['on', 'true']);
   await page.click('#clue-hunt-toggle');
   same('and takes it away again, with nothing left', [await card(page), await saved(page, 'g3d-hunt')], [null, 'off']);
+  // The way out on the start screen, pressed when the game is already prepared.
+  await page.evaluate(() => localStorage.clear());
+  await page.evaluate((k) => localStorage.setItem(k, 'yes'), SOFTWARE);
+  await open('', false);
+  same('the way out on the start screen', await page.evaluate(() => {
+    window.link.click();
+    return [window.__game.ctx.clues, document.getElementById('clue-hunt-toggle').getAttribute('aria-pressed'), document.getElementById('clue-hunt').checkVisibility(), location.search.endsWith('&explore'), localStorage.getItem('g3d-hunt')];
+  }), [false, 'false', false, true, null]);
+  // Texts that do not come.
+  let status = 500;
+  await context.route('**/clues.json', (route) => (status === 200 ? route.continue() : route.fulfill({ status })));
+  await open('', false);
+  const word = () => page.evaluate(() => { const b = document.getElementById('clue-hunt-toggle'); return [b.textContent, b.getAttribute('aria-pressed')]; });
+  same('without its texts the city opens, and the menu says so', [await word(), await card(page), await saved(page, 'g3d-hunt')], [['No clues, try again', 'false'], null, null]);
+  status = 200;
+  await page.click('#clue-hunt-toggle');
+  await page.waitForFunction(() => document.getElementById('clue-hunt')?.checkVisibility());
+  same('trying again helps', await word(), ['Clues', 'true']);
+  // The story of the very building, read before it is found.
+  same('a sign that tells it costs the hints', await page.evaluate(async () => {
+    const { ctx } = window.__game, { histories, hunt } = ctx, signs = histories.make(await histories.fetch());
+    signs.tell(signs.place(hunt.clue)); signs.close();
+    return [document.querySelector('#clue-hunt .say').textContent, document.querySelectorAll('#clue-hunt .hint').length];
+  }), ['That sign tells it all: this is what the clue is about.', 2]);
+  // Far from everything, and nothing left to find.
+  await page.evaluate(() => { const { ctx } = window.__game; ctx.player.position.x += 9000; [...document.querySelectorAll('#clue-hunt button')].find((b) => b.textContent === 'Another clue').click(); });
+  check('a clue far away is only offered', /^Clue[^]*The nearest clue left is \d+(\.\d)? km away, to the west\./.test(await card(page)) && await placeOf(page) === null, await card(page));
+  await page.evaluate((found) => localStorage.setItem('g3d-hunt-album', JSON.stringify({ found })), Object.fromEntries(clues.map(({ id }) => [id, [1, '2026-01-02']])));
+  await open('', false);
+  check('all found', (await card(page)).includes(`You have found all ${clues.length} buildings.`), await card(page));
   same('no errors', errors, []);
   await context.close();
 }

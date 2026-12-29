@@ -11,7 +11,9 @@ const GROUPS = {
   area: [['nord', () => 'Nordstaden'], ['inom', () => 'Inom Vallgraven'], ['avenyn', () => t('Around Avenyn')], ['haga', () => 'Haga'], ['masthugget', () => 'Masthugget']],
   theme: [['church', () => t('Churches')], ['trade', () => t('Trade and markets')], ['crown', () => t('Crown and defence')], ['stage', () => t('Theatre and opera')], ['sea', () => t('Ships and the sea')], ['daily', () => t('Baths, parks and travel')]],
 };
-export const groupsOf = (by) => GROUPS[by].map(([id]) => id);
+
+/** The stamp of a found clue, as SVG. */
+export const stampOf = (clue, { hints }) => stamp(clue, clue.place.story.years.en ?? clue.place.story.years, GRADES[hints - 1]);
 
 /** A distance in words. */
 export function metres(m) {
@@ -60,8 +62,8 @@ export function createAlbumPage({ clues, album, far, open, take }) {
     return box;
   }
   function pressed(clue) {
-    const { story } = clue.place, { hints } = album.find(clue.id), b = button('stamp', '', '', () => { dialog.close(); open(clue); }), name = el('span', '', story.name);
-    b.innerHTML = stamp(clue, story.years.en ?? story.years, GRADES[hints - 1]);
+    const { story } = clue.place, b = button('stamp', '', '', () => { dialog.close(); open(clue); }), name = el('span', '', story.name);
+    b.innerHTML = stampOf(clue, album.find(clue.id));
     name.lang = 'sv';
     b.append(name);
     b.title = t('Read its story');

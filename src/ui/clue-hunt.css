@@ -29,13 +29,12 @@
 #clue-hunt.found { background: #f3e8d0; color: #1d2b38; box-shadow: 0 4px 24px #0008; }
 #clue-hunt.found header b { color: #1d2b38; }
 #clue-hunt.found .texts { overflow: visible; display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
-#clue-hunt.found .stamp { flex: none; width: 112px; animation: stamped .46s cubic-bezier(.5, 0, .9, .6) both; filter: drop-shadow(0 1px 2px #0006); }
+#clue-hunt.found .stamp { flex: none; width: 112px; transform: rotate(-3deg); animation: stamped .46s cubic-bezier(.5, 0, .9, .6) both; filter: drop-shadow(0 1px 2px #0006); }
 #clue-hunt.found strong { display: block; margin-bottom: 4px; font-size: 21px; line-height: 1.15; overflow-wrap: anywhere; }
 #clue-hunt.found p { margin: 0; }
 #clue-hunt.found .acts button:not(.main) { background: #1d2b3818; }
 .stamp svg { display: block; width: 100%; }
 @keyframes stamped { 0% { opacity: 0; transform: scale(2.1) rotate(9deg); } 65% { opacity: 1; transform: scale(.95) rotate(-4deg); } 100% { transform: rotate(-3deg); } }
-#clue-hunt.found .stamp { transform: rotate(-3deg); }
 
 /* Something else is open in its place. */
 body:has(#sky-ui:not(.closed)) #clue-hunt, body:has(#histories .card.right:not([hidden])) #clue-hunt { display: none; }
@@ -44,6 +43,7 @@ body:has(#sky-ui:not(.closed)) #clue-hunt, body:has(#histories .card.right:not([
 
 /* On a phone below the words of the menu, over the whole width; while riding only its first line, so that the street can be seen. */
 html.touch #clue-hunt { left: 12px; right: 12px; top: calc(56px + var(--menu, 40px)); width: auto; max-width: 400px; max-height: calc(100vh - 56px - var(--menu, 40px) - 380px); font-size: 15px; }
+html.touch:not(:has(#hud[data-pad])) #clue-hunt kbd { display: none; }
 html.touch #clue-hunt :is(.count, .link, .acts button) { min-height: 44px; }
 html.touch #clue-hunt.folded { right: auto; padding: 0 14px; }
 html.touch #clue-hunt.folded header { min-height: 40px; gap: 16px; }
@@ -88,5 +88,3 @@ html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; 
 
 /* On the start screen. */
 #explore-link { position: absolute; bottom: 22px; left: 0; right: 0; margin: auto; width: max-content; max-width: calc(100vw - 32px); color: #dfe4e8; font-size: 15px; text-underline-offset: 3px; }
-#explore-link[hidden] { display: none; }
-html.touch:not(:has(#hud[data-pad])) #clue-hunt kbd { display: none; }

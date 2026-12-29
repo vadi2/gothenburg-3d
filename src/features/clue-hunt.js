@@ -6,7 +6,7 @@ import { isGameKey } from '../core/keys.js';
 import { createClueHunt } from '../ui/clue-hunt.js'; // not import() later: see histories.js
 import { browserStore, createAlbum, rememberSwitch, startsOn } from '../ui/clue-hunt-state.js';
 
-let on = startsOn(location.search, navigator.webdriver, browserStore);
+let on = startsOn(location.search, navigator.webdriver, browserStore), changed = () => {}; // changed: once the button in the menu is there, it says what `on` is
 
 /** The address says what this visit is, so that loading again changes nothing. */
 function address(name, not) {
@@ -24,6 +24,7 @@ if (on && link) {
     e.preventDefault();
     on = false;
     address('explore', 'hunt');
+    changed();
     link.replaceWith(Object.assign(document.createElement('span'), { id: 'explore-link', role: 'status', textContent: t('Without the clue hunt, then.') }));
   });
 }
@@ -61,13 +62,13 @@ export default {
           hunt.update(dt);
         }, 'clue-hunt');
       }
-      if (fetched) return null;
       return (coming ??= get().catch((err) => {
+        coming = null;
         console.warn('[clue-hunt]', err.message);
         on = false;
         show();
         button.textContent = t('No clues, try again');
-      }).finally(() => { coming = null; }));
+      }));
     }
     /** Somebody decided, and that is remembered. */
     function change(now, note = false) {
@@ -86,6 +87,7 @@ export default {
       else if (e.code === 'KeyJ' && ctx.mode !== 'landing') hunt.page.open();
     });
     document.getElementById('hud-menu').append(button);
+    changed = show;
     show();
     if (on) ctx.background('clue-hunt', start());
   },

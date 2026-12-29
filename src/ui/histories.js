@@ -254,15 +254,15 @@ export function createHistories(ctx, texts, opened) {
     /** The place with a history that stands on a point, if any. */
     owner,
     wallsAway,
-    /** Opens the card of a place. */
-    tell: (place) => open(place),
+    /** Opens the card of a place, on the left: the card of the clue hunt is on the right. */
+    tell(place) { open(place); card.classList.remove('right'); },
     close,
     /** Called in every frame. */
     follow(dt) {
       if ((!on && !shown) || ctx.loading.active) return;
       const flying = ctx.mode === 'fly', hidden = ctx.covered || ctx.mode === 'landing';
       if (hidden) close();
-      if (root.hidden !== hidden) root.hidden = hidden || !on;
+      if (root.hidden !== hidden) root.hidden = hidden;
       if (hidden) return;
       if (!on) { // only a card, opened by tell()
         if (!flying && wallsAway(shown.place) > shown.leave) close();

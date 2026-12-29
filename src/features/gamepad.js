@@ -50,8 +50,8 @@ export default {
       const hit = (i) => now[i] && !was[i], dialog = openDialog();
       if (dialog) { // the album or a large picture lies over the city
         letGo();
-        const step = (hit(13) || hit(15) ? 1 : 0) - (hit(12) || hit(14) ? 1 : 0), all = step ? [...dialog.querySelectorAll('button, a')] : [];
-        if (step) all[(all.indexOf(document.activeElement) + step + all.length) % all.length]?.focus();
+        const step = (hit(13) || hit(15) ? 1 : 0) - (hit(12) || hit(14) ? 1 : 0), all = step ? [...dialog.querySelectorAll('button:not(:disabled), a')].filter((b) => b.checkVisibility()) : [], at = all.indexOf(document.activeElement);
+        if (step) all.at(at < 0 ? Math.min(step, 0) : (at + step) % all.length)?.focus();
         dialog.scrollTop += axis(pad.axes[1]) * 900 * dt;
         if (hit(0)) document.activeElement?.click?.();
         if (hit(1) || hit(9)) dialog.close();

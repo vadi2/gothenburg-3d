@@ -40,8 +40,11 @@ function read(store) {
 export function createAlbum(store) {
   const album = read(store);
   function save() {
-    // Another tab may have found something meanwhile.
-    for (const [id, find] of read(store).found) album.found.set(id, better(album.found.get(id), find));
+    // Another tab may have found something meanwhile, or asked for a hint.
+    const other = read(store);
+    for (const [id, find] of other.found) album.found.set(id, better(album.found.get(id), find));
+    for (const [id, n] of other.hints) album.hints.set(id, Math.max(n, album.hints.get(id) ?? 1));
+    for (const id of album.found.keys()) album.hints.delete(id);
     store.set(ALBUM, JSON.stringify({ found: Object.fromEntries(album.found), hints: Object.fromEntries(album.hints), now: album.now }));
   }
   return {
@@ -54,7 +57,6 @@ export function createAlbum(store) {
     see(id, n) { album.hints.set(id, Math.min(HINTS, Math.max(n, this.hints(id)))); save(); },
     add(id, day) {
       album.found.set(id, better(album.found.get(id), [this.hints(id), day]));
-      album.hints.delete(id);
       if (album.now === id) album.now = null;
       save();
     },
