@@ -23,11 +23,16 @@ from build_city import CLIP
 from measure_heights import M_LAT, M_LON, ORIGIN, Remote
 
 AREA = -7000, -7000, 7000, 6000     # m, west, south, east, north: whole km round all of the ground map
-WOOD, WATER, ROAD = 1, 4, 24         # the first two: their places in KINDS of build_outskirts.py; the bits of a road
+WOOD, MEADOW, WATER, ROAD = 1, 2, 4, 24  # the first three: their places in KINDS of build_outskirts.py; the bits of a road
 SIDE = 14000                        # m, of the square of canopy heights that begins in the north-west of AREA
 TALL, LEAST_TALL, SURE = 5, 0.2, 0.95  # m; the least share of the ground around, 24 m wide, under crowns that high; and the least sum of that share and the chance that the photo shows crowns
 # Woods read off the photo by eye, because their trees were too low when the heights were measured: x, z of the outline in m, z south.
 SEEN = [
+    # Round REEDS, west of the motorway: the belts on both sides of them, and the thickets inside the bend of the slip road to the north-east.
+    [(-4316, 3372), (-4303, 3378), (-4291, 3403), (-4281, 3420), (-4279, 3453), (-4286, 3456), (-4299, 3437), (-4303, 3420), (-4299, 3402), (-4312, 3385)],
+    [(-4247, 3369), (-4240, 3377), (-4249, 3423), (-4252, 3480), (-4261, 3476), (-4259, 3414), (-4248, 3378)],
+    [(-4198, 3452), (-4178, 3446), (-4178, 3490), (-4192, 3486)],
+    [(-4196, 3403), (-4188, 3406), (-4204, 3425), (-4211, 3455), (-4220, 3480), (-4226, 3480), (-4220, 3450), (-4213, 3425)],
     [(-4644, -573), (-4607, -586), (-4570, -591), (-4549, -567), (-4545, -545), (-4570, -542), (-4572, -509), (-4594, -488), (-4597, -467), (-4624, -470),
      (-4628, -436), (-4657, -428), (-4678, -436), (-4681, -473), (-4672, -515), (-4663, -552)],  # between the towers in Länsmansgården's south
     [(-716, -4677), (-709, -4668), (-698, -4654), (-681, -4645), (-656, -4650), (-647, -4657), (-626, -4666), (-620, -4688), (-606, -4688), (-606, -4600), (-716, -4600)],  # south and east of the hall in Hökälla
@@ -84,6 +89,12 @@ VERGE = 3                           # m from the edge of a street, a path or a h
 LEAST = 0.3                         # ha: smaller groups of trees are no wood
 PATCH = 4                           # pixels: of all in such a square, 32 m wide, the bits are the same
 MIX = [0.2, 0.5]                    # share of evergreens: up to the first the bits are 1, up to the second 2, then 3. 0: not known, no wood, or trees.js has the real trees
+
+# Beds of reeds that were lawn, read off the photo in the same way. West of the motorway at (-4280, 3400).
+REEDS = [
+    [(-4309, 3348), (-4291, 3362), (-4277, 3367.5), (-4257, 3371), (-4248, 3378), (-4253, 3395), (-4259, 3414), (-4260, 3455), (-4261, 3476), (-4268, 3476), (-4277, 3459), (-4281, 3419), (-4290, 3404),
+     (-4301, 3382), (-4309, 3375)],
+]
 
 
 def photographed(raw):
@@ -150,7 +161,9 @@ def main(raw="data-raw", out="public/data"):
     high, crown = around(share), around(crowned(raw, share))  # neither is sure alone: the heights miss young and bare trees, the photo mistakes brush and shadows for them
     trees = (high >= LEAST_TALL) & (crown > 0.5) & (high + crown >= SURE) & free
     trees = ndimage.binary_opening(trees, np.ones((3, 3)))  # a wood, not the edge of one
-    trees |= free & shapely.contains_xy(shapely.union_all([shapely.Polygon([(a, -b) for a, b in ring]) for ring in SEEN]), x, y)
+    inside = lambda rings: free & shapely.contains_xy(shapely.union_all([shapely.Polygon([(a, -b) for a, b in ring]) for ring in rings]), x, y)
+    trees |= inside(SEEN)
+    ground[inside(REEDS)] = MEADOW
     trees[trees] = ~beside(whole, head, np.c_[x[trees], y[trees]])
     parts, _ = ndimage.label(trees | (kind == WOOD))
     big = np.bincount(parts.ravel()) * step ** 2 / 1e4 >= LEAST

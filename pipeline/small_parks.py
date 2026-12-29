@@ -84,7 +84,9 @@ PAVED = [[(-1571.9, 3046.1), (-1577, 3052.5)], [(-1624.3, 3176.9), (-1624.2, 318
 CROSSED = [[(1371.5, -572.5), (1366, -577), (1352, -588), (1344, -594.4), (1335, -602.5)], [(1351, -588.8), (1340, -578), (1330, -568), (1321.5, -560.5)]]  # the gravel paths of the walled cemetery by the railway at Svingeln, by the photo: its graves stand along them
 BIRCHES = [(-1655, 3090), (-1640, 3070), (-1613, 3066), (-1600, 3086), (-1613, 3114), (-1636, 3118)]  # weeping birches round the basin, older than the park
 MORE = [(-1649.8, 3090.2)]
-FELLED = [(-1579.2, 3100.4), (-1589.6, 3120.4), (-1620, 2363.6), (-1640, 2204.8), (-651.6, 2740.4), (-650, 2745.2)]  # on the lane and beside it, in the pens, and on the lawn by Botaniska's glasshouses: nothing stands there
+FELLED = [(-1579.2, 3100.4), (-1589.6, 3120.4), (-1620, 2363.6), (-1640, 2204.8), (-651.6, 2740.4), (-650, 2745.2),
+          (2314.4, 2783.6), (2324.4, 2802.4), (2328.4, 2816.4), (2339.6, 2834.4), (2351.6, 2863.6), (2358.4, 2878.4), (3794.4, -510.4), (3799.2, -500.8)]
+# On the lane and beside it, in the pens, on the lawn by Botaniska's glasshouses, on bare ground between railway and motorway, and in a car park: nothing stands there
 
 # Woods up to the street and the plots, where the map's wood ends too early, and gaps in it. The western side of Sanna is the edge of the map.
 WOODS = {
@@ -102,6 +104,8 @@ WOODS = {
     "A grove by Humlegårdsgatan": [(2268, 734), (2290, 736), (2290, 754), (2280, 768), (2255, 770), (2255, 748), (2268, 745)],
     "The ruin at Klippan, east": [(-3543, 1944), (-3524, 1942), (-3520, 1915), (-3524, 1898), (-3546, 1902), (-3546, 1905), (-3544, 1904), (-3540, 1912), (-3539, 1911), (-3530, 1913), (-3533, 1932), (-3544, 1930)],
     "The ruin at Klippan, west": [(-3555, 1884), (-3570, 1890), (-3563, 1910), (-3576, 1915), (-3585, 1920), (-3579, 1926), (-3588, 1934), (-3577, 1946), (-3574, 1946), (-3568, 1930), (-3567, 1920), (-3556, 1903), (-3554, 1884)],
+    "Between slip road and street": [(-4180, 3450), (-4165, 3446), (-4140, 3452), (-4133, 3470), (-4134, 3487), (-4148, 3492), (-4158, 3493), (-4180, 3490)],
+    "South of the fen": [(3711, 1801), (3740, 1801), (3750, 1821), (3758, 1830), (3758, 1880), (3700, 1880), (3700, 1835), (3707, 1818)],
     "Sanna": [(-3892, 2522), (-3914, 2523), (-3935, 2538), (-3950, 2555), (-3936, 2572), (-3934, 2590), (-3946, 2612), (-3962, 2630), (-3971, 2638), (-3971, 2694), (-3902, 2654)],
 }
 # Slopes under brushwood of some 1 to 4 m on the photo, too low for the heights of canopy.py: they were lawns with a few trees. Between two rows of
@@ -121,6 +125,8 @@ ROUGH = [(-1984, -499), (-1978, -512), (-1960, -522), (-1900, -521), (-1822, -52
 UNMOWN = 12  # src/core/landuse-mesh.js
 LEVELLED = [(2841, 3867), (2848, 3860.6), (2861, 3854.7), (2870.5, 3850), (2884.7, 3850), (2890.6, 3861.8), (2894.2, 3878.4), (2897.7, 3906.8), (2901.3, 3922.2), (2894.2, 3923.4), (2894.2, 3926.2), (2878.8, 3928.1),
             (2875.2, 3932.9), (2868.1, 3921), (2858.7, 3899.7), (2849.2, 3880.8)]  # a yard of gravel by the railway in Mölndal, off the photo of 2021: that of 2025 ends north of it
+FEN = [(3666, 1757), (3667, 1770), (3673, 1778), (3677, 1791), (3672, 1800), (3680, 1810), (3673, 1824), (3678, 1838), (3679, 1858), (3684, 1864), (3687, 1880), (3695, 1880), (3698, 1852), (3699, 1832), (3707, 1818),
+       (3711, 1800), (3740, 1800), (3756, 1820), (3758, 1805), (3745, 1795), (3735, 1783), (3729, 1770), (3722, 1762), (3700, 1757)]  # pale reeds beside the golf course by Delsjön
 OPENED = [[(-1990, -560), (-1822, -560), (-1822, -480), (-1990, -480)], LEVELLED]  # no wood any more. The first: rough grass between the motorway and the railway, and a few saplings
 # Beyond the eastern edge, but for the one behind a block: a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
 GROUND = [
@@ -226,7 +232,7 @@ def main(raw="data-raw", data="public/data"):
     ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
     in_rings = lambda p: RINGS[0] < p[0] / 10 < RINGS[2] and RINGS[1] < -p[1] / 10 < RINGS[3]
     ours += [{"r": [flat(shapely.Point(at).buffer(r, 6).exterior.coords[:-1])], "c": "gravel", "yard": 9, "new": 1} for at, r in ROUNDS]
-    ours += [{"r": [flat(ROUGH)], "c": "meadow", "yard": UNMOWN, "new": 1}]
+    ours += [{"r": [flat(p)], "c": "meadow", "yard": UNMOWN, "new": 1} for p in (ROUGH, FEN)]
     lawns = shapely.union_all([outline(o["r"]) for o in layer["landuse"] if o["c"] == "grass"])
     ours += [{"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)], "c": "gravel", "new": 1} for p in FIELD for g in shapely.get_parts(ring(p).difference(lawns)) if g.area > 20]
     ours += [{"r": o["r"], "c": "gravel", "new": 1} for o in layer["landuse"] if o["c"] == "dog_park" and outline(o["r"]).intersects(ring(DOGS))]
