@@ -1,4 +1,4 @@
-# The river's shores at Rya and Nya Varvet
+# The river's shores at Rya, Nya Varvet and Marieholm
 
 Read off the city's aerial photo of 2025 (Göteborgs Stad, Ortofoto, CC0), 0.2 to 0.5 m a pixel. Places are x, z in metres. The line of the shore is the map's.
 The stretches themselves are in `src/bridges/far-shores.js`.
@@ -16,6 +16,11 @@ The stretches themselves are in `src/bridges/far-shores.js`.
 | Nya Varvet, the rest of the yard | to (-4619, 2473), and (-4138, 2239) to (-4366, 2338) | loose stones with grass above |
 | East of it | (-4115, 2191) to (-4138, 2239) | a strip of sand; north of it stones and rock below the path |
 | Bay in the west | (-4915, 2363) to (-4953, 2364) | a beach between two rocks |
+| Marieholm, the basin below the railway's bridges | (1447, -2231) to (1499, -2383) | concrete all round, some 5 m wide, asphalt behind it; in the west a loading place of bare concrete, 33 by 37 m, stands out in the water |
+| Marieholm, under the bridges | (1499, -2383) to (1518, -2445) | a slope of pale grey stones below grass |
+
+Not built yet: the harbour for small boats in Välen bay, (-6470, 4860), with 13 long jetties in a fan round its eastern and southern shore, and reeds along the shallow northern half;
+Fiskebäck's harbour, (-6530, 6700), with stone slopes, long jetties of narrow berths and a quay for fishing boats in the south.
 
 Jetties at Rya that the map lacks or has only as two thin lines (`src/bridges/harbour-mouth.js`): the oil pier by Älvsborgsbron, 100 m long, with a way of 60 m, pipes, a dark hut and a pale one; and one
 farther west, a head of 80 m with a pale way, beside it a bridge of blue steel for pipes, south of it a catwalk to a round block where ships are tied.

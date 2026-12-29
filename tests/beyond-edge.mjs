@@ -12,12 +12,13 @@ import { terrainField, terrainTiles } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
 
+globalThis.location ??= { search: '' }; // the woods ask for the quality level
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
 const { takenAt, cityEnds, groundDrawn, streetGeometries, ringGeometry, waterBeyond, farLines, rideOnLanes } = await vite.ssrLoadModule('/src/features/outskirts.js'), { read } = await vite.ssrLoadModule('/src/core/land-beyond.js');
 const { plantOnApproach } = await vite.ssrLoadModule('/src/features/trees/out-there.js');
 const { narrow } = await vite.ssrLoadModule('/src/features/water.js');
 const { lower } = await vite.ssrLoadModule('/src/features/terrain-drape.js');
-const { sections, level, RAILS } = await vite.ssrLoadModule('/src/features/beyond-rails.js');
+const { sections, level, EVEN } = await vite.ssrLoadModule('/src/features/beyond-rails.js');
 
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
@@ -27,6 +28,7 @@ const inner = terrainField(json('terrain.json'), await packed('terrain.bin'), aw
 const [west, south, east, north] = json('meta.json').extent_m, { segments } = readLayer('roads');
 const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
 const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game asks for it
+const endX = ring.x0 + (ring.cols - 1) * ring.cell, endZ = ring.z0 + (ring.rows - 1) * ring.cell, inRing = (x, z) => x > ring.x0 && z > ring.z0 && x < endX && z < endZ; // the last of the ground
 
 // The land around meets the ground of the city along the whole edge of its height grid, and does not lie over the river.
 {
@@ -102,10 +104,19 @@ const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game ask
 // The river is one kind of water all along, though the edges of the map cut it up: the piece north of the city was drawn as a canal, with stripes from house walls.
 {
   const { water } = json('water.json'), pieceAt = (x, z) => water.find((w) => w.r && pointInRing(x, z, flatToXZArray(w.r[0])));
-  const along = { 'Götaverken': [-1500, 300], 'Marieholm': [1640, -2500], 'Backa': [1660, -2900], 'Bäckebol': [1860, -3300], 'the harbour mouth': [-5000, 2300] }, small = { 'the small river': [1660, -1150] };
+  const along = { 'Götaverken': [-1500, 300], 'Marieholm': [1640, -2500], 'Backa': [1660, -2900], 'Bäckebol': [1860, -3300], 'the harbour mouth': [-5000, 2300], 'Välen bay': [-6480, 4700], 'Fiskebäck harbour': [-6530, 6700] }, small = { 'the small river': [1660, -1150] };
   const wrong = [...Object.entries(along).filter(([, at]) => { const w = pieceAt(...at); return !w || narrow(w); }), ...Object.entries(small).filter(([, at]) => { const w = pieceAt(...at); return !w || !narrow(w); })];
   const canals = water.filter((w) => w.r && w.c === 'canal');
   check(!wrong.length && canals.length > 3 && canals.every(narrow), `the river is wide water from the harbour mouth to the north, and the canals are not ${wrong.map(([name, at]) => `${name} ${at}`).join('; ')}`);
+}
+
+// All water ends where the ground does (it hung in the sky 40 m past the edge in the east), and the bays of the sea in the south-west are there.
+{
+  const waters = json('water.json').water.filter((w) => w.r).map((w) => flatToXZArray(w.r[0])), over = new Set();
+  for (const r of waters) for (let i = 0; i < r.length; i += 2) if (r[i] < ring.x0 || r[i] > endX || r[i + 1] < ring.z0 || r[i + 1] > endZ) over.add(`${r[i]},${r[i + 1]}`);
+  const dry = Object.entries({ 'Välen bay': [-6480, 4700], 'Fiskebäck harbour': [-6530, 6700] }).filter(([, at]) => !waters.some((r) => pointInRing(...at, r)));
+  check(!over.size, `no water beyond the last of the ground (${over.size} corners ${[...over].slice(0, 5).join(' ')})`);
+  check(!dry.length, `the sea is in its bays in the south-west ${dry.map(([name]) => name).join(', ')}`);
 }
 
 // The ground beyond the height grid of the city is cut open for the river: it lay over the water, which is lower. And no gap at the shore: a bank goes down from it.
@@ -117,15 +128,18 @@ const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game ask
   for (const s of spots) { const k = `${Math.floor(s[0] / 48)},${Math.floor(s[1] / 48)}`; if (!at.has(k)) at.set(k, []); at.get(k).push(s); }
   // Dry places right beside the water, which the cutting must leave.
   const beside = [], dry = new Set();
-  for (const [x, z] of spots) for (const [a, b] of [[60.3, 0], [-60.3, 0], [0, 60.3], [0, -60.3]]) if (!onGrid(inner, x + a, z + b) && !cut.wet(x + a, z + b)) beside.push([x + a, z + b]);
+  for (const [x, z] of spots) for (const [a, b] of [[60.3, 0], [-60.3, 0], [0, 60.3], [0, -60.3]]) if (inRing(x + a, z + b) && !onGrid(inner, x + a, z + b) && !cut.wet(x + a, z + b)) beside.push([x + a, z + b]);
   for (const s of beside) { const k = `${Math.floor(s[0] / 48)},${Math.floor(s[1] / 48)}`; if (!at.has(k)) at.set(k, []); at.get(k).push(s); }
   const covered = new Set();
-  let banks = 0, folded = 0, joint = 0;
+  let banks = 0, folded = 0, joint = 0, dams = 0;
   for (let t = 0; t < i.length; t += 3) {
     const [a, b, c] = [i[t] * 3, i[t + 1] * 3, i[t + 2] * 3], up = (p[b + 2] - p[a + 2]) * (p[c] - p[a]) - (p[b] - p[a]) * (p[c + 2] - p[a + 2]); // twice the area, seen from above
     if (up < -0.01) folded++;
     else if (up < 0.01) joint++; // upright: the edge between this ground and the city's
-    else if (Math.min(p[a + 1], p[b + 1], p[c + 1]) < -1.2) banks++;
+    else if (Math.min(p[a + 1], p[b + 1], p[c + 1]) < -1.2) {
+      banks++;
+      if ([[0, ring.x0], [0, endX], [2, ring.z0], [2, endZ]].some(([k, v]) => [a, b, c].filter((q) => Math.abs(p[q + k] - v) < 0.1).length > 1)) dams++;
+    }
     const xs = [p[a], p[b], p[c]], zs = [p[a + 2], p[b + 2], p[c + 2]];
     for (let u = Math.floor(Math.min(...xs) / 48); u <= Math.max(...xs) / 48; u++) for (let v = Math.floor(Math.min(...zs) / 48); v <= Math.max(...zs) / 48; v++) for (const s of at.get(`${u},${v}`) ?? []) {
       if (pointInRing(...s, [xs[0], zs[0], xs[1], zs[1], xs[2], zs[2]])) (beside.includes(s) ? dry : covered).add(`${s}`);
@@ -141,24 +155,25 @@ const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game ask
   };
   check(places.length > 400 && [...heights(0), ...heights(0.6)].every((y) => Math.abs(y + 1.55) < 1e-6), `the river is level at the ${places.length} corners of its outline`);
   check(banks > 500 && !folded, `banks go down from it into the water: ${banks} triangles, ${folded} that face down`);
+  check(!dams, `and none across the river where the ground ends (${dams} triangles)`);
   check(joint > 2000, `and the joint with the ground of the city is closed all round: ${joint} triangles`);
 }
 
-// The tracks: each of the city's that ends on the edge goes on, and no hump of the ground comes through a bed near the city.
+// The tracks: each of the city's that ends on the edge goes on, and no hump of the ground comes through a bed.
 const { tracks } = json('beyond-rails.json');
 const bothEnds = ({ c, p }) => [[c, p[0], p[1]], [c, p.at(-2), p.at(-1)]], ends = tracks.flatMap(bothEnds);
 const onEdge = segments.filter((s) => s.t === 'rail' && !s.tu && (s.c === 'tram' || s.c === 'standard_gauge')).flatMap(bothEnds)
   .filter(([, x, y]) => Math.min(x - west * 10, east * 10 - x, y - south * 10, north * 10 - y) < 10 && out(x / 10, -y / 10) < 1);
 const cut = onEdge.filter(([c, x, y]) => !ends.some(([d, u, v]) => c === d && Math.hypot(x - u, y - v) <= 2));
 check(onEdge.length > 10 && !cut.length, `each of the ${onEdge.length} tracks that reach the edge goes on where it ends there (if not: run pipeline/beyond_rails.py again)${cut.map(([, x, y]) => ` ${x / 10},${-y / 10}`)}`);
-let through = 0, metres = 0, highest = 0;
+let through = 0, metres = 0, highest = 0, bank = 0; // highest: within 500 m of the city; bank: further out, where a track crosses a dip
 for (const t of tracks) {
-  const line = sections(t, out), wide = t.c === 'tram' ? 1.1 : 1.8;
-  level(line, ground);
+  const line = sections(t), wide = t.c === 'tram' ? 1.1 : 1.8;
+  level(line, ground, undefined, EVEN[t.c]);
   for (let i = 1; i < line.length; i++) {
     const a = line[i - 1], b = line[i], l = b.d - a.d;
-    if (a.deck || b.deck || out(a.x, a.z) > RAILS) continue;
-    highest = Math.max(highest, a.y - ground(a.x, a.z));
+    if (a.deck || b.deck || a.bank || b.bank) continue; // on a bridge, or on the bank that leads up to it
+    if (out(a.x, a.z) > 500) bank = Math.max(bank, a.y - ground(a.x, a.z)); else highest = Math.max(highest, a.y - ground(a.x, a.z));
     metres += l;
     for (const u of [-wide, 0, wide]) {
       const at = (q) => [q.x + q.nx * u, q.z + q.nz * u], [p, q] = [at(a), at(b)], [ya, yb] = [[a, p], [b, q]].map(([e, xz]) => Math.max(e.y, ground(...xz)) + 0.17); // as draw() sets the top of a bed
@@ -166,7 +181,7 @@ for (const t of tracks) {
     }
   }
 }
-check(metres > 30000 && through < 30 && highest < 2, `along ${Math.round(metres / 1000)} km of track near the city the ground comes through at ${through} places, and the bed lies at most ${highest.toFixed(1)} m above it`);
+check(metres > 30000 && through < 30 && highest < 2 && bank < 5, `along ${Math.round(metres / 1000)} km of track the ground comes through at ${through} places, and the bed lies at most ${highest.toFixed(1)} m above it near the city, ${bank.toFixed(1)} m further out`);
 // A track that comes off a bridge at the edge goes down gently from the height of the bridge until it meets the ground, whichever way it was drawn and whether the ground rises
 // or not (the last 60 m before that are evened out); one that ends at the ground follows the ground.
 const bridge = (x) => (x < 1 ? 5.12 : undefined), rail = Array.from({ length: 201 }, (_, i) => ({ x: i * 4, z: 0, d: i * 4 }));

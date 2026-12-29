@@ -25,13 +25,17 @@ Three sources: photos in a student's thesis, taken in March 2025, probably on su
 ## The zoo's ground
 *Real* (air): the flat part of the deer pen, -1690 to -1625, 2188 to 2240, is **trodden dark earth**, `#4b4a40`, without grass; the pigs' yard round -1615,2368 is bare brown-pink earth `#948a82`; the yards by the north barn (-1572,2132) and at -1535,2176 are pinkish gravel, `#a5978d`.
 The rock is mid grey, `#807f72`, broken into ledges and cracks, with yellow moss in the hollows.
-*Game*: lawn in the deer pen and both northern yards (the pigs' yard was not looked at); the rock paler, `#b1aca4` from above, and smooth at eye level (-1663,2290 facing yaw 70).
+*Game*: the pens and yards are right since T46's round 14; the rock paler, `#b1aca4` from above, and smooth at eye level (-1663,2290 facing yaw 70).
 South of the zoo, pond after pond along the lane: rhododendrons on the slope down to the seals (w), some evergreen bushes there (air).
 
 ## Azaleamattan (-1900,2350)
-- **A Lombardy poplar stands alone on the lawn at -1902,2288**, a dark narrow flame about 20 m high (a, from its shadow and the photo), 3 to 4 m wide. *Game*: **a small spruce of 6 to 7 m**: the tree is in `trees.json` as `cityneedle` (-1901.2,2289.2).
+- **A Lombardy poplar stands alone on the lawn at -1902,2288**, a dark narrow flame about 20 m high (a, from its shadow and the photo), 3 to 4 m wide. *Game*: right.
 - Round it: groups of old trees, a white birch leaning on a low mound in the south, dark evergreens behind it. The grass is worn and wet by the path, with wheel ruts and puddles.
 - The lane along the east side has **a row of trees on one side only, of mixed kinds** (w): the plan calls it one of the park's strongest rooms. In the south a round of sand for beach volleyball, 28 m wide, at -1895,2478 (air).
+
+## The gravel field in the south-west (-1830,2930)
+*Real* (air): 200 m of reddish gravel, `#a59896`, from the paved way at -1864,2842 down to the row of trees along the road at z 3045, with a grassed oval at -1820,2937 and caravans along its east side. North-west of it **a round place of 30 m** at -1896,2861, of the same gravel, with a bush in the middle and many dark things round its rim: four bars 3 m long, small posts, and the curved wall that the city has surveyed. What they are, and what the black fenced court at -1713,3154 is for, was not found.
+*Game*: both in place since round 14, with the wall, without the bars and posts and without caravans.
 
 ## Azaleadalen (-1770,2340)
 A valley between the lawn and the zoo with about 60 kinds of azalea, planted in 1966 after drawings by the garden architect Magnus Johnsson; they flower from the end of May to the beginning of June (w). (air): small winding paths, evergreen bushes round -1772,2334, a few large trees standing free.

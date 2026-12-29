@@ -27,6 +27,7 @@ import { far } from '../yards/far.js';
 import { area, farCemeteries } from '../yards/far-cemeteries.js';
 import { farParks, waterGeometry } from '../yards/far-parks.js';
 import { LEAF } from './trees/close-up.js';
+import { hazy } from './trees/above.js';
 import { plantOnApproach } from './trees/out-there.js';
 import { GARDEN, gapsBetween, plantSingles, singleTrees } from './trees/singles.js'; // the trees outside woods, where they really stand
 
@@ -242,9 +243,10 @@ async function build(ctx, { add, pause: rest }) {
     const low = eye.y - ctx.heightAt(eye.x, eye.z) < LOW_EYE, full = limits.all * (low ? 0.5 : 1);
     for (const { mesh, all, near, far, pictures } of drawn) {
       const sphere = mesh.boundingSphere, d = Math.max(0, eye.distanceTo(sphere.center) - sphere.radius - 20);
-      mesh.visible = d < (far ? Math.min(fog, limits.end) : ctx.sky?.rain ? Math.min(fog, HOUSES_END) : HOUSES_END); // the haze lets houses through (sky-far-city.js), the rain does not
+      const woods = pictures && !low; // from high up one sees all of them, as in the city
+      mesh.visible = woods || d < (far ? Math.min(fog, limits.end) : ctx.sky?.rain ? Math.min(fog, HOUSES_END) : HOUSES_END); // the haze lets houses through (sky-far-city.js), the rain does not
       if (!far) continue;
-      mesh.count = pictures && !low ? all : Math.ceil(all * Math.max(limits.least * (low ? 0.6 : 1), Math.min(1, full / Math.max(d, 1))) * (low ? 1 - THREE.MathUtils.smoothstep(d, 0.75 * fog, fog) : 1));
+      mesh.count = woods ? Math.ceil(all * hazy(d)) : Math.ceil(all * Math.max(limits.least * (low ? 0.6 : 1), Math.min(1, full / Math.max(d, 1))) * (low ? 1 - THREE.MathUtils.smoothstep(d, 0.75 * fog, fog) : 1));
       if (pictures) continue;
       mesh.geometry = d > limits.simple ? far : near;
     }
@@ -584,7 +586,8 @@ function stepAside(t, hedges) {
   for (let turn = 0; turn < 3; turn++) {
     const row = inHedge(hedges, t.x, t.z);
     if (!row) return true;
-    const [ax, az, bx, bz, far] = row, l = Math.hypot(bx - ax, bz - az), nx = (bz - az) / l, nz = (ax - bx) / l, off = (t.x - ax) * nx + (t.z - az) * nz, by = (off < 0 ? -far : far) * 1.01 - off;
+    const [ax, az, bx, bz, far] = row, l = Math.hypot(bx - ax, bz - az), out = Math.atan2(t.z - az, t.x - ax); // out: straight away from a round bush, which has no length
+    const [nx, nz] = l ? [(bz - az) / l, (ax - bx) / l] : [Math.cos(out), Math.sin(out)], off = (t.x - ax) * nx + (t.z - az) * nz, by = (off < 0 ? -far : far) * 1.01 - off;
     t.x += nx * by;
     t.z += nz * by;
   }
@@ -1087,7 +1090,8 @@ export function farBanks(ring, inner, water, cut) {
       if (l < 0.05) continue;
       for (let k = 0; k < parts; k++) {
         const t = (k + 0.5) / parts, mx = ax + (bx - ax) * t, mz = az + (bz - az) * t;
-        if (onGrid(inner, mx, mz) || mx < ring.x0 || mz < ring.z0 || mx > x1 || mz > z1) continue;
+        // Along the last of the ground the water is cut off there: no shore, or a bank would dam the river.
+        if (onGrid(inner, mx, mz) || mx < ring.x0 + 0.1 || mz < ring.z0 + 0.1 || mx > x1 - 0.1 || mz > z1 - 0.1) continue;
         const wet = cut.wet(mx + nx * 0.4, mz + nz * 0.4);
         if (wet === cut.wet(mx - nx * 0.4, mz - nz * 0.4)) continue; // where two waters meet
         const [a, b, c, d] = [k / parts, (k + 1) / parts].flatMap((e) => {
