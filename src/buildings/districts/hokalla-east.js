@@ -26,7 +26,8 @@ const { LOOKS: LISTED, named: HOUSES } = nameLooks('hokallaEast', [
   flat(-858.9, -4284.8, '#8d9091', '#53606a'), flat(-854.1, -4270.1, '#a9aba8', '#53606a'), flat(-849, -4250.9, '#5a6266', '#5b6870'), flat(-794.5, -4116.4, '#d9d6cc', '#8f9696', { plain: 0 }),
   // The changing rooms by the pitches, the club's house, and the workshop below the flats
   shed(-76.8, -4338.2, '#b9b5a8', '#6f8591', { style: INDUSTRY }), shed(-58.5, -4326.7, '#b9b5a8', '#788890'),
-  [-9.1, -4350.7, { style: LAMELLA, walls: ['#c9c2b2'], brick: 0, plain: 1, roof: 'gabled', pitch: 0.2, sheet: '#8d827c', eaves: 0.5, soffit: WHITE, stack: 0, sober: 1, lights: 0 }, 0, 0, '#8d827c'],
+  [-9.1, -4350.7, { style: LAMELLA, walls: ['#c9c2b2'], brick: 0, plain: 1, roof: 'gabled', pitch: 0.2, pasted: 1, felt: '#635d57', eaves: 0.5, soffit: WHITE, stack: 0, sober: 1, lights: 0 }],
+  shed(-9.9, -4344.2, '#c9c2b2', '#4a4a48', { style: INDUSTRY, cap: '#e6e6e2' }), // the flat strip along two sides of it, with a white edge
   shed(-61.6, -4029.7, '#9a9c98', '#98a4ac', { roof: 'gabled', pitch: 0.12, sheet: '#98a4ac' }),
 ]);
 export const LOOKS = { ...LISTED, ...Object.fromEntries(Array.from({ length: WAYS }, (_, k) => [[`linkWide${k}`, half((k * 360) / WAYS, WIDE)], [`linkNarrow${k}`, half((k * 360) / WAYS, NARROW)]]).flat()) };
