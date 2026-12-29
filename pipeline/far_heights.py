@@ -1,15 +1,15 @@
 """The height of the ground beyond the city's own height grid, off the city's laser scan: the heights in public/data/outskirts.bin (T01).
 
 Usage: python3 -I pipeline/far_heights.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
-Run after build_outskirts.py, which has them from a radar satellite: there roofs, cranes and treetops are hills, and a third of the land is more than 3 m wrong. Running it again
-changes next to nothing. The lakes of far-parks.json end up level. All else in that file stays as it is.
+build_outskirts.py had them from a radar satellite: there roofs, cranes and treetops are hills, and a third of the land was more than 3 m wrong. Every run starts from those heights,
+as they are in the commit SATELLITE, or the ground beyond the scan would be shifted once more each time. The lakes of far-parks.json end up level. All else in that file stays as it is.
 Does outskirts.bin conflict in a merge? Take the one from main and run this again.
 
-Source: Göteborgs Stad, Höjdmodell 2022, CC0, as in real_ground.py, one value every 4 m, 17 MB. Mölndal and Partille have none: there the old heights stay, shifted near the border to meet it.
+Source: Göteborgs Stad, Höjdmodell 2022, CC0, as in real_ground.py, one value every 4 m, 59 MB. Mölndal and Partille have none: there the old heights stay, shifted near the border to meet it.
 A height every 48 m can't hold every terrace. So the corners are not the heights found there, but those with which the triangles that the game draws between them lie closest to the
 scan, most of all under the houses.
 """
-import gzip, json, pathlib, sys, urllib.request
+import gzip, json, pathlib, subprocess, sys, urllib.request
 
 import numpy as np
 import shapely
@@ -24,6 +24,7 @@ from level_streets import pack
 from measure_heights import M_LAT, M_LON, ORIGIN, TO_CITY
 from real_ground import SITE
 
+SATELLITE = "10485fdd8c422bfb0f2ab7ca5f01d05206f8fece8633de4b95f8a9b644768802"  # the last commit whose outskirts.bin has them; another one if build_outskirts.py is run anew
 HOUSES = pathlib.Path(__file__).resolve().parent / "far"
 STEP, HIGH = 4, 3200   # m between two values of the scan; m from south to north that one answer of the server holds
 SAMPLE = 8.0           # m between two places at which the ground is compared with the scan
@@ -45,10 +46,14 @@ class Scan:
             b = min(a + HIGH, self.north)
             path = folder / f"far-{self.west}-{east}-{a}-{b}.tif"
             if not path.exists():
-                path.write_bytes(urllib.request.urlopen(f"{SITE}?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=hojdmodell-v2__hojdgrid&FORMAT=image/tiff"
+                part = path.with_suffix(".part")
+                part.write_bytes(urllib.request.urlopen(f"{SITE}?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=hojdmodell-v2__hojdgrid&FORMAT=image/tiff"
                                                         f"&SCALEFACTOR={0.5 / STEP}&SUBSET=E({self.west},{east})&SUBSET=N({a},{b})", timeout=300).read())
+                with tifffile.TiffFile(part) as t:  # one that is cut short can be read all the same, with "no value" for what is missing
+                    page = t.pages[0]
+                    assert page.shape == ((b - a) // STEP, (east - self.west) // STEP) and max(np.add(page.dataoffsets, page.databytecounts)) <= part.stat().st_size, f"{part}: cut short"
+                part.rename(path)
             rows.insert(0, tifffile.imread(path))
-            assert rows[0].shape == ((b - a) // STEP, (east - self.west) // STEP), f"{path}: cut short"
         z = np.vstack(rows).astype(float)
         self.known = ndi.binary_erosion(z > -100, iterations=4, border_value=1)  # at the border the server averages with "no value"
         self.z = np.where(self.known, z, 0)
@@ -79,7 +84,10 @@ def main(raw="data-raw", data="public/data"):
     whole = gzip.decompress(path.read_bytes())
     head, first = head_of(whole)
     cols, rows, cell, x0, z0 = (head[k] for k in ("cols", "rows", "cell", "x0", "z0"))
-    old = heights(whole, first, head) * head["scale"]
+    before = gzip.decompress(subprocess.run(["git", "show", f"{SATELLITE}:public/data/outskirts.bin"], cwd=HOUSES, capture_output=True, check=True).stdout)
+    was, start = head_of(before)
+    assert all(was[k] == head[k] for k in ("cols", "rows", "cell", "x0", "z0", "scale")), "outskirts.bin has another grid than in SATELLITE"
+    old = heights(before, start, was) * head["scale"]
     scan = Scan(raw, x0, z0, x0 + (cols - 1) * cell, z0 + (rows - 1) * cell)
 
     # The corners on the city's own grid have its heights.

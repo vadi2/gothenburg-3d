@@ -121,8 +121,8 @@ export default {
         ctx.stats.farYards = YARDS.length;
       } finally { ctx.farContainers ??= []; }
     }, { standard: true });
-    let houses = ctx.farHouses ? null : []; // those under the decks, once they are built
-    ctx.farHouses?.then((all) => ctx.farEntrances.then(() => { houses = all.filter((b) => b.top !== undefined); }), () => { houses = []; }); // eastern-estates.js says so
+    let houses = ctx.farHouses ? null : []; // for the decks: with the height of their roof, `top`, once they are built
+    ctx.farHouses?.then((all) => ctx.farEntrances.then(() => { houses = all.some((b) => b.top !== undefined) ? all : []; }), () => { houses = []; }); // eastern-estates.js says so
     ctx.parking?.push(function* (cars, pick, found) {
       while (ctx.outskirtsBuilding || !houses) yield 'wait';
       if (!ctx.terrain?.drawnAt) return; // the job above says so
@@ -131,6 +131,7 @@ export default {
       const cover = (deck) => { // a house of cars, with more of them on its roof
         if (!houses.length) return;
         const ring = flatToXZArray(flat(deck.ring)), [x0, z0, x1, z1] = deck.rows[0], house = houses.find((b) => pointInRing((x0 + x1) / 2, (z0 + z1) / 2, flatToXZArray(b.r[0])));
+        if (house && house.top === undefined) return; // it could not be built
         const floor = () => deck.floor ?? Math.min(...deck.ring.map(([x, z]) => ctx.farGround(x, z))); // of a deck that no house stands under
         const level = house?.top ?? floor() + deck.high - PARAPET;
         const roof = Object.create(ctx, { groundAt: { value: (x) => level - LIFT + 0.02 + (deck.split && x > deck.split[0] ? deck.split[1] : 0) }, blockedAt: { value: () => false }, postAt: { value: null }, trees: { value: null } }); // the house under it is no obstacle

@@ -33,9 +33,11 @@ const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game ask
   const { buildings } = json('far-houses.json'), { settleHeights } = await import('../src/buildings/classify.js');
   settleHeights({ stats: {} }, buildings);
   const set = buildings.filter((b) => b.exact), off = set.map((b) => {
-    const r = b.r[0], under = r.flatMap((v, i) => (i % 2 ? [] : [ground(v / 10, -r[i + 1] / 10)])), top = Math.max(...under);
-    return { at: [r[0] / 10, -r[1] / 10], above: b.floor - top, covered: top - b.floor - b.h / 10 };
-  }).filter(({ above, covered }) => above > 2.5 || covered > 0);
+    const r = [...flatToXZArray(b.r[0])], under = r.flatMap((x, i) => (i % 2 ? [] : [ground(x, r[i + 1])])), top = Math.max(...under), xs = r.filter((_, i) => !(i % 2)), zs = r.filter((_, i) => i % 2);
+    let hill = top; // the highest ground in the whole house: it came up through the middle of a parking deck, between corners that were free
+    for (let x = Math.min(...xs); x < Math.max(...xs); x += 4) for (let z = Math.min(...zs); z < Math.max(...zs); z += 4) if (pointInRing(x, z, r)) hill = Math.max(hill, ground(x, z));
+    return { at: [r[0], r[1]], above: b.floor - top, covered: hill - b.floor - b.h / 10 };
+  }).filter(({ above, covered }) => above > 2.5 || covered > 0.3);
   check(set.length > 80 && !off.length, `none of the ${set.length} houses beyond the city whose floor is set by hand stands more than 2.5 m over its ground, or in it up to the roof${off.map(({ at, above }) => ` ${at}: ${above.toFixed(1)}`)}`);
 }
 
