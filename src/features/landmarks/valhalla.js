@@ -14,7 +14,7 @@ const BRICK = paint('#a2977b', 'brick'), WHITE = paint('#bfc0ba', 'step'), POST 
 const TEAK = paint('#56443b', 0), TEAK_DOOR = paint('#6f4c37', 'wood'), FELT = paint('#5d5f60', 'roofing'), KERB = paint('#8f9694', 0), SEAGREEN = paint('#8fa79a', 0);
 const PARAPET = paint('#b3a67f', 'copper'), RUST = paint('#5a453e', 'step'), ZINC = paint('#8e9698', 0), PLANT = paint('#a9b0b0', 'copper'), STEEL = paint('#5c6468', 0);
 const SHEET = paint('#93a7b4', 'copper'), PORCH = paint('#a3b2ba', 'copper'), FOOT = paint('#4f5962', 0), DOOR = paint('#7d868b', 0), RINK = paint('#8d989c', 'copper'), RINK_ROOF = paint('#c9ccc9', 'roofing'), BOARDS = paint('#b5b3a4', 'wood');
-const BLACK = paint('#2c2e30', 0), CONCRETE = paint('#a5a198', 'step'), GLOW = paint('#d8cdb2', 'paneLit');
+const BLACK = paint('#2c2e30', 0), CONCRETE = paint('#a5a198', 'concrete'), GLOW = paint('#d8cdb2', 'paneLit');
 
 /** A frame of its own inside the model: origin, and the angle its u axis turns towards -z. */
 const frame = ([x, z], u) => { const l = Math.hypot(...u), [c, s] = [u[0] / l, u[1] / l]; return (a, b) => [x + a * c - b * s, z + a * s + b * c]; };

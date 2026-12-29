@@ -5,7 +5,7 @@ import { hash01 } from '../../core/geo.js';
 import { paint } from '../../core/landmark-kit.js';
 import { at, beam, edges, wall } from './facade.js';
 
-const SHEET = paint('#7f8b94', 'roofing'), RIM = paint('#c9cdcf', 0), BELLY = paint('#8c9194', 0), STEEL = paint('#8a9093', 0), CONCRETE = paint('#a19e95', 'step'), BOARDS = paint('#5f5f59', 'wood');
+const SHEET = paint('#7f8b94', 'roofing'), RIM = paint('#c9cdcf', 0), BELLY = paint('#8c9194', 0), STEEL = paint('#8a9093', 0), CONCRETE = paint('#a19e95', 'concrete'), BOARDS = paint('#5f5f59', 'wood');
 const PALLET = paint('#a98f68', 0), IRON = paint('#3f4a44', 0), INSIDE = paint('#2c2e2c', 0), PIPE = paint('#d8c62a', 0), DOOR = paint('#4b4f4c', 0);
 const SOIL = paint('#3a2e25', 0), SAND = paint('#c2a780', 0), GRAVEL = paint('#a59c8f', 0), CHIPS = paint('#6d5239', 0);
 const LOADS = [['#b9b4a8', 'granite'], ['#a8a49b', 'granite'], ['#c7a586', 'granite'], ['#9b8f80', 'step'], ['#d9d9d3', 0], ['#8a7355', 'wood']].map(([hex, like]) => paint(hex, like));

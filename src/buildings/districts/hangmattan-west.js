@@ -4,7 +4,7 @@ import { LAMELLA } from '../styles.js';
 import { houseAt, settleHouses } from './settle.js';
 
 const N = [-0.49, 0.872], E = [0.872, 0.49], S = [0.49, -0.872], W = [-0.872, -0.49], SOUTH = [0.394, -0.919]; // the ways the walls face, [east, north]; `SOUTH`: Hoppet's side towards the hill
-const RED = '#9a5a46', TAN = '#a97a63', YELLOW = '#c0a982', PALE = '#cbbfa8', WHITE = '#e6e8e3', GREEN = '#9ab5a7', CREAM = '#adb9ac';
+const RED = '#9a5a46', TAN = '#a97a63', YELLOW = '#c0a982', PALE = '#cbbfa8', WHITE = '#e6e8e3', GREEN = '#9ab5a7', CREAM = '#b4b8ad';
 /** A wing: its brick, that of the yard on the side `yard`, its roof, and the side with the balconies. */
 const wing = (walls, inner, yard, sheet, sunny, more) => ({
   style: LAMELLA, walls: [walls], brick: 1, sober: 1, stack: 0, lights: 0, roof: 'gabled', pitch: 0.24, sheet, felt: sheet, cap: sheet, streetFoot: 2,
