@@ -80,7 +80,7 @@ leaves grow on the same twigs. Two files hold seven trees from eight sides:
 | | Drawn in the game | From Blender |
 |---|---|---|
 | Real crowns appear, after the game is playable (Standard, no graphics card, two runs) | 35 and 38 s | 32 and 33 s |
-| Download | 0 beyond the leaves for close trees | 0.77 MB for four trees, 1.3 MB for six |
+| Download | 0 beyond the leaves for close trees | 0.77 MB for four trees, 1.3 MB for six, 1.45 MB for seven |
 | Draw calls, frame time | | the same, within the scatter |
 | Making them | in the game, every time | 33 min for six, once |
 
@@ -102,7 +102,7 @@ for t in linden birch spruce linden-forked linden-full linden-oval pine; do ~/bv
 
 Beyond the upright cards, and everywhere once the camera is 20 m up, a tree is a card that faces the camera (`src/features/trees/above.js`), with
 the same seven trees seen from eight sides and from 5, 22, 42 and 66 degrees above the horizon. Between two of these the shader blends. This replaces a shape
-of 26 triangles that looked like a green ball, with two triangles. `trees-above-colour.webp` and `-sun.webp`, 0.65 MB together, hold the same things as the two files above.
+of 26 triangles that looked like a green ball, with two triangles. `trees-above-colour.webp` and `-sun.webp`, 0.74 MB together, hold the same things as the two files above.
 
 - Blend the heights, don't let patches of leaves change over one by one: at the edges of such patches the graphics card reads the smallest mipmap, and the crowns get holes.
 - It takes 27 minutes for the six trees on four cores.
