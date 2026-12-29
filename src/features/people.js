@@ -663,7 +663,7 @@ export default {
       for (const v of ctx.traffic?.vehicles || []) if (!v.gone && v.heading !== null && comes(v.x, v.z, Math.sin(v.heading), Math.cos(v.heading), v.speed, v.type.length / 2)) return false;
       for (const t of ctx.trams?.list || []) if (t.state !== 'away') for (const c of t.cars) if (c.visible && c.depth <= 2 && comes(c.x, c.z, c.dx, c.dz, t.speed, 5.6)) return false;
       const { position, heading, speed: v } = ctx.player;
-      return !(bike.on && v > 0.5 && comes(position.x, position.z, Math.sin(heading), Math.cos(heading), v, 1));
+      return !(bike.on && !ctx.player.walking && v > 0.5 && comes(position.x, position.z, Math.sin(heading), Math.cos(heading), v, 1));
     }
     // At a junction the next path is picked in proportion to how busy it is, which keeps the crowd
     // where the density map wants it instead of letting it diffuse into the side streets.
@@ -871,7 +871,7 @@ export default {
           g.squeeze = g.hemmed > 0;
           if (g.fresh && g.squeeze) g.shrink = 0;
           if (!isOpen(g.e) && solidAt(cx + ux * 0.9, cz + uz * 0.9) && !solidAt(cx, cz)) g.dir = -g.dir; // a terrace went up here meanwhile
-          if (!g.fresh && !g.run && !g.e.cross && rand() < 0.0012 && !badSpot(cx, cz)) g.pause = between(3, 10);
+          if (!g.fresh && !g.run && !g.e.cross && rand() < 0.0012 && !g.lit && g.v > 0.5 && !badSpot(cx, cz)) g.pause = between(3, 10); // to look at something; not while they wait at a crossing, or they would miss the green
         }
         g.shrink += ((g.squeeze ? 0 : 1) - g.shrink) * Math.min(1, dt * 3);
         g.filing -= dt;
@@ -1111,7 +1111,7 @@ export default {
       bike.on = ctx.mode === 'ride';
       bike.x = pl.position.x; bike.z = pl.position.z;
       bike.fx = Math.sin(pl.heading); bike.fz = Math.cos(pl.heading);
-      bike.reach = 1.5 + Math.max(0, pl.speed) * 1.3;
+      bike.reach = pl.walking ? 1 + Math.max(0, pl.speed) * 0.6 : 1.5 + Math.max(0, pl.speed) * 1.3;
 
       cam.updateMatrixWorld();
       frustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));

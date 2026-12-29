@@ -9,7 +9,8 @@ const cache = new WeakMap();
 
 /** The places where a highway or a ramp goes on in another width, with or without a ramp beside it: [{ wide, slim }], each { s, end: 0 first, 1 last }.
  * Where a ramp forks, or two become one, `branch` is the arm that goes straight on: that one changes its width, unless
- * one of the arms is as wide as before. At a crossing with a street a ramp keeps its width, and so does one for both directions. */
+ * one of the arms is as wide as before. `close`: the arms
+ * lie on each other at first, so that together they are hardly wider than one. At a crossing with a street a ramp keeps its width, and so does one for both directions. */
 export function widthChanges(segments) {
   const nodes = new Map(), crossings = new Set(), out = [];
   for (const s of segments) if (s.t === 'road') for (const end of [0, 1]) {
@@ -24,7 +25,7 @@ export function widthChanges(segments) {
     const pair = stem ? [stem, branch] : arms;
     if (pair.length !== 2 || pair[0].s === pair[1].s || pair[0].end === pair[1].end) continue;
     const [wide, slim] = pair.sort((a, b) => roadWidth(b.s) - roadWidth(a.s));
-    if (roadWidth(wide.s) - roadWidth(slim.s) >= 0.3) out.push({ wide, slim, branch: branch || null });
+    if (roadWidth(wide.s) - roadWidth(slim.s) >= 0.3) out.push({ wide, slim, branch: branch || null, close: !!stem && arms.every((a) => a === stem || a === branch || together(a, branch)) });
   }
   return out;
 }
@@ -33,6 +34,8 @@ function away({ s: { p }, end }) {
   const n = p.length, [x, y, u, v] = end ? [p[n - 2], p[n - 1], p[n - 4], p[n - 3]] : p, l = Math.hypot(u - x, v - y) || 1;
   return [(u - x) / l, (v - y) / l];
 }
+/** Do two arms leave the node in the same direction, or nearly (8 degrees)? */
+const together = (a, b) => { const [x, y] = away(a), [u, v] = away(b); return x * u + y * v > 0.99; };
 /** The arm that bends the least from the stem of a fork. */
 function straightOn(stem, arms) {
   const [x, y] = away(stem), turn = (a) => { const [u, v] = away(a); return x * u + y * v; }; // -1: straight on

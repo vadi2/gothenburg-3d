@@ -72,10 +72,10 @@ try {
     player.autopilot = null;
 
     // One tram at each mouth of each of its tracks.
-    const edges = ctx.trams.network.edges.filter((e) => e.tunnel), keys = ['path', 'total', 's', 'speed', 'state', 'exit', 'lastStop', 'stuck', 'dwell', 'door'];
-    const used = edges.flatMap((e) => [e.tunnel[0] - 5, e.tunnel[1] - 90].map((s) => ({ e, s }))).map(({ e, s }, i) => {
-      const t = ctx.trams.list[i], was = Object.fromEntries(keys.map((k) => [k, t[k]]));
-      Object.assign(t, { path: [e], total: e.len, s, speed: 8, state: 'run', exit: null, lastStop: null, stuck: 0 });
+    const edges = ctx.trams.network.edges.filter((e) => e.tunnel), keys = ['path', 'total', 's', 'speed', 'state', 'exit', 'lastStop', 'stuck', 'dwell', 'door', 'first', 'way'];
+    const free = [...ctx.trams.list], used = edges.flatMap((e) => [e.tunnel[0] - 5, e.tunnel[1] - 90].map((s) => ({ e, s }))).map(({ e, s }) => { // a tram of a line that goes this way
+      const [t] = free.splice(free.findIndex((o) => o.round.steps.some((q) => q.e === e)), 1), was = Object.fromEntries(keys.map((k) => [k, t[k]]));
+      Object.assign(t, { path: [e], first: t.round.steps.findIndex((q) => q.e === e), total: e.len, s, speed: 8, state: 'run', exit: null, lastStop: null, stuck: 0 });
       return { t, was };
     });
     const trams = { seen: 0, slope: 0, solid: 0, above: 0 };
@@ -93,6 +93,7 @@ try {
       position.set(x, y, z);
     }
     for (const { t, was } of used) Object.assign(t, was);
+    for (let i = 0; i < 600; i++) ctx._update(0.1); // another may stand there by now: time to clear it up, before the next test counts who is stuck
     return { houses, tubes: tubes.length, blocked, posts, looks, rides, trams };
   });
   check('nor does a wall of their own stand in the way of a path or street below a road', !r.posts.length, r.posts.slice(0, 12).join(', ') || 'none');

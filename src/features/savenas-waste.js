@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { createSites, paint } from '../core/landmark-kit.js';
 import { boxMiddle } from '../buildings/districts/settle.js';
+import { slim } from '../yards/slim.js';
 
 const AT = [5131.7, -2732.6]; // the chimney, x and z in metres
 const SHAFT = paint('#c9cdcd', 'smooth'), DUCT = paint('#d8dbd9', 'smooth'), STEEL = paint('#7b8386', 'smooth'), FLUE = paint('#8d9698', 'smooth'), LAMP = paint('#d8402f', 'smooth'), GREY = paint('#a4aaab', 'smooth'), PALE = paint('#dcdfdd', 'smooth'), DARK = paint('#8b9395', 'smooth'), SLATE = paint('#5a656c', 'smooth');
@@ -56,7 +57,7 @@ export default {
       mesh.name = 'savenas-waste';
       mesh.position.set(AT[0], base, AT[1]);
       mesh.castShadow = mesh.receiveShadow = true;
-      await add(mesh);
+      await add(slim(mesh));
       stands = true;
     }, { standard: true });
   },

@@ -41,7 +41,7 @@ export function depthFirst() {
         const close = at.copy(sphere.center).applyMatrix4(mesh.matrixWorld).distanceTo(camera) - sphere.radius < NEAR;
         if (close) near++;
         if (close === (copy.parent === mesh)) continue;
-        if (close) { mesh.add(copy); copy.updateWorldMatrix(false, false); } else mesh.remove(copy);
+        if (close) { mesh.add(copy); copy.updateWorldMatrix(false, false, true); } else mesh.remove(copy);
       }
       return near;
     },

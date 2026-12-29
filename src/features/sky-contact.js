@@ -67,7 +67,7 @@ export default {
         for (const p of still) p.y = p.top ?? surface(p.x, p.z, undefined, p.foot);
       }
       const pl = ctx.player;
-      if (ctx.mode === 'ride' && pl) {
+      if (ctx.mode === 'ride' && pl && !pl.walking) {
         patches.add(pl.position.x, surface(pl.position.x, pl.position.z, pl.position.y), pl.position.z, 0.04, 0.8, pl.heading, DARK.rider);
         const { stand: down = 0, standAt = [0.27, -0.05] } = pl.model.userData, c = Math.cos(pl.heading), n = Math.sin(pl.heading); // the left foot, when it carries the bike
         const l = standAt[0] + FOOT.x, a = standAt[1] + FOOT.z;

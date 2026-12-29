@@ -10,6 +10,7 @@ import { heightField, onGrid } from '../core/height-field.js';
 import { loadPassages } from './passages.js';
 import { colourRoofs } from '../buildings/roof-colours.js';
 import { settleHeights } from '../buildings/classify.js';
+import { stepCityRows } from '../buildings/stepped-rows.js';
 import { facadeMaterial, WALL_PHOTOS } from '../buildings/wall-material.js';
 import { toGeometry, TileBuffer } from '../buildings/tile-buffer.js';
 import { extruder } from '../buildings/extrude.js';
@@ -74,12 +75,13 @@ export default {
     const { cols, rows, cell, x0, z0, h, fine } = ctx.terrain ?? {}, grid = h ? { cols, rows, cell, x0, z0, h, fine } : null;
     // Across the edge of the height grid the ground is another one later on, up to 2 m lower: the walls go down to it.
     if (grid) for (const b of buildings) if (b.r[0].some((v, i, r) => i % 2 === 0 && !onGrid(grid, v / 10, -r[i + 1] / 10))) b.deep ??= 3;
+    const drawn = grid ? stepCityRows(buildings, heightField(grid).heightAt) : buildings;
     const runs = new Map(); // building index -> the streets through it
     buildings.forEach((b, i) => { const e = passages.byBuilding.get(b); if (e?.runs.length) runs.set(i, e.runs); });
     const landmarks = [...(ctx.modelled ?? []), ...(ctx.openSites ?? [])]; // no longer in the list, but no door may open onto their walls
-    const ready = extrudeInWorker({ buildings, grid, runs, landmarks }).catch((err) => {
+    const ready = extrudeInWorker({ buildings: drawn, grid, runs, landmarks }).catch((err) => {
       console.warn(`buildings worker: ${err.message || 'did not start'}; building on the main thread`);
-      return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, buildings, runs, landmarks);
+      return extruder.build({ THREE, heightAt: grid ? heightField(grid).heightAt : () => 0 }, drawn, runs, landmarks);
     }).then(({ tiles, stacks, glazed, irons, doorsteps, canopies, entrances, edges, walls, hung, ramps, gateTops, stats }) => {
       group.clear();
       draw(group, { tiles, stacks, glazed, irons });
@@ -102,14 +104,15 @@ export default {
       ctx.buildings.edges = edges;
       ctx.buildings.walls = walls;
       ctx.buildings.hung = new Map();
-      for (let i = 0; i < hung.length; i += 4) { const b = buildings[hung[i]], own = ctx.buildings.hung.get(b); if (own) own.push(hung.subarray(i + 1, i + 4)); else ctx.buildings.hung.set(b, [hung.subarray(i + 1, i + 4)]); }
+      for (let i = 0; i < hung.length; i += 4) { const b = drawn[hung[i]].of ?? drawn[hung[i]], own = ctx.buildings.hung.get(b); if (own) own.push(hung.subarray(i + 1, i + 4)); else ctx.buildings.hung.set(b, [hung.subarray(i + 1, i + 4)]); }
       ctx.buildings.gateTops = new Map([...gateTops].map(([i, y]) => [buildings[i], y]));
       Object.assign(ctx.stats, stats);
     });
     ctx.background('buildings', ready);
     /** `group` is empty until the promise `ready` is fulfilled, which also brings `entrances` (x, z of every door), `edges` (roof edges round Haga Nygata), `walls`, see extrude.js, `hung` (house -> what its look hangs before its walls at the height of a shop's name, [x, z, metres to either side] each), and `gateTops` (house with gateways -> how high they may reach); `data` is final at once.
+     * `drawn`: `data` with the rows of garages on a slope in pieces, each with `of`, its row (stepped-rows.js).
      * `draw` puts more houses, as the extruder makes them, into a group of another feature (eastern-estates.js). */
-    ctx.buildings = { group, data: buildings, ready, draw };
+    ctx.buildings = { group, data: buildings, drawn, ready, draw };
     ctx.stats.buildings = buildings.length;
   },
 };

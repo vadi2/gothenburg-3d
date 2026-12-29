@@ -1,0 +1,11 @@
+// Bushes in two places that have no feature of their own (T59); yards.js draws them: on the dry strip by the railway in Mölndal, and in the tubs of the precinct in Norra Biskopsgården.
+import { TUB, TUBS } from '../yards/biskop-tubs.js';
+import { SCRUB_BUSHES } from '../yards/river-scrub.js';
+
+export default {
+  name: 'loose-bushes',
+  order: 44, // after the ground, before yards.js
+  init(ctx) {
+    (ctx.gardenHedges ??= []).push(...SCRUB_BUSHES, ...TUBS.map(([x, z], i) => ({ x, z, rot: 0.17, len: 1.3, kind: 'shrubs', luck: (i * 0.382) % 1, h: 0.6 + 0.3 * ((i * 0.618) % 1), wide: 1.2, top: ctx.heightAt(x, z) + TUB - 0.1 })));
+  },
+};

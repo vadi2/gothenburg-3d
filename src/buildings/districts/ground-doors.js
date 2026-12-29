@@ -35,10 +35,13 @@ export function levelBay(door, bays, rise, clear) {
   return free.length ? free.reduce((p, q) => (cost(q) < cost(p) ? q : p)) + 1 : door;
 }
 
+/** How high a door down at the ground reaches when it stands at `y`: no strip of a window is left over it. */
+export const lowDoorTop = (y, fh) => (y + TALL > 0.7 ? Math.max(y + TALL, fh - 0.2) : y + TALL);
+
 /** Such a door, at `u` metres along the wall and `y` above the ground floor: the shader's own, on a piece of wall just before the real one. */
 export function lowDoor(t, { ax, ay, ux, uy, base, fh, seed, brick, fresh }, u, y) {
   const wide = fresh ? FRESH : WIDE;
-  const top = y + TALL > 0.7 ? Math.max(y + TALL, fh - 0.2) : y + TALL, H = top - y + 0.4; // no strip of a window left over it
+  const top = lowDoorTop(y, fh), H = top - y + 0.4;
   t.setDepth(0); t.setNormal(uy, 0, ux); t.setFac(LAMELLA, seed, 1, F_RAISED | (brick ? F_BRICK : 0) | (1 << DOOR_SHIFT));
   for (const [side, h] of [[-1, 0], [1, 0], [1, top - y], [-1, top - y]]) {
     const s = u + (side * wide) / 2;

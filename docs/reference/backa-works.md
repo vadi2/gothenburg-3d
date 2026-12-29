@@ -23,7 +23,7 @@ The map of the game ended at z -2538; until December 2026 grey boxes on gravel s
 - Two dark halls of a timber merchant with many small skylights (1863,-2781; 1923,-2814), and against them two great halls: solar cells on the dark one, lorry gates along the south side of the pale one (1855,-2694).
 
 **In the game:** `pipeline/beyond_edge.py` (`backa`, `backaeast`), `pipeline/blocks/backa_works.py`, `pipeline/missing_houses.json`, `src/buildings/districts/backa-works.js`, `src/yards/far/backa-works.js` (drawn by `src/features/far-yards.js`).
-**Not in the game:** the house boats, the piling rigs and the excavation, the site cabins, the lorries.
+**Not in the game:** the house boats, the site cabins, the lorries, and how deep the excavation on the quay is: it is drawn as dug ground with heaps. The rig that drives piles, the excavator, four small machines and the heads of the piles: `src/features/backa-sites.js` (T72).
 
 # Behind them: up to z -3530
 From the same photo and base map, with the same caveat: no photo from the street, so walls, windows and gates are guesses.
