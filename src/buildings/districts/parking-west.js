@@ -18,7 +18,7 @@ export const LOOKS = {
   parkSquare: open('#b5b1a2', { tower: [...stairs(5.8, [-1757.7, 1585.6, -1751.5, 1585.6, -1751.5, 1580.4, -1757.7, 1580.4]), ...stairs(3.8, [-1757.6, 1568.6, -1743.2, 1568, -1743.4, 1561.4, -1757.6, 1562]).map((o) => ({ ...o, wall: SHADE, gable: SHADE, cap: SHADE, top: SHADE }))] }),
   // Majorna by Oscarsleden: two green stair houses on the one, a terracotta edge round the car park on the roof of the shops at Kungssten.
   parkGreenStairs: open('#a59c92', { hall: 3, bands: { col: CONCRETE, from: 0, to: 0.4 }, tower: stairs(12, [-2343.5, -1080.6, -2337.3, -1077.2, -2334.7, -1082.1, -2340.8, -1085.5], [-2354.9, -1085.9, -2348.8, -1082.8, -2342.4, -1094.0, -2348.5, -1097.4]).map((o) => ({ ...o, wall: '#9fb5a4', gable: '#9fb5a4', cap: '#aac2b0', top: '#aac2b0' })) }),
-  parkShops: open('#aba899', { gable: '#cfc3ae', walls: ['#cfc3ae'], cap: '#b8694c' }),
+  parkShops: open('#aba899', { gable: '#cfc3ae', walls: ['#cfc3ae'], cap: '#b48f7f' }),
   parkMoss: closed('#6b5f35', { gable: CONCRETE, walls: [CONCRETE], board: 0.4, planted: 1 }), // a closed garage under moss
 };
 

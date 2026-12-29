@@ -5,7 +5,7 @@ import { edges, rect } from './facade.js';
 
 const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step');
 const YELLOW = brick('#c2ad86'), YELLOW_DARK = brick('#8f7a58'), SLATE = paint('#4e5357', 'slate'), SAND = stone('#d2c7ae');
-const RENDER = paint('#dedad0', 'ochre'), EAVES_GREY = paint('#77756f', 'ochre'), COPPER = metal('#8fbfa8'), OLD_COPPER = metal('#55796c'), DARK_FELT = paint('#5a5d5f', 'roofing'), GREY_DOOR = paint('#8d8d8c', 'wood');
+const RENDER = paint('#dedad0', 'ochre'), EAVES_GREY = paint('#77756f', 'ochre'), COPPER = metal('#8fbfa8'), OLD_COPPER = metal('#48564f'), DARK_FELT = paint('#5a5d5f', 'roofing'), GREY_DOOR = paint('#8d8d8c', 'wood');
 const DOOR = paint('#46301f', 'wood'), LOUVRE = paint('#2b2d2c', 'wood');
 
 export default [

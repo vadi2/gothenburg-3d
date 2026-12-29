@@ -3,8 +3,8 @@
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
-const SHINGLE = paint('#4b3f3a', 'lap'), ETERNIT = paint('#55585a', 'slate'), VERDIGRIS = paint('#8fbfa8', 'copper'), GREEN = paint('#86ab98', 'wood');
-const PORTAL = paint('#a8605a', 'wood'), CARVED = paint('#95524d', 'wood'), IRON = paint('#2f3336', 'steel'), LANTERN = paint('#d8d2bd', 'steel');
+const SHINGLE = paint('#40393a', 'lap'), ETERNIT = paint('#55585a', 'slate'), VERDIGRIS = paint('#8fbfa8', 'copper'), GREEN = paint('#86ab98', 'wood');
+const PORTAL = paint('#a87a72', 'wood'), CARVED = paint('#94655d', 'wood'), IRON = paint('#2f3336', 'steel'), LANTERN = paint('#d8d2bd', 'steel');
 const TIMBER = paint('#3d2e27', 'wood'), SPIRE = paint('#5f5248', 'lap');
 
 export default [
@@ -24,7 +24,7 @@ function ringCross(p, f, x, y, z, hex, k = 1) {
 
 function chapel(p, f, drop) {
   const SILL = 1.35, B = 7.3, FRONT = 9.8, W = 4.15, LOW = 4.8, NAVE = 3.75, MEET = 7.1, EAVE = 7.6, RIDGE = 13.3, over = 0.4;
-  const lancet = { arch: true, frame: GREEN, fw: 0.09, bars: [1, 6], bar: IRON, thick: 0.015, lit: 1, sill: 0 }, small = { ...lancet, bars: [1, 2] };
+  const lancet = { arch: true, frame: GREEN, fw: 0.06, bars: [1, 6], bar: IRON, thick: 0.015, lit: 1, sill: 0 }, small = { ...lancet, bars: [1, 2] };
   // Walls of shingles on a foot of rough granite; the middle of the front stands out.
   const plan = [[-B, B], [-W, B], [-W, FRONT], [W, FRONT], [W, B], [B, B], [B, -B], [-B, -B]];
   f.band(plan, -drop, SILL - 0.25, 0.12, C.rubble); f.walls(plan, SILL - 0.25, LOW, SHINGLE); f.band(plan, LOW - 0.95, LOW - 0.8, 0.06, SHINGLE); f.band(plan, LOW - 0.15, LOW, 0.3, IRON);
@@ -50,6 +50,7 @@ function chapel(p, f, drop) {
   // Nave: steep, with a gable of shingles at both ends and five lancets in the northern one.
   const nave = rect(-NAVE, NAVE, -B, B);
   f.walls(nave, LOW - 0.2, EAVE, SHINGLE); f.hip(-NAVE, NAVE, -B, B, EAVE, RIDGE, ETERNIT, { over: 0.5, end: 0, wall: SHINGLE });
+  for (const s of [-1, 1]) f.quad(IRON, [s * (NAVE + 0.55), EAVE - 0.01, B + 0.5], [s * (NAVE + 0.55), EAVE - 0.01, -B - 0.5], [s * NAVE, EAVE - 0.01, -B - 0.5], [s * NAVE, EAVE - 0.01, B + 0.5], [0, -1, 0]);
   verge(p, f, 0, B + 0.5, 0, 1, NAVE + 0.5, EAVE, RIDGE); verge(p, f, 0, -B - 0.5, 0, -1, NAVE + 0.5, EAVE, RIDGE);
   f.block(0, B, 0, 1, NAVE * 2, MEET + 0.05, MEET + 0.2, 0.1, SHINGLE);
   for (const [x, h] of [[-1.6, 1.9], [-0.85, 3], [0, 4], [0.85, 3], [1.6, 1.9]]) f.window(x, B, 0, 1, MEET + 0.35, x ? 0.52 : 0.6, h, lancet);
@@ -74,7 +75,7 @@ function chapel(p, f, drop) {
   for (const s of [-1, 1]) {
     f.quad(ETERNIT, [0, PT, P + 0.35], [0, PT, NAVE], [s * (HW + 0.35), PE - 0.48, NAVE], [s * (HW + 0.35), PE - 0.48, P + 0.35], up);
     f.block(s * 1.75, P, 0, 1, 0.5, SILL, PE - 0.32, 0.14, PORTAL);
-    f.window(s * 0.72, P, 0, 1, SILL, 1.2, 3.1, { arch: true, glass: paint('#b06a63', 'wood'), frame: CARVED, fw: 0.1, out: 0.06, bars: [0, 0], bar: CARVED, hood: 0 });
+    f.window(s * 0.72, P, 0, 1, SILL, 1.2, 3.1, { arch: true, glass: paint('#ad8078', 'wood'), frame: CARVED, fw: 0.1, out: 0.06, bars: [0, 0], bar: CARVED, hood: 0 });
     f.block(s * 0.72, P, 0, 1, 1.16, SILL + 0.02, SILL + 0.85, 0.05, IRON); f.block(s * 0.72, P, 0, 1, 1.1, SILL + 2.1, SILL + 2.18, 0.07, IRON);
     p.disc(0.26, CARVED, s * 0.72, SILL + 2.6, P, 0, 1, 0.05);
   }
