@@ -68,6 +68,11 @@ PATHS = {
     (-15439, -30508, -15670, -31037): None,  # across the pads and walls of the yard
     (-1320, -3071, -218, -3072): [(-132, 307.1), (-117.7, 314.7), (-102.7, 314), (-97.9, 316.3), (-93.2, 318.1), (-86.9, 318.4), (-78.5, 316.7), (-72.6, 312.6), (-57.4, 305.8), (-52.5, 297.6), (-37.3, 302.6), (-33.9, 303.7)],  # by the cathedral: up to the paving
     (-18557, -27418, -18364, -27482): None,  # in the orchard, see ROUNDS
+    (-18360, -28511, -17993, -29260): None,  # three across the gravel of FIELD, where nothing marks a way
+    (-18360, -28511, -18332, -29869): None,
+    (-17993, -29260, -17734, -29794): None,
+    (-18929, -28699, -18946, -28699): None,  # a ring in the round place, and the piece that closes it
+    (-18946, -28699, -18929, -28699): None,
     (-15598, -30601, -15470, -30750): [(-1559.8, 3060.1), (-1554.8, 3052.3)],
 }
 CUT, LANES_END = (-15783, -30979, -16946, -32186), (-1560.4, 3137)
@@ -75,7 +80,7 @@ PLOTS = (-1158, 3468)  # the kitchen gardens in Änggården: the shade of the wo
 PAVED = [[(-1571.9, 3046.1), (-1577, 3052.5)], [(-1624.3, 3176.9), (-1624.2, 3189.3)]]  # both ends of the walk, across the pavement and the lane: asphalt
 BIRCHES = [(-1655, 3090), (-1640, 3070), (-1613, 3066), (-1600, 3086), (-1613, 3114), (-1636, 3118)]  # weeping birches round the basin, older than the park
 MORE = [(-1649.8, 3090.2)]
-FELLED = [(-1579.2, 3100.4), (-1589.6, 3120.4), (-1620, 2363.6), (-1640, 2204.8)]  # on the lane and beside it, and in the pens: nothing stands there
+FELLED = [(-1579.2, 3100.4), (-1589.6, 3120.4), (-1620, 2363.6), (-1640, 2204.8), (-651.6, 2740.4), (-650, 2745.2)]  # on the lane and beside it, in the pens, and on the lawn by Botaniska's glasshouses: nothing stands there
 
 # Woods up to the street and the plots, where the map's wood ends too early. The second one's western side is the edge of the map.
 WOODS = {
@@ -106,9 +111,20 @@ YARDS = [
     ("gravel", [(-1549.5, 2162.5), (-1543, 2164), (-1531, 2166), (-1526, 2168.5), (-1521.6, 2173), (-1519.6, 2184), (-1534, 2185.6), (-1543.5, 2185.8), (-1545.6, 2177), (-1548, 2169)]),
 ]
 ROUNDS = [((-1855.8, 2741.8), 4.2), ((-1883.2, 2756.8), 3.1)]
+# The big gravel field in the south-west of Slottsskogen and the two round places beside it. Every lawn round them is in the map, but not they themselves: they are what these outlines, drawn through the lawns, leave.
+FIELD = [
+    [(-1866, 2844.5), (-1859, 2839.6), (-1852, 2836.4), (-1844, 2833.2), (-1838, 2843), (-1836, 2850.2), (-1833, 2851.4), (-1825, 2850), (-1800, 2912), (-1799, 2924.4), (-1797.6, 2929.4), (-1785, 2935),
+     (-1755, 3015), (-1749.4, 3024.4), (-1748, 3028), (-1745, 3034), (-1750, 3040), (-1757, 3042), (-1761, 3042.6), (-1765, 3050), (-1795, 3053), (-1798, 3048), (-1801, 3046), (-1803.4, 3043), (-1808, 3042),
+     (-1812.5, 3033), (-1812, 3030.6), (-1816, 3027), (-1825, 3024), (-1835, 3000), (-1836.6, 2992.6), (-1838.4, 2988.4), (-1845, 2985), (-1862, 2950), (-1872, 2925), (-1873, 2908.6), (-1873.6, 2905), (-1876, 2900),
+     (-1880, 2880), (-1878, 2860), (-1870, 2848)],
+    [(-1898, 2843), (-1889, 2841), (-1886, 2843.4), (-1884, 2849), (-1880.4, 2855), (-1880, 2864), (-1883, 2872), (-1889, 2877), (-1896.4, 2877.6), (-1899.4, 2878.4), (-1906, 2876), (-1912, 2868), (-1912.4, 2856), (-1908, 2850), (-1903, 2845)],
+    [(-1857, 2834), (-1846, 2834), (-1845.6, 2824), (-1850, 2823.4), (-1857, 2825)],
+]
+STARTS = {(-18932, -28533): (-18872, -28436), (-19003, -28665): (-18980, -28765)}  # two paths ran on into the western round place: their first point in the map, and now
+DOGS = [(-1756, 2027), (-1746, 2027), (-1756, 2050)]  # in both halves of the dog park by Slottsskogsvallen's pitches: gravel, not lawn
 KINDS = {  # trees that are something else than the photo made of them: a Lombardy poplar some 20 m high, by its shadow, and in Azaleadalen low evergreen bushes, by the heights of canopy.py
     "poplar": [(-1901.2, 2289.2)],
-    "scrub": [(-1786.4, 2342.4), (-1781.6, 2331.6), (-1781.2, 2338.8), (-1778.8, 2339.2), (-1772.8, 2341.6)],
+    "scrub": [(-1896.4, 2860.8), (-1786.4, 2342.4), (-1781.6, 2331.6), (-1781.2, 2338.8), (-1778.8, 2339.2), (-1772.8, 2341.6)],
 }
 CRUSHED = [("bare", [(1628, -2341), (1650, -2331), (1723, -2305), (1722, -2300), (1776, -2280), (1778, -2275), (1768, -2252), (1675, -2252), (1684, -2280), (1621, -2303), (1616, -2312)])]  # cleared land south of the bridges at Marieholm
 RINGS = (-1450, -1895, -1400, -1838)
@@ -138,10 +154,14 @@ def main(raw="data-raw", data="public/data"):
     ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
     in_rings = lambda p: RINGS[0] < p[0] / 10 < RINGS[2] and RINGS[1] < -p[1] / 10 < RINGS[3]
     ours += [{"r": [flat(shapely.Point(at).buffer(r, 6).exterior.coords[:-1])], "c": "gravel", "yard": 9, "new": 1} for at, r in ROUNDS]
+    lawns = shapely.union_all([outline(o["r"]) for o in layer["landuse"] if o["c"] == "grass"])
+    ours += [{"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)], "c": "gravel", "new": 1} for p in FIELD for g in shapely.get_parts(ring(p).difference(lawns)) if g.area > 20]
+    ours += [{"r": o["r"], "c": "gravel", "new": 1} for o in layer["landuse"] if o["c"] == "dog_park" and outline(o["r"]).intersects(ring(DOGS))]
     rings = [f["p"] for f in load("park-fences")["fences"] if f["p"][:2] == f["p"][-2:] and in_rings(f["p"])]
     ours += [{"r": [p[:-2]], "c": "flowerbed", "new": 1} for p in rings]
     earlier = lambda o: o.get("new") and o["c"] == "flowerbed" and in_rings(o["r"][0])  # as the survey had them before
-    mine = [o["r"] for o in ours]  # by their outlines, as gravel_tone.py may have marked them since
+    mine = [o["r"] for o in ours]  # by their outlines, as gravel_tone.py may have marked them since: such a mark stays
+    ours = [next((o | {"yard": old["yard"]} for old in layer["landuse"] if old["r"] == o["r"] and old["c"] == o["c"] == "gravel" and "yard" in old), o) for o in ours]
     items = [o for o in layer["landuse"] if not (o.get("new") and o["r"] in mine) and not earlier(o)]
     old = 1 + items.index(first("park", -1560, 3080))  # not at the end, where every pull request meets
     layer["landuse"] = items[:old] + ours + items[old:]
@@ -160,6 +180,9 @@ def main(raw="data-raw", data="public/data"):
         if key[:2] == GRAVELLED[0] and s["c"] == "service":
             at = next(i for i in range(0, len(s["p"]), 2) if tuple(s["p"][i:i + 2]) == GRAVELLED[1])
             segments.append({"t": s["t"], "c": "track", "p": s["p"][:at + 2], "new": 1})
+            s = s | {"p": s["p"][at:]}
+        if key[:2] in STARTS:
+            at = next(i for i in range(0, len(s["p"]), 2) if tuple(s["p"][i:i + 2]) == STARTS[key[:2]])
             s = s | {"p": s["p"][at:]}
         segments.append(s | {"p": flat(PATHS[key])} if key in PATHS else s)
     ends = [{"t": "road", "c": "footway", "p": flat(p), "s": 1, "new": 1} for p in PAVED]
