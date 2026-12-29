@@ -1,17 +1,15 @@
-// Two tall churches south of the moat: Hagakyrkan and Vasakyrkan. The third, Oscar Fredriks kyrka, is in oscar-fredrik.js.
-// Plans follow the map outlines. The tower height of Hagakyrkan (49 m) is the one collected
+// Hagakyrkan, one of the three tall churches south of the moat; the others are in vasakyrkan.js and oscar-fredrik.js.
+// The plan follows the map's outline. The tower height of Hagakyrkan (49 m) is the one collected
 // from the parish's page for buildings.js. Other heights, windows, buttresses and
 // roof details are interpretations.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
-const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step');
-const VERDIGRIS = metal('#86b3a0'), SLATE = paint('#50555a', 'slate'), DOOR = paint('#46301f', 'wood'), LOUVRE = paint('#2b2d2c', 'wood');
-const SAND = stone('#cfc3a8'), PALE = brick('#b9ab8b'), GRANITE = paint('#aaa598', 'granite'), GRANITE_DARK = paint('#8a867b', 'granite');
+const SLATE = paint('#50555a', 'slate'), DOOR = paint('#46301f', 'wood'), LOUVRE = paint('#2b2d2c', 'wood');
+const SAND = paint('#cfc3a8', 'step'), PALE = paint('#b9ab8b', 'brick');
 
 export default [
   { name: 'Hagakyrkan', at: [-275, 908], origin: [-275, 907.7], heading: -4, door: [-25, 1.4], hall: true, build: haga },
-  { name: 'Vasakyrkan', at: [390, 1140], origin: [396, 1139], heading: 7, door: [2, -10.5], hall: true, build: vasa },
 ];
 
 const sq = (cx, cz, h) => rect(cx - h, cx + h, cz - h, cz + h);
@@ -70,50 +68,4 @@ function haga(p, f, drop) {
   p.cyl(0.08, 3.1, 20.2, 8, SLATE, cx, TOP + 10.1, cz); cross(p, cx, TOP + 20.2, cz, 0.9);
   f.window(cx - h, cz, -1, 0, 0.9, 1.9, 3.7, { point: true, glass: DOOR, frame: SAND, fw: 0.35, bars: [1, 0], out: 0.2 });
   p.steps(cx - h - 0.05, cz, -1, 0, 3, 0.9, 0.8);
-}
-
-/** Vasakyrkan, 1909: rough grey granite in a heavy Romanesque manner, round apses at both ends, a copper-hooded tower. */
-function vasa(p, f, drop) {
-  const EAVE = 9.4, w = { arch: true, frame: GRANITE_DARK, fw: 0.3, bar: C.trim, lit: 1 };
-  const body = rect(-23.4, 20.9, -9, 17.1), [north, east, south, west] = edges(body), mid = 4.05;
-  f.band(body, -drop, 1, 0.3, GRANITE_DARK); f.walls(body, 1, EAVE, GRANITE); f.band(body, EAVE - 0.4, EAVE, 0.3, GRANITE_DARK);
-  f.hip(-23.4, 20.9, -9, 17.1, EAVE, 21.5, VERDIGRIS, { over: 0.4, end: 0, wall: GRANITE });
-  for (const e of [east, west]) { const x = e.a[0]; for (const o of [-1.5, 0, 1.5]) f.window(x, mid + o, ...e.n, 13.2 + (o ? 0 : 0.6), 0.9, 3.2, { ...w, bars: [0, 2] }); }
-  for (const e of [north, south]) {
-    const x0 = e === north ? -10 : -20.5, n = e === north ? 5 : 9, x1 = e === north ? 12.4 : 20;
-    const run = { a: [x0, e.a[1]], b: [x1, e.a[1]], n: e.n, len: x1 - x0 };
-    f.row(run, n, 3.4, 1.7, 4.4, { ...w, bars: [1, 3], skip: (i) => i === (n - 1) / 2 });
-    for (let i = 0; i <= n; i++) f.pilaster(run, (run.len * i) / n, -drop, 7.4, 0.9, 0.5, GRANITE, false);
-  }
-  // Cross gables with the side portals.
-  for (const [z, s, cx, half] of [[-9, -1, 1.2, 5.2], [17.1, 1, -0.25, 5.4]]) {
-    const r = s < 0 ? rect(cx - half, cx + half, z - 0.9, z + 7) : rect(cx - half, cx + half, z - 7, z + 0.9), zf = z + s * 0.9;
-    f.walls(r, -drop, 11.5, GRANITE); f.hip(r[0][0], r[1][0], r[0][1] - (s > 0 ? 6 : 0), r[2][1] + (s < 0 ? 6 : 0), 11.5, 18.2, VERDIGRIS, { over: 0.35, end: 0, wall: GRANITE });
-    f.window(cx, zf, 0, s, 1, 2.4, 4, { arch: true, glass: DOOR, frame: GRANITE_DARK, fw: 0.6, out: 0.3, bars: [1, 0] });
-    for (const o of [-1.9, 0, 1.9]) f.window(cx + o, zf, 0, s, 6.8 + (o ? 0 : 0.5), 1.2, 3.6, { ...w, bars: [1, 2] });
-    f.window(cx, zf, 0, s, 13, 1.6, 1.6, { ...w, bars: [1, 1] });
-    p.steps(cx, zf + s * 0.05, 0, s, 4.6, 1, 0.9);
-  }
-  for (const [x, s] of [[20.9, 1], [-23.4, -1]]) {
-    const ring = f.apse(x, 2.2, s, 0, 5, -drop, 7.6, 11.6, GRANITE, VERDIGRIS, 9);
-    f.band(ring, -drop, 1, 0.3, GRANITE_DARK);
-    edges(ring).slice(0, 9).forEach((e, i) => i % 2 === 0 && f.row(e, 1, 3, 1, 3, { ...w, bars: [1, 2] }));
-  }
-  const vestry = rect(13.2, 20.9, -12.9, -8); f.walls(vestry, -drop, 5.6, GRANITE); f.hip(13.2, 20.9, -12.9, -8, 5.6, 8.4, VERDIGRIS, { over: 0.3 });
-  f.row(edges(vestry)[0], 3, 1.8, 1, 2, { ...w, bars: [1, 1], lit: 0.4 });
-  // The tower at the north-west corner with its round stair turret.
-  const cx = -22.6, cz = -10.2, h = 4.7, TOP = 33, ring = (k) => sq(cx, cz, k);
-  f.band(ring(h), -drop, 1.2, 0.35, GRANITE_DARK); p.walls(ring(h), 1.2, 22, GRANITE, ring(h - 0.25)); f.walls(ring(h - 0.25), 22, TOP, GRANITE);
-  f.band(ring(h - 0.25), 22, 22.5, 0.2, GRANITE_DARK); f.band(ring(h - 0.25), TOP - 0.5, TOP, 0.4, GRANITE_DARK);
-  for (const e of edges(ring(h - 0.25))) {
-    f.row(e, 3, 24.2, 1.5, 5.6, { arch: true, glass: LOUVRE, frame: GRANITE_DARK, fw: 0.2, bars: [0, 7], margin: 0.9 });
-    f.row(e, 1, 13, 0.8, 2.4, { ...w, bars: [0, 1], out: 0.35 }); f.row(e, 1, 6.5, 0.8, 2.2, { ...w, bars: [0, 1], out: 0.35 });
-    f.clock((e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2, ...e.n, 31.1, 0.95);
-  }
-  p.walls(ring(h + 0.3), TOP, TOP + 3.4, VERDIGRIS, ring(3.6)); p.walls(ring(3.6), TOP + 3.4, TOP + 6, VERDIGRIS, ring(1.9));
-  f.walls(ring(1.6), TOP + 5.6, TOP + 9.4, VERDIGRIS);
-  for (const e of edges(ring(1.6))) f.row(e, 2, TOP + 6.5, 0.8, 2.2, { arch: true, glass: C.dark, frame: VERDIGRIS, fw: 0.08, bars: [0, 0] });
-  p.walls(ring(2), TOP + 9.4, TOP + 11.4, VERDIGRIS, ring(1)); p.roof(ring(1), TOP + 11.4, TOP + 16, VERDIGRIS, 0.05); cross(p, cx, TOP + 16, cz);
-  p.cyl(2.5, 2.6, 15 + drop, 14, GRANITE, -17.7, (15 - drop) / 2, -16.6); p.cyl(0.1, 2.9, 4.2, 14, VERDIGRIS, -17.7, 17.1, -16.6);
-  for (const y of [4, 8, 12]) f.window(-17.7, -19.12, 0, -1, y, 0.5, 1.3, { ...w, bars: [0, 0], fw: 0.15, out: 0.15 });
 }

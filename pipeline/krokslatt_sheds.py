@@ -8,11 +8,14 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... skalltorp-sheds.json, skalltorp-north-sheds.json, skalltorp-top-sheds.json   (garages and wings of the villas there, after `beyond_edge.py roofs` for skalltorp; same page)
        ... krokslatt-survey.json   (small houses in southern Krokslätt that the base map has, docs/reference/krokslatt-survey.md)
        ... krokslatt-north-canopies.json   (open roofs on posts there, same page)
+       ... krokslatt-north-plant.json   (the plant house by Rusthållarebacken, on its real walls, same page)
        ... krokslatt-north-porch-roofs.json   (tall roofs over the doors of Olofshöjd, same page)
        python3 -I pipeline/krokslatt_sheds.py public/data south-edge.json   (beyond the map's edge in Mölndal, docs/reference/south-edge.md)
        ... karralund-sheds.json   (docs/reference/karralund.md)
+       ... hogsbo-canopies.json   (open roofs in the yards of two schools in Högsbotorp and on Högsbohöjd, off the aerial photo of 2025)
        ... grimmered-west-sheds.json   (Grimmered south of z 3650 and west of it, docs/reference/grimmered.md)
        ... grimmered-estates.json, grimmered-north-west.json, grimmered-works.json, grimmered-villas.json, grimmered-black-rows.json, grimmered-south-works.json   (west and south of that, same page)
+       ... grimmered-on-the-survey.json   (southern Grimmered, after all of these: houses that stood beside their place, and sheds with no roof there; same page)
        ... hagen-west.json   (Hagen west of that, after grimmered-villas.json, whose five rows of terraces it replaces; docs/reference/hagen.md)
        ... hagen-church.json   (Hagen's hill, church and school, docs/reference/hagen.md)
        ... nya-varvet.json   (the old naval station and the villas round it, docs/reference/nya-varvet.md)
@@ -35,6 +38,7 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... molndal-edge-sheds.json   (between Krokslätt and the motorway's far side, docs/reference/molndal-edge.md)
        ... molndal-edge-south.json   (east of the river at the southern end of the same ground, same page)
        ... lackareback.json   (beyond the map's corner in Mölndal, docs/reference/lackareback.md)
+       ... kikas-hill.json   (the new homes on the hill there, after lackareback.json, same page)
        ... biskopsgarden-west.json   (Biskopsgården west of x -4500, docs/reference/biskopsgarden.md)
        ... rya.json, rya-works.json, rya-sewage.json, rya-tanks.json   (Rya beyond the western edge, docs/reference/rya.md)
        ... lackareback-rest.json   (the court, the waterworks and the newest terraces there, same page)
@@ -47,6 +51,9 @@ Usage: python3 -I pipeline/krokslatt_sheds.py [DATA_DIR [LIST]]   (default: publ
        ... enerbacken.json   (the bent slabs south of Bosgården, docs/reference/enerbacken.md)
        ... kristinedal.json   (beyond the map's corner in Mölndal, docs/reference/kristinedal.md)
        ... svarte-mosse-sheds.json   (the sheds by the wooden rows of Solvädersbyn, and houses there that stood beside their place; after beyond_edge.py ... farwest, docs/reference/svarte-mosse.md)
+       ... landala-places.json   (villas and long blocks of Landala that stood beside their place, docs/reference/landala.md)
+
+       ... old-river-garages.json   (the garages by the old river, docs/reference/torpa.md)
 
 A list has one house a line: r: outline in dm, x east and y north; h: height in dm; c: class; k: roof colour, if it could be read; e: 1 if the height is measured;
 g: 1 if it is a guess; rs: form of the roof, if it is not flat; mh: height in dm of the free way under a house that bridges a street; holes: outlines of its yards, the other way round. Or gone: the first corner of an outline of the map with no house there now.

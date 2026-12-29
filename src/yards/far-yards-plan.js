@@ -334,10 +334,11 @@ export const ROWS = [
 
 /**
  * The parking deck of the hospital. `ring`: its corners as in far-houses.json, `high`: its edge above the lowest of them, `rows` as above, on it.
- * The base map has the western half at 52.7 m above the sea, the eastern one at 54, the stair houses at 55.6 and the ground west of it at 47.4; in the game it is level, and the ground 2 to 4 m higher.
+ * The base map has the western half at 52.7 m above the sea, the eastern one at 54, the stair houses at 55.6 and the ground west of it at 47.4; in the game the ground is 2 to 4 m higher.
+ * `split`: rows east of this x stand so much higher, on what `deck` in eastern-estates.js puts on its roof.
  */
 export const DECK = {
-  ring: [[5205.1, -1449.6], [5174, -1450.2], [5172.8, -1348], [5203.8, -1347.5]], high: 7,
+  ring: [[5205.1, -1449.6], [5174, -1450.2], [5172.8, -1348], [5203.8, -1347.5]], high: 7, split: [5188.85, 1.3],
   rows: [
     [5177, -1443.5, 5176.2, -1361, 34, 0, 95], [5186.3, -1441.7, 5186.3, -1434.2, 4, 0, 85], [5186.1, -1418.5, 5186, -1356, 26, 0, 97],
     [5192, -1442.3, 5192, -1432.3, 5, 0, 100], [5191.7, -1417, 5191.4, -1364.5, 22, 0, 86],

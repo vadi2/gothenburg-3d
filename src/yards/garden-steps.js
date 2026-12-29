@@ -64,7 +64,7 @@ export function* placeSteps(ctx, districts, { doors, occupy, onTrack, post, edge
         // Along x it climbs, z is across, as the matrix of an instance: three columns and the place.
         high = Math.max(high, top - low);
         for (let y = top; y === top || y > low; y -= DOWN - 0.02) { // one on another until they reach the ground
-          pieces.push({ x: sx, z: sz, d: 0, tint, place: Float32Array.of((dx * deep) / DEEP, 0, (dz * deep) / DEEP, 0, 0, 1, 0, 0, -dz * width, 0, dx * width, 0, sx, y, sz, 1) });
+          pieces.push({ x: sx, z: sz, d: 0, tint, place: [(dx * deep) / DEEP, 0, (dz * deep) / DEEP, 0, 0, 1, 0, 0, -dz * width, 0, dx * width, 0, sx, y, sz, 1] });
         }
       }
       rows.push({ x, z, rot: Math.atan2(dx, dz), len: L, wide: width, kind: 'step', high, pieces });

@@ -1,4 +1,4 @@
-// Shapes for the edges of plots: a picket fence, an iron railing, and low walls of split granite and of smooth blocks. Each piece is one metre long along z, so that
+// Shapes for the edges of plots: fences of pickets, planks and steel mesh, an iron railing, and walls of split granite, of smooth blocks and of concrete. Each piece is one metre long along z, so that
 // the feature can stretch it a little; colours are multiplied with that of the instance.
 import { model, box } from '../features/street-models.js';
 import { pieces, without, CLEAN, PLAIN } from './plot-look.js';
@@ -97,6 +97,17 @@ export function terraceWall(THREE, far = false) {
 export function plainWall(THREE) {
   const parts = [[without(box(THREE, 0.24, 1.2, 1, 0, 0.34, 0), ['y']), '#ffffff'], [box(THREE, 0.32, 0.06, 1, 0, 0.97, 0), '#dcdcdc']];
   return pieces(THREE, model(THREE, parts), parts, () => PLAIN);
+}
+
+/** A close fence of upright boards, every other one a little further out, under a level cap, one metre high as plainWall(). far: one board for all. */
+export function plankFence(THREE, far = false) {
+  const parts = [[without(box(THREE, 0.11, 0.035, 1, 0, 0.98, 0), far ? ['z'] : []), '#e6e6e2']];
+  if (far) parts.push([without(box(THREE, 0.05, 1.08, 1, 0, 0.42, 0), ['y', 'z']), '#efefeb']);
+  for (let i = far ? 10 : 0; i < 10; i++) {
+    const [wide, out, tone] = i % 2 ? [0.125, 0.013, i % 4 === 1 ? '#ffffff' : '#f3f3ef'] : [0.095, -0.013, '#dcdcd8'];
+    parts.push([without(box(THREE, 0.024, 1.08, wide, out, 0.42, -0.45 + i / 10), ['y']), tone]);
+  }
+  return pieces(THREE, model(THREE, parts), parts, (i) => -1 - i);
 }
 
 /** A fence of steel mesh, for what lies along a track, a school or a sports ground: posts, three rails and thin wires, a third higher than the pickets.

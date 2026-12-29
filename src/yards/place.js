@@ -25,10 +25,14 @@ import { placePlanters } from './planters.js';
 import { placePark } from './park.js';
 import { doorSpot, placeShopPaths, slabDepth } from './shop-paths.js';
 import { placeThickets } from './thicket.js';
-import { placeGardenBushes } from './garden-bushes.js';
+import { placeGardenBushes, STEMS } from './garden-bushes.js';
+import { far as farLists } from './far.js';
+import { PLOT_ROWS, plotRing } from './kortedala-allotments.js';
+import { PLOT_ROWS as JARNBROTT_ROWS } from './jarnbrott-allotments.js';
 import { placeCourtPlants } from './court-plants.js';
 import { placeCourtRows } from './court-rows.js';
 import { placeAllotments } from './allotments.js';
+import { PLACED } from './placed-rocks.js';
 import { placeRocks } from './rocks.js';
 import { GARDEN_ROWS } from './karralund-gardens.js';
 import { FLATS_ROWS } from './motorway-flats-gardens.js';
@@ -57,6 +61,7 @@ const STREET = 18;        // m to look for a wide street
 const PLOT = 15;          // m; at most one bed on the lawn in each square of this size
 const BEHIND = 0.85, BESIDE = 1.1, EDGE = 3; // m from parking bays to the middle of the hedge; how much further out the edge of the asphalt may lie
 const HOGSBO_SOUTH = [-4000, 4200, -1480, 4860], WAY_IN = 5; // [x0, z0, x1, z1]: here also the hedges along paths and parking bays leave a gap before a door, up to so many metres from it
+const TRAMPOLINE = 1.8;   // m, half as wide as one: gardens.js
 const LONGEST = 12;       // m, of one row: the ground bends
 const MARKET = [-2395, 3945, -2275, 4065]; // Axel Dahlströms torg: a square with shops, no beds of a yard. [x0, z0, x1, z1]
 
@@ -65,9 +70,10 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
 /**
  * Generator: pauses often. Returns rows { x, z, rot, len, kind: 'hedge' | 'shrubs' | 'fence' | 'wall' | 'blocks' | 'railing' | 'steel', luck, h, tall?, up? } with their middle in x, z and
  * their length along (sin rot, cos rot), and how many there are of each sort.
+ * Visitors get what it returns from a file (../core/baked.js): plain data only, and what it does to ctx on the way does not happen for them. features/yards.js makes the rocks solid.
  */
 export function* placeRows(ctx) {
-  const data = yield* layersOf(ctx, ['landuse', 'roads'], { bedrock: { bedrock: [] }, soil: { brush: [] }, 'plot-edges': {}, 'garden-steps': {}, 'garden-paving': { areas: [], paved: [] }, 'garden-bushes': { bushes: [] }, 'beyond-rails': { tracks: [] } });
+  const data = yield* layersOf(ctx, ['landuse', 'roads'], { bedrock: { bedrock: [] }, soil: { brush: [] }, 'plot-edges': {}, 'garden-steps': {}, 'garden-paving': { areas: [], paved: [] }, 'garden-bushes': { bushes: [] }, 'beyond-rails': { tracks: [] }, 'far-houses': { buildings: [] } });
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
   const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bay: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, court: 0, koloni: 0, seat: 0, bush: 0, survey: 0 };
@@ -228,16 +234,21 @@ export function* placeRows(ctx) {
   });
   yield* openGates(plots.villas, rows, taken, doors, spot, ctx.blockedAt);
   const trunk = (x, z, r) => trees.near(x, z, r).some((t) => Math.hypot(t.x - x, t.z - z) < r);
-  const graves = new Grid(40); // a garden ends at the wall of a cemetery
+  const graves = new Grid(40); // a garden ends at the wall of a cemetery, and at the allotments that gardens.js digs later
   for (const l of data.landuse.landuse) if (l.c === 'cemetery' || l.c === 'grave_yard') { const r = flatToXZArray(l.r[0]), b = ringBounds(r); graves.insert(r, b.minx, b.minz, b.maxx, b.maxz); }
+  for (const row of [...PLOT_ROWS, ...JARNBROTT_ROWS, ...farLists('PLOTS')]) { const r = Float64Array.from(plotRing(row).flat()), b = ringBounds(r); graves.insert(r, b.minx, b.minz, b.maxx, b.maxz); }
   const garden = (x, z) => lawn(x, z) && !graves.at(x, z).some((r) => pointInRing(x, z, r));
   const gardens = yield* placeGardens(ctx, plots, { along, add, crowded, hedged, free, rows, lawn: garden, trunk, occupy });
   gardens.path.push(...shopSlabs);
   yield* placeRowGardens(ctx, { crowded, free }, gardens);
   for (const [x, z, rot] of [...ROW_TABLES, ...YARD_TABLES]) if (!ctx.blockedAt(x, z) && !hedged(x, z, 1.4, true)) gardens.table.push({ x, z, rot, luck: hash(x, z, 6) });
-  yield* placeGardenBushes(ctx, data['garden-bushes'].bushes, { free, lawn, crowded, trunk, doors, add });
+  yield* placeGardenBushes(ctx, [...data['garden-bushes'].bushes, ...farLists('BUSHES').map(([x, z, wide]) => [x * 10, -z * 10, wide * 10])], { free, lawn, crowded, trunk, doors, add });
+  // Small bushes fit between the spots that a trampoline takes: there it goes, being invented.
+  const grown = new Grid(8);
+  for (const r of rows) if (r.kind === 'bush') grown.insert(r, r.x, r.z, r.x, r.z);
+  gardens.trampoline = gardens.trampoline.filter(({ x, z }) => !grown.near(x, z, TRAMPOLINE + 1.5).some((b) => Math.hypot(b.x - x, b.z - z) < TRAMPOLINE + b.wide * STEMS));
 
-  count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments }, gardens, {
+  count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments, farHouses: data['far-houses'].buildings.filter((b) => b.c === 'allotment_house') }, gardens, {
     free, crowded, hedged, add, skip: others, lawn, occupy,
   });
 
@@ -257,7 +268,7 @@ export function* placeRows(ctx) {
     const taste = hash(x0, z0, 1);
     // Högsbo, Chalmers and Guldheden: beds along the walls also where the ground is paved, as in photos; at Pennygången tall and dense.
     const estate = others(x0, z0), tall = !!b.look?.startsWith('pennygangen');
-    if (taste < 0.12 && !tall) continue;
+    if ((taste < 0.12 && !tall) || b.unplanted) continue; // `unplanted`: shops on a square, with nothing before their windows
     for (let i = 0; i < ring.length; i += 2) {
       const k = (i + 2) % ring.length, ax = ring[i], az = -ring[i + 1], L = Math.hypot(ring[k] - ax, -ring[k + 1] - az);
       if (L < 7) continue;
@@ -315,7 +326,8 @@ export function* placeRows(ctx) {
   }
 
   const rocks = yield* placeRocks(ctx, data.bedrock.bedrock, { free: (x, z, room) => !drives.on(x, z) && free(x, z, room), crowded, skip: others, occupy });
-  count.rock = rocks.length;
+  count.rock = rocks.length - PLACED.length; // those that bedrock.json brought
+  count.placedRock = PLACED.length;
 
   // Beds on the lawns: two or three short rows beside each other.
   const seen = new Set();
@@ -352,5 +364,6 @@ export function* placeRows(ctx) {
   const sites = data.landuse.landuse.filter((l) => l.c === 'construction' || l.c === 'brownfield' || l.yard === 24).map((l) => { const ring = flatToXZArray(l.r[0]); return { ring, b: ringBounds(ring) }; });
   const onSite = (x, z) => sites.some(({ ring, b }) => x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, ring));
   const planters = yield* placePlanters(ctx, new Set([...homes.map.values()].flat()), { free: (x, z) => free(x, z, 1.4, 0, true), paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z) && !onSite(x, z), crowded, add, skip: (x, z) => ctx.indoors?.(x, z) || x > MARKET[0] && x < MARKET[2] && z > MARKET[1] && z < MARKET[3] || Math.hypot(x - KUGGEN_MIDDLE[0], z - KUGGEN_MIDDLE[1]) < 55 }); // photos show none round Kuggen
+  for (const r of rows) r.line = undefined; // of use to surveyed-edges.js alone
   return { rows, count, gardens, planters, rocks, steps: steps.rows };
 }

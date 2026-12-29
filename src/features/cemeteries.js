@@ -1,6 +1,7 @@
 // The graves of the cemeteries. Where: src/yards/graves.js. What they look like: src/yards/grave-models.js. Placed once, a little per frame.
 // Close to the camera every kind of stone has its own shape, with writing, flowers and lanterns; further off all of them are one plain box.
 import { Grid } from '../core/spatial.js';
+import { baked } from '../core/baked.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { placeGraves, stoneParts, hedgeParts } from '../yards/graves.js';
 import { STONES, writing, frame, frameAfar, bed, flowers, lantern } from '../yards/grave-models.js';
@@ -99,10 +100,10 @@ export default {
 
     ctx.onUpdate(() => {
       if (!grid) { // after the trees, the lamps and the benches
-        if (!ctx.trees || !ctx.lampHeads || !ctx.stats.yards || ctx.wallsComing || ctx.outskirtsBuilding || (!job && !ctx.postsIndexed)) return;
-        job ??= placeGraves(ctx);
+        if (!ctx.trees || !ctx.lampHeads || !ctx.stats.yards || ctx.wallsComing || ctx.farWallsComing || ctx.outskirtsBuilding || (!job && !ctx.postsIndexed)) return;
+        job ??= baked(ctx, 'graves', () => placeGraves(ctx));
         let step;
-        if (ctx.spare(() => (step = job.next()).done)) { build(step.value); job = null; }
+        if (ctx.spare(() => (step = job.next()).done)) { build(step.value.result); job = null; }
         return;
       }
       const { x, y, z } = camera.position;

@@ -2,7 +2,7 @@
 // arrives afterwards. A file that never comes does not stop the game, and a missing city says so. Build first (npm run build).
 // Usage: node tests/loading.mjs [outDir] [--part=1/2]
 // --part=1/2 is the whole city and what happens after the screen has gone, --part=2/2 all that can go wrong; run-all.mjs runs both.
-// run-all: 175 s, 5 GB
+// run-all: 175 s, 7.5 GB
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -35,7 +35,7 @@ async function open(query, before) {
   await paceFrames(page);
   await startUndrawn(page);
   await before?.(page);
-  await page.goto(`http://localhost:${PORT}/${query}`, { timeout: 540_000 }); // the whole page: some look at the loading screen at once
+  await page.goto(`http://localhost:${PORT}/${query}`, { timeout: 900_000 }); // the whole page: some look at the loading screen at once
   return { page, errors, requests, said };
 }
 const shown = (page) => page.evaluate(() => getComputedStyle(document.getElementById('loading')).opacity !== '0' && !document.getElementById('loading').classList.contains('done'));

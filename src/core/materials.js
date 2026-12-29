@@ -42,6 +42,7 @@
 // Things made of single boards, posts and bars, lying or leaning any way: board-look.js cuts each from the photo `timber`, along its own grain.
 //
 // All pictures of a level share two texture arrays, so a material costs two samplers however many photos it uses.
+import { cardName } from './graphics-card.js';
 import { look, report } from './look.js';
 import { LEVELS, MATERIALS, MEAN, OPEN } from './material-table.js';
 
@@ -175,6 +176,7 @@ export function createMaterials(ctx) {
   // their layers stayed empty there (?look=report tells). So look at one texel of the picture itself and of its smallest copy: in the colour
   // alpha is 255 all over, in the relief the occlusion is OPEN on average.
   function lost(names, colour, relief) {
+    if (renderer.ours) return []; // the WebGPU renderer brings them there itself, and has no WebGL to look with
     const gl = renderer.getContext(), { state, properties } = renderer, buffer = gl.createFramebuffer(), texel = new Uint8Array(4);
     const small = Math.log2(level.px), read = (texture, name, mip, channel) => {
       gl.framebufferTextureLayer(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, properties.get(texture).__webglTexture, mip, layers.get(name));
@@ -226,8 +228,8 @@ export function createMaterials(ctx) {
   async function load(tools) {
     started = true;
     if (look('report')) {
-      const gl = renderer.getContext(), known = gl.getExtension('WEBGL_debug_renderer_info'), half = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.MEDIUM_FLOAT);
-      report({ browser: navigator.userAgent, card: gl.getParameter(known ? known.UNMASKED_RENDERER_WEBGL : gl.RENDERER), 'bits of a mediump float': half.precision, 'textures in one shader': renderer.capabilities.maxTextures, photos: `${layers.size} of ${level.px} px, in this order: ${[...layers.keys()].join(' ')}` });
+      const gl = renderer.getContext(), half = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.MEDIUM_FLOAT);
+      report({ browser: navigator.userAgent, card: cardName(renderer), 'bits of a mediump float': half.precision, 'textures in one shader': renderer.capabilities.maxTextures, photos: `${layers.size} of ${level.px} px, in this order: ${[...layers.keys()].join(' ')}` });
     }
     if (look('nophoto')) return;
     const colour = arrayTexture(true), relief = arrayTexture(false), waiting = new Set([...layers.keys()].filter((name) => !needed(name)));

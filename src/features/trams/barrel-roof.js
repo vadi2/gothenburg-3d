@@ -15,7 +15,7 @@ export const isBarrel = (b) => {
   return Math.max(Math.hypot(p[2] - p[0], p[3] - p[1]), Math.hypot(p[4] - p[2], p[5] - p[3])) > LONG * 10;
 };
 
-/** Draws one into `solid` (the Tris of canopies.js). free(x, z): may a post stand there? Returns what it covers: { o, under, top }, and ceiling(x, z, across):
+/** Draws one into `solid` (the Tris of canopies.js). free(x, z): may a post stand there? Returns what it covers: { o, under, top }, the posts that it stands on, and ceiling(x, z, across):
  *  the height of its sheet, across being -1 at one eaves and 1 at the other. */
 export function barrelRoof(solid, b, { heightAt, free, frame, sheet, luck }) {
   const p = flatToXZArray(b.r[0]), mid = (i, j) => [(p[2 * i] + p[2 * j]) / 2, (p[2 * i + 1] + p[2 * j + 1]) / 2];
@@ -65,14 +65,15 @@ export function barrelRoof(solid, b, { heightAt, free, frame, sheet, luck }) {
     }
   }
   for (const o of [-HALF, HALF]) bar(at(-0.04, o, -0.06), at(L + 0.04, o, -0.06), 0.035, 0.18, nx, nz, 1, true);
-  const n = Math.max(1, Math.round((L - 3) / POSTS));
+  const n = Math.max(1, Math.round((L - 3) / POSTS)), posts = [];
   for (let k = 0; k <= n; k++) {
     const s = 1.5 + ((L - 3) * k) / n, top = at(s, 0, -0.3), foot = heightAt(top[0], top[2]);
     if (!free(top[0], top[2])) continue;
+    posts.push({ x: top[0], z: top[2], y: foot, w: 0.1 });
     bar([top[0], foot - 0.2, top[2]], [top[0], top[1] + 0.12, top[2]], 0.1, 0.2, nx, nz, 0);
     for (const o of [-HALF, HALF]) bar(top, at(s, o, -0.08), 0.05, 0.14, ux, uz); // arms rise from the post to the eaves
   }
   const edge = [at(0, -HALF, 0), at(L, -HALF, 0), at(L, HALF, 0), at(0, HALF, 0)];
   const ceiling = (x, z, across) => { const o = across * HALF; return at((x - ax) * ux + (z - az) * uz, o, Math.sqrt(r * r - o * o) - r + RISE)[1]; };
-  return { ceiling, o: Float64Array.from(edge.flatMap(([x, , z]) => [x, z])), under: Math.min(edge[0][1], edge[1][1]) - 0.4, top: Math.max(edge[0][1], edge[1][1]) + RISE };
+  return { ceiling, posts, o: Float64Array.from(edge.flatMap(([x, , z]) => [x, z])), under: Math.min(edge[0][1], edge[1][1]) - 0.4, top: Math.max(edge[0][1], edge[1][1]) + RISE };
 }

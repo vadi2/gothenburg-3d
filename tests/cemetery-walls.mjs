@@ -7,8 +7,9 @@ let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
 
 const city = await cityPage({ x: 1230, z: -230, t: 14 }); // by Stampens kyrkogård
-const { stats, across, shut, missing } = await city.page.evaluate(async () => {
+const { stats, across, shut, missing, posts } = await city.page.evaluate(async () => {
   const { ctx } = window.__game, across = [];
+  for (let i = 0; i < 20_000 && ctx.farWallsComing; i++) { ctx._update(0.02); if (i % 50 === 0) await new Promise((r) => { setTimeout(r); }); } // those beyond the streets come last
   const list = ctx.posts.filter((p) => p.kind === 'barrier').flatMap((p) => p.items).filter((i) => i.kind === 'wall' || i.kind === 'fence');
   for (const { x, z, rot, len, kind } of list) {
     const n = Math.ceil(len / 0.1), ux = Math.sin(rot), uz = Math.cos(rot);
@@ -44,12 +45,15 @@ const { stats, across, shut, missing } = await city.page.evaluate(async () => {
     const x = e / 10, z = -n / 10;
     if (stuck(x, z, 'fence')?.has('barrier') && !stuck(x, z, 'fence', 'barrier')) shut.push(`${x.toFixed(0)},${z.toFixed(0)}`);
   }
-  const parks = [['the bastion at Rosenlund', -596, 551.2], ['the wood at Lunden', 1880.8, 278.9], ['Sankt Pauli kyrka', 2176.6, -777.2]]; // park_walls.py
+  const parks = [['the bastion at Rosenlund', -596, 551.2], ['the wood at Lunden', 1880.8, 278.9], ['Sankt Pauli kyrka', 2176.6, -777.2], // park_walls.py
+    ['Kviberg, along Kortedalavägen', 3398.9, -3524.3], ['the old wall of Backa', 760.5, -4113.1]]; // far_cemeteries.py
   const missing = parks.filter(([, x, z]) => !list.some((i) => i.kind === 'wall' && Math.hypot(i.x - x, i.z - z) < i.len / 2 + 1)).map(([name]) => name);
-  return { stats: ctx.stats.cemeteryWalls, across, shut, missing };
+  const posts = ctx.posts.filter((p) => p.kind === 'barrier').flatMap((p) => p.items).filter((i) => i.kind === 'post' && Math.hypot(i.x - 768.3, i.z + 4125) < 5).length;
+  return { stats: ctx.stats.cemeteryWalls, across, shut, missing, posts };
 });
 check('The walls and fences are there', stats?.wall > 8000 && stats?.fence > 28_000, JSON.stringify(stats));
 check('Parks have theirs too', !missing.length, missing.join(' | ') || 'none missing');
+check('Two posts stand at the gate of Backa', posts === 2, String(posts));
 check('None stands in a street or path', !across.length, across.slice(0, 8).join(' | ') || 'none');
 check('No fence shuts a pitch or dog park', !shut.length, shut.slice(0, 8).join(' | ') || 'none');
 const errors = await city.errors();

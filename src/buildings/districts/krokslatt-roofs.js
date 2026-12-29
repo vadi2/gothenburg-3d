@@ -278,6 +278,7 @@ const ROOFS = [
   [1195, 3006, { tops: cells([-6.5, 0.8, -4.6, -0.6], [2.7, 7.3, -4.6, -0.6], [-5.7, -3.9, 0, 3], [-1.5, 1.6, 1, 4.4]) }],
   [1327, 3247, { tops: cells([-4.6, -1.5, -2.2, 3], [-1, 1.6, 2.8, 4.6], [2, 5, -1.3, 2.6], [-1, 3.5, -4.6, -3.2]) }],
   [1405, 2614, { tops: cells([-13, -1.6, -5.3, 1.2], [0, 11, -5.3, 1.2], [-12.3, -9.8, 2.6, 5.2]) }],
+  [2030.75, 2842.45, { tops: [pane(3.4, 14, [4, 12], '#c9cfd2')] }], // the pale walkway between the halls
 ];
 
 /** For tests/solar-panels.mjs: the houses with panels on a pitched roof. */
@@ -296,7 +297,7 @@ export function settle(buildings) {
     if (roof.felt) b.rc = roof.felt;
     if (roof.doors) b.doors = roof.doors;
     if (roof.solar) b.solar = roof.solar;
-    if (roof.attic) b.attic = 1; // the windows in the gables, which else go with the dormers by lot
+    if (roof.attic) b.attic = 1; // windows in the gables, which a house with a look of its own else has only with dormers
     if (roof.flat) b.rs = 'flat';
     if (roof.hipped) b.rs = 'hipped';
     if (roof.flat || roof.bare) b.bare = 1;

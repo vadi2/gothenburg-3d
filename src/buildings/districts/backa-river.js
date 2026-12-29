@@ -8,8 +8,8 @@ import { boxMiddle, nameLooks, settleHouses } from './settle.js';
 const WHITE = '#dfe0dc', PALE = '#c3c8c8', GREY = '#a4acb0', BLUE = '#8a969d', DARK = '#66727a', BRICK = '#a5694f', CLOTH = '#e8ebe9', GREEN = '#b7cfc3', CREAM = '#cfcdbd';
 const ROW = [0.24, 0.97], STREET = [0.987, -0.16]; // ridges, x east and y north: the halls of white cloth, and the steel merchant's hall
 
-/** A tent of white cloth over round hoops, blue along the foot. */
-const barrel = (x, z) => hall(x, z, '#7fb0cc', { plain: 1, noPlant: 1, roof: 'round', pitch: 0.3, ridge: ROW, sheet: CLOTH, shut: 1 }, CLOTH);
+/** A tent of white cloth over round hoops, blue along the foot; a gate in the northern end, where the lorries stand in the aerial photo. */
+const barrel = (x, z) => hall(x, z, '#7fb0cc', { plain: 1, noPlant: 1, roof: 'round', pitch: 0.3, ridge: ROW, sheet: CLOTH, shut: ROW }, CLOTH);
 /** A wing of the workshops: orange brick under pale green sheet, its ridge along `ridge`. */
 const workshop = (x, z, ridge) => ridged(x, z, BRICK, GREEN, { brick: 1, pitch: 0.16, ridge });
 /** A row of garages, a door for every car towards `to`. */

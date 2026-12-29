@@ -8,11 +8,12 @@
 // API: ctx.heightAt(x, z)     top surface: bridge deck if there is one, else the ground
 //      ctx.heightAt(x, z, y)  the surface for something currently at height y (stays under a high deck)
 //      Footbridges over streets only count when y is given (Infinity for the top): everything else there is on the street.
-//      ctx.groundAt(x, z)     terrain only
+//      ctx.groundAt(x, z)     terrain only, and beyond the city the streets of outskirts.js with their bridges; y as above
 //      ctx.bridges.trackAt(cls, x, z)  a raised tram track or railway on land
 //      ctx.bridges.onGround(s)  the parts of an owned segment that lie on the ground, as lines: roads.js draws those
 //      ctx.bridges.lowRuns(s)   the same, and where it is so low that nothing can stand below it
 //      ctx.bridges.owns(s), .deckAt(x, z, y), .inWater(x, z), .list (named bridges, for tests)
+import { ASPHALT_TINT, asphaltAge } from '../core/asphalt-look.js';
 import { redLamps } from '../core/red-lamps.js';
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { fromPlanes } from '../core/planes.js';
@@ -107,7 +108,7 @@ export default {
       const on = deckUnder(x, z, y);
       if (on?.piece.overTram) return on.y + riseOver(on.piece.d, x, z, on.y, deckAt);
       if (on) return on.piece.d.land || on.cap ? Math.max(on.y, ground(x, z)) : on.y; // a ramp along a slope, or past the end of a bridge: the hill can be higher
-      const pool = inPool(x, z), floor = pool ? floorAt(x, z, y) : null, g = floor ?? platforms.at(x, z) ?? holeAt(x, z, y) ?? ground(x, z);
+      const pool = inPool(x, z), floor = pool ? floorAt(x, z, y) : null, g = floor ?? platforms.at(x, z) ?? holeAt(x, z, y) ?? ground(x, z, y);
       return pool && floor === null && g > y ? y : g; // beside the low boards lies water, not a bank for a wheel to climb
     };
     const elsewhere = (y) => ctx.mode === 'ride' && ctx.player && Math.abs(ctx.player.position.y - y) > HEADROOM;
@@ -487,7 +488,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
           vec4 close = textureLod(blotches, spot * 0.0081, 0.0);
           vec2 one = spot * 0.4167, two = mat2(0.8, 0.6, -0.6, 0.8) * spot * 0.25 + 0.2 * close.zw;
           float mottle = mix(1.0, 0.9 + 0.2 * texture2D(blotches, two * 0.7).y, 1.0 - smoothstep(0.03, 0.12, fwidth(one.x) + fwidth(one.y)));
-          diffuseColor.rgb *= vec3(2.35, 2.05, 1.68) * (0.45 + 1.1 * detail.r) * (0.6 + 0.42 * far + 0.38 * close.x) * mottle * (abs(vWay.z) > 1.5 ? worn(tone) : 1.0);
+          diffuseColor.rgb *= ${ASPHALT_TINT} * (0.45 + 1.1 * detail.r) * ${asphaltAge('far', 'close.x')} * mottle * (abs(vWay.z) > 1.5 ? worn(tone) : 1.0);
           diffuseColor.rgb += vec3(0.2, 0.185, 0.165) * smoothstep(0.66, 0.78, detail.r) * (0.3 + 0.7 * far); // pale stones
         }
         else if (kind == ${PATH}) diffuseColor.rgb *= (SETTS(vColor.r) ? 0.45 + 0.75 * detail.b : 0.7 + 0.6 * detail.r) * (0.8 + 0.4 * tone);
@@ -583,7 +584,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
           vec2 laid = setts && vWay.z != 0.0 ? vWay.yx : spot;
           laidX = dFdx(laid); laidY = dFdy(laid);
           if (photoOn > 0.0) {
-            if (kind == ${ROAD}) hewn = photoPick(3, laid, laidX, laidY);
+            if (kind == ${ROAD}) hewn = photoPick(4, laid, laidX, laidY);
             else hewn = photoFixed(setts ? 5 : 4, laid, laidX, laidY); // narrow: the repeat hardly shows, and it costs half
             diffuseColor.rgb *= mix(vec3(1.0), hewn.tint, photoOn);
           }

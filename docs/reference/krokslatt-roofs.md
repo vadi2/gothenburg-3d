@@ -89,3 +89,7 @@ Twenty-five more roofs were nearly black in the game, because a table called the
 colour that `pipeline/roof_colours.py` reads there. Where the two slopes differ (1296,2511; 1311,2547) the sunny one counts.
 
 The preschool at 1354,2918 has mint green walls, seen because the photo leans, and is 8 m high (survey), so two storeys. Its windows are a guess.
+
+Seen again from straight above on 28 December: the block round a court at 1510,2320 glowed orange-red with the `KEPT` above, so it goes without. On the slopes to the court a pale strip across each stair,
+on the two houses along the street rows of dark hatches. The preschool at 1354,2918 does have its western wing and the kink in its front: the photo and the base map agree.
+Garages and sheds that were nearly black in the game had a colour read off a roof in the shade.

@@ -22,8 +22,8 @@ const EXTRAS = [['shed', 0.3, 8, 5.2, 0.95, 1.25, 0.5, -Math.PI / 2], ['greenhou
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
-/** Generator: pauses often. things: the lists of gardens.js, which draws what is put there. tools: as in place.js. Returns { plots, cottages }. */
-export function* placeAllotments(ctx, { landuse, segments }, things, { free, lawn, crowded, hedged, occupy, add, skip }) {
+/** Generator: pauses often. farHouses: those of the cottages that stand beyond the old edge of the map. things: the lists of gardens.js, which draws what is put there. tools: as in place.js. Returns { plots, cottages }. */
+export function* placeAllotments(ctx, { landuse, segments, farHouses }, things, { free, lawn, crowded, hedged, occupy, add, skip }) {
   for (const k of [...CROPS, 'compost', 'barrel', 'dug']) things[k] ??= [];
   const yards = [], count = { plots: 0, cottages: 0 };
   for (const l of landuse) {
@@ -37,7 +37,7 @@ export function* placeAllotments(ctx, { landuse, segments }, things, { free, law
   const yardAt = (x, z) => yards.find(({ box: b, has }) => x > b[0] && x < b[2] && z > b[1] && z < b[3] && has(x, z));
   const cottages = new Grid(24);
   let n = 0;
-  for (const b of ctx.buildings.data) {
+  for (const b of [...ctx.buildings.data, ...farHouses]) {
     if (!(++n % 2000)) yield;
     const r = b.r[0], yard = yardAt(r[0] / 10, -r[1] / 10);
     if (!yard) continue;
