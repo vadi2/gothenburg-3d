@@ -20,9 +20,9 @@ Numbers such as 53-2 stay with their row.
 - *Seen*: visible in the photo. *Measured*: counted or computed. *Written*: the book says so, and a house may have been rebuilt since; check the roof in A. Walls that no source describes are marked "not known".
 
 **Whose row it is.** A row belongs to the session whose ground it lies on; plain boxes beyond the old edge go by the rectangles of 26 December in [team-b.md](../team-b.md). Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
-- **T53:** 53-34, 53-35 · **T66:** 66-18 · **T69:** 69-18 to 69-20 · **T70:** 70-19, 70-20 · all others: none
+- **T53:** 53-34, 53-35 · **T69:** 69-18 to 69-20 · **T70:** 70-19, 70-20 · all others: none
 
-**Eight rows are open**, all under "From the street", largest first. What else is known, and smaller, stands in `docs/found/` and after "Left:" in the rows under "Struck off".
+**Seven rows are open**, all under "From the street", largest first. What else is known, and smaller, stands in `docs/found/` and after "Left:" in the rows under "Struck off".
 
 ## Everywhere in Team B's districts
 
@@ -141,7 +141,6 @@ The one list by size, across all sessions; in brackets whose ground it is. Every
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 66-18 | The two rows at Vårväderstorget, x -4475 to -4405, z -650 to -515 (T66) | Homes in ochre-yellow render with house doors and a stone cellar. No shop. | Shops and offices of two floors that step down the hill in three parts: below, a green-grey base with grooves, round arches and shop windows; above, dark bands of windows in grey sheet. | B5 p. 48, Anna Reuter Metelius, seen | -4437,-610, yaw 190; -4437,-575, yaw 20 |
 | 70-20 | The six blocks of four floors round open yards, Beryllgatan, x -4900 to -4600, z 5450 to 5720 (T70) | The brown bands are too narrow, the balconies hang outside. | Wider brown-red bands with grey-beige fields between the windows, balconies let into the wall, a passage through the ground floor by the corner. *Written*: some corners stand on a pillar. | B5 p. 4, Anette Lindgren, seen | -4835,5590, yaw 320; -4820,5575, yaw 300 |
 | 69-18 | Björnekulla, Västes gata and Östes gata, 215 homes, x -5460 to -5140, z 5410 to 5720 (T69) | White render. | Low houses in upright boards, ochre-yellow and white. | B5 p. 14, Magnus Haglund, seen | -5110,5620, 12 m up, yaw 0; -5210,5492, yaw 340 |
 | 70-19 | Hallstenshagen, about 80 homes round -4917,6456 (T70) | White and cream render, small upright windows in the gables, white walls between the plots. | Upright boards, grey-blue on the house in the photo, *written*: mostly in shades of yellow; a narrow band of windows along the gable; no eaves; *written*: high plank fences between the houses. | B5 p. 6, Magnus Haglund, seen and written | -4900,6500, 16 m up, yaw 0; -4900,6480, yaw 320 |
@@ -784,3 +783,4 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | (no row) | Västra Torpa's rows, 4060 to 4400, -1960 to -1640 | #1409 | Whole rows in yellow brick or pale render under one red or brown roof, white bay windows over each other, balconies at the ends. |
 | 59-14 | The slabs and the shop at Friskväderstorget, -4414,-1910; -4451,-2006 (T59) | #2410 | Level rows of windows in red-brown frames on the long slab, flat bays with balconies beside them, shops under a canopy on white posts; light blue boards and a blue foot on the short one; the shop in red-brown brick with a thin row of high windows. |
 | 59-15 | Sjumilaskolan, -4443,-2092 (T59) | #2410 | Yellow plaster under low vaults of felt, three porches and a bridge under green copper, an arcade on red pillars, two sports halls with painted gables. Their roofs are felt in A, not copper as this row said. |
+| 66-18 | The two rows at Vårväderstorget, x -4490 to -4400, z -653 to -525, and the larger house beside them (T66) | T66, 29 December | Shops under a long canopy of pale sheet on pairs of columns, a band of dark windows over them, an edge of grey sheet with standing seams; the western row in three steps, the eastern in two; the house on five round arches; dark roofs with the pale strip. Left: the sides to the car parks, the doors and the shop windows are guesses; in the square the stairs, beds and bowls are not as in B5. |

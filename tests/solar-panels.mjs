@@ -79,6 +79,7 @@ import { FLOORS as FLOORS_BACKA, PANELS as BACKA } from '../src/buildings/distri
 import { FLOORS as FLOORS_SAGEN, PANELS as SAGEN } from '../src/buildings/districts/sagengatan.js';
 import { FLOORS as FLOORS_BISKOP_DECK } from '../src/buildings/districts/biskop-deck.js';
 import { FLOORS as FLOORS_BRUNNEHAGEN } from '../src/buildings/districts/brunnehagen.js';
+import { VARVADER_FLOORS } from '../src/buildings/districts/varvaderstorget.js';
 import { FLOORS as FLOORS_TOP } from '../src/buildings/districts/backa-top.js';
 import { FLOORS as FLOORS_SELMA } from '../src/buildings/districts/selma.js';
 import { FLOORS as FLOORS_EXPORT } from '../src/buildings/districts/exportgatan-north.js';
@@ -165,6 +166,7 @@ FLOORS.push(...FLOORS_OSTRA_BERGSJON); // two schools in eastern Bergsjön (T56)
 FLOORS.push(...FLOORS_KROKSLATT_NORTH); // a garage in a slope in Krokslätt (T65)
 FLOORS.push(...FLOORS_BISKOP_DECK); // the parking deck in Biskopsgården beyond the old edge (T62)
 FLOORS.push(...FLOORS_BRUNNEHAGEN); // the parking deck at Gubbe-Lars Väg (T73)
+FLOORS.push(...VARVADER_FLOORS); // the shops round Vårväderstorget (T66)
 FLOORS.push(...FLOORS_HOGSBO_ROOFS); // two works in Högsbo (T61)
 FLOORS.push(...FLOORS_KUNGSHOJD, ...FLOORS_OTTERHALLAN); // Kungshöjd and Otterhällan (T40)
 const { buildings } = JSON.parse(readFileSync('public/data/buildings.json', 'utf8'));
