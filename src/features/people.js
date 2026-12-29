@@ -403,7 +403,7 @@ export default {
     function addGroup(g) {
       if (count + g.members.length > MAX_PEOPLE) return;
       maybePram(g);
-      groups.push(Object.assign({ ...BLANK, kerb: 0, looks: 0, bold: null, hurry: 0, id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, hold: 9, over: 0, passing: 0, hemmed: 0, fresh: true, held: 0, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
+      groups.push(Object.assign({ ...BLANK, kerb: 0, looks: 0, bold: null, hurry: 0, id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, balk: 0, hold: 9, over: 0, passing: 0, hemmed: 0, fresh: true, held: 0, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
       count += g.members.length;
       if (scanned) embody(groups[groups.length - 1]);
       return groups[groups.length - 1];
@@ -696,8 +696,8 @@ export default {
     const turnTo = (h, want, k) => h + Math.atan2(Math.sin(want - h), Math.cos(want - h)) * k;
 
     /** Is there no room for group g, moved by dx,dz to x+dx,z+dz? Whoever walks on the outside must fit too. */
-    function tight(g, x, z, dx, dz) {
-      const d = Math.hypot(dx, dz) || 1, body = (g.members.length > 1 ? 0.7 : 0.3) / d;
+    function tight(g, x, z, dx, dz, half = g.members.length > 1 ? 0.7 : 0.3) {
+      const d = Math.hypot(dx, dz) || 1, body = half / d;
       return !!(inWay(x + dx, z + dz, dx, dz) || inWay(x + dx * (1 + body), z + dz * (1 + body), dx, dz));
     }
 
@@ -847,6 +847,8 @@ export default {
         } else if (!g.lit) g.held = 0;
       }
       if (g.pause > 0) g.pause -= dt;
+      g.balk -= dt; g.filing -= dt;
+      g.file += ((g.filing > 0 ? 0 : 1) - g.file) * Math.min(1, dt * 2);
       g.v += (go - g.v) * Math.min(1, dt * 4);
       let tx = g.x, tz = g.z;
       g.mx = null; // the middle of the path beside them, for those on one
@@ -875,8 +877,6 @@ export default {
           if (!g.fresh && !g.run && !g.e.cross && rand() < 0.0012 && !g.lit && g.v > 0.5 && !badSpot(cx, cz)) g.pause = between(3, 10); // to look at something; not while they wait at a crossing, or they would miss the green
         }
         g.shrink += ((g.squeeze ? 0 : 1) - g.shrink) * Math.min(1, dt * 3);
-        g.filing -= dt;
-        g.file += ((g.filing > 0 ? 0 : 1) - g.file) * Math.min(1, dt * 2);
         tx = cx - uz * lat * g.shrink; tz = cz + ux * lat * g.shrink;
         const want = Math.atan2(ux, uz);
         g.h = g.fresh ? want : turnTo(g.h, want, Math.min(1, dt * 5));
@@ -909,18 +909,22 @@ export default {
         const rx = g.x - bike.x, rz = g.z - bike.z, onFoot = ctx.player.walking;
         let { fx, fz, reach } = bike, ahead = rx * fx + rz * fz;
         // Who walks up to somebody on foot walks round them in time, from whichever side they come: seen from them, then.
-        const meets = onFoot && g.v > 0.3 && Math.abs(rx * Math.cos(g.h) - rz * Math.sin(g.h)) < 1.3;
+        const meets = onFoot && g.mode !== 'sit' && g.v > 0.3 && Math.abs(rx * Math.cos(g.h) - rz * Math.sin(g.h)) < 1.3;
         if (meets) { fx = -Math.sin(g.h); fz = -Math.cos(g.h); reach = (g.members.length > 1 ? 4 : 3) + Math.max(0, ctx.player.speed); ahead = rx * fx + rz * fz; }
         if (ahead > (meets && g.members.length > 1 ? -2.2 : -0.8) && ahead < reach) { // the last of them has to be past
           const right = -rx * fz + rz * fx, room = meets ? 0.9 : g.members.length > 1 ? 1.7 : 1.3;
           if (meets && g.members.length > 1) g.filing = 1; // one behind the other, past the visitor
           if (Math.abs(right) < room) {
-            let sign = right < 0 ? -1 : 1;
-            const base = (tx - bike.x) * -fz + (tz - bike.z) * fx;
-            let push = sign * room - base;
-            if (tight(g, tx, tz, -fz * push, fx * push)) {
-              push = -sign * room - base;
-              if (tight(g, tx, tz, -fz * push, fx * push)) push = 0; // at the water's edge: rather stand still
+            const sign = right < 0 ? -1 : 1, base = (tx - bike.x) * -fz + (tz - bike.z) * fx;
+            // The side they are on, else the other; where both are narrow, closer past somebody on foot.
+            let push = null;
+            for (const to of meets ? [room, -room, 0.65, -0.65] : [room, -room]) {
+              const by = sign * to - base;
+              if (!tight(g, tx, tz, -fz * by, fx * by, meets ? 0.3 : undefined)) { push = by; break; }
+            }
+            if (push === null) {
+              push = 0; // at the water's edge: rather stand still
+              if (meets && ahead > 0.6 && g.balk <= 0 && g.mode !== 'led') { g.balk = 3; g.dir = -g.dir; g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // no way past: back
             }
             flee = true; wx = -fz * push; wz = fx * push; quick = meets ? 2 : 5;
           }

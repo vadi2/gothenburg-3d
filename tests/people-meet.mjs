@@ -13,13 +13,16 @@ try {
     const { ctx, player, land } = window.__game, P = player.position, met = [], used = new Set();
     land(471, 739);
     player.walk(true);
+    try {
     const step = async (n) => { for (let i = 0; i < n; i++) ctx._update(1 / 30); await new Promise((r) => { setTimeout(r, 0); }); };
     for (let i = 0; i < 20; i++) await step(10);
     for (let n = 0, tries = 0; n < meetings && tries < 200; tries++) {
       const behind = n % 3 === 2; // some come from behind
       const pair = n % 2; // two abreast need more room
-      const g = ctx.crowd.groups.find((o) => (o.members.length > 1) === !!pair && o.mode === 'path' && !o.fresh && !o.run && !o.lit && !(o.pause > 0) && o.v > 0.8 && !used.has(o) && Math.min(o.s, o.e.len - o.s) > 9
+      const walkers = ctx.crowd.groups.filter((o) => (o.members.length > 1) === !!pair && !o.fresh && !o.run && !o.lit && !(o.pause > 0) && o.v > 0.8 && !used.has(o)
+        && (o.mode === 'path' ? Math.min(o.s, o.e.len - o.s) > 9 : o.mode === 'roam' && Math.hypot(o.tx - o.x, o.tz - o.z) > 9)
         && [3, 5, 7].every((m) => !ctx.blockedAt(o.x + Math.sin(o.h) * m, o.z + Math.cos(o.h) * m)));
+      const g = (n % 4 === 3 && walkers.find((o) => o.mode === 'roam')) || walkers[0]; // some across a square
       if (!g) { await step(15); continue; }
       used.add(g); n++;
       const { h } = g, at = [g.x + Math.sin(h) * 6, g.z + Math.cos(h) * 6];
@@ -35,12 +38,12 @@ try {
         }
         passed = (g.x - at[0]) * Math.sin(h) + (g.z - at[1]) * Math.cos(h) > 1.5;
       }
-      met.push({ who: g.members.length, behind, nearest: +nearest.toFixed(2), gone: +gone.toFixed(2), passed, at: at.map(Math.round).join(' ') });
+      met.push({ who: g.members.length, mode: g.mode, behind, nearest: +nearest.toFixed(2), gone: +gone.toFixed(2), passed, at: at.map(Math.round).join(' ') });
     }
-    player.walk(false);
     return met;
+    } finally { player.walk(false); }
   }, { meetings: MEET, lens: LENS });
-  const show = (l) => l.map((m) => `${m.who} at ${m.at}${m.behind ? ' from behind' : ''}: ${m.nearest} m, ${m.gone} gone`).join('; ');
+  const show = (l) => l.map((m) => `${m.who} (${m.mode}) at ${m.at}${m.behind ? ' from behind' : ''}: ${m.nearest} m, ${m.gone} gone`).join('; ');
   check('there are walkers to meet', met.length === MEET, `${met.length} groups`);
   check('nobody dissolves in front of somebody on foot', met.every((m) => !m.gone), show(met.filter((m) => m.gone)));
   const through = met.filter((m) => m.nearest < TOUCH);
