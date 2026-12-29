@@ -5,7 +5,7 @@ import { INDUSTRY, LAMELLA } from '../styles.js';
 import { signedArea } from '../shapes.js';
 import { landIn } from './land.js';
 
-const SHEET = ['#8b8d8c', '#6d7173', '#a3a5a3', '#774539', '#5b6064', '#7c8583'];
+const SHEET = ['#8b8d8c', '#6d7173', '#a3a5a3', '#774539', '#5b6064', '#7c8586'];
 export const LOOKS = {
   sheetHall: { style: INDUSTRY, hall: 1, walls: ['#a3a7a6', '#8c989c', '#c4c0b4', '#5d6b72', '#7b4038', '#b9b3a4', '#cfcfc8'], roof: 'gabled', sheet: SHEET, h: [58, 34] },
   brickHall: { style: INDUSTRY, hall: 1, walls: ['#7a4a3c', '#8a5a48', '#b09468', '#6f4438'], brick: 1, roof: 'gabled', sheet: SHEET, h: [52, 26] },

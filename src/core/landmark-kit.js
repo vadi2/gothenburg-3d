@@ -272,9 +272,10 @@ varying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong
 const float BOARDS = 5.0 / 7.0, BOARD = 2.4 / 21.0; // m, a board in the photo; level ones are laid larger: 16 cm
 Photo sPhoto = PHOTO_NONE;
 float sCoat = 0.0; // how much a plain colour looks like painted render
+// Granite, drawn as blocks, and marble take their grain from the plaster: the concrete has the upright seams of its boards, and looked like planks.
 int photoOf(vec3 c) {
   int k = int(vKind + 0.5);
-  return k == 1 ? (abs(vPane - 4.0) < 0.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 4) : k == 6 ? 3 : k == 8 || k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
+  return k == 1 ? (abs(vPane - 4.0) < 0.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 3) : k == 6 ? 3 : k == 8 || k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
 }
 float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float sNoise(vec2 p) {
