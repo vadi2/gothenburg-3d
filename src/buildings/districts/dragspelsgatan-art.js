@@ -84,7 +84,7 @@ export const DRAGSPEL = {
   },
 
   /**
-   * A wall of "Käppen" in brick of `hex`, one stairwell after another: window doors behind low railings in `rail`, large and small windows, a dark downpipe between two stairwells. With `garden` pairs of balconies instead, with fronts in this colour.
+   * A wall of "Käppen" in brick of `hex`, one stairwell after another: window doors behind low railings in `rail`, large and small windows, a dark downpipe between two stairwells, unless a door is there. With `garden` pairs of balconies instead, with fronts in this colour.
    * The bays with an entrance stay as they are on the ground floor.
    */
   caneBrick(pen, { hex, rail, garden }, w) {
@@ -111,13 +111,13 @@ export const DRAGSPEL = {
           }
         } else for (const [s, m] of [[-1, at(UNIT / 2) - 1.62], [1, at(UNIT / 2) + 1.62]]) {
           const a = m - 1.5, b = m + 1.5, up = y - 0.14;
-          const door = f || ground(m / L) > -0.25; // no way out into the air
+          const deck = f && y - 1.5 > Math.max(ground(a / L), ground(b / L)) && !low.some(([p, q, head]) => b > p && a < q && head > up), door = f ? deck : ground(m / L) > -0.25; // no way out into the air
           put(m - s * 0.85, 0.85, y + (door ? 0.1 : 0.85), y + 2.2); put(m + s * 0.5, 1.5, y + 0.85, y + 2.2);
-          if (!f || !free(a, b, y - 1.5)) continue;
+          if (!deck) continue;
           paint(garden); box(a, b, up, y + 0.95, 1.3); paint('#8d8b86'); level(pen, a, b, y + 0.96, 1.22);
         }
       }
-      if (i) { paint('#3f4140'); box(i * step - 0.05, i * step + 0.05, FOOT, eaves, 0.12, 0.02); }
+      if (i && ![...doors, ...lowDoors].some((s) => Math.abs(s * L - i * step) < 1.1)) { paint('#3f4140'); box(i * step - 0.05, i * step + 0.05, FOOT, eaves, 0.12, 0.02); }
     }
   },
 };
