@@ -1,4 +1,4 @@
-// The tracks on which the trams run on beyond the edge of the map (not a feature of its own): those of beyond-rails.js, as far as they have rails.
+// The tracks on which the trams run on beyond the edge of the map (not a feature of its own): those of beyond-rails.js, as far as trams.js lets them run.
 import { DM } from '../../core/geo.js';
 
 /** The tracks beyond the map, none if they are missing or without the ground out there. That they are missing is for beyond-rails.js to say. */

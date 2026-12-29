@@ -6,7 +6,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { UNLIT, edges } from './facade.js';
 import { SEAM, flatRoof, onWall, rod } from './on-wall.js';
 
-const flat = (hex) => paint(hex, 0), concrete = (hex) => paint(hex, 'step');
+const flat = (hex) => paint(hex, 0), concrete = (hex) => paint(hex, 'concrete');
 const UP = [0, 1, 0], DOWN = [0, -1, 0];
 const PALE = concrete('#cdc9c4'), BEIGE = concrete('#b8b4ac'), BAND = concrete('#8d7a70'), BASE = concrete('#9f978e'), COLUMN = flat('#a39385'), JOINT = flat('#aba6a0'), COPING = flat('#bfc4c5');
 const WHITE = flat('#dedfdc'), BROWN = flat('#62504a'), STEEL = flat('#4b4f53'), METAL = flat('#6c7177'), SOFFIT = flat('#b7b0a8'), BLACK = flat('#202224'), DOOR = flat('#8f9596'), RAIL = flat('#7f8a8f'), SLABS = paint('#99948c', 'paving');

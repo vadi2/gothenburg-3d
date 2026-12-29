@@ -13,7 +13,7 @@ import { MIRROR_GLSL, mirrorScene } from '../core/water-mirror.js';
 // Sheltered water, and painted pools. The rest is river, canal or stream.
 const SHALLOW = 0.8; // between that and 1 the shader mixes from pale to deep turquoise
 const STILL = new Set(['pond', 'lake', 'reservoir', 'water', 'reflecting_pool', 'swimming_pool']);
-const DARK = new Set(['Spegeldammen', 'basin']), BLACK = 0.2; // pools with a black floor, or deep and dark (pipeline/basins.py), and their g
+const DARK = new Set(['Spegeldammen', 'basin', 'Axlemossen']), BLACK = 0.2; // pools with a black floor, or deep and dark (pipeline/basins.py; Axlemossen goes on beyond the map in far-parks.js), and their g
 const LAMPS = 16, LAMP_REACH = 420; // street lamps mirrored at once, and how far away (m)
 
 export default {
@@ -72,7 +72,7 @@ function mouths(THREE, water) {
  * which the edges of the map cut into pieces. By area alone two of those were canals, with brown stripes from walls that are not there. */
 const NARROW = 0.6, CANAL = 50;
 export function narrow(w) {
-  if (w.c !== 'river' && w.c !== 'canal') return false;
+  if (w.n === 'beyond, sea' || (w.c !== 'river' && w.c !== 'canal')) return false; // a bay that the last of the ground cuts down to a corner
   const r = w.r[0];
   let a = 0, shore = 0;
   for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { a += r[j] * r[i + 1] - r[i] * r[j + 1]; shore += Math.hypot(r[i] - r[j], r[i + 1] - r[j + 1]); }

@@ -1,4 +1,4 @@
-// The river's shores at Rya and Nya Varvet (src/bridges/far-shores.js): every piece of them has a kind, and what is drawn there hangs together.
+// The river's shores at Rya, Nya Varvet and Marieholm (src/bridges/far-shores.js): every piece of them has a kind, and what is drawn there hangs together.
 // No browser or build needed: node tests/far-shores.mjs
 import { farShore, drawFarShore, goesOn } from '../src/bridges/far-shores.js';
 import { buildShore } from '../src/bridges/shore.js';
@@ -12,6 +12,13 @@ for (const e of far) { const k = farShore(e.mx, e.mz); long[k] = (long[k] ?? 0) 
 check('every piece of the shore has its kind', far.length > 250 && !bare.length, `${far.length} pieces, ${bare.map((e) => [e.mx, e.mz].map(Math.round)).join('; ') || 'none without'}`);
 check('quays, stones, rock and beaches', long.quay > 600 && long.stones > 900 && long.rock > 250 && long.sand > 100, Object.entries(long).map(([k, l]) => `${k} ${Math.round(l)} m`).join(', '));
 check('the town, the river and Klippan are none of its business', [[0, 0], [-3900, 1640], [-4500, 2100], [-3000, 1500]].every(([x, z]) => farShore(x, z) === null), 'four places');
+
+// The basin at Marieholm lies in the city itself: concrete and stones all round, no grass; the ponds in the north-west of it are not of the river.
+{
+  const all = shore.edges.filter((e) => e.p.low && e.mx > 1350 && e.mx < 1517 && e.mz > -2441 && e.mz < -2217), len = (kind) => all.reduce((sum, e) => sum + (farShore(e.mx, e.mz) === kind ? Math.hypot(e.bx - e.ax, e.bz - e.az) : 0), 0);
+  const [quay, stones, none] = ['quay', 'stones', null].map((k) => Math.round(len(k)));
+  check('quays and stones all round the basin at Marieholm', quay > 400 && stones > 60 && !none, `${quay} m quay, ${stones} m stones, ${none} m without`);
+}
 
 // The real shore: where one piece goes on in the next, both draw the same corners there.
 {
