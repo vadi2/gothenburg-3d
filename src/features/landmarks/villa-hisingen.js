@@ -23,6 +23,7 @@ export default [
 
 const mid = (e) => [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2];
 const lantern = (p, x, y, z) => { p.limb([x, y + 0.42, z], [x, y + 0.42, z + 0.5], 0.03, 0.03, IRON, 5); p.box(0.26, 0.44, 0.26, LAMP, x, y + 0.1, z + 0.5); p.box(0.36, 0.08, 0.36, IRON, x, y + 0.36, z + 0.5); };
+const cross = (p, x, y, z, k = 1) => { p.box(0.1 * k, 1.5 * k, 0.1 * k, C.gold, x, y + 0.75 * k, z); p.box(0.8 * k, 0.1 * k, 0.1 * k, C.gold, x, y + 1.05 * k, z); };
 
 /** Heymanska villan: a town villa in pale plaster on granite, with a round corner tower, a bowed porch and tiled roofs. */
 function villa(p, f, drop) {
