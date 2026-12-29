@@ -6,6 +6,8 @@ import { houseAt } from './settle.js';
 
 // [x east, z south, words for gables.js], the middle of the box around the house.
 const ROOFS = [
+  // Bagaregården
+  [2637.25, -1587.15, 'V R@0:9.5'],
   // Hagen
   [-4057.05, 2897.45, 'I'],
   // Härlanda
@@ -29,6 +31,10 @@ const ROOFS = [
   [3034.25, 273.3, 'V'],
   // Kålltorp
   [3470.05, -529.85, 'V'],
+  // Kungsladugård
+  [-2209.65, 2621.15, 'I UD@0:8.5'],
+  // Lunden
+  [3104.2, -401.55, 'V'], [3169.85, -172, 'V'],
   // Skår
   [2101.75, 1024.25, 'I UD@-2.7:7.5'], [2309.65, 916.4, 'W'], [2672.95, 1912.95, 'V L@0.5:7'], [2681.7, 1966.55, 'W'], [2768.9, 2032.3, 'V'], [2779.15, 2239.05, 'W'],
   // Slätta Damm

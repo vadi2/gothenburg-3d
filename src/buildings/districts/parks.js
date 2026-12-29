@@ -9,8 +9,8 @@ export const LOOKS = {
   lodge: { style: WOOD, walls: ['#7d3b30', '#d9cfae', '#d8d6cd', '#6a4a38', '#b7a06a'], roof: 'gabled', h: [32, 12] },
   logHouse: { style: WOOD, walls: ['#4b3a2f'], roof: 'gabled' },
   pavilion: { style: MODERN, seed: 60, walls: ['#dfdeda'], roof: 'flat', cap: '#c9c8c3' },
-  // Liseberg: white and dusty pink plaster with green sheet roofs.
-  fairground: { style: LAMELLA, plain: 1, walls: ['#e2dfd8', '#d3b8ae', '#e6e2d6', '#c7a89f', '#dcd3c0'], roof: 'hipped', sheet: ['#7f9a88', '#8ea896', '#6d8577'], cap: '#7f9a88', h: [40, 24] },
+  // Liseberg: white and dusty pink plaster; the roofs as in the aerial photo, green sheet where that is not known.
+  fairground: { style: LAMELLA, plain: 1, walls: ['#e2dfd8', '#d3b8ae', '#e6e2d6', '#c7a89f', '#dcd3c0'], roof: 'hipped', sheet: ['#7f9a88', '#8ea896', '#6d8577'], asSeen: 1, cap: '#7f9a88', h: [40, 24] },
 };
 
 // Slottsskogen's houses with a photo, docs/reference/korsvagen-liseberg-orgryte.md: a point inside (metres east and north), look, height in metres.
