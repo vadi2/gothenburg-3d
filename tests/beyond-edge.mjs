@@ -12,7 +12,7 @@ import { terrainField, terrainTiles } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
 
-globalThis.location ??= { search: '' }; // the woods ask for the quality level
+globalThis.location ??= { search: '', href: 'http://localhost/' }; // the walls of a house and the woods ask for it
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
 const { takenAt, cityEnds, groundDrawn, streetGeometries, ringGeometry, waterBeyond, farLines, rideOnLanes } = await vite.ssrLoadModule('/src/features/outskirts.js'), { read } = await vite.ssrLoadModule('/src/core/land-beyond.js');
 const { plantOnApproach } = await vite.ssrLoadModule('/src/features/trees/out-there.js');
@@ -29,6 +29,28 @@ const [west, south, east, north] = json('meta.json').extent_m, { segments } = re
 const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
 const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game asks for it
 const endX = ring.x0 + (ring.cols - 1) * ring.cell, endZ = ring.z0 + (ring.rows - 1) * ring.cell, inRing = (x, z) => x > ring.x0 && z > ring.z0 && x < endX && z < endZ; // the last of the ground
+
+// Houses whose floor was set by hand (`exact`) do not follow the ground: when pipeline/far_heights.py changed it, a school stood 7 m over its yard and a parking deck lay in the hill.
+{
+  const { buildings } = json('far-houses.json'), { settleHeights } = await import('../src/buildings/classify.js');
+  settleHeights({ stats: {} }, buildings);
+  const set = buildings.filter((b) => b.exact), off = set.map((b) => {
+    const r = b.r[0], top = Math.max(...r.flatMap((v, i) => (i % 2 ? [] : [ground(v / 10, -r[i + 1] / 10)])));
+    return { at: [r[0] / 10, -r[1] / 10], above: b.floor - top, covered: top - b.floor - b.h / 10 };
+  }).filter(({ above, covered }) => above > 2.5 || covered > 0);
+  check(set.length > 80 && !off.length, `none of the ${set.length} houses beyond the city whose floor is set by hand stands more than 2.5 m over its ground, or in it up to the roof${off.map(({ at, above }) => ` ${at}: ${above.toFixed(1)}`)}`);
+  // The parking decks as they are built: in the middle of one, between corners that were free, the hill came up through the roof with the cars on it.
+  const { extruder } = await vite.ssrLoadModule('/src/buildings/extrude.js'), decks = buildings.filter((b) => b.c === 'parking' && !inGrid(b.r[0][0] / 10, -b.r[0][1] / 10));
+  for (const b of decks) b.rc = b.k;
+  extruder.build({ THREE, heightAt: ground, footAt: ground }, decks, new Map());
+  const flat = decks.filter((b) => b.top !== undefined), under = flat.map((b) => {
+    const r = [...flatToXZArray(b.r[0])], xs = r.filter((_, i) => !(i % 2)), zs = r.filter((_, i) => i % 2);
+    let hill = -Infinity;
+    for (let x = Math.min(...xs) + 0.5; x < Math.max(...xs); x++) for (let z = Math.min(...zs) + 0.5; z < Math.max(...zs); z++) if (pointInRing(x, z, r)) hill = Math.max(hill, ground(x, z));
+    return { at: [r[0], r[1]].map(Math.round), over: hill - b.top };
+  }).filter(({ over }) => over > 0.15);
+  check(flat.length > 30 && !under.length, `the hill does not come through the roof of any of the ${flat.length} parking decks out there${under.map(({ at, over }) => ` ${at}: ${over.toFixed(2)} m`)}`);
+}
 
 // The land around meets the ground of the city along the whole edge of its height grid, and does not lie over the river.
 {

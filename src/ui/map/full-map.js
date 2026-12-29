@@ -188,6 +188,7 @@ export function createFullMap(ctx, map, where) {
       g.beginPath(); g.arc((hover.x - view.x) * view.px, (hover.z - view.z) * view.px, 6, 0, Math.PI * 2);
       g.fillStyle = '#d8432e'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
     }
+    for (const mark of ctx.mapMarks ?? []) mark(g, view); // of other features: clue-hunt.js
     const me = where();
     drawArrow(g, (me.x - view.x) * view.px, (me.z - view.z) * view.px, Math.PI - me.heading);
     if (performance.now() > notice) {

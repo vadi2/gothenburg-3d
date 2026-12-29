@@ -1,5 +1,5 @@
 # The WebGPU renderer (T103): state
-Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 29 December (up to f091e4384). On `main` as an opt-in, `?renderer=webgpu`, by the owner's word of 28 December (pull request #2332); it is not the default, and further work goes on in this branch. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
+Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 29 December (up to 99e72cf89). On `main` as an opt-in, `?renderer=webgpu`, by the owner's word of 28 December (pull requests #2332, #2400, #2424, #2443, and the indoor lights of 29 December); it is not the default, and further work goes on in this branch. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
 
 ## Decisions (26 December)
 1. **What one sees first is rasterised, the light on it is traced.** Not a path tracer for everything, as T27's. Tracing the first hit too would need every surface of the game again as
@@ -138,7 +138,10 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **Snow** (29 December, Slottsskogen, Kungsportsavenyn, Haga): crowns are rimed all through, their green dulled, with clumps of white; beside houses snow ends in wavy patches, no longer in 11 cm squares (`weather/snow.wgsl`).
 - **Specks:** a pixel that chance left dark found no neighbour like it in the smoothing and stayed dark (`own` in `light/smooth.wgsl`): on a flat wall 0.54 instead of 0.90 % of the pixels after 14 pictures. All come right within 45.
 - **Exposure by day** (29 December): a view all in shade stays a little darker than one in the sun, and the sky counts a third (sky-and-film.md). The middle of the picture, before, after, three.js: Haga 17:00 117, 96, 89;
-  Linnégatan 9:00 106, 95, 69; Brunnsparken 16:00 123, 142, 169; Kungsparken 15:00 129, 136, 121. Views from the air, 19:15 and one nearly all sky looked at, too.
+  Linnégatan 9:00 106, 95, 69; Brunnsparken 16:00 123, 142, 169; Kungsparken 15:00 129, 136, 121. So too until sunset, more gently: Haga 20:00 127, 111; the wood in Slottsskogen 109, 98; Avenyn 129, 121. Views from the air, 19:15 and one nearly all sky looked at, too.
+- **Light that only three.js' shaders painted** (29 December, at 23:00): gateways, the ground under tram shelters, Nordstan's indoor streets and the road tunnels were black, or nearly. Ceiling lamps of gateways and tubes of shelters are now real lamps
+  (`ctx.ceilingLamps`, joined to the street lamps in `stand-in.js`, up to 10 a cell besides the 14 of the street); Nordstan and the tunnels, whose light is part of their colours, glow by them (`gOwn`, `glsl/kinds.js`), also for the rays. By day no lamp burns
+  in a gateway. The pieces that `core/perf.js` cuts from a mesh have no name: `nameOf` in `roles.js` gives them that of the mesh. The bike's rear light threw five times too much onto the road.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
@@ -149,7 +152,7 @@ Weather, left open: trees keep their leaves in snow (rimed; bare ones would need
 Streaming over the whole city; memory; the laptop's level; places side by side with the three.js game and with photos (`scripts/webgpu/jobs/tour.js` draws several places in one job).
 Memory: on the Tuxedo, after clearing up, 5091 MB against 4896 with three.js: this renderer adds about 200 MB. Most of it is the city's own. Counted here after loading with `main` of 27 December: the numbers of the shapes are 3.13 GB (places 930 MB, normals 630, colours 560, copies 310,
 indices 260), the same with three.js. (The heap that the browser tells here, 3760 MB, is only its upper limit; the Tuxedo's 4.3 to 6.2 GB are exact.) On the card then 280 MB of shapes and 420 MB of textures. Less would mean: normals and colours in 16 bits instead of 32 (about 400 MB), or shapes that are let go once they are on the
-card and in the rays' city, for which every feature that reads them again must be known.
+card and in the rays' city, for which every feature that reads them again must be known. (Done by T06 on 29 December, #2448, normals and colours in 16 bits: 0.8 GB less; looked at five places with this renderer, no difference.)
 Load time: `main` of 27 December takes twice as long as that of 26 December, here 179 s with three.js and 194 s with this renderer (92 to 97 s before): not this renderer's doing. On the Tuxedo 101 to 108 s, three.js 115 s, 44 s before the merge.
 
 ## Waits for a measurement on the Tuxedo

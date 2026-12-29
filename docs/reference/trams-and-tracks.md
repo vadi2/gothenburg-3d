@@ -17,6 +17,12 @@ Seen [jarntorget-trams, storan]. A paint colour around `#2f86b5` should land in 
 - Face of the newest cars: a black panel under the windscreen, with a silver line over the swept headlight units that dips down between them. Two lamps and a round marker per unit, two more markers in the windscreen's upper corners, a double wiper. In the bumper a joint below each unit, one across, and two small reflectors.
 - Face of the older, long-serving type (car 372): three flat facets, each with its own pane in black rubber with round corners; the sign in a box above that juts out a little. In front two round lamps close together in the middle and the car number on the slanted corner. Behind: upright red lamp plates (white over red), a small sign with only the number, a red stripe along the roof edge. A deep blue bumper runs round the corners. Doors: four narrow folding leaves, blue from top to bottom even where the side is cream, two tall rounded panes in each, black seals between, a yellow edge below.
 - One car on the canal photo is mostly white with dark glass, so not every tram is blue.
+- **Side of the newest type** (car 490) [railway-news.com 2020 and urban-transport-magazine.com 2019, looked at only]: one strip of glossy brown-black glass from the blue up to the cream, with separate panes let into it, about 30 cm
+  apart, round corners, every second one with a flap at the top. The signs hang *behind* the glass of a window. The driver has a tall door of dark glass right behind the cab window. The blue is smooth, without joints: only a few small hatches
+  and orange markers. The cream edge of the roof is one round moulding, sides and front, and between the mouldings dark blue-grey boxes cover most of the roof. Over each bogie a blue cover in two parts stands out from the side with slanted
+  edges; only the feet of the wheels show. Bellows light grey. White cameras in place of mirrors. The front blue lies in the same shade as the sides.
+- **M31** (cars 327, 379) [ftp.funet.fi and urban-transport-magazine.com, looked at only]: the three front panes sit in one black frame without white between them, a cream cooler stands on the roof above the driver, one pantograph with a single
+  arm, adverts up to the edge of the cream. Both drawn since T10 round 67, except the M31's low middle section, whose windows reach far down into the blue.
 - Roofs carry grey boxes and one pantograph, brown dust around it. Skirts are dirty near the wheels.
 - Car width 2.65 m is a good ruler in photos (assumed standard figure).
 

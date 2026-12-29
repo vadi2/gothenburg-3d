@@ -46,8 +46,9 @@ export const quarterAt = ({ cell, yards }) => {
 /** Generator: pauses often. Visitors get what it returns from a file (../core/baked.js): plain data only, and nothing done to ctx on the way. Returns { graves: [{ x, z, rot, kind, luck, big, frame: [long, wide] or missing, share: only beyond the streets, the chance of a frame }], hedges: [{ x, z, rot, len }] }; rot: the way the stone faces. */
 export function* placeGraves(ctx) {
   const data = yield* layersOf(ctx, ['landuse', 'roads'], { 'cemetery-hedges': { hedges: [] }, 'cemetery-quarters': { cell: 1, yards: [] } });
-  const graves = [], hedges = [], taken = new Grid(4), trees = new Grid(8), yards = [];
+  const graves = [], hedges = [], taken = new Grid(4), trees = new Grid(8), yards = [], drives = []; // drives: the wide ones round a chapel
   for (const l of data.landuse.landuse) {
+    if (l.c === 'gravel') drives.push(area(l.r.map(flatToXZArray)));
     if (!LAND.has(l.c)) continue;
     yards.push(area(l.r.map(flatToXZArray)));
   }
@@ -62,6 +63,7 @@ export function* placeGraves(ctx) {
   for (const t of ctx.trees.list) { if (!(++n % 2000)) yield; if (yards.some(({ box: b }) => t.x > b[0] && t.x < b[2] && t.z > b[1] && t.z < b[3])) trees.insert(t, t.x - 1, t.z - 1, t.x + 1, t.z + 1); }
   yield;
 
+  const forecourts = drives.filter(({ box: a }) => yards.some(({ box: b }) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]));
   const lines = data['cemetery-hedges'].hedges.map(flatToXZArray), green = new Grid(8);
   [...lines, ...places.flatMap((place) => place.hedges)].forEach((p, line) => {
     for (let i = 0; i + 3 < p.length; i += 2) { const [ax, az, bx, bz] = p.slice(i, i + 4); green.insert([ax, az, bx, bz, line], Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz)); }
@@ -80,7 +82,7 @@ export function* placeGraves(ctx) {
     const road = off && ctx.nearestRoad(x, z, off + 1);
     if (off) { last.x = x; last.z = z; last.dist = road ? road.dist : Infinity; }
     if (road && (road.dist < off - 0.25 || road.dist < road.seg.width / 2 + 0.9)) return false; // here another path is nearer: its own rows
-    return !ctx.blockedAt(x, z) && !inDoorway([x, z, x, z, 0.4]) && !ctx.terrain.rockAt?.(x, z) && !(ctx.terrain.woodAt?.(x, z) > 0.5) && !ctx.postAt?.(x, z, 0.5);
+    return !forecourts.some((drive) => drive.has(x, z)) && !ctx.blockedAt(x, z) && !inDoorway([x, z, x, z, 0.4]) && !ctx.terrain.rockAt?.(x, z) && !(ctx.terrain.woodAt?.(x, z) > 0.5) && !ctx.postAt?.(x, z, 0.5);
   };
 
   const put = (x, z, rot, mix) => {

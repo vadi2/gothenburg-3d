@@ -135,6 +135,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
   };
   const f = {
     gates: [], // blocks from gateBlocks()
+    panes: null, // houses.js gives a list, which the shop windows are written into
     /** Rainwater pipe at distance `t` along a wall, from the ground to a hopper under the eaves; `out` clears the cornices. */
     drain(e, t, y0, y1, { out = 0.1, hex = PIPE } = {}) {
       const x = e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, z = e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len, [nx, nz] = e.n, r = 0.06;
@@ -206,6 +207,8 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       const depth = o.depth ?? (typeof o.glass === 'string' && !bars[0] ? 0.32 : 0.2);
       // The hole is a little larger than the opening: its edge hides behind the frame.
       openings.push({ x, y, z, nx, nz, depth, line: crown ? hull(line(fw * 0.4)) : line(fw * 0.4), set: (g) => { // g = where the glass stands: 0.02 = flat
+      // A shop window: `shop`, or always lit, wide, and near the pavement. shops.js puts a room behind it, as wide as the glass: the wall before it hides the corners of an arched one.
+      if (f.panes && !door && (g < 0 || !(arch || o.point)) && (o.shop ?? ((o.lit >= 0.8 || kindOf(glass) === KIND.paneLit) && w >= 1.1 && h >= 1.5 && y < p.ground(x + nx * 0.6, z + nz * 0.6) + 1.35))) f.panes.push({ x: x + nx * g, y, z: z + nz * g, nx, nz, w, h });
       if (!door) for (let i = 1; i + 1 < inn.length; i++) f.tri(glass, pt(inn[0], g), pt(inn[i], g), pt(inn[i + 1], g), N);
       if (g < 0 && sash) sash.forEach((a, i) => { const k = (i + 1) % sash.length; f.quad(o.bar ?? frame, pt(a, g + 0.04), pt(sash[k], g + 0.04), pt(inn[k], g + 0.04), pt(inn[i], g + 0.04), N); });
       if (fw) {

@@ -182,7 +182,7 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     let r = own.get(m);
     if (r && r.version === m.version && r.geometry === geometry && r.colours === !!o.instanceColor && r.toneMapped === m.toneMapped && r.plan.same()) return r;
     const program = programOf(o, m);
-    r = { version: m.version, geometry, colours: !!o.instanceColor, program, plan: program.ok ? buffers.corners(o, geometry, program.w.attributes) : { same: () => true }, way: null, state: null, toneMapped: m.toneMapped, unlit: +shines(m, o) };
+    r = { version: m.version, geometry, colours: !!o.instanceColor, program, plan: program.ok ? buffers.corners(o, geometry, program.w.attributes) : { same: () => true }, way: null, state: null, toneMapped: m.toneMapped, unlit: shines(m, o) };
     own.set(m, r);
     return r;
   }
