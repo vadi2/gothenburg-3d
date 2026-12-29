@@ -5,7 +5,7 @@
 // roughly after an air photo), what grows in the benches. All in Kronhuset's own frame: x along the arsenal, the yard at +z.
 import { hash01 } from '../../core/geo.js';
 import { paint } from '../../core/landmark-kit.js';
-import { edges, rect } from './facade.js';
+import { edges, rect, threshold } from './facade.js';
 
 const O = [-187.6, -73.1], TURN = 16.6;
 const YELLOW = paint('#d6b270', 'ochre'), CREAM = paint('#dccba4', 'ochre'), COVE = paint('#dccfa9', 'ochre'), FOOT = paint('#a59d8f', 'granite'), STEP = paint('#aaa59a', 'step');
@@ -127,8 +127,9 @@ function smithy(p, f, drop) {
   saddle(f, x0, x1, z0, z1, Y, T, TILES, YELLOW, 'x', { ends: [false, true] });
   eaves(f, south, Y - 0.14); eaves(f, north, Y - 0.14);
   panes(f, south, [S(2.4), S(12.6)], 1.15, 1.2, 1.9);
-  f.window(...at(south, S(5.9)), ...south.n, 0.05, 2.2, 2.95, { frame: SASH, fw: 0.12, out: 0.04, glass: GREYDOOR, bar: GREYDOOR, door: true, bars: [1, 0], lit: 0, fan: false });
-  f.window(...at(south, S(9.9)), ...south.n, 0.05, 1.3, 2.7, { frame: SASH, fw: 0.12, out: 0.04, arch: 0.4, glass: GREYDOOR, bar: GREYDOOR, door: true, bars: [1, 0], lit: 0, fan: false });
+  const [y1, y2] = [[5.9, 2.2], [9.9, 1.3]].map(([t, w]) => threshold(p, ...at(south, S(t)), ...south.n, w));
+  f.window(...at(south, S(5.9)), ...south.n, y1, 2.2, 2.95, { frame: SASH, fw: 0.12, out: 0.04, glass: GREYDOOR, bar: GREYDOOR, door: true, bars: [1, 0], lit: 0, fan: false });
+  f.window(...at(south, S(9.9)), ...south.n, y2, 1.3, 2.7, { frame: SASH, fw: 0.12, out: 0.04, arch: 0.4, glass: GREYDOOR, bar: GREYDOOR, door: true, bars: [1, 0], lit: 0, fan: false });
   f.window(...at(north, N(2.6)), ...north.n, 0.05, 2.7, 2.6, { frame: SASH, fw: 0.1, out: 0.03, arch: 0.4, glass: SHUT, door: false, bars: [0, 7], bar: PALE, thick: 0.012, lit: 0, depth: 0.14 });
   panes(f, north, [N(5.9), N(12)], 1.3, 1.15, 1.6); f.window(...at(north, N(8.9)), ...north.n, 0.05, 1.05, 2.3, { frame: SASH, fw: 0.1, out: 0.04, glass: GREYDOOR, bar: GREYDOOR, door: true, bars: [1, 0], panes: true, lit: 0 });
   // The long glazed attic window to the yard, in dark boards.

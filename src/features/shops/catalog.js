@@ -123,6 +123,7 @@ export const SHOPPING_STREETS = {
   'Södra Larmgatan': [0.5, CITY], 'Kungsportsavenyen': [0.6, ['restaurang', 'restaurang', 'kafe', 'bar', 'mode', 'hotell']],
   'Vasagatan': [0.35, LOCAL], 'Karl Johansgatan': [0.35, LOCAL],
   'Doktor Fries torg': [1, SQUARE], 'Chapmans Torg': [1, SQUARE], 'Guldhedstorget': [1, SQUARE],
+  'Kungsportsplatsen, inside': [1, CITY],
   'Kyrkbytorget, inside': [1, SQUARE], // the street of that name also runs behind the houses, where there are none
   'Kaggeledstorget': [1, ['snabbmat', 'halsa', 'djur', 'kafe', 'livs', 'frisor']],
 };
@@ -132,5 +133,6 @@ export const SHOPPING_SQUARES = [
   { t: 'road', n: 'Doktor Fries torg', p: [2790, -26190, 3240, -25660] },
   { t: 'road', n: 'Kyrkbytorget, inside', p: [-35300, 5490, -35570, 4610] }, // the west side
   { t: 'road', n: 'Kyrkbytorget, inside', p: [-35195, 4470, -35085, 4985, -34900, 5225, -34700, 5170] }, // the east side and the corner north of it
-  { t: 'road', n: 'Kaggeledstorget', p: [40510, 17660, 40660, 17440], open: 1 }, // `open`: no street or path in the data lies on it. The last, so that every other shop keeps its number
+  { t: 'road', n: 'Kaggeledstorget', p: [40510, 17660, 40660, 17440], open: 1 }, // `open`: no street or path in the data lies on it. New ones below it, so that every other shop keeps its number
+  { t: 'road', n: 'Kungsportsplatsen, inside', p: [1565, -2960, 2230, -2765, 2330, -2760, 2430, -2680, 2440, -2520, 2400, -2400] }, // Centrumhuset, the long front, the bow and the end
 ];

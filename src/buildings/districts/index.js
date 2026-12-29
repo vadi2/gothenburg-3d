@@ -254,6 +254,7 @@ import * as molndal from './molndal.js';
 import * as majberget from './majberget.js';
 import * as majorna from './majorna.js';
 import * as majornaParts from './majorna-parts.js';
+import * as masthuggetBend from './masthugget-bend.js';
 import * as lunden from './lunden.js';
 import * as lundenHill from './lundenHill.js';
 import * as lundenPark from './lundenPark.js';
@@ -728,6 +729,7 @@ const DISTRICTS = [
   majberget,
   majorna,
   majornaParts,
+  masthuggetBend,
   linnegatan,
   lunden,
   lundenHill,
