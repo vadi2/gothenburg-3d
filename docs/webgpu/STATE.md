@@ -137,6 +137,8 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   Under a coat (pane, paint, water) only the coat mirrors, and metal by its colour: both together gave a puddle at a low angle 0.67 of the light instead of 0.45 (`finish.wgsl`). So water and panes are a little darker at low angles, by day too; four dry places looked at.
 - **Snow** (29 December, Slottsskogen, Kungsportsavenyn, Haga): crowns are rimed all through, their green dulled, with clumps of white; beside houses snow ends in wavy patches, no longer in 11 cm squares (`weather/snow.wgsl`).
 - **Specks:** a pixel that chance left dark found no neighbour like it in the smoothing and stayed dark (`own` in `light/smooth.wgsl`): on a flat wall 0.54 instead of 0.90 % of the pixels after 14 pictures. All come right within 45.
+- **Exposure by day** (29 December): a view all in shade stays a little darker than one in the sun, and the sky counts a third (sky-and-film.md). The middle of the picture, before, after, three.js: Haga 17:00 117, 96, 89;
+  Linnégatan 9:00 106, 95, 69; Brunnsparken 16:00 123, 142, 169; Kungsparken 15:00 129, 136, 121. Views from the air, 19:15 and one nearly all sky looked at, too.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
