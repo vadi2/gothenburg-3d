@@ -61,6 +61,26 @@ await check('a file that does not come is worked out here', async () => {
   assert.equal(fresh, true);
   assert.match(said, /yards\.standard.*404/);
 });
+await check('nor does one that is broken', async () => {
+  const { warn } = console;
+  console.warn = () => {};
+  for (const [i, text] of ['null', '[]', '<!doctype html>', '{"rows":{"list":3,"columns":[{"key":"x"}]}}', '{"rows":{"list":3,"columns":7}}'].entries()) {
+    answers = { '/baked/yards.standard.12345678.json': text };
+    const { fetchBaked, baked } = await game(`broken${i}`);
+    fetchBaked('standard');
+    assert.equal((await wait(baked(ctx, 'yards', work))).fresh, true, text);
+  }
+  console.warn = warn;
+});
+await check('a visitor whose browser gets a wrong number keeps the hedges, and it is reported', async () => {
+  const { __bake } = globalThis, said = [];
+  delete globalThis.__bake;
+  globalThis.reportError = (err) => said.push(err.message);
+  const { baked } = await game('own'), { result } = run(baked(ctx, 'yards', function* () { return { rows: Array.from({ length: 30 }, (_, i) => ({ x: i === 7 ? NaN : i })) }; }));
+  globalThis.__bake = __bake;
+  assert.equal(result.rows.length, 30);
+  assert.match(said.join(), /^NaN cannot be kept/);
+});
 for (const [what, wrong] of Object.entries({ 'packed numbers': Float32Array.of(1), 'a list with a gap': [1, undefined], 'no number': NaN, 'a map': new Map() })) {
   await check(`${what} are refused: the file would lose them`, async () => {
     const { baked } = await game(4);

@@ -22,14 +22,17 @@ export function fetchBaked(quality) {
 export function* baked(ctx, name, work) {
   const file = `${name}.${ctx.quality}`;
   if (files.has(file)) {
-    let data = null, lost = null;
-    files.get(file).then((d) => { data = d; }, (err) => { lost = err; });
+    let got = null;
+    files.get(file).then((data) => { got = { data }; }, (err) => { got = { err }; });
     files.delete(file);
-    while (!data && !lost) { waiting(); yield; }
-    if (data) return { result: yield* unpack(data), fresh: false };
-    console.warn(`[baked] working out ${file} here:`, lost.message);
+    while (!got) { waiting(); yield; }
+    try {
+      if (got.err) throw got.err;
+      return { result: yield* unpack(got.data), fresh: false };
+    } catch (err) { console.warn(`[baked] working out ${file} here:`, err.message); }
   }
-  const result = yield* rounded(yield* work());
+  const result = yield* work();
+  try { yield* rounded(result); } catch (err) { if (globalThis.__bake) throw err; reportError(err); } // here it is only a number that is not cut, or not a number
   globalThis.__bake?.(file, JSON.stringify(pack(result)));
   return { result, fresh: true };
 }

@@ -21,6 +21,9 @@ const browser = await pw.chromium.launch();
 async function city(quality) {
   const page = await browser.newPage({ viewport: { width: 640, height: 400 } }), t = Date.now(), faults = [];
   page.on('pageerror', (err) => faults.push(err.message)); // of a feature that broke while the city was built
+  // What was missing would be missing for everybody: the game goes on without a file that does not come, and only says so in the console.
+  page.on('console', (m) => { if (m.type() === 'warning' && /^\[(data|loading|later|baked)/.test(m.text())) faults.push(m.text()); });
+  page.on('requestfailed', (r) => { if (r.url().startsWith(url)) faults.push(`${r.url()}: ${r.failure()?.errorText}`); });
   await page.addInitScript(() => { const kept = window.__kept = {}; window.__bake = (file, text) => { kept[file] = text; }; });
   await page.goto(`${url}?t=14&quality=${quality}`, { waitUntil: 'commit' });
   await page.waitForFunction(() => window.__game?.ready, null, { timeout: 900_000, polling: 500 });
@@ -51,7 +54,7 @@ try {
   writeFileSync(page0, plain.replace('<meta name="viewport"', `<meta name="baked" content="${files.join(' ')}" />\n  <meta name="viewport"`));
   for (const quality of levels) {
     const after = await city(quality);
-    if (Object.keys(after.kept).length) throw new Error(`the game did not use ${Object.keys(after.kept)}`);
+    if (Object.keys(after.kept).length) throw new Error(`worked out only the second time, or not read from the file: ${Object.keys(after.kept)}`);
     if (after.counts !== before[quality].counts) throw new Error(`another city came out:\n${before[quality].counts}\n${after.counts}`);
   }
 } catch (err) {

@@ -19,7 +19,6 @@ function inner(v) {
 
 /** Makes a result what it would be if it came from the file: whoever works it out must get the same city. Changes the things in its lists, and fails on what a file cannot hold. */
 export function* rounded(result) {
-  if (!plain(result)) return inner(result);
   for (const key in result) {
     const v = result[key];
     if (!listed(v)) { result[key] = plain(v) ? yield* rounded(v) : inner(v); continue; }
@@ -57,8 +56,8 @@ function columnsOf(list) {
 
 /** The other way round. */
 export function* unpack(data) {
-  if (!plain(data)) return data;
-  if (!data.columns) { for (const key in data) data[key] = yield* unpack(data[key]); return data; }
+  if (!plain(data)) throw new Error('not what bake.mjs wrote');
+  if (!data.columns) { for (const key in data) if (plain(data[key])) data[key] = yield* unpack(data[key]); return data; }
   const list = [], columns = data.columns.map((c) => ({ ...c, run: 0, left: c.runs[0], n: 0, last: 0 }));
   for (let i = 0; i < data.list; i++) {
     const o = {};
