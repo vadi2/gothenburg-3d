@@ -286,7 +286,7 @@ export function createMaterials(ctx) {
     });
     const table = names.map((name) => { const { size: [w, h], break: how, shift = 0.43 } = MATERIALS[name]; return `vec4(${float(1 / w)}, ${float(1 / h)}, ${float(layerOf(name))}, ${float(how === 'turn' ? 0 : shift)})`; });
     const grains = names.flatMap((name, i) => (grainOf(name) ? [`i == ${i} ? ${float(grainOf(name))} : `] : [])).join('');
-    const laid = (read) => (some ? `Photo p_ = ${read}; float grain = ${grains}0.0; return grain > 0.0 ? photoGrain(p_, grain, px * m.xy, py * m.xy) : p_;` : `return ${read};`);
+    const laid = (read) => (some ? `Photo p_ = ${read}; float grain = ${grains}0.0; if (grain > 0.0) p_ = photoGrain(p_, grain, px * m.xy, py * m.xy); return p_;` : `return ${read};`);
     const pick = `const vec4 ${picker}List[${names.length}] = vec4[](${table.join(', ')});
   Photo ${picker}Pick(int i, vec2 p, vec2 px, vec2 py) { vec4 m = ${picker}List[i]; ${laid('photoLoose(m.z, p * m.xy, px * m.xy, py * m.xy, m.w)')} }
   Photo ${picker}Fixed(int i, vec2 p, vec2 px, vec2 py) { vec4 m = ${picker}List[i]; ${laid('photoRead(m.z, p * m.xy, px * m.xy, py * m.xy)')} }`;
