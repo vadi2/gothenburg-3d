@@ -55,7 +55,7 @@ import * as ovreEriksberg from './ovre-eriksberg.js';
 import * as farjenas from './farjenas.js';
 import * as sannegardSlabs from './sannegard-slabs.js';
 import * as schoolsWest from './schools-west.js';
-import * as lundbyWorks from './lundby-works.js';
+import * as lundbyWorks from './lundby-halls.js';
 import * as smallRows from './small-rows.js';
 import * as westOddHouses from './west-odd-houses.js';
 import * as villaRoofsWest from './villa-roofs-west.js';

@@ -2,7 +2,7 @@
 // survey and aerial photos. Only the pale fronts of the first three were seen; the other walls are assumed: docs/reference/uneven-west.md.
 // Further north two grey halls of sheet, and two houses with shops, white like the one wall that was seen.
 import { INDUSTRY, LAMELLA } from '../styles.js';
-import { SEDUM_ROOF } from './lundby-works.js';
+import { SEDUM_ROOF } from './lundby-halls.js';
 import { keepDecks, settleHouses } from './settle.js';
 
 const PALE = '#d2cdbf', GREY = '#b4b6b3'; // walls
