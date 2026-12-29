@@ -42,7 +42,7 @@ import { FENCE_ITEMS, atFence, booms, drawBoom, drawLedge } from '../bridges/doc
 import { drawEdges, onPierDeck, PARAPET, planEdges } from '../bridges/edges.js';
 import { drawBikeDeck, widenBikeDeck } from '../bridges/bike-deck.js';
 import { bandDepth, liftTowers, LIFT_HALF, nightLines, suspension, wedgePier } from '../bridges/great.js';
-import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
+import { isIndoors } from '../bridges/indoors.js';
 import { footEdge, footLegs, isFootbridge } from '../bridges/footbridge.js';
 import { floorAt, inPool, poolStreet, shutAt } from '../bridges/own-floors.js';
 import { drawPiers, planPiers } from '../bridges/piers.js';
@@ -95,7 +95,7 @@ export default {
     layWedges(decks, deckAt, ground);
     const poolStreets = new Set(segments.filter(poolStreet)); // the harbour pool has floors of its own
     for (const s of poolStreets) owned.add(s);
-    for (const s of segments) if (isLisebergBridge(s)) owned.add(s); // landmarks/liseberg-bridge.js
+    for (const s of segments) if (isIndoors(s)) owned.add(s); // landmarks/liseberg-bridge.js
     const majors = decks.filter((d) => d.major), piers = planPiers(outlines, shore, deckAt, ground), platforms = planPlatforms(buildings, shore, deckAt, ground, piers);
 
     ctx.stats.bridgeLampsMoved = lampsOutOfWater(points.street_lamp, decks.filter((d) => !d.land), shore, deckAt);
