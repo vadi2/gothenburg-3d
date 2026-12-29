@@ -258,7 +258,7 @@ async function boot() {
   }
   first.done();
   await loading.settle(update, { calm: 5 });
-  for (const clear of ctx._scraps.splice(0)) clear();
+  if (loading.complete()) for (const clear of ctx._scraps.splice(0)) clear();
   const settled = performance.now();
   ctx.stats.tidied = await loading.tidy();
   ctx.timings.tidy = Math.round(performance.now() - settled);

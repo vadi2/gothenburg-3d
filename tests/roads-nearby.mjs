@@ -1,6 +1,6 @@
 // What the features that place things ask by the hundred thousand. No browser.
 // 1. ctx.roadsNearby() finds what ctx.nearestRoad() finds, wherever one asks and in whatever order.
-// 2. A Grid that remembers the cell asked about last still sees what is put there afterwards.
+// 2. A Grid that remembers the cell asked about last still sees what is put there afterwards, and a Table gives the same as a Grid, in the same order.
 // 3. ctx.spare() gives a feature its time, no more, and ends its turn when it waits for others.
 // 4. ctx.postAt() without a direction finds whatever stands there, also beside something that has been put away,
 //    and below a bridge or on it, whichever it stands on.
@@ -8,7 +8,7 @@
 import { createRoadIndex } from '../src/core/road-index.js';
 import { createSpareTime, waiting } from '../src/core/spare-time.js';
 import { distSqToSegment, ringTester } from '../src/core/geo.js';
-import { Grid } from '../src/core/spatial.js';
+import { Grid, Table } from '../src/core/spatial.js';
 import posts, { MARGIN } from '../src/features/posts.js';
 import { groundY } from '../src/core/street-height.js';
 
@@ -89,17 +89,22 @@ for (const [what, count, size, step] of [['streets far apart', 150, 600, 80], ['
   check('at a junction the same street', !wrong, `${wrong} wrong`);
 }
 {
-  const grid = new Grid(6), all = [];
-  let wrong = 0;
+  const grid = new Grid(6), table = new Table(6, 3), all = [];
+  let wrong = 0, other = 0;
+  const differs = (places, things) => places.length !== things.length || places.some((p, k) => table.data[p] !== things[k].x || table.data[p + 1] !== things[k].z || all[table.data[p + 2]] !== things[k]);
   for (let i = 0; i < 20000; i++) {
     const x = (rnd() - 0.5) * 60, z = (rnd() - 0.5) * 60, r = (i % 3) * 2, cell = (v) => Math.floor(v / 6);
     const right = (r) => all.filter((p) => cell(p.x) >= cell(x - r) && cell(p.x) <= cell(x + r) && cell(p.z) >= cell(z - r) && cell(p.z) <= cell(z + r)).length;
     if (i % 100 === 0) all.push({ x, z });
     if (grid.at(x, z).length !== right(0) - (i % 100 === 0)) wrong++; // asked right before something is put there, and after
-    if (i % 100 === 0) grid.insert(all.at(-1), x, z, x, z);
+    if (differs(table.at(x, z), grid.at(x, z))) other++;
+    if (i % 100 === 0) { grid.insert(all.at(-1), x, z, x, z); table.add(x, z, all.length - 1); }
+    if (i % 10 === 0) { all.push({ x: z, z: x }); grid.insert(all.at(-1), z, x, z, x); table.add(z, x, all.length - 1); }
+    if (differs(table.at(x, z), grid.at(x, z)) || differs(table.near(x, z, r), grid.near(x, z, r))) other++;
     if (grid.at(x, z).length !== right(0) || grid.near(x, z, r).length !== right(r)) wrong++;
   }
   check('a grid finds what has just been put there', !wrong, `${all.length} things, ${wrong} wrong`);
+  check('a table finds the same in the same order', !other, `${other} other`);
 }
 for (const hurried of [true, false]) {
   const real = performance.now, time = createSpareTime(() => hurried), said = hurried ? 'behind the loading screen' : 'while riding';
