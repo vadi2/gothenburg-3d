@@ -7,7 +7,7 @@
 import { hash01 } from '../../core/geo.js';
 import { paint } from '../../core/landmark-kit.js';
 import { onto } from './corner-turrets.js';
-import { LIT, UNLIT, at } from './facade.js';
+import { at, LIT, threshold, UNLIT } from './facade.js';
 import { edge } from './linne-row.js';
 
 const brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), flat = (h) => paint(h, 0);
@@ -142,7 +142,7 @@ function block(p, f, drop) {
   { // Haga Östergata between the end bays: a single gable, and a glazed bay over the doors
     const M = SMID.len, w = M / 6; full(SMID, 1.5 * w, 'slim'); for (let k = 1; k < 6; k++) pier(SMID, k * w);
     for (const k of [0, 2, 4, 5]) { upper(SMID, (k + 0.5) * w, false); lower(SMID, (k + 0.5) * w, [-1.45, 1.45]); }
-    const c = 3.5 * w; f.window(...at(SMID, c), ...SMID.n, 0.05, 2.6, 2.7, { frame: IRON, fw: 0.08, out: 0.04, bars: [3, 1], glass: DARK, bar: IRON, door: true, panes: true });
+    const c = 3.5 * w; f.window(...at(SMID, c), ...SMID.n, threshold(p, ...at(SMID, c), ...SMID.n, 2.6), 2.6, 2.5, { frame: IRON, fw: 0.08, out: 0.04, bars: [3, 1], glass: DARK, bar: IRON, door: true, panes: true });
     const r = [at(SMID, c - 2.4), at(SMID, c - 1.9, 1), at(SMID, c + 1.9, 1), at(SMID, c + 2.4)]; f.walls(r, 5, 14.4, PIER); f.quad(PIER, ...r.map((v) => V(v, 5)), DOWN);
     for (const y of [5.7, 8.9, 12.1]) f.window(...at(SMID, c, 1), ...SMID.n, y, 3.3, 2, { frame: IRON, fw: 0.05, out: 0.02, bars: [3, 1], bar: PIER, lit: 0.5, depth: 0.12 });
     f.quad(VERD, ...r.map((v) => V(v, 14.4)), UP); f.quad(SLATE, ...[at(SMID, c - 2.4), at(SMID, c + 2.4), at(SMID, c + 2.4, -2.4), at(SMID, c - 2.4, -2.4)].map(([x, z], i) => [x, i < 2 ? 14.4 : 14.9, z]), UP);
