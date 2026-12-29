@@ -59,6 +59,7 @@ import { KAGGELED_GROUND, KAGGELED_SQUARE } from '../yards/kaggeledstorget.js';
 import { KEILLERS_GROUND } from '../yards/keillers-pond-ground.js';
 import { RAMBERG_GROUND } from '../yards/ramberg-yard-ground.js';
 import { JOHANNEBERG_GROUND } from '../yards/johannebergsskolan-yard.js';
+import { RINGON_GROUND } from '../yards/ringon-park.js';
 import { OVERAS_GROUND } from '../yards/overas-grounds.js';
 import { DELSJO_GROUND } from '../yards/delsjo-grounds.js';
 
@@ -126,7 +127,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 47
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
   ...LUNDEN_GROUND,
-  ...JOHANNEBERG_GROUND,
+  ...JOHANNEBERG_GROUND, ...RINGON_GROUND,
   ...RAMBERG_GROUND, ...KEILLERS_GROUND,
   ...OVERAS_GROUND, ...DELSJO_GROUND,
   ...KAGGELED_GROUND,
