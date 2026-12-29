@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { ROOM, UNLIT, at, edges, lid, wall } from './facade.js';
 
-const BRICK = paint('#b39a68', 'brick'), CONCRETE = paint('#aaa69c', 'step'), FASCIA = paint('#cfcfc9', 'step'), FELT = paint('#4c5154', 'roofing'), BLACK = paint('#22262a', 0), PALE = paint('#d9d8d0', 0), PINE = paint('#a9814f', 'wood');
+const BRICK = paint('#b39a68', 'brick'), CONCRETE = paint('#aaa69c', 'concrete'), FASCIA = paint('#cfcfc9', 'step'), FELT = paint('#4c5154', 'roofing'), BLACK = paint('#22262a', 0), PALE = paint('#d9d8d0', 0), PINE = paint('#a9814f', 'wood');
 const WOOD = paint('#7d5233', 'wood'), BLUE = paint('#26314a', 0), DUCT = paint('#a9adad', 0), PANEL = paint('#cbcac3', 'step');
 
 /** Outlines in metres of the world, `top` the eaves in metres above the sea, `foot` a spot on the lane and its height. By their number in the outline: `glass` walls of the sunken entrances, `middle` the front of the middle block, `gone` closed sheds of the map that are none: the canopy of the northern hall, drawn here with its door, and one on the lane, where the aerial photo has asphalt. */

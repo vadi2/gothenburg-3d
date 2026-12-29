@@ -77,8 +77,8 @@ export const way = (p, F, t, w, top) => { (F.gaps ??= []).push([t, w + 0.3]); F.
  * `name` = where the name board hangs if there is no room between the door and what stands out above it: { y: its middle, out: how far from the wall, t: along the wall, else over the door }.
  */
 export function counter(e, ts, door, head, eave, bare = false, name = null) {
-  const all = [...ts, door], m = (Math.min(...all) + Math.max(...all)) / 2;
-  return { at: at(e, m), out: e.n, w: Math.max(...all) - Math.min(...all) + 1.5, door: door - m, head, eave, axes: bare ? [] : ts.map((t) => t - m), name: name && { up: name.y - head, out: name.out, u: (name.t ?? door) - m } };
+  const all = [...ts, door], m = (Math.min(...all) + Math.max(...all)) / 2, k = (e.b[0] - e.a[0]) * e.n[1] - (e.b[1] - e.a[1]) * e.n[0] < 0 ? -1 : 1; // `shops` measures the other way along a wall whose outside is on the other hand
+  return { at: at(e, m), out: e.n, w: Math.max(...all) - Math.min(...all) + 1.5, door: k * (door - m), head, eave, axes: bare ? [] : ts.map((t) => k * (t - m)), name: name && { up: name.y - head, out: name.out, u: k * ((name.t ?? door) - m) } };
 }
 
 /** A name board before the ledge that `walls` puts round a house at the height `band`. */
