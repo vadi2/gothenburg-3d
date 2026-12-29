@@ -1,9 +1,10 @@
 // The work behind far-models.js, without three.js: a worker does it (worker-far.js).
+import { FULL } from './pack-geometry.js';
+
 const CELL = 1;            // m
 const WORTH = 300;         // triangles saved: fewer are not worth a mesh of their own
 
 const plain = new WeakMap(); // position -> its numbers; tiles of one mesh share their corners
-const FULL = new Map([[Int8Array, 127], [Uint8Array, 255], [Int16Array, 32767], [Uint16Array, 65535]]); // what stands for 1 when normalized
 /** The corners of a mesh as plain numbers x, y, z, in metres of its own: read one by one through getX() they cost several times as much. */
 export function numbers(p) {
   const { array, itemSize } = p, normalized = p.normalized && !(array instanceof Float32Array); // three.js leaves those as they are
@@ -20,7 +21,7 @@ export function numbers(p) {
 }
 
 /** The coarse versions of meshes sharing one local frame (a house and its window frames). parts: { index: array or null,
- * attributes: { name: { array, itemSize, normalized } } }. Returns the attributes of one mesh without index each, or null where it would save too little. */
+ * attributes: { name: { array, itemSize, normalized, stride } } }, see pack-geometry.js. Returns the attributes of one mesh without index each, or null where it would save too little. */
 export function coarsen(parts) {
   const cells = new Map(), sum = []; // cell -> number; x, y, z, weight per number
   const corners = [], sizes = [];    // per geometry: the cell of every corner, the size of every triangle
@@ -58,13 +59,13 @@ export function coarsen(parts) {
     if (own.length / 3 - kept.size < WORTH) { out.push(null); continue; }
     const far = {};
     for (const name in attributes) {
-      const { array, itemSize, normalized } = attributes[name], to = new array.constructor(kept.size * 3 * itemSize);
+      const { array, itemSize, normalized, stride = itemSize } = attributes[name], to = new array.constructor(kept.size * 3 * stride);
       let o = 0;
       for (const [first] of kept.values()) for (let i = first; i < first + 3; i++) {
         if (name === 'position') { const s = 4 * own[i]; for (let e = 0; e < 3; e++) to[o++] = sum[s + e] / sum[s + 3]; }
-        else for (let e = 0, v = (ix ? ix[i] : i) * itemSize; e < itemSize; e++) to[o++] = array[v + e];
+        else for (let e = 0, v = (ix ? ix[i] : i) * stride; e < stride; e++) to[o++] = array[v + e];
       }
-      far[name] = name === 'normal' && to instanceof Float32Array ? bytes(to) : { array: to, itemSize, normalized };
+      far[name] = name === 'normal' && to instanceof Float32Array ? bytes(to) : { array: to, itemSize, normalized, stride };
     }
     out.push(far);
   }

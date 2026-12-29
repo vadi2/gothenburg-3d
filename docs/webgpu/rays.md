@@ -21,7 +21,7 @@ const code = rays.wgsl({ group: 2 }) + yourShader;    // and rays.layout as that
 - **Colours and tints: sRGB, red in the lowest byte** (the order of rgba8). High byte of a colour: how much light goes through (0 solid, 2 to 255 clear); by `seed`, both functions. **1 is a shell:** solid from outside, but a ray that starts inside comes out, like bit 3 of the flags for single triangles, which must face outward (trunks: the drawn one bends inside the straight one of the rays).
 - `update(most)`: `most` bytes may be sent at once, for when no picture waits; without it a few megabytes. Each worker holds up to six meshes.
 - `update()` first, then encode: it may replace `bindGroup` (buffers grow or are packed; it submits that copy itself). Nothing becomes ready without `update()`; `rays.busy` says if something is on its way.
-- Flags: bit 0, casts no sun shadow (`traceAny` passes it); bit 1, moves; bit 2, ground: a ray that starts less than 0.5 m under it goes through (hidden layers of the ground); bit 3, closed body: a ray that starts inside comes out (figures of people, coarser than what is drawn), and its triangles must face outward. Put moving instances after the still ones, and give `still`.
+- Flags: bit 0, casts no sun shadow (`traceAny` passes it); bit 1, moves; bit 2, ground: a ray that starts less than 0.8 m under it, measured straight to the face, goes through (hidden layers of the ground: grass over rock, a road over its hollow), if it faces up and is less than about 72 degrees steep; bit 3, closed body: a ray that starts inside comes out (figures of people, coarser than what is drawn), and its triangles must face outward. Put moving instances after the still ones, and give `still`.
 - An instance whose mesh is not ready, or whose matrix is flat (scale 0), is left out. A removed mesh is passed over at once; its room is used again.
 - `updateMesh(id, positions)` needs `dynamic: true` or at most 512 triangles (only those keep what a refit needs); returns false otherwise, or while the mesh is being replaced.
 - Full (`maxTriangles`, standard 1.5 million, high 6 million, less if the device's buffers are smaller: 3.05 million at 128 MB): meshes of strictly lower `importance` leave, the least first
@@ -29,6 +29,7 @@ const code = rays.wgsl({ group: 2 }) + yourShader;    // and rays.layout as that
 - `uploadBytes`: 4 MB a picture (standard), 8 MB (high). Bindings: 5 read-only storage buffers.
 
 ## For whoever feeds it
+- **Any triangle lets a ray out that started less than 0.1 m behind it**: what is drawn may lie a little deeper than the rays have it (a hedge that its own shader bends: 3.5 cm).
 - `core/perf.js` hides originals (`layers.mask = 0`) and draws tiles and **copies with only the instances in view**. Rays want the originals with all instances (behind the camera too), not the copies.
 - What the game's own shaders place or bend (close trees, people, the rider) is wrong or missing if its matrix and vertices are taken as they are.
 - `setMesh` copies the used corners on the page (1.2 million triangles: 40 ms in all), so feed a few meshes per picture while riding.

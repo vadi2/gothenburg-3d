@@ -1,4 +1,4 @@
-// What the river's shores are beyond the western edge of the old map, at Rya and Nya Varvet: quays, laid stones, bare rock and beaches. All of it was one bank
+// What the river's shores are at Marieholm, and beyond the western edge of the old map, at Rya and Nya Varvet: quays, laid stones, bare rock and beaches. All of it was one bank
 // of grass. Read off the city's aerial photo of 2025 (0.2 m a pixel; docs/reference/far-shores.md); the line of the shore is the map's. How high the rock
 // stands above the water's edge and how far a beach runs out are guesses.
 // No three.js or ctx here.
@@ -36,14 +36,21 @@ const STRETCHES = [
   ['rock', -4904.1, -2338.6, -4914.6, -2362.9],
   ['sand', -4914.6, -2362.9, -4927.3, -2368.2, -4953.1, -2364],
   ['rock', -4953.1, -2364, -4958.1, -2357.2, -4956.5, -2339.7, -4993, -2334.7, -5002.1, -2346.2],
+  // In the city itself: the basin below the railway's bridges at Marieholm, concrete all round, and laid stones from there on under the bridges.
+  ['quay', 1441.5, 2216.3, 1446.7, 2231.3, 1356.4, 2262.3, 1375.9, 2319, 1406.7, 2308.1, 1417.6, 2339.8, 1422.5, 2354.2, 1391.3, 2364.8, 1403.5, 2400.1, 1493.9, 2369.3, 1495.4, 2373.3, 1496.8, 2373.5, 1498.6, 2383],
+  ['stones', 1498.6, 2383, 1494.8, 2384, 1503.6, 2400.4, 1505.4, 2407.4, 1503.9, 2420.2, 1507.8, 2435.4, 1515.7, 2441.1, 1518, 2445.1],
 ];
-const NEAR = 2.5, PARTS = STRETCHES.flatMap(([kind, ...p]) => Array.from({ length: p.length / 2 - 1 }, (_, i) => [kind, p[2 * i], -p[2 * i + 1], p[2 * i + 2], -p[2 * i + 3]]));
+const NEAR = 2.5;
+/** Each stretch with the box round it, or every piece of shore in the city would be measured against all of them. */
+const BOXED = STRETCHES.map(([kind, ...p]) => {
+  const xs = p.filter((_, i) => i % 2 === 0), zs = p.filter((_, i) => i % 2).map((n) => -n), parts = xs.slice(1).map((x, i) => [xs[i], zs[i], x, zs[i + 1]]);
+  return { kind, parts, x0: Math.min(...xs) - NEAR, x1: Math.max(...xs) + NEAR, z0: Math.min(...zs) - NEAR, z1: Math.max(...zs) + NEAR };
+});
 
 /** What the shore is here (the middle of a piece of it): 'quay', 'stones', 'rock', 'sand', or null elsewhere. */
 export function farShore(x, z) {
-  if (x > -3955 || x < -5013 || z < 1590 || z > 2480) return null;
   let best = NEAR ** 2, found = null;
-  for (const [kind, ...s] of PARTS) { const d = distSqToSegment(x, z, ...s); if (d < best) { best = d; found = kind; } }
+  for (const { kind, parts, x0, x1, z0, z1 } of BOXED) if (x > x0 && x < x1 && z > z0 && z < z1) for (const s of parts) { const d = distSqToSegment(x, z, ...s); if (d < best) { best = d; found = kind; } }
   return found;
 }
 
