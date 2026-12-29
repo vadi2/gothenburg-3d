@@ -114,15 +114,16 @@ fn open_(at: vec3f, flat_: vec3f, metres: f32) -> f32 {
     let moves = length((textureLoad(way, p, 0).xy - (was.xy / was.w * vec2f(0.5, -0.5) + 0.5 - uv)) * frame.gSize.xy) > 1.2 || textureLoad(way, p, 0).z > 0.9;
     let rider = S.rider.w > 0.5 && length(at.xz - S.rider.xz) < 1.1 && at.y > S.rider.y + 0.22 && at.y < S.rider.y + 2.3;
     let water = k.b > 0.05 && k.b < 0.1 && k.a < 0.37 && flat_.y > 0.8;
-    // A crown is seen from below, and there no leaf looks up. Rime dulls its green all through, and snow hangs in it in clumps. (Blades of grass do look up: they get the snow below.)
+    let lands = up > 0.0 && !moves && !rider && !water;
+    // A crown is seen from below, and there no leaf looks up. Rime dulls its green all through, and snow hangs in it in clumps. (Blades of grass do look up: they get the snow below, unless the wind shakes them.)
     if (isLeaf(k)) {
       // Trees far off are flat pictures: seen from any side it must not run in stripes. Leaves sway through it, so the clumps are large and soft.
       let clumps = (noise(at.xy * 1.5) + noise(at.zy * 1.5 + 40.0)) * 0.3 + mix((noise(at.xy * 3.7) + noise(at.zy * 3.7 + 40.0)) * 0.2, 0.2, smoothstep(50.0, 130.0, metres));
-      let hangs = S.lies * (1.0 - smoothstep(0.6, 0.9, n.y));
+      let hangs = S.lies * select(1.0, 1.0 - smoothstep(0.6, 0.9, n.y), lands);
       let grey = dot(c.rgb, vec3f(0.3, 0.6, 0.1)) * vec3f(1.1, 0.98, 0.8);
       c = vec4f(mix(mix(c.rgb, grey, 0.65 * hangs), vec3f(0.78, 0.80, 0.84), hangs * (0.12 + 0.36 * smoothstep(0.34, 0.62, clumps))), c.a);
     }
-    if (up > 0.0 && !moves && !rider && !water) {
+    if (lands) {
       throwDice(p, 9u);
       var wear = Wear(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
       if (flat_.y > 0.85 && leaf < 0.5) { wear = wearAt(at, (noise(at.xz * 0.7) - 0.5) * 0.3 + (grain - 0.5) * 0.06); }
