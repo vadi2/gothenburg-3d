@@ -260,7 +260,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-1158, 1735) 20 x 110 m: in the game a big hall roof with red-green moss and a pale strip along it, beside the blocks; in the photo a garden street with pergola, beds, paths and three small sand playgrounds.
 - (-1130, 1865) 35 x 70 m: in the game one flat dark grey roof with six boxes; in the photo a lower roof of gravel and moss, with a narrow raised floor along the middle and a greenhouse-like lantern in the north.
 
-## T40: Inom Vallgraven, Vasastaden, Heden, Avenyn (71)
+## T40: Inom Vallgraven, Vasastaden, Heden, Avenyn (70)
 - **(205, -95)** 110 x 50 m: in the game one flat grey roof; in the photo a U of dark pitched roofs with two deep courtyards and a white pyramid roof between them.
 - **(230, -60)** 90 x 40 m: in the game grey flat bands and one orange roof with a mint rectangle; in the photo green copper roofs to the west and dark red tile roofs with courtyards to the east.
 - **(500, -80)** 75 x 95 m: in the game the courtyard has a blank grey floor and a black tower block stands at its north-east; in the photo a lower grey block with a bright blue pool, a glass roof and a second open court; roof edges are copper green all round.
@@ -279,7 +279,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - **(1055, 475)** 35 x 75 m: in the game a closed cream roof with boxes; in the photo an open parking deck with about 40 cars.
 - **(1230, 105)** 270 x 230 m: in the game the arena's roof is dark brown planks; in the photo it is dark blue-grey, and on the west side it hangs from white masts with thick white stays, with ULLEVI GÖTEBORG in big white letters.
 - **(1262, 538)** 55 x 50 m: in the game a smooth empty grey patch, partly under trees; in the photo a big concrete skate park with bowls, banks and steps.
-- **(333, 618)** 40 x 38 m: in the game strong dark red; in the photo grey-violet with turrets and a deep courtyard.
 - **(595, 825)** 45 x 80 m: in the game one flat mint sheet with boxes; in the photo a green copper roof only to the south-west, a dark flat middle with plant and a white-blue edge to the north-east.
 - **(640, 890)** 60 x 110 m: in the game the block at Avenyn is one closed pale green roof with a hole of 15 x 15 m; in the photo two wings, copper on Avenyn and grey flat roof on the east side, with a long narrow courtyard about 10 x 65 m between.
 - **(835, 1087)** 75 x 60 m: in the game the roof of Stadsteatern is brown tiles (only the top of the stage tower green); in the photo it is green copper, with a black flat roof on the low east wing.
@@ -322,7 +321,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (210, 712) 25 x 35 m: in the game the whole house is grey-green; in the photo its south-west half has bright red roofs with green turrets.
 - (335, 1125) 30 x 60 m: in the game there is lawn with a narrow drive west of Vasakyrkan; in the photo a gravel and stone square lies in front of the tower.
 - (396, 1012) 10 x 60 m: in the game the slope above the parked cars in Vasaparken has a row of grey triangles sticking out of the grass, with smeared grey ground; in the photo a grass slope with bushes.
-- (487, 805) 45 x 75 m: in the game green on the street side and pale blue behind; in the photo dark roofs all round, green for only 25 m, and a closed roof over the northern third.
+- (487, 805) 45 x 75 m: in the photo a closed roof with plant covers the northern third of the yard behind Avenyn 21 and 23; in the game that part of the yard is open.
 - (830, 1185) 75 x 30 m: in the game the roof of the art museum is brown-grey stone slabs; in the photo smooth light grey metal with a long glass roof light along it.
 - (930, 1115) 60 x 70 m: in the game the hill behind Götaplatsen is a flat yard with a patch of grass and grey spots; in the photo a ridge of bare rock with deep cuts, 60 m long.
 - (1080, 660) 40 x 30 m: in the game a blank flat grey annex; in the photo a bright green terrace (13 x 18 m), a dark wing and a gravel terrace.
