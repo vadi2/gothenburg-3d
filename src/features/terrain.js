@@ -1,6 +1,7 @@
 // Hills. Loads the height grid (pipeline/build_terrain.py: the city's laser-scanned ground), makes ctx.heightAt follow it
 // and draws the ground. Flat layers are laid onto the hills later by terrain-drape.js.
 // The river, canals and quays are y = 0.
+import { ASPHALT_GREY } from '../core/asphalt-look.js';
 import { inside } from '../core/beyond-edge.js';
 import { withStrips } from '../core/beyond-edge.js';
 import { HILL, NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
@@ -156,7 +157,9 @@ export function beyondUniforms(THREE) {
 /** Draws that map once the trees have been asked for, which nothing at the start waits for. */
 function mapWoods(ctx) {
   const { THREE } = ctx, uniforms = woodsUniforms(THREE);
-  let asked = false;
+  let asked = false, mapped;
+  /** Settles when woodAt and rockAt are there, or will not come. */
+  ctx.terrain.woodsMapped = new Promise((resolve) => { mapped = resolve; });
   ctx.onUpdate(() => {
     if (asked) return;
     asked = true;
@@ -228,7 +231,7 @@ function mapWoods(ctx) {
         const holds = c >= 0 && r >= 0 && c < w && r < h && data[(r * w + c) * 4 + 2] > SOIL * 0.7 ? EARTH_HOLDS : ctx.terrain.woodAt(x, z) > 0.5 ? SOIL_HOLDS : 0;
         return (1 - n[1]) * 11 - holds > 0.76;
       };
-    });
+    }).catch((err) => console.warn('[terrain] no map of woods and rocks:', err.message)).then(mapped);
   });
 }
 
@@ -247,7 +250,7 @@ export function groundNoise(THREE) {
 
 // The photographed materials (src/core/materials.js) that lie over the drawn ground once they have arrived. What is drawn
 // decides which one a pixel gets, and keeps the colours, the wear and all that is larger than a picture.
-const PHOTOS = ['lawn', 'forest-floor', 'rock', 'gravel', 'asphalt-worn', 'concrete-slabs', 'soil'];
+const PHOTOS = ['lawn', 'forest-floor', 'rock', 'gravel', 'asphalt-new', 'concrete-slabs', 'soil'];
 const LAID = /* glsl */`
 const int G_LAWN = 0, G_WOOD = 1, G_ROCK = 2, G_GRAVEL = 3, G_ASPHALT = 4, G_SLABS = 5, G_SOIL = 6; // as in PHOTOS
 int groundPhoto = G_LAWN;       // which photo
@@ -294,7 +297,7 @@ vec3 openLand(vec2 p, vec2 q, vec3 near, vec3 mid, float wide, float grit, float
     float y = mod(l.y + 24.0, 16.0), bay = step(min(y, 16.0 - y), 5.0);
     float line = max(pLine(abs(mod(l.x, 2.5) - 1.25), 0.05, pixel) * bay, pLine(min(y, 16.0 - y), 0.05, pixel));
     line *= step(2.5, min(rim2.x, rim2.y)) * smoothstep(-0.25, 0.12, near.r * 0.7 + mid.r + grit * 0.5) * 0.75;
-    vec3 tar = mix(vec3(0.135, 0.134, 0.135), vec3(0.19, 0.183, 0.17), clamp(0.5 + mid.r + wide, 0.0, 1.0)) * (1.0 + grit * 0.45 + mid.g * 0.25);
+    vec3 tar = ${ASPHALT_GREY} * (1.0 + grit * 0.45 + mid.g * 0.12 + wide * 0.2);
     float oil = step(0.45, pHash(floor(vec2(l.x + 1.25, l.y + 24.0) / vec2(2.5, 8.0)))) * (1.0 - smoothstep(0.03, 0.12, pixel));
     tar *= 1.0 - 0.35 * oil * bay * (1.0 - smoothstep(0.2, 0.9, length(vec2(mod(l.x + 1.25, 2.5) - 1.25, min(y, 16.0 - y) - 1.6)) + near.g)); // dripped by parked cars
     float crack = clamp(max(near.b, 0.0) * smoothstep(0.0, 0.2, mid.g) + max(mid.b, 0.0) * 0.8, 0.0, 1.0);
@@ -370,10 +373,10 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float ope
     return mix(slab, vec3(0.31, 0.293, 0.277) * (1.0 + grit * 0.5) * (1.0 - 0.4 * pLine(abs(min(rim.x, rim.y) - 0.15), 0.01, pixel)), kerb);
   }
   groundPhoto = G_ASPHALT;
-  vec3 asphalt = mix(vec3(0.17, 0.168, 0.166), vec3(0.225, 0.213, 0.195), clamp(0.5 + wide * 1.2 + mid.r * 0.9, 0.0, 1.0));
-  asphalt *= 1.0 + (field - 0.7) * 0.5 + grit * 0.5 + mid.g * 0.25 - stain * 0.3 + walked * 0.12;
+  // The grey of the streets (core/asphalt-look.js) in one even tone, as car parks and yards have in the city's aerial photo: clouds in it look like poured concrete.
+  vec3 asphalt = ${ASPHALT_GREY} * (0.97 + (field - 0.7) * 0.3 + wide * 0.15 + grit * 0.5 + near.g * 0.08 - stain * 0.05);
   float crack = max(near.b, 0.0) * smoothstep(0.0, 0.25, mid.g + 0.05) + max(mid.b, 0.0) * 0.6;
-  asphalt *= 1.0 - 0.75 * clamp(crack * 1.6, 0.0, 1.0);
+  asphalt *= 1.0 - 0.45 * clamp(crack * 1.6, 0.0, 1.0);
   // One mended patch in some of the 9 x 7 m cells.
   vec2 g = q / vec2(9.0, 7.0), id = floor(g); float luck = pHash(id + 3.7);
   if (luck > 0.6) {
@@ -381,7 +384,7 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float ope
     vec2 d = abs((fract(g) - 0.5) * vec2(9.0, 7.0)) - half2 + near.g * 0.04;
     float edge = max(d.x, d.y);
     float inside = 1.0 - smoothstep(-pixel, pixel, edge);
-    asphalt = mix(asphalt, mix(asphalt, vec3(0.115, 0.115, 0.117), 0.65) * (1.0 + (luck - 0.8) * 1.5 + grit * 0.35), inside * 0.85);
+    asphalt = mix(asphalt, mix(asphalt, vec3(0.095, 0.096, 0.098), 0.65) * (1.0 + (luck - 0.8) * 1.5 + grit * 0.35), inside * 0.85);
     asphalt *= 1.0 - 0.4 * pLine(abs(edge + near.r * 0.05), 0.02, pixel) * smoothstep(-0.25, 0.1, near.g + mid.b);
   }
   return asphalt;

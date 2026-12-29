@@ -40,7 +40,7 @@ const STANDS = [...SIDES.map((s) => { const [a, b] = [half(s, RECESS), half(s, F
   ...CORNERS.flatMap(({ x, z }) => [rect(NOTCH, NOTCH + 0.3, 0, IN + 0.3), rect(0, IN + 0.3, NOTCH, NOTCH + 0.3)].map((r) => r.map(([u, v]) => [x * (HX - u), z * (HZ - v)])))];
 
 export default [
-  { name: 'Rambergsvallen', at: [-2160, -1378], origin: [-2148.4, -1335.1], heading: 15.2, door: [HX + 3, 0], open: true, fine: true, build, tall: MAST,
+  { name: 'Rambergsvallen', at: [-2160, -1378], origin: [-2148.4, -1335.1], heading: 15.2, door: [HX + 3, 0], open: true, hollow: true, fine: true, build, tall: MAST,
     solids: [ANNEX, HALL, ...STANDS, ...POSTS.filter((v) => !inAnnex(v)).map(({ s, t }) => box(s, t - 0.25, t + 0.25, 0.25, 0.85)), ...CORNERS.flatMap((c) => c.feet).map(([x, z]) => rect(x - 0.45, x + 0.45, z - 0.45, z + 0.45))] },
 ];
 

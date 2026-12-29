@@ -276,7 +276,9 @@ try {
     land(x, z);
     const layer = ctx.scene.getObjectByName('people-scanned'), { joints, data, stride } = layer.userData.bones, bind = new THREE.Matrix4(), body = new THREE.Matrix4();
     const guests = () => ctx.crowd.groups.filter((g) => g.table && g.mode === 'sit' && !g.up && Math.hypot(g.x - x, g.z - z) < 35).flatMap((g) => g.members.map((p, i) => ({ g, p, i }))).filter(({ p }) => p.glass && p.scan?.row >= 0);
-    for (let i = 0; i < 100 && guests().length < 6; i++) await step(30);
+    await step(60);
+    // Chance seats the guests when one arrives, 2 to 16 of them, and after that nobody comes: too few, and one arrives again.
+    for (let i = 0; i < 20 && guests().length < 8; i++) { land(0, 2000); await step(60); land(x, z); await step(60); }
     await step(40); // who was drawn at the place before keeps a row for a second
     // Where a joint is in the world: where it is in the model, moved by its matrix in the row of this person, then by the matrix of the body.
     const where = ({ scan }, name) => {
