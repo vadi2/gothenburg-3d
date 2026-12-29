@@ -60,6 +60,10 @@ GONE |= {  # T64, Krokslätt south of z 2300, once T53's: heights by guess, and 
         (10041, -26456),  # bare wood beside a car park
         (12464, -29532), (18557, -25018),  # paving under a tree; a vegetable bed
 }
+GONE |= {  # T41
+        (27815, 6778), (27519, 6916), (27951, 6715), (28109, 6642),  # Bagaregården: a forecourt behind hedges in the photos of 2019, 2021, 2023 and 2025
+        (30352, -677),  # Lunden: a villa of 2023, a cleared plot in 2025
+}
 # Outlines of something open that people walk through: a white frame of timber in front of Chalmers.
 OPEN = {(4929, -19969)}
 

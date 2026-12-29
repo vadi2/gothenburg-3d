@@ -76,7 +76,7 @@ const HOUSES = [
   [2606, -2520, 'gamYellow'], [2778, -2502, 'gamCream'], [2648, -2517, 'gamNew'], [2898, -2549, 'gamHigh'], [2816, -2518, 'gamShop'],
   [2496, -2291, 'masen'],
   [2732, -2377, 'skfCorner'], [2783, -2428, 'skfMiddle'], [2840, -2450, 'skfEast'], [2911, -2478, 'skfTall'], [3034, -2526, 'skfWorks'], [3093, -2471, 'skfTwo'], // along Artillerigatan
-  [2873, -2391, 'skfHall'], [2937, -2410, 'skfSaw'], [2989, -2425, 'skfTwo'], [2796, -2393, 'skfOffice1913'], [2802, -2380, 'skfPorch'], [2754, -2376, 'skfOffice1954'], [2866, -2311, 'skfLab'],
+  [2873, -2391, 'skfHall'], [2937, -2410, 'skfSaw'], [2989, -2425, 'skfTwo'], [2796, -2393, 'skfOffice1913', 244, 1], [2802, -2380, 'skfPorch', 89, 1], [2754, -2376, 'skfOffice1954'], [2866, -2311, 'skfLab'],
   [2680, -2212, 'skfHealth'], [2662, -2122, 'skfDark'], // south of the river
 ];
 

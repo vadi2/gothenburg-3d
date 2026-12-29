@@ -6,12 +6,14 @@ import { UNLIT } from './facade.js';
 
 const WALL = paint('#9a9993', 'ochre'), PIER = paint('#8d8b84', 'ochre'), TANK = paint('#8b8882', 'ochre'), LEDGE = paint('#85837c', 'step');
 const CROWN = paint('#3a3734', 0), GAP = paint('#201f1e', 0), FELT = paint('#4a4b4b', 'roofing'), FRAME = paint('#43505a', 0), PLATE = paint('#c9c2bb', 0), IRON = paint('#2c3032', 0);
+const COPPER = paint('#8fb9a5', 0), LANTERN = paint('#e4e5e1', 0);
 
 const APOTHEM = 5.8, HALF = APOTHEM * Math.tan(Math.PI / 8); // half a side of the octagon
 const LEDGE_TOP = 7.2, SHOULDER = 34.4, TANK_TOP = 41.4, TOP = 43.1, BACK = 0.75, FLARE = 0.45;
 const EDGE = HALF - 0.28, INNER = HALF - 0.7; // where the pier's face ends, and where its slanting side meets the wall
 // The column of windows: [bottom, top], the two lowest shut with steel plates. Which wall has it is a guess: the photos do not say where they were taken.
 const PLATES = [[10.5, 13.7], [14.2, 17.3]], PANES = [[17.8, 20.6], [21, 23.7], [24.1, 26.7], [27.1, 28.7], [29.1, 30.7]], STAIRS = 5;
+const MIDDLE = 3.5; // from the axis to the edge of the flat part of the roof
 
 export default [
   { name: 'Lunden water tower', at: [2299, -194], origin: [2298.8, -194.4], heading: 0, door: [0, 0], build: tower },
@@ -62,7 +64,11 @@ function tower(p, f, drop) {
       f.quad(CROWN, P(-w, y, d), P(w, y, d), P(w, y + 0.22, d), P(-w, y + 0.22, d), n);
       f.quad(CROWN, P(-w, y, d), P(w, y, d), P(HALF, y, 0), P(-HALF, y, 0), [0, -1, 0]);
     }
-    f.tri(FELT, P(-wide(0.3), TOP, 0.3), P(wide(0.3), TOP, 0.3), [0, TOP + 0.9, 0], [n[0] * 0.15, 1, n[2] * 0.15]);
+    // Seen from above: a ring of copper that slopes, a flat grey middle, a white lantern.
+    const [l, r] = [-1, 1].map((s) => P(s * MIDDLE * Math.tan(Math.PI / 8), 0, MIDDLE - APOTHEM - FLARE)).map(([x, , z]) => [x, TOP + 0.9, z]), up = [n[0] * 0.3, 1, n[2] * 0.3];
+    f.quad(COPPER, P(-wide(0.3), TOP, 0.3), P(wide(0.3), TOP, 0.3), r, l, up);
+    f.tri(FELT, l, r, [0, TOP + 1, 0], [0, 1, 0]);
   }
+  p.cyl(0.55, 0.6, 1.3, 8, LANTERN, 0, TOP + 1.6, 0);
   p.cyl(0.04, 0.06, 3, 6, IRON, 0.8, TOP + 2.2, 0.4); p.cyl(0.03, 0.05, 2.2, 6, IRON, -0.9, TOP + 1.7, -0.5);
 }

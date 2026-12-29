@@ -82,9 +82,9 @@ export const LOOKS = {
   margarineYard: { ...works, hall: 2, walls: ['#a8603c'], roof: 'gabled', sheet: '#3f4041', lights: 1 }, // workshops of 1.5 floors in brighter brick
   // Ejdergatan and Ånäsvägen north of the works.
   ejderBlue: boards('#a9bcc4', 205), ejderRed: boards('#8f3f36', 76),
-  // 1905: ochre boards and dark windows over an ochre ground floor, black sheet. The corner house also has its carved fronts of level boards, a bay on each street, and on the corner a bay with a blunt grey spire, under a steep roof that swells out over them.
-  anas1905: anas,
-  anasCorner: { ...anas, art: [
+  // 1905: ochre boards and dark windows over an ochre ground floor, grey sheet, paler on the corner house (aerial photo of 2025). The corner house also has its carved fronts of level boards, a bay on each street, and on the corner a bay with a blunt grey spire, under a steep roof that swells out over them.
+  anas1905: { ...anas, sheet: '#6c747b' },
+  anasCorner: { ...anas, sheet: '#99a0a3', art: [
     { kind: 'carvedFront', near: [2286.8, 1501.9], end: 1, at: [5.8, 7.25, ...every(9.4, 2.3, 16)] }, { kind: 'carvedFront', near: [2316, 1512.8], at: every(7.05, 2.36, 8) },
     { kind: 'bulgingRoof', near: [2311.7, 1498.9], ring: [[2264, 1506.2], [2309.6, 1497.5], [2313.7, 1500.3], [2318.3, 1525.3]], corner: [1.75, 1.2, 0.9], spire: [2, 0.7, 2.7],
       strips: [[0, 7.9], [0, 24.9], [2, 8.6]] },

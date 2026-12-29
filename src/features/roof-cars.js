@@ -10,8 +10,9 @@ import { DECK_CARS as KVILLERED_CARS } from '../buildings/districts/fyrklover.js
 import { CARS as BISKOPSGARDEN } from '../buildings/districts/biskopsgarden-decks.js';
 import { CARS as LORENSBERG } from '../buildings/districts/lorensberg-deck.js';
 import { CARS as HOGSBO } from '../buildings/districts/hogsbo-tops.js';
+import { CARS as FROM_ABOVE } from '../buildings/districts/decks-from-above.js';
 
-const CARS = [...WEST_CARS, ...SOUTH_CARS, ...DECK_CARS, ...LORENSBERG, ...KROKSLATT, ...MOLNDAL_SOUTH, ...KVILLERED_CARS, ...BISKOPSGARDEN, ...HOGSBO];
+const CARS = [...WEST_CARS, ...SOUTH_CARS, ...DECK_CARS, ...LORENSBERG, ...KROKSLATT, ...MOLNDAL_SOUTH, ...KVILLERED_CARS, ...BISKOPSGARDEN, ...HOGSBO, ...FROM_ABOVE];
 const LONG = 5, WIDE = 1.95; // m: what fits between the lines
 const LIFT = 0.08, CLEAR = 0.02; // m: what parked.js adds for the asphalt it lays elsewhere, and what is left of it here
 
@@ -26,7 +27,7 @@ export default {
       for (let i = 0; i < list.length; i++) {
         if (i % 2000 === 1999) yield;
         const b = list[i];
-        if (b.c !== 'parking' && b.look !== 'mileLow') continue; // the shops of molndalsvagen.js have a car park on the roof
+        if (b.c !== 'parking' && b.look !== 'mileLow' && b.look !== 'gardaDepot') continue; // cars also stand on the tram depot in Gårda; the shops of molndalsvagen.js have a car park on the roof
         const ring = flatToXZArray(b.r[0]);
         for (const row of left) {
           if (!pointInRing(row.on[0], -row.on[1], ring)) continue;

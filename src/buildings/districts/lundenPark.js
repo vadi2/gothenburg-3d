@@ -33,7 +33,7 @@ export const LOOKS = {
 // The middle of the box round each house (metres east and south), its look.
 const HOUSES = [
   [2398, 99, 'lpSlab9'], [2442, 206, 'lpSlab9short'], [2465, -26, 'lpSlab8'], [2406, 282, 'lpShop'], [2455, 281, 'lpShop'],
-  [2523, -37, 'oldLunden'], [2496, -3, 'oldLundenGym'], [2650, -85, 'newLunden'],
+  [2523, -37, 'oldLunden'], [2496, -3, 'oldLundenGym'], [2610.35, -79.85, 'newLunden'], [2651.45, -92.05, 'newLunden'], [2692.35, -100.35, 'newLunden'], [2653.15, -72.05, 'newLunden'],
   [2604, -7, 'lundenWings'], [2606, 50, 'lundenHall'], [2604, 80, 'lpPavilion'], [2604, 99, 'lpPavilion'], [2617, 117, 'lpPavilion'],
   [2736, 293, 'atriumGarages'], [2751, 293, 'atriumGarages'],
   // Skillnadsgatan and its two short streets, 13 houses. The colours are assumed: the photos are black and white.

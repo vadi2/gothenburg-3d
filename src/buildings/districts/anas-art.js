@@ -2,7 +2,7 @@
 import { ROOF_METAL } from '../styles.js';
 import { tools } from './wall-art.js';
 
-const BOARDS = '#b39a68', JOINT = '#8f7a4e', WORN = '#94805c', TRIM = '#bfa673', SASH = '#3a2b22', SHEET = '#44484b', ZINC = '#8b8c8a';
+const BOARDS = '#b39a68', JOINT = '#8f7a4e', WORN = '#94805c', TRIM = '#bfa673', SASH = '#3a2b22', SHEET = '#99a0a3', ZINC = '#8b8c8a';
 const GROUND = 1 / 3; // part of the wall that is the plastered ground floor: the lowest of three, as the shader draws it
 const BELT = 0.68;    // m: the belt of upright boards between the ground floor and the windows above
 // The roof across a wall, [metres out from it, metres above the eaves]: the steep lower part, then nearly level, back to the slope that the house has from the map.

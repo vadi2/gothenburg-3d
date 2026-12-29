@@ -13,6 +13,7 @@ import * as backaRiver from './backa-river.js';
 import * as backaWorks from './backa-works.js';
 import * as stampen from './stampen.js';
 import * as strommensberg from './strommensberg.js';
+import * as roofsFromAbove from './roofs-from-above.js';
 import * as backaplan from './backaplan.js';
 import * as brackeVillas from './bracke-villas.js';
 import * as bramaregarden from './bramaregarden.js';
@@ -828,6 +829,7 @@ const DISTRICTS = [
   kommendantsangen,
   handelshogskolan,
   idegranen,
+  roofsFromAbove, // no looks, only roofs, after every table for its houses
   oldVillas, // no looks, only roofs, after every table with villas
   haga, // last: it has a rule for every house in Haga that no table above has taken
 ];

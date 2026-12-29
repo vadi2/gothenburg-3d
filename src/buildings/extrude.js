@@ -908,6 +908,7 @@ export const extruder = {
             && !b.bare
             && !look?.set
             && !look?.works
+            && !b.works
           ) plant += addPlant(top, yT, area, seed, j, ARCADES[b.n], style === INDUSTRY || style === MODERN);
           t.setColor(roofCol); t.setFac(roofStyle, seed, look?.set && !look.set[3] ? 0 : planted, 0);
         }
@@ -933,7 +934,7 @@ export const extruder = {
 
       if (b.tops) slopeWorks(t, roofFrom, b.tops, cap, seed);
       if (seen?.steps) setBack(seen.steps, seen.wall);
-      if (look?.works) roofWorks(t, col, look.works, yE - PARAPET, seed);
+      if (b.works ?? look?.works) roofWorks(t, col, b.works ?? look.works, yE - PARAPET, seed);
       if (look?.pyramid) { const o = look.pyramid; t.setColor(col.set(GLASS)); t.setFac(ROOF_GLASS, seed, 0, 0); pyramid(t, o.at[0], -o.at[1], ...o.way, o.half, o.from ? base + o.from : yE + (look.skirt?.[1] ?? -PARAPET), o.rise); }
       if (look?.cells && (roof.planes || roof.wings || roof.hip)) solarCells(t, look.cells, roof.hip ? fromWalls(outer, roof.hip.slope) : upAt, yE, seed, cap);
       if (look?.set) { const [up, back, wall, n = 1] = look.set; setBack(Array.from({ length: n + 1 }, (_, q) => [h + up * q / n, back * q / n]), wall); }

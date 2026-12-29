@@ -104,7 +104,7 @@ const HOUSES = [
   [1482, 376, 'gardaHomes'], [1474, 395, 'gardaHomes'], // homes on Vädursgatan
   [1528, 451, 'gardaSlateRoof'], [1596, 434, 'gardaSlateRoof'], [1475, 325, 'gardaRedRoof'], [1465, 268, 'gardaRed'], [1459, 217, 'gardaRed'], [1555, 214, 'gardaRed'],
   [1559, 265, 'gardaWhiteRoof'], [1563, 310, 'gardaWhiteRoof'], [1620, 208, 'gardaMintRoof'], [1582, 358, 'gardaMint'], [1609, 310, 'gardaSedum'],
-  [1551, 143, 'canon'], [1538, 148, 'gardaRed'], [1616, 134, 'gardaRed'], // Canonhuset
+  [1551, 143, 'canon'], [1538, 148, 'gardaRed'], [1605.5, 132, 'gardaRed'], // Canonhuset
   [1464, 150, 'knitting'], [1430, 157, 'knittingMint'],
   [1462, -195, 'riverOffice'], [1449, -164, 'riverOffice'], [1433, -140, 'riverOffice'], [1413, -87, 'riverOfficeBlue'], [1491, -251, 'riverOffice'], // Johan Willins gata
   [1489, -83, 'ullevigatan'], [1478, -94, 'ullevigatan'], [1467, -99, 'ullevigatan'],
