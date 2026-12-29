@@ -636,7 +636,7 @@ try {
         if (y - hit.point.y > 0.08) list.push(['thing above the ground', x, z, `${name} ${(y - hit.point.y).toFixed(2)} m`]);
       }
     }
-    // The railings of bridges, as drawn. At the end of a deck one does stand across it: that is what it is for.
+    // The railings of bridges, as drawn. At the end of a deck that goes on nowhere one does stand across it: that is what it is for.
     let panels = 0;
     const seen = new Set();
     ctx.scene.traverse((o) => {
@@ -645,11 +645,21 @@ try {
       if (seen.has(p)) return; // the meshes of the tiles share it
       seen.add(p);
       for (let i = 0; i < p.count; i += 4) { // four corners each, the first two at the foot, 0.24 m above the deck
-        const [x, y, z] = ['getX', 'getY', 'getZ'].map((f) => (p[f](i) + p[f](i + 1)) / 2), foot = y - 0.24, id = `${Math.round(x)} ${Math.round(z)}`;
         panels++;
-        if (seen.has(id) || !ctx.bridges.noRailAt(x, z, foot)) continue;
-        const own = ctx.bridges.deckAt(x, z, foot + 0.3)?.piece.d, end = own && [own.pts[0], own.pts.at(-1)].some((q) => Math.hypot(q.x - x, q.z - z) < own.hw + 0.5 && Math.abs(q.y - foot) < 0.1);
-        if (end && !ctx.bridges.noRailAt(x, z, foot, own)) continue;
+        const [a, b] = [i, i + 1].map((k) => [p.getX(k), p.getY(k) - 0.24, p.getZ(k)]), n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.25));
+        const wrong = (k) => {
+          const [x, foot, z] = a.map((v, j) => v + (b[j] - v) * (k + 0.5) / n);
+          if (!ctx.bridges.noRailAt(x, z, foot)) return false;
+          const own = ctx.bridges.deckAt(x, z, foot + 0.3)?.piece.d;
+          const end = own && [[own.pts[0], own.pts[1]], [own.pts.at(-1), own.pts.at(-2)]].find(([q]) => Math.hypot(q.x - x, q.z - z) < own.hw + 0.5 && Math.abs(q.y - foot) < 0.1);
+          if (!end || ctx.bridges.noRailAt(x, z, foot, own)) return true;
+          const [q, back] = end, m = Math.hypot(q.x - back.x, q.z - back.z);
+          return ctx.bridges.noRailAt(x + (q.x - back.x) / m, z + (q.z - back.z) / m, foot, own); // another deck a metre further on
+        };
+        const k = Array.from({ length: n }, (_, j) => j).find(wrong);
+        if (k === undefined) continue;
+        const [x, , z] = a.map((v, j) => v + (b[j] - v) * (k + 0.5) / n), id = `${Math.round(x)} ${Math.round(z)}`;
+        if (seen.has(id)) continue;
         seen.add(id); list.push(['railing in the way on a bridge', x, z]);
       }
     });

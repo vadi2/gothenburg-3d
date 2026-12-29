@@ -1178,13 +1178,15 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
         || (colour === 'asphalt' && meetsEnd(a, b, o, d, deckAt))) { structure.wall(a, b, o, -Math.max(LEVEL, a.h, b.h) - 0.3, top, colour); continue; }
       // Low ramps are solid down to the ground; high decks show their edge beam only.
       const solid = !q.open && !hangs(a, b);
-      const r = o - side * 0.15, clear = q.shared && !slim && !pier ? railParts(a, b, r, d, coveredAt) : [[a, b]];
+      const r = o - side * 0.15, parts = q.shared && !slim && !pier ? railParts(a, b, r, d, coveredAt) : [[a, b, true]];
       if (slim) footEdge(structure, a, b, o, side);
       else if (d.group?.lift && !solid) edgeBand(d.group, structure, a, b, o, side);
       else {
         const low = solid ? -Math.max(a.h, b.h) - 0.6 : -thick;
-        for (const [p, e] of clear) { structure.wall(p, e, o, low, 0.12, body); structure.strip(p, e, o, o - side * 0.3, 0.12, body); }
-        if (clear.length !== 1 || clear[0][0] !== a || clear[0][1] !== b) structure.wall(a, b, o, low, top, body); // below the deck it runs into
+        for (const [p, e, clear] of parts) {
+          structure.wall(p, e, o, low, clear ? 0.12 : top, body); // no kerb above the deck that it runs into
+          if (clear) structure.strip(p, e, o, o - side * 0.3, 0.12, body);
+        }
       }
       if (dry || !(a.wet || b.wet || h > 0.6)) continue;
       // Nor between the path of a river bridge and the street beside it that is still on the ground, about as high.
@@ -1192,7 +1194,8 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       // No railing at the corner of a quay either, on the side where one steps off onto the street.
       if (!major && !pier && !d.land && !rail && h < 0.6 && [0.3, 1].every((g) => !inWater((a.x + b.x) / 2 + a.nx * (o + side * g), (a.z + b.z) / 2 + a.nz * (o + side * g)))) continue;
       if (pier && platforms.at((a.x + b.x) / 2 + a.nx * (o + side * 0.5), (a.z + b.z) / 2 + a.nz * (o + side * 0.5)) !== null) continue; // straight on to the platform
-      if (!slim) for (const [p, e] of clear) {
+      if (!slim) for (const [p, e, clear] of parts) {
+        if (!clear) continue;
         const iron = major ? 'white' : pier ? 'wood' : 'iron';
         for (const y of pier ? [1] : [0.24, 1.05]) structure.wall(p, e, r, y - 0.05, y, iron);
         if (!pier) bars.wall(p, e, r, 0.24, 1, iron);

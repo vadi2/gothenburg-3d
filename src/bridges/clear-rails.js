@@ -8,15 +8,11 @@ const STEP = 0.25;              // m
 /** Would a railing at x, z, on a deck (d, s m along it) at height y there, stand on another one? coveredAt: from bridges/plan.js. */
 export const noRailAt = (coveredAt, x, z, y, d, s) => coveredAt(x, z, y - BELOW, y + ABOVE, WITHIN, d, s);
 
-/** The parts [from, to] of the railing between two samples of deck d, r to the side of its middle, that stand on no other deck. */
+/** The railing between two samples of deck d, r to the side of its middle, in parts [from, to, clear]: clear where it stands on no other deck. */
 export function railParts(a, b, r, d, coveredAt) {
   const at = (t) => (t === 0 ? a : t === 1 ? b : { ...mix(a, b, t), h: a.h + (b.h - a.h) * t, tilt: a.tilt + (b.tilt - a.tilt) * t });
   const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / STEP)), parts = [];
-  for (let i = 0, from = 0; i <= n; i++) {
-    const m = i < n && at((i + 0.5) / n);
-    if (m && !noRailAt(coveredAt, m.x + m.nx * r, m.z + m.nz * r, m.y + r * m.tilt, d, a.s)) continue;
-    if (i > from) parts.push([at(from / n), at(i / n)]);
-    from = i + 1;
-  }
+  const clear = Array.from({ length: n }, (_, i) => { const m = at((i + 0.5) / n); return !noRailAt(coveredAt, m.x + m.nx * r, m.z + m.nz * r, m.y + r * m.tilt, d, a.s); });
+  for (let i = 1, from = 0; i <= n; i++) if (clear[i] !== clear[from]) { parts.push([at(from / n), at(i / n), clear[from]]); from = i; }
   return parts;
 }
