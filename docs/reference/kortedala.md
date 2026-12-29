@@ -36,4 +36,4 @@ The houses are in `public/data/far-houses.json`, made by `python3 -I pipeline/fa
 - The houses north of z -5090 (seven long houses, a tower of 14 storeys, the offices by the main road): there is no ground there, and they hung in the air.
 - The balconies along the whole top floor and the bay windows of the brick blocks at Kalendervägen, the half columns at the doors of the towers with three corners, the stairs of the square, the bridge over the street with its stair down to the tram.
 - The curved ramp up to the deck, with the small house inside its bend (3752,-4936), and the small chimney and vent on each mint roof. The street round the deck ends in the lawn at 3725,-4930, where the ground beyond is not built yet.
-- Lyktan, the kiosk over the way in to Gregorianska gatan, lies west of x 3759 or was not found in the photo.
+- Lyktan, the kiosk over the way in to Gregorianska gatan, stands west of x 3759, at (3515,-4551): [kvibergshusen.md](kvibergshusen.md).
