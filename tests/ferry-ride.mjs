@@ -2,7 +2,7 @@
 // water, in a wall or stuck: not in the gate as it closes, not when changing to the bike, the air or another place, not when the wait is skipped.
 // The game is stepped with a clock of its own. Build first (npm run build).
 // Usage: node tests/ferry-ride.mjs [outDir]
-// run-all: 135 s, 2 GB
+// run-all: 170 s, 2 GB
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { gameReady, startUndrawn } from './lib/frames.mjs';
