@@ -186,7 +186,10 @@ def main(raw="data-raw", data="public/data"):
     ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
     in_rings = lambda p: RINGS[0] < p[0] / 10 < RINGS[2] and RINGS[1] < -p[1] / 10 < RINGS[3]
     ours += [{"r": [flat(shapely.Point(at).buffer(r, 6).exterior.coords[:-1])], "c": "gravel", "yard": 9, "new": 1} for at, r in ROUNDS]
+<<<<<<< HEAD
     ours += [{"r": [flat(ROUGH)], "c": "meadow", "yard": UNMOWN, "new": 1}]
+=======
+>>>>>>> origin/main
     lawns = shapely.union_all([outline(o["r"]) for o in layer["landuse"] if o["c"] == "grass"])
     ours += [{"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)], "c": "gravel", "new": 1} for p in FIELD for g in shapely.get_parts(ring(p).difference(lawns)) if g.area > 20]
     ours += [{"r": o["r"], "c": "gravel", "new": 1} for o in layer["landuse"] if o["c"] == "dog_park" and outline(o["r"]).intersects(ring(DOGS))]

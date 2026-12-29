@@ -10,7 +10,7 @@ const city = openCity({ buildings, segments, water });
 const inside = (e, n, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > n) !== (r[j][1] > n) && e < ((r[j][0] - r[i][0]) * (n - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 const area = (p) => p.reduce((a, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return a + x * v - u * y; }, 0) / 2;
 const outlines = buildings.map(({ r: [r] }) => Array.from({ length: r.length / 2 }, (_, i) => [r[2 * i] / 10, r[2 * i + 1] / 10]));
-const HEIGHT = { Frihamnskyrkan: [32, 33], 'Magasin E': [19, 23], 'Magasin 113': [26, 28], 'Magasin D': [6.3, 6.8], 'Kajskjul 105': [11, 12], 'Bananpiren, pavilion': [6.4, 6.8] };
+const HEIGHT = { Frihamnskyrkan: [32, 33], 'Magasin E': [19, 23], 'Magasin 113': [26, 28], 'Magasin D': [8.3, 8.8], 'Kajskjul 105': [11, 12], 'Bananpiren, pavilion': [6.4, 6.8] };
 const taken = new Set();
 let blocked = 0, places = 0;
 for (const { name, e, n, build } of FRIHAMNEN) {

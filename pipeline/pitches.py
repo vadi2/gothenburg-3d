@@ -35,6 +35,10 @@ SEEN = {(-3367, 456): "turf", (1905, 4056): "turf", (3085, -1083): "turf", (3660
         (3593, 3668): "deepturf", (3580, 3725): "deepturf", (3617, 3706): "deepturf",  # darker and bluer than the others, in 2021 (T54)
         (-487, 1064): "turf",  # the ball court in the school yard in Haga: pale green, 2025 (T42)
         (-1758, 1955): "paleturf",  # the small one beside Majvallen's big one: paler and bluer, in 2025
+<<<<<<< HEAD
+=======
+        (-226, -989.9): "green",  # the boat-shaped bowl in Frihamnen's play park (T43)
+>>>>>>> origin/main
         (-1714, 1916): "clay"}  # Majvallen's tennis court is brick-red; the map says gravel
 FOOTBALL = {(2464, 1837), (2252, 400), (2346, 809), (3911, -898)}  # by the lines in the same photo, where the map says something else or nothing
 GONE = [*MEADOWS, (2620, 107),  # a school stands there now
@@ -62,7 +66,8 @@ ADDED = [# South of z 4480, on the asphalt of src/features/far-yards.js: no outl
          [-48380, 26694, 523, 323, 81, "football", "turf"], [-47999, 26184, 139, 61, 80.3, "basketball", "asphalt"], [-48567, 28475, 180, 177, 82, "tennis", "clay"], [-48619, 28121, 180, 177, 82, "tennis", "clay"],
          [-40617, 33964, 172, 88, 68, "tennis", "asphalt"], [-43056, 32226, 201, 131, 142.9, "football", "turf"], [-45671, 32331, 201, 97, 82.9, "football", "gravel"], [-46661, 27625, 98, 82, 82, "multi", "asphalt"],
          [9124, -41309, 85, 47, 46, "football", "turf"],  # the ball court of Toltorpsskolan, off the photo of 2021, so short that its goals stand inside the cage (pipeline/toltorp-yards.json, steel)
-         [43272, 4195, 160, 73, 92, "", "redgravel"]]  # gravel in the wood, partly overgrown (T68)
+         [43272, 4195, 160, 73, 92, "", "redgravel"],  # gravel in the wood, partly overgrown (T68)
+         [-5430, 7430, 100, 50, 72.5, "padel", "blueturf"], [-5285, 7385, 100, 50, 72.5, "padel", "blueturf"]]  # on the west quay of Frihamnen (T43)
 
 
 def main(raw, out):
