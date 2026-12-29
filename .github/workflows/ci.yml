@@ -134,10 +134,24 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/compare/$green...$GITHUB_SHA" --jq '.commits | reverse | .[] | "- \(.sha[0:7]) \(.commit.message | split("\n")[0])"'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
-      # Uploaded here rather than in the deploy job: deploying right after the upload often fails with
-      # "No artifacts named github-pages were found".
+  # What goes live, made while the tests run, so that nothing waits for it. deploy sends it out only if they pass.
+  site:
+    name: Build the site
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45 # usually 18
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: Make the map layers 5% smaller
-        if: github.ref == 'refs/heads/main' && matrix.machine == 1
         continue-on-error: true # the build makes what is missing, a little larger
         timeout-minutes: 3
         run: |
@@ -145,13 +159,11 @@ jobs:
           touch pipeline/pack.py # so that it makes all of them again
           "$RUNNER_TEMP/zopfli/bin/python" -I pipeline/pack.py public/data --bins
       - name: Build the site for its Pages URL
-        if: github.ref == 'refs/heads/main' && matrix.machine == 1
         run: npm run build -- --outDir site
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
       # Shown by updates.html at once, and when GitHub does not answer a visitor. Without it the page asks GitHub only, and the game has no card with the newest ones.
       - name: Save the latest updates for the page about them
-        if: github.ref == 'refs/heads/main' && matrix.machine == 1
         continue-on-error: true
         timeout-minutes: 2
         run: node scripts/updates-copy.mjs site/updates.json
@@ -159,7 +171,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       # Built by renderer.yml, at its own pace. If it is not there or the download fails, the game goes out without it.
       - name: Add the page of the film renderer
-        if: github.ref == 'refs/heads/main' && matrix.machine == 1
         continue-on-error: true
         timeout-minutes: 3
         env:
@@ -172,8 +183,33 @@ jobs:
           done
           mkdir "$RUNNER_TEMP/web" && tar -C "$RUNNER_TEMP/web" -xzf "$RUNNER_TEMP/gothenburg-film-web.tar.gz"
           mv "$RUNNER_TEMP/web/film" site/film
+      # A minute less to load for every visitor. Last, because it opens the site as it goes out. If it fails, the site goes out as it is and every browser works these things out itself.
+      - name: Work out once what every browser would work out while loading
+        continue-on-error: true
+        timeout-minutes: 20 # usually 5
+        run: |
+          npm install -g "playwright@$PLAYWRIGHT_VERSION"
+          playwright install --only-shell chromium
+          cp -r site baked
+          node scripts/bake.mjs baked # a copy: if this fails or is stopped halfway, the site stays as it is
+          rm -r site
+          mv baked site
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - name: The same for Cinematic # by itself: a slow machine then loses only this one
+        continue-on-error: true
+        timeout-minutes: 14 # usually 6
+        run: |
+          rm -rf baked
+          cp -r site baked
+          node scripts/bake.mjs baked cinematic
+          rm -r site
+          mv baked site
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      # Uploaded here rather than in the deploy job: deploying right after the upload often fails with
+      # "No artifacts named github-pages were found".
       - uses: actions/upload-pages-artifact@v4
-        if: github.ref == 'refs/heads/main' && matrix.machine == 1
         with:
           path: site
 
@@ -298,7 +334,7 @@ jobs:
 
   deploy:
     name: Deploy to GitHub Pages
-    needs: test
+    needs: [test, site]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15

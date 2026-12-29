@@ -5,7 +5,7 @@
 // The trees up to BY_MAP, in GARDENS and near real houses are only listed here: trees.js plants them with its own models. All others
 // get those too as soon as the player comes near: trees/out-there.js.
 // It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
-import { inE6, inside, inReal, inRealStreets, REAL } from '../core/beyond-edge.js';
+import { inAny, inE6, inside, inReal, inRealStreets, REAL } from '../core/beyond-edge.js';
 import { FROM_EDGE, LEFT, MIDDLE, RIGHT, unpainted } from '../core/far-streets.js';
 import { dense, landBeyond, mappedLines, shown } from '../core/land-beyond.js';
 import { foldApron, landAround, ringTriangles, surfaceHeight } from '../core/edge-seam.js';
@@ -186,6 +186,7 @@ async function build(ctx, { add, pause: rest }) {
   if (ctx.water) {
     const mesh = new THREE.Mesh(await waterGeometry(THREE, park.waters, ring, inner, surfaceAt, pause), ctx.water.material);
     mesh.name = 'outskirts-water';
+    ctx.water.far = [mesh.geometry]; // for water-mirror.js
     mesh.matrixAutoUpdate = false;
     mesh.receiveShadow = true;
     group.add(mesh);
@@ -420,7 +421,7 @@ const drawnHeight = (ring, x, z) => surfaceHeight(ring, x, z) + ring.down(x, z);
 const NEARBY = 210; // m beyond the map: as far as the trees of BY_MAP reach, and the allotments of the city, 160 m
 const HEDGED = []; // x0, z0, x1, z1 of places whose hedges are in far-hedges.json
 const GARDENS = [[0, -3450, 1003, -2712], [-3250, -3565, -2000, -3200], [-2000, -3450, -1500, -3000], [-4730, 2830, -4170, 5080], [990, 4300, 1770, 4715]]; // x0, z0, x1, z1, m: real homes with gardens stand further out here
-const byGardens = (x, z) => GARDENS.some((area) => inside(area, x, z));
+const byGardens = inAny(GARDENS), hedgesKnown = inAny(HEDGED);
 /** Gives two functions. Does a street, path, hedge or bed of this file cover this spot just beyond the map, or come within 0.8 m? The city's own index of roads does not know them.
  * In GARDENS the hedges that the city's survey replaces don't count, for they are not drawn.
  * homes: also near the real houses farther out, for the trees there. And which street or path is it whose edge is nearest to this spot, there too, up to 7 m from its middle? As ctx.nearestRoad(), or null. */
@@ -607,7 +608,7 @@ const HEDGE_TILES = 5, TILE = 900, HEDGES_SEEN = 1800; // m: a tile from north t
 const FIELD = 2000, FIELDS = 7, field = (v) => Math.max(0, Math.min(FIELDS - 1, Math.floor((v + FIELD * FIELDS / 2) / FIELD)));
 function hedgeTile(x, z) {
   if (x < -4450 && z > 2400) return 24 + Math.min(HEDGE_TILES - 1, Math.floor((z - 2400) / TILE));
-  return HEDGED.some((area) => inside(area, x, z)) ? 24 + HEDGE_TILES + field(x) * FIELDS + field(z) : 0;
+  return hedgesKnown(x, z) ? 24 + HEDGE_TILES + field(x) * FIELDS + field(z) : 0;
 }
 
 /** How high a street lies here, of the `ribbons` of streetGeometries(); -Infinity beside them. For something at height y the bridges above it don't count. */

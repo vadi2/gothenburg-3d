@@ -4,7 +4,9 @@
 import { Grid } from '../core/spatial.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { likeMesh } from '../core/warm-programs.js';
+import { baked } from '../core/baked.js';
 import { placeRows } from '../yards/place.js';
+import { makeSolid } from '../yards/rocks.js';
 import { inBeds } from '../yards/seminary.js';
 import { hedge, shrub, bush, sprays, blooms, blossoms, paintBlossoms, blossomMaterial, bloomMaterial, wildBush, wildMaterial, paintFoliage, bodyMaterial, sprayMaterial, soilMaterial } from '../yards/plants.js';
 import { STEMS } from '../yards/garden-bushes.js';
@@ -170,23 +172,25 @@ export default {
       if (!ctx.trees || !ctx.lampHeads || !terrain.yards || !ctx.buildings.entrances || !ctx.stats.parked || !ctx.stats.playgrounds || !ctx.stats.doorThings || ctx.hedgesComing || ctx.wallsComing) return;
       if (!grid) {
         if (!job && (++listed < 3 || !ctx.postsIndexed)) return; // posts.js sees the things at the doors one frame later
-        job ??= placeRows(ctx);
+        job ??= baked(ctx, 'yards', () => placeRows(ctx));
         let step;
         if (!ctx.spare(() => (step = job.next()).done)) return;
-        const { count, gardens, planters } = step.value, rows = step.value.rows.filter((r) => meshes[r.kind] && !inBeds(r)), edges = ctx.plotEdges = step.value.rows.filter((r) => !meshes[r.kind]); // the rest: plot-edges.js
+        const { result, fresh } = step.value;
+        if (!fresh) for (const r of result.rocks) makeSolid(ctx, r);
+        const { count, gardens, planters } = result, rows = result.rows.filter((r) => meshes[r.kind] && !inBeds(r)), edges = ctx.plotEdges = result.rows.filter((r) => !meshes[r.kind]); // the rest: plot-edges.js
         grid = new Grid(32); talls = new Grid(32);
         job = null; // and with it 200 MB of lists of what stood where
         for (const r of [...rows, ...(ctx.hedges ?? []), ...(ctx.gardenHedges ?? [])]) (r.kind === 'bush' ? talls : grid).insert(r, r.x, r.z, r.x, r.z); // ctx.hedges: those of landmarks and parks (park-hedges.js), which bring their own colliders
         ctx.posts.push({ kind: 'planting', items: rows.filter((r) => r.top === undefined), parts: ({ len, kind, wide, small = 1 }) => { if (kind === 'bush') return [[0, 0, 0, 0, wide * STEMS]]; const a = Math.max(0, len / 2 - 0.4); return [[0, -a, 0, a, kind === 'hedge' ? 0.4 : 0.38 * small]]; } });
-        ctx.yardRocks = step.value.rocks; // yard-rocks.js
+        ctx.yardRocks = result.rocks; // yard-rocks.js
         ctx.gardenThings = gardens; // gardens.js
         ctx.planters = planters; // planters.js draws their rims; the soft shade of sky-contact.js would lie across their fronts
         ctx.posts.push({ kind: 'planter', items: planters, shade: [], parts: ({ len, wide }) => [-1, 1].map((o) => [(o * (wide - 0.5)) / 2, 0.25 - len / 2, (o * (wide - 0.5)) / 2, len / 2 - 0.25, 0.25]) });
         const solid = (r) => r.kind === 'wall' || r.kind === 'blocks', walls = edges.filter(solid), line = (r) => ({ len }) => { const a = Math.max(0, len / 2 - 0.1); return [[0, -a, 0, a, r]]; };
         ctx.posts.push({ kind: 'fence', items: edges.filter((r) => !solid(r)), parts: line(0.05) }, { kind: 'fence', items: walls, shade: [], parts: line(0.18) }); // no soft shade: see the planters
-        ctx.posts.push({ kind: 'fence', items: step.value.steps.filter((r) => r.high > 0.2), shade: [], parts: ({ len, wide }) => { const r = Math.min(len, wide) / 2, a = Math.max(0, wide / 2 - r), b = Math.max(0, len / 2 - r); return [[-a, -b, a, b, r]]; } }); // one piece of masonry with the walls beside them, which touch them
+        ctx.posts.push({ kind: 'fence', items: result.steps.filter((r) => r.high > 0.2), shade: [], parts: ({ len, wide }) => { const r = Math.min(len, wide) / 2, a = Math.max(0, wide / 2 - r), b = Math.max(0, len / 2 - r); return [[-a, -b, a, b, r]]; } }); // one piece of masonry with the walls beside them, which touch them
         ctx.stats.yards = { rows: rows.length, edges: edges.length, ...count };
-        edges.push(...step.value.steps); // ctx.plotEdges
+        edges.push(...result.steps); // ctx.plotEdges
       }
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { for (const o of all()) o.visible = false; at.x = Infinity; return; }

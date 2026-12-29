@@ -77,7 +77,11 @@ export function pick(world, origin, direction, most = 1e30, seed = -1, any = fal
         const colour = tri[q + 9], through = colour >>> 24;
         if (through === 1) { if (det < 0) continue; } // out of a shell (rays.wgsl)
         else if (seed >= 0 && through && chance(seed, top.records[record + 15], tri[q + 10]) < through / 255) continue;
+<<<<<<< HEAD
         if (det < 0) { // from behind: rays.wgsl
+=======
+        if (det < 0 && t * d0[1] > 0 && t * d0[1] < 0.5 && top.records[record + 14] & 4) { // out of the ground (rays.wgsl)
+>>>>>>> origin/main
           const rec = top.records, nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x;
           const w = [0, 1, 2].map((k) => float(rec[record + k]) * nx + float(rec[record + 4 + k]) * ny + float(rec[record + 8 + k]) * nz);
           const long = w[0] * w[0] + w[1] * w[1] + w[2] * w[2], deep = (t * (w[0] * d0[0] + w[1] * d0[1] + w[2] * d0[2])) ** 2 / long;

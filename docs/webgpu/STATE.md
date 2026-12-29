@@ -1,5 +1,5 @@
 # The WebGPU renderer (T103): state
-Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 29 December (up to c150d26b5). On `main` as an opt-in, `?renderer=webgpu`, by the owner's word of 28 December (pull request #2332); it is not the default, and further work goes on in this branch. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
+Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 29 December (up to f091e4384). On `main` as an opt-in, `?renderer=webgpu`, by the owner's word of 28 December (pull request #2332); it is not the default, and further work goes on in this branch. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
 
 ## Decisions (26 December)
 1. **What one sees first is rasterised, the light on it is traced.** Not a path tracer for everything, as T27's. Tracing the first hit too would need every surface of the game again as
@@ -129,6 +129,7 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   to 1.5 stops by day (`film/lift.wgsl`, sky-and-film.md) and the curve ends less steeply. The darkest twentieth of the picture: Majorna 11:00 19 to 50, Brunnsparken 16:00 8 to 34, the park at noon 8 to 40; middle and bright parts within 5 but for
   Majorna's middle (84 to 99), night as before. Views that lie all in shade (Haga 17:00, Linnégatan 9:00) were bluish and pale:
   the white balance now follows the light on what is in view (`light.fallen`, `sky.adapt`).
+<<<<<<< HEAD
 - **Black spots on rock and hedges** (29 December, Eriksberg and Liseberg): what is drawn lay a little inside what the rays see (rock 0.3 m under the hidden grass, a hedge 3.5 cm inside its simpler self), so no ray got out. Now a ray goes
   through a face that it meets from behind if it began less than 0.1 m under it, ground 0.8 m (`rays_behind`, rays.md). Six places looked at: no light where none belongs.
 - **Clouds after sunset** (29 December, Heden 21:00 and 21:30) have shape: pink where they look to the west, grey-blue below; they were flat salmon patches (sky-and-film.md).
@@ -139,6 +140,8 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **Specks:** a pixel that chance left dark found no neighbour like it in the smoothing and stayed dark (`own` in `light/smooth.wgsl`): on a flat wall 0.54 instead of 0.90 % of the pixels after 14 pictures. All come right within 45.
 - **Exposure by day** (29 December): a view all in shade stays a little darker than one in the sun, and the sky counts a third (sky-and-film.md). The middle of the picture, before, after, three.js: Haga 17:00 117, 96, 89;
   Linnégatan 9:00 106, 95, 69; Brunnsparken 16:00 123, 142, 169; Kungsparken 15:00 129, 136, 121. Views from the air, 19:15 and one nearly all sky looked at, too.
+=======
+>>>>>>> origin/main
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work

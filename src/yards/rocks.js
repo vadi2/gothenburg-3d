@@ -39,9 +39,7 @@ export function* placeRocks(ctx, bedrock, { free, crowded, skip, occupy }) {
   const add = (x, z, s, rot, sort) => {
     out.push({ x, z, s, rot, sort });
     for (let r = 0; r < s; r += 0.9) for (let k = 0; k < (r ? 9 : 1); k++) occupy(...spot(x, z, r, rot, sort, 0.698 * k));
-    const ring = new Float64Array(2 * RING);
-    for (let k = 0; k < RING; k++) ring.set(spot(x, z, s * 0.86, rot, sort, (6.283 * k) / RING), 2 * k);
-    ctx.addCollider(ring, 'rock');
+    makeSolid(ctx, out.at(-1));
   };
   for (const rock of PLACED) add(...rock);
   const seen = new Set();
@@ -69,6 +67,13 @@ export function* placeRocks(ctx, bedrock, { free, crowded, skip, occupy }) {
     }
   }
   return out;
+}
+
+/** Nobody rides through a hump. */
+export function makeSolid(ctx, { x, z, s, rot, sort }) {
+  const ring = new Float64Array(2 * RING);
+  for (let k = 0; k < RING; k++) ring.set(spot(x, z, s * 0.86, rot, sort, (6.283 * k) / RING), 2 * k);
+  ctx.addCollider(ring, 'rock');
 }
 
 /** The place at angle a and r metres (along the long side) from the middle of a hump. */

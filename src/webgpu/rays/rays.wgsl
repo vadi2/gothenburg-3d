@@ -107,9 +107,14 @@ fn rays_walk(origin: vec3f, direction: vec3f, most: f32, seed: f32, any_: bool) 
         let clear = rays_tris[k].colour >> 24u;
         if (clear == 1u) { if (det < 0.0) { continue; } } // a shell: solid from outside, and a ray from inside comes out
         else if (clear != 0u && rays_chance(seed, number, rays_tris[k].id) < f32(clear) / 255.0) { continue; }
+<<<<<<< HEAD
         // From behind: the ray began inside. What is drawn may lie a little deeper than the rays have it (a hedge, a wall behind its plaster): out it comes, if it began less than 0.1 m under the face.
         // The ground is drawn in layers, and one that is not seen may lie above the one that is (grass over rock, a road over its hollow): 0.8 m there, but for what is as steep as a quay.
         if (det < 0.0) { let b = rays_behind(record, cross(e1, e2), t * d0); if (b.y < 0.01 || (ground && b.x > 0.1 && b.y < 0.64)) { continue; } }
+=======
+        // The ground is drawn in layers, and one that is not seen may lie a little above the one that is: a ray out of the ground goes through it.
+        if (ground && det < 0.0 && t * d0.y > 0.0 && t * d0.y < 0.5 && rays_level(record, cross(e1, e2))) { continue; }
+>>>>>>> origin/main
         found = RaysFound(t, record, k, vec2f(u, v));
         if (any_) { return found; }
       }
