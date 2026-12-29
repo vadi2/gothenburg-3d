@@ -43,7 +43,24 @@ await page.keyboard.press('t');
 const inPanel = await page.locator('#sky-ui .more').evaluate((e) => [...e.querySelectorAll('button, input')].filter((i) => i.checkVisibility()).map((i) => i.closest('label')?.textContent.trim() ?? i.className));
 check('the panel holds the weather (and the picture quality where there is no room among the words), and no second clock', inPanel.filter((n) => n !== 'Cinematic').join() === 'Rain', inPanel.join());
 
+// Pressed, it says that it can be dragged, for a few seconds; not any more once somebody has done it.
+await page.keyboard.press('t'); // the weather closed again
+const tip = () => page.locator('#sky-ui .tip').isVisible(), press = async (dx = 0) => {
+  const { x, y } = await page.evaluate(() => { const r = document.querySelector('#sky-ui .sun i').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  await page.mouse.move(x, y); await page.mouse.down(); if (dx) await page.mouse.move(x + dx, y); await page.mouse.up();
+};
+const told = [await tip()];
+await press(); told.push(await tip()); await pass(5); told.push(await tip());
+check('pressed, the clock says for a while that it can be dragged', told.join() === 'false,true,false', told.join());
+await press(); a = await time(); await press(-70);
+b = await time();
+check('dragging it changes the time, and it stops saying so', Math.abs(hours(b, a) - 1) < 0.05 && !await tip(), `${a.toFixed(2)} to ${b.toFixed(2)}`);
+await press();
+check('nor does it say so ever again', !await tip());
+
 await open(`?ride&x=0&z=0&t=8.5&${ONLY}`);
 await still();
 check('a time in the address stands still', await pass(5) === 8.5);
+await press();
+check('also not on the next visit', !await tip());
 await finish();

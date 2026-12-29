@@ -160,6 +160,7 @@ export default {
   'Time of day': 'Tid på dygnet',
   'Click to stop the clock, drag it or press the arrow keys to change the time': 'Klicka för att stanna klockan, dra den eller tryck på piltangenterna för att ändra tiden',
   'Click to let the clock run, drag it or press the arrow keys to change the time': 'Klicka för att låta klockan gå, dra den eller tryck på piltangenterna för att ändra tiden',
+  'Drag to change the time': 'Dra för att ändra tiden',
   'Weather (T)': 'Väder (T)',
   Rain: 'Regn',
   'Picture quality': 'Bildkvalitet',

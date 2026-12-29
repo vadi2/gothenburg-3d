@@ -8,15 +8,17 @@ import './sky-controls.css';
 const HOME = [128, 46];      // px from the right and from the top: where the clock stands
 const PER_HOUR = 70;         // px, for a clock that is dragged there
 const EDGE = 26;             // px, the height of the day along the top
+const TIP = 4;               // s that the clock says it can be dragged, once pressed
+const DRAGGED = 'gothenburg3d.clock-dragged';
 const WEATHERS = [['clear', 'Clear'], ['rain', 'Rain'], ['fog', 'Fog'], ['snow', 'Snow']];
 
 export function addControls(ctx, onOpen) {
   const { sky } = ctx;
   const ui = Object.assign(document.createElement('div'), { id: 'sky-ui', className: 'closed' });
   const names = { Clear: t('Clear'), Rain: t('Rain'), Fog: t('Fog'), Snow: t('Snow') }, any = !!ctx.renderer.weathers;
-  ui.innerHTML = `<button type="button" class="sun"><i></i><b></b></button>
+  ui.innerHTML = `<button type="button" class="sun"><i></i><b></b><span class="tip" hidden>${t('Drag to change the time')}</span></button>
     <div class="more">${any ? `<select aria-label="${t('Weather')}">${WEATHERS.map(([kind, name]) => `<option value="${kind}">${names[name]}</option>`).join('')}</select>` : `<label><input type="checkbox"> ${names.Rain}</label>`}</div>`;
-  const [button, more] = ui.children, clock = button.lastElementChild;
+  const [button, more] = ui.children, [, clock, tip] = button.children;
   const check = any ? null : more.querySelector('input'), choice = any ? more.firstElementChild : null;
   const opener = Object.assign(document.createElement('button'), { type: 'button', id: 'weather-open', textContent: t('Weather'), title: t('Weather (T)') });
   const menu = document.getElementById('hud-menu');
@@ -57,15 +59,21 @@ export function addControls(ctx, onOpen) {
     if (way) { e.preventDefault(); turnTo(sky.time + way / 4); }
   });
   let grab = null, dragged = false; // { x, y, t0, dx, moved }
+  // Down in the street nothing shows that the clock can be dragged: it says so when it is pressed, until the visitor has done it once. While flying it stands on the light of the day.
+  let known = false, tipFor = 0; // s that it still shows
+  try { known = !!localStorage.getItem(DRAGGED); } catch { /* then it says so on every visit */ }
+  const tell = (seconds) => { tipFor = seconds; tip.hidden = !(seconds > 0); };
+  const learnt = () => { tell(0); if (known) return; known = true; try { localStorage.setItem(DRAGGED, 'yes'); } catch { /* for this visit */ } };
   button.addEventListener('pointerdown', (e) => {
     if (e.button) return;
     button.setPointerCapture(e.pointerId);
     grab = { x: e.clientX, y: e.clientY, dx: at.x - e.clientX, t0: sky.time, moved: false };
+    if (!known && ctx.mode !== 'fly' && ui.classList.contains('closed')) tell(TIP); // the open weather lies where it would stand
   });
   button.addEventListener('pointermove', (e) => {
     if (!grab) return;
     if (!grab.moved && Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 5) return;
-    if (!grab.moved) { grab.moved = true; hold(); }
+    if (!grab.moved) { grab.moved = true; hold(); learnt(); }
     if (ctx.mode === 'fly') turnTo(Math.max(0, Math.min(23.99, (e.clientX + grab.dx) / innerWidth * 24)));
     else turnTo(grab.t0 + (e.clientX - grab.x) / PER_HOUR);
   });
@@ -85,6 +93,7 @@ export function addControls(ctx, onOpen) {
     if (ctx.loading.active) return; // the picture stands still while a jump is prepared
     const flying = ctx.mode === 'fly', width = innerWidth;
     if (day.hidden === flying) day.hidden = !flying;
+    if (tipFor > 0) tell(flying || !ui.classList.contains('closed') ? 0 : tipFor - dt);
     let x = width - HOME[0], y = HOME[1];
     if (flying) { x = Math.max(20, Math.min(width - 20, sky.time / 24 * width)); y = EDGE; }
     else {
