@@ -156,7 +156,7 @@ function lampsOf(ctx) {
   const heads = ctx.lampHeads, inside = ctx.ceilingLamps ?? [], n = heads.length / 3, round = new Set(ctx.lampsRound), all = new Float32Array(heads.length + inside.length);
   all.set(heads); all.set(inside, heads.length);
   for (let i = 0; i < inside.length / 3; i++) round.add(n + i);
-  return { heads: all, round, above: (x, y, z) => y - ctx.heightAt(x, z) };
+  return { heads: all, inside: n, round, above: (x, y, z) => y - ctx.heightAt(x, z) };
 }
 const moving = createMoving();
 export function hourOf(ctx, camera = ctx.camera) {
