@@ -1,7 +1,7 @@
 // The shops by the motorway north of Brunnsbo, the works behind them down to the river, and Marieholm's works on the other bank, z below -2538, x 1000 to 2000 (T57).
 // Outlines and heights: pipeline/beyond_edge.py and pipeline/blocks/backa_works.py. Roofs, solar cells and what stands on the roofs are read off the city's aerial photo of
 // 2025. No photo from the street was found: the walls are the colour of their upper edge in that photo where it shows, else a guess. docs/reference/backa-works.md.
-import { INDUSTRY, MODERN, PLAIN } from '../styles.js';
+import { INDUSTRY, LAMELLA, MODERN, PLAIN } from '../styles.js';
 import { nameLooks, settleHouses } from './settle.js';
 
 const WHITE = '#dfe0dc', PALE = '#c3c8c8', GREY = '#a4acb0', BLUE = '#8a969d', DARK = '#66727a', BRICK = '#8a5a48', SAND = '#c9bda3', CLOTH = '#e8ebe9';
@@ -61,7 +61,7 @@ const { LOOKS, named: HOUSES } = nameLooks('backaWorks', [
   hall(1981, -2912, BRICK, { brick: 1 }), hall(1983, -2884, PALE), hall(1918, -2898, BRICK, { brick: 1 }),
   ridged(1939, -2887, BRICK, '#66737c', { brick: 1 }), ridged(1840, -2832, BRICK, '#6d7a83', { brick: 1, pitch: 0.2 }), ridged(1880, -2854, BRICK, '#46525b', { brick: 1, pitch: 0.2 }), hall(1905, -2867, BRICK, { brick: 1 }, '#59636a'),
   [1917, -2874, { style: INDUSTRY, walls: [BRICK], brick: 1, roof: 'hipped', pitch: 0.35, sheet: '#59656e', noPlant: 1 }, 0, 0, '#59656e'],
-  [1960, -2862, { style: PLAIN, walls: ['#cfc6b4'], brick: 0, plain: 1, roof: 'hipped', pitch: 0.4, sheet: '#b0a69d', eaves: 0.4 }, 0, 0, '#b0a69d'], ridged(1954, -2853, DARK, TAR, { pitch: 0.2 }),
+  [1960, -2862, { style: LAMELLA, walls: ['#cfc6b4'], brick: 0, plain: 1, roof: 'hipped', pitch: 0.4, sheet: '#b0a69d', eaves: 0.4 }, 0, 0, '#b0a69d'], ridged(1954, -2853, DARK, TAR, { pitch: 0.2 }),
   // The timber merchant's two dark halls, then the two great ones: solar cells on the dark one, goods gates along the pale one
   ridged(1863, -2781, DARK, '#39444d', { pitch: 0.17 }), ridged(1923, -2814, DARK, '#39444d', { pitch: 0.17 }), hall(1820, -2749, DARK),
   hall(1862, -2746, BLUE, { noPlant: 1, solar: { at: [[1802, -2722.5, 1863, -2756, 13], [1866, -2763, 1905, -2785, 12.5]] } }, '#63717b'), hall(1925, -2781, BLUE, {}, '#515e68'), hall(1855, -2694, GREY, { cap: PALE }), hall(1799, -2710, PALE), hall(1798, -2686, BLUE),

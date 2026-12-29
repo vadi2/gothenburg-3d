@@ -54,7 +54,7 @@ Built by T23: `linneplatsen-and-slottsskogen.md`. The old entrance towards the r
 
 ## Every roof compared with the base map
 Method: `pipeline/guldheden_houses.py` tells it. In Guldheden, Norra Guldheden and Änggården the base map has 1,462 roofs. **187 were missing** from ours and are added: the new hall of
-Guldhedsskolan with its link (-1,2206), two school pavilions (131,2175 and 153,2190), a parking deck (551,3097), larger garages, a terrace on Syster Estrids gata, some yard buildings, and 168 sheds and small garages.
+Guldhedsskolan with its link (-1,2206), two school pavilions (131,2175 and 153,2190), a parking deck (551,3097), another by Doktor Forselius backe (988,3202; floor 72.7 m above the sea, level with the street, 3.1 m over the wood in the east; rust-red railing in the north, bays along both long sides), larger garages, a terrace on Syster Estrids gata, some yard buildings, and 168 sheds and small garages.
 **Eight of ours are not there** and are gone: parked cars, a café's tables, two huts that stand about 5 m further on, and one where Guldhedsskolan's new hall stands.
 Our outlines lie within 1 to 2 m of the base map's. Left out: roofs under 6 m² or lower than 1.5 m; by eye on the photo, parts of roofs that we have in another shape, balconies, terraces and
 outlines of nothing (small ones over 4.5 m); and one shed that our street runs through, -1351,2994.
@@ -90,7 +90,7 @@ The hedges, fences and walls between the gardens are the surveyed ones (`pipelin
 Compared from straight above, eight views of 200 x 112 m. Every house in the quarter has the colour of its roof from `roofs.json`, read off that photo; the looks below had one colour of their own on top of it, and lost it: the slabs
 of 1945, the tarred villas, the teachers' house, the garages and Stora Änggården's store.
 - **Photo.** The slab at -1324,3234 has dark felt, the one at -1334,3308 stands in scaffolding with bare battens (grey here too). The teachers' small house to the east has red sheet. The pair at -1073,3250 has brown tiles, not the dark hips of its neighbour.
-  The three villas of 1938 throw the shadow of a top floor that is set back; how far (2.4 m) is a guess.
+  The three villas of 1938 step up to a small white top floor, each under roofs of its own: tiles and slabs, green copper, pale blue sheet (`stepped-villas.js`). Where each part lies is read off the photo, how high they are is a guess.
 - **The tram hall at Slottsskogsvallen** has two roofs, dark felt on the northern third, pale sheet on the rest: cut in `pipeline/blocks/anggarden.py`. Its yard with the tracks is paved (`pipeline/asphalt_yards.py`); it was lawn. The orange walls are
   OpenStreetMap's; windows, gates and that they are brick are guesses.
 
@@ -106,7 +106,14 @@ and the main building at the southern end (-1623,3379) with the hall behind it (
   the tower's lattice windows and balcony, the colonnade on each pavilion's roof, black iron railings along the track, the paved walk before the terraces.
 - **Guess:** the backs of all of them, the height of the stand's ridge, the number of rows, the steps between them.
 
-The railings are in `pipeline/plot_edges.py` (the box `IRON`), the walk in `pipeline/guldheden_yards.py`.
+The railings are in `pipeline/plot_edges.py` (the box `IRON`), the walks in `pipeline/guldheden_yards.py`.
+
+The low terraces round the track are in `slottsskogsvallen-terraces.js`, modelled with the pavilions and the main building.
+- **Measured** (base map and laser scan, m above the sea; the track lies at 18.6): round the northern bend steps from 19.0 to a walk at 20.3 in the west and 20.4 in the east, its wall, whose top is at 20.6 in the west and 20.9 in the east, over ground at 19; two pairs of gate houses (21.4 and 21.75)
+  with a stair between each; on the eastern side steps up to 20, at both ends of the main building up to 20.45.
+- **Read off the photo from the air** (2025): pale steps, a pinkish walk, grey tops of the walls, eight white flagpoles before them, 11 m high by their shadows; the main building's roof with its white rims, higher parts at both ends and chimneys; dark steps, grey benches and pale stairs before the wooden stand.
+- **Guess:** how many steps, how high the railing on the wall is, the walls of the gate houses, the posts of the roof over the loading platform.
+- **Different on purpose:** the game's ground lies up to 1.4 m higher than the real one in the south and 0.5 m in the west. The lowest rows would lie under the lawn, so they rise less there, and the south-western corner stands 0.6 m higher.
 
 ## Villas west and south of the rows
 Fourteen houses that stand by themselves (x -1577 to -1401, z 3489 to 3682, and -743,3172; -1203,3279), in `src/buildings/districts/anggarden-west.js`. The map's outlines say nothing of their roofs.
@@ -156,3 +163,11 @@ The café in the middle of the Botanical Garden (-659,2928), `src/features/landm
 - Asphalt before three of them (`asphalt_yards.py`): -1284,3208, -1219,3278 and -965,2948. At -1005,3028 it is in `src/yards/anggarden-yards.js`: it reaches the street, which has no pavement on that side, and the script would stop 3 m short.
 - Six that the map does not have stand in the city's survey (`pipeline/missing_houses.json`): garages at -1282,3225, -1261,3218, -1020,3145, -953,2977 and -1556,3563, and a white hall, 5 by 10 m, in the yard of the tram depot (-1351,2994). Outline, height and roof are measured. That the hall has a gate, how the walls look and which side opens at -1020,3145 are guesses; at the first two and at -953,2977 the drive ends at the door, and the one at -1556,3563 opens to the street. The siding that ran on into the hall ends before it. The one at -1556,3563 stands 2.4 m further north than in the survey, at the kerb: the street of the game is wider than the real one. The path there now goes round it.
 - The one at -1079,3209 is left as it was: the photo doesn't show which side opens.
+
+## Seen from straight above (photo of 2025, T61)
+
+- **Roofs:** nine flat houses round -985,3225 have felt, nearly black, the long house of the old range and its wing slate blue-grey, the two small ones north of it grey sheet (`anggarden-felt.js`); the slab at -1300,3090 dark grey felt with pipes in groups every 24 m, a few smaller ones between them. Walls of the range's houses are a guess.
+- **The hospital's car park by the wood,** -330,2928: four rows, asphalt up to the trees (`asphalt_yards.py`, `anggarden_bays.py`); nearly every place was taken.
+- **The old range:** a second field of trodden, bare ground, a bank of earth, and at the eastern end two dark slopes, 5 by 33 m and 6 by 26 m. That they rise to the east, to about 3 m, is a guess.
+- **Playground,** -1051,2908: trodden earth, a tower with a slide to the south-west, a frame to climb, swings (`anggarden-play.js`). Which sort the last ones are is a guess.
+- **Kitchen garden,** -1190,3385: beds in rows, blue frames under glass, a fence, a store (`far/anggarden-things.js`, `anggarden.js`). What grows there is invented.

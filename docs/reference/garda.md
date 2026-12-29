@@ -51,5 +51,5 @@ seen. The tram depot's walls are brown from the air; its roof is at about 6 m [m
 - A sloping roof on 1745,-461: the program finds none that fits its outline, so it is flat. The green edge
   of the roof at 1521,810.
 - The clock faces on Tomten's tower and the firm's name on Remfabriken's white gable.
-- The mill's ornaments: the brackets between the windows at the top of the house of 1910 and the narrow windows of its tower; the car park's lattice, glazed balconies on Vestagatan, stepped gables on Gårdahallen.
+- The mill's ornaments: the brackets between the windows at the top of the house of 1910 and the narrow windows of its tower; the car park's lattice, glazed balconies on Vestagatan.
 - The house of 2,800 m2 at 1660,-275 in the base map is gone: the aerial photo of 2025 shows a cleared plot full of rubble. In the game it is bare ground.

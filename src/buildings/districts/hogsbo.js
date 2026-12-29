@@ -8,7 +8,9 @@ const COPPER = '#8ba494';
 // Högsbotorp's three-floor slabs of 1951 to 1955: brick (the city's culture office), under gabled roofs of brown tiles (aerial photo), which hardly hang out over the ends.
 const slab = (wall, more) => ({ style: LAMELLA, walls: [wall], brick: 1, hall: 3, roof: 'gabled', pitch: 0.4, tiles: 1, felt: '#7f655e', eaves: 0.35, balcony: { cols: ['#cfcabb'], every: 3, to: [-0.5, -0.85] }, ...more });
 const STAIR = { to: [0.71, 0.71], wall: '#d2c8b2', frame: '#e6e2d6', stone: '#a7a39a', door: '#6b4a33' }; // colours: guesses
-const point = (wall) => ({ style: LAMELLA, stair: STAIR, shut: 1, walls: [wall], brick: 1, roof: 'hipped', wings: 1, pitch: 0.36, tiles: 1, felt: '#84604f', balcony: { cols: ['#8e6e58'], every: 2, min: 6 } });
+// The balconies of the point houses, partly sunk into the wall and lined with boards (city museum's book, p. 218). Which windows they belong to is a guess.
+const SUNK = { kind: 'front', only: 1, brick: 1, min: 6, out: 0.45, rail: '#8e6e58', back: '#7d5f49', side: '#8e6e58', stacks: [[0.34, 0.6]] };
+const point = (wall) => ({ style: LAMELLA, stair: STAIR, shut: 1, walls: [wall], brick: 1, roof: 'hipped', wings: 1, pitch: 0.36, tiles: 1, felt: '#84604f', stairwell: { teeth: 1 }, plain: 1, art: [SUNK] });
 const garage = (roof, gates) => ({ style: PLAIN, gates, walls: ['#7c5d53'], brick: 1, roof: 'gabled', pitch: 0.12, felt: roof, plain: 1 });
 const mint = (wall, roof, cap) => ({ style: LAMELLA, fresh: 1, walls: [wall], roof: 'flat', felt: roof, cap, board: 0.3, balcony: { cols: ['#5b6063'], every: 3, min: 9 } });
 const mintHalf = (wall, x) => ({ ...mint(wall), roof: 'skillion', pitch: 0.09, falls: [x, -3870], sheet: '#45494b', eaves: 0.2 });
@@ -18,7 +20,7 @@ const mintRidge = (wall, more) => ({ ...mint(wall), roof: 'gabled', wings: 1, pi
 const SOLAR = [[-2084.8, 3570.0, -2085.6, 3580.7, 2.9], [-2085.5, 3581.3, -2085.8, 3588.2, 2], [-2085.8, 3589.6, -2085.9, 3594.8, 2], [-2086.1, 3598.2, -2086.4, 3607.0, 2], [-2087.1, 3610.4, -2087.3, 3617.1, 2.9], [-2087.1, 3618.3, -2087.1, 3621.6, 2], [-2079.6, 3572.3, -2079.6, 3577.7, 3.9], [-2080.2, 3578.9, -2080.6, 3591.3, 3], [-2080.7, 3596.3, -2080.9, 3599.3, 3.3], [-2081.3, 3600.0, -2081.7, 3610.6, 3], [-2081.2, 3612.5, -2081.4, 3616.1, 4.1], [-2082.1, 3617.7, -2082.2, 3622.7, 3]];
 const plate = (x0, z0, x1, z1) => ({ at: [x0, z0, x1, z0, x1, z1, x0, z1] }); // a piece of `works` that lies straight
 const marklandsFelt = (walls, cap, works) => ({ style: LAMELLA, walls, brick: 1, roof: 'flat', felt: '#66767f', cap, board: 0.3, noPlant: 1, balcony: { cols: ['#c9ccc6'], every: 2, long: 1 }, works });
-const PENNY = { style: LAMELLA, walls: ['#b3b1a9'], roof: 'flat', cap: '#35383b', felt: '#3b3e42', board: 0.22, bands: { col: '#9d825f', from: 0.2, to: 0.76 }, plain: 1,
+const PENNY = { style: LAMELLA, walls: ['#b3b1a9'], roof: 'flat', cap: '#35383b', felt: '#525f68', board: 0.22, bands: { col: '#9d825f', from: 0.2, to: 0.76 }, plain: 1,
   penny: { frame: '#b0803f', white: '#e6e5e0', sheet: '#c3c3bd', hatch: '#937a5a', seam: '#7d6748', pipe: '#26292b',
     panel: '#c0c4c2', joint: '#a3a7a6', boards: '#8e6e68', green: '#3f7a5c' } };
 export const LOOKS = {

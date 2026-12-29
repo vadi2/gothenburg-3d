@@ -23,6 +23,7 @@ export const LOOKS = {
   vplPaleRoof: light(CREAM, 4, PALE, { art: [dormers(W, PALE, 3.2)] }),
   vplRedRoof: light(CREAM, 4, RED),
   vplSalmon: light(WHITE, 4, SALMON),
+  vplSalmonCorner: brick('#9a5a48', 4, SALMON, { seed: 101, ...foot(LIGHT, 0, 7.6), yard: YARD, cap: '#bdb7a8' }), // pale stone below, red brick between pale courses above: photograph of 2012 in docs/reference/schillerska.md, source (s)
   vplViolet: light(CREAM, 4, VIOLET),
   // The block between Erik Dahlbergsgatan and Viktoriagatan.
   vplCorner: light('#c2baa8', 4, TILE),
@@ -40,7 +41,7 @@ export const LOOKS = {
 const HOUSES = [
   [114.5, -855, 'vplNorth', 18.3, 2], [130, -873, 'vplMiddle', 18.6, 2], [133, -888, 'vplRed', 18.8, 2], [137, -901, 'vplGable', 18.5, 2], [145, -925, 'vplPalace', 19.8, 2],
   [74, -840, 'vplBeige', 17, 2], [93, -835, 'vplGrey', 18.7, 2], [80, -870, 'vplPaleRoof', 16.4, 2], [84, -886, 'vplPaleRoof', 16.4, 2], [87, -899, 'vplRedRoof', 16.4, 2], [92, -913, 'vplRedRoof', 15.3, 2],
-  [96, -927, 'vplSalmon', 16.7, 2], [106, -942, 'vplSalmon', 18.2, 2], [121, -933, 'vplViolet', 17.4, 2],
+  [96, -927, 'vplSalmon', 16.7, 2], [106, -942, 'vplSalmonCorner', 18.2, 2], [121, -933, 'vplViolet', 17.4, 2],
   [2, -858, 'vplCorner', 17.1, 2], [19, -856, 'vplHalf', 18.4, 2], [26, -874, 'vplHalfYard', 15.5, 2], [47, -850, 'vplCopper', 18.2, 2], [56, -877, 'vplTileHigh', 18.4, 2], [31, -880, 'vplTile', 17.5, 2],
   [60, -897, 'vplTile', 17.9, 2], [64, -910, 'vplTileHigh', 18.7, 2], [6, -890, 'vplMint', 13.7, 2], [9, -915, 'vplMintHigh', 18.4, 2],
 ];

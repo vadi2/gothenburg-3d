@@ -55,6 +55,7 @@ Sources: the city museum's book "Kulturhistoriskt värdefull bebyggelse" ([part 
 - **Ekmanska** (2495,722), 1910. Seen: wings under dark sheet, two round towers on the north side of the front, a gable across the middle wing, a flat annexe in the west, a red roof and a pale terrace low between the ends of the front. **Measured:** outlines and eaves: 34.7 m above the sea for the front and the
   middle wing, 30 in the north-east, 33.9 for the annexe. The game had walls of 16.5 m all over; the front has 9.8 now. Guessed: the walls, the slopes, and that red roof and terrace are 3 m up.
 
+- **Ground and cars**, seen in the photos of 2023 and 2025: asphalt from the western lane up to Ekmanska's walls, cars side by side along its wing, a painted car park north of it, a paved yard in the east; a car park in the wood at 2388, 771; car park and gravel beside the red-roofed house at 1782, 588; a car park, a forecourt and a paved court along the bend at the school at Lilla Danska Vägen. That the court there is asphalt is a guess. Outlines: `pipeline/asphalt_yards.py`, cars: `src/features/overas-yard-cars.js`; which cars, and how many of the bays are taken, changes from photo to photo.
 - **The nursing home by Ekmanska** (2437,777): two gabled wings under blue-grey sheet, a link and a low entrance (seen; outlines and eaves measured), asphalt north of it, a round terrace garden in the south, pale; that it is gravel is a guess. Its two pavilions (2484,781; 2512,786) have three pale blue-grey tent roofs each (seen). The walls between them are where the photo shows the valleys.
 
 ## Gardens
@@ -76,5 +77,14 @@ has a flat grey roof and parking places in front of its south side (seen): garag
 Seen: between the rows at Daltorpsgatan, and nearly everywhere else, a small garden to every house; paving only in the lanes and at the garages of the patio houses (2380 to 2745, 230 to 390), whose lanes are pale gravel or setts. Böskolan has a grey asphalt yard round
 all three houses with a planted island, climbing frames on gravel and a pitch of green turf; the school at Bögatan (2330,735) asphalt behind it and playgrounds on gravel. Örgryte nya kyrka stands on pale gravel, and so does the forecourt of Överås, where cars are parked. The outlines are read off the photo, to a metre or so.
 
+**Seen from straight above in 2025** (`src/yards/overas-grounds.js`): the drive of brownish gravel goes all round the villa, inside the low wall, with nine cars on it (seven in the game: two stood where the map has a road). The preschool at 1950,150 has a yard of gravel, sand and worn grass between the two wings and the hedge.
+The ball courts at 2252,400, 2346,809 and 2464,1837 are artificial turf, bluish green, up to their fences. The playground at 2760,711 is gravel in a kerb with sand on its south side. Skårs kyrka's roof is blue-grey slate. Sorts of play things are guesses.
+The block with red roofs at 2182,1870 is blurred on the photo by the city itself: what looks like a glass roof there is only the blur, and the house stays as it is.
+
 ## Not done
 The lighter and darker brick patterns of Wilhelmsberg, the dragons of Drakevillan, the bay windows of Smaragdödlan, the pale strip of sheet along the middle of some tiled roofs (2760,416 to 488). In 2025 being built: 2059,722; 2167,762; 2351,326.
+
+## By Delsjön and in Kallebäck, from straight above
+
+After the photo of 2025; heights are from shadows and the colours of walls are guesses. The preschool at (2736, 2782) is a long house under one hipped roof with low flat wings and open sheds. The golf club at (3442, 2822) has low links between its houses and a paved court with a round bed; what looks like bunkers on its practice ground at (3475, 2885) is white cloth over a green.
+The concrete hall at (3682, 2850) stands: it is dug into the slope, under a pale flat roof, between two free walls. The villa at (3441, 2401) is the black shed of the survey, with a lighter open roof, a terrace and a covered pool beside it: no larger house is to be seen.

@@ -1,12 +1,13 @@
 // Runs every test in this folder, three at a time, and fails if one fails. New tests/*.mjs files are picked up by
 // themselves: exit 0 is a pass, results go to the folder given as the first argument. One that takes long, or more than 1 GB, says so at its top (GUESS below).
-// Usage: node tests/run-all.mjs [outDir] [--jobs=3] [--only=smoke,city] [--half=1] [--all] [--slow] [--changed]
-// Without --only and --half: every test on the last commit, which it builds in a folder of its own, so you can go on working. One half after the
-// other, because all at once is too much for 16 GB. Ends with one line that says what was tested and how it went.
+// Usage: node tests/run-all.mjs [outDir] [--jobs=3] [--only=smoke,city] [--machine=1] [--all] [--slow] [--changed]
+// Without --only and --machine: every test on the last commit, which it builds in a folder of its own, so you can go on working. Large tests one
+// after another, for two at once are too much for 16 GB. Ends with one line that says what was tested and how it went.
 // Did all tests pass here on an earlier commit, and has only main been merged in since? Then a short run is enough (lib/short-run.mjs says when,
 // and which tests): on main all of them run again. --all runs them all the same.
-// --half=1 and --half=2 together run every test once: CI does both at the same time, on two machines. With --half, --only or --slow, build first (npm run build).
-// A few tests failed? Each runs once more, alone, when the others are done (lib/second-chance.mjs says which). If it passes, that counts, and it is named at the end as unstable. (Not with --slow, nor by hand with --only or --half.)
+// Does the branch only change houses, yards and data of the city? Then the tests of the controls, the sound, the page and mostly the loading screen are left out (lib/house-run.mjs). Again: on main all run, and --all runs them here.
+// --machine=1, 2 and 3 together run every test once: CI does all three at the same time, on three machines. With --machine, --only or --slow, build first (npm run build).
+// A few tests failed? Each runs once more, alone, when the others are done (lib/second-chance.mjs says which). If it passes, that counts, and it is named at the end as unstable. (Not with --slow, nor by hand with --only or --machine.)
 // --slow: the tests that open the game themselves, with a browser as slow as GitHub's worst (lib/slow-machine.mjs). slow-tests.yml does this every night, so no pull request waits for it.
 // --changed: the tests that the last commit adds or changes against its first parent, if they take less than FEW seconds together. For a pull request on GitHub (ci.yml, a trial: issue 2014).
 import { execFileSync, spawn } from 'node:child_process';
@@ -16,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { freeMemory } from './lib/memory.mjs';
+import { houseRun } from './lib/house-run.mjs';
 import { NEAR } from './lib/near.mjs';
 import { secondChance, why } from './lib/second-chance.mjs';
 import { gitIn, next, shortRun } from './lib/short-run.mjs';
@@ -29,10 +31,12 @@ const LIMIT = 20 * 60_000; // per test, for one that hangs, not for a slow one: 
 // room for it beside what runs. The whole city takes most while it loads. Tests on a shared city take next to nothing themselves. Without: LITTLE.
 const FEW = 300, NEW = 60, CITY = 130, STOP = 420; // --changed: s; STOP: then it ends, whatever still runs; NEW: a test that does not say how long it takes; CITY: until a shared city is there
 const GUESS = 80, LITTLE = 1, WITHOUT_BROWSER = 0.2;
-const LOADING = 6.8, DRAWING = 6.2, LOADED = 5.4; // a shared city, with a test on it that says no number of its own; DRAWING: for the tests that draw on it, see lib/city-page.mjs
-// Tests that draw many large pictures, on all processors at once: only one of these at a time. Beside both parts of houses-drawn, cinematic was
-// not even loaded after 400 s on GitHub (25 December), and alone with smoke it had passed in 140.
-const PAINTERS = ['cinematic', 'houses-drawn', 'smoke'];
+// Measured 26 December, one at a time, less what the machine takes by itself: 7.4 while a city loads, up to 8.1 with tests that draw on it, 6.2 to 7.2 after those. With 0.5 for the houses that are still to come.
+const LOADING = 7.9, DRAWING = 8.6, LOADED = 6.7; // a shared city, with a test on it that says no number of its own; DRAWING: for the tests that draw on it, see lib/city-page.mjs
+// Tests that load the city or draw many large pictures, on all processors at once: only one of these at a time, and none starts while a shared city loads. Beside both parts of houses-drawn, cinematic was
+// not even loaded after 400 s on GitHub (25 December), and alone with smoke it had passed in 140. Beside houses-drawn
+// and blue-hour the shared city was not there after 540 s, and alone in 276 (27 December).
+const PAINTERS = ['cinematic', 'houses-drawn', 'loading', 'smoke'];
 // Long tests that take --part=1/n: the parts run as tests of their own, and the test passes if every part does.
 const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2, loading: 2, 'houses-drawn': 2 };
 
@@ -48,10 +52,10 @@ const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('='
 const out = resolve(args.find((a) => !a.startsWith('--')) || 'test-results');
 const jobs = Number(option('jobs') ?? 3); // more would slow down software rendering until tests time out
 if (!Number.isInteger(jobs) || jobs < 1) { console.error('--jobs is a whole number from 1'); process.exit(1); }
-const only = option('only')?.split(','), half = option('half'), slow = args.includes('--slow'), changed = args.includes('--changed');
-if (half && !['1', '2'].includes(half)) { console.error('--half is 1 or 2'); process.exit(1); }
+const only = option('only')?.split(','), machine = option('machine'), slow = args.includes('--slow'), changed = args.includes('--changed');
+if (machine && !['1', '2', '3'].includes(machine)) { console.error('--machine is 1, 2 or 3'); process.exit(1); }
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim();
-const full = !half && !only && !slow && !changed, repo = gitIn(process.cwd());
+const full = !machine && !only && !slow && !changed, repo = gitIn(process.cwd());
 let commit, main, passes = [], passesFile; // the full passes on this machine
 if (full) {
   if (git('status', '--porcelain')) { console.error('Commit first: a full run tests the last commit. For what is not committed yet: npm run build, then --only=...'); process.exit(1); }
@@ -72,8 +76,8 @@ if (full) {
   process.chdir(dir);
   execFileSync('npm', ['run', 'build'], { stdio: 'inherit' });
 }
-// Tests that use lib/city-page.mjs: one after another on the same loaded page. Two pages at most: one takes 5 to 7 GB, and with three the
-// machine ran out of memory. Read after the change of folder above, so that a full run looks at the tests of the commit.
+// Tests that use lib/city-page.mjs: one after another on the same loaded page. One page on a machine of 16 GB, two where both
+// fit: a page takes 6 to 8 GB. Read after the change of folder above, so that a full run looks at the tests of the commit.
 const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileSync(join('tests', f), 'utf8').includes("from './lib/city-page.mjs'")).map((f) => f.slice(0, -4));
 const says = (words) => (t) => words.test(readFileSync(join('tests', `${t}.mjs`), 'utf8'));
 const DRAW = SHARE.filter(says(/cityPage\(\{[^}]*draws: true/)); // pictures of the shared city
@@ -85,10 +89,12 @@ const needs = new Map(readdirSync('tests').filter((f) => f.endsWith('.mjs') && f
 }));
 const seconds = (t) => needs.get(t).s;
 const memory = (t) => needs.get(t).gb ?? (says(/playwright|-page\.mjs/)(t) ? LITTLE : WITHOUT_BROWSER);
-// So that both halves take about as long: the tests on a shared city are in the first, except the longest, and to fill it up some of the others.
-const inFirst = (t) => (SHARE.includes(t) ? t !== 'bike-share-docks' : ['smoke', 'map', 'cinematic', 'houses-drawn'].includes(t));
+// So that the three machines of CI take about as long. What counts are the tests of 6 GB and more, for they run one after another: those on a shared city are on the first
+// two, each with a city of its own, and the third has those that load one themselves: loading, smoke and cinematic. The others fill the first two up, and what is not named here is on the third.
+const SECOND = ['bike-share-docks', 'city-sense', 'cyclists', 'queues', 'live-card', 'ride-feel', 'lamp-programs', 'wet-streets'];
+const machineOf = (t) => (SECOND.includes(t) ? '2' : SHARE.includes(t) || ['map', 'houses-drawn'].includes(t) ? '1' : '3');
 let tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4))
-  .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)) && (!half || (half === '1') === inFirst(t)) && (!slow || only || (!SHARE.includes(t) && says(/\.launch\(|quality-page\.mjs/)(t))));
+  .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)) && (!machine || machineOf(t) === machine) && (!slow || only || (!SHARE.includes(t) && says(/\.launch\(|quality-page\.mjs/)(t))));
 if (changed) {
   const { ok, lines } = repo('diff', '--name-only', '--no-renames', '--diff-filter=AM', 'HEAD^1', 'HEAD', '--', 'tests/');
   if (!ok) { console.error('--changed needs the commit before the last one, too: a checkout with fetch-depth 2'); process.exit(1); }
@@ -102,11 +108,16 @@ if (changed) {
 }
 if (slow && tests.some((t) => SHARE.includes(t))) { console.error('--slow is not for tests on the shared city: they step the game themselves, however long a picture takes'); process.exit(1); }
 if (!tests.length || only?.some((t) => !tests.includes(t))) { console.error('No such test:', only ?? 'none found'); process.exit(1); }
-const count = tests.length, short = full && !args.includes('--all') ? shortRun(repo, passes, commit, 'origin/main', tests) : {};
+const fewer = full && !args.includes('--all'), houses = fewer ? houseRun(repo, commit, 'origin/main', tests) : {};
+if (houses.tests) {
+  console.log(`\nOnly houses, yards and their data are changed: ${houses.tests.length} of ${tests.length} tests, without ${houses.left.join(', ')}. --all runs those too.`);
+  tests = houses.tests;
+} else if (houses.why) console.log(`\nNo test is left out: ${houses.why}.`);
+const count = tests.length, short = fewer ? shortRun(repo, passes, commit, 'origin/main', tests) : {};
 if (short.tests) {
   tests = short.tests;
-  console.log(`\nA short run, ${tests.length} of ${count} tests: all passed on ${short.commit}, and since then only main was merged in.`);
-} else if (short.why) console.log(`\nAll ${count} tests: ${short.why}.`);
+  console.log(`\nA short run, ${tests.length} of ${count} tests: they passed on ${short.commit}, and since then only main was merged in.`);
+} else if (short.why) console.log(`\nNo short run: ${short.why}.`);
 
 // Every test gets a port of its own. Random ones clash now and then, and the test then fails at once.
 let port = 7000; // up to 8000 there are no ports Chromium refuses
@@ -175,14 +186,14 @@ async function runAll(names, pages) {
   queue.sort((a, b) => seconds(b.test) - seconds(a.test));
   const drawing = queue.filter(({ test }) => DRAW.includes(test)), plain = queue.filter(({ test }) => SHARE.includes(test) && !DRAW.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
   const done = (result) => (full && result.memory ? again : results).push(result); // CI stays strict: there the memory is part of the test
-  let painting = false, busy = 0, taken = 0, wanted = 0; // busy: tests that run and cities that load. GB: by what runs, and by a city that waits for its turn, before which nothing else starts
+  let painting = 0, busy = 0, taken = 0, wanted = 0; // painting: PAINTERS that run and cities that load. busy: tests that run and cities that load. GB: by what runs, and by a city that waits for its turn, before which nothing else starts
   const fits = (gb) => taken < 0.01 || taken + gb <= room; // 0.01: adding and subtracting leaves a trace
   const pause = () => new Promise((r) => { setTimeout(r, 500); });
   /** The next test that fits beside what is running, or null when none is left. Its memory counts from here on, or two jobs would take the same room. */
   const take = async () => {
     for (; others.length; await pause()) {
       const i = others.findIndex(({ test }) => fits(memory(test) + wanted) && !(painting && PAINTERS.includes(test)));
-      if (i >= 0) { taken += memory(others[i].test); painting ||= PAINTERS.includes(others[i].test); return others.splice(i, 1)[0]; }
+      if (i >= 0) { taken += memory(others[i].test); painting += PAINTERS.includes(others[i].test); return others.splice(i, 1)[0]; }
     }
     return null;
   };
@@ -190,14 +201,15 @@ async function runAll(names, pages) {
   const runOther = async (next) => {
     await go(next);
     taken -= memory(next.test);
-    if (PAINTERS.includes(next.test)) painting = false;
+    painting -= PAINTERS.includes(next.test);
   };
   // A page that has let go of its graphics (lib/city-page.mjs) cannot draw again: one job has the tests that draw, and does them first. With two pages
   // that is the one that loads last, for a page that loads and one that draws do not fit side by side.
-  pages = Math.min(pages, jobs);
+  // A second page that never finds room would keep everything else waiting, so none is planned then.
+  pages = Math.min(pages, jobs, room >= LOADED + Math.max(LOADING, DRAWING) ? 2 : 1);
   const drawer = pages - 1;
   await Promise.all(Array.from({ length: jobs }, async (_, job) => {
-    let city = null, held = 0; // held: GB, by the city
+    let city = null, held = 0, failed = 0; // held: GB, by the city; failed: cities that did not load
     const hold = (gb) => { taken += gb - held; held = gb; };
     const close = () => { city?.close(); city = null; hold(0); };
     const left = () => (job < pages ? [...(job === drawer ? drawing : []), ...plain] : []);
@@ -211,7 +223,7 @@ async function runAll(names, pages) {
         wanted -= LOADING;
         if (!left().length) break; // the other city had time for the last ones
         hold(LOADING);
-        if (left().length > 1) { busy++; city = await openCity(); busy--; } // else the test loads one itself
+        if (left().length > 1) { busy++; painting++; city = await openCity(); busy--; painting--; if (!city.page) failed++; } // else the test loads one itself
       }
       const draws = job === drawer && drawing.length > 0, next = (draws ? drawing : plain).shift();
       if (!next) break;
@@ -223,7 +235,7 @@ async function runAll(names, pages) {
         hold(need);
       }
       const result = await go(next, city);
-      if (!result.ok || !city) close(); // whatever went wrong may still be in the page
+      if (!result.ok || !city || (!city.page && failed < 3)) close(); // whatever went wrong may still be in the page; a city that did not load is tried again, twice
     }
     close();
     for (let next = await take(); next; next = await take()) await runOther(next);
@@ -240,16 +252,15 @@ if (changed) {
     process.exit(bad.length ? 1 : 0);
   }, STOP * 1000);
 }
-// One shared page is enough for the second half: only bike-share-docks uses it there.
-await runAll(tests, half === '2' ? 1 : 2);
+await runAll(tests, 2);
 // If Linux killed a program for lack of memory while a test ran, its failure says nothing certain about the game: once more, with the machine to itself, and that counts.
 for (const next of again) results.push({ ...await run(next), again: 'alone after the memory ran out' });
 // What this branch changes; main is no branch. Not for a run by hand of a few tests: who repairs one wants to see it fail.
 const unstable = [], ci = process.env.GITHUB_ACTIONS, onMain = process.env.GITHUB_REF === 'refs/heads/main';
 const changes = full ? repo('diff', '--name-only', `${main}...${commit}`) : ci && !onMain ? repo('diff', '--name-only', 'HEAD^1', 'HEAD') : { ok: ci && !slow, lines: [] };
 for (const first of secondChance(results, changes.ok ? changes.lines : null)) {
-  // The machine is GitHub's for 50 minutes, with building before and after: if they run out, all that this run knows is lost.
-  const longest = Math.min(LIMIT, (2 * first.seconds + 180) * 1000), left = ci ? 43 * 60_000 - (Date.now() - t0) : LIMIT;
+  // The machine is GitHub's for 75 minutes (ci.yml), with building before and after: if they run out, all that this run knows is lost.
+  const longest = Math.min(LIMIT, (2 * first.seconds + 180) * 1000), left = ci ? 65 * 60_000 - (Date.now() - t0) : LIMIT;
   if (longest > left) { console.log(`\nNo time left to run ${first.name} again.`); continue; }
   const second = { ...await run(first, null, '-again', Math.min(LIMIT, left)), again: 'alone, after it had failed' };
   results[results.indexOf(first)] = second;
@@ -264,7 +275,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
 // A test without a result, or with one for only some of its parts, has not passed.
 const passed = tests.filter((t) => results.filter((r) => r.test === t && r.ok).length === (PARTS[t] ?? 1)), failed = tests.filter((t) => !passed.includes(t));
 // Read by the workflow's report jobs.
-if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed${half ? `_${half}` : ''}=${passed.join(' ')}\nunstable${half ? `_${half}` : ''}=${unstable.join(' | ')}\nfailed=${results.filter((r) => !r.ok).map((r) => `${r.name}: ${r.why}`).join(' | ')}\n`);
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed${machine ? `_${machine}` : ''}=${passed.join(' ')}\nunstable${machine ? `_${machine}` : ''}=${unstable.join(' | ')}\nfailed=${results.filter((r) => !r.ok).map((r) => `${r.name}: ${r.why}`).join(' | ')}\n`);
 if (process.env.GITHUB_ACTIONS) for (const r of results.filter((x) => !x.ok)) console.log(`::error title=Test ${r.name} failed::${r.why}`);
 if (unstable.length) console.log(`\nUnstable: failed, and passed when they ran again alone. Something in them depends on luck or on how fast the machine is:\n  ${unstable.join('\n  ')}`);
 if (least >= 0) console.log(`Least memory free: ${least.toFixed(1)} GB`);
@@ -272,7 +283,7 @@ const close = results.flatMap((r) => r.near.map((n) => `  ${r.test}: ${n}`));
 if (close.length) console.log(`\nClose to a limit. The next change may turn the test red: repair some of it first, if your change adds to it.\n${close.join('\n')}`);
 if (full) {
   const repeated = results.filter((r) => r.ok && r.again).map((r) => `${r.name} (${r.again})`);
-  console.log(`\nFor the pull request:\nTests: ${failed.length ? `**${failed.length} of ${tests.length} FAILED** (${failed.join(', ')})` : `all ${tests.length} passed`} on ${commit}, with main up to ${main}, in ${Math.round((Date.now() - t0) / 60_000)} minutes${repeated.length ? `; run again: ${repeated.join(', ')}` : ''}${short.tests ? `; a short run, because all ${count} passed on ${short.commit} and only main was merged in since` : ''}`);
+  console.log(`\nFor the pull request:\nTests: ${failed.length ? `**${failed.length} of ${tests.length} FAILED** (${failed.join(', ')})` : `all ${tests.length} passed`} on ${commit}, with main up to ${main}, in ${Math.round((Date.now() - t0) / 60_000)} minutes${repeated.length ? `; run again: ${repeated.join(', ')}` : ''}${short.tests ? `; a short run, because the tests passed on ${short.commit} and only main was merged in since` : ''}${houses.tests ? `; only houses, yards and their data changed, so without ${houses.left.join(', ')}` : ''}`);
   if (!failed.length) {
     if (!short.tests) {
       const took = {};

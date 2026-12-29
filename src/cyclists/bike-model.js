@@ -129,7 +129,7 @@ export function bikeMesh(ctx, night, fine, most, mat = material(ctx.quality === 
   const own = (key, size) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(most * size), size).setUsage(THREE.DynamicDrawUsage); geo.setAttribute(key, a); return a; };
   const ride = own('aRide', 4), dye = own('aDye', 3), lamp = own('aLamp', 2), mesh = new THREE.InstancedMesh(geo, mat, most);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  mesh.name = fine ? 'cyclists-bikes' : 'cyclists-bikes-far'; mesh.count = 0; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = fine;
+  mesh.name = fine ? 'cyclists-bikes' : 'cyclists-bikes-far'; mesh.count = 0; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = mesh.userData.moves = fine;
   const depth = mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
   depth.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${VERTEX}`).replace('#include <begin_vertex>', 'vec3 transformed = bikePlace(position);'); };
   depth.customProgramCacheKey = () => 'cyclists-bikes-depth';

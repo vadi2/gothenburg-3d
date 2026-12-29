@@ -25,6 +25,17 @@ For T48. [biskopsgarden.md](biskopsgarden.md) reads the district from the air an
 ## In the game since 26 December
 
 - **Väderbodarna**: eight stacks of glazed balconies on the west front, six of them 13.6 m wide, those at the ends 5 and 8.8 m, about 6 m apart, and seven lift houses 19.9 m apart, all measured in the aerial photo of 2025. Assumed: the ground floor without balconies, the colour of the balcony fronts, the plain eastern side.
-- **Friskväderstorget**: both roofs are pale (o). The southern slab has seven lift houses 22 m apart and 24 fields of solar panels (o); one frame of steel on its roof is left out. Assumed: where exactly the red-framed windows are in its end wall, that the blue on the northern one goes all the way round.
+- **Friskväderstorget**: both roofs are pale (o). The southern slab has seven lift houses 22 m apart and 24 fields of solar panels (o); one frame of steel on its roof is left out. Its walls: next section.
 - **Temperaturgatan**: all six in yellow brick; the one in beige plaster and the side in yellow sheet are not drawn, as it is not known where they are.
 - **Rimfrostgatan** is dark red-brown now, the angled house at -4301,-1932 yellow brick, the two yards on Godvädersgatan pale pink-cream.
+
+## Friskväderstorget and Sjumilaskolan again, since 29 December
+
+The museum's book (B5 in [worst-first-team-b.md](worst-first-team-b.md)) could not be opened: its site refused the download. Instead: a thesis of Chalmers with photos and drawings of the square ([friskvader-thesis] in [photos.md](photos.md)), the city's report on its schools
+([school-report], pp. 44–45) and the aerial photos of 2021 and 2025, which show the same houses. Built in `src/buildings/districts/friskvader.js` and `friskvader-art.js`; the school is cut into its parts by `pipeline/blocks/sjumilaskolan.py`.
+- **The long slab**: seven level rows of windows over a floor of shops, 2.79 m apart (drawing), in red-brown frames; a flat bay at each stair, 22 m apart, with white closed balconies to its left; a canopy on white posts with a part of glass and green metal at each entrance; solar cells on the southern gable (p). On the east the ground lies about 5 m lower.
+  Assumed: which shops have a shutter or a door, the northern gable, the eastern side with the same rows and no balconies.
+- **The short slab**: nine rows, white windows between light blue boards, a dark blue foot only where the ground falls away, higher at one corner (p). That this corner is the north-western one, the look of the far sides and the ways in under the bays are (a).
+- **The shop**: red-brown brick, a thin row of high windows behind bars, a white board, a broad edge of concrete (p). Its way in is (a).
+- **The school** of 1964: yellow sprayed plaster, vaulted roofs of felt, three porches on the school street under copper bent like a cigar, a bridge under copper, red round pillars before a set-back ground floor with pale yellow boards, two white sports halls with painted gables (p, o). The roofs of these halls are felt (o).
+  Assumed: the heights of the parts, the windows on sides that no photo shows, every door but those of the porches, the arcade and the halls. The painting in the game is our own, no copy.
