@@ -85,6 +85,9 @@ fRound += (viewMatrix[1].xyz * tilt + right * (fract(id * 17.0) - 0.5)) * 0.025 
     ['reflectedLight.indirectDiffuse += LAMP * burn * 2.2 + vec3(0.5, 0.42, 0.3) * burn;', 'gOwn = (LAMP * 2.2 + vec3(0.5, 0.42, 0.3)) * burn;'],
     ['else reflectedLight.indirectDiffuse += diffuseColor.rgb * LAMP * (lit * burn * 2.6);', ''],
   ]],
+  // The light of the nearest street lamp, painted onto people, bikes and prams (people-body.js, people/scanned.js, people/pram.js, cyclists/bike-model.js): the lamps here light them, with shadows.
+  ...['diffuseColor.rgb * vLamp * uNight;', 'diffuseColor.rgb * vGlow.rgb;'].map((lamp) => [`totalEmissiveRadiance += ${lamp}`, [[`totalEmissiveRadiance += ${lamp}`, '']]]),
+  ['(vLamp * uNight + (kit ?', [['(vLamp * uNight + (kit ?', '((kit ?']]],
   // Nordstan's indoor streets (features/nordstan-inside.js): the light of their many lamps is part of the colours, so they give it off themselves.
   ['vec3 inside(vec3 base)', [['diffuseColor.rgb = inside(vColor.rgb);', 'diffuseColor.rgb = inside(vColor.rgb); gOwn = diffuseColor.rgb * 2.2;']]],
   // The same for road and railway tunnels (core/tunnel-look.js), whose lamps burn day and night.
