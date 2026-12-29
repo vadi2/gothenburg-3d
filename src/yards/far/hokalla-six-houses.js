@@ -2,7 +2,7 @@
 // The drives between them are in ./hokalla.js. src/yards/far.js says what is read here.
 import { boards } from '../yard-things.js';
 
-const SLABS = '#a59c8a', GREY = '#8a837a', WALL = '#a39d92', STONE = '#74777a', FENCE = '#4a4138';
+const SLABS = '#a59c8a', GREY = '#8a837a', WALL = '#a39d92', STONE = '#74777a', FENCE = '#7c6d5d';
 const LONGEST = 1.2; // m: of a piece of wall, so that it goes down the slope in small steps
 
 /** The line with more points on it, none further apart than LONGEST. */
@@ -35,5 +35,5 @@ export const BLOCKS = [
   ...wall(STONE, 1, 0.8, [-1617.2, -3652], [-1612.6, -3628]), // rough stone under the garden across the drive
   ...wall(FENCE, 1.5, 0.1, [-1641, -3619], [-1622.4, -3619.5]), ...wall(FENCE, 1.5, 0.1, [-1640.6, -3613.2], [-1633.8, -3609.4]), // between the gardens
 ];
-/** A hedge between the two southern gardens. */
-export const HEAPS = [[-1633.2, -3567.1, 1.6, 0.8, 1.2, 75, '#46582f']];
+/** The hedge behind the northern one of the southern pair. */
+export const HEAPS = [[-1633.8, -3571.4, 3, 0.7, 1.2, -76, '#46582f']];
