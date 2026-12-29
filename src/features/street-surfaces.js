@@ -146,6 +146,14 @@ const COMMON = (deep) => /* glsl */`
     slope = mix(slope, -(m * p.tilt), on); rough = mix(rough, p.roughness, on); nook = mix(1.0, p.occlusion, on);
     return p.tint${deep ? ' * (1.0 - 0.6 * sunk.down)' : ''}; // dirt down in the joints
   }
+  ${deep ? '' : /* glsl */`
+  // Standard reads a photo at one sharpness (core/materials.js), so at a low angle too much of the grain is left, drawn out sideways: from the saddle
+  // the asphalt looked like felt. How much of it would be left if all the ground in a pixel counted.
+  float calm() {
+    float a = log2(max(dot(px_, px_), 1e-12)), b = log2(max(dot(py_, py_), 1e-12)), most = 0.5 * max(a, b);
+    return exp2(-clamp(min(0.25 * abs(a - b), most + 8.3), 0.0, 1.5)); // 8.3: from pixels as large as those of the photo, 3 mm
+  }`}
+  #define FIRM 0.65 // of the grain: every stone in the photo has a dark and a bright rim, as sharpened pictures have
   vec3 stones = vec3(0.0); // pale stones that show in worn asphalt, to be added by those who want them
   vec3 asphalt(float cracked, int made) {
     vec4 far = textureLod(noise, vStreet * 0.0016, 0.0), close = textureLod(noise, vStreet * 0.0081, 0.0);
@@ -164,7 +172,12 @@ const COMMON = (deep) => /* glsl */`
       stones = vec3(0.2, 0.185, 0.165) * smoothstep(0.66, 0.78, a.r) * (0.3 + 0.7 * far.x) * (1.0 - photoOn);
       tone *= (0.45 + 1.1 * mix(a.r, b.r, smoothstep(0.3, 0.7, close.x))) * mottle;
     }
-    if (photoOn > 0.0) tone = mix(tone, ASPHALT * lay(made, vStreet, vec2(0.0, 1.0)), photoOn);
+    if (photoOn > 0.0) {
+      vec3 grain = lay(made, vStreet, vec2(0.0, 1.0));
+      float firm = made < 2 ? FIRM${deep ? '' : ' * calm()'} : 1.0; // 2: gravel
+      slope *= mix(1.0, firm, photoOn);
+      tone = mix(tone, ASPHALT * mix(vec3(1.0), grain, firm), photoOn);
+    }
     cracks *= b.a;
     if (cracks > 0.0) cracks *= smoothstep(0.42, 0.62, textureLod(noise, vStreet * 0.047, 0.0).z); // open ends, not a net
     return tone * (cracked > 0.0 ? ${asphaltAge('far.x', 'close.x')} : 0.6 + 0.42 * far.x + 0.38 * close.x) * (1.0 - 0.5 * cracks);
