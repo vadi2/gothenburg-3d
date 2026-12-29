@@ -10,7 +10,7 @@ const LOOK = 0.25;     // m, how exactly a wall is found
 
 /**
  * Sets lane.room, and that of the other way: null, or { lo, hi } where a wall is close: how far right of the middle a car may drive,
- * every STEP m. free(x, z, dx, dz): no wall there, nor a cycle path along a street where cars drive side by side. Done for a lane when the first car comes: the whole city at once would hold up the traffic.
+ * every STEP m; left and right: how far out the lanes side by side in a one-way street drive at least. free(x, z, dx, dz): no wall there, nor a cycle path along a street where cars drive side by side. Done for a lane when the first car comes: the whole city at once would hold up the traffic.
  */
 function findWalls(lane, free) {
   if (lane.reverse && lane.xz[0] > lane.xz[lane.xz.length - 2]) return findWalls(lane.reverse, free); // the same answer, whichever way the first car goes
@@ -37,7 +37,15 @@ function findWalls(lane, free) {
   if (!any) return;
   const [right, left] = walls.map(ease);
   for (let k = 0; k <= n; k++) if (right[k] + left[k] < 0) { right[k] = (right[k] - left[k]) / 2; left[k] = -right[k]; } // too narrow: halfway
-  if (!reverse) { lane.room = { lo: left.map((v) => -v), hi: right }; return; }
+  if (!reverse) {
+    lane.room = { lo: left.map((v) => -v), hi: right };
+    if (lane.laneGap) { // two lanes side by side: where one has to move over the other makes room, as far as the street goes
+      const most = Math.max(usual, lane.half - 0.95);
+      lane.room.right = left.map((v, k) => Math.min(right[k], most, PASS - Math.min(usual, v)));
+      lane.room.left = right.map((v, k) => Math.min(left[k], most, PASS - Math.min(usual, v)));
+    }
+    return;
+  }
   const edge = Math.max(usual, lane.half - 0.95), mine = new Float32Array(n + 1), theirs = new Float32Array(n + 1); // at least so far to its own side, where two could not pass otherwise
   for (let k = 0; k <= n; k++) {
     let a = Math.min(usual, right[k]), b = Math.min(usual, left[k]);
@@ -59,7 +67,19 @@ function ease(w) {
 export function clearOfWalls(lane, s, off) {
   if (lane.room === undefined) findWalls(lane, lane.free);
   if (!lane.room) return off;
-  const { lo, hi } = lane.room, t = Math.max(0, Math.min(1, s / lane.length)) * (hi.length - 1), i = Math.min(hi.length - 2, Math.floor(t)), f = t - i;
-  const mix = (a) => (f ? (a[i + 1] === a[i] ? a[i] : a[i] + (a[i + 1] - a[i]) * f) : a[i]);
-  return Math.min(mix(hi), Math.max(mix(lo), off));
+  return Math.min(at(lane.room.hi, lane, s), Math.max(at(lane.room.lo, lane, s), off));
+}
+
+/** `right` metres right of the middle of a one-way street, or further out where the lane beside it has to move over. Before anything else moves the lane: only here its sign says which of the two it is. */
+export function spread(lane, s, right) {
+  if (lane.room === undefined) findWalls(lane, lane.free);
+  if (!lane.room?.left || !right) return right;
+  const more = at(right < 0 ? lane.room.left : lane.room.right, lane, s) - lane.laneGap;
+  return more > 0 ? right + Math.sign(right) * more * Math.min(1, Math.abs(right) / lane.laneGap) : right;
+}
+
+/** The value of list a, of lane.room, s along the lane. */
+function at(a, lane, s) {
+  const t = Math.max(0, Math.min(1, s / lane.length)) * (a.length - 1), i = Math.min(a.length - 2, Math.floor(t)), f = t - i;
+  return f && a[i + 1] !== a[i] ? a[i] + (a[i + 1] - a[i]) * f : a[i];
 }

@@ -3,7 +3,7 @@
 // run-all: 9 s
 import { readFileSync } from 'node:fs';
 import { findRaised, widthOf } from '../src/bridges/raised.js';
-import { isJetty, leans, openPlan, packPlan } from '../src/bridges/plan.js';
+import { feet, isJetty, leans, openPlan, packPlan } from '../src/bridges/plan.js';
 import { crossesStreet, streetsBeside } from '../src/bridges/streets-beside.js';
 import { endWalls, isSolid, onGround, roomFor } from '../src/bridges/passages.js';
 import { CELL, overHoles } from '../src/bridges/holes.js';
@@ -154,6 +154,27 @@ const up = (x, z) => Math.max(0, ...decks.flatMap((d) => d.pts).filter((p) => Ma
   check('no way ends in the air less than a storey up', ends > 1000 && loose.every((v) => v.startsWith('-1300, 2899')), `${ends} ends; ${loose.join('; ') || 'none'}`);
   const room = up(1682, 1617);
   check('and the footbridge over Lisebergsgatan that comes down like that keeps its height over the street', room > 4.5, `${room.toFixed(1)} m`);
+}
+{ // No column in the way of what passes below, on the ground or on a lower deck.
+  const lines = new Grid(20), deckOf = new Map(decks.map((d) => [d.s, d])), hit = [];
+  for (const s of segments) if (s.t === 'road' && !(s.tu && s.lv < 0) && !s.onTracks) for (let i = 2; i < s.p.length; i += 2) {
+    const [ax, az, bx, bz] = [s.p[i - 2] / 10, -s.p[i - 1] / 10, s.p[i] / 10, -s.p[i + 1] / 10], w = widthOf(s) / 2 + 0.5;
+    lines.insert({ s, w, ax, az, bx, bz }, Math.min(ax, bx) - w, Math.min(az, bz) - w, Math.max(ax, bx) + w, Math.max(az, bz) + w);
+  }
+  let n = 0;
+  for (const d of decks) if (d.land) for (const p of d.pts) if (p.foot) for (const f of feet(d)) {
+    const x = p.x + p.nx * d.hw * f, z = p.z + p.nz * d.hw * f, away = (q) => Math.hypot(q.x - x, q.z - z);
+    n++;
+    const below = lines.at(x, z).find((e) => {
+      if (e.s === d.s || distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) > e.w ** 2) return false;
+      const own = deckOf.get(e.s); // up beside this one, or above it?
+      return !own || own.pts.reduce((a, b) => (away(b) < away(a) ? b : a)).y < p.y - 2;
+    });
+    if (below) hit.push(`${below.s.n ?? below.s.c} by ${x.toFixed(0)}, ${z.toFixed(0)}`);
+  }
+  check('no column of a bridge stands in a street or path below', n > 1500 && !hit.length, `${n} columns; ${hit.length} in the way: ${hit.slice(0, 8).join('; ') || 'none'}`);
+  const under = decks.filter((d) => d.land && d.s.c === 'tram' && d.pts.some((p) => Math.hypot(p.x - 172, p.z + 463) < 60 && p.h > 3)).map((d) => d.pts.filter((p) => p.foot).length);
+  check('the tracks up to Hisingsbron stand on columns, though a street shares their deck', under.length > 0 && Math.max(...under) > 3, `${under.join(', ')} columns`);
 }
 { // Mölndal, beyond the old edge of the map: bridges over the E6 and over Mölndalsån, and no viaduct for the street along the river.
   const over = [[2861, 4719], [2910, 4729], [2946, 5057]].map(([x, z]) => up(x, z)), river = [[2707, 4597], [2822, 5046]].map(([x, z]) => up(x, z));

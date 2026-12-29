@@ -22,9 +22,13 @@ import { addParkTower } from './landmarks-city/park-tower.js';
 import { addRoseChannel } from './landmarks-city/rose-channel.js';
 import { addWaterPlay } from './landmarks-city/water-play.js';
 import { addVasaplatsen } from './landmarks-city/vasaplatsen.js';
+import { addDreamers } from './landmarks-city/dreamers.js';
+import { DONOR, addLindberg } from './landmarks-city/lindberg.js';
+import { addSplitGranite } from './landmarks-city/split-granite.js';
 import { ERICSSON_BRONZES, addJohnEricsson } from './landmarks-city/john-ericsson.js';
 import { FISHER_BRONZES, FISHER_TONES, addFishers } from './landmarks-city/fisktorget.js';
 import { POLHEM_FIGURE, addPolhem } from './landmarks-city/polhem.js';
+import { addSlussplatsen } from './landmarks-city/slussplatsen.js';
 import { SPRING_BRONZE, addSpring } from './landmarks-city/varen.js';
 import { addParkRides } from './landmarks-city/park-rides.js';
 import { addMilestone } from './landmarks-city/backaplan-milestone.js';
@@ -163,6 +167,8 @@ export default {
     addWaterPlay(ctx, sites);
     addRoseChannel(ctx, dark);
     const polhem = addPolhem(ctx, dark), fishers = addFishers(ctx, dark);
+    addSlussplatsen(ctx, dark); addSplitGranite(ctx, dark);
+    const dreamers = addDreamers(ctx, dark), lindberg = addLindberg(ctx, dark);
     dark.noGrass();
     addVasaplatsen(ctx, sites);
     const ericsson = addJohnEricsson(ctx, sites);
@@ -198,6 +204,8 @@ export default {
       karl.add(statue(THREE, mat, figures.mask, MASKS, '#82bda9'));
       for (const [name, places] of ERICSSON_BRONZES) ericsson.add(statue(THREE, mat, figures[name], places, '#56665a', UNLIT));
       for (const [name, places] of FISHER_BRONZES) fishers.add(statue(THREE, dark.mat, figures[name], places, FISHER_TONES[0], UNLIT, FISHER_TONES[1]));
+      dreamers(figures, statue);
+      lindberg.add(statue(THREE, dark.mat, figures[DONOR[0]], DONOR[1], '#5a6e63', UNLIT, '#303b35'));
       polhem.add(statue(THREE, polhem.material, figures[POLHEM_FIGURE[0]], POLHEM_FIGURE[1], '#aca79c', KIND.granite, '#59544a'));
       spring.add(statue(THREE, mat, figures[SPRING_BRONZE[0]], SPRING_BRONZE[1], '#56665a', UNLIT));
     } catch (e) { console.warn('[landmarks-city] no statues', e); }
