@@ -11,7 +11,7 @@ Every other front seen is one of the game's general looks: a flat plaster or bri
 **Built since** (T40, 29 December, `src/features/landmarks/avenyn-*.js`): every house from no. 1 to nos 31 to 35 on the west side and nos 2 to 16 on the east side, each as a model of its own; the *Game* lines below describe what stood there before.
 Outlines and eaves come from the city's base map, roofs from its aerial photo of 2025, fronts from the photos named here. **Still guesses, for whoever finds a better photo**: the south and east fronts of no. 2 (drawn alike, without ornaments);
 nos 7 to 15 window by window; Valandhuset's front on Vasagatan, its porch and its yard; the order of the windows of nos 31 to 35 and the southern end of no. 25 (drawn from the words below); the number of windows of nos 4 and 6 to 8; every front towards a yard or Teatergatan; how the shops are divided.
-The long block of nos 24 to 34 on the east side followed on 30 December (`avenyn-34.js`); its guesses are at its own heading below. Left: no. 37 (no photo found).
+The long block of nos 24 to 34 on the east side followed (`avenyn-34.js`); its guesses are at its own heading below. Left: no. 37 (no photo found).
 
 **What makes the avenue look like itself**: tall old palaces only at a few corners, and between them white and grey houses of 1939 to 1970 with six or seven low floors. The old ones have upright windows with frames and crowns; the new ones wide ones without (nos 4, 14, 25) or narrow slits between concrete (nos 6 to 8, 21, 31 to 35).
 Nearly every ground floor is glass behind a glazed veranda or awning. The fronts of the west side have sun in the morning, those of the east side in the afternoon.
@@ -83,7 +83,7 @@ Bays at the corners on carved stone feet, half-round and pointed crowns in grey 
 
 **Nos 24 to 34, 600,822.** One block from Kristinelundsgatan to Engelbrektsgatan. The southern corner, no. 34, is an office house of 1962 by Helge Zimdal: slabs of pale polished concrete, teak windows, a first floor behind upright teak posts, bays of one or two steps and a stack of balconies towards both streets. Its northern neighbour has bands of windows between thin upright ribs over beige fields.
 Source: photo in the city's book *Moderna Göteborg*, part Centrum, printed page 252 (City museum). Outline, bays and eave (29.8 m above the sea) from the base map, roofs and yard from the aerial photo of 2025: sheet of green copper rising from the avenue to the yard, dark cells on both flat roofs in the south.
-**Guesses**: the fronts of the white offices north of x = 578, both side streets' northern halves, Lorensbergsgatan, the yard, the shops.
+**Guesses**: the fronts of the white offices north of x = 612, Engelbrektsgatan east of its balconies, Kristinelundsgatan, Lorensbergsgatan, the yard, the shops.
 *Game before*: one long house of yellow-brown brick, seven floors, white balconies.
 
 ## In front of the houses
