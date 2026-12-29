@@ -15,12 +15,12 @@ const SHAPE = [
   // An ash or a maple among others: a high oval of a few steep boughs.
   { seed: 101, crown: [6.2, 2.75, 3.9], stem: [0.23, 9], limbs: [2.4, 8.9, 21], rise: 1.1, clusters: 185, card: [1.3, 1.9], bend: 0.18, droop: 0.12, limb: 0.46, gaps: 0.24, fork: 0.3, egg: 0.05, lobes: 11, down: 1.6 },
   // An old Scots pine: a bare stem, and high up a few crooked boughs that carry loose tufts of needles, with sky between them. leaf: twigs with needles.
-  { seed: 131, crown: [7.55, 3.1, 2.35], stem: [0.21, 9.3], limbs: [5.4, 9.1, 13], rise: 0.45, clusters: 150, card: [0.7, 1.15], bend: 0.28, droop: -0.05, limb: 0.42, gaps: 0.36, fork: 0.3, lobes: 7, down: 1.7, tufts: 0.9, leaf: 2 },
+  { seed: 131, crown: [7.55, 3.1, 2.35], stem: [0.21, 9.3], limbs: [5.4, 9.1, 13], rise: 0.45, clusters: 150, card: [0.7, 1.15], bend: 0.17, droop: -0.05, limb: 0.42, gaps: 0.36, fork: 0.3, lobes: 7, down: 1.7, tufts: 0.9, leaf: 2 },
 ];
 export const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
 export const TOP = [9.95, 11.2, 11.6]; // m, height at size 1
 export const BIRCHES = 0.26;             // the share of birches among the leafy trees that are filled in
-/** How many different trees there are, and the species (row of leaves, colours) of each. */
+/** How many different trees there are, and the species (colours, and the row of leaves where SHAPE has no leaf) of each. */
 export const SPECIES = [0, 1, 2, 0, 0, 0, 0];
 export const NAMES = ['linden', 'birch', 'spruce', 'linden-forked', 'linden-full', 'linden-oval', 'pine'];
 // Darker and greyer than one expects of leaves: the sun does the rest.
@@ -31,7 +31,7 @@ export const shapeOf = (kind) => (kind === FORKED ? 3 : kind === FULL ? 4 : kind
 export const SHAPE_OF = '(iKind.x < -0.3 ? 5.0 : iKind.x < -0.1 ? 4.0 : abs(iKind.x - 0.25) < 0.1 ? 3.0 : abs(iKind.x - 0.4) < 0.05 ? 6.0 : floor(iKind.x + 0.5))';
 
 /**
- * Non-indexed geometry of shape no. shape, see SPECIES. aUv points into public/cinematic/leaves.webp, or is (-1, 0) on bark.
+ * Non-indexed geometry of shape no. shape, see SHAPE and SPECIES. aUv points into public/cinematic/leaves.webp, or is (-1, 0) on bark.
  * aOut is the direction a leaf card lies in from the crown's middle, zero on bark.
  * color holds the baked shade (dark inside and below the crown); trees.js multiplies in the leaf or bark colour.
  */

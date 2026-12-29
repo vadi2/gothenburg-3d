@@ -699,7 +699,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         vec3 spot = mat3(instanceMatrix) * transformed;
         vRay = vec3(dot(spot, across) + iKind.y * 37.0, dot(spot, cross(sun, across)) + iKind.y * 61.0, 0.5);` : ''}
         transformed.x += sin(uTime * 1.3 + iKind.y * 40.0 + transformed.y * 0.35) * 0.0012 * transformed.y * transformed.y;
-        ${near ? '// The simple model of a Scots pine is a linden with a longer stem and a crown that starts high.\nif (abs(iKind.x - 0.4) < 0.05) transformed.y = aCrown > 0.5 ? 9.95 - 0.62 * (9.95 - transformed.y) : 1.3 * transformed.y;' : ''}
+        ${near || far ? '// The simple model of a Scots pine is a linden with a longer stem and a crown that starts high.\nif (abs(iKind.x - 0.4) < 0.05) transformed.y = aCrown > 0.5 ? 9.95 - 0.62 * (9.95 - transformed.y) : 1.3 * transformed.y;' : ''}
         ${shadow || card ? '' : 'if (abs(iKind.x - 0.4) < 0.05) vColor.rgb *= mix(mix(vec3(1.15, 1.08, 1.05), vec3(1.9, 1.05, 0.62), smoothstep(2.6, 5.5, position.y)), vec3(0.67, 0.61, 1.12), vLeaf.w); // PINE: grey-brown plates at the foot, orange further up; needles that are more grey than green'}`)
       .replace('#include <color_vertex>', `#include <color_vertex>
         ${far ? `vColor.rgb = ${pick('color', 'color1', 'color2')};` : ''}

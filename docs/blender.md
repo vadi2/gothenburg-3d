@@ -105,7 +105,7 @@ the same seven trees seen from eight sides and from 5, 22, 42 and 66 degrees abo
 of 26 triangles that looked like a green ball, with two triangles. `trees-above-colour.webp` and `-sun.webp`, 0.74 MB together, hold the same things as the two files above.
 
 - Blend the heights, don't let patches of leaves change over one by one: at the edges of such patches the graphics card reads the smallest mipmap, and the crowns get holes.
-- It takes 27 minutes for the six trees on four cores.
+- It takes half an hour for the seven trees on four cores.
 
 ```sh
 for t in linden birch spruce linden-forked linden-full linden-oval pine; do ~/bvenv/bin/python pipeline/blender/tree_pictures.py ${t%%-*} trees/$t.bin trees/$t --up 5,22,42,66 --samples 24; done
