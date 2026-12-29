@@ -29,6 +29,7 @@ BESIDE = {True: 4.0, False: 1.5}  # m from such a one that a line on foot, or an
 ASIDE = 5.0      # m from paving: farther off, a short rest is a link over the grass and stays
 CROSSING = 15.0  # m: what lies on such a one for less only crosses it
 YARDS = {"service", "residential", "living_street"}  # that is what the map calls the lanes of car parks
+TRACED = shapely.box(5285, 2672, 5800, 2990)  # the works in western Partille: src/yards/far/partille-works.js has their yards off the aerial photo, with bays where the map has its drives
 
 
 def read(path):
@@ -117,6 +118,8 @@ def main(raw, data):
         half, room, line = STREETS[name] / 2, BESIDE[name in ON_FOOT], line.difference(graves)
         along = shapely.union_all([g for g in shapely.get_parts(line.intersection(near(ways, line, room).buffer(room))) if g.length > CROSSING])
         line = line.difference(along.buffer(0.1))
+        if name == "service":
+            line = line.difference(TRACED)
         for things, room in ((walls, half + ROOM if name in NARROW else 0), *([(bays, half)] if name in YARDS else [])):
             line = line.difference(near(things, line, room).buffer(room))
         rest = lambda g: g.length < SHORT and (all(along.dwithin(shapely.Point(g.coords[i]), 0.2) for i in (0, -1)) and near(paved, g, ASIDE).buffer(ASIDE).covers(g) or g.intersection(near(paved, g, 0)).length > 0.8 * g.length)

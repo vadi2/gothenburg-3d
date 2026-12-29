@@ -8,7 +8,7 @@ import { edges, rect } from './facade.js';
 import { LOUVRE, onWall, rod } from './on-wall.js';
 
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0], DOWN = [0, -1, 0];
-const BRICK = paint('#83695f', 'brick'), CONCRETE = paint('#a9a8a2', 'step'), SHEET = flat('#9aa3a4'), RIB = flat('#858e8f'), POST = flat('#c0c2be'), COPING = flat('#6d7271'), RAIL = flat('#7e8485'), ASPHALT = paint('#6f6e6a', 'roofing');
+const BRICK = paint('#83695f', 'brick'), CONCRETE = paint('#a9a8a2', 'concrete'), SHEET = flat('#9aa3a4'), RIB = flat('#858e8f'), POST = flat('#c0c2be'), COPING = flat('#6d7271'), RAIL = flat('#7e8485'), ASPHALT = paint('#6f6e6a', 'roofing');
 const CEIL = flat('#5b5a55'), VOID = flat('#292a29'), GLASS = flat('#2b3338'), TYRE = flat('#1f2021'), LAMP = paint('#e2dfd1', 'paneLit'), WHITE = flat('#dcdad2'), STEEL = flat('#8b9293'), TINTS = ['#6d7478', '#7f2f2a', '#c4c6c5', '#2d3b52', '#3a3d3e', '#7b7f80'].map(flat);
 
 const RING = [[0, 0], [55.5, 0], [55.77, -34.5], [52.06, -51.76], [-1.36, -52.1]];

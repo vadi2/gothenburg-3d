@@ -89,10 +89,15 @@ along either side of the tracks, its railing about 3.6 to 4.1 m from the middle 
 the footbridge, which crosses the tracks on the level. `pipeline/tram_stop_decks.py` adds them as footways on the first level, so the viaduct gets wider there; the stairs and paths of the map ran into the tracks and end on the platforms now.
 Whoever is up there asks with their height: `ctx.platformAt(x, z, y)`; without one it means the ground below. Test: `tests/viaduct-stops.mjs`. **A guess:** the height, 0.3 m above the deck as at other stops, and the look of the shelters. The masts of the wires go by their own height too: solid on the deck, and not in the street below.
 
-**Trams beyond the map** (T10 round 64): they used to vanish at the edge of the detailed map. Now they run on over the tracks of `beyond-rails.js` for the 500 m that have rails
+**Trams beyond the map** (T10 round 64): they used to vanish at the edge of the detailed map. Now they run on over the tracks of `beyond-rails.js` for 500 m (`REACH` in `trams.js`)
 (`src/features/trams/beyond.js`), and come back on the track beside. Not at (-3973, -677): there a tunnel follows after 180 m that the data leaves out. On the line to Frölunda they end after 195 m, before the bridge of Tunnlandsgatan: as the land lies out there it is only
 2.8 m above the track (`LOW_BRIDGES`). The line to Frölunda by Axel Dahlströms torg
 and a track near Linnéplatsen were closed to trams since the first version ("a car park", "a house"); nothing stands on them now, so trams run there too. No wires out there yet. Test: `tests/trams-beyond.mjs`.
+
+**Tracks beyond the map** (T10 round 65, `beyond-rails.js`): rails and a proper bed on all 138 km, where only the first 500 m had them. Seen in the aerial photo of 2025: ballast with slopes on open ground, one bed under tracks that lie side by side,
+rails in asphalt through yards, squares and streets (no ballast there). A road or path that crosses above on a bridge does not count as such a street. Bridges begin at the tops of the two banks and stand on pillars, with room below; one with less than 2.5 m below it is
+drawn as ordinary track, because the land of the game lacks the cut there (Kviberg, (3545,-3232)). Tracks that Overture tags as tunnel but that lie in the open at the station of Mölndal are in the data (`COVERED` in `pipeline/beyond_rails.py`).
+**Guesses:** the pale concrete and parapets of the viaduct in Biskopsgården are from the photo, its thickness and the distance of its pillars are not; nor are the pillars of the railway's bridges. The heights are those of the game's land, evened out over 30 m each way for trams and 60 m for trains, and 8 m in asphalt.
 
 **Shelters**: a stop within 10 m of a shelter of the map, on the same side of the street, gets none of the game's own (`street-details.js`); 81 stood within 5 m of one before.
 

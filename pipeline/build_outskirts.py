@@ -59,7 +59,7 @@ MINOR = 1400.0   # m from the play area up to which the small streets, from "unc
 LINED = {"service": 500.0, "path": 300.0}  # ... and the narrower ones (m): farther off, paths are left out
 LANDING = 45.0   # m
 LIVED = shapely.union_all([  # but here every street and path gets one: real houses (far_houses.py), and one rides between them
-    shapely.box(4640, -200, 5830, 2150),    # Sävenäs, Fräntorp and Utby
+    shapely.box(4640, -200, 5830, 3331), shapely.box(5000, 3331, 5830, 3420),  # Sävenäs, Fräntorp, Utby and the west of Partille
     shapely.box(0, 3450, 1003, 5150),       # Backa
     shapely.box(-4000, 3190, -3250, 3450),  # the west of Tuve
     shapely.box(-3250, 3565, -2500, 4004),  # and its north

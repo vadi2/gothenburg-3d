@@ -4,7 +4,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { LIT, edges, lid, rect, wall } from './facade.js';
 
-const RAW = paint('#8f8c84', 'step'), RAW_EDGE = paint('#7c7870', 'step'), FELT = paint('#4a4e50', 'roofing'), PALE = paint('#bdc3c3', 'roofing'), SLAB = paint('#8e8c86', 'step'), ASPHALT = paint('#77777a', 'step'), PAINT = paint('#c9c9c4', 0), SHEET = paint('#8b9296', 0), GLASS = paint('#4c585d', 0), IRON = paint('#2b2e30', 0), DARK = paint('#17191b', 0), AWNING = paint('#8c2f33', 0);
+const RAW = paint('#8f8c84', 'concrete'), RAW_EDGE = paint('#7c7870', 'concrete'), FELT = paint('#4a4e50', 'roofing'), PALE = paint('#bdc3c3', 'roofing'), SLAB = paint('#8e8c86', 'step'), ASPHALT = paint('#77777a', 'step'), PAINT = paint('#c9c9c4', 0), SHEET = paint('#8b9296', 0), GLASS = paint('#4c585d', 0), IRON = paint('#2b2e30', 0), DARK = paint('#17191b', 0), AWNING = paint('#8c2f33', 0);
 const COPPER = paint('#8fa693', 'copper'), YELLOW = paint('#99896c', 'brick'), CHIMNEY = paint('#8b7162', 'brick'), BRONZE = paint('#5f6b58', 'bronze'), WHITE = paint('#dcdcd6', 0);
 
 const CHURCH = [-2165, 3987], PLANT = [-1762, 3898.2], DECK = [-3314.4, 3865.8];

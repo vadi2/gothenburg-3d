@@ -5,7 +5,7 @@ Then: node pipeline/clear_streets.mjs OUT_DIR   (moves or drops buildings that s
 And:  python3 -I pipeline/ghosts.py OUT_DIR   (takes away houses that are not there, from the small file ghosts.json)
 And:  python3 -I pipeline/set_heights.py OUT_DIR   (measured heights, from the small file heights.json; after the steps that move or cut houses)
 And:  python3 -I pipeline/cut_levels.py OUT_DIR   (after set_roofs.py; inner city: cuts outlines where the measured roof jumps)
-And:  python3 -I pipeline/extend_water.py RAW_DIR OUT_DIR   (draws the river on past the edge of the map; build_terrain.py and build_outskirts.py come next)
+And:  python3 -I pipeline/extend_water.py OUT_DIR   (draws the river on past the edge of the map; build_terrain.py and build_outskirts.py come next)
 
 Coordinates: local metres around ORIGIN, x = east, y = north, rounded to 0.1 m and
 stored as integers (decimetres) to keep files small. The client converts to three.js

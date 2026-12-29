@@ -24,13 +24,17 @@ fn read(p: vec2i) -> vec4f {
   let dx = textureLoad(surface, clamp(p + vec2i(1, 0), vec2i(0), size - 1), 0).z - s.z; let dx2 = s.z - textureLoad(surface, clamp(p - vec2i(1, 0), vec2i(0), size - 1), 0).z;
   let dy = textureLoad(surface, clamp(p + vec2i(0, 1), vec2i(0), size - 1), 0).z - s.z; let dy2 = s.z - textureLoad(surface, clamp(p - vec2i(0, 1), vec2i(0), size - 1), 0).z;
   let slope = vec2f(select(dx2, dx, abs(dx) < abs(dx2)), select(dy2, dy, abs(dy) < abs(dy2)));
+  let even = abs(vec2f(dx - dx2, dy - dy2)) < vec2f(0.01 * s.z + 0.02); // it goes on alike to both sides: a twig before a wall is no part of it
   // How far a neighbour's light may be from mine: as far as chance alone may put it, by the spread of the rays of the pixels round here and their number. A fixed
   // share of my own light instead would keep every pixel dark that its rays have left dark by chance.
-  let own = bright(mine.rgb); var power = young.a * young.a; var mean = own;
+  var own = bright(mine.rgb); var power = young.a * young.a; var mean = own; var least = 1e30; var most = 0.0;
   for (var i = 0; i < 4; i++) {
-    let q = clamp(p + vec2i(select(0, 2 * i - 1, i < 2), select(0, 2 * i - 5, i > 1)), vec2i(0), size - 1);
-    let rms = textureLoad(sunny, q, 0).a; power += rms * rms; mean += bright(textureLoad(around, q, 0).rgb);
+    let o = vec2i(select(0, 2 * i - 1, i < 2), select(0, 2 * i - 5, i > 1)); let q = clamp(p + o, vec2i(0), size - 1); let t = textureLoad(surface, q, 0);
+    let rms = textureLoad(sunny, q, 0).a; power += rms * rms; let next = bright(textureLoad(around, q, 0).rgb); mean += next;
+    if (t.z > 0.0 && select(even.y, even.x, i < 2) && abs(t.z - s.z - dot(slope, vec2f(o))) < 0.01 * s.z + 0.02 && dot(n, unfold(t.xy)) > 0.95) { least = min(least, next); most = max(most, next); }
   }
+  // A pixel all alone in its light would find nobody like it, and stay a speck. Only its own surface can say so: behind a wire or a leaf is the sky, whose light here is 0.
+  if (most >= least) { own = clamp(own, least, most); }
   mean *= 0.2; let far = 0.08 * own + 1e-7 + round_.noise * select(3.0 * sqrt(max(0.0, power * 0.2 - mean * mean) / young.b), 1e3, young.b < 4.0);
   var sum = vec4f(0.0); var weight = vec2f(0.0);
   for (var j = -1; j <= 1; j++) { for (var i = -1; i <= 1; i++) {
@@ -46,5 +50,5 @@ fn read(p: vec2i) -> vec4f {
     let shade = same * select(unsure, 1.0, i == 0 && j == 0) * exp(-abs(theirs.a - mine.a) * 1.5);
     sum.a += theirs.a * shade; weight.y += shade;
   } }
-  textureStore(out_, p, vec4f(sum.rgb / max(weight.x, 1e-6), sum.a / max(weight.y, 1e-6)));
+  textureStore(out_, p, vec4f((sum.rgb + 1e-4 * mine.rgb) / (weight.x + 1e-4), sum.a / max(weight.y, 1e-6)));
 }
