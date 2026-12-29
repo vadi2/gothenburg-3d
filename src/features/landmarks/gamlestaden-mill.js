@@ -8,7 +8,7 @@ import { edges, rect, UNLIT, wall } from './facade.js';
 import { at } from './school-jarntorget.js';
 
 const FELT = paint('#4f5152', 'roofing'), SHEET = paint('#34373a', 0), PALE = paint('#a3a8aa', 0), BLACK = paint('#1b1d1e', 0), GRANITE = paint('#7d7b77', 'granite');
-const RED = paint('#8d6559', 'brick'), STRIPE = paint('#ab9468', 'brick'), HOOD = paint('#8b9193', 'roofing'), GREEN = paint('#5b7363', 0), MAROON = paint('#7a2f33', 0), CONCRETE = paint('#a5a39b', 'step'), PLASTER = paint('#b3b0a6', 'ochre'), SMOOTH = paint('#bfbcb2', 0);
+const RED = paint('#8d6559', 'brick'), STRIPE = paint('#ab9468', 'brick'), HOOD = paint('#8b9193', 'roofing'), GREEN = paint('#5b7363', 0), MAROON = paint('#7a2f33', 0), CONCRETE = paint('#a5a39b', 'concrete'), PLASTER = paint('#b3b0a6', 'ochre'), SMOOTH = paint('#bfbcb2', 0);
 const MILL = { origin: [2300, -2100], heading: 11.57 }; // the grid the old houses share: x along the lanes, z towards the south
 
 export default [
