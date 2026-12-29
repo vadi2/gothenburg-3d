@@ -267,7 +267,7 @@ export function* placeRows(ctx) {
     const taste = hash(x0, z0, 1);
     // Högsbo, Chalmers and Guldheden: beds along the walls also where the ground is paved, as in photos; at Pennygången tall and dense.
     const estate = others(x0, z0), tall = !!b.look?.startsWith('pennygangen');
-    if (taste < 0.12 && !tall) continue;
+    if ((taste < 0.12 && !tall) || b.unplanted) continue; // `unplanted`: shops on a square, with nothing before their windows
     for (let i = 0; i < ring.length; i += 2) {
       const k = (i + 2) % ring.length, ax = ring[i], az = -ring[i + 1], L = Math.hypot(ring[k] - ax, -ring[k + 1] - az);
       if (L < 7) continue;

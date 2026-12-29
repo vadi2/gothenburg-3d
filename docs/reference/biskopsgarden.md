@@ -18,7 +18,7 @@ x -4500 to -2600, z -3200 to 700: the part of Hisingen that `build_city.py` cuts
 | (-4301,-1932), (-4248,-1489), (-4306,-1623) | long bent houses under orange tiles, about 11 m |
 | Slabs of 20 to 27 m (-4230,-1794; -4196,-1642; -4183,-1542; -4169,-1465) | flat, dark or grey-green, a row of lift houses, white walls; the first is yellow, see [the photos](biskopsgarden-photos.md) |
 | Four round a green (-4354,-532; -4296,-566; -4260,-509; -4307,-439) | seven floors, stepped fronts, white; balconies to the east or south |
-| The square at (-4440,-570) | one and two floors, flat grey roofs with edges of green copper |
+| The square at (-4440,-570) | see "The houses round Vårväderstorget" below |
 | (-3984,-3150) and round it | angled houses under orange tiles, pale red walls |
 | (-2705,-2698), (-2669,-2645), (-2611,-2595) | angled blocks of three floors under red tiles, a hipped roof |
 | Two parking halls (-4125,-2329), (-4080,-2426) | sedum on the roof, two strips of pale sheet with a vent at the end of each. In the map a lane ends at a wall of each and a footpath at an end: there the game has a gate and a door. How wide they are and what the walls are made of shows in no photo |
@@ -34,6 +34,22 @@ West of x -4500 the houses go on in [svarte-mosse.md](svarte-mosse.md).
 - Bays along the aisles of car parks the game works out itself. Trees that the map has between them, within 8 m of the lane, are left out: cars stand there in the game.
 - Vårväderstorget (-4445,-580): reddish slabs with a pale grid from wall to wall between the shops (from the street: brown-grey slabs, and the pale grid is small setts; the game has it the other way round, see [the photos](biskopsgarden-photos.md) and row 116; `pipeline/varvaderstorget.py`; the game has its usual setts and slabs there), asphalt on both sides.
 - Still grass: yards and forecourts that are on no map, playgrounds and pitches. The square's benches, beds and round seats are missing.
+
+## The houses round Vårväderstorget (T66, 29 December)
+
+Two rows of shops and offices and a larger house in the south-east, built 1956 to 1958 (Helge Zimdal), rebuilt about 1990. In `src/buildings/districts/varvaderstorget.js`, the fronts in
+`varvaderstorget-art.js`, the outlines in `pipeline/blocks/varvaderstorget.py`. Sources, only looked at: a photo by Anna Reuter Metelius from the square to the north (B5 p. 48 in
+[worst-first-team-b.md](worst-first-team-b.md)) and the city's aerial photo of 2025, in which the houses are still the same.
+
+- *Seen from the square:* pale green render with level grooves; shop windows in dark frames between piers; before them a deep canopy of pale sheet on pairs of thin steel columns; above it one band of windows,
+  wide and narrow by turns, two small panes over each wide one, pale posts between; an edge of grey sheet with standing seams. Each part of a row stands about 1.5 m higher than the next one south of it, its end
+  wall without a window. The larger house comes forward on five round arches on slim columns, with a band of stone over them and windows on two sides.
+- *Seen from above:* dark grey-blue roofs with two very flat slopes, a pale strip on the ridge and another along the square, the canopy; a lid of pale sheet over the arches; a higher middle with plant on the
+  larger house. The western row has three parts, the eastern two. The map draws the walls at the edge of the canopy, and the eastern row about 2.4 m too far east: here walls stand where the edges of the roofs are.
+- *From the map:* the footpath through the eastern row between its two parts. At its eastern end the photo from above shows a zebra crossing.
+- *Guesses:* the sides towards the car parks (doors, gates, small windows), which shop has a door or a shutter, the wall behind the arches, and how high the floors lie: by the game's ground, which falls evenly
+  where the real square has steps.
+- *Left out:* names and signs of the shops, flags, and the lamps, bowls and beds of the square.
 
 ## Left out, or lower than the map has it
 
