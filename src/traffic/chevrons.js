@@ -1,0 +1,81 @@
+// The painted ground between two carriageways that part or join, where it is asphalt (pipeline/highway_medians.py): broad arrowheads that point at
+// whoever comes driving, as in the aerial photo of 2025. In a wide paved median the half of one on either side of the barrier. Drawn by street-details.js. No three.js.
+import { along, MAJOR } from '../features/street-index.js';
+
+const EVERY = 4.2, STROKE = 0.55; // m along the road: from one arrow to the next, and how broad its line is
+const REACH = 10;                 // m from the edge line to that of the next carriageway
+const ROOM = 0.25, LEAST = 1.8;   // m from the ends of an arrow to the edge lines, and across an arrow
+const PAVED = 1;                  // m of paved ground between the two asphalts: with less the lanes have just parted
+const HALF = 5;                   // m between two directions, from which half arrows are painted
+const BARRIER = 0.7;              // m from the middle of the median, where the barrier stands, to those
+const FORK = 120;                 // m from where a ramp leaves a motorway or joins it: further on a guard rail stands between them and nothing is painted
+const STEP = 0.25;                // m
+
+const way = (p) => (p.ow === 2 ? -1 : 1);
+const edgeLines = (p) => p.lines.filter((l) => !l.gap).map((l) => (l.off + (l.to ?? l.off)) / 2);
+
+/** Generator returning the strokes: lists of four corners [x, z], the first two along it. */
+export function* chevrons(ctx, streets) {
+  const out = [];
+  if (!ctx.onMedian) return out;
+  let n = 0;
+  for (const p of streets.marked) {
+    if (++n % 100 === 0) yield;
+    if (p.kind !== MAJOR || !(p.lanes || p.ramp)) continue;
+    const own = edgeLines(p);
+    if (own.length < 2) continue;
+    for (let k = Math.ceil(p.from / EVERY); k * EVERY < p.from + p.len; k++) {
+      const t = k * EVERY - p.from, x = p.ax + p.ux * t, z = p.az + p.uz * t;
+      for (const side of [1, -1]) { // of the way it is drawn: to the right, to the left
+        const from = Math.max(...own.map((o) => o * side)), next = across(ctx, streets, p, x, z, side, from);
+        if (!next) continue;
+        const same = next.dot * way(p) * way(next.q) > 0, right = side * way(p) > 0;
+        // Between two in the same direction the left one paints; between two directions each paints on its left.
+        if (same ? !right || !forks(p, next.q, x, z) : right || next.paved < HALF) continue;
+        const a = from + ROOM, b = same ? next.to - ROOM : (from + next.to) / 2 - BARRIER;
+        if (b - a < LEAST) continue;
+        const at = (off, ahead) => [x - p.uz * side * off + p.ux * way(p) * ahead, z + p.ux * side * off + p.uz * way(p) * ahead];
+        const tip = same ? (a + b) / 2 : b, run = Math.min(4, same ? (b - a) * 0.6 : b - a);
+        for (const end of same ? [a, b] : [a]) if (ground(ctx, streets, ...at(end, run)) && ground(ctx, streets, ...at(tip, 0))) out.push([at(tip, 0), at(end, run), at(end, run + STROKE), at(tip, STROKE)]);
+      }
+    }
+  }
+  return out;
+}
+
+/** Do p and q part or join near x,z? Those of a road that is no motorway or trunk road run side by side without a guard rail. */
+function forks(p, q, x, z) {
+  if (p.cls === 'primary') return true;
+  const ends = ({ xz }) => [[xz[0], xz[1]], [xz[xz.length - 2], xz[xz.length - 1]]];
+  return ends(p).some(([a, b]) => Math.hypot(a - x, b - z) < FORK && ends(q).some(([c, d]) => Math.hypot(a - c, b - d) < 0.5));
+}
+/** Does the painted ground of a fork lie right of highway p at x,z? No guard rail stands there. */
+export function forkBeside(ctx, streets, p, x, z) {
+  const next = across(ctx, streets, p, x, z, 1, p.hw);
+  return !!next && next.dot * way(p) * way(next.q) > 0 && forks(p, next.q, x, z);
+}
+
+const ground = (ctx, streets, x, z) => ctx.onMedian(x, z) || streets.covering(x, z, 1 << MAJOR);
+
+/** The carriageway on that side of p at x,z, if nothing but paved ground lies between: { q, to: m to its nearer edge line, paved: m between the two asphalts, dot }. */
+function across(ctx, streets, p, x, z, side, from) {
+  let paved = 0;
+  for (let d = p.hw + STEP / 2; d < from + REACH; d += STEP) {
+    const qx = x - p.uz * side * d, qz = z + p.ux * side * d;
+    const q = streets.around(qx, qz).find((o) => {
+      if (o.kind !== MAJOR || o.xz === p.xz || !(o.lanes || o.ramp)) return false;
+      const t = along(o, qx, qz);
+      return Math.hypot(o.ax + o.ux * t - qx, o.az + o.uz * t - qz) < o.hw;
+    });
+    if (!q) {
+      if (!ctx.onMedian(qx, qz)) return null;
+      paved += STEP;
+      continue;
+    }
+    const lines = edgeLines(q), dot = q.ux * p.ux + q.uz * p.uz;
+    if (paved < PAVED || lines.length < 2 || Math.abs(dot) < 0.9) return null;
+    const mine = (x - q.ax) * -q.uz + (z - q.az) * q.ux; // how far x,z lies to its right
+    return { q, dot, paved, to: Math.min(...lines.map((o) => Math.abs(mine - o))) };
+  }
+  return null;
+}

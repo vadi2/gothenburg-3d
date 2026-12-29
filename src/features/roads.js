@@ -11,7 +11,7 @@ import { Grid } from '../core/spatial.js';
 import { EDGING, gardenPath, inGarden, openWalk, seminaryPath } from '../core/garden.js';
 import { RAIL_COLOURS, railStrips } from '../core/rail-look.js';
 import { outsideTunnel } from '../core/tram-tunnels.js';
-import { carParks } from '../traffic/car-park-ground.js';
+import { carParks, MEDIAN_LIFT } from '../traffic/car-park-ground.js';
 import { onKungstorget } from '../traffic/kungstorget.js';
 import { onSkanstorget } from '../traffic/skanstorget.js';
 import { laidAt, offFloors } from '../yards/laid-ground.js';
@@ -35,6 +35,7 @@ export default {
     const squares = indexSquares(landuse, new THREE.Color('#b9b0a0'));
     const parks = await carParks(landuse).catch((e) => console.warn('car-parks.json, for the edges of the lanes:', e.message));
     hard = parks ? (x, z) => parks.on(x, z) > 0 : indexSquares(landuse, new THREE.Color(), ['asphalt']); // without the file, the fields of asphalt alone
+    ctx.onMedian = (x, z) => parks?.on(x, z) === MEDIAN_LIFT; // the paved ground between the carriageways of a highway
     ctx.progress('Paving the streets');
     const roads = [], paths = [], rails = [];
     const asphalt = new THREE.Color('#4b4e53'),

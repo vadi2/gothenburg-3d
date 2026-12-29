@@ -7,6 +7,7 @@ import { Grid } from '../core/spatial.js';
 import { isHighway } from '../core/road-width.js';
 import { TRUNK } from './posts.js';
 import { streetIndex, along, MAJOR, RAIL, M_ALL } from './street-index.js';
+import { forkBeside } from '../traffic/chevrons.js';
 import { groundY } from '../core/street-height.js';
 
 const STEP = 4;          // m between posts, the usual spacing on Swedish roads
@@ -139,12 +140,13 @@ function wanted(ctx, streets, p, { x, z, nx, nz }, ground, side) {
         const t = along(o, qx, qz), d = Math.hypot(o.ax + o.ux * t - qx, o.az + o.uz * t - qz);
         if (d > o.hw + 0.5) continue;
         const width = Math.hypot(o.ax + o.ux * t - x, o.az + o.uz * t - z) - p.hw - o.hw;
-        if (width > NARROW) return own;
+        const mid = p.hw + width / 2; // where the ground between is paved, one barrier stands in the middle of it
+        if (width > NARROW && !ctx.onMedian?.(x + nx * mid, z + nz * mid)) return own;
         return p.id < o.id && width > 0.6 ? { off: p.hw + width / 2, both: true, room: width / 2 - 0.3 } : null; // the other carriageway makes it
       }
     }
   }
-  if (side > 0 && p.lanes) return own; // the outer edge of a highway always has one
+  if (side > 0 && p.lanes && p.cls !== 'primary') return forkBeside(ctx, streets, p, x, z) ? null : own; // the outer edge of a motorway or trunk road always has one
   const y = ground(x, z);
   for (const g of [2, 4.5, NEAR]) {
     const qx = x + nx * (p.hw + g), qz = z + nz * (p.hw + g);

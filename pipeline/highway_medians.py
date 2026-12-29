@@ -25,6 +25,7 @@ ACROSS = 9        # m
 UNDER = 0.6       # m that the asphalt reaches in under the roads beside it: they lie higher, and no grass shows in the joint
 LEAST = 12        # m2
 NARROW = 0.5      # m: what is narrower is a joint, which the shoulders cover
+PORTAL = 14        # m round the end of a tunnel, where the ground opens
 DECK = 4          # m beside a bridge where the photo shows it and not the ground
 TILE, EDGE = 400, 40  # m
 NEAR = 20         # m
@@ -83,6 +84,7 @@ def main(raw, data):
     cut += [g.buffer(1) for w in load("water")["water"] if w.get("r") and near(g := shape(w))]
     cut += [g for a in load("car-parks")["areas"] if near(g := shape({"r": [r for r in a if len(r) > 4]}))]
     cut += [g for s in segments if s.get("br") and near(g := line(s).buffer((half(s) if s["t"] == "road" else 3) + DECK))]
+    cut += [g for s in segments if s["t"] == "road" and s.get("tu") and s["c"] not in WALKS for x, y in (ring(s["p"])[0], ring(s["p"])[-1]) if near(g := shapely.Point(x, y).buffer(PORTAL))]
     cut += [g for s in segments if s["t"] == "rail" and not s.get("tu") and near(g := line(s).buffer(2.5))]
     cut += [g for s in ground if s["c"] not in HIGHWAYS and not high(s) and near(g := line(s).buffer(half(s)))]
     cut += [g for s in segments if s["t"] == "road" and s["c"] in WALKS and not s.get("br") and not s.get("tu") and near(g := line(s).buffer(half(s) + 0.5))]

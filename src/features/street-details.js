@@ -18,6 +18,7 @@ import { SLAB_JOINTS } from './street-surfaces.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
 import { paintLaneBikes, paintPathSymbols } from '../core/bike-lanes.js';
 import { crossingPoints } from '../core/crossings.js';
+import { chevrons } from '../traffic/chevrons.js';
 import { paintCrossing } from '../core/crossing-paint.js';
 import { MERGE_LINE } from '../core/road-width.js';
 import { offPath, onFoot } from './furniture.js';
@@ -174,7 +175,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
   const bucket = (x, z) => {
     const k = key(x, z);
     let t = content.get(k);
-    if (!t) content.set(k, (t = { kerbs: [], lines: [], zebras: [], streets: [], tracks: [] }));
+    if (!t) content.set(k, (t = { kerbs: [], lines: [], zebras: [], streets: [], tracks: [], arrows: [] }));
     return t;
   };
   for (const p of streets.kerbed) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).kerbs.push(p);
@@ -185,6 +186,8 @@ function* createTiles(ctx, group, streets, crossings, photo) {
   yield;
   for (const p of streets.marked) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).lines.push(p);
   for (const c of crossings.list) bucket(c.x, c.z).zebras.push(c);
+  yield;
+  for (const a of yield* chevrons(ctx, streets)) bucket(...a[0]).arrows.push(a);
   yield;
 
   const fine = ctx.quality === 'cinematic', map = yield* pavementTexture(ctx);
@@ -220,6 +223,10 @@ function* createTiles(ctx, group, streets, crossings, photo) {
       for (const line of p.lines) laneLine(ctx, streets, crossings, p, line, wear, flat);
       if (p.bikes) paintLaneBikes(ctx, streets, crossings, p, wear, flat, ROAD_Y + LIFT);
       if (p.path && !p.path.shared) paintPathSymbols(ctx, streets, crossings, p, wear, flat, (x, z) => CYCLE_Y + LIFT + riseOn(ctx, p, x, z));
+    }
+    for (const a of src.arrows) {
+      if (++n % 8 === 0) yield;
+      wear.paint(flat, ...a.map(([x, z]) => [x, underStreet(ctx, x, z, ROAD_Y + LIFT) + ROAD_Y + LIFT, z]), Math.hypot(a[1][0] - a[0][0], a[1][1] - a[0][1]), hash01(a[0][0]));
     }
     for (const c of src.zebras) {
       paintCrossing(ctx, streets, c, wear, flat, ROAD_Y + LIFT);
@@ -396,6 +403,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   if (walk && p.setts) return NONE;
   // Two carriageways that meet between a pair of tram tracks: one street, no kerb between the tracks.
   if ([near - 1.6, near + 1.6].every((d) => streets.covering(qx(d), qz(d), M_RAIL)) && streets.covering(qx(near + 1.6), qz(near + 1.6), CARS)) return NONE;
+  if (ctx.onMedian?.(qx(near), qz(near))) return NONE; // asphalt from one carriageway of a highway to the next
   const bare = bareSide(p, x, z, ex, ez);
   if (bare === 2) return NONE;
   let state = walk || crossings.near(x, z, 2) ? DROPPED : FULL;
