@@ -34,6 +34,12 @@ YARDS = {
     # The garden between two long houses, and the lawn at the western end of the northern one; its bushes and trees are not here
     "Göteborgsvägen, the garden at 2410, 3730": (Polygon([(2379, 3731.5), (2387, 3729.5), (2398, 3723), (2412, 3719), (2419, 3715.5), (2432, 3709.5), (2438.5, 3730), (2437, 3732.3), (2386, 3748), (2383, 3742)]), [("grass", None)]),
     "Göteborgsvägen, its western end": (Polygon([(2366.5, 3716), (2371, 3713), (2377.5, 3728), (2371.5, 3727.5)]), [("grass", None)]),
+    # Between the halls east of the motorway: two edges of the car parks, the bank between two lanes, the strip under a hedge between two rows of cars, and that along a wall
+    "the halls at 2840, 4050, by the northern cars": (Polygon([(2826, 3949.3), (2840, 3945.3), (2850, 3942.3), (2857, 3941.5), (2861, 3943.2), (2860.5, 3945.3), (2857, 3945), (2854, 3944), (2845, 3946.5), (2835, 3949.5), (2838, 3960), (2832.3, 3963.5), (2829.9, 3951.5)]), [("grass", None)]),
+    "the halls, the island": (Polygon([(2809, 3955), (2815, 3952.5), (2815.5, 3955), (2811, 3957.5), (2811.3, 3963), (2809.5, 3963)]), [("grass", None)]),
+    "the halls, the bank": (Polygon([(2854, 4060.5), (2864, 4059.5), (2872, 4057.5), (2880, 4055.8), (2885, 4055), (2885.4, 4061.3), (2882, 4060.5), (2874, 4059.8), (2870, 4060.6), (2866, 4063.3), (2862.5, 4066), (2860, 4062.5)]), [("grass", None)]),
+    "the halls, under the hedge": (Polygon([(2807.7, 4092), (2810, 4092), (2812.6, 4107), (2815.2, 4120), (2817.6, 4131), (2825, 4132), (2825, 4135), (2817, 4136), (2815, 4127), (2812.8, 4116), (2810.5, 4106)]), [("grass", None)]),
+    "the halls, along the pale one": (Polygon([(2823.3, 4101), (2825, 4101), (2830.8, 4131), (2829, 4131.5)]), [("grass", None)]),
     # between the long house and two of the towers south of the mill; the map has one from house to house. The asphalt round it: asphalt_yards.py. What stands on it is invented by src/yards/play.js
     "the play yard at 2535, 4247": (Polygon([(2524, 4252), (2530, 4245), (2538, 4238), (2545, 4238), (2546, 4247), (2536, 4251), (2527, 4256)]), [("playground", None)]),
 }

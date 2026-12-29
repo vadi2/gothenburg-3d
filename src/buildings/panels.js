@@ -1,4 +1,4 @@
-// Solar panels on the slopes of a house, where the city's aerial photo shows them: `b.solar`, fields with a space between, `u0:u1,v0:v1` in metres
+// Solar panels on the slopes of a house, or level on its flat roof, where the city's aerial photo shows them: `b.solar`, fields with a space between, `u0:u1,v0:v1` in metres
 // in the frame of the house (houseFrame in gables.js): u along its long side, positive towards R, v positive towards U.
 // `u0:u1,v0:v1,#8f4a42`: panels of another colour than the usual near-black.
 // Flat pieces in the mesh of the roof, so they cost no draw calls.
@@ -19,6 +19,8 @@ export function solarFields(outer, text, roof) {
   const slopes = wings.flatMap((w) => w.planes.map((plane, i) => ({ w, i, plane, hits: 0 })));
   for (const field of text.split(' ')) {
     const [, , ink] = field.split(','), [u0, u1, v0, v1] = field.split(/[:,]/).map(Number);
+    const corners = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].flatMap((p) => frame.at(...p));
+    if (roof.kind === 'flat') { out.push({ ring: corners, plane: [0, 0, 0], along: [frame.ax, frame.ay], ink }); continue; }
     for (const s of slopes) s.hits = 0;
     for (const a of SAMPLES) for (const b of SAMPLES) {
       const p = frame.at(u0 + (u1 - u0) * a, v0 + (v1 - v0) * b);
@@ -28,7 +30,7 @@ export function solarFields(outer, text, roof) {
     }
     const best = slopes.reduce((q, s) => (s.hits > (q?.hits ?? 0) ? s : q), null);
     if (!best) continue;
-    const { w, i, plane } = best, corners = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].flatMap((p) => frame.at(...p));
+    const { w, i, plane } = best;
     const slope = clipToPlane(corners, w.planes.map((p, k) => (k === i ? p : [p[0], p[1], p[2] - CLEAR])), i);
     const ring = clipToPlane(slope, [[0, 0, 0], ...roofPlanes('hipped', w, w.hw)], 0); // a hipped roof is above 0 only within the walls
     if (ring.length > 4) out.push(ink ? { ring, plane, ink } : { ring, plane });
@@ -36,12 +38,12 @@ export function solarFields(outer, text, roof) {
   return out;
 }
 
-/** Draws them; `y`: height of the eaves. */
+/** Draws them; `y`: height of the eaves, or of a flat roof behind its parapet. */
 export function drawSolar(t, fields, y, seed, col) {
   t.setFac(ROOF_METAL, seed, 0, 0);
-  for (const { ring, plane, ink } of fields) {
+  for (const { ring, plane, along = [1, 0], ink } of fields) {
     t.setColor(col.set(ink ?? PANEL));
-    const [a, c] = plane, slope = Math.hypot(a, c), long = Math.hypot(1, slope), ux = slope ? c / slope : 1, uy = slope ? -a / slope : 0, start = t.nv; // (ux, uy): along the eaves, the way the shader expects
+    const [a, c] = plane, slope = Math.hypot(a, c), long = Math.hypot(1, slope), [ux, uy] = slope ? [c / slope, -a / slope] : along, start = t.nv; // (ux, uy): along the eaves, the way the shader expects
     t.setNormal(-a / long, 1 / long, c / long);
     for (let v = 0; v < ring.length; v += 2) {
       const x = ring[v], n = ring[v + 1], dx = x - ring[0], dn = n - ring[1];

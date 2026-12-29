@@ -38,6 +38,12 @@ export function shrub(f, o, tall, w, kind, seed) {
   body(f, o, tall, at, [0, 0.35, 0.7, 0.97], SHRUBS[kind][0]); leaves(f, Math.round(260 * w * (w + tall)), o, tall, at, 0.12, SHRUBS[kind], seed);
 }
 
+/** Narrow conifer, `w` its radius, `size` that of its sprays. */
+export function conifer(f, o, tall, w, size, seed) {
+  const at = (h) => w * Math.min(1, (h + 0.08) * 6) * (1 - h) ** 0.7;
+  body(f, o, tall, at, [0, 0.15, 0.6, 1], THUJA[2]); leaves(f, 420, o, tall, at, size, THUJA, seed);
+}
+
 /** Planter over `ring` [a, b, c, d] = left and right at the back, right and left in front; h0 and h1 = its height at the left and right end.
  *  grow: 'grass', or 'shrubs' in gravel with a narrow conifer at the ends listed in `trees` (0 to 1 along the planter). */
 export function planter(p, f, ring, h0, h1, { grow = 'grass', trees = [], seed = 1 } = {}) {
@@ -54,8 +60,8 @@ export function planter(p, f, ring, h0, h1, { grow = 'grass', trees = [], seed =
     body(f, o, tall, at, [0, 0.55, 0.97], hexes[0]); leaves(f, 110, o, tall, at, 0.075, hexes, seed + i * 17);
   }
   trees.forEach((s, i) => {
-    const o = P(s, 0.5), tall = 1.7 + 0.5 * hash01(seed + i), at = (h) => 0.27 * Math.min(1, (h + 0.08) * 6) * (1 - h) ** 0.7;
-    body(f, o, tall, at, [0, 0.15, 0.6, 1], THUJA[2]); leaves(f, 420, o, tall, at, 0.11, THUJA, seed + i * 31);
+    const o = P(s, 0.5), tall = 1.7 + 0.5 * hash01(seed + i);
+    conifer(f, o, tall, 0.27, 0.11, seed + i * 31);
   });
   return g;
 }

@@ -19,7 +19,7 @@
 // `?perf=off` disables everything, for A/B measurements.
 import * as THREE from 'three';
 import { installSunShadow, swapSun } from './sun-shadow.js';
-import { SHADOW_LAYER, apparentSize, canCompact, compactInstances } from './perf-instances.js';
+import { MOVING_LAYER, SHADOW_LAYER, apparentSize, canCompact, compactInstances } from './perf-instances.js';
 import { isIn, skipHidden } from './skip-hidden.js';
 import { splitTiles } from './tile-split.js';
 import { createSharpness } from './sharpness.js';
@@ -34,6 +34,7 @@ const MIN_TRIS = 10000;      // fewer instances are worth tiling too when they a
 const MIN_SPREAD = 400;      // m; smaller meshes are culled well enough as a whole
 const ROUNDS = 8;            // looks after which every tile was looked at, also those that the distance cannot have changed: some move, some are taken out
 const MANY = 16;             // children that make a group worth watching, also if none of them is ever culled here
+const SHADOW_ONLY = [1 << SHADOW_LAYER, 1 << MOVING_LAYER];
 const MIN_PIXELS = { standard: 3, cinematic: 1 };        // skip instances smaller than this (measured at 720 px height, 60° fov)
 const PX = 720 / (2 * Math.tan(Math.PI / 6));
 
@@ -61,9 +62,9 @@ export function optimiseScene(ctx, warm) {
   const hidden = skipHidden(scene);
   const walls = depthFirst();
   const seen = new WeakSet();
-  if (shadow) shadow.onCascade = (i, frustum) => {
+  if (shadow) shadow.onCascade = (i, frustum, layers) => {
     if (!i) hidden.shadows();
-    for (const c of compacted) c.cascade(i, frustum);
+    for (const c of compacted) c.cascade(i, frustum, layers);
   };
   const { shadowMap } = renderer, cast = shadowMap.render;
   shadowMap.render = (...args) => { cast.apply(shadowMap, args); hidden.picture(); };
@@ -88,7 +89,7 @@ export function optimiseScene(ctx, warm) {
     }
   }
   function adopt(mesh) {
-    pack(mesh.geometry);
+    if (ctx.loading.active) pack(mesh.geometry); // what comes while riding is little, and goes again: not worth making a frame longer
     if (mesh.userData.farVersion) fine.push(mesh);
     const first = walls.add(mesh);
     if (first) { seen.add(first); warm.add(first); }
@@ -186,7 +187,7 @@ export function optimiseScene(ctx, warm) {
       if (!(o.isMesh || o.isLineSegments) || seen.has(o)) return;
       seen.add(o);
       hidden.touch(o);
-      warm.add(o, starting || o.layers.mask === 1 << SHADOW_LAYER);
+      warm.add(o, starting || SHADOW_ONLY.includes(o.layers.mask));
       if (!o.isSkinnedMesh && !o.isBatchedMesh && !o.userData.noTile) found.push(o);
     });
     for (const o of found) { o.updateWorldMatrix(true, false); adopt(o); }
@@ -248,7 +249,7 @@ export function optimiseScene(ctx, warm) {
     hidden.refresh(); // its group may have left it out, with all of its tiles hidden
   };
 
-  const adapt = ctx.quality === 'cinematic' ? null : adaptivePixelRatio(ctx); // Cinematic asks the player instead: quality-control.js
+  const adapt = ctx.quality === 'cinematic' && !ctx.renderer.pace ? null : adaptivePixelRatio(ctx); // Cinematic asks the player instead: quality-control.js
   let turn = 0; // the scene is looked through a little per frame, all of it about once a second
   ctx.onUpdate(() => {
     for (let i = tiled.length - 1; i >= 0; i--) {
@@ -414,12 +415,13 @@ function tileInstances(mesh, minPixels) {
 
 /** Fewer pixels while the graphics card cannot keep up: sharpness.js decides, from the frame rate and the time our own code takes. */
 function adaptivePixelRatio(ctx) {
-  const { renderer, _update: update } = ctx, sharpness = createSharpness(renderer.getPixelRatio());
+  const { renderer, _update: update } = ctx, { pace } = renderer; // pace: the WebGPU renderer's own (src/webgpu/pace.js)
+  const sharpness = createSharpness(pace?.top ?? renderer.getPixelRatio(), pace?.lowest);
   let work = 0;
   ctx._update = (dt) => { const t = performance.now(); update(dt); work = performance.now() - t; };
   return () => {
     if (ctx.covered || ctx.loading.active) return; // nothing is drawn behind the full map or the loading screen
     const ratio = sharpness(performance.now(), work, innerWidth, innerHeight);
-    if (ratio !== null) { renderer.setPixelRatio(ratio); ctx.stats.perf.pixelRatio = ratio; }
+    if (ratio !== null) { if (pace) pace.share = ratio; else renderer.setPixelRatio(ratio); ctx.stats.perf.pixelRatio = ratio; }
   };
 }

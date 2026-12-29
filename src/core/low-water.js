@@ -10,6 +10,11 @@ export const DROP = 1.6;  // m from the street down to the water. About 2 to 2.5
 const LOW = new Set(['river', 'canal', 'stream']); // all that is joined to the harbour; ponds and lakes keep their shores
 const CELL = 16;          // m
 
+/** Ponds whose rim stands above the water, by the first corner of their outline in water.json: the ground is cut open there too, and their water lies SUNK_BY m lower. A rim of their own has to close the gap. */
+const SUNK = new Set(['-15592,9406']); // Keillers park: features/keillers-pond.js
+export const SUNK_BY = 0.5;
+export const isSunk = (w) => !!w.r && SUNK.has(`${w.r[0][0]},${w.r[0][1]}`);
+
 export const isLow = (w) => !!w.r && LOW.has(w.c);
 /** Height of low water where the ground of the map is at h: level in the harbour, and rising along the small rivers. */
 export const lowWater = (h) => Math.max(0, h - 1.1) * 1.5 + 0.05 - DROP;
@@ -19,7 +24,7 @@ export const pileFoot = (h) => Math.min(h, lowWater(h)) - 0.4;
 /** Outlines [x, z, ...] of the low water and of what is sunk beside it, one list of rings per area. Islands that are really moored ships are left out. */
 export function lowRings(water, buildings) {
   const at = moorings(buildings);
-  return [...water.filter(isLow).map((w) => w.r.filter((r, k) => !k || !at.some(([x, y]) => pointInRing(x, y, r)))
+  return [...water.filter((w) => isLow(w) || isSunk(w)).map((w) => w.r.filter((r, k) => !k || !at.some(([x, y]) => pointInRing(x, y, r)))
     .map((r) => Float64Array.from(r, (v, i) => (i % 2 ? -v : v) / 10))), [Float64Array.from(HOLE)], [Float64Array.from(SLOPE_HOLE)]];
 }
 

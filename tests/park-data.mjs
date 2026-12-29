@@ -34,6 +34,10 @@ check('The hill at 1480, 2510 is long grass with outcrops', !rocks.some((r) => o
 // The yard of Öster om Heden is a garden, and beds lie on top of the park round them (landuse-mesh.js draws them last).
 const { landuse } = readLayer('landuse');
 for (const [x, y, c] of [[9654, -5625, 'flowerbed'], [9660, -5760, 'grass'], [10120, -5300, 'playground']]) check(`Öster om Heden has its ${c} at ${x / 10}, ${-y / 10}`, landuse.some((l) => l.new && l.c === c && on(x, y, l)), 'landuse.json');
+// Where the shade is too deep for inner_yards.py, shaded_yards.py lays asphalt: has to run after it, and to keep off the lawns.
+const inShade = (x, z) => landuse.findLast((l) => l.c !== 'residential' && on(x * 10, -z * 10, l));
+for (const [x, z] of [[895, 781], [-590, 1420], [890, 905], [-908, 1582], [-2189, 1005]]) check(`The dark yard at ${x}, ${z} is asphalt`, inShade(x, z)?.c === 'court' && inShade(x, z).yard === 10, 'landuse.json');
+for (const [x, z] of [[-1028, 1737], [-912, 1747], [-2506, 2455]]) check(`The dark lawn at ${x}, ${z} is a lawn`, inShade(x, z)?.c === 'garden', 'landuse.json');
 // Heden's playground lies on gravel and the grove by the hotel in a lawn: whatever else the map has there lies below.
 for (const [x, y, c] of [[7120, -7350, 'gravel'], [7700, -6950, 'gravel'], [7900, -6700, 'gravel'], [9300, -6500, 'grass'], [9150, -6720, 'grass']]) check(`Heden has ${c} at ${x / 10}, ${-y / 10}`, landuse.findLast((l) => on(x, y, l))?.c === c, 'landuse.json');
 check("Heden's ball court is blue", JSON.parse(readFileSync('public/data/pitches.json')).pitches.some(([x, y, , , , , surface]) => Math.hypot(x - 7672, y + 7487) < 30 && surface === 'ballcourt'), 'pitches.json');
@@ -88,7 +92,10 @@ for (const o of OVALS) {
 // Beyond the old edge of the map (pipeline/beyond_edge_green.py), and a playground in Änggården (gardens.py): dm, y north. The edge cut through the second.
 const { REAL } = await import('../src/core/beyond-edge.js'), { pitches } = JSON.parse(readFileSync('public/data/pitches.json')), forest = readLayer('trees');
 for (const [x, y, c] of [[38890, 8550, 'pitch'], [38000, -15000, 'allotments'], [38700, 3900, 'sand'], [-10520, -29150, 'playground']]) check(`There is ${c} at ${x / 10}, ${-y / 10}`, landuse.some((l) => l.c === c && on(x, y, l)), 'landuse.json');
-for (const [x, z] of [[2464, 1837], [3911, -898], [3889, -855]]) check(`The court at ${x}, ${z} is for football, on artificial turf`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 3 && p[5] === 'football' && p[6] === 'turf'), 'pitches.json');
+for (const [x, z, turf] of [[2464, 1837, 'deepturf'], [2252, 400, 'deepturf'], [2346, 809, 'deepturf'], [3911, -898, 'turf'], [3889, -855, 'turf']]) check(`The court at ${x}, ${z} is for football, on artificial turf`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 3 && p[5] === 'football' && p[6] === turf), 'pitches.json');
+const whole = pitches.filter((p) => !p[7]), twice = whole.filter((p, i) => whole.some((q, k) => k < i && Math.hypot(p[0] - q[0], p[1] - q[1]) < 50));
+check('No pitch is there twice', !twice.length, twice.map((p) => `${p[0] / 10},${-p[1] / 10}`).join(' ') || 'none');
+for (const [x, z, surface] of [[2224, 5666, 'turf'], [-4350, -3085, 'turf'], [-4411, -3087, 'greygravel']]) check(`Beyond the streets there is a pitch of ${surface} at ${x}, ${z}`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 3 && p[6] === surface), 'pitches.json');
 const stems = Object.values(forest.trees).flatMap((l) => l.flatMap((v, i) => (i % 2 ? [] : [[v / 10, -l[i + 1] / 10]])));
 for (const [i, [x0, z0, x1, z1]] of REAL.entries()) {
   const n = stems.filter(([x, z]) => x > x0 && x < x1 && z > (i ? 4150 : z0) && z < z1).length; // in the south-west what lies south of the old edge
@@ -100,7 +107,7 @@ const { areas: asphalt } = JSON.parse(readFileSync('public/data/car-parks.json')
 check('No asphalt over the sand of that school yard', ![[38700, 3900], [38900, 4650], [38600, 4180]].some(([x, y]) => asphalt.some((r) => on(x, y, { r }))), 'car-parks.json');
 // The golf course: sand where the photo of 2025 has it and none where the map had it, and an open yard for the greenkeepers.
 const bunker = ([x, z]) => landuse.some((l) => l.c === 'bunker' && on(10 * x, -10 * z, l));
-check("The golf course's bunkers lie where they do now", [[3496, 3154], [3483, 2878], [3263, 2263]].every(bunker) && ![[3422, 2607], [3413, 2630], [3455, 2138], [3180, 2398]].some(bunker), 'golf_bunkers.py');
+check("The golf course's bunkers lie where they do now", [[3496, 3154], [3424, 2929], [3263, 2263]].every(bunker) && ![[3483, 2878], [3422, 2607], [3413, 2630], [3455, 2138], [3180, 2398]].some(bunker), 'golf_bunkers.py');
 // What is mown there lies in pitches.json (golf_grounds.py), or it would not show on the lawn round it.
 const mown = pitches.filter((p) => ['putting', 'teeing', 'fairway'].includes(p[6])).map((p) => ({ c: p[6], sport: p[5], x: p[0], y: p[1], r: [p[7]] })), flags = mown.filter((p) => p.sport === 'golf');
 const greens = landuse.filter((l) => l.c === 'green');
@@ -167,6 +174,9 @@ for (const [name, x, z, sort] of [['west of the terraces in the south-west is pi
 // Woods that no map has, only the heights from space and the photo; and a clearing among them, a building site that those heights still show with trees.
 for (const [name, x, z, wood] of [["by Kviberg's cemetery is one", 3000, -3940, true], ['by Säveån is one', 3564, -2664, true], ['at (-6160, -3150) is gone', -6160, -3150, false]])
   check(`The wood ${name}`, ((kindAt(x, z) & 7) === 1) === wood, `${kindAt(x, z) & 7}`);
+// Between works and halls out there lies asphalt or lawn, as from space and on the photo, and rock on no garden's slope (far_yard_ground.py). build_outskirts.py alone makes gravel of it.
+const plain = [[1430, -4150, 'grass'], [2042, -3240, 'paved'], [3460, 5805, 'paved'], [4740, -2575, 'paved'], [-3330, -3010, 'lawn'], [320, -3520, 'lawn'], [-5700, 1550, 'yard']];
+for (const [x, z, what] of plain) check(`The ground at ${x}, ${z} is ${what}`, plan.kinds[kindAt(x, z) & 7] === what, plan.kinds[kindAt(x, z) & 7]);
 // Slottsskogen's west (small_parks.py): one tree at the place, of that kind, and gravel on the ground.
 const kindsAt = (x, z) => Object.entries(forest.trees).filter(([, l]) => l.some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x, l[i + 1] / 10 + z) < 1)).map(([k]) => k);
 check('A Lombardy poplar stands on Azaleamattan', `${kindsAt(-1901.2, 2289.2)}` === 'poplar', `${kindsAt(-1901.2, 2289.2)}`);

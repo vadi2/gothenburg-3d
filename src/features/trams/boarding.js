@@ -301,7 +301,7 @@ export function createBoarding(ctx, { model, trams, boarded, rand }) {
     if (!crowd || ctx.mode === 'fly' && !visits.size && ctx.camera.position.y > 200) return;
     const cam = ctx.camera.position;
     for (const t of trams) if (t.state === 'dwell' && !t.visit && t.dwell > 5 && Math.hypot(t.x - cam.x, t.z - cam.z) < NEAR) {
-      t.visit = { doors: [], held: 0 };
+      t.visit = { doors: [], held: t.extra }; // who stands longer anyway waits that much less for people
       t.visit.plan = plan(t, t.visit);
       visits.add(t);
     }

@@ -40,6 +40,7 @@ SAND = [[(3855.6, 405.4), (3861.5, 403.9), (3876.5, 411.3), (3880.4, 407.0), (38
 # The plots at Sanna, on both sides of the lane, from the same photo, m. The map has one area there, with the cottages and much of the wood in it
 DUG = [[(-4070.7, -2509.5), (-4055.0, -2483.0), (-4026.0, -2455.0), (-4026.0, -2410.0), (-4012.0, -2412.0), (-4007.0, -2439.0), (-3982.0, -2458.0), (-3965.0, -2475.0), (-3990.0, -2505.0), (-3998.0, -2531.0), (-4012.0, -2535.0), (-4055.0, -2526.0)],
        [(-4063.3, -2604.8), (-4004.7, -2573.6), (-3971.7, -2561.7), (-3960.7, -2577.3), (-3947.9, -2586.5), (-3949.7, -2603.0), (-3964.4, -2621.3), (-3991.9, -2630.5), (-4008.3, -2654.3), (-4036.8, -2658.0), (-4047.8, -2636.0)]]
+MEADOWS = [(-2530, -2668), (-2495, -2609)]  # x east and z south of the middle of two pitches of the map in one meadow by Slätta Damm: in 2025 an oval path was mown in it (T73)
 FULL = {"pitch", "sand", "plaza", "pedestrian", "playground", "construction"}       # no tree by a guess from space there
 
 
@@ -62,6 +63,8 @@ def lawns(raw, land):
         ground = shapely.make_valid(proj_geom(shapely.from_wkb(r["geometry"]))).intersection(NEAR)
         if r["class"] == "allotments" and ground.intersects(dug):
             ground = ground.intersection(dug)
+        if r["class"] == "pitch" and any(ground.centroid.distance(shapely.Point(x, -z)) < 10 for x, z in MEADOWS):
+            continue
         # The yards were traced from the photo, so they know better than the map where a lawn ends; asphalt_yards.py would cut the lawn out of them
         if r["class"] not in ("pitch", "playground"):
             ground = ground.difference(asphalt)

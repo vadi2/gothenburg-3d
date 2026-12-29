@@ -3,7 +3,7 @@
 import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const BRICK = '#c08058', GLAZING = '#3d2326', PALE = '#cfdad6', COPPER = '#9db8a8', FELT = '#4b4d4f', OCHRE = '#c9ad78';
+const BRICK = '#c08058', GLAZING = '#3d2326', PALE = '#d1dad6', COPPER = '#9db8a8', FELT = '#4b4d4f', OCHRE = '#c9ad78';
 /** A slab of tinted glass in dark red frames from the ground to above the eaves, round [x, z]: `half` along the wall that looks [east, south], `deep` out of it and as far into it. */
 const bay = ([x, z], [e, s], half, deep, h) => ({
   ring: [[-half, -deep], [half, -deep], [half - Math.min(half * 0.4, deep * 0.8), deep], [Math.min(half * 0.4, deep * 0.8) - half, deep]].flatMap(([u, v]) => [x - s * u + e * v, -(z + e * u + s * v)]),
@@ -75,7 +75,7 @@ const HOUSES = {
   gruvBlue: [[-1373.15, 4928.65]],
   gruvRow: [[-1450.1, 4924.2]],
   gruvWorkshop: [[-1353.6, 4890.9]],
-  gruvStore: [[-1311.75, 4999.65], [-1316.75, 5048.65]],
+  gruvStore: [[-1316.75, 5048.65]],
   gruvHut: [[-1458.4, 4643.5], [-1462.3, 4763.1], [-1398.45, 4809.25], [-166.9, 4646.85], [-150.45, 4695.35]],
   gruvVilla: [[-138, 4656.3]],
   gruvCottage: [[-114.85, 4702.9], [-155.65, 4687.9]],

@@ -505,7 +505,7 @@ function* build(ctx) {
   yield* instances(geo.pole, poles, TILE / 2, 900, true, standThick, tint);
   yield* instances(geo.trim, poles, TILE / 4, 90, false, standThick, tint);
   o.scale.set(1, 1, 1);
-  ctx.posts.push({ kind: 'mast', items: masts, parts: MAST }); // solid for the bike
+  ctx.posts.push({ kind: 'mast', items: masts, parts: MAST, foot: (_, x, z) => footH(x, z) }); // solid for the bike, those on a viaduct up there and not in the street below
   ctx.catenary.masts = { items: masts, parts: MAST };
   yield* instances(geo.arm, arms, TILE / 2, 500, false, (a) => { along(a); o.scale.set(1, 1, a.len); });
   o.scale.set(1, 1, 1);

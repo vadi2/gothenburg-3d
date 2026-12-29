@@ -2,6 +2,7 @@
 // the huts round them are houses (districts/kortedala.js). Rows, paths and the car park are traced off the city's aerial photo of 2025, to about a metre; how wide each plot is and what grows on it is invented,
 // always the same, as in allotments.js, whose beds, greenhouses and tool sheds these are. gardens.js draws them, far-yards.js the asphalt and the gravel.
 import { pointInRing } from '../core/geo.js';
+import { PLOT_ROWS as JARNBROTT_ROWS } from './jarnbrott-allotments.js';
 import { band } from './kortedala-torg.js';
 import { openPoints } from './plot-ground.js';
 
@@ -35,15 +36,20 @@ export const FIELDS = [
 export const GARDEN_ROWS = [[4203.4, -4592.2, 4203.4, -4589.2, 2, 0, 100], [4182.6, -4588.4, 4185.6, -4588, 2, 80, 100]];
 
 const BED = [1.5, 0.65]; // m, half its length and width: crop-models.js
+/** The ground of a row of allotments, [[x, z], …]: its line runs through the middle of the plots. */
+export const plotRing = ([[ax, az], [bx, bz]]) => {
+  const k = DEEP / 2 / Math.hypot(bx - ax, bz - az), nx = (az - bz) * k, nz = (bx - ax) * k;
+  return [[ax + nx, az + nz], [bx + nx, bz + nz], [bx - nx, bz - nz], [ax - nx, az - nz]];
+};
 const luckOf = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 const EXTRAS = [['greenhouse', 0.28], ['shed', 0.2], ['collars', 0.25], ['table', 0.15]]; // one of them, or none, at the end of a plot
 const SHIFT = 1.1; // m the collars, 3.3 m long, may stand from the middle: beside the compost and the barrel
 const gravel = GARDEN_GRAVEL.map((ring) => Float64Array.from(ring.flat()));
 
-/** Puts the beds and what stands beside them into the lists of gardens.js. `far` tells it that they stand beyond the city's own terrain. Returns the ground of the plots, for plotGround. */
-export function placeFarAllotments(things) {
+/** The allotments of Kortedala and of Järnbrott, or other `rows`: puts the beds and what stands beside them into the lists of gardens.js. `far` tells it that they stand beyond the city's own terrain. Returns the ground of the plots, for plotGround. */
+export function placeFarAllotments(things, rows = [...PLOT_ROWS, ...JARNBROTT_ROWS]) {
   const plots = [];
-  for (const [[x0, z0], [x1, z1]] of PLOT_ROWS) {
+  for (const [[x0, z0], [x1, z1]] of rows) {
     const long = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(long / WIDTH)), dx = (x1 - x0) / long, dz = (z1 - z0) / long, rot = Math.atan2(-dz, dx), each = long / n;
     for (let i = 0; i < n; i++) {
       const mid = (i + 0.5) * each, x = x0 + dx * mid, z = z0 + dz * mid, half = (each - AISLE) / 2, taste = luckOf(x, z, 1), dug = taste < 0.35, sort = luckOf(x, z, 2);

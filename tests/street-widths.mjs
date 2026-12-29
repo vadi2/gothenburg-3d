@@ -5,7 +5,6 @@ import { driveAt, laneCount, linesOf, ROAD_WIDTH, roadWidth, wornLanes } from '.
 import { E6, STREETS } from '../src/core/beyond-edge.js';
 import { OPEN_CLASSES } from '../src/core/passage-search.js';
 import { paverStreet, stoneStreet } from '../src/core/street-stone.js';
-import { EXTENT } from '../src/ui/map/kinds.js';
 import { openCity, readLayer } from './lib/sense.mjs';
 
 let bad = 0;
@@ -30,7 +29,7 @@ for (const [key, least] of [['w', 300], ['ln', 75]]) { const l = km(streets.filt
   check('pavements are as wide as measured', paved >= 240 && measured.every((s) => s.pv.length === 2 && s.pv.every((w) => !w || (w >= 10 && w <= 42))), `${paved.toFixed(0)} km of side, at least 240, each 1 to 4.2 m`);
 }
 { // Where the houses go on beyond the old edge of the map, the streets do too (pipeline/beyond_edge_streets.py). 12.9 and 9.6 km on 25 December
-  const beyond = (s, x = s.p[0] / 10, z = -s.p[1] / 10) => (x > EXTENT.maxx + 1 ? 'east' : x < EXTENT.minx - 1 || z > EXTENT.maxz + 1 ? 'south-west' : '');
+  const [west, south, east] = readLayer('meta').extent_m, beyond = (s, x = s.p[0] / 10, z = -s.p[1] / 10) => (x > east + 1 ? 'east' : x < west - 1 || z > -south + 1 ? 'south-west' : '');
   for (const [where, least] of [['east', 10], ['south-west', 7]]) { const l = km(streets.filter((s) => beyond(s) === where)); check(`streets beyond the edge in the ${where}`, l >= least, `${l.toFixed(1)} km, at least ${least}`); }
   // outskirts.js leaves these strips to the real streets: without them the ground is bare there. 1.1 km in the smallest, 68 round the E6 on 26 December
   const within = ([x0, z0, x1, z1]) => km(segments.filter((s) => { const x = s.p[0] / 10, z = -s.p[1] / 10; return s.t === 'road' && x >= x0 && x <= x1 && z >= z0 && z <= z1; }));

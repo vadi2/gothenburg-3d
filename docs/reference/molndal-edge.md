@@ -26,7 +26,7 @@ Off the photo of 2021, `src/buildings/districts/flojelbergsgatan.js`:
 
 | House | Roof | Guess |
 |---|---|---|
-| (2718, 3674), the long house | ridge along it, one orange-red on both sides: the sun of the photo, from the south-west, makes it pale pink to the west and red-brown to the east; vents beside the ridge | walls ochre, as the bit of its northern gable that the photo shows |
+| (2718, 3674), the long house | ridge along it, orange-red tiles on both sides: the sun of the photo, from the south-west, makes it pale pink to the west and red-brown to the east; vents beside the ridge | walls ochre, as the bit of its northern gable that the photo shows |
 | (2705, 3647) | flat and red, a grey patch in the south-east left out | pale blue-grey walls, seen at its northern edge |
 | (2752, 3674) | orange-red to the west with a large grey field on it, dark brown to the east; the grey roof of a box on the eastern side left out | walls |
 | (2785, 3724) | pale green, a long box with lights on top, a lower one at the north end, panels at the south | height of the boxes, 1.8 and 1.2 m |
@@ -87,7 +87,7 @@ The five are in `pipeline/molndal-edge-south.json`; where they stand the game ha
 | Roof | Seen | Guess |
 |---|---|---|
 | (2930, 4443), offices round a court | white roof over the hall in three pieces, four fields of solar panels, two rows of plant with a house between them, small vents | heights, 1 to 2.2 m. The low pale house in the court with nine boxes on it (2931, 4442) is missing |
-| (2947, 4522), works | some fifty square vents, a field of smaller things on dark ground, four ducts, three houses for plant, coolers, a passage that crosses the eastern part | heights, 0.5 to 3 m. The passage goes on across the yard and the street in truth, here it ends with the roof |
+| (2947, 4522), works | some fifty square vents, a field of smaller things on dark ground, four ducts, three houses for plant, coolers | heights, 0.5 to 3 m. The passage over the eastern part, and its bridge over the street, are in `src/features/landmarks/sodra-porten-bridges.js`, see `molndal-gaps.md` |
 | (2867, 4106), a hall in three parts | dark felt, ten long roof lights, vents; pale offices along its western end | the offices are 8 m higher than the hall by their shadow, to 2 m |
 | (2965, 4612), a deck for cars | nine gaps along the northern edge, two walls, four huts, 22 cars where they stood that day | the bays' lines are worn: how many; open sides between bands, four decks from the lower road, the roof 5 m above the upper one. The ramp along the south is part of the roof |
 
@@ -113,3 +113,9 @@ North of the long house lies no hall but a yard for cars with a wall round it (2
 
 **Cars that stood as houses.** All 178 outlines under 110 m2 that are no villas, and those under 260 m2, looked at one by one on the photo: 19 lay on cars, lorries, empty bays, lawns or bare asphalt, and are `gone` in
 `pipeline/molndal-edge-sheds.json`; two garages stood 2 and 4 m beside their roofs and are `moved`.
+
+**Asphalt and cars, z 3910 to 4210.** Off the same photo: asphalt from wall to wall behind the shopping hall (2612, 3945), round the works by the river (2650, 4060), west and north of the mill (2390, 4120), and round the three
+halls east of the motorway (2840, 4050), in `asphalt_yards.py`; 11 rows of bays with the cars counted in them, in `molndal_bays.py`. Along the lanes that the map has as
+aisles the game lays the bays itself and leaves out any row of `bays.json` in the same place: there only the share of full ones is given (`LANES`). Five lawns between the halls: `molndal_yards.py`. Left out: the row along the hall's own wall, where the ground falls 1 m over the length of a bay. Five more rows with 36 cars before the two halls north of the mill (2225, 3445).
+At (2870, 3890) the photo of 2021 shows a plot levelled for building, about 45 by 70 m, bare below the railway. The game has a wooded slope there: bare ground on a slope looks like a wall of concrete, so it stays as it is until the
+ground has its terrace. What stands on the plot now is not known.

@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 
 const FADE = 0.1, LEAST = 0.03; // s; m, for a camera at rest
-const band = { value: LEAST };
+const band = { value: LEAST }, near = { value: 1 };
+const ON_FOOT = 0.2; // on foot people and cars pass much closer than a camera behind a bike ever comes to them: only what one stands in goes
 const GRAIN = 'fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(0.0671, 0.00584))))';
 
 /** Once per frame: how far the camera moved, and in how long. */
@@ -15,12 +16,15 @@ export function paceLens(moved, dt) {
   band.value += (to - band.value) * (1 - Math.exp(-12 * dt));
 }
 
+/** Once per frame: is the camera somebody's eyes? The change takes a moment, as the camera does. */
+export function lensOnFoot(on, dt) { near.value += ((on ? ON_FOOT : 1) - near.value) * (1 - Math.exp(-8 * dt)); }
+
 /** Vehicles pass between camera and rider; they are long, so only the part that is too near goes. For the fragment shader,
  *  first in main; LENS_FADE_PARS goes before main, and lensUniforms(shader) in onBeforeCompile. */
-export const LENS_FADE_PARS = 'uniform float uLensBand;\n';
+export const LENS_FADE_PARS = 'uniform float uLensBand, uLensNear;\n';
 export const LENS_FADE = `
-  if (length(vViewPosition) < 1.9 + uLensBand && ${GRAIN} > (length(vViewPosition) - 1.9) / uLensBand) discard;`;
-export const lensUniforms = (shader) => { shader.uniforms.uLensBand = band; };
+  if (length(vViewPosition) < 1.9 * uLensNear + uLensBand && ${GRAIN} > (length(vViewPosition) - 1.9 * uLensNear) / uLensBand) discard;`;
+export const lensUniforms = (shader) => { shader.uniforms.uLensBand = band; shader.uniforms.uLensNear = near; };
 
 /**
  * For instanced things that stand or walk on the ground: lamps, signs, masts, people. Each goes as a whole, never in slices.
@@ -38,7 +42,7 @@ export function clearLens(material, { gone = 3.2, half = [0, 0], merged = false 
     shader.uniforms.uLensSize = size;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
-      uniform float uLensBand;
+      uniform float uLensBand, uLensNear;
       uniform vec3 uLensSize;
       varying float vLens; // how much of it is there
       #ifdef LENS_FOOT
@@ -52,11 +56,11 @@ export function clearLens(material, { gone = 3.2, half = [0, 0], merged = false 
         vec3 off = cameraPosition - lensAt[3].xyz;
         vec2 beside = max(abs(vec2(dot(off.xz, normalize(lensAt[0].xz)), dot(off.xz, normalize(lensAt[2].xz)))) - uLensSize.xy, 0.0);
         float above = max(max(-off.y, off.y - 10.0), 0.0); // it hangs over the camera, or the camera flies over it
-        vLens = clamp((length(vec3(beside, above)) - uLensSize.z) / uLensBand, 0.0, 1.0);
+        vLens = clamp((length(vec3(beside, above)) - uLensSize.z * uLensNear) / uLensBand, 0.0, 1.0);
       }
       #elif defined(LENS_FOOT)
         vec2 beside = max(abs(cameraPosition.xz - aFoot.xy) - aFoot.zw, 0.0);
-        vLens = clamp((length(vec3(beside, max(cameraPosition.y - position.y - 10.0, 0.0))) - uLensSize.z) / uLensBand, 0.0, 1.0);
+        vLens = clamp((length(vec3(beside, max(cameraPosition.y - position.y - 10.0, 0.0))) - uLensSize.z * uLensNear) / uLensBand, 0.0, 1.0);
       #endif
       if (vLens <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); // out of the picture: costs no pixels`);
     shader.fragmentShader = shader.fragmentShader
