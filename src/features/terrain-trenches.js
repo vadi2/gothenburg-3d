@@ -1,7 +1,7 @@
 // Opens the ground above the cuttings of tunnel-mouths.js, the low stone of Götaplatsen and the pit of the turntable in Sävenäs (ctx.groundHoles): the terrain, parks and streets lie across them like a lid.
 // Waits for the workers that make those meshes; the scene is cut into tiles after that.
 import { cutHoles } from '../core/trenches.js';
-import { fromAttribute, toAttribute } from '../core/pack-geometry.js';
+import { FULL, fromAttribute, toAttribute } from '../core/pack-geometry.js';
 import { sink } from '../core/tram-courts.js';
 
 const GROUND = ['landuse', 'roads', 'paths'];
@@ -18,8 +18,8 @@ export default {
       const t0 = performance.now(), box = [Infinity, Infinity, -Infinity, -Infinity];
       for (const h of holes) for (let i = 0; i < 8; i += 2) { box[0] = Math.min(box[0], h[i]); box[1] = Math.min(box[1], h[i + 1]); box[2] = Math.max(box[2], h[i]); box[3] = Math.max(box[3], h[i + 1]); }
       const listsOf = (g) => g.userData.tiles?.lists ?? [g.index ? g.index.array : new Uint32Array(g.attributes.position.count).map((_, i) => i)];
-      /** All its numbers, also those that perf.js has packed: size = how many there are for a corner. */
-      const numbers = (a) => { const { array, stride } = fromAttribute(a); return { array, size: stride }; };
+      /** All its numbers, also those that perf.js has packed: size = how many there are for a corner, full = what stands for 1. */
+      const numbers = (a) => { const { array, stride, normalized } = fromAttribute(a); return { array, size: stride, full: normalized ? FULL.get(array.constructor) : 1 }; };
       /** Gives a mesh new corners and triangles. attrs: { name: array } */
       const replace = (mesh, attrs, lists) => {
         const g = mesh.geometry, { tiles } = g.userData, next = new THREE.BufferGeometry();

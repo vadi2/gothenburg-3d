@@ -4,6 +4,7 @@ import { packed, shared, toAttribute, wideFormats } from '../src/core/pack-geome
 import { compactInstances } from '../src/core/perf-instances.js';
 import { createFloor } from '../src/features/people-floor.js';
 import trenches from '../src/features/terrain-trenches.js';
+import { describe } from '../src/webgpu/scene/casters/kinds.js';
 import { closeGeometry, growWood, LINDEN } from '../src/features/trees/close-up.js';
 
 let failed = 0, seed = 1;
@@ -114,5 +115,12 @@ async function cut(change) {
 const few = (g) => { const all = g.attributes.normal; const to = new Int16Array(4 * all.count); g.setAttribute('normal', toAttribute(THREE, { array: to, itemSize: 3, normalized: true, stride: 4 })); return g; };
 const plain = await cut((g) => g), less = await cut(few);
 check('a hole cut into packed ground leaves the rest as it is', plain.corners > 441 && less.text === plain.text, `${plain.corners} and ${less.corners} corners`);
+
+// The rays of the WebGPU renderer know a landmark by its mark, not by how its numbers are kept; a packed statue is none.
+const walls = pack(new THREE.PlaneGeometry(1, 1, 40, 40)), tags = (o) => describe(o, new THREE.MeshLambertMaterial()).parts.map((p) => p.tag).join();
+walls.setAttribute('aKind', new THREE.BufferAttribute(new Uint8Array(walls.attributes.position.count), 1));
+const home = new THREE.Mesh(walls), far = new THREE.Mesh(walls), statue = new THREE.Mesh(walls);
+home.userData.house = true; home.add(far);
+check('rays see walls and roof of a packed landmark, near and far', tags(home) === 'wall,top' && tags(far) === 'wall,top' && tags(statue) === '', [home, far, statue].map(tags).join(' | '));
 
 process.exit(failed ? 1 : 0);

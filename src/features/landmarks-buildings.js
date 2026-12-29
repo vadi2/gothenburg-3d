@@ -119,8 +119,9 @@ export default {
         if (error) { broken.push(name); console.error(`[landmarks-buildings] ${name}: ${error}`); continue; }
         if (bays.length) (ctx.modelBays ??= []).push(...bays); // shops.js opens shops in them
         const m = place(name, x, z, rot, mesh(house));
+        m.userData.house = true; // for the rays of src/webgpu/
         if (houses[i].deck) m.userData.terrace = true; // people and bikes use its floor
-        if (details) place(`${name}, details`, x, z, rot, mesh(details), m);
+        if (details) place(`${name}, details`, x, z, rot, mesh(details), m).userData.house = true;
       }
       noGrass(bare);
       ctx.stats.landmarkBuildings = group.children.length;
