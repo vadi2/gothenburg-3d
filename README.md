@@ -133,6 +133,8 @@ python3 -I pipeline/park_walls.py data-raw public/data       # the walls in park
 python3 -I pipeline/entrances.py data-raw                    # doors that OpenStreetMap has mapped, for the districts in src/buildings/districts/entrances-mapped.js
 python3 -I pipeline/yards_east.py public/data               # gardens and school yards in Överås and Kärralund; after build_terrain.py and car_park_ground.py
 python3 -I pipeline/gravel_tone.py data-raw public/data      # which gravel yards are grey, from the city's aerial photo of 2025; after every script that lays gravel
+python3 -I pipeline/ramberg_school.py public/data            # paths and trees in the yard of Rambergsskolan; every time after crowns.py
+python3 -I pipeline/keillers_pond.py public/data             # the pond in Keillers park and its birches; every time after crowns.py
 python3 -I pipeline/wood_edges.py data-raw public/data       # trees no map has at the edges of woods, where heights from space and the photo agree; last of all that changes trees, lawns, houses or streets
 python3 -I pipeline/door_ends.py public/data                # drives that the map ends inside a house stop at its wall; after every script that lays streets or puts up houses
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge

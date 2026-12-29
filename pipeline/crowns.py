@@ -9,7 +9,7 @@ Sources, both by Göteborgs Stad, CC0, no account needed (that of the heights: c
   Baskarta SHP   48,500 surveyed trees on this map, most of them in parks, yards and streets
 
 groves: [{r: rings}]  woods that no map calls a wood, Ramberget the largest: closed crowns over brown ground in the photo, see GROVES;
-on the hills in OVERGROWN by the heights of the crowns seen from space.
+on the hills in OVERGROWN, and round the points in WOODED and THINNER, by the heights of the crowns seen from space.
 trees.scotspine: evergreens the photo shows, most of them in woods; the mappers left most of them out, because they mapped trunks between bare
 crowns. They stand on a grid of 5 m under every green patch, outside woods only where standing() finds no mere shadow, and
 in the place of a mapped tree whose crown is green. All are taken for pine, by far the commonest on
@@ -91,13 +91,14 @@ OVERGROWN = [(-78, -2855, -48, -2846, -29, -2907, 17, -2961, 72, -2953, 65, -287
 # Found by the crowns seen from space (CANOPY) and each looked at in the photo; graves, lawns with old trees, building sites and shadows look alike from space.
 WOODED = [(-3943, -221), (-3697, -2207), (-3638, -2217), (-3606, -2274), (-3408, 2078), (-3235, -3008), (-3176, -3182), (-3139, 783), (-3119, 2305),
           (-3072, 672), (-3018, 513), (-2797, -3950), (-2697, 2363), (-2612, 1587), (-2571, 2180), (-2269, 1549), (-2266, -3813), (-2124, 1932), (-1875, 634),
-          (-1753, -1477), (-1733, -1541), (-1716, -1653), (-1674, -2408), (-1606, -2137), (-1435, 1166), (-1353, 981), (-1236, -2262), (-891, -2798),
-          (-867, -3937), (-667, -4034), (-506, -3644), (-385, -4024), (-375, -1975), (-295, -3758), (-185, -1451), (-172, -3663), (348, -3128), (366, -2975),
-          (540, -3199), (639, -3266), (701, -1633), (790, 2002), (823, -1913), (870, -1962), (969, 1848), (1037, 1913), (1106, -2225), (1157, -2016),
+          (-1753, -1477), (-1733, -1541), (-1716, -1653), (-1674, -2408), (-1606, -2137), (-1435, 1166), (-1236, -2262), (-891, -2798),
+          (-867, -3937), (-667, -4034), (-506, -3644), (-385, -4024), (-375, -1975), (-295, -3758), (-172, -3663), (348, -3128), (366, -2975),
+          (540, -3199), (639, -3266), (701, -1633), (790, 2002), (823, -1913), (870, -1962), (969, 1848), (1037, 1913), (1157, -2016),
           (1166, -1869), (1186, -1709), (1199, -1781), (1236, -2168), (1262, -2079), (1317, -1525), (1410, -3108), (1497, -2948), (1529, -1967), (1587, -2114),
           (1809, -1098), (1850, -355), (1894, -423), (2147, 2119), (2294, -993), (2308, 79), (2325, -930), (2502, 245), (2565, 290), (2608, 392), (2640, 514),
-          (2654, 327), (2777, 583), (3090, -3463), (3124, 1633), (3132, 1530), (3174, -38), (3302, 2228), (3363, 2300), (3384, 2428), (3452, 2337)]
-THINNER = [(655, -3023), (-1720, -1548), (-2421, 461), (-2836, -458), (432, -4103)]  # the same, with lower crowns or more light between them
+          (2654, 327), (2777, 583), (3119, -3441), (3124, 1633), (3132, 1530), (3174, -38), (3302, 2228), (3363, 2300), (3384, 2428), (3452, 2337)]
+THINNER = [(655, -3023), (-1720, -1548), (-2421, 461), (-2836, -458), (432, -4103), (-3988, -1169)]  # the same, with lower crowns or more light between them. The photo of 2025 is blank
+# at (432, -4103): there one of 2021 has wood (docs/reference/from-above/middle.md)
 CANOPY = (4, 15, 0.75, 9)          # m, the lowest crown; m, the ground looked at; how much of it is under crowns; m, the narrowest wood
 CANOPY_THIN = (3, 13, 0.5, 9)      # the same for THINNER
 CLOSED = (2, 13, 0.3)              # m, the lowest crown (scrub counts); m, the ground looked at; how much of it is under crowns
@@ -431,16 +432,22 @@ def main(raw="data-raw", out="public/data"):
     closed = ndimage.uniform_filter((tall >= CLOSED[0]).astype(np.float32), CLOSED[1])[CELL // 2::CELL, CELL // 2::CELL] > CLOSED[2]
     crowns[hills], looked[hills] = (closed & ~houses & ~water)[hills], True
     ours = crowns & ~woods & ~(paint(l["r"] for l in land if l["c"] in TENDED) & ~hills)
-    rails = [shapely.LineString(np.reshape(g["p"], (-1, 2)) / 10) for g in layer("roads")["segments"] if g["t"] == "rail" and not g.get("tu") and len(g["p"]) > 3]
-    ours &= ~paint([(np.reshape(ring.coords, (-1, 2)) * 10).ravel() for ring in (p.exterior, *p.interiors)] for p in polys(shapely.union_all(shapely.buffer(rails, RAILS))))  # boulders and logs lie about in a wood
+    rails = [shapely.LineString(np.reshape(g["p"], (-1, 2)) / 10) for g in layer("roads")["segments"] if g["t"] == "rail" and not g.get("tu") and g.get("lv", 0) >= 0 and len(g["p"]) > 3]
+    dm = lambda area: [[(np.reshape(ring.coords, (-1, 2)) * 10).ravel() for ring in (p.exterior, *p.interiors)] for p in polys(area)]
+    tracks = shapely.union_all(shapely.buffer(rails, RAILS))
+    ours &= ~paint(dm(tracks))  # boulders and logs lie about in a wood
     groves = ndimage.binary_opening(ndimage.binary_opening(ours | woods, disk(DEEP)) & ours & looked, disk(2)) | ndimage.binary_opening(ours & hills, disk(1))
     parts, _ = ndimage.label(groves)
     size = np.bincount(parts.ravel()) * CELL ** 2
     groves &= np.where(np.isin(parts, parts[hills]), size[parts] >= HILL, size[parts] >= GROVE)
-    metres, edge = lambda mask: np.kron(mask, np.ones((CELL,) * 2, bool)), ((x > x0) & (x < x1) & (y > y0) & (y < y1))
-    groves |= wooded(tall, metres(woods | groves | water) | paint((b["r"] for b in layer("buildings")["buildings"]), True, 1) | metres(~edge))
+    metres, edge = lambda mask: np.kron(mask, np.ones((CELL,) * 2, bool)), y > y0
+    wide = lambda g: (g["w"] / 10 if g.get("w") else WIDTH[g["c"]]) / 2
+    roads = [(shapely.LineString(np.reshape(g["p"], (-1, 2)) / 10), wide(g)) for g in layer("roads")["segments"] if g["c"] in WIDTH and not g.get("tu") and not g.get("br") and len(g["p"]) > 3]
+    streets = shapely.union_all([line.buffer(w + 1) for line, w in roads])
+    groves |= wooded(tall, metres(woods | groves | water) | paint((b["r"] for b in layer("buildings")["buildings"]), True, 1) | paint(dm(tracks.union(streets)), True, 1) | metres(paint(l["r"] for l in land if l["c"] in BLANK) | ~edge))
     shapes = outlines(groves)
-    shapes = [p.simplify(5) for p in shapes]
+    walls = shapely.STRtree(solid := [shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for b in layer("buildings")["buildings"] if len(b["r"][0]) > 6 and len(b["r"]) == 1])
+    shapes = [q for p in (g.simplify(5) for g in shapes) for q in polys(p.difference(shapely.union_all([solid[k] for k in walls.query(p, "intersects")]))) if q.area > LEAST / 2]
     data["groves"] = [{"r": rg} for p in shapes if (rg := rings(p))]
     leaves, rocks = shapely.union_all(shapes).intersection(shapely.union_all([shapely.Polygon(np.reshape(q, (-1, 2))) for q in OVERGROWN]).buffer(10)).union(shapely.union_all(FLANKS + HOLLOWS).buffer(0.5)), []
     for rock in layer("rocks")["rocks"]:
@@ -488,8 +495,7 @@ def main(raw="data-raw", out="public/data"):
     seen = canopy.tops(tall, known, shut, WEST, NORTH)
     seen = seen[(seen[:, 0] > x0) & (seen[:, 0] < x1) & (seen[:, 1] > y0) & (seen[:, 1] < y1) & ~shapely.contains_xy(shapely.union_all([*ROSES, by_hand, *(g for _, g in ROWS)]), seen)]
     # A top over the carriageway next to a mapped tree is the edge of that one's crown: so in a sample of 24 compared with the photo
-    streets = [shapely.LineString(np.reshape(g["p"], (-1, 2)) / 10).buffer((g["w"] / 10 if g.get("w") else WIDTH[g["c"]]) / 2 - EDGE) for g in layer("roads")["segments"]
-               if g["c"] in WIDTH and not g.get("tu") and not g.get("br") and len(g["p"]) > 3]
+    streets = [line.buffer(w - EDGE) for line, w in roads]
     seen = seen[(cKDTree(known).query(seen)[0] >= ASIDE) | ~np.isin(np.arange(len(seen)), shapely.STRtree(streets).query(shapely.points(seen), "within")[0])]
     seen = seen[cKDTree(CRANES).query(seen)[0] > 12]
     seen = seen[(cKDTree(FELLED).query(seen)[0] > 5) & ~shapely.contains_xy(CLEARED, seen)]
