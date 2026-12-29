@@ -67,8 +67,19 @@ function ease(w) {
 export function clearOfWalls(lane, s, off) {
   if (lane.room === undefined) findWalls(lane, lane.free);
   if (!lane.room) return off;
-  const { lo, hi, left, right } = lane.room, t = Math.max(0, Math.min(1, s / lane.length)) * (hi.length - 1), i = Math.min(hi.length - 2, Math.floor(t)), f = t - i;
-  const mix = (a) => (f ? (a[i + 1] === a[i] ? a[i] : a[i] + (a[i + 1] - a[i]) * f) : a[i]);
-  if (left && off < 0) off = Math.min(off, -mix(left)); else if (right && off > 0) off = Math.max(off, mix(right));
-  return Math.min(mix(hi), Math.max(mix(lo), off));
+  return Math.min(at(lane.room.hi, lane, s), Math.max(at(lane.room.lo, lane, s), off));
+}
+
+/** `right` metres right of the middle of a one-way street, or further out where the lane beside it has to move over. Before anything else moves the lane: only here its sign says which of the two it is. */
+export function spread(lane, s, right) {
+  if (lane.room === undefined) findWalls(lane, lane.free);
+  if (!lane.room?.left || !right) return right;
+  const more = at(right < 0 ? lane.room.left : lane.room.right, lane, s) - lane.laneGap;
+  return more > 0 ? right + Math.sign(right) * more * Math.min(1, Math.abs(right) / lane.laneGap) : right;
+}
+
+/** The value of list a, of lane.room, s along the lane. */
+function at(a, lane, s) {
+  const t = Math.max(0, Math.min(1, s / lane.length)) * (a.length - 1), i = Math.min(a.length - 2, Math.floor(t)), f = t - i;
+  return f && a[i + 1] !== a[i] ? a[i] + (a[i + 1] - a[i]) * f : a[i];
 }

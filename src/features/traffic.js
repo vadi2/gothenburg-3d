@@ -17,7 +17,7 @@ import { driveAt, highwayLanes, isHighway, isRamp, laneCount, roadWidth } from '
 import { PART, SPECS, buildVehicle } from '../traffic/models.js';
 import { busways } from '../traffic/busways.js';
 import { createParked } from '../traffic/parked.js';
-import { clearOfWalls } from '../traffic/walls.js';
+import { clearOfWalls, spread } from '../traffic/walls.js';
 import { LAMP_NORMAL, LAMP_VERTEX } from './cars/lamps.js';
 import { LIVERY_COLOUR, LIVERY_PARS, LIVERY_VERTEX, liveries } from './cars/liveries.js';
 import { PLATE_COLOUR, PLATE_PARS, PLATE_VERTEX, PLATE_VERTEX_PARS, plateSigns } from './cars/plates.js';
@@ -273,8 +273,8 @@ export default {
         if (n.from.out.length > 1) for (const m of n.from.out) if (m !== n && m !== n.reverse && !m.highway === !n.highway) for (let i = m.vehicles.length - 1; i >= 0; i--) {
           const o = m.vehicles[i], tail = o.s - o.type.length / 2, gap = d + tail - v.type.length / 2;
           if (tail > 40) break;
-          if (d + o.s <= 0 || gap >= out.gap || o.heading === null) continue;
-          const p = pointOnLane(n, Math.max(0, tail), laneOffset(v) + v.lane.offset - n.offset, BESIDE), h = Math.max(0, tail) - o.s; // our way, beside its tail
+          if (o === v || d + o.s <= 0 || gap >= out.gap || o.heading === null) continue;
+          const p = pointOnLane(n, Math.max(0, tail), n.highway ? laneOffset(v) + v.lane.offset - n.offset : offsetOn(v, n), BESIDE), h = Math.max(0, tail) - o.s; // our way, beside its tail
           const x = o.x + Math.sin(o.heading) * h - p.x, z = o.z + Math.cos(o.heading) * h - p.z;
           if (Math.abs(x * p.dz - z * p.dx) > (o.type.width + v.type.width) / 2 + 0.15 || Math.abs(x * p.dx + z * p.dz) > 4) continue; // the second: a branch may lead back the way we came
           out.gap = gap; out.speed = o.speed; out.who = o;
@@ -321,7 +321,7 @@ export default {
       const next = dist < MERGE && !v.lane.highway ? v.route[0] : null;
       for (let i = q.indexOf(v) - 1; i >= 0; i--) {
         const o = q[i], beside = v.lane.wide && !sameLane(v, o, v.side);
-        if (beside && !(next && (!next.wide || sideOn(o, next) === sideOn(v, next))) && !narrows(v, o)) continue;
+        if (beside && !(next && (!next.wide || sideOn(o, next) === sideOn(v, next))) && !narrows(v, o, o.s - v.s)) continue;
         let gap = o.s - v.s - (o.type.length + v.type.length) / 2;
         if (beside) gap = Math.max(gap, 1 + 0.8 * v.speed); // two lanes become one: drop back gently behind the other
         if (gap < out.gap) { out.gap = gap; out.speed = o.speed; out.who = o; }
@@ -331,21 +331,24 @@ export default {
         if (dist > 90) return;
         for (let i = l.vehicles.length - 1; i >= 0; i--) {
           const o = l.vehicles[i];
-          if (o === v || (l.wide && !sameLane(v, o, sideOn(v, l)) && !narrows(v, o))) continue;
-          const gap = dist + o.s - (o.type.length + v.type.length) / 2;
+          if (o === v) continue;
+          const beside = l.wide && !sameLane(v, o, sideOn(v, l));
+          if (beside && !narrows(v, o, dist + o.s)) continue;
+          let gap = dist + o.s - (o.type.length + v.type.length) / 2;
+          if (beside) gap = Math.max(gap, 1 + 0.8 * v.speed);
           if (gap < out.gap) { out.gap = gap; out.speed = o.speed; out.who = o; }
-          return;
+          if (!beside) return;
         }
         dist += l.length;
       }
     }
 
-    /** Do the lanes of v and of o, who is further on, soon run too close together for both? Not where o is through already. */
-    function narrows(v, o) {
-      const need = (v.type.width + o.type.width) / 2 + 0.1;
+    /** Do the lanes of v and of o, `ahead` metres further on, soon run too close together for both? Not where o is through already. */
+    function narrows(v, o, ahead) {
+      const need = (v.type.width + o.type.width) / 2 + 0.1, tail = ahead - o.type.length / 2;
       for (let k = -1, l = v.lane, d = -v.s; l && !l.highway && d < MERGE; d += l.length, l = v.route[++k]) { // d: metres to the start of l
         if (l.wide) for (const [from, to, room] of (l.close ??= tightPlaces(l))) {
-          if ((v.side && o.side ? room : room / 2) < need && d + to > 0 && d + from < MERGE && !(o.lane === l && o.s - o.type.length / 2 > to)) return true;
+          if ((v.side && o.side ? room : room / 2) < need && d + to > 0 && d + from < MERGE && tail <= d + to) return true;
         }
         if (l === o.lane) return false;
       }
@@ -989,7 +992,7 @@ export default {
       for (let i = (parking?.moved.length ?? 0) - 1; i >= 0; i--) { // the lanes make room for them, gently
         const [lane, to, beside] = parking.moved[i], want = to - lane.offset, d = want - lane.shift;
         lane.tight = true; lane.beside = beside;
-        if (Math.abs(d) < 0.01) { lane.shift = want; parking.moved.splice(i, 1); } else lane.shift += Math.sign(d) * Math.min(Math.abs(d), 0.5 * dt);
+        if (Math.abs(d) < 0.01) { lane.shift = want; lane.close = null; parking.moved.splice(i, 1); } else lane.shift += Math.sign(d) * Math.min(Math.abs(d), 0.5 * dt);
       }
       if (parking && !parking.planning && !parking.told) { // after the lanes above have heard of their rows
         parking.told = true;
@@ -1237,7 +1240,7 @@ function chooseNext(lane, only, random, { tour, came, entry }) {
     if (lane.ring) k = o.ring ? pullAhead(o, only, entry) + 1e-9 : pullOf(o, only, entry);
     else if (o !== lane.reverse && !(only === 'bus' ? o.busClosed : o.closed)) {
       const turn = Math.abs(wrap(o.startDir - lane.endDir));
-      k = (1 + o.cls.rank * o.cls.rank) * (turn < 0.5 ? 3 : turn < 2 ? 1 : turn < 2.5 ? 0.05 : 0.002); // back the way it came only where there is no other way
+      k = (1 + o.cls.rank * o.cls.rank) * (turn < 0.5 ? 3 : turn < 2 ? 1 : turn < 2.5 ? 0.05 : o.internal ? 1e-5 : 0.002); // back the way it came only where there is no other way, and never by a hairpin within a crossing
       if (o.deadEnd || (only && o.narrowEnd)) k *= 0.03;
       if (lane.internal) { // two divided streets meet in a square: nobody drives round and round in it, and few turn back
         if (o.internal && tour.includes(o.to)) k *= 1e-4;
@@ -1583,9 +1586,11 @@ function pointOnLane(lane, s, right, out = {}) {
 
 /** `right` metres to the right of the middle of the lane, or as near to it as oncoming traffic and walls allow. */
 function roomFor(lane, s, right) {
+  right = spread(lane, s, right);
   if (lane.apart) {
     const at = s / APART, j = Math.min(lane.apart.length - 2, Math.floor(at)), a = lane.apart[j];
-    right = Math.max(right, a + (lane.apart[j + 1] - a) * (at - j) || -Infinity);
+    const least = a + (lane.apart[j + 1] - a) * (at - j); // NaN beside a place where nothing is near
+    if (least > right) right = least;
   }
   const split = lane.splits && splitAt(lane, s);
   if (split) right += (split.offset - right) * split.k;
