@@ -5,6 +5,7 @@ import { BRICKWORK } from './ramberg-yard-ground.js';
 import { byRails } from './karralund-paddocks.js';
 import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
 import { byPlanks } from '../bridges/plank-shore.js';
+import { plankPaint } from './linked-fences.js';
 import { onSlipway } from '../bridges/slipway.js';
 import { Grid } from '../core/spatial.js';
 import { KERBED } from '../core/road-width.js';
@@ -21,7 +22,7 @@ const OUT = 1.4; // m from a door to where one stands before it, at the foot of 
 const FORENING = [[-47, 1345, -14, 1352], [-17, 1370, -14, 1378]]; // Föreningsgatan 23: the wall to the street is of rough stones (docs/reference/foreningsgatan-karl-gustavsgatan.md), and so, assumed, is the one it turns into
 const NORDHEM = [-1058, 1370, -960, 1502]; // round Nordhemsskolan: high walls are of blasted rock
 const RAMBERG = [-1645, -1045, -1500, -958]; // round Rambergsskolan: of rough granite
-const LINKED = [-5000, 6400, -4775, 6645]; // the linked homes of southern Tynnered: the high walls between the gardens are of white plaster, on the city's aerial photo of 2025
+const LINKED = [-5000, 6400, -4775, 6645]; // the linked homes of southern Tynnered: the high walls between the gardens are plank fences
 const STAIR = 5; // m: shorter railings belong to stairs
 const ALONE = 2.4; // m: a fence of which a part is missing goes if what stands is shorter than this,
 const JOINT = 0.6, BEFORE = 2.6; // joins no other fence, hedge or wall within so many metres, and has a door within so many
@@ -155,7 +156,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
           if (from !== null && (!on || under !== up || (n - from + 1) * step > LONGEST)) {
             const m = ((from + n) / 2) * step, len = (n - from) * step;
             if (len >= Math.min(SHORTEST, L)) {
-              Object.assign(add(ax + dx * m, az + dz * m, dx, dz, len, look, 'survey', luck, high), h ? { tall: h, rough, white: h > 1.4 && inBox(LINKED, at[0], at[1]) } : { up }, line && { line }, given);
+              Object.assign(add(ax + dx * m, az + dz * m, dx, dz, len, look, 'survey', luck, high), h ? { tall: h, rough, planks: h > 1.4 && inBox(LINKED, at[0], at[1]) && plankPaint(at[0], at[1]) } : { up }, line && { line }, given);
               if (line) line.cut -= len;
               for (let a = from; a <= n; a += 0.25) mine.push([ax + dx * a * step, az + dz * a * step, h, dx, dz]);
             }
