@@ -111,7 +111,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kvibergshusen', [
   ...all(flat('#c8c3b5', '#bcc4bc'), [[3627.6, -4009.1], [3634.3, -4019.7], [3601.7, -4038.3], [3589.7, -4047.4], [3577.2, -4058.8], [3569.3, -4072.6]]).map((h) => [...h, 26, 1]),
   [3603.4, -4378.8, { style: WOOD, walls: ['#d9cdb2'], roof: 'gabled', tiles: 1, felt: '#a8514a', pitch: 0.3 }],
   // The decks for cars and the small houses west of it
-  ...all(flat('#a8a59c', '#9d9e9b', { paved: 1 }), [[3514.9, -4409.9], [3617.1, -4431.4]]),
+  [3514.9, -4409.9, flat('#a8a59c', '#9d9e9b', { paved: 1 }), 25, 1], [3617.1, -4431.4, flat('#a8a59c', '#9d9e9b', { paved: 1 })], // the first 0.3 m higher than it is, or the game's hill comes through its roof
   ...all(home('#c08468'), [[3385.4, -4245.5], [3365.5, -4258.1], [3423.4, -4270.1], [3405.1, -4282.1], [3324.1, -4284.9], [3345.4, -4314.4]]), ...all(home('#7d6a60'), [[3345.2, -4273]]), ...all(home('#a37a68'), [[3386.6, -4292.8], [3367.9, -4302.7]]),
   [3473.8, -4282.8, tiled('#dfd6c2', '#c8693f', [row(right(70), '#e5e2da', 8, 3.4)], { pitch: 0.45, dormers: { col: '#a5543f', every: 9 } })],
 

@@ -17,6 +17,7 @@ const RAIL_W = 3.2;              // deck width of one track
 const ONLY_BUSES = 2;            // the field "no" of a street, see pipeline/street_access.py
 const STAIRS = 3;                       // steps climb this much faster,
 const STEEP = 0.62;                     // and up to this steep to reach the ground at their foot
+const LOOSE = 2.5;                      // m above the ground up to which a way that just ends must come down to it. What ends higher leads to a door or a deck up there
 const JOINT = 0.6;                      // m above the ground from which a path that joins a bridge gets a ramp
 const STAYS = new Set(['Vegagatan', 'Kustgatan', 'Egnahemsvägen', 'Södra Ågatan']); // streets that lie on the ground on the city's aerial photo, the last by the map: a ramp comes down where it meets one, steeper if need be
 const LEAVES = 25;                      // m: so close to its own bridge such a street may still be on the way down
@@ -570,7 +571,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   };
   const accept = (c) => { for (const n of c.dist.keys()) (n.tops ??= []).push(c); };
   /** Height at share f of piece i (between vertices i and i + 1) of a path. */
-  function height({ s, at, cost: flat, along, span }, i, f, x, z, y) {
+  function height({ s, at, cost: flat, along, span, down }, i, f, x, z, y) {
     const a = at[i], b = at[i + 1], l = b ? Math.hypot(b.x - a.x, b.z - a.z) : 0, low = y;
     const reachFrom = (c) => {
       if (c.n && f > 0 && (a === c.n ? b !== c.m : b === c.n && a !== c.m)) return; // the ramp of another way off the bridge
@@ -585,6 +586,10 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     if (a.tops) for (const c of a.tops) reachFrom(c);
     if (b?.tops) for (const c of b.tops) if (!a.tops?.includes(c)) reachFrom(c);
     if (along) { const q = at[i + 1] ?? at[i - 1], h = above.at(x, z, undefined, (q.x - a.x) / (Math.hypot(q.x - a.x, q.z - a.z) || 1), (q.z - a.z) / (Math.hypot(q.x - a.x, q.z - a.z) || 1)); if (h !== null) y = Math.max(y, h); }
+    if (down) for (const { low: foot, slope, far } of down) if (far.has(a) && (!b || far.has(b))) { // its loose ends come down to the ground, see below
+      const from = far.get(a), m = b ? from + (far.get(b) - from) * f : from;
+      y = Math.max(low, Math.min(y, foot + slope * m));
+    }
     return y;
   }
 
@@ -852,6 +857,21 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   }, 0);
   const free = (x, z, r) => !streets(x, z).some((e) => !e.s.br && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < (r + widthOf(e.s) / 2) ** 2);
   if (!any) return { decks: [], cuts, free };
+
+  // A small way that just ends, on a square or at a pavement, less than a storey up comes down there: from its last junction on, or if that is too steep or it is a bridge,
+  // all that it comes down from gets steeper, unless a larger road does too. Not beside a raised road: it belongs to that one.
+  const small = (path) => WALK.has(path.s.c) || MINOR.has(path.s.c), large = new Set([...paths.values()].flatMap((path) => (small(path) ? [] : path.at)));
+  for (const path of paths.values()) if (!path.span && !path.along && small(path)) for (const at of [path.at, path.at.toReversed()]) {
+    const n = at.at(-1), low = base(n), end = at.length - 1, tall = (k) => { const m = at[k], y = ground(m.x, m.z); return height(path, path.at.indexOf(m), 0, m.x, m.z, y); };
+    const up = tall(end) - low;
+    if (n.street || n.links.length > 1 || !n.tops || up < 0.3 || up > LOOSE || (walks && (above.at(n.x, n.z) ?? low) > low + 0.3)) continue;
+    const far = new Map([[n, 0]]);
+    let k = end;
+    do { const [a, b] = [at[k], at[--k]]; far.set(b, far.get(a) + Math.hypot(a.x - b.x, a.z - b.z)); } while (k > 0 && at[k].links.length < 3 && !at[k].street);
+    const slope = (tall(k) - low) / far.get(at[k]), need = n.tops.map((c) => (c.y - low) / Math.max(0.1, c.dist.get(n) - c.half));
+    if (slope <= steepest && !path.s.br) (path.down ??= []).push({ low, slope, far });
+    else if (need.every((v) => v <= steepest) && !n.tops.some((c) => [...c.dist.keys()].some((m) => large.has(m)))) n.tops.forEach((c, i) => { c.slope = Math.max(c.slope, need[i]); });
+  }
 
   // ---------- Heights along every street within reach, and the cuts.
   const out = [], drawn = [];

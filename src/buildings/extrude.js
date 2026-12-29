@@ -219,6 +219,7 @@ export const extruder = {
       }
       const bottom = mh ? base : foot - (b.deep ?? 0.5); // `deep`: further down, for a house across the edge of the height grid, where the ground beyond comes later
       const eaves = roof.eaves + deeper - cellar, yE = base + eaves;
+      b.top = yE; // m, what one stands on up there, lower behind a parapet: for the cars on the roof of a parking house (far-yards.js)
       // Churches get a single row of tall windows (two in towers).
       const floors = (look?.hall ? look.hall : style === CHURCH ? (eaves > 18 ? 2 : 1) : (ARENAS.has(b.c) && !seen) || style === PLAIN ? 1 : storeys(b, roof.eaves, style, seen || look, look?.set?.[0])) + Math.round(deeper / FLOOR);
       const seeds = look?.seeds ?? quarter?.seeds;
@@ -896,7 +897,7 @@ export const extruder = {
           // Footprints with very short edges only take a thin coping; the odd one takes none.
           const lined = [COPING, 0.12].map((w) => rings.map((r) => insetRing(r, w))).find((l) => l.every(Boolean));
           if (lined) {
-            top = lined; yT = yE - (look?.rim ?? PARAPET); felt = yT;
+            top = lined; yT = b.top = yE - (look?.rim ?? PARAPET); felt = yT;
             parapet(t, rings, lined, yE, yT, look?.cap ? col.set(look.cap) : col.copy(roofCol).lerp(soffitCol, 0.35), seed);
             parapets++;
             if (look?.cap) fascia(t, rings, yE - (look.board ?? 0.38), yE, col, seed);

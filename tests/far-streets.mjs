@@ -9,6 +9,7 @@ import { readLayer } from './lib/sense.mjs';
 
 let bad = 0;
 const check = (what, ok, more = '') => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what} ${more}`); };
+globalThis.location ??= { search: '' }; // the woods ask for the quality level
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' });
 const { FROM_EDGE, LEFT, MIDDLE, RIGHT, roundBends, unpainted } = await vite.ssrLoadModule('/src/core/far-streets.js'), { mappedLines, read } = await vite.ssrLoadModule('/src/core/land-beyond.js');
 const { BARE, cityEnds, streetGeometries } = await vite.ssrLoadModule('/src/features/outskirts.js');

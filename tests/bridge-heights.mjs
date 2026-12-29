@@ -143,6 +143,18 @@ const up = (x, z) => Math.max(0, ...decks.flatMap((d) => d.pts).filter((p) => Ma
   const bridge = up(207.5, 1922), hill = Math.max(...[[204, 1855], [198, 1870], [201, 1823], [195, 1825]].map(([x, z]) => up(x, z)));
   check('Egnahemsvägen leaves its bridge for the ground, not for a deck beside the houses', bridge > 5 && hill < 0.6, `bridge ${bridge.toFixed(1)} m, down the hill at most ${hill.toFixed(1)} m`);
 }
+{ // A path or yard street that just ends, less than a storey up, comes down there. The one by Slottsskogspromenaden ends beside that raised road, level with it.
+  const loose = [];
+  let ends = 0;
+  for (const d of decks) if (d.land && !d.rail) for (const [p, q] of [[d.pts[0], d.pts[1]], [d.pts.at(-1), d.pts.at(-2)]]) {
+    const l = Math.hypot(p.x - q.x, p.z - q.z) || 1, on = (m) => surfaceAt(p.x + (p.x - q.x) / l * m, p.z + (p.z - q.z) / l * m, p.y + 1, d);
+    ends++;
+    if (p.h > 0.3 && p.h < 2.5 && !on(d.hw + 0.4) && !on(-(d.hw + 0.4) * 0.6)) loose.push(`${p.x.toFixed(0)}, ${p.z.toFixed(0)}, ${p.h.toFixed(1)} m up`);
+  }
+  check('no way ends in the air less than a storey up', ends > 1000 && loose.every((v) => v.startsWith('-1300, 2899')), `${ends} ends; ${loose.join('; ') || 'none'}`);
+  const room = up(1682, 1617);
+  check('and the footbridge over Lisebergsgatan that comes down like that keeps its height over the street', room > 4.5, `${room.toFixed(1)} m`);
+}
 { // Mölndal, beyond the old edge of the map: bridges over the E6 and over Mölndalsån, and no viaduct for the street along the river.
   const over = [[2861, 4719], [2910, 4729], [2946, 5057]].map(([x, z]) => up(x, z)), river = [[2707, 4597], [2822, 5046]].map(([x, z]) => up(x, z));
   const along = Math.max(...segments.filter((s) => s.n === 'Södra Ågatan' && !s.br).flatMap(({ p }) => p.flatMap((v, i) => (i % 2 ? [] : [up(v / 10, -p[i + 1] / 10)]))));
@@ -311,7 +323,7 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   check('hardly any steps where two roadways run into each other', steps.length < ROADWAY_STEPS, `${steps.length} places of more than 30 cm, the highest: ${steps.slice(0, 3).map((s) => `${s[2].toFixed(2)} m at ${s[0].toFixed(0)}, ${s[1].toFixed(0)}`).join('; ')}`);
 }
 { // Corners that decks leave open between them are closed, about as high as those; the water beside bridges and jetties is not.
-  const cover = overHoles(holes), at = (x, z) => cover(x, z, Infinity), corners = [[1673.4, 1677.3], [1502.2, 769.2], [1530, 1085], [671, -36.5], [885, -1052], [893, -1046.75], [2224, 2475.75]], open = corners.filter(([x, z]) => at(x, z) === null);
+  const cover = overHoles(holes), at = (x, z) => cover(x, z, Infinity), corners = [[1673.4, 1677.3], [1502.2, 769.2], [1530, 1085], [671, -36.5], [885, -1052], [893, -1046.75], [2224, 2475.75], [2198, 2519], [2205, 2531], [2209, 2504], [2217, 2492]], open = corners.filter(([x, z]) => at(x, z) === null);
   check('small corners between decks are closed', !open.length, `open: ${open.map((p) => p.join(', ')).join('; ') || 'none'}`);
   let most = 0, least = 0, where = '', n = 0;
   for (const { i, j } of holes) {
