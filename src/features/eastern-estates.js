@@ -64,7 +64,7 @@ export default {
       group.name = 'eastern-estates';
       ctx.buildings.draw(group, built);
       told(built.entrances);
-      ctx.addCanopies?.(houses.filter((b) => b.open), ctx.farGround);
+      ctx.addCanopies?.(houses.filter((b) => b.open), ctx.farGround, built.entrances);
       await add(group);
       ctx.stats.easternEstates = houses.length;
     };
