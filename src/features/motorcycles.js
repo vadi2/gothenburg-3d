@@ -120,7 +120,8 @@ export default {
     ctx.onUpdate((dt) => {
       if (!groups) {
         if (!job) { // after the parked cars and the street furniture; posts.js sees new things a frame later
-          const there = ((ctx.stats.parked || !ctx.traffic) && (ctx.stats.streetProps || !ctx.streetDetails)) || ++waited > PATIENCE;
+          // The trees come with a download of their own, so however long that takes: 900 frames are over in 9 s while the city loads.
+          const there = !ctx.treesComing && (((ctx.stats.parked || !ctx.traffic) && (ctx.stats.streetProps || !ctx.streetDetails)) || ++waited > PATIENCE);
           quiet = there && ctx.postsIndexed !== false ? quiet + 1 : 0;
           if (quiet < 3) return;
           job = build();
