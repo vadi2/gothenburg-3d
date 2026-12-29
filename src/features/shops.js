@@ -52,7 +52,7 @@ const VILLAS = new Set(['detached', 'semidetached_house', 'terrace', 'house', 'b
 // What the list of places has inside these gets no shop, here or next door: firms run from home (`house` also stands for old town houses with shops), cafés and copy rooms of a faculty.
 const WITHIN = new Set(['detached', 'semidetached_house', 'terrace', 'religious', 'university', 'college', 'library']);
 const SIGHTS = new Set(['historic_site', 'christian_place_of_worship']);
-const OWN_FRONT = new Set(['shops', 'arches', 'stonearches', 'arcade', 'portal', 'banded', 'panelled', 'twotone', 'railway', 'flamman']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind) || (a.kind === 'rows' && !a.foot)); // ground floors that districts/*-art.js draw whole
+const OWN_FRONT = new Set(['shops', 'arches', 'stonearches', 'arcade', 'portal', 'banded', 'panelled', 'twotone', 'railway', 'flamman', 'kgfront', 'works']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind) || (a.kind === 'rows' && !a.foot)); // ground floors that districts/*-art.js draw whole
 const BARE = new Set(['oceanen', 'yardEnd', 'lorensLow', 'margarineYard', 'bangatanPainted', 'stureFlats', 'stureFlatsWest', 'stureFlatsMiddle', 'stureFlatsEast', 'kronFlats', 'fairHall', 'pinkHouse', 'milePrinters', ...Object.keys(TOWN_HOUSES)]); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
 // Opening hours, in groups: [closes, opens]. Closing takes an hour, each shop at its own moment, and so does opening.
 const HOURS = [[20.5, 7.5], [22, 6.5], [23, 10.5], [1.5, 10.5]];
@@ -106,7 +106,7 @@ ${PHOTO}vec3 shopInside() {
   vec3 real;
   int room = int(cell.x + 0.5) + 4 * (6 - int(cell.y + 0.5));
   bool photo = shopPhoto(room, o, d, w, real);
-  if (photo) { vec4 m = shopStand(room, o, d, w, vDoor, dFdx(o.xy), dFdy(o.xy)); real = mix(shopStage(room, o, d, vDoor, real), m.rgb, m.a); }
+  if (photo) { vec4 m = shopStand(room, o, d, w, vDoor, vLit > 0.75, dFdx(o.xy), dFdy(o.xy)); real = mix(shopStage(room, o, d, vDoor, real), m.rgb, m.a); }
   real *= vColor.rgb * vGlow * (0.2 + 0.86 * shopGlow) * mix(1.0, vLit, 0.5);
   if (photo && fwidth(o.y) > 0.045) return shopLamps(real);
   // Nearest of back wall, side wall and floor or ceiling.
@@ -1066,7 +1066,7 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
   t.frame(s); panes.frame(s); clear.frame(s); inside?.frame(s); stand.frame(s); letters.frame(s);
   const group = hoursOf(s.type), late = group > 3 ? 1 : -1, stays = late < 0 ? afterHours(s) : 0, night = stays && -1.01 - 0.48 * stays; // negative glow: goes out at closing time
   const lamp = 255 * (0.8 + 0.2 * h('l')), cool = COOL.includes(TYPES[s.type].front) ? 0.7 + 0.3 * h('l2') : h('l2'); // each shop lit a little brighter, dimmer, warmer (bulbs) or cooler (tubes)
-  const light = `rgb(${lamp * (1 - 0.1 * cool * cool) | 0},${lamp * (0.89 + 0.09 * cool) | 0},${lamp * (0.7 + 0.3 * cool) | 0})`;
+  const light = `rgb(${lamp * (1 - 0.1 * cool * cool) | 0},${lamp * (0.83 + 0.13 * cool) | 0},${lamp * (0.68 + 0.32 * cool) | 0})`; // much more green, and pale walls look olive
   const shuts = shutsOf(s); // when in the closing hour this one clears up
   if (s.house) {
     const own = s.house.model, top = own ? modelFront(t, s, { atlas, T, late, night, shuts, h }) : houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h, letters });

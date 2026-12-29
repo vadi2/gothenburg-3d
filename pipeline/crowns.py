@@ -44,7 +44,7 @@ SAME = 3.0                         # m between a surveyed tree and a mapped one 
 WALL = 1.5                         # m from a house: nearer, a surveyed tree is taken for gone
 # m, y north up: trees that the photo of 2025 no longer shows: a pit in a playground's paving; before the gate of Trädgårdsföreningen; three where houses and their car park
 # were built at Kålltorp; and two trunks of the old willow at the mosque, which stands in WILLOWS (build_trees.py)
-FELLED = [(-1844, -4083.2), (354.4, -441.2), (3799.2, 500.8), (3794.4, 510.4), (3783.6, 512.4), (-1344, 803.6), (-1348, 800.8)]
+FELLED = [(-1844, -4083.2), (354.4, -441.2), (3799.2, 500.8), (3794.4, 510.4), (3783.6, 512.4), (-1344, 803.6), (-1348, 800.8), (-2224.4, 528.4), (-2218.4, 522.4), (-2214.4, 531.6)]
 # Gravel, rubble and building materials between the railway and the motorway at Mölndal, and mown grass across it, where the crowns seen from space still have trees
 CLEARED = shapely.union_all([shapely.Polygon(p) for p in (
     [(2282, -2715), (2300, -2715), (2326, -2772), (2346, -2830), (2363, -2870), (2396, -2972), (2425, -3070), (2398, -3070), (2365, -2975), (2338, -2872), (2306, -2785)],
