@@ -26,20 +26,21 @@ COLUMNS = 4
 ROOMS = [
     ('cafe', 'comfy_cafe', 0.12), ('counter', 'comfy_cafe', 0.66), ('dining', 'warm_restaurant_night', 0.10), ('booths', 'cowboy_town_saloon', 0.36),
     ('kitchen', 'studio_country_hall', 0.56), ('taps', 'warm_bar', 0.70), ('bottles', 'colorful_studio', 0.99), ('home', 'decor_shop', 0.42),
-    ('gallery', 'sculpture_exhibition', 0.58), ('office', 'poly_haven_studio', 0.74),
-    ('waiting', 'hospital_room', 0.20), ('lobby', 'lythwood_lounge', 0.07), ('gym', 'crossfit_gym', 0.15),
+    ('gallery', 'sculpture_exhibition', 0.58), ('office', 'st_fagans_interior', 0.385),
+    ('waiting', 'small_empty_room_3', 0.09), ('lobby', 'lythwood_lounge', 0.07), ('gym', 'crossfit_gym', 0.15),
     ('bikes', 'workshop', 0.30), ('clothes', 'photo_studio_01', 0.17), ('shoes', 'brown_photostudio_02', 0.21), ('salon', 'yoga_room', 0.13),
 ]
 SPACES = room_depth.spaces()
-STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers', 'toys', 'screens', 'pharmacy', 'glasses', 'tools', 'music', 'pets', 'tables']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
+STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers', 'toys', 'screens', 'pharmacy', 'glasses', 'tools', 'music', 'pets', 'tables', 'desks', 'waiting']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
 
 
 # How much of the colour cast to take out: tungsten light is far more orange in a photo than to the eye.
-CAST = {'dining': 0.45, 'taps': 0.5, 'lobby': 0.55, 'bikes': 0.8}
+CAST = {'office': 0.25, 'dining': 0.45, 'taps': 0.5, 'lobby': 1, 'bikes': 0.8}
 # Then colour and brightness (1: as it is), a curve that darkens the shadows, and how much of WARM to add (1 if left out). For rooms with a
 # cast that differs from lamp to lamp, which get one warm light instead, and for pale studios that need a warmer tone.
-TONE = {'bottles': (0.6, 1.0, 1.05), 'dining': (0.42, 0.92, 1), 'taps': (0.22, 0.85, 1.6), 'lobby': (0.5, 0.95, 1),
-        'clothes': (1, 1.0, 1.5, 0.7), 'shoes': (0.95, 1.1, 1.15, 0.4), 'salon': (0.75, 1.15, 1, 0.4)}
+TONE = {'bottles': (0.6, 1.0, 1.05), 'dining': (0.42, 0.92, 1), 'taps': (0.22, 0.85, 1.6), 'lobby': (0.2, 1.45, 1, 0),
+        'clothes': (1, 1.0, 1.5, 0.7), 'office': (0.85, 1.0, 1.05, 0.2), 'shoes': (0.95, 1.1, 1.15, 0.4), 'salon': (0.75, 1.15, 1, 0.4),
+        'waiting': (0.95, 1.45, 1.05, 0.6)}
 WARM = (1.07, 1.0, 0.84)
 # Rooms with walls in a blue that shouts through the window: painted over in this, as bright as they are.
 REPAINT = {'bottles': (1.02, 1.12, 0.92)}
@@ -48,7 +49,7 @@ BLUR = {
     'booths': [(0.046, 0.166, 0.132, 0.204), (0.000, 0.164, 0.014, 0.289), (0.021, 0.334, 0.053, 0.459), (0.156, 0.134, 0.305, 0.194), (0.933, 0.303, 0.980, 0.464)],
     'kitchen': [(0.625, 0.415, 0.670, 0.480)],
     'home': [(0.525, 0.450, 0.648, 0.541)],
-    'office': [(0.443, 0.630, 0.463, 0.720), (0.664, 0.555, 0.700, 0.640)],
+    'office': [(0.330, 0.380, 0.386, 0.424), (0.634, 0.372, 0.658, 0.412), (0.945, 0.390, 0.958, 0.435), (0.978, 0.365, 1.000, 0.450), (0.170, 0.470, 0.200, 0.505)],
     'bikes': [(0.055, 0.310, 0.145, 0.410)],
     'gym': [(0.000, 0.534, 0.039, 0.588)],
     'taps': [(0.199, 0.541, 0.422, 0.609), (0.768, 0.519, 0.895, 0.581), (0.592, 0.344, 0.662, 0.412), (0.698, 0.336, 0.782, 0.431), (0.160, 0.336, 0.224, 0.411)],
@@ -61,10 +62,17 @@ HIDE = {
     'booths': [((0.066, 0.322, 0.152, 0.469), (0.155, 0.340, 0.185, 0.460)), ((0.187, 0.322, 0.250, 0.469), (0.155, 0.340, 0.185, 0.460))],
     'salon': [((0.372, 0.374, 0.648, 0.430), (0.385, 0.435, 0.445, 0.500)), ((0.445, 0.420, 0.585, 0.527), (0.385, 0.435, 0.445, 0.500))],
     'clothes': [((0.208, 0.510, 0.376, 0.625), (0.215, 0.465, 0.365, 0.495))],
+    'lobby': [((0.303, 0.442, 0.337, 0.463), (0.300, 0.468, 0.340, 0.478))],  # the name of the house over the fire
+    # Lettering on the walls and the counter, a notice on a door, bins and signs before a wall.
+    'office': [((0.285, 0.332, 0.436, 0.373), (0.440, 0.335, 0.470, 0.370)), ((0.521, 0.334, 0.596, 0.361), (0.480, 0.336, 0.515, 0.361)), ((0.260, 0.471, 0.346, 0.490), (0.225, 0.472, 0.255, 0.490)),
+               ((0.692, 0.306, 0.741, 0.344), (0.745, 0.310, 0.775, 0.345)), ((0.702, 0.394, 0.718, 0.427), (0.720, 0.394, 0.735, 0.427)), ((0.736, 0.468, 0.801, 0.546), (0.785, 0.430, 0.810, 0.465)), ((0.736, 0.546, 0.801, 0.570), (0.700, 0.572, 0.800, 0.590)),
+               ((0.829, 0.462, 0.860, 0.543), (0.870, 0.430, 0.892, 0.490)), ((0.826, 0.543, 0.865, 0.572), (0.830, 0.577, 0.860, 0.597))],
 }
+# A thing on a floor (a rucksack), covered with the floor beside it: left, top, right, bottom, and how far to the right that lies.
+COVER = {'office': [(0.204, 0.662, 0.318, 0.842, 0.122)]}
 
 # Windows and doors with a sunny garden behind them, in shops that are lit at night too: left, top, right, bottom, and how much of the light stays.
-DIM = {'kitchen': [(0.449, 0.288, 0.548, 0.525, 0.3), (0.757, 0.255, 0.788, 0.545, 0.35), (0.897, 0.187, 0.957, 0.570, 0.35)], 'office': [(0.703, 0.236, 0.974, 0.640, 0.3)], 'bikes': [(0.206, 0.312, 0.277, 0.560, 0.3)]}
+DIM = {'kitchen': [(0.449, 0.288, 0.548, 0.525, 0.3), (0.757, 0.255, 0.788, 0.545, 0.35), (0.897, 0.187, 0.957, 0.570, 0.35)], 'bikes': [(0.206, 0.312, 0.277, 0.560, 0.3)]}
 
 
 def panorama(name):
@@ -110,6 +118,10 @@ def cell(room, name, middle, w, h):
     for place, beside in HIDE.get(room, []):
         mean = tuple(np.asarray(out.crop(pixels(beside, w, h))).reshape(-1, 3).mean(axis=0).round().astype(int).tolist())
         out = Image.composite(Image.new('RGB', (w, h), mean), out, soft_mask(place, w, h, w / 400))
+    for left, top, right, bottom, aside in COVER.get(room, []):
+        moved = Image.new('RGB', (w, h))
+        moved.paste(out, (-round(aside * w), 0))
+        out = Image.composite(moved, out, soft_mask((left, top, right, bottom), w, h, w / 300))
     for box in BLUR.get(room, []):
         out = Image.composite(out.filter(ImageFilter.GaussianBlur(w / 70)), out, soft_mask(box, w, h, w / 200))
     for *box, light in DIM.get(room, []):
@@ -191,7 +203,7 @@ def stand(name, w, h):
 
 def pack(w, h, path, quality):
     rows = -(-(len(ROOMS) + len(STANDS)) // COLUMNS)
-    sheet = Image.new('RGBA', (w * COLUMNS, h * rows), (0, 0, 0, 255))
+    sheet = Image.new('RGBA', (w * COLUMNS, h * rows), (0, 0, 0, 0))  # unused cells: nothing stands there
     for i, (room, name, middle) in enumerate(ROOMS):
         picture = cell(room, name, middle, w, h).convert('RGBA')
         picture.putalpha(depth(room, name, middle, w, h, picture))

@@ -39,6 +39,10 @@ SLANTS = [
     (1402, -2463, 91), (1426, -2019, 42), (1514, 437, 109), (1690, -2396, 48), (1896, -2935, 86), (2077, 394, 102),
     (2739, -825, 73), (3000, -451, 175), (3035, 1256, 132), (3040, 1228, 134), (3560, 1185, 123),
 ]
+# Rows that lie beside their real place on the map: as found, and as they are.
+MOVED = {
+    (-25511, -38777, -25749, -38766, 11, 43, 24, 87.1): (-25511, -38789, -25749, -38771, 11, 43, 24, 85.7),  # Riksdalersgatan: along the north wall of the parking deck, not through it
+}
 
 
 def turned(a, b):
@@ -167,12 +171,12 @@ def find(raw, out, wanted):
 
 
 def write(out, rows):
-    text = ",\n".join(json.dumps(r, separators=(",", ":")) for r in sorted(rows))
+    text = ",\n".join(json.dumps(r, separators=(",", ":")) for r in rows)
     (pathlib.Path(out) / "bays.json").write_text(f'{{"rows":[\n{text}\n]}}\n')
 
 
 def main(raw, out):
-    write(out, find(raw, out, CLIP.contains) + [list(r) for r in ROWS])
+    write(out, sorted([list(MOVED.get(tuple(r), r)) for r in find(raw, out, CLIP.contains)] + [list(r) for r in ROWS]))
 
 
 if __name__ == "__main__":

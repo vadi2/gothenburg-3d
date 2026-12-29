@@ -1,16 +1,18 @@
 """Give highways and ramps a width that fits what is beside them (T24).
 
 Usage: python3 -I pipeline/road_widths.py public/data/roads.json           set the widths in place
+       python3 -I pipeline/road_widths.py public/data/roads.json --lanes data-raw/osm_ways.json    first the lanes of the ramps, from extract_layout.py
        python3 -I pipeline/road_widths.py public/data/roads.json --check   exit 1 if they are out of date
 
 Overture has no widths or lane counts. src/core/road-width.js knows a usual width per class; this adds "w" (dm) to
 motorways, trunk roads and all ramps. A carriageway is two lanes of 3.5 m with 1 m of asphalt outside the edge line on
-either side, a ramp one lane. Where the opposite carriageway is close, both get narrower so that a median is left.
+either side, a ramp one lane, or as many as "ln" says. Where the opposite carriageway is close, both get narrower so that a median is left.
 The E6 has three lanes, narrower ones where it is 11 m wide, in the places listed in E6 below, wherever there is room for them between its carriageways for LASTS or more.
-build_city.py calls fix(), and beside_ramps() once the streets have their measured widths.
+build_city.py calls fix(), again after ramp_lanes(), and beside_ramps() once the streets have their measured widths.
 """
 import collections, json, math, pathlib, sys
 
+from shapely import STRtree
 from shapely.geometry import LineString
 
 STUB = 150                            # dm: a street shorter than this takes the width of the one it goes on from
@@ -19,12 +21,14 @@ ISLAND, LANE = 10, 30                 # dm: the island between two one-way stree
 WANT = {"motorway": 9.0, "trunk": 8.5}
 LEAST = {"motorway": 7.0, "trunk": 6.5}
 RAMP = {"motorway": 5.0, "trunk": 5.0, "primary": 4.5, "secondary": 4.5, "tertiary": 4.5}
+RAMP_LANES = {"motorway": (1.0, 3.5), "trunk": (1.0, 3.5)}, (0.3, 3.4)  # m beside the lanes, and for each, where a ramp has several: by the city's survey two take 8.4 m, off highways 7.2 m
 LASTS = 300             # m; a third lane that ends sooner is no lane
 MEDIAN = 1.6            # m between the asphalt of both directions
 # Where the E6 has three lanes: x0, z0, x1, z1 in m, z to the south, and how wide a carriageway is there. Through Mölndal it is narrower:
 # 11 m between the guard rails on the city's photo of 2021. In between, south of Kallebäck, it has two.
 E6 = [((1500, -1700, 2150, 2100), 12.5), ((2380, 2880, 2800, 4150), 11.0)]
 STEP, REACH, CELL = 10.0, 30.0, 30.0
+ON_WAY = 1.5           # m: a ramp of ours and a way of OpenStreetMap so near to each other are the same
 
 
 def fix(segs):
@@ -91,11 +95,41 @@ def fix(segs):
     for s in segs:
         w = widths.get(id(s))
         if w is None and s["t"] == "road":
-            w = round(RAMP[s["c"]] * 10) if s.get("sc") == "link" and s["c"] in RAMP else round(WANT[s["c"]] * 10) if s["c"] in WANT else None
+            w = ramp(s) if s.get("sc") == "link" and s["c"] in RAMP else round(WANT[s["c"]] * 10) if s["c"] in WANT else None
         if w is not None and s.get("w") != w:  # other streets have theirs from street_room.py and cycle_paths.py
             changes += 1
             s["w"] = w
     return changes
+
+
+def ramp(s):
+    """How wide a ramp is, dm."""
+    highways, streets = RAMP_LANES
+    beside, each = highways.get(s["c"], streets)
+    return round((beside + each * s["ln"] if s.get("ln", 1) > 1 else RAMP[s["c"]]) * 10)
+
+
+def ramp_lanes(segs, ways):
+    """Sets "ln" on the ramps that have more than one lane in OpenStreetMap: street_widths.py does the other streets. Before fix(). Returns their number."""
+    ways = [w for w in ways if w["t"]["highway"].endswith("_link")]
+    shapes = [LineString(list(zip(w["g"][::2], w["g"][1::2]))) for w in ways]
+    tree, count = STRtree(shapes), 0
+    for s in segs:
+        if s["t"] != "road" or s.get("sc") != "link" or s["c"] not in RAMP:
+            continue
+        s.pop("ln", None)
+        line = LineString([(x / 10, y / 10) for x, y in zip(s["p"][::2], s["p"][1::2])])
+        votes = collections.Counter()
+        for f in (0.1, 0.3, 0.5, 0.7, 0.9):
+            p = line.interpolate(f, normalized=True)
+            i = tree.nearest(p)
+            if shapes[i].distance(p) < ON_WAY:
+                votes[ways[i]["t"].get("lanes", "")] += 1
+        lanes, sure = votes.most_common(1)[0] if votes else ("", 0)
+        if sure >= 3 and lanes in ("2", "3", "4"):
+            s["ln"] = int(lanes)
+            count += 1
+    return count
 
 
 def beside_ramps(segs):
@@ -164,6 +198,9 @@ def lasting(some, lines):
 if __name__ == "__main__":
     path = pathlib.Path(sys.argv[1])
     data = json.loads(path.read_text(encoding="utf-8"))
+    if "--lanes" in sys.argv:
+        ways = json.loads(pathlib.Path(sys.argv[sys.argv.index("--lanes") + 1]).read_text(encoding="utf-8"))
+        print(ramp_lanes(data["segments"], ways), "ramps with more than one lane")
     changes = fix(data["segments"]) + beside_ramps(data["segments"])
     count = collections.Counter((s["c"], s.get("sc", ""), s["w"]) for s in data["segments"] if "w" in s)
     print(f"{changes} changes", *(f"{c} {sc} {w / 10} m: {n}" for (c, sc, w), n in sorted(count.items())), sep="\n")

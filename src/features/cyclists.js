@@ -103,11 +103,11 @@ export default {
       moving = 0; cars.length = 0;
       const far = (o) => Math.abs(o.x - fx) > RADIUS + KEEP || Math.abs(o.z - fz) > RADIUS + KEEP;
       const pl = ctx.player;
-      if (ctx.mode === 'ride') mover(pl.position.x, pl.position.y, pl.position.z, Math.sin(pl.heading) * pl.speed, Math.cos(pl.heading) * pl.speed, 0.42);
+      if (ctx.mode === 'ride') mover(pl.position.x, pl.position.y, pl.position.z, Math.sin(pl.heading) * pl.speed, Math.cos(pl.heading) * pl.speed, pl.walking ? 0.3 : 0.42);
       for (const r of list) if (r.shown > 0.3) mover(r.x, r.height, r.z, Math.sin(r.h) * r.v, Math.cos(r.h) * r.v, 0.36, r);
       for (const g of ctx.crowd?.groups ?? []) if (g.shown > 0.3 && !far(g)) mover(g.x, g.at, g.z, Math.sin(g.h) * g.v, Math.cos(g.h) * g.v, 0.15 + (g.room ?? 0.4) * (g.shrink ?? 1));
       for (const v of ctx.traffic?.vehicles ?? []) if (!v.gone && v.heading !== null && !far(v)) cars.push({ x: v.x, y: v.y, z: v.z, dx: Math.sin(v.heading), dz: Math.cos(v.heading), half: v.type.length / 2, room: v.type.width / 2 + 0.55, speed: Math.max(0, v.speed) });
-      for (const t of ctx.trams?.list ?? []) if (t.state !== 'away' && !far(t)) for (const c of t.cars) if (c.visible && !(c.depth > 2)) cars.push({ x: c.x, y: c.y, z: c.z, dx: c.dx, dz: c.dz, half: 7, room: 1.95, speed: t.speed });
+      for (const t of ctx.trams?.list ?? []) if (t.state !== 'away' && !far(t)) for (const c of t.cars) if (c.visible && !(c.depth > 2)) cars.push({ x: c.x, y: c.y, z: c.z, dx: c.dx, dz: c.dz, half: 7, room: 1.95, speed: t.speed, rail: true });
     }
     const post = (x, z, dx, dz, y) => !!ctx.postAt?.(x, z, 0.3, dx, dz, y) || solid(x, z);
     const light = (...where) => ctx.streetDetails?.lightAt?.(...where) ?? null;
@@ -120,7 +120,7 @@ export default {
       const geo = withHelmet(THREE, bodyGeometry(THREE, level), level > 0), m = new THREE.InstancedMesh(geo, material, MOST);
       const own = (key) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(MOST * 4), 4).setUsage(THREE.DynamicDrawUsage); geo.setAttribute(key, a); return a; };
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      m.frustumCulled = false; m.castShadow = m.receiveShadow = level > 0; m.customDepthMaterial = depth; m.count = 0; m.name = name;
+      m.frustumCulled = false; m.castShadow = m.receiveShadow = m.userData.moves = level > 0; m.customDepthMaterial = depth; m.count = 0; m.name = name;
       return { mesh: m, n: 0, anim: own('aAnim'), look: own('aLook'), col: own('aCol'), body: own('aBody') };
     }
     function* build(segments) {

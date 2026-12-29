@@ -52,6 +52,8 @@ BELTS = [
     shapely.Polygon([(1471.5, -950), (1479, -950), (1478, -965), (1487, -985), (1491, -1000), (1498, -1020), (1505, -1030), (1510, -1042), (1515, -1055), (1523, -1066),
                      (1515, -1069), (1508, -1056), (1502, -1044), (1496, -1032), (1488, -1016), (1481, -1002), (1475, -986), (1472, -968)]),  # the bank before the exhibition hall, from its footbridge to Örgrytevägen
     shapely.Polygon([(1488, -1034), (1496, -1036), (1502, -1050), (1506, -1072), (1486, -1074), (1485, -1055)]),  # the grove at its south end
+    shapely.Polygon([(240, -1120), (250, -1115), (260, -1113), (271, -1114), (280, -1120), (286, -1128), (285, -1137), (279, -1139), (272, -1136), (262, -1139), (256, -1146), (249, -1149),
+                     (243, -1137)]),  # Molinsparken, north of its round lawn
 ]
 # Gibraltargatan: the strip between the large car park and the street, dense in the same photo; only every other tree of it is mapped
 STRIP = shapely.LineString([(785, -1962), (799, -1988), (814, -2021), (831, -2053), (846, -2087), (862, -2120), (872, -2145)]).buffer(3.8, cap_style="flat")
@@ -145,6 +147,10 @@ RIVERSIDE = [(1473.5, -956), (1472.5, -966), (1474, -975), (1475.2, -983.3), (14
 # The moat at Trädgårdsföreningen, in the same way: old trees and willows whose crowns reach 5 to 8 m out over the water
 RIVERSIDE += [(377.2, -248.2), (375.7, -261), (372.9, -273.8), (373.8, -285.5), (375.2, -294.2), (376.1, -302.7), (377.6, -314), (379, -321), (379.5, -327.9), (380.6, -339.1),
               (380.8, -348.9), (379.2, -359.3), (353.8, -377.9), (341.9, -382.1)]
+# Frihamnen, the bank south of the harbour pool (docs/reference/frihamnen-shore.md): willows, birches and bushes grown up by themselves, close together by the
+# end of the path and thinner further south, in the outlines of BUSHES in src/bridges/frihamnen-shore.js (outline, m between two). The city's register has a few of them
+SAPLINGS = [(shapely.Polygon([(-645, 993), (-650, 990), (-657, 984), (-661, 968), (-670, 936), (-665, 934), (-653, 957), (-645, 972), (-642, 984)]), 3.8),
+            (shapely.Polygon([(-665, 930), (-672, 928), (-686, 886), (-699, 846), (-706, 820), (-716, 789), (-724, 752), (-721, 745), (-703, 797), (-695, 828), (-681, 872)]), 5.5)]
 # Linnégatan: limes of its two rows that the map lacks, most of them at the crossings, from the same photo and the city's register of trees; west side, then east
 LIMES += [(-896.3, -930), (-908, -962.2), (-920, -1002), (-926.4, -1022), (-941.6, -1070.4), (-943.6, -1078), (-946.3, -1092), (-917.2, -1239.6), (-909.3, -1280),
           (-905.2, -1300.8), (-903.2, -1310.8), (-892.6, -1362), (-886.4, -1392.4), (-866, -1492.5), (-854.8, -1601.2),
@@ -207,6 +213,20 @@ def seen_from_space(raw, out, mapped):
     # No strips narrower than 12 m. Beside rock the wood comes right up to the walls.
     woods = cover.difference(houses.buffer(HOUSE, 4)).union(wild.difference(houses.buffer(4, 4))).difference(lawns).union(leafy.difference(houses.buffer(4, 4))).difference(taken)
     return [p for p in polys(woods.buffer(-6, 4).buffer(6, 4)) if p.area > 700]
+
+
+def saplings(there):
+    """The young growth in SAPLINGS, 2.5 m from every tree that is there: x, y."""
+    rand, found = np.random.default_rng(2025), []
+    known = shapely.STRtree(shapely.points(there))
+    for outline, room in SAPLINGS:
+        x0, y0, x1, y1 = outline.bounds
+        for x in np.arange(x0, x1, room):
+            for y in np.arange(y0, y1, room):
+                p = shapely.Point(x + room * 0.7 * rand.random(), y + room * 0.7 * rand.random())
+                if outline.contains(p) and not len(known.query(p, predicate="dwithin", distance=2.5)):
+                    found.append((round(p.x, 1), round(p.y, 1)))
+    return found
 
 
 def alders(out):
@@ -279,6 +299,9 @@ def main(raw, out):
     here = shapely.MultiPoint(bank)
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not here.dwithin(shapely.Point(p), 3)]))
     pts += bank; kinds += ["alder"] * len(bank)
+
+    grown = saplings(pts)
+    pts += grown; kinds += ["scrub"] * len(grown)
 
     here = shapely.MultiPoint(HORNBEAMS + MAPLES + POPLARS)
     pts, kinds = map(list, zip(*[(p, k) for p, k in zip(pts, kinds) if not here.dwithin(shapely.Point(p), 3)]))

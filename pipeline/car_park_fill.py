@@ -1,7 +1,8 @@
 """How full the car parks are (T14): counted bay by bay on the city's aerial photo of 2025 (Göteborgs Stad, CC0) -> public/data/car-park-fill.json.
 
        npm run build && node pipeline/car_park_bays.mjs data-raw/car-park-bays.json
-       python3 -I pipeline/car_park_fill.py data-raw/car-park-bays.json data-raw/orto public/data
+       python3 -I pipeline/car_park_fill.py data-raw/car-park-bays.json data-raw/orto public/data [new]
+With "new" the rows that have a share already keep it, also those counted by eye (torpa_bays.py).
 The photo comes in squares of 300 m, which stay in the second folder. Needs numpy and Pillow.
 
 {"rows": [[x, y, x, y, share], ...]}: first and last point of an aisle in roads.json or of a row in bays.json (dm, x east, y north), and the percentage
@@ -10,7 +11,7 @@ edges and a shadow. The painted lines, a pixel or two wide, are filtered out fir
 between 11 and 24: three in four are right, and as many are taken for a car wrongly as are missed. Beyond that few are wrong. Bays in deep shade are not counted.
 The city has blurred some sites on the photo, such as the one at 3268, -3584; the count says little there.
 """
-import json, math, pathlib, sys, urllib.request
+import bisect, json, math, pathlib, sys, urllib.request
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from functools import lru_cache, partial
 
@@ -101,19 +102,23 @@ def count(photos, bays):
     return len(found), sum(s > TAKEN for s in found)
 
 
-def main(bays_file, photos, data):
-    rows = json.loads(pathlib.Path(bays_file).read_text(encoding="utf-8"))["rows"]
-    rows = sorted((r for r in rows if r["bays"]), key=lambda r: tile_of(r["bays"][0]))  # row after row on the same photo
+def main(bays_file, photos, data, only=""):
+    rows, file = json.loads(pathlib.Path(bays_file).read_text(encoding="utf-8"))["rows"], pathlib.Path(data) / "car-park-fill.json"
+    kept = json.loads(file.read_text(encoding="utf-8"))["rows"] if only == "new" else []
+    known = {tuple(r[:4]) for r in kept}
+    rows = sorted((r for r in rows if r["bays"] and tuple(r["key"]) not in known), key=lambda r: tile_of(r["bays"][0]))  # row after row on the same photo
     photos = pathlib.Path(photos)
     photos.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(3) as pool:
         list(pool.map(lambda t: fetch(t, photos), {tile_of(b) for r in rows for b in r["bays"]}))
     with ProcessPoolExecutor(3) as pool:
         seen, taken = zip(*pool.map(partial(count, photos), [r["bays"] for r in rows], chunksize=40))
-    out = sorted([*row["key"], round(100 * t / n)] for row, n, t in zip(rows, seen, taken) if n >= LEAST)
+    out, counted = kept[:], sorted([*row["key"], round(100 * t / n)] for row, n, t in zip(rows, seen, taken) if n >= LEAST)
+    for r in counted:
+        bisect.insort(out, r)  # the lines of others stay where they are
     lines = ",\n".join(json.dumps(r, separators=(",", ":")) for r in out)
-    (pathlib.Path(data) / "car-park-fill.json").write_text('{"rows":[\n' + lines + "\n]}\n", encoding="utf-8")
-    print(f"{len(out)} of {len(rows)} rows, {sum(taken)} of {sum(seen)} bays taken")
+    file.write_text('{"rows":[\n' + lines + "\n]}\n", encoding="utf-8")
+    print(f"{len(counted)} of {len(rows)} rows, {sum(taken)} of {sum(seen)} bays taken")
 
 
 if __name__ == "__main__":

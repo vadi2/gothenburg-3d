@@ -37,6 +37,7 @@ const COLOURS = [
   [-3970, 3137, '#a8605c'], [-3485, 3108, '#646b6d'], [-3670, 3185, '#788085'], [-3758, 3250, '#807e78'], [-3866, 3328, '#917c65'], [-3291, 3320, '#d3ab9e'],
   [-3961, 3352, '#d6aa89'], [-3525, 3347, '#c79e90'], [-3884, 3423, '#d0a894'], [-3264, 3431, '#b38f7b'], [-4079, 3532, '#b99481'], [-4052, 3517, '#b7917e'],
   [-3849, 3406, '#3f4e5a'], [-3705, 3267, '#4a5258'], [-3764, 3094, '#4b5358'],
+  [-3880, 3608, '#8b98a3'], [-3869, 3608, '#c4c8ca'], // sheet: blue-grey, and white on the wing
   [-4048, 3535, '#b58f7d'], [-4044, 3553, '#b59385'], [-3513, 3604, '#e0bea6'], [-3630, 3239, '#be9f8c'], [-3964, 3504, '#c09889'], [-4084, 3512, '#b79381'],
 // <table
 ];
@@ -59,7 +60,6 @@ export function settle(buildings) {
     const [x, z] = boxMiddle(b.r[0]);
     if ((z > 3650 && !b.look?.startsWith('grimmeredBrickHome')) || !inside(RING, x, z)) continue; // the last home of a row lies just past it
     const text = panels.get(`${Math.round(x)},${Math.round(z)}`), floor = houseAt(FLOORS, b.r[0]), tall = houseAt(GABLES, b.r[0]), colour = houseAt(COLOURS, b.r[0]);
-    b.dips = 1; // the villas stand on slopes
     if (floor) b.floor = floor[2];
     if (tall) {
       b.raised = tall[3].map(([gx, gz, way, w, deep]) => ({ x: gx, y: -gz, dx: Math.sin((way * Math.PI) / 180), dy: Math.cos((way * Math.PI) / 180), w, deep, up: tall[2] }));

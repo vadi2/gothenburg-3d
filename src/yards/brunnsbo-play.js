@@ -3,6 +3,10 @@
 import { SQUARE_GROUND } from './brunnsbo-square.js';
 import { disc, TOWER_GROUND } from './brunnsbo-towers.js';
 import { placesOf, thingsIn } from './skar-play.js';
+import { GROUND as CRANE_YARD_GROUND } from './brunnsbo-crane-yard.js';
+import { GROUND as CONTAINER_YARD_GROUND } from './brunnsbo-container-yard.js';
+import { GROUND as QUAY_GROUND } from './brunnsbo-quays.js';
+import { GROUND as STEEL_YARD_GROUND } from './brunnsbo-steel-yard.js';
 
 const LINE = 0.05, SQUARE = 0.54; // m: half as wide as a painted line, and a square of the chess board
 function line(x0, z0, x1, z1) {
@@ -17,6 +21,11 @@ function chess(x, z, turn) {
 
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. What comes later lies on top. */
 export const BRUNNSBO_GROUND = [
+  ...CRANE_YARD_GROUND,
+  ...STEEL_YARD_GROUND,
+  ...CONTAINER_YARD_GROUND,
+  ...QUAY_GROUND,
+  ['concrete', [[800.8, -2578.2], [810, -2575.4], [808.6, -2570.6], [799.4, -2573.4]]], // before the doors to the court at 805,-2570
   ['asphalt', [[430.3, -2369.9], [388.1, -2320.5], [391, -2318], [412.5, -2342.4], [434.6, -2366.2]]], // before the garages by Romangatan, to the kerb
   ['asphalt', [[385, -2316.7], [341, -2264.3], [343.5, -2262.1], [387.5, -2314.4]]],
   ['mud', disc(50.2, -2507.4, 11.8)], // Brunnsboskolan: the round pit, bushes round it
@@ -111,7 +120,7 @@ const PLACES = [
 
 /** What stands on the playgrounds the map has. */
 const GIVEN = [
-  [['tower', 257, -2602, 0.8, 0.5, 1], ['swings', 259.9, -2604.9, 0.8, 0.4, 2], ['rocker', 253, -2592.2, 0.3, 0.6, 0], ['rocker', 264.3, -2594, 1.1, 0.3, 1], ['rocker', 252, -2585, 0.6, 0.4, 2], ['rocker', 259.3, -2582.1, 0.5, 0.5, 3], ['nest', 268.8, -2581.8, 1.5, 0.4, 3]], // the nursery
+  [['tower', 257, -2602, 0.8, 0.5, 1], ['swings', 261.3, -2603.1, 0.8, 0.4, 2], ['rocker', 253, -2592.2, 0.3, 0.6, 0], ['rocker', 264.3, -2594, 1.1, 0.3, 1], ['rocker', 252, -2585, 0.6, 0.4, 2], ['rocker', 259.3, -2582.1, 0.5, 0.5, 3], ['nest', 268.8, -2581.8, 1.5, 0.4, 3]], // the nursery; its swings 2 m further in than the photo has them, clear of the game's fence
   [['nest', 252.6, -2450.4, 0.3, 0.4, 0], ['rocker', 249.1, -2452.4, 0.2, 0.3, 1], ['rocker', 254.6, -2446.4, 1, 0.7, 0]],
   [['tower', 347, -2476.4, 0.2, 0.5, 1], ['swings', 344, -2486.6, 1.6, 0.4, 1]],
   [['tower', 288.2, -2528.2, 0.6, 0.4, 0], ['rocker', 295, -2532.8, 0.7, 0.2, 1], ['logs', 291.8, -2527, 0.2, 0.6, 3]],

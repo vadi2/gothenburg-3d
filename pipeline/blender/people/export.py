@@ -108,6 +108,8 @@ def add(o, spot, faces=None, window=None):
         near = np.zeros_like(S); count = np.zeros(len(P)); E = np.array([e.vertices[:] for e in me.edges])
         for a, b in (E.T, E.T[::-1]): np.add.at(near, a, S[b]); np.add.at(count, a, 1)
         near /= np.maximum(count, 1)[:, None]; odd = np.abs(S - near).sum(1) > .6; S[odd] = near[odd]; print(spot, 'odd weights', odd.sum())
+    if spot == 'top' and 'swing' in more: # a loose hem goes along with both legs: bound to the thigh under it alone, it tears up in the middle at every step. Sitting stays as it was, both thighs rise then
+        l, r = (names.index('mixamorig:' + k + 'UpLeg') for k in ('Left', 'Right')); both = S[:, l] + S[:, r]; own = (S[:, l] - S[:, r]) * more['swing']; S[:, l] = (both + own) / 2; S[:, r] = (both - own) / 2
     posed[spot] = P
     if rig.data.pose_position == 'POSE':
         M = np.array([np.array(rig.matrix_world @ rig.pose.bones[n].matrix @ rig.data.bones[n].matrix_local.inverted() @ rig.matrix_world.inverted()) for n in names])
@@ -141,6 +143,10 @@ def cloth(o, spot):
     if off.mean() > .05: off = np.asarray(Image.fromarray(np.uint8(off * 255)).filter(ImageFilter.MaxFilter(5))) > 0; a[off] = 0; a[~off, 3] = 255; p = spread(Image.fromarray(np.uint8(a)), True)
     p = dye(p.convert('RGB'), spot)
     if spot == 'top' and 'knobs' in more: a = np.asarray(p).copy(); a[a.max(2) < 14] = rgb(more['knobs']); p = Image.fromarray(a) # black squares of buttons
+    if spot == 'top' and 'dots' in more: # white buttons, and their thread as black and white noise, glitter like metal
+        a = np.asarray(p).copy(); a[a.min(2) > 225] = rgb(more['dots']); p = Image.fromarray(a); w, h = p.size; f = np.float32
+        q = np.asarray(p.resize((w // 8, h // 8), Image.BOX).resize((w, h), Image.BICUBIC)).astype(f); rough = np.asarray(Image.fromarray(np.uint8(np.clip(np.abs(a.astype(f) - q).max(2), 0, 255))).resize((w // 16, h // 16), Image.BOX).resize((w, h), Image.BICUBIC)) > 25
+        a[rough] = np.median(a[~rough], 0) * .85; p = Image.fromarray(a); print('thread', round(float(rough.mean()), 4))
     return p, n
 def curls(img):
     """Tight curls: small bright rings on dark, whatever the picture was."""
@@ -152,6 +158,64 @@ def pale(img, share):
 def paste(img, spot, window=(0, 0, 1, 1), on=None, box=Image.LANCZOS):
     x, y, w, h = SPOT[spot]; a, b = img.size; u0, v0, u1, v1 = window
     (on or colour).paste(img.crop((int(u0 * a), int((1 - v1) * b), int(u1 * a), int((1 - v0) * b))).resize((w, h), box), (x, y))
+
+def texels(spot, T, V):
+    """For every triangle: its corners, which part of the picture of this spot it covers, where in there, and how much the second and third corner count at each point."""
+    x, y, w, h = SPOT[spot]
+    for t, v in zip(T, V):
+        a, b, c = v * (W, H) - (x, y); x0, y0 = np.maximum(np.floor(np.min((a, b, c), 0)) - 2, 0).astype(int); x1, y1 = np.minimum(np.ceil(np.max((a, b, c), 0)) + 3, (w, h)).astype(int); area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        if abs(area) < 1e-6 or x1 <= x0 or y1 <= y0: continue
+        X, Y = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5); m = ((X - a[0]) * (c[1] - a[1]) - (Y - a[1]) * (c[0] - a[0])) / area; n = ((b[0] - a[0]) * (Y - a[1]) - (b[1] - a[1]) * (X - a[0])) / area
+        on = (m > -.1) & (n > -.1) & (m + n < 1.1); yield t, (slice(y0, y1), slice(x0, x1)), on, m, n
+
+def folds(deep, spot='top'):
+    """Plain cloth is smooth as a balloon where it fell without folds. They go into the normal map and a little into the colour, where cloth has them: on a top
+    slanting down from the armpits, across at the waist, round the elbow and above the cuff; on trousers from the crotch outwards, round the knee and above the shoe. deep: 1 is about 4 mm."""
+    x, y, w, h = SPOT[spot]; _, _, S, T, V, _ = parts[-1]; P = posed[spot]; at = np.zeros((h, w, 3), np.float32); arm = np.zeros((h, w), np.float32); used = np.zeros((h, w), bool)
+    sleeve = S[:, [i for i, n in enumerate(names) if 'Arm' in n or 'Hand' in n]].sum(1)
+    for t, part, on, m, n in texels(spot, T, V):
+        k = np.stack([1 - m - n, m, n], -1)[on]; at[part][on] = k @ P[t]; arm[part][on] = k @ sleeve[t]; used[part][on] = True
+    rng = np.random.default_rng(len(P)); grid = rng.random((32, 32, 32), np.float32)
+    def noise(q):
+        i = np.floor(q).astype(int); f = q - i; f = f * f * (3 - 2 * f); out = 0
+        for a in range(8): d = np.array([a & 1, a >> 1 & 1, a >> 2]); out = out + np.prod(np.where(d, f, 1 - f), -1) * grid[tuple(np.moveaxis((i + d) % 32, -1, 0))]
+        return out
+    fold = lambda q: np.clip((noise(q) - .42) / .45, 0, 1.2) ** 1.4 # long folds that begin and end, flatter cloth between them; lines of equal noise would close into rings
+    bump = lambda v, mid, wide: np.exp(-((v - mid) / wide) ** 2)
+    bone = lambda n: np.array(rig.pose.bones['mixamorig:' + n].head); X, Y, Z = np.moveaxis(at, -1, 0); warp = noise(at / .11) * .03
+    if spot == 'top':
+        low = P[sleeve < .2][:, 2].min(); pit, waist = bone('LeftArm')[2] - .1, max(low + .07, bone('Spine')[2] + .02)
+        slant = np.clip((Z - waist) / (pit - waist), 0, 1); across = Z - .8 * slant * np.sqrt(X * X + .003) # the lines run along equal `across`
+        trunk = fold(np.stack([X / .16, Y / .16, (across + warp) / .03], -1)) * .7 + fold(np.stack([X / .1, Y / .1, (across - warp) / .018 + 9], -1)) * .4
+        strong = .3 + .9 * bump(Z, waist, .075) + .9 * bump(Z, pit - .03, .09) * np.clip((np.abs(X) - .05) / .08, 0, 1)
+        tall = trunk * np.clip(strong, 0, 1.2) * np.clip((Z - low) / .03, 0, 1) # the hem itself hangs straight
+        for side, sign in (('Left', 1), ('Right', -1)):
+            a, b, c = (bone(side + n) for n in ('Arm', 'ForeArm', 'Hand')); up, down = np.linalg.norm(b - a), np.linalg.norm(c - b); along = np.where(np.linalg.norm(at - a, axis=-1) < np.linalg.norm(at - c, axis=-1), (at - a) @ (b - a) / up, up + (at - b) @ (c - b) / down)
+            ring = fold(np.stack([X / .08, Y / .08, (along + warp + .25 * sign * (X - a[0])) / .026], -1)); on = np.clip((X * sign - .05) / .03, 0, 1) * np.clip((arm - .3) / .5, 0, 1)
+            tall = tall * (1 - on) + on * ring * np.clip(.4 + bump(along, up, .07) + .8 * bump(along, up + down - .07, .06) + .5 * bump(along, .1, .05), 0, 1.3)
+    else:
+        hip, knee, shoe = (bone('Left' + n)[2] for n in ('UpLeg', 'Leg', 'Foot')); fork = hip - .07; out = np.abs(X); top = np.clip((Z - fork + .12) / .14, 0, 1)
+        across = Z - top * .7 * out + (1 - top) * .35 * (out - abs(bone('LeftLeg')[0])) * np.sin(Z * 23) # up and outwards from the crotch, then this way and that round the leg
+        ring = fold(np.stack([X / .13, Y / .13, (across + warp) / .034], -1)) * .8 + fold(np.stack([X / .08, Y / .08, (across - warp) / .02 + 9], -1)) * .4
+        tall = ring * np.clip(.22 + .9 * bump(Z, fork, .06) + .9 * bump(Z, knee, .08) + bump(Z, shoe + .07, .06), 0, 1.3) * np.clip((P[:, 2].max() - .04 - Z) / .04, 0, 1)
+    tall *= .009 * deep; n = np.asarray(normal.crop((x, y, x + w, y + h))).astype(np.float32) / 127.5 - 1; tilt = []
+    for axis in (1, 0): # metres of height per metre of cloth; not across the gap between two pieces
+        step = np.linalg.norm(np.roll(at, -1, axis) - np.roll(at, 1, axis), axis=-1); fine = used & np.roll(used, 1, axis) & np.roll(used, -1, axis) & (step > 1e-5) & (step < .01)
+        tilt.append(np.where(fine, (np.roll(tall, -1, axis) - np.roll(tall, 1, axis)) / np.maximum(step, 1e-5), 0).clip(-.9, .9))
+    n[..., 0] -= tilt[0]; n[..., 1] += tilt[1]; n /= np.linalg.norm(n, axis=-1, keepdims=True); normal.paste(Image.fromarray(np.uint8(np.clip(n * .5 + .5, 0, 1) * 255)), (x, y))
+    q = np.asarray(colour.crop((x, y, x + w, y + h))).astype(np.float32).copy(); q[..., :3] *= (1 + np.where(used, np.clip(tall / .009, 0, .6) * .25, 0) + rng.normal(0, .018, (h, w)))[..., None]; colour.paste(Image.fromarray(np.uint8(np.clip(q, 0, 255))), (x, y))
+
+def leather(nn):
+    """Leather shoes whose picture is one plain colour: a sole along the lower edge, a dark line over it where it is sewn on, and seams from the normal map."""
+    x, y, w, h = SPOT['shoes']; q = np.asarray(colour.crop((x, y, x + w, y + h)).convert('RGB')).astype(np.float32).copy(); _, _, _, T, V, _ = parts[-1]; P = posed['shoes']
+    ground = KDTree(len(P))
+    for i, p in enumerate(P): ground.insert((p[0], p[1], 0), i)
+    ground.balance(); up = np.array([p[2] - min(P[i][2] for _, i, _ in ground.find_range((p[0], p[1], 0), .03)) for p in P]); high = np.full((h, w), 1., np.float32)
+    for t, where, on, m, n in texels('shoes', T, V): # how high over the ground every point of the picture is
+        part = high[where]; part[on] = np.minimum(part, up[t[0]] * (1 - m - n) + up[t[1]] * m + up[t[2]] * n)[on]
+    if nn: q *= 1 - np.clip((np.abs(np.asarray(picture(nn, 'RGB').resize((w, h))).astype(np.float32)[..., :2] - 128).max(2) - 24) / 90, 0, .5)[..., None]
+    line = np.clip(1 - np.abs(high - .017) / .002, 0, 1)[..., None]; low = np.clip((.017 - high) / .001, 0, 1)[..., None]
+    q = (q * (1 - low) + np.array(rgb(more['sole']), np.float32) * low) * (1 - .65 * line); colour.paste(Image.fromarray(np.uint8(np.clip(q, 0, 255))).convert('RGBA'), (x, y))
 
 def under(whole, S, T, U):
     """Which triangles of the trousers stay: not those covered by what hangs over them, which would shine through where it lies close."""
@@ -168,6 +232,8 @@ for o in drapes:
     spot = 'legs' if trousers(o) else 'top'
     add(o, spot, under if spot == 'legs' and not tucked else None); c, n = cloth(o, spot); paste(c.convert('RGBA'), spot)
     if n: paste(mend(picture(n, 'RGB'), spot), spot, on=normal)
+    if spot == 'top' and 'folds' in more: folds(more['folds'])
+    if spot == 'legs' and 'creases' in more: folds(more['creases'], spot)
 body = O['Human']
 def vest():
     """A T-shirt under an open collar, or the skin there: the chest of the body itself, a little larger, cut off straight round the neck."""
@@ -200,8 +266,10 @@ if 'skin' in more: # its own spots and blushes, around another colour
 if 'calm' in more: # spots and freckles weaker
     a = np.asarray(skin).astype(np.float32); b = np.asarray(skin.filter(ImageFilter.GaussianBlur(skin.width / 120))).astype(np.float32); skin = Image.fromarray(np.uint8(np.clip(b + (a - b) * more['calm'], 0, 255)))
 if bare or 'vest' in more: vest()
+LIMB = [i for i, n in enumerate(names) if 'Arm' in n or 'Hand' in n]
 for spot, w in SKIN.items():
-    add(body, spot, lambda P, S, T, U: ((U.min(1) >= w[:2]) & (U.max(1) <= w[2:])).all(1), w); paste(skin.convert('RGBA'), spot, w); paste(rough, spot, w, normal)
+    # The window of the face reaches over parts of the left hand and arm: the bones tell them apart, or those are there twice, flicker, and get half the light in the shade.
+    add(body, spot, lambda P, S, T, U: ((U.min(1) >= w[:2]) & (U.max(1) <= w[2:])).all(1) & ((S[T][..., LIMB].sum(2).mean(1) > .5) == ('hand' in spot or 'arm' in spot)), w); paste(skin.convert('RGBA'), spot, w); paste(rough, spot, w, normal)
 for o in O:
     if o.type != 'MESH' or not o.name.startswith('Human.') or 'teeth' in o.name or 'tongue' in o.name or any(o.name == 'Human.' + d.name[:-6] for d in drapes): continue
     n = o.name.lower(); spot = 'eyes' if 'high-poly' in n else 'lashes' if 'lash' in n else 'brows' if 'brow' in n else 'shoes' if any(k in n for k in ('boot', 'shoe', 'sneaker')) else 'hair'
@@ -223,6 +291,7 @@ for o in O:
     paste(p, spot)
     if nn and spot in ('shoes', 'hair'): paste(picture(nn, 'RGB'), spot, on=normal)
     elif spot == 'hair': paste(bumps(p.convert('RGB'), .03), spot, on=normal)
+    if spot == 'shoes' and 'sole' in more: leather(nn)
 
 def wipe():
     """What no triangle shows (a signature, a web address) goes, in each part of the picture."""
@@ -236,9 +305,23 @@ def wipe():
         if on.any(): q[~on] = (*np.median(q[on][:, :3], 0), 3 if spot in ('hair', 'lashes', 'brows') else 255)
     colour = Image.fromarray(a)
 
+def fade(far):
+    """Short hair thins out over the skin along its edge, or it sits on the head like a cap: stubble in the colour of the hair, down to `far` metres from it."""
+    global colour
+    x, y, w, h = SPOT['hair']; q = np.asarray(colour)[y:y + h, x:x + w]; tint = np.median(q[q[..., 3] > 200][:, :3], 0); K = next(p[3] for p in parts if p[0] == 'hair'); hair = BVHTree.FromPolygons(posed['hair'].tolist(), K.tolist())
+    rng = np.random.default_rng(6); a = np.asarray(colour).astype(np.float32).copy(); brow = posed['brows'][:, 2].max() + .012; middle = np.median(posed['brows'][:, 0]); front = posed['brows'][:, 1].max() + .02 # the face looks towards -y
+    for spot in ('face', 'neck'):
+        x, y, w, h = SPOT[spot]; _, _, _, T, V, _ = next(p for p in parts if p[0] == spot); P = posed[spot]; near = np.array([hair.find_nearest(Vector(p))[3] for p in P]).clip(0, 2 * far); part = a[y:y + h, x:x + w]; much = np.zeros((h, w), np.float32)
+        near[(P[:, 2] < brow) & (np.abs(P[:, 0] - middle) < .05) & (P[:, 1] < front)] = 2 * far # not on brows and lids
+        for t, where, on, m, n in texels(spot, T, V):
+            if near[t].min() < far: d = np.maximum(near[t[0]] * (1 - m - n) + near[t[1]] * m + near[t[2]] * n, near[t].min()); part_ = much[where]; part_[on] = np.clip(1 - d / far, 0, 1)[on]
+        grain = np.asarray(Image.fromarray(np.uint8(rng.random((h // 2, w // 6)) * 255)).resize((w, h), Image.BICUBIC)).astype(np.float32) / 255 # short hairs; up on the face is left in its picture
+        k = np.clip(much * 1.5 - grain * .75, 0, 1)[..., None] * .85; part[..., :3] = part[..., :3] * (1 - k) + tint * k
+    colour = Image.fromarray(np.uint8(np.clip(a, 0, 255)), 'RGBA')
+
 # ---------- Hair ends in locks, not along a line cut with scissors: narrow pointed strips along every edge of the hair, and a few loose ones over it.
 def strands(combed, count=1500, loose=110, seed=4):
-    """combed: long hair whose picture runs from root (top) to end; its strands follow it. Short hair just goes on over its edge."""
+    """combed: long hair whose picture runs from root (top) to end; its strands follow it, and are this many times as long as usual (.3: cut sharp). Short hair just goes on over its edge."""
     rng = np.random.default_rng(seed); _, P, S, T, V, _ = next(p for p in parts if p[0] == 'hair')
     alpha = np.asarray(colour)[..., 3]
     A, B, C = (P[T[:, i]] for i in range(3)); N = np.cross(B - A, C - A); size = np.linalg.norm(N, axis=1); N /= np.maximum(size, 1e-12)[:, None]
@@ -266,12 +349,12 @@ def strands(combed, count=1500, loose=110, seed=4):
         way = away / far; j = k.find(at[i] - way * .008)[1]; low = max(0, -way[2]) # ends that hang down are the longest
         if combed:
             if way @ run[i] < -.35: continue
-            way = run[i] + way * rng.uniform(.05, .35); way /= np.linalg.norm(way); strip(i, way, i, rng.uniform(.02, .05), rng.uniform(.0008, .002), rng.uniform(-.001, .002), 0)
+            way = run[i] + way * rng.uniform(.05, .35); way /= np.linalg.norm(way); strip(i, way, i, rng.uniform(.02, .05) * combed, rng.uniform(.0008, .002), rng.uniform(-.001, .002), 0)
         else: strip(i, way, j, rng.uniform(.006, .012) + .012 * low * rng.random(), rng.uniform(.0012, .0036), rng.uniform(0, .0012), .12)
         made += 1
         if made == (count // 3 if combed else count): break
     for i in pick[::-1][:loose]:
-        down = np.array([0, 0, -1.]) + (at[i] - middle) * (2, 2, 0); down -= n[i] * (down @ n[i]); down /= np.linalg.norm(down) + 1e-9; strip(i, run[i] if combed else down, i, rng.uniform(.02, .04), rng.uniform(.001, .002), rng.uniform(.001, .003), 0)
+        down = np.array([0, 0, -1.]) + (at[i] - middle) * (2, 2, 0); down -= n[i] * (down @ n[i]); down /= np.linalg.norm(down) + 1e-9; strip(i, run[i] if combed else down, i, rng.uniform(.02, .04) * (combed or 1), rng.uniform(.001, .002), rng.uniform(.001, .003), 0)
     Q, X, G, U = np.concatenate(out[0]), np.concatenate(out[1]), np.concatenate(out[2]), np.concatenate(out[3]); parts.append(('strands', Q, X, G, U, np.zeros((len(Q), 8), np.float32))); print('strands', made, 'along edges')
 
 # ---------- The shade between body, hair and clothes, while standing, goes into the picture: under the chin, the hair and the lids, in folds.
@@ -305,8 +388,9 @@ if 'curls' not in more: # the scalp takes the colour of the hair over it: no dar
                 if posed[spot][t, 2].min() > brow: d.polygon([(x * W, y * H) for x, y in v], fill=255)
     on = np.asarray(on.filter(ImageFilter.GaussianBlur(6))).astype(np.float32)[..., None] / 255 * np.clip((.5 - a) / .3, 0, 1); c[..., :3] = c[..., :3] * (1 - on) + tint * on
 colour = Image.fromarray(np.uint8(np.clip(c, 0, 255)), 'RGBA')
+if 'fade' in more: fade(more['fade'])
 wipe()
-if 'curls' not in more: strands('combed' in more)
+if 'curls' not in more: strands(more.get('combed', 0))
 colour.save(out + '/colour.png'); normal.save(out + '/normal.png')
 info = dict(name=CAST[who]['name'], sex=CAST[who]['sex'], bare=bare, joints=joints, bones=[n.replace('mixamorig:', '') for n in names], parts=[]); data = b''
 for spot, P, S, T, V, F in parts:

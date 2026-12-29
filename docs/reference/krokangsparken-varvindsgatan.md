@@ -29,7 +29,7 @@ Compared on e3cde5295 at 13:00, in Standard only. The houses were repaired after
 - **The old slipway at about -3316,1010**: a slope of rubble with bands of worn concrete running down into the water, then a long pier of old concrete that reaches well beyond the shore, then a pocket of grass behind loose boulders, then a stepped wooden or concrete jetty (a).
 - The slabs just east of the dock have grey and dark brown walls to the south, dark roofs, one pale top each.
 *Game*: the tower is white all over. Where the slipway is, **a flat square lawn with a straight quay wall**, no pier. Of the slabs just east of the dock the northern ones are pale grey, the southern ones dark or yellow. The small point houses in the yards (-3326,779 to -3313,904, a) are white under dark roofs, real brown under red-brown ones (sedum).
-**Now**: the red field is there. It is two stacks of balconies with red fronts, beside two grey ones. The point houses are brown. The slipway is still open (T08).
+**Now**: the red field is there. It is two stacks of balconies with red fronts, beside two grey ones. The point houses are brown. The slipway is built: [eriksberg-slipway.md](eriksberg-slipway.md).
 
 ## Södra Vårvindsgatan (-3800,30 to -3785,45)
 *Real*: small blocks of two floors in **white, level panels**, a low grey-black gabled roof with three chimneys and a weather vane, one small attic window in the gable, on the ground floor shops with brown window frames. The next house is white too, the nearest one clad in **beige upright sheet** with dark frames.

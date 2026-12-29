@@ -7,22 +7,30 @@ import { createBike } from './bike/bike.js';
 import { createLanding } from './bike/landing.js';
 import { keys, isGameKey } from './core/keys.js';
 import { firstDraws } from './core/first-draws.js';
+import { look } from './core/look.js';
 import { optimiseScene, prepareScene } from './core/perf.js';
 import { createPost } from './core/post.js';
 import { onePass, warmPrograms } from './core/warm-programs.js';
-import { readQuality, resume } from './core/quality.js';
+import { tellIfSoftware } from './core/graphics-card.js';
+import { isLight, readQuality, remember, resume } from './core/quality.js';
 import { createHud } from './ui/hud.js';
 import { createStutters } from './core/stutter.js';
 import { createLoadingScreen } from './ui/loading-screen.js';
+import { fetchAhead } from './core/ahead.js';
+import { fetchBaked } from './core/baked.js';
 
 const cover = createLoadingScreen();
 
 const canvas = document.getElementById('c');
 // Cinematic smooths edges in its own texture (post.js); the canvas would only waste memory on it.
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: readQuality() !== 'cinematic', powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// ?renderer=webgpu: a renderer of our own, with traced light (src/webgpu/); three.js if this browser cannot do it.
+const ours = new URLSearchParams(location.search).get('renderer') === 'webgpu' ? await (await import('./webgpu/stand-in.js').catch(notThere)).createStandIn(THREE, canvas, () => ctx) : null;
+/** Its file did not come: often a page from just before a new version of the game was published. Loading again gets the new one. */
+function notThere(err) { console.error('[webgpu]', err); cover.fail('network'); return new Promise(() => {}); }
+const renderer = ours ?? new THREE.WebGLRenderer({ canvas, antialias: readQuality() !== 'cinematic' && !isLight(), powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, isLight() ? 1 : 2));
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = !look('noshade');
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
@@ -35,7 +43,7 @@ addEventListener('resize', () => {
 
 const ctx = createContext({ renderer, scene, camera, onProgress: (words) => cover.show(words) }), { loading } = ctx;
 const params = new URLSearchParams(location.search);
-window.__game = { ctx, errors: [], ready: false };
+window.__game = { ctx, errors: [], ready: false, stop };
 
 const modules = import.meta.glob('./features/*.js', { eager: true });
 const features = Object.entries(modules)
@@ -46,7 +54,7 @@ const features = Object.entries(modules)
 
 const player = ctx._as('bike', () => createBike(ctx));
 const updateHud = createHud(ctx);
-const draw = createPost(ctx), first = firstDraws(ctx), stutters = createStutters(ctx);
+const draw = ours ? () => ours.render(scene, camera) : createPost(ctx), first = firstDraws(ctx), stutters = createStutters(ctx);
 window.__game.stutters = stutters.report;
 function drawFrame() {
   try { draw(); } finally { ctx._drawn?.(); } // perf.js: all is as before, also if drawing failed
@@ -86,28 +94,37 @@ let landing = null;
 /** On the bike at once, for `?ride` and the tests. */
 function landNow(x, z) { player.spawnOnRoad(x, z); ctx.mode = 'ride'; }
 
-/** Down from the air, or (still) away to another place on the map without a flight: first builds what stands around there, while the picture stays as it is. */
-function land(x, z, still = false) {
-  landing ??= goTo(x, z, still).catch((err) => { console.error('[landing]', err); landNow(x, z); }).finally(() => { landing = null; });
+/** Down from the air, or (still) away to another place on the map without a flight. along: a street that ctx.nearestRoad() doesn't know runs right here, this way. First builds what stands around there, while the picture stays as it is. */
+function land(x, z, still = false, along = null) {
+  landing ??= goTo(x, z, still, along).catch((err) => { console.error('[landing]', err); landNow(x, z); }).finally(() => { landing = null; });
 }
-async function goTo(x, z, still) {
+async function goTo(x, z, still, along) {
   const swoop = !still && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   // From the air: ride off the way you were looking, so that the view need not swing round.
-  player.spawnOnRoad(x, z, swoop ? Math.atan2(x - camera.position.x, z - camera.position.z) : null, swoop);
+  const view = swoop ? Math.atan2(x - camera.position.x, z - camera.position.z) : null, back = view !== null && along !== null && Math.cos(along - view) < 0;
+  player.spawnOnRoad(x, z, along === null ? view : along + (back ? Math.PI : 0), swoop, along !== null);
   const from = camera.position.clone(), facing = camera.quaternion.clone();
   const at = player.position.clone(), { heading } = player;
-  cover.wait(true);
-  loading.active = true;
-  try { await visit({ calm: 8, most: PREPARE_MS, quietly: true }); } finally {
-    loading.active = false;
-    cover.wait(false);
-    clock.getDelta();
-  }
+  await prepare();
   player.spawn(at.x, at.z, heading, at.y);
   if (!swoop) return;
   camera.position.copy(from); camera.quaternion.copy(facing);
   ctx.mode = 'landing';
   fly.landing = createLanding(ctx);
+}
+/** Builds what stands around the player before that is seen, while the picture stays as it is. words: over it, if it takes long. */
+async function prepare(words) {
+  cover.wait(true, words);
+  loading.active = true;
+  try { await visit({ calm: 8, most: PREPARE_MS, quietly: true }); await renderer.settled?.(2000); } finally {
+    loading.active = false;
+    cover.wait(false);
+    clock.getDelta();
+  }
+}
+/** Somewhere else at once, by something that travels on meanwhile (ferry-ride.js): `go` puts the player there, before and after all there is built. */
+function arrive(go) {
+  return (landing ??= (async () => { go(); await prepare(''); go(); chase(); })().catch((err) => console.error('[arriving]', err)).finally(() => { landing = null; }));
 }
 /** Builds what belongs around the bike, unseen. */
 async function visit(options) {
@@ -125,6 +142,7 @@ function chase() {
 function update(dt) { ctx._update(dt); }
 
 ctx.land = land; // the map sends you places
+ctx.arrive = arrive;
 
 function placeFly() {
   camera.position.set(
@@ -150,6 +168,14 @@ function updateFly(dt) {
   } else if (ctx.mode === 'landing' && fly.landing(dt)) ctx.mode = 'ride';
 }
 
+/** The game cannot go on (index.html, which says so or loads it again): nothing moves or sounds any more, and another try begins where this one ended. */
+function stop() {
+  loading.stopped = true;
+  renderer.setAnimationLoop(null);
+  remember(ctx, window.__game.ready);
+  ctx.audio?.context?.close().catch(() => {});
+}
+
 // ---------- Boot
 const compiled = new WeakSet(), warm = warmPrograms(ctx);
 /** Compile shaders for meshes added since the last call, with the lights of the whole scene. */
@@ -167,10 +193,14 @@ const BUILT = 0.3, FINISHED = 0.94, REST = 2.6;
 const BASICS = ['meta', 'buildings', 'roads']; // without these there is no city
 
 async function boot() {
+  await window.__held; // the last visit ended badly, and the visitor is being asked how to go on (index.html)
+  await tellIfSoftware(renderer);
   ctx.mark('bootStart');
   let lost = null;
   for (const name of BASICS) ctx.load(name).catch((err) => { lost ??= err; });
-  const report = (name, err) => { console.error(`[feature ${name}]`, err); window.__game.errors.push(`${name}: ${err.message}`); };
+  fetchBaked(ctx.quality);
+  if (!params.has('only')) fetchAhead(ctx.quality);
+  const report = (name, err) => { console.error(`[feature ${name}]`, err); window.__game.errors.push(`${name}: ${err.message}`); if (window.__noMemory(err)) cover.fail(err); };
   let i = 0, built = 0;
   for (const f of features) {
     cover.show(f.name, BUILT * (i++ / features.length));
@@ -191,7 +221,7 @@ async function boot() {
     built += performance.now() - t;
   }
   ctx._building('');
-  if (lost) { console.error('[loading]', lost); cover.fail(); return; }
+  if (lost) { console.error('[loading]', lost); cover.fail(window.__noMemory(lost) ? lost : 'network'); return; }
   const tb = performance.now();
   const early = ctx._background.splice(0);
   ctx._report = report;
@@ -202,7 +232,7 @@ async function boot() {
   ctx.timings.perf = Math.round(performance.now() - tp);
   if (!resume(ctx)) { // not after a switch of quality, which goes on where you were
     const sx = parseFloat(params.get('x')), sz = parseFloat(params.get('z'));
-    if (params.has('ride')) landNow(isNaN(sx) ? 0 : sx, isNaN(sz) ? 0 : sz); else ctx.mode = 'fly';
+    if (params.has('ride') || params.has('walk')) landNow(isNaN(sx) ? 0 : sx, isNaN(sz) ? 0 : sz); else ctx.mode = 'fly';
   }
   const riding = ctx.mode === 'ride', at = player.position.clone(), { heading } = player;
   /** To where the player begins. */
@@ -236,6 +266,7 @@ async function boot() {
     ctx._update(0.001);
     drawFrame();
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); // until it is really drawn
+    await ours?.settled();
     cover.show('', FINISHED + (1 - FINISHED) * (k + 3) / 4);
     await loading.breath();
   }
@@ -244,6 +275,7 @@ async function boot() {
   clock.getDelta();
   ctx.mark('ready');
   window.__game.ready = true;
+  window.__mark?.();
   document.getElementById('hud').hidden = false;
   cover.lift();
   console.info('[timings]', JSON.stringify(ctx.timings), '[stats]', JSON.stringify(ctx.stats));
@@ -269,6 +301,7 @@ window.__game.land = landNow;
 window.__game.player = player;
 
 renderer.setAnimationLoop(() => {
+  if (renderer.behind?.()) return; // only the new renderer (src/webgpu/stand-in.js)
   const dt = Math.min(clock.getDelta(), 0.1);
   stutters.begin();
   if (!loading.active) {
@@ -283,4 +316,4 @@ renderer.setAnimationLoop(() => {
 if (params.has('stutter')) import('./ui/stutter-panel.js').then((m) => m.showStutters(stutters));
 
 window.__booting = true; // from here on, one error need not be the end: see index.html
-boot().catch((err) => { console.error('[loading]', err); window.__game.errors.push(err.message); cover.fail(err.message); });
+boot().catch((err) => { console.error('[loading]', err); window.__game.errors.push(err.message); if (ours) ours.usualWay(err); else cover.fail(err); });

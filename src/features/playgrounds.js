@@ -38,14 +38,14 @@ export default {
 
     /** Everything on one playground in a single geometry, around its middle. */
     function* meshOf(place) {
-      const parts = [], o = new THREE.Object3D(), y = ctx.heightAt(place.x, place.z), sunk = (x, z) => ctx.sunkAt?.(x, z) ?? 0, h = (x, z) => ctx.heightAt(x, z) - sunk(x, z); // the grass is drawn lower than heightAt
+      const parts = [], o = new THREE.Object3D(), y = ctx.heightAt(place.x, place.z), sunk = (x, z) => (place.laid ? -place.laid : ctx.sunkAt?.(x, z) ?? 0), h = (x, z) => ctx.heightAt(x, z) - sunk(x, z); // the grass is drawn lower than heightAt, what a yard has `laid` that many metres higher
       for (const t of place.things) {
         o.position.set(t.x - place.x, t.y - sunk(t.x, t.z) - y, t.z - place.z); o.rotation.y = t.rot; o.updateMatrix();
         parts.push(build(THREE, t.sort, t.paint, t.luck, t.soft).applyMatrix4(o.matrix));
         yield;
       }
       if (place.soft) parts.push(timbers(THREE, place.soft.edge.map(([x0, z0, x1, z1]) => [[x0 - place.x, h(x0, z0) - y, z0 - place.z], [x1 - place.x, h(x1, z1) - y, z1 - place.z]]), 0.12));
-      if (place.edge.length) parts.push(timbers(THREE, place.edge.map(([x0, z0, x1, z1]) => [[x0 - place.x, h(x0, z0) - y, z0 - place.z], [x1 - place.x, h(x1, z1) - y, z1 - place.z]])));
+      if (place.edge.length) parts.push(timbers(THREE, place.edge.map(([x0, z0, x1, z1]) => [[x0 - place.x, h(x0, z0) - y, z0 - place.z], [x1 - place.x, h(x1, z1) - y, z1 - place.z]]), place.up));
       yield;
       const geometry = new THREE.BufferGeometry();
       if (parts.length) for (const name of ['position', 'normal', 'color', 'grain']) {

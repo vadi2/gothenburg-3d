@@ -10,7 +10,7 @@ import { chance, classify } from '../src/buildings/classify.js';
 import { LAMELLA, MODERN, PLAIN } from '../src/buildings/styles.js';
 import { orient, signedArea } from '../src/buildings/shapes.js';
 import { settleSuburbs } from '../src/buildings/suburbs.js';
-import { TYPES, typeFor } from '../src/features/shops/catalog.js';
+import { officeLike, typeFor } from '../src/features/shops/catalog.js';
 import { hash01 } from '../src/core/geo.js';
 import { readLayer } from '../tests/lib/sense.mjs';
 
@@ -54,7 +54,7 @@ const kept = readLayer('landuse', folder).landuse.filter((l) => PAVED_LAND.has(l
 const shops = new Uint8Array(cols * rows), reach = SHOP / side;
 for (const [n, [px, py, what]] of readLayer('places', folder).places.entries()) {
   const type = typeFor(what, hash01('t' + n)); // drawn as in shops.js
-  if (!type || ['office', 'gym', 'waiting'].includes(TYPES[type].front)) continue; // these have a door and a sign only
+  if (!type || officeLike(type)) continue; // these have a door and a sign only
   const u = (px / 10 - head.x0) / side, v = (-py / 10 - head.z0) / side;
   for (let j = Math.max(0, Math.ceil(v - reach)); j <= Math.min(rows - 1, v + reach); j++) for (let c = Math.max(0, Math.ceil(u - reach)); c <= Math.min(cols - 1, u + reach); c++) if (Math.hypot(c - u, j - v) < reach) shops[j * cols + c] = 1;
 }

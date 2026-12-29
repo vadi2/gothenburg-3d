@@ -42,7 +42,9 @@ export default {
     const collect = () => {
       const list = [white];
       // With the group that sets when it is drawn, or the bare ground would paint over the parks.
-      scene.traverse((o) => { if (GROUND.includes(o.name)) list.push(o.parent.isGroup && o.parent.renderOrder ? o.parent : o); });
+      // Not into the tiles of each mesh (perf.js): they come along with it, and they are a third of the scene.
+      const find = (o) => { if (GROUND.includes(o.name)) list.push(o.parent.isGroup && o.parent.renderOrder ? o.parent : o); if (!o.isMesh) o.children.forEach(find); };
+      find(scene);
       above.children = list;
       lawns = [white, ...list.filter((o) => o.getObjectByName?.('landuse'))];
     };
@@ -162,8 +164,11 @@ export default {
       // If the jump came just now, one frame more: the picture would be black, and black counts as green.
       const jumped = Math.hypot(x - seen.x, z - seen.y) > 50;
       seen.set(x, z);
-      if (due && !jumped) { gather(); if (!patience) { due = false; laid = ctx.groundLaid ?? 0; look(px, pz); } }
-      else due = laid !== (ctx.groundLaid ?? 0) || Math.max(Math.abs(px - centre.x), Math.abs(pz - centre.y)) >= STEP;
+      if (due && !jumped) { due = false; look(px, pz); }
+      else {
+        due = laid !== (ctx.groundLaid ?? 0) || Math.max(Math.abs(px - centre.x), Math.abs(pz - centre.y)) >= STEP;
+        if (due) { laid = ctx.groundLaid ?? 0; gather(); } // in this frame, as both together would make the next one late
+      }
     });
   },
 };

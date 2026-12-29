@@ -1,16 +1,21 @@
-// What stands on flat roofs: north-lights in rows, long low ridges, plant, solar panels, planted beds. Where and what: `works` of a look.
+// What stands on flat roofs: north-lights in rows, long low ridges, plant, solar panels, planted beds, walls against fire. Where and what: `works` of a look.
 // Every piece stands on four corners A, B, C, D and may have walls and a ridge that runs along A-B. A table of pieces: districts/torpa-roofs.js, kalltorp-roofs.js.
-import { F_RAISED, PLAIN, ROOF_FLAT, ROOF_GLASS, ROOF_METAL } from './styles.js';
+import { F_RAISED, PLAIN, ROOF_FLAT, ROOF_GLASS, ROOF_METAL, ROOF_TILE } from './styles.js';
 
 // Colour, what the shader makes of it, and 2 for a planted roof.
 const SKIN = {
   rose: ['#734a4b', ROOF_METAL],
   white: ['#e2e3df', ROOF_METAL], cream: ['#d5d1c0', ROOF_METAL], sheet: ['#a9b0b3', PLAIN], pale: ['#d9dad5', PLAIN], drab: ['#8d867d', PLAIN],
-  johannebergRose: ['#9a6a5c', ROOF_METAL], johannebergCopper: ['#8db09e', ROOF_METAL],
-  slate: ['#545d67', ROOF_METAL], steel: ['#868d94', ROOF_METAL], sedum: ['#75503f', ROOF_FLAT, 2], moss: ['#4a4630', ROOF_FLAT, 2],
-  yellow: ['#d9cf3c', PLAIN], concrete: ['#b3ada0', PLAIN], timber: ['#b39a82', PLAIN], orange: ['#a9573f', PLAIN], red: ['#c25a4e', PLAIN], dark: ['#4b545b', ROOF_FLAT], brown: ['#6d6461', ROOF_FLAT], light: ['#d6d8d4', ROOF_FLAT], tarred: ['#666a6a', ROOF_FLAT],
-  copper: ['#a9c8b9', ROOF_METAL], zinc: ['#6c7680', ROOF_METAL], ash: ['#706e6b', ROOF_FLAT], straw: ['#a88d5c', PLAIN],
-  glass: ['#8fa5ac', ROOF_GLASS], green: ['#8fb8ab', ROOF_GLASS], panel: ['#2a333f', ROOF_GLASS], blueglass: ['#3d6d9c', ROOF_GLASS],
+  johannebergRose: ['#9a6a5c', ROOF_METAL], johannebergCopper: ['#8db09e', ROOF_METAL], johannebergBlue: ['#5d8ba6', PLAIN],
+  slate: ['#545d67', ROOF_METAL], steel: ['#868d94', ROOF_METAL], sedum: ['#75503f', ROOF_FLAT, 2], moss: ['#4a4630', ROOF_FLAT, 2], lawn: ['#586b38', ROOF_FLAT, 3], hedge: ['#3c4a2a', ROOF_FLAT, 3],
+  floor: ['#a2a092', ROOF_FLAT], yellow: ['#d9cf3c', PLAIN], concrete: ['#b3ada0', PLAIN], timber: ['#b39a82', PLAIN], orange: ['#a9573f', PLAIN], red: ['#c25a4e', PLAIN], dark: ['#4b545b', ROOF_FLAT], brown: ['#6d6461', ROOF_FLAT], light: ['#d6d8d4', ROOF_FLAT], tarred: ['#666a6a', ROOF_FLAT],
+  landalaBrown: ['#7d625b', ROOF_METAL], pinkSheet: ['#a56a5e', ROOF_METAL],
+  estrid: ['#bcc6cd', ROOF_METAL], copper: ['#a9c8b9', ROOF_METAL], zinc: ['#6c7680', ROOF_METAL], ash: ['#706e6b', ROOF_FLAT], straw: ['#a88d5c', PLAIN],
+  redTile: ['#b0654a', ROOF_TILE], tanTile: ['#a5764c', ROOF_TILE], deepTile: ['#7a4334', ROOF_TILE], oldTile: ['#69463a', ROOF_TILE], soot: ['#2f3337', ROOF_FLAT],
+  turf: ['#3f7a4c', ROOF_FLAT],
+  paleBlue: ['#8fa6b0', ROOF_METAL], link: ['#ccd0c4', ROOF_METAL], copperPale: ['#a9c5b3', ROOF_METAL], stone: ['#b2b3a5', ROOF_METAL],
+  verdigris: ['#86aa9b', ROOF_METAL],
+  glass: ['#8fa5ac', ROOF_GLASS], deepGlass: ['#1d4655', ROOF_GLASS], green: ['#8fb8ab', ROOF_GLASS], panel: ['#2a333f', ROOF_GLASS], blueglass: ['#3d6d9c', ROOF_GLASS],
 };
 
 /**
@@ -44,6 +49,20 @@ export function roofWorks(t, col, works, y, seed) {
   }
 }
 
+/**
+ * The top of a wall against fire that crosses a pitched roof, covered with sheet: from x, y (metres east and north) on the ridge down both slopes.
+ * `ax`, `ay`: the direction of the ridge, `run`: metres from it to the eaves, `z`: its height, `fall`: how much lower the eaves lie.
+ */
+export function fireWall(t, x, y, ax, ay, run, z, fall) {
+  const half = 0.17, up = 0.28;
+  for (const side of [-1, 1]) {
+    const P = (u, v, h) => [x + ax * u * half - ay * side * run * v, z - fall * v + h, -(y + ay * u * half + ax * side * run * v)], mid = P(0, 0.5, 0);
+    slab(t, [P(-1, 0, up), P(1, 0, up), P(1, 1, up), P(-1, 1, up)], mid);
+    for (const u of [-1, 1]) slab(t, [P(u, 0, 0), P(u, 1, 0), P(u, 1, up), P(u, 0, up)], mid);
+    slab(t, [P(-1, 1, 0), P(1, 1, 0), P(1, 1, up), P(-1, 1, up)], mid);
+  }
+}
+
 /** A flat face with three or four corners that looks away from `mid`. Its first edge is level. */
 function slab(t, ring, mid) {
   const [a, b, c] = ring, e = b.map((q, i) => q - a[i]), f = c.map((q, i) => q - a[i]);
@@ -51,8 +70,9 @@ function slab(t, ring, mid) {
   const l = Math.hypot(...n) || 1, back = n[0] * (a[0] - mid[0]) + n[1] * (a[1] - mid[1]) + n[2] * (a[2] - mid[2]) < 0;
   n = n.map((q) => (back ? -q : q) / l);
   const long = Math.hypot(...e) || 1, along = (p) => p.reduce((s, q, i) => s + ((q - a[i]) * e[i]) / long, 0);
+  const wide = [ROOF_METAL, ROOF_TILE].includes(t.f & 15) ? 0 : long; // on sheet and tiles a length means a row of roof windows
   t.setNormal(...n);
-  for (const p of ring) { const u = along(p); t.vert(...p, u, Math.sqrt(Math.max(0, p.reduce((s, q, i) => s + (q - a[i]) ** 2, 0) - u * u)), long, 0); }
+  for (const p of ring) { const u = along(p); t.vert(...p, u, Math.sqrt(Math.max(0, p.reduce((s, q, i) => s + (q - a[i]) ** 2, 0) - u * u)), wide, 0); }
   const v = t.nv - ring.length;
   for (let i = 2; i < ring.length; i++) if (back) t.tri(v, v + i, v + i - 1); else t.tri(v, v + i - 1, v + i);
 }

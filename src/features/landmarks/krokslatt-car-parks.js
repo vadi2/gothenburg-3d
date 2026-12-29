@@ -74,12 +74,12 @@ function floor(p, f, hex, x0, x1, z0, z1, y) {
 }
 
 /** Lamps under the ceiling at `y`, in rows along z. */
-function lamps(f, y, xs, z0, z1) {
+export function lamps(f, y, xs, z0, z1) {
   for (const x of xs) for (let z = z0; z < z1; z += 6) f.quad(LAMP, [x - 0.08, y - 0.03, z - 0.7], [x + 0.08, y - 0.03, z - 0.7], [x + 0.08, y - 0.03, z + 0.7], [x - 0.08, y - 0.03, z + 0.7], DOWN);
 }
 
 /** Bays on the roof along z, driven into along x: `x` their middle, `cars` where one stands. */
-function row(f, y, x, z0, z1, cars) {
+export function row(f, y, x, z0, z1, cars) {
   for (let z = z0; z < z1 + 0.1; z += BAY) f.fine.quad(WHITE, [x - 2.45, y + 0.015, z - 0.05], [x + 2.45, y + 0.015, z - 0.05], [x + 2.45, y + 0.015, z + 0.05], [x - 2.45, y + 0.015, z + 0.05], UP);
   cars.forEach((z) => { const seed = x * 3.1 + z * 7.7, way = hash01(seed) < 0.6 ? 1 : -1; car(f, (u, h, v) => [x + v * way, y + 0.02 + h, z + u], seed); });
 }
@@ -92,9 +92,9 @@ function ramp(p, f, hex, x0, x1, z0, z1, y, s) {
 }
 
 /** Railing or wall along the ramp, x fixed. */
-function rail(p, x, z0, z1, y, hex) { p.box(0.2, 0.95, z1 - z0, hex, x, y + 0.475, (z0 + z1) / 2); p.box(0.26, 0.07, z1 - z0, COPING, x, y + 0.98, (z0 + z1) / 2); }
+export function rail(p, x, z0, z1, y, hex) { p.box(0.2, 0.95, z1 - z0, hex, x, y + 0.475, (z0 + z1) / 2); p.box(0.26, 0.07, z1 - z0, COPING, x, y + 0.98, (z0 + z1) / 2); }
 
-const lamp = (p, x, y, z) => { p.cyl(0.05, 0.07, 5, 8, STEEL, x, y + 2.5, z); p.box(0.9, 0.09, 0.25, HUT, x + 0.35, y + 5, z); };
+export const lamp = (p, x, y, z) => { p.cyl(0.05, 0.07, 5, 8, STEEL, x, y + 2.5, z); p.box(0.9, 0.09, 0.25, HUT, x + 0.35, y + 5, z); };
 const footOf = (p, ring) => Math.min(0, ...ring.map((v) => p.ground(...v))) - 0.6;
 
 // Almedalsvägen: the strip along the west side is the ramp from the roof, so the wall there sinks a storey towards the south.

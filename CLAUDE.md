@@ -24,7 +24,7 @@ three.js + Vite, no framework. Built by many parallel agents, each doing ONE tin
 `ctx.load(layer)`, `ctx.heightAt(x,z)` / `ctx.setHeightFn`, `ctx.addCollider(ring, kind)`, `ctx.addPassRule`,
 `ctx.blockedAt(x,z)`, `ctx.addRoad`, `ctx.nearestRoad(x,z,r,filter)`, `ctx.player`, `ctx.mode`,
 `ctx.timings`, `ctx.stats`, `ctx.mark(name)`. `ctx.quality` is `'standard'` or `'cinematic'` (`?quality=`, or the
-switch in the time panel, key T): read it once in `init`, it never changes while the city runs (`src/core/quality.js`). World units are metres; three.js z = -north.
+switch in the weather panel, key T): read it once in `init`, it never changes while the city runs (`src/core/quality.js`). World units are metres; three.js z = -north.
 **The city appears finished.** The loading screen waits for every download, `ctx.spare()` step and `ctx.later()` job, and `__game.ready` means that
 all of it is there, or was given up, which the console then says. Whatever else your feature starts itself (a worker, a promise, a timer) must be waited for: `ctx.background(name, promise)`,
 or `ctx.waitFor(name, () => stillBusy)`. Nothing may arrive or pop up once the screen has gone; `tests/loading.mjs` watches that. What is only
@@ -42,13 +42,20 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
 3. **You run the tests, not GitHub** (owner, 24 December): it has 20 machines for all of us, and a PR waited 22 minutes for one. Before you open a PR, and before
    every later push to it, in this order:
    a. Finish the review below, and its repairs. Merge `origin/main` once, now, as the last thing before the tests. Commit.
-   b. `node tests/run-all.mjs`: all tests on your last commit, about 10 minutes. Until you have pushed, commit further work on another branch.
-   c. Paste the line it prints at the end, `Tests: all 55 passed on <commit>, ...`, into the PR text, and **then** push that commit and open the PR.
+   b. `node tests/run-all.mjs`: the tests on your last commit, 30 to 50 minutes. If your branch changes only houses, yards and their data, it leaves out by itself those of the keys, the sound, the page and
+      loading, a third of the time (27 December, `tests/lib/house-run.mjs`: the list, and why). One file elsewhere, and all run: so keep other changes in a pull request of their own. `main` always runs all. Run no other browser, pictures or build beside it: the memory runs out, and tests
+      begin again. Meanwhile read, research, write code and run `node tests/types.mjs`. Until the PR is open, or updated with the tested commit, commit further work on another branch.
+   c. Paste the line it prints at the end, `Tests: all <n> passed on <commit>, ...`, into the PR text, and **then** push that commit and open the PR.
    **Do what the run says under "Next".** `main` moves every few minutes: that is no reason to merge it again. Without a conflict push the commit that passed, however far behind it is (GitHub
    tests it merged into today's `main`). With one, merge and commit nothing else: after a conflict in lists, houses, data or documents the next run is a short one of a few minutes, if all tests passed here in the
    last 3 hours. An open PR gets `main` only when GitHub shows a conflict or a failed test that `main` has repaired. (24 December: 205 merges of `main` in 68 PRs, half of them without a conflict.)
    GitHub compares the commit in that line with the head of your branch when you open the PR or push. The same: it only builds and runs smoke and types. No line, or one for an
    older commit: it runs all tests, as before. Never write or change the line by hand. Only `docs/` or `*.md` at the top changed: no tests and no line.
+   A few failed tests run once more, alone, at the end of the same run; the line still says passed if they pass then, and names them. Go on and push: that costs you no other run. Not tests your branch changes.
+   **A test must not depend on how fast the machine is** (owner, 25 December: GitHub's are shared, the same test takes up to 3.5 times as long from one run to the next). Step the game with a clock of your own, or wait for
+   the thing itself with a generous limit, never for a number of seconds; compare with the usual frame, not with milliseconds. Nothing extra to run for a PR:
+   every night the tests that open the game themselves (not those on the shared city, which step it) run in a browser that is slow on purpose (`slow-tests.yml`; `node tests/run-all.mjs --slow --only=<name>` if you want to look yourself). What fails there, or passes only the
+   second time on `main`, is in the issue "Tests that depend on luck or on a fast machine", T22's.
    A test fails: repair it first. It fails on `main` too: keep your branch without a PR until the repair is on `main` (T22 makes it, see below), then begin again at a.
    On `main` GitHub runs all tests, and publishes the game only when they pass. Look there once, at the start of your next round: a test your own merged PR broke is yours to
    repair, before anything else.
@@ -72,6 +79,7 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
 5. Data: only open data with a compatible licence; add every new source to the credits: one `<li>…</li>` in `credits/t##.html`, a file with
    your number (the build puts them into the page; don't add to the list in `public/credits.html`, where every two PRs met).
    Only the block of photographed materials stays there: `scripts/fetch-materials.mjs` writes it.
+   What we make is open too, each part under its own licence: code GPL-3.0, data ODbL, our texts, pictures and models CC BY 4.0 (`LICENSING.md`; owner, 27 December). A source must allow that.
    No real brands/logos (no Västtrafik, Styr & Ställ, Liseberg logos). Shop names are invented.
 6. Network: open since 23 December, 06:20 UTC. If a site answers 429 (too many requests), wait as long as it asks and try
    once more, then use another source: all sessions share the same few addresses. Never work around a refusal.
@@ -80,13 +88,20 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
 ## Standing instructions from the owner
 These replace messages to each session. Merging `main` at the start of a round brings the latest version: re-read this section then.
 - **The weekly limit is 98%, for both teams** since 24 December, 16:30 UTC (it was 95%). Each team has the limit of its own Claude account. The owner set it; it replaces any other number you were given.
+  **Until the next weekly reset it is 95%, for both teams** (owner, 26 December): Team A's is on 29 December, 12:00 UTC, Team B's is that of its own account. Until then run `node scripts/usage-gate.mjs 0.95`,
+  and at 95% push your work and pause. After the reset it is 98% again.
   Above 90%, start only what you can finish in half an hour and push your branch after every step (not to a pull request that waits for its tests): at 100% a session stops in the middle of what it does.
+- **The map grows no further** (owner, 29 December: "Let's not grow Gothenburg out any longer and focus on refining what we got"). For both teams: no ground, houses, streets, water or data beyond the edge
+  the city has on that day, and no new districts. Refine what is there: what is wrong against a real photo first, and the places people know and visit before the outskirts. Where the ground ends under a house or right behind it,
+  repair that spot and move the edge no more than it needs. Lines in `docs/` that ask for more land are off. Work of this kind that is on a branch without a pull request stays there.
 - **Work autonomously.** Don't ask the owner questions or wait for answers; make the sensible choice and note it in the PR.
 - **Merge your own PRs** as soon as build, smoke and CI pass. If auto-merge is available
   (`gh api repos/vadi2/gothenburg-3d --jq .allow_auto_merge` says `true`), switch it on when you open the PR:
   `gh api -X PUT repos/vadi2/gothenburg-3d/pulls/<number>/ccr/auto_merge -f merge_method=squash`.
 - **Don't wait for CI** by polling or sleeping: every look re-reads your whole context. Start the next piece of work, or end your turn.
-- **One open PR each** (since 24 December; it was two). GitHub tests 20 things at a time for all of us, and PRs wait up to an hour for that. While yours waits, keep the
+  Before you end a turn or start a full test run, push your work to a branch without an open PR (yours is open: `git push origin HEAD:refs/heads/claude/t##-<place>-next`): when all our
+  machines are taken (about 30 at once), no timer or event can wake you, and what you did not push may be lost.
+- **One open PR each** (since 24 December; it was two): GitHub tests 20 things at a time for all of us. While yours waits, keep the
   next rounds on a branch without a PR, and open that as one PR when the first is in. Don't push small touches to a waiting PR: it goes to the back of the queue. Base PRs on `main`.
 - **A permission check refused something?** Don't work around it. Add "Ready to merge: tests pass" to the PR if that is what
   is left, and carry on with other work.
@@ -94,6 +109,10 @@ These replace messages to each session. Merging `main` at the start of a round b
   you measured, or 20% if that is more. Limits of 0 stay 0. A limit right at the count turned `main` red three times in one night: two PRs, each
   fine by itself, met. Raising a limit that exists is still not a fix.
 - **A test that also fails on `main` is T22's to fix**, unless your own merged PR broke it. Look whether a repair is open, don't write a second one, and wait for it as rule 3 says.
+  Whoever repairs it pushes the branch before testing. The same test red in two finished runs of `main` in a row, and 30 minutes after the second no branch or PR with a repair: T22 opens a PR that
+  reverts the PR that broke it, also one of Team B (the only exception to "Two teams"), but only if it is certain which one it was: a run of `main` covers several merges. It says so in that PR. A revert
+  does not count as T22's one PR and needs no full local run: the failing test, smoke and types; without the line GitHub runs all tests. The author brings the work back on a fresh branch:
+  revert the revert, then the repair. (25 December: `main` was red for 18 of 26 hours of tests, and nothing goes live while it is.)
 - **Finished areas:** T04 (rider, bike, bike-share), T05 (load time), T11 (wires), T12 (boats), T19 (map & HUD), T20 (audio) and T21 (touch,
   camera) land their open PRs and start no new rounds, whatever the usage gate says. T04 still fixes faults in its area. A fault that belongs
   to one of the others goes to whoever finds it. Still keep an eye on load time in your own work (rule 2).
@@ -130,21 +149,16 @@ These replace messages to each session. Merging `main` at the start of a round b
   Where this differs from the lists above, this counts.
   **Team A** has T01 to T50, and T101 and up. **Team B** has T51 to T99. The number in the branch name says whose a branch or pull request is. Only that team switches its auto-merge,
   updates it from `main`, closes it or solves its conflicts. A branch of the other team is never free, however old it is.
-  **Team B's part**, by the outlines in `src/ui/map/districts.js` (the smallest outline round the middle of a house decides), since 25 December for 24 sessions (x, z in metres; "outside" is a house in no outline; at every line the middle of the house decides):
-  T51 Johanneberg. T59 Landala, Landala Egnahem. T52 Norra Guldheden, Guldheden. Änggården: T60 north of z 2900 (Sahlgrenska, Annedalskyrkan), T61 south of it. Krokslätt: T65 north of z 2300, T53 south of it.
-  Outside, south of z 2500: T62 x -1500 to 1000, T63 x 1000 to 2000 (Toltorp lies in both: its files are shared, change only your own houses there), T59 x 2000 to 3000 and T54 x above 3000 (both since 25 December, afternoon), T57 x -4000 to -1500, T70 x -4500 to -4000, T69 x below -4500; but z above 4700 with x -1500 to 3000 is all T62's, z above 4200 with x above 3000 T64's, and z above 4700 with x -4000 to -1500 T60's (since 25 December, evening). Skår: T64 north of z 1700, T55 south of it, and Kallebäck.
-  T55 Överås. T66 Kärralund. T68 Kålltorp. T67 Torpa, Björkekärr, and outside north of z 1500 up to x 4500, but T68 there with x above 3759 north of z -1910. T56 outside there from x 4500. But where x is above 3759 and z 200 to 2500, all outside is T54's (since 25 December, evening), and so are the plain boxes of `outskirts.js` in the outlines there. T57 Högsbotorp, Högsbohöjd. Grimmered: T69 north of z 3650, T70 south of it.
-  From Team A since 25 December (#1380): T72 Brunnsbo, T73 Slätta Damm, T74 Härlanda. And since that evening (#1745) all houses beyond the old edge of the map, in an outline or not: in the north, z below -2538, T73 x -2000 to -1000, T65 x -1000 to 0, T72 x 0 to 1000, T57 x 1000 to 2000, T74 x 2000 to 3200, T54 x 3200 to 3759 (T65, T57 and T54 since that night);
-  in the west, x below -3973 with z 500 to 2500, T61. What `pipeline/tuve_edge.py` builds there stays Team A's. Where this differs from the lines above, this counts.
-  How they work, and what is about to land where: `docs/team-b.md`, for every session of Team B. T58 compares it all with photos and keeps Team B's list, `docs/reference/worst-first-team-b.md`. T71 looks at the same from the street: doors, ground floors, gaps, things that float or stand in each other. It writes what it finds into `docs/found/t##.md`, under the number of the session whose ground it is.
-  A row of `worst-first-team-b.md` belongs to the session whose ground it lies on, whatever its number says; where it lies on two, each does its own part. A branch or pull request from before the split is finished by the session that began it.
+  **Team B's part:** Johanneberg, Landala, Guldheden, Änggården, Krokslätt, Skår, Kallebäck, Överås, Kärralund, Kålltorp, Torpa, Björkekärr, Högsbotorp, Högsbohöjd, Grimmered, Brunnsbo, Slätta Damm, Härlanda, much of what lies in no
+  outline in the south and east, and most of what lies beyond the old edge of the map (x -3973 to 3759, z -2538 to 4141). The exact lines, and which session has what: "Who has which ground" in `docs/team-b.md`. **Team A looks there before it touches a house or a yard.**
+  How they work, and what is about to land where: `docs/team-b.md`, for every session of Team B, which reads "How to work" there again at the start of every round. T58 compares it all with photos and keeps Team B's list, `docs/reference/worst-first-team-b.md`. T71 looks at the same from the street: doors, ground floors, gaps, things that float or stand in each other. It writes what it finds into `docs/found/t##.md`, under the number of the session whose ground it is.
   There Team B has every house (place, height, storeys, roof, material, colour, doors, ground floor), the named buildings, and the yards: what stands between the houses and what the ground there is made of.
   Team A starts nothing new on houses or yards there. It lands what it had open or pushed by 24 December, 16:00 UTC: #920, #998, #1014, #1052, #1085, #1094, and the branches `t42-orgryte`,
   `t42-kalleback`, `t42-inner-yards`, `t44-floors`. Since #1126 came in (24 December, 18:32 UTC), every height and number of storeys there is Team B's too.
   **Team A keeps, in the whole city:** every other house, streets and lanes (T45, T16), cycle paths (T49), the height of the ground and rock (T01), trees, parks and woods (T02, T36, T46), trams, bridges, water, sky, people,
   traffic, how shops look, the tests (T22), and shared code (`src/core/`, `src/main.js`, wall and roof code). Both teams may add their line to `src/buildings/districts/index.js`, and a new option for a look in
   `src/buildings/extrude.js`, `suburbs.js`, `attached.js` and `roofs.js`, if every house that does not use it stays exactly as it was.
-  **How 24 sessions of Team B get in** (25 December): small pull requests; for Team B this replaces "several rounds in one PR". One theme or a few streets, from a fresh `main`, on `main` within two hours of its first commit if the checks allow; the longer it lives, the more often it conflicts, and each conflict in code
+  **How 24 sessions of Team B get in** (25 December): small pull requests; for Team B this replaces the three hours under "Quality bar". One theme or a few streets, from a fresh `main`, on `main` within two hours of its first commit if the checks allow; the longer it lives, the more often it conflicts, and each conflict in code
   means all tests again. Houses and looks in files of your own. A new option in `extrude.js`, `suburbs.js`, `attached.js` or `roofs.js` only when no option that exists does it: search all four first, for the thing and for the name.
   **Tools Team B shares** (two sessions built the same one on 24 December): add your district to these, don't write a second one. Walls, fences and hedges from the city's survey: `DISTRICTS` in
   `pipeline/plot_edges.py` (T55, T57). It takes names from `districts.js`, so not the houses in no outline. Grass between villas where the game paves: `AREAS` in
@@ -197,10 +211,11 @@ The owner wants a relentless pursuit of quality. After your job first works, kee
 1. **Look.** Take your own screenshots: street level while riding, close up, from above, from at least 3 places in the
    city and at least 2 directions each. The smoke screenshots alone are not enough: they show one street.
 2. **Criticise.** Write down the three weakest things a picky Gothenburger or game artist would point at.
-3. **Fix, measure, repeat.** Several rounds go in one PR while the queue for tests is long (see "One open PR each"). Compare before/after from the same camera.
-Before every round, run `node scripts/usage-gate.mjs`. GO means do another round. STOP means finish and merge what is
+3. **Fix, measure, repeat.** Small rounds may share one PR and one test run, for about three hours of work at most (Team B: two, see "Two teams"): a full run takes half an hour.
+   A PR that conflicts in code a second time is split: what is finished and stands alone goes in first, the rest when that is in. Compare before/after from the same camera.
+Before every round, run `node scripts/usage-gate.mjs` (with `0.95` until the reset, see "The weekly limit"). GO means do another round. STOP means finish and merge what is
 in progress if it is ready, otherwise leave it as an open PR with a note, and end. Never raise the limit.
-When your area has no real flaw left, widen it: new places on the map, other viewports, other times of day, cheaper
+When your area has no real flaw left, look at it in other ways, not further out (the map grows no further): other viewports, other times of day, cheaper
 code, better tests, or how your feature works together with the others. Do not make changes just to have a PR.
 At the start of each round merge the latest `main`: the city around your feature keeps changing.
 Then look at "Found by inspection": the lines under your number at the end of `TASKS.md`, and the file with your number in `docs/found/` if there is one. Fix

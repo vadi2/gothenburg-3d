@@ -7,14 +7,16 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
   streets of the map). Yards the map knows (gardens, playgrounds, squares) stay as mapped.
 - Lawn, gravel or paved: the city's aerial photo of 2025, taken before the leaves came out. Green is lawn. Grey in the sun stays paved. The rest is gravel, but where the game already draws grass that grass stays unless the photo clearly shows gravel.
 
-- Outside the yards the game knows paved ground only every 32 m. Where the photo shows grass on ground that would be drawn as paving, a strip of grass
-  lies there (about 430 strips, 6.2 ha: the oval yard on Kungshöjd, the verge by the opera, lawns at Lindholmen). Where it shows wide grey ground that would be
+- Outside the yards the game knows paved ground only every 32 m. Between a paved point and one of grass it draws ragged blots of grass on the slabs; `pipeline/inner_paving.py`
+  therefore paves the points in between where the photo shows hardly any green or brown (1195, in the script's box `SOUTH`, which takes in Lindholmen, without Team B's districts); the rest stay ragged. Where the photo shows grass on ground that would be drawn as paving, a strip of grass
+  lies there (439 strips, 6.2 ha: the oval yard on Kungshöjd, the verge by the opera, lawns at Lindholmen). Where it shows wide grey ground that would be
   drawn as grass, or as gravel with weeds (what the game invents on paved land far from houses), asphalt does (169 pieces, 62 ha: Frihamnen's piers, the bus yard at Gullbergsvass,
   the field and the car parks on Heden, Ullevi's forecourt). It closes over the rows of cars and up to the kerb, the wall and the water, but not over
   anything green of more than 120 m². In the shade of a house asphalt is told from grass by its blue: only the sky lights it (`COLD`); where it is darker still, nothing is laid. Not over the cuttings where highways and railways go underground, and not in Team B's districts. The strips add no trees of their own: those stand
   where the photo shows crowns. The hedges, shrubs and sheds the game invents round houses everywhere may stand on them (60 rows of plants do).
 
-- Walls, fences and hedges stand where the city has surveyed them (`INNER` in `pipeline/plot_edges.py`; Baskarta), walls as high as the scanned ground says.
+- Walls, fences and hedges stand where the city has surveyed them (`INNER` in `pipeline/plot_edges.py`; Baskarta), walls as high as the scanned ground says. A "wall" that stands up less than 0.1 m, between
+  sides whose ground differs less than 0.5 m, is an edge in the paving and is left out; those of 0.1 to 0.3 m keep their height. Where the game's path lies over a wall that runs along it, the wall stands beside the path.
   The survey does not tell what a fence is made of or how high it is: that is invented. By a villa
   (15 m) and in allotments each garden has its own kind, away from homes (works, offices, schools) it is steel mesh, everywhere else a black iron railing. Loose pieces under 5 m (steel: 10 m) are left out. Hedges and shrubs the game
   invents along paths and bays still stand beside them where there is room.
@@ -42,7 +44,10 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
 - On the quay west of Masthugget (-2868, 1154) the photo shows some fifty containers and trailers in rows. The game puts rows of containers there: how many and where is invented. The surveyed fences there are left out, as the game would make garden fences of them.
 - Asphalt that is left on a building site looks like grey stone in the photo and is drawn as that. A patch of one stone under 2000 m² takes the colour of the stone round it.
 - Grey gravel and asphalt look the same in the photo. The field on Heden may be gravel in part.
-- About a tenth of the yards' ground is too dark in the photo to tell: gravel there, unless the game already draws grass, which stays, or it lies on a hillside, which keeps its grass and rock.
+- About a tenth of the yards' ground is too dark in the JPEG photo for `inner_yards.py` to tell. In the inner city `pipeline/shaded_yards.py`, to be run after it, reads that ground from the PNG: under the
+  sky's light alone grey ground turns blue, by (green - blue) / brightness, and gravel does not. Checked against ground the map knows: 18 of 19 dark car parks between houses pass as hard, and so would five of some 45 dark lawns.
+  It changed 115 of 1059 yards: 2.93 ha of asphalt that was gravel or setts, 0.04 ha of lawn. Slabs are as grey as asphalt and are drawn as that too, which is assumed; small beds and play things inside are lost.
+- What is too dark even for that, or lies outside the inner city: gravel, unless the game already draws grass, which stays, or it lies on a hillside, which keeps its grass and rock.
 - In Team B's districts the yards laid before the split stay exactly as they were; nothing new is laid.
 - At Linnéplatsen the ground round the kiosk and in front of the houses of 1985 is paving in the photos [linne-tram-report]; setts like those of the square, and the line where it ends at the streets, are a guess.
 - Setts or gravel: the photo cannot tell. About a third of the level pieces have setts.
@@ -53,3 +58,16 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
 - Heden, Ullevi and the blocks inside the moat (yards of offices, mostly paved), Chalmers and Guldheden (T35).
 
 **Still missing:** cellar stairs; what stands on the hard ground (kiosks, posts, markings).
+
+## Yards read by hand (T42, 26 December 2026)
+**Shade is readable.** The city's photo service gives PNG at 8 cm a pixel (`layers=orto_2025&format=image/png`); divide it by its own blurred brightness where that is low, and walls, beds and cars show in yards
+that look black. In JPEG copies the shade is only noise. The hue is still off: read shapes there, not colours.
+
+| Yard (x, z) | Real | How it is made |
+|---|---|---|
+| Bastionsplatsen (322, 320), at Stora Nygatan | Two low walls, 11.9 x 0.5 m and 11.8 x 0.4 m, 0.2 to 0.7 m high (the city's survey); a low hedge behind the western one | `traced-fences.js`; 0.5 m high all along; that they are for sitting is assumed |
+| (499, 926), Vasastaden | Two lawns with grey slabs round them; a long low planting on the second | `front_lawns.py`; a clipped hedge for the planting |
+| (-487, 1064), Haga | A ball court, pale green, inside a fence | `pitches.py`: artificial turf; the lines and goals are the game's |
+| (29, 1285), Annedal | A garden 4 m down between walls with three places of slabs, a paved way above it with planted beds | `front_lawns.py`; what grows in the beds is invented |
+| (-770, 1660), Linnéstaden | A lawn of some 260 m² in the deep shade of the houses, a clipped hedge zigzagging along its south side | `front_lawns.py`, `traced-fences.js`; the hedge's height is a guess |
+| (889, 893), off Avenyn | A long wall; smooth asphalt above it, a lawn and old paving below | `asphalt_yards.py`, `front_lawns.py`, `traced-fences.js`; the wall's height over the asphalt is a guess |

@@ -26,6 +26,8 @@ export const LOOKS = {
   // One low floor with a row of three high windows of small panes towards the lane.
   slottLow: home('#e2e1db', tiles, { every: 1.55, w: 1.2, h: 1.45, sill: 0.8 }),
   slottDarkRed: home('#6b322b', sheet('#33363a', 0.08), { every: 3.4, h: 1.05, sill: 1.05 }, { steep: 1, stack: 0 }),
+  // The western end of the same shed: pale boards, one window towards the lane.
+  slottCreamShed: home('#d5d1c2', sheet('#33363a', 0.08), { every: 5, h: 0.9, w: 0.9, sill: 1.1, door: '#cfcbbd' }, { steep: 1, stack: 0 }),
   slottShed: home('#6b322b', sheet(BLACK, 0.15), { every: 4.2, w: 0.7, h: 0.6, sill: 1.3, door: '#4f2320' }, { steep: 1, stack: 0, eaves: 0.3 }),
   slottWhiteShed: home(WHITE, { ...sheet(BLACK), ...annex }, { every: 4.2, w: 0.7, h: 0.7, sill: 1.2 }),
 };
@@ -41,7 +43,7 @@ const HOUSES = [
   [-2188, -319, 'slottGreen'], [-2181, -319, 'slottOlive'], [-2166, -319, 'slottLow'], [-2153, -323, 'slottWhiteShed'], [-2141, -330, 'slottWhite'],
   // The next row down, and the ones by the lane to the river
   [-2208, -334, 'slottGreyRoof'], [-2199, -334, 'slottSlateAnnex'], [-2186, -334, 'slottWhite'], [-2180, -335, 'slottSlateAnnex'], [-2165, -336, 'slottWhite'], [-2172, -335, 'slottWhiteShed'],
-  [-2231, -341, 'slottWhite'], [-2222, -353, 'slottDarkRed'], [-2243, -364, 'slottWhite'], [-2253, -356, 'slottShed'], [-2245, -341, 'slottWhiteShed'],
+  [-2231, -341, 'slottWhite'], [-2219, -354, 'slottDarkRed'], [-2226, -352, 'slottCreamShed'], [-2243, -364, 'slottWhite'], [-2253, -356, 'slottShed'], [-2245, -341, 'slottWhiteShed'],
 ];
 
 /** Sets the look of the houses above. Returns how many were found. */

@@ -16,7 +16,7 @@ let kit = null;
 
 /**
  * Model house `i` of the list. { x, z, rot, ring } as in modelSite(), `level` = height of its door, `blocks` = gateways through it.
- * Returns { house, details }, each { arrays, sphere, ground, colliders, footings }; details = null without `fine`.
+ * Returns { house, details, bays }: the first two each { arrays, sphere, ground, colliders, footings }; details = null without `fine`; bays: { x, z, nx, nz, w, back }, its shop windows in the world, `back` m behind the wall.
  */
 export function modelHouse({ i, x, z, rot, ring, level, blocks }, heightAt, quality) {
   kit ??= createKit();
@@ -24,9 +24,10 @@ export function modelHouse({ i, x, z, rot, ring, level, blocks }, heightAt, qual
   const cos = Math.cos(rot), sin = Math.sin(rot);
   const ground = (a, c) => heightAt(x + a * cos + c * sin, z - a * sin + c * cos) - level; // of the terrain at a local point, for models as wide as a stadium
   let details = null;
+  const bays = []; // its shop windows, see on-wall.js
   const house = site((p, drop) => {
     const f = facade(p, i + 1, b.hall ? LIT : ROOM);
-    f.gates = blocks;
+    f.gates = blocks; f.bays = bays;
     if (b.fine) details = site((q) => { // `fine`: window frames and the like in a mesh that casts no shadow
       f.fine = facade(q, i + 1);
       f.fine.gates = blocks;
@@ -37,7 +38,7 @@ export function modelHouse({ i, x, z, rot, ring, level, blocks }, heightAt, qual
     f.done();
   });
   if (blocks.length) for (const part of [house, details]) if (part) carve({ BufferAttribute }, part.geometry, blocks);
-  return { house: plain(house), details: details && plain(details) };
+  return { house: plain(house), details: details && plain(details), bays: bays.map((v) => ({ x: x + v.x * cos + v.z * sin, z: z - v.x * sin + v.z * cos, nx: v.nx * cos + v.nz * sin, nz: v.nz * cos - v.nx * sin, w: v.w, back: v.back })) };
 }
 
 /** Geometry as bare arrays, which can be handed from one thread to the other without copying. */

@@ -30,7 +30,7 @@ const VAULT = 6.05, FIRST = 8.5, HALF = VAULT / 2, valley = (k) => FIRST + k * V
 
 export default [
   { name: 'Saronkyrkan', at: [-485.7, 1575.5], origin: C, heading: 0, door: at(FRONT, 1.1, 0.6), sea: SEA, build: church },
-  { name: 'Brunnsgatan, shops under the vaults', at: [-453, 1578], origin: A, heading: 0, door: at(WEST, DOOR, 0.6), sea: SEA, build: vaults, solids: [[at(WEST, DOOR - 1.65), at(WEST, DOOR + 1.65), at(WEST, DOOR + 1.65, STEPS), at(WEST, DOOR - 1.65, STEPS)]], shops: [counter(WEST, [DOOR - 7.6, DOOR - 3.9], DOOR, 3.5, TOP, true)] },
+  { name: 'Brunnsgatan, shops under the vaults', at: [-453, 1578], origin: A, heading: 0, door: at(WEST, DOOR, 0.6), sea: SEA, build: vaults, solids: [[at(WEST, DOOR - 1.65), at(WEST, DOOR + 1.65), at(WEST, DOOR + 1.65, STEPS), at(WEST, DOOR - 1.65, STEPS)]], shops: [counter(WEST, [DOOR - 7.6, DOOR - 3.9], DOOR, 3.5, TOP, true, { y: 4.62, out: 0.16, t: DOOR - 5.75 })] },
 ];
 
 function church(p, f, drop) {

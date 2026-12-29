@@ -3,7 +3,7 @@
 import { agentName } from '../../public/updates/agents.js';
 import { ago, el, plural, titleOf, today } from '../../public/updates/feed.js';
 import { t } from '../core/i18n.js';
-import { button, isHere, joinFeed, keepToItself, PAGE, pair, short } from './live-feed.js';
+import { button, isHere, joinFeed, keepToItself, nothingLarge, PAGE, pair, short } from './live-feed.js';
 import './live-card.css';
 
 const ROWS = 3, NOW = 2 * 3600_000; // the last change is no older than NOW: "right now"
@@ -14,13 +14,13 @@ export function createLiveCard() {
   root.id = 'live-card';
   root.setAttribute('aria-label', t('What is being built'));
   root.hidden = true;
-  const badge = button('badge', '', '', (e) => { show(true); if (!e.detail) shrink.focus(); });
+  const badge = button('badge', '', '', (e) => { small = false; show(true); if (!e.detail) shrink.focus(); });
   const badgeText = el('span');
   badge.append(el('i', 'dot'), badgeText);
   badge.setAttribute('aria-expanded', 'false');
   const card = el('div', 'card'), head = el('header'), name = el('strong'), count = el('p', 'count'), list = el('ul'), all = el('a', 'all', t('See every improvement, before and after'));
-  const shrink = button('', '–', t('Make this small'), (e) => { show(false); if (!e.detail) badge.focus(); });
-  head.append(el('i', 'dot'), name, shrink, button('', '×', t('Close'), close));
+  const shrink = button('', '×', t('Make this small'), (e) => { small = true; show(false); if (!e.detail) badge.focus(); });
+  head.append(el('i', 'dot'), name, shrink);
   all.href = PAGE;
   all.target = '_blank';
   card.append(head, count, list, all);
@@ -28,10 +28,10 @@ export function createLiveCard() {
   document.body.append(root);
   keepToItself(root);
 
-  let open = false, mode = null, closed = false, busy = false;
+  let open = false, mode = null, busy = false, small = false; // small: someone made it so, and it stays so until they open it
   const rows = new Map(); // id -> li, as they stand in the list
-  const { feed, leave } = joinFeed({ onChange: render, wanted: () => open });
-  const ticking = setInterval(() => { if (open) words(); }, 30_000);
+  const feed = joinFeed({ onChange: render, wanted: () => open });
+  setInterval(() => { if (open) words(); }, 30_000);
 
   function show(on) {
     open = on;
@@ -40,17 +40,9 @@ export function createLiveCard() {
   }
   /** Called in every frame. */
   function follow(now) {
-    if (closed || now === mode) return;
+    if (now === mode) return;
     mode = now;
-    show(mode === 'fly' && roomy.matches && !document.documentElement.classList.contains('touch'));
-  }
-  /** Until the next visit, like the pins. */
-  function close() {
-    closed = true;
-    leave();
-    clearInterval(ticking);
-    root.remove();
-    document.documentElement.classList.remove('live-card');
+    show(!small && mode === 'fly' && roomy.matches && !document.documentElement.classList.contains('touch'));
   }
 
   function words() {
@@ -66,18 +58,17 @@ export function createLiveCard() {
 
   async function render() {
     const now = feed.list();
-    if (closed || !now.length) return;
+    if (!now.length) return;
     root.hidden = false;
-    document.documentElement.classList.add('live-card'); // the plain link gives way
     words();
     if (busy || !open) return; // pictures are fetched only for who sees them
     busy = true;
     // One after the other, oldest first, so that each new one is seen to come in and an old one to go.
     try {
-      for (const first = !rows.size; open && !closed;) {
+      for (const first = !rows.size; open;) {
         const wanted = feed.list().filter((u) => u.pictures.length).slice(0, ROWS), u = wanted.findLast((w) => !rows.has(w.id));
         const li = u && await row(u);
-        if (closed) return;
+        await nothingLarge();
         const over = [...rows].filter(([id]) => !wanted.some((w) => w.id === id)).map(([, li]) => li).sort((a, b) => a.at - b.at);
         const old = u ? over.slice(0, Math.max(0, rows.size + 1 - ROWS)) : over;
         if (u) {
@@ -85,31 +76,34 @@ export function createLiveCard() {
           if (newer) rows.get(newer.id).after(li); else list.prepend(li);
           rows.set(u.id, li);
         }
-        for (const o of old) rows.delete(Number(o.dataset.id));
+        for (const o of old) {
+          rows.delete(Number(o.dataset.id));
+          if (o.contains(document.activeElement)) shrink.focus(); // else the next Enter would land. Now, not after the slide: Chromium sometimes takes the focus from a row that shrinks
+          o.inert = true; // nobody goes there any more
+        }
         if (u && !first && !still.matches) await slide(li, old);
         for (const o of old) o.remove();
         if (!u) break;
       }
     } finally { busy = false; }
-    if (!closed) words();
+    words();
   }
 
   async function row(u) {
-    const li = el('li'), a = el('a'), { box, drawn } = pair(u.pictures[0].src, 68, 46), text = el('span', 'text'), by = el('small'), time = el('time', '', short(u.at));
+    const li = el('li'), a = el('a', 'text'), { box, drawn } = pair(u, u.pictures[0], 68, 46), by = el('small'), time = el('time', '', short(u.at));
     li.dataset.id = u.id;
     li.at = u.at;
     a.href = `${PAGE}#u${u.id}`;
     a.target = '_blank';
     time.dateTime = new Date(u.at).toISOString();
     by.append(el('span', '', agentName(u.agent)), time);
-    text.append(titleOf('b', u), by);
+    a.append(titleOf('b', u), by);
     if (!isHere(u)) {
       const next = el('em', '', t('in the next version'));
       next.title = t('Finished, but not yet in the game you see here');
-      text.append(next);
+      a.append(next);
     }
-    a.append(box, text);
-    li.append(a);
+    li.append(box, a);
     await drawn;
     return li;
   }

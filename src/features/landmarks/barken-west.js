@@ -201,12 +201,12 @@ function south(p, f, drop) {
 
 /** 1919: white-painted brick, tall arches with iron grilles, flat pilasters that end in urns, a strip of dormers over a low slope of tiles. */
 function works(p, f, drop) {
-  const WALL = brick('#d5d3cd'), ARCH = brick('#c4c1b9'), GRANITE = stone('#94756a'), GREEN = sheet('#7fa394'), TILE = paint('#a9543f', 'tile'), ORANGE = paint('#bd7a52', 'tile'), PALE = plaster('#cfc6ba'), SASH = flat('#30383c'), DARK = flat('#1f1e1e');
+  const WALL = brick('#d5d3cd'), ARCH = brick('#c4c1b9'), GRANITE = stone('#94756a'), GREEN = sheet('#7fa394'), TILE = paint('#a9543f', 'tile'), ORANGE = paint('#bd7a52', 'tile'), PALE = plaster('#cfc6ba'), SASH = flat('#30383c'), OAK = paint('#493a32', 'wood');
   const EAVE = 12.5, all = edges(WORKS), e = all[0], F = front(f, e), step = e.len / 8, o = { frame: SASH, bar: SASH, bars: [0, 1], fw: 0.06, out: -0.02, depth: 0.16, lit: 0.35 };
   all.forEach((w) => { wall(f, w, -drop, 0.45, GRANITE); wall(f, w, 0.45, EAVE, WALL); });
   for (let i = 0; i < 8; i++) {
     const t = (i + 0.5) * step, gate = i === 7, w = gate ? 2.5 : 1.85, top = 4.05, y = gate ? sill(p, F, t) - 0.06 : 0.8, spring = top - w / 2;
-    if (gate) F.window(t, y, w, top - y, { glass: DARK, door: false, frame: GRANITE, fw: 0.05, out: 0.02, arch: true, bars: [0, 0], depth: 0.5 }); else { F.window(t, y, w, top - y, { ...o, arch: true, bars: [6, 9], thick: 0.014, fw: 0.05 }); F.block(t, w + 0.3, y - 0.16, y, 0.1, GRANITE); }
+    if (gate) F.window(t, y, w, top - y, { glass: OAK, bar: OAK, door: true, planks: true, frame: GRANITE, fw: 0.05, out: 0.02, arch: true, bars: [1, 0], depth: 0.5 }); else { F.window(t, y, w, top - y, { ...o, arch: true, bars: [6, 9], thick: 0.014, fw: 0.05 }); F.block(t, w + 0.3, y - 0.16, y, 0.1, GRANITE); }
     bow(f, e, t, spring, w / 2 + (gate ? 0.3 : 0.02), w / 2 + (gate ? 0.3 : 0.02), 0.3, ARCH, 0.06, 14);
     if (gate) { // granite frame, rounded blocks on the jambs, iron rays above the leaves
       bow(f, e, t, spring, w / 2, w / 2, 0.3, GRANITE, 0.12, 14); for (const s of [-1, 1]) { F.block(t + s * (w / 2 + 0.24), 0.5, y - 0.3, 0.95, 0.24, GRANITE); for (let k = 0; k < 4; k++) F.block(t + s * (w / 2 + 0.24), 0.46, 0.97 + k * 0.42, 1.36 + k * 0.42, 0.2, GRANITE); F.block(t + s * (w / 2 + 0.24), 0.54, 2.66, 2.8, 0.26, GRANITE); }

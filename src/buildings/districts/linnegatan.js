@@ -8,7 +8,6 @@ const yellowFront = (sheet) => ({
 });
 
 export const LOOKS = {
-  mustardSlab: { style: LAMELLA, plain: 1, walls: ['#a48d5c'], brick: 1, roof: 'flat', cap: '#ddd3a4', board: 0.8 },
   paleHipped: { style: LAMELLA, plain: 1, walls: ['#d6d3c2'], roof: 'hipped', pitch: 0.4, sheet: '#8a5548', balcony: { cols: ['#8f938f'], every: 2, long: 1, from: 2 } },
   shopRow: { style: MODERN, walls: ['#c9c4b6'], seed: 230, roof: 'flat', cap: '#6f7376', deck: ['#8d8a83'] },
   // Nos. 54 to 60, four outlines but one front: yellow brick between a plaster ground floor and a plaster band. New sheet on the slopes towards the street, red on those to the yard.
@@ -19,7 +18,7 @@ export const LOOKS = {
 
 // A point inside each house (metres east and north), its look, its height in metres where the map has none.
 const HOUSES = [
-  [-830, -1262, 'mustardSlab'], [-860, -1218, 'paleHipped', 13.6, 1], [-877, -1216, 'shopRow', 4.2],
+  [-860, -1218, 'paleHipped', 13.6, 1], [-877, -1216, 'shopRow', 4.2],
   [-816, -1532, 'yellowFront'], [-815, -1548, 'yellowFront'], [-814, -1565, 'yellowFrontBrown'], [-813, -1581, 'yellowFrontBrown'],
   [-812, -1606, 'yellowFrontCorner'],
   [-890, -1470, 'corner1982'], [-954, -1636, 'plasterCorner', 19.6],

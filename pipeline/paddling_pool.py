@@ -28,8 +28,8 @@ def change(data, layer, edit):
         pack.write_bin(path, all_)
 
 
-def ground(data, pool):
-    """Level under the pool and in every cell of the height map that touches it."""
+def ground(data, pool, level=None):
+    """Level under the pool and in every cell of the height map that touches it: at `level`, m in the game, or at the mean of what is there."""
     head, buf = json.loads((data / "terrain.json").read_text()), gzip.decompress((data / "terrain.bin").read_bytes())
     n, shape = head["cols"] * head["rows"], (head["rows"], head["cols"])
     z = np.frombuffer(buf, np.uint8, n).astype(np.int32) | np.frombuffer(buf, np.uint8, n, n).astype(np.int32) << 8
@@ -40,7 +40,7 @@ def ground(data, pool):
     flat = [(i, j) for i, j in near if pool.intersects(shapely.box(x[i, j] - c, y[i, j] - c, x[i, j] + c, y[i, j] + c))]
     at = tuple(np.transpose(flat))
     print(f"ground: {len(flat)} points between {q[at].min() * head['scale']:.1f} and {q[at].max() * head['scale']:.1f} m")
-    q[at] = np.round(q[at].mean())
+    q[at] = np.round(q[at].mean() if level is None else level / head["scale"])
     d = np.diff(np.diff(q, axis=1, prepend=0), axis=0, prepend=0)
     z = (d << 1) ^ (d >> 31)
     (data / "terrain.bin").write_bytes(gzip.compress((z & 255).astype(np.uint8).tobytes() + (z >> 8).astype(np.uint8).tobytes() + buf[2 * n:], 9, mtime=0))

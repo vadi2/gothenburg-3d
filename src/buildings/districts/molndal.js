@@ -1,6 +1,8 @@
 // The edge of the map in Mölndal, south of Krokslätt: the old cotton mill Krokslätts Fabriker, halls on both sides of the river, and the villas parkgatan.js does not have.
 // Roofs are read off the city's aerial photo of 2021 (pipeline/roof_colours_molndal.py), the mill off photos on Wikimedia Commons.
 // What is measured and what is a guess: docs/reference/molndal-krokslatt.md. The mill's chimney and towers: features/landmarks/krokslatt-mill.js.
+import { HALL, OFFICES } from './molndal-south-roofs.js';
+import { LONG_HOUSE, STOREY, STREET_HALL } from './mill-street-roofs.js';
 import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { settleHouses } from './settle.js';
 
@@ -34,11 +36,11 @@ export const LOOKS = {
   edgeMillLow: mill([RED], { hall: 2 }),
   edgeOffice: mill(['#a9794e'], { dress: { panel: CREAM, sill: 0.6 } }),
   // Across the road: red brick with white ornaments, and the lower houses beside it.
-  edgeDyer: mill([RED], { bands: { col: CREAM, from: -0.03, to: 0.03 }, roof: 'hipped', pitch: 0.4 }),
-  edgeDyerLow: mill([RED], { hall: 1, roof: 'gabled', pitch: 0.3 }),
+  edgeDyer: mill([RED], { bands: { col: CREAM, from: -0.03, to: 0.03 }, roof: 'hipped', pitch: 0.4, sheet: '#9a5a4c' }),
+  edgeDyerLow: mill([RED], { hall: 1, roof: 'gabled', pitch: 0.3, sheet: '#a8968e' }),
   // Two houses end to end: a grey one with rooflights along its ridge, a red one with a strip along its east side, and a low one of sheet.
   edgeDyerGrey: mill(['#7c4236'], { hall: 2, roof: 'gabled', pitch: 0.14, ridge: ALONG, sheet: '#a3abb0', hood: [8, 3.6, 0.12, '#8b9296', 0, '#66757a'] }),
-  edgeDyerRed: mill(['#7c4236'], { hall: 2, roof: 'gabled', pitch: 0.2, sheet: '#b5594a' }),
+  edgeDyerRed: mill(['#7c4236'], { hall: 2, roof: 'gabled', pitch: 0.2, sheet: '#a3766a' }),
   edgeDyerStrip: mill(['#7c4236'], { hall: 1, roof: 'skillion', pitch: 0.2, sheet: '#8c4238', falls: [3000, -4030] }),
   edgeDyerShed: hall(['#c9cbc8'], { hall: 1, roof: 'gabled', pitch: 0.16, sheet: '#a9adab' }),
 
@@ -48,25 +50,28 @@ export const LOOKS = {
     [2767.2, 3816.3, 2771.5, 3831.1, 5], [2752.6, 3815.5, 2756.9, 3835.6, 6.5]] } }),
   // At the southern end, east of the river: a white house of two floors in two parts, long sheds, a service building with a black part.
   edgeLongWhite: { style: MODERN, walls: ['#e2e4e2'], roof: 'gabled', pitch: 0.12, sheet: '#dfe2e1', plain: 1, fresh: 1 },
-  edgeShedGrey: hall(['#b9bab4', '#a9aca6'], { hall: 1, roof: 'gabled', pitch: 0.14, sheet: '#8d9490' }),
-  edgeService: hall(['#d3d5d4'], { hall: 1, felt: '#99a1a2', cap: '#e6e8e6' }),
+  edgeShedTwoTone: hall(['#b9bab4', '#a9aca6'], { hall: 1, roof: 'gabled', pitch: 0.14, sheet: '#676a6a', sheetBy: { col: '#8e9391', at: [[2780, 4640]] } }), // pale sheet to the west, grey to the east
+  edgeShedGrey: hall(['#b9bab4', '#a9aca6'], { hall: 1, roof: 'gabled', pitch: 0.14, sheet: '#616b6c' }),
+  edgeService: hall(['#d3d5d4'], { hall: 1, felt: '#7f878a', cap: '#e6e8e6' }),
   edgeServiceBlack: hall(['#4a4d4f'], { hall: 1, felt: '#3a3e41', cap: '#e6e8e6' }),
   edgeHallGrey: hall(['#c9cbca'], { felt: '#8a8a87' }),
   edgeHallDark: hall(['#c4c3bd', '#b4b5b2'], { felt: '#74716d' }),
-  edgeHallSlate: hall(['#c4c3bd', '#b4b5b2'], { felt: '#565b5a' }),
+  edgeHallSlate: hall(['#c4c3bd', '#b4b5b2'], { felt: '#595b5a' }),
   // The black hall: a parking deck (its cars: features/krokslatt-deck-cars.js), a hall with rooflights like saw-teeth, glass to the south, and two flat ones.
   edgeBlackDeck: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#a3a19d', noPlant: 1 }),
   edgeBlackLow: hall(['#3b3d3f'], { cap: '#c5c6c4', felt: '#626668', noPlant: 1 }),
   edgeBlackTeeth: hall(['#3b3d3f'], { ...TOOTHED, works: [...TEETH.map(tooth), LANTERN] }), // one of its four parts carries what stands on all: their roofs are level
   edgeBlackToothed: hall(['#3b3d3f'], TOOTHED),
-  edgeGlassy: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#878784' },
-  edgeRedShed: hall(['#8d4537']),
+  edgeGlassy: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#777c79', noPlant: 1, works: LONG_HOUSE, tower: STOREY },
+  edgeLongHall: { style: MODERN, walls: ['#d5d7d6'], seed: 80, roof: 'flat', cap: '#d5d7d6', felt: '#5b605f', noPlant: 1, works: HALL, tower: OFFICES },
+  edgeStreetHall: hall(['#b9bbb8'], { felt: '#5c6362', cap: '#c9cbca', noPlant: 1, works: STREET_HALL }), // its walls are a guess
+  edgeGatehouse: villa(['#dcd8cc'], { felt: '#c9764f', pitch: 0.3, stack: 0 }), // beside it
   // Beside the motorway: one house, half under pale sheet, half under orange, with a flat annexe. By the river: four halls round a yard.
   edgePaleHalf: villa(['#d9d8d2'], { roof: 'hipped', tiles: undefined, pitch: 0.4, sheet: '#b4b7b7' }),
   edgeOrangeHalf: villa(['#d9d8d2'], { felt: '#c9764f', pitch: 0.4 }),
   edgeAnnexe: flat(['#d9d8d2'], { felt: '#6b6d6b', hall: 1 }),
   edgeYardBlack: hall(['#c4c3bd'], { felt: '#3d4344', noPlant: 1 }),
-  edgeYardDark: hall(['#c4c3bd'], { roof: 'gabled', pitch: 0.12, sheet: '#565b5a' }),
+  edgeYardDark: hall(['#c4c3bd'], { roof: 'gabled', pitch: 0.12, sheet: '#595b5a' }),
   edgeYardPale: hall(['#c4c3bd'], { roof: 'skillion', pitch: 0.06, sheet: '#a4acae', falls: [3000, -4100] }),
   edgeCanopy: flat(['#e2e2de'], { cap: '#e2e2de', hall: 1 }),
 
@@ -87,7 +92,7 @@ export const LOOKS = {
   // Villas, nearly all in light render.
   edgeVilla: villa(LIGHT),
   edgeVillaHipped: villa(LIGHT, { roof: 'hipped', pitch: 0.45 }),
-  edgeVillaSheet: villa(LIGHT, { roof: 'hipped', tiles: undefined, sheet: '#98a39e' }),
+  edgeVillaSheet: villa(LIGHT, { roof: 'hipped', tiles: undefined, sheet: '#9da39e' }),
   edgeVillaFlat: flat(LIGHT, { cap: '#e4e3dd' }),
 };
 for (const look of Object.values(LOOKS)) if (look.style === LAMELLA) look.grounded = 1; // doors on the real ground, see ground-doors.js
@@ -130,7 +135,7 @@ const HOUSES = {
   edgeHallSolar: [
     [2757, 3811, 90],
   ],
-  edgeLongWhite: [[2822.5, 4617.2], [2826.3, 4645.8]], edgeShedGrey: [[2801.4, 4635.9], [2784.4, 4625.8], [2792.4, 4661.9]], edgeService: [[2769.4, 4633.2]], edgeServiceBlack: [[2775.1, 4653.7]],
+  edgeLongWhite: [[2822.5, 4617.2], [2826.3, 4645.8]], edgeShedTwoTone: [[2801.4, 4635.9]], edgeShedGrey: [[2784.4, 4625.8], [2792.4, 4661.9]], edgeService: [[2769.4, 4633.2]], edgeServiceBlack: [[2775.1, 4653.7]],
   edgeHallGrey: [
     [2721, 3612], [2746, 3768],
   ],
@@ -153,10 +158,14 @@ const HOUSES = {
     [2644.5, 3934.6],
   ],
   edgeGlassy: [
-    [2867, 4106, 94], [2922, 4003, 84],
+    [2922, 4003, 84],
   ],
-  edgeRedShed: [
+  edgeLongHall: [[2867, 4106, 94]],
+  edgeStreetHall: [
     [2960, 4138, 60],
+  ],
+  edgeGatehouse: [
+    [2958, 4097],
   ],
   edgePaleHalf: [
     [2703.2, 3746.7],

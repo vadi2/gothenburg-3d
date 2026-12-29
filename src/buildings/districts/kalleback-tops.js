@@ -2,6 +2,7 @@
 // Read off the city's aerial photo of 2025, the levels off its survey of roofs and the length of the shadows; see docs/reference/kalleback.md.
 import { FRESH } from '../styles.js';
 
+export const MINT = '#b0d6c1'; // the green sheet of three slabs
 const OUT = 0.04; // the upper walls stand this far outside those below, in metres, so that the two don't flicker
 
 /** A tower seen from the air: its corners north-west, north-east and south-west, [x east, z south] in metres. Points on it are [along the north side, down the west side], from 0 to 1. */
@@ -33,6 +34,12 @@ const red = (nw, ne, sw) => [roof(nw, ne, sw).box(0.125, 0.335, 0.91, 0.655, 43.
 
 /** The pale slabs: three lift houses of brown brick, `at` these parts of the length from the west. `h`: the slab's height. */
 const lifts = (nw, ne, sw, h, at) => at.map((a) => roof(nw, ne, sw).box(a, 0.07, a + 0.09, 0.52, h + 2.6, '#85665a', '#727d82', { brick: 1, ...blind('#85665a') }));
+
+/** The slabs under green sheet: two broad lift houses and a narrow one between them in the same sheet, `at` these parts of the length and the depth; `vents`: grey boxes along the north side. */
+const green = (nw, ne, sw, h, at, vents = []) => [
+  ...at.map(([u0, v0, u1, v1]) => roof(nw, ne, sw).box(u0, v0, u1, v1, h + 2.2, MINT, MINT, { deck: MINT, ...blind(MINT) })),
+  ...vents.map((u) => roof(nw, ne, sw).box(u, 0.05, u + 0.065, 0.36, h + 1.6, '#8b8583', '#77706e', { deck: '#77706e', ...blind('#8b8583') })),
+];
 
 /** The yellow towers: one long lift house down the middle, aslant like the tower. */
 function longLift([x, z], h) {
@@ -76,6 +83,9 @@ export const TOPS = {
   kalSlabMiddle: above(270, (h) => lifts([2489.5, 2563.1], [2551, 2559.2], [2490.3, 2576.1], h, [0.15, 0.443, 0.785])),
   kalSlabSouth: above(269, (h) => lifts([2507.3, 2610.1], [2568.8, 2606.1], [2508.1, 2623.1], h, [0.14, 0.435, 0.785])),
   kalSlabEven: above(265, (h) => lifts([2525.9, 2657.6], [2586.8, 2653.7], [2526.7, 2669.2], h, [0.17, 0.465, 0.825])),
+  kalGreenRoofRed: above(280, (h) => green([2571.4, 2774.9], [2631.6, 2771.4], [2572.1, 2788.8], h, [[0.165, 0.1, 0.26, 0.85], [0.457, 0.04, 0.52, 0.6], [0.745, 0.08, 0.835, 0.6]], [0.27, 0.527, 0.67])),
+  kalGreenRoof: above(274, (h) => green([2589.9, 2822.5], [2650.2, 2819], [2590.7, 2835.8], h, [[0.165, 0.12, 0.255, 0.9], [0.46, 0.06, 0.53, 0.42], [0.74, 0.1, 0.83, 0.75]])),
+  kalGreenRoofJogs: above(279, (h) => green([2608.4, 2870.1], [2668.7, 2866.6], [2609.1, 2882.2], h, [[0.15, 0.08, 0.25, 0.9], [0.45, 0.04, 0.525, 0.88], [0.74, 0.08, 0.84, 0.88]])),
   kalCreamTower: above(340, (h) => longLift([2571.2, 2511.7], h)),
   kalCreamTowerSouth: above(328, (h) => longLift([2609.7, 2555.7], h)),
   kalRedTower: { h: 405, tower: red([2580.4, 2719.8], [2598, 2718.9], [2581.4, 2739.8]) },

@@ -5,6 +5,7 @@ import { distSqToSegment, flatToXZArray } from '../core/geo.js';
 import { railStrips, RAIL_COLOURS } from '../core/rail-look.js';
 import { addTrack, trackBeside, YARD } from '../core/side-tracks.js';
 import { bedMaterial, BED_PHOTOS } from './track-beds.js';
+import { holdsWagons, yardWagons } from './trams/yard-wagons.js';
 
 const STEP = 12, FINE = 4; // m between two cross-sections, and where there are rails: humps of the ground must not come through between two
 const HALF = { tram: 1.5, standard_gauge: 2.25 }; // m; tracks of a railway lie 4.5 m apart, so that the beds of two touch
@@ -17,6 +18,7 @@ const RAISED = 0.3;        // m above the ground at the edge of the map: a track
 const FALL = 0.015;        // m per m, about as steep as a railway may be
 const DECK = 0.12;         // m that the rails lie lower on a bridge than here
 const CONCRETE = '#85868a', COPING = 0.25; // the wall beside such a track; m it stands out
+const BESIDE = 2.5;        // m from the middle of a track at which a tram still runs on it
 const CLEAR = 5;           // m beside a track without a tree
 
 export default {
@@ -60,17 +62,33 @@ async function draw(ctx, tracks, out, pause) {
   };
   const across = (q, u) => [q.x + q.nx * u, q.z + q.nz * u];
   const H = ctx.terrain.drawnAt, ends = bridgeEnds(ctx.bridges), raised = new Grid(20), walls = new Map(), grey = new THREE.Color(CONCRETE).toArray();
+  const trams = new Grid(20), base = (q) => (q.deck ? q.y : Math.max(q.y, H(q.x, q.z)));
   const lines = tracks.map((track) => {
-    const line = sections(track, out);
+    const line = sections(track, holdsWagons(track.p) ? () => 0 : out);
     level(line, H, ends);
+    if (track.c === 'tram') for (let i = 1; i < line.length; i++) {
+      const [a, b] = [line[i - 1], line[i]];
+      if (out(a.x, a.z) < RAILS + STEP) trams.insert([a, b], Math.min(a.x, b.x) - BESIDE, Math.min(a.z, b.z) - BESIDE, Math.max(a.x, b.x) + BESIDE, Math.max(a.z, b.z) + BESIDE);
+    }
     for (let i = 1; i < line.length; i++) if (line[i - 1].raised && line[i].raised) {
       const [a, b] = [line[i - 1], line[i]], dx = (b.x - a.x) / 2, dz = (b.z - a.z) / 2; // half a section longer: the ends of two tracks are not quite level with each other
       addTrack(raised, line, [a.x - dx, a.z - dz, b.x + dx, b.z + dz]);
     }
     return line;
   });
+  /** How high the ground counts for a tram on the track nearest to x, z, where it has rails: evened out as the track is. Undefined where there is none. */
+  ctx.farRailAt = (x, z) => {
+    let best = BESIDE * BESIDE, y;
+    for (const [a, b] of trams.at(x, z)) {
+      const d = distSqToSegment(x, z, a.x, a.z, b.x, b.z);
+      if (d >= best) continue;
+      const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
+      best = d; y = base(a) + (base(b) - base(a)) * t;
+    }
+    return y;
+  };
   for (const [n, track] of tracks.entries()) {
-    const line = lines[n], half = HALF[track.c], lift = LIFT - (n % 4) * 0.006; // where two meet at a switch
+    const line = lines[n], yard = holdsWagons(track.p), half = HALF[track.c], lift = LIFT - (n % 4) * 0.006; // where two meet at a switch
     line.slice(1).forEach((b, i) => {
       const a = line[i], t = cell(beds, a), v = t.position.length / 3, onDeck = a.raised && b.raised;
       if (onDeck) viaduct(line, i, half, lift);
@@ -81,7 +99,7 @@ async function draw(ctx, tracks, out, pause) {
         t.bed.push(u, q.d, 0, foot ? 0 : SHOULDER);
       }
       if (!onDeck) for (let k = 0; k < 3; k++) t.index.push(v + k, v + k + 1, v + k + 4, v + k + 1, v + k + 5, v + k + 4);
-      if (out(a.x, a.z) > RAILS) return;
+      if (out(a.x, a.z) > RAILS && !yard) return;
       const r = cell(rails, a);
       railStrips((off, w, up, colour) => {
         const v = r.position.length / 3;
@@ -92,7 +110,7 @@ async function draw(ctx, tracks, out, pause) {
           r.color.push(...iron[colour]);
         }
         r.index.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
-      });
+      }, yard);
     });
     if (n % 20 === 19) await pause();
   }
@@ -143,6 +161,7 @@ async function draw(ctx, tracks, out, pause) {
   make(beds, bedMaterial(ctx, ctx.materials.use(BED_PHOTOS)), 'beds');
   make(walls, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'walls');
   make(rails, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'rails');
+  group.add(yardWagons(ctx, lines, H, LIFT + 0.08));
   return group;
 }
 

@@ -1,7 +1,7 @@
 /* The live card: a line of words beside the credits, or a plain dark panel above them. */
 #live-card { position: fixed; right: var(--hud-gap); bottom: 76px; z-index: 5; color: var(--hud-ink); font: 14px/1.35 var(--type); }
-#live-card:not(.open) { right: calc(var(--hud-gap) + 104px); bottom: 41px; } /* one line with the credits */
-#live-card[hidden], #live-card.open .badge, #live-card:not(.open) .card, html.live-card #updates-link { display: none; }
+#live-card:not(.open) { right: calc(var(--hud-gap) + 286px); bottom: 41px; } /* one line with the credits */
+#live-card[hidden], #live-card.open .badge, #live-card:not(.open) .card { display: none; }
 #live-card .card { background: var(--hud-bg); }
 #live-card button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 #live-card .badge { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 9px; font-weight: 600; text-shadow: var(--sky-shade); }
@@ -15,20 +15,19 @@
 #live-card .card { box-sizing: border-box; width: 356px; padding: 8px 14px 12px; }
 #live-card header { display: flex; align-items: center; gap: 9px; }
 #live-card header strong { flex: 1; font-size: 16px; }
-#live-card header button { width: 28px; height: 28px; padding: 0; font-size: 19px; line-height: 1; }
-#live-card header button:last-child { margin: 0 -8px 0 -7px; }
+#live-card header button { width: 28px; height: 28px; margin-right: -8px; padding: 0; font-size: 19px; line-height: 1; }
 #live-card header button:hover { background: #ffffff1f; }
 #live-card .count { margin: 0 0 6px; color: var(--hud-dim); }
 #live-card ul { list-style: none; margin: 0 -8px 8px; padding: 0; overflow: hidden; }
-#live-card li { overflow: hidden; }
-#live-card li a { display: flex; gap: 10px; padding: 6px 8px; color: inherit; text-decoration: none; }
+#live-card li { display: flex; overflow: hidden; }
+#live-card li a { flex: 1; min-width: 0; padding: 6px 8px 6px 10px; color: inherit; text-decoration: none; }
 #live-card li a:hover { background: #ffffff14; }
-#live-card .pair { display: flex; gap: 2px; flex: none; align-self: flex-start; }
+#live-card .pair { display: flex; gap: 2px; flex: none; align-self: flex-start; margin: 6px 0 6px 8px; padding: 0; cursor: zoom-in; }
+#live-card .pair:hover { outline: 2px solid var(--hud-accent); }
 #live-card .pair > span { position: relative; overflow: hidden; background: #ffffff14; }
 #live-card .pair img { position: absolute; max-width: none; }
 #live-card .pair.lost { visibility: hidden; }
 #live-card .pair i { position: absolute; left: 3px; bottom: 3px; padding: 0 4px; background: #0e1c28cc; font: 600 9px/13px var(--type); }
-#live-card .text { flex: 1; min-width: 0; }
 #live-card .text b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.25; font-weight: 600; overflow-wrap: anywhere; }
 #live-card small { display: flex; margin-top: 2px; font-size: 11.5px; color: var(--hud-dim); white-space: nowrap; }
 #live-card small span { overflow: hidden; text-overflow: ellipsis; }
@@ -36,7 +35,7 @@
 #live-card em { display: inline-block; margin-top: 3px; padding: 0 6px; background: #ffffff1f; font: 11px/17px var(--type); }
 #live-card .all { color: var(--hud-accent); font-weight: 600; text-underline-offset: 2px; }
 /* On a phone the right side belongs to the thumb: the badge goes below the words of the menu (from the air above them), the card opens over the lower edge. */
-html.touch #live-card:not(.open) { left: var(--hud-gap); right: auto; top: 48px; bottom: auto; z-index: 4; }
+html.touch #live-card:not(.open) { left: var(--hud-gap); right: auto; top: calc(8px + var(--menu, 40px)); bottom: auto; z-index: 4; }
 html.touch #live-card.open { bottom: var(--hud-gap); z-index: 6; }
 html.touch #live-card .badge { min-height: 40px; }
 html.touch #live-card .card { background: #0e1c28f7; } /* it lies over other words */
@@ -45,4 +44,5 @@ html:has(#sky-ui:not(.closed)).touch #live-card:not(.open) { visibility: hidden;
 html.touch #live-card header button { width: 40px; height: 40px; }
 @media (prefers-reduced-motion: reduce) { #live-card.now .card .dot::after { animation: none; } }
 @media (max-width: 1240px) { html:not(.touch, .flying) #live-card:not(.open) { bottom: 7px; } html:not(.touch, .flying) #live-card.open { bottom: 44px; } }
-html.touch.flying #live-card:not(.open) { top: auto; bottom: 44px; }
+html.touch.flying #live-card:not(.open) { top: auto; bottom: calc(2px + var(--menu, 40px)); left: 142px; max-width: calc(100vw - 146px); } /* beside "Ride" and "Walk" */
+@media (max-width: 520px) { html:not(.touch) #live-card:not(.open) { right: calc(var(--hud-gap) + 172px); } html:not(.touch) #updates-link:has(~ #live-card:not([hidden])) { display: none; } } /* a narrow window has no room for both */

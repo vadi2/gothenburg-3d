@@ -1,6 +1,6 @@
 """Bus bays, lay-bys and extra lanes: where the kerb of a street steps back for a while (T45).
 
-Usage: python3 pipeline/lay_bys.py RAW_DIR [DATA_DIR]   (default: public/data; after street_widths.py; twice changes nothing; then run pack.py)
+Usage: python3 pipeline/lay_bys.py RAW_DIR [DATA_DIR]   (default: public/data; after street_widths.py; twice changes nothing)
 
 street_widths.py gives a street one width from junction to junction. Here every kerb of the city's base map (CC0) is measured against that:
 where it lies further out by an even depth, a piece of road of class "layby" swings out of the edge of the street and back, "w" wide
@@ -13,6 +13,7 @@ from shapely import STRtree
 from shapely.geometry import LineString, Polygon
 
 from cycle_paths import Lines, line_of, read
+import pack
 from no_pavements import BARE, LEFT, RIGHT
 from street_widths import USUAL, Edges, kerb, rings
 
@@ -122,4 +123,4 @@ if __name__ == "__main__":
     data = load("roads")
     new = fix(data["segments"], read(pathlib.Path(sys.argv[1]))[1], rings(load("buildings")["buildings"], load("water")["water"]), load("bays")["rows"])
     print(f"{len(new)} lay-bys, {sum(line_of(s['p'], 0.1).length for s in new) / 1000:.1f} km")
-    (folder / "roads.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    pack.write_layer(folder / "roads.json", data)

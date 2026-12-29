@@ -1,0 +1,209 @@
+"""Small green places that the map has wrong or not at all (T46): the entrance park of Slottsskogsvallen, Fjärdingsparken, two woods, a gravel pitch and a nursery, and some places in the west of Slottsskogen.
+
+Usage: python3 -I pipeline/small_parks.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pillow, pyproj, pyshp, scipy, shapely, tifffile)
+Run it after all other scripts that change landuse, roads, trees, cemetery-walls, park-hedges, park-fences or canopy. Running it again changes nothing.
+Sources, all by Göteborgs Stad, CC0, no account needed: the aerial photos of 2023 (the entrance park) and 2025, outlines read off them to about half a metre,
+and the survey of the ground (Baskarta SHP) for the entrance park's walls (lines "Mur", with the height of the top) and its hedges, which the survey outlines as fences ("Staket"). How tall the two woods are: canopy.py.
+
+The entrance park was built in 2021, after the map's outlines: a triangle of rolled pink gravel round the old basin, a labyrinth of hedges, a yard of asphalt with
+a stage and a court of concrete steps. src/features/entrance-park.js sets the stage, the steps and the mirrors, src/yards/entrance-ground.js the pads and lines on the ground.
+"""
+import json, pathlib, sys
+
+import numpy as np
+import shapely
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import canopy
+import pack
+from build_city import dm
+from cemetery_walls import QUAY, outline
+from crowns import KM, NORTH, WEST
+from measure_heights import M_LAT, M_LON, ORIGIN, Remote
+
+# World metres, x east and z south, as in the game.
+TRIANGLE = [(-1674.4, 3061.8), (-1670.2, 3061), (-1664.6, 3069), (-1586.4, 3056.6), (-1583.4, 3051.4), (-1573, 3053.6), (-1573, 3055), (-1594.4, 3096), (-1604.7, 3115.6), (-1595, 3120.6),
+            (-1592, 3122), (-1593.2, 3124.2), (-1605.6, 3118.4), (-1619.3, 3146), (-1619.3, 3172.6), (-1628.9, 3172.6), (-1628.9, 3146.2), (-1665, 3089.8), (-1675.2, 3072.6)]
+LABYRINTH = [(-1573, 3055), (-1564, 3056.4), (-1561.2, 3059.8), (-1568.2, 3074), (-1577, 3088.6), (-1583.2, 3101.6), (-1594.4, 3096)]
+LAWN = [(-1564, 3056.4), (-1551, 3056.2), (-1546, 3059.8), (-1543.4, 3066), (-1546.6, 3069.6), (-1550, 3066.6), (-1555, 3063), (-1556.6, 3067.4), (-1555.8, 3074), (-1558.2, 3079), (-1557.6, 3082), (-1562.4, 3090.6),
+        (-1567.9, 3095.2), (-1570.4, 3100.6), (-1575.6, 3097.8), (-1577, 3088.6), (-1568.2, 3074), (-1561.2, 3059.8)]
+YARD = [(-1551, 3056.2), (-1541, 3056.6), (-1536, 3060), (-1535.2, 3067.4), (-1537.9, 3070), (-1540.4, 3068.8), (-1545.8, 3079.4), (-1541, 3081.9), (-1544.1, 3088), (-1546.2, 3087), (-1550.9, 3095.9), (-1545.5, 3098.7),
+        (-1551.3, 3110.1), (-1546.1, 3113), (-1549.6, 3120), (-1545.9, 3122), (-1553.9, 3137.7), (-1558.6, 3135.6), (-1567, 3131.6), (-1577, 3130.4), (-1585, 3126.4), (-1590.6, 3122.6), (-1579, 3099.4),
+        (-1570.4, 3100.6), (-1567.9, 3095.2), (-1562.4, 3090.6), (-1557.6, 3082), (-1558.2, 3079), (-1555.8, 3074), (-1556.6, 3067.4), (-1555, 3063), (-1550, 3066.6), (-1546.6, 3069.6), (-1543.4, 3066), (-1546, 3059.8)]
+COURT = [(-1594.4, 3096), (-1583.2, 3101.6), (-1592, 3122), (-1595, 3120.6), (-1604.7, 3115.6)]
+PARK = (-1610, 3055, -1526, 3140)  # x, z: every fence of park_fences.py in here is the outline of a hedge
+# The middle lines of the hedges and the walls. A wall's first number is its top above the sea, m.
+HEDGES = [
+    [(-1561.4, 3091), (-1557.1, 3082.3)], [(-1574.4, 3097.7), (-1570.3, 3099.8)], [(-1529.5, 3056.9), (-1534.7, 3067.8)], [(-1539.5, 3070), (-1544.1, 3079.2)], [(-1545.4, 3088.1), (-1549.2, 3095.8)],
+    [(-1559, 3105.5), (-1564.7, 3102.7)], [(-1557, 3102.3), (-1555.1, 3098.5)], [(-1549.3, 3058.3), (-1551.3, 3061.9)], [(-1556.2, 3124.2), (-1558.6, 3128.9)], [(-1560.9, 3135.1), (-1566.1, 3132.3)], [(-1552.2, 3117.8), (-1556.5, 3115.5)],
+    # the labyrinth; two ends stop half a metre early, or park-hedges.js would leave out their last piece, too near the path
+    [(-1593.2, 3096.9), (-1586.5, 3084.1)], [(-1584.9, 3080.8), (-1572.2, 3056)], [(-1576.7, 3089.2), (-1581.8, 3099.2)], [(-1580.2, 3094.2), (-1586, 3091.4)], [(-1585.6, 3100.3), (-1588.8, 3098.4), (-1586.6, 3094.2)],
+    [(-1575.1, 3086.1), (-1572.9, 3081.6), (-1579.4, 3078.2)], [(-1572, 3078.1), (-1577.1, 3075.5), (-1575.1, 3071.7)], [(-1574.2, 3069.8), (-1572.4, 3066.2), (-1566.3, 3069.2)],
+    [(-1565.6, 3065.7), (-1570.7, 3063), (-1569.3, 3060.2)], [(-1568.7, 3057.4), (-1562.3, 3060.3), (-1564, 3063.7)],
+]
+WALLS = [
+    (21.8, (-1553.6, 3137.9), (-1545.5, 3121.8)), (22.2, (-1535.7, 3067.4), (-1530.3, 3056.2), (-1527.2, 3057.7)),
+    (21.8, (-1548.9, 3119.7), (-1545.7, 3112.8), (-1550.9, 3110), (-1545.1, 3098.6), (-1550.5, 3095.8), (-1546.1, 3087.4), (-1544, 3088.4), (-1540.7, 3081.7), (-1545.4, 3079.3), (-1540.3, 3069.1), (-1537.6, 3070.5), (-1536.6, 3068.8)),
+    (21.5, (-1554.3, 3062.8), (-1557, 3061.4)), (21.8, (-1545.3, 3060.1), (-1550, 3057.6)), (21.5, (-1556.1, 3073.5), (-1553.7, 3068.7), (-1556.5, 3067.2)), (21.7, (-1547.8, 3068.9), (-1545.2, 3070.1), (-1544.3, 3068.2)),
+    (21.6, (-1556.1, 3082.7), (-1558.6, 3087.6)), (21.6, (-1554, 3098.8), (-1556.3, 3103.1), (-1560.5, 3100.9)), (21.5, (-1558.5, 3104.6), (-1564, 3101.8), (-1560.4, 3094.6)), (21.3, (-1567.7, 3095.3), (-1570.3, 3100.5)),
+    (21.6, (-1552.6, 3118.6), (-1556.9, 3116.5), (-1558.2, 3119)), (21.5, (-1558.5, 3122.8), (-1555.4, 3124.3)), (21.3, (-1560.7, 3112.2), (-1564.2, 3110.3)),
+    # seats on the slope above, looking down at the stage
+    (24.1, (-1529.1, 3076.2), (-1531, 3075.3), (-1534, 3081.1), (-1532.2, 3082.1)), (25.6, (-1529.5, 3094.3), (-1531.5, 3093.3), (-1528.9, 3088), (-1526.8, 3089.1)), (26.1, (-1528.9, 3100.4), (-1531.6, 3105.7), (-1530, 3106.5)),
+    (25.1, (-1522.3, 3077), (-1519.6, 3071.7), (-1517.1, 3073)), (26.6, (-1522.4, 3093), (-1519.8, 3087.6), (-1517.8, 3088.6)), (21.6, (-1555.2, 3150.8), (-1558.7, 3157.7), (-1555.3, 3159.4)),
+]
+MADE, THICK, HIGH = "concrete", 4, 5  # as cemetery-walls.js calls it; dm; dm above the ground, all of them within a hand
+
+# Where the paths run now, by what they were in the map: their first and last point there, dm. None: gone. CUT: the points of the map's line that are left out;
+# in the yard nothing but white lines shows where people run, see src/yards/entrance-ground.js.
+BASIN = [(-1668, 3071.8), (-1640, 3067.3), (-1577.5, 3057.8), (-1582.6, 3069), (-1606, 3114), (-1607.5, 3117), (-1619.4, 3140), (-1624.2, 3149), (-1636, 3130), (-1662.6, 3089.3), (-1668, 3071.8)]
+PATHS = {
+    (-16149, -31260, -15884, -30688): [*BASIN[7:], *BASIN[1:3]],
+    (-15719, -30461, -16242, -31893): [(-1577, 3052.5), *BASIN[2:8], (-1624.3, 3176.9)],
+    (-15919, -31233, -16086, -31146): [(-1591.9, 3123.3), BASIN[5]],
+    (-16332, -31257, -16613, -31457): [BASIN[8], (-1661.3, 3145.7)],
+    (-16598, -30865, -16877, -31069): [BASIN[9], (-1687.7, 3106.9)],
+    (-16744, -30608, -16644, -30741): [(-1674.4, 3060.8), BASIN[0]],
+    (-14553, 18648, -13360, 18467): [(-1455.3, -1864.8), (-1443, -1868.7), (-1429, -1870.4), (-1413, -1870.6), (-1398, -1870), (-1386, -1867.6), (-1368, -1863), (-1353, -1858), (-1336, -1846.7)],  # in Fjärdingsparken
+    (-16222, -31769, -15669, -30425): None,  # a drive
+    (-15439, -30508, -15670, -31037): None,  # across the pads and walls of the yard
+    (-1320, -3071, -218, -3072): [(-132, 307.1), (-117.7, 314.7), (-102.7, 314), (-97.9, 316.3), (-93.2, 318.1), (-86.9, 318.4), (-78.5, 316.7), (-72.6, 312.6), (-57.4, 305.8), (-52.5, 297.6), (-37.3, 302.6), (-33.9, 303.7)],  # by the cathedral: up to the paving
+    (-18557, -27418, -18364, -27482): None,  # in the orchard, see ROUNDS
+    (-15598, -30601, -15470, -30750): [(-1559.8, 3060.1), (-1554.8, 3052.3)],
+}
+CUT, LANES_END = (-15783, -30979, -16946, -32186), (-1560.4, 3137)
+PLOTS = (-1158, 3468)  # the kitchen gardens in Änggården: the shade of the wood on them had been taken for evergreens
+PAVED = [[(-1571.9, 3046.1), (-1577, 3052.5)], [(-1624.3, 3176.9), (-1624.2, 3189.3)]]  # both ends of the walk, across the pavement and the lane: asphalt
+BIRCHES = [(-1655, 3090), (-1640, 3070), (-1613, 3066), (-1600, 3086), (-1613, 3114), (-1636, 3118)]  # weeping birches round the basin, older than the park
+MORE = [(-1649.8, 3090.2)]
+FELLED = [(-1579.2, 3100.4), (-1589.6, 3120.4), (-1620, 2363.6), (-1640, 2204.8)]  # on the lane and beside it, and in the pens: nothing stands there
+
+# Woods up to the street and the plots, where the map's wood ends too early. The second one's western side is the edge of the map.
+WOODS = {
+    "Eklandagatan": [(1143, 1524), (1147, 1528), (1157.6, 1536), (1165.6, 1549), (1172, 1563.6), (1176, 1577), (1174, 1584), (1162, 1594), (1157.6, 1608), (1145, 1623), (1132, 1629), (1100, 1640), (1100, 1500), (1114, 1506), (1130, 1529)],
+    "Sanna": [(-3892, 2522), (-3914, 2523), (-3935, 2538), (-3950, 2555), (-3936, 2572), (-3934, 2590), (-3946, 2612), (-3962, 2630), (-3971, 2638), (-3971, 2694), (-3902, 2654)],
+}
+# Beyond the eastern edge: a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
+GROUND = [
+    ("gravel", [(4273.5, -309), (4302, -323), (4307, -320), (4316, -308), (4323, -287), (4329, -273), (4333.5, -261), (4327, -257), (4315, -257), (4301, -244), (4296, -251), (4293, -268), (4287, -288), (4280, -303)]),
+    ("gravel", [(4044, -563), (4051, -554), (4056, -556), (4076, -544), (4071.5, -537.5), (4078, -520), (4082, -513), (4076, -508), (4066, -514), (4030.5, -542)]),
+    ("allotments", [(4044, -563), (4050, -551), (4046, -544), (4059, -538), (4054, -532), (4070, -520), (4066, -514), (4048, -526), (4030.5, -542)]),
+    ("allotments", [(4056, -556), (4076, -544), (4071.5, -537.5), (4053, -550)]),
+]
+
+# Fjärdingsparken on Hisingen, finished in November 2023: a mown meadow dug out to hold the rain of a cloudburst, with beds round it, and beds in pink gravel
+# south of the path. The fenced rings of the survey (park-fences.json) in RINGS, x0, z0, x1, z1, are beds as well.
+FJARDING = [
+    ("meadow", [(-1445.7, -1892.7), (-1443.3, -1896.3), (-1440, -1899.7), (-1435.3, -1902.7), (-1429.3, -1905.3), (-1423.3, -1906.8), (-1417.3, -1907.5), (-1412, -1906.5), (-1406.7, -1904.1), (-1400, -1900.3), (-1395.3, -1897), (-1392, -1893.7), (-1390, -1890.8), (-1386.7, -1891.7), (-1386, -1886.7), (-1383.7, -1880.7), (-1387, -1880.7), (-1387.7, -1876), (-1390, -1870.1), (-1394.7, -1871.2), (-1400, -1872), (-1410, -1872.8), (-1420, -1873.3), (-1430, -1873.7), (-1436.7, -1873), (-1442.7, -1871.9), (-1445.7, -1876), (-1447.7, -1882), (-1447.3, -1887.3)]),
+    ("gravel", [(-1443.3, -1862.3), (-1437.3, -1860.3), (-1424.7, -1855.7), (-1419.3, -1854.6), (-1412, -1855.9), (-1406.7, -1853.7), (-1406.7, -1850.3), (-1412, -1847), (-1422.7, -1844.3), (-1434.7, -1842.1), (-1444, -1841), (-1446.7, -1838.6), (-1454.7, -1838.3), (-1457.1, -1845), (-1455.7, -1851.7), (-1450.7, -1855), (-1448, -1859)]),
+    ("flowerbed", [(-1458.7, -1907.7), (-1430.7, -1907.2), (-1429.2, -1905.3), (-1435.3, -1902.7), (-1440, -1899.7), (-1443.3, -1896.3), (-1445.7, -1892.7), (-1450, -1893.7), (-1455.7, -1896.3), (-1459, -1900), (-1459.3, -1904.7)]),
+    ("flowerbed", [(-1405.3, -1905.5), (-1386.7, -1905), (-1378.7, -1904.7), (-1377.7, -1902.3), (-1381.3, -1900.7), (-1384.7, -1897.7), (-1386.7, -1893.3), (-1390, -1890.8), (-1392, -1893.7), (-1395.3, -1897), (-1400, -1900.3), (-1406.7, -1904.1)]),
+    ("flowerbed", [(-1366, -1903.3), (-1350.3, -1903), (-1346.4, -1903), (-1346.4, -1888), (-1352.7, -1892), (-1356.7, -1897), (-1362, -1900.7)]),
+    ("flowerbed", [(-1387, -1880.7), (-1383.7, -1880.7), (-1381.3, -1878), (-1376.7, -1874), (-1371.3, -1871.3), (-1365.3, -1869.9), (-1362.8, -1869.3), (-1361.7, -1862.5), (-1367.3, -1864.3), (-1377.3, -1867.7), (-1390, -1870.1), (-1387.7, -1876)]),
+]
+# The west of Slottsskogen: two yards of the animal park, and in the orchard two rounds of grey gravel, one with a path of its own that nobody can see on the photo.
+YARDS = [
+    ("gravel", [(-1588, 2131), (-1580, 2129.5), (-1571, 2130.5), (-1563, 2133), (-1561.6, 2138), (-1565, 2146), (-1569, 2150), (-1569.4, 2143.6), (-1569.8, 2138.6), (-1585, 2138.4), (-1588, 2139.6)]),
+    ("gravel", [(-1549.5, 2162.5), (-1543, 2164), (-1531, 2166), (-1526, 2168.5), (-1521.6, 2173), (-1519.6, 2184), (-1534, 2185.6), (-1543.5, 2185.8), (-1545.6, 2177), (-1548, 2169)]),
+]
+ROUNDS = [((-1855.8, 2741.8), 4.2), ((-1883.2, 2756.8), 3.1)]
+KINDS = {  # trees that are something else than the photo made of them: a Lombardy poplar some 20 m high, by its shadow, and in Azaleadalen low evergreen bushes, by the heights of canopy.py
+    "poplar": [(-1901.2, 2289.2)],
+    "scrub": [(-1786.4, 2342.4), (-1781.6, 2331.6), (-1781.2, 2338.8), (-1778.8, 2339.2), (-1772.8, 2341.6)],
+}
+CRUSHED = [("bare", [(1628, -2341), (1650, -2331), (1723, -2305), (1722, -2300), (1776, -2280), (1778, -2275), (1768, -2252), (1675, -2252), (1684, -2280), (1621, -2303), (1616, -2312)])]  # cleared land south of the bridges at Marieholm
+RINGS = (-1450, -1895, -1400, -1838)
+
+
+# The end of the drive to Lilla Änggården, from its yard to where the path crosses: gravel on the photo of 2025, a service road in the map, which is drawn as asphalt.
+# What it is made of farther up cannot be seen under the trees.
+GRAVELLED = (-11704, -33521), (-11543, -33275)
+
+def flat(points):
+    return dm([(x, -z) for x, z in points])
+
+
+def ring(points):
+    return shapely.Polygon([(x, -z) for x, z in points])
+
+
+def main(raw="data-raw", data="public/data"):
+    data = pathlib.Path(data)
+    load = lambda name: json.loads((data / f"{name}.json").read_text())
+    save = lambda name, layer: (data / f"{name}.json").write_text(json.dumps(layer, separators=(",", ":")))
+
+    layer = load("landuse")
+    first = lambda c, x, z: next(o for o in layer["landuse"] if o["c"] == c and outline(o["r"]).contains(shapely.Point(x, -z)))
+    basin = first("grass", -1650, 3091)["r"][0]  # what is new lies on top of everything (pack.py): the gravel leaves out the lawn round the basin
+    new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND, *FJARDING, *CRUSHED, *YARDS]
+    ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
+    in_rings = lambda p: RINGS[0] < p[0] / 10 < RINGS[2] and RINGS[1] < -p[1] / 10 < RINGS[3]
+    ours += [{"r": [flat(shapely.Point(at).buffer(r, 6).exterior.coords[:-1])], "c": "gravel", "yard": 9, "new": 1} for at, r in ROUNDS]
+    rings = [f["p"] for f in load("park-fences")["fences"] if f["p"][:2] == f["p"][-2:] and in_rings(f["p"])]
+    ours += [{"r": [p[:-2]], "c": "flowerbed", "new": 1} for p in rings]
+    earlier = lambda o: o.get("new") and o["c"] == "flowerbed" and in_rings(o["r"][0])  # as the survey had them before
+    mine = [o["r"] for o in ours]  # by their outlines, as gravel_tone.py may have marked them since
+    items = [o for o in layer["landuse"] if not (o.get("new") and o["r"] in mine) and not earlier(o)]
+    old = 1 + items.index(first("park", -1560, 3080))  # not at the end, where every pull request meets
+    layer["landuse"] = items[:old] + ours + items[old:]
+    plots = outline(first("allotments", *PLOTS)["r"])
+    pack.write_layer(data / "landuse.json", layer)
+
+    layer = load("roads")
+    segments = []
+    for s in layer["segments"]:
+        key = (*s["p"][:2], *s["p"][-2:])
+        if key in PATHS and PATHS[key] is None:
+            continue
+        if key == CUT:
+            south = next(i for i in range(0, len(s["p"]), 2) if s["p"][i + 1] < -LANES_END[1] * 10 and s["p"][i] < -15800)
+            s = s | {"p": flat([LANES_END]) + s["p"][south:]}
+        if key[:2] == GRAVELLED[0] and s["c"] == "service":
+            at = next(i for i in range(0, len(s["p"]), 2) if tuple(s["p"][i:i + 2]) == GRAVELLED[1])
+            segments.append({"t": s["t"], "c": "track", "p": s["p"][:at + 2], "new": 1})
+            s = s | {"p": s["p"][at:]}
+        segments.append(s | {"p": flat(PATHS[key])} if key in PATHS else s)
+    ends = [{"t": "road", "c": "footway", "p": flat(p), "s": 1, "new": 1} for p in PAVED]
+    layer["segments"] = segments + [s for s in ends if s not in segments]
+    pack.write_layer(data / "roads.json", layer)
+
+    layer = load("trees")
+    round_basin = ring(BIRCHES)
+    gone, more = ([tuple(flat([p])) for p in points] for points in (FELLED, MORE))
+    stands = {kind: [q for q in zip(p[::2], p[1::2]) if q not in gone] for kind, p in layer["trees"].items()}
+    birches = [q for kind, here in stands.items() if kind != "birch" for q in here if round_basin.contains(shapely.Point(q[0] / 10, q[1] / 10))]
+    stands = {kind: here if kind == "birch" else [q for q in here if q not in birches] for kind, here in stands.items()}
+    stands["scotspine"] = [q for q in stands["scotspine"] if not plots.contains(shapely.Point(q[0] / 10, q[1] / 10))]
+    for kind, points in KINDS.items():
+        here = [tuple(flat([p])) for p in points]
+        stands = {k: [q for q in s if q not in here] if k != kind else s + [q for q in here if q not in s] for k, s in stands.items()}
+    known = set(stands["birch"])
+    stands["birch"] += [q for q in birches + more if q not in known]
+    layer["trees"] = {kind: [v for q in here for v in q] for kind, here in stands.items()}
+    for name, points in WOODS.items():
+        wood = ring(points)
+        near = [g for w in layer["woods"] if (g := outline(w["r"])).dwithin(wood, 1) and not g.equals_exact(wood, 0.1)]
+        print(name, "touches", len(near), "woods")
+        parts = [g for g in shapely.get_parts(wood.difference(shapely.union_all(near))) if g.area > 100]
+        layer["woods"] += [w for g in parts if (w := {"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)]}) not in layer["woods"]]
+    pack.write_layer(data / "trees.json", layer)
+
+    layer = load("canopy")  # it leaves out what no map called a wood
+    tall = canopy.heights(pathlib.Path(raw), WEST, NORTH, KM * 1000, ORIGIN, M_LON, M_LAT, Remote)
+    x, y = np.meshgrid(*(at + (np.arange(KM * 100) + 0.5) * canopy.SQUARE * way for at, way in ((WEST, 1), (NORTH, -1))))
+    inside = shapely.contains_xy(shapely.union_all([ring(p) for p in WOODS.values()]), x, y)
+    found = canopy.framed(canopy.squares(tall, np.empty((0, 2)), inside.repeat(canopy.SQUARE, 0).repeat(canopy.SQUARE, 1), WEST, NORTH), WEST)
+    layer["rows"] = [{"h": "".join(b if a == "0" else a for a, b in zip(r["h"], f["h"]))} for r, f in zip(layer["rows"], found)]
+    pack.write_layer(data / "canopy.json", layer)
+
+    layer = load("cemetery-walls")
+    ours = [{"s": MADE, "t": THICK, "p": [v for p in line for v in (*flat([p]), round((top - QUAY) * 10), HIGH, HIGH)]} for top, *line in WALLS]
+    layer["walls"] = sorted([w for w in layer["walls"] if w["s"] != MADE] + ours, key=lambda w: w["p"])
+    save("cemetery-walls", layer)
+
+    here = lambda p: PARK[0] < p[0] / 10 < PARK[2] and PARK[1] < -p[1] / 10 < PARK[3]
+    save("park-fences", {"fences": [f for f in load("park-fences")["fences"] if not here(f["p"])]})
+    save("park-hedges", {"hedges": sorted([h for h in load("park-hedges")["hedges"] if not here(h)] + [flat(h) for h in HEDGES])})
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

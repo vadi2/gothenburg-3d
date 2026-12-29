@@ -49,6 +49,8 @@ export function createPost(ctx) {
     fog: { value: new THREE.Vector2() }, mood: { value: new THREE.Vector2() }, time: { value: 0 }, aspect: { value: 1 },
   });
 
+  const rare = [[rays, shafts], [defocus, soft], [reflect, mirror]]; // not in every picture
+
   const resize = () => {
     renderer.getDrawingBufferSize(size); // follows both the window and perf.js, which lowers the pixel ratio
     if (size.equals(current)) return;
@@ -91,6 +93,7 @@ export function createPost(ctx) {
    */
   const focus = (noon) => {
     const away = camera.position.distanceTo(ctx.player.position);
+    if (ctx.player.walking) { lens.value.set(20, 0); return; } // eyes look at one thing after another, and all of it is sharp
     lens.value.set(Math.max(20, away * 4), 0.0021 * (1 - THREE.MathUtils.smoothstep(away, 12, 40)) * (1 - noon));
   };
 
@@ -116,6 +119,7 @@ export function createPost(ctx) {
     blur.material.uniforms.step_.value.set(0, 1 / shade[0].height);
     draw(blur, shade[0], shade[1]);
 
+    for (const [quad, to] of rare.splice(0)) draw(quad, to); // once behind the loading screen, or their programs hold up the ride
     if (sunAt.value.z) draw(rays, shafts);
     if (lens.value.y) draw(defocus, soft);
     wet.value = sky?.rain ? 1 : 0;

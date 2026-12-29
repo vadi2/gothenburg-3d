@@ -37,10 +37,14 @@ this page used to say pale brown brick and two pointed caps on corner bays, and 
   **One square brick tower**, a little right of the middle of the front seen from the square: it stands out from the wall, rises about two floors above the eaves and carries an eight-sided top with a ring of dark windows and a low pyramid of green copper `#7b8b8b`.
   At the north end of the front **slim bays** with the same window ring and a small copper pyramid, lower than the roof ridge; at the south end a bay with a dark glazed top, without copper.
   Darker red bands of brick at the fourth and fifth floor. Ground floor with round arches in the same brick, red doors, shops. Small white windows in pairs and threes, some with round tops, no surrounds. Black iron balconies on the bays.
+- *In sun* ([linneplatsen], page 30, seen from Rosengatan's corner): pinkish grey brick `#e3d9d1`, `#696368` in shade, tiles `#9d695f`; the ground floor of rough pale stone up to the arches; between the two slim bays towards Linnégatan **four balconies with parapets of pale stone**; dark red brick under the bays. Architect Hj Zetterström. *Game*: these colours, the parapets and the red brick since 26 December; the rough stone is still missing.
 - *Game* (0bc3686a, from -862,1868): pale beige brick with bands, pale stone ground floor and white corner stones, **two tall pointed hoods** like a castle's.
 
 **Bäckebron**, 1924, on the corner of Linnégatan (-906,1756). Six floors, yellow brick, red sheet roof with a row of dormers and chimneys, corner cut off with a crown on top. In sun the wall is warm yellow, `#c7b285` to `#e5d1aa`; the `#a89f8a` in the table above is too grey ([seen since](annedal-crossing.md#linnéplatsen-again-t47s-repairs-on-48eefa65)).
-Narrow front gardens with clipped small trees. *Game*: pink plaster.
+Narrow front gardens with clipped small trees. Architect M Erichs; plaster on the yard's side, windows of six panes ([linneplatsen], page 30, with a photo of both fronts in sun, wall `#dfc897`, roof `#c56b70`).
+Along Linnégatan **two shallow bays** from the second to the fifth floor, on them the wide balconies of the top floor; beside the corner a column of small balconies on the three upper floors; tall shop windows and a door of varnished wood on the ground floor.
+*Game*: built as a model since 26 December (T47), `src/features/landmarks/backebron.js`.
+**The two houses of 1904** (-745,1716 and -774,1753) by J Andersson, same report, page 31, with two photos: described in [Annedal](annedal.md). *Game*: built as a model since 26 December (T47), `src/features/landmarks/slottsskogsledet.js`.
 
 **Slottsskogsledet's rounded house**, 1985 (-843,1825 and -798,1791), from -895,1895 facing yaw 38. Nine floors and an attic. The front is one long inward curve; at both ends and between the
 parts stand **dark glazed bays from top to bottom**. Two ground floors in smooth pinkish stone. Dark red sheet roof in a mansard. 

@@ -1,12 +1,12 @@
 // Smoke test: build must already exist (npm run build). Starts `vite preview`, loads the game in
 // headless Chromium, checks it boots without feature errors, rides at least 10 m, and saves screenshots.
 // Usage: node tests/smoke.mjs [outDir]
-// run-all: 148 s, 5.4 GB
+// run-all: 148 s, 7.7 GB
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
-import { drawOnce, paceFrames, screenshot, startUndrawn } from './lib/frames.mjs';
+import { drawOnce, gameReady, paceFrames, screenshot, startUndrawn } from './lib/frames.mjs';
 
 // Prefer a project-local playwright; fall back to the globally installed one (cloud sessions have it).
 let pw;
@@ -38,8 +38,8 @@ try {
   await startUndrawn(page);
   const shot = async (name) => { const drawn = await drawOnce(page); await screenshot(page, { path: `${out}/${name}.png` }); return drawn; };
   const t0 = Date.now();
-  await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0`);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 400_000 });
+  await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0`, { waitUntil: 'commit' });
+  await gameReady(page);
   const info = await page.evaluate(() => ({ timings: window.__game.ctx.timings, stats: window.__game.ctx.stats, errors: window.__game.errors }));
   info.wallClockReadyMs = Date.now() - t0;
   await page.waitForTimeout(1500);

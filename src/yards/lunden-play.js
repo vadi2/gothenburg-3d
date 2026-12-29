@@ -1,7 +1,10 @@
 // The yards of two preschools in Lunden (T41), traced to about half a metre in the city's aerial photo of 2025 (CC0). See docs/reference/lunden.md.
 
+import { LUNDEN_COURTS } from './lunden-courts.js';
+
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. */
 export const LUNDEN_GROUND = [
+  ...LUNDEN_COURTS,
   ['gravel', [[1876.5, 111.0], [1872.4, 114.5], [1872.2, 117.5], [1882.0, 121.0], [1904.0, 120.0], [1905.0, 114.0], [1907.2, 108.0], [1905.0, 100.0], [1900.5, 91.8], [1896.2, 95.2]]], // the one on the hill, 1880,97
   ['asphalt', [[2803.4, 274.9], [2807.0, 275.0], [2809.0, 273.0], [2808.8, 244.2], [2803.4, 244.2], [2803.4, 247.4], [2806.8, 247.4], [2806.8, 251.3], [2803.4, 251.3], [2803.4, 260.2], [2807.0, 260.2], [2807.0, 263.2], [2803.4, 263.2]]], // the one by the playing field, 2803,272: asphalt between its wings, with green rubber
   ['asphalt', [[2790.0, 274.7], [2803.4, 274.9], [2803.4, 263.2], [2797.3, 263.2], [2797.3, 260.2], [2803.4, 260.2], [2803.4, 251.3], [2800.0, 251.3], [2800.0, 247.4], [2803.4, 247.4], [2803.4, 244.2], [2798.3, 244.2], [2795.2, 261.0], [2793.5, 267.6], [2790.0, 267.8], [2790.0, 269.2], [2794.2, 269.4], [2794.2, 273.2], [2791.0, 274.2], [2790.0, 273.9]]],

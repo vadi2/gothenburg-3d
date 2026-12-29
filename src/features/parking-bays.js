@@ -1,7 +1,7 @@
 // The parking bays that the map has as areas of their own, beside streets and where no aisle is mapped: public/data/bays.json, from
 // pipeline/bays.py. This file finds out which side they are driven into from, paves them up to the carriageway and paints and fills them;
 // src/traffic/parked.js draws all that with its own bays, and street-details.js leaves out the kerb and the pavement in front (ctx.bays).
-import { distSqToSegment, pointInRing, rng } from '../core/geo.js';
+import { distSqToSegment, hash01, pointInRing, rng } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { fillKey } from '../traffic/car-park-fill.js';
 import { fillHogsboDeck } from '../traffic/hogsbo-deck.js';
@@ -15,6 +15,7 @@ const NO_CARS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 
 const BESIDE = 2.7, NEAR = 4;    // m from the carriageway to the bays: up to this they lie right at it, along streets with a pavement and along others
 const OUT = 1.6;                 // m: as far as a row moves back where the street of the game is wider than the real one
 const NOSE = 0.2; // m that a row moved off the street stays behind its edge: a long car sticks out of its bay a little
+const SIDES = Array.from({ length: 16 }, (_, i) => i / 7.5 - 1).flatMap((b) => [[0.9, b * 0.97], [-0.9, b * 0.97]]); // points along a car's sides, in halves of its width and length, closer together than a parapet is thick (0.3 m): its corners can lie beyond one
 const TRACK = 1.7;               // m from the middle of a track: a tram is 2.65 m wide
 const LINE = 5;                  // m, the painted lines of parked.js
 const LIFT = 0.08;               // m, as parked.js
@@ -105,7 +106,8 @@ function clear(ctx, tracks, { x, z }, lx, lz, long, wide) {
     const r = ctx.nearestRoad(ax, az, 7, drivable);
     if (r && r.dist < (r.seg.width || 4) / 2 - 0.1) return false;
   }
-  return !ctx.roofAt?.(x, z);
+  const roof = ctx.roofAt?.(x, z);
+  return !roof || !!roof.bays; // the open ground floor of a parking house has its own
 }
 
 /** The asphalt of a row: four corners for every stretch as far from the carriageway, from under its edge to just behind the bays. */
@@ -134,7 +136,8 @@ function* fill(ctx, cars, pick, found) {
   let k = 0;
   for (const row of ctx.bays.rows) {
     if (++k % 4 === 0) yield;
-    const { dx, dz, nx, nz, lx, lz, long, wide, step, lined } = row, random = rng(31001 + k * 77), busy = found.filled(row.key) ?? 0.35 + 0.5 * random();
+    // By its place, not its number: a row put into bays.json or taken out leaves the cars of all others as they are.
+    const { dx, dz, nx, nz, lx, lz, long, wide, step, lined } = row, random = rng(Math.floor(hash01(`bays ${row.key}`) * 2 ** 32)), busy = found.filled(row.key) ?? 0.35 + 0.5 * random();
     for (const b of row.bays) { // those along an aisle and the bike-share stations were there first
       if (b.free && (docks.some((s) => Math.hypot(s.x - b.x, s.z - b.z) < s.halfLen + 3.2) || [-0.45, 0, 0.45].some((u) => inside(have, b.x + lx * long * u, b.z + lz * long * u)))) b.free = false;
     }
@@ -162,6 +165,7 @@ function* fill(ctx, cars, pick, found) {
       // The corners stay out of walls, goods and streets; sometimes a bay was mapped twice, a little apart.
       const w = type.width / 2, l = type.length / 2, corner = (a, b) => [x + a * w * c + b * l * s, z - a * w * s + b * l * c];
       if ([[1, 1], [-1, 1], [-1, -1], [1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const [ax, az] = corner(a, b), q = ctx.nearestRoad(ax, az, 7, drivable); return ctx.blockedAt(ax, az) || (q && q.dist < (q.seg.width || 4) / 2 - 0.05); })) return;
+      if (SIDES.some(([a, b]) => ctx.blockedAt(...corner(a, b)))) return;
       const near = parked.near(x, z, 3.5);
       if (near.some((o) => Math.hypot(o.x - x, o.z - z) < 1.95 || inBox(o, ...corner(0.9, 0.9)) || inBox(o, ...corner(-0.9, 0.9)) || inBox(o, ...corner(0.9, -0.9)) || inBox(o, ...corner(-0.9, -0.9)))) return;
       const front = ground(x + s * f, z + c * f), rear = ground(x - s * f, z - c * f), left = ground(x + c * 0.8, z - s * 0.8), right = ground(x - c * 0.8, z + s * 0.8);

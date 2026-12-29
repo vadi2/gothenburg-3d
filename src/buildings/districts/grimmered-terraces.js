@@ -31,5 +31,3 @@ function onRoof([dx, dz], x, z) {
 const homes = ROWS.flatMap(([way, ...at]) => at.map(([x, z]) => [x, z, onRoof(way, x, z)]));
 export const LOOKS = Object.fromEntries(homes.map(([, , works], i) => [`grimmeredHome${i}`, { ...HOME, works }]));
 export const NAMED = homes.map(([x, z], i) => [x, z, `grimmeredHome${i}`]);
-/** Garages whose roofs are paved terraces: [x, z, colour]. */
-export const DECKS = [[-4023, 3736, '#a39e94'], [-4018, 3740, '#b5a79a'], [-4012, 3744, '#8f8c86'], [-4007, 3747, '#a29c92'], [-4002, 3752, '#c9cabd'], [-3998, 3756, '#bfb7a8'], [-3994, 3761, '#a8a49c']];

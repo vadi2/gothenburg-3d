@@ -21,6 +21,7 @@ Photo [gamla-ullevi-air], from the west, about 560,130 from 80 m up, yaw 95. **R
 | South-west corner | A curved front of dark glass, one floor, under the claws | Same white wall |
 | Round it | Asphalt and car park to the south, **big trees close together along the street**, crowns to half the wall's height | Lawn and small trees |
 
+**Built anew by T40 as Park49** ([park49.md](park49.md)): only the northern part is tall, the southern one is the low green wing.
 **The office, 728,233 (24 x 62 m, 44.4 m, measured height: right).** Real: one **smooth slab in pale blue-grey glass**, `#728293`, in flat rows of panels that differ slightly in tone, no windows to be made out from afar. The broad side has one upright fold in the middle. The lower left corner is **cut away**, five floors high, and there the wall is black glass with thin white wavy bands; the slab hangs out over it. A white box with a dotted pattern on the roof. South of it a low wing of about five floors, black with the same white bands, a planted terrace on top.
 In the game a zigzag tower in white and black bands.
 Behind it stands a **white slab with even rows of square windows**, about ten floors (a), where the game has a block in ochre; the dark brown police houses are right.

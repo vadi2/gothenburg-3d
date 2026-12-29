@@ -77,10 +77,12 @@ const PLACES = [
 
 const NURSERY = [['logs', 3574.2, -1419.3, 1.4, 0.5, 3], ['rocker', 3573.6, -1409.0, 0.2, 0.4, 1], ['tower', 3571.5, -1397.7, 0.8, 0.6, 2], ['rocker', 3565.0, -1411.2, 0.5, 0.7, 0], ['nest', 3587.6, -1427.6, 1, 0.4, 3]];
 
-export const kalltorpPlay = (ctx) => PLACES.map(({ things, edge }) => {
+/** Places for play.js from a list like PLACES. */
+export const playPlaces = (ctx, list) => list.map(({ things, edge }) => {
   const at = onGround(ctx, things), x = at.reduce((s, t) => s + t.x, 0) / at.length, z = at.reduce((s, t) => s + t.z, 0) / at.length;
   return { x, z, r: Math.max(...at.map((t) => Math.hypot(t.x - x, t.z - z))) + 4, edge, things: at };
 });
+export const kalltorpPlay = (ctx) => playPlaces(ctx, PLACES);
 
 /** What stands in the nursery of Nya Munkebäck, or null in another yard. inside(x, z): is that in the yard? */
 export const kalltorpNursery = (ctx, inside) => thingsIn(ctx, inside, NURSERY);

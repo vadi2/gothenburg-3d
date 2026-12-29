@@ -4,7 +4,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { drawing, startUndrawn } from './lib/frames.mjs';
+import { drawing, gameReady, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -37,8 +37,8 @@ try {
     window.__unplug = () => { pad.connected = false; };
   });
   await startUndrawn(page); // input logic needs no pixels: draw only for the screenshots
-  await page.goto(`http://localhost:${PORT}/?t=19.25&only=roads,gamepad`);
-  await page.waitForFunction(() => window.__game?.ready, null, { timeout: 180_000 });
+  await page.goto(`http://localhost:${PORT}/?t=19.25&only=roads,gamepad`, { waitUntil: 'commit' });
+  await gameReady(page);
   await page.evaluate(() => {
     const { ctx } = window.__game;
     window.__t = 0; ctx.onUpdate((dt) => { window.__t += dt; }); // game time: rendering speed must not decide the outcome
@@ -84,6 +84,14 @@ try {
 
   await page.keyboard.down('KeyW'); await play(1); a = await state(); await page.keyboard.up('KeyW');
   check('keyboard still works, with its own help', a.speed > 2 && a.help && !a.pad, a.speed.toFixed(1));
+
+  // A large picture over the city (public/updates/viewer.js) is a dialog.
+  const dialog = (open) => page.evaluate((on) => { if (on) document.body.append(Object.assign(document.createElement('dialog'), { id: 'over' })); const d = document.getElementById('over'); if (on) d.showModal(); else { d.close(); d.remove(); } }, open);
+  await pad({ 7: 1 }, undefined, 2);
+  await dialog(true); await pad({ 7: 1 }, [-1, 0, 0, 0]); a = await state(); await pad({ 3: 1, 7: 1 }, [-1, 0, 0, 0], 1); b = await state();
+  check('behind a dialog it neither rides, turns nor takes off', !b.auto && b.speed < a.speed && b.heading === a.heading && b.mode === 'ride', JSON.stringify([a, b]));
+  await dialog(false); await pad({ 3: 1, 7: 1 }); b = await state();
+  check('then it rides on, and a button held since then does nothing', b.auto && b.mode === 'ride', b.mode);
 
   await pad({ 7: 1 }, undefined, 0.5);
   await page.evaluate(() => { const { ctx } = window.__game; ctx.blockedAt = () => ({ kind: 'building' }); }); await play(0.2);

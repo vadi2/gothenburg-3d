@@ -1,7 +1,7 @@
 // Göta älv, canals (Vallgraven), ponds. Water blocks the bike except on bridges.
 // The surface is one flat mesh; waves, sky reflection and sun glitter are all in the shader.
 import { flatToXZArray, triangulateRings, buildRibbons } from '../core/geo.js';
-import { isLow } from '../core/low-water.js';
+import { isLow, isSunk } from '../core/low-water.js';
 import { SPANS_GLSL, mirrorSpans } from '../bridges/mirrored.js';
 import { poolWater } from '../bridges/harbour-pool.js';
 import { PLASKIS } from './paddling-pool.js';
@@ -13,7 +13,7 @@ import { MIRROR_GLSL, mirrorScene } from '../core/water-mirror.js';
 // Sheltered water, and painted pools. The rest is river, canal or stream.
 const SHALLOW = 0.8; // between that and 1 the shader mixes from pale to deep turquoise
 const STILL = new Set(['pond', 'lake', 'reservoir', 'water', 'reflecting_pool', 'swimming_pool']);
-const MIRROR = 'Spegeldammen', BLACK = 0.2; // a pool with a black floor, and its g
+const DARK = new Set(['Spegeldammen', 'basin']), BLACK = 0.2; // pools with a black floor, or deep and dark (pipeline/basins.py), and their g
 const LAMPS = 16, LAMP_REACH = 420; // street lamps mirrored at once, and how far away (m)
 
 export default {
@@ -25,14 +25,14 @@ export default {
     const pos = [], kinds = [], lines = [];
     const deep = new THREE.Color('#38443a'); // the river carries clay: bottle green where you look down into it from the air
     // The vertex colour is not a colour: r = still water (between 0 and 1: a canal or small river, half sheltered), g = a pool with painted walls (SHALLOW: a pale one, a hand deep; BLACK: a black floor),
-    // b = lies lower than the streets (low-water.js), 0.8: a brook. Draping to the hills keeps it.
+    // b = lies lower than the streets (low-water.js), 0.8: a brook, 0.3: a pond below its rim. Draping to the hills keeps it.
     const flowing = new THREE.Color(0, 0, 0);
     for (const w of water) {
       const pool = poolWater(w); // the harbour pool
       if (pool === 'river' || gardenPool(w)) continue; // garden-pools.js
       if (w.r) {
         triangulateRings(w.r, 0.05, pos);
-        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : w.n === MIRROR ? BLACK : 0, isLow(w) || pool ? (w.c === 'stream' ? 0.8 : 1) : 0);
+        while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : DARK.has(w.n) || isSunk(w) ? BLACK : 0, isLow(w) || pool ? (w.c === 'stream' ? 0.8 : 1) : isSunk(w) ? 0.3 : 0);
         ctx.addCollider(flatToXZArray(w.r[0]), 'water', w);
       } else if (w.l) {
         lines.push({ xz: flatToXZArray(w.l), width: 2, y: 0.05, color: flowing });
@@ -68,14 +68,15 @@ function mouths(THREE, water) {
   return { value: out };
 }
 
-/** Canals and the small rivers: houses, walls and trees stand close on both sides. */
-const NARROW = 0.6;
-function narrow(w) {
+/** Canals and the small rivers: houses, walls and trees stand close on both sides. By their width, m, about twice the area over the shore: at most 33 there, at least 72 on the wide river,
+ * which the edges of the map cut into pieces. By area alone two of those were canals, with brown stripes from walls that are not there. */
+const NARROW = 0.6, CANAL = 50;
+export function narrow(w) {
   if (w.c !== 'river' && w.c !== 'canal') return false;
   const r = w.r[0];
-  let a = 0;
-  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) a += r[j] * r[i + 1] - r[i] * r[j + 1];
-  return Math.abs(a) / 200 < 1e6; // m2
+  let a = 0, shore = 0;
+  for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { a += r[j] * r[i + 1] - r[i] * r[j + 1]; shore += Math.hypot(r[i] - r[j], r[i + 1] - r[j + 1]); }
+  return Math.abs(a) / shore < CANAL * 10; // both in dm: a is twice the area
 }
 
 /**

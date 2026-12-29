@@ -58,7 +58,7 @@ export const TYPES = {
     names: 'Advokatbyrå Paragraftecknet|Arkitektkontor Vinkelhaken|Mäklarhuset Nyckelknippan|Redovisning Kolumnen|Reklambyrån Pennvässaren|Ingenjörsfirman Räknestickan|Bokföring Kvittot' },
   klinik: { front: 'waiting', awning: 0, board: [], tables: 0,
     names: 'Tandläkare Molaren|Tandvård Gaddarna|Mottagningen Plåstret|Klinik Stetoskopet' },
-  resa: { front: 'lobby', awning: 0.2, board: ['Sista|minuten'], tables: 0,
+  resa: { front: 'office', awning: 0.2, board: ['Sista|minuten'], tables: 0,
     names: 'Resebyrå Kompassnålen|Resebyrå Badbyxan' },
   tvatt: { front: 'clothes', awning: 0.2, board: ['Skjortor|5 för 4'], tables: 0,
     names: 'Kemtvätt Såpbubblan|Skrädderi Nålsögat|Kvarterstvätten Löddret' },
@@ -92,13 +92,16 @@ const MAP = {
   professional_service: ['kontor', 0.2],
 };
 
-/** Where a balcony or a bay of the house's own look hangs before the wall at the height of a name: no shop within 3 m. [x, z] */
-export const HUNG = [[-1616, -2299], [1101, 1118], [1106.5, 1124], [1469, -398]];
+/** Where something hangs before the wall at the height of a name that src/buildings/overhangs.js does not see: no shop within 3 m. [x, z] */
+export const HUNG = [[1469, -398], [82.4, 13], [136.9, -248]];
 
 // Seen on photos (docs/reference), by the place's position in places.json: what it is, and the paint of the long tables outside.
 export const KNOWN = {
   '-29838,-25224': { type: 'kafe', paint: '#2c5c8e' }, // the café at Mariagatan's corner
 };
+
+/** Offices, surgeries and gyms, which have no goods to show. Print shops and travel agencies have an office behind the glass too, but are shops. */
+export const officeLike = (type) => !['tryck', 'resa'].includes(type) && ['office', 'gym', 'waiting'].includes(TYPES[type].front);
 
 /** Shop type for a place, or null. `roll` is a stable 0..1 number for that place. */
 export function typeFor(category, roll) {
@@ -121,6 +124,7 @@ export const SHOPPING_STREETS = {
   'Vasagatan': [0.35, LOCAL], 'Karl Johansgatan': [0.35, LOCAL],
   'Doktor Fries torg': [1, SQUARE], 'Chapmans Torg': [1, SQUARE], 'Guldhedstorget': [1, SQUARE],
   'Kyrkbytorget, inside': [1, SQUARE], // the street of that name also runs behind the houses, where there are none
+  'Kaggeledstorget': [1, ['snabbmat', 'halsa', 'djur', 'kafe', 'livs', 'frisor']],
 };
 /** Squares with shops all round, as lines down their middle: a street in the data has its name, a paved square has none. */
 export const SHOPPING_SQUARES = [
@@ -128,4 +132,5 @@ export const SHOPPING_SQUARES = [
   { t: 'road', n: 'Doktor Fries torg', p: [2790, -26190, 3240, -25660] },
   { t: 'road', n: 'Kyrkbytorget, inside', p: [-35300, 5490, -35570, 4610] }, // the west side
   { t: 'road', n: 'Kyrkbytorget, inside', p: [-35195, 4470, -35085, 4985, -34900, 5225, -34700, 5170] }, // the east side and the corner north of it
+  { t: 'road', n: 'Kaggeledstorget', p: [40510, 17660, 40660, 17440], open: 1 }, // `open`: no street or path in the data lies on it. The last, so that every other shop keeps its number
 ];

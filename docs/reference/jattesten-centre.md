@@ -1,7 +1,7 @@
 # Jättesten's centre: boiler house, shops, slabs, and the preschools on Almquistgatan
 
 The first photos from the street of what [jattesten.md](jattesten.md) (T48) had to read off a register and aerial photos. From two plans of the city, [jattesten-plan] and
-[almquist-plan], late summer, grey light. **Seen** unless marked (a) = assumed, (w) = in the plan's text, (air) = the city's aerial photo of 2025. Compared on df8c4ac4, Standard, 14:00.
+[almquist-plan], late summer, grey light. **Seen** unless marked (a) = assumed, (w) = in the plan's text, (air) = the city's aerial photo of 2025. Compared on df8c4ac4, Standard, 14:00; the first view in Cinematic too.
 
 | Look from | Yaw | What |
 |---|---|---|
@@ -24,8 +24,8 @@ Built in 1954 with boilers, shops and a hall for meetings under one roof; a draf
   a ramp, and three white flagpoles. A big dark yew hides the middle. At the south end a small flat-roofed porch: a white frame round a panel of the same brick and a glazed steel door (brick, plaster, steel and glass, w). The brick of the gable stands on a pale plastered foot, near a man's height (a), as the ground falls.
 - Yard side: a long low part under **pale red ribbed sheet**, open under the roof edge at the south, like a loading dock (air, and seen from the side).
 
-*Game*: a low hipped roof in dark red over the whole outline, yard side included; dark wine-red brick with white-framed windows all alike, on two sides doors with steps of their own; no dormer, gable, terrace, stair or flagpole. The chimney looks thinner (a), its head a low cap.
-A small green shed stands in front of the northern shop.
+*Game* until 26 December (built since by #1851, as are the shops, the garages and the slabs below; and in a second round the pointed windows, the white porch and the three flagpoles; still missing: the terrace, for which the game's ground is flat, so that the wide stair before it, which the survey has at (-3644,-1235), is left out; the garages' doors are grey and brown by lot): a low hipped roof in dark red over the whole outline, yard side included; dark wine-red brick with white-framed windows all alike, on two sides doors with steps of their own; no dormer, gable, terrace, stair or flagpole. The chimney looks thinner (a), its head a low cap.
+A small green shed stands in front of the northern shop. Cinematic (same place and hour) is the same house; only the roof tiles are a little more orange in the sun, and daisies stand in the grass.
 
 ## The older shops (-3693,-1251) and the garages
 Late 1940s, two floors, plaster over added insulation (w).

@@ -22,7 +22,7 @@ export const C = {
 export const KIND = {
   rubble: 34, rubbleDark: 34, yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, lap: 39, battens: 71, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
   // lap and battens are for paint() too: a painted wooden wall of level boards, or of upright ones with a strip over every joint
-  roofing: 18, paving: 19, enamel: 20, smooth: 13, steel: 13, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
+  roofing: 18, paving: 19, enamel: 20, handmade: 21, smooth: 13, steel: 13, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 /** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour. */
@@ -192,7 +192,8 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         // u runs level along the face, v up its slope, both in metres
         vec3 sT = abs(normal.y) > 0.999 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(normal.z, 0.0, -normal.x));
-        vSurf = vec2(dot(position, sT), dot(position, cross(normal, sT))); vPane = floor(aKind / 32.0); vKind = aKind - 32.0 * vPane; vRoom = step(abs(vKind - 17.0), 0.5); vKind -= 2.0 * vRoom;
+        vSurf = vec2(dot(position, sT), dot(position, cross(normal, sT))); vPane = floor(aKind / 32.0); vKind = aKind - 32.0 * vPane; if (aKind == 21.0) { vKind = 1.0; vPane = 4.25; } // handmade brick is a sort of mixed brick, kind 129
+        vRoom = step(abs(vKind - 17.0), 0.5); vKind -= 2.0 * vRoom;
         vAlong = normalMatrix * sT;
         vSpot = position; vWall = min(0.55 - 0.5 * normal.y, 0.7); // lit from below`);
     s.fragmentShader = s.fragmentShader
@@ -322,14 +323,29 @@ vec3 below(vec3 r, vec3 n, float dist, float px) {
   vec3 city = mix(mix(vec3(0.27, 0.27, 0.26), vec3(0.3, 0.19, 0.14), smoothstep(0.55, 0.7, house)) * (0.7 + 0.6 * fract(house * 7.0)), vec3(0.11, 0.14, 0.08), 0.85 * trees);
   return mix(mix(vec3(0.2, 0.19, 0.15), city, 0.8 * near), vec3(0.62, 0.66, 0.7), 0.8 * smoothstep(300.0, 4000.0, dist));
 }
+// Handmade brick laid as in the Middle Ages, two long and one short, the short one over the joint of the two below. For a place on the wall:
+// xy = how far it is from the middle of its brick, z = half as long as the brick with its joint, w = a number of the brick's own.
+#define HANDMADE (vKind < 1.5 && abs(vPane - 4.25) < 0.1)
+const float COURSE = 0.092;
+vec4 handmade(vec2 p) {
+  float row = floor(p.y / COURSE), x = p.x + mod(row, 2.0) * 0.3725, n = floor(x / 0.745), k;
+  x -= n * 0.745; k = min(floor(x / 0.3), 2.0);
+  return vec4(x - (k > 1.5 ? 0.6725 : 0.15 + 0.3 * k), p.y - (row + 0.5) * COURSE, k > 1.5 ? 0.0725 : 0.15, sHash(vec2(n * 3.0 + k + 13.0, row + 37.0)));
+}
+// Kind 129: "flamed" facing brick, pressed and smooth. Only the ends show, nearly twice as long as high. m with the joint.
+#define MIXED (vKind < 1.5 && abs(vPane - 4.0) < 0.1)
+const vec2 FACING = vec2(0.128, 0.076);
+// The shade of one brick by its number 0..1: plum, wine red, plain, orange, grey-beige. Together they make about 1.
+vec3 flamed(float h) { return h < 0.25 ? vec3(0.55, 0.5, 0.6) : h < 0.4 ? vec3(0.8, 0.66, 0.68) : h < 0.6 ? vec3(1.0) : h < 0.85 ? vec3(1.4, 1.36, 1.1) : vec3(1.27, 1.56, 1.69); }
 // Bricks and blocks up close: worn edges round off into the joints, and no two faces are quite in line.
 vec3 masonry(vec3 n) {
-  vec2 size = vKind < 1.5 ? vec2(0.3, 0.1) : vec2(1.05, 0.48);
+  vec2 size = HANDMADE ? vec2(0.3, COURSE) : MIXED ? FACING : vKind < 1.5 ? vec2(0.3, 0.1) : vec2(1.05, 0.48);
   float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = 1.0 - smoothstep(0.05, 0.16, px / size.y);
   vec3 Y = viewMatrix[1].xyz;
   if (near <= 0.0 || abs(dot(n, Y)) > 0.9) return n;
   float row = floor(vSurf.y / size.y), x = vSurf.x + mod(row, 2.0) * size.x * 0.5, edge = 0.16 * size.y;
   vec2 cell = vec2(floor(x / size.x), row), q = (fract(vec2(x, vSurf.y) / size) - 0.5) * size, one = vec2(sHash(cell + 17.0), sHash(cell + 83.0)) - 0.5;
+  if (HANDMADE) { vec4 brick = handmade(vSurf); size.x = 2.0 * brick.z; q = brick.xy; one = fract(brick.w * vec2(17.3, 83.7)) - 0.5; }
   vec2 tilt = sign(q) * smoothstep(size * 0.5 - edge, size * 0.5, abs(q)) * 0.55 + one * 0.1 + 0.22 * (vec2(sNoise(vSurf * 38.0), sNoise(vSurf * 38.0 + 50.0)) - 0.5);
   vec3 T = normalize(cross(Y, n));
   return normalize(n + near * (tilt.x * T + tilt.y * cross(n, T)));
@@ -348,12 +364,29 @@ vec3 drawn(vec3 c) {
   }
   if (k == 20) return c * (0.92 + 0.14 * sNoise(vSurf * 2.5 + 40.0)) * (1.0 - 0.3 * smoothstep(-1.9, -2.45, vSpot.y) * (0.5 + sNoise(vSurf * 7.0 + 20.0))); // enamel: gloss paint, grubby at the bottom
   vec2 p = vSurf, px = max(fwidth(p), vec2(1e-4));
-  if (k == 1 && abs(vPane - 4.0) < 0.5) { // kind 129: "flamed" brick, every one its own shade from purple-brown to grey-beige; from afar only the average
-    float row = floor(p.y / 0.1), h = sHash(vec2(floor(p.x / 0.3 + mod(row, 2.0) * 0.5) + 13.0, row + 37.0)), near = 1.0 - smoothstep(0.3, 1.0, max(px.y / 0.1, px.x / 0.3));
-    float batch = sNoise(p * vec2(1.3, 3.1) + 11.0) - 0.5; // batches still show when the bricks no longer do
-    vec3 one = h < 0.2 ? vec3(0.62, 0.55, 0.6) : h < 0.45 ? vec3(0.85, 0.78, 0.78) : h < 0.7 ? vec3(1.0, 1.02, 1.0) : h < 0.88 ? vec3(1.3, 1.22, 1.1) : vec3(1.3, 1.4, 1.45);
-    c *= mix(vec3(0.98, 0.95, 0.94) * (1.0 + batch * vec3(0.34, 0.42, 0.42) * (1.0 - smoothstep(0.1, 0.35, px.y))), one, near) * (1.0 + 0.24 * near * (sNoise(p * 34.0) - 0.5));
-    return sBlocks(c, p, vec2(0.3, 0.1), 0.016, 0.1, c * 0.6 + 0.12, px);
+  if (HANDMADE) { // each brick its own shade from plum to salmon, in broad pale joints; from afar only the average
+    vec4 b = handmade(p);
+    float near = 1.0 - smoothstep(0.25, 0.9, max(px.y / COURSE, px.x / 0.25)), hue = fract(b.w * 57.3) - 0.5, batch = sNoise(p * vec2(1.3, 3.1) + 11.0) - 0.5; // batches still show when the bricks no longer do
+    vec3 one = mix(vec3(0.6, 0.55, 0.62), vec3(1.4, 1.45, 1.38), b.w) * (1.0 + hue * vec3(-0.08, 0.24, 0.36)) * (1.0 + 0.3 * (sNoise(p * 34.0) - 0.5));
+    vec2 d = (vec2(abs(b.x) - b.z, abs(b.y) - 0.5 * COURSE) + 0.011 + 0.005 * (sNoise(p * 41.0 + 7.0) - 0.5)) / max(px, vec2(0.004)); // into the joint; no edge is straight
+    float joint = mix(0.3, clamp(0.5 + max(d.x, d.y), 0.0, 1.0), near);
+    vec3 mortar = (c * 0.6 + vec3(0.13, 0.165, 0.14)) * (1.0 + 0.2 * near * (sNoise(p * 60.0) - 0.5)); // dirty where the wall is
+    c *= mix(vec3(1.0) + batch * vec3(0.55, 0.62, 0.62) * (1.0 - smoothstep(0.1, 0.35, px.y)), one * (1.0 + 0.3 * batch), near);
+    return mix(c, mortar, joint);
+  }
+  if (MIXED) { // each brick its own shade from plum and wine red to orange and grey-beige, in thin pale joints; from afar only the average
+    float row = floor(p.y / FACING.y), x = p.x / FACING.x + mod(row, 2.0) * 0.5, two = floor(row * 0.5), size = max(px.y / FACING.y, px.x / FACING.x);
+    float near = 1.0 - smoothstep(0.3, 1.0, size), batch = sNoise(p * vec2(1.3, 3.1) + 11.0) - 0.5; // batches still show when the bricks no longer do
+    vec3 four = mix(vec3(1.0), flamed(sHash(vec2(floor(p.x / FACING.x * 0.5 + two * 0.37) + 71.0, two + 5.0))), 0.5 * (1.0 - smoothstep(0.8, 1.9, size))); // farther off, two by two: half the contrast
+    vec3 one = flamed(sHash(vec2(floor(x) + 13.0, row + 37.0)));
+    vec2 d = (abs(fract(vec2(x, p.y / FACING.y)) - 0.5) * FACING - 0.5 * FACING + 0.0045) / max(px, vec2(0.002)); // into the joint
+    vec2 line = min(clamp(0.5 + d, 0.0, 1.0), 0.009 / max(px, vec2(0.002))); // never more than its share of the pixel
+    float joint = mix(0.18, max(line.x, line.y), near);
+    float pale = clamp(dot(c, vec3(0.3, 0.59, 0.11)) / 0.15, 0.0, 1.0);
+    vec3 mortar = max(c, 0.0) * 0.6 + pale * vec3(0.21, 0.24, 0.22); // dark where the wall is dark or dirty
+    c = max(c * vec3(1.05, 1.02, 1.01) - pale * vec3(0.045, 0.052, 0.047), 0.0); // so that the joints do not make the whole wall paler
+    c *= mix(four * (1.0 + batch * vec3(0.34, 0.42, 0.42) * (1.0 - smoothstep(0.1, 0.35, px.y))), one * (1.0 + 0.3 * batch) * (1.0 + 0.24 * (sNoise(p * 34.0) - 0.5)), near);
+    return mix(c, mortar, joint);
   }
   if (k == 1) { // hard-burnt bricks: some courses hold many, others hardly any; from afar only the average is left
     float row = floor(p.y / 0.1), burnt = sHash(vec2(floor(p.x / 0.3 + mod(row, 2.0) * 0.5) + 13.0, row + 37.0)), share = 0.62 * sNoise(p * vec2(0.4, 0.6) + 20.0) * (0.3 + sNoise(p * vec2(1.5, 3.2) + 5.0));

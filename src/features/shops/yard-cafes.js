@@ -6,6 +6,10 @@ import { boardLook, BARE, PAINTED } from '../../core/board-look.js';
 import { guestTables, LEANING_BIKES } from '../landmarks/kville-square.js';
 import { ROSENLUND_CANAL as TERRACE_QUAY, TERRACE_TABLES } from '../../landmarks/rosenlund-canal.js';
 import { POND_TERRACES } from '../../yards/pond-terraces.js';
+import { DELSJON_CAFE } from '../../yards/delsjon-cafe.js';
+import { SLATTA_DAMM_CAFE } from '../../yards/slatta-damm-cafe.js';
+import { ZOO_CAFE } from '../../yards/zoo-cafe.js';
+import { LINNEGATAN_CAFES } from '../../yards/linnegatan-cafes.js';
 import { CAFE_SQUARE } from '../../landmarks/gronsakstorget.js';
 import { ALONG_DECK, DECK as MUSEUM_DECK, TABLES as MUSEUM_TABLES } from '../../bridges/museum-decks.js';
 
@@ -40,7 +44,10 @@ const YARDS = [
     bikes: [[3.05, 7, 0], [6.8, 6.95, 0], [6.9, 7.75, 0.12], [10.4, 7, 3.14], [0.9, 8, 0.5], [2.7, 8.5, 0.75], [9.2, 8.2, 0.35], [11.5, 8.2, 2.7], [16.4, 8.2, 0.6], [19.5, 2, 1.62], [19.55, 4.1, 1.5]],
   },
   ...POND_TERRACES,
-  CAFE_SQUARE,
+  ...DELSJON_CAFE,
+  CAFE_SQUARE, ZOO_CAFE,
+  ...LINNEGATAN_CAFES,
+  SLATTA_DAMM_CAFE,
 ];
 /** Is this in one of the yards? */
 export const inYard = (x, z) => YARDS.some(({ at, along, size }) => {
@@ -100,7 +107,7 @@ export function* furnishYards(ctx, mat) {
       const [x, z] = spot(yard, u, v);
       if (!ctx.blockedAt(x, z)) (ctx.yardBikes ??= []).push({ x, z, rot: yard.along - Math.PI / 2 + turn, id: `yard${n}bike${i}` });
     }
-    if (solid.length > before) show(ctx, shape, mat, n ? `yard-cafes ${n}` : 'yard-cafes');
+    if (solid.length > before || yard.deck) show(ctx, shape, mat, n ? `yard-cafes ${n}` : 'yard-cafes');
     yield;
   }
   if (ctx.scene.getObjectByName('Ship museum')) { // the café on the ship museum's floating deck

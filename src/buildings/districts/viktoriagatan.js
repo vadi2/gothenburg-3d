@@ -9,21 +9,21 @@ const YELLOW = '#d6c08c', BRICK = '#c0ab82', REDBRICK = '#8d5a48', STONEY = '#cf
 
 // The seed decides what facade-shader.js puts on a front: hoods and gables over the windows, dressed corners, dark courses between the floors of a brick one.
 const HOODS = 101, PLAIN = 85, COURSES = 48, SMOOTH = 24;
-const base = (wall, floors, sheet, more) => ({ style: STONE, walls: [wall], brick: 0, plain: 1, seed: HOODS, hall: floors, roof: 'hipped', joined: [7, 0.5, 3], sheet, dormers: 0, streetFoot: 2, ...more });
-const foot = (hex, brick = 0, high = 4) => ({ foot: [high, hex, brick, 0, 1] });
+export const base = (wall, floors, sheet, more) => ({ style: STONE, walls: [wall], brick: 0, plain: 1, seed: HOODS, hall: floors, roof: 'hipped', joined: [7, 0.5, 3], sheet, dormers: 0, streetFoot: 2, ...more });
+export const foot = (hex, brick = 0, high = 4) => ({ foot: [high, hex, brick, 0, 1] });
 const RAISED = 4.9; // m, a ground floor over a raised cellar, where three floors share 13 to 15 m
-const plaster = (wall, floors, sheet, more) => base(wall, floors, sheet, { ...foot(wall), ...more });
-const brick = (wall, floors, sheet, more) => base(wall, floors, sheet, { brick: 1, seed: COURSES, ...foot(STONEY), ...more });
-const mansard = (sheet, middle, rise = 2.8) => ({ joined: undefined, skirt: [2.2, rise, middle ?? sheet, 1], sheet });
+export const plaster = (wall, floors, sheet, more) => base(wall, floors, sheet, { ...foot(wall), ...more });
+export const brick = (wall, floors, sheet, more) => base(wall, floors, sheet, { brick: 1, seed: COURSES, ...foot(STONEY), ...more });
+export const mansard = (sheet, middle, rise = 2.8) => ({ joined: undefined, skirt: [2.2, rise, middle ?? sheet, 1], sheet });
 const yard = (col, ...to) => ({ yard: col, clad: { col, faces: to.map((one) => ({ to: one })) } });
 
 // `deep`: how far a dormer runs back, until the slope of its roof closes it.
 const STEEP = { y: 0.4, deep: 2.4 }, SLACK = { deep: 3.8 }, FLAT = { h: 1.35, deep: 4.8 };
-const dormers = (to, hex, every, more) => ({ kind: 'lucarnes', to, min: 11, hex, every, w: 1.3, h: 1.5, back: 0.6, y: 0.15, deep: 2.8, ...more });
-const gable = (to, min, m, w, hex, more) => ({ kind: 'raised', to, min, hex, trim: '#ddd8cc', frame: '#ddd8cc', sheet: BROWN, m, w, up: 0.2, rise: w * 0.32, n: 0, deep: 3.5, ...more });
+export const dormers = (to, hex, every, more) => ({ kind: 'lucarnes', to, min: 11, hex, every, w: 1.3, h: 1.5, back: 0.6, y: 0.15, deep: 2.8, ...more });
+export const gable = (to, min, m, w, hex, more) => ({ kind: 'raised', to, min, hex, trim: '#ddd8cc', frame: '#ddd8cc', sheet: BROWN, m, w, up: 0.2, rise: w * 0.32, n: 0, deep: 3.5, ...more });
 // Before the window `win`, on the floors of the house; `wide`: in the middle of the wall before two windows, `heights` metres up.
-const balconies = (to, min, win, w, floors, more) => floors.map((k) => ({ kind: 'balcony', to, min, hex: IRON, k, w, win, ...more }));
-const wide = (to, min, w, heights, more) => heights.map((y) => ({ kind: 'balcony', to, min, hex: IRON, y, w, ...more }));
+export const balconies = (to, min, win, w, floors, more) => floors.map((k) => ({ kind: 'balcony', to, min, hex: IRON, k, w, win, ...more }));
+export const wide = (to, min, w, heights, more) => heights.map((y) => ({ kind: 'balcony', to, min, hex: IRON, y, w, ...more }));
 const stepped = (to, min, m, w, hex, wall, up = 4) => ({ kind: 'stepped', to, min, hex, wall, m, w, up });
 
 export const LOOKS = {

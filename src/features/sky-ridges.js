@@ -79,7 +79,8 @@ function* map(T, { water, landuse, buildings, asphalt, streets }) {
     }
   }
   yield* where((x, z) => T.pavedAt(x, z) < 0.5, GRASS); // gardens and slopes that no layer names
-  const outline = (r) => { for (let i = 0; i < r.length; i += 2) g.lineTo((r[i] / 10 - T.x0) * sx, (-r[i + 1] / 10 - T.z0) * sz); }; // dm, y north
+  // In dm, y north. Without the moveTo a hole hangs on the ring before it.
+  const outline = (r) => { for (let i = 0; i < r.length; i += 2) g[i ? 'lineTo' : 'moveTo']((r[i] / 10 - T.x0) * sx, (-r[i + 1] / 10 - T.z0) * sz); };
   let n = 0;
   function* fill(list, ringsOf, colour) {
     for (const [i, item] of list.entries()) {

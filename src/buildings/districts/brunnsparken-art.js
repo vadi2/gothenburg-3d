@@ -44,7 +44,9 @@ export const BRUNNSPARKEN = {
    * and past its ends, round the corners, `before` and `after` as seen from outside. */
   slabglass({ paint, flat, pane, box }, { out = 0.3, before = 0, after = 0 }, { L, eaves }) {
     const n = Math.max(2, Math.round(L / 1.45)), bands = [[2.6, 3], [5.75, 6.05], [eaves - 0.45, eaves + 0.05]];
-    paint('#26292b'); flat(0, L, -0.1, 2.6, 0.03);
+    // the pavement's floor: panes between posts, on a foot of grey stone
+    pane(0, L, 0.4, 2.6, 0.03); paint('#6e7072'); flat(0, L, -0.1, 0.4, 0.05);
+    paint('#3c4144'); for (let i = 0; i <= n; i += 2) { const u = Math.min(L - 0.08, Math.max(0.08, (L * i) / n)); flat(u - 0.08, u + 0.08, 0.4, 2.6, 0.06); }
     for (const [y0, y1] of [[3, 5.75], [6.05, eaves - 0.45]]) {
       pane(0, L, y0, y1, 0.03);
       for (let i = 0; i <= n; i++) { const u = Math.min(L - 0.05, Math.max(0.05, (L * i) / n)), w = (i * 7 + (y0 > 4 ? 3 : 0)) % 5 ? 0.05 : 0.09; paint(w > 0.06 ? '#aeb6b6' : '#8b9597'); flat(Math.max(0, u - w), Math.min(L, u + w), y0, y1, 0.06); }

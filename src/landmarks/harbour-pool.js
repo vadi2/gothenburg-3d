@@ -86,10 +86,10 @@ function truss(s, a, b, half) {
   const l = len(sub(b, a)), n = Math.round(l / 1.45), H = 1.25;
   for (const o of [half + 0.06, -half - 0.06]) {
     const [p, q] = beside([a, b], o), at = (t, h) => { const m = mix(p, q, t); m[2] += h; return m; };
-    s.beam(at(0, H), at(1, H), 0.075, 0.075, WHITE, 4); s.beam(at(0, -0.12), at(1, -0.12), 0.09, 0.09, WHITE, 4);
+    s.beam(at(0, H), at(1, H), 0.075, 0.075, GREEN, 4); s.beam(at(0, -0.12), at(1, -0.12), 0.09, 0.09, GREEN, 4);
     for (let i = 0; i <= n; i++) {
-      s.beam(at(i / n, -0.1), at(i / n, H), 0.04, 0.04, WHITE, 4);
-      if (i < n) s.beam(at((i + (i % 2 ? 1 : 0)) / n, -0.1), at((i + (i % 2 ? 0 : 1)) / n, H), 0.032, 0.032, WHITE, 4);
+      s.beam(at(i / n, -0.1), at(i / n, H), 0.04, 0.04, GREEN, 4);
+      if (i < n) s.beam(at((i + (i % 2 ? 1 : 0)) / n, -0.1), at((i + (i % 2 ? 0 : 1)) / n, H), 0.032, 0.032, GREEN, 4);
     }
   }
 }

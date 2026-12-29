@@ -52,16 +52,16 @@ export function createLoadingScreen() {
       screen.classList.add('done');
     },
     /** A few words over a picture that stands still before a landing; the style shows them only when it takes long enough to be noticed. */
-    wait(on) {
+    wait(on, words = t('Landing')) {
       let note = el('landing-note');
       if (!note) { note = document.createElement('div'); note.id = 'landing-note'; note.setAttribute('role', 'status'); document.body.append(note); }
       note.classList.toggle('shown', on);
-      text(note, on ? t('Landing') : '');
+      text(note, on ? words : '');
     },
-    /** Nothing to ride through: says so and offers another try. */
+    /** Nothing to ride through: index.html says so and offers a way on. why: 'network', or an error. */
     fail(why) {
       clearInterval(facts);
-      window.__loadFailed?.(why);
+      window.__trouble(why);
     },
   };
 }

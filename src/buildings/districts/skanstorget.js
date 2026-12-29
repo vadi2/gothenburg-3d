@@ -49,8 +49,8 @@ const HOUSES = [
   [-419, 1173, 'skCampus'], [-426, 1148, 'skCampus'], [-449, 1149, 'skCampus'], [-450, 1167, 'skCampus'],
   [-439, 1170, 'skGlass', 110], [-447, 1198, 'skCampus', 97], [-435, 1199, 'skEntry'],
   [-524, 1203, 'skDeck', 30],
-  // Övre Husargatan and Sprängkullsgatan, from the north: the bank with its deck, then eight houses in a row.
-  [-363, 1223, 'skCopper'], [-392, 1224, 'skDeck', 34], [-417, 1245, 'skTan'], [-428, 1259, 'skTanPale'],
+  // Övre Husargatan and Sprängkullsgatan, from the north: the bank, then eight houses in a row.
+  [-363, 1223, 'skCopper'], [-417, 1245, 'skTan'], [-428, 1259, 'skTanPale'],
   [-440, 1272, 'skTanYellow'], [-444, 1290, 'skGable'], [-451, 1299, 'skMansard'], [-463, 1313, 'skBrick'],
   [-470, 1320, 'skBrick'], [-484, 1336, 'skDark'],
   // Annedal, 1970s.

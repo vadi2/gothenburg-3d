@@ -58,9 +58,10 @@ mouth. 20 of the city's short tunnels for bikes and walkers are measured that wa
 tunnel out, 2.4 m high inside, with ways up of at most 15%; `src/features/tunnel-mouths.js` builds it as it builds the highways' tunnels. Its roof covers every lane, track and path above it; where the drawn tunnel is too short for that it
 gets up to 14 m longer. 12 of them can be ridden through: Klippan (-2573, 1144), Oscarsleden (-3303, 1922), Högsboleden (-2805, 3585), Per Dubbsgatan (-790, 2125), Ullevigatan (1407, -16), Boråsleden (2526, 2234), the E6 at Sofierogatan (1840, 1585), Lundbyleden (-707, -1349)
 and (-512, -1538), Munkebäcks Allé (3448, -1628), and two for walkers, (-3690, 2937) and (-2743, 1546). `tests/underpasses.mjs` holds them to it.
-- Eight are measured but not built. At four a street or another path lies across the ramp before it has come up, or the path ends down there: (2246, 2458), (-3690, -1530), (-3414, -1080) and (2235, -2484).
-  At the other four the tunnel can't be made long enough to come out from under what lies above: it would take more than 14 m, the path in front is too short, or several paths meet at the mouth: (-3460, 2066), (-3373, -1008), (-3956, -2342) and (3469, -1910).
-- Streets above and in front of a measured underpass lie at their measured height (`level_streets.py`), except near a bridge or the mouth of another tunnel, where the ground stays as it was: (2246, 2458), (3469, -1910), (2235, -2484) and, in part, (-3460, 2066).
+- Since 26 December also beside Banehagsgatan, (-3444, 2077): the street has its own tunnel there, dug first, and the path makes room for it (`src/core/trenches.js`). Solhusgatan and Otterklintsvägen, streets without a path beside them, are dug the same way.
+- Seven are measured but not built. At four a street or another path lies across the ramp before it has come up, or the path ends down there: (2246, 2458), (-3690, -1530), (-3414, -1080) and (2235, -2484).
+  At the other three the tunnel can't be made long enough to come out from under what lies above: it would take more than 14 m, the path in front is too short, or several paths meet at the mouth: (-3373, -1008), (-3956, -2342) and (3469, -1910).
+- Streets above and in front of a measured underpass lie at their measured height (`level_streets.py`), except near a bridge or the mouth of another tunnel, where the ground stays as it was: (2246, 2458), (3469, -1910) and (2235, -2484).
   The E6 at Sofierogatan lay 5 m too low until 25 December, and had no room for a path under it.
 - The scan is not clear, or older than the underpass, at (-3672, -57), (-1961, 3664), (548, 3061), (-813, 2355), (1689, 2278), (-842, -1460), (-548, -1503), (2197, -2068), (1993, -2029), (3474, -1859) and (4204, -877), and for the
   footways at (-1241, 1245), (2397, 843), (-3846, -709), (-1887, -1526) and (2231, -2312). There the path still ends.
@@ -158,3 +159,6 @@ the deck kept its full thickness of 14 to 19 cm above the ground up to its last 
 bridge rested on a smoothed ground, up to 13 cm off the real one; and the deck went on as a level floor for 2 to 3 m past its end, over
 ground that falls away.
 - **Rondo, Liseberg's northern entrance (1520, 1107)**, aerial photos of 2023 and 2025 (CC0) and the base map: bikes pass on the pavement of Örgrytevägen, before the hedge. Along the hall lies planting 2 to 4 m deep, with a stair at (1516, 1110) as the only way through; OpenStreetMap draws the cycle path there.
+- **Streets over the path beside them** (26 December). `pipeline/street_widths.py` gives a street the same width to both sides of its middle, and one-sided or unmeasured streets a width by guess. So 156 pieces of street,
+  15 km, lay 0.3 to 3 m over the cycle path beside them. `pipeline/kerbs_by_paths.py` puts the kerb on that side where the city measured it, islands, yards and lines without a code counted too; in Mölndal, which the city did not
+  measure, where the path begins. 87 pieces, 10 km, are repaired, among them Guldhedsgatan, Aschebergsgatan and Krokslätts Parkgata; the largest were compared with the city's aerial photo of 2025, where they lie inside its area.

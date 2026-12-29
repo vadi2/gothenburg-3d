@@ -8,7 +8,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { awning } from './corner-turrets.js';
 import { front, spread } from './haga-corners.js';
-import { counter, eaves, floors, gable, meet, SHOP, skin, under, walls, way } from './haga-dragonen.js';
+import { counter, eaves, floors, gable, meet, onLedge, SHOP, skin, under, walls, way } from './haga-dragonen.js';
 import { foot, slab, upright } from './haga-kanonen.js';
 import { back, low } from './linne-east.js';
 import { edge, ledge, off } from './linne-row.js';
@@ -31,7 +31,7 @@ const AXES = [along(NORTH[0], [-533.2, -536.7, -539.7, -543.3, -548.5, -552.8, -
 
 export default [
   { name: 'Haga Nygata, south side from Skolgatan to Östra Skansgatan', at: [-552, 985], also: [[-526.5, 987], [-513, 989]], origin: O, heading: 0, door: place(-531, 980.6), build: (p, f, drop) => { wood(p, f, drop); middle(p, f, drop); corner(p, f, drop); }, fine: true,
-    shops: [counter(NORTH[0], [1, 3].map((i) => AXES[0][i]), AXES[0][2], 2.7, 6.4), counter(NORTH[0], [4, 6].map((i) => AXES[0][i]), AXES[0][5], 2.7, 6.4), counter(NORTH[1], [3.6, 7.6], 5.7, 2.5, 8.4), counter(NORTH[2], [2, 4].map((i) => AXES[1][i]), AXES[1][3], 2.7, 9.1)] },
+    shops: [counter(NORTH[0], [1, 3].map((i) => AXES[0][i]), AXES[0][2], 2.7, 6.4), counter(NORTH[0], [4, 6].map((i) => AXES[0][i]), AXES[0][5], 2.7, 6.4), counter(NORTH[1], [3.6, 7.6], 5.7, 2.5, 8.4), counter(NORTH[2], [2, 4].map((i) => AXES[1][i]), AXES[1][3], 2.7, 9.1, false, onLedge(3))] },
 ];
 
 /* ---------- the wooden corner house, 1859 ---------- */

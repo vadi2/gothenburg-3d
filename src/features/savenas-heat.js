@@ -3,6 +3,7 @@
 // The houses of the plant are in src/buildings/districts/kviberg.js.
 import * as THREE from 'three';
 import { createSites, paint } from '../core/landmark-kit.js';
+import { slim } from '../yards/slim.js';
 
 const AT = [4075.3, -2518]; // the chimney, x and z in metres; all below is measured from there
 const BLUE = paint('#66889f', 'copper'), DEEP = paint('#4a6a80', 'copper'), DUCT = paint('#d5d8d5', 0), STEEL = paint('#7b8386', 0), DARK = paint('#33373a', 0), TANK = paint('#8c9996', 0), PALE = paint('#dbe0e1', 'copper'), RIB = paint('#aab6bc', 0);
@@ -45,13 +46,13 @@ export default {
       mesh.name = 'savenas-heat';
       mesh.position.set(AT[0], base, AT[1]);
       mesh.castShadow = mesh.receiveShadow = true;
-      await add(mesh);
+      await add(slim(mesh));
     }, { standard: true });
   },
 };
 
 /** The four corners of a strip `half` metres to either side of the line from a to b. */
-function strip(a, b, half) {
+export function strip(a, b, half) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = (-(b[1] - a[1]) / l) * half, v = ((b[0] - a[0]) / l) * half;
   return [[a[0] + u, a[1] + v], [b[0] + u, b[1] + v], [b[0] - u, b[1] - v], [a[0] - u, a[1] - v]];
 }

@@ -88,6 +88,8 @@ def kerbs(archive):
                 lines += sr.shape.points[a:b]
                 sizes.append(b - a)
                 codes.append((int(sr.record["obkod"][:4] or 0), int("med" in sr.record["typ"])))
+    if not lines:  # outside the city: beyond its limit there is no survey
+        return []
     x, y = back(*np.array([p[:2] for p in lines]).T)
     flat, at, out = np.round(np.stack([x, y], 1), 2), 0, []
     for (code, stone), n in zip(codes, sizes):

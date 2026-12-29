@@ -19,7 +19,7 @@ Compared in Standard on 0ec170b from -2912,150, 62 m up, yaw 183, pitch -17 and 
 | -3129,512 Kronjuvelen, 85 m | Under construction in the photo, in scaffolding; finished: see below | |
 
 ## Ground
-- **The ridge between the two roads is a thicket**: birch, willow, bushes and some pines, 5 to 10 m high, with rock and rough yellow grass `#8a7e63` at the edges. In the game open mown lawn with nothing on it. This was the largest difference from the air. **Since #840 (c1d45422) the thicket is there**; from above it is still separate round bushes on smooth lawn.
+- **The ridge between the two roads is a thicket**: birch, willow, bushes and some pines, 5 to 10 m high, with rock and rough yellow grass `#8a7e63` at the edges. In the game open mown lawn with nothing on it. This was the largest difference from the air. **Since #840 (c1d45422) the thicket is there**; the bushes under the trees are closed now (T02, 25 December).
 - **Car parks** at about -2925,250 and -2990,290 (a): asphalt `#89867b`, white bays, 10 to 30 cars, a row of small trees on both sides. Bays, asphalt and cars are in the game (`parking-bays.js`, from the mapped bays); the trees are not.
 - Östra Eriksbergsgatan: two carriageways with a grass strip and a row of thin trees between them, a second row at the footway. The game has the rows.
 - A dry stone or concrete wall by the open field to the west.
@@ -31,7 +31,7 @@ Source: the city's aerial photos of 2015, 2017, 2021 and 2023 (open data); 2017 
 - **East of the villa** (-2926,594; -2937,617; -2965,627; -2996,602; -3000,645): **orange-red brick** under low hipped roofs of grey sheet, white balconies in stacks. The game had white and cream, one under a red roof.
 - **The office Sjöporten** (-3045,649): orange-brown brick, one very low grey roof with a hip at each end (in the game a skirt round a flat top, as the house is so wide), a shaft at the north-west corner that rises above it. No balcony is seen on it, though one drone photo was read so before.
 - **-3073,598**: duller brown brick, even rows of windows, a flat dark roof.
-- **-2866,580**: pale walls to the north and east, red roofs. **-2736,549**: brick in the middle of the north front, all white round the yard. **-2688,551**: brick at the north end, red roof.
+- **-2866,580**: pale walls to the north and east; its roofs and those of the court beside it: [quay-courts.md](quay-courts.md). **-2736,549**: brick in the middle of the north front, all white round the yard; now in seven parts, on the same page. **-2688,551**: brick at the north end, red roof.
 - **Four white point houses** (-2707,452 and neighbours): low grey hipped roofs. **Five north of them** (-2739,416 and on): white, flat white roofs, brick on the lowest floor, the top floor set back to the south (all round in the game).
 - **-3032,475 and -3012,463**: brown brick to the north. **-3020,511**, 38 m: white, striped with balconies to the west.
 - **-3098,537**: a house of the old yard, brick, 7.4 m to the eaves, a steep dark roof with three white dormers and a cross gable to the north. The game had an office of 17 m.
@@ -120,3 +120,6 @@ Sources: the two plans above, and the city's aerial photos of 2015, 2017, 2021 a
 - **The long office** is redder, under a pale grey-green roof.
 
 Missing: the glazed top at the arm's south end, the gutters and stairs on the school's roofs, the glass lifts west of the white houses, the open frame of -2987,547.
+
+**The harbour railway at Pölsebo** (-4190 to -3973, 821 to 973), aerial photo of 2025 and survey: a bed of grey crushed stone 20 to 35 m wide in the west and below two road bridges, 10 to 15 m beside the yard, with a small plot of asphalt and a hut at (-4148,914); east of the bridge a level yard of grey gravel up to Västra Eriksbergsgatan, bushes at its
+western end. By the laser scan the tracks there lie 2 to 3 m below the yard, behind a wall; in the game the yard slopes and the wall is lower (`src/yards/far/polsebo-rails.js`).

@@ -1,5 +1,5 @@
 // A front whose windows and balconies stand where a photo shows them, not one in every bay: the kind `front` of wall-art.js, for the towers of Norra Guldheden.
-import { LAMELLA, F_BRICK } from '../styles.js';
+import { LAMELLA, MODERN, F_BRICK } from '../styles.js';
 
 const CLOSED = LAMELLA | (15 << 4), CLEAR = 0.6, DOOR = 1, BAY = 2.6; // CLEAR: metres between the ground and the floor of the lowest balcony; DOOR: how far its door reaches; BAY: the narrowest wall on which the shader draws a window
 
@@ -8,17 +8,16 @@ const CLOSED = LAMELLA | (15 << 4), CLEAR = 0.6, DOOR = 1, BAY = 2.6; // CLEAR: 
  * part of the house. `panes`: [[from, to], …], a row of windows up each; `stacks`: the same for balconies, `out` metres deep behind a closed front in `rail` (a list: another colour on every floor), between side walls in `side`.
  * `back`: the wall behind the balconies in this colour and smooth, instead of the house's own in shade.
  * `only`: the wall keeps the windows and the entrance it has, and gets the balconies alone, each from the edge of one of its bays to another.
- * `frontStacks` in src/features/shops/house.js keeps shops from under the balconies: change both.
  */
-export function front({ t, at, paint, flat, pane, box, nx, ny }, { panes = [], stacks = [], out, rail, side, brick, inner, only, back }, { L, eaves, floors, bays, gates, base, col, cap, seed, ground, deep, turns, hidden }) {
+export function front({ t, at, paint, flat, pane, box, nx, ny }, { panes = [], stacks = [], out, rail, side, brick, inner, only, back }, { L, eaves, floors, bays, gates, base, col, cap, seed, ground, deep, turns, sober }) {
   const fh = eaves / floors, shade = cap.copy(col).multiplyScalar(0.55).getHex(), turn = inner && turns[1];
   const place = ([a, b]) => (only ? [Math.round(a * bays) * (L / bays), Math.max(Math.round(a * bays) + 1, Math.round(b * bays)) * (L / bays)] : turn ? [(1 - b) * L, (1 - a) * L] : [a * L, b * L]);
   /** From `a` to `b` in the material of the wall, with one row of windows up its middle or none; a gateway in it stays open. */
   const strip = (a, b, windows, n = 0, from = 0, bare = brick) => {
     if (b - a < 0.01) return;
     const off = 0.02, y0 = Math.max(from, ...gates.filter((o) => o[1] * L > a && o[0] * L < b).map((o) => o[3] - base));
-    t.setFac(windows ? LAMELLA : CLOSED, only ? seed : (seed + n * 37) & 255, floors + hidden, bare ? F_BRICK : 0); t.setNormal(nx, 0, -ny);
-    const W = windows ? Math.max(b - a, BAY) : L, u0 = windows ? (W - (b - a)) / 2 : a, u1 = u0 + b - a, top = eaves * (1 + hidden / floors);
+    t.setFac(windows ? LAMELLA : CLOSED, only ? seed : (seed + n * 37) & 255, floors + sober, bare ? F_BRICK : 0); t.setNormal(nx, 0, -ny);
+    const W = windows ? Math.max(b - a, BAY) : L, u0 = windows ? (W - (b - a)) / 2 : a, u1 = u0 + b - a, top = eaves;
     deep(a / L); at(a, y0, off, u0, y0, W, top); deep(b / L); at(b, y0, off, u1, y0, W, top); at(b, eaves, off, u1, eaves, W, top); deep(a / L); at(a, eaves, off, u0, eaves, W, top);
     t.quad();
   };
@@ -74,9 +73,9 @@ export function loggia({ paint, flat, pane, box }, { shade, wood }, { L, eaves, 
 }
 
 /** Every floor above the shops anew: the wall without its own windows, and in every bay a French window with a railing. */
-export function french({ t, at, paint, flat, pane, box, nx, ny }, { frame, rail }, { L, eaves, floors, bays, col, seed, deep, hidden }) {
-  const HALF = 0.92, bw = L / bays, fh = eaves / floors, high = Math.min(2.4, fh - 0.4), top = eaves * (1 + hidden / floors);
-  t.setColor(col); t.setFac(CLOSED, seed, floors + hidden, 0); t.setNormal(nx, 0, -ny); // from half a metre lower: a stair has windows there
+export function french({ t, at, paint, flat, pane, box, nx, ny }, { frame, rail }, { L, eaves, floors, bays, col, seed, deep, sober }) {
+  const HALF = 0.92, bw = L / bays, fh = eaves / floors, high = Math.min(2.4, fh - 0.4), top = eaves;
+  t.setColor(col); t.setFac(CLOSED, seed, floors + sober, 0); t.setNormal(nx, 0, -ny); // from half a metre lower: a stair has windows there
   for (const [u, y] of [[0, fh - 0.5], [L, fh - 0.5], [L, eaves], [0, eaves]]) { deep(u / L); at(u, y, 0.02, u, y, L, top); }
   t.quad(); t.setDepth(0);
   for (let k = 1; k < floors; k++) for (let i = 0; i < bays; i++) {
@@ -86,5 +85,27 @@ export function french({ t, at, paint, flat, pane, box, nx, ny }, { frame, rail 
     paint(rail);
     for (const h of [0.08, 0.92]) box(m - HALF, m + HALF, y + h, y + h + 0.05, 0.16, 0.11);
     for (let u = m - HALF; u < m + HALF; u += 0.15) flat(u, u + 0.025, y + 0.08, y + 0.92, 0.14);
+  }
+}
+
+/** A bay bowed all the way up, `w` metres wide and `out` before the wall it stands on, which lies `back` metres behind this one: on every floor a band of glass between fronts in `hex`, a flat half-moon of `lid` on top. */
+export function glassbow({ t, at, paint, ux, uy, nx, ny }, { hex, glass = '#3a464d', frame = '#e4e3de', lid, w, out, back }, { L, eaves, floors, foot }) {
+  const N = 8, fh = eaves / floors, P = (i, k = 1) => [L / 2 - Math.cos((Math.PI * i) / N) * (w / 2) * k, Math.sin((Math.PI * i) / N) * out * k - back];
+  const side = (i, y0, y1, a = 0, b = 1, k = 1, clear) => {
+    const p = P(i, k), q = P(i + 1, k), l = Math.hypot(q[0] - p[0], q[1] - p[1]), gu = (p[1] - q[1]) / l, go = (q[0] - p[0]) / l, X = (s) => [p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s];
+    t.setNormal(ux * gu + nx * go, 0, -(uy * gu + ny * go));
+    for (const [s, y, tu, tv] of [[a, y0, 0.3, 0.6], [b, y0, 2.7, 0.6], [b, y1, 2.7, 2.4], [a, y1, 0.3, 2.4]]) { const [u, o] = X(s); if (clear) at(u, y, o, tu, tv, 3, 3); else at(u, y, o); } t.quad();
+  };
+  const all = (...a) => { for (let i = 0; i < N; i++) side(i, ...a); };
+  for (let f = 0; f < floors; f++) {
+    const sill = f * fh + 0.85, head = (f + 1) * fh - 0.4;
+    paint(hex); all(f ? f * fh - 0.4 : foot, sill);
+    paint(frame); all(sill, head); paint(glass); t.setFac(MODERN, 200, 1, 0); all(sill + 0.07, head - 0.07, 0.05, 0.95, 1.012, true);
+  }
+  paint(hex); all(floors * fh - 0.4, eaves);
+  paint(lid); all(eaves, eaves + 0.22, 0, 1, 1.07);
+  for (const [y, up] of [[eaves + 0.22, 1], [eaves, -1]]) {
+    t.setNormal(0, up, 0);
+    for (let i = 0; i < N; i++) { const p = [[L / 2, -back], P(i, 1.07), P(i + 1, 1.07), P(i + 1, 1.07)]; for (const [u, o] of up > 0 ? p : p.reverse()) at(u, y, o); t.quad(); }
   }
 }

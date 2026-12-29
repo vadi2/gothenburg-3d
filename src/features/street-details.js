@@ -4,12 +4,13 @@
 // Nothing here is visible from high up, so nothing is built at load time:
 //  - kerbs, pavements and painted markings are merged per TILE and built lazily around the camera;
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
+import { onOldSlope } from '../bridges/eriksberg-slipway.js';
 import { beforeWall } from '../landmarks/flood-wall.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { streetIndex, along, bareSide, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
-import { streetY, thingY } from '../core/street-height.js';
+import { streetY, thingY, underStreet } from '../core/street-height.js';
 import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
@@ -49,7 +50,7 @@ export default {
   name: 'street-details',
   order: 50,
   async init(ctx) {
-    const [{ segments }, { points }, { places }, { walls }] = await Promise.all([ctx.load('roads'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls')]);
+    const [{ segments }, { points }, { places }, { walls }, { buildings }] = await Promise.all([ctx.load('roads'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls'), ctx.load('buildings')]);
     const group = new ctx.THREE.Group();
     group.name = 'street-details';
     ctx.scene.add(group);
@@ -94,7 +95,7 @@ export default {
       yield;
       while (ctx.furniture && !ctx.furniture.done) yield true; // lamps and benches first: see elbow-room.js
       while (ctx.seating && !ctx.seating.done) yield true; // then the tables outside cafés
-      props = yield* createProps(ctx, group, streets, crossings, points, walls, stone);
+      props = yield* createProps(ctx, group, streets, crossings, points, walls, buildings, stone);
       state.lightAt = props.lightAt; // for cyclists.js
       state.done = true;
     }
@@ -369,15 +370,27 @@ function paveW(p, ex, ez) {
   return measured ? measured / 10 - KERB_W : PAVE_W;
 }
 
+const RAISED = 0.2; // m above the bank: lower, and a kerb still stands above the deck
+/** The deck of a bridge over water that covers the paving of a street at x,z, as deckAt() finds it, else null. Not one high above: the paving passes below. */
+function bridgeOver(ctx, x, z) {
+  const on = ctx.bridges?.deckUnder(x, z);
+  return on && !on.piece.d.land && (on.wedge || on.y - ctx.groundAt(x, z) > RAISED) && streetY(ctx, x, z) === on.y ? on : null;
+}
+/** Height below the paving. It stays on the ground beside a ramp, up to its wall, and doesn't climb it. */
+const paveY = (ctx, x, z) => { const on = bridgeOver(ctx, x, z); return on && !ctx.bridges.inWater(x, z) ? ctx.groundAt(x, z) : streetY(ctx, x, z); };
+
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   const qx = (d) => x + ex * d, qz = (d) => z + ez * d;
   const paved = paveW(p, ex, ez), near = p.hw + KERB_W / 2, mid = p.hw + paved / 2, far = p.hw + KERB_W + paved;
   if (streets.covering(qx(near), qz(near), M_CUT, INSET) || ctx.bays?.mouth(qx(near), qz(near))) return NONE; // bays: driven into from the street
   // The way down to an underpass is open to the sky: the pavement does not run on over it.
-  const pit = (d) => { const q = ctx.trenches?.at(qx(d), qz(d), false, null, 0.3); return !!q?.run.path && q.base - q.y > 0.3; };
+  const pit = (d) => { const q = ctx.trenches?.at(qx(d), qz(d), false, null, 0.3); return !!(q?.run.path || q?.run.street) && q.base - q.y > 0.3; };
   if (pit(near)) return NONE;
-  if (pit(mid) || pit(far)) return KERB_ONLY;
+  if (pit(mid) || pit(far) || onOldSlope(qx(far + 0.2), qz(far + 0.2))) return KERB_ONLY; // or down Eriksberg's slipway
+  // A bridge that leaves at an angle begins beside the street already: its own deck is the surface there.
+  if (bridgeOver(ctx, qx(near), qz(near))?.drawn) return NONE;
+  if (bridgeOver(ctx, qx(mid), qz(mid))?.drawn && ctx.bridges.inWater(qx(mid), qz(mid))) return KERB_ONLY;
   // Across the mouth of a pedestrian street: no kerb, and two such streets share the paving where they cross.
   const walk = streets.walkAt(qx(near), qz(near), p);
   if (walk && p.setts) return NONE;
@@ -592,7 +605,7 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
   function emitRun(t0, t1, st) {
     const A = frame(t0), B = frame(t1), va = (p.from + t0 * p.len) / PAVE.size, vb = (p.from + t1 * p.len) / PAVE.size;
     const { ky, py, width, from, fall, top } = profile(p, st, A[2], A[3]), hw = p.hw, back = hw + KERB_W, edge = back + width;
-    const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, streetY(ctx, x, z) + y, z]; };
+    const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, paveY(ctx, x, z) + y, z]; };
     const nx = -p.uz * side, nz = p.ux * side; // away from the road
     const strip = (d0, y0, d1, y1, nrm, c, u0, u1) =>
       quad(out, pt(A, d0, y0), pt(B, d0, y0), pt(B, d1, y1), pt(A, d1, y1), nrm, c, [u0, va, u0, vb, u1, vb, u1, va].map((q, i) => (i % 2 ? q : q / PAVE.size)));
@@ -674,7 +687,7 @@ function bend(ctx, streets, crossings, p, x, z, out) {
     const w = from + gap * k, hw = mix(a.hw, b.hw, k), width = mix(a.width, b.width, k), py = mix(a.py, b.py, k), low = mix(a.open ? Math.min(a.py, OPEN_Y) : a.py, b.open ? Math.min(b.py, OPEN_Y) : b.py, k);
     return { ex: Math.cos(w), ez: Math.sin(w), hw, width, ky: mix(a.ky, b.ky, k), top: (d) => mix(py, low, Math.min(1, Math.max(0, (d - 0.4) / Math.max(0.1, width - 0.4)))) };
   };
-  const pt = (c, d, y) => { const px = x + c.ex * d, pz = z + c.ez * d; return [px, streetY(ctx, px, pz) + y, pz]; };
+  const pt = (c, d, y) => { const px = x + c.ex * d, pz = z + c.ez * d; return [px, paveY(ctx, px, pz) + y, pz]; };
   for (let i = 0; i < steps; i++) {
     const A = cut(i / steps), B = cut((i + 1) / steps), backA = A.hw + KERB_W, backB = B.hw + KERB_W, wide = Math.max(A.width, B.width);
     const long = (gap / steps) * (A.hw + wide / 2), va = 0, vb = long / size, outwards = [A.ex + B.ex, 0, A.ez + B.ez], inwards = [-outwards[0], 0, -outwards[2]], up = [0, 1, 0];
@@ -702,7 +715,7 @@ function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }
   const rise = (x, z) => riseOn(ctx, p, x, z);
   const offAt = (t) => o0 + ((to - o0) * t) / p.len;
   const stop = (t) => { const off = offAt(t); return streets.unpainted(p, p.ax + p.ux * t + rx * off, p.az + p.uz * t + rz * off, gap === 0); };
-  const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, streetY(ctx, px, pz) + y + (p.kind === CYCLE ? rise(px, pz) : 0), pz]; };
+  const pt = (t, d) => { const f = t / p.len, o = offAt(t) + d, px = p.ax + p.ux * t + (m0[0] + (m1[0] - m0[0]) * f) * o, pz = p.az + p.uz * t + (m0[1] + (m1[1] - m0[1]) * f) * o; return [px, underStreet(ctx, px, pz, y) + y + (p.kind === CYCLE ? rise(px, pz) : 0), pz]; };
   for (let k = Math.floor(p.from / step); k * step < p.from + p.len; k++) {
     const from = Math.max(0, k * step - p.from), end = Math.min(p.len, k * step + dash - p.from), tm = (from + end) / 2;
     if (end - from < (gap ? (p.newLanes && from === 0) || (p.lastLanes && end === p.len) ? 1 : 0.3 : 0.01)) continue; // no stub of a dash where the lanes change
@@ -729,7 +742,7 @@ function stopLines(ctx, streets, { x, z, p }, wear, flat) {
   const from = p.ow ? 0.25 - p.hw : 0.15, to = p.hw - 0.25;
   for (const dir of p.ow ? [p.ow === 1 ? 1 : -1] : [1, -1]) {
     const ux = p.ux * dir, uz = p.uz * dir;
-    const pt = (r, b) => { const px = x - uz * r - ux * b, pz = z + ux * r - uz * b; return [px, streetY(ctx, px, pz) + ROAD_Y + LIFT, pz]; };
+    const pt = (r, b) => { const px = x - uz * r - ux * b, pz = z + ux * r - uz * b; return [px, underStreet(ctx, px, pz, ROAD_Y + LIFT) + ROAD_Y + LIFT, pz]; };
     // Only for traffic coming towards the junction: the street must run straight on for a bit before the line.
     const straight = [3, 7, 11].every((b) => {
       const [qx, , qz] = pt((from + to) / 2, b), o = streets.covering(qx, qz, M_MAJOR);
@@ -755,7 +768,7 @@ function quad(out, a, b, c, d, nrm, col, uv) {
 }
 
 // ---------- Instanced furniture.
-function* createProps(ctx, group, streets, crossings, points, walls, stone) {
+function* createProps(ctx, group, streets, crossings, points, walls, buildings, stone) {
   const { THREE } = ctx;
   const lambert = clearLens(new THREE.MeshLambertMaterial({ vertexColors: true }));
   const SHELTER = { gone: 1.6, half: [2, 0.8] }; // a shelter is in the way when the camera is nearly under its roof
@@ -861,7 +874,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
       if (first && b > from + 3) break;
       const qx = x - uz * off - ux * b, qz = z + ux * off - uz * b; // right-hand side
       const q = { x: qx, z: qz, rot: facing(-ux, -uz), ux, uz };
-      if (!free(qx, qz) || streets.walkAt(qx, qz) || !room.fits(q, post(0.08))) continue;
+      if (!free(qx, qz) || ctx.bridges?.inWater(qx, qz) || streets.walkAt(qx, qz) || !room.fits(q, post(0.08))) continue; // on the bank, not on a bridge: free() takes the air beside its railing for deck
       if (!ctx.nearestRoad(qx, qz, 0.6, onFoot) && !onBikeWay(ctx, qx, qz)) return q;
       first ??= q;
     }
@@ -927,6 +940,8 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
     wallLines.insert(l, Math.min(l[0], l[2]), Math.min(l[1], l[3]), Math.max(l[0], l[2]), Math.max(l[1], l[3]));
   }
   const atWall = (x, z) => wallLines.near(x, z, WALL_ROOM).some((l) => distSqToSegment(x, z, ...l) < WALL_ROOM ** 2);
+  const mapped = new Grid(20), MAPPED = 10; // m from the point of the stop to a corner
+  for (const b of buildings) if (b.c === 'shelter') for (let i = 0, [r] = b.r; i < r.length; i += 2) mapped.insert([r[i] / 10, -r[i + 1] / 10], r[i] / 10, -r[i + 1] / 10, r[i] / 10, -r[i + 1] / 10);
   const bus = points.bus_stop || [];
   for (let i = 0; i < bus.length; i += 2) {
     if (i % 100 === 0) yield;
@@ -949,7 +964,9 @@ function* createProps(ctx, group, streets, crossings, points, walls, stone) {
       open = [...corners, [sx, sz]].every((q) => !ctx.nearestRoad(...q, 0.75, WALKED));
       if (open || !spot) spot = { x: sx, z: sz, rot };
     }
-    if (spot) { shelters.push(spot); room.add(spot, GLASS); }
+    // The map has the real one of many stops, on this side of the street: canopies.js builds that.
+    const own = mapped.near(x, z, MAPPED).some(([px, pz]) => Math.hypot(px - x, pz - z) < MAPPED && ((px - cx) * nx + (pz - cz) * nz) > 0);
+    if (spot && !own) { shelters.push(spot); room.add(spot, GLASS); }
   }
   kind(stopPoleGeo(THREE), lambert, stops, { near: fine.stopPoleFine });
   yield;

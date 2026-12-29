@@ -27,7 +27,7 @@ Photo [museum-play], summer, sun. Camera, corners and the brick houses behind fa
 - To the right **beds full of violet and blue flowers and grasses** behind a low concrete edge, thin young trees with stakes; beyond them smooth pale paving `#dcd3c2`, not setts. Tall thin masts with three small floodlights each.
 - About 25 people in the picture, most of them on benches by the museum's door.
 
-Positions are read off the photos and fitted to the walls in the game, good to a few metres (a). In the game the ground rises here, in reality it is flat to the foot of the rock. Still different: the bed has green shrubs instead of flowers, the paving round it is setts, the painted boards show a plain disc instead of pictures, nobody plays there.
+Positions are read off the photos and fitted to the walls in the game, good to a few metres (a). In the game the ground rises here, in reality it is flat to the foot of the rock. The bed has violet and blue flowers and grasses since T28's round 37. Still different: the paving round it is setts, the painted boards show a plain disc instead of pictures, nobody plays there.
 
 ## Stadsteatern's doors, house 16902, from 776,1099 facing yaw 110
 **Built since, and right on a8e7f1d1** (#1228). What follows describes the game before.

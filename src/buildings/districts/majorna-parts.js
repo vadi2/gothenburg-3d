@@ -55,7 +55,7 @@ export const LOOKS = {
   bruksRow: { style: LAMELLA, fresh: 1, walls: ['#b89c70'], brick: 1, balcony: OCHRE, roof: 'gabled', pitch: 0.4, sheet: '#6d5a4c', cap: '#6d5a4c' },
   bruksLow: flat(['#b89c70'], { plain: 0, brick: 1, fresh: 1, felt: '#5e5f5c' }),
   andraLang: { style: LAMELLA, walls: ['#b7a48e'], roof: 'gabled', tiles: 1, felt: '#b9664a' }, // 1978
-  andraLangShop: flat(PALE, { style: MODERN, seed: 60, felt: '#8d857d' }),
+  andraLangShop: flat(PALE, { style: MODERN, homes: 0, seed: 60, felt: '#8d857d' }),
   allmanna2: { style: LAMELLA, plain: 1, walls: PALE, roof: 'gabled', tiles: 1, felt: '#b9808a' },
   // Mariagatan's corner: rough red-brown brick, white boards. From the aerial photo: four small dormers to a side, two bays, long balconies between them.
   mariagatan: { style: LANDSHOVDING, walls: ['#e6e2d6'], seed: 120, roof: 'hipped', tiles: 1, felt: '#c08a70', dormers: 4, bays: [[-2988, -2529.2, 3.2, 0.5, 1, 0.1], [-3005.5, -2549, 3.2, 0.5, 1, 0.1]],

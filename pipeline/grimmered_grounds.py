@@ -1,8 +1,8 @@
-"""Grounds between houses of Grimmered that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/landuse.json and garden-paving.json (T70).
+"""Grounds between houses of Grimmered that the map does not know, traced off the city's aerial photo of 2025 (CC0), added to public/data/landuse.json and garden-paving.json (T70), and a garden pool added to water.json.
 
 Usage: python3 -I pipeline/grimmered_grounds.py public/data          after garden_paving.py and asphalt_yards.py, and as often as you like: what is there already it leaves alone.
 """
-import json, pathlib, sys
+import json, math, pathlib, sys
 
 import shapely
 from shapely.affinity import rotate
@@ -98,8 +98,8 @@ LANES = [
     # The southern one: past the garages, round the two greens, and along the barn down to the cycle path.
     (4.6, [(-4395.5, 4682), (-4395.2, 4697)]),
     (2.8, [(-4395.2, 4696), (-4394.3, 4711), (-4396, 4722), (-4396.5, 4732)]),
-    (2.6, [(-4394.3, 4711), (-4375, 4710.5), (-4369, 4705.5), (-4364, 4699), (-4359, 4692), (-4350, 4685), (-4344, 4680), (-4339.8, 4678.3), (-4337, 4684), (-4335, 4691), (-4335.6, 4697), (-4342, 4700.7), (-4352, 4703.3), (-4366, 4705.5)]),
-    (2.4, [(-4394.5, 4711), (-4402, 4718), (-4412, 4728), (-4421, 4733.3)]),
+    (2.6, [(-4393.7, 4717.5), (-4385.4, 4716.3), (-4377.8, 4714.1), (-4372.3, 4711.6), (-4368.8, 4710), (-4363.1, 4699.3), (-4357.9, 4692), (-4350, 4685), (-4344, 4680), (-4339.8, 4678.3), (-4337, 4684), (-4335, 4691), (-4335.6, 4697), (-4342, 4700.7), (-4350.9, 4704.3), (-4368.8, 4710)]),
+    (2.4, [(-4393.7, 4717.5), (-4397.5, 4718), (-4402.3, 4719.7), (-4408.5, 4723.7), (-4416, 4729.2), (-4421, 4733.3)]),
     (2, [(-4451, 4688), (-4449, 4697), (-4446, 4709), (-4443.3, 4719), (-4441.7, 4731), (-4441, 4736)]),
     (2.8, [(-4419, 4733), (-4430, 4734), (-4441, 4735.3), (-4450, 4741), (-4458, 4747.2), (-4465, 4751.7), (-4470, 4757.5), (-4471.5, 4766), (-4472.5, 4775), (-4473.5, 4787), (-4474, 4800), (-4474.3, 4813)]),
     (2.6, [(-4424, 4733), (-4421, 4738), (-4419, 4748), (-4415.5, 4760), (-4413, 4772), (-4410.5, 4780), (-4405, 4785.5), (-4396, 4788), (-4380, 4787.6), (-4370, 4786), (-4360, 4777), (-4350, 4765), (-4342, 4756.5)]),
@@ -123,6 +123,24 @@ LANES = [
     (4, [(-4060, 5073.3), (-4045, 5075), (-4033.3, 5081.7), (-4025, 5093.3), (-4021.7, 5103.3), (-4020.8, 5116.7), (-4015, 5138.3), (-4010.8, 5158.3), (-4006.7, 5176.7), (-4004.7, 5191.7)]),
     (4, [(-4022, 5116.7), (-4022, 5138.3), (-4020, 5160), (-4015, 5175), (-4010.8, 5193.3)]),
     (2.5, [(-4068.3, 5003.3), (-4065.8, 5021.7), (-4065, 5033.3)]),
+]
+# From the lane to the front door of the homes in the terraces round -4060, 3690: in the western, eastern and northern row the photo shows one path for each between the small gardens. They begin at the door as the game draws it, in the middle of a bay, up to 1.2 m beside the place in doors-grimmered.js, and end under the lane.
+FRONTS = [
+    (1.5, [(-4091.2, 3655.2), (-4086.1, 3653.3)]), (1.5, [(-4093.5, 3659.0), (-4088.0, 3659.6)]), (1.5, [(-4094.5, 3664.8), (-4088.5, 3666.2)]), (1.5, [(-4098.2, 3671.1), (-4088.5, 3672.2)]),
+    (1.5, [(-4098.9, 3677.3), (-4088.3, 3678.1)]), (1.5, [(-4096.6, 3682.7), (-4088.0, 3685.6)]), (1.5, [(-4096.0, 3690.8), (-4087.6, 3691.9)]), (1.5, [(-4095.9, 3697.2), (-4087.3, 3698.1)]),
+    (1.5, [(-4095.0, 3702.1), (-4087.1, 3704.2)]), (1.5, [(-4095.8, 3709.8), (-4087.2, 3709.7)]), (1.5, [(-4096.6, 3715.9), (-4088.5, 3716.5)]), (1.5, [(-4097.1, 3720.3), (-4089.9, 3722.5)]),
+    (1.5, [(-4034.8, 3676.9), (-4043.7, 3677.9)]), (1.5, [(-4034.9, 3683.5), (-4043.5, 3685.0)]), (1.5, [(-4034.7, 3689.8), (-4043.3, 3691.3)]), (1.5, [(-4035.8, 3696.7), (-4043.0, 3698.9)]),
+    (1.5, [(-4036.1, 3703.6), (-4042.9, 3704.1)]), (1.5, [(-4036.7, 3710.2), (-4042.7, 3711.4)]), (1.5, [(-4036.2, 3714.5), (-4042.4, 3718.1)]), (1.5, [(-4034.2, 3722.0), (-4042.2, 3724.5)]),
+    (1.5, [(-4074.2, 3659.3), (-4072.6, 3664.1)]), (1.5, [(-4067.2, 3658.9), (-4065.9, 3664.0)]), (1.5, [(-4060.0, 3659.4), (-4059.0, 3663.8)]), (1.5, [(-4052.6, 3660.2), (-4051.9, 3663.7)]),
+    (1.5, [(-4046.4, 3658.7), (-4046.5, 3663.4)]), (1.5, [(-4039.2, 3658.8), (-4040.1, 3663.6)]),
+    # Past the garages of the two southern rows, and from the lane to the middle row, there in deep shade: a guess.
+    (1.1, [(-4108.9, 3734.0), (-4107.8, 3734.3), (-4107.7, 3736.6), (-4100.4, 3738.8)]), (1.1, [(-4112.7, 3742.4), (-4111.6, 3742.8), (-4110.4, 3741.8), (-4103.3, 3744.0)]), (1.1, [(-4113.1, 3746.9), (-4111.9, 3747.2), (-4111.4, 3748.3), (-4103.8, 3750.7)]),
+    (1.1, [(-4113.6, 3754.4), (-4112.5, 3754.7), (-4111.5, 3754.3), (-4104.2, 3756.5)]), (1.1, [(-4110.5, 3761.5), (-4109.3, 3761.8), (-4108.3, 3761.4), (-4101.1, 3763.5)]), (1.1, [(-4108.0, 3765.3), (-4106.9, 3765.7), (-4106.8, 3768.4), (-4099.2, 3770.6)]),
+    (1.1, [(-4110.7, 3770.8), (-4109.6, 3771.2), (-4109.4, 3773.5), (-4102.1, 3775.7)]), (1.1, [(-4114.9, 3777.2), (-4113.7, 3777.6), (-4113.4, 3779.2), (-4105.7, 3781.3)]), (1.1, [(-3987.7, 3759.7), (-3988.7, 3760.4), (-3989.2, 3761.0), (-3996.3, 3765.8)]),
+    (1.1, [(-3991.0, 3754.5), (-3992.0, 3755.2), (-3992.9, 3755.2), (-4000.3, 3760.5)]), (1.1, [(-3994.2, 3749.4), (-3995.2, 3750.1), (-3996.0, 3750.2), (-4004.0, 3755.8)]), (1.1, [(-3999.2, 3745.3), (-4000.2, 3746.0), (-4000.9, 3746.4), (-4007.9, 3751.2)]),
+    (1.1, [(-4004.9, 3741.9), (-4005.9, 3742.6), (-4006.5, 3743.0), (-4013.9, 3748.1)]), (1.1, [(-4010.3, 3738.4), (-4011.3, 3739.1), (-4012.1, 3739.4), (-4019.1, 3744.3)]), (1.1, [(-4015.4, 3734.7), (-4016.4, 3735.3), (-4017.5, 3735.2), (-4025.1, 3740.3)]),
+    (1.1, [(-4021.6, 3727.9), (-4022.6, 3728.5), (-4021.5, 3731.8), (-4029.4, 3736.6)]), (1.5, [(-4048.8, 3686.7), (-4048.4, 3682.3)]), (1.5, [(-4054.9, 3686.9), (-4054.5, 3682.4)]),
+    (1.5, [(-4061.0, 3687.2), (-4060.6, 3682.5)]), (1.5, [(-4068.7, 3687.1), (-4066.8, 3682.7)]), (1.5, [(-4073.2, 3687.6), (-4072.9, 3682.8)]),
 ]
 CAR_PARKS = [
     # Beside the long garage of the black rows.
@@ -212,17 +230,28 @@ TERRACES += [
     [(-4021.9, 3711.2), (-4019.9, 3710.1), (-4017.4, 3709.1), (-4015.1, 3715.6), (-4020.5, 3717.2), (-4022.4, 3712.2)],
     [(-4025.8, 3727.9), (-4022.8, 3726.1), (-4021.9, 3729.4), (-4023.6, 3731.6)],
     [(-4015.0, 3736.2), (-4013.1, 3735.2), (-4011.4, 3738.8), (-4013.9, 3740.0)],
+    [(-4041.5, 3671.0), (-4038.0, 3672.2), (-4036.0, 3676.0), (-4041.4, 3676.6)],  # in front of the north-eastern home
+    [(-4214.8, 4563.6), (-4209.6, 4563.6), (-4209.6, 4573.7), (-4212.9, 4573.6), (-4217.1, 4567.5)],  # west of a villa, above the bend of the street
+    [(-4480.3, 2792.6), (-4469.8, 2788.1), (-4467.2, 2793.8), (-4477.8, 2798.2)],  # round the pool
 ]
+POOL = [(-4474.4 + 2.2 * math.cos(i * math.pi / 6), 2793.6 + 2.2 * math.sin(i * math.pi / 6)) for i in range(12)]  # of steel, on the lawn behind the bungalow north of the railway
 ROCK = [
     [(-4123.2, 3647.0), (-4105.5, 3647.0), (-4108.4, 3655.8), (-4109.9, 3660.3), (-4116.2, 3664.0), (-4123.2, 3655.8)],
     [(-4124.5, 3700.5), (-4109.0, 3705.0), (-4110.9, 3710.9), (-4124.5, 3706.5)],
     [(-4020.1, 3679.4), (-4020.1, 3677.9), (-4019.2, 3677.0), (-4018.4, 3675.8), (-4017.2, 3677.8)],  # lawn outside a wall
+    [(-4041.5, 3677.0), (-4037.0, 3677.0), (-4037.0, 3681.0), (-4041.5, 3681.0)],  # a bed
+    [(-3905.6, 3719.5), (-3905.6, 3721.8), (-3902.9, 3725.4), (-3899.5, 3725.4), (-3899.5, 3719.5)],  # the bank between a drive and the street below it, which in the game begins a metre sooner
+    [(-4218.8, 4567.2), (-4217.4, 4567.2), (-4213.1, 4573.7), (-4213.1, 4574.4), (-4218.8, 4574.4)],  # a hedge outside a terrace
 ]
 TURN = -4.3  # degrees: so far the houses stand from north to south
 LEAST = 2    # m2
 HEDGE = 0.35 # m: half the width of a hedge
 THIN, EDGE = 0.4, 1.2  # m: half the width of a strip too thin to leave, and of one beside a lane
 HERE = shapely.union_all([shapely.box(-4560, -4870, -3450, -3640), shapely.box(-4480, -3140, -4176, -2850), shapely.box(-4492, -5168, -3985, -4690)])  # m east and north
+
+RED = [(-4456, 4687), (-4448, 4687), (-4438, 4728), (-4400, 4700), (-4330, 4672), (-4330, 4712), (-4388, 4719), (-4388, 4735), (-4410, 4745), (-4404, 4781), (-4374, 4781), (-4374, 4792), (-4485, 4816), (-4485, 4740)]  # Grimmereds by: its lanes are reddish in the photos, the drives to its garages are not
+
+REAL = shapely.union_all([shapely.box(-4330, -4700, -4180, -3034), shapely.box(-5000, -5150, -4330, -4350), shapely.box(-4330, -5150, -4000, -4480)])  # m east and north: here outskirts.js draws no ribbons, but roads.json has the streets (STREETS in src/core/beyond-edge.js), which lie on this asphalt
 
 VERGES = [  # strips of grass and hedge in that asphalt, width and middle line: along the street of the works, round the brown house, along the big street in the east
     (2.6, [(-4160.5, 5160), (-4149, 5196)]), (1.6, [(-4137, 5257), (-4122.5, 5291), (-4115, 5312)]), (5, [(-4124.5, 5249), (-4111, 5284)]), (2, [(-4055.5, 5172), (-4052.5, 5212), (-4050, 5262)]), (2, [(-4046.8, 5270), (-4046.5, 5316)]),
@@ -255,15 +284,23 @@ def main(data):
             areas.insert(1 + max(i for i, a in enumerate(areas) if a["c"] == kind), {**new, "new": 1})
     pack.write_layer(data / "landuse.json", layer)
 
+    water = read("water")
+    pool = {"r": [dm([(x, -z) for x, z in POOL])], "c": "swimming_pool", "n": None}  # as in skar_pools.py
+    if pool not in water["water"]:
+        near = lambda w: math.dist(w["r"][0][:2], pool["r"][0][:2]) if w["c"] == pool["c"] and "r" in w else math.inf
+        water["water"].insert(1 + min(range(len(water["water"])), key=lambda i: near(water["water"][i])), pool)  # not at the end, where every other script adds its own
+        pack.write_layer(data / "water.json", water)
+
     paving = read("garden-paving")
     slabs = [north(COURT)] + [rotate(shapely.box(w, -s, e, -n), TURN) for w, n, e, s in PATIOS] + [north(r) for r in SQUARES + TERRACES]
     lanes = widened(LANES, join_style="mitre")
     hedges = shapely.union_all([line({"p": h}) for h in read("plot-edges")["West of Grimmered"]["hedge"]]).buffer(HEDGE)
     verges = shapely.union_all(widened(VERGES))
     asphalt = without_strips(shapely.union_all(lanes + [north(r) for r in CAR_PARKS]) - hedges - verges, THIN)
+    fronts = shapely.union_all(widened(FRONTS))
     beyond = shapely.union_all([p for p in polygons(asphalt) if p.bounds[1] < SOUTH])
     asphalt -= beyond
-    ours = shapely.union_all([*slabs, asphalt]).buffer(0.1)
+    ours = shapely.union_all([*slabs, asphalt, fronts]).buffer(0.1)
     cut = [shape(b["r"]) for b in read("buildings")["buildings"]]
     added = [json.loads((pathlib.Path(__file__).parent / f"grimmered-{name}.json").read_text(encoding="utf-8")) for name in ("north-west", "works", "south-works")]
     homes = [shape([h["r"]]) for houses in added for h in houses if "r" in h]
@@ -274,8 +311,13 @@ def main(data):
     for slab in slabs:
         new += rows(1, slab.difference(laid))
         laid = laid.union(slab)
-    streets = shapely.union_all([g for g in ribbons(data) if g.intersects(asphalt)])  # they are drawn already, a little narrower
-    new += rows(0, shapely.set_precision(without_strips(asphalt.difference(laid | streets.buffer(-0.5)), THIN), 0.1))  # valid in decimetres as well
+    streets = shapely.union_all([g for g in ribbons(data) if g.intersects(asphalt)]).difference(REAL)  # they are drawn already, a little narrower
+    red = north(RED)
+    for p in polygons(shapely.set_precision(without_strips(asphalt.difference(laid | streets.buffer(-0.5)), THIN), 0.1)):  # valid in decimetres as well
+        parts = [(0, p - red), (3, p & red)] if p.intersects(red) else [(0, p)]
+        for kind, part in parts:
+            new += rows(kind, shapely.set_precision(part, 0.1))
+    new += rows(0, fronts.difference(laid))
     # What the program saw in the playground is its sand; there, here and under the asphalt of asphalt_yards.py what it saw gives way, and so does paving from before the houses there were added.
     parks = [shape(a) for a in read("car-parks")["areas"]]
     clear = shapely.union_all([ours, beyond.buffer(0.1), *grounds, *homes, *map(north, ROCK), *(a for a in parks if a.intersects(HERE))])

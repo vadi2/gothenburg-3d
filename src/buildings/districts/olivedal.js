@@ -39,7 +39,7 @@ export const LOOKS = {
 
 // Middle of each house on the map (x east, z south, metres) and its look.
 const HOUSES = [
-  // Rosengatan, blocks 9, Alvhem, 1928 to 1930, and 11, Bäckebron, 1924 to 1929. Its corner to Linnéplatsen is in SEEN (../colours.js).
+  // Rosengatan, blocks 9, Alvhem, 1928 to 1930, and 11, Bäckebron, 1924 to 1929. Its corner to Linnéplatsen is a model (src/features/landmarks/backebron.js).
   [-1083, 1718, 'olAlvhemNW'], [-1061, 1713, 'olTwenties'], [-1046, 1713, 'olTwenties'], [-1033, 1714, 'olTwenties'], [-1012, 1718, 'olAlvhemNE'], [-1090, 1739, 'olTwenties'],
   [-1079, 1768, 'olTwenties'], [-1053, 1762, 'olTwenties'], [-1033, 1754, 'olTwenties'], [-1010, 1745, 'olAlvhemSE'], [-962, 1720, 'olBackebronNW'], [-939, 1714, 'olTwentiesBrown'],
   [-918, 1715, 'olTwentiesBrown'], [-894, 1725, 'olBackebronNE'], [-960, 1747, 'olBackebronSW'], [-935, 1758, 'olTwenties'],

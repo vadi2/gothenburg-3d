@@ -58,12 +58,21 @@ class Remote(io.RawIOBase):
         return out
 
 
-def download(raw):
+def layer(raw, name):
+    """A layer of the city's base map, taken out of the archive on its server."""
     raw.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(Remote(f"{SITE}/downloads/baskarta/baskarta_shp_v2.zip")) as z:
+        for part in ("shx", "dbf", "shp"):
+            (raw / f"{name}.{part}").write_bytes(z.read(f"{name}.{part}"))
+
+
+def outlines(raw):
     if not (raw / "byggnad_l.shp").exists():
-        with zipfile.ZipFile(Remote(f"{SITE}/downloads/baskarta/baskarta_shp_v2.zip")) as z:
-            for name in ("byggnad_l.shx", "byggnad_l.dbf", "byggnad_l.shp"):
-                (raw / name).write_bytes(z.read(name))
+        layer(raw, "byggnad_l")
+
+
+def download(raw):
+    outlines(raw)
     for name, a, b in (("ground-n.tif", MIDDLE, NORTH), ("ground-s.tif", SOUTH, MIDDLE)):  # in one piece the answer is cut short
         if not (raw / name).exists():
             url = (f"{SITE}/services/hojdmodell/wcs/v2?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=hojdmodell-v2__hojdgrid"
@@ -76,15 +85,21 @@ def outline(b):
     return shapely.make_valid(shapely.Polygon(rings[0], rings[1:]))
 
 
-def roofs(raw):
-    """Every roof outline in metres of the game: polygons, and their corners [x, y, height above the sea]."""
+def contours(raw):
+    """The lines of every roof in metres of the game: corners [x, y, height above the sea]. They end where the roof meets a higher house."""
     edge = [TO_CITY.transform(ORIGIN[0] + x / M_LON, ORIGIN[1] + y / M_LAT) for x, y in REACH]
-    shapes, corners = [], []
     for s in shapefile.Reader(str(raw / "byggnad_l.shp"), encoding="utf-8").iterShapeRecords(bbox=(*edge[0], *edge[1])):
-        if s.record["typ"] != "Takkonturer" or len(s.shape.points) < 4:
+        if s.record["typ"] == "Takkonturer":
+            lon, lat = TO_MAP.transform(*np.array(s.shape.points)[:, :2].T)
+            yield np.c_[(lon - ORIGIN[0]) * M_LON, (lat - ORIGIN[1]) * M_LAT, s.shape.z]
+
+
+def roofs(raw):
+    """Every roof outline: polygons, and their corners as in contours()."""
+    shapes, corners = [], []
+    for c in contours(raw):
+        if len(c) < 4:
             continue
-        lon, lat = TO_MAP.transform(*np.array(s.shape.points)[:, :2].T)
-        c = np.c_[(lon - ORIGIN[0]) * M_LON, (lat - ORIGIN[1]) * M_LAT, s.shape.z]
         p = shapely.make_valid(shapely.Polygon(c[:, :2]))
         if p.area > 3:
             shapes.append(p)
@@ -117,7 +132,7 @@ def inner_points(house, area):
 
 
 def lift(lo, hi, h, area):
-    """How far above the lowest corner the walls begin: as `base` in src/buildings/extrude.js."""
+    """How far above the lowest corner the walls begin, for eaves `h` above it: as `base` in src/buildings/extrude.js."""
     drop = hi - lo
     return drop * 0.6 if h < 6 and area < HUT else 0 if h < 3 else drop if drop < 2 else min(max(2, drop * 0.6), 5)
 

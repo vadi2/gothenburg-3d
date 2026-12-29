@@ -1,12 +1,12 @@
-// The stepped houses at Lilla Glasmästaregatan: three of red-brown brick up the hill, and below them a long one like a comb with a tower
-// beside it. Outlines and heights off the city's base map, steps and slopes of the roofs off its aerial photo of 2025, bricks off the city
-// museum's book; docs/reference/buras.md says what is a guess.
+// The stepped houses at Lilla Glasmästaregatan: three white ones up the hill, and below them a long one like a comb with a tower
+// beside it. Outlines and heights off the city's base map, steps and slopes of the roofs off its aerial photo of 2025, the colour of the walls off those of 2015 to
+// 2021; docs/reference/buras.md says what is a guess.
 import { paint } from '../../core/landmark-kit.js';
 import { edges, rect, wall } from './facade.js';
 import { piece } from './lyckholms.js';
 import { at } from './school-jarntorget.js';
 
-const RED = paint('#7f6a62', 'brick'), YELLOW = paint('#9d917e', 'brick'), FELT = paint('#7e736b', 18), RIM = paint('#c6c8c3', 0), WHITE = paint('#d6d5cd', 0), GLASS = paint('#9fb4b8', 0), IRON = paint('#4b4744', 0), PLANT = paint('#aeb1b0', 0), CONCRETE = paint('#a8a59c', 0);
+const PALE = paint('#cfcdc6', 'brick'), YELLOW = paint('#b5a780', 'brick'), FELT = paint('#7e736b', 18), RIM = paint('#c6c8c3', 0), WHITE = paint('#d6d5cd', 0), GLASS = paint('#9fb4b8', 0), IRON = paint('#4b4744', 0), PLANT = paint('#aeb1b0', 0), CONCRETE = paint('#a8a59c', 0);
 
 const HILL = { origin: [1459.4, 2450.4], heading: -2 }, COURT = { origin: [1441.7, 2668.2], heading: 13.4 };
 /** The car park in front of the comb: level with the lane at its upper end, a storey above the grass at the other. */
@@ -49,7 +49,7 @@ const sills = (top) => [0.9, 3.8, 6.7, 9.6, 12.5].filter((y) => y + 1.6 < top);
 function hill(p, f, drop, u, v, zero) {
   const R = (a, b, c, d) => rect(a + u, b + u, c + v, d + v), LOW = 55.1 - zero, HIGH = 57.6 - zero, TOP = 58.3 - zero;
   const north = R(7, 19.5, -21.4, -14), wide = R(7, 19.5, -14.2, -3.9), tall = R(3.4, 15.6, -11, 5.1), west = R(-0.2, 3.5, -11, -0.9);
-  flat(p, f, north, -drop, LOW, RED); flat(p, f, west, -drop, LOW, RED); flat(p, f, wide, -drop, HIGH, RED); flat(p, f, tall, -drop, TOP, RED);
+  flat(p, f, north, -drop, LOW, PALE); flat(p, f, west, -drop, LOW, PALE); flat(p, f, wide, -drop, HIGH, PALE); flat(p, f, tall, -drop, TOP, PALE);
   vents(p, HIGH, [u + 14.5, v - 12.6]); vents(p, TOP, [u + 5.6, v - 9.6], [u + 9.6, v - 6.8], [u + 7.5, v - 1]);
   const N = edges(north), W = edges(west), T = edges(tall), M = edges(wide);
   floors(f, N[0], 3, sills(LOW), 1.5, 1.35, { ...pane, margin: 1.5 }); floors(f, N[1], 2, sills(LOW), 1.5, 1.35, pane); floors(f, M[1], 3, sills(HIGH), 1.5, 1.35, pane);
@@ -62,9 +62,9 @@ function hill(p, f, drop, u, v, zero) {
 function hillEast(p, f, drop) {
   const zero = 43.4, LOW = 55.2 - zero, HIGH = 57.6 - zero, TOP = 58.3 - zero;
   const north = rect(41.8, 52.2, -6, 0.5), corner = rect(39.8, 48.5, -2, 5), side = rect(48.3, 52.1, 0.4, 11.6), tall = rect(39.6, 48.4, 0.4, 16.8), west = rect(32.6, 39.8, 4.4, 14.5), south = rect(36.3, 46.7, 14, 20.5);
-  for (const r of [north, side]) flat(p, f, r, -drop, LOW, RED);
-  for (const r of [corner, west, south]) flat(p, f, r, -drop, HIGH, RED);
-  flat(p, f, tall, -drop, TOP, RED); vents(p, TOP, [43, 2.2], [46.5, 3], [44, 10]);
+  for (const r of [north, side]) flat(p, f, r, -drop, LOW, PALE);
+  for (const r of [corner, west, south]) flat(p, f, r, -drop, HIGH, PALE);
+  flat(p, f, tall, -drop, TOP, PALE); vents(p, TOP, [43, 2.2], [46.5, 3], [44, 10]);
   const N = edges(north), S = edges(south), W = edges(west), D = edges(side);
   floors(f, N[0], 3, sills(LOW), 1.5, 1.35, pane); floors(f, N[1], 2, sills(LOW), 1.5, 1.35, pane); floors(f, D[1], 3, sills(LOW), 1.5, 1.35, pane); floors(f, S[2], 3, sills(HIGH), 1.6, 1.35, pane);
   floors(f, W[3], 3, sills(HIGH), 1.5, 1.35, { ...pane, skip: (i) => i === 1 }); for (const y of sills(HIGH)) f.window(34.4, 14.5, 0, 1, y, 1.4, 1.35, pane); // the rest of that wall is behind the southern part

@@ -118,6 +118,7 @@ The base map has roofs of 9 m2 and up that the game lacked. 27 of them are in th
 sheds with red tiles in Sångsvanen, stores for bicycles with planted roofs. **Measured:** outline and place. **Read off the photo:** the colour of the roof. **Worked out:** the height, the roof edge in the base map less the
 game's ground, which is smoother than the real one; sheds are held to 2.4 to 3.4 m, pavilions to 5.4 m. **Guessed:** every wall. Left out: canopies, balcony roofs, and outlines where the photo shows nothing or only shade, such as
 518,2416, 115,1399 and 300,1455. A roof the base map still has at 876,2197 is gone: gravel with trailers.
+The hut at 479.6,1624.6, south of the old workhouse, is not in the base map: on the aerial photo of 2025 it is 2.5 by 12.9 m under sedum, its southern 3.5 m in the shade of the house across the street. The lane east of it is free. Walls, door, window and height (2.6 m) are a guess.
 
 **Two building sites that are none.** The map marks the wood west of Eklandagatan (1143,1573) and the ground by the old Holtermanska hospital (298,1885) as building sites, so the game paved them and set out
 containers and huts. **Seen** in the aerial photo of 2025: untouched wood; a car park with a grove and lawns. `pipeline/johanneberg_ground.py` takes both away and draws the hospital's lawns and the one in the court at 305,2035.
@@ -211,7 +212,7 @@ a white tarpaulin over the yard side at 723,1541 in the photo is building work a
 
 **From above in Övre Johanneberg** (760 to 1230, 1860 to 2260), read off the same photo. The flat roofs of red sheet are bleached: a dull pink-brown, not brick red (`bleached` in `districts/johanneberg.js`). Olof Rudbecksgatan's houses share one tiled roof
 with a hip at either end; there the photo leans, and the true place is 2 m further east and 4 m further north than it shows. The black house at 760,1957 has white ducts and coolers over its whole roof (1.7 m west, 8 m south of where the photo shows them).
-The ground between the slabs: asphalt with marked bays along the streets, listed in `pipeline/asphalt_yards.py`. On the lawns: a pavilion with a terrace (1012,2083), a round place to grill (1012,2225), a small playground in the wood (1152,2005).
+The ground between the slabs: asphalt with marked bays along the streets, listed in `pipeline/asphalt_yards.py`; the rows of bays by Spaldingsgatan and Rosensköldsgatan, with the share of cars counted, in `pipeline/johanneberg_bays.py`. On the lawns: a pavilion with a terrace (1012,2083), a round place to grill (1012,2225), a small playground in the wood (1152,2005).
 Johannebergsskolan's southern yard: a round red court with a low wall round half of it, paint on the asphalt, earth under the trees. **Guesses:** the height of ducts, walls and pavilion; what the climbing net looks like from the side.
 
 **Roofs and yards of the southern campus, from above** (the city's aerial photo of 2025). The three student houses round the lawn north of chemistry have an upper floor set back on their roofs; the
@@ -219,3 +220,7 @@ tower has a terrace of planks with small coloured houses in its north-western co
 block in three parts under solar panels, with coolers east of it. Maskin's long slab has two blocks for plant with solar panels between them, and the workshop nine roof lights. How high all this is comes from the
 shadows. West of the school of architecture lie grey-pink setts between two rows of trees and red ones south of them. Johannebergsskolan has orange tiles, its western house duller brown ones. Mathematics has a strip of roof lights along its
 middle, physics by the lane a pale roof with a higher part that widens to the south. The yard of electronics has planks in its sunny half, and cars stand beside the southern end of the long white hall.
+The hall south of the square block (764,2195) has five low ridges from the west-south-west to the east-north-east, on the shady side of each a row of small square roof lights (nine, nine, nine, three and three), and a room of grey sheet with two chimneys. **Measured** (survey): the edges of its roof. **Guessed:** the ridges' 0.7 m, the room's 3 m and the chimneys' 6 m.
+
+**Low roofs in the shade of a higher house.** The layer `roofs.json` has the colour of each roof as the aerial photo shows it, shade included, and it goes before the `deck` of a look: eleven low roofs here and in Landala were pitch-black. `keepDecks` in `districts/settle.js` keeps the deck; for houses
+without a flat look of their own see `SHADED` in `districts/johanneberg-roofs.js`. The three sheds behind Vidblicksgatan (710,1668) are pale grey-green, the two long ones with a ridge. **Guesses:** all these colours, off what the shade leaves of them, and how steep the ridges are.

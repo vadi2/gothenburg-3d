@@ -37,7 +37,12 @@ export const LOOKS = {
   gsLong: tiled({ style: LAMELLA, roof: 'hipped', bend: 1, tiles: 1, pitch: 0.4, plain: 1 }, '#d9b99a', '#8f8575'), // 342,3079: the wall shows, a pale orange
   // Garages, stores and transformers: roofs with moss, of pale or dark felt, white; the white ones on Frölundaborgs allé have red walls (2025).
   gsMoss: flat(PLASTER, '#6d6148', '#d9d8d2'),
+  gsSlopeLawn: { ...flat(PLASTER, '#847b4e', '#d9d8d2'), planted: 1 }, // the garage below Oscar Hanssons trappor
   gsMossDark: flat('#8f897d', '#5f5a4b', '#6b6353'),
+  gsLantern: flat('#8f897d', '#6b7274', '#5b6064', { works: [ // -123,2548: a raised lantern along the middle, pale walls and a roof of glass
+    { at: [-126.5, 2542, -123.3, 2540.5, -118.2, 2550.4, -121.4, 2552], skin: 'cream', walls: 1.1 }, { at: [-126, 2542.7, -123.6, 2541.5, -118.8, 2549.8, -121.2, 2551.2], skin: 'glass', walls: 1.2, rise: 0.4 },
+  ] }),
+  gsParkHut: flat('#8f897d', '#6f675c', '#6b6353'), // 358,2960: a low store among the trees
   gsFelt: flat(PLASTER, '#565b5f', '#cfd1cf'),
   gsFeltPale: flat(PLASTER, '#555c5f', '#a9aeb0'),
   gsRust: flat(RED, '#7c564a', '#8a7363'), // the small room beside the house on the hill, -1183,3414 (anggarden-west.js)
@@ -45,7 +50,7 @@ export const LOOKS = {
   gsWhite: flat(WHITE, '#e2e4e2', '#e2e4e2'),
   gsWhiteRed: flat('#b5615a', '#e6e7e5', '#e6e7e5'),
   // Mossebergsskolan: long low wings round a yard, each under a lopsided roof of dark sheet; red brick (the city museum's book, and its south walls in the photo of 2017).
-  gsSchool: metal({ style: LAMELLA, roof: 'hipped', wings: 1, pitch: 0.22, brick: 1, plain: 1, sober: 2 }, '#98604f', '#59615f'),
+  gsSchool: metal({ style: LAMELLA, roof: 'hipped', wings: 1, pitch: 0.22, brick: 1, plain: 1, sober: 2 }, '#98604f', '#596161'),
   // The round tower of homes, white with rows of small windows, and round its western half a lower shell in pale blue-grey sheet and glass (2021, 2025).
   gsRound: flat('#e2e4e4', '#474c50', '#e2e4e4', { board: 0.6, sober: 0 }),
   gsShell: { style: MODERN, walls: ['#a3b1b8'], seed: 80, roof: 'flat', deck: ['#7d888f'], cap: '#dfe2e2', board: 0.4 },
@@ -58,9 +63,9 @@ const HOUSES = [
   [-1580, 3630, 'gsOrangeGabled'], [-1388, 3676, 'gsDarkGabled'], [-1438, 3641, 'gsDarkGabled'], [-1498, 3049, 'gsBrownGabled'],
   [143, 3328, 'gsBrickGabled'], [70, 3303, 'gsDarkHipped'], [101, 3316, 'gsBrown'], [-1352, 1541, 'gsBrownGabled'], [-1568, 3716, 'gsOrange'], [-1178, 3418, 'gsWhite'], [-1174, 3414, 'gsRust'], [-1191, 3420, 'gsFeltPale'], [-1577, 2150, 'gsBrickGabled'],
   [-4, 2248, 'gsOrangeGabled'], [509, 2840, 'gsOrange'], [-1781, 2535, 'gsOrange'], [-229, 2289, 'gsAllotmentHall'],
-  [-1638, 1847, 'gsPaleCopper', 48, 1], [-1453, 2213, 'gsKiosk'], [-1847, 2549, 'gsSheet'], [-1915, 2011, 'gsSheet'], [-1436, 3904, 'gsSheet'], [-1888, 3432, 'gsSheetCross'], [-1886, 3412, 'gsSheetGabled'], [-1571, 3139, 'gsCopperHipped'],
+  [-1638, 1847, 'gsPaleCopper', 48, 1], [-1453, 2213, 'gsKiosk'], [-1915, 2011, 'gsSheet'], [-1436, 3904, 'gsSheet'], [-1888, 3432, 'gsSheetCross'], [-1886, 3412, 'gsSheetGabled'], [-1571, 3139, 'gsCopperHipped'],
   [-1403, 3966, 'gsSheetCross'], [-1729, 3424, 'gsHall'], [-1820, 2023, 'gsHallFlat'], [342, 3079, 'gsLong'],
-  [612, 2841, 'gsMoss'], [683, 3114, 'gsMoss'], [697, 3023, 'gsMoss'], [176, 1812, 'gsMoss'], [624, 2986, 'gsMoss'], [582, 2865, 'gsMossDark'], [-1840, 2486, 'gsMossDark'], [-123, 2548, 'gsMossDark'],
+  [612, 2841, 'gsMoss'], [683, 3114, 'gsMoss'], [697, 3023, 'gsMoss'], [176, 1812, 'gsSlopeLawn'], [624, 2986, 'gsMoss'], [582, 2865, 'gsMossDark'], [-1840, 2486, 'gsMossDark'], [-123, 2548, 'gsLantern'], [357.8, 2960, 'gsParkHut', 11, 1],
   [3, 2320, 'gsFelt'], [-1909, 2720, 'gsFelt'], [-1422, 4007, 'gsFelt'], [-410, 2666, 'gsFelt'], [125, 2287, 'gsFeltPale'], [-306, 2948, 'gsFeltPale'], [128, 2136, 'gsFeltPale'], [-1723, 1942, 'gsFeltPale'],
   [-902, 2041, 'gsFeltPale'], [359, 3188, 'gsBlue'], [-661, 2427, 'gsBlue'], [233, 3230, 'gsWhite'], [-1719, 3491, 'gsWhiteRed'], [-1715, 3506, 'gsWhiteRed'],
   [324, 2803, 'gsSchool'], [470, 2751, 'gsCottage'], [-19, 2312, 'gsRound'], [-26, 2312, 'gsShell'],

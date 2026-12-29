@@ -35,3 +35,9 @@ All roofs but those of the two long rows (0.8) rise 1.05 m for each metre from t
 1966, Helge Zimdal. From photos on Wikimedia Commons ("Guldhedskyrkan (2)", "Göteborg, Guldhedskyrkan RO-20260915-011") and the aerial photo. **Seen.** Plain walls of rough white render, copper
 roofs that lean, a tall window near the choir and a small one near the tower, a choir of reddish granite with a strip of small panes. The bell tower stands free: four white piers, dark slats
 round the top, open below. Parish hall in copper too, grey roofs on its west end and the shed. **Read off a photo:** eaves 7 m, tower 13.4 m. **Assumed.** How steep the roofs are, every window towards the yard.
+
+# The care home's eastern wings (625,2555 and 640,2565) and its ball court (655,2578)
+
+From the city's aerial photo of 2025. **Seen.** About 2 m of pale blue-grey sheet along the eaves: on the wing by the forecourt only on that side, on the eastern one on both; orange tiles between.
+East of it a small court of dark green turf, about 24 m long, with a low wall behind the northern goal, a line across the middle and a box before each goal; at its northern end a floor of planks in sand.
+**From the city's survey.** Fence and walls. **Assumed.** The size of the goals, and the circle and side lines, which come with every small field in the game and don't show in the photo.

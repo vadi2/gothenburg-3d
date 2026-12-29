@@ -76,16 +76,17 @@ export function wornLanes(s) {
   if (!s.ow && lanes < 3) return { at: [-driveAt(s), driveAt(s)], w: w / 2 };
   return { at: Array.from({ length: lanes }, (_, i) => (i + 0.5) * each - w / 2), w: each };
 }
-/** The dashes between the lanes of a street: none where it has a single lane. */
-function laneLines(s) {
-  const w = roadWidth(s), lanes = laneCount(s);
+/** The dashes between the lanes of a street, which keep `beside` m from either edge: none where it has a single lane. */
+function laneLines(s, beside = 0) {
+  const w = roadWidth(s) - 2 * beside, lanes = laneCount(s);
   return Array.from({ length: lanes - 1 }, (_, i) => ({ ...DASH, off: ((i + 1) / lanes - 0.5) * w }));
 }
 /** Painted lines along a street: offset to the right of the drawn line, width, dash and gap, in metres. gap 0 is an unbroken edge line. */
 export function linesOf(s) {
   const edges = (off, w, mid = 0) => [mid - off, mid + off].map((o) => ({ off: o, w, dash: 4, gap: 0 }));
   if (s.c === 'cycleway') return cycleLines(s);
-  if (isRamp(s)) return HIGHWAY.has(s.c) ? edges(roadWidth(s) / 2 - 0.6, EDGE[s.c]) : [];
+  if (s.c === 'service') return s.no === 2 && !s.ow && s.w >= 55 ? [{ ...DASH, off: 0 }] : []; // a busway for both directions, see pipeline/busways.py
+  if (isRamp(s) && HIGHWAY.has(s.c)) return [...laneLines(s, 0.6).map((l) => ({ ...l, w: LANE })), ...edges(roadWidth(s) / 2 - 0.6, EDGE[s.c])];
   if (HIGHWAY.has(s.c)) {
     const { lanes, lane, off } = highwayLanes(s);
     return [...Array.from({ length: lanes - 1 }, (_, i) => ({ ...DASH, w: LANE, off: off + (i + 1 - lanes / 2) * lane })), ...edges((lanes * lane) / 2, EDGE[s.c], off)];

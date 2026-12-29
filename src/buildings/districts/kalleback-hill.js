@@ -7,7 +7,7 @@ import { settleHouses } from './settle.js';
 const ALONG = [0.83, 0.56]; // the wings run to the northeast, x east, y north
 const PALE = '#d9dcd9', SHEET = '#c3cbca', FELT = '#97a1a3', WHITE = '#d2d6d3';
 /** A round stair of eight sides on the ground, metres x east, y north. */
-const stair = (x, z, r, h) => ({ ring: Array.from({ length: 8 }, (_, k) => [x + r * Math.cos((k * Math.PI) / 4), -z + r * Math.sin((k * Math.PI) / 4)]).flat(), h, wall: '#e3e5e2', cap: '#e3e5e2' });
+const stair = (x, z, r, h) => ({ ring: Array.from({ length: 8 }, (_, k) => [x + r * Math.cos((k * Math.PI) / 4), -z + r * Math.sin((k * Math.PI) / 4)]).flat(), h, ground: 1, wall: '#e3e5e2', cap: '#e3e5e2' });
 const wing = (more) => ({ style: MODERN, walls: [PALE], seed: 60, roof: 'gabled', pitch: 0.24, ridge: ALONG, sheet: SHEET, ...more });
 const low = (felt, more) => ({ style: MODERN, walls: [PALE], seed: 60, roof: 'flat', cap: PALE, felt, ...more });
 const large = (more) => ({ style: MODERN, walls: [WHITE], seed: 60, roof: 'flat', cap: WHITE, felt: '#d3d8d4', ...more });
@@ -22,10 +22,13 @@ const HALL = [
   on('slate', 9, 17, { walls: 1.6 })([2441.4, 2824.6]), on('orange', 6, 6.5, { walls: 3 })([2440.4, 2823.3]), on('orange', 7, 9.5, { walls: 2.6 })([2498.5, 2832]), on('orange', 4, 7, { walls: 2 })([2510.6, 2869.6]),
 ];
 
+/** The stair outside the outline of its house: features/kalleback-site.js makes it solid. */
+export const FREE_STAIR = stair(3166.9, 3341.6, 2.2, 19.5);
+
 export const LOOKS = {
   hillNorth: wing({ tower: stair(3157.4, 3284, 2.6, 23.5) }),
   hillMiddle: wing(),
-  hillSouth: wing({ tower: stair(3119, 3377.5, 2.2, 19.5) }),
+  hillSouth: wing({ tower: [stair(3119, 3377.5, 2.2, 19.5), FREE_STAIR] }),
   hillFlat: low(FELT),
   hillCourt: low('#5f6769', { noPlant: 1 }),
   hillPorch: low(FELT, { noPlant: 1, hall: 1 }),

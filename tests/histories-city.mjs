@@ -1,7 +1,7 @@
 // The texts of "About this building" (public/data/histories.json) in the finished city: each has its sources and both languages, stands on one building of the game and no other
 // text on the same, and a click on that building from the air, also on a hand-built one, opens its card. How the switch and the card work: histories.mjs.
 // Build first (npm run build). Usage: node tests/histories-city.mjs
-// run-all: 20 s
+// run-all: 145 s
 import { readFileSync } from 'node:fs';
 import { cityPage } from './lib/city-page.mjs';
 
@@ -87,8 +87,13 @@ try {
         // Toleredskyrkan: the nearest street is 150 m away behind two houses, so from the open ground on this side of them.
         const { x: px, z: pz } = s.id === 'toleredskyrkan' ? { x: -2832, z: -2644 } : player.position;
         player.spawn(px, pz, Math.atan2(x - px, z - pz));
-        for (let i = 0; i < 14; i++) ctx._update(0.1);
-        if (![...document.querySelectorAll('#histories .sign:not([hidden])')].some((e) => e.dataset.name === s.name)) unseen.push(s.id);
+        // At any moment within 6 s: a car or tram behind the bike sends the camera up close over the rider, and the sign is gone until it has passed. From the third step on: by then no sign of the place before is left.
+        let seen = false;
+        for (let i = 0; i < 60 && !seen; i++) {
+          ctx._update(0.1);
+          seen = i > 1 && [...document.querySelectorAll('#histories .sign:not([hidden])')].some((e) => e.dataset.name === s.name);
+        }
+        if (!seen) unseen.push(s.id);
       }
     } finally {
       canvas.removeEventListener('click', stop, true);

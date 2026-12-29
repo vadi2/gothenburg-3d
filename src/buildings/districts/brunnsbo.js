@@ -54,18 +54,35 @@ const works = (x, z, wall, more) => [x, z, { style: INDUSTRY, walls: [wall], bri
 const BLUISH = '#66747d', LEVEL = { roof: 'gabled', pitch: 0.12, span: 30, hall: 1, noPlant: 1 };
 /** The same with the colour of its roof. */
 const roofed = (x, z, wall, top, more) => [...works(x, z, wall, more), 0, 0, top];
+/** On the roofs of the house round a court at 814,-2582, off the photo: white pipes for air from the plant room over the eastern hall (x and z of their bends), its hoods, and those of the western wing. */
+const FELT = '#74848d', COURT_HOUSE = { style: MODERN, walls: ['#8d6a58'], brick: 1, roof: 'flat', cap: DARK, noPlant: 1 };
+const onRoof = (x, z, long, wide, walls, skin = 'white', c = 0.955, s = 0.297) => ({ at: [[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([i, j]) => { const u = i * long / 2, v = j * wide / 2; return [x + u * c - v * s, z + u * s + v * c].map((n) => Math.round(n * 100) / 100); }), skin, walls });
+const pipe = (line) => line.slice(1).map(([bx, bz], i) => { const [ax, az] = line[i], l = Math.hypot(bx - ax, bz - az); return onRoof((ax + bx) / 2, (az + bz) / 2, l + 0.6, 0.6, 0.9, 'white', (bx - ax) / l, (bz - az) / l); });
+const DUCTS = [
+  onRoof(833.4, -2575, 3.4, 7, 2.6, 'slate'), onRoof(824.6, -2557.6, 4.6, 2.6, 1.4, 'dark'), // the plant room, a flat box
+  ...pipe([[826.4, -2570], [827, -2572.6], [831.6, -2571.4], [838, -2569.8], [841.6, -2581.4], [843.8, -2580.9]]), ...pipe([[832, -2571], [829.4, -2561.4], [840.8, -2558.2], [841, -2556.6]]), ...pipe([[832, -2560.4], [830.2, -2554.2]]),
+  onRoof(836.2, -2557, 0.8, 3, 0.9), onRoof(842, -2587.8, 1.6, 1.6, 0.9), onRoof(840.4, -2582.4, 1.6, 1.6, 0.9), onRoof(842.2, -2577.8, 0.7, 0.7, 1), onRoof(844.2, -2574.8, 0.7, 0.7, 1),
+];
+const HOODS = [
+  ...[[802.6, -2606.8], [794.4, -2597.2], [801, -2587.6], [794.4, -2581.6], [790, -2567.2]].map(([x, z]) => onRoof(x, z, 1, 1, 1)),
+  ...[[803.4, -2616], [798.8, -2611.8], [804.4, -2610.4], [796.4, -2604.2], [802.2, -2603.2], [801.4, -2598.6], [791, -2586.4], [788.8, -2579.4], [794.2, -2577.8], [794.8, -2574.2], [786.6, -2571.8], [791.8, -2570.2], [784.4, -2564.8], [789.6, -2563.2]].map(([x, z]) => onRoof(x, z, 0.6, 0.6, 0.5)),
+  onRoof(797.4, -2594.6, 12, 4.4, 0.04, 'slate'), // a terrace let into the roof
+];
 /** One of the large shop's flat roofs. */
 const shop = (x, z, more) => roofed(x, z, '#d3d4d0', '#85847e', { hall: 1, cap: WHITE, ...more });
 /** An office of white panels with a broad white edge round a flat roof. */
 const office = (x, z, top = '#5e635f') => [x, z, { style: MODERN, walls: ['#e4e5e1'], brick: 0, roof: 'flat', cap: '#eceded', board: 0.9, noPlant: 1 }, 0, 0, top];
 /** A row of garages: dark red boards, a flat dark roof, white doors to the south. */
 const garages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#6b2f2b'], roof: 'flat', felt: '#3f464b', cap: '#3f464b', gates: SOUTH }];
+/** Two of them stand back to back and have doors on both long sides, as the aisles along either on the aerial photo show: without `gates`, which gives one side only. */
+const BACK_TO_BACK = [[463, -2649], [442, -2579]];
+const doubleGarages = ([x, z]) => { const [, , look] = garages(x, z); return [x, z, { ...look, gates: undefined }]; };
 /** The two rows between Romangatan's homes and the main road: pale boards under a pale green-grey roof, a door for every car towards the homes. */
 const paleGarages = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#cdbfa6'], roof: 'flat', felt: '#b3b9ad', cap: '#c3c7bd', gates: [0.76, -0.65] }];
 
 const PLANTED = [[371.8, -2673.7], [387.3, -2635.8]];
 /** A low house in the yard between the pale towers, with stonecrop on its flat roof. The walls are a guess. */
-const planted = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#8a8d8b'], roof: 'flat', cap: '#c9cbc7', noPlant: 1, gates: [-1, 0] }, 0, 0, '#6b6034'];
+const planted = (x, z) => [x, z, { style: PLAIN, plain: 1, walls: ['#8a8d8b'], roof: 'flat', cap: '#a9aba4', planted: 1, rim: 0.12, noPlant: 1, gates: [-1, 0] }, 0, 0, '#8c8a3c'];
 /** Two short rows of four homes: one floor and an attic with a wide box dormer for each on both sides, by the aerial photo. The walls are a guess. */
 const PAIRS = { style: WOOD, walls: ['#b9b2a4'], brick: 0, roof: 'gabled', pitch: 0.7, eaves: 0.3, sheet: '#6e6d6a', footing: 1, villa: 1, boxes: { col: '#8a8984', bay: 4.7, wide: 2, sill: 0.6 } };
 
@@ -96,6 +113,9 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   roofed(1209.4, -2550.1, '#8d9aa1', BLUISH, { hall: 1, noPlant: 1 }), roofed(1202.3, -2527.4, '#8d9aa1', BLUISH, { roof: 'gabled', pitch: 0.2, span: 30, hall: 1, noPlant: 1 }), roofed(1247.3, -2524.5, '#8d9aa1', BLUISH, { noPlant: 1 }), roofed(1177.5, -2500.1, '#5b6469', BLUISH, { hall: 1, noPlant: 1 }),
   shop(1017.2, -2438.1), shop(1026.8, -2468.8), shop(1036.7, -2500.2), shop(1032.2, -2423.9, { noPlant: 1, solar: { at: [[1024, -2416, 1040, -2411, 11], [1027, -2430, 1042, -2425, 9]] } }), shop(1044.5, -2463.2), shop(1057.1, -2503.3),
   roofed(1415.8, -2543.5, '#8d979d', '#5d676e', LEVEL), roofed(1437.3, -2539.1, '#8d979d', '#7c868b', LEVEL), roofed(1460, -2537.4, '#8d979d', '#4f5961', LEVEL),
+  roofed(1194, -2140, '#a9aeb0', '#7f7e7a', { noPlant: 1 }), roofed(1191.5, -1827.9, '#a9aeb0', '#363c41', { noPlant: 1 }),
+  // The building of Tingstadstunneln: one slope up towards the river, measured in the city's survey. Its walls are a guess.
+  roofed(1049.1, -1813.7, '#b5b4ae', '#3a4145', { roof: 'lean_to', pitch: 0.51, falls: [10400, 18250], noPlant: 1, stack: 0, lights: 0 }),
   roofed(1070.5, -1979, '#a9aeb0', '#5f625f'),
   roofed(1067.8, -2079.8, '#8f9596', '#3b3e42', { noPlant: 1 }), roofed(1091.4, -2064.2, '#8f9596', '#3b3e42', { noPlant: 1 }), roofed(1111.5, -2054.1, '#c9ccca', '#8b8f8d', { noPlant: 1 }),
   roofed(1127.8, -2029.3, '#c9ccca', '#6d7376'), roofed(1155, -2026.5, '#c9ccca', '#6d7376'), roofed(1163, -2049.4, '#c9ccca', '#8b8f8d'),
@@ -103,8 +123,8 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   roofed(1149.2, -1925.3, PANEL, '#dcdcd6', LEVEL), roofed(1164.2, -1907.2, PANEL, '#59636a', LEVEL), roofed(1177.3, -1882.8, PANEL, '#dcdcd6'), roofed(1147.3, -1894.1, PANEL, '#59636a', { noPlant: 1 }), roofed(1179.2, -1898.2, PANEL, '#4a5258'),
   office(1273.8, -1952.3), office(1266.6, -1962.1), office(1260.4, -1970.5), office(1235, -1998), office(1238.9, -2003.8, '#7f97a5'),
   // on Litteraturgatan's east side: four floors in the west, a low middle and a hall round a small green court. Heights are measured, walls are a guess
-  [791.9, -2587, { style: MODERN, walls: ['#8d6a58'], brick: 1, roof: 'flat', cap: DARK }, 0, 0, '#434c55', 4], [813.4, -2572.6, { style: MODERN, walls: ['#8d6a58'], brick: 1, roof: 'flat', cap: DARK, noPlant: 1 }, 0, 0, '#434c55'],
-  roofed(834.2, -2569.6, '#8d9aa1', '#434c55', { gates: [0.95, -0.3] }),
+  [791.9, -2587, { ...COURT_HOUSE, works: HOODS }, 0, 0, FELT, 4], [813.4, -2572.6, COURT_HOUSE, 0, 0, FELT],
+  roofed(834.2, -2569.6, '#8d9aa1', FELT, { gates: [0.95, -0.3], noPlant: 1, works: DUCTS }), roofed(834.6, -2597.8, '#8d9aa1', FELT),
   works(1363.5, -2352.4, '#a9b4ba', { gates: [0.92, -0.39], noPlant: 1 }),
   [186, -2282, { style: LAMELLA, walls: ['#564a43'], brick: 0, plain: 1, roof: 'flat', cap: '#303336' }, 0, 0, '#3f4144'], // the restaurant: low and dark
   [539.6, -2484.2, PAIRS], [532, -2461.7, PAIRS],
@@ -112,7 +132,7 @@ const { LOOKS: NAMED, named: HOUSES } = nameLooks('brunnsbo', [
   school(418.3, -2716.9, { pitch: 0.2, sheet: '#9fd3bf' }, '#9fd3bf'), // at the end of the pale slab, under green copper; its walls are a guess
   roofed(1557.3, -2628.9, '#e4e5e1', '#dcded6', { noPlant: 1 }), // the white hall before the dark one
   paleGarages(357.6, -2292.4), paleGarages(407.1, -2347),
-  garages(468, -2700), garages(463, -2649), garages(442, -2579),
+  garages(468, -2700), ...BACK_TO_BACK.map(doubleGarages),
 ]);
 
 export const LOOKS = {
@@ -141,6 +161,7 @@ export function settle(buildings) {
     const doors = houseAt(DOORS, b.r[0])?.[2];
     if (doors) b.doors = doors;
     if (houseAt(PLANTED, b.r[0])) b.c = 'shed'; // only an outbuilding has its door where `gates` says
+    if (houseAt(BACK_TO_BACK, b.r[0])) b.hut = 1; // or the game takes one with a look and a measured height for a house, without gates
     if (rowHouse(b) || houseAt(CRAMPED, b.r[0])) b.room = FREE;
     if (!b.look && rowHouse(b)) {
       b.look = 'brunnsboRow'; n++;

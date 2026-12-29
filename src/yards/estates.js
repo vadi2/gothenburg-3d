@@ -5,7 +5,7 @@ import { LAMELLA, MODERN, PLAIN } from '../buildings/styles.js';
 import { orient, signedArea } from '../buildings/shapes.js';
 
 export const OTHERS = [[-500, 1400, 1000, 2700], [-4000, 2700, -1200, 4200]]; // Chalmers and Guldheden, Högsbo: their own rules for plots and yards, but not for villas in garden-paving.json's districts (place.js). [x0, z0, x1, z1]
-const NO_ESTATE = [[-3530, 1870, -3320, 2045]]; // Klippan's flats of the 1990s and 2000s and its manor house, drawn in the same style. As OTHERS
+const NO_ESTATE = [[-3530, 1870, -3320, 2045], [3690, 300, 3760, 460]]; // Klippan's flats of the 1990s and 2000s and its manor house, and the camping ground in Kärralund, drawn in the same style. As OTHERS
 const TOWN = 1500;   // m from Gustaf Adolfs torg: closer in, the old town's things stand everywhere
 const REACH = 45;    // m from a house to what belongs to it
 const HOMES = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);

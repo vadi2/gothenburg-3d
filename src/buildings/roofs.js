@@ -1,6 +1,6 @@
 // Roofs and what stands on them: planes, parapets, skylights, chimneys, church towers.
 import { insetRing } from './shapes.js';
-import { DORMER, DORMER_FRONT, ROOF_METAL, LANDSHOVDING, STONE, LAMELLA, WOOD, CHURCH, PLAIN, F_BRICK, F_RAISED } from './styles.js';
+import { DORMER, DORMER_FRONT, ROOF_METAL, LANDSHOVDING, STONE, LAMELLA, WOOD, CHURCH, PLAIN, F_RAISED, SMOOTH } from './styles.js';
 
 // How far the roof reaches out over the walls, in metres.
 export const EAVES = { [LANDSHOVDING]: 0.5, [STONE]: 0.35, [LAMELLA]: 0.45, [WOOD]: 0.4, [CHURCH]: 0.35 };
@@ -21,6 +21,9 @@ export const STEEPLES = {
     tower: [-293.7, -907.7, 3.6, 28, 49], naves: [[-274.5, -909.4, 176, 17.5, 7.5], [-270.5, -910.5, 86, 14, 4.5]] },
   'Örgryte nya kyrka': { eaves: 12, wall: '#85604f', brick: 1, roof: '#6fa18f', cap: '#7f9f92', top: 'spire', turrets: 5,
     tower: [2291.3, -493.7, 4.4, 36, 59], naves: [[2296.8, -482, 67, 17, 8], [2299.5, -476.5, 155, 14, 5]] },
+  // Its tower's top: the length of its shadow in the aerial photos of 2023 and 2025
+  'Västra Frölunda kyrka': { eaves: 6, wall: '#b7b2a6', roof: '#666e6d', cap: '#74a898', top: 'spire', turrets: 0,
+    tower: [-2708.3, -6499.6, 3.4, 20, 40], naves: [[-2686.5, -6494.5, 12.4, 19.2, 8.85], [-2680.6, -6492.2, 102.4, 7.7, 2.8]] },
   'Sankt Pauli kyrka': { eaves: 12, roof: '#4b5056', cap: '#5c6064', top: 'spire', turrets: 0,
     tower: [2168, 793.9, 3.9, 30, 46], naves: [[2183.5, 797, 8, 16.5, 11.5]] },
   'Tyska kyrkan': { eaves: 11, roof: '#4b5056', cap: '#7f9f92', top: 'lantern', turrets: 0,
@@ -54,6 +57,21 @@ export function roofPlanes(shape, { cx, cy, ax, ay, hl, hw }, rise) {
 export function hipEnd({ cx, cy, ax, ay, hl, hw }, rise, at) {
   const s = rise / hw, e = (at[0] - cx) * ax + (at[1] - cy) * ay < 0 ? -s : s;
   return [-e * ax, -e * ay, s * hl + e * (ax * cx + ay * cy)];
+}
+
+/** Two slopes that meet in a ridge between two points, [x, y, height above the eaves] from the middle of the box round `outer`, and come down to the eaves at the corner farthest from it on each side. */
+export function foldedRoof(outer, [p, q]) {
+  const middle = (o) => { const list = outer.filter((_, i) => i % 2 === o); return (Math.min(...list) + Math.max(...list)) / 2; };
+  const x0 = p[0] + middle(0), y0 = p[1] + middle(1), ux = q[0] - p[0], uy = q[1] - p[1], len = ux * ux + uy * uy, rise = (q[2] - p[2]) / len;
+  return [1, -1].map((side) => {
+    let far = 0, fall = 0; // both across the ridge, in lengths of it
+    for (let i = 0; i < outer.length; i += 2) {
+      const dx = outer[i] - x0, dy = outer[i + 1] - y0, d = (side * (ux * dy - uy * dx)) / len;
+      if (d > far) { far = d; fall = (p[2] + rise * (ux * dx + uy * dy)) / d; }
+    }
+    const s = (side * fall) / len, a = rise * ux + s * uy, b = rise * uy - s * ux;
+    return [a, b, p[2] - a * x0 - b * y0];
+  });
 }
 
 export function roofAt(planes, x, y) {
@@ -117,11 +135,40 @@ export function pyramid(t, cx, cy, ax, ay, half, y, rise) {
   }
 }
 
-/** A tent of sheet on a square tower: `ring` its walls in metres, `y` their top. */
-export function tent(t, ring, y, { rise, sheet }, seed, col) {
-  const cx = (ring[0] + ring[4]) / 2, cy = (ring[1] + ring[5]) / 2, dx = ring[2] - ring[0], dy = ring[3] - ring[1], L = Math.hypot(dx, dy);
+/** A tent of sheet on a square tower: `ring` its walls in metres, `y` their top; `over`: how far it stands out over them, `cross`: the colour of a cross on its tip. */
+export function tent(t, ring, y, { rise, sheet, over = 0.15, cross }, seed, col) {
+  const cx = (ring[0] + ring[4]) / 2, cy = (ring[1] + ring[5]) / 2, dx = ring[2] - ring[0], dy = ring[3] - ring[1], L = Math.hypot(dx, dy), ax = dx / L, ay = dy / L, half = L / 2 + over;
   t.setColor(col.set(sheet)); t.setFac(ROOF_METAL, seed, 0, 0);
-  pyramid(t, cx, cy, dx / L, dy / L, L / 2 + 0.15, y, rise);
+  pyramid(t, cx, cy, ax, ay, half, y, rise);
+  if (over > 0.15) { // from below one would look through it
+    t.setNormal(0, -1, 0);
+    for (const [u, v] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) t.vert(cx + (ax * u - ay * v) * half, y, -(cy + (ay * u + ax * v) * half), 0, 0, 0, 0);
+    t.quad();
+  }
+  if (!cross) return;
+  t.setColor(col.set(cross));
+  const bar = (u0, u1, y0, y1) => { // along the tower's first wall, seen from both sides
+    for (const e of [1, -1]) {
+      const at = (u, h) => t.vert(cx + ax * u * e + ay * 0.05 * e, h, -(cy + ay * u * e - ax * 0.05 * e), 0, 0, 0, 0);
+      t.setNormal(ay * e, 0, ax * e); at(u0, y0); at(u1, y0); at(u1, y1); at(u0, y1); t.quad();
+    }
+  };
+  const top = y + rise; bar(-0.09, 0.09, top - 0.4, top + 2); bar(-0.55, 0.55, top + 1.15, top + 1.33);
+}
+
+/** Openings with a round arch, painted on the walls `ring` of a tower: [metres from the middle of the wall, foot above `y0`, width, height up to the arch, colour, and the one way its wall faces, or none for all four]. */
+export function archedOpenings(t, ring, y0, list, seed, col) {
+  t.setFac(PLAIN, seed, 1, F_RAISED);
+  for (let i = 0; i < ring.length; i += 2) {
+    const k = (i + 2) % ring.length, dx = ring[k] - ring[i], dy = ring[k + 1] - ring[i + 1], L = Math.hypot(dx, dy), ax = dx / L, ay = dy / L;
+    for (const [along, foot, w, h, colour, to] of list) {
+      if (to && ay * to[0] - ax * to[1] < 0.7) continue;
+      const at = (u, v) => t.vert(ring[i] + ax * (L / 2 + along + u) + ay * 0.04, y0 + foot + v, -(ring[i + 1] + ay * (L / 2 + along + u) - ax * 0.04), 0, 4, 0, 5), r = w / 2;
+      t.setColor(col.set(colour)); t.setNormal(ay, 0, ax);
+      at(-r, 0); at(r, 0); at(r, h); at(-r, h); t.quad();
+      for (let q = 0; q < 6; q++) { at(0, h); for (const a of [q, q + 1]) at(Math.cos(a * Math.PI / 6) * r, h + Math.sin(a * Math.PI / 6) * r); t.tri(t.nv - 3, t.nv - 2, t.nv - 1); }
+    }
+  }
 }
 
 /** Coping on top of the walls and the inner face down to the sunken roof. */
@@ -222,6 +269,7 @@ const CAPS = {
  * It takes windows from the same shader as the walls, so its storeys line up with them.
  */
 export function cornerTower(t, [cx, cy, r, shape, up = 0, skip = 1], y0, yE, floors, style, flags, seed, wall, trim, sheet) {
+  const above = () => { t.setColor(trim); t.setFac(SMOOTH, seed, 1, F_RAISED | (trim.equals(wall) ? flags : 0)); }; // in the walls' own colour it is brick where they are, otherwise render
   const n = Math.max(6, Math.min(10, Math.floor((2 * Math.PI * r) / 2.1))), H = yE - y0, foot = y0 + (H / floors) * skip, turn = 0.3, top = yE + up;
   t.setColor(wall); t.setFac(style, seed, floors, flags | F_RAISED);
   if (foot < yE - 1) {
@@ -236,13 +284,13 @@ export function cornerTower(t, [cx, cy, r, shape, up = 0, skip = 1], y0, yE, flo
       t.vert(cx + Math.cos(a) * r, yE, -cy - Math.sin(a) * r, 0, H, L, H);
       t.quad();
     }
-    if (skip) { t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK); drum(t, cx, cy, n, turn, r * 0.35, foot - 0.9, r + 0.08, foot, foot); }
+    if (skip) { above(); drum(t, cx, cy, n, turn, r * 0.35, foot - 0.9, r + 0.08, foot, y0); }
   }
-  t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK);
-  drum(t, cx, cy, n, turn, r + 0.02, yE - 0.1, r + 0.02, top, yE);
+  above();
+  drum(t, cx, cy, n, turn, r + 0.02, yE - 0.1, r + 0.02, top, y0); // heights from the ground, as for the walls: render is damp and dark at its foot
   // The cornice is as round as the cap and flares out from inside the flat sides, so neither shows an open underside.
-  drum(t, cx, cy, 16, turn, r * 0.86, top - 0.5, r + 0.26, top - 0.12, top);
-  drum(t, cx, cy, 16, turn, r + 0.26, top - 0.12, r + 0.26, top, top);
+  drum(t, cx, cy, 16, turn, r * 0.86, top - 0.5, r + 0.26, top - 0.12, y0);
+  drum(t, cx, cy, 16, turn, r + 0.26, top - 0.12, r + 0.26, top, y0);
   t.setColor(sheet); t.setFac(ROOF_METAL, seed, 0, 0);
   outline(t, CAPS[shape], cx, cy, 16, turn, r + 0.26, top, r);
 }
@@ -369,7 +417,8 @@ export function wallNear(ring, cx, cy, w) {
  * metres from its top floor to the tip,
  * floors left out at the foot,
  * metres it ends above the eaves,
- * metres it stands out; with this and no floor left out it has the plinth of the walls beside it].
+ * metres it stands out; with this and no floor left out it has the plinth of the walls beside it,
+ * its own colour instead of that of the walls].
  * It stands half a metre out and ends one floor above the eaves if nothing else is said, so its windows
  * line up with those beside it.
  */
@@ -392,8 +441,8 @@ export function gabledBay(t, [cx, cy, w, tip, skip = 1, rise, out], ring, y0, yE
   face(0, 0, -1); v(h, -DEEP, yE, 0, H - up, w, G); v(-h, -DEEP, yE, w, H - up, w, G); v(-h, -DEEP, yS, w, H, w, G); v(h, -DEEP, yS, 0, H, w, G); t.quad();
   const b = t.nv; v(h, -DEEP, yS, 0, H, w, G); v(-h, -DEEP, yS, w, H, w, G); v(0, -DEEP, yT, h, H + tip, w, G); t.tri(b, b + 1, b + 2);
   // Underside, and a coping along both slopes that stands a little proud.
-  t.setColor(trim); t.setFac(PLAIN, seed, 1, F_RAISED | F_BRICK);
-  face(0, -1, 0); v(-h, 0, foot, 0, 0, w, 9); v(h, 0, foot, w, 0, w, 9); v(h, OUT, foot, w, 0.5, w, 9); v(-h, OUT, foot, 0, 0.5, w, 9); t.quad();
+  t.setColor(trim); t.setFac(SMOOTH, seed, 1, F_RAISED);
+  face(0, -1, 0); v(-h, 0, foot, 0, foot - y0, w, G); v(h, 0, foot, w, foot - y0, w, G); v(h, OUT, foot, w, foot - y0 + OUT, w, G); v(-h, OUT, foot, 0, foot - y0 + OUT, w, G); t.quad();
   const C = 0.32, P = OUT + 0.1, top = (C * sl) / h; // as wide as this, and as far out
   for (const e of [-1, 1]) {
     const x0 = e * h, up = [[x0, yS - 0.25], [x0, yS + top - 0.12], [0, yT + top - 0.12], [0, yT - 0.12]];

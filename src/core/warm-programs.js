@@ -21,6 +21,9 @@ export function onePass(material) {
   for (const m of list(material)) if (m.transparent && !m.depthWrite && m.side === THREE.DoubleSide) m.forceSinglePass = true;
 }
 
+/** What a program depends on besides the material. */
+export const shape = (o) => [!!o.isInstancedMesh, !!o.instanceColor, !!o.isSkinnedMesh, o.geometry.attributes.color?.itemSize, !!o.geometry.attributes.normal].join();
+
 const list = (m) => (Array.isArray(m) ? m : [m]);
 
 export function warmPrograms(ctx) {
@@ -28,7 +31,19 @@ export function warmPrograms(ctx) {
   const queue = [], known = new Map(); // what a program is for -> the program, once it is being built
   const held = []; // { object, keys }: hidden until the programs of these keys are ready
   const depths = new Map(); // three.js keeps its own depth materials to itself; programs are shared between equal ones
+  const lit = [], perProgram = new Set(); // { o, material, look }: what has other programs when the lamps are lit, see sky-warm.js; one for each program is enough
   let target = null; // stands in for the shadow map, which comes with the first frame
+
+  // renderer.compile() does not note which version of a material it has compiled, so the first draw asks for the program anew. The number of
+  // lights is part of what it asks for, also where no light counts: what was compiled by day and is first drawn when the lamps are lit
+  // (their pools, glows and beams) was then built a second time, in the middle of the ride. Only where light does not count: there the
+  // stand-in needs to be like the real thing in all that three.js compares.
+  const compileAll = renderer.compile;
+  renderer.compile = function (...what) {
+    const materials = compileAll.apply(this, what);
+    for (const m of materials) { const kept = renderer.properties.get(m); if (!kept.needsLights) kept.__version = m.version; }
+    return materials;
+  };
 
   /** What WebGLShadowMap copies from the visible material before it draws a shadow. */
   const shadowLook = (m) => ({ side: m.shadowSide ?? SHADOW_SIDE[m.side], alphaTest: m.alphaToCoverage ? 0.5 : m.alphaTest, map: m.map, alphaMap: m.alphaMap });
@@ -37,13 +52,22 @@ export function warmPrograms(ctx) {
     if (!depths.has(key)) depths.set(key, new THREE.MeshDepthMaterial());
     return depths.get(key);
   }
-  /** What a program depends on besides the material. */
-  const shape = (o) => [!!o.isInstancedMesh, !!o.instanceColor, !!o.isSkinnedMesh, o.geometry.attributes.color?.itemSize, !!o.geometry.attributes.normal].join();
+  /** As much of a mesh as its programs depend on: keeps nothing alive. */
+  const outline = ({ isInstancedMesh, instanceColor, isSkinnedMesh, geometry: { attributes: { position, normal, uv, color }, morphAttributes } }) => ({
+    isMesh: true, isInstancedMesh, instanceColor: instanceColor && true, morphTexture: null, isSkinnedMesh,
+    geometry: { attributes: Object.fromEntries(Object.entries({ position, normal, uv, color }).filter(([, a]) => a).map(([k, a]) => [k, { itemSize: a.itemSize }])), morphAttributes },
+  });
   function want(o, material, look = null) {
     const key = `${material.uuid},${look ? [look.side, !!look.map] : ''},${shape(o)}`;
     if (!known.has(key)) {
       known.set(key, null);
-      queue.push(() => known.set(key, compile(o, material, look)));
+      queue.push(() => {
+        const program = compile(o, material, look);
+        known.set(key, program);
+        if (perProgram.has(program) || !(look || renderer.properties.get(material).needsLights)) return;
+        perProgram.add(program);
+        lit.push({ o: outline(o), material, look });
+      });
     }
     return key;
   }
@@ -65,6 +89,7 @@ export function warmPrograms(ctx) {
     }
     return renderer.properties.get(material).currentProgram;
   }
+  ctx._warmed = { lit, compile: ({ o, material, look }) => compile(o, material, look) };
   const ready = (key) => known.get(key)?.isReady();
 
   ctx.waitFor('shaders', () => held.length > 0);
