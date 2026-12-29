@@ -11,7 +11,7 @@ export const LOOKS = {
   lundbyCourt: { style: LANDSHOVDING, walls: ['#ddd0a8', '#d8cfb4', '#dcd8c8', '#d3bf8e', '#cdd0c0', '#e0d9c6'], roof: 'gabled', tiles: 1, pitch: 0.7 },
   // Houses that took the place of the old ones round the square in about 1980 and look a little like them.
   kvilleSquare: { style: LAMELLA, plain: 1, walls: ['#ddd7c6', '#d9ceb0'], foot: [3, '#c9c1ae'], roof: 'gabled', tiles: 1, pitch: 0.6 },
-  kvilleSlab: { style: LAMELLA, walls: ['#e0dccf'], roof: 'gabled', pitch: 0.5 }, // two long plastered houses of the 1940s
+  kvilleSlab: { style: LANDSHOVDING, seed: 203, walls: ['#b9ced0'], foot: [3.47, '#c1c4c9'], hall: 3, roof: 'gabled', tiles: 1, felt: '#c08263', pitch: 0.5 }, // Jägaregatan 8 and the slab behind it: pale blue boards over grey render, on photos of 2005 and 2021
   kvilleLowHouse: { style: LAMELLA, plain: 1, tight: 1, walls: ['#cfc9bb'], roof: 'flat', fresh: 1 }, // the low house in the largest yard, being built in 2025
   // Six blocks of eleven floors, 1958: yellow-brown brick, a low hipped roof of dark sheet, balconies behind glass.
   hsbTower: { style: LAMELLA, hall: 11, walls: ['#988667'], brick: 1, roof: 'hipped', pitch: 0.3, sheet: ['#3f454b'], rail: '#8b978f', glazed: 1 },
@@ -24,8 +24,8 @@ export const LOOKS = {
 const HOUSES = [
   [-1317, 1213, 'lundbyCourt', 11.0],
   [-1354, 1210, 'lundbyCourt', 9.3],
-  [-1281, 934, 'kvilleSlab', 11.3],
-  [-1267, 905, 'kvilleSlab', 11.3],
+  [-1281, 934, 'kvilleSlab', 10.4, 2],
+  [-1267, 905, 'kvilleSlab', 10.4, 2],
   [-1117, 1376, 'kvilleSquare', 12.3, 2], // Kvillegatan 20
   [-1078, 1321, 'kvilleSquare', 13.6, 2], // Brämaregatan 3
   [-1022, 1300, 'kvilleSquare', 10.8, 2], // Brämaregatan 1
