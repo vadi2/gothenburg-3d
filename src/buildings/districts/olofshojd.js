@@ -19,6 +19,7 @@ LOOKS.olofshojdNew = { ...HOME, falls: SIDES.E, pitch: 1, highest: 4.8, felt: '#
 const PORCH = '#8b98a4'; // the roof colour that only they have
 // The two at the south-western corner, on the photo in that book: a band of windows in the concrete, under three floors of brick.
 const BAND = [[1493, 2355], [1512.9, 2376.2], [1520.4, 2364.8]];
+const CORNER = '#a4705c'; // the browner tiles of the bent one, off the aerial photo of 2025
 const TALL = 110; // dm, measured: four floors
 // Middle of each house on the map (x east, z south, metres) by the side its roof falls to, read off the heights of both eaves in the city's base map; a third number: its measured
 // height in dm to its low eaves, where the map's is more than a metre off; a fourth: its floors.
@@ -68,7 +69,7 @@ export function settle(buildings) {
     const tops = houseAt(TOPS, b.r[0])?.[2];
     if (tops) { b.tops = tops; b.panes = ''; }
     b.e = b.h; // all measured at the eaves, see isMeasured()
-    if (houseAt(BAND, b.r[0])) { b.look += 'Band'; b.f = 4; } else if (LOOKS[`${b.look}Tall`] && b.h >= TALL) { b.look += 'Tall'; b.f = 4; }
+    if (houseAt(BAND, b.r[0])) { b.look += 'Band'; b.f = 4; if (b.h > 100) b.rc = CORNER; } else if (LOOKS[`${b.look}Tall`] && b.h >= TALL) { b.look += 'Tall'; b.f = 4; }
   }
   return found;
 }

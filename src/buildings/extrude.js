@@ -532,6 +532,7 @@ export const extruder = {
                   t.setFac(kind, seed, count, on || low === null ? own | F_BRICK : own);
                 }
                 if (look.bands.smooth || between) t.setFac(kind, seed, count, (on ? look.bands.smooth : between) ? own & ~F_BRICK : own);
+                if (look.bands.blank) { if (on) t.setFac(mute | (15 << 4), seed, count, own); else t.setFac(kind, seed, count, own); } // covers the lower part of the windows
                 const b = low ?? y0 - base, top = high ?? eaves;
                 deep(s0); t.vert(px, base + b, -py, L * s0, b, L, eaves);
                 deep(s1); t.vert(qx, base + b, -qy, L * s1, b, L, eaves); t.vert(qx, base + top + (high ? 0 : e1), -qy, L * s1, top + (high ? 0 : e1), L, eaves);
