@@ -8,7 +8,7 @@ import { buttress, corbels, cross } from './masonry.js';
 import { gablet, spire } from './steeple.js';
 import { gable } from './vasakyrkan.js';
 
-const BRICK = paint('#b0935f', 'brick'), SAND = paint('#b7a581', 'step'), DOOR = paint('#54301f', 'wood'), LOUVRE = paint('#2b2a27', 'wood'), DARK = paint('#1b1a18', 0);
+const BRICK = paint('#ad9c7a', 'brick'), SAND = paint('#b7a581', 'step'), DOOR = paint('#54301f', 'wood'), LOUVRE = paint('#2b2a27', 'wood'), DARK = paint('#1b1a18', 0);
 const SPIRE = paint('#abc7b3', 'copper'), LEAN = paint('#a9c3b1', 'copper'), CROSSING = paint('#7e9a90', 'copper'), NEWER = paint('#7f7571', 'copper'), IRON = paint('#3c4643', 0);
 
 const X0 = -17.4, X1 = 20.9, NORTH = -3.85, SOUTH = 4.55, MID = 0.35, EAVE = 11.8, RIDGE = 16.3, AISLE = 7.4, LEDGE = 8.9;
