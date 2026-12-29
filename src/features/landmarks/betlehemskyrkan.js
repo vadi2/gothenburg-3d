@@ -37,7 +37,7 @@ function build(p, f, drop) {
 
   // The entrance: a wide opening under a dark board, doors of oak with small square panes.
   const P = along(SOUTH), a = s(MID) - 4.45, b = s(MID) + 4.45, head = Y(15.7);
-  f.window(MID, 1.4, 0, 1, Y(12.05), 8.9, head - Y(12.05), { frame: BRICK, fw: 0.02, out: 0.01, depth: 1.5, glass: OAK, door: true, bars: [0, 0], handle: false });
+  f.door(MID, 1.4, 0, 1, head, 8.9, { frame: BRICK, fw: 0.02, out: 0.01, depth: 1.5, glass: OAK, door: true, bars: [0, 0], handle: false });
   for (const u of [-3.6, -2.5, 2.5, 3.6]) for (const c of [-0.17, 0.17]) for (const y of [13.15, 13.5, 13.85, 14.75]) field(f, P, paint('#e3c47a', 0), s(MID + u + c) - 0.09, s(MID + u + c) + 0.09, Y(y), Y(y) + 0.2, -1.42);
   ledge(f, P, BLACK, a - 0.15, b + 0.15, head, head + 0.95, 0.5); field(f, P, BLACK, a, b, head, head + 0.95, 0.51);
   capitals(f, (u, v, d) => P(s(MID) + (SOUTH.a[0] < SOUTH.b[0] ? u : -u), head + 0.26 + v, 0.52 + d), 'BETLEHEMSKYRKAN', 0.07, 0.04, LETTER);
