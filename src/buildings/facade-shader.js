@@ -576,7 +576,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       bool lying = abs(dot(viewMatrix[1].xyz, nrm)) >= 0.999;
       float streak = fNoise(!lying ? vec2(u * 1.5 + seed * 40.0, v * 0.2) : vec2(u, v) * 0.22 + seed * 40.0);
       vec3 c = base * (1.0 + n * 0.12 + sheet * 0.035 * grain + (streak - 0.5) * 0.24);
-      if (base.g > base.r * 1.12 && base.g > base.b) c = mix(c, vec3(0.17, 0.15, 0.11), (lying ? 0.14 : 0.45) * smoothstep(lying ? 0.4 : 0.6, 0.85, streak)); // copper not yet green
+      if (base.g > base.r * 1.12 && base.g > base.b && base.g > 0.16) c = mix(c, vec3(0.17, 0.15, 0.11), (lying ? 0.14 : 0.45) * smoothstep(lying ? 0.4 : 0.6, 0.85, streak)); // copper not yet green. Verdigris is pale: dark green sheet is painted
       float seam = fLine(u, 0.6, 0.05, px.x);
       if (close > 0.0) {
         float across = fract(u / 0.6 + 0.5) - 0.5; // from the nearest seam, in strips

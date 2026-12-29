@@ -7,7 +7,7 @@ import { hash01 } from '../../core/geo.js';
 import { paint } from '../../core/landmark-kit.js';
 import { LIT, ROOM, UNLIT, at, edges, wall } from './facade.js';
 
-const SEDUM = paint('#6d5b3c', 'step'), PAVED = paint('#8f9292', 'paving'), CELLS = paint('#2f4a66', 'enamel'), WHITE = paint('#dcdcd4', 0), CONCRETE = paint('#8d8c87', 'step'), DARK = paint('#1b2126', 'enamel'), STEEL = paint('#b9bcbd', 'enamel');
+const SEDUM = paint('#6d5b3c', 'step'), PAVED = paint('#8f9292', 'paving'), CELLS = paint('#2f4a66', 'enamel'), WHITE = paint('#dcdcd4', 0), CONCRETE = paint('#8d8c87', 'concrete'), DARK = paint('#1b2126', 'enamel'), STEEL = paint('#b9bcbd', 'enamel');
 const metal = (...hexes) => hexes.map((hex) => paint(hex, 'enamel'));
 const GOLD = { skin: metal('#a8845b', '#a07d54', '#af8c64'), line: paint('#5d4428', 0), rim: paint('#a99878', 0) }, BLACK = { skin: metal('#3a3c40', '#35373b', '#404246'), line: paint('#17181a', 0), rim: paint('#7e8386', 0) };
 const ORIGIN = [692, 2437], SEA = 47;

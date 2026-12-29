@@ -18,7 +18,7 @@ const GATES = [
 ];
 const HIGH = 4.3; // m
 
-const CONCRETE = paint('#a9a498', 'step'), WALL = paint('#8d887d', 'step'), RUST = paint('#5a4638', 0), SHINE = paint('#a5a19b', 0);
+const CONCRETE = paint('#a9a498', 'concrete'), WALL = paint('#8d887d', 'step'), RUST = paint('#5a4638', 0), SHINE = paint('#a5a19b', 0);
 const STEEL = paint('#565b5c', 0), PLATE = paint('#7f8789', 0), PALE = paint('#b4aa9a', 0), TIMBER = paint('#5d4c3e', 'wood'), HUT = paint('#7c8482', 0), PANE = paint('#36444f', 'pane'), ZINC = paint('#a3a8a6', 0), LEAF = paint('#737a7c', 0), JOINT = paint('#565c5e', 0), FRAME = paint('#3f4648', 0);
 
 export default {
