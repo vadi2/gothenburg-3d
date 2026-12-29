@@ -38,7 +38,7 @@ export const YARDS = [
 ];
 
 /** On the north side of each carport a wall of boards in the colour of its home, on a white foot that comes out towards the lane (the city museum's Moderna Göteborg, volume 3, part 5, p. 79). */
-export const BLOCKS = CARPORTS.flatMap(([x, z, colour]) => [[x + 8.4, z - 1.05, 6.4, 0.14, 2.62, -1.7, colour], [x + 11.1, z - 1, 1.9, 0.3, 0.42, -1.7, '#e2e0d8']]);
+export const BLOCKS = CARPORTS.flatMap(([x, z, colour]) => [[x + 8.4, z - 1.05, 6.4, 0.14, 2.42, -1.7, colour], [x + 11.1, z - 1, 1.9, 0.3, 0.42, -1.7, '#e2e0d8']]);
 
 /** Slabs before the coloured homes on the slope, one patio each. */
 export const PAVED = HOMES.map(([x, z], i) => ['#a39c93', i < 9 ? box(x + 4.8, z - 2.6, x + 8.6, z + 1.6) : box(x - 8.8, z - 2.4, x - 5, z + 1.8)]);

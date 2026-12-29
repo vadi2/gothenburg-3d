@@ -48,8 +48,9 @@ export const FROLUNDA = {
     if (turns[1]) { paint('#d9d9d4'); box(L - 0.28, L - 0.16, Math.max(foot, w.ground(1)), eaves, 0.14); }
     drawDoors(pens, ways, '#5c5f5e', '#3c3f40');
   },
-  /** The library's glass: a smooth base of concrete, above it red frames between pillars, a dark strip of louvres and a fascia of concrete under the roof; with `canopy` a light roof on a red bar before it, and a railing on the edge of the base. */
-  cultureglass(pens, { canopy, wall = '#b4b0a5', every = 6.9 }, w) {
+  /** The library's glass: a smooth base of concrete, above it red frames between pillars, a dark strip of louvres and a fascia of concrete under the roof; with `canopy` a light roof on a red bar before it, and a railing on the edge of the base,
+   * but not on the stretch `open` [from, to] in metres, where the stairs end; `door` is a way in from there, in metres. */
+  cultureglass(pens, { canopy, wall = '#b4b0a5', every = 6.9, open, door }, w) {
     const { paint, plaster, flat, box } = pens, { L, eaves, foot, ground } = w, n = Math.max(1, Math.round(L / every)), step = L / n, glass = windows(pens, w, RED), ways = waysIn(w), clear = clearOf(ways, w);
     const HEAD = eaves - 2.35, SILL = HEAD - 2.75;
     plaster(wall); flat(0, L, foot, eaves, 0.02);
@@ -66,10 +67,12 @@ export const FROLUNDA = {
     plaster('#c2beb2'); for (let i = 0; i <= n; i++) box(Math.min(L - 0.5, Math.max(0, i * step - 0.25)), Math.max(0.5, Math.min(L, i * step + 0.25)), foot, eaves - 0.02, 0.22);
     if (canopy) {
       paint('#c9cbc8'); box(0.3, L - 0.3, HEAD + 0.02, HEAD + 0.08, 1.7); paint(RED); box(0.3, L - 0.3, HEAD - 0.02, HEAD + 0.14, 1.8, 1.7);
-      paint('#8b8f90'); for (const y of [0.55, 1.02]) box(0, L, SILL + y, SILL + y + 0.04, 0.42, 0.38);
-      for (let u = 0.1; u < L; u += 1.6) if (SILL - ground(u / L) > 0.6) box(u, u + 0.04, SILL, SILL + 1.04, 0.42, 0.38);
+      paint('#8b8f90'); const [from, to] = open ?? [L, L], railed = [[0, from], [to, L]].filter(([a, b]) => b - a > 0.5);
+      for (const [a, b] of railed) for (const y of [0.55, 1.02]) box(a, b, SILL + y, SILL + y + 0.04, 0.42, 0.38);
+      for (let u = 0.1; u < L; u += 1.6) if (SILL - ground(u / L) > 0.6 && railed.some(([a, b]) => u >= a && u <= b)) box(u, u + 0.04, SILL, SILL + 1.04, 0.42, 0.38);
       plaster(wall); if (SILL > ground(0.5)) box(0, L, foot, SILL, 0.46);
     }
+    if (door) ways.push([door, SILL]);
     drawDoors(pens, ways, RED, RED, 1.8);
   },
   /** Dark brick, closed but for a row of windows high up in the bays `at` of `every` metres (all if none is named). */
@@ -105,7 +108,7 @@ export const FROLUNDA = {
   levelboards(pens, { wall, low }, w) {
     const { paint, flat } = pens, { L, eaves, foot, floors } = w, cell = eaves / floors, glass = windows(pens, w, WHITE), ways = waysIn(w), clear = clearOf(ways, w), BOARD = 0.17;
     paint(wall); flat(0, L, foot, eaves, 0.02);
-    paint('#2b2b2a'); for (let y = Math.ceil(foot / BOARD) * BOARD; y < eaves - 0.35; y += BOARD) flat(0, L, y, y + 0.014, 0.024);
+    paint('#3b3a38'); for (let y = Math.ceil(foot / BOARD) * BOARD; y < eaves - 0.35; y += BOARD) flat(0, L, y, y + 0.01, 0.024);
     const n = Math.max(2, Math.round((L - 0.8) / 1.35)), wide = (L - 0.8) / n;
     for (let i = 0; i < n; i++) glass(0.4 + i * wide, 0.4 + (i + 1) * wide, cell + 0.72, eaves - 0.55, 0.035);
     if (low) for (const m of [0.24 * L, 0.7 * L]) if (clear(m - 0.75, m + 0.75, 0.8)) glass(m - 0.75, m + 0.75, 0.8, 2.05, 0.035);

@@ -1,6 +1,6 @@
 // Valthornsgatan, Frölunda kulturhus and the north of Mandolingatan, x -3525 to -3000, z 5595 to 6015 (T57): the five slabs of twelve floors, the culture house of 1976 (John Snis), two nursery schools, and what Poseidon built from
 // 2019 on (Liljewall): two blocks of brick that step up from four floors to eight, the wedge of ten by the tram, the slate tower. Outlines and heights: the city's survey (pipeline/far/valthornsgatan.json); the slate tower, younger than it, was traced off the aerial
-// photo of 2025. Brick, slate and balconies of the new houses: pictures by architect and builder; the murals of 2017 on the gables are only their ground colour; which brick is where, and the other walls, are partly a guess. docs/reference/frolunda.md
+// photo of 2025. Brick, slate and balconies of the new houses: pictures by architect and builder; the murals of 2017 on the gables are only their ground colour; which brick is where, and the other walls, are partly a guess; the culture house: a photo, see frolunda-art.js. docs/reference/frolunda.md
 import { MODERN, WOOD } from '../styles.js';
 import { all, FELT, flat, floors, markStores, nameLooks, settleHouses, store } from './settle.js';
 
@@ -22,7 +22,7 @@ const HARD = '#5d4840'; // the culture house's dark brick
 const hall = (felt, more) => culture(felt, { walls: [HARD], brick: 1, art: [{ kind: 'culturebrick', brick: HARD, min: 0.9 }], ...more });
 /** The library has glass to the stairs, the lawns and the woods, brick to the halls in the north and round its corners. */
 const LIBRARY = [
-  { kind: 'cultureglass', near: [-3357.5, -5971.2], canopy: 1 }, { kind: 'cultureglass', near: [-3346.9, -5951], canopy: 1 },
+  { kind: 'cultureglass', near: [-3357.5, -5971.2], canopy: 1, open: [37.3, 41.4] }, { kind: 'cultureglass', near: [-3346.9, -5951], canopy: 1, open: [0, 11.8], door: 9.8 },
   { kind: 'cultureglass', min: 12, to: [-1, 0] }, { kind: 'cultureglass', min: 25, to: [0, -1] }, { kind: 'cultureglass', min: 12, max: 30, to: [1, 0] },
   { kind: 'culturebrick', brick: HARD, min: 0.9, max: 11.9 }, { kind: 'culturebrick', brick: HARD, min: 12, to: [0, 1] },
 ];

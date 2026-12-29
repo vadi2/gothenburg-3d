@@ -1,6 +1,6 @@
 // Mandolingatan's star houses and the slabs round them, x -3950 to -3525, z 5720 to 6070 (T57): Stjärnhusen of 1961 to 1964 (GAKO, Lars Ågren), fourteen houses with five points of homes round a stair drum; the stepped slabs on
 // Speldosegatan and Lergöksgatan, the red tower between the stars, the parking house, offices and works. Outlines and heights: the city's survey (pipeline/far/mandolingatan.json), but the southern half of the slab on Lergöksgatan, younger than its roofs there,
-// was drawn from the survey's lines of the walls and its heights are off its shadow. Roofs: the aerial photo of 2025. Walls: as far as they show from above, else a guess, also those of the stars. docs/reference/frolunda.md
+// was drawn from the survey's lines of the walls and its heights are off its shadow. Roofs: the aerial photo of 2025. Walls: as far as they show from above, else a guess; those of the stars: a photo, see frolunda-art.js. docs/reference/frolunda.md
 import { INDUSTRY, MODERN } from '../styles.js';
 import { DECKS } from '../../yards/far/mandolingatan.js';
 import { DECK, floorsOf, pinDecks } from './backa.js';
@@ -11,7 +11,7 @@ const DARK = '#434d55', SEDUM = '#6b6340', RED = '#c2503a';
 /** Sixteen corners round (x, z), `r` metres away: [east, north, ...]. */
 const drum = (x, z, r) => Array.from({ length: 16 }, (_, k) => [x + r * Math.cos((k * Math.PI) / 8), -z + r * Math.sin((k * Math.PI) / 8)]).flat();
 /** A star of nine floors; the drum of its stairs stands out of the roof. */
-const star = ([x, z]) => [x, z, flat('#c9c3b5', '#56656f', { cap: '#a8a398', art: [{ kind: 'starface', wall: '#c9c3b5', field: '#aa9883', rail: '#d3cdbd' }], tower: [{ ring: drum(x - 0.1, z + 0.2, 7.5), h: 27.2, wall: '#5c6c74', gable: '#5c6c74', blind: 1, noPlant: 1, deck: '#56656f', cap: '#6b7780' }] })];
+const star = ([x, z]) => [x, z, flat('#c9c3b5', '#56656f', { cap: '#a8a398', art: [{ kind: 'starface', wall: '#c9c3b5', field: '#a0978a', rail: '#d3cdbd' }], tower: [{ ring: drum(x - 0.1, z + 0.2, 7.5), h: 27.2, wall: '#5c6c74', gable: '#5c6c74', blind: 1, noPlant: 1, deck: '#56656f', cap: '#6b7780' }] })];
 const STARS = [[-3578.4, 5737.3], [-3626.8, 5748.9], [-3571.1, 5786.75], [-3727.45, 5844.4], [-3678.65, 5834.2], [-3616.65, 5829.35], [-3567.25, 5836.5], [-3644.65, 5870.65], [-3672.65, 5911.95], [-3636.15, 5945.8], [-3596.25, 5915.95], [-3546.55, 5919.55], [-3539.85, 5969.1], [-3556.45, 6016.25]];
 const speldose = flat(['#dcd6c8'], '#607880', { fresh: 1, balcony: { cols: ['#d5d2c8', '#a9623f', '#8ea0a8'], every: 2, from: 0, to: [0.16, -0.99], wide: 1, min: 12 } });
 /** Pale to the street, over shops behind dark fronts; to the yard glazed balconies in three colours. */

@@ -1,6 +1,6 @@
 // Topasgatan, Briljantgatan and the west of Skattegårdsvägen in Tynnered, x -4000 to -3000, z 5770 to 6750 (T57): Bostadsbolaget's long blocks of brick from 1964 to 1967, the white slabs along the tram, slabs of yellow brick under tiles, the tower of ten floors
 // of the 2010s or later on Briljantgatan, decks for cars, a food hall, schools. Outlines and heights: the city's survey (pipeline/far/topasgatan.json); roofs and the walls towards the south: the aerial photo of 2025.
-// Brick and window bands on Topasgatan, and the tower: pictures in the city's programme for Tynnered. The walls in the west follow their neighbours in tynnered.js; those of the schools and small houses are a guess. docs/reference/frolunda.md
+// Brick and window bands on Topasgatan, and the tower: pictures in the city's programme for Tynnered. The walls in the west follow their neighbours in tynnered.js; those of the schools and small houses are a guess; the church in Tynnered: a photo, see frolunda-art.js. docs/reference/frolunda.md
 import { INDUSTRY, MODERN, PLAIN } from '../styles.js';
 import { DECKS } from '../../yards/far/topasgatan.js';
 import { DECK, floorsOf, pinDecks } from './backa.js';
@@ -39,7 +39,7 @@ const fields = (...spans) => spans.map(([from, to]) => `${from}:${to},-1.2:-5.6`
 const PATH_ENDS = [-3982, 5957.4, -3973.9, 5971.7, -3966.2, 5985.2, -3957.8, 6000, -3949.9, 6013.9, -3942, 6027.8, -3933.8, 6042.1, -3925.9, 6056];
 const honey = (to, more) => hipped('#cfa564', undefined, { ...WEATHERED, brick: 1, foot: [0.8, STONE], balcony: { cols: [WHITE], every: 2, from: 1, min: 14, to }, ...more });
 /** Tynnereds kyrka: one reddish brown brick for the church, its tower and the office. */
-const CHURCH = '#8d6154', PARISH = [{ kind: 'parish', brick: CHURCH, min: 0.9 }];
+const CHURCH = '#836152', PARISH = [{ kind: 'parish', brick: CHURCH, min: 0.9 }];
 const low = (wall, felt, more) => flat(wall, felt, { style: MODERN, ...more });
 
 /** A deck in two halves behind a wall along x: the western one of darker asphalt; huts at both ends of the bays beside the wall, and between them a passage with walls from one z to the other. */
