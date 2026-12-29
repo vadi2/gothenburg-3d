@@ -1,8 +1,8 @@
 // Three blocks round a yard on Eriksberg's quay, one part after the other: pipeline/blocks/quay_courts.py cuts them up. What is seen and what only assumed: docs/reference/quay-courts.md.
 import { LAMELLA } from '../styles.js';
-import { all, nameLooks, settleHouses } from './settle.js';
+import { all, keepDecks, nameLooks, settleHouses } from './settle.js';
 
-const SOUTH = [0, -1], WHITE = '#dfddd5', PALE = '#dccbc1', BROWN = '#96705a', RED = '#8c5b52', GREY_BLUE = '#8397a3', TILES = '#b3835f', BRICK = '#9a7363';
+const SOUTH = [0, -1], WHITE = '#dfddd5', PALE = '#e3d3c9', BROWN = '#a5672f', RED = '#8c5b52', GREY_BLUE = '#8397a3', TILES = '#b3835f', BRICK = '#9a7363';
 const rails = (to) => ({ cols: ['#e6e6e1'], every: 3, min: 9, to });
 const home = (more) => ({ style: LAMELLA, fresh: 1, walls: [WHITE], ...more });
 const flat = (deck, more) => home({ roof: 'flat', deck: [deck], cap: deck, ...more });
@@ -15,9 +15,9 @@ const CURVE = [0.6, -0.8], WEST_LEG = [-0.19, 0.98], EAST_LEG = [0.05, 1];
 
 // Middle of each part, x east and z south in metres and its look. Their solar panels are in solar-west.js.
 const PARTS = [
-  // West: high corners under pale flat roofs, wings under a low ridge of brown sheet, two links with a terrace on top.
+  // West: high corners under pale flat roofs, wings under a low ridge of orange-brown sheet, two pink links with a terrace on top.
   ...all(flat(PALE, { balcony: rails(SOUTH) }), [[-2848.2, 554.4], [-2869.1, 560.3], [-2889.9, 567], [-2872.2, 603.6], [-2841.9, 594.2]]),
-  ...all(flat('#9d6650', { noPlant: 1, plain: 1 }), [[-2859.7, 555.5], [-2879.5, 561.8]]),
+  ...all(flat('#c9a598', { noPlant: 1, plain: 1 }), [[-2859.7, 555.5], [-2879.5, 561.8]]),
   [-2881.4, 584.2, ridged(BROWN, [-0.35, 0.94], rails(), { pitch: 0.2 })], [-2843.8, 572.6, ridged(BROWN, WEST_LEG, rails(), { pitch: 0.2 })],
   // East: ridged houses of red sheet, the northern ones round the bend of the street, and flat stairs of grey-blue sheet between them.
   [-2825, 544.3, ridged(RED, [0.85, 0.52], rails(CURVE))], [-2809.1, 532.4, ridged(RED, [0.74, 0.67], rails())],
@@ -34,4 +34,8 @@ const PARTS = [
 
 const { LOOKS, named } = nameLooks('quayCourt', PARTS);
 export { LOOKS };
-export const settle = (buildings) => settleHouses(buildings, named, LOOKS);
+export const settle = (buildings) => {
+  const found = settleHouses(buildings, named, LOOKS);
+  keepDecks(buildings, LOOKS);
+  return found;
+};
