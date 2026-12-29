@@ -73,7 +73,8 @@ const READ_OFF = /* glsl */`
   mat3 toCity_ = mat3(viewMatrix); // v * M turns back
   gl_FragColor = vec4(plain, diffuseColor.a);
   gShape = vec4(folded(facing_ * toCity_), folded(flat_ * toCity_));
-  gKind = vec4(open, metal, gThin > 0.5 ? 1.0 : min(mirror, 0.98), rough); // mirror: four times what it throws back seen straight on, to use all of the 8 bits; 1 is a leaf
+  if (gThin > 1.5) open = 0.5 * gBack;
+  gKind = vec4(open, metal, gThin > 1.5 ? 0.992 : gThin > 0.5 ? 1.0 : min(mirror, 0.98), rough); // mirror: four times what it throws back seen straight on, to use all of the 8 bits; 1 is a leaf, 0.992 the picture of a tree
   gGlow = vec4(light_, diffuseColor.a);
   gWay = vec4((vClipWas.xy / vClipWas.w - vClipNow.xy / vClipNow.w) * vec2(0.5, -0.5), gMoves, diffuseColor.a);
 }

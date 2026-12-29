@@ -151,7 +151,7 @@ fn open_(at: vec3f, flat_: vec3f, metres: f32) -> f32 {
         let soft = normalize(mix(n, flat_, 0.75) + vec3f(tilt.x, 0.0, tilt.y));
         n = normalize(mix(n, soft, cover));
         c = vec4f(mix(c.rgb, snow, cover), c.a);
-        k = vec4f(mix(k.r, max(k.r, 0.85), cover), k.g * (1.0 - cover), select(mix(k.b, mirror, cover), select(k.b, mirror, cover > 0.5), isLeaf(k)), // (a leaf stays a leaf until it is white)
+        k = vec4f(select(mix(k.r, max(k.r, 0.85), cover), k.r, isTreePicture(k) && cover <= 0.5), k.g * (1.0 - cover), select(mix(k.b, mirror, cover), select(k.b, mirror, cover > 0.5), isLeaf(k)), // (a leaf stays a leaf until it is white)
            mix(k.a, rough, cover));
         out = vec4f(folded(n), s.zw);
       }
