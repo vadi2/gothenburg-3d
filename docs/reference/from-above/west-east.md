@@ -50,10 +50,9 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (3150, 3860) 120 x 120 m: in the game an even, bright, green-red carpet without a stone, with single small trees; in the photo rough ground with rock outcrops, bushes and pines under power lines.
 - (3665, 3985) 40 x 110 m: in the game heath and leafy trees; in the photo a long bare slope of light rock with low pines, from 3630,3950 to 3710,4035.
 
-## T02, T46: trees, parks, playgrounds, cemeteries, allotments (106)
+## T02, T46: trees, parks, playgrounds, cemeteries, allotments (102)
 - **(2970, -2690)** 150 x 120 m: in the game bare yellow-green grass with single trees; in the photo dense wood over grey rock ridges.
 - **(3090, -2640)** 150 x 120 m: in the game bare grass hill with single trees; in the photo dense wood and rock.
-- **(3540, -2500)** 250 x 60 m: in the game the south bank of the river is pale scrub and paving with single trees; in the photo dense wood down to the water.
 - **(2390, -2195)** 75 x 65 m: in the game the corner building is one black flat roof round a sunken grey field; in the photo a grey pitched roof with about 10 large blue glass skylights in an L round an inner yard, lower houses to the west.
 - **(-3885, -1410)** 50 x 80 m: in the game the yard inside the school's angle is one empty lawn; in the photo gravel and paving, a sand playground and mounds.
 - **(2165, -1325)** 95 x 90 m: in the game the school stands in open lawn and scrub; in the photo asphalt, a green ball court 17 x 28 m at (2141,-1335), fenced gardens and a green play area in the south.
@@ -99,8 +98,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-3230, -310) 105 x 55 m: in the game the allotment is about 60 loose squares with beds on a lawn; in the photo a dense closed patchwork of beds, sheds, frames and narrow paths.
 - (-2863, -487) 30 x 30 m: in the game two rings of path on lawn; in the photo a round green rubber playground and a round paved place in red-brown stone with trees.
 - (-2590, -195) 70 x 90 m: in the game weedy waste ground; in the photo a gravel car park with about 20 cars and a works yard with containers and machines.
-- (-2420, -450) 70 x 40 m: in the game open mown lawn with a few trees south of the green-roofed school; in the photo dense wood on rock up to the walls, only a small lawn round the pitch.
-- (2790, -570) 90 x 60 m: in the game lawn with some 20 single trees and specks of paving; in the photo a dense thicket on rock.
 - (2790, -125) 90 x 110 m: in the game lawn round the preschool with a narrow path; in the photo a wide asphalt drive with an avenue of trees (x 2755 to 2775) and playgrounds with green mats at (2840,-110).
 - (2925, -520) 60 x 25 m: in the game lawn; in the photo a sunken car park with walls and cars.
 - (3400, -190) 300 m: in the game small round shrubs between street and cycle path; in the photo a full row of large trees; the same along the curve at (3440,400).
@@ -111,7 +108,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-3408, 435) 6 x 60 m: in the game lawn; in the photo a stand of concrete steps along the west side of the pitch.
 - (-3345, 378) 90 x 25 m: in the game lawn round the clubhouse up to the pitch; in the photo asphalt and paving inside a long wall.
 - (-3337, 190) 28 x 32 m: in the game lawn; in the photo a large sand playground with equipment and a timber pavilion.
-- (-2828, 440) 30 x 110 m: in the game a smooth lawn slope with six single trees; in the photo a thicket of trees and brown undergrowth all the way down to the street.
 - (2603, 275) 20 x 45 m: in the game plain lawn; in the photo a preschool garden with an oval path round a lawn at (2602,265) and a blue playground at (2605,286).
 - (2645, 170) 14 x 14 m: in the game mottled scrub; in the photo a red playground mat with a play tower.
 - (2650, 75) 35 x 60 m: in the game lawn round the school pavilions; in the photo an asphalt yard with marked games and a strip of sand playground on the east side.

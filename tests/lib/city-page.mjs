@@ -60,6 +60,7 @@ async function load(debug) {
     page.on('pageerror', (e) => say('error', String(e)));
     page.on('console', (m) => say(m.type(), m.text()));
     await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+    if (process.env.KEEP_BAKED) await page.addInitScript(() => { const kept = window.__kept = {}; window.__bake = (file, text) => { kept[file] = text; }; });
     // The houses beyond the map come late, as on a slow line: after most trees are planted. city-sense.mjs looks whether a tree stands in one.
     await page.route('**/data/outskirts.bin', async (r) => { await pause(15_000); await r.continue(); });
     await page.goto(`http://localhost:${port}/?ride&x=0&z=0&t=19.25`, { waitUntil: 'commit' });
@@ -76,6 +77,8 @@ async function load(debug) {
     // What is built from now on would wait here to be drawn, and nothing ever is: 1.5 GB after a few hundred landings.
     await page.evaluate(() => { const { ctx } = window.__game; ctx._prepare.length = 0; ctx.prepare = () => {}; });
     await page.evaluate(`(${quickRays})(window.__game.ctx.THREE); 0`); // 0: what it returns would undo it
+    // For the tests that load a city themselves later: run-all.mjs says where to.
+    if (process.env.KEEP_BAKED) writeFileSync(process.env.KEEP_BAKED, JSON.stringify(await page.evaluate(() => { const kept = window.__kept; delete window.__kept; delete window.__bake; return kept; })));
     await tidy(page); // of what loading left behind, 0.5 GB
     say('ready', '');
     return { page, browser: context.browser(), context, log, close };
