@@ -213,7 +213,7 @@ function buildInteriors(ctx, byBuilding, limitOf) {
       };
       for (let i = 0; i < m - 1; i++) {
         const p = at[i], q = at[i + 1];
-        for (const s of [1, -1]) {
+        if (!(b.mh > 15)) for (const s of [1, -1]) { // a bridge over the street stands on no walls
           const [x0, z0, u0] = edge(i, s), [x1, z1, u1] = edge(i + 1, s);
           // No wall where another passage joins.
           if (others.some((o) => nearRun((x0 + x1) / 2, (z0 + z1) / 2, o, o.r - 0.05))) continue;
