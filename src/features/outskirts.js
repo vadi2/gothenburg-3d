@@ -180,7 +180,7 @@ async function build(ctx, { add, pause: rest }) {
   const terrain = await terrainReady(ctx);
   const ground = new THREE.Mesh(await ringGeometry(THREE, ring, inner, river, pause), terrain.children[0].material);
   ground.userData.noTile = true;
-  ground.receiveShadow = false;
+  ground.receiveShadow = true;
   ground.renderOrder = terrain.renderOrder;
   group.add(ground);
   if (ctx.water) {
@@ -197,7 +197,7 @@ async function build(ctx, { add, pause: rest }) {
     mesh.name = `outskirts-${geometry.name}`;
     mesh.matrixAutoUpdate = false;
     mesh.userData.noTile = true;
-    mesh.receiveShadow = false;
+    mesh.receiveShadow = true;
     group.add(mesh);
     if (geometry.userData.seen < Infinity) nearOnly.push(mesh);
   }
