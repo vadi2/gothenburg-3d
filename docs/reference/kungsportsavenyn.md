@@ -8,6 +8,11 @@ Numbers 18 and 20 are in [Lorensbergsgatan](lorensbergsgatan.md), the hotel in [
 Every other front seen is one of the game's general looks: a flat plaster or brick wall, even rows of single windows, a straight eave. **The points given lie inside the houses' outlines**; not checked nearer than that. No corner towers, bays, gables or bands anywhere, balconies only on nos 10 to 12.
 **Order by effect**: nos 1 and 2 (the first thing one sees from the bridge and the park), 27, Valandhuset, 17 with 3 to 15, 31 to 35, 4, 23 and 21, 14, 25, 6 to 12.
 
+**Built since** (T40, 29 December, `src/features/landmarks/avenyn-*.js`): every house from no. 1 to nos 31 to 35 on the west side and nos 2 to 16 on the east side, each as a model of its own; the *Game* lines below describe what stood there before.
+Outlines and eaves come from the city's base map, roofs from its aerial photo of 2025, fronts from the photos named here. **Still guesses, for whoever finds a better photo**: the south and east fronts of no. 2 (drawn alike, without ornaments);
+nos 7 to 15 window by window; Valandhuset's front on Vasagatan, its porch and its yard; the order of the windows of nos 31 to 35 and the southern end of no. 25 (drawn from the words below); the number of windows of nos 4 and 6 to 8; every front towards a yard or Teatergatan; how the shops are divided.
+Left: no. 37 (no photo found) and the long block between Engelbrektsgatan and Kristinelundsgatan on the east side, 610,850.
+
 **What makes the avenue look like itself**: tall old palaces only at a few corners, and between them white and grey houses of 1939 to 1970 with six or seven low floors. The old ones have upright windows with frames and crowns; the new ones wide ones without (nos 4, 14, 25) or narrow slits between concrete (nos 6 to 8, 21, 31 to 35).
 Nearly every ground floor is glass behind a glazed veranda or awning. The fronts of the west side have sun in the morning, those of the east side in the afternoon.
 

@@ -73,12 +73,14 @@ export default {
   order: 61, // after the traffic
   init(ctx) {
     if (!ctx.outskirtsBuilding) return; // no ground there
-    const outlines = new Grid(40), paving = new Set(PAVED.map(([, ring]) => ring));
+    const outlines = new Grid(40), paving = new Set(PAVED.map(([, ring]) => ring)), hard = new Set([...YARDS, ...COURTS.map(([, ring]) => ring)]);
     for (const rings of [...YARDS, ...STRIPS, ...GRAVEL, ...[...FIELDS, ...JARNBROTT_FIELDS, ...TOFTA_FIELDS].map((ring) => [ring]), ...[...COURTS, ...PAVED].map(([, ...rings]) => rings), ...[SITE, ...PATTERN.flat()].map(([, ring]) => [ring])]) {
       const laid = rings.map((ring) => flatToXZArray(flat(ring))), { minx, minz, maxx, maxz } = ringBounds(laid[0]);
-      outlines.insert({ within: inRings(laid), paving: paving.has(rings[0]) }, minx, minz, maxx, maxz);
+      outlines.insert({ within: inRings(laid), paving: paving.has(rings[0]), hard: hard.has(rings) || hard.has(rings[0]) }, minx, minz, maxx, maxz);
     }
     const on = (x, z, unpaved = false) => outlines.at(x, z).some((o) => !(unpaved && o.paving) && o.within(x, z));
+    /** beyond-rails.js asks this: tracks between two yards or courts lie in asphalt. */
+    ctx.onFarYard = (x, z) => outlines.at(x, z).some((o) => o.hard && o.within(x, z));
     /** Outskirts asks this before it plants a tree, yards.js before a bush. */
     ctx.farPaved = (x, z) => [[0, 0], [CLEAR, 0], [-CLEAR, 0], [0, CLEAR], [0, -CLEAR]].some(([a, b]) => on(x + a, z + b));
     const toys = new Grid(8); // what one plays on, with room for a trunk

@@ -16,7 +16,7 @@ export const LOOKS = {
   // Under the rock at Lundby: two decks, the southern one a floor lower. By Wieselgrensplatsen: one deck level with the streets round it but for its north side, with a stair house and a dark roof let into it.
   parkHill: open('#8d8480', { hall: 3, bands: { col: CONCRETE, from: 0, to: 0.4 } }), parkHillLow: open('#8d8480', { hall: 2, bands: { col: CONCRETE, from: 0, to: 0.4 } }),
   parkSquare: open('#b5b1a2', { tower: [...stairs(5.8, [-1757.7, 1585.6, -1751.5, 1585.6, -1751.5, 1580.4, -1757.7, 1580.4]), ...stairs(3.8, [-1757.6, 1568.6, -1743.2, 1568, -1743.4, 1561.4, -1757.6, 1562]).map((o) => ({ ...o, wall: SHADE, gable: SHADE, cap: SHADE, top: SHADE }))] }),
-  parkMoss: closed('#6b5f35', { gable: CONCRETE, walls: [CONCRETE], board: 0.4, planted: 1 }), // a closed garage under moss
+  parkMoss: closed('#4f4a2e', { gable: CONCRETE, walls: [CONCRETE], board: 0.4 }), // a closed garage under moss, one even olive-brown
 };
 
 // [x east, y north, look, height in m where the map only guesses it], see settlePostwar()
