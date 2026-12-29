@@ -16,15 +16,16 @@ from level_streets import N, QUAY, heights, pack_patches, smooth  # noqa: E402
 from real_ground import Ground  # noqa: E402
 
 AREAS = [(-4320, 3472, -4196, 3624), (-4660, 4190, -4492, 4352), (-4650, 4750, -4470, 4880)]  # x0, z0, x1, z1, m: north and south of the hill; the footbridge
-MOUTHS = [((-4270.4, 3579.3), (-4238, 3584.3)), ((-4525.9, 4234.7), (-4557.3, 4216.9))]  # the fronts, as in gnistang.js: from left to right for who drives in
+MOUTHS = [((-4270.4, 3579.3), (-4238, 3584.3)), ((-4525.9, 4234.7), (-4557.3, 4216.9))]  # the fronts, as in gnistang.js: from left to right as seen from inside the hill
 # The road before each, from the front outwards, off the city's photo of 2025. The scan, at one height every 4 m, rounds off the foot of the rock beside it.
-ROADS = [(((-4253.5, 3577), (-4248, 3540), (-4243, 3500)), 13.5), (((-4544, 4229), (-4564.5, 4280), (-4577, 4312)), 12)]  # the middle of all lanes; m from there to the foot of the rock
+ROADS = [(((-4251.8, 3579.1), (-4245.5, 3519.4), (-4242.8, 3497.6)), 13.5), (((-4544.7, 4227.5), (-4565.2, 4277.4), (-4576.9, 4312.7)), 14)]  # the middle of all lanes; m from there to the foot of the rock
 DEEP, BEFORE = 10.0, 5.0  # m that the road goes on behind a front, and that the measured slope reaches out before it
+EVEN = 12.0  # m before that along which the road comes to the height of the mouth
 SOFT = 14.0  # m along which that ends
 
 
 def mouth(real, a, b):
-    """Where the road lies at a mouth, as a function of x and z, and how high it is there."""
+    """How much a place has the height of the road at a mouth, from 0 to 1, as a function of x, z and whether it is on that road; and that height."""
     a, b = np.array(a), np.array(b)
     along = (b - a) / np.hypot(*(b - a))
     back = np.array([-along[1], along[0]])  # into the hill
@@ -32,10 +33,12 @@ def mouth(real, a, b):
     x, z = (a[i] + along[i] * t - back[i] * 12 for i in (0, 1))
     road = np.median(real.at(x, -z, soft=False)[0])
 
-    def on(x, z):
+    def share(x, z, on_road):
         s, d = (x - a[0]) * along[0] + (z - a[1]) * along[1], (x - a[0]) * back[0] + (z - a[1]) * back[1]
-        return (s > 3) & (s < np.hypot(*(b - a)) + 1.2) & (d > -BEFORE) & (d < DEEP)
-    return on, road
+        there = (s > 3) & (s < np.hypot(*(b - a)) + 1.2) & (d > -BEFORE) & (d < DEEP)
+        near = (np.abs(s) < 60) & (d <= -BEFORE) & on_road
+        return np.where(there, 1, np.where(near, np.clip(1 + (d + BEFORE) / EVEN, 0, 1), 0))
+    return share, road
 
 
 def road_level(real, line, half):
@@ -63,11 +66,13 @@ def main(data, raw):
                 x, z = np.meshgrid(head["x0"] + c * size + np.arange(N + 1) * fine, head["z0"] + r * size + np.arange(N + 1) * fine)
                 much = smooth(np.minimum.reduce([x - x0, x1 - x, z - z0, z1 - z]) / SOFT)
                 y, known = real.at(x, -z, soft=False)
+                on_road = np.zeros(x.shape, bool)
                 for at in roads:
                     on, road = at(x, z)
+                    on_road |= on
                     y = np.where(on, np.minimum(y, road + 0.3), y)
-                for on, road in ways:
-                    y = np.where(on(x, z), road, y)
+                for share, road in ways:
+                    y = y + (road - y) * share(x, z, on_road)
                 old = ground(np.stack([x.ravel(), -z.ravel()], axis=1)).reshape(x.shape)
                 patches[r * cols + c] = np.round(np.where(known, y - QUAY - old, 0) * much * 100).astype(int)
                 done += 1

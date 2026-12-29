@@ -12,9 +12,11 @@ const CONCRETE = paint('#b3aea2', 0), COPING = paint('#c6c1b4', 0), SHADE = pain
 const STEEL = paint('#8f9694', 0), WALKED = paint('#7d7a75', 'smooth');
 for (const { colour, rib } of FRONTS) for (const c of [colour, rib]) paint(c, 0);
 const DEEP = 6;     // m from a front to the end of what one sees of the tunnel
+const SILL = 0.8;  // m behind the front, where the floor of the tunnel begins: the lanes of the map end just behind it
 const HIGH = 6;                // m, a mouth
 const OVER = 6.2, THICK = 0.45, FIELD = 5.7; // m from the road up to a cover, how thick it is, and from rib to rib
-const DECK = { from: [-4586, 4827.1], to: [-4516.8, 4807.5], half: 2.35, rise: 0.5, columns: [0.2, 0.585, 0.86] }; // columns: beside the lanes and between them
+const DECK = { from: [-4586, 4827.1], to: [-4516.8, 4807.5], half: 2.35, rise: 0.5, columns: [0.2, 0.616, 0.86] }; // columns: beside the lanes and between them
+const COLUMN = 0.36, ASIDE = 1.1; // m: half as thick as a column, and how far each of a pair stands from the middle of the deck
 const SLAB = 0.7, RAIL = 1.15; // m
 const SEEN = 1800;             // m from which it is drawn
 
@@ -57,6 +59,14 @@ export default {
       ctx.addCollider(flat([line[0][0], line[0][1], line.at(-1)[1], line.at(-1)[0]]), 'canopy');
     }
     ctx.addCollider(flat(strip(DECK.from, DECK.to, DECK.half)), 'canopy');
+    const columns = new Set(); // in the way below the deck, not on it
+    let isAbove = () => false;
+    ctx.addPassRule((x, z, c) => columns.has(c.data) && isAbove(x, z));
+    for (const t of DECK.columns) for (const s of [-ASIDE, ASIDE]) {
+      const [x, z] = deckPoint(t, s), data = { column: columns.size };
+      columns.add(data);
+      ctx.addCollider(flat(strip([x - COLUMN, z], [x + COLUMN, z], COLUMN)), 'landmark', data);
+    }
     const { kit, mat } = await createSites(ctx, 'gnistang');
     ctx.later('gnistang', async ({ add, until }) => {
       await until(() => !ctx.outskirtsBuilding);
@@ -73,14 +83,19 @@ export default {
       mesh.userData.maxDist = SEEN;
       await add(slim(mesh));
 
-      // One rides on the bridge as on any other: up there on it, below it on the ground. Its railings stop who is up there.
-      const under = ctx.terrain.beyond;
+      // One rides on the bridge as on any other: up there on it, below it on the ground. Its railings stop who is up there. The same on the roof of the fronts: below it is the tunnel.
+      const under = ctx.terrain.beyond, roofs = FRONTS.map((front) => ({ ...measure(front), top: front.top }));
+      const topAt = (x, z) => {
+        const t = onDeck(x, z);
+        if (t !== null) return deckY(t);
+        return roofs.find(({ wide, of }) => { const [s, d] = of(x, z); return s > 0 && s < wide && d > 0 && d < BACK; })?.top ?? null;
+      };
       ctx.terrain.beyond = (x, z, y) => {
-        const h = under(x, z, y), t = onDeck(x, z);
-        if (t === null) return h;
-        const top = deckY(t);
+        const h = under(x, z, y), top = topAt(x, z);
+        if (top === null) return h;
         return top < (y ?? Infinity) + 1.5 ? Math.max(h, top) : h;
       };
+      isAbove = (x, z) => { const t = onDeck(x, z); return t !== null && ctx.player.position.y > deckY(t) - 1.5; };
       for (const side of [-1, 1]) ctx.addCollider(flat(strip(deckPoint(0, side * (DECK.half - 0.1)), deckPoint(1, side * (DECK.half - 0.1)), 0.1)), 'screen', Math.min(...ends) - 1);
       ctx.addRoof((x, z) => {
         const t = onDeck(x, z);
@@ -117,8 +132,8 @@ function drawFront(f, front, ground) {
       f.quad(side, P(b, d0, foot), P(b, d1, foot), P(b, d1, lintel), P(b, d0, lintel), along.map((v) => -v));
       f.quad(lid, P(a, d0, lintel), P(b, d0, lintel), P(b, d1, lintel), P(a, d1, lintel), DOWN);
     }
-    f.quad(ASPHALT, P(a, -0.5, y + 0.3), P(b, -0.5, y + 0.3), P(b, DEEP, y + 0.3), P(a, DEEP, y + 0.3), UP);
-    f.quad(CONCRETE, P(a, -0.5, foot), P(b, -0.5, foot), P(b, -0.5, y + 0.3), P(a, -0.5, y + 0.3), out); // the edge of that floor, where the ground before it is lower
+    f.quad(ASPHALT, P(a, SILL, y), P(b, SILL, y), P(b, DEEP, y), P(a, DEEP, y), UP);
+    f.quad(CONCRETE, P(a, SILL, foot), P(b, SILL, foot), P(b, SILL, y), P(a, SILL, y), out); // the edge of that floor, where the ground before it is lower
     f.quad(BLACK, P(a, DEEP, foot), P(b, DEEP, foot), P(b, DEEP, lintel), P(a, DEEP, lintel), out);
   });
   face(from, wide, foot, top);
@@ -173,9 +188,9 @@ function drawBridge(p, f, deckY, ground) {
       for (const t of [a, (a + b) / 2]) beam(p, P(t, r, 0.1), P(t, r, RAIL), 0.06, STEEL);
     }
   }
-  for (const t of DECK.columns) for (const s of [-1.1, 1.1]) {
+  for (const t of DECK.columns) for (const s of [-ASIDE, ASIDE]) {
     const [x, z] = deckPoint(t, s), foot = ground(x, z) - 0.6, top = deckY(t) - SLAB + 0.05;
-    p.cyl(0.36, 0.36, top - foot, 14, CONCRETE, x - O[0], (top + foot) / 2, z - O[1]);
+    p.cyl(COLUMN, COLUMN, top - foot, 14, CONCRETE, x - O[0], (top + foot) / 2, z - O[1]);
   }
   for (const [t, way] of [[0, 1], [1, -1]]) { // what it rests on at the banks
     const ring = strip(deckPoint(t - way * 0.5 / LENGTH), deckPoint(t + way * 1.6 / LENGTH), half - 0.05), foot = Math.min(...ring.map((q) => ground(...q))) - 1;

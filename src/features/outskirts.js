@@ -21,7 +21,7 @@ import { pavedGardens } from '../yards/paving.js';
 import { outerClear } from '../yards/outer-clear.js';
 import { surveyedGround } from '../yards/surveyed-edges.js';
 import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
-import { atFront, inHill } from '../yards/gnistang-fronts.js';
+import { atFront } from '../yards/gnistang-fronts.js';
 import { isClear, isTreeless } from '../yards/outskirts-clear.js';
 import { FAR_HEDGES } from '../yards/far-hedges.js';
 import { far } from '../yards/far.js';
@@ -654,7 +654,6 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
       const gone = (x, z) => surveyed(x, z) || isClear(x, z);
       if (line.some((p) => gone(...p))) kept = shown(dense(mapped, 1), gone);
     } else if (kind === BED) { if (dense(mapped, 1).some((q) => isClear(...q))) kept = []; } else kept = shown(line, isHighway(ctx, way.kind[s], line) ? inE6 : inRealStreets);
-    if ((way.kind[s] & 15) < HIGHWAYS && line.some((p) => inHill(...p))) kept = kept.flatMap((part) => shown(part, inHill)); // Gnistängstunneln
     const covered = unwalked(way.kind[s]);
     if (covered && dense(mapped, 1).some((q) => covered(...q))) kept = kept.flatMap((part) => shown(dense(part, 1), covered));
     for (const part of kept) if (part.length > 1) runs.push([s, part, hedges.has(s)]);
