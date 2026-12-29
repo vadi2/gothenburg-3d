@@ -1,5 +1,7 @@
-// Hedges and bushes in the courts of Eriksberg and Sannegården (far/eriksberg-halls-yards.js, far/eriksberg-west-gardens.js, far/sannegarden-courts.js) that the city's survey (plot-edges.json) does not have: features/loose-bushes.js plants them.
-// Traced off the city's aerial photo of 2025 (CC0), x east and z south in metres. How high they are is a guess.
+// Hedges and bushes in the courts of Eriksberg (far/eriksberg-halls-yards.js, far/eriksberg-west-gardens.js) that the city's survey (plot-edges.json) does not have: features/loose-bushes.js plants them.
+// Traced off the city's aerial photo of 2025 (CC0), x east and z south in metres. How high they are, and which bush stands where in the beds, is a guess.
+import { row } from './linnegatan-west-gardens.js';
+
 const HEDGES = [ // [line, m wide, m high]
   [[[-2853.6, 577.5], [-2852.5, 583.9], [-2853.1, 590.1]], 0.8, 0.9],
   [[[-3334.8, 719.3], [-3338.8, 719.3], [-3341.2, 721.7], [-3342.1, 725.3], [-3341.2, 728.7]], 0.9, 1.2],
@@ -20,9 +22,6 @@ const BUSHES = [ // [x, z, m across, m high]
 
 /** Rows as features/yards.js takes them. */
 export const COURT_HEDGES = [
-  ...HEDGES.flatMap(([line, wide, h]) => line.slice(1).map(([bx, bz], i) => {
-    const [ax, az] = line[i];
-    return { x: (ax + bx) / 2, z: (az + bz) / 2, rot: Math.atan2(bx - ax, bz - az), len: Math.hypot(bx - ax, bz - az), wide, h, kind: 'hedge', luck: 0.5 };
-  })),
+  ...HEDGES.flatMap(([line, wide, h]) => line.slice(1).map((to, i) => row(line[i], to, { h, wide, luck: 0.5 }))),
   ...BUSHES.map(([x, z, wide, h], i) => ({ x, z, rot: i, len: 0, wide, h, kind: 'bush', luck: (i * 0.382) % 1 })),
 ];

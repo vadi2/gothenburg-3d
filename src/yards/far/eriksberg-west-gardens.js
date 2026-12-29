@@ -1,5 +1,5 @@
-// Gardens and courts in the west of Eriksberg: the clipped hedges by the long brick hall, the courtyards by the dock and the bare ground along the wood.
-// Traced off the city's aerial photo of 2025 (CC0), x east and z south in metres. Guesses: all heights, and which bush stands where in the beds.
+// Gardens and courts in the west of Eriksberg: the ground of the garden by the long brick hall, the courtyards by the dock and the bare ground along the wood. Hedges: plot-edges.json and, with the bushes, ../eriksberg-hedges.js.
+// Traced off the city's aerial photo of 2025 (CC0), x east and z south in metres. Guesses: all heights.
 import { disc } from '../brunnsbo-towers.js';
 import { wall } from '../full-yards.js';
 import { inlaid } from '../inlaid.js';
@@ -7,7 +7,7 @@ import { inlaid } from '../inlaid.js';
 const REDGRAVEL = '#7f736f', SLAB = '#6e7071', LAWN = '#6b7d3f', SOIL = '#5f5a3c', WALK = '#737370', GRIT = '#6e6e70', EARTH = '#8a705a', PLAYRED = '#8a5348', POND = '#5f8a8a', WHITE = '#c9cac4', GRANITE = '#7e7a74', STEEL = '#4a4c4c';
 
 export const COURTS = [
-  // Between the car park and the lawn: brown gravel with clipped hedges in rows and round bushes, and a long strip of grey paving
+  // Between the car park and the lawn: brown gravel and a long strip of grey paving
   ...inlaid([REDGRAVEL, [[-3264.3, 623.1], [-3261.9, 632], [-3250, 632.2], [-3202, 699.2], [-3189.3, 699.2], [-3193.6, 691.4], [-3195.2, 683.8], [-3200.3, 672.4], [-3207, 638.9], [-3214.5, 613.5], [-3217.7, 592.3]]],
     [SLAB, [[-3202.7, 696.2], [-3199.1, 693.8], [-3250, 621.2], [-3253.2, 622.9]]]),
   ...inlaid([REDGRAVEL, disc(-3243.9, 650.6, 4.3)],
@@ -44,7 +44,7 @@ export const COURTS = [
     [SOIL, [[-3242.5, 792.9], [-3239.8, 791.6], [-3240.9, 781.6], [-3243.6, 781.6]]],
     [SOIL, [[-3242, 806.3], [-3237.9, 807.7], [-3239.3, 794.3], [-3242.8, 794.3]]],
     [SOIL, [[-3243.6, 825.4], [-3237.4, 824.4], [-3237.4, 810.4], [-3242.2, 810.4]]]),
-  // The court east of it: a long lawn, the walk beside it, hedges and beds
+  // The court east of it: a long lawn, the walk beside it and a bed
   ...inlaid([WALK, [[-3200.7, 774.2], [-3199.6, 792.9], [-3194.3, 809], [-3187.6, 815.7], [-3179.3, 826.7], [-3172.9, 823.8], [-3172.9, 812], [-3181.6, 776.2]]],
     [LAWN, [[-3192.3, 788.9], [-3187.3, 792.9], [-3184.1, 810.4], [-3179.8, 824], [-3173.4, 821.3], [-3174.2, 811.7], [-3180.2, 794.3], [-3181.6, 779.8], [-3192.7, 779.3]]],
     [SOIL, [[-3193.6, 809], [-3187.6, 814.6], [-3191.6, 805], [-3194.3, 790.3], [-3199.6, 791.4], [-3199.5, 792.9], [-3196.1, 803.3]]]),
@@ -55,10 +55,10 @@ export const COURTS = [
 ];
 
 export const BLOCKS = [
-  ...[[-3683.7, 838.6]].map(([x, z]) => [x, z, 3, 1.8, 0.8, -18, WHITE]),
-  ...[[-3336.7, 724.9]].map(([x, z]) => [x, z, 0.5, 0.5, 1.6, 20, STEEL]),
-  ...[[[-3256.2, 783.3], [-3254.6, 786], [-3251.5, 787.1], [-3248.4, 786], [-3246.8, 783.3]]].flatMap((line) => wall(line, 0.5, 0.5, GRANITE)),
-  ...[[[-3547.5, 676.7], [-3534.8, 671.7], [-3522.8, 665.5], [-3510.7, 659.6], [-3500, 654.6], [-3489.3, 649.2], [-3478.6, 644.9], [-3467.9, 641.4], [-3455.8, 637.1]]].flatMap((line) => wall(line, 0.55, 0.9, '#6b675f')),
+  [-3683.7, 838.6, 3, 1.8, 0.8, -18, WHITE],
+  [-3336.7, 724.9, 0.5, 0.5, 1.6, 20, STEEL],
+  ...wall([[-3256.2, 783.3], [-3254.6, 786], [-3251.5, 787.1], [-3248.4, 786], [-3246.8, 783.3]], 0.5, 0.5, GRANITE),
+  ...wall([[-3547.5, 676.7], [-3534.8, 671.7], [-3522.8, 665.5], [-3510.7, 659.6], [-3500, 654.6], [-3489.3, 649.2], [-3478.6, 644.9], [-3467.9, 641.4], [-3455.8, 637.1]], 0.55, 0.9, '#6b675f'),
 ];
 
 export const PLAY = [

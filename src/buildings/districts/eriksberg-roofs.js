@@ -1,17 +1,19 @@
 // What stands and lies on the flat and low roofs of Eriksberg and Sannegården, piece by piece for `works` of the looks in eriksberg.js, sannegard.js and schools-west.js.
 // Read off the city's aerial photo of 2025, moved by up to 4 m from the lean of the roofs in it onto the outlines of the map. Heights are guesses from the shadows.
 
-/** Four corners on a roof, `u0` to `u1` metres from the corner [x, y] of the house along its long side `way` (a unit vector, east and north) and `v0` to `v1` to the left of it. */
-export const patch = ([x, y], [dx, dy], u0, u1, v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].flatMap(([u, v]) => [x + dx * u - dy * v, y + dy * u + dx * v]);
+/** Points [u, v] on a roof: `u` metres from the corner [x, y] of the house along its long side `way` (a unit vector, east and north) and `v` to the left of it. */
+const place = ([x, y], [dx, dy], points) => points.flatMap(([u, v]) => [x + dx * u - dy * v, y + dy * u + dx * v]);
+/** Four corners there, from `u0` to `u1` and from `v0` to `v1`. */
+export const patch = (corner, way, u0, u1, v0, v1) => place(corner, way, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]]);
 /** The same for `works`, which counts metres to the south. */
 export const south = (ring) => ring.map((v, i) => (i % 2 ? -v : v));
 /** Pieces on one house, whose long side begins at the corner [x, z] and runs `way`. */
-const on = ([x, z], way) => (skin, u0, u1, v0, v1, walls, more) => ({ at: south(patch([x, -z], way, u0, u1, v0, v1)), skin, walls, ...more });
+const on = ([x, z], way) => (skin, u0, u1, v0, v1, walls) => ({ at: south(patch([x, -z], way, u0, u1, v0, v1)), skin, walls });
 
 /** The head of a stair, 4 m wide and 6 m long with one round end: a white rim round a grey top. `[x, z]` the middle, `way` to the round end. */
 const roundHead = ([x, z], way) => {
   const part = on([x, z], way), half = 1.9, end = 1.1;
-  const nose = (skin, wide, tip, walls) => { const [a, b, c, d] = [[1.4, -wide], [1.4, wide], [3.1, tip], [3.1, -tip]].map(([u, v]) => [x + way[0] * u - way[1] * v, z - way[1] * u - way[0] * v]); return { at: [...a, ...b, ...c, ...d], skin, walls }; };
+  const nose = (skin, wide, tip, walls) => ({ at: south(place([x, -z], way, [[1.4, -wide], [1.4, wide], [3.1, tip], [3.1, -tip]])), skin, walls });
   return [part('white', -2.9, 1.4, -half, half, 1.1), nose('white', half, end, 1.1), part('zinc', -2.6, 1.4, -half + 0.3, half - 0.3, 1.16), nose('zinc', half - 0.3, end - 0.3, 1.16)];
 };
 
@@ -23,8 +25,8 @@ export const LONG_ROOF = [
   { at: [-2674.8, 94.8, -2667.9, 96.1, -2665.2, 102.4, -2670.9, 105.6], skin: 'zinc', walls: 0.5 },
 ];
 
-/** The rows by the park, from the corner [x, z] southwards: over every home a square of dark glass by the western eaves. */
-export const rowRoof = (x, z0, z1) => Array.from({ length: Math.round((z1 - z0) / 6) }, (_, i) => z0 + 3 + i * 6).filter((z) => z < z1 - 1.5)
+/** The rows by the park, western wall at x, from z0 south to z1: over every home a square of dark glass by the western eaves. */
+export const rowRoof = (x, z0, z1) => Array.from({ length: Math.ceil((z1 - z0 - 4.5) / 6) }, (_, i) => z0 + 3 + i * 6)
   .map((z) => ({ at: [x + 1.6, z - 1.3, x + 4.4, z - 1.3, x + 4.4, z + 1.3, x + 1.6, z + 1.3], skin: 'panel', walls: 1.12 }));
 
 // Three houses by the slanting street in Sannegården: dark felt, stairs with round ends, white terraces towards the street and the south.
@@ -44,9 +46,8 @@ export const SHAFT_ROOF = [
   { at: [-3052.6, 632.6, -3048.6, 631.6, -3046.4, 640.2, -3050.4, 641.2], skin: 'timber', walls: 2.3 },
   { at: [-3047.5, 663.4, -3041.4, 661.8, -3040, 667.2, -3046.1, 668.8], skin: 'slate', walls: 3.6 },
 ];
-/** Behind the shipyard's halls: white sheet on the southern half, rooms for plant on the dark northern one. */
 const bar = on([-3104.8, 428.6], [0.938, -0.348]);
-// Counted from 0.7 m under the edge of the wall below the set-back storey, which is 3 m high.
+/** Behind the shipyard's halls: white sheet on the southern half, rooms for plant on the dark northern one. Counted from 0.7 m under the edge of the wall below the set-back storey, which is 3 m high. */
 export const HALLS_ROOF = [bar('white', 2.2, 39.6, -11.7, -6.6, 3.9), bar('zinc', 6, 11.5, -5.6, -2.4, 5), bar('zinc', 26, 33.5, -5.6, -2.4, 5)];
 /** The shops west of the halls: two raised parts, half cones in the photo, and a white room for plant. */
 export const SHOPS_ROOF = [
