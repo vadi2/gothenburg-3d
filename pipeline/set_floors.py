@@ -19,6 +19,7 @@ import pack
 from pack import NEAR, middle
 
 LOW, HIGH = pack.FLOOR
+HOME = 46  # dm: the most a floor can be in an estimate for a house that people live in; 97% of the counted ones have less
 TALL = 70  # dm: the house that can have more than two floors
 # One room, however high, or no room at all.
 HALLS = {"church", "cathedral", "chapel", "sports_centre", "sports_hall", "stadium", "grandstand", "hangar", "roof", "carport", "shelter", "greenhouse", "storage_tank",
@@ -59,11 +60,15 @@ def place(buildings):
     return np.array([[*(v / 10 for v in middle(b)), 4 * b["h"], 200 * (b.get("c") in WORK), 100 * np.log(max(ring_area(b["r"][0]), 5))] for b in buildings])
 
 
-def by_neighbours(at, heights, known, floors, ask):
+def by_neighbours(at, heights, known, floors, ask, most):
     far, near = cKDTree(at[known]).query(at[ask], LIKE)
     weight = 1 / (far + SOFT) ** 2
     one = (weight * (heights[known] / floors)[near]).sum(1) / weight.sum(1)
-    return np.clip(np.round(heights[ask] / one), np.ceil(heights[ask] / HIGH), heights[ask] // LOW).astype(int)
+    return np.clip(np.round(heights[ask] / one), np.ceil(heights[ask] / most[ask]), heights[ask] // LOW).astype(int)
+
+
+def highest(buildings):
+    return np.array([HIGH if b.get("c") in WORK else HOME for b in buildings])
 
 
 def tall(b):
@@ -76,7 +81,7 @@ def main(data):
     teach = np.array([i for i in known if tall(buildings[i])])
     ask = np.array([i for i, b in enumerate(buildings) if i not in known and tall(b)])
     at, heights = place(buildings), np.array([b["h"] for b in buildings], float)
-    found = by_neighbours(at, heights, teach, np.array([known[i] for i in teach]), ask)
+    found = by_neighbours(at, heights, teach, np.array([known[i] for i in teach]), ask, highest(buildings))
     floors = {**known, **{i: -int(n) for i, n in zip(ask, found)}}
     pack.STOREYS.write_text("[\n" + ",\n".join(f"[{x},{y},{n}]" for x, y, n in sorted((*middle(buildings[i]), n) for i, n in floors.items())) + "\n]\n")
     print(f"{len(known)} houses have their floors counted on the map, {len(ask)} as in the counted ones round about")
@@ -99,7 +104,7 @@ def check(data):
         square = (at[ids, 0] // size * 7 + at[ids, 1] // size * 3).astype(int) % 10
         n = np.zeros(len(ids))
         for part in range(10):
-            n[square == part] = by_neighbours(at, heights, ids[square != part], floors[square != part], ids[square == part])
+            n[square == part] = by_neighbours(at, heights, ids[square != part], floors[square != part], ids[square == part], highest(buildings))
         say(f"as in the houses round about, {size} m squares", n)
 
 
