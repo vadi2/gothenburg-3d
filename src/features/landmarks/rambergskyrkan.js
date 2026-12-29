@@ -53,6 +53,7 @@ function church(p, f, foot) {
   f.quad(RENDER, [back, foot, -7], [W, foot, -7], [W, slope(W), -7], [back, slope(back), -7], [0, 0, -1]);
   // The stage at the far end stands out one metre.
   const stage = rect(-4.2, 2.1, -24, -23); f.walls(stage, foot, 4.6, RENDER); f.quad(TILE, [-4.4, 4.55, -24.2], [2.3, 4.55, -24.2], [2.3, 5.4, -23], [-4.4, 5.4, -23], [0, 1, 0]);
+  for (const [x, s] of [[-4.2, -1], [2.1, 1]]) f.tri(RENDER, [x, 4.6, -24], [x, 4.6, -23], [x, 5.4, -23], [s, 0, 0]);
   // Roof: hardly any overhang, a stepped cornice under the eaves to the street.
   const over = 0.12;
   tiles(f, [RIDGE, TOP + 0.16], [E - over, slope(E - over) + 0.16], -23.1, 0.1);
@@ -94,15 +95,14 @@ function rose(f, x, y, r) {
 function wing(p, f, foot) {
   const W = -11.85, E = -22.7, [S, N] = [-12.1, 4.7], low = (x) => WING_TOP - (Math.abs(x - WING) * (WING_TOP - WING_EAVE)) / 6.05;
   const [LS, LN] = [-10.5, -0.5], mid = (LS + LN) / 2, end = -6.6; // the link to the church
-  const house = rect(E, W, S, N), [south, west, north, east] = edges(house), link = rect(W, end, LS, LN), [linkSouth, , linkNorth] = edges(link), eave = WING_EAVE + 0.35;
+  const house = rect(E, W, S, N), [south, west, north, east] = edges(house), link = rect(W, end, LS, LN), [linkSouth, , linkNorth] = edges(link), sheets = [LS, LN].map((z) => linkTop(z - mid));
   for (const [z, s] of [[N, 1], [S, -1]]) gable(f, BOARD, [E, W], z, s, 0.1, low(E), low(W), [WING, WING_TOP]);
-  for (const e of [west, east, linkSouth, linkNorth]) f.quad(BOARD, [e.a[0], 0.1, e.a[1]], [e.b[0], 0.1, e.b[1]], [e.b[0], eave, e.b[1]], [e.a[0], eave, e.a[1]], [e.n[0], 0, e.n[1]]);
+  for (const [e, y] of [[west, low(W)], [east, low(E)], [linkSouth, sheets[0]], [linkNorth, sheets[1]]]) f.quad(BOARD, [e.a[0], 0.1, e.a[1]], [e.b[0], 0.1, e.b[1]], [e.b[0], y, e.b[1]], [e.a[0], y, e.a[1]], [e.n[0], 0, e.n[1]]);
   f.walls(rect(E + 0.03, W - 0.03, S + 0.03, N - 0.03), foot, 0.12, CONCRETE); f.walls(rect(W, end, LS + 0.03, LN - 0.03), foot, 0.12, CONCRETE);
   // Roofs: the wing, the link up to the slope of the church, and a gable to the east.
   const ridge = [WING, WING_TOP + 0.16], eaves = WING_EAVE + 0.16;
   tiles(f, ridge, [WING + 6.05, eaves], S - 0.45, N + 0.45); tiles(f, ridge, [WING - 6.05, eaves], S - 0.45, N + 0.45);
-  const into = RIDGE - (TOP - WING_TOP) / STEEP;
-  linkRoof(f, mid, into, eaves);
+  linkRoof(f, mid, eaves);
   const G = -5, half = 4, high = 7.3, reach = WING - ((WING_TOP - high) * 6.05) / (WING_TOP - WING_EAVE);
   gable(f, BOARD, [G - half + 0.3, G + half - 0.3], E - 0.02, -1, WING_EAVE - 0.2, WING_EAVE + 0.25, WING_EAVE + 0.25, [G, high - 0.05], true);
   for (const s of [-1, 1]) f.tri(TILE, [E - 0.4, high + 0.16, G], [reach, high + 0.16, G], [E - 0.4, WING_EAVE + 0.16, G + s * half], [0, 1, 0]);
@@ -122,11 +122,19 @@ function wing(p, f, foot) {
   for (const [x, z, a, b] of [[E, N, 0, 1], [W, N, 0, 1], [W, N, 1, 0], [E, N, -1, 0]]) f.block(x - (b ? Math.sign(x - WING) * 0.07 : 0), z - (a ? 0.07 : 0), a, b, 0.14, 0.1, WING_EAVE + 0.1, 0.035, TRIM);
 }
 
-/** The link's two slopes: each runs until it meets the roofs of the wing and of the church, which rise to either side. */
-function linkRoof(f, mid, into, eaves) {
-  const half = 5.3, y = WING_TOP + 0.16, wingEdge = WING + 6.05, churchEdge = RIDGE - (TOP + 0.16 - eaves) / STEEP;
+const LINK = 5.3; // how far the link's roof reaches from its ridge to its eaves
+/** Height of the link's roof, `d` from its ridge. */
+const linkTop = (d) => WING_TOP + 0.16 - (Math.abs(d) * (WING_TOP - WING_EAVE)) / LINK;
+
+/** The link's two slopes: each runs until it meets the roof of the wing, and on the other side the church's roof and, below its eaves, the wall. */
+function linkRoof(f, mid, eaves) {
+  const wingEdge = WING + 6.05, wall = -6.6, y = WING_TOP + 0.16, into = RIDGE - (TOP - WING_TOP) / STEEP;
+  const join = slope(wall) + 0.16, at = ((y - join) * LINK) / (WING_TOP - WING_EAVE); // where the church's eaves come out of the link's slope
   for (const s of [-1, 1]) {
-    f.quad(TILE, [WING, y, mid], [into, y, mid], [Math.min(churchEdge, -6.6), eaves, mid + s * half], [wingEdge, eaves, mid + s * half], [0, 1, 0]);
-    f.quad(SHEET, [wingEdge, eaves, mid + s * half], [-6.6, eaves, mid + s * half], [-6.6, eaves - 0.16, mid + s * half], [wingEdge, eaves - 0.16, mid + s * half], [0, 0, s]);
+    const v = mid + s * LINK;
+    f.quad(TILE, [WING, y, mid], [into, y, mid], [wall, join, mid + s * at], [wingEdge, eaves, v], [0, 1, 0]);
+    f.tri(TILE, [wall, join, mid + s * at], [wall, eaves, v], [wingEdge, eaves, v], [0, 1, 0]);
+    f.quad(SHEET, [wingEdge, eaves, v], [wall, eaves, v], [wall, eaves - 0.16, v], [wingEdge, eaves - 0.16, v], [0, 0, s]);
+    f.quad(TRIM, [wingEdge, eaves - 0.16, v], [wall, eaves - 0.16, v], [wall, eaves - 0.16, v - s * 0.35], [wingEdge, eaves - 0.16, v - s * 0.35], [0, -1, 0]);
   }
 }

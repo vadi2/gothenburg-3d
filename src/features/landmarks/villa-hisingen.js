@@ -66,4 +66,3 @@ function lundby(p, f, drop) {
     p.lathe([[1.4, -0.02], [2.5, 0], [2.2, 0.5], [1.2, 1.3], [0.85, 1.7], [0.8, 2.7], [1.1, 2.8], [0.45, 3.6], [0.04, 5.6]], 8, SHINGLE, X, 14, Z); p.ball(0.18, C.gold, X, 19.6, Z); cross(p, X, 19.7, Z, 0.8); }
 }
 
-/** Rambergskyrkan: post-war yellow brick, a tall church room with a steep copper roof and a low parish house. */

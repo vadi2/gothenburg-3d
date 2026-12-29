@@ -227,7 +227,7 @@ export const KVILLEPIREN = [
     [-771, 935, { ...turquoise, front: Wt }], [-794, 939, { ...turquoise, front: E }], [-779, 983, { ...turquoise, front: E }], [-769, 965, HUT],
   ], [[-784, 938, 1.4], [-783.3, 941.5, 1.4], [-782.6, 945, 1.4], [-785, 928, 1.4]]),
   block('Kvillepiren, orange', [
-    [-830, 775, { ...amerika, front: So, floors: 6, lift: true }],
+    [-830, 775, { ...amerika, front: So, floors: 7, lift: true }],
   ]),
   block('Kvillepiren, small houses', [[-772, 1064, { h: 3.2, wall: PINE }], [-773, 1024, HUT], [-739, 973, KIOSK], [-723, 995, HUT], [-694, 965, KIOSK], [-757, 736, HUT], [-770, 720, HUT], [-807, 773, HUT]]),
 ];

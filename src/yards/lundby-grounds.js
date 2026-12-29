@@ -3,13 +3,14 @@
 const ring = (cx, cz, rx, rz = rx, n = 16) => Array.from({ length: n }, (_, i) => { const a = (i * 2 * Math.PI) / n; return [+(cx + Math.cos(a) * rx).toFixed(2), +(cz + Math.sin(a) * rz).toFixed(2)]; });
 
 export const LUNDBY_GROUND = [
-  // The open-air pool in Rambergsstaden: a pale deck of slabs on all sides, a strip of brown boards, the round splash pool
-  ['palestone', [[-2307, -1310], [-2262, -1320], [-2258, -1310], [-2247, -1262], [-2247, -1259], [-2297, -1248], [-2305, -1247], [-2309, -1272], [-2312, -1281]]],
+  // The open-air pool in Rambergsstaden: a pale deck of slabs round the water (north, then south of it), a strip of brown boards, the round splash pool
+  ['palestone', [[-2307, -1310], [-2262, -1320], [-2258, -1310], [-2251.2, -1280.4], [-2299, -1267], [-2308.2, -1267], [-2309, -1272], [-2312, -1281]]],
+  ['palestone', [[-2308.2, -1267], [-2299, -1267], [-2294, -1250], [-2247.3, -1263.1], [-2247, -1259], [-2297, -1248], [-2305, -1247]]],
   ['bark', [[-2259.8, -1310], [-2258.2, -1310], [-2251.6, -1285], [-2253.2, -1284.6]]],
   ['ballcourt', ring(-2299, -1299.5, 6.3)], ['cream', ring(-2299.5, -1300.5, 3.9)], ['ballcourt', ring(-2277.5, -1293.5, 2.6, 1.5)],
   // The car park by the restaurant at Hjalmar Brantingsgatan: pale concrete, one deck
   ['palestone', [[-2062, -1371], [-2018, -1405], [-2003, -1389], [-2000, -1384], [-2008, -1377], [-2028, -1357], [-2030, -1350], [-2043, -1342], [-2053, -1354]]],
-  // A new field of asphalt west of Volvo's hall, without a tree on it
+  // A new field of asphalt west of Volvo's hall
   ['schoolasphalt', [[-2280, -568], [-2239, -580], [-2243, -597], [-2234, -605], [-2229, -603], [-2211, -546], [-2146, -569], [-2143, -541], [-2206, -510], [-2256, -484], [-2266, -488]]],
   // The lorry yard at Lundbyvassen: pale gravel, a dark patch of new asphalt where lorries turn
   ['pale', [[-2430, -712], [-2394, -735], [-2374, -737], [-2366, -707], [-2350, -684], [-2349, -664], [-2362, -655], [-2412, -633], [-2422, -668], [-2432, -690]]],
