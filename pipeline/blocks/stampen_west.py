@@ -2,7 +2,7 @@
 Where one house ends is read off the roofs in the city's aerial photo of 2025, which show no wall under them: a guess by a metre or so.
 Heights: the roof edges in the city's base map, above the ground the whole block was measured from (both CC0)."""
 
-FLAT, TILES = {"ro": "flat"}, {"rs": None}  # TILES: the map calls the whole triangle flat
+FLAT, TILES = {"rs": "flat", "ro": "flat"}, {"rs": None}  # TILES: the map calls the whole triangle flat
 
 BLOCKS = [
     # West of the row of trees: a ring of ten houses, and the flat office that closes it to the south
