@@ -119,8 +119,8 @@ export default {
 
     ctx.onUpdate((dt) => {
       if (!groups) {
-        if (!job) { // after the parked cars and the street furniture; posts.js sees new things a frame later
-          const there = ((ctx.stats.parked || !ctx.traffic) && (ctx.stats.streetProps || !ctx.streetDetails)) || ++waited > PATIENCE;
+        if (!job) { // after the trees, the parked cars and the street furniture; posts.js sees new things a frame later
+          const there = (!ctx.treesComing && (ctx.stats.parked || !ctx.traffic) && (ctx.stats.streetProps || !ctx.streetDetails)) || ++waited > PATIENCE;
           quiet = there && ctx.postsIndexed !== false ? quiet + 1 : 0;
           if (quiet < 3) return;
           job = build();
