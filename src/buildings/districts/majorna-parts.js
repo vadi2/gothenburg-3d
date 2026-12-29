@@ -11,6 +11,9 @@ const flat = (walls, more) => ({ style: LAMELLA, plain: 1, walls, roof: 'flat', 
 const hall = (cap, felt) => ({ style: MODERN, seed: 60, walls: PALE, roof: 'flat', cap, felt });
 const OCHRE = { cols: ['#c4a24e'], every: 3, min: 9 };
 export const LOOKS = {
+  // Kungssten: the shops under the car park (its deck: parking-west.js) have a steep terracotta roof along two sides and a box on the corner. Their walls are a guess.
+  kungsstenRoof: { style: LAMELLA, plain: 1, blind: 1, walls: ['#cfc3ae'], gable: '#cfc3ae', roof: 'hipped', tiles: 1, felt: '#c0714f', pitch: 1, steep: 1, cap: '#a85f45', stack: 0, lights: 0, noPlant: 1 },
+  kungsstenCorner: { style: LAMELLA, plain: 1, walls: ['#cfc3ae'], gable: '#cfc3ae', roof: 'flat', deck: ['#b0633f'], cap: '#a85f45', noPlant: 1 },
   // Karl Johansskolan. Gunnar Asplund's house of 1922 to 1925: yellow brick, four floors, a low slate roof that hangs far out; the school of 1875: red brick.
   asplund: { style: LAMELLA, plain: 1, hall: 4, walls: ['#b39a68'], brick: 1, roof: 'gabled', pitch: 0.3, span: 22, eaves: 1.1, felt: SLATE, cap: '#5d5a55' },
   asplundWing: { style: LAMELLA, plain: 1, walls: ['#b39a68'], brick: 1, roof: 'gabled', sheet: '#9db0a6', cap: '#9db0a6' },
@@ -70,6 +73,7 @@ export const LOOKS = {
 const THREE = 103; // dm, landshövdingehus
 // Middle of each house on the map (x east, z south, metres), its look, its height where it is known better than by measure.
 const HOUSES = [
+  [-3233.4, 1876.4, 'kungsstenRoof'], [-3241, 1906.2, 'kungsstenCorner'],
   [-2217, 1381, 'asplund'], [-2201, 1337, 'asplundWing'], [-2165, 1346, 'school1875'],
   [-3151, 2477, 'sannaHall'], [-3154, 2504, 'sanna'], [-3163, 2466, 'sanna'], [-3094, 2442, 'sanna'], [-3131, 2446, 'sanna'],
   [-2391, 1133, 'kronan'], [-2426, 1136, 'kronanYard'], [-2373, 1111, 'kronanYard'], [-2493, 1172, 'hallGreen'], [-2476, 1164, 'hallMoss'], [-2435, 1158, 'hallPale'],
