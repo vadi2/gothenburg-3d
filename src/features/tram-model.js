@@ -481,7 +481,7 @@ export function tramModel(THREE, old = false) {
         ...fine(all.flatMap((i) => [sheet(hole(i, 0.012), [hole(i, -0.022)], 0.07, x + s * 0.003, RUBBER), box(0.035, 0.03, step - 0.14, x + s * 0.003, 2.13, a + (i + 0.5) * step, STEEL)])), // the upper part opens
       );
     };
-    side(1, -end, end, 7); side(-1, -end, -0.75, 3); side(-1, 0.75, end, 3);
+    side(1, -end, end, 9); side(-1, -end, -0.75, 4); side(-1, 0.75, end, 4);
     return out;
   };
   /** Its panes, as `panes` has them for the others. */
