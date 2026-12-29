@@ -13,7 +13,7 @@ import { edge } from './linne-row.js';
 import { corbels } from './masonry.js';
 
 const flat = (h) => paint(h, 0), plaster = (h) => paint(h, 'ochre'), stone = (h) => paint(h, 'step');
-const WALL = plaster('#b6ad9b'), BLOCK = plaster('#bdb4a2'), JOINT = plaster('#857d70'), LEDGE = stone('#d3cdbf'), FOOT = stone('#8f8a80'), PALE = stone('#cfc8b8'), MARBLE = flat('#cdc7b9'), NICHE = plaster('#968d7e'), SASH = flat('#5e3429'), COPPER = paint('#81b4a1', 'copper'), GLASS = paint('#36454c', 'pane'), GREY = flat('#8b8a80');
+const WALL = plaster('#b6ad9b'), BLOCK = plaster('#bdb4a2'), JOINT = plaster('#857d70'), LEDGE = stone('#d3cdbf'), FOOT = stone('#8f8a80'), PALE = stone('#cfc8b8'), MARBLE = flat('#cdc7b9'), NICHE = plaster('#968d7e'), SASH = flat('#5e3429'), COPPER = paint('#81b4a1', 'copper'), GLASS = paint('#36454f', 'pane'), GREY = flat('#8b8a80');
 // x along the west end from its north corner, z = 0 there and falling eastwards.
 const W = 20.35, D = 36.3, BAND = 4.6, CORNICE = 14, EAVE = 15.2, STRIP = 1.3;
 const PLAN = [[0, 0], [W, 0], [W, -D], [0, -D]], WALLS = PLAN.map((a, i) => edge(a, PLAN[(i + 1) % 4])), WEST = WALLS[0]; // west, south, east, north

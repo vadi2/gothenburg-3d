@@ -16,7 +16,7 @@ export const LOOKS = {
   // White level boards, dark red sashes, and the big one next to it with its eaves far out.
   slottRedFrames: home('#dcdfe0', sheet(BLACK, 0.45), { frame: RED, every: 2.9 }),
   slottWideEaves: home('#e3e1d8', sheet(PALE, 0.5), { every: 2.9 }, { eaves: 0.9 }),
-  slottGreyBoards: home('#c6cac9', sheet('#858f8c', 0.5), { frame: '#d8d5cc' }, { eaves: 0.7 }),
+  slottGreyBoards: home('#c6cac9', sheet('#858f91', 0.5), { frame: '#d8d5cc' }, { eaves: 0.7 }),
   slottGreyWhite: home('#d3d5d3', sheet(PALE, 0.4)),
   // Two greens: blue-green above, olive on what is built out towards the lane.
   slottGreen: home('#a9b9ae', tiles, { door: '#5d7a6b' }),
