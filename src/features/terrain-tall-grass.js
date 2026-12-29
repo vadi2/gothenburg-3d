@@ -15,6 +15,7 @@ const BANK = 5;            // m from the water
 const TRACK = 2.6;         // m from the middle of a railway or tram track
 const CLEAR = 1.1;         // m beside every street, path and track that stay free
 const BESIDE = 0.4;        // m beside a garden's stair, wall or fence
+const BEFORE_SHOP = 5;     // m out from a shop's front, and 1 m past its ends
 const WIDTHS = [[0, 4], [4, 7], [7, 11], [11, 24]].map(([a, b]) => [b, (s) => !s.bridge && (s.width || 3.4) > a && (s.width || 3.4) <= b]);
 const BLOCK = 12, STEP = 0.7, MOVE = 4, MAX_ABOVE = 25; // m
 /** The rough shore west of the art hall at Röda Sten: along this line, and as far inland. */
@@ -87,7 +88,16 @@ export default {
       }
       return false;
     };
-    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !ctx.bridges?.inWater(x, z) /* where a pier lies over it */ && !ctx.farPaved?.(x, z) && !ctx.terraceAt?.(x, z) && !parked(x, z) && !onSquare(x, z) && !onTrack(x, z) && !(ctx.trackBedAt?.(x, z) > 0) && !onEdge(x, z) && !ctx.nearestRoad(x, z, 12, high)
+    let fronts = null; // ctx.shops, which come late too
+    const listFronts = () => {
+      fronts = new Grid(16);
+      for (const s of ctx.shops) { const r = Math.hypot(s.w / 2 + 1, BEFORE_SHOP); fronts.insert(s, s.x - r, s.z - r, s.x + r, s.z + r); }
+    };
+    const beforeShop = (x, z) => fronts?.at(x, z).some((s) => {
+      const a = x - s.x, b = z - s.z, out = a * s.nx + b * s.nz;
+      return out > -0.5 && out < BEFORE_SHOP && Math.abs(a * s.nz - b * s.nx) < s.w / 2 + 1;
+    });
+    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !ctx.bridges?.inWater(x, z) /* where a pier lies over it */ && !ctx.farPaved?.(x, z) && !ctx.terraceAt?.(x, z) && !parked(x, z) && !onSquare(x, z) && !onTrack(x, z) && !(ctx.trackBedAt?.(x, z) > 0) && !onEdge(x, z) && !beforeShop(x, z) && !ctx.nearestRoad(x, z, 12, high)
       && !(ctx.nearestRoad(x, z, 13.1) && WIDTHS.some(([w, like]) => ctx.nearestRoad(x, z, w / 2 + CLEAR, like))) && !(ctx.streetDetails?.pavedAt?.(x, z) > 0);
     const tuftsIn = (bx, bz) => {
       const out = [], n = Math.round(BLOCK / STEP);
@@ -113,6 +123,7 @@ export default {
         bays = ctx.baysAt; beds = ctx.trackBedAt; pavements = ctx.streetDetails?.pavedAt;
         blocks.clear(); at.x = Infinity;
       }
+      if (!fronts && ctx.shops) { listFronts(); blocks.clear(); at.x = Infinity; }
       if (!edges && ctx.plotEdges) { listEdges(); blocks.clear(); at.x = Infinity; }
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { mesh.visible = false; at.x = Infinity; return; }
