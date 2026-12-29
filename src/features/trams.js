@@ -21,7 +21,7 @@ import { Grid } from '../core/spatial.js';
 import { TUBE } from '../core/trenches.js';
 import { nearestCourt } from '../core/tram-courts.js';
 import { tunnelIn } from '../core/tram-tunnels.js';
-import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, SIDE_SIGN, LOW_GLASS, OLD_LAMPS, OLD_TAILS, ADVERT, oldFace } from './tram-model.js';
+import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, SIDE_SIGN, LOW, OLD_LAMPS, OLD_TAILS, ADVERT, oldFace } from './tram-model.js';
 import { bodyGeometry, dress } from './people-body.js';
 import { createBoarding } from './trams/boarding.js';
 import { ADVERTS, advertTexture } from './trams/adverts.js';
@@ -865,7 +865,7 @@ vec4 streetMirror(vec3 P, vec3 along, float height, vec3 N, vec3 R, float blur, 
 
 /** What a lit pane shows from afar: the pale ceiling, the far side, and the heads and seats in front of it, which are lower in the older trams' low section. */
 const LIT_PANE = `vec3 litPane(vec3 at, float glow) {
-  float y = at.y + 0.36 * step(abs(glow - ${LOW_GLASS.toFixed(2)}), 0.01), w = max(fwidth(at.z), 1e-3), sharp = clamp(1.5 - w * 4.0, 0.0, 1.0);
+  float y = at.y + 0.36 * step(abs(glow - ${LOW.glass.toFixed(2)}), 0.01), w = max(fwidth(at.z), 1e-3), sharp = clamp(1.5 - w * 4.0, 0.0, 1.0);
   float cell = floor(at.z / 0.41), who = fract(sin(cell * 12.9898 + step(0.0, at.x) * 7.0) * 43758.5453);
   vec2 head = vec2((fract(at.z / 0.41) - 0.5) * 0.41, y - 1.98 - 0.06 * who) / vec2(0.1, 0.14);
   float seats = 1.0 - smoothstep(1.86, 1.86 + 0.03 + w, y), person = step(0.55, who) * (1.0 - smoothstep(0.8, 1.1 + w * 8.0, length(head)));
@@ -879,7 +879,7 @@ const LIT_PANE = `vec3 litPane(vec3 at, float glow) {
 const WOVEN = `#include <color_fragment>
   {
     vec2 at = vec2(vAt.x, vAt.y + vAt.z) / 0.03;
-    float blue = step(diffuseColor.r * 2.2, diffuseColor.b), floorAt = (vGlow > 0.005 ? step(vAt.y, abs(vAt.z) > 3.87 ? 0.775 : 0.415) : step(vAt.y, 0.775) * step(0.7, vAt.y)) * (1.0 - blue); // glow: the older trams' low section
+    float blue = step(diffuseColor.r * 2.2, diffuseColor.b), floorAt = (vGlow > 0.005 ? step(vAt.y, abs(vAt.z) > ${LOW.step} ? 0.775 : 0.415) : step(vAt.y, 0.775) * step(0.7, vAt.y)) * (1.0 - blue); // glow: the older trams' low section
     at = mix(at, vec2(vAt.x, vAt.z) / 0.012, floorAt);
     float w = max(max(fwidth(at.x), fwidth(at.y)), 1e-3), seen = 1.0 - smoothstep(0.35, 0.9, w);
     float r = fract(sin(dot(floor(at), vec2(12.9898, 78.233))) * 43758.5453);

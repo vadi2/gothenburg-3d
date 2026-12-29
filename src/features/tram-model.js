@@ -17,8 +17,7 @@ const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#2c4564', FABRIC2 = '#385
 const BAND = '#2b2623', PANE = '#1c252d'; // newer type: the strip of dark glass between the windows, and panes that never open the view
 const FLOOR_Y = 0.75, CEILING_Y = 2.72, SILL_Y = 1.5, HEAD_Y = 2.455;
 const PLUG = 0.05; // a door leaf that does not fold comes out this far before it slides along the side
-export const LOW_GLASS = 0.7; // `glow` of the panes of the older type's low section
-const LOW = { floor: 0.39, sill: 1.15, edge: 1, doors: [0], wall: 1.303, step: 3.87 }; // older type: the low section put in between the two halves: heights of its floor, the windows' lower edge and the blue; its door; x of the middle of its sides, whose outside at 1.333 lies just beyond the 1.33 up to which the shader draws joints, flaps and hatches
+export const LOW = { floor: 0.39, sill: 1.15, edge: 1, doors: [0], wall: 1.303, step: 3.87, glass: 0.7 }; // older type: the low section put in between the two halves: heights of its floor, the windows' lower edge and the blue; its door; where the steps up to the gangway begin; `glow` of its panes; x of the middle of its sides, whose outside at 1.333 lies just beyond the 1.33 up to which the shader draws joints, flaps and hatches
 const CAB_DOORS = [-2.6, 1.4], MID_DOORS = [-2.4, 2.4];
 const CAB_Z = 3.5; // the driver's cab begins here
 const NOSE_CURVE = 0.3, ROUND = 8; // how far the corners of the nose lie back (m), and the strips that make the curve
@@ -488,7 +487,7 @@ export function tramModel(THREE, old = false) {
   /** Its panes, as `panes` has them for the others. Their `glow` tells the shader that people sit lower behind them. */
   const lowPanes = () => [
     ...walls(-4.7, 4.7, LOW.sill - 0.03, HEAD_Y, LOW.doors, -1, GLASS, 1.29, 0.02), ...[-1, 1].map((o) => box(0.014, 1.46, 0.54, -1.337, 1.59, o * 0.365, GLASS, o * 0.66)),
-  ].map((g) => { g.attributes.glow.array.fill(LOW_GLASS); return g; });
+  ].map((g) => { g.attributes.glow.array.fill(LOW.glass); return g; });
   /** Its door: two leaves with one long pane each, that slide outside the walls. */
   const lowDoor = () => [
     box(0.05, CEILING_Y - LOW.floor, 1.5, -1.2, (CEILING_Y + LOW.floor) / 2, 0, INSIDE),
