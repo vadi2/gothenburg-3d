@@ -30,6 +30,8 @@ from measure_heights import CELL, M_LAT, M_LON, ORIGIN, Remote, SITE, TO_CITY, T
 # fences: of net, which the survey leaves out. laid: (width, line) of paths that it leaves out too, off the photo; between two backs lies one more, and what it has itself in that land does not count.
 # backs, single: only where low hedges stand between the graves that the survey leaves out: those hedges (with a row on each side), and rows without one. No other rows are looked for within 8 m of them.
 # rows: (from, to, how many graves of ten have a frame), where the photo has been read by eye and rows_of looks for none: it tells no rows apart on gravel. plots: gravel with graves on it. open: gravel without.
+# joins: (width, line) of paths where the survey's edges have a gap, off the photo, beside its own. hedges: lines that the survey leaves out. framed: a point in each field whose graves
+# have frames on the photo, though too few of them are pale.
 # beds: lawns with graves so narrow that paths_between takes them for paths.
 PLACES = [
     {"name": "Kvibergs kyrkogård", "gravel": 0, "land": [
@@ -58,7 +60,13 @@ PLACES = [
         [(2859, -3160), (2863, -3165), (2886, -3168), (2892, -3148), (2914, -3111), (2912, -3105), (2900, -3120), (2882, -3140), (2861, -3150)],
     ], "bare": [(3066, -3346), (3030, -3323), (2783, -3629), (3303, -3356), (3292, -3329), (3252, -3378), (3287, -3462), (3322, -3542), (3047, -3688), (2938, -3187)],
      "ways": [(2836, -3890, 3), (3107, -4162, 172), (3041, -3427, 148), (3069, -3398, 153), (2809, -3631, 100), (3143, -4060, 100), (3130, -4035, 163), (3354, -3795, 106), (3394, -3906, 107), (3330, -3442, 24), (3320, -3413, 22), (2896, -3136, 57), (3023, -3367, 150), (2935, -4240, 57), (3371, -3556, 23), (3361, -3525, 25), (3111, -3421, 150), (2979, -3637, 146), (2916, -3756, 42), (2816, -3582, 95)],
-     "walls": [([(3270, -3200), (3420, -3200), (3700, -4100), (3560, -4100), (3400, -3600)], "plinth", "railing"), ([(2945, -3310), (2945, -3215), (3040, -3215), (3040, -3265), (2990, -3265)], "concrete", None)]},
+     "walls": [([(3270, -3200), (3420, -3200), (3700, -4100), (3560, -4100), (3400, -3600)], "plinth", "railing"), ([(2945, -3310), (2945, -3215), (3040, -3215), (3040, -3265), (2990, -3265)], "concrete", None)],
+     "joins": [(7.5, [(3349, -3848), (3341, -3834), (3333, -3816)]), (4, [(3338, -3836), (3352, -3837)]), (4.5, [(3341, -3837), (3331, -3846), (3320, -3862)]),
+               (3, [(2893, -3120), (2896.5, -3113.5), (2902, -3108.4), (2908, -3104.6), (2914, -3103), (2921, -3102.8)]),
+               (3.5, [(3103.5, -3275), (3105.6, -3262.8), (3112, -3255), (3121, -3247.5), (3126.4, -3237.6), (3131, -3224.5), (3129.7, -3217), (3124, -3213)])],
+     "hedges": [[(3067.5, -3237.6), (3099, -3255)], [(3074, -3231.7), (3104.5, -3250)], [(3077.6, -3225.6), (3109.6, -3245.3)], [(3080.5, -3220), (3117.7, -3242)],
+                [(3436, -3840), (3426, -3811.5), (3399.6, -3711)], [(3332, -3785), (3369.4, -3775)], [(3379, -3773), (3410, -3763.4)], [(3416.4, -3762), (3448, -3752.5)]],
+     "framed": [(3135, -3635), (3165, -3595)]},
     {"name": "Nya Varvets kyrkogård", "gravel": 1, "land": [
         [(-4744, 2917), (-4716, 2861), (-4666, 2890), (-4666, 2946), (-4706, 2938)],
     ], "fields": [
@@ -178,7 +186,9 @@ def paths_between(edges, land):
     near = shapely.union_all(edges).buffer(WIDE / 2, quad_segs=4)
     paths = near.buffer(0.05 - WIDE / 2, quad_segs=4).buffer(-0.45).buffer(0.4, join_style="mitre")
     paths = shapely.union_all([p for p in shapely.get_parts(paths.intersection(land.buffer(1))) if p.area > 12])
-    return shapely.union_all([shapely.Polygon(p.exterior, [h for h in p.interiors if shapely.Polygon(h).area > 12]) for p in shapely.get_parts(paths)]).simplify(0.12)
+    lines = shapely.union_all(edges)
+    lawn = lambda h: shapely.Polygon(h).area > 12 and h.distance(lines) < 1  # the middle of a crossing is far from every edge too, but no edge runs round it
+    return shapely.union_all([shapely.Polygon(p.exterior, [h for h in p.interiors if lawn(h)]) for p in shapely.get_parts(paths)]).simplify(0.12)
 
 
 def packed_trees(found, land, paths, tall):
@@ -351,7 +361,8 @@ def main(raw="data-raw", out="public/data"):
                 found[t].append(g)
         edges = [g for t in LAYERS["kommunikation"] for g in found[t]]
         laid, there = laid_paths(place, land)
-        paths = shapely.union_all([paths_between(edges, land).difference(there), laid])
+        joins = [shapely.LineString(line).buffer(w / 2, cap_style="flat") for w, line in place.get("joins", ())]
+        paths = shapely.union_all([paths_between(edges, land).difference(there), laid, *joins])
         cuts = shapely.union_all([paths.buffer(0.7), *(g.buffer(0.1) for g in joined([g for g in edges + found["Mur"] if g.intersects(land)]))])
         rim = land.boundary.buffer(1)
         plots, open_gravel, beds = (shapely.union_all([shapely.Polygon(r).buffer(0) for r in place.get(k, ())]) for k in ("plots", "open", "beds"))
@@ -365,7 +376,7 @@ def main(raw="data-raw", out="public/data"):
             rest = g.difference(shapely.union_all([k for k in kept if k.dwithin(g, 1)]).buffer(1)) if kept else g
             kept += [p.simplify(0.2) for p in shapely.get_parts(rest) if p.geom_type == "LineString" and p.length > 1.5]
         backs, single = ([shapely.LineString([(a, b), (c, d)]) for a, b, c, d in place.get(k, ())] for k in ("backs", "single"))
-        kept += backs
+        kept += [*backs, *(p for line in place.get("hedges", ()) for p in shapely.get_parts(shapely.LineString(line).difference(paths.buffer(0.7))))]
         known = shapely.union_all([*backs, *single]).buffer(8)
         photo, rows, fields, squares = picture(raw, box), [], [], []
         thick = shapely.union_all(kept).buffer(0.8)
@@ -379,6 +390,7 @@ def main(raw="data-raw", out="public/data"):
                 continue
             fields.append(field)
             lines, turn, period, strength, frames = found_rows
+            frames = 7 if any(f.contains(shapely.Point(p)) for p in place.get("framed", ())) else frames
             lines = [r for p in lines for r in shapely.get_parts(p.difference(thick)) if r.length > 2]
             rows += [(p, frames) for p in lines]
             c = field.representative_point()
