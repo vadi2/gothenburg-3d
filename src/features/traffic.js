@@ -348,7 +348,7 @@ export default {
       const need = (v.type.width + o.type.width) / 2 + 0.1, tail = ahead - o.type.length / 2;
       for (let k = -1, l = v.lane, d = -v.s; l && !l.highway && d < MERGE; d += l.length, l = v.route[++k]) { // d: metres to the start of l
         if (l.wide) for (const [from, to, room] of (l.close ??= tightPlaces(l))) {
-          if ((v.side && o.side ? room : room / 2) < need && d + to > 0 && d + from < MERGE && tail <= d + to) return true;
+          if ((sideOn(v, l) && o.side ? room : room / 2) < need && d + to > 0 && d + from < MERGE && tail <= d + to) return true;
         }
         if (l === o.lane) return false;
       }
@@ -1593,7 +1593,7 @@ function roomFor(lane, s, right) {
   right = spread(lane, s, right);
   if (lane.apart) {
     const at = s / APART, j = Math.min(lane.apart.length - 2, Math.floor(at)), a = lane.apart[j];
-    const least = a + (lane.apart[j + 1] - a) * (at - j); // NaN beside a place where nothing is near
+    const least = a + (lane.apart[j + 1] - a) * (at - j);
     if (least > right) right = least;
   }
   const split = lane.splits && splitAt(lane, s);
