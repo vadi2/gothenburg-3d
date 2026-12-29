@@ -4,7 +4,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, lid, wall } from './facade.js';
 
-const WALL = paint('#8d8a82', 'step'), EDGE = paint('#a5a29a', 'step'), FLOOR = paint('#8a8780', 'step'), IRON = paint('#4a4d4e', 0), LAMP = paint('#8b9293', 0);
+const WALL = paint('#8d8a82', 'concrete'), EDGE = paint('#a5a29a', 'concrete'), FLOOR = paint('#8a8780', 'concrete'), IRON = paint('#4a4d4e', 0), LAMP = paint('#8b9293', 0);
 const AT = [1508.7, 2889.2], from = (list) => list.map(([x, z]) => [x - AT[0], z - AT[1]]);
 // The west side is cut at the way in, by the north-west corner.
 const RING = from([[1480.1, 2866.8], [1544.3, 2882.6], [1537.2, 2911.6], [1473, 2895.8], [1478.1, 2874.8]]), WAY_IN = 4, Y = 1.4, RAMP = 7; // Y: just clear of the game's hill, which is higher in the north than the real one; RAMP: as in deck-ramps.js, m
