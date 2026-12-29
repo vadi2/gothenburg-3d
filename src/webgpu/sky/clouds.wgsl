@@ -66,7 +66,11 @@ fn cumulus(dir: vec3f, dither: f32) -> vec4f {
   let sunE = sky_u.cloudSun;
   // Light from the sky above and from below (by day the lit town, at night its lamps).
   let above = skyAt(vec3f(0.0, 1.0, 0.0)) * 1.5 + skyAt(normalize(vec3f(-sky_u.sunDir.x, 0.25, -sky_u.sunDir.z))) * 0.5 + sky_u.nightZenith * 2.0;
-  let below = skyAt(normalize(vec3f(sky_u.sunDir.x, 0.03, sky_u.sunDir.z))) * 0.25 + skyAt(vec3f(0.0, 1.0, 0.0)) * 0.5
+  // Once the sun is down, the bright strip it leaves on the horizon is all that lights a cloud from the side: only the side that looks there, and little of it.
+  let strip = skyAt(normalize(vec3f(sky_u.sunDir.x, 0.03, sky_u.sunDir.z)));
+  let aside = normalize(vec3f(sky_u.sunDir.x, max(sky_u.sunDir.y, 0.02), sky_u.sunDir.z)); // to the sun, but never down: out through the flat foot of a cloud each step's height would show as grain
+  let gone = 1.0 - smoothstep(-0.05, 0.03, sky_u.sunDir.y);
+  let below = strip * mix(0.25, 0.03, gone) + skyAt(vec3f(0.0, 1.0, 0.0)) * 0.5
     + sunE * max(sky_u.sunDir.y, 0.0) * 0.03 + sky_u.nightGlow * 0.9;
   var L = vec3f(0.0); var T = 1.0; var first = -1.0;
   for (var i = 0; i < steps; i++) {
@@ -79,15 +83,15 @@ fn cumulus(dir: vec3f, dither: f32) -> vec4f {
     // How much cloud lies between here and the sun.
     var depth = 0.0; var reach_ = 0.0; var len = 45.0;
     for (var j = 0; j < 5; j++) {
-      let q = p + sky_u.sunDir * (reach_ + len * 0.5);
-      depth += density(q, height + sky_u.sunDir.y * (reach_ + len * 0.5), j < 2) * len;
+      let q = p + aside * (reach_ + len * 0.5);
+      depth += density(q, height + aside.y * (reach_ + len * 0.5), j < 2) * len;
       reach_ += len; len *= 1.9;
     }
     // Scattered more than once: ever weaker, deeper reaching and more even (Wrenninge's octaves).
     var sunIn = vec3f(0.0); var a = 1.0; var b = 1.0; var k = 1.0;
     for (var o = 0; o < 3; o++) { sunIn += sunE * a * exp(-depth * b) * phase(c, k); a *= 0.55; b *= 0.3; k *= 0.55; }
     let h = clamp((height - BASE) / (TOP - BASE), 0.0, 1.0);
-    let S = sunIn * 2.4 + mix(below, above, h) * (0.45 + 0.45 * h);
+    let S = sunIn * 2.4 + strip * gone * (0.13 * exp(-depth * 0.25) + 0.05 * exp(-depth * 0.06)) + mix(below, above, h) * (0.45 + 0.45 * h);
     let step = exp(-d * dt);
     L += T * S * (1.0 - step);
     T *= step;
