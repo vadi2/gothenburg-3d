@@ -167,7 +167,7 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | # | Place | Fixed by | Seen in the new build |
 |---|---|---|---|
 | 60-12 | The sixteen towers of Dragspelsgatan, "Kommandobryggorna", x -2920 to -2710, z 5747 to 6345 (T60) | T60, 29 December | Dark silver-grey corrugated sheet on a pale foot, level rows of windows, three stacks of balconies on each long wall, a bow of glass in the south, blank ends in the north. Left: the foot has a row of windows, in the photo it is nearly blind. |
-| 60-13 | The long house in the shape of a J, Pianogatan, "Käppen", x -3021 to -2831, z 5841 to 6349 (T60) | T60, 29 December | Red-brown brick; window doors with pale railings on the side of the entrances, pairs of white balconies on the other. Left: which side has the balconies west and south of the straight parts is a guess. |
+| 60-13 | The long house in the shape of a J, Pianogatan, "Käppen", x -3021 to -2831, z 5841 to 6349 (T60) | T60, 29 December | Red-brown brick; window doors with pale railings on the side to the park and the street, pairs of white balconies on the other. Left: which side has the balconies west and south of the straight parts is a guess. |
 | 52-37 | The large hall by the road to the car works, x -6240 to -5940, z -500 to -270 (T52) | #2352, #2368 | A hall over the whole outline, pale roof, dark in the south-east, doors along the south-western side. |
 | 52-38 | The tower house beside the main road in Tuve, -4002,-3396 (T52) | #2368 | A tall house with a grey roof in steps, at its place. |
 | 52-39 | The long house too many, -4606,-3181 (T52) | #2368 | It is gone: a yard with sand, a court and beds. |

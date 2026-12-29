@@ -1,12 +1,14 @@
 // The sheet fronts of Dragspelsgatan's towers and the brick ones of Pianogatan's long house, "Käppen", for the `art` of a look (wall-art.js). What the windows and balconies look like: two photos in the city museum's book Moderna Göteborg, volume 3,
 // part 5, p. 79. Where the balconies hang, and which walls have none: the city's aerial photos of 2017 to 2025, where the walls lean into the picture. Guesses: the windows on the garden side of "Käppen". docs/reference/jarnbrott.md
 import { INDUSTRY, MODERN, F_RAISED, DOOR_SHIFT, HOME } from '../styles.js';
+import { lowDoorTop } from './ground-doors.js';
 import { hash01 } from '../../core/geo.js';
 
 const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT);
 const STOREY = 2.75, PARAPET = 0.45; // m, of the towers: about a floor, and the sheet over the uppermost one
 /** On a tower's long walls, metres from the tip in the south to the middle of each window and each stack of balconies; on the one in the north, from its left-hand end. */
-const FLANK = [3.75, 6.45, 9.2, 11.8, 15.6, 17.7, 19.5, 23.3, 25.2], DECKS = [1.95, 13.7, 21.4], NORTH = [1.2, 3.3, 4.5, 7.8, 8.8, 10.9];
+const FLANK = [3.95, 6.45, 9.2, 11.72, 15.68, 17.7, 19.42, 23.38, 25.2], DECKS = [1.95, 13.7, 21.4], NORTH = [1.2, 3.3, 4.5, 7.8, 8.8, 10.9];
+const UNDER = 0.2; // m: so far below the eaves the sheet ends where the roof slopes down to the wall, or it would come up through it; the wall behind has its colour
 const BEND = 0.155; // half the angle between the two walls of the tip, which together are one bow
 /** One stairwell of "Käppen", two flats on each floor: metres from its left-hand end to the middle of its window doors, small windows and large ones. */
 const UNIT = 14.1, TALL = [1.4, 12.5], SMALL = [3.2, 10.6], LARGE = [5.5, 8.4];
@@ -22,17 +24,20 @@ const luck = (x, y, h) => Math.floor(hash01(x * 1.7 + y * 3.1 + h * 2.9) * 254);
 
 /** How high the floors of a tower lie, from the top of its foot to the eaves. */
 const storeys = (eaves, foot) => { const high = eaves - PARAPET - foot, n = Math.round(high / STOREY); return Array.from({ length: n }, (_, k) => foot + (k * high) / n); };
+/** The floor of a balcony from `a` to `b`, in the shade of its front. */
+const level = ({ t, at }, a, b, y, deep) => { t.setNormal(0, 1, 0); at(a, y, deep); at(b, y, deep); at(b, y, 0.04); at(a, y, 0.04); t.quad(); };
 const corrugated = (t, { cap, seed, floors }, hex) => { t.setColor(cap.set(hex)); t.setFac(INDUSTRY | (15 << 4), seed, floors, F_RAISED); };
 
 /** Three balconies on every floor of a long wall: a door and a window in the shade, before them a closed front in `rail`. */
-function decks({ t, at, paint, flat, box }, { L, ground }, window, rows, place, rail) {
+function decks(pen, { L, ground }, window, rows, place, rail) {
+  const { paint, flat, box } = pen;
   for (const y of rows) for (const u of DECKS) {
-    const m = place(u), a = m - 1.2, b = m + 1.2, top = y + 0.96;
+    const m = place(u), a = m - 1.2, b = m + 1.2;
     if (y - ground(m / L) < 2) continue; // uphill
     paint('#54585a'); flat(a, b, y, y + 2.45, 0.03);
     window(a + 0.15, a + 1, y + 0.1, y + 2.15, 0.04); window(a + 1.1, b - 0.15, y + 0.9, y + 2.15, 0.04);
     paint(rail); box(a, b, y - 0.14, y + 0.95, 1.05);
-    paint('#6d7070'); t.setNormal(0, 1, 0); at(a, top, 0.98); at(b, top, 0.98); at(b, top, 0.04); at(a, top, 0.04); t.quad(); // its floor, in the shade of the front
+    paint('#6d7070'); level(pen, a, b, y + 0.96, 0.98);
   }
 }
 
@@ -41,17 +46,16 @@ function bow({ t, at, ux, uy, nx, ny, paint }, w, { hex, from, rows, joint }) {
   const { L, eaves, cap, ax, ay } = w, N = Math.max(1, Math.round(L / 1.3)), OUT = (L / 2) * Math.tan(BEND / 2);
   const band = (y0, y1, out, how) => {
     for (let i = 0; i < N; i++) {
-      const ends = [i / N, (i + 1) / N], H = y1 - y0;
+      const gap = how === 'glass' ? 0.05 / L : 0, p = i / N + gap, q = (i + 1) / N - gap, H = y1 - y0;
       const spot = (s, y, v) => {
         const a = (2 * s - 1) * BEND, c = Math.cos(a), d = Math.sin(a), u = s * L, o = out + OUT * 4 * s * (1 - s);
         t.setNormal(nx * c + ux * d, 0, -(ny * c + uy * d));
         if (how === 'glass') at(u, y, o, (s === p ? i : i + 1) * 1.35, H * (1 + v), Math.max(2.7, N * 1.35), 2 * H); else if (how) at(u, y, o, u, y, L, eaves + 9); else at(u, y, o);
       };
-      const gap = how === 'glass' ? 0.05 / L : 0, [p, q] = [ends[0] + gap, ends[1] - gap];
       spot(p, y0, 0); spot(q, y0, 0); spot(q, y1, 1); spot(p, y1, 1); t.quad();
     }
   };
-  corrugated(t, w, hex); band(from, eaves, 0.02, 'sheet');
+  corrugated(t, w, hex); band(from, eaves - UNDER, 0.02, 'sheet');
   for (const y of rows) {
     paint(joint); band(y - 0.02, y + 0.02, 0.025);
     paint('#d9dcda'); band(y + 0.85, y + 2.2, 0.03);
@@ -65,11 +69,11 @@ export const DRAGSPEL = {
    * in the south; without it the wall is blind. `rise`: how far the sheet goes on above the eaves, in metres at the left, in the middle and at the right.
    */
   towerSheet(pen, { hex, rail, from, side, rise }, w) {
-    const { t, at, nx, ny, uy, paint, flat } = pen, { L, eaves } = w, rows = storeys(eaves, from), joint = '#5b5e5e';
+    const { t, at, nx, ny, uy, paint, flat } = pen, { L, eaves } = w, top = side === 'long' ? eaves - UNDER : eaves, rows = storeys(eaves, from), joint = '#5b5e5e';
     if (side === 'tip') { bow(pen, w, { hex, from, rows, joint }); return; }
     const window = windows(pen, w, '#d9dcda'), quad = (p) => { for (const [u, y] of p) at(u, y, 0.02, u, y, L, eaves + 9); t.quad(); };
     corrugated(t, w, hex); t.setNormal(nx, 0, -ny);
-    quad([[0, from], [L, from], [L, eaves], [0, eaves]]);
+    quad([[0, from], [L, from], [L, top], [0, top]]);
     if (rise) for (const k of [0, 1]) quad([[(k * L) / 2, eaves], [((k + 1) * L) / 2, eaves], [((k + 1) * L) / 2, eaves + rise[k + 1]], [(k * L) / 2, eaves + rise[k]]]);
     paint(joint); for (const y of rows) flat(0, L, y - 0.02, y + 0.02, 0.025);
     if (side === 'north') for (const y of rows) for (const u of NORTH) window(u - 0.4, u + 0.4, y + 1, y + 2.05, 0.03, 0.05);
@@ -84,15 +88,15 @@ export const DRAGSPEL = {
    * The bays with an entrance stay as they are on the ground floor.
    */
   caneBrick(pen, { hex, rail, garden }, w) {
-    const { t, at: spot, paint, brick, flat, box } = pen, { L, eaves, floors, bays, doors, ground } = w, fh = eaves / floors, half = L / bays / 2, FOOT = 0.42, window = windows(pen, w, '#e3e3dd');
+    const { paint, brick, flat, box } = pen, { L, eaves, floors, bays, doors, lowDoors, ground } = w, fh = eaves / floors, half = L / bays / 2, FOOT = 0.42, window = windows(pen, w, '#e3e3dd');
     const holes = doors.map((s) => [Math.max(0, s * L - half), Math.min(L, s * L + half)]).sort((p, q) => p[0] - q[0]);
     brick(hex); flat(0, L, fh - 0.2, eaves, 0.02);
     let from = 0; for (const [a, b] of [...holes, [L, L]]) { if (a > from) flat(from, a, FOOT, fh - 0.2, 0.02); from = b; }
     const n = Math.max(1, Math.round(L / UNIT)), step = L / n, k = step / UNIT;
+    const low = lowDoors.map((s) => [s * L - 0.95, s * L + 0.95, lowDoorTop(Math.max(...[-0.8, 0, 0.8].map((d) => ground(s + d / L))) + 0.1, fh)]); // the doors down at the ground, with their frames
     /** Is the wall there above the ground, and no entrance? */
-    const free = (a, b, y) => y > Math.max(ground(a / L), ground(b / L)) + 0.05 && (y > fh || !holes.some(([p, q]) => b > p && a < q));
-    const put = (m, wide, y0, y1) => { const a = m - wide / 2, b = m + wide / 2; if (free(a, b, y0)) window(a, b, y0, y1); return free(a, b, y0); };
-    const level = (a, b, y) => { t.setNormal(0, 1, 0); spot(a, y, 1.22); spot(b, y, 1.22); spot(b, y, 0.04); spot(a, y, 0.04); t.quad(); }; // the floor of a balcony, in the shade of its front
+    const free = (a, b, y) => y > Math.max(ground(a / L), ground(b / L)) + 0.05 && (y > fh || !holes.some(([p, q]) => b > p && a < q)) && !low.some(([p, q, head]) => b > p && a < q && y < head);
+    const put = (m, wide, y0, y1) => { const a = m - wide / 2, b = m + wide / 2; if (!free(a, b, y0)) return false; window(a, b, y0, y1); return true; };
     for (let i = 0; i < n; i++) {
       const at = (u) => i * step + u * k;
       for (let f = 0; f < floors; f++) {
@@ -107,10 +111,10 @@ export const DRAGSPEL = {
           }
         } else for (const [s, m] of [[-1, at(UNIT / 2) - 1.62], [1, at(UNIT / 2) + 1.62]]) {
           const a = m - 1.5, b = m + 1.5, up = y - 0.14;
-          const door = f || ground(m / L) > -0.6; // no way out into the air
+          const door = f || ground(m / L) > -0.25; // no way out into the air
           put(m - s * 0.85, 0.85, y + (door ? 0.1 : 0.85), y + 2.2); put(m + s * 0.5, 1.5, y + 0.85, y + 2.2);
           if (!f || !free(a, b, y - 1.5)) continue;
-          paint(garden); box(a, b, up, y + 0.95, 1.3); paint('#8d8b86'); level(a, b, y + 0.96);
+          paint(garden); box(a, b, up, y + 0.95, 1.3); paint('#8d8b86'); level(pen, a, b, y + 0.96, 1.22);
         }
       }
       if (i) { paint('#3f4140'); box(i * step - 0.05, i * step + 0.05, FOOT, eaves, 0.12, 0.02); }

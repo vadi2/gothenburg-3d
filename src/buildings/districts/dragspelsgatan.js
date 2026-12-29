@@ -19,7 +19,7 @@ export const bridge = {
 };
 const BRICK = '#7d5142', CURVE = [-2925, -5930], front = { kind: 'caneBrick', hex: BRICK, rail: '#dcdcd4' }, garden = { ...front, garden: '#dcdbd3' };
 /**
- * "Käppen", four floors of red-brown brick. Entrances and window doors look into the park from the straight part and to the street from the curve; the balconies, in pairs, look to the middle of the curve and, a guess, west and south from the straight parts.
+ * "Käppen", four floors of red-brown brick. Window doors look into the park from the straight part and to the street from the curve; the balconies, in pairs, look to the middle of the curve and, a guess, west and south from the straight parts.
  */
 const cane = flat(BRICK, '#5d686c', {
   brick: 1, plain: 1, cap: '#d5d6d0', noPlant: 1,
