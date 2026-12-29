@@ -90,6 +90,22 @@ try {
   await pad({ 7: 1 }, undefined, 2);
   await dialog(true); await pad({ 7: 1 }, [-1, 0, 0, 0]); a = await state(); await pad({ 3: 1, 7: 1 }, [-1, 0, 0, 0], 1); b = await state();
   check('behind a dialog it neither rides, turns nor takes off', !b.auto && b.speed < a.speed && b.heading === a.heading && b.mode === 'ride', JSON.stringify([a, b]));
+  // The controller's way through a dialog: past a disabled button, press with A, close with B.
+  await page.evaluate(() => {
+    const d = document.getElementById('over');
+    d.innerHTML = '<button id="b1">1</button><button id="b2" disabled>2</button><button id="b3">3</button>';
+    d.querySelector('#b3').onclick = () => { d.dataset.pressed = '3'; };
+    d.querySelector('#b1').focus();
+  });
+  const over = () => page.evaluate(() => { const d = document.getElementById('over'); return [document.activeElement?.id, d.dataset.pressed ?? '', d.open]; });
+  await pad({}); await pad({ 15: 1 }, undefined, 0.1); let at = await over();
+  check('d-pad right goes past a disabled button', at[0] === 'b3', at.join());
+  await pad({}, undefined, 0.1); await pad({ 0: 1 }, undefined, 0.1); at = await over();
+  check('A presses the button', at[1] === '3', at.join());
+  await pad({}, undefined, 0.1); await pad({ 1: 1 }, undefined, 0.1); at = await over();
+  check('B closes the dialog, and still rides', !at[2] && (await state()).mode === 'ride', at.join());
+  await page.evaluate(() => document.getElementById('over').showModal());
+  await pad({ 3: 1, 7: 1 });
   await dialog(false); await pad({ 3: 1, 7: 1 }); b = await state();
   check('then it rides on, and a button held since then does nothing', b.auto && b.mode === 'ride', b.mode);
 

@@ -7,6 +7,7 @@
 //            'along' a copy shifted sideways (courses stay in line: bricks, boards)
 //   shift    how far 'along', in widths of the picture: a whole number of slabs or boards, so that joints meet
 //   flat     0..1: how much of the slow change of colour over the whole picture is taken out, or it shows as a grid
+//   grain    for a photo of nothing but fine grain, 0..1: how much of its contrast and relief is laid. Standard then takes away more at a low angle
 //   near     true: only fetched once the camera comes near a place that has it. The feature that lays it says where:
 //            see materials.js
 //   standard false: too special for the small download of the Standard level
@@ -23,7 +24,7 @@ export const MATERIALS = {
   cobbles: { source: 'cobblestone_02', size: [4, 4], break: 'turn', flat: 0.8, near: true }, // laid twice as large as it was taken: field stones of 10 to 20 cm
   rubble: { source: 'stone_wall', size: [2.4, 2.4], break: 'along', flat: 0.8, near: true }, // fitted boulders of 25 to 50 cm, dry laid
   'concrete-slabs': { source: 'concrete_pavement_02', size: [2.1, 2.1], break: 'along', shift: 1 / 2, flat: 0.8 },
-  'asphalt-new': { own: 'Gothenburg', size: [1.6, 1.6], break: 'turn', flat: 0.9 },
+  'asphalt-new': { own: 'Gothenburg', size: [1.6, 1.6], break: 'turn', flat: 0.9, grain: 0.65 }, // every stone in it has a dark and a bright rim, as sharpened pictures have: laid in full, it looks like felt from the saddle
   'asphalt-worn': { source: 'asphalt_04', size: [4, 4], break: 'turn', flat: 0.6 },
   'wood-panel': { source: 'white_planks_clean', size: [2.4, 2.4], break: 'along', shift: 9 / 21, flat: 0.8 },
   timber: { source: 'wood_planks_grey', size: [1.5, 1.5], break: 'along', flat: 0.7 }, // weathered boards, upright. For single boards: cut from inside one

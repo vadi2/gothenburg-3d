@@ -2,7 +2,7 @@
 // A part is { tag, keep(a, b, c, up), lift(v), glow(env, sum), when (the instances' variant), roof }.
 import { nameOf } from '../roles.js';
 
-const SKIP = /^(trees-|prams|suitcases)/; // trees: casters/trees.js; the others too small
+const SKIP = /^(trees-|prams|suitcases|outskirts-near-hedges)/; // trees: casters/trees.js; prams, suitcases: too small; those hedges fade near the eye, where yards.js has plants instead
 const night = (r, g, b) => (env) => [r * env.night, g * env.night, b * env.night];
 const HOUSE_WINDOWS = night(0.045, 0.03, 0.016); // lit windows spread over the wall: about a fifth of it glass, a third of that lit
 const glares = (m) => m.customProgramCacheKey?.().includes('|shining'); // furniture-fine.js: lamps, by a colour above 1
