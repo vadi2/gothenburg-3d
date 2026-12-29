@@ -70,7 +70,7 @@ export default {
       }
       if (b.pits) (ctx.groundHoles ??= []).push(...b.pits.map((q) => q.flatMap((v) => world(...v)))); // terrain-trenches.js opens the ground
       for (const r of b.fences ?? []) ctx.addCollider(Float64Array.from(r.flatMap((v) => world(...v))), 'landmark');
-      for (const r of b.roofs ?? []) { const over = Float64Array.from(r.ring.flatMap((v) => world(...v))), roof = { under: level + r.under, top: level + r.top, bays: r.bays }; ctx.addRoof((x, z) => (pointInRing(x, z, over) ? roof : null)); }
+      for (const r of b.roofs ?? []) { const over = Float64Array.from(r.ring.flatMap((v) => world(...v))), roof = { under: level + r.under, top: level + r.top, bays: r.bays }; ctx.addRoof((x, z) => (pointInRing(x, z, over) ? roof : null), ringBounds(over)); }
       for (const [a, c, s] of b.trees ?? []) (ctx.gardenTrees ??= []).push([...world(a, c), s]); // trees.js plants them
       for (const h of b.hedges ?? []) { const [hx, hz] = world(h.x, h.z); (ctx.gardenHedges ??= []).push({ ...h, x: hx, z: hz, rot: h.rot + rot, ...(h.top === undefined ? {} : { top: level + h.top }) }); } // yards.js does
       for (const { at, out, eave, head, ...s } of b.shops ?? []) { // shops.js opens them
