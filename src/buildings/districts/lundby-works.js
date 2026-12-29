@@ -48,6 +48,11 @@ const frame = on([-2688.3, -556.3], [0.965, 0.261]);
 const across = (u0, u1, v0, v1, rows) => [frame('landalaBrown', u0, u1, v0, v1, 1.6), { ...frame('soot', u0 + 0.4, u1 - 0.4, v0, v1, 1.66), rows, fill: 0.12 }];
 const FRAME_ROOF = [...across(-0.8, 7.8, -6.8, 35.2, 16), ...across(35.8, 41.6, -6.8, 35.2, 16), frame('landalaBrown', 7.8, 35.8, -6.8, 1, 1.6), frame('landalaBrown', 7.8, 35.8, 31, 35.2, 1.6)];
 
+// The white hall by the car park and what stands against it: a duct on the hall, a pyramid of pale green sheet, two fans on the box for plant, and the planted roof of the low house.
+const duct = on([-2594.2, -613.9], [0.965, 0.261]);
+const PYRAMID = [{ at: [-2590.9, -606.1, -2594.7, -621.2, -2607.1, -618.1, -2603.3, -603.2], skin: 'verdigris', walls: 0.8, rise: 3, hip: 0.5 }];
+const BEDDED = [{ at: [-2609.2, -584.5, -2601, -586.6, -2610.3, -623.9, -2618.6, -621.7], skin: 'moss', walls: 0.9 }];
+
 export const LOOKS = {
   lundbyHall: works(FELT, BRICK, { works: HALL_ROOF }),
   lundbyOffice: works('#5f7078', BRICK, { style: MODERN, brick: 1, works: OFFICE_ROOF }), lundbyBetween: works('#5f7078', SHEET, { works: BETWEEN_ROOF }),
@@ -61,6 +66,9 @@ export const LOOKS = {
   ] },
   lundbyPlant: works(FELT, SHEET, { works: PLANT_ROOF }), lundbyPlantNorth: works(FELT, SHEET, { works: PLANT_NORTH }),
   lundbyFrame: works('#6a5c50', '#6b5a50', { works: FRAME_ROOF }),
+  lundbyWhite: works('#d9dbd8', '#c9cdcc', { cap: '#e4e5e2', works: [duct('white', 0, 12, -1.2, 1.2, 2.4)] }), lundbyPyramid: works('#86aa9b', '#a3b1b0', { style: MODERN, works: PYRAMID }),
+  lundbyBox: works('#596066', '#a3b1b0'), lundbyBedded: works('#a9a48f', '#b9bab2', { style: MODERN, cap: '#dcdcd4', works: BEDDED }), lundbyLink: works('#dfe0dc', '#c9cdcc'),
+  lundbyClay: { style: INDUSTRY, walls: [BRICK], brick: 1, roof: 'gabled', pitch: 0.2, sheet: '#c9773f', noPlant: 1 },
   lundbyGate: works('#c3c4c0', '#d8d9d5', { style: MODERN, cap: '#dfe0dc' }), lundbyStreet: works('#8f9693', '#9aa3a8', { style: MODERN, cap: '#aab1b1' }),
 };
 
@@ -69,6 +77,8 @@ const HOUSES = [
   [-3192.3, -912.2, 'lundbyHall'], [-3042.2, -912.1, 'lundbyOffice'], [-3058, -921.4, 'lundbyBetween'], [-3080.8, -926.2, 'lundbyRepairs'], [-3067, -950.7, 'lundbyRepairsHigh'],
   [-2639.2, -811.7, 'lundbyLong'], [-2645.1, -895.3, 'lundbyRock'], [-2663.6, -908.9, 'lundbyRockWing'], [-2616.7, -874.4, 'lundbyShed'],
   [-2753.6, -759, 'lundbyOrange'], [-2801.8, -751.2, 'lundbyPlant'], [-2810.4, -788.4, 'lundbyPlantNorth'], [-2672.3, -575.6, 'lundbyFrame'],
+  [-2583, -612.6, 'lundbyWhite'], [-2599.1, -655.4, 'lundbyClay'], [-2599, -612.2, 'lundbyPyramid'], [-2597.7, -622.8, 'lundbyBox'], [-2598.7, -631.6, 'lundbyBox'], [-2609.8, -604.2, 'lundbyBedded'],
+  [-2599, -601.8, 'lundbyLink'], [-2604.5, -621.3, 'lundbyLink'],
   [-2719.3, -1072.8, 'lundbyGate'], [-2686, -1044, 'lundbyStreet'],
 ];
 
