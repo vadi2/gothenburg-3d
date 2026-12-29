@@ -51,6 +51,12 @@ await page.addInitScript(() => {
     window.__walls = [wall(ctx.materials.cover(new THREE.MeshLambertMaterial({ color: '#808080' }), 'brick-red', { loose: false })), wall(new THREE.MeshLambertMaterial({ color: '#808080' })),
       wall(ctx.materials.cover(new THREE.MeshLambertMaterial({ color: '#808080' }), 'paint-peeling')),
       wall(ctx.materials.cover(new THREE.MeshLambertMaterial({ color: '#808080' }), 'brick-bare', { loose: false }))];
+    // Asphalt, as much of its grain as the table says and all of it, seen from above and at a low angle: 3 mm in a pixel, and 3 by 47 mm.
+    window.__asphalt = [0.2, 3].map((high) => [true, false].map((grain) => {
+      const photo = ctx.materials.use(['asphalt-new'], { grain });
+      return wall(new THREE.ShaderMaterial({ uniforms: photo.uniforms, vertexShader: `varying vec2 at; void main() { at = position.xy * vec2(0.2, ${high.toFixed(1)}); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `varying vec2 at; ${photo.glsl} void main() { gl_FragColor = vec4(0.4 * asphaltNew(at, dFdx(at), dFdy(at)).tint, 1.0); }` }));
+    }));
   } });
 });
 await page.goto(`${page.base}/?ride&x=0&z=0&t=13&quality=standard&only=environment,terrain,buildings,landmarks-buildings,landmarks-city,landmarks-river,sky-ridges`, { waitUntil: 'commit' });
@@ -72,7 +78,7 @@ if (part !== 2) {
       const mean = sum / N / N;
       return { mean, spread: Math.sqrt(sq / N / N - mean * mean) };
     };
-    return { photo: look(window.__walls[0]), plain: look(window.__walls[1]), never: look(window.__walls[2]), flat: look(window.__walls[3]), brought: window.__brought, ready: timings.ready, materials: timings.materials, stats: ctx.stats.later };
+    return { photo: look(window.__walls[0]), plain: look(window.__walls[1]), never: look(window.__walls[2]), flat: look(window.__walls[3]), asphalt: window.__asphalt.map((pair) => pair.map(look)), brought: window.__brought, ready: timings.ready, materials: timings.materials, stats: ctx.stats.later };
   });
   check('the photos are there when the game is ready', r.materials < r.ready && r.stats.failed === 0, JSON.stringify([r.ready, r.materials, r.stats]));
   check('Standard fetches the small pictures only', requests.length > 2 && requests.every((p) => p.includes(`/${LEVELS.standard.dir}/`) && !p.includes('cinematic')), `${requests.length} files`);
@@ -81,6 +87,9 @@ if (part !== 2) {
   check('a photo that got lost on its way to the graphics card is brought again', r.brought[0] === 4, `${r.brought[0] / 2} times`);
   check('and where none arrives the wall keeps its own colour', r.brought[1] === 6 && r.never.spread < 1 && Math.abs(r.never.mean / r.plain.mean - 1) < 0.02, JSON.stringify([r.brought[1] / 2, r.never]));
   check('a photo without its relief is flat, not dark', r.brought[2] === 6 && r.flat.spread > 8 && Math.abs(r.flat.mean / r.plain.mean - 1) < 0.15, JSON.stringify([r.brought[2] / 2, r.flat]));
+  const [above, low] = r.asphalt.map(([some, all]) => some.spread / all.spread);
+  check('asphalt has less grain than its photo, and less still at a low angle', above > 0.5 && above < 0.8 && low > 0.2 && low < 0.45, `${above.toFixed(2)} and ${low.toFixed(2)} of it`);
+  check('and is as bright', r.asphalt.every(([some, all]) => Math.abs(some.mean / all.mean - 1) < 0.03), JSON.stringify(r.asphalt));
   // The forest floor is only fetched near a wood.
   const fetched = () => requests.filter((p) => p.includes('forest-floor')).length, before = fetched();
   await page.evaluate(() => window.__game.land(-1500, 2300)); // Slottsskogen

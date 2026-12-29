@@ -251,7 +251,7 @@ const COMMON = (deep) => /* glsl */`
     float on = photoOn * photoReady(1);
     if (on > 0.0) { // the grain of fine asphalt, for that of concrete
       vec3 grain = ASPHALT * lay(1, at, dir);
-      tone = mix(tone, mix(vec3(1.0), grain, 0.45), on); slope *= 0.5; rough = mix(rough, 0.85, 0.5);
+      tone = mix(tone, mix(vec3(1.0), grain, 0.7), on); slope *= 0.77; rough = mix(rough, 0.85, 0.5);
     }
     return tone * joint * mix(1.0, 0.84 + 0.32 * pick, near) * (0.76 + 0.3 * dirt.x + 0.18 * lots.y) * (0.6 + 0.4 * trodden);
   }
