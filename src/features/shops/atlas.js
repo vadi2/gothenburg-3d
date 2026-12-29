@@ -7,9 +7,9 @@ import { drawName, ICONS, nameWidth } from './signs.js';
 import { shaded } from './shade.js';
 
 const W = 2048; // of the rooms
-const SHEET = 2560; // px across the signs, so that they end below 4096 px (8192 in Cinematic): some phones take no more
 const FRONT_W = 512, FRONT_H = 256, SIGN_W = 512, SIGN_H = 57, SQ = 128;
-const ACROSS = SHEET / SQ, SQUARES = ACROSS * 8;
+const ACROSS = 20, SQUARES = ACROSS * 8;
+const MOST_ROWS = Math.floor((4096 - SQUARES / ACROSS * SQ) / SIGN_H); // of names: some phones take no sheet higher than 4096 px (Cinematic: 8192)
 export const STRIPES = ['#8a3a34', '#3b5a49', '#3a4c66', '#a98340', '#3b3c40'];
 export const FRONTS = ['bread', 'cafe', 'dining', 'bottles', 'clothes', 'salon', 'grocery', 'flowers', 'books', 'bikes', 'home', 'screens', 'pharmacy', 'gallery', 'office', 'lobby',
   'booths', 'kitchen', 'counter', 'shoes', 'taps', 'barber', 'gym', 'waiting', 'toys', 'pets', 'glasses', 'music'];
@@ -25,23 +25,23 @@ export const COOL = ['screens', 'pharmacy', 'office', 'gallery', 'gym', 'waiting
 export const SMOOTH = bits(['screens', 'pharmacy', 'gallery', 'office', 'gym', 'waiting', 'bikes', 'glasses']);
 export const looksOf = (front) => LOOKS[front] || [front];
 
-/** Where each name goes on the sheet, one beside the other in rows, the widest first: { rows, at: { type: [{ x, row, w }] } }. */
-function placeNames(c) {
+/** Where each name goes on the sheet, one beside the other in rows, the widest first: { width, rows, at: { type: [{ x, row, w }] } }. A broader typeface makes the sheet wider, not higher. */
+function placeNames(c, width = ACROSS * SQ) {
   const at = {}, all = [], ends = [];
   for (const [key, t] of Object.entries(TYPES)) at[key] = t.names.map((name, i) => { const place = { x: 0, row: 0, w: nameWidth(c, SIGN_W, name, t.signs[i]) }; all.push(place); return place; });
   for (const p of all.sort((a, b) => b.w - a.w)) {
-    p.row = ends.findIndex((x) => x + p.w <= SHEET);
+    p.row = ends.findIndex((x) => x + p.w <= width);
     if (p.row < 0) p.row = ends.push(0) - 1;
     p.x = ends[p.row]; ends[p.row] += p.w;
   }
-  return { rows: ends.length, at };
+  return ends.length > MOST_ROWS ? placeNames(c, width + SQ) : { width, rows: ends.length, at };
 }
 
 /** Yields after each piece of a few milliseconds. `sharp`: everything twice as fine. */
 export function* buildAtlas(THREE, renderer, sharp = false) {
   const canvas = document.createElement('canvas');
   const K = sharp ? 2 : 1;
-  const names = placeNames(canvas.getContext('2d')), SQ_Y = names.rows * SIGN_H, H = SQ_Y + SQUARES / ACROSS * SQ;
+  const names = placeNames(canvas.getContext('2d')), SHEET = names.width, SQ_Y = names.rows * SIGN_H, H = SQ_Y + SQUARES / ACROSS * SQ;
   canvas.width = SHEET * K; canvas.height = H * K;
   const g = canvas.getContext('2d'); g.scale(K, K);
   g.fillStyle = '#fff'; g.fillRect(0, 0, SHEET, H);

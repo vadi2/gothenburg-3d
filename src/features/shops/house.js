@@ -187,14 +187,23 @@ export function modelFront(t, s, { atlas, T, late, night, shuts, h }) {
   return top + (axes.length ? 0.3 : 0.45); // over the awnings of a model that has its own
 }
 
+/** What is left of a sign from afar, `sw` and `sh` to each side of (`c`, `y`), `out` from the wall: the name from the sheet, and its colour from there to both ends. */
+export function signFace(t, s, atlas, T, c, y, sw, sh, out, glow) {
+  const { uv, part } = atlas.signs[s.type][s.nameIdx], half = sw * part;
+  const piece = (a, b, ...look) => t.quad([[c + a, y - sh, out], [c + b, y - sh, out], [c + b, y + sh, out], [c + a, y + sh, out]], ...look);
+  t.coarse = true;
+  piece(-half, half, '#ffffff', uv, glow);
+  if (part < 1) { piece(-sw, -half, T.bg, atlas.white, glow); piece(half, sw, T.bg, atlas.white, glow); }
+  t.coarse = false;
+}
+
 /** The name on a board as wide as `wide` to each side of `c`, at the height `y`, `out` from the wall; the lettering is `sw` wide to each side. */
 function nameBoard(t, s, atlas, T, c, y, sw, wide, out, late, night) {
-  const sh = sw / SIGN_ASPECT, { uv, part } = atlas.signs[s.type][s.nameIdx], half = sw * part;
+  const sh = sw / SIGN_ASPECT;
   t.k = BOARD;
   t.box(c - wide, c + wide, y - sh - 0.02, y + sh + 0.02, 0, out, T.bg, false, late);
-  t.coarse = true;
-  t.quad([[c - half, y - sh, out + 0.005], [c + half, y - sh, out + 0.005], [c + half, y + sh, out + 0.005], [c - half, y + sh, out + 0.005]], '#ffffff', uv, night || late);
-  t.coarse = false; t.k = 0;
+  signFace(t, s, atlas, T, c, y, sw, sh, out + 0.005, night || late);
+  t.k = 0;
 }
 
 /** Everything on the wall. `o`: { atlas, T, light, late, night, group, shuts, h, letters }. */
