@@ -80,7 +80,7 @@ export const LOOKS = {
   slopeDormersRedCorner: { ...KLAREBORG, felt: '#b47e60', dormers: 1, cheeks: '#a35345' },
   slopeDormersCorner: { ...KLAREBORG, felt: '#b47e60', dormers: 1, cheeks: '#9c8f84' }, // grey-beige on the photo
   // The steam bakery in the corner of Eskulapius, stone houses of 1909 to 1936: pale sheet and white walls to the yard on the aerial photo, the street side a guess.
-  bakery: { style: LAMELLA, walls: ['#dedace'], roof: 'gabled', sheet: '#9aa6a5', balcony: { cols: ['#e4e4de'], court: 1, every: 3, min: 12 } },
+  bakery: { style: LAMELLA, walls: ['#dedace'], roof: 'gabled', sheet: '#9ea6a7', balcony: { cols: ['#e4e4de'], court: 1, every: 3, min: 12 } },
 };
 
 // The last house of a row that ends in a gable on the aerial photo; the others have a hip there.

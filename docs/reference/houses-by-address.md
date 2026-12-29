@@ -60,7 +60,7 @@ Seen [vastlanken], early spring. All face the park; the footway in front is line
 | No. 10, corner of Vasagatan, 1877 | -216,1033 | **Red brick with white plaster bands and corners**, white ground floor | Round corner tower with a silver-grey dome |
 | Vasagatan's south corner, 1890s | -218,1101 | Grey plaster, five floors, corner cut off | Iron balconies in a column at the corner, deep dark eaves |
 
-Hagakyrkan (-275,911): **yellow brick** `#b7a796`, sandstone around the pointed windows, roof and spire in pale copper green. The old library
+Hagakyrkan (-275,911; more in [hagakyrkan-st-johannes.md](hagakyrkan-st-johannes.md)): **yellow brick** `#b7a796`, sandstone around the pointed windows, aisles and spire in pale copper green (nave and choir grey-brown since 2021 at the latest). The old library
 (-293,1031): ground floor and arches in pale limestone `#beafa7`, two upper floors in pink-brown brick `#ac9388` with closely set small
 windows, stone railing along the roof edge.
 
