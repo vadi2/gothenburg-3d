@@ -113,9 +113,10 @@ export default {
     ctx.landmarksReady = modeller.model({ jobs, grid, quality: ctx.quality }, (one) => made.set(one.i, one)).then(() => {
       const broken = [];
       for (const { i, x, z, rot } of jobs) { // in the order of the list, whichever way they came
-        const { name } = houses[i], { house, details, bays, error } = made.get(i);
+        const { name } = houses[i], { house, details, bays, panes, error } = made.get(i);
         if (error) { broken.push(name); console.error(`[landmarks-buildings] ${name}: ${error}`); continue; }
         if (bays.length) (ctx.modelBays ??= []).push(...bays); // shops.js opens shops in them
+        if (panes.length) (ctx.modelPanes ??= []).push(...panes.map((q) => ({ ...q, of: name }))); // and puts rooms behind these
         const m = place(name, x, z, rot, mesh(house));
         if (houses[i].deck) m.userData.terrace = true; // people and bikes use its floor
         if (details) place(`${name}, details`, x, z, rot, mesh(details), m);

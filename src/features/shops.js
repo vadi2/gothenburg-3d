@@ -24,6 +24,7 @@ import { drawLongTable, longTablesOf } from './shops/long-tables.js';
 import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
 import { LETTERS, letterGlass, letterMaterial, letterSheet } from './shops/lettering.js';
 import { signFaces } from './shops/signs.js';
+import { addDisplay, displaysOf } from './shops/displays.js';
 import { clearTop } from './shops/window-rows.js';
 import { hangFlags } from './shops/street-flags.js';
 import { hangLights } from './shops/eaves-lights.js';
@@ -282,11 +283,15 @@ export default {
     const tiles = new Map();
     const open = (shops) => {
       const count = {};
-      for (const s of shops) {
-        const ix = Math.floor(s.x / TILE), iz = Math.floor(s.z / TILE), key = ix + ',' + iz;
+      const tileAt = ({ x, z }) => {
+        const ix = Math.floor(x / TILE), iz = Math.floor(z / TILE), key = ix + ',' + iz;
         let t = tiles.get(key);
-        if (!t) tiles.set(key, (t = { x: (ix + 0.5) * TILE, z: (iz + 0.5) * TILE, shops: [], mesh: null }));
-        t.shops.push(s);
+        if (!t) tiles.set(key, (t = { x: (ix + 0.5) * TILE, z: (iz + 0.5) * TILE, shops: [], displays: [], mesh: null }));
+        return t;
+      };
+      for (const d of displaysOf(ctx, shops)) tileAt(d).displays.push(d);
+      for (const s of shops) {
+        tileAt(s).shops.push(s);
         count[s.type] = (count[s.type] || 0) + 1;
       }
       vacant.value = atlas.vacant;
@@ -417,7 +422,9 @@ vHall = step(1000.0, abs(room));
         m.receiveShadow = true; m.customDepthMaterial = depth; m.matrixAutoUpdate = false; m.userData.at = s;
         t.inside.push(m);
       }
-      const front = yield* b.geometry(), glass = yield* p.geometry(true), light = yield* spillGeometry(ctx, t.shops), panes = clear.pos.length ? yield* clear.geometry() : null, standing = stand.pos.length ? yield* stand.geometry() : null, lettering = letters.pos.length ? yield* letters.geometry() : null;
+      for (const d of t.displays) addDisplay(p, d, atlas.fronts[d.look], lampsOf(d), hoursOf(d.type));
+      yield;
+      const front = yield* b.geometry(), glass = yield* p.geometry(true), light = yield* spillGeometry(ctx, [...t.shops, ...t.displays]), panes = clear.pos.length ? yield* clear.geometry() : null, standing = stand.pos.length ? yield* stand.geometry() : null, lettering = letters.pos.length ? yield* letters.geometry() : null;
       yield;
       // From here on without a pause: the loop below takes a tile with a mesh for a finished one.
       t.mesh = new THREE.Mesh(front, mat);
@@ -1060,13 +1067,18 @@ function fitTo(top) {
   };
 }
 
+/** The light behind the glass: its colour, `late` = 1 if it burns all night and else -1, and `night` = how it stays after closing time (0: goes out; negative glow, see LIT_MAIN). */
+function lampsOf(s) {
+  const h = (k) => hash01(k + s.seed), late = hoursOf(s.type) > 3 ? 1 : -1, stays = late < 0 ? afterHours(s) : 0;
+  const lamp = 255 * (0.8 + 0.2 * h('l')), cool = COOL.includes(TYPES[s.type].front) ? 0.7 + 0.3 * h('l2') : h('l2'); // each shop lit a little brighter, dimmer, warmer (bulbs) or cooler (tubes)
+  return { late, night: stays && -1.01 - 0.48 * stays, light: `rgb(${lamp * (1 - 0.1 * cool * cool) | 0},${lamp * (0.89 + 0.09 * cool) | 0},${lamp * (0.7 + 0.3 * cool) | 0})` };
+}
+
 /** `stand` takes what stands on the pavement, `inside` what only shows close to a terrace, `letters` what is stuck on the glass. */
 function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
   const T = signOf(s), h = (k) => hash01(k + s.seed), hw = s.w / 2;
   t.frame(s); panes.frame(s); clear.frame(s); inside?.frame(s); stand.frame(s); letters.frame(s);
-  const group = hoursOf(s.type), late = group > 3 ? 1 : -1, stays = late < 0 ? afterHours(s) : 0, night = stays && -1.01 - 0.48 * stays; // negative glow: goes out at closing time
-  const lamp = 255 * (0.8 + 0.2 * h('l')), cool = COOL.includes(TYPES[s.type].front) ? 0.7 + 0.3 * h('l2') : h('l2'); // each shop lit a little brighter, dimmer, warmer (bulbs) or cooler (tubes)
-  const light = `rgb(${lamp * (1 - 0.1 * cool * cool) | 0},${lamp * (0.89 + 0.09 * cool) | 0},${lamp * (0.7 + 0.3 * cool) | 0})`;
+  const group = hoursOf(s.type), { late, night, light } = lampsOf(s);
   const shuts = shutsOf(s); // when in the closing hour this one clears up
   if (s.house) {
     const own = s.house.model, top = own ? modelFront(t, s, { atlas, T, late, night, shuts, h }) : houseFront(t, panes, s, { atlas, T, light, late, night, group, shuts, h, letters });
