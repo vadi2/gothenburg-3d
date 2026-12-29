@@ -43,12 +43,12 @@ A valley between the lawn and the zoo with about 60 kinds of azalea, planted in 
 
 ## The orchard by Vedbacken (-1865,2755)
 *Real*: young fruit trees with a round of bark at the foot; a path of grey gravel, 2 m, that winds from the lane in the north (-1848,2712) to a round place in the south (-1870,2820). Beside it **a round of grey gravel, 8 m wide, at -1856,2741, with nine or so single seats**: dark steel, wooden seat and back, each on one post, round small tables on one post. A second round of 6 m at -1883,2756 (air). Three red wooden tables with benches on the grass (air). Along the west and north a strip of tall yellow-brown weeds.
-*Game*: trees and the winding path are there. No rounds, no seats, no tables. A short path runs from the winding one to the lane at -1836,2748; the aerial photo shows none there.
+*Game*: both rounds, the seats and the red tables since round 18 (src/yards/park-tables.js). A short path runs from the winding one to the lane at -1836,2748; the aerial photo shows none there.
 
 ## The brook across Stora mattan
 From the small pond (-1190,2237) to a spiral beside the road (-1262,2554). *Real* (air): two brooks in one. **Down to -1170,2397 it is 2.5 to 4 m wide**, dark, with a pale sill of stone or concrete straight across, every 3 m at the top and up to 15 m apart further down, bare earth along it and white benches on its east bank. **Below that it is a channel of 1.1 m** with thin dark edges, rusty steel (the plan says corten for the whole brook, w; on the wide part no steel edge can be seen from above), a small slab across it here and there, and it ends in a spiral 7.5 m wide.
 The plan names a second, natural-looking brook from Alpdammen over the grass west of the big pond (w); that is another one.
-*Game* (-1163,2428 facing yaw 165): **a ribbon 2 m wide all the way**, blue-grey and shining, level with the lawn, grass and flowers growing through it; no sills, no edges.
+*Game*: both widths, the sills, three slabs, steel edges and the spiral with its rim of stone since round 18 (src/yards/stora-mattan-brook.js). The water lies level with the lawn, not in a bed.
 
 ## Bragebacken (-1540,2850)
 The slope where Gothenburg jumped on skis: laid out in 1922 for competitions, says a guide of 1930 [gothenburg-1930]; **the jump's old tower of 1924 stands there still, facing the lawn** (w, 2017). Fine old stonework somewhere on the hill (w). The tower was not found in the aerial photo of 2025, so its place and its state are open: look for a photo before building it.
