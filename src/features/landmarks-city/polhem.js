@@ -122,7 +122,7 @@ export function polhemWater() {
 }
 
 /** The clipped hedge round the garden, open where the paths come in: degrees clockwise from north. For yards.js, which owns the plants. */
-const HEDGE = { x: 664.7, z: 233.35, r: 12.42, wide: 0.7, h: 1.15, arcs: [[4, 46], [58, 108], [121, 221], [233, 356]] };
+const HEDGE = { x: 664.7, z: 233.35, r: 12.42, wide: 0.7, h: 1.15, arcs: [[4, 46], [58, 108], [121, 221], [240, 356]] }; // surveyed from 233 on, but there runs the path of the map
 export const polhemHedges = () => HEDGE.arcs.flatMap(([from, to]) => {
   const n = Math.round(((to - from) / 360) * TAU * HEDGE.r / 1.7), step = (to - from) / n;
   return Array.from({ length: n }, (_, i) => {

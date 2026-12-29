@@ -23,6 +23,7 @@ import { addRoseChannel } from './landmarks-city/rose-channel.js';
 import { addWaterPlay } from './landmarks-city/water-play.js';
 import { addVasaplatsen } from './landmarks-city/vasaplatsen.js';
 import { ERICSSON_BRONZES, addJohnEricsson } from './landmarks-city/john-ericsson.js';
+import { FISHER_BRONZES, FISHER_TONES, addFishers } from './landmarks-city/fisktorget.js';
 import { POLHEM_FIGURE, addPolhem } from './landmarks-city/polhem.js';
 import { SPRING_BRONZE, addSpring } from './landmarks-city/varen.js';
 import { addParkRides } from './landmarks-city/park-rides.js';
@@ -161,7 +162,7 @@ export default {
     addLibraryLawn(ctx, sites);
     addWaterPlay(ctx, sites);
     addRoseChannel(ctx, dark);
-    const polhem = addPolhem(ctx, dark);
+    const polhem = addPolhem(ctx, dark), fishers = addFishers(ctx, dark);
     dark.noGrass();
     addVasaplatsen(ctx, sites);
     const ericsson = addJohnEricsson(ctx, sites);
@@ -196,6 +197,7 @@ export default {
       for (const [name, places] of TOMB_BRONZES) tomb.add(statue(THREE, dark.mat, figures[name], places, '#66857a', UNLIT));
       karl.add(statue(THREE, mat, figures.mask, MASKS, '#82bda9'));
       for (const [name, places] of ERICSSON_BRONZES) ericsson.add(statue(THREE, mat, figures[name], places, '#56665a', UNLIT));
+      for (const [name, places] of FISHER_BRONZES) fishers.add(statue(THREE, dark.mat, figures[name], places, FISHER_TONES[0], UNLIT, FISHER_TONES[1]));
       polhem.add(statue(THREE, polhem.material, figures[POLHEM_FIGURE[0]], POLHEM_FIGURE[1], '#aca79c', KIND.granite, '#59544a'));
       spring.add(statue(THREE, mat, figures[SPRING_BRONZE[0]], SPRING_BRONZE[1], '#56665a', UNLIT));
     } catch (e) { console.warn('[landmarks-city] no statues', e); }
