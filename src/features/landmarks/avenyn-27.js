@@ -121,7 +121,7 @@ function build(p, f, drop) {
       gable(P, bell(T(z), 5.2, TOP, 4.3), YELLOW, 5, 0.1); { const [x, , w] = P(T(z), 0, 0.1); f.window(x, w, P.n[0], P.n[2], Y(TOP + 0.75), 1.1, 1, { arch: 0.55, frame: BAND, fw: 0.24, out: 0.06, bars: [1, 0], bar: SASH }); }
     }
     FLOORS.forEach(([s, h], k) => { win(P, T(18.4), s - 0.7, 1.2, h + 0.7, k === 3 ? { arch: 0.28, frame: BAND, fw: 0.24 } : { hood: 0.14 }); balcony(P, T(18.4), s - 0.78, 2.9, false, 1.15); }); arched(P, T(18.4), 1.05);
-    const [gx, , gz] = P(T(29.25), 0, 0), low = SEA + threshold(p, gx, gz, P.n[0], P.n[2], 2.5); win(P, T(29.25), low, 2.5, SEA + 5 - low, { arch: true, frame: DARK, fw: 0.35, out: 0.08, glass: OAK, door: true });
+    const [gx, , gz] = P(T(29.25), 0, 0), sill = SEA + threshold(p, gx, gz, P.n[0], P.n[2], 2.5); win(P, T(29.25), sill, 2.5, SEA + 5 - sill, { arch: true, frame: DARK, fw: 0.35, out: 0.08, glass: OAK, door: true });
     bands(P, S, [...rows.map((z) => [T(z), 0.68]), [T(18.4), 0.85], [T(2.8), 0.75], [T(S - 2.75), 0.75]]);
     for (const z of [7, 9.6, 12.2, 14.8, 21.8, 24.4, 27, 29.6]) eye(P, T(z)); }
   { const P = B[14], n = 8; range(n).forEach((k) => { const t = (E[14].len * (k + 0.5)) / n; axis(P, t, 1.05, k % 3 === 1); arched(P, t, 1.05); low(P, t, 1.1); if (k % 2) eye(P, t); }); bands(P, E[14].len, range(n).map((k) => [(E[14].len * (k + 0.5)) / n, 0.7])); }
