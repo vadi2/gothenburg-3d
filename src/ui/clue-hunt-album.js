@@ -8,8 +8,8 @@ import { GRADES, stamp } from './clue-hunt-stamps.js';
 
 /** In the order of the album. The names of districts are Swedish for everybody. */
 const GROUPS = {
-  area: [['nord', () => 'Nordstaden'], ['inom', () => 'Inom Vallgraven'], ['avenyn', () => t('Around Avenyn')], ['haga', () => 'Haga'], ['masthugget', () => 'Masthugget']],
-  theme: [['church', () => t('Churches')], ['trade', () => t('Trade and markets')], ['crown', () => t('Crown and defence')], ['stage', () => t('Theatre and opera')], ['sea', () => t('Ships and the sea')], ['daily', () => t('Baths, parks and travel')]],
+  area: [['nord', () => 'Nordstaden'], ['inom', () => 'Inom Vallgraven'], ['avenyn', () => t('Around Avenyn')], ['haga', () => 'Haga'], ['linne', () => 'Linnéstaden'], ['masthugget', () => t('Masthugget and Majorna')], ['ost', () => t('East of the centre')], ['hisingen', () => 'Hisingen']],
+  theme: [['church', () => t('Churches')], ['trade', () => t('Trade and markets')], ['crown', () => t('Crown and defence')], ['stage', () => t('Stage and sport')], ['sea', () => t('Ships and the sea')], ['daily', () => t('Everyday life')], ['learn', () => t('Museums and learning')]],
 };
 
 /** The stamp of a found clue, as SVG. */
