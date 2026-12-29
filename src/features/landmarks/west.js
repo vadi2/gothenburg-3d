@@ -1,16 +1,13 @@
-// West of the moat: Carl Johans kyrka and Sankt Johannes kyrka.
-// Plans follow the map outlines. Heights, towers, windows, colours and all details are interpretations.
+// West of the moat: Carl Johans kyrka. Facts and what was not seen: docs/reference/majorna-churches.md
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
-const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step');
-const YELLOW = brick('#c2ad86'), YELLOW_DARK = brick('#8f7a58'), SLATE = paint('#4e5357', 'slate'), SAND = stone('#d2c7ae');
+const metal = (hex) => paint(hex, 'copper'), SAND = paint('#d2c7ae', 'step');
 const RENDER = paint('#dedad0', 'ochre'), EAVES_GREY = paint('#77756f', 'ochre'), COPPER = metal('#8fbfa8'), OLD_COPPER = metal('#48564f'), DARK_FELT = paint('#5a5d5f', 'roofing'), GREY_DOOR = paint('#8d8d8c', 'wood');
-const DOOR = paint('#46301f', 'wood'), LOUVRE = paint('#2b2d2c', 'wood');
+const LOUVRE = paint('#2b2d2c', 'wood');
 
 export default [
   { name: 'Carl Johans kyrka', at: [-2598.8, 1218.8], origin: [-2598.8, 1218.8], heading: -19, door: [0, 16.5], hall: true, build: carlJohan },
-  { name: 'Sankt Johannes kyrka', at: [-1640.5, 936.6], origin: [-1640.5, 936.6], heading: 0, door: [-22, 0], hall: true, build: johannes },
 ];
 
 /** Small windows in the plinth, for the sides where the ground falls away; `out` = how far the plinth stands proud. */
@@ -100,49 +97,4 @@ function carlJohan(p, f, drop) {
   }
   for (const e of edges(sq(TX, TZ, 2.25))) { p.disc(0.5, OLD_COPPER, ...at3(e, EDGE + 0.85), ...e.n, 0.1); p.disc(0.32, LOUVRE, ...at3(e, EDGE + 0.85), ...e.n, 0.13); }
   p.cyl(0.16, 0.3, 1, 8, OLD_COPPER, TX, EDGE + 3.1, TZ); p.ball(0.42, C.gold, TX, EDGE + 3.9, TZ); cross(p, TX, EDGE + 4.3, TZ, 0.95);
-}
-
-/** Sankt Johannes kyrka, 1866: a small brick church on the slope of Masthugget. A steep roof, a west tower with a slate spire. */
-function johannes(p, f, drop) {
-  const EAVE = 8.6, RIDGE = 17.6, w = { arch: true, frame: YELLOW_DARK, fw: 0.26, bars: [1, 4], bar: SAND, lit: 1, sill: 0.2 };
-  const wall = (r, eave) => { f.band(r, -drop, 0.9, 0.2, C.granite); f.walls(r, 0.9, eave, YELLOW); f.band(r, eave - 1, eave - 0.75, 0.1, YELLOW_DARK); f.band(r, eave - 0.35, eave, 0.25, YELLOW_DARK); };
-  const frieze = (e, y) => { const n = Math.round(e.len / 0.75); for (let i = 0; i < n; i++) { const t = (e.len * (i + 0.5)) / n; f.block(e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len, ...e.n, 0.34, y - 0.4, y, 0.2, YELLOW_DARK); } };
-  const nave = rect(-20.5, 11.6, -7, 6.7), [north, , south, west] = edges(nave);
-  wall(nave, EAVE); f.hip(-20.5, 11.6, -7, 6.7, EAVE, RIDGE, SLATE, { over: 0.4, end: 0, wall: YELLOW });
-  for (const e of [north, south]) {
-    const run = e === north ? span(e, 0, 15) : span(e, e.len - 15, e.len);
-    f.row(run, 4, 2.7, 1.4, 4.4, w); frieze(run, EAVE - 0.35);
-    for (let i = 0; i <= 4; i++) f.pilaster(run, Math.min(Math.max(3.75 * i, 0.4), 14.6), -drop, EAVE - 1, 0.7, 0.45, YELLOW, false);
-  }
-  // Transept with stepped window groups in the gables.
-  for (const s of [-1, 1]) {
-    const r = s < 0 ? rect(-5.5, 3.9, -10.9, 0) : rect(-5.5, 3.9, 0, 10.9), e = edges(r)[s < 0 ? 0 : 2], z = s * 10.9;
-    wall(r, EAVE); f.hip(-5.5, 3.9, r[0][1], r[2][1], EAVE, 16.2, SLATE, { over: 0.35, end: 0, wall: YELLOW }); frieze(e, EAVE - 0.35);
-    for (const o of [-2, 0, 2]) f.window(-0.8 + o, z, 0, s, 2.7, 1.2, o ? 4 : 4.8, { ...w, bars: [1, 3] });
-    f.window(-0.8, z, 0, s, 10.6, 1.8, 1.8, { ...w, arch: true, bars: [1, 1] });
-    for (const x of [-5.1, 3.5]) f.pinnacle(x, z - s * 0.25, -drop, EAVE + 2, 2.4, 1.15, YELLOW, SLATE);
-  }
-  // Choir: one straight bay and three sides of an octagon.
-  const choir = [[11.6, -4.3], [17.8, -4.3], [20.5, -1.7], [20.5, 2.4], [17.8, 4.9], [11.6, 4.9]];
-  wall(choir, 7.6); edges(choir).slice(0, 5).forEach((e) => { f.row(e, 1, 2.6, 1.2, 3.6, { ...w, bars: [1, 3] }); });
-  { const g = p.grow(choir, 0.4), top = [17, 13.6, 0.3], back = [11.4, 13.6, 0.3]; for (let i = 0; i < 5; i++) { const a = [g[i][0], 7.6, g[i][1]], b = [g[i + 1][0], 7.6, g[i + 1][1]]; if (i === 0 || i === 4) f.quad(SLATE, a, b, i ? back : top, i ? top : back, [0, 1, 0]); else f.tri(SLATE, a, b, top, [0, 1, 0]); } }
-  cross(p, 17, 13.5, 0.3, 0.7);
-  edges(choir).slice(0, 3).forEach((e) => f.row(e, e.len > 5 ? 2 : 1, -3.1, 1, 1.9, cellar(0.2, { arch: true })));
-  f.row(edges(rect(-5.5, 3.9, -10.9, 0))[0], 3, -3.1, 1, 1.9, cellar(0.2, { arch: true }));
-  // West tower, half inside the nave: portal, clock storey, belfry, four gablets and the spire.
-  const cx = -18.6, cz = -0.15, h = 3.1, T = sq(cx, cz, h), TOP = 27, front = edges(T)[3];
-  f.band(T, -drop, 0.9, 0.2, C.granite); f.walls(T, 0.9, TOP, YELLOW);
-  for (const y of [8.4, 15.6, 18.6, TOP - 0.5]) f.band(T, y, y + 0.35, 0.18, YELLOW_DARK);
-  for (const e of edges(T)) {
-    const [x, z] = mid(e), c = h - 0.4;
-    f.row(e, 2, 19.8, 1.3, 5.4, { arch: true, glass: LOUVRE, frame: YELLOW_DARK, fw: 0.22, bars: [0, 7], margin: 0.8 }); frieze(e, TOP - 0.5);
-    f.clock(x, z, ...e.n, 17.25, 0.85);
-    for (const t of [0.4, e.len - 0.4]) f.pilaster(e, t, e === front ? -drop : 9, TOP - 0.9, 0.8, 0.22, YELLOW, false);
-    f.tri(YELLOW, [x - e.n[1] * c, TOP, z + e.n[0] * c], [x + e.n[1] * c, TOP, z - e.n[0] * c], [x, TOP + 4, z], [e.n[0], 0, e.n[1]]);
-    for (const s of [-1, 1]) f.quad(SLATE, [x + s * e.n[1] * (c + 0.2) + e.n[0] * 0.15, TOP, z - s * e.n[0] * (c + 0.2) + e.n[1] * 0.15], [x + e.n[0] * 0.15, TOP + 4.3, z + e.n[1] * 0.15], [cx, TOP + 4.3, cz], [cx + s * e.n[1] * (c + 0.2), TOP, cz - s * e.n[0] * (c + 0.2)], [0, 1, 0]);
-  }
-  p.cyl(0.08, 2.95, 18, 8, SLATE, cx, TOP + 9, cz); cross(p, cx, TOP + 18, cz, 0.9);
-  f.window(cx - h, cz, -1, 0, 0.9, 2, 3.9, { arch: true, glass: DOOR, frame: SAND, fw: 0.45, out: 0.35, bars: [1, 0] });
-  f.window(cx - h, cz, -1, 0, 9.8, 1.5, 4, { ...w, bars: [1, 3] }); p.steps(cx - h - 0.3, cz, -1, 0, 3.8, 0.9, 1);
-  for (const t of [1.9, west.len - 1.9]) { const q = span(west, t - 0.5, t + 0.5); f.row(q, 1, 2.7, 1, 3.4, { ...w, bars: [1, 2] }); }
 }

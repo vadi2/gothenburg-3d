@@ -10,7 +10,7 @@ import { edges, lid, rect, LIT, ROOM, UNLIT } from './facade.js';
 const BRICK = paint('#ada38c', 'brick'), BASE = paint('#9e937c', 'brick'), HOOD = paint('#8a7e67', 'brick'), STRING = paint('#6f665a', 'step'), FOOT = paint('#a09a8f', 'granite');
 const CREAM = paint('#cbbd9e', 'ochre'), FRAME = paint('#653830', 0), EAVES = paint('#373a3c', 0), SEAMED = paint('#4c5257', 'copper'), FELT = paint('#868f94', 'roofing');
 const DARK = paint('#2b2e32', 0), RIM = paint('#3b4046', 0), SLAB = paint('#7f8487', 0), GREEN = paint('#6d9d96', 'pane'), CLEAR = paint('#566872', 'paneLit'), CLEARER = paint('#667a84', 'paneRoom'), GREENER = paint('#578a86', 'paneLit'), BAR = paint('#a9b9b6', 0);
-const SLAT = paint('#b8a787', 0), DRUM = paint('#5b3b2a', 0), STEELY = paint('#6a5348', 0), CANOPY = paint('#7c908e', 'pane'), STONE = paint('#a08f88', 'granite'), CONCRETE = paint('#aaa59b', 'step');
+const SLAT = paint('#b8a787', 0), DRUM = paint('#5b3b2a', 0), STEELY = paint('#6a5348', 0), CANOPY = paint('#7c908e', 'pane'), STONE = paint('#a08f88', 'granite'), CONCRETE = paint('#aaa59b', 'concrete');
 
 const R = 33.7, IN = 17.5, STEP = 27, EAVE = 14.5, ARM = 18.1, RIDGE = 22.6, BAYS = 45; // radii of the half circle; heights over the terrace; facets of the wall
 const HALF = 11.3, NOSE = -46.05, BACK = -6, GLASS = 12.6, TOP_HALF = 6.4, TOP = 15.8; // the glass house

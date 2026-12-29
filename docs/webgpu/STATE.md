@@ -1,5 +1,5 @@
 # The WebGPU renderer (T103): state
-Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 29 December (up to c150d26b5). On `main` as an opt-in, `?renderer=webgpu`, by the owner's word of 28 December (pull request #2332); it is not the default, and further work goes on in this branch. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
+Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 29 December (up to f091e4384). On `main` as an opt-in, `?renderer=webgpu`, by the owner's word of 28 December (pull request #2332); it is not the default, and further work goes on in this branch. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
 
 ## Decisions (26 December)
 1. **What one sees first is rasterised, the light on it is traced.** Not a path tracer for everything, as T27's. Tracing the first hit too would need every surface of the game again as
@@ -129,13 +129,23 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   to 1.5 stops by day (`film/lift.wgsl`, sky-and-film.md) and the curve ends less steeply. The darkest twentieth of the picture: Majorna 11:00 19 to 50, Brunnsparken 16:00 8 to 34, the park at noon 8 to 40; middle and bright parts within 5 but for
   Majorna's middle (84 to 99), night as before. Views that lie all in shade (Haga 17:00, Linnégatan 9:00) were bluish and pale:
   the white balance now follows the light on what is in view (`light.fallen`, `sky.adapt`).
+- **Black spots on rock and hedges** (29 December, Eriksberg and Liseberg): what is drawn lay a little inside what the rays see (rock 0.3 m under the hidden grass, a hedge 3.5 cm inside its simpler self), so no ray got out. Now a ray goes
+  through a face that it meets from behind if it began less than 0.1 m under it, ground 0.8 m (`rays_behind`, rays.md). Six places looked at: no light where none belongs.
+- **Clouds after sunset** (29 December, Heden 21:00 and 21:30) have shape: pink where they look to the west, grey-blue below; they were flat salmon patches (sky-and-film.md).
+- **Rain without pale veins** (29 December, Kungsportsavenyn's upper end and Korsvägen): surfaces rougher than 0.45 have no image of their own and take the light from all round, mostly sky; the strip round each puddle shone with it, brighter than puddle
+  and street. In rain all paving now has a film smooth enough (0.24 to 0.36) for a traced image (`glsl/kinds.js`); lamps draw long streaks at night. Cost: mirror rays for 51 instead of 39 % of the pixels in one view, time not measured.
+  Under a coat (pane, paint, water) only the coat mirrors, and metal by its colour: both together gave a puddle at a low angle 0.67 of the light instead of 0.45 (`finish.wgsl`). So water and panes are a little darker at low angles, by day too; four dry places looked at.
+- **Snow** (29 December, Slottsskogen, Kungsportsavenyn, Haga): crowns are rimed all through, their green dulled, with clumps of white; beside houses snow ends in wavy patches, no longer in 11 cm squares (`weather/snow.wgsl`).
+- **Specks:** a pixel that chance left dark found no neighbour like it in the smoothing and stayed dark (`own` in `light/smooth.wgsl`): on a flat wall 0.54 instead of 0.90 % of the pixels after 14 pictures. All come right within 45.
+- **Exposure by day** (29 December): a view all in shade stays a little darker than one in the sun, and the sky counts a third (sky-and-film.md). The middle of the picture, before, after, three.js: Haga 17:00 117, 96, 89;
+  Linnégatan 9:00 106, 95, 69; Brunnsparken 16:00 123, 142, 169; Kungsparken 15:00 129, 136, 121. Views from the air, 19:15 and one nearly all sky looked at, too.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
 The owner lets this session go to 98 % of the weekly limit (27 December). The page's own drawing further: only what has changed looked at in every picture, as with the materials (`STILL`, `LOOK`). After that the light from all round, still two thirds of the rays; then memory.
 
 ## Next
-Weather, left open: trees stay in summer leaf with hardly any snow on them; nothing leaves tracks in the snow.
+Weather, left open: trees keep their leaves in snow (rimed; bare ones would need models of their own), clipped bushes stay green; nothing leaves tracks in the snow.
 Streaming over the whole city; memory; the laptop's level; places side by side with the three.js game and with photos (`scripts/webgpu/jobs/tour.js` draws several places in one job).
 Memory: on the Tuxedo, after clearing up, 5091 MB against 4896 with three.js: this renderer adds about 200 MB. Most of it is the city's own. Counted here after loading with `main` of 27 December: the numbers of the shapes are 3.13 GB (places 930 MB, normals 630, colours 560, copies 310,
 indices 260), the same with three.js. (The heap that the browser tells here, 3760 MB, is only its upper limit; the Tuxedo's 4.3 to 6.2 GB are exact.) On the card then 280 MB of shapes and 420 MB of textures. Less would mean: normals and colours in 16 bits instead of 32 (about 400 MB), or shapes that are let go once they are on the

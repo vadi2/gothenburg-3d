@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, lid, wall } from './facade.js';
 
-const WALL = paint('#8d8a82', 'step'), EDGE = paint('#b5b2aa', 'step'), FLOOR = paint('#a6a295', 'step'), LINE = paint('#cbc7bb', 0), RUST = paint('#9a4a2c', 0), IRON = paint('#4a4d4c', 0);
+const WALL = paint('#8d8a82', 'concrete'), EDGE = paint('#b5b2aa', 'concrete'), FLOOR = paint('#a6a295', 'concrete'), LINE = paint('#cbc7bb', 0), RUST = paint('#9a4a2c', 0), IRON = paint('#4a4d4c', 0);
 const AT = [988, 3202], from = (list) => list.map(([x, z]) => [x - AT[0], z - AT[1]]);
 export const WAY_IN = [[980.6, 3212.1], [980, 3207.5]], OUT = 3.5; // on the edge of the deck, and how far the slope there reaches out; m
 const RING = from([[977.8, 3196], [982.5, 3192.2], [994.2, 3189.7], [998.8, 3212.4], [984, 3212.7], ...WAY_IN, [978.6, 3199.9]]);
