@@ -108,7 +108,7 @@ function perennials(ctx, ring) {
 
 /** Violet and blue flowers and grasses in one of GIVEN, on the soil of its planter. */
 function inPlanter(ctx, bed) {
-  const { y, lean = 0 } = ctx.planters.find((p) => p.x === bed.x && p.z === bed.z) ?? { y: ctx.heightAt(bed.x, bed.z) }, soil = y + RIMS[bed.kind].high - 0.08;
+  const { y, lean = 0 } = ctx.planters.find((p) => Math.hypot(p.x - bed.x, p.z - bed.z) < 0.01) ?? { y: ctx.heightAt(bed.x, bed.z) }, soil = y + RIMS[bed.kind].high - 0.08;
   const s = Math.sin(bed.rot), c = Math.cos(bed.rot), rand = rng(2025), out = [], U = bed.wide / 2 - 0.25, V = bed.len / 2 - 0.25, apart = APART[ctx.quality] ?? APART.standard;
   for (let u = -U; u <= U; u += apart) for (let v = -V; v <= V; v += apart) {
     const a = u + (rand() - 0.5) * 0.2, b = v + (rand() - 0.5) * 0.2, x = bed.x + c * a + s * b, z = bed.z - s * a + c * b;
