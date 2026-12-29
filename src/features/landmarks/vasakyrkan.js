@@ -16,7 +16,7 @@ export default [
 const UP = [0, 1, 0], AISLE = 6.7, EAVE = 16, RIDGE = 24.5, MID = 2.5, NORTH = -5.9, SOUTH = 10.9;
 const WINDOW = { arch: true, frame: DRESSED, fw: 0.26, bars: [1, 4], bar: PIPE, thick: 0.025, lit: 1 };
 const LOW = { ...WINDOW, fw: 0.2, bars: [0, 1], lit: 0.4 };
-const wallOf = (x0, z0, x1, z1, n) => ({ a: [x0, z0], b: [x1, z1], n, len: Math.hypot(x1 - x0, z1 - z0) });
+export const wallOf = (x0, z0, x1, z1, n) => ({ a: [x0, z0], b: [x1, z1], n, len: Math.hypot(x1 - x0, z1 - z0) });
 const north = (z, x0, x1) => wallOf(x0, z, x1, z, [0, -1]), south = (z, x0, x1) => wallOf(x0, z, x1, z, [0, 1]);
 
 /** A pair of windows side by side in the middle of a wall. */

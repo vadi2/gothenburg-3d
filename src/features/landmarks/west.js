@@ -3,9 +3,8 @@
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
-const metal = (hex) => paint(hex, 'copper'), stone = (hex) => paint(hex, 'step');
-const LIME = paint('#e6dcc0', 'ochre'), LIME_TRIM = paint('#f3efe2', 'ochre'), BLACK_TIN = metal('#4a4f52');
-const SAND = stone('#d2c7ae');
+const LIME = paint('#e6dcc0', 'ochre'), LIME_TRIM = paint('#f3efe2', 'ochre'), BLACK_TIN = paint('#4a4f52', 'copper');
+const SAND = paint('#d2c7ae', 'step');
 const DOOR = paint('#46301f', 'wood'), LOUVRE = paint('#2b2d2c', 'wood');
 
 export default [
