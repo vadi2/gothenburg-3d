@@ -716,12 +716,13 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       let low = floor;
       if (e.path) low = height(e.path, e.k - 1, c.u, x, z, floor);
       else if (!rails) low = above.at(x, z, 1.5) ?? (viaducts.has(s) ? water.at(x, z, 1.5) : null) ?? floor;
-      c.y = low + clear[kind];
+      const known = (e.s.cl ?? Infinity) / 10; // m that its real bridges leave it, where that is less (pipeline/bridges_over_streets.py)
+      c.y = low + Math.min(clear[kind], known);
       c.way = (tall) => spread([[a, (l * t) / cost], [b, (l * (1 - t)) / cost]], tall);
       c.dist = c.way();
       if (!span) { c.free = false; continue; }
       if (e.s.c === 'standard_gauge' && low === floor) for (const d of [-1, 1]) low = Math.min(low, ground(x + ((b.x - a.x) / l) * SPAN.cutting * d, z + ((b.z - a.z) / l) * SPAN.cutting * d));
-      c.free = lineAt(a, b, t) - low >= SPAN.clear[kind];
+      c.free = lineAt(a, b, t) - low >= Math.min(SPAN.clear[kind], known);
     }
   };
   /** The crossings that bridge s is raised for, or null if there is no room for it to clear what it has to. */
