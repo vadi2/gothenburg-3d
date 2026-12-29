@@ -56,12 +56,15 @@ export function bankMesh(ground) {
 }
 
 /** Bushes on the rocks, x, z, how high: dense on either side of the path in the west, thinner in the east. */
-export const BUSHES = [[3508.6, -4556.6, 1.6], [3510.2, -4557.4, 1.9], [3511.6, -4555.9, 1.4], [3508.9, -4559, 1.7], [3507.2, -4547.6, 1.7], [3508.9, -4547.8, 1.8], [3510.4, -4546.9, 1.5], [3506.8, -4545.6, 1.6], [3508.2, -4544.4, 1.9], [3519.4, -4547.1, 0.9], [3517.9, -4545.2, 1.1], [3521.5, -4553.6, 1], [3523.6, -4554.4, 1.2], [3525.6, -4558, 1.4]];
+export const BUSHES = [[3508.6, -4556.6, 1.6], [3510.2, -4557.4, 1.9], [3511.6, -4555.9, 1.4], [3508.9, -4559, 1.7], [3507.2, -4547.6, 1.7], [3508.9, -4547.8, 1.8], [3506.8, -4545.6, 1.6], [3508.2, -4544.4, 1.9], [3519.4, -4547.1, 0.9], [3517.9, -4545.2, 1.1], [3521.5, -4553.6, 1], [3523.6, -4554.4, 1.2], [3525.6, -4558, 1.4]];
 
 /** How far a rider comes: the rocks without their lowest half metre. */
 const solids = BANKS.map(({ ring }) => { const [mx, mz] = [0, 1].map((k) => ring.reduce((s, p) => s + p[k], 0) / ring.length); return ring.map(([x, z]) => { const d = Math.hypot(x - mx, z - mz); return local([mx + (x - mx) * (1 - 0.5 / d), mz + (z - mz) * (1 - 0.5 / d)]); }); });
 
-export default { name: 'lyktan', house: AT, at: AT, turn: TURN, solids, high: 5.5, build };
+/** One rides under it: its outline, and the heights of its two sides over the ground in the middle. */
+const roof = { ring: rect(-HALF - 0.12, HALF + 0.12, -LONG - 0.1, LONG + 0.1), under: BELLY, top: TOP + 0.29 };
+
+export default { name: 'lyktan', house: AT, at: AT, turn: TURN, solids, high: 5.5, roof, build };
 
 function build(p, f, ground) {
   const Y = ground(0, 0), top = (u, v) => bankAt(...world(u, v), (x, z) => ground(...local([x, z])))[0];

@@ -2,6 +2,7 @@
 // eastern-estates.js leaves them to this file. If they can't be built, nothing stands there and one rides through.
 import * as THREE from 'three';
 import { boxMiddle } from '../buildings/districts/settle.js';
+import { pointInRing } from '../core/geo.js';
 import { createSites } from '../core/landmark-kit.js';
 import { facade } from './landmarks/facade.js';
 import boilers from '../landmarks/jarnbrott-boilers.js';
@@ -41,7 +42,7 @@ export default {
       await until(() => !ctx.outskirtsBuilding);
       try {
         if (!ctx.terrain?.beyond) throw new Error('no ground beyond the map');
-        for (const [i, { name, at: [x, z], turn, solids, build }] of MODELS.entries()) {
+        for (const [i, { name, at: [x, z], turn, solids, roof, build }] of MODELS.entries()) {
           const p = kit.parts(), f = facade(p, 71 + i), a = (turn * Math.PI) / 180, world = worldOf({ at: [x, z], turn });
           const rings = solids.map((ring) => ring.map(world)), heights = rings.flat().map((q) => ctx.farGround(...q));
           const y = heights.reduce((s, h) => s + h, 0) / heights.length;
@@ -54,6 +55,10 @@ export default {
           mesh.castShadow = mesh.receiveShadow = true;
           mesh.userData.farVersion = true;
           await add(slim(mesh));
+          if (roof) { // the camera and landings keep out of it
+            const over = Float64Array.from(roof.ring.flatMap(world)), level = ctx.farGround(x, z), it = { under: level + roof.under, top: level + roof.top };
+            ctx.addRoof((px, pz) => (pointInRing(px, pz, over) ? it : null));
+          }
         }
       } catch (err) {
         failed = true;
