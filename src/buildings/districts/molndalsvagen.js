@@ -59,6 +59,12 @@ export const LOOKS = {
   mileYellow: { style: MODERN, seed: 80, walls: ['#b8954a'], roof: 'flat', felt: '#7e8283', cap: '#c3a458' },
   // The works by the river: two floors of red brick with rows of windows round four light wells, and long halls behind, each under a ridge of its own.
   mileWorks: { style: MODERN, seed: 40, hall: 2, walls: ['#96543f'], brick: 1, roof: 'flat', felt: '#565c60', cap: '#6f8f82', board: 0.5 },
+  // Its front to the river, on the photo in the city museum's book: the windows of both floors in bands, a third floor between and west of the light wells (its place: the edges of the roofs in the city's base map), copper gone green
+  // along every roof. The strip of one floor before it: pipeline/blocks/grafiska_vagen.py; porch and awnings: features/landmarks/krokslatt-printers.js.
+  milePrinters: { style: MODERN, seed: 40, hall: 2, walls: ['#96543f'], brick: 1, roof: 'flat', felt: '#565c60', cap: '#86b7a2', board: 0.35, noPlant: 1, bands: { col: '#96543f', smooth: 0, ground: 1, from: 0, to: 0.38 },
+    tower: { ring: [2217.7, -3052.2, 2231.8, -3089.6, 2242.5, -3085.6, 2238.3, -3074.5, 2257.1, -3067.4, 2252.2, -3054.7, 2233.6, -3061.7, 2228.4, -3048.2], h: 9.6, style: MODERN, seed: 40, brick: 1, wall: '#96543f', cap: '#86b7a2', deck: '#565c60', noPlant: 1 },
+    works: [[2240.2, 3094.2, 2261.3, 3087.1, 2263.5, 3093.5, 2242.5, 3101.6], [2256.3, 3135.6, 2277.3, 3128.5, 2279.6, 3134.5, 2258.5, 3142.2]].map((at) => ({ at, skin: 'dark', walls: 1.9 })) },
+  milePrintersFront: { style: MODERN, seed: 40, hall: 1, walls: ['#96543f'], brick: 1, roof: 'flat', felt: '#565c60', cap: '#86b7a2', board: 0.35, noPlant: 1 },
   mileHall: { style: MODERN, seed: 40, hall: 1, walls: ['#96543f'], brick: 1, roof: 'gabled', pitch: 0.24, sheet: '#4a5054' },
   // The broad gutters between the halls: grey sheet, by the southern ones green copper.
   mileGutter: { style: MODERN, seed: 41, hall: 1, walls: ['#96543f'], brick: 1, roof: 'flat', felt: '#8d9294', cap: '#7f8486' },
@@ -95,7 +101,7 @@ const HOUSES = [
   [2091, 2678, 'mileRiver'], [2093, 2724, 'mileRiver'], [2136, 2695, 'mileRiver'], [2132, 2726, 'mileRiverSouth'],
   [2155, 2626, 'mileTower'], [2151, 2634, 'mileTowerLow'], [2161, 2657, 'mileTowerHall'], [2127, 2619, 'mileLink'], [2093, 2638, 'mileGlass'], [2176, 2702, 'mileYellow'], [2159, 2580, 'mileByBridge'],
   [2031, 2843, 'mileLow'], [1509, 2889, 'mileUpperDeck'],
-  [2249, 3080, 'mileWorks'], [2347, 2994, 'mileWorks'], [2285, 2985, 'mileWorks'], [2253, 2990, 'mileWorks'],
+  [2249, 3080.5, 'milePrinters'], [2239.5, 3117.2, 'milePrintersFront'], [2347, 2994, 'mileWorks'], [2285, 2985, 'mileWorks'], [2253, 2990, 'mileWorks'],
   [2290, 3001, 'mileHall'], [2298, 3022, 'mileHall'], [2304, 3043, 'mileHall'], [2301, 3068, 'mileHall'], [2306, 3113, 'mileHall'], [2299, 3094, 'mileHall'], [2314, 3132, 'mileHall'],
   [2287, 2990, 'mileGutter'], [2294, 3011, 'mileGutter'], [2301, 3032, 'mileGutter'], [2298, 3057, 'mileGutter'], [2292, 3083, 'mileGutterGreen'], [2303, 3103, 'mileGutterGreen'], [2310, 3124, 'mileGutterGreen'],
   [1777, 3057, 'mileBent'], [1778, 2640, 'mileHillHigh'], [1811, 2664, 'mileHillLow'], [1781, 2676, 'mileHillLow'], [1795, 2652, 'mileHillLink'],

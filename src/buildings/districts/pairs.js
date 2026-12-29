@@ -1,5 +1,5 @@
 // The fronts of Olofshöjd, after the photo in the city museum's book: narrow white windows in pairs with one tall window at the end of
-// each stretch, closed end walls, and a thin edge of brown sheet where the roof is highest. Towards the yard bay windows in copper
+// each stretch, closed end walls, and a broad edge of brown sheet, leaning out, where the roof is highest. Towards the yard bay windows in copper
 // sheet and glazed doors; those are written in the book but not seen, so their sizes are guesses.
 import { MODERN, PLAIN, F_RAISED, ENTRANCES, DOOR_SHIFT, HOME } from '../styles.js';
 
@@ -23,15 +23,18 @@ export function dressPairs(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays,
     t.setNormal(nx, 0, nz); t.setColor(col); return;
   }
   // The edge of the roof: a strip of sheet on the wall that goes up past the roof, or a gutter on the low side.
-  const top = eaves + up0 + 0.03, tall = high ? 0.35 : 0.2, out = 0.14;
-  paint(d.edge); flat(0, L, top - tall, top, out); side(0, top - tall, top, out, -1); side(L, top - tall, top, out, 1); level(0, L, top - tall, out, -1); level(0, L, top, out, 1);
+  const top = eaves + up0 + 0.03, tall = high ? 1.15 : 0.2, out = 0.14, low = high ? 0.55 : out; // low: how far its lower edge stands out
+  paint(d.edge); t.setNormal(nx * 0.94, high ? 0.34 : 0, nz * 0.94);
+  P(0, top - tall, low); P(L, top - tall, low); P(L, top, out); P(0, top, out); t.quad();
+  for (const [u, s] of [[0, -1], [L, 1]]) { t.setNormal(ux * s, 0, -uy * s); const [a, b] = s > 0 ? [low, 0] : [0, low], [c, e] = s > 0 ? [0, out] : [out, 0]; P(u, top - tall, a); P(u, top - tall, b); P(u, top, c); P(u, top, e); t.quad(); }
+  level(0, L, top - tall, low, -1); level(0, L, top, out, 1);
 
   /** A pane of glass, w wide: the shader's, as one of the panes of a home. */
-  const pane = (c, w, y0, y1, o, own) => {
+  const pane = (c, w, y0, y1, o, own, frame = d.white) => {
     if (ground(Math.min(1, Math.max(0, c / L))) > y0 - 0.15) return; // the lawn reaches over its sill
-    paint(d.white); flat(c - w / 2 - 0.05, c + w / 2 + 0.05, y0 - 0.05, y1 + 0.05, o);
+    paint(frame); flat(c - w / 2 - 0.05, c + w / 2 + 0.05, y0 - 0.05, y1 + 0.05, o);
     const H = y1 - y0;
-    t.setColor(cap.set(d.white)); t.setFac(MODERN, own, 2, LAMPLIT); t.setNormal(nx, 0, nz);
+    t.setColor(cap.set(frame)); t.setFac(MODERN, own, 2, LAMPLIT); t.setNormal(nx, 0, nz);
     P(c - w / 2, y0, o + 0.008, 0, H, 2.7, 2 * H); P(c + w / 2, y0, o + 0.008, 1.35, H, 2.7, 2 * H); P(c + w / 2, y1, o + 0.008, 1.35, 2 * H, 2.7, 2 * H); P(c - w / 2, y1, o + 0.008, 0, 2 * H, 2.7, 2 * H); t.quad();
   };
   const doors = mapped.map((o) => o.m * L);
@@ -40,7 +43,7 @@ export function dressPairs(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays,
   const n = Math.max(1, Math.round(L / UNIT)), k = L / n / UNIT;
   for (let i = 0; i < n; i++) {
     const s = (i * L) / n;
-    for (let f = 0; f < floors; f++) {
+    for (let f = d.band && high ? 1 : 0; f < floors; f++) {
       const y = f * fh, one = s + TALL * k;
       if (clear(one, 0.45)) pane(one, 0.8, y + 0.62, y + 2.3, 0.012, luck(one, f));
       for (const [m, at] of PAIRS.entries()) {
@@ -53,6 +56,10 @@ export function dressPairs(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays,
         } else for (const o of [-0.46, 0.46]) if (clear(u + o, 0.36)) pane(u + o, 0.58, y + 0.95, y + 2.2, 0.012, luck(u, f));
       }
     }
+  }
+  if (d.band && high) { // the ground floor of concrete: broad panes in dark frames, side by side
+    const many = Math.round((L - 3) / 1.5), w = (L - 3) / many;
+    for (let i = 0; i < many; i++) { const u = 1.5 + (i + 0.5) * w; if (ground(u / L) < 1 && !doors.some((o) => Math.abs(o - u) < 1.7)) pane(u, w - 0.14, 1.15, 2.6, 0.012, luck(u, 0), d.band); }
   }
   for (const u of doors) {
     const g = ground(u / L), o = mapped.length || g > 0.4 ? g : 0, y = Math.max(o + 0.02, g + 0.04); // where the lawn climbs the wall, the door climbs with it; a mapped one stands on the ground

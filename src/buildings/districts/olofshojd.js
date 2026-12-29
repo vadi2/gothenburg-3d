@@ -12,10 +12,13 @@ const SIDES = { E: [1e5, 0], W: [-1e5, 0], S: [0, -1e5], N: [0, 1e5] };
 export const LOOKS = Object.fromEntries(Object.entries(SIDES).flatMap(([way, falls]) => [
   [`olofshojd${way}`, { ...HOME, falls }],
   [`olofshojd${way}Tall`, { ...HOME, falls, foot: [3.1, '#96958f'] }], // where the ground falls away, the floor of concrete stands free
+  [`olofshojd${way}Band`, { ...HOME, falls, foot: [3.1, '#96958f'], pairs: { ...HOME.pairs, band: '#3a3230' } }], // and with a band of windows towards the street
 ]));
 LOOKS.olofshojdNew = { ...HOME, falls: SIDES.E, pitch: 1, highest: 4.8, felt: '#d8875e' }; // the two of about 2020: twice as deep, so their high edge is higher
 
 const PORCH = '#8b98a4'; // the roof colour that only they have
+// The two at the south-western corner, on the photo in that book: a band of windows in the concrete, under three floors of brick.
+const BAND = [[1493, 2355], [1512.9, 2376.2], [1520.4, 2364.8]];
 const TALL = 110; // dm, measured: four floors
 // Middle of each house on the map (x east, z south, metres) by the side its roof falls to, read off the heights of both eaves in the city's base map; a third number: its measured
 // height in dm to its low eaves, where the map's is more than a metre off; a fourth: its floors.
@@ -27,13 +30,13 @@ const HOUSES = {
   ],
   W: [
     [1489, 2258], [1476, 2229], [1487, 2197], [1577, 2216, 103], [1581, 2185], [1624, 2202, 110], [1635, 2229, 112], [1575, 2249, 86, 3], [1595, 2306], [1581, 2277, 80, 3], [1542, 2306],
-    [1601, 2338], [1612, 2365], [1658, 2322], [1658, 2288], [1653, 2260], [1606, 2168, 101], [1574, 2147, 94], [1510, 2159], [1498, 2130], [1557, 2113, 108], [1536, 2078],
+    [1520.4, 2364.8], [1601, 2338], [1612, 2365], [1658, 2322], [1658, 2288], [1653, 2260], [1606, 2168, 101], [1574, 2147, 94], [1510, 2159], [1498, 2130], [1557, 2113, 108], [1536, 2078],
   ],
   S: [
     [1505, 2210], [1536, 2172], [1623, 2313], [1512, 2290, 87], [1506, 2070, 97], [1477, 2081, 108],
   ],
   N: [
-    [1526, 2337], [1639, 2354], [1514, 2108],
+    [1512.9, 2376.2], [1526, 2337], [1639, 2354], [1514, 2108],
   ],
 };
 
@@ -65,7 +68,7 @@ export function settle(buildings) {
     const tops = houseAt(TOPS, b.r[0])?.[2];
     if (tops) { b.tops = tops; b.panes = ''; }
     b.e = b.h; // all measured at the eaves, see isMeasured()
-    if (LOOKS[`${b.look}Tall`] && b.h >= TALL) { b.look += 'Tall'; b.f = 4; }
+    if (houseAt(BAND, b.r[0])) { b.look += 'Band'; b.f = 4; } else if (LOOKS[`${b.look}Tall`] && b.h >= TALL) { b.look += 'Tall'; b.f = 4; }
   }
   return found;
 }
