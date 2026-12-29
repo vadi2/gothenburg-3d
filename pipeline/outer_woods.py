@@ -7,7 +7,7 @@ It ends at the border of Mölndal and Partille: what lies beyond stays not known
 
 1. Where those heights show trees and the photo, which is the younger, has the look of crowns, the ground becomes wood: the surer the one is, the less the other has to be.
 2. The map only says "wood". Bits 6-7 of its pixels now say how much of the wood around is green on that photo of early spring: see MIX.
-3. The single trees of far-trees.txt that stand in a wood now are taken out of that list.
+3. The single trees of far-trees.txt that stand in a wood now, or no longer stand (FELLED), are taken out of that list.
 """
 import gzip, json, pathlib, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -99,6 +99,16 @@ REEDS = [
     [(-4055, 2812), (-4037, 2812), (-4030, 2832), (-4018, 2850), (-4018, 2870), (-4028, 2866), (-4046, 2858), (-4055, 2845)],
 ]
 
+# No wood any more, or none ever: lawn there on the photo.
+CLEARED = [
+    [(-6352, -4693), (-6300, -4697), (-6283, -4692), (-6278, -4645), (-6260, -4612), (-6255, -4588), (-6285, -4570), (-6315, -4560), (-6340, -4546), (-6352, -4533), (-6395, -4538), (-6402, -4558), (-6375, -4577),
+     (-6365, -4600), (-6358, -4625), (-6340, -4637), (-6352, -4660)],  # the gardens and the yard of the hamlet at (-6325, -4590)
+    [(-6252, -4650), (-6218, -4642), (-6214, -4604), (-6250, -4598)],
+    [(-3560, -5145), (-3528, -5147), (-3533, -5122), (-3568, -5070), (-3598, -5090)],  # the riding ring at (-3560, -5085) and the cars beside it
+]
+# Trees that the heights from space still show and the photo no longer does: the car park of the hall at (-5775, -2477).
+FELLED = [[(-5850, -2560), (-5715, -2560), (-5712, -2500), (-5745, -2440), (-5800, -2395), (-5830, -2400), (-5850, -2450)]]
+
 
 def photographed(raw):
     """Where the photo shows something, a square per crowns.FINE m: beyond the border it is white or black."""
@@ -164,11 +174,15 @@ def main(raw="data-raw", out="public/data"):
     high, crown = around(share), around(crowned(raw, share))  # neither is sure alone: the heights miss young and bare trees, the photo mistakes brush and shadows for them
     trees = (high >= LEAST_TALL) & (crown > 0.5) & (high + crown >= SURE) & free
     trees = ndimage.binary_opening(trees, np.ones((3, 3)))  # a wood, not the edge of one
-    inside = lambda rings: free & shapely.contains_xy(shapely.union_all([shapely.Polygon([(a, -b) for a, b in ring]) for ring in rings]), x, y)
+    within = lambda rings, x, y: shapely.contains_xy(shapely.union_all([shapely.Polygon([(a, -b) for a, b in ring]) for ring in rings]), x, y)
+    inside = lambda rings: free & within(rings, x, y)
     trees |= inside(SEEN)
+    cleared = within(CLEARED, x, y)
+    trees &= ~cleared
+    ground[cleared & (kind == WOOD) & ~real] &= ROAD
     ground[inside(REEDS)] = MEADOW
     trees[trees] = ~beside(whole, head, np.c_[x[trees], y[trees]])
-    parts, _ = ndimage.label(trees | (kind == WOOD))
+    parts, _ = ndimage.label(trees | (ground & 7 == WOOD))
     big = np.bincount(parts.ravel()) * step ** 2 / 1e4 >= LEAST
     big[0] = False
     found = trees & big[parts]
@@ -190,9 +204,10 @@ def main(raw="data-raw", out="public/data"):
     path.write_bytes(new)
     listed = [line.split() for line in (path.parent / "far-trees.txt").read_text(encoding="utf-8").splitlines()]  # x and z in half metres: far_trees.py
     in_wood = lambda t: ground[int((int(t[1]) / 2 + y1) // step), int((int(t[0]) / 2 - x0) // step)] & 7 == WOOD
-    single = [t for t in listed if not in_wood(t)]  # the game fills woods up by itself
+    felled = within(FELLED, np.array([int(t[0]) / 2 for t in listed]), np.array([int(t[1]) / -2 for t in listed]))
+    single = [t for t, gone in zip(listed, felled) if not gone and not in_wood(t)]  # the game fills woods up by itself
     (path.parent / "far-trees.txt").write_text("".join(" ".join(t) + "\n" for t in single), encoding="utf-8")
-    print(f"{len(listed) - len(single)} single trees left out, for they stand in a wood now")
+    print(f"{len(listed) - len(single)} single trees left out, for they stand in a wood now or are felled")
     of = lambda k: green[known & (ground >> 6 == k)]
     print(f"{found.sum() * step ** 2 / 1e4:.0f} ha of wood that no map has;", f"{wood.sum() * step ** 2 / 1e6:.0f} km2 of wood, {known.sum() / wood.sum():.0%} on the photo;", ", ".join(f"{k}: {len(of(k)) / known.sum():.0%}, of which green {of(k).mean():.0%}" for k in (1, 2, 3)),
           f"; {old} -> {len(new)} bytes, {time.time() - t0:.0f} s")
