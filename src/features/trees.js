@@ -21,6 +21,7 @@ import { CLEAR } from '../core/tall-fog.js';
 import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
+import { birchBar } from './trees/few-birches.js';
 import { BIRCH, BIRCHES, LINDEN, SPRUCE, TOP, closeGeometry, FORKED, FULL, growWood, LEAF, NAMES, OVAL, shapeOf, SPECIES } from './trees/close-up.js';
 import { singleTrees } from './trees/singles.js';
 import { plantVerges } from './trees/verges.js';
@@ -467,7 +468,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     }
     if (kind === 'belt' && !tall(mx, mz)) continue; // added between the mapped ones: only where crowns were measured
     const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
-    const pick = patch(x, z, wood ? 0.6 : 0.15), birch = wood ? 0.5 : kind === 'broad' ? 0.85 : 0.66; // the "broad" ones line streets: mostly lindens and their like
+    const pick = patch(x, z, wood ? 0.6 : 0.15), birch = birchBar(x, z, kind === 'broad' && !wood ? 0.85 : 0.66); // a good fifth, in a wood as outside. The "broad" ones line streets: mostly lindens and their like
     const sp = kind === 'scrub' ? (pick > 0.56 ? BIRCH : LINDEN) : kind === 'scotspine' || kind === 'old' ? LINDEN : EVERGREEN.has(kind) ? SPRUCE : kind === 'leafy' || kind === 'belt' ? (pick > 0.93 ? BIRCH : LINDEN) : kind === 'birch' ? BIRCH : pick > birch ? BIRCH : LINDEN;
     // The size of those the canopy map doesn't decide.
     let size = kind === 'old' ? 1.3 + rand() * 0.2 : kind === 'scrub' ? 0.55 + rand() * 0.4 : kind === 'pine' ? 0.5 + rand() * 0.15 : kind === 'scotspine' ? 1.05 + rand() * 0.3 : (kind === 'broad' ? 0.52 : 0.4) + rand() * 0.18; // the last: a young one, or a kind that stays low
@@ -517,7 +518,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
         rand = from(Math.round(px * 10), Math.round(pz * 10));
         const k = patch(px, pz, 0.6);
         const stood = trees.length;
-        add(px, pz, k > 1 - BIRCHES ? BIRCH : LINDEN, 1);
+        add(px, pz, k > birchBar(px, pz, 1 - BIRCHES) ? BIRCH : LINDEN, 1);
         if (trees.length > stood) grow(trees[stood], h);
       }
     }
