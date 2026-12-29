@@ -26,12 +26,12 @@ const NAMED = [
 ];
 
 // In the form of grimmered-panels.js.
-export const PANELS = [[-4960, 3938, '-16:15,-8.8:-1.6 -14:17,2:8.8']];
+export const PANELS = [[-4960, 3938, '-16:15,-8.8:-1.6 -14:17,2:8.8'], [-4949, 3968, '-11.6:-3.5,-3.8:0.3 -2.5:6,-3.8:2.6']];
 const VILLAS = [[-4961, 2963, 'UD@0:5.5']]; // as in hagen-church.js
 
 /** Sets looks, roofs and panels. Comes before hagen-west.js. Returns how many houses it found. */
 export function settle(buildings, chance) {
   const found = settleHouses(buildings, NAMED, LOOKS);
-  for (const b of buildings) if (b.look === 'hagenEdgeSchoolNorth') b.solar = houseAt(PANELS, b.r[0])?.[2];
+  for (const b of buildings) if (b.look === 'hagenEdgeSchoolNorth' || b.look === 'hagenEdgeSchoolWest') b.solar = houseAt(PANELS, b.r[0])?.[2];
   return found + settleVillas(buildings, chance, { villas: VILLAS, panels: [], within: (x, z) => x < -4955 && x > -4990 && z > 2945 && z < 2975 });
 }

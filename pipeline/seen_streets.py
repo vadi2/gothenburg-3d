@@ -1,10 +1,12 @@
-"""Single streets and paths that lie elsewhere on the city's aerial photo of 2025 (CC0) than on the map (T45).
+"""Single streets and paths that lie elsewhere on the city's aerial photo of 2025 (CC0) than on the map (T45), and paths of reddish asphalt.
 
 Usage: python3 -I pipeline/seen_streets.py public/data        (after build_city.py, which calls fix(); running it twice changes nothing)
 
 A cause that many streets share belongs in street_middles.py, street_widths.py or path_edges.py. This is for what only an eye finds.
 """
 import json, math, pathlib, sys
+
+from shapely.geometry import LineString, Polygon
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import pack, road_ends
@@ -14,7 +16,7 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 
 # World metres, x east and z south, as in the game's address. "ends": where the map has the two ends. "line": where it runs instead.
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
-# "c", "w" (dm), "ln" and "np" (as in no_pavements.py) are set as they stand. "split": first cut in two at this point of the map's line. "drop": it is not there.
+# "c", "sc", "w" (dm), "ln" and "np" (as in no_pavements.py) are set as they stand; "sc": None takes it away. "split": first cut in two at this point of the map's line. "drop": it is not there.
 SEEN = [
     # Gunnebogatan's bridge in Mölndal: a second lane begins on it, without a square step in its edge (not seen: the city's photo ends before it)
     {"ends": [(2815.4, 4719.1), (2801.2, 4719.0)], "w": 78},
@@ -135,6 +137,19 @@ SEEN = [
     {"ends": [(2390.2, 3211.4), (2288.2, 3237.9)], "line": [(2390.7, 3215.3), (2358.0, 3223.9), (2350.0, 3221.9), (2288.2, 3237.9)]},
     {"ends": [(2427.2, 3211.4), (2390.7, 3215.3)], "split": (2423.3, 3200.7)},
     {"ends": [(2423.3, 3200.7), (2390.7, 3215.3)], "line": [(2425.0, 3206.3), (2390.7, 3215.3)]},
+    # Södra Hildedalsgatan in Tuve: in the middle between its two measured edges
+    {"ends": [(-1333.6, -2780.7), (-1030.5, -2775.8)], "at": {(-1277.6, -2703.8): (-1277.6, -2704.3), (-1266.4, -2703.0): (-1266.4, -2703.7), (-1239.2, -2702.8): (-1239.2, -2703.4),
+     (-1220.2, -2702.7): (-1220.2, -2703.0), (-1214.5, -2702.7): (-1214.5, -2702.9)}},
+    # and the lanes in the yards of the works, clear of the cars that stand along them (src/yards/tuve-works-yard.js, tuvevagen-works-yard.js)
+    {"ends": [(-1330.0, -2651.5), (-1302.8, -2710.6)], "at": {(-1311.3, -2662.4): (-1312.3, -2663.0), (-1309.1, -2674.2): (-1310.1, -2674.2), (-1309.7, -2693.6): (-1310.5, -2693.6)}},
+    {"ends": [(-1103.9, -2700.3), (-1153.9, -2701.5)], "at": {(-1104.0, -2663.9): (-1104.0, -2663.0), (-1144.7, -2664.1): (-1144.7, -2663.1), (-1150.0, -2665.7): (-1151.0, -2663.8), (-1153.8, -2670.2): (-1154.2, -2668.0)}},
+    {"ends": [(-1057.6, -2700.7), (-1057.9, -2674.0)], "at": {(-1057.8, -2686.8): (-1055.4, -2686.8), (-1057.9, -2674.0): (-1055.4, -2674.0)}},
+    {"ends": [(-1164.8, -2701.7), (-1166.5, -2648.4)], "at": {(-1164.9, -2697.4): (-1165.5, -2697.4), (-1166.5, -2648.4): (-1167.3, -2648.4)}},
+    {"ends": [(-1022.8, -2679.3), (-1018.3, -2751.9)], "line": [(-1027.0, -2679.3), (-1026.0, -2692.0), (-1022.5, -2706.0), (-1019.3, -2720.0), (-1018.3, -2751.9)]},
+    {"ends": [(-1042.8, -2706.7), (-1023.4, -2690.6)], "at": {(-1023.4, -2690.6): (-1026.0, -2692.0)}},
+    {"ends": [(-1113.8, -2901.0), (-1115.6, -2794.3)], "at": {(-1113.8, -2901.0): (-1116.0, -2901.0), (-1114.5, -2854.5): (-1116.0, -2854.5), (-1114.9, -2848.9): (-1116.0, -2848.9)}},
+    {"ends": [(-1129.6, -3038.2), (-1129.3, -3070.3)], "at": {(-1113.0, -3035.7): (-1113.4, -3038.0)}},
+    {"ends": [(-1505.3, -3183.4), (-1511.6, -3147.6)], "at": {(-1510.1, -3168.5): (-1511.2, -3168.5), (-1511.6, -3147.6): (-1512.4, -3147.6)}},
     # Parkgatan: three lanes as far as the way into the car park, two after it
     {"ends": [(417.6, 528.2), (695.9, 309.4)], "split": (558.6, 420.4)},
     {"ends": [(417.6, 528.2), (558.6, 420.4)], "w": 93, "ln": 3},
@@ -189,7 +204,48 @@ SEEN = [
     # a path into a house goes no farther than where the way round the house leaves it (a row of garages on the map, a block of flats on the photo)
     {"ends": [(3046.0, -1551.1), (3195.0, -1620.6)], "cut": True,
      "line": [(3046.0, -1551.1), (3033.1, -1561.9), (3100.4, -1650.9), (3118.3, -1669.8), (3171.9, -1670.6), (3175.8, -1670.7), (3183.5, -1650.6)]},
+    # Grimmereds by: its reddish lane ends at the way down to the cycle path, and goes on in grey (REDDISH)
+    {"ends": [(-4420.9, 4733.4), (-4330.0, 4742.1)], "split": (-4370.3, 4787.5)},
+    # the works beside it: lengthwise under the roof of one, and into the corner of a hall; its drive keeps off the walls, and so does that of the hall south of it
+    {"ends": [(-4086.3, 5131.4), (-4132.1, 5150.0)], "drop": True},
+    {"ends": [(-4231.3, 4966.5), (-4234.1, 4959.2)], "drop": True},
+    {"ends": [(-4231.3, 4966.5), (-4256.4, 4938.0)], "at": {(-4216.3, 4922.3): (-4216.5, 4921.0), (-4243.2, 4932.8): (-4244.0, 4931.9)}},
+    {"ends": [(-4135.6, 5034.1), (-4111.4, 5081.7)], "at": {(-4124.2, 5053.2): (-4124.8, 5053.0), (-4119.8, 5061.6): (-4120.4, 5061.9)}},
+    # its yard: the lane ends before the cars that stand across it, and the steps by the garage of the black rows end behind the bays, not through a car
+    {"ends": [(-4245.2, 4925.3), (-4178.1, 4894.8)], "cut": True, "line": [(-4245.2, 4925.3), (-4237.3, 4922.2), (-4227.4, 4915.7), (-4213.1, 4908.4), (-4184.4, 4897.2)]},
+    {"ends": [(-4362.8, 4551.4), (-4376.0, 4550.5)], "cut": True, "line": [(-4372.8, 4550.7), (-4376.0, 4550.5)]},
+    # aisles whose cars src/features/grimmered-yard-cars.js has, bay by bay off the photo: beside an aisle the game would lay bays of its own, in the same places
+    {"ends": [(-4395.9, 4683.2), (-4444.2, 4700.1)], "sc": None},
+    {"ends": [(-4440.8, 4679.2), (-4403.1, 4684.4)], "sc": None},
+    {"ends": [(-4360.5, 4502.1), (-4363.0, 4561.9)], "sc": None},
+    {"ends": [(-4273.9, 4801.8), (-4266.1, 4821.3)], "sc": None},
+    {"ends": [(-4257.2, 4800.5), (-4251.2, 4815.3)], "sc": None},
+    {"ends": [(-4291.0, 4805.0), (-4282.1, 4827.6)], "sc": None},
+    # the ramp before its bridge over the cycle path, on which another joins it from the left: the asphalt widens before the bridge, not at its end
+    {"ends": [(-4469.0, 5102.8), (-4480.7, 5122.0)], "w": 83},
+    # paths beside garages, east and west of Grimmeredsvägen: through the gap between two, not through the wall; one that cut the corner of a garage is left out; and round a shed
+    {"ends": [(-4025.1, 4736.5), (-4040.5, 4775.2)], "at": {(-4025.1, 4736.5): (-4025.1, 4735.2), (-4051.4, 4736.6): (-4051.4, 4735.2), (-4053.4, 4736.6): (-4053.4, 4735.2)}},
+    {"ends": [(-4025.1, 4746.8), (-4019.3, 4749.2)], "drop": True},
+    {"ends": [(-4186.3, 4731.0), (-4151.3, 4732.0)], "line": [(-4186.3, 4731.0), (-4179.0, 4730.5), (-4170.0, 4730.5), (-4151.3, 4732.0)]},
 ]
+# Paths of a reddish asphalt: most of their length lies in one of these outlines. They get "s": 7, as the numbers of path_surfaces.py and street_setts.py go up to 6.
+REDDISH = [[(-4456, 4687), (-4448, 4687), (-4438, 4728), (-4400, 4693), (-4330, 4685), (-4330, 4712), (-4350, 4716), (-4350, 4738), (-4334, 4741), (-4334, 4752),
+            (-4400, 4754), (-4404, 4781), (-4374, 4781), (-4369.5, 4787), (-4369.5, 4792), (-4469, 4812), (-4485, 4808), (-4485, 4740)]]  # Grimmereds by; for the paving beside them RED in grimmered_grounds.py
+
+# Ringön: every street but Ringögatan is asphalt from wall to wall, without pavements or kerbs (T43)
+RINGON = [
+    [(621.7, -1631.2), (712.2, -1486.0)], [(523.2, -1594.2), (388.8, -1511.3)],
+    [(388.8, -1511.3), (482.6, -1358.7)], [(388.8, -1511.3), (292.8, -1456.7)],
+    [(188.8, -1629.8), (292.8, -1456.7)], [(292.8, -1456.7), (155.1, -1366.4)],
+    [(476.5, -1942.5), (485.8, -1915.4)], [(485.8, -1915.4), (540.7, -1770.1)],
+    [(485.8, -1915.4), (442.5, -1730.3)], [(251.1, -1822.0), (293.3, -1671.0)],
+    [(293.3, -1671.0), (388.8, -1511.3)], [(442.5, -1730.3), (523.2, -1594.2)],
+    [(611.1, -1646.7), (523.2, -1594.2)], [(611.1, -1646.7), (621.7, -1631.2)],
+    [(540.7, -1770.1), (611.1, -1646.7)], [(621.7, -1631.2), (815.1, -1747.9)],
+]
+SEEN += [{"ends": ends, "np": [0, 7]} for ends in RINGON]
+# The way over the quay south of the containers: the map's corner lies in them
+SEEN.append({"ends": [(745.6, -1519.7), (823.8, -1572.6)], "at": {(745.6, -1519.7): (748.5, -1519.7), (733.6, -1505.8): (741.5, -1506.5)}})
 
 
 def dm(p):
@@ -198,6 +254,11 @@ def dm(p):
 
 def points(s):
     return list(zip(s["p"][::2], s["p"][1::2]))
+
+
+def mostly_in(s, outlines):
+    line = LineString(points(s))
+    return any(line.intersection(outline).length > line.length / 2 for outline in outlines)
 
 
 def fix(segs):
@@ -249,8 +310,15 @@ def fix(segs):
                 print("no point to move any more:", was, "of", seen["ends"])
         for t in roads if move else []:
             t["p"] = [v for p in points(t) for v in move.get(p, p)]
-        s.update({k: seen[k] for k in ("c", "w", "ln", "np") if k in seen})
+        s.update({k: seen[k] for k in ("c", "sc", "w", "ln", "np") if k in seen})
+        if s.get("sc", "") is None:
+            del s["sc"]
         changed += json.dumps(s) != before
+    reddish = [Polygon([dm(p) for p in ring]) for ring in REDDISH]
+    for s in roads:
+        if s["c"] in {"footway", "path"} and s.get("s") != 7 and mostly_in(s, reddish):
+            s["s"] = 7
+            changed += 1
     # Only where this step opened or closed an end: the committed layer goes on past the edge that road_ends.py measures from.
     now = road_ends.loose_ends(segs)
     for s in roads:

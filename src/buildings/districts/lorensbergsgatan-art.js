@@ -1,6 +1,6 @@
 // Pieces of front for the blocks at Lorensbergsgatan, drawn with the pens of wall-art.js: ceramic slabs with cased windows, ribs before a car park, bands of windows, and what the palaces on Avenyn carry.
 const GLASS = '#3a4144';
-const closed = ({ t, at, nx, ny, box }) => (u0, u1, y0, y1, o, from) => { box(u0, u1, y0, y1, o, from); t.setNormal(-nx, 0, ny); at(u1, y0, from); at(u0, y0, from); at(u0, y1, from); at(u1, y1, from); t.quad(); }; // a box with a back, for what stands free
+export const closed = ({ t, at, nx, ny, box }) => (u0, u1, y0, y1, o, from) => { box(u0, u1, y0, y1, o, from); t.setNormal(-nx, 0, ny); at(u1, y0, from); at(u0, y0, from); at(u0, y1, from); at(u1, y1, from); t.quad(); }; // a box with a back, for what stands free
 
 export const LORENS = {
   /** Square slabs `d` metres wide with thin dark joints over the wall from `foot` up; `rows`: windows of { y middle, w, h, at }, each in a thick frame of `casing` that stands `out` metres before the wall. */

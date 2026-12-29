@@ -58,8 +58,8 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     materials: null,
 
     /** Surface height (m) at world x,z, bridge decks included (see features/bridges.js: heightAt(x, z, y), groundAt). A terrain feature may replace it with setHeightFn. */
-    heightAt(x, z) {
-      let h = heightFn(x, z);
+    heightAt(x, z, y) {
+      let h = heightFn(x, z, y);
       for (const { fn, box } of raised.at(x, z)) if (x >= box.minx && x <= box.maxx && z >= box.minz && z <= box.maxz) h = fn(x, z, h);
       return h;
     },
@@ -73,7 +73,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     raiseGround(fn, box) {
       if (box) return raised.insert({ fn, box }, box.minx, box.minz, box.maxx, box.maxz);
       const under = heightFn;
-      heightFn = (x, z) => fn(x, z, under(x, z));
+      heightFn = (x, z, y) => fn(x, z, under(x, z, y));
     },
 
     /** Register a per-frame callback fn(dt, ctx). name: whose it is, for stutter.js; give it only in what starts by itself, after all features are built. */

@@ -110,8 +110,14 @@ const PANELS = [
   [-1673.7, -2396.6, [panels(4, 3.4, -1677.3, -2394.3), panels(4.5, 3, -1672, -2393.2), chimney(-1674.5, -2400.2)]],
 ];
 
+const GREY = [[-1788.7, -2427.4], [-1780.5, -2428.8]]; // the last home of its chain has grey-brown tiles, which the colour read off the photo turned pink
+
 export function settle(buildings) {
   const placed = settleHouses(buildings, named, LOOKS);
-  for (const b of buildings) if (LOOKS[b.look]) b.tops = houseAt(PANELS, b.r[0])?.[2];
+  for (const b of buildings) {
+    if (!LOOKS[b.look]) continue;
+    b.tops = houseAt(PANELS, b.r[0])?.[2];
+    if (houseAt(GREY, b.r[0])) b.rc = '#7a746e';
+  }
   return placed;
 }

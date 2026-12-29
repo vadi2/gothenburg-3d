@@ -4,7 +4,7 @@
 import { INDUSTRY, LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { all, nameLooks, settleHouses } from './settle.js';
 
-const WHITE = '#e9e9e4', POST = '#8d9190', YELLOW = '#dfc27c', SCREEN = '#8f7f7d', CREAM = '#e4d9b4', CONCRETE = '#b4b0a8', SHADE = '#3b3c3c';
+const WHITE = '#e9e9e4', POST = '#8d9190', YELLOW = '#dfc27c', SCREEN = '#8f7f7d', CREAM = '#e4d9b4', CONCRETE = '#b4b0a8', SHADE = '#3b3c3c', PALE = '#8b9aa0';
 
 /** The side of a house with its galleries, whose middle is `near`, [east, north], and stairs `at` these parts of its length; and the other side, with a balcony from end to end. */
 const front = (near, at) => ({ near, parts: [{ from: 0, upto: 1, gallery: WHITE, post: POST, screen: SCREEN, ways: at }, { from: 0, upto: 1, spiral: WHITE, at }] });
@@ -12,14 +12,14 @@ const back = (near) => ({ near, parts: [{ from: 0, upto: 1, gallery: WHITE, door
 /** Its roof reaches over the galleries. `turn`: where the ridge of a bent one runs, metres east and north, and half its width. */
 const gallery = (fronts, turn) => ({ style: LAMELLA, walls: [YELLOW], gable: CREAM, plain: 1, sober: 1, roof: 'gabled', pitch: 0.16, eaves: 1.4, felt: '#5f696b', pasted: 1, lights: 0, stack: 0, dress: { fronts }, ...(turn && { turn }) });
 
-/** A dark box on the ridge for the plant: its middle, x east and z south, and how it is turned, in degrees. */
-const plant = ([x, z, turn]) => {
+/** A box of sheet on the ridge for the plant: its middle, x east and z south, how it is turned, in degrees, and its colour: dark ones on the long house, pale ones on the other. */
+const plant = ([x, z, turn, hex = '#5d6468']) => {
   const a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
-  return { ring: [[-2.6, -1.9], [2.6, -1.9], [2.6, 1.9], [-2.6, 1.9]].flatMap(([u, v]) => [x + u * c - v * s, -z + u * s + v * c]), h: 11.6, wall: '#5d6468', gable: '#5d6468', blind: 1, cap: '#5d6468', noPlant: 1 };
+  return { ring: [[-2.6, -1.9], [2.6, -1.9], [2.6, 1.9], [-2.6, 1.9]].flatMap(([u, v]) => [x + u * c - v * s, -z + u * s + v * c]), h: 11.6, wall: hex, gable: hex, blind: 1, cap: hex, noPlant: 1 };
 };
 /** The `floor` of these, and of the eastern deck, is set by hand in the list: the game's ground lies up to 4 m higher at their southern ends, where the city's survey has it level. Once it is right, `floor` and `exact` can go, and `floor` in FLATS_DECKS.
- * The houses that wind round their yards: yellow brick on a pale foot and balconies with red fronts, as on a photo of the Freja school from the air; hips at the ends too. Where each balcony is, is a guess. */
-const court = (turn, rooms) => ({ style: LAMELLA, walls: ['#dcb063'], brick: 1, foot: [0.9, '#d6d1c4'], sober: 1, roof: 'gabled', hips: 1, pitch: 0.2, eaves: 0.45, tiles: 1, felt: '#75614f', lights: 0, stack: 0, turn, tower: rooms.map(plant), balcony: { cols: ['#ad5f4e'], every: 3, from: 1 } });
+ * The houses that wind round their yards: yellow brick on a pale foot and balconies with red fronts, as on a photo of the Freja school from the air; hips at the ends too. Dark felt on the roof, smooth in the photo of 2025. Where each balcony is, is a guess. */
+const court = (turn, rooms) => ({ style: LAMELLA, walls: ['#dcb063'], brick: 1, foot: [0.9, '#d6d1c4'], sober: 1, roof: 'gabled', hips: 1, pitch: 0.2, eaves: 0.45, felt: '#565a5c', pasted: 1, lights: 0, stack: 0, turn, tower: rooms.map(plant), balcony: { cols: ['#ad5f4e'], every: 3, from: 1 } });
 
 const deck = (col, cap = CONCRETE) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: SHADE, walls: [SHADE], roof: 'flat', cap, board: 1.1, deck: [col], noPlant: 1, paved: 1, street: 1 });
 const deckHigh = deck('#a59f99', '#d9d7d0'), deckLow = deck('#a89a94');
@@ -34,7 +34,7 @@ const { LOOKS, named } = nameLooks('grimmeredFlats', [
   [-4475.4, 5488.9, gallery([back([-4478.4, -5484.4]), front([-4472.4, -5493.4], [0.754, 0.537, 0.231])])],
   [-4432.9, 5503.1, gallery([back([-4430.0, -5507.5]), front([-4435.9, -5498.6], [0.112, 0.605])])],
   [-4355.4, 5602.4, court([[-4312.1, -5651.3], [-4279.0, -5701.6], [-4224.9, -5665.8], [-4271.0, -5595.8], [-4310.0, -5621.7], [-4333.3, -5586.4], [-4294.2, -5560.5], [-4331.9, -5503.3], [-4396.9, -5546.3], [-4367.7, -5590.7], [-4402.8, -5613.9], [-4431.9, -5569.4], [-4486.0, -5605.3], [-4444.5, -5668.4], 6.45], [[-4446.5, 5578.5, 33], [-4402.5, 5611.5, 33], [-4470.3, 5625.3, -57]])],
-  [-4383.2, 5720.5, court([[-4336.0, -5739.5], [-4379.0, -5767.9], [-4425.0, -5697.9], [-4382.0, -5669.6], 6.45], [[-4400, 5679.5, 33], [-4401, 5735, -57], [-4353.3, 5749.3, 33]])],
+  [-4383.2, 5720.5, court([[-4336.0, -5739.5], [-4379.0, -5767.9], [-4425.0, -5697.9], [-4382.0, -5669.6], 6.45], [[-4400, 5679.5, 33, PALE], [-4401, 5735, -57, PALE], [-4353.3, 5749.3, 33, PALE]])],
   ...all(deckHigh, [[-4349.6, 5421.4]]),
   ...all(deckLow, [[-4285.2, 5508.1], [-4207.4, 5610.9]]),
   ...all(bins, [[-4265.9, 5543.6], [-4399.9, 5358.9], [-4186.6, 5666.4]]),

@@ -16,9 +16,24 @@ const plates = (x, z, felt) => [x, z, high(['#dcdcd6'], felt, { fields: { col: '
 /** Klang's two: cream, plain. */
 const cream = (x, z) => [x, z, high(CREAM, '#5f676b', { balcony: railed('#e9e4d2', SOUTH), works: [box(x, z, [1, 0], 7, 5, 2.6, 'dark')] })];
 /** Eleven white towers under green sheet, so nearly flat that they are drawn flat; navy balconies in the south, the lift house north of the middle. */
-const green = ([x, z]) => [x, z, high(WHITE, '#9dbfb3', { balcony: { cols: [NAVY], every: 2, from: 0, min: 9, to: SOUTH }, works: [box(x, z - 3, [1, 0], 6, 4, 2.6, 'dark')] })];
-const point = hipped(BLUE, '#8b98a0', { pitch: 0.36, balcony: railed(FROST, SOUTH) });
+const green = ([x, z]) => [x, z, high(WHITE, '#7fb09f', { balcony: { cols: [NAVY], every: 2, from: 0, min: 9, to: SOUTH }, works: [box(x, z - 3, [1, 0], 6, 4, 2.6, 'dark')] })];
+const point = hipped(BLUE, '#74868f', { pitch: 0.36, balcony: railed(FROST, SOUTH) });
 const inner = (to) => slab(RED, '#535b61', { ...BRICKS, tiles: 1, to }), outer = (to) => slab(WHITE, '#565e64', { tiles: 1, to });
+
+const WORKS = { style: INDUSTRY, walls: ['#c9ccca', '#b9bdbd', '#dcdcd6', '#a08372', '#8f9aa1', '#c6b48f'], roof: 'flat' };
+// Roofs of works and shops as `works` (roof-works.js), traced on the aerial photo; how high they rise is a guess.
+/** Six teeth side by side, darker to the east, a pale gutter between them. */
+const TEETH = [{ at: [-4731.2, -583.9, -4738.7, -560.9, -4704.8, -550, -4697.4, -573], skin: ['dark', 'soot'], walls: 0.7, rise: 1.7, rows: 6, fill: 0.93 }];
+/** Two wide roofs with a ridge each, one cream and one grey, a flat strip beside them and a flat part in the north-east, and a low green roof along the street. */
+const WIDE = [
+  { at: [-4884.6, -137.9, -4880.9, -136.4, -4894.7, -98.6, -4898.2, -100.2], skin: 'dark', walls: 0.05 },
+  { at: [-4880.8, -136.6, -4900.6, -81.3, -4878.9, -73.4, -4859, -128.1], skin: ['drab', 'stone'], walls: 0.4, rise: 1.4 },
+  { at: [-4859, -128.1, -4877.5, -76.8, -4858.6, -69.9, -4840.3, -120.7], skin: ['zinc', 'steel'], walls: 0.4, rise: 1.4 },
+  { at: [-4840.3, -120.7, -4828.4, -116, -4834.1, -100.3, -4845.5, -104.5], skin: 'slate', walls: 0.3 },
+  { at: [-4878.7, -73, -4860.1, -66, -4858.6, -69.9, -4877.5, -76.8], skin: 'verdigris', walls: 0.2, rise: 0.8, ridge: 1 },
+];
+/** A storey for plant in the shape of an L on a roof of felt. */
+const PLANT = [{ at: [-4740, 176.6, -4718.4, 176.6, -4718.4, 183.4, -4740, 183.4], skin: 'tarred', walls: 2.6 }, { at: [-4736.2, 183.4, -4729.4, 183.4, -4729.4, 201.4, -4736.2, 201.4], skin: 'tarred', walls: 2.6 }];
 
 const { LOOKS: BIG, named: HOUSES } = nameLooks('biskopWest', [
   plates(-4583.6, -879.8, '#5f686c'), plates(-4550.3, -845.6, '#dfe2e0'), plates(-4544.8, -797.7, '#dfe2e0'), plates(-4544.6, -752.7, '#5f686c'), plates(-4548.2, -707.3, '#5f686c'),
@@ -32,7 +47,8 @@ const { LOOKS: BIG, named: HOUSES } = nameLooks('biskopWest', [
   [-4688.2, -810.9, low(RED, '#6a7176', 'flat', BRICKS)],
   [-4656, -733.1, low(RED, '#5f6b74', 'flat', BRICKS)], [-4682.4, -670.6, low(RED, '#4f5a63', 'hipped', { ...BRICKS, pitch: 0.25 })],
   [-4701.1, -730.3, { ...hall('#94594a', '#4f5a63', 'gabled'), brick: 1 }],
-  [-4718.1, -567, low(WHITE, '#3f474d')], // shops by the roundabout, under black felt
+  [-4718.1, -567, low(WHITE, '#a39e97', 'flat', { noPlant: 1, works: TEETH })], // shops by the roundabout, under black felt
+  [-4864.4, -102, { ...WORKS, walls: ['#c9ccca'], noPlant: 1, works: WIDE }], [-4717.9, 190, { ...WORKS, walls: ['#dcdcd6'], noPlant: 1, felt: '#6d7780', works: PLANT }],
   [-4655.8, -818.6, { ...hall('#94594a', '#d3d7d5'), brick: 1 }],
   [-4563, -653.7, low(YELLOW, TILES, 'gabled', { ...BRICKS, tiles: 1 })], [-4572.2, -640, low(YELLOW, TILES, 'gabled', { ...BRICKS, tiles: 1 })],
   // Helge Zimdahls gata: four floors in blue plaster, slabs of three between them; the low houses at the southern ends of the north-western four
@@ -72,7 +88,6 @@ const CELLS = [
   [-4894, -31, [[-4887.4, -49.4, -4889, -44.9, 9, 0.7], [-4889.9, -42.5, -4891.8, -36.9, 9, 0.7], [-4893, -34, -4896.7, -23, 8, 0.7]]], // too low for a parapet: the roof lies higher
   [-4978, -114, [[-4975.9, -126.6, -4975.9, -112.8, 1.7], [-4972.2, -126.6, -4972.2, -112.8, 1.7]]],
 ];
-const WORKS = { style: INDUSTRY, walls: ['#c9ccca', '#b9bdbd', '#dcdcd6', '#a08372', '#8f9aa1', '#c6b48f'], roof: 'flat' };
 export const LOOKS = {
   ...BIG,
   // Works and shops: walls by lot, since no photo shows them; the roofs keep the colour they have in the aerial photo

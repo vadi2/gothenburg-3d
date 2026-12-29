@@ -1,7 +1,8 @@
 // The packed layers the game loads say the same as the JSON in git, after the build (pipeline/pack.py). No browser, a second.
 // Usage: npm run build && node tests/packed-layers.mjs
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
+import { filesAhead } from '../src/core/ahead.js';
 import { unpackLayer } from '../src/core/unpack.js';
 
 let bad = 0;
@@ -29,6 +30,9 @@ for (const name of ['buildings', 'roads', 'water', 'landuse', 'furniture', 'tree
 }
 
 // Two pull requests that change the same house, and a merge that keeps both.
-const seen = new Map(), twice = json('public', 'buildings').buildings.filter((b) => { const k = String(b.r); return seen.has(k) || !seen.set(k, 1); });
-check('no house is there twice', !twice.length, twice.slice(0, 5).map((b) => b.r[0].slice(0, 2)).join('; '));
+const seen = new Map(), twice = [...json('public', 'buildings').buildings, ...json('dist', 'far-houses').buildings].filter((b) => { const k = String(b.r); return seen.has(k) || !seen.set(k, 1); });
+check('no house is there twice, nor in two lists of pipeline/far_layers.py', !twice.length, twice.slice(0, 5).map((b) => b.r[0].slice(0, 2)).join('; '));
+// What the game fetches before anybody asks for it
+const missing = filesAhead('standard').filter((file) => !existsSync(`dist/${file}`)); // all of them: Cinematic fetches fewer
+check('every file in src/core/ahead.js is in the build', !missing.length, missing.join(', '));
 process.exit(bad ? 1 : 0);
