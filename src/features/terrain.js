@@ -1,6 +1,7 @@
 // Hills. Loads the height grid (pipeline/build_terrain.py: the city's laser-scanned ground), makes ctx.heightAt follow it
 // and draws the ground. Flat layers are laid onto the hills later by terrain-drape.js.
 // The river, canals and quays are y = 0.
+import { ASPHALT_GREY } from '../core/asphalt-look.js';
 import { inside } from '../core/beyond-edge.js';
 import { withStrips } from '../core/beyond-edge.js';
 import { HILL, NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
@@ -367,8 +368,8 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float ope
     return mix(slab, vec3(0.31, 0.293, 0.277) * (1.0 + grit * 0.5) * (1.0 - 0.4 * pLine(abs(min(rim.x, rim.y) - 0.15), 0.01, pixel)), kerb);
   }
   groundPhoto = G_ASPHALT;
-  vec3 asphalt = mix(vec3(0.17, 0.168, 0.166), vec3(0.225, 0.213, 0.195), clamp(0.5 + wide * 1.2 + mid.r * 0.9, 0.0, 1.0));
-  asphalt *= 1.0 + (field - 0.7) * 0.5 + grit * 0.5 + mid.g * 0.25 - stain * 0.3 + walked * 0.12;
+  // The grey of the streets (core/asphalt-look.js) in one even tone, as car parks and yards have in the city's aerial photo: clouds in it look like poured concrete.
+  vec3 asphalt = ${ASPHALT_GREY} * (0.97 + (field - 0.7) * 0.3 + wide * 0.15 + grit * 0.5 + near.g * 0.08 - stain * 0.05);
   float crack = max(near.b, 0.0) * smoothstep(0.0, 0.25, mid.g + 0.05) + max(mid.b, 0.0) * 0.6;
   asphalt *= 1.0 - 0.75 * clamp(crack * 1.6, 0.0, 1.0);
   // One mended patch in some of the 9 x 7 m cells.
@@ -378,7 +379,7 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float ope
     vec2 d = abs((fract(g) - 0.5) * vec2(9.0, 7.0)) - half2 + near.g * 0.04;
     float edge = max(d.x, d.y);
     float inside = 1.0 - smoothstep(-pixel, pixel, edge);
-    asphalt = mix(asphalt, mix(asphalt, vec3(0.115, 0.115, 0.117), 0.65) * (1.0 + (luck - 0.8) * 1.5 + grit * 0.35), inside * 0.85);
+    asphalt = mix(asphalt, mix(asphalt, vec3(0.095, 0.096, 0.098), 0.65) * (1.0 + (luck - 0.8) * 1.5 + grit * 0.35), inside * 0.85);
     asphalt *= 1.0 - 0.4 * pLine(abs(edge + near.r * 0.05), 0.02, pixel) * smoothstep(-0.25, 0.1, near.g + mid.b);
   }
   return asphalt;

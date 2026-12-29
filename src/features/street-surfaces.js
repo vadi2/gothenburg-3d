@@ -439,10 +439,10 @@ const COMMON = (deep) => /* glsl */`
       if (rim < 0.0) discard;
       return gardenStone(smoothstep(0.1, 1.2, edge - 0.5 * blotch.x), blotch.z) * mix(0.84, 1.0, smoothstep(0.02, 0.16 + soft, rim)); // in the shade of the cut edge; not darker, for paths cross each other
     }
-    if (kind > 2.5) { // asphalt, old and pale: grass creeps over its sides, and moss and grit lie where nobody walks
+    if (kind > 2.5) { // asphalt, a little warmer than that of the streets and no paler, as 666 of them are in the aerial photo of 2025: grass creeps over its sides, and moss and grit lie where nobody walks
       vec3 tone = asphalt(1.0, 0); float rim = edge - 0.14 * blotch.y - 0.1 * fine.x - 0.12 * tufts.y + 0.1;
       if (rim < 0.0) discard;
-      vec3 c = (reddish ? vec3(0.23, 0.172, 0.152) : vec3(0.225, 0.212, 0.196)) * tone * mix(0.8, 1.06, smoothstep(0.1, 0.7, edge)) + stones;
+      vec3 c = (reddish ? vec3(0.23, 0.172, 0.152) : vec3(0.152, 0.149, 0.144)) * tone * mix(0.8, 1.06, smoothstep(0.1, 0.7, edge)) + stones;
       return reddish ? c : mix(vec3(0.15, 0.145, 0.08) * (0.45 + 0.6 * tone), c, smoothstep(0.0, 0.2, rim - 0.12 * tufts.x)); // no moss on the reddish: paving of the same colour goes on beside it
     }
     float grit = texture2D(pattern, vStreet * 0.71).r, wear = 0.72 + 0.3 * blotch.x + 0.26 * blotch.z;
