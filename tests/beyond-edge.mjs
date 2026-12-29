@@ -28,6 +28,17 @@ const [west, south, east, north] = json('meta.json').extent_m, { segments } = re
 const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
 const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game asks for it
 
+// Houses whose floor was set by hand (`exact`) do not follow the ground: when pipeline/far_heights.py changed it, a school stood 7 m over its yard and a parking deck lay in the hill.
+{
+  const { buildings } = json('far-houses.json'), { settleHeights } = await import('../src/buildings/classify.js');
+  settleHeights({ stats: {} }, buildings);
+  const set = buildings.filter((b) => b.exact), off = set.map((b) => {
+    const r = b.r[0], under = r.flatMap((v, i) => (i % 2 ? [] : [ground(v / 10, -r[i + 1] / 10)])), top = Math.max(...under);
+    return { at: [r[0] / 10, -r[1] / 10], above: b.floor - top, covered: top - b.floor - b.h / 10 };
+  }).filter(({ above, covered }) => above > 2.5 || covered > 0);
+  check(set.length > 80 && !off.length, `none of the ${set.length} houses beyond the city whose floor is set by hand stands more than 2.5 m over its ground, or in it up to the roof${off.map(({ at, above }) => ` ${at}: ${above.toFixed(1)}`)}`);
+}
+
 // The land around meets the ground of the city along the whole edge of its height grid, and does not lie over the river.
 {
   const x1 = inner.x0 + (inner.cols - 1) * inner.cell, z1 = inner.z0 + (inner.rows - 1) * inner.cell, step = 1e-6;

@@ -290,8 +290,7 @@ vec3 openLand(vec2 p, vec2 q, vec3 near, vec3 mid, float wide, float grit, float
   if (kind < 0.34) {
     // Rows of bays, 2.5 x 5 m, on either side of an aisle; the paint is mostly worn away.
     vec2 l = (fract(lot) - 0.5) * vec2(60.0, 48.0), rim2 = vec2(30.0, 24.0) - abs(l) - vec2(12.0, 8.0) * vec2(pHash(floor(lot) + sign(l.x)), pHash(floor(lot) + 7.0 + sign(l.y))); // no two the same size
-    float inside = smoothstep(1.6, 1.9, min(rim2.x, rim2.y) + near.g * 1.6) * smoothstep(0.93, 0.97, paved + near.g * 0.03) // not on verges
-      * (1.0 - smoothstep(0.004, 0.008, 1.0 - vGround.y)); // nor on a bank: nobody parks where it is steeper than some 9 to 13 %
+    float inside = smoothstep(1.6, 1.9, min(rim2.x, rim2.y) + near.g * 1.6) * smoothstep(0.93, 0.97, paved + near.g * 0.03); // not on verges
     float y = mod(l.y + 24.0, 16.0), bay = step(min(y, 16.0 - y), 5.0);
     float line = max(pLine(abs(mod(l.x, 2.5) - 1.25), 0.05, pixel) * bay, pLine(min(y, 16.0 - y), 0.05, pixel));
     line *= step(2.5, min(rim2.x, rim2.y)) * smoothstep(-0.25, 0.12, near.r * 0.7 + mid.r + grit * 0.5) * 0.75;

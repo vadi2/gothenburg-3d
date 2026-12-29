@@ -131,7 +131,8 @@ export default {
       const cover = (deck) => { // a house of cars, with more of them on its roof
         if (!houses.length) return;
         const ring = flatToXZArray(flat(deck.ring)), [x0, z0, x1, z1] = deck.rows[0], house = houses.find((b) => pointInRing((x0 + x1) / 2, (z0 + z1) / 2, flatToXZArray(b.r[0])));
-        const level = (house?.top ?? (deck.floor ?? Math.min(...deck.ring.map(([x, z]) => ctx.farGround(x, z)))) + deck.high) - PARAPET;
+        const floor = () => deck.floor ?? Math.min(...deck.ring.map(([x, z]) => ctx.farGround(x, z))); // of a deck that no house stands under
+        const level = house?.top ?? floor() + deck.high - PARAPET;
         const roof = Object.create(ctx, { groundAt: { value: (x) => level - LIFT + 0.02 + (deck.split && x > deck.split[0] ? deck.split[1] : 0) }, blockedAt: { value: () => false }, postAt: { value: null }, trees: { value: null } }); // the house under it is no obstacle
         for (const row of deck.rows) jobs.push([roof, row, (x, z) => pointInRing(x, z, ring)]);
       };
