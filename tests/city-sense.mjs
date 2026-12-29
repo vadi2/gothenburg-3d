@@ -762,7 +762,7 @@ try {
     if (o) found('thing in front of a door', w[0], w[1], o[5]);
   }
   console.log(`Looked at ${city.all.length} buildings, ${r.shops} shops and`, JSON.stringify(r.kinds));
-  for (const k of ['lamp', 'bench', 'tree', 'bin', 'mast', 'sign', 'bike', 'vehicle']) if (!r.kinds[k]) errors.push(`no ${k} was placed, so none was checked`);
+  for (const k of ['lamp', 'bench', 'tree', 'bin', 'mast', 'sign', 'bike', 'vehicle', 'pillar']) if (!r.kinds[k]) errors.push(`no ${k} was placed, so none was checked`);
   if (!r.shops) errors.push('no shops were checked');
   if (homes.size < 10_000) errors.push(`only ${homes.size} houses with doors were checked`);
   console.log(`and at ${r.people} people in ${r.places} places, and straight down on streets and tracks in ${r.looked} places, and landed on ${r.landed} ramps and streets under bridges`);
