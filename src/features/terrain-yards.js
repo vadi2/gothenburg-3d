@@ -1,7 +1,7 @@
 // What stands about on industrial land and building sites: rows of containers, stacks of pallets and paving stones, cable
 // drums, concrete pipes, skips, barriers and heaps of sand. Where such land is comes from the map; what stands there is
 // invented, but always in the same places; on the depots of yards/goods-rows.js and in the yards of yards/brunnsbo-works.js it is what the aerial photo shows. Each yard is laid out along its longest side, with lanes left to drive in.
-// Everything is placed once, a little per frame. Each kind is one instanced mesh that holds what is near the camera.
+// Everything is placed once, a little per frame. Each kind is one instanced mesh that holds what is near the camera; from farther away and from the air a few faces stand for each of them (`distant`).
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { boardLook, grain, BARE } from '../core/board-look.js';
 import { Grid } from '../core/spatial.js';
@@ -12,18 +12,22 @@ import { groundNoise } from './terrain.js';
 import { indexGreen } from './terrain-tree-beds.js';
 import { layersOf } from '../core/spare-time.js';
 import { DEPOTS } from '../yards/goods-rows.js';
+import { far, YARD } from '../yards/far.js';
 import { GOODS as BRUNNSBO_GOODS, PAINTS, WORKS as BRUNNSBO_WORKS } from '../yards/brunnsbo-works.js';
+import { GOODS as KROKSLATT_GOODS, WORKS as KROKSLATT_WORKS } from '../yards/krokslatt-yards.js';
+import { GOODS as OLD_RIVER_GOODS, WORKS as OLD_RIVER_WORKS } from '../yards/old-river-yards.js';
 import { GOODS as RAILWAY_GOODS, WORKS as RAILWAY_WORKS } from '../yards/railway-works.js';
 import { GOODS as NORTH_RAILWAY_GOODS, WORKS as NORTH_RAILWAY_WORKS } from '../yards/railway-works-north.js';
+import { GOODS as LAST_GOODS, WORKS as LAST_WORKS } from '../yards/slatta-damm-last-yards.js';
 import { GOODS as SLATTA_GOODS, WORKS as SLATTA_WORKS } from '../yards/slatta-damm-works-yard.js';
 import { GOODS as TUVE_GOODS, WORKS as TUVE_WORKS } from '../yards/tuve-works-yard.js';
 import { GOODS as TUVEVAGEN_GOODS, WORKS as TUVEVAGEN_WORKS } from '../yards/tuvevagen-works-yard.js';
 
-const GOODS = [...BRUNNSBO_GOODS, ...SLATTA_GOODS, ...TUVE_GOODS, ...TUVEVAGEN_GOODS, ...RAILWAY_GOODS, ...NORTH_RAILWAY_GOODS], WORKS = [...BRUNNSBO_WORKS, ...SLATTA_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...RAILWAY_WORKS, ...NORTH_RAILWAY_WORKS]; // where a photo says what stands there
+const GOODS = [...BRUNNSBO_GOODS, ...SLATTA_GOODS, ...LAST_GOODS, ...TUVE_GOODS, ...TUVEVAGEN_GOODS, ...RAILWAY_GOODS, ...NORTH_RAILWAY_GOODS, ...OLD_RIVER_GOODS, ...KROKSLATT_GOODS], WORKS = [...BRUNNSBO_WORKS, ...SLATTA_WORKS, ...LAST_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...RAILWAY_WORKS, ...NORTH_RAILWAY_WORKS, ...OLD_RIVER_WORKS, ...KROKSLATT_WORKS]; // where a photo says what stands there
 const LEVELS = { standard: { large: 230, small: 100 }, cinematic: { large: 420, small: 190 } }; // m to which they are drawn
 const ROOM = 220;       // at most this many of each kind, or its own `room`
 const STEP = 6;         // m the camera may move before the nearest are chosen again
-const MAX_ABOVE = 90;   // m above the ground at which they are too small to matter
+const MAX_ABOVE = 90;   // m above the ground from which only the few faces of `distant` are drawn
 const CELL = 19;        // m; one group in each square of this size, less than 15 m wide
 const HOUSE_CLEAR = 4;  // m from a wall: people have to get in and out
 const CLEAR = 7;        // m from the middle of a street or path that stays free, more for wide streets
@@ -36,7 +40,7 @@ export const KINDS = {
   skip: { hx: 0.95, hz: 1.9, h: 1.35, large: true, wall: true, room: 300 },
   heap: { hx: 2.7, hz: 2.7, h: 1.8, large: true },
   pallets: { hx: 0.4, hz: 0.6, h: 0.9 },
-  stones: { hx: 0.45, hz: 0.6, h: 1 },
+  stones: { hx: 0.45, hz: 0.6, h: 1, room: 300 }, // the yard for stone in far/hokalla.js has more: the farthest stay plain boxes
   drum: { hx: 0.45, hz: 0.8, h: 1.6 },
   pipes: { hx: 1.05, hz: 1.25, h: 1.3 },
   barrier: { hx: 0.3, hz: 1, h: 0.8 },
@@ -74,7 +78,7 @@ export default {
     const { THREE, scene, camera, terrain } = ctx;
     if (!terrain) return;
     const reach = LEVELS[ctx.quality] ?? LEVELS.standard;
-    const materials = { large: goods(THREE, reach.large), small: boardLook(ctx, goods(THREE, reach.small)) };
+    const materials = { large: goods(THREE, reach.large), small: boardLook(ctx, goods(THREE, reach.small)), afar: goods(THREE, 1e6) }; // afar: never sinks into the ground
     const meshes = {}, model = models(THREE);
     for (const kind in KINDS) {
       const mesh = meshes[kind] = new THREE.InstancedMesh(model[kind], materials[KINDS[kind].large ? 'large' : 'small'], KINDS[kind].room ?? ROOM);
@@ -90,18 +94,22 @@ export default {
     const at = new THREE.Vector2(Infinity, 0), m = new THREE.Matrix4(), up = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
     const lean = new THREE.Quaternion(), spin = new THREE.Quaternion(), pos = new THREE.Vector3(), size = new THREE.Vector3(), n = [0, 1, 0];
     function placeOf(t, h) { // worked out once, when first seen
+      if (t.y !== undefined) return new Float32Array(m.compose(pos.set(t.x, t.y, t.z), spin.setFromAxisAngle(Y, t.rot), size.set(t.wide, t.tall, t.long)).elements);
       terrain.normalAt(t.x, t.z, n, 0);
       lean.setFromUnitVectors(Y, up.set(...n)).multiply(spin.setFromAxisAngle(Y, t.rot));
       pos.set(t.x, ctx.heightAt(t.x, t.z) - 0.02, t.z).addScaledVector(up, t.level * h * t.tall);
       return new Float32Array(m.compose(pos, lean, size.set(t.wide, t.tall, t.long)).elements);
+    }
+    function fill(mesh, kind, items) {
+      const places = mesh.instanceMatrix.array, tints = mesh.instanceColor.array;
+      items.forEach((t, i) => { places.set(t.place ??= placeOf(t, KINDS[kind].h), 16 * i); tints.set(t.tint, 3 * i); });
     }
     function show(kind, x, z) {
       const mesh = meshes[kind], near = [], far = (KINDS[kind].large ? reach.large : reach.small) + STEP;
       for (const t of placed[kind].near(x, z, far)) { const d = Math.hypot(t.x - x, t.z - z); if (d < far) near.push([d, t]); }
       const room = mesh.instanceMatrix.count;
       if (near.length > room) near.sort((a, b) => a[0] - b[0]).length = room;
-      const places = mesh.instanceMatrix.array, tints = mesh.instanceColor.array;
-      near.forEach(([, t], i) => { places.set(t.place ??= placeOf(t, KINDS[kind].h), 16 * i); tints.set(t.tint, 3 * i); });
+      fill(mesh, kind, near.map(([, t]) => t));
       mesh.count = near.length;
       mesh.visible = near.length > 0;
       mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
@@ -110,8 +118,8 @@ export default {
     ctx.onUpdate((dt) => {
       if (!ctx.trees) return; // planted during the first seconds
       if (!placed) {
-        // After the parked cars, or a barrier and a car end up on one spot, depending on who was faster (not for ever: ?only=... may leave the cars out).
-        const there = ctx.stats.parked || !ctx.traffic || ++waited > 900;
+        // After the parked cars, or a barrier and a car end up on one spot, depending on who was faster (not for ever: ?only=... may leave the cars out). And after far-yards.js, which always ends the wait: with [] if it fails.
+        const there = (ctx.stats.parked || !ctx.traffic || ++waited > 900) && ctx.farContainers !== null;
         if (!job && (!there || ctx.postsIndexed === false || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees the cars one frame later
         job ??= place(ctx);
         let step;
@@ -120,6 +128,16 @@ export default {
         placed = {};
         terrain.yards = step.value; // what stands where
         for (const kind in KINDS) { placed[kind] = new Grid(32); ctx.stats[`yard_${kind}`] = step.value[kind].length; }
+        for (const [kind, geometry] of Object.entries(distant(THREE))) { // still by itself, core/perf.js draws what is in view of it
+          const items = step.value[kind].filter((t) => !t.boxed);
+          if (!items.length) continue;
+          const mesh = new THREE.InstancedMesh(geometry, materials.afar, items.length);
+          mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * items.length), 3);
+          fill(mesh, kind, items);
+          mesh.name = `yard-${kind}-far`;
+          mesh.castShadow = mesh.receiveShadow = true;
+          scene.add(mesh);
+        }
         for (const kind in KINDS) {
           const items = step.value[kind], { hx, hz, wall } = KINDS[kind], sides = (t) => [hx * t.wide, hz * t.long];
           for (const t of items) placed[kind].insert(t, t.x, t.z, t.x, t.z);
@@ -190,6 +208,9 @@ function* place(ctx) {
     for (let i = 0; i < 12; i++) if (ctx.blockedAt(...spot(t, (hx + clear) * Math.cos(i * 0.5236), (hz + clear) * Math.sin(i * 0.5236)))) return false;
     const X = hx + 0.5, Z = hz + 0.5, nx = Math.max(2, Math.ceil(2 * X / APART)), nz = Math.max(2, Math.ceil(2 * Z / APART));
     for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) if (!free(...spot(t, (2 * i / nx - 1) * X, (2 * j / nz - 1) * Z), rings, seen)) return false;
+    // The corner of a parked car does fit between two of those points, and postAt knows cars without their corners: round the outline closer together, and wider.
+    const steps = Math.ceil((2 * Math.max(hx, hz)) / 0.6);
+    for (let i = 0; i <= steps; i++) { const u = 2 * i / steps - 1; for (const [a, b] of [[u * hx, hz], [u * hx, -hz], [hx, u * hz], [-hx, u * hz]]) if (ctx.postAt?.(...spot(t, a, b), 0.8)) return false; }
     return true;
   };
 
@@ -215,6 +236,15 @@ function* place(ctx) {
       const paint = paints ? PAINTS[paints[(i + level) % paints.length]] : [1, 1, 1], worn = 0.8 + 0.4 * h(40 + level);
       out[kind].push({ x, z, rot: rot + (h(30 + level) - 0.5) * 0.02 + (h(50) < 0.5 ? Math.PI : 0), level, wide, tall, long, tint: paint.map((v) => v * worn) });
     }
+  }
+  if (terrain.drawnAt) for (const [kind, x, z, turn, colour, long, wide] of far('GOODS')) { // none beyond the map without its ground
+    const { hx, hz } = KINDS[kind];
+    out[kind].push({ x, z, y: terrain.drawnAt(x, z) + YARD, rot: (turn * Math.PI) / 180 + Math.PI / 2, level: 0, wide: wide ? wide / (2 * hx) : 1, tall: 1, long: long ? long / (2 * hz) : 1, tint: new ctx.THREE.Color(colour).toArray() });
+  }
+  // Those of far-yards.js: upright, at the height given there. They are solid already, so level 1: only level 0 gets a collider and a shade on the ground
+  for (const { kind = 'container', x, z, y, rot, wide, tall, long, colour } of ctx.farContainers ?? []) {
+    const model = KINDS[kind], turned = hash(x * 10, z * 10, 1) < 0.5 ? Math.PI : 0;
+    out[kind].push({ x, z, y, rot: rot + turned, level: 1, boxed: true, wide: wide / (2 * model.hx), tall: tall / model.h, long: long / (2 * model.hz), tint: new ctx.THREE.Color(colour).toArray() });
   }
   yield;
 
@@ -257,7 +287,8 @@ function* place(ctx) {
 
 // ---------- Models: plain geometry with a colour per corner; the paint comes from the instance ----------
 
-export function models(THREE) {
+/** What both the models and what stands for them from afar are made with. */
+const shaping = (THREE) => {
   /** Triangles or quads [a, b, c, (d)], each flat, anticlockwise seen from outside. */
   const faces = (list) => {
     const pos = [], nor = [], col = [], u = new THREE.Vector3(), v = new THREE.Vector3();
@@ -279,6 +310,11 @@ export function models(THREE) {
     for (let i = 0; i < a.length; i++) a[i] = c[i % 3];
     return g.setAttribute('color', new THREE.BufferAttribute(a, 3));
   };
+  return { faces, dye };
+};
+
+export function models(THREE) {
+  const { faces, dye } = shaping(THREE);
   /** From corner to corner. */
   const box = (x0, y0, z0, x1, y1, z1, k = 1) => dye(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), k);
   const both = (fn) => [-1, 1].flatMap(fn);
@@ -424,6 +460,31 @@ export function models(THREE) {
   return {
     container: container(), hut: hut(), skip: skip(), heap: heap(), drum: drum(), pipes: pipes(), barrier: barrier(), timber: timber(), stones: wooden(stones, (i) => i < onPallet),
     pallets: wooden([0, 1, 2, 3, 4, 5].flatMap((i) => pallet(i * 0.147, i % 3 === 1 ? WOOD : GREY_WOOD, 0.03 * (hash(i, 0, 33) - 0.5))), () => true),
+  };
+}
+
+/** What stands for each kind from afar: always drawn, and close by hidden inside the model. */
+function distant(THREE) {
+  const { faces, dye } = shaping(THREE);
+  /** Shares of the width and length, and the height of its foot: behind the ribs and the slit between the doors, above the bearers. */
+  const block = ({ hx, hz, h }, wide, long, y = 0) => {
+    const g = new THREE.BoxGeometry(2 * hx * wide, h - 0.08 - y, 2 * hz * long).translate(0, (h - 0.08 + y) / 2, 0);
+    return dye(g.setIndex([...g.index.array].filter((_, i) => i < 18 || i >= 24)), 0.9); // no underside
+  };
+  const skip = () => {
+    const ring = (w, y, l) => [[-w, y, -l], [w, y, -l], [w, y, l], [-w, y, l]];
+    const band = (k, a, b) => a.map((_, i) => [k, a[i], b[i], b[(i + 1) % 4], a[(i + 1) % 4]]);
+    const inside = ring(0.91, 1.3, 1.86), rubble = ring(0.86, 0.7, 1.55);
+    return faces([
+      ...band(1, ring(0.77, 0.12, 1.22), ring(0.92, 1.3, 1.87)), // its walls
+      ...band(1.05, ring(0.99, 1.3, 1.94), inside), // the rim round it
+      ...band(0.5, inside, rubble), // the inside of the walls
+      [[OWN, 0.16, 0.12], ...[...rubble].reverse()],
+    ]);
+  };
+  return {
+    container: block(KINDS.container, 0.928, 0.954), hut: block(KINDS.hut, 0.94, 0.975), timber: block(KINDS.timber, 0.9, 0.975, 0.11),
+    skip: skip(), heap: dye(new THREE.ConeGeometry(2.5, 1.5, 9, 1, true).translate(0, 0.75, 0), 1),
   };
 }
 

@@ -7,7 +7,7 @@ import { piece, slopes } from './lyckholms.js';
 import { at } from './school-jarntorget.js';
 
 const OLD = paint('#9a7a6d', 'brick'), NEW = paint('#a98071', 'brick'), RUBBLE = paint('#8d867c', 'granite'), STONE = paint('#cbbfa6', 'granite'), CREAM = paint('#ddd5c0', 0);
-const TILE = paint('#bd7552', 'tile'), GREEN = paint('#86b3a0', 'copper'), BROWN = paint('#5f5450', 'copper'), DARK = paint('#4f4b4a', 0), SLATE = paint('#414b53', 0), CLOTH = paint('#dcdad2', 0), TABLE = paint('#8b7a66', 0), IRON = paint('#2f3133', 0), LOUVRE = paint('#4d5f55', 0), PANE = paint('#7f979c', 0), RHOMB = paint('#6b7a7c', 0);
+const TILE = paint('#bd7552', 'tile'), GREEN = paint('#86b3a0', 'copper'), BROWN = paint('#5f5450', 'copper'), DARK = paint('#4f4b4a', 0), BELL = paint('#5c6668', 'copper'), HIPS = paint('#686d71', 0), SLATE = paint('#414b53', 0), CLOTH = paint('#dcdad2', 0), TABLE = paint('#8b7a66', 0), IRON = paint('#2f3133', 0), LOUVRE = paint('#4d5f55', 0), PANE = paint('#7f979c', 0), RHOMB = paint('#6b7a7c', 0);
 const CLINKER = paint('#b98a6e', 'step'), GRAVEL = paint('#a3968b', 0), BARK = paint('#4a3a32', 0), KERB = paint('#a9a69e', 'granite'), PAVED = paint('#aeaaa1', 'step'), LEAVES = paint('#66803c', 0), HEDGE = paint('#47582f', 0);
 
 export default [
@@ -92,18 +92,18 @@ function tower(p, f, drop) {
     f.row(e, 5, 10.6, 0.35, 1.3, { ...white, bars: [0, 0], skip: (i) => i === 2 }); f.row(e, 4, 7.2, 0.5, 1.2, { ...white, bars: [0, 1] }); f.row(e, 4, 3.8, 1, 1.7, white); f.row(e, 4, 1, 1, 1.6, white);
   }
   const bell = [[9.3, 0.5, T + 0.1], [8.35, 1.2, 17.3], [8.1, 2.2, 18.8], [7.7, 2.8, 20.8], [6.9, 2.9, 22.7], [5.6, 2.5, 24.2], [4, 1.9, 25.2], [2.7, 1.1, 25.8]];
-  for (let i = 1; i < bell.length; i++) f.slope(oct(bell[i - 1][0], bell[i - 1][1]), oct(bell[i][0], bell[i][1]), bell[i - 1][2], bell[i][2], BROWN);
+  for (let i = 1; i < bell.length; i++) f.slope(oct(bell[i - 1][0], bell[i - 1][1]), oct(bell[i][0], bell[i][1]), bell[i - 1][2], bell[i][2], BELL);
   // Standing seams, and a dormer with a round top on every side.
   for (let i = 1; i < bell.length; i++) for (const [ux, uz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let k = -4; k <= 4; k++) {
     const P = ([h, cut, y]) => { const w = (h - cut) * (k / 4.5); return [cx + ux * h - uz * w, y + 0.03, cz + uz * h + ux * w]; };
-    p.limb(P(bell[i - 1]), P(bell[i]), 0.035, 0.035, BROWN, 3);
+    p.limb(P(bell[i - 1]), P(bell[i]), 0.035, 0.035, BELL, 3);
   }
-  for (const [ux, uz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) f.dormer(cx + ux * 8.2, cz + uz * 8.2, ux, uz, 18.2, 1.7, 2.1, 1.6, BROWN, BROWN, { rise: 0.8, frame: CREAM, bar: CREAM });
-  const round = oct(2.35, 1.38), L = edges(round); f.walls(round, 25.7, 30.6, BROWN); f.band(round, 25.8, 26.3, 0.3, BROWN); f.band(round, 30.2, 30.6, 0.35, BROWN);
-  for (const e of L) f.window(...at(e, e.len / 2), ...e.n, 26.9, 0.85, 2.7, { ...white, frame: BROWN, bar: BROWN, arch: true, lit: 0 });
+  for (const [ux, uz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) f.dormer(cx + ux * 8.2, cz + uz * 8.2, ux, uz, 18.2, 1.7, 2.1, 1.6, BELL, BELL, { rise: 0.8, frame: CREAM, bar: CREAM });
+  const round = oct(2.35, 1.38), L = edges(round); f.walls(round, 25.7, 30.6, BELL); f.band(round, 25.8, 26.3, 0.3, BELL); f.band(round, 30.2, 30.6, 0.35, BELL);
+  for (const e of L) f.window(...at(e, e.len / 2), ...e.n, 26.9, 0.85, 2.7, { ...white, frame: BELL, bar: BELL, arch: true, lit: 0 });
   const cap = [[2.6, 1.52, 30.6], [2.35, 1.38, 31.6], [1.8, 1.05, 32.6], [0.8, 0.47, 33.4], [0.25, 0.14, 34]];
-  for (let i = 1; i < cap.length; i++) f.slope(oct(cap[i - 1][0], cap[i - 1][1]), oct(cap[i][0], cap[i][1]), cap[i - 1][2], cap[i][2], BROWN);
-  p.cyl(0.14, 0.2, 1, 8, BROWN, cx, 34.3, cz); for (const [r, y] of [[0.35, 34.75], [0.6, 35.05], [0.6, 35.35]]) p.cyl(y > 35.2 ? 0.3 : r, r, 0.32, 10, BROWN, cx, y, cz);
+  for (let i = 1; i < cap.length; i++) f.slope(oct(cap[i - 1][0], cap[i - 1][1]), oct(cap[i][0], cap[i][1]), cap[i - 1][2], cap[i][2], BELL);
+  p.cyl(0.14, 0.2, 1, 8, BELL, cx, 34.3, cz); for (const [r, y] of [[0.35, 34.75], [0.6, 35.05], [0.6, 35.35]]) p.cyl(y > 35.2 ? 0.3 : r, r, 0.32, 10, BELL, cx, y, cz);
   p.cyl(0.05, 0.08, 4.4, 6, IRON, cx, 37.6, cz); p.box(1.1, 0.35, 0.05, IRON, cx + 0.5, 38.9, cz);
 }
 
@@ -124,11 +124,11 @@ function north(p, f, drop) {
   const main = rect(37, 59.8, -60.8, -43.2), link = rect(41, 58.6, -43.2, -26.4), E = edges(main), K = edges(link), T = 7.4, S = 6;
   f.walls(main, -drop, T, OLD); f.band(main, -drop, 0.9, 0.12, RUBBLE); f.band(main, T - 0.4, T, 0.5, DARK);
   const lip = p.grow(main, 0.5), brow = p.grow(main, -1.6), peak = p.grow(main, -6.6); // a steep foot with dormers, then flatter
-  f.slope(lip, brow, T - 0.02, T + 2.8, DARK); f.slope(brow, peak, T + 2.8, T + 4.4, DARK); f.hip(43.6, 53.2, -54.2, -49.8, T + 4.4, T + 5.4, DARK, { over: 0 });
+  f.slope(lip, brow, T - 0.02, T + 2.8, HIPS); f.slope(brow, peak, T + 2.8, T + 4.4, HIPS); f.hip(43.6, 53.2, -54.2, -49.8, T + 4.4, T + 5.4, HIPS, { over: 0 });
   p.cyl(0.9, 1.1, 1, 8, GREEN, 48.4, T + 5.6, -52); p.cyl(0.25, 0.8, 0.9, 10, GREEN, 48.4, T + 6.5, -52); p.cyl(0.5, 0.25, 0.4, 10, GREEN, 48.4, T + 7.1, -52); p.cyl(0.06, 0.5, 0.5, 10, GREEN, 48.4, T + 7.5, -52); p.cyl(0.04, 0.05, 1.4, 6, GREEN, 48.4, T + 8.3, -52);
   E.forEach((e, i) => {
     const n = i % 2 ? 6 : 8; f.row(e, n, 4.2, 1.2, 2.1, { ...white, bars: [1, 3] }); f.row(e, n, 1, 1.1, 1.6, white);
-    for (let k = 0; k < 4; k++) { const [x, z] = at(e, ((k + 0.5) * e.len) / 4); f.dormer(x - e.n[0] * 0.45, z - e.n[1] * 0.45, ...e.n, T + 0.9, 1.2, 1.2, 1.4, DARK, DARK, { rise: 0.55, frame: CREAM, bar: CREAM }); }
+    for (let k = 0; k < 4; k++) { const [x, z] = at(e, ((k + 0.5) * e.len) / 4); f.dormer(x - e.n[0] * 0.45, z - e.n[1] * 0.45, ...e.n, T + 0.9, 1.2, 1.2, 1.4, HIPS, HIPS, { rise: 0.55, frame: CREAM, bar: CREAM }); }
   });
   f.walls(link, -drop, S, OLD); f.band(link, -drop, 0.9, 0.12, RUBBLE); f.band(link, S - 0.2, S, 0.4, GREEN); slopes(f, p, 41, 58.6, -43.2, -26.4, S + 0.05, S + 2.4, 'z', GREEN, 0.4);
   for (const e of [K[1], K[3]]) { f.row(e, 6, 3.4, 1.1, 1.8, white); f.row(e, 6, 0.9, 1, 1.5, white); }

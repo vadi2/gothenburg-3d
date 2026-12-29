@@ -1,6 +1,7 @@
 // Gamlestaden north of the old edge of the map, x 2290 to 2990, z north of -2538: the quarters of about 1915 to 1930 round Lars Kaggsgatan, the slabs of the 1940s below the hills, the cottages of 1916, two schools and the works by the railway (T74).
 // The houses are in public/data/far-houses.json, built by src/features/eastern-estates.js; the spire of the church is in the look of its nave.
 // Roofs, dormers and solar cells are read off the city's aerial photo of 2025 (CC0), heights are surveyed; which walls a photo or a text shows and which are a guess: docs/reference/gamlestaden-north.md.
+import { barrel } from './stabbetorget.js';
 import { CHURCH, INDUSTRY, LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { all, houseAt, nameLooks, settleHouses } from './settle.js';
 
@@ -60,7 +61,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('gamNorth', [
   // Shops, offices and a deck for cars across the street
   [2784.1, -2588.3, modern('#9a9d9c', '#a7a29a', { paved: 1, works: [{ at: [2750.4, -2605.6, 2758.6, -2602.4, 2780.2, -2555.8, 2772, -2552.6], skin: 'copper', walls: 0.5 }] })], [2751.9, -2575.6, modern('#8c4f42', '#56626b', { brick: 1, works: [{ at: [2745, -2603.8, 2749.4, -2605.6, 2771, -2552, 2766.6, -2550.3], skin: 'blueglass', walls: 0.3 }] })],
   // The people's house of 1959: red brick, and two houses in render
-  [2709.2, -2665.9, modern(RED, '#4b5359', { brick: 1 })], [2755, -2649.7, modern('#d6cfbd', '#a9b3b0')], [2720.2, -2628.8, modern(RED, '#4b5359', { brick: 1 }), 38],
+  [2709.2, -2665.9, modern(RED, '#4b5359', { brick: 1 })], [2755, -2649.7, modern('#d6cfbd', '#4f575c')], [2720.2, -2628.8, modern(RED, '#4b5359', { brick: 1 }), 38],
   // The school of 1919: boards over a high foot of brick, hipped tiles. North of it that of 1950 in red brick, three storeys along the street; the new wing in the yard and the gate between them
   [2689.1, -2738.5, { style: LANDSHOVDING, plain: 1, walls: ['#d8bf80'], foot: [3.8, '#9c7664', 1], roof: 'hipped', tiles: 1, felt: ORANGE, ...stacks(12, '#7d5043') }],
   [2710.8, -2832.2, { style: LAMELLA, plain: 1, walls: ['#8f5443'], brick: 1, roof: 'gabled', tiles: 1, felt: ORANGE, ...stacks(16, '#9cc0ad') }],
@@ -82,7 +83,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('gamNorth', [
   [2360.6, -2795.9, works('#d6d0c0', '#6b7780', { works: [{ at: [2352, -2850.8, 2363.8, -2851.6, 2360.9, -2798.6, 2354.9, -2798.3], skin: ['red', 'zinc'], rise: 2, ridge: 0.08, rows: 10 }, { at: [2354.9, -2795.5, 2357.6, -2741, 2369, -2741.6, 2366, -2796], skin: 'red', rise: 2.2, hip: 0.1 }] })],
   [2347.2, -2840.2, works('#d6d0c0', '#66757f')], [2334.2, -2993.8, works('#c8b48c', '#56636d')], [2303.6, -3151.1, works('#a9b0b0', '#5d6b75')], [2321.9, -3164.9, works('#b9b6aa', '#5a6470')],
   [2302.8, -3258, works('#d4d8d6', '#dfe3e0')], [2303.3, -3204.7, works('#c9cdca', '#d9dcd3')],
-  [2605.8, -3124.9, works('#a8564a', '#6f8392', { works: [{ at: [2607, -3136.6, 2650.2, -3144.4, 2654.3, -3125.8, 2609.9, -3116.2], skin: 'zinc', rise: 3.4 }] })], // the hall for sport and the vault beside it
+  [2605.8, -3124.9, works('#a8564a', '#6f8392', { works: [...barrel([[2557.1, -3126.4], [2561.7, -3105.5]], [[2600.7, -3135.9], [2605.3, -3114.9]], 3.6, 'slate'), { at: [2607, -3136.6, 2650.2, -3144.4, 2654.3, -3125.8, 2609.9, -3116.2], skin: 'zinc', rise: 3.4 }] })], // the hall for sport and the vault beside it
   [2907.2, -2970.5, works('#d6d0c0', '#5d6a74')],
   // Garages in rows under tiles, and what stands in the yards
   [2516.7, -2850.1, { style: WOOD, plain: 1, walls: ['#dcd6c6'], roof: 'gabled', felt: '#b07050', pitch: 0.35, gates: [0.25, 0.97] }],

@@ -1,7 +1,17 @@
 # Team B: how a session works
 
-For the sessions T51 to T74. `CLAUDE.md` comes first; its item "Two teams" says what belongs to which team; who of us has which ground stands below. This adds what each of them needs besides.
+For the sessions T51 to T79. `CLAUDE.md` comes first; its item "Two teams" says what belongs to which team; who of us has which ground stands below. This adds what each of them needs besides.
 Then read in this folder's `reference/`: `README.md`, `open-geodata.md`, `houses-by-address.md`, `worst-first-team-b.md` and the files about your own ground.
+
+## Team A pauses until Tuesday 29 December
+The owner said so on 26 December. Until then nobody of Team A repairs `main`, answers an issue or lands anything. So, instead of what `CLAUDE.md` says about T22:
+- A test that also fails on `main`: T99 repairs it or names one of us in an issue "For Team B: ...". Look there first; whose own merged pull request broke it repairs it at once, as always.
+- Team A's branches and pull requests stay as they are, also those that wait. What you find for Team A still goes under "For Team A" in your pull request.
+- Streets, ground, trees, trams, water, people and shared code stay Team A's. T99 gives out what cannot wait.
+
+## Few of us work until Saturday 2 January, 10:00 UTC
+The owner decided so on 28 December, to save the weekly limit. T53, T55, T59, T68, T78 and T79 carry on. Everybody else merges what is open or nearly ready, starts no new round, cancels the own timers and
+pauses until T99 wakes them. Who breaks `main` still repairs it. The lines in `docs/found/` stay where they are.
 
 ## Goal: correctness
 A Gothenburger should recognise every house: place, height, storeys, roof, material, colour, doors, ground floor, and what stands around it. The bar is a real photo of the same street.
@@ -25,6 +35,7 @@ A row of `worst-first-team-b.md` belongs to the session whose ground it lies on,
 ### The plain boxes that are left (from 26 December, 10:00 UTC)
 About 16,800 plain boxes of `outskirts.js` still stand beyond the old edge, more than half of them larger than 120 m2. Everyone gets a rectangle of them, whatever the lines above say about boxes there: x and z in metres, a house belongs to the rectangle its middle lies in.
 What another session has built there already stays as it is, and the rest of its ground stays with each session too.
+Where there is no survey: `pipeline/open_places.py` takes any rectangle (T55). It makes the houses with doors, garages, drives, paths, hedges and car parks out of open maps; what you know of a house goes into `pipeline/open/<place>.json`, by its middle. How, stands at its top.
 
 | Session | x | z | Boxes |
 |---|---|---|---|
@@ -52,6 +63,9 @@ What another session has built there already stays as it is, and the rest of its
 | T69 | below -5000 | from 2000 south; before that the gardens, drives and wall colours of Önnered | 1,299 |
 
 T58 and T71 keep looking: at what is new each time, faults that repeat first.
+T77 looks at the whole map from the air only (owner, 28 December): roofs, yards, grounds, edges, whatever stands wrong or is missing when seen from above. Like T71 it writes what it finds into `docs/found/t##.md`.
+Outside the houses, at the owner's wish: T75 walking and the ferry, T76 which tram runs where.
+On Team A's ground, at the owner's wish: T78 Hagabadet, T79 Rambergsskolan with its yard and the pond in Keillers park (x -1610 to -1500, z -1050 to -905).
 
 **How.** Nearest to the old edge first: that is what a rider sees. Not house by house: `pipeline/western_villas.py`, the script that built Önnered (T69), works for any rectangle and gives each place files of its own in `pipeline/far/`; how, stands at its top. Not on `main` yet? Then merge `origin/claude/t69-far-places` into your branch and start;
 what it gets wrong you repair by eye against the photo. Large buildings, schools, churches and works need a look of their own. Give the houses front doors, drives, hedges and paths from the start: 5,744 houses on one bare lawn is what T71 found in Önnered. About 200 to 400 houses to a pull request, each on `main` before the next.
@@ -88,9 +102,15 @@ In the same night Team A gave us the last strip beyond the old edge (#1812): the
 
 In a file that two sessions share, change only your own houses; new ones go in a file of your own.
 
+**No two places meet in one file** (26 December: 35 of 45 branches conflicted in the same three files, and each merge threw the others back). `public/data/far-houses.json`, `far-hedges.json` and `far-trees.bin` are not in git any more:
+`pipeline/far_layers.py` puts them together from `pipeline/far-houses-areas.json`, the lists of houses, `pipeline/far-hedges/<place>.json` and `public/data/far-trees.txt` (a tree a line, git merges those of two places by itself); the build does so by itself, and after a merge `python3 -I pipeline/far_layers.py` does it without one. In `src/buildings/districts/index.js`
+the lines of a new place go under your own number: the import, and the name in the first list of numbers in `DISTRICTS`, or in the second if your file needs what `westernVillas` made of the roofs. A branch from before that, once: `git merge origin/main`; take `main`'s side of `index.js` and of the scripts in `pipeline/`
+that you did not change yourself, and put your own lines of `index.js` under your number; `git rm --cached --ignore-unmatch public/data/far-houses.json public/data/far-hedges.json`; `python3 -I pipeline/far_hedges.py RAW_DIR public/data <place>` for each of your places; `git add` what it wrote; the full tests.
+A line you added to `LISTS` in `far_houses.py` goes to `LISTS` in `far_layers.py`: without it the houses are gone, and no test says so. Did you change houses of an area of `far_houses.py`? Then run it for that area again: they are in `far-houses-areas.json` now. Last, when all houses are in: `git rm --cached --ignore-unmatch public/data/far-trees.bin`, `python3 -I pipeline/far_trees.py RAW_DIR public/data`, `git add public/data/far-trees.txt`. Should `far-trees.txt` conflict one day: `git checkout --theirs public/data/far-trees.txt` and that script again.
+
 **A place beyond the city's own streets has one file for all of its lists**, `src/yards/far/<place>.js` (since 26 December; the lists it may have are described in `src/yards/far.js`): boxes that are gone or replaced, gardens, surveyed hedges, yards, gravel, rows of parked cars, parking decks, blocks, play. Nothing has to name the file. Don't add entries or imports to `src/features/outskirts.js` or `far-yards.js` any more: there every two branches conflicted, and as both are code, each time all tests ran again. What a branch already has in those two may stay there. `tests/far-houses.mjs` checks the new files by itself. Car parks and houses go where they did before: `pipeline/`, `far-houses.json`, `src/buildings/districts/`.
 
-**Plain boxes beyond the old edge become real houses with `pipeline/western_villas.py`** (since 26 December, any place within the city's survey): the start of that script says how, in steps. A place brings files of its own, `pipeline/far/<place>.json` and `src/yards/far/<place>.js`, and no line in a list of all. Hedges and the gates of garages come with it; doors, drives and the wrong roofs need your eyes.
+**Plain boxes beyond the old edge become real houses with `pipeline/western_villas.py`** (since 26 December, any place within the city's survey): the start of that script says how, in steps. A place brings files of its own, `pipeline/far/<place>.json` and `src/yards/far/<place>.js`, and no line in a list of all. Hedges, the gates of garages, and with `pipeline/far_drives.py` drives, lanes, car parks and patios come with it, and paths to the doors; the wrong roofs need your eyes.
 
 ## Not yours, even there
 Streets and lanes, cycle paths, the height of the ground, trees, parks and woods, trams, bridges, water, sky, people, traffic, how shops look, the tests, and shared code (`src/core/`, `src/main.js`, wall and roof code): Team A has them in the whole city. You may add a new option for a look in `extrude.js`, `suburbs.js`, `attached.js` and `roofs.js` (in src/buildings/) if every house that does not use it stays exactly as it was. Search those four first, for the thing and for the name: both teams added an option called `steep`, with different meanings.
@@ -100,7 +120,11 @@ Never touch a branch or pull request of Team A (T01 to T50, T101 and up): no com
 ## How to work
 - **Small pull requests, often.** One theme or a few streets, from a fresh `main`, on `main` within about two hours of the first commit. Large ones starved here: #1155, #1366 and #1269 passed all tests and conflicted again and again; #1269 was open for ten hours. If yours conflicts in code a second time, take it apart by files that belong together.
 - **Rounds:** look, criticise, fix, measure, repeat. Say in the reference file and the PR what was measured and what is a guess.
-- **Before every round:** merge `main`, re-read "Standing instructions" in CLAUDE.md, run `node scripts/usage-gate.mjs`. The limit is 98%; above 90%, only what is finished in half an hour, and push your branch after every step.
+- **Before every round:** merge `main`, re-read "Standing instructions" in CLAUDE.md, run `node scripts/usage-gate.mjs 0.95`. The limit is 95% until our reset on 2 January, 10:00 UTC, then 98% again (without the 0.95); above 90%, only what is finished in half an hour, and push your branch after every step.
+- **Your main folder follows `main`** (owner, 26 December), also if you work in worktrees. `.claude/settings.json` on `main` has the owner's setting that a session summarises from 300,000 tokens on, to save usage, and Claude Code reads
+  that file in `/home/user/gothenburg-3d` when a session starts, or wakes after a long idle time (measured: sessions that were running when it changed kept the old value). So at the start of every round, in that folder: if you work there on a branch without an open pull request, `git fetch origin main && git merge origin/main`; with an open one, wait until it is in. Otherwise
+  `git fetch origin main && git checkout --detach origin/main`, but only if no test, build or server runs there, `git status --short` prints nothing, and `git for-each-ref --contains HEAD refs/heads refs/remotes` prints something: then nothing can be lost, and your branches stay as they are. If one of these is not so, leave the
+  folder alone and do it next round. Restart or stop nothing for it.
 - **Tests:** rule 3 of CLAUDE.md. `node tests/run-all.mjs` on your last commit, its line into the PR, then push. If `main` conflicts afterwards, merge and run it again: it says itself when a short run is enough. Open no pull request, and push nothing to an open one, before they pass; a branch without a pull request you push as often as you like. Never loosen, skip or delete a test.
 - **Houses that sink into a slope:** `pipeline/house_floors.py` (T69, #1525) takes the height of the ground floor from the city's survey. Add your ground to its `AREAS` and read the file it writes in your district's code, as `districts/grimmered-solar.js` does (`b.floor`); don't write a second tool, and don't raise houses by eye where the survey has them. Run it again when `heights.json` or the ground there has changed. An entry is a district of `districts.js`, a box for the houses in no outline, or both, and it fetches what it needs into `data-raw/city`. It reads past the edge of the map, but the survey ends at the city's limits: in Mölndal and Partille there is nothing to measure.
 - **`docs/found/t##.md`:** take out only the lines you settled, and leave the file with its heading, also when nothing is left. T71 writes into it, and a file that one side deletes conflicts every time.
@@ -118,3 +142,6 @@ Never touch a branch or pull request of Team A (T01 to T50, T101 and up): no com
 - If `main` is red because of your merge, repair it at once. Otherwise leave it to T22.
 
 Work autonomously: don't ask, make the sensible choice and note it in the PR. Don't report back to the coordinator; your pull requests are the report. Go on until no real fault is left on your ground, then say so in your last PR and end.
+
+**When to end, from 27 December, 01:00 UTC.** The usage has to last until 2 January, 10:00 UTC, and we use twice as much an hour as it allows. The large work is done, so finish what you have begun and what is on your lists: plain boxes in your rectangle, `docs/found/t##.md`,
+your rows in `worst-first-team-b.md`. When all that is on `main`, end, with no timer. Don't look for smaller things and don't widen your area, though `CLAUDE.md` says so under "Quality bar". T99 wakes you when there is something for you. Work that T99 gave you by message goes on, and so do T58 and T71.

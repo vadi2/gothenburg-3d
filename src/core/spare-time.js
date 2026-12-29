@@ -4,7 +4,7 @@
 // Behind the loading screen (loading.js) nothing is drawn, so there they get RUSH.
 //
 //   ctx.onUpdate(() => { if (!done) done = ctx.spare(() => steps.next().done); });
-const LEAST = 8, MOST = 100, RUSH = 200; // ms per frame
+const LEAST = 8, MOST = 100, RUSH = 400; // ms per frame
 const QUICK = 0.2, BATCH = 16; // behind the loading screen reading the clock would cost more than small steps do: while they take less than QUICK ms together, twice as many go before the next look, up to BATCH
 const SHARE = 0.5;           // of what the rest of a frame takes, on machines whose frames are slow anyway: they must not wait forever
 

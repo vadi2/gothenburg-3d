@@ -1,19 +1,20 @@
 // Places the words on the map: which street, district and landmark names fit at a zoom level, and where.
 // Runs in the map worker. The answer covers the whole city, so names never jump about while the map moves.
 import { KINDS } from './kinds.js';
-import { EXTENT } from './kinds.js';
 import { DISTRICTS } from './districts.js';
-import { PLACES } from './places.js';
+import { emptiness } from './pack.js';
+import { FAR_DISTRICTS, PLACES } from './places.js';
 
 export const FONT = { street: '600 11px system-ui, sans-serif', place: '700 12px system-ui, sans-serif', district: '700 13px system-ui, sans-serif' };
 export const ICON_R = 10;    // px
 const BEND = 5;              // metres a street may stray from its label's straight line
 const REPEAT = 260;          // px between two labels of the same street
 const MIN_RUN = 30;          // metres
+const NAMED = 3;             // squares of reach from the nearest house or street: see pack.js
 
 /** measure(text, font) -> px */
 export function createLabeller(city, measure) {
-  const { xz, ringAt, shapeAt, kind, names, nameOf } = city;
+  const { xz, ringAt, shapeAt, kind, names, nameOf, reach } = city;
   const runs = []; // straight stretches: { name, x, z, dx, dz, len, rank }
   const byName = new Map();
   for (let s = 0; s < kind.length; s++) if (nameOf[s]) byName.get(nameOf[s])?.push(s) ?? byName.set(nameOf[s], [s]);
@@ -58,8 +59,9 @@ export function createLabeller(city, measure) {
     }
   }
   runs.sort((a, b) => a.rank - b.rank || b.len - a.len);
-  const districts = DISTRICTS.map(([name, ring]) => ({ name, ...centre(ring) }))
-    .filter((d) => d.x > EXTENT.minx + 420 && d.x < EXTENT.maxx - 420 && d.z > EXTENT.minz + 80 && d.z < EXTENT.maxz - 80).sort((a, b) => b.area - a.area);
+  // Of one in several parts the largest is named; beyond the last houses, where the map fades out, none.
+  const districts = DISTRICTS.map(([name, ring]) => ({ name, ...centre(ring) })).sort((a, b) => b.area - a.area).filter((d, i, all) => all.findIndex((o) => o.name === d.name) === i)
+    .concat(FAR_DISTRICTS.map(([name, x, z]) => ({ name, x, z }))).filter((d) => !reach || emptiness(reach, d.x, d.z) < NAMED);
 
   /**
    * px: CSS px per metre. Returns [{ kind, text, x, z, w, angle?, icon?, named? }], x and z in world metres, w in px.

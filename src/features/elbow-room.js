@@ -1,5 +1,5 @@
 // What stands where, so that the next thing is not put inside it: benches in lamps, bike racks in a row of hire bikes.
-// Used in a fixed order (hire bikes, lamps, benches, café tables, then the rest of the street furniture), never by whoever comes first,
+// Used in a fixed order (hire bikes, the pillars of open roofs, lamps, benches, café tables, then the rest of the street furniture), never by whoever comes first,
 // so the city is the same every time. Footprints are the `parts` of ctx.posts, see posts.js.
 import { Grid, Table } from '../core/spatial.js';
 import { distSqToSegment } from '../core/geo.js';
@@ -114,5 +114,6 @@ export function elbowRoom(ctx, inDoorway = () => false) {
     },
   };
   if (ctx.bikeShare) { const { items, parts } = dockRows(ctx.bikeShare); for (const it of items) room.add(it, parts); }
+  for (const { kind, items, parts, onDeck } of ctx.posts) if (kind === 'pillar' && !onDeck) for (const it of items) room.add(it, parts); // canopies.js
   return room;
 }

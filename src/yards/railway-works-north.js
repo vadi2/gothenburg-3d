@@ -1,5 +1,5 @@
 // What stands in the yards of the works along the railway north of those in railway-works.js, z -3562 to -3120 (T65): read off the city's aerial photo of 2025, to about half a metre. Metres, x east and z south.
-// As there: place, colour and length are seen, what is in them is a guess; painted bays are in pipeline/railway_works_bays.py; lorries, machines and boats are left out.
+// As there: place, colour and length are seen, what is in them is a guess; painted bays are in pipeline/railway_works_bays.py; machines and boats are left out.
 import { OPEN, eachCar } from './railway-works.js';
 
 /** The ground in which features/terrain-yards.js invents nothing. */
@@ -15,16 +15,13 @@ export const GOODS = [
   ['skip', 0.15, ['sky'], 1, null, [-866, -3420], [-861.5, -3536], [-861.5, -3530]],
   ['container', 0.15, ['pale'], 1, LORRY, [-863.6, -3420.5]],
   ['pipes', 0.2, null, 1, null, [-812, -3436], [-809.5, -3436], [-807, -3436]], // the yard of the stores by the street
-  ['container', 0.2, ['sky'], 1, null, [-777.5, -3544]], // between the street and the rails
-  ['container', 0.24, ['orange', 'pale'], 1, null, [-731.8, -3521.5], [-730, -3513]],
+  ['container', 0.24, ['orange', 'pale'], 1, null, [-731.8, -3521.5], [-730, -3513]], // between the street and the rails
   ['container', 1.3, ['white'], 1, null, [-738.5, -3545.5]],
   ['skip', 1.8, ['pale'], 1, OPEN, [-737.5, -3541.5]],
   ['skip', 0.24, ['pale', 'blue'], 1, null, [-724, -3487], [-715, -3452.5]],
   ['pallets', 0.2, null, 1, null, [-698.5, -3372], [-696.6, -3370], [-697.4, -3367], [-696, -3364.5]],
-  ['container', 0.2, ['white'], 1, LORRY, [-676, -3270.5]],
   ['container', 0.2, ['red'], 1, null, [-672.6, -3256.9]],
   ['container', 0.03, ['blue', 'sky'], 1, null, [-837.5, -3315], [-834.7, -3315], [-832, -3315]], // behind the largest works
-  ['container', 1.8, ['white'], 1, LORRY, [-820, -3327.3], [-808.5, -3331]],
   ['container', 2, ['red'], 1, null, [-826.6, -3315.5]],
   ['container', 1.8, ['grey'], 1, null, [-823.8, -3310]],
   ['pipes', 1.75, null, 1, null, [-815.3, -3317.2], [-814.8, -3314.8]],
@@ -33,7 +30,6 @@ export const GOODS = [
   ['timber', 0.15, ['white', 'grey'], 1, null, [-803.6, -3302.5], [-801.8, -3297.5], [-798.5, -3290]],
   ['pipes', 1.6, null, 1, null, [-806.3, -3262], [-803.6, -3257.5], [-799.2, -3263.5], [-798.6, -3260], [-798, -3255.5]],
   ['container', 1.6, ['pale'], 1, null, [-816.6, -3247.3]],
-  ['container', 1.72, ['white'], 1, LORRY, [-786.8, -3236], [-767.5, -3239.5]], // north of the dark hall
   ['skip', 1.7, ['red', 'blue'], 1, null, [-729.5, -3252.3], [-730, -3249.8]],
   ['skip', 0.25, ['teal', 'green', 'red', 'grey', 'orange', 'wood'], 1, null, [-767.5, -3181.2], [-764.8, -3182], [-760, -3182.7], [-756.4, -3183.8], [-752, -3184.7]], // along the wall south of it
   ['container', 1.6, ['sky', 'grey'], 1, null, [-803.4, -3177], [-803, -3170]],
@@ -42,7 +38,6 @@ export const GOODS = [
   ['container', 0.2, ['red', 'pale', 'red', 'red', 'red', 'red'], 1, null, [-656.4, -3225], [-655, -3218.7], [-653.7, -3212.4], [-655.4, -3205.8], [-652.6, -3206], [-650.9, -3199.6]],
   ['container', 0.2, ['blue', 'pale', 'red'], 1, null, [-664.2, -3224.5], [-663, -3218.3], [-661.7, -3212]],
   ['container', 0.2, ['red'], 1, null, [-672.7, -3211.9], [-671.2, -3205.7]],
-  ['container', 0.2, ['white'], 1, LORRY, [-671.5, -3222.5], [-667, -3218.5]],
   ['container', 1, ['sky'], 1, null, [-668.5, -3187.5], [-656.8, -3189]],
   ['pallets', 0.2, null, 1, null, [-658.4, -3236], [-657.4, -3232], [-675.3, -3222], [-674.8, -3218.5], [-657.5, -3202], [-656.6, -3199], [-654.6, -3195.5]],
 ];
@@ -74,8 +69,21 @@ export const CARS = eachCar([
   [168, -781, -3157.2, -780.1, -3154.6, -779.1, -3151.9, -777.6, -3147, -776.6, -3144.4, -775, -3142, -772.6, -3139.7, -769.6, -3136.9],
   [105, -776, -3156, -768, -3160],
   [125, -783.2, -3126.6, -777.6, -3128.1, -770.1, -3130.2, -763.6, -3132],
-  [105, -685.3, -3190.3, -675.5, -3135, -656, -3174.5], // round the black hall by the rails
-  [8, -686, -3179, -668.6, -3133.5, -663, -3135, -657.3, -3136.8, -651.8, -3138.1],
+  [105, -685.3, -3190.3, -656, -3174.5], // round the black hall by the rails
+  [8, -668.6, -3133.5, -663, -3135, -657.3, -3136.8, -651.8, -3138.1],
   [10, -660.5, -3180.7, -655.3, -3182.9, -654, -3180.3, -648.6, -3181.3, -648.8, -3177.4, -645.6, -3183.8, -644.6, -3179.2, -643.8, -3176.4, -648, -3170.8, -643.4, -3171.7],
   [108, -653, -3166.1, -650.4, -3166.6, -647.8, -3167, -645.2, -3165.9, -653, -3161, -650.2, -3161.4, -646.4, -3161.4],
 ]);
+
+/** What features/standing-lorries.js puts on the bare ground, here and in the works of railway-works.js: rear end x, z and front end x, z in m, and the colour. Which end is the front is a guess where no cab shows. */
+export const LORRIES = [
+  [-815.3, -3327.1, -824.3, -3325.7, '#e2e3e1'], [-802.8, -3331.2, -812.6, -3328.4, '#e2e3e1'], // at the gates of the largest works
+  [-666.1, -3264.7, -668.6, -3274.3, '#1f3f6e'], [-740.3, -3239.4, -750.2, -3238.8, '#c9602f'], [-769.6, -3507.5, -770.7, -3517.5, '#e2e3e1'], [-775.8, -3540.8, -778.4, -3550.2, '#2f5f8a'],
+  [-671.3, -3218, -673.8, -3227.6, '#e2e3e1'], [-912.3, -3057.3, -921.2, -3062.6, '#a8433f'], [-605, -2798.9, -614.6, -2796.1, '#e2e3e1'],
+];
+export const TRAILERS = [
+  [-674.6, -3266.2, -678.4, -3278.6, '#e2e3e1'], [-666.4, -3213.6, -670.5, -3226.8, '#e2e3e1'], // at the back of the white hall; the one in the street is in far/skalltorp.js
+  [-792.8, -3236, -780.4, -3236.9, '#e2e3e1'], [-773.8, -3238.9, -760.4, -3240.3, '#e2e3e1'], // along the dark hall
+  [-554.2, -2669.4, -557.3, -2682.6, '#e2e3e1'], // where the street ends
+];
+export const BUSES = [[-717.9, -3421.6, -729.1, -3420, '#e4e5e1'], [-719.3, -3242, -730.4, -3239.7, '#e4e5e1'], [-672.1, -2904.6, -683.8, -2901.9, '#e4e5e1'], [-704.8, -2887.2, -715.4, -2884.7, '#e4e5e1']];

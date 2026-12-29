@@ -125,6 +125,8 @@ GONE = {(-40068, 37410), (-40083, 37249), (-40070, 37073), (-40039, 36899), (-40
         (-40372, 2243), (-41377, -3873), (-41539, -5286), (-44541, -5933), (-44835, -6769), (-39871, 19929),
         # west of the north-west: a car park, and cars in it that stood as sheds
         (-47601, 22132), (-47897, 20842), (-47811, 20822), (-47719, 20819), (-47907, 22376), (-47608, 20274),
+        # Länsmansgården: the yard of a preschool
+        (-45806, 31825),
         # south-east: caravans and pitches at the camping ground, car parks, the edge of a ball court, a ski jump, benches by the lake, beds
         (39125, -2275), (39080, -2487), (39566, -2864), (40062, -3062), (39185, -3297), (37612, -3553), (37680, -4321), (37991, -4471), (37655, -4492), (37770, -4503), (37803, -4687), (37796, -4708), (37778, -4711),
         (37781, -4771), (37776, -4833), (37684, -4861), (37680, -4937), (37752, -5027), (37817, -5107), (37649, -5102), (37738, -5180), (37646, -5243), (37729, -5253), (37773, -5337), (42394, -9711), (44841, -12165),
@@ -158,21 +160,22 @@ LOW = {(3102, 34517): 30, # a cottage in the hills north of Brunnsbo
        (10945, 25616): 45, (6926, 25986): 45, (6965, 25731): 45,
        # by Tuvevägen: a shell of bare concrete, about one floor
        (-14397, 30036): 30,
-       # Länsmansgården, the west: two parking decks, a slab like the measured ones beside it
-       (-44414, 32994): 30, (-44992, 27906): 30, (-45806, 31825): 112, (-40851, 34967): 24, (-40722, 34927): 24, (-40600, 34879): 24,
+       # Länsmansgården, the west: two parking decks, three rows of garages
+       (-44414, 32994): 30, (-44992, 27906): 30, (-40851, 34967): 24, (-40722, 34927): 24, (-40600, 34879): 24,
        # behind these: a parking deck, four villas
        (2106, 29855): 32, (5352, 29339): 32, (5310, 29307): 42, (6012, 27979): 45, (4554, 30416): 35,
        # the west of Tuve: three villas, and ten sheds and garages by the length of their shadows (2.85 m for a measured shed of 2.2 m)
        (-36724, 33545): 35, (-36377, 33204): 33, (-36896, 32732): 38,
        (-37138, 34201): 29, (-35257, 33717): 28, (-38030, 33720): 40, (-36990, 34324): 28, (-36473, 33013): 14, (-36237, 32944): 22, (-33945, 32550): 22, (-33510, 32413): 18, (-32755, 34406): 22, (-37159, 31996): 20,
        # north-west: three parking decks, an open steel frame, a gym, and small houses and annexes
-       (-42466, 31331): 30, (-43259, 26415): 30, (-41494, 14189): 30, (-40918, 14984): 28, (-35690, 30810): 28, (-43601, 9233): 30, (-41006, 7398): 45,
+       (-42466, 31331): 30, (-43259, 26415): 30, (-40918, 14984): 28, (-35690, 30810): 28, (-43601, 9233): 30, (-41006, 7398): 45,
        (-39620, 30695): 96, (-28513, 28603): 58, (-28573, 28584): 58, (-28639, 28570): 58, (-44060, 28799): 90}
 # One that was measured too low, on a plot that climbs behind it: a tiled villa in the west of Tuve, by its shadow. In dm above the middle of its slope, like all that are measured.
 TOO_LOW = {(-33901, 33375): 33}
 # First corners of houses drawn from the photo before their strip was: they stay, and the map's outlines under them are left out.
 BY_HAND = {(38872, -18722), (38903, -18693), (40275, -19429), (38972, -18647), (38698, -18575), (37620, -24054), (37582, -24515), (37791, -24579), (37686, -24362), (38028, -3624), (38422, -4297),
-           (4045, 27270)}  # the parking deck by Folkvisegatan's towers
+           (4045, 27270),  # the parking deck by Folkvisegatan's towers
+           (-41494, 14189)}  # the parking deck in Biskopsgården, districts/biskop-deck.js
 OPEN = {(10945, 25616)}  # a roof on posts that the map has as a house: canopies.js draws it
 TILED = 1.25      # a roof this much redder than blue has tiles, and so a slope
 

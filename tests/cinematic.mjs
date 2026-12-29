@@ -1,6 +1,6 @@
 // The whole city boots in Cinematic without errors, shows a picture, and asks what to do when it runs slowly.
 // Build first (npm run build). Usage: node tests/cinematic.mjs [outDir]
-// run-all: 99 s, 7.2 GB
+// run-all: 99 s, 10.2 GB
 import { screenshot, startUndrawn } from './lib/frames.mjs';
 import { check, finish, open, out, page, state } from './lib/quality-page.mjs';
 

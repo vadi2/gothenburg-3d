@@ -6,6 +6,7 @@ import { indexGreen } from '../features/terrain-tree-beds.js';
 import { orient } from '../buildings/shapes.js';
 import { estates, OTHERS } from './estates.js';
 import { placeCourts } from './courts.js';
+import { KARL_GUSTAV_BENCHES } from './karl-gustavsgatan-yard.js';
 import { SCHOOL_STANDS, SCHOOL_BENCHES } from './johannebergsskolan-yard.js';
 import { LAWN_GRILL } from './johanneberg-lawns.js';
 import { KERBED, roadWidth } from '../core/road-width.js';
@@ -30,7 +31,7 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
 
 /** Generator: pauses often. Returns lists of { x, z, rot, luck }, front towards (sin rot, cos rot); bikes also have lean, size, low and paint, stands the places left free. */
 export function* placeDoorThings(ctx) {
-  const data = yield* layersOf(ctx, ['landuse', 'roads']);
+  const data = yield* layersOf(ctx, ['landuse', 'roads'], { 'beyond-rails': { tracks: [] } });
   const among = yield* estates(ctx), onGreen = indexGreen(data.landuse.landuse), { terrain } = ctx;
   yield;
   const out = { stand: [], bench: [], bin: [], carpets: [], shed: [], slab: [], bike: [], picnic: [], grill: [], pergola: [], pad: [] };
@@ -38,8 +39,7 @@ export function* placeDoorThings(ctx) {
   let n = 0;
   for (let i = 0; i < e.length; i += 2) { doors.insert({ x: e[i], z: e[i + 1] }, e[i], e[i + 1], e[i], e[i + 1]); if (!(++n % 2000)) yield; }
   for (const t of ctx.trees.list) { trees.insert(t, t.x, t.z, t.x, t.z); if (!(++n % 1000)) yield; }
-  for (const s of data.roads.segments) {
-    if (s.t !== 'rail') continue;
+  for (const s of [...data.roads.segments.filter((s) => s.t === 'rail'), ...data['beyond-rails'].tracks]) {
     const p = flatToXZArray(s.p);
     for (let i = 0; i + 3 < p.length; i += 2) rails.insert([p[i], p[i + 1], p[i + 2], p[i + 3]], Math.min(p[i], p[i + 2]) - 3, Math.min(p[i + 1], p[i + 3]) - 3, Math.max(p[i], p[i + 2]) + 3, Math.max(p[i + 1], p[i + 3]) + 3);
     if (!(++n % 400)) yield;
@@ -122,7 +122,7 @@ export function* placeDoorThings(ctx) {
 
   // Known from a photo.
   for (const [x, z, rot, full] of SCHOOL_STANDS) park(x, z, rot, full);
-  for (const [x, z, rot] of SCHOOL_BENCHES) add('bench', x, z, rot, 0.95);
+  for (const [x, z, rot, up] of [...SCHOOL_BENCHES, ...KARL_GUSTAV_BENCHES]) add('bench', x, z, rot, 0.95, { up });
   add('grill', ...LAWN_GRILL, 1);
 
   // At the doors. One landlord per house: stands beside every door or none.
@@ -187,6 +187,7 @@ export function* placeDoorThings(ctx) {
       // Its front to the way, and as close to it as the paving in front allows.
       const rot = Math.atan2(way.x - x, way.z - z), gap = (way.seg.width || 2) / 2 + (kerbed(way.seg) ? PAVED : 0.25) + zf + (sort === 'shed' ? 0.05 : 1.2), move = way.dist - gap;
       if (sort === 'shed' || move < 0) { x += Math.sin(rot) * move; z += Math.cos(rot) * move; }
+      if (ctx.terraceAt?.(x, z)) continue; // a parking deck
       if ([0, 1, 2, 3, 4, 5, 6, 7].some((q) => ctx.blockedAt(x + off * Math.cos(q * 0.785), z + off * Math.sin(q * 0.785))) || !fits(x, z, rot, w, zb, zf, uneven, sort === 'shed' ? 1 : 0.6)) continue;
       const it = add(sort, x, z, rot, sort === 'shed' ? 2.6 : 1.5);
       spread[sort].insert(it, x, z, x, z);

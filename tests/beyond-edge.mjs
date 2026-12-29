@@ -13,7 +13,7 @@ import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
 
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
-const { read, takenAt, cityEnds, groundDrawn, streetGeometries, ringGeometry, waterBeyond, farLines, rideOnLanes } = await vite.ssrLoadModule('/src/features/outskirts.js');
+const { takenAt, cityEnds, groundDrawn, streetGeometries, ringGeometry, waterBeyond, farLines, rideOnLanes } = await vite.ssrLoadModule('/src/features/outskirts.js'), { read } = await vite.ssrLoadModule('/src/core/land-beyond.js');
 const { plantOnApproach } = await vite.ssrLoadModule('/src/features/trees/out-there.js');
 const { narrow } = await vite.ssrLoadModule('/src/features/water.js');
 const { lower } = await vite.ssrLoadModule('/src/features/terrain-drape.js');
@@ -229,7 +229,7 @@ check(plain.every((q) => !q.raised), 'a track that ends at the ground gets no vi
 const beside = { THREE, nearestRoad: () => null }, up = (x, z, to) => { to[0] = to[2] = 0; to[1] = 1; };
 const inUtby = (x, z) => x > 5200 && x < 5400 && z > -3180 && z < -2980, onYard = (x, z) => x > 5280 && x < 5320 && z > -3140 && z < -3040;
 const lines = await farLines(data, out, inUtby, () => {}), { laneAt: farLane, onLane } = lines, kerbAt = (x, z, s) => inUtby(x, z) && !onLane(x, z, s); // as the game asks for them, but for the streets of the city
-const streets = await streetGeometries(beside, data, cityEnds(segments, out), ground, up, out, () => {}, undefined, undefined, undefined, { byHomes: inUtby, crosses: onYard, kerbAt });
+const streets = await streetGeometries(beside, data, cityEnds(segments, out), ground, up, out, () => {}, undefined, undefined, undefined, null, { byHomes: inUtby, crosses: onYard, kerbAt });
 {
   // The residential streets between the real houses out there have kerbs, on both sides and only there: not across a drive or another street, and none of the three faces turned inward.
   const tops = [];
