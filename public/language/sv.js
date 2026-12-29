@@ -180,6 +180,7 @@ export default {
   'With one hint. A silver stamp.': 'Med ett tips. Ett märke i silver.',
   'With all the hints. A bronze stamp.': 'Med alla tips. Ett märke i brons.',
   'Next clue': 'Nästa ledtråd',
+  'The clues are off. “Clues” in the menu brings them back.': 'Ledtrådarna är avstängda. ”Ledtrådar” i menyn tar tillbaka dem.',
   'Its story': 'Husets historia',
   'Your album': 'Ditt album',
   'By district': 'Efter stadsdel',

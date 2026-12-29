@@ -17,6 +17,7 @@ const LINGER = [2, 35, 3];         // s of standing still, m from the building, 
 const RODE = 30;                   // m from where the clue was given, for the same
 const NEAR = 40;                   // m: beside it, looking elsewhere
 const SAME = 20;                   // m: neither warmer nor colder
+const NOTE = 7;                    // s: the note after "Just explore"
 const AWAY = 60;                   // m after a find: the next clue
 const CIRCLE = 90, ASIDE = 45;     // m: the circle on the map, and how far its middle may be from the building
 const WIDE = 1000;                 // px: on a screen this wide the story opens by itself
@@ -27,8 +28,8 @@ const said = {
 };
 
 /**
- * `clues`: clues.json; `tales`: what createHistories() returns; `album`: createAlbum(); `leave()`: "Just explore".
- * Returns { update(dt), show(on), told(id), hint(), guess(), page }.
+ * `clues`: clues.json; `tales`: what createHistories() returns; `album`: createAlbum(); `leave()`: "Just explore" was pressed.
+ * Returns { page, clue, update(dt), show(on, note), told(id), hint(), guess() }.
  */
 export function createClueHunt(ctx, { clues, tales, album, leave }) {
   const { player } = ctx, known = clues.map((clue) => ({ ...clue, place: tales.place(clue.id) })).filter((clue) => clue.place);
@@ -45,7 +46,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
   keepToItself(root);
 
   let on = false, clue = null, won = null, offer = null; // the clue one is at; the one just found { clue, x, z }; one that is far away
-  let from = null, last = NaN, stood = 0, wait = 0, unfolded = false, pad = null;
+  let from = null, last = NaN, stood = 0, wait = 0, unfolded = false, pad = null, note = 0;
   const aside = new Set();
   const page = createAlbumPage({ clues: known, album, far: (c) => tales.wallsAway(c.place), open: (c) => { tales.tell(c.place); }, take: (c) => give(c) });
 
@@ -68,9 +69,10 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     else if (clue) drawClue();
     else if (offer) {
       title.textContent = t('Clue');
-      texts.replaceChildren(el('p', '', t('The nearest clue left is {far} away, {direction}.', { far: metres(offer.far), direction: direction(offer.clue) })));
+      texts.replaceChildren(el('p', 'far'));
       acts.replaceChildren(act(t('Show me the clue'), '', '', () => give(offer.clue), true));
       more.replaceChildren(link(t('Just explore'), leave));
+      where();
     } else {
       title.textContent = t('All found');
       texts.replaceChildren(el('p', '', t('You have found all {all} buildings. Your album is full.', { all })));
@@ -100,10 +102,12 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     more.replaceChildren();
   }
   const direction = ({ place: { parts: [{ x, z }] } }) => said[towards(x - player.position.x, z - player.position.z)]();
-  /** How far it is from here, once somebody has asked for a hint. */
+  /** How far it is from here: of a clue once somebody has asked for a hint, and of one that is far away. */
   function where() {
-    const line = texts.querySelector('.where'), text = line && t('From here: about {far} {direction}.', { far: metres(tales.wallsAway(clue.place)), direction: direction(clue) });
-    if (line && line.textContent !== text) line.textContent = text;
+    const line = texts.querySelector('.where, .far'), it = clue ?? offer?.clue;
+    if (!line) return;
+    const about = { far: metres(tales.wallsAway(it.place)), direction: direction(it) }, text = clue ? t('From here: about {far} {direction}.', about) : t('The nearest clue left is {far} away, {direction}.', about);
+    if (line.textContent !== text) line.textContent = text;
   }
   const tell = (text) => { say.textContent = text; };
 
@@ -121,11 +125,12 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
   /** The next clue: what the album says one was at, if it is not far, or the nearest. */
   function next() {
     const far = (c) => tales.wallsAway(c.place), kept = known.find(({ id }) => id === album.now && !album.has(id));
+    if (won) tales.close(); // its story
     won = clue = offer = null;
     if (kept && !aside.has(kept.id) && far(kept) <= FAR) { give(kept); return; }
     const found = choose(known, album, far, aside);
     if (found && found.far <= FAR) { give(found.clue); return; }
-    offer = found;
+    offer = found?.clue ? { clue: found.clue } : null;
     tell('');
     draw();
   }
@@ -142,6 +147,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     album.see(clue.id, album.hints(clue.id) + 1);
     tell(album.hints(clue.id) === HINTS ? t('There is a circle on the map now, too.') : '');
     draw();
+    texts.scrollTop = texts.scrollHeight;
   }
 
   // ---------- Looking at a building
@@ -209,9 +215,19 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
   return {
     page,
     get clue() { return clue?.id ?? null; },
-    show(now) {
+    /** `note`: say for a moment how to get it back. After that nothing of the game is left on the screen. */
+    show(now, saying = false) {
       on = now;
-      root.hidden = true;
+      clearTimeout(note);
+      root.hidden = !saying;
+      root.classList.remove('found', 'folded');
+      if (saying) {
+        texts.replaceChildren(el('p', '', t('The clues are off. “Clues” in the menu brings them back.')));
+        head.hidden = acts.hidden = more.hidden = true;
+        tell('');
+        note = setTimeout(() => { root.hidden = true; }, NOTE * 1000);
+      } else head.hidden = acts.hidden = more.hidden = false;
+      if (on && from) draw();
       if (!on) page.close();
     },
     /** Somebody opened the card of a building by its sign: that gives the clue away. */
@@ -241,8 +257,9 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
         if (Math.hypot(player.position.x - won.x, player.position.z - won.z) > AWAY) next();
         return;
       }
-      if (!clue) return;
       where();
+      if (offer && tales.wallsAway(offer.clue.place) <= FAR) next();
+      if (!clue) return;
       if (stood > LINGER[0] && player.position.distanceTo(from) > RODE && tales.wallsAway(clue.place) < LINGER[1] && ahead(BEFORE, LINGER[2])?.place === clue.place) found();
     },
   };

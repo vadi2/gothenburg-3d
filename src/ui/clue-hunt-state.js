@@ -3,7 +3,7 @@
 const SWITCH = 'g3d-hunt', ALBUM = 'g3d-hunt-album';
 export const HINTS = 3;           // texts of a clue. The first is the clue itself
 export const FAR = 2500;          // m: a clue farther away is offered, not given
-const CLOSE = 60, APART = 150;    // m: a clue is no nearer than that, the first one and the later ones
+const CLOSE = 60, APART = 250;    // m: a clue is no nearer than that, the first one and the later ones
 const TOWARDS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 
 /** localStorage, or nothing: a browser may refuse even the question. */

@@ -40,17 +40,18 @@ export default {
       if (!answer.ok) throw new Error(`clues.json: ${answer.status}`);
       fetched = { clues: (await answer.json()).clues, texts };
     };
-    const show = () => {
+    const show = (note) => {
       button.setAttribute('aria-pressed', String(on));
       ctx.clues = on; // hud.js lists its keys
-      hunt?.show(on);
+      hunt?.show(on, note);
     };
     function make() {
-      hunt = createClueHunt(ctx, { clues: fetched.clues, tales: ctx.histories.make(fetched.texts), album: createAlbum(browserStore), leave: () => change(false) });
+      hunt = createClueHunt(ctx, { clues: fetched.clues, tales: ctx.histories.make(fetched.texts), album: createAlbum(browserStore), leave: () => change(false, true) });
       ctx.histories.opened = hunt.told;
       ctx.hunt = hunt;
       show();
     }
+    /** Fetches what the game needs, once. Never fails: then the button in the menu says so. */
     function start() {
       if (!watching) {
         watching = true;
@@ -69,12 +70,12 @@ export default {
       }).finally(() => { coming = null; }));
     }
     /** Somebody decided, and that is remembered. */
-    function change(now) {
+    function change(now, note = false) {
       on = now;
       rememberSwitch(on, browserStore);
       address('', on ? 'explore' : 'hunt');
       button.textContent = NAME;
-      show();
+      show(note);
       if (on) start();
     }
     button.addEventListener('click', () => { change(!on); button.blur(); }); // blur so Space/Enter stay game keys

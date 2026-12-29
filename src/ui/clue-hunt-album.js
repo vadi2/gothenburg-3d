@@ -34,6 +34,8 @@ export function createAlbumPage({ clues, album, far, open, take }) {
   function draw() {
     const [found, all] = progress(clues, album), head = el('header'), name = el('h2', '', t('Your album')), bar = el('div', 'bar'), choice = el('div', 'tabs'), shut = button('shut', '×', t('Close (Esc)'), () => dialog.close());
     name.id = 'clue-album-name';
+    name.tabIndex = -1;
+    name.autofocus = true; // not the first button: it would look chosen
     dialog.setAttribute('aria-labelledby', name.id);
     bar.append(el('i'));
     bar.firstChild.style.width = `${100 * found / all}%`;
