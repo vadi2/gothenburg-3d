@@ -34,6 +34,7 @@ SEEN = {(-3367, 456): "turf", (1905, 4056): "turf", (3085, -1083): "turf", (3660
         (1262, 2178): "redgravel",  # the ball court between Eklandagatan and Olofshöjd: pinkish, without lines
         (3593, 3668): "deepturf", (3580, 3725): "deepturf", (3617, 3706): "deepturf",  # darker and bluer than the others, in 2021 (T54)
         (-487, 1064): "turf",  # the ball court in the school yard in Haga: pale green, 2025 (T42)
+        (-1758, 1955): "paleturf",  # the small one beside Majvallen's big one: paler and bluer, in 2025
         (-1714, 1916): "clay"}  # Majvallen's tennis court is brick-red; the map says gravel
 FOOTBALL = {(2464, 1837), (2252, 400), (2346, 809), (3911, -898)}  # by the lines in the same photo, where the map says something else or nothing
 GONE = [*MEADOWS, (2620, 107),  # a school stands there now
