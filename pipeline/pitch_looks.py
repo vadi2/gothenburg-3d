@@ -17,6 +17,7 @@ OLIVE, NIGHT, PALE = -9, 235, 370  # blue less red, and red, green and blue toge
 
 # Off the same photo; x east and z south, m.
 GONE = [(-2868.3, 2181.6),  # a second pitch over the end of the big one in Kungsladugård
+        (-3709.3, 434.6),  # a ball court in Sörhallen where there is only an open place of gravel
         (-2352.6, 1412.5), (-2300.5, 1391.7),  # two on one field
         (-3224.6, 2401.5), (-3184.3, 2398.9)]  # and two on one of turf
 NEW = [[-32178, -24017, 430, 200, 3.2, "football", "turf"],
@@ -69,7 +70,7 @@ def main(raw="data-raw", data="public/data"):
     layer = json.loads(path.read_text())
     yard = lambda o: o["c"] == "asphalt" and o.get("yard") == 1 and (round(min(o["r"][0][::2]) / 10), round(max(o["r"][0][1::2]) / 10)) == YARD
     middle = lambda ring: np.reshape(ring, (-1, 2)).mean(axis=0) * (0.1, -0.1)
-    double = lambda o: o["c"] == "pitch" and math.dist(middle(o["r"][0]), GONE[0]) < 3
+    double = lambda o: o["c"] == "pitch" and any(math.dist(middle(o["r"][0]), at) < 3 for at in GONE[:2])
     left = [o for o in layer["landuse"] if not yard(o) and not double(o)]
     print(len(layer["landuse"]) - len(left), "areas gone")
     layer["landuse"] = left

@@ -95,6 +95,13 @@ WOODS = {
     "A slip road in the east": [(3202, -1933), (3375, -1936), (3381, -1930), (3361, -1916), (3346, -1910), (3302, -1911), (3232, -1919), (3204, -1924)],  # between the railway yard and the slip road
     "Lundby": [(-2455, -468), (-2440, -470), (-2420, -476), (-2408, -474), (-2407, -468), (-2409, -453), (-2416, -436), (-2391, -433), (-2386, -430), (-2386, -416), (-2396, -403), (-2427, -403), (-2453, -416), (-2468, -434), (-2467, -438), (-2452, -439), (-2451, -460)],
     "Säveån": [(3413, -2495), (3444, -2507), (3478, -2515), (3530, -2517), (3574, -2522), (3622, -2538), (3649, -2526), (3632, -2495), (3601, -2488), (3574, -2461), (3543, -2480), (3523, -2483), (3489, -2470), (3471, -2471), (3448, -2451), (3410, -2451)],  # the southern bank
+    "The rock by Snoilskygatan": [(2765, -605), (2798, -603), (2820, -586), (2839, -575), (2836, -562), (2795, -562), (2794, -556), (2779, -548), (2760, -537), (2746, -540), (2744, -562), (2746, -581)],
+    "The slope by Celsiusgatan": [(-2840, 392), (-2827, 394), (-2823, 421), (-2824, 435), (-2823, 459), (-2824, 484), (-2842, 494), (-2843, 470), (-2844, 443), (-2842, 415)],
+    "Between tram and street": [(3394, 39), (3413, 40), (3415, 58), (3412, 89), (3412, 119), (3398, 123), (3395, 91)],
+    "Along the tram": [(3408, 376), (3421, 376), (3420, 409), (3410, 442), (3391, 469), (3379, 477), (3385, 458), (3396, 434), (3404, 406)],
+    "A grove by Humlegårdsgatan": [(2268, 734), (2290, 736), (2290, 754), (2280, 768), (2255, 770), (2255, 748), (2268, 745)],
+    "The ruin at Klippan, east": [(-3546, 1902), (-3524, 1898), (-3520, 1915), (-3524, 1942), (-3543, 1944)],
+    "The ruin at Klippan, west": [(-3573, 1886), (-3554, 1884), (-3556, 1903), (-3566, 1916), (-3568, 1930), (-3574, 1946), (-3592, 1946), (-3590, 1922), (-3574, 1914)],
     "Sanna": [(-3892, 2522), (-3914, 2523), (-3935, 2538), (-3950, 2555), (-3936, 2572), (-3934, 2590), (-3946, 2612), (-3962, 2630), (-3971, 2638), (-3971, 2694), (-3902, 2654)],
 }
 # Slopes under brushwood of some 1 to 4 m on the photo, too low for the heights of canopy.py: they were lawns with a few trees. Between two rows of
@@ -112,9 +119,14 @@ THICKETS = [
 STEMS = 3.6  # m between two bushes in them
 ROUGH = [(-1984, -499), (-1978, -512), (-1960, -522), (-1900, -521), (-1822, -529), (-1822, -492), (-1900, -484), (-1984, -478)]  # long dry grass between the motorway and the port railway below Ramberget
 UNMOWN = 12  # src/core/landuse-mesh.js
-OPENED = [(-1990, -560), (-1822, -560), (-1822, -480), (-1990, -480)]  # no wood any more: rough grass between the motorway and the railway, and a few saplings
+LEVELLED = [(2841, 3867), (2848, 3860.6), (2861, 3854.7), (2870.5, 3850), (2884.7, 3850), (2890.6, 3861.8), (2894.2, 3878.4), (2897.7, 3906.8), (2901.3, 3922.2), (2894.2, 3923.4), (2894.2, 3926.2), (2878.8, 3928.1),
+            (2875.2, 3932.9), (2868.1, 3921), (2858.7, 3899.7), (2849.2, 3880.8)]  # a yard of gravel by the railway in Mölndal, off the photo of 2021: that of 2025 ends north of it
+OPENED = [[(-1990, -560), (-1822, -560), (-1822, -480), (-1990, -480)], LEVELLED]  # no wood any more. The first: rough grass between the motorway and the railway, and a few saplings
 # Beyond the eastern edge, but for the one behind a block: a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
 GROUND = [
+    ("gravel", LEVELLED),
+    ("gravel", [(-3713.9, 420.3), (-3693.9, 429.4), (-3701, 440.6), (-3710, 440.6), (-3721, 433.4)]),  # the open place at (-3703, 433)
+    ("allotments", [(-2818.8, 3968.6), (-2802.5, 3967.7), (-2800.6, 3996.8), (-2813.4, 3999.5)]),
     ("gravel", [(4273.5, -309), (4302, -323), (4307, -320), (4316, -308), (4323, -287), (4329, -273), (4333.5, -261), (4327, -257), (4315, -257), (4301, -244), (4296, -251), (4293, -268), (4287, -288), (4280, -303)]),
     ("gravel", [(4044, -563), (4051, -554), (4056, -556), (4076, -544), (4071.5, -537.5), (4078, -520), (4082, -513), (4076, -508), (4066, -514), (4030.5, -542)]),
     ("allotments", [(4044, -563), (4050, -551), (4046, -544), (4059, -538), (4054, -532), (4070, -520), (4066, -514), (4048, -526), (4030.5, -542)]),
@@ -151,7 +163,22 @@ STARTS = {(-18932, -28533): (-18872, -28436), (-19003, -28665): (-18980, -28765)
 DOGS = [(-1756, 2027), (-1746, 2027), (-1756, 2050)]  # in both halves of the dog park by Slottsskogsvallen's pitches: gravel, not lawn
 KINDS = {  # trees that are something else than the photo made of them: a Lombardy poplar some 20 m high, by its shadow, and in Azaleadalen low evergreen bushes, by the heights of canopy.py
     "poplar": [(-1901.2, 2289.2)],
+    # Dark conifers in a row, off the photo and the heights: along the west of Västra kyrkogården, and by Storatorpsvägen.
+    "cityneedle": [(-3360, 2732), (-3355.6, 2735.2), (-3355.6, 2747.2), (-3359.6, 2750), (-3354.4, 2752.4), (-3357.6, 2757.2), (-3355.2, 2763.2), (-3358.4, 2765.2), (-3354, 2769.6), (-3351.6, 2777.2), (-3350, 2783.2),
+                   (3165.2, 797.2), (3169.2, 794.8), (3173.6, 796.4), (3178, 795.2), (3167.6, 801.6), (3172, 801.2), (3176, 799.6), (3164.4, 805.6), (3169.2, 807.2), (3173.6, 805.2)],
     "scrub": [(-1896.4, 2860.8), (-1786.4, 2342.4), (-1781.6, 2331.6), (-1781.2, 2338.8), (-1778.8, 2339.2), (-1772.8, 2341.6)],
+}
+# Playgrounds that src/yards/west-play.js lays by hand: the map's outline (its first corner, dm) takes in the lawns round them. The outline of what the photo shows, or None for nothing but lawn.
+REDRAWN = {
+    (-38962, -10213): [(-3893.5, 1022.7), (-3890.6, 1030.3), (-3888.4, 1031.7), (-3885.5, 1037.4), (-3883.3, 1039.3), (-3883.1, 1041.4), (-3880.9, 1042.9), (-3865.0, 1028.7), (-3863.6, 1028.0), (-3860.6, 1018.4), (-3860.2, 1015.2), (-3864.6, 1014.3), (-3865.8, 1015.7), (-3867.6, 1016.1), (-3869.9, 1014.7), (-3874.1, 1014.3), (-3877.2, 1015.9), (-3884.2, 1016.3), (-3885.7, 1017.1), (-3889.4, 1017.3), (-3891.7, 1018.5)],
+    (-35959, -10280): [(-3608.7, 1048.1), (-3608.7, 1049.8), (-3599.5, 1048.9), (-3597.1, 1047.3), (-3592.1, 1048.6), (-3590.6, 1050.1), (-3589.0, 1056.1), (-3587.4, 1057.8), (-3584.4, 1055.2), (-3575.8, 1053.0), (-3572.8, 1049.3), (-3574.0, 1033.8), (-3578.7, 1032.7), (-3592.5, 1034.2), (-3594.5, 1032.7), (-3594.9, 1028.4), (-3604.7, 1029.4), (-3604.4, 1045.7), (-3605.8, 1047.6)],
+    (-34635, -10787): [(-3470.6, 1084.2), (-3469.5, 1099.6), (-3463.2, 1099.4), (-3464.6, 1084.0)],
+    (-28348, -22586): None,
+    (-28089, -22129): [(-2822.7, 2224.3), (-2818.3, 2231.7), (-2811.2, 2227.7), (-2804.0, 2220.5), (-2809.2, 2213.9)],
+    (-36442, 10876): None,
+    (-36355, 10536): [(-3649.5, -1063.9), (-3644.3, -1055.1), (-3638.3, -1054.8), (-3636.2, -1056.2), (-3639.2, -1067.5), (-3644.0, -1072.3)],
+    (-23627, 10180): [(-2384.5, -1037.9), (-2383.3, -1032.8), (-2383.5, -1026.8), (-2380.9, -1025.9), (-2378.4, -1026.3), (-2367.5, -1021.1), (-2362.2, -1019.8), (-2361.5, -1029.1), (-2366.4, -1044.1), (-2372.3, -1050.8), (-2379.0, -1042.1)],
+    (-33908, -24828): [(-3388.0, 2476.4), (-3388.0, 2485.8), (-3385.5, 2487.6), (-3383.9, 2491.7), (-3381.6, 2493.4), (-3379.5, 2499.7), (-3361.6, 2499.7), (-3362.0, 2491.2), (-3366.1, 2484.3), (-3371.8, 2480.3), (-3378.9, 2480.7), (-3380.5, 2478.5), (-3384.5, 2475.2)],
 }
 CRUSHED = [("bare", [(1628, -2341), (1650, -2331), (1723, -2305), (1722, -2300), (1776, -2280), (1778, -2275), (1768, -2252), (1675, -2252), (1684, -2280), (1621, -2303), (1616, -2312)])]  # cleared land south of the bridges at Marieholm
 RINGS = (-1450, -1895, -1400, -1838)
@@ -185,6 +212,9 @@ def main(raw="data-raw", data="public/data"):
     layer = load("landuse")
     first = lambda c, x, z: next(o for o in layer["landuse"] if o["c"] == c and outline(o["r"]).contains(shapely.Point(x, -z)))
     basin = first("grass", -1650, 3091)["r"][0]  # what is new lies on top of everything (pack.py): the gravel leaves out the lawn round the basin
+    for o in layer["landuse"]:
+        if o["c"] == "playground" and (corner := tuple(o["r"][0][:2])) in REDRAWN:
+            o |= {"r": [flat(REDRAWN[corner])]} if REDRAWN[corner] else {"c": "grass"}
     new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND, *FJARDING, *CRUSHED, *YARDS]
     ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
     in_rings = lambda p: RINGS[0] < p[0] / 10 < RINGS[2] and RINGS[1] < -p[1] / 10 < RINGS[3]
@@ -247,9 +277,10 @@ def main(raw="data-raw", data="public/data"):
         print(name, "touches", len(near), "woods")
         parts = [g for g in shapely.get_parts(wood.difference(shapely.union_all(near))) if g.area > 100]
         layer["woods"] += [w for g in parts if (w := {"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)]}) not in layer["woods"]]
-    for w in layer["woods"]:
-        if (g := outline(w["r"])).intersects(ring(OPENED).buffer(-1)):
-            w["r"] = [dm(g.difference(ring(OPENED)).exterior.coords[:-1])]
+    for p in OPENED:
+        for w in layer["woods"]:
+            if (g := outline(w["r"])).intersects(ring(p).buffer(-1)):
+                w["r"] = [dm(max(shapely.get_parts(g.difference(ring(p))), key=lambda part: part.area).exterior.coords[:-1])]
     pack.write_layer(data / "trees.json", layer)
 
     layer = load("canopy")  # it leaves out what no map called a wood
