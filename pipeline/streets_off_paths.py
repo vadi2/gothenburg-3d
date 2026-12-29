@@ -1,18 +1,21 @@
-"""Streets that lie over the cycle path beside them on a part of their length, between their own kerbs there (T49).
+"""Streets that lie over the cycle path beside them on a part of their length: which of the two is off there, and back to its place (T49).
 
 Usage: python3 -I pipeline/streets_off_paths.py data-raw public/data [--list]     moves them in place, once; then level_streets.py. --list: only say which
 After ride_side.py and kerbs_by_paths.py. data-raw holds kerbs.json of extract_layout.py.
 
 street_middles.py moves a street by one distance, or leaves it, where it is off by less than 0.7 m, and kerbs_by_paths.py goes by the usual place of the kerb along the whole street. Where the middle
 wanders on the way, the street then still covers up to 3 m of a path that lies where the city measured it. Here every part of such a street goes to the middle between the kerbs there, or away
-from the path as far as it covers it, and keeps its width. build_city.py calls fix().
+from the path as far as it covers it, and keeps its width: fix(). Where the street then has its edge at the measured kerb and still covers the path, the path lies too far in: it moves out until
+it begins at that kerb, as far as the houses let it: paths_out(). build_city.py calls both.
 """
 import json, pathlib, statistics, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import kerbs_by_paths, pack, path_edges
+import kerbs_by_paths, pack, path_edges, path_room
 from cycle_paths import Lines, line_of
-from shapely.geometry import Point
+from shapely import STRtree
+from shapely.geometry import LineString, Point
+from street_room import outlines
 from street_middles import ON_STREETS, move, room_for_trams
 from street_widths import KNOWN, REACH, USUAL, beyond, rings
 
@@ -23,6 +26,9 @@ ALIKE = 0.8       # m by which the kerbs may be further apart, or less far, than
 BLIND = 1.0       # m: without a kerb the street goes no further away from the path than this
 MOST = 4.0        # m
 WALL = 0.3        # m between the street and a house
+SLANT = 12.0      # m along the street for each metre that it moves to the side
+AT_KERB = 0.6     # m between a kerb and the edge of the street that lies right there
+ALONG = 0.3       # how much a path may turn away from the street and still go along it
 STEADY = 5        # places along a street of which the middle one counts
 
 
@@ -34,9 +40,10 @@ def wishes(segs, kerbs, solid):
     walls = Lines([line_of(list(r) + list(r[:2]), 0.1) for r in solid if len(r) >= 6])
     path, out = kerbs_by_paths.path_edges(segs), {}
 
-    def kerb(mark, side):
+    def kerb(mark, side, begins):
         d, o = kerbs.beside(mark, side, REACH), beyond(streets, mark, side)
-        return d if d and d > kerbs_by_paths.NEAREST and (o is None or o > d) else None
+        lies = d and (d > kerbs_by_paths.NEAREST or begins is not None and abs(d - begins) <= MEETS)
+        return d if lies and (o is None or o > d) else None
 
     for k, s in enumerate(segs):
         if s["t"] != "road" or s["c"] not in USUAL or kerbs_by_paths.above(s) or s.get("n") in KNOWN:
@@ -51,7 +58,7 @@ def wishes(segs, kerbs, solid):
             continue
         want = []
         for m, p, over in zip(at, paths, covered):
-            d = kerb(m, 1), kerb(m, -1)
+            d = kerb(m, 1, p[0]), kerb(m, -1, p[1])
             off = None
             if all(d) and abs(sum(d) - 2 * half) <= ALIKE:
                 off = (d[0] - d[1]) / 2
@@ -69,9 +76,17 @@ def wishes(segs, kerbs, solid):
                         off = way * max(0, free)
             want.append(off)
         want = path_edges.bridged([path_edges.median(want[max(0, i - STEADY // 2):i + STEADY // 2 + 1]) for i in range(len(want))])
+        want = eased(want, line.length / len(at))
         if any(abs(v) >= COVERED for v in want):
             out[k] = [(line.project(Point(m[:2])), v) for m, v in zip(at, want)]
     return out
+
+
+def eased(want, step):
+    """The same without peaks that the street would have to swerve for."""
+    def low(v):
+        return [min(x + abs(i - j) * step / SLANT for j, x in enumerate(v)) for i in range(len(v))]
+    return [a - b for a, b in zip(low([max(0, v) for v in want]), low([max(0, -v) for v in want]))]
 
 
 def fix(segs, kerbs, solid=()):
@@ -88,6 +103,65 @@ def fix(segs, kerbs, solid=()):
     return off, along
 
 
+def paths_out(segs, kerbs, buildings, slid):
+    """Moves the paths out from under the streets that lie right. Returns {path: m that it moves to the left at every place}. slid: as in path_edges.fix()."""
+    kerbs = Lines([line_of(g) for code, _, g in kerbs if str(code) in kerbs_by_paths.EDGES])
+    walls = Lines([q.boundary for q in outlines(buildings)])
+    streets = [(s["w"] / 20, line_of(s["p"], 0.1)) for s in segs if s["t"] == "road" and s["c"] in USUAL and s.get("w") and not kerbs_by_paths.above(s)]
+    tree, plans, done = STRtree([line for _, line in streets]), {}, {}
+
+    def beside(p, left):
+        """[(how far away the middle of a street along the path is, m to the left of it, half its width, does its edge lie at a kerb there)]"""
+        out, ray = [], LineString([(p.x - left[0] * REACH, p.y - left[1] * REACH), (p.x + left[0] * REACH, p.y + left[1] * REACH)])
+        for i in tree.query(ray, predicate="intersects"):
+            half, line = streets[i]
+            q = line.interpolate(line.project(p))
+            a, b = line.interpolate(max(0, line.project(p) - 1)), line.interpolate(min(line.length, line.project(p) + 1))
+            if abs((b.x - a.x) * left[0] + (b.y - a.y) * left[1]) > ALONG * a.distance(b):
+                continue
+            away = (q.x - p.x) * left[0] + (q.y - p.y) * left[1]
+            to = -1 if away > 0 else 1  # from the street to the path, along `left`
+            d = kerbs.beside((q.x, q.y, *left), to, REACH)
+            # the kerb nearest to the edge counts: an island or a lay-by may lie nearer to the middle
+            if d is not None and d < half - AT_KERB:
+                further = kerbs.beside((q.x + left[0] * to * (d + 0.1), q.y + left[1] * to * (d + 0.1), *left), to, REACH)
+                d = further and d + 0.1 + further
+            out.append((away, half, d is not None and abs(d - half) <= AT_KERB))
+        return out
+
+    for k, s in enumerate(segs):
+        if s["t"] != "road" or s["c"] != "cycleway" or not path_room.ground(s):
+            continue
+        line, w = path_room.line_of(s), s.get("w", 24) / 10
+        if line.length < 2 * path_room.STEP:
+            continue
+        at, rows = path_room.along_it(line)
+        want = []
+        for p, left in rows:
+            here = [(away, half + w / 2 - abs(away), right) for away, half, right in beside(p, left)]
+            over = [h for h in here if h[1] > COVERED]
+            others = [-h[1] for h in here if h[1] <= COVERED and over and h[0] * over[0][0] < 0]  # room towards a street on the other side
+            off = None
+            if len(over) == 1 and over[0][2] and over[0][1] <= MOST:
+                off = min(over[0][1], *(max(0, o) for o in others)) if others else over[0][1]
+                off = -off if over[0][0] > 0 else off
+            elif not over:
+                off = 0.0
+            want.append(off)
+        if sum(v is not None and abs(v) > COVERED for v in want) * path_room.STEP < SHORT:
+            continue
+        want = path_edges.bridged([path_edges.median(want[max(0, i - STEADY // 2):i + STEADY // 2 + 1]) for i in range(len(want))])
+        want = eased(want, line.length / max(1, len(at) - 1))
+        near = [path_edges.room(walls, (p.x, p.y, *left), w / 2) for p, left in rows]
+        limits = [(max(low for low, _ in near[max(0, i - 1):i + 2]), min(high for _, high in near[max(0, i - 1):i + 2])) for i in range(len(near))]
+        off = path_room.steps(want, limits)
+        if max(map(abs, off)) >= COVERED:
+            plans[k] = line, at, rows, off
+            done[k] = list(off)
+    path_room.move(segs, plans, slid)
+    return done
+
+
 def main(raw, folder, only_list=False):
     roads, furniture, houses, water = (json.loads((folder / f"{name}.json").read_text(encoding="utf-8")) for name in ("roads", "furniture", "buildings", "water"))
     segs, kerbs = roads["segments"], json.loads((raw / "kerbs.json").read_text(encoding="utf-8"))
@@ -98,10 +172,16 @@ def main(raw, folder, only_list=False):
         x, y = lines[k].interpolate(0.5, normalized=True).coords[0]
         print(f"{k} {segs[k].get('n')} ({x:.0f}, {-y:.0f}): up to {max((q for _, q in v), key=abs):+.1f} m to the left, {statistics.median(q for _, q in v):+.1f} as a rule")
     print(f"{len(off)} streets, {sum(lines[k].length for k in off) / 1000:.1f} km")
+    slid, was = {}, {k: line_of(s["p"], 0.1).interpolate(0.5, normalized=True) for k, s in enumerate(segs) if s["c"] == "cycleway"}
+    out = paths_out(segs, kerbs, houses["buildings"], slid)
+    for k, v in sorted(out.items(), key=lambda i: -max(map(abs, i[1]))):
+        print(f"path {k} ({was[k].x:.0f}, {-was[k].y:.0f}): up to {max(v, key=abs):+.1f} m to the left, {statistics.median(v):+.1f} as a rule")
+    print(f"{len(out)} paths, {sum(sum(abs(q) >= COVERED for q in v) for v in out.values()) * path_room.STEP / 1000:.1f} km; {len(slid)} places where they cross a street")
     if only_list:
         return
     for name in ON_STREETS:
         along(furniture["points"].get(name, []))
+    path_edges.take_along(furniture["points"], slid)
     pack.write_layer(folder / "roads.json", roads)
     pack.write_layer(folder / "furniture.json", furniture)
 
