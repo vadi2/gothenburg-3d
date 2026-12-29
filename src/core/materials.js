@@ -60,11 +60,15 @@ const CHEAP = (size) => ({
   lod: `float photoLod(vec2 px, vec2 py) {
     float a = log2(max(dot(px, px), 1e-12)), b = log2(max(dot(py, py), 1e-12));
     return ${float(Math.log2(size))} + max(0.25 * (a + b), 0.5 * max(a, b) - 1.5);
+  }
+  // At a low angle that is too sharp along the line of sight: of a fine grain it leaves streaks across it. How much grain to lay, as if all the ground in
+  // a pixel counted, from where a pixel is as large as one of the photo.
+  float photoCalm(vec2 px, vec2 py) {
+    float a = log2(max(dot(px, px), 1e-12)), b = log2(max(dot(py, py), 1e-12));
+    return exp2(-0.7 * clamp(min(0.25 * abs(a - b), 0.5 * max(a, b) + ${float(Math.log2(size))}), 0.0, 1.5));
   }`,
   level: 'float lod = photoLod(px, py);\n    if (lod > 5.5) return PHOTO_NONE;',
-  // At a low angle one level is too sharp along the line of sight: of a fine grain that leaves streaks across it. Less grain, as if all the ground in a
-  // pixel counted, from where a pixel is as large as one of the photo.
-  calm: ` * exp2(-0.7 * clamp(min(0.25 * abs(log2(max(dot(px, px), 1e-12)) - log2(max(dot(py, py), 1e-12))), 0.5 * log2(max(max(dot(px, px), dot(py, py)), 1e-12)) + ${float(Math.log2(size))}), 0.0, 1.5))`,
+  calm: ' * photoCalm(px, py)',
   none: 'if (dot(px, px) + dot(py, py) > 0.0001 && photoLod(px, py) > 5.5) return PHOTO_NONE;',
   tint: 'mix(c, vec3(1.0), smoothstep(4.5, 5.5, lod))',
   far: `lod > 3.5 ? vec4(0.5, 0.5, ${float(OPEN)}, 0.85) : `, // nothing left of the relief there
