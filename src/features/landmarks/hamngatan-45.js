@@ -22,7 +22,7 @@ const AXES = [2.3, 5.4, 8.65, 11.85, 15.05, 18.75], FREDS = [1.9, ...Array.from(
 
 export default [{
   name: 'Södra Hamngatan 45', at: [206, 64], origin: [194.4, 57.9], heading: 16.6, door: [10.3, -0.5], fine: true, build,
-  shops: [counter(NORTH, [2.3, 6], 4.2, 3.35, 3.8, true), counter(NORTH, [11.9, 15.65, 19], 13.75, 3.35, 3.8, true), counter(WEST, [1.9, 5.6, 12.6], 9.1, 3.35, 3.8, true), counter(WEST, [19.6, 26.6], 23.1, 3.35, 3.8, true)],
+  shops: [counter(NORTH, [2.3, 6], 4.2, 3.35, 3.8, true), counter(NORTH, [11.9, 15.65, 18.9], 13.75, 3.35, 3.8, true), counter(WEST, [1.9, 5.6, 12.6], 9.1, 3.35, 3.8, true), counter(WEST, [19.6, 26.6], 23.1, 3.35, 3.8, true)],
 }];
 
 const PANE = { frame: CREAM, bar: SASH, fw: 0.2, out: 0.1, depth: 0.2, thick: 0.07, bars: [1, 0] }, SMALL = { frame: SASH, bar: SASH, fw: 0.08, out: 0.03, depth: 0.16, bars: [1, 0] };
@@ -62,17 +62,17 @@ function corner(f, g) {
     for (const s of [-1, 1]) { F.block(t + s * 1.12, 0.52, y - 0.55, y + h + 0.15, 0.2, CREAM); F.block(t + s * 1.12, 0.4, y - 0.05, y + h - 0.2, 0.3, CREAM); G.block(t + s * 1.12, 0.6, y + h - 0.2, y + h + 0.12, 0.38, CREAM); G.block(t + s * 1.12, 0.6, y - 0.6, y - 0.05, 0.34, CREAM); }
     F.block(t, 2.8, y + h + 0.12, top - 0.2, 0.32, CREAM); F.block(t, 3.1, top - 0.2, top, 0.55, CREAM);
   }
-  f.pediment(...at(CORNER, t), ...CORNER.n, 2.6, 12.35, 0.85, 0.1, CREAM, CREAM, paint('#8f9a98', 0), 0.55);
-  F.window(t, 13.25, 1.6, 1.05, SMALL);
+  f.pediment(...at(CORNER, t), ...CORNER.n, 2.6, 12.35, 0.62, 0.1, CREAM, CREAM, paint('#8f9a98', 0), 0.55);
+  F.window(t, 13.4, 1.6, 0.9, SMALL);
   F.door(t, 2.75, 1.1, { frame: FRAME, bar: FRAME, glass: FRAME, bars: [0, 1], door: true, panes: true, depth: 0.5, fw: 0.08, out: 0.05 });
-  f.pediment(...at(CORNER, t), ...CORNER.n, 1.4, 3, 0.45, 0.1, CREAM, CREAM, CREAM, 0.25);
+  f.pediment(...at(CORNER, t), ...CORNER.n, 1.4, 3.3, 0.45, 0.1, CREAM, CREAM, CREAM, 0.25);
 }
 
 /** Large panes between pillars of rough stone; the way in to the stairs under a round arch. */
 function shopFronts(p, f, g) {
   const glass = { frame: FRAME, bar: FRAME, fw: 0.09, out: 0.04, depth: 0.32, bars: [0, 0], lit: 0.9 }, HEAD = 3.35;
   const sides = [
-    [NORTH, [[2.3, 2.25], [6, 2.25], [11.9, 2.25], [15.65, 2.3], [19, 1.95]], [4.2, 13.75], 8.95, [0.57, 7.6, 10.3, 17.45, 20.3]],
+    [NORTH, [[2.3, 2.25], [6, 2.25], [11.9, 2.25], [15.65, 2.3], [18.9, 1.7]], [4.2, 13.75], 8.95, [0.57, 7.6, 10.3, 17.45, 20.3]],
     [WEST, [[1.9, 1.9], [5.6, 2.3], [12.6, 2.3], [19.6, 2.3], [26.6, 2.3], [30.1, 2.3]], [9.1, 23.1], 16.1, [0.45, 3.75, 7.35, 10.85, 14.35, 17.85, 21.35, 24.85, 28.35, 32.1]],
   ];
   for (const [e, panes, doors, gate, pillars] of sides) {

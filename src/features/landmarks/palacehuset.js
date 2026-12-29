@@ -22,13 +22,13 @@ const PLAN = [[0, 0], [A, 0], [A, JUT], [B, JUT], [B, 0], [L, 0], [L, -D], [BN, 
 const SW = wallOf([0, 0], [A, 0], S), SM = wallOf([A, JUT], [B, JUT], S), SE = wallOf([B, 0], [L, 0], S), EAST = wallOf([L, 0], [L, -D], E), WEST = wallOf([0, -D], [0, 0], W);
 const NE = wallOf([L, -D], [BN, -D], N), NM = wallOf([BN, -D - JUT], [AN, -D - JUT], N), NW = wallOf([AN, -D], [0, -D], N);
 const YARD = rect(13.8, 47.6, -20.2, -14), LOGGIA = [-21, -5.2], VERANDA = rect(-5.9, 0, -23.3, -3.3);
-const END = spread(1.2, 16.4, 5), MIDDLE = [2.8, 6, 10.6, 14, 17.4, 22, 25.2]; // axes of a pavilion, and of the middle in groups of 2, 3 and 2
+const END = spread(1.2, 16.4, 5), ENDS = END.map((t) => (t * SE.len) / A), MIDDLE = [2.8, 6, 10.6, 14, 17.4, 22, 25.2]; // axes of a pavilion, and of the middle in groups of 2, 3 and 2
 const LOW = 2.6, HIGH = 3.1; // tops of the shop windows in the pavilions and in the middle
 
 export default [{
-  name: 'Palacehuset', at: [232, 15], origin: [204.5, 35], heading: 16.1, door: [31, 1.2], fine: true, build, solids: [VERANDA],
+  name: 'Palacehuset', at: [232, 15], origin: [204.5, 35], heading: 16.1, door: [31, 1.2], fine: true, build, open: true, solids: [PLAN, VERANDA], // the map's outline lies 2 m further south
   shops: [counter(SW, [END[0], END[1], END[3], END[4]], END[2], LOW, 3.3, true, { y: 3, out: 0.12 }), counter(SM, [MIDDLE[0], MIDDLE[2]], MIDDLE[1], HIGH, 4.2, true, { y: 3.75, out: 0.12 }),
-    counter(SM, [MIDDLE[4], MIDDLE[6]], MIDDLE[5], HIGH, 4.2, true, { y: 3.75, out: 0.12 }), counter(SE, [END[0], END[1], END[3], END[4]], END[2], LOW, 3.3, true, { y: 3, out: 0.12 })],
+    counter(SM, [MIDDLE[4], MIDDLE[6]], MIDDLE[5], HIGH, 4.2, true, { y: 3.75, out: 0.12 }), counter(SE, [ENDS[0], ENDS[1], ENDS[3], ENDS[4]], ENDS[2], LOW, 3.3, true, { y: 3, out: 0.12 })],
 }];
 
 const SASHES = { frame: WALL, bar: SASH, bars: [1, 1], fw: 0.06, out: 0.02, depth: 0.28, thick: 0.05 };
@@ -56,7 +56,7 @@ const face = (p, f, e) => Object.assign(front(f, e), { sill: (t) => p.ground(...
 /** A carved shield with a crown over it. */
 function shield(f, [x, z], n, y, s = 1) { f.block(x, z, ...n, 0.7 * s, y, y + 0.75 * s, 0.14, TRIM); f.block(x, z, ...n, 0.4 * s, y - 0.2 * s, y, 0.12, TRIM); f.block(x, z, ...n, 0.5 * s, y + 0.75 * s, y + 0.98 * s, 0.18, TRIM); }
 /** Round-topped roof window of grey sheet on the slate of a pavilion. */
-const dormer = (f, [x, z], n) => { f.dormer(x - n[0] * 0.25, z - n[1] * 0.25, ...n, 10.9, 2.1, 2.5, 1.3, GREY, GREY, { arch: true, frame: TRIM, bar: TRIM, bars: [2, 1], rise: 0.5, trim: 0.7, depth: 0 }); };
+const dormer = (f, [x, z], n) => { f.dormer(x - n[0] * 0.17, z - n[1] * 0.17, ...n, 10.9, 2.1, 2.5, 1.3, GREY, GREY, { arch: true, frame: TRIM, bar: TRIM, bars: [2, 1], rise: 0.5, trim: 0.7, depth: 0 }); };
 
 /** A small iron balcony over the canal. */
 function balcony(p, f, e, t, y) {
@@ -124,12 +124,12 @@ function east(p, f, g) {
   row(F, g, ts, 3.35, 1.1, 2.05); row(F, g, ts, 7.05, 1.1, 2.05); grooves(F, 0.7, CORNICE - 0.5);
   ledge(f, along(EAST), WALL, C - h, C + h, y0, EDGE, 0, -1.6);
   for (const u of [-4.2, 0, 4.2]) {
-    F.window(C + u, 11.05, 1.9, 2.75, { ...SASHES, arch: true, bars: [2, 1] });
+    F.window(C + u, 11.05, 1.9, 2.75, { ...SASHES, depth: 0, arch: true, bars: [2, 1] });
     f.balustrade(at(EAST, C + u - 1.2, 0.18), at(EAST, C + u + 1.2, 0.18), y0, TRIM, 0.65, 0.3);
     f.pediment(...at(EAST, C + u), ...E, 3.1, EDGE + 0.1, u ? 1.2 : 1.75, 3.5, WALL, TRIM, RED, 0.28); shield(f, at(EAST, C + u), E, EDGE + 0.25, u ? 0.65 : 0.95);
   }
-  for (const u of [-6, -2.1, 2.1, 6]) { f.pilaster(EAST, C + u, y0, EDGE - 0.3, 0.55, 0.15, TRIM); const [x, z] = at(EAST, C + u, -0.1); p.lathe([[0.01, 0.95], [0.12, 0.85], [0.1, 0.72], [0.26, 0.55], [0.2, 0.25], [0.24, 0]], 8, TRIM, x, EDGE + 0.1, z); }
-  for (const t of [8.35, D - 8.35]) pipe(p, f, EAST, t, CORNICE);
+  for (const u of [-6, -2.1, 2.1, 6]) { f.pilaster(EAST, C + u, y0, EDGE - 0.3, 0.55, 0.15, TRIM); const [x, z] = at(EAST, C + u, -0.1); p.lathe([[0.24, 0], [0.2, 0.25], [0.26, 0.55], [0.1, 0.72], [0.12, 0.85], [0.01, 0.95]], 8, TRIM, x, EDGE + 0.1, z); }
+  for (const t of [8.65, D - 8.65]) pipe(p, f, EAST, t, CORNICE);
 }
 
 /** Five flat arches on paired half-columns over the park, on six brackets. */
@@ -152,7 +152,7 @@ function loggia(p, f, g) {
     const P = (j) => { const u = -Math.cos((Math.PI * j) / k); return [m + u * r, SPRING + RISE * Math.sqrt(Math.max(0, 1 - u * u))]; };
     for (let j = 0; j < k; j++) { const [u0, v0] = P(j), [u1, v1] = P(j + 1); for (const [x, s] of [[X, -1], [IN, 1]]) f.quad(WALL, [x, v0, u0], [x, v1, u1], [x, TOP, u1], [x, TOP, u0], [s, 0, 0]); f.quad(TRIM, [X, v0, u0], [X, v1, u1], [IN, v1, u1], [IN, v0, u0], [0, -1, 0]); }
     f.balustrade([X + 0.25, a], [X + 0.25, b], y0, TRIM, 0.9, 0.32);
-    F.window(D + m, y0, 1.7, 2.9, { ...SASHES, glass: DOOR, door: false, bars: [1, 2] });
+    F.window(D + m, y0, 1.7, 2.9, { ...SASHES, depth: 0, glass: DOOR, door: false, bars: [1, 2] });
   }
   for (const [z, s] of [[z0, -1], [z1, 1]]) { f.quad(WALL, [IN, SPRING, z], [0, SPRING, z], [0, TOP, z], [IN, TOP, z], [0, 0, s]); f.balustrade([X + 0.4, z - s * 0.2], [0, z - s * 0.2], y0, TRIM, 0.9, 0.32); }
   p.box(3.2, 0.35, z1 - z0 + 0.6, TRIM, 0.2, TOP + 0.175, (z0 + z1) / 2); // the flat top, back into the slate
@@ -190,7 +190,7 @@ function roofs(p, f) {
   for (const [x0, x1, s, z, y, back] of [[A, B, 1, JUT + 0.5, MID, -7], [AN, BN, -1, -D - JUT - 0.5, NORTH, -23.2]]) {
     const e0 = x0 - 0.45, e1 = x1 + 0.45, meet = (s > 0 ? -1.1 : -D + 1.1) - (s * (y - EDGE)) / rise;
     f.quad(RED, [e0, y, z], [e1, y, z], [x1 - 4, RIDGE + 0.03, back], [x0 + 4, RIDGE + 0.03, back], [0, 1, s]);
-    for (const [e, x, d] of [[e0, x0 + 4, -1], [e1, x1 - 4, 1]]) f.tri(RED, [e, y, z], [e, y, meet], [x, RIDGE + 0.03, back], [d, 1, 0]);
+    for (const [e, x, d] of [[e0, x0 + 4, -1], [e1, x1 - 4, 1]]) { f.tri(RED, [e, y, z], [e, y, meet], [x, RIDGE + 0.03, back], [d, 1, 0]); f.quad(TRIM, [e, y, z], [e, y, meet], [e - d * 0.45, y, meet], [e - d * 0.45, y, z], [0, -1, 0]); }
   }
   for (const x of [24, 30, 36]) f.dormer(x, -13.7, ...N, INNER - 0.2, 1.7, 1.6, 2.6, RED, RED, { arch: true, frame: TRIM, bar: TRIM, depth: 0, rise: 0.45 }); // towards the yard
   for (const x of [22, 28, 30.4, 32.8, 40]) p.box(1.1, 0.5, 1.2, PLANT, x, 16.2, -3.2); // roof lights

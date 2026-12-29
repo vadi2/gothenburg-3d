@@ -51,6 +51,7 @@ function church(p, f, drop) {
 
   // The entrance: a lattice of warm brown wood and glass doors under a lean-to roof of the same tiles, which runs on round the corner.
   f.window(...at(FRONT, 4.4), ...FRONT.n, DOORS, 3.4, 4.1 - DOORS, { frame: SHEET, fw: 0.08, out: 0.04, bars: [3, 1], glass: OAK, bar: SHEET, door: true, panes: true, depth: 0.14 });
+  p.steps(...at(FRONT, 4.4), ...FRONT.n, 3.6, DOORS); // down the bank before it
   put(FRONT, 1.45, 2.1, -drop, 4.1, 0.08, OAK); { const P = onto(...at(FRONT, 0), FRONT.n); for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const t = 0.65 + i * 0.32, y = 3.8 - j * 0.34; f.quad(BLACK, P(t - 0.08, y - 0.08, 0.1), P(t + 0.08, y - 0.08, 0.1), P(t + 0.08, y + 0.08, 0.1), P(t - 0.08, y + 0.08, 0.1), N(FRONT)); } }
   {
     const k = 1.3 / (1 + LEFT.n[0] * FRONT.n[0] + LEFT.n[1] * FRONT.n[1]), O = FRONT.a, M = [O[0] + (LEFT.n[0] + FRONT.n[0]) * k, O[1] + (LEFT.n[1] + FRONT.n[1]) * k];
