@@ -8,10 +8,10 @@ export const YARDS = [
 export const COURTS = [['#8b8a80', [[-3255, -1045], [-3243, -1038.3], [-3250.8, -1025.8], [-3262.5, -1031.7]]]];
 
 export const ROWS = [
-  // The three along the northern fence stand 1.5 m further out than in the photo: the open map's lane runs closer to the fence than the real one
+  // The three along the northern fence stand 1.5 m further south than in the photo: the lane between them and the fence does so too on the open map
   [-3249.9, -1077.5, -3230.2, -1067, 5, 152, 100],
   [-3221, -1062, -3192.1, -1045.8, 7, 151, 100],
-  [-3167.8, -1032.2, -3154, -1025.4, 4, 154, 100],
+  [-3168.6, -1032.6, -3153.8, -1025.3, 4, 154, 100],
   [-3300.3, -1015.3, -3263.3, -995.8, 8, 152, 90],
 ];
 
