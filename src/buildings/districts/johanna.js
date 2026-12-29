@@ -58,7 +58,7 @@ export const LOOKS = {
     { kind: 'slope', to: S, hex: SHEET, back: 0.1, run: 6.1, rise: 10.8, rows: 3, every: 5.4, w: 3.7 }] }),
   // The hotel: slabs of pale red marble over an arcade, upright strips of glass, copper on the slope of the roof, behind it grey sheet round two yards under glass; lower towards Drottninggatan.
   joHotel: hotel(5, 15.9, 2.8, [[N, 6, [0, 5.3], [0, 0.5]], [W, 2, [5.3, 0], [0.5, 0]]], [[322.6, -61.5], [405, -37.7], [395.6, -4.9], [313.3, -29.8]], { works: [
-    ...[[358, 27, 393, 17, 399, 38, 364, 48], [319.5, 39, 347, 31, 353, 53, 326.5, 60]].flatMap((at) => [{ at, skin: 'deepGlass', walls: 3.7, rise: 1.8, hip: 0.3 }, { at: within(at, 0.13, 0.2), skin: 'zinc', walls: 5.6 }])] }),
+    ...[[358, 27, 393, 17, 399, 38, 364, 48], [319.5, 39, 347, 31, 352.6, 51.4, 326.2, 58.5]].flatMap((at) => [{ at, skin: 'deepGlass', walls: 3.7, rise: 1.8, hip: 0.3 }, { at: within(at, 0.13, 0.2), skin: 'zinc', walls: 5.6 }])] }),
   joHotelSouth: hotel(4, 13.1, 5.6, [[S, 6, [3.1, 0], [0.23, 0]], [W, 1, [0, 2.7], [0, 0.18]], [SW, 1, [1.4, 2], [0.18, 0.23]]], [[326.3, -73.7], [409, -51], [405, -37.7], [322.6, -61.5]]),
   // The yellow house at the moat stands on a foot in wine red.
   joYellow: { style: STONE, walls: ['#cdb388'], seed: 85, dormers: 0, hall: 3, sheet: '#3f474f', foot: [1.1, '#6b3432'], art: [{ kind: 'balcony', to: N, hex: '#33302e', k: 1, w: 3.4 }, { kind: 'turrets', to: E, hex: '#d5cdbd', sheet: '#3f474f', at: [-0.35, -5.05], w: 0.7, top: 15.6 }] },
