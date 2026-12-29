@@ -924,7 +924,7 @@ export default {
             // Beside a kerb they rather take the side of the houses, and rather squeeze past than step into the road.
             const pass = (to) => [bike.x - fz * sign * to, bike.z + fx * sign * to], road = (to) => +inLane(...pass(to));
             const kerb = meets && !inLane(bike.x, bike.z) && road(room);
-            const sides = !meets ? [room, -room] : level ? [room, 0.65] : kerb ? [-room, 0.65, -0.65, room] : [room, 0.65, -room, -0.65];
+            const sides = !meets ? [room, -room] : level ? [room, 0.65] : kerb && !road(-room) ? [-room, 0.65, -0.65, room] : [room, 0.65, -room, -0.65];
             for (const to of kerb ? sides.sort((a, b) => road(a) - road(b)) : sides) {
               const by = sign * to - base;
               if (meets && inWay(...pass(to), -fx, -fz)) continue; // there is a wall where they would pass
