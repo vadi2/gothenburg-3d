@@ -1,9 +1,9 @@
 // What is paved round the homes beyond the old edge: drives, lanes between rows, car parks, patios and paths, read off the city's survey and its photo from the air (pipeline/far_drives.py, public/data/far-paving.json).
 // In squares of CELL m, one mesh of asphalt and one of slabs each, which are drawn only from nearby. The streets of outskirts.js lie on top of it.
-import { distSqToSegment, pointInRing, ringBounds, triangulateRings } from '../core/geo.js';
+import { distSqToSegment, inRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { YARD } from '../yards/far.js';
-import { cut } from './far-yards.js';
+import { cutInto } from './far-yards.js';
 import { linesOf, streetMaterial } from './outskirts.js';
 
 const CELL = 400, SEEN = 2200; // m
@@ -26,8 +26,8 @@ export default {
   init(ctx) {
     if (!ctx.outskirtsBuilding) return; // no ground there
     const grid = new Grid(40), listed = ctx.farPaved;
-    const on = (x, z) => grid.at(x, z).some(([xz, ...holes]) => pointInRing(x, z, xz) && !holes.some((h) => pointInRing(x, z, h)));
-    const lay = (rings) => { const { minx, minz, maxx, maxz } = ringBounds(rings[0]); grid.insert(rings, minx, minz, maxx, maxz); };
+    const on = (x, z) => grid.at(x, z).some(({ within, holes }) => within(x, z) && !holes.some((hole) => hole(x, z)));
+    const lay = (rings) => { const { minx, minz, maxx, maxz } = ringBounds(rings[0]); grid.insert({ within: inRing(rings[0]), holes: rings.slice(1).map(inRing) }, minx, minz, maxx, maxz); };
     ctx.onFarPaving = on;
     ctx.farPaved = (x, z) => !!listed?.(x, z) || on(x, z) || on(x + CLEAR, z) || on(x - CLEAR, z) || on(x, z + CLEAR) || on(x, z - CLEAR);
     /** Outskirts waits for this before it plants its trees. */
@@ -118,17 +118,12 @@ export function pathTo(x, z, on, blocked) {
 function geometryOf(THREE, list, kind, high) {
   const pos = [], colour = [], index = [], tones = SLABS.map((c) => new THREE.Color(c).toArray().map((v) => Math.round(v * 255)));
   for (const rings of list) {
-    const known = new Map(), tone = tones[Math.abs(Math.round(rings[0][0] * 7 + rings[0][1] * 13)) % tones.length]; // triangles share their corners
-    for (const [x, , z] of cut(triangulateRings(rings.map((r) => Array.from(r, (v, i) => (i % 2 ? -v : v) * 10)), 0))) {
-      const key = `${x} ${z}`;
-      let i = known.get(key);
-      if (i === undefined) {
-        known.set(key, i = pos.length / 3);
-        pos.push(x, high(x, z) + (kind ? COURT : YARD), z);
-        if (kind) colour.push(...tone);
-      }
-      index.push(i);
-    }
+    const tone = tones[Math.abs(Math.round(rings[0][0] * 7 + rings[0][1] * 13)) % tones.length];
+    cutInto(index, rings.map((r) => Array.from(r, (v, i) => (i % 2 ? -v : v) * 10)), (x, z) => {
+      pos.push(x, high(x, z) + (kind ? COURT : YARD), z);
+      if (kind) colour.push(...tone);
+      return pos.length / 3 - 1;
+    });
   }
   const g = new THREE.BufferGeometry(), n = pos.length / 3, up = new Int8Array(n * 3);
   for (let i = 1; i < up.length; i += 3) up[i] = 127;

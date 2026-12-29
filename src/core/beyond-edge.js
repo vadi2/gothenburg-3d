@@ -2,6 +2,8 @@
 // pipeline/beyond_edge.py less what lies within the city. Elsewhere out there outskirts.js draws all but the lawns and pitches of the first 150 m
 // and the trees of the first 200 m and near real houses (more by its GARDENS), which it sows and trees.js plants.
 
+import { Grid } from './spatial.js';
+
 /** x0, z0, x1, z1, m. The west one begins a whole number of 2 m from the edge of the map: so the raster of trees.js keeps its squares in the city. */
 export const REAL = [[3759, -1910, 4640, 200], [-4181, 3034, -1600, 4480]];
 
@@ -16,12 +18,20 @@ export const STREETS = [[3380, 4141, 4640, 4782], [-4330, 3034, -4180, 4700], [-
 
 /** Is x, z in the area [x0, z0, x1, z1]? */
 export const inside = ([x0, z0, x1, z1], x, z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
+/** (x, z) => is that in one of these areas? For a long list that is asked about often. The list may still grow. */
+export function inAny(areas) {
+  let grid, count = -1;
+  return (x, z) => {
+    if (count !== areas.length) { grid = new Grid(200); count = areas.length; for (const area of areas) grid.insert(area, ...area); }
+    return grid.at(x, z).some((area) => inside(area, x, z));
+  };
+}
 export const inReal = (x, z) => REAL.some((area) => inside(area, x, z));
 
 /** x0, z0, x1, z1, m: here roads.json has the real streets. The last has no real trees and lawns yet. */
 const REAL_STREETS = [...REAL, [-4180, 2785, -3970, 3034]];
 export const inE6 = (x, z) => inside(E6, x, z);
-export const inRealStreets = (x, z) => REAL_STREETS.some((area) => inside(area, x, z)) || STREETS.some((area) => inside(area, x, z));
+export const inRealStreets = inAny([...REAL_STREETS, ...STREETS]);
 
 /** The map with those strips, from `extent_m` of meta.json: west, south, east, north, m. */
 export const withStrips = (extent) =>

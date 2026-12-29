@@ -1,6 +1,6 @@
 // Asphalt, bays and parked cars round the estates where the city's own streets have ended (REAL in ../core/beyond-edge.js) and lawn or wood was: src/yards/far-yards-plan.js in the east, far-yards-south.js in the south, rya-yards.js in the west. Laid on the hills of outskirts.js once these are there.
 import { signedArea } from '../buildings/shapes.js';
-import { distSqToSegment, flatToXZArray, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
+import { distSqToSegment, flatToXZArray, inRing, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { onGrid } from '../core/height-field.js';
 import { Grid } from '../core/spatial.js';
 import { fillBays, paintLine } from '../traffic/car-park.js';
@@ -76,9 +76,9 @@ export default {
     const outlines = new Grid(40), paving = new Set(PAVED.map(([, ring]) => ring));
     for (const rings of [...YARDS, ...STRIPS, ...GRAVEL, ...[...FIELDS, ...JARNBROTT_FIELDS, ...TOFTA_FIELDS].map((ring) => [ring]), ...[...COURTS, ...PAVED].map(([, ...rings]) => rings), ...[SITE, ...PATTERN.flat()].map(([, ring]) => [ring])]) {
       const [xz, ...holes] = rings.map((ring) => flatToXZArray(flat(ring))), { minx, minz, maxx, maxz } = ringBounds(xz);
-      outlines.insert({ xz, holes, paving: paving.has(rings[0]) }, minx, minz, maxx, maxz);
+      outlines.insert({ within: inRing(xz), holes: holes.map(inRing), paving: paving.has(rings[0]) }, minx, minz, maxx, maxz);
     }
-    const on = (x, z, unpaved = false) => outlines.at(x, z).some((o) => !(unpaved && o.paving) && pointInRing(x, z, o.xz) && !o.holes.some((h) => pointInRing(x, z, h)));
+    const on = (x, z, unpaved = false) => outlines.at(x, z).some((o) => !(unpaved && o.paving) && o.within(x, z) && !o.holes.some((hole) => hole(x, z)));
     /** Outskirts asks this before it plants a tree, yards.js before a bush. */
     ctx.farPaved = (x, z) => [[0, 0], [CLEAR, 0], [-CLEAR, 0], [0, CLEAR], [0, -CLEAR]].some(([a, b]) => on(x + a, z + b));
     const toys = new Grid(8); // what one plays on, with room for a trunk
@@ -145,8 +145,9 @@ export default {
       for (const row of GARDEN_ROWS) jobs.push([ground, row, on]);
       for (const row of GROUND_ROWS) jobs.push([ground, row, on]);
       const gravel = [...GRAVEL, ...COURTS.filter(([colour]) => GREY_GRAVEL.has(colour)).map(([, ring]) => [ring])].map(([ring]) => flatToXZArray(flat(ring))), paved = [...COURTS, ...PAVED].map(([, ring]) => flatToXZArray(flat(ring)));
-      const lanes = far('YARDS').map((rings) => rings.map((ring) => flatToXZArray(flat(ring)))), onLane = (x, z) => lanes.some(([ring, ...holes]) => pointInRing(x, z, ring) && !holes.some((h) => pointInRing(x, z, h)));
-      const higher = [...STRIPS, ...GRAVEL].map(([ring]) => flatToXZArray(flat(ring))).concat(paved); // laid over that asphalt
+      const onGravel = covers(gravel), onPaved = covers(paved);
+      const lanes = far('YARDS').map((rings) => rings.map((ring) => flatToXZArray(flat(ring)))), onLane = covers(lanes.map(([ring]) => ring), lanes.map(([, ...holes]) => holes));
+      const isHigher = covers([...STRIPS, ...GRAVEL].map(([ring]) => flatToXZArray(flat(ring))).concat(paved)); // laid over that asphalt
       for (const row of [...BAYS, ...UTBY_ROWS]) jobs.push([ground, row, on]); // after all of those above
       for (const row of QUAY_ROWS) jobs.push([ground, row, () => true]); // their asphalt is in car-parks.json, not among the outlines here
       const listed = jobs.length;
@@ -158,7 +159,7 @@ export default {
         jobs.push([ground, [x0, z0, x1, z1, n, (Math.atan2(z0 - z1, x1 - x0) * 180) / Math.PI, full], () => true]);
       }
       for (const [i, [there, [x0, z0, x1, z1, n, turn, full], on]] of jobs.entries()) {
-        const loose = gravel.some((ring) => pointInRing(x0, z0, ring)), street = i >= lined, low = street ? onLane(x0, z0) && !higher.some((ring) => pointInRing(x0, z0, ring)) : !loose && !paved.some((ring) => pointInRing(x0, z0, ring)), floor = (low ? LIFT : COURT) - PARKED; // no lines are painted on gravel
+        const loose = onGravel(x0, z0), street = i >= lined, low = street ? onLane(x0, z0) && !isHigher(x0, z0) : !loose && !onPaved(x0, z0), floor = (low ? LIFT : COURT) - PARKED; // no lines are painted on gravel
         const before = cars.length;
         const a = (turn * Math.PI) / 180, ax = Math.cos(a), az = -Math.sin(a), gaps = n - 1 || 1, along = Math.hypot(x1 - x0, z1 - z0) / gaps, px = (x1 - x0) / gaps, pz = (z1 - z0) / gaps, wide = Math.abs(px * az - pz * ax);
         const kerb = wide < 1, [lx, lz, reach] = kerb ? [-az, ax, 2.2] : [ax, az, 5]; // one behind the other along a street: the lines run across
@@ -180,6 +181,13 @@ export default {
     });
   },
 };
+
+/** (x, z) => true inside one of these rings, [x, z, ...], and not in one of its holes. */
+function covers(rings, holes = []) {
+  const grid = new Grid(40);
+  for (const [i, ring] of rings.entries()) { const { minx, minz, maxx, maxz } = ringBounds(ring); grid.insert({ within: inRing(ring), holes: (holes[i] ?? []).map(inRing) }, minx, minz, maxx, maxz); }
+  return (x, z) => grid.at(x, z).some((o) => o.within(x, z) && !o.holes.some((hole) => hole(x, z)));
+}
 
 /** Does a corner of one of these two pieces of paving lie on the edge of the other? */
 function touch(a, b) {
@@ -212,16 +220,10 @@ function draw(ctx, low, boards, gravel, courts, cemeteries, park) {
   const lay = (name, flats, lift, material, attribute, edged = false) => {
     const pos = [], own = [], photo = [], index = [];
     for (const [rings, value, kind = 0, more = 0] of flats) {
-      const known = new Map(); // triangles share their corners: 38 MB less for the asphalt
-      for (const [x, , z] of cut(triangulateRings(rings, 0))) {
-        const key = `${x} ${z}`;
-        let i = known.get(key);
-        if (i === undefined) {
-          known.set(key, i = pos.length / 3);
-          pos.push(x, high(x, z) + lift + more, z); own.push(...(typeof value === 'function' ? value(x, z) : value)); photo.push(kind);
-        }
-        index.push(i);
-      }
+      cutInto(index, rings, (x, z) => { // 38 MB less for the asphalt than without shared corners
+        pos.push(x, high(x, z) + lift + more, z); own.push(...(typeof value === 'function' ? value(x, z) : value)); photo.push(kind);
+        return pos.length / 3 - 1;
+      });
     }
     const level = pos.length, outward = [];
     if (edged) for (const [[ring], value, , more = 0] of flats) edge(flatToXZArray(ring), (x, z) => [high(x, z) + lift + more, high(x, z) - FOOT], (corners, nx, nz) => {
@@ -386,14 +388,26 @@ export function standing(ctx, material) {
   return mesh;
 }
 
-/** The corners of triangles, those with a side longer than SIDE halved until none is left. Both neighbours of a side halve it at the same point. */
-export function* cut(p) {
-  const todo = [];
-  for (let i = 0; i < p.length; i += 9) todo.push([0, 3, 6].map((k) => [p[i + k], 0, p[i + k + 2]]));
-  while (todo.length) {
-    const t = todo.pop(), long = [0, 1, 2].map((k) => Math.hypot(t[k][0] - t[(k + 1) % 3][0], t[k][2] - t[(k + 1) % 3][2])), k = long.indexOf(Math.max(...long));
-    if (long[k] <= SIDE) { yield* t; continue; }
-    const a = t[k], b = t[(k + 1) % 3], c = t[(k + 2) % 3], m = [(a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2];
-    todo.push([a, m, c], [m, b, c]);
-  }
+/**
+ * The triangles of these rings, those with a side longer than SIDE halved until none is left: the numbers of their corners, added to `index`. Both neighbours of a side halve it at the
+ * same point, and they share their corners: add(x, z) makes one and returns its number.
+ */
+export function cutInto(index, rings, add) {
+  const known = new Map(), p = triangulateRings(rings, 0); // by x, and in there by z: a text of both as the key took five times as long
+  const number = (x, z) => {
+    let line = known.get(x);
+    if (!line) known.set(x, line = new Map());
+    let i = line.get(z);
+    if (i === undefined) line.set(z, i = add(x, z));
+    return i;
+  };
+  const half = (ax, az, bx, bz, cx, cz) => {
+    const ab = Math.hypot(ax - bx, az - bz), bc = Math.hypot(bx - cx, bz - cz), ca = Math.hypot(cx - ax, cz - az), most = Math.max(ab, bc, ca);
+    if (most <= SIDE) index.push(number(ax, az), number(bx, bz), number(cx, cz));
+    else if (ab === most) halves(ax, az, bx, bz, cx, cz);
+    else if (bc === most) halves(bx, bz, cx, cz, ax, az);
+    else halves(cx, cz, ax, az, bx, bz);
+  };
+  const halves = (ax, az, bx, bz, cx, cz) => { const mx = (ax + bx) / 2, mz = (az + bz) / 2; half(mx, mz, bx, bz, cx, cz); half(ax, az, mx, mz, cx, cz); };
+  for (let i = p.length - 9; i >= 0; i -= 9) half(p[i], p[i + 2], p[i + 3], p[i + 5], p[i + 6], p[i + 8]);
 }

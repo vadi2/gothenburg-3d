@@ -83,6 +83,9 @@ export function ringTester(xz) {
   };
 }
 
+/** (x, z) => pointInRing for this ring, which must not change afterwards: with an index if it is a long one. */
+export const inRing = (xz) => (xz.length > 48 ? ringTester(xz) : (x, z) => pointInRing(x, z, xz));
+
 /** Squared distance from point to segment. */
 export function distSqToSegment(px, pz, ax, az, bx, bz) {
   const dx = bx - ax, dz = bz - az;
