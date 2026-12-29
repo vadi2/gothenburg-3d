@@ -1,9 +1,10 @@
-// From exposed light to the screen: a little glare, a little darkening to the corners, the tone curve of a photograph, grain and dither.
+// From exposed light to the screen: a little glare, shade lifted beside the sun, a little darkening to the corners, the tone curve of a photograph, grain and dither.
 struct Film { inSize: vec2f, outSize: vec2f, shake: vec2f, dt: f32, count: f32, night: f32, frame: f32, bias: f32, sky: f32, skyWas: mat4x4f, skyInverse: mat4x4f, white: vec3f }
 @group(0) @binding(0) var<uniform> F: Film;
 @group(0) @binding(1) var picture: texture_2d<f32>;
 @group(0) @binding(2) var glare: texture_2d<f32>;
 @group(0) @binding(3) var smooth_: sampler;
+@group(0) @binding(4) var surfaces: texture_3d<f32>; // lift.wgsl
 override encode: bool = true; // false if the screen's format does it
 
 @vertex fn corner(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
@@ -15,6 +16,7 @@ fn contrast(x: vec3f) -> vec3f {
   let x2 = x * x; let x4 = x2 * x2;
   return 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232;
 }
+const TOE = 1.2;
 fn agx(colour: vec3f, steep: f32, punch: f32) -> vec3f {
   let to2020 = mat3x3f(vec3f(0.6274, 0.0691, 0.0164), vec3f(0.3293, 0.9195, 0.0880), vec3f(0.0433, 0.0113, 0.8956));
   let from2020 = mat3x3f(vec3f(1.6605, -0.1246, -0.0182), vec3f(-0.5876, 1.1329, -0.1006), vec3f(-0.0728, -0.0083, 1.1187));
@@ -22,13 +24,25 @@ fn agx(colour: vec3f, steep: f32, punch: f32) -> vec3f {
   let outset = mat3x3f(vec3f(1.1271005818144368, -0.1413297634984383, -0.14132976349843826), vec3f(-0.11060664309660323, 1.157823702216272, -0.11060664309660294), vec3f(-0.016493938717834573, -0.016493938717834257, 1.2519364065950405));
   var c = inset * (to2020 * colour);
   c = (log2(max(c, vec3f(1e-10))) + 12.47393) / (12.47393 + 4.026069);
-  c = clamp(0.606 + (c - 0.606) * steep, vec3f(0.0), vec3f(1.0)); // steeper round middle grey: AgX alone is made for later grading and looks milky
+  c -= 0.606; // steeper round middle grey: AgX alone is made for later grading and looks milky. Less so in the dark (TOE), or what lies in the shade ends in black
+  let dark = max(-c, vec3f(0.0)); let toe = min(steep, TOE);
+  c = clamp(0.606 + select(-(toe * dark + (steep - toe) * 0.08 * (1.0 - exp(-dark / 0.08))), c * steep, c > vec3f(0.0)), vec3f(0.0), vec3f(1.0));
   c = contrast(c);
   c = pow(max(c, vec3f(0.0)), vec3f(punch));
   let luma = dot(c, vec3f(0.2126, 0.7152, 0.0722));
   c = luma + (c - luma) * mix(1.04, 0.76, clamp((steep - 1.15) * 4.0, 0.0, 1.0)); // steeper is more colourful by itself: with this, grass, leaves and brick come out by day as they went in
   c = pow(max(outset * c, vec3f(0.0)), vec3f(2.2));
   return clamp(from2020 * c, vec3f(0.0), vec3f(1.0));
+}
+
+// By day the eye, and the camera of a phone, see into the shade while the sun stands beside it. So what belongs to a dark surface (lift.wgsl) is brightened,
+// by up to one and a half stops; the surface as a whole, so that what is on it keeps its contrast. Night stays as it is.
+fn lifted(c: vec3f, uv: vec2f) -> vec3f {
+  let grid = vec3f(textureDimensions(surfaces));
+  let high = clamp(log2(max(dot(c, vec3f(0.2126, 0.7152, 0.0722)), 1e-6) / 0.18) + 10.0, 0.0, grid.z - 1.0); // 10: LOWEST in lift.wgsl
+  let s = textureSampleLevel(surfaces, smooth_, (vec3f(uv * (grid.xy - 1.0), high) + 0.5) / grid, 0.0).rg;
+  let surface = (s.g + 1e-4 * high) / (s.r + 1e-4) - 10.0; // where the grid knows nothing (a thin bright wire): the pixel itself
+  return c * exp2(clamp((-0.3 - surface) * 0.6, 0.0, 1.5) * (1.0 - F.night));
 }
 
 fn srgb(c: vec3f) -> vec3f { return select(1.055 * pow(c, vec3f(1.0 / 2.4)) - 0.055, c * 12.92, c <= vec3f(0.0031308)); }
@@ -53,6 +67,7 @@ fn hash(p: vec3u) -> f32 {
   c = clamp(c + (c * 4.0 - n - s - w - e) * amount / (1.0 + dot(hi, vec3f(0.33))), lo, hi);
 
   c = mix(c, textureSampleLevel(glare, smooth_, uv, 0.0).rgb, 0.04);
+  c = lifted(c, uv);
   c *= F.white;
   let d = (uv - 0.5) * vec2f(F.outSize.x / F.outSize.y, 1.0);
   c *= 1.0 - 0.16 * smoothstep(0.1, 1.1, dot(d, d));

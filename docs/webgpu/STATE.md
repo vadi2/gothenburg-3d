@@ -125,6 +125,9 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **Trees** (29 December, side by side with three.js in the park): trunks near by were black, as the drawn one bends inside the straight one of the rays: that lets rays out now (a shell, `rays.md`). The shade inside a crown was counted twice, painted by
   the game and traced. Leaves near by have lost most of the paint (`glsl/kinds.js`). Trees from 22 m on (Cinematic: 52) are pictures, and those know from Blender how much sun each spot throws back (`features/trees/cards.js`): that is used as it is, `kind.b` = 0.992 says so, and their rays begin
   outside their own crown (`outOfCrown` in `trace.wgsl`). Left crown at 12:00, dark, middle, bright (green, of 255): 16, 51, 86; three.js 26, 50, 80; before 8, 32, 75. Light through leaves for the rays' own crowns was tried: 1 to 3 % in the shade below, not worth its rays.
+- **Shade beside the sun** (29 December, side by side with three.js at eight places): people, cars and trees in the shade were nearly black, as the film's curve leaves 2 of 255 four stops below middle grey. Now dark surfaces are lifted by up
+  to 1.5 stops by day (`film/lift.wgsl`, sky-and-film.md) and the curve ends less steeply. The darkest twentieth of the picture: Majorna 11:00 19 to 50, Brunnsparken 16:00 8 to 34, the park at noon 8 to 40; middle and bright parts within 5 but for
+  Majorna's middle (84 to 99), night as before.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work

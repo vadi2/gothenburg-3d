@@ -1,6 +1,7 @@
-// From linear light to the screen: exposure, smoothing over time with the step up in size, glare, tone curve. See docs/webgpu/sky-and-film.md.
+// From linear light to the screen: exposure, smoothing over time with the step up in size, glare, lifted shade, tone curve. See docs/webgpu/sky-and-film.md.
 import meterText from './meter.wgsl?raw';
 import taaText from './taa.wgsl?raw';
+import liftText from './lift.wgsl?raw';
 import bloomText from './bloom.wgsl?raw';
 import showText from './show.wgsl?raw';
 
@@ -13,7 +14,7 @@ export function shake(number) {
 
 export async function createFilm(device, { format, level = 'standard' } = {}) {
   const module = (label, code) => device.createShaderModule({ label, code });
-  const meterM = module('film meter', meterText), bloomM = module('film bloom', bloomText), showM = module('film show', showText);
+  const meterM = module('film meter', meterText), bloomM = module('film bloom', bloomText), liftM = module('film lift', liftText), showM = module('film show', showText);
   const C = GPUShaderStage.COMPUTE;
   const taaLayout = device.createBindGroupLayout({
     label: 'film taa',
@@ -29,14 +30,17 @@ export async function createFilm(device, { format, level = 'standard' } = {}) {
       { binding: 8, visibility: C, storageTexture: { access: 'write-only', format: 'rgba16float' } },
     ],
   });
-  const compute = (label, m, entryPoint, layout = 'auto') => device.createComputePipelineAsync({ label, layout, compute: { module: m, entryPoint } });
-  const [collectP, settleP, taaP, firstP, downP, upP, showP] = await Promise.all([
+  const compute = (label, m, entryPoint, layout = 'auto', constants) => device.createComputePipelineAsync({ label, layout, compute: { module: m, entryPoint, constants } });
+  const [collectP, settleP, taaP, firstP, downP, upP, liftP, pourP, blurX, blurY, blurZ, showP] = await Promise.all([
     compute('film collect', meterM, 'collect'),
     compute('film settle', meterM, 'settle'),
     compute('film taa', module('film taa', taaText), 'main', device.createPipelineLayout({ bindGroupLayouts: [taaLayout] })),
     compute('film bloom first', bloomM, 'first'),
     compute('film bloom down', bloomM, 'down'),
     compute('film bloom up', bloomM, 'up'),
+    compute('film lift collect', liftM, 'collect'),
+    compute('film lift pour', liftM, 'pour'),
+    ...[0, 1, 2].map((along) => compute(`film lift blur ${along}`, liftM, 'blur', 'auto', { along })),
     device.createRenderPipelineAsync({
       label: 'film show', layout: 'auto', vertex: { module: showM },
       fragment: { module: showM, targets: [{ format }], constants: { encode: format.endsWith('-srgb') ? 0 : 1 } },
@@ -50,9 +54,9 @@ export async function createFilm(device, { format, level = 'standard' } = {}) {
   const sharp = device.createSampler();
   const numbers = new Float32Array(48);
 
-  let size = null, history, down, up, count = 0, frame = 0, before = null;
+  let size = null, history, down, up, cells, grids, count = 0, frame = 0, before = null;
   const make = (label, w, h) => device.createTexture({ label, size: [w, h], format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_SRC });
-  function free() { for (const t of [...history ?? [], ...down ?? [], ...up ?? []]) t.destroy(); }
+  function free() { for (const t of [...history ?? [], ...down ?? [], ...up ?? [], ...grids ?? [], cells]) t?.destroy(); }
   function resize(width, height) {
     free();
     size = [width, height];
@@ -64,15 +68,19 @@ export async function createFilm(device, { format, level = 'standard' } = {}) {
       down.push(make(`film glare down ${i}`, w, h));
       if (i < levels - 1) up.push(make(`film glare up ${i}`, w, h));
     }
+    // About 17 cells over the height of the picture, and 16 layers of one stop each.
+    const grid = [Math.ceil(width / height / 0.06) + 1, 18, 16];
+    cells = device.createBuffer({ label: 'film lift cells', size: grid[0] * grid[1] * grid[2] * 8, usage: GPUBufferUsage.STORAGE });
+    grids = [0, 1].map((i) => device.createTexture({ label: `film lift ${i}`, size: grid, dimension: '3d', format: 'rgba16float', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING }));
     count = 0;
   }
 
   const bind = (pipeline, entries) => device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: entries.map(([binding, resource]) => ({ binding, resource })) });
-  const run = (encoder, pipeline, group, x, y = 1) => {
+  const run = (encoder, pipeline, group, x, y = 1, z = 1) => {
     const pass = encoder.beginComputePass({ label: pipeline.label });
     pass.setPipeline(pipeline);
     pass.setBindGroup(0, group);
-    pass.dispatchWorkgroups(x, y);
+    pass.dispatchWorkgroups(x, y, z);
     pass.end();
   };
   const over = (encoder, pipeline, group, t) => run(encoder, pipeline, group, Math.ceil(t.width / 8), Math.ceil(t.height / 8));
@@ -112,9 +120,14 @@ export async function createFilm(device, { format, level = 'standard' } = {}) {
         over(encoder, upP, bind(upP, [[0, coarse.createView()], [1, smooth], [2, up[i].createView()], [3, down[i].createView()]]), up[i]);
       }
 
+      const [one, two] = grids.map((t) => t.createView()), inGrid = [grids[0].width, grids[0].height, grids[0].depthOrArrayLayers].map((n) => Math.ceil(n / 4));
+      over(encoder, liftP, bind(liftP, [[0, down[1].createView()], [1, { buffer: cells }], [3, one]]), down[1]);
+      run(encoder, pourP, bind(pourP, [[1, { buffer: cells }], [3, one]]), ...inGrid);
+      for (const [p, a, b] of [[blurX, one, two], [blurY, two, one], [blurZ, one, two]]) run(encoder, p, bind(p, [[2, a], [3, b]]), ...inGrid);
+
       const pass = encoder.beginRenderPass({ label: 'film show', colorAttachments: [{ view: to, loadOp: 'clear', storeOp: 'store' }] });
       pass.setPipeline(showP);
-      pass.setBindGroup(0, bind(showP, [[0, { buffer: uniform }], [1, next.createView()], [2, up[0].createView()], [3, smooth]]));
+      pass.setBindGroup(0, bind(showP, [[0, { buffer: uniform }], [1, next.createView()], [2, up[0].createView()], [3, smooth], [4, two]]));
       pass.draw(3);
       pass.end();
       count = Math.min(count + 1, 1000);

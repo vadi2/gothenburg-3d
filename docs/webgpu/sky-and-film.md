@@ -29,8 +29,10 @@ harmonics, renewed every 8th picture. Costs to watch on a card: `skyLight` 2 tex
 `clip.x += 2 * shake.x / width * clip.w; clip.y -= 2 * shake.y / height * clip.w`. Pass the same pair to `draw`.
 `inverse` (FRAME's gInverse) and `clipWas` (gClipWas) let the sky follow the camera. `film.reset()` after a jump of the camera.
 The exposure can be read back from `film.meter` (now, before, log2 of the average). The smoothing pass makes 18 texture reads a pixel.
-In order: meter (histogram, slow adaption, night stays dark), gathering over time and step up in size, glare (dual filter, 4 %), AgX with a little punch,
-white balance, vignette, grain, dither.
+In order: meter (histogram, slow adaption, night stays dark), gathering over time and step up in size, glare (dual filter, 4 %), lifted shade, white balance, vignette, AgX with a little punch,
+grain, dither.
+**Lifted shade** (`lift.wgsl`, `lifted` in `show.wgsl`): dark surfaces beside bright ones get up to 1.5 stops more by day, none at night. How bright the surface is that a pixel belongs to comes from a bilateral grid
+(about 30 x 18 cells, 16 layers of a stop) filled from the glare's quarter picture. No halo along edges; a camera that moves by a pixel changes it by 0.0004 stops on average, 0.05 at most (calculated from saved pictures).
 
 ## Checked (workbench, a synthetic street; software rendering, no speed measured)
 Hours 9..24, rain, fog, mist; still pictures at 100/67/50 %; a moving box and a walking camera: no trails; a fence of 3 cm bars holds at 67 %.
