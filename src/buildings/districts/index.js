@@ -78,6 +78,7 @@ import * as lokattsbacken from './lokattsbacken.js';
 import * as guldringenWest from './guldringen-west.js';
 import * as hagenShops from './hagen-shops.js';
 import * as hagenCoast from './hagen-coast.js';
+import * as onneredRows from './onnered-rows.js';
 import * as pavelundWest from './pavelund-west.js';
 import * as onnered from './onnered.js';
 import * as bergsjonEast from './bergsjon-east.js';
@@ -590,6 +591,7 @@ const DISTRICTS = [
   guldringenWest,
   hagenShops,
   hagenCoast,
+  onneredRows, // before pavelundWest and onnered
   pavelundWest,
   onnered,
   bergsjonEast, utbyEast, partilleWest, // before westernVillas, which takes every roof that has no look yet

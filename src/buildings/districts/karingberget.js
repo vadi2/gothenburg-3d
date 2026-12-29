@@ -1,11 +1,10 @@
-// What is no villa on Käringberget and by Hinsholmskilen, x -6592 to -6000, z 3000 to 5168: barracks and halls of the old coastal artillery regiment, the school, terraces and homes round courts (T69).
+// What is no villa on Käringberget and by Hinsholmskilen, x -6592 to -6000, z 3000 to 5168: barracks and halls of the old coastal artillery regiment, the school and homes round courts (T69). The terraces of Källängen: onnered-rows.js.
 // Outlines and eaves are the city's survey, roofs and the colours of walls that show are read off its aerial photo of 2025; windows, doors and the walls that lie in shade are a guess: docs/reference/karingberget.md.
 // The houses are in public/data/far-houses.json; the villas get their walls in grimmered.js and their roofs in western-villas.js.
 import { INDUSTRY, LAMELLA } from '../styles.js';
 import { all, houseAt, nameLooks, settleHouses } from './settle.js';
 
 const YELLOW = '#e2cf9c', WHITE = '#e6e3da', RED = '#8c4a3f', GREY = '#a3a9aa', PALE = '#c9cbc6', SEDUM = '#85763f', DARK = '#444c54', TILES = '#9c7264', ORANGE = '#b9794f';
-const NORTH = [-0.25, 0.97], EAST = [0.97, 0.25], away = (d) => d.map((v) => -v);
 
 const plaster = (more) => ({ style: LAMELLA, walls: [YELLOW], plain: 1, roof: 'gabled', stack: 0, ...more });
 /** Yellow plaster under tiles; `pitch`: metres the roof rises per metre. */
@@ -14,13 +13,6 @@ const hall = (wall, sheet, more) => ({ style: INDUSTRY, walls: [wall], roof: 'ga
 const flatHall = (wall, felt, more) => ({ style: INDUSTRY, walls: [wall], roof: 'flat', felt, cap: PALE, noPlant: 1, ...more });
 const school = (felt, more) => ({ style: LAMELLA, walls: ['#d3cfc4'], plain: 1, fresh: 1, roof: 'flat', felt, cap: '#8d9296', noPlant: 1, stack: 0, ...more });
 
-const UNIT = 5.3; // m from one chimney of a terrace to the next on the photo
-/** Two floors, a door each on the side of the street, a wide window and a door to the garden on the other. */
-const terrace = (ridge, street) => ({ style: LAMELLA, walls: [WHITE], blind: 1, gable: WHITE, roof: 'gabled', pitch: 0.12, pasted: 1, felt: '#7d868c', plain: 1, ridge, stacks: { every: UNIT, to: away(street), size: [0.6, 0.35], high: 1, col: WHITE },
-  terrace: { unit: UNIT, white: '#f0eee8', fronts: [
-    { to: street, parts: [{ door: '#5d6f78', u: 0.6, w: 0.95, over: 1 }, { win: 1, u: 2.1, w: 0.7, y: [1.1, 2.1] }, { win: 2, u: 3.3, w: 1.4, y: [0.95, 2.2] }, { win: 2, u: 0.7, w: 1.4, y: [3.6, 4.7] }, { win: 2, u: 3.2, w: 1.5, y: [3.6, 4.7] }] },
-    { to: away(street), parts: [{ win: 3, u: 0.5, w: 2.4, y: [0.6, 2.2] }, { door: '#d9d6cc', u: 3.5, w: 0.95, glass: 1 }, { win: 3, u: 0.6, w: 2.1, y: [3.5, 4.7] }, { win: 2, u: 3.3, w: 1.4, y: [3.5, 4.7] }] },
-  ] } });
 /** Homes round courts, one floor behind white walls. */
 const courts = (felt) => ({ style: LAMELLA, walls: [WHITE], plain: 1, roof: 'flat', felt, cap: WHITE, board: 0.3, noPlant: 1, stack: 0 });
 
@@ -60,10 +52,8 @@ const { LOOKS, named } = nameLooks('karingberget', [
   ...all(school(SEDUM), [[-6386.55, 3774.5], [-6361.5, 3832.3], [-6353.2, 3806.3]]),
   [-6370.75, 3810.7, school('#a39d93')],
   [-6369.25, 3800, school(undefined, { roof: 'hipped', pitch: 0.14, tiles: 1, sheet: '#454c53', walls: ['#8f9599'] })],
-  // Hinsholmskilen: boathouses, terraces, homes round courts.
+  // Hinsholmskilen: boathouses, homes round courts.
   ...all(hall('#7a4a40', '#5f6c73', { pitch: 0.3 }), [[-6486.95, 4976.45], [-6481.35, 4974.25], [-6470.2, 4969.7], [-6464.7, 4967.55], [-6459.2, 4965.25], [-6451.2, 4961.95], [-6475.8, 4971.95], [-6436.4, 4956]]),
-  ...all(terrace([0.97, 0.25], NORTH), [[-6083.85, 5139.7], [-6012.15, 5156.7]]),
-  [-6054.15, 5149.55, terrace([-0.25, 0.97], EAST)],
   ...all(courts('#6d787f'), [[-6165.3, 5105.85], [-6126, 5132.25], [-6182.15, 5151.1]]),
 ]);
 export { LOOKS };
