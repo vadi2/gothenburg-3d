@@ -3,6 +3,7 @@
 // walls that catch the sun in it; the walls on a side that shows in no photo have the same colour, and that brick is brick is a guess by its colour. docs/reference/biskopsgarden.md.
 import { houseFrame } from '../gables.js';
 import { INDUSTRY, LAMELLA } from '../styles.js';
+import { FRISK_LONG, FRISK_MARKET, FRISK_SHORT, SCHOOL } from './friskvader.js';
 import { BENT, SHOPS, SHOP_CELLS } from './lansmansgarden-roofs.js';
 import { FLOORS } from './biskopsgarden-decks.js';
 import { LOOKS as DECKS } from './parking-west.js';
@@ -29,8 +30,6 @@ const high = (walls, felt, more) => home(walls, { roof: 'flat', felt, noPlant: 1
 const lifted = (x, z, walls, felt, way, n, step, to) => [x, z, high(walls, felt, { to, works: lifts(x, z, way, n, step) })];
 /** Stacks of glazed balconies, `w` metres wide, on the west front of Väderbodarna, `at` metres from its northern end. */
 const bodar = (at, w) => ({ kind: 'glassbays', to: WEST, min: 100, at, w, from: 1, out: 1.1, frame: '#e4e2da', hues: ['#dcd8cb', '#e2dfd5'] });
-/** Two columns of windows in red frames up a southern end of nine floors, the lowest of which is in the slope. */
-const redFrames = { kind: 'rows', to: SOUTH, min: 10, wall: PANEL, frame: '#b8606a', rows: Array.from({ length: 8 }, (_, i) => ({ y: 3.84 + i * 2.84, w: 1.8, h: 1.35, bars: 1, at: [4.6, 6.9], trim: ['#b8606a', 0.12] })) };
 /** A house with the panels listed for it. */
 const sunlit = ([x, z, look]) => [x, z, withPanels(x, z, look)];
 /** A tower: narrow windows, on the ochre ones in two pale upright bands, and a long lift house; `sun`: solar cells on both sides of it. */
@@ -125,9 +124,9 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   lifted(-4108, -2185.2, PEACH, '#6f796f', [-0.21, 0.98], 4, 26, WEST),
   lifted(-4057.2, -2285.2, PEACH, '#6f796f', [-0.2, 0.98], 3, 22, WEST),
   lifted(-4171.7, -2077.2, PEACH, '#6f796f', [-0.07, 1], 2, 24, WEST),
-  // Friskväderstorget: pale panels and pale roofs, the northern one blue up to the second floor, the southern one with red window frames in its end; its lift houses are wide and as pale as the roof
-  [-4450.9, -2005.9, high(['#dfe3e5'], '#d3d6d0', { to: WEST, foot: [5.9, '#3f6194'], works: lifts(-4450.9, -2005.9, [-0.16, 0.99], 3, 22, 'white') })],
-  sunlit([-4414, -1904.3, high([PANEL], '#d6d8cd', { gable: PANEL, to: WEST, works: lifts(-4414.4, -1902.8, [0.033, 1], 7, 22, 'white', [6.1, 5.5]), art: [redFrames] })]),
+  // Friskväderstorget: both slabs, the shop between them and the school are in friskvader.js; the lift houses are wide and as pale as the roof
+  [-4450.9, -2005.9, high(['#dfe3e5'], '#d3d6d0', { ...FRISK_SHORT, balcony: undefined, works: lifts(-4450.9, -2005.9, [-0.16, 0.99], 3, 22, 'white') })],
+  sunlit([-4414, -1904.3, high([PANEL], '#d6d8cd', { ...FRISK_LONG, balcony: undefined, works: lifts(-4414.4, -1902.8, [0.033, 1], 7, 22, 'white', [6.1, 5.5]) })]),
   // Väderbodarna: yellow, but stacks of glazed balconies cover nearly all of the west front
   [-4229.6, -1793.9, high(['#d2bd8e'], '#67706f', { plain: 1, balcony: undefined, gable: '#d9c79a', strip: { from: 0.4, to: 0.6, col: '#e6d9c2' }, works: lifts(-4227.4, -1793.6, [0.041, 1], 7, 19.85, 'dark', [3.2, 7.3]), art: [bodar([18.6, 38.3, 58.1, 77.8, 97.5, 117.4], 13.6), bodar([3.1], 5), bodar([134.5], 8.8)] })],
   lifted(-4195.6, -1642.2, WHITE, '#5f686f', [-0.06, 1], 3, 38, WEST),
@@ -173,11 +172,10 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   ...PARKING_HALLS,
   ...of(low(WHITE, '#5f676a'), [[-4378.2, -2509.4], [-3326.1, -2692.3], [-2829.4, -2572.3], [-4398.5, -2864], [-3995.7, -283.1]]),
   [-4376.8, -2920.2, low(WHITE, '#d9dcda', 'flat', { noPlant: 1, works: SHOPS, solar: { at: SHOP_CELLS } })],
-  ...of(low(['#d3cbb9'], '#74777a'), [[-4465.6, -2158.6], [-4462.4, -2096.1]]), // the school by Svarte mosse (T59)
-  [-4406.4, -2096.2, low(['#d3cbb9'], '#5b666f')], // its hall
+  ...SCHOOL,
   ...of(low(['#d3cbb9'], '#8d9599'), [[-4081.8, -178.2], [-4150.9, -147.3], [-4487, -1545.4], [-4282.6, -2983.8], [-4266.5, -1815.6], [-4341.7, -1073.2], [-4311.2, -1081.5]]),
   ...of(low(WHITE, '#e0e2df'), [[-4312.2, -707], [-4317.7, -706.5]]),
-  [-4451.4, -1875.6, low(WHITE, '#7d8a8a', 'hipped')],
+  [-4451.4, -1875.6, FRISK_MARKET],
   [-2837.7, -2586.2, low(WHITE, '#7d8a8a')],
   [-2861.7, -2782.6, low(WHITE, '#a9cdb9', 'hipped')],
   ...of(low(['#c9b594'], '#8d9599', 'flat', { cap: COPPER }), [[-4475.4, -692.1], [-4459.3, -586.3], [-4428.4, -528], [-4418.2, -597.8]]),
@@ -208,11 +206,15 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
 // for biskopsgarden-west.js, the ground west of this
 export { slab, hipped, tiled, box, high, low, hall, garages, of };
 
+const RAISED = HOUSES.filter(([, , look]) => LOOKS[look].hangs);
+
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
+    if (b.mh && !b.look) b.look = houseAt(RAISED, b.r[0])?.[2]; // settleHouses leaves out what stands on nothing
     const look = LOOKS[b.look];
     if (!look) continue;
+    if (look.raised) b.cellar = look.raised;
     b.rs = look.roof; // read off the photo; the map has flat roofs on hipped houses
     if (look.hatched) b.tops = hatches(b.r[0]);
     if (!look.deck) continue;

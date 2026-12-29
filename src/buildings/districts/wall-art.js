@@ -12,6 +12,7 @@ import { MOAT } from './stora-nygatan-art.js';
 import { OPALEN } from './opalen-art.js';
 import { BAGAREGARDEN } from './bagaregarden-art.js';
 import { HEDEN_SIDE } from './engelbrektsgatan-art.js';
+import { FRISKVADER } from './friskvader-art.js';
 import { SKF } from './skf-art.js';
 import { MARGARINE } from './margarine-art.js';
 import { SKANE } from './skanegatan-art.js';
@@ -126,6 +127,7 @@ const KINDS = {
     }
   },
   ...BAGAREGARDEN, ...SKF, ...MARGARINE, ...ANAS, ...SVANGATAN, ...RENEN, ...BANERS, ...GARDA, ...OLSKROKEN, ...GODHEM, ...BORGEN, ...PARKING, ...MAJNABBE, ...JAKOBSDAL,
+  ...FRISKVADER,
   /** Straight flight of steel up along the wall to a door on the first floor. */
   stair({ paint, flat, quad, box }, { hex }, { L, eaves, floors }) {
     const top = eaves / floors, n = Math.round(top / 0.18), run = Math.min(L - 1.7, n * 0.25), a = 0.2, b = a + run, W = 1.05;

@@ -20,9 +20,9 @@ Numbers such as 53-2 stay with their row.
 - *Seen*: visible in the photo. *Measured*: counted or computed. *Written*: the book says so, and a house may have been rebuilt since; check the roof in A. Walls that no source describes are marked "not known".
 
 **Whose row it is.** A row belongs to the session whose ground it lies on; plain boxes beyond the old edge go by the rectangles of 26 December in [team-b.md](../team-b.md). Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
-- **T53:** 53-34, 53-35 · **T57:** 57-40 to 57-43 · **T59:** 59-14, 59-15 · **T66:** 66-18 · **T69:** 69-18 to 69-20 · **T70:** 70-19, 70-20 · all others: none
+- **T53:** 53-34, 53-35 · **T57:** 57-40 to 57-43 · **T66:** 66-18 · **T69:** 69-18 to 69-20 · **T70:** 70-19, 70-20 · all others: none
 
-**Fourteen rows are open**, all under "From the street", largest first. What else is known, and smaller, stands in `docs/found/` and after "Left:" in the rows under "Struck off".
+**Twelve rows are open**, all under "From the street", largest first. What else is known, and smaller, stands in `docs/found/` and after "Left:" in the rows under "Struck off".
 
 ## Everywhere in Team B's districts
 
@@ -141,7 +141,6 @@ The one list by size, across all sessions; in brackets whose ground it is. Every
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 59-14 | The long slab at Friskväderstorget, -4414,-1910, about 160 m, the short one, -4451,-2006, and the shop (T59) | White walls with single windows and stacks of small balconies, no arcade. The shop on the square is a white hut. | Level bands of windows with red frames between white bands, stair towers on the side of the square, shops on the ground floor, *written*: under an arcade. The short slab: the same bands, *written*: with light blue frames. The low shop: red brick. | B5 p. 54, Sanja Peter, seen and written | -4480,-1935, yaw 75; -4480,-1965, yaw 120 |
 | 66-18 | The two rows at Vårväderstorget, x -4475 to -4405, z -650 to -515 (T66) | Homes in ochre-yellow render with house doors and a stone cellar. No shop. | Shops and offices of two floors that step down the hill in three parts: below, a green-grey base with grooves, round arches and shop windows; above, dark bands of windows in grey sheet. | B5 p. 48, Anna Reuter Metelius, seen | -4437,-610, yaw 190; -4437,-575, yaw 20 |
 | 70-20 | The six blocks of four floors round open yards, Beryllgatan, x -4900 to -4600, z 5450 to 5720 (T70) | The brown bands are too narrow, the balconies hang outside. | Wider brown-red bands with grey-beige fields between the windows, balconies let into the wall, a passage through the ground floor by the corner. *Written*: some corners stand on a pillar. | B5 p. 4, Anette Lindgren, seen | -4835,5590, yaw 320; -4820,5575, yaw 300 |
 | 69-18 | Björnekulla, Västes gata and Östes gata, 215 homes, x -5460 to -5140, z 5410 to 5720 (T69) | White render. | Low houses in upright boards, ochre-yellow and white. | B5 p. 14, Magnus Haglund, seen | -5110,5620, 12 m up, yaw 0; -5210,5492, yaw 340 |
@@ -153,7 +152,6 @@ The one list by size, across all sessions; in brackets whose ground it is. Every
 | 69-19 | Källängen, Slätvarsgatan, -6000,5190 (T69) | White render on a stone foot. | Cream-coloured boards, strong red-brick gables and strips of brick between the homes, red doors, low roofs. | B5 p. 26, Magnus Haglund, seen | -5985,5240, yaw 0; -6065,5195, yaw 60 |
 | 69-20 | Pärt Antons gata, x -5740 to -5600, z 4640 to 4900 (T69) | Cream render on a stone cellar with barred windows, with garages. | Two floors, upright profiled panels, pale blue-grey in the photo, *written*: in several colours, roofs that slope one way with a black edge, open carports. | B5 p. 24, Magnus Haglund, seen and written | -5690,4768, yaw 160; -5655,4768, yaw 200 |
 | 57-43 | The terraces of Altfiolgatan, 29 homes, -3942,5380 (T57) | Most homes in a bright colour of their own, with two single windows; brick gables; carports standing free. | One band of windows along the upper floor; boards in ochre-yellow, brown-grey and blue; in front of every home an open carport under a roof, *written*: and a store; a dark edge to the roof. | B2 p. 79, Sanja Peter, seen and written | -3905,5400, yaw 250; from above, 200 m wide |
-| 59-15 | Sjumilaskolan, -4443,-2092 (T59) | Flat-roofed boxes of two to three floors in pale grey-beige on a tall grey foot. | Ochre-yellow walls and glazed halls. *Written*: three entrances under vaulted roofs of copper sheet, an arcade on red pillars, two high halls for sport with copper roofs. | B5 p. 52, Rickard Ribbås, seen and written | -4470,-2045, 10 m up, yaw 0; from above, 200 m wide |
 | 53-34 | The corner house of Olofshöjd in the south-west, about 1508,2365 (T53) | A cream timber house on a stone ground floor, under a brown hipped roof. | Orange-red brick, three to four floors, a high edge of brown sheet over a pale concrete ground floor with a band of windows. The next house, 1487,2340, is of the same brick, with shop windows below. | B4 p. 60, Sanja Peter, seen | 1470,2392, yaw 50; 1500,2400, yaw 0 |
 
 ## Struck off
@@ -784,3 +782,5 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | (no row) | Grimmered's villas west of x -3971 and south of z 4140 | #1404 | Eight looked at from above, more from the side: ridges and dormers as in A, for example at -4144,3914 and -3937,4237. |
 | (no row) | Landala's roofs, Aschebergsgatan to Karl Gustavsgatan | #1412 | From above as in A: dark red, red, grey-blue and mauve sheet by the house, the two long slabs on Kapellgången red-brown on one side and mossy with dormers on the other, solar cells at -16,1538, two orange roofs with a pale link at 52,1483. The dormers on the slabs are larger than in A. |
 | (no row) | Västra Torpa's rows, 4060 to 4400, -1960 to -1640 | #1409 | Whole rows in yellow brick or pale render under one red or brown roof, white bay windows over each other, balconies at the ends. |
+| 59-14 | The slabs and the shop at Friskväderstorget, -4414,-1910; -4451,-2006 (T59) | #2410 | Level rows of windows in red-brown frames on the long slab, flat bays with balconies beside them, shops under a canopy on white posts; light blue boards and a blue foot on the short one; the shop in red-brown brick with a thin row of high windows. |
+| 59-15 | Sjumilaskolan, -4443,-2092 (T59) | #2410 | Yellow plaster under low vaults of felt, three porches and a bridge under green copper, an arcade on red pillars, two sports halls with painted gables. Their roofs are felt in A, not copper as this row said. |
