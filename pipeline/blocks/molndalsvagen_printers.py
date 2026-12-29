@@ -1,4 +1,4 @@
-"""The old printing works on Grafiska vägen: the two floors with their light wells, and before them towards the river a strip of one floor. Lines and heights off the city's base map (byggnad_l), but the strip
+"""After molndalsvagen.py, which cuts it off the halls behind (the files run by name). The old printing works on Grafiska vägen: the two floors with their light wells, and before them towards the river a strip of one floor. Lines and heights off the city's base map (byggnad_l), but the strip
 is 4 m deep where the map has 5.4: the game's street runs too close. The porch between them is the third piece, for
 the model in src/features/landmarks/krokslatt-printers.js. The fourth light well is where it was: the base map does not have it."""
 BLOCKS = [

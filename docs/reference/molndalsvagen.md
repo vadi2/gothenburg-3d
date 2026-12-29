@@ -55,7 +55,7 @@ The hall at 2159,2580, between the road bridge and Almedalsvägen: outline and h
 Two photos in the city museum's book *Moderna Göteborg*, part 4, pp. 86 and 88 (seen only), the base map's roof lines and the aerial photo of 2025.
 - Dark red brick. Low upright windows close together between piers of brick, dark frames, bricks in relief round them. A third floor between the northern light wells and the river, 9.6 m high, set back. Copper gone green on every edge.
 - The way in lies in a porch, 7 by 4 m, on one pillar of brick a metre wide: pale ceiling with round lamps, a floor of slabs, and a wall of stones with reliefs of printed sheets. South of it a strip of one floor, 3.3 m high, with a dark canopy over a shop. Red awnings north of it.
-- In the game: `milePrinters` in `districts/molndalsvagen.js`, `pipeline/blocks/grafiska_vagen.py`, `features/landmarks/krokslatt-printers.js`.
+- In the game: `milePrinters` in `districts/molndalsvagen.js`, `pipeline/blocks/molndalsvagen_printers.py`, `features/landmarks/krokslatt-printers.js`.
 - Guesses: how far the third floor stands back, where the lanterns on the roof and each awning are, the fourth light well (the map's; the base map has three). The strip is 4 m deep, not 5.4: the game's street runs too close. The shops the map lists inside have no windows of their own.
 
 ## Guesses

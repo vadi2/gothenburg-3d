@@ -11,7 +11,8 @@ export function dressPairs(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays,
   const fh = eaves / floors, nx = uy, nz = ux, end = Math.abs(up1 - up0) > 0.5, high = !end && up0 > 0.5;
   const P = (u, y, out, a = 1, b = 1, l = 2, e = 9) => t.vert(ax + ux * u + nx * out, base + y, -ay - uy * u + nz * out, a, b, l, e);
   const flat = (u0, u1, y0, y1, out) => { t.setNormal(nx, 0, nz); P(u0, y0, out); P(u1, y0, out); P(u1, y1, out); P(u0, y1, out); t.quad(); };
-  const side = (u, y0, y1, o, s) => { t.setNormal(ux * s, 0, -uy * s); const [a, b] = s > 0 ? [o, 0] : [0, o]; P(u, y0, a); P(u, y0, b); P(u, y1, b); P(u, y1, a); t.quad(); };
+  /** An end: it stands out by `o`, at its upper edge by `oTop`. */
+  const side = (u, y0, y1, o, s, oTop = o) => { t.setNormal(ux * s, 0, -uy * s); const [a, b] = s > 0 ? [o, 0] : [0, o], [c, e] = s > 0 ? [0, oTop] : [oTop, 0]; P(u, y0, a); P(u, y0, b); P(u, y1, c); P(u, y1, e); t.quad(); };
   const level = (u0, u1, y, o, s) => { t.setNormal(0, s, 0); const [a, b] = s > 0 ? [o, 0] : [0, o]; P(u0, y, a); P(u1, y, a); P(u1, y, b); P(u0, y, b); t.quad(); };
   const paint = (hex, flags = F_RAISED, luck = seed) => { t.setColor(cap.set(hex)); t.setFac(PLAIN, luck, 1, flags); };
   const luck = (u, f) => { const v = Math.sin((ax + ux * u) * 127.1 + (ay + uy * u) * 311.7 + f * 74.7) * 43758.5453; return Math.floor((v - Math.floor(v)) * 255); };
@@ -26,7 +27,7 @@ export function dressPairs(t, d, { ax, ay, ux, uy, L, base, eaves, floors, bays,
   const top = eaves + up0 + 0.03, tall = high ? 1.15 : 0.2, out = 0.14, low = high ? 0.55 : out; // low: how far its lower edge stands out
   paint(d.edge); t.setNormal(nx * 0.94, high ? 0.34 : 0, nz * 0.94);
   P(0, top - tall, low); P(L, top - tall, low); P(L, top, out); P(0, top, out); t.quad();
-  for (const [u, s] of [[0, -1], [L, 1]]) { t.setNormal(ux * s, 0, -uy * s); const [a, b] = s > 0 ? [low, 0] : [0, low], [c, e] = s > 0 ? [0, out] : [out, 0]; P(u, top - tall, a); P(u, top - tall, b); P(u, top, c); P(u, top, e); t.quad(); }
+  side(0, top - tall, top, low, -1, out); side(L, top - tall, top, low, 1, out);
   level(0, L, top - tall, low, -1); level(0, L, top, out, 1);
 
   /** A pane of glass, w wide: the shader's, as one of the panes of a home. */

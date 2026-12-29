@@ -69,7 +69,10 @@ export function settle(buildings) {
     const tops = houseAt(TOPS, b.r[0])?.[2];
     if (tops) { b.tops = tops; b.panes = ''; }
     b.e = b.h; // all measured at the eaves, see isMeasured()
-    if (houseAt(BAND, b.r[0])) { b.look += 'Band'; b.f = 4; if (b.h > 100) b.rc = CORNER; } else if (LOOKS[`${b.look}Tall`] && b.h >= TALL) { b.look += 'Tall'; b.f = 4; }
+    if (houseAt(BAND, b.r[0])) {
+      b.look += 'Band'; b.f = 4;
+      if (b.h > 100) b.rc = CORNER;
+    } else if (LOOKS[`${b.look}Tall`] && b.h >= TALL) { b.look += 'Tall'; b.f = 4; }
   }
   return found;
 }
