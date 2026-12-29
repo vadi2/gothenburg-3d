@@ -4,23 +4,17 @@
 import * as THREE from 'three';
 import { createSites, paint } from '../core/landmark-kit.js';
 import { beam, edges, facade, wall } from './landmarks/facade.js';
+import { BACK, FRONTS, measure } from '../yards/gnistang-fronts.js';
 import { slim } from '../yards/slim.js';
 
 const O = [-4400, 4200], local = ([x, z]) => [x - O[0], z - O[1]]; // x to the east, z to the south from there; heights are the game's own
 const CONCRETE = paint('#b3aea2', 0), COPING = paint('#c6c1b4', 0), SHADE = paint('#6d6a63', 0), DARK = paint('#232322', 0), BLACK = paint('#070707', 0), ASPHALT = paint('#4b4a49', 0);
-const STEEL = paint('#8f9694', 0), WALKED = paint('#8b857f', 'paving');
-const DEEP = 6, BACK = 9;      // m from a front to the end of what one sees of the tunnel, and to where the rock has closed over it
+const STEEL = paint('#8f9694', 0), WALKED = paint('#7d7a75', 'smooth');
+for (const { colour, rib } of FRONTS) for (const c of [colour, rib]) paint(c, 0);
+const DEEP = 6;     // m from a front to the end of what one sees of the tunnel
 const HIGH = 6;                // m, a mouth
-// left, right: the ends of the front for who drives in. mouths: [from, to], m from its left end. top: its height.
-// cover: the two edges of the roof before it, from the front outwards.
-export const FRONTS = [
-  { left: [-4270.4, 3579.3], right: [-4238, 3584.3], top: 40.5, mouths: [[6.4, 18.2], [19.4, 30.4]], colour: paint('#464845', 0), rib: paint('#6a6c67', 0),
-    cover: [[[-4263.2, 3580], [-4258.6, 3538.6], [-4255.4, 3510], [-4253.3, 3488]], [[-4253.1, 3581.5], [-4247.8, 3538.6], [-4244.3, 3510], [-4241.1, 3488]]] },
-  { left: [-4525.9, 4234.7], right: [-4557.3, 4216.9], top: 40, mouths: [[8, 19], [20.2, 30.6]], colour: paint('#7f867b', 0), rib: paint('#a3a99c', 0),
-    cover: [[[-4533.9, 4230.9], [-4553.7, 4280], [-4563.6, 4309.3]], [[-4543.5, 4225.5], [-4566.6, 4280], [-4574.3, 4305.7]]] },
-];
 const OVER = 6.2, THICK = 0.45, FIELD = 5.7; // m from the road up to a cover, how thick it is, and from rib to rib
-export const DECK = { from: [-4586, 4827.1], to: [-4516.8, 4807.5], half: 2.35, rise: 0.5, columns: [0.2, 0.585, 0.86] }; // columns: beside the lanes and between them
+const DECK = { from: [-4586, 4827.1], to: [-4516.8, 4807.5], half: 2.35, rise: 0.5, columns: [0.2, 0.585, 0.86] }; // columns: beside the lanes and between them
 const SLAB = 0.7, RAIL = 1.15; // m
 const SEEN = 1800;             // m from which it is drawn
 
@@ -32,12 +26,6 @@ function onDeck(x, z) {
 }
 const strip = ([ax, az], [bx, bz], half) => { const l = Math.hypot(bx - ax, bz - az), u = (-(bz - az) / l) * half, v = ((bx - ax) / l) * half; return [[ax + u, az + v], [bx + u, bz + v], [bx - u, bz - v], [ax - u, az - v]]; };
 const deckPoint = (t, side = 0) => [DECK.from[0] + long[0] * t - uz * side, DECK.from[1] + long[1] * t + ux * side];
-
-/** A front's own measure: s m from its left end, d m into the hill. */
-function measure({ left: [ax, az], right: [bx, bz] }) {
-  const l = Math.hypot(bx - ax, bz - az), x = (bx - ax) / l, z = (bz - az) / l;
-  return { wide: l, at: (s, d) => [ax + x * s - z * d, az + z * s + x * d] };
-}
 
 /** The fields of a cover from the front outwards: corners [left, right] at each rib. */
 function ribs({ cover: [left, right] }) {
@@ -63,9 +51,10 @@ export default {
     for (const front of FRONTS) {
       const { wide, at } = measure(front);
       ctx.addCollider(flat([at(0, 0), at(wide, 0), at(wide, 2), at(0, 2)]), 'landmark');
+      ctx.addCollider(flat([at(0, -3), at(wide, -3), at(wide, BACK), at(0, BACK)]), 'canopy'); // canopies.js: keeps the trees out, and lets the rider in
       for (const [a, b] of ribs(front)) for (const p of [a, b]) ctx.addCollider(flat(strip([p[0] - 0.25, p[1]], [p[0] + 0.25, p[1]], 0.25)), 'landmark');
       const line = ribs(front);
-      ctx.addCollider(flat([line[0][0], line[0][1], line.at(-1)[1], line.at(-1)[0]]), 'canopy'); // canopies.js: keeps the trees out, and lets the rider in
+      ctx.addCollider(flat([line[0][0], line[0][1], line.at(-1)[1], line.at(-1)[0]]), 'canopy');
     }
     ctx.addCollider(flat(strip(DECK.from, DECK.to, DECK.half)), 'canopy');
     const { kit, mat } = await createSites(ctx, 'gnistang');
@@ -128,7 +117,8 @@ function drawFront(f, front, ground) {
       f.quad(side, P(b, d0, foot), P(b, d1, foot), P(b, d1, lintel), P(b, d0, lintel), along.map((v) => -v));
       f.quad(lid, P(a, d0, lintel), P(b, d0, lintel), P(b, d1, lintel), P(a, d1, lintel), DOWN);
     }
-    f.quad(ASPHALT, P(a, -0.5, y + 0.12), P(b, -0.5, y + 0.12), P(b, DEEP, y + 0.12), P(a, DEEP, y + 0.12), UP);
+    f.quad(ASPHALT, P(a, -0.5, y + 0.3), P(b, -0.5, y + 0.3), P(b, DEEP, y + 0.3), P(a, DEEP, y + 0.3), UP);
+    f.quad(CONCRETE, P(a, -0.5, foot), P(b, -0.5, foot), P(b, -0.5, y + 0.3), P(a, -0.5, y + 0.3), out); // the edge of that floor, where the ground before it is lower
     f.quad(BLACK, P(a, DEEP, foot), P(b, DEEP, foot), P(b, DEEP, lintel), P(a, DEEP, lintel), out);
   });
   face(from, wide, foot, top);
@@ -143,7 +133,8 @@ function drawFront(f, front, ground) {
 
 /** The roof over one carriageway: a slab from rib to rib, a rib on it, and a post at both ends of each. */
 function drawCover(p, f, front, ground) {
-  const lines = ribs(front), tops = lines.map(([a, b]) => ground((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) + OVER);
+  const lines = ribs(front), last = lines.length - 1;
+  const [near, end] = [lines[0], lines[last]].map(([a, b]) => ground((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) + OVER), tops = lines.map((_, i) => near + (end - near) * i / last);
   const P = ([x, z], y) => [x - O[0], y, z - O[1]], quads = [];
   for (let i = 1; i < lines.length; i++) {
     const [a, b] = lines[i - 1], [d, c] = lines[i], y0 = tops[i - 1], y1 = tops[i], side = [b[0] - a[0], 0, b[1] - a[1]];
@@ -158,8 +149,8 @@ function drawCover(p, f, front, ground) {
     beam(p, P(a, tops[i] - THICK - 0.15), P(b, tops[i] - THICK - 0.15), 0.6, SHADE);
     for (const q of [a, b]) { const y = ground(...q) - 0.5, h = tops[i] - THICK - y; p.box(0.45, h, 0.45, CONCRETE, q[0] - O[0], y + h / 2, q[1] - O[1]); }
   });
-  const [a, b] = lines.at(-1), [c] = lines.at(-2), last = tops.at(-1);
-  f.quad(CONCRETE, P(a, last - THICK), P(b, last - THICK), P(b, last), P(a, last), [a[0] - c[0], 0, a[1] - c[1]]);
+  const [a, b] = lines[last], [c] = lines[last - 1];
+  f.quad(CONCRETE, P(a, end - THICK), P(b, end - THICK), P(b, end), P(a, end), [a[0] - c[0], 0, a[1] - c[1]]);
   const mean = (x, z) => tops[Math.max(0, quads.findIndex((q) => inside(q, x, z)))];
   return { quads, y: mean };
 }
