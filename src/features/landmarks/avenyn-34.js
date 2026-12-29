@@ -5,7 +5,7 @@
 // the roof, the fronts on Lorensbergsgatan and Kristinelundsgatan, the yard, the shops. Local frame: +x along the avenue towards the north,
 // z = -20 its building line, +z into the block. Heights are metres above the sea; Y() takes them to the model's own.
 import { paint } from '../../core/landmark-kit.js';
-import { rail, shift } from './avenyn-parts.js';
+import { kerb, rail, shift } from './avenyn-parts.js';
 import { along, field, ledge, range, UP } from './boards.js';
 import { edges, lid } from './facade.js';
 import { counter } from './haga-dragonen.js';
@@ -100,6 +100,7 @@ function build(p, f, drop) {
   q(GREY, [-62.8, roof, -19.5], [59.9, roof, -20.3], [59.9, roof, -7.2], [-62.8, roof, -7.2]); q(GREY, [38.5, roof, -7.2], [59.9, roof, -7.2], [59.9, roof, 19], [38.5, roof, 19.1]);
   q(GREY, [2, roof, 0.5], [38.5, roof, 0.5], [38.5, roof, 19.1], [2, roof, 19.4]); q(GREY, [-51.7, roof, 3.3], [-8, roof, 3.3], [-8, roof, 19.5], [-51.7, roof, 19.8]); q(GREY, [-8, roof, 3.3], [2, roof, 0.5], [2, roof, 19.4], [-8, roof, 19.5]);
   q(GREY, [-62.8, roof, -7.2], [-51.7, roof, -7.2], [-51.7, roof, 17.1], [-62.9, roof, 17.1]); f.quad(GREY, V3(-62.9, roof, 17.1), V3(-51.7, roof, 17.1), V3(-51.7, roof, 19.8), V3(-60.1, roof, 19.8), UP);
+  for (const [P, a, b, top] of [[A, 0, T(-33.8), 0.3], [N, 0, EN.len, 0.3], [A, T(-21.3), T(-2.8), 0.75], [A, T(-2.8), AV.len, 0.3], [K, 0, KR.len, 0.3], [L, 0, LO.len, 0.3]]) kerb(f, P, P === N || b === T(-33.8) ? SLAB : WHITE, a, b, Y(roof), Y(E + top));
   /** A sheet roof with one slope, from (x0..x1) at the front z0 up to z1, and the walls below its high side and its ends. */
   const slope = (hex, side, x0, x1, z0, z1, s0, s1) => { q(hex, [x0, s0, z0], [x1, s0, z0], [x1, s1, z1], [x0, s1, z1]); const d = Math.sign(z1 - z0); f.quad(side, V3(x0, roof, z1), V3(x1, roof, z1), V3(x1, s1, z1), V3(x0, s1, z1), [0, 0, d]); f.quad(side, V3(x0, roof, z0), V3(x1, roof, z0), V3(x1, s0, z0), V3(x0, s0, z0), [0, 0, -d]);
     for (const [x, n] of [[x0, -1], [x1, 1]]) f.quad(side, V3(x, roof, z0), V3(x, roof, z1), V3(x, s1, z1), V3(x, s0, z0), [n, 0, 0]); };

@@ -279,8 +279,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - **(1055, 475)** 35 x 75 m: in the game a closed cream roof with boxes; in the photo an open parking deck with about 40 cars.
 - **(1230, 105)** 270 x 230 m: in the game the arena's roof is dark brown planks; in the photo it is dark blue-grey, and on the west side it hangs from white masts with thick white stays, with ULLEVI GÖTEBORG in big white letters.
 - **(1262, 538)** 55 x 50 m: in the game a smooth empty grey patch, partly under trees; in the photo a big concrete skate park with bowls, banks and steps.
-- **(595, 825)** 45 x 80 m: in the game one flat mint sheet with boxes; in the photo a green copper roof only to the south-west, a dark flat middle with plant and a white-blue edge to the north-east.
-- **(640, 890)** 60 x 110 m: in the game the block at Avenyn is one closed pale green roof with a hole of 15 x 15 m; in the photo two wings, copper on Avenyn and grey flat roof on the east side, with a long narrow courtyard about 10 x 65 m between.
 - **(835, 1087)** 75 x 60 m: in the game the roof of Stadsteatern is brown tiles (only the top of the stage tower green); in the photo it is green copper, with a black flat roof on the low east wing.
 - **(845, 615)** 65 x 90 m: in the game wine-red and brown-red roofs; in the photo black slate on the west, north and east sides and pale pink-brown ones in between.
 - **(1155, 740)** 40 x 120 m: in the game a flat blank blue-grey roof; in the photo solar panels in seven fields along the street and a glass street (4 x 90 m) all the way through the building.
