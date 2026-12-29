@@ -66,15 +66,16 @@ function borsen(p, f, drop) {
   for (const t of [6.65, D - 6.55]) parapet(15.24, -t, 1, 0, 13.3);
   parapet(0, -0.26, 0, 1, 31.08); parapet(0, -D + 0.26, 0, -1, 31.08);
   // Portal on the street side.
-  const sill = p.ground(16, -25.2) + 0.6;
-  f.window(15.5, -25.2, 1, 0, sill, 2.1, 5.45 - sill, { glass: OAK, arch: true, bars: [1, 0], bar: SASH, frame: LIME, fw: 0.24, out: 0.14 });
+  f.window(15.5, -25.2, 1, 0, BASE, 2.1, 4.55, { glass: OAK, arch: true, bars: [1, 0], bar: SASH, frame: LIME, fw: 0.24, out: 0.14 });
   for (const s of [-1, 1]) f.block(15.5, -25.2 + s * 1.65, 1, 0, 0.6, -drop, 6.2, 0.26, LIME);
-  p.steps(15.5 + 0.26, -25.2, 1, 0, 2.7, sill - 0.01, 0.35);
+  p.steps(15.5 + 0.26, -25.2, 1, 0, 3.2, BASE - 0.01, 0.3);
   f.block(15.5, -25.2, 1, 0, 4, 6.2, 6.75, 0.3, LIME); f.block(15.5, -25.2, 1, 0, 4.5, 6.75, 7, 0.55, LIME);
-  // Postgatan: nine bays.
-  face(back, Array.from({ length: 9 }, (_, i) => (i + 0.5) * (31 / 9)), [4.5 * (31 / 9)]);
+  // Postgatan: nine bays, the gateway to the yard in the middle one with two small windows over it.
+  face(back, [2.45, 5.55, 8.6, 11.7, 15.5, 19.3, 22.4, 25.45, 28.55], [15.5]);
   for (const t of [0.55, 31 - 0.55]) pier(back, t);
-  const back0 = p.ground(0, -D - 0.5) + 0.2; f.window(0, -D, 0, -1, back0, 1.8, 5.1 - back0, { glass: OAK, arch: true, bars: [1, 0], bar: SASH, frame: LIME, fw: 0.2, out: 0.12 });
+  f.window(0, -D, 0, -1, p.ground(0, -D - 0.5) + 0.04, 2.7, 3.8, { glass: OAK, bars: [1, 0], bar: SASH, frame: LIME, fw: 0.3, out: 0.12, planks: true });
+  for (const x of [-0.85, 0.85]) f.window(x, -D, 0, -1, 5.2, 1.05, 1.15, { frame: LIME, fw: 0.12, out: 0.08, bar: SASH, bars: [1, 0], lit: 0.3 });
+  f.block(0, -D, 0, -1, 4.2, 6.6, 6.85, 0.2, LIME);
   for (const e of [right, back]) f.drains(e, e === back ? 1.35 : 13.5, -drop, TOP, { out: 0.36, hex: LIME });
 
   // The square: one bay at each end, five in the middle behind two orders of columns.
