@@ -4,9 +4,9 @@
 // house on the map; the backs, the yards and most of the short sides are guesses, unless a house's own comment says more. Signs and names are left out.
 import { C, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { edges, joints, rect } from './facade.js';
+import { at, edges, joints, outside, rect } from './facade.js';
 import { key } from './liseberg-gate.js';
-import { leaf, oval, relief, rustic, slope, strip } from './old-town.js';
+import { leaf, oval, relief, rustic, strip } from './old-town.js';
 
 const metal = (hex) => paint(hex, 'copper'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre'), granite = (hex) => paint(hex, 'granite'), wood = (hex) => paint(hex, 'wood');
 const COPPER = metal('#a3c2b6'), GREEN = metal('#6f9a88'), UP = [0, 1, 0];
@@ -21,7 +21,6 @@ export default [
   { name: 'Landshövdingeresidenset', at: [-402, 144.7], origin: [-406.8, 162.1], heading: -15.5, door: [-19, -27.5], build: residence },
 ];
 
-const at = (e, t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len];
 const span = (e, t0, t1) => ({ a: at(e, t0), b: at(e, t1), n: e.n, len: t1 - t0 });
 const bays = (e, n) => Array.from({ length: n }, (_, i) => (e.len * (i + 0.5)) / n);
 const lid = (f, ring, y, hex) => { for (let i = 1; i + 1 < ring.length; i++) f.tri(hex, [ring[0][0], y, ring[0][1]], [ring[i][0], y, ring[i][1]], [ring[i + 1][0], y, ring[i + 1][1]], UP); };
@@ -226,7 +225,7 @@ function court(p, f, drop) {
 /** Residenset and Landsstatshuset: a pale pink palace of nine bays with a carved doorway, and a grey roughcast office of the same height. */
 function residence(p, f, drop) {
   const PINK = plaster('#f3e0d3'), GREY = plaster('#cfccca'), LOW = stone('#e0dad3'), TRIM = stone('#d2cac0'), PALE = stone('#e6e0d8'), CARVED = stone('#8b7a69'), BASE = granite('#a3948b'), SASH = wood('#5a2e28'), WHITE = wood('#d9d4ca'), TIN = metal('#4c5653'), OAK = wood('#33261f'), JOINT = stone('#b9b2a9');
-  const EAVE = 15.3, EAVE2 = 14.4, Zf = -26, ground = slope([0, 0.64, 1.85, 3.15, 5.17, 5.6], 9.8);
+  const EAVE = 15.3, EAVE2 = 14.4, Zf = -26, street = (z) => p.ground(-33.3, z); // half a metre outside the west wall
   const main = rect(-32.8, -5.3, Zf, -10.9), W = rect(-32.8, -18.2, -11, 13.5), [front, , , mw] = edges(main), [, we, ws, ww] = edges(W);
   const o = { frame: TRIM, fw: 0.18, out: 0.09, bar: SASH, bars: [1, 2], lit: 0.45, thick: 0.05 };
   for (const r of [main, W]) { f.walls(r, -drop, EAVE, PINK); f.band(r, 6, 6.35, 0.12, TRIM); f.band(r, EAVE - 0.95, EAVE - 0.85, 0.08, TRIM); f.band(r, EAVE - 0.35, EAVE, 0.55, TRIM); }
@@ -243,14 +242,13 @@ function residence(p, f, drop) {
   };
   const X = -19.05;
   for (const d of [0, 3.12, 5.9, 8.75, 11.55]) for (const s of d ? [-1, 1] : [1]) bay(X + s * d, Zf, [0, -1], 0, d > 0);
-  const west = { a: ww.a, b: mw.b, n: ww.n, len: 39.5 }, zOf = (t) => 13.5 - t; // yard end to canal corner
-  for (const t of bays(span(west, 0.6, 38.9), 13)) { const c = at(span(west, 0.6, 38.9), t); bay(...c, ww.n, ground(c[1] - Zf)); }
+  const west = { a: ww.a, b: mw.b, n: ww.n, len: 39.5 }; // yard end to canal corner
   // The stone foot climbs with the street.
   for (let z = Zf; z < 13.4; z += 3.95) {
-    const x = -32.8, z1 = z + 3.95, a = Math.max(0.55, ground(z - Zf) + 0.45), b = Math.max(0.55, ground(z1 - Zf) + 0.45), o = x - 0.12;
+    const x = -32.8, z1 = z + 3.95, a = Math.max(0.55, street(z) + 0.45), b = Math.max(0.55, street(z1) + 0.45), o = x - 0.12;
     f.quad(BASE, [o, -drop, z], [o, -drop, z1], [o, b, z1], [o, a, z], [-1, 0, 0]); f.quad(BASE, [o, a, z], [o, b, z1], [x, b + 0.05, z1], [x, a + 0.05, z], UP);
   }
-  for (const t of bays(ws, 4)) bay(...at(ws, t), ws.n, 5.6); for (const t of bays(span(we, 1, we.len), 7)) bay(...at(span(we, 1, we.len), t), we.n, 5.6);
+  for (const [e, n] of [[span(west, 0.6, 38.9), 13], [ws, 4], [span(we, 1, we.len), 7]]) { const ground = outside(p, e); for (const t of bays(e, n)) bay(...at(e, t), e.n, ground(t)); }
   // Corner stones, long and short in turn.
   for (let i = 0; i < 32; i++) { const y = 0.62 + i * 0.44; if (y > EAVE - 1.4 || (y > 5.55 && y < 6.35)) continue; const w = i % 2 ? 0.75 : 0.5; strip(f, -32.8 + w / 2, Zf, 0, -1, w, y, y + 0.4, 0.05, TRIM); strip(f, -32.8, Zf + w / 2, -1, 0, w, y, y + 0.4, 0.05, TRIM); strip(f, -5.3 - w / 2, Zf, 0, -1, w, y, y + 0.4, 0.05, TRIM); }
   f.drains(front, 0.95, -drop, EAVE - 0.4, { out: 0.16, hex: TRIM }); f.drains(front, front.len - 0.95, -drop, EAVE - 0.4, { out: 0.16, hex: TRIM }); f.drains(west, 26.8, -drop, EAVE - 0.4, { out: 0.16, hex: TRIM });
@@ -277,7 +275,7 @@ function residence(p, f, drop) {
   const holes = [];
   for (const d of [2.4, 7.4, 11.4, 17.4, 21.6, 25.4, 29, 32.6]) {
     const x = -5.3 + d, gate = d === 2.4 || d === 21.6;
-    if (gate) { f.window(x, Zf, 0, -1, 0.1, 2.1, 3.6, { glass: OAK, arch: true, bars: [1, 0], bar: OAK, frame: PALE, fw: 0.34, out: 0.1, planks: true, depth: 0.4 }); holes.push([d, 1.45, 0, 4.1]); }
+    if (gate) { const y = p.ground(x, Zf - 0.5) + 0.04; f.window(x, Zf, 0, -1, y, 2.1, 3.7 - y, { glass: OAK, arch: true, bars: [1, 0], bar: OAK, frame: PALE, fw: 0.34, out: 0.1, planks: true, depth: 0.4 }); holes.push([d, 1.45, 0, 4.1]); }
     else { f.window(x, Zf, 0, -1, 2, 1.25, 1.9, q); holes.push([d, 0.85, 1.7, 4.15]); }
     f.window(x, Zf, 0, -1, 6.1, 1.3, 2.05, q); f.window(x, Zf, 0, -1, 10.1, 1.3, 2.05, q);
   }
