@@ -51,6 +51,13 @@ The garages at (1736,3091) and the open roofs at (1839,2575) and (1865,2568) had
 OpenStreetMap has a footpath through the northern annex of the long house, at 1821,2686, and the aerial photo shows a roof over it: in the game there is a passage under it, 2.4 m wide (a guess).
 The hall at 2159,2580, between the road bridge and Almedalsvägen: outline and height (6.3 m) from the survey, a blue-grey sheet roof in the bridge's shade on the aerial photo. Its walls and gates are a guess. In the game its eastern 3 m are left out: the lane that runs there is drawn with a pavement, on the photo it is a yard.
 
+## The printing works on Grafiska vägen, (2249,3080)
+Two photos in the city museum's book *Moderna Göteborg*, part 4, pp. 86 and 88 (seen only), the base map's roof lines and the aerial photo of 2025.
+- Dark red brick. Low upright windows close together between piers of brick, dark frames, bricks in relief round them. A third floor between the northern light wells and the river, 9.6 m high, set back. Copper gone green on every edge.
+- The way in lies in a porch, 7 by 4 m, on one pillar of brick a metre wide: pale ceiling with round lamps, a floor of slabs, and a wall of stones with reliefs of printed sheets. South of it a strip of one floor, 3.3 m high, with a dark canopy over a shop. Red awnings north of it.
+- In the game: `milePrinters` in `districts/molndalsvagen.js`, `pipeline/blocks/molndalsvagen_printers.py`, `features/landmarks/krokslatt-printers.js`.
+- Guesses: how far the third floor stands back, where the lanterns on the roof and each awning are, the fourth light well (the map's; the base map has three). The strip is 4 m deep, not 5.4: the game's street runs too close. The shops the map lists inside have no windows of their own.
+
 ## Guesses
 - The gearbox factory: its north and east walls and the windows of the hall. The parking deck: its wall to the street, a closed one with ribs; railings and lamps are simple ones.
 - How high the planted strip on (2093,2638) stands above its roof: 1.2 m. Walls and height of the two small houses at (1435,2299) and (1444,2311): 3.4 and 3 m.

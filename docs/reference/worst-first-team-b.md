@@ -20,9 +20,9 @@ Numbers such as 53-2 stay with their row.
 - *Seen*: visible in the photo. *Measured*: counted or computed. *Written*: the book says so, and a house may have been rebuilt since; check the roof in A. Walls that no source describes are marked "not known".
 
 **Whose row it is.** A row belongs to the session whose ground it lies on; plain boxes beyond the old edge go by the rectangles of 26 December in [team-b.md](../team-b.md). Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
-- **T53:** 53-34, 53-35 · all others: none
+- All sessions: none
 
-**Two rows are open**, all under "From the street", largest first. What else is known, and smaller, stands in `docs/found/` and after "Left:" in the rows under "Struck off".
+**No row is open** (29 December). What else is known, and smaller, stands in `docs/found/` and after "Left:" in the rows under "Struck off".
 
 ## Everywhere in Team B's districts
 
@@ -141,8 +141,6 @@ The one list by size, across all sessions; in brackets whose ground it is. Every
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 53-35 | The printing works Wezäta, Grafiska vägen, 2227,3084 (T53) | Two floors of evenly spaced windows and a green edge. | Red brick; two floors with bands of windows, a third one set back with a band of its own and a green copper edge; a deep porch on brick pillars, red awnings. | B4 pp. 86, 88, Rickard Ribbås, seen | 2160,3110, yaw 75; 2215,3150, yaw 35; 2165,3060, yaw 115 |
-| 53-34 | The corner house of Olofshöjd in the south-west, about 1508,2365 (T53) | A cream timber house on a stone ground floor, under a brown hipped roof. | Orange-red brick, three to four floors, a high edge of brown sheet over a pale concrete ground floor with a band of windows. The next house, 1487,2340, is of the same brick, with shop windows below. | B4 p. 60, Sanja Peter, seen | 1470,2392, yaw 50; 1500,2400, yaw 0 |
 
 ## Struck off
 
@@ -150,6 +148,8 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 
 | # | Place | Fixed by | Seen in the new build |
 |---|---|---|---|
+| 53-35 | The printing works on Grafiska vägen, 2227,3084 (T53) | T53, 29 December | Red brick, low upright windows close together in both floors, a third floor behind a green edge, the porch on its pillar of brick with a wall of stone slabs, red awnings. Left: window frames are pale, in the photo dark; no reliefs round the windows; how far the third floor stands back and where each awning hangs are guesses. |
+| 53-34 | The corner house of Olofshöjd, 1508,2365, and the next one, 1487,2340 (T53) | T53, 29 December | Orange-red brick, a high edge of brown sheet leaning out over the wall, a ground floor of pale concrete with a band of wide panes; the roofs fall to the yard. Left: the sides away from the photo are drawn like those in it. |
 | 57-40 | Stjärnhusen by Frölunda torg, x -3730 to -3540, z 5725 to 6030 (T57) | T57, 29 December | Beige-grey panels with a dark joint at every floor and brownish fields under the windows, so that every floor has a level band; loggias; dark blue-grey stair drums. Left: the ground floor, and which side has the loggias, are guesses. |
 | 57-41 | Frölunda kulturhus, -3373,5900 (T57) | T57, 29 December | Red-framed glass between pillars on a base of pale concrete, a canopy with a red edge, wide stairs of pale concrete up to a red door in the corner; the baths, the hall and the theatre in dark brick. Left: which walls are of brick is a guess. |
 | 57-42 | Tynnereds kyrka, -3998,6351, and its tower, -3977,6361 (T57) | T57, 29 December | Dark red-brown brick, small upright windows under dark lintels; the tower with slits in its gables and dark upright beams between them. Left: the walls away from the photo are drawn like those in it. |
