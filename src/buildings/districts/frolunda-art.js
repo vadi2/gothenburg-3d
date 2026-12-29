@@ -104,14 +104,16 @@ export const FROLUNDA = {
     brick(hex); box(0, END, foot, eaves, 0.3); box(L - END, L, foot, eaves, 0.3);
     paint('#343a3c'); for (let u = END + 0.25; u < L - END - 0.1; u += 0.42) box(u, u + 0.16, foot, eaves - 0.05, 0.16);
   },
-  /** A front of level boards in the colour of the home, on the upper floor one long band of windows, the door below. */
-  levelboards(pens, { wall, low }, w) {
-    const { paint, flat } = pens, { L, eaves, foot, floors } = w, cell = eaves / floors, glass = windows(pens, w, WHITE), ways = waysIn(w), clear = clearOf(ways, w), BOARD = 0.17;
+  /** A front of level boards in the colour of the home, on the upper floor one long band of windows; below two windows, or with `entry` (a part of the length) a door there if it has none yet, as beside the carports. */
+  levelboards(pens, { wall, entry }, w) {
+    const { paint, flat } = pens, { L, eaves, foot, floors } = w, cell = eaves / floors, glass = windows(pens, w, WHITE), ways = waysIn(w), BOARD = 0.17;
+    if (entry && !ways.length) { const y = Math.max(0, w.ground(entry)); if (y + 2.3 < cell + 0.6) ways.push([entry * L, y]); }
+    const clear = clearOf(ways, w);
     paint(wall); flat(0, L, foot, eaves, 0.02);
     paint('#3b3a38'); for (let y = Math.ceil(foot / BOARD) * BOARD; y < eaves - 0.35; y += BOARD) flat(0, L, y, y + 0.01, 0.024);
     const n = Math.max(2, Math.round((L - 0.8) / 1.35)), wide = (L - 0.8) / n;
     for (let i = 0; i < n; i++) glass(0.4 + i * wide, 0.4 + (i + 1) * wide, cell + 0.72, eaves - 0.55, 0.035);
-    if (low) for (const m of [0.24 * L, 0.7 * L]) if (clear(m - 0.75, m + 0.75, 0.8)) glass(m - 0.75, m + 0.75, 0.8, 2.05, 0.035);
+    for (const m of entry ? [0.7 * L] : [0.24 * L, 0.7 * L]) if (clear(m - 0.75, m + 0.75, 0.8)) glass(m - 0.75, m + 0.75, 0.8, 2.05, 0.035);
     drawDoors(pens, ways, '#5a4334', WHITE, 0.95);
   },
 };

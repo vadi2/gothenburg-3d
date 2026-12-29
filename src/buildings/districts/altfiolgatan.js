@@ -7,7 +7,7 @@ import { all, floors, nameLooks, settleHouses } from './settle.js';
 const FELT = '#7f8a8d', EDGE = '#33393c', PARTY = '#a3614a';
 const home = (wall, more) => ({ style: WOOD, sober: 2, walls: [wall], roof: 'flat', felt: FELT, cap: EDGE, rim: 0.12, board: 0.35, noPlant: 1, stack: 0, ...more });
 /** Two floors, a front of coloured boards to the road, and end walls of brick, which stand out by a step from the home below. */
-const stepped = (wall) => home(wall, { street: 1, grounded: 2, gable: PARTY, across: { to: [0, 1], brick: 1 }, art: [1, -1].map((x) => ({ kind: 'levelboards', wall, low: x < 0, to: [x, 0] })) });
+const stepped = (wall) => home(wall, { street: 1, grounded: 2, gable: PARTY, across: { to: [0, 1], brick: 1 }, art: [1, -1].map((x) => ({ kind: 'levelboards', wall, entry: x > 0 ? 0.27 : undefined, to: [x, 0] })) });
 const COLOURS = ['#5a7d9f', '#bcc9bf', '#95b8c3', '#486a92', '#8a837b', '#cba445'];
 // Row by row from the north, x and z of the middle of each home
 export const STEPPED = [
@@ -70,7 +70,7 @@ export function settle(buildings) {
   for (const b of buildings) {
     if (LOOKS[b.look]?.style === PLAIN) b.g = 1; // else no gates: isLow() in ../classify.js
     // The carports: a dark edge and a pale ceiling, drawn by features/canopies.js
-    if (b.c === 'carport' && CARPORTS.some(([x, z]) => Math.hypot(b.r[0][0] / 10 - x - 5.3, b.r[0][1] / 10 + z - 1) < 2.5)) Object.assign(b, { edge: EDGE, under: '#dcdbd3' });
+    if (b.c === 'carport' && CARPORTS.some(([x, z]) => Math.hypot(b.r[0][0] / 10 - x - 5.3, b.r[0][1] / 10 + z - 1) < 2.5)) Object.assign(b, { edge: EDGE, ceiling: '#dcdbd3' });
   }
   return found;
 }
