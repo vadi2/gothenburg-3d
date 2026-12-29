@@ -1351,7 +1351,8 @@ function landSupports(decks, structure, columns) {
     const wide = d.hw > 2.5, w = d.hw * 0.85;
     for (const { x, z, y, base, nx, nz, foot } of d.pts) {
       if (!foot) continue;
-      for (const f of feet(d)) columns.push(x + nx * d.hw * f, base - 0.8, z + nz * d.hw * f, y - base - 0.27); // up to the crosshead
+      const low = Math.min(base, lowWater(base)) - 0.8; // in the river the water lies lower than the ground of the map
+      for (const f of feet(d)) columns.push(x + nx * d.hw * f, low, z + nz * d.hw * f, y - low - 1.07); // up to the crosshead
       for (const e of [-w, w]) structure.beam([x, y - 0.75, z], [x + nx * e, y - 0.62, z + nz * e], wide ? 0.5 : 0.32, wide ? 0.35 : 0.18, 'concrete');
     }
   }

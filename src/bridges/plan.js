@@ -677,7 +677,7 @@ export const feet = (d) => (d.hw > 2.5 ? [-0.55, 0.55] : [0]);
 /** Tells whether a column of deck d that is y high at (x, z) and r around stands clear of every street, path and track that passes below: on the ground, or on a lower deck. */
 function roomBelow(decks, segments, grid) {
   const MOST = 1.1, lines = new Grid(20), own = new Set(decks.map((d) => d.s));
-  for (const s of segments) if ((s.t === 'road' || s.t === 'rail') && !s.tu && !(s.t === 'rail' && s.lv < 0 && s.c !== 'tram')) {
+  for (const s of segments) if ((s.t === 'road' || s.t === 'rail') && !(s.lv < 0 && (s.tu || s.t === 'rail' && s.c !== 'tram')) && !s.onTracks) { // not a tunnel, nor a street on a raised track: that is on its deck
     const hw = widthOf(s) / 2, m = hw + MOST, raised = own.has(s);
     for (let i = 2; i < s.p.length; i += 2) {
       const ax = s.p[i - 2] / 10, az = -s.p[i - 1] / 10, bx = s.p[i] / 10, bz = -s.p[i + 1] / 10;

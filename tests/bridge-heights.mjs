@@ -157,7 +157,7 @@ const up = (x, z) => Math.max(0, ...decks.flatMap((d) => d.pts).filter((p) => Ma
 }
 { // No column in the way of what passes below, on the ground or on a lower deck.
   const lines = new Grid(20), deckOf = new Map(decks.map((d) => [d.s, d])), hit = [];
-  for (const s of segments) if (s.t === 'road' && !s.tu) for (let i = 2; i < s.p.length; i += 2) {
+  for (const s of segments) if (s.t === 'road' && !(s.tu && s.lv < 0) && !s.onTracks) for (let i = 2; i < s.p.length; i += 2) {
     const [ax, az, bx, bz] = [s.p[i - 2] / 10, -s.p[i - 1] / 10, s.p[i] / 10, -s.p[i + 1] / 10], w = widthOf(s) / 2 + 0.5;
     lines.insert({ s, w, ax, az, bx, bz }, Math.min(ax, bx) - w, Math.min(az, bz) - w, Math.max(ax, bx) + w, Math.max(az, bz) + w);
   }
@@ -173,6 +173,8 @@ const up = (x, z) => Math.max(0, ...decks.flatMap((d) => d.pts).filter((p) => Ma
     if (below) hit.push(`${below.s.n ?? below.s.c} by ${x.toFixed(0)}, ${z.toFixed(0)}`);
   }
   check('no column of a bridge stands in a street or path below', n > 1500 && !hit.length, `${n} columns; ${hit.length} in the way: ${hit.slice(0, 8).join('; ') || 'none'}`);
+  const under = decks.filter((d) => d.land && d.s.c === 'tram' && d.pts.some((p) => Math.hypot(p.x - 172, p.z + 463) < 60 && p.h > 3)).map((d) => d.pts.filter((p) => p.foot).length);
+  check('the tracks up to Hisingsbron stand on columns, though a street shares their deck', under.length > 0 && Math.max(...under) > 3, `${under.join(', ')} columns`);
 }
 { // Mölndal, beyond the old edge of the map: bridges over the E6 and over Mölndalsån, and no viaduct for the street along the river.
   const over = [[2861, 4719], [2910, 4729], [2946, 5057]].map(([x, z]) => up(x, z)), river = [[2707, 4597], [2822, 5046]].map(([x, z]) => up(x, z));
