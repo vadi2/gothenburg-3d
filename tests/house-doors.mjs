@@ -14,8 +14,9 @@ const KNOWN = [
   ['garden-entrance.js', [534, 72], 1, 'hatch of the stable'],
   ['sjomanshuset.js', [-1733, 903], 0.45, 'slope'],
   ['avenyn-1.js', null, 0.5, 'two doors without steps'], ['avenyn-27.js', [505, 868], 1.3, 'yard door on a street that climbs'],
+  ['old-pump-station.js', [1152, 1696], 1.1, 'right as it is: its `pits` lower the ground before it, which this test does not know'],
   // Set at a height above the sea before the ground there was corrected
-  ['annedal-crossing.js', [-474, 1568], 1.1, 'floor of the church too low'], ['old-pump-station.js', [1152, 1696], 1.1, 'house too low'],
+  ['annedal-crossing.js', [-474, 1568], 1.1, 'floor of the church below the ground'],
   ['botanical-garden.js', [-1781, 2528], 0.8, 'villa too high at its porch'], ['gamla-matte.js', [926, 2413], 0.4, 'no step'],
   // Team B's
   ['alvsborgs-kyrka.js', [-4909, 3492], 0.3, 'slope'], ['buraskyrkan.js', [1326, 2887], 0.3, 'slope'],
