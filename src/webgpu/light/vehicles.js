@@ -42,7 +42,7 @@ export function createMoving() {
     'bike-lamp'(mesh) {
       for (let o = mesh; o; o = o.parent) if (!o.visible) return;
       const ahead = mesh.material.uniforms.facing.value > 0;
-      place(mesh.matrixWorld.elements, 0, 0, 0, ahead ? 0.4 : -0.1, ahead ? 35 : 4, ahead ? WHITE : RED, ahead ? BIKE : TAIL * 0.08, ahead ? SPOT : 0);
+      place(mesh.matrixWorld.elements, 0, 0, 0, ahead ? 0.4 : -0.1, ahead ? 35 : 4, ahead ? WHITE : RED, ahead ? BIKE : TAIL * 0.017, ahead ? SPOT : 0);
     },
   };
   /** The lamps near the camera now: { numbers, count }. */

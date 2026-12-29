@@ -5,7 +5,7 @@
 // hall's windows, the boat's rigging). No names of the park or its restaurants. Local frame of the row: x south along the fronts, the water at +z.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { edges, lid, LIT, rect, UNLIT, wall } from './facade.js';
+import { edges, lid, LIT, rect, threshold, UNLIT, wall } from './facade.js';
 import { on } from './klippan-houses.js';
 
 const CREAM = paint('#dfd9c5', 0), CREAM_TRIM = paint('#ebe5d3', 0), CREAM_LINE = paint('#bdb6a1', 0), YELLOW = paint('#cbbd86', 0), YELLOW_LINE = paint('#a89a66', 0), OLIVE = paint('#969070', 0);
@@ -116,7 +116,7 @@ function creamHouse(p, f, drop) {
     casing(f, x, 0, 0, 1, last ? FLOOR + 0.24 : 4.95, last ? 1.15 : 1.2, last ? 2.98 : 2.45, CREAM_TRIM, last ? 'flat' : 'gable');
     sash(f, x, 0, 0, 1, 9.75, 1.15, 2.35); casing(f, x, 0, 0, 1, 9.75, 1.15, 2.35, CREAM_TRIM, last ? 'gable' : 'flat');
     sash(f, x, 0, 0, 1, 14.4, 1.12, 1.95, { rail: 0.6 }); casing(f, x, 0, 0, 1, 14.4, 1.12, 1.95, CREAM_TRIM, 'flat');
-    if (i % 2) f.window(x, 0, 0, 1, 0.05, 1.5, 3.1, { door: true, glass: DOOR, frame: DOOR, fw: 0.1, panes: true });
+    if (i % 2) f.door(x, 0, 0, 1, 3.15, 1.5, { door: true, glass: DOOR, frame: DOOR, fw: 0.1, panes: true });
     else sash(f, x, 0, 0, 1, 0.5, 1.6, 2.6, { hex: DOOR, bars: [2, 0], glass: LIT });
   });
   // The balcony over the whole front on six iron posts, with a dark fascia and a cloth that rolls out of it.
@@ -300,7 +300,7 @@ function hall(p, f, drop) {
       const q = at((e.len * (i + 0.5)) / n);
       sash(f, ...q, ...e.n, 5.9, 1.4, 2.5); casing(f, ...q, ...e.n, 5.9, 1.4, 2.5, CREAM_TRIM, 'gable');
       sash(f, ...q, ...e.n, 10.5, 1.4, 2.2); casing(f, ...q, ...e.n, 10.5, 1.4, 2.2, CREAM_TRIM, 'flat');
-      if (i === Math.floor((n - 1) / 2)) f.window(...q, ...e.n, 0.05, 1.7, 3.1, { door: true, glass: DOOR, frame: CREAM_TRIM, fw: 0.14, panes: true });
+      if (i === Math.floor((n - 1) / 2)) { f.window(...q, ...e.n, 0.05, 1.7, 3.1, { door: true, glass: DOOR, frame: CREAM_TRIM, fw: 0.14, panes: true }); if (threshold(p, ...q, ...e.n, 1.7) < -0.2) p.steps(...q, ...e.n, 2.4, 0.04, 0.5); }
       else if (e === south) sash(f, ...q, ...e.n, 0.75, 2, 2.4, { bars: [2, 0], glass: LIT }); else if (e !== north || i % 2) sash(f, ...q, ...e.n, 1.1, 1.5, 2.1);
       if (e !== south) continue;
       const [x, z] = q; f.quad(RED_CLOTH, [x - 1.25, 4.4, z + 0.05], [x + 1.25, 4.4, z + 0.05], [x + 1.25, 3.6, z + 1.05], [x - 1.25, 3.6, z + 1.05], [0, 1, 1]); f.quad(RED_CLOTH, [x - 1.25, 4.38, z + 0.05], [x + 1.25, 4.38, z + 0.05], [x + 1.25, 3.58, z + 1.05], [x - 1.25, 3.58, z + 1.05], [0, -1, -1]); f.quad(RED_CLOTH, [x - 1.25, 3.35, z + 1.05], [x + 1.25, 3.35, z + 1.05], [x + 1.25, 3.6, z + 1.05], [x - 1.25, 3.6, z + 1.05], N);

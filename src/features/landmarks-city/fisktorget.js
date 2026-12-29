@@ -24,7 +24,7 @@ export const FISHER_BRONZES = [
 const OAR = [[-0.37, 0, 0.2], [-0.27, 2.62, 0.09]];
 
 /** A point of something that stands at x, z and is turned by `rot`, in the metres of what it stands in. */
-const placed = ({ x, z }, rot, [px, pz]) => { const c = Math.cos(rot), s = Math.sin(rot); return [x + px * c + pz * s, z - px * s + pz * c]; };
+export const placed = ({ x, z }, rot, [px, pz]) => { const c = Math.cos(rot), s = Math.sin(rot); return [x + px * c + pz * s, z - px * s + pz * c]; };
 
 export function buildFishers(THREE, p) {
   // Slabs in a ring, each a little different, and the bed of setts inside
