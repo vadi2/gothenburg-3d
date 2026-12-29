@@ -32,6 +32,9 @@ SEEN = [
      (-4628, -436), (-4657, -428), (-4678, -436), (-4681, -473), (-4672, -515), (-4663, -552)],  # between the towers in Länsmansgården's south
     [(-716, -4677), (-709, -4668), (-698, -4654), (-681, -4645), (-656, -4650), (-647, -4657), (-626, -4666), (-620, -4688), (-606, -4688), (-606, -4600), (-716, -4600)],  # south and east of the hall in Hökälla
     [(-789, -4650), (-754, -4656), (-753, -4632), (-747, -4612), (-744, -4583), (-745, -4562), (-772, -4565), (-780, -4568), (-834, -4568), (-834, -4596), (-807, -4600), (-807, -4624), (-789, -4624)],  # round the long block there
+    # These two were read off the photo of 2021, as that of 2025 ends north of them.
+    [(425, 4130), (456, 4130), (470, 4150), (487, 4200), (497, 4235), (450, 4235), (444, 4190), (430, 4150)],  # a ravine in the woods of Toltorp
+    [(1670, 4130), (1820, 4130), (1822, 4160), (1800, 4195), (1770, 4225), (1735, 4225), (1690, 4190)],  # a wet thicket south of the path
 ]
 VERGE = 3                           # m from the edge of a street, a path or a house
 LEAST = 0.3                         # ha: smaller groups of trees are no wood

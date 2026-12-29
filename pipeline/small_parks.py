@@ -83,10 +83,12 @@ BIRCHES = [(-1655, 3090), (-1640, 3070), (-1613, 3066), (-1600, 3086), (-1613, 3
 MORE = [(-1649.8, 3090.2)]
 FELLED = [(-1579.2, 3100.4), (-1589.6, 3120.4), (-1620, 2363.6), (-1640, 2204.8), (-651.6, 2740.4), (-650, 2745.2)]  # on the lane and beside it, in the pens, and on the lawn by Botaniska's glasshouses: nothing stands there
 
-# Woods up to the street and the plots, where the map's wood ends too early. The second one's western side is the edge of the map.
+# Woods up to the street and the plots, where the map's wood ends too early, and gaps in it. The western side of Sanna is the edge of the map.
 WOODS = {
     "Eklandagatan": [(1143, 1524), (1147, 1528), (1157.6, 1536), (1165.6, 1549), (1172, 1563.6), (1176, 1577), (1174, 1584), (1162, 1594), (1157.6, 1608), (1145, 1623), (1132, 1629), (1100, 1640), (1100, 1500), (1114, 1506), (1130, 1529)],
     "Jungmansgatan": [(-1300, 1580), (-1229, 1580), (-1225, 1619), (-1211, 1640), (-1229, 1649), (-1228, 1661), (-1217, 1672), (-1221, 1683), (-1224, 1706), (-1231, 1730), (-1236, 1758), (-1239, 1771), (-1274, 1775), (-1300, 1775)],
+    "Toltorp, a ravine": [(405, 4060), (440, 4060), (455, 4100), (458, 4141), (425, 4141), (412, 4100)],  # and on, beyond the edge: SEEN in outer_woods.py
+    "Toltorp, a thicket": [(1722, 4133), (1815, 4136), (1820, 4141), (1722, 4141)],
     "Sanna": [(-3892, 2522), (-3914, 2523), (-3935, 2538), (-3950, 2555), (-3936, 2572), (-3934, 2590), (-3946, 2612), (-3962, 2630), (-3971, 2638), (-3971, 2694), (-3902, 2654)],
 }
 # Slopes under brushwood of some 1 to 4 m on the photo, too low for the heights of canopy.py: they were lawns with a few trees. Between two rows of
