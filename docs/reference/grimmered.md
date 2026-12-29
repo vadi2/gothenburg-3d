@@ -192,7 +192,7 @@ List `pipeline/grimmered-flats.json`, looks `src/buildings/districts/grimmered-f
 - **Guldringen, known** (city museum, Moderna Göteborg, page 368): three storeys, open galleries towards the yards with winding stairs outside, a balcony along the whole other side, felt on the roofs, walls of aluminium and wooden panel. The stairs stand where the photo shows them.
   Yellow panels, white fronts and mauve screens at the ground floor are read off the museum's two photos; that every house has the same colours is a guess.
 - **The winding house and its neighbour, seen** in a photo of the Freja school from the air: three storeys of yellow brick on a pale foot, hipped roofs, balconies with red fronts in pairs, stairs with a dark strip of glass over the door. Their roofs are of dark grey felt in the photo of 2025, not of brown tiles as first built here. **A guess:** where each balcony and door is. No text about them was found.
-- **The ground of the game** is within 1 to 2 m of the height data here since 29 December (`pipeline/far_heights.py`), so these houses and the eastern deck stand by themselves, without a `floor` of their own.
+- **The ground of the game** is within 1 to 2 m of the height data here since 29 December (`pipeline/far_heights.py`), so these houses stand by themselves, without a `floor` of their own; the eastern deck has one 0.4 m higher, or a corner of the slope would show on its roof.
 - **Yards:** asphalt, sand, the ball court, the bays and the motorhomes are traced. How many bays had a car is counted, which ones is a guess, and so are most of the play things. Missing: about 40 trees on the square north of the ball court, its fence, and the hedges.
 
 ## The nine blocks on the hill, x -4310 to -4000, z 5690 to 5990 (T70, 25 December)
