@@ -42,7 +42,7 @@ export function createAlbumPage({ clues, album, far, open, take }) {
     bar.append(el('i'));
     bar.firstChild.style.width = `${100 * found / all}%`;
     choice.append(...tabs.map(([id, words]) => {
-      const b = button('', words(), '', () => { by = id; draw(); dialog.querySelector('.tabs [aria-pressed=true]').focus(); });
+      const b = button('', words(), '', () => { by = id; draw(); dialog.scrollTop = 0; dialog.querySelector('.tabs [aria-pressed=true]').focus(); });
       b.setAttribute('aria-pressed', String(by === id));
       return b;
     }));

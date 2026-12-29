@@ -165,7 +165,9 @@ async function game() { // The whole game, once
   await screenshot(page, { path: `${out}/clue-hunt-found.png` });
   await page.keyboard.press('KeyJ');
   same('the album', await album_(page), { sum: `1 of ${all}`, stamps: 1, empty: all - 1 });
+  await page.evaluate(() => { document.querySelector('#clue-album').scrollTop = 900; });
   await click(page, 'By theme');
+  same('the other tab begins at its top', await page.evaluate(() => document.querySelector('#clue-album').scrollTop), 0);
   same('by theme, too', await album_(page), { sum: `1 of ${all}`, stamps: 1, empty: all - 1 });
   await screenshot(page, { path: `${out}/clue-hunt-album.png` });
   await page.keyboard.press('Escape');
