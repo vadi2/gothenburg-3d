@@ -7,7 +7,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { LIT, edges, lid, wall } from './facade.js';
 
-const WHITE = paint('#d6d3c8', 'trim'), BAND = paint('#dbd8cd', 0), STEEL = paint('#8b9092', 0), FRAME = paint('#7b5d50', 0), BROWN = paint('#4c4039', 0), CANOPY = paint('#9a9d9c', 0), CONCRETE = paint('#a8a49a', 'step'), RED = paint('#a97c6e', 'trim');
+const WHITE = paint('#d6d3c8', 'trim'), BAND = paint('#dbd8cd', 0), STEEL = paint('#8b9092', 0), FRAME = paint('#7b5d50', 0), BROWN = paint('#4c4039', 0), CANOPY = paint('#9a9d9c', 0), CONCRETE = paint('#a8a49a', 'concrete'), RED = paint('#a97c6e', 'trim');
 const FELT = paint('#6d7173', 'roofing'), RAIL = paint('#4e7a72', 0), DARK = paint('#33373a', 0), CREAM = paint('#d9d2ba', 'trim'), FIN = paint('#e4e1d6', 0), FRONT = paint('#a9a698', 0), SLAB = paint('#b9b4a6', 0), SASH = paint('#6a5a4c', 0), BLUE = paint('#4a6d92', 0), SLABS = paint('#a8a298', 'paving');
 const SIGNS = ['#3f5f6d', '#8a4a3c', '#d5cfbd', '#5a6b4c'].map((c) => paint(c, 0)), MARBLE = ['#8d8b86', '#6b6a68', '#a59a8c', '#c9c2b4', '#4a4a4b', '#7f6e60', '#b3aca2', '#5d6468', '#94837a', '#d8d3c8', '#393a3d'].map((c) => paint(c, 0));
 

@@ -333,6 +333,24 @@ function indexDecks(decks) {
     return best;
   }
 
+  /** Does a deck reach at least `within` m beyond (x, z) to either side, as it is drawn, at a height between low and high? In a bend its stretches end aslant: at the
+   *  line across the corner, not at right angles. skip: this deck, or this stretch of one, doesn't count. */
+  const coveredAt = (x, z, low, high, within, skip = null) => grid.at(x, z).some((q) => {
+    const { a, b, d } = q;
+    if (d === skip || q === skip) return false;
+    const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, off = ((x - a.x) * -dz + (z - a.z) * dx) / Math.sqrt(l2);
+    if (Math.abs(off) > d.hw) return false; // most of them: asked a hundred thousand times
+    const l = Math.min(d.hw, q.l - (q.inL ?? 0)), r = -Math.min(d.hw, q.r - (q.inR ?? 0));
+    // How far (x, z) lies to the left of the line from p, o beside the middle there, to n, m beside it.
+    const left = (p, o, n, m) => {
+      const px = p.x + p.nx * o, pz = p.z + p.nz * o, dx = n.x + n.nx * m - px, dz = n.z + n.nz * m - pz;
+      return (dx * (z - pz) - dz * (x - px)) / (Math.hypot(dx, dz) || 1);
+    };
+    if (left(a, r, b, r) <= within || left(b, l, a, l) <= within || left(a, l, a, r) < 0 || left(b, r, b, l) < 0) return false;
+    const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2)), y = a.y + t * (b.y - a.y) + lean(a, b, t, off);
+    return y > low && y < high;
+  });
+
   /** Height of street s itself (or of the tracks that carry it) at (x, z), whatever else lies above or below; undefined where it isn't raised.
    *  within: m past the end of the raised part that still count as on it. */
   const heightOn = (s, x, z, within = Infinity) => {
@@ -358,7 +376,7 @@ function indexDecks(decks) {
     }
     return y;
   };
-  return { grid, deckAt, heightOn, trackAt };
+  return { grid, deckAt, coveredAt, heightOn, trackAt };
 }
 
 /**
@@ -712,7 +730,7 @@ export function packPlan({ segments, shore, ground }) {
 }
 
 /**
- * Cuts the streets where ramps start and returns { decks, owned (their streets), deckAt, heightOn, trackAt, holes }. A deck has samples
+ * Cuts the streets where ramps start and returns { decks, owned (their streets), deckAt, coveredAt, heightOn, trackAt, holes }. A deck has samples
  * pts: [{ x, z, y: surface, base: ground, h: rise, s: distance along it, nx, nz: to its left, wet, up, piece, tilt: see tilt.js }].
  */
 export function openPlan(a, segments) {
@@ -740,12 +758,12 @@ export function openPlan(a, segments) {
     d.box = [x0 / UNITS, z0 / UNITS, x1 / UNITS, z1 / UNITS];
     dress(d);
   }
-  const { deckAt, heightOn, trackAt } = indexDecks(decks);
+  const { deckAt, coveredAt, heightOn, trackAt } = indexDecks(decks);
   for (const d of decks) for (const { piece: q, more } of d.pts) if (q) {
     q.shared = !!(more & 4); q.open = !!(more & 4096); q.streetL = !!(more & 8192); q.streetR = !!(more & 16384);
     q.gapL = (more >> 4 & 15) / 2 || null; q.gapR = (more >> 8 & 15) / 2 || null;
     q.l = d.hw + (q.gapL ?? 0.4); q.r = d.hw + (q.gapR ?? 0.4);
   }
   const holes = Array.from({ length: a[F + n] }, (_, k) => { const [i, j, land, ...y] = a.subarray(F + n + 1 + 7 * k, F + n + 8 + 7 * k); return { i, j, land, y: y.map((v) => v / 100) }; });
-  return { decks, owned, deckAt, heightOn, trackAt, holes };
+  return { decks, owned, deckAt, coveredAt, heightOn, trackAt, holes };
 }
