@@ -18,7 +18,10 @@ export const LOOKS = {
   ramberg: { style: LAMELLA, hall: 3, walls: ['#dedacd', '#ddd4bc', '#e2ded2', '#d8cda9'], foot: [0.7, '#a39e92'], ...TILE, pitch: 0.5 },
   rambergBent: { style: LAMELLA, hall: 3, walls: ['#dedacd'], foot: [0.7, '#a39e92'], tiles: 1, pitch: 0.5 }, // no `roof`: a bent plan would get a flat one
   rambergEnd: { style: LAMELLA, hall: 3, walls: ['#d9bf7c'], foot: [0.7, '#a39e92'], ...TILE, pitch: 0.5 }, // yellow in a colour photo from the air
-  rambergYellow: { style: LAMELLA, walls: ['#dccf9c'], ...TILE, pitch: 0.6, sheet: ['#6b4a4a'] }, // a roof of wine-red sheet
+  // Round the yard at Östra Andersgårdsgatan each roof is another colour in the aerial photo of 2025: paler on the south side, red with dormers in the west, orange tiles in the north.
+  rambergYellowPale: { style: LAMELLA, walls: ['#dccf9c'], ...TILE, pitch: 0.6, sheet: ['#8f7073'] },
+  rambergYellowRed: { style: LAMELLA, walls: ['#dccf9c'], ...TILE, pitch: 0.6, sheet: ['#85473f'], dormers: { col: '#85473f', every: 5 } },
+  rambergYellowTiled: { style: LAMELLA, walls: ['#dccf9c'], ...TILE, pitch: 0.6 },
   rambergWood: { style: WOOD, walls: ['#d8d3c2', '#cfd2d2'], roof: 'gabled', pitch: 0.55 }, // Inlandsgatan, 1944: two floors
   rambergNew: { style: LAMELLA, fresh: 1, walls: ['#e2dfd6'], ...TILE, pitch: 0.5 }, // stands where the last landshövdingehus was until 1993
   // Lundbyskolan, 2024: two floors of glass between thin piers of red brick over a dark ground floor; the sports hall and its
@@ -51,10 +54,10 @@ const HOUSES = [
   [-2311, 1070, 'ramberg'],
   [-2277, 1063, 'ramberg'],
   [-2242, 1056, 'ramberg'],
-  [-2339, 976, 'rambergYellow'],
-  [-2299, 991, 'rambergYellow'],
-  [-2272, 981, 'rambergYellow'], // Inlandsgatan 34
-  [-2311, 952, 'rambergYellow'], // Östra Andersgårdsgatan 5
+  [-2339, 976, 'rambergYellowRed'],
+  [-2299, 991, 'rambergYellowTiled'],
+  [-2272, 981, 'rambergYellowTiled'], // Inlandsgatan 34
+  [-2311, 952, 'rambergYellowPale'], // Östra Andersgårdsgatan 5
   [-2259, 918, 'rambergWood'], // Inlandsgatan 31A-31F
   [-2287, 852, 'rambergWood'],
   [-2226, 876, 'rambergNew'],
