@@ -1,11 +1,7 @@
 // The exposure, as a camera's meter finds it: a histogram of how bright the picture is (on a log scale), its middle and upper part averaged,
 // and the eye's slow way to it. Night stays night: the darker the scene, the darker it may stay.
 struct Film { inSize: vec2f, outSize: vec2f, shake: vec2f, dt: f32, count: f32, night: f32, frame: f32, bias: f32, sky: f32, skyWas: mat4x4f, skyInverse: mat4x4f, white: vec3f, low: f32, adapt: f32 }
-<<<<<<< HEAD
 struct Meter { now: f32, was: f32, average: f32, shade: f32, white: vec3f }
-=======
-struct Meter { now: f32, was: f32, average: f32, spare: f32, white: vec3f }
->>>>>>> origin/main
 @group(0) @binding(0) var<uniform> F: Film;
 @group(0) @binding(1) var light: texture_2d<f32>;
 @group(0) @binding(2) var<storage, read_write> bins: array<atomic<u32>, 129>; // the last: how many places are not sky
@@ -58,17 +54,9 @@ const GRID = vec2u(160u, 96u);
   let now = exp2(e);
   meter.was = select(now, meter.now, F.count > 0.5);
   meter.now = now;
-<<<<<<< HEAD
   meter.average = average; meter.shade = log2(is.g / would.g);
   // The white balance. In the shade light comes from the blue sky; a camera, like the eye, takes most of that back, a white wall is white again. How blue the light is on all that is in view
   // is held against what it would be with the sun on everything: a street in the sun stays as it is, and the shade in it is blue as on a photo.
-=======
-  meter.average = average;
-  // The white balance. In the shade light comes from the blue sky; a camera, like the eye, takes most of that back, a white wall is white again. How blue the light is on all that is in view
-  // is held against what it would be with the sun on everything: a street in the sun stays as it is, and the shade in it is blue as on a photo.
-  var is: vec3f; var would: vec3f;
-  for (var i = 0; i < 3; i++) { is[i] = f32(atomicExchange(&fallen[i], 0u)) + 1.0; would[i] = f32(atomicExchange(&fallen[i + 3], 0u)) + 1.0; }
->>>>>>> origin/main
   let bluer = (is / is.g) / (would / would.g); // more than 1: more of this colour than in the sun
   let white = mix(vec3f(1.0), clamp(pow(bluer, vec3f(-0.6)), vec3f(1.0, 1.0, 0.6), vec3f(1.25, 1.0, 1.0)), F.adapt);
   meter.white = select(white, mix(meter.white, white, 1.0 - exp(-F.dt * 1.2)), F.count > 0.5 && meter.white.g > 0.0);

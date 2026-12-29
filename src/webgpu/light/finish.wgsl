@@ -8,11 +8,7 @@
 @group(1) @binding(6) var mirrored: texture_2d<f32>;
 @group(1) @binding(7) var lit: texture_storage_2d<rgba16float, write>;      // to the eye; a: 0 where the sky is, else 1, for the meter: what draws over it keeps that
 @group(1) @binding(8) var litNow: texture_storage_2d<rgba16float, write>;   // as it leaves the surface, without the air; a: metres ahead: for the rays of the next picture
-<<<<<<< HEAD
 // The light that falls on the surfaces in view, added up (red, green, blue), and what it would be if the sun reached them all: for the exposure and the white balance (`settle` in film/meter.wgsl).
-=======
-// The light that falls on the surfaces in view, added up (red, green, blue), and what it would be if the sun reached them all: for the camera's white balance (`settle` in film/meter.wgsl).
->>>>>>> origin/main
 @group(1) @binding(11) var<storage, read_write> fallen: array<atomic<u32>, 6>;
 override GLOW: f32 = 0.004;
 
@@ -53,11 +49,7 @@ fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   let p = vec2i(id.xy);
   if (any(p >= vec2i(frame.gSize.xy))) { return; }
   let d = textureLoad(depth, p, 0); let uv = middle(p);
-<<<<<<< HEAD
   if (d <= 0.0) { let c = skySeen(wayThrough(uv)); textureStore(lit, p, vec4f(c, 0.0)); textureStore(litNow, p, vec4f(c, 0.0)); return; }
-=======
-  if (d <= 0.0) { let c = skySeen(wayThrough(uv)); textureStore(lit, p, vec4f(c, 1.0)); textureStore(litNow, p, vec4f(c, 0.0)); return; }
->>>>>>> origin/main
   let c = textureLoad(colour, p, 0).rgb; var k = textureLoad(kind, p, 0); let leaf = isLeaf(k); let tree = isTreePicture(k); let back = 2.0 * k.r; if (leaf) { k.b = 0.0; } if (tree) { k.r = 1.0; } let s = textureLoad(shape, p, 0); let l = textureLoad(smoothed, p, 0);
   let at = placeOf(uv, d); let n = unfold(s.xy); let view = at - frame.cameraPosition; let metres = length(view); let to = view / metres;
   let toSun = sky_u.sunDir; let up = max(0.0, dot(n, toSun)); let sun = select(vec3f(0.0), sunLight(at) * l.a * select(vec3f(up), back * mix(vec3f(1.0), vec3f(1.12, 1.05, 0.55), max(0.0, dot(to, toSun))), tree), toSun.y >= 0.0); let lamps = lampsAt(at, n, false).sum * select(l.a, 0.6, toSun.y >= 0.0);
@@ -68,11 +60,7 @@ fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   let around = mix(l.rgb * k.r, image.rgb, select(0.0, max(coated, 1.0 - smoothstep(0.33, 0.45, k.a)), image.a > 0.0)); // rough things (from 0.45: trace.wgsl) have no image of their own: what comes from all round will do
   let below = c * (1.0 - k.g) * (l.rgb * k.r + sun / PI + lamps) + own + (mirrors(f0, k.a, facing) - coated * (1.0 - k.g) * mirrors(vec3f(0.0), k.a, facing)) * around; // under a coat only the coat mirrors, and metal by its colour
   var out = below * (1.0 - coat) + around * coat;
-<<<<<<< HEAD
   if (leaf && !tree) { // as much as it throws back comes through, yellower: sun from behind, and some of what is all round. Hardly any if it faces up, like grass: below is the ground. Less in snow, and without the yellow: rime
-=======
-  if (leaf && !tree) { // as much as it throws back comes through, yellower: sun from behind, and some of what is all round. Hardly any if it faces up, like grass: below is the ground
->>>>>>> origin/main
     let through = select(0.0, max(0.0, -dot(n, toSun)), toSun.y >= 0.0);
     out += c * mix(LEAF, vec3f(0.3), sky_u.snow) * (sunLight(at) * l.a * through / PI + (0.5 - 0.4 * max(0.0, n.y)) * l.rgb * k.r);
   }

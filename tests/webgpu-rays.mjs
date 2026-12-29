@@ -283,7 +283,6 @@ async function add(rays, scene, id, spec) {
   rays.destroy();
 }
 
-<<<<<<< HEAD
 // ---------- What is drawn a little inside what the rays see: out of a hedge, and out of the ground through a layer over it
 {
   const rays = createRays(fakeDevice(), { pick: true }), DEG = Math.PI / 180;
@@ -298,8 +297,6 @@ async function add(rays, scene, id, spec) {
   rays.destroy();
 }
 
-=======
->>>>>>> origin/main
 // ---------- Trees: from inside a trunk a ray comes out, from outside it is stopped; clumps of leaves stop it from both sides
 {
   const THREE = await import('three'), { createTrees } = await import('../src/webgpu/scene/casters/trees.js'), rays = createRays(fakeDevice(), { pick: true });
