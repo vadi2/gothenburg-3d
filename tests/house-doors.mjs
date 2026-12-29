@@ -13,7 +13,6 @@ const HANG = 0.35, BURIED = 0.25; // m: a high step, or a site cabin on its timb
 const KNOWN = [
   ['barken.js', [-1095, 981], 'cabin on a cabin, building site'], ['villa-ideborg.js', [-879, 1245], 'opens onto the terrace of the house beside it'],
   ['garden-entrance.js', [534, 72], 'hatch of the stable'],
-  ['klippan-chapel.js', [-3403, 1795], 'the rock is 2 m higher in the new terrain than under the model'], ['klippan-houses.js', [-3390, 1766], 'the same rock'],
   ['gamla-matte.js', [926, 2413], 'the street before the porch lies far lower; its stair is not built'], ['sjomanshuset.js', [-1733, 903], 'slope'],
   // Team B's
   ['childrens-hospital.js', [-706, 2252], 'slope'], ['microtechnology.js', [520, 1778], 'slope'],

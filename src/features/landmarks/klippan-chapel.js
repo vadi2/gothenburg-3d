@@ -2,7 +2,7 @@
 // gables, a rose window over three lancets and a square bell turret with an open belfry on the west gable. It stands on a rock with a
 // walled forecourt; stairs, a wooden bell tower, iron lamps and a granite lift shaft lead up to it.
 // Outline from the map. The west gable, the south side, the choir's east window, the turret, the tower and the shaft are read off four photos
-// (looked at only), heights scaled from the outline's widths. Guesses: the north side, how high the rock stands over the lawn, the lie of the
+// (looked at only), heights scaled from the outline's widths. The rock is as high as in the city's survey. Guesses: the north side, the lie of the
 // slope, the exact spots of the stair, the lamps and the shaft. Local frame: x along the nave, +z = south, y = 0 at the foot of the stair.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';

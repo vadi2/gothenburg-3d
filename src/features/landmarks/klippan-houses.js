@@ -1,9 +1,9 @@
 // The low houses beside Sankta Birgittas kapell in Klippan: a white boarded house under a hipped tile roof with copper hips, a pale grey
 // boarded house with a brick one built on to its south end, and the red cottage with its long shed. Outlines from the map; fronts, roofs,
 // chimneys and colours read off two aerial photos from the east (looked at only), heights scaled from the widths of the outlines.
-// Guesses: every side that looks west or south, the small shed in the yard. Local frames: x along the ridge, y = 0 at the door.
+// Guesses: every side that looks west or south, the small shed in the yard. Local frames: x along the ridge, y = 0 at the ground in `door`, for the white house half way up the slope it stands in.
 import { paint } from '../../core/landmark-kit.js';
-import { edges, rect } from './facade.js';
+import { edges, rect, threshold } from './facade.js';
 import { steppedBase } from './masonry.js';
 
 const WHITE = paint('#d5d6d3', 'wood'), WTRIM = paint('#dededb', 0), GREY = paint('#8b9399', 'wood'), GBAT = paint('#929a9f', 0), RED = paint('#6f342c', 'wood'), RBAT = paint('#74382f', 0);
@@ -37,7 +37,7 @@ function white(p, f, drop) {
   for (const e of [north, south]) {
     const xs = [-13.4, -10.9, -8.4, -5, -2.6, 0, 2.6, 5, 8.4, 10.9, 13.4], ts = xs.map((x) => x + X), dir = e === north;
     ts.forEach((t, i) => { f.window(...on(e, t), ...e.n, 5.05, 1.02, 1.95, o); if (i !== 5) f.window(...on(e, t), ...e.n, 1.5, 1.02, 1.95, o); });
-    const [x, z] = on(e, X); f.window(x, z, ...e.n, BASE, 1.25, 2.75, { frame: WTRIM, fw: 0.2, out: 0.12, glass: OAK, bars: [1, 1], panes: true, hood: 0.35, depth: 0.2 }); p.steps(x, z + e.n[1] * 0.08, 0, e.n[1], 2.2, BASE, 0.6);
+    const [x, z] = on(e, X), sill = Math.max(BASE, threshold(p, x, z, ...e.n, 1.25)); f.window(x, z, ...e.n, sill, 1.25, BASE + 2.75 - sill, { frame: WTRIM, fw: 0.2, out: 0.12, glass: OAK, bars: [1, 1], panes: true, hood: 0.35, depth: 0.2 }); if (dir) p.steps(x, z + e.n[1] * 0.08, 0, e.n[1], 2.2, BASE, 0.6); // the ground behind lies at the sill
     for (const t of dir ? [0.25, X + 4, 2 * X - 0.25] : [0.25, 2 * X - 0.25]) f.drain(e, t, -drop, EAVE - 0.05, { out: 0.14, hex: GUTTER });
   }
   for (const e of [east, west]) for (const [t, blind] of [[1.75, 1], [4.6, 0], [7.65, 0], [10.5, 1]]) {
@@ -122,7 +122,7 @@ function cottage(p, f, drop, ground) {
 }
 
 export default [
-  { name: 'Klippan, white boarded house', at: [-3389, 1760], origin: [-3389, 1760.1], heading: -6.64, door: [0, -7], build: white },
+  { name: 'Klippan, white boarded house', at: [-3389, 1760], origin: [-3389, 1760.1], heading: -6.64, door: [0, -1.5], build: white },
   { name: 'Klippan, garden house', at: [-3350.6, 1771.4], origin: [-3350.6, 1771.4], heading: 82.9, door: [-1.2, 6], solids: [rect(-4.6, -0.3, 5, 6.9)], build: garden },
   { name: 'Klippan, red cottage', at: [-3374.1, 1790], origin: [-3374.1, 1790], heading: 82.9, door: [1.7, 5], also: [[-3370.95, 1775], [-3376.45, 1777.3]], build: cottage },
 ];

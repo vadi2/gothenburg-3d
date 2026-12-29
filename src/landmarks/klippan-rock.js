@@ -3,7 +3,7 @@
 import { hash01 } from '../core/geo.js';
 
 export const CHAPEL = { origin: [-3400.6, 1786.6], heading: 7.05, door: [-1.1, 20.5] };
-export const FLOOR = 3, TOP = [-16.4, 15.8, -7.4, 13]; // height of the walled top; its x from, to and z from, to
+export const FLOOR = 5, TOP = [-16.4, 15.8, -7.4, 13]; // height of the walled top, 0.2 m over the rock as the survey has it; its x from, to and z from, to
 
 const clamp = (v) => Math.max(0, Math.min(1, v)), ease = (t) => t * t * (3 - 2 * t), between = (a, b, v) => ease(clamp((v - a) / (b - a)));
 /** Smooth noise, -1 to 1. */
