@@ -11,6 +11,7 @@ import { inflate } from '../src/core/unpack.js';
 import { FAR_HEDGES } from '../src/yards/far-hedges.js';
 import { readLayer } from './lib/sense.mjs';
 
+globalThis.location ??= { search: '' }; // the woods ask for the quality level
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
 const { takenAt } = await vite.ssrLoadModule('/src/features/outskirts.js'), { read } = await vite.ssrLoadModule('/src/core/land-beyond.js');
 const { far } = await vite.ssrLoadModule('/src/yards/far.js'), eklanda = await vite.ssrLoadModule('/src/yards/far/eklanda.js');
