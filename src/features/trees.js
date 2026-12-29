@@ -865,6 +865,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
   if (CLOSE) ctx.later('lime-wood', async ({ model }) => growWood(THREE, close[LINDEN].mesh.geometry, LINDEN, await model('models/lime-wood.glb')), { standard: true, first: true });
 
   const cards = lod('trees-cards', shapes.card, cardMaterial, Math.min(total, room * 2)), over = lod('trees-above', shapes.above, aboveMaterial, total);
+  over.mesh.userData.noTile = true; // select() picks and thins these: perf.js would leave out small trees far away once more, and go through all of them in every frame
 
   for (const { mesh } of [near, far, cards, over, ...close]) ctx.prepare(mesh, true);
 

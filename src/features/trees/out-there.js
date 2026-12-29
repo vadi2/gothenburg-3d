@@ -8,7 +8,7 @@ import { REACH } from './by-walls.js';
 
 const SQUARE = 60;        // m, a tenth of a cell of outskirts.js
 const NEAR = { standard: 200, cinematic: 320 }; // m from the eye
-const WIDEST = [1.8, 1.6]; // times the natural width, broad trees and evergreens: how far the crowns of the pictures may spread, for these stand further apart than real ones, and a wood is closed
+const CLOSED = [9.3 / 1.2, 8.75]; // m between two stems, broad trees and evergreens: at the natural width (1.2 times it, 1) their crowns still touch; in a wood sown further apart they are as much wider
 const APART = 3.2;        // m between two stems
 const HOLD = 2.4;         // m from a wall or water
 const TIGHT = 1.2;        // ... for a tree outside the woods, which stands where it really does
@@ -40,7 +40,7 @@ export function plantOnApproach(ctx, woods, { step, close, free, groundAt }) {
       const { mesh: old, items, spruce } = cell, { array } = old.instanceMatrix, list = [];
       items.forEach(([, , across, tall], i) => { // where the mesh has it, which rounds: plant() goes by that, and has to get the same kind of tree
         const x = array[i * 16 + 12], z = array[i * 16 + 14];
-        if (array[i * 16 + 5]) list.push(treeAt(x, z, spruce, tall, across, WIDEST[+spruce], groundAt(x, z)));
+        if (array[i * 16 + 5]) list.push(treeAt(x, z, spruce, tall, across, Math.max(spruce ? 1 : 1.2, step(x, z) / CLOSED[+spruce]), groundAt(x, z)));
       });
       if (!list.length) continue; // all real by now
       const mesh = cell.mesh = ctx.farTrees(list); // changes their order
