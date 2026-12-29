@@ -8,9 +8,9 @@ import { Grid } from '../core/spatial.js';
 import { HEADROOM } from './plan.js';
 
 export const CELL = 0.25; // m
-/** under: m below the decks, it reaches a little under them. around: m beyond the decks that are looked at. largest: m², anything larger is a piece of the canal, or has grass and slopes of its own. floor: m, decks further apart in height leave no hole in a floor. least, most: m above the ground, of the highest deck beside it. */
+/** under: m below the decks, it reaches a little under them. around: m beyond the decks that are looked at. largest: m², anything larger is a piece of the canal, or has grass and slopes of its own. floor: m, decks further apart in height leave no hole in a floor; slope: and how much further for every metre of its length. least, most: m above the ground, of the highest deck beside it. */
 const WATER = { under: 0.03, around: 3, largest: 8, floor: 1, least: 0, most: Infinity }, ISLAND = { under: 0.1, around: 12, largest: 60, floor: 2, least: 0.4, most: 3 };
-const HIGH = { under: 0.1, around: 6, largest: 8, floor: 0.35, least: 3, most: Infinity }; // above that, where ramps meet on a bridge
+const HIGH = { under: 0.1, around: 12, largest: 60, floor: 0.35, slope: 0.045, least: 3, most: Infinity }; // above that, where ramps meet on a bridge
 const PAVED = 5;          // m²: a smaller one between ramps is a crack in the asphalt, no island
 const SMALLEST = 4;       // cells: less is a slit along a quay, but not between decks
 export const STREETS = /^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service)$/;
@@ -30,7 +30,9 @@ export function findHoles(decks, streets, inWater, ground) {
   return [...water.map((c) => ({ ...c, land: 0 })), ...high.map((c) => ({ ...c, land: 3 })), ...islands.map((c) => ({ ...c, land: c.area < PAVED ? 1 : 2 }))];
 }
 
-function close(looked, pieces, inside, ground, { under: below, around: beyond, largest, floor, least, most }, corners, done) {
+const span = (items, key) => Math.max(...items.map((c) => c[key])) - Math.min(...items.map((c) => c[key]));
+
+function close(looked, pieces, inside, ground, { under: below, around: beyond, largest, floor, slope = 0, least, most }, corners, done) {
   const out = [], beside = new Grid(20), ofDeck = new Map(looked.map((d) => [d, []]));
   for (const q of pieces) { beside.insert(q, q.x0, q.z0, q.x1, q.z1); ofDeck.get(q.d)?.push(q); }
   for (const own of [...ofDeck.values()].flatMap((all) => stretches(all, least, most))) {
@@ -64,7 +66,7 @@ function close(looked, pieces, inside, ground, { under: below, around: beyond, l
       if (!shut) { for (const k of cells) seen[k] = 2; continue; }
       const hole = new Set(cells), rim = new Set(cells.flatMap((k) => [k - 1, k + 1, k - w, k + w, k - w - 1, k - w + 1, k + w - 1, k + w + 1]).filter((k) => !hole.has(k)));
       const held = [...rim].filter((k) => !Number.isNaN(cover[k])).map((k) => ({ i: k % w + i0 + 0.5, j: Math.floor(k / w) + j0 + 0.5, y: cover[k] }));
-      if (held.length < (cells.length < SMALLEST ? rim.size * 0.75 : 2) || Math.max(...held.map((c) => c.y)) - Math.min(...held.map((c) => c.y)) > floor) continue;
+      if (held.length < (cells.length < SMALLEST ? rim.size * 0.75 : 2) || span(held, 'y') > floor + slope * CELL * Math.hypot(span(held, 'i'), span(held, 'j'))) continue;
       const up = Math.max(...held.map((c) => c.y - ground(c.i * CELL, c.j * CELL)));
       if (up < least || up > most) continue;
       for (const k of rim) if (Number.isNaN(cover[k])) { const i = k % w + i0 + 0.5, j = Math.floor(k / w) + j0 + 0.5; held.push({ i, j, y: ground(i * CELL, j * CELL) + below }); } // the quay, just below its coping
