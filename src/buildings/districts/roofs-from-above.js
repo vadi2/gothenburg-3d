@@ -213,7 +213,7 @@ const ROOFS = [
   ] }],
   // Orange tiles, and wide gables towards the yard
   [1993, -1052.5, { shaped: 1, tops: [
-    { kind: 'gable', at: [1982.6, -1057.4, 1993.1, -1034.3, 2002.8, -1014.9, 2014.7, -994.8, 1996.1, -1077.9, 2010.2, -1092.8, 2015.4, -1104.3], w: 7.5, d: 6, col: '#b0654a', wall: '#b98a6c' },
+    { kind: 'gable', at: [1982.6, -1057.4, 1993.1, -1034.3, 2002.8, -1014.9, 2014.7, -994.8, 1989.4, -1086.4, 2004.6, -1102.3, 2011.1, -1109.2], w: 7.5, d: 6, col: '#b0654a', wall: '#b98a6c' },
   ] }],
   // The clerks' house of the mill in Gamlestaden: pointed gables to the street, copper over the round corner
   [2032.9, -1181.2, { shaped: 1, tops: [
@@ -222,10 +222,10 @@ const ROOFS = [
   // One house, one colour of tiles
   [2761.3, -673.1, { shaped: 1, rc: '#b5745c' }], [2790.9, -659.5, { shaped: 1, rc: '#b5745c' }],
   // Pieces that pipeline/blocks/garda_from_above.py cut, without a colour of their own in the layer of roofs
-  [1935.6, -420.5, { rc: '#8d9294' }], [2060.9, -2233.4, { rc: '#8a8b8c' }], [2653.2, -72.1, { rc: '#4f555a' }],
+  [1605.5, 132.55, { shaped: 1, rc: '#908888' }], [1935.6, -420.5, { rc: '#8d9294' }], [2060.9, -2233.4, { h: 80, rc: '#8a8b8c' }], [2090.1, -2264.4, { rc: '#e8e8e0' }], [2653.2, -72.1, { rc: '#4f555a' }],
   [2610.4, -79.9, { shaped: 1, rc: '#c07a58' }], [2651.5, -92.1, { shaped: 1, rc: '#c07a58' }], [2692.4, -100.4, { shaped: 1, rc: '#c07a58' }], [1916.5, -437.3, { shaped: 1, rc: '#7c878d' }],
   [1844.1, -2509.25, { shaped: 1, rc: '#83898c' }],
-  [1646, -2279.1, { look: 'sheetHallSeen', shaped: 1, rc: '#73797c' }], [1624.3, -2263.2, { look: 'brickHallFlat', rc: '#83898c' }],
+  [1646, -2279.1, { look: 'sheetHallSeen', shaped: 1, h: 63, rc: '#73797c' }], [1624.3, -2263.2, { look: 'brickHallFlat', h: 45, rc: '#83898c' }],
   ...DECKS,
 ];
 
