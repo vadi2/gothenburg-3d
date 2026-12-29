@@ -44,7 +44,7 @@ Hours 9..24, rain, fog, mist; still pictures at 100/67/50 %; a moving box and a 
 - Not yet tried against the real city or on a graphics card: exposure, haze (visibility 35 km, the game's own fog ends at 1.6 km: pass `end`) and lamp
   strengths will need a look there.
 - The light at dusk is violet (measured on the road, sun 3 degrees under the horizon: 1.0, 0.8, 1.2). The table `WHITE` in `sky/index.js` balances it by the height of the sun.
-- After sunset the bright strip on the horizon lights a cloud only from its side (`strip`, `gone` in `clouds.wgsl`): heads pink, feet grey-blue. As an even light from below it made flat salmon patches. By day all of this is 0.
+- After sunset the bright strip on the horizon lights a cloud only from its side (`strip`, `gone` in `clouds.wgsl`): heads pink, feet grey-blue. As an even light from below it made flat salmon patches. With the sun more than 2 degrees up all of this is 0.
 - Clouds are not the ones that shade the ground (the shade is the game's repeating pattern); only the sun's disc goes in with it.
 - Cumulus look soft and alike near the horizon; no rain streaks, wet ground, rainbow or snow. No moonlight on the ground (it would be 0.000005).
 - Stars are few and faint. The moon is always full, where the game has it.
