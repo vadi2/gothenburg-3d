@@ -138,7 +138,7 @@ const HOUSES = [
   [-1322, -1030, WHITE, ORANGE],
   [-1326, -971, WHITE, DUN, { high: 107 }, TIN, [-1330.2, -972.8, 2], [-1321.5, -972.3, 2]],
   // By Lundbyleden, west of the others, from its northern corner round by the west
-  [-1217, -909, OXIDE, INK, { more: { style: LAMELLA, plain: 1, hall: 4, tiles: 0, sheet: INK } }], // number 6: red render from the pavement to the roof
+  [-1217, -909, OXIDE, INK, { more: { style: LAMELLA, seed: MENDED.white, plain: 1, hall: 4, tiles: 0, sheet: INK } }], // number 6: red render from the pavement to the roof
   [-1230, -903, WHITE, SALMON],
   [-1240, -893, WHITE, ORANGE],
   [-1255, -873, WHITE, ORANGE],
