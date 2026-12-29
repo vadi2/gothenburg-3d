@@ -25,7 +25,7 @@ export const LOOKS = {
   // Brämaregatan 1, 1898 and 1915: grey-blue level boards from 2010 over brick with shops, under a steep slate roof with dormers; to the yard ochre sheet. The fronts: bramaregarden-art.js.
   kvilleFlatiron: {
     style: LANDSHOVDING, hall: 3, seed: 240, walls: ['#7e8288'], foot: [3.3, '#c9b98c'], clad: { col: '#c2a064', faces: [{ to: [-0.1, 0.995] }, { to: [-0.52, -0.85] }] },
-    skirt: [1.2, 2.1, '#6c7478', 1], tiles: 1, tiled: 1, felt: '#7d776a', soffit: '#8b9197', stack: 0, lights: 0,
+    skirt: [1.2, 2.1, '#6c7478', 1], tiles: 1, tiled: 1, felt: '#7d776a', soffit: '#8b9197',
     art: [
       { kind: 'kvilleFront', near: [-1016.7, 1302.1], at: [...FEW, 6.6, 8.6, 10.6, 12.6, 17.5, 19.6, 21.7, 23.8], pipes: [5.1, 25.6], dormers: [[2.6, 0.7, 0.08], [6.9], [11.2], [17.9], [22.1]],
         shops: [[1.6, 1.7], [3.9, 1.7], [6.3, 1, 1], [8.4, 1.5], [10.4, 1.5], [12.7, 1.5], [15.1, 1, 1], [17.6, 1.3], [19.7, 1.3], [21.8, 1.3], [24, 1.3]], sign: [0.4, 13.8] },
@@ -39,13 +39,13 @@ export const LOOKS = {
     ],
   },
   // Jägaregatan 14, 1912, on the corner of Myntgatan: painted sheet over a rendered floor, homes on all floors, red folded sheet on the roof, white windows of 2024. Number 16: yellow over a pale floor.
-  jagareSheet: { style: LANDSHOVDING, hall: 3, seed: 240, walls: ['#ddd6c3'], foot: [3.3, '#c9c2b4'], sheet: '#8d4a43', joined: RUN_ON },
+  jagareSheet: { style: LANDSHOVDING, hall: 3, seed: 240, walls: ['#ddd6c3'], foot: [3.3, '#c9c2b4'], sheet: '#83524c', joined: RUN_ON },
   jagareYellow: { style: LANDSHOVDING, hall: 3, seed: 240, walls: ['#dcc173'], foot: [3.1, '#dcd8cc'], tiles: 1, felt: '#c67a4e', joined: RUN_ON },
 };
 
-// The middle of the box round each house (metres east and south), its look, and its eaves in decimetres where they are not the map's.
+// The middle of the box round each house (metres east and south), and its look.
 const CORNERS = [
-  [-1025.2, -1300.2, 'kvilleFlatiron', 101, 1], // Brämaregatan 1
+  [-1025.2, -1300.2, 'kvilleFlatiron'], // Brämaregatan 1
   [-1328.6, -994.5, 'jagareSheet'], [-1347, -1002, 'jagareYellow'],
 ];
 // What stands on their roofs, from the aerial photo of 2025.

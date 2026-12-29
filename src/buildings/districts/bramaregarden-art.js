@@ -3,7 +3,7 @@ import { ROOF_TILE } from '../styles.js';
 import { joinery, offset } from './anas-art.js';
 import { tools } from './wall-art.js';
 
-const BOARDS = '#7e8288', JOINT = '#61656b', WHITE = '#e6e6e2', SLATE = '#676254', SHEET = '#565d63', BRICK = '#a98555', SIGN = '#1d1c1d', AWNING = '#a8322b';
+const BOARDS = '#7e8288', JOINT = '#61656b', WHITE = '#e6e6e2', SLATE = '#676254', SHEET = '#565d63', BRICK = '#a08762', SIGN = '#1d1c1d', AWNING = '#a8322b';
 const G = 3.4, STOREY = 3.3; // m: the brick ground floor, and each floor of boards over it
 const WIDTH = 0.98, HEIGHT = 1.72, SILL = 0.8; // m: a window
 const RISE = 2.1, IN = 1.2; // the steep part of the roof, `skirt` in the look
