@@ -340,9 +340,9 @@ def main(raw, out):
         street_widths.fix(segs, *layout, solid, rows)
         busways.fix(segs, *layout)
         bridge_ramps.fix(segs)
-        slid = {}
+        slid, slid_again = {}, {}
         path_edges.fix(segs, layout[1], blds, slid)  # once the streets lie where they are
-        ride_side.fix(segs, layout[1], blds, slid)
+        ride_side.fix(segs, layout[1], blds, slid_again)
         road_widths.beside_ramps(segs)  # needs the measured widths
         path_room.fix(segs, blds)
         seen_streets.fix(segs)  # what only the eye finds
@@ -391,6 +391,7 @@ def main(raw, out):
             along(pts.get(name, []))
             seen_streets.take_along(pts.get(name, []))
         path_edges.take_along(pts, slid)
+        path_edges.take_along(pts, slid_again)
         for name in street_middles.ON_STREETS:
             along_kerbs(pts.get(name, []))
             along_paths(pts.get(name, []))
