@@ -16,6 +16,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { keepBaked } from '../scripts/keep-baked.mjs';
 import { freeMemory } from './lib/memory.mjs';
 import { houseRun } from './lib/house-run.mjs';
 import { NEAR } from './lib/near.mjs';
@@ -38,7 +39,7 @@ const LOADING = 7.9, DRAWING = 8.6, LOADED = 6.7; // a shared city, with a test 
 // and blue-hour the shared city was not there after 540 s, and alone in 276 (27 December).
 const PAINTERS = ['cinematic', 'houses-drawn', 'loading', 'smoke'];
 // Long tests that take --part=1/n: the parts run as tests of their own, and the test passes if every part does.
-const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2, loading: 2, 'houses-drawn': 2 };
+const PARTS = { 'bike-share-docks': 3, 'closed-streets': 2, 'ride-feel': 2, 'houses-drawn': 2 };
 
 // Tests and shared cities that are running, and the folders they use. They are process groups of their own, so they would go on if this program were stopped.
 const running = new Set(), folders = new Set();
@@ -90,11 +91,11 @@ const needs = new Map(readdirSync('tests').filter((f) => f.endsWith('.mjs') && f
 const seconds = (t) => needs.get(t).s;
 const memory = (t) => needs.get(t).gb ?? (says(/playwright|-page\.mjs/)(t) ? LITTLE : WITHOUT_BROWSER);
 // So that the three machines of CI take about as long. What counts are the tests of 6 GB and more, for they run one after another: those on a shared city are on the first
-// two, each with a city of its own, and the third has those that load one themselves: loading, smoke and cinematic. The others fill the first two up, and what is not named here is on the third.
+// two, each with a city of its own, and the third has those that load one themselves: loading and cinematic. The others fill the first two up, and what is not named here is on the third.
 const SECOND = ['bike-share-docks', 'city-sense', 'cyclists', 'queues', 'live-card', 'ride-feel', 'lamp-programs', 'wet-streets'];
 const machineOf = (t) => (SECOND.includes(t) ? '2' : SHARE.includes(t) || ['map', 'houses-drawn'].includes(t) ? '1' : '3');
 let tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4))
-  .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)) && (!machine || machineOf(t) === machine) && (!slow || only || (!SHARE.includes(t) && says(/\.launch\(|quality-page\.mjs/)(t))));
+  .filter((t) => (only ? only.includes(t) : !NOT_TESTS.includes(t)) && (!machine || machineOf(t) === machine) && (!slow || only || (!SHARE.includes(t) && says(/\.launch\(|(quality|loading)-page\.mjs/)(t))));
 if (changed) {
   const { ok, lines } = repo('diff', '--name-only', '--no-renames', '--diff-filter=AM', 'HEAD^1', 'HEAD', '--', 'tests/');
   if (!ok) { console.error('--changed needs the commit before the last one, too: a checkout with fetch-depth 2'); process.exit(1); }
@@ -118,6 +119,7 @@ if (short.tests) {
   tests = short.tests;
   console.log(`\nA short run, ${tests.length} of ${count} tests: they passed on ${short.commit}, and since then only main was merged in.`);
 } else if (short.why) console.log(`\nNo short run: ${short.why}.`);
+if (!only && tests.includes('loading')) tests = tests.filter((t) => t !== 'smoke'); // loading.mjs rides like smoke.mjs once the city is there: one city less to load, 3 minutes
 
 // Every test gets a port of its own. Random ones clash now and then, and the test then fails at once.
 let port = 7000; // up to 8000 there are no ports Chromium refuses
@@ -139,10 +141,13 @@ function copy(name) {
 /** How many programs Linux has killed since the machine started because the memory was full. 0 where that is not known. */
 const memoryKills = () => { try { return Number(/^oom_kill (\d+)/m.exec(readFileSync('/proc/vmstat', 'utf8'))?.[1] ?? 0); } catch { return 0; } };
 
+// Where hedges, beds and graves stand takes the browser half a minute to work out, and visitors get it from a file (src/core/baked.js). In a full run the first shared city works it out, and hands it on
+// to the tests that load the city after it: so both ways are tested. Cinematic has files of its own, and works them out itself.
+let handedOn = false;
 /** Loads the city for the tests that share it. Without one (it failed) each of them loads its own, and says what is wrong. */
 async function openCity() {
-  const t0 = Date.now(), kills = memoryKills(), dir = copy('city-page');
-  const child = spawn(process.execPath, ['tests/lib/city-page.mjs', String(await nextPort())], { cwd: dir, env: { ...process.env, TEST_PORT: await nextPort() }, stdio: ['ignore', 'pipe', 'inherit'], detached: true });
+  const t0 = Date.now(), kills = memoryKills(), dir = copy('city-page'), kept = full && !handedOn ? join(dir, 'baked.json') : '';
+  const child = spawn(process.execPath, ['tests/lib/city-page.mjs', String(await nextPort())], { cwd: dir, env: { ...process.env, KEEP_BAKED: kept, TEST_PORT: await nextPort() }, stdio: ['ignore', 'pipe', 'inherit'], detached: true });
   running.add(child);
   const city = await new Promise((r) => {
     let said = '';
@@ -151,6 +156,7 @@ async function openCity() {
     child.on('exit', () => { clearTimeout(timer); r(null); });
   });
   console.log(`\n===== ${city ? 'loaded' : 'FAILED to load'} the city for the tests that share it in ${Math.round((Date.now() - t0) / 1000)} s`);
+  if (city && kept) { console.log(`Handed on to the next: ${keepBaked('dist', JSON.parse(readFileSync(kept, 'utf8'))).join(', ')}`); handedOn = true; }
   const profile = city && join(JSON.parse(city).log, '..');
   if (city) folders.add(profile);
   return { page: city, kills, close() { kill(child); if (city) remove(profile); remove(dir); } };

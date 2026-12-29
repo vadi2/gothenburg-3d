@@ -3,16 +3,16 @@
 // and names them in its index.html. Then it opens the game again and counts: as much must stand in the city as before, or it ends with 1, and then the folder is not to be used: give it a copy.
 // BASE_PATH as for the build. Takes about as long as the city takes to load, twice. Once for each quality: what the folder has for another one stays.
 import { execSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { gzipSync } from 'node:zlib';
 import { preview } from 'vite';
+import { keepBaked } from './keep-baked.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch { pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright'); }
 
-const [dir, quality = 'standard'] = process.argv.slice(2), page0 = `${dir}/index.html`, html = readFileSync(page0, 'utf8'), had = /<meta name="baked" content="([^"]*)" \/>\n\s*/.exec(html);
+const [dir, quality = 'standard'] = process.argv.slice(2), had = /<meta name="baked" content="([^"]*)"/.exec(readFileSync(`${dir}/index.html`, 'utf8'));
 if (had?.[1].includes(`.${quality}.`)) throw new Error(`${dir} has ${quality} already`);
 const server = await preview({ build: { outDir: dir }, preview: { port: 0 }, logLevel: 'error' }), url = server.resolvedUrls.local[0];
 const browser = await pw.chromium.launch();
@@ -40,15 +40,10 @@ async function city() {
 }
 
 try {
-  mkdirSync(`${dir}/baked`, { recursive: true });
-  const before = await city(), files = had ? had[1].split(' ') : [];
+  const before = await city();
   if (!Object.keys(before.kept).length) throw new Error('nothing was worked out');
-  for (const [file, text] of Object.entries(before.kept)) {
-    const name = `${file}.${createHash('sha256').update(text).digest('hex').slice(0, 8)}`;
-    writeFileSync(`${dir}/baked/${name}.json`, text); files.push(name);
-    console.log(`${file}: ${(text.length / 1e6).toFixed(1)} MB, ${(gzipSync(text).length / 1e6).toFixed(2)} MB to download`);
-  }
-  writeFileSync(page0, html.replace(had?.[0] ?? '', '').replace('<meta name="viewport"', `<meta name="baked" content="${files.join(' ')}" />\n  <meta name="viewport"`));
+  keepBaked(dir, before.kept);
+  for (const [file, text] of Object.entries(before.kept)) console.log(`${file}: ${(text.length / 1e6).toFixed(1)} MB, ${(gzipSync(text).length / 1e6).toFixed(2)} MB to download`);
   const after = await city();
   if (Object.keys(after.kept).length) throw new Error(`worked out only the second time, or not read from the file: ${Object.keys(after.kept)}`);
   if (after.counts !== before.counts) throw new Error(`another city came out:\n${before.counts}\n${after.counts}`);
