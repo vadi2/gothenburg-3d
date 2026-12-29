@@ -13,7 +13,7 @@ import { ANTIFOUL, BLACK, BUFF, CREAM, DARK, GREY, PLANK, RED, STEEL, WOOD, axis
 const SHIPS = {
   'HMS Småland': [museum.destroyer, museum.DESTROYER],
   'HMS Hugin': [museum.patrolBoat, museum.PATROL],
-  Kalmarsund: null, // it has left, afloat.js
+  Kalmarsund: null, // has left (afloat.js), but is still a ship here: the island the map has under it must go
   Nordkaparen: [museum.submarine],
   Sölve: [museum.monitor, museum.MONITOR],
   'M/S Fryken': [coaster, { deck: 2.5, bow: 2.1, stern: 1.2, hull: BLACK, boot: ANTIFOUL, floor: '#7a4a38', transom: 0.45, bulwark: 0.9, fine: 3.2 }],
