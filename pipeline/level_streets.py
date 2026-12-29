@@ -5,7 +5,7 @@ Needs: pip install numpy pillow scipy shapely pyproj tifffile. Run it again when
 level_roads.py bends the 16 m grid, which cannot hold a level street beside steep rock, and leaves the ground round bridges alone. Where a
 street still tilts, this puts its carriageway and pavements on a bed that is level across and even along, cut into the hill
 above it and filled up below it. A road under a bridge, in a cutting too narrow for the big grid, gets its measured height,
-and so does any street, cycle path or track where the big grid is metres off (WRONG; BUMP for a cycle path), or passes over a measured underpass. The heights of streets and tracks come first and don't notice the paths. The ground beside it runs back to the old height within a few metres, as a rock cut or a bank.
+and so does any street, cycle path or track where the big grid is metres off (WRONG; BUMP for a cycle path or a tram), or passes over a measured underpass. The heights of streets and tracks come first and don't notice the paths. The ground beside it runs back to the old height within a few metres, as a rock cut or a bank.
 Rock faces that the big grid rounds off (Kvarnberget, Ramberget) get their measured shape, up to the streets beside them.
 So do yards on hillsides where it is metres off, also round the houses beyond the streets of roads.json, and level ground (squares, pitches) where it has bumps, with the streets and tracks on it.
 
@@ -72,6 +72,7 @@ COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlandersk
           (480, -1912, 538, -1854),  # the drive and the court between the houses of physics on Origovägen
           (1108, -1726, 1184, -1648), (1210, -3240, 1266, -3190),  # the slope beside a house at (1155, 1707); the hill down from a wall at (1238, 3212)
           (698, -2345, 768, -2268),  # the street above the parking deck at (730, 2330), and its bend
+          (-1948, -3664, -1912, -3636),  # the triangle of tracks at Marklandsgatan
           (-1978, -238, -1912, -166)]  # the bank beside Plejadgatan, down to the dock
 SOFT = 6.0        # m along which that ends
 FIRM = 40.0       # how much more a street there keeps to its measured height, which is ironed out elsewhere: a short drive over a crest would lose a metre
@@ -86,7 +87,7 @@ FOOT = (0.6, 1.5)  # m that the ground may vary outside a wall to be level, and 
 SHED = (3.0, 0.5)  # m of wall up to which a house is a low one, and how much of it the ground may cover: garages are dug into slopes, and the scan, which sees nothing below roofs, draws the hill on to their walls
 DUG = 1.5         # m that the ground there may lie below the scan for that
 LEVEL = (10.0, 0.8)  # m around a place, and m that the scan may vary there: a square or a pitch, and a bump of the grid shows
-BUMP = (0.8, 1.4)  # m that the grid is off on such ground where a street starts to get its measured height, and where it gets it in full; the ground from the first. For a cycle path anywhere
+BUMP = (0.8, 1.4)  # m that the grid is off on such ground where a street starts to get its measured height, and where it gets it in full; the ground from the first. For a cycle path or a tram anywhere
 CAR_PARK = (4.0, 0.6)  # m around a place in a car park, and m that the scan may vary there, or it is no level one
 AISLE = 5.0       # m from a car park or a row of bays to the middle of the street that leads there, which does as it does
 BAYS = (0.3, 0.7)  # m that the grid is off there, as for BUMP: a car does not stand on a slope that the game has beside a wall or a rock
@@ -232,8 +233,8 @@ def below(P, K, segments, y0, ends, under_streets, data, raw):
     beside = real.at(P[:, 0] + CAR_PARK[0] * np.cos(turn)[:, None], P[:, 1] + CAR_PARK[0] * np.sin(turn)[:, None], soft=False)[0]
     parked = shapely.STRtree(car_parks(data)).query_nearest(shapely.points(P), return_distance=True, all_matches=False)[1] < AISLE
     bays = known & parked & (np.ptp(np.vstack([beside, z]), axis=0) < CAR_PARK[1])
-    bike = np.array([for_bikes(s) for s in segments])[K]
-    some, full = np.where(bays, np.reshape(BAYS, (2, 1)), np.where(level | bike, np.reshape(BUMP, (2, 1)), np.reshape(WRONG, (2, 1))))
+    bike, tram = (np.array(a)[K] for a in ([for_bikes(s) for s in segments], [s["t"] == "rail" and s["c"] == "tram" for s in segments]))
+    some, full = np.where(bays, np.reshape(BAYS, (2, 1)), np.where(level | bike | tram, np.reshape(BUMP, (2, 1)), np.reshape(WRONG, (2, 1))))
     rail, train, low = (np.array(a)[K] for a in ([s["t"] == "rail" for s in segments], [s["c"] == "standard_gauge" for s in segments], [s.get("lv", 0) < 0 for s in segments]))
     low &= rail
     slow = np.where(train | low, TRAIN, 1)
