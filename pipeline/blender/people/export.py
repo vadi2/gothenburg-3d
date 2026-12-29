@@ -110,6 +110,11 @@ def add(o, spot, faces=None, window=None):
         near /= np.maximum(count, 1)[:, None]; odd = np.abs(S - near).sum(1) > .6; S[odd] = near[odd]; print(spot, 'odd weights', odd.sum())
     if spot == 'top' and 'swing' in more: # a loose hem goes along with both legs: bound to the thigh under it alone, it tears up in the middle at every step. Sitting stays as it was, both thighs rise then
         l, r = (names.index('mixamorig:' + k + 'UpLeg') for k in ('Left', 'Right')); both = S[:, l] + S[:, r]; own = (S[:, l] - S[:, r]) * more['swing']; S[:, l] = (both + own) / 2; S[:, r] = (both - own) / 2
+    if spot == 'top' and not CAST[who].get('short'): # a sleeve bends over 16 cm: from bone to bone within three, thick cloth folds over itself at the elbow and a dark line runs round it
+        for side in ('Left', 'Right'):
+            up, fore, hand = (np.array(rig.pose.bones['mixamorig:' + side + n].head) for n in ('Arm', 'ForeArm', 'Hand')); way = (fore - up) / np.linalg.norm(fore - up) + (hand - fore) / np.linalg.norm(hand - fore)
+            a, b = (names.index('mixamorig:' + side + n) for n in ('Arm', 'ForeArm')); both = S[:, a] + S[:, b]; q = np.clip((P - fore) @ way / np.linalg.norm(way) / .16 + .5, 0, 1); q = q * q * (3 - 2 * q); on = both > .5
+            S[on, b] = both[on] * q[on]; S[on, a] = both[on] * (1 - q[on])
     posed[spot] = P
     if rig.data.pose_position == 'POSE':
         M = np.array([np.array(rig.matrix_world @ rig.pose.bones[n].matrix @ rig.data.bones[n].matrix_local.inverted() @ rig.matrix_world.inverted()) for n in names])
