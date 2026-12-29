@@ -19,6 +19,9 @@ const port = (wall, felt) => ({ style: WOOD, walls: [wall], roof: 'flat', felt, 
 
 /** On the square: a front of glass under a canopy towards `to`, `h` metres high, the offices above it as before. */
 const fronts = (to, canopy, h = 2.8) => ({ shop: { to, h, canopy, portal: null, min: 9 } });
+const FORUM = [-0.44, -0.9], COPPER = '#74877f';
+/** The seven towers of Kalendervägen: white sheet with small windows, balconies of one colour each, and since about 2024 a flat roof inside a sloping edge of sheet. */
+const star = (rail) => ({ style: LAMELLA, walls: ['#e4e5e1'], blind: 1, gable: '#e4e5e1', felt: '#8b979d', cap: '#e4e5e1', noPlant: 1, fresh: 1, skirt: [3, 2.8, '#71818b'], art: [{ kind: 'kortStar', min: 0, wall: '#eeefeb', rail, hall: [0.83, -0.55] }] });
 const ACROSS = [0.98, -0.2], DOWN = [-0.2, -0.98], back = (to) => to.map((c) => -c); // [east, north]: over the street for walking, and along it
 
 export const LOOKS = {
@@ -28,10 +31,11 @@ export const LOOKS = {
   kortWhite: slab(undefined, { walls: ['#e2e0d8'], brick: undefined, tiles: undefined, sheet: '#c2cccb', pitch: 0.12, balcony: { cols: ['#e6e8e5'], every: 3, from: 0, min: 14, to: [-1, 0] } }),
   kortBlack: slab(undefined, { sheet: '#454c51', walls: ['#dcd9d0'], brick: undefined, balcony: { cols: ['#d5d8d6'], every: 3, from: 1, min: 14, to: [1, 0] } }),
   kortBlue: slab(undefined, { sheet: '#8397a1', walls: ['#dcd9d0'], brick: undefined, pitch: 0.12 }),
-  kortStar: tower('#e4e5e1', '#6b7d8b'), kortCopper: { ...tower('#e6e6e1', '#b4d0c0'), roof: 'hipped', sheet: '#93c8ae', pitch: 0.13, wings: 1 }, kortTriangle: tower('#dedccb', SHEET), 
+  kortStarRed: star('#a8705f'), kortStarYellow: star('#cbb184'), kortCopper: { ...tower('#e6e6e1', '#b4d0c0'), roof: 'hipped', sheet: '#93c8ae', pitch: 0.13, wings: 1 }, kortTriangle: tower('#dedccb', SHEET), 
   kortHigh: tower('#dfe1dd', '#7d878c', { balcony: { cols: ['#e6e8e5'], every: 2, from: 2, min: 7, to: SUN } }),
   // The square: two storeys round a paved street for walking, the Forum house under copper at its head
-  kortWhiteOffice: shop(WHITE, '#dfe6e2'), kortShopWhite: shop(WHITE, '#dfe6e2', fronts([ACROSS, DOWN], '#e6e8e5')), kortShopGrey: shop('#cfd3d1', '#a3b2b8', fronts([ACROSS, back(DOWN)], '#e6e8e5')), kortShopGreen: shop('#d8d6cb', '#c3cbbf', fronts([back(ACROSS), back(DOWN)], '#5f8fb0')), kortForum: shop('#c9b48c', '#a9cbb8', fronts([[-0.43, -0.9]], '#d9dcd6', 6)), kortShopPale: shop('#a8584a', '#b3c4ba', fronts([back(ACROSS)], '#a8584a')), kortShopDark: shop('#a9785c', '#64727b', { brick: 1 }),
+  kortWhiteOffice: shop(WHITE, '#dfe6e2'), kortShopWhite: shop(WHITE, '#dfe6e2', { ...fronts([ACROSS, DOWN], '#e6e8e5'), art: [ACROSS, DOWN].map((to) => ({ kind: 'kortShop', to, min: 9, wall: '#d6d4cc', set: 2, every: 2.6 })) }), kortShopGrey: shop('#cfd3d1', '#a3b2b8', { ...fronts([ACROSS, back(DOWN)], '#5f877b'), art: [ACROSS, back(DOWN)].map((to) => ({ kind: 'kortShop', to, min: 9, wall: '#e2e4e1', set: 3, every: 5.2, fascia: '#5f877b', pipe: 1 })) }), kortShopGreen: shop('#d8d6cb', '#c3cbbf', fronts([back(ACROSS), back(DOWN)], '#5f8fb0')), kortForum: shop('#d9dcd6', '#a9cbb8', { noPlant: 1, art: [{ kind: 'kortForum', to: FORUM, copper: COPPER, clock: 0.78, awning: [2.2, 9, '#5a9079'], doors: 3 }, { kind: 'kortCopper', skip: FORUM, min: 0, copper: COPPER }] }),
+  kortForumWing: shop('#d9dcd6', '#e2e6e4', { noPlant: 1, art: [{ kind: 'kortForum', to: FORUM, awning: [4.5, 26, '#d9dcd6'], doors: 4 }] }), kortShopPale: shop('#a8584a', '#b3c4ba', fronts([back(ACROSS)], '#a8584a')), kortShopDark: shop('#a9785c', '#64727b', { brick: 1 }),
   kortDeck: { style: MODERN, walls: ['#b1b2ad'], blind: 1, gable: '#b1b2ad', roof: 'flat', felt: '#9a9a98', cap: '#b1b2ad', noPlant: 1, shut: 1 }, kortWorks: works('#a9785c', '#66757e', { brick: 1 }),
   kortChurch: shop('#8f5a48', '#8fae9f', { brick: 1, noPlant: 1 }), kortParish: { ...tower('#a5694f', '#66788a'), brick: 1, balcony: undefined }, kortClinic: { style: MODERN, walls: ['#d9d4c4'], roof: 'gabled', sheet: '#4f9fc4', pitch: 0.12 },
   kortSchool: slab('#c98458', { balcony: undefined, pitch: 0.4 }), kortCorner: slab(CLAY, { balcony: undefined }),
@@ -57,7 +61,8 @@ const SPOTS = {
   kortWhite: [[3757.1, -4838.0], [3775.6, -4777.1]],
   kortBlack: [[3817.0, -4869.7]],
   kortBlue: [[3798.7, -5044.2]],
-  kortStar: [[3834.8, -4530.4], [3882.3, -4547.8], [3925.9, -4579.3], [3961.8, -4616.4], [3992.4, -4652.9], [4021.3, -4692.9], [4044.3, -4742.2]],
+  kortStarRed: [[3834.8, -4530.4], [3925.9, -4579.3], [3992.4, -4652.9], [4044.3, -4742.2]],
+  kortStarYellow: [[3882.3, -4547.8], [3961.8, -4616.4], [4021.3, -4692.9]],
   kortCopper: [[4097.4, -4944.2], [4110.4, -4993.2], [4130.9, -5042.9]],
   kortTriangle: [[3835.6, -4244.2], [3846.2, -4291.2], [3842.3, -4335.5], [3808.4, -4381.6], [3771.3, -4415.8]],
   kortHigh: [[3755.0, -5065.1], [3931.9, -4992.2]],
@@ -65,7 +70,8 @@ const SPOTS = {
   kortWhiteOffice: [[3782.6, -5059.9], [3770.7, -5068.1]],
   kortShopGrey: [[3841.2, -4944.1]],
   kortShopGreen: [[3887.3, -4933.6], [3892.6, -4965.8]],
-  kortForum: [[3899.4, -5032.0]],
+  kortForum: [[3888, -5038.8]],
+  kortForumWing: [[3909.8, -5021]],
   kortShopPale: [[3875.6, -4888.1]],
   kortShopDark: [[3868.9, -4849.0], [3850.7, -5043.4], [3833.1, -5055.4]],
   kortDeck: [[3778.7, -4956.8]],
