@@ -24,7 +24,7 @@ for (const [name, x, z] of [['E6 at Gårda', 1692, 930], ['Oscarsleden at Jaeger
   for (let dx = -12; dx <= 12; dx++) for (let dz = -12; dz <= 12; dz++) most += field(x + dx, z + dz) ? 1 : 0;
   check(`Asphalt, not lawn, between the lanes: ${name}`, most > 40, `${most} m2 within 12 m`);
 }
-check('Slottsskogsvallen\'s lawn beside the road stays', !field(-1330, 2560), 'road-asphalt.json');
+for (const [x, z] of [[-3692, 2330], [-1736, 4040]]) check(`The grass between the slip roads at ${x}, ${z} stays, as on the photo`, !field(x, z), 'road-asphalt.json');
 for (const [x, z] of [[762.5, 830], [766.5, 826], [750, 829], [758.5, 837]]) check(`No hole in the junction of Engelbrektsgatan and Södra Vägen at ${x}, ${z}`, chink(x, z), 'chinks');
 
 const { segments } = readLayer('roads');
