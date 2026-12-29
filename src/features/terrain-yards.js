@@ -170,6 +170,7 @@ const EMPTY = [
   [838, -1222, 905, -1262, 937, -1270, 1008, -1152, 1008, -1140, 884, -1069, 838, -1150], // Gullbergsvass: a car park, a knoll and bare gravel
   [1040, -1035, 1180, -1082, 1325, -1112, 1304, -1045, 1100, -865, 1040, -950], // the old goods yard
   [120, -665, 170, -665, 200, -600, 186, -575, 148, -548, 125, -630], // the car park east of Lilla Bommen
+  [-3025, 142, -2932, 69, -2910, 84, -2910, 140, -2954, 180, -3025, 180], // the rough ground at the end of Säterigatan, far/sannegarden-courts.js
 ];
 
 const APART = 2.5; // m between the points that must be free: no car fits between two of them

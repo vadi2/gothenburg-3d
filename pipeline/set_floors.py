@@ -29,7 +29,10 @@ BY_HAND = [[-35075, 2929, None], [-35002, 3499, None], [-34933, 4046, None], [-3
            [-25832, 310, None], [-4197, -14541, None], [-4057, -16061, None],  # counted without the floor that stands set back
            [-23713, 2097, 12],  # the slab at the head of Sannegårdshamnen, docs/reference/sannegardshamnen.md
            [17941, -11552, 5], [17944, -11779, 5], [18031, -11991, 5],  # Jakobsdalsgatan has five to six, docs/reference/skar.md: 14 m is five
-           [16490, -33278, 3], [16985, -16755, 4], [17039, -17035, 4]]  # the school's corner block on Häradsgatan (toltorp.md), the gearbox factory on Nellickevägen (molndalsvagen.md)
+           [16490, -33278, 3], [16985, -16755, 4], [17039, -17035, 4],  # the school's corner block on Häradsgatan (toltorp.md), the gearbox factory on Nellickevägen (molndalsvagen.md)
+           # the pieces of two blocks in Stampen (blocks/stampen_west.py): the map counts six floors for each block as a whole
+           [12907, 4486, 6], [13171, 4771, 6], [13395, 4968, 6], [13549, 5105, 6], [13727, 5260, 6], [13170, 4274, 6], [11652, 1655, 6], [11454, 1160, 6],
+           [11108, 1004, 6], [10958, 1517, 6], [10957, 1675, 6], [10954, 1840, 6], [11035, 2093, 6], [11234, 1967, 6], [11399, 1864, 6]]
 LIKE, SOFT = 4, 30  # houses asked; metres, so that one next door does not decide alone
 
 
