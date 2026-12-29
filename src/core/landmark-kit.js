@@ -525,7 +525,7 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
     float d = length(q), t = uClock, turn = atan(q.y, q.x) * 0.95493, calm = 1.0 / (1.0 + 30.0 * length(fwidth(q)));
     vec2 out1 = vec2((fract(turn + 0.5) - 0.5) * 1.0472 * d, d - 4.9), out2 = vec2((fract(turn) - 0.5) * 1.0472 * d, d - 2.3);
     vec2 from = dot(out1, out1) < dot(out2, out2) ? out1 : out2;
-    float r = vPane > 0.5 ? length(from) : 9.0;
+    float r = vPane > 0.5 && vPane < 1.5 ? length(from) : 9.0; // kind 75: a pool without lamps, and without the foam of Poseidon's
     // The slope of the surface: rings running outwards, and the chop they leave behind.
     vec2 radial = q / max(d, 0.01), away = (from.x * vec2(-radial.y, radial.x) + from.y * radial) / max(r, 0.01);
     vec2 slope = away * cos(r * 26.0 - t * 9.0) * exp(-r * 1.9) * 0.5

@@ -5,7 +5,7 @@
 // name. The figure is our own, in the same pose: pipeline/statues/polhem.mjs. The paving and the beds are in the map: pipeline/polhem.py.
 import { KIND, paint } from '../../core/landmark-kit.js';
 import { Drops, around, hash, waterMesh } from '../../landmarks/falling-water.js';
-import { facade } from '../landmarks/facade.js';
+import { facade, rect } from '../landmarks/facade.js';
 import { capitals } from '../landmarks/stroke-letters.js';
 
 const TAU = Math.PI * 2;
@@ -21,11 +21,14 @@ const POOL = paint('#4b4a35', KIND.water + 64); // no lamp shines into it at nig
 export const POLHEM_FIGURE = ['inventor', [{ k: 1, y: SEAT, z: 0.02 }]];
 
 /** The wheels from the hand down: x, y of the middle, radius, z of the face, how thick, teeth, spokes. */
-export const WHEELS = [
+const WHEELS = [
   { x: 0.33, y: 4.27, r: 0.29, z: 0.52, deep: 0.16, teeth: 30, spokes: 4 },
   { x: 0.4, y: 3.63, r: 0.38, z: 0.44, deep: 0.16, teeth: 40, spokes: 5 },
   { x: 0.5, y: 2.93, r: 0.4, z: 0.36, deep: 0.16, teeth: 42, spokes: 5 },
 ];
+
+/** The round of radius `r` in strips of four corners, local. */
+const strips = (r) => Array.from({ length: 12 }, (_, i) => [[i, 1], [i + 1, 1], [i + 1, -1], [i, -1]].map(([k, side]) => { const a = (k / 24) * TAU; return [Math.cos(a) * r, side * Math.sin(a) * r]; }));
 
 export function buildPolhemBasin(p) {
   p.lathe([[R, -0.4], [R, RIM - 0.02], [R - 0.02, RIM], [R - WIDE + 0.03, RIM], [R - WIDE, RIM - 0.03], [R - WIDE, -0.16]], SIDES, STONE, 0, 0, 0);
@@ -34,26 +37,20 @@ export function buildPolhemBasin(p) {
     const a = ((i + 0.5) / 16) * TAU, c = Math.cos(a), s = Math.sin(a), at = (d, o) => [s * d + c * o, RIM + 0.002, c * d - s * o];
     p.tris([...at(R - WIDE, -0.005), ...at(R, -0.005), ...at(R, 0.005), ...at(R - WIDE, -0.005), ...at(R, 0.005), ...at(R - WIDE, 0.005)], JOINT);
   }
-  for (let i = 0; i < 12; i++) p.bare(...[[i, 1], [i + 1, 1], [i + 1, -1], [i, -1]].map(([k, side]) => { const a = (k / 24) * TAU; return [Math.cos(a) * R, side * Math.sin(a) * R]; }));
+  for (const q of strips(R)) p.bare(...q);
 }
 
 export const buildPolhemPool = (p) => p.cyl(R - WIDE + 0.02, R - WIDE + 0.02, 0.04, SIDES, POOL, 0, WATER - 0.02, 0);
 
-/** Tapered block with a square foot: half widths and half depths at both ends. */
-const frustum = (f, hex, y0, [w0, d0], y1, [w1, d1], z = 0) => {
-  const ring = (w, d) => [[-w, z - d], [w, z - d], [w, z + d], [-w, z + d]];
-  f.slope(ring(w0, d0), ring(w1, d1), y0, y1, hex);
-};
-
 export function buildPolhem(THREE, p) {
-  const f = facade(p), box = (x0, x1, y0, y1, z0, z1, hex) => p.block(x0, x1, y0, y1, z0, z1, hex);
+  const f = facade(p), box = p.block, span = (a, b) => [Math.min(a, b), Math.max(a, b)];
   // The pillar in courses, a hair's breadth apart: broad stones at the corners, and between them on every side a panel that lies a little deeper
   const W = 0.62, D = 0.66, END = 0.21, IN = 0.035;
   const courses = [-0.6, 0.08, 0.74, 1.4, 2.03];
   box(-W + IN + 0.02, W - IN - 0.02, -0.6, 2.03, -D + IN + 0.02, D - IN - 0.02, JOINT);
   courses.slice(1).forEach((top, i) => {
     const y0 = courses[i], y1 = top - 0.008, tone = (k) => (i ? TONES[Math.floor(hash(i, k) * TONES.length)] : WET);
-    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], k) => box(Math.min(a * W, a * (W - END)), Math.max(a * W, a * (W - END)), y0, y1, Math.min(b * D, b * (D - END)), Math.max(b * D, b * (D - END)), tone(k)));
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], k) => box(...span(a * W, a * (W - END)), y0, y1, ...span(b * D, b * (D - END)), tone(k)));
     const x = W - END - 0.006, z = D - END - 0.006;
     box(-x, x, y0, y1, -D + IN, D - IN, i ? tone(5) : WET); box(-W + IN, W - IN, y0, y1, -z, z, i ? tone(6) : WET);
   });
@@ -64,7 +61,7 @@ export function buildPolhem(THREE, p) {
   }
   // The block with the name, a moulding, the slab the machine stands on
   box(-0.585, 0.585, 2.03, 2.44, -0.625, 0.625, TONES[2]); box(-0.575, 0.575, 2.448, 2.6, -0.615, 0.615, STONE); box(-0.57, 0.57, 2.43, 2.45, -0.61, 0.61, JOINT);
-  frustum(f, PALE, 2.6, [0.575, 0.615], 2.65, [0.635, 0.68]); box(-0.635, 0.635, 2.65, 2.79, -0.68, 0.68, PALE);
+  f.slope(rect(-0.575, 0.575, -0.615, 0.615), rect(-0.635, 0.635, -0.68, 0.68), 2.6, 2.65, PALE); box(-0.635, 0.635, 2.65, 2.79, -0.68, 0.68, PALE);
   // The machine: the block he sits on, and in front of it the open frame that carries the wheels
   box(-0.6, 0.55, 2.79, SEAT, -0.6, 0.18, STONE); box(-0.6, -0.12, 2.79, SEAT, 0.18, 0.66, TONES[1]); box(-0.12, 0.55, 2.79, 2.86, 0.18, 0.6, STONE);
   box(-0.42, 0.42, SEAT, 4.06, -0.42, 0.1, TONES[2]);
@@ -79,8 +76,8 @@ export function buildPolhem(THREE, p) {
   for (const w of WHEELS) wheel(THREE, p, w);
   // The mouths: in front a broad stone lip lined with copper, on both sides a tapering spout
   box(-0.34, 0.34, 1.8, 1.92, D - IN, D + 0.17, PALE);
-  for (const e of [-1, 1]) box(Math.min(e * 0.25, e * 0.34), Math.max(e * 0.25, e * 0.34), 1.6, 1.8, D - IN, D + 0.24, PALE);
-  const lip = (y0, y1, x0, x1, z, hex) => f.slope([[-x0, D - IN], [x0, D - IN], [x0, z - 0.13], [-x0, z - 0.13]], [[-x1, D - IN], [x1, D - IN], [x1, z], [-x1, z]], y0, y1, hex);
+  for (const e of [-1, 1]) box(...span(e * 0.25, e * 0.34), 1.6, 1.8, D - IN, D + 0.24, PALE);
+  const lip = (y0, y1, x0, x1, z, hex) => f.slope(rect(-x0, x0, D - IN, z - 0.13), rect(-x1, x1, D - IN, z), y0, y1, hex);
   lip(1.42, 1.6, 0.2, 0.34, D + 0.3, PALE);
   box(-0.34, 0.34, 1.598, 1.604, D - IN, D + 0.295, PALE); box(-0.25, 0.25, 1.604, 1.8, D - IN, D - IN + 0.006, HOLE);
   box(-0.25, 0.25, 1.604, 1.612, D - IN, D + 0.31, COPPER); for (const e of [-1, 1]) box(e * 0.244 - 0.006, e * 0.244 + 0.006, 1.604, 1.79, D - IN, D + 0.245, COPPER);
@@ -121,8 +118,8 @@ export function polhemWater() {
   return drops;
 }
 
-/** The clipped hedge round the garden, open where the paths come in: degrees clockwise from north. For yards.js, which owns the plants. */
-const HEDGE = { x: 664.7, z: 233.35, r: 12.42, wide: 0.7, h: 1.15, arcs: [[4, 46], [58, 108], [121, 221], [240, 356]] }; // surveyed from 233 on, but there runs the path of the map
+/** The clipped hedge round the garden, open where the four paths come in: degrees clockwise from north. Along the city's survey, in place of the plainer rows of park-hedges.json there. For yards.js, which owns the plants. */
+const HEDGE = { x: 664.7, z: 233.35, r: 12.42, wide: 0.7, h: 1.15, arcs: [[4, 46], [58, 108], [121, 221], [238, 355]] };
 export const polhemHedges = () => HEDGE.arcs.flatMap(([from, to]) => {
   const n = Math.round(((to - from) / 360) * TAU * HEDGE.r / 1.7), step = (to - from) / n;
   return Array.from({ length: n }, (_, i) => {
@@ -137,10 +134,7 @@ export const hedgeRing = ({ x, z, rot, len, wide }) => Float64Array.from([[-1, -
 }));
 
 /** The ground under the water, in strips of four corners: terrain-trenches.js opens it. */
-export const polhemHoles = () => Array.from({ length: 12 }, (_, i) => [[i, 1], [i + 1, 1], [i + 1, -1], [i, -1]].flatMap(([k, side]) => {
-  const a = (k / 24) * TAU, q = R - WIDE + 0.15;
-  return [POLHEM.x + Math.cos(a) * q, POLHEM.z + side * Math.sin(a) * q];
-}));
+export const polhemHoles = () => strips(R - WIDE + 0.15).map((q) => q.flatMap(([x, z]) => [POLHEM.x + x, POLHEM.z + z]));
 
 /** `sites`: what createSites() returned, without floodlights. */
 export function addPolhem(ctx, { group, site, solid }) {

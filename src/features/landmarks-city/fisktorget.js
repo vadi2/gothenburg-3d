@@ -3,6 +3,7 @@
 // Lundquist's of 2003: pipeline/statues/fisherfolk.mjs. The setts of the quay round them are in the map: pipeline/fisktorget.py.
 import { KIND, paint } from '../../core/landmark-kit.js';
 import { hash } from '../../landmarks/falling-water.js';
+import { rect } from '../landmarks/facade.js';
 
 /** The middle of the frame; +z looks at the water. `half`: of its outer edge; `top`: of the slabs above the setts of the square. */
 export const FISHERS = { x: -505.6, z: 703.4, rot: -0.229, half: [2.1, 1.8], wide: 0.72, top: 0.1 };
@@ -20,7 +21,10 @@ export const FISHER_BRONZES = [
   ['harbourCat', [{ x: 1.05, z: 0.75, yaw: -1.9, k: 1, y: BED }]],
 ];
 /** The oar the third of them holds: from its foot to the end of the handle, in his own metres. */
-export const OAR = [[-0.37, 0, 0.2], [-0.27, 2.62, 0.09]];
+const OAR = [[-0.37, 0, 0.2], [-0.27, 2.62, 0.09]];
+
+/** A point of something that stands at x, z and is turned by `rot`, in the metres of what it stands in. */
+const placed = ({ x, z }, rot, [px, pz]) => { const c = Math.cos(rot), s = Math.sin(rot); return [x + px * c + pz * s, z - px * s + pz * c]; };
 
 export function buildFishers(THREE, p) {
   // Slabs in a ring, each a little different, and the bed of setts inside
@@ -59,10 +63,10 @@ export function buildFishers(THREE, p) {
       p.limb(P(0.93), P(1.18), 0.005, 0.016, hex, 5);
     }
   });
-  const [, [man]] = FISHER_BRONZES[2], c = Math.cos(man.yaw), s = Math.sin(man.yaw), world = ([x, y, z]) => [man.x + x * c + z * s, man.y + y, man.z - x * s + z * c];
+  const [, [man]] = FISHER_BRONZES[2], world = ([x, y, z]) => { const [wx, wz] = placed(man, man.yaw, [x, z]); return [wx, man.y + y, wz]; };
   const [foot, end] = OAR.map(world), on = (t) => foot.map((q, i) => q + (end[i] - q) * t);
   p.limb(foot, on(0.03), 0.02, 0.022, BRONZE, 12); p.limb(on(0.03), on(0.6), 0.022, 0.024, BRONZE, 12); // the handle down, the blade up
-  const lean = new THREE.Matrix4().lookAt(new THREE.Vector3(...foot), new THREE.Vector3(...end), new THREE.Vector3(c, 0, -s)), blade = new THREE.CylinderGeometry(1, 1, 1, 14, 1).rotateX(Math.PI / 2);
+  const lean = new THREE.Matrix4().lookAt(new THREE.Vector3(...foot), new THREE.Vector3(...end), new THREE.Vector3(Math.cos(man.yaw), 0, -Math.sin(man.yaw))), blade = new THREE.CylinderGeometry(1, 1, 1, 14, 1).rotateX(Math.PI / 2);
   for (const [t0, t1, w] of [[0.6, 0.68, 0.036], [0.68, 0.76, 0.055], [0.76, 1, 0.066]]) {
     const l = (t1 - t0) * Math.hypot(...end.map((q, i) => q - foot[i]));
     p.add(blade.clone().scale(0.014, w, l), w > 0.06 ? WORN : BRONZE, lean.clone().setPosition(...on((t0 + t1) / 2)));
@@ -70,7 +74,7 @@ export function buildFishers(THREE, p) {
 }
 
 /** The outline that stops a bike, [x, z, …] in the world. */
-export const fishersRing = () => Float64Array.from([[-W, -D], [W, -D], [W, D], [-W, D]].flatMap(([x, z]) => { const c = Math.cos(FISHERS.rot), s = Math.sin(FISHERS.rot); return [FISHERS.x + x * c + z * s, FISHERS.z - x * s + z * c]; }));
+export const fishersRing = () => Float64Array.from(rect(-W, W, -D, D).flatMap((q) => placed(FISHERS, FISHERS.rot, q)));
 
 /** Where the ground is darker under them (sky-contact.js): x, z in the frame, half width, half length, turn, how dark. */
 const SHADE = [[SEAT, 0.24, 0.17, 0.85], [{ x: SEAT.x + 0.38, z: SEAT.z + 0.36, yaw: SEAT.yaw }, 0.24, 0.16, 0.7], ...FISHER_BRONZES.slice(1).map(([name, [at]]) => (name === 'harbourCat' ? [at, 0.02, 0.05, 0.5] : [at, 0.14, 0.12, 0.8])), [CATCH, 0.3, 0.17, 0.85]];
@@ -79,8 +83,8 @@ const SHADE = [[SEAT, 0.24, 0.17, 0.85], [{ x: SEAT.x + 0.38, z: SEAT.z + 0.36, 
 export function addFishers(ctx, { site }) {
   const ring = fishersRing();
   ctx.addCollider(ring, 'landmark');
-  const group = site('Fisktorget, fisherfolk', FISHERS.x, FISHERS.z, FISHERS.rot, ring, (p) => { p.bare([-W, -D], [W, -D], [W, D], [-W, D]); buildFishers(ctx.THREE, p); }, (mean, max) => max);
-  const c = Math.cos(FISHERS.rot), n = Math.sin(FISHERS.rot), top = group.position.y + TOP - 0.03;
-  ctx.posts.push({ kind: 'statue', items: [], parts: [], shade: SHADE.map(([{ x, z, yaw }, w, l, dark]) => ({ x: FISHERS.x + x * c + z * n, z: FISHERS.z - x * n + z * c, top, w, l, turn: yaw + FISHERS.rot, dark })) }); // what stops a bike is the frame
+  const group = site('Fisktorget, fisherfolk', FISHERS.x, FISHERS.z, FISHERS.rot, ring, (p) => { p.bare(...rect(-W, W, -D, D)); buildFishers(ctx.THREE, p); }, (mean, max) => max);
+  const top = group.position.y + TOP - 0.03;
+  ctx.posts.push({ kind: 'statue', items: [], parts: [], shade: SHADE.map(([at, w, l, dark]) => { const [x, z] = placed(FISHERS, FISHERS.rot, [at.x, at.z]); return { x, z, top, w, l, turn: at.yaw + FISHERS.rot, dark }; }) }); // what stops a bike is the frame
   return group;
 }

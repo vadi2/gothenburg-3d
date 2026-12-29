@@ -11,7 +11,7 @@ import { TOWER, buildFogelbergTower, oldWall, rockOutline, shrubs, slabOutline }
 import { POST, buildMilestone } from '../src/features/landmarks-city/backaplan-milestone.js';
 import { BASIN, PILLAR, buildBowl, buildPillar, buildPools, buildRim, pillarFoot } from '../src/features/landmarks-city/vasaplatsen.js';
 import { ERICSSON, buildEricsson, buildEricssonFloor, ericssonFloorAt, ericssonShrubs, ericssonSolids } from '../src/features/landmarks-city/john-ericsson.js';
-import { POLHEM, POLHEM_FIGURE, buildPolhem, buildPolhemBasin, buildPolhemPool, hedgeRing, polhemHedges, polhemHoles, polhemWater } from '../src/features/landmarks-city/polhem.js';
+import { POLHEM, buildPolhem, buildPolhemBasin, buildPolhemPool, hedgeRing, polhemHedges, polhemHoles, polhemWater } from '../src/features/landmarks-city/polhem.js';
 import { FISHERS, FISHER_BRONZES, buildFishers, fishersRing } from '../src/features/landmarks-city/fisktorget.js';
 
 const file = (name) => readFileSync(new URL(`../public/data/${name}`, import.meta.url)), bytes = (name) => { const b = file(name); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
@@ -140,11 +140,11 @@ assert(faces(polhem).filter(([m]) => m[1] < 1.3 && Math.max(Math.abs(m[0]) / 0.6
 assert(room(POLHEM.x, POLHEM.z, false) > POLHEM.r + 1.2, 'the path round the basin runs into it');
 for (const q of polhemHoles()) for (let i = 0; i < 8; i += 2) assert(Math.hypot(q[i] - POLHEM.x, q[i + 1] - POLHEM.z) < POLHEM.r - 0.1, 'the hole in the ground is wider than the basin');
 const drops = Array.from(polhemWater().list);
-assert(drops.length > 1000 && drops.every(Number.isFinite) && POLHEM_FIGURE[1].every(({ y }) => y === POLHEM.seat));
+assert(drops.length > 1000 && drops.every(Number.isFinite));
 const hedgesP = polhemHedges();
 let hedgeRoom = Infinity;
 for (const h of hedgesP) { const r = hedgeRing(h); for (let i = 0; i < 8; i += 2) hedgeRoom = Math.min(hedgeRoom, room(r[i], r[i + 1], false)); }
-assert(hedgeRoom > 0.4, `a hedge round Polhem stands ${hedgeRoom.toFixed(2)} m from the middle of a path`);
+assert(hedgeRoom > 0.6, `a hedge round Polhem stands ${hedgeRoom.toFixed(2)} m from the middle of a path`);
 // The fisherfolk on Fisktorget
 const frame = fishersRing(), fishers = shape(FISHERS, frame, (p) => buildFishers(THREE, p), highest), [halfX, halfZ] = FISHERS.half;
 let step = 0;

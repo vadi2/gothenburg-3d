@@ -16,8 +16,7 @@ from build_city import dm
 MIDDLE = Point(664.8, -233.23)  # m, y north
 WATER, PAVED, BEDS, WALK = 2.1, 5.3, 5.45, 9.35  # m from the middle: the paving from and to, the beds from and to
 KERB = 0.15  # m between a path and a bed
-WIDE = {"NE": 1.7, "SW": 1.7}  # m, the paths outwards; the others:
-NARROW = 1.5
+WIDE, NARROW = 1.7, 1.5  # m, the paths to the north-east and south-west; the others
 
 
 def main(data):
@@ -26,8 +25,12 @@ def main(data):
     lines = [LineString([(p[i] / 10, p[i + 1] / 10) for i in range(0, len(p), 2)]) for s in segments if s["t"] == "road" and len(p := s["p"]) > 3]
     spokes = [l for l in lines if l.distance(MIDDLE) < BEDS and l.intersects(disc(WALK + 0.5).boundary)]
     assert len(spokes) == 5, f"{len(spokes)} paths lead to the monument, not five"
-    way = lambda l: ("S" if l.interpolate(0.5, normalized=True).y < MIDDLE.y else "N") + ("W" if l.interpolate(0.5, normalized=True).x < MIDDLE.x else "E")
-    beds = disc(WALK).difference(unary_union([disc(BEDS)] + [l.buffer(WIDE.get(way(l), NARROW) / 2 + KERB) for l in spokes]))
+
+    def width(l):
+        mid = l.interpolate(0.5, normalized=True)
+        return WIDE if (mid.y < MIDDLE.y) == (mid.x < MIDDLE.x) else NARROW
+
+    beds = disc(WALK).difference(unary_union([disc(BEDS)] + [l.buffer(width(l) / 2 + KERB) for l in spokes]))
     beds = [b for b in beds.geoms if b.area > 1]
     assert len(beds) == 5
 
