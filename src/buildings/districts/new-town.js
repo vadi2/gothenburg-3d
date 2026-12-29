@@ -1,6 +1,6 @@
 // Houses of 1980 to 2020: by the river and in Kvillebäcken, one by one or by the block, in the way of ../postwar.js. The ones with a shape of their own are models
 // in src/features/landmarks/: hisingsbron.js, tradriket.js, cyklisten.js. Read off a photo of July 2026 from the quay east of Kaj 16.
-import { LAMELLA, MODERN } from '../styles.js';
+import { INDUSTRY, LAMELLA, MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 
 const GREY = ['#565d62', '#5f6465', '#6a6c6b'], SEDUM = ['#5f5a48', '#5c6045', '#66614c'];
@@ -43,6 +43,9 @@ export const LOOKS = {
   kvilleSolar: { ...kville, walls: ['#d6d8d6'], deck: ['#2f4c66'] },                                                // a roof full of solar cells
   kvilleOld: { style: LAMELLA, walls: ['#d3bf92'], roof: 'hipped', pitch: 0.6, tiles: 1, plain: 1 },                 // the one that was there before
   kvilleTower: { ...kville, walls: ['#dadbd7', '#c9cdce'], cap: '#7a8286' },
+  // The boat yard beside Hisingsbron, from the aerial photo of 2025: a hall under blue tarpaulin and the long shed beside it, grey sheet.
+  tarpaulinHall: { style: INDUSTRY, hall: 1, walls: ['#2467a6'], roof: 'gabled', sheet: '#1f72b8' },
+  boatShed: { style: INDUSTRY, hall: 1, walls: ['#8d9698'], roof: 'gabled', pitch: 0.2, sheet: '#828e94' },
   glasshouse: { style: MODERN, walls: ['#9aa5a8'], seed: 225, roof: 'flat', cap: '#b9bfc0', deck: SEDUM, planted: 1 }, // a long glass office along the railway, in an air photo of 2015
 };
 
@@ -60,6 +63,8 @@ const HOUSES = [
   [20, 512, 'quayOffice'],
   [3, 587, 'quayOffice'],
   [-8, 544, 'quayOffice'],
+  [62, 1033, 'tarpaulinHall', 6.5],
+  [28, 1037, 'boatShed', 5],
   [-1186, 1533, 'glasshouse'],
   [-1085, 1532, 'kvilleGrey'],
   // Between Borstbindaregatan and Långängen, from the west: brick with orange balconies, long grey roofs, Grangläntan, HSB's. South of them stands Klätterträdet, a model (cyklisten.js).
