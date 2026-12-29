@@ -5,7 +5,7 @@ import { onGrid } from '../core/height-field.js';
 import { split } from '../core/trenches.js';
 import { area, unpackTrees } from './far-cemeteries.js';
 
-const LIFT = 0.12;               // m above the ground as it is drawn
+const LIFT = 0.12, INSIDE = 0.05; // m above the ground as it is drawn; and on the city's height grid, as the water of the city: Axlemossen goes on there
 const LAKE = [1, 0.2, 0], BROOK = [0.6, 0, 0]; // kinds of water, as features/water.js has them in the colour: still and dark, and narrow, half sheltered
 const TWIST = 0.4;               // m that a corner of a square of the ground lies off the plane of the other three
 const NOTHING = { waters: [], land: [], ground: [], paths: [], trees: [] };
@@ -23,6 +23,9 @@ function unpack({ water, land, ground, paths, trees }) {
     land: land.map((flats) => area(flats.map(flatToXZArray))), ground, paths, trees: unpackTrees(trees),
   };
 }
+
+/** m that water at x, z lies above the ground as it is drawn. inner: the city's grid. */
+export const lift = (inner, x, z) => (onGrid(inner, x, z) ? INSIDE : LIFT);
 
 /**
  * The waters as a geometry for the material of water.js, laid on the ground: cut along the lines of the height grids, where the ground bends.
@@ -43,7 +46,7 @@ export async function waterGeometry(THREE, waters, ring, inner, surfaceAt, pause
           for (const [bit, bx, bz] of fine ? squares(part, fine) : [[part, px, pz]]) for (const half of split(bit, bx + cell, bz, bx, bz + cell)) if (half.length > 2) {
             // On the line between the two grids the ground is drawn at two heights, some centimetres apart: ask a hair inside this piece.
             const mx = half.reduce((sum, p) => sum + p[0], 0) / half.length, mz = half.reduce((sum, p) => sum + p[2], 0) / half.length;
-            const y = half.map(([a, , b]) => surfaceAt(a + (mx - a) * 1e-4, b + (mz - b) * 1e-4) + LIFT);
+            const y = half.map(([a, , b]) => surfaceAt(a + (mx - a) * 1e-4, b + (mz - b) * 1e-4) + (city ? INSIDE : LIFT));
             for (let k = 2; k < half.length; k++) for (const j of [0, k - 1, k]) pos.push(half[j][0], y[j], half[j][2]);
           }
         }
