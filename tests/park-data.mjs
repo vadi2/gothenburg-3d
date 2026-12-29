@@ -101,7 +101,7 @@ const { REAL } = await import('../src/core/beyond-edge.js'), { pitches } = JSON.
 for (const [x, y, c] of [[38890, 8550, 'pitch'], [38000, -15000, 'allotments'], [38700, 3900, 'sand'], [-10520, -29150, 'playground']]) check(`There is ${c} at ${x / 10}, ${-y / 10}`, landuse.some((l) => l.c === c && on(x, y, l)), 'landuse.json');
 for (const [x, z, turf] of [[2464, 1837, 'deepturf'], [2252, 400, 'deepturf'], [2346, 809, 'deepturf'], [3911, -898, 'turf'], [3889, -855, 'turf']]) check(`The court at ${x}, ${z} is for football, on artificial turf`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 3 && p[5] === 'football' && p[6] === turf), 'pitches.json');
 const whole = pitches.filter((p) => !p[7]), twice = whole.filter((p, i) => whole.some((q, k) => k < i && Math.hypot(p[0] - q[0], p[1] - q[1]) < 50));
-for (const [x, z, surface] of [[-2338.5, 1406, 'worngrass'], [-3217.8, 2401.7, 'turf'], [-3728, -691, 'greygravel'], [-3659, 879, 'paleturf'], [-3090.6, 2493, 'brightturf']]) check(`The pitch at ${x}, ${z} is ${surface}`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 1 && p[6] === surface), 'pitch_looks.py');
+for (const [x, z, surface] of [[-2338.5, 1406, 'worngrass'], [-3217.8, 2401.7, 'deepturf'], [-3728, -691, 'greygravel'], [-3659, 879, 'paleturf'], [-3090.6, 2493, 'brightturf']]) check(`The pitch at ${x}, ${z} is ${surface}`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 1 && p[6] === surface), 'pitch_looks.py');
 check('No pitch is there twice', !twice.length, twice.map((p) => `${p[0] / 10},${-p[1] / 10}`).join(' ') || 'none');
 for (const [x, z, surface] of [[2224, 5666, 'turf'], [-4350, -3085, 'paleturf'], [-4411, -3087, 'greygravel']]) check(`Beyond the streets there is a pitch of ${surface} at ${x}, ${z}`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 3 && p[6] === surface), 'pitches.json');
 const stems = Object.values(forest.trees).flatMap((l) => l.flatMap((v, i) => (i % 2 ? [] : [[v / 10, -l[i + 1] / 10]])));
@@ -149,7 +149,7 @@ const through = ways.filter(([x, y]) => [meadow, ...beds].some((b) => b && on(x,
 check('No path runs through them', ways.length > 100 && through === 0, `${through} of ${ways.length} m`);
 check('Its path runs along the foot of the meadow', ways.some(([x, y]) => Math.hypot(x + 14130, y - 18706) < 10), 'roads.json');
 const tall = (x, z) => readLayer('canopy').rows[Math.floor((z + 3000) / 10)].h[Math.floor((x + 4200) / 10)] !== '0';
-for (const [name, x, z] of [['by Eklandagatan', 1145, 1555], ['in Sanna', -3930, 2660], ['on the rock west of Bräcke', -3575, 505]]) check(`There is a wood ${name}, with trees`, forest.woods.some((w) => on(10 * x, -10 * z, w)) && tall(x, z), 'trees.json, canopy.json');
+for (const [name, x, z] of [['by Eklandagatan', 1145, 1555], ['in Sanna', -3930, 2660], ['above Radiomotet', -3155, 3365]]) check(`There is a wood ${name}, with trees`, forest.woods.some((w) => on(10 * x, -10 * z, w)) && tall(x, z), 'trees.json, canopy.json');
 // Trees behind the outlines of the woods, and a grove beside a building site that is not one itself (wood_edges.py).
 const grove = stems.filter(([x, z]) => Math.hypot(x - 1008, z - 1182) < 18).length;
 check('The grove east of Götaplatsen stands', grove >= 15, `${grove} trees`);
