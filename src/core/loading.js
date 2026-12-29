@@ -10,6 +10,7 @@
 // has moved for STILL the game starts with what there is and says in the console what it stopped waiting for.
 const SILENT = 30_000;   // ms without a byte: this download is given up
 const STILL = 60_000;    // ms in which nothing at all moved, though this page had its turns; a worker may be busy for long on a slow machine
+const NEXT = 10_000;     // ms of that for the next one, when another that was waited for since the same moment has just been given up: something moved in between, and what it waited for may be on its way
 const BUSY = 20_000;     // ms: the page was busy itself if its turn comes this late, not just slow. What the game waits for could not arrive meanwhile, so that is no stillness
 const EXCUSED = 120_000; // ms of that at most, until something moves: a hidden tab may get one timer a minute, and is not busy
 const MOST = 700_000;    // ms for one settling, however busy it is: only against something that never gets done. A slow machine with much else to do has taken 480 s, and lost its yards at 400
@@ -24,7 +25,7 @@ const STEP = 0.1;        // s of the game per round: what looks around "twice a 
 function createLoading() {
   const downloads = new Map(), pending = new Map(), watched = [], told = new Set();
   const state = { work: 0, doing: '', active: true, stopped: false }; // stopped: for good, whoever takes a breath never comes back
-  let moved = performance.now(), turn = moved, worked = 0, ids = 0, heard = 0, end = 0, excused = 0, lost = NaN;
+  let moved = performance.now(), turn = moved, worked = 0, ids = 0, heard = 0, end = 0, excused = 0, lost = NaN; // lost: since when the last one that was given up had been waited for
   const stir = () => { moved = performance.now(); excused = 0; };
   /** The time now. A long wait for this turn, which was due soon after `from`, is not counted as stillness. */
   const turned = (from) => {
@@ -84,14 +85,13 @@ function createLoading() {
   }
   const waiting = () => [...new Set([...downloads.values(), ...[...pending.values()].map((p) => p.name), ...watched.filter((w) => !w.lost && w.busy()).map((w) => w.name)])];
 
-  /** Resolves with the promise's value, or rejects when nothing at all has moved for STILL, neither this nor anything else, since `since` or later.
-   *  What is waited for one after the other since the same moment has been as still by then, so it is given up with the first, whatever moves in between. */
+  /** Resolves with the promise's value, or rejects when nothing at all has moved for STILL, neither this nor anything else, since `since` or later. */
   function limited(name, promise, since = performance.now()) {
     return new Promise((resolve, reject) => {
       let last = performance.now();
       const timer = setInterval(() => {
         last = turned(last + 1000); // when it was due
-        if (since !== lost && last - Math.max(moved, since) < STILL) return;
+        if (last - Math.max(moved, since) < (since === lost ? NEXT : STILL)) return;
         lost = since;
         clearInterval(timer);
         for (const [id, p] of pending) if (p.promise === promise) pending.delete(id); // settle() need not wait for it again

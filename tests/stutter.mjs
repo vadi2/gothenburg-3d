@@ -126,7 +126,7 @@ try {
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: `void main() { vec4 v = gl_FragCoord;\n${steps}\ngl_FragColor = v; }` }));
       mesh.frustumCulled = false; mesh.position.copy(camera.position); scene.add(mesh);
       const off = ctx.renderer.render;
-      ctx.renderer.render = function (...a) { this.render = off; window.__render.apply(this, a); }; // this one only
+      ctx.renderer.render = function (s, cam, ...a) { if (cam === camera) this.render = off; window.__render.call(this, s, cam, ...a); }; // this one only
     });
     return { feature, shader, all: window.__game.stutters() };
   });

@@ -201,8 +201,8 @@ if (part !== 1) {
     });
     await gameReady(page);
     const { errors, slow, told, background } = await page.evaluate(() => ({ errors: window.__game.errors, slow: window.__slow, told: window.__told, background: window.__game.ctx.timings.background }));
-    const apart = told[1] - told[0]; // the game looks once a second, so 10 s by this clock. One after the other it would be a minute of silence each
-    check('early work that never gets done is given up once, together, and nothing else with it', errors.length === 2 && slow && apart < 30_000 && background < 200_000 && !said.some((t) => t.includes('started without waiting')), JSON.stringify([errors, slow, Math.round(apart), background, said.filter((t) => t.startsWith('[loading]'))]));
+    const apart = told[1] - told[0]; // 10 s of silence, and the game looks once a second, 10 s by this clock: 20 as a rule. One after the other it would be a minute of silence each, so 60 at least
+    check('early work that never gets done is given up once, together, and nothing else with it', errors.length === 2 && slow && apart < 45_000 && background < 200_000 && !said.some((t) => t.includes('started without waiting')), JSON.stringify([errors, slow, Math.round(apart), background, said.filter((t) => t.startsWith('[loading]'))]));
     await page.context().close();
   }
   {
