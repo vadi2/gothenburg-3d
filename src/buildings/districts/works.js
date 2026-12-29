@@ -11,6 +11,12 @@ export const LOOKS = {
   brickHall: { style: INDUSTRY, hall: 1, walls: ['#7a4a3c', '#8a5a48', '#b09468', '#6f4438'], brick: 1, roof: 'gabled', sheet: SHEET, h: [52, 26] },
   yardOffice: { style: LAMELLA, plain: 1, walls: ['#b59c74', '#8c5b4b', '#a98f6c', '#7d5144'], brick: 1, roof: 'flat', cap: '#5c6064', h: [66, 34] },
 };
+// The same halls under the roof that the map and the photo from the air know, not one of sheet by lot.
+for (const name of ['sheetHall', 'brickHall']) {
+  const { sheet, ...hall } = LOOKS[name];
+  LOOKS[`${name}Seen`] = hall;
+  LOOKS[`${name}Flat`] = { ...hall, roof: 'flat', cap: '#6d7173' };
+}
 
 // Outlines of the industrial land in the map's own land use, corners within 10 m left out (metres east and north).
 const onLand = landIn([
@@ -59,6 +65,8 @@ export function settle(buildings, chance) {
     if (area < 60) continue; // huts and garages have a rule of their own
     b.look = OFFICE.has(b.c) ? 'yardOffice' : area > 1500 ? (k < 0.75 ? 'sheetHall' : 'brickHall') : k < 0.5 || b.c ? 'sheetHall' : k < 0.8 || area < 200 ? 'brickHall' : 'yardOffice';
     const { h } = LOOKS[b.look];
+    const [x, y] = r;
+    if (LOOKS[b.look].sheet && x > 14000 && y > -9000 && y < 25380 && b.rc) b.look += b.ro === 'flat' ? 'Flat' : 'Seen'; // T41's part of the city: only there it was compared with the photo
     if (!b.e) b.h = Math.round((h[0] + h[1] * ((j * 91) % 1)) * (area < 300 ? 0.72 : area > 3000 ? 1.25 : 1));
     found++;
   }
