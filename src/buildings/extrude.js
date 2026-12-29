@@ -217,6 +217,7 @@ export const extruder = {
       }
       const bottom = mh ? base : foot - (b.deep ?? 0.5); // `deep`: further down, for a house across the edge of the height grid, where the ground beyond comes later
       const eaves = roof.eaves + deeper - cellar, yE = base + eaves;
+      b.top = yE; // m: for the cars on the roof of a parking house (far-yards.js)
       // Churches get a single row of tall windows (two in towers).
       const floors = (look?.hall ? look.hall : style === CHURCH ? (eaves > 18 ? 2 : 1) : (ARENAS.has(b.c) && !seen) || style === PLAIN ? 1 : storeys(b, roof.eaves, style, seen || look, look?.set?.[0])) + Math.round(deeper / FLOOR);
       const seeds = look?.seeds ?? quarter?.seeds;
