@@ -43,3 +43,11 @@ Seen [lindholmen-air], against the game at -1500,-260, 190 m up:
   black. Chimneys: two to four small ones per house, in line on the ridge.
 - Campus and newer blocks: flat or low dark grey roofs covered with **rows of black solar panels** and long skylights. None in the game.
 - The old workshop hall is a single black surface with lines of low skylights; the car park's roof is pale concrete with parked cars.
+
+## Inside the moat, off the aerial photo of 2025 (T40, December)
+
+Arkaden (120,105): a red-brown skirt round a grey roof, a yard under six ridges of glass, solar panels on three sides. The hotel at (370,35): old copper only on the outer slopes, blue-grey
+sheet between them and two yards edged with sloping glass. Court of appeal (-339,57): copper towards three streets, a grey deck, a hipped glass roof of 26 x 13 m over the yard. Storehouse at
+(-316,239): the same over a yard of 10 x 25 m. The governor's house (-425,149): blue-grey sheet. Kungsportsplatsen: (-111,487) purple-brown, (-71,487) copper. Car park (250,130): white, with
+solar panels in four fields and a half-round one. Kompassen's eastern half (250,195): blue-grey in a pale rim; over Fredsgatan beside it a glass roof at 14.8 to 16.5 m above the sea
+(base map), `fredsgatan-roof.js`. The heights of the glass roofs elsewhere are guesses. The bases of high roofs lie 5 to 7 m beside their outline on the photo; the places here are corrected for that.

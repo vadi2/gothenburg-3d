@@ -9,6 +9,8 @@ const ARKADEN = { kind: 'grid', wall: '#b8ad92', every: 2.7, w: 1.15, h: 1.95, f
 const LARM = (to, only) => ({ kind: 'grid', to, only, wall: '#858d99', every: 2.75, w: 1, h: 1.9, frame: '#c9ced3', bars: 2 }); // blue-grey plaster on Östra Larmgatan
 const EAST = [0.96, 0.28], SLATE = '#5d5a55', shops = (more) => ({ style: MODERN, walls: ['#4a4643'], seed: 220, ...more });
 
+const K = { style: MODERN, walls: ['#3f3a35'], seed: 220, hall: 3, roof: 'flat', cap: '#8f8577', board: 0.7, art: [{ kind: 'grid', wall: '#b5ab9c', every: 4.2, pair: 1.7, w: 1.3, h: 1.9, frame: '#4b4038', joints: '#8f8475' }] };
+
 // Seeds for STONE: 110 plain with red-brown casements, 85 the same with mouldings over the windows, 76 wine red.
 export const LOOKS = {
   // The yard: two low houses with blind end walls that each carry a painting of flowers (ours, not the artist's).
@@ -16,9 +18,9 @@ export const LOOKS = {
   yardCream: { style: STONE, walls: ['#e3d6b8'], seed: 110, hall: 3, sheet: '#9a4a40', art: [
     { kind: 'flowers', to: [0.28, -0.96], near: [-267, -460], wall: '#e2d8c2', seed: 11 }, { kind: 'stair', near: [-265, -456], hex: '#6e3529' }] },
   // Grönsakstorget: one outline on the map, three houses.
-  moatHotel: { style: STONE, walls: ['#9a9097'], seed: 85, hall: 4, sheet: '#36465b', dormers: 1, art: [{ kind: 'hotel', to: [0.45, -0.89] }] },
-  moatNeighbour: { style: STONE, walls: ['#b9ae9c'], seed: 85, hall: 4, sheet: '#7f8f86' },
-  moatLow: { style: STONE, walls: ['#cfc3ac'], seed: 110, hall: 3, sheet: '#7f8f86' },
+  moatHotel: { style: STONE, walls: ['#9a9097'], seed: 85, hall: 4, sheet: '#86aa99', dormers: 1, art: [{ kind: 'hotel', to: [0.45, -0.89] }] },
+  moatNeighbour: { style: STONE, walls: ['#b9ae9c'], seed: 85, hall: 4, sheet: '#6b5a62' },
+  moatLow: { style: STONE, walls: ['#cfc3ac'], seed: 110, hall: 3, sheet: '#86aa99' },
   // Beside Sveahuset: white, that is all the photo shows of it.
   besideSveahuset: { style: STONE, walls: ['#e3e0d8'], seed: 76, hall: 5 },
   // Victoriapassagen, and the east end of the house beside it clad in black slabs.
@@ -27,8 +29,9 @@ export const LOOKS = {
   // East of Feskekörka: long and flat, dark glass behind thin upright bars.
   barredGlass: { style: MODERN, walls: ['#2f343c'], seed: 220, hall: 2, roof: 'flat', cap: '#3b414d', board: 1, art: [{ kind: 'bars', hex: '#8f979c', every: 0.9 }] },
   // East side of Östra Hamngatan, by the city's heritage survey of 2015 and its base map. Arkaden, 1973: yellow-brown stone, dark boxes of windows
-  // up the street front, a skirt of brown copper. Of its two houses behind, only heights and green roofs are known, so they stay plain.
-  arkaden: { style: MODERN, walls: ['#3a3632'], seed: 220, hall: 5, roof: 'hipped', sheet: '#5f4c47', art: [
+  // up the street front, a skirt of red-brown copper round a grey roof with a yard under six ridges of glass, solar panels on three sides of it (aerial photo of 2025). Of its two houses behind, only heights and green roofs are known, so they stay plain.
+  arkaden: { style: MODERN, walls: ['#3a3632'], seed: 220, hall: 5, sheet: '#86685f', skirt: [6, 2.4, '#5d6164'], noPlant: 1, works: [{ at: [124, 97.5, 130, 115.5, 147, 110.5, 142, 92.5], skin: 'glass', walls: 3.3, rise: 1, rows: 6 },
+    { at: [108.5, 91, 113, 89.7, 120.5, 114, 116, 115.4], skin: 'panel', walls: 3.3 }, { at: [144, 92, 158, 88, 162.5, 104, 149, 108], skin: 'panel', walls: 3.3 }, { at: [121, 87.5, 156, 77.5, 157.7, 82.5, 122.6, 92.8], skin: 'panel', walls: 3.3 }], art: [
     { ...ARKADEN, to: [-0.28, 0.96] }, { ...ARKADEN, to: [0.28, -0.96] },
     { ...ARKADEN, to: [-0.96, -0.28], every: 2.86, w: 1.7 }, { kind: 'boxes', to: [-0.96, -0.28], hex: '#33302f', n: 5, w: 4.6, out: 1.5 },
     // Towards the park three dark joints and the clock tower.
@@ -47,7 +50,8 @@ export const LOOKS = {
   squareYellow: { style: STONE, walls: ['#e3bd7c'], seed: 76, hall: 4, sheet: '#6f7c88', dormers: 1, art: [{ kind: 'gable', to: [0.46, -0.89], hex: '#e3bd7c', from: 23.3, w: 3.4, up: 5.4, deep: 5 }] },
   squareYellowBack: { style: STONE, walls: ['#e3bd7c'], seed: 76, hall: 3, sheet: '#6f7c88' },
   // Kompassen, early 1970s: panels of beige concrete, windows in pairs, dark shops below.
-  kompassen: { style: MODERN, walls: ['#3f3a35'], seed: 220, hall: 3, roof: 'flat', cap: '#8f8577', board: 0.7, art: [{ kind: 'grid', wall: '#b5ab9c', every: 4.2, pair: 1.7, w: 1.3, h: 1.9, frame: '#4b4038', joints: '#8f8475' }] },
+  kompassen: K,
+  kompassenWest: { ...K, cap: undefined, sheet: '#c9c2b0', skirt: [3, 0.35, '#56616b'] }, // a dark blue-grey roof in a pale rim, on the aerial photo
   // The glass house on Kvarnberget: two glazed floors over a dark one, terraces on the roof round a top floor that stands back, a long glass roof on that.
   // Height off the base map (roof edge 8 m over the school's yard); the top floor's height and the walls to the yard are guesses.
   kvarnGlass: { style: MODERN, walls: ['#55585a'], blind: 1, gable: '#55585a', plain: 1, shut: 1, roof: 'flat', cap: '#d5d6d2', board: 0.2, noPlant: 1,
@@ -57,8 +61,10 @@ export const LOOKS = {
   // East side of Östra Larmgatan: blue-grey plaster, windows in pale frames, a grey roof with small gabled dormers; the hotel on the corner is a floor higher and round.
   larmHotel: { style: STONE, walls: ['#8b949f'], seed: 85, hall: 4, dormers: 1, towers: [[322.4, -91.8, 3.4, 'shell', 0.4, 0, '#687078']], art: [LARM([-0.93, 0.36], [1, 4]), LARM([-0.28, 0.96], [1, 4])] },
   larmLong: { style: STONE, walls: ['#828a96'], seed: 85, hall: 3, dormers: 1, art: [LARM([-0.93, 0.36], [1, 3]), LARM([-0.39, -0.92], [1, 3])] },
-  // The car park in its new coat of 2014: large framed windows in two greys to the north, upright lamellas to the south.
-  carPark: { style: MODERN, walls: ['#4c5155'], seed: 220, hall: 4, roof: 'flat', cap: '#c9cccb', deck: ['#c4c6c3'], board: 0.6, art: [
+  // The car park in its new coat of 2014: large framed windows in two greys to the north, upright lamellas to the south; a white roof with solar panels.
+  carPark: { style: MODERN, walls: ['#4c5155'], seed: 220, hall: 4, roof: 'flat', cap: '#e2e3e1', deck: ['#e4e4e0'], board: 0.6, noPlant: 1, works: [{ at: [223, 139.5, 228, 138, 230, 148.5, 224, 150.5], skin: 'panel', walls: 0.9 }, { at: [231.5, 142, 251, 137.5, 253, 146.5, 235, 150.5], skin: 'panel', walls: 0.9 }, { at: [224.5, 158.5, 250, 151, 252.5, 160, 227.5, 167], skin: 'panel', walls: 0.9 },
+      { at: [260.5, 132.6, 277.3, 127.7, 278.3, 131.1, 261.5, 136.0], skin: 'panel', walls: 0.9 }, { at: [260.0, 129.1, 274.9, 124.8, 275.9, 128.2, 261.0, 132.5], skin: 'panel', walls: 0.9 }, { at: [260.5, 125.4, 271.0, 122.3, 272.0, 125.6, 261.5, 128.7], skin: 'panel', walls: 0.9 }, { at: [262.2, 122.3, 267.5, 120.7, 268.2, 123.1, 262.9, 124.7], skin: 'panel', walls: 0.9 },
+      { at: [255, 145.5, 273, 140, 276, 150, 257, 157], skin: 'steel', walls: 2.6 }], art: [
     { kind: 'grid', to: [-0.27, 0.96], wall: '#55585c', wall2: '#b4b7ba', sheet: 1, split: 0.62, every: 4.6, w: 3.5, h: 2.15, frame: '#24272a', bars: 3 }, { kind: 'lamellas', to: [0.27, -0.96], hex: '#cfd1cf' },
     { kind: 'grid', to: [-0.96, -0.28], wall: '#b4b7ba', sheet: 1, every: 4.6, w: 3.5, h: 2.15, frame: '#24272a', bars: 3 }, { kind: 'lamellas', to: [0.93, -0.36], hex: '#cfd1cf' },
     { kind: 'drum', min: 0.5, max: 2.2, wall: '#2c2d31', bar: '#85888a', ribbons: [[4.4, 5.8], [7.1, 8.5], [9.6, 10.9]] }] },
@@ -87,7 +93,7 @@ const HOUSES = [
   [150, -212, 'whiteRow'],
   [152, -234, 'greyGable', 8.2, 2], [155, -245, 'cornerCafe', 14.6, 2], [178, -235, 'besideCafe', 14, 2],
   [43, -376, 'squareYellow'], [46, -361, 'squareYellowBack'],
-  [215, -205, 'kompassen', 13.1, 2], [250, -190, 'kompassen', 13.1, 2], [255, -135, 'carPark', 12.5, 2],
+  [215, -205, 'kompassen', 13.1, 2], [250, -190, 'kompassenWest', 13.1, 2], [255, -135, 'carPark', 12.5, 2],
   [80, -163, 'ochreCorner', 11.8, 2], [88, -174, 'pinkWhite', 13.2, 2], [90, -198, 'greenMansard', 11.5, 2],
   [-225, 130, 'kvarnGlass', 9.2, 2], [322, -95, 'larmHotel', 15, 2], [313, -112, 'larmLong', 11.8, 2],
   [100, -223, 'slateCorner', 8.2, 2], [100, -237, 'scala', 12.4, 2], [105, -255, 'creamCorner', 10.4, 2], [112, -280, 'whiteAttic', 14.2, 2],
