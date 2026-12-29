@@ -22,6 +22,7 @@ const BY_HAND = [
   [144.0, 2394.1], [149.0, 2406.5], [156.9, 2422.7], [165.6, 2434.8], [176.3, 2445.4], // the brick row at Doktor Saléns gata, to the street: between its balconies
   [191.4, 2890.0], [212.9, 2918.3], [157.8, 2892.4], // the stair towers at Syster Estrids gata, and the western end of the northernmost slab
   [150.4, 2259.2], // the row of classrooms at Guldhedsskolan, to the school yard
+  [2229.4, 3096.3], // the printing works on Grafiska vägen: the shop under the dark roof; the way in through the porch is part of features/landmarks/krokslatt-printers.js
   // Norra Guldheden, slabs with paths or porches along the south or west front, between the balconies of two homes where it has any
   [-141.5, 1860.5], [-132.1, 1875.1], [-170.5, 1817.1], [-161.4, 1830.8], [-87.9, 1911.0], [-72.3, 1916.8], [62.4, 1879.6], [75.8, 1885.7], [88.7, 1891.6], [13.7, 1855.4], [26.3, 1862.0],
   [-251.4, 1898.5], [-251.8, 1910.4], [-252.2, 1922.6], [-227.6, 1935.4], [-227.9, 1947.2], [-228.1, 1959.3], [-203.5, 1972.1], [-203.6, 1983.9], [-203.7, 1996.1],
@@ -90,7 +91,7 @@ export function settle(buildings) {
   return giveDoors(buildings, [...mapped, ...measured, ...BY_HAND].flat());
 }
 
-/** `doors`: [x, z, x, z, ...] in metres, each on a wall. Every house that gets one has these doors and no others; as `field` 'pathDoors' only the walls that get one do, see path-doors.js. `low`, `short`: other limits than LOW and SHORT. */
+/** `doors`: [x, z, x, z, ...] in metres, each on a wall. Every house that gets one has these doors and no others; as `field` 'pathDoors' only the walls that get one do, see path-doors.js (in the middle of a bay each, or with `b.exactDoors` where they are listed). `low`, `short`: other limits than LOW and SHORT. */
 export function giveDoors(buildings, doors, field = 'doors', { low = LOW, short = SHORT } = {}) {
   let west = Infinity, east = -Infinity, north = Infinity, south = -Infinity;
   for (let i = 0; i < doors.length; i += 2) { west = Math.min(west, doors[i]); east = Math.max(east, doors[i]); north = Math.min(north, doors[i + 1]); south = Math.max(south, doors[i + 1]); }

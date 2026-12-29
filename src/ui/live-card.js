@@ -60,7 +60,6 @@ export function createLiveCard() {
     const now = feed.list();
     if (!now.length) return;
     root.hidden = false;
-    document.documentElement.classList.add('live-card'); // the plain link gives way
     words();
     if (busy || !open) return; // pictures are fetched only for who sees them
     busy = true;
@@ -77,13 +76,13 @@ export function createLiveCard() {
           if (newer) rows.get(newer.id).after(li); else list.prepend(li);
           rows.set(u.id, li);
         }
-        for (const o of old) rows.delete(Number(o.dataset.id));
-        if (u && !first && !still.matches) await slide(li, old);
-        await nothingLarge();
         for (const o of old) {
-          if (o.contains(document.activeElement)) shrink.focus(); // else the next Enter would land
-          o.remove();
+          rows.delete(Number(o.dataset.id));
+          if (o.contains(document.activeElement)) shrink.focus(); // else the next Enter would land. Now, not after the slide: Chromium sometimes takes the focus from a row that shrinks
+          o.inert = true; // nobody goes there any more
         }
+        if (u && !first && !still.matches) await slide(li, old);
+        for (const o of old) o.remove();
         if (!u) break;
       }
     } finally { busy = false; }

@@ -36,11 +36,11 @@ export const LOOKS = {
   edgeMillLow: mill([RED], { hall: 2 }),
   edgeOffice: mill(['#a9794e'], { dress: { panel: CREAM, sill: 0.6 } }),
   // Across the road: red brick with white ornaments, and the lower houses beside it.
-  edgeDyer: mill([RED], { bands: { col: CREAM, from: -0.03, to: 0.03 }, roof: 'hipped', pitch: 0.4 }),
-  edgeDyerLow: mill([RED], { hall: 1, roof: 'gabled', pitch: 0.3 }),
+  edgeDyer: mill([RED], { bands: { col: CREAM, from: -0.03, to: 0.03 }, roof: 'hipped', pitch: 0.4, sheet: '#9a5a4c' }),
+  edgeDyerLow: mill([RED], { hall: 1, roof: 'gabled', pitch: 0.3, sheet: '#a8968e' }),
   // Two houses end to end: a grey one with rooflights along its ridge, a red one with a strip along its east side, and a low one of sheet.
   edgeDyerGrey: mill(['#7c4236'], { hall: 2, roof: 'gabled', pitch: 0.14, ridge: ALONG, sheet: '#a3abb0', hood: [8, 3.6, 0.12, '#8b9296', 0, '#66757a'] }),
-  edgeDyerRed: mill(['#7c4236'], { hall: 2, roof: 'gabled', pitch: 0.2, sheet: '#b5594a' }),
+  edgeDyerRed: mill(['#7c4236'], { hall: 2, roof: 'gabled', pitch: 0.2, sheet: '#a3766a' }),
   edgeDyerStrip: mill(['#7c4236'], { hall: 1, roof: 'skillion', pitch: 0.2, sheet: '#8c4238', falls: [3000, -4030] }),
   edgeDyerShed: hall(['#c9cbc8'], { hall: 1, roof: 'gabled', pitch: 0.16, sheet: '#a9adab' }),
 
@@ -50,9 +50,9 @@ export const LOOKS = {
     [2767.2, 3816.3, 2771.5, 3831.1, 5], [2752.6, 3815.5, 2756.9, 3835.6, 6.5]] } }),
   // At the southern end, east of the river: a white house of two floors in two parts, long sheds, a service building with a black part.
   edgeLongWhite: { style: MODERN, walls: ['#e2e4e2'], roof: 'gabled', pitch: 0.12, sheet: '#dfe2e1', plain: 1, fresh: 1 },
-  edgeShedTwoTone: hall(['#b9bab4', '#a9aca6'], { hall: 1, roof: 'gabled', pitch: 0.14, sheet: '#8d9490', sheetBy: { col: '#c9ccca', at: [[2780, 4640]] } }), // pale sheet to the west, grey to the east
-  edgeShedGrey: hall(['#b9bab4', '#a9aca6'], { hall: 1, roof: 'gabled', pitch: 0.14, sheet: '#8d9490' }),
-  edgeService: hall(['#d3d5d4'], { hall: 1, felt: '#99a1a2', cap: '#e6e8e6' }),
+  edgeShedTwoTone: hall(['#b9bab4', '#a9aca6'], { hall: 1, roof: 'gabled', pitch: 0.14, sheet: '#676a6a', sheetBy: { col: '#8e9391', at: [[2780, 4640]] } }), // pale sheet to the west, grey to the east
+  edgeShedGrey: hall(['#b9bab4', '#a9aca6'], { hall: 1, roof: 'gabled', pitch: 0.14, sheet: '#616b6c' }),
+  edgeService: hall(['#d3d5d4'], { hall: 1, felt: '#7f878a', cap: '#e6e8e6' }),
   edgeServiceBlack: hall(['#4a4d4f'], { hall: 1, felt: '#3a3e41', cap: '#e6e8e6' }),
   edgeHallGrey: hall(['#c9cbca'], { felt: '#8a8a87' }),
   edgeHallDark: hall(['#c4c3bd', '#b4b5b2'], { felt: '#74716d' }),

@@ -15,6 +15,8 @@ const ridged = (wall, sheet, pitch) => ({ style: INDUSTRY, walls: [wall], brick:
 const { LOOKS, named } = nameLooks('carWorks', [
   // The long halls: the body and paint shops, the hall beside them, the one in the south
   ...all(hall(PALE, '#d3d6d2'), [[-6478.4, -2499.9], [-6527.2, -2427.7], [-6455, -2427.2], [-6190.9, -2530.9], [-6233, -1913.3]]),
+  // The two halls of the logistics park at Halvorsäng, outlines from OpenStreetMap, the second younger than the photo of 2025, and the darker strip that stands higher at the first one's end
+  ...all(hall(PALE, '#dfe2df'), [[-6099.1, -389.1], [-6300.6, -369.7]]), [-5982.3, -306.1, hall(PALE, '#59626b')],
   // Strips a little higher than the roof round them
   ...all(hall(WHITE, '#dfe2df'), [[-6563.4, -2524], [-6490.9, -2524], [-6419.2, -2531.9], [-6263.2, -2560.6], [-6199.9, -2530.8], [-6136.5, -2530.5]]),
   ...all(hall(WHITE, '#e3e6e4'), [[-6160, -2011.8]]),
@@ -24,8 +26,12 @@ const { LOOKS, named } = nameLooks('carWorks', [
   ...all(hall(GREY, '#a3a69e'), [[-6041.4, -1786.2]]),
   ...all(hall('#b9c4b4', '#b3c0ae'), [[-6072.4, -2004]]),
   // Offices, with bands of windows
-  ...all(office(WHITE, '#d9dcd9'), [[-6487, -2838], [-6465.2, -2847.8], [-6499.8, -1901.6], [-6540, -1896.2], [-6117, -2431], [-6479, -2925.8], [-6554.1, -2807.2], [-6495.8, -2720.9], [-6488.4, -2702.2], [-6338.8, -2488.1], [-6343.1, -2414.3], [-6536.8, -2351.7], [-6445.4, -2320.2], [-6280.6, -2311.1], [-6467.4, -1684.6]]),
+  ...all(office(WHITE, '#d9dcd9'), [[-6487, -2838], [-6465.2, -2847.8], [-6499.8, -1901.6], [-6540, -1896.2], [-6117, -2431], [-6479, -2925.8], [-6495.8, -2720.9], [-6488.4, -2702.2], [-6338.8, -2488.1], [-6343.1, -2414.3], [-6536.8, -2351.7], [-6445.4, -2320.2], [-6280.6, -2311.1], [-6467.4, -1684.6]]),
   ...all(office('#c9c8c0', '#d6d6cf'), [[-5991.4, -2409.3], [-5944.8, -2386.3], [-5987.4, -2393.1]]),
+  // An office in four parts, dark grey and brown, with plant in rows on the highest, and the one in the quarry's yard
+  [-6563.4, -2815.6, office(GREY, '#7d868b')], [-6551.6, -2822.6, office(GREY, '#77746e', { noPlant: 0 })], [-6560.8, -2791.2, office(GREY, '#857d76')], [-6547.7, -2790.7, office(GREY, '#4a6077')],
+  ...all(office(GREY, '#5d656c'), [[-6426.2, -893], [-6416.2, -903.6]]),
+  [-6391.2, -2365.8, office(WHITE, '#6b4a40', { planted: 1 })], // the low house under sedum by the works' entrance
   // Sheds, tents and stores under a ridge
   ...all(ridged(STEEL, '#454d55', 0.12), [[-6480.8, -3026.1], [-6481.6, -2973.7], [-6476.4, -2679.8], [-6271.6, -2192.8], [-6416.8, -2011.3]]),
   ...all(ridged(GREY, '#b4b7b1', 0.08), [[-6362.4, -2988.6], [-6376.2, -2938.2]]),

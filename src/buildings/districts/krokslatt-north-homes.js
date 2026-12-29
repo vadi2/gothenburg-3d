@@ -90,6 +90,7 @@ const long = (works) => flats('#b99d68', '#6c7680', { brick: 1, balcony: { cols:
 const white = (works) => flats('#e4e4e0', '#6e6d6c', { balcony: { cols: ['#5b6064'], every: 3, min: 7 }, works });
 
 const SHED = { style: INDUSTRY, walls: ['#a4a8a6'], plain: 1 };
+const HUT = { style: PLAIN, roof: 'flat', rim: 0.08, board: 0.15, noPlant: 1 };
 const STRIPS_ROOF = field([1384.6, 1511.2], [1396.2, 1532.5], [1403, 1528.5]);
 
 export const LOOKS = {
@@ -131,6 +132,16 @@ export const LOOKS = {
   // Two low stores at Olofshöjd, open to the paved yard west of them. Red boards are a guess.
   krokNorthYardStore: { style: PLAIN, walls: ['#7d2f26'], roof: 'flat', felt: '#5b666d', cap: '#4a5359', rim: 0.08, board: 0.15, noPlant: 1, gates: [-0.96, -0.27] },
   krokNorthPen: { style: PLAIN, walls: ['#6b716c'], roof: 'flat', felt: '#2c7d66', cap: '#d6d6d0', rim: 0.08, board: 0.15, noPlant: 1, gates: [0, 1] }, // the pen between them, under a green cover; a fence runs round its southern end
+  // Low houses the map gives no use for, so that the game made cottages of them. Roofs and heights are the city's, walls a guess, and that those with a drive are garages.
+  krokNorthRiverAnnexe: { ...HUT, walls: ['#4a4d4e'], felt: '#45494c', cap: '#3a3e40' }, // of the old works, between their two ends; it lies in the shade on the photo
+  krokNorthPlant: { ...HUT, walls: ['#b4b0a6'], felt: '#98a4a8', cap: '#7d878b', gates: [0.26, 0.97] }, // six walls and two cut corners
+  krokNorthPavilion: { style: PLAIN, walls: ['#d2cbb9'], roof: 'hipped', sheet: '#93a7b0', pitch: 0.3, eaves: 0.25, gates: [-0.86, -0.51] }, // on Norra Krokslättsgatan, entered from the street
+  krokNorthGarageStreet: { ...HUT, walls: ['#c9c4b6'], felt: '#a3a7a8', cap: '#8c8f90', gates: [-0.96, 0.28] }, // between two houses on Eklandagatan
+  krokNorthGarageDark: { ...HUT, walls: ['#e2dfd6'], felt: '#3d4245', cap: '#33383a', gates: [-0.34, 0.94] },
+  krokNorthShedWhite: { ...HUT, walls: ['#e6e3da'], felt: '#d8d8d4', cap: '#c4c4c0', gates: [0.36, -0.93] }, // no garage: a fence stands across its northern end, and in the south lies the garden
+  krokNorthGarageRed: { ...HUT, walls: ['#e2dfd6'], felt: '#9a4f4c', cap: '#7e403e', gates: [0.34, -0.94] },
+  krokNorthGarageBrown: { ...HUT, walls: ['#e2dfd6'], felt: '#7a665e', cap: '#65544d', gates: [-0.24, 0.97] }, // along the side of a house
+  krokNorthGarageTiles: { style: PLAIN, walls: ['#e2dfd6'], roof: 'gabled', pitch: 0.35, tiles: 1, gates: [0.33, 0.94] },
   krokNorthPatio: { style: LAMELLA, walls: ['#ab7f55'], brick: 1, shut: 1, plain: 1, roof: 'flat', felt: '#808284', cap: '#8a6a55', board: 0.9, noPlant: 1 },
 };
 
@@ -140,15 +151,24 @@ const HOUSES = [
   [1468, 1904, 'krokNorthPodium'], [1597, 1978, 'krokNorthLong'], [1635, 2044, 'krokNorthLongSouth'], [1468, 2190, 'krokNorthCommon'], [1243, 1349, 'krokNorthTip'], [1261, 1728, 'krokNorthClinic'],
   [1247, 1514, 'krokNorthBendCorner'], [1243, 1498, 'krokNorthBendWing'], [1268, 1511, 'krokNorthBendBrick'], [1287, 1503, 'krokNorthBendCream'], [1188, 1513, 'krokNorthCorner'],
   [1384, 1500, 'krokNorthShed'], [1394, 1520, 'krokNorthShedStrips'], [1452, 1573, 'krokNorthShedFlat'],
+  [1829.5, 2162.8, 'krokNorthRiverAnnexe'], [1520.2, 1855.3, 'krokNorthPlant'], [1600.5, 2020.2, 'krokNorthPavilion'], [1212, 2176.2, 'krokNorthGarageStreet'], [1267, 2271.5, 'krokNorthGarageDark'],
+  [1174.1, 2281.7, 'krokNorthShedWhite'], [1382.2, 2116.2, 'krokNorthGarageRed'], [1348.4, 2237.8, 'krokNorthGarageBrown'], [1356.8, 2175.7, 'krokNorthGarageTiles'],
   [1609.3, 2227.8, 'krokNorthYardStore'], [1614.3, 2245, 'krokNorthYardStore'], [1604.6, 2239.9, 'krokNorthPen'],
 ];
+const LOW = new Set(['krokNorthYardStore', 'krokNorthShedWhite', 'krokNorthPen', 'krokNorthRiverAnnexe', 'krokNorthPlant', 'krokNorthPavilion']);
 // Dug into the slope behind it: a garage between two houses, whose floor lies a metre above its drive, not two. [x, z, m above the sea]
-export const FLOORS = [[1312.7, 2255.2, 43.4]];
+// The plant house: level with the paved court before its door.
+export const FLOORS = [[1312.7, 2255.2, 43.4], [1520.2, 1855.3, 12.1]];
+// Garages before whose gates the aerial photo has a yard with a car, and the game had a bare wall there. [x, z, that wall's way out: east, north]
+const GATES = [[1291.6, 2273.2, -0.32, 0.95], [1240.2, 2281.6, 0.31, -0.95], [1217.5, 2288.3, 0.26, -0.97]];
 
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
   for (const b of buildings) {
-    if (b.look === 'krokNorthYardStore' || b.look === 'krokNorthPen') { b.c = 'shed'; b.hut = 1; } // isLow() in ../classify.js
+    if (LOW.has(b.look)) { b.c = 'shed'; b.hut = 1; } // isLow() in ../classify.js
+    if (b.look?.startsWith('krokNorthGarage')) b.c = 'garage';
+    const gate = houseAt(GATES, b.r[0]);
+    if (gate) { b.c = 'garage'; b.gates = [gate.slice(2)]; }
     const dug = houseAt(FLOORS, b.r[0]);
     if (dug) { b.floor = dug[2]; b.exact = 1; }
   }

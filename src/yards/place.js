@@ -32,6 +32,7 @@ import { PLOT_ROWS as JARNBROTT_ROWS } from './jarnbrott-allotments.js';
 import { placeCourtPlants } from './court-plants.js';
 import { placeCourtRows } from './court-rows.js';
 import { placeAllotments } from './allotments.js';
+import { PLACED } from './placed-rocks.js';
 import { placeRocks } from './rocks.js';
 import { GARDEN_ROWS } from './karralund-gardens.js';
 import { FLATS_ROWS } from './motorway-flats-gardens.js';
@@ -71,7 +72,7 @@ const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7)
  * their length along (sin rot, cos rot), and how many there are of each sort.
  */
 export function* placeRows(ctx) {
-  const data = yield* layersOf(ctx, ['landuse', 'roads'], { bedrock: { bedrock: [] }, soil: { brush: [] }, 'plot-edges': {}, 'garden-steps': {}, 'garden-paving': { areas: [], paved: [] }, 'garden-bushes': { bushes: [] }, 'beyond-rails': { tracks: [] } });
+  const data = yield* layersOf(ctx, ['landuse', 'roads'], { bedrock: { bedrock: [] }, soil: { brush: [] }, 'plot-edges': {}, 'garden-steps': {}, 'garden-paving': { areas: [], paved: [] }, 'garden-bushes': { bushes: [] }, 'beyond-rails': { tracks: [] }, 'far-houses': { buildings: [] } });
   const { terrain } = ctx, onGreen = indexGreen(data.landuse.landuse);
   yield;
   const doors = new Grid(8), trees = new Grid(8), rails = new Grid(16), homes = new Grid(40), rows = [], count = { wall: 0, path: 0, bay: 0, bed: 0, plot: 0, border: 0, villa: 0, planter: 0, park: 0, thicket: 0, court: 0, koloni: 0, seat: 0, bush: 0, survey: 0 };
@@ -240,13 +241,13 @@ export function* placeRows(ctx) {
   gardens.path.push(...shopSlabs);
   yield* placeRowGardens(ctx, { crowded, free }, gardens);
   for (const [x, z, rot] of [...ROW_TABLES, ...YARD_TABLES]) if (!ctx.blockedAt(x, z) && !hedged(x, z, 1.4, true)) gardens.table.push({ x, z, rot, luck: hash(x, z, 6) });
-  yield* placeGardenBushes(ctx, data['garden-bushes'].bushes, { free, lawn, crowded, trunk, doors, add });
+  yield* placeGardenBushes(ctx, [...data['garden-bushes'].bushes, ...farLists('BUSHES').map(([x, z, wide]) => [x * 10, -z * 10, wide * 10])], { free, lawn, crowded, trunk, doors, add });
   // Small bushes fit between the spots that a trampoline takes: there it goes, being invented.
   const grown = new Grid(8);
   for (const r of rows) if (r.kind === 'bush') grown.insert(r, r.x, r.z, r.x, r.z);
   gardens.trampoline = gardens.trampoline.filter(({ x, z }) => !grown.near(x, z, TRAMPOLINE + 1.5).some((b) => Math.hypot(b.x - x, b.z - z) < TRAMPOLINE + b.wide * STEMS));
 
-  count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments }, gardens, {
+  count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments, farHouses: data['far-houses'].buildings.filter((b) => b.c === 'allotment_house') }, gardens, {
     free, crowded, hedged, add, skip: others, lawn, occupy,
   });
 
@@ -266,7 +267,7 @@ export function* placeRows(ctx) {
     const taste = hash(x0, z0, 1);
     // Högsbo, Chalmers and Guldheden: beds along the walls also where the ground is paved, as in photos; at Pennygången tall and dense.
     const estate = others(x0, z0), tall = !!b.look?.startsWith('pennygangen');
-    if (taste < 0.12 && !tall) continue;
+    if ((taste < 0.12 && !tall) || b.unplanted) continue; // `unplanted`: shops on a square, with nothing before their windows
     for (let i = 0; i < ring.length; i += 2) {
       const k = (i + 2) % ring.length, ax = ring[i], az = -ring[i + 1], L = Math.hypot(ring[k] - ax, -ring[k + 1] - az);
       if (L < 7) continue;
@@ -324,7 +325,8 @@ export function* placeRows(ctx) {
   }
 
   const rocks = yield* placeRocks(ctx, data.bedrock.bedrock, { free: (x, z, room) => !drives.on(x, z) && free(x, z, room), crowded, skip: others, occupy });
-  count.rock = rocks.length;
+  count.rock = rocks.length - PLACED.length; // those that bedrock.json brought
+  count.placedRock = PLACED.length;
 
   // Beds on the lawns: two or three short rows beside each other.
   const seen = new Set();

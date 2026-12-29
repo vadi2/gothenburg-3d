@@ -8,6 +8,9 @@ import { drape } from '../core/drape.js';
 import { cutHoles } from '../core/trenches.js';
 import { streetIndex } from '../features/street-index.js';
 import { inYard } from '../features/shops/yard-cafes.js';
+import { CAR_PARK_GROUND } from '../yards/karralund-lots.js';
+import { WORKS as LAST_WORKS } from '../yards/slatta-damm-last-yards.js';
+import { SCHOOL } from '../yards/krokslatt-courts.js';
 import { WORKS as TUVE_WORKS } from '../yards/tuve-works-yard.js';
 import { WORKS as TUVEVAGEN_WORKS } from '../yards/tuvevagen-works-yard.js';
 import { barsOf, doorways } from '../features/elbow-room.js';
@@ -41,7 +44,7 @@ const STRIP_MOST = 5;                    // m: no wider than this, what lies bet
 const OPEN = [[[1334, 720], [1352, 716], [1353, 700], [1378, 703], [1440, 694.5], [1453, 693], [1456, 711], [1477, 708], [1479, 742], [1457, 745], [1455, 757], [1354, 772], [1320, 768], [1320, 760], [1334, 748]]]; // Valhallagatan, south of Valhalla IP
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']), PATH_HALF = 1.3;
 
-const TRACED = [...TUVE_WORKS, ...TUVEVAGEN_WORKS]; // yards where slatta-damm-yard.js sets out the cars that a photo shows
+const TRACED = [...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...LAST_WORKS, CAR_PARK_GROUND, SCHOOL.flat()]; // yards where slatta-damm-yard.js and karralund-cars.js set out the cars that a photo shows, and that of a school
 
 /** What chance starts from in the street or aisle xz: its place and which way it sets off, not its number, or one more anywhere would change the cars in all that come after it. */
 const placeSeed = (h, xz) => (Math.imul(h, 31) + Math.round(xz[0]) * 8191 + Math.round(xz[1]) + Math.round(xz[2]) * 131 + Math.round(xz[3]) * 524287) >>> 0;
@@ -323,7 +326,10 @@ function* kerbs(ctx, segments, lanes, pick, recorded) {
       const rot = Math.atan2(ux, uz) + (random() - 0.5) * 0.03, f = type.wheelbase / 2, front = ground(x + ux * f, z + uz * f), back = ground(x - ux * f, z - uz * f);
       const left = ground(x + uz * 0.8, z - ux * 0.8), right = ground(x - uz * 0.8, z + ux * 0.8);
       cars.push({ x, z, y: (front + back) / 2 + ROAD_Y - LIFT, rot, pitch: -Math.atan2(front - back, 2 * f), roll: Math.atan2(left - right, 1.6), type, paint, looks: random(), kerb: true });
-      if (bay >= CLEAR) continue; // nobody has to move over for those
+      if (bay >= CLEAR) { // nobody has to move over for those, but whoever gives way to somebody else must not hit them
+        (lane.bays ??= []).push({ s, side, room: out - wide }); // m from the middle of the street
+        continue;
+      }
       const last = rows[rows.length - 1];
       if (last && s - 4.5 - last[1] < 10) last[1] = s + 4.5; else rows.push([s - 4.5, s + 4.5]);
     }

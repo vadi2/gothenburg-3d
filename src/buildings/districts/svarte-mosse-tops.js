@@ -27,6 +27,11 @@ export const YARDS = [
     cells: [['S', LOW, [-4605, -4529]], ['E', LOW, [-1942, -1877]]] },
 ];
 
+// The nursery with the orange tiles: panels on its eastern slope, a hood on the northern one.
+const panels = (w, d, ...at) => ({ kind: 'solar', w, d, at });
+const NURSERY = [[-4645.4, -2200.8, [panels(12.5, 3.2, -4633.9, -2224.6), panels(3.6, 3.2, -4635.2, -2216), panels(5.8, 3, -4636.7, -2207.8), panels(12.5, 4.4, -4638.3, -2198), panels(12.7, 4.5, -4640.5, -2184.9), panels(11.7, 4.5, -4642.7, -2172.2),
+  { kind: 'stack', w: 2.4, d: 1.8, up: 1, col: PALE, at: [-4644.5, -2228.5] }]]];
+
 const FACES = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
 
 /** The wall of a ring (dm, x east and y north) that looks most towards a side: (along, across) in metres to a place on the roof, `along` its x or z in the photo, `across` from the wall over the house. */
@@ -60,13 +65,15 @@ function topsOf({ lean, hoods = {}, cells, corners }, [outer, hole]) {
   return tops;
 }
 
-/** Gives the yards what is on their roofs. Returns how many were found. */
+/** Gives the yards and the nursery what is on their roofs. Returns how many were found. */
 export function settleTops(buildings) {
   let found = 0;
   const places = YARDS.map((yard) => [...yard.at, yard]);
   for (const b of buildings) {
     const line = b.r.length > 1 && houseAt(places, b.r[0]);
     if (line) { b.tops = topsOf(line[2], b.r); found++; }
+    const nursery = houseAt(NURSERY, b.r[0]);
+    if (nursery) { b.tops = nursery[2]; found++; }
   }
   return found;
 }

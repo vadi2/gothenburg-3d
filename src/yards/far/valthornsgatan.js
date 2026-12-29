@@ -54,7 +54,7 @@ export const COURTS = [
   [RED, disc(-3208.8, 5718, 20)],
   [SLABS, disc(-3208.8, 5718, 8)],
   [SAND, disc(-3100, 5640, 5)],
-  [SLABS, [[-3045, 5713], [-3032.5, 5718], [-3045, 5750], [-3055, 5765], [-3062.5, 5760], [-3067.5, 5750], [-3052.5, 5730]]],
+  [SLABS, [[-3045, 5713], [-3032.5, 5718], [-3045, 5750], [-3055, 5765], [-3062.5, 5760], [-3067.5, 5750], [-3064, 5741], [-3059, 5730], [-3053, 5721]]],
   [SLABS, [[-3123.9, 5832.8], [-3116.1, 5823.6], [-3095, 5836.9], [-3107.8, 5849.4], [-3130, 5866.1], [-3137.8, 5854.1]]],
   [SLABS, [[-3174.4, 5904.1], [-3161.7, 5906.9], [-3180, 5931.4], [-3191.1, 5929.1]]],
 ];
@@ -85,3 +85,22 @@ export const PLAY = [
 
 /** Trees of far-trees.bin that would stand in a house or a hedge here. */
 export const FELLED = [[-3075.5, 5604.5], [-3118.5, 5678.5], [-3088.5, 5843.5]];
+
+/** The stairs of pale concrete before the culture house: from the square up to the terrace before its glass, in the corner of the library (the city museum's Moderna Göteborg, volume 3, part 5, p. 53). Their width and the
+ * number of steps are read off the photo, about right. */
+const CONCRETE = '#c4c0b6', TERRACE = 29.45, RISE = 0.16, TREAD = 0.34, STAIR = [-3351.2, 11.4]; // m: the height of the terrace, which the floor of the glass has too; a step; the middle of the flight and how wide it is
+const TOP = 5954.6, groundAt = (z) => 25.98 - 0.018 * (z - 5954); // where the flight begins, going south, and the ground under its middle, with the 0.12 m that BLOCKS are lifted
+const STEPS = Math.ceil((TERRACE - groundAt(TOP + 8)) / RISE);
+const slab = (from, to, high) => { const z = (from + to) / 2; return [STAIR[0], z, STAIR[1], to - from, high - groundAt(z), 0, CONCRETE]; };
+/** Step `i` from the top, sunk a metre into the ground, which slopes across the flight. */
+const tread = (i) => { const [x, z, long, wide, tall, turn, colour] = slab(TOP + TREAD * i, TOP + TREAD * (i + 1), TERRACE - RISE * (i + 1)); return [x, z, long, wide, tall + 1, turn, colour, -1]; };
+/** Over step `i` a piece of the three railings, and a post at every sixth. */
+const railing = (i) => [-0.5, 0, 0.5].flatMap((side) => {
+  const x = STAIR[0] + side * (STAIR[1] - 0.3), z = TOP + TREAD * (i + 0.5), low = TERRACE - RISE * (i + 1) - groundAt(z), post = [x, z, 0.05, 0.05, 0.9, 0, '#8b8f90', low];
+  return [...[0, 1, 2].map((n) => [x, z + TREAD * (n - 1) / 3, 0.05, TREAD / 3, 0.09, 0, '#8b8f90', low + 0.99 - (RISE * n) / 3]), ...(i % 6 ? [] : [post])];
+});
+export const BLOCKS = [
+  slab(5951, TOP, TERRACE), // the terrace, and under the steps a core: nobody rides through either
+  slab(TOP, TOP + TREAD * (STEPS - 6), groundAt(TOP) + 0.6),
+  ...Array.from({ length: STEPS - 1 }, (_, i) => [tread(i), ...railing(i)]).flat(),
+];

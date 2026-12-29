@@ -1,7 +1,7 @@
 /* The live card: a line of words beside the credits, or a plain dark panel above them. */
 #live-card { position: fixed; right: var(--hud-gap); bottom: 76px; z-index: 5; color: var(--hud-ink); font: 14px/1.35 var(--type); }
-#live-card:not(.open) { right: calc(var(--hud-gap) + 104px); bottom: 41px; } /* one line with the credits */
-#live-card[hidden], #live-card.open .badge, #live-card:not(.open) .card, html.live-card #updates-link { display: none; }
+#live-card:not(.open) { right: calc(var(--hud-gap) + 286px); bottom: 41px; } /* one line with the credits */
+#live-card[hidden], #live-card.open .badge, #live-card:not(.open) .card { display: none; }
 #live-card .card { background: var(--hud-bg); }
 #live-card button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 #live-card .badge { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 9px; font-weight: 600; text-shadow: var(--sky-shade); }
@@ -45,3 +45,4 @@ html.touch #live-card header button { width: 40px; height: 40px; }
 @media (prefers-reduced-motion: reduce) { #live-card.now .card .dot::after { animation: none; } }
 @media (max-width: 1240px) { html:not(.touch, .flying) #live-card:not(.open) { bottom: 7px; } html:not(.touch, .flying) #live-card.open { bottom: 44px; } }
 html.touch.flying #live-card:not(.open) { top: auto; bottom: calc(2px + var(--menu, 40px)); left: 142px; max-width: calc(100vw - 146px); } /* beside "Ride" and "Walk" */
+@media (max-width: 520px) { html:not(.touch) #live-card:not(.open) { right: calc(var(--hud-gap) + 172px); } html:not(.touch) #updates-link:has(~ #live-card:not([hidden])) { display: none; } } /* a narrow window has no room for both */

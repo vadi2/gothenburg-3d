@@ -581,7 +581,9 @@ export function groundSurface(ctx, material, wild) {
           diffuseColor.rgb *= mix(vec3(1.0), skin.tint, groundPhotoOn);
           skin.tilt *= groundPhotoOn; skin.occlusion = mix(1.0, skin.occlusion, groundPhotoOn);
         }
-        ${wild ? 'diffuseColor.rgb = mix(diffuseColor.rgb, other.rgb * (1.0 + near.r * 0.5 + mid.g * 0.4), other.a);' : ''}
+        ${wild ? `diffuseColor.rgb = mix(diffuseColor.rgb, other.rgb * (1.0 + near.r * 0.5 + mid.g * 0.4), other.a);
+        float dry = 1.0 - other.a * (1.0 - smoothstep(0.013, 0.022, other.g - other.b)); // grey there is asphalt: rain stays on it, and it has not the relief of the turf or rock below
+        soaks *= dry; rockTilt *= dry; skin.tilt *= dry; skin.occlusion = mix(1.0, skin.occlusion, dry);` : ''}
       }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       normal = normalize(normal - mat3(viewMatrix) * rolledBack(rockTilt));

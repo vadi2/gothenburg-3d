@@ -1,8 +1,11 @@
 // The walls, fences and hedges round the plots where the city has surveyed them (pipeline/plot_edges.py): there no edges of villa plots are invented.
 // What a fence looks like, how high a fence or a hedge is, the stone of the walls, and their height where it is not measured, still are.
+import { RIM } from './keillers-pond-ground.js';
+import { BRICKWORK } from './ramberg-yard-ground.js';
 import { byRails } from './karralund-paddocks.js';
 import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
 import { byPlanks } from '../bridges/plank-shore.js';
+import { plankPaint } from './linked-fences.js';
 import { onSlipway } from '../bridges/slipway.js';
 import { Grid } from '../core/spatial.js';
 import { KERBED } from '../core/road-width.js';
@@ -18,7 +21,8 @@ const PATH_SIDE = 0.35; // m from the edge of that path to the middle of the wal
 const OUT = 1.4; // m from a door to where one stands before it, at the foot of the steps if there are any
 const FORENING = [[-47, 1345, -14, 1352], [-17, 1370, -14, 1378]]; // Föreningsgatan 23: the wall to the street is of rough stones (docs/reference/foreningsgatan-karl-gustavsgatan.md), and so, assumed, is the one it turns into
 const NORDHEM = [-1058, 1370, -960, 1502]; // round Nordhemsskolan: high walls are of blasted rock
-const LINKED = [-5000, 6400, -4775, 6645]; // the linked homes of southern Tynnered: the high walls between the gardens are of white plaster, on the city's aerial photo of 2025
+const RAMBERG = [-1645, -1045, -1500, -958]; // round Rambergsskolan: of rough granite
+const LINKED = [-5000, 6400, -4775, 6645]; // the linked homes of southern Tynnered: the high walls between the gardens are plank fences
 const STAIR = 5; // m: shorter railings belong to stairs
 const ALONE = 2.4; // m: a fence of which a part is missing goes if what stands is shorter than this,
 const JOINT = 0.6, BEFORE = 2.6; // joins no other fence, hedge or wall within so many metres, and has a door within so many
@@ -111,13 +115,15 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
     const corners = new Grid(4);
     for (const [look, row, given, inner] of edges.flatMap((d) => looks.flatMap((name) => d[name].map((line) => [name, line, d.look, d.inner])))) {
       const h = kind === 'wall' ? row[0] / 10 : 0, at = flatToXZArray(h ? row.slice(1) : row), p = beside(ctx, at, kind, inner && kind !== 'hedge'), mine = []; // m, how high a wall stands
+      if (kind === 'wall' && at.every((v, i) => i % 2 || inBox(RIM, v, at[i + 1]))) continue; // features/keillers-pond.js builds it
+      if (kind === 'wall' && BRICKWORK.some((b) => at.every((v, i) => i % 2 || inBox(b, v, at[i + 1])))) continue;
       let luck = hash(at[0], at[1], 41);
       for (let i = 0; i < at.length; i += 2) luck = corners.near(at[i], at[i + 1], MEET).find((c) => Math.hypot(c.x - at[i], c.z - at[i + 1]) < MEET)?.luck ?? luck;
       for (let i = 0; i < at.length; i += 2) corners.insert({ x: at[i], z: at[i + 1], luck }, at[i], at[i + 1], at[i], at[i + 1]);
       let long = 0;
       for (let i = 2; i < at.length; i += 2) long += Math.hypot(at[i] - at[i - 2], at[i + 1] - at[i - 1]);
       const line = look === 'fence' || look === 'steel' || (look === 'railing' && long > STAIR) ? { cut: 0 } : null; // m of it that are not there, for dropStubs(); the short railings are of stairs
-      const hill = inBox(EGNAHEM, at[0], at[1]), rough = hill || FORENING.some((b) => inBox(b, at[0], at[1])) ? 'stretched' : inBox(NORDHEM, at[0], at[1]) ? 'terrace' : null; // what a high wall is made of, instead of render
+      const hill = inBox(EGNAHEM, at[0], at[1]), rough = hill || FORENING.some((b) => inBox(b, at[0], at[1])) ? 'stretched' : [NORDHEM, RAMBERG].some((b) => inBox(b, at[0], at[1])) ? 'terrace' : null; // what a high wall is made of, instead of render
       if (kind === 'fence' && hill) luck = 0.86 + 0.13 * luck;
       const high = kind === 'hedge' ? 0.95 + 0.7 * hash(luck, 1, 42) : 1;
       for (let i = 0; i + 3 < p.length; i += 2) {
@@ -150,7 +156,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
           if (from !== null && (!on || under !== up || (n - from + 1) * step > LONGEST)) {
             const m = ((from + n) / 2) * step, len = (n - from) * step;
             if (len >= Math.min(SHORTEST, L)) {
-              Object.assign(add(ax + dx * m, az + dz * m, dx, dz, len, look, 'survey', luck, high), h ? { tall: h, rough, white: h > 1.4 && inBox(LINKED, at[0], at[1]) } : { up }, line && { line }, given);
+              Object.assign(add(ax + dx * m, az + dz * m, dx, dz, len, look, 'survey', luck, high), h ? { tall: h, rough, planks: h > 1.4 && inBox(LINKED, at[0], at[1]) && plankPaint(at[0], at[1]) } : { up }, line && { line }, given);
               if (line) line.cut -= len;
               for (let a = from; a <= n; a += 0.25) mine.push([ax + dx * a * step, az + dz * a * step, h, dx, dz]);
             }

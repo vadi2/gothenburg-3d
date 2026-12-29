@@ -1,7 +1,8 @@
 // Where low humps of bare rock come through the lawns between the houses, as nearly everywhere in the hilly parts of
-// Gothenburg. That there is rock under the lawn is true (the survey's soil map, pipeline/build_bedrock.py); the single humps are invented.
+// Gothenburg. That there is rock under the lawn is true (the survey's soil map, pipeline/build_bedrock.py); the single humps are invented, but for those of placed-rocks.js.
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing } from '../core/geo.js';
+import { PLACED } from './placed-rocks.js';
 import { outline, SORTS } from './rock-models.js';
 
 const CELL = 13;                 // m; at most one hump, with its small neighbours, in each square of this size
@@ -42,6 +43,7 @@ export function* placeRocks(ctx, bedrock, { free, crowded, skip, occupy }) {
     for (let k = 0; k < RING; k++) ring.set(spot(x, z, s * 0.86, rot, sort, (6.283 * k) / RING), 2 * k);
     ctx.addCollider(ring, 'rock');
   };
+  for (const rock of PLACED) add(...rock);
   const seen = new Set();
   for (const { box: b } of new Set([...areas.map.values()].flat())) {
     for (let j = Math.floor(b[1] / CELL); j <= b[3] / CELL; j++) {

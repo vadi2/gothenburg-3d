@@ -33,6 +33,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('hokallaHills', [
   // round two courts, under a low roof that falls to all sides; `bend` gives it the pitch asked for
   white(-230, -4627, 2, { walls: ['#a3a7a6'], roof: 'hipped', bend: 1, pitch: 0.2, sheet: FELT, eaves: 0.4 }),
   [-781, -4881, STAFF, 0, 0, '#4a5559', 3],
+  [-788.8, -4873.4, { ...STAFF, roof: 'hipped', plain: 1 }, 0, 0, '#4a5559', 1], // its low wing
   box(-610, -4958, '#aaa79d', '#788080'), // the water tower
 ]);
 

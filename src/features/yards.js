@@ -131,7 +131,7 @@ export default {
         const c = Math.cos(r.rot) * r.wide, s = Math.sin(r.rot) * r.wide, k = 0.88 + 0.24 * hash(r.x, r.z, 27), long = 0.85 + 0.3 * hash(r.z, r.x, 28), kin = Math.floor(r.luck * 0.999 * BUSHES.length), sort = BUSHES[kin];
         terrain.normalAt(r.x, r.z, n, 0); // its foot follows the slope
         const up = (x, z) => -(n[0] * x + n[2] * z) / n[1];
-        m.makeBasis(X.set(c, up(c, -s), -s), Y.set(0, r.h, 0), Z.set(s * long, up(s, c) * long, c * long)).setPosition(r.x, h(r.x, r.z) - 0.08, r.z);
+        m.makeBasis(X.set(c, up(c, -s), -s), Y.set(0, r.h, 0), Z.set(s * long, up(s, c) * long, c * long)).setPosition(r.x, r.top ?? h(r.x, r.z) - 0.08, r.z);
         list.push({ x: r.x, z: r.z, place: Float32Array.from(m.elements), tint: sort.map((v) => v * k), bed: bedOf(r.x, r.z, r.wide * 0.48, r.rot), bloom: FLOWERS[kin] });
       } else {
         const broad = r.wide ?? 1, many = Math.max(2, Math.round(r.len / (APART * broad))), l = r.len / many;

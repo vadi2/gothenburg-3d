@@ -138,26 +138,34 @@ OWN_FENCES = [[-3271, -4013, -3020, -4057, -3034, -4135, -3285, -4091], [-603, -
 # Gamlestaden north of the outlines: the wall and the terraces of its stadium, and the cages of the ball courts at its schools (src/yards/gamlestaden-north-things.js)
 STADIUM = [2756, 3012, 2768, 3040, 2800, 3052, 2892, 3066, 2930, 3040, 2930, 2975, 2890, 2955, 2788.5, 2930, 2788.5, 2945, 2800, 2960, 2800, 3012]
 OWN_FENCES += [STADIUM, [2733, 2757, 2752.5, 2757, 2752.5, 2786, 2733, 2786], [2728, 2727, 2752.5, 2727, 2752.5, 2742, 2728, 2742], [2749, 3050, 2803, 3050, 2803, 3072, 2749, 3072]]
+# Juvelgatan, west of its four rows of homes: the fences between the patios (src/yards/far/juvelgatan.js)
+OWN_FENCES += [[-4228.0, -6302.0, -4207.0, -6337.2, -4212.3, -6340.4, -4233.3, -6305.1], [-4255.3, -6317.8, -4233.3, -6355.3, -4238.7, -6358.5, -4260.6, -6320.9], [-4282.2, -6333.4, -4260.7, -6371.2, -4266.1, -6374.2, -4287.6, -6336.4], [-4309.8, -6348.9, -4287.2, -6388.3, -4292.3, -6391.3, -4315.0, -6351.8]]
 # Called fences there, but white garden walls in the city's aerial photo: from the sheds to the homes of Grimmereds by, in m east and north (src/yards/traced-fences.js)
 WHITE_WALLS = shapely.MultiLineString([((-4445.3, -4756.6), (-4439.9, -4754.2)), ((-4439.5, -4766.4), (-4437.3, -4765.4)), ((-4470.1, -4806), (-4467.9, -4814), (-4466.7, -4814.6), (-4464, -4814)), ((-4354.8, -4713), (-4352.2, -4717.6)), ((-4361.1, -4681.8), (-4360.1, -4684.8)), ((-4351.8, -4674.2), (-4350.4, -4678.2)), ((-4461.4, -4796.5), (-4462, -4794.5)), ((-4449.9, -4795.6), (-4450.7, -4792.5)), ((-4435.2, -4777.1), (-4432.6, -4775.8))]).buffer(0.5)
 IRON = shapely.box(-1700, -3440, -1555, -3178)  # m east and north: Slottsskogsvallen, whose fences are railings of iron
 NO_PICKETS = shapely.union_all([shapely.box(1640, -2300, 2010, -1560), shapely.box(1400, -1945, 1640, -1690), shapely.box(1575, -2140, 1640, -1945)])  # Krokslätt's offices, brewery and blocks of flats: what would be a garden's fence is one of iron, thin and dark in the photo of 2025
+PARK_HOTEL = shapely.box(1525, -1775, 1590, -1705)  # m east and north: the forecourt of the hotel on Södra Vägen: railings of iron round its terraces; the rims of its beds are drawn by src/features/landmarks/liseberg-forecourt.js
 WIRE = shapely.MultiPoint([(-4930, 400), (-4732, 700)]).buffer(12)  # m east and north: long fences that touch gardens but are of wire, through the wood and along the parking west of Biskopsgården
 FLATS = shapely.box(-5008, 1880, -4500, 2538)  # m east and north: the yards by Svarte mosse, where only what touches a house can be a garden's
 WHITE = shapely.box(-1636, -3378, -1618, -3366)  # the way in through its rows, whose walls src/features/landmarks/slottsskogsvallen.js draws
 # The same for walls, along their middle: round the old prison of Härlanda (src/features/landmarks/harlanda-prison.js), and that same terrace of the factory
 OWN_WALLS = shapely.MultiLineString([[(2898, 1106), (2930, 1024)], [(2947, 1009), (2949, 1005), (2952, 1003), (2957, 1000), (2963, 998), (2969, 999), (2975, 1003), (2980, 1009), (2981, 1013), (2980, 1023), (2987, 1026)],
                                    [(-601, -1304.5), (-591, -1306.6), (-592, -1308), (-621, -1346)]]).buffer(2) | shapely.Polygon(np.reshape(STADIUM, (-1, 2)))
+# The walls of the terraces round the track of Slottsskogsvallen: src/features/landmarks/slottsskogsvallen-terraces.js.
+OWN_WALLS |= shapely.MultiLineString([[(-1632.5, -3190), (-1633, -3186), (-1636, -3181.9), (-1644.4, -3184.4), (-1651.9, -3187.9), (-1663.2, -3196.4), (-1671.3, -3206), (-1678.7, -3221)],
+                                      [(-1615.6, -3189.5), (-1615.2, -3186), (-1611.2, -3181.8), (-1603.7, -3183.7), (-1591.8, -3189.4), (-1581.6, -3198), (-1574.5, -3207), (-1568, -3220)],
+                                      [(-1581.9, -3209.7), (-1574.8, -3216.1), (-1574.7, -3224.5)], [(-1653.3, -3362.6), (-1660.3, -3356.8), (-1667.7, -3348), (-1670.9, -3342.7)],
+                                      [(-1590.5, -3362.9), (-1583.2, -3356.8), (-1576.7, -3349.3)]]).buffer(1)
 BESIDE = 0.8  # m from the middle of a wall to where the ground is read
 LOW, HIGH = 0.3, 1.6  # m, of a wall
 FLUSH, TERRACE = 0.1, 0.5  # m: in the inner city (INNER) a "wall" that stands up less than FLUSH is an edge in the paving, not a wall, unless the ground on its two sides differs by TERRACE; other low ones keep their height
 CELL = 0.5  # m, of the scanned ground
 STRIP = 600  # m, of it at once
-# m east and north: the linked homes at its western edge, without the tennis court south of them. What the survey calls fences between their gardens are plastered walls in the city's
-# aerial photo of 2025, and nearly all of them were measured at their top, 1.6 to 1.9 m over the ground; those that were not get TALL_WALL.
+# m east and north: the linked homes at its western edge, without the tennis court south of them. The fences between their gardens are of planks (src/yards/linked-fences.js), but go with
+# the walls here, which keep a height: nearly all of them were measured at their top, 1.6 to 1.9 m over the ground; those that were not get TALL_WALL.
 TALL_WALLS, TALL_WALL, TALL_FROM = shapely.box(-5000, -6645, -4775, -6400) - shapely.box(-5000, -6645, -4945, -6588), 1.7, (1.4, 2.0)
 TYNNERED_ROWS = shapely.box(-4332, -6400, -4190, -6290)  # m east and north: four rows of small homes that the map calls flats
-PASSING = shapely.MultiPoint([(-4375, -5917), (-4214, -6095), (-4187, -6160), (-4345, -6145)]).buffer(12)  # fences of a pitch, a car park, flats and a preschool that come near a home
+PASSING = shapely.MultiPoint([(-4375, -5917), (-4214, -6095), (-4187, -6160), (-4345, -6145), (-4958, -6595)]).buffer(12)  # fences of two pitches, a car park, flats and a preschool that come near a home
 BY_FLATS = 12  # m
 TYNNERED_BAYS = shapely.MultiLineString([  # m east and north: rows of bays drawn by src/yards/far-yards-tynnered.js and far-yards-south.js, a little nearer to a fence or a wall than the real ones
     [(-4216, -6354), (-4208, -6367)], [(-4137.8, -6255.5), (-4125, -6278.5)], [(-4340.5, -6722), (-4336.5, -6733)], [(-4094, -5178), (-4087.3, -5197)],
@@ -177,6 +185,8 @@ COTTAGE = 14  # m2, as in src/yards/allotments.js: smaller ones are sheds
 PRESCHOOL = 2.5  # m from the outline of its yard: there the game puts a fence of its own
 TERMINAL = shapely.box(-2300, -775, -1250, -600)  # m east and north: the ferries' quays at Masthuggskajen, whose fences are of steel though the huts beside them look like homes on the map
 LEFT_OUT = shapely.union_all([
+    shapely.LineString([(-4833.5, -6173.6), (-4828.5, -6168.4), (-4821.3, -6167), (-4814.1, -6170.3), (-4808.6, -6175.5), (-4803.7, -6184.8), (-4804, -6191.7), (-4814.2, -6201)]).buffer(1.5),  # the low rim of an oval of gravel behind the villas of Tynnered: src/yards/far/oval-clearing.js
+    shapely.LineString([(-4449.2, -5220.2), (-4446.6, -5221.5), (-4423.2, -5252.4), (-4375.4, -5302), (-4334.8, -5353.9), (-4325.6, -5365.8), (-4282.6, -5430.5), (-4257.9, -5464.5)]).buffer(0.6, cap_style="flat"),  # the noise wall of Tynnered: src/yards/far/tynnered-noise-wall.js
     shapely.LineString([(977.8, -3196), (982.5, -3192.2), (994.2, -3189.7), (998.8, -3212.4)]).union(shapely.LineString([(977.8, -3196), (978.6, -3199.9)])).buffer(0.3),  # the railing of a parking deck: src/features/landmarks/forselius-deck.js
     # Gamlestaden: gates to the nursery's yard and to its small pen, where the survey has none; a long table; and rows of bays that the game has a little nearer to a fence
     shapely.MultiPoint([(2457.5, 2982.5), (2454, 2992.5)]).buffer(1.6), shapely.LineString([(2753.4, 2761), (2753.4, 2780)]).buffer(1),
@@ -429,6 +439,9 @@ def district(raw, out, name, land, houses, survey, next_door):
         smooth = shapely.union_all([shapely.box(x0, -z1, x1, -z0) for x0, z0, x1, z1 in SMOOTH])
         data["blocks"] = [g for g in data["wall"] if smooth.contains(g.centroid)]
         data["wall"] = [g for g in data["wall"] if not smooth.contains(g.centroid)]
+    data["wall"] = [g for g in data["wall"] if not PARK_HOTEL.contains(g.centroid)]
+    data["railing"] += [g for g in data["steel"] if PARK_HOTEL.contains(g.centroid)]
+    data["steel"] = [g for g in data["steel"] if not PARK_HOTEL.contains(g.centroid)]
     if name in RIBBONS:
         streets = shapely.STRtree([g.buffer(BY_STREET, join_style="mitre") for g in ribbons(out) if g.intersects(land)])
         data = {kind: once(cut(beside(lines, streets), walls_of_houses, False), 0.3) for kind, lines in data.items()}  # moved ones may have come into a house, or onto another

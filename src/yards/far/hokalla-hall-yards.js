@@ -1,11 +1,13 @@
 // The ground round the three long halls and the workshop beside them in Hökälla, x -855 to -720, z -4740 to -4665, and the field of earth east of these (T65); the rest of that ground is in ./hokalla-hills.js.
 // Traced on the city's aerial photo of 2025 (CC0), metres, x east and z south, to about half a metre. Heights are guesses, and what lies in the piles.
-const SAND = '#a39684', SLABS = '#8e7f76', EARTH = '#7b7060', FIELD = '#776b58';
+const SAND = '#a39684', SLABS = '#8e7f76', EARTH = '#7b7060', FIELD = '#776b58', RUBBLE = '#625f5b';
 const WOOD = '#8b7350', GREY = '#8a8d8c', PALE = '#c9c6bd', WHITE = '#dfe0dc', BLUE = '#2f63a0', RED = '#a8533b', GREEN = '#4c6b52';
 
 /** The way between the halls and the workshop, and the yard for waste south of it. */
 export const YARDS = [
   [[[-771.5, -4738], [-757.5, -4738.5], [-760.3, -4727.5], [-749.3, -4689.5], [-744.4, -4688.8], [-722.5, -4695], [-723, -4692], [-727, -4684], [-735, -4677.5], [-741, -4674], [-752, -4674], [-757, -4680]]],
+  // The lane that led to a hall south of the field, and ends at nothing since that is gone
+  [[[-712, -4679], [-707.5, -4681], [-705.8, -4676], [-701.5, -4669], [-693.5, -4660.5], [-685, -4653.5], [-679, -4652.3], [-681, -4647.6], [-690.5, -4652], [-698, -4657], [-704, -4663], [-709, -4671.5]]],
 ];
 
 export const COURTS = [
@@ -14,6 +16,7 @@ export const COURTS = [
   [EARTH, [[-815.9, -4709], [-805.7, -4709.3], [-800.3, -4686], [-812, -4686]]], [SAND, [[-818.5, -4682], [-812, -4686], [-800.3, -4686], [-797.5, -4673.6], [-799.5, -4668.5], [-812, -4667], [-818, -4668.5]]], // between the first two
   [EARTH, [[-797.3, -4732.5], [-786.4, -4732.5], [-779.9, -4710], [-792.1, -4710]]], [SLABS, [[-785.7, -4682], [-771.6, -4682], [-769.9, -4676.5], [-770, -4674.5], [-784.2, -4672.6]]], [EARTH, [[-781, -4698.2], [-777.8, -4698.2], [-774.8, -4687], [-777.8, -4687]]], // between the next two
   [FIELD, [[-705, -4682], [-690, -4682.5], [-672, -4683], [-659, -4686], [-655, -4672], [-660, -4668], [-672, -4661.5], [-684, -4657], [-692, -4662], [-700, -4669], [-705, -4676]]],
+  [RUBBLE, [[-679.5, -4658.5], [-672, -4661.5], [-660, -4668], [-656.5, -4667], [-655.5, -4663.5], [-661, -4658.5], [-671, -4654.5], [-678, -4653.5]]], // broken stone below the field
 ];
 
 const pallets = (colour, ...at) => at.map(([x, z], i) => ['pallets', x, z, 13 + 7 * (i % 3), colour]);

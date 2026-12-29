@@ -127,9 +127,10 @@ const edges = await city.page.evaluate(async () => {
   return { m: list.length * EVERY, list };
 });
 
-// Nor may anything but a passing tram stand on the middle of one, for longer than a rider can miss: 1.5 m.
+// Nor may a wall, house, railing or water shut the middle of one, for longer than a rider can miss: 1.5 m.
 const shut = await city.page.evaluate(async () => {
   const { ctx } = window.__game, me = ctx.player.position, kept = me.clone(), EVERY = 0.5, list = [];
+  ctx.placing = true; // not traffic: a car may be just passing where the test before left the bike
   for (const s of (await ctx.load('roads')).segments) {
     if (s.c !== 'cycleway' || s.tu) continue;
     let run = null;
@@ -139,11 +140,12 @@ const shut = await city.page.evaluate(async () => {
         const x = ax + dx * k / n, z = az + dz * k / n;
         me.set(x, ctx.bridges.heightOn(s, x, z, 1) ?? ctx.groundAt(x, z), z);
         // As wide as a bike with its rider is to whatever it runs into.
-        const l = Math.hypot(dx, dz) || 1, hit = [0, -0.42, 0.42].map((o) => ctx.blockedAt(x - dz / l * o, z + dx / l * o)).find((h) => h && h.kind !== 'tram');
+        const l = Math.hypot(dx, dz) || 1, hit = [0, -0.42, 0.42].map((o) => ctx.blockedAt(x - dz / l * o, z + dx / l * o)).find(Boolean);
         if (!hit) run = null; else if (run) run.m += EVERY; else list.push(run = { x: Math.round(x), z: Math.round(z), m: EVERY, what: hit.kind });
       }
     }
   }
+  ctx.placing = false;
   me.copy(kept);
   return list.filter((r) => r.m > 1.5);
 });

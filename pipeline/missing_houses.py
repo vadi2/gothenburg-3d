@@ -9,6 +9,7 @@ Outlines and eaves are the roof edges of the city's base map (Baskarta, CC0), le
 site cabins were left out. In Johanneberg, Landala and Landala Egnahem (T51)
 those of 9 m2 and up as well: sheds, pavilions and bicycle stores in the yards. The game's ground is smoother than the real one, so sheds are at most 3.4 m high.
 The kind is what it looks like from the air, not a fact from a register.
+The hut at (479.6,1624.6) is not in the base map: its outline is read off the photo, its height a guess.
 """
 import json, pathlib, sys
 

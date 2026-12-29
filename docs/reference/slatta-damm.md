@@ -220,3 +220,17 @@ x -2110 to -1890, z -4412 to -4070, beyond the height grid: 54 homes with steep 
 - The courtyards at -2180,-2450 and -2105,-2440 each have a round of sand with swings, two more squares of sand and a paved place with seats. Which sort the small things in the sand are is a guess. So it is in the play yard at -1605,-2670.
 - The villa at -1943,-2393 has a yard of gravel behind it, up to its two sheds: seen, but a third of it lies in the shadow of the house. Not made: its round bay on the south gable, and the boats and caravans west of it.
 - **Left out:** the seats of the place in the west and in the east (the table south of the western swings is the game's own invention, on the spot where the photo has some); whether the ground north of the slab at -1491,-2297 is lawn or asphalt lies too deep in shadow.
+
+## The workshop by the main road, and the yard behind the long house at -3839,-2593
+
+- **Measured** (building survey): the outlines of the hipped house at -3815,-2586, of the pale roof that joins it to the long house and of the two grey ones north and south of it, and their eaves, 3.6 to 4.1 m above the ground.
+  The survey calls the three small ones canopies; the game gives them walls.
+- **Seen** (city's photo of 2025): both yards are asphalt from wall to wall. At the workshop, -1350,-2270, 20 white vans and 17 cars stand in rows. Its western roof is mid grey and hipped; the eastern one is brown to the north and orange-red to the south.
+- **Guessed:** walls, windows and doors.
+- **Left out:** two cars north of the workshop, for which the game's house and pavement leave no room, and the terrace and roof light at the hipped house.
+
+## Car parks and the meadow, seen straight down
+
+- **Read off the photo of 2025:** the asphalt, its edges and the cars of the lot at -2770,-2640, round the shops at -2825,-2565, of the two lots at -2875,-2740 and -2855,-2718, of the northern half of the car park at -2300,-2740, and the row of 88 bays north of the garages at -2220,-2343 with 37 cars. The meadow at -2530,-2650 has no pitches: an oval path was mown in it. In it, at -2592,-2690, lies asphalt with two goals and nets.
+- **Guessed:** how high the nets are.
+- **Left out:** wood, bins and trailers behind the shops; most bays along the eastern side of the car park at -2300,-2740.

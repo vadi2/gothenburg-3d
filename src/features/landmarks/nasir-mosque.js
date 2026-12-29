@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { UNLIT, edges, wall } from './facade.js';
 
-const BRICK = paint('#cbb083', 'brick'), TILE = paint('#a85a41', 'tile'), SHEET = paint('#adb5bc', 0), SEAM = paint('#8f969b', 0), WHITE = paint('#e4e2dc', 0), GREY = paint('#cfcfca', 'step');
+const BRICK = paint('#cbb083', 'brick'), TILE = paint('#7d574c', 'tile'), SHEET = paint('#adb5bc', 0), SEAM = paint('#8f969b', 0), WHITE = paint('#e4e2dc', 0), GREY = paint('#cfcfca', 'step');
 const AT = [-3126.6, 3419.2], MINARET = [-3098.4 - AT[0], 3415.4 - AT[1]];
 const L = (x, z) => [x - AT[0], z - AT[1]];
 const EAVES = 5.2, RIDGE = 9.1;

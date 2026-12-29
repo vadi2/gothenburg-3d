@@ -13,7 +13,8 @@ Outlines come from Overture Maps, eaves from the city's base map, roofs and what
 - **Turkosgatan** (Brf Tynnered, 362 homes): 1968, four storeys, yellow brick, hipped roofs, and every stairwell as a white strip up the wall. Planbesked SBF-2023-00522, with photos from the ground and one of the whole district from the air, looking south.
 - **Grevegårdsvägen 1 to 40**: pale walls, long bands of glazed balconies (on the photo of 2025 on the southern walls and the outer western one, on the slab in the south towards the yard), red-brown roofs. Seen on that photo from the air.
 - **The two square yards north-west of the roundabout**: red brick, pale fields between the windows, black hipped roofs. Same photo.
-- **Juvelgatan** (Hackan): four rows of two storeys, white with flat grey roofs, and double garages in front of them. Same photo.
+- **Juvelgatan** (Hackan): four rows of two storeys, white with flat grey roofs, and double garages in front of them. Same photo. On the city's aerial photo of 2025 each home has a pale and a dark vent on the roof and, on the west, all but one a patio of slabs up to a shed;
+  the city's survey has the fences between the patios. That these are of boards, their colour, the colour of the sheds' walls and the posts of the three white patio roofs are a guess.
 - **Björkhöjdsgatan 20**: about 110 small flats by Botrygg on the site of a preschool, plan in force since September 2017. Building in 2023 on the photo, finished in 2025. Decision of 10 December 2018, *Markanvisning för bostäder vid Björkhöjdsskolan*.
 
 - **Where the houses stand:** Overture's outlines in this district lay up to 2.4 m, mostly 1 to 2 m, beside the roofs the city measured from the air. 64 of its 80 houses were moved onto them (`align()` in `pipeline/far_houses.py`); the sheds are drawn from the survey itself; on the photo of 2025 they now
@@ -30,6 +31,7 @@ Outlines come from Overture Maps, eaves from the city's base map, roofs and what
 - The walls of the five new houses at Björkhöjdsgatan: no photo of them from the ground was found.
 - The colour of each villa's walls; the walls of the preschool and of both shops; doors and windows of the row houses.
 - How often a balcony comes along a slab.
+- The height of the noise wall by the motorway, 3 m; at the end of Turkosgatan the walls of the preschool and the doors on the shaded side of the block.
 - The height of the villa at (-4211, 6154), 3 m: the survey gives 1.9 m, too low for a house.
 - Which play thing stands on which sand, how wide each path is, and which of the counted cars stands in which bay.
 
@@ -42,4 +44,7 @@ The residential streets are missing: the ground beyond the map draws only the la
 ## South of z 6752
 
 There the ground of the game ends (`outskirts.bin`), and houses would hang in the air. Beyond it stand two more yards of Grevegårdsvägen, the row houses round patios, Smaragdgatan and Opaltorget with its new towers. If the ground is ever made longer, move the
-southern edge of `AREAS["frolunda"]` to -6990 and run it again: outlines and heights were looked at against the photo already.
+southern edge of `AREAS["frolunda"]` to -6990 and run it again: outlines and heights were looked at against the photo already. Then take away `turkosgatan-end-houses.json`, whose houses come with the area, and the two lines of the block in `GONE` of `pipeline/far_houses.py`.
+
+Two groups do cross the edge, with their northern ends on the ground: the slabs of Topasgatan, up to 28 m beyond it, and the white block at the southern end of Turkosgatan with its nursery, up to 60 m
+(`turkosgatan-end-houses.json`, `src/buildings/districts/turkosgatan-end.js`). From the south one sees their cellar walls over nothing. The block's yard ends at z = 6751.

@@ -81,11 +81,15 @@ const mouths = roads.filter((s) => s.tu && STREETS.has(s.c)).flatMap((s) => { co
 const [west, south, east, north] = readLayer('meta').extent_m;
 const mayLeave = (x, z) => x < west + 60 || x > east - 60 || -z < south + 60 || -z > north - 60 || mouths.some(([a, b]) => Math.hypot(a - x, b - z) < 90);
 
+// Where a bike is left standing in the lane, beside cars in a lay-by: x, z and which way it points. By turns, so that each begins with other cars: a bike set down
+// 1 m from where it was may stand right before the bumper of one that was just passing it.
+const STANDS_AT = [['Järntorget', -868.1, 882.5, 2.86], ['Mölndalsvägen', 1854.2, 2291.7, -2.5], ['Järntorget', -867.2, 882.8, 2.86], ['Mölndalsvägen', 1897.6, 2390.5, 0.47]];
+
 let city;
 try {
   city = await cityPage();
   const { page } = city;
-  const r = await page.evaluate(async ({ places, shut, open, busway }) => {
+  const r = await page.evaluate(async ({ places, shut, open, busway, standsAt }) => {
     const { ctx, land } = window.__game, breathe = () => new Promise((q) => { setTimeout(q, 0); });
     const CELL = 20, grid = new Map(), id = (i, j) => i * 100003 + j;
     for (const [kind, list] of [['shut', shut], ['open', open], ['busway', busway]]) for (const { p, half, name } of list) for (let k = 0; k + 3 < p.length; k += 2) {
@@ -201,12 +205,12 @@ try {
     let shown = 0, all = 0;
     ctx.scene.traverse((o) => { const own = o.name === 'parked-far'; if (own) all += o.count; if ((own || o.parent?.name === 'parked-far') && o.layers.mask && (own ? o : o.parent).visible) shown += o.count; });
     const air = { shown, all, about: near(800, 2100, 1500), chalmers: near(800, 2110, 60) };
-    // Straight down on the largest car park: parked.js draws all up to where parked-far.js takes over.
+    // Straight down on the largest car park: parked.js draws all, those on roofs too, up to where parked-far.js takes over.
     ctx.camera.position.set(2222, ctx.heightAt(2222, 2756) + 60, 2756);
     ctx.camera.lookAt(2222, 0, 2756.01);
     ctx._update(0.01);
     const eye = ctx.camera.position;
-    air.close = standing.filter((c) => Math.hypot(c.x - eye.x, c.y - eye.y, c.z - eye.z) < 250).length;
+    air.close = ctx.posts.filter((p) => p.kind === 'vehicle').flatMap((p) => p.items).filter((c) => Math.hypot(c.x - eye.x, c.y - eye.y, c.z - eye.z) < 250).length;
     air.drawn = ctx.stats.parkedDrawn;
     land(...places[0]);
     const deck = standing.filter((c) => Math.hypot(c.x + 3314, c.z - 3866) < 60 && ctx.terraceAt(c.x, c.z)).map((c) => c.y + 0.08 - ctx.heightAt(c.x, c.z)); // 0.08: LIFT in parked.js
@@ -230,8 +234,30 @@ try {
       return { at: `${Math.round(x)} ${Math.round(z)}`, ends, room, inside: ends.some(([ex, ez]) => ctx.blockedAt(ex, ez) || ctx.parkedAt(ex, ez, ctx.heightAt(ex, ez))) };
     });
     const { x0, z0, cols, rows, cell } = ctx.terrain, ground = [x0, z0, x0 + (cols - 1) * cell, z0 + (rows - 1) * cell];
-    return { ground, motorcycles, busways, own, hairpins, islands, air, crowded, deck, roofs, driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, quay, lot, passed, raised, lined, square: window.__game.ctx.stats.skanstorget?.cars ?? 0, market: window.__game.ctx.stats.kungstorget?.cars ?? 0, errors: window.__game.errors };
-  }, { places, shut, open, busway });
+    // A bike left standing in the lane: they go round it at Järntorget; on Mölndalsvägen there is hardly room to.
+    const atStreet = [...hits], round = {}, stranded = [];
+    hits.clear();
+    for (const [name, x, z, turn] of standsAt) {
+      land(x, z);
+      ctx.player.spawn(x, z, turn);
+      const went = new Set(), beside = new Map(), sin = Math.sin(turn), cos = Math.cos(turn);
+      for (let i = 0; i < 1500; i++) {
+        ctx._update(0.1);
+        for (const v of ctx.traffic.vehicles) {
+          const on = (v.x - x) * sin + (v.z - z) * cos, half = v.type.length / 2; // m beyond the bike
+          if (Math.abs(v.dodge) < 0.4 || Math.abs(on) > 22) continue;
+          hitsKerb(v);
+          const stands = v.speed < 0.05 && v.room > 6 && Math.abs(on) < half + 0.9 && Math.hypot(v.x - x, v.z - z) < half + 3 ? (beside.get(v) ?? 0) + 1 : 0; // room: not in a queue
+          beside.set(v, stands);
+          if (stands === 300) stranded.push(`${v.type.name} at ${name}`);
+          if (on > half) went.add(v);
+        }
+        if (i % 25 === 0) await new Promise((r) => setTimeout(r));
+      }
+      round[name] = (round[name] ?? 0) + went.size;
+    }
+    return { ground, motorcycles, busways, own, hairpins, islands, air, crowded, deck, roofs, driving: [...driving], wrong: [...wrong], parked, against: [...against], vanished, oneway, stuck: [...stuck], hits: atStreet, round, stranded, hitsRound: [...hits], atKerb: [...kerbs.values()].flat().length, seen, buses, cars, quay, lot, passed, raised, lined, square: window.__game.ctx.stats.skanstorget?.cars ?? 0, market: window.__game.ctx.stats.kungstorget?.cars ?? 0, errors: window.__game.errors };
+  }, { places, shut, open, busway, standsAt: STANDS_AT });
   console.log(`Watched ${r.seen} vehicles for a minute each in ${places.length} of ${all.length} places, and ${r.cars} parked cars`);
   check('vehicles were about', r.seen > places.length * 10 && r.cars > 500);
   check('nobody drives on a closed street', !r.driving.length, r.driving.map((d) => d.join(' ')).join('; '));
@@ -239,6 +265,8 @@ try {
   check('no car is parked on a closed street', !r.parked.length, r.parked.slice(0, 30).join('; '));
   check('nobody drives the wrong way in a one-way street', !r.against.length && r.oneway > 10_000, `${r.oneway} sightings ${r.against.map((d) => d.join(' ')).join('; ')}`);
   check('nobody drives into a parked car', !r.hits.length && r.atKerb > 1000 && r.lot > 200 && r.passed > 0, `${r.atKerb} cars, ${r.lot} of them on squares; ${r.passed} sightings among those on Kungstorget; ${r.hits.map((d) => d.join(' ')).join('; ')}`);
+  check('nor to get round a bike that stands in the lane', !r.hitsRound.length && r.round['Järntorget'] > 0, `${Object.entries(r.round).map(([at, n]) => `${n} went round at ${at}`).join(', ')}; ${r.hitsRound.map((d) => d.join(' ')).join('; ')}`);
+  check('and nobody stops for good half way round it', !r.stranded.length, r.stranded.join('; '));
   check('buses drive on streets of their own', r.busways > 9500 && r.own > 0, `${Math.round(r.busways)} m of lanes, ${r.own} sightings`);
   check('and get on from every one of them', !r.hairpins.length && !r.islands.length, `turning on the spot: ${r.hairpins.join('; ')}; joined to nothing: ${r.islands.join('; ')}`);
   check('nobody drives side by side where there is one lane, or no room beside parked cars', !r.crowded.length, r.crowded.join('; '));

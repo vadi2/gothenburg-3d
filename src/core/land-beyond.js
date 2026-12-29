@@ -1,4 +1,5 @@
 // The land round the city, data/outskirts.bin: asked for once, for what is drawn of it (features/outskirts.js) and for the map (ui/map/).
+import { roundBends } from './far-streets.js';
 import { inflate } from './unpack.js';
 
 let asked = null;
@@ -33,8 +34,19 @@ export function read(buf) {
   return { ...head, h, ground, x, z, ...boxes, way };
 }
 
-/** Every street, path, hedge and bed: [its number, its kind, its points]. */
-export function* mappedLines({ way, streets, unit, x0, z0 }) {
+const LARGE = 5; // the last place in STREETS of the pipeline of those with round bends, the ramps. The smaller ones lie close to houses and gardens
+const rounded = new WeakMap(); // for each land: the lines of its large streets, by number
+
+/** Every street, path, hedge and bed: [its number, its kind, its points]. Nobody may change them. */
+export function* mappedLines(land) {
+  if (!rounded.has(land)) {
+    const large = [...asMapped(land)].filter(([, kind, line]) => kind <= LARGE && line.length > 1), bends = roundBends(large.map(([, , line]) => line));
+    rounded.set(land, new Map(large.map(([s], i) => [s, bends[i]])));
+  }
+  const large = rounded.get(land);
+  for (const [s, kind, line] of asMapped(land)) yield [s, kind, large.get(s) ?? line];
+}
+function* asMapped({ way, streets, unit, x0, z0 }) {
   for (let s = 0, first = 0; s < streets; first += way.count[s++]) yield [s, way.kind[s] & 15, Array.from({ length: way.count[s] }, (_, i) => [x0 + way.x[first + i] * unit, z0 + way.z[first + i] * unit])];
 }
 

@@ -13,7 +13,7 @@ The hospital of 1872 stood here, by Victor von Gegerfelt; it got new wards in th
 - **A school** in three wards of the 1960s with a glass passage before them (-826 to -772,-4706). Between the wards and round them lie builders' goods on sand and earth, and a yard for waste with red and blue open containers (-742,-4682), before the workshop: `src/yards/far/hokalla-hall-yards.js`.
 - **A ward that stands alone** (-794,-4610), of the early 1960s: smooth white plaster on a light grey storey, three floors that fall to two up the slope.
 - **The boiler house** of 1956 (-641,-4674): two halves of red brick, whose roofs fall away from each other.
-- **The staff house** (-781,-4881), yellow plaster, a steep dark roof.
+- **The staff house** (-781,-4881), yellow plaster, a steep dark roof; its low wing in the south-west is taken to be the same.
 
 ## Outside it
 - **The house round two courts** (-230,-4627), one storey high or two, under a dark roof that falls to all sides, its courts paved but for a strip of lawn, inside a fence on a hill in the wood.
@@ -22,3 +22,6 @@ The hospital of 1872 stood here, by Victor von Gegerfelt; it got new wards in th
 
 ## Guesses
 Slabs before the houses have the tone the photo shows, lighter, darker or redder; those in the shade keep one grey. The rows of cars are as full as on the one day of the photo. The colour of the house round the courts and of the water tower are read from above. Lanes, walks and woodland paths are OpenStreetMap's lines (`pipeline/far_small_streets.py`), as wide as their kind is as a rule; where Team A lays a real street, its line goes from the file of lanes.
+
+**From straight above** (aerial photos of 2023 and 2025). West of the hall at (-640,-4675) lies a field of bare earth with broken stone along its southern edge, where a second hall stood: the survey still has its outline, both photos show it gone, and its lane ends at nothing (-680,-4650).
+Oak wood reaches the walls of the hall in the south and those of the long block at (-794,-4610) all round but for its car park: the last two outlines of `SEEN` in `pipeline/outer_woods.py`.

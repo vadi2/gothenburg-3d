@@ -213,8 +213,8 @@ List `pipeline/guldringen-west.json`, looks `src/buildings/districts/guldringen-
 - **Beryllgatan, known** (city museum, Moderna Göteborg, page 362, with a photo): HSB, 1969, three storeys round open yards, walls of concrete with red and grey stone in level bands, ridged roofs of felt, corner houses that are higher and stand on pillars. The colours are those of the photo.
 - **Guldringen, known:** as its eastern half, above. Where each winding stair stands is seen in the photo of 2025.
 - **Seen in the aerial photo of 2025:** all roofs and their colours, solar cells on the inner slopes of Beryllgatan and on three villas, the pale roofs, cream southern walls and balconies of the four slabs at -4920,5520, the orange roof of the school. The six low links between the garages and the terraces in the south-east are drawn off it.
-- **A guess:** the walls of the school, the food hall, the shops and nearly all villas; that the raised corners have four storeys; the doors, but for Beryllgatan's.
-- **Left out:** the pillars and the way through under the raised corners, the balconies let into the walls of Beryllgatan (they hang outside), the school's white canopies.
+- **A guess:** the walls of the school, the food hall, the shops and nearly all villas; that the raised corners have three storeys over an open ground floor, how many pillars carry them, and the doors under them; the other doors, but for Beryllgatan's.
+- **Left out:** the way through from under the raised corners into the yards of Beryllgatan, the school's white canopies.
 - **The six yards of Beryllgatan** (`src/yards/far/beryllgatan.js`, `src/yards/beryllgatan-blocks.js`, T70, 27 December): drawn once and set down six times, since the photo of 2025 shows the same paths, beds and ways to the doors in each to within half a metre; the path that winds from the south to the garden house, the sand, the places between hedges and where a tower and swings stand are read for each yard (in the first, -4660,5480, trees hide that path: as in the second). **Doors** (`src/buildings/districts/beryllgatan-doors.js`): where a path runs up to the wall. **A guess:** the paths and doors in the shade of the south-western wing and behind the houses, as in the lit wing; which shrubs and how high; that the dark things at both ends of the sand are tables with benches; what the play things look like.
 
 ## The car dealer and the halls by the motorway, x -4160 to -3955, z 5465 to 5720 (T70, 25 December)
@@ -235,10 +235,12 @@ List `pipeline/grimmered-dealer.json`, looks `src/buildings/districts/grimmered-
 - **Seen in the aerial photo of 2025:** asphalt, slabs, pitches, ball court, bays and how full they are.
 - **A guess:** the walls of the long house (-4474,5898), of Johannesgården (-4396,6081) and its neighbour, of the villas and sheds; the height of the fence.
 - **Not there yet:** the street past the school and the church, which is missing among the streets.
+- **The school's southern yard and the round playground at (-4030, 6115)**, off the aerial photo of 2025 (28 December): the beds, the painted court with its rays, the steps, the sand of the long jump, the goals and seats, and the playground's rings and surfaces are where the photo has them. Heights, what grows in the beds and the sorts of play things are a guess; the gravel pitch was far too white and has the photo's grey now.
 
 ## Three villas that were wrong
 -3797,3318: a green curved roof with a flat wing on either side and a garage of its own; -3934,3564: a dark roof with a lower, flat part at the back; -3633,3209: orange and pink-red slopes in stepped parts.
-The first two are cut at the seams the aerial photos show (`pipeline/blocks/grimmered.py`), their heights guessed from the shadows; the third got its roof in `grimmered-roofs.js`. The walls are a guess. The preschool's court on Järnbrottsgatan is paved as in the photo (`pipeline/asphalt_yards.py`).
+The first two are cut at the seams the aerial photos show (`pipeline/blocks/grimmered.py`), their heights guessed from the shadows; the third got its roof in `grimmered-roofs.js`. The walls are a guess. The preschool's court on Järnbrottsgatan is paved as in the photo (`pipeline/asphalt_yards.py`). On it lie reddish gravel between
+the three houses, a round plot (the tree in its middle is not in the game yet), a square one, and south of them a lawn inside a ring of asphalt (`src/yards/grimmered-grounds.js`, air 2021). That something to play on stands in each plot can be seen, which things they are is a guess.
 
 ## Dalaskolan, -3890,3185
 Limewashed brick of 1923 and 1924 under a broken roof of slate, drawn by Ernst Bernhard; annexe of 1930 (Book). From the air: a hall with a red sheet roof between the two,
@@ -251,8 +253,9 @@ Sweden's first purpose-built mosque, 1976, enlarged to its present size in 2001 
 | Part | | How we know |
 |---|---|---|
 | Walls | Yellow brick, two floors; white bays with a window on each floor | South side: Photo. The other sides are a guess |
-| Roof | Red tiles; the bays end in folded points of sheet metal, four and four on the west wing, three on the west front | Air 2021 and 2025 |
+| Roof | Dark red-brown tiles; the bays end in folded points of sheet metal, four and four on the west wing, three on the west front | Air 2021 and 2025 |
 | North front | Three wider gables under tiles, the middle one largest | Air; brick and windows are a guess |
+| Yard | One floor of reddish gravel from the house to the street, no lawn and no drive round it; two beds by the south front, bare earth in the game so far; cars in a row along the street, a few in the west; asphalt behind the low wing (`src/yards/grimmered-grounds.js`) | Air 2021 and 2025. |
 | Porch | -3126.6,3419: brick piers, white front, round-headed window over the doors, small metal dome | Photo |
 | Large dome | About 6 m across on a square base, on the ridge of the slanting east wing, -3110,3420 | Size from Air, height from Photo |
 | Minaret | Eight sides, white, two galleries, metal dome, -3098,3415; about 11 m, a metre or two either way | Photo and the lean in Air |

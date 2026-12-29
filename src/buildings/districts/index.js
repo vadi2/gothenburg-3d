@@ -2,6 +2,7 @@
 import { POSTWAR } from '../postwar.js';
 import * as anggardenNew from './anggarden-new.js';
 import * as anggardenRows from './anggarden-rows.js';
+import * as anggardenFelt from './anggarden-felt.js';
 import * as anggarden from './anggarden.js';
 import * as anggardenWest from './anggarden-west.js';
 import * as anggardenVillas from './anggarden-villas.js';
@@ -77,6 +78,7 @@ import * as lokattsbacken from './lokattsbacken.js';
 import * as guldringenWest from './guldringen-west.js';
 import * as hagenShops from './hagen-shops.js';
 import * as hagenCoast from './hagen-coast.js';
+import * as onneredRows from './onnered-rows.js';
 import * as pavelundWest from './pavelund-west.js';
 import * as onnered from './onnered.js';
 import * as bergsjonEast from './bergsjon-east.js';
@@ -100,6 +102,7 @@ import * as grimmeredHill from './grimmered-hill.js';
 import * as grimmeredDealer from './grimmered-dealer.js';
 import * as grimmeredGates from './grimmered-gates.js';
 import * as grimmeredSchool from './grimmered-school.js';
+import * as nyaVarvetCentre from './nya-varvet-centre.js';
 import * as nyaVarvetEast from './nya-varvet-east.js';
 import * as nyaVarvetQuays from './nya-varvet-quays.js';
 import * as hisingenFloors from './hisingen-floors.js';
@@ -122,6 +125,7 @@ import * as flatas from './flatas.js';
 import * as kaveros from './kaveros.js';
 import * as hogsbotorp from './hogsbotorp.js';
 import * as hogsbohojd from './hogsbohojd.js';
+import * as hogsboTops from './hogsbo-tops.js';
 import * as harlanda from './harlanda.js';
 import * as harlandaAnnexes from './harlanda-annexes.js';
 import * as kalltorp from './kalltorp.js';
@@ -358,10 +362,13 @@ import * as utbyWest from './utby-west.js';
 import * as utbyNorthWest from './utby-north-west.js';
 import * as utbyRim from './utby-rim.js';
 import * as kortedalaEdge from './kortedala-edge.js';
+import * as kortedalaNorth from './kortedala-north.js';
+import * as bellevue from './bellevue.js';
 // T55
 import * as openPlaces from './open-places.js';
 import * as molndalCentre from './molndal-centre.js';
 import * as brannas from './brannas.js';
+import * as golfClub from './golf-club.js';
 // T56
 import * as ostraBergsjon from './ostra-bergsjon.js';
 import * as savedalenWest from './savedalen-west.js';
@@ -387,13 +394,17 @@ import * as abyEast from './aby-east.js';
 // T60
 import * as jarnbrottNorth from './jarnbrott-north.js';
 import * as frolundaTorgEast from './frolunda-torg-east.js';
+import * as hospitalRoofs from './hospital-roofs.js';
+import * as steppedVillas from './stepped-villas.js';
 import * as jarnbrottVillas from './jarnbrott-villas.js';
 import * as dragspelsgatan from './dragspelsgatan.js';
 import * as tofta from './tofta.js';
 // T61
 import * as hogsboWorks from './hogsbo-works.js';
+import * as hogsboRoofs from './hogsbo-roofs.js';
 import * as ryaDepots from './rya-depots.js';
 // T62
+import * as biskopDeck from './biskop-deck.js';
 import * as eklandaWest from './eklanda-west.js';
 import * as langeberg from './langeberg.js';
 // T63
@@ -422,6 +433,10 @@ import * as eastEdge from './east-edge.js';
 import * as karingberget from './karingberget.js';
 import * as fiskeback from './fiskeback.js';
 // T70
+import * as hallstenshagen from './hallstenshagen.js';
+import * as gardenHuts from './garden-huts.js';
+import * as outbuildingRoofs from './outbuilding-roofs.js';
+import * as turkosgatanEnd from './turkosgatan-end.js';
 // T71
 // T72
 // T73
@@ -429,6 +444,9 @@ import * as karrdalen from './karrdalen.js';
 import * as grinnekullen from './grinnekullen.js';
 import * as brunnehagen from './brunnehagen.js';
 import * as slattaDammen from './slatta-dammen.js';
+import * as slattaDammLast from './slatta-damm-last.js';
+import * as steppedSchool from './stepped-school.js';
+import * as tuveNewSchool from './tuve-new-school.js';
 // T74
 import * as ballskar from './ballskar.js';
 import * as exportgatan from './exportgatan.js';
@@ -442,6 +460,7 @@ const DISTRICTS = [
   anggardenVillas, // and this one
   anggardenGarages, // and this one
   anggardenWest,
+  anggardenFelt, // before the list for all of Änggården
   anggarden,
   avenyn,
   bagaregarden,
@@ -496,7 +515,7 @@ const DISTRICTS = [
   aby,
   // T54
   // T55
-  openPlaces, molndalCentre, brannas,
+  openPlaces, molndalCentre, brannas, golfClub,
   // T56
   ostraBergsjon, // before westernVillas, which gives every row a flat roof
   utbyNorth, // before utbyHills too
@@ -515,11 +534,13 @@ const DISTRICTS = [
   // T60
   jarnbrottNorth,
   frolundaTorgEast,
+  hospitalRoofs, steppedVillas,
   jarnbrottVillas,
   dragspelsgatan,
   tofta,
   // T61
   hogsboWorks,
+  hogsboRoofs,
   ryaDepots,
   // T62
   eklandaWest, // before onnered, which takes every row beyond the map
@@ -543,6 +564,8 @@ const DISTRICTS = [
   karingberget, // before westernVillas
   fiskeback, // before westernVillas
   // T70
+  hallstenshagen, // before westernVillas
+  turkosgatanEnd,
   // T71
   // T72
   // T73
@@ -550,6 +573,8 @@ const DISTRICTS = [
   grinnekullen,
   brunnehagen,
   slattaDammen,
+  slattaDammLast,
+  steppedSchool, tuveNewSchool,
   // T74
   ballskar, selma,
   exportgatanNorth, exportgatan, // the first before the second, which gives the rest there a look
@@ -557,6 +582,7 @@ const DISTRICTS = [
   hagen, // after grimmered
   hagenChurch, // likewise, and before hagenWest, which takes every row of homes that has no look yet
   nyaVarvet, // likewise
+  nyaVarvetCentre,
   nyaVarvetEast,
   nyaVarvetQuays,
   pavelund, // likewise
@@ -565,6 +591,7 @@ const DISTRICTS = [
   guldringenWest,
   hagenShops,
   hagenCoast,
+  onneredRows, // before pavelundWest and onnered
   pavelundWest,
   onnered,
   bergsjonEast, utbyEast, partilleWest, // before westernVillas, which takes every roof that has no look yet
@@ -576,7 +603,7 @@ const DISTRICTS = [
   // T52
   // T53
   // T54
-  utbyWest, utbyNorthWest, utbyRim, kortedalaEdge,
+  utbyWest, utbyNorthWest, utbyRim, kortedalaEdge, kortedalaNorth, bellevue,
   // T55
   // T56
   // T57
@@ -620,16 +647,17 @@ const DISTRICTS = [
   grimmeredWorks, grimmeredSouthWorks, grimmeredFlats, grimmeredHill, grimmeredDealer, grimmeredGates, grimmeredSchool,
   grimmeredTops,
   grimmeredFloors,
-  raisedCellars, // after all that give a house in and round Grimmered its look
   gubbero,
   guldheden,
   guldhedenSingles,
   hogsbo,
   hogsbotorp,
+  raisedCellars, // after all that give a house in and round Grimmered and in Högsbotorp its look
   beyondHogsbo,
   flatas,
   kaveros,
   southOfTheHospital,
+  biskopDeck, // before the districts round it
   biskopsgarden,
   mistralen,
   worksWest, // before biskopsgardenWest, which takes every house in its rectangle that has no look yet
@@ -639,12 +667,15 @@ const DISTRICTS = [
   bifrost,
   gruvgatan,
   hogsbohojd,
+  hogsboTops,
   torpaHospital,
   vastraTorpa, // before Kålltorp and Rosendal, which have a look for some of its houses
   easternEdge, // before Kålltorp and Rosendal, which have rules for all that is left
   bjorkekarrVillasEast,
   stensjonFar, // before easternEstates, as kviberg
   easternEstates, // beyond the map, in a list of their own
+  gardenHuts, // after all that give one of them a look: only door and roof
+  outbuildingRoofs, // likewise: only roofs, and the look of nine wide garages
   robertshojdTiles, // after easternEstates, whose colours it replaces
   harlanda, harlandaAnnexes,
   kalltorp,

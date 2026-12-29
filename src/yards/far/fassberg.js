@@ -1,4 +1,4 @@
-// Mölndal's west round Eklanda (T63): the streets at Strågatan, Fässbergs by with its farms, the car dealers on Jolengatan and the works on Alfagatan. Lines from OpenStreetMap; yards and rows of cars west of x 620 off the photo of 2021
+// Mölndal's west round Eklanda (T63): the streets at Strågatan, Fässbergs by with its farms, the car dealers on Jolengatan and the works on Alfagatan. Lines from OpenStreetMap; yards and rows of cars west of x 620, and south of z 6362 west of x 850, off the photo of 2021
 // that the City of Gothenburg gives away (CC0). See pipeline/fassberg.py and docs/reference/fassberg.md. Format: ../far.js.
 import { FASSBERG_ASPHALT, FASSBERG_ROWS, FASSBERG_SLABS } from '../fassberg-ground.js';
 

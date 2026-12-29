@@ -1,10 +1,11 @@
 // Topasgatan, Briljantgatan and the west of Skattegårdsvägen in Tynnered, x -4000 to -3000, z 5770 to 6750 (T57): Bostadsbolaget's long blocks of brick from 1964 to 1967, the white slabs along the tram, slabs of yellow brick under tiles, the tower of ten floors
 // of the 2010s or later on Briljantgatan, decks for cars, a food hall, schools. Outlines and heights: the city's survey (pipeline/far/topasgatan.json); roofs and the walls towards the south: the aerial photo of 2025.
-// Brick and window bands on Topasgatan, and the tower: pictures in the city's programme for Tynnered. The walls in the west follow their neighbours in tynnered.js; those of the schools and small houses are a guess. docs/reference/frolunda.md
+// Brick and window bands on Topasgatan, and the tower: pictures in the city's programme for Tynnered. The walls in the west follow their neighbours in tynnered.js; those of the schools and small houses are a guess; the church in Tynnered: a photo, see frolunda-art.js. docs/reference/frolunda.md
 import { INDUSTRY, MODERN, PLAIN } from '../styles.js';
 import { DECKS } from '../../yards/far/topasgatan.js';
 import { DECK, floorsOf, pinDecks } from './backa.js';
-import { all, flat, floors, markStores, nameLooks, settleHouses, store } from './settle.js';
+import { lay, openRoofs } from './roof-pieces.js';
+import { WEATHERED, all, chimneys, flat, floors, markStores, nameLooks, settleHouses, store } from './settle.js';
 
 const SEDUM = '#6b6340', WHITE = '#e8e6de', STONE = '#b9b5aa', GREY = '#66747f', TILES = '#b56a4b';
 /** The walls of a parking house on a slope, `high` above its zero, with a band `mid` between two floors; `walls`: [the middle of each, its ways in]. They are closed: no light falls through them into the shadow on the aerial photo. */
@@ -25,14 +26,25 @@ const topas = (more) => hipped('#985a45', GREY, { brick: 1, balcony: { cols: [WH
   windows(0.5, 0.86), { from: 0.86, upto: 1, first: 1, loggias: '#dfddd4', n: 1 }] }] }, ...more });
 
 /** Briljantgatan: white walls, balconies drawn in between them, lift houses on the roof. Slabs lie along ACROSS or stand along ALONG. */
-const ACROSS = [0.983, 0.183], ALONG = [0.182, -0.983], SOUTH = [0.18, -0.98], EAST = [0.98, 0.18], GREEN = '#8c9a86', RUST = '#9a5a4a';
-const white = (to, rail, more) => hipped(WHITE, GREY, { balcony: { cols: [rail], every: 4, from: 0, to, min: 14 }, ...more });
-const lift = (x, z, way, h = 14) => ({ ring: plot(x, z, way, 5, 2.9), h, wall: '#7d8a94', gable: '#7d8a94', blind: 1, noPlant: 1, deck: '#7d8a94', cap: '#6b7780' });
+const ACROSS = [0.983, 0.183], ALONG = [0.182, -0.983], SOUTH = [0.18, -0.98], EAST = [0.98, 0.18], GREEN = '#8c9a86';
+export const RUST = '#9a5a4a';
+export const white = (to, rail, more) => hipped(WHITE, GREY, { balcony: { cols: [rail], every: 4, from: 0, to, min: 14 }, ...more });
+export const lift = (x, z, way, h = 14) => ({ ring: plot(x, z, way, 5, 2.9), h, wall: '#7d8a94', gable: '#7d8a94', blind: 1, noPlant: 1, deck: '#7d8a94', cap: '#6b7780' });
 
 /** The slabs by the interchange, as those next to them on Smyckegatan: yellow brick under orange tiles. */
-const WEST = [-0.87, -0.5], DOWN = [0.5, -0.87], SLOPE = [0.494, 0.869];
-const honey = (to, more) => hipped('#cfa564', undefined, { felt: TILES, tiles: 1, pitch: 0.34, brick: 1, foot: [0.8, STONE], balcony: { cols: [WHITE], every: 2, from: 1, min: 14, to }, ...more });
+const WEST = [-0.87, -0.5], DOWN = [0.5, -0.87];
+const fields = (...spans) => spans.map(([from, to]) => `${from}:${to},-1.2:-5.6`).join(' ');
+// Their tiles have weathered to brown. Small roofs stand over the stairs (`gables`, words for ../gables.js), chimneys on the ridge, solar panels in fields (`panels`, see ../panels.js), all where the aerial photo of 2025 has them.
+/** Where the paths meet the wall of the southern house in that photo, on the side of its balconies: [x, z, ...], each a door. */
+const PATH_ENDS = [-3982, 5957.4, -3973.9, 5971.7, -3966.2, 5985.2, -3957.8, 6000, -3949.9, 6013.9, -3942, 6027.8, -3933.8, 6042.1, -3925.9, 6056];
+const honey = (to, more) => hipped('#cfa564', undefined, { ...WEATHERED, brick: 1, foot: [0.8, STONE], balcony: { cols: [WHITE], every: 2, from: 1, min: 14, to }, ...more });
+/** Tynnereds kyrka: one reddish brown brick for the church, its tower and the office. */
+const CHURCH = '#836152', PARISH = [{ kind: 'parish', brick: CHURCH, min: 0.9 }];
 const low = (wall, felt, more) => flat(wall, felt, { style: MODERN, ...more });
+
+/** A deck in two halves behind a wall along x: the western one of darker asphalt; huts at both ends of the bays beside the wall, and between them a passage with walls from one z to the other. */
+const halved = (x, north, [from, to], south) => ({ ...DECK, felt: '#7b7b7a', works: [lay('ash', x - 16.4, north, x, south, 0.04), lay('pale', x - 0.15, north, x + 0.15, south, 1), lay('light', x + 0.4, north, x + 5.6, north + 2.4, 2.4), lay('light', x + 0.4, south - 5, x + 5.6, south, 2.4),
+  ...[from, to].map((z) => lay('pale', x, z - 0.12, x + 5.6, z + 0.12, 1))] });
 
 const { LOOKS, named } = nameLooks('topas', [
   ...floors(3, [[-3609.8, 6625.4, topas()]]), // 9.5 m high, the others 10.7 or more
@@ -50,18 +62,22 @@ const { LOOKS, named } = nameLooks('topas', [
   ...floors(3, [[-3912, 6416.55, white(EAST, GREEN, { tower: [lift(-3913.5, 6388.5, ALONG, 12.2), lift(-3921.5, 6433, ALONG, 12.2)], cells: [...cells(-3917.5, 6410, ALONG, 12), ...cells(-3911.4, 6377, ALONG, 6)] })],
     [-3925.65, 6559, white(EAST, RUST, { tower: [lift(-3921, 6520, ALONG, 12), lift(-3936, 6602, ALONG, 12)], cells: [...cells(-3928, 6558, ALONG, 24), ...cells(-3915, 6503, ALONG, 9)] })]]),
   // Yellow brick under tiles, and the northernmost slab on Turkosgatan
-  ...floors(4, [[-3992.05, 6010.85, honey(DOWN)], [-3948.25, 6003.15, honey(WEST, { cells: cells(-3966, 5973, SLOPE, 16, [3.2]) })], [-3998.25, 6172.55, honey(WEST)]]),
-  ...floors(3, [[-3955.3, 6049.2, honey(WEST, { cells: cells(-3955.3, 6049.2, SLOPE, 23, [3.2]) })], [-3881.3, 6070.65, honey(WEST)], ...all(honey(DOWN), [[-3932.1, 6120.85], [-3914.85, 6144.55]]),
+  ...floors(4, [[-3992.05, 6010.85, honey(DOWN, { chimneys: chimneys(-0.15, 0.46, 0.53), panels: '-14.3:-9.5,-1.6:-5.4 -9.5:-4.3,-3.4:-5.4 -4.3:-0.8,-2.4:-5.4 0.6:3.6,-2.3:-5.4 3.6:9.2,-3.3:-5.4 9.2:12.6,-1.6:-5.4' })],
+    [-3948.25, 6003.15, honey(WEST, { doorsAt: PATH_ENDS, gables: 'Hip X D@-40:5.4 D@-7.5:5.4 D@8.5:5.4 D@41:5.4', chimneys: chimneys(0.15, 0.23, 0.395, 0.6, 0.715), panels: fields([-56.3, -51.5], [-50.5, -45.6], [-36.5, -29], [-28, -21.2], [-20.5, -11.2], [-3.8, 4.4], [11.2, 20.6]) })],
+    [-3998.25, 6172.55, honey(WEST, { gables: 'Hip X U@-7.5:5.4 U@8.3:5.4', chimneys: chimneys(-0.12, 0.48, 0.54) })]]),
+  ...floors(3, [[-3955.3, 6049.2, honey(WEST, { gables: 'Hip X U@-9:5.4 U@7:5.4', chimneys: chimneys(-0.12, 0.2, 0.56, 0.8), panels: fields([-27, -13.5], [-12.5, -10], [-7.5, 9.5], [11.5, 28]) })],
+    [-3881.3, 6070.65, honey(WEST, { chimneys: chimneys(0.15, 0.24, 0.456, 0.78) })], [-3932.1, 6120.85, honey(DOWN, { chimneys: chimneys(0.12, 0.2, 0.37, 0.56, 0.74) })], [-3914.85, 6144.55, honey(DOWN, { chimneys: chimneys(-0.15, 0.2, 0.374, 0.586, 0.75) })],
     [-3998.45, 6441.9, hipped('#c2a06a', '#707f88', { brick: 1, foot: [0.9, STONE], wells: { col: WHITE, every: 21, bare: 1 }, balcony: { cols: [WHITE], every: 2, from: 1, min: 14, to: [-0.88, -0.48] } })]]),
   // A hall under facets of grey sheet round a higher eight-sided middle with solar cells
   [-3683.2, 6204.2, hipped('#d3cdc0', '#76828b', { style: MODERN, tower: [{ ring: [-3691.2, -6185.6, -3683.1, -6185.6, -3676, -6191.2, -3676, -6205.3, -3683, -6212, -3691, -6212, -3697.9, -6205.3, -3697.9, -6191.2], h: 8.7, wall: '#d3cdc0', noPlant: 1, deck: '#3b4657', cap: '#8a959c' }] })],
   // Tynnered's church: brick, the parish rooms under grey sheet round a higher nave of green copper; and its bell tower, 12 m high
-  [-3998.2, 6351.15, hipped('#a5684c', '#8d999b', { style: MODERN, brick: 1, tower: [
-    { ring: [-3998.1, -6349.6, -3991.9, -6361.1, -4006.5, -6369, -4012.7, -6357.5], h: 11, wall: '#a5684c', gable: '#a5684c', brick: 1, blind: 1, noPlant: 1, top: '#a5cbb5', cap: '#b9d8c6' },
-    { ring: [-4012.7, -6357.5, -4006.5, -6369, -4011.9, -6371.9, -4018.1, -6360.4], h: 12, wall: '#a5684c', gable: '#a5684c', brick: 1, blind: 1, noPlant: 1, top: '#7d878b', cap: '#9aa3a5' }] })],
-  [-3976.75, 6361.05, flat('#a5684c', '#6b7a80', { style: PLAIN, brick: 1, blind: 1, shut: 1, cap: '#cfd6d4' })],
+  [-3998.2, 6351.15, hipped(CHURCH, '#8d999b', { style: MODERN, brick: 1, foot: undefined, art: PARISH, tower: [
+    { ring: [-3998.1, -6349.6, -3991.9, -6361.1, -4006.5, -6369, -4012.7, -6357.5], h: 11, wall: CHURCH, gable: CHURCH, brick: 1, blind: 1, noPlant: 1, top: '#a5cbb5', cap: '#b9d8c6' },
+    { ring: [-4012.7, -6357.5, -4006.5, -6369, -4011.9, -6371.9, -4018.1, -6360.4], h: 12, wall: CHURCH, gable: CHURCH, brick: 1, blind: 1, noPlant: 1, top: '#7d878b', cap: '#9aa3a5' }] })],
+  [-3976.75, 6361.05, flat(CHURCH, '#6b7a80', { style: PLAIN, brick: 1, blind: 1, shut: 1, cap: '#3b302d', art: [{ kind: 'belfry', brick: CHURCH, min: 3, max: 4.1 }, { kind: 'beams', brick: CHURCH, min: 4.2 }] })],
+  ...floors(1, [[-3964.15, 6344.15, low(CHURCH, '#909898', { brick: 1, cap: '#3b302d', board: 0.6, art: PARISH })]]),
   // Schools, the church by Näsetvägen, the food hall, the inn, the works by the tram
-  ...floors(1, [...all(low('#b58a5c', '#909898', { brick: 1 }), [[-3964.15, 6344.15], [-3965.45, 6387.25]]), [-3150.85, 6734.5, low('#a87a55', '#6f7b84', { brick: 1 })], [-3735.55, 6311.15, low('#8a5f45', '#8d6a56', { brick: 1, cap: '#6d5547' })], [-3735.3, 6325.4, low('#8a5f45', '#b08878', { brick: 1 })],
+  ...floors(1, [[-3965.45, 6387.25, low('#b58a5c', '#909898', { brick: 1 })], [-3150.85, 6734.5, low('#a87a55', '#6f7b84', { brick: 1 })], [-3735.55, 6311.15, low('#8a5f45', '#8d6a56', { brick: 1, cap: '#6d5547' })], [-3735.3, 6325.4, low('#8a5f45', '#b08878', { brick: 1 })],
     [-3064.35, 6730.6, low('#e4e2da', undefined, { roof: 'hipped', sheet: '#a9bcba', pitch: 0.45, cap: undefined })]]),
   ...floors(1, [[-3158.05, 6614.65, low('#a9aba6', '#66747e', { blind: 1, gable: '#a9aba6', shop: { to: [[1, 0]], h: 3.4, canopy: '#7d8a94', portal: null, min: 20 }, solar: { at: [[-3184, 6602, -3151, 6602, 14]] },
     tower: [{ ring: [-3193.5, -6536.5, -3179, -6536.3, -3153.4, -6554.5, -3153, -6590.6, -3186, -6590.6, -3193, -6589], h: 7.4, wall: '#8a6a55', gable: '#8a6a55', blind: 1, noPlant: 1, deck: SEDUM, cap: '#b9b5aa' }] })], [-3120.8, 6622.9, flat('#7d8a94', '#687880')]]),
@@ -80,14 +96,22 @@ const { LOOKS, named } = nameLooks('topas', [
   [-3579.5, 6271.6, { ...DECK, cap: undefined, art: [{ kind: 'parked', near: [-3539, -6271], slabs: [[2.1, 2.5]], hex: '#a9aca9', dark: '#989b98', deep: '#989b98', ways: [[6.2, 11.4, 2.05]] },
     { kind: 'roofWall', hex: '#c2c5c4', skip: [0, -1] }, { kind: 'roofWall', hex: '#c2c5c4', to: [0, -1], at: [[7.7]] }],
     tower: { ring: [-3609.9, -6268.4, -3605.5, -6268.4, -3605.5, -6264.7, -3609.9, -6264.7], h: 5, wall: '#6f6a66', gable: '#6f6a66', blind: 1, noPlant: 1, deck: '#5b5653', cap: '#5b5653' } }],
-  ...all(DECK, [[-3705.3, 6630.9], [-3246.3, 6602.9], [-3244.8, 6701.65], [-3354.75, 6438.9], [-3337.3, 6446.1]]),
+  ...all(DECK, [[-3705.3, 6630.9], [-3354.75, 6438.9], [-3337.3, 6446.1]]),
+  [-3246.3, 6602.9, halved(-3246.4, 6565.6, [6613.4, 6618.2], 6640.2)], [-3244.8, 6701.65, halved(-3245.1, 6664.4, [6712.4, 6717.2], 6738.8)],
 ]);
 export { LOOKS };
 
 /** Looks for the houses on Topasgatan and Briljantgatan. Returns how many were found. */
 export function settle(buildings) {
   const found = settleHouses(buildings, named, LOOKS);
+  openRoofs(buildings, [[-3158.05, 6614.65, [[-3175.6, 6664], [-3164.6, 6664], [-3164.6, 6680], [-3175.6, 6680]]]]); // the court in the middle of the shops
   pinDecks(buildings, floorsOf(DECKS)); // the cars stand on their roofs: far-yards.js
   markStores(buildings, LOOKS);
+  for (const b of buildings) {
+    const look = LOOKS[b.look];
+    if (look?.gables) b.gables = look.gables;
+    if (look?.panels) b.solar = look.panels;
+    if (look?.doorsAt) b.doors = look.doorsAt;
+  }
   return found;
 }

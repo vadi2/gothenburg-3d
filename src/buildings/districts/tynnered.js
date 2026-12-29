@@ -3,7 +3,7 @@
 // Walls: photos in the city's planning papers. What they say, and what is a guess: docs/reference/tynnered.md.
 import { INDUSTRY, LAMELLA, MODERN, PLAIN, WOOD } from '../styles.js';
 import { giveDoors } from './entrances.js';
-import { all, houseAt, nameLooks, settleHouses } from './settle.js';
+import { WEATHERED, all, chimneys, houseAt, nameLooks, settleHouses, store } from './settle.js';
 import DOORS from './tynnered-doors.js';
 
 const WHITE = '#e6e8e4', STONE = '#b9b5aa', DARK = '#4f585c';
@@ -16,7 +16,8 @@ const slab = (wall, felt, to, more) => ({ style: LAMELLA, walls: [wall], sober: 
 // Balconies on both long sides, as the photo shows, but for the easternmost; for the doors see tynnered-doors.js.
 const WEST = [-0.87, -0.5], EAST = [0.87, 0.5], SOUTH = [0.5, -0.87], NORTH_WEST = [-0.5, 0.87];
 const honey = (to, more) => slab('#cfa564', '#d4c5ac', to, { brick: 1, foot: [0.8, STONE], ...more });
-const tiled = { felt: '#c98560', pasted: undefined, tiles: 1, pitch: 0.34 };
+/** `gables`: words for ../gables.js; `ridge`: where on it, 0 to 1 from the west, the chimneys stand. */
+const tiled = (gables, ...ridge) => ({ ...WEATHERED, pasted: undefined, gables, chimneys: chimneys(-0.15, ...ridge) });
 
 // Turkosgatan: yellow brick under grey felt; every stairwell shows as a white strip on the side away from the balconies
 const TURKOS = [-0.88, -0.48], NORTH = [-0.48, 0.88], LEVEL = [0.48, -0.88];
@@ -48,7 +49,9 @@ const red = (to, ...ridge) => slab('#8a6050', '#4d4d4c', [], { brick: 1, foot: [
 const recent = (wall, felt, to, more) => ({ style: LAMELLA, walls: [wall], brick: 1, fresh: 1, roof: 'flat', felt, cap: DARK, balcony: { cols: [DARK], every: 2, from: 1, min: 14, to }, ...more });
 /** Juvelgatan: seven homes to a row, doors on the east, a garden with a shed on the west. */
 const glass = (u, w, low = 0.9) => [{ win: 2, u, w, y: [low, 2.2] }, { win: 2, u, w, y: [3.5, 4.7] }];
-const row = { style: LAMELLA, seed: 6, walls: ['#dedcd2'], blind: 1, gable: '#dedcd2', plain: 1, sober: 1, roof: 'flat', felt: '#8f9494', cap: '#6f7474', noPlant: 1, stack: 0,
+const VENTS = [0, 1, 2, 3, 4, 5, 6].map((home) => 0.125 + home * 0.142); // where the photo has a pale and a dark one on each home's roof
+const row = { style: LAMELLA, seed: 6, walls: ['#dedcd2'], blind: 1, gable: '#dedcd2', plain: 1, sober: 1, roof: 'flat', felt: '#8b8c90', cap: '#c4c4c0', noPlant: 1, stack: 0,
+  chimneys: [{ at: VENTS, off: 0.04, size: [0.25, 0.25], up: 0.25, col: '#c9cacb' }, { at: VENTS.map((v) => v + 0.012), off: -0.5, size: [0.2, 0.2], up: 0.2, col: '#4c4e50' }],
   terrace: { unit: 6.37, white: '#e6e5df', fronts: [{ to: [0.86, 0.5], parts: [{ door: '#6d4a35', u: 0.8, w: 0.95, over: 1 }, { win: 1, u: 0.9, w: 0.8, y: [3.7, 4.7] }, ...glass(3.3, 1.8)] }, { to: [-0.86, -0.5], parts: [...glass(0.7, 2.2, 0.3), ...glass(3.9, 1.6)] }] } };
 const villa = (wall, more) => ({ style: LAMELLA, walls: [wall], plain: 1, roof: 'gabled', tiles: 1, pitch: 0.34, ...more });
 const villaPlaster = villa('#e2ddcf'), villaBrick = villa('#b88763', { brick: 1 }), villaPale = villa('#d8c9a2', { brick: 1 }), villaBoards = villa('#e4e2da', { style: WOOD });
@@ -63,7 +66,9 @@ const { LOOKS, named } = nameLooks('tynnered', [
   [-4136.2, 6047.7, honey([NORTH_WEST, SOUTH], { cells: cells([-4156.9, 6067.2], [-4108.8, 6039.7], ...over([[0.9, 3.1], [3.9, 6.1]], [30.8, 41.2], [42, 52.2])) })],
   [-4114.2, 6086, honey([NORTH_WEST, SOUTH], { cells: cells([-4134.8, 6106.1], [-4086.8, 6077.6], ...over([[0.8, 3]], [3.8, 17], [17.8, 31.6], [32.4, 46])) })],
   [-4122.6, 6214.3, honey([NORTH_WEST, SOUTH], { cells: cells([-4143.4, 6234.1], [-4095, 6206.2], ...over([[0.6, 2.4], [3, 5.2]], [30.2, 40.6], [41.4, 52])) })],
-  [-4036.5, 6209.4, honey([NORTH_WEST, SOUTH], tiled)], [-3997.4, 6220.6, honey([SOUTH], tiled)],
+  // Two whose tiles have weathered to brown, with small roofs over the stairs, as those next to them in topasgatan.js
+  [-4036.5, 6209.4, honey([NORTH_WEST, SOUTH], tiled('Hip X D@-23.5:5.4 D@24.5:5.4', 0.21, 0.515, 0.806))],
+  [-3997.4, 6220.6, honey([SOUTH], tiled('Hip X U@-31.5:5.4 U@16.3:5.4 U@64.3:5.4', 0.11, 0.217, 0.466, 0.807, 0.905))],
   [-4060.3, 6041.6, low('#cfa564', '#dfe4de', { brick: 1 })], // the round house
   [-4105.8, 6247.2, low('#c9a26a', '#68737a', { brick: 1, noPlant: 0, shop: { to: [WEST, SOUTH], h: 2.8, canopy: '#dfe1dd', portal: null, min: 20 } })], // the shops at Smycketorget
 
@@ -91,6 +96,12 @@ const { LOOKS, named } = nameLooks('tynnered', [
   [-4426.0, 6254.6, recent('#cdc6b8', '#7b8489', [0.6, -0.8])], [-4387.4, 6282.7, recent('#cdc6b8', '#545d61', [0.6, -0.8])], [-4416.7, 6291.5, recent('#8d6a56', '#545d61', [-0.8, -0.6])],
 
   ...all(row, [[-4212.0, 6319.0], [-4239.2, 6334.7], [-4266.5, 6350.5], [-4294.0, 6366.0]]),
+  ...all(store('#d3cfc3', '#8f9092'), [
+    [-4233.5, 6307.7], [-4230.2, 6313.2], [-4227.2, 6318.7], [-4224.0, 6324.1], [-4221.0, 6329.6], [-4217.8, 6335.1], [-4214.7, 6340.5],
+    [-4260.8, 6323.4], [-4257.5, 6328.9], [-4254.5, 6334.4], [-4251.2, 6339.8], [-4248.3, 6345.3], [-4245.1, 6350.8], [-4241.9, 6356.2],
+    [-4288.1, 6339.1], [-4284.9, 6344.7], [-4281.7, 6350.1], [-4278.6, 6355.6], [-4275.6, 6361.1], [-4272.4, 6366.5], [-4269.2, 6372.0],
+    [-4315.2, 6355.1], [-4312.1, 6360.5], [-4309.1, 6365.9], [-4305.9, 6371.4], [-4302.8, 6376.8], [-4299.6, 6382.2], [-4296.6, 6387.7],
+  ]), // their sheds, all alike on the photo: the colour of their walls is a guess
   ...all(villaPlaster, [[-4238.3, 6101.2], [-4256.2, 6122.2], [-4312.3, 6140.3], [-4264.6, 6162.5], [-4342.2, 6187.6], [-4235.2, 6198.2], [-4185.9, 6223.6], [-4248.3, 6258.1], [-4318.8, 6287.7], [-4218.1, 6188.0]]),
   ...all(villaBrick, [[-4282.0, 6125.0], [-4284.9, 6149.9], [-4196.6, 6170.1], [-4253.5, 6182.5], [-4304.3, 6224.6], [-4208.0, 6259.5], [-4258.3, 6294.8], [-4313.8, 6320.7]]),
   ...all(villaPale, [[-4226.8, 6129.6], [-4232.3, 6169.1], [-4290.5, 6180.6], [-4318.3, 6204.9], [-4228.7, 6217.6], [-4299.2, 6280.9], [-4230.4, 6269.1]]),
@@ -118,6 +129,7 @@ export function settle(buildings) {
   const found = settleHouses(buildings, named, LOOKS);
   for (const b of buildings) if (FOUR.has(b.look)) Object.assign(b, { f: 4, e: b.e && b.h }); // their eaves are all measured, also the one corrected above: see isMeasured in classify.js
   giveDoors(buildings, DOORS);
+  for (const b of buildings) if (LOOKS[b.look]?.gables) b.gables = LOOKS[b.look].gables;
   giveDoors(buildings, WASH_HOUSE, 'doors', { low: 28 });
   const washHouse = buildings.find((b) => houseAt([[-4024.8, 6722.5]], b.r[0]));
   if (washHouse) washHouse.tops = [CHIMNEY];

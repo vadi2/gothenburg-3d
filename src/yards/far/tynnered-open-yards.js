@@ -4,14 +4,15 @@
 import { disc } from '../brunnsbo-towers.js';
 import { way } from '../far-yards-plan.js';
 import { lines, mast } from '../kviberg-grounds.js';
+import { boards } from '../yard-things.js';
 
 const PINK = '#a28c85', SLAB = '#8f8d88', SAND = '#c9b08c', PALE = '#d3c7a4', BOARD = '#8a7350', RUST = '#6b4a30', GREEN = '#7a9b76';
 /** The green ball court of the school, (-4524, 5743): its corners, one of the long north-western side first. */
 const BALL = [[-4521.7, 5731.3], [-4534.9, 5746.2], [-4526.5, 5754.2], [-4513.3, 5739.3]];
 
 export const GRAVEL = [
-  // The contractor's yard, (-4275, 6078)
-  [[[-4279, 6053], [-4267, 6053.5], [-4258.5, 6050], [-4251, 6061], [-4243.5, 6073], [-4240, 6079.6], [-4246, 6085], [-4259, 6091.8], [-4276, 6100.5], [-4291, 6106], [-4301, 6100], [-4308, 6091], [-4310, 6080], [-4303, 6067.5], [-4291, 6059]]],
+  // The contractor's yard, (-4275, 6078), as far as the edge of the street
+  [[[-4279, 6053], [-4267, 6053.5], [-4262, 6050], [-4257.7, 6048.4], [-4249.2, 6058.8], [-4239.4, 6074.6], [-4238.6, 6079], [-4246, 6085], [-4259, 6091.8], [-4276, 6100.5], [-4291, 6106], [-4301, 6100], [-4308, 6091], [-4310, 6080], [-4303, 6067.5], [-4291, 6059]]],
   // The blasted plot, (-4850, 5376), below its wall
   [[[-4871.6, 5375.5], [-4840.2, 5352.6], [-4834.4, 5361], [-4826, 5376], [-4838, 5388], [-4852, 5397.6], [-4857, 5399], [-4864.5, 5385.5]]],
   // The drive along its west side
@@ -72,12 +73,6 @@ export const PLAY = [
   ['tower', -4588.4, 5704, 0.4, 0.5, 1], ['rocker', -4585.6, 5700.6, 0.4, 0.5, 2],
   ['tower', -4166.6, 6586.6, 0.5, 0.4, 1], ['greenTable', -4189.6, 6594.2, 0.6, 0.5, 0], ['greenBench', -4191.4, 6597.4, 2.2, 0.5, 0], ['greenBench', -4186.6, 6599.7, -0.4, 0.5, 0],
 ];
-
-/** A row of low boards along these points, each [x, z]. */
-const boards = (colour, tall, thick, line) => line.slice(1).map(([x, z], i) => {
-  const [u, w] = line[i];
-  return [(x + u) / 2, (z + w) / 2, Math.hypot(x - u, z - w), thick, tall, (Math.atan2(w - z, x - u) * 180) / Math.PI, colour];
-});
 
 export const BLOCKS = [
   // The contractor's (its sheds are in pipeline/onnered-south.json): wood under a blue sheet, sheet iron, and three containers

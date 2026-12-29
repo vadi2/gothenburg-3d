@@ -22,8 +22,10 @@ import far_layers
 
 DISTRICTS = ["Landala Egnahem", "Kålltorp"]
 PLACES = {"Kålltorp to Utby": (3759, -2538, 5000, -270),
-          "Allotments by Delsjövägen": (3940, 985, 4330, 1285)}  # x0, z0, x1, z1, m
-COTTAGES = {"Allotments by Delsjövägen": [(4088, 1170, 4097, 1179), (4099, 1163, 4117, 1180), (4099, 1191, 4109, 1200)]}  # places whose homes are the cottages of allotments, and the beds there that all share: no bush, x0, z0, x1, z1, m
+          "Allotments by Delsjövägen": (3940, 985, 4330, 1285),
+          "Allotments by Östra sjukhuset": (4540, -1815, 4795, -1490),
+          "Western Toltorp": (0, 3000, 1000, 4570)}  # x0, z0, x1, z1, m
+COTTAGES = {"Allotments by Delsjövägen": [(4088, 1170, 4097, 1179), (4099, 1163, 4117, 1180), (4099, 1191, 4109, 1200)], "Allotments by Östra sjukhuset": []}  # places whose homes are the cottages of allotments, and the beds there that all share: no bush, x0, z0, x1, z1, m
 PLOT = 14                    # m from the walls of a villa: its garden
 GREEN, LIGHT, ROUGH = 0.02, 0.8, 0.24  # a lawn: greener, lighter (as a share of the middle of the photo) and smoother than this
 PALE = 1.15                  # as light as this: paving, gravel, a terrace
@@ -61,13 +63,15 @@ def main(raw="data-raw", out="public/data", *names):
     lands = [(name, outline(name) - shapely.union_all(list(boxes.values())).buffer(0.1, join_style="mitre"), houses, ways) for name in DISTRICTS]  # what lies in both, or on the line, is the box's
     beyond = ways + [w.buffer(EDGE) for w in ribbons(out)]
     lands += [(name, box, homes, beyond) for name, box in boxes.items()]
+    inner = lambda name: shapely.union_all([b for n, b in boxes.items() if name in boxes and n != name and boxes[name].contains(b)]).buffer(0.1, join_style="mitre")  # places of their own within this one: left out at the end, so that all others stay where they are
     assert set(names) <= {name for name, *_ in lands}, names
     lands = [land for land in lands if not names or land[0] in names]
     bushes = []
     if names:
-        done = shapely.union_all([land for _, land, *_ in lands])
+        done = shapely.union_all([land - inner(name) for name, land, *_ in lands])
         bushes = [b for b in load("garden-bushes", "bushes") if not done.covers(shapely.Point(b[0] / 10, b[1] / 10))]
     for name, land, houses, ways in lands:
+        own = land - inner(name)
         luck, before = np.random.default_rng(59), len(bushes)
         x0, y0, x1, y1 = land.bounds
         i0, j0, i1, j1 = int(x0 // TILE), int(-y1 // TILE), int(x1 // TILE) + 1, int(-y0 // TILE) + 1
@@ -93,7 +97,7 @@ def main(raw="data-raw", out="public/data", *names):
             free[max(r - reach, 0):r + reach + 1, max(c - reach, 0):c + reach + 1] = False
             if not dim[r, c] or luck.random() < 0.5:
                 x, y = round((west + c / PX) * 10), round((north - r / PX) * 10)
-                if land.covers(shapely.Point(x / 10, y / 10)):  # else a run for this place alone would not find it again
+                if own.covers(shapely.Point(x / 10, y / 10)):  # else a run for this place alone would not find it again
                     bushes.append([x, y, round(wide * 10)])
         print(f"{name}: {len(bushes) - before} bushes, {full.sum() / PX ** 2:.0f} of {gardens.area:.0f} m2 of garden grown over")
     (out / "garden-bushes.json").write_text(in_lines({"bushes": sorted(bushes)}))

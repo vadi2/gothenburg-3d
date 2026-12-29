@@ -6,6 +6,7 @@
 // get those too as soon as the player comes near: trees/out-there.js.
 // It arrives behind the loading screen. Everything is cut into cells, and far ones draw fewer trees.
 import { inE6, inside, inReal, inRealStreets, REAL } from '../core/beyond-edge.js';
+import { FROM_EDGE, LEFT, MIDDLE, RIGHT, unpainted } from '../core/far-streets.js';
 import { dense, landBeyond, mappedLines, shown } from '../core/land-beyond.js';
 import { foldApron, landAround, ringTriangles, surfaceHeight } from '../core/edge-seam.js';
 import { Cutter } from '../core/low-water.js';
@@ -20,7 +21,7 @@ import { pavedGardens } from '../yards/paving.js';
 import { outerClear } from '../yards/outer-clear.js';
 import { surveyedGround } from '../yards/surveyed-edges.js';
 import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
-import { isClear } from '../yards/outskirts-clear.js';
+import { isClear, isTreeless } from '../yards/outskirts-clear.js';
 import { FAR_HEDGES } from '../yards/far-hedges.js';
 import { far } from '../yards/far.js';
 import { area, farCemeteries } from '../yards/far-cemeteries.js';
@@ -82,13 +83,13 @@ const TREES = {                        // spacing of trees in the woods, m, up t
 const HOUSES_END = 4500;               // m
 const TANK = 3;                         // the kind of a storage tank
 const LOW = 45;                        // m above the ground: from there most trees hide behind others
-const WOOD = 1, WATER = 4;                        // as in KINDS of the pipeline
+const WOOD = 1, MEADOW = 2, YARD = 3, WATER = 4;  // as in KINDS of the pipeline
 const FULL = 1.3; // the crowns of a wood reach into each other: seen from above, 83 to 92 % of it is crown, half of it 13 m high or more (heights from space, as in pipeline/outer_woods.py)
 const EVERGREENS = [null, 0.1, 0.35, 0.75]; // share of them in a wood, by bits 6-7 of the ground: see MIX in pipeline/outer_woods.py. The first: not known
 // Colour of the ground, and how much of the terrain's own grass it hides
-const GROUND = [['#6a7744', 0], ['#434a2b', 0.95], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#424a30', 1], ['#7b766e', 0.8]], ROAD = '#55534f';
+const GROUND = [['#6a7744', 0], ['#434a2b', 0.95], ['#868350', 0.75], ['#7f7c74', INDUSTRIAL_ALPHA / 255], ['#424a30', 1], ['#7b766e', 0.8], ['#5f5d59', 0.95], ['#6a7744', 0.9]], ROAD = '#55534f';
 const STREET = '#6b6864', PAINTED = 5;   // of the kinds of streets, how many have lines painted on them
-const PATH = 10, HEDGE = 11, BED = 12, ASPHALT_PATH = 13;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables; 13 is a path of asphalt, drawn as a street without lines
+const PATH = 10, HEDGE = 11, BED = 12, ASPHALT_PATH = 13, DRIVE = 9;  // places in STREETS of the pipeline: gravel paths, hedges, beds of vegetables; 13 is a path of asphalt, drawn as a street without lines; from DRIVE on, no street breaks the lines of another
 const SURVEYED = ['Grimmered', 'West of Grimmered', 'Nya Varvet, western Hagen and Påvelund', 'Toltorp west', 'Toltorp under the rock', 'Toltorp far villas', 'Kyrkbyn', 'Bräcke, west of the outlines', 'North of Gulmårevägen', 'Biskopsgården and Tuve, beyond the outlines']; // districts of plot-edges.json with the real hedges: here none are made up
 const HIGHWAYS = 2, RAMP = 5, WEST = -3900; // ... but for the first two places in STREETS and their ramps, which are all west of this x
 const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway']); // no street goes on from these
@@ -243,7 +244,7 @@ async function build(ctx, { add, pause: rest }) {
   ctx.onUpdate(plantOnApproach(ctx, drawn.filter((d) => d.leafy), {
     step: (x, z) => ((kindAt(x, z) & 7) === WOOD ? limits.spacing.find(([m]) => out(x, z) < m)[1] : 0), close: limits.spacing[0][1], groundAt,
     free: (x, z) => out(x, z) > 0 && !inReal(x, z) && !taken(x, z)
-      && ((kindAt(x, z) & 7) !== WOOD || !byRoad(ctx, x, z) && !(kindAt(x, z) & 24) && !ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)), // outside the woods they stand where they really do
+      && ((kindAt(x, z) & 7) !== WOOD || !byRoad(ctx, x, z) && !(kindAt(x, z) & 24) && !ctx.farPaved?.(x, z) && !kept(x, z) && !isTreeless(x, z)), // outside the woods they stand where they really do
   }), 'outskirts');
   // From here on the ring is there: the ground beyond the height grid makes way, and the map colours what is left of it.
   for (const { geometry } of terrain.children) if (foldApron(geometry.attributes.position.array, inner)) { geometry.attributes.position.needsUpdate = true; geometry.computeBoundingSphere(); }
@@ -294,13 +295,23 @@ async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0
   const pixels = new Uint8Array(width * height * 4), rgb = (c) => { const v = parseInt(c.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255]; };
   const table = new Uint32Array(256), bytes = new Uint8Array(table.buffer), road = rgb(ROAD), out = new Uint32Array(pixels.buffer);
   for (let v = 0; v < 256; v++) {
-    const [c, hides] = GROUND[Math.min(v & 7, 5)], share = (v >> 3 & 3) / 3, a = share + hides * (1 - share), base = rgb(c);
+    const [c, hides] = GROUND[v & 7], share = (v >> 3 & 3) / 3, a = share + hides * (1 - share), base = rgb(c);
     for (let j = 0; j < 3; j++) bytes[v * 4 + j] = a ? (road[j] * share + base[j] * hides * (1 - share)) / a : base[j];
     bytes[v * 4 + 3] = Math.round(a * 255);
   }
   for (let r = 0; r < height; r++) {
     for (let i = r * width, end = i + width; i < end; i++) out[i] = table[ground[i]];
     if (r % 300 === 299) await pause();
+  }
+  // Only the colour: `ground` itself still says yard there.
+  for (const ring of far('MEADOWS')) {
+    const xz = ring.flat(), { minx, minz, maxx, maxz } = ringBounds(xz), inside = ringTester(xz), at = (v, from) => Math.floor((v - from) / pixel);
+    for (let r = at(minz, z0); r <= at(maxz, z0); r++) {
+      for (let c = at(minx, x0); c <= at(maxx, x0); c++) {
+        const i = r * width + c;
+        if ((ground[i] & 7) === YARD && inside(x0 + (c + 0.5) * pixel, z0 + (r + 0.5) * pixel)) out[i] = table[(ground[i] & ~7) | MEADOW];
+      }
+    }
   }
   // The river, the lakes and the ponds have water of their own (ringGeometry, waterGeometry). Its blue came over the banks: let the colour of the land reach into it, three pixels far.
   const wet = (i) => { const x = x0 + (i % width + 0.5) * pixel, z = z0 + (Math.floor(i / width) + 0.5) * pixel; return [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]].some(([a, b]) => cut.wet(x + a, z + b)); };
@@ -341,7 +352,7 @@ async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, o
     if (amongCars(ctx, x, z) || ROUND.some(([i, j]) => KEEP_OFF.has(ctx.blockedAt(x + i, z + j)?.kind))) return; // houses of the city stand out here too
     const real = beside(x, z); // one can ride into it: not on the last metres of the city's roads, nor in its water
     if (real && (byRoad(ctx, x, z) || ctx.blockedAt(x, z)?.kind === 'water')) return;
-    if (!ctx.farPaved?.(x, z) && !kept(x, z) && !isClear(x, z)) { if (real) ctx.edgeTrees.push([...tree, groundAt(x, z)]); else cellAt(x, z)[spruce ? 'spruce' : 'broad'].push(tree); } // far-yards.js, the tracks, car parks and what outskirts-clear.js lists.
+    if (!ctx.farPaved?.(x, z) && !kept(x, z) && !isTreeless(x, z)) { if (real) ctx.edgeTrees.push([...tree, groundAt(x, z)]); else cellAt(x, z)[spruce ? 'spruce' : 'broad'].push(tree); } // far-yards.js, the tracks, car parks and what outskirts-clear.js lists.
   };
   for (let r = 0; r < height; r++) {
     const z = z0 + (r + 0.5) * pixel;
@@ -563,6 +574,7 @@ function onGround(line, level, half) {
   return line;
 }
 
+export const BARE = 32;  // more than half the width of any street
 const LAP = 0.6;  // m that it goes on below the city's road
 const WIDEN = 150; // m, or its whole length, over which it goes over from the width of the city's road to its own
 const REACH = 15; // m between the end of a road of the city and the street that goes on from it
@@ -612,10 +624,25 @@ function ribbonHeight(ribbons, x, z, y = Infinity) {
 const STEP_UP = 1.5; // m
 const PIECE = STREET_STEP / 2 + 9; // m from the middle of a piece of street to its farthest corner, and some to spare
 
+/** Adds a piece of a street to { pos, nor, lane, idx }, cut across where its paint changes. from, to: the two corners at either end, as [pos, nor, lane]; bare: see unpainted(). */
+function paintPiece({ pos, nor, lane, idx }, from, to, bare) {
+  const across = (t, off) => {
+    [pos, nor, lane].forEach((list, n) => { for (let j = 0; j < 6; j++) list.push(from[n][j] + (to[n][j] - from[n][j]) * t); });
+    for (const at of [-1, -4]) lane[lane.length + at] += BARE * off;
+  };
+  bare.forEach(([start, off], n) => {
+    if (n || off !== from.off) across(start, off); // or it goes on from the corners of the piece before
+    across(bare[n + 1]?.[0] ?? 1, off);
+    to.off = off;
+    const k = pos.length / 3 - 4;
+    idx.push(k, k + 1, k + 2, k + 2, k + 1, k + 3);
+  });
+}
+
 /** Streets as ribbons on the ground and hedges as strips with two sides and a top, one geometry of each per eighth of the land around; the hedges that yards.js plants, too, on their own.
  * surveyed(x, z): are the real hedges known there? hedges: of those that yards.js plants, by number, what is left of them.
  * ribbons: a Table for each piece of a street: its middle, its two ends, how high each of them lies, and half its width.
- * Attribute `lane` of streets: m from the middle, m along (a bed: its number), half the width (0: no paint, -1: gravel, -2: a bed). */
+ * Attribute `lane` of streets: m from the middle, m along (a bed: its number), half the width (0: no paint, -1: gravel, -2: a bed) and BARE times what is not painted here (far-streets.js). */
 export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, out, pause, surveyed = () => false, hedges = new Map(), surfaceAt = drawnAt, ribbons = null) {
   const { THREE } = ctx, { way, widths } = data, parts = Array.from({ length: 24 + HEDGE_TILES + FIELDS ** 2 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), up = [0, 1, 0], runs = [];
   for (const [s, kind, mapped] of mappedLines(data)) {
@@ -631,7 +658,7 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
     for (const part of kept) if (part.length > 1) runs.push([s, part, hedges.has(s)]);
   }
   const level = ([x, z]) => drawnAt(x, z); // but hedges on surfaceAt, or they would float
-  for (const [n, [s, run, near]] of runs.entries()) {
+  const drawn = runs.map(([s, run]) => {
     const kind = way.kind[s] & 15, half = widths[kind] / 2, bridge = way.kind[s] & 16, line = bridge || kind === HEDGE ? run : onGround(run, level, half);
     const joined = [null, null]; // the end of the city's road that it goes on from, at either end
     if (kind < PATH) for (const end of [0, 1]) {
@@ -641,17 +668,30 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
       line.splice(end ? line.length - near : 0, near, [e.x - e.ux * LAP, e.z - e.uz * LAP]);
       joined[end] = e;
     }
+    // Half its width at each point: towards the city's road it takes on that one's.
+    let along = 0;
+    const length = lengthOf(line), wide = line.map(([x, z], i) => {
+      if (i) along += Math.hypot(x - line[i - 1][0], z - line[i - 1][1]);
+      return (i === 0 ? joined[0] : i === line.length - 1 ? joined[1] : null)?.half
+        ?? half + joined.reduce((sum, e, end) => sum + (e ? (e.half - half) * Math.max(0, 1 - (end ? length - along : along) / Math.min(WIDEN, length)) : 0), 0);
+    });
+    return { line, half, wide, kind, bridge, joined };
+  });
+  await pause();
+  const roads = drawn.filter(({ kind }) => kind < DRIVE);
+  unpainted(roads.map(({ line, wide, kind, bridge }) => ({ line, wide, bridge, rank: kind, painted: kind < PAINTED }))).forEach((bare, i) => { roads[i].bare = bare; });
+  await pause();
+  for (const [n, { line, half, wide: halves, kind, bridge, joined, bare }] of drawn.entries()) {
+    const [s, , near] = runs[n];
     const eighth = Math.floor((Math.atan2(line[0][1], line[0][0]) / Math.PI + 1) * 4) % 8, last = line.length - 1;
     const { pos, nor, lane, idx } = parts[kind === HEDGE ? hedgeTile(...line[0]) || (near ? 16 : 8) + eighth : eighth];
     const from = level(line[0]), to = level(line[last]);
-    let along = 0, before = 0;
-    const length = lengthOf(line);
-    const widthAt = (d) => half + joined.reduce((sum, e, end) => sum + (e ? (e.half - half) * Math.max(0, 1 - (end ? length - d : d) / Math.min(WIDEN, length)) : 0), 0);
+    let along = 0, before = 0, pairs = null; // pairs: the last two corners of a street with paint, see paintPiece()
     line.forEach(([x, z], i) => {
       // Square to the street; at a corner, along the line that halves the angle.
       const [ax, az] = line[Math.max(i - 1, 0)], [bx, bz] = line[Math.min(i + 1, last)], meets = i === 0 ? joined[0] : i === last ? joined[1] : null, turn = i ? -1 : 1;
       if (i) along += Math.hypot(x - ax, z - az);
-      const wide = kind === HEDGE ? half : meets?.half ?? widthAt(along), l = Math.hypot(bx - ax, bz - az) || 1, [ux, uz] = meets ? [meets.ux * turn, meets.uz * turn] : [(bx - ax) / l, (bz - az) / l], nx = -uz * wide, nz = ux * wide;
+      const wide = halves[i], l = Math.hypot(bx - ax, bz - az) || 1, [ux, uz] = meets ? [meets.ux * turn, meets.uz * turn] : [(bx - ax) / l, (bz - az) / l], nx = -uz * wide, nz = ux * wide;
       if (kind === HEDGE) {
         const y = surfaceAt(x, z), tall = hedgeHeight(s), k = pos.length / 3;
         for (const [side, high] of [[-1, -0.3], [-0.8, tall], [0.8, tall], [1, -0.3]]) {
@@ -669,12 +709,13 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
         const y = level([x + nx * side, z + nz * side]), middle = level([x, z]);
         pos.push(x + nx * side, (bridge ? Math.max(middle, y, from + (to - from) * i / last) : Math.max(y, middle - half * 0.08)) + lift, z + nz * side);
         nor.push(...up);
-        lane.push(side * wide, kind === BED ? s : along, kind < PAINTED ? wide : kind === PATH ? -1 : kind === BED ? -2 : 0);
+        lane.push(side * wide, kind === BED ? s : along, bare ? wide : kind === PATH ? -1 : kind === BED ? -2 : 0);
       }
-      if (i) idx.push(k - 2, k - 1, k, k, k - 1, k + 1);
+      if (i && !bare) idx.push(k - 2, k - 1, k, k, k - 1, k + 1);
       const y = (pos[k * 3 + 1] + pos[k * 3 + 4]) / 2;
       if (i && kind !== BED) ribbons?.add((x + ax) / 2, (z + az) / 2, ax, az, x, z, before, y, wide);
       before = y;
+      if (bare) { const pair = [pos.splice(k * 3), nor.splice(k * 3), lane.splice(k * 3)]; if (i) paintPiece(parts[eighth], pairs, pair, bare[i]); pairs = pair; }
     });
     if (n % 60 === 59) await pause();
   }
@@ -726,9 +767,11 @@ export function streetMaterial(THREE) {
           diffuseColor.rgb = mix(vec3(0.11, 0.072, 0.046), mix(vec3(0.085, 0.18, 0.045), vec3(0.19, 0.26, 0.08), luck), smoothstep(0.4, 0.6, leaf));
         } else if (vLane.z < 0.0) diffuseColor.rgb *= vec3(1.32, 1.3, 1.08); // gravel
         else if (vLane.z > 0.0) {
-          diffuseColor.rgb *= 1.0 - 0.12 * (1.0 - smoothstep(0.3, 1.1, abs(from - vLane.z * 0.5))); // where the wheels run
+          float bare = floor(vLane.z / ${BARE}.0), wide = vLane.z - bare * ${BARE}.0;
+          vec3 paint = 1.0 - mod(floor(bare / vec3(${LEFT}, ${MIDDLE}, ${RIGHT})), 2.0); // left, dashes, right
+          diffuseColor.rgb *= 1.0 - 0.12 * (1.0 - smoothstep(0.3, 1.1, abs(from - wide * 0.5))); // where the wheels run
           float dash = mix(step(fract(vLane.y / 12.0), 0.25), 0.25, smoothstep(2.0, 6.0, fwidth(vLane.y)));
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62), 0.8 * max(stripe(from - vLane.z + 0.6, px), stripe(from, px) * dash));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62), 0.8 * max(stripe(from - wide + ${FROM_EDGE}, px) * (vLane.x < 0.0 ? paint.x : paint.z), stripe(from, px) * dash * paint.y));
         }`);
   };
   mat.customProgramCacheKey = () => 'outskirts-streets';
@@ -1020,7 +1063,7 @@ function within(name) {
   }
   return (x, z) => grid.at(x, z).some((inside) => inside(x, z));
 }
-const PATHLESS = within('PATHLESS'), WALKLESS = within('WALKLESS');
-/** Where no path of this kind is drawn, as a function of x and z; undefined for streets, hedges and beds. */
-const unwalked = (kind) => (kind === PATH ? PATHLESS : kind === ASPHALT_PATH ? WALKLESS : undefined);
+const PATHLESS = within('PATHLESS'), WALKLESS = within('WALKLESS'), BEDLESS = within('BEDLESS');
+/** Where no path or bed of this kind is drawn, as a function of x and z; undefined for streets and hedges. */
+const unwalked = (kind) => (kind === PATH ? PATHLESS : kind === ASPHALT_PATH ? WALKLESS : kind === BED ? BEDLESS : undefined);
 const PLACED_HEDGES = far('HEDGES'), FELLED = new Set(far('FELLED').map(String));

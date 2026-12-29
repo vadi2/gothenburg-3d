@@ -93,9 +93,10 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
 
 - **The green office by the crossroads,** (-5050,3820): seven roofs of pale green sheet round a court with a bare rock in it, low towards the streets and high towards the court, with a hall of glass at the bend. **Measured in the city's survey:** the outlines, in pieces that the program
   joins, and the higher eaves. **A guess:** how high the lower sides are, all walls and windows.
-- **Measured:** outlines and eaves of the others. **Seen in the photo of 2025:** flat, ridged or hipped, and the colours of the roofs. Two halls whose outline holds two roofs are cut where these meet.
+- **Measured:** outlines and eaves of the others. **Seen in the photo of 2025:** flat, ridged or hipped, and the colours of the roofs. Two halls whose outline holds two roofs are cut where these meet. The hall of three
+  gables at (-5280,4063) is faded pink sheet with ribs, paler than any other red roof there; the strip in its middle has solar cells and white boxes for the air, which are not in the game yet.
 - **A guess:** walls, windows, doors, and what is a shop and what a workshop.
-- **Not there yet:** signs, car parks, loading bays.
+- **Not there yet:** signs, loading bays. The car parks are below.
 
 ## Between Hagen and the sea, and western Påvelund (T69)
 
@@ -108,7 +109,14 @@ Hagenskolan and the preschool across the road, Älvsborgs kyrka with its parish 
 - **Roofs of the villas:** by the program of the section above, and 258 of them set by eye where it was unsure.
 - **Heights:** the tall house at (-5708,4096) has its eaves 17.2 m up, the school's new wing 7.9 m.
 - **A guess:** all walls but for the white ends that show, windows, doors, and which rows are of brick.
-- **Not there yet:** the school's new hall, balconies, solar panels, hedges and fences.
+- **Too new for the survey, or not in it (photo of 2025, `western-villas-seen.json`, "more"):** two dark halls full of solar cells and a pale one between them at (-5035,4340), 5 m by their shadows; nine narrow garages in a row at (-5326,4870), one long triangle in the survey;
+  fourteen more between those of the survey at (-5264,4814), so that both rows are closed. The long row at (-5500,4720) is 6.5 m to the eaves by its shadow, not 4, with terraces on a lower part to the south. Its north slope only looks black: that is shade.
+- **Pärt Antons gata, x -5740 to -5600, z 4640 to 4900** (`src/buildings/districts/onnered-rows.js`): 15 rows of 1972-73 in upright panels, a colour for each front of a home, under roofs of one slope, as in the photo by Magnus Haglund in the city museum's programme, volume 3, part 6, page 24. In the photo of 2025 the
+  balconies are on the side of the carports. Which home has which colour, and the side of the gardens, are a guess. The 15 outlines beside them that the survey has as houses are carports, open to the lane, with a store behind: they are cut in two, 2.6 m of the 8 m for the store, which is a guess.
+- **The petrol station at (-5624,4275):** the shop is in the survey, the roof over the pumps is not. That it is a roof on posts, not a wing of the house, is read from that; how high it is, is a guess.
+- **Yards there** (`src/yards/far/onnered-north.js`): four car parks with as many cars as in the photo, the school's ball court and climbing frame at (-5339,4570). **Pitches** (`HAND` in `pipeline/far_pitches.py`): one of turf and one of asphalt in a fence at (-5325,4797), a green tennis court
+  with a red border at (-5831,4825), a field with a small pitch in it at (-6541,4313).
+- **Not there yet:** the school's new hall south of the wing, balconies, hedges and fences.
 
 ## Hedges from Hagen to the sea and in Önnered
 
@@ -125,3 +133,14 @@ Surveyed trees that no crown was seen of from space and that stand on asphalt he
 
 Nearly all white, and that is right. The photo of 2025 shows the south wall of houses some 300 to 500 m north of the plane's path (z about 3200 to 3450, 4220 to 4470 and 5280 to 5530). Of the 96 with most wall to see, 72 could be read by eye:
 59 white, 8 cream, 2 of red brick, 2 red, 1 yellow (`western-walls.js`). The others get a guess with the same shares. A program that took the colour off that strip read roofs and patios as often as walls.
+
+## Boats, car parks and yards from Hagen to the sea (T69)
+
+Traced on the photo of April 2025, after T77 had compared the game with it from straight above. Beside each place, what the photo shows and the game now has:
+
+- **Långedrag's northern boat yard, (-5580,3010):** one field of grey gravel with some 450 boats in rows, most of them bow to the east-north-east, white or under blue, green and grey covers (`pipeline/boat_yards.py`, `src/yards/far/langedrag-boats.js`). Two more boats on land at Hinsholmen's beach, (-5011,2482), bows to the west.
+- **Car parks,** with as many cars as stood there (`src/yards/far/hagen-car-parks.js`, `hagen-carports.js`): five double rows on worn grey gravel at (-5945,3690), without lines; asphalt at (-5190,2578), (-5030,2474), (-6430,3340), (-5799,3872), (-5205,4009), (-5127,3828) and (-5004,3910);
+  round the parking deck at (-5057,3852) and on top of it; under and between the carports at (-5040,2985).
+- **Yards:** the reddish square between two rows of trees at (-5654,4017); the schoolyard at (-6420,3805) with sand, green rubber and a ball court with round ends, 9 x 20 m, between boards; the ring of paths and the court at Lokattsbacken, (-5150,3370).
+- **The terrace at (-5201,3091):** 13 homes under one ridge, brick red, with two darker homes at the west end and a few paler ones in the east. Where one home ends and the next begins is a guess: 13 of equal width.
+- **A guess:** how high the boards round the ball court are (1.1 m).
