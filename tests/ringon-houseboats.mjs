@@ -2,6 +2,7 @@
 // boats just those in their way are gone. No browser or build needed: node tests/ringon-houseboats.mjs
 import { readFileSync } from 'node:fs';
 import { BERTHS, HOUSEBOATS, byHouseboats } from '../src/landmarks/ringon-houseboats.js';
+import { planPiers } from '../src/bridges/piers.js';
 import { distSqToSegment, pointInRing } from '../src/core/geo.js';
 import { openCity, readLayer } from './lib/sense.mjs';
 
@@ -17,7 +18,7 @@ HOUSEBOATS.build({
 const turned = ({ e, n, turn }, u, v) => [e + u * Math.cos(turn) - v * Math.sin(turn), n + u * Math.sin(turn) + v * Math.cos(turn)];
 const rectangle = (at, u0, u1, v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => turned(at, u, v));
 const rings = pieces.map((p) => rectangle(p, Math.min(...p.u), Math.max(...p.u), Math.min(...p.v), Math.max(...p.v)));
-const HOUSES = 13, jetties = rings.slice(0, -HOUSES), houses = rings.slice(-HOUSES);
+const GANGWAYS = 2, HOUSES = 13, jetties = rings.slice(GANGWAYS, -HOUSES), houses = rings.slice(-HOUSES);
 
 const { wetAt } = openCity({ buildings: [], segments: [], water: readLayer('water').water });
 /** Points every quarter of a metre round a ring. */
@@ -37,7 +38,8 @@ check('The jetties lie in the water', jetties.flatMap((r, i) => (dry(r) > 20 ? [
 check('No house lies in another', pairs(houses).flatMap(([i, j, a, b]) => (gap(a, b) < 0.3 ? [`${i} and ${j}: ${gap(a, b).toFixed(1)} m`] : [])), 'at least 0.3 m between them');
 check('No jetty lies in another', pairs(jetties).flatMap(([i, j, a, b]) => (depth(a, b) > 0.05 ? [`${i} and ${j}: ${depth(a, b).toFixed(2)} m`] : [])), 'their decks have one height');
 const joints = pairs(jetties).filter(([, , a, b]) => gap(a, b) < 0.15).length;
-check('Side jetties reach the one they join', joints === 4 ? [] : [`${joints} of 4 joints closed`], '4 joints');
+check('Side jetties reach the one they join', joints === 3 ? [] : [`${joints} of 3 joints closed`], '3 joints');
+check('Every gangway ends at a jetty', rings.slice(0, GANGWAYS).flatMap((g, i) => (jetties.some((j) => gap(g, j) < 0.15) && dry(g) ? [] : [`gangway ${i + 1}`])), 'and begins on land');
 check('Every house lies at a jetty, not in it', houses.flatMap((r, i) => { const d = Math.min(...jetties.map((j) => gap(r, j))); return d > 0 && d < 2 ? [] : [`house ${i + 1}: ${d.toFixed(1)} m`]; }), 'less than 2 m from it');
 
 const { moored } = JSON.parse(readFileSync('src/features/boats.data.json', 'utf8'));
@@ -48,4 +50,6 @@ check('No boat is moored on top of them', names(stay.filter((p) => nearest(p) < 
 check('Only boats in their way are gone', names(gone.filter((p) => nearest(p) > 6)), `${gone.length} boats`);
 const hulls = BERTHS.map(({ x, z, heading }) => rectangle({ e: x, n: -z, turn: heading - Math.PI / 2 }, -3.1, 3.1, -1.15, 1.15)); // the hull in features/boats.js, bow along its z
 check('The two boats among them touch nothing', hulls.flatMap((h, i) => rings.flatMap((r, j) => (gap(h, r) < 0.1 ? [`boat ${i + 1} and piece ${j + 1}`] : []))), 'at least 0.1 m');
+const shore = { inWater: (x, z) => !!wetAt(x, z) }, piers = planPiers(readLayer('furniture').lines, shore, () => null, () => 0);
+check('No jetty of the map runs through them', piers.filter(({ edge }) => rings.some((r) => gap(r, Array.from({ length: edge.length / 2 }, (_, i) => [edge[2 * i], -edge[2 * i + 1]])) < 1)).map(({ edge }) => `at ${edge[0].toFixed(0)}, ${edge[1].toFixed(0)}`), `${piers.length} jetties elsewhere`);
 process.exit(failed ? 1 : 0);

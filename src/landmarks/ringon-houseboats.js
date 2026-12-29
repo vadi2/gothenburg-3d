@@ -3,6 +3,7 @@
 // Which walls belong to which of the low houses, and all heights, are guesses. The name stays away.
 // Frame of a house: u from the jetty out into the basin (the sixth and seventh lie along theirs), v to the left, y up from the water.
 import { pointInRing } from '../core/geo.js';
+import { DROP } from '../core/low-water.js';
 
 const deg = Math.PI / 180;
 const LARCH = '#a98d68', SLATE = '#5b6472', INK = '#24272b', RED = '#c22a35', TURQUOISE = '#2fb3b5', TURF = '#2c6f78', SHEET = '#858b8e', RIB = '#6f7578';
@@ -26,11 +27,13 @@ const HOUSES = [
   [566.9, 1510.8, -56, 11.3, 3.7, boards, LARCH],
 ];
 /** Floating jetties: from, to [east, north], and how wide, m. Side jetties end at the edge of the one they join: decks on top of each other would flicker. */
-const JETTIES = [[[535.9, 1562.9], [559.3, 1524], 2.4], [[559.3, 1534.6], [555.7, 1532.42], 1.6], [[524, 1525.7], [547.5, 1541.13], 2.2], [[568.7, 1521], [550.7, 1509.7], 2], [[550.45, 1508.25], [560.3, 1492], 2.5], [[515.7, 1547.8], [535.5, 1561.07], 2], [[513.4, 1546.7], [516.5, 1540.3], 1.3], [[582.1, 1495], [565.7, 1485.3], 2.6]];
-const DECK = 0.5; // m over the water
+const JETTIES = [[[535.9, 1562.9], [559.3, 1524], 2.4], [[524, 1525.7], [547.5, 1541.13], 2.2], [[565.3, 1518.87], [550.7, 1509.7], 2], [[550.45, 1508.25], [560.3, 1492], 2.5], [[515.7, 1547.8], [535.5, 1561.07], 2], [[513.4, 1546.7], [516.5, 1540.3], 1.3]];
+/** Gangways: from the quay down to a jetty. */
+const GANGWAYS = [[[560.5, 1535.3], [555.7, 1532.42]], [[568.1, 1520.63], [565.3, 1518.87]]];
+const DECK = 0.5, QUAY = DROP; // m over the water
 
-/** The water they take up, world x, z: the boats that boats.data.json has there give way. */
-const BASIN = [500, -1530, 500, -1575, 545, -1575, 575, -1520, 586, -1496, 582, -1486, 545, -1490];
+/** The water they take up, world x, z: the boats that boats.data.json has there give way, and so do the map's jetties (../bridges/piers.js), older and in other places. */
+const BASIN = [500, -1530, 500, -1575, 545, -1575, 575, -1520, 575, -1499, 545, -1490];
 export const byHouseboats = (x, z) => pointInRing(x, z, BASIN);
 /** And two that do lie there, for boats.js: a cabin boat at the jetty (a motor yacht there, twice as long) and a small one between two houses. */
 export const BERTHS = [[553.6, 1515.2, 33, 2, 0.1], [522.2, 1546.5, 123, 1, 0.5]].map(([x, n, bow, kind, tone]) => ({ x, z: -n, kind, tone, heading: Math.atan2(Math.cos(bow * deg), -Math.sin(bow * deg)) }));
@@ -42,6 +45,17 @@ function jetty(s, [e0, n0], [e1, n1], wide) {
   for (let u = 1.2; u < l - 0.5; u += 3.4) s.box(u - 0.8, u + 0.8, -h + 0.15, h - 0.15, -0.5, 0.2, FLOAT);
   for (let i = 0; i < n; i++) s.quad([i * d + 0.012, -h, DECK], [(i + 1) * d - 0.012, -h, DECK], [(i + 1) * d - 0.012, h, DECK], [i * d + 0.012, h, DECK], PLANKS[(i * 7 + (i >> 2)) % 4]);
   for (const u of [0.6, l - 0.6]) s.box(u - 0.1, u + 0.1, h - 0.25, h - 0.05, DECK, DECK + 0.35, DARK);
+}
+
+function gangway(s, [e0, n0], [e1, n1]) {
+  const l = Math.hypot(e1 - e0, n1 - n0), h = 0.6, high = QUAY + 0.03, low = DECK + 0.03;
+  s.at(e0, n0, Math.atan2(n1 - n0, e1 - e0));
+  s.quad([0, -h, high], [l, -h, low], [l, h, low], [0, h, high], RAIL, true);
+  for (const v of [-h, h]) {
+    s.beam([0, v, high - 0.06], [l, v, low - 0.06], 0.07, 0.07, RAIL, 4);
+    for (const up of [0.5, 1]) s.beam([0, v, high + up], [l, v, low + up], 0.025, 0.025, RAIL, 4);
+    for (const t of [0.02, 0.5, 0.98]) s.beam([l * t, v, high + (low - high) * t], [l * t, v, high + (low - high) * t + 1], 0.025, 0.025, RAIL, 4);
+  }
 }
 
 const both = [-1, 1];
@@ -137,6 +151,7 @@ function steel(s, L, W) {
 
 function houseboats(s) {
   s.finish([FRAME, INK, RED, TURQUOISE, DARK, SLATE], 0.45); s.finish([SHEET, RIB], 0.6); s.finish([RAIL], 0.5, true);
+  for (const g of GANGWAYS) gangway(s, ...g);
   for (const j of JETTIES) jetty(s, ...j);
   for (const [e, n, turn, long, wide, draw, ...colours] of HOUSES) { s.at(e, n, turn * deg); draw(s, long, wide, ...colours); }
   return []; // the quay's edge already stops a bike

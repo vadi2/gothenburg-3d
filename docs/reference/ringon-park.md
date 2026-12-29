@@ -39,8 +39,8 @@ From the street to the water (plan, p, o):
 - **Three at the long jetty by the quay**: a white square steel frame round black walls, one panel on each side red or turquoise, a glazed room at the outer end, open at the jetty's end with a dark ladder up to a railed roof; two dark solar panels on the outer end of the roof.
 - **Nine low ones**: lying boards, larch or blue-grey, round windows in dark frames, a glazed end with a small deck. Roofs light grey `#9fa5a3`; four have turquoise turf `#427080` on a third or half of it, one is half dark.
 - **One bigger, furthest in**: grey corrugated sheet, on its roof a railed terrace and a small pale glazed cabin.
-- Jetties of grey timber, 2 to 2.6 m wide, about half a metre over the water. A motor yacht and a small boat between them.
-- *Game*: so, but the yacht is a cabin boat of 6 m. Places, sizes, roofs from the aerial photo; heights, which low house has which boards, and which framed house has which colour are guesses. The hotel's name stays away.
+- Jetties of grey timber, 2 to 2.6 m wide, about half a metre over the water; the base map still has the older ones of the marina, which run elsewhere. A motor yacht and a small boat between them.
+- *Game*: so, but the yacht is a cabin boat of 6 m. Places, sizes, roofs from the aerial photo; heights, which low house has which boards, and which framed house has which colour are guesses. The jetties are for guests: the quay stays the edge for a bike, but the marina's last jetty, south-east of them, can still be ridden. The two gangways are guesses too. The hotel's name stays away.
 
 ## Typical of the whole island (w, p)
 - Halls of one or two floors spread over large plots, streets wide enough for lorries. Trees only on Ringögatan and Järnmalmsgatan: **slim upright poplars in groups of three to six**, dark walls of green between the halls; elsewhere hardly any.
