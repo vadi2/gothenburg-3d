@@ -79,7 +79,7 @@ FIRM = 40.0       # how much more a street there keeps to its measured height, w
 DECKS = (2.0, 10.0)  # m from the edge of a bridge, likewise: riders pass below it, and its railings end on that ground
 BESIDE = (0.5, 5.0)  # m from the edge of a street: nearer than the first the street decides, beyond the second the rock
 YARD = 14.0       # m round a house where the ground gets its measured height too: the grid rounds off terraces and small hills
-OFF = 1.8         # m that the big grid is off there, at least, and anywhere else in the play area
+OFF = 1.8         # m that the big grid is off there, at least, and anywhere else in the play area; what of it goes on beyond is done to its end
 LAWN = 200.0      # m2 off by that much, or it stays
 PLOT = 0.8        # m that the big grid is off at a corner of a house, at least, for the house to get its measured height, however small its yard
 ROUND_IT = (3.0, 6.0)  # m round such a house that get it too, and m beyond that along which it ends
@@ -349,7 +349,17 @@ def crags(head, ground, data, raw, right):
         for image, drawn in ((houses, True), (tilted, np.ptp(real) > np.ptp(was) + 1), (plots, np.abs(wrong).max() > PLOT), (tall, b["h"] / 10 >= SHED[0])):
             if drawn: ImageDraw.Draw(image).polygon([tuple(a) for a in q], fill=1, outline=1)
         if b["h"] / 10 < SHED[0]: sheds.append((real.min() + SHED[1] * b["h"] / 10, [tuple(a) for a in q]))
-    inner *= np.maximum(done, smooth(1 - (ndi.distance_transform_edt(~np.array(houses)) * fine - OUTER[0]) / OUTER[1]))
+
+    def large(where, least):
+        part, _ = ndi.label(where)
+        return where & (np.bincount(part.ravel()) * fine * fine >= least)[part]
+
+    # What is far off in the play area or by a house, as a whole: cut off halfway it left a cliff on a hill, and a pit in a road
+    to_house = ndi.distance_transform_edt(~np.array(houses)) * fine
+    amiss = large(known & (ndi.gaussian_filter(np.abs(off), 0.8) > OFF), LAWN)
+    part, _ = ndi.label(amiss)
+    amiss &= np.isin(part, part[(to_house < YARD) | (X > west) & (X < east) & (Y > south) & (Y < north)])
+    inner *= np.maximum.reduce([done, smooth(1 - (to_house - OUTER[0]) / OUTER[1]), smooth(1 - ndi.distance_transform_edt(~amiss) * fine / FADE)])
     much = np.maximum(much * inner, court * known)
     top = Image.new("F", X.shape[::-1], 1e4)  # how high the ground may lie at low houses; where two meet, the lower counts
     for up, q in sorted(sheds, reverse=True): ImageDraw.Draw(top).polygon(q, fill=up, outline=up)
@@ -361,17 +371,13 @@ def crags(head, ground, data, raw, right):
     flat = 2 * round(LEVEL[0] / fine) + 1
     level = known & (z > 0.1) & (ndi.maximum_filter(z, flat) - ndi.minimum_filter(z, flat) < LEVEL[1])
 
-    def large(where, least):
-        part, _ = ndi.label(where)
-        return where & (np.bincount(part.ravel()) * fine * fine >= least)[part]
-
     beside = np.ones(X.shape, bool)  # a street that lies right again needs ground to lie on, or it runs in a ditch or on a dam
     row, col = np.round((Y[0, 0] - right[:, 1]) / fine).astype(int), np.round((right[:, 0] - X[0, 0]) / fine).astype(int)
     on = (row >= 0) & (row < X.shape[0]) & (col >= 0) & (col < X.shape[1])
     beside[row[on], col[on]] = False
     beside = known & (z > 0.1) & (ndi.distance_transform_edt(beside) * fine < YARD)
     level = large((level | beside) & (far > BUMP[0]), SQUARE)
-    wrong = large(known & ((ndi.distance_transform_edt(~np.array(houses)) * fine < YARD) | (done > 0)) & (far > OFF), LAWN) | level
+    wrong = amiss & (far > OFF) | level
     yard = smooth(1 - ndi.distance_transform_edt(~wrong) * fine / FADE)
     bays = Image.new("1", X.shape[::-1])
     for shape in car_parks(data):
@@ -563,7 +569,8 @@ def main(data, raw):
         at = shapely.line_locate_point(line, points)
         roof = np.maximum(roof, np.clip(np.minimum(at, line.length - at) / (fine / 2), 0, 1) * (1 - smooth(shapely.distance(line, points) / LANDS[1] - 1)))
     lies, known = real.at(*P.T, soft=False)
-    error, missed = np.where(known, np.abs(ground(P) + ask * (y - ground(P)) - np.maximum(lies - QUAY, 0)), 1e3), np.zeros(len(Q))  # how far a street is off its measured height
+    error = np.where(known, np.abs(ground(P) + ask * (y - ground(P)) - np.maximum(lies - QUAY, 0)), 1e3)  # how far a street is off its measured height
+    missed = np.zeros(len(Q))  # the same for the streets beside each place
     for part in np.array_split(np.arange(len(Q)), max(1, len(Q) // 20000)):
         m = cKDTree(Q[part]).sparse_distance_matrix(streets_, reach, output_type="coo_matrix")
         q, j, far = part[m.row], m.col, m.data
