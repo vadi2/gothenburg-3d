@@ -47,7 +47,8 @@ const HOUSES = [
   ['East', YELLOW, [[-4975.4, 6453.7]]],
   ['South', BLUE, [[-4881.2, 6492.1]]],
 ];
-const nameOf = (way, wall) => 'hallstens' + way + ({ [YELLOW]: 'Yellow', [BLUE]: 'Blue' }[wall] ?? '');
+const SUFFIX = { [WHITE]: '', [YELLOW]: 'Yellow', [BLUE]: 'Blue' };
+const nameOf = (way, wall) => 'hallstens' + way + SUFFIX[wall];
 
 const homes = Object.fromEntries(HOUSES.map(([way, wall, houses]) => [nameOf(way, wall), home(wall, way, houses)]));
 export const LOOKS = {

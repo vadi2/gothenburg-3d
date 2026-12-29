@@ -1,4 +1,4 @@
-// Picket fences and low granite walls round the plots of villas, walls of smooth blocks, iron railings, and fences of steel mesh. Where: src/yards/plots.js and surveyed-edges.js, placed together with the hedges by
+// Picket fences and low granite walls round the plots of villas, walls of smooth blocks, iron railings, fences of steel mesh and of planks. Where: src/yards/plots.js and surveyed-edges.js, placed together with the hedges by
 // yards.js, and the steps of stairs in gardens (garden-steps.js). It hands over its rows in ctx.plotEdges. One instanced mesh per kind holds what is near the camera.
 import { onGrid } from '../core/height-field.js';
 import { Grid } from '../core/spatial.js';

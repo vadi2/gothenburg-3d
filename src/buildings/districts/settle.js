@@ -66,6 +66,12 @@ export function settleHouses(buildings, houses, looks) {
   return found;
 }
 
+/** Gives the listed houses that hang in the air (`mh`) their look, if it has `hangs`: settleHouses() leaves them out. */
+export function settleRaised(buildings, houses, looks) {
+  const raised = houses.filter(([, , look]) => looks[look].hangs);
+  for (const b of buildings) if (b.mh && !b.look) b.look = houseAt(raised, b.r[0])?.[2];
+}
+
 /** Flat roofs with a `deck` keep that colour: the layer 'roofs' took a shadow or a lift house for some. `only`: for the looks whose names match. */
 export function keepDecks(buildings, looks, only = /./) {
   for (const b of buildings) if (only.test(b.look) && looks[b.look]?.deck) b.rc = undefined;

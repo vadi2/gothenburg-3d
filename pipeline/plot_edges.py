@@ -161,8 +161,8 @@ LOW, HIGH = 0.3, 1.6  # m, of a wall
 FLUSH, TERRACE = 0.1, 0.5  # m: in the inner city (INNER) a "wall" that stands up less than FLUSH is an edge in the paving, not a wall, unless the ground on its two sides differs by TERRACE; other low ones keep their height
 CELL = 0.5  # m, of the scanned ground
 STRIP = 600  # m, of it at once
-# m east and north: the linked homes at its western edge, without the tennis court south of them. What the survey calls fences between their gardens are plastered walls in the city's
-# aerial photo of 2025, and nearly all of them were measured at their top, 1.6 to 1.9 m over the ground; those that were not get TALL_WALL.
+# m east and north: the linked homes at its western edge, without the tennis court south of them. The fences between their gardens are of planks (src/yards/linked-fences.js), but go with
+# the walls here, which keep a height: nearly all of them were measured at their top, 1.6 to 1.9 m over the ground; those that were not get TALL_WALL.
 TALL_WALLS, TALL_WALL, TALL_FROM = shapely.box(-5000, -6645, -4775, -6400) - shapely.box(-5000, -6645, -4945, -6588), 1.7, (1.4, 2.0)
 TYNNERED_ROWS = shapely.box(-4332, -6400, -4190, -6290)  # m east and north: four rows of small homes that the map calls flats
 PASSING = shapely.MultiPoint([(-4375, -5917), (-4214, -6095), (-4187, -6160), (-4345, -6145), (-4958, -6595)]).buffer(12)  # fences of two pitches, a car park, flats and a preschool that come near a home

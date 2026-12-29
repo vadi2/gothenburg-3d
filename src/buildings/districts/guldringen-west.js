@@ -4,7 +4,7 @@
 import { INDUSTRY, LAMELLA, PLAIN, WOOD } from '../styles.js';
 import DOORS from './beryllgatan-doors.js';
 import { giveDoors } from './entrances.js';
-import { all, houseAt, nameLooks, settleHouses } from './settle.js';
+import { all, nameLooks, settleHouses, settleRaised } from './settle.js';
 import { settleVillas } from './hagen-west.js';
 
 const WHITE = '#e9e9e4', POST = '#8d9190', YELLOW = '#dfc27c', SCREEN = '#8f7f7d', CREAM = '#e4d9b4', SHADE = '#3b3c3c';
@@ -73,7 +73,6 @@ const { LOOKS, named } = nameLooks('guldringenWest', [
   ...all({ style: PLAIN, walls: ['#8b8378'], roof: 'gabled', pitch: 0.25 }, [[-4523.9, 5487.0], [-4513.2, 5540.7], [-4649.4, 5500.8], [-4635.1, 5606.9], [-4712.3, 5658.1], [-4803.9, 5603.4], [-4726.7, 5552.1]]),
 ]);
 export { LOOKS };
-const RAISED = named.filter(([, , look]) => LOOKS[look].hangs);
 
 // Villas: [x, z of the middle in metres, the roof in the words of gables.js].
 const VILLAS = [
@@ -89,8 +88,8 @@ const PANELS = [
 
 const within = (x, z) => x > -4968 && x < -4715 && z > 5168 && z < 5372;
 
-/** Sets looks, roofs, walls, panels and the doors of Beryllgatan. Comes before grimmered-annexes.js. Returns how many houses it found. */
+/** Sets looks, roofs, walls, panels and the doors of Beryllgatan. Comes before grimmered-annexes.js. Returns how many houses it found, without the raised corners. */
 export function settle(buildings, chance) {
-  for (const b of buildings) if (b.mh && !b.look) b.look = houseAt(RAISED, b.r[0])?.[2]; // settleHouses leaves out what stands on nothing
+  settleRaised(buildings, named, LOOKS);
   return settleHouses(buildings, named, LOOKS) + settleVillas(buildings, chance, { villas: VILLAS, panels: PANELS, within }) + giveDoors(buildings, DOORS);
 }
