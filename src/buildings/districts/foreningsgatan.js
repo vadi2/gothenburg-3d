@@ -51,7 +51,7 @@ export const LOOKS = {
   fgBandsGreen: bands({ sheet: '#8fb3a2', dormers: 1, cheeks: '#8fb3a2' }),
   // Karl Gustavsgatan, east side, and round the corner.
   fgOrnate: brick('#8f4f40', 4, RED, { street: 1, seed: 101, ...mansard(RED, RED), ...foot('#8a5c4c') , art: [gable(W, 9, 4.8, 3.4, STONEY, { max: 10, up: 0.5, sheet: RED })] }),
-  fgCream: plaster(STONEY, 3, '#8b9688', { art: balconies(W, 14, 2, 2.2, [1, 2]) }),
+  fgCream: plaster(STONEY, 3, '#93978a', { art: balconies(W, 14, 2, 2.2, [1, 2]) }),
   fgCreamRed: plaster('#d3cab6', 3, RED, { art: balconies(W, 14, 3, 2.2, [1, 2]) }),
   fgWhiteCorner: plaster('#e2e0d8', 4, '#a8322e', { ...mansard('#a8322e', '#a8322e', 2.8), ...foot('#d8d5cb', 0, 3), art: [dormers([-0.85, -0.52], '#a8322e', 3, { min: 8 }), dormers([0.46, -0.89], '#a8322e', 3), dormers([-0.38, -0.93], '#a8322e', 4.8, { min: 4 })] }),
   fgSalmon: plaster('#cf9f80', 4, PINK, { street: 1, seed: 85, ...foot('#9a958a', 0, 3) }),

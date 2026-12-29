@@ -3,6 +3,7 @@
 //   { name, at: [x, z] inside the footprint, origin: [x, z], heading, door: [lx, lz], build(p, f, drop, ground, quality),
 //     solids: rings of parts that stand outside the outline and stop the bike, open: true = only the solids stop it, tall: their height in m if no tree crown may grow through them,
 //     unplanted: true = with `open`: still no tree or bush within the outline of the map, for a house that stands out over its ground floor,
+//     hollow: true = a stadium: from afar it is no block (sky-far-city.js),
 //     roofs: { ring, under, top, bays: true = cars park under it } over a footway the model itself leaves open: no landing starts there and the camera keeps out,
 //     pits: [four corners] of a yard below the smooth ground: the ground is opened there and the model draws what lies in it,
 //     fences: rings that stop the bike but are lower than the crowns of trees,
@@ -17,6 +18,7 @@
 // A worker shapes the models (core/worker-landmarks.js), two seconds of work, while the main thread goes on with the rest of the city.
 // landmarks-ready.js waits for them before the first feature that looks where their steps are.
 import { createSites } from '../core/landmark-kit.js';
+import { toAttribute } from '../core/pack-geometry.js';
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { heightField } from '../core/height-field.js';
@@ -45,6 +47,7 @@ export default {
       if (!ring) return; // the data changed: keep whatever stands there now
       if (b.unplanted) (ctx.modelled ??= []).push(taken.get(ring)); // open below, but trees.js plants nothing within the outline
       else if (b.open) (ctx.openSites ??= []).push(taken.get(ring)); // no collider of its own, but no door of a neighbour may open onto it
+      if (b.hollow) taken.get(ring).hollow = true; // sky-far-city.js draws no block for it
       const rings = [ring, ...(b.also ?? []).map(([x, z]) => replace(x, z, { reach: 150 }))], gates = [];
       for (const r of rings) {
         const data = taken.get(r), entry = byBuilding.get(data);
@@ -103,11 +106,12 @@ export default {
 
     let triangles = 0;
     const made = new Map();
-    const mesh = ({ arrays, sphere: [x, y, z, r], ...rest }) => {
+    const mesh = ({ attributes, index, sphere: [x, y, z, r], ...rest }) => {
       const geometry = new THREE.BufferGeometry();
-      for (const name in arrays) geometry.setAttribute(name, new THREE.BufferAttribute(...arrays[name]));
+      for (const name in attributes) geometry.setAttribute(name, toAttribute(THREE, attributes[name]));
+      if (index) geometry.setIndex(new THREE.BufferAttribute(index, 1));
       geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, y, z), r);
-      triangles += geometry.attributes.position.count / 3;
+      triangles += (geometry.index ?? geometry.attributes.position).count / 3;
       return { ...rest, geometry };
     };
     ctx.landmarksReady = modeller.model({ jobs, grid, quality: ctx.quality }, (one) => made.set(one.i, one)).then(() => {
@@ -117,8 +121,9 @@ export default {
         if (error) { broken.push(name); console.error(`[landmarks-buildings] ${name}: ${error}`); continue; }
         if (bays.length) (ctx.modelBays ??= []).push(...bays); // shops.js opens shops in them
         const m = place(name, x, z, rot, mesh(house));
+        m.userData.house = true; // for the rays of src/webgpu/
         if (houses[i].deck) m.userData.terrace = true; // people and bikes use its floor
-        if (details) place(`${name}, details`, x, z, rot, mesh(details), m);
+        if (details) place(`${name}, details`, x, z, rot, mesh(details), m).userData.house = true;
       }
       noGrass(bare);
       ctx.stats.landmarkBuildings = group.children.length;

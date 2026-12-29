@@ -4,7 +4,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, lid, wall } from './facade.js';
 
-const WALL = paint('#8d8a82', 'step'), EDGE = paint('#b5b2aa', 'step'), FLOOR = paint('#66655f', 'step');
+const WALL = paint('#8d8a82', 'concrete'), EDGE = paint('#b5b2aa', 'concrete'), FLOOR = paint('#66655f', 'concrete');
 const THICK = 0.3, HIGH = 1; // m, the wall round it
 const Y = 0.4; // m, the floor over the ground at its way in, or the slope comes up through it
 
