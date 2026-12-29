@@ -14,23 +14,26 @@ from build_outskirts import REACH
 from far_parks import overture
 
 LEAST = 5000  # m2
+SEA = "beyond, sea"  # open water, however little of it is on the map: narrow() in water.js knows it
 SMOOTH = 3    # m a shore may be simplified by
 
 
 def main(data):
     t = json.loads((data / "terrain.json").read_text())
+    # terrain.json says only where the city's height grid lies: the one in git does, as long as the city keeps its extent.
     # As far as there is ground (outskirts.bin), or the water hangs in the sky there.
     land = shapely.box(t["x0"] - REACH, -t["z0"] - (t["rows"] - 1) * t["cell"] - REACH, t["x0"] + (t["cols"] - 1) * t["cell"] + REACH, -t["z0"] + REACH)
     water = overture("water", land.bounds)
     river, sea = (shapely.union_all([g for c, g in water if c in kinds and g.area > LEAST]) for kinds in (("river", "ocean", "bay", "strait"), ("ocean",)))
     area = land.difference(CLIP)
     layer = json.loads((data / "water.json").read_text())
-    layer["water"] = [w for w in layer["water"] if w.get("n") != "beyond"]
+    layer["water"] = [w for w in layer["water"] if w.get("n") not in ("beyond", SEA)]
     for p in polys(shapely.simplify(river.intersection(area), SMOOTH)):
         # Only water at the level of the sea: the game knows no other for rivers.
-        if p.area > LEAST and (p.distance(CLIP) < 1 or p.intersection(sea).area > 0.5 * p.area):
+        bay = p.distance(CLIP) >= 1
+        if p.area > LEAST and (not bay or p.intersection(sea).area > 0.5 * p.area):
             r = rings(p)
-            layer["water"].append({"r": r, "c": "river", "n": "beyond"})
+            layer["water"].append({"r": r, "c": "river", "n": SEA if bay else "beyond"})
             print(f"added {p.area / 1e6:.2f} km2, {len(r[0]) // 2} corners, {len(r) - 1} islands")
     pack.write_layer(data / "water.json", layer)
 
