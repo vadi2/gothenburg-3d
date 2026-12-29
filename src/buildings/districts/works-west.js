@@ -1,5 +1,5 @@
-// The works on both sides of the street west of Biskopsgården's works, beyond the edge of the height grid, x -5170 to -5000, z -177 to 235: a hall of seven roofs side by side with a brick front, a hall of 85 m,
-// workshops, stores. Outlines are traced on the city's aerial photo of 2025, roofs read off it; heights by their shadows, the walls are a guess, docs/reference/biskopsgarden.md. The houses are in public/data/far-houses.json; the car parks: src/yards/far/works-west.js.
+// The works on both sides of the street west of Biskopsgården's works, beyond the edge of the height grid, x -5211 to -5000, z -177 to 235: a hall of seven roofs side by side with a brick front, a hall of 85 m,
+// workshops, stores; and the halls that stand alone north and west of those, to x -5881 and z -398. Outlines are traced on the city's aerial photo of 2025, roofs read off it; heights by their shadows, the walls are a guess, docs/reference/biskopsgarden.md. The houses are in public/data/far-houses.json; the car parks: src/yards/far/works-west.js.
 import { INDUSTRY, MODERN } from '../styles.js';
 import { all, nameLooks, settleHouses } from './settle.js';
 
@@ -30,6 +30,7 @@ const { LOOKS, named } = nameLooks('worksWest', [
   [-5146.5, -38.4, hall(GREY, '#3f464c')],
   [-5108.8, -37.7, hall(PALE, '#7c8992')],
   ...all(gabled(YELLOW, '#686e72', 0.1, EAST), [[-5151.5, -21.1], [-5152, 18.5]]),
+  [-5198.2, -8.2, gabled(PALE, '#737f87', 0.1, EAST)], // the builders' hall in their yard
   [-5100.2, -1.7, hall(YELLOW, '#6c7981')],
   [-5115, -5.6, hall(YELLOW, '#66737b')],
   [-5112.8, 14.4, hall(YELLOW, '#65727a')],
@@ -61,6 +62,23 @@ const { LOOKS, named } = nameLooks('worksWest', [
   ...all(gabled(PALE, '#555b60', 0.12, EAST), [[-5037.3, 89], [-5037.5, 107.2], [-5037.5, 125.2], [-5037.5, 143.3], [-5037.5, 161.6], [-5037.5, 179.6], [-5037.5, 197.5]]),
   [-5033, 212.7, gabled(BRICK, '#50585e', 0.35, EAST, 'hipped')],
   [-5070.2, 212.9, blind(PALE, '#66747c')],
+  [-5865.8, 120.5, gabled(WHITE, '#e2e5e1', 0.15, [0.36, 0.93])], // a white hall of sheet on the works' western ground
+  [-5766.1, 23.9, hall(PALE, '#7f858b')], // the shop with its car park west of the gravel
+  [-5780.7, 13.1, blind(PALE, '#7f858b')],
+  [-5422.5, -19.9, gabled(PALE, '#a3a9ab', 0.12, [0.85, -0.52])], // the workshop on the gravel
+  [-5420.1, -27.9, blind(PALE, '#8b9297')],
+  [-5402.3, -19.9, hall(GREY, '#7f868c')],
+  [-5212.6, -371.0, blind(PALE, '#4d565e')], // the two round basins for drinking water in the wood, and the room between them
+  [-5180.5, -382.5, blind(PALE, '#4d565e')],
+  [-5195.8, -376.1, blind(PALE, '#4d565e')],
+  [-5340.2, 25.4, gabled(YELLOW, '#c9b26c', 0.35, [0.97, -0.25])], // the yellow hall by the railway
+  [-5026.2, -250.6, gabled(BRICK, '#6e7982', 0.1, EAST)], // the four halls of the substation
+  [-5026.2, -237.7, gabled(BRICK, '#858f97', 0.1, EAST)],
+  [-5054.3, -204.8, hall(BRICK, '#6e777f')],
+  [-5026.7, -205.2, hall(BRICK, '#6e777f')],
+  [-5027.1, -214.0, blind(BRICK, '#3b4147')],
+  [-5100.6, -191.5, gabled(WHITE, '#dfe4e4', 0.1, EAST)], // the white hall north of the works and the shed beside it
+  [-5125.3, -186.0, blind(PALE, '#a7a6ac')],
 ]);
 export { LOOKS };
 

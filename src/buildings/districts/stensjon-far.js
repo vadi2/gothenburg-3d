@@ -1,5 +1,5 @@
 // Enerbacken, Ormås and Stensjöhöjd in Mölndal, x 3375 to 4400 and z 5060 to 5420, nearly all of it south of the height grid of the city: villas of the forties, terraces and small groups of about 1980, and the new rows at Kvarnbyvallen.
-// Outlines, heights and roofs: pipeline/stensjon-far.json, by way of public/data/far-houses.json. Most colours are a guess: docs/reference/stensjon-south.md.
+// Outlines, heights and roofs: pipeline/stensjon-far.json, and east of x 4000 pipeline/mapped/homes/stensjon-hill.json, by way of public/data/far-houses.json. Most colours are a guess: docs/reference/stensjon-south.md.
 import { LAMELLA, PLAIN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
@@ -44,7 +44,6 @@ const HOUSES = {
   stenFarEgna: [[3421.6, 5061], [3421.4, 5076.25], [4066.35, 5161.55], [3880.55, 5187.35], [4040, 5173.55], [4334.25, 5167.15], [3625.4, 5193.05], [3656.45, 5184.75], [3949.45, 5197.95], [4022.5, 5183.35], [4030.4, 5178.45], [4075.05, 5183.55], [4112.6, 5194.05], [4134.45, 5185.5], [3656.95, 5213.1], [3869.1, 5218.6], [3908.6, 5199.85], [3924.4, 5215.6], [4083.1, 5203.4], [4122.6, 5223.7], [4257.55, 5217.9], [4261.2, 5201.8], [3704.85, 5227.9], [3970.95, 5237.65], [4100.85, 5240], [3376.15, 5252.35], [3625.1, 5235.2], [3682.5, 5238.8], [3709.55, 5247.2], [3988.55, 5245.2], [4197.1, 5250.95], [3928.9, 5262.3], [3940.25, 5273.65], [4004.7, 5261.9], [4074.95, 5273.9], [4103.75, 5263.15], [3754.25, 5296.95], [3829.5, 5284], [3992.6, 5287.25], [4213.3, 5295.2], [3934.8, 5301.4], [4008.75, 5311.6], [4031.5, 5315.55], [3747.55, 5333.8], [4079.75, 5337.75], [4219.8, 5336], [4020.05, 5364], [3991.8, 5385.05], [4013.4, 5385.35]],
   stenFarEnda: [[3673.35, 5288.2]],
   stenFarFlats: [[4188.7, 5155.65], [4202.65, 5200.65]],
-  stenFarGarE: [[4156.2, 5400.15]],
   stenFarGarN: [[3707.75, 5407.7], [3954, 5384.85]],
   stenFarGarNE: [[3831.65, 5190.85], [3843.2, 5203.15]],
   stenFarGarS: [[3964.4, 5356.05]],

@@ -1,6 +1,8 @@
 // The nine blocks on the hill south of the winding houses, three to five storeys in pale render under tiled roofs, round yards of gravel: x -4305 to -3990, z 5690 to 5985 (pipeline/grimmered-hill.json, by far_houses.py in
 // public/data/far-houses.json). Outlines and eaves are the city's survey's; roofs, cross gables, round hoods, chimneys, solar panels and balconies its aerial photo's of 2025. What is a guess: docs/reference/grimmered.md.
 import { INDUSTRY, LAMELLA, PLAIN } from '../styles.js';
+import { giveDoors } from './entrances.js';
+import DOORS from './grimmered-hill-doors.js';
 import { all, nameLooks, settleHouses } from './settle.js';
 
 const WALL = '#ebe0cc', TILES = '#cf8155', WHITE = '#f0efea', RED = '#9c5650', PALE = '#c6cdc3', PITCH = 0.58;
@@ -41,5 +43,6 @@ export { LOOKS };
 export function settle(buildings) {
   const found = settleHouses(buildings, named, LOOKS);
   for (const b of buildings) if (LOOKS[b.look]) b.gables = LOOKS[b.look].gables;
+  giveDoors(buildings, DOORS);
   return found;
 }

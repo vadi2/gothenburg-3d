@@ -32,11 +32,11 @@ let kept = null; // what the last page left here
 /** Keeps the player's place, time and weather for when the city is loaded again. Is it not ready yet, then what the last page kept. */
 export function remember(ctx, ready = true) {
   if (!ready) { if (kept) attempt(() => sessionStorage.setItem(RESUME, kept)); return; }
-  const p = ctx.player, { position: { x, z }, heading } = p, { fly, sky } = ctx;
+  const p = ctx.player, { fly, sky } = ctx, { x, z, heading } = ctx.ferry?.ashore() ?? { x: p.position.x, z: p.position.z, heading: p.heading };
   attempt(() => sessionStorage.setItem(RESUME, JSON.stringify({
-    ride: ctx.mode === 'ride' && { x, z, heading },
+    ride: ctx.mode === 'ride' && { x, z, heading }, walk: p.walking,
     fly: fly && { x: fly.target.x, y: fly.target.y, z: fly.target.z, dist: fly.dist, yaw: fly.yaw, pitch: fly.pitch },
-    sky: sky && { time: sky.time, rain: sky.rain, running: sky.running },
+    sky: sky && { time: sky.time, rain: sky.rain, running: sky.running, fog: sky.fog, snow: sky.snow, snowLies: sky.snowLies },
   })));
 }
 
@@ -59,12 +59,17 @@ export function resume(ctx) {
     return s;
   });
   if (!saved) return false;
-  if (saved.sky && ctx.sky) { ctx.sky.setTime(saved.sky.time); ctx.sky.setRain(saved.sky.rain); ctx.sky.run(saved.sky.running); }
+  if (saved.sky && ctx.sky) {
+    const { fog = 0, snow = 0, snowLies = 0 } = saved.sky; // only src/webgpu/ draws these
+    Object.assign(ctx.sky, { fog, snow, snowLies });
+    ctx.sky.setTime(saved.sky.time); ctx.sky.setRain(saved.sky.rain); ctx.sky.run(saved.sky.running);
+  }
   if (saved.fly && ctx.fly) {
     const { x, y, z, ...view } = saved.fly;
     ctx.fly.target.set(x, y, z);
     Object.assign(ctx.fly, view);
   }
+  ctx.player.walking = !!saved.walk;
   if (saved.ride) { ctx.player.spawn(saved.ride.x, saved.ride.z, saved.ride.heading); ctx.mode = 'ride'; }
   else { ctx.mode = 'fly'; ctx.player.model.visible = false; }
   return true;

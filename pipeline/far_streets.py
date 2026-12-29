@@ -2,8 +2,8 @@
 
 Usage: python3 -I pipeline/far_streets.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
 build_outskirts.py also adds them when it makes the whole file again, but without clear() below: some then run through houses and parked cars. That run takes the radar heights and moves hedges and trees everywhere; this leaves all else as it is.
-Afterwards run far_hedges.py, for no real hedge stands in a street, and then far_lanes.py and far_trees.py.
-Running it twice changes nothing. Under the new lines the ground map no longer counts road, or a grey blur would lie beside them.
+Afterwards run far_hedges.py, for no real hedge stands in a street, plot_edges.py for its districts there, and then far_lanes.py, far_trees.py and far_trees_aside.mjs.
+Running it twice changes nothing. Under these streets, paved ones too, the ground map no longer counts road, or a grey blur would lie beside them.
 """
 import gzip, json, pathlib, subprocess, sys
 import numpy as np
@@ -13,7 +13,7 @@ from rasterio.features import rasterize
 from rasterio.transform import Affine
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import beyond_edge
+import beyond_edge, far_layers
 from build_city import proj_geom
 from build_outskirts import COLUMNS, LIVED, STREETS, WIDTH, streets
 from level_streets import pack
@@ -23,8 +23,9 @@ LEAST = 6.0  # m: shorter rests are left out
 ON_FOOT = {"path", "walk"}
 NARROW = {*ON_FOOT, "service"}  # these keep their whole width clear of a house; a street that has one close by goes on
 ROOM = 0.3   # m between a street and a house
-BESIDE = 4.0     # m from a walk traced off the photo: the same one
-CROSSING = 15.0  # m: what lies on such a walk for less only crosses it
+WIDE = 7.0       # m: paving traced off the photo that is narrower is a walk or a lane, not a yard
+BESIDE = {True: 4.0, False: 1.5}  # m from such a one that a line on foot, or another, is the same one
+CROSSING = 15.0  # m: what lies on such a one for less only crosses it
 YARDS = {"service", "residential", "living_street"}  # that is what the map calls the lanes of car parks
 
 
@@ -74,13 +75,15 @@ def main(raw, data):
     pieces = [(k, q) for k, p in pieces for q in (outside(p) if names[k & 15] in ON_FOOT and place(p).intersects(LIVED) else [p])]
     there = {on: shapely.union_all([place(p) for k, p in pieces
                                     if (names[k & 15] in ON_FOOT) == on and names[k & 15] not in ("hedge", "bed")]).intersection(LIVED.buffer(9)).buffer(THERE) for on in (True, False)}
+    far_layers.main(data)
     walls = shapely.STRtree([shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10).buffer(0) for name in ("far-houses", "buildings")
                              for b in json.loads((data / f"{name}.json").read_text())["buildings"]])
 
-    traced = json.loads(subprocess.run(["node", "pipeline/far_bays.mjs"], capture_output=True, text=True, check=True).stdout)
+    traced = json.loads(subprocess.run(["node", "pipeline/far_bays.mjs"], capture_output=True, text=True, check=True).stdout.splitlines()[-1])
     bays = shapely.STRtree(shapely.linestrings(np.reshape(traced["bays"], (-1, 2, 2))))
-    ways = shapely.union_all([shapely.Polygon(np.reshape(ring, (-1, 2))).buffer(0) for ring in traced["ways"]])
-    beside = {on: ways.buffer(BESIDE if on else 0) for on in (True, False)}
+    paved = [shapely.make_valid(shapely.Polygon(*(lambda first, *holes: (first, holes))(*(np.reshape(ring, (-1, 2)) for ring in rings)))) for rings in traced["paved"]]
+    ways = shapely.STRtree([g for g in paved if g.length and 2 * g.area / g.length < WIDE and g.length / 2 > CROSSING])
+    near = lambda things, line, room: shapely.union_all(things.geometries[things.query(line, "dwithin", room)])
 
     # far-yards.js lays these paths, as surveyed
     graves = shapely.union_all([shapely.Polygon(np.reshape(ring, (-1, 2)) / 10).buffer(0) for place in json.loads((data / "far-cemeteries.json").read_text())["places"] for ring in place["land"]])
@@ -88,18 +91,19 @@ def main(raw, data):
     def clear(line, name):
         """The line without what lies in a cemetery or a house or runs along a walk or lane traced off the photo, and one of YARDS without what lies across the bays that someone traced off the photo: there the map's aisles are metres off."""
         half, line = STREETS[name] / 2, line.difference(graves)
-        along = [g for g in shapely.get_parts(line.intersection(beside[name in ON_FOOT])) if g.length > CROSSING]
+        along = [g for g in shapely.get_parts(line.intersection(near(ways, line, BESIDE[name in ON_FOOT]).buffer(BESIDE[name in ON_FOOT]))) if g.length > CROSSING]
         line = line.difference(shapely.union_all(along).buffer(0.1))
         for things, room in ((walls, half + ROOM if name in NARROW else 0), *([(bays, half)] if name in YARDS else [])):
-            line = line.difference(shapely.union_all(things.geometries[things.query(line, "dwithin", room)]).buffer(room))
+            line = line.difference(near(things, line, room).buffer(room))
         return line
 
-    lines = [(k, bridge, part) for k, bridge, line in streets(roads, shapely.Polygon(), LIVED)[0] if names[k] not in ("motorway", "trunk")
+    known = [v for v in streets(roads, shapely.Polygon(), LIVED)[0] if names[v[0]] not in ("motorway", "trunk")]
+    lines = [(k, bridge, part) for k, bridge, line in known
              for part in shapely.get_parts(clear(line, names[k]).difference(there[names[k] in ON_FOOT])) if part.length >= LEAST]
     for k, bridge, line in lines:
         q = grid(line)
         pieces += [(k | bridge << 4, q[i:i + 255]) for i in range(0, max(len(q) - 1, 1), 254)]
-    under = rasterize([g.buffer(WIDTH[names[k]] / 2 + head["pixel"] / 2) for k, _, g in lines if names[k] in WIDTH] or [shapely.Point(0, 0)], ground.shape,
+    under = rasterize([g.buffer(WIDTH[names[k]] / 2 + head["pixel"] / 2) for k, _, g in known if names[k] in WIDTH], ground.shape,
                       transform=Affine(head["pixel"], 0, x0, 0, -head["pixel"], top), dtype="uint8")
     ground[under > 0] &= 0b11100111
     write(path, head, heights, ground, boxes, pieces)

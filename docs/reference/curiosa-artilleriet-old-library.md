@@ -18,7 +18,10 @@ Photo [curiosa-front], summer 2023. The outline is a star with five arms; the ph
 | Entrance | In the corner under it: gold letters on a frame of climbing plants, two stone tubs with yellow flowers, a flagpole on each side 8 to 9 m high (a) | Missing |
 | Forecourt | **Pale grey small slabs in bands**, a dark stripe across and a line of ribbed guide slabs; young trees, green benches, hydrangeas behind a low black fence | Large grey slabs with patches of grass, an asphalt loop up to the wall |
 
-At least four floors show above the foot; the top is outside the picture. The game's 20.5 m is guessed.
+Six floors show above the foot on a photo of April 2023 (`Liseberg_Grand_Curiosa_Hotel_april_2023_02`, coasterpedia.net, looked at only).
+
+**Heights, from the city's survey** (building lines with heights, counted from the ground at the entrance, about 7.6 m above the sea): roof edge 28.7 m, north arm 27.0 m, east arm 28.5 m, what stands on the south-east arm up to 33.6 m, ledge of the foot 7.1 m. With six floors of 3.3 m on the foot and 1.8 m of attic and cornice that adds up, and the north arm's eaves fall one floor lower, with its green roof storey ending at 27 m. Two low roofs that the map does not have: a pavilion in the north-west corner (7.1 m, from 1573,1708 to 1591,1695; brown roof with a round glass cupola, a carousel and arched windows inside) and a hall in the north-east corner (6.8 m, 18 by 40 m from 1610,1672, green roof); under the hall the walls stand back, so most of it is on posts.
+**Roofs from the air, 2025:** the east arm red sheet, hipped at the far end, nine hatches; the north arm a pale terrace with two white boxes, three round tubs, tables with red seats, and a red lean-to against the middle; the middle grey sheet, a storey above the brick; the two brick arms pale grey. South of the east arm marked parking bays on asphalt.
 
 ## Artilleriet's yard off Magasinsgatan, house 15965, from -262,457 facing yaw 170
 **Built since** (#915, looked at in Standard on 8a857466). Left: worn asphalt for the pale setts. What was wrong before:

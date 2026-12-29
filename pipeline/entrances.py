@@ -28,6 +28,7 @@ SAME = 3  # m: a house number this near to a door is that door
 MOVED = {"Munkebäcksgatan 14B": (3508.8, -949.6)}  # the number is on the corner, and a shed stands before the wall round it
 SHIFTED = {"10042944629": (3520.4, -1259.1)}  # by node: on the seam of two houses in Kålltorp, and the wall of the wrong one was as near
 # A run on the data of 25 December also moves three doors in Kålltorp onto seams, where nobody sees them: near (3487,-212), (3498,-201) and (3558,-1357). Put those back by hand.
+# And it drops six doors of two blocks in Landala that stand beside their place in the source, see docs/reference/landala.md: keep those, x 58 to 147, z 1309 to 1351.
 
 
 def nodes(raw):

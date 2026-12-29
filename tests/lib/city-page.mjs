@@ -16,13 +16,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gameReady } from './frames.mjs';
+import { quickRays } from './quick-rays.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
   pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 }
 const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
-/** Clears away what the page no longer needs, 1 to 2 s. By itself the browser leaves up to 1.5 GB lying about, and a full run has room for two cities only without that. */
+/** Clears away what the page no longer needs, 1 to 2 s. By itself the browser leaves up to 1.5 GB lying about, and a full run has no room for that. */
 export async function tidy(page) {
   await page.evaluate(() => 0); // fails at once if the page has crashed. The calls below would wait for ever then, hence the race too
   let crashed;
@@ -74,6 +75,7 @@ async function load(debug) {
     if (missing.length) throw new Error(`the city was not finished behind the loading screen: no ${missing.join(', ')}`);
     // What is built from now on would wait here to be drawn, and nothing ever is: 1.5 GB after a few hundred landings.
     await page.evaluate(() => { const { ctx } = window.__game; ctx._prepare.length = 0; ctx.prepare = () => {}; });
+    await page.evaluate(`(${quickRays})(window.__game.ctx.THREE); 0`); // 0: what it returns would undo it
     await tidy(page); // of what loading left behind, 0.5 GB
     say('ready', '');
     return { page, browser: context.browser(), context, log, close };

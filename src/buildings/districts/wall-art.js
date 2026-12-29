@@ -12,6 +12,7 @@ import { MOAT } from './stora-nygatan-art.js';
 import { OPALEN } from './opalen-art.js';
 import { BAGAREGARDEN } from './bagaregarden-art.js';
 import { HEDEN_SIDE } from './engelbrektsgatan-art.js';
+import { FRISKVADER } from './friskvader-art.js';
 import { SKF } from './skf-art.js';
 import { MARGARINE } from './margarine-art.js';
 import { SKANE } from './skanegatan-art.js';
@@ -31,21 +32,31 @@ import { BANERS } from './banersgatan-art.js';
 import { JAKOBSDAL } from './jakobsdal-art.js';
 import { JATTESTEN } from './jattesten-art.js';
 import { GARDA } from './garda-art.js';
+import { OLSKROKEN } from './olskroken-art.js';
 import { SVANGATAN } from './svangatan-art.js';
+import { RENEN } from './renen-art.js';
 import { GULDHEDEN } from './guldheden-art.js';
 import { BIFROST } from './bifrost-art.js';
+import { WORKS } from './grimmered-works-art.js';
 import { RYA } from './rya-art.js';
 import { GODHEM } from './godhems-art.js';
 import { BORGEN } from './borgen-art.js';
 import { MAJNABBE } from './majnabbe-art.js';
+import { KARL_GUSTAV } from './karl-gustavsgatan-art.js';
+import { PARKING } from './parking-art.js';
+import { DRAGSPEL } from './dragspelsgatan-art.js';
+import { FROLUNDA } from './frolunda-art.js';
+import { KAGGELED } from './kaggeledstorget-art.js';
+import { VARVADER } from './varvaderstorget-art.js';
+import { KORTEDALA } from './kortedala-art.js';
 import { LAMELLA, MODERN, PLAIN, F_BRICK, F_RAISED } from '../styles.js';
 import { hash01 } from '../../core/geo.js';
 import { glassbow, french, front, loggia } from './tower-fronts.js';
 import { gallery } from './eriksberg-fronts.js';
 import { DOOR_SHIFT } from '../styles.js';
 
-/** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `gates`: openings in it, [from, to, half width, top].
- * `ground(s)`: how high it lies at the part `s` of the wall, `sunk(s)`: how far below the ground floor the door there stands, `deep(s)`: tells the shader; `sober`: added to the floors where the house has no moulding (SOBER in styles.js); `turns`: does the house turn away at the start and at the end, or meet another part of itself. */
+/** One wall: from (ax, ay) along the unit vector (ux, uy), `L` metres. `piece`: of a row that ../stepped-rows.js has cut, down to one garage. `gates`: openings in it, [from, to, half width, top]. `mapped`: the doors of the map, from s0 to s1, in parts of the wall.
+ * `ground(s)`: how high it lies at the part `s` of the wall and `before(s, out)` so many metres before it, `sunk(s)`: how far below the ground floor the door there stands, `deep(s)`: tells the shader; `sober`: added to the floors where the house has no moulding (SOBER in styles.js); `turns`: does the house turn away at the start and at the end, or meet another part of itself. */
 export function wallArt(t, list, w) {
   const { ax, ay, ux, uy, L, col } = w, nx = uy, ny = -ux;
   for (const a of list) {
@@ -53,7 +64,7 @@ export function wallArt(t, list, w) {
     if (a.skip && nx * a.skip[0] + ny * a.skip[1] > 0.9) continue;
     if (a.near && Math.hypot(ax + (ux * L) / 2 - a.near[0], ay + (uy * L) / 2 - a.near[1]) > 4) continue;
     if (a.away && nx * (ax + (ux * L) / 2 - a.away[0]) + ny * (ay + (uy * L) / 2 - a.away[1]) < 0) continue;
-    if (L < (a.min ?? 4) || L > (a.max ?? Infinity)) continue;
+    if (L < (w.piece ? 2.6 : a.min ?? 4) || L > (a.max ?? Infinity)) continue;
     if (a.corners && w.turns.filter(Boolean).length !== a.corners) continue;
     t.setDepth(0);
     const here = a.drop ? { ...w, base: w.base - a.drop, foot: w.foot + a.drop, eaves: w.eaves + a.drop } : w;
@@ -101,8 +112,8 @@ export function tools(t, { ax, ay, ux, uy, base, cap, L, eaves }) {
 const BLOOMS = [['#6b4a9c', '#8d6fc0', '#3f2f6e'], ['#3f62a8', '#6f93cf', '#29417a'], ['#e9e6ee', '#cfcbe0', '#8a7fb0'], ['#9a5fae', '#c08fd0', '#5f3578']], LEAF = ['#4a6b4f', '#34563f', '#6d8a5c'];
 
 const KINDS = {
-  ...JATTESTEN,
-  ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...HEDEN_SIDE, ...SKANE, ...TOLTORP_SCHOOL, ...BOSGARDEN, ...LORENS, ...STURE, ...HAMNKANAL, ...KRON, ...FAIR, ...BRUNNSPARKEN, ...SODRA, ...KUNGSHOJD, ...TORPA_SCHOOL, ...BIFROST, ...GULDHEDEN, ...RYA,
+  ...JATTESTEN, ...KAGGELED, ...KORTEDALA, ...VARVADER, ...KARL_GUSTAV, ...DRAGSPEL, ...FROLUNDA,
+  ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...HEDEN_SIDE, ...SKANE, ...TOLTORP_SCHOOL, ...BOSGARDEN, ...LORENS, ...STURE, ...HAMNKANAL, ...KRON, ...FAIR, ...BRUNNSPARKEN, ...SODRA, ...KUNGSHOJD, ...TORPA_SCHOOL, ...BIFROST, ...WORKS, ...GULDHEDEN, ...RYA,
   /** The whole wall in plaster, and from 2 m up a round field full of flowers. */
   flowers({ paint, plaster, quad, flat }, { wall, seed }, { L, eaves }) {
     const y0 = 2, y1 = eaves - 0.35, cy = (y0 + y1) / 2, ry = (y1 - y0) / 2, cx = L / 2, rx = Math.min(L / 2 - 0.4, ry * 1.25), H = (k) => hash01(seed * 97 + k);
@@ -117,7 +128,8 @@ const KINDS = {
       paint(c); const r = R * 0.2; quad([[u - r, y], [u, y - r], [u + r, y], [u, y + r]], out + 0.0012);
     }
   },
-  ...BAGAREGARDEN, ...SKF, ...MARGARINE, ...ANAS, ...SVANGATAN, ...BANERS, ...GARDA, ...GODHEM, ...BORGEN, ...MAJNABBE, ...JAKOBSDAL,
+  ...BAGAREGARDEN, ...SKF, ...MARGARINE, ...ANAS, ...SVANGATAN, ...RENEN, ...BANERS, ...GARDA, ...OLSKROKEN, ...GODHEM, ...BORGEN, ...PARKING, ...MAJNABBE, ...JAKOBSDAL,
+  ...FRISKVADER,
   /** Straight flight of steel up along the wall to a door on the first floor. */
   stair({ paint, flat, quad, box }, { hex }, { L, eaves, floors }) {
     const top = eaves / floors, n = Math.round(top / 0.18), run = Math.min(L - 1.7, n * 0.25), a = 0.2, b = a + run, W = 1.05;

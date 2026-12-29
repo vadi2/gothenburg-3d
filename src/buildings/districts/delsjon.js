@@ -35,7 +35,7 @@ export const LOOKS = {
   delsjoVilla: hut([...PALE, ...RED], { tiles: 1, pitch: 0.6, stack: undefined }),
   delsjoVillaWing: hut(PALE, { tiles: 1, pitch: 0.55, wings: 1, stack: undefined }),
   delsjoCafe: hut(PALE, { tiles: 1, pitch: 0.55, stack: undefined }), // the café in the wood, under reddish tiles
-  delsjoCafeSheet: hut(PALE, { sheet: '#4d5b58', pitch: 0.55, stack: undefined }), // and its second house
+  delsjoCafeSheet: hut(PALE, { sheet: '#595b58', pitch: 0.55, stack: undefined }), // and its second house
   delsjoLastVilla: hut(PALE, { sheet: '#33373b', pitch: 0.75, ridge: [0.68, -0.73], hall: 2, stack: undefined, sober: undefined }), // the last one before the wood, at the end of the street in the south
   delsjoLastTerrace: low(PALE, { felt: '#808482', noPlant: undefined }), // the low part before it, with a terrace on top
   delsjoLastShed: hut(BROWN, { sheet: '#474c50', pitch: 0.12 }),

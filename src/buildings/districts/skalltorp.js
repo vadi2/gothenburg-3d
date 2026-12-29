@@ -12,7 +12,7 @@ const low = { style: LAMELLA, walls: [PALE], brick: 0, roof: 'gabled', pitch: 0.
 const twin = (x, z) => [x, z, low, 0, 0, '#4d565d', 2];
 const single = (x, z) => [x, z, { ...low, sheet: '#697177' }, 0, 0, '#697177', 2];
 /** Rows of one floor under grey sheet. */
-const row = (x, z) => [x, z, { ...low, pitch: 0.12, sheet: '#757b7a' }, 0, 0, '#757b7a', 1];
+const row = (x, z) => [x, z, { ...low, pitch: 0.12, sheet: '#777b7a' }, 0, 0, '#777b7a', 1];
 /** A room or a wing of one floor built onto a house, which the map does not have: pipeline/skalltorp-sheds.json. */
 const wing = (x, z, sheet, more = { roof: 'flat', felt: sheet, cap: sheet }) => [x, z, { style: PLAIN, plain: 1, walls: [PALE], sheet, stack: 0, noPlant: 1, ...more }, 0, 0, sheet];
 const LOW_GABLE = { roof: 'gabled', pitch: 0.3, eaves: 0.25 };

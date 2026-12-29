@@ -52,7 +52,9 @@ export function classify(b, h, area, dist) {
 }
 
 /** 0..1 by place, not by position in the list: a building keeps its looks when others are added or removed. */
-export function chance({ r: [at], s }) { return hash01(s ?? Math.abs(at[0] * 31 + at[1] * 17 + at.length) % 1000003); }
+export function chance(b) { return hash01(b.s ?? luckOf(b)); }
+/** The number `s` that a house without one has by its place: for pieces that are to look like the whole. */
+export function luckOf({ r: [at] }) { return Math.abs(at[0] * 31 + at[1] * 17 + at.length) % 1000003; }
 
 /** Low outbuildings and cottages whose height is a guess. Written back at once: bridges, wires and shops ask how high a wall is. */
 export function settleHeights(ctx, buildings) {
