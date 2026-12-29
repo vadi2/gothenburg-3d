@@ -319,22 +319,36 @@ export default {
       let dist = v.lane.length - v.s;
       const next = dist < MERGE && !v.lane.highway ? v.route[0] : null;
       for (let i = q.indexOf(v) - 1; i >= 0; i--) {
-        const beside = v.lane.wide && !sameLane(v, q[i], v.side);
-        if (beside && !(next && (!next.wide || sideOn(q[i], next) === sideOn(v, next)))) continue;
-        out.gap = q[i].s - v.s - (q[i].type.length + v.type.length) / 2; out.speed = q[i].speed; out.who = q[i];
-        if (beside) out.gap = Math.max(out.gap, 1 + 0.8 * v.speed); // two lanes become one: drop back gently behind the other
-        return;
+        const o = q[i], beside = v.lane.wide && !sameLane(v, o, v.side);
+        if (beside && !(next && (!next.wide || sideOn(o, next) === sideOn(v, next))) && !narrows(v, o)) continue;
+        let gap = o.s - v.s - (o.type.length + v.type.length) / 2;
+        if (beside) gap = Math.max(gap, 1 + 0.8 * v.speed); // two lanes become one: drop back gently behind the other
+        if (gap < out.gap) { out.gap = gap; out.speed = o.speed; out.who = o; }
+        if (!beside) return;
       }
       for (const l of v.route) {
         if (dist > 90) return;
         for (let i = l.vehicles.length - 1; i >= 0; i--) {
           const o = l.vehicles[i];
-          if (o === v || (l.wide && !sameLane(v, o, sideOn(v, l)))) continue;
-          out.gap = dist + o.s - (o.type.length + v.type.length) / 2; out.speed = o.speed; out.who = o;
+          if (o === v || (l.wide && !sameLane(v, o, sideOn(v, l)) && !narrows(v, o))) continue;
+          const gap = dist + o.s - (o.type.length + v.type.length) / 2;
+          if (gap < out.gap) { out.gap = gap; out.speed = o.speed; out.who = o; }
           return;
         }
         dist += l.length;
       }
+    }
+
+    /** Do the lanes of v and of o, who is further on, soon run too close together for both? Not where o is through already. */
+    function narrows(v, o) {
+      const need = (v.type.width + o.type.width) / 2 + 0.1;
+      for (let k = -1, l = v.lane, d = -v.s; l && !l.highway && d < MERGE; d += l.length, l = v.route[++k]) { // d: metres to the start of l
+        if (l.wide) for (const [from, to, room] of (l.close ??= tightPlaces(l))) {
+          if ((v.side && o.side ? room : room / 2) < need && d + to > 0 && d + from < MERGE && !(o.lane === l && o.s - o.type.length / 2 > to)) return true;
+        }
+        if (l === o.lane) return false;
+      }
+      return false;
     }
 
     /** Not now: v waits at crossing x for a gap to go along `path`. */
@@ -1156,6 +1170,7 @@ function makeLane(g, xz, from, to) {
     startDir: dirAt(xz, 0), endDir: dirAt(xz, n - 4), lampDir: dirAt(xz, n - 4),
     weight: length * cls.density, reverse: null, deadEnd: false, closed: false, busClosed: false, // closed: to cars; only buses if not busClosed
     splits: null, apart: null,               // see findSplits, keepApart
+    close: null,                             // see tightPlaces
     narrowEnd: false,                        // from here buses and lorries can only turn around
     narrow: false,                           // parked cars leave no room for buses and lorries, here or on every way on
     internal: false, stops: [], zebras: [], vehicles: [],
@@ -1574,6 +1589,19 @@ function roomFor(lane, s, right) {
   const split = lane.splits && splitAt(lane, s);
   if (split) right += (split.offset - right) * split.k;
   return clearOfWalls(lane, s, offsetAt(lane, s) + right); // to the right: Sweden drives on the right
+}
+
+/** Where walls, parked cars or the other half of the street push two lanes side by side together: [from, to, least room between the middles of two cars there], m. */
+function tightPlaces(lane) {
+  const found = [], a = {}, b = {}, STEP = 2, most = lane.mid === null ? 2.65 : 5.3; // two buses need no more, nor three
+  for (let s = 0; s <= lane.length; s += STEP) {
+    pointOnLane(lane, s, -lane.laneGap, a); pointOnLane(lane, s, lane.laneGap, b);
+    const room = Math.hypot(b.x - a.x, b.z - a.z), last = found[found.length - 1];
+    if (room > most) continue;
+    // Pieces of their own where the room differs much: a bus need not wait for where only it is too wide.
+    if (last && s - last[1] < 1.5 * STEP && Math.abs(last[2] - room) < 0.3) { last[1] = s; last[2] = Math.min(last[2], room); } else found.push([s, s, room]);
+  }
+  return found;
 }
 
 /** On which side the ramp l joins a highway: 1 = into its right lane, as nearly all do, -1 = into the left one. */
