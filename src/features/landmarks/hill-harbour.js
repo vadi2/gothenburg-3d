@@ -2,7 +2,7 @@
 // Plans follow the map outlines; the pale walls and the brown-red roof of the warehouse come from the map data.
 // Everything else (heights, roofs, windows, doors, ornament) is an interpretation.
 import { C, paint } from '../../core/landmark-kit.js';
-import { edges, rect, threshold } from './facade.js';
+import { edges, rect } from './facade.js';
 
 const metal = (hex) => paint(hex, 'copper'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre'), wood = (hex) => paint(hex, 'wood');
 const STORE = plaster('#e2cfa6'), STORE_RIB = plaster('#ead9b6'), STORE_LOW = stone('#a99f8c'), STORE_ROOF = paint('#8c6a5c', 'tile'), HATCH = wood('#3f5a4a'), HATCH_BAR = wood('#567262');
@@ -24,7 +24,7 @@ function warehouse(p, f, drop) {
   f.hip(-34, 34, -10.6, 10.6, EAVE, 20, STORE_ROOF, { over: 0.5, end: 0, wall: STORE });
   const [back, right, front, left] = edges(R);
   /** A door from the ground up to `head`. */
-  const door = (e, t, wide, head, o) => { const q = at(e, t), sill = threshold(p, ...q, ...e.n, wide); f.window(...q, ...e.n, sill, wide, head - sill, { ...hatch, planks: false, frame: STORE_RIB, proud: 0.21, glass: OAK, bar: OAK_BAR, ...o }); };
+  const door = (e, t, wide, head, o) => { f.door(...at(e, t), ...e.n, head, wide, { ...hatch, planks: false, frame: STORE_RIB, proud: 0.21, glass: OAK, bar: OAK_BAR, ...o }); };
   for (const e of [back, front]) {
     const step = e.len / N;
     f.row(e, N, 1.3, 1.9, 1.8, { ...w, bars: [3, 1], skip: (i) => hoist(i) || i === 5 || i === 11 });

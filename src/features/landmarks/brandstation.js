@@ -139,7 +139,7 @@ function workshop(p, f, drop) {
       for (let j = 0; j < 9; j++) f.block(...at((i + 0.5) * step + (j - 4) * 0.34), ...e.n, 0.17, 6.98, 7.18, 0.07, YELLOW); f.block(...c, ...e.n, step - 0.5, 7.18, 7.44, 0.08, YELLOW);
       for (const s of [-0.72, 0.72]) f.window(...at((i + 0.5) * step + s), ...e.n, 8.35, 1.1, 1.45, { ...o, fw: 0.07, bars: [2, 2] });
       const paint1 = k < 3 ? BLUE : IRON;
-      if (k === 1 || k === 11) { const sill = threshold(p, ...c, ...e.n, 2.3); f.window(...c, ...e.n, sill, 2.3, 2.75 - sill, { glass: k === 1 ? BLUE : AMBER, door: true, frame: paint1, bar: k === 1 ? IRON : OAK, bars: [1, 2], fw: 0.1, out: 0.03 }); }
+      if (k === 1 || k === 11) f.door(...c, ...e.n, 2.75, 2.3, { glass: k === 1 ? BLUE : AMBER, door: true, frame: paint1, bar: k === 1 ? IRON : OAK, bars: [1, 2], fw: 0.1, out: 0.03 });
       else f.window(...c, ...e.n, 0.75, 2.55, 2.3, { ...o, frame: paint1, bars: k < 3 ? [5, 3] : [3, 2], lit: 0.8 });
       if (k === 1) awning(f, ...c, e.n, 2.9, 2.75, 3.45, 0.75, SASH);
       if (k > 2 && k < 7) awning(f, ...c, e.n, 3.35, 2.85, 3.7, 1.05, GREEN);
@@ -172,7 +172,7 @@ function workshop(p, f, drop) {
   f.walls(SHED, -drop, 4.6, LEMON); f.band(SHED, 4.35, 4.6, 0.16, IRON);
   f.quad(LEAD, [11.1, 4.55, -56.4], [11.1, 4.55, NE - 0.04], [22.6, 6.3, NE - 0.04], [22.6, 6.3, -56.4], UP); for (const [z, q] of [[-56.4, -1], [NE - 0.03, 1]]) f.tri(LEMON, [11.45, 4.6, z], [22.6, 4.6, z], [22.6, 6.3, z], [0, 0, q]); f.quad(LEMON, [22.6, 4.6, -56.4], [22.6, 4.6, NE], [22.6, 6.3, NE], [22.6, 6.3, -56.4], E);
   for (const [z, w] of [[-53.4, 3.4], [-46.2, 2.2]]) { f.window(11.45, z, ...W, 1.15, w, 2.1, { ...o, frame: IRON, bars: [2, 0], lit: 0.9 }); }
-  f.window(11.45, -49.6, ...W, threshold(p, 11.45, -49.6, ...W), 1.5, 2.9, { glass: OAK, frame: IRON, bar: OAK, bars: [1, 1], fw: 0.1, out: 0.03 });
+  f.window(11.45, -49.6, ...W, threshold(p, 11.45, -49.6, ...W, 1.5), 1.5, 2.9, { glass: OAK, frame: IRON, bar: OAK, bars: [1, 1], fw: 0.1, out: 0.03 });
   { const P = onto(11.45, -50.8, W); f.quad(SHEET, P(-5.2, 3.75), P(5.2, 3.75), P(5.2, 3.45, 0.8), P(-5.2, 3.45, 0.8), UP); f.quad(SASH, P(-5.2, 3.7), P(5.2, 3.7), P(5.2, 3.4, 0.8), P(-5.2, 3.4, 0.8), DOWN); f.quad(SHEET, P(-5.2, 3.38, 0.8), P(5.2, 3.38, 0.8), P(5.2, 3.47, 0.8), P(-5.2, 3.47, 0.8), [-1, 0, 0]); }
   const YARD = rect(22.62, 35.2, -57, NE - 0.03); f.walls(YARD, -drop, 4.4, GREIGE); f.quad(LEAD, [22.62, 4.4, -57], [35.2, 4.4, -57], [35.2, 4.4, NE], [22.62, 4.4, NE], UP); f.band(YARD, 4.2, 4.42, 0.12, IRON);
 

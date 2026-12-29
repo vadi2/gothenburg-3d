@@ -38,7 +38,7 @@ export const outside = (p, e) => (t) => p.ground(...at(e, t, 0.5));
 /** Is a `window` with these options a door? Timber with an upright in it and few rails is one; many rails are louvres. */
 export const isDoor = ({ door, glass, bars = [1, 2] }) => door ?? (typeof glass === 'string' && kindOf(glass) === KIND.wood && bars[0] > 0 && bars[1] < 4);
 /** Where a door `w` wide at (x, z), looking towards (nx, nz), has to begin: 3 cm above the highest ground before it. */
-export const threshold = (p, x, z, nx, nz, w = 1.5) => Math.max(...[-w / 2, 0, w / 2].map((u) => p.ground(x + nz * u + nx * 0.4, z - nx * u + nz * 0.4))) + 0.03;
+export const threshold = (p, x, z, nx, nz, w) => Math.max(...[-w / 2, 0, w / 2].map((u) => p.ground(x + nz * u + nx * 0.4, z - nx * u + nz * 0.4))) + 0.03;
 
 /** Roof over a ring that is star-shaped around `c`; `y` is a height or a function (x, z). */
 export function lid(f, ring, c, y, hex) {
@@ -173,6 +173,10 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       });
     },
 
+    /** `threshold` on this house's ground. */
+    threshold: (...door) => threshold(p, ...door),
+    /** A door from the ground before it up to the height `head`. Returns where it begins. */
+    door(x, z, nx, nz, head, w, o) { const y = f.threshold(x, z, nx, nz, w); f.window(x, z, nx, nz, y, w, head - y, o); return y; },
     /** One window (or door, with `glass` a plain colour) in a wall point; y = sill. Set back `depth` metres into the wall by
      * `done()`, which cuts the hole; it stays flat on the surface where the facade has no wall of its own behind it. */
     window(x, z, nx, nz, y, w, h, o = {}) {

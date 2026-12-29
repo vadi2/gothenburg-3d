@@ -37,7 +37,7 @@ function white(p, f, drop) {
   for (const e of [north, south]) {
     const xs = [-13.4, -10.9, -8.4, -5, -2.6, 0, 2.6, 5, 8.4, 10.9, 13.4], ts = xs.map((x) => x + X), dir = e === north;
     ts.forEach((t, i) => { f.window(...on(e, t), ...e.n, 5.05, 1.02, 1.95, o); if (i !== 5) f.window(...on(e, t), ...e.n, 1.5, 1.02, 1.95, o); });
-    const [x, z] = on(e, X), sill = Math.max(BASE, threshold(p, x, z, ...e.n, 1.25)); f.window(x, z, ...e.n, sill, 1.25, BASE + 2.75 - sill, { frame: WTRIM, fw: 0.2, out: 0.12, glass: OAK, bars: [1, 1], panes: true, hood: 0.35, depth: 0.2 }); if (dir) p.steps(x, z + e.n[1] * 0.08, 0, e.n[1], 2.2, BASE, 0.6); // the ground behind lies at the sill
+    const [x, z] = on(e, X), sill = Math.max(BASE, threshold(p, x, z, ...e.n, 1.25)); f.window(x, z, ...e.n, sill, 1.25, BASE + 2.75 - sill, { frame: WTRIM, fw: 0.2, out: 0.12, glass: OAK, bars: [1, 1], panes: true, hood: 0.35, depth: 0.2 }); p.steps(x, z + e.n[1] * 0.08, 0, e.n[1], 2.2, BASE, 0.6);
     for (const t of dir ? [0.25, X + 4, 2 * X - 0.25] : [0.25, 2 * X - 0.25]) f.drain(e, t, -drop, EAVE - 0.05, { out: 0.14, hex: GUTTER });
   }
   for (const e of [east, west]) for (const [t, blind] of [[1.75, 1], [4.6, 0], [7.65, 0], [10.5, 1]]) {

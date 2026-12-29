@@ -5,7 +5,7 @@
 // Assumed: the second statue on the front (the photos show one), and the colour of the roofs.
 import { C, paint } from '../../core/landmark-kit.js';
 import { capitals } from './stroke-letters.js';
-import { edges, rect, threshold } from './facade.js';
+import { edges, rect } from './facade.js';
 
 const WALL = paint('#d9d8d3', 'ochre'), LOW = paint('#cbc9c2', 'ochre'), JOINT = paint('#85827a', 'ochre'), SHADE = paint('#b3b1a9', 'ochre'), PLINTH = paint('#b4b1a9', 'ochre'), TRIM = paint('#e2e0da', 'ochre');
 const SASH = paint('#4a2a24', 0), DOOR = paint('#47261d', 'wood'), SHEET = paint('#6f7674', 'copper'), FLAT = paint('#6b6d6c', 'roofing'), GLASS = paint('#46565c', 'pane');
@@ -68,7 +68,7 @@ function theatre(p, f, drop) {
 
   const LAMP = { bar: SASH, frame: TRIM };
   const lowWindow = (w) => { f.window(...w, 0.85, 1.4, 2.8, { ...LAMP, arch: true, fw: 0.12, out: 0.07, bars: [1, 2] }); arch(w, 2.95, 0.86, 1.38, 0.06, JOINT, 9); arch(w, 2.95, 0.86, 1.4, 0.1, LOW, 9, 0.04); };
-  const doorway = (w) => { const y = threshold(p, ...w, 1.7); f.window(...w, y, 1.7, 3.77 - y, { arch: true, glass: DOOR, panes: true, fan: true, frame: TRIM, fw: 0.12, out: 0.07, bars: [1, 1] }); arch(w, 2.92, 1, 1.4, 0.06, JOINT, 9); arch(w, 2.92, 1, 1.42, 0.1, LOW, 9, 0.04); };
+  const doorway = (w) => { f.door(...w, 3.77, 1.7, { arch: true, glass: DOOR, panes: true, fan: true, frame: TRIM, fw: 0.12, out: 0.07, bars: [1, 1] }); arch(w, 2.92, 1, 1.4, 0.06, JOINT, 9); arch(w, 2.92, 1, 1.42, 0.1, LOW, 9, 0.04); };
   /** Tall window of the main floor, between flat strips under a straight ledge, and the smaller one with a drip moulding over it. */
   const midWindow = (w) => {
     const [x, z, nx, nz] = w;

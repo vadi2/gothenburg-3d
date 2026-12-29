@@ -131,7 +131,7 @@ function police(p, f, drop) {
   f.dormer(-28.2, -0.1, ...N, 12.4, 1, 0.65, 1.1, VERDIGRIS, VERDIGRIS, { rise: 0, trim: 0.25, sill: 0.1, bars: [0, 0], fw: 0.03, frame: VERDIGRIS, lit: 0 });
   // Yard and west end.
   for (const x of [-21, -24.4, -27.8, -31.2, -34.6, -37.4]) for (const [y, h] of [[4.25, 1.6], [7.25, 1.95]]) win(x, 8.8, [0, 1], y, 1.05, h, { bars: [1, 2] });
-  for (const x of [-22, -26.5, -36.5]) win(x, 8.8, [0, 1], 1.25, 1.4, 1.5, { arch: 0.5, bars: [2, 2] }); { const y = threshold(p, -31.5, 8.8, 0, 1, 2.6); f.window(-31.5, 8.8, 0, 1, y, 2.6, 3.1 - y, { glass: OAK, arch: 0.9, bars: [1, 1], frame: DEEP, bar: OAK, fw: 0.25, out: 0.05 }); }
+  for (const x of [-22, -26.5, -36.5]) win(x, 8.8, [0, 1], 1.25, 1.4, 1.5, { arch: 0.5, bars: [2, 2] }); f.door(-31.5, 8.8, 0, 1, 3.1, 2.6, { glass: OAK, arch: 0.9, bars: [1, 1], frame: DEEP, bar: OAK, fw: 0.25, out: 0.05 });
   for (const z of [0.6, 3.3, 6]) for (const [y, h] of [[4.25, 1.6], [7.25, 1.95]]) win(-39.1, z, [-1, 0], y, 1.05, h, { bars: [1, 2] });
   win(-39.1, 3.3, [-1, 0], 1.1, 2.7, 2.2, { arch: 0.9, bars: [5, 3] });
   f.walls(ANNEX, -drop, 8.2, BRICK); f.quad(VERDIGRIS, [-18.5, 8.2, 8.8], [-13.2, 9.2, 8.8], [-13.2, 9.2, 15], [-18.5, 8.2, 15], UP); f.tri(BRICK, [-18.2, 8.2, 14.7], [-13.2, 8.2, 14.7], [-13.2, 9.15, 14.7], [0, 0, 1]); for (const y of [1.6, 5]) win(-18.2, 11.7, [-1, 0], y, 1.05, 1.8, { bars: [1, 2] });

@@ -4,7 +4,7 @@
 // outlines come from the map. Guesses: heights in metres (the storeys are published), all backs, the wall of the spinning house towards
 // the alley in the south, and the clothes factory's far sides. No letters or signs.
 import { paint } from '../../core/landmark-kit.js';
-import { edges, rect, threshold, UNLIT, wall } from './facade.js';
+import { edges, rect, UNLIT, wall } from './facade.js';
 import { at } from './school-jarntorget.js';
 
 const FELT = paint('#4f5152', 'roofing'), SHEET = paint('#34373a', 0), PALE = paint('#a3a8aa', 0), BLACK = paint('#1b1d1e', 0), GRANITE = paint('#7d7b77', 'granite');
@@ -66,7 +66,7 @@ function sugar(p, f, drop) {
   f.walls(high, -drop, 7, WHITE); f.hip(-23, -16.1, -41.8, -24.9, 7, 8.7, SHEET, { over: 0.3, end: 0, wall: WHITE });
   const green = { frame: GREEN, bar: GREEN, fw: 0.09, out: 0.02, depth: 0.2, bars: [1, 1], lit: 0.4 }, W = edges(low)[3];
   [[2.2, 1.9, 2.1, 0], [5.6, 1.9, 2.1, 0], [12.2, 1.4, 2.4, 0.3], [15.2, 1.4, 2.4, 0.3]].forEach(([u, ww, hh, arch]) => f.window(...at(W, W.len - u), ...W.n, 0.75, ww, hh, { ...green, ...(arch ? { arch } : {}) }));
-  const sill = threshold(p, ...at(W, W.len - 8.8), ...W.n, 1.1); f.window(...at(W, W.len - 8.8), ...W.n, sill, 1.1, 2.7 - sill, { ...green, glass: GREEN, door: true });
+  f.door(...at(W, W.len - 8.8), ...W.n, 2.7, 1.1, { ...green, glass: GREEN, door: true });
   for (const z of [-38.5, -33.4, -28.3]) f.window(-23, z, -1, 0, 4.9, 1, 1.5, { ...two, frame: RIM });
   f.window(-19.5, -24.9, 0, 1, 4.6, 1.2, 1.6, two); f.window(-19.5, -24.9, 0, 1, 1, 1.2, 1.7, two); f.row(edges(low)[2], 2, 0.9, 1.3, 1.9, green);
 

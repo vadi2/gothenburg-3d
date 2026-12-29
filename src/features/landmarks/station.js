@@ -1,7 +1,7 @@
 // Centralstationen: the 1850s station house towards Drottningtorget. The two corner towers, the middle part and the wings
 // follow the map outline; storeys, arches, clock and colours are interpreted. The office block behind it is ordinary data.
 import { C, paint } from '../../core/landmark-kit.js';
-import { at, edges, rect, threshold } from './facade.js';
+import { at, edges, rect } from './facade.js';
 import { LETTERS } from './station-entrances.js';
 
 const WALL = paint('#dfcfa9', 'ochre'), BASE = paint('#9d9484', 'step'), ROOF = paint('#565b5d', 'copper'), WASHED = paint('#575c60', 36), DOOR = paint('#4d3828', 'wood');
@@ -14,7 +14,7 @@ export default [
 function station(p, f, drop) {
   const arch = { arch: true, frame: C.trim, fw: 0.2, bars: [1, 2], lit: 0.75 };
   /** Doors in bays `is` of a row of `n`, under the same heads as the windows beside them. */
-  const doors = (e, n, is, y, w, h, o) => { const m = o.margin ?? 0; for (const i of is) { const [x, z] = at(e, m + ((e.len - 2 * m) * (i + 0.5)) / n), low = threshold(p, x, z, ...e.n, w); f.window(x, z, ...e.n, low, w, y + h - low, { glass: DOOR, panes: true, ...o }); } };
+  const doors = (e, n, is, y, w, h, o) => { const m = o.margin ?? 0; for (const i of is) { const [x, z] = at(e, m + ((e.len - 2 * m) * (i + 0.5)) / n); f.door(x, z, ...e.n, y + h, w, { glass: DOOR, panes: true, ...o }); } };
   const body = (ring, eave) => {
     f.band(ring, -drop, 0.7, 0.12, BASE);
     f.walls(ring, 0.7, eave, WALL);

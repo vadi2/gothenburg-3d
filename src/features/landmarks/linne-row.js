@@ -5,7 +5,6 @@
 // Nordhemsgatan, of which only the height (four floors) and the mix of brick and plaster are known.
 import { paint } from '../../core/landmark-kit.js';
 import { around, awning, onto } from './corner-turrets.js';
-import { threshold } from './facade.js';
 import { front, spread } from './haga-corners.js';
 import { corbels } from './masonry.js';
 import { shrub } from './planters.js';
@@ -189,8 +188,8 @@ function no27(p, f, drop, q, Y) {
       dig(-0.48, one); dig(-0.18, [[-0.13, 1.35, 0.13, 1.42], [-0.13, 1.12, 0.13, 1.18], [-0.13, 1.12, -0.06, 1.42], [0.06, 0.88, 0.13, 1.42]]); dig(0.16, box); dig(0.47, one);
     },
   });
-  const { F, G, W, M } = s, dark = { frame: STONE, bar: SASH, bars: [1, 0], fw: 0.34, out: 0.16, lit: 0.9, depth: 0.3 }, low = (t) => Math.max(Y + 0.35, p.ground(...at(M, t)) + 0.3);
-  F.window(1.9, low(1.9), 2.2, Y + 3.2 - low(1.9), dark); { const y = threshold(p, ...at(M, 4.4), ...M.n, 1.15); F.window(4.4, y, 1.15, Y + 3.2 - y, { ...dark, glass: OAK, bar: OAK, door: true, panes: true }); }
+  const { F, G, W, M } = s, dark = { frame: STONE, bar: SASH, bars: [1, 0], fw: 0.34, out: 0.16, lit: 0.9, depth: 0.3 }, low = Math.max(Y + 0.35, p.ground(...at(M, 1.9)) + 0.3);
+  F.window(1.9, low, 2.2, Y + 3.2 - low, dark); F.door(4.4, Y + 3.2, 1.15, { ...dark, glass: OAK, bar: OAK, door: true, panes: true });
   for (const t of [1.65, 4.5]) G.window(t, Y + 0.5, 1.9, 3, { ...dark, arch: 0.35, bars: [2, 1] });
   awning(f, at(W.face, 3.1), W.face.n, 5.9, Y + 2.35, Y + 2.95, 1.25, CLOTH);
   F.window(13.5, Y, 1.15, 3, { ...dark, glass: OAK, bar: OAK, door: true, panes: true, bars: [1, 2] }); F.window(15.9, Y, 2.1, 3, { ...dark, glass: OAK, bar: OAK, door: true, bars: [1, 1] }); F.block(14.8, 5.2, Y + 3.35, Y + 3.65, 0.24, STONE);
@@ -226,7 +225,7 @@ function no31(p, f, drop, q, Y) {
     },
   });
   for (const t of [1.7, 4.2]) { const y = Math.max(Y + 0.7, p.ground(...at(M, t)) + 0.4); F.window(t, y, 1.5, Y + 3.4 - y, { frame: TRIM, bar: SASH, arch: true, bars: [1, 1], fw: 0.2, out: 0.1 }); } for (const [H, t] of [[F, 14.9], [G, 5.1]]) H.window(t, Y + 0.7, 1.6, 2.7, { frame: TRIM, bar: SASH, arch: true, bars: [1, 1], fw: 0.2, out: 0.1 });
-  const c = 2.1, WHITE = plaster('#e0ddd4'); const sill = threshold(p, ...at(W.face, c), ...W.face.n, 1.7); G.window(c, sill, 1.7, Y + 2.9 - sill, { frame: WHITE, glass: OAK, bar: OAK, door: true, panes: true, bars: [1, 2], arch: 0.4, fw: 0.2, out: 0.1 });
+  const c = 2.1, WHITE = plaster('#e0ddd4'); G.door(c, Y + 2.9, 1.7, { frame: WHITE, glass: OAK, bar: OAK, door: true, panes: true, bars: [1, 2], arch: 0.4, fw: 0.2, out: 0.1 });
   for (const s of [-1.45, 1.45]) { const [x, z] = off(at(W.face, c + s), W.face.n, 0.45); p.cyl(0.19, 0.22, 2.9, 12, WHITE, x, Y + 1.45, z); p.box(0.6, 0.2, 0.6, WHITE, x, Y + 3, z); p.box(0.6, 2.2, 0.6, WHITE, x, Y - 1.1, z); }
   G.block(c, 3.8, Y + 3.1, Y + 3.45, 0.8, WHITE); G.block(c, 4.1, Y + 3.45, Y + 3.6, 0.95, WHITE); stoop(p, W.face, c, Y, 2.2);
 }
