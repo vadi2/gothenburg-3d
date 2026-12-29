@@ -6,7 +6,7 @@ import { hash } from '../../landmarks/falling-water.js';
 import { PATH_Y } from '../roads.js';
 
 const LINDBERG = { x: 355.2, z: 543.2, rot: Math.atan2(-0.79, 0.61) }, TOP = 0.07;
-const BRONZE = paint('#72857a', KIND.bronze + 32), EDGE = paint('#5b6b62', KIND.bronze + 32), PLATE = paint('#83958a', KIND.bronze + 32), LINE = paint('#a3b0a3', KIND.bronze + 32);
+const BRONZE = paint('#5f786c', KIND.bronze + 32), EDGE = paint('#4b6056', KIND.bronze + 32), PLATE = paint('#6c8478', KIND.bronze + 32), LINE = paint('#8ca094', KIND.bronze + 32);
 const SETTS = ['#77736e', '#827b74', '#8b837a', '#6d6a68', '#85786f', '#918b84'], JOINT = '#5b5750', N = 28;
 export const DONOR = ['donor', [{ x: 0, z: 0, y: TOP - 0.004, k: 1.03, yaw: 0 }]];
 

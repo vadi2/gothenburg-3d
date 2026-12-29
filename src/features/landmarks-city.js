@@ -205,7 +205,7 @@ export default {
       for (const [name, places] of ERICSSON_BRONZES) ericsson.add(statue(THREE, mat, figures[name], places, '#56665a', UNLIT));
       for (const [name, places] of FISHER_BRONZES) fishers.add(statue(THREE, dark.mat, figures[name], places, FISHER_TONES[0], UNLIT, FISHER_TONES[1]));
       dreamers(figures, statue);
-      lindberg.add(statue(THREE, dark.mat, figures[DONOR[0]], DONOR[1], '#7b8c81', UNLIT, '#4b5750'));
+      lindberg.add(statue(THREE, dark.mat, figures[DONOR[0]], DONOR[1], '#5a6e63', UNLIT, '#303b35'));
       polhem.add(statue(THREE, polhem.material, figures[POLHEM_FIGURE[0]], POLHEM_FIGURE[1], '#aca79c', KIND.granite, '#59544a'));
       spring.add(statue(THREE, mat, figures[SPRING_BRONZE[0]], SPRING_BRONZE[1], '#56665a', UNLIT));
     } catch (e) { console.warn('[landmarks-city] no statues', e); }
