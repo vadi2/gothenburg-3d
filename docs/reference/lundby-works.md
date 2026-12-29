@@ -34,4 +34,4 @@ Sources: the city's survey of roof edges and its aerial photo of 2025 (both CC0)
 
 [Lundby parish](https://www.svenskakyrkan.se/lundby/om-lundby-gamla-kyrka): walls smooth-plastered and limewashed, roofs of tile and copper; porch and sacristy added on the south side about 1650; south of the church a free-standing bell tower, an irregular hexagon, of wood painted red.
 The city's photo and survey agree: a ridge from gable to gable in the direction of the nave, the choir's own three slopes in the east, two lean-tos of green copper on the south side, no turret on the roof, and the bell tower at (-3081,-595), about 6 m wide.
-Its height, about 9 m, is by its shadow. Not known: its sides, and which of the two lean-tos is the porch (built: the western one).
+Its height, about 9 m, is by its shadow; its roof is grey-green on the photos of 2023 and 2025, so copper is assumed. Not known: its sides, and which of the two lean-tos is the porch (built: the western one).
