@@ -159,6 +159,8 @@ export default {
   'Just explore': 'Bara utforska',
   'Show me the clue': 'Visa ledtråden',
   'The nearest clue left is {far} away, {direction}.': 'Den närmaste ledtråden som är kvar ligger {far} bort, {direction}.',
+  'That is across the river: a ferry goes from {stage}.': 'Det är på andra sidan älven: en färja går från {stage}.',
+  'That is across the river.': 'Det är på andra sidan älven.',
   'You have found all {all} buildings. Your album is full.': 'Du har hittat alla {all} husen. Albumet är fullt.',
   'Look at the album': 'Titta i albumet',
   'From here: about {far} {direction}.': 'Härifrån: ungefär {far} {direction}.',

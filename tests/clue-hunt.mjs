@@ -6,7 +6,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { choose, createAlbum, HINTS, progress, roughly, startsOn, towards } from '../src/ui/clue-hunt-state.js';
+import { choose, createAlbum, HINTS, north, progress, roughly, startsOn, towards } from '../src/ui/clue-hunt-state.js';
 import { GRADES, isDrawn, stamp } from '../src/ui/clue-hunt-stamps.js';
 import { gameReady, paceFrames, screenshot, startUndrawn, drawOnce } from './lib/frames.mjs';
 
@@ -68,9 +68,13 @@ same('?hunt wins', starts('?hunt', true, 'off'), true);
   same('then the nearest', choose(list, fresh, far).clue.id, 'near');
   same('not the one put aside', choose(list, fresh, far, new Set(['near'])).clue.id, 'far');
   same('progress', progress(list, fresh), [1, 3]);
+  const near = (rest) => choose([{ id: 'easy' }, { id: 'beside' }, { id: 'rest' }], fresh, ({ id }) => (id === 'beside' ? 100 : rest)).clue.id;
+  same('one right here waits for one a little farther on, not for one far off', [near(500), near(2000)], ['rest', 'beside']);
   fresh.add('near', ''); fresh.add('far', '');
   same('none left', choose(list, fresh, far), null);
 }
+same('north of the river is Hisingen', clues.filter((c) => north(...story.get(c.id).at[0]) !== (c.area === 'hisingen')).map((c) => c.id), []);
+same('the banks by the bridges', [[-3640, 2330], [-3970, 1490], [7, -350], [-200, -1300], [2500, 1000]].map(([x, z]) => north(x, z)), [false, true, false, true, false]);
 same('round distances', [3, 74, 330, 2480].map(roughly), [10, 70, 350, 2500]);
 same('directions', [towards(0, -5), towards(5, 5), towards(-5, 0)], ['north', 'south-east', 'west']);
 check('three different stamps', new Set(GRADES.map((g) => stamp(clues[0], '1874', g))).size === 3);
@@ -276,7 +280,11 @@ async function without() { // Somebody who does not want it
   // Far from everything, and nothing left to find.
   await page.evaluate(() => { const { ctx } = window.__game; ctx.player.position.x += 9000; [...document.querySelectorAll('#clue-hunt button')].find((b) => b.textContent === 'Another clue').click(); });
   check('a clue far away is only offered', /^Clue[^]*The nearest clue left is \d+(\.\d)? km away, to the west\./.test(await card(page)) && await placeOf(page) === null, await card(page));
-  await page.evaluate((found) => localStorage.setItem('g3d-hunt-album', JSON.stringify({ found })), Object.fromEntries(clues.map(({ id }) => [id, [1, '2026-01-02']])));
+  const fill = (list) => page.evaluate((found) => localStorage.setItem('g3d-hunt-album', JSON.stringify({ found })), Object.fromEntries(list.map(({ id }) => [id, [1, '2026-01-02']])));
+  await fill(clues.filter(({ area }) => area !== 'hisingen'));
+  await open('', false);
+  check('a clue over the river is only offered', (await card(page)).includes('That is across the river.') && await placeOf(page) === null, await card(page));
+  await fill(clues);
   await open('', false);
   check('all found', (await card(page)).includes(`You have found all ${clues.length} buildings.`), await card(page));
   same('no errors', errors, []);

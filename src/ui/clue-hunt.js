@@ -5,7 +5,7 @@ import { el } from '../../public/updates/feed.js';
 import { lang, t } from '../core/i18n.js';
 import { button, keepToItself } from './live-feed.js';
 import { createAlbumPage, metres, stampOf } from './clue-hunt-album.js';
-import { choose, FAR, HINTS, progress, towards } from './clue-hunt-state.js';
+import { choose, FAR, HINTS, north, progress, towards } from './clue-hunt-state.js';
 import './clue-hunt.css';
 
 const SLOW = 5;                    // m/s: faster than this nobody is looking at a house
@@ -34,6 +34,9 @@ const said = {
 export function createClueHunt(ctx, { clues, tales, album, leave }) {
   const { player } = ctx, known = clues.map((clue) => ({ ...clue, place: tales.place(clue.id) })).filter((clue) => clue.place);
   const away = (c) => tales.wallsAway(c.place); // m from the bike
+  const across = ({ place: { parts: [{ x, z }] } }) => north(x, z) !== north(player.position.x, player.position.z);
+  const effort = (c) => away(c) + (across(c) ? FAR : 0); // over the river is a journey of its own: offered, not given
+  const pick = () => choose(known, album, effort, aside);
   const root = el('section'), head = el('header'), title = el('b'), count = button('count', '', t('Open the album (J)'), () => page.open()), texts = el('div', 'texts'), say = el('p', 'say'), acts = el('div', 'acts'), more = el('div', 'more');
   root.id = 'clue-hunt';
   root.hidden = true;
@@ -103,11 +106,18 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     more.replaceChildren();
   }
   const direction = ({ place: { parts: [{ x, z }] } }) => said[towards(x - player.position.x, z - player.position.z)]();
+  /** The way over the river: the nearest ferry on this side. */
+  function overTheRiver() {
+    const { x, z } = player.position, off = (b) => Math.hypot(b.x - x, b.z - z);
+    const [ferry] = (ctx.boats?.berths ?? []).filter((b) => north(b.x, b.z) === north(x, z)).sort((a, b) => off(a) - off(b));
+    return ferry ? t('That is across the river: a ferry goes from {stage}.', { stage: ferry.stage }) : t('That is across the river.');
+  }
   /** How far it is from here: of a clue once somebody has asked for a hint, and of one that is far away. */
   function where() {
     const line = texts.querySelector('.where, .far'), it = clue ?? offer;
     if (!line) return;
-    const about = { far: metres(away(it)), direction: direction(it) }, text = clue ? t('From here: about {far} {direction}.', about) : t('The nearest clue left is {far} away, {direction}.', about);
+    const about = { far: metres(away(it)), direction: direction(it) }, text = clue ? t('From here: about {far} {direction}.', about)
+      : [t('The nearest clue left is {far} away, {direction}.', about), across(it) ? overTheRiver() : ''].join(' ').trim();
     if (line.textContent !== text) line.textContent = text;
   }
   const tell = (text) => { say.textContent = text; shut = false; };
@@ -128,8 +138,8 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     const kept = known.find(({ id }) => id === album.now && !album.has(id));
     if (won) tales.close(); // its story
     won = clue = offer = null;
-    if (kept && !aside.has(kept.id) && away(kept) <= FAR) { give(kept); return; }
-    const found = choose(known, album, away, aside);
+    if (kept && !aside.has(kept.id) && effort(kept) <= FAR) { give(kept); return; }
+    const found = pick();
     if (found && found.far <= FAR) { give(found.clue); return; }
     offer = found?.clue ?? null;
     tell('');
@@ -263,7 +273,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
         return;
       }
       where();
-      if (offer && away(offer) <= FAR) next();
+      if (offer && pick().far <= FAR) next();
       if (!clue) return;
       if (stood > LINGER[0] && player.position.distanceTo(from) > RODE && away(clue) < LINGER[1] && ahead(BEFORE, LINGER[2])?.place === clue.place) found();
     },
