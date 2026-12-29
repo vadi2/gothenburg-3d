@@ -55,7 +55,7 @@ import * as ovreEriksberg from './ovre-eriksberg.js';
 import * as farjenas from './farjenas.js';
 import * as sannegardSlabs from './sannegard-slabs.js';
 import * as schoolsWest from './schools-west.js';
-import * as lundbyWorks from './lundby-halls.js';
+import * as lundbyHalls from './lundby-halls.js';
 import * as smallRows from './small-rows.js';
 import * as westOddHouses from './west-odd-houses.js';
 import * as villaRoofsWest from './villa-roofs-west.js';
@@ -228,6 +228,7 @@ import * as slattaDammWorks from './slatta-damm-works.js';
 import * as nansensgatan from './nansensgatan.js';
 import * as fyrklover from './fyrklover.js';
 import * as lundbypark from './lundbypark.js';
+import * as lundbyWorks from './lundby-works.js';
 import * as porslinsfabriken from './porslinsfabriken.js';
 import * as propellern from './propellern.js';
 import * as rambergsstaden from './rambergsstaden.js';
@@ -490,7 +491,7 @@ const DISTRICTS = [
   farjenas,
   sannegardSlabs,
   schoolsWest,
-  lundbyWorks,
+  lundbyHalls,
   smallRows,
   westOddHouses,
   villaRoofsWest, // only roofs
@@ -710,7 +711,7 @@ const DISTRICTS = [
   kvarteretJohanna,
   kvarteretVarnamo, storaNygatan, opalen, engelbrektsgatan, hotelHeden, skanegatan, lorensbergsgatan, stureplatsen, storaHamnkanalen, kronhusparken, nackrosen, lorensbergDeck, sodraVagen, korsvagenWest, hedasgatan, arkivgatan, aschebergsgatan, viktoriagatan, vasaplatsen, kungshojd, otterhallan, vasagatanSouth, foreningsgatan, fairHall,
   newTown,
-  lindholmen, bjurslatt, fyrklover, lundbypark, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
+  lindholmen, bjurslatt, fyrklover, lundbypark, lundbyWorks, propellern, rambergsstaden, lundbySchools, hjalmarBrantingsgatan, tuve, // with Lundby and Bjurslätt
   nansensgatan,
   backa, sagengatan, backaTop, brunnsbo, brunnsboHills, brunnsboNorth, brunnsboRoofs,
   railwayWorks, railwayWorksNorth, skalltorp,
