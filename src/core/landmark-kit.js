@@ -256,6 +256,11 @@ const PANES = /* glsl */ `
           if (down > 0.0) mirror = mix(mirror, uHaze * below(R, normal, dist, px), down);
           outgoingLight = mix(outgoingLight * mix(0.42, 1.0, uNight), mix(mirror, uHaze * street.rgb, street.a), paneMirror(V, normal));
         }
+        if (abs(vKind - 5.0) < 0.5) { // sheet roofs shine a little, as those of the houses in facade-shader.js
+          vec3 V = normalize(vViewPosition), R = reflect(-V, normal);
+          float sheen = 0.035 + 0.35 * pow(1.0 - clamp(dot(V, normal), 0.0, 1.0), 4.0);
+          outgoingLight += airMirrored(R * mat3(viewMatrix), uHaze) * sheen * (0.7 + 0.6 * sNoise(vec2(vSurf.x * 1.5, vSurf.y * 0.2) + 40.0)) * smoothstep(-0.3, 0.1, dot(R, viewMatrix[1].xyz));
+        }
         if (abs(vKind - 12.0) < 0.5 && vPane > 0.5) { // steel: sky above, paving below, the houses across between them
           vec3 R = reflect(-normalize(vViewPosition), normal); float up = dot(R, viewMatrix[1].xyz);
           vec4 street = across(R, normal);
