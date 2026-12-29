@@ -1,7 +1,7 @@
 // The street lamps of the whole city for lamps.wgsl: a list, and a grid that says which of them reach a place.
 import WGSL from './lamps.wgsl?raw';
 
-const CELL = 16, MOST = 14, MOST_INSIDE = 6, REACH = 30; // m; lamps for one cell, those of the streets and those under ceilings (which must not take the place of the others); m
+const CELL = 16, MOST = 14, MOST_INSIDE = 10, REACH = 30; // m; lamps for one cell, those of the streets and those under ceilings (which must not take the place of the others); m
 // Lit pavement under a lamp has a radiance of about 0.0002 (docs/webgpu/sky-and-film.md): albedo 0.25, 6 m below.
 const POWER = 0.0002 / 0.25 * 36, COLOUR = [1.22, 0.96, 0.62]; // 3000 K, with a brightness of 1
 const HEAD = 8; // numbers before the cells

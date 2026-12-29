@@ -41,8 +41,7 @@ export function describe(o, m) {
     parts = [{ tag: 'wall', keep: (a, b, c, up) => up < 0.5, glow: HOUSE_WINDOWS }, { tag: 'top', keep: (a, b, c, up) => up >= 0.5 }];
   } else if (at.aKind && at.aRide) { // cyclists/bike-model.js: what only some bikes have (basket, panniers, child seat) is left out
     parts = [{ tag: '', keep: (a) => at.aKind.getZ(a) < 0.5 }];
-  } else if (name === 'tunnel-lamps') parts = [{ tag: '', glow: () => [2, 1.7, 1.1] }];
-  else if (m.vertexColors && glares(m)) {
+  } else if (m.vertexColors && glares(m)) {
     parts = [{ tag: '', keep: (a) => at.color.getX(a) <= 1.5 }, { tag: 'lamp', keep: (a) => at.color.getX(a) > 1.5, glow: night(1, 0.62, 0.28) }];
   } else if (name === 'nordstan-inside' || name === 'tunnel-inside') parts = [{ tag: '', glow: (env, sum) => sum.map((v) => v * 1.4) }]; // their lamps are painted into their colours, see glsl/kinds.js
   else parts = [{ tag: '' }];

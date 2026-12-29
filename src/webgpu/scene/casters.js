@@ -205,7 +205,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
       if (o.isMesh && (o.layers.mask & 1 || whole)) {
         if (o.isSkinnedMesh) skinned.push(o);
         else if (o.name === 'trees-near') tiles = o.userData.tiles;
-        else if (o.castShadow || o.receiveShadow) meshes.push(o);
+        else if (o.castShadow || o.receiveShadow || nameOf(o) === 'nordstan-inside') meshes.push(o); // Nordstan's streets light who walks there
       }
       if (o.name === 'trees-near') tiles = o.userData.tiles;
       if (!whole) for (const c of o.children) visit(c);
