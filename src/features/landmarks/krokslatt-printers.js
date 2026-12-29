@@ -36,5 +36,5 @@ function build(p, f, drop) {
       f.quad(AWNING, d, c, cLow, dLow, [OUT[0] * s, 0, OUT[1] * s]);
     }
   }
-  block(DARK, 31, 37, deep + 0.02, deep + 1.1, 2.75, 3.1);
+  block(DARK, 31, 37, deep + 0.02, deep + 1.5, 2.45, 2.85);
 }
