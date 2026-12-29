@@ -2,7 +2,7 @@
 // (city museum). Outlines come from the map data. Each function says what follows
 // drawings or photos; the rest is an interpretation of the general appearance, not a survey.
 import { C, paint } from '../../core/landmark-kit.js';
-import { at, edges, rect } from './facade.js';
+import { at, edges, outside, rect } from './facade.js';
 
 const plaster = (hex) => paint(hex, 'ochre'), brick = (hex) => paint(hex, 'brick'), metal = (hex) => paint(hex, 'copper'), stone = (hex) => paint(hex, 'step');
 const YELLOW = plaster('#dac596'), CREAM = plaster('#e6dcc3'), WHITE = plaster('#f0eadb'), PALE = plaster('#e4d3a6');
@@ -26,41 +26,38 @@ function statue(p, x, y, z, hex, k = 1.25) {
   s.limb([-0.2, 1.36, 0], [-0.32, 1.02, 0.12], 0.07, 0.05); s.limb([0.2, 1.36, 0], [0.3, 1.1, 0.2], 0.07, 0.05);
 }
 
-/** Height of the ground just outside a wall, `t` metres along it. */
-export const outside = (p, e) => (t) => p.ground(...at(e, t, 0.5));
 
 /** Börsen, 1849: white plaster, five oak doors behind iron columns, a balcony and arched state-room windows between a second
  * order of columns, statues before the attic. Proportions from the elevations in the owner's published building history. */
 function borsen(p, f, drop) {
   const D = 50.4, main = rect(-15.5, 15.5, -D, 0), [back, right, front, left] = edges(main), BASE = 0.9, LOW = 7.2, FLOOR = 8.55, TOP = 13.25, CORN = 14.95;
-  const LIME = plaster('#efebe1'), FIELD = plaster('#dcd3c6'), JOINT = plaster('#a9a49a'), PLINTH = paint('#b5afa6', 'granite'), OAK = paint('#6b4429', 'wood'), SASH = paint('#24332c', 'wood'), TIN = metal('#5a6062');
+  const LIME = plaster('#efebe1'), FIELD = plaster('#dcd3c6'), JOINT = plaster('#a9a49a'), PLINTH = paint('#b5afa6', 'granite'), OAK = paint('#8c5936', 'wood'), SASH = paint('#24332c', 'wood'), TIN = metal('#5a6062');
   f.walls(main, -drop, BASE, PLINTH); f.walls(main, BASE, FLOOR, LIME); f.walls(main, FLOOR, CORN, FIELD);
   f.band(main, BASE - 0.1, BASE + 0.05, 0.1, PLINTH);
   f.band(main, LOW, 7.55, 0.14, LIME); f.band(main, 7.55, 7.75, 0.34, LIME); f.band(main, FLOOR - 0.12, FLOOR, 0.14, LIME);
   f.band(main, TOP, 13.65, 0.16, LIME); f.band(main, 13.65, 14.3, 0.1, LIME); f.band(main, 14.3, 14.5, 0.3, LIME); f.band(main, 14.6, CORN, 0.65, LIME);
   f.hip(-15.5, 15.5, -D, 0, CORN, 19.4, TIN, { over: 0, end: 14 });
   for (const [t0, t1] of [[19.3, 23.5], [24.4, 27.1], [28, 32.2]]) { f.walls(rect(-1.6, 1.6, -t1, -t0), 18.7, 19.5, TIN); f.hip(-1.6, 1.6, -t1, -t0, 19.5, 20.1, paint('#93a3a8', 'glass'), { over: 0.1, end: 0, wall: TIN }); }
-  /** A wall with its openings, `ts` metres along it; those in `doors` stay free below. */
+  /** A wall with its openings, `ts` metres along it; those in `doors` get no window on the ground floor. The ground is level round the house. */
   const face = (e, ts, doors = []) => {
-    const P = (t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len], holes = [], ground = outside(p, e);
+    const holes = [];
     for (const t of ts) {
-      const door = doors.includes(t), g = ground(t), y = Math.max(2.1, g + 0.55), h = 5.1 - y;
-      if (!door && h > 1.7) {
-        f.window(...P(t), ...e.n, y, 1.5, h, { arch: true, frame: LIME, fw: 0.2, out: 0.1, bar: SASH, bars: [1, 3], lit: 0.5 }); holes.push([t, 0.95, y - 0.2, 5.3]);
-        f.block(...P(t), ...e.n, 2.1, y - 0.36, y - 0.2, 0.24, LIME);
-        if (y < 2.2) { strip(f, ...P(t), ...e.n, 1.9, 1.02, 1.72, 0.08, LIME); holes.push([t, 0.95, 0.9, 1.9]); }
+      const c = at(e, t);
+      if (doors.includes(t)) holes.push([t, 2, 0, 7]);
+      else {
+        f.window(...c, ...e.n, 2.1, 1.5, 3, { arch: true, frame: LIME, fw: 0.2, out: 0.1, bar: SASH, bars: [1, 3], lit: 0.5 }); f.block(...c, ...e.n, 2.1, 1.74, 1.9, 0.24, LIME);
+        strip(f, ...c, ...e.n, 1.9, 1.02, 1.72, 0.08, LIME); f.window(...c, ...e.n, 6.02, 1.2, 0.72, { frame: LIME, fw: 0.2, out: 0.08, bar: SASH, bars: [1, 0], lit: 0.3 });
+        holes.push([t, 0.95, 1.9, 5.3], [t, 0.95, 0.9, 1.9], [t, 0.8, 5.8, 6.95]);
       }
-      if (!door) { f.window(...P(t), ...e.n, 6.02, 1.2, 0.72, { frame: LIME, fw: 0.2, out: 0.08, bar: SASH, bars: [1, 0], lit: 0.3 }); holes.push([t, 0.8, 5.8, 6.95]); } else holes.push([t, 2, 0, 7]);
-      f.window(...P(t), ...e.n, FLOOR + 0.05, 1.5, 2.95, { frame: LIME, fw: 0.26, out: 0.12, bar: SASH, bars: [1, 3], hood: 0.42, lit: 0.6 });
-      for (const s of [-1, 1]) { const [x, z] = P(t + s * 0.95); f.block(x, z, ...e.n, 0.17, 11.35, 11.92, 0.26, LIME); }
+      f.window(...c, ...e.n, FLOOR + 0.05, 1.5, 2.95, { frame: LIME, fw: 0.26, out: 0.12, bar: SASH, bars: [1, 3], hood: 0.42, lit: 0.6 });
+      for (const s of [-1, 1]) f.block(...at(e, t + s * 0.95), ...e.n, 0.17, 11.35, 11.92, 0.26, LIME);
     }
     rustic(f, e, 1.95, LOW, 10, JOINT, holes);
-    for (const t of ts) { const g = ground(t); if (g > 0.5) f.block(...P(t), ...e.n, e.len / ts.length + 0.05, -drop, g + 0.6, 0.06, PLINTH); }
   };
   const pier = (e, t) => { f.pilaster(e, t, FLOOR, TOP, 1, 0.16, LIME); f.pilaster(e, t, -drop, LOW, 1.05, 0.13, LIME, false); };
   // The street side: three bays, seven, three; low parapets over the ends only.
-  const flip = right.a[1] === 0 ? (t) => t : (t) => D - t;
-  face(right, [2.8, 6.5, 10.35, 14.9, 18.25, 21.6, 25.2, 28.85, 32.3, 35.6, 40.1, 43.9, 47.7].map(flip), [flip(25.2)]);
+  const fromSquare = (t) => D - t; // the bays are measured from the square, the wall runs towards it
+  face(right, [2.8, 6.5, 10.35, 14.9, 18.25, 21.6, 25.2, 28.85, 32.3, 35.6, 40.1, 43.9, 47.7].map(fromSquare), [fromSquare(25.2)]);
   for (const t of [0.55, 12.75, 37.85, D - 0.55]) pier(right, t);
   const parapet = (x, z, nx, nz, w, y1 = 15.65) => { f.block(x, z, nx, nz, w, CORN, y1, 0.3, LIME); f.back(x, z, nx, nz, w, CORN, y1, LIME); f.block(x, z, nx, nz, w + 0.1, y1 - 0.12, y1 + 0.03, 0.38, LIME); };
   for (const t of [6.65, D - 6.55]) parapet(15.24, -t, 1, 0, 13.3);
@@ -68,7 +65,7 @@ function borsen(p, f, drop) {
   // Portal on the street side.
   f.window(15.5, -25.2, 1, 0, BASE, 2.1, 4.55, { glass: OAK, arch: true, bars: [1, 0], bar: SASH, frame: LIME, fw: 0.24, out: 0.14 });
   for (const s of [-1, 1]) f.block(15.5, -25.2 + s * 1.65, 1, 0, 0.6, -drop, 6.2, 0.26, LIME);
-  p.steps(15.5 + 0.26, -25.2, 1, 0, 3.2, BASE - 0.01, 0.3);
+  p.steps(15.5, -25.2, 1, 0, 3.2, BASE - 0.01, 0.56);
   f.block(15.5, -25.2, 1, 0, 4, 6.2, 6.75, 0.3, LIME); f.block(15.5, -25.2, 1, 0, 4.5, 6.75, 7, 0.55, LIME);
   // Postgatan: nine bays, the gateway to the yard in the middle one with two small windows over it.
   face(back, [2.45, 5.55, 8.6, 11.7, 15.5, 19.3, 22.4, 25.45, 28.55], [15.5]);
@@ -154,14 +151,15 @@ function radhuset(p, f, drop) {
   const sash = { bar: SASH, bars: [1, 2], lit: 0.35 }, upper = { ...sash, frame: LIGHT, fw: 0.2 };
   /** One side: `n` bays, of which `mid` in the middle carry the small pediments; `low(i)` = no ground-floor window here. */
   const side = (e, n, mid, piers, low, extra = []) => {
-    const s = e.len / n, X = (t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len], holes = [...extra];
+    const s = e.len / n, X = (t) => at(e, t), ground = outside(p, e), holes = [...extra];
     const middle = (i) => Math.abs(i - (n - 1) / 2) < mid / 2;
     for (let i = 0; i < n; i++) {
-      const t = (i + 0.5) * s;
+      const t = (i + 0.5) * s, high = Math.max(ground(t - s / 2), ground(t + s / 2)), y = Math.max(2.95, high + 0.55);
+      if (high > BASE - 0.5) f.block(...X(t), ...e.n, s + 0.02, -drop, high + 0.4, 0.16, DARK); // the street behind climbs past the stone foot
       if (low(i)) continue;
-      f.window(...X(t), ...e.n, 2.95, 1.25, 2.1, { ...sash, frame: SASH, fw: 0.08, out: 0.02 }); holes.push([t, 0.7, 2.95, 5.1]);
+      f.window(...X(t), ...e.n, y, 1.25, 5.05 - y, { ...sash, frame: SASH, fw: 0.08, out: 0.02 }); holes.push([t, 0.7, y, 5.1]);
       f.block(...X(t), ...e.n, 0.42, 5.1, 5.75, 0.13, LIGHT);
-      f.window(...X(t), ...e.n, 0.95, 0.75, 0.8, { frame: STONE, fw: 0.08, out: 0.03, bars: [1, 1], bar: IRON, lit: 0.1 });
+      if (high < 0.8) f.window(...X(t), ...e.n, 0.95, 0.75, 0.8, { frame: STONE, fw: 0.08, out: 0.03, bars: [1, 1], bar: IRON, lit: 0.1 });
     }
     rustic(f, e, BASE + 0.08, 6.2, 8, JOINT, holes);
     f.row(e, n, 7.35, 1.25, 2.2, { ...upper, sill: 0.2, hood: 0.34, at: (i) => (middle(i) ? { pediment: 0.5 } : {}) });
@@ -205,11 +203,12 @@ function radhuset(p, f, drop) {
   for (const x of [-6.35, 6.35]) f.balustrade([x, 0.15], [x, Z - 0.3], 6.25, SAND, 0.92, 0.32);
 
   // Portal towards the canal: a green double door between two columns, an inscription slab above it.
-  f.window(-16.5, -21.6, -1, 0, 0.3, 2.1, 3.9, { glass: SASH, arch: true, bars: [1, 0], frame: SAND, fw: 0.25, out: 0.12 });
+  const sill = p.ground(-17, -21.6) + 0.06;
+  f.window(-16.5, -21.6, -1, 0, sill, 2.1, 4.2 - sill, { glass: SASH, arch: true, bars: [1, 0], frame: SAND, fw: 0.25, out: 0.12 });
   for (const s of [-1, 1]) { p.cyl(0.21, 0.25, 3.7, 12, SAND, -17.0, 2.75, -21.6 + s * 1.65); p.box(0.7, 0.9 + drop, 0.7, SAND, -16.9, (0.9 - drop) / 2, -21.6 + s * 1.65); }
   f.block(-16.5, -21.6, -1, 0, 4.2, 4.6, 5.1, 0.85, SAND); f.block(-16.5, -21.6, -1, 0, 4.5, 5.1, 5.3, 1, SAND);
   f.block(-16.5, -21.6, -1, 0, 2.6, 5.42, 6.1, 0.14, paint('#7c5148', 'step'));
-  p.steps(-16.5, -21.6, -1, 0, 2.4, 0.3, 0.34);
+  p.steps(-16.5, -21.6, -1, 0, 2.4, sill - 0.01, 0.34);
   for (const [x, z] of [[-11, -8], [11.5, -8], [-11, -34], [11.5, -35], [0, -7]]) f.chimney(x, z, 16.6, 20, 1, 1.8, DUTCH);
 
   // The extension: smooth pale walls, a frame that stands out a hand's breadth, brown windows pushed towards the old house.
@@ -220,10 +219,10 @@ function radhuset(p, f, drop) {
   const e = edges(ext), sq = e[2], timber = { frame: BROWN, fw: 0.09, out: 0.04, lit: 0.4, depth: 0.12 };
   for (const [wall, n] of [[sq, 6], [e[1], 11], [e[0], 6]]) {
     const s = wall.len / n, flip = wall === sq ? 1 : -1, N = wall.n; // towards the old house
-    const P = (t) => [wall.a[0] + ((wall.b[0] - wall.a[0]) * t) / wall.len, wall.a[1] + ((wall.b[1] - wall.a[1]) * t) / wall.len];
+    const P = (t) => at(wall, t);
     // The street climbs behind the house: base and lowest windows follow it.
     const ground = outside(p, wall), foot = (t) => Math.max(1.95, ground(t) + 0.45);
-    for (let i = 0; i < n; i++) f.block(...P((i + 0.5) * s), ...N, s, -drop, foot((i + (ground((i + 1) * s) > ground(i * s) ? 1 : 0)) * s), 0.1, DARK);
+    for (let i = 0; i < n; i++) f.block(...P((i + 0.5) * s), ...N, s, -drop, Math.max(foot(i * s), foot((i + 1) * s)), 0.1, DARK);
     for (let i = 0; i <= n; i++) strip(f, ...P(Math.min(Math.max(i * s, 0.25), wall.len - 0.25)), ...N, 0.5, 1.95, TOP - 0.18, 0.07, FRAME);
     for (const y of [5.6, 9.9, 13.75]) strip(f, ...P(wall.len / 2), ...N, wall.len, y, y + 0.46, 0.06, FRAME);
     for (let i = 0; i < n; i++) {
@@ -235,9 +234,9 @@ function radhuset(p, f, drop) {
       f.window(...P(t), ...N, 10.75, 1.7, 2.3, { ...timber, bars: [1, 0] });
       f.window(...P(t), ...N, 14.4, 1.7, 0.5, { ...timber, bars: [1, 0] });
       if (bay < 4) { // the four stone reliefs: a low panel with two standing shapes
-        const [x, z] = P(t - flip * 0.35), T = [N[1], -N[0]], at = (q, y) => [x + T[0] * q + N[0] * 0.05, y, z + T[1] * q + N[1] * 0.05];
+        const [x, z] = P(t - flip * 0.35), T = [N[1], -N[0]], onPanel = (q, y) => [x + T[0] * q + N[0] * 0.05, y, z + T[1] * q + N[1] * 0.05];
         strip(f, x, z, ...N, 1.5, 9.02, 9.88, 0.05, STONE);
-        for (const q of [-0.32, 0.3]) { p.limb(at(q, 9.1), at(q * 0.8, 9.55), 0.13, 0.1, STONE, 6); p.ball(0.085, STONE, ...at(q * 0.75, 9.7)); p.limb(at(q * 0.8, 9.5), at(q * 2, 9.4), 0.05, 0.04, STONE, 5); }
+        for (const q of [-0.32, 0.3]) { p.limb(onPanel(q, 9.1), onPanel(q * 0.8, 9.55), 0.13, 0.1, STONE, 6); p.ball(0.085, STONE, ...onPanel(q * 0.75, 9.7)); p.limb(onPanel(q * 0.8, 9.5), onPanel(q * 2, 9.4), 0.05, 0.04, STONE, 5); }
       }
     }
   }
@@ -405,7 +404,7 @@ function ostindiska(p, f, drop) {
   wing(-W, W, zf, 0); wing(-W, W, D, zb); wing(-W, -21.8, D, 0); wing(22.8, W, D, 0); wing(-4.8, 4.7, D, 0);
   const sash = { frame: SASH, fw: 0.07, out: 0.03, bar: SASH, bars: [1, 3], lit: 0.3, depth: 0.28 };
   const opening = (e, t, y, w, h, g, o) => { // follows rising ground; left out where the storey is buried
-    const X = e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, Z = e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len, sill = Math.max(y, g + 0.6), left = y + h - sill;
+    const [X, Z] = at(e, t), sill = Math.max(y, g + 0.6), left = y + h - sill;
     if (left < 1.05) return;
     f.window(X, Z, ...e.n, sill, w, left, o); f.block(X, Z, ...e.n, w + 0.3, sill - 0.17, sill - 0.04, 0.14, LIME);
   };
@@ -414,12 +413,12 @@ function ostindiska(p, f, drop) {
     for (let i = 0; i < n; i++) {
       const t = 0.8 + s * (i + 0.5), g = ground(t);
       opening(e, t, 1.3, 1.45, 2.9, g, { ...sash, arch: 0.35 }); opening(e, t, 5.6, 1.3, 2.5, g, sash); opening(e, t, 9.9, 1.3, 2.2, g, sash); opening(e, t, 13.1, 1.25, 1.2, g, { ...sash, bars: [1, 1] });
-      if (g > 0.35) f.block(e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len, ...e.n, s + 0.02, -drop, Math.max(ground(t - s / 2), ground(t + s / 2)) + 0.45, 0.18, REDGRANITE);
+      if (g > 0.35) f.block(...at(e, t), ...e.n, s + 0.02, -drop, Math.max(ground(t - s / 2), ground(t + s / 2)) + 0.45, 0.18, REDGRANITE);
     }
     f.drains(e, 0.8 + s * 3, -drop, EAVE - 1.42, { out: 0.2 });
   };
   side(right, 15); side(left, 15); side(back, 19);
-  for (const y of yards) for (const { a, b, n, len } of edges(y)) { const e = { a, b, len, n: [-n[0], -n[1]] }, k = Math.round(len / 3.6); f.row(e, k, 1.9, 1.3, 2.3, sash); f.row(e, k, 5.6, 1.3, 2.5, sash); f.row(e, k, 9.9, 1.3, 2.2, sash); f.row(e, k, 13.1, 1.25, 1.2, { ...sash, bars: [1, 1] }); }
+  for (const y of yards) for (const { a, b, n, len } of edges(y)) { const e = { a, b, len, n: [-n[0], -n[1]] }, k = Math.round(len / 3.6), ground = outside(p, e); for (let i = 0; i < k; i++) { const t = (len * (i + 0.5)) / k; opening(e, t, 1.9, 1.3, 2.3, ground(t), sash); } f.row(e, k, 5.6, 1.3, 2.5, sash); f.row(e, k, 9.9, 1.3, 2.2, sash); f.row(e, k, 13.1, 1.25, 1.2, { ...sash, bars: [1, 1] }); }
 
   // Canal front, from the left: three bays, one that steps forward, three, five in the middle, and the same mirrored.
   const quoin = (cx, zz) => { // brick pier with sunk courses
@@ -427,7 +426,7 @@ function ostindiska(p, f, drop) {
     for (const [y0, y1, n, hex] of [[5.1, EAVE - 1.42, 21, JOINT], [0.9, BAND, 8, brick('#8d7658')]]) rustic(f, { a: [cx - 0.575, zz + 0.16], b: [cx + 0.575, zz + 0.16], n: [0, 1], len: 1.15 }, y0, y1, n, hex, []);
   };
   const portal = (cx, zz, w, door) => {
-    const h = door === 2 ? 3.4 : 2.95, y = door ? 0.25 : 1.05;
+    const h = door === 2 ? 3.4 : 2.95, y = door ? Math.max(0.25, ...[-w / 2, w / 2].map((u) => p.ground(cx + u, zz + 0.5) + 0.03)) : 1.05;
     f.window(cx, zz, 0, 1, y, w, h - y + 0.9, { arch: true, frame: GROUND, fw: 0.34, out: 0.1, bar: SASH, bars: [1, door ? 0 : 3], lit: 0.6, depth: 0.4, ...(door ? { glass: SASH, panes: true } : {}) });
     f.block(cx, zz, 0, 1, 0.42, h + 0.85, BAND, 0.2, LIME);
   };
