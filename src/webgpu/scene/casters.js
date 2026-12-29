@@ -1,7 +1,7 @@
 // What the rays see: a simpler city than the camera's, the triangles near the rider with one colour and one glow. Every so often the scene is gone through,
 // a little in each picture, for what is near enough to matter; the nearest and largest come first until the room is used up. Meshes are sent a few per picture,
 // what moves is written again in every picture. Parts: casters/kinds.js (what a mesh is), trees.js, bodies.js (people), soup.js (triangles).
-import { roleOf } from './roles.js';
+import { nameOf, roleOf } from './roles.js';
 import { createSoups } from './casters/soup.js';
 import { createTrees } from './casters/trees.js';
 import { createBodies } from './casters/bodies.js';
@@ -11,7 +11,7 @@ import { describe, uniformsOf } from './casters/kinds.js';
 const EVERY = 0.5, STEP = 8, JUMP = 80; // s, m: gone through again after both; a jump starts over
 const REACH = 700, NEARBY = 250, SMALL = 0.004; // m; what is smaller than this part of its distance is left out
 const STILL = 35044, ROOM = 65536, MOVERS = 6000; // rays' room for instances, and what is kept for those that move
-const drives = (o) => !!o.geometry.attributes.door || /^(traffic|cyclists-bikes)/.test(o.name); // all parts of a tram know how far its doors are open; platforms and rails do not
+const drives = (o) => !!o.geometry.attributes.door || /^(traffic|cyclists-bikes)/.test(nameOf(o)); // all parts of a tram know how far its doors are open; platforms and rails do not
 const FIGURE = 2 | 8; // flags for the rays (docs/webgpu/rays.md): moves, and is a closed body that a ray from inside comes out of
 const LEVELS = [220, 420]; // m: further than these, a standing mesh is coarsened
 const SLICE = 0.8, RUSH = 4; // ms a picture for going through the scene and for sending: usual, and when there is nothing yet (start, jump)
@@ -73,7 +73,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
       return;
     }
     const e = at.elements, a = o.instanceMatrix.array, shared = o.matrixWorld.elements, moved = shared[12] || shared[13] || shared[14] || shared[0] !== 1 || shared[5] !== 1 || shared[10] !== 1;
-    const tints = o.instanceColor, parkedFar = o.name === 'parked-far', count = o.count;
+    const tints = o.instanceColor, parkedFar = nameOf(o) === 'parked-far', count = o.count;
     for (let i = 0; i < count; i++) {
       at.fromArray(a, 16 * i); if (moved) at.premultiply(o.matrixWorld);
       const s = Math.hypot(e[0], e[1], e[2]) * c.size, d = Math.hypot(e[12] - eye.x, e[13] - eye.y, e[14] - eye.z);
@@ -271,7 +271,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
       } else if (!c.info.people) {
         c.pieces = piecesOf(c, budget);
         c.size = c.record.size;
-        const own = /^(parked|traffic|tram)/.test(c.o.name) || c.info.variant; // cars and trams cast, whatever three.js is told
+        const own = /^(parked|traffic|tram)/.test(nameOf(c.o)) || c.info.variant; // cars and trams cast, whatever three.js is told
         c.flags = (c.o.castShadow || own ? 0 : 1) | (c.moves ? 2 : 0) | (c.ground ? 4 : 0);
         if (c.moves) { moving.push(c); held += c.o.count ?? 1; } else if (stillN < ROOM - MOVERS) write(c);
       } else moving.push(c);

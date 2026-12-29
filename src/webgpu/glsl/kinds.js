@@ -87,6 +87,11 @@ fRound += (viewMatrix[1].xyz * tilt + right * (fract(id * 17.0) - 0.5)) * 0.025 
   ]],
   // Nordstan's indoor streets (features/nordstan-inside.js): the light of their many lamps is part of the colours, so they give it off themselves.
   ['vec3 inside(vec3 base)', [['diffuseColor.rgb = inside(vColor.rgb);', 'diffuseColor.rgb = inside(vColor.rgb); gOwn = diffuseColor.rgb * 2.2;']]],
+  // The same for road and railway tunnels (core/tunnel-look.js), whose lamps burn day and night.
+  ['float fallOff(float x)', [
+    ['int kind = int(vSkin.w + 0.5);', 'gOwn = diffuseColor.rgb * 2.2;\nint kind = int(vSkin.w + 0.5);'],
+    ['diffuseColor.rgb *= mix(vec3(1.0), tone, photoOn);', 'diffuseColor.rgb *= mix(vec3(1.0), tone, photoOn); gOwn = diffuseColor.rgb * 2.2;'],
+  ]],
   // Landmarks: core/landmark-kit.js
   ['float paneMirror(', [
     // What its finishes are (granite, copper, steel), which three's Lambert never asks. Before the panes below, which have the last word.
