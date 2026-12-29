@@ -20,9 +20,9 @@ Numbers such as 53-2 stay with their row.
 - *Seen*: visible in the photo. *Measured*: counted or computed. *Written*: the book says so, and a house may have been rebuilt since; check the roof in A. Walls that no source describes are marked "not known".
 
 **Whose row it is.** A row belongs to the session whose ground it lies on; plain boxes beyond the old edge go by the rectangles of 26 December in [team-b.md](../team-b.md). Rows keep their numbers and stand under the old headings; new ones carry the number of their session.
-- **T53:** 53-34, 53-35 · **T54:** 54-48, 54-49 · **T57:** 57-40 to 57-43 · **T59:** 59-14, 59-15 · **T60:** 60-12, 60-13 · **T69:** 69-18 to 69-20 · **T70:** 70-19, 70-20 · all others: none
+- **T53:** 53-34, 53-35 · **T54:** 54-48, 54-49 · **T57:** 57-40 to 57-43 · **T59:** 59-14, 59-15 · **T69:** 69-18 to 69-20 · **T70:** 70-19, 70-20 · all others: none
 
-**Seventeen rows are open**, all under "From the street", largest first. What else is known, and smaller, stands in `docs/found/` and after "Left:" in the rows under "Struck off".
+**Fifteen rows are open**, all under "From the street", largest first. What else is known, and smaller, stands in `docs/found/` and after "Left:" in the rows under "Struck off".
 
 ## Everywhere in Team B's districts
 
@@ -141,10 +141,8 @@ The one list by size, across all sessions; in brackets whose ground it is. Every
 
 | # | Place | In the game | Real | How we know | From |
 |---|---|---|---|---|---|
-| 60-12 | The sixteen towers of Dragspelsgatan, "Kommandobryggorna", x -2920 to -2710, z 5747 to 6345 (T60) | Rough white walls with single windows, white balconies hung outside, a grey stone foot. | Dark silver-grey aluminium sheet; the windows lie in level bands; the fronts are bent. | B2 p. 79, photo Sanja Peter, seen | -2760,6400, yaw 315; -2790,5930, 8 m up, yaw 60 |
 | 59-14 | The long slab at Friskväderstorget, -4414,-1910, about 160 m, the short one, -4451,-2006, and the shop (T59) | White walls with single windows and stacks of small balconies, no arcade. The shop on the square is a white hut. | Level bands of windows with red frames between white bands, stair towers on the side of the square, shops on the ground floor, *written*: under an arcade. The short slab: the same bands, *written*: with light blue frames. The low shop: red brick. | B5 p. 54, Sanja Peter, seen and written | -4480,-1935, yaw 75; -4480,-1965, yaw 120 |
 | 54-48 | The five triangular towers of Gregorianska gatan and Julianska gatan, x 3400 to 3505, z -4710 to -4560 (T54) | White, with light blue balconies hung outside near every corner. | Pale blue-grey ribbed sheet with small windows. Balconies only in the pointed corner: one stack, white and glazed in. | B6 p. 62, Anna Reuter Metelius, seen | 3478,-4720, yaw 235; 3480,-4660, yaw 290 |
-| 60-13 | The long house in the shape of a J, Pianogatan, "Käppen", x -3021 to -2831, z 5841 to 6349 (T60) | Off-white render. | Red-brown brick, tall window doors with pale railings. | B2 p. 79, Sanja Peter, seen | -2965,6190, yaw 285; -3040,6120, yaw 75 |
 | 70-20 | The six blocks of four floors round open yards, Beryllgatan, x -4900 to -4600, z 5450 to 5720 (T70) | The brown bands are too narrow, the balconies hang outside. | Wider brown-red bands with grey-beige fields between the windows, balconies let into the wall, a passage through the ground floor by the corner. *Written*: some corners stand on a pillar. | B5 p. 4, Anette Lindgren, seen | -4835,5590, yaw 320; -4820,5575, yaw 300 |
 | 69-18 | Björnekulla, Västes gata and Östes gata, 215 homes, x -5460 to -5140, z 5410 to 5720 (T69) | White render. | Low houses in upright boards, ochre-yellow and white. | B5 p. 14, Magnus Haglund, seen | -5110,5620, 12 m up, yaw 0; -5210,5492, yaw 340 |
 | 70-19 | Hallstenshagen, about 80 homes round -4917,6456 (T70) | White and cream render, small upright windows in the gables, white walls between the plots. | Upright boards, grey-blue on the house in the photo, *written*: mostly in shades of yellow; a narrow band of windows along the gable; no eaves; *written*: high plank fences between the houses. | B5 p. 6, Magnus Haglund, seen and written | -4900,6500, 16 m up, yaw 0; -4900,6480, yaw 320 |
@@ -166,6 +164,8 @@ A row comes here with the number of the PR that fixed it, after a look at the ne
 | # | Place | Fixed by | Seen in the new build |
 |---|---|---|---|
 | 66-18 | The two rows at Vårväderstorget, x -4490 to -4400, z -653 to -525, and the larger house beside them (T66) | T66, 29 December | Shops under a long canopy of pale sheet on pairs of columns, a band of dark windows over them, an edge of grey sheet with standing seams; the western row in three steps, the eastern in two; the house on five round arches; dark roofs with the pale strip. Left: the sides to the car parks, the doors and the shop windows are guesses; in the square the stairs, beds and bowls are not as in B5. |
+| 60-12 | The sixteen towers of Dragspelsgatan, "Kommandobryggorna", x -2920 to -2710, z 5747 to 6345 (T60) | T60, 29 December | Dark silver-grey corrugated sheet on a pale foot, level rows of windows, three stacks of balconies on each long wall, a bow of glass in the south, blank ends in the north. Left: the foot has a row of windows, in the photo it is nearly blind. |
+| 60-13 | The long house in the shape of a J, Pianogatan, "Käppen", x -3021 to -2831, z 5841 to 6349 (T60) | T60, 29 December | Red-brown brick; window doors with pale railings on the side to the park and the street, pairs of white balconies on the other. Left: which side has the balconies west and south of the straight parts is a guess. |
 | 52-37 | The large hall by the road to the car works, x -6240 to -5940, z -500 to -270 (T52) | #2352, #2368 | A hall over the whole outline, pale roof, dark in the south-east, doors along the south-western side. |
 | 52-38 | The tower house beside the main road in Tuve, -4002,-3396 (T52) | #2368 | A tall house with a grey roof in steps, at its place. |
 | 52-39 | The long house too many, -4606,-3181 (T52) | #2368 | It is gone: a yard with sand, a court and beds. |
