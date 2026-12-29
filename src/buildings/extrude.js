@@ -163,9 +163,10 @@ export const extruder = {
       const roof = steeple ? { kind: 'flat', eaves: h } : (party && joins && joinedRoof(outer, party, look.joined, h)) || planRoof(b, style, outer, rings, h - mh, area, perim, j3, low && b.c !== 'garages' && j2 < (hut ? 0.2 : 0.7), look?.skirt?.[3] ? party : null);
       if (roof.kind !== 'flat') pitched++;
       const planted = look?.planted ? 2 : look?.paved ? 3 : 0; // see the roofs in facade-shader.js. Round a top floor that is set back lies a terrace
+      const photo = look?.asSeen && b.rc; // `sheet` is only a guess there, for houses whose roof nobody could read off the photo
       const roofStyle = (roof.kind === 'flat' || planted || look?.pasted) && !steeple ? ROOF_FLAT
         : (roof.kind === 'inset' && !look?.tiles && !(roof.hip && (seen ? seen.tiles : clay(b.rc ?? TILE_ROOF[0]))))
-          || look?.sheet
+          || (look?.sheet && !(photo && clay(b.rc)))
           || style === CHURCH
           || (style === MODERN && !look?.modernTiles)
           || style === INDUSTRY
@@ -174,7 +175,7 @@ export const extruder = {
           || (!seen && !look?.tiled && style === STONE && ((j * 313) % 1 < 0.55 || (b.rc && !clay(b.rc))))
           ? ROOF_METAL : ROOF_TILE;
       if (steeple || (seen?.roof && roof.kind !== 'flat')) roofCol.set((steeple ?? seen).roof);
-      else if (look?.sheet && roof.kind !== 'flat') roofCol.set(typeof look.sheet === 'string' ? look.sheet : look.sheet[Math.floor(j2 * look.sheet.length)]);
+      else if (look?.sheet && !photo && roof.kind !== 'flat') roofCol.set(typeof look.sheet === 'string' ? look.sheet : look.sheet[Math.floor(j2 * look.sheet.length)]);
       else if (b.rc) {
         // Read off a sunlit aerial photo (pipeline/roof_colours.py); our own sun brightens it once more.
         roofCol.set(b.rc).getHSL(hsl, SRGB);
