@@ -14,7 +14,7 @@ const HOUSES = [
 // Tests of the controls, the sound, the clock, the page around the game, the shape of cars, and light and rain on materials.
 export const LEFT_OUT = ['audio', 'audio-ride', 'car-holes', 'clock', 'gamepad', 'histories', 'keyboard', 'live-card', 'look-around', 'reflections', 'stutter', 'touch-controls', 'trouble', 'updates-page', 'wet-streets'];
 // These boot the whole city, and find what comes too late or fails in Cinematic only. Left out, unless a changed line has to do with that.
-export const BOOT = ['cinematic', 'later', 'loading'];
+export const BOOT = ['cinematic', 'later', 'loading', 'loading-faults'];
 const WAITS = /cinematic|quality|\b(rich|lush)\b|onUpdate|\.then\(|\.(later|background|waitFor|spare|load)\(|setTimeout|setInterval|requestAnimationFrame|fetch\(|Worker|Promise|await|\bimport\(|layersOf|\bwaiting\(/i;
 
 /** The tests for what this branch changes: { tests, left: [names] }, or { why } for all of them. */
