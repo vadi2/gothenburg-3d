@@ -34,6 +34,7 @@ check('The ground at 1480, 2510 is no rock, with outcrops round it', !rocks.some
 // Where pipeline/small_parks.py has to run after the scripts that make woods and land use anew.
 const { woods } = readLayer('trees');
 for (const [x, y] of [[-7550, -12320], [5150, -29400], [13650, 8260]]) check(`The slope at ${x / 10}, ${-y / 10} is a thicket`, groves.some((g) => on(x, y, g)), 'trees.json');
+for (const [x, y] of [[-6693, -40615], [35762, 24922], [31674, 15618]]) check(`The closed wood at ${x / 10}, ${-y / 10} is on no map, and a wood here (pipeline/wood_edges.py)`, groves.some((g) => on(x, y, g)), 'trees.json');
 for (const [x, y] of [[-12500, -16800], [4320, -41100]]) check(`The gap at ${x / 10}, ${-y / 10} is wood`, woods.some((g) => on(x, y, g)), 'trees.json');
 check('The strip below Ramberget is long grass, and no wood', readLayer('landuse').landuse.some((l) => l.c === 'meadow' && l.yard === 12 && on(-19000, 5050, l)) && ![[-19000, 5050], [-18700, 5100]].some(([x, y]) => [...woods, ...groves].some((g) => on(x, y, g))), 'landuse.json, trees.json');
 

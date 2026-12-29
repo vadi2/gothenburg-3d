@@ -315,7 +315,7 @@ async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0
   // Only the colour: `ground` itself still says yard, or wood.
   for (const ring of far('MEADOWS')) within(ring, (i) => { if ((ground[i] & 7) === YARD) out[i] = table[(ground[i] & ~7) | MEADOW]; });
   const heath = new Uint32Array(new Uint8Array([...rgb(HEATH), 255]).buffer)[0];
-  for (const ring of HEATHS) within(ring, (i) => { if (!(ground[i] & 24)) out[i] = heath; }); // not the paths
+  for (const ring of HEATHS) within(ring, (i) => { if ((ground[i] & 7) && !(ground[i] & 24)) out[i] = heath; }); // not the paths, nor the city's own ground (0)
   // The river, the lakes and the ponds have water of their own (ringGeometry, waterGeometry). Its blue came over the banks: let the colour of the land reach into it, three pixels far.
   const wet = (i) => { const x = x0 + (i % width + 0.5) * pixel, z = z0 + (Math.floor(i / width) + 0.5) * pixel; return [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]].some(([a, b]) => cut.wet(x + a, z + b)); };
   const blue = (i) => (ground[i] & 7) === WATER, sides = [-1, 1, -width, width], done = new Set();
