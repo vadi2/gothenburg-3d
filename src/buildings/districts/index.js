@@ -829,7 +829,7 @@ const DISTRICTS = [
   kommendantsangen,
   handelshogskolan,
   idegranen,
-  roofsFromAbove, // no looks, only roofs, after every table for its houses
+  roofsFromAbove, // hardly any looks, only roofs, after every table for its houses
   oldVillas, // no looks, only roofs, after every table with villas
   haga, // last: it has a rule for every house in Haga that no table above has taken
 ];

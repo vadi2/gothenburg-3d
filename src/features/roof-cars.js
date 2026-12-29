@@ -1,4 +1,4 @@
-// The cars on the roofs of parking decks. Where they stand: buildings/districts/parking-west.js, south-of-the-hospital.js, works-roofs.js, molndal-south-roofs.js, krokslatt-north-offices.js, lorensberg-deck.js, biskopsgarden-decks.js, fyrklover.js, hogsbo-tops.js and decks-from-above.js. src/traffic/parked.js draws them with all others.
+// The cars on the roofs of parking decks and of the tram depot in Gårda. Where they stand: buildings/districts/parking-west.js, south-of-the-hospital.js, works-roofs.js, molndal-south-roofs.js, krokslatt-north-offices.js, lorensberg-deck.js, biskopsgarden-decks.js, fyrklover.js, hogsbo-tops.js and decks-from-above.js. src/traffic/parked.js draws them with all others.
 import { flatToXZArray, pointInRing, rng } from '../core/geo.js';
 import { PARAPET, behindParapet } from '../buildings/roofs.js';
 import { signedArea } from '../buildings/shapes.js';

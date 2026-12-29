@@ -1,5 +1,5 @@
 // Roofs that looked nothing like the city's aerial photo of 2025 (CC0): what is on them, read off that photo with the map's outlines laid over it. Metres east and south.
-// Tall roofs lean in the photo by up to 5 m; put right with the outline. Heights of what stands on a roof are guesses. List of what was wrong: docs/reference/from-above/.
+// Tall roofs lean in the photo by up to 5 m; put right with the outline. Heights of what stands on a roof are guesses. More, and what is still missing: docs/reference/roofs-from-above.md.
 import { houseAt } from './settle.js';
 import { DECKS } from './decks-from-above.js';
 
@@ -55,6 +55,7 @@ const ROOFS = [
   // Two ranges under tiles, a glass roof
   [1978.9, -1210.6, { rc: '#b08c80', works: [
     { at: [1948.7, -1186.9, 1995, -1239.5, 2002, -1233, 1955.2, -1180.8], skin: 'salmonTile', rise: 2.2 }, { at: [1957.1, -1178.5, 2004, -1231.5, 2009.5, -1225.5, 1974.6, -1189.8], skin: 'salmonTile', rise: 2 },
+    { at: [1983.5, -1214, 2000, -1211.5, 1999.5, -1204.3, 1977.5, -1207], skin: 'glass', walls: 1.4, rise: 1.2 },
   ] }],
   // The office tower: glass over the court
   [2302.2, -2387.8, { shaped: 1, works: [
@@ -124,7 +125,7 @@ const ROOFS = [
     { at: [1420.5, 212.6, 1447.6, 210.3, 1444.5, 222.6, 1421.8, 224.7], skin: 'glass', walls: 0.4, rise: 1.2 }, { at: [1449, 209.5, 1449, 224, 1463, 224, 1463, 209.5], skin: 'salmonTile', rise: 2.6, hip: 0.4 },
     { at: [1449.6, 226, 1467, 224.8, 1467.3, 232.6, 1449.8, 234.2], skin: 'rosySheet', rise: 2.2 }, { at: [1466.3, 210.8, 1482.6, 209.6, 1482.8, 217.3, 1466.7, 218.4], skin: 'soot', walls: 0.05 },
   ] }],
-  // Drivhuset: a hall of glass across, six fields of solar panels
+  // Drivhuset: a hall of glass across, seven fields of solar panels
   [1582, 357.6, { rc: '#9fb5a4', works: [
     { at: [1547.6, 360.5, 1613.6, 354.5, 1613.2, 358.7, 1548.5, 365.5], skin: 'glass', walls: 0.3, rise: 1.3 }, { at: [1571.6, 363.6, 1598.5, 361.9, 1588.8, 373.1, 1583.4, 373.1], skin: 'glass', walls: 1 },
     { at: [1583.4, 373.1, 1588.8, 373.1, 1588.8, 386.5, 1584, 386.8], skin: 'white', walls: 1 }, panels(1, [1555.5, 367.3, 1562.5, 366.8, 1561.1, 375.2, 1556.5, 378.6]),
@@ -166,6 +167,17 @@ const ROOFS = [
     { at: [1465.6, -191.4, 1467.5, -188, 1467.5, -188, 1463.6, -188.1], skin: 'white', walls: 1.6 },
   ] }],
   // At the river: a hall under glass with a lens of sheet over it
+  [1491.15, -250.8, { rc: '#b9c8c9', works: [
+    { at: [1474.2, -269.2, 1501.8, -256.2, 1491.1, -237.6, 1464.6, -252.3], skin: 'green', walls: 0.3 }, { at: [1470.2, -259.6, 1474.1, -259.5, 1472.1, -256.2, 1470.2, -259.6], skin: 'white', walls: 1.6 },
+    { at: [1474.1, -259.5, 1479.5, -258.5, 1475.5, -251.9, 1472.1, -256.2], skin: 'white', walls: 1.6 }, { at: [1479.5, -258.5, 1484.7, -256.2, 1480, -248.4, 1475.5, -251.9], skin: 'white', walls: 1.6 },
+    { at: [1484.7, -256.2, 1489.2, -252.7, 1485.2, -246.1, 1480, -248.4], skin: 'white', walls: 1.6 }, { at: [1489.2, -252.7, 1492.6, -248.4, 1490.6, -245.1, 1485.2, -246.1], skin: 'white', walls: 1.6 },
+    { at: [1492.6, -248.4, 1494.5, -245, 1494.5, -245, 1490.6, -245.1], skin: 'white', walls: 1.6 },
+  ] }],
+  // The blue one: a court half under glass, half under white sheet
+  [1412.9, -87.35, { rc: '#a4b0ba', works: [
+    { at: [1408.2, -93.2, 1420.5, -89, 1414.4, -77.3, 1405.4, -79.5], skin: 'white', walls: 0.5 }, { at: [1404, -94.3, 1408.2, -93.2, 1405.4, -79.5, 1401.2, -80.1], skin: 'glass', walls: 0.4 },
+  ] }],
+  // At the river: a hall under glass with a lens of sheet over it
   [1432.8, -140.2, { rc: '#b9c8c9', works: [
     { at: [1416.7, -157.5, 1444.3, -144.5, 1433.6, -125.9, 1407.1, -140.6], skin: 'green', walls: 0.3 }, { at: [1412.7, -147.9, 1416.6, -147.8, 1414.6, -144.5, 1412.7, -147.9], skin: 'white', walls: 1.6 },
     { at: [1416.6, -147.8, 1422, -146.8, 1418, -140.2, 1414.6, -144.5], skin: 'white', walls: 1.6 }, { at: [1422, -146.8, 1427.2, -144.5, 1422.5, -136.7, 1418, -140.2], skin: 'white', walls: 1.6 },
@@ -203,7 +215,7 @@ const ROOFS = [
   [1993, -1052.5, { shaped: 1, tops: [
     { kind: 'gable', at: [1982.6, -1057.4, 1993.1, -1034.3, 2002.8, -1014.9, 2014.7, -994.8, 1996.1, -1077.9, 2010.2, -1092.8, 2015.4, -1104.3], w: 7.5, d: 6, col: '#b0654a', wall: '#b98a6c' },
   ] }],
-  // Offices by the old mill: pointed gables to the street, copper over the round corner
+  // The clerks' house of the mill in Gamlestaden: pointed gables to the street, copper over the round corner
   [2032.9, -1181.2, { shaped: 1, tops: [
     { kind: 'gable', at: [2020.6, -1182.5, 2019.8, -1178.5, 2018.9, -1171.5], w: 3.6, d: 3.4, col: '#a5605c', wall: '#a5605c' },
   ], works: [{ at: [2015.3, -1163.5, 2026.6, -1161, 2025, -1155.6, 2017.6, -1156.6], skin: 'copperPale', walls: 0.8, rise: 3.4, hip: 0.4 }] }],
@@ -217,7 +229,7 @@ const ROOFS = [
   ...DECKS,
 ];
 
-export const LOOKS = {}; // each keeps the look that its table gave it
+export const LOOKS = {}; // each keeps the look that its table gave it, but for the two sheds at Marieholm
 
 export function settle(buildings) {
   for (const b of buildings) {

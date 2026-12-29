@@ -36,4 +36,4 @@ In `src/buildings/districts/olskrokstorget.js`. Thirteen houses. Before, eleven 
 | Brokers' listings for Hökegatan 12 to 18, text only | Built 1981–82 |
 
 **Guessed:** that the walls are plaster and not pale brick (none shows in the photo); the colour of walls that face north; which bays have balconies.
-**Still missing:** the red dormers and bay roofs, the sloping roof of 1897,-881 (drawn flat), shops on the ground floor towards the square, the brown slopes and the terraces on the upper floors of the block at 2109,-921, which steps up the hill with the ground.
+**Still missing:** the sloping roof of 1897,-881 (drawn flat), shops on the ground floor towards the square, the brown slopes and the terraces on the upper floors of the block at 2109,-921, which steps up the hill with the ground.

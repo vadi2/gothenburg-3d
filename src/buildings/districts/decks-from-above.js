@@ -89,7 +89,7 @@ export const DECKS = [
   ] }],
 ];
 
-// For features/roof-cars.js: x and north. The 250 on the tram depot stand in the rows of the photo, which place is empty is by lot.
+// For features/roof-cars.js: x and north. The 219 on the tram depot stand in the rows of the photo, which place is empty is by lot.
 export const CARS = [
   { on: [1745, 833], way: [0.98, 0.2], cars: [
     [1730.3, 844], [1731.5, 832.8], [1732.5, 827.9], [1735.9, 813.4], [1737.5, 808.7], [1740.8, 842.9], [1748.1, 831.1], [1749.6, 828.5], [1746.6, 818.2], [1751.4, 819.5], [1751.3, 816.5], [1752.5, 814], [1747.1, 813.4],

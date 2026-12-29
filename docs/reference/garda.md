@@ -12,7 +12,7 @@ x, z in metres. "Seen" means in a photo; the rest follows from the decade map an
 |---|---|---|
 | Canonhuset (Gårda Business Center), 1989 | 1551,143 | Dark red brick and dark glass, 17 floors, roof at 46 m [map]; low red brick wings. Seen from the air only |
 | Gårda Fabriker, Åvägen 6, 1910 and 1937 | 1430,157 and 1464,150 | **Yellow-grey brick**, flat, four and five floors, seen. An older note called it a red office of the 1980s |
-| Offices of the 1980s and 90s | 1459,217 to 1596,434 | Red brick, three to seven floors, flat, seen; Drivhuset (1582,358) under a mint green roof, 1475,325 under a red one |
+| Offices of the 1980s and 90s | 1459,217 to 1596,434 | Red brick, three to seven floors, flat, seen, two with tiled ranges or glass streets on top ([roofs-from-above.md](roofs-from-above.md)); Drivhuset (1582,358) under a mint green roof, 1475,325 under a red one |
 | Homes on Vädursgatan, after 2000 | 1482,376 and 1474,395 | White render, black roofs, seen |
 | Hästskosömfabriken, about 1890 | 1481,419 | White boards, two floors at the street under grey sheet, orange tiles behind, seen |
 | Remfabriken, Åvägen 14, 1901 to 1913 | 1474,466 | Red brick, three floors, red roof, seen; its store (1484,487) in falu red |
@@ -32,7 +32,7 @@ x, z in metres. "Seen" means in a photo; the rest follows from the decade map an
 ## Roofs
 Shape and colour of every roof in the table were read by eye off Göteborgs Stad's aerial photo of 2025 (CC0, `orto_2025` at https://opengeodata.goteborg.se, 0.25 m).
 Orange tiles: Neptun, Tomten, Hästskosömfabriken, the two old houses at Apotekarnes. Red sheet: the mill along Tomtegatan, Remfabriken, the school, 1745,-461. Green sheet or
-copper: Drivhuset, 1620,208, the front of Gårda Fabriker, Tomten's corner at the river, 1521,810. White: 1559,265 and 1563,310. Stonecrop: 1609,310. Pale sheet sloping on all sides:
+copper: Drivhuset, 1620,208, the front of Gårda Fabriker, Tomten's corner at the river, 1521,810. White: 1559,265 and 1563,310. Stonecrop: 1609,310. Pale sheet round a glass court:
 the offices on Johan Willins gata. The program behind `pipeline/roofs.json` calls 1510,597 flat; it is an old hipped roof.
 What stands and lies on the roofs (glass, panels, parking decks, plant) is in [roofs-from-above.md](roofs-from-above.md).
 

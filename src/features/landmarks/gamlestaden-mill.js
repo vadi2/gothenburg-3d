@@ -1,6 +1,6 @@
 // The old textile mill in Gamlestaden: the sugar mill of 1733 with its smithy and the spinning house of 1917, the brick spinning house of
 // 1875, the boiler house (1903) with its storehouse and a stub of the chimney, the gas works (1883), the low halls of 1941 to 1954 and the
-// clothes factory of 1942. Walls are read off the photographs of a published study, places off its plan, roofs off a drawing of 1951, the
+// clothes factory of 1942. Walls are read off the photographs of a published study, places off its plan, roofs off a drawing of 1951 and the city's aerial photo of 2025, the
 // outlines come from the map. Guesses: heights in metres (the storeys are published), all backs, the wall of the spinning house towards
 // the alley in the south, and the clothes factory's far sides. No letters or signs.
 import { paint } from '../../core/landmark-kit.js';
@@ -124,16 +124,15 @@ function spinning(p, f, drop) {
 
 /** 1903: two gables of striped brick side by side, one with a wide arched window; a storehouse, battlements and the foot of the chimney. */
 function boiler(p, f, drop) {
-  const x0 = -4, x1 = 21, YELLOW = paint('#b59c69', 'brick'), IRON = paint('#46525a', 0), a = -3.9, b = 9.2, c = 20.3, EAVE = 5.6;
+  const x0 = -4, x1 = 21, YELLOW = paint('#b59c69', 'brick'), IRON = paint('#46525a', 0), SLATE = paint('#50565b', 0), a = -3.9, b = 9.2, c = 20.3, EAVE = 5.6;
   const body = rect(x0, x1, a, c); f.walls(body, -drop, EAVE, RED); f.band(body, -drop, 0.35, 0.08, GRANITE); stripes(f, body, [1.6, 1.8, 3.9, 4.1]);
   for (const [z0, z1, top] of [[a, b, 9.4], [b, c, 8.6]]) {
     const m = (z0 + z1) / 2, half = (z1 - z0) / 2, V = 5.9, over = 0.45;
     for (const [x, s] of [[x0, -1], [x1, 1]]) { f.quad(RED, [x, EAVE, z0], [x, EAVE, z1], [x, V, z1], [x, V, z0], [s, 0, 0]); f.tri(RED, [x, V, z0], [x, V, z1], [x, top, m], [s, 0, 0]); }
     for (const s of [-1, 1]) {
-      const z = m + s * half; f.quad(PALE, [x0 - over, V + 0.12, z], [x1, V + 0.12, z], [x1, top + 0.12, m], [x0 - over, top + 0.12, m], [0, 1, s * 0.4]); f.quad(PALE, [x0 - over, V - 0.1, z], [x0 - over, top - 0.1, m], [x0 - over, top + 0.12, m], [x0 - over, V + 0.12, z], [-1, 0, 0]); f.quad(PALE, [x0 - over, V - 0.1, z], [x0, V - 0.1, z], [x0, top - 0.1, m], [x0 - over, top - 0.1, m], [0, -1, 0]);
+      const z = m + s * half; f.quad(SLATE, [x0 - over, V + 0.12, z], [x1, V + 0.12, z], [x1, top + 0.12, m], [x0 - over, top + 0.12, m], [0, 1, s * 0.4]); f.quad(PALE, [x0 - over, V - 0.1, z], [x0 - over, top - 0.1, m], [x0 - over, top + 0.12, m], [x0 - over, V + 0.12, z], [-1, 0, 0]); f.quad(PALE, [x0 - over, V - 0.1, z], [x0, V - 0.1, z], [x0, top - 0.1, m], [x0 - over, top - 0.1, m], [0, -1, 0]);
       for (const d of [0.75, 1.05]) { const P = (t, q, y) => [x0 - q, V - y + (top - V) * t, z + (m - z) * t]; f.quad(STRIPE, P(0.12, 0.05, d), P(1, 0.05, d), P(1, 0.05, d - 0.14), P(0.12, 0.05, d - 0.14), [-1, 0, 0]); } // stripes along the verge
     }
-    tent(f, x0 + 4, x1 - 3, m - 1.3, m + 1.3, top - 0.35, 1.1, 'x', PALE, PALE);
   }
   for (const z of [a + 0.4, a + 3.2, b - 0.45, c - 0.4]) f.block(x0, z, -1, 0, 0.75, 0, 5.4, 0.16, RED);
   const dark = { frame: IRON, bar: IRON, fw: 0.1, out: 0.02, depth: 0.3, bars: [2, 1], lit: 0.8 }, arch = (z, y, w, h, r, o) => { f.window(x0, z, -1, 0, y, w, h, { ...dark, arch: r, ...o }); for (let i = 0; i <= 12; i++) { const q = (Math.PI * (i + 0.5)) / 13, A = (R, t) => [x0 - 0.04, y + h - r + Math.sin(t) * (r + R), z + Math.cos(t) * (w / 2 + R)]; f.quad(STRIPE, A(0.12, q - 0.055), A(0.12, q + 0.055), A(0.5, q + 0.055), A(0.5, q - 0.055), [-1, 0, 0]); } };
@@ -183,7 +182,7 @@ function finishing(p, f, drop) {
   for (let x = -21; x < 24; x += 7) tent(f, x, x + 3.4, -12.8, south(x + 3.4) - 2.5, TOP + 0.05, 1.7, 'z', SHEET, BLACK);
 }
 
-/** 1947 to 1954: broad brick halls in one storey over a garage, their western edge in steps, rows of tent-shaped roof lights. */
+/** 1947 to 1954: broad brick halls in one storey over a garage, their western edge in steps, under low ridges of pale sheet. */
 function weaving(p, f, drop) {
   const ring = [[-42.9, -62.5], [56.1, -62.5], [56.1, -42.7], [51, -42.6], [51.1, 26.3], [45.9, 26.4], [45.8, 42.3], [39.6, 42.3], [39.7, 76.7], [3.8, 76.7], [3.7, 60], [-2, 60], [-2, 42.9], [-13.2, 42.9], [-13.3, 25.3], [-19.2, 25.4], [-19.3, 8.3], [-25.3, 8.3], [-25.3, -9.1], [-31.2, -9.1], [-31.3, -26.7], [-37.1, -26.8], [-37.2, -43.7], [-42.9, -43.7]];
   const E = edges(ring), TOP = 7.6, WHITE = paint('#cfcdc6', 0), o = { frame: WHITE, bar: WHITE, fw: 0.09, out: 0.02, depth: 0.14, bars: [1, 1], lit: 0.3 }, YARD = [2, 3, 4, 5, 6, 7];

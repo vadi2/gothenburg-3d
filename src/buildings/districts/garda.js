@@ -1,5 +1,5 @@
 // Gårda, docs/reference/garda.md (roofs: shape and colour off the city's aerial photo of 2025): brick from every decade. Old factories along Åvägen, brick offices of the 1980s, the last tenements on both
-// sides of Fabriksgatan. Heights are in the map, measured, except the depot's. Kineum and Gårda Vesta are landmarks of their own.
+// sides of Fabriksgatan. Heights are in the map, measured, except the depot's and those in docs/reference/roofs-from-above.md. Kineum and Gårda Vesta are landmarks of their own.
 // `deck` shows only where the map has no roof colour of its own (public/data/roofs.json), as on newly cut houses; `felt` replaces that colour.
 import { LAMELLA, LANDSHOVDING, MODERN, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
@@ -81,8 +81,8 @@ export const LOOKS = {
   gardaWhiteShade: homes('#d9d8d2', { felt: '#909898' }), // the same; its roof lies in shade in the aerial photo
   gardaWhitePale: homes('#d9d8d2', { deck: ['#a6abab'] }), // homes after 2000, white render
   gardaCrimson: homes('#96473b', { foot: [3.4, '#8a8c8c'] }), // red render over a grey ground floor
-  riverOffice: render('#d3d0c6', { roof: 'hipped', sheet: '#a2aaad' }), // pale sheet, sloping on all sides
-  riverOfficeBlue: render('#d3d0c6', { roof: 'hipped', sheet: '#94a1ab' }), // pale sheet, sloping on all sides
+  riverOffice: render('#d3d0c6', { roof: 'hipped', sheet: '#a2aaad' }), // the roofs of these and of the blue one: roofs-from-above.js
+  riverOfficeBlue: render('#d3d0c6', { roof: 'hipped', sheet: '#94a1ab' }),
   ullevigatan: { style: MODERN, walls: ['#d3d4ce'], seed: 60, roof: 'flat', deck: ['#565c60'] }, // white bands
   // Gårdahallen, the tram hall of 1930: gates at both ends, narrow windows along the sides. The eastern side is guessed to be like the one at the river.
   tramHall: brick([HALL], { hall: 1, deck: ['#667079'], cap: HALL, noPlant: 1, shut: 1, works: HALL_ROOF,
