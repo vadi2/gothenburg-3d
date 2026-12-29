@@ -2,7 +2,7 @@
 // A surface writes down what it is, into the pictures of gbuffer.js:
 //   0 colour    rgb: how much light it gives back; a: how solid it is, for what is laid over something else
 //   1 shape     xy: normal, zw: the flat normal of the triangle; both in the city's axes, folded into two numbers each (folded() below)
-//   2 kind      r: how open it is to the sky (its own nooks, 0..1), g: metal, b: how much of a mirror it is besides (panes, water), a: roughness
+//   2 kind      r: how open it is to the sky (its own nooks, 0..1), in the picture of a tree half of how much of the sun it throws back, g: metal, b: how much of a mirror it is besides (panes, water), a: roughness
 //   3 glow      rgb: light of its own; a: how solid
 //   4 way       xy: where it was in the picture before, minus where it is now, in widths and heights; z: 1 if it moved by itself; w: how solid
 //
