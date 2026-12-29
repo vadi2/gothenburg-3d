@@ -143,6 +143,16 @@ const up = (x, z) => Math.max(0, ...decks.flatMap((d) => d.pts).filter((p) => Ma
   const bridge = up(207.5, 1922), hill = Math.max(...[[204, 1855], [198, 1870], [201, 1823], [195, 1825]].map(([x, z]) => up(x, z)));
   check('Egnahemsvägen leaves its bridge for the ground, not for a deck beside the houses', bridge > 5 && hill < 0.6, `bridge ${bridge.toFixed(1)} m, down the hill at most ${hill.toFixed(1)} m`);
 }
+{ // A path or yard street that just ends, less than a storey up, comes down there. The one by Slottsskogspromenaden ends beside that raised road, level with it.
+  const loose = [];
+  let ends = 0;
+  for (const d of decks) if (d.land && !d.rail) for (const [p, q] of [[d.pts[0], d.pts[1]], [d.pts.at(-1), d.pts.at(-2)]]) {
+    const l = Math.hypot(p.x - q.x, p.z - q.z) || 1, on = (m) => surfaceAt(p.x + (p.x - q.x) / l * m, p.z + (p.z - q.z) / l * m, p.y + 1, d);
+    ends++;
+    if (p.h > 0.3 && p.h < 2.5 && !on(d.hw + 0.4) && !on(-(d.hw + 0.4) * 0.6)) loose.push(`${p.x.toFixed(0)}, ${p.z.toFixed(0)}, ${p.h.toFixed(1)} m up`);
+  }
+  check('no way ends in the air less than a storey up', ends > 1000 && loose.every((v) => v.startsWith('-1300, 2899')), `${ends} ends; ${loose.join('; ') || 'none'}`);
+}
 { // Mölndal, beyond the old edge of the map: bridges over the E6 and over Mölndalsån, and no viaduct for the street along the river.
   const over = [[2861, 4719], [2910, 4729], [2946, 5057]].map(([x, z]) => up(x, z)), river = [[2707, 4597], [2822, 5046]].map(([x, z]) => up(x, z));
   const along = Math.max(...segments.filter((s) => s.n === 'Södra Ågatan' && !s.br).flatMap(({ p }) => p.flatMap((v, i) => (i % 2 ? [] : [up(v / 10, -p[i + 1] / 10)]))));
