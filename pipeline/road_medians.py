@@ -1,0 +1,123 @@
+"""Asphalt between the carriageways of the main roads, where the game had a lawn: public/data/road-asphalt.json, which car-park-ground.js lays like the ground of car parks (T16).
+
+Usage: python3 -I pipeline/road_medians.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, scipy, pillow, rasterio, shapely)
+The map has a line for every carriageway and slip road, and between them the game grows grass. Often there is none: the lanes lie side by side on one field of asphalt with a barrier or hatching between them.
+So this looks at the gaps between such roads on the city's aerial photo, and keeps the parts that are grey. Grass is green or, in early spring, brown. Gravel is as grey as asphalt from above, and counts as such.
+Run it again after roads.json has changed. Running it twice changes nothing.
+
+Source: Ortofoto 2025 by Göteborgs Stad, CC0; that of 2021 where it is blank, in Mölndal.
+"""
+import json, math, pathlib, sys, urllib.request
+
+import numpy as np
+import shapely
+from PIL import Image
+from rasterio.features import rasterize, shapes
+from rasterio.transform import Affine
+from scipy import ndimage
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+from build_city import dm
+from car_park_ground import line, polygons, shape
+from crowns import PHOTO
+from inner_yards import GREEN, M_LAT, M_LON, ORIGIN
+
+CELL, SIDE = 0.5, 1000         # m, of the photo and of its tiles
+MAIN = {"motorway": 9, "trunk": 8.5, "primary": 11, "secondary": 10}  # usual widths, m, as in src/core/road-width.js
+GAP = 20                       # m between two roads: over wider ones there is a real lawn or a slope
+GREY = 0.13                    # (red - blue) / brightness from which on it is earth or withered grass
+DARK = 0.13                    # brightness below which the photo tells nothing: that takes after what lies round it
+THIN = 0.8                     # m: narrower strips are only the rim of the road in the photo
+LEAST, HOLE = 25, 40           # m2: smaller fields are left out, smaller islands filled
+LAP = 0.4                      # m that it goes on under the roads
+SUNK = 130                     # m before a tunnel: there the road lies in a cutting
+BUSH = 0.47, 0.15, 1.75        # bare bushes are as grey as asphalt, but darker than this, with branches and shade in turn (deviation / mean of the brightness), and reach at least so far, m, to every side: a barrier and its shade don't
+CAR = 2.5                      # m: what is not grey but smaller than this is a car or a painted line
+
+
+def photo(raw, i, j, year):
+    path = raw / "orto-jpg" / f"{year}_{i}_{j}.jpg"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        box = (ORIGIN[0] + i * SIDE / M_LON, ORIGIN[1] + j * SIDE / M_LAT, ORIGIN[0] + (i + 1) * SIDE / M_LON, ORIGIN[1] + (j + 1) * SIDE / M_LAT)
+        data = urllib.request.urlopen(PHOTO.replace("orto_2025", f"orto_{year}") + ",".join(f"{v:.8f}" for v in box), timeout=120).read()
+        if data[:2] != b"\xff\xd8":
+            sys.exit(f"no picture for tile {i}, {j}: {data[:200]}")
+        path.write_bytes(data)
+    return np.asarray(Image.open(path).convert("RGB")).astype(np.float32) / 255
+
+
+def look(raw, i, j):
+    now = photo(raw, i, j, 2025)
+    blank = now.min(axis=2) > 0.98
+    return np.where(blank[..., None], photo(raw, i, j, 2021), now) if blank.mean() > 0.02 else now
+
+
+def grey(p):
+    """Where there is asphalt, by the photo alone."""
+    r, g, b = (ndimage.gaussian_filter(p[..., k], 0.8) for k in range(3))
+    bright = (r + g + b) / 3 + 1e-4
+    hard = ((g - (r + b) / 2) / bright < GREEN) & ((r - b) / bright < GREY)
+    dark = bright < DARK
+    if dark.any():
+        near = ndimage.distance_transform_edt(dark, return_distances=False, return_indices=True)
+        hard = np.where(dark, hard[tuple(near)], hard)
+    n = round(CAR / CELL)
+    plain = p.mean(axis=2)
+    mean = ndimage.gaussian_filter(plain, 3)
+    rough = np.sqrt(np.maximum(ndimage.gaussian_filter(plain * plain, 3) - mean * mean, 0)) / (mean + 1e-4)
+    disc = np.hypot(*np.ogrid[-4:5, -4:5]) <= BUSH[2] / CELL
+    bushes = ndimage.binary_opening((mean < BUSH[0]) & (rough > BUSH[1]), disc)
+    return ndimage.median_filter(hard, 2 * (n // 2) + 1) & ~ndimage.binary_dilation(bushes, iterations=2)
+
+
+def main(raw, data):
+    read = lambda name, key: json.loads((data / f"{name}.json").read_text(encoding="utf-8"))[key]
+    segments = [(s, line(s)) for s in read("roads", "segments") if len(s["p"]) >= 4]
+    width = lambda s: s["w"] / 10 if s.get("w") else MAIN[s["c"]]
+    roads = [(s, g) for s, g in segments if s["t"] == "road" and s["c"] in MAIN]
+    level = [g.buffer(width(s) / 2, cap_style="flat") for s, g in roads if not (s.get("tu") or s.get("br"))]
+    wide = shapely.union_all(level)
+    gaps = wide.buffer(GAP / 2, quad_segs=4).buffer(-GAP / 2, quad_segs=4).difference(wide)
+    away = [g.buffer(width(s) / 2 + 1.5, cap_style="flat") for s, g in roads if s.get("br")]
+    away += [g.boundary.buffer(SUNK) for s, g in roads if s.get("tu")]
+    away += [g.buffer(2.2) for s, g in segments if s["t"] == "rail" and not s.get("tu")]
+    away += [shape(b["r"]).buffer(0.5) for b in read("buildings", "buildings")] + [shape(w["r"]) for w in read("water", "water") if w.get("r")]
+    tree = shapely.STRtree(away)
+    found = []
+    x0, y0, x1, y1 = (math.floor(v / SIDE) for v in gaps.bounds)
+    for j in range(y0, y1 + 1):
+        for i in range(x0, x1 + 1):
+            tile = shapely.box(i * SIDE, j * SIDE, (i + 1) * SIDE, (j + 1) * SIDE)
+            here = gaps.intersection(tile)
+            if here.is_empty or here.area < LEAST:
+                continue
+            here = here.difference(shapely.union_all([away[k] for k in tree.query(here)]))
+            at = Affine(CELL, 0, i * SIDE, 0, -CELL, (j + 1) * SIDE)
+            cells = SIDE * 2, SIDE * 2
+            parts = polygons(here)
+            if not parts:
+                continue
+            inside = rasterize(parts, cells, transform=at, all_touched=True).astype(bool)
+            hard = grey(look(raw, i, j)) & inside
+            found += [shapely.geometry.shape(g) for g, v in shapes(hard.astype(np.uint8), mask=hard, transform=at) if v]
+    laid = shapely.union_all(found).buffer(CELL).buffer(-CELL - THIN / 2, join_style="mitre").buffer(THIN / 2, join_style="mitre")
+    laid = laid.intersection(gaps)
+    # Up to the roads, for a slit of grass would stay along them; then without holes that are cars and signs.
+    laid = laid.union(gaps.intersection(laid.buffer(0.9))).buffer(0)
+    out = []
+    for p in polygons(laid):
+        p = shapely.Polygon(p.exterior, [h for h in p.interiors if shapely.Polygon(h).area > HOLE])
+        if p.area < LEAST:
+            continue
+        p = p.simplify(0.25).buffer(0)
+        for q in polygons(p):
+            q = q.normalize()
+            out.append([dm(list(ring.coords)[:-1]) for ring in (q.exterior, *q.interiors)])
+    text = '{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in sorted(out)) + "\n]}\n"
+    (data / "road-asphalt.json").write_text(text, encoding="utf-8")
+    print(f"{gaps.area / 1e4:.1f} ha between the roads, of it asphalt: {sum(shape(a).area for a in out) / 1e4:.1f} ha in {len(out)} fields, {len(text) / 1e3:.0f} kB")
+
+
+if __name__ == "__main__":
+    main(pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "data-raw"), pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else "public/data"))

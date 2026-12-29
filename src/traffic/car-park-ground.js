@@ -9,7 +9,7 @@ export const GROUND_LIFT = 0.055;
 export const HARD_LIFT = 0.005;
 
 const known = new Map(); // landuse -> the answer: the parked cars and the tables of the cafés ask with the same one, outskirts.js with none
-/** Resolves to { areas: rings of every car park and of the ground at the tram stops (pipeline/stop_ground.py), hard: of the other `asphalt` of the landuse layer (pipeline/inner_yards.py), on(x, z): how high the one here lies, or 0 }. */
+/** Resolves to { areas: rings of every car park, of the ground at the tram stops (pipeline/stop_ground.py) and of the asphalt between the carriageways of main roads (pipeline/road_medians.py), hard: of the other `asphalt` of the landuse layer (pipeline/inner_yards.py), on(x, z): how high the one here lies, or 0 }. */
 export function carParks(landuse) {
   if (!known.has(landuse)) known.set(landuse, outlines(landuse));
   return known.get(landuse);
@@ -20,8 +20,9 @@ async function outlines(landuse) {
     if (!answer.ok) throw new Error(answer.status);
     return (await answer.json()).areas;
   };
-  const [parks, stops] = await Promise.all([read('car-parks'), read('stop-ground').catch((e) => { console.warn('stop-ground.json:', e.message); return []; })]);
-  const areas = [...parks, ...stops], hard = landuse.filter((l) => l.c === 'asphalt').map((l) => l.r), grid = new Grid(60);
+  const orNone = (name) => read(name).catch((e) => { console.warn(`${name}.json:`, e.message); return []; });
+  const [parks, ...others] = await Promise.all([read('car-parks'), orNone('stop-ground'), orNone('road-asphalt')]);
+  const areas = [...parks, ...others.flat()], hard = landuse.filter((l) => l.c === 'asphalt').map((l) => l.r), grid = new Grid(60);
   for (const [list, lift] of [[areas, GROUND_LIFT], [hard, HARD_LIFT]]) for (const rings of list) {
     const a = { ...ringBounds(flatToXZArray(rings[0])), flat: rings, rings: null, lift };
     grid.insert(a, a.minx, a.minz, a.maxx, a.maxz);

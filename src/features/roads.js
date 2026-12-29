@@ -270,7 +270,8 @@ function verge(ctx, line, width, halves, paths) {
     const xz = offset(line, (k) => side * ((halves?.[k] ?? width / 2) + VERGE - VERGE_W / 2)), out = side * (VERGE_W / 2 + 0.4);
     const grass = (k) => {
       const x = xz[2 * k], z = xz[2 * k + 1], dx = xz[2 * k + 2] - x, dz = xz[2 * k + 3] - z, l = Math.hypot(dx, dz) || 1;
-      return pavedAt(ctx, x + dx / 2 - (dz / l) * out, z + dz / 2 + (dx / l) * out) < 0.5;
+      const px = x + dx / 2 - (dz / l) * out, pz = z + dz / 2 + (dx / l) * out;
+      return pavedAt(ctx, px, pz) < 0.5 && !hard(px, pz);
     };
     for (let k = 0; k + 1 < n; k++) {
       if (!grass(k)) continue;
