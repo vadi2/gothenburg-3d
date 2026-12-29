@@ -100,6 +100,8 @@ THICKETS = [
     [(1340, -836), (1362, -834), (1380, -826), (1384, -818), (1366, -816), (1354, -820), (1345, -824)],
     [(1500, 2482), (1512, 2478), (1520, 2500), (1518, 2530), (1505, 2535), (1500, 2520), (1505, 2505)],
 ]
+ROUGH = [(-1984, -499), (-1978, -512), (-1960, -522), (-1900, -521), (-1822, -529), (-1822, -492), (-1900, -484), (-1984, -478)]  # long dry grass between the motorway and the port railway below Ramberget
+UNMOWN = 12  # src/core/landuse-mesh.js
 OPENED = [(-1990, -560), (-1822, -560), (-1822, -480), (-1990, -480)]  # no wood any more: rough grass between the motorway and the railway, and a few saplings
 STEMS = 3.6  # m between two bushes in them
 # Beyond the eastern edge: a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
@@ -177,6 +179,7 @@ def main(raw="data-raw", data="public/data"):
     ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
     in_rings = lambda p: RINGS[0] < p[0] / 10 < RINGS[2] and RINGS[1] < -p[1] / 10 < RINGS[3]
     ours += [{"r": [flat(shapely.Point(at).buffer(r, 6).exterior.coords[:-1])], "c": "gravel", "yard": 9, "new": 1} for at, r in ROUNDS]
+    ours += [{"r": [flat(ROUGH)], "c": "meadow", "yard": UNMOWN, "new": 1}]
     lawns = shapely.union_all([outline(o["r"]) for o in layer["landuse"] if o["c"] == "grass"])
     ours += [{"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)], "c": "gravel", "new": 1} for p in FIELD for g in shapely.get_parts(ring(p).difference(lawns)) if g.area > 20]
     ours += [{"r": o["r"], "c": "gravel", "new": 1} for o in layer["landuse"] if o["c"] == "dog_park" and outline(o["r"]).intersects(ring(DOGS))]

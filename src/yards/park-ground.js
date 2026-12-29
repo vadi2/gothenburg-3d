@@ -19,8 +19,8 @@ for (let x = -1485.6; x < -1462; x += 1.25) for (let z = -1872.6; z < -1859; z +
 /** Reed beds in wet hollows, without open water: features/pond-shores.js plants them. North of the pitch at (1450, 2540). */
 export const REED_BEDS = [[[1462, 2484], [1475, 2480], [1497, 2481], [1499, 2492], [1503, 2505], [1498, 2520], [1500, 2533], [1492, 2541], [1480, 2540], [1474, 2537], [1476, 2525], [1468, 2517], [1455, 2515], [1449, 2503], [1454, 2494], [1458, 2488]]];
 
-/** Open heath in the middle of Änggårdsbergen, a wood on the map: heather, dry grass and rock on the photo. features/terrain.js draws it; it goes on south of the city's edge. */
-export const HEATHS = [[[-698, 3682], [-672, 3668], [-640, 3672], [-605, 3695], [-560, 3700], [-530, 3715], [-525, 3760], [-540, 3800], [-545, 3850], [-520, 3882], [-497, 3912], [-470, 3935], [-458, 3965], [-440, 4000], [-432, 4030], [-425, 4070], [-415, 4100], [-400, 4141], [-530, 4141],
+/** Open heath in the middle of Änggårdsbergen, a wood on the map: heather, dry grass and rock on the photo. features/terrain.js draws it, and features/outskirts.js what lies south of the city's edge. */
+export const HEATHS = [[[-698, 3682], [-672, 3668], [-640, 3672], [-605, 3695], [-560, 3700], [-530, 3715], [-525, 3760], [-540, 3800], [-545, 3850], [-520, 3882], [-497, 3912], [-470, 3935], [-458, 3965], [-440, 4000], [-432, 4030], [-425, 4070], [-415, 4100], [-400, 4141], [-395, 4200], [-372, 4260], [-365, 4300], [-400, 4328], [-440, 4318], [-500, 4300], [-560, 4300], [-585, 4288], [-572, 4245], [-560, 4210], [-540, 4185], [-530, 4141],
   [-560, 4110], [-552, 4060], [-545, 4020], [-543, 3975], [-560, 3930], [-585, 3890], [-620, 3850], [-665, 3800], [-685, 3750], [-700, 3710]]];
 
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. What comes later lies on top. */
@@ -51,6 +51,4 @@ export const PARK_GROUND = [
   // The yard of Lilla Änggården, between the house, the barn and the lane.
   ['redgravel', [[-1178.6, 3346], [-1176.5, 3344.5], [-1172.5, 3343.6], [-1158.6, 3343.4], [-1157.4, 3348.6], [-1163, 3350.6], [-1168.5, 3352.2], [-1172.5, 3354], [-1177.6, 3353.4]]],
   ...REED_BEDS.map((p) => ['scrub', p]),
-  // Between the motorway and the port railway below Ramberget: rough dry grass, cleared of trees (the wood's outline: pipeline/small_parks.py).
-  ['roughgrass', [[-1984, -499], [-1978, -512], [-1960, -522], [-1900, -521], [-1822, -529], [-1822, -492], [-1900, -484], [-1984, -478]]],
 ];

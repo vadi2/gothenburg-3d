@@ -1,9 +1,10 @@
 // Tall yellow grass where nobody mows: beside the highways, on the natural banks of the small rivers, on the shores at
-// Röda Sten and in Frihamnen, and on the unmown meadows of landuse.json. All of it is invented, but always in the same places. It is placed around the rider only, in one instanced mesh.
+// Röda Sten and in Frihamnen, on the unmown meadows of landuse.json, and with heather on the heath in Änggårdsbergen. All of it is invented, but always in the same places. It is placed around the rider only, in one instanced mesh.
 import { Grid } from '../core/spatial.js';
 import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { UNMOWN } from '../core/landuse-mesh.js';
 import { inParkHarbour } from '../bridges/park-harbour.js';
+import { HEATHS } from '../yards/park-ground.js';
 import { toWild } from '../bridges/frihamnen-shore.js';
 import { likeMesh } from '../core/warm-programs.js';
 
@@ -38,7 +39,7 @@ export default {
     ctx.prepare(likeMesh(material));
     ctx.sky?.onChange?.((sky) => material.color.setScalar(sky.rain ? 0.75 : 1));
 
-    const banks = new Grid(32), tracks = new Grid(32), squares = new Grid(40), meadows = new Grid(40);
+    const banks = new Grid(32), tracks = new Grid(32), squares = new Grid(40), meadows = new Grid(40), heaths = new Grid(40);
     ctx.load('roads').then(({ segments }) => {
       for (const { t, p } of segments) if (t === 'rail') for (let i = 0; i + 3 < p.length; i += 2) {
         const [ax, az, bx, bz] = [p[i] / 10, -p[i + 1] / 10, p[i + 2] / 10, -p[i + 3] / 10];
@@ -53,14 +54,18 @@ export default {
       }
     });
     const within = (areas) => (x, z) => areas.at(x, z).some(([ring, ...holes]) => pointInRing(x, z, ring) && !holes.some((h) => pointInRing(x, z, h)));
-    const onSquare = within(squares), onMeadow = within(meadows);
+    for (const heath of HEATHS) {
+      const ring = heath.flat(), b = ringBounds(ring);
+      heaths.insert([ring], b.minx, b.minz, b.maxx, b.maxz);
+    }
+    const onSquare = within(squares), onMeadow = within(meadows), onHeath = within(heaths);
     ctx.load('water').then(({ water }) => addBanks(banks, water));
     const highway = (s) => HIGHWAYS.has(s.cls), high = (s) => s.bridge;
     /** 0: none; the larger, the denser. more: m around x,z where there might be some. */
     const wild = (x, z, more) => {
       if (rodaSten(x, z) < RODA_STEN.deep + more) return !more && rodaSten(x, z) < 0.6 ? 0 : 0.75;
       if (toWild(x, z) <= more) return 0.9;
-      if (more ? meadows.near(x, z, more).length : onMeadow(x, z)) return 0.1; // in patches, or the nearest use up all the tufts there are
+      if (more ? meadows.near(x, z, more).length || heaths.near(x, z, more).length : onMeadow(x, z) || onHeath(x, z)) return 0.1; // in patches, or the nearest use up all the tufts there are
       let near = BANK + more;
       for (const e of banks.near(x, z, near)) {
         const d = Math.sqrt(distSqToSegment(x, z, e[0], e[1], e[2], e[3]));
@@ -99,7 +104,8 @@ export default {
         const dense = wild(x, z, 0);
         if (!dense || luck > dense + k * 0.6 || !free(x, z)) continue; // none is none, also in the middle of a patch
         const dead = 0.45 + 0.45 * hash(a, b, 6);
-        out.push({ x, z, s: 0.55 + 0.6 * hash(a, b, 4) + k * 0.2, rot: 6.283 * hash(a, b, 5), colour: [0.12 + 0.2 * dead, 0.16 + 0.11 * dead, 0.05 + 0.055 * dead] });
+        const heather = hash(a, b, 7) < 0.7 && onHeath(x, z);
+        out.push({ x, z, s: (0.55 + 0.6 * hash(a, b, 4) + k * 0.2) * (heather ? 0.55 : 1), rot: 6.283 * hash(a, b, 5), colour: heather ? [0.1 + 0.05 * dead, 0.085 + 0.02 * dead, 0.05] : [0.12 + 0.2 * dead, 0.16 + 0.11 * dead, 0.05 + 0.055 * dead] });
       }
       return out;
     };

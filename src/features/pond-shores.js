@@ -9,7 +9,7 @@ import { gardenPool } from '../yards/pools.js';
 
 const NATURAL = new Set(['pond', 'lake', 'reservoir']), BUILT = new Set(['reflecting_pool', 'swimming_pool']);
 const STEP = 2.2;       // m between points along the shore
-const CLUMPS = 1.3;     // m from one clump to the next in a bed away from the shore
+const CLUMPS = 0.75;    // m from one clump to the next in a bed away from the shore
 const RIM = 0.35, RIM_UP = 0.1, HIGH_RIM = { Spegeldammen: 0.2 }; // m, width and height of a stone rim
 // Across the wet edge, from the water to the land: [m outwards, how much it hides, brightness].
 const ACROSS = [[-0.8, 0, 0.55], [-0.08, 0.6, 0.6], [0.16, 0.7, 0.95], [0.7, 0, 1.25]];
@@ -63,7 +63,7 @@ export default {
 
     const at = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), scale = new THREE.Vector3(), place = new THREE.Vector3(), tint = new THREE.Color();
     PLANTS.forEach((p, k) => {
-      const mesh = new THREE.InstancedMesh(clump(THREE, p), new THREE.MeshLambertMaterial({ name: p.name, vertexColors: true, side: THREE.DoubleSide }), stands[k].length);
+      const mesh = new THREE.InstancedMesh(clump(THREE, p), bladeMaterial(THREE, p.name), stands[k].length);
       stands[k].forEach(([x, y, z, s], i) => {
         mesh.setMatrixAt(i, at.compose(place.set(x, y - 0.06, z), turn.setFromAxisAngle(up, rnd() * 6.283), scale.set(s, s * (0.85 + 0.3 * rnd()), s)));
         mesh.setColorAt(i, tint.setRGB(0.9 + 0.3 * rnd(), 0.95 + 0.12 * rnd(), 0.8 + 0.3 * rnd()));
@@ -74,6 +74,13 @@ export default {
     ctx.stats.pondPlants = stands[0].length + stands[1].length;
   },
 };
+
+/** Lit from above on both sides: the backs of the blades would be black. */
+function bladeMaterial(THREE, name) {
+  const m = new THREE.MeshLambertMaterial({ name, vertexColors: true, side: THREE.DoubleSide });
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); };
+  return m;
+}
 
 /** m² inside a ring in decimetres. */
 function size(r) {
