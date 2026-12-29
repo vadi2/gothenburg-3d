@@ -72,8 +72,8 @@ function station(p, f, drop) {
     f.chimney(X - 7.5, mid + 2.2, 15.5, 18.9, 1, 0.8, RED); f.chimney(x + 5.5, mid - 2.6, 15.2, 18.6, 0.8, 0.8, RED);
     for (const [q, t] of [[w, 0.3], [w, 14.1], [street, 0.3]]) f.drain(q, t, -drop, 12.9, { out: 0.12, hex: SHEET });
   }
-  // Ivy over the whole back of the northern house.
-  climber(f, (z, y, d) => [35.72 + d, y, z], [1, 0, 0], [-1.5, 12.7, 0, 12.5], (z, y) => y < 11.4 + 0.7 * Math.sin(z * 0.9) + 0.5 * Math.sin(z * 2.3 + 1), IVY);
+  // Ivy over the whole back of the northern house. It swells over the course at LINE, which stands 0.2 m out of the wall.
+  climber(f, (z, y, d) => [35.72 + d + 0.16 * Math.max(0, 1 - Math.max(0, Math.abs(y - LINE - 0.1) - 0.6)), y, z], [1, 0, 0], [-1.5, 12.7, 0, 12.5], (z, y) => y < 11.4 + 0.7 * Math.sin(z * 0.9) + 0.5 * Math.sin(z * 2.3 + 1), IVY);
 
   // The long hall between them: eight gateways, sixteen round-headed windows over them.
   const [, he, , hw] = edges(HALL), pitch = 30.6 / 8;
