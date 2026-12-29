@@ -5,8 +5,8 @@
 import { pointInRing } from '../core/geo.js';
 
 const deg = Math.PI / 180;
-const LARCH = '#a98d68', SLATE = '#5b6472', INK = '#24272b', RED = '#c22a35', TURQUOISE = '#2fb3b5', TURF = '#2a8f93', SHEET = '#858b8e', RIB = '#6f7578';
-const FRAME = '#e8eae8', ROOF = '#a9a9ad', FELT = '#4c5154', FLOAT = '#2b2e31', HULL = '#7c8083', RAIL = '#b9bec0', DARK = '#2c3034', PLANKS = ['#8d857b', '#857d72', '#968e84', '#7d766b'], GAP = '#4a453e';
+const LARCH = '#a98d68', SLATE = '#5b6472', INK = '#24272b', RED = '#c22a35', TURQUOISE = '#2fb3b5', TURF = '#2c6f78', SHEET = '#858b8e', RIB = '#6f7578';
+const FRAME = '#e8eae8', ROOF = '#868c8c', FELT = '#4c5154', FLOAT = '#2b2e31', HULL = '#7c8083', RAIL = '#b9bec0', DARK = '#2c3034', PLANKS = ['#8d857b', '#857d72', '#968e84', '#7d766b'], GAP = '#4a453e';
 const GLASS = { hex: '#3f5a68', g: 1, lit: 0.55 }, CELL = { hex: '#1b2430', g: 0.5, lit: 0 };
 
 /** Middle [east, north], which way it lies (degrees from east), length and width in m, kind, and its colours; on a house of boards the second is turf or felt on the roof, from one part of its length to another. */
@@ -138,11 +138,11 @@ function steel(s, L, W) {
   s.windows(rect(c0, c1, cw), floor + 0.75, eave - 0.12, GLASS, { step: 1.1, gap: 0.16, out: 0.02 });
   const arc = (u) => Array.from({ length: N + 1 }, (_, i) => { const t = -1 + (2 * i) / N; return [u, t * (cw + 0.12), eave + 0.38 * (1 - t * t)]; }), [p, q] = [arc(c0 - 0.15), arc(c1 + 0.15)];
   for (let i = 0; i < N; i++) s.quad(p[i], q[i], q[i + 1], p[i + 1], ROOF, true);
-  s.poly(p.toReversed(), FRAME); s.poly(q, FRAME);
+  s.poly(p, FRAME); s.poly(q.toReversed(), FRAME);
 }
 
 function houseboats(s) {
-  s.finish([FRAME, INK, RED, TURQUOISE, DARK, SLATE], 0.45); s.finish([SHEET, RIB, RAIL], 0.5, true);
+  s.finish([FRAME, INK, RED, TURQUOISE, DARK, SLATE], 0.45); s.finish([SHEET, RIB], 0.6); s.finish([RAIL], 0.5, true);
   for (const j of JETTIES) jetty(s, ...j);
   for (const [e, n, turn, long, wide, draw, ...colours] of HOUSES) { s.at(e, n, turn * deg); draw(s, long, wide, ...colours); }
   return []; // the quay's edge already stops a bike
