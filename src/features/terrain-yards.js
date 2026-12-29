@@ -163,8 +163,13 @@ const spot = ({ x, z, rot }, a, b) => [x + a * Math.cos(rot) + b * Math.sin(rot)
 /** The quay with goods, see PORT in pipeline/inner_yards.py. */
 const isPort = (e) => e.c === 'asphalt' && e.yard === 3;
 
-/** Industrial land that lies empty, seen on the aerial photo of 2025: the quay by Hugo Hammars kaj, in m, x and z. */
-const EMPTY = [[-916, -260, -878, -289, -745, -262, -790, -172, -842, -172, -912, -205, -918, -222]];
+/** Industrial land and building sites where none of this stands on the aerial photo of 2025, in m, x and z. */
+const EMPTY = [
+  [-916, -260, -878, -289, -745, -262, -790, -172, -842, -172, -912, -205, -918, -222], // the quay by Hugo Hammars kaj
+  [838, -1222, 905, -1262, 937, -1270, 1008, -1152, 1008, -1140, 884, -1069, 838, -1150], // Gullbergsvass: a car park, a knoll and bare gravel
+  [1040, -1035, 1180, -1082, 1325, -1112, 1304, -1045, 1100, -865, 1040, -950], // the old goods yard
+  [120, -665, 170, -665, 200, -600, 186, -575, 148, -548, 125, -630], // the car park east of Lilla Bommen
+];
 
 const APART = 2.5; // m between the points that must be free: no car fits between two of them
 

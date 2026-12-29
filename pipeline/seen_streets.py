@@ -227,10 +227,21 @@ SEEN = [
     {"ends": [(-4025.1, 4736.5), (-4040.5, 4775.2)], "at": {(-4025.1, 4736.5): (-4025.1, 4735.2), (-4051.4, 4736.6): (-4051.4, 4735.2), (-4053.4, 4736.6): (-4053.4, 4735.2)}},
     {"ends": [(-4025.1, 4746.8), (-4019.3, 4749.2)], "drop": True},
     {"ends": [(-4186.3, 4731.0), (-4151.3, 4732.0)], "line": [(-4186.3, 4731.0), (-4179.0, 4730.5), (-4170.0, 4730.5), (-4151.3, 4732.0)]},
+    # Gullbergsvass: the lane to the works in the east goes round the new car park, not through it (T42)
+    {"ends": [(834.8, -1225.3), (965.5, -1203.0)], "cut": True, "line": [(919.3, -1277.3), (927, -1268), (937, -1262), (956, -1236), (977, -1203)]},
+    # Landala torg and the square by Nordostpassagen: their paths end where the asphalt begins (BLACK)
+    {"ends": [(323.4, 1469.1), (327.3, 1513.9)], "split": (334.1, 1500.8)},
+    {"ends": [(-1182.6, 1563.6), (-1100.3, 1504.3)], "split": (-1156.3, 1563.6)},
+    {"ends": [(-1156.3, 1563.6), (-1100.3, 1504.3)], "split": (-1138.7, 1514.9)},
 ]
 # Paths of a reddish asphalt: most of their length lies in one of these outlines. They get "s": 7, as the numbers of path_surfaces.py and street_setts.py go up to 6.
 REDDISH = [[(-4456, 4687), (-4448, 4687), (-4438, 4728), (-4400, 4693), (-4330, 4685), (-4330, 4712), (-4350, 4716), (-4350, 4738), (-4334, 4741), (-4334, 4752),
             (-4400, 4754), (-4404, 4781), (-4374, 4781), (-4369.5, 4787), (-4369.5, 4792), (-4469, 4812), (-4485, 4808), (-4485, 4740)]]  # Grimmereds by; for the paving beside them RED in grimmered_grounds.py
+
+# Paths through yards of asphalt, of the same asphalt: the game draws none there (T42). They get "s": 8. The yards are in seen_ground.py and inner_yards.py.
+BLACK = [[(158, 1326), (166, 1326), (193, 1400), (186, 1405)],  # Kapellgången
+         [(286, 1505), (311, 1505), (321, 1501), (334, 1496), (349, 1500), (349, 1516), (322, 1522), (286, 1522)],  # Landala torg
+         [(-1157, 1514), (-1136, 1514), (-1136, 1582), (-1157, 1582)]]  # by Nordostpassagen
 
 
 def dm(p):
@@ -299,11 +310,12 @@ def fix(segs):
         if s.get("sc", "") is None:
             del s["sc"]
         changed += json.dumps(s) != before
-    reddish = [Polygon([dm(p) for p in ring]) for ring in REDDISH]
-    for s in roads:
-        if s["c"] in {"footway", "path"} and s.get("s") != 7 and mostly_in(s, reddish):
-            s["s"] = 7
-            changed += 1
+    for kind, outlines in ((7, REDDISH), (8, BLACK)):
+        outlines = [Polygon([dm(p) for p in ring]) for ring in outlines]
+        for s in roads:
+            if s["c"] in {"footway", "path"} and s.get("s") != kind and mostly_in(s, outlines):
+                s["s"] = kind
+                changed += 1
     # Only where this step opened or closed an end: the committed layer goes on past the edge that road_ends.py measures from.
     now = road_ends.loose_ends(segs)
     for s in roads:
