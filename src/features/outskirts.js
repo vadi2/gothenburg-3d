@@ -231,9 +231,9 @@ async function build(ctx, { add, pause: rest }) {
     const low = eye.y - ctx.heightAt(eye.x, eye.z) < LOW, full = limits.all * (low ? 0.5 : 1);
     for (const { mesh, all, near, far, pictures } of drawn) {
       const sphere = mesh.boundingSphere, d = Math.max(0, eye.distanceTo(sphere.center) - sphere.radius - 20);
-      mesh.visible = d < Math.min(fog, far ? limits.end : HOUSES_END);
+      mesh.visible = d < (far ? Math.min(fog, limits.end) : ctx.sky?.rain ? Math.min(fog, HOUSES_END) : HOUSES_END); // the haze lets houses through (sky-far-city.js), the rain does not
       if (!far) continue;
-      mesh.count = pictures && !low ? all : Math.ceil(all * Math.max(limits.least * (low ? 0.6 : 1), Math.min(1, full / Math.max(d, 1))));
+      mesh.count = pictures && !low ? all : Math.ceil(all * Math.max(limits.least * (low ? 0.6 : 1), Math.min(1, full / Math.max(d, 1))) * (low ? 1 - THREE.MathUtils.smoothstep(d, 0.75 * fog, fog) : 1));
       if (pictures) continue;
       mesh.geometry = d > limits.simple ? far : near;
     }
