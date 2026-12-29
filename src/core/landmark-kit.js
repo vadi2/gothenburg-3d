@@ -20,7 +20,8 @@ export const C = {
 // lit windows, the wheel's running lights, lit water, gilding. 11 also moves: ripples. 13 is as plain as 0, and never
 // taken for a rendered wall: metal, clock faces, skin (see coated()).
 export const KIND = {
-  rubble: 34, rubbleDark: 34, yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, lap: 39, battens: 71, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
+  rubble: 34, rubbleDark: 34, yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, concrete: 40, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, lap: 39, battens: 71, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
+  // concrete is for paint(): cast against boards, where `step` is cut stone
   // lap and battens are for paint() too: a painted wooden wall of level boards, or of upright ones with a strip over every joint
   roofing: 18, paving: 19, enamel: 20, handmade: 21, smooth: 13, steel: 13, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
 };
@@ -272,10 +273,11 @@ varying vec2 vSurf; varying vec3 vSpot; varying float vWall; varying vec3 vAlong
 const float BOARDS = 5.0 / 7.0, BOARD = 2.4 / 21.0; // m, a board in the photo; level ones are laid larger: 16 cm
 Photo sPhoto = PHOTO_NONE;
 float sCoat = 0.0; // how much a plain colour looks like painted render
-// Granite, drawn as blocks, and marble take their grain from the plaster: the concrete has the upright seams of its boards, and looked like planks.
+// Granite, drawn as blocks, marble and "step", cut stone, take their grain from the plaster: the photo of concrete has the seams and tie holes of its
+// boards. Only "concrete" and "paving" get that one.
 int photoOf(vec3 c) {
   int k = int(vKind + 0.5);
-  return k == 1 ? (abs(vPane - 4.0) < 0.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 3) : k == 6 ? 3 : k == 8 || k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
+  return k == 1 ? (abs(vPane - 4.0) < 0.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 3) : k == 6 ? 3 : k == 8 ? (abs(vPane - 1.0) < 0.5 ? 4 : 3) : k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
 }
 float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float sNoise(vec2 p) {

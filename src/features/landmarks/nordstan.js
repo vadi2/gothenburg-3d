@@ -10,7 +10,7 @@ import { northFront, northSolids, slats } from './nordstan-north.js';
 import { onWall, rod, flatRoof, hut, mid, toward, FELT, STEEL, PLANT, LOUVRE, SEAM } from './on-wall.js';
 
 const slabs = 66; // kind 2 with sawn, veined slabs
-const stone = (hex) => paint(hex, slabs), cast = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre'), metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), flat = (hex) => paint(hex, 0);
+const stone = (hex) => paint(hex, slabs), cast = (hex) => paint(hex, 'concrete'), plaster = (hex) => paint(hex, 'ochre'), metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), flat = (hex) => paint(hex, 0);
 const DARK = flat('#26292b');
 const VERDIGRIS = metal('#86b09d'), UP = [0, 1, 0], DOWN = [0, -1, 0];
 

@@ -6,7 +6,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { UNLIT, at, edges } from './facade.js';
 
 const BRICK = paint('#7d5446', 'brick'), DEEP = paint('#664238', 'brick'), BROWN = paint('#80584a', 'brick'), SLATE = paint('#5c6264', 'slate'), COPPER = paint('#8dbba6', 0), CORNICE = paint('#a9a294', 'step'), STONE = paint('#a5a197', 'step');
-const WHITE = paint('#e9e8e3', 0), SHEET = paint('#6d777e', 'roofing'), CONCRETE = paint('#b5b3ac', 'step'), DARK = paint('#33302d', 0), PIPE = paint('#4a2f27', 0), OAK = paint('#7d5233', 'wood'), GREY = paint('#8b9195', 0), DUCT = paint('#a9adad', 0);
+const WHITE = paint('#e9e8e3', 0), SHEET = paint('#6d777e', 'roofing'), CONCRETE = paint('#b5b3ac', 'concrete'), DARK = paint('#33302d', 0), PIPE = paint('#4a2f27', 0), OAK = paint('#7d5233', 'wood'), GREY = paint('#8b9195', 0), DUCT = paint('#a9adad', 0);
 
 const FOOT = [520, 1885, 66.5]; // a spot in the court and its height in metres above the sea, like the eaves
 const WINGS = { name: 'Origo, physics', at: [540.6, 1878], eave: 83, ring: [[510.9, 1915.6], [543.2, 1902.5], [526.5, 1857.5], [491.9, 1867.5], [488, 1853.4], [532.2, 1839.7], [560.4, 1913.2], [516.6, 1930.1]] };

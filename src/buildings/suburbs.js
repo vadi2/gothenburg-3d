@@ -85,7 +85,7 @@ import { DISTRICT_LOOKS, settleDistricts } from './districts/index.js';
  * `roof`: its shape where the map has none.
  * `seed`: the details the shader makes up, 255 on MODERN: dark glass from edge to edge, never a blind.
  * `set`: a top floor set back, [height, metres in from the edge, wall], or with a fourth number so many steps, edged with `cap`.
- * `sheet`: a pitched roof of metal in this colour, or one of these. With `asSeen` it is a guess, for houses whose roof could not be read off the aerial photo; the others have the colour seen there, and tiles if it is that of clay.
+ * `sheet`: a pitched roof of metal in this colour, or one of these. With `asSeen` it is a guess, for houses whose roof could not be read off the aerial photo; the others have the colour seen there, and tiles if it is that of clay (on INDUSTRY red sheet).
  * `crossSheet`: colour of the sheet on the gables across the ridge (`b.gables`) and over `bays`, where the main roof has tiles.
  * `sheetBy`: { col, at: [[x, z], …] }, the slopes that fall towards the nearest of these points, in the yards, are sheet in this colour; with a `skirt` the flat middle is sheet as well.
  * `shop`: a front of glass with canopy and entrances on a bare wall, see districts/shopfront.js.
