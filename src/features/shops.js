@@ -268,6 +268,7 @@ export default {
       while (ctx.treesComing) yield true;
       while (ctx.streetDetails && !ctx.streetDetails.pavedAt && !ctx.streetDetails.done) yield true; // knows how high the pavements are
       while (asphalt === undefined || ctx.baysComing) yield true; // nobody sits in a parking bay
+      while (ctx.postsIndexed === false) yield true; // posts.js takes one list a frame: the bollards of a square are in it
       yield* publishTables(ctx, shops, atlas, asphalt);
       yield;
       yield* furnishYards(ctx, yardWood);
