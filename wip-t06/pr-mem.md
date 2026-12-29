@@ -1,14 +1,14 @@
-On a computer with 16 GB of memory the game crashed. This takes about 0.85 GB less while riding, at both levels, with the same picture. Part of #2003.
+On a computer with 16 GB of memory the game crashed. This takes about 0.8 GB less in Standard and 0.8 to 1 GB less in Cinematic, with the same picture. Part of #2003.
 
-**Measured** (tab and graphics process together, headless, one run each, without a graphics card, so what would lie on the card counts here too; `main` at 0734a6647 against this branch before the last merge):
+**Measured** on 29 December (highest total of tab and graphics process, headless, one run each, without a graphics card, so what would lie on the card counts here too; `main` at b6d3d72b9 against this branch on top of it):
 
 | MB | Standard, 1280×720 | | Cinematic, 1920×1080 | |
 |---|---|---|---|---|
 | | before | after | before | after |
-| highest while loading | 6731 | 6385 | 9696 | 8880 |
-| highest while riding through five places | 6998 | 6149 | 10516 | 9639 |
-| arrays in the tab, city ready | 2995 | 2441 | 3121 | 2539 |
-| buffers on the graphics card, after the ride | 1143 | 905 | 1512 | 1195 |
+| highest while loading | 7884 | 7105 | 10818 | 10050 |
+| highest while riding through five places | 8101 | 7195 | 11844 | 10848 |
+| arrays in the tab, city ready | 3652 | 3061 | 3787 | 3163 |
+| buffers on the graphics card, after the ride | 1284 | 1002 | 1674 | 1314 |
 
 **The aim** is that Standard loads and rides with other programs open on 16 GB, which I take to be 4 GB in all. This is not there yet. Next: what is still kept in the tab after it has gone to the graphics card, Cinematic's 2.1 GB of textures, and a version that is really lighter.
 
@@ -26,10 +26,10 @@ On a computer with 16 GB of memory the game crashed. This takes about 0.85 GB le
 
 **Looked at:** eight views at both levels, before and after, 19:15: Avenyn, Haga, Gustaf Adolfs torg from the street and the air, the canal, the E6, the towers at Korsvägen, the whole city from 700 m. Different are only people, traffic and leaves in the wind. @@SMOKE@@
 
-**Load time:** 114 -> 105 s (Standard), 137 -> 136 s (Cinematic), one run each, software drawing
-**Stutters:** NOT SETTLED, see notes.md
+**Load time:** 190 -> 189 s (Standard), 210 -> 199 s (Cinematic), one run each, software drawing.
+**Stutters:** three rides each, in turn, Standard: 183 frames over 100 ms on `main`, 182 here. Packing in the middle of a ride did cost frames in an earlier version, so it is done only while a loading screen or the cover of a jump is up.
 
-**Review:** found two true faults, both repaired and tested in `tests/pack-geometry.mjs` (each check fails without its repair): wheels and feet missed about half of the packed pavements, and a lime tree's leaves lost their light when it got its trunk. Its six simplifications are in.
+**Review:** found two true faults, both repaired and tested in `tests/pack-geometry.mjs` (each check fails without its repair): wheels and feet missed about half of the packed pavements, and a lime tree's leaves lost their light when it got its trunk. Its six simplifications are in. A second one after merging `main` found two more, also repaired, each with a test that fails without it: the WebGPU renderer no longer knew our hand-built houses, so their windows would have lit nothing at night, and slopes lowered at the tram tunnels lost their light. I found a third myself: holes cut in ground that was packed already came out garbled. @@REVIEW3@@
 
 @@TESTS@@
 
