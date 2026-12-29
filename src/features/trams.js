@@ -27,7 +27,6 @@ import { createBoarding } from './trams/boarding.js';
 import { ADVERTS, advertTexture } from './trams/adverts.js';
 import { farTracks, tramsBeyond } from './trams/beyond.js';
 import { rounds as roundsOf, wayAt } from './trams/lines.js';
-import { RAILS } from './beyond-rails.js';
 import { CAST_LIGHT, HANDED_OVER, HANDOVER, isRaised, lightFromAbove } from '../core/ground-light.js';
 
 const COUNT = 40;
@@ -47,6 +46,7 @@ const DETAIL = 90;                                 // m within which a tram show
 const TUNNEL_DEPTH = 8;                            // `depth` in the tunnel, out of sight; half of it in the 60 m at its ends that are drawn
 const PLAYER_CLEAR = 2.1;
 const CAR_CLEAR = 1.05, PATIENCE = 60;             // m beside the track's middle that a car may not touch; s to wait for it
+const REACH = 500;                                 // m beyond the old edge of the map up to which trams run
 export const TRACK_GAP = 2.95, SHIFT_STEP = 5;           // room two passing trams need; spacing of shift samples
 
 export default {
@@ -55,7 +55,7 @@ export default {
   async init(ctx) {
     const { THREE } = ctx;
     const [{ segments }, meta, { lines, platforms = [] }] = await Promise.all([ctx.load('roads'), ctx.load('meta'), ctx.load('tram-lines').catch((e) => { console.warn(`trams: no lines, so no trams (${e.message})`); return { lines: [] }; })]); // the tracks, the platforms and the lights at the stops do without
-    const net = buildNetwork(segments, meta.extent_m, tramsBeyond(await farTracks(ctx), meta.extent_m, RAILS));
+    const net = buildNetwork(segments, meta.extent_m, tramsBeyond(await farTracks(ctx), meta.extent_m, REACH));
     const rand = rng(1879); // the year Gothenburg's first tram ran
     const bellFns = [];
     const trams = [];

@@ -17,7 +17,7 @@ const { takenAt, cityEnds, groundDrawn, streetGeometries, ringGeometry, waterBey
 const { plantOnApproach } = await vite.ssrLoadModule('/src/features/trees/out-there.js');
 const { narrow } = await vite.ssrLoadModule('/src/features/water.js');
 const { lower } = await vite.ssrLoadModule('/src/features/terrain-drape.js');
-const { sections, level, RAILS } = await vite.ssrLoadModule('/src/features/beyond-rails.js');
+const { sections, level, EVEN } = await vite.ssrLoadModule('/src/features/beyond-rails.js');
 
 let bad = 0;
 const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); };
@@ -144,21 +144,21 @@ const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game ask
   check(joint > 2000, `and the joint with the ground of the city is closed all round: ${joint} triangles`);
 }
 
-// The tracks: each of the city's that ends on the edge goes on, and no hump of the ground comes through a bed near the city.
+// The tracks: each of the city's that ends on the edge goes on, and no hump of the ground comes through a bed.
 const { tracks } = json('beyond-rails.json');
 const bothEnds = ({ c, p }) => [[c, p[0], p[1]], [c, p.at(-2), p.at(-1)]], ends = tracks.flatMap(bothEnds);
 const onEdge = segments.filter((s) => s.t === 'rail' && !s.tu && (s.c === 'tram' || s.c === 'standard_gauge')).flatMap(bothEnds)
   .filter(([, x, y]) => Math.min(x - west * 10, east * 10 - x, y - south * 10, north * 10 - y) < 10 && out(x / 10, -y / 10) < 1);
 const cut = onEdge.filter(([c, x, y]) => !ends.some(([d, u, v]) => c === d && Math.hypot(x - u, y - v) <= 2));
 check(onEdge.length > 10 && !cut.length, `each of the ${onEdge.length} tracks that reach the edge goes on where it ends there (if not: run pipeline/beyond_rails.py again)${cut.map(([, x, y]) => ` ${x / 10},${-y / 10}`)}`);
-let through = 0, metres = 0, highest = 0;
+let through = 0, metres = 0, highest = 0, bank = 0; // highest: within 500 m of the city; bank: further out, where a track crosses a dip
 for (const t of tracks) {
-  const line = sections(t, out), wide = t.c === 'tram' ? 1.1 : 1.8;
-  level(line, ground);
+  const line = sections(t), wide = t.c === 'tram' ? 1.1 : 1.8;
+  level(line, ground, undefined, EVEN[t.c]);
   for (let i = 1; i < line.length; i++) {
     const a = line[i - 1], b = line[i], l = b.d - a.d;
-    if (a.deck || b.deck || out(a.x, a.z) > RAILS) continue;
-    highest = Math.max(highest, a.y - ground(a.x, a.z));
+    if (a.deck || b.deck || a.bank || b.bank) continue; // on a bridge, or on the bank that leads up to it
+    if (out(a.x, a.z) > 500) bank = Math.max(bank, a.y - ground(a.x, a.z)); else highest = Math.max(highest, a.y - ground(a.x, a.z));
     metres += l;
     for (const u of [-wide, 0, wide]) {
       const at = (q) => [q.x + q.nx * u, q.z + q.nz * u], [p, q] = [at(a), at(b)], [ya, yb] = [[a, p], [b, q]].map(([e, xz]) => Math.max(e.y, ground(...xz)) + 0.17); // as draw() sets the top of a bed
@@ -166,7 +166,7 @@ for (const t of tracks) {
     }
   }
 }
-check(metres > 30000 && through < 30 && highest < 2, `along ${Math.round(metres / 1000)} km of track near the city the ground comes through at ${through} places, and the bed lies at most ${highest.toFixed(1)} m above it`);
+check(metres > 30000 && through < 30 && highest < 2 && bank < 5, `along ${Math.round(metres / 1000)} km of track the ground comes through at ${through} places, and the bed lies at most ${highest.toFixed(1)} m above it near the city, ${bank.toFixed(1)} m further out`);
 // A track that comes off a bridge at the edge goes down gently from the height of the bridge until it meets the ground, whichever way it was drawn and whether the ground rises
 // or not (the last 60 m before that are evened out); one that ends at the ground follows the ground.
 const bridge = (x) => (x < 1 ? 5.12 : undefined), rail = Array.from({ length: 201 }, (_, i) => ({ x: i * 4, z: 0, d: i * 4 }));
