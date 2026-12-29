@@ -298,7 +298,7 @@ export default {
     const deckOf = new Map(decks.map((d) => [d.s, d]));
     ctx.bridges = {
       quaysFrom,
-      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), lowRuns: (s) => groundRuns(deckOf.get(s), 4), deckAt, deckUnder, noRailAt: (x, z, y, d, s) => noRailAt(coveredAt, x, z, y, d, s), heightOn: (s, x, z, within) => (poolStreets.has(s) ? floorAt(x, z, s.br ? Infinity : undefined) ?? undefined : heightOn(s, x, z, within)), trackAt, inWater, poolAt: floorAt, pierAt: (x, z) => platforms.at(x, z),
+      owns: (s) => owned.has(s), onGround: (s) => groundRuns(deckOf.get(s)), lowRuns: (s) => groundRuns(deckOf.get(s), 4), deckAt, deckUnder, noRailAt: (x, z, y, skip) => noRailAt(coveredAt, x, z, y, skip), heightOn: (s, x, z, within) => (poolStreets.has(s) ? floorAt(x, z, s.br ? Infinity : undefined) ?? undefined : heightOn(s, x, z, within)), trackAt, inWater, poolAt: floorAt, pierAt: (x, z) => platforms.at(x, z),
       /** What the shore next to a place in the moat is: 'bank', 'wall' or nothing; elsewhere also 'stones' or 'wild'. */
       moatSide: (x, z) => { const near = shore.edgesNear(x, z, 8); return near.length ? near.reduce((a, b) => (Math.hypot(a.mx - x, a.mz - z) < Math.hypot(b.mx - x, b.mz - z) ? a : b)).side : undefined; },
       berths: pontoons.berths,
@@ -1178,13 +1178,13 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
         || (colour === 'asphalt' && meetsEnd(a, b, o, d, deckAt))) { structure.wall(a, b, o, -Math.max(LEVEL, a.h, b.h) - 0.3, top, colour); continue; }
       // Low ramps are solid down to the ground; high decks show their edge beam only.
       const solid = !q.open && !hangs(a, b);
-      const r = o - side * 0.15, parts = q.shared && !slim && !pier ? railParts(a, b, r, d, coveredAt) : [[a, b, true]];
+      const r = o - side * 0.15, parts = !slim && !pier ? railParts(a, b, r, coveredAt) : [[a, b, true]];
       if (slim) footEdge(structure, a, b, o, side);
       else if (d.group?.lift && !solid) edgeBand(d.group, structure, a, b, o, side);
       else {
         const low = solid ? -Math.max(a.h, b.h) - 0.6 : -thick;
         for (const [p, e, clear] of parts) {
-          structure.wall(p, e, o, low, clear ? 0.12 : top, body); // no kerb above the deck that it runs into
+          structure.wall(p, e, o, low, clear ? 0.12 : top, body); // no kerb where it runs into a deck
           if (clear) structure.strip(p, e, o, o - side * 0.3, 0.12, body);
         }
       }

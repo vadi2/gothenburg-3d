@@ -333,10 +333,10 @@ function indexDecks(decks) {
     return best;
   }
 
-  /** Does a deck reach at least `within` m beyond (x, z) to every side, at a height between low and high? Not skip itself, but for where it comes back beside `at`, m along it, as a zigzag ramp does. bridges.js asks only where another deck is near (`shared`). */
-  const coveredAt = (x, z, low, high, within, skip = null, at = NaN) => grid.at(x, z).some((q) => {
+  /** Does a deck reach at least `within` m beyond (x, z) to every side, at a height between low and high? skip: this deck doesn't count. */
+  const coveredAt = (x, z, low, high, within, skip = null) => grid.at(x, z).some((q) => {
     const { a, b } = q;
-    if (q.d === skip && !(Math.abs((a.s + b.s) / 2 - at) > 2 * skip.hw + 2)) return false;
+    if (q.d === skip) return false;
     const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, t = ((x - a.x) * dx + (z - a.z) * dz) / l2;
     if (t < 0 || t > 1) return false;
     const off = ((x - a.x) * -dz + (z - a.z) * dx) / Math.sqrt(l2), y = a.y + t * (b.y - a.y) + lean(a, b, t, off); // off: to the left
