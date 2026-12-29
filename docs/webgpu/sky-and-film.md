@@ -23,7 +23,7 @@ shaders), clouds marched into a 512x512 dome, a 16th per picture (all at once af
 harmonics, renewed every 8th picture. Costs to watch on a card: `skyLight` 2 texture reads, `airBetween` 1; the cloud pass is 128x128 texels of 40 steps.
 
 ## Film
-`const film = await createFilm(device, { format })`; `film.draw(encoder, { light, depth, way, to, width, height, seconds, night, white, low, adapt, fallen, shake, inverse, clipWas })`.
+`const film = await createFilm(device, { format })`; `film.draw(encoder, { light, depth, way, to, width, height, seconds, night, white, low, adapt, shady, fallen, shake, inverse, clipWas })`.
 `light` rgba16float, `depth` depth32float (near 1, far 0), `way` as `SURFACE` in layout.js; all three the size of the canvas or down to half of it. `to` is the canvas view.
 **Shake:** `film.shake(number)` (also exported) gives pixels of the light picture; FRAME.gShake.xy = that, and the picture must be moved by it:
 `clip.x += 2 * shake.x / width * clip.w; clip.y -= 2 * shake.y / height * clip.w`. Pass the same pair to `draw`.

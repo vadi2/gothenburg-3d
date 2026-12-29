@@ -40,7 +40,7 @@ const GRID = vec2u(160u, 96u);
   // What the average becomes on the picture: middle grey by day, far less in the dark.
   let key = mix(0.052, 0.27, smoothstep(mix(-13.0, -14.5, F.night), -5.0, average)); // dusk is darker than its meter says, or it looks like day
   // How much light falls on what is in view, and how much would with the sun on everything. A street all in shade stays a little darker than one in the sun, as on a photo: by a third of the stops that it lacks beyond
-  // the first (a street in the sun has shade in it, too; and a low sun reaches less of what it shines on). Not if hardly anything but the sky is in view.
+  // the first, or beyond one and a half when the sun is low (F.adapt): a street in the sun has shade in it, too, and a low sun reaches less of what it shines on. Not if hardly anything but the sky is in view.
   var is: vec3f; var would: vec3f;
   for (var i = 0; i < 3; i++) { is[i] = f32(atomicExchange(&fallen[i], 0u)) + 1.0; would[i] = f32(atomicExchange(&fallen[i + 3], 0u)) + 1.0; }
   let shady = clamp(-1.5 + 0.5 * F.adapt - log2(is.g / would.g), 0.0, 2.5) * F.shady * smoothstep(0.02, 0.3, f32(atomicExchange(&bins[128], 0u)) / f32(GRID.x * GRID.y));

@@ -158,7 +158,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
     bias: 0,
     /** 0..1: its meter looks at the street rather than at the sky. */
     low: 0,
-    /** 0..1: how far its white balance follows the light on what is in view, and how much less the sky counts for the meter: by day, in dry weather. Lower down the sun's height gives it (WHITE). */
+    /** 0..1: how far its white balance follows the light on what is in view, how much less the sky counts for the meter, and where shade begins to darken: by day, in dry weather. Lower down the sun's height gives it (WHITE). */
     adapt: 0,
     /** 0..1: how far its exposure does: until sunset, in dry weather. */
     shady: 0,
