@@ -40,7 +40,8 @@ export function describe(o, m) {
     parts = [{ tag: '', keep: (a) => at.aKind.getZ(a) < 0.5 }];
   } else if (m.vertexColors && glares(m)) {
     parts = [{ tag: '', keep: (a) => at.color.getX(a) <= 1.5 }, { tag: 'lamp', keep: (a) => at.color.getX(a) > 1.5, glow: night(1, 0.62, 0.28) }];
-  } else parts = [{ tag: '' }];
+  } else if (o.name === 'nordstan-inside') parts = [{ tag: '', glow: (env, sum) => sum.map((v) => v * 1.4) }]; // its lamps are painted into its colours, see glsl/kinds.js
+  else parts = [{ tag: '' }];
   for (const part of parts) if (!part.glow && m.emissive && !m.emissiveMap) part.glow = () => { const e = m.emissive, k = m.emissiveIntensity ?? 1; return [e.r * k, e.g * k, e.b * k]; };
   return { parts, variant };
 }

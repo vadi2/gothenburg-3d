@@ -270,7 +270,7 @@ function buildInteriors(ctx, byBuilding, limitOf) {
   mesh.add(ground);
   ctx.stats.passages = count;
   ctx.stats.passageLamps = lamps.length / 3;
-  ctx.ceilingLamps = lamps; // for src/webgpu, whose light does not come from the shader above
+  ctx.ceilingLamps = [...ctx.ceilingLamps ?? [], ...lamps]; // for src/webgpu, whose light does not come from the shader above; always a new list
   ctx.stats.passageTriangles = (inside.n + floor.n) / 2;
   return mesh;
 }

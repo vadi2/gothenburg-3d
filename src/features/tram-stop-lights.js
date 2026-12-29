@@ -42,7 +42,7 @@ function* build(ctx, buildings) {
   const near = (grid, x, z, r) => { for (const p of grid.near(x, z, r)) if (Math.hypot(p[0] - x, p[1] - z) < r) return true; return false; };
 
   const tiles = new Map(), lit = new Grid(DARK);
-  let roofs = 0;
+  let roofs = 0; const under = []; // x, y, z of every tube
   for (const b of buildings) {
     if (!b.open || b.c !== 'shelter' || b.r[0].length !== 8) continue;
     const p = flatToXZArray(b.r[0]), x = (p[0] + p[2] + p[4] + p[6]) / 4, z = (p[1] + p[3] + p[5] + p[7]) / 4;
@@ -50,11 +50,12 @@ function* build(ctx, buildings) {
     if (!roof) continue;
     const tile = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
     if (!tiles.has(tile)) tiles.set(tile, { at: [], col: [] });
-    for (const [px, pz] of underRoof(ctx, tiles.get(tile), roof)) take(lit, px, pz);
+    for (const [px, py, pz] of underRoof(ctx, tiles.get(tile), roof)) { take(lit, px, pz); under.push(px, py, pz); }
     roofs++;
     yield;
   }
   ctx.scene.add(glow(ctx, tiles.values()));
+  ctx.ceilingLamps = [...ctx.ceilingLamps ?? [], ...under]; // for src/webgpu, which works out what they throw; always a new list
 
   for (let n = 0; n < PATIENCE && (!ctx.lampHeads || ctx.kerbLamps?.done === false); n++) yield true;
   const heads = ctx.lampHeads;
@@ -112,7 +113,7 @@ function underRoof(ctx, { at, col }, roof) {
   if (roof.ceiling) sheet(-a, -b, a, b, k, 8, (x, z, s, o) => top(x, z, s, o) + 0.045, (s, o) => 0.05 + 0.1 * from(s, o, 1.3), false); // the milky sheet lets some through
   sheet(-a - SPILL, -b - SPILL, a + SPILL, b + SPILL, Math.ceil(L + 2 * SPILL), Math.ceil(W + 2 * SPILL),
     (x, z) => { const y = floor(x, z); return y + lift(ctx, x, z, roof.high ? y : undefined); }, (s, o) => 0.16 * from(s, o, b + SPILL), false);
-  return tubes.map((t) => place(t, 0));
+  return tubes.map((t) => { const [x, z] = place(t, 0); return [x, top(x, z, t, 0) - 0.1, z]; });
 }
 
 /** How far above the ground light at x,z must lie to clear what it shines on, there and close by. Lower things look washed out by it. */
