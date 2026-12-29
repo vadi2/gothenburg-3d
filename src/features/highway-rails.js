@@ -39,7 +39,7 @@ export default {
   order: 51,
   async init(ctx) {
     const [{ segments }, { points }] = await Promise.all([ctx.load('roads'), ctx.load('furniture')]);
-    const photo = ctx.materials.use(['asphalt-new'], { pick: 'zinc' }); // its grain is as large as the crystals of zinc. Must be asked for before the first frame
+    const photo = ctx.materials.use(['asphalt-new'], { pick: 'zinc', grain: false }); // its grain is as large as the crystals of zinc. Must be asked for before the first frame
     let work = null, done = false;
     ctx.onUpdate(() => {
       if (done) return;
