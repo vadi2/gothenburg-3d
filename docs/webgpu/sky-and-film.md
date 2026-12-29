@@ -33,8 +33,8 @@ In order: meter (histogram, slow adaption, night stays dark), gathering over tim
 grain, dither.
 **White balance:** by the height of the sun (`WHITE` in `sky/index.js`), and by day by the light on what is in view as well: `weigh` in `light/finish.wgsl` adds up what falls on the surfaces and what would fall with the sun on all of
 them (`light.fallen`), the meter takes back 60 % of the difference in stops (`sky.adapt` says how far). A street all in shade gets 18 to 21 % less blue and 12 to 14 % more red, a place in the sun 1 to 4 % less blue.
-**Exposure by day** (`meter.wgsl`, as far as `sky.adapt` says): the sky counts a third, or bright clouds would leave the city gloomy (`finish.wgsl` writes 0 into the light picture's alpha where the sky is); and a view all in shade
-stays darker than one in the sun, by a third of the stops that its light lacks beyond the first, 0.8 at most.
+**Exposure by day** (`meter.wgsl`): the sky counts a third (as far as `sky.adapt` says), or bright clouds would leave the city gloomy (`finish.wgsl` writes 0 into the light picture's alpha where the sky is); and a view all in shade
+stays darker than one in the sun, by a third of the stops that its light lacks beyond the first (one and a half when the sun is low), 0.8 at most: until sunset (`sky.shady`).
 **Lifted shade** (`lift.wgsl`, `lifted` in `show.wgsl`): dark surfaces beside bright ones get up to 1.5 stops more by day, none at night. How bright the surface is that a pixel belongs to comes from a bilateral grid
 (about 30 x 18 cells, 16 layers of a stop) filled from the glare's quarter picture. Beside a sunlit surface shade is lifted 0.11 to 0.15 stops less than far from it; a camera that moves
 by a pixel changes the lift by 0.0004 stops on average, 0.07 at most (both calculated, the second from saved pictures).

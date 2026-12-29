@@ -1,6 +1,6 @@
 // The exposure, as a camera's meter finds it: a histogram of how bright the picture is (on a log scale), its middle and upper part averaged,
 // and the eye's slow way to it. Night stays night: the darker the scene, the darker it may stay.
-struct Film { inSize: vec2f, outSize: vec2f, shake: vec2f, dt: f32, count: f32, night: f32, frame: f32, bias: f32, sky: f32, skyWas: mat4x4f, skyInverse: mat4x4f, white: vec3f, low: f32, adapt: f32 }
+struct Film { inSize: vec2f, outSize: vec2f, shake: vec2f, dt: f32, count: f32, night: f32, frame: f32, bias: f32, sky: f32, skyWas: mat4x4f, skyInverse: mat4x4f, white: vec3f, low: f32, adapt: f32, shady: f32 }
 struct Meter { now: f32, was: f32, average: f32, shade: f32, white: vec3f }
 @group(0) @binding(0) var<uniform> F: Film;
 @group(0) @binding(1) var light: texture_2d<f32>;
@@ -40,10 +40,10 @@ const GRID = vec2u(160u, 96u);
   // What the average becomes on the picture: middle grey by day, far less in the dark.
   let key = mix(0.052, 0.27, smoothstep(mix(-13.0, -14.5, F.night), -5.0, average)); // dusk is darker than its meter says, or it looks like day
   // How much light falls on what is in view, and how much would with the sun on everything. A street all in shade stays a little darker than one in the sun, as on a photo: by a third of the stops that it lacks beyond
-  // the first (a street in the sun has shade in it, too). Not if hardly anything but the sky is in view.
+  // the first (a street in the sun has shade in it, too; and a low sun reaches less of what it shines on). Not if hardly anything but the sky is in view.
   var is: vec3f; var would: vec3f;
   for (var i = 0; i < 3; i++) { is[i] = f32(atomicExchange(&fallen[i], 0u)) + 1.0; would[i] = f32(atomicExchange(&fallen[i + 3], 0u)) + 1.0; }
-  let shady = clamp(-1.0 - log2(is.g / would.g), 0.0, 2.5) * F.adapt * smoothstep(0.02, 0.3, f32(atomicExchange(&bins[128], 0u)) / f32(GRID.x * GRID.y));
+  let shady = clamp(-1.5 + 0.5 * F.adapt - log2(is.g / would.g), 0.0, 2.5) * F.shady * smoothstep(0.02, 0.3, f32(atomicExchange(&bins[128], 0u)) / f32(GRID.x * GRID.y));
   let goal = clamp(log2(key) - average, -2.5, 11.2) + F.bias - 0.33 * shady;
   var e = goal;
   if (F.count > 0.5 && meter.now > 0.0) {
