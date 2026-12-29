@@ -3,7 +3,8 @@
 //         right stick looks around, B gets off.
 //   Walk: left stick walks, also sideways, right stick turns and looks up, A walks faster, B gets on the bike.
 //   Fly:  left stick moves, right stick turns, triggers zoom, A lands, B chooses between riding and walking.
-//   Both: the View (back) button shows or hides the list of buttons.
+//   Both: the View (back) button shows or hides the list of buttons. With the clue hunt on: LB this is the building, the right stick pressed a hint, Menu the album.
+//   In a window over the city, such as the album: left stick scrolls, d-pad goes from button to button, A presses, B or Menu closes.
 // Like touch-controls.js it drives player.autopilot only while in use and never replaces somebody else's.
 
 import { openDialog } from '../core/keys.js';
@@ -46,8 +47,17 @@ export default {
       if (!pad) { connected = false; was = []; letGo(); ctx.pad = false; return; }
 
       const mode = ctx.mode, now = pad.buttons.map((b) => b.pressed);
-      if (openDialog()) { letGo(); was = now; return; } // a large picture lies over the city
-      const hit = (i) => now[i] && !was[i];
+      const hit = (i) => now[i] && !was[i], dialog = openDialog();
+      if (dialog) { // the album or a large picture lies over the city
+        letGo();
+        const step = (hit(13) || hit(15) ? 1 : 0) - (hit(12) || hit(14) ? 1 : 0), all = step ? [...dialog.querySelectorAll('button, a')] : [];
+        if (step) all[(all.indexOf(document.activeElement) + step + all.length) % all.length]?.focus();
+        dialog.scrollTop += axis(pad.axes[1]) * 900 * dt;
+        if (hit(0)) document.activeElement?.click?.();
+        if (hit(1) || hit(9)) dialog.close();
+        was = now;
+        return;
+      }
       const x = axis(pad.axes[0]), y = axis(pad.axes[1]), rx = axis(pad.axes[2]), ry = axis(pad.axes[3]), gas = value(pad, 7), brake = value(pad, 6);
       const active = !!(x || y || rx || ry || gas || brake || now.some(Boolean));
       if (active) ctx.pad = true;
@@ -56,6 +66,9 @@ export default {
       if (hit(8)) press('KeyH');
       if (hit(1)) press('KeyG');
       if (hit(5)) press('KeyC'); // ferry-panel.js
+      if (hit(4)) press('KeyX'); // clue-hunt.js, these three
+      if (hit(11)) press('KeyI');
+      if (hit(9)) press('KeyJ');
 
       if (mode === 'ride') {
         const up = now[12] ? 1 : 0, down = now[13] ? 1 : 0, side = (now[14] ? 1 : 0) - (now[15] ? 1 : 0); // d-pad

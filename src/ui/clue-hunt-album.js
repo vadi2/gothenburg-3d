@@ -1,0 +1,86 @@
+// The album of the clue hunt: a page over the game with a place for every stamp, by district or by theme. A found stamp opens the story of its
+// building; an empty place gives its clue. A <dialog>: Escape closes it, and the game hears no key meanwhile (src/core/keys.js).
+import { el } from '../../public/updates/feed.js';
+import { lang, t } from '../core/i18n.js';
+import { button } from './live-feed.js';
+import { progress, roughly } from './clue-hunt-state.js';
+import { GRADES, stamp } from './clue-hunt-stamps.js';
+
+/** In the order of the album. The names of districts are Swedish for everybody. */
+const GROUPS = {
+  area: [['nord', () => 'Nordstaden'], ['inom', () => 'Inom Vallgraven'], ['avenyn', () => t('Around Avenyn')], ['haga', () => 'Haga'], ['masthugget', () => 'Masthugget']],
+  theme: [['church', () => t('Churches')], ['trade', () => t('Trade and markets')], ['crown', () => t('Crown and defence')], ['stage', () => t('Theatre and opera')], ['sea', () => t('Ships and the sea')], ['daily', () => t('Baths, parks and travel')]],
+};
+export const groupsOf = (by) => GROUPS[by].map(([id]) => id);
+
+/** A distance in words. */
+export function metres(m) {
+  const round = roughly(m);
+  return round < 1000 ? `${round} m` : `${(round / 1000).toLocaleString(lang)} km`;
+}
+
+/** `far(clue)`: metres from the bike. `open(clue)`: show the story. `take(clue)`: that is the clue now. */
+export function createAlbumPage({ clues, album, far, open, take }) {
+  let dialog = null, by = 'area';
+  const tabs = [['area', () => t('By district')], ['theme', () => t('By theme')]];
+
+  function build() {
+    dialog = el('dialog');
+    dialog.id = 'clue-album';
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }); // beside the page
+    dialog.addEventListener('close', () => { if (document.activeElement !== document.body) document.activeElement.blur(); }); // the keys are the game's again
+    document.body.append(dialog);
+  }
+  function draw() {
+    const [found, all] = progress(clues, album), head = el('header'), name = el('h2', '', t('Your album')), bar = el('div', 'bar'), choice = el('div', 'tabs'), shut = button('shut', '×', t('Close (Esc)'), () => dialog.close());
+    name.id = 'clue-album-name';
+    dialog.setAttribute('aria-labelledby', name.id);
+    bar.append(el('i'));
+    bar.firstChild.style.width = `${100 * found / all}%`;
+    choice.append(...tabs.map(([id, words]) => {
+      const b = button('', words(), '', () => { by = id; draw(); dialog.querySelector('.tabs [aria-pressed=true]').focus(); });
+      b.setAttribute('aria-pressed', String(by === id));
+      return b;
+    }));
+    head.append(name, el('span', 'sum', t('{found} of {all}', { found, all })), shut, bar, choice);
+    const body = el('div', 'groups');
+    for (const [id, words] of GROUPS[by]) {
+      const of = clues.filter((clue) => clue[by] === id);
+      if (of.length) body.append(group(of, words()));
+    }
+    dialog.replaceChildren(head, body);
+  }
+  function group(of, name) {
+    const [found, all] = progress(of, album), box = el('section', found === all ? 'full' : ''), title = el('h3', '', name), list = el('ul');
+    title.append(el('span', '', found === all ? t('complete') : t('{found} of {all}', { found, all })));
+    list.append(...of.map((clue) => { const li = el('li'); li.append(album.has(clue.id) ? pressed(clue) : empty(clue)); return li; }));
+    box.append(title, list);
+    return box;
+  }
+  function pressed(clue) {
+    const { story } = clue.place, { hints } = album.find(clue.id), b = button('stamp', '', '', () => { dialog.close(); open(clue); }), name = el('span', '', story.name);
+    b.innerHTML = stamp(clue, story.years.en ?? story.years, GRADES[hints - 1]);
+    name.lang = 'sv';
+    b.append(name);
+    b.title = t('Read its story');
+    return b;
+  }
+  function empty(clue) {
+    const now = album.now === clue.id, b = button('empty', '', '', () => { dialog.close(); take(clue); });
+    b.append(el('b', '', '?'), el('span', '', now ? t('Your clue now') : t('{far} away', { far: metres(far(clue)) })));
+    b.title = now ? t('Back to this clue') : t('Take this clue');
+    return b;
+  }
+
+  return {
+    open() {
+      if (!dialog) build();
+      if (dialog.open) return;
+      dispatchEvent(new Event('blur')); // whatever is held down is let go
+      draw();
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    },
+    close() { dialog?.close(); },
+  };
+}

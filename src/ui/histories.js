@@ -39,6 +39,13 @@ async function readLinks() {
   }
 }
 
+/** The texts, for createHistories(). The list of links may come later: `links` is a promise. */
+export async function fetchHistories() {
+  const links = readLinks(), answer = await fetch(`${import.meta.env.BASE_URL}data/histories.json`);
+  if (!answer.ok) throw new Error(`histories.json: ${answer.status}`);
+  return { histories: (await answer.json()).histories, links };
+}
+
 /** A link that opens beside the game. */
 function away(words, href, attributes) {
   const a = el('a', '', words);
@@ -46,12 +53,11 @@ function away(words, href, attributes) {
   return a;
 }
 
-export async function createHistories(ctx) {
+/** `opened(id)` is called whenever a card opens. */
+export function createHistories(ctx, texts, opened) {
   let links = [];
-  readLinks().then((list) => { links = list; });
-  const answer = await fetch(`${import.meta.env.BASE_URL}data/histories.json`);
-  if (!answer.ok) throw new Error(`histories.json: ${answer.status}`);
-  const places = (await answer.json()).histories.map((story) => ({ story, parts: story.at.map(([x, z]) => part(x, z)), node: null, wall: null, shown: false, far: 0, left: 0, top: 0, on: false }));
+  texts.links.then((list) => { links = list; });
+  const places = texts.histories.map((story) => ({ story, parts: story.at.map(([x, z]) => part(x, z)), node: null, wall: null, shown: false, far: 0, left: 0, top: 0, on: false }));
 
   /** One outline of the building, with the height of its roof. */
   function part(x, z) {
@@ -62,7 +68,7 @@ export async function createHistories(ctx) {
 
   const root = el('div'), note = el('p', 'note'), card = el('section', 'card');
   root.id = 'histories';
-  card.hidden = note.hidden = true;
+  root.hidden = card.hidden = note.hidden = true;
   note.setAttribute('role', 'status');
   card.setAttribute('aria-label', t('About this building'));
   root.append(note, card);
@@ -70,9 +76,10 @@ export async function createHistories(ctx) {
   keepToItself(card);
 
   let panels = []; // boxes of the words and panels a sign would lie under
-  let on = false, wait = 0, told = 0, shown = null, press = null; // shown: the open card { place, keyboard }
+  let on = false, wait = 0, told = 0, shown = null, press = null; // shown: the open card { place, keyboard, leave }
   const spot = {}, wall = new THREE.Vector3(), to = new THREE.Vector3();
 
+  const owner = (x, z) => places.find(({ parts }) => parts.some((part) => inside(part, x, z)));
   const free = (x, y) => y > EDGE && !panels.some(([l, t, r, b]) => x > l && x < r && y > t && y < b);
   /** Metres from the bike to its nearest wall. */
   function wallsAway({ parts }) {
@@ -144,7 +151,8 @@ export async function createHistories(ctx) {
 
   function open(place, keyboard = false) {
     close();
-    shown = { place, keyboard };
+    shown = { place, keyboard, leave: Math.max(LEAVE, wallsAway(place) + 60) }; // one opened from far away (tell) goes when the bike rides off
+    root.hidden = false;
     note.hidden = true;
     ctx.fly.still = true;
     const { story } = place, { name, years } = story, head = el('header'), title = el('h2', '', name), from = el('ul');
@@ -169,6 +177,7 @@ export async function createHistories(ctx) {
     card.scrollTop = 0;
     place.node?.classList.add('open');
     if (keyboard) shut.focus();
+    opened?.(story.id);
   }
   function close() {
     if (!shown) return;
@@ -177,13 +186,14 @@ export async function createHistories(ctx) {
     card.hidden = true;
     place.node?.classList.remove('open');
     if (keyboard && place.shown) place.node.focus();
+    if (!on) root.hidden = true;
   }
   // Before main.js, where Escape takes off: with a card open it only closes that.
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && shown) { e.stopPropagation(); close(); } }, true);
 
   /** The building with a history that is seen at a point of the screen, or null: another house is, or the ground. The survey has one height for a whole church, so what is drawn decides. */
   function under(x, y) {
-    const ray = new THREE.Raycaster(), p = new THREE.Vector3(), owner = (x, z) => places.find(({ parts }) => parts.some((part) => inside(part, x, z)));
+    const ray = new THREE.Raycaster(), p = new THREE.Vector3();
     ctx.camera.updateMatrixWorld();
     ray.setFromCamera(new THREE.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2), ctx.camera);
     const { direction } = ray.ray;
@@ -234,20 +244,36 @@ export async function createHistories(ctx) {
       on = now;
       wait = 0;
       told = on ? TOLD : 0;
-      if (!on) { close(); root.hidden = true; }
+      if (on) return;
+      close();
+      root.hidden = true;
+      for (const place of places) { place.shown = place.on = false; if (place.node) place.node.hidden = true; } // a card can still open: tell()
     },
+    // For other features, whether the signs are on or not. A place: { story, parts }.
+    place: (id) => places.find(({ story }) => story.id === id),
+    /** The place with a history that stands on a point, if any. */
+    owner,
+    wallsAway,
+    /** Opens the card of a place. */
+    tell: (place) => open(place),
+    close,
     /** Called in every frame. */
     follow(dt) {
-      if (!on || ctx.loading.active) return;
+      if ((!on && !shown) || ctx.loading.active) return;
       const flying = ctx.mode === 'fly', hidden = ctx.covered || ctx.mode === 'landing';
-      if (root.hidden !== hidden) root.hidden = hidden;
-      if (hidden) { close(); return; }
+      if (hidden) close();
+      if (root.hidden !== hidden) root.hidden = hidden || !on;
+      if (hidden) return;
+      if (!on) { // only a card, opened by tell()
+        if (!flying && wallsAway(shown.place) > shown.leave) close();
+        return;
+      }
       ctx.camera.updateMatrixWorld();
       if ((wait -= dt) <= 0) {
         wait = 0.25;
         arrange(flying);
         if (told > 0) tell(flying);
-        if (shown && !flying && shown.place.far > LEAVE) close();
+        if (shown && !flying && shown.place.far > shown.leave) close();
       }
       if (told > 0) told -= dt;
       const quiet = told <= 0 || !!shown;
