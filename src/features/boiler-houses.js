@@ -1,14 +1,15 @@
-// Houses beyond the height grid that have a model of their own in place of walls and a roof on their outline in far-houses.json: the two boiler houses of Järnbrott (../landmarks/tratten.js, ../landmarks/jarnbrott-boilers.js).
+// Houses beyond the height grid that have a model of their own in place of walls and a roof on their outline in far-houses.json: the two boiler houses of Järnbrott (../landmarks/tratten.js, ../landmarks/jarnbrott-boilers.js), and Lyktan, the kiosk on its bridge (../landmarks/lyktan.js).
 // eastern-estates.js leaves them to this file. If they can't be built, nothing stands there and one rides through.
 import * as THREE from 'three';
 import { boxMiddle } from '../buildings/districts/settle.js';
 import { createSites } from '../core/landmark-kit.js';
 import { facade } from './landmarks/facade.js';
 import boilers from '../landmarks/jarnbrott-boilers.js';
+import lyktan from '../landmarks/lyktan.js';
 import tratten from '../landmarks/tratten.js';
 import { slim } from '../yards/slim.js';
 
-export const MODELS = [tratten, boilers];
+export const MODELS = [tratten, boilers, lyktan];
 /** The house of far-houses.json that a model stands for. */
 export const houseOf = ({ house: [x, z] }, houses) => houses.find(({ r: [r] }) => { const [cx, cz] = boxMiddle(r); return Math.abs(cx - x) < 0.5 && Math.abs(cz - z) < 0.5; });
 

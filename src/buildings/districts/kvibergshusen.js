@@ -4,7 +4,7 @@
 import { INDUSTRY, LAMELLA, MODERN, WOOD } from '../styles.js';
 import { all, nameLooks, settleHouses } from './settle.js';
 
-const FELT = '#5b656e', WHITE = '#e6e5e0', REDBRICK = '#8a4f40', ORANGE = '#bd6a44', BROWN = '#7d5a4b', DARK = '#4f585f';
+const FELT = '#5b656e', WHITE = '#e6e5e0', REDBRICK = '#8a4f40', ORANGE = '#bd6a44', BROWN = '#7d5a4b', DARK = '#4f585f', PALEBLUE = '#9bafba';
 const NOWHERE = 99; // no balcony of the shader's: they are in `dress`
 /** The two ways the long walls of a house look, [east, north], from the bearing of those walls in degrees north of east: the right-hand side of it, and the other. */
 const right = (deg) => [Math.sin(deg * Math.PI / 180), -Math.cos(deg * Math.PI / 180)];
@@ -33,7 +33,38 @@ const kvibergNorth = flats('#e2ded2', [{ to: WEST, every: 7.6, w: 6.6, deep: 1.6
 
 // ---- the ring at Gregorianska gatan: slabs of red brick with small balconies towards the yard, round towers with three corners in pale blue sheet
 const wall = (rows, more) => flats('#8a4f40', rows, { brick: 1, walls: ['#8f5443'], cap: '#6b6f70', noPlant: 1, ...more });
-const tower = flats('#c5d0d6', [[0.25, 0.97], [0.73, -0.69], [-0.98, -0.2]].flatMap((to) => [0.14, 0.86].map((u) => ({ to, u, w: 4.2, deep: 1.1, rail: '#8fa9bf', field: '#d5dce0' }))), { cap: '#d3d8d9' });
+/** One of the towers with three corners: ribbed sheet of the 1980s, small windows, and at one corner (`at`, 0 to 2) glazed balconies one over the other that go round it, over an open ground floor. `ring`: the corners [x, z],
+ * anticlockwise as one sees them from above. As in the photo of the northern two; at the next corner the tall windows of a studio. */
+const STOREY = 2.64, FIRST = 2.3, STACK = 2.9;
+const upwards = (parts) => Array.from({ length: 12 }, (_, i) => parts(FIRST + i * STOREY, i)).flat();
+const pane = (at, y, w = 1.05) => ({ win: 1, u: at - w / 2, w, y: [y + 1.05, y + 2.25] });
+const tower = (ring, at) => ({
+  ...flats(PALEBLUE, [{}], { cap: '#6d777c', balcony: { cols: [WHITE], from: NOWHERE, to: [0, 1] } }), dress: undefined, blind: 'sheet', gable: PALEBLUE,
+  terrace: {
+    white: '#e4e7e6', homes: ring.map(([x0, z0], i) => {
+      const [x1, z1] = ring[(i + 1) % 3], L = Math.hypot(x1 - x0, z1 - z0), ends = (i + 1) % 3 === at, starts = i === at;
+      const from = (d, w = 0) => (starts ? d : L - d - w); // metres from the corner with the balconies, or from the end of a wall without
+      const studio = ends ? 0.9 : i === (at + 1) % 3 ? L - 3.1 : undefined; // where the tall windows begin
+      const small = [5.6, 8.7, 10.5, 14.4, 16.2, 19.4, ...(ends || starts ? [] : [2.4])].map((d) => from(d)).filter((u) => u > 1 && u < L - 1 && !(studio !== undefined && Math.abs(u - studio - 1.1) < 2));
+      const stack = ends || starts ? [
+        { board: '#4b5256', raised: 1, u: from(0, 4.6), w: 4.6, y: [-3, FIRST] }, { board: '#e4e7e6', raised: 1, off: 0.02, u: from(0, 0.22), w: 0.22, y: [-3, FIRST] },
+        { board: '#dfe3e2', raised: 1, u: from(0, STACK), w: STACK, y: [FIRST, FIRST + 12 * STOREY] },
+        ...upwards((y) => [{ win: 3, u: from(0.1, STACK - 0.2), w: STACK - 0.2, y: [y + 1.12, y + 2.5] }, { board: '#9aa5aa', raised: 1, off: 0.03, u: from(0, STACK), w: STACK, y: [y, y + 0.07] }]),
+      ] : [];
+      const top = FIRST + 11 * STOREY;
+      return { line: [x0, -z0, x1, -z1], parts: [
+        ...stack, ...(starts ? [{ door: '#6f7f86', glass: 1, over: 1, u: 2, w: 1.1 }] : []),
+        ...upwards((y) => small.filter((u) => !(ends && y === top && Math.abs(u - from(9.6)) < 1.2)).map((u) => pane(u, y))),
+        ...(ends ? [{ board: '#cfd6d6', raised: 1, u: from(8.3, 2.6), w: 2.6, y: [top + 0.5, top + 2.4] }] : []),
+        ...(studio === undefined ? [] : upwards((y) => [{ win: 2, u: studio, w: 2.2, y: [y + 0.35, y + 2.3] }])),
+      ] };
+    }),
+  },
+});
+const TOWERS = [
+  [3448.6, -4696.5, tower([[3444.1, -4683.8], [3459.4, -4702.7], [3437.8, -4709.2]], 1)], [3502.3, -4690.1, tower([[3496.4, -4679.1], [3514, -4695.8], [3490.6, -4701.1]], 0)],
+  [3407.6, -4661.1, tower([[3400.3, -4649.5], [3418.6, -4666.4], [3396.7, -4672.7]], 1)], [3403.8, -4608.5, tower([[3397.4, -4595.6], [3415.3, -4614.3], [3392.3, -4621.4]], 1)], [3427, -4557.1, tower([[3421.2, -4545.4], [3437.7, -4563.2], [3416.3, -4568.8]], 1)],
+];
 
 // ---- the estate under tiles: white balconies all along the south, red ones in the north
 const SUN = left(171), SHADE = right(171);
@@ -83,7 +114,7 @@ export const { LOOKS, named: HOUSES } = nameLooks('kvibergshusen', [
   [3473.8, -4282.8, tiled('#dfd6c2', '#c8693f', [row(right(70), '#e5e2da', 8, 3.4)], { pitch: 0.45, dormers: { col: '#a5543f', every: 9 } })],
 
   // The ring at Gregorianska gatan and Julianska gatan
-  ...all(tower, [[3427, -4557.1], [3403.8, -4608.5], [3407.6, -4661.1], [3502.3, -4690.1], [3448.6, -4696.5]]).map((h) => [...h, 0, 0, FELT, 12]),
+  ...TOWERS.map((h) => [...h, 0, 0, FELT, 12]),
   [3537.9, -4619.6, wall([row(left(101), WHITE, 9.5, 2.6, { deep: 1.2 })])], [3387.1, -4656.6, wall([row(right(98), WHITE, 9.5, 2.6, { deep: 1.2 })])], [3488.4, -4741.1, wall([row(left(150), WHITE, 9.5, 2.6, { deep: 1.2 })])],
   [3360.7, -4466.4, wall([row(right(74), WHITE, 9.5, 2.6, { deep: 1.2 })])], [3483.9, -4522.8, wall([row(left(67), WHITE, 9.5, 2.6, { deep: 1.2 })])],
   [3432.7, -4415.9, wall([row(left(67), WHITE, 9.5, 2.6, { deep: 1.2 }), row(right(159), WHITE, 9.5, 2.6, { deep: 1.2 })])], [3356.3, -4354.7, wall([row(right(159), WHITE, 9.5, 2.6, { deep: 1.2 })])], [3443.6, -4325.4, wall([row(left(67), WHITE, 9.5, 2.6, { deep: 1.2 })])],

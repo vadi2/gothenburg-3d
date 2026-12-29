@@ -373,7 +373,7 @@ export const extruder = {
           }
           if ((door || lowDoors.length) && !ri && !wells) sunny.doors[i] = door || lowDoors[0] + 1;
           if (door && ri === 1) (sunny.within ??= {})[i] = door; // round a yard
-          const mute = look?.blind === 'boards' ? WOOD : LAMELLA; // what it is made of
+          const mute = look?.blind === 'boards' ? WOOD : look?.blind === 'sheet' ? INDUSTRY : LAMELLA; // what it is made of; 'sheet': corrugated
           const plain = blind && given; // a door in it stands in a wall of one floor, so that no window comes over it
           const wall = { ax, ay, dx, dy, L, bays: plain ? baysOf(L, BAY[LAMELLA]) : bays, reach: office && !blind ? (span - 1) / 2 : 0, base, eaves, fh: eaves / floors, floors: plain ? 1 : floors, near: b.doors ? undefined : PATH_NEAR, heightAt: ctx.heightAt, clear: (at) => clearIn(r)(i, at, plain ? baysOf(L, BAY[LAMELLA]) : bays),
             exact: !!(b.doors || b.exactDoors) && !gates.length && yields(style, look) };
