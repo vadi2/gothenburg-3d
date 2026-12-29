@@ -2,7 +2,7 @@
 import { LAMELLA } from '../styles.js';
 import { all, keepDecks, nameLooks, settleHouses } from './settle.js';
 
-const SOUTH = [0, -1], WHITE = '#dfddd5', PALE = '#e3d3c9', BROWN = '#a5672f', RED = '#8c5b52', GREY_BLUE = '#8397a3', TILES = '#b3835f', BRICK = '#9a7363';
+const SOUTH = [0, -1], WHITE = '#dfddd5', PALE = '#dcc4b2', BROWN = '#a8714a', RED = '#8c5b52', GREY_BLUE = '#8397a3', TILES = '#b3835f', BRICK = '#9a7363';
 const rails = (to) => ({ cols: ['#e6e6e1'], every: 3, min: 9, to });
 const home = (more) => ({ style: LAMELLA, fresh: 1, walls: [WHITE], ...more });
 const flat = (deck, more) => home({ roof: 'flat', deck: [deck], cap: deck, ...more });

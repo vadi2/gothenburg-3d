@@ -46,16 +46,18 @@ export const SHAFT_ROOF = [
 ];
 /** Behind the shipyard's halls: white sheet on the southern half, rooms for plant on the dark northern one. */
 const bar = on([-3104.8, 428.6], [0.938, -0.348]);
-export const HALLS_ROOF = [bar('white', 2.2, 39.6, -11.7, -6.6, 0.5), bar('zinc', 6, 11.5, -5.6, -2.4, 1.4), bar('zinc', 26, 33.5, -5.6, -2.4, 1.4)];
+// Counted from 0.7 m under the edge of the wall below the set-back storey, which is 3 m high.
+export const HALLS_ROOF = [bar('white', 2.2, 39.6, -11.7, -6.6, 3.9), bar('zinc', 6, 11.5, -5.6, -2.4, 5), bar('zinc', 26, 33.5, -5.6, -2.4, 5)];
 /** The shops west of the halls: two raised parts, half cones in the photo, and a white room for plant. */
 export const SHOPS_ROOF = [
   { at: [-3294.4, 407.5, -3287.6, 406.1, -3286.2, 413, -3293, 414.4], skin: 'slate', walls: 0.3, rise: 1.3, hip: 0.5 },
   { at: [-3286.4, 446.4, -3280, 445.1, -3278.7, 451.5, -3285.1, 452.8], skin: 'slate', walls: 0.3, rise: 1.3, hip: 0.5 },
   { at: [-3279, 446, -3270.8, 444.4, -3269, 453.8, -3277.2, 455.4], skin: 'white', walls: 2.2 },
 ];
-/** The tower of 2024: a frame of red sheet round the sunk middle of its top; on the low part a room in brown on a pale terrace. */
+/** The tower of 2024: a frame of red sheet round a pale terrace, in it a room under a red roof (counted like the halls', its set-back part is 11.7 m high); on the low part a room in brown on a pale terrace. */
 export const TOWER_TOP = [
-  { at: [-2968.4, 409.6, -2957.6, 409.8, -2957.8, 421.4, -2968.6, 421.2], skin: 'pinkSheet', walls: 0.25 },
-  { at: [-2966.6, 411.4, -2959.4, 411.5, -2959.6, 419.6, -2966.8, 419.5], skin: 'landalaBrown', walls: 0.5 },
+  { at: [-2968.4, 409.6, -2957.6, 409.8, -2957.8, 421.4, -2968.6, 421.2], skin: 'landalaBrown', walls: 12.5 },
+  { at: [-2968, 410, -2958, 410.2, -2958.2, 421, -2968.2, 420.8], skin: 'cream', walls: 12.55 },
+  { at: [-2966.6, 411.4, -2959.4, 411.5, -2959.6, 419.6, -2966.8, 419.5], skin: 'landalaBrown', walls: 12.8 },
 ];
 export const TOWER_LOW = [{ at: [-2949, 411.5, -2943.6, 411.5, -2943.2, 419.4, -2948.8, 419.8], skin: 'landalaBrown', walls: 2.6 }];
