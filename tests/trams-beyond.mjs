@@ -1,34 +1,26 @@
-// Trams do not vanish at the edge of the map: they run on over the rails of beyond-rails.js, at their height, and come back on the track beside it.
+// Trams run their whole lines beyond the old edge of the map, over the rails of beyond-rails.js, at their height: to their last stops, or to the edge of the land, where they come back on the track beside it.
 // Build first (npm run build). Usage: node tests/trams-beyond.mjs
 import { cityPage } from './lib/city-page.mjs';
 
 let failed = false;
 const check = (what, ok, seen) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what} (${seen})`); failed ||= !ok; };
-// Where a line leaves the map [x, z]. At (-3973, -677) a tunnel follows after 180 m, which the data leaves out: there they still turn round at the edge.
-// Frolunda: up to the bridge of Tunnlandsgatan, which is too low (LOW_BRIDGES in src/features/trams/beyond.js).
-const LINES = { Frolunda: [-2478, 4141], Saltholmen: [-3973, 3045], Molndal: [2616, 4141], Kortedala: [3014, -2538], Bergsjon: [3759, -1524], Angered: [2273, -2538] };
-const LEAST = { Frolunda: 180 }, ALL = 495, TRACK = 0.3, SECONDS = 420; // m beyond the map; m that a car may stand above or below its rails (0.1 seen); game time to watch
+const LAND = [-6580, -5140, 6350, 6730];       // m: west, north, east, south edge
+const LEAVING = [1, 4, 6, 7, 8, 9, 11];        // the lines with a last stop outside the land: Tynnered, Angered, Kortedala, Saltholmen
+const TRACK = 0.3, SECONDS = 420;              // m that a car may stand above or below its rails (0.1 seen); game time to watch
 
 const city = await cityPage();
 try {
-  const net = await city.page.evaluate(async (lines) => {
-    const { ctx } = window.__game, [west, south, east, north] = (await ctx.load('meta')).extent_m, { edges } = ctx.trams.network;
-    const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0)), end = (e) => e.pts.slice(-2);
-    /** From where a line leaves the map to where its trams disappear: how far out that is, and how far from where they appear again. */
-    const follow = ([x, z]) => {
-      const start = edges.find((e) => Math.hypot(end(e)[0] - x, end(e)[1] - z) < 3), seen = new Set([start]), last = [];
-      if (!start) return null;
-      for (const e of seen) { if (!e.next.length) last.push(e); for (const f of e.next) seen.add(f); }
-      return last.filter((e) => Math.hypot(end(e)[0] - x, end(e)[1] - z) < 1200).flatMap((e) => {
-        const back = ctx.trams.rounds.flatMap(({ steps }) => steps.flatMap((s, i) => (s.e === e ? [steps[(i + 1) % steps.length].e.pts] : []))); // where the lines that leave here come back
-        return (back.length ? back : [[Infinity, 0]]).map((pts) => [out(...end(e)), Math.hypot(end(e)[0] - pts[0], end(e)[1] - pts[1])]);
-      });
-    };
-    return Object.fromEntries(Object.entries(lines).map(([name, at]) => [name, follow(at)]));
-  }, LINES);
-  for (const [name, ends] of Object.entries(net)) {
-    check(`${name}: trams go on beyond the map and come back beside`, ends?.length > 0 && ends.every(([far, back]) => far > (LEAST[name] ?? ALL) && back < 10), ends ? ends.map((e) => `${e.map(Math.round).join(' m out, back ')} m away`).join('; ') || 'no end' : 'no trams on it');
-  }
+  const net = await city.page.evaluate(async ({ LAND }) => {
+    const { ctx } = window.__game, { rounds, platforms, network } = ctx.trams, [west, south, east, north] = (await ctx.load('meta')).extent_m, end = (e) => e.pts.slice(-2);
+    const edge = ([x, z]) => Math.min(x - LAND[0], LAND[2] - x, z - LAND[1], LAND[3] - z);
+    const leaves = rounds.flatMap(({ n, steps }) => steps.flatMap((s, i) => (s.leaves ? [{ n, edge: edge(end(s.e)), back: Math.hypot(end(s.e)[0] - steps[(i + 1) % steps.length].e.pts[0], end(s.e)[1] - steps[(i + 1) % steps.length].e.pts[1]) }] : [])));
+    // The stops out there: how many of them the trams stop at.
+    const out = platforms.map(([x, y]) => [x / 10, -y / 10]).filter(([x, z]) => (x < west || x > east || z < -north || z > -south) && edge([x, z]) > 0), at = network.edges.flatMap((e) => e.stops.map((q) => [q.at[0] / 10, -q.at[1] / 10]));
+    return { leaves, stops: out.length, bare: out.filter(([x, z]) => !at.some(([a, b]) => Math.hypot(a - x, b - z) < 60)).map((q) => q.map(Math.round).join()) };
+  }, { LAND });
+  check('only the lines that end outside the land leave it, at its edge', net.leaves.map((l) => l.n).join() === LEAVING.join() && net.leaves.every((l) => l.edge < 1), net.leaves.map((l) => `${l.n}: ${l.edge.toFixed(1)} m`).join(', '));
+  check('they come back on the track beside', net.leaves.every((l) => l.back < 10), net.leaves.map((l) => l.back.toFixed(1)).join(', '));
+  check('trams stop at every stop out there', net.stops > 60 && !net.bare.length, `${net.stops} platforms, without: ${net.bare.join(' ') || 'none'}`);
 
   const seen = await city.page.evaluate(async ({ SECONDS }) => {
     const { ctx } = window.__game, [west, south, east, north] = (await ctx.load('meta')).extent_m, r = { looks: 0, off: 0, none: 0, far: 0 };
@@ -36,7 +28,7 @@ try {
     for (let i = 0; i < SECONDS * 5; i++) {
       ctx._update(0.2);
       if (i % 100 === 0) await new Promise((q) => { setTimeout(q); });
-      if (i % 5 === 0) for (const t of ctx.trams.list) for (const c of t.cars) if (c.visible && out(c.x, c.z) > 6) {
+      if (i % 5 === 0) for (const t of ctx.trams.list) for (const c of t.cars) if (c.visible && !c.under && out(c.x, c.z) > 6) {
         const y = ctx.farRailAt(c.x, c.z);
         r.looks++; r.far = Math.max(r.far, out(c.x, c.z));
         if (y === undefined) r.none++; else r.off = Math.max(r.off, Math.abs(c.y - 0.24 - y)); // RAIL_Y in trams.js
@@ -44,7 +36,7 @@ try {
     }
     return r;
   }, { SECONDS });
-  check('trams are seen out there', seen.looks > 100 && seen.far > 200, `${seen.looks} looks, up to ${Math.round(seen.far)} m out`);
+  check('trams are seen out there', seen.looks > 100 && seen.far > 1500, `${seen.looks} looks, up to ${Math.round(seen.far)} m out`);
   check('they stand on their rails', seen.none === 0 && seen.off < TRACK, `${seen.off.toFixed(2)} m off at most, ${seen.none} beside the track`);
 
   // Nothing stands in their way out there, and no bridge is too low for a tram of 3.6 m.
@@ -52,7 +44,7 @@ try {
     const { ctx } = window.__game, [west, south, east, north] = (await ctx.load('meta')).extent_m, posts = new Set(), low = new Set();
     const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
     let m = 0;
-    for (const { pts } of ctx.trams.network.edges) for (let i = 0; i + 3 < pts.length; i += 2) {
+    for (const { pts, below } of ctx.trams.network.edges) if (!below) for (let i = 0; i + 3 < pts.length; i += 2) {
       const dx = pts[i + 2] - pts[i], dz = pts[i + 3] - pts[i + 1], l = Math.hypot(dx, dz);
       for (let d = 0; d < l; d += 0.5) {
         const x = pts[i] + dx * d / l, z = pts[i + 1] + dz * d / l;
@@ -68,7 +60,7 @@ try {
     }
     return { m, posts: [...posts], low: [...low] };
   });
-  check('nothing stands on the tracks out there', way.m > 3000 && !way.posts.length, `${way.m} m, ${way.posts.slice(0, 8).join('; ') || 'free'}`);
+  check('nothing stands on the tracks out there', way.m > 30000 && !way.posts.length, `${way.m} m, ${way.posts.slice(0, 8).join('; ') || 'free'}`);
   check('no bridge out there is too low', !way.low.length, way.low.slice(0, 8).join('; ') || 'none');
   // Every track out there has its two rails, also past the last tram, and Mölndal's go on below the station; the viaduct by the shops of Biskopsgården has room below it.
   const drawn = await city.page.evaluate(async () => {
