@@ -8,6 +8,7 @@ const ORANGE = '#b88468', BRIGHT = '#c67a4e', BROWN = '#6b4f45', DUN = '#7d6b60'
 const PLASTER = 203; // the seed for a ground floor of render in the colour of `foot`, see facade-shader.js
 // Jägaregatan 2 to 6, from photos of 2005 and 2021. The shader darkens render under boards by a quarter, so `foot` is that much paler than on the photo.
 const SUN = '#d8bf76', TAN = '#b39c70', OXIDE = '#8d3f37', OCHRE_FOOT = '#d3a055', DARK_FOOT = '#7f7e7c';
+const CORNER = { cols: [WHITE], every: 1, from: 1, min: 2, max: 3.2, to: [0, -1], at: [0.5] }; // a stack of balconies on a cut corner that looks south
 const TIN = '#8f5650', ROSE = '#a98a86', SLATE = '#80888b', DARK = '#7c4d47', RUST = '#b0604c';
 
 // The middle of the box around each house (metres east and south), its walls, its tiles; `yard`: [east, north] towards it and its colour there; `foot`: its ground floor; `wing`: a cross wing with a roof of its own, `past`: the long roof runs on past it; `ends`: it stands further out than the next house, and its roof ends in a white fire wall; `high`: its eaves in decimetres, where the block was not cut; `floors`: counted on a photo; `more`: other options of its look. Then the sheet of its dormers and each of them: x, z, windows side by side if more than one.
@@ -74,7 +75,7 @@ const HOUSES = [
   // South of the square: the block shaped like a V, from its eastern corner round by the south
   [-1251, -1043, YELLOW, DUN, {}, TIN, [-1254.9, -1027.3]],
   [-1265, -1023, STRAW, BRIGHT, {}, TIN, [-1269.8, -1024.7], [-1264.5, -1017.0], [-1259.9, -1021.9]],
-  [-1283, -1011, YELLOW, VIOLET, {}, VIOLET, [-1297.8, -1021.7], [-1294.1, -1006.7], [-1273.7, -1007.4]],
+  [-1283, -1011, YELLOW, VIOLET, { more: { balcony: CORNER } }, VIOLET, [-1297.8, -1021.7], [-1294.1, -1006.7], [-1273.7, -1007.4]],
   [-1292, -1044, STRAW, WINE, { high: 110 }, WINE, [-1293.7, -1062.1], [-1294.6, -1057.4], [-1294.9, -1052.9]],
   [-1282, -1076, STRAW, WINE, { high: 110 }],
   [-1266, -1063, WHITE, ORANGE, {}, SLATE, [-1265.5, -1069.2, 2], [-1263.0, -1066.8, 2], [-1259.0, -1062.9, 2]],
@@ -90,7 +91,7 @@ const HOUSES = [
   [-1242, -1016, YELLOW, BRIGHT, {}, TIN, [-1245.0, -1018.7], [-1249.5, -1013.8]],
   [-1252, -1005, YELLOW, BRIGHT, {}, TIN, [-1254.5, -1008.5]],
   [-1260, -985, STRAW, DUN],
-  [-1232, -958, WHITE, BRIGHT, { more: { seed: 30, lights: 1, balcony: { cols: [WHITE], every: 1, from: 1, min: 2, max: 3.2, to: [0, -1], at: [0.5] } } }, TIN, // yellow brick under white; balconies on the cut corner
+  [-1232, -958, WHITE, BRIGHT, { more: { seed: 30, lights: 1, balcony: CORNER } }, TIN, // yellow brick under white; balconies on the cut corner
     [-1248, -968], [-1244.7, -964.8], [-1242, -962.3], [-1238.7, -958.8], [-1235.2, -955.8], [-1232.5, -953.8], [-1217.3, -954.3], [-1214.3, -957.3]],
   [-1206, -971, BEIGE, SALMON, {}, TIN, [-1203.8, -979.3, 2], [-1214.5, -967.9, 2]],
   [-1196, -996, YELLOW, DUN, {}, RUST, [-1210.1, -1005.3, 3], [-1207.1, -1002.5, 2], [-1204.3, -999.7, 2], [-1201.1, -996.7, 3], [-1196.8, -992.6, 2], [-1196.6, -986.9, 2]],
