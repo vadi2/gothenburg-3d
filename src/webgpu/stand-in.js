@@ -150,11 +150,18 @@ export async function createStandIn(THREE, canvas, game) {
 const attempt = (fn) => { try { return fn(); } catch { return null; } }; // storage can be switched off in the browser
 
 /** What the light needs to know of this moment. */
-let street = null;
+let street = null, mapped = null, under = null;
+/** The lamps of the streets, and those under the ceilings of the gateways, which shine to all sides. */
+function lampsOf(ctx) {
+  const heads = ctx.lampHeads, inside = ctx.ceilingLamps ?? [], n = heads.length / 3, round = new Set(ctx.lampsRound), all = new Float32Array(heads.length + inside.length);
+  all.set(heads); all.set(inside, heads.length);
+  for (let i = 0; i < inside.length / 3; i++) round.add(n + i);
+  return { heads: all, round, above: (x, y, z) => y - ctx.heightAt(x, z) };
+}
 const moving = createMoving();
 export function hourOf(ctx, camera = ctx.camera) {
   const { sunDir, night, rain, fog, lamps } = ctx.sky, weather = weatherOf(ctx);
-  if (ctx.lampHeads && street?.heads !== ctx.lampHeads) street = { heads: ctx.lampHeads, round: ctx.lampsRound, above: (x, y, z) => y - ctx.heightAt(x, z) };
+  if (ctx.lampHeads && (mapped !== ctx.lampHeads || under !== ctx.ceilingLamps)) { mapped = ctx.lampHeads; under = ctx.ceilingLamps; street = lampsOf(ctx); }
   return { sunDir, night, rain, fog, lamps, street, weather, moving: lamps > 0 ? moving(ctx.scene, camera) : null };
 }
 

@@ -80,6 +80,11 @@ gMirror = clear; if (clear > 0.5) gRough = 0.03;
 fRound += (viewMatrix[1].xyz * tilt + right * (fract(id * 17.0) - 0.5)) * 0.025 * clear; // no two panes hang quite alike`],
     ['if (kind == 11) photo = fSheet(', 'if (kind == 11) gRough = 0.45;\nif (kind == 11) photo = fSheet('],
   ]],
+  // Gateways (core/passage-look.js): the bowls of their lamps glow; what they throw on walls and ceiling is worked out by the light (stand-in.js).
+  ['LAMP * (lit * burn * 2.6)', [
+    ['reflectedLight.indirectDiffuse += LAMP * burn * 2.2 + vec3(0.5, 0.42, 0.3) * burn;', 'gOwn = (LAMP * 2.2 + vec3(0.5, 0.42, 0.3)) * burn;'],
+    ['else reflectedLight.indirectDiffuse += diffuseColor.rgb * LAMP * (lit * burn * 2.6);', ''],
+  ]],
   // Landmarks: core/landmark-kit.js
   ['float paneMirror(', [
     // What its finishes are (granite, copper, steel), which three's Lambert never asks. Before the panes below, which have the last word.
