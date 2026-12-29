@@ -1,7 +1,7 @@
 // The work behind far-models.js, without three.js: a worker does it (worker-far.js).
 import { FULL } from './pack-geometry.js';
 
-const CELL = 1;            // m
+const CELL = 0.8;          // m: at 1 the piers between the windows of a whole street folded away
 const WORTH = 300;         // triangles saved: fewer are not worth a mesh of their own
 
 const plain = new WeakMap(); // position -> its numbers; tiles of one mesh share their corners
