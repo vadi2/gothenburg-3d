@@ -1,0 +1,53 @@
+// On foot you meet people face to face: they stay there (behind a bike whoever comes near the lens dissolves) and walk round you in time.
+// Steps the game, draws nothing. Build first (npm run build). Usage: node tests/people-meet.mjs
+// run-all: 40 s
+import { cityPage } from './lib/city-page.mjs';
+
+const MEET = 12, TOUCH = 0.45, LENS = 0.7; // meetings; m between the middle of somebody and the visitor; m within which people may dissolve
+let failed = 0;
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
+
+const city = await cityPage();
+try {
+  const met = await city.page.evaluate(async ({ meetings, lens }) => {
+    const { ctx, player, land } = window.__game, P = player.position, met = [], used = new Set();
+    land(471, 739);
+    player.walk(true);
+    const step = async (n) => { for (let i = 0; i < n; i++) ctx._update(1 / 30); await new Promise((r) => { setTimeout(r, 0); }); };
+    for (let i = 0; i < 20; i++) await step(10);
+    for (let n = 0, tries = 0; n < meetings && tries < 200; tries++) {
+      const behind = n % 3 === 2; // some come from behind
+      const pair = n % 2; // two abreast need more room
+      const g = ctx.crowd.groups.find((o) => (o.members.length > 1) === !!pair && o.mode === 'path' && !o.fresh && !o.run && !o.lit && !(o.pause > 0) && o.v > 0.8 && !used.has(o) && Math.min(o.s, o.e.len - o.s) > 9
+        && [3, 5, 7].every((m) => !ctx.blockedAt(o.x + Math.sin(o.h) * m, o.z + Math.cos(o.h) * m)));
+      if (!g) { await step(15); continue; }
+      used.add(g); n++;
+      const { h } = g, at = [g.x + Math.sin(h) * 6, g.z + Math.cos(h) * 6];
+      let nearest = 9, gone = 0, passed = false;
+      for (let i = 0; i < 100 && !passed; i++) {
+        P.x = at[0]; P.z = at[1]; player.heading = behind ? h : h + Math.PI;
+        await step(3);
+        for (const p of g.members) {
+          const c = Math.cos(g.h), s = Math.sin(g.h), row = Math.min(g.shrink, g.file), back = p.back + (1 - row) * (p.side > 0 ? 0.55 : p.back > 0.5 ? 0.75 : -0.55);
+          const d = Math.hypot(g.x - c * p.side * row * p.near - s * back * p.near - at[0], g.z + s * p.side * row * p.near - c * back * p.near - at[1]);
+          nearest = Math.min(nearest, d);
+          if (d > lens + 0.3) gone = Math.max(gone, p.gone);
+        }
+        passed = (g.x - at[0]) * Math.sin(h) + (g.z - at[1]) * Math.cos(h) > 1.5;
+      }
+      met.push({ who: g.members.length, behind, nearest: +nearest.toFixed(2), gone: +gone.toFixed(2), passed, at: at.map(Math.round).join(' ') });
+    }
+    player.walk(false);
+    return met;
+  }, { meetings: MEET, lens: LENS });
+  const show = (l) => l.map((m) => `${m.who} at ${m.at}${m.behind ? ' from behind' : ''}: ${m.nearest} m, ${m.gone} gone`).join('; ');
+  check('there are walkers to meet', met.length === MEET, `${met.length} groups`);
+  check('nobody dissolves in front of somebody on foot', met.every((m) => !m.gone), show(met.filter((m) => m.gone)));
+  const through = met.filter((m) => m.nearest < TOUCH);
+  check('and they walk round the visitor, not through', !through.length, show(through));
+  check('most get past', met.filter((m) => m.passed).length >= MEET * 0.6, `${met.filter((m) => m.passed).length} of ${met.length}`); // others turn off before
+  console.log(`     ${show(met)}`);
+  const errors = await city.errors();
+  check('no errors', !errors.length, errors.join('; '));
+} finally { await city.close(); }
+process.exit(failed ? 1 : 0);

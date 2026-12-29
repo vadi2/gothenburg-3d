@@ -55,7 +55,8 @@ const LAWN = 0.9;                    // groups sitting on the grass per 40 m cel
 const RUGS = ['#6b2f2c', '#2c3a52', '#3c4f3a', '#7a6a4c', '#4c4a4e'];
 const PRAMS = 0.04, PRAM_PLACES = [[-811, 920, 240, 0.1], [-235, 450, 240, 0.1]]; // share of the walking groups with a pram; more in Haga and around Magasinsgatan
 const STATION = [440, -170, 270, 0.3];  // x, z, m around it, share of the walking groups on their way to or from a train or coach
-const CLEAR = 3.7;                   // m in front of the camera that stay free of people (the rider is at 4.9)
+const CLEAR = [3.7, 0.6];            // m in front of the camera that stay free of people: behind a bike (the rider is at 4.9), and on foot, where one meets them face to face
+const CUPS = [3.2, 0.64];            // m from which lens-fade.js hides who sits at a table, in the same two cases
 const LEFT = -0.25;                  // how far to the left of the middle of a path they walk at most, 1: its right edge
 const DARING = 0.6, USUAL = 1.3, BRISK = 1.8, RUN = 2.8; // share of the groups that cross at red when nothing comes; m/s
 const PATIENCE = 25;                // s that they wait for a car or tram in their way: longer than one stands at a stop
@@ -905,18 +906,23 @@ export default {
       // Step aside for the bike.
       let flee = false, wx = g.ax, wz = g.az, quick = 2.5;
       if (bike.on && !g.table && !g.rise) { // a table is solid: the bike cannot get at them
-        const rx = g.x - bike.x, rz = g.z - bike.z, ahead = rx * bike.fx + rz * bike.fz;
-        if (ahead > -0.8 && ahead < bike.reach) {
-          const right = -rx * bike.fz + rz * bike.fx, room = g.members.length > 1 ? 1.7 : 1.3;
+        const rx = g.x - bike.x, rz = g.z - bike.z, onFoot = ctx.player.walking;
+        let { fx, fz, reach } = bike, ahead = rx * fx + rz * fz;
+        // Who walks up to somebody on foot walks round them in time, from whichever side they come: seen from them, then.
+        const meets = onFoot && g.v > 0.3 && Math.abs(rx * Math.cos(g.h) - rz * Math.sin(g.h)) < 1.3;
+        if (meets) { fx = -Math.sin(g.h); fz = -Math.cos(g.h); reach = (g.members.length > 1 ? 4 : 3) + Math.max(0, ctx.player.speed); ahead = rx * fx + rz * fz; }
+        if (ahead > (meets && g.members.length > 1 ? -2.2 : -0.8) && ahead < reach) { // the last of them has to be past
+          const right = -rx * fz + rz * fx, room = meets ? 0.9 : g.members.length > 1 ? 1.7 : 1.3;
+          if (meets && g.members.length > 1) g.filing = 1; // one behind the other, past the visitor
           if (Math.abs(right) < room) {
             let sign = right < 0 ? -1 : 1;
-            const base = (tx - bike.x) * -bike.fz + (tz - bike.z) * bike.fx;
+            const base = (tx - bike.x) * -fz + (tz - bike.z) * fx;
             let push = sign * room - base;
-            if (tight(g, tx, tz, -bike.fz * push, bike.fx * push)) {
+            if (tight(g, tx, tz, -fz * push, fx * push)) {
               push = -sign * room - base;
-              if (tight(g, tx, tz, -bike.fz * push, bike.fx * push)) push = 0; // at the water's edge: rather stand still
+              if (tight(g, tx, tz, -fz * push, fx * push)) push = 0; // at the water's edge: rather stand still
             }
-            flee = true; wx = -bike.fz * push; wz = bike.fx * push; quick = 5;
+            flee = true; wx = -fz * push; wz = fx * push; quick = meets ? 2 : 5;
           }
         }
       }
@@ -1122,7 +1128,7 @@ export default {
       tableware.begin(); prams.begin(); luggage.begin();
       scanned?.begin(dt);
       let out = 0, small = 0, travel = 0;
-      const ride = ctx.mode === 'ride';
+      const ride = ctx.mode === 'ride', foot = pl.walking ? 1 : 0, clear = CLEAR[foot];
       cam.getWorldDirection(look);
       for (const g of groups) {
         // People dissolve into view and out of it, over about half a second.
@@ -1159,7 +1165,7 @@ export default {
           }
           // Nobody stands in a corner of the picture: who gets nearer to the lens than the rider is dissolves, quickly.
           const ahead = ride && d < 7 ? (x - cp.x) * look.x + (z - cp.z) * look.z : 9;
-          if (ahead < 9 || p.gone) p.gone = Math.max(0, Math.min(1, p.gone + dt * (ahead > -1 && ahead < (p.gone ? CLEAR + 0.4 : CLEAR) ? 6 : -4)));
+          if (ahead < 9 || p.gone) p.gone = Math.max(0, Math.min(1, p.gone + dt * (ahead > -1 && ahead < (p.gone && !foot ? clear + 0.4 : clear) && (!foot || Math.hypot(x - cp.x, z - cp.z) < clear) ? 6 : -4)));
           if (p.gone === 1) continue;
           // Shorter legs take more steps. Phase offset keeps companions from marching in lockstep.
           const ground = g.deck ?? (g.bench ? g.bench.y - g.bench.roll * side * p.near : null) ?? (c === far && !feet ? gy : ctx.heightAt(x, z, gy));
@@ -1169,7 +1175,7 @@ export default {
             if ((frame + g.id) % 6 === 0) p.step = floor.above(x, z, ground);
             p.lift += (p.step - p.lift) * Math.min(1, dt * 12); // up and down the kerb
           }
-          if (g.table && Math.hypot(x - cp.x, z - cp.z) > 3.2) tableware.add(g, p, x, z, d); // goes with its owner, whom lens-fade.js hides from there on
+          if (g.table && Math.hypot(x - cp.x, z - cp.z) > CUPS[foot]) tableware.add(g, p, x, z, d); // goes with its owner, whom lens-fade.js hides from there on
           let y = ground + (p.lift ?? g.y);
           if (g.rise) y += (g.deckY - y) * g.rise; // on the step of a tram
           if (p.pram || p.luggage) (p.pram ? prams : luggage).add(g, p, x, y, z, g.h + p.yaw, d, dt, (px, pz) => { const at = c === far && !feet ? gy : ctx.heightAt(px, pz, gy); return at + (feet ? floor.above(px, pz, at) : g.y); }, solidAt);
