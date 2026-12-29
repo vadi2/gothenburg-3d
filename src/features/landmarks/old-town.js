@@ -2,7 +2,7 @@
 // (city museum). Outlines come from the map data. Each function says what follows
 // drawings or photos; the rest is an interpretation of the general appearance, not a survey.
 import { C, paint } from '../../core/landmark-kit.js';
-import { edges, rect } from './facade.js';
+import { at, edges, rect } from './facade.js';
 
 const plaster = (hex) => paint(hex, 'ochre'), brick = (hex) => paint(hex, 'brick'), metal = (hex) => paint(hex, 'copper'), stone = (hex) => paint(hex, 'step');
 const YELLOW = plaster('#dac596'), CREAM = plaster('#e6dcc3'), WHITE = plaster('#f0eadb'), PALE = plaster('#e4d3a6');
@@ -26,8 +26,8 @@ function statue(p, x, y, z, hex, k = 1.25) {
   s.limb([-0.2, 1.36, 0], [-0.32, 1.02, 0.12], 0.07, 0.05); s.limb([0.2, 1.36, 0], [0.3, 1.1, 0.2], 0.07, 0.05);
 }
 
-/** Height of rising ground at `t` along a wall, from samples every `step` metres. */
-export const slope = (list, step) => (t) => { const i = Math.min(Math.max(t / step, 0), list.length - 1.001), k = Math.floor(i); return list[k] + (list[k + 1] - list[k]) * (i - k); };
+/** Height of the ground just outside a wall, `t` metres along it. */
+export const outside = (p, e) => (t) => p.ground(...at(e, t, 0.5));
 
 /** Börsen, 1849: white plaster, five oak doors behind iron columns, a balcony and arched state-room windows between a second
  * order of columns, statues before the attic. Proportions from the elevations in the owner's published building history. */
@@ -40,9 +40,9 @@ function borsen(p, f, drop) {
   f.band(main, TOP, 13.65, 0.16, LIME); f.band(main, 13.65, 14.3, 0.1, LIME); f.band(main, 14.3, 14.5, 0.3, LIME); f.band(main, 14.6, CORN, 0.65, LIME);
   f.hip(-15.5, 15.5, -D, 0, CORN, 19.4, TIN, { over: 0, end: 14 });
   for (const [t0, t1] of [[19.3, 23.5], [24.4, 27.1], [28, 32.2]]) { f.walls(rect(-1.6, 1.6, -t1, -t0), 18.7, 19.5, TIN); f.hip(-1.6, 1.6, -t1, -t0, 19.5, 20.1, paint('#93a3a8', 'glass'), { over: 0.1, end: 0, wall: TIN }); }
-  /** A wall with its openings; `at(t)` = ground height, `T` = distance along the edge as `rustic` counts it. */
-  const face = (e, ts, ground, doors = []) => {
-    const P = (t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len], holes = [];
+  /** A wall with its openings, `ts` metres along it; those in `doors` stay free below. */
+  const face = (e, ts, doors = []) => {
+    const P = (t) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len], holes = [], ground = outside(p, e);
     for (const t of ts) {
       const door = doors.includes(t), g = ground(t), y = Math.max(2.1, g + 0.55), h = 5.1 - y;
       if (!door && h > 1.7) {
@@ -59,26 +59,26 @@ function borsen(p, f, drop) {
   };
   const pier = (e, t) => { f.pilaster(e, t, FLOOR, TOP, 1, 0.16, LIME); f.pilaster(e, t, -drop, LOW, 1.05, 0.13, LIME, false); };
   // The street side: three bays, seven, three; low parapets over the ends only.
-  const street = slope([0.27, 0.49, 0.78, 1.29, 1.8, 2.74, 3.76, 4.74, 4.9], 7), flip = right.a[1] === 0 ? (t) => t : (t) => D - t;
-  face(right, [2.8, 6.5, 10.35, 14.9, 18.25, 21.6, 25.2, 28.85, 32.3, 35.6, 40.1, 43.9, 47.7].map(flip), (t) => street(flip(t)), [flip(25.2)]);
+  const flip = right.a[1] === 0 ? (t) => t : (t) => D - t;
+  face(right, [2.8, 6.5, 10.35, 14.9, 18.25, 21.6, 25.2, 28.85, 32.3, 35.6, 40.1, 43.9, 47.7].map(flip), [flip(25.2)]);
   for (const t of [0.55, 12.75, 37.85, D - 0.55]) pier(right, t);
   const parapet = (x, z, nx, nz, w, y1 = 15.65) => { f.block(x, z, nx, nz, w, CORN, y1, 0.3, LIME); f.back(x, z, nx, nz, w, CORN, y1, LIME); f.block(x, z, nx, nz, w + 0.1, y1 - 0.12, y1 + 0.03, 0.38, LIME); };
   for (const t of [6.65, D - 6.55]) parapet(15.24, -t, 1, 0, 13.3);
   parapet(0, -0.26, 0, 1, 31.08); parapet(0, -D + 0.26, 0, -1, 31.08);
   // Portal on the street side.
-  const sill = 1.75;
-  f.window(15.5, -25.2, 1, 0, sill, 2.1, 3.7, { glass: OAK, arch: true, bars: [1, 0], bar: SASH, frame: LIME, fw: 0.24, out: 0.14 });
-  for (const s of [-1, 1]) f.block(15.5, -25.2 + s * 1.65, 1, 0, 0.6, 1, 6.2, 0.26, LIME);
+  const sill = p.ground(16, -25.2) + 0.6;
+  f.window(15.5, -25.2, 1, 0, sill, 2.1, 5.45 - sill, { glass: OAK, arch: true, bars: [1, 0], bar: SASH, frame: LIME, fw: 0.24, out: 0.14 });
+  for (const s of [-1, 1]) f.block(15.5, -25.2 + s * 1.65, 1, 0, 0.6, -drop, 6.2, 0.26, LIME);
+  p.steps(15.5 + 0.26, -25.2, 1, 0, 2.7, sill - 0.01, 0.35);
   f.block(15.5, -25.2, 1, 0, 4, 6.2, 6.75, 0.3, LIME); f.block(15.5, -25.2, 1, 0, 4.5, 6.75, 7, 0.55, LIME);
-  // Postgatan: nine bays, the street almost a storey higher here than the square.
-  const lane = () => 4.75;
-  face(back, Array.from({ length: 9 }, (_, i) => (i + 0.5) * (31 / 9)), lane, [4.5 * (31 / 9)]);
+  // Postgatan: nine bays.
+  face(back, Array.from({ length: 9 }, (_, i) => (i + 0.5) * (31 / 9)), [4.5 * (31 / 9)]);
   for (const t of [0.55, 31 - 0.55]) pier(back, t);
-  f.window(0, -D, 0, -1, 4.8, 1.8, 2.15, { glass: OAK, bars: [1, 0], frame: LIME, fw: 0.2, out: 0.12 });
+  const back0 = p.ground(0, -D - 0.5) + 0.2; f.window(0, -D, 0, -1, back0, 1.8, 5.1 - back0, { glass: OAK, arch: true, bars: [1, 0], bar: SASH, frame: LIME, fw: 0.2, out: 0.12 });
   for (const e of [right, back]) f.drains(e, e === back ? 1.35 : 13.5, -drop, TOP, { out: 0.36, hex: LIME });
 
   // The square: one bay at each end, five in the middle behind two orders of columns.
-  face(front, [15.5 - 11.77, 15.5 + 11.77], () => 0, []);
+  face(front, [15.5 - 11.77, 15.5 + 11.77]);
   for (const t of [0.55, 30.45]) pier(front, t);
   const cols = [-8.46, -5.08, -1.69, 1.69, 5.08, 8.46], bays = [-6.77, -3.385, 0, 3.385, 6.77], Z = 2.05;
   f.block(0, 0, 0, 1, 18.8, -drop, BASE, Z, PLINTH); p.steps(0, Z, 0, 1, 15.6, BASE, 0.32);
@@ -220,9 +220,9 @@ function radhuset(p, f, drop) {
   for (const [wall, n] of [[sq, 6], [e[1], 11], [e[0], 6]]) {
     const s = wall.len / n, flip = wall === sq ? 1 : -1, N = wall.n; // towards the old house
     const P = (t) => [wall.a[0] + ((wall.b[0] - wall.a[0]) * t) / wall.len, wall.a[1] + ((wall.b[1] - wall.a[1]) * t) / wall.len];
-    // The street climbs 3 m behind the house: base and lowest windows follow it, and the windows end where the storey is buried.
-    const ground = ([x, z]) => (wall === sq ? 0 : wall === e[1] ? 1.25 - z * 0.077 : 1.5 + (x - 16) * 0.125), foot = (t) => Math.max(1.95, ground(P(t)) + 0.45);
-    for (let i = 0; i < n; i++) f.block(...P((i + 0.5) * s), ...N, s, -drop, foot((i + (ground(P((i + 1) * s)) > ground(P(i * s)) ? 1 : 0)) * s), 0.1, DARK);
+    // The street climbs behind the house: base and lowest windows follow it.
+    const ground = outside(p, wall), foot = (t) => Math.max(1.95, ground(t) + 0.45);
+    for (let i = 0; i < n; i++) f.block(...P((i + 0.5) * s), ...N, s, -drop, foot((i + (ground((i + 1) * s) > ground(i * s) ? 1 : 0)) * s), 0.1, DARK);
     for (let i = 0; i <= n; i++) strip(f, ...P(Math.min(Math.max(i * s, 0.25), wall.len - 0.25)), ...N, 0.5, 1.95, TOP - 0.18, 0.07, FRAME);
     for (const y of [5.6, 9.9, 13.75]) strip(f, ...P(wall.len / 2), ...N, wall.len, y, y + 0.46, 0.06, FRAME);
     for (let i = 0; i < n; i++) {
@@ -408,8 +408,8 @@ function ostindiska(p, f, drop) {
     if (left < 1.05) return;
     f.window(X, Z, ...e.n, sill, w, left, o); f.block(X, Z, ...e.n, w + 0.3, sill - 0.17, sill - 0.04, 0.14, LIME);
   };
-  const side = (e, n, ground) => {
-    const s = (e.len - 1.6) / n;
+  const side = (e, n) => {
+    const s = (e.len - 1.6) / n, ground = outside(p, e);
     for (let i = 0; i < n; i++) {
       const t = 0.8 + s * (i + 0.5), g = ground(t);
       opening(e, t, 1.3, 1.45, 2.9, g, { ...sash, arch: 0.35 }); opening(e, t, 5.6, 1.3, 2.5, g, sash); opening(e, t, 9.9, 1.3, 2.2, g, sash); opening(e, t, 13.1, 1.25, 1.2, g, { ...sash, bars: [1, 1] });
@@ -417,9 +417,7 @@ function ostindiska(p, f, drop) {
     }
     f.drains(e, 0.8 + s * 3, -drop, EAVE - 1.42, { out: 0.2 });
   };
-  const z = (e, t) => -(e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len), x = (e, t) => e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len;
-  const east = slope([0, 1.14, 3.17, 5.49, 5.6], 18.3), west = slope([0, 0.19, 1.01, 2.79, 3], 18.3);
-  side(right, 15, (t) => east(z(right, t))); side(left, 15, (t) => west(z(left, t))); side(back, 19, (t) => 4.35 + x(back, t) * 0.04);
+  side(right, 15); side(left, 15); side(back, 19);
   for (const y of yards) for (const { a, b, n, len } of edges(y)) { const e = { a, b, len, n: [-n[0], -n[1]] }, k = Math.round(len / 3.6); f.row(e, k, 1.9, 1.3, 2.3, sash); f.row(e, k, 5.6, 1.3, 2.5, sash); f.row(e, k, 9.9, 1.3, 2.2, sash); f.row(e, k, 13.1, 1.25, 1.2, { ...sash, bars: [1, 1] }); }
 
   // Canal front, from the left: three bays, one that steps forward, three, five in the middle, and the same mirrored.
