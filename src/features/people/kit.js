@@ -41,8 +41,10 @@ export function withKit(THREE, body, shape, at, { child, detail }) {
   const V = (x, y, z) => new THREE.Vector3(x, y, z), out = { position: [], normal: [], uv: [], joint: [], weight: [], kit: [], index: [] };
   const P = Float32Array.from({ length: shape.position.count * 3 }, (_, i) => shape.position.getComponent((i / 3) | 0, i % 3)), U = shape.uv, height = (name) => at(name)[1].elements[13];
   const neck = height('Bip01_Neck'), waist = height('Bip01_Spine'), k = child ? 0.8 : 1, wide = 0.25 * (child ? 0.82 : 1);
-  const torso = []; // no arms, no hair
-  for (let i = 0; i < shape.position.count; i++) if (Math.abs(P[i * 3]) < wide && U.getX(i) < 0.6667 && P[i * 3 + 1] > waist - 0.2 && P[i * 3 + 1] < neck + 0.05) torso.push(i);
+  const arms = new Set(['L', 'R'].flatMap((s) => [`Bip01_${s}_UpperArm`, `Bip01_${s}_Forearm`]).map((name) => at(name)[0]));
+  const onArm = (i) => { let much = 0; for (let e = 0; e < 4; e++) if (arms.has(shape.joint.array[i * 4 + e])) much += shape.weight.getComponent(i, e); return much > 0.5; };
+  const torso = []; // no arms, no hair: a strap laid round a sleeve would stand off the chest
+  for (let i = 0; i < shape.position.count; i++) if (!onArm(i) && Math.abs(P[i * 3]) < wide && U.getX(i) < 0.6667 && P[i * 3 + 1] > waist - 0.2 && P[i * 3 + 1] < neck + 0.05) torso.push(i);
   const four = (sum) => { // the four bones that count most, adding up to 255
     const most = [...sum].sort((a, b) => b[1] - a[1]).slice(0, 4), all = most.reduce((n, m) => n + m[1], 0), w = most.map((m) => Math.round((m[1] / all) * 255));
     w[0] += 255 - w.reduce((a, b) => a + b);
