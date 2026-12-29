@@ -6,11 +6,12 @@ const STEP = 0.5;   // m along the footway from one cut to the next
 const KEEP = 1.3;   // m of a footway along the edge of a roadway that stay, a kerb higher, where the roadway is drawn over nearly all of it
 const KERB = 0.08;
 const SLIVER = 0.2; // m: paving narrower than this is left out
+const LOW = 1.5;    // m: a footway higher than this passes over a street, and does not end at it
 
 /** Returns cuts(a, b, hw): for the stretch a to b of a footway its parts [{ a, b, free: [[r, l, r2, l2, up], …] }], or null where no
  *  roadway touches it. free: from the right edge to the left edge at a and at b, m to the left of the middle, and how far above it.
- *  wide: m to look to each side, the footway itself is hw. roads: decks for cars. */
-export function besideRoads(roads) {
+ *  wide: m to look to each side, the footway itself is hw. roads: decks for cars. inStreet(x, z): is that on a street on the ground? */
+export function besideRoads(roads, inStreet) {
   const list = roads.map((d) => {
     const box = [Infinity, Infinity, -Infinity, -Infinity], pts = d.drawn ?? d.pts;
     for (const p of pts) { box[0] = Math.min(box[0], p.x); box[1] = Math.min(box[1], p.z); box[2] = Math.max(box[2], p.x); box[3] = Math.max(box[3], p.z); }
@@ -47,9 +48,18 @@ export function besideRoads(roads) {
   };
   const free = (p, hw, near, own) => {
     const out = [], all = taken(p, hw, near, own), up = Math.max(0, ...all.map((t) => t[2]));
+    // What is left beyond a roadway, clear of the footway itself, closes a gap there, up to the street that the ramp comes down to: it would hang over it.
+    // If nothing is left of it, it stays as a part without width, for the one at the next cut to run into.
+    const street = (o) => p.h < LOW && inStreet(p.x + p.nx * o, p.z + p.nz * o);
+    const add = (r, l) => {
+      if (l - r <= SLIVER) return;
+      const [from, to] = [r, l];
+      if (from >= own) while (l > r && street(l)) l = Math.max(from, l - 0.1); else if (to <= -own) while (l > r && street(r)) r = Math.min(to, r + 0.1);
+      out.push([r, l, up]);
+    };
     let at = -hw;
-    for (const [from, to] of all) { if (from - at > SLIVER) out.push([at, from, up]); at = Math.max(at, to); }
-    if (hw - at > SLIVER) out.push([at, hw, up]);
+    for (const [from, to] of all) { add(at, from); at = Math.max(at, to); }
+    add(at, hw);
     return out;
   };
   return (a, b, hw, own = hw) => {

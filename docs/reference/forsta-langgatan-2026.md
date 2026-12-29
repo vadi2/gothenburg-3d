@@ -13,9 +13,9 @@ The street opened again for all traffic on **4 December 2026** (written by the c
 
 South side, from the camera to the east: **slate-grey shingles** in rows under each band of windows, **red-brown uprights** from top to bottom, white window frames (-1184,862); then a wall of slim grey-green fins and glass, orange-brown brick, a white house with curved gables, red-brown bands.
 
-## Brf Sydney, missing in the map data
+## Brf Sydney, missing in the map data until 29 December
 A block of homes between Första Långgatan and Masthamnsgatan, west of the green tower: 127 homes, a food shop, seven to nine floors, architects Kanozi. Building began in January 2023, the first people moved in in March 2026, and it was finished in September 2026 (w) [sydney].
-**The game's data has no house there.**
+**Built since** (T39, 29 December): four outlines in `pipeline/missing_houses.json`, the model in `src/features/landmarks/sydney.js`. OpenStreetMap had only the building site on that day.
 
 **Where** (air, spring 2025: two parts stood, the rest was a slab; so the corners are good to about 3 m). Four parts round a yard that lies one floor up:
 
@@ -53,11 +53,11 @@ A block of homes between Första Långgatan and Masthamnsgatan, west of the gree
 - **The low house beside it**: bands of **grey-white ribbed sheet** `#a8a69b` between ribbons of glass, thin black joints. Over the ground floor a **band of paintings** in strong colours along the whole street front, on the north side too. The paintings are somebody's work: invent others.
 
 ## In the game (Standard, f48679a9, -1222,838 facing yaw 76)
-- **Brf Sydney's plot is open paving**, so from here one sees Habitat, Brick Studios and Ciceron side by side, which nobody can now.
+- Brf Sydney's plot was open paving. **Right since** 29 December: the block stands, Masthamnsgatan runs north of it, and the lane beside it on Första Långgatan has 4.5 m, so that the cycle path fits before the wall.
 - **Grass lies round the northern track only.** The southern one runs in the asphalt of the lane, right at the edge of the grass.
 - Asphalt from the track to the walls on the south side: no beds, no young trees, no pale pavement worth the name. The poles are dark green with flat lamp heads.
 - The house at -1184,862 is blue-black with bands of windows; real slate-grey with red-brown uprights.
-- Ciceron, the red-brown Brick Studios and Habitat stand in the right places.
-- **Brick Studios from the north** (720b25240, -1072,652 from 3 m up facing yaw 165): red-brown all over, undersides too. The boxes are right in kind; on the ground four wide shop windows, real one pane in the middle; the low house is beige and blue without the band of paintings.
+- Ciceron, Brick Studios and Habitat stand in the right places.
+- Brick Studios was red-brown all over, with four shop windows to the north, and the low house beige and blue. **Right since** 29 December: yellow brick, 12 and 15 windows, one pane below, and the low house in grey-white sheet with a band of invented paintings.
 
 **Pictures of Sydney, Ciceron, Poseidon's house and Sonyas on the builders' pages are renderings.** Use them for the order of things, not for colours or dirt.

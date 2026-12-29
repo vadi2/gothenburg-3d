@@ -7,7 +7,7 @@ import { C, paint } from '../../core/landmark-kit.js';
 import { LIT, UNLIT, edges, lid, rect, wall } from './facade.js';
 import { slidingDoors } from './glass-doors.js';
 
-const CLINKER = paint('#77625a', 'brick'), COPPER = paint('#7d9a8c', 'copper'), GREY_TILE = paint('#69635c', 'tile'), ROSE_TILE = paint('#86675f', 'tile'), PATINA = paint('#93b8aa', 'copper'), LATTICE = paint('#2d3733', 0), OAK = paint('#7a5636', 'wood'), CONCRETE = paint('#a19c92', 'step'), GILT = paint('#c9a24a', 'gold'), BELL = paint('#5b6d62', 'bronze'), VOID = paint('#17191a', 0), FELT = paint('#5e5c58', 'roofing');
+const CLINKER = paint('#77625a', 'brick'), COPPER = paint('#7d9a8c', 'copper'), GREY_TILE = paint('#69635c', 'tile'), ROSE_TILE = paint('#86675f', 'tile'), PATINA = paint('#93b8aa', 'copper'), LATTICE = paint('#2d3733', 0), OAK = paint('#7a5636', 'wood'), CONCRETE = paint('#a19c92', 'concrete'), GILT = paint('#c9a24a', 'gold'), BELL = paint('#5b6d62', 'bronze'), VOID = paint('#17191a', 0), FELT = paint('#5e5c58', 'roofing');
 const BOARDS = paint('#e4e3da', 0), BATTEN = paint('#dbdad1', 0), WHITE = paint('#f1efe7', 0), RED_TILE = paint('#9c5a43', 'tile'), LOUVRE = paint('#c3c3bb', 0), IRON = paint('#232627', 0), PLINTH = paint('#8c8880', 'granite');
 const STEEL = paint('#6d7577', 0), STEEL_DARK = paint('#434a4c', 0), SHELL = paint('#b4aea4', 0), SHELL_UNDER = paint('#c9b89c', 0), SOCLE = paint('#87827a', 'granite'), RED_BRICK = paint('#8b5a4c', 'brick'), BRICK_RIB = paint('#7a4c40', 'brick'), TIMBER = paint('#75593f', 'wood'), AMBER = paint('#b98a45', 'paneLit'), PANEL = paint('#2a2f33', 0), DIGIT = paint('#e6e4da', 0);
 
