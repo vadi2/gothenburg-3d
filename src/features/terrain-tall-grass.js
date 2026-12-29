@@ -39,7 +39,7 @@ export default {
     ctx.prepare(likeMesh(material));
     ctx.sky?.onChange?.((sky) => material.color.setScalar(sky.rain ? 0.75 : 1));
 
-    const banks = new Grid(32), tracks = new Grid(32), squares = new Grid(40), meadows = new Grid(40), heaths = new Grid(40);
+    const banks = new Grid(32), tracks = new Grid(32), squares = new Grid(40), meadows = new Grid(40);
     ctx.load('roads').then(({ segments }) => {
       for (const { t, p } of segments) if (t === 'rail') for (let i = 0; i + 3 < p.length; i += 2) {
         const [ax, az, bx, bz] = [p[i] / 10, -p[i + 1] / 10, p[i + 2] / 10, -p[i + 3] / 10];
@@ -54,18 +54,16 @@ export default {
       }
     });
     const within = (areas) => (x, z) => areas.at(x, z).some(([ring, ...holes]) => pointInRing(x, z, ring) && !holes.some((h) => pointInRing(x, z, h)));
-    for (const heath of HEATHS) {
-      const ring = heath.flat(), b = ringBounds(ring);
-      heaths.insert([ring], b.minx, b.minz, b.maxx, b.maxz);
-    }
-    const onSquare = within(squares), onMeadow = within(meadows), onHeath = within(heaths);
+    const heaths = HEATHS.map((h) => h.flat()), onHeath = (x, z) => heaths.some((r) => pointInRing(x, z, r));
+    for (const r of heaths) { const b = ringBounds(r); meadows.insert([r], b.minx, b.minz, b.maxx, b.maxz); }
+    const onSquare = within(squares), onMeadow = within(meadows);
     ctx.load('water').then(({ water }) => addBanks(banks, water));
     const highway = (s) => HIGHWAYS.has(s.cls), high = (s) => s.bridge;
     /** 0: none; the larger, the denser. more: m around x,z where there might be some. */
     const wild = (x, z, more) => {
       if (rodaSten(x, z) < RODA_STEN.deep + more) return !more && rodaSten(x, z) < 0.6 ? 0 : 0.75;
       if (toWild(x, z) <= more) return 0.9;
-      if (more ? meadows.near(x, z, more).length || heaths.near(x, z, more).length : onMeadow(x, z) || onHeath(x, z)) return 0.1; // in patches, or the nearest use up all the tufts there are
+      if (more ? meadows.near(x, z, more).length : onMeadow(x, z)) return 0.1; // in patches, or the nearest use up all the tufts there are
       let near = BANK + more;
       for (const e of banks.near(x, z, near)) {
         const d = Math.sqrt(distSqToSegment(x, z, e[0], e[1], e[2], e[3]));

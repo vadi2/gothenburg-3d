@@ -16,7 +16,7 @@ const DOTS = [];
 const on = (x, z, ring) => pointInRing(x, z, ring.flat());
 for (let x = -1485.6; x < -1462; x += 1.25) for (let z = -1872.6; z < -1859; z += 1.25) if (on(x, z, TRIANGLE) && ![...SAND, BED].some((p) => on(x, z, p))) DOTS.push([x, z]);
 
-/** Reed beds in wet hollows, without open water: features/pond-shores.js plants them. North of the pitch at (1450, 2540). */
+/** Reed beds in wet hollows, without open water: features/pond-shores.js plants them. East of the pitch at (1433, 2532). */
 export const REED_BEDS = [[[1462, 2484], [1475, 2480], [1497, 2481], [1499, 2492], [1503, 2505], [1498, 2520], [1500, 2533], [1492, 2541], [1480, 2540], [1474, 2537], [1476, 2525], [1468, 2517], [1455, 2515], [1449, 2503], [1454, 2494], [1458, 2488]]];
 
 /** Open heath in the middle of Änggårdsbergen, a wood on the map: heather, dry grass and rock on the photo. features/terrain.js draws it, and features/outskirts.js what lies south of the city's edge. */

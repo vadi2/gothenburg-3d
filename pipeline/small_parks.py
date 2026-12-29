@@ -1,9 +1,9 @@
-"""Small green places that the map has wrong or not at all (T46): the entrance park of Slottsskogsvallen, Fjärdingsparken, two woods, a gravel pitch and a nursery, and some places in the west of Slottsskogen.
+"""Small green places that the map has wrong or not at all (T46): the entrance park of Slottsskogsvallen, Fjärdingsparken, some woods, thickets and gaps in them, a gravel pitch and a nursery, the paths of a cemetery, and some places in the west of Slottsskogen.
 
 Usage: python3 -I pipeline/small_parks.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pillow, pyproj, pyshp, scipy, shapely, tifffile)
 Run it after all other scripts that change landuse, roads, trees, cemetery-walls, park-hedges, park-fences or canopy. Running it again changes nothing.
 Sources, all by Göteborgs Stad, CC0, no account needed: the aerial photos of 2023 (the entrance park) and 2025, outlines read off them to about half a metre,
-and the survey of the ground (Baskarta SHP) for the entrance park's walls (lines "Mur", with the height of the top) and its hedges, which the survey outlines as fences ("Staket"). How tall the two woods are: canopy.py.
+and the survey of the ground (Baskarta SHP) for the entrance park's walls (lines "Mur", with the height of the top) and its hedges, which the survey outlines as fences ("Staket"). How tall the woods are: canopy.py.
 
 The entrance park was built in 2021, after the map's outlines: a triangle of rolled pink gravel round the old basin, a labyrinth of hedges, a yard of asphalt with
 a stage and a court of concrete steps. src/features/entrance-park.js sets the stage, the steps and the mirrors, src/yards/entrance-ground.js the pads and lines on the ground.
@@ -103,10 +103,10 @@ THICKETS = [
     [(1340, -836), (1362, -834), (1380, -826), (1384, -818), (1366, -816), (1354, -820), (1345, -824)],
     [(1500, 2482), (1512, 2478), (1520, 2500), (1518, 2530), (1505, 2535), (1500, 2520), (1505, 2505)],
 ]
+STEMS = 3.6  # m between two bushes in them
 ROUGH = [(-1984, -499), (-1978, -512), (-1960, -522), (-1900, -521), (-1822, -529), (-1822, -492), (-1900, -484), (-1984, -478)]  # long dry grass between the motorway and the port railway below Ramberget
 UNMOWN = 12  # src/core/landuse-mesh.js
 OPENED = [(-1990, -560), (-1822, -560), (-1822, -480), (-1990, -480)]  # no wood any more: rough grass between the motorway and the railway, and a few saplings
-STEMS = 3.6  # m between two bushes in them
 # Beyond the eastern edge, but for the one behind a block: a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
 GROUND = [
     ("gravel", [(4273.5, -309), (4302, -323), (4307, -320), (4316, -308), (4323, -287), (4329, -273), (4333.5, -261), (4327, -257), (4315, -257), (4301, -244), (4296, -251), (4293, -268), (4287, -288), (4280, -303)]),
@@ -243,7 +243,7 @@ def main(raw="data-raw", data="public/data"):
         layer["woods"] += [w for g in parts if (w := {"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)]}) not in layer["woods"]]
     for w in layer["woods"]:
         if (g := outline(w["r"])).intersects(ring(OPENED).buffer(-1)):
-            w["r"] = [dm(r.coords[:-1]) for r in (g.difference(ring(OPENED)).exterior,)]
+            w["r"] = [dm(g.difference(ring(OPENED)).exterior.coords[:-1])]
     pack.write_layer(data / "trees.json", layer)
 
     layer = load("canopy")  # it leaves out what no map called a wood

@@ -1,5 +1,5 @@
 // The edge between still water and land: wet earth, sedge and reeds round ponds and lakes, a stone rim round pools.
-// Where the reeds stand is made up; the outlines of the water are from the map.
+// Where the reeds round the water stand is made up; the outlines of the water are from the map, those of REED_BEDS from the photo.
 import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { isSunk } from '../core/low-water.js';
 import { poolWater } from '../bridges/harbour-pool.js';

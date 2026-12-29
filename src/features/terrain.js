@@ -208,11 +208,11 @@ function mapWoods(ctx) {
       uniforms.woodsArea.value.set(x0, z0, 1 / (x1 - x0), 1 / (z1 - z0));
       uniforms.woodsMap.value = t;
       const { width: w, height: h } = canvas, { data } = g.getImageData(0, 0, w, h);
+      const pixelAt = (x, z) => { const c = Math.floor((x - x0) / (x1 - x0) * w), r = Math.floor((z - z0) / (z1 - z0) * h); return c < 0 || r < 0 || c >= w || r >= h ? -1 : (r * w + c) * 4; };
       /** 0 = open ground, 1 = inside a wood, 0.5 on open heath: what grows in woods alone asks for more. Missing until the map of trees has arrived. */
       ctx.terrain.woodAt = (x, z) => {
-        const c = Math.floor((x - x0) / (x1 - x0) * w), r = Math.floor((z - z0) / (z1 - z0) * h);
-        const i = (r * w + c) * 4;
-        return c < 0 || r < 0 || c >= w || r >= h ? 0 : data[i] / 255 * (data[i + 2] === HEATH ? 0.5 : 1);
+        const i = pixelAt(x, z);
+        return i < 0 ? 0 : data[i] / 255 * (data[i + 2] === HEATH ? 0.5 : 1);
       };
       /** Thin, dry ground round the humps of yard-rocks.js: half a rock on the map, so that no more than scraps of it show. items: x, z, s (half its length). */
       ctx.terrain.dryAround = (items) => {
@@ -229,10 +229,10 @@ function mapWoods(ctx) {
       const n = [0, 1, 0];
       /** Is the ground bare rock here: mapped as such, or so steep that the shader below draws rock? Its hollows and ragged edge are left out. */
       ctx.terrain.rockAt = (x, z) => {
-        const c = Math.floor((x - x0) / (x1 - x0) * w), r = Math.floor((z - z0) / (z1 - z0) * h);
-        if (c >= 0 && r >= 0 && c < w && r < h && data[(r * w + c) * 4 + 1] > 127) return true;
+        const i = pixelAt(x, z);
+        if (i >= 0 && data[i + 1] > 127) return true;
         ctx.terrain.normalAt(x, z, n, 0);
-        const blue = data[(r * w + c) * 4 + 2], holds = c >= 0 && r >= 0 && c < w && r < h && blue > SOIL * 0.7 && blue !== HEATH ? EARTH_HOLDS : ctx.terrain.woodAt(x, z) >= 0.5 ? SOIL_HOLDS : 0;
+        const earth = i >= 0 && data[i + 2] > SOIL * 0.7 && data[i + 2] !== HEATH, holds = earth ? EARTH_HOLDS : ctx.terrain.woodAt(x, z) >= 0.5 ? SOIL_HOLDS : 0;
         return (1 - n[1]) * 11 - holds > 0.76;
       };
     }).catch((err) => console.warn('[terrain] no map of woods and rocks:', err.message)).then(mapped);

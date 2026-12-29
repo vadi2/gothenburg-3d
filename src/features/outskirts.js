@@ -306,13 +306,13 @@ async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0
     for (let i = r * width, end = i + width; i < end; i++) out[i] = table[ground[i]];
     if (r % 300 === 299) await pause();
   }
-  // Only the colour: `ground` itself still says yard there.
   const within = (ring, paint) => {
     const xz = ring.flat(), { minx, minz, maxx, maxz } = ringBounds(xz), inside = ringTester(xz), at = (v, from) => Math.floor((v - from) / pixel);
     for (let r = at(minz, z0); r <= at(maxz, z0); r++) {
       for (let c = at(minx, x0); c <= at(maxx, x0); c++) if (inside(x0 + (c + 0.5) * pixel, z0 + (r + 0.5) * pixel)) paint(r * width + c);
     }
   };
+  // Only the colour: `ground` itself still says yard, or wood.
   for (const ring of far('MEADOWS')) within(ring, (i) => { if ((ground[i] & 7) === YARD) out[i] = table[(ground[i] & ~7) | MEADOW]; });
   const heath = new Uint32Array(new Uint8Array([...rgb(HEATH), 255]).buffer)[0];
   for (const ring of HEATHS) within(ring, (i) => { if (!(ground[i] & 24)) out[i] = heath; }); // not the paths
