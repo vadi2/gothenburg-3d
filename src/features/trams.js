@@ -21,7 +21,7 @@ import { Grid } from '../core/spatial.js';
 import { TUBE } from '../core/trenches.js';
 import { nearestCourt } from '../core/tram-courts.js';
 import { tunnelIn } from '../core/tram-tunnels.js';
-import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, OLD_LAMPS, OLD_TAILS, ADVERT, oldFace } from './tram-model.js';
+import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, SIDE_SIGN, OLD_LAMPS, OLD_TAILS, ADVERT, oldFace } from './tram-model.js';
 import { bodyGeometry, dress } from './people-body.js';
 import { createBoarding } from './trams/boarding.js';
 import { ADVERTS, advertTexture } from './trams/adverts.js';
@@ -904,7 +904,7 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
         vAxis = vec3(cos(way), sin(way), 1.0 - smoothstep(0.01, 0.09, 0.5 - abs(fract(turn) - 0.5)));`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vAt = position;
-        if (slide.z == 0.0) transformed.z += slide.x * door;
+        if (slide.z == 0.0) { transformed.x += slide.y * min(1.0, door * 6.0); transformed.z += slide.x * smoothstep(0.1, 1.0, door); }
         else {
           float t = position.x - sign(position.x) * ${LEAF_X};
           transformed.x += slide.y * fold.y + t * (fold.x - 1.0);
@@ -922,26 +922,27 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
     sh.uniforms.lit = lit; sh.uniforms.haze = haze;
     if (body) sh.uniforms.adverts = { value: adverts ??= advertTexture(THREE) }; // a change of lights compiles it again
     sh.fragmentShader = CEILING_LAMPS + LIT_PANE + (kind === 'interior' ? '' : STREET_MIRROR) + (body ? 'uniform sampler2D adverts;\n' : '') + 'uniform float lit;\nuniform vec3 haze;\nvarying float vGlow, vBrake;\nflat varying float vOwn, vAdvert;\nvarying vec3 vAt, vPlace;\nvarying vec3 vAxis;\n' + sh.fragmentShader
-      // Paint: joints between the side panels, and road dirt that thickens towards the rail.
+      // Paint: joints between the panels (the older trams: sides, the newer: only along the roof), and road dirt that thickens towards the rail.
       .replace('#include <color_fragment>', kind === 'interior' ? WOVEN : !body ? '#include <color_fragment>\nfloat gloss = 1.0, dirt = 0.0;' : `#include <color_fragment>
-        // The cab narrows towards the nose; on the newer trams the lines run on to the joint there.
+        // The cab narrows towards the nose; on the newer trams hatches and streaks run on to the joint there.
         float cab = step(vOwn, -0.5) * step(abs(vAt.z), 4.1) * step(1.25 * (1.0 - 0.105 * max(0.0, abs(vAt.z) - 3.5)), abs(vAt.x));
         float side = max(step(1.25, abs(vAt.x)), cab) * step(vAt.y, 3.2), w = max(fwidth(vAt.z), 1e-3);
-        float joint = abs(fract((vAt.z + 4.7) / 1.6 + 0.5) - 0.5) * 1.6;
+        float old = step(-0.5, vOwn); // vOwn is below 0 on the newer ones: their sides are smooth, only the moulding along the roof has joints
+        float joint = abs(fract((vAt.z + 4.7) / 1.6 + 0.5) - 0.5) * 1.6 + 9.0 * (1.0 - old) * step(vAt.y, 2.72);
         diffuseColor.rgb *= 1.0 - 0.45 * side * step(abs(vAt.x), 1.327) * step(abs(vAt.y - 1.98), 1.2) * (1.0 - smoothstep(0.004, 0.004 + w, joint)) * min(1.0, 0.012 / w);
         // Hinged flaps along the bottom, here and there a hatch with its lock; both gone where they would be finer than a pixel.
         float up = max(fwidth(vAt.y), 1e-3), low = side * step(0.3, vAt.y) * step(vAt.y, 1.45) * step(abs(vAt.x), 1.33); // not on doors and adverts
         float flap = abs(fract((vAt.z + 4.7) / 0.8 + 0.5) - 0.5) * 0.8;
-        float line = (1.0 - smoothstep(0.004, 0.004 + up, abs(vAt.y - 0.7))) * min(1.0, 0.012 / up);
-        line = max(line, step(vAt.y, 0.7) * (1.0 - smoothstep(0.004, 0.004 + w, flap)) * min(1.0, 0.012 / w));
+        float line = old * (1.0 - smoothstep(0.004, 0.004 + up, abs(vAt.y - 0.7))) * min(1.0, 0.012 / up);
+        line = max(line, old * step(vAt.y, 0.7) * (1.0 - smoothstep(0.004, 0.004 + w, flap)) * min(1.0, 0.012 / w));
         float cell = floor((vAt.z + 4.7) / 1.6), pick = fract(sin((cell + 17.0 * step(0.0, vAt.x) + 3.0) * 12.9898) * 43758.5453);
         vec2 hatch = vec2(vAt.z + 4.7 - (cell + 0.35 + 0.3 * pick) * 1.6, vAt.y - 0.98), rim = vec2(0.17, 0.12 + 0.05 * pick) - abs(hatch);
         float px = max(w, up), edge = min(rim.x, rim.y), hatched = step(0.45, pick);
         line = max(line, hatched * step(0.0, edge) * (1.0 - smoothstep(0.003, 0.003 + px, edge)) * min(1.0, 0.01 / px));
         line = max(line, hatched * (1.0 - smoothstep(0.012, 0.012 + px, length(hatch - vec2(0.13, 0.0)))) * min(1.0, 0.02 / px));
         diffuseColor.rgb *= 1.0 - 0.5 * low * line;
-        // The older trams' sheets were not all painted in the same year (vOwn is below 0 on the newer ones).
-        float old = step(-0.5, vOwn), sheet = fract(sin((cell + 17.0 * step(0.0, vAt.x) + 5.0 * vOwn) * 39.3468) * 24634.6345);
+        // The older trams' sheets were not all painted in the same year.
+        float sheet = fract(sin((cell + 17.0 * step(0.0, vAt.x) + 5.0 * vOwn) * 39.3468) * 24634.6345);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.52, 0.58), old * low * step(vAt.y, 1.42) * (0.02 + 0.13 * smoothstep(0.55, 1.0, sheet)));
         // Grey runs where rain drips off the window seals: no two as wide, as long or as dark. Dust thrown up from the wheels.
         float drip = vAt.z * 9.0, one = floor(drip), r1 = fract(sin(one * 78.233 + vOwn) * 43758.5453), r2 = fract(r1 * 57.31), r3 = fract(r1 * 911.7);
@@ -959,8 +960,8 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
         float gloss = step(0.012, max(diffuseColor.r, diffuseColor.b));
         // Soot and iron dust on the roof, washed into streaks towards the edges.
         float across = sin(vAt.z * 9.0 + 1.6 * sin(vAt.z * 2.3)) * 0.5 + 0.3 * sin(vAt.z * 31.0) * clamp(1.5 - w * 12.0, 0.0, 1.0);
-        float soot = smoothstep(3.0, 3.12, vAt.y) * step(vGlow, 0.001) * (0.5 + 0.28 * across * smoothstep(0.2, 1.1, abs(vAt.x)) + 0.2 * sin(vAt.x * 3.1 + sin(vAt.z * 1.3) * 2.0));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.042, 0.034), 0.5 * max(dirt, soot));
+        float soot = smoothstep(mix(3.13, 3.0, old), mix(3.23, 3.12, old), vAt.y) * step(vGlow, 0.001) * (0.5 + 0.28 * across * smoothstep(0.2, 1.1, abs(vAt.x)) + 0.2 * sin(vAt.x * 3.1 + sin(vAt.z * 1.3) * 2.0));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.042, 0.034), max(mix(0.24, 0.42, old) * dirt, 0.5 * soot));
         dirt = max(dirt, min(1.0, 1.6 * soot));
         // At night there is little light to see colours by, and the street lamps have hardly any blue in it.
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.44, 0.38) * dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)), 0.7 * lit * step(vGlow, 0.001));`)
@@ -1017,12 +1018,12 @@ function passengerMaterial(THREE, lit, time) {
 
 /**
  * Signs and lamps sit elsewhere on the older trams. Both sets are in one geometry, still one draw call: vertices with `type`
- * 1 belong to the new trams, 2 to the front of the old ones and 3 to their rear, and ONLY_OWN folds away the others.
+ * 1 belong to the new trams, 2 to the front of the old ones and 3 to their rear (4 to the rear of the new ones, where that differs), and ONLY_OWN folds away the others.
  */
-function bothTypes(THREE, trams, forNew, forOld, forOldRear) {
-  const sets = [forNew, forOld, forOldRear], geo = mergeGeometries(sets), type = Float32Array.from(sets.flatMap((g, k) => Array(g.attributes.position.count).fill(k + 1)));
+function bothTypes(THREE, trams, forNew, forOld, forOldRear, forNewRear) {
+  const sets = [forNew, forOld, forOldRear, forNewRear].filter(Boolean), geo = mergeGeometries(sets), type = Float32Array.from(sets.flatMap((g, k) => Array(g.attributes.position.count).fill(k + 1)));
   geo.setAttribute('type', new THREE.BufferAttribute(type, 1));
-  geo.setAttribute('own', new THREE.InstancedBufferAttribute(Float32Array.from({ length: 2 * trams.length }, (_, i) => (trams[i >> 1].old ? 2 + i % 2 : 1)), 1));
+  geo.setAttribute('own', new THREE.InstancedBufferAttribute(Float32Array.from({ length: 2 * trams.length }, (_, i) => (trams[i >> 1].old ? 2 + i % 2 : forNewRear && i % 2 ? 4 : 1)), 1));
   return geo;
 }
 const ONLY_OWN = 'step(abs(type - own), 0.5)';
@@ -1057,9 +1058,11 @@ function signMesh(THREE, trams, lines) {
     for (let i = 0; i < u.count; i++) u.setX(i, 0.5 + part * (u.getX(i) - 0.5));
     return g;
   };
-  // The older trams have it in a box above the windscreen, and on the side above the first window.
-  const geo = bothTypes(THREE, trams, mergeGeometries([front, plate(1, 1.33, 2.86, 3.12), plate(1, -1.33, 2.86, 3.12)]),
-    ...[0, 1].map((rear) => mergeGeometries([oldSign(rear), plate(0.8, 1.34, 2.6, 3.26), plate(0.8, -1.34, 2.6, 3.26)])));
+  // The older trams have it in a box above the windscreen.
+  // The side signs hang in the windows. On the newer ones they are not opposite each other, and the rear module is turned round, so its doors are on the other side.
+  const newSign = (doors) => mergeGeometries([front, ...[-1, 1].map((s) => plate(SIDE_SIGN.w, s * SIDE_SIGN.x, SIDE_SIGN.y, SIDE_SIGN.z[+(s === doors)]))]);
+  const geo = bothTypes(THREE, trams, newSign(-1),
+    ...[0, 1].map((rear) => mergeGeometries([oldSign(rear), ...[-1, 1].map((s) => plate(SIDE_SIGN.w, s * SIDE_SIGN.x, SIDE_SIGN.y, SIDE_SIGN.old))])), newSign(1));
   const uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 3, 1 - (1 - uv.getY(i)) / lines.length);
   const cell = new THREE.InstancedBufferAttribute(new Float32Array(4 * trams.length), 2).setUsage(THREE.DynamicDrawUsage);

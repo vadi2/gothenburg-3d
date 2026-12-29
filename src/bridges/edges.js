@@ -10,7 +10,10 @@ import { SLABS, SLAB_WIDTH } from './moat.js';
 
 // Stenpiren is no stone quay but a concrete deck on pillars, with water running in under it: x0, z0, x1, z1.
 const PIER_DECK = [-625, 60, -505, 172];
-export const onPierDeck = (x, z) => x > PIER_DECK[0] && z > PIER_DECK[1] && x < PIER_DECK[2] && z < PIER_DECK[3];
+export const onPierDeck = (x, z) => inside(PIER_DECK, x, z);
+// The concrete quay south of the railway bridge at Marieholm, x0, z0, x1, z1: the map gives it to a small river, which has natural banks.
+const MARIEHOLM = [1385, -2402, 1499, -2338];
+const inside = ([x0, z0, x1, z1], x, z) => x > x0 && z > z0 && x < x1 && z < z1;
 
 const NEAR = 14, BESIDE = 7, STEP = 6; // m from the water: a street or tram on a quay, a street on a river bank; between samples
 /** spacing, height above the coping, where the chain hangs and how far it sags; all in m */
@@ -48,7 +51,7 @@ export function planEdges(shore, segments) {
     if (b.length < 4 && a[0].edge && a[0].edge === c[0].edge && follows(a[a.length - 1], b[0]) && follows(b[b.length - 1], c[0])) for (const e of b) e.edge = a[0].edge;
   }
   for (const r of runsOf(shore.edges)) if (r[0].edge && lengthOf(r) < 20) for (const e of r) e.edge = undefined;
-  for (const e of shore.edges) if (inParkHarbour(e.mx, e.mz)) e.edge = 'quay';
+  for (const e of shore.edges) if (inParkHarbour(e.mx, e.mz) || inside(MARIEHOLM, e.mx, e.mz)) e.edge = 'quay';
 }
 
 const follows = (a, b) => a.p === b.p && Math.abs(a.bx - b.ax) + Math.abs(a.bz - b.az) < 0.01;

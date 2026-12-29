@@ -17,7 +17,7 @@ let kit = null;
 
 /**
  * Model house `i` of the list. { x, z, rot, ring } as in modelSite(), `level` = height of its door, `blocks` = gateways through it.
- * Returns { house, details, bays }: the first two each { attributes, index, sphere, ground, colliders, footings }; details = null without `fine`; bays: { x, z, nx, nz, w, back }, its shop windows in the world, `back` m behind the wall.
+ * Returns { house, details, bays, panes }: the first two each { attributes, index, sphere, ground, colliders, footings }; details = null without `fine`; bays: { x, z, nx, nz, w, back, dry }, its shop windows in the world, `back` m behind the wall; dry: under an awning of the model; panes: { x, y, z, nx, nz, w, h }, the glass of its own shop windows, from the middle of the lower edge.
  */
 export function modelHouse({ i, x, z, rot, ring, level, blocks }, heightAt, quality) {
   kit ??= createKit();
@@ -25,21 +25,22 @@ export function modelHouse({ i, x, z, rot, ring, level, blocks }, heightAt, qual
   const cos = Math.cos(rot), sin = Math.sin(rot);
   const ground = (a, c) => heightAt(x + a * cos + c * sin, z - a * sin + c * cos) - level; // of the terrain at a local point, for models as wide as a stadium
   let details = null;
-  const bays = []; // its shop windows, see on-wall.js
+  const bays = [], panes = []; // where shops may open, see on-wall.js, and shop windows of its own, see facade.js
   const house = site((p, drop) => {
     const f = facade(p, i + 1, b.hall ? LIT : ROOM);
-    f.gates = blocks; f.bays = bays;
+    f.gates = blocks; f.bays = bays; f.panes = panes;
     if (b.fine) details = site((q) => { // `fine`: window frames and the like in a mesh that casts no shadow
       f.fine = facade(q, i + 1);
-      f.fine.gates = blocks;
+      f.fine.gates = blocks; f.fine.panes = panes;
       b.build(p, f, drop, ground, quality);
       f.fine.done();
     });
     else b.build(p, f, drop, ground, quality);
     f.done();
   });
+  const world = (v) => ({ x: x + v.x * cos + v.z * sin, z: z - v.x * sin + v.z * cos, nx: v.nx * cos + v.nz * sin, nz: v.nz * cos - v.nx * sin });
   if (blocks.length) for (const part of [house, details]) if (part) carve({ BufferAttribute }, part.geometry, blocks);
-  return { house: plain(house), details: details && plain(details), bays: bays.map((v) => ({ x: x + v.x * cos + v.z * sin, z: z - v.x * sin + v.z * cos, nx: v.nx * cos + v.nz * sin, nz: v.nz * cos - v.nx * sin, w: v.w, back: v.back })) };
+  return { house: plain(house), details: details && plain(details), bays: bays.map((v) => ({ ...world(v), w: v.w, back: v.back, dry: v.dry })), panes: panes.map((v) => ({ ...world(v), y: level + v.y, w: v.w, h: v.h })) };
 }
 
 /** Geometry as bare arrays (pack-geometry.js), which can be handed from one thread to the other without copying. */
