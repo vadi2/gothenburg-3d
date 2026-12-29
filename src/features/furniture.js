@@ -11,6 +11,7 @@ import { streetIndex, along, CARS, M_ALL, MAJOR, RAIL } from './street-index.js'
 import { model, box, cyl } from './street-models.js';
 import { lampFine, highLampFine, lanternFine, mastFine, globeFine, domeFine, benchFine, beamBench, gardenFine, shining } from './furniture-fine.js';
 import { ARSENAL, inArsenalYard, inInnerCity, onTorget } from '../core/street-stone.js';
+import { byPond } from '../yards/keillers-pond-ground.js';
 import { inGarden, inSeminaryPark } from '../core/garden.js';
 import { cadParts } from './cad-parts.js';
 import { clearLens } from '../core/lens-fade.js';
@@ -130,6 +131,7 @@ function* placeLamps(ctx, flat, streets, room) {
       }
     }
     if (kind !== TALL && inGarden(x, z)) { kind = GARDEN; rot = 0; }
+    if (kind !== TALL && byPond(x, z)) { kind = GLOBE; rot = 0; }
     if (kind === LANTERN) kind = MODERN.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) ? DOME : among(x, z) ? GLOBE : inOldTown(x, z) ? LANTERN : DOME;
     if (onTorget(x, z) && Math.hypot(x - 1, z - 9) < 9) continue; // the four round the king: landmarks-city/gustaf.js
     if (onTorget(x, z)) kind = SQUARE; // Gustaf Adolfs torg: no street lamps, also along its edges

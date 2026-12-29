@@ -2,11 +2,12 @@
 
 Usage: python3 -I pipeline/garden_paving.py [RAW_DIR] [DATA_DIR] [DISTRICT ...] [--within=WEST,SOUTH,EAST,NORTH]    (defaults: data-raw public/data, all districts; needs numpy, scipy, pillow, shapely, and for the scripts it imports pyarrow, pyproj, pyshp and tifffile; two minutes)
 Source: Ortofoto 2017, 2019, 2021, 2023 and 2025 by Göteborgs Stad, CC0, all taken in spring, before the leaves came out.
-Writes garden-paving.json: {areas: [[x, y, x, y, ...]], paved: [[kind, outer ring, holes...]]} in decimetres; kind 0: asphalt, 1: slabs or concrete, 2: reddish slabs (pond_terraces.py).
+Writes garden-paving.json: {areas: [[x, y, x, y, ...]], paved: [[kind, outer ring, holes...]]} in decimetres; kind 0: asphalt, 1: slabs or concrete, 2: reddish slabs (pond_terraces.py), 3: reddish asphalt (grimmered_grounds.py), 4: paths to front doors (garden_paths.py, always the last to run).
 A pixel counts as paved if it is neither green nor brown over the years: a lawn that is worn in one spring is green in another, and a car stands on a
 drive only now and then. The photos are too coarse for the edges, so rectangles square to the house are fitted to these pixels, as large as pays:
 each has to begin at a house, a street or a cycle path, or at another one. To add a district of src/ui/map/districts.js, put its name in DISTRICTS and run this
-with that name: the others then stay as they are; with --within (m east and north) so does what lies outside that box. Always run toltorp_yards.py and pond_terraces.py afterwards: they lay what is traced by eye, which this script does not know. If two pull requests that did so conflict, keep the names of both in DISTRICTS and PART, take the .json from main and do the same again.
+with that name: the others then stay as they are; with --within (m east and north) so does what lies outside that box. Always run kalltorp_drives.py (after a run without names), toltorp_yards.py, pond_terraces.py, grimmered_grounds.py and grimmereds_by.py afterwards, in this order: they lay what is traced by eye, which this script does not know. If two pull requests that did so conflict, keep the names of both in DISTRICTS and PART, take the .json from main and do the same again.
+Between Hagen and Tynnered the file also has 208 narrow strips that close gaps between paved areas (T70, see src/yards/far/grimmered-joints.js). No script lays them: a new run there loses them, so take them over from the file before it.
 """
 import gzip, json, math, pathlib, sys, urllib.request
 
@@ -18,13 +19,17 @@ from scipy import ndimage
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))  # -I leaves the script's folder out
 from car_park_ground import line, polygons, shape
+import far_layers
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE
 from outlines import outlines
 from pack import in_lines
 
-DISTRICTS = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Skår", "West of Grimmered"]  # the last is in outlines.py
+DISTRICTS = ["Grimmered", "Högsbohöjd", "Högsbotorp", "Skår", "West of Grimmered", "Grimmereds by and eastern Påvelund", "Kålltorp to Utby, beyond the outlines"]  # the last three are in outlines.py
 PART = {"Skår": (1700, -1700, 3900, 0)}  # only what lies in this box, m east and north: west, south, east, north
-BARE = [(-4138, 3900), (-4096, 4518), (-4230, 4220), (-4131, 3937), (-4114, 3916), (-4108, 3933)]  # x, z in m: rock, undergrowth or shade that the pixels take for paving, seen in the photo of 2025
+BARE = [(-4138, 3900), (-4096, 4518), (-4230, 4220), (-4131, 3937), (-4114, 3916), (-4108, 3933),
+        (4740.5, -2498.9), (4729.8, -2465.1), (4700.9, -2441.1),  # ballast
+        (4302.6, -1430.4), (4552.9, -1826.0), (4682.7, -2018.1), (4741.8, -499.8), (4671.0, -2000.5), (4057.7, 1474.5), (4722.3, -2445.7), (4700.1, -1891.8), (4003.2, 1423.4), (4070.9, 3415.2), (4694.7, -111.7), (4662.7, -1993.2), (4080.0, 3413.6), (3943.6, 3157.4), (4594.5, -2245.8), (4058.0, 1469.8), (4407.1, -1071.2), (4594.9, -1120.9), (4589.4, -1103.6), (4621.7, -1770.6), (3956.0, 3161.4), (4307.0, 3294.9), (4561.0, -1820.7), (4392.9, -1032.5), (4607.7, -1211.8), (3915.7, -444.1), (3967.5, -931.0), (4090.1, 260.9),
+        (4095.7, 1035.9), (4109.7, 1048.8)]  # the gravel and the lawn by the club house of the allotments. All of these: x, z in m: rock, undergrowth, shade, garden beds or ballast that the pixels take for paving, seen in the photo of 2025
 YEARS = [2017, 2019, 2021, 2023, 2025]
 PHOTO = SITE + "/services/ortofoto/wms/v1?service=WMS&version=1.3.0&request=GetMap&layers=orto_%d&styles=&crs=CRS:84&format=image/jpeg&width=1000&height=1000&bbox=%s"
 TILE, PX = 250, 4            # m; pixels per metre
@@ -40,7 +45,7 @@ PLOT, STEP = 16, 0.5         # m from the walls of a house that are looked at, a
 GAIN = {"paved": 1, "not": -1.7, "unknown": -0.35, "taken": -0.6, "never": -6}  # for each m2
 WORTH, NARROW, MOST = 9, 2, 6  # m2 of gain, m, and rectangles for each house, at least or at most
 TOUCH = 1.5                  # m
-PATH = 10                    # the kind of a path in outskirts.bin; those before it are streets for cars, those after it hedges and beds
+PATH, WALK = 10, 13          # the kinds of a path of gravel and one of asphalt in outskirts.bin; those before them are streets for cars, 11 and 12 are hedges and beds
 LEAST = 5                    # m2 of a piece
 
 
@@ -60,9 +65,10 @@ def read(raw, i, j):
     for year in YEARS:
         a = ndimage.gaussian_filter(photo(raw, year, i, j), (1.2, 1.2, 0))
         m = a.mean(2)
-        lit = m > SHADE * np.median(m)
+        blank = m > 0.998  # there the photo ends
+        lit = ~blank & (m > SHADE * np.median(m[~blank] if (~blank).any() else m))
         r, g, b = np.moveaxis(a, 2, 0)
-        for values, v in ((green, (g - (r + b) / 2) / np.maximum(m, 0.05)), (brown, (r - b) / np.maximum(m, 0.05)), (light, m / np.median(m[lit]))):
+        for values, v in ((green, (g - (r + b) / 2) / np.maximum(m, 0.05)), (brown, (r - b) / np.maximum(m, 0.05)), (light, m / np.median(m[lit] if lit.any() else m))):
             values.append(np.where(lit, v, np.nan))
     many = np.sum(np.isfinite(green), 0)
     pick = lambda v, n: np.take_along_axis(np.sort(np.array(v, np.float32), 0), np.maximum(n, 0)[None], 0)[0]  # nan sorts last
@@ -96,9 +102,9 @@ def best(gain):
     return sums[k, end], a[k], b[k], int(np.argmin(along[k, :end + 1])), end + least
 
 
-def ribbons(out):
+def ribbons(out, path=2.5):
     """The streets beyond those of roads.json, which outskirts.js draws: the lines of outskirts.bin, see build_outskirts.py, as wide as they are drawn;
-    a path wider, for some are little streets in truth."""
+    a path wider, for some are little streets in truth: `path` m to either side."""
     data = gzip.decompress((out / "outskirts.bin").read_bytes())
     text, columns = data.split(b"\n", 1)
     head = json.loads(text)
@@ -108,10 +114,11 @@ def ribbons(out):
     zigzag = rest[[0, 2]] | rest[[1, 3]] << 8
     x, z = np.cumsum((zigzag >> 1).astype(np.int64) ^ -(zigzag & 1).astype(np.int64), 1) & 65535
     xy = np.c_[head["x0"] + x * head["unit"], -head["z0"] - z * head["unit"]]
-    return [shapely.LineString(p).buffer(2.5 if k == PATH else head["widths"][k] / 2, cap_style="flat") for k, p in zip(kinds, np.split(xy, np.cumsum(many)[:-1])) if k <= PATH and len(p) > 1]
+    return [shapely.LineString(p).buffer(path if k in (PATH, WALK) else head["widths"][k] / 2, cap_style="flat") for k, p in zip(kinds, np.split(xy, np.cumsum(many)[:-1])) if (k <= PATH or k == WALK) and len(p) > 1]
 
 
 def main(raw="data-raw", out="public/data", *names):
+    far_layers.main(out)
     part = [shapely.box(*map(float, n.split("=")[1].split(","))) for n in names if n.startswith("--within=")]
     names = [n for n in names if not n.startswith("--")]
     raw, out = pathlib.Path(raw), pathlib.Path(out)
@@ -123,7 +130,7 @@ def main(raw="data-raw", out="public/data", *names):
         land[n] &= shapely.box(*box)
     areas = [a for a in (shapely.intersection_all([land[n], *part]) for n in names or DISTRICTS) if not a.is_empty]
     kind_of = lambda b, g: b.get("c") or ("house" if HOME[0] < g.area < HOME[1] and b["h"] < TALL else None)
-    houses = [(kind_of(b, g), g) for b in load("buildings", "buildings") if b.get("c") != "roof" for g in [shape(b["r"])]]
+    houses = [(kind_of(b, g), g) for b in load("buildings", "buildings") + load("far-houses", "buildings") if b.get("c") != "roof" for g in [shape(b["r"])]]
     half = lambda s: s["w"] / 20 if s["c"] == "cycleway" and s.get("w") else WIDTH.get(s["c"])  # m; a cycle path has its own width, in decimetres
     lanes = [line(s).buffer(half(s), cap_style="flat") for s in load("roads", "segments") if half(s) and not s.get("tu") and len(s["p"]) >= 4] + ribbons(out)
     other = [shape(a) for a in load("car-parks", "areas")] + [shape(a["r"]) for a in load("landuse", "landuse") if a["c"] in {"pitch", "playground", "cemetery", "grave_yard"}] + [shape(a["r"]) for a in load("rocks", "rocks")] + [shape(a["r"]) for a in load("trees", "woods")]
@@ -179,7 +186,11 @@ def main(raw="data-raw", out="public/data", *names):
                 rows.append([k, dm(p.exterior), *(dm(r) for r in p.interiors if shapely.Polygon(r).area > 1)])
         over = over | of.buffer(0.1)
     ring = lambda r: np.reshape(r, (-1, 2))
+    marks = [dm(a.exterior) for a in land.values()]
     if names or part:
+        new, rows = sorted(rows), []
+        before = load("garden-paving", "areas")  # other scripts add theirs
+        marks = before + [mark for mark in (dm(land[n].exterior) for n in names) if mark not in before]
         for r in load("garden-paving", "paved"):
             old = shapely.Polygon(ring(r[1]) / 10, [ring(h) / 10 for h in r[2:]])
             if old.intersection(within).area < 0.5:
@@ -188,10 +199,13 @@ def main(raw="data-raw", out="public/data", *names):
             for p in polygons(shapely.set_precision(old - within, 0.1)):  # what lies on both sides keeps its outer part
                 if p.area > LEAST:
                     rows.append([r[0], dm(p.exterior), *(dm(h) for h in p.interiors)])
-    rows.sort()
+        for r in new:  # what was there keeps its place, so that two pull requests can meet
+            rows.insert(next((i for i, old in enumerate(rows) if old > r), len(rows)), r)
+    else:
+        rows.sort()
     assert all(shapely.Polygon(ring(r[1]), [ring(h) for h in r[2:]]).is_valid for r in rows)  # not shape(): that repairs them
     print(len(rows), "areas,", [round(sum(shapely.Polygon(ring(r[1]) / 10).area for r in rows if r[0] == k)) for k in range(2)], "m2")
-    (out / "garden-paving.json").write_text(in_lines({"areas": [dm(a.exterior) for a in land.values()], "paved": rows}))
+    (out / "garden-paving.json").write_text(in_lines({"areas": marks, "paved": rows}))
 
 
 if __name__ == "__main__":

@@ -139,6 +139,28 @@ const titles = (page) => page.locator('#list article h2').allTextContents();
   await page.context().close();
 }
 
+{ // The way into the game: only to a place that is known, and only once the change is in the published game.
+  const at = (n) => [{ src: `${RAW}pr-photos/${n}.jpg`, place: n, detail: '14:00', at: { x: 545, z: -800 } }, { src: `${RAW}pr-photos/${n}-b.jpg`, place: 'No place', detail: '' }];
+  const updates = [{ id: 9, title: 'Next', agent: 'T02', at: now - 10 * 60_000, pictures: at('next') }, { id: 8, title: 'There', agent: 'T02', at: now - 60 * 60_000, pictures: at('there') }];
+  const ways = (page) => page.locator('.visit').evaluateAll((a) => a.map((e) => [e.textContent, e.getAttribute('href')]));
+  const { page, errors } = await visit({ github: 'refuses', copy: { at: now, built: now - 30 * 60_000, from: 0, scanned: 2, open: [], updates }, height: 500 });
+  await page.waitForSelector('.visit');
+  same('ways into the game', await ways(page), [['Finished, and in the next version of the game', null], ['Ride there', './?ride&x=545&z=-800']]);
+  await page.route((url) => url.pathname === '/', (route) => route.fulfill({ contentType: 'text/html', body: 'the game' }));
+  await page.click('a.visit');
+  await page.waitForURL(/\/\?ride&x=545&z=-800$/);
+  await page.goBack();
+  await page.waitForFunction(() => scrollY > 0);
+  const box = await page.locator('#u8').boundingBox();
+  check('and back to the same change', page.url().endsWith('/updates.html#u8') && box.y >= 0 && box.y < 500, `${page.url()} ${JSON.stringify(box)}`);
+  same('no errors (ways)', errors, []);
+  await page.context().close();
+  const old = await visit({ github: 'refuses', copy: { at: now, from: 0, scanned: 2, open: [], updates } });
+  await old.page.waitForSelector('#list article');
+  same('none if the copy does not say how old the game is', await ways(old.page), []);
+  await old.page.context().close();
+}
+
 const copy = { at: now - 30 * 60_000, from: 0, scanned: 200, open: [], updates: [{ id: 3, title: 'From the copy', agent: 'T02', at: now - 40 * 60_000, pictures: [{ src: `${RAW}pr-photos/tree.jpg`, place: 'Allén', detail: '' }] }] };
 await Promise.all(['refuses', 'silent'].map(async (github) => {
   const { page } = await visit({ github, copy });

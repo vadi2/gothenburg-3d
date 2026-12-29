@@ -41,7 +41,7 @@ export const LOOKS = {}; // each keeps the look that its table gave it
 export function settle(buildings) {
   for (const b of buildings) {
     if (b.mh) continue;
-    b.perched = houseAt(HOUSES, b.r[0])?.slice(2);
+    b.perched ??= houseAt(HOUSES, b.r[0])?.slice(2);
     b.tops = houseAt(TOPS, b.r[0])?.slice(2) ?? b.tops;
     const panes = houseAt(PANES, b.r[0]);
     if (panes) b.panes = panes[2];

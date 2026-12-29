@@ -4,6 +4,7 @@ import { lang, t } from '../language/i18n.js';
 import sv from '../language/sv.js';
 import { agentName } from './agents.js';
 import { ago, createFeed, el, plural, titleOf, today } from './feed.js';
+import { captionOf, compareWords, detailOf, GAP, halfWidth, view } from './viewer.js';
 
 window.__inSwedish(sv);
 
@@ -50,7 +51,6 @@ function half(picture, side) {
   box.append(img, el('b', 'tag', side === 'before' ? t('Before') : t('After')));
   return box;
 }
-const GAP = 8, halfWidth = (img) => (img.naturalWidth - GAP) / 2;
 /** The frame is 16:9 from the start, so that nothing jumps. A picture of nearly that shape fills it, any other stands in it whole. */
 function fit(img, box) {
   const w = halfWidth(img), h = img.naturalHeight, shape = w / h, frame = 16 / 9;
@@ -61,10 +61,6 @@ function fit(img, box) {
   box.style.setProperty('--shape', shape);
 }
 
-/** What stands under a picture: the place, as its agent wrote it, and the time and quality. */
-const detailOf = (p) => p.detail.replace('highest quality', t('highest quality')); // caption() in parse.js
-const captionOf = (p, u) => [p.place || u.title, detailOf(p)].filter(Boolean).join(', ');
-
 function card(u) {
   const article = el('article', 'update'), title = titleOf('h2', u), by = el('p', 'by');
   title.id = `u${u.id}`;
@@ -74,14 +70,24 @@ function card(u) {
   u.pictures.forEach((p, i) => {
     const pair = el('button', 'pair'), words = el('span', 'place');
     pair.type = 'button';
-    pair.setAttribute('aria-label', t('Compare before and after: {place}', { place: captionOf(p, u) }));
+    pair.setAttribute('aria-label', compareWords(p, u));
     words.append(Object.assign(el('span', '', p.place), { lang: 'en' }));
     if (p.detail) words.append(el('small', '', detailOf(p)));
     pair.append(half(p, 'before'), half(p, 'after'), words);
     pair.addEventListener('click', () => view(u, i));
     article.append(pair);
+    if (p.at && feed.copy?.built) article.append(visit(u, p));
   });
   return article;
+}
+/** Into the game, to the street nearest to where the picture was taken. */
+function visit(u, p) {
+  if (!feed.isLive(u)) return el('p', 'visit', t('Finished, and in the next version of the game'));
+  const a = el('a', 'visit', t('Ride there'));
+  a.href = `./?ride&x=${p.at.x}&z=${p.at.z}`;
+  a.setAttribute('aria-label', `${t('Ride there')}: ${captionOf(p, u)}`);
+  a.addEventListener('click', () => history.replaceState(null, '', `#u${u.id}`)); // the way back leads to this entry
+  return a;
 }
 function small(list) {
   const box = el('section', 'small'), ul = el('ul');
@@ -108,7 +114,7 @@ function render() {
   let i = 0;
   for (; i < list.length && left > 0.01; i++) {
     const u = list[i];
-    if (u.pictures.length) { close(); wanted.push([`card ${u.id}`, card, u]); left--; } else { group.push(u); left -= 0.1; }
+    if (u.pictures.length) { close(); wanted.push([`card ${u.id} ${feed.copy?.built && feed.isLive(u)}`, card, u]); left--; } else { group.push(u); left -= 0.1; }
   }
   close();
   const box = $('list'), keep = new Set(wanted.map(([key]) => key));
@@ -202,49 +208,6 @@ $('more').addEventListener('click', async () => {
   button.textContent = t('Show more');
 });
 const nodesShown = () => $('list').querySelectorAll('article, li').length;
-
-// --- One picture, large: a line to pull between before and after
-
-const viewer = $('viewer'), stage = viewer.querySelector('.stage'), wipe = $('wipe');
-const [imgBefore, imgAfter] = stage.querySelectorAll('img');
-let viewed = null, at = 0;
-const pull = (to) => { wipe.value = to; stage.style.setProperty('--x', `${wipe.value}%`); wipe.setAttribute('aria-valuetext', t('{percent} percent after', { percent: 100 - Math.round(wipe.value) })); };
-function view(update, index) {
-  viewed = update; at = index;
-  const p = update.pictures[index], many = update.pictures.length > 1;
-  $('viewer-place').textContent = captionOf(p, update);
-  stage.style.setProperty('--shape', 16 / 9);
-  stage.classList.remove('ready');
-  imgBefore.src = imgAfter.src = p.src;
-  for (const [name, step] of [['previous', -1], ['next', 1]]) {
-    const b = viewer.querySelector(`[data-do=${name}]`);
-    b.hidden = !many;
-    b.disabled = !update.pictures[index + step];
-  }
-  pull(50);
-  if (!viewer.open) { viewer.showModal(); wipe.focus(); history.pushState({ viewer: true }, ''); }
-}
-// On a phone the back button is how you close a picture.
-addEventListener('popstate', () => { if (viewer.open) viewer.close(); });
-viewer.addEventListener('close', () => { if (history.state?.viewer) history.back(); });
-if (history.state?.viewer) history.replaceState(null, ''); // loaded again with a picture open
-imgAfter.addEventListener('load', () => {
-  const w = halfWidth(imgAfter);
-  stage.style.setProperty('--shape', w / imgAfter.naturalHeight);
-  viewer.style.setProperty('--viewer-shape', w / imgAfter.naturalHeight);
-  stage.style.setProperty('--full', imgAfter.naturalWidth / w);
-  stage.style.setProperty('--gap', (w + GAP) / w);
-  stage.classList.add('ready');
-});
-wipe.addEventListener('input', () => pull(wipe.value));
-const pullTo = (e) => { const r = stage.getBoundingClientRect(); pull((e.clientX - r.left) / r.width * 100); };
-stage.addEventListener('pointerdown', (e) => { if (e.button) return; stage.setPointerCapture(e.pointerId); pullTo(e); });
-stage.addEventListener('pointermove', (e) => { if (stage.hasPointerCapture(e.pointerId)) pullTo(e); });
-viewer.addEventListener('click', (e) => {
-  const what = e.target.dataset?.do;
-  if (what === 'close' || e.target === viewer) viewer.close();
-  else if (what) view(viewed, at + (what === 'next' ? 1 : -1));
-});
 
 // --- Start
 

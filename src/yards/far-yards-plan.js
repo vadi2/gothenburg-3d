@@ -148,7 +148,8 @@ const bands = Array.from({ length: BANDS }, (_, i) => [[i, i + 0.8], [i + 0.8, i
   return [i % 2 ? '#524f4a' : '#75716a', [at(SQUARE[0], a), at(SQUARE[0], b), at(SQUARE[1], b), at(SQUARE[1], a)]];
 });
 /** Round beds with a wall: middle, how far it reaches and how high it is, metres. The height is a guess. */
-export const BEDS = [[5322.6, -945.4, 2.3, 0.45], [4790, -837.2, 3.4, 0.4]];
+export const BEDS = [[5322.6, -945.4, 2.3, 0.45], [4790, -837.2, 3.4, 0.4], // the last four: before the hospital in Högsbo
+  [-2106.5, 4453.5, 1.8, 0.5], [-2108.2, 4460.1, 1.6, 0.5], [-2106, 4463.8, 2.6, 0.5], [-2107.8, 4473.4, 1.8, 0.5]];
 
 // Edges that two of the courts below share: sand and blue, green and blue, and the path between blue and green at the school
 const SHORE = [[4822.5, -764], [4823.4, -768.5], [4825, -770.2], [4828, -769.8], [4830.5, -768], [4834, -766], [4837, -762.5], [4834, -757.5]];
@@ -333,10 +334,11 @@ export const ROWS = [
 
 /**
  * The parking deck of the hospital. `ring`: its corners as in far-houses.json, `high`: its edge above the lowest of them, `rows` as above, on it.
- * The base map has the western half at 52.7 m above the sea, the eastern one at 54, the stair houses at 55.6 and the ground west of it at 47.4; in the game it is level, and the ground 2 to 4 m higher.
+ * The base map has the western half at 52.7 m above the sea, the eastern one at 54, the stair houses at 55.6 and the ground west of it at 47.4; in the game the ground is 2 to 4 m higher.
+ * `split`: rows east of this x stand so much higher, on what `deck` in eastern-estates.js puts on its roof.
  */
 export const DECK = {
-  ring: [[5205.1, -1449.6], [5174, -1450.2], [5172.8, -1348], [5203.8, -1347.5]], high: 7,
+  ring: [[5205.1, -1449.6], [5174, -1450.2], [5172.8, -1348], [5203.8, -1347.5]], high: 7, split: [5188.85, 1.3],
   rows: [
     [5177, -1443.5, 5176.2, -1361, 34, 0, 95], [5186.3, -1441.7, 5186.3, -1434.2, 4, 0, 85], [5186.1, -1418.5, 5186, -1356, 26, 0, 97],
     [5192, -1442.3, 5192, -1432.3, 5, 0, 100], [5191.7, -1417, 5191.4, -1364.5, 22, 0, 86],

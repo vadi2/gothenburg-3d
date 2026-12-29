@@ -45,6 +45,11 @@ export function openCity({ buildings, segments, water }) {
     refile: (h) => blocks.insert(h, h.box.minx, h.box.minz, h.box.maxx, h.box.maxz),
     /** The streets, paths and rails whose surface covers a point: [{s, ...}]. Bridges only if asked for. */
     linesAt: (x, z, grow = 0) => lines.at(x, z).filter((e) => distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < (e.hw + grow) ** 2),
+    /** Is this the shelter of a tram stop high on a viaduct: on a raised footway, close beside the tracks? The streets on the map pass below it. */
+    onViaduct(h) {
+      const covers = (x, z) => this.linesAt(x, z).some((e) => e.s.c === 'footway' && e.s.br && e.s.lv > 0) && this.linesAt(x, z, 3).some((e) => e.s.c === 'tram');
+      return h.b.c === 'shelter' && share(this.pointsIn(h), covers) > 0.6;
+    },
     wetAt: (x, z) => wet.at(x, z).find(({ tests }) => tests[0](x, z) && !tests.slice(1).some((t) => t(x, z)))?.w ?? null,
     buildingsAt: (x, z) => [...new Set(blocks.at(x, z))].filter((h) => inside(h, x, z)),
     /** The house whose wall runs through a point, and the way out of it: { h, nx, nz }, or null. Canopies have no walls, only posts. */

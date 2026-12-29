@@ -57,7 +57,7 @@ function between({ N }, d, p, fu, fv) {
 export function fineHeights(buf, cols, rows) {
   const [count, N] = new Uint32Array(buf, 0, 2), cells = new Uint32Array(buf, 8, count), side = N + 1, n = count * side * side, from = 8 + 4 * count;
   if (buf.byteLength !== from + 2 * n) throw new Error(`terrain-fine.bin: ${buf.byteLength} bytes, expected ${from + 2 * n}`);
-  const low = new Uint8Array(buf, from, n), high = new Uint8Array(buf, from + n, n), d = new Float32Array(n), at = new Uint16Array(cols * rows), above = new Int32Array(side);
+  const low = new Uint8Array(buf, from, n), high = new Uint8Array(buf, from + n, n), d = new Float32Array(n), at = new Uint32Array(cols * rows), above = new Int32Array(side);
   for (let p = 0, k = 0, i = 0; p < count; p++) {
     at[i += cells[p]] = p + 1;
     above.fill(0);

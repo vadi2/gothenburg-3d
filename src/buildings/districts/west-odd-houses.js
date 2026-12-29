@@ -21,7 +21,7 @@ export const LOOKS = {
   brackeRow: house(WHITE, { blind: 1, gable: WHITE, roof: 'gabled', pitch: 0.55, tiles: 2, felt: '#d09a7c', plain: 1, lights: 1,
     terrace: { unit: 7.2, white: FRAME, fronts: [
       { to: [0.1, -1], parts: [{ door: '#6d4a35', u: 4.6, w: 1 }, pane(3, 1, 2.6)] },
-      { to: [-0.1, 1], parts: [{ door: '#6d4a35', u: 0.9, w: 1, over: 1 }, pane(2, 3.4, 1.6)] },
+      { to: [-0.1, 1], parts: [{ door: '#6d4a35', u: 5.3, w: 1, over: 1 }, pane(2, 2.2, 1.6)] }, // in pairs, between the pairs of garages
     ] } }),
   sannSix: slab(WHITE, { felt: '#a37468', pitch: 0.5, hall: 2, boxes: { col: '#85797a', sill: 0.7, at: [0.09, 0.25, 0.41, 0.58, 0.74, 0.91], wide: 3, to: [0.08, -1] } }),
   jattestenNew: house(LIGHT, { roof: 'gabled', wings: 1, pitch: 0.25, sheet: '#4d565b', fresh: 1 }),
@@ -40,7 +40,7 @@ export const LOOKS = {
   schoolModules: low('#c8cac7', { cap: '#b4babb', deck: ['#8f9797'], fresh: 1 }),
   schoolLong: house('#7d4f43', { roof: 'gabled', pitch: 0.12, sheet: '#5f6a6f', plain: 1, lights: 0, fresh: 1 }),
   greyHips: house(WHITE, { roof: 'hipped', wings: 1, pitch: 0.35, sheet: '#8b9091', plain: 1, lights: 0 }),
-  greenHips: house(LIGHT, { roof: 'hipped', pitch: 0.55, sheet: '#77827c', plain: 1, lights: 0 }),
+  greenHips: house(LIGHT, { roof: 'hipped', pitch: 0.55, sheet: '#7d827c', plain: 1, lights: 0 }),
   whiteThree: slab(WHITE, { pitch: 0.3, felt: '#a59891', balcony: { cols: ['#c9ccca'], every: 3, from: 0, to: [-0.23, -0.97] } }),
   hoodHall: house(LIGHT, { roof: 'gabled', pitch: 0.08, sheet: '#868d8c', plain: 1, lights: 0, fresh: 1, hood: [16, 2.8, 1.1, '#868d8c', 0, '#9cacb4'] }),
   whiteCourt: low(WHITE, { cap: '#e2e1da', board: 0.6, deck: ['#9c8272'],
@@ -78,7 +78,7 @@ const HOUSES = [
   [-3153.2, -1719.3, 'creamRow'], [-3165.4, -1756.8, 'creamRow'], [-3129.4, -1745.8, 'creamRowOrange'], [-3141.8, -1783.2, 'creamRowBrown'], [-3162.6, -1640, 'gableRow'],
   [-2923.1, -2379.4, 'schoolModules'], [-3069.7, -2425.1, 'schoolLong'], [-3534.8, -1939.8, 'greyHips'], [-3397.2, -843.5, 'greenHips'],
   [-3213.6, -441.1, 'whiteThree'], [-3231.2, -445.4, 'whiteThree'], [-3248.8, -449.7, 'whiteThree'], [-3525.9, -225.3, 'hoodHall'],
-  [-3783.9, 397.7, 'whiteCourt'], [-3788.2, -610.5, 'clubCream'], [-3359, 382.7, 'clubDark'], [-3033.8, -541.8, 'brickLow'], [-3030.8, -423.4, 'copperVilla'],
+  [-3785, 396.8, 'whiteCourt'], [-3788.2, -610.5, 'clubCream'], [-3359, 382.7, 'clubDark'], [-3033.8, -541.8, 'brickLow'], [-3030.8, -423.4, 'copperVilla'],
   [-3640.9, 25.5, 'careHips'], [-3635.1, -14.6, 'careDormers'], [-3760.5, 71, 'brownRow'], [-3217.3, 552.7, 'wasteHall'], [-3744.2, -16.5, 'blueGreyHall'],
   [-3713.6, -120.1, 'brownHips'], [-2991.8, -462.7, 'nurseryDark'], [-3452.1, -331.7, 'nurseryGrey'], [-2988.4, -2367.9, 'nurseryBrown'],
   [-3015.6, -2394.2, 'schoolRed'], [-3041.9, -2450, 'schoolRed', 0, 0, '#66757e'], [-3047.6, -2449.5, 'schoolRed', 0, 0, '#66757e'],

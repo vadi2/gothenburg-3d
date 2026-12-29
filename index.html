@@ -23,11 +23,17 @@
     <div id="loading-msg" data-t>Loading</div>
     <div class="bar" data-t role="progressbar" aria-label="Loading the city" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="loading-bar"></div></div>
     <p id="loading-fact"></p>
-    <button id="loading-again" type="button" data-t hidden>Try again</button>
     <div id="loading-say" role="status"></div>
+    <div id="trouble" role="alertdialog" aria-labelledby="trouble-what" aria-describedby="trouble-why" hidden>
+      <h1 id="trouble-what"></h1>
+      <p id="trouble-why"></p>
+      <button id="trouble-again" type="button" data-t>Try again</button>
+      <button id="trouble-lighter" type="button" data-t hidden>Lighter version</button>
+    </div>
   </div>
   <div id="hud" hidden>
     <ul id="hud-help" data-t aria-label="Keys"></ul>
+    <div id="hud-travel" role="group" data-t aria-label="How you get around"><button type="button" data-t title="By bike (G)">Ride</button><button type="button" data-t title="On foot (G)">Walk</button></div>
     <div id="hud-card">
       <div id="hud-speed"><b>0</b> <span>km/h</span></div>
       <div id="hud-place">
@@ -40,26 +46,126 @@
   <nav id="hud-menu" data-t aria-label="Game">
     <button id="help-toggle" type="button" data-t title="All keys (H)" aria-controls="hud-help" aria-expanded="false">Keys</button>
   </nav>
-  <a id="updates-link" href="/updates.html" target="_blank" data-t>How it's built</a>
+    <a id="updates-link" href="/updates.html" target="_blank" data-t>Made with AI</a>
   <a id="credits-link" href="/credits.html" target="_blank" data-t>Credits &amp; data</a>
+  <button id="contact-link" type="button" popovertarget="contact" data-t>Contact</button>
+  <div id="contact" popover>
+    <p data-t>Do you have ideas, or would you like to use this city as part of something? Write to me:</p>
+    <a href="mailto:vperetokin@hey.com?subject=Gothenburg%203D">vperetokin@hey.com</a>
+  </div>
   <script>
     window.__inSwedish(window.__words);
     function t(english) { return document.documentElement.lang === 'sv' ? window.__words[english] : english; }
-    // By itself, so that it also works when the game's own script does not arrive.
-    window.__loadFailed = function (why) {
-      var el = function (id) { return document.getElementById(id); }, again = el('loading-again');
-      el('loading').classList.add('failed');
-      el('loading').setAttribute('role', 'alert');
-      el('loading-msg').textContent = t('The city could not be loaded.');
-      el('loading-fact').textContent = why || t('Check your connection and try again.');
-      again.hidden = false;
-      again.onclick = function () { location.reload(); };
-      again.focus();
-    };
-    addEventListener('error', function (e) {
-      if (e.target.tagName === 'SCRIPT') window.__loadFailed();
-      else if (!window.__booting && e.message) window.__loadFailed(t('This browser could not start the 3D view (WebGL 2).'));
-    }, true);
+    // What the page says when the game cannot go on, with a way on. By itself, so that it also works when the game's own script does not arrive.
+    (function () {
+      var MARK = 'gothenburg3d.running', LEVEL = 'gothenburg3d.quality';
+      var SAY = {
+        network: [t('The city could not be loaded.'), t('Check your connection and try again.')],
+        webgl: [t('This browser cannot show the city.'), t('It needs WebGL 2, which today’s Chrome, Edge, Firefox and Safari have. If yours is one of them, look in its settings: hardware acceleration may be switched off.')],
+        graphics: [t('The graphics card stopped drawing.'), t('This happens when its memory runs out, or after the computer has been asleep.')],
+        memory: [t('The city needs more memory than there is.'), t('It helps to close other tabs and programs.')],
+        stopped: [t('The city stopped unexpectedly last time.'), t('This is often because the computer runs out of memory. It helps to close other tabs and programs.')],
+        other: [t('The city could not be loaded.'), t('Something went wrong here. Another try may help.')]
+      };
+      function el(id) { return document.getElementById(id); }
+      function attempt(fn) { try { return fn(); } catch (e) { return null; } } // storage can be switched off
+      function noMemory(err) { return /out of memory|allocation (failed|size overflow)|(could not|cannot|failed to) allocate/i.test(err && err.message || err); }
+
+      /** To the next lighter version: from Cinematic to Standard, from there to `?light` (quality.js). */
+      function lighten() {
+        var url = new URL(location.href);
+        if ((url.searchParams.get('quality') || attempt(function () { return localStorage.getItem(LEVEL); })) === 'cinematic') {
+          attempt(function () { localStorage.setItem(LEVEL, 'standard'); });
+          url.searchParams.set('quality', 'standard');
+        } else url.searchParams.set('light', '1');
+        location.replace(url);
+      }
+      function setAside(on) { document.querySelectorAll('body > :not(#loading):not(script)').forEach(function (e) { e.inert = on; }); }
+      /** kind: one of SAY, or a title and a text (which may speak of graphics, so the whole kind is compared). button: what the way on is called. */
+      function show(kind, again, button) {
+        var says = SAY[kind] || kind, heavy = /^(graphics|memory|stopped)$/.test(kind) && !new URLSearchParams(location.search).has('light');
+        el('trouble-what').textContent = says[0];
+        el('trouble-why').textContent = says[1] + (heavy ? ' ' + t('The lighter version needs less.') : '');
+        el('trouble-lighter').hidden = !heavy;
+        el('trouble-lighter').onclick = lighten;
+        el('trouble-again').onclick = again;
+        el('trouble-again').textContent = button || t('Try again');
+        el('trouble').hidden = false;
+        el('loading').classList.remove('done');
+        el('loading').classList.add('failed');
+        setAside(true);
+        el('trouble-again').focus();
+      }
+      function hide() { el('trouble-again').blur(); /* or a screen reader does not notice a second question right after this one */ el('trouble').hidden = true; el('loading').classList.remove('failed'); setAside(false); }
+
+      /** Something to decide before the city begins. Resolves when the visitor goes on; never once the game is over. */
+      function ask(kind, button) {
+        return new Promise(function (go) {
+          if (over) return;
+          asking = true;
+          mark();
+          show(kind, function () { asking = false; mark(); hide(); go(); }, button);
+        });
+      }
+      window.__ask = ask; // for graphics-card.js
+
+      // The tab may die altogether, and then nobody can say anything. So a mark stands in this tab's own storage while the city is there or on its
+      // way, and goes when the page is left in the normal way. If it is still there, the tab died. A closed tab takes it along, and another tab has its own.
+      // Only a duplicated tab gets a copy. So as long as a page lives it holds a lock with the name of its mark, which the browser lets go of when it dies.
+      // A phone or a full computer puts away a page that nobody looks at, without a word. That is no crash; but whoever looks elsewhere while the city loads may have one.
+      var id = MARK + '.' + Math.random().toString(36).slice(2), over = false, left = false, asking = false;
+      var last = attempt(function () { return sessionStorage.getItem(MARK); });
+      function mark() {
+        var on = !over && !left && !asking && !(document.hidden && window.__game && window.__game.ready);
+        attempt(function () { if (on) sessionStorage.setItem(MARK, id); else sessionStorage.removeItem(MARK); });
+      }
+      window.__mark = mark; // for main.js, when the city is ready
+      mark();
+      addEventListener('pagehide', function () { left = true; mark(); });
+      addEventListener('pageshow', function (e) { if (e.persisted) { left = false; mark(); } });
+      document.addEventListener('visibilitychange', mark);
+      if (navigator.locks) navigator.locks.request(id, function () { return new Promise(function () {}); }).catch(function () {});
+      if (last && !document.wasDiscarded) window.__held = Promise.resolve(navigator.locks && navigator.locks.query()).catch(function () {}).then(function (locks) {
+        if (over) return new Promise(function () {});
+        if (locks && locks.held.some(function (l) { return l.name === last; })) return;
+        return ask('stopped');
+      });
+
+      // A phone takes the graphics card's memory away while its screen is off. Nobody was looking then, so the page loads again by itself, once it is
+      // seen, where it was (main.js, stop). Not twice in a short time, not without storage, which has to say when the last time was, and not while it asks
+      // after a crash which version to load.
+      var AGAIN = 'gothenburg3d.again', JUST = 5000, SOON = 120000, shown = 0; // ms: how long after one looks again a loss still counts as one in the dark, and how long after such a load the next one is told
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) shown = Date.now(); });
+      function lostInTheDark() {
+        return (document.hidden || Date.now() - shown < JUST) && attempt(function () { return Date.now() - sessionStorage.getItem(AGAIN) > SOON; });
+      }
+      function loadAgain() {
+        if (navigator.onLine === false) return show('graphics', function () { location.reload(); }); // a phone that wakes up may have no network yet, and the browser's own page says less
+        attempt(function () { sessionStorage.setItem(AGAIN, Date.now()); });
+        location.reload();
+      }
+
+      /** kind: one of SAY, or an error. The first one counts: what follows is mostly its consequence. */
+      window.__trouble = function (kind) {
+        if (over || left) return;
+        over = true;
+        mark();
+        if (!SAY[kind]) kind = noMemory(kind) ? 'memory' : /webgl|SyntaxError/i.test(kind && kind.message || kind) ? 'webgl' : 'other'; // SyntaxError: a browser too old to read the game
+        window.__held = new Promise(function () {}); // the city does not begin behind the message
+        if (window.__game && window.__game.stop) window.__game.stop();
+        if (kind === 'graphics' && !asking && lostInTheDark()) {
+          if (document.hidden) document.addEventListener('visibilitychange', loadAgain, { once: true }); else loadAgain();
+        } else show(kind, function () { location.reload(); });
+      };
+      window.__noMemory = noMemory;
+      function ours(e) { return !e.filename || e.filename.indexOf(location.origin) === 0; }
+      addEventListener('error', function (e) {
+        if (e.target.tagName === 'SCRIPT') { if (!window.__booting && e.target.type === 'module') window.__trouble('network'); } // others are not ours: an extension of the browser puts them here
+        else if (e.message && (!window.__booting && ours(e) || noMemory(e.message))) window.__trouble(e.message);
+      }, true);
+      addEventListener('unhandledrejection', function (e) { if (noMemory(e.reason)) window.__trouble('memory'); });
+      el('c').addEventListener('webglcontextlost', function () { window.__trouble('graphics'); });
+    })();
   </script>
   <script type="module" src="/src/core/loading.js"></script>
   <script type="module" src="/src/main.js"></script>

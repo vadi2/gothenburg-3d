@@ -72,7 +72,7 @@ export function drawSlipway(structure, ground, water, foot) {
         const [t0, t1] = [i / n, (i + 1) / n], luck = hash(r, i, 1), moss = luck < 0.45 ? (0.05 + 0.2 * luck) / ROW / rows : 0; // in the joint beside the rail
         flat(spot(s0, t0), spot(s0, t1), spot(s1 - moss, t1), spot(s1 - moss, t0), 0, hash(r, i, 2) < 0.3 ? 'worn' : 'slip');
         if (moss) flat(spot(s1 - moss, t0), spot(s1 - moss, t1), spot(s1, t1), spot(s1, t0), 0.005, 'moss');
-        flat(spot(s1, t0), spot(s1, t1), spot(s2, t1), spot(s2, t0), 0.012, 'rust');
+        flat(spot(s1, t0), spot(s1, t1), spot(s2, t1), spot(s2, t0), 0.012, 'old-rust');
       }
     }
   }

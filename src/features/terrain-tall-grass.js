@@ -1,7 +1,8 @@
-// Tall yellow grass where nobody mows: beside the highways, on the natural banks of the small rivers and on the shores at
-// Röda Sten and in Frihamnen. All of it is invented, but always in the same places. It is placed around the rider only, in one instanced mesh.
+// Tall yellow grass where nobody mows: beside the highways, on the natural banks of the small rivers, on the shores at
+// Röda Sten and in Frihamnen, and on the unmown meadows of landuse.json. All of it is invented, but always in the same places. It is placed around the rider only, in one instanced mesh.
 import { Grid } from '../core/spatial.js';
 import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
+import { UNMOWN } from '../core/landuse-mesh.js';
 import { inParkHarbour } from '../bridges/park-harbour.js';
 import { toWild } from '../bridges/frihamnen-shore.js';
 import { likeMesh } from '../core/warm-programs.js';
@@ -37,7 +38,7 @@ export default {
     ctx.prepare(likeMesh(material));
     ctx.sky?.onChange?.((sky) => material.color.setScalar(sky.rain ? 0.75 : 1));
 
-    const banks = new Grid(32), tracks = new Grid(32), squares = new Grid(40);
+    const banks = new Grid(32), tracks = new Grid(32), squares = new Grid(40), meadows = new Grid(40);
     ctx.load('roads').then(({ segments }) => {
       for (const { t, p } of segments) if (t === 'rail') for (let i = 0; i + 3 < p.length; i += 2) {
         const [ax, az, bx, bz] = [p[i] / 10, -p[i + 1] / 10, p[i + 2] / 10, -p[i + 3] / 10];
@@ -46,18 +47,20 @@ export default {
     });
     const onTrack = (x, z) => { for (const [ax, az, bx, bz] of tracks.near(x, z, TRACK)) if (distSqToSegment(x, z, ax, az, bx, bz) < TRACK * TRACK) return true; return false; };
     ctx.load('landuse').then(({ landuse }) => { // the terrain's map of paved ground is too coarse to know them
-      for (const l of landuse) if (l.c === 'plaza' || l.c === 'pedestrian') {
+      for (const l of landuse) if (l.c === 'plaza' || l.c === 'pedestrian' || (l.c === 'meadow' && l.yard === UNMOWN)) {
         const rings = l.r.map(flatToXZArray), b = ringBounds(rings[0]);
-        squares.insert(rings, b.minx, b.minz, b.maxx, b.maxz);
+        (l.c === 'meadow' ? meadows : squares).insert(rings, b.minx, b.minz, b.maxx, b.maxz);
       }
     });
-    const onSquare = (x, z) => squares.at(x, z).some(([ring, ...holes]) => pointInRing(x, z, ring) && !holes.some((h) => pointInRing(x, z, h)));
+    const within = (areas) => (x, z) => areas.at(x, z).some(([ring, ...holes]) => pointInRing(x, z, ring) && !holes.some((h) => pointInRing(x, z, h)));
+    const onSquare = within(squares), onMeadow = within(meadows);
     ctx.load('water').then(({ water }) => addBanks(banks, water));
     const highway = (s) => HIGHWAYS.has(s.cls), high = (s) => s.bridge;
     /** 0: none; the larger, the denser. more: m around x,z where there might be some. */
     const wild = (x, z, more) => {
       if (rodaSten(x, z) < RODA_STEN.deep + more) return !more && rodaSten(x, z) < 0.6 ? 0 : 0.75;
       if (toWild(x, z) <= more) return 0.9;
+      if (more ? meadows.near(x, z, more).length : onMeadow(x, z)) return 0.1; // in patches, or the nearest use up all the tufts there are
       let near = BANK + more;
       for (const e of banks.near(x, z, near)) {
         const d = Math.sqrt(distSqToSegment(x, z, e[0], e[1], e[2], e[3]));
@@ -84,8 +87,8 @@ export default {
       }
       return false;
     };
-    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !ctx.terraceAt?.(x, z) && !parked(x, z) && !onSquare(x, z) && !onTrack(x, z) && !(ctx.trackBedAt?.(x, z) > 0) && !onEdge(x, z) && !ctx.nearestRoad(x, z, 12, high)
-      && !(ctx.nearestRoad(x, z, 13.1) && WIDTHS.some(([w, like]) => ctx.nearestRoad(x, z, w / 2 + CLEAR, like)));
+    const free = (x, z) => !(terrain.woodAt?.(x, z) > 0.5) && !terrain.rockAt(x, z) && !ctx.blockedAt(x, z) && !ctx.bridges?.inWater(x, z) /* where a pier lies over it */ && !ctx.farPaved?.(x, z) && !ctx.terraceAt?.(x, z) && !parked(x, z) && !onSquare(x, z) && !onTrack(x, z) && !(ctx.trackBedAt?.(x, z) > 0) && !onEdge(x, z) && !ctx.nearestRoad(x, z, 12, high)
+      && !(ctx.nearestRoad(x, z, 13.1) && WIDTHS.some(([w, like]) => ctx.nearestRoad(x, z, w / 2 + CLEAR, like))) && !(ctx.streetDetails?.pavedAt?.(x, z) > 0);
     const tuftsIn = (bx, bz) => {
       const out = [], n = Math.round(BLOCK / STEP);
       if (!wild((bx + 0.5) * BLOCK, (bz + 0.5) * BLOCK, BLOCK * 0.75)) return out;
@@ -101,12 +104,15 @@ export default {
       return out;
     };
 
-    let bays = ctx.baysAt, beds = ctx.trackBedAt;
+    let bays = ctx.baysAt, beds = ctx.trackBedAt, pavements = ctx.streetDetails?.pavedAt;
     const at = new THREE.Vector2(Infinity, 0), blocks = new Map(), to = level.reach + MOVE;
     const m = new THREE.Matrix4(), pos = new THREE.Vector3(), size = new THREE.Vector3(), turn = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), colour = new THREE.Color();
     ctx.onUpdate((dt) => {
       if (!terrain.woodAt || !ctx.trees) return;
-      if (bays !== ctx.baysAt || beds !== ctx.trackBedAt) { bays = ctx.baysAt; beds = ctx.trackBedAt; blocks.clear(); at.x = Infinity; } // car parks and the ballast between tracks are laid out later
+      if (bays !== ctx.baysAt || beds !== ctx.trackBedAt || pavements !== ctx.streetDetails?.pavedAt) { // car parks, the ballast between tracks and the pavements are laid out later
+        bays = ctx.baysAt; beds = ctx.trackBedAt; pavements = ctx.streetDetails?.pavedAt;
+        blocks.clear(); at.x = Infinity;
+      }
       if (!edges && ctx.plotEdges) { listEdges(); blocks.clear(); at.x = Infinity; }
       const { x, y, z } = camera.position;
       if (y - ctx.heightAt(x, z) > MAX_ABOVE) { mesh.visible = false; at.x = Infinity; return; }
@@ -117,7 +123,9 @@ export default {
         let list = blocks.get(key);
         if (!list) {
           if (performance.now() > end) { ctx.loading.more(); return; }
-          blocks.set(key, list = tuftsIn(bx, bz));
+          const was = ctx.placing;
+          ctx.placing = true; // walls only: a car that passes would leave a gap, or hide the pavement beside it from streetDetails
+          try { blocks.set(key, list = tuftsIn(bx, bz)); } finally { ctx.placing = was; }
         }
         for (const t of list) { const d = Math.hypot(t.x - x, t.z - z); if (d < to) found.push([d, t]); }
       }

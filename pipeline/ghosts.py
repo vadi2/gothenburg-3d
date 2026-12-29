@@ -22,7 +22,7 @@ LIST = pathlib.Path(__file__).with_name("ghosts.json")
 EDGE, ROOF = .4, .3  # share of the outline with an edge of the city's within 2 m, and of the ground under a roof: below both nobody knows it
 SOUTH, GAP = -2800, 250  # m: the border runs south of this north; what lies there within the city's outermost houses, GAP wide woods and all, is inside its map
 # First corners of outlines that a landmark in src/ is built on, whose look somebody read off a photo, or that stand in the city's photo of 2025.
-KEEP = {(-5380, -7846), (-31752, -37641), (-31617, -36634), (-29711, -36370), (-12126, 3175), (-10849, -9796), (-9840, 1558), (-9700, 1472),
+KEEP = {(-5380, -7846), (-31617, -36634), (-29711, -36370), (-12126, 3175), (-10849, -9796), (-9840, 1558), (-9700, 1472),
         (-9677, 1568), (-9239, 1891), (-8262, 1533), (-8237, 1313), (-8232, 1678), (-8134, 1603), (-7667, 7226),
         (-4855, 8899), (-3819, 8570), (-3315, 6292), (-2658, 8014), (-2046, 10442), (-1757, 9758), (-1713, 10418),
         (-1602, 9299), (1578, 7864), (4929, -19969), (5285, -771), (7692, -11392), (958, 10728), (13502, -7040),
@@ -49,6 +49,17 @@ GONE = {(-3866, -15276),  # between Folkskolegatan and Brunnsgatan: a playground
         (-19279, -27521), (-19133, -27484), (-19254, -27396), (-19199, -27508),  # four sheds in the park's work yard, gone in 2025: src/features/landmarks/park-yard.js has what stands there
         (5212, 22704), (8014, 24262),  # in Brunnsbo: a paved bay for a car, a lawn
         }
+GONE |= {  # T65
+        (19302, -22555), (12091, -22980),  # Krokslätt: the shadow of a mast on the paving in front of a hall, and that of a house in its yard
+        (13593, -22624),  # a garden with a tree there
+        (17318, -17562), (17459, -17420), (17504, -17408), (17410, -17455),  # huts where the hotel's tower stands now: src/features/landmarks/the-book.js
+}
+GONE |= {(-16658, 23204)}  # T73, Slätta Damm: a parked car on the drive before the long terrace
+GONE |= {  # T64, Krokslätt south of z 2300, once T53's: heights by guess, and no roof in the photo of 2025
+        (12990, -23246),  # the lawn behind a villa, with the villa's shadow on it
+        (10041, -26456),  # bare wood beside a car park
+        (12464, -29532), (18557, -25018),  # paving under a tree; a vegetable bed
+}
 # Outlines of something open that people walk through: a white frame of timber in front of Chalmers.
 OPEN = {(4929, -19969)}
 

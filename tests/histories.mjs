@@ -1,7 +1,7 @@
 // "About this building" (src/features/histories.js, src/ui/histories.js), with two texts of its own: off by default and nothing fetched; a click on the building or its sign opens
 // the card, any other house nothing, and the click on a street still lands. With mouse, keys and on a phone. The real texts: histories-city.mjs. Build first (npm run build).
 // Usage: node tests/histories.mjs [outDir]
-// run-all: 60 s, 2 GB
+// run-all: 60 s, 4 GB
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -30,8 +30,9 @@ const story = (id, name, at) => ({ id, name, at: [at], years: '1700', en: `The s
 
 /** Two houses with a text and one without, chosen in the page: { mine, other, plain } as [x, z]. */
 async function visit({ status = 200, ...options } = {}) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options }), page = await context.newPage(), errors = [], asked = [], answer = { status, histories: [] };
+  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options }), page = await context.newPage(), errors = [], asked = [], linked = [], answer = { status, histories: [] };
   page.on('pageerror', (e) => errors.push(String(e)));
+  await context.route('**/history-links.json', (route) => { linked.push(1); return route.fulfill({ status, json: { links: [{ en: ['story'], url: { en: 'https://example.com/story' } }] } }); });
   await context.route('**/histories.json', (route) => { asked.push(1); return route.fulfill({ status: answer.status, json: { histories: answer.histories } }); });
   await paceFrames(page);
   await startUndrawn(page);
@@ -50,7 +51,7 @@ async function visit({ status = 200, ...options } = {}) {
   if (houses.length < 3) throw new Error('no three houses for the test');
   const [mine, other, plain] = houses;
   answer.histories = [story('mine', EVIL, mine), story('other', 'Grannen', other)];
-  return { page, context, errors, asked, answer, mine, other, plain };
+  return { page, context, errors, asked, linked, answer, mine, other, plain };
 }
 const mode = (page) => page.evaluate(() => window.__game.ctx.mode);
 const heading = (page) => page.evaluate(() => document.querySelector('#histories .card:not([hidden]) h2')?.textContent ?? null);
@@ -91,22 +92,24 @@ const takeOff = async (page) => {
 };
 
 async function desktop() {
-  const { page, context, errors, asked, mine, other, plain } = await visit(), toggle = page.locator('#histories-toggle');
+  const { page, context, errors, asked, linked, mine, other, plain } = await visit(), toggle = page.locator('#histories-toggle');
   const signs = () => page.locator('#histories .sign:visible').count();
-  same('off at the start', [await toggle.getAttribute('aria-pressed'), await page.locator('#histories').count(), asked.length], ['false', 0, 0]);
+  same('off at the start', [await toggle.getAttribute('aria-pressed'), await page.locator('#histories').count(), asked.length, linked.length], ['false', 0, 0, 0]);
   await page.mouse.click(...await above(page, mine));
   check('off: a click on the building lands', await landed(page));
   await takeOff(page);
 
+  await context.route('**/assets/**', (route) => route.fulfill({ status: 404 })); // a new version was published while this page was open: its files are gone
   await toggle.click();
   await page.waitForSelector('#histories', { state: 'attached' });
   await above(page, mine);
   await page.waitForSelector('#histories .sign', { state: 'visible' });
-  same('on: fetched once', [await toggle.getAttribute('aria-pressed'), asked.length], ['true', 1]);
+  same('on: fetched once', [await toggle.getAttribute('aria-pressed'), asked.length, linked.length], ['true', 1, 1]);
   await page.mouse.click(...await bare(page, mine));
   same('a click opens the card of that building', [await heading(page), await mode(page)], [EVIL, 'fly']);
   check('HTML in a text stays text', !(await page.evaluate(() => window.hacked)));
-  same('with its text and its source', [await page.locator('#histories .card').innerText().then((s) => /The story of mine\./.test(s)), await page.locator('#histories .card a').getAttribute('href')], [true, 'https://example.com/mine']);
+  same('with its text and its source', [await page.locator('#histories .card').innerText().then((s) => /The story of mine\./.test(s)), await page.locator('#histories .card li a').getAttribute('href')], [true, 'https://example.com/mine']);
+  same('a word of the text is a link', [await page.locator('#histories .card .story a').textContent(), await page.locator('#histories .card .story a').getAttribute('href')], ['story', 'https://example.com/story']);
   await page.screenshot({ path: `${out}/histories.png` });
   await page.keyboard.press('Escape');
   same('Escape closes it', await heading(page), null);
@@ -156,8 +159,13 @@ async function desktop() {
   same('which goes when the bike is far away', await heading(page), null);
   await takeOff(page);
   await page.mouse.click(...await bare(page, other));
-  await page.locator('#histories .ride').click();
+  await page.getByText('Ride there', { exact: true }).click();
   check('"Ride there" lands by that building', await landed(page) && await page.evaluate(([x, z]) => Math.hypot(window.__game.player.position.x - x, window.__game.player.position.z - z) < 80, other));
+  await page.waitForFunction(() => !window.__game.ctx.loading.active, null, { timeout: 60_000 });
+  await takeOff(page);
+  await page.mouse.click(...await bare(page, other));
+  await page.getByText('Walk there', { exact: true }).click();
+  check('"Walk there" too, on foot', await landed(page) && await page.evaluate(([x, z]) => window.__game.player.walking && Math.hypot(window.__game.player.position.x - x, window.__game.player.position.z - z) < 80, other));
   await page.waitForFunction(() => !window.__game.ctx.loading.active, null, { timeout: 60_000 });
   await page.keyboard.press('b');
   await played(page, 0.3);
@@ -167,7 +175,7 @@ async function desktop() {
 }
 
 async function lost() {
-  const { page, context, errors, answer } = await visit({ status: 500 }), toggle = page.locator('#histories-toggle');
+  const { page, context, errors, answer, mine } = await visit({ status: 500 }), toggle = page.locator('#histories-toggle');
   await toggle.click();
   await page.waitForFunction(() => /try again/.test(document.getElementById('histories-toggle').textContent));
   same('without the texts it says so and is off', await toggle.getAttribute('aria-pressed'), 'false');
@@ -175,6 +183,8 @@ async function lost() {
   await toggle.click();
   await page.waitForSelector('#histories', { state: 'attached' });
   same('and works the next time', [await toggle.textContent(), await toggle.getAttribute('aria-pressed')], ['History', 'true']);
+  await page.mouse.click(...await bare(page, mine));
+  same('without the list of links the card has plain text', [await heading(page), await page.locator('#histories .card .story').textContent(), await page.locator('#histories .card .story a').count()], [EVIL, 'The story of mine.', 0]);
   same('no errors (lost)', errors, []);
   await context.close();
 }

@@ -23,6 +23,12 @@ DISTRICTS = [
     "Överås",
     # T61, all of the district: the part of T60 too
     "Änggården",
+    # T48
+    "Eriksberg",
+    "Jättesten",
+    "Kyrkbyn",
+    "Kärrdalen",
+    "Svartedalen",
 ]
 TOUCH = 0.15       # m between lines of one stair at most
 NARROW, WIDE = 0.5, 12  # m
@@ -32,6 +38,8 @@ STEEP = 1.3        # rise by run; more is a wall
 AT_DOOR = 0.6      # m from its upper edge to a wall
 STRAIGHT = 0.85    # of the rectangle round it that one straight flight fills
 HOLE = 0.3         # m of height between two flights of a stair at most; more means that one was not read
+AS_WAS = {"Överås", "Änggården"}  # the next rule came after them
+LONG, BESIDE = 9, 4  # m: a stair longer than this is the one that the map has as a path so far beside it at most
 SAME = 0.25        # m that the edges of two flights may differ and still be one
 
 
@@ -127,13 +135,17 @@ def main(raw="data-raw", out="public/data", *names):
     houses = np.array([shapely.make_valid(shapely.Polygon(np.reshape(b["r"][0], (-1, 2)) / 10)) for b in read("buildings")["buildings"] if not b.get("open") and not b.get("mh")])
     segments = [s for s in read("roads")["segments"] if s["t"] == "road" and not s.get("tu") and not s.get("br")]
     line = lambda s: shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10)
-    paths = shapely.union_all([line(s).buffer(s.get("w", 20) / 20 + 0.5) for s in segments if s["c"] == "steps"])
+    mapped = [(line(s), s.get("w", 20) / 20) for s in segments if s["c"] == "steps"]
+    paths, beside = (shapely.union_all([g.buffer(half + more) for g, half in mapped]) for more in (0.5, BESIDE))
     lanes = shapely.union_all([g.buffer(s.get("w", 50) / 20) for s in segments if s["c"] not in ("steps", "footway", "path", "cycleway", "pedestrian")
                                for g in [line(s)] if any(g.intersects(o) for o in outlines.values())])
     tree = shapely.STRtree(houses)
     for name in names or DISTRICTS:
         rows, left = [], {"low": 0, "hole": 0, "path": 0, "door": 0, "house": 0, "lane": 0}
         for group in stairs([g for g in lines if outlines[name].intersects(g)]):
+            middle = shapely.union_all(group).centroid
+            if any(o.covers(middle) for n, o in outlines.items() if n != name):  # the neighbour has it
+                continue
             cells = [c for c in flights(group) if NARROW <= c[4] <= WIDE and np.hypot(c[2] - c[0], c[3] - c[1]) >= SHORT and slope(c) < STEEP]
             if not cells or max(c[6] for c in cells) - min(c[5] for c in cells) < LOW:
                 left["low"] += 1
@@ -144,7 +156,7 @@ def main(raw="data-raw", out="public/data", *names):
                 continue
             ground, upper = shapely.union_all([rect(c) for c in cells]), max(cells, key=lambda c: c[6])
             near = houses[tree.query(ground, "dwithin", AT_DOOR)]
-            why = ("path" if ground.intersection(paths).area > 0.3 * ground.area else "lane" if ground.intersects(lanes)
+            why = ("path" if ground.intersection(paths).area > 0.3 * ground.area or name not in AS_WAS and ground.length > 2 * LONG and ground.intersection(beside).area > 0.6 * ground.area else "lane" if ground.intersects(lanes)
                    else "house" if any(h.intersection(ground).area > 0.1 * ground.area for h in near)
                    else "door" if any(h.dwithin(shapely.Point(upper[2:4]), AT_DOOR) for h in near) else None)
             if why:

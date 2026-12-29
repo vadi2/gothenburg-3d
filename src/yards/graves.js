@@ -43,7 +43,7 @@ export const quarterAt = ({ cell, yards }) => {
   return (x, z) => squares.get(key(Math.floor(x / cell), Math.floor(z / cell))) ?? '.';
 };
 
-/** Generator: pauses often. Returns { graves: [{ x, z, rot, kind, luck, big, frame: [long, wide] or missing, share: only beyond the streets, the chance of a frame }], hedges: [{ x, z, rot, len }] }; rot: the way the stone faces. */
+/** Generator: pauses often. Visitors get what it returns from a file (../core/baked.js): plain data only, and nothing done to ctx on the way. Returns { graves: [{ x, z, rot, kind, luck, big, frame: [long, wide] or missing, share: only beyond the streets, the chance of a frame }], hedges: [{ x, z, rot, len }] }; rot: the way the stone faces. */
 export function* placeGraves(ctx) {
   const data = yield* layersOf(ctx, ['landuse', 'roads'], { 'cemetery-hedges': { hedges: [] }, 'cemetery-quarters': { cell: 1, yards: [] } });
   const graves = [], hedges = [], taken = new Grid(4), trees = new Grid(8), yards = [];

@@ -9,7 +9,10 @@ const slope = (wall) => ({ style: WOOD, walls: [wall], roof: 'skillion', pitch: 
 /** A garage between the low houses, with a gate the way `d` of far-houses.json, in eighths of a turn from east over north. Its pale boards are a guess. */
 const garage = (d) => ({ style: PLAIN, walls: ['#dcd9cf', '#cfccc2', '#b9b8b1'], roof: 'flat', gates: [Math.cos((d * Math.PI) / 4), Math.sin((d * Math.PI) / 4)] });
 const LOW_HOUSES = [-29200, 38800]; // dm: east and north of here
-export const LOOKS = Object.fromEntries([...WHITE.map((wall, i) => [`tuveSlope${i}`, slope(wall)]), ...Array.from({ length: 8 }, (_, d) => [`tuveGarage${d}`, garage(d)])]);
+/** A steep roof of about 45 degrees on low walls, by the shadows in the aerial photo, with roof windows in a row; two windows up in each gable. Walls of pale boards are a guess: no photo from the street was found. */
+const steep = (wall) => ({ style: WOOD, walls: [wall], roof: 'gabled', pitch: 1, steep: 1, dormers: 'gables', lights: 1, stack: 0 });
+const BOARDS = ['#d9d0bd', '#e4dfd1', '#cdc3ae', '#ddd8cc'], ROWS = [-21100, 40700, -18900, 44120]; // dm: west, south, east, north of the ten rows at Håkansdal, area "tuverows"
+export const LOOKS = Object.fromEntries([...BOARDS.map((wall, i) => [`tuveSteep${i}`, steep(wall)]), ...WHITE.map((wall, i) => [`tuveSlope${i}`, slope(wall)]), ...Array.from({ length: 8 }, (_, d) => [`tuveGarage${d}`, garage(d)])]);
 
 const ROOFS = {
   gabled: [
@@ -52,6 +55,10 @@ export function settle(buildings) {
   let found = 0;
   for (const b of buildings) {
     const [x, y] = b.r[0];
+    if (!b.mh && !b.look && x > ROWS[0] && x < ROWS[2] && y > ROWS[1] && y < ROWS[3]) {
+      if (b.c === 'semidetached_house') { b.rs = 'gabled'; b.look = `tuveSteep${Math.abs(x + y) % BOARDS.length}`; found++; } else if (b.c === 'garage') { b.look = `tuveGarage${b.d}`; found++; } else b.rs = 'flat';
+      continue;
+    }
     if (b.mh || b.look || x < -32700 || x > -25000 || y < 35500 || y > 40300) continue; // dm
     if (b.c === 'annexe') { b.rs = 'flat'; continue; } // without a raised edge; walls from the house beside it: grimmered-annexes.js
     const shape = houseAt(HOUSES, b.r[0])?.[2];

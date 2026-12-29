@@ -1,4 +1,4 @@
-// Written by a script: which way the garages between Brunnsbo and Selma Lagerlöfs torg look. [x, z, compass direction]: the middle of the box around the garage, m; 0 is north, 90 east.
+// Written by a script: which way the garages between Brunnsbo and Litteraturtorget look. [x, z, compass direction]: the middle of the box around the garage, m; 0 is north, 90 east.
 // Towards the nearest street or drive within 30 m in Overture Maps, by the rule of garage-lanes.js: roads.json ends where these stand. Three are read off the aerial photo of 2025: (602, -3254), (256, -3137), (729, -2634).
 export const NORTH_LANES = [
   [89, -3469, 128], [122, -3498, 128], [149, -3898, 297], [158, -2771, 290], [199, -3113, 119], [208, -3412, 302], [225, -2693, 4], [243, -3271, 101], [256, -3357, 108],

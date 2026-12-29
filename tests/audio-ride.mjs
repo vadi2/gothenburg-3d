@@ -1,6 +1,6 @@
 // Plays the game with sound on in headless Chromium and checks that sound reacts to place and action.
 // Needs a build. Nothing is drawn, so frames are quick. Usage: node tests/audio-ride.mjs
-// run-all: 103 s
+// run-all: 140 s
 import { createRequire } from 'node:module';
 import { drawing, gameReady } from './lib/frames.mjs';
 import { execSync } from 'node:child_process';
@@ -26,17 +26,17 @@ async function open(context) {
   return page;
 }
 const get = (page, fn, arg) => page.evaluate(fn, arg);
-/** Ride for a while from x,z and report counters, state and output level. `until` = { speed } or { rails: 1 }: first wait
- *  (up to 25 s) for the bike to get that far, because on a slow machine game time runs slower than the clock.
+/** Ride for a while from x,z and report counters, state and output level. `until` = { speed }, { rails: 1 } or { place: 1 }: first wait
+ *  (up to 25 s) for the bike to get that far, or for the sound to notice the new place, because on a slow machine game time runs slower than the clock.
  *  `calm`: measure only while no gull, bird or bell has called for 3 s, as long as the longest call lasts; waits up to 25 s for that. */
 const ride = (page, x, z, pilot, ms, heading, until, calm = false) => page.evaluate(async ([x, z, pilot, ms, heading, until, calm]) => {
   const { ctx, player } = window.__game, a = ctx.audio;
   if (heading === undefined) window.__game.land(x, z); else { player.spawn(x, z, heading); ctx.mode = 'ride'; }
   player.autopilot = pilot;
-  const before = { ...a.played }, an = (window.an ??= (() => { const n = a.context.createAnalyser(); n.fftSize = 8192; a.output.connect(n); return n; })());
+  const before = { ...a.played }, hum = a.state.hum, an = (window.an ??= (() => { const n = a.context.createAnalyser(); n.fftSize = 8192; a.output.connect(n); return n; })());
   const d = new Float32Array(an.fftSize), surfaces = {};
   let sum = 0, n = 0, peak = 0;
-  const there = () => !until || (until.speed ? player.speed >= until.speed : a.played.rails - before.rails >= until.rails);
+  const there = () => !until || (until.place ? a.state.hum !== hum : until.speed ? player.speed >= until.speed : a.played.rails - before.rails >= until.rails);
   for (const t = performance.now(); !there() && performance.now() - t < 25_000;) await new Promise((r) => setTimeout(r, 30));
   let end = performance.now() + ms, settle = performance.now() + ms * 0.4, calls = -1;
   const latest = performance.now() + 25_000;
@@ -109,6 +109,24 @@ try {
   });
   check(crash.bump > 0 && crash.bump < 6 && crash.scrape > 0, 'hitting and scraping a wall', JSON.stringify(crash));
 
+  // On foot, in even steps of the game's own clock.
+  const gravel = await spot("s.cls === 'path' && !s.bridge && s.made === 0"), steps = await page.evaluate(([street, path]) => {
+    const { ctx, player } = __game, a = ctx.audio, out = {};
+    const go = (s, pilot) => { const n = { ...a.played }; player.autopilot = pilot; for (let i = 0; i < s * 60; i++) ctx._update(1 / 60); return Object.fromEntries(Object.keys(n).map((k) => [k, a.played[k] - n[k]])); };
+    player.spawn(street.x, street.z, street.h); player.walk(true); go(2, { throttle: 0 });
+    out.still = go(2, { throttle: 0 }); out.walk = go(4, { throttle: 1 }); out.street = a.state.surface;
+    out.fast = go(4, { throttle: 1, boost: true }); go(0.2, { throttle: 0 }); out.stopped = go(1, { throttle: 0 });
+    ctx.loading.active = true; out.landing = go(4, { throttle: 1 }); ctx.loading.active = false; // rounds nobody sees, while a landing is prepared
+    player.spawn(path.x, path.z, path.h); go(1.5, { throttle: 1 }); out.path = a.state.surface;
+    player.spawn(street.x, street.z, street.h); player.walk(false); out.bike = go(2, { throttle: 1 });
+    return out;
+  }, [s, gravel]);
+  check(steps.walk.steps > 6 && steps.walk.steps < 11 && steps.fast.steps > steps.walk.steps, 'a walker is heard step by step, and quicker with Shift', JSON.stringify([steps.walk, steps.fast]));
+  check(!steps.still.steps && !steps.stopped.steps && !steps.bike.steps, 'standing still and riding make no steps');
+  check(!steps.landing.steps, 'nor does a walk whose place is still being prepared', JSON.stringify(steps.landing));
+  check(steps.street === 'asphalt' && steps.path === 'gravel', 'steps sound like the ground they fall on', `${steps.street}, ${steps.path}`);
+  check(['ticks', 'bumps', 'kerbs', 'rails', 'scrapes'].every((k) => !steps.walk[k] && !steps.fast[k]), 'and nothing of the bike is heard on foot');
+
   const angled = await page.evaluate(async () => { // into a wall at 45 degrees, in even steps, from slightly different distances
     const { ctx, player } = __game, a = ctx.audio, x = player.position.x, z = player.position.z, real = ctx.blockedAt, thuds = [];
     for (let k = 0; k < 8; k++) {
@@ -126,7 +144,7 @@ try {
   check(angled.every((n) => n === 1), 'riding into a wall at an angle always makes one thud', angled.join(' '));
 
   const square = await ride(page, 0, 0, still, 1800, undefined, undefined, true);
-  const park = await ride(page, -1650, 2700, still, 1800); // Slottsskogen
+  const park = await ride(page, -1650, 2700, still, 1800, undefined, { place: 1 }); // Slottsskogen
   check(park.state.green > square.state.green && park.state.hum < square.state.hum, 'the park is greener and quieter than the square', JSON.stringify([square.state, park.state]));
   check(square.rms < cruise.rms - 4, 'standing still is quieter than riding', `${square.rms} vs ${cruise.rms}`);
   const track = await page.evaluate(async () => { // 6 m beside the longest straight tram track, facing it

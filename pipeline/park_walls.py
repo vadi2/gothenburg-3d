@@ -20,6 +20,7 @@ GREEN = {"park", "village_green", "nature_reserve", "dog_park"}  # not "garden":
 NOT_HERE = {"cemetery": 5, "grave_yard": 5, "zoo": 1, "kindergarten": 2, "playground": 2}  # m around: they have walls and fences of their own
 ENTRANCE = shapely.box(PARK[0], -PARK[3], PARK[2], -PARK[1])  # small_parks.py builds this one by hand
 BASIN = shapely.Point(172.5, -877.5).buffer(6)  # the fountain at Vasaplatsen: a wall with grass inside says less than nothing
+ERICSSON = shapely.Point(320.5, -569.9).buffer(8)  # the monument at the start of Avenyn: john-ericsson.js builds its wall
 HOUSE, SHORE, TAKEN = 1.5, 3.0, 2.0  # m from a house, from water, from a wall that is drawn already
 LOWEST, SHORTEST = 0.35, 5  # m above the lower side: less than that is a kerb; m long
 BESIDE, CLEAR, SCRAP = 0.8, 1.2, 1.0  # m: a fence this near a wall stands on it; how far others keep off; the shortest that is left of one
@@ -35,7 +36,7 @@ def main(raw="data-raw", out="public/data"):
     shapely.prepare(green)
     taken = [line(w["p"], 5) for w in load("cemetery-walls")["walls"]] + [line(l["p"]) for l in load("furniture")["lines"] if l["c"] != "fence" and len(l["p"]) >= 4]
     taken += [line(w[1:]) for w in (w for part in load("plot-edges").values() for k in ("wall", "blocks") for w in part.get(k, [])) if len(w) >= 5]
-    area = shapely.difference(green, shapely.union_all([ENTRANCE, BASIN,
+    area = shapely.difference(green, shapely.union_all([ENTRANCE, BASIN, ERICSSON,
         near([outline(b["r"]) for b in load("buildings")["buildings"]], HOUSE), near([outline(w["r"]) for w in load("water")["water"] if w.get("r")], SHORE), near(taken, TAKEN),
         *(outline(l["r"]).buffer(NOT_HERE[l["c"]]) for l in land if l["c"] in NOT_HERE)]))
     shapely.prepare(area)

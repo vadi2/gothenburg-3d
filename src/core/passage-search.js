@@ -11,6 +11,7 @@ const NEAR = 1.1;        // a wall closer than this to a centreline would stop t
 const NEAR_R = 1;        // ... so the bike may use this much on both sides of the centreline
 const MIN_DEPTH = 0.6;   // shallower overlaps are sloppy outlines, not gateways
 const ON_WALL = 0.15;    // m: the map gives streets and walls to a decimetre, so a point on a wall may lie this far from it
+const MOUTH = 0.6;       // m: ... and where another street goes on from its end, that one leads out
 const CELL = 25;
 
 /**
@@ -41,6 +42,9 @@ export function findPassages(buildings, segments) {
         item[used] = bi; next[used] = head[c]; head[c] = used++;
       }
   });
+
+  const ends = new Set(), goesOn = new Set(), dot = (p, i) => p[i] * 1e6 + p[i + 1]; // points of streets, and those that two of them share
+  for (const { t, p } of segments) if (t === 'road') for (let i = 0; i < p.length; i += 2) { const k = dot(p, i); if (ends.has(k)) goesOn.add(k); else ends.add(k); }
 
   const rings = new Map();
   const ringsOf = (bi) => rings.get(bi) || rings.set(bi, buildings[bi].r.map(flatToXZArray)).get(bi);
@@ -104,9 +108,11 @@ export function findPassages(buildings, segments) {
     }
     if (!near.length) return;
     const gates = runs.filter((q) => depth(q.p, rs) >= MIN_DEPTH);
+    const { length } = p, on0 = goesOn.has(dot(p, 0)), on1 = goesOn.has(dot(p, length - 2)); // does another street go on from its ends?
     for (const g of gates) { // a street with a point right on the wall has no crossing to find there
-      g.open0 ||= toWall(g.p[0], g.p[1], rs) < ON_WALL;
-      g.open1 ||= toWall(g.p[g.p.length - 2], g.p[g.p.length - 1], rs) < ON_WALL;
+      const same = (i, k) => Math.abs(g.p[i] * 10 - p[k]) < 0.6 && Math.abs(g.p[i + 1] * 10 + p[k + 1]) < 0.6, n = g.p.length;
+      g.open0 ||= toWall(g.p[0], g.p[1], rs) < (on0 && same(0, 0) ? MOUTH : ON_WALL);
+      g.open1 ||= toWall(g.p[n - 2], g.p[n - 1], rs) < (on1 && same(n - 2, length - 2) ? MOUTH : ON_WALL);
     }
     const rr = gates.length ? r : NEAR_R;
     let e = byBuilding.get(buildings[bi]);

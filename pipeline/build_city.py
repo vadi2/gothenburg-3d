@@ -20,7 +20,7 @@ import numpy as np
 import shapely
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import around_houses, busways, car_parks, clear_doorsteps, cycle_paths, flex_stops, future_roads, kerbs_by_paths, lay_bys, new_cycle_paths, no_pavements, pack, path_edges, path_room, path_surfaces, pavement_widths, planned_tracks, road_ends, road_widths, round_bends, seen_streets, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, yard_ways
+import around_houses, bridge_ramps, busways, car_parks, clear_doorsteps, cycle_paths, flex_stops, future_roads, kerbs_by_paths, lay_bys, new_cycle_paths, no_pavements, pack, path_edges, path_room, path_surfaces, pavement_widths, planned_tracks, road_ends, road_widths, round_bends, seen_streets, separate_tracks, smooth_tracks, street_access, street_middles, street_room, street_setts, street_widths, tram_stop_decks, yard_ways
 
 ORIGIN = (11.9668, 57.7072)  # Gustaf Adolfs torg
 BBOX = (11.90, 57.67, 12.03, 57.73)
@@ -299,10 +299,10 @@ def main(raw, out):
             if r.get("facade_color"): b["fc"] = r["facade_color"]
             if r.get("roof_color"): b["rc"] = r["roof_color"]
             blds.append(b)
-    write(out / "buildings.json", {"buildings": blds})
 
     # ---------------- roads, paths, rail
     segs = roads(raw, blds)
+    write(out / "buildings.json", {"buildings": tram_stop_decks.roofed(blds, segs)})
     layout = cycle_paths.read(raw)
     if layout:
         street_access.from_osm(segs, layout[0])
@@ -334,9 +334,12 @@ def main(raw, out):
         rows = json.loads((out / "bays.json").read_text(encoding="utf-8"))["rows"] if (out / "bays.json").exists() else []
         solid = street_widths.rings(blds, water)
         street_widths.lanes(segs, layout[0])
+        road_widths.ramp_lanes(segs, layout[0])
+        road_widths.fix(segs)  # again: now it knows the lanes of the ramps
         _, along = street_middles.fix(segs, layout[1], solid, rows)
         street_widths.fix(segs, *layout, solid, rows)
         busways.fix(segs, *layout)
+        bridge_ramps.fix(segs)
         slid = {}
         path_edges.fix(segs, layout[1], blds, slid)  # once the streets lie where they are
         road_widths.beside_ramps(segs)  # needs the measured widths
@@ -346,6 +349,7 @@ def main(raw, out):
         pavement_widths.fix(segs, layout[1], no_pavements.plots(out))
         _, along_kerbs = kerbs_by_paths.fix(segs, layout[1], solid)  # once streets and paths are as wide as they are
         lay_bys.fix(segs, layout[1], solid, rows)  # last: takes the setts and the missing pavements of its street along
+    tram_stop_decks.laid(segs)  # last: it knows the ways up to the platforms by their final lines
     write(out / "roads.json", {"segments": segs + FISHING_PIER})
 
     landuse = []
@@ -380,6 +384,7 @@ def main(raw, out):
     if layout:
         for name in street_middles.ON_STREETS:
             along(pts.get(name, []))
+            seen_streets.take_along(pts.get(name, []))
         path_edges.take_along(pts, slid)
         for name in street_middles.ON_STREETS:
             along_kerbs(pts.get(name, []))
