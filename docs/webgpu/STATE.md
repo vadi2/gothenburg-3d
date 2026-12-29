@@ -1,5 +1,5 @@
 # The WebGPU renderer (T103): state
-Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 29 December (up to 2b5565cba). On `main` as an opt-in, `?renderer=webgpu`, by the owner's word of 28 December (pull requests #2332, #2400, #2424, #2443); it is not the default, and further work goes on in this branch. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
+Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 29 December (up to 99e72cf89). On `main` as an opt-in, `?renderer=webgpu`, by the owner's word of 28 December (pull requests #2332, #2400, #2424, #2443, and the indoor lights of 29 December); it is not the default, and further work goes on in this branch. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
 
 ## Decisions (26 December)
 1. **What one sees first is rasterised, the light on it is traced.** Not a path tracer for everything, as T27's. Tracing the first hit too would need every surface of the game again as
@@ -152,7 +152,7 @@ Weather, left open: trees keep their leaves in snow (rimed; bare ones would need
 Streaming over the whole city; memory; the laptop's level; places side by side with the three.js game and with photos (`scripts/webgpu/jobs/tour.js` draws several places in one job).
 Memory: on the Tuxedo, after clearing up, 5091 MB against 4896 with three.js: this renderer adds about 200 MB. Most of it is the city's own. Counted here after loading with `main` of 27 December: the numbers of the shapes are 3.13 GB (places 930 MB, normals 630, colours 560, copies 310,
 indices 260), the same with three.js. (The heap that the browser tells here, 3760 MB, is only its upper limit; the Tuxedo's 4.3 to 6.2 GB are exact.) On the card then 280 MB of shapes and 420 MB of textures. Less would mean: normals and colours in 16 bits instead of 32 (about 400 MB), or shapes that are let go once they are on the
-card and in the rays' city, for which every feature that reads them again must be known.
+card and in the rays' city, for which every feature that reads them again must be known. (Done by T06 on 29 December, #2448, normals and colours in 16 bits: 0.8 GB less; looked at five places with this renderer, no difference.)
 Load time: `main` of 27 December takes twice as long as that of 26 December, here 179 s with three.js and 194 s with this renderer (92 to 97 s before): not this renderer's doing. On the Tuxedo 101 to 108 s, three.js 115 s, 44 s before the merge.
 
 ## Waits for a measurement on the Tuxedo
