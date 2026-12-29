@@ -4,7 +4,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, lid, wall } from './facade.js';
 
-const WALL = paint('#8b8880', 'step'), EDGE = paint('#a5a29a', 'step'), FLOOR = paint('#86827b', 'step'), LINE = paint('#b4b1aa', 0), IRON = paint('#3c4042', 0), GATE = paint('#6f7678', 0), FELT = paint('#4a4e50', 'roofing');
+const WALL = paint('#8b8880', 'concrete'), EDGE = paint('#a5a29a', 'concrete'), FLOOR = paint('#86827b', 'concrete'), LINE = paint('#b4b1aa', 0), IRON = paint('#3c4042', 0), GATE = paint('#6f7678', 0), FELT = paint('#4a4e50', 'roofing');
 const AT = [-2562, 3892], from = (list) => list.map(([x, z]) => [x - AT[0], z - AT[1]]);
 const UPPER = from([[-2576.3, 3874.1], [-2544.7, 3876.5], [-2545.9, 3893.3], [-2577.6, 3890.9]]), LOWER = from([[-2577.6, 3890.9], [-2545.9, 3893.3], [-2554.3, 3909.3], [-2579, 3907.5]]);
 export const RAMP = [[-2567.9, 3891.63], [-2572.3, 3891.3]], LONG = 7; // where one drives up, on the edge of the upper level, and how far the way up reaches out; m

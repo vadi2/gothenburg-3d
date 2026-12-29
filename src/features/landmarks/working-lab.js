@@ -7,7 +7,7 @@ import { LIT, ROOM, UNLIT, at, edges, wall } from './facade.js';
 import { hash01 } from '../../core/geo.js';
 
 const flat = (hex) => paint(hex, 0), RED = [paint('#8f2e1c', 'enamel'), paint('#962c1a', 'enamel'), paint('#88301f', 'enamel')], IRON = flat('#26282b'), WHITE = flat('#d8dad8');
-const MOSS = paint('#665235', 'step'), DECK = paint('#a3a39d', 'paving'), PLANTS = flat('#55663a'), FELT = paint('#80878c', 'roofing'), PANEL = paint('#2c3949', 'enamel'), CONCRETE = paint('#8d8c87', 'step');
+const MOSS = paint('#665235', 'step'), DECK = paint('#a3a39d', 'paving'), PLANTS = flat('#55663a'), FELT = paint('#80878c', 'roofing'), PANEL = paint('#2c3949', 'enamel'), CONCRETE = paint('#8d8c87', 'concrete');
 const SW = [653.8, 2406.8], ORIGIN = [677.3, 2379.9], ALONG = [0.917, -0.3988], L = 64.4, D = 30.6;
 const P = (u, v) => [SW[0] + ALONG[0] * u + ALONG[1] * v - ORIGIN[0], SW[1] + ALONG[1] * u - ALONG[0] * v - ORIGIN[1]];
 const ring = (u0, u1, v0, v1) => [P(u0, v0), P(u1, v0), P(u1, v1), P(u0, v1)];
