@@ -910,7 +910,8 @@ export default {
         const rx = g.x - bike.x, rz = g.z - bike.z, onFoot = ctx.player.walking;
         let { fx, fz, reach } = bike, ahead = rx * fx + rz * fz;
         // Who walks up to somebody on foot walks round them in time, from whichever side they come: seen from them, then.
-        const meets = onFoot && g.mode !== 'sit' && g.v > 0.3 && Math.abs(rx * Math.cos(g.h) - rz * Math.sin(g.h)) < 1.3;
+        const meets = onFoot && g.mode !== 'sit' && g.v > 0.3 && Math.abs(rx * Math.cos(g.h) - rz * Math.sin(g.h)) < 1.3
+          && (g.members.length > 1 || rx * Math.sin(g.h) + rz * Math.cos(g.h) < 0.8); // somebody alone who is overtaken: as for the bike
         if (meets) { fx = -Math.sin(g.h); fz = -Math.cos(g.h); reach = (g.members.length > 1 ? 4 : 3) + Math.max(0, ctx.player.speed); ahead = rx * fx + rz * fz; }
         if (ahead > (meets && g.members.length > 1 ? -3 : -0.8) && ahead < reach) { // the last of them has to be past
           const right = -rx * fz + rz * fx, room = meets ? 0.9 : g.members.length > 1 ? 1.7 : 1.3;
