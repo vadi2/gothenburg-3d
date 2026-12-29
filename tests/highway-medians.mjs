@@ -1,8 +1,8 @@
 // The strips between the carriageways of a highway: paved where the aerial photo shows asphalt, with painted arrows where ramps part and join, and none of them in a lane. Without a browser.
 // Usage: node tests/highway-medians.mjs
 import { registerHooks } from 'node:module';
-import { flatToXZArray, pointInRing } from '../src/core/geo.js';
-import { linesOf, noPavement, roadWidth } from '../src/core/road-width.js';
+import { flatToXZArray, inRings, ringBounds } from '../src/core/geo.js';
+import { highwayLanes, isHighway, linesOf, noPavement, roadWidth } from '../src/core/road-width.js';
 import { readLayer } from './lib/sense.mjs';
 
 registerHooks({ load: (url, context, next) => (url.endsWith('.json') ? next(url, { ...context, importAttributes: { type: 'json' } }) : next(url, context)) }); // as Vite reads it
@@ -14,12 +14,8 @@ const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL
 const run = (steps) => { for (;;) { const { done, value } = steps.next(); if (done) return value; } };
 
 const { segments } = readLayer('roads');
-const strips = readLayer('landuse').landuse.filter((l) => l.yard === 25).map((l) => l.r.map(flatToXZArray)).map((rings) => {
-  let [x0, z0, x1, z1] = [Infinity, Infinity, -Infinity, -Infinity];
-  for (let i = 0; i < rings[0].length; i += 2) { x0 = Math.min(x0, rings[0][i]); x1 = Math.max(x1, rings[0][i]); z0 = Math.min(z0, rings[0][i + 1]); z1 = Math.max(z1, rings[0][i + 1]); }
-  return { rings, x0, z0, x1, z1 };
-});
-const onMedian = (x, z) => strips.some((s) => x >= s.x0 && x <= s.x1 && z >= s.z0 && z <= s.z1 && s.rings.reduce((inside, r) => inside !== pointInRing(x, z, r), false));
+const strips = readLayer('landuse').landuse.filter((l) => l.yard === 25).map((l) => l.r.map(flatToXZArray)).map((rings) => ({ ...ringBounds(rings[0]), within: inRings(rings) }));
+const onMedian = (x, z) => strips.some((s) => x >= s.minx && x <= s.maxx && z >= s.minz && z <= s.maxz && s.within(x, z));
 check(strips.length > 300, `${strips.length} strips are paved (if not: run pipeline/highway_medians.py again)`);
 for (const [x, z, where] of [[1690, 870, 'the middle of the E6 at Liseberg'], [-1686, 4080, 'the middle of Dag Hammarskjöldsleden'], [-1706, 4120, 'where two of its roads join']]) check(onMedian(x, z), `paved: ${where}`);
 for (const [x, z, where] of [[-1711, 4040, 'the bushes between its ramps'], [-1665, 4075, 'the slope below its bridge']]) check(!onMedian(x, z), `planted: ${where}`);
@@ -36,7 +32,7 @@ check(!wrong.length, `none reaches into a lane ${wrong.slice(0, 12).map(([[x, z]
 
 // Two roads that drive east side by side, 4 m of asphalt between them, and a third that comes the other way.
 const ROAD = { t: 'road', c: 'primary', n: 'Dag Hammarskjöldsleden', ow: 1, ln: 2, w: 78 };
-const lay = (...list) => list.map(([y, more]) => ({ ...ROAD, p: more?.ow === 2 || more?.west ? [3000, y * 10, 0, y * 10] : [0, y * 10, 3000, y * 10], ...more }));
+const lay = (...list) => list.map(([y, more = {}]) => ({ ...ROAD, p: more.ow === 2 || more.west ? [3000, y * 10, 0, y * 10] : [0, y * 10, 3000, y * 10], ...more }));
 const paint = (list, paved = () => true) => { const c = { onMedian: paved }, s = run(streetIndex(c, list)); return { c, s, strokes: run(chevrons(c, s)) }; };
 const east = paint(lay([0], [11.8])).strokes, west = paint(lay([0, { west: true }], [11.8, { west: true }])).strokes;
 check(east.length > 100 && east.every(([tip, end]) => end[0] > tip[0]) && west.length > 100 && west.every(([tip, end]) => end[0] < tip[0]), 'arrows point at those who come driving, whichever way that is');
@@ -53,5 +49,6 @@ check(beside(80) && !beside(200), 'and there no guard rail stands');
 
 const like = segments.filter((s) => s.n === 'Dag Hammarskjöldsleden' && s.c === 'primary' && !s.br);
 check(like.every((s) => linesOf(s).filter((l) => !l.gap && Math.abs(l.off) < roadWidth(s) / 2).length === 2), 'Dag Hammarskjöldsleden has edge lines');
+check(like.filter(isHighway).every((s) => highwayLanes(s).lanes === s.ln), 'as many lanes as the map says, however wide its asphalt is');
 check(like.filter((s) => s.np).every((s) => { for (let m = 0; m < 500; m += 10) if (noPavement(s.np, m) === 3) return false; return true; }), 'and no kerb where it has no pavement (if not: run pipeline/no_pavements.py again)');
 process.exit(bad ? 1 : 0);

@@ -3,15 +3,17 @@
 import { along, MAJOR } from '../features/street-index.js';
 
 const EVERY = 4.2, STROKE = 0.55; // m along the road: from one arrow to the next, and how broad its line is
-const REACH = 10;                 // m from the edge line to that of the next carriageway
+const REACH = 10;                 // m beyond the edge line: as far as the asphalt of the next carriageway is looked for
 const ROOM = 0.25, LEAST = 1.8;   // m from the ends of an arrow to the edge lines, and across an arrow
 const PAVED = 1;                  // m of paved ground between the two asphalts: with less the lanes have just parted
-const HALF = 5;                   // m between two directions, from which half arrows are painted
+const HALF = 5;                   // m of paved ground between two directions, from which half arrows are painted
 const BARRIER = 0.7;              // m from the middle of the median, where the barrier stands, to those
-const FORK = 120;                 // m from where a ramp leaves a motorway or joins it: further on a guard rail stands between them and nothing is painted
+const FORK = 120;                 // m from where a ramp leaves a motorway or trunk road or joins it: further on a guard rail stands between them and nothing is painted
 const STEP = 0.25;                // m
 
 const way = (p) => (p.ow === 2 ? -1 : 1);
+const ofHighway = (p) => p.kind === MAJOR && !!(p.lanes || p.ramp);
+const rightOf = (p, x, z) => (z - p.az) * p.ux - (x - p.ax) * p.uz; // m that x,z lies to the right of the drawn line
 const edgeLines = (p) => p.lines.filter((l) => !l.gap).map((l) => (l.off + (l.to ?? l.off)) / 2);
 
 /** Generator returning the strokes: lists of four corners [x, z], the first two along it. */
@@ -21,7 +23,7 @@ export function* chevrons(ctx, streets) {
   let n = 0;
   for (const p of streets.marked) {
     if (++n % 100 === 0) yield;
-    if (p.kind !== MAJOR || !(p.lanes || p.ramp)) continue;
+    if (!ofHighway(p)) continue;
     const own = edgeLines(p);
     if (own.length < 2) continue;
     for (let k = Math.ceil(p.from / EVERY); k * EVERY < p.from + p.len; k++) {
@@ -29,7 +31,7 @@ export function* chevrons(ctx, streets) {
       for (const side of [1, -1]) { // of the way it is drawn: to the right, to the left
         const from = Math.max(...own.map((o) => o * side)), next = across(ctx, streets, p, x, z, side, from);
         if (!next) continue;
-        const same = next.dot * way(p) * way(next.q) > 0, right = side * way(p) > 0;
+        const { same } = next, right = side * way(p) > 0;
         // Between two in the same direction the left one paints; between two directions each paints on its left.
         if (same ? !right || !forks(p, next.q, x, z) : right || next.paved < HALF) continue;
         const a = from + ROOM, b = same ? next.to - ROOM : (from + next.to) / 2 - BARRIER;
@@ -60,26 +62,27 @@ function forks(p, q, x, z) {
 /** Does the painted ground of a fork lie right of highway p at x,z? No guard rail stands there. */
 export function forkBeside(ctx, streets, p, x, z) {
   const next = across(ctx, streets, p, x, z, 1, p.hw);
-  return !!next && next.dot * way(p) * way(next.q) > 0 && forks(p, next.q, x, z);
+  return !!next?.same && forks(p, next.q, x, z);
 }
 
 /** May an arrow reach to x,z? It is paved there, and no lane: between the edge lines of no road. */
 function free(ctx, streets, x, z) {
   if (streets.around(x, z).some((o) => {
-    if (o.kind !== MAJOR || along(o, x, z) % o.len === 0) return false;
-    const off = (x - o.ax) * -o.uz + (z - o.az) * o.ux, lines = edgeLines(o), [least, most] = lines.length > 1 ? [Math.min(...lines), Math.max(...lines)] : [-o.hw, o.hw];
+    const t = along(o, x, z);
+    if (o.kind !== MAJOR || t === 0 || t === o.len) return false; // before its start or past its end
+    const off = rightOf(o, x, z), lines = edgeLines(o), [least, most] = lines.length > 1 ? [Math.min(...lines), Math.max(...lines)] : [-o.hw, o.hw];
     return off > least && off < most;
   })) return false;
   return ctx.onMedian(x, z) || !!streets.covering(x, z, 1 << MAJOR);
 }
 
-/** The carriageway on that side of p at x,z, if nothing but paved ground lies between: { q, to: m to its nearer edge line, paved: m between the two asphalts, dot }. */
+/** The carriageway on that side of p at x,z, if nothing but paved ground lies between: { q, to: m to its nearer edge line, paved: m between the two asphalts, same: do both drive the same way? }. */
 function across(ctx, streets, p, x, z, side, from) {
   let paved = 0;
   for (let d = p.hw + STEP / 2; d < from + REACH; d += STEP) {
     const qx = x - p.uz * side * d, qz = z + p.ux * side * d;
     const q = streets.around(qx, qz).find((o) => {
-      if (o.kind !== MAJOR || o.xz === p.xz || !(o.lanes || o.ramp)) return false;
+      if (!ofHighway(o) || o.xz === p.xz) return false;
       const t = along(o, qx, qz);
       return Math.hypot(o.ax + o.ux * t - qx, o.az + o.uz * t - qz) < o.hw;
     });
@@ -90,8 +93,8 @@ function across(ctx, streets, p, x, z, side, from) {
     }
     const lines = edgeLines(q), dot = q.ux * p.ux + q.uz * p.uz;
     if (paved < PAVED || lines.length < 2 || Math.abs(dot) < 0.9) return null;
-    const mine = (x - q.ax) * -q.uz + (z - q.az) * q.ux; // how far x,z lies to its right
-    return { q, dot, paved, to: Math.min(...lines.map((o) => Math.abs(mine - o))) };
+    const mine = rightOf(q, x, z);
+    return { q, same: dot * way(p) * way(q) > 0, paved, to: Math.min(...lines.map((o) => Math.abs(mine - o))) };
   }
   return null;
 }
