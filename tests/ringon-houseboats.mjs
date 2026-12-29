@@ -34,8 +34,10 @@ const dry = (ring) => along(ring).filter(([e, n]) => !wetAt(e, -n)).length;
 check('Every house lies in the water', houses.flatMap((r, i) => (dry(r) ? [`house ${i + 1}: ${dry(r)} places on land`] : [])), `${houses.length} houses`);
 // A jetty may touch land with one end: its width and a metre of each side.
 check('The jetties lie in the water', jetties.flatMap((r, i) => (dry(r) > 20 ? [`jetty ${i + 1}: ${dry(r)} places on land`] : [])), `${jetties.length} jetties`);
-check('No house lies in another', pairs(houses).flatMap(([i, j, a, b]) => (gap(a, b) < 0.2 ? [`${i} and ${j}: ${gap(a, b).toFixed(1)} m`] : [])), 'at least 0.2 m between them');
+check('No house lies in another', pairs(houses).flatMap(([i, j, a, b]) => (gap(a, b) < 0.3 ? [`${i} and ${j}: ${gap(a, b).toFixed(1)} m`] : [])), 'at least 0.3 m between them');
 check('No jetty lies in another', pairs(jetties).flatMap(([i, j, a, b]) => (depth(a, b) > 0.05 ? [`${i} and ${j}: ${depth(a, b).toFixed(2)} m`] : [])), 'their decks have one height');
+const joints = pairs(jetties).filter(([, , a, b]) => gap(a, b) < 0.15).length;
+check('Side jetties reach the one they join', joints === 4 ? [] : [`${joints} of 4 joints closed`], '4 joints');
 check('Every house lies at a jetty, not in it', houses.flatMap((r, i) => { const d = Math.min(...jetties.map((j) => gap(r, j))); return d > 0 && d < 2 ? [] : [`house ${i + 1}: ${d.toFixed(1)} m`]; }), 'less than 2 m from it');
 
 const { moored } = JSON.parse(readFileSync('src/features/boats.data.json', 'utf8'));
