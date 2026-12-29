@@ -22,6 +22,7 @@ How the ground between the houses of Haga, Linnéstaden, Vasastaden, Majorna, Ma
   invents along paths and bays still stand beside them where there is room.
   Left out: lines more than 25 m from a home, and what the game already draws from another source (bridges, highways, quays, cemeteries, preschools, pitches).
   Where the survey shows a yard closed all round, it can't be entered by bike: a dozen small ones, the largest 460 m² at (-943, 1533).
+  Where a wall or a railing ends on another one they meet (`meeting()` there, 29 December); before, each stopped 0.8 m short. The short wall by itself at (-1546, 1258) was one of those: it runs from the corner of the wall beside it.
 
 - Building sites and cleared land (`pipeline/building_sites.py`): the map knows where they are, and the game laid them with slabs. 76 areas, 62 ha, in the whole city
   but Team B's districts, have what the photo shows: grey crushed stone (30 ha: Packhusplatsen, Skeppsbron, Frihamnen), reddish stone (27 ha: Gullbergsvass) or grass (5 ha), and new asphalt at (-2227, -539). Steep ground keeps its rock and turf.

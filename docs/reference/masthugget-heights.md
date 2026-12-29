@@ -19,3 +19,10 @@ The slope up from the street is real at Dalheimers hus and Oljekvarnsgatan (the 
 **Measured:** outlines, roof edges, ground. **Assumed:** the colour and material of every wall, the windows, that the high part of the hall has none, and what the hall is used for.
 
 The footpaths across the garden deck are taken out in `pipeline/paths_at_new_houses.py`: they run on its roof (the one that goes on along the ground to the north keeps that part), and the game, which has one level of paths, cut tunnels through the flats below for them.
+
+## The garden deck at Nordostpassagen and the yards below it (-1158, 1700)
+
+`src/yards/nordost-deck.js`, since 29 December. **Seen** on the city's aerial photo of 2025, to about half a metre: the walk of pale slabs along the deck, the beds beside it, slabs across to four doors of the long house, a pale roof over each door, the
+wide part in the south with lawns, beds and slabs; below it two yards of sand with grass, sheds and toys, and bare soil and slabs south of them. The four half-round bays along the wall are in the city's survey (drawn as low steps of a box, not round).
+**Measured** on the laser scan: the walk lies 33.7 m over the sea, the ground east of the wall about 29.5 m, so the wall is some 4 m high. The game's hill used to climb it halfway: `COURTS` in `pipeline/level_streets.py` lowers that.
+**Assumed:** every height of sheds, roofs, sails, beds and shrubs, the posts, the railing along the edge (the photo shows a thin line), that the sheds are of brown boards with a door in each long side, and which toy is which.
