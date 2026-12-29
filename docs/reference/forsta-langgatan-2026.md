@@ -57,7 +57,7 @@ A block of homes between Första Långgatan and Masthamnsgatan, west of the gree
 - **Grass lies round the northern track only.** The southern one runs in the asphalt of the lane, right at the edge of the grass.
 - Asphalt from the track to the walls on the south side: no beds, no young trees, no pale pavement worth the name. The poles are dark green with flat lamp heads.
 - The house at -1184,862 is blue-black with bands of windows; real slate-grey with red-brown uprights.
-- Ciceron, the red-brown Brick Studios and Habitat stand in the right places.
+- Ciceron, Brick Studios and Habitat stand in the right places.
 - Brick Studios was red-brown all over, with four shop windows to the north, and the low house beige and blue. **Right since** 29 December: yellow brick, 12 and 15 windows, one pane below, and the low house in grey-white sheet with a band of invented paintings.
 
 **Pictures of Sydney, Ciceron, Poseidon's house and Sonyas on the builders' pages are renderings.** Use them for the order of things, not for colours or dirt.

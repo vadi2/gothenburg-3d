@@ -4,7 +4,7 @@
 // From the city's aerial photo of 2025, half built: the outlines, good to about 3 m, and the top floor of the north house set back. Only from the builder's pictures: planted roofs, solar panels.
 // Guesses: 6 floors of the east house, how many windows and balconies a wall has, the sides to the yard, what grows there.
 import { paint } from '../../core/landmark-kit.js';
-import { LIT, wall } from './facade.js';
+import { rect } from './facade.js';
 import { front, spread } from './haga-corners.js';
 import { inner } from './linne-east.js';
 import { edge, off } from './linne-row.js';
@@ -14,22 +14,23 @@ const O = [-1131.6, 804.1], TURN = Math.atan(0.1877), COS = Math.cos(TURN), SIN 
 const local = (list) => list.map(([x, z]) => { const e = x - O[0], s = z - O[1]; return [e * COS - s * SIN, e * SIN + s * COS]; });
 const round = (ring) => ring.map((a, i) => edge(a, ring[(i + 1) % ring.length]));
 // Every plan runs with the house on its left, from the north-west corner down the western wall: walls 0 west, 1 south, 2 east, 3 north. As in pipeline/missing_houses.json.
-const LONG = 64.5, DEEP = 15, SOUTH = [[0, -DEEP], [0, 0], [LONG, 0], [LONG, -DEEP]];
+const LONG = 64.5, DEEP = 15;
 const WEST = local([[-1139.5, 759.5], [-1134.1, 789.3], [-1120.4, 786.7], [-1126, 757]]);
 const NORTH = local([[-1124.5, 747.5], [-1123, 765], [-1092.5, 763], [-1094, 745]]);
 const EAST = local([[-1089.5, 753], [-1084.6, 780], [-1071.1, 777.4], [-1077, 751]]);
 const YARD = local([[-1126, 762.3], [-1121, 790], [-1084, 783.5], [-1088, 760.4]]); // its deck runs in under the houses on all sides
-const UNDER = [[0, -DEEP], [0, -3.4], [4, -3.4], [4, 0], [LONG, 0], [LONG, -DEEP]]; // the ground floor on the street: open under the corner
+const UNDER = [[0, -DEEP], [0, -3.4], [4, -3.4], [4, 0], [LONG, 0], [LONG, -DEEP]]; // the ground floor on the street: open under the corner, on
+const PILLARS = [-3.05, -0.35].map((z) => rect(0.05, 0.65, z - 0.3, z + 0.3));
 
 export default [
-  { name: 'Brf Sydney', at: [-1100, 791], also: [[-1130, 774], [-1108, 755], [-1080, 766]], origin: O, heading: (TURN * 180) / Math.PI, door: [32, 3], build, open: true, unplanted: true, tall: 20, solids: [UNDER, WEST, NORTH, EAST, YARD] },
+  { name: 'Brf Sydney', at: [-1100, 791], also: [[-1130, 774], [-1108, 755], [-1080, 766]], origin: O, heading: (TURN * 180) / Math.PI, door: [32, 3], build, open: true, unplanted: true, tall: 20, solids: [UNDER, YARD, ...PILLARS] },
 ];
 
 const BASE = 4.6, H = 2.95, up = (k) => BASE + k * H;
 // The game's brick pattern and its sun make a paint warmer: these come out near #98867b, #cabdab and #6b625e.
 const BROWN = paint('#988c86', 'brick'), PALE = paint('#cdc2b5', 'brick'), FOOT = paint('#726c6b', 'brick'), RIDGE = paint('#625e5f', 'brick');
 const SLAB = paint('#b5b1a8', 'smooth'), BAR = paint('#a59c8e', 0), BLACK = paint('#1d1f20', 0), WOOD = paint('#b8986e', 'wood'), FELT = paint('#6f726e', 'roofing');
-const GREEN = paint('#666b46', 'roofing'), LEAF = paint('#566b3a', 0), PAVING = paint('#a8a49b', 'paving'), PANEL = paint('#1f2a3a', 'enamel'), PLANT = paint('#b9bcba', 'enamel');
+const GREEN = paint('#666b46', 'roofing'), LEAF = paint('#566b3a', 0), PAVING = paint('#a8a49b', 'paving'), PANEL = paint('#1f2a3a', 'enamel');
 const GLASS = { frame: BLACK, bar: BLACK, bars: [1, 0], fw: 0.06, out: 0.02, depth: 0.2, lit: 0.4 };
 
 /** The railing of a balcony, slim upright bars between two rails, `out` metres before the wall from t0 to t1; with `sides` also back to the wall. */
@@ -37,7 +38,7 @@ function railing(f, e, t0, t1, y, out, sides) {
   const runs = [edge(off(at(e, t0), e.n, out), off(at(e, t1), e.n, out)), ...(sides ? [t0, t1].map((t) => edge(at(e, t), off(at(e, t), e.n, out))) : [])];
   for (const r of runs) {
     for (const v of [0.1, 1.05]) f.block(...at(r, r.len / 2), ...r.n, r.len, y + v, y + v + 0.05, 0.05, BAR);
-    const n = Math.round(r.len / 0.17); for (let i = 0; i <= n; i++) f.block(...at(r, (r.len * i) / n), ...r.n, 0.035, y + 0.1, y + 1.08, 0.035, BAR);
+    const n = Math.round(r.len / 0.22); for (let i = 0; i <= n; i++) { const [x, z] = at(r, (r.len * i) / n); f.back(x, z, ...r.n, 0.04, y + 0.1, y + 1.08, BAR); f.back(x, z, -r.n[0], -r.n[1], 0.04, y + 0.1, y + 1.08, BAR); } // flat, seen from both sides
   }
 }
 const hanging = (f, F, t, w, y) => { F.block(t, w, y - 0.12, y + 0.1, 1.6, SLAB); railing(f, F.e, t - w / 2 + 0.05, t + w / 2 - 0.05, y + 0.1, 1.5, true); };
@@ -55,6 +56,7 @@ function windows(f, e, k0, k1, { step = 3.3, hang = () => false } = {}) {
 /** Balconies let into a wall of brick in pairs, floor above floor: the walls of the recess belong to the outline, see notched(). */
 function recess(f, e, [t0, t1], k0, k1, hex) {
   const mid = (t0 + t1) / 2, back = { ...e, a: off(e.a, e.n, -IN), b: off(e.b, e.n, -IN) }, F = front(f, back);
+  F.block(mid, t1 - t0, up(k1) - 0.15, up(k1) + 0.55, IN, hex); // its roof, as high as the parapet beside it
   for (let k = k0; k < k1; k++) {
     const y = up(k); F.block(mid, t1 - t0, y - 0.15, y + 0.06, IN, SLAB); F.block(mid, 0.24, y, y + H - 0.1, IN - 0.05, hex); railing(f, e, t0 + 0.03, t1 - 0.03, y + 0.06, -0.09, false);
     for (const s of [-1, 1]) { const t = mid + (s * (t1 - t0)) / 4; F.window(t - s * 0.35, y + 0.1, 1.9, 2.2, GLASS); }
@@ -84,15 +86,15 @@ function south(p, f, drop) {
   foot(f, UNDER, drop, [5]);
   for (const i of [0, 4]) { const e = round(UNDER)[i], F = front(f, e); for (const t of spread(0.6, e.len - 0.6, 3)) F.window(t, 0.45, 2.6, 3.3, { ...GLASS, bars: [1, 0], lit: 0.9, depth: 0.3 }); }
   p.prism([[0, 0], [4, 0], [4, -3.4], [0, -3.4]], BASE - 0.05, BASE, SLAB, SLAB); // the ceiling over the open corner
-  for (const [x, z] of [[0.35, -0.35], [0.35, -3.05]]) p.block(x - 0.3, x + 0.3, -drop, BASE, z - 0.3, z + 0.3, PALE);
+  for (const ring of PILLARS) f.walls(ring, -drop, BASE, PALE);
   const street = round(UNDER)[3], F = front(f, street), doors = [2, 9]; // the food shop and the ways up
   spread(0.4, street.len - 0.4, 12).forEach((t, i) => {
     if (doors.includes(i)) { F.window(t, 0.12, 2.2, 2.6, { ...GLASS, lit: 1, bars: [1, 0], depth: 0.4 }); F.block(t, 3, 2.95, 3.1, 1.2, BLACK); } else F.window(t, 0.45, 3.9, 3.3, { ...GLASS, bars: [2, 0], lit: 0.9, depth: 0.3 });
   });
-  for (const ring of [box(0, A), box(B, LONG)]) {
+  for (const [ring, free] of [[box(0, A), 7], [box(B, LONG), 5]]) { // from floor `free` up the back is clear of the house behind it
     const k = 8; body(f, p, ring, BASE, up(k) + 0.35, PALE); const E = round(ring);
     windows(f, E[1], 0, k, { step: 3.4, hang: (i, n) => i === 0 || i === n - 1 });
-    windows(f, E[3], 0, k, { hang: (i) => i === 1 });
+    windows(f, E[3], free, k);
     const end = ring[0][0] === 0 ? 0 : 2; windows(f, E[end], 0, k, { hang: (i) => i === 2 });
   }
   const M = box(A, B), E = round(M); body(f, p, notched(M, 1, cuts), BASE, up(7), BROWN);
@@ -121,8 +123,8 @@ function west(p, f, drop) {
   for (const [a, b] of [[0, cuts[0][0]], [cuts[0][1], cuts[1][0]], [cuts[1][1], high]]) windows(f, edge(at(w, a), at(w, b)), 0, 5, { step: 2.4 });
   for (const c of cuts) recess(f, w, c, 0, 5, BROWN);
   const P = round(lowPart), Q = round(highPart), set = inner(P, [2, 0, 0, 1.4]), T = round(set); // the seventh floor stands back on the way and at the north end
-  windows(f, P[2], 0, 6, { hang: (i) => i % 3 === 1 }); windows(f, P[3], 0, 5, { hang: (i) => i === 1 });
-  body(f, p, set, up(5), up(6), BROWN, GREEN); for (const i of [0, 3]) windows(f, T[i], 5, 6);
+  windows(f, P[2], 0, 5, { hang: (i) => i % 3 === 1 }); windows(f, P[3], 0, 5, { hang: (i) => i === 1 });
+  body(f, p, set, up(5), up(6), BROWN, GREEN); for (const i of [0, 2, 3]) windows(f, T[i], 5, 6);
   railing(f, w, 0.3, high - 0.3, up(5) + 0.5, -0.25, false);
   windows(f, Q[0], 0, 7, { step: 3 }); windows(f, Q[2], 0, 7);
 }
@@ -133,7 +135,10 @@ function north(p, f, drop) {
   const S = round(NORTH)[3], F = front(f, S); // small shops and a stairway on Masthamnsgatan
   spread(0.8, S.len - 0.8, 7).forEach((t, i) => (i === 3 ? F.window(t, 0.12, 1.8, 2.6, { ...GLASS, depth: 0.4, lit: 1 }) : F.window(t, 0.6, 2.8, 2.9, { ...GLASS, bars: [2, 0], lit: 0.7 })));
   body(f, p, NORTH, BASE, up(6), PALE, PAVING); body(f, p, top, up(6), up(7), PALE, GREEN);
-  round(NORTH).forEach((e, i) => { windows(f, e, 0, 6, { step: i === 3 ? 4.6 : 3.4, hang: (j, n) => i !== 3 && (i === 1 ? j % 3 === 1 : j === n - 2) }); railing(f, e, 0.25, e.len - 0.25, up(6) + 0.5, -0.25, false); });
+  round(NORTH).forEach((e, i) => {
+    windows(f, e, 0, 6, { step: i === 3 ? 4.6 : 3.4, hang: (j, n) => (i === 1 ? j % 3 === 1 : i === 2 && j === n - 2) }); // to the west there is no room between the houses
+    railing(f, e, 0.25, e.len - 0.25, up(6) + 0.5, -0.25, false);
+  });
   for (const e of round(top)) windows(f, e, 6, 7);
 }
 
@@ -148,7 +153,7 @@ function east(p, f, drop) {
 /** The yard on the roof of the ground floor. */
 function yard(p, f, drop) {
   f.walls(YARD, -drop, BASE - 0.35, FOOT); p.prism(YARD, BASE - 0.4, BASE - 0.3, FOOT, PAVING);
-  for (const e of [round(YARD)[0], round(YARD)[3]]) railing(f, e, 0.1, e.len - 0.1, BASE - 0.3, -0.1, false);
+  const back = round(YARD)[3]; railing(f, back, 0.1, 5, BASE - 0.3, -0.1, false); railing(f, back, back.len - 3.4, back.len, BASE - 0.3, -0.1, false); // in the gaps on both sides of the north house
   const [cx, cz] = local([[-1104, 774]])[0];
   for (const [x, z, w, d] of [[-9, -3, 9, 5], [6, -3.4, 10, 4.6], [-8, 5, 11, 3.4], [7, 5, 9, 3.6]]) {
     p.box(w, 0.5, d, SLAB, cx + x, BASE - 0.05, cz + z); p.box(w - 0.4, 0.3, d - 0.4, GREEN, cx + x, BASE + 0.2, cz + z);
