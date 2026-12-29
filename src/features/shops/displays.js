@@ -1,6 +1,7 @@
 // Rooms behind the shop windows that modelled houses draw themselves (ctx.modelPanes, from landmarks/facade.js). Their frames, bars and doors stay the model's:
-// only the glass gets a room, a few millimetres before the model's own dark pane.
+// only the glass gets a room, a centimetre before the model's own dark pane.
 import { hash01 } from '../../core/geo.js';
+import { Grid } from '../../core/spatial.js';
 import { looksOf } from './atlas.js';
 import { TYPES } from './catalog.js';
 
@@ -9,12 +10,12 @@ const TOWN = ['mode', 'kafe', 'jarn', 'mode', 'bok', 'optiker', 'restaurang', 'g
 const LOCAL = ['restaurang', 'frisor', 'kafe', 'livs', 'bar', 'second', 'galleri', 'blommor', 'restaurang', 'bok'];
 const EAT = ['restaurang', 'kafe', 'bar'], STAY = ['hotell', 'restaurang'], WORK = ['kontor', 'restaurang', 'galleri'];
 /** The modelled houses with shops on the ground floor, and which trades they may have. All others keep their windows as they are: churches, museums, schools and halls have large ones too. */
-const TRADES = {
+export const TRADES = {
   'Haga Nygata/Sprängkullsgatan, south corner': HAGA, 'Haga Nygata, south side by Husargatan': HAGA, 'Haga Nygata/Husargatan, north-west corner': HAGA, 'Haga Nygata, south side west of Husargatan': HAGA,
   'Haga Nygata, north side from Skolgatan to Östra Skansgatan': HAGA, 'Haga Nygata, south side from Skolgatan to Östra Skansgatan': HAGA, 'Haga Nygata 25, old free church': ['galleri', 'second'],
   'Södra Allégatan/Husargatan': HAGA, 'Sprängkullsgatan 1': HAGA, 'Sprängkullsgatan 7-13': HAGA,
   'Stora Saluhallen': ['livs', 'bageri', 'kafe', 'blommor', 'livs', 'restaurang'],
-  'Corner house on Magasinsgatan': TOWN, 'Stable on Magasinsgatan': ['kafe', 'mode', 'jarn'], 'Hertziahuset': WORK, 'Sveahuset': WORK, 'Hotel Eggers': STAY, 'Göta Källare': ['hotell', 'restaurang', 'bar'], 'Hotel at Kungstorget': STAY,
+  'Centrumhuset': TOWN, 'Corner house on Magasinsgatan': TOWN, 'Stable on Magasinsgatan': ['kafe', 'mode', 'jarn'], 'Hertziahuset': WORK, 'Sveahuset': WORK, 'Hotel Eggers': STAY, 'Göta Källare': ['hotell', 'restaurang', 'bar'], 'Hotel at Kungstorget': STAY,
   'Vasaplatsen 1': LOCAL, 'Vasaplatsen 3': LOCAL, 'Vasaplatsen 6': LOCAL, 'Tomtehuset': LOCAL,
   'Vasagatan, corner house with the dome': LOCAL, 'Vasagatan, brick corner house with dark eaves': LOCAL,
   'Haga, long brick house on Linnégatan': LOCAL, 'Haga, corner house with two turrets': LOCAL, 'Järntorget, brown brick corner house': EAT, 'Fjärde Långgatan, house with the spire': LOCAL, 'Första Långgatan, corner house with the round tower': LOCAL,
@@ -33,22 +34,27 @@ const TRADES = {
 const GAP = 1.5, WIDEST = 9, HIGHEST = 5; // m: the most wall between two windows of one shop, the widest shop, the tallest window
 const SEEN = 2.3, ROOM = 2.8; // m: up to here a room is drawn as it is; the taller part of a window shows the rest of it, drawn out
 
-/** The rooms: { x, y, z, nx, nz, w, type, seed, look, level, windows: [{ u, w, y, h, out }] }, u = metres along the wall from (x, z), y above the floor. `shops`: those that stand there already. */
-export function displaysOf(ctx, shops) {
-  const walls = new Map(), rooms = [];
+/** Finds the rooms; yields now and then. {  x, y, z, nx, nz, w, type, seed, look, level, windows: [{ u, w, y, h, out }] }, u = metres along the wall from (x, z), y above the floor. `shops`: those that stand there already. */
+export function* displaysOf(ctx, shops) {
+  const walls = new Map(), rooms = [], known = new Grid(20), note = (s) => known.insert(s, s.x, s.z, s.x, s.z); // known: shops and rooms
+  shops.forEach(note);
+  yield;
+  let n = 0;
   for (const p of ctx.modelPanes ?? []) {
     if (!TRADES[p.of] || p.h > HIGHEST) continue;
+    if (++n % 50 === 0) yield;
     const d = p.x * p.nx + p.z * p.nz, u = p.x * p.nz - p.z * p.nx, away = (s) => Math.abs((s.x - p.x) * p.nx + (s.z - p.z) * p.nz);
-    const at = shops.find((s) => s.nx * p.nx + s.nz * p.nz > 0.95 && away(s) < 1.6 && Math.abs((s.x - p.x) * p.nz - (s.z - p.z) * p.nx) < s.w / 2);
+    const at = known.near(p.x, p.z, 7).find((s) => s.nx * p.nx + s.nz * p.nz > 0.95 && away(s) < 1.6 && Math.abs((s.x - p.x) * p.nz - (s.z - p.z) * p.nx) < s.w / 2);
     if (at && !at.house?.model) continue; // a front of its own stands before it
     const key = `${p.of},${Math.round(Math.atan2(p.nz, p.nx) * 60)},${Math.round(d)}`;
     if (!walls.has(key)) walls.set(key, []);
     walls.get(key).push({ ...p, u, named: at });
   }
   for (const wall of walls.values()) {
+    yield;
     wall.sort((a, b) => a.u - b.u);
     let group = [];
-    const close = () => { if (group.length) rooms.push(roomOf(ctx, group, rooms, shops)); group = []; };
+    const close = () => { if (group.length) { const room = roomOf(ctx, group, known); rooms.push(room); note(room); } group = []; };
     for (const p of wall) {
       const [first, last] = [group[0], group.at(-1)];
       if (last && (p.u - p.w / 2 - last.u - last.w / 2 > GAP || p.u + p.w / 2 - first.u + first.w / 2 > WIDEST || Math.abs(p.y - last.y) > 0.5 || p.named !== last.named)) close();
@@ -60,11 +66,11 @@ export function displaysOf(ctx, shops) {
 }
 
 /** One shop behind neighbouring windows. */
-function roomOf(ctx, group, rooms, shops) {
+function roomOf(ctx, group, known) {
   const [first, last] = [group[0], group.at(-1)], { nx, nz, of, named } = first, from = first.u - first.w / 2, to = last.u + last.w / 2, mid = (from + to) / 2;
   const x = first.x + nz * (mid - first.u), z = first.z - nx * (mid - first.u), seed = Math.round(x * 10) + ',' + Math.round(z * 10);
   const ground = ctx.heightAt(x + nx * 0.6, z + nz * 0.6), sill = Math.min(...group.map((p) => p.y)), y = Math.max(ground, sill - 0.75); // the floor
-  const near = [...rooms, ...shops].filter((o) => Math.hypot(o.x - x, o.z - z) < 16), mix = TRADES[of], start = Math.floor(hash01('d' + seed) * mix.length);
+  const near = known.near(x, z, 16).filter((o) => Math.hypot(o.x - x, o.z - z) < 16), mix = TRADES[of], start = Math.floor(hash01('d' + seed) * mix.length);
   const pick = (list, taken) => list.find((v) => !near.some((o) => taken(o) === v)) ?? list[0]; // not what a neighbour has already
   const type = named?.type ?? pick([...mix.slice(start), ...mix.slice(0, start)], (o) => o.type), looks = looksOf(TYPES[type].front), k = Math.floor(hash01('l' + seed) * looks.length);
   return { x, y, z, nx, nz, w: to - from, type, seed, look: named?.look ?? pick([...looks.slice(k), ...looks.slice(0, k)], (o) => o.look),
@@ -79,9 +85,12 @@ export function addDisplay(t, s, cell, { late, night, light }, group) {
   const uv = (u, y) => { const a = u / s.w + 0.5; return [cell[0] + (cell[2] - cell[0]) * (flip ? 1 - a : a), cell[1] + (cell[3] - cell[1]) * drawn(y) / ROOM]; };
   t.frame(s); t.door = [s.w, s.w]; // the door is the model's: things may stand anywhere
   for (const p of s.windows) {
-    const bottom = p.y, head = p.y + p.h, l = p.u - p.w / 2, r = p.u + p.w / 2;
-    // Level strips, so that the bend at SEEN is straight.
-    for (const [y0, y1] of bottom < SEEN && head > SEEN ? [[bottom, SEEN], [SEEN, head]] : [[bottom, head]])
+    const head = p.y + p.h, l = p.u - p.w / 2, r = p.u + p.w / 2;
+    // Level strips, one for each bend in drawn(): below the floor, up to SEEN, and over it.
+    const cuts = [p.y, ...[0, SEEN].filter((y) => y > p.y && y < head), head];
+    for (let i = 1; i < cuts.length; i++) {
+      const y0 = cuts[i - 1], y1 = cuts[i];
       t.quad([[l, y0, p.out], [r, y0, p.out], [r, y1, p.out], [l, y1, p.out]], light, [...uv(l, y0), ...uv(r, y0), ...uv(r, y1), ...uv(l, y1)], night || 0.8 * late, (flip ? -1 : 1) * (s.w + 100 * group));
+    }
   }
 }

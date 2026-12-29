@@ -251,7 +251,7 @@ export default {
     // ready instead of delaying the first ride. The result does not depend on frame rate or position.
     let asphalt; // where car parks are
     ctx.load('landuse').then((d) => carParks(d.landuse)).then((at) => { asphalt = at; }, () => { asphalt = null; }); // parked.js says why, and lays none
-    let gateways = null, atlas = null, mapped = null; // mapped: where trees will stand
+    let gateways = null, atlas = null, mapped = null, displays = []; // mapped: where trees will stand
     const seating = (ctx.seating = { done: false }); // street-details.js waits for this: bins and racks go round the tables
     let matching = (function* () {
       let built = !ctx.buildings?.ready;
@@ -274,6 +274,7 @@ export default {
       yield;
       hangFlags(ctx, segments);
       endFronts(ctx, shops);
+      displays = yield* displaysOf(ctx, shops);
       ctx.buildings?.ready?.then(() => hangLights(ctx)); // not if they could not be built
       return shops;
     })();
@@ -289,7 +290,7 @@ export default {
         if (!t) tiles.set(key, (t = { x: (ix + 0.5) * TILE, z: (iz + 0.5) * TILE, shops: [], displays: [], mesh: null }));
         return t;
       };
-      for (const d of displaysOf(ctx, shops)) tileAt(d).displays.push(d);
+      for (const d of displays) tileAt(d).displays.push(d);
       for (const s of shops) {
         tileAt(s).shops.push(s);
         count[s.type] = (count[s.type] || 0) + 1;
