@@ -98,6 +98,12 @@ function brute(scene, origin, direction, most = 1e30, seed = -1, any = false, wi
       const w = [o[0] - s[q], o[1] - s[q + 1], o[2] - s[q + 2]], u = (w[0] * p[0] + w[1] * p[1] + w[2] * p[2]) / dd;
       const qq = [w[1] * e1[2] - w[2] * e1[1], w[2] * e1[0] - w[0] * e1[2], w[0] * e1[1] - w[1] * e1[0]], v = (dir[0] * qq[0] + dir[1] * qq[1] + dir[2] * qq[2]) / dd, hit = (e2[0] * qq[0] + e2[1] * qq[1] + e2[2] * qq[2]) / dd;
       if (!(u >= -wide && v >= -wide && u + v <= 1 + wide && hit > 0 && hit < best)) continue;
+      if (dd < 0) { // from behind: a ray that began less than 0.1 m under the face came from inside, and goes on; under the ground 0.8 m, but for what is steep
+        const [A, B, C] = [0, 3, 6].map((i) => [0, 4, 8].map((r) => inst.m[r] * s[q + i] + inst.m[r + 1] * s[q + i + 1] + inst.m[r + 2] * s[q + i + 2] + inst.m[r + 3]));
+        const U = B.map((v, i) => v - A[i]), V = C.map((v, i) => v - A[i]), N = [U[1] * V[2] - U[2] * V[1], U[2] * V[0] - U[0] * V[2], U[0] * V[1] - U[1] * V[0]].map((v, _, all) => v / Math.hypot(...all));
+        const under = Math.abs(N.reduce((sum, v, i) => sum + v * (A[i] - origin[i]), 0));
+        if (under < 0.1 || (inst.flags & 4 && N[1] * Math.sign(N.reduce((sum, v, i) => sum + v * direction[i], 0)) > Math.sqrt(0.1) && under < 0.8)) continue;
+      }
       const through = (mesh.colours?.[t] ?? 0) >>> 24;
       if (seed >= 0 && through && chance(seed, number, t) < through / 255) continue;
       best = hit; found = { instance: number, triangle: t };
@@ -173,7 +179,7 @@ async function add(rays, scene, id, spec) {
   check(await add(rays, scene, 6, { positions: hugeAndTiny }), 'huge next to tiny');
   check(await add(rays, scene, 7, { positions: grid, stride: 5, offset: 2, index: Uint16Array.from(index) }), 'indexed, stride and offset');
   check(await add(rays, scene, 8, { positions: short, normalized: true, scale: 12, colours: colours(100, 110) }), 'short integers, leaves');
-  for (let i = 0; i < 300; i++) scene.instances.push({ mesh: 1 + (i % 8), m: transform(60, i % 4 === 0), flags: (i % 11 === 0 ? 1 : 0) | (i >= 260 ? 2 : 0) });
+  for (let i = 0; i < 300; i++) scene.instances.push({ mesh: 1 + (i % 8), m: transform(60, i % 4 === 0), flags: (i % 11 === 0 ? 1 : 0) | (i >= 260 ? 2 : 0) | (i % 2 ? 4 : 0) });
   scene.instances.push({ mesh: 4, m: [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1] }, { mesh: 99, m: IDENTITY, flags: 0 });
   place(rays, scene); await settle(rays);
   check(rays.stats.instances === scene.instances.filter((i) => i.mesh !== 5 && i.mesh !== 99 && i.m.some((v, k) => k % 4 !== 3 && v)).length, `instances in the trees: ${rays.stats.instances}`);
@@ -183,7 +189,7 @@ async function add(rays, scene, id, spec) {
   compare(rays, scene, 1500, [-0.02, -0.02, -0.02], [0.06, 0.02, 0.05], 'tiny beside huge');
 
   // Those that move, move; the still ones are said to be still.
-  scene.instances = Array.from({ length: 900 }, (_, i) => ({ mesh: 1 + (i % 4), m: transform(80), flags: i < 700 ? 0 : 2 }));
+  scene.instances = Array.from({ length: 900 }, (_, i) => ({ mesh: 1 + (i % 4), m: transform(80), flags: (i < 700 ? 0 : 2) | (i % 2 ? 4 : 0) }));
   place(rays, scene); await settle(rays);
   for (let round = 0; round < 3; round++) {
     for (let i = 700; i < 900; i++) scene.instances[i] = { mesh: 1 + ((i + round) % 4), m: transform(80), flags: 2 };
@@ -269,11 +275,25 @@ async function add(rays, scene, id, spec) {
   }
   check(inward === 0, `${inward} triangles of the figures face inward`);
   const sent = rays.setMesh(1, { positions: protos.stand.build().positions }); await settle(rays); await sent;
-  const both = (flags) => { place(rays, { instances: [{ mesh: 1, m: IDENTITY, flags }] }); return [rays.pick([0.02, 1.2, 0.08], [0, 0.1, 1]).t, rays.pick([0.02, 1.2, 3], [0, 0, -1]).t]; };
+  const both = (flags) => { place(rays, { instances: [{ mesh: 1, m: IDENTITY, flags }] }); return [rays.pick([0.02, 1.2, -0.06], [0, 0.1, 1]).t, rays.pick([0.02, 1.2, 3], [0, 0, -1]).t]; };
   const [inside, before] = both(2 | 8), [plain] = both(2);
   check(inside < 0, 'a ray from inside a figure does not come out');
   check(Math.abs(before - 2.9) < 0.03, `a ray at a figure from outside: ${before}`);
   check(plain > 0, 'without the flag it should be stopped');
+  rays.destroy();
+}
+
+// ---------- What is drawn a little inside what the rays see: out of a hedge, and out of the ground through a layer over it
+{
+  const rays = createRays(fakeDevice(), { pick: true }), DEG = Math.PI / 180;
+  const sheet = rays.setMesh(1, { positions: new Float32Array([-9, 0, -9, -9, 0, 9, 9, 0, -9, 9, 0, -9, -9, 0, 9, 9, 0, 9]) }); await settle(rays); await sheet; // it faces up
+  const from = async (tilt, under, flags) => { // turned by `tilt` round x; how far a ray gets that starts `under` metres below it and goes straight at it
+    const c = Math.cos(tilt * DEG), s = Math.sin(tilt * DEG), up = [0, c, s];
+    place(rays, { instances: [{ mesh: 1, m: [1, 0, 0, 0, 0, c, -s, 0, 0, s, c, 0], flags }] }); await settle(rays);
+    return rays.pick(up.map((v) => -v * under), up.map((v) => v * Math.sign(under))).t;
+  };
+  for (const [what, tilt, under, flags, out] of [['a hedge, 3 cm in', 90, 0.03, 0, true], ['20 cm in', 90, 0.2, 0, false], ['from outside, 3 cm before it', 90, -0.03, 0, false], ['level ground', 0, 0.3, 4, true], ['a rock under grass', 60, 0.6, 4, true],
+    ['too deep under it', 60, 0.9, 4, false], ['no ground', 60, 0.4, 0, false], ['a quay', 85, 0.3, 4, false], ['down through ground that faces down', 180, 0.3, 4, false]]) { const t = await from(tilt, under, flags); check(out ? t < 0 : Math.abs(t - Math.abs(under)) < 1e-3, `out of what lies over it: ${what}: ${t}`); }
   rays.destroy();
 }
 

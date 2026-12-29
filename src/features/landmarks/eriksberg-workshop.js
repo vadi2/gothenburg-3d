@@ -4,7 +4,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { LIT, edges, rect, wall } from './facade.js';
 
-const BRICK = paint('#96705a', 'brick'), COPING = paint('#a5745c', 0), SHEET = paint('#a4aaa8', 'copper'), END = paint('#878e8b', 'copper'), RED = paint('#a9705c', 'roofing');
+const BRICK = paint('#96705a', 'brick'), COPING = paint('#a5745c', 0), SHEET = paint('#5d6873', 'copper'), END = paint('#69747d', 'copper'), RED = paint('#a9705c', 'roofing');
 const PANE = paint('#54738a', 'paneLit'), STEEL = paint('#5b6163', 0), GATE = paint('#4d5a5e', 'wood');
 
 const X = 32.3, Z = 45.9, H = 8.1;                    // half the width, half the length, the top of the walls

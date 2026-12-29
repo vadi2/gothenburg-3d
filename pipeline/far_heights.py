@@ -2,8 +2,8 @@
 
 Usage: python3 -I pipeline/far_heights.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
 build_outskirts.py had them from a radar satellite: there roofs, cranes and treetops are hills, and a third of the land was more than 3 m wrong. Every run starts from those heights,
-as they are in the commit SATELLITE, or the ground beyond the scan would be shifted once more each time. The lakes of far-parks.json end up level. All else in that file stays as it is.
-Does outskirts.bin conflict in a merge? Take the one from main and run this again.
+as they are in the commit SATELLITE, or the ground beyond the scan would be shifted once more each time. All else in that file stays as it is. Run far_parks.py after it: that makes the lakes level again.
+Does outskirts.bin conflict in a merge? Take the one from main and run both again.
 
 Source: Göteborgs Stad, Höjdmodell 2022, CC0, as in real_ground.py, one value every 4 m, 59 MB. Mölndal and Partille have none: there the old heights stay, shifted near the border to meet it.
 A height every 48 m can't hold every terrace. So the corners are not the heights found there, but those with which the triangles that the game draws between them lie closest to the
@@ -19,7 +19,7 @@ from scipy.sparse.linalg import cg
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 from build_outskirts import KINDS, read_heights
 from build_terrain import QUAY, pack_heights
-from far_parks import head_of, heights, level
+from far_parks import head_of, heights
 from level_streets import pack
 from measure_heights import M_LAT, M_LON, ORIGIN, TO_CITY
 from real_ground import SITE
@@ -149,10 +149,6 @@ def main(raw="data-raw", data="public/data"):
     assert len(packed) == 2 * cols * rows
     path.write_bytes(pack(whole[:first] + packed + whole[first + len(packed):]))
     tell("after", drawn(thin * head["scale"])[known] - true[known])
-    waters = [[kind, *(np.reshape(r, (-1, 2)) / 10 for r in rings)] for kind, *rings in json.loads((data / "far-parks.json").read_text())["water"]]
-    lakes = [shapely.Polygon(shore, islands) for kind, shore, *islands in waters if kind == "lake"]
-    level(data, lakes)
-    path.write_bytes(pack(gzip.decompress(path.read_bytes())))
     print(f"{len(free)} corners off the scan, {rest.sum()} beyond it")
 
 
