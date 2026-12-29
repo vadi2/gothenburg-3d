@@ -77,17 +77,17 @@ function transept(p, f, drop) {
 }
 
 function porch(p, f, drop, z, s) {
-  const d = s < 0 ? 2.6 : 2.9, out = z + s * d, r = s < 0 ? rect(T0 + 0.35, T1 - 0.35, out, z) : rect(T0 + 0.35, T1 - 0.35, z, out), x0 = r[0][0], x1 = r[1][0], low = 3.15, front = out + s * 0.5;
+  const d = s < 0 ? 2.6 : 2.9, out = z + s * d, r = s < 0 ? rect(T0 + 0.35, T1 - 0.35, out, z) : rect(T0 + 0.35, T1 - 0.35, z, out), x0 = r[0][0], x1 = r[1][0], low = 3.15, front = out + s * 0.5, floor = Math.max(0.15, p.ground(TX, front + s * 0.5) + 0.15);
   f.band(r, -drop, 0.5, 0.12, C.granite); f.walls(r, 0.5, low, BRICK);
   for (const x of [x0, x1]) f.tri(BRICK, [x, low, out], [x, low, z], [x, 4.2, z], [x === x0 ? -1 : 1, 0, 0]);
   f.quad(LEAN, [x0 - 0.2, low - 0.05, out + s * 0.25], [x1 + 0.2, low - 0.05, out + s * 0.25], [x1 + 0.2, 4.2, z], [x0 - 0.2, 4.2, z], UP);
   f.quad(LEAN, [x0 - 0.2, low - 0.05, out + s * 0.25], [x1 + 0.2, low - 0.05, out + s * 0.25], [x1 + 0.2, low - 0.05, out], [x0 - 0.2, low - 0.05, out], [0, -1, 0]);
   gablet(f, TX, out, 0, s, 3.2, -drop, 3.1, 5.3, 0.5, d, BRICK, LEAN);
-  f.window(TX, front, 0, s, 0.3, 1.7, 3.2, { point: true, glass: DOOR, frame: SAND, fw: 0.3, out: 0.12, bars: [1, 0], depth: 0.3 });
-  for (const o of [-2.72, 2.72]) f.window(TX + o, out, 0, s, 0.55, 0.9, 1.95, { glass: DOOR, frame: SAND, fw: 0.14, bars: [0, 0], door: true });
+  f.window(TX, front, 0, s, floor, 1.7, 3.2, { point: true, glass: DOOR, frame: SAND, fw: 0.3, out: 0.12, bars: [1, 0], depth: 0.3 });
+  for (const o of [-2.72, 2.72]) f.window(TX + o, out, 0, s, floor + 0.2, 0.9, 1.95, { glass: DOOR, frame: SAND, fw: 0.14, bars: [0, 0], door: true });
   for (const o of [-1.6, 1.6]) buttress(f, TX + o, front, 0, s, 0.5, -drop, [[1.9, 0.55]], BRICK, LEAN, 1.5);
   for (const x of [x0 + 0.25, x1 - 0.25]) buttress(f, x, out, 0, s, 0.45, -drop, [[1.7, 0.5]], BRICK, LEAN, 1.5);
-  p.steps(TX, front + s * 0.05, 0, s, 2.4, 0.3, 0.6);
+  p.steps(TX, front + s * 0.05, 0, s, 2.4, floor, 0.6);
 }
 
 function choir(p, f, drop) {

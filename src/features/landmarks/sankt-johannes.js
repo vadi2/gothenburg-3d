@@ -3,7 +3,7 @@
 // after its shadow in the aerial photograph of 2021, the choir after the heritage register's photograph.
 // docs/reference/hagakyrkan-st-johannes.md says what is measured and what is a guess. +x is east, y = 0 the ground at the west end.
 import { C, paint } from '../../core/landmark-kit.js';
-import { at, edges, rect, wall } from './facade.js';
+import { LIT, at, edges, rect, wall } from './facade.js';
 import { buttress, cross } from './masonry.js';
 import { gablet, spire, wallDormer } from './steeple.js';
 import { gable } from './vasakyrkan.js';
@@ -16,6 +16,9 @@ const T0 = -5.9, T1 = 3.9, TX = -1, ARM = 11, ARM_RIDGE = 14.6, TOP = 12.4, UP =
 const TOWER = rect(-22.3, -16.5, -9.2, -3.7), CHOIR = [[X1, -4.4], [17.8, -4.4], [20.5, -1.6], [20.5, 2.4], [17.7, 5.1], [X1, 5.1]];
 const POINT = { point: true, frame: ARCH, fw: 0.2, bar: STONE, bars: [1, 4], lit: 1, sill: 0.14 };
 const side = (z, x0, x1, s) => ({ a: [x0, z], b: [x1, z], n: [0, s], len: x1 - x0 });
+
+/** A buttress on a foot of granite, as wide as the plinth stands out. */
+function pier(f, x, z, nx, nz, w, drop, stages) { f.block(x, z, nx, nz, w + 0.16, -drop, 0.9, stages[0][1] + 0.08, C.granite); buttress(f, x, z, nx, nz, w, 0.9, stages, BRICK, CAP, 1.3); }
 
 export default [
   { name: 'Sankt Johannes kyrka', at: [-1640.5, 936.6], origin: [-1640.5, 936.6], heading: 0, door: [-23.4, -1], hall: true, build, fine: true,
@@ -40,7 +43,7 @@ function nave(p, f, drop, plinth) {
         f.block(x, z, 0, s, w, EAVE - 0.42, EAVE - 0.08, 0.2, ARCH); f.quad(NEWER, [x0, EAVE - 0.08, z + s * 0.3], [x1, EAVE - 0.08, z + s * 0.3], [x1, EAVE + 0.1, z], [x0, EAVE + 0.1, z], UP);
         if (w > 2) f.window(x, z, 0, s, 2.7, 1.05, 4.5, POINT);
       }
-      if (x1 !== T0 && x1 !== X1) buttress(f, x1, z, 0, s, 0.72, -drop, [[3.6, 1.05], [6.6, 0.6]], BRICK, CAP, 1.3);
+      if (x1 !== T0 && x1 !== X1) pier(f, x1, z, 0, s, 0.72, drop, [[3.6, 1.05], [6.6, 0.6]]);
     }
     f.quad(NEWER, [X0 + 0.3, EAVE, z], [X1 - 0.3, EAVE, z], [X1 - 0.3, RIDGE, MID], [X0 + 0.3, RIDGE, MID], UP);
   }
@@ -51,10 +54,10 @@ function nave(p, f, drop, plinth) {
     plinth(x, MID, [n, 0], S - N); wall(f, { a: [x, N], b: [x, S], n: [n, 0], len: S - N }, 1, EAVE, BRICK);
     gable(f, x, MID, [n, 0], half, EAVE, RIDGE + 0.25, { stone: BRICK, cope: ARCH, steps: false });
     f.window(x, MID, n, 0, 14.6, 0.35, 0.9, { point: true, glass: HOLE, frame: ARCH, fw: 0.1, bars: [0, 0], door: false });
-    for (const z of n < 0 ? [S - 0.4] : [N + 0.4, S - 0.4]) buttress(f, x, z, n, 0, 0.72, -drop, [[3.6, 1.05], [6.6, 0.6]], BRICK, CAP, 1.3);
+    for (const z of n < 0 ? [S - 0.4] : [N + 0.4, S - 0.4]) pier(f, x, z, n, 0, 0.72, drop, [[3.6, 1.05], [6.6, 0.6]]);
   }
   for (const o of [-1.7, 0, 1.7]) f.window(X0, 1.5 + o, -1, 0, 3, 0.95, o ? 4.4 : 5.4, POINT);
-  f.window(X0, 1.5, -1, 0, 9.7, 1.9, 1.9, { arch: true, frame: ARCH, fw: 0.24, bar: STONE, bars: [1, 1], lit: 1 });
+  p.disc(1.15, ARCH, X0, 10.6, 1.5, -1, 0, 0.1); p.disc(0.9, LIT, X0, 10.6, 1.5, -1, 0, 0.12); p.box(0.05, 1.8, 0.09, STONE, X0 - 0.13, 10.6, 1.5); p.box(0.05, 0.09, 1.8, STONE, X0 - 0.13, 10.6, 1.5);
 }
 
 /** An arm of the transept with its porch, `s` = -1 north, 1 south. */
@@ -66,14 +69,15 @@ function arm(p, f, drop, plinth, s) {
     f.quad(NEWER, [x + n * 0.28, EAVE - 0.1, z - s * 0.4], [x + n * 0.28, EAVE - 0.1, inner], [TX, ARM_RIDGE, reach], [TX, ARM_RIDGE, z - s * 0.4], [n, 1, 0]);
     f.quad(BRICK, [x + n * 0.28, EAVE - 0.1, z - s * 0.4], [x + n * 0.28, EAVE - 0.1, inner], [x, EAVE - 0.1, inner], [x, EAVE - 0.1, z - s * 0.4], [0, -1, 0]);
     f.window(x, (z + inner) / 2, n, 0, 2.7, 0.9, 4.2, { ...POINT, bars: [1, 3] });
-    buttress(f, x - n * 0.4, z, 0, s, 0.75, -drop, [[4, 1.05], [7.2, 0.6]], BRICK, CAP, 1.3); buttress(f, x, z - s * 0.4, n, 0, 0.75, -drop, [[4, 1.05], [7.2, 0.6]], BRICK, CAP, 1.3);
+    pier(f, x - n * 0.4, z, 0, s, 0.75, drop, [[4, 1.05], [7.2, 0.6]]); pier(f, x, z - s * 0.4, n, 0, 0.75, drop, [[4, 1.05], [7.2, 0.6]]);
   }
   for (const o of [-1.75, 0, 1.75]) f.window(TX + o, z, 0, s, 6.4, 1, o ? 3.4 : 4.6, { ...POINT, bars: [1, 3] });
   for (const o of [-3.3, 3.3]) f.window(TX + o, z, 0, s, 2.7, 0.8, 3, { ...POINT, bars: [1, 2] });
   // The porch
   const x0 = s < 0 ? -2.9 : -3.3, x1 = s < 0 ? 0.9 : 0.5, x = (x0 + x1) / 2, out = s * 13.2;
-  gablet(f, x, out, 0, s, x1 - x0, -drop, 3.3, 5.7, 0, 2.3, BRICK, GREEN); f.block(x, out, 0, s, x1 - x0, -drop, 0.4, 0.1, C.granite);
-  f.window(x, out, 0, s, 0.4, 1.7, 3.3, { point: true, glass: DOOR, frame: ARCH, fw: 0.3, out: 0.14, bars: [1, 0], proud: 0.1 }); p.steps(x, out + s * 0.1, 0, s, 2.6, 0.4, 0.8);
+  const floor = p.ground(x, out + s * 0.8) + 0.3, eave = Math.max(3.3, floor + 2.3); // the hill rises to the south: 2.5 m from one porch to the other
+  gablet(f, x, out, 0, s, x1 - x0, -drop, eave, eave + 2.3, 0, 2.3, BRICK, GREEN); f.block(x, out, 0, s, x1 - x0, -drop, floor, 0.1, C.granite);
+  f.window(x, out, 0, s, floor, 1.7, 3, { point: true, glass: DOOR, frame: ARCH, fw: 0.3, out: 0.14, bars: [1, 0], proud: 0.1 }); p.steps(x, out + s * 0.1, 0, s, 2.6, floor, 0.8);
 }
 
 /** The choir: five sides with two slim windows each, a buttress on every corner. */
@@ -92,7 +96,7 @@ function choir(p, f, drop) {
   });
   for (let i = 1; i <= 4; i++) {
     const [a, b] = [walls[i - 1].n, walls[i].n], l = Math.hypot(a[0] + b[0], a[1] + b[1]);
-    buttress(f, ...CHOIR[i], (a[0] + b[0]) / l, (a[1] + b[1]) / l, 0.75, -drop, [[3.4, 1.1], [6.6, 0.6]], BRICK, CAP, 1.3);
+    pier(f, ...CHOIR[i], (a[0] + b[0]) / l, (a[1] + b[1]) / l, 0.75, drop, [[3.4, 1.1], [6.6, 0.6]]);
   }
 }
 
@@ -105,10 +109,10 @@ function tower(p, f, drop) {
   for (const e of edges(TOWER)) {
     const [nx, nz] = e.n, free = nx < 0 || nz < 0; // the other two sides stand in the nave
     for (const o of [-1, 1]) f.window(...at(e, e.len / 2 + o * 0.8), nx, nz, 8.95, 0.8, 2.7, { point: true, glass: LOUVRE, frame: ARCH, fw: 0.18, bars: [0, 6], depth: 0.25 });
-    if (free) for (const t of [0.42, e.len - 0.42]) buttress(f, ...at(e, t), nx, nz, 0.8, -drop, [[4.4, 0.95], [8, 0.6], [10.9, 0.35]], BRICK, CAP, 1.3);
+    if (free) for (const t of [0.42, e.len - 0.42]) pier(f, ...at(e, t), nx, nz, 0.8, drop, [[4.4, 0.95], [8, 0.6], [10.9, 0.35]]);
     if (nz < 0) f.window(...at(e, e.len / 2), nx, nz, 2.7, 0.9, 2.3, { ...POINT, bars: [1, 2] });
     const m = at(e, e.len / 2); gablet(f, ...m, nx, nz, 1.8, TOP - 0.1, 13.2, 14.8, 0.05, 1.6, BRICK, GREEN);
-    const r = wide(19); gablet(f, x + nx * r, z + nz * r, nx, nz, 0.6, 18.8, 19.7, 20.5, 0.18, 0.5, LOUVRE, GREEN);
+    const r = wide(19), q = [x + nx * r, z + nz * r]; gablet(f, ...q, nx, nz, 0.7, 18.7, 19.8, 20.7, 0.2, 0.5, GREEN, GREEN); f.window(q[0] + nx * 0.2, q[1] + nz * 0.2, nx, nz, 18.9, 0.36, 1.1, { point: true, glass: HOLE, frame: GREEN, fw: 0.05, bars: [0, 0], door: false });
   }
   for (const [a, c] of TOWER) f.pinnacle(a - Math.sign(a - x) * 0.2, c - Math.sign(c - z) * 0.2, TOP - 0.2, 13.9, 2, 0.7, BRICK, GREEN);
   p.ball(0.24, C.gold, x, 33.4, z); cross(p, x, 33.5, z, 'z', 1);
