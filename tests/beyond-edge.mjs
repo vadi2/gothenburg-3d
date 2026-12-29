@@ -27,6 +27,7 @@ const inner = terrainField(json('terrain.json'), await packed('terrain.bin'), aw
 const [west, south, east, north] = json('meta.json').extent_m, { segments } = readLayer('roads');
 const out = (x, z) => Math.hypot(Math.max(west - x, x - east, 0), Math.max(-north - z, z + south, 0));
 const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game asks for it
+const endX = ring.x0 + (ring.cols - 1) * ring.cell, endZ = ring.z0 + (ring.rows - 1) * ring.cell, inRing = (x, z) => x > ring.x0 && z > ring.z0 && x < endX && z < endZ; // the last of the ground
 
 // The land around meets the ground of the city along the whole edge of its height grid, and does not lie over the river.
 {
@@ -102,10 +103,19 @@ const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game ask
 // The river is one kind of water all along, though the edges of the map cut it up: the piece north of the city was drawn as a canal, with stripes from house walls.
 {
   const { water } = json('water.json'), pieceAt = (x, z) => water.find((w) => w.r && pointInRing(x, z, flatToXZArray(w.r[0])));
-  const along = { 'Götaverken': [-1500, 300], 'Marieholm': [1640, -2500], 'Backa': [1660, -2900], 'Bäckebol': [1860, -3300], 'the harbour mouth': [-5000, 2300] }, small = { 'the small river': [1660, -1150] };
+  const along = { 'Götaverken': [-1500, 300], 'Marieholm': [1640, -2500], 'Backa': [1660, -2900], 'Bäckebol': [1860, -3300], 'the harbour mouth': [-5000, 2300], 'Välen bay': [-6480, 4700], 'Fiskebäck harbour': [-6530, 6700] }, small = { 'the small river': [1660, -1150] };
   const wrong = [...Object.entries(along).filter(([, at]) => { const w = pieceAt(...at); return !w || narrow(w); }), ...Object.entries(small).filter(([, at]) => { const w = pieceAt(...at); return !w || !narrow(w); })];
   const canals = water.filter((w) => w.r && w.c === 'canal');
   check(!wrong.length && canals.length > 3 && canals.every(narrow), `the river is wide water from the harbour mouth to the north, and the canals are not ${wrong.map(([name, at]) => `${name} ${at}`).join('; ')}`);
+}
+
+// All water ends where the ground does (it hung in the sky 40 m past the edge in the east), and the bays of the sea in the south-west are there.
+{
+  const waters = json('water.json').water.filter((w) => w.r).map((w) => flatToXZArray(w.r[0])), over = new Set();
+  for (const r of waters) for (let i = 0; i < r.length; i += 2) if (r[i] < ring.x0 || r[i] > endX || r[i + 1] < ring.z0 || r[i + 1] > endZ) over.add(`${r[i]},${r[i + 1]}`);
+  const dry = Object.entries({ 'Välen bay': [-6480, 4700], 'Fiskebäck harbour': [-6530, 6700] }).filter(([, at]) => !waters.some((r) => pointInRing(...at, r)));
+  check(!over.size, `no water beyond the last of the ground (${over.size} corners ${[...over].slice(0, 5).join(' ')})`);
+  check(!dry.length, `the sea is in its bays in the south-west ${dry.map(([name]) => name).join(', ')}`);
 }
 
 // The ground beyond the height grid of the city is cut open for the river: it lay over the water, which is lower. And no gap at the shore: a bank goes down from it.
@@ -117,15 +127,18 @@ const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game ask
   for (const s of spots) { const k = `${Math.floor(s[0] / 48)},${Math.floor(s[1] / 48)}`; if (!at.has(k)) at.set(k, []); at.get(k).push(s); }
   // Dry places right beside the water, which the cutting must leave.
   const beside = [], dry = new Set();
-  for (const [x, z] of spots) for (const [a, b] of [[60.3, 0], [-60.3, 0], [0, 60.3], [0, -60.3]]) if (!onGrid(inner, x + a, z + b) && !cut.wet(x + a, z + b)) beside.push([x + a, z + b]);
+  for (const [x, z] of spots) for (const [a, b] of [[60.3, 0], [-60.3, 0], [0, 60.3], [0, -60.3]]) if (inRing(x + a, z + b) && !onGrid(inner, x + a, z + b) && !cut.wet(x + a, z + b)) beside.push([x + a, z + b]);
   for (const s of beside) { const k = `${Math.floor(s[0] / 48)},${Math.floor(s[1] / 48)}`; if (!at.has(k)) at.set(k, []); at.get(k).push(s); }
   const covered = new Set();
-  let banks = 0, folded = 0, joint = 0;
+  let banks = 0, folded = 0, joint = 0, dams = 0;
   for (let t = 0; t < i.length; t += 3) {
     const [a, b, c] = [i[t] * 3, i[t + 1] * 3, i[t + 2] * 3], up = (p[b + 2] - p[a + 2]) * (p[c] - p[a]) - (p[b] - p[a]) * (p[c + 2] - p[a + 2]); // twice the area, seen from above
     if (up < -0.01) folded++;
     else if (up < 0.01) joint++; // upright: the edge between this ground and the city's
-    else if (Math.min(p[a + 1], p[b + 1], p[c + 1]) < -1.2) banks++;
+    else if (Math.min(p[a + 1], p[b + 1], p[c + 1]) < -1.2) {
+      banks++;
+      if ([[0, ring.x0], [0, endX], [2, ring.z0], [2, endZ]].some(([k, v]) => [a, b, c].filter((q) => Math.abs(p[q + k] - v) < 0.1).length > 1)) dams++;
+    }
     const xs = [p[a], p[b], p[c]], zs = [p[a + 2], p[b + 2], p[c + 2]];
     for (let u = Math.floor(Math.min(...xs) / 48); u <= Math.max(...xs) / 48; u++) for (let v = Math.floor(Math.min(...zs) / 48); v <= Math.max(...zs) / 48; v++) for (const s of at.get(`${u},${v}`) ?? []) {
       if (pointInRing(...s, [xs[0], zs[0], xs[1], zs[1], xs[2], zs[2]])) (beside.includes(s) ? dry : covered).add(`${s}`);
@@ -141,6 +154,7 @@ const { drawnAt: ground, inGrid } = groundDrawn(inner, ring); // as the game ask
   };
   check(places.length > 400 && [...heights(0), ...heights(0.6)].every((y) => Math.abs(y + 1.55) < 1e-6), `the river is level at the ${places.length} corners of its outline`);
   check(banks > 500 && !folded, `banks go down from it into the water: ${banks} triangles, ${folded} that face down`);
+  check(!dams, `and none across the river where the ground ends (${dams} triangles)`);
   check(joint > 2000, `and the joint with the ground of the city is closed all round: ${joint} triangles`);
 }
 
