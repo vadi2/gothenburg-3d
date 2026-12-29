@@ -1,5 +1,7 @@
 // Uniform grid spatial index used for collision, nearest-road lookup, etc.
 const EMPTY = [], SHORT = 8;
+/** A copy of a typed list with room for twice as much. */
+const doubled = (list) => { const more = new list.constructor(list.length * 2); more.set(list); return more; };
 
 export class Grid {
   constructor(cell = 40) {
@@ -69,11 +71,11 @@ export class Table extends Grid {
   constructor(cell, width, List = Float64Array) { super(cell); this.width = width; this.data = new List(width * 256); this.next = new Int32Array(256); this.end = 0; }
   add(...numbers) {
     const [x, z] = numbers;
-    if (this.end + this.width > this.data.length) { const more = new this.data.constructor(this.data.length * 2); more.set(this.data); this.data = more; }
-    const n = this.end / this.width, k = this.key(Math.floor(x / this.cell), Math.floor(z / this.cell)), before = this.map.get(k);
-    if (n === this.next.length) { const more = new Int32Array(n * 2); more.set(this.next); this.next = more; }
+    if (this.end + this.width > this.data.length) this.data = doubled(this.data);
+    const n = this.end / this.width, k = this.key(Math.floor(x / this.cell), Math.floor(z / this.cell)), before = this.map.get(k) ?? n; // the first in its cell comes after itself
+    if (n === this.next.length) this.next = doubled(this.next);
     this.data.set(numbers, this.end);
-    if (before === undefined) this.next[n] = n; else { this.next[n] = this.next[before]; this.next[before] = n; }
+    this.next[n] = this.next[before]; this.next[before] = n;
     this.map.set(k, n);
     if (k === this.lastKey) this.lastKey = NaN;
     this.end += this.width;

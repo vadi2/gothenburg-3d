@@ -29,7 +29,7 @@ import { farParks, waterGeometry } from '../yards/far-parks.js';
 import { LEAF } from './trees/close-up.js';
 import { hazy } from './trees/above.js';
 import { plantOnApproach } from './trees/out-there.js';
-import { GARDEN, gapsBetween, forgetSingles, plantSingles, singleTrees } from './trees/singles.js'; // the trees outside woods, where they really stand
+import { GARDEN, forgetSingles, gapsBetween, plantSingles, singleTrees } from './trees/singles.js'; // the trees outside woods, where they really stand
 
 const CELL = 600;                      // m, what is hidden or shown as a whole
 const STINT = 8;                       // ms of work at a time

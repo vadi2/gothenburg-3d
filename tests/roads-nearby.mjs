@@ -91,6 +91,7 @@ for (const [what, count, size, step] of [['streets far apart', 150, 600, 80], ['
 {
   const grid = new Grid(6), table = new Table(6, 3), all = [];
   let wrong = 0, other = 0;
+  const putLast = () => { const p = all.at(-1); grid.insert(p, p.x, p.z, p.x, p.z); table.add(p.x, p.z, all.length - 1); };
   const differs = (places, things) => places.length !== things.length || places.some((p, k) => table.data[p] !== things[k].x || table.data[p + 1] !== things[k].z || all[table.data[p + 2]] !== things[k]);
   for (let i = 0; i < 20000; i++) {
     const x = (rnd() - 0.5) * 60, z = (rnd() - 0.5) * 60, r = (i % 3) * 2, cell = (v) => Math.floor(v / 6);
@@ -98,8 +99,8 @@ for (const [what, count, size, step] of [['streets far apart', 150, 600, 80], ['
     if (i % 100 === 0) all.push({ x, z });
     if (grid.at(x, z).length !== right(0) - (i % 100 === 0)) wrong++; // asked right before something is put there, and after
     if (differs(table.at(x, z), grid.at(x, z))) other++;
-    if (i % 100 === 0) { grid.insert(all.at(-1), x, z, x, z); table.add(x, z, all.length - 1); }
-    if (i % 10 === 0) { all.push({ x: z, z: x }); grid.insert(all.at(-1), z, x, z, x); table.add(z, x, all.length - 1); }
+    if (i % 100 === 0) putLast();
+    if (i % 10 === 0) { all.push({ x: z, z: x }); putLast(); }
     if (differs(table.at(x, z), grid.at(x, z)) || differs(table.near(x, z, r), grid.near(x, z, r))) other++;
     if (grid.at(x, z).length !== right(0) || grid.near(x, z, r).length !== right(r)) wrong++;
   }
