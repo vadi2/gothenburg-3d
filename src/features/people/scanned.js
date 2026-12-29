@@ -25,7 +25,7 @@ const STRIDE = 1.42;                    // as in people.js: metres per turn of g
 // What can be dyed without looking odd. look: [hair style, top, legs] of the built figure,
 // by the names in people-body.js. sporty: may go for a run. coat: colour of what is worn over a shirt; only that is dyed. boots: up to where they reach, m.
 // dress: one piece; how far down it goes in the picture of the legs. sleeved: cloth of the hue of skin, which its place in the picture tells apart; 2: with a bare chest.
-// scarf: hangs over the shoulders, where straps would stick out of it.
+// scarf: hangs over the shoulders, where straps would stick out of it. hood: down on the back, where a backpack's straps would stand on it; a shoulder bag goes under it.
 // hair: its place in hair.webp (see pipeline/hair_masks.py) and its colour; not where it is a scarf, shaved, grey, or black curls. male_03 keeps his jacket: its shirt has the same hue.
 const CAST = {
   female_01: { top: 1, legs: 1, hair: [0, '#956d48'], look: ['TAIL', 'TEE', 'JEANS'] },
@@ -55,7 +55,7 @@ const CAST = {
   woman_01: { top: 1, legs: 1, look: ['BOB', 'SWEATER', 'JEANS'] },
   man_01: { top: 1, legs: 1, look: ['SHORT', 'SWEATER', 'TROUSERS'] },
   woman_02: { legs: 1, look: ['CROPPED', 'SWEATER', 'TROUSERS'] },
-  woman_03: { top: 1, legs: 1, look: ['TAIL', 'HOODIE', 'JEANS'] },
+  woman_03: { top: 1, legs: 1, hood: 1, look: ['TAIL', 'HOODIE', 'JEANS'] },
   man_02: { top: 1, legs: 1, look: ['SWEPT', 'SWEATER', 'TROUSERS'] },
   man_03: { top: 1, legs: 1, look: ['CROPPED', 'SWEATER', 'JEANS'] },
   woman_04: { top: 1, legs: 1, look: ['BOB', 'TEE', 'JEANS'] },
@@ -381,7 +381,7 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const top = e.top && (e.always || r(3.71) < 0.7) ? pick(TOP_DYES, 7.13) : -1, legs = e.legs && r(5.37) < 0.6 ? pick(LEG_DYES, 9.91) : -1, hair = e.hair && r(6.17) < 0.65 ? pick(e.hairDyes, 8.53) : -1;
     p.scan = { e, scale: e.child ? (p.size * 1.75) / e.tall : 0.965 + 0.065 * r(11.3), row: -1, seen: 0, wait: 0, clip: null, was: null, mix: 1,
       walk: `${e.sex}_walk${1 + ((r(2.9) * set.walks) | 0)}`, dye: [top, legs, hair], bag: 0, bagColour: 0, carry: 0, say: 0, sip: 0, idle: 0, heeds: 0, bored: 0, turn: 0, face: null };
-    p.scan.bag = running ? 0 : p.flags & 5 && e.scarf ? TOTE : p.flags & 4 ? PACK : p.flags & 1 ? BAG : p.flags & 2 ? TOTE : 0;
+    p.scan.bag = running ? 0 : p.flags & 5 && e.scarf ? TOTE : p.flags & 4 ? (e.hood ? BAG : PACK) : p.flags & 1 ? BAG : p.flags & 2 ? TOTE : 0;
     if (p.scan.bag) p.scan.bagColour = pick(BAGS[p.scan.bag], 13.7);
     const { photo } = e;
     return { size: (p.scan.scale * e.tall) / 1.75, look: e.look, shirt: worn(top < 0 ? int(photo.top) : top), trousers: worn(legs >= 0 ? legs : e.dress && top >= 0 ? top : int(photo.legs)), skin: int(photo.skin), hair: hair < 0 ? int(photo.hair) : hair };
