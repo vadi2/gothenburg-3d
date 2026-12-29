@@ -122,21 +122,21 @@ function build(p, f) {
   { const P = wallAt([137.4, 1], [137.4, 2.3], [1, 0]); wall(P, BRICK, 0, 1.3, 18.3, 21.38); cope(P, 0, 1.3, 21.38); }
   wall(D_LOW, BRICK, 0, 24, 8.9, 18.4); wall(D_LOW, CONCRETE, 0, 24, LOW, 8.9); cope(D_LOW, 0, 24, 18.4); front(D_LOW, S_PARTS, D_ROWS.slice(1), []);
   wall(D_SOUTH, BRICK, 0, D_SOUTH.len, LOW, 18.4); cope(D_SOUTH, 0, D_SOUTH.len, 18.4); for (const i of range(5)) for (const s of D_ROWS.slice(1)) ribbon(D_SOUTH, [0.4 + 6.7 * i, 6.7 + 6.7 * i], s);
-  const G1 = wallAt([137.4, 2.3], [159.3, 2.3], [0, -1]), G2 = wallAt([159.3, 2.3], [162.6, 33.9], [0.994, -0.104]);
-  for (const P of [G1, G2]) { wall(P, DARK, 0, P.len, 18.3, 21.38); const n = Math.round(P.len / 7.5), w = P.len / n; for (const i of range(n)) win(P, w * i + 0.12, w * (i + 1) - 0.12, 18.75, 20.5, 3); course(P, SEAM, 0, P.len, 20.6, 21.5, 0.2); }
-  flat(FELT, 137.3, 159.3, 0, 2.3, 18.4); f.quad(FELT, [159.3, Y(18.4), 0], [161.3, Y(18.4), 0], [165, Y(18.4), 33.8], [162.6, Y(18.4), 33.9], UP);
-  const S2 = wallAt([162, 33.9], [162, 42.7], [1, 0]), W2 = wallAt([125.7, 42.7], [162, 42.7], [0, 1]), W3 = wallAt([101.9, 39.9], [125.8, 39.9], [0, 1]), N2 = wallAt([101.8, 0.2], [101.8, 39.9], [-1, 0]), J = wallAt([165, 33.85], [162, 33.85], [0, 1]);
+  const G1 = wallAt([137.4, 2.3], [159.3, 2.3], [0, -1]), G2 = wallAt([159.3, 2.3], [162.6, 33.85], [0.994, -0.104]);
+  for (const P of [G1, G2]) { wall(P, DARK, 0, P.len, 18.3, 21.38); const n = Math.round(P.len / 7.5), w = P.len / n; for (const i of range(n)) win(P, w * i + 0.12, w * (i + 1) - 0.12, 18.75, 20.5, 3); course(P, SEAM, 0, P.len, 20.6, 21.38, 0.2); }
+  flat(FELT, 137.3, 159.3, 0, 2.3, 18.4); f.quad(FELT, [159.3, Y(18.4), 0], [161.3, Y(18.4), 0], [165, Y(18.4), 33.85], [162.6, Y(18.4), 33.85], UP);
+  const S2 = wallAt([162, 33.85], [162, 42.7], [1, 0]), W2 = wallAt([125.7, 42.7], [162, 42.7], [0, 1]), W3 = wallAt([101.8, 39.9], [125.8, 39.9], [0, 1]), N2 = wallAt([101.8, 0.2], [101.8, 39.9], [-1, 0]), J = wallAt([165, 33.85], [162, 33.85], [0, 1]);
   wall(J, BRICK, 0, 3, LOW, 18.4); for (const P of [S2, W2, W3, N2]) { wall(P, BRICK, 0, P.len, LOW, 21.38); cope(P, 0, P.len, 21.38); }
-  for (const s of D_ROWS) { for (const i of range(4)) band(N2, 1 + 7.2 * i, 7.6 + 7.2 * i, s); for (const i of range(4)) band(W2, 1.2 + 8.8 * i, 9 + 8.8 * i, s); band(S2, 1, 7.8, s); } band(W3, 1, 11, 20.3); band(W3, 12.5, 23, 20.3);
+  for (const s of D_ROWS) { for (const i of range(4)) band(N2, 1 + 7.2 * i, 7.6 + 7.2 * i, s); for (const i of range(4)) band(W2, 1.2 + 8.8 * i, 9 + 8.8 * i, s); band(S2, 1, 7.8, s); } band(W3, 1.1, 11.1, 20.3); band(W3, 12.6, 23.1, 20.3);
   f.quad(BRICK, [125.7, Y(LOW), 39.9], [125.7, Y(21.38), 39.9], [125.7, Y(21.38), 42.7], [125.7, Y(LOW), 42.7], [-1, 0, 0]);
   const low = [[108.1, 39.9], [108.1, 44.6], [115.7, 44.4], [120.7, 48.4], [125.7, 42.7], [125.7, 39.9]];
   low.slice(0, 4).forEach((a, i) => { const b = low[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), P = wallAt(a, b, [(a[1] - b[1]) / l, (b[0] - a[0]) / l]); wall(P, SHEET, 0, l, LOW, 18); cope(P, 0, l, 18); if (l > 6) band(P, 0.8, l - 0.8, 17.2); }); lid(f, low, [116, 42], Y(18), PALE);
 
   // Roofs: brown-green sedum at the street and round the yards, grey sheet, pale terraces.
   const frame = (hex, x0, x1, z0, z1, s, holes) => { let x = x0; for (const [a, b, c, d] of holes) { flat(hex, x, a, z0, z1, s); flat(hex, a, b, z0, c, s); flat(hex, a, b, d, z1, s); x = b; } flat(hex, x, x1, z0, z1, s); };
-  frame(SEDUM, 0, 61, 0, 34.7, 27.5, YARDS.slice(0, 2)); f.tri(SEDUM, [0, Y(27.5), 0], [0, Y(27.5), 1.2], [-0.15, Y(27.5), 1.2], UP); frame(SEDUM, 61, 89.65, 1, 37.3, 24.56, YARDS.slice(2, 3)); flat(SEDUM, 63.1, 89.65, 0, 1, 24.56); flat(FELT, 60.7, 63.1, 1, 1.02, 25.3);
+  frame(SEDUM, 0, 60.7, 0, 34.7, 27.5, YARDS.slice(0, 2)); flat(SEDUM, 60.7, 61, 1, 34.7, 27.5); wall(wallAt([60.7, 1], [61, 1], [0, -1]), BRICK, 0, 0.3, 24.4, 27.5); f.tri(SEDUM, [0, Y(27.5), 0], [0, Y(27.5), 1.2], [-0.15, Y(27.5), 1.2], UP); frame(SEDUM, 61, 89.65, 1, 37.3, 24.56, YARDS.slice(2, 3)); flat(SEDUM, 63.1, 89.65, 0, 1, 24.56); flat(FELT, 60.7, 63.1, 1, 1.02, 25.3);
   frame(FELT, 101.8, 137.4, 1, 39.9, 21.38, YARDS.slice(3, 4)); flat(FELT, 101.8, 134.8, 0.2, 1, 21.38); frame(FELT, 137.4, 159.3, 2.3, 42.7, 21.38, YARDS.slice(4)); flat(FELT, 125.7, 137.4, 39.9, 42.7, 21.38);
-  f.quad(FELT, [159.3, Y(21.38), 2.3], [162.6, Y(21.38), 33.9], [162, Y(21.38), 42.7], [159.3, Y(21.38), 42.7], UP);
+  f.tri(FELT, [159.3, Y(21.38), 2.3], [162.6, Y(21.38), 33.85], [159.3, Y(21.38), 33.85], UP); flat(FELT, 159.3, 162, 33.85, 42.7, 21.38); wall(wallAt([162.6, 33.85], [162, 33.85], [0, 1]), DARK, 0, 0.6, 18.3, 21.38);
   for (const [x0, x1, z0, z1, s] of [[38.6, 48, 1.4, 11, 27.56], [63.6, 78, 1.2, 10.4, 24.62], [63.6, 77.5, 29.8, 36.8, 24.62]]) flat(TERRACE, x0, x1, z0, z1, s);
   for (const [x0, x1, z0, z1, s, h] of [[25.8, 33.2, 6, 22.4, 27.5, 2.3], [27, 31, 24, 32, 27.5, 1.2], [53, 60.2, 6, 20.5, 27.5, 2.3], [54.5, 57, 23, 33, 27.5, 1.2], [80, 82, 23, 33.5, 24.56, 1.3], [83.5, 86, 23, 35, 24.56, 1.3], [127.4, 130.8, 5.5, 22, 21.38, 2.2], [104, 108, 27, 32, 21.38, 1.8], [109, 112.5, 27.5, 34, 21.38, 1.5], [152, 160, 29, 40, 21.38, 2]]) block(SHEET, x0, x1, z0, z1, s, h);
   for (const [x0, x1, z0, z1, s] of [[79, 88.6, 1.6, 21.6, 24.56], [103, 113, 3, 24, 21.38], [113.6, 126.6, 2, 8.6, 21.38], [121, 145, 34.6, 38.4, 21.38], [131.6, 137.6, 7, 22, 21.38], [139, 158, 3.4, 8, 21.38], [152, 158.4, 9, 26.5, 21.38]]) { const n = Math.round((x1 - x0) / 1.9), w = (x1 - x0) / n; for (const i of range(n)) block(CELLS, x0 + w * i + 0.08, x0 + w * (i + 1) - 0.08, z0, z1, s, 0.16); }
@@ -158,12 +158,12 @@ function build(p, f) {
 
   // The passage up the hill: two terraces of dark steel, a stair between them that follows the ground.
   for (const [x0, x1, end] of DECKS) {
-    const under = wallAt([x0, 4], [x1, 4], [0, -1]); block(DARK, x0, x1, 2.7, end, 9.15, 0.35); flat(TERRACE, x0, x1, 2.75, end, 9.52); wall(under, DARK, 0, x1 - x0, LOW, 9.2); win(under, 0.3, x1 - x0 - 0.3, 7.85, 9, 2);
-    const inner = x0 < 92 ? x1 : x0; f.quad(DARK, [inner, Y(LOW), 4], [inner, Y(9.2), 4], [inner, Y(9.2), end], [inner, Y(LOW), end], [x0 < 92 ? 1 : -1, 0, 0]);
+    const under = wallAt([x0, 3.4], [x1, 3.4], [0, -1]); block(DARK, x0, x1, 2.7, end, 9.15, 0.35); flat(TERRACE, x0, x1, 2.75, end, 9.52); wall(under, DARK, 0, x1 - x0, LOW, 9.2); win(under, 0.3, x1 - x0 - 0.3, 7.85, 9, 2);
+    const inner = x0 < 92 ? x1 : x0; f.quad(DARK, [inner, Y(LOW), 3.4], [inner, Y(9.2), 3.4], [inner, Y(9.2), end], [inner, Y(LOW), end], [x0 < 92 ? 1 : -1, 0, 0]);
     for (const [a, b] of [[[x0 + 0.1, 2.8], [x1 - 0.1, 2.8]], [[inner, 2.8], [inner, end - 0.1]], [[x0 + 0.1, end - 0.1], [x1 - 0.1, end - 0.1]]]) rail(p, wallAt(a, b, [0, 0]), 0, Math.hypot(b[0] - a[0], b[1] - a[1]), Y(9.52), 0, IRON);
     p.box(0.18, 5, 0.18, DARK, inner + (x0 < 92 ? -0.15 : 0.15), Y(9.2) - 2.5, 2.9);
   }
-  for (const i of range(90)) { const z = 1.4 + 0.33 * i, y = Math.max(...[94.3, 95.4, 96.5].flatMap((x) => [p.ground(x, z), p.ground(x, z + 0.33)])) + 0.04; p.box(2.3, 0.3, 0.33, SLAT, 95.4, y - 0.15, z + 0.165); }
+  for (const i of range(90)) { const z = 1.4 + 0.33 * i, y = Math.max(...[94.3, 95.4, 96.5].flatMap((x) => [p.ground(x, z), p.ground(x, z + 0.33)])) + 0.04; p.box(2.3, 0.8, 0.33, SLAT, 95.4, y - 0.4, z + 0.165); }
   for (const x of [94.25, 96.55]) for (const [a, b] of range(10).map((i) => [1.5 + 2.95 * i, 1.5 + 2.95 * (i + 1)])) { const h = (z) => p.ground(x, z) + 0.08; p.limb([x, h(a) + 1, a], [x, h(b) + 1, b], 0.03, 0.03, BAR, 4); p.limb([x, h(a) - 0.1, a], [x, h(a) + 1, a], 0.025, 0.025, IRON, 4); }
 }
 
@@ -172,8 +172,8 @@ const DECKS = [[89.7, 94.1, 7.9], [96.7, 101.8, 10.8]];
 const SOLID_N = [[0, 0], [55.7, 0], [55.7, -0.5], [60.7, -0.5], [60.7, 1], [63.1, 1], [63.1, 0], [89.65, 0], [89.65, 37.3], [8, 37.3], Q(END, 13), Q(END)];
 const SOLID = [[101.8, 0.2], [129.8, 0.2], [129.8, -0.3], [134.8, -0.3], [134.8, 1], [137.3, 1], [137.3, 0], [161.3, 0], [165, 33.8], [162, 33.9], [162, 42.7], [125.7, 42.7], [120.7, 48.4], [115.7, 44.4], [108.1, 44.6], [108.1, 39.9], [101.8, 39.9]];
 export default [{
-  name: 'Offices at Hvitfeldtsplatsen', at: [-325, 560], gone: [[-350, 530], [-337, 612], [-350, 625], [-350, 650]], origin: [-319.3, 536.7], heading: 256.17, sea: SEA - 0.15, build, fine: true, open: true, unplanted: true, tall: 17, // the map's outlines stand up to 3 m off, so only the rings below stop a bike
-  solids: [SOLID_N, SOLID, ...DECKS.map(([a, b, end]) => [[a, 4], [b, 4], [b, end], [a, end]])],
+  name: 'Offices at Hvitfeldtsplatsen', at: [-325, 560], covers: [[-350, 530], [-337, 612], [-350, 650]], gone: [[-350, 625]], origin: [-319.3, 536.7], heading: 256.17, sea: SEA - 0.15, build, fine: true, open: true, unplanted: true, tall: 17, // the map's outlines stand up to 3 m off, so only the rings below stop a bike
+  solids: [SOLID_N, SOLID, ...DECKS.map(([a, b, end]) => [[a, 3.4], [b, 3.4], [b, end], [a, end]])],
   fences: [94.25, 96.55].map((x) => [[x - 0.05, 1.5], [x + 0.05, 1.5], [x + 0.05, 31], [x - 0.05, 31]]),
   shops: SHOPS.flatMap(([P, list, top, open]) => open.map((i) => { const { at } = doorOf(list[i]), e = { a: [P(0, 0)[0], P(0, 0)[2]], b: [P(P.len, 0)[0], P(P.len, 0)[2]], len: P.len, n: [P.n[0], P.n[2]] };
     return counter(e, [0, 2, 3].map(at), at(1), Y(top - 0.06), Y(Math.max(top + 0.6, 11.1)), false, { y: Y(top + 0.25), out: 0.1 }); })),

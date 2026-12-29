@@ -733,10 +733,10 @@ try {
   }
   for (const [h, { x, z, free }] of homes) if (!free) found('house without a free door', x, z, h.b.n ?? h.b.c ?? '');
   // Leaves may brush a wall, but nobody has a metre of crown in the bedroom. Widths: about those of the models in trees.js.
-  // Houses that are on the map but not in the game: a landmark's file lists what was pulled down since (`gone`), next to the houses it models (`at`, `also`).
+  // Houses that are on the map but not in the game: a landmark's file lists what was pulled down since (`gone`), next to the houses it models (`at`, `also`, `covers`).
   const files = new URL('../src/features/landmarks/', import.meta.url), sites = [], pulled = new Set();
   for (const f of readdirSync(files)) sites.push(...[(await import(new URL(f, files))).default].flat().filter((site) => site?.at));
-  const mapped = ([x, z]) => buildings.filter((b) => pointInRing(x * 10, -z * 10, b.r[0])), modelled = new Set(sites.flatMap((site) => [site.at, ...(site.also ?? [])]).flatMap(mapped));
+  const mapped = ([x, z]) => buildings.filter((b) => pointInRing(x * 10, -z * 10, b.r[0])), modelled = new Set(sites.flatMap((site) => [site.at, ...(site.also ?? []), ...(site.covers ?? [])]).flatMap(mapped));
   for (const point of sites.flatMap((site) => site.gone ?? [])) {
     const b = mapped(point).find((o) => !modelled.has(o) && !pulled.has(o)); // one a point, as in the game
     if (b) pulled.add(b);
