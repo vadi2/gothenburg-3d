@@ -18,7 +18,7 @@ rays.setInstances({ count, transforms, meshes, tints, flags, still });
 // each picture: rays.setInstances(..) if anything moved, then rays.update(), then the passes that trace, with rays.bindGroup
 const code = rays.wgsl({ group: 2 }) + yourShader;    // and rays.layout as that group of the pipeline layout
 ```
-- **Colours and tints: sRGB, red in the lowest byte** (the order of rgba8). High byte of a colour: how much light goes through (0 solid, 255 clear); by `seed`, both functions.
+- **Colours and tints: sRGB, red in the lowest byte** (the order of rgba8). High byte of a colour: how much light goes through (0 solid, 2 to 255 clear); by `seed`, both functions. **1 is a shell:** solid from outside, but a ray that starts inside comes out, like bit 3 of the flags for single triangles, which must face outward (trunks: the drawn one bends inside the straight one of the rays).
 - `update(most)`: `most` bytes may be sent at once, for when no picture waits; without it a few megabytes. Each worker holds up to six meshes.
 - `update()` first, then encode: it may replace `bindGroup` (buffers grow or are packed; it submits that copy itself). Nothing becomes ready without `update()`; `rays.busy` says if something is on its way.
 - Flags: bit 0, casts no sun shadow (`traceAny` passes it); bit 1, moves; bit 2, ground: a ray that starts less than 0.5 m under it goes through (hidden layers of the ground); bit 3, closed body: a ray that starts inside comes out (figures of people, coarser than what is drawn), and its triangles must face outward. Put moving instances after the still ones, and give `still`.
