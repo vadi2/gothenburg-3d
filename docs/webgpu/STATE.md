@@ -129,6 +129,8 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   to 1.5 stops by day (`film/lift.wgsl`, sky-and-film.md) and the curve ends less steeply. The darkest twentieth of the picture: Majorna 11:00 19 to 50, Brunnsparken 16:00 8 to 34, the park at noon 8 to 40; middle and bright parts within 5 but for
   Majorna's middle (84 to 99), night as before. Views that lie all in shade (Haga 17:00, Linnégatan 9:00) were bluish and pale:
   the white balance now follows the light on what is in view (`light.fallen`, `sky.adapt`).
+- **Black spots on rock and hedges** (29 December, Eriksberg and Liseberg): what is drawn lay a little inside what the rays see (rock 0.3 m under the hidden grass, a hedge 3.5 cm inside its simpler self), so no ray got out. Now a ray goes
+  through a face that it meets from behind if it began less than 0.1 m under it, ground 0.8 m (`rays_behind`, rays.md). Six places looked at: no light where none belongs.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
