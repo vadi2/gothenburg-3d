@@ -333,14 +333,21 @@ function indexDecks(decks) {
     return best;
   }
 
-  /** Does a deck reach at least `within` m beyond (x, z) to every side, at a height between low and high? skip: this deck doesn't count. */
+  /** Does a deck reach at least `within` m beyond (x, z) to either side, as it is drawn, at a height between low and high? In a bend its stretches end aslant: at the
+   *  line across the corner, not at right angles. skip: this deck doesn't count. */
   const coveredAt = (x, z, low, high, within, skip = null) => grid.at(x, z).some((q) => {
-    const { a, b } = q;
-    if (q.d === skip) return false;
-    const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, t = ((x - a.x) * dx + (z - a.z) * dz) / l2;
-    if (t < 0 || t > 1) return false;
-    const off = ((x - a.x) * -dz + (z - a.z) * dx) / Math.sqrt(l2), y = a.y + t * (b.y - a.y) + lean(a, b, t, off); // off: to the left
-    return Math.abs(off) < Math.min(q.d.hw, off > 0 ? q.l - (q.inL ?? 0) : q.r - (q.inR ?? 0)) - within && y > low && y < high;
+    const { a, b, d } = q;
+    if (d === skip) return false;
+    const l = Math.min(d.hw, q.l - (q.inL ?? 0)), r = -Math.min(d.hw, q.r - (q.inR ?? 0));
+    // How far (x, z) lies to the left of the line from p, o beside the middle there, to n, m beside it.
+    const left = (p, o, n, m) => {
+      const px = p.x + p.nx * o, pz = p.z + p.nz * o, dx = n.x + n.nx * m - px, dz = n.z + n.nz * m - pz;
+      return (dx * (z - pz) - dz * (x - px)) / (Math.hypot(dx, dz) || 1);
+    };
+    if (left(a, r, b, r) <= within || left(b, l, a, l) <= within || left(a, l, a, r) < 0 || left(b, r, b, l) < 0) return false;
+    const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2));
+    const y = a.y + t * (b.y - a.y) + lean(a, b, t, ((x - a.x) * -dz + (z - a.z) * dx) / Math.sqrt(l2));
+    return y > low && y < high;
   });
 
   /** Height of street s itself (or of the tracks that carry it) at (x, z), whatever else lies above or below; undefined where it isn't raised.
