@@ -1,4 +1,4 @@
-// Five fields of allotments that the map has as lawn (T46). Where they lie and which way their rows run is off the city's aerial photo of 2025, to about 2 m;
+// Two fields of allotments in the wood in the north-west that the map has as lawn (T46), a file for each place: gardens.js shows its soil by the distance to it. Where they lie and which way their rows run is off the city's aerial photo of 2025, to about 2 m;
 // how wide each plot is and what grows on it is invented (../kortedala-allotments.js). The format: ../far.js.
 export const PLOTS = [
   // In the wood in the north-west, the northern field
@@ -17,16 +17,4 @@ export const PLOTS = [
   [[-3969.1, -4371.5], [-3974.9, -4275.7]],
   [[-3979.3, -4368.7], [-3984.4, -4284.1]],
   [[-3987.5, -4366.4], [-3991.3, -4302]],
-  // Between the blocks at (3438, -4440)
-  [[3449.4, -4454.8], [3435.4, -4415.1]],
-  [[3441.8, -4457.6], [3428.3, -4419]],
-  // Beside the tram at (-2533, 5140)
-  [[-2509, 5109.5], [-2515, 5143.3]],
-  [[-2519.4, 5110.9], [-2531.8, 5181.2]],
-  [[-2527.7, 5112], [-2539.9, 5181.2]],
-  // By the main road at (-2901, 6398)
-  [[-2930.7, 6384.4], [-2871.7, 6387.7]],
-  [[-2930.7, 6392.4], [-2871.7, 6395.7]],
-  [[-2930.7, 6402.5], [-2871.7, 6405.7]],
-  [[-2930.7, 6410.5], [-2917, 6411.2]],
 ];

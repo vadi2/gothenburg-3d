@@ -7,6 +7,7 @@ import { readLayer } from './lib/sense.mjs';
 import { landuseMesh } from '../src/core/landuse-mesh.js';
 import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../src/core/geo.js';
 import { WEST_GROUND, westPlay } from '../src/yards/west-play.js';
+import { SCHOOL_YARDS } from '../src/yards/school-yards.js';
 import { footpathColor, PER_METRE } from '../src/core/ribbons.js';
 
 let failed = 0;
@@ -185,8 +186,10 @@ const kindAt = (x, z) => land[line + 1 + 2 * plan.cols * plan.rows + Math.floor(
 for (const [name, x, z, sort] of [['west of the terraces in the south-west is pine', -4500, 4400, 3], ['by Delsjövägen is oak and birch', 4100, 700, 1], ['in Mölndal is not known', 500, 5700, 0]])
   check(`The wood ${name}`, (kindAt(x, z) & 7) === 1 && kindAt(x, z) >> 6 === sort, `${kindAt(x, z) >> 6}`);
 // Woods that no map has, only the heights from space and the photo; and a clearing among them, a building site that those heights still show with trees.
-for (const [name, x, z, wood] of [["by Kviberg's cemetery is one", 3000, -3940, true], ['by Säveån is one', 3564, -2664, true], ['on the hill at (3040, -2740) is one', 3040, -2740, true], ['at (-6160, -3150) is gone', -6160, -3150, false]])
+for (const [name, x, z, wood] of [["by Kviberg's cemetery is one", 3000, -3940, true], ['by Säveån is one', 3564, -2664, true], ['on the hill at (3040, -2740) is one', 3040, -2740, true], ['at (-6160, -3150) is gone', -6160, -3150, false],
+  ['on the hill at (410, -4040) is one', 410, -4040, true], ['inside the slip road at (1000, -2830) is one', 1000, -2830, true], ['east of the reeds at (-4240, 3420) is one', -4252, 3430, true]])
   check(`The wood ${name}`, ((kindAt(x, z) & 7) === 1) === wood, `${kindAt(x, z) & 7}`);
+check('West of the motorway at (-4270, 3420) stand reeds', plan.kinds[kindAt(-4270, 3420) & 7] === 'meadow', plan.kinds[kindAt(-4270, 3420) & 7]);
 // Between works and halls out there lies asphalt or lawn, as from space and on the photo, and rock on no garden's slope (far_yard_ground.py). build_outskirts.py alone makes gravel of it.
 const plain = [[1430, -4150, 'grass'], [2042, -3240, 'paved'], [3460, 5805, 'paved'], [4740, -2575, 'paved'], [-3330, -3010, 'lawn'], [320, -3520, 'lawn'], [-5700, 1550, 'yard']];
 for (const [x, z, what] of plain) check(`The ground at ${x}, ${z} is ${what}`, plan.kinds[kindAt(x, z) & 7] === what, plan.kinds[kindAt(x, z) & 7]);
@@ -199,6 +202,14 @@ const floors = WEST_GROUND.map(([, ring]) => ring.flat()), dm = ({ p }, x, z) =>
 const { segments } = readLayer('roads'), houses = readLayer('buildings').buildings, things = westPlay({ heightAt: () => 0 }).flatMap((place) => place.things);
 const badly = things.filter(({ x, z }) => !floors.some((ring) => pointInRing(x, z, ring)) || segments.some((s) => dm(s, x, z)) || houses.some((h) => on(10 * x, -10 * z, h)));
 check('What stands on the playgrounds in the west is on their ground, 1.4 m from the ways and in no house', things.length > 60 && !badly.length, `${badly.map(({ x, z }) => [x, z].join(' ')).join(', ') || 'all'} of ${things.length}`);
+// A house over most of a yard hides it: then the yard, or the house, is in the wrong place. The crane at Eriksberg stands on legs over its playground.
+const hidden = [...WEST_GROUND, ...SCHOOL_YARDS].filter(([, ring]) => {
+  const flat = ring.flat(), { minx: x0, minz: z0, maxx: x1, maxz: z1 } = ringBounds(flat), above = houses.filter(({ r, n }) => n !== 'Eriksbergs bockkran' && r[0].some((v, i) => i % 2 === 0 && Math.hypot(v / 10 - x0, r[0][i + 1] / 10 + z0) < 300));
+  let all = 0, under = 0;
+  for (let x = x0 + 0.5; x < x1; x++) for (let z = z0 + 0.5; z < z1; z++) if (pointInRing(x, z, flat)) { all++; under += above.some((h) => on(10 * x, -10 * z, h)); }
+  return under > 0.5 * all;
+});
+check('No yard or playground in the west or at a school lies under a house', !hidden.length, hidden.map(([kind, [[x, z]]]) => `${kind} at ${x}, ${z}`).join('; ') || `${WEST_GROUND.length + SCHOOL_YARDS.length} pieces`);
 // small_parks.py once more on its own work: an area whose first corner had moved was laid twice.
 const areas = new Map();
 for (const { c, r, new: ours } of landuse) if (ours) { const key = c + r.map((ring) => ring.map((v, i) => (i % 2 ? '' : `${v},${ring[i + 1]}`)).sort().join(' ')).sort().join(' '); areas.set(key, (areas.get(key) ?? 0) + 1); }

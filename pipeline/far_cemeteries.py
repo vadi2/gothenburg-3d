@@ -354,7 +354,7 @@ def main(raw="data-raw", out="public/data"):
         paths = shapely.union_all([paths_between(edges, land).difference(there), laid])
         cuts = shapely.union_all([paths.buffer(0.7), *(g.buffer(0.1) for g in joined([g for g in edges + found["Mur"] if g.intersects(land)]))])
         rim = land.boundary.buffer(1)
-        plots, bare, beds = (shapely.union_all([shapely.Polygon(r).buffer(0) for r in place.get(k, ())]) for k in ("plots", "open", "beds"))
+        plots, open_gravel, beds = (shapely.union_all([shapely.Polygon(r).buffer(0) for r in place.get(k, ())]) for k in ("plots", "open", "beds"))
         paths = paths if beds.is_empty else paths.difference(beds)
         plots = plots.difference(paths.buffer(0.3))
         faces = [shapely.Polygon(f).buffer(0) for f in place["fields"]]
@@ -385,7 +385,7 @@ def main(raw="data-raw", out="public/data"):
             print(f"({c.x:.0f}, {c.y:.0f}) {field.area:.0f} m2: {len(lines)} rows, {turn:.0f} degrees, {period:.1f} m, {strength:.2f}, frames {frames}")
         rows += [(q, 0) for p in [*single, *(side for p in backs for side in both_sides(p))] for q in shapely.get_parts(p.difference(paths.buffer(0.7))) if q.length > 2]
         rows += [(shapely.LineString([(a, b), (c, d)]), n) for a, b, c, d, n in place.get("rows", ())]
-        paths = shapely.union_all([paths, plots, bare, *(f.buffer(0.8) for f in squares)]).buffer(0.01).simplify(0.12)
+        paths = shapely.union_all([paths, plots, open_gravel, *(f.buffer(0.8) for f in squares)]).buffer(0.01).simplify(0.12)
         built, fences = walls_of(raw, place, land, box, surveyed)
         trees = packed_trees(found, land, paths, tall)
         places.append({"name": place["name"], "gravel": place["gravel"], "land": [flat(shapely.Polygon(r).exterior)[:-2] for r in place["land"]],

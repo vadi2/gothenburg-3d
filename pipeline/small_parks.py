@@ -2,7 +2,7 @@
 
 Usage: python3 -I pipeline/small_parks.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pillow, pyproj, pyshp, scipy, shapely, tifffile)
 Run it after all other scripts that change landuse, roads, trees, cemetery-walls, park-hedges, park-fences or canopy. Running it again changes nothing.
-Sources, all by Göteborgs Stad, CC0, no account needed: the aerial photos of 2023 (the entrance park) and 2025, outlines read off them to about half a metre,
+Sources, all by Göteborgs Stad, CC0, no account needed: the aerial photos of 2023 (the entrance park), 2025 and, where that ends, 2021, outlines read off them to about half a metre,
 and the survey of the ground (Baskarta SHP) for the entrance park's walls (lines "Mur", with the height of the top) and its hedges, which the survey outlines as fences ("Staket"). How tall the woods are: canopy.py.
 
 The entrance park was built in 2021, after the map's outlines: a triangle of rolled pink gravel round the old basin, a labyrinth of hedges, a yard of asphalt with
@@ -143,7 +143,7 @@ LEVELLED = [(2841, 3867), (2848, 3860.6), (2861, 3854.7), (2870.5, 3850), (2884.
 FEN = [(3666, 1757), (3667, 1770), (3673, 1778), (3677, 1791), (3672, 1800), (3680, 1810), (3673, 1824), (3678, 1838), (3679, 1858), (3684, 1864), (3687, 1880), (3695, 1880), (3698, 1852), (3699, 1832), (3707, 1818),
        (3711, 1800), (3740, 1800), (3756, 1820), (3758, 1805), (3745, 1795), (3735, 1783), (3729, 1770), (3722, 1762), (3700, 1757)]  # pale reeds beside the golf course by Delsjön
 OPENED = [[(-1990, -560), (-1822, -560), (-1822, -480), (-1990, -480)], LEVELLED]  # no wood any more. The first: rough grass between the motorway and the railway, and a few saplings
-# Beyond the eastern edge, but for the one behind a block: a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
+# A yard, an open place and allotments inside the map; beyond its eastern edge, but for the one behind a block, a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
 GROUND = [
     ("gravel", LEVELLED),
     ("gravel", [(-3713.9, 420.3), (-3693.9, 429.4), (-3701, 440.6), (-3710, 440.6), (-3721, 433.4)]),  # the open place at (-3703, 433)

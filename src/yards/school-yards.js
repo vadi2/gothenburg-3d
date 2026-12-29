@@ -53,10 +53,9 @@ export const SCHOOL_YARDS = [
   ['brightturf', [[2569.8, -1193.5], [2585, -1204], [2587.7, -1199], [2574.4, -1185]]],
   ['sand', [[2540, -1221], [2548, -1221], [2547, -1180], [2540, -1180]]],
 
-  // The preschool at (2790, -125): the drive under its trees, and the play yard on the east side.
+  // The preschool at (2790, -125): the drive under its trees, and the play yard on the east side. North of z -98 the photo has a green mat where the map has a house.
   ['asphalt', [[2753, -130], [2772, -132], [2768, -100], [2768, -93], [2782, -95], [2782, -82], [2768, -82], [2768, -55], [2754, -55], [2760, -98], [2757, -112]]],
-  ['paved', [[2822, -112], [2832, -112], [2833, -72], [2829, -55], [2799, -55], [2798, -69], [2826, -72], [2826, -88], [2821, -88]]],
-  ['mint', [[2824, -106], [2830.5, -107], [2831, -98], [2824.5, -98]]],
+  ['paved', [[2821, -98], [2832, -98], [2833, -72], [2829, -55], [2799, -55], [2798, -69], [2826, -72], [2826, -88], [2821, -88]]],
 
   // The preschool at (2872, -1450): sand south-east of the house, and a small green court.
   ['sand', [[2874, -1446], [2886.5, -1446], [2887.5, -1429.5], [2874, -1429.5]]],
