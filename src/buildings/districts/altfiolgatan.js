@@ -7,8 +7,8 @@ import { all, floors, nameLooks, settleHouses } from './settle.js';
 const FELT = '#7f8a8d', EDGE = '#33393c', PARTY = '#a3614a';
 const home = (wall, more) => ({ style: WOOD, sober: 2, walls: [wall], roof: 'flat', felt: FELT, cap: EDGE, rim: 0.12, board: 0.35, noPlant: 1, stack: 0, ...more });
 /** Two floors, a front of coloured boards to the road, and end walls of brick, which stand out by a step from the home below. */
-const stepped = (wall) => home(wall, { street: 1, grounded: 2, gable: PARTY, across: { to: [0, 1], brick: 1 } });
-const COLOURS = ['#d9b13f', '#8d989c', '#3f6f9e', '#79b4c0', '#c7603c', '#5f8f6d', '#d8d6cc'];
+const stepped = (wall) => home(wall, { street: 1, grounded: 2, gable: PARTY, across: { to: [0, 1], brick: 1 }, art: [1, -1].map((x) => ({ kind: 'levelboards', wall, entry: x > 0 ? 0.27 : undefined, to: [x, 0] })) });
+const COLOURS = ['#5a7d9f', '#bcc9bf', '#95b8c3', '#486a92', '#8a837b', '#cba445'];
 // Row by row from the north, x and z of the middle of each home
 export const STEPPED = [
   [[-3950.4, 5313.6], [-3945.5, 5321.8], [-3940.6, 5330], [-3935.6, 5338.2], [-3930.7, 5346.3], [-3925.8, 5354.4], [-3920.8, 5362.6], [-3916, 5370.8], [-3911, 5379]],
@@ -23,7 +23,12 @@ const CURVED = [
   [[-3833.8, 5364], [-3826.6, 5362.3], [-3819.2, 5361.2], [-3811.6, 5360.8], [-3803.7, 5361], [-3796.3, 5361.8], [-3788.8, 5363.4], [-3781.6, 5365.3], [-3774.8, 5367.8]],
   [[-3823.4, 5396.1], [-3816.2, 5394], [-3809, 5392.7], [-3801.5, 5392.1], [-3793.4, 5391.8], [-3786, 5392.5], [-3778.8, 5393.5], [-3771.7, 5395.3], [-3764.4, 5397.8]],
 ];
-const rows = (list, look, colours, h) => floors(2, list.flatMap((row, i) => row.map(([x, z], k) => [x, z, look(colours[(k + 2 * i) % colours.length])]))).map((line) => (h ? line.with(3, h).with(4, 1) : line));
+/** The colour of home `k` of row `i`. */
+const colourOf = (colours, k, i) => colours[(k + 2 * i) % colours.length];
+const rows = (list, look, colours, h) => floors(2, list.flatMap((row, i) => row.map(([x, z], k) => [x, z, look(colourOf(colours, k, i))]))).map((line) => (h ? line.with(3, h).with(4, 1) : line));
+
+/** The homes of the two rows with carports: x, z and colour. */
+export const CARPORTS = STEPPED.slice(1).flatMap((row, i) => row.map(([x, z], k) => [x, z, colourOf(COLOURS, k, i)]));
 
 const rails = (more) => ({ cols: ['#e6e6e1'], every: 3, from: 0, min: 14, long: 1, ...more });
 const long = (wall, more) => ({ style: LAMELLA, walls: [wall], grounded: 2, stack: 0, sober: 1, lights: 0, noPlant: 1, ...more });
@@ -62,6 +67,10 @@ export { LOOKS };
 /** Looks for the houses round Altfiolgatan. Returns how many were found. */
 export function settle(buildings) {
   const found = settleHouses(buildings, named, LOOKS);
-  for (const b of buildings) if (LOOKS[b.look]?.style === PLAIN) b.g = 1; // else no gates: isLow() in ../classify.js
+  for (const b of buildings) {
+    if (LOOKS[b.look]?.style === PLAIN) b.g = 1; // else no gates: isLow() in ../classify.js
+    // The carports: a dark edge and a pale ceiling, drawn by features/canopies.js
+    if (b.c === 'carport' && CARPORTS.some(([x, z]) => Math.hypot(b.r[0][0] / 10 - x - 5.3, b.r[0][1] / 10 + z - 1) < 2.5)) Object.assign(b, { edge: EDGE, ceiling: '#dcdbd3' });
+  }
   return found;
 }

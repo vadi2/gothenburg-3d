@@ -14,7 +14,7 @@ const BEND = 0.155; // half the angle between the two walls of the tip, which to
 const UNIT = 14.1, TALL = [1.4, 12.5], SMALL = [3.2, 10.6], LARGE = [5.5, 8.4];
 
 /** A pen for the window of a home, with a lamp of its own, in a frame of this colour. */
-const windows = ({ t, at, nx, ny, paint, flat }, { ax, ay, ux, uy, cap }, frame) => (a, b, y0, y1, out = 0.03, edge = 0.07) => {
+export const windows = ({ t, at, nx, ny, paint, flat }, { ax, ay, ux, uy, cap }, frame) => (a, b, y0, y1, out = 0.03, edge = 0.07) => {
   const H = y1 - y0, W = Math.max(1, Math.round((b - a) / 0.8)) * 1.35, l = Math.max(2.7, W), o = out + 0.01;
   paint(frame); flat(a, b, y0, y1, out);
   t.setColor(cap.set('#3a4144')); t.setFac(MODERN, luck(ax + ux * a, ay + uy * a, y0), 2, LAMPLIT); t.setNormal(nx, 0, -ny);

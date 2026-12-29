@@ -1,6 +1,6 @@
 // The ground round Altfiolgatan, Banjogatan, Gånglåten and Slottsbergsskolan, x -4000 to -3560, z 5168 to 5770 (T57): lanes, car parks, walks, patios and play yards, traced off the city's aerial photo of 2025 (CC0) to about a metre.
 // The houses are in buildings/districts/altfiolgatan.js. The city's own streets are drawn by features/outskirts.js. docs/reference/frolunda.md
-import { STEPPED } from '../../buildings/districts/altfiolgatan.js';
+import { CARPORTS, STEPPED } from '../../buildings/districts/altfiolgatan.js';
 import { disc } from '../brunnsbo-towers.js';
 import { way } from '../far-yards-plan.js';
 import { bays } from '../frolunda-shapes.js';
@@ -36,6 +36,9 @@ export const YARDS = [
     [3, [[-3642, 5483], [-3620, 5514], [-3605, 5538], [-3601, 5556]]], [3.4, [[-3692, 5569], [-3650, 5563.6], [-3603, 5556.6], [-3585, 5551.6]]], [3, [[-3852.4, 5470], [-3853.8, 5500], [-3856.4, 5560], [-3855, 5588]]],
     [2.6, [[-3854, 5498], [-3836, 5503], [-3826, 5498], [-3812, 5502], [-3795, 5505]]], [3, [[-3853, 5470], [-3838, 5464.6], [-3824, 5466], [-3799, 5463]]]].map(([wide, line]) => [way(wide, line)]),
 ];
+
+/** On the north side of each carport a wall of boards in the colour of its home, on a white foot that comes out towards the lane (the city museum's Moderna Göteborg, volume 3, part 5, p. 79). */
+export const BLOCKS = CARPORTS.flatMap(([x, z, colour]) => [[x + 8.4, z - 1.05, 6.4, 0.14, 2.42, -1.7, colour], [x + 11.1, z - 1, 1.9, 0.3, 0.42, -1.7, '#e2e0d8']]);
 
 /** Slabs before the coloured homes on the slope, one patio each. */
 export const PAVED = HOMES.map(([x, z], i) => ['#a39c93', i < 9 ? box(x + 4.8, z - 2.6, x + 8.6, z + 1.6) : box(x - 8.8, z - 2.4, x - 5, z + 1.8)]);
