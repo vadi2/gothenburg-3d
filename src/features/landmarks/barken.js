@@ -273,7 +273,7 @@ function smithy(p, f, drop) {
 }
 
 function newHouse(p, f, drop) {
-  const BRICK = brick('#b98d78'), JOINT = brick('#9b705e'), ROOF = sheet('#6f5048'), FRAME = flat('#3a3f3d'), STEEL = flat('#9aa0a2'), PLANK = paint('#b59a6b', 'wood'), GRAVEL = paint('#7a746a', 'ochre'), PLY = flat('#a9aaa4'), RAW = paint('#a9a69d', 'step'), WRAP = flat('#cfd3d2');
+  const BRICK = brick('#b98d78'), JOINT = brick('#9b705e'), ROOF = sheet('#6f5048'), FRAME = flat('#3a3f3d'), STEEL = flat('#9aa0a2'), PLANK = paint('#b59a6b', 'wood'), GRAVEL = paint('#7a746a', 'ochre'), PLY = flat('#a9aaa4'), RAW = paint('#a9a69d', 'concrete'), WRAP = flat('#cfd3d2');
   const [x0, x1, z0, z1] = [-55.5, -28, 17, 27.6], [g0, g1, zg] = [-48, -35.4, 13], F = 2.95, E = 6 * F - 0.6, R = E + 4.4, gm = (g0 + g1) / 2, RG = E + 4.6;
   const ring = [[x0, z0], [g0, z0], [g0, zg], [g1, zg], [g1, z0], [x1, z0], [x1, z1], [x0, z1]];
   f.walls(ring, -drop, 0.35, RAW); f.walls(ring, 0.35, E, BRICK); f.band(ring, F + 0.2, F + 0.4, 0.05, JOINT);

@@ -72,7 +72,7 @@ Hidden on a hill between tall houses; neglected and wild (w). *Real*:
 
 ## Haga Kyrkoplan
 *Real*: south of the church **a wide plan of pale grey gravel** `#908a8e` that flows into the paths `#9d9ca2` without any edge, clipped hedges at its rim, beds of tall ornamental grass and orange flowers, white globe lamps. Two very tall old trees stand close to the church's south wall; four old horse chestnuts line the way up to it from the north (w).
-*Game*: narrow beige paths that cross on a lawn, a playground beside them, no gravel plan; low trees that leave the church free, one of them a birch; black lanterns. **Hagakyrkan's roof and spire are dark slate; in both photos they are pale green copper**, `#a8c1b2` to `#bed6cf`, and the spire is slimmer (a). ([houses-by-address.md](houses-by-address.md) has said so for a while.) How much of the plan the works for the railway tunnel have left is not known; the roof does not depend on it.
+*Game*: narrow beige paths that cross on a lawn, a playground beside them, no gravel plan; low trees that leave the church free, one of them a birch; black lanterns. **Hagakyrkan's roof and spire were dark slate until 29 December 2026 ([hagakyrkan-st-johannes.md](hagakyrkan-st-johannes.md)); in both photos they are pale green copper**, `#a8c1b2` to `#bed6cf`, and the spire is slimmer (a). ([houses-by-address.md](houses-by-address.md) has said so for a while.) How much of the plan the works for the railway tunnel have left is not known; the roof does not depend on it.
 
 ## Hvitfeldtsparken and Renströmsparken
 *Real*: Hvitfeldtsparken is a rolling lawn with a few thick old trees; on its west side **the crooked old whitebeams of a manor's avenue** lean over an asphalt path between grass banks.
