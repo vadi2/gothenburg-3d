@@ -35,7 +35,12 @@ From the street to the water (plan, p, o):
 - The paintings belong to their artists: make motifs of our own ([how](wall-paintings.md)). They cover sheet, doors, frames and pipes alike, and hoardings too.
 
 ## The basin
-2018: sailing boats and motor boats along narrow wooden jetties (p). **2025: about a dozen floating boathouses, flat-roofed boxes of some 5 x 9 m side by side** along the north shore and the jetties, roofs light grey `#9fa5a3` or turquoise `#427080` (o). *Game*: two motor boats and a sailing boat.
+2018: sailing boats and motor boats along narrow wooden jetties (p). **2025: thirteen houseboats of a small hotel** (its own page speaks of sixteen), flat-roofed, some 4 x 11 m and two of 3.3 x 7.5 m, lying side by side with one end at the jetties (o). They are of three kinds (the hotel's own photos, for reference only):
+- **Three at the long jetty by the quay**: a white square steel frame round black walls, one panel on each side red or turquoise, a glazed room at the outer end, open at the jetty's end with a dark ladder up to a railed roof; two dark solar panels on the outer end of the roof.
+- **Nine low ones**: lying boards, larch or blue-grey, round windows in dark frames, a glazed end with a small deck. Roofs light grey `#9fa5a3`; four have turquoise turf `#427080` on a third or half of it, one is half dark.
+- **One bigger, furthest in**: grey corrugated sheet, on its roof a railed terrace and a small pale glazed cabin.
+- Jetties of grey timber, 2 to 2.6 m wide, about half a metre over the water. A motor yacht and a small boat between them.
+- *Game*: so. Places, sizes, roofs from the aerial photo; heights, which low house has which boards, and which framed house has which colour are guesses. The hotel's name stays away.
 
 ## Typical of the whole island (w, p)
 - Halls of one or two floors spread over large plots, streets wide enough for lorries. Trees only on Ringögatan and Järnmalmsgatan: **slim upright poplars in groups of three to six**, dark walls of green between the halls; elsewhere hardly any.
