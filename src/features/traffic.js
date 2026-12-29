@@ -269,13 +269,14 @@ export default {
       out.gap = Infinity; out.speed = 0; out.who = null;
       inFront(v, out);
       // Where the road ahead forks, those on the other branch are in the way for as long as they are not clear of ours.
-      for (let k = -1, n = v.lane, d = -v.s; n?.highway && d < TAPER; d += n.length, n = v.route[++k]) {
-        if (n.from.out.length > 1) for (const m of n.from.out) if (m !== n && m.highway) for (let i = m.vehicles.length - 1; i >= 0; i--) {
+      for (let k = -1, n = v.lane, d = -v.s; n && d < (n.highway ? TAPER : MERGE); d += n.length, n = v.route[++k]) {
+        if (n.from.out.length > 1) for (const m of n.from.out) if (m !== n && m !== n.reverse && !m.highway === !n.highway) for (let i = m.vehicles.length - 1; i >= 0; i--) {
           const o = m.vehicles[i], tail = o.s - o.type.length / 2, gap = d + tail - v.type.length / 2;
           if (tail > 40) break;
           if (d + o.s <= 0 || gap >= out.gap || o.heading === null) continue;
           const p = pointOnLane(n, Math.max(0, tail), laneOffset(v) + v.lane.offset - n.offset, BESIDE), h = Math.max(0, tail) - o.s; // our way, beside its tail
-          if (Math.abs((o.x + Math.sin(o.heading) * h - p.x) * p.dz - (o.z + Math.cos(o.heading) * h - p.z) * p.dx) > (o.type.width + v.type.width) / 2 + 0.15) continue;
+          const x = o.x + Math.sin(o.heading) * h - p.x, z = o.z + Math.cos(o.heading) * h - p.z;
+          if (Math.abs(x * p.dz - z * p.dx) > (o.type.width + v.type.width) / 2 + 0.15 || Math.abs(x * p.dx + z * p.dz) > 4) continue; // the second: a branch may lead back the way we came
           out.gap = gap; out.speed = o.speed; out.who = o;
         }
       }
