@@ -4,7 +4,7 @@ const KIDNEY = [[-3925.8, -1094.2], [-3921.2, -1098.3], [-3917, -1100], [-3907.8
 
 export const WILD_GROUND = [
   ['dogwood', KIDNEY],
-  // The slope north of the preschool at (-2985, -725): nobody mows it
+  // The slope at (-2995, -730), between the preschool in the north and the slab in the south: nobody mows it
   ['scrubgreen', [[-3008, -755], [-3003, -743.5], [-2999, -738], [-2993.5, -737], [-2989, -749], [-2984, -746], [-2976, -744], [-2971.5, -742], [-2972, -726], [-2977, -722.5], [-2980.5, -712], [-2982, -705], [-3025, -707.5], [-3021, -718], [-3017, -730], [-3012, -742]]],
 ];
 

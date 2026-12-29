@@ -23,12 +23,12 @@ Sources: the city's base map and aerial photos of 2021 and 2025; the plan descri
 
 Sources: the city's survey of roof edges and its aerial photo of 2025 (both CC0). Outlines, places and roof colours are read off them. **Not known: every wall.** Their colours and windows are guesses, as are the heights of what stands on the roofs.
 
-- **The long hall** (-3192,-912): 241 x 62 m, two fields of 38 skylights each, glass to the west, and a strip a step higher between them. The offices and repair halls east of it have long low skylights.
+- **The long hall** (-3192,-912): 241 x 62 m, two fields of 38 skylights each, glass to the west, and a strip a step higher between them. The office east of it and the low part beside the office have long low skylights; the repair hall has four small vents.
 - **The house with the orange roof** (-2754,-759) is 15 m wide; the open map has 20. The hall by Gropegårdsgatan (-2639,-812) has its stair on the east side and is 21 m wide; the open map has 25.6.
 - **The brick-red works by the rock** (-2645,-895) has a lower wing in the north-west.
 - **The transformer station** (-2672,-576) is a frame of brown sheet round two lower roofs with an open slit between them.
 - **Three houses the map lacks**: the white gate house (-2719,-1073), the long house by the street (-2686,-1044) and a shed (-2617,-874). Their heights are guesses. The survey has the gate house 12 m from where the photo of 2025 shows it; the photo was followed.
-- **Yards** (`src/yards/far/lundby-*.js`): the staff's car park before the transformer station, the yard of lorries by Gropegårdsgatan, the hauliers' yard and the bus terminal.
+- **Yards** (`src/yards/far/lundby-*.js`): the schools' and the square's play yards, the planted deck, the staff's car park before the transformer station, the yard of lorries by Gropegårdsgatan, the hauliers' yard and the bus terminal.
 
 ## Lundby gamla kyrka (-3079,-617)
 

@@ -4,10 +4,9 @@ BLOCKS = [
     ((-27413, 7916), 4, [(10.6, [-27612,7944,-27459,7945,-27459,7235,-27612,7234])]),
     # The long hall by Gropegårdsgatan with its stair on the east side; the low annexe on the west is a house of its own
     ((-26249, 7762), 4, [(9, [-26300,8458,-26299,8074,-26269,8074,-26269,8014,-26299,8014,-26298,7775,-26514,7775,-26516,8457])]),
-    # The brick-red works by the rock, and its lower wing in the north-west
+    # The brick-red works by the rock; the lower wing in the north-west is a house of its own on the map
     ((-26337, 8779), 6, [
         (6.4, [-26496,9156,-26221,8914,-26337,8782,-26390,8828,-26459,8749,-26681,8944]),
-        (4.2, [-26752,9005,-26568,9216,-26519,9173,-26704,8962]),
     ]),
     # An office, a hall whose northern end is higher, and a low part between them
     ((-30431, 8801), 4, [

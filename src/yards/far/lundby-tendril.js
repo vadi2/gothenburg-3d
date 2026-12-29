@@ -41,5 +41,5 @@ export const LINES = [
   [WHITE, leaf(-3768.2, -1858, -3764.2, -1860.2, 1.5)],
 ];
 
-/** The low wall across it. */
+/** The low wall along the middle of the deck, north to south. */
 export const BLOCKS = [[-3776, -1882.2, 66.5, 0.9, 0.35, 90, '#9a978f']];

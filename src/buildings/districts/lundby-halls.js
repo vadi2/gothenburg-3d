@@ -1,4 +1,4 @@
-// The works by Gropegårdsgatan in Lundby, on the outlines of the city's survey (pipeline/blocks/lundby_works.py). Roofs and what stands on them: read off the city's aerial photo of 2025.
+// The works by Gropegårdsgatan in Lundby, on the outlines of the city's survey (pipeline/blocks/lundby_works.py; three new ones in hisingen-west-sheds.json; the long hall and the process plant as on the open map). Roofs and what stands on them: read off the city's aerial photo of 2025.
 // Nobody has seen the walls: their colours are a guess, and so are the heights of what stands on the roofs. docs/reference/lundby-works.md
 import { INDUSTRY, MODERN } from '../styles.js';
 import { on } from './eriksberg-roofs.js';
@@ -32,7 +32,7 @@ const ROCK_ROOF = [rock('rose', -0.8, 24.8, 12.8, 18.5, 1.9), ...[15.2, 20, 24.8
 const low = on([-2737.8, -773.5], EAST);
 export const SEDUM_ROOF = [low('dark', 5.5, 41.5, 8.5, 16.5, 2.2), low('dark', 5.5, 41.5, 16.5, 67.4, 4.4), low('zinc', 14, 33.5, 35, 67.4, 5.2), low('zinc', 0.2, 5.5, 52, 58.5, 3.7), low('zinc', 1, 5.5, 33, 38, 3.7), low('slate', 41.5, 49.4, 40.3, 41.6, 1.2)];
 
-// The process plant: sheds with low ridges side by side, white ducts between them, tanks and a tall white housing in the west.
+// The process plant: sheds with low ridges side by side, white ducts between them, tanks, two brown housings and a grey one in the west.
 const plant = on([-2830.6, -723.2], EAST);
 const ridge = (v0, v1, u0 = 19, u1 = 50) => ({ ...plant('slate', u0, u1, v0, v1, 0.9), rise: 1.6 });
 const PLANT_ROOF = [

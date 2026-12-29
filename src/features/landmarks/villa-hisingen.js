@@ -48,7 +48,7 @@ function villa(p, f, drop) {
   f.drain(south, south.len - 0.5, -drop, EAVE - 0.35, { out: 0.24 }); f.drain(side(17.4, 5.8, 8), 0.4, -drop, 7.05, { out: 0.24 });
 }
 
-/** Lundby gamla kyrka: a small whitewashed village church with a three-sided choir, a porch and a sacristy under copper, and a bell tower of red boards that stands south of it. No picture of the tower's sides was at hand: its height is by its shadow, the rest a guess. */
+/** Lundby gamla kyrka: a small whitewashed village church with a three-sided choir, a porch and a sacristy under copper, and a bell tower of red boards that stands south of it. The tower's outline is the survey's, its height is by its shadow, six sides of red-painted wood are the parish's words; its slope and louvres are guesses. */
 function lundby(p, f, drop) {
   const EAVE = 4.7, ring = [[4.85, 5.9], [-10.9, 5.9], [-10.9, -6.1], [4.85, -6.1], [7.5, -2.6], [7.5, 2.4]].reverse(), all = edges(ring);
   const w = { frame: LIME_TRIM, fw: 0.18, bars: [2, 4], bar: WHITE_BAR, arch: true, sill: 0.16, lit: 0.9, depth: 0.34 };
@@ -63,7 +63,7 @@ function lundby(p, f, drop) {
   for (const e of all) if (Math.abs(e.n[0]) > 0.3 && e.n[0] > 0) f.window(...mid(e), ...e.n, 1.5, 1.15, 2.35, { ...w, bars: [1, 4] });
   // The porch with the south door, and the sacristy: lean-tos under copper.
   for (const lean of ADDED) {
-    const LOW = 3, [x0, x1] = [Math.min(...lean.map(([x]) => x)), Math.max(...lean.map(([x]) => x))], z0 = 5.9, z1 = 8.9, over = 0.25;
+    const LOW = 3, over = 0.25, [[x0, z0], , [x1, z1]] = lean; // corners as rect() gives them
     f.band(lean, -drop, 0.35, 0.16, ROUGH); f.walls(lean, 0.35, LOW, LIME);
     for (const [x, s] of [[x0, -1], [x1, 1]]) f.tri(LIME, [x, LOW, z0], [x, LOW, z1], [x, EAVE - 0.3, z0], [s, 0, 0]);
     const [a, b, c, d] = [[x0 - over, LOW - 0.1, z1 + over], [x1 + over, LOW - 0.1, z1 + over], [x1 + over, EAVE - 0.3, z0], [x0 - over, EAVE - 0.3, z0]];
