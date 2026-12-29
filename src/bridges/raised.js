@@ -17,6 +17,7 @@ const RAIL_W = 3.2;              // deck width of one track
 const ONLY_BUSES = 2;            // the field "no" of a street, see pipeline/street_access.py
 const STAIRS = 3;                       // steps climb this much faster,
 const STEEP = 0.62;                     // and up to this steep to reach the ground at their foot
+const LOOSE = 2.5;                      // m above the ground up to which a way that just ends must come down to it. What ends higher leads to a door or a deck up there
 const JOINT = 0.6;                      // m above the ground from which a path that joins a bridge gets a ramp
 const STAYS = new Set(['Vegagatan', 'Kustgatan', 'Egnahemsvägen', 'Södra Ågatan']); // streets that lie on the ground on the city's aerial photo, the last by the map: a ramp comes down where it meets one, steeper if need be
 const LEAVES = 25;                      // m: so close to its own bridge such a street may still be on the way down
@@ -852,6 +853,14 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
   }, 0);
   const free = (x, z, r) => !streets(x, z).some((e) => !e.s.br && distSqToSegment(x, z, e.ax, e.az, e.bx, e.bz) < (r + widthOf(e.s) / 2) ** 2);
   if (!any) return { decks: [], cuts, free };
+
+  // A small way that just ends, on a square or at a pavement, less than a storey up: whatever it comes down from gets as steep as it takes to be down there.
+  for (const path of paths.values()) if (!path.span && !path.along && (WALK.has(path.s.c) || MINOR.has(path.s.c))) for (const i of [0, path.at.length - 1]) {
+    const n = path.at[i], low = base(n), up = height(path, i, 0, n.x, n.z, low) - low;
+    if (n.street || n.links.length > 1 || !n.tops || up < 0.05 || up > LOOSE) continue;
+    const need = n.tops.map((c) => (c.y - low) / Math.max(0.1, c.dist.get(n) - c.half));
+    if (need.every((slope) => slope <= steepest)) n.tops.forEach((c, k) => { c.slope = Math.max(c.slope, need[k]); });
+  }
 
   // ---------- Heights along every street within reach, and the cuts.
   const out = [], drawn = [];
