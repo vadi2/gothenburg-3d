@@ -645,4 +645,7 @@ def main(data, raw):
 
 
 if __name__ == "__main__":
-    main(*(pathlib.Path(a) for a in (sys.argv[1:] + ["public/data", "data-raw"][len(sys.argv) - 1:])[:2]))
+    folders = [pathlib.Path(a) for a in (sys.argv[1:] + ["public/data", "data-raw"][len(sys.argv) - 1:])[:2]]
+    main(*folders)
+    import far_cuttings  # it imports this file
+    far_cuttings.main(*folders)
