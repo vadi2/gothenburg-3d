@@ -921,10 +921,11 @@ export default {
             // The side they are on, else the other. Past somebody on foot also closer where it is narrow, and in the last two metres they stay on their side.
             const level = meets && ahead < 2;
             let push = null, wall = true;
-            // On a pavement they rather take the side of the houses than step off the kerb.
+            // Beside a kerb they rather take the side of the houses, and rather squeeze past than step into the road.
             const pass = (to) => [bike.x - fz * sign * to, bike.z + fx * sign * to], road = (to) => +inLane(...pass(to));
-            const sides = !meets ? [room, -room] : level ? [room, 0.65] : [room, 0.65, -room, -0.65];
-            for (const to of meets && !inLane(bike.x, bike.z) ? sides.sort((a, b) => road(a) - road(b)) : sides) {
+            const kerb = meets && !inLane(bike.x, bike.z) && road(room);
+            const sides = !meets ? [room, -room] : level ? [room, 0.65] : kerb ? [-room, 0.65, -0.65, room] : [room, 0.65, -room, -0.65];
+            for (const to of kerb ? sides.sort((a, b) => road(a) - road(b)) : sides) {
               const by = sign * to - base;
               if (meets && inWay(...pass(to), -fx, -fz)) continue; // there is a wall where they would pass
               wall = false;

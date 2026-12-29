@@ -381,7 +381,10 @@ export async function createScanned(ctx, tools, { night, seconds, wet, photo, cl
     const top = e.top && (e.always || r(3.71) < 0.7) ? pick(TOP_DYES, 7.13) : -1, legs = e.legs && r(5.37) < 0.6 ? pick(LEG_DYES, 9.91) : -1, hair = e.hair && r(6.17) < 0.65 ? pick(e.hairDyes, 8.53) : -1;
     p.scan = { e, scale: e.child ? (p.size * 1.75) / e.tall : 0.965 + 0.065 * r(11.3), row: -1, seen: 0, wait: 0, clip: null, was: null, mix: 1,
       walk: `${e.sex}_walk${1 + ((r(2.9) * set.walks) | 0)}`, dye: [top, legs, hair], bag: 0, bagColour: 0, carry: 0, say: 0, sip: 0, idle: 0, heeds: 0, bored: 0, turn: 0, face: null };
-    p.scan.bag = running ? 0 : p.flags & 5 && e.scarf ? TOTE : p.flags & 4 ? (e.hood ? BAG : PACK) : p.flags & 1 ? BAG : p.flags & 2 ? TOTE : 0;
+    // In the flags too, for the simple figure in the distance carries the same.
+    if (e.scarf && p.flags & 5) p.flags = (p.flags & ~5) | 2;
+    if (e.hood && p.flags & 4) p.flags = (p.flags & ~4) | 1;
+    p.scan.bag = running ? 0 : p.flags & 4 ? PACK : p.flags & 1 ? BAG : p.flags & 2 ? TOTE : 0;
     if (p.scan.bag) p.scan.bagColour = pick(BAGS[p.scan.bag], 13.7);
     const { photo } = e;
     return { size: (p.scan.scale * e.tall) / 1.75, look: e.look, shirt: worn(top < 0 ? int(photo.top) : top), trousers: worn(legs >= 0 ? legs : e.dress && top >= 0 ? top : int(photo.legs)), skin: int(photo.skin), hair: hair < 0 ? int(photo.hair) : hair };

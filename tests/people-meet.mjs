@@ -64,7 +64,7 @@ try {
         const w = ctx.crowd.groups.find((o) => (o.members.length > 1) === two && o.mode === 'path' && ctx.crowd.isOut(o) && !o.run && !used.has(o));
         if (!w) continue;
         used.add(w);
-        Object.assign(w, { e: way.e, s: Math.max(0.1, Math.min(way.e.len - 0.1, way.s - dir * 5)), i: 0, dir, pause: 0, lane: 0, px: 0, pz: 0, ax: 0, az: 0, fresh: true });
+        Object.assign(w, { e: way.e, s: Math.max(0.1, Math.min(way.e.len - 0.1, way.s - dir * 5)), i: 0, dir, pause: 0, lane: 0, passing: 0, over: 0, px: 0, pz: 0, ax: 0, az: 0, fresh: true });
         await step(1);
         await meet(w, spot, w.h, false, name);
       }
@@ -83,11 +83,11 @@ try {
   check('nobody dissolves in front of somebody on foot', met.every((m) => !m.gone), show(met.filter((m) => m.gone)));
   const through = met.filter((m) => m.nearest < TOUCH);
   check('and they walk round the visitor, not through', !through.length, show(through));
-  const roomy = met.filter((m) => m.where !== 'kerb'), wide = roomy.filter((m) => m.nearest > 0.72).length; // the rest slid past, shoulder to shoulder, as many do beside a kerb
-  check('most of them in good time', wide >= roomy.length * 0.7, `${wide} of ${roomy.length}`);
+  const wide = met.filter((m) => m.nearest > 0.72).length; // the rest slid past, shoulder to shoulder
+  check('most of them in good time', wide >= met.length * 0.7, `${wide} of ${met.length}`);
   check('nor does one walk into the back of somebody', overtaken.length === 4 && overtaken.every((d) => d >= 0.5), `${overtaken.join(', ')} m aside`);
-  const wet = met.filter((m) => m.where === 'kerb' && m.road);
-  check('on a pavement they do not step into the road for it', !wet.length, show(wet));
+  const wet = met.filter((m) => m.where === 'kerb' && (m.road || m.nearest < 0.72));
+  check('beside a kerb they take the side of the houses', !wet.length, show(wet));
   const open = met.filter((m) => m.where !== 'corner'); // there they may turn back
   check('most get past', open.filter((m) => m.passed).length >= open.length * 0.6, `${open.filter((m) => m.passed).length} of ${open.length}`); // others turn off before
   console.log(`     ${show(met)}`);
