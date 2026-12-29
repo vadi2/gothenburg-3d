@@ -221,6 +221,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [heden.md](heden.md) | Heden's southern end from the air: the brick front on Engelbrektsgatan, a playground with a blue ball court, groves, the low pink hotel, the brick and glass court on Sten Sturegatan, the pale hotel tower at Opalen |
 | [smalandsgatan.md](smalandsgatan.md) | The curved block at Stureplatsen: striped red and yellow brick on one side, white plaster on the other, built since #1435; Elyseum, a small brick castle with a tower |
 | [stigbergsliden.md](stigbergsliden.md) | Sjömanshuset with its three roofs and tower, the brick office house with turrets, the wooded hill, St Johannes church in red brick, tower and east end in green copper |
+| [hagakyrkan-st-johannes.md](hagakyrkan-st-johannes.md) | Two churches: Hagakyrkan is a basilica with low green aisles and a brown nave; St Johannes is red, its tower at the north-west corner |
 | [vasaplatsen.md](vasaplatsen.md) | The fountain of 1897, a stone bowl on a stem in a basin 9.4 m across, with its paving and beds; the three-sided Segerstedt pillar of 10 m |
 | [john-ericsson.md](john-ericsson.md) | The monument to John Ericsson at the northern end of Avenyn: 9.4 m, wall, pedestal and steps from the survey, their shape from a photograph of 1899 |
 | [city-parks.md](city-parks.md) | The inner city's parks after photos of about 2015: kinds of trees for nine of them, trunk widths where the source has them; a white wooden manor at the end of a lime avenue, a stone lookout tower on bare rock in Fogelbergsparken |
