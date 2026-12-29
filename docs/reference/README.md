@@ -231,7 +231,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [vaderkvarnsgatan-kvilleskolan.md](vaderkvarnsgatan-kvilleskolan.md) | Brämaregården: grey-green boards over dark red plaster, the brick school with stepped gables, every house its own colour |
 | [backaplan.md](backaplan.md) | Kvillebäcken by the creek: dark blue, olive-green, dice-white, no two alike, and a cream tower of 16 floors that is missing; the milestone and the sign tower at Backaplan |
 | [nya-varvet-piers.md](nya-varvet-piers.md) | The harbour mouth from the air: a breakwater with a quay on its lee side, long jetties of boards before the old naval yard, the tankers' jetty with its pipes |
-| [far-shores.md](far-shores.md) | What the river's shores are at Rya and Nya Varvet, from the air: quays, stones, rock, sand; two oil piers, one with a blue pipe bridge |
+| [far-shores.md](far-shores.md) | What the river's shores are at Rya, Nya Varvet and Marieholm, from the air: quays, stones, rock, sand; two oil piers, one with a blue pipe bridge |
 | [krokangsparken-varvindsgatan.md](krokangsparken-varvindsgatan.md) | The chequered tower at the head of Eriksberg's dock, the old slipway of rubble and concrete, the oaks, white panel houses in Kyrkbyn |
 | [eriksberg-slipway.md](eriksberg-slipway.md) | Eriksberg's old slipway from the air: worn concrete in long strips, two raised beams, a red strip, the pier with ten upright panels, boulders beside it |
 | [jattesten-centre.md](jattesten-centre.md) | The boiler house with shops under a steep orange roof with cut-in dormers and a black-headed chimney; older shops and garages; slabs in dark slate with pale stairwells, not the reverse; two white preschools |
@@ -336,7 +336,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Stenpiren and the view across the river | -604,112 | Cranes, red sheds and paving right since #587 and #624 | harbour |
 | Skeppsbron | -603,215 | Otterhall and the blue chimney are right since #586 and #607, the houses beside them since #694 | harbour |
 | Gustaf Adolfs torg | about 10,20 | Stone map, pale bollards, lanterns, statue base and chain are there | streets, walls, furniture |
-| Avenyn | 191,385 to 751,1093 | Nos 1 to 35 (odd) and 2 to 14 (even) are plain plaster and brick boxes; shops, verandas and people right | kungsportsavenyn, walls, roofs, shops |
+| Avenyn | 191,385 to 751,1093 | Nos 1 to 35 (odd) and 2 to 16 (even) are built after the real houses since 29 December (T40); no. 37 and the block at 610,850 are not | kungsportsavenyn, walls, roofs, shops |
 | Götaplatsen | about 760,1100 | Bell-shaped bollards and chain | walls |
 | Majorna, Stigberget | -2895,1558; -1500,1196 | On 68a64dd1 seven floors of brick with balconies, and white and yellow slabs; window bands not compared | post-war, walls, trams |
 | Police, Scandinavium, Skånegatan | 1000,208; 1132,850 | Fixed in #582 and #600; the police porch in pink stone is missing | post-war |
@@ -394,7 +394,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | The moat from the air | 160,-138, 317 m up | Clear since #1112; belts of trees along Nya Allén, single trees towards the moat | museum-theatre-moat-from-above |
 | Kungsportsplatsen | 141,321 | The long house is right since #1157, the low trees since #1278; the glass-fronted hotel at Kungstorget is right since #1204 | curiosa-artilleriet-old-library, botanic-pool-ship-hotel |
 | The department store's block | 99,214; 216,150 | All six houses built since #1289, their plaster with grain and stains and their marble with veins since | kvarteret-varnamo |
-| Corner of Avenyn and Vasagatan, 1882 | 462,722 | Six floors for four, no gable, plain yellow plaster | lorensbergsgatan |
+| Corner of Avenyn and Vasagatan, 1882 | 462,722 | Right since T40 built it: four floors, gable, square dome | lorensbergsgatan |
 | Avenyn 18 and 20 | 496,785 | Right since T40 rebuilt them | lorensbergsgatan |
 | Lorensbergsgatan, Södra Vägen from Vasagatan to Engelbrektsgatan | 530,745 to 701,821 | Right since T40 rebuilt it house by house | lorensbergsgatan |
 | Lorensbergsteatern and its park | 752,962; 862,1040 | The theatre is right since #1350; the car park is an open grid of dark slats since T40 rebuilt it | lorensbergsgatan |
