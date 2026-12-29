@@ -1,4 +1,4 @@
-On a computer with 16 GB of memory the game crashed. This takes about 0.8 GB less in Standard and 0.8 to 1 GB less in Cinematic, with the same picture. Part of #2003.
+On a computer with 16 GB of memory the game crashed. This takes 0.8 to 0.9 GB less in Standard and 0.8 to 1 GB less in Cinematic, with the same picture. Part of #2003.
 
 **Measured** on 29 December (highest total of tab and graphics process, headless, one run each, without a graphics card, so what would lie on the card counts here too; `main` at b6d3d72b9 against this branch on top of it):
 
