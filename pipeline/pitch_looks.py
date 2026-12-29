@@ -13,7 +13,7 @@ import crowns, pack
 
 TILE = 1000  # m
 SHADED = 35  # the brightness between a fifth and four fifths of the pixels, of 255: more lies half in the shade, and keeps its colour
-OLIVE, NIGHT, PALE = -9, 235, 340  # blue less red, and red, green and blue together: older turf is yellowish, new turf nearly black, ball courts often pale
+OLIVE, NIGHT, PALE = -9, 235, 370  # blue less red, and red, green and blue together: older turf is yellowish, new turf nearly black, ball courts often pale
 
 # Off the same photo; x east and z south, m.
 GONE = [(-2868.3, 2181.6),  # a second pitch over the end of the big one in Kungsladugård

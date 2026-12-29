@@ -105,7 +105,7 @@ for (const [x, z, surface] of [[-2338.5, 1406, 'worngrass'], [-3217.8, 2401.7, '
 const mistakes = [[-2868.3, 2181.6], [-2352.6, 1412.5], [-2300.5, 1391.7], [-3224.6, 2401.5], [-3184.3, 2398.9]].filter(([x, z]) => pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 1));
 check('No pitch that is part of another one, or gone', !mistakes.length, mistakes.join(' ') || 'pitch_looks.py');
 check('No pitch is there twice', !twice.length, twice.map((p) => `${p[0] / 10},${-p[1] / 10}`).join(' ') || 'none');
-for (const [x, z, surface] of [[2224, 5666, 'turf'], [-4350, -3085, 'paleturf'], [-4411, -3087, 'greygravel']]) check(`Beyond the streets there is a pitch of ${surface} at ${x}, ${z}`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 3 && p[6] === surface), 'pitches.json');
+for (const [x, z, surface] of [[2224, 5666, 'turf'], [-4350, -3085, 'deepturf'], [-4411, -3087, 'greygravel']]) check(`Beyond the streets there is a pitch of ${surface} at ${x}, ${z}`, pitches.some((p) => Math.hypot(p[0] / 10 - x, p[1] / 10 + z) < 3 && p[6] === surface), 'pitches.json');
 const stems = Object.values(forest.trees).flatMap((l) => l.flatMap((v, i) => (i % 2 ? [] : [[v / 10, -l[i + 1] / 10]])));
 for (const [i, [x0, z0, x1, z1]] of REAL.entries()) {
   const n = stems.filter(([x, z]) => x > x0 && x < x1 && z > (i ? 4150 : z0) && z < z1).length; // in the south-west what lies south of the old edge
