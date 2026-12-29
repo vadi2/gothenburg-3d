@@ -27,6 +27,7 @@ import { far } from '../yards/far.js';
 import { area, farCemeteries } from '../yards/far-cemeteries.js';
 import { farParks, waterGeometry } from '../yards/far-parks.js';
 import { LEAF } from './trees/close-up.js';
+import { hazy } from './trees/above.js';
 import { plantOnApproach } from './trees/out-there.js';
 import { GARDEN, gapsBetween, plantSingles, singleTrees } from './trees/singles.js'; // the trees outside woods, where they really stand
 
@@ -230,9 +231,9 @@ async function build(ctx, { add, pause: rest }) {
     const low = eye.y - ctx.heightAt(eye.x, eye.z) < LOW, full = limits.all * (low ? 0.5 : 1);
     for (const { mesh, all, near, far, pictures } of drawn) {
       const sphere = mesh.boundingSphere, d = Math.max(0, eye.distanceTo(sphere.center) - sphere.radius - 20);
-      mesh.visible = d < Math.min(fog, far ? limits.end : HOUSES_END);
+      mesh.visible = d < Math.min(fog, pictures && !low ? Infinity : far ? limits.end : HOUSES_END); // from high up one sees all woods, as in the city
       if (!far) continue;
-      mesh.count = pictures && !low ? all : Math.ceil(all * Math.max(limits.least * (low ? 0.6 : 1), Math.min(1, full / Math.max(d, 1))));
+      mesh.count = pictures && !low ? Math.ceil(all * hazy(d)) : Math.ceil(all * Math.max(limits.least * (low ? 0.6 : 1), Math.min(1, full / Math.max(d, 1))));
       if (pictures) continue;
       mesh.geometry = d > limits.simple ? far : near;
     }
