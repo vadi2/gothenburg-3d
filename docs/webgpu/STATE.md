@@ -141,7 +141,7 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   Linnégatan 9:00 106, 95, 69; Brunnsparken 16:00 123, 142, 169; Kungsparken 15:00 129, 136, 121. So too until sunset, more gently: Haga 20:00 127, 111; the wood in Slottsskogen 109, 98; Avenyn 129, 121. Views from the air, 19:15 and one nearly all sky looked at, too.
 - **Light that only three.js' shaders painted** (29 December, at 23:00): gateways, the ground under tram shelters, Nordstan's indoor streets and the road tunnels were black, or nearly. Ceiling lamps of gateways and tubes of shelters are now real lamps
   (`ctx.ceilingLamps`, joined to the street lamps in `stand-in.js`, up to 10 a cell besides the 14 of the street); Nordstan and the tunnels, whose light is part of their colours, glow by them (`gOwn`, `glsl/kinds.js`), also for the rays. By day no lamp burns
-  in a gateway. The pieces that `core/perf.js` cuts from a mesh have no name: `nameOf` in `roles.js` gives them that of the mesh. The bike's rear light threw three times too much onto the road.
+  in a gateway. The pieces that `core/perf.js` cuts from a mesh have no name: `nameOf` in `roles.js` gives them that of the mesh. The bike's rear light threw five times too much onto the road.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work

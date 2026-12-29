@@ -21,7 +21,7 @@ fn beam(narrow: f32, way: vec3f) -> f32 {
 fn lampLight(l: Lamp, at: vec3f, n: vec3f) -> vec3f { // what it gives a white surface there, if nothing is in the way
   let to = l.at - at; let d2 = max(dot(to, to), 0.04); let way = to / sqrt(d2);
   let edge = d2 / (l.reach * l.reach); let end = max(0.0, 1.0 - edge * edge);
-  let wide = select(0.0, 0.4, l.narrow == 0.0); // a globe or a bowl is no point: no blinding spot on the ceiling right above it
+  let wide = select(0.0, 0.4, l.narrow == 0.0 && l.reach > 8.0); // a globe or a bowl (not a tail lamp) is no point: no blinding spot on the ceiling right above it
   return l.light * (max(0.0, dot(n, way)) * beam(l.narrow, way) * end * end / (d2 + wide));
 }
 fn lampsNear(at: vec3f) -> vec2u { // the lamps that reach this place: list.y of them, their numbers from lampOf()
