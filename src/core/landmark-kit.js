@@ -7,6 +7,8 @@ import { flatNormals, flatToXZArray, pointInRing } from './geo.js';
 import { box, cylinder, loose } from './quick-shapes.js';
 import { Grid } from './spatial.js';
 
+/** Metres above the sea where the game's height is 0. */
+export const SEA = 2;
 export const C = {
   granite: '#a39d90', graniteDark: '#7d786e', slate: '#4a4744', gold: '#e0ad3a', dark: '#26282b', wood: '#5a3a26',
   rubble: '#a39d8f', rubbleDark: '#7d786d', // granite as rough blocks, for ramparts and footings; the two above are cut smooth

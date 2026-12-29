@@ -3,7 +3,7 @@
 // No browser or build needed: node tests/house-doors.mjs
 // run-all: 20 s
 import { readFileSync, readdirSync } from 'node:fs';
-import { createKit, modelSite } from '../src/core/landmark-kit.js';
+import { createKit, modelSite, SEA } from '../src/core/landmark-kit.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { facade, isDoor, LIT, ROOM } from '../src/features/landmarks/facade.js';
@@ -13,9 +13,13 @@ const HANG = 0.35, BURIED = 0.25, UPSTAIRS = 2.2; // m: a high step, or a site c
 const KNOWN = [
   ['garden-entrance.js', [534, 72], 1, 'hatch of the stable'],
   ['sjomanshuset.js', [-1733, 903], 0.45, 'slope'],
+  ['avenyn-1.js', null, 0.5, 'two doors without steps'], ['avenyn-27.js', [505, 868], 1.3, 'yard door on a street that climbs'],
+  // Set at a height above the sea before the ground there was corrected
+  ['annedal-crossing.js', [-474, 1568], 1.1, 'floor of the church too low'], ['old-pump-station.js', [1152, 1696], 1.1, 'house too low'],
+  ['botanical-garden.js', [-1781, 2528], 0.8, 'villa too high at its porch'], ['gamla-matte.js', [926, 2413], 0.4, 'no step'],
   // Team B's
-  ['alvsborgs-kyrka.js', [-4905, 3509], 0.55, 'slope'], ['buraskyrkan.js', [1326, 2887], 0.3, 'slope'],
-  ['botanical-pavilion.js', null, 0.55, 'four doors without steps'], ['johannebergskyrkan.js', [796, 1808], 1.55, 'no steps yet'],
+  ['alvsborgs-kyrka.js', [-4909, 3492], 0.3, 'slope'], ['buraskyrkan.js', [1326, 2887], 0.3, 'slope'],
+  ['johannebergskyrkan.js', [796, 1808], 1.55, 'no steps yet'],
   ['childrens-hospital.js', [-706, 2252], 0.7, 'slope'], ['microtechnology.js', [520, 1778], 0.45, 'slope'], ['landala.js', [65, 1457], 0.7, 'slope'],
   ['fridkulla-terrace.js', null, 0.9, 'thirteen doors along a street that climbs'], ['sahlgrenska-life.js', [-518, 2664], 0.3, 'cabin on a building site'],
 ];
@@ -47,7 +51,7 @@ for (const file of readdirSync(HOUSES).filter((f) => f.endsWith('.js')).sort()) 
     if (!b.build) continue;
     houses++;
     const [x, z] = b.origin ?? b.at, rot = ((b.heading ?? 0) * Math.PI) / 180, cos = Math.cos(rot), sin = Math.sin(rot);
-    const world = (a, c) => [x + a * cos + c * sin, z - a * sin + c * cos], level = terrain.heightAt(...world(...(b.door ?? [0, 0]))), ground = (a, c) => terrain.heightAt(...world(a, c)) - level;
+    const world = (a, c) => [x + a * cos + c * sin, z - a * sin + c * cos], level = b.sea === undefined ? terrain.heightAt(...world(...(b.door ?? [0, 0]))) : b.sea - SEA, ground = (a, c) => terrain.heightAt(...world(a, c)) - level;
     const ring = [[-30, -30], [30, -30], [30, 30], [-30, 30]].flatMap(([a, c]) => world(a, c)), found = [];
     /** The house's own facade, that also notes its doors: a filled opening near the ground, of planks or panels. */
     const noting = (f) => { const draw = f.window; f.gates = []; f.bays = []; f.window = (...a) => { const o = a[7]; if (o && isDoor(o)) found.push(a); return draw.apply(f, a); }; return f; };
