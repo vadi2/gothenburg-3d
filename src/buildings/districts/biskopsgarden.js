@@ -7,6 +7,7 @@ import { BENT, SHOPS, SHOP_CELLS } from './lansmansgarden-roofs.js';
 import { FLOORS } from './biskopsgarden-decks.js';
 import { LOOKS as DECKS } from './parking-west.js';
 import { withPanels } from './flat-roof-panels.js';
+import { VARVADERSTORGET, VARVADER_FLOORS } from './varvaderstorget.js';
 import { houseAt, nameLooks, settleHouses } from './settle.js';
 
 const EAST = [1, 0], WEST = [-1, 0], SOUTH = [0, -1];
@@ -180,7 +181,8 @@ export const { LOOKS, named: HOUSES } = nameLooks('biskop', [
   [-4451.4, -1875.6, low(WHITE, '#7d8a8a', 'hipped')],
   [-2837.7, -2586.2, low(WHITE, '#7d8a8a')],
   [-2861.7, -2782.6, low(WHITE, '#a9cdb9', 'hipped')],
-  ...of(low(['#c9b594'], '#8d9599', 'flat', { cap: COPPER }), [[-4475.4, -692.1], [-4459.3, -586.3], [-4428.4, -528], [-4418.2, -597.8]]),
+  ...of(low(['#c9b594'], '#8d9599', 'flat', { cap: COPPER }), [[-4475.4, -692.1]]),
+  ...VARVADERSTORGET,
   [-4209.6, -2193.7, low(WHITE, '#8fb59b')],
   // Each part of these two houses has one slope: the middle falls the other way than the eastern one, the halves away from each other
   [-4297.9, -2915.7, slope(BROWN, '#94766f', 0.43, EAST)], [-4305.3, -2915.2, slope(BROWN, '#7a6159', 0.27, WEST)], [-4311.8, -2915.7, slope(BROWN, '#80675d', 0.2, WEST)],
@@ -215,10 +217,9 @@ export function settle(buildings) {
     if (!look) continue;
     b.rs = look.roof; // read off the photo; the map has flat roofs on hipped houses
     if (look.hatched) b.tops = hatches(b.r[0]);
-    if (!look.deck) continue;
-    b.rc = undefined; // as in parking-west.js
-    const floor = houseAt(FLOORS, b.r[0]);
-    if (floor) Object.assign(b, { floor: floor[2], exact: 1 });
+    if (look.deck) b.rc = undefined; // as in parking-west.js
+    const floor = (look.deck || look.art) && houseAt(look.deck ? FLOORS : VARVADER_FLOORS, b.r[0]);
+    if (floor) Object.assign(b, { floor: floor[2], exact: 1, unplanted: !look.deck });
   }
   return found;
 }
