@@ -2,7 +2,7 @@
 // Where things stand and how high they are comes from docs/reference/valhalla.md; the number of steps, the posts and the lattice are guesses.
 import { paint } from '../../core/landmark-kit.js';
 
-const CONCRETE = paint('#aeaaa0', 'concrete'), RISER = paint('#7d7a72', 'step'), WHITE = paint('#dcdcd6', 'ochre'), SHEET = paint('#474d52', 'copper'), STEEL = paint('#b9bfc1', 0), LAMP = paint('#e4e9ea', 0);
+const CONCRETE = paint('#aeaaa0', 'concrete'), RISER = paint('#7d7a72', 'concrete'), WHITE = paint('#dcdcd6', 'ochre'), SHEET = paint('#474d52', 'copper'), STEEL = paint('#b9bfc1', 0), LAMP = paint('#e4e9ea', 0);
 
 // Everything is in metres from this point in the middle of the pitch's west side, +x east and +z south.
 const X = 1363, Z = 645, from = (list) => list.map(([x, z]) => [x - X, z - Z]);

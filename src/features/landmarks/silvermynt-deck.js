@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, lid, wall } from './facade.js';
 
-const WALL = paint('#8b8880', 'step'), EDGE = paint('#a5a29a', 'step'), FLOOR = paint('#86827b', 'step'), UNDER = paint('#5d5b57', 'step'), LINE = paint('#b4b1aa', 0), IRON = paint('#3c4042', 0);
+const WALL = paint('#8b8880', 'concrete'), EDGE = paint('#a5a29a', 'concrete'), FLOOR = paint('#86827b', 'concrete'), UNDER = paint('#5d5b57', 'concrete'), LINE = paint('#b4b1aa', 0), IRON = paint('#3c4042', 0);
 const AT = [-2300, 3585], from = (list) => list.map(([x, z]) => [x - AT[0], z - AT[1]]);
 const [NW, N, E, SE, HUT, GATE, GAP, BEND, SW] = from([[-2363.9, 3574.4], [-2294.3, 3575], [-2254.6, 3620], [-2263.7, 3627.7], [-2272, 3617.7], [-2276.8, 3621.8], [-2281.9, 3615.7], [-2302.4, 3592.3], [-2364.1, 3591.7]]);
 const RING = [NW, N, E, SE, HUT, GATE, GAP, BEND, SW], LONG = [NW, N, BEND, SW], ARM = [N, E, SE, HUT, GATE, GAP, BEND], ELBOW = from([[-2270, 3612]])[0]; // ELBOW: sees all corners of ARM
