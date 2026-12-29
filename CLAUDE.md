@@ -91,6 +91,9 @@ These replace messages to each session. Merging `main` at the start of a round b
   **Until the next weekly reset it is 95%, for both teams** (owner, 26 December): Team A's is on 29 December, 12:00 UTC, Team B's is that of its own account. Until then run `node scripts/usage-gate.mjs 0.95`,
   and at 95% push your work and pause. After the reset it is 98% again.
   Above 90%, start only what you can finish in half an hour and push your branch after every step (not to a pull request that waits for its tests): at 100% a session stops in the middle of what it does.
+- **The map grows no further** (owner, 29 December: "Let's not grow Gothenburg out any longer and focus on refining what we got"). For both teams: no ground, houses, streets, water or data beyond the edge
+  the city has on that day, and no new districts. Refine what is there: what is wrong against a real photo first, and the places people know and visit before the outskirts. Where the ground ends under a house or right behind it,
+  repair that spot and move the edge no more than it needs. Lines in `docs/` that ask for more land are off. Work of this kind that is on a branch without a pull request stays there.
 - **Work autonomously.** Don't ask the owner questions or wait for answers; make the sensible choice and note it in the PR.
 - **Merge your own PRs** as soon as build, smoke and CI pass. If auto-merge is available
   (`gh api repos/vadi2/gothenburg-3d --jq .allow_auto_merge` says `true`), switch it on when you open the PR:
@@ -212,7 +215,7 @@ The owner wants a relentless pursuit of quality. After your job first works, kee
    A PR that conflicts in code a second time is split: what is finished and stands alone goes in first, the rest when that is in. Compare before/after from the same camera.
 Before every round, run `node scripts/usage-gate.mjs` (with `0.95` until the reset, see "The weekly limit"). GO means do another round. STOP means finish and merge what is
 in progress if it is ready, otherwise leave it as an open PR with a note, and end. Never raise the limit.
-When your area has no real flaw left, widen it: new places on the map, other viewports, other times of day, cheaper
+When your area has no real flaw left, look at it in other ways, not further out (the map grows no further): other viewports, other times of day, cheaper
 code, better tests, or how your feature works together with the others. Do not make changes just to have a PR.
 At the start of each round merge the latest `main`: the city around your feature keeps changing.
 Then look at "Found by inspection": the lines under your number at the end of `TASKS.md`, and the file with your number in `docs/found/` if there is one. Fix
