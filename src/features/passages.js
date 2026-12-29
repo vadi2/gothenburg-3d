@@ -123,10 +123,15 @@ export default {
       roofs.insert({ b, ax, az, bx, bz, r2: r * r, h: passageHeight(h, b.h / 10), top: b.h / 10 },
         Math.min(ax, bx) - r, Math.min(az, bz) - r, Math.max(ax, bx) + r, Math.max(az, bz) + r);
     }
+    const hanging = [...standing].filter((b) => b.mh).map((b) => ({ b, ring: flatToXZArray(b.r[0]) }));
     ctx.addRoof((x, z) => {
       for (const q of roofs.at(x, z)) if (distSqToSegment(x, z, q.ax, q.az, q.bx, q.bz) < q.r2) {
         const y = ctx.heightAt(x, z);
         return { under: Math.min(y + q.h, limitOf(q.b)), top: y + q.top };
+      }
+      for (const h of hanging) if (pointInRing(x, z, h.ring)) {
+        h.floor ??= h.b.mh / 10 + Math.max(...h.b.r[0].flatMap((_, i, r) => (i % 2 ? [] : [ctx.heightAt(r[i] / 10, -r[i + 1] / 10)]))); // as in extrude.js, over the highest corner
+        return { under: h.floor, top: h.floor + (h.b.h - h.b.mh) / 10 };
       }
       return null;
     });
