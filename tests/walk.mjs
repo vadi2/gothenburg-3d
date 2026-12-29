@@ -1,7 +1,7 @@
 // On foot: walks, stands still at once, looks round and stays so, goes along walls, up and down steps, not into the water, off the bike and
 // on it again; with keys, mouse, touch and gamepad. Build first (npm run build).
 // Usage: node tests/walk.mjs [outDir]
-// run-all: 75 s, 2 GB
+// run-all: 130 s, 2 GB
 import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { gameReady, hurry, startUndrawn } from './lib/frames.mjs';

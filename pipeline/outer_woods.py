@@ -7,6 +7,7 @@ It ends at the border of Mölndal and Partille: what lies beyond stays not known
 
 1. Where those heights show trees and the photo, which is the younger, has the look of crowns, the ground becomes wood: the surer the one is, the less the other has to be.
 2. The map only says "wood". Bits 6-7 of its pixels now say how much of the wood around is green on that photo of early spring: see MIX.
+3. The single trees of far-trees.txt that stand in a wood now are taken out of that list.
 """
 import gzip, json, pathlib, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -185,6 +186,11 @@ def main(raw="data-raw", out="public/data"):
     whole[first:first + W * H] = ground.tobytes()
     old, new = path.stat().st_size, pack.compress(bytes(whole))
     path.write_bytes(new)
+    listed = [line.split() for line in (path.parent / "far-trees.txt").read_text(encoding="utf-8").splitlines()]  # x and z in half metres: far_trees.py
+    in_wood = lambda t: ground[int((int(t[1]) / 2 + y1) // step), int((int(t[0]) / 2 - x0) // step)] & 7 == WOOD
+    single = [t for t in listed if not in_wood(t)]  # the game fills woods up by itself
+    (path.parent / "far-trees.txt").write_text("".join(" ".join(t) + "\n" for t in single), encoding="utf-8")
+    print(f"{len(listed) - len(single)} single trees left out, for they stand in a wood now")
     of = lambda k: green[known & (ground >> 6 == k)]
     print(f"{found.sum() * step ** 2 / 1e4:.0f} ha of wood that no map has;", f"{wood.sum() * step ** 2 / 1e6:.0f} km2 of wood, {known.sum() / wood.sum():.0%} on the photo;", ", ".join(f"{k}: {len(of(k)) / known.sum():.0%}, of which green {of(k).mean():.0%}" for k in (1, 2, 3)),
           f"; {old} -> {len(new)} bytes, {time.time() - t0:.0f} s")
