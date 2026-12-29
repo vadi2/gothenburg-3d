@@ -18,3 +18,20 @@ Sources: the city's base map and aerial photos of 2021 and 2025; the plan descri
   Not known: the exact number of bays in the east, the west side, the south half's windows, what the low entrance building of this century is faced with.
 - **When and for whom**: both for AB Nordiska Kullager, 1915 to 1918, drawn by F O Peterson & Söner. SKF took over in 1925 and let the older one to the new car maker the year after; ESAB bought a part of the works in 1937 (the plan says 1936).
   City of Gothenburg, *Kulturhistoriskt värdefull bebyggelse*, volume 1, part 2, book pages 368 and 369 ([PDF](https://goteborgsstadsmuseum.se/uploads/2021/05/bevarandeprogram_gbg_vol_1_del_2.pdf)), looked at only.
+
+## The other houses and yards, from the air (T48)
+
+Sources: the city's survey of roof edges and its aerial photo of 2025 (both CC0). Outlines, places and roof colours are read off them. **Not known: every wall.** Their colours and windows are guesses, as are the heights of what stands on the roofs.
+
+- **The long hall** (-3192,-912): 241 x 62 m, two fields of 38 skylights each, glass to the west, and a strip a step higher between them. The offices and repair halls east of it have long low skylights.
+- **The house with the orange roof** (-2754,-759) is 15 m wide; the open map has 20. The hall by Gropegårdsgatan (-2639,-812) has its stair on the east side and is 21 m wide; the open map has 25.6.
+- **The brick-red works by the rock** (-2645,-895) has a lower wing in the north-west.
+- **The transformer station** (-2672,-576) is a frame of brown sheet round two lower roofs with an open slit between them.
+- **Three houses the map lacks**: the white gate house (-2719,-1073), the long house by the street (-2686,-1044) and a shed (-2617,-874). Their heights are guesses. The survey has the gate house 12 m from where the photo of 2025 shows it; the photo was followed.
+- **Yards** (`src/yards/far/lundby-*.js`): the staff's car park before the transformer station, the yard of lorries by Gropegårdsgatan, the hauliers' yard and the bus terminal.
+
+## Lundby gamla kyrka (-3079,-617)
+
+[Lundby parish](https://www.svenskakyrkan.se/lundby/om-lundby-gamla-kyrka): walls smooth-plastered and limewashed, roofs of tile and copper; porch and sacristy added on the south side about 1650; south of the church a free-standing bell tower, an irregular hexagon, of wood painted red.
+The city's photo and survey agree: a ridge from gable to gable in the direction of the nave, the choir's own three slopes in the east, two lean-tos of green copper on the south side, no turret on the roof, and the bell tower at (-3081,-595), about 6 m wide.
+Its height, about 9 m, is by its shadow. Not known: its sides, and which of the two lean-tos is the porch (built: the western one).
