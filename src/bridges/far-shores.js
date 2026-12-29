@@ -36,12 +36,16 @@ const STRETCHES = [
   ['rock', -4904.1, -2338.6, -4914.6, -2362.9],
   ['sand', -4914.6, -2362.9, -4927.3, -2368.2, -4953.1, -2364],
   ['rock', -4953.1, -2364, -4958.1, -2357.2, -4956.5, -2339.7, -4993, -2334.7, -5002.1, -2346.2],
+  // In the city itself: the basin below the railway's bridges at Marieholm, concrete all round, and laid stones from there on under the bridges.
+  ['quay', 1441.5, 2216.3, 1446.7, 2231.3, 1356.4, 2262.3, 1375.9, 2319, 1406.7, 2308.1, 1417.6, 2339.8, 1422.5, 2354.2, 1391.3, 2364.8, 1403.5, 2400.1, 1493.9, 2369.3, 1495.4, 2373.3, 1496.8, 2373.5, 1498.6, 2383],
+  ['stones', 1498.6, 2383, 1494.8, 2384, 1503.6, 2400.4, 1505.4, 2407.4, 1503.9, 2420.2, 1507.8, 2435.4, 1515.7, 2441.1, 1518, 2445.1],
 ];
 const NEAR = 2.5, PARTS = STRETCHES.flatMap(([kind, ...p]) => Array.from({ length: p.length / 2 - 1 }, (_, i) => [kind, p[2 * i], -p[2 * i + 1], p[2 * i + 2], -p[2 * i + 3]]));
+const AREAS = [[-5013, 1590, -3955, 2480], [1350, -2450, 1525, -2210]]; // x0, z0, x1, z1: where any of them lie
 
 /** What the shore is here (the middle of a piece of it): 'quay', 'stones', 'rock', 'sand', or null elsewhere. */
 export function farShore(x, z) {
-  if (x > -3955 || x < -5013 || z < 1590 || z > 2480) return null;
+  if (!AREAS.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) return null;
   let best = NEAR ** 2, found = null;
   for (const [kind, ...s] of PARTS) { const d = distSqToSegment(x, z, ...s); if (d < best) { best = d; found = kind; } }
   return found;
