@@ -2,6 +2,8 @@
 // Colours and floors from docs/reference/sannegardshamnen.md. Eriksberg has no photo from the ground: "white in the air photo" is all that is known.
 import { LAMELLA, MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
+import { keepDecks } from './settle.js';
+import { SLANT_ROOF, SLANT_SOUTH_ROOF, SQUARE_ROOF } from './eriksberg-roofs.js';
 import { landIn } from './land.js';
 
 const PALE = ['#a9aba8', '#8f9492', '#b7b6b0'], DARK = ['#4f5659', '#5a6062'], GLASS_RAIL = '#b9c6ca', RIBBED = '#a4aaab';
@@ -11,10 +13,12 @@ const plaster = (wall, more) => ({ style: LAMELLA, fresh: 1, walls: [wall].flat(
 /** The narrow houses in a fan: the end towards the water is glass from side to side, in a frame of dark sheet. */
 const fan = (wall, more) => plaster(wall, { balcony: undefined, plain: 1, cap: '#4b5659', deck: DARK, front: { to: [-0.7, -0.7], deep: 1.8, seed: 230, wall: '#c3cbc6', cap: '#364445' }, ...more });
 
+const felt = { deck: ['#434e58'], noPlant: 1 }; // dark blue-grey, by the photo of 2025
 export const LOOKS = {
   quayBlue: plaster('#505c68', { balcony: rails('#dfe2e1'), cap: '#3d464e' }),
   quayCream: plaster('#d8d3bd'),
   quayYellow: plaster('#dccf9f', { balcony: rails('#e2e0d4') }),
+  slantCream: plaster('#d8d3bd', { ...felt, works: SLANT_ROOF }), slantSouth: plaster('#d8d3bd', { ...felt, works: SLANT_SOUTH_ROOF }), slantYellow: plaster('#dccf9f', { ...felt, balcony: rails('#e2e0d4'), works: SQUARE_ROOF }),
   quayWhite: plaster('#dfdcd6', { set: [3, 2, '#dfdcd6'] }),
   quayBoards: plaster('#e0ddd7', { set: [2.9, 1.8, '#bdb5ac'], balcony: rails(RIBBED) }),
   quayOrange: plaster('#e0ddd7', { set: [2.9, 2, '#8e4a37'] }),
@@ -36,15 +40,16 @@ export const LOOKS = {
   rockHouse: plaster('#8f5a4b', { brick: 1, deck: ['#7d898e'], balcony: undefined }), rockStair: plaster('#8f5a4b', { brick: 1, plain: 1, balcony: undefined, noPlant: 1, deck: ['#8f999d'] }),
   rockBase: plaster('#a5a296', { plain: 1, balcony: undefined, noPlant: 1, deck: ['#94877f'] }),
   pierHouse: { style: MODERN, walls: ['#5a443b'], brick: 1, seed: 45, roof: 'flat', cap: '#463935' },
-  harbourOffice: { style: MODERN, homes: 0, walls: ['#b4bf6a'], seed: 45, roof: 'flat', cap: '#d4d8d2', deck: PALE }, // bands of glass with yellow-green between
+  harbourOffice: { style: MODERN, homes: 0, walls: ['#b4bf6a'], seed: 45, roof: 'flat', cap: '#d4d8d2', deck: ['#7d6b38'], planted: 1, noPlant: 1,
+    tower: [{ ring: [-2347.4, 267.6, -2338, 262.6, -2350.5, 241.2, -2360, 247], h: 18.4, wall: '#8b9498', blind: 1, cap: '#7d878d', noPlant: 1 }] }, // bands of glass with yellow-green between; on the planted roof a grey top floor, 2025
 };
 
 // A point inside each house (metres east and north), its look, its height in metres where the map has none.
 const HOUSES = [
   // West quay, from the bridge northwards
   [-2500, -283, 'quayBlue'],
-  [-2502, -240, 'quayCream'], [-2549, -239, 'quayCream', 13.5], [-2579, -198, 'quayCream'],
-  [-2497, -202, 'quayYellow'], [-2544, -190, 'quayYellow'],
+  [-2502, -240, 'quayCream'], [-2549, -239, 'slantSouth', 13.5], [-2579, -198, 'slantCream'],
+  [-2497, -202, 'quayYellow'], [-2544, -190, 'slantYellow'],
   [-2498, -165, 'quayWhite', 16.5], [-2557, -157, 'quayWhite', 16.5],
   [-2500, -129, 'quayBoards', 13.4], [-2558, -116, 'quayBoards'],
   [-2510, -84, 'quayPlain'], [-2576, -74, 'quayPlain'],
@@ -83,8 +88,10 @@ const KINDS = new Set(['apartments', 'residential']);
 /** Sets look and height of the houses above, then the look of the homes on the land around them. Returns how many were found. */
 export function settle(buildings, chance) {
   let found = settlePostwar(buildings, HOUSES);
+  keepDecks(buildings, LOOKS, /^slant/);
   const near = landIn(LAND);
   for (const b of buildings) {
+    if (b.look === 'harbourOffice') b.rc = undefined; // the deck's colour, not the map's
     if (b.mh || b.look || b.modelled || !KINDS.has(b.c) || !near(b.r[0][0], b.r[0][1])) continue;
     b.look = b.h > 300 ? 'headTower' : TURNS[Math.floor(chance(b) * TURNS.length)];
     found++;

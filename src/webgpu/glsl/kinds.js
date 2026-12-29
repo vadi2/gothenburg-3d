@@ -156,7 +156,7 @@ if (isOrthographic) diffuseColor.rgb = vec3(0.05, 0.05, 0.1); // the ground seen
   // Wet streets (features/sky-wet.js): a film makes the ground smoother, a puddle is a mirror. The darkening stays.
   ['wetShine = paved', [
     ['outgoingLight += mirrored * wetShine;', `if (film > 0.0) {
-  float shore_ = paved * level * smoothstep(0.5, 0.74, n), wet_ = mix(mix(0.9, 0.18, film), 0.03, shore_); // a puddle runs out into the wet street, it has no edge like a sheet of metal
+  float shore_ = paved * level * smoothstep(0.5, 0.74, n), wet_ = mix(mix(0.9, mix(0.36, 0.24, film), smoothstep(0.0, 0.3, film)), 0.03, shore_); // a puddle runs out into the wet street, it has no edge like a sheet of metal. Under water all of it is smooth enough for an image of its own (light/finish.wgsl), or a rim of sky would shine round each puddle
   gRough = gRough < 0.0 ? wet_ : min(gRough, wet_);
   if (shore_ > gMirror) { gMirror = shore_; gStraight = 0.02; } normal = N; // level water, with the rings of the drops
 }`],

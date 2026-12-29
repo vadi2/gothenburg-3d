@@ -20,7 +20,7 @@ export const HILL_ROWS = [
 
 /** The deck by the northern ends of the houses: its house is in pipeline/grimmered-hill.json. */
 export const HILL_DECKS = [{
-  ring: [[-4146.5, 5748.8], [-4127, 5737.6], [-4146.5, 5703.5], [-4166, 5714.7]], high: 3.7, floor: 25.9,
+  ring: [[-4146.5, 5748.8], [-4127, 5737.6], [-4146.5, 5703.5], [-4166, 5714.7]], high: 3.7,
   rows: [[-4162.2, 5715.6, -4149, 5738.4, 11, 30, 55], [-4157.6, 5713, -4144.4, 5735.8, 11, 30, 45], [-4146.9, 5709, -4132.6, 5733.8, 11, 30, 60]],
 }];
 

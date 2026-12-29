@@ -1,7 +1,7 @@
 """The land around the play area, as far as one can see: public/data/outskirts.bin.
 
 Usage: python3 -I pipeline/build_outskirts.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
-Run after build_terrain.py (needs its heights and its RAW_DIR/dem). Fetches the map data it needs into RAW_DIR/outer.
+Run after build_terrain.py (needs its heights and its RAW_DIR/dem), and then far_heights.py: the heights here are a radar satellite's, with roofs and treetops in them. Fetches the map data it needs into RAW_DIR/outer.
 
 The game's city is cut out along a straight line. What lies beyond is only looked at from afar, so it is kept very simple:
 a coarse height grid, a ground map with 8 m pixels, streets as centre lines, and every house as a box.
@@ -58,7 +58,7 @@ LOOSE = {"unpaved", "gravel", "dirt"}
 MINOR = 1400.0   # m from the play area up to which the small streets, from "unclassified" on, get lines too: farther off they stay pixels ...
 LINED = {"service": 500.0, "path": 300.0}  # ... and the narrower ones (m): farther off, paths are left out
 LANDING = 45.0   # m
-LIVED = shapely.box(4640, -200, 5830, 2150)  # but here every street and path gets one: real houses (far_houses.py), and one rides between them
+LIVED = shapely.union_all([shapely.box(4640, -200, 5830, 3331), shapely.box(5000, 3331, 5830, 3420)])  # but here every street and path gets one: real houses (far_houses.py), and one rides between them
 GARDENS = 450.0  # m from the play area up to which gardens get hedges and trees
 MEADOW = {"meadow", "farmland", "crop", "golf_course", "fairway", "pitch", "scrub", "wetland", "heath"}
 YARD = {"industrial", "commercial", "retail", "railway", "construction", "brownfield", "plaza", "landfill", "quarry"}
