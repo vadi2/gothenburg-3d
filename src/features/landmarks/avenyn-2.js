@@ -7,7 +7,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { along, board, field, ledge, range, UP } from './boards.js';
 import { edges, inset, lid, rect } from './facade.js';
 
-const CELLAR = paint('#a39f9c', 0), BLOCKS = paint('#a19d9a', 'granite'), FIELD = paint('#aaa6a3', 'ochre'), TRIM = paint('#d0cdc7', 0), CARVED = paint('#bcb8b2', 'ochre'), FOOT = paint('#6f6b69', 'granite');
+const CELLAR = paint('#9d9d9e', 0), BLOCKS = paint('#97989a', 'granite'), FIELD = paint('#a2a3a5', 'ochre'), TRIM = paint('#cdcecc', 0), CARVED = paint('#b9b9b6', 'ochre'), FOOT = paint('#6f6b69', 'granite');
 const SASH = paint('#3b4046', 0), ROOF = paint('#a9b6bd', 'roofing'), RIB = paint('#dfe4e6', 0), PANE = paint('#5b6d74', 'pane'), BLACK = paint('#232324', 0), OAK = paint('#6a4a35', 'wood'), TENT = paint('#6e6a64', 0), POST = paint('#4a4743', 0), POLE = paint('#e8e8e6', 'smooth');
 
 const SEA = 5.3, W = 31.5, EAVE = 16.2, STEP = 0.4;

@@ -8,7 +8,7 @@ import { along, board, field, ledge, moved, range, UP } from './boards.js';
 import { edges, lid, rect } from './facade.js';
 
 const GRANITE = paint('#8a807a', 'granite'), BLOCKS = paint('#cdcac3', 'granite'), WHITE = paint('#d6d3cc', 0), FIELD = paint('#d5b99d', 'ochre'), CARVED = paint('#bfbab1', 'ochre');
-const SASH = paint('#4c433d', 0), ROOF = paint('#6d6670', 'roofing'), SHEET = paint('#6a636d', 0), IRON = paint('#3a3836', 0), OAK = paint('#5b4333', 'wood'), YARD = paint('#b9b3a8', 'ochre'), GRAVEL = paint('#5f5c5a', 'roofing');
+const SASH = paint('#4c433d', 0), ROOF = paint('#6a666b', 'roofing'), SHEET = paint('#66626a', 0), IRON = paint('#3a3836', 0), OAK = paint('#5b4333', 'wood'), YARD = paint('#b9b3a8', 'ochre'), GRAVEL = paint('#5f5c5a', 'roofing');
 const RIB = paint('#c9cdcf', 0), PANE = paint('#5b6d74', 'pane');
 
 const SEA = 5.5, L = 32.4, D = 33.7, IN = 1.1; // the walls between the corners lie IN behind them
