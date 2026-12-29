@@ -333,6 +333,16 @@ function indexDecks(decks) {
     return best;
   }
 
+  /** Does a deck reach at least `within` m beyond (x, z) to every side, at a height between low and high? Not skip itself, but for where it comes back beside `at`, m along it, as a zigzag ramp does. */
+  const coveredAt = (x, z, low, high, within, skip = null, at = NaN) => grid.at(x, z).some((q) => {
+    const { a, b } = q;
+    if (q.d === skip && !(Math.abs((a.s + b.s) / 2 - at) > 2 * skip.hw + 2)) return false;
+    const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, t = ((x - a.x) * dx + (z - a.z) * dz) / l2;
+    if (t < 0 || t > 1) return false;
+    const off = ((x - a.x) * -dz + (z - a.z) * dx) / Math.sqrt(l2), y = a.y + t * (b.y - a.y) + lean(a, b, t, off); // off: to the left
+    return Math.abs(off) < Math.min(q.d.hw, off > 0 ? q.l - (q.inL ?? 0) : q.r - (q.inR ?? 0)) - within && y > low && y < high;
+  });
+
   /** Height of street s itself (or of the tracks that carry it) at (x, z), whatever else lies above or below; undefined where it isn't raised.
    *  within: m past the end of the raised part that still count as on it. */
   const heightOn = (s, x, z, within = Infinity) => {
@@ -358,7 +368,7 @@ function indexDecks(decks) {
     }
     return y;
   };
-  return { grid, deckAt, heightOn, trackAt };
+  return { grid, deckAt, coveredAt, heightOn, trackAt };
 }
 
 /**
@@ -712,7 +722,7 @@ export function packPlan({ segments, shore, ground }) {
 }
 
 /**
- * Cuts the streets where ramps start and returns { decks, owned (their streets), deckAt, heightOn, trackAt, holes }. A deck has samples
+ * Cuts the streets where ramps start and returns { decks, owned (their streets), deckAt, coveredAt, heightOn, trackAt, holes }. A deck has samples
  * pts: [{ x, z, y: surface, base: ground, h: rise, s: distance along it, nx, nz: to its left, wet, up, piece, tilt: see tilt.js }].
  */
 export function openPlan(a, segments) {
@@ -740,12 +750,12 @@ export function openPlan(a, segments) {
     d.box = [x0 / UNITS, z0 / UNITS, x1 / UNITS, z1 / UNITS];
     dress(d);
   }
-  const { deckAt, heightOn, trackAt } = indexDecks(decks);
+  const { deckAt, coveredAt, heightOn, trackAt } = indexDecks(decks);
   for (const d of decks) for (const { piece: q, more } of d.pts) if (q) {
     q.shared = !!(more & 4); q.open = !!(more & 4096); q.streetL = !!(more & 8192); q.streetR = !!(more & 16384);
     q.gapL = (more >> 4 & 15) / 2 || null; q.gapR = (more >> 8 & 15) / 2 || null;
     q.l = d.hw + (q.gapL ?? 0.4); q.r = d.hw + (q.gapR ?? 0.4);
   }
   const holes = Array.from({ length: a[F + n] }, (_, k) => { const [i, j, land, ...y] = a.subarray(F + n + 1 + 7 * k, F + n + 8 + 7 * k); return { i, j, land, y: y.map((v) => v / 100) }; });
-  return { decks, owned, deckAt, heightOn, trackAt, holes };
+  return { decks, owned, deckAt, coveredAt, heightOn, trackAt, holes };
 }

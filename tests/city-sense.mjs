@@ -33,6 +33,7 @@ const LIMITS = {
   'court cut into squares': 0,
   'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'parked car across a path': 0, 'vehicle inside a building': 0,
+  'railing in the way on a bridge': 14, // 4 on 29 December, 20 before: the railing of one deck, across another or up through it
   'low bridge over a street': 0, 'street without a surface': 0,
   'track without rails': 0, 'rails on the hill above a tunnel': 0, 'street under the ground': 0, 'street too steep': 13, // 3 on 24 December
   'cars drive through a house': 0, 'camera in a parked car': 0, 'landing between parked cars': 0, 'landing off the deck': 0, 'landing against a wall': 0, 'landing across the street': 0,
@@ -635,6 +636,24 @@ try {
         if (y - hit.point.y > 0.08) list.push(['thing above the ground', x, z, `${name} ${(y - hit.point.y).toFixed(2)} m`]);
       }
     }
+    // The railings of bridges, as drawn. At the end of a deck one does stand across it: that is what it is for.
+    let panels = 0;
+    const seen = new Set();
+    ctx.scene.traverse((o) => {
+      if (!o.isMesh || !/bridge-bars/.test(o.name + o.parent?.name)) return;
+      const p = o.geometry.attributes.position;
+      if (seen.has(p)) return; // the meshes of the tiles share it
+      seen.add(p);
+      for (let i = 0; i < p.count; i += 4) { // four corners each, the first two at the foot, 0.24 m above the deck
+        const [x, y, z] = ['getX', 'getY', 'getZ'].map((f) => (p[f](i) + p[f](i + 1)) / 2), foot = y - 0.24, id = `${Math.round(x)} ${Math.round(z)}`;
+        panels++;
+        if (seen.has(id) || !ctx.bridges.noRailAt(x, z, foot)) continue;
+        const own = ctx.bridges.deckAt(x, z, foot + 0.3)?.piece.d, end = own && [own.pts[0], own.pts.at(-1)].some((q) => Math.hypot(q.x - x, q.z - z) < own.hw + 0.5 && Math.abs(q.y - foot) < 0.1);
+        if (end && !ctx.bridges.noRailAt(x, z, foot, own)) continue;
+        seen.add(id); list.push(['railing in the way on a bridge', x, z]);
+      }
+    });
+    if (panels < 5000) list.push(...Array.from({ length: 99 }, () => ['railing in the way on a bridge', 0, 0, `only ${panels} panels found: has the mesh another name?`]));
     // Tables and goods outside shops, against the slabs as drawn.
     let laid = 0;
     for (const [px, pz] of [[595, 835], [62, 282], [-620, 966]]) {
