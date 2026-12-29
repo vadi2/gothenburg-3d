@@ -73,7 +73,9 @@ COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlandersk
           (1108, -1726, 1184, -1648), (1210, -3240, 1266, -3190),  # the slope beside a house at (1155, 1707); the hill down from a wall at (1238, 3212)
           (698, -2345, 768, -2268),  # the street above the parking deck at (730, 2330), and its bend
           (-1165, -1745, -1138, -1655),  # the yards below the garden deck at Nordostpassagen
+          (-1246, -1768, -1198, -1652),  # the level yard behind the long house there, and the rock face above it
           (-1978, -238, -1912, -166)]  # the bank beside Plejadgatan, down to the dock
+LEVEL = [(-1156, -1728, -1149, -1677, 27.6)]  # yards level up to the wall of a deck, whose edge the scan smears into a bank: nothing in them lies higher [west, south, east, north, m]
 SOFT = 6.0        # m along which that ends
 FIRM = 40.0       # how much more a street there keeps to its measured height, which is ironed out elsewhere: a short drive over a crest would lose a metre
 DECKS = (2.0, 10.0)  # m from the edge of a bridge, likewise: riders pass below it, and its railings end on that ground
@@ -635,6 +637,9 @@ def main(data, raw):
     real = Ground(raw, json.loads((data / "meta.json").read_text())["origin"])
     flat, y = bridge_ramps.beside(Q, lambda p: np.maximum(real.at(*p.T, soft=False)[0] - QUAY, 0))
     move += flat * (y - old - move)
+    for w, south, e, n, top in LEVEL:
+        inside = (Q[:, 0] >= w) & (Q[:, 0] <= e) & (Q[:, 1] >= south) & (Q[:, 1] <= n)
+        move = np.where(inside, np.minimum(move, top - old), move)
     steps = np.where((rock > 0.02) & (least > BESIDE[0] + fine) & (flat == 0), steps[row, col], 1)
     cm = (np.round(move * 100 / steps) * steps).astype(int)
     cm[(steps == COARSE) & (np.abs(cm) <= COARSE)] = 0  # the last step at the rim: a tenth of all patches had nothing else

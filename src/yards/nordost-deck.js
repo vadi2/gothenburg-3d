@@ -39,18 +39,21 @@ export const ON_DECK = [[-1160.2, 1666.4, 2, 3.2], [-1160.2, 1687.9, 2, 3.2], [-
 const EDGE = -1152.85, FROM = 1653.8, TO = 1762.8, POSTS = 45, RAIL = 1.05, BAYS = [1667.2, 1688.2, 1709, 1729.8];
 export const RAILS = [[EDGE, (FROM + TO) / 2, 0.05, TO - FROM, RAIL - 0.05, 0.05, POST], [EDGE, (FROM + TO) / 2, 0.03, TO - FROM, RAIL / 2, 0.03, POST], ...Array.from({ length: POSTS + 1 }, (_, i) => [EDGE, FROM + ((TO - FROM) * i) / POSTS, 0.05, 0.05, 0, RAIL, POST])];
 export const BAY_WALLS = BAYS.flatMap((z) => [[-1152.45, z, 0.7, 2.2], [-1152.2, z, 0.6, 1.4]]);
-/** The sheds and the playhouse, which are solid: a wooden box under a flat roof. */
-export const SHEDS = [[-1146.7, 1688.1, 5, 1.7, 2.1], [-1150.4, 1709, 4, 1.7, 2.1], [-1145.8, 1709, 4.4, 1.7, 2.1], [-1146.7, 1692.3, 1.5, 2.5, 1.7], [-1146.4, 1724.9, 1.5, 2.4, 1.7]];
+/** The two playhouses, which are solid: a wooden box under a flat roof. */
+export const SHEDS = [[-1146.7, 1692.3, 1.5, 2.5, 1.7], [-1146.4, 1724.9, 1.5, 2.4, 1.7]];
 /** Battens over the joints of its boards, and a door in each long side. */
 const EVERY = 0.3; // m
 const along = (from, to, many = Math.round((to - from) / EVERY)) => Array.from({ length: many + 1 }, (_, i) => from + ((to - from) * i) / many);
 const boards = ([x, z, w, d, h]) => [
   ...along(x - w / 2, x + w / 2).map((at) => [at, z, 0.05, d + 0.05, -0.4, h + 0.4, BATTEN]),
   ...along(z - d / 2, z + d / 2).map((at) => [x, at, w + 0.05, 0.05, -0.4, h + 0.4, BATTEN]),
-  w > d ? [x + w / 4, z, 0.9, d + 0.08, 0, 1.9, DOOR] : [x, z, w + 0.08, 0.7, 0, 1.4, DOOR],
+  [x, z, w + 0.08, 0.7, 0, 1.4, DOOR],
 ];
+/** Dark roofs over the two footways that the map has from the lane to the entrances in the deck's wall; that they stand on posts is a guess. */
+const WAYS = [[-1146.8, 1688.1, 3.7, 1.7], [-1149.8, 1709, 3.6, 1.7], [-1145.5, 1709, 4, 1.7]];
 export const ON_GROUND = [
   ...SHEDS.flatMap(([x, z, w, d, h]) => [[x, z, w, d, -0.4, h + 0.4, TIMBER], ...boards([x, z, w, d, h]), [x, z, w + 0.24, d + 0.24, h, 0.1, FELT]]),
+  ...WAYS.flatMap((r) => roof(r, 2.4, FELT)),
   ...[[-1149.4, 1712.8, 3.2, 0.8], [-1149.4, 1713.8, 3.2, 0.8], [-1145.3, 1712.8, 3.2, 0.8], [-1145.3, 1713.8, 3.2, 0.8]].flatMap((r) => roof(r, 2.2, WHITE)),
 ];
 

@@ -1,4 +1,4 @@
-// Sheds, a playhouse and roofs on posts in the garden and the yards at Nordostpassagen (T42), and the shrubs there, which yards.js draws. Where: src/yards/nordost-deck.js.
+// Playhouses and roofs on posts in the garden and the yards at Nordostpassagen (T42), and the shrubs there, which yards.js draws. Where: src/yards/nordost-deck.js.
 import { BoxGeometry, Color, Float32BufferAttribute, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BAY_WALLS, DECK, NORDOST_SHRUBS, ON_DECK, ON_GROUND, RAILS, SHEDS } from '../yards/nordost-deck.js';

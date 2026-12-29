@@ -79,3 +79,11 @@ Car parks, gravel and cleared fields where neither the map nor `inner_yards.py` 
 - The pear-shaped "pond" by Nordostpassagen (-1145, 1543) lies empty on the photo, half of it full of sand. It may hold shallow water in summer; the game has it dry.
 - `terrain-yards.js` scatters containers over industrial land and building sites by chance; its list `EMPTY` holds places where the photo shows none.
 - A path through a yard of asphalt gets slabs or a grassy edge unless it is in `BLACK` in `seen_streets.py` ("s": 8 in `roads.json`): then the yard is all there is.
+
+## Three yards read off the photo, 29 December
+
+Ground: `pipeline/seen_ground.py`; trees: `pipeline/yard_trees.py`; rubber and toys: `src/yards/seen-yards.js`. Where things are is seen on the city's aerial photo of 2025, to about a metre. Which toy it is, the sort of each tree and all heights are guesses.
+
+- **The oval court on Kvarnberget** (-443, 331): a pale strip of slabs along the house, a walk of reddish gravel, a lawn with large trees round a knoll 5 m high (laser scan), two round places with dark ground, a play yard of sand. The south lay in the shadow of the house: that it is asphalt is a guess. Its walls and fences are the city's survey (`OVAL_EDGES`); that the fences are of iron is a guess.
+- **Schoolyard on Bangatan** (-1640, 1411): black asphalt, pale slabs, green rubber, and gravel under a row of trees in the south.
+- **Yard behind the long house at Nordostpassagen** (-1222, 1700): gravel, 8 m wide and level at 39.5 m over the sea, with the rock standing about 10 m high behind it (laser scan). The game had the hill come down to the wall of the house.
