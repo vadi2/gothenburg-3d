@@ -25,17 +25,19 @@ export async function createLight(device, { frameLayout, rays, sky, counted = fa
     smooth: layoutOf('smooth', ['in', 'in', 'in', 'out']),
     mirror: layoutOf('mirror', ['in', 'in', 'in', 'in', 'depth', 'in', 'in', 'in', 'out']),
     mirrorSmooth: layoutOf('mirror smooth', ['in', 'in', 'in', 'out']),
-    finish: layoutOf('finish', ['in', 'in', 'in', 'in', 'depth', 'in', 'in', 'out', 'out', 'list', 'list']),
+    finish: layoutOf('finish', ['in', 'in', 'in', 'in', 'depth', 'in', 'in', 'out', 'out', 'list', 'list', 'counts']),
   };
   const roundLayout = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: C, buffer: {} }] });
   const walk = rays.wgsl({ group: 3 }), rayCode = common + sky.wgsl({ group: 2 }) + (count?.wgsl(walk, 1, 10) ?? walk) + lamps.wgsl(1, 8) + TRACE, rayModule = device.createShaderModule({ label: 'rays', code: rayCode });
-  const [sun, allRound, mirrors, gather, smooth, mirror, mirrorSmooth, finish] = await Promise.all([
+  const finishCode = common + sky.wgsl({ group: 2 }) + lamps.wgsl(1, 9) + FINISH, finishModule = device.createShaderModule({ label: 'finish', code: finishCode });
+  const [sun, allRound, mirrors, gather, smooth, mirror, mirrorSmooth, finish, weigh] = await Promise.all([
     ...PASSES.map((name, i) => make(`rays: ${name}`, rayCode, [frameLayout, layouts.trace, sky.layout, rays.layout], { ...(name === 'sun' ? {} : { GLOW: sky.glowUnit }), ...(count && { RAYS_PASS: i }) }, name, rayModule)),
     make('gather', common + GATHER, [frameLayout, layouts.gather]),
     make('smooth', common + SMOOTH, [frameLayout, layouts.smooth, roundLayout]),
     make('mirror', common + MIRROR, [frameLayout, layouts.mirror]),
     make('mirror smooth', common + MIRROR_SMOOTH, [frameLayout, layouts.mirrorSmooth, roundLayout]),
-    make('finish', common + sky.wgsl({ group: 2 }) + lamps.wgsl(1, 9) + FINISH, [frameLayout, layouts.finish, sky.layout], { GLOW: sky.glowUnit }),
+    make('finish', finishCode, [frameLayout, layouts.finish, sky.layout], { GLOW: sky.glowUnit }, 'main', finishModule),
+    make('weigh the light', finishCode, [frameLayout, layouts.finish, sky.layout], {}, 'weigh', finishModule),
   ]);
   const rounds = ROUNDS.map((step, i) => {
     const buffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
@@ -44,6 +46,7 @@ export async function createLight(device, { frameLayout, rays, sky, counted = fa
     return { buffer, group: device.createBindGroup({ layout: roundLayout, entries: [{ binding: 0, resource: { buffer } }] }) };
   });
 
+  const fallen = device.createBuffer({ label: 'light that falls', size: 24, usage: GPUBufferUsage.STORAGE });
   let made = null, kept = null, turn = 0, anew = false;
   /** The light's own pictures and what they are called. */
   function pictures(surface) {
@@ -66,7 +69,7 @@ export async function createLight(device, { frameLayout, rays, sky, counted = fa
         smooth: ROUNDS.map((_, i) => bind('smooth', [v.surfaceKept[now], i ? v.smoothed[1 - (i & 1)] : v.aroundKept[now], v.sunnyKept[now], v.smoothed[i & 1]])),
         mirror: bind('mirror', [v.surfaceKept[now], v.surfaceKept[was], s.kind, s.way, s.depth, v.mirrored, v.mirrorKept[was], v.aroundKept[now], v.mirrorKept[now]]),
         mirrorSmooth: ROUNDS.slice(0, MIRROR_ROUNDS).map((_, i) => bind('mirrorSmooth', [v.surfaceKept[now], s.kind, i ? v.mirrorSmoothed[1 - (i & 1)] : v.mirrorKept[now], v.mirrorSmoothed[i & 1]])),
-        finish: bind('finish', [s.colour, s.shape, s.kind, s.glow, s.depth, v.smoothed[(ROUNDS.length - 1) & 1], v.mirrorSmoothed[(MIRROR_ROUNDS - 1) & 1], v.lit, v.kept[now], ...list]),
+        finish: bind('finish', [s.colour, s.shape, s.kind, s.glow, s.depth, v.smoothed[(ROUNDS.length - 1) & 1], v.mirrorSmoothed[(MIRROR_ROUNDS - 1) & 1], v.lit, v.kept[now], ...list, { buffer: fallen }]),
       };
     });
     return (made = { surface, lamps: lamps.version, textures, lit, views: v, groups, x: Math.ceil(width / 8), y: Math.ceil(height / 8) });
@@ -79,30 +82,33 @@ export async function createLight(device, { frameLayout, rays, sky, counted = fa
       const r = room(surface), g = r.groups[turn ^= 1];
       if (anew) encoder.beginRenderPass({ label: 'forget', colorAttachments: [...r.views.surfaceKept, ...r.views.kept].map((view) => ({ view, loadOp: 'clear', storeOp: 'store' })) }).end();
       anew = false;
-      const over = (x, label, pipeline, ...groups) => {
-        const pass = encoder.beginComputePass({ label });
-        pass.setPipeline(pipeline); pass.setBindGroup(0, frame); groups.forEach((group, i) => pass.setBindGroup(i + 1, group));
-        pass.dispatchWorkgroups(x, r.y); pass.end();
+      const pass = (x, y, label, pipeline, ...groups) => {
+        const p = encoder.beginComputePass({ label });
+        p.setPipeline(pipeline); p.setBindGroup(0, frame); groups.forEach((group, i) => p.setBindGroup(i + 1, group));
+        p.dispatchWorkgroups(x, y); p.end();
       };
-      const run = (...all) => over(r.x, ...all);
+      const run = (...all) => pass(r.x, r.y, ...all);
       run('rays: sun', sun, g.trace, sky.bindGroup, rays.bindGroup);
-      over(Math.ceil(r.x / 2), 'rays: all round', allRound, g.trace, sky.bindGroup, rays.bindGroup);
+      pass(Math.ceil(r.x / 2), r.y, 'rays: all round', allRound, g.trace, sky.bindGroup, rays.bindGroup);
       run('rays: mirrors', mirrors, g.trace, sky.bindGroup, rays.bindGroup);
       run('gather', gather, g.gather);
       rounds.forEach(({ group }, i) => run(`smooth ${i}`, smooth, g.smooth[i], group));
       run('mirror', mirror, g.mirror);
       g.mirrorSmooth.forEach((group, i) => run(`mirror smooth ${i}`, mirrorSmooth, group, rounds[i].group));
       run('finish', finish, g.finish, sky.bindGroup);
+      pass(20, 12, 'weigh the light', weigh, g.finish, sky.bindGroup);
       return r.lit;
     },
     /** What was gathered before does not hold any more. Every step asks `surface kept` first whether a pixel has a past; `kept` is what bounces and mirrors see on the screen. */
     forget() { anew = true; },
+    /** What light falls on what is in view, for film.draw, which empties it. */
+    fallen,
     /** The lamps' grid and list, for weather/. */
     lamps,
     /** Of the rays' steps, if they are counted (rays/count.js), else null. */
     count,
     /** To look at while building: the views of all steps. */
     get views() { return made?.views; },
-    destroy() { lamps.destroy(); count?.destroy(); made?.textures.forEach((t) => t.destroy()); rounds.forEach(({ buffer }) => buffer.destroy()); made = null; },
+    destroy() { lamps.destroy(); fallen.destroy(); count?.destroy(); made?.textures.forEach((t) => t.destroy()); rounds.forEach(({ buffer }) => buffer.destroy()); made = null; },
   };
 }

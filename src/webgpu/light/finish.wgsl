@@ -8,6 +8,8 @@
 @group(1) @binding(6) var mirrored: texture_2d<f32>;
 @group(1) @binding(7) var lit: texture_storage_2d<rgba16float, write>;      // to the eye
 @group(1) @binding(8) var litNow: texture_storage_2d<rgba16float, write>;   // as it leaves the surface, without the air; a: metres ahead: for the rays of the next picture
+// The light that falls on the surfaces in view, added up (red, green, blue), and what it would be if the sun reached them all: for the camera's white balance (`settle` in film/meter.wgsl).
+@group(1) @binding(11) var<storage, read_write> fallen: array<atomic<u32>, 6>;
 override GLOW: f32 = 0.004;
 
 /** How much a surface mirrors, all directions taken together (Karis 2014, after Lazarov). */
@@ -48,9 +50,9 @@ fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   if (any(p >= vec2i(frame.gSize.xy))) { return; }
   let d = textureLoad(depth, p, 0); let uv = middle(p);
   if (d <= 0.0) { let c = skySeen(wayThrough(uv)); textureStore(lit, p, vec4f(c, 1.0)); textureStore(litNow, p, vec4f(c, 0.0)); return; }
-  let c = textureLoad(colour, p, 0).rgb; var k = textureLoad(kind, p, 0); let leaf = isLeaf(k); if (leaf) { k.b = 0.0; } let s = textureLoad(shape, p, 0); let l = textureLoad(smoothed, p, 0);
+  let c = textureLoad(colour, p, 0).rgb; var k = textureLoad(kind, p, 0); let leaf = isLeaf(k); let tree = isTreePicture(k); let back = 2.0 * k.r; if (leaf) { k.b = 0.0; } if (tree) { k.r = 1.0; } let s = textureLoad(shape, p, 0); let l = textureLoad(smoothed, p, 0);
   let at = placeOf(uv, d); let n = unfold(s.xy); let view = at - frame.cameraPosition; let metres = length(view); let to = view / metres;
-  let toSun = sky_u.sunDir; let up = max(0.0, dot(n, toSun)); let sun = select(vec3f(0.0), sunLight(at) * l.a * up, toSun.y >= 0.0); let lamps = lampsAt(at, n, false).sum * select(l.a, 0.6, toSun.y >= 0.0);
+  let toSun = sky_u.sunDir; let up = max(0.0, dot(n, toSun)); let sun = select(vec3f(0.0), sunLight(at) * l.a * select(vec3f(up), back * mix(vec3f(1.0), vec3f(1.12, 1.05, 0.55), max(0.0, dot(to, toSun))), tree), toSun.y >= 0.0); let lamps = lampsAt(at, n, false).sum * select(l.a, 0.6, toSun.y >= 0.0);
   // A coat that mirrors (a pane, paint, water: kind.b is four times what it throws back straight on) lies over the surface itself, which shines by its colour if it is metal.
   let facing = clamp(-dot(n, to), 0.02, 1.0); let coated = smoothstep(0.02, 0.078, k.b); let coat = coated * (k.b * 0.25 + (1.0 - k.b * 0.25) * pow(1.0 - facing, 5.0)); // 0.08 is water: less is the shore of a puddle, which must not begin with an edge
   var own = textureLoad(glow, p, 0).rgb * GLOW; if (lamps_u.on > 0.0 && bright(own) > 0.1 * GLOW) { own *= lampHead(at, to); } own *= sky_u.lamp;
@@ -58,7 +60,7 @@ fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   let around = mix(l.rgb * k.r, image.rgb, select(0.0, max(coated, 1.0 - smoothstep(0.33, 0.45, k.a)), image.a > 0.0)); // rough things (from 0.45: trace.wgsl) have no image of their own: what comes from all round will do
   let below = c * (1.0 - k.g) * (l.rgb * k.r + sun / PI + lamps) + own + mirrors(f0, k.a, facing) * around;
   var out = below * (1.0 - coat) + around * coat;
-  if (leaf) { // as much as it throws back comes through, yellower: sun from behind, and some of what is all round. Hardly any if it faces up, like grass: below is the ground
+  if (leaf && !tree) { // as much as it throws back comes through, yellower: sun from behind, and some of what is all round. Hardly any if it faces up, like grass: below is the ground
     let through = select(0.0, max(0.0, -dot(n, toSun)), toSun.y >= 0.0);
     out += c * LEAF * (sunLight(at) * l.a * through / PI + (0.5 - 0.4 * max(0.0, n.y)) * l.rgb * k.r);
   }
@@ -69,4 +71,12 @@ fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   textureStore(litNow, p, vec4f(out, ahead(d)));
   let air = airBetween(frame.cameraPosition, to, metres);
   textureStore(lit, p, vec4f(out * air.a + air.rgb, 1.0));
+}
+
+@compute @workgroup_size(8, 8) fn weigh(@builtin(global_invocation_id) id: vec3u) {
+  let p = vec2i((vec2f(id.xy) + 0.5) / vec2f(160.0, 96.0) * frame.gSize.xy); let d = textureLoad(depth, p, 0);
+  if (d <= 0.0 || sky_u.sunDir.y <= 0.0) { return; }
+  let l = textureLoad(smoothed, p, 0); let n = unfold(textureLoad(shape, p, 0).xy);
+  let is = l.rgb + sunLight(placeOf(middle(p), d)) * l.a * max(0.0, dot(n, sky_u.sunDir)) / PI; let would = l.rgb + sky_u.sunColour * 0.5 / PI;
+  for (var i = 0; i < 3; i++) { atomicAdd(&fallen[i], u32(clamp(is[i], 0.0, 8.0) * 4096.0)); atomicAdd(&fallen[i + 3], u32(clamp(would[i], 0.0, 8.0) * 4096.0)); }
 }

@@ -30,7 +30,7 @@ export function createAssembler(THREE, canvas = document.createElement('canvas')
     try { compileAll.call(renderer, { traverse: (fn) => fn(like), traverseVisible() {} }, camera, scene); } finally { Object.assign(ShaderChunk, was); }
     const kept = renderer.properties.get(material), { program, cacheKey } = kept.currentProgram;
     const [vertex, fragment] = program.shaders.map((s) => s.text);
-    return { key: cacheKey, vertex, fragment: patched(fragment), id: kept.currentProgram.id };
+    return { key: cacheKey, vertex: patched(vertex), fragment: patched(fragment), id: kept.currentProgram.id };
   }
 
   return {

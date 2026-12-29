@@ -3,8 +3,8 @@ export function createSoups(THREE) {
   const TO_BYTE = new Uint8Array(4097);
   for (let i = 0; i <= 4096; i++) TO_BYTE[i] = Math.round(255 * new THREE.Color(i / 4096, 0, 0).convertLinearToSRGB().r);
   const byte = (v) => TO_BYTE[v >= 1 ? 4096 : v > 0 ? (v * 4096) | 0 : 0];
-  /** A colour in linear light and the share of light that passes, as the rays' word. */
-  const word = (r, g, b, clear = 0) => (byte(r) | byte(g) << 8 | byte(b) << 16 | Math.round(clear * 255) << 24) >>> 0;
+  /** A colour in linear light and the share of light that passes, as the rays' word. Never 1 of 255: that is a shell (docs/webgpu/rays.md). */
+  const word = (r, g, b, clear = 0) => (byte(r) | byte(g) << 8 | byte(b) << 16 | (clear < 0.006 ? 0 : Math.round(clear * 255)) << 24) >>> 0;
 
   const means = new WeakMap(), white = [1, 1, 1, 1];
   let paper = null;

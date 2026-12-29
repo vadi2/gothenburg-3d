@@ -12,7 +12,7 @@ const out = device.createTexture({ size: [W, H], format: 'rgba8unorm', usage: GP
 const wrong = new Set(), heard = device.onuncapturederror; device.onuncapturederror = ({ error }) => wrong.add(error.message.slice(0, 900));
 ctx.sky.setTime(HOUR); ctx.sky.setRain(RAIN);
 for (const [name, ...p] of PLACES) {
-  if (p.length === 4) { ctx.mode = 'ride'; player.spawn(p[0], p[1], Math.atan2(p[2] - p[0], p[3] - p[1])); } else player.position?.set(p[0], ctx.heightAt(p[0], p[2]), p[2]);
+  if (p.length === 4) { ctx.mode = 'ride'; player.model.visible = true; player.spawn(p[0], p[1], Math.atan2(p[2] - p[0], p[3] - p[1])); } else { ctx.mode = 'fly'; player.model.visible = false; player.position.set(p[0], ctx.heightAt(p[0], p[2]), p[2]); camera.position.set(p[0], p[1], p[2]); camera.lookAt(p[3], p[4], p[5]); camera.updateMatrixWorld(); } // the trees and more are chosen by the game's own camera
   for (let i = 0; i < 60; i++) ctx._update(1 / 30);
   const cam = camera.clone(); cam.aspect = W / H;
   if (p.length === 6) { cam.position.set(p[0], p[1], p[2]); cam.lookAt(p[3], p[4], p[5]); }

@@ -56,6 +56,8 @@ fn spotOf(p: vec2i, d: f32) -> Spot {
   return o;
 }
 
+/** Where a ray from the picture of a tree begins: outside its own crown (a very large one's not quite), whose shade the picture has. Downwards from beside the crown, or it would begin below the ground; the few straight down begin inside. */
+fn outOfCrown(at: vec3f, way: vec3f) -> vec3f { return at + vec3f(way.x, max(way.y, 0.0), way.z) * min(3.5 / max(length(way.xz), 0.01), 8.0); }
 /** The sun. After it has set the same ray asks for the lamps. */
 @compute @workgroup_size(8, 8) fn sun(@builtin(global_invocation_id) id: vec3u) {
   let p = vec2i(id.xy);
@@ -67,7 +69,7 @@ fn spotOf(p: vec2i, d: f32) -> Spot {
   if (((dot(o.n, sunWay()) > 0.0 && dot(o.flat_, sunWay()) > 0.0) || o.leaf) && sunWay().y >= 0.0) {
     let r = sqrt(chance()) * SUN_WIDE; let a = 2.0 * PI * chance();
     let way = normalize(across(sunWay()) * vec3f(r * cos(a), r * sin(a), 1.0));
-    let from_ = select(o.start, o.at + way * 0.03, o.leaf);
+    var from_ = select(o.start, o.at + way * 0.03, o.leaf); if (isTreePicture(o.kind)) { from_ = outOfCrown(o.at, way); }
     reach = select(1.0, 0.0, traceAny(from_, way, FAR, chance()));
   } else if (sunWay().y < 0.0) {
     let l = lampsAt(o.at, o.n, true);
@@ -85,9 +87,10 @@ fn spotOf(p: vec2i, d: f32) -> Spot {
   throwDice(p, 2u); let o = spotOf(p, d);
   var way = round(o.n);
   if (dot(way, o.flat_) <= 0.0 && !o.leaf) { way = reflect(way, o.flat_); }
-  let hit = traceNearest(o.start, way, FAR, chance());
+  var start = o.start; if (isTreePicture(o.kind)) { start = outOfCrown(o.at, way); }
+  let hit = traceNearest(start, way, FAR, chance());
   var light: vec3f; var far = FAR;
-  if (hit.t < 0.0) { light = skyLight(way); } else { light = thick(o.start, way, hit.t, hitLight(o.start, way, hit)); far = hit.t; }
+  if (hit.t < 0.0) { light = skyLight(way); } else { light = thick(start, way, hit.t, hitLight(start, way, hit)); far = hit.t; }
   light = min(light, vec3f(40.0 * max(bright(skyAround(vec3f(0.0, 1.0, 0.0))), 1e-6))); // one bright spark would stay for many pictures
   textureStore(around, p, vec4f(light, far));
 }

@@ -4,7 +4,7 @@
 // M. Salvi's variance clipping (GDC 2016). The history holds exposed light; its alpha the depth of the nearest thing at that pixel,
 // below zero where something that moves was lately.
 struct Film { inSize: vec2f, outSize: vec2f, shake: vec2f, dt: f32, count: f32, night: f32, frame: f32, bias: f32, sky: f32, skyWas: mat4x4f, skyInverse: mat4x4f }
-struct Meter { now: f32, was: f32, average: f32, spare: f32 }
+struct Meter { now: f32, was: f32, average: f32, spare: f32, white: vec3f }
 @group(0) @binding(0) var<uniform> F: Film;
 @group(0) @binding(1) var light: texture_2d<f32>;
 @group(0) @binding(2) var depthMap: texture_depth_2d;

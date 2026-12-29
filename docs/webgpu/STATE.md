@@ -1,5 +1,5 @@
 # The WebGPU renderer (T103): state
-Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 28 December (up to 0591b9258). Nothing goes to `main`. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
+Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 29 December (up to c150d26b5). On `main` as an opt-in, `?renderer=webgpu`, by the owner's word of 28 December (pull request #2332); it is not the default, and further work goes on in this branch. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
 
 ## Decisions (26 December)
 1. **What one sees first is rasterised, the light on it is traced.** Not a path tracer for everything, as T27's. Tracing the first hit too would need every surface of the game again as
@@ -122,6 +122,13 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **The start in a browser that does less than it should** (28 December: a visitor with Chrome on Linux and an RTX 4080 ended at "The city could not be loaded"; the cause is not proven, no such card here): a picture that the browser refuses to hand to the card (`copyExternalImageToTexture` throws, which ended in exactly that message when simulated) goes through memory, and any other fault of the start loads the page once more with three.js, the reason in the notice. `tests/webgpu-start.mjs` breaks the browser in eight ways.
 - **One of these rides ended the card's work** (Tuxedo, 28 December, near 534, 811): "Graphics SM Warp Exception, MMU Fault" in the system's log, a program that reached for an address that is not there; one in well over 100 rides, no `lost`, a frozen picture. Which pass is not known.
 - **What stops moving** no longer leaves the rays for some pictures (62d89c6cf, `rays.md`): on the ride of `&bench` here 15 times up to 1,272 things before, none now.
+- **Trees** (29 December, side by side with three.js in the park): trunks near by were black, as the drawn one bends inside the straight one of the rays: that lets rays out now (a shell, `rays.md`). The shade inside a crown was counted twice, painted by
+  the game and traced. Leaves near by have lost most of the paint (`glsl/kinds.js`). Trees from 22 m on (Cinematic: 52) are pictures, and those know from Blender how much sun each spot throws back (`features/trees/cards.js`): that is used as it is, `kind.b` = 0.992 says so, and their rays begin
+  outside their own crown (`outOfCrown` in `trace.wgsl`). Left crown at 12:00, dark, middle, bright (green, of 255): 16, 51, 86; three.js 26, 50, 80; before 8, 32, 75. Light through leaves for the rays' own crowns was tried: 1 to 3 % in the shade below, not worth its rays.
+- **Shade beside the sun** (29 December, side by side with three.js at eight places): people, cars and trees in the shade were nearly black, as the film's curve leaves 2 of 255 four stops below middle grey. Now dark surfaces are lifted by up
+  to 1.5 stops by day (`film/lift.wgsl`, sky-and-film.md) and the curve ends less steeply. The darkest twentieth of the picture: Majorna 11:00 19 to 50, Brunnsparken 16:00 8 to 34, the park at noon 8 to 40; middle and bright parts within 5 but for
+  Majorna's middle (84 to 99), night as before. Views that lie all in shade (Haga 17:00, Linnégatan 9:00) were bluish and pale:
+  the white balance now follows the light on what is in view (`light.fallen`, `sky.adapt`).
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
