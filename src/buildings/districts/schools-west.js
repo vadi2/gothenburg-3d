@@ -2,6 +2,7 @@
 // Sources, and what is seen and what only assumed: docs/reference/schools-west.md. The ones of several parts are cut by pipeline/blocks/schools.py.
 import { LAMELLA } from '../styles.js';
 import { settleHouses } from './settle.js';
+import { SHOPS_ROOF } from './eriksberg-roofs.js';
 
 const WHITE = '#dcdbd4', CREAM = '#d9d0b8', BRICK = '#80584a'; // walls
 const ORANGE = '#d08a6c', BROWN = '#94786a', PALE = '#d3d8da', GREY = '#767f83', DARK = '#565c60'; // roofs
@@ -22,7 +23,7 @@ export const LOOKS = {
   taubeSchool: wall(WHITE, { ...planted(SEDUM), hall: 3 }), taubeSports: wall(WHITE, { ...planted(RUST), hall: 2 }), taubeSportsLow: wall(WHITE, planted(RUST)),
   careWhite: wall('#b59a83', { brick: 1, ...sheet(PALE, 0.1), wings: 1, ...HILL }), careBrick: wall(BRICK, { brick: 1, ...flat(DARK), ...HILL }),
   careLow: wall(BRICK, { brick: 1, ...flat(DARK) }), careLink: wall('#c9d0d2', flat(PALE)),
-  shopsBack: wall('#c9cbc8', { ...flat(GREY), ...HILL }), shopsFront: wall(WHITE, flat(GREY)),
+  shopsBack: wall('#c9cbc8', { ...flat('#4b5862', { noPlant: 1, works: SHOPS_ROOF }), ...HILL }), shopsFront: wall(WHITE, flat('#4b5862', { noPlant: 1 })),
   yardHomes: wall('#c8b9a2', { ...sheet('#a5958a', 0.2), span: 15 }), yardJoin: wall('#c8b9a2', flat('#a5958a')), yardEnd: wall('#c8b9a2', sheet(GREY, 0.2)),
   // Preschools.
   preYellow: wall('#dccf9f', { ...sheet(PALE, 0.12), wings: 1 }), preYellowEnd: wall('#dccf9f', planted(RUST)),

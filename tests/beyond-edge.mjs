@@ -12,7 +12,7 @@ import { terrainField, terrainTiles } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { readLayer } from './lib/sense.mjs';
 
-globalThis.location ??= { search: '', href: 'http://localhost/' }; // the walls of a house ask for it
+globalThis.location ??= { search: '', href: 'http://localhost/' }; // the walls of a house and the woods ask for it
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' }); // the features ask for import.meta.env
 const { takenAt, cityEnds, groundDrawn, streetGeometries, ringGeometry, waterBeyond, farLines, rideOnLanes } = await vite.ssrLoadModule('/src/features/outskirts.js'), { read } = await vite.ssrLoadModule('/src/core/land-beyond.js');
 const { plantOnApproach } = await vite.ssrLoadModule('/src/features/trees/out-there.js');
