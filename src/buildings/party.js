@@ -43,8 +43,11 @@ export function wallsAhead(buildings) {
   };
 }
 
-/** Is `o` a lower part of the same house as `b`, by its name? A house has windows above its own low parts. */
-const ownLower = (b, o) => b.n && b.n === o.n && b.h - o.h >= 28;
+/** Is `o`, with its eaves `up` decimetres above the floor of `b`, a lower part of the same house, by its name? A house has windows above its own low parts. */
+const ownLower = (b, o, up) => b.n && b.n === o.n && b.h - up >= 28;
+
+/** How high the eaves of `o` are above the ground floor of `b`, in decimetres. On a slope the two floors differ: known where both houses are measured to an `exact` floor, otherwise taken as level. */
+const eavesFrom = (b, o) => o.h + (b.exact && o.exact ? (o.floor - b.floor) * 10 : 0);
 
 /** Returns (bi, ring): for each wall of an outline in metres, how high the lowest house along it stands (metres), 0 where it is free or has windows above a low neighbour. */
 export function partyWalls(buildings) {
@@ -58,7 +61,10 @@ export function partyWalls(buildings) {
       for (const s of SAMPLES) {
         const x = (ring[i] + dx * s + (dy / L) * OUT) * 10, y = (ring[i + 1] + dy * s - (dx / L) * OUT) * 10;
         let h = 0;
-        for (const o of cells.get(key(x, y)) ?? []) if (o !== bi && buildings[o].h > h && holds(buildings[o], x, y) && !ownLower(buildings[bi], buildings[o])) h = buildings[o].h;
+        for (const o of cells.get(key(x, y)) ?? []) {
+          const up = eavesFrom(buildings[bi], buildings[o]);
+          if (o !== bi && up > h && holds(buildings[o], x, y) && !ownLower(buildings[bi], buildings[o], up)) h = up;
+        }
         if (!h) { low = 0; break; }
         low = Math.min(low, h / 10);
       }

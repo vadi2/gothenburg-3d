@@ -33,7 +33,7 @@ export const LOOKS = {
   // Kabelgatan: three houses of 1950 in pale boards under orange tiles between four of brick with bands of dark windows under grey sheet.
   kabelgatanTile: { style: WOOD, seed: 6, walls: ['#a69c8e'], roof: 'gabled', tiles: 1, joined: JOINED },
   kabelgatanSheet: { ...KABELGATAN, sheet: '#5d656c' },
-  kabelgatanNorth: { ...KABELGATAN, sheet: '#6b736d' },
+  kabelgatanNorth: { ...KABELGATAN, sheet: '#6d726c' },
   // The corner of Slottsskogsgatan, on both streets.
   slottsskogRow: { style: LANDSHOVDING, walls: ['#e4d8b8', '#e0d6bf'], tiles: 1, roof: 'gabled', joined: JOINED },
   // Skogen, on Stigberget: 1881 and 1904; plaster of 1942 at the north-west; and along the south side flats of the 1980s.
