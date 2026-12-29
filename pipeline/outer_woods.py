@@ -91,10 +91,12 @@ LEAST = 0.3                         # ha: smaller groups of trees are no wood
 PATCH = 4                           # pixels: of all in such a square, 32 m wide, the bits are the same
 MIX = [0.2, 0.5]                    # share of evergreens: up to the first the bits are 1, up to the second 2, then 3. 0: not known, no wood, or trees.js has the real trees
 
-# Beds of reeds that were lawn, read off the photo in the same way. West of the motorway at (-4280, 3400).
+# Beds of reeds that were lawn, read off the photo in the same way: one west of the motorway at (-4280, 3400), two north of the lane at (-4060, 2850).
 REEDS = [
     [(-4309, 3348), (-4291, 3362), (-4277, 3367.5), (-4257, 3371), (-4248, 3378), (-4253, 3395), (-4259, 3414), (-4260, 3455), (-4261, 3476), (-4268, 3476), (-4277, 3459), (-4281, 3419), (-4290, 3404),
      (-4301, 3382), (-4309, 3375)],
+    [(-4092, 2821), (-4074, 2821), (-4074, 2845), (-4084, 2845), (-4092, 2834)],
+    [(-4055, 2812), (-4037, 2812), (-4030, 2832), (-4018, 2850), (-4018, 2870), (-4028, 2866), (-4046, 2858), (-4055, 2845)],
 ]
 
 
