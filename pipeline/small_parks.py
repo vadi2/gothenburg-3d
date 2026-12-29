@@ -142,6 +142,8 @@ LEVELLED = [(2841, 3867), (2848, 3860.6), (2861, 3854.7), (2870.5, 3850), (2884.
             (2875.2, 3932.9), (2868.1, 3921), (2858.7, 3899.7), (2849.2, 3880.8)]  # a yard of gravel by the railway in Mölndal, off the photo of 2021: that of 2025 ends north of it
 FEN = [(3666, 1757), (3667, 1770), (3673, 1778), (3677, 1791), (3672, 1800), (3680, 1810), (3673, 1824), (3678, 1838), (3679, 1858), (3684, 1864), (3687, 1880), (3695, 1880), (3698, 1852), (3699, 1832), (3707, 1818),
        (3711, 1800), (3740, 1800), (3756, 1820), (3758, 1805), (3745, 1795), (3735, 1783), (3729, 1770), (3722, 1762), (3700, 1757)]  # pale reeds beside the golf course by Delsjön
+WEEDS = [[(-1899, 2729), (-1885, 2728), (-1872, 2722), (-1855, 2720), (-1851, 2722), (-1852, 2733), (-1859, 2738), (-1860, 2743), (-1869, 2748), (-1875, 2749.5), (-1893, 2749), (-1901, 2748), (-1902, 2740)],
+         [(-1901, 2751), (-1893, 2751), (-1887, 2764), (-1875, 2786), (-1870, 2804), (-1874, 2809), (-1884, 2791), (-1898, 2762)]]  # tall and yellow, north and west of Slottsskogen's orchard
 OPENED = [[(-1990, -560), (-1822, -560), (-1822, -480), (-1990, -480)], LEVELLED]  # no wood any more. The first: rough grass between the motorway and the railway, and a few saplings
 # A yard, an open place and allotments inside the map; beyond its eastern edge, but for the one behind a block, a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
 GROUND = [
@@ -247,7 +249,7 @@ def main(raw="data-raw", data="public/data"):
     ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
     in_rings = lambda p: RINGS[0] < p[0] / 10 < RINGS[2] and RINGS[1] < -p[1] / 10 < RINGS[3]
     ours += [{"r": [flat(shapely.Point(at).buffer(r, 6).exterior.coords[:-1])], "c": "gravel", "yard": 9, "new": 1} for at, r in ROUNDS]
-    ours += [{"r": [flat(p)], "c": "meadow", "yard": UNMOWN, "new": 1} for p in (ROUGH, FEN)]
+    ours += [{"r": [flat(p)], "c": "meadow", "yard": UNMOWN, "new": 1} for p in (ROUGH, FEN, *WEEDS)]
     lawns = shapely.union_all([outline(o["r"]) for o in layer["landuse"] if o["c"] == "grass"])
     ours += [{"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)], "c": "gravel", "new": 1} for p in FIELD for g in shapely.get_parts(ring(p).difference(lawns)) if g.area > 20]
     ours += [{"r": o["r"], "c": "gravel", "new": 1} for o in layer["landuse"] if o["c"] == "dog_park" and outline(o["r"]).intersects(ring(DOGS))]
