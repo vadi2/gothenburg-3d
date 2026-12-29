@@ -38,7 +38,7 @@ const gabled = { style: LAMELLA, walls: ['#9c5a43'], brick: 1, roof: 'gabled', p
 const { LOOKS: SCHOOL, named: WINGS } = nameLooks('bergsjonSchool', [[5965.8, -4905.8, west], [5959.9, -4862.3, flat], [5974.5, -4851.4, flat], [5958.1, -4799.4, gabled], [5961.1, -4777.9, gabled], [5974.1, -4788.9, gabled], [5977.9, -4801.5, gabled]]);
 HOUSES.push(...WINGS);
 /** Their ground floors, m above the sea: x, z of the middle of the wing. */
-export const FLOORS = [[5959.9, -4862.3, 93.9], [5974.5, -4851.4, 91.3], [5958.1, -4799.4, 92.6], [5961.1, -4777.9, 91.2], [5974.1, -4788.9, 91.2], [5977.9, -4801.5, 91.2]];
+export const FLOORS = [[5959.9, -4862.3, 88.2], [5974.5, -4851.4, 85.2], [5958.1, -4799.4, 85.6], [5961.1, -4777.9, 84.2], [5974.1, -4788.9, 84.2], [5977.9, -4801.5, 84.2]];
 Object.assign(LOOKS, OWN, SCHOOL);
 for (const [to, wide] of [[100, 6.8], [-158, 6.1], [-136, 6.1]]) LOOKS[`bergsjonRow${to}`] = rowHome(to, wide, '#e6e0d2', // the three rows in the south-east under orange tiles: two storeys, balconies over the gardens
   [{ door: '#5b4a3c', u: 0.8, w: 0.95, glass: 1 }, { porch: '#e2e0d8', u: 0.5, w: 1.8, y: 2.5, deep: 1 }, pane(2, 3.8, 1.5, [1, 2.2]), pane(2, 0.8, 1.3, [3.6, 4.7]), pane(2, 4, 1.3, [3.6, 4.7])],

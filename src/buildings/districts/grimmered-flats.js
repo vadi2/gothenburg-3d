@@ -17,8 +17,7 @@ const plant = ([x, z, turn, hex = '#5d6468']) => {
   const a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
   return { ring: [[-2.6, -1.9], [2.6, -1.9], [2.6, 1.9], [-2.6, 1.9]].flatMap(([u, v]) => [x + u * c - v * s, -z + u * s + v * c]), h: 11.6, wall: hex, gable: hex, blind: 1, cap: hex, noPlant: 1 };
 };
-/** The `floor` of these, and of the eastern deck, is set by hand in the list: the game's ground lies up to 4 m higher at their southern ends, where the city's survey has it level. Once it is right, `floor` and `exact` can go, and `floor` in FLATS_DECKS.
- * The houses that wind round their yards: yellow brick on a pale foot and balconies with red fronts, as on a photo of the Freja school from the air; hips at the ends too. Dark felt on the roof, smooth in the photo of 2025. Where each balcony is, is a guess. */
+/** The houses that wind round their yards: yellow brick on a pale foot and balconies with red fronts, as on a photo of the Freja school from the air; hips at the ends too. Dark felt on the roof, smooth in the photo of 2025. Where each balcony is, is a guess. */
 const court = (turn, rooms) => ({ style: LAMELLA, walls: ['#dcb063'], brick: 1, foot: [0.9, '#d6d1c4'], sober: 1, roof: 'gabled', hips: 1, pitch: 0.2, eaves: 0.45, felt: '#565a5c', pasted: 1, lights: 0, stack: 0, turn, tower: rooms.map(plant), balcony: { cols: ['#ad5f4e'], every: 3, from: 1 } });
 
 const deck = (col, cap = CONCRETE) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: SHADE, walls: [SHADE], roof: 'flat', cap, board: 1.1, deck: [col], noPlant: 1, paved: 1, street: 1 });

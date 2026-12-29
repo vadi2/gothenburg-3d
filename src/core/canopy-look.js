@@ -14,7 +14,7 @@ export const LOOK = {
 const PHOTOS = ['sheet-metal', 'timber', 'asphalt-new'];
 
 export function canopyLook(ctx, material) {
-  const photo = ctx.materials.use(PHOTOS, { pick: 'canopy' });
+  const photo = ctx.materials.use(PHOTOS, { pick: 'canopy', grain: false });
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, photo.uniforms);
     s.vertexShader = s.vertexShader

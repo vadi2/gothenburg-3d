@@ -19,6 +19,8 @@ const HINTS = {
   padExtra: [['View', t('Show or hide this')]],
   brief: [['M', t('Map')], ['H', t('All keys')]],
   full: [['M', t('Map')], ['T', t('Weather')], ['V', t('Sound')], ['B', t('Buildings with a history')], ['H', t('Hide keys')]],
+  clues: [['X', t('This is the building')], ['I', t('Hint')], ['J', t('Album')]], // while the clue hunt is on
+  padClues: [['LB', t('This is the building')], ['RS', t('Hint')], ['☰', t('Album')]],
 };
 
 export function createHud(ctx) {
@@ -62,8 +64,8 @@ export function createHud(ctx) {
     return pad ? `pad${what[0].toUpperCase()}${what.slice(1)}` : what;
   };
   function moreKeys() {
-    if (pad) return HINTS.padExtra;
-    return pinned ? HINTS.full : HINTS.brief;
+    if (pad) return [...(ctx.clues ? HINTS.padClues : []), ...HINTS.padExtra];
+    return pinned ? [...(ctx.clues ? HINTS.clues : []), ...HINTS.full] : HINTS.brief;
   }
   function listKeys() {
     hints.replaceChildren(...[...HINTS[keySet()], ...moreKeys()].map((row) => {
