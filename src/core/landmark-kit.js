@@ -588,7 +588,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
     return (0.22 + bulb) * mix(vec3(0.03, 0.3, 1.0), vec3(0.45, 0.8, 1.0), h * h);
   }
   if (k == 12 && vPane > 0.5) { float glint = sNoise(vSurf * vec2(1.7, 5.0) + n.xy * 3.0); return c * vec3(1.0, 0.68, 0.26) * (0.45 + 0.9 * glint * glint) * uFlood; } // kind 44: steel under a yellow ceiling
-  if (k == 11) return vPane > 0.5 ? vec3(0.01, 0.1, 0.075) : vec3(0.03, 0.22, 0.27);
+  if (k == 11) return vPane > 1.5 ? vec3(0.0) : vPane > 0.5 ? vec3(0.01, 0.1, 0.075) : vec3(0.03, 0.22, 0.27);
   if (k == 16 && vPane > 0.5) return vPane > 1.5 ? c * 0.12 : c * vec3(0.03, 1.0, 0.4) * (0.12 + 1.5 * vWall * vWall) * mix(1.15, 0.6, clamp(vSpot.y / 9.0, 0.0, 1.0)) * uFlood; // Poseidon stands in green light
   float reach = 0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0);
   return uFlood * c * (k == 12 ? vec3(0.9, 0.7, 0.45) : (k == 8 || k == 16 || k == 19 ? vec3(0.62, 0.58, 0.48) : vec3(0.9, 0.62, 0.34)) * reach * vWall);
