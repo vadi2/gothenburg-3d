@@ -2,7 +2,7 @@
 // Usage: npm run build && node tests/packed-layers.mjs
 import { existsSync, readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
-import { AHEAD } from '../src/core/ahead.js';
+import { AHEAD, STANDARD } from '../src/core/ahead.js';
 import { unpackLayer } from '../src/core/unpack.js';
 
 let bad = 0;
@@ -33,6 +33,6 @@ for (const name of ['buildings', 'roads', 'water', 'landuse', 'furniture', 'tree
 const seen = new Map(), twice = [...json('public', 'buildings').buildings, ...json('dist', 'far-houses').buildings].filter((b) => { const k = String(b.r); return seen.has(k) || !seen.set(k, 1); });
 check('no house is there twice, nor in two lists of pipeline/far_layers.py', !twice.length, twice.slice(0, 5).map((b) => b.r[0].slice(0, 2)).join('; '));
 // What the game fetches before anybody asks for it
-const missing = Object.entries(AHEAD).flatMap(([dir, files]) => files.map((file) => `${dir}/${file}`)).filter((file) => !existsSync(`dist/${file}`));
+const missing = [AHEAD, STANDARD].flatMap(Object.entries).flatMap(([dir, files]) => files.map((file) => `${dir}/${file}`)).filter((file) => !existsSync(`dist/${file}`));
 check('every file in src/core/ahead.js is in the build', !missing.length, missing.join(', '));
 process.exit(bad ? 1 : 0);

@@ -197,7 +197,7 @@ async function boot() {
   ctx.mark('bootStart');
   let lost = null;
   for (const name of BASICS) ctx.load(name).catch((err) => { lost ??= err; });
-  if (!params.has('only')) fetchAhead();
+  if (!params.has('only')) fetchAhead(ctx.quality);
   const report = (name, err) => { console.error(`[feature ${name}]`, err); window.__game.errors.push(`${name}: ${err.message}`); if (window.__noMemory(err)) cover.fail(err); };
   let i = 0, built = 0;
   for (const f of features) {

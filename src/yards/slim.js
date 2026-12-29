@@ -50,10 +50,13 @@ function squares(mesh) {
   });
 }
 
+const words = (a) => new Int32Array(a.buffer, a.byteOffset, a.byteLength / 4);
+
 /** The attribute of those corners alone. */
 function only({ array, itemSize: m, normalized }, corners, n = corners.length) {
-  const to = new array.constructor(n * m);
-  for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) to[i * m + k] = array[corners[i] * m + k];
+  const to = new array.constructor(n * m), bytes = m * array.BYTES_PER_ELEMENT;
+  const [from, into, w] = (bytes | array.byteOffset) % 4 ? [array, to, m] : [words(array), words(to), bytes / 4]; // four bytes at a time, whatever they are: twice as fast
+  for (let i = 0; i < n; i++) for (let k = 0, a = i * w, b = corners[i] * w; k < w; k++) into[a + k] = from[b + k];
   return new BufferAttribute(to, m, normalized);
 }
 
