@@ -24,10 +24,10 @@ fn rays_chance(seed: f32, instance: u32, triangle: u32) -> f32 {
 fn rays_safe(d: vec3f) -> vec3f { return select(d, vec3f(1e-9), abs(d) < vec3f(1e-9)); }
 fn rays_octant(d: vec3f) -> u32 { return select(0u, 1u, d.x >= 0.0) | select(0u, 2u, d.y >= 0.0) | select(0u, 4u, d.z >= 0.0); }
 
-/// For a triangle with this normal (in the mesh), hit after `way`: how level it lies in the city (1 level, 0 upright), and how deep under it the ray began, in metres; both squared.
+/// For a triangle with this normal (in the mesh), hit after `way`: how level it lies in the city (1 level, 0 upright, -1 facing down), and how deep under it the ray began, in metres; both squared, the first with its sign.
 fn rays_behind(record: u32, n: vec3f, way: vec3f) -> vec2f {
   let w = rays_instances[record].r0.xyz * n.x + rays_instances[record].r1.xyz * n.y + rays_instances[record].r2.xyz * n.z; let deep = dot(w, way);
-  return vec2f(w.y * w.y, deep * deep) / dot(w, w);
+  return vec2f(w.y * abs(w.y), deep * deep) / dot(w, w);
 }
 
 /// The nearest hit, or with `any` just some hit; record = 0xffffffff: nothing.

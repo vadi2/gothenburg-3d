@@ -81,7 +81,7 @@ export function pick(world, origin, direction, most = 1e30, seed = -1, any = fal
           const rec = top.records, nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x;
           const w = [0, 1, 2].map((k) => float(rec[record + k]) * nx + float(rec[record + 4 + k]) * ny + float(rec[record + 8 + k]) * nz);
           const long = w[0] * w[0] + w[1] * w[1] + w[2] * w[2], deep = (t * (w[0] * d0[0] + w[1] * d0[1] + w[2] * d0[2])) ** 2 / long;
-          if (deep < 0.01 || (top.records[record + 14] & 4 && w[1] * w[1] > 0.1 * long && deep < 0.64)) continue;
+          if (deep < 0.01 || (top.records[record + 14] & 4 && w[1] * Math.abs(w[1]) > 0.1 * long && deep < 0.64)) continue;
         }
         best = t; found = { record, top, mesh: inside, q, bary: [bu, bv] };
         if (any) break;
