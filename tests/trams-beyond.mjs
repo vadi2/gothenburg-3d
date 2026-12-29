@@ -61,7 +61,7 @@ try {
         const y = ctx.farRailAt(x, z) ?? ctx.heightAt(x, z);
         for (const o of [-0.7, 0, 0.7]) {
           const u = x - dz / l * o, v = z + dx / l * o, hit = ctx.postAt(u, v, 0.7, undefined, undefined, y) ?? ctx.blockedAt(u, v), deck = ctx.heightAt(u, v, Infinity) - y;
-          if (hit && hit.kind !== 'tram') posts.add(`${hit.kind} at ${Math.round(u)}, ${Math.round(v)}`);
+          if (hit && hit.kind !== 'tram' && hit.kind !== 'pillar' /* below the track */) posts.add(`${hit.kind} at ${Math.round(u)}, ${Math.round(v)}`);
           if (deck > 0.5 && deck < 4.2) low.add(`${deck.toFixed(1)} m at ${Math.round(u)}, ${Math.round(v)}`);
         }
       }
@@ -70,6 +70,28 @@ try {
   });
   check('nothing stands on the tracks out there', way.m > 3000 && !way.posts.length, `${way.m} m, ${way.posts.slice(0, 8).join('; ') || 'free'}`);
   check('no bridge out there is too low', !way.low.length, way.low.slice(0, 8).join('; ') || 'none');
+  // Every track out there has its two rails, also past the last tram, and Mölndal's go on below the station; the viaduct by the shops of Biskopsgården has room below it.
+  const drawn = await city.page.evaluate(async () => {
+    const { ctx } = window.__game, { tracks } = await ctx.load('beyond-rails'), at = new Set(), key = (x, z) => `${Math.round(x / 4)},${Math.round(z / 4)}`;
+    ctx.scene.getObjectByName('beyond-rails').traverse((o) => { if (o.name === 'beyond-rails-rails') { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) at.add(key(p.getX(i), p.getZ(i))); } });
+    let m = 0, bare = 0;
+    for (const { p } of tracks) for (let i = 2; i < p.length; i += 2) {
+      const [ax, az, bx, bz] = [p[i - 2] / 10, -p[i - 1] / 10, p[i] / 10, -p[i + 1] / 10], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 4);
+      for (let k = 0; k < n; k++) { const x = ax + (bx - ax) * k / n, z = az + (bz - az) * k / n; m += 4; if (![-1, 0, 1].some((a) => [-1, 0, 1].some((b) => at.has(key(x + a * 4, z + b * 4))))) bare += 4; }
+    }
+    const room = [[-4405, -654.5], [-4400, -656]].map(([x, z]) => ctx.farRailAt(x, z) - ctx.heightAt(x, z));
+    // What the beds are made of below streets that cross over them: 0 is ballast, 3 asphalt.
+    const spots = [[2934, 4731], [2993, 5057], [-4374, -1797], [-4256, -2814], [-4343, -2323], [-2499, 4348]], below = spots.map(() => ({ far: Infinity, kind: -1 }));
+    ctx.scene.getObjectByName('beyond-rails').traverse((o) => {
+      const { position: p, bed } = o.geometry?.attributes ?? {};
+      if (bed) for (let i = 0; i < p.count; i++) spots.forEach(([x, z], k) => { const far = Math.hypot(p.getX(i) - x, p.getZ(i) - z); if (far < below[k].far) below[k] = { far, kind: bed.getZ(i) }; });
+    });
+    return { m, bare, room, below, station: [5735, 5745, 5760, 5770].map((z) => [3006, 3008, 3010, 3012, 3014, 3016].filter((x) => ctx.farRailAt(x, z) !== undefined).length) };
+  });
+  check('every track has rails', drawn.m > 130000 && !drawn.bare, `${Math.round(drawn.m / 1000)} km, ${drawn.bare} m without`);
+  check('the tracks go on below the station of Mölndal', drawn.station.every((n) => n > 1), drawn.station.join(', '));
+  check('there is room below the viaduct in Biskopsgården', drawn.room.every((y) => y > 3), drawn.room.map((y) => y.toFixed(1)).join(', '));
+  check('tracks lie on ballast below the bridges of streets', drawn.below.every((b) => b.far < 6 && b.kind === 0), drawn.below.map((b) => `${b.kind} (${b.far.toFixed(1)} m)`).join(', '));
   const errors = await city.errors();
   check('no errors', !errors.length, errors.join('; ') || 'none');
 } finally { await city.close(); }
