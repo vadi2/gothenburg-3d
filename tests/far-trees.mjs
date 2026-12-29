@@ -29,9 +29,10 @@ check(list.every((t) => t.high < 45) && list.some((t) => t.needle && t.surveyed)
 check(within(-4390, 5590, -4310, 5650).length >= 40, `the square by the ball court south-west of Grimmered has its trees (${within(-4390, 5590, -4310, 5650).length})`);
 const wood = list.filter((t) => { const c = Math.floor((t.x - data.x0) / data.pixel), r = Math.floor((t.z - data.z0) / data.pixel); return (data.ground[r * data.width + c] & 7) === 1; });
 check(wood.length < list.length * 0.001, `none in a wood, which is filled up anyway (${wood.length})`); // rounding to half a metre
-const streets = await takenAt(data, new Map(), out, async () => {}), shut = list.filter((t) => streets(t.x, t.z) && ![...STREETS, [-4180, 2785, -3970, 3034]].some(([x0, z0, x1, z1]) => t.x >= x0 && t.x <= x1 && t.z >= z0 && t.z <= z1));
+const felled = new Set(far('FELLED').map(String)); // outskirts.js leaves these out
+const streets = await takenAt(data, new Map(), out, async () => {}), shut = list.filter((t) => streets(t.x, t.z) && !felled.has(`${t.x},${t.z}`) && ![...STREETS, [-4180, 2785, -3970, 3034]].some(([x0, z0, x1, z1]) => t.x >= x0 && t.x <= x1 && t.z >= z0 && t.z <= z1));
 // Between the real streets (see REAL_STREETS in outskirts.js) those are not drawn.
-check(!shut.length, `none in a street, path or hedge as they are drawn there${shut.slice(0, 5).map((t) => ` ${t.x},${t.z}`)} (if some: run pipeline/far_trees.py again)`);
+check(!shut.length, `none in a street, path or hedge as they are drawn there${shut.slice(0, 5).map((t) => ` ${t.x},${t.z}`)} (if some: node pipeline/far_trees_aside.mjs)`);
 const ROOM = 10; // for houses and streets added since that script last ran: the game leaves out a tree that stands in one
 const real = new Grid(20), ways = segments.filter((s) => s.t === 'road' && !s.tu);
 for (const s of ways) for (let i = 2, r = roadWidth(s) / 2 + 0.25, { p } = s; i < p.length; i += 2) {
@@ -43,7 +44,6 @@ for (const line of [...FAR_HEDGES, ...eklanda.HEDGES, ...hedges.map((h) => { let
   const [[a, b], [c, d]] = [line[i - 1], line[i]];
   real.insert([a, b, c, d, r], Math.min(a, c) - r, Math.min(b, d) - r, Math.max(a, c) + r, Math.max(b, d) + r);
 }
-const felled = new Set(far('FELLED').map(String)); // outskirts.js leaves these out
 const run = list.filter((t) => !felled.has(`${t.x},${t.z}`) && real.at(t.x, t.z).some(([a, b, c, d, r]) => distSqToSegment(t.x, t.z, a, b, c, d) < r * r));
 check(real.at(-4403, -2644.5).length && run.length <= ROOM, `nor, but for ${run.length}, in one of the real streets or garden hedges out there${run.slice(0, 5).map((t) => ` ${t.x},${t.z}`)}`);
 let told = '';

@@ -668,25 +668,30 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
       line.splice(end ? line.length - near : 0, near, [e.x - e.ux * LAP, e.z - e.uz * LAP]);
       joined[end] = e;
     }
-    return { line, half, kind, bridge, joined };
+    // Half its width at each point: towards the city's road it takes on that one's.
+    let along = 0;
+    const length = lengthOf(line), wide = line.map(([x, z], i) => {
+      if (i) along += Math.hypot(x - line[i - 1][0], z - line[i - 1][1]);
+      return (i === 0 ? joined[0] : i === line.length - 1 ? joined[1] : null)?.half
+        ?? half + joined.reduce((sum, e, end) => sum + (e ? (e.half - half) * Math.max(0, 1 - (end ? length - along : along) / Math.min(WIDEN, length)) : 0), 0);
+    });
+    return { line, half, wide, kind, bridge, joined };
   });
   await pause();
   const roads = drawn.filter(({ kind }) => kind < DRIVE);
-  unpainted(roads.map(({ line, half, kind, bridge }) => ({ line, half, bridge, rank: kind, painted: kind < PAINTED }))).forEach((bare, i) => { roads[i].bare = bare; });
+  unpainted(roads.map(({ line, wide, kind, bridge }) => ({ line, wide, bridge, rank: kind, painted: kind < PAINTED }))).forEach((bare, i) => { roads[i].bare = bare; });
   await pause();
-  for (const [n, { line, half, kind, bridge, joined, bare }] of drawn.entries()) {
+  for (const [n, { line, half, wide: halves, kind, bridge, joined, bare }] of drawn.entries()) {
     const [s, , near] = runs[n];
     const eighth = Math.floor((Math.atan2(line[0][1], line[0][0]) / Math.PI + 1) * 4) % 8, last = line.length - 1;
     const { pos, nor, lane, idx } = parts[kind === HEDGE ? hedgeTile(...line[0]) || (near ? 16 : 8) + eighth : eighth];
     const from = level(line[0]), to = level(line[last]);
     let along = 0, before = 0, pairs = null; // pairs: the last two corners of a street with paint, see paintPiece()
-    const length = lengthOf(line);
-    const widthAt = (d) => half + joined.reduce((sum, e, end) => sum + (e ? (e.half - half) * Math.max(0, 1 - (end ? length - d : d) / Math.min(WIDEN, length)) : 0), 0);
     line.forEach(([x, z], i) => {
       // Square to the street; at a corner, along the line that halves the angle.
       const [ax, az] = line[Math.max(i - 1, 0)], [bx, bz] = line[Math.min(i + 1, last)], meets = i === 0 ? joined[0] : i === last ? joined[1] : null, turn = i ? -1 : 1;
       if (i) along += Math.hypot(x - ax, z - az);
-      const wide = kind === HEDGE ? half : meets?.half ?? widthAt(along), l = Math.hypot(bx - ax, bz - az) || 1, [ux, uz] = meets ? [meets.ux * turn, meets.uz * turn] : [(bx - ax) / l, (bz - az) / l], nx = -uz * wide, nz = ux * wide;
+      const wide = halves[i], l = Math.hypot(bx - ax, bz - az) || 1, [ux, uz] = meets ? [meets.ux * turn, meets.uz * turn] : [(bx - ax) / l, (bz - az) / l], nx = -uz * wide, nz = ux * wide;
       if (kind === HEDGE) {
         const y = surfaceAt(x, z), tall = hedgeHeight(s), k = pos.length / 3;
         for (const [side, high] of [[-1, -0.3], [-0.8, tall], [0.8, tall], [1, -0.3]]) {
