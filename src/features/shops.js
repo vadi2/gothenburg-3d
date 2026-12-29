@@ -631,7 +631,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
       if (dmin > far) { far = dmin; pickIdx = idx; }
       if (dmin > 400) break;
     }
-    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, flush: best.flush ?? null, glazed: best.glazed, slim: best.slim, hall: best.hall ?? null, b: best.b, room: best.street.room, calm: best.street.calm, indoor: best.indoor, dry: !!best.hall || !!ctx.roofAt(best.x + best.nx, best.z + best.nz), // dry: under a canopy already
+    const shop = { x: best.x, y: best.y, z: best.z, nx: best.nx, nz: best.nz, w: best.w, drop: best.drop, lean: best.lean, head: best.head, house: best.house, clad: best.clad, flush: best.flush ?? null, glazed: best.glazed, slim: best.slim, hall: best.hall ?? null, b: best.b, room: best.street.room, calm: best.street.calm, indoor: best.indoor, dry: !!best.hall || !!best.dry || !!ctx.roofAt(best.x + best.nx, best.z + best.nz), // dry: under a canopy already
       type, nameIdx: pickIdx, name: names[pickIdx], seed, look: lookFor(best, TYPES[type].front, seed), paint };
     mine.push(shop); shops.push(shop);
     opened.insert(shop, best.x, best.z, best.x, best.z);
@@ -680,7 +680,7 @@ function* placeShops(ctx, places, buildings, segments, runsOf) {
           if (d > FRONTAGE || dx * s.nx + dz * s.nz < d * 0.8) continue; // must look straight at the street
           s.asked = true; // one roll of the dice per facade, however many street points see it
           const key = Math.round(s.x * 10) + ',' + Math.round(s.z * 10);
-          if (hash01(key) > share) continue;
+          if (!s.slim && hash01(key) > share) continue; // the shop windows of a modelled house are never left dark
           if (seg.open || !s.street) s.street = streetSide(ctx, s, e, yards, seg.open && { x, z, dist: d, seg: { cls: 'pedestrian', width: 1, name: seg.n } });
           if (!s.street.ok || s.street.tight || corner(s)) continue;
           let m = Math.floor(hash01('m' + key) * mix.length);
@@ -754,7 +754,7 @@ function modelBaysOf(ctx, ring) {
   if (!near.length) return null;
   const walls = Array.from(x, (ax, i) => {
     const az = z[i], k = (i + 1) % x.length, len = Math.hypot(x[k] - ax, z[k] - az) || 1, tx = (x[k] - ax) / len, tz = (z[k] - az) / len;
-    return near.filter((m) => Math.abs(m.nx * tz - m.nz * tx) > 0.99 && Math.abs((m.x - ax) * tz - (m.z - az) * tx) < 1).map((m) => ({ ...m, at: (m.x - ax) * tx + (m.z - az) * tz })).filter((m) => m.at > 0 && m.at < len);
+    return near.filter((m) => Math.abs(m.nx * tz - m.nz * tx) > 0.99 && Math.abs((m.x - ax) * tz - (m.z - az) * tx) < 1 + m.back).map((m) => ({ ...m, at: (m.x - ax) * tx + (m.z - az) * tz })).filter((m) => m.at > 0 && m.at < len);
   });
   return walls.some((on) => on.length) ? walls : null;
 }
@@ -794,7 +794,7 @@ function facadeSlots(ctx, { b }, runs) {
         const n = Math.ceil(m.w / WIDEST), w = m.w / n;
         for (let j = 0; j < n; j++) {
           const s = m.at + (j - (n - 1) / 2) * w;
-          if (!taken.some((g) => g[0] < s + w / 2 && g[1] > s - w / 2)) out.push({ x: m.x + tx * (s - m.at), z: m.z + tz * (s - m.at), nx, nz, w: w - 0.1, y: 0, drop: 0, head: 0, taken: false, street: null, b, clad: null, slim: true, back: m.back });
+          if (!taken.some((g) => g[0] < s + w / 2 && g[1] > s - w / 2)) out.push({ x: m.x + tx * (s - m.at), z: m.z + tz * (s - m.at), nx, nz, w: w - 0.1, y: 0, drop: 0, head: 0, taken: false, street: null, b, clad: null, slim: true, back: m.back, dry: m.dry });
         }
       }
       continue;
@@ -889,8 +889,8 @@ function streetSide(ctx, s, e, yards, square) {
   if (s.drop > 1.2 || mid > 0.95 || mid < -0.55 || s.head < 3.7) return { ok: false }; // too steep, or the sign would stick up past the eaves
   const ox = s.nz * s.w * 0.45, oz = -s.nx * s.w * 0.45;
   if (HUNG.some(([x, z]) => Math.hypot(x - s.x, z - s.z) < 3)) return { ok: false };
-  const deep = s.back ?? 0;
-  for (const [k, d] of [[0, 2.2], [0, deep + 0.3], [0, deep + 0.7], [1, deep + 0.7], [-1, deep + 0.7]]) // the second: another house right against the wall; the third: a ramp to the house door
+  const deep = s.back ?? 0, clear = Math.max(2.2, deep + 0.3);
+  for (const [k, d] of [[0, clear], [0, deep + 0.3], [0, deep + 0.7], [1, deep + 0.7], [-1, deep + 0.7]]) // the second: another house right against the wall; the third: a ramp to the house door
     if (ctx.blockedAt(s.x + s.nx * d + ox * k, s.z + s.nz * d + oz * k)) return { ok: false };
   const r = square || ctx.nearestRoad(s.x + s.nx * 2, s.z + s.nz * 2, 18, (g) => g.level >= 0);
   if (!r || r.seg.cls === 'motorway' || r.seg.cls === 'trunk') return { ok: false }; // nor beside its lanes, where Älvsborgsbron's tower stands
@@ -903,7 +903,7 @@ function streetSide(ctx, s, e, yards, square) {
     const up = ctx.heightAt(s.x + s.nx * d, s.z + s.nz * d, s.y) - s.y; // not that of a bridge overhead
     if (up > BANK || (up < -ROCK && d <= 5)) return { ok: false };
   }
-  if (!reaches(ctx, s.x + s.nx * 2.2, s.z + s.nz * 2.2, r, yards)) return { ok: false };
+  if (!reaches(ctx, s.x + s.nx * clear, s.z + s.nz * clear, r, yards)) return { ok: false };
   const cars = ctx.nearestRoad(s.x + s.nx * 0.3, s.z + s.nz * 0.3, 8, (g) => DRIVEN.has(g.cls) && !g.bridge);
   const tight = !!cars && cars.dist < cars.seg.width / 2 - 0.3; // no pavement: whoever leaves the shop stands in the traffic
   return { ok: true, calm, tight, penalty: r.dist * 0.4 + (back ? 9 : 0) + (tight ? 40 : 0), room: r.dist + 2 - lane };
