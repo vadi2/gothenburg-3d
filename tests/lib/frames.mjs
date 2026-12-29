@@ -15,7 +15,7 @@ export const paceFrames = (page) => page.addInitScript(() => {
   const raf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (fn) => {
     if (held) { held.push(fn); return 0; }
-    return raf((t) => { fn(t); gl?.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); });
+    return raf((t) => { fn(t); if (!window.__undrawn) gl?.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); });
   };
   window.__holdFrames = (on) => {
     if (on) { held ??= []; return; }
@@ -35,6 +35,7 @@ export async function screenshot(page, options) {
 const draw = (on) => {
   const { renderer, camera } = window.__game.ctx;
   const render = window.__render ??= renderer.render;
+  window.__undrawn = !on;
   renderer.render = on ? render : function (scene, cam) {
     if (cam !== camera && this.getRenderTarget()) render.call(this, scene, cam);
   };
@@ -54,10 +55,12 @@ export const startUndrawn = (page) => page.addInitScript(`{
 /** With drawing off: draws one frame, which then stays on the screen, for a screenshot. Every frame more can take half a
  *  minute on a busy machine. Returns what was drawn: { drawCalls, triangles }. */
 export const drawOnce = (page) => page.evaluate(() => new Promise((done) => {
-  const { renderer } = window.__game.ctx, off = renderer.render;
+  const { renderer } = window.__game.ctx, off = renderer.render, undrawn = window.__undrawn;
   renderer.render = window.__render;
+  window.__undrawn = false;
   requestAnimationFrame(() => { // asked after the game loop, so it runs after it
     renderer.render = off;
+    window.__undrawn = undrawn;
     done({ drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles });
   });
 }));
