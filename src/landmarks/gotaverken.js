@@ -7,6 +7,7 @@
 
 const RED = '#643537', RIB = '#552c2e', BRIGHT = '#98453d', BRIGHT_RIB = '#883c35', YELLOW = '#e3ab33', FRAME = '#c79028';
 const ROOF = '#4b4a4d', SEAM = '#3f3e41', WHITE = '#dcd9d0', WHITE_RIB = '#cbc8bf', DOOR = '#4d5356', STEEL = '#777a7b', SKY = { hex: '#b9c2c4', g: 0.12, lit: 0 };
+const ORANGE = '#c9772b'; // the gatehouse's roof, in the city's aerial photo of 2025
 const PANE = { hex: '#3d4a52', g: 0.9, lit: 0.12 }, OFFICE = { hex: '#3a4a56', g: 1, lit: 0.35 };
 const FOOT = -1.2; // walls start below the lowest ground
 
@@ -158,10 +159,10 @@ function yellowOffice(s, ring, ground, [bridge]) {
 const TURN = (-65 * Math.PI) / 180, world = (u, v) => [-1079.8 + u * Math.cos(TURN) - v * Math.sin(TURN), 90.2 + u * Math.sin(TURN) + v * Math.cos(TURN)];
 
 /** Small white house by the root of the pier. */
-const smallHouse = (e, n, deg, y) => (s, ring) => {
+const smallHouse = (e, n, deg, y, roof) => (s, ring) => {
   if (!ring) return; paint(s);
   const p = local(s, ring, e, n, deg), v = p.map((q) => q[1]);
-  for (const q of hall(s, p, 1, [[Math.min(...v) - 0.1, y, Math.max(...v) + 0.1, y]], { wall: WHITE })) if (q.l > 4) for (let f = 0.9; f + 1.9 < y; f += 3.1) row(q, f, f + 1.3, 3, 1.5);
+  for (const q of hall(s, p, 1, [[Math.min(...v) - 0.1, y, Math.max(...v) + 0.1, y]], { wall: WHITE, roof })) if (q.l > 4) for (let f = 0.9; f + 1.9 < y; f += 3.1) row(q, f, f + 1.3, 3, 1.5);
 };
 
 /** Containers and site huts where the map has little houses. */
@@ -197,6 +198,6 @@ export const YARD_HOUSES = [
   { name: 'Yard, red hall', e: -1160, n: 60, build: naves(-1157.3, 46.4, -60.1, -70, 55, [[-46.6, -21], [-21, 4.85], [4.85, 15.7, -3.4]], 10.6), extra: [[-1189, -3]] },
   { name: 'Yard, yellow office', e: -1085.7, n: 52.4, build: yellowOffice, extra: [[-1080, 90]] },
   { name: 'Yard, white house', e: -1018, n: 63, build: smallHouse(-1015.8, 61.2, 68.9, 7.2) },
-  { name: 'Yard, gatehouse', e: -993, n: 77.5, build: smallHouse(-996.5, 75.6, 73, 3.8) },
+  { name: 'Yard, gatehouse', e: -993, n: 77.5, build: smallHouse(-996.5, 75.6, 73, 3.8, ORANGE) },
   { name: 'Yard, containers', e: -899, n: 44.8, build: boxes, extra: HUTS },
 ];

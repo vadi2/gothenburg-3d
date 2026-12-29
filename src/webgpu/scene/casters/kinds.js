@@ -34,7 +34,7 @@ export function describe(o, m) {
   } else if (at.rise) { // outskirts.js: the shader lifts the ridge by the house's depth, so the roof gets a matrix of its own
     const rise = at.rise, roof = (a, b, c) => rise.getX(a) !== 0 || rise.getX(b) !== 0 || rise.getX(c) !== 0;
     parts = [{ tag: 'walls', keep: (a, b, c) => !roof(a, b, c), glow: night(0.042, 0.026, 0.012) }, { tag: 'roof', keep: roof, lift: (v) => rise.getX(v), roof: true }];
-  } else if (at.aWall || (at.aKind && at.normal?.itemSize === 4)) { // houses (buildings/wall-material.js)
+  } else if (at.aWall || (at.aKind && at.normal?.itemSize === 4) || o.userData.house || o.parent?.userData.house) { // houses (buildings/wall-material.js); parent: of a tile or far version
     parts = [{ tag: 'wall', keep: (a, b, c, up) => up < 0.5, glow: HOUSE_WINDOWS }, { tag: 'top', keep: (a, b, c, up) => up >= 0.5 }];
   } else if (at.aKind && at.aRide) { // cyclists/bike-model.js: what only some bikes have (basket, panniers, child seat) is left out
     parts = [{ tag: '', keep: (a) => at.aKind.getZ(a) < 0.5 }];

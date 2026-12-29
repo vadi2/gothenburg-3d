@@ -146,11 +146,11 @@ export function mirrorScene(ctx, material) {
  * steep: some corners of it may climb a bank, as the coarse ground beyond the city makes them.
  */
 export function levelBodies(geometry, steep = false) {
-  const { array } = geometry.attributes.position, kind = geometry.attributes.color.array, river = [], still = [];
+  const { array } = geometry.attributes.position, kind = geometry.attributes.color, river = [], still = [];
   const corners = new Map(), group = [];
   const root = (i) => { while (group[i] !== i) i = group[i] = group[group[i]]; return i; };
   for (let a = 0; a < array.length; a += 9) {
-    if (kind[a] > 0.8) { // a pond is 1, canals and small rivers 0.6
+    if (kind.getX(a / 3) > 0.8) { // a pond is 1, canals and small rivers 0.6
       const n = group.push(group.length) - 1;
       still.push(a);
       for (let k = 0; k < 9; k += 3) {
