@@ -12,7 +12,7 @@ const DECK = 0.95, FLOOR = 4.25, SILL = 5.2, HEAD = 6.25, EAVE = 6.6; // the hul
 const HOUSE = 1.3, WALL = 2.75, SALOON = 4.6, JOINT = 18.6;     // where the lower house begins, half its width; where the upper one begins, and is joined
 
 /** Open sightseeing boats that lie still: middle on the map, the way of the bow, colour of the stripe. The first at the landing stage, three abreast and one astern at the jetty: aerial photo of 2025. */
-const TOURS = [[189.7, -414.8, -1.52, '#e3b52e'], [158.2, -461.7, 1.4, '#8dbb3a'], [162.5, -462.7, 1.4, '#e3b52e'], [166.8, -463.5, 1.4, '#8dbb3a'], [154.6, -482.4, -1.77, '#e3b52e']];
+const TOURS = [[189.7, -414.8, -1.52, '#e3b52e'], [158.2, -461.7, 1.36, '#8dbb3a'], [162.5, -462.7, 1.36, '#e3b52e'], [166.8, -463.5, 1.36, '#8dbb3a'], [154.6, -482.4, -1.77, '#e3b52e']];
 const LONG = 16.8, BEAM = 2.1; // m, from end to end, and half the width
 /** Does a sightseeing boat lie here, or is it too close to one? The boats of the map's quays keep away (boats.js). */
 export const atTourBoats = (x, z) => TOURS.some(([e, n, a]) => { const p = x - e, q = -z - n; return Math.abs(p * Math.cos(a) + q * Math.sin(a)) < LONG / 2 + 3 && Math.abs(q * Math.cos(a) - p * Math.sin(a)) < BEAM + 3; });
