@@ -329,8 +329,13 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
     const w = near(x, z)[0], off = (q) => (w ? Math.hypot(q[0] - px, q[1] - pz) : Infinity), open = w ? Math.hypot(w.deck[0] - w.street[0], w.deck[1] - w.street[1]) : 0;
     check(`the wedge at the end of ${name} is filled`, open > 0.2 && open < 1 && Math.min(off(w.deck), off(w.street)) < 1.5, w ? `${open.toFixed(2)} m wide, its corners ${off(w.deck).toFixed(1)} and ${off(w.street).toFixed(1)} m from where the water showed` : 'none');
   }
-  const flat = wedges.filter(({ tip, deck, street, side }) => side * ((deck[0] - tip[0]) * (street[1] - tip[1]) - (deck[1] - tip[1]) * (street[0] - tip[0])) <= 0);
-  check('every wedge lies on the outer side of its bend', wedges.length > 40 && !flat.length, `${wedges.length}, of which ${flat.length} the wrong way round`);
+  // On the outer side the middle of the mouth lies beyond the end of the deck; on the inner side it would lie on the deck.
+  const ends = decks.filter((d) => !d.land && d.pts.length > 1).flatMap(({ pts }) => [[pts[0], pts[1]], [pts.at(-1), pts.at(-2)]]);
+  const inner = wedges.filter(({ tip, deck, street }) => {
+    const mx = (deck[0] + street[0]) / 2 - tip[0], mz = (deck[1] + street[1]) / 2 - tip[1];
+    return !ends.some(([e, before]) => Math.hypot(e.x - tip[0], e.z - tip[1]) < 0.11 && Math.abs((deck[0] - tip[0]) * (e.x - before.x) + (deck[1] - tip[1]) * (e.z - before.z)) < 0.1 && mx * (e.x - before.x) + mz * (e.z - before.z) > 0);
+  });
+  check('every wedge lies on the outer side of its bend', wedges.length > 40 && !inner.length, `${wedges.length}, of which ${inner.length} on the inner side`);
 }
 { // Corners that decks leave open between them are closed, about as high as those; the water beside bridges and jetties is not.
   const cover = overHoles(holes), at = (x, z) => cover(x, z, Infinity), corners = [[1673.4, 1677.3], [1502.2, 769.2], [1530, 1085], [671, -36.5], [885, -1052], [893, -1046.75], [2224, 2475.75]], open = corners.filter(([x, z]) => at(x, z) === null);
