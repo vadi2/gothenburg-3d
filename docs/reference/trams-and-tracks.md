@@ -22,7 +22,7 @@ Seen [jarntorget-trams, storan]. A paint colour around `#2f86b5` should land in 
   and orange markers. The cream edge of the roof is one round moulding, sides and front, and between the mouldings dark blue-grey boxes cover most of the roof. Over each bogie a blue cover in two parts stands out from the side with slanted
   edges; only the feet of the wheels show. Bellows light grey. White cameras in place of mirrors. The front blue lies in the same shade as the sides.
 - **M31** (cars 327, 379) [ftp.funet.fi and urban-transport-magazine.com, looked at only]: the three front panes sit in one black frame without white between them, a cream cooler stands on the roof above the driver, one pantograph with a single
-  arm, adverts up to the edge of the cream. Not drawn yet: the low middle section, whose windows reach far down into the blue. Drawn since T10 round 67.
+  arm, adverts up to the edge of the cream. Both drawn since T10 round 67, except the M31's low middle section, whose windows reach far down into the blue.
 - Roofs carry grey boxes and one pantograph, brown dust around it. Skirts are dirty near the wheels.
 - Car width 2.65 m is a good ruler in photos (assumed standard figure).
 

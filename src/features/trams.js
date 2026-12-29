@@ -904,7 +904,7 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
         vAxis = vec3(cos(way), sin(way), 1.0 - smoothstep(0.01, 0.09, 0.5 - abs(fract(turn) - 0.5)));`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vAt = position;
-        if (slide.z == 0.0) transformed.z += slide.x * door;
+        if (slide.z == 0.0) { transformed.x += slide.y * min(1.0, door * 6.0); transformed.z += slide.x * smoothstep(0.1, 1.0, door); }
         else {
           float t = position.x - sign(position.x) * ${LEAF_X};
           transformed.x += slide.y * fold.y + t * (fold.x - 1.0);
@@ -922,9 +922,9 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
     sh.uniforms.lit = lit; sh.uniforms.haze = haze;
     if (body) sh.uniforms.adverts = { value: adverts ??= advertTexture(THREE) }; // a change of lights compiles it again
     sh.fragmentShader = CEILING_LAMPS + LIT_PANE + (kind === 'interior' ? '' : STREET_MIRROR) + (body ? 'uniform sampler2D adverts;\n' : '') + 'uniform float lit;\nuniform vec3 haze;\nvarying float vGlow, vBrake;\nflat varying float vOwn, vAdvert;\nvarying vec3 vAt, vPlace;\nvarying vec3 vAxis;\n' + sh.fragmentShader
-      // Paint: joints between the side panels, and road dirt that thickens towards the rail.
+      // Paint: joints between the panels (the older trams: sides, the newer: only along the roof), and road dirt that thickens towards the rail.
       .replace('#include <color_fragment>', kind === 'interior' ? WOVEN : !body ? '#include <color_fragment>\nfloat gloss = 1.0, dirt = 0.0;' : `#include <color_fragment>
-        // The cab narrows towards the nose; on the newer trams the lines run on to the joint there.
+        // The cab narrows towards the nose; on the newer trams hatches and streaks run on to the joint there.
         float cab = step(vOwn, -0.5) * step(abs(vAt.z), 4.1) * step(1.25 * (1.0 - 0.105 * max(0.0, abs(vAt.z) - 3.5)), abs(vAt.x));
         float side = max(step(1.25, abs(vAt.x)), cab) * step(vAt.y, 3.2), w = max(fwidth(vAt.z), 1e-3);
         float old = step(-0.5, vOwn); // vOwn is below 0 on the newer ones: their sides are smooth, only the moulding along the roof has joints
@@ -1021,7 +1021,7 @@ function passengerMaterial(THREE, lit, time) {
  * 1 belong to the new trams, 2 to the front of the old ones and 3 to their rear (4 to the rear of the new ones, where that differs), and ONLY_OWN folds away the others.
  */
 function bothTypes(THREE, trams, forNew, forOld, forOldRear, forNewRear) {
-  const sets = [forNew, forOld, forOldRear, ...(forNewRear ? [forNewRear] : [])], geo = mergeGeometries(sets), type = Float32Array.from(sets.flatMap((g, k) => Array(g.attributes.position.count).fill(k + 1)));
+  const sets = [forNew, forOld, forOldRear, forNewRear].filter(Boolean), geo = mergeGeometries(sets), type = Float32Array.from(sets.flatMap((g, k) => Array(g.attributes.position.count).fill(k + 1)));
   geo.setAttribute('type', new THREE.BufferAttribute(type, 1));
   geo.setAttribute('own', new THREE.InstancedBufferAttribute(Float32Array.from({ length: 2 * trams.length }, (_, i) => (trams[i >> 1].old ? 2 + i % 2 : forNewRear && i % 2 ? 4 : 1)), 1));
   return geo;
@@ -1059,7 +1059,7 @@ function signMesh(THREE, trams, lines) {
     return g;
   };
   // The older trams have it in a box above the windscreen.
-  // The side signs hang behind the glass. On the newer ones they are not opposite each other, and the rear module is turned round, so its doors are on the other side.
+  // The side signs hang in the windows. On the newer ones they are not opposite each other, and the rear module is turned round, so its doors are on the other side.
   const newSign = (doors) => mergeGeometries([front, ...[-1, 1].map((s) => plate(SIDE_SIGN.w, s * SIDE_SIGN.x, SIDE_SIGN.y, SIDE_SIGN.z[+(s === doors)]))]);
   const geo = bothTypes(THREE, trams, newSign(-1),
     ...[0, 1].map((rear) => mergeGeometries([oldSign(rear), ...[-1, 1].map((s) => plate(SIDE_SIGN.w, s * SIDE_SIGN.x, SIDE_SIGN.y, SIDE_SIGN.old))])), newSign(1));
