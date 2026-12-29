@@ -158,7 +158,7 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-2157, 4065) 18 x 45 m: in the game empty lawn with a footpath; in the photo allotments with a small play place at their south end.
 - (2880, 3895) 45 x 85 m: in the game a dense wood of tall leafy trees stands between the street and the railway; in the photo a cleared, levelled gravel yard (photo of 2021).
 
-## T07: houses and yards in Kyrkbyn and Lindholmen, and those in no district (21)
+## T07: houses and yards in Kyrkbyn and Lindholmen, and those in no district (18)
 - **(-2310, -170)** 75 x 60 m: in the game an empty chequered slab square; in the photo a small park: lawns, bushes, red gravel, a long bent timber walkway and two turquoise play areas.
 - **(-2140, -115)** 100 x 50 m: in the game lawn with bushes behind the two preschool buildings; in the photo a big paved yard with green rubber, two curved timber screens and sand places.
 - **(-3570, 240)** 55 x 60 m: in the game the school yard is lawn with weedy stone patches; in the photo it is all asphalt with painted games, enclosed by the school's wings.
@@ -170,14 +170,11 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - **(-2505, 840)** 70 x 14 m: in the game a clean usable timber jetty joined to the land; in the photo a broken-down old jetty of rotting piles, overgrown on top and cut off from the land by water.
 - **(-2110, 785)** 105 x 30 m: in the game one blank grey flat roof with four boxes; in the photo dark blue-grey in steps, with a white and glazed upper storey along the whole length.
 - (-3970, -190) 75 x 75 m: in the game all roofs of the complex are pale pink-beige sheet; in the photo dark brown-grey weathered tiles, black on the north slopes, with a pointed tower roof in the middle of the inner yard that the game lacks.
-- (-2938, -85) 20 x 90 m: in the game the three staggered houses have white corrugated roofs; in the photo mid-grey hipped roofs.
 - (-2335, -135) 100 x 15 m: in the game weedy waste ground along the quay; in the photo a paved waterfront with timber decks, steps and two turquoise play places.
 - (-3852, 280) 20 x 65 m: in the game a plain white slab roof on both parts; in the photo grey-green ribbed sheet, and the lower part has a grey yard of machinery on its roof.
 - (-3845, 315) 60 x 35 m: in the game lawn with a small parking bay in front of the building; in the photo an asphalt forecourt all across.
 - (-3812, 255) 40 x 40 m: in the game lawn with one shed beside the long building; in the photo a fenced play yard with a winding path, sand pits and a pavilion.
-- (-3767, 24) 30 x 30 m: in the game the two tower blocks (this one and the one at -3730,50) have white roofs; in the photo dark blue-grey hipped roofs.
 - (-3525, 120) 40 x 35 m: in the game a glaring white roof with two orange ends; in the photo pale blue-green with a white inner edge and rust-brown ends.
-- (-3318, 140) 60 x 60 m: in the game the three long slabs have near-white roofs; in the photo dark blue-grey.
 - (-2215, 245) 35 x 45 m: in the game the L-shaped school has one plain grey ribbed roof; in the photo a planted roof with two large glass or solar fields and a deck.
 - (-2180, 250) 45 x 45 m: in the game bare cracked paving with a green blob; in the photo the school's play yard: sheds, red courts, winding paths, sand, a grass bank.
 
@@ -339,15 +336,9 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (3095, -545) 60 x 70 m: in the game lawn with trees; in the photo a storage yard with timber, stones and pallets round the houses, dense shrubs to the east.
 - (3027, 57) 14 x 13 m: in the game a grey villa; in the photo no house, an open plot of asphalt and gravel, 28 x 24 m.
 
-## T43: Rambergsstaden, Lindholmen (8)
-- **(-2595, -1087)** 68 x 20 m: in the game only the end of the hall and an empty yard; in the photo a separate long building with a brown sedum roof and grey plant room stands in front of it.
-- **(-2465, -560)** 50 x 55 m: in the game an empty paved plot beside the depot; in the photo a new angled building with dark roofs, about finished outside.
-- (-2285, -1280) 70 x 60 m: in the game lawn and loose asphalt patches surround the open-air pool; in the photo a continuous light stone and timber deck reaches the pool on all sides.
+## T43: Rambergsstaden, Lindholmen (2)
 - (-2370, -690) 80 x 80 m: in the game weedy waste ground with two containers; in the photo a lorry yard: pale gravel and asphalt, some 25 trailers and lorries in rows.
-- (-2320, -953) 70 x 45 m: in the game the whole angular block has one dark wine-red metal roof; in the photo three parts: red with many dormers in the west, pale pink-red with roof terraces in the south, orange tiles in the two northern wings.
 - (-2535, -460) 60 x 50 m: in the game weedy waste ground eats into the car park; in the photo asphalt with rows of cars, a fenced works yard with red markings, a brown bank below.
-- (-2348, -255) 30 x 65 m: in the game one flat grey roof; in the photo a broad yellow-brown planted roof with a smaller grey top storey standing on it.
-- (-2225, -540) 110 x 120 m: in the game a blotchy brown-grey surface with three trees standing in it; in the photo a fresh, almost black, sharp-edged asphalt field without trees.
 
 ## T45, T16: streets (56)
 - **(2286, -2207)** 28 x 5 m: in the game a footbridge crosses the river here; in the photo there is none, only the one at x 2241.

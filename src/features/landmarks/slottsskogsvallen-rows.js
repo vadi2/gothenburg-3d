@@ -2,7 +2,7 @@
 import { paint } from '../../core/landmark-kit.js';
 
 const UP = [0, 1, 0], DOWN = [0, -1, 0];
-const CONCRETE = paint('#a19f98', 'step'), SHADE = paint('#4b4843', 0);
+const CONCRETE = paint('#a19f98', 'concrete'), SHADE = paint('#4b4843', 0);
 export const RAIL = paint('#8d9294', 0);
 
 /** World metres, x east and z south, in the frame of the house at `o`; heights below are metres above the sea, and `y` turns them into its own. */

@@ -1,7 +1,7 @@
 // The new houses where Robertshöjdsgatan meets Smörslottsgatan by the wood (T67): two towers in shingles, green and beige, with bronze balconies, the folded house round the northern yard, and three white towers across the street.
 // Place, outlines and most heights: base map; roofs: the city's aerial photo of 2025 (CC0); the shingles: a picture of the plans in the city's book on BoStad2021, p. 79. What is a guess: docs/reference/kalltorp.md, "Smörslottsparken".
 import { LAMELLA, WOOD } from '../styles.js';
-import { houseAt, nameLooks, settleHouses } from './settle.js';
+import { nameLooks, settleHouses } from './settle.js';
 import { box } from './rosendal.js';
 
 const flats = (walls, felt, more) => ({ style: LAMELLA, walls: [walls], roof: 'flat', felt, plain: 1, fresh: 1, noPlant: 1, ...more });
@@ -34,15 +34,4 @@ export const { LOOKS, named: HOUSES } = nameLooks('smorslottsparken', [
   [5539.95, -1613.85, white([-0.26, -0.97], [[5536.4, -1616.6], [5536.4, -1614.1]], [[5530.2, -1619.2], [5543, -1616.3]])],
 ]);
 
-// Two of the white towers stand higher in the slope than the game puts a house: else the lawn, which is drawn up to 1.5 m higher there than the ground the walls are planned on, cuts through the windows of the
-// lowest floor on the downhill side. x, z; height of the ground floor, m; how much lower than that the walls would begin, dm: the eaves stay where the survey has them.
-const RAISED = [[5440.4, -1674.75, 69, 16], [5486.3, -1634.55, 66.3, 15]];
-
-export function settle(buildings) {
-  const settled = settleHouses(buildings, HOUSES, LOOKS);
-  for (const b of buildings) {
-    const tower = b.look?.startsWith('smorslottsparken') && houseAt(RAISED, b.r[0]);
-    if (tower) [b.floor, b.exact, b.h] = [tower[2], 1, b.h - tower[3]];
-  }
-  return settled;
-}
+export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);

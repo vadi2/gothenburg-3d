@@ -4,7 +4,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { at, boarded, edges, rect, wall } from './facade.js';
 
-const RED = paint('#a2453b', 0), RED_SHADE = paint('#83352d', 0), WHITE = paint('#e4e3dc', 0), YELLOW = paint('#d8d694', 0), YELLOW_SHADE = paint('#c3c181', 0), FOOT = paint('#a9a69e', 'step');
+const RED = paint('#a2453b', 0), RED_SHADE = paint('#83352d', 0), WHITE = paint('#e4e3dc', 0), YELLOW = paint('#d8d694', 0), YELLOW_SHADE = paint('#c3c181', 0), FOOT = paint('#a9a69e', 'concrete');
 const BLACK = paint('#33363a', 'copper'), FELT = paint('#5b5f61', 'roofing'), GREY_WOOD = paint('#857d70', 'wood'), GREY_SHADE = paint('#6b645a', 0), DOOR = paint('#4a302a', 'wood'), STEEL = paint('#80868a', 0), IRON = paint('#3c4043', 0);
 const PANEL = paint('#c3c1ba', 0), BAND = paint('#6f6c66', 0), BROWN = paint('#574437', 'wood'), OCHRE = paint('#c99a34', 0), BLUE = paint('#2f5f9e', 0), BLUE_SHADE = paint('#264e84', 0), PICKET = paint('#8a8362', 0), NIGHT = paint('#1f2326', 0);
 const white = { frame: WHITE, bar: WHITE }, closed = (hex, bar = WHITE) => ({ frame: WHITE, bar, door: true, glass: hex, bars: [0, 1] });

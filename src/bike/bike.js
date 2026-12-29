@@ -67,6 +67,7 @@ export function createBike(ctx) {
     spawnOnRoad(x, z, facing = null, outside = false, here = false) {
       const rideable = (s) => !['motorway', 'trunk', 'steps', 'layby'].includes(s.cls) && s.level === 0;
       let r = ctx.nearestRoad(x, z, 400, rideable);
+      const eyeInCar = () => [player.position.y, eye.y].some((h) => ctx.parkedAt?.(eye.x, eye.z, h, 0.3)); // on a steep slope the car behind you stands higher than you
       // Beyond the streets of the map: where you asked, or the nearest spot round it on the same level that is clear of walls, posts and parked cars, the camera too. From there you look at what you asked for.
       const openGround = () => {
         const from = facing !== null && !outside && !here ? player.position.y : undefined; // starting over while riding: not up on the bridge above you
@@ -76,7 +77,7 @@ export function createBike(ctx) {
           const { y } = player.position;
           const h = player.heading, car = (d) => ctx.parkedAt?.(px + Math.sin(h) * d, pz + Math.cos(h) * d, y, 1); // not in an empty bay or across an aisle, a car before you and one behind
           if ([2, 4, 5.5].some(car) && [-2, -4, -5.5].some(car)) return false;
-          return !(Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 1) || ctx.parkedAt?.(eye.x, eye.z, y, 0.3)
+          return !(Math.abs(y - level) > 1 || !clear(px, pz) || ring.some(([i, j]) => ctx.blockedAt(px + i, pz + j)) || ctx.parkedAt?.(px, pz, y, 1) || eyeInCar()
             || ctx.penAt?.(px, pz) || ctx.roofAt(px, pz) || ctx.postAt?.(px, pz, RADIUS)
             || ctx.nearestRoad(px, pz, 12, (s) => ['motorway', 'trunk'].includes(s.cls))); // Älvsborgsbron
         };
@@ -132,7 +133,7 @@ export function createBike(ctx) {
         for (let d = 3; d <= 15 && walled(at); d += 3) at = along(d) ?? at;
         const start = (q) => player.spawn(q.x, q.z, q.heading, surfaceOf(q.seg, q.x, q.z));
         // Nor over a parked car. It leans to the open side of the street, so ask where it is.
-        const overCar = (q) => { start(q); chase.view(eye, aim); return !!ctx.parkedAt?.(eye.x, eye.z, player.position.y, 0.3); };
+        const overCar = (q) => { start(q); chase.view(eye, aim); return eyeInCar(); };
         if (overCar(at)) {
           let better = null; // metre by metre: cars side by side stand about 3 m apart, and steps of 3 m went from one to the next. Rarely further than 6 m: only where cars stand on both sides of a long row
           for (let d = 1; d <= 45 && !better; d++) better = [d, -d].map(along).find((q) => q && !overCar(q));

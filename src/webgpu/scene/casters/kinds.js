@@ -1,6 +1,6 @@
 // What the rays make of a mesh: which triangles belong together, what light they give off, and what a shader does to them that has to be done here.
 // A part is { tag, keep(a, b, c, up), lift(v), glow(env, sum), when (the instances' variant), roof }.
-const SKIP = /^(trees-|prams|suitcases)/; // trees: casters/trees.js; the others too small
+const SKIP = /^(trees-|prams|suitcases|outskirts-near-hedges)/; // trees: casters/trees.js; prams, suitcases: too small; those hedges fade near the eye, where yards.js has plants instead
 const night = (r, g, b) => (env) => [r * env.night, g * env.night, b * env.night];
 const HOUSE_WINDOWS = night(0.045, 0.03, 0.016); // lit windows spread over the wall: about a fifth of it glass, a third of that lit
 const glares = (m) => m.customProgramCacheKey?.().includes('|shining'); // furniture-fine.js: lamps, by a colour above 1
@@ -34,7 +34,7 @@ export function describe(o, m) {
   } else if (at.rise) { // outskirts.js: the shader lifts the ridge by the house's depth, so the roof gets a matrix of its own
     const rise = at.rise, roof = (a, b, c) => rise.getX(a) !== 0 || rise.getX(b) !== 0 || rise.getX(c) !== 0;
     parts = [{ tag: 'walls', keep: (a, b, c) => !roof(a, b, c), glow: night(0.042, 0.026, 0.012) }, { tag: 'roof', keep: roof, lift: (v) => rise.getX(v), roof: true }];
-  } else if (at.aWall || (at.aKind && at.normal?.itemSize === 4)) { // houses (buildings/wall-material.js)
+  } else if (at.aWall || (at.aKind && at.normal?.itemSize === 4) || o.userData.house || o.parent?.userData.house) { // houses (buildings/wall-material.js); parent: of a tile or far version
     parts = [{ tag: 'wall', keep: (a, b, c, up) => up < 0.5, glow: HOUSE_WINDOWS }, { tag: 'top', keep: (a, b, c, up) => up >= 0.5 }];
   } else if (at.aKind && at.aRide) { // cyclists/bike-model.js: what only some bikes have (basket, panniers, child seat) is left out
     parts = [{ tag: '', keep: (a) => at.aKind.getZ(a) < 0.5 }];

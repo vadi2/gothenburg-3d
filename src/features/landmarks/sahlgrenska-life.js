@@ -7,7 +7,7 @@ import { bars, container, core, crane, digger, fence, guard } from './halvon.js'
 import { edges, rect } from './facade.js';
 import { at } from './school-jarntorget.js';
 
-const RAW = paint('#a9a69d', 'step'), FRESH = paint('#8e8c85', 'step'), SOIL = paint('#75695a', 'ochre'), RUST = paint('#54392e', 0), SHEET = paint('#6b4a3a', 0), PLY = paint('#b08d5b', 'wood'), DARK = paint('#242628', 0), YELLOW = paint('#d2a21f', 0), GREY = paint('#b9bcbb', 0), WHITE = paint('#d5d5d0', 0), TEAL = paint('#2f7f86', 0);
+const RAW = paint('#a9a69d', 'concrete'), FRESH = paint('#8e8c85', 'concrete'), SOIL = paint('#75695a', 'ochre'), RUST = paint('#54392e', 0), SHEET = paint('#6b4a3a', 0), PLY = paint('#b08d5b', 'wood'), DARK = paint('#242628', 0), YELLOW = paint('#d2a21f', 0), GREY = paint('#b9bcbb', 0), WHITE = paint('#d5d5d0', 0), TEAL = paint('#2f7f86', 0);
 // Its corners follow the hospital's old roads, and leave room for the hill in the west.
 const PIT = [[-36, -6], [-27, -21], [37, -21], [43.6, -13.2], [50, -8.4], [50, 15], [-36, 15]], SLAB = [[-34, -4], [-24, -19], [6, -19], [6, 13], [-34, 13]], NEXT = rect(6.2, 26, -19, 13); // the finished part of the floor, the part that waits for its concrete
 const DIG = [30.5, -7]; // the digger
