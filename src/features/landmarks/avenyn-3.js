@@ -145,4 +145,4 @@ function build(p, f, drop) {
 }
 
 export default [{ name: 'Kungsportsavenyn 3-17', at: [366, 643], also: [[394, 690], [420, 716]], origin: [366, 639], heading: 307.4, sea: SEA - 0.15, build,
-  shops: SHOPS.filter(([, , , , door]) => door !== null).map((s) => { const m = middles(s); return counter(s[0], m.filter((_, i) => i !== s[4]), m[s[4]], Y(s[5] + s[6]), Y(s[5] + s[6]) + 0.95); }) }];
+  shops: SHOPS.filter(([, , , , door]) => door !== null).map((s) => { const m = middles(s); return counter(s[0], m.filter((_, i) => i !== s[4]), m[s[4]], Y(s[5] + s[6]), Y(s[5] + s[6]) + 1.1, false, { y: Y(s[5] + s[6]) + 0.34, out: 0.17 }); }) }];

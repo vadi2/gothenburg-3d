@@ -140,4 +140,4 @@ function build(p, f, drop) {
 }
 
 export default [{ name: 'Kungsportsavenyn 27', at: [523, 862], origin: [528.6, 850.2], heading: 307.4, sea: SEA - 0.15, build,
-  shops: SHOPS.map(([ts, door]) => counter(FRONT, ts, door, 2.35, 3.0)) }];
+  shops: SHOPS.map(([ts, door]) => counter(FRONT, ts, door, 2.35, 3.2, false, { y: 2.68, out: 0.12 })) }];

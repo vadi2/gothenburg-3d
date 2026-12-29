@@ -108,4 +108,4 @@ function build(p, f, drop) {
 const i25 = (t) => 9.75 + 0.02 * t; // sill of the shop windows on Kristinelundsgatan, which rises
 
 export default [{ name: 'Kungsportsavenyn 21-25', at: [470, 789], also: [[502, 818], [500, 826]], origin: [471.1, 775.8], heading: 307.4, sea: SEA - 0.15, build,
-  shops: SHOPS.map((s) => { const m = middles(s); return counter(FRONT, m.filter((_, i) => i !== s[3]), m[s[3]], Y(s[4] + 2.7), Y(SHOP)); }) }];
+  shops: SHOPS.map((s) => { const m = middles(s); return counter(FRONT, m.filter((_, i) => i !== s[3]), m[s[3]], Y(s[4] + 2.7), Y(SHOP) + 0.3, false, { y: Y((s[4] + 2.7 + SHOP) / 2), out: 0.17 }); }) }];

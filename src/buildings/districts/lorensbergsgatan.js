@@ -54,7 +54,6 @@ export const LOOKS = {
   lorensBlack: palace('#43454a', [508.85, -752.75], [512.2, -759.4], [518, -764.5], 1.15),
   lorensGreen: palace('#8b9a9b', [522.8, -770.75], [526.05, -777.55], [531.85, -782.5], 1.5),
   // The corner houses of the same row: no photo shows their fronts straight on.
-  lorensVasa: { style: STONE, walls: ['#ddd0b3'], seed: 85, dormers: 1, hall: 5, foot: [4.3, '#cfc2a6'], sheet: '#4c5157', yard: '#d8b988', towers: [[490.6, -728, 2.9, 'dome', 1.2, 0, '#6d767c']] },
   lorensKristine: { style: STONE, walls: ['#ddd3bd'], seed: 85, dormers: 1, hall: 5, foot: [4.3, '#cfc5b0'], sheet: '#4c5157', yard: '#d8b988', towers: [[551, -806.6, 2.8, 'dome', 0.8, 0, '#5b6167'], [536.8, -788.4, 2.7, 'dome', 0.8, 0, '#5b6167']] },
   lorensWhite: { ...white, cap: '#93bfac', deck: ['#a3c7b8'], set: [3, 1.6, '#9cc3b2'], art: [slabs(LANE, { rows: six([2.6, 5, 7.4, 9.8]) }), { kind: 'patch', to: LANE, min: 10, at: [0.8, 4.4, 8, 11.6].map((a) => [a, a + 3.2, 0.35, 3.1, undefined, 0.06, 1]) }, slabs(NORTH, { rows: six([3.4, 6, 8.6, 11.2, 13.8, 16.4]) })] },
   lorensWhiteLow: { ...white, cap: '#c9cac8', deck: ['#c2c2bf'], art: [slabs(LANE, { min: 10, rows: [5.8, 9.1].map((y) => ({ y, w: 0.85, h: 1.45, at: Array.from({ length: 8 }, (_, i) => 4.4 + i * 1.25) })) })] },
@@ -103,7 +102,7 @@ export const LOOKS = {
 
 /** [x east, y north, look, height in metres, 2 to use it even so] */
 const HOUSES = [
-  [520, -754, 'lorensBlack', 17.4, 2], [533, -772, 'lorensGreen', 17.4, 2], [496, -729, 'lorensVasa', 17.4, 2], [553, -802, 'lorensKristine', 17, 2], [515, -710, 'lorensWhite', 22.9, 2], [528, -724, 'lorensWhiteLow', 10.6, 2],
+  [520, -754, 'lorensBlack', 17.4, 2], [533, -772, 'lorensGreen', 17.4, 2], [553, -802, 'lorensKristine', 17, 2], [515, -710, 'lorensWhite', 22.9, 2], [528, -724, 'lorensWhiteLow', 10.6, 2],
   [518, -735, 'lorensLow', 4.8, 2], [540, -740, 'lorensLow', 3.75, 2], [554, -756, 'lorensBank', 11.9, 2], [562, -775, 'lorensYard', 4.6, 2], [572, -782, 'lorensBeige', 15.9, 2], [641, -793, 'lorensPark', PARK, 2],
   [650, -821, 'lorensTerrace', 3.2, 2], [668, -813, 'lorensShed', 5.2, 2], [641, -830, 'lorensGravel', 14.5, 2], [651, -843, 'lorensBand', 16.5, 2], [725, -840, 'lorensYellow', 19.8, 2], [664, -862, 'lorensYellowLow', 14, 2],
   [682, -802, 'lorensCourt', 17.8, 2], [701, -817, 'lorensDoctors', 22.9, 2],
