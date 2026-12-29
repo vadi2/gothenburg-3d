@@ -95,7 +95,7 @@ async function visitor({ person = false, storage = {}, ...options } = {}) {
   await paceFrames(page);
   await startUndrawn(page);
   const open = async (query = '', houses = true) => { // most of it needs no houses, and is there sooner without
-    const only = `${houses ? 'roads,buildings,' : ''}histories,clue-hunt,touch-controls,look-around,map-gestures,minimap,audio,sky`;
+    const only = `${houses ? 'roads,buildings,' : ''}histories,clue-hunt,touch-controls,look-around,map-gestures,minimap,audio,sky,skyline`;
     await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0&t=14&lang=en&only=${only}${query}`, { waitUntil: 'commit' });
     await gameReady(page);
     await page.evaluate(() => new Promise((r) => { let n = 0; window.__game.ctx.onUpdate(() => { if (++n === 3) r(); }); })); // the game is made in the first frame
@@ -253,6 +253,23 @@ async function without() { // Somebody who does not want it
     signs.tell(signs.place(hunt.clue)); signs.close();
     return [document.querySelector('#clue-hunt .say').textContent, document.querySelectorAll('#clue-hunt .hint').length];
   }), ['That sign tells it all: this is what the clue is about.', 2]);
+  // The names on the horizon, all of them in sight without houses: every one but the answer.
+  await page.evaluate(() => localStorage.setItem('g3d-hunt-album', JSON.stringify({ found: {}, hints: {}, now: 'domkyrkan' })));
+  await open('', false);
+  const named = () => page.evaluate(async () => {
+    const { ctx } = window.__game, p = ctx.player, names = new Set(), frames = (n) => new Promise((r) => { ctx.onUpdate(() => { if (--n === 0) r(); }); });
+    for (let i = 0; i < 4; i++) {
+      p.spawn(0, 0, Math.atan2(-88, 297) + (i - 1.5) * 0.3);
+      p.speed = 0;
+      await frames(60);
+      for (const b of document.querySelectorAll('#skyline .on b')) names.add(b.textContent);
+    }
+    return [ctx.hunt.clue, names.has('Domkyrkan'), names.size > 1];
+  });
+  same('no name on the horizon tells the answer', await named(), ['domkyrkan', false, true]);
+  await page.click('#clue-hunt-toggle');
+  same('without the game it is there', await named(), ['domkyrkan', true, true]);
+  await page.click('#clue-hunt-toggle');
   // Far from everything, and nothing left to find.
   await page.evaluate(() => { const { ctx } = window.__game; ctx.player.position.x += 9000; [...document.querySelectorAll('#clue-hunt button')].find((b) => b.textContent === 'Another clue').click(); });
   check('a clue far away is only offered', /^Clue[^]*The nearest clue left is \d+(\.\d)? km away, to the west\./.test(await card(page)) && await placeOf(page) === null, await card(page));
@@ -279,6 +296,10 @@ async function phone() { // On a phone, where nothing can be stored
     ctx.player.speed = 0;
     return seen;
   }), [true, false]);
+  same('a tap on its first line folds it while standing, too, and another opens it', await page.evaluate(() => {
+    const { ctx } = window.__game, c = document.getElementById('clue-hunt'), line = c.querySelector('.fold'), tap = () => { line.click(); ctx.hunt.update(0.4); return [c.classList.contains('folded'), line.ariaExpanded]; };
+    return [tap(), tap()];
+  }), [[true, 'false'], [false, 'true']]);
   check('found', await find(page));
   await page.evaluate(() => window.__game.ctx.hunt.page.open());
   same('in the album of this visit', (await album_(page)).stamps, 1);

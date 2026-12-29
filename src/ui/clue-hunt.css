@@ -45,6 +45,11 @@ body:has(#sky-ui:not(.closed)) #clue-hunt, body:has(#histories .card.right:not([
 html.touch #clue-hunt { left: 12px; right: 12px; top: calc(56px + var(--menu, 40px)); width: auto; max-width: 400px; max-height: calc(100vh - 56px - var(--menu, 40px) - 380px); font-size: 15px; }
 html.touch:not(:has(#hud[data-pad])) #clue-hunt kbd { display: none; }
 html.touch #clue-hunt :is(.count, .link, .acts button) { min-height: 44px; }
+html.touch #clue-hunt .fold { min-height: 40px; min-width: 88px; text-align: left; cursor: pointer; }
+html.touch #clue-hunt .fold::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 0 1px 10px; border: solid var(--hud-accent); border-width: 2px 0 0 2px; transform: translateY(2px) rotate(45deg); }
+html.touch #clue-hunt.folded .fold::after { transform: translateY(-3px) rotate(225deg); }
+html.touch #clue-hunt.found .fold { pointer-events: none; }
+html.touch #clue-hunt.found .fold::after { display: none; }
 html.touch #clue-hunt.folded { right: auto; padding: 0 14px; }
 html.touch #clue-hunt.folded header { min-height: 40px; gap: 16px; }
 html.touch #clue-hunt.folded > :not(header) { display: none; }
