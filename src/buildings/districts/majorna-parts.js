@@ -11,8 +11,8 @@ const flat = (walls, more) => ({ style: LAMELLA, plain: 1, walls, roof: 'flat', 
 const hall = (cap, felt) => ({ style: MODERN, seed: 60, walls: PALE, roof: 'flat', cap, felt });
 const OCHRE = { cols: ['#c4a24e'], every: 3, min: 9 };
 export const LOOKS = {
-  // Kungssten: the shops under the car park (its deck: parking-west.js) have a steep terracotta roof along two sides and a box on the corner. Their walls are a guess.
-  kungsstenRoof: { style: LAMELLA, plain: 1, blind: 1, walls: ['#cfc3ae'], gable: '#cfc3ae', roof: 'hipped', tiles: 1, felt: '#bd9684', pitch: 1.2, highest: 3.4, steep: 1, cap: '#b48f7f', stack: 0, lights: 0, noPlant: 1, shop: { to: [[-0.75, 0.66]], h: 2.2, canopy: '#8a5a48', portal: null } },
+  // Kungssten: the shops under the car park (its deck: parking-west.js) have a terracotta roof along two sides and a box on the corner. Their walls are a guess.
+  kungsstenRoof: { style: LAMELLA, plain: 1, blind: 1, walls: ['#cfc3ae'], gable: '#cfc3ae', roof: 'hipped', tiles: 1, felt: '#bd9684', pitch: 1.2, cap: '#b48f7f', stack: 0, lights: 0, noPlant: 1, shop: { to: [[-0.75, 0.66]], h: 2.2, canopy: '#8a5a48', portal: null } },
   kungsstenCorner: { style: LAMELLA, plain: 1, walls: ['#cfc3ae'], gable: '#cfc3ae', roof: 'flat', deck: ['#ad8a7b'], cap: '#b48f7f', noPlant: 1 },
   // Karl Johansskolan. Gunnar Asplund's house of 1922 to 1925: yellow brick, four floors, a low slate roof that hangs far out; the school of 1875: red brick.
   asplund: { style: LAMELLA, plain: 1, hall: 4, walls: ['#b39a68'], brick: 1, roof: 'gabled', pitch: 0.3, span: 22, eaves: 1.1, felt: SLATE, cap: '#5d5a55' },

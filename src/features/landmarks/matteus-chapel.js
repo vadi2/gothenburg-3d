@@ -41,7 +41,7 @@ function chapel(p, f, drop) {
     f.quad(ETERNIT, [s * o, y, o], [s * o, y, -o], [s * NAVE, MEET, -B + corner], [s * NAVE, MEET, B - corner], up);
     f.tri(ETERNIT, [s * o, y, o], [s * NAVE, y, o], [s * NAVE, MEET, B - corner], up);
     f.tri(ETERNIT, [s * o, y, -o], [s * NAVE, y, -o], [s * NAVE, MEET, -B + corner], up);
-    f.quad(ETERNIT, [s * (W + over), y, FRONT + over], [s * NAVE, MEET, B], [s * NAVE, y, B], [s * (W + over), y, B], up);
+    f.tri(ETERNIT, [s * (W + over), y, FRONT + over], [s * NAVE, MEET, B], [s * (W + over), y, B], [s, 0.3, 0]);
     f.quad(IRON, [s * o, y - 0.01, o], [s * o, y - 0.01, -o], [s * B, y - 0.01, -o], [s * B, y - 0.01, o], [0, -1, 0]);
   }
   f.quad(ETERNIT, [-W - over, y, FRONT + over], [W + over, y, FRONT + over], [NAVE, MEET, B], [-NAVE, MEET, B], up);
@@ -61,7 +61,7 @@ function chapel(p, f, drop) {
   for (const s of [-1, 1]) {
     const r = s < 0 ? rect(-ARM, 0, Z - HALF, Z + HALF) : rect(0, ARM, Z - HALF, Z + HALF);
     f.walls(r, LOW - 0.4, FOOT, SHINGLE);
-    for (const t of [-1, 1]) f.quad(ETERNIT, [s * (ARM + 0.4), FOOT - 0.5, Z + t * (HALF + 0.33)], [0, FOOT - 0.5, Z + t * (HALF + 0.33)], [0, TOP, Z], [s * (ARM + 0.4), TOP, Z], up);
+    for (const t of [-1, 1]) for (const [hex, d, way] of [[ETERNIT, 0, 1], [IRON, 0.02, -1]]) f.quad(hex, [s * (ARM + 0.4), FOOT - 0.5 - d, Z + t * (HALF + 0.33)], [0, FOOT - 0.5 - d, Z + t * (HALF + 0.33)], [0, TOP - d, Z], [s * (ARM + 0.4), TOP - d, Z], [0, way, 0]); // and its underside
     f.tri(SHINGLE, [s * ARM, FOOT - 0.4, Z - HALF], [s * ARM, FOOT - 0.4, Z + HALF], [s * ARM, TOP - 0.1, Z], [s, 0, 0]);
     verge(p, f, s * (ARM + 0.4), Z, s, 0, HALF + 0.33, FOOT - 0.5, TOP);
     for (const [d, h] of [[-0.75, 1.7], [0, 2.4], [0.75, 1.7]]) f.window(s * ARM, Z + d, s, 0, FOOT + 0.6, 0.46, h, lancet);
@@ -73,7 +73,7 @@ function chapel(p, f, drop) {
   f.tri(CARVED, [-1.35, PE + 0.25, P + 0.03], [1.35, PE + 0.25, P + 0.03], [0, PT - 0.75, P + 0.03], [0, 0, 1]);
   f.block(0, P, 0, 1, 3.3, PE - 0.32, PE + 0.05, 0.05, PORTAL); f.block(0, P, 0, 1, 2.9, PE - 0.24, PE - 0.04, 0.06, IRON);
   for (const s of [-1, 1]) {
-    f.quad(ETERNIT, [0, PT, P + 0.35], [0, PT, NAVE], [s * (HW + 0.35), PE - 0.48, NAVE], [s * (HW + 0.35), PE - 0.48, P + 0.35], up);
+    for (const [hex, d, way] of [[ETERNIT, 0, 1], [PORTAL, 0.02, -1]]) f.quad(hex, [0, PT - d, P + 0.35], [0, PT - d, NAVE], [s * (HW + 0.35), PE - 0.48 - d, NAVE], [s * (HW + 0.35), PE - 0.48 - d, P + 0.35], [0, way, 0]);
     f.block(s * 1.75, P, 0, 1, 0.5, SILL, PE - 0.32, 0.14, PORTAL);
     f.window(s * 0.72, P, 0, 1, SILL, 1.2, 3.1, { arch: true, glass: paint('#ad8078', 'wood'), frame: CARVED, fw: 0.1, out: 0.06, bars: [0, 0], bar: CARVED, hood: 0 });
     f.block(s * 0.72, P, 0, 1, 1.16, SILL + 0.02, SILL + 0.85, 0.05, IRON); f.block(s * 0.72, P, 0, 1, 1.1, SILL + 2.1, SILL + 2.18, 0.07, IRON);
@@ -103,7 +103,7 @@ function bells(p, f, drop) {
   const FOOT = 3.1, EAVE = 5.5, half = (r) => rect(-r, r, -r, r);
   const batter = (low, high, y0, y1, hex) => { const a = half(low), b = half(high); edges(a).forEach((e, i) => { const j = (i + 1) % 4; f.quad(hex, [a[i][0], y0, a[i][1]], [a[j][0], y0, a[j][1]], [b[j][0], y1, b[j][1]], [b[i][0], y1, b[i][1]], [e.n[0], (low - high) / (y1 - y0), e.n[1]]); }); };
   f.walls(half(2.15), -drop, 0, C.rubble); batter(2.15, 1.85, 0, FOOT, C.rubble); f.quad(C.granite, ...half(1.85).map(([x, z]) => [x, FOOT, z]), [0, 1, 0]);
-  for (const e of edges(half(1.93))) if (Math.abs(e.n[0]) > 0.9) f.window((e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2, ...e.n, 1.6, 0.45, 0.9, { arch: true, frame: C.granite, fw: 0.1, bars: [0, 0], lit: 0, sill: 0 });
+  for (const e of edges(half(2))) if (Math.abs(e.n[0]) > 0.9) f.window((e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2, ...e.n, 1.6, 0.45, 0.9, { arch: true, frame: C.granite, fw: 0.1, bars: [0, 0], lit: 0, sill: 0 });
   for (const x of [-1.65, 1.65]) for (const z of [-1.65, 1.65]) p.box(0.28, EAVE - FOOT, 0.28, TIMBER, x, (FOOT + EAVE) / 2, z);
   for (const e of edges(half(1.65))) {
     const [x, z] = [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2], [nx, nz] = e.n, h = 1.55, y0 = FOOT + 0.1, y1 = EAVE - 0.15, P = (u, y, d) => [x + nz * u + nx * d, y, z - nx * u + nz * d];

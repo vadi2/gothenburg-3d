@@ -1,4 +1,4 @@
-# Parking decks on Hisingen, and five in Majorna
+# Parking decks on Hisingen, and six in Majorna
 
 Read on 25 December 2026 off the city's aerial photo of 2025 (Ortofoto 2025, Göteborgs Stad, CC0). x is east, y is north, in metres. In the game: `src/buildings/districts/parking-west.js`, and `biskopsgarden-decks.js` for Biskopsgården
 (the houses, and where the cars stand) and `src/features/roof-cars.js` (puts them there).
@@ -14,6 +14,7 @@ Read on 25 December 2026 off the city's aerial photo of 2025 (Ortofoto 2025, Gö
 | -2543, -1102 (by Oscarsleden) | Grey asphalt 8.5 m above the sea (survey), 3 cars, a ramp between its south edge and a curved wall | One level, 5.4 m, without the ramp; 3 cars |
 | -2325, -1077 (by Oscarsleden) | Reddish asphalt 13.6 m above the sea, two green stair houses up to 17.1 (survey), 36 cars | Three levels in the height of the map (8.6 m), 29 cars; those half under the next house left out |
 | -3219, -1875 (Kungssten) | Pale deck on shops, 8.4 m above the sea (survey), a steep tiled roof along two sides, a flat red house on the corner, some 40 cars | One level, 2.9 m, 25 cars; walls a guess |
+| -1927, -1150 (behind the furniture shop, Bangatan 19) | Pale deck with a light edge, painted bays, 6 cars; the way in at its south end (aerial photo of 2025) | One level, 3.2 m, 6 cars; walls a guess |
 | -2470, 651 (Lundby, under the rock) | Two decks: the northern one 28.8 to 29.9 m above the sea, the southern one 26.7 (survey); reddish asphalt, eight rows of cars, 142 in all, two of them beside the deck | Cut in two (`pipeline/blocks/lundby_levels.py`), level, 138 cars; the row against the wall between the decks moved out 1.4 m |
 | -1743, 1568 (Wieselgrensplatsen) | One pale deck at 14.6 m above the sea (survey), level with the streets but for the north side; a stair house, a dark roof with three vents let into it, a ramp in the south-west corner, 20 cars | One level, a metre higher than surveyed, because the game's street west of it is; without the ramp |
 | -1863, -15 (Lindholmen) | Pale deck round a slot, two white stair houses 5 m above it (survey), 16 cars | Three levels, flat, 15 cars, without the slot; the look is in `lindholmen.js` |

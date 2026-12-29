@@ -27,13 +27,13 @@ export const LOOKS = {
   bendEast: bend({ walls: ['#d5c9ae'], roof: 'flat', cap: '#8d949c', deck: ['#9aa1ab'], noPlant: 1 }),
   tibergsWing: shop(), tibergsHall: shop({ hall: 2, roof: 'flat', cap: '#e2e3df', deck: ['#d9dad5'], noPlant: 1, works: vaults }), tibergsLink: shop({ hall: 1, roof: 'flat', cap: '#c9d2cb', deck: ['#b9c6be'], noPlant: 1 }),
   // A garden on the roof of the garage, one floor above the street: dark slabs, in the photo with tables and beds.
-  towerGarden: { style: INDUSTRY, plain: 1, blind: 1, gable: '#a59c92', walls: ['#a59c92'], roof: 'flat', cap: '#8d8b86', deck: ['#5c5a57'], noPlant: 1, street: 1, paved: 1 },
+  bangatanGarden: { style: INDUSTRY, plain: 1, blind: 1, gable: '#a59c92', walls: ['#a59c92'], roof: 'flat', cap: '#8d8b86', deck: ['#5c5a57'], noPlant: 1, paved: 1 },
 };
 
 const HOUSES = [
   [-1317.1, 1045.4, 'bendWest'], [-1303.6, 1065.4, 'bendRed'], [-1276.9, 1078.5, 'bendBlack'], [-1250.5, 1082.9, 'bendOrange'], [-1233.4, 1091.2, 'bendEast'],
   [-1897.8, 1150.5, 'tibergsWing'], [-1890.8, 1129.4, 'tibergsWing'], [-1903, 1128, 'tibergsLink'], [-1912, 1140.6, 'tibergsHall'],
-  [-1810, 1333.8, 'towerGarden'],
+  [-1810, 1333.8, 'bangatanGarden'],
 ];
 
 /** The street doors: the map's addresses, moved to the wall. */
