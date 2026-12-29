@@ -26,6 +26,10 @@ const others = Array.from({ length: moored.length / 4 }, (_, i) => [moored[4 * i
 const gap = (a, b) => a.reduce((d, [e, n]) => b.reduce((m, [x, y]) => Math.min(m, Math.hypot(e - x, n - y)), d), Infinity);
 const near = gap(others, [...hull, ...open]), between = gap(open, hull);
 check('Nothing is moored on top of them', near > 2.5 && between > 1, `nearest boat ${near.toFixed(1)} m, open boats ${between.toFixed(1)} m from the hull`);
+const pier = readLayer('furniture').lines.find((l) => l.c === 'pier' && Math.hypot(l.p[0] - 1559, l.p[1] + 4397) < 100), rows = tours.map(along);
+const over = rows.flatMap((r, i) => tours.flatMap((t, j) => (i !== j && r.some(([e, n]) => pointInRing(e, n, t.flat())) ? [`boats ${i + 1} and ${j + 1}`] : [])));
+const jetty = pier ? Math.min(...rows.flat().map(([e, n]) => toLine(e, n, pier.p))) : 0; // its deck reaches 1.2 m to each side
+check('Open boats lie beside each other and the jetty', !over.length && jetty > 1.2 && jetty < 2, over.join(', ') || `${jetty.toFixed(1)} m from the middle of the jetty`);
 const { segments } = readLayer('roads'), shed = along([[SHED.u0, SHED.v0], [SHED.u1, SHED.v0], [SHED.u1, SHED.v1], [SHED.u0, SHED.v1]].map((p) => world(...p)));
 const road = Math.min(...segments.filter((r) => r.t === 'road' && r.c !== 'footway').map((r) => Math.min(...shed.map(([e, n]) => toLine(e, n, r.p)))));
 check('The shed stands beside the street', road > 3.5, `${road.toFixed(1)} m from the middle of it`);

@@ -11,11 +11,11 @@ const HALF = 3.6, END = 32.6;                                   // half the beam
 const DECK = 0.95, FLOOR = 4.25, SILL = 5.2, HEAD = 6.25, EAVE = 6.6; // the hull's deck, the upper floor, its windows, the edge of the roof
 const HOUSE = 1.3, WALL = 2.75, SALOON = 4.6, JOINT = 18.6;     // where the lower house begins, half its width; where the upper one begins, and is joined
 
-/** Open sightseeing boats that lie still: middle on the map, the way of the bow, colour of the stripe. */
-const TOURS = [[192.6, -408.7, -0.2, '#e3b52e'], [161.25, -446.1, 1.36, '#8dbb3a'], [158.95, -456.7, 1.36, '#8dbb3a']];
-const LONG = 9.4;
-/** Does a sightseeing boat lie here? The boats of the map's quays keep away (boats.js). */
-export const atTourBoats = (x, z) => TOURS.some(([e, n]) => Math.hypot(x - e, -z - n) < 7.5);
+/** Open sightseeing boats that lie still: middle on the map, the way of the bow, colour of the stripe. The first at the landing stage, three abreast and one astern at the jetty: aerial photo of 2025. */
+const TOURS = [[189.7, -414.8, -1.52, '#e3b52e'], [158.2, -461.7, 1.4, '#8dbb3a'], [162.5, -462.7, 1.4, '#e3b52e'], [166.8, -463.5, 1.4, '#8dbb3a'], [154.6, -482.4, -1.77, '#e3b52e']];
+const LONG = 16.8, BEAM = 2.1; // m, from end to end, and half the width
+/** Does a sightseeing boat lie here, or is it too close to one? The boats of the map's quays keep away (boats.js). */
+export const atTourBoats = (x, z) => TOURS.some(([e, n, a]) => { const p = x - e, q = -z - n; return Math.abs(p * Math.cos(a) + q * Math.sin(a)) < LONG / 2 + 3 && Math.abs(q * Math.cos(a) - p * Math.sin(a)) < BEAM + 3; });
 
 /** The shed on the quay, in the boat's frame, and whether a spot is by it: the chain along the edge stops there (bridges.js). */
 export const SHED = { u0: 0.4, u1: 5.2, v0: HALF + 0.12, v1: HALF + 4.3 };
@@ -37,6 +37,7 @@ function build(s, ring, ground) {
     for (const d of [-0.42, 0.35]) s.box(u + d, u + d + 0.07, -HALF - 0.72, -HALF + 0.1, 1.38, 1.57, TIMBER);
   }
   stage(s, ground);
+  s.at(151, -482, 1.36); s.box(-3, 3, -1, 1, -0.35, 0.45, TIMBER, PLANK); // a low float beside the last boat, where the map's jetty ends
   for (const t of TOURS) tourBoat(s, ...t);
   s.at(0, 0, 0);
   const near = [[-2.2, -HALF], [END, -HALF], [35, -1], [35, 1.6], [END, HALF], [5.4, HALF], [5.4, SHED.v1], [0.2, SHED.v1], [0.2, HALF], [-2.2, HALF]].map((p) => world(...p));
@@ -45,7 +46,7 @@ function build(s, ring, ground) {
 const circle = (u, v, r, y, n = 9) => Array.from({ length: n }, (_, i) => [u + r * Math.cos((2 * Math.PI * i) / n), v + r * Math.sin((2 * Math.PI * i) / n), y]);
 
 /** Corners of the open boats, for tests/moat-boat.mjs. */
-export const tourCorners = () => TOURS.map(([e, n, a]) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => { const u = (p * LONG) / 2, v = q * 1.6; return [e + u * Math.cos(a) - v * Math.sin(a), n + u * Math.sin(a) + v * Math.cos(a)]; }));
+export const tourCorners = () => TOURS.map(([e, n, a]) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => { const u = (p * LONG) / 2, v = q * BEAM; return [e + u * Math.cos(a) - v * Math.sin(a), n + u * Math.sin(a) + v * Math.cos(a)]; }));
 
 /** The outline of the hull, `off` m inside its edge: corners cut off astern, rounded at the bow. */
 export const outline = (off = 0) => { const b = HALF - off; return [[-1.6 + off, -b + 0.9], [-0.7 + off, -b], [END, -b], [34.3 - off, -b + 1.5], [35 - off, -0.6], [35 - off, 1.2], [34.3 - off, b - 1.1], [END, b], [-0.7 + off, b], [-1.6 + off, b - 0.9]]; };
@@ -245,16 +246,20 @@ function stage(s, ground) {
 /** A long open boat without its guests: white with a stripe, rows of blue seats. */
 function tourBoat(s, e, n, a, stripe) {
   s.at(e, n, a);
-  const L = LONG / 2, T = [[-1, 0.86], [-0.85, 0.98], [-0.4, 1], [0.35, 1], [0.7, 0.84], [0.9, 0.5], [1, 0.08]], W = 1.6;
+  const L = LONG / 2, T = [[-1, 0.86], [-0.85, 0.98], [-0.4, 1], [0.35, 1], [0.7, 0.84], [0.9, 0.5], [1, 0.08]], W = BEAM;
   const side = (d) => { const row = (y, f) => T.map(([t, w]) => [L * (t - (t > 0.5 ? (1 - f) * 0.05 : 0)), d * W * w * f, y + (t > 0.5 ? (t - 0.5) * 0.3 * (y > 0 ? 1 : 0) : 0)]); s.grid([row(-0.3, 0.8), row(0.1, 0.9), row(0.42, 0.97), row(0.56, 0.99), row(0.66, 1)], (r) => (r === 2 ? stripe : r === 0 ? BLACK : WHITE), d < 0); s.grid([row(0.18, 0.86), row(0.66, 0.95)], () => PALE, d > 0); s.grid([row(0.66, 0.95), row(0.66, 1)], () => WHITE, d < 0); };
   side(-1); side(1);
   s.quad([-L, W * 0.8, -0.3], [-L, -W * 0.8, -0.3], [-L, -W * 0.86, 0.66], [-L, W * 0.86, 0.66], WHITE);
   s.cap([...T.map(([t, w]) => [L * t, -W * w * 0.86]), ...T.map(([t, w]) => [L * t, W * w * 0.86]).reverse()], 0.18, '#6d7276');
   s.cap([[L * 0.62, -W * 0.82], [L * 0.9, -W * 0.46], [L * 0.99, 0], [L * 0.9, W * 0.46], [L * 0.62, W * 0.82]], 0.74, PALE);
-  for (let r = 0; r < 8; r++) for (let i = 0; i < 5; i++) { const u = L * 0.5 - r * 0.78, v = -1.14 + i * 0.57; s.box(u - 0.2, u + 0.2, v - 0.24, v + 0.24, 0.5, 0.56, SEAT); s.box(u - 0.24, u - 0.19, v - 0.24, v + 0.24, 0.56, 0.86, SEAT); }
-  s.box(-L * 0.9, -L * 0.78, -0.5, 0.3, 0.18, 0.95, WHITE, BLACK);
+  for (let r = 0; r < 14; r++) for (const d of [-1, 1]) { // two benches of three seats in each row, a gangway between them
+    const u = L * 0.58 - r * 0.78, box = (v0, v1, u0, u1, y0, y1) => s.box(u + u0, u + u1, Math.min(d * v0, d * v1), Math.max(d * v0, d * v1), y0, y1, SEAT);
+    box(0.24, 1.72, -0.2, 0.2, 0.5, 0.56); for (let i = 0; i < 3; i++) box(0.24 + i * 0.5, 0.7 + i * 0.5, -0.24, -0.19, 0.56, 0.86);
+  }
+  s.cap([[-L * 0.98, -W * 0.85], [-L * 0.72, -W * 0.9], [-L * 0.72, W * 0.9], [-L * 0.98, W * 0.85]], 0.5, PALE);
+  s.box(-L * 0.84, -L * 0.77, -0.5, 0.4, 0.5, 1.2, WHITE, BLACK);
   s.beam([-L * 0.96, -1, 0.9], [-L * 0.96, 0.9, 0.9], 0.24, 0.24, WHITE, 9, true); // the raft in its drum
-  for (const d of [-1, 1]) for (const t of [-0.6, 0, 0.5]) s.beam([L * t, d * (W * 0.98), 0.1], [L * t, d * (W * 0.98), 0.5], 0.09, 0.09, BLACK, 6, true); // fenders
+  for (const d of [-1, 1]) for (const t of [-0.6, -0.2, 0.2, 0.5]) s.beam([L * t, d * (W * 0.98), 0.1], [L * t, d * (W * 0.98), 0.5], 0.09, 0.09, BLACK, 6, true); // fenders
 }
 
 export const MOAT_BOAT = { name: 'Restaurant boat in the moat', e: 173, n: -424, build, afloat: true };
