@@ -3,6 +3,7 @@
 // Usage: node tests/shop-displays.mjs
 // run-all: 1 s
 import { readdirSync, readFileSync } from 'node:fs';
+import { onWall } from '../src/features/landmarks/on-wall.js';
 import { addDisplay, displaysOf, TRADES } from '../src/features/shops/displays.js';
 
 let failed = 0;
@@ -20,6 +21,11 @@ check('no room behind a front of its own', rooms([pane(0, 0.5, 2)], [{ x: 0.5, z
 const named = rooms([pane(0, 0.5, 2)], [{ x: 0.5, z: 0.1, nx: 0, nz: 1, w: 4, type: 'bok', look: 'books', house: { model: {} } }]);
 check('a name on the wall says which trade', named[0]?.type === 'bok' && named[0].look === 'books');
 check('churches keep their windows', rooms([{ ...pane(0, 0.5, 2), of: 'Hagakyrkan' }]).length === 0);
+
+// A model tells where its glass is, also on a wall whose pavement lies higher than the house's own ground.
+const drawn = [], model = { panes: [], quad: (hex, a, b, c, d) => drawn.push(a[1]) };
+onWall(model, { a: [0, 0], b: [6, 0], len: 6, n: [0, 1] }, 1.2, 1).pane(1, 3, 0.4, 2.6, { shop: true });
+check('a pane is where its glass is drawn', model.panes.length === 1 && Math.abs(model.panes[0].y - 1.6) < 1e-9 && drawn[0] === model.panes[0].y, JSON.stringify([model.panes, drawn[0]]));
 
 // The picture is 2.8 m high: 1 m up in the window is 1 m up in the picture, however low or high the pane goes.
 for (const [what, y, h] of [['an ordinary pane', 0.5, 1.8], ['one that begins below the ground', -1.5, 4], ['a tall one', 0.2, 4]]) {

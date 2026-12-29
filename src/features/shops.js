@@ -363,7 +363,7 @@ if (vKind > 1.5 && vKind < 4.5) { // gloss paint and metal pick up the sky at a 
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + AWAY);
     };
     // The glass is a mesh of its own: a room lit by its own lamps needs no sun or shadows, which saves more than the extra draw call.
-    const paneMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+    const paneMat = new THREE.MeshBasicMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -2 }); // from far away still before a model's own glass, 1 cm behind
     paneMat.onBeforeCompile = (sh) => {
       sh.uniforms.shopShuts = shuts;
       sh.uniforms.shopVacant = vacant; sh.uniforms.shopPhotos = photos; sh.uniforms.shopPhotoOn = photosOn; sh.uniforms.shopEnv = env; sh.uniforms.uAcross = across; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky;
