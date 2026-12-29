@@ -3,13 +3,13 @@
 // run-all: 40 s
 import { cityPage } from './lib/city-page.mjs';
 
-const MEET = 12, SQUARE = 3, TOUCH = 0.45, LENS = 0.7; // meetings on footpaths, and of pairs on a square; m between the middle of somebody and the visitor; m within which people may dissolve
+const MEET = 12, SQUARE = 3, CORNER = [329.9, 773.5], TOUCH = 0.45, LENS = 0.7; // meetings on footpaths, and of pairs on a square; where the corner of a house leaves 35 cm beside the path; m between the middle of somebody and the visitor; m within which people may dissolve
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
 
 const city = await cityPage();
 try {
-  const met = await city.page.evaluate(async ({ meetings, square, lens }) => {
+  const met = await city.page.evaluate(async ({ meetings, square, corner, lens }) => {
     const { ctx, player, land } = window.__game, P = player.position, met = [], used = new Set();
     let moved = false;
     land(471, 739);
@@ -17,17 +17,7 @@ try {
     try {
     const step = async (n) => { for (let i = 0; i < n; i++) ctx._update(1 / 30); await new Promise((r) => { setTimeout(r, 0); }); };
     for (let i = 0; i < 20; i++) await step(10);
-    for (let n = 0, tries = 0; n < meetings + square && tries < 200; tries++) {
-      const roam = n >= meetings; // the last ones on Gustaf Adolfs torg
-      if (roam && !moved) { moved = true; land(0, 0); player.walk(true); for (let i = 0; i < 20; i++) await step(10); }
-      const behind = n % 3 === 2; // some come from behind
-      const pair = roam || n % 2 === 1; // two abreast need more room
-      const g = ctx.crowd.groups.find((o) => (o.members.length > 1) === pair && ctx.crowd.isOut(o) && !o.fresh && !o.run && !o.lit && !(o.pause > 0) && o.v > 0.8 && !used.has(o)
-        && (roam ? o.mode === 'roam' && Math.hypot(o.tx - o.x, o.tz - o.z) > 7 : o.mode === 'path' && Math.min(o.s, o.e.len - o.s) > 9)
-        && [3, 5, 7].every((m) => !ctx.blockedAt(o.x + Math.sin(o.h) * m, o.z + Math.cos(o.h) * m)));
-      if (!g) { await step(15); continue; }
-      used.add(g); n++;
-      const { h } = g, at = [g.x + Math.sin(h) * 6, g.z + Math.cos(h) * 6];
+    const meet = async (g, at, h, behind, where) => {
       let nearest = 9, gone = 0, passed = false;
       for (let i = 0; i < 100 && !passed; i++) {
         P.x = at[0]; P.z = at[1]; player.heading = behind ? h : h + Math.PI;
@@ -40,17 +30,42 @@ try {
         }
         passed = (g.x - at[0]) * Math.sin(h) + (g.z - at[1]) * Math.cos(h) > 1.5;
       }
-      met.push({ who: g.members.length, mode: g.mode, behind, nearest: +nearest.toFixed(2), gone: +gone.toFixed(2), passed, at: at.map(Math.round).join(' ') });
+      met.push({ who: g.members.length, where, behind, nearest: +nearest.toFixed(2), gone: +gone.toFixed(2), passed, at: at.map(Math.round).join(' ') });
+    };
+    for (let n = 0, tries = 0; n < meetings + square && tries < 200; tries++) {
+      const roam = n >= meetings; // the last ones on Gustaf Adolfs torg
+      if (roam && !moved) { moved = true; land(0, 0); player.walk(true); for (let i = 0; i < 20; i++) await step(10); }
+      const behind = n % 3 === 2; // some come from behind
+      const pair = roam || n % 2 === 1; // two abreast need more room
+      const g = ctx.crowd.groups.find((o) => (o.members.length > 1) === pair && ctx.crowd.isOut(o) && !o.fresh && !o.run && !o.lit && !(o.pause > 0) && o.v > 0.8 && !used.has(o)
+        && (roam ? o.mode === 'roam' && Math.hypot(o.tx - o.x, o.tz - o.z) > 7 : o.mode === 'path' && Math.min(o.s, o.e.len - o.s) > 9)
+        && [3, 5, 7].every((m) => !ctx.blockedAt(o.x + Math.sin(o.h) * m, o.z + Math.cos(o.h) * m)));
+      if (!g) { await step(15); continue; }
+      used.add(g); n++;
+      const { h } = g, at = [g.x + Math.sin(h) * 6, g.z + Math.cos(h) * 6];
+      await meet(g, at, h, behind, g.mode);
+      if (n !== meetings) continue;
+      // Beside the corner of a house, from both sides, alone and in pairs: put on that path, 5 m away.
+      const way = ctx.crowd.pathsNear(corner[0], corner[1], 2)[0];
+      for (const dir of way ? [1, -1] : []) for (const two of [false, true]) {
+        const w = ctx.crowd.groups.find((o) => (o.members.length > 1) === two && o.mode === 'path' && ctx.crowd.isOut(o) && !o.run && !used.has(o));
+        if (!w) continue;
+        used.add(w);
+        Object.assign(w, { e: way.e, s: Math.max(0.1, Math.min(way.e.len - 0.1, way.s - dir * 5)), i: 0, dir, pause: 0, lane: 0, px: 0, pz: 0, ax: 0, az: 0, fresh: true });
+        await step(1);
+        await meet(w, corner, w.h, false, 'corner');
+      }
     }
     return met;
     } finally { player.walk(false); }
-  }, { meetings: MEET, square: SQUARE, lens: LENS });
-  const show = (l) => l.map((m) => `${m.who} (${m.mode}) at ${m.at}${m.behind ? ' from behind' : ''}: ${m.nearest} m, ${m.gone} gone`).join('; ');
-  check('there are walkers to meet', met.length === MEET + SQUARE, `${met.length} groups`);
+  }, { meetings: MEET, square: SQUARE, corner: CORNER, lens: LENS });
+  const show = (l) => l.map((m) => `${m.who} (${m.where}) at ${m.at}${m.behind ? ' from behind' : ''}: ${m.nearest} m, ${m.gone} gone`).join('; ');
+  check('there are walkers to meet', met.length === MEET + SQUARE + 4, `${met.length} groups`);
   check('nobody dissolves in front of somebody on foot', met.every((m) => !m.gone), show(met.filter((m) => m.gone)));
   const through = met.filter((m) => m.nearest < TOUCH);
   check('and they walk round the visitor, not through', !through.length, show(through));
-  check('most get past', met.filter((m) => m.passed).length >= met.length * 0.6, `${met.filter((m) => m.passed).length} of ${met.length}`); // others turn off before
+  const open = met.filter((m) => m.where !== 'corner'); // there they may turn back
+  check('most get past', open.filter((m) => m.passed).length >= open.length * 0.6, `${open.filter((m) => m.passed).length} of ${open.length}`); // others turn off before
   console.log(`     ${show(met)}`);
   const errors = await city.errors();
   check('no errors', !errors.length, errors.join('; '));

@@ -921,6 +921,7 @@ export default {
             let push = null;
             for (const to of !meets ? [room, -room] : level ? [room, 0.65] : [room, 0.65, -room, -0.65]) {
               const by = sign * to - base;
+              if (meets && inWay(bike.x - fz * sign * to, bike.z + fx * sign * to, -fx, -fz)) continue; // there is a wall where they would pass
               if (!tight(g, tx, tz, -fz * by, fx * by, meets ? 0.3 : undefined)) { push = by; break; }
             }
             flee = true; quick = meets ? 2 : 5;
