@@ -19,7 +19,7 @@ import pack
 from pack import NEAR, middle
 
 LOW, HIGH = pack.FLOOR
-HOME = 46  # dm: the most a floor can be in an estimate for a house that people live in; 97% of the counted ones have less
+HOME = 46  # dm: the same in an estimate for a house that is no place of work (WORK); 97% of the counted ones have less
 TALL = 70  # dm: the house that can have more than two floors
 # One room, however high, or no room at all.
 HALLS = {"church", "cathedral", "chapel", "sports_centre", "sports_hall", "stadium", "grandstand", "hangar", "roof", "carport", "shelter", "greenhouse", "storage_tank",
