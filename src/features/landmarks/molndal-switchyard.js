@@ -7,7 +7,7 @@ import { hash01 } from '../../core/geo.js';
 import { strip } from './botanical-yard.js';
 import { at, edges } from './facade.js';
 
-const ZINC = paint('#a3a8a8', 0), PALE = paint('#b9bdbb', 0), TANK = paint('#8d9896', 0), DARK = paint('#4a4f50', 0), CLAY = paint('#8c8e8c', 0), WIRE = paint('#5a5e5f', 0), CONCRETE = paint('#a8a59c', 'step'), LID = paint('#c4c2ba', 'step');
+const ZINC = paint('#a3a8a8', 0), PALE = paint('#b9bdbb', 0), TANK = paint('#8d9896', 0), DARK = paint('#4a4f50', 0), CLAY = paint('#8c8e8c', 0), WIRE = paint('#5a5e5f', 0), CONCRETE = paint('#a8a59c', 'concrete'), LID = paint('#c4c2ba', 'step');
 const BRICK = paint('#a58f68', 'brick'), FOOT = paint('#8a877f', 'step'), FELT = paint('#74777a', 'roofing'), GREEN = paint('#4d5f57', 0), WHITE = paint('#d9dbd7', 0), YELLOW = paint('#d8b52f', 0);
 const FROM = [2790, 3890], here = (ring) => ring.map(([x, z]) => [x - FROM[0], z - FROM[1]]), spot = (x, z) => [x - FROM[0], z - FROM[1]];
 const S = [0.306, 0.952], E = [0.952, -0.306]; // along the gantries, and across them to the east

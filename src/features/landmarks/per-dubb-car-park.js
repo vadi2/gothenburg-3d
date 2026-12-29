@@ -10,7 +10,7 @@ import { onWall, rod } from './on-wall.js';
 import { car } from './kville-car-park.js';
 
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0], DOWN = [0, -1, 0];
-const RUST = ['#8f6243', '#7f563b', '#9a6c4b', '#87593b'].map(flat), BRIGHT = flat('#b9bec0'), CONCRETE = paint('#a3a29c', 'step'), VOID = flat('#292a29'), CEIL = flat('#5b5a55'), LAMP = paint('#e2dfd1', 'paneLit');
+const RUST = ['#8f6243', '#7f563b', '#9a6c4b', '#87593b'].map(flat), BRIGHT = flat('#b9bec0'), CONCRETE = paint('#a3a29c', 'concrete'), VOID = flat('#292a29'), CEIL = flat('#5b5a55'), LAMP = paint('#e2dfd1', 'paneLit');
 const BAYS = paint('#a59f90', 'roofing'), WHITE = flat('#e4e5e1'), DECK = flat('#c3cac6'), UNDER = flat('#7b8387'), STEEL = flat('#868e92'), NET = flat('#69747a'), YELLOW = flat('#cdb544'), RED = flat('#a8322b'), HUT = flat('#59646b');
 
 const W = 33.6, L = 69.1, RING = rect(-W, 0, 0, L);

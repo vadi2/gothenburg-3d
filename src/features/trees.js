@@ -68,7 +68,7 @@ const LOW = 45;          // "street level": camera less than this above the grou
 const TALLEST = 30;      // m, about the height of the largest tree: how far its shadow reaches
 const UPRIGHT = 20;      // upright cards only below this height: seen from above, they look squashed
 const HIDDEN = 0.7;      // share of the trees further than 50 m away that is left out in the middle of a wood
-const FAR = CLEAR;       // from the street nothing is visible beyond
+const FAR = CLEAR;       // from the street the haze hides most of what is beyond, and towards it trees become fewer, or a whole tile would vanish at once
 const HAZY = 0.5;        // share of the trees beyond the map that is drawn further away than that, from the air
 const FIRM = 254;        // raster: water, tracks and street furniture, no tree at all
 const BLOCKED = 255;     // raster: a building or road, or the margin that invented trees keep to one
@@ -922,7 +922,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         const away = Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 13] + 5 - camera.position.y, t.mat[m + 14] - camera.position.z);
         if (away < reach) around.push([away, t, i]);
       }
-      const share = Math.min(d > seen ? HAZY : 1, (height < LOW && thin.find(([m]) => d > m)?.[1]) || 1) * behind;
+      const share = Math.min(d > seen ? HAZY : 1, (height < LOW && thin.find(([m]) => d > m)?.[1]) || 1) * behind * (height < LOW ? 1 - THREE.MathUtils.smoothstep(d, 0.75 * seen, seen) : 1);
       if (upright && d < CARDS) {
         for (let i = 0, m = 0, n = d > 50 ? t.n * behind : t.n; i < n; i++, m += 16) flats.push([Math.hypot(t.mat[m + 12] - camera.position.x, t.mat[m + 14] - camera.position.z), t, i]);
       }

@@ -12,7 +12,7 @@ export const LOOKS = {
   // The seed gives the ground floor its blocks, see facade-shader.js. The ironwork on top of the bay's roof is left out.
   karlJohan22: { style: LANDSHOVDING, walls: ['#b99680'], seed: 172, sheet: '#944d4a', dormers: 1, towers: [[-2208.2, -1063.5, 2.15, 'swept', 0.4]], cap: '#a3604f' },
   // The two new houses between Kaptensgatan and Kommendörsgatan: on the aerial photo a pale green roof without chimneys, white balconies to the south and the west, none on Karl Johansgatan and Kommendörsgatan.
-  hangmattan: { style: LAMELLA, walls: ['#b5714f', '#b06c4a'], brick: 1, sober: 1, stack: 0, lights: 0, roof: 'gabled', sheet: '#adb9ac', felt: '#adb9ac', cap: '#adb9ac',
+  hangmattan: { style: LAMELLA, walls: ['#b5714f', '#b06c4a'], brick: 1, sober: 1, stack: 0, lights: 0, roof: 'gabled', sheet: '#b4b8ad', felt: '#b4b8ad', cap: '#b4b8ad',
     balcony: [[0.49, -0.872], [-0.872, -0.49]].map((to) => ({ cols: ['#e6e8e3'], every: 2, from: 1, to })) },
   // Kvarteret S:t Göran (page 292, with photos). Djurgårdsgatan 19 to 25, 1889 and 1890: large flats behind rich fronts, pale boards over a dark
   // rusticated ground floor, bays two floors high on brackets, small dormers in a steep roof of red sheet. In reality the bays have slanting sides

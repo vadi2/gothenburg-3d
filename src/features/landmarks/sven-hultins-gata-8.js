@@ -5,7 +5,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { ROOM, at, edges, lid } from './facade.js';
 
-const BRICK = paint('#6e4f47', 'brick'), PLUM = paint('#4d3835', 'brick'), COPPER = paint('#5d4640', 0), LINE = paint('#93a08c', 0), DARK = paint('#2f2d2b', 0), FELT = paint('#4b4f54', 'roofing'), CONCRETE = paint('#a19b8c', 'step'), PALE = paint('#c3c2ba', 'step');
+const BRICK = paint('#6e4f47', 'brick'), PLUM = paint('#4d3835', 'brick'), COPPER = paint('#5d4640', 0), LINE = paint('#93a08c', 0), DARK = paint('#2f2d2b', 0), FELT = paint('#4b4f54', 'roofing'), CONCRETE = paint('#a19b8c', 'concrete'), PALE = paint('#c3c2ba', 'step');
 const BRONZE = paint('#54382a', 0), FLAG = paint('#6d706b', 'step'), FIRED = paint('#92685a', 'brick'), DUSKY = paint('#7f5f58', 'brick'), CAP = paint('#b2aea2', 'step'), PATH = paint('#8c5143', 'step');
 const AT = [628.9, 2319.8], local = (list) => list.map(([x, z]) => [x - AT[0], z - AT[1]]);
 // Heights of the roofs in metres above the square.
