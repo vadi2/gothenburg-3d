@@ -29,26 +29,8 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-690, 3775) 10 x 110 m: in the game a smooth, blurred grey-green band with a jagged grey edge lies across the slope like a plastic sheet; in the photo a brown slope with heather and narrow ridges of rock.
 - (1060, 3980) 10 x 220 m: in the game a smeared grey-green band runs dead straight along the ridge from 975,3900 to 1135,4060, with a thin stone edge; in the photo (2021) a broad slope of rough rock with small pines.
 
-<<<<<<< HEAD
 ## T02, T46: trees, parks, playgrounds, cemeteries, allotments (6)
 - (-640, 2110) 250 x 200 m: the hill above Per Dubbsgatan: in the game scattered round trees on an even green and red-brown carpet; in the photo close wood and heath with rock showing in many places.
-=======
-## T02, T46: trees, parks, playgrounds, cemeteries, allotments (36)
-- **(1335, -580)** 75 x 75 m: in the game two rows with about 30 graves on a plain lawn; in the photo a cemetery with hundreds of gravestones in rows, two crossing gravel paths and a hedge round it.
-- **(1845, 960)** 100 x 90 m: the churchyard of Örgryte gamla kyrka: in the game loose graves on a sand field; in the photo close, straight rows of graves with hedges and trees. Above 160 m the game shows no grave at all, see the top.
-- **(-1812, 1590)** 30 x 130 m: cemetery along the tramway: in the game loose graves on lawn with three thin paths; in the photo close rows of some 200 graves with stone kerbs and hedges between two broad reddish gravel walks. Above 160 m the game shows no grave at all, see the top.
-- **(-1720, 1555)** 60 x 120 m: in the game bright lawn with about 30 single trees and flat grey stains; in the photo a dense wood on bare rock from the houses in the east to the block in the west, no lawn.
-- **(-1000, 4141)** 98 m long: Axlemossen: a dead straight line runs through the lake from west to east. North of it the water is light grey-green, south of it nearly black, and a thin yellow edge lies between them; in the photo one dark brown-black lake.
-- **(-480, 4132)** 110 m long here: a dead straight seam in the ground from west to east: north of it bright green with red-brown spots, south of it smooth yellow-green lawn, and the path changes colour there as well; in the photo one and the same brown heath.
-- (1350, -800) 130 x 100 m: in the game the fort hill is mown lawn with a few pale rock spots; in the photo bare brown rock with scrub all round its north and west sides.
-- (-1872, -515) 300 x 25 m: in the game a dense tall strip of wood; in the photo open rough grass with a few thin saplings.
-- (-1262, 1412) 18 x 110 m: in the game the slope between the houses is a bare green strip with grey rock streaks and five small trees; in the photo it is a closed belt of trees along the whole length.
-- (-1245, 1690) 25 x 110 m: in the game an open bright lawn strip between wood and block; in the photo the wood on rock reaches a gravel yard 8 m wide behind the block.
-- (-740, 1230) 90 x 110 m: Skansberget, west side: in the game open bright lawn with single trees; in the photo brushwood and trees over the whole slope, no lawn.
-- (-640, 2110) 250 x 200 m: the hill above Per Dubbsgatan: in the game scattered round trees on an even green and red-brown carpet; in the photo close wood and heath with rock showing in many places.
-- (515, 2945) 50 x 70 m: in the game the inside of the tram loop is an open lawn with four trees; in the photo the northern half is rock and dense wood.
-- (1482, 2505) 70 x 80 m: in the game a mown lawn with a few rock spots; in the photo a brown reed bed with wet ground and scrub, sharply bordered by the pitch.
->>>>>>> origin/main
 - (1890, 2530) 100 x 130 m: in the game allotments are sheds, hedges and a few beds on one lawn; in the photo every plot is densely filled with beds, hedges, fruit trees, greenhouses and paths.
 - (-1150, 3465) 50 x 80 m: allotments: in the game about 25 square plots like a chessboard, apart from each other on a lawn; in the photo over 100 narrow plots, dug and dark, with sheds, barrels, fences.
 - (-180, 3110) 250 x 250 m: Änggårdsbergen: in the game tiny dark bushes (3 m across) far apart on bright green ground; in the photo a closed pine wood with crowns of 6-8 m and no green ground at all.
