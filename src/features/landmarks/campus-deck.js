@@ -6,7 +6,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { ROOM, UNLIT, at, edges, lid, wall } from './facade.js';
 
 const STEEL = paint('#70492f', 0), SEEN = paint('#936a50', 0), RIB = paint('#5e3a28', 0), SHEET = paint('#86593f', 0), GREEN = paint('#3c7056', 0), GREEN_SEEN = paint('#6f9a80', 0), GREEN_RIB = paint('#1f4e37', 0);
-const CONCRETE = paint('#a9a69e', 'step'), FLOOR = paint('#7c7a77', 'step'), HOUSE = paint('#6d7276', 'step'), FELT = paint('#6a7075', 'roofing'), FRAME = paint('#23292e', 0), SHUT = paint('#1c2022', 0), SOIL = paint('#5b5538', 0);
+const CONCRETE = paint('#a9a69e', 'concrete'), FLOOR = paint('#7c7a77', 'step'), HOUSE = paint('#6d7276', 'step'), FELT = paint('#6a7075', 'roofing'), FRAME = paint('#23292e', 0), SHUT = paint('#1c2022', 0), SOIL = paint('#5b5538', 0);
 const PLATES = ['#1f2f52', '#2b6b9c', '#2b8f97', '#c6bd3c', '#b8b48c', '#1f2f52', '#c6bd3c'].map((hex) => paint(hex, 0));
 
 export const AT = [716, 2335], FOOT = [717, 2371]; // the origin, and a spot on the lane at the glazed corner: 46.8 m above the sea

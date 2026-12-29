@@ -6,7 +6,7 @@ import { hash01 } from '../../core/geo.js';
 import { edges, rect } from './facade.js';
 import { at } from './school-jarntorget.js';
 
-const RAW = paint('#a9a69d', 'step'), FRESH = paint('#8e8c85', 'step'), GRAVEL = paint('#6f6b64', 'ochre'), TRACK = paint('#66625b', 'ochre'), WET = paint('#3c3f41', 0), STEEL = paint('#8f9598', 0), RUST = paint('#54392e', 0), DARK = paint('#242628', 0), YELLOW = paint('#d2a21f', 0), PLY = paint('#b08d5b', 'wood'), FORM = paint('#c08a2a', 0), NET = paint('#b5482c', 0), WHITE = paint('#d5d5d0', 0), LAMP = paint('#ff3a24', 'enamel');
+const RAW = paint('#a9a69d', 'concrete'), FRESH = paint('#8e8c85', 'concrete'), GRAVEL = paint('#6f6b64', 'ochre'), TRACK = paint('#66625b', 'ochre'), WET = paint('#3c3f41', 0), STEEL = paint('#8f9598', 0), RUST = paint('#54392e', 0), DARK = paint('#242628', 0), YELLOW = paint('#d2a21f', 0), PLY = paint('#b08d5b', 'wood'), FORM = paint('#c08a2a', 0), NET = paint('#b5482c', 0), WHITE = paint('#d5d5d0', 0), LAMP = paint('#ff3a24', 'enamel');
 const SITE = [[-16.5, -41.4], [44, -41.4], [44, 6], [1, 56.5], [-16.5, 47]], WEST = [[-18.5, 88], [-54, 130], [-90, 118], [-80, 62.5], [-13, 73.5]];
 const thin = (a, b, w) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = ((b[1] - a[1]) / l) * w, z = (-(b[0] - a[0]) / l) * w; return [[a[0] + x, a[1] + z], [b[0] + x, b[1] + z], [b[0] - x, b[1] - z], [a[0] - x, a[1] - z]]; };
 /** The western fence leaves a gate of nine metres in its side towards the streets, so that one can ride in. */

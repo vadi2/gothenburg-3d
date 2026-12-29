@@ -10,7 +10,7 @@ import { onWall } from './on-wall.js';
 import { car } from './kville-car-park.js';
 
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0], DOWN = [0, -1, 0];
-const CONCRETE = paint('#aaa8a0', 'step'), VOID = flat('#292a29'), CEIL = flat('#5b5a55'), LAMP = paint('#e2dfd1', 'paneLit'), WHITE = flat('#dfe0dc'), POST = flat('#7d8486');
+const CONCRETE = paint('#aaa8a0', 'concrete'), VOID = flat('#292a29'), CEIL = flat('#5b5a55'), LAMP = paint('#e2dfd1', 'paneLit'), WHITE = flat('#dfe0dc'), POST = flat('#7d8486');
 const PALE = paint('#8f8b82', 'step'), CELLS = flat('#2b3440'), GAP = flat('#a9b0b3'), HUT = flat('#8d9699');
 const ASPHALT = paint('#55575a', 'step'), LANE = flat('#a29d96');
 const FLOOR = 2.9, PARAPET = 0.95, IN = 5.5; // m between floors, from the deck to its edge, one sees in
