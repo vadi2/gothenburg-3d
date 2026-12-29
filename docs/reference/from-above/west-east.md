@@ -394,7 +394,7 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-2375, 3870) 25 x 90 m: in the game narrow kerbed streets with lawn between them on the west side of the loop; in the photo a wide asphalt street with a cycle path and bus stop, up to 22 m across.
 - (-2297, 3733) 10 x 75 m: in the game a kerbed street with pavements and driving cars runs down into the courtyard; in the photo only a narrow paved path along the house.
 
-## T48: Eriksberg, Sannegården, Hisingen in the west (37)
+## T48: Eriksberg, Sannegården, Hisingen in the west (36)
 - **(-3777, -1880)** 30 x 68 m: in the game a lawn between the two red-roofed slabs; in the photo a dark sedum deck with a huge flower tendril in grey and white, 60 m long, known only from the air.
 - **(-3050, -2380)** 60 x 100 m: in the game the whole schoolyard is lawn; in the photo it is asphalt and paving from wall to wall, with sand yards, play equipment and a double row of trees.
 - **(-3830, -1395)** 80 x 75 m: in the game the schoolyard is lawn with paths; in the photo it is all paved, with two large green rubber fields, sand yards and play houses.
@@ -407,7 +407,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - **(-2719, -1072)** 30 x 18 m: in the game no building, only bare paving; in the photo a white angular entrance building with a forecourt.
 - **(-2683, -1045)** 45 x 13 m: in the game nothing stands here; in the photo a long pale-roofed block along the street.
 - **(-2682, -580)** 45 x 50 m: in the game a plain grey hall with a ridged roof; in the photo a square block with two open light wells and brown roof strips in a frame.
-- **(-2635, -590)** 40 x 85 m: in the game bare cracked paving with weeds; in the photo a marked asphalt car park, five double rows with about 90 cars.
 - **(-2606, 512)** in the photo a footbridge runs from the roof of the glass-fronted building to the lookout on the rock; in the game the lookout has none.
 - **(-2428, 291)** 76 x 6 m: in the game open water; in the photo a long curved floating pier in four pieces lies off the quay.
 - **(-3457, 793)** 35 x 25 m: in the game open water up to a plain straight edge; in the photo a great stepped timber deck fills the head of the basin, with broad stone steps on both sides.

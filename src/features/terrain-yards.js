@@ -170,6 +170,10 @@ const EMPTY = [
   [838, -1222, 905, -1262, 937, -1270, 1008, -1152, 1008, -1140, 884, -1069, 838, -1150], // Gullbergsvass: a car park, a knoll and bare gravel
   [1040, -1035, 1180, -1082, 1325, -1112, 1304, -1045, 1100, -865, 1040, -950], // the old goods yard
   [120, -665, 170, -665, 200, -600, 186, -575, 148, -548, 125, -630], // the car park east of Lilla Bommen
+  [-795, -2300, -770, -2370, -690, -2395, -655, -2392, -595, -2325, -595, -2225, -800, -2225], // the bus depot on Deltavägen, traffic/inner-depots.js
+  [735, -1690, 772, -1705, 795, -1625, 760, -1612, 738, -1650], // the car park of gravel on Ringön, the same
+  [48, -1434, 124, -1457, 140, -1404, 120, -1380, 98, -1390], // the car park behind the halls on Ringön, pipeline/inner_car_parks.py
+  [-2660, -642, -2606, -646, -2608, -548, -2636, -548], // the one on Regulusgatan, the same
   [-3025, 142, -2932, 69, -2910, 84, -2910, 140, -2954, 180, -3025, 180], // the rough ground at the end of Säterigatan, far/sannegarden-courts.js
 ];
 
