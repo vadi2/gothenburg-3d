@@ -1,6 +1,6 @@
 // Centralstationen, the station house of 1858 towards Drottningtorget: yellow brick with piers and a frieze of small arches, a steep cut-off roof
 // of sheet laid on the diagonal over the middle, a clock in a dormer, corner houses with roofs of their own, and glazed verandas between them.
-// The eaves are the city's own (base map): middle 10.6 m, corner houses 10.5, wings 8.6, verandas 4.4 to 4.9, the low house to the east and the hall 6.
+// The eaves are measured, from the city's open base map (Baskarta, less 2.2 m for the sea): middle 10.6 m, corner houses 10.5, wings 8.6, verandas 4.4 to 4.9, the low house to the east and the hall 6.
 // Bays, windows and hoods were measured in photographs of the front, ridges and roof lights in air photographs from 2023 and 2025.
 // Guesses: the walls towards Nils Ericsonsplatsen, the number of bays in the low house to the east, and how high the hall's roof light stands.
 import { C, paint } from '../../core/landmark-kit.js';
@@ -11,12 +11,12 @@ import { LETTERS } from './station-entrances.js';
 import { arch } from './two-bricks.js';
 
 const flat = (h) => paint(h, 0), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper');
-const WALL = paint('#b49a7c', 'brickLit'), HEAD = paint('#9d8364', 'brickLit'), PLAIN = brick('#b39a7d'), EAST = brick('#b48b69'), PLINTH = paint('#8d8371', 'step');
+const WALL = paint('#b49a7c', 'brickLit'), HEAD = paint('#9d8364', 'brickLit'), PLAIN = brick('#b39a7d'), COURSE = brick('#9d8365'), EAST = brick('#b48b69'), PLINTH = paint('#8d8371', 'step');
 const ROOF = paint('#777f88', 36), LEAD = sheet('#7d868a'), DARK = sheet('#4d5356'), FELT = paint('#5c6063', 'roofing'), GREEN = sheet('#6c9384');
-const SASH = flat('#38403f'), STEEL = flat('#2c3032'), IRON = flat('#25282a'), VERANDA = paint('#5b3f37', 'wood'), CANVAS = flat('#b9ad97'), LINING = flat('#978c76'), BLUE = flat('#2b4666'), STONE = flat('#8b8370');
-const NEON = paint('#b9dcec', 138), GLOW = paint('#4f93c4', 170), LINE = paint('#f4efe2', 42); // the name in blue tubes; a line of light under the eaves
+const SASH = flat('#38403f'), STEEL = flat('#2c3032'), IRON = flat('#25282a'), VERANDA = paint('#54423a', 'wood'), CANVAS = flat('#b9ad97'), LINING = flat('#978c76'), BLUE = flat('#2b4666'), STONE = flat('#8b8370');
+const NEON = paint('#b9dcec', 138), GLOW = paint('#4f93c4', 170), LINE = paint('#f4efe2', 42); // the name in blue tubes; a line of light under the eaves, also the clock's dial
 
-const MID = 1.75, PITCH = 2.59, EAVE = 10.6, CORNER = 10.5, WING = 8.6, FRONT = [0, 1];
+const MID = 1.75, PITCH = 2.59, EAVE = 10.6, CORNER = 10.5, WING = 8.6, DORMER = 1.6, FRONT = [0, 1];
 
 export default [
   { name: 'Centralstationen', at: [390, -160], origin: [387, -142], heading: 18.2, door: [1.7, 2], hall: true, fine: true, build: station },
@@ -29,7 +29,7 @@ function station(p, f, drop) {
 
   // The middle: seven bays, the three doors in the middle ones.
   const middle = rect(-7.7, 11.2, -16, 0), [, right, front, left] = edges(middle);
-  body(f, middle, drop, EAVE);
+  body(f, middle, drop, EAVE, true);
   const bay = (i) => MID + (i - 3) * PITCH;
   for (let i = 0; i < 7; i++) {
     const x = bay(i);
@@ -40,14 +40,13 @@ function station(p, f, drop) {
       arch(f, front, 11.2 - x, 3.1, 1.75, 0.87, 0.32, HEAD, 0.05);
     } else ground(f, front, 11.2 - x, lower);
   }
-  for (let i = 0; i < 8; i++) if (i !== 3 && i !== 4) pier(f, front, front.len - (bay(i) - PITCH / 2 + 7.7), 0, EAVE);
-  for (const i of [3, 4]) f.block(bay(i) - PITCH / 2, 0, ...FRONT, 0.52, 0, 9.05, 0.2, WALL); // these two carry the dormer
-  for (const [e, sign] of [[right, 1], [left, -1]]) for (const d of [0.35, 2.9]) pier(f, e, sign > 0 ? e.len - d : d, d < 1 ? 0 : 5, EAVE);
+  for (let i = 0; i < 8; i++) if (i !== 3 && i !== 4) pier(f, front, front.len - (bay(i) - PITCH / 2 + 7.7), -drop, EAVE);
+  for (const i of [3, 4]) f.block(bay(i) - PITCH / 2, 0, ...FRONT, 0.52, -drop, 9.05, 0.2, WALL); // these two carry the dormer
+  for (const [e, sign] of [[right, 1], [left, -1]]) for (const d of [0.35, 2.9]) pier(f, e, sign > 0 ? e.len - d : d, d < 1 ? -drop : 5, EAVE);
   frieze(f, front, EAVE); frieze(f, right, EAVE); frieze(f, left, EAVE);
-  f.drain(front, front.len - (bay(1) + PITCH / 2 + 7.7) + 0.42, -drop, EAVE - 0.3, { out: 0.16 }); f.drain(front, front.len - (bay(5) - PITCH / 2 + 7.7) - 0.42, -drop, EAVE - 0.3, { out: 0.16 });
+  for (const i of [1, 4]) f.drain(front, front.len - (bay(i) + PITCH / 2 + 7.7), -drop, EAVE - 0.3, { out: 0.26 });
   const top = rect(MID - 6.6, MID + 6.6, -13.2, -2.9);
-  f.slope(rect(-8.15, 11.65, -16.4, 0.45), top, EAVE, 14.2, ROOF); f.quad(FELT, ...top.map(([x, z]) => [x, 14.2, z]), [0, 1, 0]);
-  f.band(middle, EAVE - 0.16, EAVE, 0.47, DARK);
+  mainRoof(f, top); rim(f, middle, EAVE - 0.16, EAVE, 0.47, DARK, true);
   f.band(top, 14.12, 14.26, 0.06, LEAD);
   top.forEach((c, i) => { cresting(f, c, top[(i + 1) % 4], 14.24); finial(p, c, 14.2, 1.25); });
   dormer(p, f);
@@ -56,29 +55,48 @@ function station(p, f, drop) {
   // The wings step back behind their verandas; the roof runs from the middle into the corner houses.
   for (const s of [-1, 1]) {
     const x0 = s < 0 ? -21.3 : 11, x1 = s < 0 ? -7.5 : 25.25, c = s < 0 ? -13.9 : 17.6, w = rect(x0, x1, -16, -4.1), e = edges(w)[2];
-    f.walls(w, 0, WING, PLAIN); f.hip(x0, x1, -16, -4.1, WING, 12, ROOF, { over: 0.4, end: 0, wall: PLAIN });
+    f.walls(w, 0, WING, PLAIN); f.hip(x0 - 0.7, x1 + 0.7, -16, -4.1, WING, 12, ROOF, { over: 0.4, end: 0, wall: PLAIN }); // its ends lie inside the roofs beside it
     for (let i = -2; i <= 2; i++) { f.window(c + i * 2.4, -4.1, ...FRONT, 5.4, 1.15, 1.5, upper); hood(f, c + i * 2.4, -4.1, FRONT, 6.6, 0.85); }
-    f.band(w, WING - 0.14, WING, 0.42, DARK); f.band(w, 5.02, 5.14, 0.06, HEAD); teeth(f, e, WING - 0.5);
+    f.band(w, WING - 0.14, WING, 0.42, DARK); f.band(w, 5.02, 5.14, 0.06, COURSE); toothing(f, e, WING - 0.5);
     veranda(f, s < 0 ? -21.1 : 11.2, s < 0 ? -7.7 : 25.05, s, drop, lower);
     // The corner house: two bays wide, its ridge running back from the square.
     const [a0, a1] = s < 0 ? [-27.4, -21.1] : [25.05, 31.4], h = rect(a0, a1, -16, -1.2), E = edges(h), F = E[2], m = (a0 + a1) / 2;
     body(f, h, drop, CORNER);
     for (const u of [-1.35, 1.35]) { f.window(m + u, -1.2, ...FRONT, 5.35, 1.2, 2.4, upper); hood(f, m + u, -1.2, FRONT, 7.2, 0.9); ground(f, F, F.len / 2 - u, lower); }
-    for (const t of [0.3, F.len / 2, F.len - 0.3]) pier(f, F, t, 0, CORNER);
+    for (const t of [0.3, F.len / 2, F.len - 0.3]) pier(f, F, t, -drop, CORNER);
     const side = E[s < 0 ? 3 : 1], along = (d) => (s < 0 ? d : side.len - d);
     for (const d of [1.7, 4.3]) { const [x, z] = at(side, along(d)); f.window(x, z, ...side.n, 5.35, 1.2, 2.4, upper); hood(f, x, z, side.n, 7.2, 0.9); ground(f, side, along(d), lower); }
-    for (const d of [0.3, 3, 5.7]) pier(f, side, along(d), 0, CORNER);
+    for (const d of [0.3, 3, 5.7]) pier(f, side, along(d), -drop, CORNER);
     for (const q of [F, E[1], E[3]]) frieze(f, q, CORNER);
     f.hip(a0, a1, -16, -1.2, CORNER, 13.9, ROOF, { over: 0.42, end: 2.9 }); f.band(h, CORNER - 0.16, CORNER, 0.45, DARK);
     cresting(f, [m, -4.1], [m, -13.1], 13.86); finial(p, [m, -4.1], 13.8, 1.1); finial(p, [m, -13.1], 13.8, 1.1);
   }
-  for (const [x, z] of [[-14.4, -12.8], [18.1, -12.8]]) f.chimney(x, z, 10, 13.2, 0.9, 1.4, HEAD);
+  for (const [x, z] of [[-14.4, -12.8], [18.1, -12.8]]) f.chimney(x, z, 10, 13.2, 0.9, 1.4, COURSE);
 }
 
 /** Brick walls on a stone foot, with the two courses between the floors. */
-function body(f, ring, drop, eave) {
+function body(f, ring, drop, eave, gap = false) {
   f.band(ring, -drop, 0.42, 0.1, PLINTH); f.walls(ring, 0.42, eave, WALL);
-  f.band(ring, 4.88, 5, 0.07, HEAD); f.band(ring, 4.45, 4.53, 0.05, HEAD); f.band(ring, eave - 0.24, eave - 0.18, 0.3, LINE);
+  f.band(ring, 4.88, 5, 0.07, HEAD); f.band(ring, 4.45, 4.53, 0.05, HEAD); rim(f, ring, eave - 0.24, eave - 0.18, 0.3, LINE, gap);
+}
+
+/** A band under the eaves; with `gap` it leaves out the width of the clock dormer on the front. */
+function rim(f, ring, y0, y1, out, hex, gap) {
+  if (!gap) { f.band(ring, y0, y1, out, hex); return; }
+  const [back, right, front, left] = edges(ring), z = front.a[1];
+  for (const e of [right, left]) f.block(...at(e, e.len / 2), ...e.n, e.len + 2 * out, y0, y1, out, hex);
+  f.block(...at(back, back.len / 2), ...back.n, back.len, y0, y1, out, hex);
+  for (const [a, b] of [[front.b[0], MID - DORMER], [MID + DORMER, front.a[0]]]) f.block((a + b) / 2, z, ...FRONT, b - a, y0, y1, out, hex);
+}
+
+/** The steep roof of the middle, cut off level. In front it is open below the clock dormer, whose brick comes up through the eaves. */
+function mainRoof(f, top) {
+  const Y = 14.2, T = top.map(([x, z]) => [x, Y, z]), L = rect(-8.15, 11.65, -16.4, 0.45).map(([x, z]) => [x, EAVE, z]), z0 = L[2][2], z1 = T[2][2];
+  f.quad(ROOF, L[0], L[1], T[1], T[0], [0, 1, -1]); f.quad(ROOF, L[1], L[2], T[2], T[1], [1, 1, 0]); f.quad(ROOF, L[3], L[0], T[0], T[3], [-1, 1, 0]);
+  for (const s of [-1, 1]) { const x = MID + s * DORMER, k = s < 0 ? 3 : 2; f.quad(ROOF, L[k], [x, EAVE, z0], [x, Y, z1], T[k], [0, 1, 1]); }
+  const k = 0.3, y = EAVE + (Y - EAVE) * k, z = z0 + (z1 - z0) * k; // over the dormer the slope begins behind the foot of its roof
+  f.quad(ROOF, [MID - DORMER, y, z], [MID + DORMER, y, z], [MID + DORMER, Y, z1], [MID - DORMER, Y, z1], [0, 1, 1]);
+  f.quad(FELT, ...T, [0, 1, 0]);
 }
 
 /** A wide round-headed window of the ground floor with its hood. */
@@ -96,12 +114,12 @@ function pier(f, e, t, y0, eave, w = 0.52) {
   f.quad(HEAD, P(-h, top, 0), P(h, top, 0), P(h, top, 0.24), P(-h, top, 0.24), [0, -1, 0]);
 }
 
-const teeth = (f, e, y) => { corbels(f.fine, e, y, PLAIN, { pitch: 0.36, w: 0.13, h: 0.3, d: 0.11 }); const m = at(e, e.len / 2); f.block(...m, ...e.n, e.len, y, y + 0.36, 0.11, PLAIN); };
+const toothing = (f, e, y) => { corbels(f.fine, e, y, PLAIN, { pitch: 0.36, w: 0.13, h: 0.3, d: 0.11 }); const m = at(e, e.len / 2); f.block(...m, ...e.n, e.len, y, y + 0.36, 0.11, PLAIN); };
 /** Small arches under a course, and an openwork band of upright bricks over it. */
 function frieze(f, e, eave) {
   const m = at(e, e.len / 2);
   corbels(f.fine, e, eave - 1.05, WALL, { pitch: 0.36, w: 0.13, h: 0.32, d: 0.12 }); f.block(...m, ...e.n, e.len, eave - 1.05, eave - 0.9, 0.12, HEAD);
-  corbels(f.fine, e, eave - 0.45, HEAD, { pitch: 0.24, w: 0.1, h: 0.36, d: 0.1 }); f.block(...m, ...e.n, e.len, eave - 0.45, eave - 0.25, 0.14, WALL);
+  corbels(f.fine, e, eave - 0.45, HEAD, { pitch: 0.24, w: 0.1, h: 0.36, d: 0.13 }); f.block(...m, ...e.n, e.len, eave - 0.45, eave - 0.25, 0.14, WALL);
 }
 
 /** Canvas hood: hoops that turn out from the two lower corners, `r` in radius, so that it bulges like a quarter of a ball. */
@@ -110,7 +128,10 @@ function hood(f, x, z, n, y, r) {
   const q = (i, k, inner = 0) => { const a = (Math.PI * i) / STEPS, t = (Math.PI / 2) * (1 - k / HOOPS) * 0.94, l = r - inner; return P(Math.cos(a) * l, y + Math.sin(a) * Math.sin(t) * l, 0.06 + Math.sin(a) * Math.cos(t) * l); };
   for (let k = 0; k < HOOPS; k++) for (let i = 0; i < STEPS; i++) {
     const a = (Math.PI * (i + 0.5)) / STEPS, u = Math.cos(a), v = Math.sin(a) * 0.75, d = [n[1] * u + n[0] * v, v, -n[0] * u + n[1] * v];
-    f.quad(CANVAS, q(i, k), q(i + 1, k), q(i + 1, k + 1), q(i, k + 1), d); f.quad(LINING, q(i, k, 0.03), q(i + 1, k, 0.03), q(i + 1, k + 1, 0.03), q(i, k + 1, 0.03), d.map((c) => -c));
+    for (const [g, hex, inner, dir] of [[f, CANVAS, 0, d], [f.fine, LINING, 0.03, d.map((c) => -c)]]) { // at the two lower corners all hoops meet
+      if (i === 0 || i === STEPS - 1) g.tri(hex, q(i ? STEPS : 0, k, inner), q(i || 1, k, inner), q(i || 1, k + 1, inner), dir);
+      else g.quad(hex, q(i, k, inner), q(i + 1, k, inner), q(i + 1, k + 1, inner), q(i, k + 1, inner), dir);
+    }
   }
 }
 
@@ -126,8 +147,8 @@ const finial = (p, [x, z], y, h) => { p.limb([x, y, z], [x, y + h, z], 0.045, 0.
 
 /** The clock dormer over the doors: brick up through the eaves, the arms over the clock, a steep stump of a roof with a railing, and the flagpole. */
 function dormer(p, f) {
-  const N = FRONT, w = rect(MID - 1.6, MID + 1.6, -3, 0.2);
-  f.block(MID, 0, ...N, 3.2, 9.05, 11.5, 0.2, WALL); f.walls(w, EAVE, 11.5, WALL);
+  const N = FRONT, w = rect(MID - DORMER, MID + DORMER, -3, 0.2);
+  f.block(MID, 0, ...N, 2 * DORMER, 9.05, 11.5, 0.2, WALL); f.walls(w, EAVE, 11.5, WALL);
   for (const s of [-1, 1]) f.block(MID + s * 1.33, 0.2, ...N, 0.5, 9.05, 11.3, 0.1, WALL);
   corbels(f.fine, { a: [MID + 1.05, 0.2], b: [MID - 1.05, 0.2], len: 2.1, n: N }, 11.3, HEAD, { pitch: 0.3, w: 0.12, h: 0.2, d: 0.1 });
   f.band(w, 11.4, 11.62, 0.4, DARK);
@@ -138,7 +159,7 @@ function dormer(p, f) {
     for (const h of [0.12, 0.42, 0.68]) p.limb([c[0], Y + h, c[1]], [d[0], Y + h, d[1]], 0.02, 0.02, IRON, 4);
     for (let k = 1; k < 7; k++) { const x = c[0] + ((d[0] - c[0]) * k) / 7, z = c[1] + ((d[1] - c[1]) * k) / 7; p.limb([x, Y, z], [x, Y + 0.68, z], 0.012, 0.012, IRON, 4); }
   });
-  f.clock(MID, 0.22, ...N, 9.62, 0.53);
+  f.clock(MID, 0.22, ...N, 9.62, 0.53); p.disc(0.51, LINE, MID, 9.62, 0.22, ...N, 0.145); // the dial is lit after dark
   // The arms: a crowned shield between two supporters, as one weathered relief.
   f.block(MID, 0.2, ...N, 0.5, 10.3, 10.78, 0.14, STONE); f.block(MID, 0.2, ...N, 0.4, 10.78, 10.98, 0.18, STONE); f.block(MID, 0.2, ...N, 1.3, 10.22, 10.32, 0.16, STONE);
   for (const s of [-1, 1]) { p.limb([MID + s * 0.52, 10.3, 0.27], [MID + s * 0.36, 10.86, 0.28], 0.12, 0.08, STONE, 6); p.ball(0.1, STONE, MID + s * 0.38, 10.92, 0.29); }
@@ -188,14 +209,14 @@ function veranda(f, x0, x1, side, drop, o) {
 /** The low house to the east with its piers and round-headed windows, in a redder brick, under a flat roof. */
 function east(p, f, drop, o) {
   const ring = rect(31.2, 66.6, -16.4, -7), [, end, front] = edges(ring), TOP = 6.2, n = 9;
-  f.band(ring, -drop, 0.42, 0.08, PLINTH); f.walls(ring, 0.42, TOP, EAST); f.band(ring, TOP - 0.7, TOP - 0.58, 0.1, HEAD); f.band(ring, TOP - 0.12, TOP + 0.06, 0.16, DARK);
+  f.band(ring, -drop, 0.42, 0.08, PLINTH); f.walls(ring, 0.42, TOP, EAST); f.band(ring, TOP - 0.7, TOP - 0.58, 0.1, COURSE); f.band(ring, TOP - 0.12, TOP + 0.06, 0.16, DARK);
   f.quad(FELT, ...ring.map(([x, z]) => [x, TOP - 0.02, z]), [0, 1, 0]);
   for (const [e, k, skip] of [[front, n, 0], [end, 2, 0]]) {
     for (let i = 0; i < k; i++) {
       const t = 0.3 + ((e.len - 0.6) * (i + 0.5)) / k, [x, z] = at(e, t);
       if (e === front && i % 4 === 2) f.door(x, z, ...e.n, 2.5, 1.5, { glass: STEEL, door: true, panes: true, frame: STEEL, fw: 0.05, bars: [1, 1] }), f.window(x, z, ...e.n, 2.65, 1.7, 1.35, { ...o, arch: true, bars: [1, 0] });
       else f.window(x, z, ...e.n, 0.95, 1.7, 3.05, o);
-      arch(f, e, t, 3.17, 1.75, 0.87, 0.3, HEAD, 0.05); hood(f, x, z, e.n, 3, 1.1);
+      arch(f, e, t, 3.17, 1.75, 0.87, 0.3, COURSE, 0.05); hood(f, x, z, e.n, 3, 1.1);
     }
     for (let i = 0; i <= k; i++) { const [x, z] = at(e, 0.3 + ((e.len - 0.6) * i) / k); f.block(x, z, ...e.n, 0.6, 0.42, TOP - 0.7, 0.16, EAST); }
     corbels(f.fine, e, TOP - 0.7, EAST, { pitch: 0.4, w: 0.15, h: 0.26, d: 0.1 });
@@ -205,13 +226,14 @@ function east(p, f, drop, o) {
 /** The old train hall behind, a waiting hall today: low walls, a wide roof and on it the long light with glass to the north. */
 function hall(p, f, drop, o) {
   const ring = rect(-43.3, 47.6, -45.9, -16.3), link = rect(-31.3, -27.2, -16.5, -7.7), [, right, , left] = edges(ring);
-  for (const [r, y] of [[ring, 6], [link, 5.4]]) { f.band(r, -drop, 0.42, 0.08, PLINTH); f.walls(r, 0.42, y, PLAIN); f.band(r, y - 0.55, y - 0.45, 0.08, HEAD); f.band(r, y - 0.14, y + 0.05, 0.2, DARK); }
+  for (const [r, y] of [[ring, 6], [link, 5.4]]) { f.band(r, -drop, 0.42, 0.08, PLINTH); f.walls(r, 0.42, y, PLAIN); f.band(r, y - 0.55, y - 0.45, 0.08, COURSE); f.band(r, y - 0.14, y + 0.05, 0.2, DARK); }
   f.quad(FELT, ...link.map(([x, z]) => [x, 5.38, z]), [0, 1, 0]);
   f.hip(-43.3, 47.6, -45.9, -16.3, 6, 9.4, LEAD, { over: 0.15, end: 10 });
   const x0 = -29, x1 = 33, z0 = -35, z1 = -27, m = (z0 + z1) / 2, light = rect(x0, x1, z0, z1);
   f.walls(light, 7.6, 10.2, DARK); f.row(edges(light)[2], 24, 9.1, 2.1, 0.85, { ...o, arch: false, bars: [2, 0], depth: 0.08, lit: 1 });
   f.hip(x0, x1, z0, z1, 10.2, 12.2, DARK, { over: 0.2, end: 0, wall: DARK });
-  f.quad(C.cabGlass, [x0 + 0.3, 10.24, z0 + 0.1], [x1 - 0.3, 10.24, z0 + 0.1], [x1 - 0.3, 12.18, m - 0.12], [x0 + 0.3, 12.18, m - 0.12], [0, 1, -0.5]);
+  const pane = (z) => 10.24 + ((z - z0 + 0.2) * 2) / (m - z0 + 0.2), a = z0 + 0.2, b = m - 0.15; // 4 cm over the slope of that roof
+  f.quad(C.cabGlass, [x0 + 0.3, pane(a), a], [x1 - 0.3, pane(a), a], [x1 - 0.3, pane(b), b], [x0 + 0.3, pane(b), b], [0, 1, -0.5]);
   for (const [e, n] of [[left, 8], [right, 6], [edges(link)[3], 3]]) f.row(e, n, 1, 1.6, e.len > 12 ? 4.1 : 3.4, { ...o, margin: e.len > 12 ? 1 : 0.6 });
   // Towards Nils Ericsonsplatsen a canopy of green copper runs along the whole end.
   const [x, z] = at(left, left.len / 2); f.block(x, z, ...left.n, left.len - 0.4, 5.15, 5.35, 1.3, GREEN);
