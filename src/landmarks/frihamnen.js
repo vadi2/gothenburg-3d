@@ -200,12 +200,15 @@ function mast(s, u, v, h = 27) {
 }
 
 // ---- Low sheds ---------------------------------------------------------------------------------------------------------------------
-/** Magasin D: three gables side by side towards the open ground in the south-east, black roofs, dark red doors. */
+/** Magasin D: three gables side by side towards the open ground in the south-east, dark red doors. On the grey roofs the south-western half of
+ *  each stands higher over most of its length, with a wall along the ridge: `STEPS`, the ends of the three walls in the aerial photo of 2025. */
+const STEPS = [[[-327, 1068], [-354, 1091]], [[-313, 1083], [-343, 1110]], [[-299, 1099], [-333, 1128]]], GREY_ROOF = '#69767d', DARK_ROOF = '#2b3138', BLUE_ROOF = '#4f5c68';
 function magasinD(s, ring) {
   if (!ring) return;
   paint(s);
   const [a, b] = from(ring, 0.2, -1), f = frame(s, a, b), G = f.l / 3, EAVES = 3.9, RIDGE = 6.5;
-  const w = hall(s, ring.map(f.to), 0, [0, 1, 2].flatMap((i) => [[i * G, EAVES, (i + 0.5) * G, RIDGE], [(i + 0.5) * G, RIDGE, (i + 1) * G, EAVES]]), { wall: STUCCO, roof: BLACK });
+  const w = hall(s, ring.map(f.to), 0, [0, 1, 2].flatMap((i) => [[i * G, EAVES, (i + 0.5) * G, RIDGE], [(i + 0.5) * G, RIDGE, (i + 1) * G, EAVES]]), { wall: STUCCO, roof: GREY_ROOF });
+  for (const ends of STEPS) step(s, ends.map(f.to), f.to([-299, 1099])[0] > f.to([-327, 1068])[0] ? 1 : -1, G, EAVES, RIDGE);
   for (const q of w) {
     const n = Math.max(1, Math.round(q.l / 5.4)), d = q.l / n, front = Math.abs(q.at(0, 0)[1]) < 1 && Math.abs(q.at(q.l, 0)[1]) < 1;
     q.face(0, q.l, -1.2, 0.35, PLINTH, 0.05); q.face(0, q.l, 3.35, 3.5, PIER, 0.07);
@@ -219,8 +222,23 @@ function magasinD(s, ring) {
   return [ring];
 }
 
+/** The higher half of one of those roofs, its wall towards `side` along u. How high the wall is (2 m) comes from its shadow. */
+function step(s, [[u0, v0], [u1, v1]], side, G, EAVES, RIDGE) {
+  const u = (Math.floor((u0 + u1) / 2 / G) + 0.5) * G, low = u - side * (G / 2 - 0.3), [a, b] = v0 < v1 ? [v0, v1] : [v1, v0], top = RIDGE + 2, foot = EAVES + 0.12;
+  s.quad([u, a, top], [u, b, top], [low, b, foot], [low, a, foot], GREY_ROOF, true);
+  s.quad([u, a, RIDGE - 0.1], [u, b, RIDGE - 0.1], [u, b, top], [u, a, top], STUCCO, true);
+  s.quad([u + side * 0.05, a + 0.6, RIDGE + 0.5], [u + side * 0.05, b - 0.6, RIDGE + 0.5], [u + side * 0.05, b - 0.6, top - 0.35], [u + side * 0.05, a + 0.6, top - 0.35], STUDIO, true);
+  for (const v of [a, b]) s.quad([low, v, foot - 0.2], [u, v, RIDGE - 0.1], [u, v, top], [low, v, foot], GREY_ROOF, true);
+}
+
+/** What the aerial photo shows on the shed on the west quay: felt almost black north of `line`, with white roof lights in two rows. */
+const WEST_QUAY = {
+  line: [-515, 808],
+  lights: [[-501.5, 867], [-504, 860], [-506.5, 853], [-508.5, 846], [-511, 839], [-513.5, 832], [-494.5, 857], [-497, 850], [-499.5, 843], [-502, 836], [-504, 829], [-506.5, 822], [-509, 815]],
+};
+
 /** Long shed with one low gable roof: sheet over a grey plinth, gates of grey sheet along the sides and in the ends. */
-const shed = ({ eaves, ridge, roof, plinth = 1.7, gate = 4.6, every = 20 }) => (s, ring) => {
+const shed = ({ eaves, ridge, roof, plinth = 1.7, gate = 4.6, every = 20, dark }) => (s, ring) => {
   if (!ring) return;
   paint(s);
   const i = ring.reduce((m, p, j) => { const l = (k) => Math.hypot(ring[(k + 1) % ring.length][0] - ring[k][0], ring[(k + 1) % ring.length][1] - ring[k][1]); return l(j) > l(m) ? j : m; }, 0);
@@ -235,6 +253,11 @@ const shed = ({ eaves, ridge, roof, plinth = 1.7, gate = 4.6, every = 20 }) => (
       if (long && j % 2) { q.face(t + 4, t + 5.1, 0, 2.2, DARK, 0.12); } if (long && j < n - 1) q.face(t + every / 2 - 0.06, t + every / 2 + 0.06, 0, eaves - 0.3, STEEL, 0.13);
     });
     if (!long) { win(q, q.l / 2, ridge - 2.4, 1.1, 0.9, { k: DARK, frame: STEEL, lights: 1, sill: null }); const p = q.at(q.l / 2, 0, 0.6), c = q.at(q.l / 2, 0, 1.6); s.lamp(p[0], p[1], gate + 0.6, c[0] - p[0], c[1] - p[1]); }
+  }
+  if (dark) {
+    const cut = f.to(dark.line)[0], end = f.to(dark.lights[0])[0] > cut ? L + 0.3 : -0.3, on = (v) => eaves + ((W / 2 - Math.abs(v - W / 2)) * (ridge - eaves)) / (W / 2);
+    for (const v of [-0.3, W + 0.3]) s.quad([cut, v, on(v) + 0.07], [end, v, on(v) + 0.07], [end, W / 2, ridge + 0.07], [cut, W / 2, ridge + 0.07], DARK_ROOF, true);
+    for (const [u, v] of dark.lights.map(f.to)) s.quad([u - 1.5, v - 0.5, on(v - 0.5) + 0.15], [u + 1.5, v - 0.5, on(v - 0.5) + 0.15], [u + 1.5, v + 0.5, on(v + 0.5) + 0.15], [u - 1.5, v + 0.5, on(v + 0.5) + 0.15], PVC, true);
   }
   // Seams of the roofing felt and a row of vents along the ridge
   for (let u = 6; u < L; u += 6) for (const [v, y] of [[0, eaves], [W, eaves]]) s.quad([u - 0.06, v, y + 0.1], [u + 0.06, v, y + 0.1], [u + 0.06, W / 2, ridge + 0.04], [u - 0.06, W / 2, ridge + 0.04], STEEL, true);
@@ -277,9 +300,8 @@ export const FRIHAMNEN = [
   { name: 'Magasin 113', e: -458, n: 985, build: magasin113 },
   { name: 'Magasin D', e: -330, n: 1098, build: magasinD },
   { name: 'Kajskjul 105', e: -225, n: 798, build: shed({ eaves: 6.4, ridge: 11, roof: BLACK }) },
-  { name: 'Frihamnen, shed on the west quay', e: -512, n: 811, build: shed({ eaves: 5, ridge: 8.4, roof: LIGHT_ROOF, plinth: 1.2, gate: 4, every: 24 }) },
+  { name: 'Frihamnen, shed on the west quay', e: -512, n: 811, build: shed({ eaves: 5, ridge: 8.4, roof: BLUE_ROOF, plinth: 1.2, gate: 4, every: 24, dark: WEST_QUAY }) },
   { name: 'Bananpiren, pavilion', e: -314, n: 663, build: pavilion },
   { name: 'Bananpiren, second pavilion', e: -265, n: 706, build: pavilion },
-  ...[[-375, 862], [-168, 1040], [-341, 623], [-150, 916], [-200, 1021], [-184, 983]].map(([e, n]) => ({ name: 'Frihamnen, low building', e, n, build: low(3.6, '#b3b2a8', '#a5a49a') })),
   ...[[-268, 795, '#8a4a3c', '#7b4135'], [-262, 793, '#56707c', '#4b636e'], [-292, 686, '#b3b2a8', '#a5a49a'], [-237, 723, '#b3b2a8', '#a5a49a'], [-491, 889, '#5d7363', '#526657']].map(([e, n, a, b]) => ({ name: 'Frihamnen, containers', e, n, build: low(2.7, a, b) })),
 ];

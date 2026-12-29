@@ -53,6 +53,8 @@ Seen on orup-corner, a photo from the north-west across the crossing, grey winte
 - Window frames **dark brown**, narrow windows evenly spaced on Vasagatan.
 - Towards Avenyn a **middle part that stands forward a little under a flat triangular gable**; low dark mansard behind the cornice, no row of white dormers on Vasagatan.
 - **The cut corner carries a square dome of blue-grey sheet** with a flat top and a small dormer with a round top on each side.
+- **Built since** (T40, `src/features/landmarks/avenyn-16.js`), window by window after the photo: one axis, a narrow window on the cut edge and a wide one at the corner, then three, two under the gable and two on Avenyn, seven on Vasagatan. Eave 27.0 m above the sea (m), about 19 m over the pavement.
+  Guesses: the walls to the yard, how the shops are divided.
 - The crossing is asphalt with tram tracks in it, a traffic island with a kerb of stone; the pavements are setts.
 
 ## The blocks on both sides

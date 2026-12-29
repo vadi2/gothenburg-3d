@@ -19,7 +19,7 @@ RAW, OUT = ROOT / "data-raw/tram-lines.json", ROOT / "public/data/tram-lines.jso
 ORIGIN = (11.9668, 57.7072)
 M_LAT = 111_320.0
 M_LON = M_LAT * math.cos(math.radians(ORIGIN[1]))
-EDGE = 520  # m; the game has rails up to 500 m beyond the map (RAILS in beyond-rails.js)
+EDGE = 520  # m; the game's trams run up to 500 m beyond the map (REACH in trams.js)
 FINE = 0.5  # m that the line may be off after points are left out
 SERVER = "https://overpass.kumi.systems/api/interpreter"
 
