@@ -62,7 +62,7 @@ export function createAlbumPage({ clues, album, far, open, take }) {
     return box;
   }
   function pressed(clue) {
-    const { story } = clue.place, b = button('stamp', '', '', () => { dialog.close(); open(clue); }), name = el('span', '', story.name);
+    const { story } = clue.place, b = button('stamp', '', '', () => { dialog.close(); open(clue); }), name = el('span', '', story.name.replace(/(skogs)(?=o)/, '$1\u00ad')); // Slottsskogsobservatoriet is wider than its stamp
     b.innerHTML = stampOf(clue, album.find(clue.id));
     name.lang = 'sv';
     b.append(name);
