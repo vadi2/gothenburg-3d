@@ -105,7 +105,7 @@ function build(ctx, list, material, onGround = (x, z) => ctx.heightAt(x, z)) {
     }
     // Carports and small roofs in the yards are carpentry, the rest is steel.
     const luck = Math.abs(Math.sin(bi * 12.9898 + 4.1) * 437.585) % 0.98, wood = !panes && (b.c === 'carport' || (b.c === 'roof' && area < 80));
-    const stain = stains[bi % stains.length], bar = wood ? stain : steel, barLook = (wood ? LOOK.timber : LOOK.steel) + luck;
+    const stain = stains[bi % stains.length], bar = b.under ? c(b.edge) : wood ? stain : steel, barLook = (wood ? LOOK.timber : LOOK.steel) + luck;
     const flat = (kind) => (p) => [(p[0] - mx) * ax + (p[2] - mz) * az, (p[2] - mz) * ax - (p[0] - mx) * az, kind + luck];
     // Slab.
     const v2 = rings.map((r) => { const p = []; for (let i = 0; i < r.length; i += 2) p.push(new THREE.Vector2(r[i], r[i + 1])); return p; });
@@ -115,7 +115,7 @@ function build(ctx, list, material, onGround = (x, z) => ctx.heightAt(x, z)) {
       const t = [all[p], all[q], all[r]];
       if (panes) { glass.tri(...t.map((v) => [v.x, y1, v.y]), [0, 1, 0], pane); continue; }
       if (!crown) solid.tri(...t.map((v) => [v.x, y1, v.y]), [0, 1, 0], top, flat(LOOK.felt));
-      solid.tri(...t.map((v) => [v.x, y0, v.y]), [0, -1, 0], wood ? ceiling : under, flat(wood ? LOOK.boards : LOOK.sheet));
+      solid.tri(...t.map((v) => [v.x, y0, v.y]), [0, -1, 0], b.under ? c(b.under) : wood ? ceiling : under, flat(wood ? LOOK.boards : LOOK.sheet));
     }
     rings.forEach((r, ri) => {
       let a = 0;

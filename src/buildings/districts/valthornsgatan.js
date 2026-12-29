@@ -18,6 +18,14 @@ const brick = (wall, to, more) => flat(wall, SEDUM, { brick: 1, fresh: 1, cap: '
 const CREAM = '#c9bda2', BROWN = '#7a5c50', DEEP = '#57474a', PLUM = '#8a5348', SOUTH_WEST = [-0.8, -0.6], ENDS = [-0.7, -0.72];
 const wedge = (wall, felt) => flat(wall, felt, { fresh: 1, brick: wall === WHITE ? 0 : 1, balcony: { cols: ['#c5c8c6'], every: 2, from: 1, to: [-0.55, 0.83], both: 1, min: 6 } });
 const culture = (felt, more) => flat('#a8a59b', felt, { style: MODERN, cap: '#8e3a30', board: 0.7, ...more });
+const HARD = '#5d4840'; // the culture house's dark brick
+const hall = (felt, more) => culture(felt, { walls: [HARD], brick: 1, art: [{ kind: 'culturebrick', brick: HARD, min: 0.9 }], ...more });
+/** The library has glass to the stairs, the lawns and the woods, brick to the halls in the north and round its corners. */
+const LIBRARY = [
+  { kind: 'cultureglass', near: [-3357.5, -5971.2], canopy: 1 }, { kind: 'cultureglass', near: [-3346.9, -5951], canopy: 1 },
+  { kind: 'cultureglass', min: 12, to: [-1, 0] }, { kind: 'cultureglass', min: 25, to: [0, -1] }, { kind: 'cultureglass', min: 12, max: 30, to: [1, 0] },
+  { kind: 'culturebrick', brick: HARD, min: 0.9, max: 11.9 }, { kind: 'culturebrick', brick: HARD, min: 12, to: [0, 1] },
+];
 
 const { LOOKS, named } = nameLooks('valthorn', [
   ...floors(12, [slab([-3079.05, 5639.35], '#9b8f7c'), slab([-3122.95, 5707.95], '#9c5a4c'), slab([-3166.85, 5776.5], '#a59a86'), slab([-3210.7, 5845.1], '#6d7fa3'), slab([-3254.7, 5913.65], '#8d8c78')]),
@@ -32,8 +40,8 @@ const { LOOKS, named } = nameLooks('valthorn', [
   ...floors(1, all(flat('#8d8f8c', SEDUM), [[-3175, 5895.65], [-3158.7, 5905.4]])),
   ...floors(10, [[-3222.75, 5966.9, wedge(WHITE, '#708088')]]), ...floors(9, [[-3214.15, 5959.85, wedge('#d3c9b4', SEDUM)]]), ...floors(7, [[-3207.75, 5955.95, wedge('#d3c9b4', SEDUM)]]), ...floors(5, [[-3199.9, 5951.15, wedge('#d3c9b4', SEDUM)]]), ...floors(3, [[-3204.05, 5960.5, flat('#c9c5ba', '#c8c0b8')]]),
   // The culture house: sports hall and baths in the north, the library in the south; red sheet along every eave
-  ...floors(2, [[-3391.75, 5783.4, culture('#6b7880', { solar: { at: [[-3446, 5786, -3410, 5786, 7], [-3446, 5797.5, -3410, 5797.5, 10], [-3405, 5798.5, -3345, 5798.5, 6], [-3388, 5786, -3342, 5786, 6]] } })], [-3368.95, 5835.35, culture('#687880')], [-3370, 5872.7, culture('#687880')],
-    [-3373.5, 5937.3, culture('#7b7555', { solar: { at: [[-3409.5, 5950, -3409.5, 5974, 5.5], [-3397.5, 5951, -3397.5, 5974, 9]] }, tower: [{ ring: [-3391, -5904, -3371.5, -5904.8, -3370, -5945, -3389.5, -5944.2], h: 10, wall: '#8e9490', gable: '#8e9490', blind: 1, noPlant: 1, deck: SEDUM, cap: '#8e3a30' }] })]]),
+  ...floors(2, [[-3391.75, 5783.4, hall('#6b7880', { solar: { at: [[-3446, 5786, -3410, 5786, 7], [-3446, 5797.5, -3410, 5797.5, 10], [-3405, 5798.5, -3345, 5798.5, 6], [-3388, 5786, -3342, 5786, 6]] } })], [-3368.95, 5835.35, hall('#687880')], [-3370, 5872.7, hall('#687880')],
+    [-3373.5, 5937.3, culture('#7b7555', { art: LIBRARY, solar: { at: [[-3409.5, 5950, -3409.5, 5974, 5.5], [-3397.5, 5951, -3397.5, 5974, 9]] }, tower: [{ ring: [-3391, -5904, -3371.5, -5904.8, -3370, -5945, -3389.5, -5944.2], h: 10, wall: '#8e9490', gable: '#8e9490', blind: 1, noPlant: 1, deck: SEDUM, cap: '#8e3a30' }] })]]),
   ...floors(1, [...all(culture(FELT), [[-3438.85, 5754.45], [-3395.85, 5756.05], [-3356.4, 5757.6], [-3343.05, 5867.35], [-3345.65, 5894.95], [-3338.25, 5913.75], [-3397.85, 5992.15]]),
     // Nursery schools: blue boards of 1969 (Sture Johansson) under a white roof, and the bent one with solar cells
     [-3498.05, 5872.45, flat('#5f7f9c', '#dfe3e2', { style: WOOD, sober: 2 })], [-3467.15, 5938.95, flat('#a5654a', '#66757d', { fresh: 1, solar: { at: [[-3463, 5912, -3477, 5926, 7], [-3476.5, 5934, -3466.5, 5968, 7.5]] } })]]),

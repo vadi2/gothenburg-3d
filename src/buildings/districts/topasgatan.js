@@ -38,6 +38,8 @@ const fields = (...spans) => spans.map(([from, to]) => `${from}:${to},-1.2:-5.6`
 /** Where the paths meet the wall of the southern house in that photo, on the side of its balconies: [x, z, ...], each a door. */
 const PATH_ENDS = [-3982, 5957.4, -3973.9, 5971.7, -3966.2, 5985.2, -3957.8, 6000, -3949.9, 6013.9, -3942, 6027.8, -3933.8, 6042.1, -3925.9, 6056];
 const honey = (to, more) => hipped('#cfa564', undefined, { ...WEATHERED, brick: 1, foot: [0.8, STONE], balcony: { cols: [WHITE], every: 2, from: 1, min: 14, to }, ...more });
+/** Tynnereds kyrka: one reddish brown brick for the church, its tower and the office. */
+const CHURCH = '#8d6154', PARISH = [{ kind: 'parish', brick: CHURCH, min: 0.9 }];
 const low = (wall, felt, more) => flat(wall, felt, { style: MODERN, ...more });
 
 /** A deck in two halves behind a wall along x: the western one of darker asphalt; huts at both ends of the bays beside the wall, and between them a passage with walls from one z to the other. */
@@ -69,12 +71,13 @@ const { LOOKS, named } = nameLooks('topas', [
   // A hall under facets of grey sheet round a higher eight-sided middle with solar cells
   [-3683.2, 6204.2, hipped('#d3cdc0', '#76828b', { style: MODERN, tower: [{ ring: [-3691.2, -6185.6, -3683.1, -6185.6, -3676, -6191.2, -3676, -6205.3, -3683, -6212, -3691, -6212, -3697.9, -6205.3, -3697.9, -6191.2], h: 8.7, wall: '#d3cdc0', noPlant: 1, deck: '#3b4657', cap: '#8a959c' }] })],
   // Tynnered's church: brick, the parish rooms under grey sheet round a higher nave of green copper; and its bell tower, 12 m high
-  [-3998.2, 6351.15, hipped('#a5684c', '#8d999b', { style: MODERN, brick: 1, tower: [
-    { ring: [-3998.1, -6349.6, -3991.9, -6361.1, -4006.5, -6369, -4012.7, -6357.5], h: 11, wall: '#a5684c', gable: '#a5684c', brick: 1, blind: 1, noPlant: 1, top: '#a5cbb5', cap: '#b9d8c6' },
-    { ring: [-4012.7, -6357.5, -4006.5, -6369, -4011.9, -6371.9, -4018.1, -6360.4], h: 12, wall: '#a5684c', gable: '#a5684c', brick: 1, blind: 1, noPlant: 1, top: '#7d878b', cap: '#9aa3a5' }] })],
-  [-3976.75, 6361.05, flat('#a5684c', '#6b7a80', { style: PLAIN, brick: 1, blind: 1, shut: 1, cap: '#cfd6d4' })],
+  [-3998.2, 6351.15, hipped(CHURCH, '#8d999b', { style: MODERN, brick: 1, foot: undefined, art: PARISH, tower: [
+    { ring: [-3998.1, -6349.6, -3991.9, -6361.1, -4006.5, -6369, -4012.7, -6357.5], h: 11, wall: CHURCH, gable: CHURCH, brick: 1, blind: 1, noPlant: 1, top: '#a5cbb5', cap: '#b9d8c6' },
+    { ring: [-4012.7, -6357.5, -4006.5, -6369, -4011.9, -6371.9, -4018.1, -6360.4], h: 12, wall: CHURCH, gable: CHURCH, brick: 1, blind: 1, noPlant: 1, top: '#7d878b', cap: '#9aa3a5' }] })],
+  [-3976.75, 6361.05, flat(CHURCH, '#6b7a80', { style: PLAIN, brick: 1, blind: 1, shut: 1, cap: '#3b302d', art: [{ kind: 'belfry', brick: CHURCH, min: 3, max: 4.1 }, { kind: 'beams', brick: CHURCH, min: 4.2 }] })],
+  ...floors(1, [[-3964.15, 6344.15, low(CHURCH, '#909898', { brick: 1, cap: '#3b302d', board: 0.6, art: PARISH })]]),
   // Schools, the church by Näsetvägen, the food hall, the inn, the works by the tram
-  ...floors(1, [...all(low('#b58a5c', '#909898', { brick: 1 }), [[-3964.15, 6344.15], [-3965.45, 6387.25]]), [-3150.85, 6734.5, low('#a87a55', '#6f7b84', { brick: 1 })], [-3735.55, 6311.15, low('#8a5f45', '#8d6a56', { brick: 1, cap: '#6d5547' })], [-3735.3, 6325.4, low('#8a5f45', '#b08878', { brick: 1 })],
+  ...floors(1, [[-3965.45, 6387.25, low('#b58a5c', '#909898', { brick: 1 })], [-3150.85, 6734.5, low('#a87a55', '#6f7b84', { brick: 1 })], [-3735.55, 6311.15, low('#8a5f45', '#8d6a56', { brick: 1, cap: '#6d5547' })], [-3735.3, 6325.4, low('#8a5f45', '#b08878', { brick: 1 })],
     [-3064.35, 6730.6, low('#e4e2da', undefined, { roof: 'hipped', sheet: '#a9bcba', pitch: 0.45, cap: undefined })]]),
   ...floors(1, [[-3158.05, 6614.65, low('#a9aba6', '#66747e', { blind: 1, gable: '#a9aba6', shop: { to: [[1, 0]], h: 3.4, canopy: '#7d8a94', portal: null, min: 20 }, solar: { at: [[-3184, 6602, -3151, 6602, 14]] },
     tower: [{ ring: [-3193.5, -6536.5, -3179, -6536.3, -3153.4, -6554.5, -3153, -6590.6, -3186, -6590.6, -3193, -6589], h: 7.4, wall: '#8a6a55', gable: '#8a6a55', blind: 1, noPlant: 1, deck: SEDUM, cap: '#b9b5aa' }] })], [-3120.8, 6622.9, flat('#7d8a94', '#687880')]]),

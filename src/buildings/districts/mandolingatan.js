@@ -11,7 +11,7 @@ const DARK = '#434d55', SEDUM = '#6b6340', RED = '#c2503a';
 /** Sixteen corners round (x, z), `r` metres away: [east, north, ...]. */
 const drum = (x, z, r) => Array.from({ length: 16 }, (_, k) => [x + r * Math.cos((k * Math.PI) / 8), -z + r * Math.sin((k * Math.PI) / 8)]).flat();
 /** A star of nine floors; the drum of its stairs stands out of the roof. */
-const star = ([x, z]) => [x, z, flat(['#d6d1c4', '#cfccc2'], '#56656f', { tower: [{ ring: drum(x - 0.1, z + 0.2, 7.5), h: 27.2, wall: '#8b9599', gable: '#8b9599', blind: 1, noPlant: 1, deck: '#56656f', cap: '#6b7780' }] })];
+const star = ([x, z]) => [x, z, flat('#c9c3b5', '#56656f', { cap: '#a8a398', art: [{ kind: 'starface', wall: '#c9c3b5', field: '#aa9883', rail: '#d3cdbd' }], tower: [{ ring: drum(x - 0.1, z + 0.2, 7.5), h: 27.2, wall: '#5c6c74', gable: '#5c6c74', blind: 1, noPlant: 1, deck: '#56656f', cap: '#6b7780' }] })];
 const STARS = [[-3578.4, 5737.3], [-3626.8, 5748.9], [-3571.1, 5786.75], [-3727.45, 5844.4], [-3678.65, 5834.2], [-3616.65, 5829.35], [-3567.25, 5836.5], [-3644.65, 5870.65], [-3672.65, 5911.95], [-3636.15, 5945.8], [-3596.25, 5915.95], [-3546.55, 5919.55], [-3539.85, 5969.1], [-3556.45, 6016.25]];
 const speldose = flat(['#dcd6c8'], '#607880', { fresh: 1, balcony: { cols: ['#d5d2c8', '#a9623f', '#8ea0a8'], every: 2, from: 0, to: [0.16, -0.99], wide: 1, min: 12 } });
 /** Pale to the street, over shops behind dark fronts; to the yard glazed balconies in three colours. */
