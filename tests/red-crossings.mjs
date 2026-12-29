@@ -1,0 +1,33 @@
+// Where a cycle path crosses a street on red asphalt, the asphalt is red. For five days it was beige: the shader took its colour for the size of a repair.
+// Looks straight down on three crossings in the city, at noon, and counts what is redder than any grey.
+// Build first (npm run build). Usage: node tests/red-crossings.mjs
+import { cityPage } from './lib/city-page.mjs';
+
+const AT = [[583.3, -160.9], [812.4, -187.1], [805.7, 473]]; // in points.red_crossing of furniture.json
+const RED = 0.1;    // of the picture at least, 7 m wide: the zebra beside it, white squares and somebody who crosses are in it too
+let city, exit = 0;
+const check = (name, ok, detail) => { if (!ok) exit = 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${detail}`); };
+
+try {
+  city = await cityPage({ t: 13, draws: true });
+  const seen = [];
+  for (const [x, z] of AT) {
+    await city.page.evaluate(([x, z]) => { const { player } = window.__game; player.spawn(x + 12, z + 12, 0); }, [x, z]);
+    seen.push(await city.page.evaluate(([x, z]) => {
+      const { ctx } = window.__game, { THREE, scene, renderer } = ctx;
+      for (let i = 0; i < 60; i++) ctx._update(1 / 30); // the paint near the rider is laid
+      const eye = new THREE.PerspectiveCamera(20, 1, 1, 40), gl = renderer.getContext(), y = ctx.heightAt(x, z);
+      eye.position.set(x, y + 20, z); eye.up.set(0, 0, -1); eye.lookAt(x, y, z); eye.updateMatrixWorld();
+      renderer.render(scene, eye);
+      const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      let red = 0;
+      for (let i = 0; i < px.length; i += 4) if (px[i] > 60 && px[i + 1] < 0.88 * px[i] && px[i + 2] < 0.92 * px[i]) red++;
+      return red / (w * h);
+    }, [x, z]));
+  }
+  seen.forEach((share, i) => check(`the crossing at ${AT[i].join(' ')} is red`, share >= RED, `${(100 * share).toFixed(1)}% of what is seen from above`));
+  const errors = await city.errors();
+  check('no page errors', !errors.length, errors.join(' | '));
+} catch (e) { exit = 1; console.error(e); } finally { await city?.close(); }
+process.exit(exit);
