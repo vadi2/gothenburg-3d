@@ -23,6 +23,7 @@ const DIP = [0.72, 0.4, 0.14]; // m: a free end goes down into the ground over i
 const BESIDE = 9;        // m between the asphalt of a ramp and of the highway it joins or leaves: its edge is the outer edge of both
 const TIGHT = 130;       // m, the radius of a ramp below which the outside of the bend has a rail
 const TILE = 250, REACH = 500, POST_REACH = 160; // m
+const IN_LINE = new Set(['lamp', 'signal', 'bin']); // kinds of ctx.posts that a rail goes round
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']);
 // The beam in section: how far it stands out towards the road, and its height.
 const BEAM = [[0, 0.44], [0.07, 0.5], [0.015, 0.6], [0.07, 0.7], [0, 0.76]];
@@ -80,11 +81,11 @@ function* build(ctx, segments, points, photo) {
   }
   for (const run of betweenDecks(ctx)) runs.push(run);
   yield;
-  // Lamps, sign gantries, masts, traffic lights and trees come first: the rail goes round them.
-  const { furniture, highwaySigns, catenary, streetDetails } = ctx;
-  while ((furniture && !furniture.lamps) || (highwaySigns && !highwaySigns.poles) || (catenary && !catenary.masts) || (streetDetails && !streetDetails.done)) yield true;
+  // Lamps, sign gantries, masts, traffic lights, litter bins and trees come first: the rail goes round them.
+  const { furniture, highwaySigns, catenary, streetDetails, kerbLamps } = ctx;
+  while ((furniture && !furniture.lamps) || (highwaySigns && !highwaySigns.poles) || (catenary && !catenary.masts) || (streetDetails && !streetDetails.done) || (kerbLamps && !kerbLamps.done)) yield true;
   for (let i = 0; i < PATIENCE && 'feature:trees' in ctx.timings && !ctx.trees; i++) yield true;
-  yield* makeWay(runs, [ctx.trees && { items: ctx.trees.list, parts: (t) => [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }, furniture?.lamps, highwaySigns?.poles, catenary?.masts, ctx.posts.find((l) => l.kind === 'signal')]);
+  yield* makeWay(runs, [ctx.trees && { items: ctx.trees.list, parts: (t) => [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }, furniture?.lamps, highwaySigns?.poles, catenary?.masts, ...ctx.posts.filter((l) => IN_LINE.has(l.kind))]);
   streets.busy = streets.stopAt = null; // the index stays for others, these need not
   yield* draw(ctx, runs, photo);
 }
