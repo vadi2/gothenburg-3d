@@ -108,6 +108,19 @@ WOODS = {
     "South of the fen": [(3711, 1801), (3740, 1801), (3750, 1821), (3758, 1830), (3758, 1880), (3700, 1880), (3700, 1835), (3707, 1818)],
     "Sanna": [(-3892, 2522), (-3914, 2523), (-3935, 2538), (-3950, 2555), (-3936, 2572), (-3934, 2590), (-3946, 2612), (-3962, 2630), (-3971, 2638), (-3971, 2694), (-3902, 2654)],
 }
+# Closed belts of old trees round Trädgårdsföreningen, over bare earth and leaves where the map has lawn: along the moat in the west, towards Nya Allén in the east and south,
+# along the canal in the north, and round the paths south of the Palm House.
+BELTS = [
+    [(516, 37), (509, 49), (494, 61), (497, 80.5), (477.5, 104.5), (463, 114), (439, 129.6), (413, 145), (393.6, 159.6), (377, 183.5), (368.5, 207.5), (371, 220), (375.7, 251), (374.5, 294), (378, 339.6), (375.7, 358.7),
+     (349, 378), (362, 402), (392.5, 385), (409, 371), (411.6, 342), (407, 313), (411.6, 287), (414, 270), (431, 246), (441.6, 235), (441.6, 203), (435.6, 188), (422, 181), (418.8, 169), (420, 157), (417.6, 150), (439, 145),
+     (453.5, 147.6), (470, 145), (496.7, 143), (498, 121), (505, 102), (513.4, 75.7), (517, 59), (518, 40)],
+    [(637, 115), (639, 163), (634.5, 194), (627, 218), (613, 249), (598.6, 278), (591, 286), (589, 271), (582, 259), (582, 230), (589, 211), (601, 208.5), (613, 201), (622.5, 187), (623.7, 163), (620, 129), (622.5, 115)],
+    [(627, 29), (639, 34), (639, 115), (632, 115), (632, 86.7), (626, 60), (622.5, 41)],
+    [(483.5, 330), (503, 356), (469, 383), (436, 397), (407, 423), (395, 426), (428.5, 397), (450, 380), (469, 361)],
+    [(517, 0.4), (553, 0.4), (589, -0.8), (620, 6.4), (627.3, 29), (617.7, 14.8), (589, 7.6), (572, 10), (553, 14.8), (541, 18.4), (531.5, 19.6), (514.7, 12.4)],
+    [(517, 220), (546, 239.6), (545, 256), (526.7, 259), (512, 232)],
+    [(477.5, 207), (496, 207), (496, 236), (486, 236), (477, 215)],
+]
 # Slopes under brushwood of some 1 to 4 m on the photo, too low for the heights of canopy.py: they were lawns with a few trees. Between two rows of
 # houses in the west of Masthugget, on both sides of the rock on Skansberget, and inside a turning loop of the trams.
 # Then the hill of Skansen Lejonet, west and north of the tower, and the edge of the reed bed at (1480, 2505).
@@ -287,7 +300,7 @@ def main(raw="data-raw", data="public/data"):
     known = {q for here in stands.values() for q in here}
     stands["scrub"] += [q for p in THICKETS for q in bushes(ring(p)) if q not in known]
     layer["trees"] = {kind: [v for q in here for v in q] for kind, here in stands.items()}
-    layer["groves"] += [w for p in THICKETS if (w := {"r": [flat(p)]}) not in layer["groves"]]  # brown leaves on the ground, not lawn
+    layer["groves"] += [w for p in THICKETS + BELTS if (w := {"r": [flat(p)]}) not in layer["groves"]]  # brown leaves on the ground, not lawn
     for name, points in WOODS.items():
         wood = ring(points)
         near = [g for w in layer["woods"] if (g := outline(w["r"])).dwithin(wood, 1) and not g.equals_exact(wood, 0.1)]
