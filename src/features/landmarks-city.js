@@ -25,6 +25,7 @@ import { addVasaplatsen } from './landmarks-city/vasaplatsen.js';
 import { ERICSSON_BRONZES, addJohnEricsson } from './landmarks-city/john-ericsson.js';
 import { FISHER_BRONZES, FISHER_TONES, addFishers } from './landmarks-city/fisktorget.js';
 import { POLHEM_FIGURE, addPolhem } from './landmarks-city/polhem.js';
+import { addSlussplatsen } from './landmarks-city/slussplatsen.js';
 import { SPRING_BRONZE, addSpring } from './landmarks-city/varen.js';
 import { addParkRides } from './landmarks-city/park-rides.js';
 import { addMilestone } from './landmarks-city/backaplan-milestone.js';
@@ -163,6 +164,7 @@ export default {
     addWaterPlay(ctx, sites);
     addRoseChannel(ctx, dark);
     const polhem = addPolhem(ctx, dark), fishers = addFishers(ctx, dark);
+    addSlussplatsen(ctx, dark);
     dark.noGrass();
     addVasaplatsen(ctx, sites);
     const ericsson = addJohnEricsson(ctx, sites);
