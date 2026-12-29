@@ -18,8 +18,8 @@ const HALL_ROOF = [lights(7.5, 27.5), lights(34, 54.5), hall('dark', -0.5, 241, 
 
 // The office east of the yard and what lies between it and the hall beside it: long low lights in brown and white sheet, plant on a white base.
 const yard = on([-3102.6, -913.9], [0.869, -0.494]);
-const OFFICE_ROOF = [yard('landalaBrown', 46.5, 49.8, 32, 50, 2.6), yard('white', 47, 49.8, 14.5, 32, 2.6), yard('landalaBrown', 56, 59.8, 25, 50, 2.6), yard('zinc', 56, 59.3, 15, 25, 2.4), yard('white', 50.5, 55, 8, 14, 1.7)];
-const BETWEEN_ROOF = [yard('landalaBrown', 30.8, 34, 36, 54, 2), yard('zinc', 36.8, 39, 36, 54, 2), yard('landalaBrown', 31.3, 34, 8, 28, 2), yard('zinc', 37.2, 39.3, 8, 28, 2), yard('slate', 29, 40, 28.5, 34.5, 3)];
+const OFFICE_ROOF = [yard('brown', 46.5, 49.8, 32, 50, 2.6), yard('white', 47, 49.8, 14.5, 32, 2.6), yard('brown', 56, 59.8, 25, 50, 2.6), yard('zinc', 56, 59.3, 15, 25, 2.4), yard('white', 50.5, 55, 8, 14, 1.7)];
+const BETWEEN_ROOF = [yard('brown', 30.8, 34, 36, 54, 2), yard('zinc', 36.8, 39, 36, 54, 2), yard('brown', 31.3, 34, 8, 28, 2), yard('zinc', 37.2, 39.3, 8, 28, 2), yard('slate', 29, 40, 28.5, 34.5, 3)];
 const VENTS = [7.5, 16, 24.5, 32].map((v) => yard('white', 9.6, 11.2, v - 1, v + 1, 1.5));
 
 // By Gropegårdsgatan: rooms for plant across the ridge and chillers beside them.
@@ -45,8 +45,8 @@ const PLANT_NORTH = [[-2815, -791], [-2809, -781]].map(([x, z]) => on([x, z], EA
 
 // The transformer station: a frame of brown sheet with narrow lights across it, a step above the two roofs inside it.
 const frame = on([-2688.3, -556.3], [0.965, 0.261]);
-const across = (u0, u1, v0, v1, rows) => [frame('landalaBrown', u0, u1, v0, v1, 1.6), { ...frame('soot', u0 + 0.4, u1 - 0.4, v0, v1, 1.66), rows, fill: 0.12 }];
-const FRAME_ROOF = [...across(-0.8, 7.8, -6.8, 35.2, 16), ...across(35.8, 41.6, -6.8, 35.2, 16), frame('landalaBrown', 7.8, 35.8, -6.8, 1, 1.6), frame('landalaBrown', 7.8, 35.8, 31, 35.2, 1.6)];
+const across = (u0, u1, v0, v1, rows) => [frame('brown', u0, u1, v0, v1, 1.6), { ...frame('soot', u0 + 0.4, u1 - 0.4, v0, v1, 1.66), rows, fill: 0.12 }];
+const FRAME_ROOF = [...across(-0.8, 7.8, -6.8, 35.2, 16), ...across(35.8, 41.6, -6.8, 35.2, 16), frame('brown', 7.8, 35.8, -6.8, 1, 1.6), frame('brown', 7.8, 35.8, 31, 35.2, 1.6)];
 
 export const LOOKS = {
   lundbyHall: works(FELT, BRICK, { works: HALL_ROOF }),

@@ -81,7 +81,7 @@ const SURFACES = {
   dust: ['#8a7f70', SOIL, '#ffffff', 0], // the ponies' ring in Slottsskogen
   mist: ['#8f99a3', ASPHALT, '#ffffff', 0], mustard: ['#b3913f', ASPHALT, '#ffffff', 0], palestone: ['#b3aea2', ASPHALT, '#ffffff', 0], cream: ['#c4b596', ASPHALT, '#ffffff', 0], // the entrance park, Slottsskogen: yards/entrance-ground.js, slottsskogen-ground.js
   scrub: ['#77705a', LAWN, '#ffffff', 0], scrubgreen: ['#6a6b46', LAWN, '#ffffff', 0], // beside the railway in Mölndal: river-scrub.js
-  dogwood: ['#5b4034', SOIL, '#ffffff', 0], // yards/lundby-wild.js
+  dogwood: ['#4f342f', LAWN, '#ffffff', 0], // yards/lundby-wild.js
   roughgrass: ['#8b8650', LAWN, '#ffffff', 0], // as the meadows beyond the edge of the map: riding-ground.js
   oldgrass: ['#5f7a3c', LAWN, '#ffffff', 0.06], // football fields whose lines have all but grown out
   putting: ['#7d8f50', LAWN, '#ffffff', 0], teeing: ['#6c8043', LAWN, '#ffffff', 0], fairway: ['#647a3e', LAWN, '#ffffff', 0], // the golf course: pipeline/golf_grounds.py

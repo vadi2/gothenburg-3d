@@ -24,7 +24,7 @@ export const LOOKS = {
   // "Botellet", 1967: a hotel for unmarried workers. Red brick and red tiles, wide balconies with fronts of light grey concrete.
   langHotel: { style: LAMELLA, felt: '#c08070', walls: ['#7c4a40', '#794a41'], brick: 1, roof: 'hipped', tiles: 1, hall: 4, balcony: { cols: ['#bdbcb6'], every: 5, wide: 1, long: 1 } },
   // Its shops: one floor in grey-white boards.
-  langShops: { style: LAMELLA, felt: '#b37f70', walls: ['#c9c8c1'], roof: 'flat', cap: '#6f8a78', board: 0.4, plain: 1 },
+  langShops: { style: LAMELLA, felt: '#6d6963', walls: ['#c9c8c1'], roof: 'flat', cap: '#6f8a78', board: 0.4, plain: 1 },
 };
 
 LOOKS.langPinkArms = withPanels(-3862, -2162.5, LOOKS.langPinkBrick);

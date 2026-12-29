@@ -6,7 +6,7 @@ import { edges, lid, rect } from './facade.js';
 const stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre');
 const ROUGH = paint('#938b80', 'granite'), BUFF = stone('#bcb09b'), IRON = paint('#25292b', 0), LAMP = paint('#d2bb88', 'paneLit'), FELT = paint('#65686a', 0);
 const VILLA = plaster('#c9bfa9'), VILLA_TRIM = stone('#a99f8d'), VILLA_ROOF = paint('#76564a', 'tile'), VERDIGRIS = paint('#84a89a', 'copper');
-const LIME = plaster('#e0ddd3'), LIME_TRIM = plaster('#ebe8de'), LIME_ROOF = paint('#8f5f49', 'tile'), SHINGLE = paint('#4b423b', 'wood'), RED = paint('#8c4236', 'wood'), RED_TRIM = paint('#733329', 'wood');
+const LIME = plaster('#e0ddd3'), LIME_TRIM = plaster('#ebe8de'), LIME_ROOF = paint('#8f5f49', 'tile'), PATINA = paint('#748a80', 'copper'), RED = paint('#8c4236', 'wood'), RED_TRIM = paint('#733329', 'wood');
 const OAK = paint('#4c3727', 'wood'), OAK_BAR = paint('#694d38', 'wood'), WHITE_BAR = C.trim;
 
 /** Lundby gamla kyrka, off the city's survey: the porch and the sacristy on its south side, and the bell tower that stands by itself in the churchyard. */
@@ -72,12 +72,12 @@ function lundby(p, f, drop) {
   f.window(-7.2, 8.9, 0, 1, 0.2, 1.4, 2.3, { arch: true, glass: OAK, planks: true, frame: BUFF, fw: 0.2, out: 0.12, bars: [1, 1], bar: OAK_BAR, depth: 0.36, proud: 0.12 }); p.steps(-7.2, 9.06, 0, 1, 2.2, 0.2, 0.7); lantern(p, -5.75, 2, 8.9);
   f.window(2, 8.9, 0, 1, 1.2, 0.8, 1.2, { ...w, arch: false, bars: [1, 2] });
   f.window(-10.9, -0.1, -1, 0, 0.2, 1.6, 2.9, { arch: true, glass: OAK, planks: true, frame: BUFF, fw: 0.26, out: 0.16, bars: [1, 1], bar: OAK_BAR, depth: 0.36, proud: 0.16 }); p.steps(-11.06, -0.1, -1, 0, 2.3, 0.2, 0.7); f.window(-10.9, -0.1, -1, 0, 6.2, 0.8, 1.3, { ...w, bars: [1, 2] });
-  // The bell tower: boards leaning inwards, louvres before the bells, and a steep roof of shingles.
-  { const [X, Z] = BELLS, FOOT = -drop - 0.8, TOP = 5.9, small = (k) => TOWER.map(([x, z]) => [X + (x - X) * k, Z + (z - Z) * k]), head = small(0.62), eave = small(0.78);
+  // The bell tower: boards leaning inwards, louvres before the bells, and a roof that is grey-green in the aerial photos of 2023 and 2025: taken for copper.
+  { const [X, Z] = BELLS, FOOT = -drop - 0.8, TOP = 5.9, small = (k) => TOWER.map(([x, z]) => [X + (x - X) * k, Z + (z - Z) * k]), head = small(0.62), eave = small(0.72);
     edges(TOWER).forEach((e, i) => { const a = head[i], b = head[(i + 1) % 6]; f.quad(RED, [e.a[0], FOOT, e.a[1]], [e.b[0], FOOT, e.b[1]], [b[0], TOP, b[1]], [a[0], TOP, a[1]], [e.n[0], 0.15, e.n[1]]); });
     for (const e of edges(small(0.67))) f.window(...mid(e), ...e.n, 4.1, 0.75, 1.3, { glass: IRON, frame: RED_TRIM, fw: 0.08, bars: [0, 5], bar: RED_TRIM, depth: 0.05 });
     f.band(head, TOP - 0.2, TOP, 0.12, RED_TRIM);
-    for (const e of edges(eave)) { f.tri(SHINGLE, [e.a[0], TOP - 0.1, e.a[1]], [e.b[0], TOP - 0.1, e.b[1]], [X, 9.2, Z], [e.n[0], 0.7, e.n[1]]); f.tri(SHINGLE, [e.a[0], TOP - 0.1, e.a[1]], [e.b[0], TOP - 0.1, e.b[1]], [X, TOP - 0.1, Z], [0, -1, 0]); }
+    for (const e of edges(eave)) { f.tri(PATINA, [e.a[0], TOP - 0.1, e.a[1]], [e.b[0], TOP - 0.1, e.b[1]], [X, 9.2, Z], [e.n[0], 0.7, e.n[1]]); f.tri(PATINA, [e.a[0], TOP - 0.1, e.a[1]], [e.b[0], TOP - 0.1, e.b[1]], [X, TOP - 0.1, Z], [0, -1, 0]); }
     p.ball(0.14, C.gold, X, 9.3, Z); }
 }
 

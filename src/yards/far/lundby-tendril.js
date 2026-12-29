@@ -8,9 +8,16 @@ const leaf = (x0, z0, x1, z1, wide) => {
   return [0, 0.2, 0.45, 0.75, 1, 0.75, 0.45, 0.2].map((k, i) => { const out = Math.sin(Math.PI * k ** 0.8) / (i > 4 ? -2 : 2); return [x0 + (x1 - x0) * k + nx * out, z0 + (z1 - z0) * k + nz * out]; });
 };
 
+/** The bed from x0 to x1 in bands of 2 m: the ground bends under it, and a wide piece would cover the tendril here and there. */
+const bands = (x0, x1, z1) => {
+  const n = Math.round((x1 - x0) / 2), at = (i) => x0 + ((x1 - x0) * i) / n;
+  return Array.from({ length: n }, (_, i) => [SEDUM, [[at(i), -1915.2], [at(i + 1), -1915.2], [at(i + 1), z1], [at(i), z1]]]);
+};
+
 export const COURTS = [
-  [SEDUM, [[-3792.4, -1915], [-3776.6, -1915.4], [-3776.6, -1849.2], [-3792.7, -1849.6]]],
-  [SEDUM, [[-3775.4, -1915.4], [-3763.2, -1915], [-3763.2, -1848.8], [-3775.6, -1848.8]]],
+  ...bands(-3792.6, -3776.6, -1849.4),
+  ...bands(-3775.4, -3761.4, -1848.7),
+  [SEDUM, [[-3761.4, -1900.4], [-3758.9, -1900.4], [-3759.3, -1848.6], [-3761.4, -1848.7]]],
   [SEDUM, [[-3811.8, -1901.5], [-3809.2, -1901.5], [-3807.2, -1853], [-3807.2, -1849.6], [-3811.9, -1849.6]]],
 ];
 
