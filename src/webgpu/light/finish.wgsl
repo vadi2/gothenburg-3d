@@ -8,6 +8,8 @@
 @group(1) @binding(6) var mirrored: texture_2d<f32>;
 @group(1) @binding(7) var lit: texture_storage_2d<rgba16float, write>;      // to the eye
 @group(1) @binding(8) var litNow: texture_storage_2d<rgba16float, write>;   // as it leaves the surface, without the air; a: metres ahead: for the rays of the next picture
+// The light that falls on the surfaces in view, added up (red, green, blue), and what it would be if the sun reached them all: for the camera's white balance (`settle` in film/meter.wgsl).
+@group(1) @binding(11) var<storage, read_write> fallen: array<atomic<u32>, 6>;
 override GLOW: f32 = 0.004;
 
 /** How much a surface mirrors, all directions taken together (Karis 2014, after Lazarov). */
@@ -69,4 +71,12 @@ fn lampsShine(at: vec3f, n: vec3f, to: vec3f, rough: f32, f0: vec3f) -> vec3f {
   textureStore(litNow, p, vec4f(out, ahead(d)));
   let air = airBetween(frame.cameraPosition, to, metres);
   textureStore(lit, p, vec4f(out * air.a + air.rgb, 1.0));
+}
+
+@compute @workgroup_size(8, 8) fn weigh(@builtin(global_invocation_id) id: vec3u) {
+  let p = vec2i((vec2f(id.xy) + 0.5) / vec2f(160.0, 96.0) * frame.gSize.xy); let d = textureLoad(depth, p, 0);
+  if (d <= 0.0 || sky_u.sunDir.y <= 0.0) { return; }
+  let l = textureLoad(smoothed, p, 0); let n = unfold(textureLoad(shape, p, 0).xy);
+  let is = l.rgb + sunLight(placeOf(middle(p), d)) * l.a * max(0.0, dot(n, sky_u.sunDir)) / PI; let would = l.rgb + sky_u.sunColour * 0.5 / PI;
+  for (var i = 0; i < 3; i++) { atomicAdd(&fallen[i], u32(clamp(is[i], 0.0, 8.0) * 4096.0)); atomicAdd(&fallen[i + 3], u32(clamp(would[i], 0.0, 8.0) * 4096.0)); }
 }

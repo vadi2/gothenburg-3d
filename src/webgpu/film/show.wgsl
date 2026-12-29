@@ -5,6 +5,8 @@ struct Film { inSize: vec2f, outSize: vec2f, shake: vec2f, dt: f32, count: f32, 
 @group(0) @binding(2) var glare: texture_2d<f32>;
 @group(0) @binding(3) var smooth_: sampler;
 @group(0) @binding(4) var surfaces: texture_3d<f32>; // lift.wgsl
+struct Meter { now: f32, was: f32, average: f32, spare: f32, white: vec3f }
+@group(0) @binding(5) var<storage, read> meter: Meter;
 override encode: bool = true; // false if the screen's format does it
 
 @vertex fn corner(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
@@ -68,7 +70,7 @@ fn hash(p: vec3u) -> f32 {
 
   c = mix(c, textureSampleLevel(glare, smooth_, uv, 0.0).rgb, 0.04);
   c = lifted(c, uv);
-  c *= F.white;
+  c *= F.white * meter.white;
   let d = (uv - 0.5) * vec2f(F.outSize.x / F.outSize.y, 1.0);
   c *= 1.0 - 0.16 * smoothstep(0.1, 1.1, dot(d, d));
   // In the dark the eye and the camera lose colour, and what little is left turns cool; lamplight stays warm, and pales only on dark walls.
