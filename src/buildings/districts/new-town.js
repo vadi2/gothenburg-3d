@@ -46,6 +46,10 @@ export const LOOKS = {
   // The boat yard beside Hisingsbron, from the aerial photo of 2025: a hall under blue tarpaulin and the long shed beside it, grey sheet.
   tarpaulinHall: { style: INDUSTRY, hall: 1, walls: ['#2467a6'], roof: 'gabled', sheet: '#1f72b8' },
   boatShed: { style: INDUSTRY, hall: 1, walls: ['#8d9698'], roof: 'gabled', pitch: 0.2, sheet: '#828e94' },
+  // Two blocks round open courts between Kvillebäcken and the motorway (pipeline/blocks/kvillebacken_courts.py), off the city's aerial photo of 2025: peach-coloured walls,
+  // the lower one's roof with steep dark slopes round a flat top. The kind of wall and the balconies are guesses.
+  motorwayCourt: { ...kville, walls: ['#cfae8c'], cap: '#59636a', felt: '#4a5258', noPlant: 1, solar: { at: [[-421.2, -1999.8, -399.8, -1989.2, 6], [-392.1, -1985.3, -366.7, -1970.7, 6], [-445.2, -1944.4, -414.4, -1921.8, 4], [-401.2, -1919.8, -371.8, -1941.8, 4], [-361.7, -1968.5, -352.4, -1955.5, 5]] } },
+  motorwayWedge: { ...kville, walls: ['#d6c9b4'], skirt: [2.8, 3.2, '#474b50'], sheet: '#474b50', cap: '#474b50' },
   glasshouse: { style: MODERN, walls: ['#9aa5a8'], seed: 225, roof: 'flat', cap: '#b9bfc0', deck: SEDUM, planted: 1 }, // a long glass office along the railway, in an air photo of 2015
 };
 
@@ -65,6 +69,7 @@ const HOUSES = [
   [-8, 544, 'quayOffice'],
   [62, 1033, 'tarpaulinHall', 6.5],
   [28, 1037, 'boatShed', 5],
+  [-391, 1984, 'motorwayCourt'], [-303, 2022, 'motorwayWedge'],
   [-1186, 1533, 'glasshouse'],
   [-1085, 1532, 'kvilleGrey'],
   // Between Borstbindaregatan and Långängen, from the west: brick with orange balconies, long grey roofs, Grangläntan, HSB's. South of them stands Klätterträdet, a model (cyklisten.js).
@@ -93,6 +98,7 @@ export function settle(buildings, chance) {
   let found = settlePostwar(buildings, HOUSES);
   for (const b of buildings) {
     if (b.look === 'kvilleSolar' || b.look === 'hsbWhite') b.rc = undefined; // roofs.json would make solar cells and white felt plain grey, see extrude.js
+    if (b.look === 'motorwayCourt') b.rc = LOOKS.motorwayCourt.felt;
     if (b.mh || b.look) continue;
     const x = b.r[0][0] / 10, y = b.r[0][1] / 10;
     const place = PLACES.find(({ area: [x0, y0, x1, y1], kinds }) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && kinds.includes(b.c));
