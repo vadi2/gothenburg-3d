@@ -13,7 +13,7 @@ const SPUR = 18;                    // m; a shorter dead end is the path to one 
 const STEP = 0.4, SHORTEST = 1.2, LONGEST = 9; // m, of a hedge
 const GATE = 0.82;                  // m to each side of its middle
 const SLAB = 0.8;                   // m, a piece of path: garden-models.js
-const PLOT = [9, 6.6], AISLE = 0.6; // m, where nobody has a cottage: from the air they lie edge to edge
+const PLOT = [9, 6.6], AISLE = 0.7; // m, where nobody has a cottage: from the air they lie edge to edge
 export const CROPS = ['greens', 'potatoes', 'beans', 'blooms'];
 const BED = [1.5, 0.65];            // m, half its length and width
 // At the end of a plot without a cottage: sort, share, where along and across it, half its size, m the ground may differ, how it is turned.

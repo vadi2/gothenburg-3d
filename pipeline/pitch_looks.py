@@ -1,7 +1,7 @@
 """How the pitches look on the City of Gothenburg's aerial photo of 2025 (CC0): the shade of artificial grass, and a few places the map has wrong -> pitches.json, landuse.json.
 
-Usage: python3 -I pipeline/pitch_looks.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data; needs pillow and numpy, and the photo crowns.py keeps in RAW_DIR/orto-jpg)
-Runs after pitches.py and far_pitches.py. Running it twice changes nothing.
+Usage: python3 -I pipeline/pitch_looks.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data; squares of the photo that are not in RAW_DIR yet are fetched, as in crowns.py)
+Run it after pitches.py and far_pitches.py, and before wood_edges.py. Running it twice changes nothing.
 """
 import json, math, pathlib, sys
 
@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-import pack
+import crowns, pack
 
 TILE = 1000  # m
 SHADED = 35  # the brightness between a fifth and four fifths of the pixels, of 255: more lies half in the shade, and keeps its colour
@@ -27,16 +27,14 @@ NEW = [[-32178, -24017, 430, 200, 3.2, "football", "turf"],
 YARD = (-3766, 705)  # the asphalt that lay where the gravel pitch is: west and north side, x and y
 
 
-def shade(pitch, folder, tiles={}):
+def shade(pitch, raw, tiles={}):
     """The artificial grass of a pitch; nothing if the photo does not show it, or in the shade."""
     x, y, along, across, turn = (*(v / 10 for v in pitch[:4]), math.radians(pitch[4]))
     key = int(x // TILE), int(y // TILE)
     if key not in tiles:
-        path = folder / f"2025_{key[0]}_{key[1]}.jpg"
         tiles.clear()
-        tiles[key] = np.asarray(Image.open(path).convert("RGB")).astype(int) if path.exists() else None
-    if (photo := tiles[key]) is None:
-        return None
+        tiles[key] = np.asarray(Image.open(crowns.photo(raw, [key])[0]).convert("RGB")).astype(int)
+    photo = tiles[key]
     s, t = (v.ravel() * 0.85 for v in np.meshgrid(np.linspace(-along, along, 40), np.linspace(-across, across, 25)))
     k = len(photo) / TILE
     col = ((x + math.cos(turn) * s - math.sin(turn) * t - key[0] * TILE) * k).astype(int)
@@ -61,7 +59,7 @@ def main(raw="data-raw", data="public/data"):
     pitches = [p for p in layer["pitches"] if not gone(p)] + [p for p in NEW if tuple(p[:2]) not in known]
     shades = {}
     for p in sorted((p for p in pitches if p[6] == "turf"), key=lambda p: (p[0] // 10000, p[1] // 10000)):
-        if (kind := shade(p, raw / "orto-jpg")) and kind != "turf":
+        if (kind := shade(p, raw)) and kind != "turf":
             p[6] = kind
         shades[p[6]] = shades.get(p[6], 0) + 1
     path.write_text(pack.in_lines({"pitches": pitches}))
@@ -70,7 +68,8 @@ def main(raw="data-raw", data="public/data"):
     path = data / "landuse.json"
     layer = json.loads(path.read_text())
     yard = lambda o: o["c"] == "asphalt" and o.get("yard") == 1 and (round(min(o["r"][0][::2]) / 10), round(max(o["r"][0][1::2]) / 10)) == YARD
-    double = lambda o: o["c"] == "pitch" and abs(sum(o["r"][0][::2]) / len(o["r"][0]) * 2 / 10 - GONE[0][0]) < 3 and abs(sum(o["r"][0][1::2]) / len(o["r"][0]) * 2 / 10 + GONE[0][1]) < 3
+    middle = lambda ring: np.reshape(ring, (-1, 2)).mean(axis=0) * (0.1, -0.1)
+    double = lambda o: o["c"] == "pitch" and math.dist(middle(o["r"][0]), GONE[0]) < 3
     left = [o for o in layer["landuse"] if not yard(o) and not double(o)]
     print(len(layer["landuse"]) - len(left), "areas gone")
     layer["landuse"] = left
