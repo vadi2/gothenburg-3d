@@ -44,7 +44,7 @@ const STORA = [[-1219.6, 2507.5], [-1205, 2500.7], [-1202.9, 2501.1], [-1200, 25
 const COURT = [[-1709.6, 3128.6], [-1688.2, 3158.8], [-1717, 3179.4], [-1738.6, 3149.3]];
 const CORNER = [[-1778, 1924], [-1766.7, 1926], [-1750, 1930.7], [-1747.6, 1934], [-1741.3, 1972], [-1738.7, 1978.7], [-1750.7, 1985.3], [-1764.7, 1990.7], [-1768.4, 1988]];
 
-/** The pale concrete channel round Plikta's southern side, down to the brook. The map's stream runs on under it, hidden by the playground's gravel. */
+/** The pale concrete channel round Plikta's southern side, down to the brook. The map's stream runs on under it, hidden by the playground's gravel as far as x -1214. */
 const CHANNEL = [[-1248.4, 1961.6], [-1245.4, 1963.3], [-1242, 1963.6], [-1238, 1967.4], [-1234, 1970.6], [-1229, 1973.2], [-1224, 1974.9], [-1218, 1975.6], [-1213.5, 1975.4], [-1210, 1973.6], [-1206, 1971.9]];
 const band = (line, half) => { // one side of the line there, and the other back
   const side = (s) => line.map(([x, z], i) => { const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) / half; return [x - (s * (b[1] - a[1])) / l, z + (s * (b[0] - a[0])) / l]; });

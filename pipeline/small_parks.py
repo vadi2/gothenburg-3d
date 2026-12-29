@@ -87,6 +87,15 @@ WOODS = {
     "Eklandagatan": [(1143, 1524), (1147, 1528), (1157.6, 1536), (1165.6, 1549), (1172, 1563.6), (1176, 1577), (1174, 1584), (1162, 1594), (1157.6, 1608), (1145, 1623), (1132, 1629), (1100, 1640), (1100, 1500), (1114, 1506), (1130, 1529)],
     "Sanna": [(-3892, 2522), (-3914, 2523), (-3935, 2538), (-3950, 2555), (-3936, 2572), (-3934, 2590), (-3946, 2612), (-3962, 2630), (-3971, 2638), (-3971, 2694), (-3902, 2654)],
 }
+# Slopes under brushwood of some 1 to 4 m on the photo, too low for the heights of canopy.py: they were lawns with a few trees. Between two rows of
+# houses in the west of Masthugget, on both sides of the rock on Skansberget, and inside a turning loop of the trams.
+THICKETS = [
+    [(-1275, 1372), (-1259, 1372), (-1256, 1386), (-1252, 1400), (-1252, 1425), (-1249, 1440), (-1247, 1465), (-1261, 1465), (-1266, 1440), (-1270, 1415)],
+    [(-772, 1202), (-764, 1200), (-753, 1212), (-740, 1226), (-737, 1234), (-745, 1240), (-748, 1250), (-757, 1252), (-772, 1264), (-779, 1256), (-783, 1246), (-776, 1228)],
+    [(-737, 1240), (-722, 1244), (-710, 1262), (-711, 1288), (-740, 1288), (-746, 1262), (-738, 1254)],
+    [(523, 2911), (530, 2918), (531, 2945), (527, 2958), (505, 2960), (495, 2946), (505, 2937), (516, 2922)],
+]
+STEMS = 3.6  # m between two bushes in them
 # Beyond the eastern edge: a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
 GROUND = [
     ("gravel", [(4273.5, -309), (4302, -323), (4307, -320), (4316, -308), (4323, -287), (4329, -273), (4333.5, -261), (4327, -257), (4315, -257), (4301, -244), (4296, -251), (4293, -268), (4287, -288), (4280, -303)]),
@@ -140,6 +149,14 @@ def flat(points):
 
 def ring(points):
     return shapely.Polygon([(x, -z) for x, z in points])
+
+
+def bushes(area):
+    """Places all over an area, STEMS apart but in no rows, in dm."""
+    x0, y0, x1, y1 = area.bounds
+    x, y = (v.ravel() for v in np.meshgrid(np.arange(x0, x1, STEMS), np.arange(y0, y1, STEMS)))
+    at = np.c_[x, y] + np.random.default_rng(46).uniform(0, STEMS * 0.8, (len(x), 2))
+    return [tuple(dm([p])) for p in at[shapely.contains_xy(area, at)]]
 
 
 def main(raw="data-raw", data="public/data"):
@@ -201,7 +218,10 @@ def main(raw="data-raw", data="public/data"):
         stands = {k: [q for q in s if q not in here] if k != kind else s + [q for q in here if q not in s] for k, s in stands.items()}
     known = set(stands["birch"])
     stands["birch"] += [q for q in birches + more if q not in known]
+    known = {q for here in stands.values() for q in here}
+    stands["scrub"] += [q for p in THICKETS for q in bushes(ring(p)) if q not in known]
     layer["trees"] = {kind: [v for q in here for v in q] for kind, here in stands.items()}
+    layer["groves"] += [w for p in THICKETS if (w := {"r": [flat(p)]}) not in layer["groves"]]  # brown leaves on the ground, not lawn
     for name, points in WOODS.items():
         wood = ring(points)
         near = [g for w in layer["woods"] if (g := outline(w["r"])).dwithin(wood, 1) and not g.equals_exact(wood, 0.1)]
