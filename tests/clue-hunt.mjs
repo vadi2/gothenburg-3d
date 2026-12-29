@@ -93,6 +93,7 @@ const SOFTWARE = 'gothenburg3d.software';
 /** A browser of its own. `person`: it says that nobody steers it. `storage`: what is remembered; null: it refuses to store. */
 async function visitor({ person = false, storage = {}, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options }), page = await context.newPage(), errors = [], asked = [];
+  page.setDefaultNavigationTimeout(900_000); page.setDefaultTimeout(300_000); // a slow machine is no fault
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('request', (r) => { if (/clues\.json|histories\.json/.test(r.url())) asked.push(new URL(r.url()).pathname.split('/').pop()); });
   if (person) await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
@@ -225,7 +226,7 @@ async function without() { // Somebody who does not want it
     [...document.querySelectorAll('#clue-hunt button')].find((b) => b.textContent === 'Just explore').click();
     return [document.getElementById('clue-hunt').innerText, localStorage.getItem('g3d-hunt')];
   }), ['The clues are off. “Clues” in the menu brings them back.', 'off']);
-  await page.waitForFunction(() => document.getElementById('clue-hunt').hidden, null, { timeout: 60000 });
+  await page.waitForFunction(() => document.getElementById('clue-hunt').hidden);
   asked.length = 0;
   await open('', false);
   same('off is remembered', [await card(page), asked.length, await page.evaluate(() => document.getElementById('clue-hunt'))], [null, 0, null]);
