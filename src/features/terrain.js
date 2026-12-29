@@ -371,7 +371,7 @@ vec3 paving(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide, float ope
   // The grey of the streets (core/asphalt-look.js) in one even tone, as car parks and yards have in the city's aerial photo: clouds in it look like poured concrete.
   vec3 asphalt = ${ASPHALT_GREY} * (0.97 + (field - 0.7) * 0.3 + wide * 0.15 + grit * 0.5 + near.g * 0.08 - stain * 0.05);
   float crack = max(near.b, 0.0) * smoothstep(0.0, 0.25, mid.g + 0.05) + max(mid.b, 0.0) * 0.6;
-  asphalt *= 1.0 - 0.75 * clamp(crack * 1.6, 0.0, 1.0);
+  asphalt *= 1.0 - 0.45 * clamp(crack * 1.6, 0.0, 1.0);
   // One mended patch in some of the 9 x 7 m cells.
   vec2 g = q / vec2(9.0, 7.0), id = floor(g); float luck = pHash(id + 3.7);
   if (luck > 0.6) {

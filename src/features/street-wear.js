@@ -11,6 +11,7 @@ import { MAJOR, RAIL, CARS, M_RAIL } from './street-index.js';
 import { underStreet } from '../core/street-height.js';
 import { DISTRICTS } from '../ui/map/districts.js';
 import { likeMesh } from '../core/warm-programs.js';
+import { ASPHALT_GREY } from '../core/asphalt-look.js';
 
 export const LIFT = 0.055;          // clears the 5 cm by which terrain-drape.js lets streets miss the ground
 const RAIL_Y = 0.195;        // with LIFT just above the rails, which terrain-drape.js lifts to 0.24
@@ -121,7 +122,7 @@ export function* createWear(ctx, streets) {
         float pixel = max(length(repairX), length(repairY));
         if (photoOn > 0.0) repair = photoFixed(1, repairM, repairX, repairY);
         float grain = mix(0.8 + 0.4 * soften(vStreet * 60.0), 1.0, smoothstep(0.004, 0.02, pixel));
-        diffuseColor.rgb = vec3(0.108, 0.102, 0.095) * vColor.r * mix(vec3(grain), repair.tint, photoOn) * (0.78 + 0.28 * soften(vStreet * 0.9) + 0.16 * soften(vStreet * 4.3));
+        diffuseColor.rgb = 0.7 * ${ASPHALT_GREY} * vColor.r * mix(vec3(grain), repair.tint, photoOn) * (0.78 + 0.28 * soften(vStreet * 0.9) + 0.16 * soften(vStreet * 4.3));
         // The joint is sealed with a finger's width of tar, worn off here and there.
         float tar = (1.0 - smoothstep(0.006, 0.014 + pixel, abs(edge - 0.014))) * smoothstep(0.2, 0.5, soften(vStreet * 1.6 + 3.0)) / (1.0 + 6.0 * pixel);
         diffuseColor.rgb *= 1.0 - 0.72 * tar;
