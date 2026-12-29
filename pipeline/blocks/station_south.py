@@ -29,7 +29,7 @@ BLOCKS = [
         (21.2, [8680,1993,8728,1969,8782,1788,8254,1631,8204,1815,8227,1860,8472,1928], PALE),
         (15.3, [8782,1788,8799,1731,8271,1574,8254,1631], PALE),
     ]),
-    # By the roundabout: one house, 10.6 m to the edge of the roof, not 6. By its size an office: as flats it would get balconies
+    # By the roundabout: one house, 10.6 m to the edge of the roof, not 6. By its size an office: as flats it would get balconies. "s": the roll it had, though its first corner is another now
     ((9455, 2479), 7, [
         (10.6, [9296,2990,10091,3237,10328,3019,10251,2913,10220,2825,10193,2690,9455,2479], {"c": "office", "e": 1, "s": 335262, "rs": "flat"}),
     ]),
