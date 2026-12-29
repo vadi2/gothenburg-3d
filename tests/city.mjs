@@ -12,7 +12,7 @@
 //   ballast - missing between two tracks, or lying on a road, a bank or a sunken track, at one of twelve known places
 //   onBridges, inStreets - a tram track lies in ballast, asphalt or grass where the aerial photo shows another of them, at known places
 //   paving  - the asphalt of a tram track ends in a step beside the street, at one of three known places
-//   lakes   - one of four lakes beyond the city's streets lets the bike in, or shuts it out of its island
+//   lakes   - one of four lakes beyond the city's streets lets the bike in, or shuts it out of its island, or nothing grows on their shores
 // Build first (npm run build). Usage: node tests/city.mjs [outDir]. Writes city-report.json.
 // run-all: 133 s
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -166,6 +166,18 @@ try {
     return { gone, keptMB: +(bytes / 1e6).toFixed(1), ballast, onBridges, inStreets, paving, lakes };
   }));
   await cdp.detach();
+  // Reeds grow on the shores of Delsjön beside the eye.
+  if (!await page.evaluate(async () => {
+    const { ctx } = window.__game, { mode } = ctx;
+    ctx.mode = 'fly'; // keeps the bike off the camera
+    for (let i = 0; i < 200 && !ctx.stats.farShores; i++) {
+      ctx.camera.position.set(4436, ctx.heightAt(4436, 2751) + 3, 2751);
+      ctx._update(0.02);
+      await new Promise((done) => setTimeout(done, 30));
+    }
+    ctx.mode = mode;
+    return ctx.stats.farShores;
+  })) r.lakes.push('no shore grows');
 
   const pageErrors = await city.errors();
   const failures = {
