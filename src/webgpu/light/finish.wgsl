@@ -6,9 +6,9 @@
 @group(1) @binding(4) var depth: texture_depth_2d;
 @group(1) @binding(5) var smoothed: texture_2d<f32>;  // rgb: light from all round, a: sun
 @group(1) @binding(6) var mirrored: texture_2d<f32>;
-@group(1) @binding(7) var lit: texture_storage_2d<rgba16float, write>;      // to the eye
+@group(1) @binding(7) var lit: texture_storage_2d<rgba16float, write>;      // to the eye; a: 0 where the sky is, else 1, for the meter: what draws over it keeps that
 @group(1) @binding(8) var litNow: texture_storage_2d<rgba16float, write>;   // as it leaves the surface, without the air; a: metres ahead: for the rays of the next picture
-// The light that falls on the surfaces in view, added up (red, green, blue), and what it would be if the sun reached them all: for the camera's white balance (`settle` in film/meter.wgsl).
+// The light that falls on the surfaces in view, added up (red, green, blue), and what it would be if the sun reached them all: for the exposure and the white balance (`settle` in film/meter.wgsl).
 @group(1) @binding(11) var<storage, read_write> fallen: array<atomic<u32>, 6>;
 override GLOW: f32 = 0.004;
 
