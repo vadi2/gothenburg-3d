@@ -11,6 +11,7 @@ import { SCHOOL_YARDS } from '../src/yards/school-yards.js';
 import { PARK_PERGOLAS, PARK_PICNICS, PARK_SETTINGS } from '../src/yards/park-tables.js';
 import { isBrook } from '../src/yards/stora-mattan-brook.js';
 import { footpathColor, PER_METRE } from '../src/core/ribbons.js';
+import { ROSE_CAFE } from '../src/yards/rose-cafe.js';
 
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
@@ -200,13 +201,16 @@ const kindsAt = (x, z) => Object.entries(forest.trees).filter(([, l]) => l.some(
 check('A Lombardy poplar stands on Azaleamattan', `${kindsAt(-1901.2, 2289.2)}` === 'poplar', `${kindsAt(-1901.2, 2289.2)}`);
 for (const [x, z] of [[-1856, 2741], [-1883, 2756], [-1572, 2134], [-1535, 2176]]) check(`There is gravel at ${x}, ${z}`, landuse.some((l) => l.c === 'gravel' && on(10 * x, -10 * z, l)), 'landuse.json');
 // The playgrounds that src/yards/west-play.js lays by hand: what one plays on stands on its own ground, beside the ways and in no house.
-const floors = WEST_GROUND.map(([, ring]) => ring.flat()), dm = ({ p }, x, z) => p.some((_, i) => i % 2 === 0 && i + 3 < p.length && distSqToSegment(10 * x, -10 * z, p[i], p[i + 1], p[i + 2], p[i + 3]) < 14 ** 2);
+const floors = WEST_GROUND.map(([, ring]) => ring.flat()), dm = ({ p }, x, z, m = 1.4) => p.some((_, i) => i % 2 === 0 && i + 3 < p.length && distSqToSegment(10 * x, -10 * z, p[i], p[i + 1], p[i + 2], p[i + 3]) < (10 * m) ** 2);
 const { segments } = readLayer('roads'), houses = readLayer('buildings').buildings, things = westPlay({ heightAt: () => 0 }).flatMap((place) => place.things);
 const badly = things.filter(({ x, z }) => !floors.some((ring) => pointInRing(x, z, ring)) || segments.some((s) => dm(s, x, z)) || houses.some((h) => on(10 * x, -10 * z, h)));
 check('What stands on the playgrounds in the west is on their ground, 1.4 m from the ways and in no house', things.length > 60 && !badly.length, `${badly.map(({ x, z }) => [x, z].join(' ')).join(', ') || 'all'} of ${things.length}`);
 // Tables and pergolas in the parks, and the brook across Stora mattan.
 const stands = [...PARK_PICNICS, ...PARK_SETTINGS, ...PARK_PERGOLAS], amiss = stands.filter(({ x, z }) => segments.some((s) => dm(s, x, z)) || houses.some((h) => on(10 * x, -10 * z, h)));
 check('The tables and pergolas in the parks stand 1.4 m from the ways and in no house', stands.length > 10 && !amiss.length, `${amiss.map(({ x, z }) => [x, z].join(' ')).join(', ') || 'all'} of ${stands.length}`);
+const tables = ROSE_CAFE.flatMap(({ at, along, long, small }) => [...long, ...small].map(([u, v]) => ({ x: at[0] - Math.cos(along) * u + Math.sin(along) * v, z: at[1] + Math.sin(along) * u + Math.cos(along) * v }))); // as yard-cafes.js does it
+const inWay = tables.filter(({ x, z }) => segments.some((s) => dm(s, x, z, 0.9)) || houses.some((h) => on(10 * x, -10 * z, h)));
+check('The tables of the café by the roses stand 0.9 m from the ways and in no house', tables.length > 15 && !inWay.length, `${inWay.map(({ x, z }) => [x.toFixed(1), z.toFixed(1)].join(' ')).join(', ') || 'all'} of ${tables.length}`);
 check('The brook across Stora mattan is one line of the map', readLayer('water').water.filter(isBrook).length === 1, 'water.json');
 // A house over most of a yard hides it: then the yard, or the house, is in the wrong place. The crane at Eriksberg stands on legs over its playground.
 const hidden = [...WEST_GROUND, ...SCHOOL_YARDS].filter(([, ring]) => {

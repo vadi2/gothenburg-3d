@@ -186,8 +186,8 @@ def paths_between(edges, land):
     near = shapely.union_all(edges).buffer(WIDE / 2, quad_segs=4)
     paths = near.buffer(0.05 - WIDE / 2, quad_segs=4).buffer(-0.45).buffer(0.4, join_style="mitre")
     paths = shapely.union_all([p for p in shapely.get_parts(paths.intersection(land.buffer(1))) if p.area > 12])
-    lines = shapely.union_all(edges)
-    lawn = lambda h: shapely.Polygon(h).area > 12 and h.distance(lines) < 1  # the middle of a crossing is far from every edge too, but no edge runs round it
+    beside = shapely.union_all(edges).buffer(1)
+    lawn = lambda h: shapely.Polygon(h).area > 12 and h.intersection(beside).length > 0.75 * h.length  # the middle of a crossing is far from every edge too, but only its corners touch one
     return shapely.union_all([shapely.Polygon(p.exterior, [h for h in p.interiors if lawn(h)]) for p in shapely.get_parts(paths)]).simplify(0.12)
 
 

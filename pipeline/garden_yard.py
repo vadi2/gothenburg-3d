@@ -41,7 +41,7 @@ def shape(ring):
 def rose_garden(paths, ponds, outline, lawns, mark):
     """The gravel of a rose garden, and the beds in it."""
     near = Polygon(outline).buffer(6)
-    ways = unary_union([p for p in paths if near.contains(p.interpolate(0.5, normalized=True))]).buffer(HALF)
+    ways = unary_union([p.intersection(near) for p in paths]).buffer(HALF)
     ways = max(getattr(ways, "geoms", [ways]), key=lambda p: p.area)
     between = [Polygon(h) for h in ways.interiors]
     lawn = [p for p in between if any(p.contains(Point(q)) for q in lawns)]
@@ -65,7 +65,8 @@ def main(data):
     paths = [LineString(zip(s["p"][::2], s["p"][1::2])) for s in json.loads((data / "roads.json").read_text())["segments"] if s["c"] in ("footway", "path")]
     paths = [transform(p, lambda c: c / 10 * [1, -1]) for p in paths]  # m, z south, like the outlines
     ponds = [transform(w, lambda c: c * [1, -1]) for w in water]
-    beds = [(Polygon(BORDER), None)]
+    border = Polygon(BORDER)
+    beds = [(b, None) for b in border.difference(unary_union(paths).buffer(HALF + EDGE)).geoms if b.area > LEAST]
     for ring, lawn, mark in ROSES:
         gravel, more = rose_garden(paths, [w for w in ponds if w.intersects(Polygon(ring))], ring, lawn, mark)
         parts += [gravel]
@@ -73,8 +74,8 @@ def main(data):
     north_up = lambda p: transform(p, lambda c: c * [1, -1])
     parts = parts[:-len(ROSES)] + [north_up(p) for p in parts[-len(ROSES):]] + [Polygon([(x, -z) for x, z in ring]) for ring in (NURSERY, TERRACE)]
     ours = unary_union([outline, *(Polygon(p.exterior) for p in parts)])
-    border = north_up(Polygon(BORDER))
-    items = [a for a in layer["landuse"] if not (a["c"] in ("gravel", "flowerbed") and ours.buffer(0.1).contains(shape(a["r"][0]).representative_point()) or shape(a["r"][0]).equals_exact(border, 0.2))]
+    border = north_up(border).buffer(0.1)
+    items = [a for a in layer["landuse"] if not (a["c"] in ("gravel", "flowerbed") and ours.buffer(0.1).contains(shape(a["r"][0]).representative_point()) or a["c"] == "flowerbed" and border.contains(shape(a["r"][0])))]
     at = items.index(lawns[-1][0]) + 1  # in among its lawns, marked "new": see pack.py
     items[at:at] = [{"r": [dm(list(ring.coords)[:-1]) for ring in [p.exterior, *p.interiors]], "c": "gravel", "yard": 9, "new": 1} for p in parts]  # 9: by gravel_tone.py's measure
     items[at:at] = [{"r": [dm(list(north_up(b).exterior.coords)[:-1])], "c": "flowerbed", **({"yard": mark} if mark else {}), "new": 1} for b, mark in beds]
