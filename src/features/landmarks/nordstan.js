@@ -5,7 +5,7 @@
 // The outline stays in the list of buildings (`keep`), so collisions, shops and the indoor streets of passages.js work as before.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01, pointInRing } from '../../core/geo.js';
-import { LIT, ROOM, UNLIT, edges } from './facade.js';
+import { LIT, UNLIT, edges } from './facade.js';
 import { northFront, northSolids, slats } from './nordstan-north.js';
 import { castRoof, femmanRoof, HOTEL_COURTS, hotelRoof, marbleRoof, squareRoof, yardRoof } from './nordstan-roofs.js';
 import { onWall, rod, flatRoof, hut, mid, toward, FELT, STEEL, PLANT, LOUVRE, SEAM } from './on-wall.js';
@@ -99,7 +99,7 @@ function castHouse(p, f, g) {
   f.slope(lip, top, y0 + 0.12, y1, UNLIT);
   edges(lip).forEach(({ a, b, len }, i) => { const c = top[(i + 1) % 4], d = top[i], n = Math.round(len / 1.6); for (let k = 0; k <= n; k += 1) { const t = k / n, m = (u, v) => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t], [x, z] = m(a, b), [u, v] = m(d, c); rod(f, [x, y0 + 0.16, z], [u, y1 + 0.04, v], 0.05, STEEL); } });
   f.band(top, y1 - 0.05, y1 + 0.3, 0.35, RUST);
-  castRoof(p, f, L, p.grow(top, 0.3), y1 + 0.3, arcades(p));
+  castRoof(p, f, L, top, y1 + 0.3, arcades(p));
 }
 
 /** The savings bank of 1971-73: a grid of pale marble, piers that run past the roof, three windows to a bay. */
@@ -197,7 +197,7 @@ function paleHouse(p, f, g, ring, bays, seed, glassEnd) {
   });
   const roof = p.grow(ring, -1.2), corners = ring.length === 5 && glassEnd ? [0, 2, 3, 4] : [0, 1, 2, 4];
   f.slope(ring, roof, g + TOP, g + TOP + 0.02, T2);
-  yardRoof(p, f, corners.map((i) => roof[i]), g + TOP, { hex: VERDIGRIS, yard: glassEnd ? [[0.3, 0.72], [0.52, 0.94]] : [[0.3, 0.72], [0.12, 0.62]], floor: arcades(p), seed: seed + 350 });
+  yardRoof(p, f, corners.map((i) => roof[i]), g + TOP, { lot: roof, hex: VERDIGRIS, yard: glassEnd ? [[0.3, 0.72], [0.52, 0.94]] : [[0.3, 0.72], [0.12, 0.62]], floor: arcades(p), seed: seed + 350 });
   // The railing.
   const rail = p.grow(ring, -0.8), y = g + TOP;
   for (const { a, b, len } of edges(rail)) { const n = Math.max(1, Math.round(len / 1.5)); for (const h of [0.5, 1.05]) rod(f, [a[0], y + h, a[1]], [b[0], y + h, b[1]], 0.035, VERDIGRIS); for (let k = 0; k < n; k++) rod(f, [a[0] + ((b[0] - a[0]) * k) / n, y - 0.3, a[1] + ((b[1] - a[1]) * k) / n], [a[0] + ((b[0] - a[0]) * k) / n, y + 1.05, a[1] + ((b[1] - a[1]) * k) / n], 0.03, VERDIGRIS); }

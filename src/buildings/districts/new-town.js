@@ -45,8 +45,8 @@ export const LOOKS = {
   kvilleTower: { ...kville, walls: ['#dadbd7', '#c9cdce'], cap: '#7a8286' },
   // Two blocks round open courts between Kvillebäcken and the motorway (pipeline/blocks/kvillebacken_courts.py), off the city's aerial photo of 2025: peach-coloured walls,
   // the lower one's roof with steep dark slopes round a flat top. The kind of wall and the balconies are guesses.
-  motorwayCourt: { ...kville, walls: ['#cfae8c'], cap: '#59636a', felt: '#4a5258', solar: { at: [[-421.2, -1999.8, -399.8, -1989.2, 6], [-391.8, -1985.8, -366.4, -1971.2, 6], [-445.2, -1944.4, -414.4, -1921.8, 4], [-401.2, -1919.8, -371.8, -1941.8, 4], [-357.2, -1971.2, -348.4, -1957.8, 5]] } },
-  motorwayWedge: { ...kville, walls: ['#d6c9b4'], roof: undefined, skirt: [3.4, 3.2, '#474b50'], sheet: '#474b50', cap: '#474b50' },
+  motorwayCourt: { ...kville, walls: ['#cfae8c'], cap: '#59636a', felt: '#4a5258', noPlant: 1, solar: { at: [[-421.2, -1999.8, -399.8, -1989.2, 6], [-392.1, -1985.3, -366.7, -1970.7, 6], [-445.2, -1944.4, -414.4, -1921.8, 4], [-401.2, -1919.8, -371.8, -1941.8, 4], [-361.7, -1968.5, -352.4, -1955.5, 5]] } },
+  motorwayWedge: { ...kville, walls: ['#d6c9b4'], skirt: [2.8, 3.2, '#474b50'], sheet: '#474b50', cap: '#474b50' },
   glasshouse: { style: MODERN, walls: ['#9aa5a8'], seed: 225, roof: 'flat', cap: '#b9bfc0', deck: SEDUM, planted: 1 }, // a long glass office along the railway, in an air photo of 2015
 };
 
