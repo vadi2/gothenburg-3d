@@ -29,11 +29,10 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-690, 3775) 10 x 110 m: in the game a smooth, blurred grey-green band with a jagged grey edge lies across the slope like a plastic sheet; in the photo a brown slope with heather and narrow ridges of rock.
 - (1060, 3980) 10 x 220 m: in the game a smeared grey-green band runs dead straight along the ridge from 975,3900 to 1135,4060, with a thin stone edge; in the photo (2021) a broad slope of rough rock with small pines.
 
-## T02, T46: trees, parks, playgrounds, cemeteries, allotments (36)
+## T02, T46: trees, parks, playgrounds, cemeteries, allotments (32)
 - **(1335, -580)** 75 x 75 m: in the game two rows with about 30 graves on a plain lawn; in the photo a cemetery with hundreds of gravestones in rows, two crossing gravel paths and a hedge round it.
 - **(1845, 960)** 100 x 90 m: the churchyard of Örgryte gamla kyrka: in the game loose graves on a sand field; in the photo close, straight rows of graves with hedges and trees. Above 160 m the game shows no grave at all, see the top.
 - **(-1812, 1590)** 30 x 130 m: cemetery along the tramway: in the game loose graves on lawn with three thin paths; in the photo close rows of some 200 graves with stone kerbs and hedges between two broad reddish gravel walks. Above 160 m the game shows no grave at all, see the top.
-- **(-1720, 1555)** 60 x 120 m: in the game bright lawn with about 30 single trees and flat grey stains; in the photo a dense wood on bare rock from the houses in the east to the block in the west, no lawn.
 - **(-1246, 1945)** 60 x 65 m: the big playground in Slottsskogen (Plikta): in the game the whale and a few other things on two flat fields of pink and grey; in the photo a dense playground with a blue rubber floor, slides, long curved walls, sand, a water channel and tall trees all over it.
 - **(-1825, 2930)** 90 x 250 m: in the game a huge empty lawn with thin criss-cross paths; in the photo the big reddish gravel field, with a grassed oval with a path through it, lamp posts and parked caravans along the east side.
 - **(-1713, 3152)** 40 x 40 m: in the game an empty lawn; in the photo a fenced sports court with a black surface, two halves divided by a low wall.
@@ -57,9 +56,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (1890, 2530) 100 x 130 m: in the game allotments are sheds, hedges and a few beds on one lawn; in the photo every plot is densely filled with beds, hedges, fruit trees, greenhouses and paths.
 - (-1150, 3465) 50 x 80 m: allotments: in the game about 25 square plots like a chessboard, apart from each other on a lawn; in the photo over 100 narrow plots, dug and dark, with sheds, barrels, fences.
 - (-180, 3110) 250 x 250 m: Änggårdsbergen: in the game tiny dark bushes (3 m across) far apart on bright green ground; in the photo a closed pine wood with crowns of 6-8 m and no green ground at all.
-- (335, 3125) 90 x 60 m: in the game the slope above the curved house is a lawn with small trees and loose rock spots; in the photo steep bare rock and dense wood.
-- (510, 3195) 80 x 60 m: in the game lawn with a few trees and rock spots between the houses; in the photo a rocky hill covered by scrub and wood, with a stone wall along the street.
-- (690, 3020) 75 x 90 m: in the game the ground inside the ring of houses is a bright lawn with scattered small trees; in the photo closed wood with undergrowth, and a playground at the north end.
 - (-1610, 4030) 60 x 220 m: hillside above the motorway: in the game bright green ground with small scattered trees; in the photo close pines and birches between many grey rock outcrops.
 - (-1040, 3690) 80 x 130 m: in the game very small conifers (2-3 m across) in loose rows on a green ground, no rock; in the photo pines of 5-7 m with long bare grey rocks between them.
 - (-650, 3750) 100 x 120 m: in the game bright green with red-brown spots; in the photo dark brown heather with rock ridges, and the path is twice as wide with worn edges.
