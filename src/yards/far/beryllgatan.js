@@ -5,7 +5,7 @@ const SAND = '#bfa58a', SOIL = '#5d5243', SLABS = '#83756a';
 const WAY = 1.7; // m: how wide the winding path is
 const ACROSS = Math.atan2(-ALONG[0], -ALONG[1]); // how a thing is turned that stands across the yard, radians
 
-/** The path round the yard, up to the walls and on under the beds, whose edge would else be open below, with its two places for tables; behind the house: the path along its northern side and the ways from it to the doors. */
+/** The path round the yard, up to the walls and on under the beds, whose edge would else be open below, with its two places for tables; behind the house: the path along its northern side and the ways from it to the doors, two of them on under the raised corner. */
 const PATHS = [
   [
     [0, 0], [62.5, 0], [62.5, 4.4], [71, 4.4], [71, 8.2], [62.5, 8.2], [62.5, 7.8], // along the northern wing, and out
@@ -14,6 +14,7 @@ const PATHS = [
     [0, 37.3],
   ],
   [[-23.8, -21], [-20.8, -21], [-20.8, -13.9], [-14.3, -13.9], [-14.3, -12.1], [-20.8, -12.1], [-20.8, 1.1], [-14.3, 1.1], [-14.3, 2.9], [-20.8, 2.9], [-20.8, 51.7], [2, 51.7], [2, 53.4], [-23.8, 53.4]],
+  [[-14.7, -14], [-0.3, -14], [-0.3, -6.5], [-6.45, -6.5], [-6.45, 4.4], [-14.7, 4.4]], // under the raised corner
 ];
 
 /** Each yard's own: the middle of the path that winds up from the southern one, its sand, the brown places between hedges, and what stands on the sand: sort, u, v. */

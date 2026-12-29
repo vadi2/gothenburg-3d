@@ -13,8 +13,8 @@ export function loggiaBays(bays, { every = 3, from = 1 }, door) {
   return out;
 }
 
-/** The part of a wall from `s0` to `s1`, parts of its length L: the wall round the openings and what is in them, from the first floor that is clear of the ground. `deep`: sets how far above the ground a corner stands. */
-export function dressLoggia(t, { into, cols, brick }, { ax, ay, ux, uy, L, s0, s1, base, bottom, eaves, floors, seed, col, cap, foot, deep, soil }) {
+/** The part of a wall from `s0` to `s1`, parts of its length L: the wall round the openings and what is in them, from the first floor that is clear of the ground; `low`: that may be the ground floor. `deep`: sets how far above the ground a corner stands. */
+export function dressLoggia(t, { into, cols, brick, low }, { ax, ay, ux, uy, L, s0, s1, base, bottom, eaves, floors, seed, col, cap, foot, deep, soil }) {
   const nx = uy, nz = ux, fh = eaves / floors, m = ((s0 + s1) / 2) * L, half = Math.min(1.45, (s1 - s0) * L * 0.46), a = m - half, b = m + half;
   const P = (u, y, out, p = 1, q = 1, l = 2, e = 9) => t.vert(ax + ux * u + nx * out, base + y, -ay - uy * u + nz * out, p, q, l, e);
   const flat = (u0, u1, y0, y1, out) => { t.setNormal(nx, 0, nz); P(u0, y0, out); P(u1, y0, out); P(u1, y1, out); P(u0, y1, out); t.quad(); };
@@ -29,7 +29,7 @@ export function dressLoggia(t, { into, cols, brick }, { ax, ay, ux, uy, L, s0, s
       deep(u0 / L); P(u0, from, 0, u0, from, L, eaves); deep(u1 / L); P(u1, from, 0, u1, from, L, eaves); P(u1, to, 0, u1, to, L, eaves); deep(u0 / L); P(u0, to, 0, u0, to, L, eaves); t.quad();
     }
   };
-  const first = Math.max(1, Math.ceil((soil + 1.6) / fh)); // uphill the ground would run through the lowest ones
+  const first = low && soil < 0.3 ? 0 : Math.max(1, Math.ceil((soil + 1.6) / fh)); // uphill the ground would run through the lowest ones
   const start = Math.min(first, floors) * fh;
   wall(s0 * L, s1 * L, bottom - base, start);
   if (start < eaves) { wall(s0 * L, a, start, eaves); wall(b, s1 * L, start, eaves); }

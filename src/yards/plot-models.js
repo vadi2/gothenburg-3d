@@ -99,6 +99,14 @@ export function plainWall(THREE) {
   return pieces(THREE, model(THREE, parts), parts, () => PLAIN);
 }
 
+/** A close fence of upright boards, every other one a little further out, under a level cap, one metre high as plainWall(). far: one board for all. */
+export function plankFence(THREE, far = false) {
+  const parts = [[without(box(THREE, 0.11, 0.035, 1, 0, 0.98, 0), far ? ['z'] : []), '#e6e6e2']];
+  if (far) parts.push([without(box(THREE, 0.05, 1.08, 1, 0, 0.42, 0), ['y', 'z']), '#efefeb']);
+  else for (let i = 0; i < 10; i++) parts.push([without(box(THREE, 0.024, 1.08, i % 2 ? 0.125 : 0.095, i % 2 ? 0.013 : -0.013, 0.42, -0.45 + i / 10), ['y']), i % 2 ? ['#ffffff', '#f3f3ef'][(i >> 1) % 2] : '#dcdcd8']);
+  return pieces(THREE, model(THREE, parts), parts, (i) => -1 - i);
+}
+
 /** A fence of steel mesh, for what lies along a track, a school or a sports ground: posts, three rails and thin wires, a third higher than the pickets.
  * Each piece is stretched to two metres. */
 export function steelFence(THREE, far = false) {
