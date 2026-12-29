@@ -137,7 +137,6 @@ export default {
         for (const t of list) { const d = Math.hypot(t.x - x, t.z - z); if (d < to) near.push([d, t]); }
       }
       if (blocks.size > 2000) blocks.clear();
-      if (!ctx.turn()) return;
       at.set(x, z);
       show(ferns, near, level.ferns, 0.6);
       due = Object.keys(meshes);
