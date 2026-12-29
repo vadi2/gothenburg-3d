@@ -34,8 +34,8 @@ South of the zoo, pond after pond along the lane: rhododendrons on the slope dow
 - The lane along the east side has **a row of trees on one side only, of mixed kinds** (w): the plan calls it one of the park's strongest rooms. In the south a round of sand for beach volleyball, 28 m wide, at -1895,2478 (air).
 
 ## The gravel field in the south-west (-1830,2930)
-*Real* (air): 200 m of reddish gravel, `#a59896`, from the paved way at -1864,2842 down to the row of trees along the road at z 3045, with a grassed oval at -1820,2937 and caravans along its east side. North-west of it **a round place of 30 m** at -1896,2861, of the same gravel, with a bush in the middle and many dark things round its rim: four bars 3 m long, a curved bench or wall, small posts. What they are, and what the black fenced court at -1713,3154 is for, was not found.
-*Game*: both in place since round 14, without those things and without caravans.
+*Real* (air): 200 m of reddish gravel, `#a59896`, from the paved way at -1864,2842 down to the row of trees along the road at z 3045, with a grassed oval at -1820,2937 and caravans along its east side. North-west of it **a round place of 30 m** at -1896,2861, of the same gravel, with a bush in the middle and many dark things round its rim: four bars 3 m long, small posts, and the curved wall that the city has surveyed. What they are, and what the black fenced court at -1713,3154 is for, was not found.
+*Game*: both in place since round 14, with the wall, without the bars and posts and without caravans.
 
 ## Azaleadalen (-1770,2340)
 A valley between the lawn and the zoo with about 60 kinds of azalea, planted in 1966 after drawings by the garden architect Magnus Johnsson; they flower from the end of May to the beginning of June (w). (air): small winding paths, evergreen bushes round -1772,2334, a few large trees standing free.

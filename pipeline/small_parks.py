@@ -71,7 +71,8 @@ PATHS = {
     (-18360, -28511, -17993, -29260): None,  # three across the gravel of FIELD, where nothing marks a way
     (-18360, -28511, -18332, -29869): None,
     (-17993, -29260, -17734, -29794): None,
-    (-18946, -28699, -18929, -28699): None,  # a ring in the round place
+    (-18929, -28699, -18946, -28699): None,  # a ring in the round place, and the piece that closes it
+    (-18946, -28699, -18929, -28699): None,
     (-15598, -30601, -15470, -30750): [(-1559.8, 3060.1), (-1554.8, 3052.3)],
 }
 CUT, LANES_END = (-15783, -30979, -16946, -32186), (-1560.4, 3137)
