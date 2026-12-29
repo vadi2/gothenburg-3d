@@ -28,6 +28,8 @@ BEYOND = {
     "Norra Biskopsgården, by Svarte mosse": (-5005, 1500, -4500, 2538),  # T59: as far as the height grid reaches
     "Biskopsgården and Tuve, beyond the outlines": (-4500, -450, -2600, 3200),  # T28
 }
+# The same for ground inside the wide outlines of others, which goes its own way
+WITHIN = {"Ringön": (150, 1240, 880, 2015)}  # T43: yards of workshops, from the river up to the goods tracks; in the corners of Brunnsbo, Stampen and Kvillebäcken
 
 
 def outlines():
@@ -39,4 +41,4 @@ def outlines():
     for name, box in BEYOND.items():
         box = shapely.box(*box)
         beyond[name] = max(shapely.get_parts(box - shapely.union_all([g for g in districts.values() if g.intersects(box)])), key=shapely.area)  # one piece, without scraps in the corners
-    return districts | beyond
+    return districts | beyond | {name: shapely.box(*box) for name, box in WITHIN.items()}
