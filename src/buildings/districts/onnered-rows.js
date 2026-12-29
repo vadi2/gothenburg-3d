@@ -19,17 +19,17 @@ const bjornekulla = (wall, ...fronts) => ({
 const facing = (to, back) => (wall) => bjornekulla(wall, { to, parts: lane(wall) }, { to: back, parts: garden(wall) });
 const laneEast = facing(E, W), laneWest = facing(W, E);
 
-// Pärt Antons gata: two storeys of upright panels in a colour for each home, under one slope that falls to the gardens. Balconies towards the carports.
+// Pärt Antons gata: two storeys of upright panels in a colour for each front of a home, under one slope that falls to the gardens. Balconies towards the carports.
 const PANELS = ['#aebdc6', '#aebdc6', '#b6c1c6', '#5f7382', '#e2e2dc', '#d9b566'], SHEET = '#b3bfc6';
-const panel = { board: PANELS, u: 0.05, w: 5.9, y: [-1, 5] };
+const panel = (top) => ({ board: PANELS, u: 0.05, w: 5.9, y: [-1, top] }); // up to the roof, which is 0.6 m higher over the carports
 const antons = (ports) => ({
-  style: INDUSTRY, walls: [SHEET], blind: 'sheet', gable: SHEET, stack: 0, roof: 'lean_to', pitch: 0.06, steep: 1, eaves: 0.25, felt: '#59636b', falls: [-ports, 0],
+  style: INDUSTRY, walls: [SHEET], blind: 'sheet', gable: SHEET, stack: 0, roof: 'lean_to', pitch: 0.06, steep: 1, eaves: 0.25, soffit: BLACK, felt: '#59636b', falls: [-ports * 99999, 0],
   terrace: { unit: 6, white: WHITE, fronts: [
     { to: [ports, 0], parts: [
-      panel, { door: WHITE, u: 0.6, w: 0.95 }, { win: 1, u: 1.95, w: 0.7, y: [1.1, 2.05] }, { win: 2, u: 3.4, w: 1.9, y: [0.95, 2.05] },
+      panel(5.6), { door: WHITE, u: 0.6, w: 0.95 }, { win: 1, u: 1.95, w: 0.7, y: [1.1, 2.05] }, { win: 2, u: 3.4, w: 1.9, y: [0.95, 2.05] },
       { win: 1, u: 0.9, w: 0.85, y: [2.85, 4.75] }, { win: 1, u: 2.1, w: 0.8, y: [3.6, 4.75] }, { win: 2, u: 3.8, w: 1.5, y: [3.6, 4.75] }, { balcony: WHITE, u: 0.3, w: 2.9, y: 2.75, deep: 1.3 },
     ] },
-    { to: [-ports, 0], parts: [panel, { win: 3, u: 0.6, w: 2.7, y: [0.5, 2.05] }, { door: WHITE, u: 3.6, w: 0.9, glass: 1 }, { win: 2, u: 0.9, w: 1.7, y: [3.55, 4.7] }, { win: 2, u: 3.6, w: 1.6, y: [3.55, 4.7] }] },
+    { to: [-ports, 0], parts: [panel(5), { win: 3, u: 0.6, w: 2.7, y: [0.5, 2.05] }, { door: WHITE, u: 3.6, w: 0.9, glass: 1 }, { win: 2, u: 0.9, w: 1.7, y: [3.55, 4.7] }, { win: 2, u: 3.6, w: 1.6, y: [3.55, 4.7] }] },
   ] },
 });
 // Behind their carports, under the same roof: a store with a door for every home. `to`: 1 with the doors to the east.
@@ -60,7 +60,7 @@ const HOUSES = [ // x, z, look
   ...all('bjornekullaOchreEast', [[-5420.2, 5457.6], [-5162.9, 5449.8], [-5403, 5561], [-5274, 5534], [-5193, 5542], [-5250, 5598], [-5442, 5626]]),
   ...all('bjornekullaPeachEast', [[-5298.4, 5470.4], [-5360, 5634], [-5399, 5710]]),
   ...all('bjornekullaOchreWest', [[-5226.2, 5443.1], [-5144.9, 5451.6], [-5320.9, 5467.9], [-5361.5, 5463.8], [-5425, 5558], [-5344, 5567], [-5215, 5540], [-5134, 5548], [-5383, 5632], [-5279, 5632]]),
-  ...all('bjornekullaPaleWest', [[-5266.8, 5438.9], [-5185.4, 5447.4], [-5465.9, 5554.2], [-5385, 5563], [-5256, 5536], [-5174, 5544], [-5231, 5595], [-5424, 5628], [-5421, 5708]]),
+  ...all('bjornekullaPaleWest', [[-5266.8, 5438.9], [-5185.4, 5447.4], [-5465.9, 5554.2], [-5385, 5563], [-5256, 5536], [-5174, 5544], [-5229, 5599.9], [-5424, 5628], [-5421, 5708]]),
   [-5390.9, 5460.7, 'bjornekullaCourt'],
   ...all('antonsEast', [[-5687.3, 4685.7], [-5610.6, 4687.5], [-5688.4, 4733.8], [-5611.6, 4735.4], [-5689.8, 4795.6], [-5613, 4797.4], [-5690.9, 4843.6], [-5614.1, 4848.4], [-5615.3, 4896.9]]),
   ...all('antonsWest', [[-5642.6, 4682.6], [-5643.8, 4734.8], [-5720.9, 4797.9], [-5645.1, 4796.6], [-5721.9, 4842.9], [-5646.3, 4847.6]]),
