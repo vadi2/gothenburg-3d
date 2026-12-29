@@ -45,8 +45,8 @@ export const LOOKS = {
   kvilleTower: { ...kville, walls: ['#dadbd7', '#c9cdce'], cap: '#7a8286' },
   // Two blocks round open courts between Kvillebäcken and the motorway (pipeline/blocks/kvillebacken_courts.py), off the city's aerial photo of 2025: peach-coloured walls,
   // the lower one's roof with steep dark slopes round a flat top. The kind of wall and the balconies are guesses.
-  motorwayCourt: { ...kville, walls: ['#cfae8c'], cap: '#59636a', deck: ['#4a5258'], solar: { at: [[-421.2, -1999.8, -399.8, -1989.2, 6], [-391.8, -1985.8, -366.4, -1971.2, 6], [-445.2, -1944.4, -414.4, -1921.8, 4], [-401.2, -1919.8, -371.8, -1941.8, 4], [-357.2, -1971.2, -348.4, -1957.8, 5]] } },
-  motorwayWedge: { ...kville, walls: ['#d6c9b4'], roof: undefined, skirt: [3.4, 3.2, '#474b50'], deck: ['#474b50'], cap: '#474b50' },
+  motorwayCourt: { ...kville, walls: ['#cfae8c'], cap: '#59636a', felt: '#4a5258', solar: { at: [[-421.2, -1999.8, -399.8, -1989.2, 6], [-391.8, -1985.8, -366.4, -1971.2, 6], [-445.2, -1944.4, -414.4, -1921.8, 4], [-401.2, -1919.8, -371.8, -1941.8, 4], [-357.2, -1971.2, -348.4, -1957.8, 5]] } },
+  motorwayWedge: { ...kville, walls: ['#d6c9b4'], roof: undefined, skirt: [3.4, 3.2, '#474b50'], sheet: '#474b50', cap: '#474b50' },
   glasshouse: { style: MODERN, walls: ['#9aa5a8'], seed: 225, roof: 'flat', cap: '#b9bfc0', deck: SEDUM, planted: 1 }, // a long glass office along the railway, in an air photo of 2015
 };
 
@@ -93,6 +93,7 @@ export function settle(buildings, chance) {
   let found = settlePostwar(buildings, HOUSES);
   for (const b of buildings) {
     if (b.look === 'kvilleSolar' || b.look === 'hsbWhite') b.rc = undefined; // roofs.json would make solar cells and white felt plain grey, see extrude.js
+    if (b.look === 'motorwayCourt') b.rc = LOOKS.motorwayCourt.felt;
     if (b.mh || b.look) continue;
     const x = b.r[0][0] / 10, y = b.r[0][1] / 10;
     const place = PLACES.find(({ area: [x0, y0, x1, y1], kinds }) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && kinds.includes(b.c));
