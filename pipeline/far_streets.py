@@ -21,6 +21,7 @@ THERE = 4.0  # m from a line that is there already: the same street
 LEAST = 6.0  # m: shorter rests are left out
 ON_FOOT = {"path", "walk"}
 ROOM = 0.3   # m between a street and a house
+TRACED = shapely.box(5285, 2672, 5800, 2990)  # the works in western Partille: src/yards/far/partille-works.js has their yards off the aerial photo, with bays where the map has its drives
 
 
 def read(path):
@@ -70,7 +71,7 @@ def main(raw, data):
         near = houses.geometries[houses.query(line, "dwithin", room)]
         return line.difference(shapely.union_all(near).buffer(room)) if len(near) else line
     lines = [(k, bridge, part) for k, bridge, line in streets(roads, shapely.Polygon(), LIVED)[0] if names[k] not in ("motorway", "trunk")
-             for part in shapely.get_parts(clear(line.difference(there[names[k] in ON_FOOT]), STREETS[names[k]] / 2 + ROOM)) if part.length >= LEAST]
+             for part in shapely.get_parts(clear(line.difference(TRACED if names[k] == "service" else shapely.Polygon()).difference(there[names[k] in ON_FOOT]), STREETS[names[k]] / 2 + ROOM)) if part.length >= LEAST]
     for k, bridge, line in lines:
         q = grid(line)
         pieces += [(k | bridge << 4, q[i:i + 255]) for i in range(0, max(len(q) - 1, 1), 254)]

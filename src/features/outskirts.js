@@ -461,7 +461,7 @@ export async function farLines(data, out, byHomes, pause, surveyed = () => false
       for (const o of lanes.near(x, z, 7)) {
         const along = (x - d[o]) * d[o + 3] + (z - d[o + 1]) * d[o + 4], m = Math.max(-0.5, Math.min(0.5, along)); // the points are a metre apart
         const px = d[o] + d[o + 3] * m, pz = d[o + 1] + d[o + 4] * m, dist = Math.hypot(x - px, z - pz), width = 2 * d[o + 2];
-        if (dist < 7 && (!best || dist - width / 2 < best.dist - best.seg.width / 2)) best = { x: px, z: pz, dist, dir: Math.atan2(d[o + 3], d[o + 4]), seg: { width } };
+        if (dist < 7 && (!best || dist - width / 2 < best.dist - best.seg.width / 2)) best = { x: px, z: pz, dist, dir: Math.atan2(d[o + 3], d[o + 4]), seg: { width }, bridge: (data.way.kind[d[o + 5]] & 16) > 0 };
       }
       return best;
     },
@@ -477,7 +477,7 @@ export async function farLines(data, out, byHomes, pause, surveyed = () => false
 const lowLift = (crosses, x, z) => (crosses(x, z) ? LOW.over : LOW.ground);
 /** How high the ground counts under the edge of a street that is nx, nz from its middle: a street leans 8% at most, on the side of a hill it lies free of it. */
 const edgeHeight = (drawnAt, x, z, nx, nz, half) => Math.max(drawnAt(x + nx, z + nz), drawnAt(x, z) - half * 0.08);
-/** Between the real houses the bike stands on those streets as they are drawn. Elsewhere it follows the height of the land, which is curved: a street can be drawn half a metre above that. Not on bridges: it stays on the ground below them. */
+/** Between the real houses the bike stands on those streets as they are drawn. Elsewhere it follows the height of the land, which is curved: a street can be drawn half a metre above that. On a bridge it stays on the deck, see ribbonHeight(). */
 export async function rideOnLanes(ctx, data, byHomes, { onLane, laneAt }, crosses, drawnAt, pause) {
   const squares = new Map(), side = 40;
   for (const [s, kind, mapped] of mappedLines(data)) {
@@ -493,11 +493,12 @@ export async function rideOnLanes(ctx, data, byHomes, { onLane, laneAt }, crosse
   }
   const level = (x, z, h) => {
     const lane = byHomes(x, z) && onLane(x, z) && laneAt(x, z);
-    if (!lane) return h;
+    if (!lane || lane.bridge) return h;
     // Across the street it is a straight line from edge to edge, and its middle says for all of it whether it crosses a yard.
     const half = lane.seg.width / 2, nx = Math.cos(lane.dir) * half, nz = -Math.sin(lane.dir) * half, across = Math.max(-1, Math.min(1, ((x - lane.x) * nx + (z - lane.z) * nz) / half ** 2));
     const [a, b] = [-1, 1].map((side) => edgeHeight(drawnAt, lane.x, lane.z, nx * side, nz * side, half));
-    return Math.max(a + (b - a) * (across + 1) / 2 + lowLift(crosses, lane.x, lane.z) - LOW.bike, drawnAt(x, z)); // a hump of the ground shows through
+    const low = Math.max(a + (b - a) * (across + 1) / 2 + lowLift(crosses, lane.x, lane.z) - LOW.bike, drawnAt(x, z)); // a hump of the ground shows through
+    return h > low + STEP_UP ? h : low; // the deck of a bridge above it
   };
   for (const [i, j] of squares.values()) ctx.raiseGround(level, { minx: i * side, minz: j * side, maxx: (i + 1) * side - 0.001, maxz: (j + 1) * side - 0.001 });
 }
