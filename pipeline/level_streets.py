@@ -72,6 +72,7 @@ COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlandersk
           (480, -1912, 538, -1854),  # the drive and the court between the houses of physics on Origovägen
           (1108, -1726, 1184, -1648), (1210, -3240, 1266, -3190),  # the slope beside a house at (1155, 1707); the hill down from a wall at (1238, 3212)
           (698, -2345, 768, -2268),  # the street above the parking deck at (730, 2330), and its bend
+          (-1165, -1745, -1138, -1655),  # the yards below the garden deck at Nordostpassagen
           (-1978, -238, -1912, -166)]  # the bank beside Plejadgatan, down to the dock
 SOFT = 6.0        # m along which that ends
 FIRM = 40.0       # how much more a street there keeps to its measured height, which is ironed out elsewhere: a short drive over a crest would lose a metre
