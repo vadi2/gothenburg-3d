@@ -334,7 +334,7 @@ function carPark(p, f, g, ground) {
   const TINTS = ['#6d7478', '#8e2f2a', '#c9cbca', '#2d3b52', '#3a3d3e', '#7b7f80'].map(flat), LAMP = flat('#cfcab8');
   edges(ring).forEach((e, i) => {
     const w = onWall(f, e, g, 181 + i), n = Math.max(1, Math.round(e.len / 5.2)), s = e.len / n;
-    if (i === 0 || i === 14) { w.quad(K, 0, e.len, 0, TOP + 1); return; } // against the bank, and over Spannmålsgatan's roof
+    if (i === 0) { w.quad(K, 0, e.len, 0, TOP + 1); return; } // against the bank
     if (e.len < 5) { for (let k = 0; k <= N; k++) w.quad(k % 2 ? K : K2, 0, e.len, G + k * H - 0.25, G + k * H + 0.95, 0.12); w.quad(K, 0, e.len, -1.5, TOP + 0.9); return; }
     const gate = Math.abs((gx - e.a[0]) * e.n[0] + (gz - e.a[1]) * e.n[1]) < 1 ? ((gx - e.a[0]) * (e.b[0] - e.a[0]) + (gz - e.a[1]) * (e.b[1] - e.a[1])) / e.len : -99;
     // Street level: concrete panels with steel gates, and room for the street that runs through.
