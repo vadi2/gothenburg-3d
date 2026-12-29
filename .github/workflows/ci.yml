@@ -139,7 +139,7 @@ jobs:
     name: Build the site
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 45 # usually 12
+    timeout-minutes: 45 # usually 18
     permissions:
       contents: read
       actions: read
@@ -192,6 +192,17 @@ jobs:
           playwright install --only-shell chromium
           cp -r site baked
           node scripts/bake.mjs baked # a copy: if this fails or is stopped halfway, the site stays as it is
+          rm -r site
+          mv baked site
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - name: The same for Cinematic # by itself: a slow machine then loses only this one
+        continue-on-error: true
+        timeout-minutes: 14 # usually 6
+        run: |
+          rm -rf baked
+          cp -r site baked
+          node scripts/bake.mjs baked cinematic
           rm -r site
           mv baked site
         env:
