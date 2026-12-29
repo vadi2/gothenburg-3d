@@ -8,8 +8,9 @@ photo, which is the younger, has the look of crowns at that place too. Without a
 Woods on no map (groves in trees.json), smaller than those crowns.py looked for: slopes behind houses and strips along railways where crowns close over
 brown ground in the photo. Half their trees were missing, as the heights are too smooth to show each top under a closed roof. In a park it is green
 under the crowns, and its few wide trees are mapped.
+Inside the woods the heights miss young trees and low pines on rock, and trees.js left those squares empty: where the photo shows crowns they get the height YOUNG.
 """
-import json, pathlib, sys
+import json, pathlib, re, sys
 
 import numpy as np
 import shapely
@@ -35,6 +36,11 @@ ROOM = 6.5                                    # m between two trees in it: the p
 ROOF, LOW, SMALL = 13, 4, 600                 # crowns close where 60% of a square so many m wide has a crown over so many m; so many m2 and more of it
 EVEN, GREEN = 0.5, 0.35                       # there: the least chance of crowns, and the most lawn
 PARKS = [(-2233, -1246), (-1833, 1313), (-1285, -2466), (-905, -2836), (-889, -2829), (348, -1037), (409, -259)]  # x, y in such places that are none after all: courtyards, lawns and beds under old trees, looked at one by one
+YOUNG, LIKELY = "3", 0.8                      # 6 m, see canopy.LETTERS; and the least chance of crowns, 12 m around
+BARE = [(3150, -2945, 3285, -2830),           # west, south, east, north, where it takes other things for bare crowns: masts and wires in a wood
+        (3440, -2400, 3560, -2230), (3350, -3560, 3420, -3370),  # the cuttings of two power lines
+        (3330, -1190, 3450, -1060),           # plots in a clearing
+        (-1710, -2270, -1530, -2130), (1400, -1290, 1450, -1230)]  # the animals' rocks and trodden ground in Slottsskogen; a ride at the amusement park
 CLEARED = BLANK | {"construction", "bare", "gravel", "railway"}
 SURE = 0.7                                    # the least chance that the photo shows crowns, for one top by itself
 WALL, VERGE, RAILS = 1.5, 0.8, 4              # m from a house, from the edge of a street or path, from the middle of a track
@@ -99,7 +105,13 @@ def main(raw="data-raw", data="public/data"):
     new = np.concatenate([new, grid[cKDTree(known).query(grid)[0] > ROOM / 2]])
     layer = load("canopy")  # it leaves out what had no tree
     found = canopy.framed(canopy.squares(tall, new, grown, WEST, NORTH), WEST)
-    layer["rows"] = [{"h": "".join(b if a == "0" else a for a, b in zip(r["h"], f["h"]))} for r, f in zip(layer["rows"], found)]
+    source = (pathlib.Path(__file__).resolve().parent.parent / "src/yards/park-ground.js").read_text()
+    heaths = [shapely.Polygon([(x, -z) for x, z in p]) for p in json.loads(re.search(r"HEATHS = (.*?);", source, re.S)[1])]
+    young = forest & ~cleared & ~painted([*heaths, *(shapely.box(*b) for b in BARE)]) & (ndimage.uniform_filter(chance, 3) > LIKELY).repeat(CELL, 0).repeat(CELL, 1)
+    half = young.reshape(len(young) // canopy.SQUARE, canopy.SQUARE, -1, canopy.SQUARE).mean((1, 3)) > 0.5
+    more = canopy.framed([{"h": "".join(YOUNG if v else "0" for v in row)} for row in half], WEST)
+    print(sum(a == b == "0" != c for r, f, m in zip(layer["rows"], found, more) for a, b, c in zip(r["h"], f["h"], m["h"])) / 100, "ha of the woods no longer empty")
+    layer["rows"] = [{"h": "".join(next((v for v in at if v != "0"), "0") for at in zip(r["h"], f["h"], m["h"]))} for r, f, m in zip(layer["rows"], found, more)]
     pack.write_layer(data / "canopy.json", layer)
     trees["trees"]["seen"] += [int(v) for v in snapped(new).ravel()]
     trees["groves"] += [{"r": rings(p)} for p in woods]
