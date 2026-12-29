@@ -11,10 +11,10 @@ const FIGURES = [['dreamerCurled', 2], ['dreamerSky', 1.85], ['dreamerKneeling',
 
 function buildMasts(THREE, p) {
   MASTS.forEach((_, i) => {
-    const [x, z] = local(i), y = p.ground(x, z), turn = new THREE.Matrix4().makeRotationY(TURN[i]);
+    const [x, z] = local(i), y = p.ground(x, z);
     p.limb([x, y - 0.2, z], [x, PLATE - THICK, z], 0.155, 0.155, STEEL, 24);
     p.cyl(0.24, 0.24, 0.02, 24, SHOE, x, y + 0.01, z);
-    p.add(new THREE.BoxGeometry(2 * HALF, THICK, 2 * HALF), STEEL, turn.clone().setPosition(x, PLATE - THICK / 2, z));
+    p.add(new THREE.BoxGeometry(2 * HALF, THICK, 2 * HALF), STEEL, new THREE.Matrix4().makeRotationY(TURN[i]).setPosition(x, PLATE - THICK / 2, z));
   });
 }
 

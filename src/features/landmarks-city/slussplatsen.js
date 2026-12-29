@@ -3,22 +3,22 @@
 // 2023. Stone, coping and jets: a photograph (docs/reference/slussplatsen.md). Guesses: the depth of the water, the height of the poles (from their shadows).
 // The lanterns round it are in the map: pipeline/slussplatsen.py.
 import { KIND, paint } from '../../core/landmark-kit.js';
-import { Drops, hash, waterMesh } from '../../landmarks/falling-water.js';
+import { Drops, hash, pick, waterMesh } from '../../landmarks/falling-water.js';
 import { rect } from '../landmarks/facade.js';
+import { placed } from './fisktorget.js';
 
 /** The middle; +x runs along the basin to the east. `half`: to its outer edge. */
-export const SLUSS = { x: 351.58, z: -2.3, rot: 0.291, half: [7.1, 1.55], wide: 0.42 };
+const SLUSS = { x: 351.58, z: -2.3, rot: 0.291, half: [7.1, 1.55], wide: 0.42 };
 const [L, W] = SLUSS.half, IN = [L - SLUSS.wide, W - SLUSS.wide], WATER = 0.05, LOW = 0.42, HIGH = 0.62, SLAB = 0.2; // m above the setts: water, the coping's two levels, how thick it is
 const JETS = [-5.5, -3.3, -1.1, 1.1, 3.3, 5.5];
 /** The feet of the flagpoles, x, z in the world. */
-export const FLAGPOLES = [[361.3, -7.6], [364.55, -8.1], [366.45, -5.5], [365.35, -2.3], [362.1, -2.1], [360.2, -4.7]];
+const FLAGPOLES = [[361.3, -7.6], [364.55, -8.1], [366.45, -5.5], [365.35, -2.3], [362.1, -2.1], [360.2, -4.7]];
 const POLE = 9.6;
 
 const RIVEN = ['#8b685c', '#926f62', '#977668', '#9b7d6f', '#a08577', '#a48d80', '#a89588', '#aa9b8e'], SAWN = ['#877068', '#8f786e', '#80685f', '#8f7f75']; // the coping from red to cream
 const MORTAR = '#a19c93';
 const FLOOR = paint('#41312a', KIND.water + 64); // the red floor seen through it; no lamp shines into it at night
 const WHITE = '#eceae4', GILT = '#c79a3a', CABINET = '#4a4a47';
-const pick = (list, a, b) => list[Math.floor(hash(a, b) * list.length)];
 /** Red runs into cream in clouds of a hand's breadth, each stone lighter or darker as a whole. */
 const cloud = (a, b, seed) => {
   const i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, q = (x, y) => hash(x + 7 * seed, y + 3), mix = (x, y, t) => x + (y - x) * t;
@@ -42,7 +42,7 @@ function riven(p, x0, x1, z0, z1, top, seed) {
   round.forEach((at, k) => {
     const a = P(...at), b = P(...round[(k + 1) % round.length]);
     for (let l = 0; l < 4; l++) { // the layers
-      const y = (q, t) => q[1] + (y0 - q[1]) * t, t0 = l / 4, t1 = (l + 1) / 4, A = [a[0], y(a, t0), a[2]], B = [b[0], y(b, t0), b[2]], C = [b[0], y(b, t1), b[2]], D = [a[0], y(a, t1), a[2]];
+      const at = ([x, y, z], t) => [x, y + (y0 - y) * t, z], t0 = l / 4, t1 = (l + 1) / 4, A = at(a, t0), B = at(b, t0), C = at(b, t1), D = at(a, t1);
       p.tris([...A, ...D, ...C, ...A, ...C, ...B], cloud(k / 9, l * 1.4 + 20, seed));
     }
   });
@@ -61,7 +61,7 @@ function wall(p, along, u0, u1, v0, v1, top, seed) {
   for (let i = 0; i < n; i++) { const a = cuts[i] + 0.006, b = cuts[i + 1] - 0.006; if (along) riven(p, a, b, v0, v1, top, seed + i); else riven(p, v0, v1, a, b, top, seed + i); }
 }
 
-export function buildBasin(p) {
+function buildBasin(p) {
   for (const e of [-1, 1]) {
     const [v0, v1] = e > 0 ? [IN[1], W] : [-W, -IN[1]];
     wall(p, true, -L, 0, v0, v1, HIGH, 20 + e * 10);
@@ -74,13 +74,13 @@ export function buildBasin(p) {
   p.bare(...rect(-L, L, -W, W));
 }
 
-export const buildBasinWater = (p) => {
+const buildBasinWater = (p) => {
   p.block(-IN[0], IN[0], WATER - 0.1, WATER, -IN[1], IN[1], FLOOR);
   for (const x of JETS) p.cyl(0.03, 0.03, 0.12, 10, CABINET, x, WATER + 0.03, 0);
 };
 
 /** Six low jets, white with air: thick at the foot, breaking up at the top. */
-export function basinJets() {
+function basinJets() {
   const drops = new Drops();
   for (const x of JETS) {
     drops.jet({ from: [x, WATER + 0.06, 0], speed: [0, 2.8, 0], floor: WATER }, 420, 0.027, 0.085);
@@ -90,7 +90,7 @@ export function basinJets() {
 }
 
 /** A tapering white pole with a gilt ball, its halyard, and the steel shoe it is folded down with. */
-export function buildFlagpoles(p) {
+function buildFlagpoles(p) {
   FLAGPOLES.forEach(([x, z], i) => {
     const u = x - FLAGPOLES[0][0], v = z - FLAGPOLES[0][1], y = p.ground(u, v), a = 0.9 * i, c = 0.075 * Math.cos(a), s = 0.075 * Math.sin(a);
     p.limb([u, y - 0.2, v], [u, y + POLE, v], 0.062, 0.032, WHITE, 14);
@@ -102,9 +102,9 @@ export function buildFlagpoles(p) {
 
 /** `sites`: what createSites() returned, without floodlights. */
 export function addSlussplatsen(ctx, { group, site, solid }) {
-  const { THREE, materials } = ctx, { x, z, rot } = SLUSS, c = Math.cos(rot), s = Math.sin(rot);
-  const ring = Float64Array.from(rect(-L, L, -W, W).flatMap(([u, v]) => [x + u * c + v * s, z - u * s + v * c]));
-  ctx.addCollider(ring, 'landmark');
+  const { THREE, materials } = ctx, { x, z, rot } = SLUSS;
+  const [ring, cabinet] = [rect(-L, L, -W, W), rect(L, L + 0.36, -1.32, -0.76)].map((r) => Float64Array.from(r.flatMap((q) => placed(SLUSS, rot, q))));
+  ctx.addCollider(ring, 'landmark'); ctx.addCollider(cabinet, 'landmark');
   const basin = site('Slussplatsen, basin', x, z, rot, ring, buildBasin, (mean, max) => max);
   basin.material = materials.cover(new THREE.MeshLambertMaterial({ vertexColors: true }), 'plaster-rough', { relief: 0.7 });
   group.add(waterMesh(ctx, basinJets(), site('Slussplatsen, water', x, z, rot, ring, buildBasinWater, () => basin.position.y), { colour: 'vec3(0.34, 0.27, 0.2)' }));

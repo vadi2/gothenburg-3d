@@ -10,7 +10,7 @@ export function donor(THREE) {
     trunk(s, [0.95, 0], [1.48, 0], 1.06); s.ball([0, 1.07, 0.06], [0.15, 0.15, 0.125], 0.06); // a man who dined well
     for (let i = 0; i <= 52; i++) { // the skirts of the coat, open in front, slit behind, blown back a little
       const a = 0.42 + (i / 52) * (2 * Math.PI - 0.84), x = Math.sin(a), z = Math.cos(a), slit = Math.abs(i - 26) < 1 ? 0.02 : 0, fold = 0.009 * Math.sin(a * 5 + 1) + 0.006 * Math.sin(a * 11), back = 0.03 * (1 - z);
-const knot = (t) => { const w = t * t * (3 - 2 * t), open = fold * t - slit * t; return [x * (0.112 + 0.092 * w ** 0.7 + open), 1.12 - 0.6 * t, z * (0.092 + 0.1 * w ** 0.7 + open) - back * 1.5 * t, 0.052 - 0.026 * t]; };
+      const knot = (t) => { const w = t * t * (3 - 2 * t), open = fold * t - slit * t; return [x * (0.112 + 0.092 * w ** 0.7 + open), 1.12 - 0.6 * t, z * (0.092 + 0.1 * w ** 0.7 + open) - back * 1.5 * t, 0.052 - 0.026 * t]; };
       s.chain(Array.from({ length: 10 }, (_, k) => knot(k / 9)), 0.01);
       for (let k = 0; k < 4; k++) if ((i * 7 + k * 5) % 3 === 0) { const [q, y, w, r] = knot(0.15 + 0.23 * k + 0.02 * (i % 5)); s.ball([q + x * (r - 0.004), y, w + z * (r - 0.004)], [0.016, 0.026, 0.016], 0.02, i); } // dabs of clay
     }
@@ -36,13 +36,13 @@ const knot = (t) => { const w = t * t * (3 - 2 * t), open = fold * t - slit * t;
     }
   });
   const head = sculpt(THREE, 0.0058, (s) => {
-    const [limb, chain] = face(s, pose([0, 1.625, 0.03], 0.02, 0, 0.08), { old: 1 });
+    const at = pose([0, 1.625, 0.03], 0.02, 0, 0.08), [limb, chain] = face(s, at, { old: 1 });
     limb([0, 0.06, -0.022], [0, 0.062, 0.002], 0.095, 0.092, 0.01); limb([0, 0.098, -0.022], [0, 0.098, -0.002], 0.078, 0.075, 0.02); // the bowler
     for (const [q, y, r] of [[1, 0, 0.012], [1.13, -0.004, 0.0095], [1.27, 0, 0.0095]]) chain(Array.from({ length: 25 }, (_, i) => { const a = (i / 24) * 2 * Math.PI; return [Math.sin(a) * 0.1 * q, 0.056 + y + 0.022 * Math.sin(a) ** 2 * (q - 0.95) * 3, Math.cos(a) * 0.116 * q - 0.01, r]; }), 0.01);
     for (const e of [-1, 1]) { // a full, short beard and a moustache
       chain([[e * 0.082, 0, 0.012, 0.014], [e * 0.077, -0.05, 0.03, 0.021], [e * 0.052, -0.095, 0.052, 0.027], [e * 0.015, -0.115, 0.07, 0.03]], 0.018);
       chain([[e * 0.004, -0.041, 0.1, 0.01], [e * 0.028, -0.05, 0.09, 0.0105], [e * 0.046, -0.066, 0.073, 0.007]], 0.007);
-      for (let i = 0; i < 4; i++) s.cut(...[[e * (0.02 + i * 0.018), -0.085 + i * 0.008, 0.1 - i * 0.014], [e * (0.012 + i * 0.016), -0.13 + i * 0.012, 0.088 - i * 0.014]].map(pose([0, 1.625, 0.03], 0.02, 0, 0.08)), 0.004, 0.006);
+      for (let i = 0; i < 4; i++) s.cut(...[[e * (0.02 + i * 0.018), -0.085 + i * 0.008, 0.1 - i * 0.014], [e * (0.012 + i * 0.016), -0.13 + i * 0.012, 0.088 - i * 0.014]].map(at), 0.004, 0.006);
     }
   });
   return Object.assign([[body, 0.62], [fine, 0.2], [head, 0.18]], { lods: [6000, 560] });
