@@ -1189,25 +1189,29 @@ function* markRoundabouts(segs) {
   yield;
   for (const g of segs) {
     if (++count % 500 === 0) yield;
-    if (g.length > 150 || g.roundabout) continue;
-    const loop = [g];
-    let len = g.length, cur = g;
-    while (cur.b !== g.a && loop.length < 14 && len < 260) {
-      const d = dirAt(cur.xz, cur.xz.length - 4);
-      let best = null, bt = 1.2;
-      for (const o of out.get(cur.b) || []) {
-        const t = Math.abs(wrap(dirAt(o.xz, 0) - d));
-        if (t < bt && !loop.includes(o)) { bt = t; best = o; }
-      }
-      if (!best) break;
-      loop.push(best); len += best.length; cur = best;
-    }
-    if (cur.b !== g.a || len > 260) continue;
-    let area = 0;
-    for (const s of loop) for (let i = 0; i < s.xz.length - 2; i += 2) area += s.xz[i] * -s.xz[i + 3] - s.xz[i + 2] * -s.xz[i + 1];
-    area /= 2; // positive = counter-clockwise seen from above (x east, -z north)
-    if ((4 * Math.PI * area) / (len * len) > 0.75) for (const s of loop) s.oneway = s.roundabout = true;
+    // Mostly the way on that bends least; where a street that leaves the ring bends less than the ring itself, the one furthest left.
+    if (g.length <= 150 && !g.roundabout) for (const s of ringFrom(g, out, false) ?? ringFrom(g, out, true) ?? []) s.oneway = s.roundabout = true;
   }
+}
+/** The pieces of the roundabout that begins with g, or null if it is none. leftmost: at each joint take the way furthest left; then only for a small, truly round one. */
+function ringFrom(g, out, leftmost) {
+  const loop = [g];
+  let len = g.length, cur = g;
+  while (cur.b !== g.a && loop.length < 14 && len < 260) {
+    const d = dirAt(cur.xz, cur.xz.length - 4);
+    let best = null, bt = leftmost ? Infinity : 1.2;
+    for (const o of out.get(cur.b) || []) {
+      const turn = wrap(dirAt(o.xz, 0) - d), t = leftmost ? -turn : Math.abs(turn);
+      if (Math.abs(turn) < 1.2 && t < bt && !loop.includes(o)) { bt = t; best = o; }
+    }
+    if (!best) return null;
+    loop.push(best); len += best.length; cur = best;
+  }
+  if (cur.b !== g.a || len > (leftmost ? 130 : 260)) return null;
+  let area = 0;
+  for (const s of loop) for (let i = 0; i < s.xz.length - 2; i += 2) area += s.xz[i] * -s.xz[i + 3] - s.xz[i + 2] * -s.xz[i + 1];
+  area /= 2; // positive = counter-clockwise seen from above (x east, -z north)
+  return (4 * Math.PI * area) / (len * len) > (leftmost ? 0.85 : 0.75) ? loop : null;
 }
 
 /** Two lanes of one street, there and back: 25 m away from the roundabout they lie side by side. */
