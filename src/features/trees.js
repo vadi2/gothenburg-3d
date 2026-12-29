@@ -21,7 +21,7 @@ import { CLEAR } from '../core/tall-fog.js';
 import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
-import { BIRCH, BIRCHES, LINDEN, SPRUCE, TOP, closeGeometry, FORKED, FULL, growWood, LEAF, NAMES, OVAL, shapeOf, SPECIES } from './trees/close-up.js';
+import { BIRCH, BIRCHES, LINDEN, SPRUCE, TOP, closeGeometry, FORKED, FULL, growWood, LEAF, NAMES, OVAL, PINE, shapeOf, SPECIES } from './trees/close-up.js';
 import { singleTrees } from './trees/singles.js';
 import { plantVerges } from './trees/verges.js';
 import { onPaddock } from '../yards/karralund-paddocks.js';
@@ -36,7 +36,6 @@ import { streetY } from '../core/street-height.js';
 
 // Evergreens stand only where they are mapped, surveyed or green in a photo taken before the leaves were out (pipeline/crowns.py): none by lot.
 const EVERGREEN = new Set(['needle', 'cityneedle', 'scotspine', 'pine']);
-const PINE = 0.4;      // iKind.x of a Scots pine: the shape of a linden, but slim and high on a bare red-brown stem, with a dark blue-green crown
 
 // Size, m below the ground and width of each crown. The hornbeam is an egg: a slim, high crown over a wide middle one and a slightly narrower low one. The maples are low domes, the poplar a column some 20 m high and 5 m wide.
 const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]], maple: [[0.85, 3, 1.5]], lowmaple: [[0.55, 2.1, 1.5]], poplar: [[1.9, 2, 0.36], [1.5, 1.6, 0.5], [1, 0.8, 0.6]] };
@@ -44,6 +43,9 @@ const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]]
 const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false], gean: [0.95, 0.5, 1.0], lime: [1.48, 0.9, 0.85], willow: [1.66, 3.1, 0.98, true] };
 const PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const BAYS = 8;          // m from the middle of a car park's lane to the back of its bays (parked.js)
+const THIN_SOIL = 9;     // m: lower woods than this
+// m, x0, z0, x1, z1: the parks of the inner city, and Slottsskogen. What is written about them names few birches (docs/reference/city-parks.md, slottsskogen-parts.md)
+const FEW_BIRCHES = [[-1300, -700, 1500, 1700], [-1990, 1800, -1250, 3250]];
 const BUSH_REACH = 4.4;  // m from the stem of a thicket's bush of size 1 to the tips of its crown
 const CLIPPED = 'Linnégatan'; // the street with the clipped rows, as in pipeline/build_trees.py
 const KERB = 0.9;        // m from the carriageway to the trunks of a clipped row
@@ -399,6 +401,8 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
   const noise = valueNoise(rng(57));
   // Trees come in patches of a kind, so that a street or a grove looks planted together.
   const patch = (x, z, own) => rand() * own + noise(x / 90 + 500, z / 90) * (1 - own);
+  /** Above which patch() a tree in a wood or a park is a birch. h: its height, m, 0 where unknown. On thin soil woods stay low, and birches are at home there. */
+  const birchFrom = (x, z, wood, h, other) => (wood && h > 0 && h < THIN_SOIL ? 0.62 : FEW_BIRCHES.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) ? 0.93 : wood ? 1 - BIRCHES : other);
   const count = (size) => {
     const m = new Map(), key = (x, z) => Math.floor(x / size) * 4096 + Math.floor(z / size);
     return { add(x, z) { const k = key(x, z); m.set(k, (m.get(k) || 0) + 1); }, at: (x, z) => m.get(key(x, z)) || 0 };
@@ -467,7 +471,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     }
     if (kind === 'belt' && !tall(mx, mz)) continue; // added between the mapped ones: only where crowns were measured
     const [x, z] = spot, m = mask.at(x, z), wood = m === WOOD;
-    const pick = patch(x, z, wood ? 0.6 : 0.15), birch = wood ? 0.5 : kind === 'broad' ? 0.85 : 0.66; // the "broad" ones line streets: mostly lindens and their like
+    const pick = patch(x, z, wood ? 0.6 : 0.15), birch = birchFrom(x, z, wood, tall(mx, mz), kind === 'broad' ? 0.85 : 0.66); // the "broad" ones line streets: mostly lindens and their like
     const sp = kind === 'scrub' ? (pick > 0.56 ? BIRCH : LINDEN) : kind === 'scotspine' || kind === 'old' ? LINDEN : EVERGREEN.has(kind) ? SPRUCE : kind === 'leafy' || kind === 'belt' ? (pick > 0.93 ? BIRCH : LINDEN) : kind === 'birch' ? BIRCH : pick > birch ? BIRCH : LINDEN;
     // The size of those the canopy map doesn't decide.
     let size = kind === 'old' ? 1.3 + rand() * 0.2 : kind === 'scrub' ? 0.55 + rand() * 0.4 : kind === 'pine' ? 0.5 + rand() * 0.15 : kind === 'scotspine' ? 1.05 + rand() * 0.3 : (kind === 'broad' ? 0.52 : 0.4) + rand() * 0.18; // the last: a young one, or a kind that stays low
@@ -517,7 +521,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
         rand = from(Math.round(px * 10), Math.round(pz * 10));
         const k = patch(px, pz, 0.6);
         const stood = trees.length;
-        add(px, pz, k > 1 - BIRCHES ? BIRCH : LINDEN, 1);
+        add(px, pz, k > birchFrom(px, pz, true, h) ? BIRCH : LINDEN, 1);
         if (trees.length > stood) grow(trees[stood], h);
       }
     }
@@ -695,7 +699,8 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         vec3 spot = mat3(instanceMatrix) * transformed;
         vRay = vec3(dot(spot, across) + iKind.y * 37.0, dot(spot, cross(sun, across)) + iKind.y * 61.0, 0.5);` : ''}
         transformed.x += sin(uTime * 1.3 + iKind.y * 40.0 + transformed.y * 0.35) * 0.0012 * transformed.y * transformed.y;
-        ${shadow ? '' : 'if (abs(iKind.x - 0.4) < 0.05) vColor.rgb *= mix(vec3(1.5, 0.95, 0.65), vec3(0.5, 0.66, 0.85), vLeaf.w); // see PINE'}`)
+        ${near ? '// The simple model of a Scots pine is a linden with a longer stem and a crown that starts high.\nif (abs(iKind.x - 0.4) < 0.05) transformed.y = aCrown > 0.5 ? 9.95 - 0.62 * (9.95 - transformed.y) : 1.3 * transformed.y;' : ''}
+        ${shadow || card ? '' : 'if (abs(iKind.x - 0.4) < 0.05) vColor.rgb *= mix(mix(vec3(1.15, 1.08, 1.05), vec3(1.9, 1.05, 0.62), smoothstep(2.6, 5.5, position.y)), vec3(0.67, 0.61, 1.12), vLeaf.w); // PINE: grey-brown plates at the foot, orange further up; needles that are more grey than green'}`)
       .replace('#include <color_vertex>', `#include <color_vertex>
         ${far ? `vColor.rgb = ${pick('color', 'color1', 'color2')};` : ''}
         // No two trees alike: from deep blue-green to olive, and lighter or darker regardless of that.
