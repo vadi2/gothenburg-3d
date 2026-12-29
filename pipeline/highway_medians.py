@@ -27,6 +27,7 @@ LEAST = 12        # m2
 NARROW = 0.5      # m: what is narrower is a joint, which the shoulders cover
 PORTAL = 25       # m from a tunnel: the ramp that comes out of it there has slopes beside it, not strips
 DECK = 4          # m beside a bridge where the photo shows it and not the ground
+TREE = 1.5        # m of open ground round a tree
 TILE, EDGE = 400, 40  # m
 NEAR = 20         # m
 SMOOTH = 1.2      # m over which the colour is averaged
@@ -90,6 +91,7 @@ def main(raw, data):
     cut += [g for s in segments if s["t"] == "rail" and not s.get("tu") and near(g := line(s).buffer(2.5))]
     cut += [g for s in ground if s["c"] not in HIGHWAYS and not high(s) and near(g := line(s).buffer(half(s)))]
     cut += [g for s in segments if s["t"] == "road" and s["c"] in WALKS and not s.get("br") and not s.get("tu") and near(g := line(s).buffer(half(s) + 0.5))]
+    cut += [g for l in load("trees")["trees"].values() for x, y in zip(l[::2], l[1::2]) if near(g := shapely.Point(x / 10, y / 10).buffer(TREE))]
     free = strips.difference(shapely.union_all(cut))
     print(f"strips {strips.area / 1e4:.1f} ha, free {free.area / 1e4:.1f} ha")
     shapely.prepare(free)
