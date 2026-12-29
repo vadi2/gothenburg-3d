@@ -9,7 +9,7 @@ import { along, frame } from './slottsskogsvallen-rows.js';
 import { TERRACES } from './slottsskogsvallen-terraces.js';
 
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0], DOWN = [0, -1, 0];
-const CREAM = paint('#d3c4a6', 'wood'), WHITE = flat('#e6e3d8'), FELT = paint('#59646e', 'roofing'), EDGE = flat('#d8d9d4'), CONCRETE = paint('#a19f98', 'step'), DARK_CONCRETE = paint('#77766f', 'step');
+const CREAM = paint('#d3c4a6', 'wood'), WHITE = flat('#e6e3d8'), FELT = paint('#59646e', 'roofing'), EDGE = flat('#d8d9d4'), CONCRETE = paint('#a19f98', 'concrete'), DARK_CONCRETE = paint('#77766f', 'concrete');
 const BENCH = flat('#a39c8d'), OLD_BENCH = flat('#7b6f60'), SEAT = flat('#5c6b7b'), TREAD = flat('#6f6b64'), RAIL = flat('#8d9294'), BLACK = flat('#2b2d2e'), PANE = paint('#37434b', 'pane'), CAPITAL = flat('#a5bfbd'), BRASS = flat('#8d7747');
 
 const scaled = (ring, [cx, cz], k) => ring.map(([x, z]) => [cx + (x - cx) * k, cz + (z - cz) * k]);

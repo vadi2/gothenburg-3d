@@ -24,10 +24,10 @@ fn rays_chance(seed: f32, instance: u32, triangle: u32) -> f32 {
 fn rays_safe(d: vec3f) -> vec3f { return select(d, vec3f(1e-9), abs(d) < vec3f(1e-9)); }
 fn rays_octant(d: vec3f) -> u32 { return select(0u, 1u, d.x >= 0.0) | select(0u, 2u, d.y >= 0.0) | select(0u, 4u, d.z >= 0.0); }
 
-/// Whether a triangle with this normal (in the mesh) lies less than 45 degrees from level in the city.
-fn rays_level(record: u32, n: vec3f) -> bool {
-  let w = rays_instances[record].r0.xyz * n.x + rays_instances[record].r1.xyz * n.y + rays_instances[record].r2.xyz * n.z;
-  return w.y * w.y > 0.5 * dot(w, w);
+/// For a triangle with this normal (in the mesh), hit after `way`: how level it lies in the city (1 level, 0 upright, -1 facing down), and how deep under it the ray began, in metres; both squared, the first with its sign.
+fn rays_behind(record: u32, n: vec3f, way: vec3f) -> vec2f {
+  let w = rays_instances[record].r0.xyz * n.x + rays_instances[record].r1.xyz * n.y + rays_instances[record].r2.xyz * n.z; let deep = dot(w, way);
+  return vec2f(w.y * abs(w.y), deep * deep) / dot(w, w);
 }
 
 /// The nearest hit, or with `any` just some hit; record = 0xffffffff: nothing.
@@ -107,8 +107,9 @@ fn rays_walk(origin: vec3f, direction: vec3f, most: f32, seed: f32, any_: bool) 
         let clear = rays_tris[k].colour >> 24u;
         if (clear == 1u) { if (det < 0.0) { continue; } } // a shell: solid from outside, and a ray from inside comes out
         else if (clear != 0u && rays_chance(seed, number, rays_tris[k].id) < f32(clear) / 255.0) { continue; }
-        // The ground is drawn in layers, and one that is not seen may lie a little above the one that is: a ray out of the ground goes through it.
-        if (ground && det < 0.0 && t * d0.y > 0.0 && t * d0.y < 0.5 && rays_level(record, cross(e1, e2))) { continue; }
+        // From behind: the ray began inside. What is drawn may lie a little deeper than the rays have it (a hedge, a wall behind its plaster): out it comes, if it began less than 0.1 m under the face.
+        // The ground is drawn in layers, and one that is not seen may lie above the one that is (grass over rock, a road over its hollow): 0.8 m there, but for what is as steep as a quay.
+        if (det < 0.0) { let b = rays_behind(record, cross(e1, e2), t * d0); if (b.y < 0.01 || (ground && b.x > 0.1 && b.y < 0.64)) { continue; } }
         found = RaysFound(t, record, k, vec2f(u, v));
         if (any_) { return found; }
       }

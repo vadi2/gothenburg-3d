@@ -1,8 +1,9 @@
 // Three towers of about 2022 between Järntorget and Masthuggskajen, which the map draws as two plain blocks: Våghuset, black and clear glass in ribbons, with four round waves towards Järntorget;
-// its sister Brick Studios, a stack of shifted boxes in red-brown brick; the low house with a roof terrace between them; and the dark green slab on Första Långgatan.
+// its sister Brick Studios, a stack of shifted boxes in yellow brick; the low house with a roof terrace between them; and the dark green slab on Första Långgatan.
 // Read off photos of the window maker and from the air (wicona-vaghuset and sydney-brochure in docs/reference/photos.md): the ribbons and their number, the waves, the overhang, the boxes and how far they shift, the terrace house, colours.
 // Read off the city's aerial photo: outlines of the towers, the set-back top of the green slab, what stands on the roofs. Published: 13 floors for Våghuset, 15 levels and about 55 m for Brick Studios.
-// Guesses: the green slab's windows and balconies, the ground floors, Brick Studios' south side.
+// Brick Studios' colours, its 12 and 15 windows in a row to the north and its ground floor there, the grey-white sheet and the band of paintings: docs/reference/forsta-langgatan-2026.md. The paintings here are invented.
+// Guesses: the green slab's windows and balconies, the other ground floors, Brick Studios' south side.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { LIT, UNLIT, wall } from './facade.js';
@@ -67,10 +68,11 @@ function vaghuset(p, f, drop) {
 
 /** Four floors in pale panels and ribbons of glass; on the roof a terrace for both towers. */
 function terrace(p, f, drop) {
-  const PALE = paint('#c4c3bb', 'enamel'), DECKING = paint('#a1897b', 'paving'), WOOD = paint('#7c6a59', 'wood'), GREEN = flat('#59683c'), top = 17;
+  const PALE = paint('#a8a69b', 'enamel'), DECKING = paint('#a1897b', 'paving'), WOOD = paint('#7c6a59', 'wood'), GREEN = flat('#59683c'), top = 17;
   p.prism(DECK, -drop, top, PALE, DECKING);
   const E = round(DECK), GREY = flat('#8f8e89'), OPEN = { ...E[0], b: at(E[0], 7.2), len: 7.2 }; // the rest of the first wall stands against Brick Studios
   [OPEN, E[2], E[3], E[4], E[7]].forEach((e, i) => { const q = { ...e, a: off(e.a, e.n, 0.02), b: off(e.b, e.n, 0.02) }; panes(f, q, 0.4, 3.6, 2.6, i); for (const y of [5.6, 9.2, 12.8]) panes(f, q, y, y + 1.6, 2.6, i + y); joints(f, e, 0.4, top, 1.3, GREY, 0.07); });
+  for (const [k, e] of [E[4], E[7]].entries()) paintings(f, e, 3.75, 5.45, k);
   const RAIL = round(inner(E, E.map(() => 0.4))); for (const e of [{ ...RAIL[0], b: at(RAIL[0], 6.9), len: 6.9 }, RAIL[2], RAIL[3], RAIL[4], RAIL[7]]) railing(f, e, top, STEEL);
   { const [x, z] = at(E[4], 27.7), n = E[4].n; f.block(x, z, ...n, 4.2, p.ground(x, z), 3.5, 0.1, GREY); for (let y = 0.6; y < 3.4; y += 0.45) f.block(x, z, ...n, 4, y, y + 0.05, 0.12, STEEL); } // garage door, where the map's way goes into the house
   entrance(p, f, round(DECK)[4], round(DECK)[4].len * 0.6);
@@ -79,21 +81,36 @@ function terrace(p, f, drop) {
   for (let x = -26.4; x < -18; x += 0.8) p.box(0.08, 0.16, 6.8, WOOD, x, top + 2.68, -3);
 }
 
+const TAU = Math.PI * 2, ART = ['#d2553f', '#e8b53a', '#2f7f8c', '#e9e2d0', '#4a5a94', '#d98a9a', '#5f9a5b', '#2b2f3a'].map(flat);
+/** A band of invented paintings along a wall: a plain ground every three metres, a hill, a sun and stripes on it. */
+function paintings(f, e, y0, y1, seed) {
+  const n = Math.round(e.len / 3), w = e.len / n, h = y1 - y0, P = (t, y, d) => { const [x, z] = off(at(e, t), e.n, d); return [x, y, z]; }, N = [e.n[0], 0, e.n[1]];
+  for (let i = 0; i < n; i++) {
+    const c = (k) => ART[(i * 3 + k * 2 + seed + (i >> 2)) % ART.length], t0 = i * w, u = hash01(seed * 31 + i), v = hash01(seed * 57 + i * 3), sun = t0 + w * (0.25 + 0.5 * v), r = h * (0.18 + 0.1 * u);
+    f.quad(c(0), P(t0, y0, 0.08), P(t0 + w, y0, 0.08), P(t0 + w, y1, 0.08), P(t0, y1, 0.08), N);
+    for (let k = 0; k < 10; k++) { const q = (a) => P(sun + Math.cos(a) * r, y0 + h * 0.62 + Math.sin(a) * r, 0.09); f.tri(c(1), P(sun, y0 + h * 0.62, 0.09), q((k / 10) * TAU), q(((k + 1) / 10) * TAU), N); }
+    f.tri(c(2), P(t0, y0, 0.1), P(t0 + w * (0.7 + 0.3 * u), y0, 0.1), P(t0 + w * (0.2 + 0.5 * u), y0 + h * (0.4 + 0.3 * v), 0.1), N);
+    if (i % 3) for (let k = 0; k < 3; k++) f.quad(c(3), P(t0 + w * 0.55, y0 + 0.12 + k * 0.2, 0.11), P(t0 + w, y0 + 0.12 + k * 0.2, 0.11), P(t0 + w, y0 + 0.2 + k * 0.2, 0.11), P(t0 + w * 0.65, y0 + 0.2 + k * 0.2, 0.11), N);
+  }
+}
+
 /** Four boxes, one on the other; two of them stand back at their north end. */
 function brick(p, f, drop) {
-  const WALL = paint('#776459', 'brick'), SILL = paint('#cfc9bf', 'granite'), DARK = flat('#24292a'), base = 5, h = 3.55;
+  const WALL = paint('#b29b7e', 'brick'), BELOW = paint('#8e6a4e', 'brick'), SILL = paint('#cfc9bf', 'granite'), DARK = flat('#24292a'), base = 5, h = 3.47, MORE = 1.15; // the top floor is so much higher
   const o = { frame: DARK, bar: DARK, bars: [0, 0], fw: 0.04, out: 0.02, depth: 0.22, lit: 0.45 };
   for (const [ring, k0, k1] of [[BACK, -1, 4], [BRICK, 4, 7], [BACK, 7, 10], [BRICK, 10, 14]]) {
-    const y0 = k0 < 0 ? -drop : base + k0 * h, y1 = base + k1 * h; crate(p, f, ring, y0, y1, WALL, FELT, k0 > 0);
+    const y0 = k0 < 0 ? -drop : base + k0 * h, y1 = base + k1 * h + (k1 === 14 ? MORE : 0); crate(p, f, ring, y0, y1, WALL, FELT, false); if (k0 > 0) p.prism(ring, y0, y0 + 0.02, BELOW, BELOW);
     round(ring).forEach((e, i) => {
-      const F = front(f, e), n = Math.max(1, Math.round((e.len - 1) / 1.5));
+      const F = front(f, e), n = i === 4 ? (ring === BRICK ? 12 : 15) : Math.max(1, Math.round((e.len - 1) / 1.5));
       for (let k = Math.max(0, k0); k < k1; k++) { const y = base + k * h; if (y < 17 && (i === 2 || i === 3)) continue; // behind the terrace house
-        for (const t of spread(0.5, e.len - 0.5, n)) { F.window(t, y + 0.6, 0.86, 2.35, o); F.block(t, 0.92, y + 0.5, y + 0.6, 0.05, SILL); } }
-      if (k0 < 0 && i !== 2 && i !== 3) for (const t of spread(0.6, e.len - 0.6, Math.round(e.len / 4.4))) F.window(t, 0.35, 3.3, 3.9, { ...o, bars: [1, 0], fw: 0.08, lit: 0.8, depth: 0.35 });
+        if (k === 0 && i === 1) continue; // the shops are two floors high
+        for (const t of spread(0.5, e.len - 0.5, n)) { F.window(t, y + 0.6, 0.86, k === 13 ? 3.5 : 2.35, o); F.block(t, 0.92, y + 0.5, y + 0.6, 0.05, SILL); } }
+      if (k0 < 0 && i < 2) for (const t of spread(0.6, e.len - 0.6, Math.round(e.len / 4.4))) F.window(t, 0.35, 3.3, i ? 7.4 : 3.9, { ...o, bars: i ? [1, 1] : [1, 0], fw: 0.08, lit: 0.8, depth: 0.35 });
+      if (k0 < 0 && i === 4) F.window(e.len / 2, 0.35, 7, 3.6, { ...o, bars: [2, 0], fw: 0.08, lit: 0.8, depth: 0.35 }); // one pane in the middle, brick on both sides
     });
   }
   for (const i of [0, 1]) { const e = round(BACK)[i], ts = spread(0.6, e.len - 0.6, Math.round(e.len / 4.4)); entrance(p, f, e, ts[ts.length >> 1]); }
-  const top = base + 14 * h; p.prism(p.grow(BRICK, 0.02), top, top + 0.35, WALL, FELT); p.box(8, 1.8, 5, STEEL, -48, top + 1.2, 8); for (const [x, z] of [[-55, 0], [-40, 12]]) p.box(1.4, 0.9, 1.4, paint('#c8ccc9', 'copper'), x, top + 0.8, z);
+  const top = base + 14 * h + MORE; p.prism(p.grow(BRICK, 0.02), top, top + 0.35, WALL, FELT); p.box(8, 1.8, 5, STEEL, -48, top + 1.2, 8); for (const [x, z] of [[-55, 0], [-40, 12]]) p.box(1.4, 0.9, 1.4, paint('#c8ccc9', 'copper'), x, top + 0.8, z);
 }
 
 /* ---------- the green slab ---------- */

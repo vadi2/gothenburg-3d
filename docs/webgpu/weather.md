@@ -3,7 +3,7 @@
 Fog, snow and rain, at any hour. The three.js game looks and behaves as before.
 
 ## Changes outside `weather/`
-- `light/index.js`: returns its `lamps`. `light/trace.wgsl`: what a ray sees is white when snow lies (if it faces up), and fog lies between a surface and what its ray hits.
+- `light/index.js`: returns its `lamps`. `light/trace.wgsl`: what a ray sees is white when snow lies (if it faces up) and its green is dulled, and fog lies between a surface and what its ray hits.
 - `sky/`: `update({ snow })` (`shared.wgsl`: `spare` is now `snow`); the city throws more glow into snow and fog; land beyond the map turns white; fog lies low (from above it, the sky is clear) and covers more of the zenith.
 - `index.js`: the calls below. `stand-in.js`: `weathers: true`, `?weather=`, `hour.weather`.
 - Game: `features/environment.js` (`sky.fog`, `sky.snow`, `sky.snowLies`, `sky.setWeather(kind)`), `features/sky-controls.js/.css` (a choice instead of the Rain box when `ctx.renderer.weathers`), `public/language/sv.js`.
@@ -15,7 +15,7 @@ A new state comes over a few seconds (`TAKES` in `index.js`): rain 4 s, fog 6 s,
 ## What there is
 - **Order in `draw()`**: `ease` -> sky -> `lie` (before the light) -> light -> `mist` -> over pass -> `fall` -> film (`bias`: opened up for snow and bright fog).
 - **Snow that lies** (`snow.wgsl`): a compute pass on the surface pictures, into copies of colour, shape and kind that the light then reads. On all that faces up, in patches that join,
-  bumpy, with sparkling grains near the eye; on leaves and grass on every side that looks up at all. Not on what moves, the ridden bike, or water.
+  bumpy, with sparkling grains near the eye; on leaves and grass on every side that looks up at all, and rime with clumps of snow all through the crowns of trees (also of the few under a roof). It does not lie on what moves, the ridden bike, or water.
   Not under roofs and bridges: one or two rays upward (within 220 m).
 - **Streets** (`tracks.js`): the road segments round the place looked at, in a grid on the card: wheel ruts with slush, packed grey snow, trodden pavements, banks at the kerb, tram rails kept clear.
 - **Falling snow** (`flakes.wgsl`): 21,000 flakes (low 9,000, high 36,000) moved by the vertex shader in two boxes round the camera; streaks by their own and the camera's motion,

@@ -4,7 +4,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { at, edges, lid, wall } from './facade.js';
 
-const WALL = paint('#8d8a82', 'step'), EDGE = paint('#b5b2aa', 'step'), FLOOR = paint('#99958c', 'step'), LINE = paint('#d6d3c8', 0), IRON = paint('#4a4d4e', 0), FELT = paint('#7d8487', 'roofing'), DOOR = paint('#5d6467', 0);
+const WALL = paint('#8d8a82', 'concrete'), EDGE = paint('#b5b2aa', 'concrete'), FLOOR = paint('#99958c', 'concrete'), LINE = paint('#d6d3c8', 0), IRON = paint('#4a4d4e', 0), FELT = paint('#7d8487', 'roofing'), DOOR = paint('#5d6467', 0);
 const AT = [1583, 3267], from = (list) => list.map(([x, z]) => [x - AT[0], z - AT[1]]); // AT sees every corner of the deck, for lid()
 /** On the edge of the deck, and how far the slope there reaches out; m. */
 export const WAY_IN = [[1561, 3264.9], [1564.9, 3259.5]], OUT = 2.5;
