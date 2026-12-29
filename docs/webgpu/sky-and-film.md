@@ -34,7 +34,8 @@ grain, dither.
 **White balance:** by the height of the sun (`WHITE` in `sky/index.js`), and by day by the light on what is in view as well: `weigh` in `light/finish.wgsl` adds up what falls on the surfaces and what would fall with the sun on all of
 them (`light.fallen`), the meter takes back 60 % of the difference in stops (`sky.adapt` says how far). A street all in shade gets 18 to 21 % less blue and 12 to 14 % more red, a place in the sun 1 to 4 % less blue.
 **Lifted shade** (`lift.wgsl`, `lifted` in `show.wgsl`): dark surfaces beside bright ones get up to 1.5 stops more by day, none at night. How bright the surface is that a pixel belongs to comes from a bilateral grid
-(about 30 x 18 cells, 16 layers of a stop) filled from the glare's quarter picture. No halo along edges; a camera that moves by a pixel changes it by 0.0004 stops on average, 0.05 at most (calculated from saved pictures).
+(about 30 x 18 cells, 16 layers of a stop) filled from the glare's quarter picture. Beside a sunlit surface shade is lifted 0.11 to 0.15 stops less than far from it; a camera that moves
+by a pixel changes the lift by 0.0004 stops on average, 0.07 at most (both calculated, the second from saved pictures).
 
 ## Checked (workbench, a synthetic street; software rendering, no speed measured)
 Hours 9..24, rain, fog, mist; still pictures at 100/67/50 %; a moving box and a walking camera: no trails; a fence of 3 cm bars holds at 67 %.

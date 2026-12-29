@@ -1,6 +1,6 @@
 // How bright the larger surface is that a pixel belongs to, for `lifted` in show.wgsl: a bilateral grid (J. Chen, S. Paris, F. Durand, "Real-time
 // Edge-Aware Image Processing with the Bilateral Grid", SIGGRAPH 2007). Cells across the picture and in brightness; blurred in all three directions,
-// shade and the sun beside it stay apart, as they lie in different layers: no halo along their edge.
+// shade and the sun beside it stay nearly apart, as they lie in different layers.
 @group(0) @binding(0) var from_: texture_2d<f32>; // the exposed picture, a quarter as wide (the glare's second step)
 @group(0) @binding(1) var<storage, read_write> cells: array<atomic<u32>>; // of each cell: the weight, and the weight times how high in the grid
 @group(0) @binding(2) var was: texture_3d<f32>;
@@ -34,6 +34,7 @@ override along: u32 = 0u;
   let grid = vec3i(textureDimensions(to_)); let at = vec3i(id);
   if (any(at >= grid)) { return; }
   var weights = array<f32, 5>(70.0, 56.0, 28.0, 8.0, 1.0); var sum = vec2f(0.0);
+  if (along == 2u) { weights = array<f32, 5>(96.0, 64.0, 16.0, 0.0, 0.0); } // over the layers only half as wide, or shade gets a darker band beside the sun
   for (var i = -4; i <= 4; i++) {
     var p = at; p[along] += i;
     if (p[along] >= 0 && p[along] < grid[along]) { sum += textureLoad(was, p, 0).rg * weights[abs(i)] / 256.0; }
