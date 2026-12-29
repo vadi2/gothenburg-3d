@@ -98,6 +98,8 @@ try {
   await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0&t=13&only=environment&stutter&lang=en`, { waitUntil: 'commit' });
   await gameReady(page);
   await page.waitForSelector('#stutter li, #stutter strong:not(:empty)');
+  // Nothing is drawn but the frame with the new shader: on GitHub, where other tests draw at the same time, the usual frame took over a second, and then one of 2 s is no stutter.
+  await drawing(page, false);
   const found = await page.evaluate(async () => {
     const { ctx } = window.__game, { THREE, scene, camera } = ctx, sleep = (ms) => new Promise((r) => { setTimeout(r, ms); }), from = async (cause, go) => {
       await sleep(2500);
@@ -123,6 +125,8 @@ try {
       const steps = Array.from({ length: 300 + 300 * n }, (_, i) => `v = sin(v * ${(1 + n + i / 7).toFixed(3)} + ${(i / 3).toFixed(3)});`).join('\n');
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: `void main() { vec4 v = gl_FragCoord;\n${steps}\ngl_FragColor = v; }` }));
       mesh.frustumCulled = false; mesh.position.copy(camera.position); scene.add(mesh);
+      const off = ctx.renderer.render;
+      ctx.renderer.render = function (...a) { this.render = off; window.__render.apply(this, a); }; // this one only
     });
     return { feature, shader, all: window.__game.stutters() };
   });
@@ -131,7 +135,6 @@ try {
   check('it knows the build and the graphics card', /^[0-9a-f]{9}$/.test(found.all.build) && found.all.gpu.length > 3, `${found.all.build} ${found.all.gpu}`);
   const panel = `${found.feature.panel}\n${found.shader.panel}`; // it shows only the last ones
   check('the panel shows them', /frames per second/.test(panel) && /slowpoke/.test(found.feature.panel) && /new shader/.test(found.shader.panel), panel.replaceAll('\n', ' | '));
-  await drawing(page, false); // at one frame a second on GitHub those still to be drawn kept the picture waiting for more than 30 s
   await drawOnce(page);
   await page.screenshot({ path: `${out}/stutter.png`, timeout: 120_000 });
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
