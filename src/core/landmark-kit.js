@@ -535,7 +535,7 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
     float d = length(q), t = uClock, turn = atan(q.y, q.x) * 0.95493, calm = 1.0 / (1.0 + 30.0 * length(fwidth(q)));
     vec2 out1 = vec2((fract(turn + 0.5) - 0.5) * 1.0472 * d, d - 4.9), out2 = vec2((fract(turn) - 0.5) * 1.0472 * d, d - 2.3);
     vec2 from = dot(out1, out1) < dot(out2, out2) ? out1 : out2;
-    float r = vPane > 0.5 ? length(from) : 9.0;
+    float r = vPane > 0.5 && vPane < 1.5 ? length(from) : 9.0; // kind 75: a pool without lamps, and without the foam of Poseidon's
     // The slope of the surface: rings running outwards, and the chop they leave behind.
     vec2 radial = q / max(d, 0.01), away = (from.x * vec2(-radial.y, radial.x) + from.y * radial) / max(r, 0.01);
     vec2 slope = away * cos(r * 26.0 - t * 9.0) * exp(-r * 1.9) * 0.5
@@ -598,7 +598,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
     return (0.22 + bulb) * mix(vec3(0.03, 0.3, 1.0), vec3(0.45, 0.8, 1.0), h * h);
   }
   if (k == 12 && vPane > 0.5) { float glint = sNoise(vSurf * vec2(1.7, 5.0) + n.xy * 3.0); return c * vec3(1.0, 0.68, 0.26) * (0.45 + 0.9 * glint * glint) * uFlood; } // kind 44: steel under a yellow ceiling
-  if (k == 11) return vPane > 0.5 ? vec3(0.01, 0.1, 0.075) : vec3(0.03, 0.22, 0.27);
+  if (k == 11) return vPane > 1.5 ? vec3(0.0) : vPane > 0.5 ? vec3(0.01, 0.1, 0.075) : vec3(0.03, 0.22, 0.27);
   if (k == 16 && vPane > 0.5) return vPane > 1.5 ? c * 0.12 : c * vec3(0.03, 1.0, 0.4) * (0.12 + 1.5 * vWall * vWall) * mix(1.15, 0.6, clamp(vSpot.y / 9.0, 0.0, 1.0)) * uFlood; // Poseidon stands in green light
   float reach = 0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0);
   return uFlood * c * (k == 12 ? vec3(0.9, 0.7, 0.45) : (k == 8 || k == 16 || k == 19 ? vec3(0.62, 0.58, 0.48) : vec3(0.9, 0.62, 0.34)) * reach * vWall);

@@ -9,6 +9,7 @@ import { keys, isGameKey } from './core/keys.js';
 import { firstDraws } from './core/first-draws.js';
 import { look } from './core/look.js';
 import { optimiseScene, prepareScene } from './core/perf.js';
+import { wideFormats } from './core/pack-geometry.js';
 import { createPost } from './core/post.js';
 import { onePass, warmPrograms } from './core/warm-programs.js';
 import { tellIfSoftware } from './core/graphics-card.js';
@@ -28,6 +29,7 @@ const ours = new URLSearchParams(location.search).get('renderer') === 'webgpu' ?
 /** Its file did not come: often a page from just before a new version of the game was published. Loading again gets the new one. */
 function notThere(err) { console.error('[webgpu]', err); cover.fail('network'); return new Promise(() => {}); }
 const renderer = ours ?? new THREE.WebGLRenderer({ canvas, antialias: readQuality() !== 'cinematic' && !isLight(), powerPreference: 'high-performance' });
+if (!ours) wideFormats(renderer.getContext());
 renderer.setPixelRatio(Math.min(devicePixelRatio, isLight() ? 1 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = !look('noshade');

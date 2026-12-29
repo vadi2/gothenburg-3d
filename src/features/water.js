@@ -72,7 +72,7 @@ function mouths(THREE, water) {
  * which the edges of the map cut into pieces. By area alone two of those were canals, with brown stripes from walls that are not there. */
 const NARROW = 0.6, CANAL = 50;
 export function narrow(w) {
-  if (w.c !== 'river' && w.c !== 'canal') return false;
+  if (w.n === 'beyond, sea' || (w.c !== 'river' && w.c !== 'canal')) return false; // a bay that the last of the ground cuts down to a corner
   const r = w.r[0];
   let a = 0, shore = 0;
   for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { a += r[j] * r[i + 1] - r[i] * r[j + 1]; shore += Math.hypot(r[i] - r[j], r[i + 1] - r[j + 1]); }
