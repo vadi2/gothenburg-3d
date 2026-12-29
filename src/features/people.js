@@ -916,17 +916,16 @@ export default {
           if (meets && g.members.length > 1) g.filing = 1; // one behind the other, past the visitor
           if (Math.abs(right) < room) {
             const sign = right < 0 ? -1 : 1, base = (tx - bike.x) * -fz + (tz - bike.z) * fx;
-            // The side they are on, else the other; where both are narrow, closer past somebody on foot.
+            // The side they are on, else the other. Past somebody on foot also closer where it is narrow, and once level they stay on their side.
+            const level = meets && ahead < 1;
             let push = null;
-            for (const to of meets ? [room, -room, 0.65, -0.65] : [room, -room]) {
+            for (const to of !meets ? [room, -room] : level ? [room, 0.65] : [room, 0.65, -room, -0.65]) {
               const by = sign * to - base;
               if (!tight(g, tx, tz, -fz * by, fx * by, meets ? 0.3 : undefined)) { push = by; break; }
             }
-            if (push === null) {
-              push = 0; // at the water's edge: rather stand still
-              if (meets && ahead > 0.6 && g.balk <= 0 && g.mode !== 'led') { g.balk = 3; g.dir = -g.dir; g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // no way past: back
-            }
-            flee = true; wx = -fz * push; wz = fx * push; quick = meets ? 2 : 5;
+            flee = true; quick = meets ? 2 : 5;
+            if (push !== null) { wx = -fz * push; wz = fx * push; } else if (level) { wx = g.px; wz = g.pz; } else wx = wz = 0; // at the water's edge: rather stand still
+            if (push === null && meets && ahead > 0.6 && ahead < 1.6 && g.balk <= 0 && g.mode !== 'led') { g.balk = 3; g.dir = -g.dir; g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // no way past: back
           }
         }
       }
