@@ -50,7 +50,11 @@ function office(p, f, drop) {
   // Iron posts with chains in front.
   for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const [x, z] = at(front, front.len / 2 + s * (2.2 + i * 2.9)), X = x + front.n[0] * 2.6, Z = z + front.n[1] * 2.6, y = p.ground(X, Z); p.cyl(0.09, 0.12, 0.95, 8, IRON, X, y + 0.45, Z); p.cyl(0.02, 0.13, 0.16, 8, IRON, X, y + 1, Z);
     if (i < 4) { const [a, b] = at(front, front.len / 2 + s * (3.65 + i * 2.9)); f.block(a + front.n[0] * 2.6, b + front.n[1] * 2.6, ...front.n, 2.9, y + 0.62, y + 0.65, 0.03, IRON); } }
-  p.box(7, 1.6, 5, FELT, -4, TOP + 0.9, 0);
+  // Off the aerial photo of 2025: pale copper on four slopes round a flat dark middle that lies nearer the north side. Its height is a guess.
+  const SEAMED = paint('#a3c0aa', 'copper'), R = (u, v, y) => { const [c, d, a, b] = ring, m = (i) => (a[i] * (1 - u) + b[i] * u) * (1 - v) + (d[i] * (1 - u) + c[i] * u) * v; return [m(0), y, m(1)]; };
+  const low = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([u, v]) => R(u, v, TOP + 0.14)), high = [[0.32, 0.12], [0.73, 0.12], [0.73, 0.6], [0.32, 0.6]].map(([u, v]) => R(u, v, TOP + 3.2));
+  low.forEach((a, i) => f.quad(SEAMED, a, low[(i + 1) % 4], high[(i + 1) % 4], high[i], [0, 1, 0]));
+  f.quad(FELT, ...high, [0, 1, 0]); p.box(6, 1.6, 5, FELT, -2, TOP + 3.9, -4);
 }
 
 /** Four storeys of dark plaster along the road, their corner cut off; behind it a grey low wing, and to the west the long brick hall. */

@@ -6,6 +6,8 @@ import { DORMER, DORMER_FRONT, ROOF_METAL, LANDSHOVDING, STONE, LAMELLA, WOOD, C
 export const EAVES = { [LANDSHOVDING]: 0.5, [STONE]: 0.35, [LAMELLA]: 0.45, [WOOD]: 0.4, [CHURCH]: 0.35 };
 // Flat roofs of real buildings (not sheds) lie behind a parapet with a sheet-metal coping; the big ones carry plant.
 export const PARAPET = 0.7, COPING = 0.35, PLANT_AREA = 500;
+/** Has a flat roof of so many m², so many m up, a parapet? */
+export const behindParapet = (area, h) => area > 300 && h > 5;
 
 // Nordstan is one outline on the map but eight blocks around indoor streets in real life. Its glazed street
 // roofs run between the notches that the street doors leave in the outline: [x0, y0, x1, y1] in metres.

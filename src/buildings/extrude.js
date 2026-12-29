@@ -23,7 +23,7 @@ import { atticWindows, crossCuts, drawAttic, eaveCuts, gabledRoof, noSlivers, up
 import { raisedGables, risesFrom } from './cross-gables.js';
 import { wingsOf, turnedWings, wingsAt, coversAt, wingCuts, wingRing, sticksOut, innerGables } from './wings.js';
 import {
-  STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight, pyramid, archedOpenings, tent,
+  STACK, STEEPLES, EAVES, edgeCuts, roofAt, COPING, PARAPET, behindParapet, parapet, fascia, PLANT_AREA, ARCADES, chimney, drum, lid, skylight, pyramid, archedOpenings, tent,
   sideOf, rowOfLights, dormer, stackTop, cornerTower, pointedRoof, gabledBay,
   roofPlanes, hipEnd, foldedRoof,
 } from './roofs.js';
@@ -236,7 +236,7 @@ export const extruder = {
 
       // ---- walls
       const runs = gateways.get(bi);
-      const walled = roof.kind === 'flat' && !steeple && ((area > 300 && h > 5) || look?.cap); // a parapet round the roof
+      const walled = roof.kind === 'flat' && !steeple && (behindParapet(area, h) || look?.cap); // a parapet round the roof
       const gateTop = (walled ? yE - PARAPET : yE) - 0.15; // no gateway reaches the roof, also where the ground rises under the house
       if (runs) gateTops.set(bi, gateTop);
       t.setColor(col);
@@ -934,7 +934,7 @@ export const extruder = {
 
       if (b.tops) slopeWorks(t, roofFrom, b.tops, cap, seed);
       if (seen?.steps) setBack(seen.steps, seen.wall);
-      if (b.works ?? look?.works) roofWorks(t, col, b.works ?? look.works, yE - PARAPET, seed);
+      if (b.works ?? look?.works) roofWorks(t, col, b.works ?? look.works, b.works ? felt : yE - PARAPET, seed);
       if (look?.pyramid) { const o = look.pyramid; t.setColor(col.set(GLASS)); t.setFac(ROOF_GLASS, seed, 0, 0); pyramid(t, o.at[0], -o.at[1], ...o.way, o.half, o.from ? base + o.from : yE + (look.skirt?.[1] ?? -PARAPET), o.rise); }
       if (look?.cells && (roof.planes || roof.wings || roof.hip)) solarCells(t, look.cells, roof.hip ? fromWalls(outer, roof.hip.slope) : upAt, yE, seed, cap);
       if (look?.set) { const [up, back, wall, n = 1] = look.set; setBack(Array.from({ length: n + 1 }, (_, q) => [h + up * q / n, back * q / n]), wall); }

@@ -25,13 +25,13 @@ export default [
 const stripes = (f, ring, ys) => { for (const y of ys) f.band(ring, y, y + 0.09, 0.02, STRIPE); };
 /** Yellow brick set on end over an opening. */
 const brow = (f, x, z, n, w, y) => { for (let i = -2; i <= 2; i++) f.block(x + n[1] * i * w * 0.24, z - n[0] * i * w * 0.24, ...n, w * 0.13, y - 0.1, y + 0.16, 0.02, STRIPE); };
-/** Roof light like a tent, its ridge along z (or x): felt or sheet, with a strip of glass on one slope. */
-function tent(f, x0, x1, z0, z1, y, h, along = 'z', sheet = PALE, end = BLACK) {
+/** Roof light like a tent, its ridge along z (or x): felt or sheet, with a strip of glass on one slope; without `lights` a plain low roof. */
+function tent(f, x0, x1, z0, z1, y, h, along = 'z', sheet = PALE, end = BLACK, lights = true) {
   const X = along === 'x', [u0, u1, v0, v1] = X ? [x0, x1, z0, z1] : [z0, z1, x0, x1], m = (v0 + v1) / 2, P = (u, q, v) => (X ? [u, q, v] : [v, q, u]);
   for (const [v, s] of [[v0, -1], [v1, 1]]) {
     const run = m - v, top = 0.8, G = (u, t) => { const q = P(u, y + h * t + 0.05, v + run * t); q[X ? 2 : 0] += s * 0.05; return q; }, up = P(0, Math.abs(run), s * h);
     f.quad(sheet, P(u0, y, v), P(u1, y, v), P(u1, y + h, m), P(u0, y + h, m), up);
-    if (s < 0) continue;
+    if (s < 0 || !lights) continue;
     f.quad(UNLIT, G(u0 + 0.6, 0.3), G(u1 - 0.6, 0.3), G(u1 - 0.6, top), G(u0 + 0.6, top), up);
     for (let u = u0 + 1.4; u < u1 - 1; u += 0.8) { const a = G(u - 0.05, 0.3), b = G(u + 0.05, 0.3), c = G(u + 0.05, top), d = G(u - 0.05, top); for (const q of [a, b, c, d]) q[1] += 0.03; f.quad(sheet, a, b, c, d, up); }
   }
@@ -93,7 +93,7 @@ function spinning(p, f, drop) {
   f.walls(core, -drop, EAVE, RED); f.band(core, -drop, 0.3, 0.1, GRANITE); f.band(core, EAVE - 0.3, EAVE + 0.05, 0.35, MAROON); stripes(f, core, [3.5, 3.75, 7.1, 7.35, 10.55, 10.8]);
   f.hip(21.1, 95, -9.8, 20, EAVE, RIDGE, FELT, { over: 0.4, end: 0, wall: RED });
   for (const s of [-1, 1]) for (const [z0, z1] of [[-9.8, 5.1], [20, 5.1]]) p.limb([s < 0 ? 20.7 : 95.4, EAVE - 0.1, z0], [s < 0 ? 20.7 : 95.4, RIDGE + 0.02, z1], 0.17, 0.17, MAROON, 4);
-  tent(f, 34, 88, 3.4, 6.8, RIDGE - 0.35, 1.5, 'x', PALE, PALE);
+  for (const x of [42.5, 57.3, 71.7, 86.3]) p.box(7, 1.8, 5, paint('#d3d6d5', 0), x, RIDGE - 0.75, -0.5); // off the aerial photo of 2025
   const old = { frame: MAROON, bar: MAROON, fw: 0.09, out: 0.02, depth: 0.2, bars: [2, 3], lit: 0.4, thick: 0.03 };
   for (const e of [E[0], E[2]]) { const n = 21;
     for (let i = 0; i < n; i++) { const u = ((i + 0.5) * e.len) / n, [x, z] = at(e, u);
@@ -200,9 +200,13 @@ function weaving(p, f, drop) {
   dock(13, 13); dock(47, 16);
   const G = E[8], g = at(G, G.len * 0.3); f.block(...g, ...G.n, 6, -drop, 3.1, 0.06, BLACK); f.block(...g, ...G.n, 6.6, 3.1, 3.5, 0.7, CONCRETE);
   const stair = [[14, 76.7], [22, 76.7], [22, 79.5], [14, 79.5]]; f.walls(stair, -drop, 5.4, RED); f.band(stair, 5.2, 5.5, 0.2, PALE); p.prism(stair, 5.4, 5.5, PALE, FELT); f.row(edges(stair)[2], 2, 2.7, 1.2, 1.4, o);
-  // One row of tents to each bay of the hall.
-  const bays = [[-62.5, -43.7, -42.9, 50], [-43.7, -26.7, -37.1, 50], [-26.7, -9.1, -31.2, 50], [-9.1, 8.3, -25.3, 50], [8.3, 25.4, -19.2, 50], [25.4, 42.3, -13.2, 45], [42.9, 60, -2, 39], [60, 76.7, 3.8, 39]];
-  for (const [z0, z1, x0, x1] of bays) { const n = Math.floor((x1 - x0 - 2) / 7.6), s = (x1 - x0 - 2) / n; for (let i = 0; i < n; i++) tent(f, x0 + 1.4 + i * s, x0 + 1.4 + i * s + s * 0.8, z0 + 1.6, z1 - 1.6, TOP + 0.1, 2.2, 'z', HOOD, SHEET); }
+  // Off the aerial photo of 2025: low ridges of pale sheet side by side over every bay, a few hatches, and in the north-east a flat roof with a white one on it. Heights are guesses.
+  const SHED = paint('#8d9aa3', 0), bays = [[-62.5, -43.7, -42.9, 9], [-43.7, -26.7, -37.1, 9], [-26.7, -9.1, -31.2, 9], [-9.1, 4, -25.3, 9], [4, 25.4, -19.2, 51], [25.4, 42.3, -13.2, 45.8], [42.9, 60, -2, 39.7], [60, 76.7, 3.8, 39.7]];
+  p.prism([[9, -62.5], [56.1, -62.5], [56.1, -42.7], [51, -42.6], [51, 4], [9, 4]], TOP, TOP + 0.2, SHED, HOOD); p.prism([[30, -62.4], [55.9, -62.4], [55.9, -42.9], [50.8, -42.8], [50.8, -17], [30, -17]], TOP, TOP + 1.2, PALE, WHITE);
+  for (const [z0, z1, x0, x1] of bays) {
+    const n = Math.round((x1 - x0) / 5.7), s = (x1 - x0) / n;
+    for (let i = 0; i < n; i++) { tent(f, x0 + i * s, x0 + (i + 1) * s, z0, z1, TOP + 0.1, 1, 'z', SHED, SHED, false); if (i % 3 === 1) p.box(1, 0.7, 1.8, BLACK, x0 + (i + 0.5) * s, TOP + 1.2, (z0 + z1) / 2); }
+  }
 }
 
 /** 1942: two storeys of yellow brick over a pale foot, dark red windows in close rows, a very low gable to the road. */
@@ -220,5 +224,14 @@ function clothes(p, f, drop) {
   const dock = rect(-24.7, -10.7, -19.1, -15.9); f.walls(dock, -drop, 1.1, CONCRETE); p.prism(dock, 1.05, 1.12, CONCRETE, CONCRETE); f.block(-17.3, -15.9, 0, -1, 17, 5, 5.3, 4, MAROON);
   for (const x of [-22, -14]) { f.block(x, -15.9, 0, -1, 2.7, 1.15, 4.2, 0.08, MAROON); for (let j = -2; j <= 2; j++) f.block(x + j * 0.5, -15.9, 0, -1, 0.04, 1.15, 4.2, 0.1, BLACK); } for (const x of [-25.3, -9.3]) p.cyl(0.08, 0.08, 5, 8, SHEET, x, 2.5, -19.5);
   f.block(-27.5, 1, -1, 0, 31, 7.95, 8.02, 1.2, PALE); // sun screen over the western windows
-  p.cyl(0.9, 0.9, 1.4, 12, BLACK, -20, RIDGE + 0.5, 3); p.box(4, 1.2, 3, PALE, 6, RIDGE + 0.2, 1);
+  p.cyl(0.9, 0.9, 1.4, 12, BLACK, -3, RIDGE + 0.5, 3);
+  // Five strips of glass across the ridge, off the aerial photo of 2025.
+  for (const x of [-18.7, -10.8, 4.5, 12.2, 19.6]) for (const end of [-11.5, 9]) {
+    const y = RIDGE - Math.abs(end - 1) * 0.14, P = (dx, up, z) => [x + dx, (z === 1 ? RIDGE : y) + up, z];
+    for (const s of [-1, 1]) {
+      f.quad(UNLIT, P(s * 1.3, 0.1, 1), P(s * 1.3, 0.1, end), P(0, 1, end), P(0, 1, 1), [s, 1, 0]);
+      for (let i = 1; i < 9; i++) { const z = 1 + (end - 1) * i / 9, up = RIDGE - Math.abs(z - 1) * 0.14; p.limb([x + s * 1.3, up + 0.13, z], [x, up + 1.03, z], 0.04, 0.04, PALE, 3); }
+    }
+    f.tri(PALE, P(-1.3, 0, end), P(1.3, 0, end), P(0, 1, end), [0, 0, Math.sign(end - 1)]);
+  }
 }

@@ -1,6 +1,8 @@
 // The cars on the roofs of parking decks. Where they stand: buildings/districts/parking-west.js, south-of-the-hospital.js, works-roofs.js, molndal-south-roofs.js, krokslatt-north-offices.js, lorensberg-deck.js, biskopsgarden-decks.js, fyrklover.js and hogsbo-tops.js. src/traffic/parked.js draws them with all others.
 import { flatToXZArray, pointInRing, rng } from '../core/geo.js';
-import { PARAPET } from '../buildings/roofs.js';
+import { PARAPET, behindParapet } from '../buildings/roofs.js';
+import { signedArea } from '../buildings/shapes.js';
+import { WALL } from '../buildings/styles.js';
 import { CARS as WEST_CARS } from '../buildings/districts/parking-west.js';
 import { CARS as SOUTH_CARS } from '../buildings/districts/south-of-the-hospital.js';
 import { DECK_CARS } from '../buildings/districts/works-roofs.js';
@@ -14,6 +16,7 @@ import { CARS as FROM_ABOVE } from '../buildings/districts/decks-from-above.js';
 
 const CARS = [...WEST_CARS, ...SOUTH_CARS, ...DECK_CARS, ...LORENSBERG, ...KROKSLATT, ...MOLNDAL_SOUTH, ...KVILLERED_CARS, ...BISKOPSGARDEN, ...HOGSBO, ...FROM_ABOVE];
 const LONG = 5, WIDE = 1.95; // m: what fits between the lines
+const PATIENCE = 900; // frames for the houses to be built
 const LIFT = 0.08, CLEAR = 0.02; // m: what parked.js adds for the asphalt it lays elsewhere, and what is left of it here
 
 export default {
@@ -34,7 +37,13 @@ export default {
           left.delete(row);
           let low = Infinity;
           for (let k = 0; k < ring.length; k += 2) low = Math.min(low, ctx.heightAt(ring[k], ring[k + 1]));
-          const y = Math.max(low, b.floor ?? -Infinity) + (row.rise ?? 0) + b.h / 10 - PARAPET - LIFT + CLEAR, along = Math.atan2(row.way[0], -row.way[1]);
+          let top = Math.max(low, b.floor ?? -Infinity) + (row.rise ?? 0) + b.h / 10 - PARAPET;
+          if (b.works) for (let n = 0; n < PATIENCE && !ctx.buildings.walls; n++) yield 'wait';
+          if (b.works && ctx.buildings.walls) { // where the house as built has its roof: on a slope that is higher
+            const [base, eaves] = ctx.buildings.walls.subarray(ctx.buildings.drawn.indexOf(b) * WALL);
+            top = base + eaves - (behindParapet(Math.abs(signedArea(ring)), b.h / 10) ? PARAPET : 0);
+          }
+          const y = top - LIFT + CLEAR, along = Math.atan2(row.way[0], -row.way[1]);
           const dice = row.rise ? own : random; // the cars on the other roofs stay as they were
           for (const [x, north] of row.cars) {
             let car = pick(dice);

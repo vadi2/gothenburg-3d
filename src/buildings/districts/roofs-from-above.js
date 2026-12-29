@@ -3,12 +3,12 @@
 import { houseAt } from './settle.js';
 import { DECKS } from './decks-from-above.js';
 
-const STAIR = '#b5584c';
+const STAIR = '#a4574b';
 
 /** A field of solar panels in so many rows. */
 const panels = (rows, at) => ({ at, skin: 'panel', walls: 0.25, rows, fill: rows > 1 ? 0.8 : 1 });
 
-// [x, z, { rc: colour, works: see ../roof-works.js, h: height in decimetres, tops: see ../slope-works.js, shaped: 1 to keep the shape of the roof, else it is flat }]
+// [x, z, { rc: colour, works: see ../roof-works.js, h: height in decimetres, look: another one of LOOKS, tops: see ../slope-works.js, shaped: 1 to keep the shape of the roof, else it is flat }]
 const ROOFS = [
   // SKF, S-fabriken: two fields of north-lights and the walkway between them
   [3093.1, -2470.7, { rc: '#5c666e', works: [
@@ -50,22 +50,16 @@ const ROOFS = [
   ] }],
   // White roofs and a beige canopy
   [1843, -1433.7, { rc: '#dfe2de', works: [
-    { at: [1844.3, -1404.1, 1872, -1420, 1869, -1425, 1840.6, -1408.2], skin: 'straw', walls: 0.2 },
+    { at: [1844.3, -1404.1, 1872, -1420, 1869, -1425, 1840.6, -1408.2], skin: 'drab', walls: 0.2 },
   ] }],
   // Two ranges under tiles, a glass roof
   [1978.9, -1210.6, { rc: '#b08c80', works: [
-    { at: [1948.7, -1186.9, 1995, -1239.5, 2002, -1233, 1955.2, -1180.8], skin: 'orange', rise: 2.2 }, { at: [1957.1, -1178.5, 2004, -1231.5, 2009.5, -1225.5, 1974.6, -1189.8], skin: 'orange', rise: 2 },
+    { at: [1948.7, -1186.9, 1995, -1239.5, 2002, -1233, 1955.2, -1180.8], skin: 'salmonTile', rise: 2.2 }, { at: [1957.1, -1178.5, 2004, -1231.5, 2009.5, -1225.5, 1974.6, -1189.8], skin: 'salmonTile', rise: 2 },
   ] }],
   // The office tower: glass over the court
   [2302.2, -2387.8, { shaped: 1, works: [
     { at: [2294, -2402, 2311, -2393.5, 2297.5, -2364, 2290, -2374], skin: 'blueglass', walls: 0.5 }, panels(1, [2286, -2402, 2290.5, -2404, 2290.5, -2392, 2286, -2391]),
     panels(1, [2285, -2380, 2289, -2382, 2290.5, -2376, 2286.5, -2375]),
-  ] }],
-  // Five long rooflights
-  [2379.9, -1965.3, { rc: '#6b767d', works: [
-    { at: [2362.7, -1980, 2358.2, -1960, 2360.8, -1960, 2365.3, -1980], skin: 'glass', walls: 0.3, rise: 1.1 }, { at: [2370.7, -1978.5, 2366.2, -1958.5, 2368.8, -1958.5, 2373.3, -1978.5], skin: 'glass', walls: 0.3, rise: 1.1 },
-    { at: [2385.2, -1976, 2381.2, -1955.5, 2383.8, -1955.5, 2387.8, -1976], skin: 'glass', walls: 0.3, rise: 1.1 },
-    { at: [2392.7, -1974.5, 2388.7, -1954.5, 2391.3, -1954.5, 2395.3, -1974.5], skin: 'glass', walls: 0.3, rise: 1.1 }, { at: [2399.7, -1973, 2396.2, -1953, 2398.8, -1953, 2402.3, -1973], skin: 'glass', walls: 0.3, rise: 1.1 },
   ] }],
   // Kviberg: solar panels on the dark roofs
   [2704.2, -1638.3, { rc: '#66737c', works: [
@@ -120,15 +114,15 @@ const ROOFS = [
   ] }],
   // The fire station: halls under tiles and under copper
   [1431.7, 72.2, { rc: '#b9bdb2', works: [
-    { at: [1392.8, 65.7, 1397.6, 109, 1417.8, 107, 1412.2, 63.4], skin: 'link', rise: 2.6 }, { at: [1388.7, 55.5, 1409.5, 54, 1410.5, 61, 1393.5, 63], skin: 'glass', walls: 0.3, rise: 1 },
-    { at: [1390.4, 41.8, 1451, 34.5, 1452.5, 51.5, 1390, 57], skin: 'deepTile', rise: 3, ridge: 0.45 }, { at: [1434, 52, 1438.8, 95, 1457, 95, 1452.5, 50], skin: 'deepTile', rise: 3 },
-    { at: [1452.5, 34, 1459.5, 105.5, 1476.5, 104, 1468.7, 31.5], skin: 'link', rise: 1.6, ridge: 0.25 }, { at: [1439, 95.5, 1440.3, 108, 1449, 107, 1448.5, 95.5], skin: 'light', walls: 0.1 },
+    { at: [1392.8, 65.7, 1397.6, 109, 1417.8, 107, 1412.2, 63.4], skin: 'copperPale', rise: 2.6 }, { at: [1388.7, 55.5, 1409.5, 54, 1410.5, 61, 1393.5, 63], skin: 'glass', walls: 0.3, rise: 1 },
+    { at: [1390.4, 41.8, 1451, 34.5, 1452.5, 51.5, 1390, 57], skin: 'salmonTile', rise: 3, ridge: 0.45 }, { at: [1434, 52, 1438.8, 95, 1457, 95, 1452.5, 50], skin: 'salmonTile', rise: 3 },
+    { at: [1452.5, 34, 1459.5, 105.5, 1476.5, 104, 1468.7, 31.5], skin: 'copperPale', rise: 1.6, ridge: 0.25 }, { at: [1439, 95.5, 1440.3, 108, 1449, 107, 1448.5, 95.5], skin: 'light', walls: 0.1 },
   ] }],
   // Red tiles, a court under glass and a grey half
   [1459, 217.1, { rc: '#6d7780', works: [
-    { at: [1417, 204.2, 1484, 198.7, 1484.5, 209.5, 1417.8, 212], skin: ['orange', 'pinkSheet'], rise: 2.6 }, { at: [1421.3, 225.3, 1449.6, 222.6, 1449.4, 234.5, 1421.6, 236.8], skin: 'orange', rise: 2.6 },
-    { at: [1420.5, 212.6, 1447.6, 210.3, 1444.5, 222.6, 1421.8, 224.7], skin: 'glass', walls: 0.4, rise: 1.2 }, { at: [1449, 209.5, 1449, 224, 1463, 224, 1463, 209.5], skin: 'deepTile', rise: 2.6, hip: 0.4 },
-    { at: [1449.6, 226, 1467, 224.8, 1467.3, 232.6, 1449.8, 234.2], skin: 'orange', rise: 2.2 }, { at: [1466.3, 210.8, 1482.6, 209.6, 1482.8, 217.3, 1466.7, 218.4], skin: 'soot', walls: 0.05 },
+    { at: [1417, 204.2, 1484, 198.7, 1484.5, 209.5, 1417.8, 212], skin: 'rosySheet', rise: 2.6 }, { at: [1421.3, 225.3, 1449.6, 222.6, 1449.4, 234.5, 1421.6, 236.8], skin: 'rosySheet', rise: 2.6 },
+    { at: [1420.5, 212.6, 1447.6, 210.3, 1444.5, 222.6, 1421.8, 224.7], skin: 'glass', walls: 0.4, rise: 1.2 }, { at: [1449, 209.5, 1449, 224, 1463, 224, 1463, 209.5], skin: 'salmonTile', rise: 2.6, hip: 0.4 },
+    { at: [1449.6, 226, 1467, 224.8, 1467.3, 232.6, 1449.8, 234.2], skin: 'rosySheet', rise: 2.2 }, { at: [1466.3, 210.8, 1482.6, 209.6, 1482.8, 217.3, 1466.7, 218.4], skin: 'soot', walls: 0.05 },
   ] }],
   // Drivhuset: a hall of glass across, six fields of solar panels
   [1582, 357.6, { rc: '#9fb5a4', works: [
@@ -150,7 +144,7 @@ const ROOFS = [
   // The box factory: a brown roof to the north, a red one along the street
   [1615.3, 669.4, { rc: '#5a5450', works: [
     { at: [1602, 641.5, 1626.2, 636.4, 1628.4, 650, 1604, 654], skin: ['brown', 'drab'], rise: 3 }, { at: [1604, 652, 1606.3, 664.5, 1616.8, 662.5, 1614.5, 650], skin: 'brown', rise: 1.6 },
-    { at: [1606.3, 664.5, 1612.8, 702, 1623.6, 700.1, 1617.2, 662.6], skin: 'red', rise: 1.2 }, { at: [1615.5, 651.7, 1627.7, 649.7, 1629, 659.7, 1617, 661.8], skin: 'soot', walls: 0.05 },
+    { at: [1606.3, 664.5, 1612.8, 702, 1623.6, 700.1, 1617.2, 662.6], skin: 'rosySheet', rise: 1.2 }, { at: [1615.5, 651.7, 1627.7, 649.7, 1629, 659.7, 1617, 661.8], skin: 'soot', walls: 0.05 },
   ] }],
   // Its sheds: three pink roofs, then dark grey
   [1625.8, 680, { rc: '#59636b', works: [
@@ -180,17 +174,6 @@ const ROOFS = [
   ] }],
   // The low court between two of them
   [1448.6, -163.8, { h: 40, rc: '#6f7577' }],
-  // Rows of low arched sheds in pale sheet, flat in the north-east
-  [2284.2, -1953.3, { rc: '#a3aeb6', works: [
-    { at: [2228.1, -2003.1, 2232.5, -1986.2, 2283.6, -1999.2, 2279, -2016.2], skin: ['paleBlue', 'estrid'], rise: 1.2, ridge: 0.5, rows: 9 },
-    { at: [2237.1, -1987.3, 2241.5, -1971, 2288.5, -1982.9, 2283.6, -1999.2], skin: ['paleBlue', 'estrid'], rise: 1.2, ridge: 0.5, rows: 8 },
-    { at: [2246.9, -1973.4, 2251.8, -1955.5, 2293.4, -1966.9, 2288.5, -1984.1], skin: ['paleBlue', 'estrid'], rise: 1.2, ridge: 0.5, rows: 7 },
-    { at: [2267.3, -1944.9, 2271.3, -1925.3, 2339.2, -1944.4, 2334.2, -1961.2], skin: ['paleBlue', 'estrid'], rise: 1.2, ridge: 0.5, rows: 12 },
-    { at: [2277.1, -1927.8, 2281.1, -1909, 2337.9, -1922.9, 2333.3, -1939.2], skin: ['paleBlue', 'estrid'], rise: 1.2, ridge: 0.5, rows: 10 },
-    { at: [2292.6, -1911.5, 2296.6, -1895.1, 2333.3, -1904.9, 2333.3, -1921.2], skin: ['paleBlue', 'estrid'], rise: 1.2, ridge: 0.5, rows: 7 },
-    { at: [2302.3, -1896, 2306.4, -1880.5, 2340.4, -1888.9, 2336.9, -1904.9], skin: ['white', 'steel'], rise: 1.4, ridge: 0.3, rows: 6 },
-    { at: [2304.8, -2004.4, 2322.7, -2009, 2329.3, -1980, 2310.8, -1975.1], skin: 'light', walls: 0.1 },
-  ] }],
   // Solar panels in four fields, planted in the south
   [1657.2, -1365.4, { rc: '#d9dad4', works: [
     panels(6, [1654.7, -1379.7, 1661.2, -1377.3, 1659, -1369.7, 1651.8, -1372.3]), panels(6, [1662.3, -1376.9, 1669, -1374.3, 1666.2, -1367.1, 1659.7, -1369.6]),
@@ -202,11 +185,6 @@ const ROOFS = [
     panels(1, [1622, -1352.2, 1627.4, -1349.9, 1623.7, -1340.3, 1618.5, -1342.7]), panels(1, [1627.9, -1349.7, 1633, -1347.6, 1629.4, -1338, 1624.3, -1340.1]),
     panels(1, [1617.6, -1338.9, 1622.1, -1337.1, 1619.4, -1330.2, 1614.4, -1332.5]), panels(1, [1622.9, -1337.2, 1627.8, -1335, 1625.3, -1328.1, 1620.7, -1329.9]),
     panels(1, [1613.3, -1328.6, 1618.4, -1326.8, 1614.6, -1317.4, 1609.8, -1319.4]), panels(1, [1619, -1326.5, 1623.8, -1324.5, 1620.1, -1316.1, 1615.3, -1317.4]),
-  ] }],
-  // Hipped copper with a sunk middle
-  [2385.5, -2007.3, { rc: '#8fa79a', works: [
-    { at: [2362.5, -1996.9, 2403.2, -1989.3, 2408.5, -2017.7, 2367.8, -2025.3], skin: 'copperPale', walls: 0.75, rise: 3.2, hip: 0.35 },
-    { at: [2376.5, -2003.5, 2394, -2000.2, 2396.7, -2014.5, 2379.2, -2017.8], skin: 'dark', walls: 4 },
   ] }],
   // Olskrokstorget: stairs and dormers clad in red on brown roofs
   [1895.8, -940.9, { shaped: 1, rc: '#7b7471', tops: [
@@ -233,6 +211,8 @@ const ROOFS = [
   [2761.3, -673.1, { shaped: 1, rc: '#b5745c' }], [2790.9, -659.5, { shaped: 1, rc: '#b5745c' }],
   // Pieces that pipeline/blocks/garda_from_above.py cut, without a colour of their own in the layer of roofs
   [1935.6, -420.5, { rc: '#8d9294' }], [2060.9, -2233.4, { rc: '#8a8b8c' }], [2653.2, -72.1, { rc: '#4f555a' }],
+  [2610.4, -79.9, { shaped: 1, rc: '#c07a58' }], [2651.5, -92.1, { shaped: 1, rc: '#c07a58' }], [2692.4, -100.4, { shaped: 1, rc: '#c07a58' }], [1916.5, -437.3, { shaped: 1, rc: '#7c878d' }],
+  [1646, -2279.1, { look: 'sheetHallSeen', shaped: 1, rc: '#73797c' }], [1624.3, -2263.2, { look: 'brickHallFlat', rc: '#83898c' }],
 ];
 
 export const LOOKS = {}; // each keeps the look that its table gave it
