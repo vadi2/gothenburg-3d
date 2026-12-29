@@ -122,25 +122,33 @@ def main(raw, data):
         rest = lambda g: g.length < SHORT and (all(along.dwithin(shapely.Point(g.coords[i]), 0.2) for i in (0, -1)) and near(paved, g, ASIDE).buffer(ASIDE).covers(g) or g.intersection(near(paved, g, 0)).length > 0.8 * g.length)
         return [g for g in shapely.get_parts(line) if g.length and not rest(g)]
 
-    def end(at, on):
+    def end(part, i, name):
         """What to add to a line that ends here: the middle of the street, or a point just inside the traced walk or lane, that it comes from or goes to."""
-        at = shapely.Point(at)
-        for goal, reach, into in ((old[on], THERE + 0.1, 0), (near(ways, at, BESIDE[on] + 0.2), BESIDE[on] + 0.2, 0.5)):
+        at, on, width = shapely.Point(part.coords[i]), name in ON_FOOT, STREETS[name]
+        reach = BESIDE[on] + 0.2
+        beyond = near(maps[on], at, 2 * WIDE).intersection(at.buffer(2 * WIDE)).difference(part.buffer(0.3))
+        onto = [g for g in ways.geometries[ways.query(at, "dwithin", reach)] if beyond.intersection(g.buffer(reach)).length > THERE]  # the map's line goes on there
+        for goal, reach, into in ((old[on], THERE + 0.1, 0), (shapely.union_all(onto), reach, 0.5)):
             gap = shapely.shortest_line(at, goal)
-            if gap and 0 < gap.length < reach and LIVED.covers(gap) and not near(walls, gap, 0):
-                (x, y), (u, v) = gap.coords
-                more = 1 + into / gap.length
-                return [(x + (u - x) * more, y + (v - y) * more)]
+            if not gap or not 0 < gap.length < reach:
+                continue
+            (x, y), (u, v) = gap.coords
+            more = 1 + into / gap.length
+            tip = (x + (u - x) * more, y + (v - y) * more)
+            piece = shapely.LineString([(x, y), tip]).buffer(width / 2 if name in NARROW else 0.1, cap_style="flat")
+            if LIVED.covers(gap) and not near(walls, piece, 0):
+                return [tip]
         return []
 
-    def join(line, on):
+    def join(line, name):
         """The parts of the line that are not there already, up to what they come from and go to."""
-        for part in shapely.get_parts(line.difference(there[on])):
+        for part in shapely.get_parts(line.difference(there[name in ON_FOOT])):
             if part.length >= LEAST:
-                yield shapely.LineString([*end(part.coords[0], on), *part.coords, *end(part.coords[-1], on)])
+                yield shapely.LineString([*end(part, 0, name), *part.coords, *end(part, -1, name)])
 
+    maps = {on: shapely.STRtree([g for k, _, g in known if (names[k] in ON_FOOT) == on]) for on in (True, False)}
     lines = [(k, bridge, part) for k, bridge, line in known
-             for g in clear(line, names[k]) for part in join(g, names[k] in ON_FOOT)]
+             for g in clear(line, names[k]) for part in join(g, names[k])]
     for k, bridge, line in lines:
         q = grid(line)
         pieces += [(k | bridge << 4, q[i:i + 255]) for i in range(0, max(len(q) - 1, 1), 254)]
