@@ -189,11 +189,11 @@ export function modelFront(t, s, { atlas, T, late, night, shuts, h }) {
 
 /** The name on a board as wide as `wide` to each side of `c`, at the height `y`, `out` from the wall; the lettering is `sw` wide to each side. */
 function nameBoard(t, s, atlas, T, c, y, sw, wide, out, late, night) {
-  const sh = sw / SIGN_ASPECT;
+  const sh = sw / SIGN_ASPECT, { uv, part } = atlas.signs[s.type][s.nameIdx], half = sw * part;
   t.k = BOARD;
   t.box(c - wide, c + wide, y - sh - 0.02, y + sh + 0.02, 0, out, T.bg, false, late);
   t.coarse = true;
-  t.quad([[c - sw, y - sh, out + 0.005], [c + sw, y - sh, out + 0.005], [c + sw, y + sh, out + 0.005], [c - sw, y + sh, out + 0.005]], '#ffffff', atlas.signs[s.type][s.nameIdx], night || late);
+  t.quad([[c - half, y - sh, out + 0.005], [c + half, y - sh, out + 0.005], [c + half, y + sh, out + 0.005], [c - half, y + sh, out + 0.005]], '#ffffff', uv, night || late);
   t.coarse = false; t.k = 0;
 }
 

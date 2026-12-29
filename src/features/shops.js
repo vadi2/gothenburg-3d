@@ -1178,7 +1178,8 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
   }
   t.k = slim ? 0 : BOARD;
   t.coarse = true;
-  t.quad([[-signW, 3.13 + lift - signH, face + 0.02], [signW, 3.13 + lift - signH, face + 0.02], [signW, 3.13 + lift + signH, face + 0.02], [-signW, 3.13 + lift + signH, face + 0.02]], '#ffffff', atlas.signs[s.type][s.nameIdx], night || late);
+  const { uv, part } = atlas.signs[s.type][s.nameIdx], half = signW * part;
+  t.quad([[-half, 3.13 + lift - signH, face + 0.02], [half, 3.13 + lift - signH, face + 0.02], [half, 3.13 + lift + signH, face + 0.02], [-half, 3.13 + lift + signH, face + 0.02]], '#ffffff', uv, night || late);
   t.coarse = false; t.k = 0;
 
   // Awning below the fascia: sloped cloth (seen from both sides) and a valance.
