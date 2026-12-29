@@ -1,6 +1,6 @@
 // Car parks as the map outlines them: public/data/car-parks.json, from pipeline/car_park_ground.py. Without these the ground between
 // the lanes and the bays shows as grass or bare yard. parked.js lays the asphalt, just below that of the bays, the lanes and the paths.
-import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
+import { flatToXZArray, inRings, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 
 /** m above the ground: over the lawns, under everything that is laid on a car park. */
@@ -27,10 +27,10 @@ async function outlines(landuse) {
   const [parks, stops, between] = await Promise.all([read('car-parks'), orNone('stop-ground'), orNone('road-asphalt')]);
   const chinks = between.chinks ?? [], areas = [...parks.areas, ...stops.areas, ...between.areas], hard = landuse.filter((l) => l.c === 'asphalt').map((l) => l.r), grid = new Grid(60);
   for (const [list, lift] of [[areas, GROUND_LIFT], [chinks, CHINK_LIFT], [hard, HARD_LIFT]]) for (const rings of list) {
-    const a = { ...ringBounds(flatToXZArray(rings[0])), flat: rings, rings: null, lift };
+    const a = { ...ringBounds(flatToXZArray(rings[0])), flat: rings, within: null, lift };
     grid.insert(a, a.minx, a.minz, a.maxx, a.maxz);
   }
-  const over = (a, x, z) => x >= a.minx && x <= a.maxx && z >= a.minz && z <= a.maxz && (a.rings ??= a.flat.map(flatToXZArray)).reduce((inside, r) => inside !== pointInRing(x, z, r), false);
+  const over = (a, x, z) => x >= a.minx && x <= a.maxx && z >= a.minz && z <= a.maxz && (a.within ??= inRings(a.flat.map(flatToXZArray)))(x, z);
   return {
     areas, chinks, hard,
     on: (x, z) => grid.at(x, z).reduce((high, a) => (a.lift > high && over(a, x, z) ? a.lift : high), 0),

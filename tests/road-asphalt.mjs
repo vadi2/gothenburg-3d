@@ -3,7 +3,7 @@
 // No browser or build needed: node tests/road-asphalt.mjs
 import { readFileSync } from 'node:fs';
 import { readLayer } from './lib/sense.mjs';
-import { flatToXZArray, pointInRing, ringBounds } from '../src/core/geo.js';
+import { flatToXZArray, inRings, ringBounds } from '../src/core/geo.js';
 import { roadWidth } from '../src/core/road-width.js';
 import { Grid } from '../src/core/spatial.js';
 
@@ -14,8 +14,8 @@ const { areas, chinks } = JSON.parse(readFileSync('public/data/road-asphalt.json
 /** fn(x, z): how many of these shapes, each a list of flat rings, lie there. */
 function shapes(list) {
   const grid = new Grid(60);
-  for (const flat of list) { const rings = flat.map(flatToXZArray), b = ringBounds(rings[0]); grid.insert(rings, b.minx, b.minz, b.maxx, b.maxz); }
-  return (x, z) => grid.at(x, z).filter((rings) => rings.reduce((inside, r) => inside !== pointInRing(x, z, r), false)).length;
+  for (const flat of list) { const rings = flat.map(flatToXZArray), b = ringBounds(rings[0]); grid.insert(inRings(rings), b.minx, b.minz, b.maxx, b.maxz); }
+  return (x, z) => grid.at(x, z).filter((within) => within(x, z)).length;
 }
 const field = shapes(areas), chink = shapes(chinks);
 
@@ -40,17 +40,16 @@ for (const s of segments) if (s.t === 'road' && s.s === 2 && !s.br && !s.tu && [
 }
 const onSetts = (x, z) => stone.at(x, z).some(([ax, az, bx, bz, h]) => { const dx = bx - ax, dz = bz - az, n = dx * dx + dz * dz || 1, t = ((x - ax) * dx + (z - az) * dz) / n; return t > 0 && t < 1 && Math.hypot(x - ax - dx * t, z - az - dz * t) < h; });
 for (const [what, list] of [['fields', areas], ['chinks', chinks]]) {
-  let all = 0; const bad = { houses: [], water: [], setts: [] };
+  let all = 0; const bad = { houses: [], water: [], ...(what === 'chinks' && { setts: [] }) }; // between main roads there are no setts
   for (const flat of list) {
-    const rings = flat.map(flatToXZArray), b = ringBounds(rings[0]);
-    for (let x = Math.ceil(b.minx); x < b.maxx; x++) for (let z = Math.ceil(b.minz); z < b.maxz; z++) if (rings.reduce((inside, r) => inside !== pointInRing(x, z, r), false)) {
+    const rings = flat.map(flatToXZArray), b = ringBounds(rings[0]), within = inRings(rings);
+    for (let x = Math.ceil(b.minx); x < b.maxx; x++) for (let z = Math.ceil(b.minz); z < b.maxz; z++) if (within(x, z)) {
       all++;
       if (house(x, z)) bad.houses.push([x, z]);
       if (wet(x, z)) bad.water.push([x, z]);
-      if (what === 'chinks' && onSetts(x, z)) bad.setts.push([x, z]);
+      if (bad.setts && onSetts(x, z)) bad.setts.push([x, z]);
     }
   }
-  if (what === 'fields') delete bad.setts; // between main roads there are none
   for (const [where, at] of Object.entries(bad)) check(`The ${what} keep off ${where}`, !at.length, `${at.length} of ${all} m2${at.length ? `, at ${at.slice(0, 5).join('; ')}` : ''}`);
 }
 process.exit(failed ? 1 : 0);

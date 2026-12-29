@@ -94,6 +94,16 @@ def plot(ring):
     return shapely.Polygon([(x, -z) for x, z in ring])
 
 
+def flat(p):
+    """A polygon as the layer has it: the outer ring and the holes, in dm."""
+    p = p.normalize()
+    return [dm(list(ring.coords)[:-1]) for ring in (p.exterior, *p.interiors)]
+
+
+def width(s):
+    return s["w"] / 10 if s.get("w") else USUAL[s["c"]]
+
+
 def chinks(segments):
     """The small holes that streets of asphalt leave between them where they meet."""
     named = stone_names()
@@ -106,7 +116,7 @@ def chinks(segments):
                 other.append(g.buffer(TRAM, cap_style="flat"))
         elif s["c"] in USUAL:
             stone = s.get("s") in (2, 4, 5, 6) or s.get("no") == 1 or s["c"] == "pedestrian" or s.get("n") in named
-            (other if stone else asphalt).append(g.buffer((s["w"] / 10 if s.get("w") else USUAL[s["c"]]) / 2, cap_style="flat"))
+            (other if stone else asphalt).append(g.buffer(width(s) / 2, cap_style="flat"))
             if s["c"] == "service" and not stone:
                 drives.append(asphalt[-1])
     ground = shapely.union_all(asphalt + other)
@@ -128,15 +138,15 @@ def chinks(segments):
 def main(raw, data):
     read = lambda name, key: json.loads((data / f"{name}.json").read_text(encoding="utf-8"))[key]
     segments = [(s, line(s)) for s in read("roads", "segments") if len(s["p"]) >= 4]
-    width = lambda s: s["w"] / 10 if s.get("w") else MAIN[s["c"]]
     roads = [(s, g) for s, g in segments if s["t"] == "road" and s["c"] in MAIN]
     level = [g.buffer(width(s) / 2, cap_style="flat") for s, g in roads if not (s.get("tu") or s.get("br"))]
     wide = shapely.union_all(level)
     gaps = wide.buffer(GAP / 2, quad_segs=4).buffer(-GAP / 2, quad_segs=4).difference(wide)
     away = [g.buffer(width(s) / 2 + 1.5, cap_style="flat") for s, g in roads if s.get("br")]
     away += [g.boundary.buffer(SUNK) for s, g in roads if s.get("tu")]
-    rails = [g.buffer(2.2) for s, g in segments if s["t"] == "rail" and not s.get("tu") and s["c"] != "tram"]
-    away += [g.buffer(2.2) for s, g in segments if s["t"] == "rail" and not s.get("tu")]
+    tracks = [(s, g.buffer(2.2)) for s, g in segments if s["t"] == "rail" and not s.get("tu")]
+    away += [g for _, g in tracks]
+    rails = [g for s, g in tracks if s["c"] != "tram"]  # fields may reach under trams, not under trains
     solid = [shape(b["r"]).buffer(0.5) for b in read("buildings", "buildings")] + [shape(w["r"]) for w in read("water", "water") if w.get("r")]
     away += solid
     tree = shapely.STRtree(away)
@@ -146,17 +156,17 @@ def main(raw, data):
         for i in range(x0, x1 + 1):
             tile = shapely.box(i * SIDE, j * SIDE, (i + 1) * SIDE, (j + 1) * SIDE)
             here = gaps.intersection(tile)
-            if here.is_empty or here.area < LEAST:
+            if here.area < LEAST:
                 continue
             here = here.difference(shapely.union_all([away[k] for k in tree.query(here)]))
             at = Affine(CELL, 0, i * SIDE, 0, -CELL, (j + 1) * SIDE)
-            cells = SIDE * 2, SIDE * 2
+            cells = (round(SIDE / CELL),) * 2
             parts = polygons(here)
             if not parts:
                 continue
             inside = rasterize(parts, cells, transform=at, all_touched=True).astype(bool)
             hard = grey(look(raw, i, j)) & inside
-            found += [shapely.geometry.shape(g) for g, v in shapes(hard.astype(np.uint8), mask=hard, transform=at) if v]
+            found += [shapely.geometry.shape(g) for g, _ in shapes(hard.astype(np.uint8), mask=hard, transform=at)]
     laid = shapely.union_all(found).buffer(CELL).buffer(-CELL - THIN / 2, join_style="mitre").buffer(THIN / 2, join_style="mitre")
     laid = laid.intersection(gaps)
     # Up to the roads, for a slit of grass would stay along them; then without holes that are cars and signs.
@@ -171,11 +181,8 @@ def main(raw, data):
         p = shapely.Polygon(p.exterior, [h for h in p.interiors if shapely.Polygon(h).area > HOLE])
         if p.area < LEAST:
             continue
-        p = clear(p.simplify(0.25).buffer(0))
-        for q in polygons(p):
-            q = q.normalize()
-            out.append([dm(list(ring.coords)[:-1]) for ring in (q.exterior, *q.interiors)])
-    small = [[dm(list(ring.coords)[:-1]) for ring in (q.exterior, *q.interiors)] for q in (q.simplify(0.1).normalize() for p in chinks([v for v in segments if v[0]["t"] in ("road", "rail")]) for q in polygons(clear(p)))]
+        out += [flat(q) for q in polygons(clear(p.simplify(0.25).buffer(0)))]
+    small = [flat(q.simplify(0.1)) for p in chinks(segments) for q in polygons(clear(p))]
     rows = lambda list_: ",\n".join(json.dumps(a, separators=(",", ":")) for a in sorted(list_))
     text = f'{{"areas":[\n{rows(out)}\n],"chinks":[\n{rows(small)}\n]}}\n'
     (data / "road-asphalt.json").write_text(text, encoding="utf-8")

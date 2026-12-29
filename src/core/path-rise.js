@@ -27,7 +27,7 @@ function riseAt(over, level) {
 /** The same `over` m from the edge of a track's bed. */
 const bedAt = (over) => TOP * Math.max(0, Math.min(1, (FOOT - over) / (FOOT - FLAT)));
 
-/** segments: of roads.json. hidden(x, z): does the asphalt of a junction cover paths there? owns(s): is it drawn as a deck? Those have no kerbs here. onGround(s): where the tracks of a deck lie on the ground, as lines of x, z. */
+/** segments: of roads.json. owns(s): is it drawn as a deck? Those have no kerbs here. onGround(s): where the tracks of a deck lie on the ground, as lines of x, z. hidden(x, z): does the asphalt of a junction cover paths there? */
 export function pathRise(segments, owns = () => false, onGround = () => [], hidden = () => false) {
   const grid = new Grid(20);
   function add(s, line, hw, bed, lane = false) {

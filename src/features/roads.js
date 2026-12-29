@@ -92,13 +92,13 @@ export default {
             if (drive && s.sc !== 'parking_aisle') for (const end of [1, 2]) if (s.e & end) trodden(ctx, line, end, w, paths);
             if (rows) { // at heights that asphalt drives don't have
               later.push(() => {
-                const clear = cutBack(ctx, s, line, isAsphalt);
+                const clear = cutBack(ctx, s, line, w, isAsphalt);
                 if (!clear) return;
                 const round = rounded(clear);
                 paths.push({ xz: round, width: w, y: DRIVE_Y - 0.0025 - 0.005 * (paths.length % 3), colors: laid(round, rows === STONE_RED.rows ? nowhere : onSquare, plaza, rows), tips: s.e });
               });
             } else later.push(() => { // once all streets are known
-              const clear = cutBack(ctx, s, line, isStone);
+              const clear = cutBack(ctx, s, line, w, isStone);
               if (!clear) return;
               const runs = splitRuns(cutAtEdges(clear, onGravel), onGravel);
               if (runs.some((run) => run.on)) seg.drawn = seg.drawn.flatMap((l) => (l === line ? runs.filter((run) => !run.on).map((run) => run.xz) : [l])); // there one stands on the gravel itself
@@ -108,12 +108,13 @@ export default {
             });
           }
           else {
-            if (taper || s.br || deck) roads.push({ xz: taper?.xz ?? line, halves: taper?.halves, width: w, y: top, color, tips: s.e });
-            else later.push(() => { const clear = cutBack(ctx, s, line, isStone); if (clear) roads.push({ xz: clear, width: w, y: top, color, tips: s.e }); });
+            const lay = (xz) => roads.push({ xz, halves: taper?.halves, width: w, y: top, color, tips: s.e });
+            if (taper || s.br || deck) lay(taper?.xz ?? line);
+            else later.push(() => { const clear = cutBack(ctx, s, line, w, isStoneStreet); if (clear) lay(clear); });
             if ((isHighway(s) || (isRamp(s) && s.w)) && !s.br) verge(ctx, taper?.xz ?? line, w, taper?.halves, paths);
           }
         }
-        if (top === ROAD_Y && color === asphalt && !isPath && !DRIVEWAYS.has(s.c)) for (const l of lines) ends.push([l, w, rows, !!setts]); // no wedge on the ground below a deck
+        if (top === ROAD_Y && color === asphalt && !isPath && !DRIVEWAYS.has(s.c)) for (const l of lines) ends.push([l, w, rows, setts]); // no wedge on the ground below a deck
         if (s.c === 'cycleway' && !y && !deck) cycleEnds.push([xz, w]);
         // no: closed to cars, see pipeline/street_access.py. way: the street as loaded, by which bridges.js knows it. top: how far above the ground it is drawn. drawn: only along these lines, the rest being a deck of bridges.js.
         // made: once known, what a footpath is made of (kind in core/ribbons.js).
@@ -173,7 +174,7 @@ export default {
  * The map cuts streets into parts, and each is drawn with square ends. Where the next part goes on at an angle that leaves
  * a wedge without asphalt on the outside of the bend: short ribbons [{ xz, width, stone: between two streets of setts }] around such corners.
  */
-function bends(streets) { // the fourth of each: paved from wall to wall, it needs no wedge and covers those of others
+function bends(streets) { // each [line, width, stone, whole]. whole: paved from wall to wall, it needs no wedge and covers those of others
   const nodes = new Map(), out = [];
   for (const [p, width, stone, whole] of streets) for (const [a, b] of [[0, 2], [p.length - 2, p.length - 4]]) {
     const l = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1]);
@@ -193,9 +194,10 @@ function bends(streets) { // the fourth of each: paved from wall to wall, it nee
   return out;
 }
 
-const isStone = (seg) => !!(settStreet(seg.way) || carriagewayRed(seg.way)), isAsphalt = (seg) => KERBED.has(seg.cls) && !isStone(seg);
-/** Street s without the ends that lie on a street of another kind, of setts or pavers or of asphalt, where they would show: they begin in its middle. Null if nothing is left. */
-function cutBack(ctx, s, line, other) {
+const isStone = (seg) => !!(settStreet(seg.way) || carriagewayRed(seg.way)), isStoneStreet = (seg) => isStone(seg) && !DRIVEWAYS.has(seg.cls), isAsphalt = (seg) => KERBED.has(seg.cls) && !isStone(seg);
+/** Street s without the ends that lie on a street of another kind, of setts or pavers or of asphalt, where they would show: they begin in its middle. Only as far as
+ * its whole width w lies there, for else a hole would stay beside it. Null if nothing is left. */
+function cutBack(ctx, s, line, w, other) {
   const on = (x, z) => { // the filter hook visits every road around
     let hit = false;
     ctx.nearestRoad(x, z, 12, (seg) => {
@@ -208,7 +210,10 @@ function cutBack(ctx, s, line, other) {
     if (s.e & end) continue; // loose: it leads to no street
     const p = end === 1 ? line.slice() : backwards(line);
     let i = 0, from = 0, to = 0; // it leaves that street on piece i, between these shares of it
-    const at = (k) => on(p[i] + (p[i + 2] - p[i]) * k, p[i + 1] + (p[i + 3] - p[i + 1]) * k);
+    const at = (k) => {
+      const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], out = (w / 2 - 0.1) / Math.hypot(dx, dz);
+      return [0, -out, out].every((o) => on(p[i] + dx * k - dz * o, p[i + 1] + dz * k + dx * o));
+    };
     for (; i + 3 < p.length; i += 2, from = 0) {
       const step = Math.min(1, 0.25 / Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]));
       for (to = step / 2; to < 1 && at(to); to += step) from = to;
