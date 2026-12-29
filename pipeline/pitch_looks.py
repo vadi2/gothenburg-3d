@@ -16,12 +16,16 @@ SHADED = 35  # the brightness between a fifth and four fifths of the pixels, of 
 OLIVE, NIGHT, PALE = -9, 235, 370  # blue less red, and red, green and blue together: older turf is yellowish, new turf nearly black, ball courts often pale
 
 # Off the same photo; x east and z south, m.
-GONE = [(-2868.3, 2181.6),  # a second pitch over the end of the big one in Kungsladugård
+OPEN = [(-2868.3, 2181.6),  # a second pitch over the end of the big one in Kungsladugård
         (-3709.3, 434.6),  # a ball court in Sörhallen where there is only an open place of gravel
+        (-3843.3, -429.9),  # one between the sand boxes under the poplars at Länsmansgården
+        (-3476.1, 758.1),  # a beach court of 43 x 20 m: the beach itself, src/yards/west-play.js
         (-3463.2, 1127.2),  # a red one by the crane quay, where there are now beds with shrubs
-        (-2352.6, 1412.5), (-2300.5, 1391.7),  # two on one field
-        (-3224.6, 2401.5), (-3184.3, 2398.9)]  # and two on one of turf
-NEW = [[-32178, -24017, 430, 200, 3.2, "football", "turf"],
+        (-4582.7, 5664.7)]  # one of gravel south of Guldringen, where there is asphalt to skate on
+GONE = OPEN + [(-2352.6, 1412.5), (-2300.5, 1391.7),  # two on one field
+               (-3224.6, 2401.5), (-3184.3, 2398.9)]  # and two on one of turf
+NEW = [[-34672, -7580, 80, 40, 5, "beach", "pale"],
+       [-32178, -24017, 430, 200, 3.2, "football", "turf"],
        [-23385, -14060, 470, 265, 14.9, "", "worngrass"],  # by Karl Johansskolan: no lines, trodden bare in the middle
        [-37280, 6910, 390, 340, 25, "", "greygravel", [-37770, 7060, -37137, 7357, -36880, 6768, -37450, 6520, -37680, 6740]],
        [-36590, -8790, 180, 110, 10, "", "paleturf", [-36748, -8776, -36456, -8661, -36395, -8848, -36755, -8884]],  # a ball court in a rim of concrete
@@ -71,7 +75,7 @@ def main(raw="data-raw", data="public/data"):
     layer = json.loads(path.read_text())
     yard = lambda o: o["c"] == "asphalt" and o.get("yard") == 1 and (round(min(o["r"][0][::2]) / 10), round(max(o["r"][0][1::2]) / 10)) == YARD
     middle = lambda ring: np.reshape(ring, (-1, 2)).mean(axis=0) * (0.1, -0.1)
-    double = lambda o: o["c"] == "pitch" and any(math.dist(middle(o["r"][0]), at) < 3 for at in GONE[:2])
+    double = lambda o: o["c"] == "pitch" and any(math.dist(middle(o["r"][0]), at) < 3 for at in OPEN)
     left = [o for o in layer["landuse"] if not yard(o) and not double(o)]
     print(len(layer["landuse"]) - len(left), "areas gone")
     layer["landuse"] = left
