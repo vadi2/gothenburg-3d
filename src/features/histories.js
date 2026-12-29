@@ -1,7 +1,8 @@
 // "History" among the words of the menu, or key B: off until somebody asks for it. Then a sign stands on every building whose history we can tell with a
-// source, and a click on the sign or the building opens a card. Nothing of it is fetched before: src/ui/histories.js, public/data/histories.json.
+// source, and a click on the sign or the building opens a card: src/ui/histories.js. The texts, public/data/histories.json, are not fetched before.
 import { t } from '../core/i18n.js';
 import { isGameKey } from '../core/keys.js';
+import { createHistories } from '../ui/histories.js'; // not import() at the click: once a new version is published, the file of the one that is open is gone
 
 export default {
   name: 'histories',
@@ -20,7 +21,6 @@ export default {
       if (!on || signs || coming) return;
       coming = true;
       try {
-        const { createHistories } = await import('../ui/histories.js');
         signs = await createHistories(ctx);
         signs.show(on); // it may have been switched off meanwhile
       } catch (err) {

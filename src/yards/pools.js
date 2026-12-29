@@ -11,6 +11,8 @@ const HOTEL = '39770,20045';       // but for this one in Torpa, by its first co
 const RIM = 0.32, RAISED = 0.24, LOW = 0.15; // m, the stone round the water: how wide, how high above the lawn with a deck and with paving
 const WALL = 1.2, FULL = 1.06;    // m, a pool of steel: its wall, the water in it
 const PLANK = 0.145, PAVE = 0.5;  // m
+const BLOCK = [0.5, 0.25], STEEP = 0.6; // m, the stones of a wall under the paving, long and tall; how high such a wall has to be to show them, with the 0.4 m of it or so that are in the ground on a level lawn
+const GREYS = ['#8f8b82', '#97938a', '#86827a', '#9c978c', '#8a877f'];
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
 const area = (p) => { let s = 0; for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) s += p[j] * p[i + 1] - p[i] * p[j + 1]; return s / 2; };
@@ -55,6 +57,21 @@ function quad(T, a, b, c, d, face) {
 }
 const TOP = [0, 1, 0];
 
+/** A wall from a to b, [u, v], up to `top`, where the lawn falls away under the paving: hewn blocks in courses, each half a block on from the one below, before dark joints. */
+function stones(T, put, a, b, top, foot, out, tone) {
+  const long = Math.hypot(b[0] - a[0], b[1] - a[1]), many = Math.max(1, Math.round(long / BLOCK[0])), rows = Math.ceil((top - foot) / BLOCK[1]), JOINT = 0.006;
+  const at = (t, y, d = 0) => [a[0] + ((b[0] - a[0]) * t) / many + out[0] * d, y, a[1] + ((b[1] - a[1]) * t) / many + out[2] * d];
+  put(quad(T, at(0, foot), at(many, foot), at(many, top), at(0, top), out), '#55524c');
+  const gap = (JOINT * many) / long;
+  for (let r = 0; r < rows; r++) {
+    const y1 = top - r * BLOCK[1] - (r ? JOINT : 0), y0 = Math.max(foot, top - (r + 1) * BLOCK[1] + JOINT);
+    for (let k = r % 2 ? -0.5 : 0; k < many; k++) {
+      const [t0, t1] = [Math.max(0, k) + gap, Math.min(many, k + 1) - gap];
+      put(quad(T, at(t0, y0, 0.015), at(t1, y0, 0.015), at(t1, y1, 0.015), at(t0, y1, 0.015), out), tone(k * 2 + 40, r + 20), SLAB);
+    }
+  }
+}
+
 const isWood = (s) => s.luck < 0.55;
 
 /** Everything but the water, in u, height, v round the middle of the pool. deck: m of it on the sides +u, -u, +v, -v. */
@@ -65,7 +82,7 @@ export function poolModel(T, s) {
 }
 
 function sunk(T, s, put) {
-  const [hu, hv] = s.half, foot = s.foot, wood = isWood(s), UP = wood ? RAISED : LOW, floor = wood ? UP - 0.025 : UP - 0.05, tone = (i, j, list) => list[Math.floor(hash(i + s.x, j + s.z, 2) * 0.999 * list.length)];
+  const [hu, hv] = s.half, foot = s.foot, wood = isWood(s), UP = wood ? RAISED : LOW, floor = wood ? UP - 0.025 : UP - 0.05, built = !wood && floor - foot > STEEP, tone = (i, j, list) => list[Math.floor(hash(i + s.x, j + s.z, 2) * 0.999 * list.length)];
   const PLANKS = s.luck < 0.3 ? ['#8d8577', '#989082', '#857d70', '#928a7d'] : ['#9a7550', '#a37e57', '#8f6c4a', '#a07a55'], SLABS = s.luck < 0.78 ? ['#a8a49b', '#9f9b92', '#b0aca2', '#a49f95'] : ['#a99a86', '#b3a48f', '#a0917d', '#ae9d88'], STONE = ['#c4bfb3', '#bcb7ab', '#cac6bb'];
   const flat = (u0, u1, v0, v1, y, colour, kind, along = true) => put(along ? quad(T, [u0, y, v0], [u0, y, v1], [u1, y, v1], [u1, y, v0], TOP) : quad(T, [u0, y, v0], [u1, y, v0], [u1, y, v1], [u0, y, v1], TOP), colour, kind);
   if (s.ring) {
@@ -80,7 +97,8 @@ function sunk(T, s, put) {
     drop(s.ring, 0, UP, -1, '#cfe0e0', 0); drop(rim, floor - 0.02, UP, 1, '#c9c4b8', 0);
     for (let k = 0; k < rows; k++) { const a = RIM + ((wide - RIM) * k) / rows, b = RIM + ((wide - RIM) * (k + 1)) / rows - 0.006, from = wider(s.ring, a), to = wider(s.ring, b); s.ring.forEach((_, i) => band(from, to, floor, i, k + 1, wood ? PLANKS : SLABS, wood ? BARE : SLAB, wood ? 0 : PAVE)); }
     s.ring.forEach((_, i) => band(rim, wider(s.ring, wide), floor - 0.012, i, 0, ['#3a3732'], 0, 0));
-    drop(wider(s.ring, wide), foot, floor, 1, wood ? PLANKS[0] : '#8f8b82', wood ? BARE : 0);
+    if (built) wider(s.ring, wide).forEach((a, i, all) => { const b = at(all, i + 1), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; stones(T, put, a, b, floor, foot, [(b[1] - a[1]) / l, 0, (a[0] - b[0]) / l], (i, j) => tone(i, j, GREYS)); });
+    else drop(wider(s.ring, wide), foot, floor, 1, wood ? PLANKS[0] : '#8f8b82', wood ? BARE : 0);
   } else {
     const [e, w, n, m] = s.deck, U0 = -hu - w, U1 = hu + e, V0 = -hv - m, V1 = hv + n, ru = hu + RIM, rv = hv + RIM;
     /** Cuts a strip or a slab along what the pool and its rim take of it. */
@@ -104,7 +122,10 @@ function sunk(T, s, put) {
       for (let i = 0; i < a; i++) for (let k = 0; k < b; k++) round(U0 + i * du, U0 + (i + 1) * du, V0 + k * dv, V0 + (k + 1) * dv, (...r) => flat(...r, floor, tone(i, k, SLABS), SLAB));
     }
     const edge = wood ? [PLANKS[0], BARE] : ['#8f8b82', 0];
-    for (const [a, b, out] of [[[U0, V0], [U1, V0], [0, 0, -1]], [[U0, V1], [U1, V1], [0, 0, 1]], [[U0, V0], [U0, V1], [-1, 0, 0]], [[U1, V0], [U1, V1], [1, 0, 0]]]) put(quad(T, [a[0], floor, a[1]], [a[0], foot, a[1]], [b[0], foot, b[1]], [b[0], floor, b[1]], out), ...edge);
+    for (const [a, b, out] of [[[U0, V0], [U1, V0], [0, 0, -1]], [[U0, V1], [U1, V1], [0, 0, 1]], [[U0, V0], [U0, V1], [-1, 0, 0]], [[U1, V0], [U1, V1], [1, 0, 0]]]) {
+      if (built) stones(T, put, a, b, floor, foot, out, (i, j) => tone(i, j, GREYS));
+      else put(quad(T, [a[0], floor, a[1]], [a[0], foot, a[1]], [b[0], foot, b[1]], [b[0], floor, b[1]], out), ...edge);
+    }
     // The rim in stones of about half a metre, and the wall of the pool down to the water.
     for (const [side, len] of [[0, 2 * ru], [1, 2 * hv]]) for (const o of [-1, 1]) {
       const many = Math.round(len / 0.5), l = len / many, near = side ? hu : hv, far = near + RIM;
@@ -159,6 +180,7 @@ function steel(T, s, put) {
   put(new T.RingGeometry(r - 0.02, r + 0.13, around, 1).rotateX(-Math.PI / 2).translate(0, WALL + 0.02, 0), POST);
   put(new T.CylinderGeometry(r + 0.13, r + 0.13, 0.06, around, 1, true).translate(0, WALL - 0.01, 0), POST);
   put(new T.RingGeometry(r, r + 0.4, around, 1).rotateX(-Math.PI / 2).translate(0, 0.035, 0), '#a7a196'); // gravel
+  if (s.foot < -0.4) put(new T.CylinderGeometry(r + 0.4, r + 0.4, 0.035 - s.foot, around, 1, true).translate(0, (0.035 + s.foot) / 2, 0), '#a7a196'); // built up where the lawn falls away
   for (let k = 0; k < posts; k++) { const a = (k / posts) * 2 * Math.PI; put(new T.BoxGeometry(0.06, WALL + 0.2, 0.12).translate(r + 0.06, WALL / 2 - 0.1, 0).rotateY(a), POST); }
   const turn = s.luck * 37 % 6.283, add = (g, colour) => put(g.rotateY(turn), colour);
   for (const v of [-0.24, 0.24]) add(bar(T, [r + 0.75, -0.05, v * 1.3], [r + 0.12, WALL + 0.55, v], 0.022), '#e4e7e8'), add(bar(T, [r - 0.55, 0.9, v * 1.2], [r + 0.02, WALL + 0.55, v], 0.022), '#e4e7e8'), add(bar(T, [r + 0.13, WALL + 0.55, v], [r + 0.01, WALL + 0.55, v], 0.022), '#e4e7e8');

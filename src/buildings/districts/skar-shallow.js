@@ -14,7 +14,7 @@ export const LOOKS = {
   shallowTerrace: flat('#86736a', '#a9a7a0'),
   shallowWing: flat('#c9d2cd', '#d4d9d5'),
   shallowDark: shallow('#484f55'),
-  shallowGreen: shallow('#5f6a67'),
+  shallowGreen: shallow('#666a67'),
   shallowWhite: shallow('#c9d2cd', { ridge: [-0.2, 0.98] }),
   shallowHipped: shallow('#566066', { roof: 'hipped' }),
   // The widest one, nearly square: a long glass roof across its top.

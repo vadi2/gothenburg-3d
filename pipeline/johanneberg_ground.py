@@ -1,4 +1,4 @@
-"""The ground in four places of Landala and Johanneberg where neither the map nor garden_ground.py has it right (T51).
+"""The ground in four places of Landala and Johanneberg where neither the map nor garden_ground.py has it right (T51, T59).
 
 Usage: python3 -I pipeline/johanneberg_ground.py [DATA_DIR]   (default: public/data)
 Needs: pip install numpy shapely. Run it after garden_ground.py; running it again changes nothing.
@@ -30,9 +30,12 @@ LAWNS = [
     [(467.2, 1734.5), (469, 1733), (488, 1734.5), (490.8, 1743.5), (489, 1752), (458, 1752), (466, 1745.6)],
     [(490.2, 1734.6), (497.8, 1734.2), (512, 1733.7), (517, 1736.5), (517, 1738.5), (493.5, 1747), (492.8, 1743.3)],
     [(462, 1726.5), (470, 1722), (478, 1717), (484, 1715.5), (497.8, 1714.5), (502.8, 1715), (508.8, 1728.3), (488, 1729.2), (469, 1726.7)],
-    # the court inside the block at 305, 2035, without the sand of its playground
-    [(296, 2008), (320, 2009), (325.7, 2025), (331, 2036.5), (338, 2049), (331, 2052), (321, 2053), (320, 2062), (313, 2066), (309, 2059), (303.4, 2041), (296, 2016)],
+    # the court inside the block at 305, 2035; the sand of its playground is cut out
+    [(296, 2008), (320, 2009), (325.7, 2025), (331, 2036.5), (338, 2049), (344, 2063), (318, 2076.8), (314.5, 2072.5), (309, 2059), (303.4, 2041), (296, 2016)],
 ]
+# That court (T59): the walk along its walls is what the lawn leaves of it. Its southern end lies in the shade of the house: how wide the walk is there is a guess.
+COURT = [(294, 2001), (317, 2001), (337.5, 2045), (348, 2065), (315, 2082), (312, 2075), (304.5, 2057.5), (299.5, 2040), (295.5, 2023)]
+SAND = [(320.3, 2053), (325, 2052), (328.5, 2059.5), (326, 2061.5), (321, 2062.8)]
 # Setts: the square before Sven Hultins gata 8, as in the owner's photo.
 SQUARES = [[(602, 2323), (610, 2316), (617, 2318), (620, 2331), (622.3, 2335.2), (612, 2339), (606, 2342), (597, 2322)]]
 MADE = "garden"
@@ -47,8 +50,12 @@ def shape(rings):
 def main(data):
     load = lambda name: json.loads((data / f"{name}.json").read_text())
     layer, lawns = load("landuse"), shapely.union_all([Polygon(o) for o in LAWNS])
-    walls = shapely.union_all([g for g in (shape(b["r"]) for b in load("buildings")["buildings"]) if g.intersects(lawns)]).buffer(FREE, join_style="mitre")
-    ours = [{"r": [dm([(x, -z) for x, z in g.exterior.coords[:-1]])], "c": MADE, "new": 1} for g in shapely.get_parts(lawns.difference(walls)) if g.area > 5]
+    court = Polygon(COURT)
+    walls = shapely.union_all([g for g in (shape(b["r"]) for b in load("buildings")["buildings"]) if g.intersects(lawns) or g.intersects(court)]).buffer(FREE, join_style="mitre")
+    ours = [{"r": [dm([(x, -z) for x, z in g.exterior.coords[:-1]])], "c": MADE, "new": 1} for g in shapely.get_parts(lawns.difference(walls.union(Polygon(SAND)))) if g.area > 5]
+    walk = shapely.get_parts(court.difference(shapely.union_all([walls, lawns, Polygon(SAND)])).buffer(-0.4, join_style="mitre").buffer(0.4, join_style="mitre"))
+    ours += [{"r": [dm([(x, -z) for x, z in r.coords[:-1]]) for r in (g.exterior, *g.interiors)], "c": c, **look, "new": 1}
+             for parts, c, look in (([Polygon(SAND)], "playground", {}), (walk, "asphalt", {"yard": 1})) for g in parts if g.area > 5]
 
     squares = [{"r": [dm([(x, -z) for x, z in o])], "c": "plaza", "new": 1} for o in SQUARES]
     corners = [o["r"][0][:2] for o in squares]
@@ -59,6 +66,8 @@ def main(data):
         g = shape(item["r"])
         if item["c"] == "construction":
             return not any(g.contains(Point(p)) for p in NO_SITES)
+        if "new" in item and item["c"] in ("playground", "asphalt") and court.contains(g.representative_point()):
+            return False
         return not (item["c"] == MADE and lawns.contains(g.representative_point()))
 
     items = [o for o in layer["landuse"] if stays(o)]
@@ -75,7 +84,7 @@ def main(data):
             terrain[start + n] &= 15
             bare += 1
     (data / "terrain.bin").write_bytes(gzip.compress(bytes(terrain), 9, mtime=0))
-    print(f"{len(ours)} lawns, {sum(shape(o['r']).area for o in ours):.0f} m2; {bare} squares of the wood no longer paved")
+    print(f"{len(ours)} areas, {sum(shape(o['r']).area for o in ours):.0f} m2; {bare} squares of the wood no longer paved")
 
 
 if __name__ == "__main__":

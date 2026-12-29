@@ -1,7 +1,10 @@
-// Behind the large shop in Brunnsbo a long roof on posts over its goods gates, and by the river the crane firm's mobile crane with its boom up (T72).
+// Behind the large shop in Brunnsbo a long roof on posts over its goods gates, and by the river the crane firm's mobile crane with its boom up, a loader, a round tank and the red bodies of three lorries (T72).
 // Where they stand and how wide they are: the city's aerial photo of 2025, to about half a metre. How high they are is a guess.
-import { BoxGeometry, Color, CylinderGeometry, Float32BufferAttribute, Matrix4, Mesh, MeshLambertMaterial } from 'three';
+import { BoxGeometry, Mesh, MeshLambertMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { LORRIES } from '../yards/brunnsbo-crane-yard.js';
+import { disc } from '../yards/brunnsbo-towers.js';
+import { kit, loader } from '../yards/machines.js';
 
 const PALE = '#d5d6cf', STEEL = '#8b9195', WHITE = '#e2e3df', DARK = '#26292b', GREY = '#9ba1a4';
 const SEEN = 600; // m: from how far away they are drawn
@@ -9,23 +12,8 @@ const SEEN = 600; // m: from how far away they are drawn
 const ROOF = { a: [1054.1, -2452], b: [1046.9, -2429], out: 5.1, high: 4.6 };
 /** The crane: the middle of its chassis, which way its cab looks (radians, 0 is south), its boom up to the north. */
 const CRANE = { x: 1461.8, z: -2580.4, turn: 0.17 };
-
-/** Collects boxes and drums in one frame: x across, y up, z ahead, turned by `turn` round (x, z). */
-function kit(x, y, z, turn) {
-  const parts = [], place = new Matrix4().makeRotationY(turn).setPosition(x, y, z), s = Math.sin(turn), c = Math.cos(turn);
-  const add = (g, col) => {
-    const paint = new Color(col).toArray(), n = g.attributes.position.count;
-    g.deleteAttribute('uv');
-    g.setAttribute('color', new Float32BufferAttribute(Array.from({ length: n }, () => paint).flat(), 3));
-    parts.push(g.applyMatrix4(place));
-  };
-  return {
-    parts,
-    world: (u, v) => [x + u * c + v * s, z - u * s + v * c], // where a point of the frame lies in the city
-    box: (w, h, l, px, py, pz, col, tip = 0) => add(new BoxGeometry(w, h, l).rotateX(tip).translate(px, py, pz), col), // on its middle
-    drum: (r, w, px, py, pz, col) => add(new CylinderGeometry(r, r, w, 14).rotateZ(Math.PI / 2).translate(px, py, pz), col),
-  };
-}
+const BODY = { long: 7.78, mid: -1.29, low: 1.1, top: 3.98, wide: 2.62 }; // m, in the frame of a lorry: from 2.6 before its middle to 5.18 behind it
+const LOADER = { x: 1507.4, z: -2499.4, turn: 1.35 }, TANK = { x: 1482.8, z: -2535.6, r: 2.8, high: 1.6 };
 
 function roof(ctx) {
   const { a, b, out, high } = ROOF, dx = b[0] - a[0], dz = b[1] - a[1], long = Math.hypot(dx, dz), turn = Math.atan2(dx, dz); // ahead: along the wall
@@ -69,8 +57,30 @@ function crane(ctx) {
   const [tipY, tipZ] = onBoom(along);
   k.box(0.03, 6, 0.03, 0.3, tipY - 3.2, tipZ - 0.25, DARK); // the rope and its hook
   k.box(0.35, 0.6, 0.3, 0.3, tipY - 6.4, tipZ - 0.25, '#c9a227');
-  ctx.addCollider(Float64Array.of(...k.world(-1.3, -5.8), ...k.world(1.3, -5.8), ...k.world(1.3, 6), ...k.world(-1.3, 6)), 'landmark');
+  k.solid(ctx, 1.3, -5.8, 6);
   return k.parts;
+}
+
+/** In the east of the crane yard: a yellow loader with its bucket down, and a round concrete tank without a lid, and the bodies of the lorries. */
+function yard(ctx) {
+  const { x, z, turn } = LOADER, y = ctx.heightAt(x, z), k = kit(x, y, z, turn);
+  loader(ctx, k);
+
+  const t = kit(TANK.x, ctx.heightAt(TANK.x, TANK.z), TANK.z, 0), n = 20;
+  for (let i = 0; i < n; i++) t.part(new BoxGeometry(2 * Math.PI * TANK.r / n, TANK.high + 0.3, 0.24).translate(0, TANK.high / 2 - 0.15, TANK.r - 0.12).rotateY((i / n) * 2 * Math.PI), PALE);
+  ctx.addCollider(Float64Array.from(disc(TANK.x, TANK.z, TANK.r).flat()), 'landmark');
+
+  const { long, mid, low, top, wide } = BODY;
+  const bodies = LORRIES.flatMap(([x0, z0, x1, z1, colour]) => { // over the white box of the model (cars/lorry.js)
+    const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, b = kit(mx, ctx.heightAt(mx, mz), mz, Math.atan2(x1 - x0, z1 - z0));
+    b.box(wide, top - low, long, 0, (top + low) / 2, mid, colour);
+    for (const side of [-1, 1]) {
+      for (const y of [low + 0.06, top - 0.06]) b.box(0.06, 0.12, long + 0.04, side * wide / 2, y, mid, WHITE);
+      for (const end of [-1, 1]) b.box(0.12, top - low, 0.06, side * (wide / 2 - 0.05), (top + low) / 2, mid + end * long / 2, WHITE);
+    }
+    return b.parts;
+  });
+  return [...k.parts, ...t.parts, ...bodies];
 }
 
 export default {
@@ -78,7 +88,7 @@ export default {
   order: 41,
   init(ctx) {
     const material = new MeshLambertMaterial({ vertexColors: true, name: 'brunnsbo-loading' });
-    for (const [name, make] of [['brunnsbo-roof', roof], ['brunnsbo-crane', crane]]) {
+    for (const [name, make] of [['brunnsbo-roof', roof], ['brunnsbo-crane', crane], ['brunnsbo-yard', yard]]) {
       const mesh = new Mesh(mergeGeometries(make(ctx)), material);
       mesh.name = name;
       mesh.castShadow = mesh.receiveShadow = true;

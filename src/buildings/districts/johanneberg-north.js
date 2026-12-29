@@ -1,7 +1,7 @@
 // Nedre Johanneberg, 1924 to 1938: whole blocks of five to seven floors in dark red-brown hand-made brick on a foot of granite, under tiles. And the slabs in
 // pale render of 1937 to 1939 east of them, and those of 1942 to 1944 between Engdahlsgatan and Eklandagatan. From the city museum's book, photos and the
 // city's aerial picture of 2025, see docs/reference/johanneberg.md, which also says what is a guess.
-import { LAMELLA, MODERN, STONE } from '../styles.js';
+import { INDUSTRY, LAMELLA, MODERN, STONE } from '../styles.js';
 import { TOPS } from './johanneberg-tops.js';
 import { COPPER_TOP, LONG_WING, NORTH_WING, TOWER } from './chalmers-roofs.js';
 import { houseAt, settleHouses } from './settle.js';
@@ -54,6 +54,8 @@ export const LOOKS = {
   njWard: { style: STONE, walls: ['#d9d3c2'], roof: 'hipped', pitch: 0.45, sheet: COPPER, plain: 1 }, njWardLink: { style: STONE, walls: ['#d9d3c2'], roof: 'gabled', pitch: 0.45, sheet: COPPER, plain: 1 },
   // Gibraltargatan 1 C: yellow brick, a floor of copper set back on top.
   njCopperTop: { style: MODERN, walls: ['#a98d63'], brick: 1, seed: 140, roof: 'flat', cap: COPPER, deck: [COPPER], works: COPPER_TOP },
+  // A hut south of the old workhouse with sedum on its roof, as in the aerial photo of 2025. Its walls are a guess.
+  njHut: { style: INDUSTRY, plain: 1, walls: ['#7d6a55'], roof: 'flat', deck: ['#6f6d45'], planted: 1 },
   // Student housing of 2004 by Kemivägen: grey-green slabs with a white line under each floor.
   njSlate: { style: LAMELLA, fresh: 1, walls: ['#5f6966'], roof: 'flat', cap: '#d9dcd8', deck: ['#5c6066'], bands: { col: '#d9dcd8', from: 0, to: 0.1, smooth: 1 }, plain: 1 },
   // The guest house of the university at Gibraltargatan, black from top to bottom, and the white living lab of 2016, whose rooms can be exchanged.
@@ -82,7 +84,7 @@ const CORNERS = [
 ];
 
 const HOUSES = [
-  [437.6, 1565.7, 'njWard', 0, 0, undefined, 3], [471.1, 1549.8, 'njWard', 0, 0, undefined, 3], [504.8, 1534.4, 'njWard', 0, 0, undefined, 3], [454.6, 1558.3, 'njWardLink'],
+  [437.6, 1565.7, 'njWard', 0, 0, undefined, 3], [471.1, 1549.8, 'njWard', 0, 0, undefined, 3], [504.8, 1534.4, 'njWard', 0, 0, undefined, 3], [454.6, 1558.3, 'njWardLink'], [479.6, 1624.6, 'njHut'],
   [542.2, 1702.9, 'njSlateLow', 0, 0, undefined, 5], [576.3, 1709.2, 'njSlateLong', 0, 0, undefined, 8], [586.6, 1748, 'njSlateTower', 0, 0, undefined, 12], [626.5, 1709.3, 'njCopperTop'],
   [760, 1956.9, 'njBlack'], [758.9, 2248.6, 'njLab'], [1032.6, 1776.1, 'njWater'],
   [1142, 1654, 'njPairWest', 0, 0, undefined, 2], [1154.9, 1647, 'njPairEast', 0, 0, undefined, 4], [1149.2, 1651.6, 'njPairLink'],

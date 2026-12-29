@@ -27,3 +27,19 @@ export const PLACES = [
   ['Världskulturmuseet', 1337, 1420, 'museum'],
   ['Ramberget', -1990, -1054, 'tree'],
 ];
+
+// The districts beyond those of districts.js, which has no outlines there: [name, x, z], the larger ones first. From Overture Maps 2026-12-16.0 divisions/division (OpenStreetMap, ODbL): macrohood, then neighborhood.
+export const FAR_DISTRICTS = [
+  ['Mölndal', 2885, 5645], ['Backa', 950, -4500], ['Backatorp', 270, -6138], ['Bergsjön', 5588, -5415], ['Biskopsgården', -4621, -2111],
+  ['Bosgården', 2414, 5176], ['Bratthammar', -5470, 6252], ['Eklanda', -177, 5872], ['Fiskebäck', -6057, 5995], ['Flatås', -2190, 4800],
+  ['Glasberget', 4311, 6179], ['Gunnebo', 5374, 5547], ['Järnbrott', -2322, 5502], ['Kaverös', -2910, 4687], ['Kikås', 4753, 6279],
+  ['Kortedala', 3970, -4665], ['Kviberg', 3830, -3212], ['Lackarebäck', 3902, 4543], ['Nya Varvet', -4485, 2555], ['Påvelund', -5157, 4550],
+  ['Ruddalen', -3298, 4656], ['Skräppekärr', 1916, -4655], ['Solängen', 1740, 5928], ['Sävedalen', 6103, -2183], ['Utby', 5384, -3600],
+  ['Västra Bergsjön', 5228, -5828], ['Västra Frölunda', -3265, 5588], ['Östra Bergsjön', 6240, -5741], ['Bifrost', 1487, 4984], ['Enerbacken', 3216, 5093],
+  ['Fjällbo', 6272, -3741], ['Grevegården', -4090, 6698], ['Guldringen', -4555, 5579], ['Gärdsås', 5033, -5008], ['Helgered', -4939, -4277],
+  ['Hildedal', -1576, -2844], ['Hulelyckan', 4184, 6725], ['Högsbo', -1316, 5538], ['Kristinedal', 4527, 4577], ['Länsmansgården', -4694, -3595],
+  ['Norra Biskopsgården', -5125, -1890], ['Norra Kortedala', 3994, -6047], ['Robertshöjd', 5443, -1203], ['Ryet', 3926, 5945], ['Sjövalla', 5197, 4551],
+  ['Skattegården', -4108, 6062], ['Skälltorp', 734, -6093], ['Smörslätten', 5418, -1483], ['Stallbacken', 1918, 6143], ['Stensjöhöjd', 4304, 5302],
+  ['Södra Biskopsgården', -5186, -617], ['Södra Kortedala', 3829, -4864], ['Tofta', -2826, 6250], ['Toltorp', 1063, 4405], ['Ugglum', 6434, -2493],
+  ['Ängås', -2944, 6928],
+];

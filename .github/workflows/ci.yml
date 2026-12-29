@@ -55,19 +55,19 @@ jobs:
           path: test-results/
           if-no-files-found: warn
 
-  # Everything else, and main: all tests, on two machines side by side: tests/run-all.mjs says which half does what. Not more, because each extra machine
-  # repeats the setup, and with many PRs at once they have to wait for one.
+  # Everything else, and main: all tests, on three machines side by side: tests/run-all.mjs says which one does what. On two, the second needed more than
+  # 50 minutes on 26 December, and the site stood still. Not more than needed, because each repeats the setup, and with many PRs at once they have to wait for one.
   test:
-    name: Tests, half ${{ matrix.half }}
+    name: Tests, machine ${{ matrix.machine }} of 3
     if: >-
       !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
       && contains(github.event.pull_request.body, format(' passed on {0},', github.event.pull_request.head.sha)))
     runs-on: ubuntu-latest
-    timeout-minutes: 50 # some machines are half as fast as others, and what failed runs once more
+    timeout-minutes: 75 # usually 20 to 30: some machines are half as fast as others, the city grows, and what failed runs once more. run-all.mjs knows this number
     strategy:
       fail-fast: false # one run shows everything that is wrong
       matrix:
-        half: [1, 2]
+        machine: [1, 2, 3]
     permissions:
       contents: read
       actions: read
@@ -75,8 +75,10 @@ jobs:
     outputs:
       passed_1: ${{ steps.tests.outputs.passed_1 || steps.scope.outputs.untested }}
       passed_2: ${{ steps.tests.outputs.passed_2 || steps.scope.outputs.untested }}
+      passed_3: ${{ steps.tests.outputs.passed_3 || steps.scope.outputs.untested }}
       unstable_1: ${{ steps.tests.outputs.unstable_1 }}
       unstable_2: ${{ steps.tests.outputs.unstable_2 }}
+      unstable_3: ${{ steps.tests.outputs.unstable_3 }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -108,15 +110,15 @@ jobs:
         run: |
           npm install -g "playwright@$PLAYWRIGHT_VERSION"
           playwright install --only-shell chromium
-      - name: Run half of the tests in tests/
+      - name: Run a third of the tests in tests/
         id: tests
         if: steps.scope.outputs.untested == ''
-        run: node tests/run-all.mjs --half=${{ matrix.half }}
+        run: node tests/run-all.mjs --machine=${{ matrix.machine }}
       - name: Upload screenshots and reports
         if: ${{ !cancelled() && steps.scope.outputs.untested == '' }}
         uses: actions/upload-artifact@v6
         with:
-          name: test-results-${{ matrix.half }}
+          name: test-results-${{ matrix.machine }}
           path: test-results/
           if-no-files-found: warn
 
@@ -132,10 +134,24 @@ jobs:
             gh api "repos/$GITHUB_REPOSITORY/compare/$green...$GITHUB_SHA" --jq '.commits | reverse | .[] | "- \(.sha[0:7]) \(.commit.message | split("\n")[0])"'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
-      # Uploaded here rather than in the deploy job: deploying right after the upload often fails with
-      # "No artifacts named github-pages were found".
+  # What goes live, made while the tests run, so that nothing waits for it. deploy sends it out only if they pass.
+  site:
+    name: Build the site
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45 # usually 18
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: Make the map layers 5% smaller
-        if: github.ref == 'refs/heads/main' && matrix.half == 1
         continue-on-error: true # the build makes what is missing, a little larger
         timeout-minutes: 3
         run: |
@@ -143,13 +159,11 @@ jobs:
           touch pipeline/pack.py # so that it makes all of them again
           "$RUNNER_TEMP/zopfli/bin/python" -I pipeline/pack.py public/data --bins
       - name: Build the site for its Pages URL
-        if: github.ref == 'refs/heads/main' && matrix.half == 1
         run: npm run build -- --outDir site
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
       # Shown by updates.html at once, and when GitHub does not answer a visitor. Without it the page asks GitHub only, and the game has no card with the newest ones.
       - name: Save the latest updates for the page about them
-        if: github.ref == 'refs/heads/main' && matrix.half == 1
         continue-on-error: true
         timeout-minutes: 2
         run: node scripts/updates-copy.mjs site/updates.json
@@ -157,7 +171,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       # Built by renderer.yml, at its own pace. If it is not there or the download fails, the game goes out without it.
       - name: Add the page of the film renderer
-        if: github.ref == 'refs/heads/main' && matrix.half == 1
         continue-on-error: true
         timeout-minutes: 3
         env:
@@ -170,8 +183,33 @@ jobs:
           done
           mkdir "$RUNNER_TEMP/web" && tar -C "$RUNNER_TEMP/web" -xzf "$RUNNER_TEMP/gothenburg-film-web.tar.gz"
           mv "$RUNNER_TEMP/web/film" site/film
+      # A minute less to load for every visitor. Last, because it opens the site as it goes out. If it fails, the site goes out as it is and every browser works these things out itself.
+      - name: Work out once what every browser would work out while loading
+        continue-on-error: true
+        timeout-minutes: 20 # usually 5
+        run: |
+          npm install -g "playwright@$PLAYWRIGHT_VERSION"
+          playwright install --only-shell chromium
+          cp -r site baked
+          node scripts/bake.mjs baked # a copy: if this fails or is stopped halfway, the site stays as it is
+          rm -r site
+          mv baked site
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      - name: The same for Cinematic # by itself: a slow machine then loses only this one
+        continue-on-error: true
+        timeout-minutes: 14 # usually 6
+        run: |
+          rm -rf baked
+          cp -r site baked
+          node scripts/bake.mjs baked cinematic
+          rm -r site
+          mv baked site
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+      # Uploaded here rather than in the deploy job: deploying right after the upload often fails with
+      # "No artifacts named github-pages were found".
       - uses: actions/upload-pages-artifact@v4
-        if: github.ref == 'refs/heads/main' && matrix.half == 1
         with:
           path: site
 
@@ -180,7 +218,7 @@ jobs:
     name: Note unstable tests
     continue-on-error: true # the site is out: no reason for a red main
     needs: test
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.test.outputs.unstable_1 != '' || needs.test.outputs.unstable_2 != '') }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.test.outputs.unstable_1 != '' || needs.test.outputs.unstable_2 != '' || needs.test.outputs.unstable_3 != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -188,15 +226,16 @@ jobs:
       issues: write
     steps:
       - uses: actions/checkout@v6
-      - run: bash scripts/note-unstable.sh "Failed on main, and passed when run again alone" "$HALF_1 | $HALF_2"
+      - run: bash scripts/note-unstable.sh "Failed on main, and passed when run again alone" "$FIRST | $SECOND | $THIRD"
         env:
           GH_TOKEN: ${{ github.token }}
-          HALF_1: ${{ needs.test.outputs.unstable_1 }}
-          HALF_2: ${{ needs.test.outputs.unstable_2 }}
+          FIRST: ${{ needs.test.outputs.unstable_1 }}
+          SECOND: ${{ needs.test.outputs.unstable_2 }}
+          THIRD: ${{ needs.test.outputs.unstable_3 }}
 
   # The checks branch protection asks for by name. These jobs run only to fail: if the tests passed they are skipped, which GitHub counts
   # as passed (https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-jobs-with-conditions), and
-  # nothing waits for a free machine. If a test failed, or a half ended without a result, they run and fail. No matrix here: a skipped
+  # nothing waits for a free machine. If a test failed, or a machine ended without a result, they run and fail. No matrix here: a skipped
   # matrix job does not report under its full name.
   all:
     name: Build + smoke
@@ -205,34 +244,34 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: echo "::error::A test failed, see the log of the two halves, or of build and smoke"; exit 1
+      - run: echo "::error::A test failed, see the logs of the three machines, or of build and smoke"; exit 1
 
   city:
     name: Test city
     needs: [test, quick]
-    if: ${{ !cancelled() && needs.quick.result != 'success' && !contains(format(' {0} {1} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2), ' city ') }}
+    if: ${{ !cancelled() && needs.quick.result != 'success' && !contains(format(' {0} {1} {2} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2, needs.test.outputs.passed_3), ' city ') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: echo "::error::city did not pass, see the log of the two halves"; exit 1
+      - run: echo "::error::city did not pass, see the logs of the three machines"; exit 1
 
   docks:
     name: Test bike-share-docks
     needs: [test, quick]
-    if: ${{ !cancelled() && needs.quick.result != 'success' && !contains(format(' {0} {1} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2), ' bike-share-docks ') }}
+    if: ${{ !cancelled() && needs.quick.result != 'success' && !contains(format(' {0} {1} {2} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2, needs.test.outputs.passed_3), ' bike-share-docks ') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: echo "::error::bike-share-docks did not pass, see the log of the two halves"; exit 1
+      - run: echo "::error::bike-share-docks did not pass, see the logs of the three machines"; exit 1
 
   touch:
     name: Test touch-controls
     needs: [test, quick]
-    if: ${{ !cancelled() && needs.quick.result != 'success' && !contains(format(' {0} {1} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2), ' touch-controls ') }}
+    if: ${{ !cancelled() && needs.quick.result != 'success' && !contains(format(' {0} {1} {2} ', needs.test.outputs.passed_1, needs.test.outputs.passed_2, needs.test.outputs.passed_3), ' touch-controls ') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: echo "::error::touch-controls did not pass, see the log of the two halves"; exit 1
+      - run: echo "::error::touch-controls did not pass, see the logs of the three machines"; exit 1
 
   # Shown on the run's summary page. Warns when loading got slower, but does not fail for it, and nothing waits for it.
   # A PR checkout is the PR merged into its base, so the first parent is exactly that base. On main: everything since it was last green.
@@ -264,7 +303,7 @@ jobs:
       - name: See whether the game itself changed
         id: scope
         run: |
-          if git diff --quiet "$BASE" HEAD -- src public index.html package.json package-lock.json vite.config.js; then
+          if git diff --quiet "$BASE" HEAD -- src public pipeline index.html package.json package-lock.json vite.config.js; then
             echo "same=true" >> "$GITHUB_OUTPUT"
             echo "The game itself did not change, so its load time was not compared." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
@@ -295,7 +334,7 @@ jobs:
 
   deploy:
     name: Deploy to GitHub Pages
-    needs: test
+    needs: [test, site]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
