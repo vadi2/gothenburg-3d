@@ -663,7 +663,7 @@ try {
         seen.add(id); list.push(['railing in the way on a bridge', x, z]);
       }
     });
-    if (panels < 5000) list.push(...Array.from({ length: 99 }, () => ['railing in the way on a bridge', 0, 0, `only ${panels} panels found: has the mesh another name?`]));
+    if (panels < 15000) list.push(...Array.from({ length: 99 }, () => ['railing in the way on a bridge', 0, 0, `only ${panels} panels found: are railings missing, or has the mesh another name?`]));
     // Tables and goods outside shops, against the slabs as drawn.
     let laid = 0;
     for (const [px, pz] of [[595, 835], [62, 282], [-620, 966]]) {

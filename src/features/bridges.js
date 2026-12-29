@@ -1178,7 +1178,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
         || (colour === 'asphalt' && meetsEnd(a, b, o, d, deckAt))) { structure.wall(a, b, o, -Math.max(LEVEL, a.h, b.h) - 0.3, top, colour); continue; }
       // Low ramps are solid down to the ground; high decks show their edge beam only.
       const solid = !q.open && !hangs(a, b);
-      const r = o - side * 0.15, parts = !slim && !pier ? railParts(a, b, r, coveredAt) : [[a, b, true]];
+      const r = o - side * 0.15, parts = q.shared && !slim && !pier ? railParts(q, a, b, r, coveredAt) : [[a, b, true]];
       if (slim) footEdge(structure, a, b, o, side);
       else if (d.group?.lift && !solid) edgeBand(d.group, structure, a, b, o, side);
       else {

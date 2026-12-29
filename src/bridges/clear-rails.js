@@ -8,11 +8,11 @@ const STEP = 0.25;              // m
 /** Would a railing at x, z, on a deck at height y there, stand in the way on one, other than skip? coveredAt: from bridges/plan.js. */
 export const noRailAt = (coveredAt, x, z, y, skip) => coveredAt(x, z, y - BELOW, y + ABOVE, WITHIN, skip);
 
-/** The railing between two samples of a deck, r to the side of its middle, in parts [from, to, clear]: clear where it stands in nobody's way. */
-export function railParts(a, b, r, coveredAt) {
+/** The railing of stretch q of a deck, from a to b, r to the side of its middle, in parts [from, to, clear]: clear where it stands in nobody's way. */
+export function railParts(q, a, b, r, coveredAt) {
   const at = (t) => (t === 0 ? a : t === 1 ? b : { ...mix(a, b, t), h: a.h + (b.h - a.h) * t, tilt: a.tilt + (b.tilt - a.tilt) * t });
   const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / STEP)), parts = [];
-  const clear = Array.from({ length: n }, (_, i) => { const m = at((i + 0.5) / n); return !noRailAt(coveredAt, m.x + m.nx * r, m.z + m.nz * r, m.y + r * m.tilt); });
+  const clear = Array.from({ length: n }, (_, i) => { const m = at((i + 0.5) / n); return !noRailAt(coveredAt, m.x + m.nx * r, m.z + m.nz * r, m.y + r * m.tilt, q); });
   for (let i = 1, from = 0; i <= n; i++) if (clear[i] !== clear[from]) { parts.push([at(from / n), at(i / n), clear[from]]); from = i; }
   return parts;
 }
