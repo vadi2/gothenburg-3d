@@ -1,26 +1,27 @@
 // The ground in front of the tram tunnel's mouths. The height grid rounds off the cutting there, so that the tracks climbed the hill they ought to
-// enter. In the city's aerial photo (CC0, 2025) both pairs of tracks run level up to one straight wall that has an opening for each.
+// enter. In the city's aerial photo (CC0, 2025) both pairs of tracks run up to one straight wall that has an opening for each; in its scan (2022, a value every
+// half metre) they fall evenly towards it, at 3 to 4%.
 // Without three.js or ctx.
 import { DM, distSqToSegment, ringBounds } from './geo.js';
 import { TUNNELS, outsideTunnel, tunnelIn } from './tram-tunnels.js';
 import { RAIL_HALF, TUBE, split } from './trenches.js';
 
 const [EASTWARD, WESTWARD] = TUNNELS;
-/** The two mouths under each wall, [x, y, x, y] in dm. level: height of the ground there. reach: m from the wall to where it begins to follow the hill again. */
+/** The two mouths under each wall, [x, y, x, y] in dm. level: height of the ground at the wall. grade: how much it rises for each metre in front of it. reach: m from the wall to where it begins to follow the hill again. */
 export const COURTS = [
-  { name: 'Chalmers', mouths: [...EASTWARD.slice(0, 2), ...WESTWARD.slice(2)], level: 46, reach: 46 },
-  { name: 'Korsvägen', mouths: [...EASTWARD.slice(2), ...WESTWARD.slice(0, 2)], level: 7.2, reach: 34 },
+  { name: 'Chalmers', mouths: [...EASTWARD.slice(0, 2), ...WESTWARD.slice(2)], level: 41.6, grade: 0.038, reach: 46 },
+  { name: 'Korsvägen', mouths: [...EASTWARD.slice(2), ...WESTWARD.slice(0, 2)], level: 5.45, grade: 0.036, reach: 36 },
 ];
 const THICK = 0.15;      // m from the middle of the wall to its faces, where the tracks run straight at it
 const BESIDE = 2.6;      // m from the middle of a track where the bank begins, more than RAIL_HALF
 const BANK = [1.6, 0.2], EASE = [20, 32]; // rise of the bank per m: rock at the wall, and gentle where paths cross; m from the wall where it changes
-const RISE = 0.15;       // the same along the track, past `reach`
+const RISE = 0.15;       // rise of the ground along the track, per m, past `reach`
 const LONG = 64, STEP = 0.5; // m along the track that are looked at, and how finely
 const SIDE = 84;         // m to either side of the mouths
 const CELL = 1.2;        // m, how finely the drawn ground is cut to follow the new one
 
 /**
- * tracks: [x, z, ...] in m, all of the trams'. Returns the courts: { name, level, x, z: a mouth, ux, uz: along the wall, fx, fz: out of the tunnel,
+ * tracks: [x, z, ...] in m, all of the trams'. Returns the courts: { name, level, grade, reach, x, z: a mouth, ux, uz: along the wall, fx, fz: out of the tunnel,
  * width: m between the mouths along the wall, deep: half the thickness of the wall, m, box: [x0, z0, x1, z1], tracks: [[x, z, ...] from each mouth outwards], floorAt(x, z), at(x, z) }.
  * at() gives [m along the wall from the first mouth, m in front of it].
  */
@@ -53,7 +54,7 @@ export function findCourts(tracks) {
       if (t < behind - 1e-3 || i + 1 >= n || !Number.isFinite(low[i + 1])) return Infinity;
       const f = k - i, inside = Math.min(0, t), a = low[i] + (low[i + 1] - low[i]) * f + first * inside, b = high[i] + (high[i + 1] - high[i]) * f + last * inside;
       const bank = BANK[0] + (BANK[1] - BANK[0]) * Math.min(1, Math.max(0, (t - EASE[0]) / (EASE[1] - EASE[0])));
-      return c.level + Math.max(0, a - beside - u, u - b - beside) * bank + Math.max(0, t - c.reach) * RISE;
+      return c.level + Math.min(Math.max(0, t), c.reach) * c.grade + Math.max(0, a - beside - u, u - b - beside) * bank + Math.max(0, t - c.reach) * RISE;
     };
     const { minx, minz, maxx, maxz } = ringBounds([[-SIDE, behind], [width + SIDE, behind], [width + SIDE, LONG], [-SIDE, LONG]].flatMap(([u, t]) => [x + ux * u + fx * t, z + uz * u + fz * t]));
     return { ...c, x, z, ux, uz, fx, fz, width, ways, deep, behind, box: [minx, minz, maxx, maxz], tracks: own, floorAt, at };

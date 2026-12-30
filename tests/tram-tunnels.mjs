@@ -31,13 +31,13 @@ const { heightAt: hill } = terrainField(JSON.parse(readFileSync('public/data/ter
 const lines = tracks.map((t) => t.xz), courts = findCourts(lines), ground = dug(courts, hill), tubes = tubesOf(courts, lines);
 check(courts.length === 2 && tubes.length === 4, `${courts.length} walls with ${tubes.length} openings, 2 and 4 expected`);
 for (const c of courts) {
-  let climb = 0, was = 0, roof = Infinity;
+  let climb = 0, was = 0, roof = Infinity; // climb: m the track lies off its even slope towards the wall
   for (const p of c.tracks) for (let i = 0, m = 0; i + 3 < p.length && m < c.reach; i += 2) {
     const l = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), n = Math.ceil(l);
-    for (let k = 0; k < n && m + l * k / n < c.reach; k++) { const x = p[i] + (p[i + 2] - p[i]) * k / n, z = p[i + 1] + (p[i + 3] - p[i + 1]) * k / n; climb = Math.max(climb, ground(x, z) - c.level); was = Math.max(was, hill(x, z) - c.level); }
+    for (let k = 0; k < n && m + l * k / n < c.reach; k++) { const x = p[i] + (p[i + 2] - p[i]) * k / n, z = p[i + 1] + (p[i + 3] - p[i + 1]) * k / n; const slope = c.level + c.grade * Math.max(0, c.at(x, z)[1]); climb = Math.max(climb, Math.abs(ground(x, z) - slope)); was = Math.max(was, hill(x, z) - slope); }
     m += l;
   }
-  check(climb < 0.3 && was > 3, `${c.name}: the tracks rise ${climb.toFixed(2)} m on the way in, on the hill itself they would rise ${was.toFixed(1)}`);
+  check(climb < 0.3 && was > 3 && c.grade < 0.06, `${c.name}: the tracks fall evenly towards the wall by ${(c.grade * 100).toFixed(1)}%, ${climb.toFixed(2)} m off at most; the hill itself lies ${was.toFixed(1)} m above that`);
   for (const { xz, y } of tubes) if (y === c.level) for (let i = 0; i < xz.length; i += 2) if (c.at(xz[i], xz[i + 1])[1] < -4) roof = Math.min(roof, hill(xz[i], xz[i + 1]) - y);
   check(roof > 5.9, `${c.name}: at least ${roof.toFixed(1)} m of height from the track to the hill above, 5.9 needed`);
   let edge = 0; // nothing is dug where the box ends, so that no step is left

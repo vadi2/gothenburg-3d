@@ -100,7 +100,6 @@ MEET = 1.8        # m from the edge of a street over which a yard gets there, fo
 CLIMB = 18.0      # m that a rock face may differ from the big grid: the walls of the old dry dock at Lindholmen do by 17
 GENTLY = 6.0      # m instead of that under a house that would come to stand less level, for then the rock covers its roof, and beside a stair that would get too steep for steps
 BY_STAIR = (4.0, 10.0)  # m from such a stair to where that ends, and to where CLIMB holds in full
-FORECOURT = 14.0  # m round the mouths of TUNNELS likewise: src/core/tram-courts.js has the ground there at one height, at Korsvägen 1.4 m above the scan's floor between the tracks
 STEPS = 0.9       # slope of a stair, over 2 m, that is too steep
 EDGE = 100.0      # m round the play area that is done too
 TIP = 15.0        # m of a street before a dead end whose bed ends there: it went on by half its width, out over the brink of a rock, or into the hill
@@ -595,7 +594,7 @@ def main(data, raw):
 
     walls = [s for s in stairs if slope(s, new) > max(STEPS, slope(s, low) + 0.1)]
     print(f"{len(walls)} stairs would get too steep:", [tuple(int(v) for v in s.coords[0]) for s in walls])
-    gentle = shapely.STRtree(walls + list(shapely.buffer(shapely.points(TUNNELS.reshape(-1, 2)), FORECOURT)))
+    gentle = shapely.STRtree(walls)
     most = GENTLY + (CLIMB - GENTLY) * smooth((gentle.query_nearest(shapely.points(Q), return_distance=True, all_matches=False)[1] - BY_STAIR[0]) / (BY_STAIR[1] - BY_STAIR[0]))
     move += rock * (np.clip(off[row, col], -most, most) - move)
     # In COURTS, a cliff that ends below a house: between two points of the grid it would come out of the wall. Level ground outside goes on level to the wall and
