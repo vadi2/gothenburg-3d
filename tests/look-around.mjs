@@ -4,7 +4,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { gameReady, startUndrawn } from './lib/frames.mjs';
+import { gameReady, play as playOn, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -36,11 +36,7 @@ try {
     await startUndrawn(page);
     await page.goto(`http://localhost:${PORT}/?t=19.25&only=roads,gamepad,look-around,touch-controls&ride`, { waitUntil: 'commit' });
     await gameReady(page);
-    await page.evaluate(() => {
-      const { ctx } = window.__game;
-      window.__t = 0; ctx.onUpdate((dt) => { window.__t += dt; }); // game time: rendering speed must not decide the outcome
-    });
-    const play = (s) => page.evaluate((d) => { const end = window.__t + d; return new Promise((r) => { const f = () => (window.__t < end ? requestAnimationFrame(f) : r()); f(); }); }, s);
+    const play = (s) => playOn(page, s);
     const throttle = (v) => page.evaluate((k) => { window.__game.player.autopilot = k ? { throttle: k, steer: 0 } : null; }, v);
     /** Degrees the view points to the left of the way ahead and down, and whether the rider is in the picture. */
     const view = () => page.evaluate(() => {
