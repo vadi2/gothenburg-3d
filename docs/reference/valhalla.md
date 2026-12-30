@@ -49,7 +49,7 @@ Pitch in the middle, about x 1370 to 1430, z 590 to 693 (p). Artificial turf, ev
 
 | What | Place x,z | In the game | Real |
 |---|---|---|---|
-| **West stand** | 1357,641 | closed grey hall, 14 m, 106 m long | Steps of pale concrete along the whole side in a shallow half-moon (w). **Only the middle 40 m have a roof**: dark grey sheet on thin posts, open in front, about 8 m high (a) |
+| **West stand** | 1357,641 | closed grey hall, 14 m, 106 m long | Steps of pale concrete along the whole side in a shallow half-moon (w). **Roofed along the whole pitch**, 107 m, in stepped fields of blue-grey sheet on thin posts, open in front, about 8 m high (a). Until 30 December this said "only the middle 40 m": wrong ([from above](garda-olskroken-from-above.md#valhalla-ips-west-stand-row-277)) |
 | **East stand** | 1436,634 | **red town house, 10.5 m, three floors of windows** | A low curved bank of concrete steps, a white wall behind it, no roof, about 3 m (a) |
 | Changing rooms | 1346,560 | white palace, 13 m | White, one to two floors, black low roof (a: 7 m) |
 | South-east corner | 1436,701 | red house of 14 m | Small service house, 3 to 4 m (a) |

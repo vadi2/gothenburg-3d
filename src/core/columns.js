@@ -1,6 +1,8 @@
 // Long lists of things for a small file (baked.js): a column for every property instead of its name in every line, numbers to the millimetre, and of a column of
 // whole numbers only the step from one to the next. The city's 330,000 hedges, fences and beds: 74 MB as they are, about a tenth of it like this.
 
+import { lightRows } from './light-rows.js';
+
 const STEP = { rot: 1e4 }, INNER = 1e4, LONG = 20; // parts of a metre or a radian that are kept: of a thing's own numbers a thousandth, of those in lists (colours, matrices) and turns a tenth of that
 const plain = (v) => v !== null && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype, listed = (v) => Array.isArray(v) && v.length > LONG && v.every(plain);
 function cut(v, parts) {
@@ -50,24 +52,20 @@ function columnsOf(list) {
     if (!values.every((v) => typeof v === 'number')) return { key, runs, values };
     const parts = STEP[key] ?? 1e3;
     let last = 0;
-    return { key, runs, parts, steps: values.map((v) => { const n = Math.round(v * parts), d = n - last; last = n; return d; }) };
+    return { key, runs, parts, steps: values.map((v) => { const n = Math.round(v * parts), d = n - last; if (Math.abs(n) >= 2 ** 31) throw new Error(`${key} ${v} is too large for a file`); last = n; return d; }) };
   });
 }
 
-/** The other way round. */
+/** The other way round. The things in its lists are light rows. */
 export function* unpack(data) {
   if (!plain(data)) throw new Error('not what bake.mjs wrote');
   if (!data.columns) { for (const key in data) if (plain(data[key])) data[key] = yield* unpack(data[key]); return data; }
-  const list = [], columns = data.columns.map((c) => ({ ...c, run: 0, left: c.runs[0], n: 0, last: 0 }));
-  for (let i = 0; i < data.list; i++) {
-    const o = {};
-    for (const c of columns) {
-      while (!c.left) c.left = c.runs[++c.run] ?? Infinity; // behind the last run nothing has it
-      c.left--;
-      if (c.run % 2 && c.run < c.runs.length) o[c.key] = c.steps ? (c.last += c.steps[c.n++]) / c.parts : c.values[c.n++];
-    }
-    list.push(o);
-    if (i % 20000 === 19999) yield;
-  }
-  return list;
+  return yield* lightRows(data.list, data.columns.map(({ key, runs, parts, steps, values }) => {
+    let run = 0, left = runs[0], n = 0, last = 0;
+    return {
+      key, parts, many: runs.reduce((sum, r, i) => sum + (i % 2 && r), 0),
+      has() { while (!left) left = runs[++run] ?? Infinity; left--; return run % 2 > 0 && run < runs.length; }, // behind the last run nothing has it
+      next: () => (steps ? (last += steps[n++]) : values[n++]),
+    };
+  }));
 }
