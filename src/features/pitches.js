@@ -71,6 +71,7 @@ import { YARD_GROUND as RINGON_YARD_GROUND } from '../yards/ringon-yards.js';
 import { OVERAS_GROUND } from '../yards/overas-grounds.js';
 import { WEST_GROUND } from '../yards/west-play.js';
 import { DELSJO_GROUND } from '../yards/delsjo-grounds.js';
+import { SLAB_FLOORS } from '../yards/slab-floors.js';
 import { MASTHUGG_GARDEN, MASTHUGG_GROUND } from '../yards/masthuggstorget.js';
 import { MASTHUGGET_PLAY_GROUND, MASTHUGGET_PLAY_KEPT } from '../yards/masthugget-play.js';
 
@@ -115,6 +116,7 @@ const SURFACES = {
   playstone: ['#9e9690', ASPHALT, '#ffffff', 0], // smooth floor of play places in Vasaparken: yards/park-ground.js
   playrim: ['#a6857c', ASPHALT, '#ffffff', 0], avenyn: ['#968b86', ASPHALT, '#ffffff', 0], // there too: round those floors, and the paving by Avenyn
   parkgravel: ['#5d4e4a', GRAVEL, '#ffffff', 0], // porphyry: yards/keillers-pond-ground.js
+  schoolslab: ['#968a86', ASPHALT, '#ffffff', 0], schoolline: ['#b0b1ab', ASPHALT, '#ffffff', 0], // yards/slab-floors.js
   schoolasphalt: ['#3b3b40', ASPHALT, '#ffffff', 0], // the yard of Rambergsskolan: yards/ramberg-yard-ground.js
   dancepurple: ['#8a4a8c', ASPHALT, '#ffffff', 0], // yards/kvillebacken-dance.js
   grating: ['#2d2f30', ASPHALT, '#ffffff', 0], // yards/frihamnen-paint.js
@@ -162,7 +164,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ...GRIMMERED_GROUND,
   ...BLACK_ROW_GROUND,
   ...ROW_GROUND, ...PLACE_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND,
-  ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...SKALLTORP_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...PLATFORM_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND,
+  ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...SKALLTORP_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...PLATFORM_GROUND, ...HEDEN_GROUND, ...SLAB_FLOORS, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND,
 ];
 const TURF = ['turf', 'deepturf', 'nightturf', 'paleturf', 'darkturf', 'brightturf'];
 const UNDER = [...TURF, 'grass', 'oldgrass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines, but not over a running track
