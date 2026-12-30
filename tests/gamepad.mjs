@@ -4,7 +4,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { drawing, gameReady, startUndrawn } from './lib/frames.mjs';
+import { drawing, gameReady, play as playOn, startUndrawn } from './lib/frames.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
@@ -41,10 +41,9 @@ try {
   await gameReady(page);
   await page.evaluate(() => {
     const { ctx } = window.__game;
-    window.__t = 0; ctx.onUpdate((dt) => { window.__t += dt; }); // game time: rendering speed must not decide the outcome
     ctx.renderer.shadowMap.enabled = false;
   });
-  const play = (s) => page.evaluate((d) => { const end = window.__t + d; return new Promise((r) => { const f = () => (window.__t < end ? requestAnimationFrame(f) : r()); f(); }); }, s);
+  const play = (s) => playOn(page, s);
   const pad = async (buttons, axes, s = 0.3) => { await page.evaluate(([b, a]) => window.__pad(b, a), [buttons, axes]); await play(s); };
   const state = () => page.evaluate(() => {
     const { ctx, player: p } = window.__game, c = ctx.camera.position, help = document.getElementById('hud-help');
@@ -66,7 +65,9 @@ try {
   await drawing(page, false);
   await pad({}); a = await state(); await pad({ 7: 1 }, undefined, 0.5); b = await state();
   check('right trigger zooms in', b.cam[1] < a.cam[1] * 0.75, (b.cam[1] / a.cam[1]).toFixed(2));
-  await pad({}); await pad({ 0: 1 }, undefined, 0.1); await pad({}, undefined, 3);
+  await pad({}); await pad({ 0: 1 }, undefined, 0.1);
+  await page.waitForFunction(() => { const { ctx } = window.__game; return !ctx.loading.active && ctx.mode !== 'fly'; }, null, { timeout: 60_000 }).catch(() => {}); // first the place is built
+  await pad({}, undefined, 3);
   check('A lands', (await state()).mode === 'ride', (await state()).mode);
 
   await pad({ 7: 0.5 }, undefined, 4); a = await state();

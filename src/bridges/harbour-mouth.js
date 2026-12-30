@@ -32,8 +32,8 @@ export const HARBOUR_MOUTH = [
   { colour: 'pier', p: [-40923, -16405, -40905, -16430, -40853, -16400, -40869, -16375, -40923, -16405] },
   { colour: 'pier', p: [-40866, -16380, -40856, -16393, -40806, -16372, -40814, -16356, -40866, -16380] },
 ].map((q) => ({ c: 'pier', ...q }));
-/** The map has the oil pier by the bridge as two thin lines, one of them out into what is open water on the photo: halfway between their ends, x, z. */
-export const REPLACED = [[-3968.2, 1695.6], [-3932.9, 1679.7]];
+/** The map has the oil pier by the bridge as two thin lines, one of them out into what is open water on the photo; the third is the ferry's stage at Eriksberg (eriksberg-deck.js). Halfway between their ends, x, z. */
+export const REPLACED = [[-3968.2, 1695.6], [-3932.9, 1679.7], [-3075.8, 735.3]];
 
 /**
  * What stands on a jetty: rows of pipes on frames beside its way, a bridge of blue steel that carries more of them, and huts.

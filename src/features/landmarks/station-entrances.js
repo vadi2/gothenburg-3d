@@ -3,7 +3,7 @@
 // the outlines come from the map. Guesses: how the long slabs of the blind walls are laid, and what grows on the roofs.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { edges, LIT } from './facade.js';
+import { edges, LIT_HALL } from './facade.js';
 import { at } from './school-jarntorget.js';
 
 const BRICK = paint('#ada792', 'brick'), UPRIGHT = [paint('#aaa189', 0), paint('#a0977f', 0), paint('#b3aa93', 0), paint('#968d77', 0)], SHADE = paint('#8f8671', 0);
@@ -84,7 +84,7 @@ function front(f, e, { first, doors, mitre, solid, seed }) {
       const u = stops[i], v = stops[i + 1], S = 5, dark = (u + v) / 2 > solid, ring = [];
       for (let k = 0; k <= S; k++) ring.push(P(u + ((v - u) * k) / S, floor(u + ((v - u) * k) / S), g));
       for (let k = S; k >= 0; k--) ring.push(P(u + ((v - u) * k) / S, Math.max(floor(u + ((v - u) * k) / S), h.y1(u + ((v - u) * k) / S)), g));
-      for (let k = 1; k + 1 < ring.length; k++) f.tri(dark ? DARK : LIT, ring[0], ring[k], ring[k + 1], N);
+      for (let k = 1; k + 1 < ring.length; k++) f.tri(dark ? DARK : LIT_HALL, ring[0], ring[k], ring[k + 1], N);
       if (dark) for (let t = u + 0.2; t < v - 0.05; t += 0.2) face(BRONZE, t - 0.03, t + 0.03, floor(t), h.y1(t), g + 0.03);
     }
     for (const [t, w, d] of bars) if (h.y1(t) - floor(t) > 0.1) bar(BRONZE, t - w, t + w, floor(t), Math.min(h.y1(t - w), h.y1(t + w)), g, g + d);
@@ -96,7 +96,7 @@ function front(f, e, { first, doors, mitre, solid, seed }) {
       const c = h.c; bar(BRONZE, h.u0, h.u1, 2.35, 2.9, g, g + 0.36); bar(BLACK, c - 1.2, c + 1.2, 2.45, 2.79, g + 0.36, g + 0.45); face(PANEL, c - 1, c + 0.35, 2.59, 2.65, g + 0.46); face(paint('#e2b23a', 0), c + 0.8, c + 0.98, 2.53, 2.71, g + 0.46);
       const jambs = [h.u0 + 0.05, c - 1.35, c + 1.55, c + 3.6, h.u1 - 0.05];
       for (let i = 0; i < 4; i++) {
-        const [u, v] = [jambs[i], jambs[i + 1]], m = i === 3 ? 1 : i === 2 ? 2 : 3; face(LIT, u, v, 0.03, 2.35, g + 0.02);
+        const [u, v] = [jambs[i], jambs[i + 1]], m = i === 3 ? 1 : i === 2 ? 2 : 3; face(LIT_HALL, u, v, 0.03, 2.35, g + 0.02);
         for (let k = 1; k < m; k++) { const t = u + ((v - u) * k) / m; bar(BRONZE, t - 0.035, t + 0.035, 0.03, 2.35, g + 0.02, g + 0.07); }
         for (const y of [0.98, 1.62]) if (i < 3) face(METAL, u, v, y, y + 0.045, g + 0.05); face(BRONZE, u, v, 0.03, 0.17, g + 0.05);
       }

@@ -1,6 +1,7 @@
 // Shopfronts, name signs, awnings, hanging signs and pavement clutter on real building facades.
 // Overture `places` say what kind of business sits where; names are invented (see shops/catalog.js).
 import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
+import { NumberList } from '../core/number-list.js';
 import { Grid } from '../core/spatial.js';
 import { isMeasured } from '../buildings/classify.js';
 import { LOOKS } from '../buildings/suburbs.js';
@@ -21,7 +22,9 @@ import { furnishYards, LONG, SIX, TOP, yardMaterial } from './shops/yard-cafes.j
 import { lampWallMaterial, lampWalls } from './shops/door-lamps.js';
 import { foldingChair, foldingPaint, foldingTable } from './shops/folding.js';
 import { drawLongTable, longTablesOf } from './shops/long-tables.js';
-import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
+import { furnishFields } from './shops/table-fields.js';
+import { bucket, bucketsOf } from './shops/flowers.js';
+import { FOOT, doorRoom, drawGoods, goodsOf } from './shops/goods.js';
 import { LETTERS, letterGlass, letterMaterial, letterSheet } from './shops/lettering.js';
 import { signFaces } from './shops/signs.js';
 import { addDisplay, displaysOf } from './shops/displays.js';
@@ -277,6 +280,8 @@ export default {
       yield* publishTables(ctx, shops, atlas, asphalt);
       yield;
       yield* furnishYards(ctx, yardWood);
+      // types: right, because this runs in the frames after init, which makes the glass
+      yield* furnishFields(ctx, yardWood, pavingOn(ctx, asphalt), clearMat);
       yield;
       hangFlags(ctx, segments);
       endFronts(ctx, shops);
@@ -926,7 +931,7 @@ function streetSide(ctx, s, e, yards, square) {
 
 /** Collects quads for one tile. Coordinates are in the shop's own frame: u right (seen from the street), y up, d out from the wall. */
 class Builder {
-  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = []; this.nor = []; this.uv = []; this.col = []; this.glow = []; this.room = []; this.door = [0, 0]; this.doorway = []; this.kind = []; this.at = []; this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.off = [0, 0]; this.last = 0; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
+  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = new NumberList(); this.nor = new NumberList(); this.uv = new NumberList(); this.col = new NumberList(); this.glow = new NumberList(); this.room = new NumberList(); this.door = [0, 0]; this.doorway = new NumberList(); this.kind = []; this.at = new NumberList(); this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.off = [0, 0]; this.last = 0; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
   frame(s) { this.s = s; this.t = 0; this.fit = null; this.rx = s.nz; this.rz = -s.nx; }
   /** Four [u, y, d] corners, counter-clockwise from the visible side. `uv`: a rectangle of the atlas, or the four corners one by one. */
   quad(p, color = '#ffffff', uv = this.white, glow = 0, room = 0) {
@@ -975,17 +980,17 @@ class Builder {
   /** Yields between the larger steps; returns the geometry. */
   *geometry(rooms = false) {
     const T = this.THREE, g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('position', new T.BufferAttribute(this.pos.done(), 3));
     yield;
-    g.setAttribute('normal', new T.Float32BufferAttribute(this.nor, 3));
+    g.setAttribute('normal', new T.BufferAttribute(this.nor.done(), 3));
     yield;
-    g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2));
+    g.setAttribute('uv', new T.BufferAttribute(this.uv.done(), 2));
     yield;
-    g.setAttribute('color', new T.Float32BufferAttribute(this.col, 3));
+    g.setAttribute('color', new T.BufferAttribute(this.col.done(), 3));
     yield;
-    g.setAttribute('glow', new T.Float32BufferAttribute(this.glow, 1));
-    if (rooms) { g.setAttribute('room', new T.Float32BufferAttribute(this.room, 1)); g.setAttribute('doorway', new T.Float32BufferAttribute(this.doorway, 3)); }
-    else { g.setAttribute('kind', new T.Uint8BufferAttribute(this.kind, 1)); g.setAttribute('at', new T.Float32BufferAttribute(this.at, 3)); g.setAttribute('away', new T.Int8BufferAttribute(this.away, 4, true)); }
+    g.setAttribute('glow', new T.BufferAttribute(this.glow.done(), 1));
+    if (rooms) { g.setAttribute('room', new T.BufferAttribute(this.room.done(), 1)); g.setAttribute('doorway', new T.BufferAttribute(this.doorway.done(), 3)); this.at.drop(); }
+    else { g.setAttribute('kind', new T.Uint8BufferAttribute(this.kind, 1)); g.setAttribute('at', new T.BufferAttribute(this.at.done(), 3)); g.setAttribute('away', new T.Int8BufferAttribute(this.away, 4, true)); this.room.drop(); this.doorway.drop(); }
     yield;
     g.setIndex(this.idx.concat(this.fine));
     yield;
@@ -1044,7 +1049,6 @@ const NEWER = new Set(['mode', 'elektronik', 'optiker', 'bank', 'resa', 'gym', '
 const frontFor = (type, r) => (NEWER.has(type) ? (r < 0.25 ? CARVED : r < 0.75 ? SLIM : PIERS) : r < 0.62 ? CARVED : r < 0.76 ? SLIM : PIERS);
 const ALUMINIUM = ['#26292c', '#3a3d40', '#4c4238', '#7f8587', '#d9d7d0'], PIER = ['#8d877c', '#a39a88', '#77736d', '#9a8472'];
 const CHAIRS = ['#26282a', '#6b4a2e', '#a67c48', '#3b5040', '#7f2d2a', '#d8d2c4'];
-const FLOWERS = ['#d8436a', '#f0b429', '#fbeff0', '#a24fa8', '#e8703a'];
 
 /** Is the door at the right end of the front? On a slope it is at the upper end, where you can walk in. */
 const isPlain = (s) => (s.drop > 0.12 ? s.lean > 0 : hash01('m' + s.seed) < 0.5);
@@ -1278,6 +1282,9 @@ const WAY = 0.45, WIDE = 1.76; // m: half the way to a door that stays free, and
 const hasBoard = (s, atlas) => !!atlas.boards[s.type] && hash01('p' + s.seed) < 0.55;
 const CHAIR = 0.66; // m from the middle of the table to that of a chair
 
+/** How high kerbs, slabs and streets for walking lie on the ground: (x, z, y) => metres. Below 0 in yards, where the ground is drawn a little lower. */
+const pavingOn = (ctx, asphalt) => (x, z, y) => Math.max(ctx.floor?.above(x, z, y) ?? 0, ctx.streetDetails?.pavedAt?.(x, z) || -Infinity, asphalt?.on(x, z) || -Infinity);
+
 /** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts; long tables also long, top (height of the table top) and seats; those on a terrace seats and roofed }], closing(item) 0..1, away(item) }, for the guests. */
 function* publishTables(ctx, shops, atlas, asphalt) {
   const parts = ({ third, long }) => long ? LONG : [[-CHAIR, 0, CHAIR, 0, 0.22], [0, 0, 0, 0, 0.33], ...(third ? [[0, 0, 0, CHAIR, 0.22]] : [])];
@@ -1291,8 +1298,7 @@ function* publishTables(ctx, shops, atlas, asphalt) {
   const streets = ctx.streetIndexJob?.result; // there once the furniture stands
   // Trees, what a square of its own feature has (those are not in the furniture's `room`), and tracks in gravel or grass.
   const onSomething = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8) || /^(square-|seat$)/.test(ctx.postAt?.(x, z, 0.33)?.kind) || ctx.looseBedAt?.(x, z);
-  // What things outside stand on, from the threshold: the ground often falls away from the wall, and kerbs, slabs and streets for walking lie on top of it.
-  const paved = (x, z, y) => Math.max(ctx.floor?.above(x, z, y) ?? 0, ctx.streetDetails?.pavedAt?.(x, z) || -Infinity, asphalt?.on(x, z) || -Infinity); // below 0 in yards, where the ground is drawn a little lower
+  const paved = pavingOn(ctx, asphalt); // what things outside stand on, from the threshold: the ground often falls away from the wall
   for (const s of shops) s.level = (u, d) => { const x = s.x + s.nz * u + s.nx * d, z = s.z - s.nx * u + s.nz * d, y = ctx.heightAt(x, z); return y + paved(x, z, y) - s.y; };
   // The way out of every shop, also the one next door: [x, z, nx, nz] of each door.
   const doors = new Grid(4);
@@ -1383,11 +1389,8 @@ function pavement(t, s, atlas, T, shuts, h) {
   }
   for (const g of s.goods) drawGoods(t, g, KINDS, drum);
   if (T.buckets && s.room > 1.2) {
-    // At the other end than the door; the steps up to that of an old house need more room.
-    const door = doorOf(s), clear = s.house ? 1.2 : WAY + 0.15, from = door < 0 ? hw - 2.3 : -hw + 0.3;
-    for (let i = 0; i < 5; i++) {
-      if (Math.abs(from + i * 0.5 - door) > clear) bouquet(t, from + i * 0.5, s.level(from + i * 0.5, 0.45), 0.45, FLOWERS[(i + s.seed) % FLOWERS.length], s.seed + i);
-    }
+    const clear = Math.max(s.house ? 1.2 : 0.6, doorRoom(s) + 0.2);
+    for (const [u, d, seed] of bucketsOf(s, doorOf(s), clear, s.goods)) bucket(t, u, s.level(u, d), d, seed, METAL, drum);
   } else if (seating) {
     const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch'), mixed = h('mx') < (s.house ? 0.5 : 0.15); // mixed: each piece has a paint and shape of its own choice
     for (const { u, y, d, third, long } of tables) {
@@ -1412,22 +1415,6 @@ function drum(t, u, d, y0, y1, r, n, color, lid = color, foot = r) {
   for (let i = 0; i < n; i++) {
     t.quad([at(i, y0), at(i + 1, y0), at(i + 1, y1), at(i, y1)], color);
     if (i % 2 === 0) t.quad([[u, y1, d], at(i, y1), at(i + 1, y1), at(i + 2, y1)], lid);
-  }
-}
-
-/** Zinc bucket of cut flowers. */
-function bouquet(t, u, y, d, color, seed) {
-  t.k = METAL; drum(t, u, d, y, y + 0.32, 0.155, 12, '#7f8a8c', '#27331f', 0.115); t.k = 0;
-  for (let i = 0; i < 9; i++) { // leaves lean out over the rim, two-sided
-    const a = i * 0.7 + seed, cu = Math.cos(a), cd = Math.sin(a), g = i % 2 ? '#3f6b35' : '#55803f';
-    const leaf = [[u + cu * 0.06 - cd * 0.03, y + 0.3, d + cd * 0.06 + cu * 0.03], [u + cu * 0.06 + cd * 0.03, y + 0.3, d + cd * 0.06 - cu * 0.03], [u + cu * 0.2 + cd * 0.02, y + 0.52, d + cd * 0.2 - cu * 0.02], [u + cu * 0.17 - cd * 0.04, y + 0.5, d + cd * 0.17 + cu * 0.04]];
-    t.quad(leaf, g); t.quad([...leaf].reverse(), g);
-  }
-  for (let i = 0; i < 18; i++) { // tulips on a dome, golden-angle spread
-    const q = Math.sqrt((i + 0.5) / 18), a = i * 2.4 + seed, cu = u + Math.cos(a) * q * 0.155, cd = d + Math.sin(a) * q * 0.155, top = y + 0.68 - q * q * 0.17 + (i % 3) * 0.015;
-    drum(t, cu, cd, top - 0.04, top, 0.036, 6, color);
-    drum(t, cu, cd, top, top + 0.035, 0.02, 6, color, color, 0.036);
-    if (i % 2) t.box(cu - 0.006, cu + 0.006, y + 0.3, top - 0.04, cd - 0.006, cd + 0.006, '#4b7338', true);
   }
 }
 

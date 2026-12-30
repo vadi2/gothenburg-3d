@@ -26,7 +26,7 @@ export const KIND = {
   // concrete is for paint(): cast against boards, where `step` is cut stone and what else has no pattern
   // painted is for paint() too: joinery in the colour of the plaster around it, smooth, and in the same light at night
   // lap and battens are for paint() too: a painted wooden wall of level boards, or of upright ones with a strip over every joint
-  roofing: 18, paving: 19, enamel: 20, handmade: 21, brickLit: 22, smooth: 13, painted: 38, steel: 13, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
+  roofing: 18, paving: 19, enamel: 20, handmade: 21, brickLit: 22, smooth: 13, painted: 38, steel: 13, pane: 14, paneLit: 15, paneRoom: 17, paneHall: 23, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind, or with a hall two storeys high and more
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 /** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour to draw with: the pattern hangs on it,
@@ -204,7 +204,7 @@ export function surfaceMaterial(THREE, sky, fog, physical, photo) {
         // u runs level along the face, v up its slope, both in metres
         vec3 sT = abs(normal.y) > 0.999 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(normal.z, 0.0, -normal.x));
         vSurf = vec2(dot(position, sT), dot(position, cross(normal, sT))); vPane = floor(aKind / 32.0); vKind = aKind - 32.0 * vPane; if (aKind == 21.0) { vKind = 1.0; vPane = 4.25; } if (aKind == 22.0) { vKind = 1.0; vPane = 0.25; } // handmade brick is a sort of mixed brick, kind 129; brickLit is brick with lamps under its eaves
-        vRoom = step(abs(vKind - 17.0), 0.5); vKind -= 2.0 * vRoom;
+        vRoom = vKind == 17.0 ? 1.0 : vKind == 23.0 ? 2.0 : 0.0; if (vRoom > 0.5) vKind = 15.0;
         vAlong = normalMatrix * sT;
         vSpot = position; vWall = min(0.55 - 0.5 * normal.y, 0.7); // lit from below`);
     s.fragmentShader = s.fragmentShader
@@ -562,6 +562,25 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
   float film = level > 0.0 ? smoothstep(0.42, 0.62, 0.7 * sNoise(vSurf * 0.55 + 23.0) + 0.3 * sNoise(vSurf * 2.3 + 4.0)) : 0.0; // puddles, with damp stone between
   return c * mix(1.0, mix(0.86, mix(0.62, 0.45, film), level), uRain) + uRain * level * pow(uHorizon, vec3(2.2)) * (0.03 + glance * mix(0.1, 0.42, film));
 }
+// How bright a lit hall is behind its pane, seen from the street: a wall 11 m in, pillars and beams before it, and rows of hanging lamps.
+float hall(vec3 v, vec3 n) {
+  vec3 Y = viewMatrix[1].xyz;
+  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = (1.0 - smoothstep(0.1, 0.35, px)) * step(abs(dot(n, Y)), 0.3), glow = 0.42 + 0.6 * sNoise(vSurf * 0.45 + 11.0);
+  if (near <= 0.0) return glow; // from afar, and in glass roofs
+  vec2 into = -vec2(dot(v, cross(Y, n)), dot(v, Y)) / max(dot(v, n), 0.2), back = vSurf + into * 11.0;
+  float up = fract(back.y / 5.0) * 5.0, light = (0.42 + 0.3 * sNoise(back * 0.3 + 5.0) + 0.07 * up) * mix(0.45, 1.0, smoothstep(1.0, 1.15, back.y + 0.5 * step(0.6, sHash(vec2(floor(back.x / 2.3), 7.0))))); // counters along the foot of it
+  light = mix(0.42 + 0.2 * sNoise(back * vec2(0.3, 0.1) + 60.0), light, step(0.0, back.y)); // the floor
+  for (int i = 1; i >= 0; i--) { // from the back to the front: what is nearer hides what is behind it
+    float deep = 3.0 + 4.0 * float(i), soft = px * (1.0 + 0.12 * deep) + 0.02;
+    vec2 at = vSurf + into * (deep + 1.5), hang = vec2((fract(at.x / 3.0) - 0.5) * 3.0, fract(at.y / 5.0) * 5.0 - 3.3), q = vSurf + into * deep;
+    float d = length(hang * vec2(1.0, 1.3)) + 9.0 * step(at.y, 0.0), cord = smoothstep(soft, 0.0, abs(hang.x)) * step(0.0, hang.y) * step(hang.y, 1.0) * step(0.0, at.y);
+    light *= 1.0 - 0.35 * cord * smoothstep(0.06, 0.02, px);
+    light += (1.5 * (1.0 - smoothstep(0.17, 0.19 + soft, d)) + 0.3 * exp(-d * 1.5)) * (1.0 - 0.3 * float(i));
+    float bar = min(abs(fract(q.x / 6.0) - 0.5) * 6.0 - 0.17, abs(fract(q.y / 5.0) - 0.88) * 5.0 - 0.13); // pillars and beams
+    light = mix(0.16 + 0.1 * float(i), light, max(smoothstep(-soft, soft, bar), step(q.y, 0.0)));
+  }
+  return mix(glow, light, near);
+}
 // How bright a lit room is behind its pane: cupboards and shelves along a back wall 4 m in, and a row of lamps half way.
 float room(vec3 v, vec3 n) {
   vec3 Y = viewMatrix[1].xyz;
@@ -594,7 +613,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   if (k == 20) return c * vec3(0.5, 0.32, 0.17) * vWall;
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
   if (k == 14) return vec3(0.0);
-  if (k == 15) return vec3(1.0, 0.56, 0.22) * room(v, n);
+  if (k == 15) return vec3(1.0, 0.56, 0.22) * (vRoom > 1.5 ? hall(v, n) : room(v, n));
   if (k == 4 && vPane > 0.5) return c * vec3(-0.18, 0.6, 1.5) * (0.4 + 2.4 * pow(sNoise(vSurf * 0.22 + 3.0), 3.0)); // kind 36: a roof of sheets in blue light, brighter where a lamp stands
   if (k == 10 && vPane > 5.5) return c * vec3(0.95, 1.05, 0.1) * mix(0.28, 0.95, clamp(vSpot.y / 3.4, 0.0, 1.0)); // kind 202: a wall under yellow-green lamps 3 m up
   if (k == 10 && vPane > 3.5) return vPane > 4.5 ? vec3(-0.02, 0.07, 0.75) : vec3(0.6, 0.95, 1.5); // kinds 170 and 138: a glowing blue board, and the white letters on it
@@ -632,7 +651,7 @@ export function createKit() {
       const kind = KIND_OF.get(hex) ?? 0;
       // Panes also carry a number 0..7, so that each differs a little: one per triangle fan, or one for a whole shape.
       let ids = null;
-      if (kind === KIND.pane || kind === KIND.paneLit || kind === KIND.paneRoom) {
+      if (kind === KIND.pane || kind === KIND.paneLit || kind === KIND.paneRoom || kind === KIND.paneHall) {
         ids = new Uint8Array(a.length / 9);
         for (let i = 0; i < ids.length; i++) { const k = flat ? i * 9 : 0; ids[i] = Math.abs(Math.round(a[k] * 7.3 + a[k + 1] * 13.7 + a[k + 2] * 5.1)) % 8; }
       }

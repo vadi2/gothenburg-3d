@@ -3,11 +3,11 @@
 Read off one photo from the street (Amanda Tyrbrink, ©, in [centrum], PDF page 6; bare trees, wet ground, cloud) and the city's aerial photos of April 2025 and of 2021 (Ortofoto, CC0).
 Compared in Standard on 0c2560a76, 14:00. **Seen** unless marked (a) = assumed or (w) = written in the book. Places in metres, x east, z south.
 
-## The offices of 1976–78, Köpmansgatan 16–26 (-122,-16; row 202)
+## The offices of 1976–78, Köpmansgatan 16–26 (-122,-16; built since #2619)
 A block of 122 x 49 m with three courts, round the corner from Gustaf Adolfs torg; drawn by Per-Axel Ekholm Arkitektkontor for the city's administration (w). Photo from about -132,17 facing yaw 72 (a).
 **In the game since 30 December** (`src/features/landmarks/kopmansgatan-offices.js`): the front, the bays, the roof with its terraces, the courts' walls. Still open: one can't ride into the arcades and the car park, the courts are asphalt instead of setts, and the street before it. What follows compares with the game before that.
 The base map has every pier, bay, drainpipe and shaft; the book's page 8 shows a court: the same brick, lights in groups of four in red-brown frames, black panels on the ground floor, low cellar windows, a black top floor with a row of windows under the roof's edge.
-Right in the game: outline, three courts, brick, four floors. The brick is `#a79684` near and `#98877b` further off, under cloud; the game's is more orange.
+Right in the game then: outline, three courts, brick, four floors. The brick is `#a79684` near and `#98877b` further off, under cloud; the game's is more orange.
 
 - **The front is not flat.** Broad piers of the same brick run from the ground to the top about every 6 m (a), some with a dark brown drainpipe beside them; between them the brick under each row of windows stands forward, and the windows lie deep behind it. Where the bands end, the brick steps like a ledge.
 - **Windows small and upright, in groups of two to four**, with brick posts between them as wide as half a window; frames **dark brown, nearly black** `#211b18`; no surround. *Game*: one large square window per bay in a broad cream frame, flush with a flat wall.
@@ -33,7 +33,7 @@ Right in the game: outline, three courts, brick, four floors. The brick is `#a79
 Game: -407,176 from 12 m up facing yaw 0; -402,190 from 40 m up. The fronts are right.
 
 - **The court's north side is pale yellow** with rows of windows, `#ebe5bd` in full sun; the west side looks the same (a: seen at a flat angle). *Game*: the palace's and the office's backs are **two blank walls without a single window**, cream and grey with a joint between them. In `residence()` the palace's back has no windows at all; the office's are placed 7.5 to 18.5 m along its back from the east end, where the east wing hides them, while the part towards the court is about 19 to 35 m along. The west wing is the street front's pale pink on all sides: its court side needs a colour of its own.
-- **A garden in the north half**: from the middle of the north side a path of red-brown paving, about 3 m wide and 10 m long, from (-410,149) to (-413,159). On each side of it a lawn with a low clipped hedge at its southern edge: the western about 7 x 8 m, the eastern about 10 x 9 m with a rounded east end and a narrow path round it. White garden chairs on both in 2025.
-- **Trees**: a broad one with bare branches at (-419,159), crown 6 m; a small one full of white flowers in spring at (-402,156), crown 4.5 m; a yellow-flowering bush, 2.5 m, at (-411,161). *Game*: two trees close to these places, right; the lawn is one shapeless patch, and a dark hut stands in the north-east corner that neither photo shows.
-- The south half is paved (in deep shade in both photos). *Game*: a second lawn there, about x -412 to -398, z 167 and further south.
+- **A garden in the north half**: from the middle of the north side a path of red-brown paving, about 3 m wide and 10 m long, from (-410,149) to (-413,159). On each side of it a lawn with a low clipped hedge at its southern edge: the western about 7 x 8 m, the eastern about 10 x 9 m with a rounded east end and a narrow path round it. White garden chairs on both in 2025. *Game*: so since 30 December (T42), without the chairs.
+- **Trees**: a broad one with bare branches at (-419,159), crown 6 m; a small one full of white flowers in spring at (-402,156), crown 4.5 m; a yellow-flowering bush, 2.5 m, at (-411,161). *Game*: two trees close to these places, right; the bush too since 30 December.
+- The south half is paved (in deep shade in both photos). *Game*: so since 30 December.
 - **Roof**: about eight chimneys and vents along the west wing's ridge; the game has one. At the east end two broad rounded dormers to the south and three small roof windows to the north are missing.
