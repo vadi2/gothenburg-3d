@@ -89,7 +89,7 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
       pass.end();
       casters.update(scene, camera, dt); rays.update();
       const air = weather.ease(hour, dt);
-      sky.update(encoder, { sunDir: [...hour.sunDir], night: hour.night, rain: air.skyRain, fog: air.skyFog, snow: air.lies, seconds, camera: [...camera.position] });
+      sky.update(encoder, { sunDir: [...hour.sunDir], night: hour.night, rain: air.skyRain, fog: air.skyFog, flakes: air.snow, snow: air.lies, seconds, camera: [...camera.position] });
       turned(hour.sunDir);
       const lit = light.draw(encoder, weather.lie(encoder, pictures, main.group, camera), main.group, { street: hour.street, on: hour.lamps, moving: hour.moving });
       weather.mist(encoder, { pictures, frame: main.group, lit, lamps: hour.lamps });

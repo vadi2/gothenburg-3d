@@ -8,7 +8,7 @@ All of that at night: while it is light, lamps and lit things are `sky.lit` time
 
 ## Sky
 `const sky = await createSky(device, {})`; each picture `sky.update(encoder, { sunDir, night, rain, fog, seconds, camera, end })` before whatever reads it
-(`sunDir`, `night`, `rain` from `ctx.sky`, `moonDir` from `ctx.sky.uniforms.moonDir.value`; arrays or three's vectors; `fog` 0..1, `drift`, `cover` optional; `end`: metres where the drawn
+(`sunDir`, `night`, `rain` from `ctx.sky`, `moonDir` from `ctx.sky.uniforms.moonDir.value`; arrays or three's vectors; `fog` 0..1, `flakes` (falling snow, with `rain`: a closed sky) 0..1, `drift`, `cover` optional; `end`: metres where the drawn
 world stops, the haze closes it there).
 One `update` per submit. In a program: `sky.wgsl({ group })` in front of your text, `sky.layout` in the pipeline layout, `sky.bindGroup` set at that group.
 

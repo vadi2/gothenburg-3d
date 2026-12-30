@@ -168,7 +168,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
     shady: 0,
 
     /** Once a picture, before whatever reads the sky. See docs/webgpu/sky-and-film.md. */
-    update(encoder, { sunDir: toSun, rain = 0, night = 0, fog = 0, snow = 0, seconds = 0, camera: eye = [0, 2, 0], moonDir = [-0.35, 0.55, 0.75], drift, end = 0, cover = 1 }) {
+    update(encoder, { sunDir: toSun, rain = 0, night = 0, fog = 0, flakes = 0, snow = 0, seconds = 0, camera: eye = [0, 2, 0], moonDir = [-0.35, 0.55, 0.75], drift, end = 0, cover = 1 }) {
       const sunDir = list(toSun), camera = list(eye);
       moonDir = list(moonDir);
       const len = Math.hypot(...sunDir), s = sunDir.map((v) => v / len);
@@ -176,7 +176,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
       const el = Math.asin(clamp(s[1], -1, 1)) * 180 / Math.PI;
       const dry = (1 - rain) * (1 - fog), golden = (1 - smooth(10, 25, el)) * smooth(0, 10, el) * dry; // the hours before sunset
       const haze = mix(mix(2.4 + golden, 3, rain), 4, fog); // a summer evening is hazier: a horizon nearly white, a golden sun
-      const hazeBeta = Math.exp(mix(mix(Math.log(1.1e-4), Math.log(5.5e-4), rain), Math.log(0.012), fog));
+      const hazeBeta = Math.exp(mix(mix(Math.log(1.1e-4), mix(Math.log(5.5e-4), Math.log(9e-4), flakes), rain), Math.log(0.012), fog)); // one sees 7 km in rain, half as far in falling snow (flakes)
       const hazeHeight = mix(mix(700, 1500, rain), 90, fog);
       const viewR = RG + clamp(camera[1], 2, 2000) / 1000;
       const clearLux = lux(el);
