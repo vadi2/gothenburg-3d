@@ -19,6 +19,28 @@ const CARE_ROOMS = [
   block('dark', 3, -2559.9, 3428.8, -2550.5, 3426.7, -2548, 3442, -2557, 3444),
 ];
 
+/** The roof terrace at Chapmans torg: two low copper roofs, a brown field with round roof lights (here square), planters. Heights by the survey for the two, guesses for the rest. */
+const square = (skin, walls, half) => ([x, z]) => block(skin, walls, x - half, z, x, z - half, x + half, z, x, z + half);
+const TERRACE = [
+  block('copper', 2.5, -2763.9, 1545.9, -2772.4, 1538.1, -2769.4, 1534.8, -2760.9, 1542.6), block('copper', 2.5, -2783.3, 1561.6, -2790.7, 1555.1, -2787.5, 1551.5, -2780.2, 1558),
+  block('brown', 0.05, -2773, 1538.7, -2764.3, 1547, -2773.6, 1553.4, -2779.9, 1546), block('white', 0.5, -2780, 1545.9, -2773.7, 1553.3, -2773.5, 1553.2, -2779.8, 1545.7),
+  ...[[-2772, 1541.2], [-2773.9, 1543.2], [-2771.8, 1543.2], [-2769.6, 1543.5], [-2775.8, 1544.8], [-2773.8, 1544.9], [-2771.7, 1545.1], [-2769.5, 1545.4], [-2767.3, 1545.6], [-2777.5, 1546.5], [-2775.8, 1546.7], [-2773.8, 1547], [-2771.8, 1547.2], [-2769.5, 1547.3],
+    [-2775.8, 1548.7], [-2773.8, 1548.8], [-2771.8, 1549.1], [-2773.9, 1550.8]].map(square('white', 0.3, 0.75)),
+  ...[[-2775.8, 1536.2], [-2777.4, 1537.9], [-2779, 1539.5], [-2780.5, 1541.2], [-2782, 1542.7], [-2766.1, 1552.2], [-2763.3, 1551.5], [-2761.5, 1549], [-2783.8, 1551.4], [-2781.5, 1553.6]].map(square('hedge', 0.7, 0.9)),
+];
+
+/** Henriksberg's roofs over the eaves: slopes along the street and the western side, the raised middle, the block that stands askew, a hood over the entrance, vents. How high they rise is judged from their shadows. */
+const slope = (rise, ...at) => ({ at, skin: 'copper', walls: 0.1, rise, ridge: 1 });
+const HENRIKSBERG = [
+  slope(2.7, -1827, 846.7, -1795.6, 846.9, -1799, 842, -1824, 842), slope(2.7, -1832.6, 831.4, -1827, 846.7, -1824, 842, -1828.6, 831.2),
+  block('copper', 2.8, -1828.6, 831.2, -1808, 831.6, -1808, 842, -1824, 842), block('copper', 1.6, -1808, 836.5, -1800.6, 838.6, -1799, 842, -1808, 842),
+  block('copper', 3.1, -1807.8, 833.2, -1799.2, 829.2, -1796, 835.8, -1803.4, 838.4), { at: [-1810.2, 847.2, -1810.2, 844, -1806, 844, -1806, 847.2], skin: 'copper', walls: 1, rise: 0.6, hip: 0 },
+  block('zinc', 3.5, -1819.4, 838.6, -1817, 838.6, -1817, 840, -1819.4, 840), block('zinc', 3.8, -1821.6, 834.6, -1820.8, 834.6, -1820.8, 837, -1821.6, 837),
+];
+/** Tables and benches on its terrace, as in the photo. */
+const BENCHES = [[-1812.6, 821.4], [-1810.8, 821.4], [-1808.4, 821.4], [-1812.4, 824.8], [-1810.6, 824.8], [-1808.6, 825]].map(([x, z]) => block('pale', 0.75, x - 0.4, z - 1.2, x + 0.4, z - 1.2, x + 0.4, z + 1.2, x - 0.4, z + 1.2))
+  .concat([[-1805.8, 821.5], [-1804.8, 823.6], [-1803.4, 826.4]].map(([x, z]) => block('pale', 0.75, x - 1.2, z + 0.3, x + 0.8, z - 1, x + 1.2, z - 0.3, x - 0.8, z + 1)));
+
 /** Middle of the box round the house (x east, z south, metres), its look, the colour of its roof, what lies on it, and where its floor lies over the game's sea, for houses on a slope. */
 const HOUSES = [
   [-2593.7, 998.7, 'fishTradeHall', '#7c888e', [block('dull', 0.9, -2607, 1000.5, -2586, 995, -2583, 1004.6, -2604.2, 1010.2)]], [-2562.9, 988, 'fishTradeHall', '#76838a'], [-2543, 984.2, 'fishTradeHall', '#76838a'], [-2524.4, 980.6, 'fishTradeHall', '#727f87'],
@@ -47,6 +69,12 @@ const HOUSES = [
     block('hedge', 1, -3547.4, 2363.6, -3544.1, 2366.6, -3543.7, 2366.0, -3546.9, 2363.1), block('hedge', 1, -3543.2, 2367.4, -3539.9, 2370.4, -3539.4, 2369.9, -3542.7, 2366.9), block('hedge', 1, -3538.9, 2371.3, -3535.6, 2374.3, -3535.2, 2373.8, -3538.4, 2370.8), block('hedge', 1, -3534.7, 2375.2, -3531.4, 2378.1, -3531.0, 2377.6, -3534.2, 2374.7),
     block('white', 0.9, -3551.1, 2367.0, -3530.1, 2386.2, -3530.0, 2386.1, -3551.0, 2366.9)], CARE_FLOOR],
   [-3549.6, 2382.6, 'sandarnaCare', '#6d5238', undefined, 27.4],
+  // the point houses at Chapmans torg, each with a part one floor higher, and the terrace behind the slab: district chapmans.js
+  [-2875.4, 1562.8, 'chapmanPoint', undefined, undefined, 6.2], [-2882, 1569.1, 'chapmanPoint', undefined, undefined, 6.2],
+  [-2847, 1521.4, 'chapmanPoint', undefined, undefined, 7.7], [-2854.7, 1526, 'chapmanPoint', undefined, undefined, 7.7], [-2825.6, 1490.2, 'chapmanPoint', undefined, undefined, 8.8], [-2834.8, 1492.7, 'chapmanPoint', undefined, undefined, 8.8],
+  [-2772.9, 1547.4, 'chapmanTerrace', undefined, TERRACE, 10.9],
+  // Henriksberg: green sheet over the street, the terrace, the front to the river
+  [-1814.7, 833.6, 'henriksberg', '#a9c8b9', HENRIKSBERG, 12], [-1806.8, 826.2, 'henriksberg', '#b9ad9c', BENCHES, 12], [-1809, 829, 'henriksbergRiver', '#a9c8b9', undefined, 2],
 ];
 
 /** For tests/solar-panels.mjs: the houses whose floors are set here. */
@@ -61,6 +89,12 @@ export const LOOKS = {
   kustenCopperBrick: { style: LAMELLA, walls: ['#b89f68'], brick: 1, roof: 'hipped', skirt: [3.6, 2.6, '#b3b5aa', 1], dormers: 1, cheeks: '#8fb0a1' },
   sandarnaCare: { style: LAMELLA, plain: 1, walls: ['#e4e1d7'], roof: 'flat', cap: '#e6e5df' },
   svalebohus: { style: LAMELLA, plain: 1, walls: ['#b89f70'], brick: 1, roof: 'flat', cap: '#8f9292' },
+  // its walls are not known: they stand in the slope
+  chapmanTerrace: { style: LAMELLA, plain: 1, dress: { fronts: [{ parts: [{ from: 0, upto: 1, bare: 1 }] }] }, walls: ['#b9b5aa'], roof: 'flat', noPlant: 1, cap: '#e6e6e1', deck: ['#6f7070'] },
+  // Mint-green render under flat roofs of pale green sheet; the front to the river is glazed (the city museum's programme): how the panes are cut is a guess.
+  henriksberg: { style: LAMELLA, plain: 1, stack: 0, noPlant: 1, walls: ['#bfd3c1'], roof: 'flat', cap: '#a5c4b0' },
+  henriksbergRiver: { style: LAMELLA, plain: 1, foot: [3.4, '#8f8d86'], stack: 0, noPlant: 1, walls: ['#bfd3c1'], roof: 'flat', cap: '#a5c4b0',
+    dress: { fronts: [{ to: [0, 1], min: 15, parts: [{ from: 0, upto: 1, first: 1, bands: 1, every: 2.9, gap: 0.22, frame: '#56645e' }] }] } },
   churchyardHouse: { style: LAMELLA, plain: 1, walls: ['#dedad0'], roof: 'hipped', pitch: 0.5, cap: '#a9aba7' },
 };
 

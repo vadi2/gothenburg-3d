@@ -5,15 +5,19 @@
 import { LAMELLA } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const COPPER = ['#8fa99c', '#88a296'];
+const COPPER = ['#83a99a', '#7da394'], EDGE = '#9cc3b4', FELT = ['#5f696f']; // as on the city's aerial photo of 2025: copper on all roofs but the north-eastern slab's
 const WHITE = '#e6e6e1', all = { from: 0, upto: 1 };
-const brick = { style: LAMELLA, walls: ['#8c685c'], brick: 1, roof: 'flat', cap: '#aec3bf', deck: COPPER };
-/** `n` lift houses along the middle of a slab from [x, z] to [x, z], the slope of pale sheet on their south side left flat. `h`: metres up to their tops. */
-const lifts = ([x0, z0], [x1, z1], n, h) => Array.from({ length: n }, (_, i) => {
-  const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L, s = ((i + 0.5) / n) * L, x = x0 + ux * s, z = z0 + uz * s;
-  const at = (a, b) => [x + ux * a - uz * b, -(z + uz * a + ux * b)];
-  return { ring: [...at(-3.9, -3.6), ...at(-3.9, 3.6), ...at(3.9, 3.6), ...at(3.9, -3.6)], h, wall: '#6b7478', gable: '#6b7478', blind: 1, noPlant: 1, cap: '#aec3bf', deck: '#8d9799' };
-});
+const brick = { style: LAMELLA, walls: ['#8c685c'], brick: 1, roof: 'flat', cap: EDGE, deck: COPPER };
+/** `n` lift houses along the middle of a slab from [x, z] to [x, z], a slope of pale sheet on their south side. `h`: metres up to their tops, `up`: over the slab's roof. */
+const lifts = ([x0, z0], [x1, z1], n, h, up, deck, cap) => {
+  const L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L;
+  const places = Array.from({ length: n }, (_, i) => { const s = ((i + 0.5) / n) * L; return (a, b) => [x0 + ux * (s + a) - uz * b, z0 + uz * (s + a) + ux * b]; });
+  const north = (at, a, b) => { const [x, z] = at(a, b); return [x, -z]; };
+  return {
+    tower: places.map((at) => ({ ring: [[-3.9, -0.9], [-3.9, 3.6], [3.9, 3.6], [3.9, -0.9]].flatMap(([a, b]) => north(at, a, b)), h, wall: '#6b7478', gable: '#6b7478', blind: 1, noPlant: 1, cap, deck })),
+    works: places.map((at) => ({ at: [[-3.9, -0.9], [3.9, -0.9], [3.9, -4.2], [-3.9, -4.2]].flatMap(([a, b]) => at(a, b)), skin: 'link', walls: 0.1, rise: up, ridge: 0 })),
+  };
+};
 
 // The slabs at the square, from the photo: closed brick between two white strips of windows in every bay that stands out, two stacks of balconies in every one that stands
 // back, over a floor of offices behind pale slabs and one of shops.
@@ -33,28 +37,36 @@ const fronts = [
 const slab = { ...brick, hall: 8, board: 0.8, plain: 1, noPlant: 1 };
 
 export const LOOKS = {
-  chapmanSlab: { ...slab, dress: { fronts }, tower: lifts([-2754, 1501], [-2802, 1555], 3, 25) },
-  chapmanSlabWest: { ...slab, dress: { fronts }, tower: lifts([-2803, 1549], [-2849, 1599], 3, 26.2) },
+  chapmanSlab: { ...slab, dress: { fronts }, cap: '#79848a', deck: FELT, ...lifts([-2754, 1501], [-2802, 1555], 3, 25, 2.4, FELT[0], '#79848a') },
+  chapmanSlabWest: { ...slab, dress: { fronts }, ...lifts([-2803, 1549], [-2849, 1599], 3, 26.2, 2.4, COPPER[0], EDGE) },
   // Karl Johansgatan's south side: long white balconies by turns with brick, seen from the air.
-  chapmanStreet: { ...slab, tower: lifts([-2723, 1368], [-2807.6, 1461], 7, 26.2), dress: { fronts: [
+  chapmanStreet: { ...slab, ...lifts([-2723, 1368], [-2807.6, 1461], 7, 26.2, 2.4, COPPER[0], EDGE), dress: { fronts: [
     { min: 20, every: 17.4, parts: [{ ...all, bands: 1, every: 2.9, gap: 0.35, frame: WHITE }] },
     { to: LONG[0], min: 20, every: 17.4, parts: [{ from: 0.2, upto: 0.8, gallery: WHITE, doors: 0 }] },
   ] } },
   chapmanPoint: { ...brick, hall: 8, board: 0.8, balcony: { cols: ['#e6e6e1'], min: 9, every: 4, from: 1 } },
   chapmanChurch: { ...brick, plain: 1, board: 0.6 },
   chapmanShops: { ...brick, plain: 1, hall: 1, board: 0.6 },
+  // The shops between two point houses: grey felt, one hut under copper, and the terrace of the northern house.
+  chapmanShopsFelt: { ...brick, plain: 1, hall: 1, board: 0.6, noPlant: 1, cap: '#a9aca8', deck: ['#666a6a'], works: [
+    { at: [-2836.8, 1507.7, -2829.3, 1512.5, -2831.6, 1516.4, -2839.2, 1511.6], skin: 'verdigris', walls: 1.9 }, { at: [-2823.6, 1498.9, -2817.6, 1490.6, -2815.3, 1492.4, -2824.4, 1506.6], skin: 'floor', walls: 0.06 },
+  ] },
 };
 
-// Middle of each house on the map (x east, z south, metres). Their heights are measured.
+// Middle of each house on the map (x east, z south, metres). Their heights are measured. The three point houses, each of two heights, are in majorna-measured.js.
 const HOUSES = [
   [-2780, 1526, 'chapmanSlab'], [-2827, 1573, 'chapmanSlabWest'], [-2765.6, 1414.7, 'chapmanStreet'],
-  [-2880, 1566, 'chapmanPoint'], [-2831, 1492, 'chapmanPoint'], [-2851, 1523, 'chapmanPoint'],
-  [-2869, 1558, 'chapmanShops'], [-2838, 1514, 'chapmanShops'], [-2864, 1593, 'chapmanShops'],
+  [-2869, 1558, 'chapmanShops'], [-2838, 1514, 'chapmanShopsFelt'], [-2864, 1593, 'chapmanShops'],
   [-2822, 1542, 'chapmanChurch'],
 ];
 
+const ON_THE_SQUARE = new Set(['chapmanSlab', 'chapmanSlabWest', 'chapmanShops', 'chapmanShopsFelt', 'chapmanChurch']);
+
 export function settle(buildings) {
   const found = settleHouses(buildings, HOUSES, LOOKS);
-  for (const b of buildings) if (b.look === 'chapmanChurch') b.c = 'church'; // it was one outline with the flats: no shops in it
+  for (const b of buildings) {
+    if (b.look === 'chapmanChurch') b.c = 'church'; // it was one outline with the flats: no shops in it
+    if (ON_THE_SQUARE.has(b.look)) delete b.rc; // read off the photo as one pale mint: the looks know better
+  }
   return found;
 }
