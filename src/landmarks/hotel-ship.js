@@ -2,11 +2,11 @@
 // Read off the city's aerial photos of 2023 and 2025 and off press photos: docs/reference/gullbergskajen.md. Heights are estimates; no name, sign or mark is drawn.
 //
 // Same local frame as the other river models: u points to the bow, v to port (the river), y up from the water. No three.js or ctx here.
-import { BLACK, BUFF, CREAM, ensign, gangway, mast, rails } from './ship-parts.js';
+import { BLACK, CREAM, ensign, gangway, mast, rails } from './ship-parts.js';
 
 const L = 50, B = 5.85, DECK = 5.4, UP = 8.4, ROOF = 11.4, HOUSE = 13.4, FRONT = 14.2; // m: half length, half beam; deck of the hull, two storeys on it, the houses on the roof
 const AFT = -41, FORE = 36, WALL = 38.3; // m along: where the round stern and the bow begin, front of the white decks
-const WHITE = '#eef0ee', HULL = '#23272b', BOOT = '#6b4238', GREEN = '#4f9684', FELT = '#8b7d67', BAND = '#c9402f', BOARDS = '#4a3b31', TIMBER = '#a67c4e', PORT = '#7db7bb', STEEL = '#1f2224';
+const WHITE = '#eef0ee', HULL = '#23272b', BOOT = '#6b4238', GREEN = '#4f9684', FELT = '#8b7d67', BAND = '#c9402f', BOARDS = '#4a3b31', TIMBER = '#9a7f5a', MAST = '#cda98c', SEAMS = ['#dfe2e0', '#33383c'], PORT = '#7db7bb', STEEL = '#1f2224';
 export const HOTEL_PAINT = [WHITE, HULL, BOOT, GREEN, BAND, STEEL];
 const both = [-1, 1];
 const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
@@ -60,6 +60,12 @@ export function hotelShip({ s, glass }) {
   for (const [u0, u1, v0, v1, y] of [[-33.4, -17, -4.9, 4.6, ROOF], [14.7, 25, -4.9, 4.9, ROOF], [-40.8, -37.6, 0.6, 5, UP], [-40.8, -37.6, -4.9, -0.8, UP]]) s.box(u0, u1, v0, v1, y, y + 0.05, FELT);
   // Forward of the white wall the paint runs out in a curve on the bow.
   for (const d of both) for (let i = 0; i < 6; i++) { const P = (j, h) => { const u = WALL + 0.7 * j; return [u, d * beam(u), DECK + h * 2 * (1 - j / 6) ** 2]; }; s.quad(P(i, 0), P(i + 1, 0), P(i + 1, 1), P(i, 1), WHITE, true); }
+  // Seams of the plates: where the decks meet, and upright ones.
+  for (const d of both) {
+    const line = (a, b, y0, y1, k) => s.quad([a, d * (B + 0.012), y0], [b, d * (B + 0.012), y0], [b, d * (B + 0.012), y1], [a, d * (B + 0.012), y1], k, true);
+    line(-34.4, WALL, UP - 0.02, UP + 0.02, SEAMS[0]); line(AFT, FORE, 2.6, 2.65, SEAMS[1]);
+    for (let u = -33; u < FORE; u += 5.6) { line(u, u + 0.03, DECK, ROOF, SEAMS[0]); line(u, u + 0.03, 0.6, DECK, SEAMS[1]); }
+  }
   // The entrance takes the place of one bay of the lowest row on the quay side.
   for (const d of both) for (const [at, n] of BAYS) for (const [row, y] of [4.2, 7.1, 9.9].entries()) {
     if ((row === 2 && at < -34) || (row === 0 && d < 0 && at === 2)) continue;
@@ -87,8 +93,8 @@ export function hotelShip({ s, glass }) {
   rails(ship, -34.2, 25.8, WHITE); rails({ ...ship, deck: () => UP }, -41.9, -34.6, WHITE, 1.8);
   rails({ s, side: beam, deck: () => DECK }, -49.7, -42.2, WHITE, 1.2); rails({ s, side: beam, deck: () => DECK }, 42, 44, WHITE, 1);
   for (const [u, y] of [[-34.3, ROOF], [-41.9, UP]]) s.railing([[u, -B + 0.15], [u, B - 0.15]], y, 1, WHITE, 2, true);
-  const fore = mast(s, 24.4, ROOF, 28, BUFF, 0.17), aft = mast(s, -24.4, ROOF, 27, BUFF, 0.15);
-  s.beam([24, -2.2, 22.6], [24, 2.2, 22.6], 0.06, 0.06, BUFF, 5);
+  const fore = mast(s, 24.4, ROOF, 28, MAST, 0.17), aft = mast(s, -24.4, ROOF, 27, MAST, 0.15);
+  s.beam([24, -2.2, 22.6], [24, 2.2, 22.6], 0.06, 0.06, MAST, 5);
   s.rope(fore, [49.5, 0, top(49.5)]); s.rope(aft, [-42, 0, UP + 1]); for (const [m, u] of [[fore, 20], [aft, -28]]) for (const d of both) s.rope(m, [u, d * 5.6, ROOF]);
   s.beam([49.4, 0, top(49)], [49.4, 0, top(49) + 2.6], 0.05, 0.04, WHITE, 5); ensign(s, -49.6, DECK + 0.1);
   for (const [u, v] of [[-47, 2.4], [-46.4, -2.2], [-44.4, 3.6], [40.6, -2.8], [43, 1.8]]) { s.beam([u, v, DECK], [u, v, DECK + 0.72], 0.04, 0.04, STEEL, 4); s.beam([u, v, DECK + 0.7], [u, v, DECK + 0.76], 0.5, 0.5, FELT, 8); }
