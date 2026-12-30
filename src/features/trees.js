@@ -81,7 +81,7 @@ const LETTERS = [0, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 25], SQUARE = 
 const WOOD = 1;          // raster: a wood
 const PER_HA = 135;      // trees filled in there
 // A low wood closes its roof too: its trees stand closer and spread wider, the more so the lower it is than this (m). At most so much.
-const CLOSES = 13, CLOSER = 2.2, WIDER = 1.9;
+const CLOSES = 13, CLOSER = 2.2, WIDER = 1.5;
 // A crown is as wide as its neighbours leave it. The widest are fitted to the canopy seen from space in six parks: with these, crowns cover
 // about two thirds of it, and little of the open ground. Along streets crowns are cut back; in a closed belt they spread.
 const REACH = [3.7, 2.4, 2.4], WIDEST = [1.1, 1.6, 1], NARROWEST = 0.55, CUT_BACK = 0.8, SPREADING = 1.25; // m at size 1, and times that: linden, birch, spruce
@@ -558,7 +558,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
       }
     }
   }
-  for (const t of trees) if (t.pine && t.high) { lowPine(t); if (++n % 1000 === 0) yield; } else if (t.high && t.sp !== SPRUCE) { if (t.high < UNDERRATED && mask.at(t.x, t.z) === WOOD) lift(t); spread(t); shape(t); if (++n % 1000 === 0) yield; }
+  for (const t of trees) if (t.pine && t.high) { lowPine(t); if (++n % 1000 === 0) yield; } else if (t.high && t.sp !== SPRUCE) { if (t.high < UNDERRATED && inWood(t.x, t.z)) lift(t); spread(t); shape(t); if (++n % 1000 === 0) yield; }
   const before = trees.length;
   yield* plantVerges({
     segments, ctx, noise, free: (x, z) => mask.at(x, z) < WOOD && !crowded(x, z, 1.5) && !ctx.terraceAt?.(x, z),
