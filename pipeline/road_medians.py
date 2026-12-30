@@ -38,6 +38,7 @@ USUAL = {**MAIN, "tertiary": 8, "residential": 6.5, "unclassified": 6, "living_s
 TRAM = 1.4                     # m from the middle of a tram track to the edge of its bed
 CHINK, SLIT = 30, 0.8          # m2: larger holes may be islands or squares; m: so far apart two streets still count as touching
 ASPHALT = 0.7                  # of a chink's edge lies at asphalt, not at setts or tracks
+PATHS = 0.35                   # of it at cycle paths: with more, and too little at streets, the hole is the verge or the corner between a street and a path
 FIELDS = {  # x, z, m: places that are one field of asphalt on the photo, whatever lies between their lanes in the map
     "Heden's bus station": [(462, 499), (497, 476), (503, 477), (506, 488), (514, 500), (528, 513), (515, 523), (498, 540), (492, 539), (463, 511)],
     "Parkgatan and Viktoriagatan": [(-142, 805), (-128, 805), (-119, 827), (-116, 850), (-135, 850), (-139, 843), (-161, 848), (-161, 837), (-151, 831), (-146, 820)],
@@ -45,6 +46,7 @@ FIELDS = {  # x, z, m: places that are one field of asphalt on the photo, whatev
 JUNCTIONS = {  # the same for junctions: holes too large for a chink are filled too, and the bus lanes across it get no kerb
     "Engelbrektsgatan and Södra Vägen": [(744, 823), (756, 818), (772, 826), (768, 836), (757, 845), (743, 834)],
 }
+MOUTHS = [(743, 838), (2287, -1242), (1986, 2587), (-2494, 1205), (1591, -247)]  # x, z of holes at the mouth of a side street, between it and a cycle crossing: carriageway on the photo
 CAR = 2.5                      # m: what is not grey but smaller than this is a car or a painted line
 
 
@@ -107,7 +109,7 @@ def width(s):
 def chinks(segments):
     """The small holes that streets of asphalt leave between them where they meet."""
     named = stone_names()
-    asphalt, other, drives = [], [], []
+    asphalt, other, drives, bikes = [], [], [], []
     for s, g in segments:
         if s.get("tu") or s.get("br"):
             continue
@@ -116,22 +118,25 @@ def chinks(segments):
                 other.append(g.buffer(TRAM, cap_style="flat"))
         elif s["c"] in USUAL:
             stone = s.get("s") in (2, 4, 5, 6) or s.get("no") == 1 or s["c"] == "pedestrian" or s.get("n") in named
-            (other if stone else asphalt).append(g.buffer(width(s) / 2, cap_style="flat"))
+            (other if stone else bikes if s["c"] == "cycleway" else asphalt).append(g.buffer(width(s) / 2, cap_style="flat"))
             if s["c"] == "service" and not stone:
                 drives.append(asphalt[-1])
-    ground = shapely.union_all(asphalt + other)
-    closed = ground.buffer(SLIT / 2, quad_segs=2).buffer(-SLIT / 2, quad_segs=2)
-    tree, found, seen = shapely.STRtree(asphalt), [], [plot(ring) for ring in JUNCTIONS.values()]
+    carriageways = shapely.union_all(asphalt + other)
+    ground = carriageways.union(shapely.union_all(bikes))
+    close = lambda g: g.buffer(SLIT / 2, quad_segs=2).buffer(-SLIT / 2, quad_segs=2)
+    closed = close(ground)
+    tree, paths, found, seen = shapely.STRtree(asphalt), shapely.STRtree(bikes), [], [plot(ring) for ring in JUNCTIONS.values()]
     for hole in (shapely.Polygon(ring) for p in polygons(closed) for ring in p.interiors):
         if hole.area > CHINK and not any(p.contains(hole.centroid) for p in seen):
             continue
-        near = shapely.union_all([asphalt[k] for k in tree.query(hole.buffer(1))]).buffer(SLIT)
-        if hole.exterior.intersection(near).length > ASPHALT * hole.exterior.length:
+        streets, ways = ([t.geometries[k] for k in t.query(hole.buffer(1))] for t in (tree, paths))
+        edge, (at_street, at_path, at_both) = hole.exterior.length, (hole.exterior.intersection(shapely.union_all(g).buffer(SLIT)).length for g in (streets, ways, streets + ways))
+        if at_street > ASPHALT * edge or at_path < PATHS * edge and at_both > ASPHALT * edge or any(hole.contains(shapely.Point(x, -z)) for x, z in MOUTHS):
             found.append(hole.buffer(SLIT / 2, join_style="mitre"))  # a little under the streets, so that no line of ground stays along them
     found += [g.intersection(p) for p in seen for g in drives if g.intersects(p)]
-    # The thin ends of a hole count as closed; they belong to it.
+    # The thin ends of a hole count as closed; they belong to it. Not between a street and a cycle path: there stands the kerb.
     tree = shapely.STRtree(found)
-    found += [slit.buffer(0.1) for slit in polygons(closed.difference(ground)) if slit.area > 0.3 and len(tree.query(slit, predicate="intersects"))]
+    found += [slit.buffer(0.1) for slit in polygons(close(carriageways).difference(ground)) if slit.area > 0.3 and len(tree.query(slit, predicate="intersects"))]
     return polygons(shapely.union_all(found))
 
 
