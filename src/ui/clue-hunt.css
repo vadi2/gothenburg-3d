@@ -112,7 +112,7 @@ html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; 
 #clue-album .full h3 span { padding: 0 8px; background: #c8922a; color: #1d1300; }
 #clue-album ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 16px 14px; margin: 0; padding: 0; list-style: none; }
 #clue-album li button { display: block; width: 100%; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.25; }
-#clue-album li span { display: block; margin: 6px -5px 0; overflow-wrap: anywhere; hyphens: auto; } /* a little wider than the stamp: Masthuggskyrkan in one line */
+#clue-album li span { display: block; margin: 6px -4px 0; overflow-wrap: anywhere; hyphens: auto; } /* a little wider than the stamp: Masthuggskyrkan in one line */
 #clue-album small { display: block; font-size: 12px; font-weight: 400; color: #4c5a66; }
 #clue-album .legend { margin: 12px 0 0; font-size: 14px; color: #4c5a66; text-wrap: balance; }
 #clue-album details { margin-top: 8px; font-size: 15px; }
@@ -124,7 +124,7 @@ html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; 
 #clue-album .empty b { display: grid; place-items: center; box-sizing: border-box; aspect-ratio: 120 / 150; border: 2px dashed #1d2b3866; color: #1d2b3880; font-size: 40px; }
 #clue-album .empty:hover b { border-color: #1d2b38; color: #1d2b38; }
 #clue-album .empty span { color: #4c5a66; }
-@media (max-width: 520px) { #clue-album { padding: 0 16px 20px; } #clue-album li button { font-size: 13px; } #clue-album ul { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 10px; } }
+@media (max-width: 520px) { #clue-album { padding: 0 16px 20px; } #clue-album li button { font-size: 12.5px; } #clue-album ul { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 10px; } }
 
 /* On the start screen. */
 #explore-link { position: absolute; bottom: 22px; left: 0; right: 0; margin: auto; width: max-content; max-width: calc(100vw - 32px); color: #dfe4e8; font-size: 15px; text-underline-offset: 3px; }
