@@ -138,7 +138,7 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-2262, -1455) 45 x 40 m: in the game bare paving with scattered trees; in the photo a designed schoolyard: round play areas, orange rubber fields, planted islands.
 - (-2177, -1605) 13 x 55 m: in the game plain smooth gabled roofs; in the photo two rows of six to seven large orange dormers on a brown roof. The same on the blocks at (-2120,-1605) and the two north of it at (-2190,-1650), (-2125,-1650).
 
-## T39: Majorna, Masthugget, Kungsladugård (50)
+## T39: Majorna, Masthugget, Kungsladugård (41)
 - **(-3880, 990)** 60 x 70 m: in the game the school yard is a lawn with one thin path; in the photo it is paved in pink and grey, with a round seating ring, play equipment and a fenced green play court.
 - **(-2845, 1115)** 180 x 60 m: in the game the freight quay is one blotchy surface with a few single containers; in the photo it is a trailer yard: a row of painted lorry bays along the water, a second row in the middle, trailers, concrete barriers, red asphalt between.
 - **(-3880, 1545)** 110 x 45 m: in the game scrubby earth with a narrow road; in the photo a broad pale gravel ground from the turning place to under the bridge, with lamps.
@@ -160,8 +160,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-2755, 1222) 60 x 18 m: in the game the parking deck is a blank grey slab with four cars; in the photo two levels with painted bays, a planted slope and a ramp on its west end.
 - (-2540, 1680) 50 x 45 m: in the game thin loop roads on a lawn round the long house; in the photo one asphalt yard with cars, and rock behind it.
 - (-2482, 1250) 25 x 22 m: in the game the villa has a crumpled grey fan of roof planes; in the photo a hipped dark grey roof with bays, dormers and a tower.
-- (-2465, 1275) 30 x 40 m: in the game lawn with two small sand squares; in the photo the yard of a preschool: sand, play equipment, a fenced sand pit and gravel.
-- (-2240, 1600) 40 x 60 m: in the game lawn with winding paths and slab patches; in the photo a preschool yard with sand, a fenced round play hill and equipment.
 - (-3890, 2018) 45 x 25 m: in the game Röda Sten has a dark brown flat roof; in the photo a grey one with a big pale triangular painting on it.
 - (-3725, 2075) 20 x 50 m: in the game a bent grey metal roof; in the photo a smooth roof almost covered by solar panels, on a straight-sided house.
 - (-3535, 1895) 32 x 30 m: in the game the ruin of Älvsborg castle has a closed grey ribbed roof; in the photo grey too but smooth and without edges.
@@ -170,7 +168,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-3375, 2210) 70 x 60 m: in the game a nearly empty slab field; in the photo a yard with three low sheds, stacks of stone, machines and about 20 cars south and east of the red-roofed house (materials yard, perhaps temporary).
 - (-3182, 2288) 40 x 50 m: in the game lawn with a clump of bushes beside the house at the corner; in the photo a terraced garden with stone walls, stairs and raised beds, and asphalt round the house.
 - (-3130, 2200) 60 x 110 m: in the game the depot's track fan lies on beige concrete; in the photo on red-brown gravel.
-- (-3005, 1957) 45 x 30 m: in the game lawn with two small sand squares round the flat grey house; in the photo a preschool yard with sand, play equipment and sheds.
 - (-2850, 1870) 50 x 50 m: in the game the round yard between the houses is a lawn with a few flat grey spots; in the photo a rough knoll of bare rock with trees.
 - (-2660, 1968) 50 x 20 m: in the game lawn; in the photo a paved yard, a garden with a white curved fence and a car park.
 - (-2225, 1835) 18 x 50 m: in the game a green lawn with kerb all round and no cars; in the photo a strip with one big tree and some 25 cars parked slantwise along it.
@@ -179,16 +176,10 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-2930, 2830) 55 x 60 m: in the game two thin bent roads round a sand patch; in the photo a wide gravel place all round the chapel, with a ring of trees.
 - (-2715, 2480) 110 x 90 m: the big school's hipped roof lacks about 15 green dormers and vents of copper, 1 to 2 m each, along the ridges and eaves.
 - (-2665, 2940) 50 x 45 m: in the game pale sand with two short dead-end roads; in the photo an asphalt yard with about 12 parked cars.
-- (-2455, 2570) 22 x 110 m: in the game the long courtyard is lawn with ragged grey spots; in the photo two chequered paved squares, a red-brown paved one, and beds with trees.
 - (-2347, 2918) 32 x 34 m: in the game the church has a low pale blue-grey roof; in the photo a dark slate roof with a high nave and a spire that casts a long shadow.
 - (-2280, 2850) 250 x 280 m: in the game the gardens of the terraces and villas are one shared lawn with a path through the middle; in the photo each has its own hedge, beds, trees and terrace.
-- (-2218, 2642) 30 x 30 m: in the game the little square among the villas is weedy sand; in the photo a neat pink gravel yard with a sand pit and play equipment, grass round it.
-- (-2093, 2545) 25 x 30 m: in the game a ring path on grass; in the photo a play place with turquoise water-like surfaces, and paving all along the preschool.
 - (-3037, 3080) 14 x 90 m: in the game a narrow footpath and lawn beside the crematorium's long low house; in the photo a paved drive 10 m wide with parked cars.
 - (-2555, 3385) 40 x 100 m: in the game the tall part of the care home has one level roof; in the photo a higher middle 15 m wide with lower strips on both sides.
-- (-2443, 3368) 38 x 28 m: in the game the preschool's yard is weedy sand; in the photo sand and green safety ground with play equipment inside a fence.
-- (-2322, 3065) 20 x 45 m: in the game lawn; in the photo a preschool yard of pale sand with play equipment inside a fence.
-- (-2243, 3027) 34 x 34 m: in the game the courtyard of the green-roofed houses is lawn with two rows of bushes; in the photo a square of grey gravel with a bright blue flower-shaped pool, and hedges round it.
 
 ## T41: Gamlestaden, Bagaregården, Lunden (30)
 - **(2290, -1950)** 110 x 130 m: in the game a dark roof with some 60 separate white boxes in a grid; in the photo a light blue-grey continuous sawtooth roof, plain and flat in the north-east.
