@@ -116,7 +116,7 @@ const SURFACES = {
   dancepurple: ['#8a4a8c', ASPHALT, '#ffffff', 0], // yards/kvillebacken-dance.js
   grating: ['#2d2f30', ASPHALT, '#ffffff', 0], // yards/frihamnen-paint.js
   gridstone: ['#6f6860', ASPHALT, '#ffffff', 0], playred: ['#b0354c', ASPHALT, '#ffffff', 0], // painted games: yards/ramberg-yard-ground.js
-  tartan: ['#8a4a3b', ASPHALT, '#e6e2da', 0.9], clay: ['#94674f', SOIL, '#ece6dc', 0.9], sand: ['#c0aa82', SOIL, '#3f62a0', 0.95], gravel: ['#a8998d', GRAVEL, '#d6d2c8', 0.35], greygravel: ['#8a857e', GRAVEL, '#ffffff', 0], redgravel: ['#958177', GRAVEL, '#ffffff', 0],
+  tartan: ['#8a4a3b', ASPHALT, '#e6e2da', 0.9], clay: ['#94674f', SOIL, '#ece6dc', 0.9], sand: ['#c0aa82', SOIL, '#3f62a0', 0.95], beachsand: ['#b3a48d', SOIL, '#ffffff', 0], gravel: ['#a8998d', GRAVEL, '#d6d2c8', 0.35], greygravel: ['#8a857e', GRAVEL, '#ffffff', 0], redgravel: ['#958177', GRAVEL, '#ffffff', 0],
   ballcourt: ['#5088a6', ASPHALT, '#ffffff', 0], pink: ['#ae7b71', ASPHALT, '#ffffff', 0], teal: ['#3f9a82', ASPHALT, '#ffffff', 0], blue: ['#2b78ab', ASPHALT, '#ffffff', 0], sea: ['#4f8a80', ASPHALT, '#ffffff', 0], sky: ['#86a9b5', ASPHALT, '#ffffff', 0], lime: ['#95ad4d', ASPHALT, '#ffffff', 0], orange: ['#c98b50', ASPHALT, '#ffffff', 0], rubber: ['#50664f', ASPHALT, '#ffffff', 0], court: ['#968a79', ASPHALT, '#ffffff', 0], slab: ['#77766f', ASPHALT, '#ffffff', 0], rubble: ['#6e6b62', GRAVEL, '#ffffff', 0], mud: ['#6b6153', GRAVEL, '#ffffff', 0], grit: ['#5f6061', GRAVEL, '#ffffff', 0], straw: ['#85754c', LAWN, '#ffffff', 0],
   pale: ['#b5a98f', GRAVEL, '#ffffff', 0], stone: ['#98958a', ASPHALT, '#ffffff', 0], bark: ['#8a6a45', SOIL, '#ffffff', 0], red: ['#8e4735', ASPHALT, '#ecdfd4', 0.8], faded: ['#785652', ASPHALT, '#d9cfca', 0.6],
 };

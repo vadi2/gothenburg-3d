@@ -7,6 +7,7 @@
 //            'along' a copy shifted sideways (courses stay in line: bricks, boards)
 //   shift    how far 'along', in widths of the picture: a whole number of slabs or boards, so that joints meet
 //   flat     0..1: how much of the slow change of colour over the whole picture is taken out, or it shows as a grid
+//   clean    0..1: how much of its stains and patches is taken out too. Wear is drawn where a house is meant to have it, not repeated on every wall
 //   grain    for a photo of nothing but fine grain, 0..1: how much of its contrast and relief is laid. Standard then takes away more at a low angle
 //   flush    bricks whose joints were raked out deep, which Gothenburg's are not: fills them nearly up to the face, and makes the mortar
 //            this much lighter in red, green and blue
@@ -18,7 +19,7 @@ export const MATERIALS = {
   'brick-red': { source: 'medieval_red_brick', size: [2, 2], break: 'along', flat: 0.8 },
   'brick-yellow': { source: 'brick_wall_12', size: [1.8, 1.7], break: 'along', flat: 0.8, flush: [1.1, 1.2, 1.25] },
   'brick-dark': { source: 'brick_wall_10', size: [1.9, 1.8], break: 'along', flat: 0.8 },
-  'plaster-smooth': { source: 'painted_plaster_wall', size: [2.6, 2.6], break: 'turn', flat: 0.6 },
+  'plaster-smooth': { source: 'painted_plaster_wall', size: [2.6, 2.6], break: 'turn', flat: 0.8, clean: 0.8 },
   'plaster-rough': { source: 'plastered_wall', size: [2, 2], break: 'turn', flat: 0.8 },
   'granite-blocks': { source: 'medieval_blocks_03', size: [2.2, 2.2], break: 'along', flat: 0.7 },
   'granite-slabs': { source: 'granite_tile_03', size: [1.8, 1.8], break: 'along', shift: 1 / 3, flat: 0.8 },
