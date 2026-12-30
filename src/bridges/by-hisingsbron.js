@@ -29,7 +29,7 @@ export const BREAKWATERS = [
   [[252, 1055.6], [269.9, 1072.6], [295.4, 1097.3], [309.8, 1111.7], [323.4, 1121.6], [333.6, 1127.8], [347.2, 1135.8], [362.5, 1145.4], [379.5, 1156.2], [391.9, 1165.6]],
   [[464.5, 1209.7], [570.9, 1276.5]],
 ];
-const EVERY = 7.4, WALL = 3.4, PILE = 4.5; // m: from pile to pile; above the water: top of the planks, top of the piles
+const EVERY = 7.4, RIB = 1.5, WALL = 3.4, PILE = 4.5; // m: from pile to pile, and between the thinner ones on the side of the fairway (a guess); above the water: top of the planks, top of the piles
 /** Single piles, m east and north. */
 const PILES = [[489.4, 1259], [497.4, 1247.8], [454.3, 1218.7], [540.2, 1269.9], [382.6, 1189.6], [317.1, 1144.5]];
 
@@ -68,7 +68,8 @@ export function drawByHisingsbron(structure, ground) {
     line.slice(1).forEach((b, i) => {
       const a = line[i], sea = street(a) - DROP, l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (a[1] - b[1]) / l, ny = (b[0] - a[0]) / l; // n: away from the fairway
       const off = ([e, n], o) => [e + nx * o, n + ny * o];
-      solid([off(a, -0.12), off(b, -0.12), off(b, 0.12), off(a, 0.12)], sea - 0.5, sea + WALL, 'wood', 'pile');
+      solid([off(a, -0.12), off(b, -0.12), off(b, 0.12), off(a, 0.12)], sea - 0.5, sea + WALL, 'wood', 'wood');
+      for (let k = 0, n = Math.round(l / RIB); k < n; k++) { const p = off(mid(a, b, (k + 0.5) / n), -0.2); structure.beam(at(p, sea - 0.5), at(p, sea + WALL - 0.25 - 0.3 * ((k * 0.618) % 1)), 0.13, 0.12, 'pile'); }
       for (const h of [WALL, 1.6]) structure.beam(at(off(a, 0.12), sea + h), at(off(b, 0.12), sea + h), 0.17, 0.17, 'wood');
       for (; next < l; next += EVERY) { const p = off(mid(a, b, next / l), 0.4); structure.beam(at(p, sea - 0.5), at(p, sea + PILE), 0.18, 0.16, 'pile'); }
       next -= l;
