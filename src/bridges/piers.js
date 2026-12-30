@@ -6,6 +6,7 @@ import { inDock } from './pontoons.js';
 import { inPool } from './harbour-pool.js';
 import { BELLEVUE_JETTIES } from './bellevue-jetties.js';
 import { ERIKSBERG_DECK } from './eriksberg-deck.js';
+import { byHouseboats } from '../landmarks/ringon-houseboats.js';
 import { HARBOUR_MOUTH, REPLACED } from './harbour-mouth.js';
 
 const ABOVE = 0.2;    // m over the quay, below the platforms round houses and the jetties with a footpath
@@ -44,6 +45,7 @@ export function planPiers(lines, shore, deckAt, ground) {
     const xz = [...flatToXZArray(p)], n = xz.length, closed = n > 6 && Math.hypot(xz[0] - xz[n - 2], xz[1] - xz[n - 1]) < 0.2;
     if (inDock((xz[0] + xz[n - 2]) / 2, (xz[1] + xz[n - 1]) / 2)) continue; // afloat: pontoons.js
     if (inPool(xz[0], xz[1])) continue; // harbour-pool.js
+    if (byHouseboats((xz[0] + xz[n - 2]) / 2, (xz[1] + xz[n - 1]) / 2)) continue; // it draws its own, afloat
     if (REPLACED.some(([x, z]) => Math.hypot((xz[0] + xz[n - 2]) / 2 - x, (xz[1] + xz[n - 1]) / 2 - z) < 0.5)) continue;
     let edge = closed ? xz.slice(0, n - 2) : strip(xz);
     const size = Math.abs(areaOf(edge));

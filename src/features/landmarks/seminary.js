@@ -3,7 +3,7 @@
 // The outline, the doors and the outside stairs are the map's. The front is read off three photographs taken from the park's main path and one of
 // 1935 (looked at only); heights are scaled in them by the widths on the map and by where the camera stood on the terrain.
 // Guesses: the long sides and the whole back (drawn after the front's wings), the windows of the foot, and what the ten steps look like close up.
-// Local frame: x along the front to the south, the park at +z, y = 0 a good metre above the terrace, where the foot of the photographs' towers starts.
+// Local frame: x along the front to the south, the park at +z, y = 0 a metre above the terrace (its `door` is where the ground lies that high), where the foot of the photographs' towers starts.
 import { paint } from '../../core/landmark-kit.js';
 import { onto } from './corner-turrets.js';
 import { edges, rect } from './facade.js';
@@ -22,7 +22,7 @@ const WINGS = [[-23.2, -10, -20.9, 0.9], [8.9, 22, -21.6, 0.3]];
 const FLIGHT = [2.7, 6.3], DEEP = 1.6; // the two outside stairs run along the front between these distances from the middle
 
 export default [{
-  name: 'The seminary in Seminarieparken', at: [-672, 1794], origin: [-672.2, 1790.3], heading: 239.2, door: [6, 1.6], build: seminary, fine: true,
+  name: 'The seminary in Seminarieparken', at: [-672, 1794], origin: [-672.2, 1790.3], heading: 239.2, door: [17, 1.5], build: seminary, fine: true,
   solids: [rect(L1, -FLIGHT[0], 0, DEEP), rect(FLIGHT[0], R0, 0, DEEP)],
 }];
 

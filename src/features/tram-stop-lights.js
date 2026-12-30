@@ -42,19 +42,20 @@ function* build(ctx, buildings) {
   const near = (grid, x, z, r) => { for (const p of grid.near(x, z, r)) if (Math.hypot(p[0] - x, p[1] - z) < r) return true; return false; };
 
   const tiles = new Map(), lit = new Grid(DARK);
-  let roofs = 0;
+  let roofs = 0; const under = []; // x, y, z of every tube
   for (const b of buildings) {
     if (!b.open || b.c !== 'shelter' || b.r[0].length !== 8) continue;
     const p = flatToXZArray(b.r[0]), x = (p[0] + p[2] + p[4] + p[6]) / 4, z = (p[1] + p[3] + p[5] + p[7]) / 4;
     const roof = near(stops, x, z, AT_STOP) && ctx.roofAt(x, z);
     if (!roof) continue;
     const tile = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
-    if (!tiles.has(tile)) tiles.set(tile, { at: [], col: [] });
-    for (const [px, pz] of underRoof(ctx, tiles.get(tile), roof)) take(lit, px, pz);
+    if (!tiles.has(tile)) tiles.set(tile, { tubes: { at: [], col: [] }, thrown: { at: [], col: [] } });
+    for (const [px, py, pz] of underRoof(ctx, tiles.get(tile), roof)) { take(lit, px, pz); under.push(px, py, pz); }
     roofs++;
     yield;
   }
-  ctx.scene.add(glow(ctx, tiles.values()));
+  ctx.scene.add(glow(ctx, [...tiles.values()]));
+  ctx.ceilingLamps = [...ctx.ceilingLamps ?? [], ...under]; // for src/webgpu, which works out what they throw; always a new list
 
   for (let n = 0; n < PATIENCE && (!ctx.lampHeads || ctx.kerbLamps?.done === false); n++) yield true;
   const heads = ctx.lampHeads;
@@ -82,7 +83,7 @@ function* build(ctx, buildings) {
 }
 
 /** Adds the light of one roof with four corners: strips along its middle, its underside, and the ground below. Returns where the strips hang. */
-function underRoof(ctx, { at, col }, roof) {
+function underRoof(ctx, { tubes: bright, thrown }, roof) {
   const p = roof.o, d = (i, j) => Math.hypot(p[2 * j] - p[2 * i], p[2 * j + 1] - p[2 * i + 1]), turn = d(1, 2) > d(0, 1) ? 1 : 0;
   const [ax, az, bx, bz, cx, cz, ex, ez] = Array.from({ length: 8 }, (_, k) => p[(2 * turn + k) % 8]); // a to b is a long side, b to c a short one
   const L = Math.hypot(bx - ax, bz - az), W = Math.hypot(cx - bx, cz - bz), leftwards = (bx - ax) * (cz - bz) - (bz - az) * (cx - bx) > 0;
@@ -96,7 +97,7 @@ function underRoof(ctx, { at, col }, roof) {
   const tubes = Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * EVERY);
   const from = (s, o, r) => Math.max(0, 1 - Math.hypot(Math.max(0, Math.min(...tubes.map((t) => Math.abs(s - t))) - long / 2), o) / r) ** 2;
   /** A sheet from (s0, o0) to (s1, o1) in n x m pieces: y(x, z, s, o) its height, much(s, o) its brightness. */
-  const sheet = (s0, o0, s1, o1, k, m, y, much, down) => {
+  const sheet = ({ at, col }, s0, o0, s1, o1, k, m, y, much, down) => {
     const corner = (i, j) => { const s = s0 + ((s1 - s0) * i) / k, o = o0 + ((o1 - o0) * j) / m, [x, z] = place(s, o); return [x, y(x, z, s, o), z, much(s, o)]; };
     const grid = Array.from({ length: k + 1 }, (_, i) => Array.from({ length: m + 1 }, (__, j) => corner(i, j)));
     for (let i = 0; i < k; i++) for (let j = 0; j < m; j++) {
@@ -106,13 +107,13 @@ function underRoof(ctx, { at, col }, roof) {
     }
   };
   const top = (x, z, s, o) => ceiling(x, z, o / (W / 2)), floor = (x, z) => ctx.heightAt(x, z, roof.high ? Infinity : undefined);
-  for (const t of tubes) sheet(t - long / 2, -0.05, t + long / 2, 0.05, 1, 1, (x, z, s) => top(x, z, s, 0) - 0.09, () => 1, true);
+  for (const t of tubes) sheet(bright, t - long / 2, -0.05, t + long / 2, 0.05, 1, 1, (x, z, s) => top(x, z, s, 0) - 0.09, () => 1, true);
   const k = Math.ceil(L), a = L / 2, b = W / 2;
-  sheet(-a, -b, a, b, k, 8, (x, z, s, o) => top(x, z, s, o) - 0.045, (s, o) => 0.06 + 0.22 * from(s, o, 1.3), true);
-  if (roof.ceiling) sheet(-a, -b, a, b, k, 8, (x, z, s, o) => top(x, z, s, o) + 0.045, (s, o) => 0.05 + 0.1 * from(s, o, 1.3), false); // the milky sheet lets some through
-  sheet(-a - SPILL, -b - SPILL, a + SPILL, b + SPILL, Math.ceil(L + 2 * SPILL), Math.ceil(W + 2 * SPILL),
+  sheet(thrown, -a, -b, a, b, k, 8, (x, z, s, o) => top(x, z, s, o) - 0.045, (s, o) => 0.06 + 0.22 * from(s, o, 1.3), true);
+  if (roof.ceiling) sheet(thrown, -a, -b, a, b, k, 8, (x, z, s, o) => top(x, z, s, o) + 0.045, (s, o) => 0.05 + 0.1 * from(s, o, 1.3), false); // the milky sheet lets some through
+  sheet(thrown, -a - SPILL, -b - SPILL, a + SPILL, b + SPILL, Math.ceil(L + 2 * SPILL), Math.ceil(W + 2 * SPILL),
     (x, z) => { const y = floor(x, z); return y + lift(ctx, x, z, roof.high ? y : undefined); }, (s, o) => 0.16 * from(s, o, b + SPILL), false);
-  return tubes.map((t) => place(t, 0));
+  return tubes.map((t) => { const [x, z] = place(t, 0); return [x, top(x, z, t, 0) - 0.1, z]; });
 }
 
 /** How far above the ground light at x,z must lie to clear what it shines on, there and close by. Lower things look washed out by it. */
@@ -131,9 +132,9 @@ function lift(ctx, x, z, y) {
 }
 
 function glow(ctx, tiles) {
-  const { THREE } = ctx, group = new THREE.Group(), material = new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false });
+  const { THREE } = ctx, group = new THREE.Group(), tubes = new THREE.MeshBasicMaterial({ name: 'stop-tubes', vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false });
   // Haze takes light away and adds none of its own, or it would be there twice. It also has to have fog for VIEW to count (core/perf.js).
-  material.onBeforeCompile = (shader) => {
+  tubes.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <fog_fragment>', `
       vec3 bare = gl_FragColor.rgb;
       #include <fog_fragment>
@@ -141,9 +142,11 @@ function glow(ctx, tiles) {
         gl_FragColor.rgb = bare * (1.0 - fogFactor);
       #endif`);
   };
-  material.customProgramCacheKey = () => 'tram-stop-lights';
+  tubes.customProgramCacheKey = () => 'tram-stop-lights';
+  const thrown = tubes.clone(); // src/webgpu leaves this one out by its name: it works out what the tubes throw
+  thrown.name = 'stop-light-thrown'; thrown.onBeforeCompile = tubes.onBeforeCompile; thrown.customProgramCacheKey = tubes.customProgramCacheKey;
   group.name = 'tram-stop-lights';
-  for (const { at, col } of tiles) {
+  for (const [{ at, col }, material] of tiles.flatMap((t) => [[t.thrown, thrown], [t.tubes, tubes]])) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -151,6 +154,6 @@ function glow(ctx, tiles) {
     mesh.renderOrder = LAMPLIGHT; mesh.matrixAutoUpdate = false; mesh.raycast = () => {}; mesh.userData.maxDist = VIEW;
     group.add(mesh);
   }
-  ctx.sky.onChange(({ night }) => { material.color.setScalar(night); group.visible = night > 0.02; });
+  ctx.sky.onChange(({ night }) => { tubes.color.setScalar(night); thrown.color.setScalar(night); group.visible = night > 0.02; });
   return group;
 }

@@ -68,7 +68,7 @@ function theatre(p, f, drop) {
 
   const LAMP = { bar: SASH, frame: TRIM };
   const lowWindow = (w) => { f.window(...w, 0.85, 1.4, 2.8, { ...LAMP, arch: true, fw: 0.12, out: 0.07, bars: [1, 2] }); arch(w, 2.95, 0.86, 1.38, 0.06, JOINT, 9); arch(w, 2.95, 0.86, 1.4, 0.1, LOW, 9, 0.04); };
-  const doorway = (w) => { f.window(...w, 0.02, 1.7, 3.75, { arch: true, glass: DOOR, panes: true, fan: true, frame: TRIM, fw: 0.12, out: 0.07, bars: [1, 1] }); arch(w, 2.92, 1, 1.4, 0.06, JOINT, 9); arch(w, 2.92, 1, 1.42, 0.1, LOW, 9, 0.04); };
+  const doorway = (w) => { f.door(...w, 3.77, 1.7, { arch: true, glass: DOOR, panes: true, fan: true, frame: TRIM, fw: 0.12, out: 0.07, bars: [1, 1] }); arch(w, 2.92, 1, 1.4, 0.06, JOINT, 9); arch(w, 2.92, 1, 1.42, 0.1, LOW, 9, 0.04); };
   /** Tall window of the main floor, between flat strips under a straight ledge, and the smaller one with a drip moulding over it. */
   const midWindow = (w) => {
     const [x, z, nx, nz] = w;

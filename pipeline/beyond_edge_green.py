@@ -158,9 +158,15 @@ def main(raw="data-raw", out="public/data"):
         parts, _ = ndimage.label(green)
         green &= (np.bincount(parts.ravel()) >= crowns.STANDS * crowns.FINE ** 2)[parts]
         under, conifers = ndimage.uniform_filter(green.astype(np.float32), 6) > 0.8, cKDTree(city[needle])
+        stands = crowns.stands_by(raw, tall, west, north)
+        for sort in found:
+            found[sort] = [p for p in found[sort] if np.hypot(*(np.array(crowns.FELLED) - p[:2]).T).min() > 1]
         for sort in ("any", "broad"):  # a trunk under a green crown, or beside a surveyed conifer, is that conifer
             q = np.array(found[sort])
-            found[sort] = q[~((conifers.query(q)[0] <= crowns.SAME) | (inside(under, q) if sort == "any" else False))]
+            shaded = inside(under, q) if sort == "any" else np.zeros(len(q), bool)
+            lawn = shaded & ~inside(forest, q)
+            shaded[lawn] = stands(q[lawn])  # not in the shadow of its bare neighbour
+            found[sort] = q[~((conifers.query(q)[0] <= crowns.SAME) | shaded)]
         old = np.concatenate([np.reshape(v, (-1, 2)) / 10 for v in data["trees"].values()])
         known = np.concatenate([old, *(np.array(v) for v in found.values())])
         # The city's surveyed trees, unless they are mapped or a house stands there by now
@@ -172,11 +178,16 @@ def main(raw="data-raw", out="public/data"):
         i, j = (v.ravel() for v in np.meshgrid(np.arange(n), np.arange(n)))
         spot = np.c_[west + (i + rand.uniform(0.15, 0.85, n * n)) * crowns.STAND, north - (j + rand.uniform(0.15, 0.85, n * n)) * crowns.STAND]
         spot = spot[inside(green, spot) & shapely.contains_xy(strip, spot)]
-        found["scotspine"] = spot[cKDTree(known).query(spot)[0] > 3.4]
+        spot = spot[cKDTree(known).query(spot)[0] > 3.4]
+        lawn = np.flatnonzero(~inside(forest, spot))
+        shadow = lawn[~stands(spot[lawn])]
+        found["scotspine"] = np.delete(spot, shadow, 0)
+        print(f"{name}: {len(shadow)} of {len(lawn)} evergreens outside woods were shadows")
         known = np.concatenate([known, found["scotspine"]])
         # One under each crown that is on no map
         shut = forest | built | road | painted(full, west, north, side) | ~painted([strip], west, north, side)
         found["seen"] = canopy.tops(tall, known, shut, west, north)
+        found["seen"] = found["seen"][cKDTree(crowns.FELLED).query(found["seen"])[0] > 5]
         for sort, places in found.items():
             q = crowns.snapped(np.reshape(places, (-1, 2)))
             data["trees"].setdefault(sort, []).extend(int(v) for v in q[~shapely.contains_xy(margin, q / 10)].ravel())  # one that is now on the line would be the city's next time

@@ -1,6 +1,6 @@
 // Nobody looks in under a roof and out at the other side: houses with wings have a wall under every end of a ridge. Without a browser, in a few seconds.
 // Usage: node tests/open-gables.mjs
-// run-all: 10 s
+// run-all: 40 s
 import { readFileSync } from 'node:fs';
 import { settleHeights } from '../src/buildings/classify.js';
 import { inside, orientedBox } from '../src/buildings/shapes.js';
