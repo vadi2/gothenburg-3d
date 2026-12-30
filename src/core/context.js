@@ -140,8 +140,11 @@ export function createContext({ renderer, scene, camera, onProgress }) {
       return null;
     },
 
-    /** fn(x, z): a roof one can ride under there, as {under, top} (heights of its two sides), or null. */
-    addRoof(fn) { roofFns.push(fn); },
+    /**
+     * fn(x, z): a roof one can ride under there, as {under, top} (heights of its two sides), or null.
+     * box: {minx, minz, maxx, maxz} round all of it, if it stands in one place: fn is asked only in there. A landing asks for hundreds of spots.
+     */
+    addRoof(fn, box) { roofFns.push(box ? (x, z) => (x < box.minx || x > box.maxx || z < box.minz || z > box.maxz ? null : fn(x, z)) : fn); },
     /** The roof over (x, z) that one can ride under, or null under the open sky. */
     roofAt(x, z) {
       for (const fn of roofFns) { const r = fn(x, z); if (r) return r; }
