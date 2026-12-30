@@ -1,5 +1,5 @@
 # Sandarna's care home: the map drew one outline of one height. By the city's survey of the roofs and its aerial photo of 2025 (both CC0): the wing along the north and its bend, a floor lower the rest of the wing by the
-# street, in the northern wing's top floor a roof terrace open to the yard, and along the yard a strip one floor high under a planted roof. How deep the terrace lies is judged from its shadow.
+# street, in the northern wing's top floor a roof terrace open to the yard, and along the yard a strip one floor high under a planted roof. How deep the terrace lies is judged from its shadow. The old outline had a corner of 21 m2 more by the school, (-3526, 2394), where the survey has none.
 LEVEL = {"e": 1, "rs": "flat"}
 BLOCKS = [
     ((-35642, -23509), 11, [

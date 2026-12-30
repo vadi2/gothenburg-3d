@@ -34,7 +34,7 @@ const ledges = (ctx) => LEDGES.flatMap((line) => line.slice(1).flatMap(([bx, bz]
 function shades(ctx) {
   const [x, z, half] = CLOTH, k = kit(x, ctx.heightAt(x, z), z, 0.74);
   k.box(2 * half, 0.12, 2 * half, 0, 2.75, 0, LINEN);
-  for (const u of [-1, 1]) for (const v of [-1, 1]) { const w = half - 0.12; k.box(0.09, 3.1, 0.09, u * w, 1.2, v * w, STEEL); k.block(ctx, u * w - 0.1, v * w - 0.1, u * w + 0.1, v * w + 0.1); }
+  for (const u of [-1, 1]) for (const v of [-1, 1]) { const w = half - 0.65; /* clear of the footway beside it */ k.box(0.09, 3.1, 0.09, u * w, 1.2, v * w, STEEL); k.block(ctx, u * w - 0.1, v * w - 0.1, u * w + 0.1, v * w + 0.1); }
   return [...k.parts, ...PARASOLS.flatMap(([px, pz, r]) => {
     const q = kit(px, ctx.heightAt(px, pz), pz, 0);
     q.part(new ConeGeometry(r, 0.5, 8).translate(0, 2.55, 0), CREAM); q.part(new CylinderGeometry(0.03, 0.03, 2.6, 6).translate(0, 1.2, 0), STEEL);

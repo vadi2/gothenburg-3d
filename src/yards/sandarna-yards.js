@@ -33,8 +33,8 @@ export const SANDARNA_KEPT = [...CUT, ...CARE, ...GARDEN.slice(1)].map(([, r]) =
 
 /** The blasted rock between the wall and the steps, for placed-rocks.js: x, z, half its length, turn, shape. */
 export const CUT_ROCKS = [
-  [-3436.6, 2424.6, 3.6, 1.2, 1], [-3434.4, 2428.4, 3.4, 1.4, 0], [-3436.2, 2431.6, 3.8, 1.35, 2], [-3433, 2434.6, 3.4, 1.1, 1], [-3435, 2438.4, 4, 1.25, 0], [-3431.8, 2440.6, 3.4, 1.3, 2], [-3433.6, 2445, 4, 1.2, 1],
-  [-3430.2, 2447.2, 3.6, 1.35, 0], [-3431.8, 2451.6, 4, 1.25, 2], [-3428, 2453.4, 3.8, 1.1, 1], [-3429.4, 2458, 4.2, 1.3, 0], [-3425, 2458.4, 4, 0.9, 1], [-3427, 2464, 4.2, 1.2, 2], [-3422, 2462.4, 4, 0.8, 0], [-3423.4, 2467.8, 4, 0.9, 1],
+  [-3436.6, 2424.6, 3.6, 1.2, 1], [-3434.4, 2428.4, 3.4, 1.4, 0], [-3435.9, 2431.5, 3.8, 1.35, 2], [-3433, 2434.6, 3.4, 1.1, 1], [-3433.5, 2437.9, 4, 1.25, 0], [-3431.8, 2440.6, 3.4, 1.3, 2], [-3431.9, 2444.5, 4, 1.2, 1],
+  [-3430.2, 2447.2, 3.6, 1.35, 0], [-3429.6, 2450.9, 4, 1.25, 2], [-3428, 2453.4, 3.8, 1.1, 1], [-3427.4, 2457.4, 4.2, 1.3, 0], [-3425, 2458.4, 4, 0.9, 1], [-3425.4, 2463.5, 4.2, 1.2, 2], [-3422, 2462.4, 4, 0.8, 0], [-3423.4, 2467.8, 4, 0.9, 1],
 ];
 
 /** The materials yard. The large stacks are blocks of pale stone or full white bags on pallets: which, the photo does not show. */
@@ -47,22 +47,22 @@ export const SANDARNA_GOODS = [
   ['container', -0.7, ['slate'], 1, [1.24, 1, 1.38], ...rows(-3405.7, 2190.2, -0.7, 3.06, 0, 5, 1)], // five cabins side by side under grey roofs
   ['timber', STREET, ['white', 'white', 'pale'], 1, [1, 1, 0.24], ...rows(-3357.8, 2227.4, STREET, 1.32, 1.3, 6, 6)],
   ['timber', STREET, ['white', 'white', 'pale'], 1, [1, 1, 0.24], ...rows(-3357.6, 2242, STREET, 1.32, 1.3, 7, 4, (i, j) => j < 2 && i > 4)],
-  ['container', 0.35, ['blue'], 1, [1, 1, 1], [-3385.6, 2227]],
+  ['container', 0.35, ['blue'], 1, [1, 1, 1], [-3384.8, 2227.4]],
   ['container', 0.1, ['slate'], 1, [1.1, 0.8, 0.8], [-3364, 2234.6]],
   ['skip', 0.4, ['rust'], 1, null, [-3379.6, 2192.2]], ['skip', 0.1, ['orange'], 1, [0.9, 0.9, 0.6], [-3367.7, 2238.4], [-3365.4, 2240.4]],
   ['pallets', 0.2, null, 1, null, [-3370, 2229.4], [-3368.7, 2231.8], [-3367.3, 2233.4], [-3370.2, 2232.6], [-3382.6, 2222.6], [-3380.6, 2223.6], [-3378.2, 2222.8], [-3376.4, 2216.2], [-3377.6, 2214.6]],
-  ['timber', 0.9, ['wood', 'pale'], 1, null, [-3393.4, 2236.6], [-3390.8, 2234.6]],
-  ['pipes', 0.5, null, 1, null, [-3392.4, 2243]],
+  ['timber', 0.9, ['wood', 'pale'], 1, null, [-3388.4, 2239], [-3387.4, 2237.7]],
+  ['pipes', 0.8, null, 1, null, [-3385, 2233.4]],
 ];
 /** features/terrain-yards.js makes nothing up here: from the houses to the street. */
 export const SANDARNA_WORKS = [[-3425, 2182, -3408, 2160, -3336, 2226, -3330, 2262, -3392, 2262, -3400, 2239, -3388, 2224, -3424, 2191]];
 
-/** Cars on the bare ground (three more stand south-west of the house, where the game has a wall and grass): which way they point, their middles. */
+/** Cars on the bare ground (five more stand south and south-west of the house, where the game has a wall and grass): which way they point, their middles. */
 export const SANDARNA_CARS = [
-  [[0.4, -0.917], [[-3402.8, 2182.4], [-3399.2, 2185.6]]], [[0.95, 0.3], [[-3388.2, 2207]]], [[0.55, -0.83], [[-3417, 2225], [-3414.4, 2228.4]]], [[0.7, -0.71], [[-3339.4, 2244.8]]],
+  [[0.4, -0.917], [[-3402.8, 2182.4], [-3399.2, 2185.6]]], [[0.95, 0.3], [[-3388.2, 2207]]], [[0.7, -0.71], [[-3339.4, 2244.8]]],
 ];
-/** The yellow machine by the house: x, z, the way it looks in rad. */
-export const SANDARNA_LOADER = [-3396.4, 2243.6, 2.4];
+/** The yellow machine: x, z, the way it looks in rad. In the photo it stands 19 m and the pipes 12 m further south-west, where the game's ground is a bank. */
+export const SANDARNA_LOADER = [-3380.6, 2233, 0.8];
 
 /** Four broad steps of concrete to sit on, falling to the east: the middle of the lowest one, the way along them, how long, how deep and how high each is. */
 export const SEATS = { at: [-3422.9, 2445.4], along: [0.4, 0.917], long: 11.6, deep: 1.2, high: 0.42, n: 4 };
