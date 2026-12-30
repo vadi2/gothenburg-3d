@@ -1072,7 +1072,7 @@ function frameFor(c, T, r) {
 }
 // Three kinds of shopfront: painted wood with pilasters, slim aluminium, and glass set between stone piers.
 const CARVED = 0, SLIM = 1, PIERS = 2;
-const NEWER = new Set(['mode', 'elektronik', 'optiker', 'bank', 'resa', 'gym', 'klinik', 'apotek', 'kontor', 'tryck', 'frisor', 'halsa']);
+const NEWER = new Set(['mode', 'skor', 'elektronik', 'optiker', 'bank', 'resa', 'gym', 'klinik', 'apotek', 'kontor', 'tryck', 'frisor', 'halsa']);
 const frontFor = (type, r) => (NEWER.has(type) ? (r < 0.25 ? CARVED : r < 0.75 ? SLIM : PIERS) : r < 0.62 ? CARVED : r < 0.76 ? SLIM : PIERS);
 const ALUMINIUM = ['#26292c', '#3a3d40', '#4c4238', '#7f8587', '#d9d7d0'], PIER = ['#8d877c', '#a39a88', '#77736d', '#9a8472'];
 const CHAIRS = ['#26282a', '#6b4a2e', '#a67c48', '#3b5040', '#7f2d2a', '#d8d2c4'];
@@ -1268,7 +1268,7 @@ function hangingSign(t, s, atlas, T, late, night, h, y0) {
 }
 
 const ROUND = 20, TURN = Array.from({ length: ROUND }, (_, i) => [Math.cos((i * 2 * Math.PI) / ROUND), Math.sin((i * 2 * Math.PI) / ROUND)]);
-const TALL = new Set(['leaf', 'cup', 'cutlery', 'hammer', 'book', 'note', 'bed', 'sheaf', 'bean', 'wine', 'pot', 'wrap', 'pole', 'button', 'bun', 'lamp', 'chair', 'rug']); // pictures that an oval lying down would cut
+const TALL = new Set(['leaf', 'cup', 'cutlery', 'hammer', 'book', 'note', 'bed', 'sheaf', 'bean', 'wine', 'pot', 'wrap', 'pole', 'button', 'bun', 'lamp', 'chair', 'rug', 'bag']); // pictures that an oval lying down would cut
 /** A round sign, on old houses often an oval, painted on a disc with a rim, on two short chains. */
 function roundSign(t, u, y, d0, size, old, ic, glow) {
   const b = size * 0.46, a = old && t.s.seed % 2 < 1 && !TALL.has(signOf(t.s).icon) ? b * 1.25 : b, d = d0 + a, top = y + size / 2 + 0.03;
