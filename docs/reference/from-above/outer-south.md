@@ -51,15 +51,13 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-5993, 6095) 45 x 45 m: in the game a smooth lawn round the house; in the photo bare grey rock slabs south and north of it.
 - (-5829, 6619) 36 x 20 m: in the game flat grass beside the roundabout; in the photo a rock mound with dry grass, inside a cut lawn.
 
-## T02, T46: trees, parks, playgrounds, cemeteries, allotments (33)
+## T02, T46: trees, parks, playgrounds, cemeteries, allotments (25)
 - **(-3510, 5200)** 160 x 300 m: in the game the wood is thin: single round crowns 10 to 20 m apart on a smooth green floor; in the photo closed pine wood, crown to crown.
-- **(-2533, 5140)** 45 x 65 m: in the game lawn with four bushes; in the photo allotments with some 60 plots, sheds and paths.
 - **(-3440, 5470)** 240 x 190 m: in the game the wood north of the terraces is scattered single trees on a smooth dark lawn; in the photo dense pine wood.
 - **(950, 5438)** 115 x 95 m: in the game a bare lawn with two red sheds; on OpenStreetMap an area of allotment gardens on both sides of a path.
 - **(1085, 5790)** 300 x 350 m: in the game the cemetery Fassbergs kyrkogard is a bare lawn with a few loose pieces of path and not one grave; on OpenStreetMap a cemetery with about 15 footpaths, among them four long curved ones between (1060,5850) and (1200,5800).
 - **(-2720, 6110)** 130 x 280 m: in the game single trees 10 to 25 m apart on a smooth dark floor; in the photo dense pine wood with patches of rock.
 - **(4830, 6470)** 130 x 160 m: in the game the southern part of the cemetery Kikas kyrkogard is an empty lawn, path stubs end in it and not one grave is drawn; on OpenStreetMap a full net of about ten footpaths.
-- **(-1700, 6600)** 130 x 110 m: in the game an empty lawn with a few trees; in the photo a cemetery: many hundred graves in rows on red gravel paths, a lawn section with stones in the west, rows of trees in the south.
 - **(2467, 6663)** 126 x 100 m: in the game a bare lawn; on OpenStreetMap the allotment gardens Gardesplans odlingsomrade.
 - (690, 4200) 60 x 90 m: in the game lawn behind the houses; in the photo dense wood right up to them.
 - (1285, 4395) 10 to 20 m wide, over 120 m: in the game lawn on both sides of the main road; in the photo belts of wood on both sides, on to about (1330,4500).
@@ -68,18 +66,12 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (2937, 4268) 35 x 65 m: in the game rubble patches, broken paving and 8 trees; in the photo gardens with dense trees.
 - (3160, 4310) 45 x 120 m: in the game lawn and rubble between the railway and the industry; also at (3085,4230); in the photo a closed belt of wood.
 - (3900, 4200) 100 x 80 m: in the game a loose mixed wood with bright lawn between the trees; in the photo a dense dark wood of pine and spruce.
-- (-4748, 5165) 75 x 50 m: in the game lawn with about ten trees; in the photo a closed wood.
 - (-3705, 5300) whole wood, 300 x 300 m: in the game single trees stand far apart on a plain dark green floor; in the photo a closed pine wood with rock in it.
-- (-3410, 5200) 60 x 110 m: in the game the forest floor ends in straight edges and right angles, a dark block against bright lawn; in the photo the meadow has a soft edge along the trees.
 - (-4866, 5415) 130 m: in the game a few single small trees beside the main road; in the photo a dense double belt of trees with a cycle path in it.
-- (-4320, 5840) 45 x 90 m: in the game two thin rows of trees and lawn; in the photo a closed wood on the slope up to the house.
 - (-1952, 5850) 30 x 250 m: in the game lawn with a few trees and a dark band with a dead straight east edge between path and motorway; in the photo a thicket the whole way, reeds beside it.
 - (-190, 5700) 30 x 120 m: in the game about 12 trees in the valley; in the photo a closed strip of wood.
 - (400, 5965) 120 x 25 m: in the game a straw-coloured meadow behind the houses; in the photo a wooded slope with rock.
-- (-6040, 6080) 80 x 110 m: in the game open lawn with scattered trees and a few dark squares of forest floor; in the photo a closed pine wood on rock.
 - (-4000, 6080) about 70 x 60 m: in the game small single bushes on the lawn; in the photo groups of large trees, and boulders and a small terrace with a white parasol at -3969,6098.
-- (-2901, 6398) 55 x 32 m: in the game a grid of paths on plain lawn; in the photo allotments, every square with beds, frames and sheds.
-- (-2512, 6080) 45 x 110 m: in the game a bright lawn with stepped, right-angled edges in the wood; in the photo wood, with a gravel clearing of 15 x 35 m beside the road.
 - (-377, 6365) 20 x 90 m: in the game lawn beside the road; in the photo a belt of bushes and trees with a path along it.
 - (-35, 6100) 85 x 110 m: in the game a straw-coloured meadow with about 15 trees; the same at (-30,6200); in the photo dense scrub and young wood with bare rock.
 - (230, 6290) about 120 m: in the game no trees along the street; in the photo rows of street trees.
