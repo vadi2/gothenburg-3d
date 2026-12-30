@@ -206,6 +206,23 @@ async function desktop() {
   check('up and down the steps, all the way', steps.walked > 100 && steps.built > 50 && steps.high > 2 && !steps.short.length, JSON.stringify(steps));
   check('with calm eyes, never near the stone', !steps.bumps.length && !steps.under.length);
 
+  // The stair up Kvarnberget has walls and railings: up both its flights, not off its platform, and not through the wall from the street.
+  const wall = await page.evaluate(() => {
+    const { ctx, player: p } = window.__game, over = () => ctx.stairAt(p.position.x, p.position.z);
+    const walk = (x, z, tx, tz, seconds) => {
+      p.spawn(x, z, Math.atan2(tx - x, tz - z), ctx.groundAt(x, z));
+      for (let most = 40, laid = -1; most-- && laid !== ctx.stats.stairs;) { laid = ctx.stats.stairs; for (let k = 0; k < 3; k++) ctx._update(1 / 60); }
+      p.autopilot = { throttle: 1 };
+      let most = 0;
+      for (let n = 0; n < seconds * 60; n++) { ctx._update(1 / 60); most = Math.max(most, over()); }
+      p.autopilot = null;
+      return { most: +most.toFixed(2), left: +Math.hypot(tx - p.position.x, tz - p.position.z).toFixed(1), over: +over().toFixed(2) };
+    };
+    return { up: walk(-242.5, -239.5, -229.6, -244.9, 14), on: walk(-231.4, -243.4, -234.5, -230.8, 6), off: walk(-232, -244, -229, -251, 4), through: walk(-234.5, -247, -232.5, -242.5, 2) };
+  });
+  check('up a stair with walls to its platform, where the railing stops one, and on to its top', wall.up.over > 3 && wall.up.left < 1.5 && wall.on.left < 1.5 && wall.off.over > 3, JSON.stringify(wall));
+  check('and not through its wall from below', !wall.through.most, JSON.stringify(wall.through));
+
   // Straight at the canal from Gustaf Adolfs torg, and along the quay.
   const quay = await page.evaluate(() => {
     const { ctx, player: p } = window.__game;

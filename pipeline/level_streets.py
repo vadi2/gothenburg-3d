@@ -707,10 +707,15 @@ def main(data, raw):
     print(f"{len(at)} patches, {len(packed)} bytes, moved {np.abs(patch).max() / 100:.1f} m at most")
 
 
+def everything(data, raw):
+    """main(), and the places whose ground has a script of its own: main() writes the whole file, so they come after it every time."""
+    main(data, raw)
+    import far_cuttings, kvarnberget, skate_park  # they import this file
+    far_cuttings.main(data, raw)
+    skate_park.main(data, raw)
+    kvarnberget.ground(data)
+
+
 if __name__ == "__main__":
     folders = [pathlib.Path(a) for a in (sys.argv[1:] + ["public/data", "data-raw"][len(sys.argv) - 1:])[:2]]
-    main(*folders)
-    import far_cuttings  # it imports this file
-    far_cuttings.main(*folders)
-    import kvarnberget
-    kvarnberget.ground(folders[0])
+    everything(*folders)

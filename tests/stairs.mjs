@@ -108,11 +108,12 @@ for (const [name, raised, solid] of [['alone', 0, false], ['where a landmark rai
 // The city: its own hills, streets and stairs.
 const data = new URL('../public/data/', import.meta.url), bin = (n) => { const b = readFileSync(new URL(n, data)); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const hill = terrainField(JSON.parse(readFileSync(new URL('terrain.json', data))), await bin('terrain.bin'), await bin('terrain-fine.bin'));
-const roads = createRoadIndex(), stairs = [], ground = (x, z) => hill.heightAt(x, z) + 0.13;
+const roads = createRoadIndex(), stairs = [], cycleways = [], ground = (x, z) => hill.heightAt(x, z) + 0.13;
 for (const s of readLayer('roads').segments) {
   if (s.t !== 'road' || s.tu) continue;
   const xz = flatToXZArray(s.p).slice(), seg = { xz, cls: s.c, bridge: !!s.br, width: roadWidth(s), level: s.lv || 0, drawn: [xz] };
   roads.add(seg);
+  if (s.c === 'cycleway') cycleways.push(seg);
   if (s.c === 'steps' && !s.br && !(s.lv < 0)) stairs.push(seg);
 }
 const ctx = { nearestRoad: (...a) => roads.nearest(...a) }, PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
@@ -140,7 +141,12 @@ check(kvarnberget?.width === 2 * KVARNBERGET.half && Math.hypot(kvarnberget.xz.a
   const step = [lower.levels[0].y - ground(...foot), upper.levels.at(-1).y - ground(...top)];
   check(step.every((d) => Math.abs(d) < 0.2), `Kvarnberget: both ends level with the ground (${step.map((d) => d.toFixed(2)).join(' and ')} m)`);
   check([[-224, -259.5], [-242.6, -248.2], [-262.4, -232.3]].every(([x, z]) => Math.abs(ground(x, z) - 4.4) < 0.6), 'Sankt Eriksgatan lies on its bank above the low land');
+  const path = cycleways.find((q) => Math.hypot(q.xz[0] + 318.9, q.xz[1] + 111.8) < 0.1), way = wayOf(path.xz);
+  let tilt = 0, metres = 0;
+  for (let s = 0; s < way.length; s++) { const [x, z, nx, nz] = way.at(s), t = Math.abs(ground(x + nx * 1.5, z + nz * 1.5) - ground(x - nx * 1.5, z - nz * 1.5)) / 3; tilt = Math.max(tilt, t); if (t > 0.12) metres++; }
+  check(metres < 5, `the cycle path on that bank lies level from side to side (${metres} m tilt more than 12%, ${(tilt * 100).toFixed(0)}% at most)`);
 }
+check(!flightsOf(wayOf([-378.2, 1246, -379.7, 1246.9]), 1.02, ground).length, 'by Hagge Geigerts Trappor: no box of stone on the slabs');
 const MOST = { rise: 0.32, bury: 0.18, side: 0.63, lead: 1.53, end: 0.45 }; // m
 let built = 0, laid = 0;
 const lost = [];

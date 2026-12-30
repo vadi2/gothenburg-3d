@@ -20,7 +20,8 @@ from level_streets import N, heights, pack_patches  # noqa: E402
 PLAN = json.loads(re.search(r"KVARNBERGET = (.*);", (pathlib.Path(__file__).parents[1] / "src/landmarks/kvarnberget-stair-plan.js").read_text())[1])
 # The middle of the street, x, z, and how high it lies, m: as today at both ends, between them the rim of the pit in the scan.
 STREET = [(-206.0, -270.2, 4.4), (-224.0, -259.5, 4.4), (-242.6, -248.2, 4.4), (-262.4, -232.3, 4.2), (-273.0, -216.7, 2.8), (-283.0, -201.9, 1.5), (-296.0, -182.6, 0.2)]
-VERGE, BANK, ROCK = 4.0, 0.5, 16.0  # m from there to where the bank begins, which falls so much for each metre; and m to the foot of the rock on the other side
+BANK, ROCK = 0.5, 16.0  # how much the bank falls for each metre; and m from there to the foot of the rock on the other side
+PATH, BESIDE = (-3189, 1118), 3.5  # dm, where the cycle path below begins; m from its middle to where the bank begins: the path lies on it, as level as the street
 CORNER = [-2397, 2357]  # dm, x and north
 UNDER, ENDS, CLEAR = 0.4, 2.0, 2.4  # m that the ground lies below the steps; m at both ends along which that begins; m beside the stair to where the rock may rise again, 1 m for each metre
 
@@ -33,6 +34,9 @@ def ground(data):
     along = np.array([street.project(shapely.Point(p[:2])) for p in STREET])
     foot, corner, top = (np.array(PLAN[k]) for k in ("foot", "corner", "top"))
     stair = LineString([foot, corner, top])
+    path = LineString([(x / 10, -y / 10) for x, y in next(np.reshape(s["p"], (-1, 2)) for s in roads(data)["segments"] if tuple(s["p"][:2]) == PATH)])
+    stops = np.arange(0, street.length + 1, 2.0)
+    to_path = lambda s: np.interp(s, stops, [path.distance(street.interpolate(v)) for v in stops])  # noqa: E731
     x0, z0, x1, z1 = street.buffer(ROCK + 4).bounds
     c0, c1, r0, r1 = (int((v - o) // size) for v, o in ((x0, head["x0"]), (x1, head["x0"]), (z0, head["z0"]), (z1, head["z0"])))
     X, Z = np.meshgrid(head["x0"] + c0 * size + np.arange((c1 - c0 + 1) * N + 1) * fine, head["z0"] + r0 * size + np.arange((r1 - r0 + 1) * N + 1) * fine)
@@ -46,7 +50,7 @@ def ground(data):
     s, d = shapely.line_locate_point(street, p), shapely.distance(street, p)
     ahead, here = (shapely.get_coordinates(shapely.line_interpolate_point(street, np.clip(s + o, 0, street.length))).reshape(*X.shape, 2) for o in (0.5, -0.5))
     rock = (ahead[..., 0] - here[..., 0]) * (Z - here[..., 1]) - (ahead[..., 1] - here[..., 1]) * (X - here[..., 0]) < 0  # the side of the street on which the hill is
-    beyond = np.where(rock, np.maximum(d - ROCK, 0) * 2, np.maximum(d - VERGE, 0) * BANK)
+    beyond = np.where(rock, np.maximum(d - ROCK, 0) * 2, np.maximum(d - to_path(s) - BESIDE, 0) * BANK)
     ends = np.maximum(shapely.distance(shapely.Point(STREET[0][:2]), p) * (s <= 0), shapely.distance(shapely.Point(STREET[-1][:2]), p) * (s >= street.length))
     new = np.maximum(old, np.interp(s, along, rise) - beyond - ends)
 
@@ -64,17 +68,21 @@ def ground(data):
     print(f"Kvarnberget: raised by {(new - old).max():.1f} m at most, cut by {(old - new).max():.1f} m")
 
 
+def roads(data):
+    return json.loads((data / "roads.json").read_text(encoding="utf-8"))
+
+
 def way(data):
-    roads = json.loads((data / "roads.json").read_text(encoding="utf-8"))
+    layer = roads(data)
     dm = lambda *points: [round(v * 10) for x, z in points for v in (x, -z)]
     foot, corner, top = (PLAN[k] for k in ("foot", "corner", "top"))
     line = dm(foot, corner, top)
     rest = dm(top, (-230.8, -229.6), (-229.0, -231.8))
-    for s in roads["segments"]:
+    for s in layer["segments"]:
         if s["t"] == "road" and s["c"] == "steps" and s["p"][:2] == [-2369, 2392]:
             s["p"], s["w"] = line, round(PLAN["half"] * 20)
-            roads["segments"].append({"t": "road", "c": "footway", "p": rest})
-            pack.write_layer(data / "roads.json", roads)
+            layer["segments"].append({"t": "road", "c": "footway", "p": rest})
+            pack.write_layer(data / "roads.json", layer)
             print("Kvarnberget: the stair has its line")
 
 

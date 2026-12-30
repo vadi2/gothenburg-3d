@@ -19,10 +19,18 @@ const SHIPS = [
   { bow: [-2885.6, 786.8], stern: [-2894, 764.2], beam: 5, build: workBoat, spec: { deck: 1.3, bow: 0.9, stern: 0.2, hull: '#33483f', boot: ANTIFOUL, floor: SEA, transom: 0.7, bulwark: 0.4, fine: 3.5 } },
   { bow: [-2887.7, 765.9], stern: [-2882.7, 780.9], beam: 4.4, build: covered, spec: { deck: 1.1, bow: 0.8, stern: 0.3, hull: '#e2e0d6', boot: ANTIFOUL, floor: PLANK, transom: 0.45 } },
   { bow: [-2838.8, 760.2], stern: [-2826, 794.4], beam: 9.6, build: tender, spec: { deck: 2.6, bow: 2, stern: 0.7, hull: '#5d7f6d', boot: ANTIFOUL, floor: SEA, transom: 0.6, bulwark: 0.8, raised: [0.12, 1.6] } },
-].map((ship) => {
+].map(placed);
+
+/** With its middle, its heading and half its length, from where bow and stern are. */
+export function placed(ship) {
   const { bow: [x0, z0], stern: [x1, z1] } = ship;
   return { ...ship, e: (x0 + x1) / 2, n: -(z0 + z1) / 2, angle: Math.atan2(z1 - z0, x0 - x1), half: Math.hypot(x0 - x1, z0 - z1) / 2 };
-});
+}
+/** The outline [east, north] of a hull along its rail, in 2 x `parts` steps a side. */
+export function outline({ e, n, angle, half }, { side }, parts) {
+  const c = Math.cos(angle), k = Math.sin(angle), us = Array.from({ length: 2 * parts + 1 }, (_, i) => (i / parts - 1) * half * 0.995);
+  return [...us.map((u) => [u, -side(u)]), ...us.reverse().map((u) => [u, side(u)])].map(([u, v]) => [e + u * c - v * k, n + u * k + v * c]);
+}
 
 /** One model for them all. Its middle is in the water between the jetties, where the ground of the map is as high as the quay. */
 export const ERIKSBERG_SHIPS = { name: 'Ships at Eriksberg', e: -2875, n: -720, afloat: true, build: fleet };
@@ -38,19 +46,19 @@ export const byShips = (x, z) => x > -2960 && x < -2795 && z > 620 && z < 810 &&
 
 function fleet(s) {
   s.finish([WHITE, NAVY, AQUA, SEA, MOSS, HAZE, GREY, STEEL, DARK, BLACK, CREAM, TAR, ROOF, ANTIFOUL, '#3f6350', '#33483f', '#5d7f6d', '#cfd3cc'], 0.42);
-  const solids = SHIPS.map(({ e, n, angle, half, beam, build, spec }) => {
+  const solids = SHIPS.map((ship) => {
+    const { e, n, angle, half, beam, build, spec } = ship;
     s.at(e, n, angle);
     const m = { s, L: half, B: beam / 2, glass: PANE, ...hull(s, half, beam / 2, spec) };
     build(m);
-    const c = Math.cos(angle), k = Math.sin(angle), us = Array.from({ length: 13 }, (_, i) => (i / 6 - 1) * half * 0.995);
-    return [...us.map((u) => [u, -m.side(u)]), ...us.reverse().map((u) => [u, m.side(u)])].map(([u, v]) => [e + u * c - v * k, n + u * k + v * c]);
+    return outline(ship, m, 6);
   });
   s.at(0, 0, 0);
   return solids;
 }
 
 /** Shrouds and stays of a mast at u with its top `t`. */
-function stays({ s, L, side, rail }, u, t) {
+export function stays({ s, L, side, rail }, u, t) {
   for (const d of [-1, 1]) for (const o of [-1.4, 0]) s.rope([t[0], 0, t[2] * 0.92], [u + o, d * side(u + o) * 0.95, rail(u + o)]);
   s.rope(t, [L * 0.96, 0, rail(L * 0.96)]); s.rope(t, [-L * 0.94, 0, rail(-L * 0.94)]);
 }
@@ -111,14 +119,14 @@ function workBoat(m) {
   hatch(s, -L * 0.12, L * 0.08, B * 0.5, y, NAVY); mast(s, L * 0.2, y + 2.2, y + 6.5, CREAM, 0.08); funnel(s, -L * 0.3, a, 1.5, 0.35, DARK);
 }
 /** A sailing boat laid up under a tarpaulin over a ridge. */
-function covered({ s, L, side, rail }) {
+export function covered({ s, L, side, rail }, cloth = TARP) {
   const at = (t, o, y) => [t * L, o * side(t * L), rail(t * L) + y], T = [-0.97, -0.6, -0.2, 0.2, 0.6, 0.97];
   const up = (t) => 1.5 * (1 - 0.5 * t * t);
   for (let i = 0; i < T.length - 1; i++) {
     const [a, b] = [T[i], T[i + 1]];
-    s.quad(at(a, -1.02, -0.15), at(b, -1.02, -0.15), at(b, 0, up(b)), at(a, 0, up(a)), TARP); s.quad(at(a, 0, up(a)), at(b, 0, up(b)), at(b, 1.02, -0.15), at(a, 1.02, -0.15), TARP);
+    s.quad(at(a, -1.02, -0.15), at(b, -1.02, -0.15), at(b, 0, up(b)), at(a, 0, up(a)), cloth); s.quad(at(a, 0, up(a)), at(b, 0, up(b)), at(b, 1.02, -0.15), at(a, 1.02, -0.15), cloth);
   }
-  for (const [t, d] of [[-0.97, -1], [0.97, 1]]) { const p = [at(t, -d * 1.02, -0.15), at(t, d * 1.02, -0.15), at(t, 0, up(t))]; s.poly(p, TARP); }
+  for (const [t, d] of [[-0.97, -1], [0.97, 1]]) { const p = [at(t, -d * 1.02, -0.15), at(t, d * 1.02, -0.15), at(t, 0, up(t))]; s.poly(p, cloth); }
 }
 /** Green decks, a dark green house amidships, a pale awning over the stern. */
 function tender(m) {
