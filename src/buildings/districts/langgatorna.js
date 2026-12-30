@@ -1,7 +1,7 @@
 // Långgatorna, house by house: docs/reference/langgatorna.md. The police house, fire station, workshops and corner turrets are models in src/features/landmarks.
 import { LAMELLA, MODERN, PLAIN, STONE } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
-import { settleHouses } from './settle.js';
+import { keepDecks, settleHouses } from './settle.js';
 
 const GREY = ['#5e6266', '#6d6c68', '#575a5c'], COPPER = '#a3bfae';
 const RED = '#8a4f47', PLUM = '#5e5150', SLATE = '#555a5e';
@@ -123,6 +123,7 @@ const TOPS = {
 /** Sets look and height of the houses above, and what lies on some roofs. Returns how many were found. */
 export const settle = (buildings) => {
   const found = settlePostwar(buildings, OFFICES) + settleHouses(buildings, HOUSES, LOOKS);
+  keepDecks(buildings, LOOKS, /^la(Deck|YardRoofs)$/);
   for (const b of buildings) if (TOPS[b.look]) Object.assign(b, { tops: TOPS[b.look], panes: '' }); // no roof windows by lot
   return found;
 };
