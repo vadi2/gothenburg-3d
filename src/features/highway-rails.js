@@ -7,21 +7,25 @@ import { Grid } from '../core/spatial.js';
 import { isHighway } from '../core/road-width.js';
 import { TRUNK } from './posts.js';
 import { streetIndex, along, MAJOR, RAIL, M_ALL } from './street-index.js';
+import { forkBeside } from '../traffic/chevrons.js';
 import { groundY } from '../core/street-height.js';
 
 const STEP = 4;          // m between posts, the usual spacing on Swedish roads
 export const OUT = 0.6;         // m from the asphalt to the beam
 const MEDIAN = 12;       // m between the carriageways: with more than that there is room to stop
 const NARROW = 3.2;      // m: one beam for both directions
+const MOSTLY = 0.75;     // of a wider median is paved: one beam in the middle of it too. With another road between them it is less
 const NEAR = 7;          // m: something hard this close to the asphalt needs a rail
 const DROP = 1.6;        // m: so does ground this much lower 5 m out
 const SHORTEST = 24;     // m
+const UNDER_BRIDGE = 48; // m: so far the aerial photo may hide that a median is paved
 const STOP = 14, OPEN = 5; // m around a bus stop: no rail that isn't needed, and none at all
 const SHOULDER = 0.25;   // m closer to the asphalt than usual that a rail may come to pass a lamp
 const DIP = [0.72, 0.4, 0.14]; // m: a free end goes down into the ground over its last posts
 const BESIDE = 9;        // m between the asphalt of a ramp and of the highway it joins or leaves: its edge is the outer edge of both
 const TIGHT = 130;       // m, the radius of a ramp below which the outside of the bend has a rail
 const TILE = 250, REACH = 500, POST_REACH = 160; // m
+const IN_LINE = new Set(['lamp', 'signal', 'bin']); // kinds of ctx.posts that a rail goes round
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']);
 // The beam in section: how far it stands out towards the road, and its height.
 const BEAM = [[0, 0.44], [0.07, 0.5], [0.015, 0.6], [0.07, 0.7], [0, 0.76]];
@@ -31,7 +35,7 @@ const ROUND = BEAM.map((_, j) => {
   const [out, up] = flats.reduce(([o, u], [p, q]) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [o + (q[1] - p[1]) / l, u - (q[0] - p[0]) / l]; }, [0, 0]), l = Math.hypot(out, up);
   return [out / l, up / l];
 });
-const PATIENCE = 3000; // frames to wait for the trees, at most
+const PATIENCE = 3000; // frames to wait for the trees and the lamps at kerbs, at most
 const DIRT = [0.62, 0.86, 0.7, 1, 0.92]; // brightness: spray from the road sticks low down and in the groove
 
 export default {
@@ -79,31 +83,30 @@ function* build(ctx, segments, points, photo) {
   }
   for (const run of betweenDecks(ctx)) runs.push(run);
   yield;
-  // Lamps, sign gantries, masts, traffic lights and trees come first: the rail goes round them.
-  const { furniture, highwaySigns, catenary, streetDetails } = ctx;
+  // Lamps, sign gantries, masts, traffic lights, litter bins and trees come first: the rail goes round them.
+  const { furniture, highwaySigns, catenary, streetDetails, kerbLamps } = ctx;
   while ((furniture && !furniture.lamps) || (highwaySigns && !highwaySigns.poles) || (catenary && !catenary.masts) || (streetDetails && !streetDetails.done)) yield true;
-  for (let i = 0; i < PATIENCE && 'feature:trees' in ctx.timings && !ctx.trees; i++) yield true;
-  yield* makeWay(runs, [ctx.trees && { items: ctx.trees.list, parts: (t) => [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }, furniture?.lamps, highwaySigns?.poles, catenary?.masts, ctx.posts.find((l) => l.kind === 'signal')]);
+  for (let i = 0; i < PATIENCE && (('feature:trees' in ctx.timings && !ctx.trees) || (kerbLamps && !kerbLamps.done)); i++) yield true; // the lamps at kerbs wait for the trees
+  yield* makeWay(runs, [ctx.trees && { items: ctx.trees.list, parts: (t) => [[0, 0, 0, 0, TRUNK[t.sp] * t.s]] }, furniture?.lamps, highwaySigns?.poles, catenary?.masts, ...ctx.posts.filter((l) => IN_LINE.has(l.kind))]);
   streets.busy = streets.stopAt = null; // the index stays for others, these need not
   yield* draw(ctx, runs, photo);
 }
 
 /** The pieces of the street index put together again: one list per highway or ramp. */
-function linesOf(marked) {
+export function linesOf(marked) {
   const lines = new Map();
   for (const p of marked) if (p.lanes || p.ramp) { if (!lines.has(p.xz)) lines.set(p.xz, []); lines.get(p.xz).push(p); }
   return lines.values();
 }
 
 /** Rails on one side of a carriageway (-1 left, 1 right): lists of { x, z, y, nx, nz (towards the road), both }. */
-function plan(ctx, streets, line, side) {
-  const ground = ctx.groundAt ?? ctx.heightAt, runs = [];
+export function plan(ctx, streets, line, side) {
+  const ground = ctx.groundAt ?? ctx.heightAt, runs = [], places = [];
   let run = null;
   const end = (atDeck) => {
     if (run && run.length > 1 && (run.length - 1) * STEP >= SHORTEST) { run.joined[1] = atDeck; runs.push(run); }
     run = null;
   };
-  let before = null; // why there is none just behind
   for (let i = 0, from = 0; i < line.length; i++) {
     const p = line[i], prev = line[i - 1] ?? p, next = line[i + 1] ?? p;
     for (; from < p.len || (i === line.length - 1 && from - p.len < STEP / 2); from += STEP) {
@@ -113,38 +116,62 @@ function plan(ctx, streets, line, side) {
       let ux = p.ux + (prev.ux - p.ux) * wa + (next.ux - p.ux) * wb, uz = p.uz + (prev.uz - p.uz) * wa + (next.uz - p.uz) * wb;
       const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l;
       const at = { x: p.ax + p.ux * t, z: p.az + p.uz * t, nx: -uz * side, nz: ux * side };
-      const need = wanted(ctx, streets, p, at, ground, side) ?? alongRamp(streets, line, i, t, at, side);
-      if (!need) { end(false); before = null; continue; }
-      const x = at.x + at.nx * need.off, z = at.z + at.nz * need.off, stop = taken(ctx, streets, p, x, z, ground);
-      if (stop) { end(stop === 'deck'); before = stop; continue; }
-      if (run && run.both !== need.both) end(true);
-      if (!run) { run = []; run.both = need.both; run.joined = [before === 'deck', false]; }
-      before = null;
-      run.push({ x, z, y: ground(x, z), nx: -at.nx, nz: -at.nz, room: need.room, front: 0, back: 0 });
+      places.push({ p, i, t, at, facing: side < 0 && p.lanes ? facing(ctx, streets, p, at) : null });
     }
     from -= p.len;
+  }
+  settle(places);
+  let before = null; // why there is none just behind
+  for (const { p, i, t, at, facing } of places) {
+    const need = forkBeside(ctx, streets, p, at.x, at.z, side) ? null : wanted(ctx, streets, p, at, ground, side, facing) ?? alongRamp(streets, line, i, t, at, side);
+    if (!need) { end(false); before = null; continue; }
+    const x = at.x + at.nx * need.off, z = at.z + at.nz * need.off, stop = taken(ctx, streets, p, x, z, ground);
+    if (stop) { end(stop === 'deck'); before = stop; continue; }
+    if (run && run.both !== need.both) end(true);
+    if (!run) { run = []; run.both = need.both; run.joined = [before === 'deck', false]; }
+    before = null;
+    run.push({ x, z, y: ground(x, z), nx: -at.nx, nz: -at.nz, room: need.room, front: 0, back: 0 });
   }
   end(false);
   return runs;
 }
 
-/** Is there a reason for a rail here? Then how far from the middle of the road, and whether it serves both directions. */
-function wanted(ctx, streets, p, { x, z, nx, nz }, ground, side) {
-  const own = { off: p.hw + OUT, both: false, room: OUT - 0.3 };
-  if (side < 0 && p.lanes) {
-    for (let g = 0.5; g <= MEDIAN; g += 1) {
-      const qx = x + nx * (p.hw + g), qz = z + nz * (p.hw + g);
-      for (const o of streets.around(qx, qz)) {
-        if (!o.lanes || o.ux * p.ux + o.uz * p.uz > -0.7) continue;
-        const t = along(o, qx, qz), d = Math.hypot(o.ax + o.ux * t - qx, o.az + o.uz * t - qz);
-        if (d > o.hw + 0.5) continue;
-        const width = Math.hypot(o.ax + o.ux * t - x, o.az + o.uz * t - z) - p.hw - o.hw;
-        if (width > NARROW) return own;
-        return p.id < o.id && width > 0.6 ? { off: p.hw + width / 2, both: true, room: width / 2 - 0.3 } : null; // the other carriageway makes it
-      }
+/** The carriageway of the other direction across the median, if there is one: { width: m between them, first: does p make the rail for both?, shared: is there one rail for both, in the middle?, road: is another road there? }. */
+function facing(ctx, streets, p, { x, z, nx, nz }) {
+  for (let g = 0.5; g <= MEDIAN; g += 1) {
+    const qx = x + nx * (p.hw + g), qz = z + nz * (p.hw + g);
+    for (const o of streets.around(qx, qz)) {
+      if (!o.lanes || o.ux * p.ux + o.uz * p.uz > -0.7) continue;
+      const t = along(o, qx, qz), d = Math.hypot(o.ax + o.ux * t - qx, o.az + o.uz * t - qz);
+      if (d > o.hw + 0.5) continue;
+      const width = Math.hypot(o.ax + o.ux * t - x, o.az + o.uz * t - z) - p.hw - o.hw;
+      const n = Math.ceil(width), paved = Array.from({ length: Math.max(n, 0) }, (_, k) => p.hw + (k + 0.5) * width / n).filter((m) => ctx.onMedian?.(x + nx * m, z + nz * m)).length;
+      return { width, first: p.id < o.id, shared: width <= NARROW || paved > n * MOSTLY, road: !!streets.covering(x + nx * (p.hw + width / 2), z + nz * (p.hw + width / 2), M_ALL) };
     }
   }
-  if (side > 0 && p.lanes) return own; // the outer edge of a highway always has one
+  return null;
+}
+/** One rail for both or one each: neither for so short a stretch that it would get none at all. */
+function settle(places) {
+  const shared = (k) => places[k]?.facing?.shared; // undefined: nothing faces it
+  for (const now of [false, true]) for (let i = 0, j; i < places.length; i = j) {
+    for (j = i + 1; j < places.length && shared(j) === shared(i);) j++;
+    if (shared(i) !== now || (j - i - 1) * STEP >= (now ? SHORTEST : UNDER_BRIDGE)) continue;
+    const few = places.slice(i, j), before = shared(i - 1), after = shared(j);
+    // First what lies between two stretches with one rail, if no other road is in the middle. Then short ones with one rail, where there is room for two.
+    if (now ? (before === false || after === false) && few.every((o) => o.facing.width > NARROW) : before && after && few.every((o) => !o.facing.road)) for (const o of few) o.facing.shared = !now;
+  }
+}
+
+/** Is there a reason for a rail here? Then how far from the middle of the road, and whether it serves both directions. `across`: what facing() says. */
+function wanted(ctx, streets, p, { x, z, nx, nz }, ground, side, across) {
+  const own = { off: p.hw + OUT, both: false, room: OUT - 0.3 };
+  if (across) {
+    const { width, first, shared } = across;
+    if (!shared) return own;
+    return first && width > 0.6 ? { off: p.hw + width / 2, both: true, room: width / 2 - 0.3 } : null; // the other carriageway makes it
+  }
+  if (side > 0 && p.lanes && p.cls !== 'primary') return own; // the outer edge of a motorway or trunk road always has one
   const y = ground(x, z);
   for (const g of [2, 4.5, NEAR]) {
     const qx = x + nx * (p.hw + g), qz = z + nz * (p.hw + g);

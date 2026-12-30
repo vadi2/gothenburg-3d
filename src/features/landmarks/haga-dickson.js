@@ -10,10 +10,11 @@ import { front, spread } from './haga-corners.js';
 import { back, door, inner } from './linne-east.js';
 import { edge, ledge, off } from './linne-row.js';
 import { at } from './school-jarntorget.js';
+import { row } from '../../yards/linnegatan-west-gardens.js';
 
 const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), granite = (h) => paint(h, 'granite'), flat = (h) => paint(h, 0);
 const RED = brick('#ad7765'), OCHRE = plaster('#dbb88a'), STONE = granite('#b5ada0'), SHEET = sheet('#a0524c'), RIM = sheet('#8a4640'), TILE = paint('#b9684a', 'tile'), YELLOW = brick('#d3b38c'), CHIM = brick('#c9a878');
-const SASH = flat('#5d4b40'), GREEN = flat('#5f6a5c'), IRON = flat('#25282a'), PIPE = flat('#2e3033'), DARK = flat('#2c3137'), SKY = flat('#39424b'), HEDGE = flat('#46582f'), OAK = paint('#4f4a36', 'wood');
+const SASH = flat('#5d4b40'), GREEN = flat('#5f6a5c'), IRON = flat('#25282a'), PIPE = flat('#2e3033'), DARK = flat('#2c3137'), SKY = flat('#39424b'), OAK = paint('#4f4a36', 'wood');
 const UP = [0, 1, 0], N3 = (n, s = 1) => [n[0] * s, 0, n[1] * s];
 const round = (ring) => ring.map((a, i) => edge(a, ring[(i + 1) % ring.length]));
 const from = ([x0, z0], ring) => ring.map(([x, z]) => [x - x0, z - z0]);
@@ -50,10 +51,12 @@ const M = from(MA, [[-591.4, 873.7], [-597, 896.8], [-594.8, 899.2], [-564.8, 90
 
 // The fences of the fore-gardens on Västra Skansgatan and Haga Nygata, each with the place of its gap in front of an entrance.
 const GARDENS = [[2, 5, 10.4], [8, 11, 13.9]].map(([a, b, gap]) => { const n = edge(L[a + 1], L[b - 1]).n; return [edge(off(L[a], n, -0.2), off(L[b], n, -0.2)), gap]; }), GAP = 1.7;
-const hedges = GARDENS.flatMap(([e, gap]) => [[0, gap - GAP], [gap + GAP, e.len]].map(([a, b]) => [at(e, a), at(e, b), off(at(e, b), e.n, -1.15), off(at(e, a), e.n, -1.15)]));
+const PIECES = GARDENS.flatMap(([e, gap]) => [[0, gap - GAP], [gap + GAP, e.len]].map(([a, b]) => [e, a, b]));
+const beds = PIECES.map(([e, a, b]) => [at(e, a), at(e, b), off(at(e, b), e.n, -1.15), off(at(e, a), e.n, -1.15)]);
+const hedges = PIECES.map(([e, a, b], i) => row(off(at(e, a), e.n, -0.75), off(at(e, b), e.n, -0.75), { h: 1.2, wide: 0.75, luck: (i * 0.37) % 1 }));
 
 export default [
-  { name: 'Haga, Dickson house of 1892', at: [-625, 930], origin: LO, heading: 0, door: [-615.6 - LO[0], 910 - LO[1]], build: lojtnanten, fine: true, solids: hedges },
+  { name: 'Haga, Dickson house of 1892', at: [-625, 930], origin: LO, heading: 0, door: [-615.6 - LO[0], 910 - LO[1]], build: lojtnanten, fine: true, solids: beds, hedges },
   { name: 'Haga, Dickson house of 1898', at: [-590, 890], origin: MA, heading: 0, door: [-595.5 - MA[0], 886 - MA[1]], build: majoren },
 ];
 
@@ -186,12 +189,12 @@ function bay(p, f, drop, e, t) {
   for (let i = 0; i < 3; i++) { const s = edge(S[i], S[i + 1]), F = front(f, s); wall(f, s, -drop, FOOT, STONE); wall(f, s, FOOT, top, RED); zigzag(f, s, []); if (i === 1) for (const y of [2.6, 5.4]) { F.window(0.8, y, 0.9, 1.4, { frame: RED, bar: SASH, fw: 0.12, out: 0.03, bars: [1, 1], arch: 0.12 }); F.block(0.8, 1.2, y - 0.16, y - 0.02, 0.09, STONE); } face(f, SHEET, V(off(s.a, e.n, 0.18), top), V(off(s.b, e.n, 0.18), top), V(at(e, t), top + 0.95)); f.quad(RIM, V(off(s.a, e.n, 0.18), top), V(off(s.b, e.n, 0.18), top), V(off(s.b, e.n, 0.18), top - 0.16), V(off(s.a, e.n, 0.18), top - 0.16), N3(s.n)); }
   const F = front(f, e); F.window(t, SILLS[2] + 0.25, 0.98, 1.4, { frame: RED, bar: SASH, fw: 0.17, out: 0.045, bars: [1, 1], arch: 0.12, depth: 0.18 });
 }
-/** Hedge and iron fence along `e`, open round `gap`. */
+/** Iron fence along `e`, open round `gap`. */
 function garden(p, f, e, gap) {
   const k = Math.round((gap - GAP) / 2.2), n = k + Math.round((e.len - gap - GAP) / 2.2), P = on(e);
   for (let i = 0; i < n; i++) {
     const [a, b] = i < k ? [((gap - GAP) * i) / k, ((gap - GAP) * (i + 1)) / k] : [e.len - ((e.len - gap - GAP) * (i - k + 1)) / (n - k), e.len - ((e.len - gap - GAP) * (i - k)) / (n - k)], m = (a + b) / 2;
-    const g = p.ground(...at(e, m)), [x, z] = off(at(e, m), e.n, -1.15); f.block(x, z, ...e.n, b - a + 0.01, g - 0.4, g + 1.2, 0.75, HEDGE); f.block(...off([x, z], e.n, 0.02), ...e.n.map((v) => -v), b - a + 0.01, g - 0.4, g + 1.2, 0.02, HEDGE);
+    const g = p.ground(...at(e, m));
     f.block(...off(at(e, a), e.n, -0.03), ...e.n, 0.06, g - 0.4, g + 1.15, 0.06, IRON);
     for (const s of [1, -1]) { const bar = (u0, u1, y0, y1) => f.fine.quad(IRON, P(u0, y0, 0.01 * s), P(u1, y0, 0.01 * s), P(u1, y1, 0.01 * s), P(u0, y1, 0.01 * s), N3(e.n, s)); for (const y of [0.15, 0.9]) bar(a, b, g + y, g + y + 0.03); for (let u = a + 0.12; u < b; u += 0.16) bar(u - 0.009, u + 0.009, g + 0.05, g + 1.02); }
   }
