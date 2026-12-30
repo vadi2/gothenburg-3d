@@ -5,8 +5,11 @@
 //   'shine'  light that is added (glow of lamps, headlights seen from the front)
 //   'depth'  nothing to be seen, only in the way
 //   ''       not drawn. three.js' game paints the light of lamps and windows, and the shade under things, onto the ground: here the light is traced. The sky is ours too.
-const PAINTED = /^(lamp-pool|contact|tram-beams|traffic-beams|shop-light|light-under-coping|lit-facades|passage-floor|sky|ridge haze|depth-first)$/;
+const PAINTED = /^(lamp-pool|contact|tram-beams|traffic-beams|shop-light|light-under-coping|stop-light-thrown|lit-facades|passage-floor|sky|ridge haze|depth-first)$/;
 const PAINTED_BY = /^(sky-dome|dome)$/;
+
+/** The game cuts large meshes into pieces for the culling, which hang under the mesh and have no name of their own. */
+export const nameOf = (o) => o.name || (o.parent?.isMesh && o.parent.material === o.material ? nameOf(o.parent) : '');
 
 const roles = new WeakMap();
 export function roleOf(m, o) {
@@ -17,7 +20,7 @@ export function roleOf(m, o) {
   return role;
 }
 function find(m, o) {
-  if (PAINTED.test(m.name) || PAINTED_BY.test(o.name)) return '';
+  if (PAINTED.test(m.name) || PAINTED_BY.test(nameOf(o))) return '';
   if (!m.colorWrite) return 'depth';
   // CustomBlending with "what is there" as a factor: times twice the colour is dirt and wear (street-wear.js), times one plus it is light painted on.
   if (m.blending === 5 && m.blendSrc === 208) return m.blendDst === 202 ? 'laid' : '';
@@ -28,5 +31,5 @@ function find(m, o) {
   return m.polygonOffset || m.depthWrite || o.renderOrder < 0 ? 'laid' : 'over';
 }
 
-/** Is an unlit material one that shines, or was it only drawn so to save work (wires, railings)? */
-export const shines = (m, o) => m.isPointsMaterial || !m.toneMapped || /lamp|light|glow|screen|display|bulb|lit|led\b/i.test(`${m.name} ${o.name}`);
+/** Is an unlit material one that shines, or was it only drawn so to save work (wires, railings)? How brightly: 0, 1 as painted, more for lamps that are hardly brighter than the walls in their light. */
+export const shines = (m, o) => (/^tunnel-lamps$/.test(nameOf(o)) ? 8 : +(m.isPointsMaterial || !m.toneMapped || /lamp|light|glow|screen|display|bulb|lit|led\b/i.test(`${m.name} ${nameOf(o)}`)));

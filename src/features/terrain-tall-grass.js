@@ -1,9 +1,10 @@
 // Tall yellow grass where nobody mows: beside the highways, on the natural banks of the small rivers, on the shores at
-// Röda Sten and in Frihamnen, and on the unmown meadows of landuse.json. All of it is invented, but always in the same places. It is placed around the rider only, in one instanced mesh.
+// Röda Sten and in Frihamnen, on the unmown meadows of landuse.json, and with heather on the heath in Änggårdsbergen. All of it is invented, but always in the same places. It is placed around the rider only, in one instanced mesh.
 import { Grid } from '../core/spatial.js';
 import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { UNMOWN } from '../core/landuse-mesh.js';
 import { inParkHarbour } from '../bridges/park-harbour.js';
+import { HEATHS } from '../yards/park-ground.js';
 import { toWild } from '../bridges/frihamnen-shore.js';
 import { likeMesh } from '../core/warm-programs.js';
 
@@ -53,6 +54,8 @@ export default {
       }
     });
     const within = (areas) => (x, z) => areas.at(x, z).some(([ring, ...holes]) => pointInRing(x, z, ring) && !holes.some((h) => pointInRing(x, z, h)));
+    const heaths = HEATHS.map((h) => h.flat()), onHeath = (x, z) => heaths.some((r) => pointInRing(x, z, r));
+    for (const r of heaths) { const b = ringBounds(r); meadows.insert([r], b.minx, b.minz, b.maxx, b.maxz); }
     const onSquare = within(squares), onMeadow = within(meadows);
     ctx.load('water').then(({ water }) => addBanks(banks, water));
     const highway = (s) => HIGHWAYS.has(s.cls), high = (s) => s.bridge;
@@ -99,7 +102,8 @@ export default {
         const dense = wild(x, z, 0);
         if (!dense || luck > dense + k * 0.6 || !free(x, z)) continue; // none is none, also in the middle of a patch
         const dead = 0.45 + 0.45 * hash(a, b, 6);
-        out.push({ x, z, s: 0.55 + 0.6 * hash(a, b, 4) + k * 0.2, rot: 6.283 * hash(a, b, 5), colour: [0.12 + 0.2 * dead, 0.16 + 0.11 * dead, 0.05 + 0.055 * dead] });
+        const heather = hash(a, b, 7) < 0.7 && onHeath(x, z);
+        out.push({ x, z, s: (0.55 + 0.6 * hash(a, b, 4) + k * 0.2) * (heather ? 0.55 : 1), rot: 6.283 * hash(a, b, 5), colour: heather ? [0.1 + 0.05 * dead, 0.085 + 0.02 * dead, 0.05] : [0.12 + 0.2 * dead, 0.16 + 0.11 * dead, 0.05 + 0.055 * dead] });
       }
       return out;
     };

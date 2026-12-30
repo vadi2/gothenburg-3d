@@ -34,7 +34,7 @@ const way = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); return {
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 /** Where the lines `d` metres out from the walls along `ring` ([east, north], walls on its left) meet, and its two ends moved out as far. */
-function offset(ring, d) {
+export function offset(ring, d) {
   const ways = ring.slice(1).map((b, i) => way(ring[i], b).u);
   return ring.map(([x, y], i) => {
     const [a, b] = [ways[i - 1] ?? ways[i], ways[i] ?? ways[i - 1]], k = d / (1 + a[0] * b[0] + a[1] * b[1]);
@@ -43,7 +43,7 @@ function offset(ring, d) {
 }
 
 /** Sheet metal in the colour `hex`, a face anywhere, and a whole bay, for the wall that the pens stand on. */
-function joinery({ t, paint }, { base, cap, eaves }) {
+export function joinery({ t, paint }, { base, cap, eaves }) {
   const g = eaves * GROUND, metal = (hex) => { t.setColor(cap.set(hex)); t.setFac(ROOF_METAL, 7, 0, 0); };
   /** A face through corners [[east, north], height], seen from the side that `see` points to: [east, north, up]. */
   const sheet = (p, see) => {

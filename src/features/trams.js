@@ -21,7 +21,7 @@ import { Grid } from '../core/spatial.js';
 import { TUBE } from '../core/trenches.js';
 import { nearestCourt } from '../core/tram-courts.js';
 import { tunnelIn } from '../core/tram-tunnels.js';
-import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, OLD_LAMPS, OLD_TAILS, ADVERT, oldFace } from './tram-model.js';
+import { tramModel, boardPassengers, LEAF_X, LEAF_TURN, OLD_SIGN, SIDE_SIGN, LOW, OLD_LAMPS, OLD_TAILS, ADVERT, oldFace } from './tram-model.js';
 import { bodyGeometry, dress } from './people-body.js';
 import { createBoarding } from './trams/boarding.js';
 import { ADVERTS, advertTexture } from './trams/adverts.js';
@@ -122,14 +122,15 @@ export default {
       m.count = 0;
       return m;
     };
-    const interiors = model.interior.map((g, i) => { const m = nearMesh(g, insideMat, `tram-interior-${i}`); m.receiveShadow = true; return m; });
+    const inside = (g, name) => { const m = nearMesh(g, insideMat, name); m.receiveShadow = true; return m; };
+    const interiors = model.interior.map((g, i) => inside(g, `tram-interior-${i}`)), lowInterior = inside(oldModel.interior[1], 'tram-interior-low'); // the older trams' middle section; their cabs look the same inside
     [model, oldModel].forEach((from, k) => {
       fleets[k].panes = from.glass.map((g, i) => { const m = nearMesh(g, glassMat, `${k ? 'old-' : ''}tram-glass-${i}`); m.renderOrder = 2; return m; });
     });
-    const nearMeshes = [...interiors, ...fleets.flatMap((f) => f.panes)];
+    const nearMeshes = [...interiors, lowInterior, ...fleets.flatMap((f) => f.panes)];
     // Passengers have the same bodies as the people in the street.
     const riderTime = { value: 0 }, riderBody = bodyGeometry(THREE, pbr ? 2 : 1), RIDER = { anim: 'aAnim', look: 'aLook', col: 'aCol', body: 'aBody' };
-    const maxRiders = NEAR_TRAMS * model.spots.reduce((a, l) => a + l.length, 0);
+    const modelOf = (t) => (t.old ? oldModel : model), maxRiders = NEAR_TRAMS * model.spots.reduce((a, l) => a + l.length, 0); // the older ones have fewer places
     for (const k of Object.values(RIDER)) riderBody.setAttribute(k, perInstance(maxRiders, 4));
     const riders = instanced(riderBody, passengerMaterial(THREE, saloon, riderTime), maxRiders, 'tram-passengers');
     riders.count = 0; riders.receiveShadow = true;
@@ -144,8 +145,8 @@ export default {
     const mtx = new THREE.Matrix4(), seat = new THREE.Matrix4(), hidden = new THREE.Matrix4().makeScale(0, 0, 0);
     const ax = new THREE.Vector3(), ay = new THREE.Vector3(), az = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), gaze = new THREE.Vector3();
     let clock = 0;
-    const boarded = (t) => t.riders || (t.riders = boardPassengers(THREE, model, t.id));
-    const boarding = createBoarding(ctx, { model, trams, boarded, rand: rng(1902) }); // not `rand`: who gets off must not change how the trams run
+    const boarded = (t) => t.riders || (t.riders = boardPassengers(THREE, modelOf(t), t.id));
+    const boarding = createBoarding(ctx, { modelOf, trams, boarded, rand: rng(1902) }); // not `rand`: who gets off must not change how the trams run
     for (const t of trams) pose(t);
     flush();
 
@@ -340,7 +341,8 @@ export default {
         }
         for (const k in RIDER) riderBody.attributes[RIDER[k]].needsUpdate = true;
         riders.count = n;
-        for (const m of interiors) m.count = nearTrams.length;
+        for (const m of [...interiors, lowInterior]) m.count = nearTrams.length;
+        lowInterior.visible = nearTrams.some((t) => t.old);
         for (const f of fleets) for (const m of f.panes) { m.count = nearTrams.length; m.visible = nearTrams.some((t) => t.old === f.old); }
       }
       for (const t of trams) if (t.slot >= 0) {
@@ -354,12 +356,13 @@ export default {
         nearDoors.array[k] = t.door;
         const { meshes } = fleetOf(t);
         for (let i = 0; i < CARS; i++) {
-          meshes[i].getMatrixAt(t.slot, mtx); interiors[i].setMatrixAt(k, mtx);
+          meshes[i].getMatrixAt(t.slot, mtx); interiors[i].setMatrixAt(k, t.old && i === 1 ? hidden : mtx);
+          if (i === 1) lowInterior.setMatrixAt(k, t.old ? mtx : hidden);
           for (const f of fleets) f.panes[i].setMatrixAt(k, f.old === t.old ? mtx : hidden);
         }
         for (const p of t.riders) {
           meshes[p.module].getMatrixAt(t.slot, mtx);
-          seat.makeRotationY(p.yaw).scale(ax.set(p.size * (p.girth ?? 1), p.size, p.size)).setPosition(p.x, model.floor + 0.02, p.z);
+          seat.makeRotationY(p.yaw).scale(ax.set(p.size * (p.girth ?? 1), p.size, p.size)).setPosition(p.x, modelOf(t).floors[p.module] + 0.02, p.z);
           riders.setMatrixAt(n++, mtx.multiply(seat));
         }
       });
@@ -860,13 +863,13 @@ vec4 streetMirror(vec3 P, vec3 along, float height, vec3 N, vec3 R, float blur, 
 }
 `;
 
-/** What a lit pane shows from afar: the pale ceiling, the far side, and the heads and seats in front of it. */
+/** What a lit pane shows from afar: the pale ceiling, the far side, and the heads and seats in front of it, which are lower in the older trams' low section. */
 const LIT_PANE = `vec3 litPane(vec3 at, float glow) {
-  float y = at.y, w = max(fwidth(at.z), 1e-3), sharp = clamp(1.5 - w * 4.0, 0.0, 1.0);
+  float y = at.y + 0.36 * step(abs(glow - ${LOW.glass.toFixed(2)}), 0.01), w = max(fwidth(at.z), 1e-3), sharp = clamp(1.5 - w * 4.0, 0.0, 1.0);
   float cell = floor(at.z / 0.41), who = fract(sin(cell * 12.9898 + step(0.0, at.x) * 7.0) * 43758.5453);
   vec2 head = vec2((fract(at.z / 0.41) - 0.5) * 0.41, y - 1.98 - 0.06 * who) / vec2(0.1, 0.14);
   float seats = 1.0 - smoothstep(1.86, 1.86 + 0.03 + w, y), person = step(0.55, who) * (1.0 - smoothstep(0.8, 1.1 + w * 8.0, length(head)));
-  float ceiling = smoothstep(2.2, 2.35, y);
+  float ceiling = smoothstep(2.2, 2.35, at.y);
   vec3 c = mix(vec3(0.8, 0.56, 0.3), vec3(1.15, 0.92, 0.62), ceiling);
   return min(1.0, glow * 1.6) * c * (1.0 - step(1.45, y) * step(glow, 0.9) * mix(0.3, max(0.62 * seats, 0.7 * person), sharp));
 }
@@ -876,7 +879,7 @@ const LIT_PANE = `vec3 litPane(vec3 at, float glow) {
 const WOVEN = `#include <color_fragment>
   {
     vec2 at = vec2(vAt.x, vAt.y + vAt.z) / 0.03;
-    float blue = step(diffuseColor.r * 2.2, diffuseColor.b), floorAt = step(vAt.y, 0.775) * step(0.7, vAt.y) * (1.0 - blue);
+    float blue = step(diffuseColor.r * 2.2, diffuseColor.b), floorAt = (vGlow > 0.005 ? step(vAt.y, abs(vAt.z) > ${LOW.step} ? 0.775 : 0.415) : step(vAt.y, 0.775) * step(0.7, vAt.y)) * (1.0 - blue); // glow: the older trams' low section
     at = mix(at, vec2(vAt.x, vAt.z) / 0.012, floorAt);
     float w = max(max(fwidth(at.x), fwidth(at.y)), 1e-3), seen = 1.0 - smoothstep(0.35, 0.9, w);
     float r = fract(sin(dot(floor(at), vec2(12.9898, 78.233))) * 43758.5453);
@@ -904,7 +907,7 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
         vAxis = vec3(cos(way), sin(way), 1.0 - smoothstep(0.01, 0.09, 0.5 - abs(fract(turn) - 0.5)));`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vAt = position;
-        if (slide.z == 0.0) transformed.z += slide.x * door;
+        if (slide.z == 0.0) { transformed.x += slide.y * min(1.0, door * 6.0); transformed.z += slide.x * smoothstep(0.1, 1.0, door); }
         else {
           float t = position.x - sign(position.x) * ${LEAF_X};
           transformed.x += slide.y * fold.y + t * (fold.x - 1.0);
@@ -912,7 +915,7 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
         }
         transformed *= 1.0 - far * near;
         vGlow = max(glow, 0.0); vBrake = brake; vOwn = own;
-        vAdvert = glow < -0.5 ? -glow - 1.0 : -1.0; // which of a tram's three`)
+        vAdvert = glow < -0.5 ? -glow - 1.0 : -1.0; // which of a tram's two`)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
         // The older trams' folding doors: cosine and sine of the turn.
         vec2 fold = vec2(cos(door * ${LEAF_TURN}), sin(door * ${LEAF_TURN}));
@@ -922,26 +925,27 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
     sh.uniforms.lit = lit; sh.uniforms.haze = haze;
     if (body) sh.uniforms.adverts = { value: adverts ??= advertTexture(THREE) }; // a change of lights compiles it again
     sh.fragmentShader = CEILING_LAMPS + LIT_PANE + (kind === 'interior' ? '' : STREET_MIRROR) + (body ? 'uniform sampler2D adverts;\n' : '') + 'uniform float lit;\nuniform vec3 haze;\nvarying float vGlow, vBrake;\nflat varying float vOwn, vAdvert;\nvarying vec3 vAt, vPlace;\nvarying vec3 vAxis;\n' + sh.fragmentShader
-      // Paint: joints between the side panels, and road dirt that thickens towards the rail.
+      // Paint: joints between the panels (the older trams: sides, the newer: only along the roof), and road dirt that thickens towards the rail.
       .replace('#include <color_fragment>', kind === 'interior' ? WOVEN : !body ? '#include <color_fragment>\nfloat gloss = 1.0, dirt = 0.0;' : `#include <color_fragment>
-        // The cab narrows towards the nose; on the newer trams the lines run on to the joint there.
+        // The cab narrows towards the nose; on the newer trams hatches and streaks run on to the joint there.
         float cab = step(vOwn, -0.5) * step(abs(vAt.z), 4.1) * step(1.25 * (1.0 - 0.105 * max(0.0, abs(vAt.z) - 3.5)), abs(vAt.x));
         float side = max(step(1.25, abs(vAt.x)), cab) * step(vAt.y, 3.2), w = max(fwidth(vAt.z), 1e-3);
-        float joint = abs(fract((vAt.z + 4.7) / 1.6 + 0.5) - 0.5) * 1.6;
+        float old = step(-0.5, vOwn); // vOwn is below 0 on the newer ones: their sides are smooth, only the moulding along the roof has joints
+        float joint = abs(fract((vAt.z + 4.7) / 1.6 + 0.5) - 0.5) * 1.6 + 9.0 * (1.0 - old) * step(vAt.y, 2.72);
         diffuseColor.rgb *= 1.0 - 0.45 * side * step(abs(vAt.x), 1.327) * step(abs(vAt.y - 1.98), 1.2) * (1.0 - smoothstep(0.004, 0.004 + w, joint)) * min(1.0, 0.012 / w);
         // Hinged flaps along the bottom, here and there a hatch with its lock; both gone where they would be finer than a pixel.
         float up = max(fwidth(vAt.y), 1e-3), low = side * step(0.3, vAt.y) * step(vAt.y, 1.45) * step(abs(vAt.x), 1.33); // not on doors and adverts
         float flap = abs(fract((vAt.z + 4.7) / 0.8 + 0.5) - 0.5) * 0.8;
-        float line = (1.0 - smoothstep(0.004, 0.004 + up, abs(vAt.y - 0.7))) * min(1.0, 0.012 / up);
-        line = max(line, step(vAt.y, 0.7) * (1.0 - smoothstep(0.004, 0.004 + w, flap)) * min(1.0, 0.012 / w));
+        float line = old * (1.0 - smoothstep(0.004, 0.004 + up, abs(vAt.y - 0.7))) * min(1.0, 0.012 / up);
+        line = max(line, old * step(vAt.y, 0.7) * (1.0 - smoothstep(0.004, 0.004 + w, flap)) * min(1.0, 0.012 / w));
         float cell = floor((vAt.z + 4.7) / 1.6), pick = fract(sin((cell + 17.0 * step(0.0, vAt.x) + 3.0) * 12.9898) * 43758.5453);
         vec2 hatch = vec2(vAt.z + 4.7 - (cell + 0.35 + 0.3 * pick) * 1.6, vAt.y - 0.98), rim = vec2(0.17, 0.12 + 0.05 * pick) - abs(hatch);
         float px = max(w, up), edge = min(rim.x, rim.y), hatched = step(0.45, pick);
         line = max(line, hatched * step(0.0, edge) * (1.0 - smoothstep(0.003, 0.003 + px, edge)) * min(1.0, 0.01 / px));
         line = max(line, hatched * (1.0 - smoothstep(0.012, 0.012 + px, length(hatch - vec2(0.13, 0.0)))) * min(1.0, 0.02 / px));
         diffuseColor.rgb *= 1.0 - 0.5 * low * line;
-        // The older trams' sheets were not all painted in the same year (vOwn is below 0 on the newer ones).
-        float old = step(-0.5, vOwn), sheet = fract(sin((cell + 17.0 * step(0.0, vAt.x) + 5.0 * vOwn) * 39.3468) * 24634.6345);
+        // The older trams' sheets were not all painted in the same year.
+        float sheet = fract(sin((cell + 17.0 * step(0.0, vAt.x) + 5.0 * vOwn) * 39.3468) * 24634.6345);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.52, 0.58), old * low * step(vAt.y, 1.42) * (0.02 + 0.13 * smoothstep(0.55, 1.0, sheet)));
         // Grey runs where rain drips off the window seals: no two as wide, as long or as dark. Dust thrown up from the wheels.
         float drip = vAt.z * 9.0, one = floor(drip), r1 = fract(sin(one * 78.233 + vOwn) * 43758.5453), r2 = fract(r1 * 57.31), r3 = fract(r1 * 911.7);
@@ -950,8 +954,8 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
         float rain = side * step(abs(vAt.x), 1.33) * step(vAt.y, top) * thin * r1 * r1 * smoothstep(top - 0.12 - 0.9 * r3 * r3, top, vAt.y);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.15, 0.135), 0.42 * rain);
         if (vAdvert > -0.5) {
-          vec2 on = vec2(0.5 - sign(vAt.x) * (vAt.z - (vAdvert < 0.5 ? ${ADVERT.z[0].toFixed(2)} : vAdvert < 1.5 ? ${ADVERT.z[1].toFixed(2)} : ${ADVERT.z[2].toFixed(2)})) / ${ADVERT.w.toFixed(2)}, 0.5 + (vAt.y - ${ADVERT.y.toFixed(2)}) / ${ADVERT.h.toFixed(2)});
-          float which = mod(3.0 * floor(vOwn / 2.0) + vAdvert, ${ADVERTS.toFixed(1)});
+          vec2 on = vec2(0.5 - sign(vAt.x) * (vAt.z - (vAdvert < 0.5 ? ${ADVERT.z[0].toFixed(2)} : ${ADVERT.z[1].toFixed(2)})) / ${ADVERT.w.toFixed(2)}, 0.5 + (vAt.y - ${ADVERT.y.toFixed(2)}) / ${ADVERT.h.toFixed(2)});
+          float which = mod(2.0 * floor(vOwn / 2.0) + vAdvert, ${ADVERTS.toFixed(1)});
           diffuseColor.rgb = texture2D(adverts, (clamp(on, 0.004, 0.996) + vec2(mod(which, 2.0), ${(ADVERTS / 2 - 1).toFixed(1)} - floor(which / 2.0))) / vec2(2.0, ${(ADVERTS / 2).toFixed(1)})).rgb;
         }
         float streak = 0.6 + 0.25 * sin(vAt.z * 5.0 + 2.0 * sin(vAt.z * 1.7)) + 0.12 * sin(vAt.z * 17.0);
@@ -959,8 +963,8 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
         float gloss = step(0.012, max(diffuseColor.r, diffuseColor.b));
         // Soot and iron dust on the roof, washed into streaks towards the edges.
         float across = sin(vAt.z * 9.0 + 1.6 * sin(vAt.z * 2.3)) * 0.5 + 0.3 * sin(vAt.z * 31.0) * clamp(1.5 - w * 12.0, 0.0, 1.0);
-        float soot = smoothstep(3.0, 3.12, vAt.y) * step(vGlow, 0.001) * (0.5 + 0.28 * across * smoothstep(0.2, 1.1, abs(vAt.x)) + 0.2 * sin(vAt.x * 3.1 + sin(vAt.z * 1.3) * 2.0));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.042, 0.034), 0.5 * max(dirt, soot));
+        float soot = smoothstep(mix(3.13, 3.0, old), mix(3.23, 3.12, old), vAt.y) * step(vGlow, 0.001) * (0.5 + 0.28 * across * smoothstep(0.2, 1.1, abs(vAt.x)) + 0.2 * sin(vAt.x * 3.1 + sin(vAt.z * 1.3) * 2.0));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.042, 0.034), max(mix(0.24, 0.42, old) * dirt, 0.5 * soot));
         dirt = max(dirt, min(1.0, 1.6 * soot));
         // At night there is little light to see colours by, and the street lamps have hardly any blue in it.
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.44, 0.38) * dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)), 0.7 * lit * step(vGlow, 0.001));`)
@@ -979,7 +983,7 @@ function tramMaterial(THREE, lit, haze, kind, pbr) {
           reflectedLight.indirectSpecular = mix(street.rgb * f * (pane ? 2.6 : 0.8 * (1.0 - dirt)), reflectedLight.indirectSpecular, street.a);
         }`)
       .replace('#include <emissivemap_fragment>', glass ? '' : `#include <emissivemap_fragment>
-        totalEmissiveRadiance += vGlow > 1.5 ? ${kind === 'interior' ? 'lit' : '(diffuseColor.r > 3.0 * diffuseColor.g ? 0.22 + 0.13 * lit + 0.6 * vBrake : max(lit, 0.6))'} * 2.0 * diffuseColor.rgb : ${kind === 'interior' ? 'step(0.7, vAt.y) * diffuseColor.rgb * (ceilingLamps(normal, lit) + step(2.45, vAt.y) * lit * vec3(0.4, 0.42, 0.46))' : 'lit * lit * lit * litPane(vAt, vGlow)'};`)
+        totalEmissiveRadiance += vGlow > 1.5 ? ${kind === 'interior' ? 'lit' : '(diffuseColor.r > 3.0 * diffuseColor.g ? 0.22 + 0.13 * lit + 0.6 * vBrake : max(lit, 0.6))'} * 2.0 * diffuseColor.rgb : ${kind === 'interior' ? 'max(step(0.7, vAt.y), step(0.005, vGlow)) * diffuseColor.rgb * (ceilingLamps(normal, lit) + step(2.45, vAt.y) * lit * vec3(0.4, 0.42, 0.46))' : 'lit * lit * lit * litPane(vAt, vGlow)'};`)
       .replace('#include <opaque_fragment>', kind === 'interior' ? '#include <opaque_fragment>' : pbr ? `${glass ? `
         ${SHUT}
         diffuseColor.a = mix(0.55 - 0.43 * lit + 0.35 * pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 3.0), 1.0, shut);
@@ -1017,12 +1021,12 @@ function passengerMaterial(THREE, lit, time) {
 
 /**
  * Signs and lamps sit elsewhere on the older trams. Both sets are in one geometry, still one draw call: vertices with `type`
- * 1 belong to the new trams, 2 to the front of the old ones and 3 to their rear, and ONLY_OWN folds away the others.
+ * 1 belong to the new trams, 2 to the front of the old ones and 3 to their rear (4 to the rear of the new ones, where that differs), and ONLY_OWN folds away the others.
  */
-function bothTypes(THREE, trams, forNew, forOld, forOldRear) {
-  const sets = [forNew, forOld, forOldRear], geo = mergeGeometries(sets), type = Float32Array.from(sets.flatMap((g, k) => Array(g.attributes.position.count).fill(k + 1)));
+function bothTypes(THREE, trams, forNew, forOld, forOldRear, forNewRear) {
+  const sets = [forNew, forOld, forOldRear, forNewRear].filter(Boolean), geo = mergeGeometries(sets), type = Float32Array.from(sets.flatMap((g, k) => Array(g.attributes.position.count).fill(k + 1)));
   geo.setAttribute('type', new THREE.BufferAttribute(type, 1));
-  geo.setAttribute('own', new THREE.InstancedBufferAttribute(Float32Array.from({ length: 2 * trams.length }, (_, i) => (trams[i >> 1].old ? 2 + i % 2 : 1)), 1));
+  geo.setAttribute('own', new THREE.InstancedBufferAttribute(Float32Array.from({ length: 2 * trams.length }, (_, i) => (trams[i >> 1].old ? 2 + i % 2 : forNewRear && i % 2 ? 4 : 1)), 1));
   return geo;
 }
 const ONLY_OWN = 'step(abs(type - own), 0.5)';
@@ -1057,9 +1061,11 @@ function signMesh(THREE, trams, lines) {
     for (let i = 0; i < u.count; i++) u.setX(i, 0.5 + part * (u.getX(i) - 0.5));
     return g;
   };
-  // The older trams have it in a box above the windscreen, and on the side above the first window.
-  const geo = bothTypes(THREE, trams, mergeGeometries([front, plate(1, 1.33, 2.86, 3.12), plate(1, -1.33, 2.86, 3.12)]),
-    ...[0, 1].map((rear) => mergeGeometries([oldSign(rear), plate(0.8, 1.34, 2.6, 3.26), plate(0.8, -1.34, 2.6, 3.26)])));
+  // The older trams have it in a box above the windscreen.
+  // The side signs hang in the windows. On the newer ones they are not opposite each other, and the rear module is turned round, so its doors are on the other side.
+  const newSign = (doors) => mergeGeometries([front, ...[-1, 1].map((s) => plate(SIDE_SIGN.w, s * SIDE_SIGN.x, SIDE_SIGN.y, SIDE_SIGN.z[+(s === doors)]))]);
+  const geo = bothTypes(THREE, trams, newSign(-1),
+    ...[0, 1].map((rear) => mergeGeometries([oldSign(rear), ...[-1, 1].map((s) => plate(SIDE_SIGN.w, s * SIDE_SIGN.x, SIDE_SIGN.y, SIDE_SIGN.old))])), newSign(1));
   const uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 3, 1 - (1 - uv.getY(i)) / lines.length);
   const cell = new THREE.InstancedBufferAttribute(new Float32Array(4 * trams.length), 2).setUsage(THREE.DynamicDrawUsage);
