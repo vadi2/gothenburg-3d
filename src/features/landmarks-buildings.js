@@ -119,6 +119,7 @@ export default {
       const broken = [];
       for (const { i, x, z, rot } of jobs) { // in the order of the list, whichever way they came
         const { name } = houses[i], { house, details, bays, panes, error } = made.get(i);
+        made.delete(i); // ctx.terraceAt keeps the map, and with it over 100 MB that are merged into the city by then
         if (error) { broken.push(name); console.error(`[landmarks-buildings] ${name}: ${error}`); continue; }
         if (bays.length) (ctx.modelBays ??= []).push(...bays); // shops.js opens shops in them
         if (panes.length) (ctx.modelPanes ??= []).push(...panes.map((q) => ({ ...q, of: name }))); // and puts rooms behind these
