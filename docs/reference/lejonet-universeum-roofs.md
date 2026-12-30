@@ -4,6 +4,10 @@ From two photos and two texts ([lejonet], [wisdome], [wisdome-text]) and the cit
 **Seen** unless marked (a) = assumed, (w) = written. Places in metres, x east, z south. Off the aerial photos: on the ground good to about half a metre, things on roofs to about 3 m, as tall houses lean there. Their colours are those in sun, paler than from the ground.
 
 ## Skansen Lejonet (1348,-789; row 195)
+**Built since** (`src/features/landmarks/skansen-lejonet.js`); "In the game" below is the state before. Measured for it in the city's base map, metres above the sea: roof edge of the star 27.5, of the tower 39.8 to 40.0, ground 19 to 21. The tower's roof is 20.6 m across there.
+Openings (seen): eight to a row, 45° apart, the rows set off against each other by half that; the slots 22.5° apart. In front of the lion hangs a **tall bowed shield**, seen from its edge, with small things standing out from it (three crowns, a). The lion looks north. Under the star's eaves a row of small grey shutters. The lion is 4 m of copper from 1893, drawn by Eugen Thorburn, golden until it got its first colours back in 2010 (w, [Wikipedia](https://sv.wikipedia.org/wiki/Skansen_Lejonet)).
+Not known: the other three sides of the star, where its gate is, the foot of the steel stair.
+
 Game: 1268,-790 from 14 m up facing yaw 90. Photo [lejonet]: from the west (a: the steel stair in it stands on the west side in the aerial photos).
 
 **Real: a tall round tower of dark rough stone in thick pale mortar, standing in a low star with four pitched black roofs. In the game: a high block of cut stone with a flat top, a strip of tower and a mint cone.**
