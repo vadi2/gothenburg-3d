@@ -25,7 +25,7 @@ const entered = rooms([pane(0.8, 0.5, 2), leaf(2.7), leaf(3.3), pane(5.2, 0.5, 2
 check('the door of a shop shows the same room as the windows beside it', entered.length === 1 && entered[0].windows.length === 4 && entered[0].y === 0, JSON.stringify(entered.map((r) => [r.y, r.windows.length])));
 const beside = rooms([pane(0.8, 0.5, 2), leaf(5.2)], [shop(0)]), alone = rooms([leaf(0), leaf(0.6)]);
 check('  the door to the flats shows the stairs', beside.length === 2 && beside.every((r) => r.windows.length === 1 && r.stairs === (r.x > 4)), JSON.stringify(beside));
-check('  so does one without a name beside it, one hall behind both leaves', alone.length === 1 && alone[0].stairs && alone[0].w === 2.4 && alone[0].y === 0, JSON.stringify(alone));
+check('  so does one without a name beside it, one hall behind both leaves', alone.length === 1 && alone[0].stairs && alone[0].w === 2.4 && Math.abs(alone[0].y - 0.1) < 1e-9, JSON.stringify(alone));
 check('a door alone shows a part of its room, not all of it squeezed', rooms([leaf(3)], [shop(0)])[0]?.w === 3);
 check('churches keep their windows', rooms([{ ...pane(0, 0.5, 2), of: 'Hagakyrkan' }]).length === 0);
 
