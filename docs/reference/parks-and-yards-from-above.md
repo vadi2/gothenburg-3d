@@ -39,6 +39,8 @@ Game: 1206,752 from 20 m up facing yaw 0. The houses: [Skånegatan](skanegatan.m
 - **Planted strips** about 2 m wide along the eastern house, from about (1229.5,694) to (1232,709) and from (1233.5,723) to (1236,739), with the entrance between them. In the game none.
 - The trees north-east and south-east of the turf stand in about the right places; the real ones are larger.
 
+Built on 30 December (`src/yards/slab-floors.js`): floor, net, turf, seats and planted strips. Left: the two small goals, and larger trees.
+
 ## The schoolyard at Masthuggsterrassen (row 193)
 Game: -1580,1200 from 25 m up facing yaw 320. Playground, walls, fence and the row of birches east of the pitch are there.
 

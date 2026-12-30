@@ -58,7 +58,7 @@ is some 1,000 pictures; comparing each with all others would take about a day, c
 | 5 | Gårda along the motorway | 1600,250 | Three towers, their low houses, Mölndalsån |
 | 6 | Frihamnen, Kvillepiren, Backaplan | -780,-860; -800,-1600 | Stacked homes, the park, what is left of the shopping area |
 | 7 | Karlastaden | -1600,-280 | Ground and fences round the finished tower |
-| 8 | Korsvägen and Haga station sites | 1210,1195; -420,850 | Fences, temporary ways, pits |
+| 8 | Korsvägen and Haga station sites | 1210,1195; -420,850 | Seen in other photos of 2026 since: [station sites](station-sites.md) |
 
 Flying over a city needs permits, which is the pilot's matter. Existing pictures are fine for everything except 1, 2 and 8, which change by the month.
 Faces, number plates and private gardens are left out of anything we keep.
