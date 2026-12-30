@@ -142,6 +142,11 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **Light that only three.js' shaders painted** (29 December, at 23:00): gateways, the ground under tram shelters, Nordstan's indoor streets and the road tunnels were black, or nearly. Ceiling lamps of gateways and tubes of shelters are now real lamps
   (`ctx.ceilingLamps`, joined to the street lamps in `stand-in.js`, up to 10 a cell besides the 14 of the street); Nordstan and the tunnels, whose light is part of their colours, glow by them (`gOwn`, `glsl/kinds.js`), also for the rays. By day no lamp burns
   in a gateway. The pieces that `core/perf.js` cuts from a mesh have no name: `nameOf` in `roles.js` gives them that of the mesh. The bike's rear light threw five times too much onto the road.
+- **Lamplight painted on things** (29 December, 22:30): people, bikes, prams, cars (Cinematic) and brick landmarks carried a painted share of the street lamps' light as a glow, besides the real light of our lamps. The painting is left out (`glsl/kinds.js`):
+  they are lit where they stand, dark between two lamps.
+- **Clouds by day** (29 December) have flat feet and heads with shape instead of a grey felt, sharper by a dome of 1024 instead of 512 (sky-and-film.md). About 1.7 times the work of the old ones in the software renderer; on a card not measured.
+- **Dark leaves without a grey veil** (30 December, the bushes on Linnégatan's slope): a crown's normals point outwards like a ball's, so half of its leaves counted as seen edge-on and mirrored the sky. Leaves now count as seen aslant, and half of what
+  they mirror is other leaves (`facing`, `gloss` in `light/finish.wgsl`). Ferns, wild bushes and beds are as dull as the leaves of trees (0.9, `glsl/kinds.js`): at 0.7 the sun made their tips pale.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
