@@ -91,10 +91,12 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
     }
   }
 
+  const packed = (v) => (Math.floor(v / 65536) | (Math.floor(v / 256) & 255) << 8 | (v & 255) << 16) >>> 0; // sRGB, red highest: how the features keep the colour of a top
+
   // Which of the figures stands for somebody, and where (a scanned body may walk or sit away from its instance's place).
   function writePeople(c) {
     const { o, info } = c, g = o.geometry, a = o.instanceMatrix.array, e = at.elements;
-    let scan = null, anim = g.attributes.aAnim, col = g.attributes.aCol, who = g.attributes.aWho, look = g.attributes.aLook;
+    let scan = null, anim = g.attributes.aAnim, col = g.attributes.aCol, who = g.attributes.aWho, look = g.attributes.aLook, dye = g.attributes.aDye;
     if (info.people === 'scanned') {
       scan = scanOf(o); if (!scan) return;
     }
@@ -109,7 +111,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
         if (hip.y < 0.75 * j[0].p.y) pose = hip.y < 0.45 * j[0].p.y ? 'ground' : 'chair';
         else if (Math.abs(left.z - right.z) > 0.22 * scan.tall || Math.abs(left.y - right.y) > 0.09) pose = Math.abs(left.z - right.z) < 0.25 ? (left.y > right.y ? 'walk0' : 'walk2') : left.z > right.z ? 'walk1' : 'walk3';
         at.multiply(local.makeScale(scan.tall / 1.75, scan.tall / 1.75, scan.tall / 1.75).setPosition(hip.x - j[0].p.x, 0, hip.z - j[0].p.z));
-        tint = scan.tint;
+        tint = dye?.getX(i) >= 0 ? packed(dye.getX(i)) : scan.tint; // below 0: as in the photo
       } else {
         const posed = anim.getZ(i);
         if (info.seated) pose = 'chair';
@@ -117,8 +119,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
         else if (!info.riding && posed >= 4.995) pose = 'chair';
         else if (!info.riding && posed > 2.9) pose = 'ground';
         else if (!info.riding && anim.getY(i) > 0.3) pose = `walk${((Math.round(anim.getX(i) / (Math.PI / 2)) % 4) + 4) % 4}`;
-        const v = col.getX(i); // packed sRGB, red highest
-        tint = (Math.floor(v / 65536) | (Math.floor(v / 256) & 255) << 8 | (v & 255) << 16) >>> 0;
+        tint = packed(col.getX(i));
       }
       put(e, use(proto(bodies.protos[pose].key, () => bodies.protos[pose]), d).id, tint, FIGURE);
     }
@@ -135,7 +136,8 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
       let most = 0, j = 0; for (let k = 0; k < 4; k++) if (weight.getComponent(best, k) > most) { most = weight.getComponent(best, k); j = joint.getComponent(best, k); }
       return { j, p: new THREE.Vector3().fromBufferAttribute(p, best) };
     };
-    scans.set(o, s = { bones, tall: top, joints: [nearest(0, top * 0.53), nearest(0.1, 0), nearest(-0.1, 0)], tint: word(0.09, 0.1, 0.13), at: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] });
+    const photo = o.material.map ? mean(o.material.map) : [1]; // all white: it could not be read
+    scans.set(o, s = { bones, tall: top, joints: [nearest(0, top * 0.53), nearest(0.1, 0), nearest(-0.1, 0)], tint: photo[0] < 1 ? word(photo[0], photo[1], photo[2]) : word(0.09, 0.1, 0.13), at: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] });
     return s;
   }
   function bone(scan, { j, p }, row, k) { // the rows of a bone's matrix are three texels (people/scanned.js)
