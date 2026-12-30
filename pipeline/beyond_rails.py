@@ -22,6 +22,8 @@ from extract_overture import RELEASE, THEMES
 
 LAND = box(-6580, -6730, 6350, 5140)   # m, what outskirts.bin covers, y to the north
 CLASSES = ("standard_gauge", "tram")
+# Here a tunnel begins earlier than it does really: at the foot of the hill in Kortedala, where the land of the game has no cutting and the track would climb by a fifth, and before the road at Frölunda torg (far-tunnels.js).
+EARLY = shapely.union_all([shapely.Point(x, y).buffer(r) for x, y, r in ((3757, 4099, 40), (3740, 4318, 16), (3801, 4600, 40), (-3568, -6236, 17))])
 JOIN, EASE = 8.0, 60.0                 # m that the city's end of a track may lie beside ours (it was smoothed), and the length over which ours goes over to it
 SHORT = 15.0                           # m: a shorter piece that touches nothing is left out
 JOG = 1.0                              # m: points of a line that lie nearer together than this are one
@@ -57,7 +59,7 @@ def pieces(rows):
             piece = shapely.ops.substring(g, a, b, normalized=True)
             if here & {"is_under_construction", "is_abandoned", "is_disused"} or "is_tunnel" in here and not OPEN.contains(piece):
                 continue
-            for line in shapely.get_parts(piece.intersection(LAND).difference(CLIP)):
+            for line in shapely.get_parts(piece.intersection(LAND).difference(CLIP).difference(EARLY)):
                 if line.geom_type == "LineString" and line.length > 0.5:
                     out.setdefault((r["class"], "is_bridge" in here), []).append(line)
     return out

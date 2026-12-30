@@ -5,7 +5,8 @@ import { DM } from '../../core/geo.js';
 export const farTracks = async (ctx) => (ctx.farTracks ? (await ctx.load('beyond-rails').catch(() => null))?.tracks ?? [] : []);
 
 /** West, south, east, north of the land in metres (LAND in pipeline/tram_lines.py). */
-const LAND = [-6580, -6730, 6350, 5140], AT_EDGE = 1;
+export const LAND = [-6580, -6730, 6350, 5140];
+const AT_EDGE = 1;
 
 /**
  * These tracks as segments for buildNetwork(), and `open`: the places "x,y" at the edge of the land where they end, so that trams come and go there.

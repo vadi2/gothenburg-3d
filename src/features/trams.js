@@ -44,7 +44,7 @@ const NEAR = 38, NEAR_TRAMS = 4;                    // m from the camera and how
 const BEHIND = 150;                                  // m: trams further off are skipped when behind the camera or in full fog
 const DETAIL = 90;                                 // m within which a tram shows its small parts
 const TUNNEL_DEPTH = 8;                            // `depth` in the tunnel, out of sight; half of it in the 60 m at its ends that are drawn
-const PORTAL = 12;                                 // m of a tunnel beyond the old edge in which trams are still drawn
+const PORTAL = 2;                                  // m of a tunnel beyond the old edge in which trams are still drawn: then all of a module is behind the dark of far-tunnels.js
 const PLAYER_CLEAR = 2.1;
 const CAR_CLEAR = 1.05, PATIENCE = 60;             // m beside the track's middle that a car may not touch; s to wait for it
 export const TRACK_GAP = 2.95, SHIFT_STEP = 5;           // room two passing trams need; spacing of shift samples
