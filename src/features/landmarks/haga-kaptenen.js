@@ -47,14 +47,14 @@ const HOUSES = {
   eastNorth: { look: 'russet', tile: 1, ring: [EAST, [-563.7, 928.1], [-575.4, 927.5], [-575.6, 934], [-585.2, 933.5], MID], street: { 0: 5 }, party: [1, 4, 5], doors: { 0: [2] } },
   northEast: { look: 'sand', ring: [[-563.7, 928.1], [-562.7, 912.6], [-565.5, 909.9], [-581.1, 908.9], [-581.9, 920], [-574.2, 920.2], [-574.3, 927.6]], street: { 0: 7, 2: 7 }, cut: 1, party: [3, 6], doors: { 2: [3] } },
 };
-const block = (name, where, door, ...houses) => ({ name: `Haga, block of 1898, ${name}`, at: where, origin: O, heading: 0, door: [door[0] - O[0], door[1] - O[1]], build: (p, f, drop) => houses.forEach((h) => house(p, f, drop, HOUSES[h])) });
+const block = (name, where, door, ...houses) => ({ name, at: where, origin: O, heading: 0, door: [door[0] - O[0], door[1] - O[1]], build: (p, f, drop) => houses.forEach((h) => house(p, f, drop, HOUSES[h])) });
 
 export default [
-  block('west side', [-605, 935], [-607.9, 942.5], 'northWest', 'westNorth', 'westSouth', 'southWest'),
-  block('north-east corner', [-570, 915], [-573.3, 909.4], 'northEast'),
-  block('east side', [-570, 940], [-564.1, 934], 'eastNorth', 'eastSouth'),
-  block('south-east corner', [-570, 965], [-565.8, 960.8], 'southEast'),
-  block('south side', [-589, 964], [-593.7, 969.3], 'south'),
+  block('Haga, block of 1898, west side', [-605, 935], [-607.9, 942.5], 'northWest', 'westNorth', 'westSouth', 'southWest'),
+  block('Haga, block of 1898, north-east corner', [-570, 915], [-573.3, 909.4], 'northEast'),
+  block('Haga, block of 1898, east side', [-570, 940], [-564.1, 934], 'eastNorth', 'eastSouth'),
+  block('Haga, block of 1898, south-east corner', [-570, 965], [-565.8, 960.8], 'southEast'),
+  block('Haga, block of 1898, south side', [-589, 964], [-593.7, 969.3], 'south'),
 ];
 
 /** Fire wall over the roof along a party wall that runs from a street to a yard or on to another house. */
