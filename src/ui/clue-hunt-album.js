@@ -22,6 +22,11 @@ export function standing(clue, clues, album) {
   return theme.full ? [area, theme] : [area];
 }
 
+/** What the game is, in a few words: before the first clue, and in the album. */
+export const howItWorks = () => [el('strong', 'ask', t('How well do you know Gothenburg?')),
+  el('p', '', t('The houses here have stories to tell. We give you a piece of one, and you go and find the house. Think you’re there? Press “This is it”.')),
+  el('p', '', t('Get it right and it goes in your album!'))];
+
 /** The stamp of a found clue, as SVG. */
 export const stampOf = (clue, { hints }) => stamp(clue, clue.place.story.years.en ?? clue.place.story.years, GRADES[hints - 1]);
 
@@ -64,7 +69,9 @@ export function createAlbumPage({ clues, album, far, effort, open, take }) {
     }));
     head.append(name, el('span', 'sum', t('{found} of {all}', { found, all })), shut, bar, choice);
     const body = el('div', 'groups');
-    body.append(el('p', 'legend', t('A stamp is gold without a hint, silver with one and bronze with all.')));
+    const how = el('details'), legend = el('p', 'legend', t('No hints gives a gold stamp, one a silver one, and all of them bronze.'));
+    how.append(el('summary', '', t('How does this work?')), ...howItWorks());
+    body.append(legend, how);
     const groups = GROUPS[by].map(([id, words]) => ({ words, of: clues.filter((clue) => clue[by] === id) })).filter(({ of }) => of.length), nearest = ({ of }) => Math.min(...of.map(effort));
     if (by === 'area') groups.sort((a, b) => nearest(a) - nearest(b)); // the district one is in comes first
     body.append(...groups.map(({ of, words }) => group(of, words())));
