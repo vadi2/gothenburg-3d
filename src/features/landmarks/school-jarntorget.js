@@ -36,7 +36,7 @@ export function balcony(f, x, z, n, y0, h, q, stoneHex, iron, under = stoneHex, 
 
 /** Navigation school: a long front with a curved gable a little left of the middle and the clock tower behind it. */
 function school(p, f, drop, ground) {
-  const BRICK = brick('#866251'), JOINT = brick('#5f4139'), FOOT = granite('#968b82'), TILE = paint('#c0745a', 'tile'), GREEN = metal('#a3bfb0'), SASH = wood('#8b8794'), WHITE = paint('#e9e6dc', 0), IRON = paint('#3b4f55', 0), DARK = paint('#33302f', 0), CAST = metal('#5d5552'), YARD = brick('#9d6d53'), RED = wood('#8f4247'), PALE = stone('#c9bfb0'), OAK = wood('#b0723c'), GLOBE = paint('#f0dfba', 'paneLit');
+  const BRICK = brick('#866251'), JOINT = brick('#5f4139'), FOOT = granite('#968b82'), TILE = paint('#c0745a', 'tile'), GREEN = metal('#a3bfb0'), SASH = wood('#8b8794'), WHITE = paint('#e9e6dc', 0), IRON = paint('#3b4f55', 0), DARK = paint('#33302f', 0), CAST = metal('#5d5552'), YARD = brick('#9d6d53'), RED = wood('#864548'), PALE = stone('#c9bfb0'), OAK = wood('#b0723c'), GLOBE = paint('#f0dfba', 'paneLit');
   const B = 2.6, EAVE = 10.5, TOP = 13.4, ring = rect(-27.6, 27.4, -11.2, -0.1), wing = rect(-7.9, 6.8, -41.7, 0.1), [back, end, front, north] = edges(ring), [wb, wr, wf, wl] = edges(wing);
   const o = { frame: JOINT, fw: 0.05, out: 0.02, bar: SASH, bars: [1, 2], lit: 0.4, depth: 0.16 }, win = (x, z, n, y, w, h) => { f.window(x, z, ...n, y, w, h, o); f.block(x, z, ...n, w + 0.16, y - 0.12, y, 0.07, JOINT); };
   /** Window to a yard: red timber. Left out where the ground reaches it. */
@@ -107,7 +107,7 @@ function school(p, f, drop, ground) {
   for (const x of [-4.9, -2.4, 0.1, 2.5, 4.2]) f.block(x + (x > 4 ? 0.3 : 0), 0.1, 0, 1, 0.1, H + 0.05, H + 0.5, 0.05, DARK); // wall anchors
   strip(f, mid + 0.35, 0.1, 0, 1, 0.08, 18.4, 21, 0.02, JOINT);
   p.limb([mid, 22, -0.15], [mid, 24.2, -0.15], 0.05, 0.03, IRON, 5); p.limb([mid - 0.7, 23.6, -0.15], [mid + 0.7, 23.6, -0.15], 0.03, 0.03, IRON, 4); f.tri(IRON, [mid + 0.2, 23.65, -0.15], [mid + 1, 23.65, -0.15], [mid + 0.75, 24.15, -0.15], [0, 0, 1]); f.tri(IRON, [mid + 0.2, 23.65, -0.15], [mid + 1, 23.65, -0.15], [mid + 0.75, 24.15, -0.15], [0, 0, -1]);
-  for (const y of [3.4, 6.7, 10.9]) {
+  for (const y of [5.95, 10.5]) {
     for (let q = -14.5; q > -40; q -= 3) yard(-7.9, q, wl.n, y, 1.35, 2.05);
     for (const q of [-32.6, -35.7, -38.8]) yard(6.8, q, wr.n, y, 1.35, 2.05);
     for (const x of [-5.1, -2.1, 0.8, 3.8]) if (y > 7 || x < -3) yard(x, deep, wb.n, y, 1.35, 2.05); // the low house hides the rest
@@ -151,15 +151,15 @@ function school(p, f, drop, ground) {
   p.ball(0.36, FOOT, X - 0.05, H + 0.55, c - half + 0.38);
   f.block(X, c, ...E, 2 * R + 0.1, SPRING - 0.12, SPRING + 0.12, 0.16, YARD);
   const bays = [-2, -1, 0, 1, 2].map((i) => c + i * 1.95);
-  for (const [i, z] of bays.entries()) { if (i !== 2) yard(X, z, E, 6.7, 1.15, 2.05); yard(X, z, E, 10.9, 1.15, 2.05); if (i % 4) yard(X, z, E, 13.95, 0.95, 1.5, { bars: [1, 1] }); }
+  for (const [i, z] of bays.entries()) { if (i !== 2) yard(X, z, E, 5.95, 1.15, 2.05); yard(X, z, E, 10.5, 1.15, 2.05); if (i % 4) yard(X, z, E, 13.95, 0.95, 1.5, { bars: [1, 1] }); }
   for (const z of bays.slice(0, 4)) strip(f, X, z + 0.975, ...E, 0.06, g0 + 0.3, SPRING - 0.2, 0.012, JOINT); // the panels: a fine joint on each side, a line under the upper windows
-  for (const [i, z] of bays.entries()) for (const y of i % 2 ? [10.35, 13.45] : [10.35]) strip(f, X, z, ...E, 1.15, y, y + 0.06, 0.012, JOINT);
+  for (const [i, z] of bays.entries()) for (const y of i % 2 ? [10.05, 13.45] : [10.05]) strip(f, X, z, ...E, 1.15, y, y + 0.06, 0.012, JOINT);
   for (const u of [-3, -0.95, 1.1, 3]) f.block(X, c + u, ...E, 0.08, SPRING + 0.4, SPRING + 0.85, 0.05, DARK);
   // The door: oak, in a stone surround between two brick columns, with a small arched light, a tablet and two globes on curled irons.
   { const y0 = g0 + 0.34, y1 = y0 + 2.5;
     p.block(X, X + 1.3, g0 - 0.6, y0 - 0.17, c - 1.5, c + 1.5, FOOT); p.block(X, X + 0.95, g0 - 0.6, y0, c - 1.3, c + 1.3, FOOT);
     f.block(X, c, ...E, 1.95, y0, y1 + 0.3, 0.1, PALE); f.window(X + 0.1, c, ...E, y0, 1.35, 2.5, { ...o, glass: OAK, bar: OAK, frame: PALE, fw: 0.12, door: true, bars: [1, 2] });
-    f.window(X, c, ...E, y1 + 0.42, 0.95, 0.85, { ...o, frame: YARD, bar: DARK, fw: 0.12, arch: 0.4, bars: [2, 1], lit: 1 }); f.block(X, c, ...E, 1, y1 + 1.75, y1 + 2.75, 0.07, PALE);
+    f.window(X, c, ...E, y1 + 0.42, 0.95, 0.85, { ...o, frame: YARD, bar: DARK, fw: 0.12, arch: 0.4, bars: [2, 1], lit: 1 }); f.block(X, c, ...E, 1, y1 + 1.6, y1 + 2.4, 0.07, PALE);
     for (const s of [-1, 1]) {
       const z = c + s * 1.12, L = [X + 0.95, y1 + 1.35, z + s * 0.15]; p.cyl(0.17, 0.19, y1 + 0.35 - y0, 10, YARD, X + 0.2, (y0 + y1 + 0.35) / 2, z); f.block(X, z, ...E, 0.32, y1 + 0.35, y1 + 1, 0.42, PALE);
       const arc = Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (1 - i / 8); return [X + 0.5 + Math.cos(a) * 0.45, y1 + 1.6 + Math.sin(a) * 0.5, L[2]]; }); for (let i = 0; i < 8; i++) p.limb(arc[i], arc[i + 1], 0.025, 0.025, IRON, 4);
