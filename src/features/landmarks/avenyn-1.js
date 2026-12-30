@@ -20,6 +20,7 @@ const FRONTS = [[board([0, 0], [1, 0], [0, -1]), L, X0, X1, 5, 'avenue'], [board
 
 function build(p, f, drop, ground, quality) {
   const win = (P, t, y, w, h, o = {}) => { const [x, , z] = P(t, 0, 0); f.window(x, z, P.n[0], P.n[2], y, w, h, { frame: WHITE, bar: SASH, fw: 0.18, out: 0.09, bars: [1, 1], thick: 0.045, ...o }); };
+  const steps = (P, t) => { const [x, , z] = P(t, 0, 0); p.steps(x, z, P.n[0], P.n[2], 1.9, 0.4, 0.45); };
   /** A flat arched gable over a window or a balcony: `h` high in the middle, `d` out of the wall. */
   const bow = (P, t, w, y, h, d, hex = WHITE) => {
     const n = 8, q = range(n + 1).map((i) => { const u = (2 * i) / n - 1; return [t + (u * w) / 2, y + 0.08 + (h - 0.08) * (1 - u * u)]; });
@@ -42,7 +43,7 @@ function build(p, f, drop, ground, quality) {
     const P = moved(P0, -IN), pitch = (t1 - t0) / n, axes = range(n).map((i) => t0 + pitch * (i + 0.5)), mid = (t0 + t1) / 2;
     const lead = kind === 'avenue' ? mid : null; // the axis over the avenue's door
     for (const t of axes) {
-      if (t === lead) win(P, t, 0.4, 1.5, 4.8, { arch: true, glass: OAK, door: true, fw: 0.3 }); else win(P, t, 2.75, 1.15, 2.7, { arch: true, fw: 0.32, out: 0.12 });
+      if (t === lead) { win(P, t, 0.4, 1.5, 4.8, { arch: true, glass: OAK, door: true, fw: 0.3 }); steps(P, t); } else win(P, t, 2.75, 1.15, 2.7, { arch: true, fw: 0.32, out: 0.12 });
       win(P, t, 6.9, 1.15, 2.4); bow(P, t, 1.95, 9.55, 0.45, 0.24);
       win(P, t, 10.65, 1.15, 2.4, { hood: t === lead ? 0 : 0.26 }); if (t === lead) bow(P, t, 2.1, 13.3, 0.62, 0.3);
       win(P, t, 14.75, 1.1, 2.05, { fw: 0.1 });
@@ -51,7 +52,7 @@ function build(p, f, drop, ground, quality) {
       ledge(f, P, WHITE, t - 0.8, t + 0.8, 6.35, 6.72, 0.1);
     }
     if (kind === 'avenue') { balcony(P, mid, 3.1, 6.35, 1.15); balcony(P, mid, 2.5, 10.05, 0.95); }
-    if (kind === 'park') { win(P, mid, 0.4, 1.35, 4.7, { arch: true, glass: OAK, door: true, fw: 0.22 }); balcony(P, mid, 5.2, 6.35, 1.15); }
+    if (kind === 'park') { win(P, mid, 0.4, 1.35, 4.7, { arch: true, glass: OAK, door: true, fw: 0.22 }); steps(P, mid); balcony(P, mid, 5.2, 6.35, 1.15); }
     for (const [a, b] of [[0, t0], [t1, len]]) {
       const t = (a + b) / 2;
       win(P0, t, 2.6, 2, 3.05, { arch: true, fw: 0.42, out: 0.14, bars: [2, 1] }); field(f, P0, SASH, t - 0.6, t + 0.6, 0.7, 1.4, 0.02);
