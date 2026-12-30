@@ -110,13 +110,13 @@ export function pileRig(ctx, k, high, colour) {
 }
 
 /** A lorry that brings concrete: its cab ahead, the drum tilted. */
-export function mixer(ctx, k, colour) {
+export function mixer(ctx, k, colour, load = colour) {
   for (const at of [3.4, 0.9, -2, -3.3]) for (const side of [-1, 1]) { k.drum(0.52, 0.36, side * 1.02, 0.52, at, DARK); k.drum(0.26, 0.38, side * 1.02, 0.52, at, GREY); }
   k.box(1.1, 0.35, 8.4, 0, 0.95, 0, DARK);
   k.box(2.4, 2.2, 1.9, 0, 1.95, 3.6, colour);
   k.box(2.2, 0.8, 0.06, 0, 2.4, 4.56, DARK);
   k.box(2.44, 0.7, 0.9, 0, 2.4, 3.8, DARK);
-  const drum = (r0, r1, long, at) => k.part(new CylinderGeometry(r0, r1, long, 14).rotateX(-Math.PI / 2).translate(0, 0, at).rotateX(0.2).translate(0, 2.35, -0.9), colour); // it rises to the rear
+  const drum = (r0, r1, long, at) => k.part(new CylinderGeometry(r0, r1, long, 14).rotateX(-Math.PI / 2).translate(0, 0, at).rotateX(0.2).translate(0, 2.35, -0.9), load); // it rises to the rear
   drum(1.15, 0.7, 1.1, 2.4); drum(1.15, 1.15, 1.5, 1.1); drum(0.55, 1.15, 2.8, -1.05);
   k.box(1, 1.1, 0.8, 0, 2.6, -4, GREY); // the funnel, and the chute under it
   k.beam(0, [1.9, -3.9], [1, -5.1], 0.5, 0.12, GREY);
