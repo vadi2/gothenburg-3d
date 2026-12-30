@@ -67,6 +67,8 @@ const BY_HAND = [
   // Free walls of houses whose door opened onto the next house or stood behind a hedge or a fence
   [433.9, 1740.8], [-336.8, 2479.9], [443.8, 2292.8], // the low wing at Hugo Grauers gata, Medicinarlängan, Furugatan
   [2476.3, 4140.3], [2482.4, 4103.9], // an office and a restaurant by the works in Mölndal
+  [-609.8, 378.4], [-387.0, 587.0], // two houses by Kungshöjd: to Stora Badhusgatan and Arsenalsgatan, not above a wall that holds the ground
+  [240.0, -1450.2], // the recycling hall on Ringön: beside the pallets that the aerial photo of 2025 shows along its wall, not behind them
   [-1532.5, 2314.0], [-1264.0, 2847.7], [609.7, 3681.9], // the house by the seals in the park, a villa at its southern edge, one by Toltorpsgatan
   [4230.7, -860.6], // the low hall behind the high one in Björkekärr: its real door is down in a pit that the game's ground does not have, so here it is where the ground is lowest
   // the roundhouse in Sävenäs: engine gates evenly along the inner walls, but not where a track ends: those gates are in features/turntable.js (their number is a guess: the walls lie in the shadow of the roof)

@@ -83,8 +83,8 @@ export const STURE = {
     paint(copper); const c = (i, h) => [m + ((i / 4) - 1) * 1.5, y - 2.5 + Math.sin((Math.PI * i) / 8) * h]; for (let i = 0; i < 8; i++) quad([[c(i, 0)[0], y - 2.5], [c(i + 1, 0)[0], y - 2.5], c(i + 1, 0.8), c(i, 0.8)], 0.1);
     for (const [u, v, h] of [[m - 0.5, eaves - 7.4, 0.5], [m + 0.7, eaves - 7.9, 0.5], ...(low ? [[m, eaves - 11.5, 1.7]] : [])]) { paint(stone); flat(u - 0.32, u + 0.32, v - 0.12, v + h + 0.12, 0.03); pane(u - 0.2, u + 0.2, v, v + h, 0.045); }
   },
-  /** Glazed balconies one above the other from floor `from` up, a stack `w` wide at each middle in `at`; `hues`: the colours their fronts take in turn. */
-  glassbays({ paint, box, flat, pane }, { at, w, frame, hues, from = 0, out = 1.3 }, { eaves, floors }) {
+  /** Glazed balconies one above the other from floor `from` up, a stack `w` wide at each middle in `at`; `hues`: the colours their fronts take in turn; `ends`: 1 for glass at both sides too; `lid`: colour of a flat roof over the topmost. */
+  glassbays({ paint, box, flat, pane, cheek }, { at, w, frame, hues, from = 0, out = 1.3, ends, lid }, { eaves, floors }) {
     const fh = eaves / floors;
     at.forEach((m, j) => {
       const a = m - w / 2, b = m + w / 2, n = Math.round(w / 1.1);
@@ -92,7 +92,9 @@ export const STURE = {
         const y = k * fh + (k ? 0 : 0.35), z = (k + 1) * fh - 0.02;
         paint(frame); box(a, b, y, z, out); paint(hues[(j + k * 2) % hues.length]); flat(a + 0.05, b - 0.05, y + 0.12, y + 1.1, out + 0.02);
         for (let i = 0; i < n; i++) pane(a + 0.05 + (i * (w - 0.1)) / n + 0.03, a + 0.05 + ((i + 1) * (w - 0.1)) / n - 0.03, y + 1.18, z - 0.18, out + 0.02);
+        if (ends) for (const s of [-1, 1]) cheek(s < 0 ? a : b, s, y + 1.18, z - 0.18, 0.06, out - 0.06);
       }
+      if (lid) { paint(lid); box(a - 0.06, b + 0.06, eaves - 0.02, eaves + 0.1, out + 0.12); }
     });
   },
 };
