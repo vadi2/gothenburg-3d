@@ -40,3 +40,6 @@ What went wrong on the way, so that nobody repeats it:
 - Hair to the chin (`bob01`, `bob02`, `short03`) covers an eye: look at a face from both sides first.
 - A T-shirt modelled to be tucked in ends in a jagged edge and stretches over the hips: `long` levels and lowers its hem, `wide` gives it room, `iron=1` calms the cloth.
 - The window of the face in the picture of the skin reaches over parts of the left hand: `export.py` tells them apart by their bones.
+- **Black blotches on trousers** came from their own normal map, not from the picture or the baked shade: `calmer` in `export.py` limits how steep broad folds are, seams and weave stay.
+- **A hood** as modelled lies wide over the shoulders like two stiff wings: `hood=1` in `cast.py` draws it in round the neck.
+- **White shoes** vanish in the glare of the sun: they are made less white, and their parts clearer (`plain`). `shoes` gives them another colour.

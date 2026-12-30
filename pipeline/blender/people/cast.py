@@ -54,7 +54,7 @@ CAST = {
   face={'torso/measure-shoulder-dist-incr':.1,'expression/units/caucasian/eyebrows-left-inner-up':.25,'expression/units/caucasian/eyebrows-right-inner-up':.3,'arms/l-upperarm-shoulder-muscle-decr':1,'arms/r-upperarm-shoulder-muscle-decr':1,'head/head-oval':.4,'mouth/mouth-angles-up':.4,'cheek/l-cheek-bones-incr':.3,'cheek/r-cheek-bones-incr':.35,'chin/chin-prominent-incr':.15},
   skin='mindfront_skin_male_african_middleage',parts=[('high-poly','Eyes'),('eyelashes01','Eyelashes'),('eyebrow001','Eyebrows'),('teeth_base','Teeth'),('short01','Hair'),('mindfront_knitted_sweater_02','Clothes'),('mindfront_male_trousers_1','Clothes'),('punkduck_tennis_shoes','Clothes')],
   drape={'mindfront_knitted_sweater_02':dict(shrink=-.06,bend=4,tension=15,off=.007,mass=.35),'mindfront_male_trousers_1':None},
-  export=dict(fade=.018,eyes='brown',skin='#6b4632',hair='#2a2320',brows='#2b201a',curls=1,top='#6d2f2c',legs='#2c3340',plain=TENNIS)),
+  export=dict(shoes='#8b8d8e',fade=.018,eyes='brown',skin='#6b4632',hair='#2a2320',brows='#2b201a',curls=1,top='#6d2f2c',legs='#2c3340',plain=TENNIS)),
  # About thirty-five: blond bob, T-shirt, slim blue jeans, canvas shoes.
  'woman4':dict(name='woman_04', sex='f', short=1,
   macro=dict(gender=0.0,age=.57,muscle=.5,weight=.5,height=.62,proportions=.7,cupsize=.45,firmness=.55,race=dict(asian=.02,caucasian=.96,african=.02)),
@@ -96,5 +96,5 @@ CAST = {
   face={'torso/measure-shoulder-dist-incr':.2,'expression/units/caucasian/eyebrows-left-inner-up':.15,'expression/units/caucasian/eyebrows-right-inner-up':.2,'arms/l-upperarm-shoulder-muscle-decr':1,'arms/r-upperarm-shoulder-muscle-decr':1,'head/head-rectangular':.3,'nose/nose-hump-incr':.45,'nose/nose-point-down':.2,'nose/nose-scale-vert-incr':.15,'mouth/mouth-lowerlip-volume-incr':.2,'mouth/mouth-angles-up':.45,'cheek/l-cheek-bones-incr':.3,'cheek/r-cheek-bones-incr':.25,'chin/chin-prominent-incr':.2,'eyes/l-eye-bag-incr':.25,'eyes/r-eye-bag-incr':.3},
   skin='toigo_light_skin_male_bronze',parts=[('high-poly','Eyes'),('eyelashes02','Eyelashes'),('eyebrow001','Eyebrows'),('teeth_base','Teeth'),('short01','Hair'),('elvs_male_shirt_untucked_bd1','Clothes'),('mindfront_male_trousers_2','Clothes'),('punkduck_tennis_shoes','Clothes')],
   drape={'elvs_male_shirt_untucked_bd1':dict(shrink=-.01,bend=2.5,tension=14,off=.007,mass=.22,buttons=1,once=1),'mindfront_male_trousers_2':None},
-  export=dict(fade=.018,folds=1,dots='#b9bec0',eyes='brown',skin='#a8765a',hair='#2a2423',brows='#241d1a',vest='#e2dfd8',top='#93a5b8',legs='#8c7c62',plain=TENNIS)),
+  export=dict(shoes='#2e3644',fade=.018,folds=1,dots='#b9bec0',eyes='brown',skin='#a8765a',hair='#2a2423',brows='#241d1a',vest='#e2dfd8',top='#93a5b8',legs='#8c7c62',plain=TENNIS)),
 }

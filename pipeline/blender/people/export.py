@@ -534,7 +534,9 @@ for own in ([o for o in all_ if o != chest], [chest]): # the skin put in under a
     if chest: chest.hide_render = own != [chest]
     bpy.context.view_layer.objects.active = own[0]; bpy.ops.object.bake(type='AO', margin=8, use_clear=False)
 a = np.empty(W * H, np.float32); shade.pixels.foreach_get(a); a = Image.fromarray(np.uint8(np.clip(a.reshape(H // 2, W // 2, 4)[::-1, :, 0], 0, 1) * 255)); a.save(out + '/shade.png')
-if 'dots' in more: x, y, w, h = [v // 2 for v in SPOT['top']]; q = (x, y, x + w, y + h); a.paste(a.crop(q).filter(ImageFilter.MaxFilter(21)).filter(ImageFilter.MinFilter(21)), q) # spots under buttons
+def spotless(q, size): a.paste(a.crop(q).filter(ImageFilter.MaxFilter(size)).filter(ImageFilter.MinFilter(size)), q)
+if 'dots' in more: x, y, w, h = [v // 2 for v in SPOT['top']]; spotless((x, y, x + w, y + h), 21) # spots under buttons
+x, y, w, h = [v // 2 for v in SPOT['legs']]; spotless((x, y + h * 3 // 4, x + w, y + h), 33) # and where a trouser leg lies on the shoe
 a = np.asarray(a.filter(ImageFilter.GaussianBlur(1)).resize((W, H), Image.BICUBIC)).astype(np.float32)[..., None] / 255; k = np.ones((H, W, 3), np.float32)
 x, y, w, h = SPOT['top']; a[y:y + h, x:x + w] = np.maximum(a[y:y + h, x:x + w], .5) # who sits lifts the arms: no black stain beside the chest then
 for spot in SPOT: # light goes through skin: its shade is red and weak
