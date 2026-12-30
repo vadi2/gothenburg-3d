@@ -1,4 +1,4 @@
-// Makes the photographed materials of src/core/material-table.js: downloads each from Poly Haven (CC0), scales it down
+// Makes the photographed materials of src/core/material-table.js: downloads each from Poly Haven or ambientCG (both CC0), scales it down
 // and packs it as WebP into public/materials (Standard) and public/cinematic/materials (Cinematic).
 // Materials marked `own` come from photos of Gothenburg by the owner of this game, and are CC BY 4.0. The photos stay with them; what is made
 // from the ground in them goes into data-raw/materials/own/<name>-Diffuse.png, -nor_gl.png and -arm.png before this runs.
@@ -7,10 +7,12 @@
 //   npm i --no-save sharp
 //   node scripts/fetch-materials.mjs [name ...]     (no names: all of them)
 //
-// The downloads are kept in data-raw/materials (git-ignored) and checked against the md5 the site gives.
+// The downloads are kept in data-raw/materials (git-ignored) and checked against the md5 Poly Haven gives; ambientCG gives none.
+// Its files come as a zip: needs `unzip`.
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { LEVELS, MATERIALS, MEAN, OPEN } from '../src/core/material-table.js';
+import { LEVELS, MATERIALS, MEAN, OPEN, pageOf } from '../src/core/material-table.js';
 
 const { default: sharp } = await import('sharp').catch(() => { console.error('First: npm i --no-save sharp'); process.exit(1); });
 const HEADERS = { 'user-agent': 'texture-fetch/1.0' }, RAW = 'data-raw/materials', LIST = 'public/materials/SOURCES.md', OWN = 'Photo of the ground in Gothenburg';
@@ -37,9 +39,17 @@ async function map(id, files, kind) {
   return { data, url, md5 };
 }
 
-function mine(name, kind) {
-  const data = readFileSync(`${RAW}/own/${name}-${kind}.png`);
-  return { data, md5: createHash('md5').update(data).digest('hex') };
+const summed = (data) => ({ data, md5: createHash('md5').update(data).digest('hex') });
+const mine = (name, kind) => summed(readFileSync(`${RAW}/own/${name}-${kind}.png`));
+
+/** The same maps from ambientCG, whose zip has the occlusion and the roughness each in a picture of its own. */
+async function zipped(id) {
+  const zip = `${RAW}/${id}_2K-JPG.zip`;
+  if (!existsSync(zip)) writeFileSync(zip, await get(`https://ambientcg.com/get?file=${id}_2K-JPG.zip`));
+  const file = (kind) => execFileSync('unzip', ['-p', zip, `${id}_2K-JPG_${kind}.jpg`], { maxBuffer: 1e9 });
+  const [occlusion, roughness] = await Promise.all(['AmbientOcclusion', 'Roughness'].map((kind) => sharp(file(kind)).extractChannel(0).toBuffer()));
+  const arm = await sharp(occlusion).joinChannel([roughness, roughness]).png().toBuffer();
+  return { Diffuse: summed(file('Color')), nor_gl: summed(file('NormalGL')), arm: summed(arm) };
 }
 
 const pixels = (data, px) => sharp(data).resize(px, px, { fit: 'fill' }).removeAlpha().raw().toBuffer();
@@ -76,6 +86,16 @@ function withoutStains(rgb, n, clean) {
   return evenColour(even, n, 0); // back to the mean
 }
 
+/** Brings what is much darker than the rest nearer to it (`lift` in the table), and leaves its grain. */
+function lifted(rgb, n, lift) {
+  const DARK = 0.6;
+  for (let i = 0; i < n * n; i++) {
+    const own = (toLinear[rgb[3 * i]] + toLinear[rgb[3 * i + 1]] + toLinear[rgb[3 * i + 2]]) / (3 * MEAN);
+    if (own < DARK) for (let c = 0; c < 3; c++) rgb[3 * i + c] = Math.round(toSrgb(((DARK - (DARK - own) * (1 - lift)) / Math.max(0.02, own)) * toLinear[rgb[3 * i + c]]));
+  }
+  return evenColour(rgb, n, 0); // back to the mean
+}
+
 /** Fills raked joints (`flush` in the table) in the colour, the normals and the occlusion. Mortar is told from brick by its colour, more blue for its red, and by its depth. */
 function fillJoints(rgb, normal, arm, n, lighter) {
   const FILLED = 0.75, blue = new Float32Array(n * n), step = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -95,10 +115,12 @@ function fillJoints(rgb, normal, arm, n, lighter) {
 }
 
 async function make(name) {
-  const { source: id, own, flat, clean, flush, busy, standard = true } = MATERIALS[name];
-  const files = own ? null : await json(`https://api.polyhaven.com/files/${id}`), info = own ? null : await json(`https://api.polyhaven.com/info/${id}`);
-  const get = own ? (kind) => mine(name, kind) : (kind) => map(id, files, kind);
-  const [colour, normal, arm] = [await get('Diffuse'), await get('nor_gl'), await get('arm')];
+  const { source: id, own, flat, clean, flush, lift, busy, standard = true } = MATERIALS[name];
+  const cg = id?.startsWith('ambientcg.com/') && id.split('/')[1], haven = !own && !cg;
+  const files = cg ? await zipped(cg) : haven && await json(`https://api.polyhaven.com/files/${id}`);
+  const info = cg ? { name: cg.replace(/(?<=[a-z])(?=\d)/, ' '), authors: { ambientCG: '' } } : haven && await json(`https://api.polyhaven.com/info/${id}`);
+  const one = own ? (kind) => mine(name, kind) : cg ? (kind) => files[kind] : (kind) => map(id, files, kind);
+  const [colour, normal, arm] = [await one('Diffuse'), await one('nor_gl'), await one('arm')];
   const sizes = {};
   for (const [level, { px, dir, planes, quality }] of Object.entries(LEVELS)) {
     if (level === 'standard' && !standard) continue;
@@ -115,7 +137,9 @@ async function make(name) {
     });
     mkdirSync(`public/${dir}`, { recursive: true });
     const path = (what) => `public/${dir}/${name}-${what}.webp`;
-    const even = clean ? withoutStains(evenColour(rgb, px, flat), px, clean) : evenColour(rgb, px, flat);
+    let even = evenColour(rgb, px, flat);
+    if (clean) even = withoutStains(even, px, clean);
+    if (lift) even = lifted(even, px, lift);
     // Soft pictures such as plaster lose what little they have at the usual quality, and are small at a high one.
     const save = async (picture, q, file) => { await picture(q).toFile(file); if (statSync(file).size < px * px / 8) await picture(92).toFile(file); };
     await save((q) => sharp(even, { raw: { width: px, height: px, channels: 3 } }).webp({ quality: q, effort: 6, smartSubsample: true }), quality.colour, path('colour'));
@@ -127,7 +151,7 @@ async function make(name) {
   }
   console.log(name, own ?? id, JSON.stringify(sizes));
   if (own) return `| ${name} | ${OWN}${own === 'Gothenburg' ? '' : `, ${own}`} | the owner of this game | CC BY 4.0 | ${colour.md5} | ${normal.md5} | ${arm.md5} |`;
-  return `| ${name} | [${info.name}](https://polyhaven.com/a/${id}) | ${Object.keys(info.authors).join(', ')} | CC0 1.0 | ${colour.md5} | ${normal.md5} | ${arm.md5} |`;
+  return `| ${name} | [${info.name}](${pageOf(id)}) | ${Object.keys(info.authors).join(', ')} | CC0 1.0 | ${colour.md5} | ${normal.md5} | ${arm.md5} |`;
 }
 
 mkdirSync(RAW, { recursive: true });
@@ -140,10 +164,11 @@ await Promise.all([0, 1, 2].map(async () => { while (todo.length) { const name =
 const names = Object.keys(MATERIALS).filter((n) => rows.has(n));
 writeFileSync(LIST, `# Photographed materials
 
-Made by \`node scripts/fetch-materials.mjs\` from textures of [Poly Haven](https://polyhaven.com), all
-[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) ([licence page](https://polyhaven.com/license)), and from photos taken
+Made by \`node scripts/fetch-materials.mjs\` from textures of [Poly Haven](https://polyhaven.com)
+([licence page](https://polyhaven.com/license)) and [ambientCG](https://ambientcg.com) ([licence page](https://docs.ambientcg.com/license/)), all
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), and from photos taken
 in Gothenburg by the owner of this game. Do not edit by hand.
-The last columns are the md5 sums of the files used (2k JPG from Poly Haven): colour, normal (GL), and occlusion/roughness/metalness.
+The last columns are the md5 sums of the files used (2k JPG): colour, normal (GL), and occlusion/roughness/metalness.
 
 | material | texture | author | licence | colour | normal | arm |
 |---|---|---|---|---|---|---|
@@ -152,4 +177,4 @@ ${names.map((n) => rows.get(n)).join('\n')}
 const links = names.filter((n) => !MATERIALS[n].own).map((n) => { const [, , texture, author] = rows.get(n).split('|'), [, title, url] = texture.match(/\[(.*)\]\((.*)\)/); return `<a href="${url}">${title}</a> by ${author.trim()}`; });
 const page = readFileSync('public/credits.html', 'utf8'), marks = /<!-- materials -->[\s\S]*?<!-- \/materials -->/;
 if (!marks.test(page)) throw new Error('public/credits.html lost its <!-- materials --> markers');
-writeFileSync('public/credits.html', page.replace(marks, `<!-- materials -->\n<li>Photographed materials from <a href="https://polyhaven.com">Poly Haven</a> (CC0): ${links.join(',\n')}.</li>\n<li>${names.filter((n) => MATERIALS[n].own).map((n) => `<code>${n}</code> (${MATERIALS[n].own})`).join(', ')}: made from photos of the ground in Gothenburg, taken by the owner of this game, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>\n<!-- /materials -->`));
+writeFileSync('public/credits.html', page.replace(marks, `<!-- materials -->\n<li>Photographed materials from <a href="https://polyhaven.com">Poly Haven</a> and <a href="https://ambientcg.com">ambientCG</a> (CC0): ${links.join(',\n')}.</li>\n<li>${names.filter((n) => MATERIALS[n].own).map((n) => `<code>${n}</code> (${MATERIALS[n].own})`).join(', ')}: made from photos of the ground in Gothenburg, taken by the owner of this game, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>\n<!-- /materials -->`));
