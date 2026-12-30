@@ -10,7 +10,8 @@ From one plan of the city, [backaplan-plan]: an air photo from the south (page 2
 | -715,-1597 | 328 | the milestone beside the crossing |
 
 ## The creek front, from north to south
-The houses along the east edge of the quarter come in the same order in the photo and on the map, one for one. The game has them **all white, pale grey or pale yellow**; in reality no two neighbours are alike.
+The houses along the east edge of the quarter come in the same order in the photo and on the map, one for one. The game had them **all white, pale grey or pale yellow**; in reality no two neighbours are alike. Since 30 December the four that stand alone are models
+(`src/features/landmarks/kvillebacken-creek.js`) and two of the long houses have their colours; the column *Game* is from before. How the windows sit in the first three, and all ground floors, are guesses.
 Colours of the east walls are taken in shade, late in the afternoon, so they are cooler and darker than in the morning sun.
 
 | House, x,z | Floors | *Real* | *Game* |
