@@ -333,7 +333,7 @@ export default {
     function plazaPoint(it, standing, room = 0.25) {
       for (let t = 0; t < 12; t++) {
         const x = between(it.b.minx, it.b.maxx), z = between(it.b.minz, it.b.maxz);
-        if (inPlaza(it, x, z) && (standing ? !cramped(x, z) : roomy(x, z, room))) return [x, z];
+        if (inPlaza(it, x, z) && (standing ? !cramped(x, z) : roomy(x, z, room) && !byPost(x, z, Math.min(0.7, room + 0.1)))) return [x, z];
       }
       return null;
     }
@@ -362,7 +362,7 @@ export default {
       if (legs === LEGS_IN.SHORTS) top = rand() < 0.75 ? TOP.TEE : TOP.SWEATER; // dressed for one kind of weather
       if (top === TOP.TEE) flags &= ~F_HAT;
       const tone = (rand() * SKINS.length) | 0, dark = SKINS.length - tone; // dark skin goes with dark hair
-      return { woman, child, gone: 0, near: 1, round: 0, x: 0, z: 0, side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
+      return { woman, child, gone: 0, near: 1, round: 0, offx: 0, offz: 0, x: 0, z: 0, side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
         hips: child ? 0.52 : woman ? between(0.75, 1) : between(0, 0.25), belly: child ? 0.15 : rand() ** 3, style, top, legs,
         shirt: packed(pick(top === TOP.COAT ? COATS : TOPS), 0.2), trousers: packed(pick(legs === LEGS_IN.JEANS ? JEANS : LEGS), 0.2), skin: packed(SKINS[tone], 0.08),
         hair: packed(dark > 4 ? pick(HAIRS) : pick(dark > 3 ? DARK_HAIRS : DARK_HAIRS.slice(2)), 0.2) };
@@ -701,7 +701,7 @@ export default {
         sum += o.w;
         if (rand() * sum < o.w) choice = o;
       }
-      if (!choice) { g.dir = -g.dir; g.s = Math.max(0, Math.min(e.len, g.s)); return; }
+      if (!choice) { turnBack(g); g.s = Math.max(0, Math.min(e.len, g.s)); return; }
       if (choice.cross && !e.cross && !g.fresh && !g.run && oncoming(choice)) { // wait at the kerb
         g.s = Math.max(0, Math.min(e.len, g.s)); g.pause = between(0.4, 0.8);
         return;
@@ -722,20 +722,33 @@ export default {
     /** Is there no room for group g, moved by dx,dz to x+dx,z+dz? Whoever walks on the outside must fit too. */
     function tight(g, x, z, dx, dz, half = g.members.length > 1 ? 0.7 : 0.3) {
       const d = Math.hypot(dx, dz) || 1, body = half / d;
+      if (d > 0.5 && [0.35, 0.7].some((k) => ctx.postAt?.(x + dx * k, z + dz * k, 0.25, dx, dz))) return true; // on the way there
       return !!(inWay(x + dx, z + dz, dx, dz) || inWay(x + dx * (1 + body), z + dz * (1 + body), dx, dz));
     }
 
-    /** Where p, who would be at x,z and walks towards dx,dz, really goes: round a post they would touch, on the side where they are already, until they are past it. */
-    function roundPost(p, x, z, dx, dz) {
-      const hit = byPost(x, z, SLIM);
-      if (!hit) { p.round = 0; return [x, z]; }
-      const rx = x - hit.x, rz = z - hit.z, along = rx * dx + rz * dz, across = rx * dz - rz * dx, room = Math.sqrt(Math.max(0, (hit.r + SLIM) ** 2 - along * along)) + 0.01;
-      const first = p.round || (across < 0 ? -1 : 1);
-      for (const side of [first, -first]) {
-        const by = side * room - across, px = x + dz * by, pz = z - dx * by;
-        if (!byPost(px, pz, SLIM) && !solidAt(px, pz)) { p.round = side; return [px, pz]; }
+    /** Back along the path. What they walk round stays on the same side of the street, so on their other side. */
+    const turnBack = (g) => { g.dir = -g.dir; g.aim = -g.aim; g.sway = -g.sway; };
+
+    /** p, whose place is x,z, on the way towards ux,uz, gives way to a post they touch: like somebody who slides round it, and drifts back into place behind it. Sets p.offx and p.offz. */
+    function roundPost(p, x, z, ux, uz, dt) {
+      const off = Math.hypot(p.offx, p.offz);
+      if (!off && !byPost(x, z, SLIM)) return;
+      const back = Math.max(0, 1 - (HOP * 0.6 * dt) / (off || 1));
+      let qx = x + p.offx * back, qz = z + p.offz * back, side = 0;
+      for (let k = 0; k < 3; k++) {
+        const hit = byPost(qx, qz, SLIM);
+        if (!hit) break;
+        let rx = qx - hit.x, rz = qz - hit.z;
+        side ||= p.round ||= rx * uz - rz * ux < 0 ? -1 : 1;
+        if (rx * ux + rz * uz < 0) { rx += uz * side * HOP * 0.6 * dt; rz -= ux * side * HOP * 0.6 * dt; } // it is in front of them: past it on the side where they are already
+        const d = Math.hypot(rx, rz) || 1, out = Math.max(d, hit.r + SLIM + 0.005) / d;
+        qx = hit.x + rx * out; qz = hit.z + rz * out;
       }
-      return [x, z];
+      if (!side) p.round = 0;
+      else if (byPost(qx, qz, SLIM - 0.05) && Math.hypot(p.x - x, p.z - z) < 1.5) { p.round = -side; qx = p.x; qz = p.z; } // between two of them: stays, and tries the other side
+      if (solidAt(qx, qz) && !solidAt(x, z)) { p.round = -p.round; qx = x + p.offx * 0.8; qz = z + p.offz * 0.8; }
+      const far = Math.max(1, Math.hypot(qx - x, qz - z) / 1.5); // something long: at last through it
+      p.offx = (qx - x) / far; p.offz = (qz - z) / far;
     }
 
     // Personal space: every few frames groups that are too close, or will be in a moment, drift apart
@@ -883,7 +896,7 @@ export default {
         } else if (go && zoneAt(g.x + ux * (0.6 + g.v * 0.4), g.z + uz * (0.6 + g.v * 0.4))) { // let it pass; but a car may wait for them in turn
           go = 0;
           g.held += dt;
-          if (g.held > PATIENCE) { g.held = 0; g.dir = -g.dir; g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // back along the path, on the side where they are, or to another place on the square
+          if (g.held > PATIENCE) { g.held = 0; turnBack(g); g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // back along the path, on the side where they are, or to another place on the square
         } else if (!g.lit) g.held = 0;
       }
       if (g.pause > 0) g.pause -= dt;
@@ -921,7 +934,7 @@ export default {
           }
           if (g.fresh) g.sway = g.aim;
           if (g.fresh && g.squeeze) g.shrink = 0;
-          if (!isOpen(g.e) && solidAt(cx + ux * 0.9, cz + uz * 0.9) && !solidAt(cx, cz)) g.dir = -g.dir; // a terrace went up here meanwhile
+          if (!isOpen(g.e) && solidAt(cx + ux * 0.9, cz + uz * 0.9) && !solidAt(cx, cz)) turnBack(g); // a terrace went up here meanwhile
           if (!g.fresh && !g.run && !g.e.cross && rand() < 0.0012 && !g.lit && g.v > 0.5 && !badSpot(cx, cz)) g.pause = between(3, 10); // to look at something; not while they wait at a crossing, or they would miss the green
         }
         g.shrink += ((g.squeeze ? 0 : 1) - g.shrink) * Math.min(1, dt * 3);
@@ -941,7 +954,7 @@ export default {
             const n = Math.ceil(Math.hypot(p[0] - g.x, p[1] - g.z) / 0.4); // small steps, or the way cuts through the corner of a house
             for (let k = 1; k < n && ok; k++) {
               const x = g.x + ((p[0] - g.x) * k) / n, z = g.z + ((p[1] - g.z) * k) / n;
-              ok = inPlaza(g.it, x, z) && roomy(x, z, g.reach) && !byPost(x, z, Math.min(0.7, g.reach + 0.1));
+              ok = inPlaza(g.it, x, z) && roomy(x, z, g.reach) && (k < 4 || !byPost(x, z, Math.min(0.7, g.reach + 0.1))); // the first metre: they may have come to stand beside a post
             }
             if (ok) { g.tx = p[0]; g.tz = p[1]; } else if (!(g.pause > 0)) g.pause = 0.5;
           }
@@ -983,7 +996,7 @@ export default {
             }
             flee = true; quick = meets ? 2 : 5;
             if (push !== null) { wx = -fz * push; wz = fx * push; } else if (onFoot && ahead < 2) { wx = g.px; wz = g.pz; } else wx = wz = 0; // at the water's edge: rather stand still
-            if (push === null && meets && ahead > 0.6 && ahead < 1.6 && (wall || Math.abs(right) < 0.6) && g.balk <= 0 && g.mode !== 'led') { g.balk = 3; g.dir = -g.dir; g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // no way past: back
+            if (push === null && meets && ahead > 0.6 && ahead < 1.6 && (wall || Math.abs(right) < 0.6) && g.balk <= 0 && g.mode !== 'led') { g.balk = 3; turnBack(g); g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // no way past: back
           }
         }
       }
@@ -1225,7 +1238,10 @@ export default {
             while (p.near > 0 && blocked(p.near)) p.near = Math.max(0, p.near - 0.2);
             x = g.x + (x - g.x) * p.near; z = g.z + (z - g.z) * p.near;
           }
-          if (d < 60 && (g.mode === 'path' || g.mode === 'roam' || (g.mode === 'stand' && g.stood !== Infinity))) [x, z] = roundPost(p, x, z, sin, cos);
+          if (d < 60 && (g.mode === 'path' || g.mode === 'roam' || (g.mode === 'stand' && g.stood !== Infinity))) {
+            roundPost(p, x, z, sin, cos, dt);
+            x += p.offx; z += p.offz;
+          }
           if (foot && bike.on && !g.table && g.mode !== 'sit') { // a bend in the path, or a hurried visitor: shoulders slide past each other
             const rx = x - bike.x, rz = z - bike.z, off = Math.hypot(rx, rz) || 1e-3, k = SHOULDERS / off;
             if (k > 1 && !solidAt(bike.x + rx * k, bike.z + rz * k)) { x = bike.x + rx * k; z = bike.z + rz * k; }
