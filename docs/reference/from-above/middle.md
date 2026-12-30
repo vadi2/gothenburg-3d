@@ -40,7 +40,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 ## T07: houses and yards in no district, and shared roof code (45)
 - **(1090, -1330)** 30 x 35 m: in the game the corner building has the same flat white roof as the wing; in the photo a hipped red-brown metal roof with a small court on top.
 - **(1265, -1320)** 75 x 32 m: in the game a plain dark grey roof; in the photo four solar fields lie on it, about 900 m2.
-- **(-20, -703)** 130 x 35 m: in the game open water with four small boats; in the photo a floating car park with cars on its open deck and two round ramps at the north-east end lies along the quay by the red-and-white tower.
 - **(400, -620)** 85 x 22 m: in the game the north wing has a pale mint roof; in the photo it is covered from end to end with dark solar panels.
 - **(1150, -1125)** 45 x 45 m: in the game a low grey arm of a shed; in the photo the concrete works: a tall tower, three to four round silos and conveyors, with a shadow right across the motorway.
 - **(1292, -988)** 25 x 60 m: in the game nothing but asphalt; in the photo a big white tent hall.
