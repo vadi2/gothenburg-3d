@@ -45,7 +45,7 @@ MOST = 4.0        # m that a bed may rise or sink, about, from the ground down i
 EVEN = (12.0, 0.5)  # m along which it may lie as high and as low as that in a car park, and m beyond: ironed out, the slope of a lane that comes down to it went on to its end, 2 m into the ground
 BANK = (5.0, 14.0)   # m wide, by the height it has to climb: 2.2 times that for a cut, which is rock
 FILL = (5.0, 19.0)   # and 4.5 times for what is filled up, gentle enough for grass
-KEEP = {"bridge": (0.0, 2.0), "landing": (0.0, 2.0), "tunnel": (5.0, 12.0), "underpass": (5.0, 12.0), "water": (4.0, 12.0), "pool": (4.0, 12.0)}  # m round these, of bridges their ends: nothing moves within the first, all may beyond the second. An underpass holds only cycle paths, unless a bridge is near
+KEEP = {"bridge": (0.0, 2.0), "landing": (0.0, 2.0), "tunnel": (5.0, 12.0), "underpass": (5.0, 12.0), "water": (4.0, 12.0), "pool": (4.0, 12.0), "tram": (8.0, 24.0)}  # m round these, of bridges their ends: nothing moves within the first, all may beyond the second. An underpass holds only cycle paths, unless a bridge is near
 SHORE = (1.0, 5.0)  # m from water, instead of that, for rock faces and yards: the cliffs at the old dry dock at Lindholmen stand right beside it, but not on the path along the quay
 LANDS = (2.0, 8.0)  # m of a bridge from its end: within the first nothing moves, within the second nothing rises, or it would come through the deck. Paths pass below that near
 MOUTH = 50.0     # m of a tunnel from either end: farther in it lies deep below the streets
@@ -74,7 +74,7 @@ COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlandersk
           (698, -2345, 768, -2268),  # the street above the parking deck at (730, 2330), and its bend
           (-1948, -3664, -1912, -3636),  # the triangle of tracks at Marklandsgatan
           (-1978, -238, -1912, -166),  # the bank beside Plejadgatan, down to the dock
-          (384, -1920, 454, -1858), (1340, -1650, 1424, -1556)]  # in front of the tram tunnel's mouths, with the streets the tracks cross there: src/core/tram-courts.js digs their floors
+          (384, -1920, 430, -1858), (1340, -1650, 1424, -1556)]  # in front of the tram tunnel's mouths, with the streets the tracks cross there: src/core/tram-courts.js digs their floors
 # What stands here was built for the ground as it was until 29 December, up to 7 m off, and keeps that until it is moved itself: docs/found has the ride, the ponds and the decks; the doors, which
 # tests/house-doors.mjs measures, would lie deeper in the ground. New rules (a tram's measured height, ground far off anywhere in the play area or by a house beyond it, MISSED) don't reach
 # these places, but a tram beside one still eases into it. Take one out here to get its measured ground.
@@ -501,7 +501,7 @@ def main(data, raw):
     west, south, east, north = json.loads((data / "meta.json").read_text())["extent_m"]
 
     # Where nothing moves
-    keep, decks, tunnels, passages = {"bridge": [], "landing": [], "tunnel": [], "water": [], "pool": []}, [], [], []
+    keep, decks, tunnels, passages = {"bridge": [], "landing": [], "tunnel": [], "water": [], "pool": [], "tram": []}, [], [], []
     for s in segments:
         if (s.get("br") or s.get("tu")) and len(s["p"]) > 2 and not bridges_over_streets.over_cutting(s):
             line = LineString(np.reshape(s["p"], (-1, 2)) / 10)
@@ -523,6 +523,7 @@ def main(data, raw):
         (tunnels if near else below_streets).append(line)
     keep["tunnel"] = mouths(tunnels)
     keep["underpass"] = mouths(below_streets)  # these hold only the cycle paths: the street above lies as high as it was measured, and ways_down digs the paths in front
+    keep["tram"] = [m for m in shapely.points(TUNNELS.reshape(-1, 2)) if not courts(m.x, m.y)]  # the measured cutting reaches past the wall at Chalmers, which would leave a notch in it
     for w in json.loads((data / "water.json").read_text())["water"]:
         if "r" in w:
             keep["pool" if w["c"] == "swimming_pool" else "water"].append(Polygon(np.reshape(w["r"][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in w["r"][1:]]).buffer(0))
