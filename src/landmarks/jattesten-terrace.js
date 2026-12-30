@@ -76,8 +76,11 @@ function build(s) {
     const t = 1 - k / WIDE.steps, u = STEPS - (STEPS - WIDE.u) * t, v = WIDE.v + (STREET - WIDE.v) * t;
     s.prism([[u, WIDE.side], [BED[0], WIDE.side], [BED[0], v], [u, v]], low, TOP * (k / WIDE.steps), STEP, STEP);
   }
+  const riser = (a, b) => s.quad([...a, low], [...b, low], [...b, TOP], [...a, TOP], STEP); // the last one, up to the paving
+  riser([BED[0], WIDE.v], [STEPS, WIDE.v]); riser([STEPS, WIDE.v], [STEPS, WIDE.side]);
   // The narrow one, up to the south
   for (let k = 1; k < NARROW.steps; k++) s.box(NARROW.to, NARROW.from - ((NARROW.from - NARROW.to) * (k - 1)) / (NARROW.steps - 1), ...NARROW.v, low, TOP * (k / NARROW.steps), STEP);
+  riser([NARROW.to, NARROW.v[0]], [NARROW.to, STREET]);
   // The fan before the shop: low steps that run out towards the north
   const at = (k) => FAN.v + ((STREET - FAN.v) * (FAN.steps - k)) / FAN.steps, high = (u, k) => (shopTop(u) * k) / FAN.steps + 0.02;
   for (let k = 1; k <= FAN.steps; k++) {

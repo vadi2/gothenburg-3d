@@ -13,24 +13,34 @@ const bin = (name) => { const b = readFileSync(`public/data/${name}.bin`); retur
 const { heightAt } = terrainField(readLayer('terrain'), await bin('terrain'), await bin('terrain-fine')), base = heightAt(T.e, -T.n);
 
 const points = [], note = (p) => { if (Array.isArray(p)) { if (p.length === 3 && p.every((x) => typeof x === 'number')) points.push(p); else p.forEach(note); } };
+const toWorld = (u, v) => [-3636.8 - 0.2912 * u - 0.9567 * v, -(1223.4 + 0.9567 * u - 0.2912 * v)]; // u along the front, v out from it, as in the module
 const tops = [], lie = (ring, y) => tops.push({ ring: ring.flat(), y: typeof y === 'function' ? y : () => y }); // what is drawn flat, along the house's front
+const faces = []; // the upright ones
 const DRAW = {
   cap: lie, prism: (ring, _, y) => lie(ring, y), box: (u0, u1, v0, v1, _, y) => lie([[u0, v0], [u1, v0], [u1, v1], [u0, v1]], y),
   quad: (a, b, c, d) => { // the plane through three corners; none for an upright face
     const [p, q] = [b, c].map((r) => r.map((x, i) => x - a[i])), flat = p[0] * q[1] - p[1] * q[0];
     if (Math.abs(flat) > 1e-6) lie([a, b, c, d].map(([u, v]) => [u, v]), ([u, v]) => a[2] + ((p[2] * q[1] - p[1] * q[2]) * (u - a[0]) + (p[0] * q[2] - p[2] * q[0]) * (v - a[1])) / flat);
+    else faces.push([a, b, c, d]);
   },
 };
 const pen = new Proxy({}, { get: (_, name) => (...a) => { a.forEach(note); DRAW[name]?.(...a); } });
 const solids = [...T.build(pen).map((ring) => ring.flatMap(([e, n]) => [e, -n])), PORCH];
 check('nothing is drawn at a broken place', points.length > 50 && points.flat().every(Number.isFinite) && solids.flat().every(Number.isFinite), `${points.length} points, ${solids.length} walls`);
 
-const bare = [];
+const bare = [], slabs = 0.22; // m: how high the street's pavement stands on the ground; before the shop it runs on to the house, to u 41
+let over = Infinity;
 for (let u = 0.05; u < 44; u += 0.1) for (let v = 0.05; v < 4.9; v += 0.1) {
   const f = floorAt(u, v);
+  if (f !== null && u > 35 && u < 41 && v < 2.9) { const [x, z] = toWorld(u, v); over = Math.min(over, f - slabs - (heightAt(x, z) - base)); }
   if (f !== null && !tops.some(({ ring, y }) => pointInRing(u, v, ring) && Math.abs(y([u, v]) - f) < 0.2)) bare.push(`${u.toFixed(1)},${v.toFixed(1)}`);
 }
 check('paving or a step is drawn wherever one can stand', bare.length === 0, `${bare.length} bare places ${bare.filter((_, i) => i % 20 === 0).slice(0, 10).join(' ')}`);
+
+check('nor do the slabs of the pavement before the shop', over > 0.03, `${over.toFixed(2)} m under it at least`);
+const STAIRS = { wide: [14.5, 2.28], 'round its corner': [12, 2], narrow: [3.79, 4] }; // a point in the last riser of each, 0.05 m under the paving
+const open = Object.keys(STAIRS).filter((name) => !faces.some((q) => { const r = [0, 1, 2].map((i) => q.map((p) => p[i])), p = [...STAIRS[name], 0.75]; return p.every((x, i) => x > Math.min(...r[i]) - 0.01 && x < Math.max(...r[i]) + 0.01); }));
+check('no stair has a slit under its last step', open.length === 0, open.join(', ') || '3 looked at');
 
 const houses = readLayer('buildings').buildings.filter((b) => /^jattClub/.test(b.look ?? '') || Math.hypot(b.r[0][0] / 10 + 3641, b.r[0][1] / 10 - 1244) < 45).map((b) => flatToXZArray(b.r[0]));
 const housed = (x, z) => houses.some((r) => pointInRing(x, z, r)), walled = (x, z) => solids.some((r) => pointInRing(x, z, r));

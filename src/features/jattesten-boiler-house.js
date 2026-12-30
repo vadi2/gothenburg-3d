@@ -12,7 +12,7 @@ export default {
   init(ctx) {
     const { THREE, scene } = ctx, parts = [], base = ctx.heightAt(JATTESTEN_TERRACE.e, -JATTESTEN_TERRACE.n), others = ctx.terraceAt;
     ctx.terraceAt = (x, z) => !!others?.(x, z) || (x > TERRACE_BOX.minx && x < TERRACE_BOX.maxx && z > TERRACE_BOX.minz && z < TERRACE_BOX.maxz && terraceFloor(x, z) !== null); // nothing grows here, and the survey's walls are the model's
-    // From the first frame on: pavement and lawn are laid by then, and stay under the paving.
+    // From the first frame on: street and lawn are laid by then, and stay under the paving. The pavement comes later: paveY in street-details.js keeps it down.
     ctx.onUpdate(function raise() {
       if (raise.done) return;
       raise.done = true;
