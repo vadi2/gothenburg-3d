@@ -15,7 +15,7 @@ const RIM = '#8f5a4c', yellow = (more) => ({ style: LAMELLA, walls: ['#a5916a'],
 export const LOOKS = {
   // Plain yellow brick, as on the photos of the same house over the shops: a screen of dark boards by every stack of balconies.
   asRed: screened({ roof: 'gabled', sheet: '#94564a' }),
-  asTerraces: screened({ roof: 'hipped', pitch: 0.22, sheet: '#7b6a66' }),
+  asMauve: screened({ roof: 'hipped', pitch: 0.22, sheet: '#7b6a66' }),
   asLow: { style: LAMELLA, plain: 1, walls: [PLAIN], brick: 1, hall: 1, roof: 'flat', cap: '#4a3a35' },
   asSteel: banded({ sheet: STEEL }),
   asSlate: banded({ sheet: SLATE }),
@@ -32,7 +32,7 @@ export const LOOKS = {
 // Middle of each house on the map (x east, z south, metres), its look, and its height in decimetres where the map only guesses it.
 const HOUSES = [
   // Along Övre Husargatan, and the two behind it.
-  [-583.7, 1577.7, 'asRed'], [-645, 1671, 'asRedSouth'], [-605.4, 1609.5, 'asLow'], [-542.7, 1599.7, 'asTerraces'], [-574.3, 1654.1, 'asTerraces'],
+  [-583.7, 1577.7, 'asRed'], [-645, 1671, 'asRedSouth'], [-605.4, 1609.5, 'asLow'], [-542.7, 1599.7, 'asMauve'], [-574.3, 1654.1, 'asMauve'],
   [-606.6, 1706.3, 'asPale'], [-632.9, 1701.7, 'asLink', 60],
   // Round the playground, by the colour of their roofs.
   [-510.5, 1619.1, 'asSteel'], [-541.6, 1672.5, 'asSteel'], [-572.4, 1726.3, 'asSlate'], [-538.2, 1745.5, 'asSlate'], [-564.3, 1750.9, 'asLink'],

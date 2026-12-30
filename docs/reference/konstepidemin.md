@@ -15,7 +15,7 @@ a photo of 1907 on konstepidemin.se; the city's aerial photo of 2025 for outline
 | House at the lower gate -472,1868 | Pale brick, one floor, four slopes; now red tiles | photo of 1907, aerial |
 | Staff homes -460,1849 | A free-standing landshövdingehus of 1920, hipped roof | programme |
 | Lying-in hospital -744,1822 | 1896 to 1900: three floors over a high cellar, red brick, brown-black glazed bricks in the top floor, a gable with a round window, dark roof | programme with photo |
-| Its court -707,1852 | Red brick, two floors in a U, joined to the street house by a passage on tall columns | programme |
+| Its court -722,1852 | Red brick, two floors in a U, joined to the street house by a passage on tall columns | programme |
 | Seminary's caretaker and head, -738,1768 and -672,1733 | 1912, one to two floors, roughcast, steep broken roofs of red tiles | programme |
 | Its gymnasium -638,1753 | About 1900, red brick | programme |
 

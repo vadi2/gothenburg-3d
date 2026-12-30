@@ -22,7 +22,7 @@ export const LOOKS = {
   kbMain: { style: LAMELLA, plain: 1, walls: ['#865a4b'], brick: 1, hall: 4, foot: [0.9, GRANITE], sheet: SLATE }, // three floors over a high cellar
   kbCourt: { style: STONE, walls: ['#865a4b'], brick: 1, seed: 91, foot: [0.9, GRANITE], hall: 2, sheet: '#7d848a' },
   // The student home of 1921: red-brown brick, a hipped roof of red tiles with a gable across its middle, a row of small dormers to the north.
-  ksStudents: { style: LAMELLA, plain: 1, walls: ['#7c5245'], brick: 1, foot: [0.9, GRANITE], roof: 'hipped', tiles: 1, felt: CLAY, pitch: 0.9, steep: 1, tin: '#c9c4ba', stack: 0 },
+  ksStudents: { style: LAMELLA, plain: 1, walls: ['#7c5245'], brick: 1, foot: [0.9, GRANITE], roof: 'hipped', tiles: 1, felt: CLAY, pitch: 0.9, steep: 1, hall: 2, tin: '#c9c4ba', stack: 0 },
   ksStairs: { style: LAMELLA, plain: 1, walls: ['#7c5245'], brick: 1, hall: 1, roof: 'gabled', tiles: 1, felt: CLAY, pitch: 0.6, stack: 0 },
   ksHome: { style: LAMELLA, plain: 1, walls: ['#d8cca6'], tiles: 1, felt: CLAY },
   ksGym: { style: LAMELLA, plain: 1, walls: ['#94604d'], brick: 1, hall: 1, roof: 'gabled', tiles: 1, felt: '#a5554a' },
