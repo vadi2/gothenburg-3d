@@ -9,7 +9,7 @@ import { Grid } from './spatial.js';
 const WALK = new Set(['footway', 'path', 'cycleway', 'pedestrian', 'steps', 'bridleway', 'track']); // no carriageways
 const TOP = 0.095;                     // m above the path's own height: just over the dropped kerb, and over the street's edge
 const UNDER = 0.035, DEEP = 0.012;     // m: at the edge of a lane without a kerb, and further in, where the path lies so far below the asphalt that it stays hidden on bumpy ground too
-const BELOW = -0.02, BESIDE = 0.6;     // m: the same in a drive or service lane, whose asphalt lies lower; and m beside it: a path along it may be a little wider
+const BELOW = -0.02, BESIDE = 0.6;     // m: the same in a carriageway without kerbs, as the asphalt of drives and service lanes lies lower; and m beside it, for a path that runs along it and is a little wider
 const IN = -0.3, OUT = 0.05;           // m from the street's edge, between which it comes down
 const PAVED = 2.3, LEVEL = 4.5;        // m from the street's edge: as far as the paving reaches, and where the path lies on the ground again
 const BED = { tram: 1.5, standard_gauge: 2.1 }, FLAT = 0.4, FOOT = 2.8, ACROSS = 0.4; // m from the middle of a track to the edge of its bed; m from there: as far as a path lies as high as the bed, and on the ground again; sine of the angle from which it crosses
@@ -48,18 +48,24 @@ export function pathRise(segments, owns = () => false, onGround = () => [], hidd
   const along = (q, ux, uz) => q.bed && Math.abs(ux * q.uz - uz * q.ux) < ACROSS; // a path beside a track stays on the ground
   function above(list, x, z, ux, uz) { // ux, uz: where the path leads
     if (hidden(x, z)) return DEEP;
-    let over = LEVEL, level = false, bed = FOOT, lane = LANE + OFF;
+    let over = LEVEL, level = false, bed = FOOT, lane = LANE + OFF, under = 0; // under: m from the edge of the part of a lane where it lies lower
     for (const q of list) {
-      const dx = x - q.ax, dz = z - q.az, t = Math.max(0, Math.min(q.len, dx * q.ux + dz * q.uz)), ox = dx - q.ux * t, oz = dz - q.uz * t, far = q.hw + (q.bed ? bed : q.lane ? lane : over);
+      const dx = x - q.ax, dz = z - q.az, t = Math.max(0, Math.min(q.len, dx * q.ux + dz * q.uz)), ox = dx - q.ux * t, oz = dz - q.uz * t, far = q.hw + (q.bed ? bed : over);
       const d2 = ox * ox + oz * oz;
       if (q.bed) { if (d2 < far * far && !along(q, ux, uz)) bed = Math.sqrt(d2) - q.hw; continue; }
-      if (q.lane) { if (d2 < far * far) lane = Math.sqrt(d2) - q.hw; continue; }
+      if (q.lane) {
+        const off = Math.sqrt(d2) - q.hw;
+        lane = Math.min(lane, off);
+        under = Math.min(under, off - (Math.abs(ux * q.uz - uz * q.ux) < ACROSS ? BESIDE : 0));
+        continue;
+      }
       if (d2 < far * far) { over = Math.sqrt(d2) - q.hw; level = noPavement(q.np, q.from + t) > 3; }
     }
-    const low = over >= OUT && lane < BESIDE ? BELOW * Math.min(1, (lane - BESIDE) / IN) : 0;
+    const low = over >= OUT ? BELOW * Math.min(1, under / IN) : 0;
     const up = riseAt(over, level), rise = up + low * (1 - up / TOP);
     if (over < OUT || bed >= FOOT) return rise; // in a street the tracks lie in its asphalt
-    return Math.max(rise, bedAt(bed) * (level ? Math.min(1, (over - OUT) / LEVEL) : 1) * Math.max(0, Math.min(1, (lane - LANE) / OFF)));
+    const onBed = bedAt(bed) * (level ? Math.min(1, (over - OUT) / LEVEL) : 1) * Math.max(0, Math.min(1, (lane - LANE) / OFF));
+    return onBed > 0 ? Math.max(rise, onBed) : rise;
   }
   /** m that a cycle path lies higher at x, z: a piece of it from a to b, `half` m wide to each side. As shape() lays it, straight from edge to edge. */
   function at(x, z, ax, az, bx, bz, half) {

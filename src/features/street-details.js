@@ -582,7 +582,7 @@ function profile(p, st, ex, ez) {
 
 function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
   const frame = framesOf(p, side), walks = ((p.walks ??= {})[side] = []), [, , ax, az] = frame(0), [, , bx, bz] = frame(1);
-  if (p.len < STUB && Math.hypot(bx - ax, bz - az) > 0.2) return; // the street turns on so short a piece: all its pavement would be a torn fan
+  if (p.len < STUB && (p.i === 0 || p.i + 4 === p.xz.length) && Math.hypot(bx - ax, bz - az) > 0.2) return; // the street begins or ends with so short a piece, and turns after it: its pavement would be a torn fan with nothing beyond
   for (const r of kerbRuns(ctx, streets, crossings, p, side)) run(...r);
 
   function run(t0, t1, st) {
