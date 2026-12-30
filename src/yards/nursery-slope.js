@@ -32,8 +32,8 @@ export const SLOPE_GROUND = [
 /** The parts read off the photo: nothing is planted there by chance. */
 export const SLOPE_KEPT = [[[-2200, -136], [-2183, -137], [-2160, -137.4], [-2122, -138], [-2110, -136], [-2108, -122], [-2102, -118], [-2103, -98], [-2108, -98], [-2143, -88], [-2155, -89], [-2193, -98], [-2206, -106], [-2204, -113], [-2200, -124]],
   [[2075, -13], [2144, -32], [2147, -29], [2143, -19], [2128, -1], [2117, 4], [2105, 5.6], [2092, 4], [2077, -5.5]], [[2114, -161], [2140, -165], [2142, -152], [2122, -152], [2116, -148]]];
-/** What stands in the lists of gardens.js: list, x, z, turn, luck. */
-export const SLOPE_THINGS = [['shed', -2118, -107.4, 0.1, 0.8], ['shed', -2197, -109.6, 0.5, 0.8]];
+/** What stands in the lists of gardens.js: list, x, z, turn, luck. The western yard's shed is a house of its own on the map. */
+export const SLOPE_THINGS = [['shed', -2118, -107.4, 0.1, 0.8]];
 
 /** For placePlay(). */
 export const slopePlay = (ctx) => placesOf(ctx, [
