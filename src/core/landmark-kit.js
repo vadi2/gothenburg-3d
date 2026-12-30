@@ -187,7 +187,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
 const PHOTOS = ['brick-yellow', 'brick-red', 'granite-blocks', 'plaster-smooth', 'concrete', 'roof-tiles', 'wood-panel'];
 
 /** Procedural masonry and roofing. Patterns fade out before they get smaller than a pixel.
- * `physical` = metal, glass and polished stone with real reflections (Cinematic: about 15% more frame time); otherwise matte with a hint of sky in the panes. */
+ * `physical` = metal, glass and polished stone with real reflections (Cinematic: about 15% more frame time); otherwise matte with a hint of sky in panes and sheet roofs. */
 export function surfaceMaterial(THREE, sky, fog, physical, photo) {
   const haze = { value: fog?.color ?? new THREE.Color('#b7cbdc') }; // the live fog colour, so panes follow the time of day; the glow at sunset comes by direction, from airMirrored in tall-fog.js
   const zero = { value: 0 }, night = sky?.night ?? zero, time = sky?.time ?? zero, rain = sky?.rain ?? zero, horizon = sky?.horizon ?? { value: new THREE.Vector3(0.7, 0.8, 0.9) };
