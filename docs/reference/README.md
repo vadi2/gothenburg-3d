@@ -206,6 +206,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [kvarteret-varnamo.md](kvarteret-varnamo.md) | The department store's block on Östra Hamngatan is six houses, not one: where to cut, how high, which stone |
 | [kungsgatan-rebuilt.md](kungsgatan-rebuilt.md) | Strömshuset, white with bands of windows and copper floors on top, the bank beside it; Hernhutaren's red metal roofs behind old fronts; Kochska huset opposite the cathedral, bare old brick |
 | [kvarteret-johanna.md](kvarteret-johanna.md) | The block east of Fredsgatan as finished in 2026, house by house from straight photos: five colours of brick, round arches with copper, art tiles, the corner house of 1887 with its red roof |
+| [haga-square.md](haga-square.md) | The little square on Haga Nygata: the school's brick gable behind large trees, two houses beside it; Linnégatan's limes, two closed dark green walls |
+| [backa-teater-lattice-shore.md](backa-teater-lattice-shore.md) | Backa Teater's yellow funnel and its hall from the air; the car park in Gårda with a lattice of brick; Olskrokstorget's roofs; the sandy shore and the wooded hill at Sannegårdshamnen |
 | [gegerfeltska-landsstatshuset.md](gegerfeltska-landsstatshuset.md) | Gegerfeltska villan, a pink-beige villa in a garden with a green bay; Landsstatshus B, plain yellow brick with a roof terrace, and its lecture hall |
 | [fixfabriken.md](fixfabriken.md) | The new blocks at Fixfabriken in Majorna: Spanjoletten's eight parts with heights and brick patterns, Sannaparken, the old wire works with its chimney |
 | [merkurhuset-ekmansgatan.md](merkurhuset-ekmansgatan.md) | Merkurhuset's new part, a measured grid of grey-beige brick; Ekmansgatan 5, a new house with pilasters and a gable |
@@ -356,7 +358,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Guldheden, Landala | 30,3010; 800,3130 | Fixed in #550 and #574 | chalmers |
 | Linnéplatsen, Slottsskogen's entrance | -845,1885; -938,1935; -895,2130 | The 1985 house, Malmgården and the kiosk are built since #1345; the museum has its dome and spire since #1461; the park road is plain asphalt, half as wide as the real one, without the trees close on both sides (43847963) | linneplatsen |
 | Lindholmshamnen | -1380,60, 110 m up; -1475,-60 | Right since #634; no planks round the dock | lindholmshamnen |
-| Sannegårdshamnen | -2400,256; -2428,-40; -2318,-85 | Right since #653 and #744 | sannegardshamnen |
+| Sannegårdshamnen | -2400,256; -2428,-40; -2318,-85 | Houses and quays right since #653 and #744; the east shore south of the bridge is a stone wall (row 169), the hill a clearing (row 170) | sannegardshamnen, backa-teater-lattice-shore |
 | Gamlestads torg, the mill, SKF | 2271,-2307; 2386,-2007; 2783,-2324 | Right since #623, #628 and #642 | gamlestaden |
 | Regnbågsgatan, Götaverken's halls | -1278,-201; -1267,-360 | Heights and brick right since #634, and M1's walls since #2437 (30 December); Citadellet's north-east end is the wrong way round, the yard by it a lawn (137), Gothia's park side a guess (138). The boiler shop's orange stepped gable is there; the hostel Gothia built by hand since #1317, its duller ochre since #1692; engine works M2, Härderiet and the transformer house built by hand (T43) | gotaverken-halls |
 | Kvillebäcken | -1262,-1520 | Roofs right since #601; the fronts by the creek are not, see backaplan | suburbs |
@@ -457,7 +459,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | The moat below Kungsportsbron | 186,476; 235,420 | The restaurant boat is right since #1020 | moat-boat-and-the-book |
 | The Book, Lisebergsgatan | 1665,1775 | Built since (#964) | moat-boat-and-the-book |
 | Gathenhielmska huset | -1935,985; -1920,943 | Shape right since #994, roof too even an orange | moat-boat-and-the-book, stigbergstorget |
-| Linnégatan from Järntorget | -889,930 | Right since #854 and #880, Viktoriahuset at the end has its red roof; limes on both sides since #1405 | linnegatan |
+| Linnégatan from Järntorget | -889,930 | Right since #854 and #880, Viktoriahuset at the end has its red roof; limes on both sides since #1405, their crowns apart and too bright (row 165) | linnegatan |
 | Olivedal, Dahlins äng | -990,1106; -966,1214 | Right since #2030 | olivedal-fronts |
 | Hisingsbron, Älvsborgsbron | -130,-790; -4350,2000 | Fixed in #491; Älvsborgsbron's towers a little pale | bridges |
 | Packhusplatsen, river front | -442,-49 to -407,162 | Hertziahuset and the court of appeal right since #465, Stora Tullhuset since #1408, Skeppsbrohuset since #1538, the edge of Packhuskajen since #1589 | river-front, houses |

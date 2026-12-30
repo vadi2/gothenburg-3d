@@ -37,20 +37,14 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-1610, 4030) 60 x 220 m: hillside above the motorway: in the game bright green ground with small scattered trees; in the photo close pines and birches between many grey rock outcrops.
 - (-1040, 3690) 80 x 130 m: in the game very small conifers (2-3 m across) in loose rows on a green ground, no rock; in the photo pines of 5-7 m with long bare grey rocks between them.
 
-## T07: houses and yards in no district, and shared roof code (53)
+## T07: houses and yards in no district, and shared roof code (45)
 - **(1090, -1330)** 30 x 35 m: in the game the corner building has the same flat white roof as the wing; in the photo a hipped red-brown metal roof with a small court on top.
 - **(1265, -1320)** 75 x 32 m: in the game a plain dark grey roof; in the photo four solar fields lie on it, about 900 m2.
-- **(-20, -703)** 130 x 35 m: in the game open water with four small boats; in the photo a floating car park with cars on its open deck and two round ramps at the north-east end lies along the quay by the red-and-white tower. **It left in January 2026** ([Lilla Bommen](../lilla-bommen-boats.md)): the open water is right, nothing to build.
-- **(232, -690)** 60 x 90 m: in the game the whole roof is one green-brown sedum field with a few boxes; in the photo dark roofs with long solar strips, two deep black courtyards and only small planted terraces.
-- **(330, -740)** 65 x 60 m: in the game one flat grey-blue roof with roof lights; in the photo a ring of grey roofs round a lower square courtyard roof with green-brown sedum.
-- **(332, -835)** 30 x 25 m, two of them: in the game flat grey felt; in the photo two pale green copper roofs with hips (the other at 365,-858).
 - **(400, -620)** 85 x 22 m: in the game the north wing has a pale mint roof; in the photo it is covered from end to end with dark solar panels.
-- **(410, -920)** 75 x 25 m: in the game a red-brown tile roof; in the photo blue-grey slate or metal with a glass strip.
 - **(1150, -1125)** 45 x 45 m: in the game a low grey arm of a shed; in the photo the concrete works: a tall tower, three to four round silos and conveyors, with a shadow right across the motorway.
 - **(1292, -988)** 25 x 60 m: in the game nothing but asphalt; in the photo a big white tent hall.
 - **(1385, -845)** 15 x 50 m: in the game the new railway bridge ends in a bare pink-brown slab, like a plank, that hangs over a lawn with a dark hole at its top; in the photo the deck ends in a round grey wall and a long gravel slope goes down from it.
 - **(60, -170)** 100 x 100 m: in the game one flat grey roof with a scatter of boxes; in the photo a large glass-walled court (25 x 18 m), long white rows of rooflights and parked cars on the roof.
-- **(80, -570)** 60 x 75 m and 35 x 80 m: in the game both houses have flat dark grey roofs; in the photo they are brilliant white with two big blue glass triangles and two glass strips.
 - **(215, -190)** 100 x 95 m: in the game one flat grey roof with boxes; in the photo bright grey hipped roofs round six deep courtyards, and a 90 m long green copper roof with solar panels along the station side.
 - **(-1286, 756)** 67 x 51 m: in the game a closed roof with four rows of rooflights and ventilation boxes; in the photo an open parking deck with marked bays and a curved ramp along the south side.
 - **(-1167, 636)** 75 x 53 m: in the game a closed roof with four rows of rooflights; in the photo an open parking deck with about 100 cars.
@@ -61,8 +55,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - **(1688, 1227)** 50 x 50 m: in the game the parking house by Mölndalsån is a hall with a plain roof and seven boxes; in the photo an open deck with painted bays, arrows and cars.
 - **(1692, 1580)** 55 x 40 m: in the game one large pale green roof of about 55 x 40 m; in the photo a pile of rock with a small dark house, a sandy scene inside the coaster's bend and one long narrow grey roof in the south.
 - **(1765, 1485)** 45 x 55 m: in the game the building by E6 in Liseberg has one grey roof; in the photo the south half is flat dark grey and the north a group of small roofs in rusty red and orange.
-- (370, -800) 45 x 40 m: in the game a dark blank block in the middle of the roof; in the photo a saw-tooth glass roof with rows of blue panes, white metal and solar panels round it.
-- (430, -880) 18 x 55 m: in the game red roof boxes in rows on a brown roof; in the photo a grey-violet metal roof with dormers.
 - (680, -1115) 75 x 30 m: in the game a pale mint-green pitched roof; in the photo a dark flat roof with plant and a slanting pale blue glass strip.
 - (750, -800) 300 x 110 m: in the game one mottled lilac sheet with loose boxes and a row of pale blue strips; in the photo six long parallel shed roofs, alternately dark violet and pale grey, with sharp ridges.
 - (865, -1110) 40 x 45 m: in the game one small lilac roof inside a loop of road; in the photo a filling station: three pump islands with canopies and a white technical building at 877,-1095.

@@ -23,7 +23,7 @@ export const LOOKS = {
   granPale: { ...granSedum, walls: ['#93a8a2'] },
   granBrick: { ...granBricks, walls: ['#a89b8c'] },
   granStone: { ...granBricks, walls: ['#77726a'] },
-  // HSB's two by the creek (2018), after their architects' photos: white plaster, a top floor in seamed sheet, a white roof.
+  // HSB's two by the creek (2018; the eastern one, and the other three that stand alone there, are models: kvillebacken-creek.js), after their architects' photos: white plaster, a top floor in seamed sheet, a white roof.
   // That it is these two houses is a guess, see suburbs.md.
   hsbWhite: { ...kville, walls: ['#dcdcd8'], cap: '#c3c7c8', deck: ['#c9cccc'], foot: [3, '#8f918f', 1], set: [3, 0.05, '#aeb4b6'] },
   // Walls from here on are guesses, except where a line says otherwise: brick in several colours for the rented blocks of one builder, pale yellow brick, beige and white plaster.
@@ -31,6 +31,8 @@ export const LOOKS = {
   kvilleUmber: { ...orange, walls: ['#6f5f55'] },
   kvilleSand: { ...kville, walls: ['#c3b698'], brick: 1 },
   kvilleBeige: { ...kville, walls: ['#d2c8b4'], cap: '#8b8f90', rail: '#c9ccca' },
+  kvilleOlive: { ...kville, walls: ['#bfb4a2'], cap: '#5d656a', rail: '#a39a55' },                                  // both by the creek, in a photo of the quarter from the south
+  kvilleRose: { ...kville, walls: ['#cbbfb4'], cap: '#5d656a', rail: '#4a4f51' },
   kvillePink: { ...kville, walls: ['#a59388'], brick: 1 },                                                           // beside Trädriket, in its photos
   kvilleSedum: { ...kville, walls: ['#d8d4c6'], cap: '#8b9194', deck: SEDUM, planted: 1 },
   kvilleClay: { ...kville, walls: ['#9c8070'], brick: 1, cap: '#8b9194', deck: SEDUM, planted: 1, rail: '#d8dad8' },
@@ -76,21 +78,20 @@ const HOUSES = [
   [-1319, 1615, 'kvilleUmber'], [-1304, 1583, 'kvilleRust'], [-1330, 1575, 'kvilleUmber'],
   [-1261, 1592, 'kvillePlain'], [-1228, 1612, 'kvilleRidge'], [-1229, 1570, 'kvilleRidge'],
   [-1183, 1610, 'granGreen'], [-1146, 1596, 'granPale'], [-1190, 1581, 'granBrick'], [-1157, 1566, 'granStone'],
-  [-1104, 1606, 'hsbWhite'], [-1066, 1598, 'hsbWhite'],
+  [-1104, 1606, 'hsbWhite'],
   // Between Långängen and Solventilsgatan
   [-1314, 1687, 'kvilleRust'], [-1301, 1654, 'kvilleUmber'], [-1327, 1646, 'kvilleRust'],
   [-1258, 1663, 'kvilleSand'], [-1224, 1684, 'kvilleSheet'], [-1236, 1640, 'kvilleGrey'], [-1210, 1653, 'kvilleOld'],
   [-1185, 1639, 'kvilleClay'], [-1167, 1660, 'kvilleClay'],
-  [-1132, 1670, 'kvilleSedum'], [-1102, 1677, 'kvilleSedum'], [-1063, 1666, 'kvilleTower'], [-1087, 1634, 'kvilleBeige'],
+  [-1132, 1670, 'kvilleSedum'], [-1102, 1677, 'kvilleSedum'], [-1087, 1634, 'kvilleRose'],
   // Between Solventilsgatan and Rundbäcksgatan; Trädriket is a model (tradriket.js)
   [-1310, 1757, 'kvilleSheet'], [-1323, 1717, 'kvilleSheet'], [-1298, 1724, 'kvilleSolar'],
   [-1255, 1734, 'kvilleGrey'], [-1220, 1754, 'kvilleSedum'], [-1208, 1710, 'kvilleBeige'], [-1179, 1739, 'kvilleClay'],
-  [-1074, 1705, 'kvilleSand'], [-1060, 1737, 'kvilleTower'],
+  [-1074, 1705, 'kvilleOlive'],
   // North of Rundbäcksgatan; Cyklisten and the tower with the houses beside it are models (cyklisten.js, kvillebacken-tower.js)
   [-1319, 1824, 'kvilleTower'], [-1296, 1807, 'kvilleSlate'],
   [-1249, 1804, 'kvilleBeige'], [-1221, 1781, 'kvilleRidge'], [-1212, 1824, 'kvilleSand'], [-1190, 1793, 'kvilleSlate'],
   [-1130, 1779, 'kvillePink'], [-1093, 1819, 'kvilleWhite'],
-  [-1057, 1808, 'kvilleTower'],
 ];
 
 /** Sets look and height of the houses above, then the look of the blocks around them. Returns how many were found. */
