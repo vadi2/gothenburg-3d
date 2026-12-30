@@ -4,7 +4,7 @@
 // house on the map; the backs, the yards and most of the short sides are guesses, unless a house's own comment says more. Signs and names are left out.
 import { C, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { at, edges, joints, outside, rect } from './facade.js';
+import { at, edges, joints, outside, rect, wall } from './facade.js';
 import { key } from './liseberg-gate.js';
 import { leaf, oval, relief, rustic, strip } from './old-town.js';
 
@@ -239,11 +239,11 @@ function court(p, f, drop) {
 
 /** Residenset and Landsstatshuset: a pale pink palace of nine bays with a carved doorway, and a grey roughcast office of the same height. */
 function residence(p, f, drop) {
-  const PINK = plaster('#f3e0d3'), GREY = plaster('#cfccca'), LOW = stone('#e0dad3'), TRIM = stone('#d2cac0'), PALE = stone('#e6e0d8'), CARVED = stone('#8b7a69'), BASE = granite('#a3948b'), SASH = wood('#5a2e28'), WHITE = wood('#d9d4ca'), TIN = metal('#8394a6'), OAK = wood('#33261f'), JOINT = stone('#b9b2a9');
+  const PINK = plaster('#f3e0d3'), YELLOW = plaster('#ebe5bd'), GREY = plaster('#cfccca'), LOW = stone('#e0dad3'), TRIM = stone('#d2cac0'), PALE = stone('#e6e0d8'), CARVED = stone('#8b7a69'), BASE = granite('#a3948b'), SASH = wood('#5a2e28'), WHITE = wood('#d9d4ca'), TIN = metal('#8394a6'), OAK = wood('#33261f'), JOINT = stone('#b9b2a9');
   const EAVE = 15.3, EAVE2 = 14.4, Zf = -26, street = (z) => p.ground(-33.3, z); // half a metre outside the west wall
   const main = rect(-32.8, -5.3, Zf, -10.9), W = rect(-32.8, -18.2, -11, 13.5), [front, , , mw] = edges(main), [, we, ws, ww] = edges(W);
   const o = { frame: TRIM, fw: 0.18, out: 0.09, bar: SASH, bars: [1, 2], lit: 0.45, thick: 0.05 };
-  for (const r of [main, W]) { f.walls(r, -drop, EAVE, PINK); f.band(r, 6, 6.35, 0.12, TRIM); f.band(r, EAVE - 0.95, EAVE - 0.85, 0.08, TRIM); f.band(r, EAVE - 0.35, EAVE, 0.55, TRIM); }
+  for (const r of [main, W]) { for (const e of edges(r)) wall(f, e, -drop, EAVE, (r === main ? e.n[1] : e.n[0]) > 0.9 ? YELLOW : PINK); for (const e of edges(r)) if (r !== main || (e.n[1] < 0.9 && e.n[0] < 0.9)) f.block(...at(e, e.len / 2), ...e.n, e.len + 0.24, 6, 6.35, 0.12, TRIM); f.band(r, EAVE - 0.95, EAVE - 0.85, 0.08, TRIM); f.band(r, EAVE - 0.35, EAVE, 0.55, TRIM); }
   f.band(main, -drop, 0.55, 0.12, BASE);
   f.hip(-32.8, -5.3, Zf, -10.9, EAVE, 18.3, TIN, { over: 0.6, end: 7.5 }); f.hip(-32.8, -18.2, -20, 13.5, EAVE, 18.3, TIN, { over: 0.6, end: 7.3 });
   /** One bay, with a scrolled head over each window; windows below the rising street are left out. */
@@ -267,6 +267,12 @@ function residence(p, f, drop) {
   // Corner stones, long and short in turn.
   for (let i = 0; i < 32; i++) { const y = 0.62 + i * 0.44; if (y > EAVE - 1.4 || (y > 5.55 && y < 6.35)) continue; const w = i % 2 ? 0.75 : 0.5; strip(f, -32.8 + w / 2, Zf, 0, -1, w, y, y + 0.4, 0.05, TRIM); strip(f, -32.8, Zf + w / 2, -1, 0, w, y, y + 0.4, 0.05, TRIM); strip(f, -5.3 - w / 2, Zf, 0, -1, w, y, y + 0.4, 0.05, TRIM); }
   f.drains(front, 0.95, -drop, EAVE - 0.4, { out: 0.16, hex: TRIM }); f.drains(front, front.len - 0.95, -drop, EAVE - 0.4, { out: 0.16, hex: TRIM }); f.drains(west, 26.8, -drop, EAVE - 0.4, { out: 0.16, hex: TRIM });
+  // The court's north side is pale yellow: three storeys of plain windows from wing to wing and the door to the garden path.
+  const COURT = -10.9, sash = { frame: PALE, fw: 0.14, out: 0.06, bar: WHITE, bars: [1, 2], lit: 0.45, thick: 0.045 };
+  f.block(-11.75, COURT, 0, 1, 12.9, 4.9, 5.15, 0.12, PALE);
+  for (const x of [-17.2, -14.2, -10.4, -6.6, -2.5, 1.3, 5.1, 8.7]) for (const [y, h] of [[1.9, 1.9], [6.1, 2.05], [10.1, 2.05]]) {
+    if (x === -6.6 && y < 2) f.door(x, COURT, 0, 1, p.ground(x, COURT + 0.6) + 3.1, 1.6, { ...sash, glass: OAK, bar: OAK, bars: [1, 1], door: true }); else f.window(x, COURT, 0, 1, y, 1.3, h, sash);
+  }
   // Doorway of dark sandstone: paired pillars, a broken gable and a coat of arms round the window above.
   f.window(X, Zf, 0, -1, 0.35, 2.1, 3.75, { glass: OAK, arch: true, bars: [1, 0], bar: OAK, frame: CARVED, fw: 0.34, out: 0.22, planks: true }); p.steps(X, Zf, 0, -1, 3.2, 0.35, 0.36);
   for (const s of [-1, 1]) {
@@ -280,12 +286,12 @@ function residence(p, f, drop) {
   f.block(X, Zf, 0, -1, 2.9, 4.1, 4.56, 0.1, CARVED); f.block(X, Zf, 0, -1, 2, 9.3, 9.75, 0.16, CARVED); f.block(X, Zf, 0, -1, 1.1, 9.75, 10.2, 0.14, CARVED);
   f.block(X, Zf, 0, -1, 4.4, 4.55, 4.85, 0.7, CARVED); f.block(X, Zf, 0, -1, 4.2, 4.85, 5.15, 0.55, CARVED); f.block(X, Zf, 0, -1, 4.7, 5.15, 5.35, 0.8, CARVED);
   relief(f, X, 5.75, Zf - 0.3, oval(0.55, 0.5, 12), 0.25, CARVED, -1); relief(f, X, 9.85, Zf - 0.14, oval(0.42, 0.5, 12), 0.2, CARVED, -1);
-  for (const [x, z, y] of [[-26.6, -18.4, 20], [-21, -17, 20.4], [-16.6, -18.4, 20], [-13.4, -18.4, 19.8], [-25.5, 0, 20]]) f.chimney(x, z, 16, y, 1.1, 0.8, TIN);
+  for (const [x, z, y] of [[-26.6, -18.4, 20], [-21, -17, 20.4], [-16.6, -18.4, 20], [-13.4, -18.4, 19.8], [-25.5, 0, 20], [-25.5, -11, 19.7], [-26.8, -6.5, 19.4], [-24.6, 3.6, 19.3], [-25.5, 7.5, 20]]) f.chimney(x, z, 16, y, 1.1, 0.8, TIN);
   p.cyl(0.05, 0.09, 7, 8, C.white, X, 20.8, -19); p.ball(0.13, C.gold, X, 24.4, -19);
 
   // The county office beside it, and the wings behind, in grey roughcast.
   const office = rect(-5.3, 29.5, Zf, -10.9), [of, oe, or] = edges(office), q = { frame: PALE, fw: 0.15, out: 0.06, bar: WHITE, bars: [1, 2], lit: 0.45, thick: 0.045 };
-  f.walls(office, -drop, 5, LOW); f.walls(office, 5, EAVE2, GREY); f.band(office, -drop, 0.8, 0.12, BASE); f.band(office, 4.9, 5.15, 0.12, PALE); f.band(office, EAVE2 - 0.3, EAVE2, 0.5, PALE);
+  f.walls(office, -drop, 5, LOW); f.walls(office, 5, EAVE2, GREY); wall(f, { a: [10.4, -10.88], b: [-5.3, -10.88], n: [0, 1] }, -drop, EAVE2, YELLOW); f.band(office, -drop, 0.8, 0.12, BASE); f.band(office, 4.9, 5.15, 0.12, PALE); f.band(office, EAVE2 - 0.3, EAVE2, 0.5, PALE);
   f.hip(-5.3, 29.5, Zf, -10.9, EAVE2, 17.6, TIN, { over: 0.55, end: 0.1 });
   const holes = [];
   for (const d of [2.4, 7.4, 11.4, 17.4, 21.6, 25.4, 29, 32.6]) {
@@ -297,7 +303,7 @@ function residence(p, f, drop) {
   rustic(f, of, 0.8, 4.9, 8, JOINT, holes);
   for (const x of [-0.35, 14.6]) f.block(x, Zf, 0, -1, 0.4, 5.15, EAVE2 - 0.3, 0.05, PALE);
   f.drains(of, 5.6, -drop, EAVE2 - 0.35, { out: 0.16, hex: PALE }); f.drains(of, 34, -drop, EAVE2 - 0.35, { out: 0.16, hex: PALE });
-  for (const e of [oe, or]) for (const y of [6.1, 10.1]) f.row(e === or ? span(or, 7.5, 18.5) : e, 3, y, 1.3, 2.05, q);
+  for (const [e, n] of [[oe, 3], [span(or, 0.4, 7), 2]]) for (const y of [6.1, 10.1]) f.row(e, n, y, 1.3, 2.05, q);
   const E = rect(10.4, 22.2, -11.2, 18.5), Q = rect(19.4, 29.2, 11.6, 27), N = rect(10.4, 14.1, 18.4, 24.2);
   const plain = (r, eave, ridge, end) => { f.walls(r, -drop, eave, GREY); f.band(r, eave - 0.3, eave, 0.4, PALE); f.hip(r[0][0], r[1][0], r[0][1], r[2][1], eave, ridge, TIN, { over: 0.4, end }); };
   plain(E, EAVE2, 17.4, 5); plain(Q, 17.4, 20.6, 4.5); f.walls(N, -drop, EAVE2, GREY); lid(f, p.grow(N, 0.3), EAVE2, TIN);
