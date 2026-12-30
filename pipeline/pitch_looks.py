@@ -22,7 +22,8 @@ OPEN = [(-2868.3, 2181.6),  # a second pitch over the end of the big one in Kung
         (-3476.1, 758.1),  # a beach court of 43 x 20 m: the beach itself, src/yards/west-play.js
         (-3463.2, 1127.2),  # a red one by the crane quay, where there are now beds with shrubs
         (-4582.7, 5664.7)]  # one of gravel south of Guldringen, where there is asphalt to skate on
-GONE = OPEN + [(-2352.6, 1412.5), (-2300.5, 1391.7),  # two on one field
+GONE = OPEN + [(1260.7, 537.8),  # the skate park by Svingeln: skate_park.py
+        (-2352.6, 1412.5), (-2300.5, 1391.7),  # two on one field
                (-3224.6, 2401.5), (-3184.3, 2398.9)]  # and two on one of turf
 NEW = [[-34672, -7580, 80, 40, 5, "beach", "pale"],
        [-32178, -24017, 430, 200, 3.2, "football", "turf"],
