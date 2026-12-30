@@ -14,7 +14,16 @@ export default {
   init(ctx) {
     const map = createMapEngine(ctx);
     let started = false, sinceDistrict = Infinity;
-    const districts = DISTRICTS.map(([name, flat]) => ({ name, ring: flat, ...ringBounds(flat) }));
+    const outlines = (list) => list.map(([name, flat]) => ({ name, ring: flat, ...ringBounds(flat) }));
+    const districts = outlines(DISTRICTS);
+    let far = null; // those of the land round the city, fetched when somebody is there
+    const farDistricts = () => {
+      if (!far) {
+        far = [];
+        ctx.background('far-districts', import('../ui/map/far-districts.js').then((m) => { far = outlines(m.FAR_OUTLINES); }, (err) => console.warn('[map] without the far districts:', err.message)));
+      }
+      return far;
+    };
 
     /** Where one is, or looks at from the air; also read by tests. */
     const state = (ctx.minimap = { x: 0, z: 0, heading: 0, district: '', engine: map });
@@ -40,12 +49,12 @@ export default {
         state.x = p.position.x; state.z = p.position.z;
         state.heading = p.heading;
       }
-      if ((sinceDistrict += dt) > DISTRICT_S) { sinceDistrict = 0; state.district = districtAt(districts, state.x, state.z); }
+      if ((sinceDistrict += dt) > DISTRICT_S) { sinceDistrict = 0; state.district = districtAt(districts, state.x, state.z) || districtAt(farDistricts(), state.x, state.z); }
     });
   },
 };
 
-/** Smallest district containing the point (DISTRICTS is sorted by size), or ''. */
+/** Smallest district containing the point (both lists are sorted by size, the municipalities last), or ''. */
 function districtAt(districts, x, z) {
   for (const d of districts) {
     if (x < d.minx || x > d.maxx || z < d.minz || z > d.maxz) continue;
