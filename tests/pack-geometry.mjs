@@ -49,6 +49,7 @@ for (const [what, count] of [['a house', 200], ['a large house', 4000]]) {
 }
 const loose = { position: { array: Float32Array.from({ length: 9000 }, () => rand(-9, 9)), itemSize: 3 } };
 check('triangles that share nothing stay without an index', shared(loose) === null, '1000 triangles');
+check('a mesh with nothing in it stays as it is', shared({}) === null, 'the streets, when only a part of the city is loaded');
 
 // ---------- Copies of what is refilled all the time
 const COUNT = 5000, geometry = new THREE.BoxGeometry(1, 1, 1);
