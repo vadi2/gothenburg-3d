@@ -21,6 +21,7 @@ import { furnishYards, LONG, SIX, TOP, yardMaterial } from './shops/yard-cafes.j
 import { lampWallMaterial, lampWalls } from './shops/door-lamps.js';
 import { foldingChair, foldingPaint, foldingTable } from './shops/folding.js';
 import { drawLongTable, longTablesOf } from './shops/long-tables.js';
+import { furnishFields } from './shops/table-fields.js';
 import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
 import { LETTERS, letterGlass, letterMaterial, letterSheet } from './shops/lettering.js';
 import { signFaces } from './shops/signs.js';
@@ -277,6 +278,7 @@ export default {
       yield* publishTables(ctx, shops, atlas, asphalt);
       yield;
       yield* furnishYards(ctx, yardWood);
+      yield* furnishFields(ctx, yardWood);
       yield;
       hangFlags(ctx, segments);
       endFronts(ctx, shops);
