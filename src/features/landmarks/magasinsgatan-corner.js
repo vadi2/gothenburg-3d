@@ -9,7 +9,7 @@ import { edges, lid } from './facade.js';
 
 const STONE = paint('#b0a48f', 'granite'), SMOOTH = paint('#b9ab95', 'ochre'), TRIM = paint('#bdb09b', 0), PLINTH = paint('#8f7f74', 'granite'), BRICK = paint('#84523f', 'brick'), COURT = paint('#a58f6d', 'brick');
 const SASH = paint('#46302a', 0), OAK = paint('#4d342b', 'wood'), IRON = paint('#282a2b', 0), CANVAS = paint('#1f2123', 0), PIPE = paint('#4b3a33', 0);
-const DOME = paint('#97c1a0', 'copper'), GABLE = paint('#4a4742', 'roofing'), RIB = paint('#86b192', 0), SHADE = paint('#7aa487', 0), ROOF = paint('#8fae92', 'copper'), RUST = paint('#7d765c', 'copper'), VENT = paint('#93a886', 0), PANE = paint('#8a979b', 'pane');
+const DOME = paint('#97c1a0', 'copper'), RIB = paint('#86b192', 0), SHADE = paint('#7aa487', 0), ROOF = paint('#8fae92', 'copper'), RUST = paint('#7d765c', 'copper'), VENT = paint('#93a886', 0), PANE = paint('#8a979b', 'pane');
 
 const EAST = 33.19, C = [4.3, -4.5], R = 4.7, STRING = 5, CORNICE = 16.4, EAVE = 16.1, SPLIT = 19.5; // the wing's eaves; the wing takes this much of the wall to Magasinsgatan, counted from the north
 const arc = [189.6, 180, 160, 140, 120, 100, 90].map((d) => [C[0] + Math.cos((d * Math.PI) / 180) * R, C[1] + Math.sin((d * Math.PI) / 180) * R]);
@@ -103,7 +103,7 @@ function wing(f, e, drop) {
 function wingRoof(f, south, end, n) {
   const lines = [[-0.01, EAVE], [0.11, 19.3], [0.34, 20.3], [0.66, 20.3], [0.89, 19.3], [1.01, EAVE]], P = ([a, b], [u, y]) => [a[0] + (b[0] - a[0]) * u, y, a[1] + (b[1] - a[1]) * u], x = end[1][0] - end[0][0], z = end[1][1] - end[0][1], l = Math.hypot(x, z);
   for (let i = 0; i + 1 < lines.length; i++) { const [p, q] = [lines[i], lines[i + 1]], dy = q[1] - p[1], du = (q[0] - p[0]) * l; f.quad(ROOF, P(south, p), P(south, q), P(end, q), P(end, p), [(-x / l) * dy, du, (-z / l) * dy]); }
-  for (let i = 1; i + 1 < lines.length; i++) f.tri(GABLE, P(end, lines[0]), P(end, lines[i]), P(end, lines[i + 1]), n);
+  for (let i = 1; i + 1 < lines.length; i++) f.tri(COURT, P(end, lines[0]), P(end, lines[i]), P(end, lines[i + 1]), n);
 }
 
 function corner(p, f, drop) {

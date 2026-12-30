@@ -191,7 +191,7 @@ function veranda(p, f, P, len, drop) {
   });
   const [gx, , gz] = G(c, 0); f.window(gx, gz, P.n[0], P.n[2], H + 0.05, 3.2, 1.05, { frame: PALE, bar: PALE, fw: 0.06, out: 0.03, bars: [3, 0], arch: 1, depth: 0, lit: 1 });
   f.door(gx, gz, P.n[0], P.n[2], 2.6, 1.7, { frame: PALE, fw: 0.12, out: 0.05, glass: OAK, bars: [1, 1], panes: true, depth: 0.15, fan: false }); for (const s of [-1, 1]) pane(f, G, c + s * 1.4, 0.6, 0.7, 1.95, { frame: PALE, bar: PALE, lit: 1, depth: 0.12, bars: [0, 1] });
-  for (const [t, word] of [[c - R - 3, 'HOTELL'], [c + R + 3, 'LYKTAN']]) { capitals(f.fine, (u, v, d) => P(t + u, 3.2 + v, GLASS + 0.1 + d), word, 0.115, 0.02, GOLD); capitals(f.fine, (u, v, d) => P(t - u, 3.2 + v, GLASS + 0.05 - d), word, 0.115, 0, GOLD); for (const u of [-1.6, 0, 1.6]) rod(p, P(t + u, 2.95, GLASS + 0.04), P(t + u, 3.2, GLASS + 0.04), 0.025, CREST); rod(p, P(t - 1.9, 3.18, GLASS + 0.04), P(t + 1.9, 3.18, GLASS + 0.04), 0.025, CREST); }
+  for (const [t, word] of [[c - R - 4.3, 'HOTELL'], [c + R + 4.3, 'LYKTAN']]) { capitals(f.fine, (u, v, d) => P(t + u, 3.2 + v, GLASS + 0.1 + d), word, 0.115, 0.02, GOLD); capitals(f.fine, (u, v, d) => P(t - u, 3.2 + v, GLASS + 0.05 - d), word, 0.115, 0, GOLD); for (const u of [-1.6, 0, 1.6]) rod(p, P(t + u, 2.95, GLASS + 0.04), P(t + u, 3.2, GLASS + 0.04), 0.025, CREST); rod(p, P(t - 1.9, 3.18, GLASS + 0.04), P(t + 1.9, 3.18, GLASS + 0.04), 0.025, CREST); }
   // A broad awning in two parts over the three windows above it, and their balcony.
   balcony(p, f, P, c - 3.9, c + 3.9, 4.6, 0.95, [c - 2.6, c, c + 2.6], [c - 3.4, c + 3.4]);
   for (const [t, w] of [[c - 1.45, 4.85], [c + 2.55, 2.95]]) cloth(f, P, t, w, 6.2, 7.75, 1.9);
