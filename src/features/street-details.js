@@ -372,7 +372,7 @@ function photographed(mat, photo) {
 const NONE = 0, FULL = 1, DROPPED = 2, KERB_ONLY = 3;
 // state >> 3 = extra pavement steps needed to reach the wall behind it; OPEN: there is no wall.
 const OPEN = 4, STEP_W = 1.8, MAX_STEPS = 3, WIDE_STEPS = 8;
-const BACK_Y = 0.12, OPEN_Y = 0.05; // the back of a wide footway, just above the paths; and where the paving ends in the open
+const BACK_Y = 0.13, OPEN_Y = 0.05; // the back of a wide footway, just above the paths, also where it is let down the most (paving-steps.js); and where the paving ends in the open
 const SLOPE = 1.2; // m along the kerb, in which a pavement goes up or down to the next
 const ROWS = 0.25; // m, two rows of setts
 const GRANITE = [0.7, 0.69, 0.66], PAVING = [0.74, 0.73, 0.7]; // tints of the pavement texture
