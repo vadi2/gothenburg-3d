@@ -56,6 +56,6 @@ Game: -600,240 from 224 m up, straight down.
 
 Built since from what follows (`src/landmarks/eira.js`), with the gravel beside it (`src/features/pitches.js`). Heights, windows, what stands on deck in detail and the hull below its rail are still guesses. Before that it was a dark blue hull with golden-brown decks and a yellow funnel.
 
-- Real, the same in 2021 and 2025: **a white hull, 39 m long, about 7 m wide**, pointed at the south-western end (-624.5,217), rounded at the north-eastern one (-600,188). Deck **blue** at both ends, `#65889f`, in the middle a long low deckhouse with a flat grey roof `#68747d`, a dark ring and pale boxes on it. No funnel. One tall mast or pole (its shadow lies on the water).
+- Real, the same in 2021 and 2025: **a white hull, 38 m long, about 7 m wide**, pointed at the south-western end (-624.5,217), rounded at the north-eastern one (-600,188). Deck **blue** at both ends, `#65889f`, in the middle a long low deckhouse with a flat grey roof `#68747d`, a dark ring and pale boxes on it. No funnel. One tall mast or pole (its shadow lies on the water).
 - Two gangways to the quay, thick ropes from both ends. **The quay beside it is bare sand and gravel**, pinkish, with weeds along the edge, not striped paving.
 - No photo from the quay was found.
