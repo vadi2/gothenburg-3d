@@ -344,7 +344,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Skeppsbron | -603,215 | Otterhall and the blue chimney are right since #586 and #607, the houses beside them since #694 | harbour |
 | Gustaf Adolfs torg | about 10,20 | Stone map, pale bollards, lanterns, statue base and chain are there | streets, walls, furniture |
 | Avenyn | 191,385 to 751,1093 | Nos 1 to 35 (odd) and 2 to 34 (even) are built after the real houses since 29 December (T40); no. 37 is not | kungsportsavenyn, walls, roofs, shops |
-| Götaplatsen | about 760,1100 | Halls, bowl and figure right; **the brick house beside Konserthuset (700,1097) is a cream plaster block** (row 157); lamps, bollards and the closed box of limes differ (30 December) | walls, gotaplatsen-pier-scandinavium |
+| Götaplatsen | about 760,1100 | Halls and figure right; **the brick house beside Konserthuset (700,1097) is a cream plaster block** (row 157); library fins, steps, theatre columns and bowl have other colours and shapes (row 159); lamps, bollards and the closed box of limes differ (30 December) | walls, gotaplatsen-pier-scandinavium |
 | Majorna, Stigberget | -2895,1558; -1500,1196 | On 68a64dd1 seven floors of brick with balconies, and white and yellow slabs; window bands not compared | post-war, walls, trams |
 | Police, Scandinavium, Skånegatan | 1000,208; 1132,850 | Fixed in #582 and #600; the police porch in pink stone is missing | post-war |
 | Högsbo | -1902,3819; -2165,3987; -2977,3746 | Right since #585 | suburbs |
@@ -447,7 +447,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Östra Hamngatan | 112,268; 116,256; 60,68 | East side right since #1157, west side since #1235, pollarded limes since #1278; the clock tower at Brunnsparken since then too (T40) | stora-nygatan-ostra-hamngatan |
 | Brunnsparken, Palacehuset and Göta Källare | 183,41; 292,4; 300,-36 | Göta Källare is built by hand since 26 December (T09); so is Palacehuset (T23) | brunnsparken-fronts |
 | Södra Hamngatan, Östra Larmgatan | 402,-28; 207,50; 316,70 | Pink hotel right since #1250, the brick quarter only in shape ([Kvarteret Johanna](kvarteret-johanna.md)), the hotel's marble slabs and arcade since; round black corner and the blue-grey houses beside it since too (T40) | sodra-hamngatan-ostra-larmgatan |
-| Drottningtorget, Grönsakstorget | 320,-26; -42,578 | The 3 m mounds are gone (T01); Grönsakstorget is a café square since #1771 | sodra-hamngatan-ostra-larmgatan |
+| Drottningtorget, Grönsakstorget | 320,-26; -42,578 | The 3 m mounds are gone (T01); **Hotel Eggers is peach under a mansard, real cream under a mint-green strip of roof** (row 158); Grönsakstorget is a café square since #1771 | hotel-eggers, sodra-hamngatan-ostra-larmgatan |
 | Gullbergsvass, the factory | 470,-985 | Right since #1882: silver sheet over brown brick, glass stair tower | sodra-hamngatan-ostra-larmgatan |
 | Frihamnen's basin | -537,-1092 | Sauna, pool and houses in place; the gabled sheds behind the sauna since #1692; stony shore, wild bank and deck built (T08); water without reflections | haga-cafe-frihamnen-bjorngardsvillan |
 | Björngårdsvillan | -1296,2412; -1125,2440, 85 m up | Right since #1349, with terrace, steps and stage | haga-cafe-frihamnen-bjorngardsvillan |
