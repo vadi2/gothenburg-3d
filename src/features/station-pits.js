@@ -236,7 +236,6 @@ function tent(ctx, [x, z, turn, wide, long, y = ctx.heightAt(x, z)]) {
     f.quad(...(s > 0 ? gable : [gable[1], gable[0], gable[3], gable[2]]), WHITE);
   }
   f.box(1.3, 2.1, 0.06, 0, 1.05, l + 0.01, '#8c9296');
-  kit(x, 0, z, turn).solid(ctx, w, -l, l);
   return f.geometry();
 }
 
@@ -315,6 +314,7 @@ export default {
     const { scene, camera } = ctx, heightAt = (x, z) => ctx.heightAt(x, z);
     const { points } = await ctx.load('furniture');
     clearLamps(points.street_lamp, NO_LAMPS.map(([x, z]) => ({ x, z })));
+    for (const [x, z, turn, wide, long] of TENTS) kit(x, 0, z, turn).solid(ctx, wide / 2, -long / 2, long / 2); // before the pits: of two that overlap, blockedAt() gives the first, and the camera looks through a pit but not into a tent on its deck
     for (const { quad } of PITS) { (ctx.groundHoles ??= []).push(quad); ctx.addCollider(Float64Array.from(quad), 'pit', { h: 0 }); }
     const material = ctx.materials.cover(new MeshLambertMaterial({ vertexColors: true, name: 'station-pits' }), 'concrete');
     const walls = new Mesh(mergeGeometries(PITS.map((pit) => shell(pit, heightAt))), material);
