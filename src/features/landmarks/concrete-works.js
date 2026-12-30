@@ -9,13 +9,13 @@ const STEEL = paint('#90979a', 'smooth'), DARK = paint('#3d4144', 'smooth'), RAI
 const FRAME = [-8, -31.5], HOPPER = [25.4, -32.2], TOP = 25; // m, local: where the conveyors meet, where the lorries tip, the top of the tower
 
 /** A straight bar of w across and h high from a to b, its sides upright. */
-function bar(p, a, b, w, h, hex) {
+export function bar(p, a, b, w, h, hex) {
   const A = new THREE.Vector3(...a), along = new THREE.Vector3(...b).sub(A), long = along.length(), x = along.normalize(), z = new THREE.Vector3(x.z, 0, -x.x).normalize().negate(), y = z.clone().cross(x);
   p.add(new THREE.BoxGeometry(long, h, w), hex, new THREE.Matrix4().makeBasis(x, y, z).setPosition(A.addScaledVector(x, long / 2)));
 }
 
 /** A conveyor under its hood, on a lattice of steel, with a walkway beside it. */
-function conveyor(p, a, b) {
+export function conveyor(p, a, b) {
   const lift = (v, d, side = 0) => [v[0] + side * nx, v[1] + d, v[2] + side * nz], l = Math.hypot(b[0] - a[0], b[2] - a[2]), nx = -(b[2] - a[2]) / l, nz = (b[0] - a[0]) / l;
   const on = (t, d, side) => lift(a.map((v, i) => v + (b[i] - v) * t), d, side), n = Math.round(l / 1.9);
   bar(p, lift(a, 0.55), lift(b, 0.55), 1.15, 0.75, SHEET);
@@ -27,7 +27,7 @@ function conveyor(p, a, b) {
 }
 
 /** Four legs with braces, from the ground to `top`, `half` wide each way. */
-function trestle(p, x, z, half, top, foot = half) {
+export function trestle(p, x, z, half, top, foot = half) {
   const legs = [[-1, -1], [1, -1], [1, 1], [-1, 1]], at = ([u, v], y) => { const w = foot + (half - foot) * (y / top); return [x + u * w, y, z + v * w]; }, levels = Math.max(1, Math.round(top / 4));
   for (const leg of legs) p.limb(at(leg, -0.6), at(leg, top), 0.12, 0.12, STEEL, 6);
   legs.forEach((leg, i) => {
@@ -41,7 +41,7 @@ function trestle(p, x, z, half, top, foot = half) {
 }
 
 /** A round silo of cement on its skirt, with a filter on top and a ladder in its cage. */
-function silo(p, x, z, r, top, way) {
+export function silo(p, x, z, r, top, way) {
   p.cyl(r, r, top - 4, 20, SILO, x, (top + 4) / 2, z);
   p.cyl(r, 0.35, 2.6, 20, SILO, x, 2.7, z);
   for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) p.limb([x + u * r * 0.7, -0.6, z + v * r * 0.7], [x + u * r * 0.7, 4.6, z + v * r * 0.7], 0.12, 0.12, STEEL, 6);
