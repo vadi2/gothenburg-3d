@@ -105,6 +105,7 @@ async function goTo(x, z, still, along, face) {
   // From the air: ride off the way you were looking, so that the view need not swing round.
   const view = swoop ? Math.atan2(x - camera.position.x, z - camera.position.z) : null, back = view !== null && along !== null && Math.cos(along - view) < 0;
   player.spawnOnRoad(x, z, along === null ? view : along + (back ? Math.PI : 0), swoop, along !== null);
+  if (face) player.stepBack(x, z);
   const from = camera.position.clone(), facing = camera.quaternion.clone();
   const at = player.position.clone(), { heading } = player;
   await prepare();
@@ -237,7 +238,7 @@ async function boot() {
   if (!resume(ctx)) { // not after a switch of quality, which goes on where you were
     const sx = parseFloat(params.get('x')), sz = parseFloat(params.get('z'));
     if (params.has('ride') || params.has('walk')) landNow(isNaN(sx) ? 0 : sx, isNaN(sz) ? 0 : sz); else ctx.mode = 'fly';
-    if (params.has('face') && !isNaN(sx + sz)) facing = [sx, sz];
+    if (ctx.mode === 'ride' && params.has('face') && !isNaN(sx + sz)) { facing = [sx, sz]; player.stepBack(sx, sz); }
   }
   const riding = ctx.mode === 'ride', at = player.position.clone(), { heading } = player;
   /** To where the player begins. */

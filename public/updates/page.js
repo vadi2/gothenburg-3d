@@ -8,6 +8,9 @@ import { captionOf, compareWords, detailOf, GAP, halfWidth, view } from './viewe
 
 window.__inSwedish(sv);
 
+// Opened from the game, this tab got a copy of its storage, with the mark of a running game (index.html): the next game in this tab would take it for one that crashed.
+try { sessionStorage.removeItem('gothenburg3d.running'); } catch { /* no storage, no mark */ }
+
 const STEP = 10;
 const $ = (id) => document.getElementById(id);
 
@@ -88,8 +91,8 @@ function visit(u, p) {
   a.addEventListener('click', () => {
     history.replaceState(null, '', `#u${u.id}`); // the way back leads to this entry
     const game = openGame(u);
-    if (game) { a.href = `${game.location.href.replace(/#.*/, '')}#ride=${p.at.x},${p.at.z}`; a.target = game.name; } // no more than the end of its address changes, so it loads nothing: src/features/ride-there.js
-    else { a.href = away; a.removeAttribute('target'); }
+    a.href = game ? `${game.location.href.replace(/#.*/, '')}#ride=${p.at.x},${p.at.z}` : away; // no more than the end of its address changes, so it loads nothing: src/features/ride-there.js
+    a.target = game?.name ?? '';
   });
   return a;
 }
@@ -98,7 +101,7 @@ function openGame(u) {
   try {
     const game = window.opener;
     if (!game || game.closed || !game.__game?.ready || !(u.at <= Date.parse(game.document.querySelector('meta[name=updates]').content))) return null;
-    game.name ||= 'gothenburg-3d';
+    game.name ||= `gothenburg-3d-${Math.random().toString(36).slice(2)}`; // of its own: a link to a name that two tabs have may lead to the wrong one
     return game;
   } catch { return null; } // it has gone to another site
 }
@@ -176,14 +179,13 @@ async function goToWanted(list) {
   if (seeking || !feed.checked || feed.busy) return;
   seeking = true;
   const known = () => feed.list().some(isWanted);
-  try { await fetchOlder(known); } catch { /* the newest are there */ }
+  try { await fetchOlder(known); } catch { seeking = false; return; } // the newest are there; it tries again after the next answer
   missing = feed.live && !known();
   render();
 }
 /** Asks for older ones until there are enough, at most four times. */
 async function fetchOlder(enough) {
-  for (let page = 0; page < 4 && feed.from > 0 && !enough(); page++) await feed.older();
-  render();
+  try { for (let page = 0; page < 4 && feed.from > 0 && !enough(); page++) await feed.older(); } finally { render(); } // also with what came before one failed
 }
 
 function fillPicker(all) {

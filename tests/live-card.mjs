@@ -447,6 +447,12 @@ async function pins() {
   await page.waitForFunction(([x, z]) => { const { ctx, player } = window.__game; return ctx.mode === 'ride' && !ctx.loading.active && Math.hypot(player.position.x - x, player.position.z - z) < 120; }, [sx, sz], { timeout: 60_000 });
   const turnedOff = await page.evaluate(([x, z]) => { const { player: p } = window.__game, dx = x - p.position.x, dz = z - p.position.z; return Math.hypot(dx, dz) < 4 ? 0 : Math.abs(Math.sin((p.heading + p.look.yaw - Math.atan2(dx, dz)) / 2)); }, [sx, sz]);
   check('from the page: on in this game, looking at the place', turnedOff < 0.02 && await page.evaluate(() => window.__loaded === 1 && !location.hash), turnedOff);
+  const aside = await page.evaluate(() => Math.abs(window.__game.player.look.yaw));
+  check('which lies ahead at an angle, not straight across the street', aside < 1.2, aside);
+  // Asked for while another landing is still on its way, and on foot.
+  await page.evaluate(([x, z]) => { const { ctx, player } = window.__game; player.walk(true); ctx.land(600, 300, true); location.hash = `#ride=${x},${z}`; }, [sx, sz]);
+  await page.waitForFunction(([x, z]) => { const { ctx, player } = window.__game; return !ctx.loading.active && Math.hypot(player.position.x - x, player.position.z - z) < 120; }, [sx, sz], { timeout: 60_000 }).catch(() => {});
+  same('asked for while another landing is on its way: there, by bike', await page.evaluate(([x, z]) => { const { player: p } = window.__game; return [Math.hypot(p.position.x - x, p.position.z - z) < 120, p.walking]; }, [sx, sz]), [true, false]);
   check('no pins while riding', !(await page.locator('#change-pins').isVisible()));
   const before = asked.length;
   await later(page, 10);

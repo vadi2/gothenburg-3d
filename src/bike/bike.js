@@ -63,6 +63,17 @@ export function createBike(ctx) {
       chase.reset(); // on foot too: a landing asks what it would see
       if (player.walking) walk.reset();
     },
+    /** After spawnOnRoad(x, z), which ends right beside the place: back along the street, or beyond it and facing the other way, until the place lies ahead at an angle. Else one looks straight across the street, from behind its trees and lamps. */
+    stepBack(x, z) {
+      const { x: px, y, z: pz } = player.position, h = player.heading, off = Math.hypot(x - px, z - pz), d = Math.min(Math.max(off, 10), 30);
+      if (off < BESIDE || Math.cos(Math.atan2(x - px, z - pz) - h) > 0.7) return;
+      for (const way of [h, h + Math.PI]) {
+        const tx = px - Math.sin(way) * d, tz = pz - Math.cos(way) * d;
+        player.spawnOnRoad(tx, tz, way, true);
+        if (Math.hypot(player.position.x - tx, player.position.z - tz) < 7 && Math.cos(player.heading - way) > 0.7) return;
+      }
+      player.spawn(px, pz, h, y);
+    },
     /** Turns the view, not the bike, towards what stands at x,z, till one rides on. */
     faceTo(x, z) {
       const dx = x - player.position.x, dz = z - player.position.z;

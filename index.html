@@ -112,7 +112,7 @@
 
       // The tab may die altogether, and then nobody can say anything. So a mark stands in this tab's own storage while the city is there or on its
       // way, and goes when the page is left in the normal way. If it is still there, the tab died. A closed tab takes it along, and another tab has its own.
-      // Only a duplicated tab gets a copy. So as long as a page lives it holds a lock with the name of its mark, which the browser lets go of when it dies.
+      // Only a duplicated tab gets a copy, and updates.html, which removes it (page.js). So as long as a page lives it holds a lock with the name of its mark, which the browser lets go of when it dies.
       // A phone or a full computer puts away a page that nobody looks at, without a word. That is no crash; but whoever looks elsewhere while the city loads may have one.
       var id = MARK + '.' + Math.random().toString(36).slice(2), over = false, left = false, asking = false;
       var last = attempt(function () { return sessionStorage.getItem(MARK); });

@@ -57,7 +57,7 @@ await new Promise((r, j) => {
   server.on('exit', (c) => j(new Error(`vite preview exited ${c}`)));
 });
 const browser = await pw.chromium.launch();
-/** `github`: 'answers' (after `slow` ms), 'refuses' or 'silent'; `copy`: what updates.json holds, if there is one. */
+/** `list`: what GitHub says of what is closed; null: nothing. `github`: 'answers' (after `slow` ms), 'refuses' or 'silent'; `copy`: what updates.json holds, if there is one. */
 async function visit({ github = 'answers', copy = null, query = '', width = 1280, height = 800, colorScheme = 'light', list = () => closed, slow = 0 } = {}) {
   const page = await (await browser.newContext({ viewport: { width, height }, colorScheme })).newPage();
   const asked = [], errors = [];
@@ -69,7 +69,8 @@ async function visit({ github = 'answers', copy = null, query = '', width = 1280
     if (!url.startsWith('https://api.github.com/') || github === 'silent') return route.abort();
     if (slow) await new Promise((r) => setTimeout(r, slow));
     if (github === 'refuses') return route.fulfill({ status: 403, headers: { 'access-control-allow-origin': '*' }, body: '{}' });
-    return route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: url.includes('state=open') ? open : list(url) });
+    const json = url.includes('state=open') ? open : list(url);
+    return json ? route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json }) : route.abort();
   });
   await page.route('**/updates.json', (route) => (copy ? route.fulfill({ json: copy }) : route.fulfill({ status: 404 })));
   await page.goto(`http://localhost:${PORT}/updates.html${query}`);
@@ -175,6 +176,14 @@ const titles = (page) => page.locator('#list article h2').allTextContents();
   await old.page.waitForFunction(() => /too old/.test(document.querySelector('#note').textContent));
   same('a link to one that is too old says so, above the newest', (await titles(old.page))[0], 'Change 100');
   await old.page.context().close();
+  // GitHub answers the first question, and then no more: nobody knows how old it is.
+  let asks = 0;
+  const cut = await visit({ copy: many, query: '#u5', list: (url) => { if (Number(new URL(url).searchParams.get('per_page')) === 50) { asks++; return null; } return Array.from({ length: 30 }, (_, i) => pull(100 - i, 'claude/t02-x', `Change ${100 - i}`, i + 1, picture(`c${i}`))); } });
+  await cut.page.waitForFunction(() => document.querySelector('#list article'));
+  for (let i = 0; i < 100 && !asks; i++) await cut.page.waitForTimeout(100);
+  await cut.page.waitForTimeout(500);
+  same('but not when GitHub stops answering, and it is not asked on and on', [await cut.page.locator('#note').textContent(), asks], ['', 1]);
+  await cut.page.context().close();
 }
 
 { // From the game and back: into the tab that is still open, and nothing is loaded again.
@@ -183,16 +192,26 @@ const titles = (page) => page.locator('#list article h2').allTextContents();
   await context.route(/^https?:\/\/(?!localhost)/, (route) => (route.request().url().startsWith(RAW) ? route.fulfill({ contentType: 'image/svg+xml', body: PAIR }) : route.abort()));
   await context.route('**/updates.json', (route) => route.fulfill({ json: { at: now, built: now, from: 0, scanned: 2, open: [], updates } }));
   let loaded = 0;
-  await context.route((url) => url.pathname === '/', (route) => { loaded++; return route.fulfill({ contentType: 'text/html', body: `<meta name="updates" content="${new Date(now - 12.5 * 60_000).toISOString()}"><a href="updates.html" target="_blank" rel="opener">See more</a>` }); });
+  await context.route((url) => url.pathname === '/', (route) => { loaded++; return route.fulfill({ contentType: 'text/html', body: `<meta name="updates" content="${new Date(now - 12.5 * 60_000).toISOString()}"><a href="updates.html" target="_blank" rel="opener">See more</a><script>sessionStorage.setItem('gothenburg3d.running', 'this tab')</script>` }); });
   await game.goto(`http://localhost:${PORT}/?quality=standard`);
   await game.evaluate(() => { window.__game = { ready: true }; window.same = 1; });
   const [page] = await Promise.all([context.waitForEvent('page'), game.click('a')]);
+  await page.locator('a.visit').last().waitFor();
+  same('the mark of a running game stays with the game (index.html)', [await game.evaluate(() => sessionStorage.getItem('gothenburg3d.running')), await page.evaluate(() => sessionStorage.getItem('gothenburg3d.running'))], ['this tab', null]);
   await page.locator('a.visit').last().click();
   await game.waitForFunction(() => location.hash);
   same('"Ride there" goes on in the game it came from', [await game.evaluate(() => [location.search + location.hash, window.same]), loaded], [['?quality=standard#ride=7,-800', 1], 1]);
   check('and the page stays as it is', page.url().endsWith('/updates.html#u7'), page.url());
   await Promise.all([page.waitForURL(/\/\?ride&x=8&z=-800&face$/), page.locator('a.visit').first().click()]);
   check('but not for a change that game does not have yet', loaded === 2);
+  // This tab is a game now too, beside the first: a page opened from it leads back to it, not to the other.
+  await page.evaluate(() => { window.__game = { ready: true }; document.querySelector('meta[name=updates]').content = new Date().toISOString(); });
+  const [third] = await Promise.all([context.waitForEvent('page'), page.click('a')]);
+  await third.locator('a.visit').first().click();
+  await page.waitForFunction(() => /#ride=8,-800/.test(location.hash));
+  same('two games: each has a name of its own', [new Set([await game.evaluate(() => window.name), await page.evaluate(() => window.name)]).size, loaded], [2, 2]);
+  await third.close();
+  await page.goBack(); // from the end of the address
   await page.goBack();
   await game.close();
   await Promise.all([page.waitForURL(/\/\?ride&x=7&z=-800&face$/), page.locator('a.visit').last().click()]);
