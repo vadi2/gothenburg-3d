@@ -1,5 +1,5 @@
 # The WebGPU renderer (T103): state
-Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 29 December (up to 5e3df8a09). On `main` as an opt-in, `?renderer=webgpu`, by the owner's word of 28 December (pull requests #2332, #2400, #2424, #2443, #2475); it is not the default, and further work goes on in this branch. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
+Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 30 December (up to 591b012ad). On `main` as an opt-in, `?renderer=webgpu`, by the owner's word of 28 December (pull requests #2332, #2400, #2424, #2443, #2475, #2513); it is not the default, and further work goes on in this branch. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
 
 ## Decisions (26 December)
 1. **What one sees first is rasterised, the light on it is traced.** Not a path tracer for everything, as T27's. Tracing the first hit too would need every surface of the game again as
@@ -147,6 +147,11 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **Clouds by day** (29 December) have flat feet and heads with shape instead of a grey felt, sharper by a dome of 1024 instead of 512 (sky-and-film.md). About 1.7 times the work of the old ones in the software renderer; on a card not measured.
 - **Dark leaves without a grey veil** (30 December, the bushes on Linnégatan's slope): ferns, wild bushes and beds had a roughness of 0.7, so 5 % of the sky and the sun's gloss lay on leaves that themselves throw back 2 to 3 %. Now they are as dull as
   the leaves of trees (0.9, `glsl/kinds.js`), and all leaves mirror half as much, since half of what they mirror is other leaves (`gloss` in `light/finish.wgsl`).
+- **Lawns and earth in their own colour** (30 December, side by side with three.js on Linnégatan's slope): three shaders of the game raise the green of a finished pixel by 0.1, to tell `sky-wet.js` that this ground soaks up rain. We read the colour after that, so every
+  lawn was lime, bare earth green, and the blades with it, as they take their colour from the ground. Now it is read where three.js lights it (`plain_` in `glsl/chunks.js`). A sunlit lawn in Lindholmen: 141, 144, 101; before 146, 171, 108; three.js, darker as a whole, 100, 107, 60.
+- **Shade without a milky veil** (30 December, side by side with three.js at eleven places): the rays took a material's colour for what its shader draws (hedges 3 times too bright, soil white, walls without their windows, asphalt half as bright),
+  so shade was full of light, green beside a hedge. `DYES` in `scene/casters/kinds.js` corrects it (casters.md: measured). And lifted shade gets one stop at most, its darkest parts less. The darkest 1 % of the picture: Eriksberg's road
+  21 (before 37, three.js 14), a yard by Heden 24 (37, 21), a preschool in Kålltorp 32 (42, 22). A white fence beside the hedge is grey-white again.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work

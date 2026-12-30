@@ -41,7 +41,7 @@ Photo [liseberg-gate], July 2018 (a). **Built since (#876, #1010), looked at aga
 - **The towers' pattern**: thin white zigzag bands from top to bottom between plain edges, on pink that is greyer than the game's: `#a49bad` in shade. On top an **open lantern in gold** under the red star. The game has bare pink with a few dark holes and a green cap.
 - **Columns white and round, about 5 m high, in pairs**; in the game short, square and half hidden in the wall.
 - The gate is **see-through**: behind it trees, lawn and flower beds. People, barriers, two large flower tubs in front.
-- **The booths to the right are white with thick flat roofs**, open counters under them, 3 m high; in the game a row of small pink houses with mint domes.
+- **The booths to the right are white with thick flat roofs** (planted on top, which the street does not show: [from above](busy-places-from-above.md)), open counters under them, 3 m high; in the game a row of small pink houses with mint domes.
 - Behind the booths **two round halls under domes striped in pale green and white**, 15 to 20 m wide (a), house 16987; the game shows a small grey-white one.
 - The big wheel stands to the right of the towers, large, white; in the game small and left of them.
 
