@@ -39,7 +39,7 @@ const ROW = { style: LAMELLA, fresh: 1, plain: 1, walls: ['#cfd1ce'], gable: '#9
 const TOWER_PART = { style: LAMELLA, fresh: 1, plain: 1, walls: ['#a9a8a2'], brick: 1, roof: 'flat', cap: '#77736b', deck: ['#cbc7ba'], noPlant: 1 };
 const hallsPale = { style: LAMELLA, fresh: 1, walls: ['#c3b8a6'], roof: 'flat' };
 // The homes of brick on the quay, under low roofs of dark sheet.
-const QUAY = { style: LAMELLA, fresh: 1, walls: ['#a0745c'], brick: 1, roof: 'gabled', pitch: 0.25, sheet: '#4b5359', balcony: { cols: ['#e2e4e2'], every: 3, min: 26 } };
+const QUAY = { style: LAMELLA, fresh: 1, walls: ['#a0745c'], brick: 1, roof: 'hipped', pitch: 0.25, sheet: ['#4b5359'], balcony: { cols: ['#e2e4e2'], every: 3, min: 26 } };
 // The wide stack of balconies on the south side of a point house.
 const POINT = { style: LAMELLA, fresh: 1, plain: 1, walls: ['#dcdcd8'] }, POINT_RAILS = { cols: ['#e6e2da'], every: 1, wide: 1, from: 0, at: [0.4, 0.6], min: 13, to: [0, -1] };
 export const LOOKS = {
@@ -67,8 +67,8 @@ export const LOOKS = {
   quayBrick: { style: LAMELLA, fresh: 1, walls: ['#9a7363'], brick: 1, roof: 'hipped', sheet: ['#8c5b52'], balcony: { cols: ['#d9d9d3'], every: 4, min: 14 } },
   // East of the villa: orange-red brick, white balconies.
   quayRust: QUAY,
-  ...Object.fromEntries(Object.entries(QUAY_ROOFS).map(([name, works]) => [name, { ...QUAY, hipAt: [0.44, -0.9], works }])),
-  // Two ends towards the quay have a wide stack of white balconies, the other two a bay of glass on either side with a terrace on top.
+  // Two ends towards the quay have a bay of glass on either side with a terrace on top, and `at` keeps the balconies clear of them; the other two have a wide stack of white balconies.
+  ...Object.fromEntries(Object.entries(QUAY_ROOFS).map(([name, works]) => [name, { ...QUAY, roof: 'gabled', sheet: '#4b5359', hipAt: [-2960, -900], works, balcony: { ...QUAY.balcony, every: 1, at: [0.3, 0.5, 0.7] } }])),
   quayRustEnd: { ...QUAY, balcony: [QUAY.balcony, { cols: ['#e2e4e2'], every: 1, wide: 1, from: 0, min: 14, to: [0.39, -0.92] }] },
   quayBay: { style: MODERN, seed: 160, walls: ['#4a5b68'], roof: 'flat', cap: '#c9cdcb', deck: ['#a9a59b'], noPlant: 1 },
   quayUmber: { style: MODERN, walls: ['#7d6050'], brick: 1, seed: 160, roof: 'flat', cap: '#5d6163', deck: ['#5f6567'] },
