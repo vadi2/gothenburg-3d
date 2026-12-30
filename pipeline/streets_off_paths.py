@@ -6,7 +6,7 @@ After ride_side.py and kerbs_by_paths.py. data-raw holds kerbs.json of extract_l
 street_middles.py moves a street by one distance, or leaves it, where it is off by less than 0.7 m, and kerbs_by_paths.py goes by the usual place of the kerb along the whole street. Where the middle
 wanders on the way, the street then still covers up to 3 m of a path that lies where the city measured it. Here every part of such a street goes to the middle between the kerbs there, or away
 from the path as far as it covers it, and keeps its width: fix(). Where the street then has its edge at the measured kerb and still covers the path, the path lies too far in: it moves out until
-it begins at that kerb, as far as the houses let it: paths_out(). build_city.py calls both.
+it begins at that kerb, as far as the houses and its own measured edge let it: paths_out(). build_city.py calls both.
 """
 import json, pathlib, statistics, sys
 
