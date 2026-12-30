@@ -91,7 +91,7 @@ function buildMesh(ctx, T, head, buf, fine) {
   }).then(({ tiles, noise }) => {
     tiles.forEach(({ index, ...arrays }, i) => {
       const g = meshes[i].geometry;
-      for (const name in arrays) g.setAttribute(name, new THREE.BufferAttribute(arrays[name], name === 'paved' ? 2 : 3));
+      for (const name in arrays) g.setAttribute(name, new THREE.BufferAttribute(arrays[name], name === 'paved' ? 2 : 3, name === 'paved'));
       g.setIndex(new THREE.BufferAttribute(index, 1));
     });
     const t = groundNoise(THREE);
@@ -189,6 +189,8 @@ function mapWoods(ctx) {
       g.globalCompositeOperation = 'multiply'; // takes the red alone away: the soil stays
       g.fillStyle = '#0ff';
       for (const [, ring] of [...SLOTTSSKOGEN_GROUND, ...KARRALUND_GROUND]) fill([ring.flatMap(([x, z]) => [10 * x, -10 * z])]); // laid by pitches.js, but wood on the map: no ferns there
+      g.fillStyle = '#ff0'; // no soil on a heath: the two together would be neither
+      for (const ring of HEATHS) fill([ring.flatMap(([x, z]) => [10 * x, -10 * z])]);
       g.globalCompositeOperation = 'lighter';
       g.fillStyle = `rgb(0,0,${HEATH})`;
       for (const ring of HEATHS) fill([ring.flatMap(([x, z]) => [10 * x, -10 * z])]);
@@ -560,8 +562,8 @@ export function groundSurface(ctx, material, wild) {
         float lots = other.a > 0.3 ? industrial(there) * (1.0 - smoothstep(0.6, 2.0, max(length(px), length(py)))) : 0.0; // from afar the plain colour will do
         other.a *= (1.0 - smoothstep(0.3, 0.6, lots)) * (1.0 - max(outcrop, max(moor, 0.7 * thin))); // where the photo has bare rock, that and the heath round it
         float laid = max(vGround.w, lots);
-        // Paving starts and ends at a ragged edge, with grass left in the corners.
-        float ragged = mid.g * 0.45 + near.g * 0.28 + near.r * 0.2, ends = min(laid + ragged - 0.5, 0.35 - mapped.g + ragged * 0.5);
+        // Paving starts and ends at a ragged edge, with grass left in the corners, but no islands of it further in.
+        float ragged = mid.g * 0.45 + near.g * 0.28 + near.r * 0.2, ends = min(laid + ragged * (1.0 - smoothstep(0.55, 0.8, laid)) - 0.5, 0.35 - mapped.g + ragged * 0.5);
         float blur = clamp(fwidth(ends), 0.012, 0.15), yard = smoothstep(-blur, blur, ends); // a line, not a fade: slabs do not shine through grass
         if (yard > 0.0) base = mix(base, paving(p, px, py, near, mid, wide, max(vOpen, lots), laid), yard);
         if (yard < 0.5) { groundPhoto = G_LAWN; groundPhotoOn = 1.0; groundPhotoAt = alongStreets(p); }

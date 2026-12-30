@@ -21,7 +21,7 @@ import * as THREE from 'three';
 import { installSunShadow, swapSun } from './sun-shadow.js';
 import { MOVING_LAYER, SHADOW_LAYER, apparentSize, canCompact, compactInstances } from './perf-instances.js';
 import { isIn, skipHidden } from './skip-hidden.js';
-import { splitTiles } from './tile-split.js';
+import { joinWhenRead, splitTiles } from './tile-split.js';
 import { createSharpness } from './sharpness.js';
 import { depthFirst } from './depth-first.js';
 import { FAR, coarse } from './far-models.js';
@@ -35,6 +35,7 @@ const MIN_VERTS = 15000, MIN_INSTANCES = 400;
 const MIN_TRIS = 10000;      // fewer instances are worth tiling too when they add up to this many triangles
 const MIN_SPREAD = 400;      // m; smaller meshes are culled well enough as a whole
 const ROUNDS = 8;            // looks after which every tile was looked at, also those that the distance cannot have changed: some move, some are taken out
+const LOOSE = new Set(['roads', 'pitches']); // meshes with every corner once per triangle, if they have no index
 const MANY = 16;             // children that make a group worth watching, also if none of them is ever culled here
 const SHADOW_ONLY = [1 << SHADOW_LAYER, 1 << MOVING_LAYER];
 const MIN_PIXELS = { standard: 3, cinematic: 1 };        // skip instances smaller than this (measured at 720 px height, 60° fov)
@@ -73,10 +74,10 @@ export function optimiseScene(ctx, warm) {
   ctx._drawn = () => hidden.end();
 
   const smaller = new WeakMap(); // attribute -> the packed one, or itself: several meshes may share it
-  /** Its attributes in less memory, and the corners of our own models (landmark-kit.js) once instead of once per triangle. Not what changes. */
+  /** Its attributes in less memory, and the corners of our own models (landmark-kit.js), paving and pitches once instead of once per triangle. Not what changes. */
   function pack({ geometry: g, name: meshName }) {
     const { attributes } = g, still = (a) => !a.isInstancedBufferAttribute && !a.isInterleavedBufferAttribute && !a.version && a.usage === THREE.StaticDrawUsage;
-    if (attributes.aKind && !g.index && !g.isInstancedBufferGeometry && Object.values(attributes).every(still)) {
+    if ((attributes.aKind || LOOSE.has(meshName)) && !g.index && !g.userData.tiles && !g.isInstancedBufferGeometry && Object.values(attributes).every(still)) {
       const fewer = shared(attributes);
       if (fewer) {
         for (const name in fewer.attributes) attributes[name] = toAttribute(THREE, fewer.attributes[name]);
@@ -91,7 +92,7 @@ export function optimiseScene(ctx, warm) {
     }
   }
   const once = renderer.isWebGLRenderer ? oneCopy(renderer.getContext()) : null; // our WebGPU renderer reads the arrays, for its rays
-  if (once) ctx.whenBuilt(() => once.again());
+  if (once) ctx.whenBuilt(() => { for (const { mesh } of tiled) delete mesh.geometry.userData.tiles; once.again(); }); // the squares have the lists themselves
   function adopt(mesh) {
     const { active } = ctx.loading; // what comes while riding is little, and goes again: not worth making a frame longer
     if (active) { pack(mesh); if (!mesh.userData.read) once?.keep(mesh.geometry); }
@@ -376,6 +377,7 @@ function tileGeometry(mesh) {
     tg.boundingSphere = tg.boundingBox.getBoundingSphere(new THREE.Sphere());
     return { object: new THREE.Mesh(tg, mesh.material), sphere: tg.boundingSphere, maxDist: mesh.userData.maxDist ?? Infinity };
   });
+  if (g.index && !g.index.version) joinWhenRead(g.index, tiles.map((t) => t.object.geometry.index));
   return { mesh, tiles, same: () => mesh.geometry === g };
 }
 

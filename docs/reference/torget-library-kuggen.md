@@ -34,6 +34,7 @@ Photos [gotaplatsen-theatre] and [library-front]. **Built since** (#980, looked 
 - **Colour**: the fins are cream-yellow `#c3b08f`, in the photo **pink-grey beige `#b1a195`**, lit `#bfaca0`.
 - **Glass**: seen from the square, fins fill four fifths to nine tenths of the front, in the photo **six tenths**. Real fins are thinner, with a dark strip between every two, also on the slanting side.
 - Between the two upper floors the glass has a **pale green band** `#93a79e` all round; missing.
+- **The roof**: see [Library roof](library-roof-heden-kungsparken.md).
 
 ## Stadsteatern, house 16902, same picture
 **Checked again on 30 December** (same picture): the brick, nine bays, red letters, doors, stone figures and copper edge are there. Still different:

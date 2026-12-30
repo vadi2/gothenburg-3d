@@ -12,6 +12,11 @@ export const along = (e) => board(e.a, [(e.b[0] - e.a[0]) / e.len, (e.b[1] - e.a
 /** The same board, `d` metres further out. */
 export const moved = (P, d) => { const o = P(0, 0, d); return board([o[0], o[2]], [P.u[0], P.u[2]], [P.n[0], P.n[2]]); };
 export const field = (f, P, hex, t0, t1, y0, y1, d = 0) => f.quad(hex, P(t0, y0, d), P(t1, y0, d), P(t1, y1, d), P(t0, y1, d), P.n);
+/** The glass of one shop window: shops/displays.js puts a room behind it. */
+export function shopGlass(f, P, hex, t0, t1, y0, y1, d = 0) {
+  field(f, P, hex, t0, t1, y0, y1, d);
+  const [x, y, z] = P((t0 + t1) / 2, y0, d); f.panes?.push({ x, y, z, nx: P.n[0], nz: P.n[2], w: t1 - t0, h: y1 - y0 });
+}
 /** Something that stands out from the wall, from depth d0 to d1. */
 export function ledge(f, P, hex, t0, t1, y0, y1, d1, d0 = 0) {
   field(f, P, hex, t0, t1, y0, y1, d1);
