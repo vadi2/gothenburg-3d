@@ -23,7 +23,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / 'data-raw' / 'rooms'
 DOWN, UP = 72, 45
 LOW, HIGH = -np.sin(np.radians(DOWN)), np.sin(np.radians(UP))
-COLUMNS = 4
+COLUMNS = 5
 # room in the shops feature, panorama, middle of the view (0 to 1 across the panorama)
 ROOMS = [
     ('cafe', 'comfy_cafe', 0.12), ('counter', 'comfy_cafe', 0.66), ('dining', 'warm_restaurant_night', 0.10), ('booths', 'cowboy_town_saloon', 0.36),
@@ -34,7 +34,7 @@ ROOMS = [
     ('parlour', 'photo_studio_loft_hall', 0.18), ('bistro', 'bush_restaurant', 0.20), ('cabin', 'studio_country_hall', 0.04), ('lounge', 'wooden_lounge', 0.17),
 ]
 SPACES = room_depth.spaces()
-STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers', 'toys', 'screens', 'pharmacy', 'glasses', 'tools', 'music', 'pets', 'tables', 'desks', 'waiting', 'guests', 'company']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
+STANDS = ['bikes', 'clothes', 'chairs', 'fruit', 'bread', 'books', 'flowers', 'toys', 'screens', 'pharmacy', 'glasses', 'tools', 'music', 'pets', 'tables', 'desks', 'waiting', 'guests', 'company', 'interior']  # from pipeline/shop_stands.mjs: what stands in front of some of these rooms, in the cells after them
 
 
 # How much of the colour cast to take out: tungsten light is far more orange in a photo than to the eye.

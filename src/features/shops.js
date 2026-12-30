@@ -10,7 +10,7 @@ import { WALL, baysOf } from '../buildings/styles.js';
 import { LOOKS as TOWN_HOUSES } from '../buildings/districts/eriksberg-rows.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, officeLike, HUNG, KNOWN } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
-import { buildAtlas, COOL, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.js';
+import { buildAtlas, COOL, looksOf, ROWS, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.js';
 import { PHOTO, loadPhotos, roomNumber } from './shops/rooms.js';
 import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
 import { frontAwning } from './shops/awnings.js';
@@ -78,13 +78,14 @@ varying float vGlow; varying float vLit; flat varying float vRoom; flat varying 
   uniform samplerCube shopEnv; uniform sampler2D uAcross; varying vec3 vMirror; varying float vAlong; flat varying float vHall;
   ${BASICS}${ACROSS}
 #endif
+const vec2 ROOMS = vec2(4.0, ${ROWS}.0); // drawn ones, across and down
 vec4 shopLayer(vec2 cell, vec2 at, float w, float layer, vec2 gx, vec2 gy) { // drawn rows cover 0.4375 to 2.5375 m
   vec2 q = vec2(clamp(at.x / w, 0.004, 0.996), clamp((at.y - 0.4375) / 2.1, 0.012, 0.988) * 0.5 + layer);
-  return textureGrad(map, (cell + q) / vec2(4.0, 7.0), gx, gy);
+  return textureGrad(map, (cell + q) / ROOMS, gx, gy);
 }
 /** Tiles, a smooth floor or floorboards, at \`p\` in metres. Joints fade out with \`far\`. */
 vec3 shopFloor(vec2 cell, vec2 p, float far) {
-  int room = int(cell.x + 0.5) + 4 * (6 - int(cell.y + 0.5));
+  int room = int(cell.x + 0.5) + 4 * (${ROWS - 1} - int(cell.y + 0.5));
   if ((${SMOOTH} >> room & 1) > 0) return vec3(0.27, 0.28, 0.28);
   if ((${TILED} >> room & 1) > 0) return mix(vec3(0.40, 0.36, 0.29), vec3(0.17, 0.15, 0.13), mix(mod(floor(p.x * 3.0) + floor(p.y * 3.0), 2.0), 0.5, far));
   float n = floor(p.x * 7.0), v = fract(sin(n * 12.9898 + floor(p.y * 0.7 + fract(n * 0.37)) * 78.233) * 43758.5453);
@@ -94,7 +95,7 @@ vec3 shopFloor(vec2 cell, vec2 p, float far) {
 vec4 shopWindow(vec2 cell, vec2 at, float w, vec2 gx, vec2 gy) {
   if (vLit > 0.75) return shopLayer(cell, at, w, 0.0, gx, gy);
   vec2 q = vec2(clamp(at.x / w, 0.004, 0.996), clamp((at.y - 0.4375) / 2.1, 0.02, 0.98));
-  return textureGrad(shopVacant, (cell + q) / vec2(4.0, 7.0), gx * vec2(1.0, 2.0), gy * vec2(1.0, 2.0)); // same width, taller cells
+  return textureGrad(shopVacant, (cell + q) / ROOMS, gx * vec2(1.0, 2.0), gy * vec2(1.0, 2.0)); // same width, taller cells
 }
 /** After dark the lamps carry into the corners of rooms that look dim by day: a lit window is the brightest thing in the street. */
 vec3 shopLamps(vec3 c) {
@@ -103,12 +104,12 @@ vec3 shopLamps(vec3 c) {
 }
 ${PHOTO}vec3 shopInside() {
   const float DEEP = 3.2, FLOOR = 0.44, TOP = 2.8, SHOW = 0.55;
-  vec2 grid = vMapUv * vec2(4.0, 7.0), cell = floor(grid), gx = dFdx(vMapUv), gy = dFdy(vMapUv);
+  vec2 grid = vMapUv * ROOMS, cell = floor(grid), gx = dFdx(vMapUv), gy = dFdy(vMapUv);
   float w = abs(vRoom);
   vec3 o = vec3(fract(grid) * vec2(w, 2.8), 0.0), d = normalize(vRay);
   d.x *= sign(vRoom); d.z = max(d.z, 0.02);
   vec3 real;
-  int room = int(cell.x + 0.5) + 4 * (6 - int(cell.y + 0.5));
+  int room = int(cell.x + 0.5) + 4 * (${ROWS - 1} - int(cell.y + 0.5));
   int k = shopPhotoOf(room, int(vPhoto + 0.5));
   float deep; bool photo = shopPhoto(k, o, d, w, real, deep), open = vLit > 0.75;
   if (photo) {
@@ -161,7 +162,7 @@ ${PHOTO}vec3 shopInside() {
 /** The room behind the glass, and what the glass mirrors: sky above the houses across the street, and the road with parked cars before them. */
 vec3 shopRoom() {
   vec3 c = shopInside(), d = normalize(vRay);
-  float slant = 1.0 - abs(d.z), mirror = 0.05 + 0.75 * slant * slant * slant * slant, x = fract(vMapUv.x * 4.0) * abs(vRoom), y = fract(vMapUv.y * 7.0) * 2.8;
+  float slant = 1.0 - abs(d.z), mirror = 0.05 + 0.75 * slant * slant * slant * slant, x = fract(vMapUv.x * ROOMS.x) * abs(vRoom), y = fract(vMapUv.y * ROOMS.y) * 2.8;
   vec3 street = shopSky * mix(0.28, 1.0, smoothstep(-0.05, 0.3, d.y + 0.05 * sin(x * 1.7)));
   #ifdef SHOP_REFLECT
     mirror = 0.2 + 0.8 * slant * slant * slant * sqrt(slant); // more than glass gives (0.08; the windows of flats have 0.13): by day the street is far brighter than any room

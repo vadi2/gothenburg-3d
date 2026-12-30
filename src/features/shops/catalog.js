@@ -33,7 +33,9 @@ export const TYPES = {
   cykel: { front: 'bikes', awning: 0.3, board: ['Punka?|Vi lagar', 'Vårservice'], tables: 0,
     names: 'Cykelverkstad Ekern|Cykelverkstan Kedjan|Cykelboden Pinglan|Velo Västan|Punka & Pump|Sportboden Löpsteget|Cykelverkstad|Cyklar & Service|Cykelboden Bakhjulet|Cykelverkstan Slangen' },
   jarn: { front: 'home', awning: 0.3, board: ['Nycklar|kopieras', 'Målarfärg'], tables: 0,
-    names: 'Järnhandel Tumspiken|Skruv & Mutterboden|Färghandel Penseln|Möbelmakeriet Kvisten|Heminredning Hyllplanet|Kakelboden Fogen|Lampboden Skenet|Järnhandel|Färg & Tapet|Möbelboden Karmstolen|Inredning Vardagsrum|Bosättning Vispen|Mattboden Fransen|Belysning' },
+    names: 'Järnhandel Tumspiken|Skruv & Mutterboden|Färghandel Penseln|Järnhandel|Färg & Tapet|Verktygsboden Hyveln|Järnboden Gångjärnet' },
+  inredning: { front: 'interior', awning: 0.3, board: ['Mattor|& lampor', 'Nytt|för hemmet'], tables: 0,
+    names: 'Möbelmakeriet Kvisten|Heminredning Hyllplanet|Lampboden Skenet|Möbelboden Karmstolen|Inredning Vardagsrum|Mattboden Fransen|Möbler & Mattor|Belysning' },
   elektronik: { front: 'screens', awning: 0.05, board: ['Vi lagar|mobiler'], tables: 0,
     names: 'Radiohuset Volten|Mobillagarn Pixeln|Elektronik Sladden|Datorboden Muspekaren|Mobilreparation|Elektronik Kontakten' },
   apotek: { front: 'pharmacy', awning: 0.1, board: ['Öppet|10–18'], tables: 0,
@@ -92,6 +94,9 @@ const MAP = {
   professional_service: ['kontor', 0.2],
 };
 
+/** Categories of two trades: the other one, and its share. */
+const PART = { food_and_beverage_store: ['bageri', 0.45], hardware_home_and_garden_store: ['inredning', 0.6] };
+
 /** Where something hangs before the wall at the height of a name that src/buildings/overhangs.js does not see: no shop within 3 m. [x, z] */
 export const HUNG = [[1469, -398], [82.4, 13], [136.9, -248], [-418.9, 984.5]];
 
@@ -107,14 +112,14 @@ export const officeLike = (type) => !['tryck', 'resa'].includes(type) && ['offic
 export function typeFor(category, roll) {
   const m = MAP[category];
   if (!m) return null;
-  if (typeof m === 'string') return category === 'food_and_beverage_store' && roll < 0.45 ? 'bageri' : m;
+  if (typeof m === 'string') return (PART[category]?.[1] > roll && PART[category][0]) || m;
   return roll < m[1] ? m[0] : null;
 }
 
 // Places data is patchy: real shopping streets have rows of shops where it lists only a few. On these streets,
 // that share of the still-empty facades gets an invented shop from the street's typical mix. A third number: only north of that z, homes begin there.
-const HAGA = ['kafe', 'kafe', 'bageri', 'second', 'blommor', 'jarn', 'galleri', 'mode', 'leksaker', 'bok', 'livs', 'restaurang'];
-const CITY = ['mode', 'mode', 'mode', 'kafe', 'restaurang', 'bok', 'optiker', 'elektronik', 'jarn', 'frisor', 'blommor', 'apotek'];
+const HAGA = ['kafe', 'kafe', 'bageri', 'second', 'blommor', 'inredning', 'galleri', 'mode', 'leksaker', 'bok', 'livs', 'restaurang'];
+const CITY = ['mode', 'mode', 'mode', 'kafe', 'restaurang', 'bok', 'optiker', 'elektronik', 'inredning', 'frisor', 'blommor', 'apotek'];
 const LOCAL = ['restaurang', 'bar', 'kafe', 'frisor', 'livs', 'second', 'cykel', 'bageri', 'musik', 'blommor', 'tvatt', 'snabbmat'];
 const SQUARE = ['livs', 'frisor', 'blommor', 'kafe', 'tvatt', 'optiker', 'bok', 'snabbmat', 'bageri'];
 export const SHOPPING_STREETS = {

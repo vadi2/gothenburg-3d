@@ -6,8 +6,8 @@ import { looksOf } from './atlas.js';
 import { TYPES } from './catalog.js';
 import { roomNumber } from './rooms.js';
 
-const HAGA = ['kafe', 'second', 'jarn', 'kafe', 'galleri', 'mode', 'bok', 'leksaker', 'blommor', 'restaurang'];
-const TOWN = ['mode', 'kafe', 'jarn', 'mode', 'bok', 'optiker', 'restaurang', 'galleri'];
+const HAGA = ['kafe', 'second', 'inredning', 'kafe', 'galleri', 'mode', 'bok', 'leksaker', 'blommor', 'restaurang'];
+const TOWN = ['mode', 'kafe', 'inredning', 'mode', 'bok', 'optiker', 'restaurang', 'galleri'];
 const AVENYN = ['restaurang', 'mode', 'bar', 'kafe', 'mode', 'restaurang', 'optiker', 'snabbmat'];
 const LOCAL = ['restaurang', 'frisor', 'kafe', 'livs', 'bar', 'second', 'galleri', 'blommor', 'restaurang', 'bok'];
 const EAT = ['restaurang', 'kafe', 'bar'], STAY = ['hotell', 'restaurang'], WORK = ['kontor', 'restaurang', 'galleri'];
@@ -18,7 +18,7 @@ export const TRADES = {
   'Haga, block of 1898, west side': HAGA, 'Haga, block of 1898, north-east corner': HAGA, 'Haga, block of 1898, east side': HAGA, 'Haga, block of 1898, south-east corner': HAGA, 'Haga, block of 1898, south side': HAGA,
   'Haga Nygata 15': ['kafe', 'blommor'], 'Södra Allégatan/Husargatan': HAGA, 'Sprängkullsgatan 1': HAGA, 'Sprängkullsgatan 7-13': HAGA,
   'Stora Saluhallen': ['livs', 'bageri', 'kafe', 'blommor', 'livs', 'restaurang'],
-  'Centrumhuset': TOWN, 'Corner house on Magasinsgatan': TOWN, 'Stable on Magasinsgatan': ['kafe', 'mode', 'jarn'], 'Hertziahuset': WORK, 'Sveahuset': WORK, 'Hotel Eggers': STAY, 'Göta Källare': ['hotell', 'restaurang', 'bar'], 'Hotel at Kungstorget': STAY,
+  'Centrumhuset': TOWN, 'Corner house on Magasinsgatan': TOWN, 'Stable on Magasinsgatan': ['kafe', 'mode', 'inredning'], 'Hertziahuset': WORK, 'Sveahuset': WORK, 'Hotel Eggers': STAY, 'Göta Källare': ['hotell', 'restaurang', 'bar'], 'Hotel at Kungstorget': STAY,
   'Hernhutaren': ['mode'], 'Offices at Hvitfeldtsplatsen': TOWN, 'Hästkvarnen, offices': WORK, 'Sidenvävaren': TOWN, 'Betlehemskyrkan': LOCAL, 'Kochska huset': EAT, 'Strömshuset': TOWN, 'Södra Hamngatan 45': TOWN, 'Palacehuset': TOWN, 'Merkurhuset, the new part': WORK,
   'Kungsportsavenyn 3-17': AVENYN, 'Kungsportsavenyn 4-14': AVENYN, 'Kungsportsavenyn 16': AVENYN, 'Kungsportsavenyn 21-25': AVENYN, 'Kungsportsavenyn 24-34': AVENYN, 'Kungsportsavenyn 27': AVENYN, 'Kungsportsavenyn 29-35': AVENYN,
   'Valandhuset': AVENYN, 'Västra Hamngatan, the bank of 1971': TOWN, 'Centralstationen': ['restaurang', 'kafe', 'restaurang', 'bok'], 'Järntorgsgatan 2 to 6': WORK,
@@ -28,7 +28,7 @@ export const TRADES = {
   'Haga, long brick house on Linnégatan': LOCAL, 'Haga, corner house with two turrets': LOCAL, 'Järntorget, brown brick corner house': EAT, 'Fjärde Långgatan, house with the spire': LOCAL, 'Första Långgatan, corner house with the round tower': LOCAL,
   'Barken, corner of Tredje Långgatan': ['restaurang'], 'Järntorget, white house of 1861': EAT, 'Järntorget 6': EAT, 'Clarion Hotel Draken': ['hotell', 'restaurang', 'bar'],
   'Old fire station, Nordhemsgatan': EAT, 'Workshop of 1898, Nordhemsgatan': EAT, 'Kaparen': LOCAL, 'Brf Sydney': ['livs'], 'Habitat, Masthuggskajen': ['kontor', 'kafe'],
-  'Våghuset and Brick Studios': WORK, 'Green slab on Första Långgatan': ['restaurang', 'mode', 'kontor', 'jarn'], 'Stuveriet, the tower': ['kafe', 'kontor'], 'Stuveriet, the low house': ['restaurang'],
+  'Våghuset and Brick Studios': WORK, 'Green slab on Första Långgatan': ['restaurang', 'mode', 'kontor', 'inredning'], 'Stuveriet, the tower': ['kafe', 'kontor'], 'Stuveriet, the low house': ['restaurang'],
   'Linnégatan 5 to 7, Linneaborg': LOCAL, 'Linnégatan 23 to 33': LOCAL, 'Linnégatan 32, shops': LOCAL, 'Linnégatan 37': LOCAL, 'Linnégatan 40, corner of Djupedalsgatan': LOCAL, 'Linnégatan 42': LOCAL, 'Linnégatan 44': LOCAL,
   'Linnégatan 48': LOCAL, 'Linnégatan 50': LOCAL, 'Linnégatan 52': LOCAL, 'Linnégatan, the house of 1968': LOCAL, 'Linnégatan and Olivedalsgatan, house of 1985': LOCAL,
   'Prinsgatan 3 to 7 and Nordhemsgatan 35, 1907': LOCAL, 'Nordhemsgatan 29, 1907': LOCAL,
