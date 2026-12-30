@@ -27,7 +27,8 @@ const NORDHEM = [-1058, 1370, -960, 1502]; // round Nordhemsskolan: high walls a
 const RAMBERG = [-1645, -1045, -1500, -958]; // round Rambergsskolan: of rough granite
 const OF_BRICK = [[-3428, 2270, -3363, 2337], [-3383, 2337, -3305, 2385]]; // round Spanjoletten and in Sannaparken's yard: docs/reference/fixfabriken.md
 export const ONTO_ROCK = 2; // m to the west: only there is the game's rock as high as the foot of that wall
-const RIBBED = [-2008, 294, -1994, 423]; // the rock over Kunskapsgatan: a wall of ribbed concrete on top (docs/reference/stigbergstorget.md), a low one at its foot, which holds nothing back
+const RIBBED = [-2008, 294, -1994, 423]; // the rock over Kunskapsgatan: a wall of ribbed concrete on top (docs/reference/stigbergstorget.md)
+const AT_ROCK = [-2013, 283, -1994, 423]; // the other walls there: low ones at its foot and on its north end, which hold nothing back
 const LINKED = [-5000, 6400, -4775, 6645]; // the linked homes of southern Tynnered: the high walls between the gardens are plank fences
 const STAIR = 5; // m: shorter railings belong to stairs
 const ALONE = 2.4; // m: a fence of which a part is missing goes if what stands is shorter than this,
@@ -142,7 +143,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
       let long = 0;
       for (let i = 2; i < at.length; i += 2) long += Math.hypot(at[i] - at[i - 2], at[i + 1] - at[i - 1]);
       const line = look === 'fence' || look === 'steel' || (look === 'railing' && long > STAIR) ? { cut: 0 } : null; // m of it that are not there, for dropStubs(); the short railings are of stairs
-      const hill = inBox(EGNAHEM, at[0], at[1]), rough = hill || FORENING.some((b) => inBox(b, at[0], at[1])) ? 'stretched' : [NORDHEM, RAMBERG].some((b) => inBox(b, at[0], at[1])) ? 'terrace' : OF_BRICK.some((b) => inBox(b, at[0], at[1])) ? 'brick' : onRock ? 'ribbed' : inBox(RIBBED, at[0], at[1]) ? 'foot' : made; // what a high wall is made of, instead of render
+      const hill = inBox(EGNAHEM, at[0], at[1]), rough = hill || FORENING.some((b) => inBox(b, at[0], at[1])) ? 'stretched' : [NORDHEM, RAMBERG].some((b) => inBox(b, at[0], at[1])) ? 'terrace' : OF_BRICK.some((b) => inBox(b, at[0], at[1])) ? 'brick' : onRock ? 'ribbed' : inBox(AT_ROCK, at[0], at[1]) ? 'foot' : made; // what a high wall is made of, instead of render
       if (kind === 'fence' && hill) luck = 0.86 + 0.13 * luck;
       const high = kind === 'hedge' ? 0.95 + 0.7 * hash(luck, 1, 42) : 1;
       for (let i = 0; i + 3 < p.length; i += 2) {
