@@ -532,7 +532,7 @@ ${far ? `if (length(vViewPosition) < ${FAR}.0) discard;` : ''}
     if (vEdge < min(bare, ${SHOULDER} - 0.01) * (1.0 - smoothstep(0.3, 0.6, px))) discard;
   }
   vec3 c;
-  // Photographed stones; sleepers, rust and the shade under the rails stay drawn.
+  // Photographed stones, also those that lie over the sleepers; the shape of these, rust and the shade under the rails stay drawn.
   float laid = photoOn;
   beddingX = dFdx(vBed.xy); beddingY = dFdy(vBed.xy);
   // Grass is worn down to the earth along both sides of a rail, here more and there less (docs/reference/browser-finds.md, D16).
@@ -540,12 +540,10 @@ ${far ? `if (length(vViewPosition) < ${FAR}.0) discard;` : ''}
   float earth = lawn && abs(u - 0.72) < 0.33 ? smoothstep(-0.05, 0.05, 0.02 + 0.2 * bedNoise(at * 0.9) + 0.1 * (bedNoise(at * 7.0) - 0.5) - abs(u - 0.72)) : 0.0;
   // Concrete sleepers, wider under the rails. inset: metres in from the edge, below 0 outside.
   float along = (fract(vBed.y / 0.65) - 0.5) * 0.65, inset = -1.0;
-  if (vBed.z < 0.5 && u < 1.6) {
-    inset = min(0.115 + 0.025 * smoothstep(0.3, 0.55, u) - abs(along), 1.25 - u);
-  }
+  if (vBed.z < 0.5 && u < 1.6) inset = min(0.115 + 0.025 * smoothstep(0.3, 0.55, u) - abs(along), 1.25 - u);
   bool sleeper = inset > 0.0 && mid > 0.0;
-  float stones = 1.0, under = 0.0; // how much of the ballast shows here, and how deep the sleeper lies in its shade
-  if (laid > 0.0) { // a bed is too narrow for the repeat of ballast or grass to show, so one read is enough
+  float cover = 1.0, under = 0.0; // how much of the ballast shows here, and how deep the sleeper lies in its shade
+  if (laid > 0.0) { // a bed is too narrow for the repeat of ballast or grass to show, so one read is enough (sleepers: a second one below)
     if (vBed.z < 0.5) bedding = photoFixed(0, vBed.xy, beddingX, beddingY);
     else if (lawn) bedding = photoFixed(earth > 0.5 ? 4 : 3, vBed.xy, beddingX, beddingY);
     else if (vBed.z < 2.5) bedding = photoPick(1, vBed.xy, beddingX, beddingY);
@@ -555,13 +553,13 @@ ${far ? `if (length(vViewPosition) < ${FAR}.0) discard;` : ''}
     // The stones of the photo itself lie over the sleeper, the highest ones first: deep at its edges and in patches, few in its middle.
     float heap = 1.0 - smoothstep(0.0, 0.065, inset + 0.05 * (bedNoise(at * 6.0) - 0.5)) + 0.65 * smoothstep(0.45, 0.85, bedNoise(at * 1.7 + 31.0));
     float over = bedding.occlusion - mix(1.22, 0.7, min(heap, 1.0));
-    stones = smoothstep(-0.05, 0.05, over);
+    cover = smoothstep(-0.05, 0.05, over);
     under = 0.5 * smoothstep(-0.3, 0.0, over);
-    if (laid > 0.0 && stones < 1.0) { // the photo is one of concrete panels: from the middle outwards, both ends fit inside one of them
+    if (laid > 0.0 && cover < 1.0) { // the photo is one of concrete panels: from the middle outwards, both ends fit inside one of them
       vec2 way = vec2(0.9, vBed.x < 0.0 ? -0.9 : 0.9);
       Photo slab = photoFixed(5, vec2(0.37 + 0.9 * along, 0.79 + 0.9 * u), beddingX.yx * way, beddingY.yx * way);
       slab.tilt = vec2(slab.tilt.y * sign(vBed.x), slab.tilt.x); // as the ballast lies: across the track, along it
-      bedding = photoMix(slab, bedding, stones);
+      bedding = photoMix(slab, bedding, cover);
     }
   }
   fine *= 1.0 - laid;
@@ -576,7 +574,7 @@ ${far ? `if (length(vViewPosition) < ${FAR}.0) discard;` : ''}
     float clip = (1.0 - smoothstep(0.045, 0.05 + px, abs(along))) * (1.0 - smoothstep(0.035, 0.04 + px, abs(abs(u - 0.72) - 0.115)));
     slab = mix(slab, vec3(0.075, 0.055, 0.042), clip); // what holds the rail
     slab *= 1.0 - under;
-    c = mix(mix(c, slab, 0.24 * (1.0 - smoothstep(1.2, 1.3, u))), mix(slab, c, stones), mid) * mix(vec3(1.0), bedding.tint, laid);
+    c = mix(mix(c, slab, 0.24 * (1.0 - smoothstep(1.2, 1.3, u))), mix(slab, c, cover), mid) * mix(vec3(1.0), bedding.tint, laid);
   } else if (vBed.z < 1.5) {
     // The colours of the lawns beside it (LAWN in terrain.js), with clover in patches and straw where it is dry.
     float blade = fine > 0.0 ? mix(0.5, bedNoise(at * 14.0), fine) : 0.5;
