@@ -16,8 +16,12 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 
 # World metres, x east and z south, as in the game's address. "ends": where the map has the two ends. "line": where it runs instead.
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
-# "c", "sc", "s" (the surface of a path, as in path_surfaces.py), "w" (dm), "ln" and "np" (as in no_pavements.py) are set as they stand; "sc": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there.
+# "c", "sc", "w" (dm), "s" (the surface, as in path_surfaces.py), "ln" and "np" (as in no_pavements.py) are set as they stand; "sc" or "s": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there.
 SEEN = [
+    # The lanes of the bus station at Heden: asphalt like all the ground there, where the map has pavers
+    *({"ends": ends, "s": None} for ends in (
+        [(494.3, 539.0), (517.7, 513.2)], [(482.9, 528.1), (509.3, 502.0)], [(487.7, 533.5), (513.2, 506.9)],
+        [(479.3, 524.1), (505.5, 497.2)], [(472.6, 516.0), (499.2, 487.1)], [(475.7, 520.2), (501.4, 491.8)])),
     # Gunnebogatan's bridge in Mölndal: a second lane begins on it, without a square step in its edge (not seen: the city's photo ends before it)
     {"ends": [(2815.4, 4719.1), (2801.2, 4719.0)], "w": 78},
     {"ends": [(2924.2, 4731.7), (2956.2, 4741.3)], "w": 80},
@@ -317,7 +321,7 @@ def fix(segs):
         at = dm(seen["split"]) if "split" in seen else None
         inner = lambda s: min((math.dist(p, at), k) for k, p in enumerate(points(s)[1:-1], 1)) if len(s["p"]) > 4 else (math.inf, 0)
         off = lambda s: max(math.dist(points(s)[0], a), math.dist(points(s)[-1], b)) if at is None or line or inner(s)[0] <= NEAR * 10 else math.inf
-        s = min(roads, key=off)
+        s = min(roads, key=lambda s: (off(s), sum(k not in s for k, v in seen.items() if v is None)))  # of two between the same ends, the one that has what goes
         if off(s) > NEAR * 10:
             if not seen.keys() & {"split", "drop"}:  # these two are done then
                 print("not on the map any more:", seen["ends"])
@@ -351,9 +355,10 @@ def fix(segs):
                 print("no point to move any more:", was, "of", seen["ends"])
         for t in roads if move else []:
             t["p"] = [v for p in points(t) for v in move.get(p, p)]
-        s.update({k: seen[k] for k in ("c", "sc", "s", "w", "ln", "np") if k in seen})
-        if s.get("sc", "") is None:
-            del s["sc"]
+        s.update({k: seen[k] for k in ("c", "sc", "w", "s", "ln", "np") if k in seen})
+        for k in ("sc", "s"):
+            if s.get(k, "") is None:
+                del s[k]
         changed += json.dumps(s) != before
     for kind, outlines in ((7, REDDISH), (8, BLACK)):
         outlines = [Polygon([dm(p) for p in ring]) for ring in outlines]

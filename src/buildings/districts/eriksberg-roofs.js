@@ -8,7 +8,7 @@ export const patch = (corner, way, u0, u1, v0, v1) => place(corner, way, [[u0, v
 /** The same for `works`, which counts metres to the south. */
 export const south = (ring) => ring.map((v, i) => (i % 2 ? -v : v));
 /** Pieces on one house, whose long side begins at the corner [x, z] and runs `way`. */
-const on = ([x, z], way) => (skin, u0, u1, v0, v1, walls) => ({ at: south(patch([x, -z], way, u0, u1, v0, v1)), skin, walls });
+export const on = ([x, z], way) => (skin, u0, u1, v0, v1, walls) => ({ at: south(patch([x, -z], way, u0, u1, v0, v1)), skin, walls });
 
 /** The head of a stair, 4 m wide and 6 m long with one round end: a white rim round a grey top. `[x, z]` the middle, `way` to the round end. */
 const roundHead = ([x, z], way) => {
