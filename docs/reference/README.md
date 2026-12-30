@@ -318,7 +318,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Kyrkogatan: Kochska huset | -24,229 | Built by hand since December (T23) | kungsgatan-rebuilt |
 | Arkitektgatan: Gegerfeltska villan | -286.6,599.1 | Built by hand since December (T23) | gegerfeltska-landsstatshuset |
 | Stora Badhusgatan: Landsstatshus B | -418,188 | Built by hand since December (T23) | gegerfeltska-landsstatshuset |
-| Stora Badhusgatan: Merkurhuset, new part | -682,406 | Cream palace, real a grid of brick (row 150) | merkurhuset-ekmansgatan |
+| Stora Badhusgatan: Merkurhuset, new part | -682,406 | Built by hand since December (T23) | merkurhuset-ekmansgatan |
 | Majorna: Fixfabriken's new blocks | -3405,2297; -3347,2350; -3495,2299 | Yellow for red-brown, a tower and all gables missing (rows 151 to 153) | fixfabriken |
 | Ekmansgatan 5 | 721,1264 | Green boards, real neoclassical brick (row 154) | merkurhuset-ekmansgatan |
 | Kvarteret Johanna | 208,72 to 301,78 | Shapes right, colours and details not (rows 146, 147) | kvarteret-johanna |
