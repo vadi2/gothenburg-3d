@@ -35,6 +35,9 @@ NO_GRAVES = shapely.union_all([shapely.box(1333, 103, 1375, 142), shapely.box(13
                                shapely.Polygon([(-2699, -2934), (-2640, -2934), (-2640, -2992), (-2699, -2992)]),
                                shapely.Polygon([(-3061, -3009), (-2992, -3019), (-3012, -3138), (-3078, -3130)])])
 
+# Västra and Mariebergs kyrkogård: frame stands against frame there, and what is left between them is grass, though from above it looks like gravel (row 297 of worst-first.md).
+LAWN_BETWEEN = shapely.union_all([shapely.box(-3370, -3530, -2590, -2550), shapely.box(-2630, -1690, -2440, -1520)])
+
 
 def shape(rings):
     outer, *holes = [np.reshape(r, (-1, 2)) / 10 for r in rings]
@@ -84,6 +87,7 @@ def quarters(yard, ways, woods, tiles):
     letters = np.where(alone, np.array(list("gfs"))[count.argmax(0)], letters)
     column, line = np.meshgrid(np.arange(letters.shape[1]) + 0.5, np.arange(letters.shape[0]) + 0.5)
     letters = np.where((letters != ".") & shapely.contains_xy(NO_FRAMES, x0 + column * CELL, y1 - line * CELL), "s", letters)
+    letters = np.where((letters == "g") & shapely.contains_xy(LAWN_BETWEEN, x0 + column * CELL, y1 - line * CELL), "f", letters)
     letters = np.where(shapely.contains_xy(NO_GRAVES & yard, x0 + column * CELL, y1 - line * CELL), "-", letters)
     return x0, y1, np.where(squares(np.asarray(open_ground)) > 0.2 * step * step, letters, ".")
 
