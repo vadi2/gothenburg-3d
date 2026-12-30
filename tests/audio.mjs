@@ -49,6 +49,7 @@ const CASES = [
     [`gull-${n}`, 7, `s.gull(${here})`, { peak: [-24, -9], silentEnd: true }],
     [`songbird-${n}`, 6, `s.songbird(${here})`, { peak: [-30, -14], silentEnd: true }],
   ]),
+  ['stamp', 3, 's.stamp()', { peak: [-22, -9], silentEnd: true }],
   ['tram-bell-near', 4, `s.tramBell(${here})`, { peak: [-20, -8], silentEnd: true }],
   ['tram-bell-far', 4, `s.tramBell(${far})`, { peak: [-40, -18], silentEnd: true }],
   ...[['tram', 0], ['tram', 10], ['car', 1], ['car', 12], ['electric', 12], ['bus', 1], ['bus', 10], ['boat', 4]].map(([k, v]) =>
