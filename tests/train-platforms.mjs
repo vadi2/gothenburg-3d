@@ -43,6 +43,8 @@ try {
     }
     const { stops } = ctx.trainPlatforms; // where a track ends before the station house
     out.stops = stops.length; out.walledIn = stops.filter(({ x, z }) => ctx.blockedAt(x, z)?.kind === 'building').length;
+    const all = ctx.posts.filter((l) => l.kind === 'buffer-stop').flatMap((l) => l.items);
+    out.twice = stops.filter((o) => all.filter((q) => Math.hypot(q.x - o.x, q.z - o.z) < 2.6).length !== 1).length;
     out.overTrack = 0;
     for (const [ax, az, bx, bz] of rails) if (ax > 470 && ax < 700 && az < -170 && az > -400) for (let t = 0; t < 1; t += 0.1) { const o = ctx.roofAt(ax + (bx - ax) * t, az + (bz - az) * t); if (o && o.under < 12) out.overTrack++; }
     // Who waits
@@ -65,7 +67,7 @@ try {
   check('but not up the side', !r.sides.length, r.sides.join(' ') || 'all closed');
   check('who is on top may ride off it', !r.walled.length, r.walled.join(' ') || 'all open');
   check('a roof over the middle, none over the tracks', !r.noRoof && !r.overTrack, `${r.noRoof} places without, ${r.overTrack} places of tracks under one`);
-  check('a buffer stop at the end of each track, outside the walls', r.stops === 15 && !r.walledIn, `${r.stops}, ${r.walledIn} in a house`);
+  check('a buffer stop at the end of each track, outside the walls', r.stops === 15 && !r.walledIn && !r.twice, `${r.stops}, ${r.walledIn} in a house, ${r.twice} with another in the same place`);
   check('people wait on top', r.waiting > 5 && !r.beside, `${r.waiting} groups, ${r.beside} beside or in it`);
   check('so do the benches of the map', r.benches > 0 && !r.sunk, `${r.benches}, ${r.sunk} sunk`);
 } catch (err) { failed++; console.error(err); } finally { await city?.close(); }

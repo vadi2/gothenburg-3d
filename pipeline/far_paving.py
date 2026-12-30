@@ -87,26 +87,6 @@ def clear(p, green):
     return [q.simplify(0.1) for q in getattr(left, "geoms", [left]) if q.area >= 6]
 
 
-def houses_at(data, area):
-    """The houses there."""
-    rings = [np.reshape(b["r"][0], (-1, 2)) / 10 for b in json.loads((data / "far-houses.json").read_text())["buildings"]]
-    return shapely.union_all([h for h in map(shapely.make_valid, map(shapely.Polygon, rings)) if h.intersects(area)])
-
-
-REACH = 1.6  # m: a drive that ends within twice that of its lane goes on to it
-
-
-def branch(pieces, lanes, solid):
-    """What is left of these beside the lanes, as drives that begin at the edge of theirs: no strips along it, no gap before it."""
-    out, fringe = [], lanes.buffer(2 * REACH)
-    for p in pieces:
-        if p.intersects(fringe):
-            closed = shapely.union_all([p, lanes.intersection(p.buffer(9))]).buffer(REACH, join_style="mitre").buffer(-REACH, join_style="mitre")
-            p = (p | closed.intersection(fringe).intersection(p.buffer(2 * REACH)).difference(solid)).difference(lanes).buffer(-0.9, join_style="mitre").buffer(0.9, join_style="mitre").simplify(0.1)
-        out += [q for q in getattr(p, "geoms", [p]) if q.geom_type == "Polygon" and q.area >= 6]
-    return out
-
-
 def main(raw, data, *places):
     raw, data = pathlib.Path(raw).resolve(), pathlib.Path(data).resolve()
     far_layers.main(data)
@@ -136,9 +116,6 @@ def main(raw, data, *places):
         black = [kind == 0 or p.area > street or p.intersects(spots) for kind, p in pieces]
         asphalt, slabs = [p for (_, p), b in zip(pieces, black) if b], [p for (_, p), b in zip(pieces, black) if not b]
         lanes = shapely.transform(laid(place, ["-lanes"]), lambda q: q * [1, -1])  # of far_small_streets.py: asphalt runs into asphalt, but slabs would lie on top of it
-        if "joined" in asked and not lanes.is_empty:
-            solid = houses_at(data, area).buffer(0.1) | green | there_already
-            asphalt, slabs = branch(asphalt, lanes, solid), branch(slabs, lanes, solid)
         slabs = slabs if lanes.is_empty else [q for p in slabs for q in beside(p, lanes, 0)]
         colours = tones(slabs, Photo(raw / "west", asked.get("year", YEAR))) if colour == "photo" and slabs else [colour] * len(slabs)
         lists = {"YARDS": [[ring(c) for c in (p.exterior, *p.interiors)] for p in asphalt], "PAVED": [[k, ring(q.exterior)] for p, k in zip(slabs, colours) for q in whole(p)]}

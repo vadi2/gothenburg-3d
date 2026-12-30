@@ -138,14 +138,15 @@ function build(ctx, group, islands, hall, segments, buildings) {
     if (one.roof) roof(ctx, one, felt, steel, tubes, posts, numbers, roofs);
   }
   overConcourse(ctx, hall, felt, steel, roofs);
-  ctx.trainPlatforms.stops = buffers(ctx, islands, segments, buildings, steel, slabs, posts);
+  ctx.trainPlatforms.stops = buffers(ctx, islands, segments, buildings, steel, slabs);
   ctx.addRoof((x, z) => roofs.at(x, z).find((q) => pointInRing(x, z, q.o)) ?? null);
   ctx.addPassRule((x, z, c) => { // the player's own height is that of the ground: bike/ground.js adds the platform
     if (c.kind !== 'platform-edge') return false;
     const p = ctx.player.position;
     return p.y + ctx.trainPlatforms.at(p.x, p.z, p.y) > c.data - OVER;
   });
-  ctx.posts?.push({ kind: 'pillar', items: posts, parts: ({ part }) => [part] });
+  const parts = ({ part }) => [part];
+  ctx.posts?.push({ kind: 'pillar', items: posts, parts }, { kind: 'buffer-stop', items: ctx.trainPlatforms.stops, parts });
   const Lambert = THREE.MeshLambertMaterial, painted = () => lamplit(ctx, new Lambert({ vertexColors: true }));
   group.add(
     slabs.mesh(ctx.materials.cover(painted(), 'concrete-slabs'), 'train-platform-slabs'),
@@ -278,7 +279,7 @@ function along(line, m) {
 }
 
 /** Yellow buffer stops on concrete blocks, where a track ends in the open beside the head of a platform. */
-function buffers(ctx, islands, segments, buildings, steel, slabs, posts) {
+function buffers(ctx, islands, segments, buildings, steel, slabs) {
   const rails = segments.filter((s) => s.t === 'rail' && s.c === 'standard_gauge' && !s.tu && s.p.length >= 4), key = (x, y) => `${Math.round(x)},${Math.round(y)}`, met = new Map(), stops = [];
   for (const { p } of rails) for (const k of [key(p[0], p[1]), key(p.at(-2), p.at(-1))]) met.set(k, (met.get(k) ?? 0) + 1);
   for (const { p } of rails) for (const turned of [false, true]) {
@@ -297,8 +298,7 @@ function buffers(ctx, islands, segments, buildings, steel, slabs, posts) {
       steel.box(on(1.1, o, 0.25), ux, uz, 0.32, 0.08, 0.8, LOOKS.yellow, 0.4);
       steel.bar(on(2.7, o * 0.82, 0.25), on(1.3, o * 0.82, 0.95), 0.12, 0.14, LOOKS.yellow, 0.4);
     }
-    stops.push({ x: at[0], z: at[1], line, m }); // standing-trains.js: m metres from the end of its line
-    posts.push({ x: at[0], z: at[1], y: ground, rot: 0, part: [ux * 0.4 - uz, uz * 0.4 + ux, ux * 0.4 + uz, uz * 0.4 - ux, 0.5] });
+    stops.push({ x: at[0], z: at[1], y: ground, rot: 0, part: [ux * 0.4 - uz, uz * 0.4 + ux, ux * 0.4 + uz, uz * 0.4 - ux, 0.5], line, m }); // standing-trains.js: m metres from the end of its line
   }
   return stops;
 }
