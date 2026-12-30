@@ -121,6 +121,7 @@ VASAGATAN = [[(-232, -1064.4), (-89.6, -1021.6)], [(-230, -1073.5), (-87, -1030)
 ROWS = [("pollard", shapely.Polygon([(74, -100), (104, -98), (155, -290), (140, -320), (130, -320)])),
         ("low", shapely.Polygon([(168, -312), (194, -302), (204, -358), (192, -362), (168, -330)])), ("low", shapely.Polygon([(143, -344), (152, -342), (178, -380), (168, -386)])),
         ("gean", shapely.LineString([(2193, 1515), (2302, 1496.3)]).buffer(3)),
+        ("gean", shapely.box(-592, -980, -579, -975)),  # two large ones before the school on Haga Nygata, crowns 7 m wide in the same photo, with red berries in autumn (docs/reference/haga-square.md)
         *(("lime", shapely.LineString(p).buffer(2.5)) for p in ([(2223, 1428), (2232, 1426.5)], [(2246, 1424), (2256, 1422.5)], [(2271, 1420), (2272, 1419.5)], [(2287, 1418), (2288.5, 1417.5)])),
         *(("avenue", shapely.LineString(p).buffer(2.5)) for p in VASAGATAN)]
 OLD = [(-2880, -381), (-2884, -389), (-2893, -369), (-2894, -380), (-2953, -282), (-2956, -276), (-2955, -266)]
@@ -134,6 +135,9 @@ SKIRT_ROOM = 2.2  # m
 ANCIENT = [(-1211, -1984), (-1209, -1950), (-1243, -1973), (-1262, -1968), (-1239, -1928), (-1204, -1927)]
 # The grove between the exhibition hall opposite Liseberg and Örgrytevägen: where their shadows begin in the city's aerial photo of 2025, some 24 m long. The canopy map has them 4 to 8 m high
 ANCIENT += [(1487.5, -1062), (1491.5, -1064), (1496.3, -1064.5), (1501.8, -1061.5), (1494, -1043.5), (1490.3, -1047.5)]
+# Round the English church in that photo: one north of it with a crown of 14 m, one as large in the south-west, four in the grove towards the villa
+CHURCH = [(-300.5, -551.6), (-316.4, -589.8), (-304.8, -587.6), (-293.2, -584.4), (-283.6, -577.6), (-303.2, -578)]
+ANCIENT += CHURCH
 ANCIENT += [(555.2, -253.2), (430, -396)]  # two on the lawns of Trädgårdsföreningen, crowns of 10 to 14 m in that photo; low in the canopy map too
 # Göteborgs moské: two old weeping willows outside the fence, wide, with several thick leaning limbs, about as high as the hall's dome
 WILLOWS = [(-1332.4, 818.4), (-1351.2, 799.6)]  # as surveyed
