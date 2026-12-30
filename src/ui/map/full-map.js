@@ -183,12 +183,12 @@ export function createFullMap(ctx, map, where) {
       g.lineCap = g.lineJoin = 'round';
       g.lineWidth = Math.max(5, hover.seg.width * view.px + 2); g.strokeStyle = '#d8432e99'; g.stroke();
     }
+    for (const mark of ctx.mapMarks ?? []) mark(g, view); // of other features: clue-hunt.js. Under the names
     drawLabels(g, view, map.labels(view.px), ctx.bikeShare?.stations ?? [], (x, y) => Math.abs(x) < W / 2 + 80 && Math.abs(y) < H / 2 + 20, map.theme);
     if (hover) {
       g.beginPath(); g.arc((hover.x - view.x) * view.px, (hover.z - view.z) * view.px, 6, 0, Math.PI * 2);
       g.fillStyle = '#d8432e'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
     }
-    for (const mark of ctx.mapMarks ?? []) mark(g, view); // of other features: clue-hunt.js
     const me = where();
     drawArrow(g, (me.x - view.x) * view.px, (me.z - view.z) * view.px, Math.PI - me.heading);
     if (performance.now() > notice) {
