@@ -90,7 +90,7 @@ export function optimiseScene(ctx, warm) {
     }
   }
   const once = renderer.isWebGLRenderer ? oneCopy(renderer.getContext()) : null; // our WebGPU renderer reads the arrays, for its rays
-  ctx.whenBuilt(() => once?.again());
+  if (once) ctx.whenBuilt(() => once.again());
   function adopt(mesh) {
     const { active } = ctx.loading; // what comes while riding is little, and goes again: not worth making a frame longer
     if (active) { pack(mesh.geometry); once?.keep(mesh.geometry); }
@@ -179,7 +179,8 @@ export function optimiseScene(ctx, warm) {
     while (unmeasured.length) {
       const c = unmeasured.pop(), { geometry } = c.object;
       if (c.object.parent && (yield* markTall(geometry, c.object.matrixWorld, ctx.heightAt))) { c.tall = true; c.until = 0; lastFog = -1; }
-      if (unmeasured.at(-1)?.object.geometry.attributes.position !== geometry.attributes.position) once?.again(geometry); // the last tile that shares these corners
+      const next = unmeasured.at(-1)?.object.geometry;
+      if (next?.attributes.position !== geometry.attributes.position) once?.again(geometry); // the last tile that shares these corners
       yield;
     }
   }

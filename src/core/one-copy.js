@@ -23,7 +23,7 @@ export function oneCopy(gl) {
       enumerable: true, configurable: true,
       set: become,
       get() {
-        let array = own.deref();
+        let array = own.deref(); // no function in here may use the array above: it would stay in memory
         if (!array) {
           array = new Type(length);
           gl.bindBuffer(gl.COPY_READ_BUFFER, buffer);
@@ -39,7 +39,9 @@ export function oneCopy(gl) {
   }
   function watch(a, binding) {
     const own = a.data ?? a; // three.js uploads the common array of interleaved numbers
-    if (known.has(own) || a.isInstancedBufferAttribute || own.version || own.usage !== gl.STATIC_DRAW || Object.hasOwn(own, 'onUploadCallback') || own.array.byteLength < LEAST) return;
+    if (known.has(own)) return; // first: below, its array would come back from the card
+    if (a.isInstancedBufferAttribute || own.version || own.usage !== gl.STATIC_DRAW || Object.hasOwn(own, 'onUploadCallback')) return; // it changes, or somebody else waits for its upload
+    if (own.array.byteLength < LEAST) return;
     known.add(own);
     own.onUpload(() => { delete own.onUploadCallback; release(own, gl.getParameter(binding)); });
   }
@@ -51,7 +53,10 @@ export function oneCopy(gl) {
     again(geometry) {
       if (!back) return;
       const these = geometry ? [geometry.index, ...Object.values(geometry.attributes)].map((a) => a?.data ?? a) : [...back.keys()];
-      for (const a of these) if (back.has(a)) { release(a, back.get(a)); back.delete(a); }
+      for (const a of these) {
+        const buffer = back.get(a);
+        if (buffer && back.delete(a)) release(a, buffer);
+      }
       if (!geometry) back = null;
     },
   };
