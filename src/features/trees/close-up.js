@@ -30,6 +30,9 @@ export const FORKED = 0.25, FULL = -0.25, OVAL = -0.375, PINE = 0.4; // exact in
 export const shapeOf = (kind) => (kind === FORKED ? 3 : kind === FULL ? 4 : kind === OVAL ? 5 : Math.abs(kind - PINE) < 0.05 ? 6 : Math.round(kind));
 export const SHAPE_OF = '(iKind.x < -0.3 ? 5.0 : iKind.x < -0.1 ? 4.0 : abs(iKind.x - 0.25) < 0.1 ? 3.0 : abs(iKind.x - 0.4) < 0.05 ? 6.0 : floor(iKind.x + 0.5))';
 
+/** GLSL: how far a Scots pine's stem is from its axis at height position.y, as stem() below. A pine's thin, bent stem lies partly beside the axis. */
+export const PINE_STEM = (({ bend, seed }) => `${bend} * (sin(position.y * vec2(0.55, 0.43) + vec2(${seed}.0, ${2 * seed}.0)) - sin(vec2(${seed}.0, ${2 * seed}.0)))`)(SHAPE[6]);
+
 /**
  * Non-indexed geometry of shape no. shape, see SHAPE and SPECIES. aUv points into public/cinematic/leaves.webp, or is (-1, 0) on bark.
  * aOut is the direction a leaf card lies in from the crown's middle, zero on bark.

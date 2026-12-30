@@ -21,7 +21,7 @@ import { CLEAR } from '../core/tall-fog.js';
 import { groundSink } from '../core/terrain-mesh.js';
 import { GIVEN } from '../yards/given-beds.js';
 import { byArbour } from '../yards/seminary.js';
-import { BIRCH, BIRCHES, LINDEN, SPRUCE, TOP, closeGeometry, FORKED, FULL, growWood, LEAF, NAMES, OVAL, PINE, shapeOf, SPECIES } from './trees/close-up.js';
+import { BIRCH, BIRCHES, LINDEN, SPRUCE, TOP, closeGeometry, FORKED, FULL, growWood, LEAF, NAMES, OVAL, PINE, PINE_STEM, shapeOf, SPECIES } from './trees/close-up.js';
 import { singleTrees } from './trees/singles.js';
 import { plantVerges } from './trees/verges.js';
 import { onPaddock } from '../yards/karralund-paddocks.js';
@@ -693,14 +693,15 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         // From below, the top of a crown is still seen between the boughs and along its edge.
         if (aUv.x >= 0.0 && dot(aOut, toEye) < -0.3 - 1.2 * max(0.0, -toEye.y)) transformed = vec3(0.0);` : ''}
         ${close ? `if (vClose <= 0.0) transformed = vec3(0.0);
-        vLeaf = vec4(position, step(0.0, aUv.x)); vCard = aUv; vKind = iKind.x;` : ''}
+        vLeaf = vec4(position, step(0.0, aUv.x)); vCard = aUv; vKind = iKind.x;${shadow ? '' : `
+        if (abs(iKind.x - 0.4) < 0.05) vLeaf.xz -= (1.0 - vLeaf.w) * ${PINE_STEM}; // the bark goes round the stem, not round the tree's axis`}` : ''}
         ${close && shadow ? `// Where in the crown's shadow this lands: the same for all leaves along a ray of sun, and no matter where the camera is.
         vec3 sun = normalize(vec3(viewMatrix[0].z, viewMatrix[1].z, viewMatrix[2].z)), across = normalize(vec3(sun.z, 0.0, -sun.x) + 1e-4);
         vec3 spot = mat3(instanceMatrix) * transformed;
         vRay = vec3(dot(spot, across) + iKind.y * 37.0, dot(spot, cross(sun, across)) + iKind.y * 61.0, 0.5);` : ''}
         transformed.x += sin(uTime * 1.3 + iKind.y * 40.0 + transformed.y * 0.35) * 0.0012 * transformed.y * transformed.y;
         ${near || far ? '// The simple model of a Scots pine is a linden with a longer stem and a crown that starts high.\nif (abs(iKind.x - 0.4) < 0.05) transformed.y = aCrown > 0.5 ? 9.95 - 0.62 * (9.95 - transformed.y) : 1.3 * transformed.y;' : ''}
-        ${shadow || card ? '' : 'if (abs(iKind.x - 0.4) < 0.05) vColor.rgb *= mix(mix(vec3(1.15, 1.08, 1.05), vec3(1.9, 1.05, 0.62), smoothstep(2.6, 5.5, position.y)), vec3(0.67, 0.61, 1.12), vLeaf.w); // PINE: grey-brown plates at the foot, orange further up; needles that are more grey than green'}`)
+        ${shadow || card ? '' : 'if (abs(iKind.x - 0.4) < 0.05) vColor.rgb *= mix(mix(vec3(1.15, 1.08, 1.05), vec3(1.9, 1.05, 0.62), smoothstep(2.6, 5.5, position.y)), vec3(0.8, 0.74, 1.3), vLeaf.w); // PINE: grey-brown plates at the foot, orange further up; needles that are more grey than green'}`)
       .replace('#include <color_vertex>', `#include <color_vertex>
         ${far ? `vColor.rgb = ${pick('color', 'color1', 'color2')};` : ''}
         // No two trees alike: from deep blue-green to olive, and lighter or darker regardless of that.
