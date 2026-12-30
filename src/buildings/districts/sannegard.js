@@ -60,7 +60,7 @@ const HOUSES = [
   [-2498, -165, 'quayWhiteSouth', 16.5], [-2557, -157, 'quayWhiteSouth', 16.5],
   [-2500, -129, 'quayBoardsSouth', 13.4], [-2558, -116, 'quayBoardsSouth'],
   [-2510, -84, 'quayPlainSouth'], [-2576, -74, 'quayPlainSouth'],
-  [-2495, -54, 'quayOrangeSouth', 13.4], [-2628, -50, 'quayOrangeBend'],
+  [-2495, -54, 'quayOrangeSouth', 10.5, 1], [-2628, -50, 'quayOrangeBend', 10, 1],
   [-2497, -16, 'quayOchreSouth'],
   // Eriksberg: a high brick house by the rock, the stair and lift behind it, and a terrace on a low base
   [-2615, -538, 'rockHouse'], [-2612, -531, 'rockStair'], [-2620, -523, 'rockBase'],
