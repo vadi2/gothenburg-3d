@@ -6,6 +6,7 @@ override GLASS: bool = false;         // mirrors the sky and the houses
 override PANE: bool = false;          // glass whose colour is a reflection that was painted on it
 override ADDITIVE: bool = false;      // light that is added
 override PREMULTIPLIED: bool = false; // the colour has its alpha in it already
+override FLEETING: bool = false;      // drops and splashes of rain: in the next picture they are elsewhere (film/taa.wgsl)
 
 fn over_glow() -> vec3f { return GLOW * sky_u.lamp; }
 struct OverOut { @location(0) light: vec4f, @location(1) way: vec4f }
@@ -48,6 +49,7 @@ fn over_seen(from_: vec3f, way: vec3f, seed: f32) -> vec3f {
 
 /** For the smoothing over time: how this place moves with the camera, marked (by the blend: w >= 2) where it is what is seen. */
 fn over_way(at: vec3f, seen: bool) -> vec4f {
+  if (FLEETING) { return vec4f(0.0, 0.0, 0.0, select(0.0, 64.0, seen)); }
   let now = frame.gClipNow * vec4f(at, 1.0); let was = frame.gClipWas * vec4f(at, 1.0);
   return vec4f((was.xy / was.w - now.xy / now.w) * vec2f(0.5, -0.5), obj.gMoves, select(0.0, 1.0, seen));
 }
@@ -100,6 +102,6 @@ fn over_painted(colour: vec4f, pos: vec4f) -> OverOut {
     out = pow(max(colour.rgb, vec3f(0.0)), vec3f(2.2)) * light * select(a, 1.0, PREMULTIPLIED);
   }
   let air = airBetween(frame.cameraPosition, to, metres);
-  let seen = select(a > 0.35, dot(out, vec3f(1.0)) > 3.0 * GLOW * sky_u.lit, ADDITIVE);
+  let seen = select(a > select(0.35, 0.02, FLEETING), dot(out, vec3f(1.0)) > 3.0 * GLOW * sky_u.lit, ADDITIVE);
   return OverOut(vec4f(out * air.a + air.rgb * a, a), over_way(at, seen));
 }

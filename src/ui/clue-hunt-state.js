@@ -3,7 +3,7 @@
 const SWITCH = 'g3d-hunt', MET = 'g3d-hunt-met', ALBUM = 'g3d-hunt-album';
 export const HINTS = 3;           // texts of a clue. The first is the clue itself
 export const FAR = 1000;          // m, some minutes: a clue farther away, or over the river, is offered, not given
-const NEARBY = 300;               // m: as near "Take me closer" goes
+const NEARBY = 300, OUTSKIRTS = 400; // m: as near "Take me closer" goes, and where no street is there
 const AROUND = 8, STREET = 60;    // ways round a building to look for a place there, and m from each to a street
 const CLOSE = 60, APART = 250;    // m: a clue is no nearer than that, the first one and the later ones
 const LANDING = 1000;             // m: an easy one this near is the first of all
@@ -92,11 +92,11 @@ export function choose(clues, album, far, aside = new Set()) {
 
 /** Whether one can be put down on a street. */
 export const stops = ({ level, cls }) => level === 0 && !['motorway', 'trunk', 'steps', 'layby'].includes(cls);
-/** Where "Take me closer" ends: a street NEARBY the building at x, z, on its side of the river and rather on the side one comes from. `street(x, z, r)`: the nearest within r, or null. */
+/** Where "Take me closer" ends: a street NEARBY the building at x, z, or in the OUTSKIRTS of it, on its side of the river and rather on the side one comes from. `street(x, z, r)`: the nearest within r, or null. */
 export function closer({ x, z }, from, street) {
   const facing = Math.atan2(from.x - x, from.z - z);
-  for (let i = 0; i < AROUND; i++) {
-    const a = facing + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 2 * Math.PI / AROUND, spot = street(x + Math.sin(a) * NEARBY, z + Math.cos(a) * NEARBY, STREET);
+  for (const far of [NEARBY, OUTSKIRTS]) for (let i = 0; i < AROUND; i++) {
+    const a = facing + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 2 * Math.PI / AROUND, spot = street(x + Math.sin(a) * far, z + Math.cos(a) * far, STREET);
     if (spot && north(spot.x, spot.z) === north(x, z)) return spot;
   }
   return null;
