@@ -1,6 +1,7 @@
 """Between the central station and Gullbergsmotet: the goods shed, whose halls the map draws as one house, the corner house of an office wing by the motorway, and the flats along the railway at
-Friggagatan, each a high slab, a lower one, and a deck one floor up between them. Outlines and heights: the roof edges in the city's base map (CC0), less the ground under them."""
-OPEN = {"c": None}  # a deck, not a block of flats
+Friggagatan, each a high slab, a lower one, and a deck one floor up between them. The flats are drawn anew, a little inside or outside the map's outline.
+Outlines and heights: the roof edges in the city's base map (CC0), less the ground under them."""
+OPEN = {"c": None, "rs": "flat"}  # a deck, not a block of flats
 
 
 def pair(high, low, up=(29.4, 23.6)):
