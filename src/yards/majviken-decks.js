@@ -18,7 +18,7 @@ const BEDS = [[1.9, 5.5, 1.6, 4], [6.2, 7.8, 1.6, 3], [12.4, 15, 1.2, 3.8], [4.2
 export const PAVED_WORKS = [...[[0.4, 23.8, 0.2, 6], [0.4, 18.7, 6, 10.5], [0.4, 11.3, 10.5, 16.8]].map(piece(paved, 'concrete', 0.03)), ...[[1.6, 10.6, 9.6, 16.2]].map(piece(paved, 'drab', 0.05))];
 export const LARGE_WORKS = [
   ...[[0.8, 4.5, 7.5, 15]].map(piece(large, 'timber', 0.12)),
-  ...BEDS.map(piece(large, 'moss', 0.3)),
+  ...BEDS.map(piece(large, 'timber', 0.3)), ...BEDS.map(([a0, a1, b0, b1]) => [a0 + 0.12, a1 - 0.12, b0 + 0.12, b1 - 0.12]).map(piece(large, 'moss', 0.33)), // in a frame of boards: a guess
   ...[GREEN, [13.8, 15.4, 11.4, 14.4], [15.8, 17.8, 11.4, 14.4], [18.2, 20.4, 11.4, 14.4]].map(piece(large, 'lawn', 0.05)),
 ];
 
