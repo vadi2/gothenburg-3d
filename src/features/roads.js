@@ -189,10 +189,11 @@ export default {
     for (const b of bends(cycleEnds)) if (!onWalk(b.xz[2], b.xz[3])) roads.push({ ...b, ...rise.shape(b.xz, b.width), y: CYCLE_Y - 0.004, color: cycle });
 
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const others = { roads: { under: packRibbons(paths) }, paths: { over: packRibbons(roads) } }; // no two that touch at one height
     for (const [name, items] of [['roads', roads], ['paths', paths], ['rails', rails]]) {
       // On hills, terrain-drape.js makes the triangles, in a worker: here they would only be thrown away again.
-      const g = ctx.terrain ? new THREE.BufferGeometry() : buildRibbons(items, ctx.heightAt);
-      if (ctx.terrain) g.userData.ribbons = packRibbons(items);
+      const g = ctx.terrain ? new THREE.BufferGeometry() : buildRibbons(items, ctx.heightAt, others[name]);
+      if (ctx.terrain) g.userData.ribbons = { ...packRibbons(items), ...others[name] };
       const m = new THREE.Mesh(g, mat);
       m.receiveShadow = true;
       m.name = name;
