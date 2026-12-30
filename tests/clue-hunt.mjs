@@ -169,6 +169,7 @@ async function game() { // The whole game, once
   await guess(page, [-104, 88], [-104, 52]);
   check('found', /Found[^]*Tyska kyrkan[^]*With one hint\. A silver stamp\.\s+Nordstaden: 1 of \d/.test(await card(page)), await card(page));
   same('its story is open', await page.evaluate(() => document.querySelector('#histories .card:not([hidden]) h2')?.textContent), 'Tyska kyrkan');
+  check('so there is no button for it', !(await card(page)).includes('Its story'), await card(page));
   await drawOnce(page);
   await screenshot(page, { path: `${out}/clue-hunt-found.png` });
   await page.keyboard.press('KeyJ');
@@ -180,6 +181,9 @@ async function game() { // The whole game, once
   await screenshot(page, { path: `${out}/clue-hunt-album.png` });
   await page.keyboard.press('Escape');
   same('Escape closes the album and nothing else', [await album_(page), await page.evaluate(() => window.__game.ctx.mode)], [null, 'ride']);
+  await page.evaluate(() => document.querySelector('#histories .card button').click());
+  await click(page, 'Its story');
+  same('with the story closed the button is back, and opens it', await page.evaluate(() => document.querySelector('#histories .card:not([hidden]) h2')?.textContent), 'Tyska kyrkan');
   await click(page, 'Next clue');
   const second = await placeOf(page);
   check('the next clue', !!second && second !== 'tyska-kyrkan' && (await card(page)).includes(clues.find(({ id }) => id === second).en[0]), second);
