@@ -201,7 +201,7 @@ Photo [klippan-garden], June 2025, evening; the game's view from there matches i
 **Looked at again on 1e02b8447** (30 December, Standard, from the photo's place and from above, beside the aerial photo of 2025; row 174). Still open, now with places:
 - The lawn, x -3360 to -3262, z 1712 to 1760, is **open**: one large tree by the road (-3307,1717) and four or five saplings. In the game full round trees stand in front of the smithy.
 - **Round stone floor** 9 m across at **-3295,1751**, straight in front of the smithy. North of it, at -3298,1737, a **sculpture of two long, thin, slightly curved pieces**, pale from above, 7 to 8 m each, side by side and overlapping by half, about 12 m together; broad dark shadows (its sides are not seen). Neither is in the game.
-- **Kitchen garden** behind the fence, x -3336 to -3306, z 1756 to 1780: about twenty small beds in rows with narrow paths, one large tree at -3329,1768, bushes along the edges; south of it a small lawn. In the game lawn with clipped hedges and one grey shed (-3311,1777), no beds.
+- **Kitchen garden** behind the fence, x -3336 to -3306, z 1756 to 1780: about twenty small beds in rows with narrow paths, one large tree at -3329,1768, bushes along the edges; south of it a small lawn. **Built** (T28, `src/yards/klippan-garden.js`): the beds, bushes, tables; the large tree is still missing.
 - The small car park at the lawn's east end (-3269,1757) has **one row of five bays**.
 
 ## The boats at Klippan, from about -3352,1690 facing yaw 246
