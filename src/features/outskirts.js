@@ -14,6 +14,7 @@ import { onGrid } from '../core/height-field.js';
 import { lowWater } from '../core/low-water.js';
 import { distSqToSegment, flatToXZArray, ringBounds, ringTester, rng } from '../core/geo.js';
 import { Grid, Table } from '../core/spatial.js';
+import { onCardOnly } from '../core/let-go.js';
 import { lightClass } from '../core/light-rows.js';
 import { roadWidth } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
@@ -197,6 +198,8 @@ async function build(ctx, { add, pause: rest }) {
   const ribbons = new Table(16, 9), streets = await streetGeometries(ctx, data, cityEnds(segments, out), drawnAt, (x, z, up) => (inGrid(x, z) ? inner : ring).normalAt(x, z, up), out, pause, surveyed, hedges, surfaceAt, ribbons,
     { byHomes, crosses, kerbAt: (x, z, s) => byHomes(x, z) && !onLane(x, z, s) && !byRoad(ctx, x, z) && !kept(x, z) && !ctx.farPaved?.(x, z) });
 
+  ribbons.trim();
+
   const group = new THREE.Group();
   group.name = 'outskirts';
   const terrain = await terrainReady(ctx);
@@ -360,6 +363,7 @@ async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0
   t.generateMipmaps = true;
   t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
   t.needsUpdate = true;
+  onCardOnly(renderer, t);
   renderer.initTexture(t);
   return t;
 }
@@ -467,6 +471,7 @@ export async function farLines(data, out, byHomes, pause, surveyed = () => false
       lanes.add(...p, half, (bx - ax) / l, (bz - az) / l, s);
     }
   }
+  lanes.trim(); green.trim();
   return {
     lineAt: (x, z, homes = false) => near([x, z], homes) && [lanes, green].some((t) => t.near(x, z, 7).some((o) => Math.hypot(t.data[o] - x, t.data[o + 1] - z) < t.data[o + 2] + 0.8)),
     laneAt: (x, z) => {
@@ -579,6 +584,7 @@ async function plantHedges(ctx, data, near, unhedged, clear, pause) {
     }
     if (left.size % 20 === 0) await pause();
   }
+  Hedge.trim();
   (ctx.gardenHedges ??= []).push(...rows);
   ctx.posts?.push({ kind: 'planting', items: rows, shade: [], parts: hedgeBars(wide) });
   return left;

@@ -495,6 +495,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     lines = paintedLines(ctx, ROOM_PAINT);
     ctx.scene.add(lines);
     const Shade = lightClass('x', 'z', 'top', 'w', 'l', 'turn', 'dark'), shade = found.cars.map((c) => new Shade(c.x, c.z, c.y + LIFT, c.type.width / 2 - 0.12, c.type.length / 2 - 0.1, c.rot, 0.88)); // for sky-contact.js
+    Shade.trim();
     ctx.posts.push({ kind: 'vehicle', foot: groundY, shade, items: found.cars.filter((c) => !c.onRoof), parts: barOf });
     const above = found.cars.filter((c) => c.onRoof); // roof-cars.js: the bike passes under them
     if (above.length) ctx.posts.push({ kind: 'vehicle', shade: [], items: above, parts: barOf, onDeck: true });
