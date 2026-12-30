@@ -34,9 +34,10 @@ check('No chair in another', stand.filter((t, i) => bars.some((other, k) => k < 
 const screens = ctx.posts.find(({ kind }) => kind === 'field-screen'), panes = screens.items.map((s) => barsOf(s, screens.parts)[0]);
 check('No glass screen in a chair, a house or on a street', panes.filter((p) => bars.flat().some((b) => between(p, b) < 0) || [0, 0.25, 0.5, 0.75, 1].some((k) => { const x = p[0] + k * (p[2] - p[0]), z = p[1] + k * (p[3] - p[1]); return city.buildingsAt(x, z).length || city.linesAt(x, z).length; })), panes.length);
 const loose = [];
-for (const m of ctx.scene.children.filter(({ name }) => /screens/.test(name))) for (let p = m.geometry.attributes.position, i = 0; i < p.count; i++) {
-  const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)], up = y - heightAt(x, z);
-  if (up < -0.05 || up > 1.4 || !panes.some((pane) => between(pane, [x, z, x, z, 0]) < 0.1)) loose.push([m.name, x, up, z]);
+for (const name of ['frames', 'glass']) {
+  const p = ctx.scene.children.find((m) => m.name === `table-field screens, ${name}`)?.geometry.attributes.position, points = Array.from({ length: p?.count ?? 0 }, (_, i) => [p.getX(i), p.getY(i), p.getZ(i)]);
+  for (const [x, y, z] of points) { const up = y - heightAt(x, z); if (up < -0.05 || up > 1.4 || !panes.some((pane) => between(pane, [x, z, x, z, 0]) < 0.1)) loose.push([name, x, up, z]); }
+  for (const [x0, z0, x1, z1] of panes) for (const [a, b] of [[x0, z0], [x1, z1]]) if (!points.some(([x, , z]) => Math.hypot(x - a, z - b) < 0.15)) loose.push([name, 'not drawn', a, b]);
 }
 check('Glass screens are drawn where they are solid, and on the ground', loose, panes.length);
 check('The way through between the tables is 2.4 m wide', [...bars.flat(), ...panes].filter((b) => AISLES.some((way) => between(b, [...way, 1.2]) < -0.02)), bars.length + panes.length);
