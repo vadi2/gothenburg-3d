@@ -18,12 +18,15 @@ const CROSS = [[-1.45, 4.35], [1.45, 4.35], [-4.35, 1.45], [4.35, 1.45]].flatMap
   return [34.75 + 0.918 * u - 0.397 * v, -573.5 + 0.397 * u + 0.918 * v];
 })]));
 
+/** The white line round the painted island below Hisingsbron's ramp (244, -316), round which the street goes (T45). */
+const PAINTED_ISLAND = [disc(243.7, -315.5, 3.2), disc(243.7, -315.5, 3)].reduce((out, inn) => out.map((p, i) => ['painted', [p, out[(i + 1) % 16], inn[(i + 1) % 16], inn[i]]]));
+
 /** For BESIDE in features/pitches.js: two round places with a fence round them, a small green court; the painted lines and the two blue bands at Lilla Bommen. */
 export const SEEN_GROUND = [
   ['slate', disc(-433.6, 308.8, 4.2)],
   ['slate', disc(-419.4, 335.2, 4)],
   ['green', [[-477.6, 333.4], [-470, 335.2], [-471.6, 341.2], [-478.2, 339.6]]],
-  ...CROSS,
+  ...CROSS, ...PAINTED_ISLAND,
   ['blue', [[50.6, -576.8], [51.9, -576], [43.2, -560.6], [41.9, -561.3]]],
   ['blue', [[56.4, -593.4], [58.6, -593.8], [58.7, -589.5], [57.4, -585.8], [56.2, -586.2], [57.2, -589.8]]],
   ...ALLOTMENT_GROUND, ...TERRACE_YARD_GROUND, ...COURTYARD_GROUND, ...REDBERG_GROUND, ...PARK_GROUND,
