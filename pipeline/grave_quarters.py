@@ -33,7 +33,7 @@ NO_FRAMES = shapely.Polygon([(-2795, -3060), (-2600, -3060), (-2600, -3520), (-3
 # In Västra kyrkogården: the yard of the cemetery's offices with its car park, and the lawns, drive and car park round the crematorium (T39).
 NO_GRAVES = shapely.union_all([shapely.box(1333, 103, 1375, 142), shapely.box(1350, 142, 1375, 168),
                                shapely.Polygon([(-2699, -2934), (-2640, -2934), (-2640, -2992), (-2699, -2992)]),
-                               shapely.Polygon([(-3061, -3014), (-2992, -3024), (-3012, -3138), (-3078, -3130)])])
+                               shapely.Polygon([(-3061, -3009), (-2992, -3019), (-3012, -3138), (-3078, -3130)])])
 
 
 def shape(rings):

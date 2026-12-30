@@ -50,6 +50,9 @@ function nave(p, f, foot) {
   // The way in: a deep opening closed by upright slats, a gold cross over its left half
   const door = -8.05, wide = 3.6, high = 2.9, front = z0 + IN;
   f.window(door, front, 0, -1, 0.02, wide, high, { frame: BRICK, glass: SLAT, bar: DARK, bars: [22, 0], door: false, fw: 0, depth: 0.6, thick: 0.03, lit: 0 });
+  const [a, b, low, top, back] = [door - wide / 2, door + wide / 2, 0.02, 0.02 + high, front + 0.62]; // the sides, floor and head of the opening
+  for (const [x, s] of [[a, 1], [b, -1]]) f.quad(BRICK, [x, low, front], [x, low, back], [x, top, back], [x, top, front], [s, 0, 0]);
+  for (const [y, s, hex] of [[low, 1, STONE], [top, -1, BRICK]]) f.quad(hex, [a, y, front], [b, y, front], [b, y, back], [a, y, back], [0, s, 0]);
   p.steps(door, front, 0, -1, wide + 0.3, 0, 0.6);
   p.block(-7.38, -7.24, 3.2, 4.95, front - 0.12, front - 0.04, GOLD); p.block(-7.78, -6.84, 4.35, 4.49, front - 0.12, front - 0.04, GOLD);
   p.block(-10.25, -9.98, 1.2, 2.3, front - 0.08, front, DARK);
