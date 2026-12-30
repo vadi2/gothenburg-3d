@@ -19,7 +19,6 @@ export const LOOKS = {
   // Vattugatan: not known whether these are boards or slabs. The roofs run on from house to house, but not round all the corners.
   vattugatan: { style: LANDSHOVDING, walls: ['#e4dfd0', '#e2d6b4', '#d9d8cf'], roof: 'gabled', tiles: 1, joined: JOINED },
   parishHouse: { style: WOOD, walls: ['#46352b'], roof: 'hipped', tiles: 1 }, // 1914: dark brown boards under a steep tiled roof
-  fjallskolan: { style: LAMELLA, plain: 1, walls: ['#80493b'], brick: 1, hall: 3, roof: 'flat', cap: '#6d6a66' }, // 1888: three floors, low roof of sheet
   bangatanWood: { style: WOOD, walls: ['#d5cdb9', '#a9a08c'], roof: 'gabled' },
   bangatan20: { style: WOOD, walls: ['#5d3b30'], roof: 'gabled' }, // dark with white frames
 };
@@ -36,7 +35,6 @@ const HOUSES = [
   ...[[-1499, 1302.8], [-1491.6, 1321.8], [-1492.1, 1338.5], [-1496.2, 1357.8], [-1531.5, 1350.8], [-1532, 1332.6], [-1540.3, 1317.2], [-1542.8, 1304], [-1522.5, 1300.3]].map((p) => [...p, 'vattugatan']),
   [-1514.5, 1358.8, 'vattugatan', undefined, '#c89068'], // the photo shows solar panels: the tiles of the house next door
   [-1706, 1264, 'parishHouse', 2],
-  [-1639, 1377, 'fjallskolan'],
   [-1870, 1091, 'bangatanWood', 2],  // Bangatan 12
   [-1867, 1109, 'bangatanWood', 1],  // Bangatan 14
   [-1856, 1168, 'bangatan20', 2],
