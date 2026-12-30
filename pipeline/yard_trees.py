@@ -1,0 +1,45 @@
+"""Trees in yards of the inner city, read by eye off the city's aerial photo of 2025 (Ortofoto, CC0), to about a metre (T42).
+
+Usage: python3 -I pipeline/yard_trees.py [DATA_DIR]   (default: public/data)
+Run it after build_city.py, build_trees.py, crowns.py and wood_edges.py; running it again changes nothing. The trees that other sources have inside an outline go, and those below come. The photo is of
+April, without leaves: which sort a tree is, is a guess.
+"""
+import json, pathlib, sys
+
+from shapely.geometry import Point, Polygon
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
+import pack
+
+# Name: (outline, {kind in trees.json: [(x, z), ...]}), in m, x east and z south
+YARDS = {
+    "the oval court on Kvarnberget": ([(-484, 300), (-404, 300), (-404, 366), (-484, 366)], {
+        "broad": [(-457, 328), (-446.4, 336.5), (-434.6, 351.5), (-463, 353), (-459, 345.5), (-454, 342)], "leafy": [(-464.6, 335), (-435.5, 336.5)], "birch": [(-461.5, 311), (-479.2, 333)]}),
+    "schoolyard on Bangatan": ([(-1658, 1396), (-1619, 1396), (-1619, 1432), (-1658, 1432)], {
+        "broad": [(-1653.5, 1423), (-1648, 1425), (-1645.8, 1420.8), (-1641.5, 1426.5), (-1638.5, 1422), (-1635, 1427)], "any": [(-1616.8, 1416.4), (-1616.4, 1427.6), (-1616.4, 1423.2)]}),
+    "the strip on the edge of Heden": ([(543.5, 588), (549, 588), (571, 617), (564, 618), (543.5, 602)], {  # as far south-west of the photo as the paths beside it
+        "birch": [(546, 589.6), (547.2, 592), (545.2, 594.4), (543.6, 598), (545.2, 601.2), (552, 606), (553.6, 608.4), (555.6, 606), (558, 607.6), (556.4, 611.2), (559.6, 610), (559.2, 613.2), (561.6, 612.8), (563.2, 615.6)]}),
+}
+
+
+def main(data="public/data"):
+    file = pathlib.Path(data) / "trees.json"
+    layer = json.loads(file.read_text(encoding="utf-8"))
+    grid = lambda v: round(v * 10 / 4) * 4  # dm, as the file has them
+    gone = come = 0
+    for outline, planted in YARDS.values():
+        yard = Polygon(outline)
+        for kind, flat in layer["trees"].items():
+            mine = {(grid(x), -grid(z)) for x, z in planted.get(kind, [])}
+            points = list(zip(flat[::2], flat[1::2]))
+            kept = [p for p in points if p in mine or not yard.contains(Point(p[0] / 10, -p[1] / 10))]
+            new = sorted(mine - set(kept))
+            gone, come = gone + len(points) - len(kept), come + len(new)
+            layer["trees"][kind] = [v for p in kept + new for v in p]
+    if gone or come:
+        pack.write_layer(file, layer)
+    print(f"{gone} trees gone, {come} planted")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:2])

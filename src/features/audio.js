@@ -117,7 +117,7 @@ export default {
     });
     addEventListener('pointerup', gesture);
     function gesture(e) {
-      if (!enabled || audible() || root.contains(e.target)) return;
+      if (!enabled || audible() || (e.target instanceof Node && root.contains(e.target))) return; // a button of a controller comes from the window
       start();
     }
     document.addEventListener('visibilitychange', () => {
@@ -157,6 +157,8 @@ export default {
     ctx.audio = {
       toggle, setVolume, gull, played, state,
       tramBell(x, z) { externalBells = true; bell(x, z); },
+      /** Something was found: clue-hunt.js. */
+      stamp() { if (audible()) synth.stamp(); },
       get volume() { return volume; },
       get on() { return audible(); },
       get context() { return ac; },
