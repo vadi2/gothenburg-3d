@@ -31,10 +31,10 @@ Between the two rows lies a yard 5 to 8 m wide with paving, a lawn and low roofs
 ## Löjtnanten and Kaptenen in Haga (-646,928 and -585,945; row 225)
 Game: -620,900 from 224 m up, straight down; -637,947 from 45 m up facing yaw 0, pitch -75. The fronts are in [Haga](haga.md).
 
-- **Löjtnanten's roof has one colour**: muted red-brown, `#cd8e7c` on the east wing, `#b68670` on the west, the four raised corners like the rest. *Game*: bright orange tiles, and corners in pink-red sheet.
-  About forty small roof windows, most in pairs, and a row of wide pale dormers on the sides that face south, in both the north and the south wing. *Game*: single roof windows on the outer slopes only.
+- **Löjtnanten's roof has one colour, though not one material** (tiles on the wings, sheet on the corners: [Haga](haga.md)): muted red-brown, `#cd8e7c` on the east wing, `#b68670` on the west, the four raised corners like the rest. *Game*: the materials are right, the tiles too orange and the corners too pink.
+  About forty small roof windows, most in pairs; on the slopes that face south, in both the north and the south wing, they are wider and have pale frames. No dormers. *Game*: single roof windows on the outer slopes only.
 - **Its yard is a garden**: three or four trees with crowns of 5 to 7 m in the northern half, a bent low wall or bed round them, paving between; the south half lies in shade. In 2021 a low house with a red roof, about 8 x 7 m, stands
-  at (-645,930). *Game*: an empty floor of sand, one shed with a black roof, about 8 x 6 m, and no tree.
+  at (-645,930). *Game*: an empty floor of sand with two sheds, the larger about 8 x 6 m and black in the shade, some bicycles, and no tree.
 - **Kaptenen has no tiles**: all its roofs are red sheet with standing seams, also the two houses in the east (`eastNorth` and `eastSouth` in `haga-kaptenen.js`), which are only more orange: `#c38173` against `#c39190` in the west.
   *Game*: orange tiles on these two. [Haga](haga.md) says tiles too; the seams are plain at 16 pixels a metre.
 - Both of Kaptenen's yards are lawn with a small square roof of glass or cloth in each in 2021.
@@ -63,16 +63,16 @@ Game: -2650,2500 from 224 m up, straight down; -2640,2560 from 45 m up facing ya
 - **The roof is a set of gables, not a lid**: dark blue-grey slate on the outer sides, `#142a37` in shade, paler to the yard, `#929c9d`. The high north-west wing has a hipped roof of its own with a long low strip along it.
   About twenty **mint green copper boxes** (vents and hatches) sit along the ridges and eaves. *Game*: plain dark hipped roofs of one tone, one turret, no boxes.
 - **The yard is pale grey asphalt**, `#b3aeaa`, not sand. In it: a many-sided place about 19 m across with low walls or hedges on two sides and a round wooden frame of 5 m in it, middle (-2698,2471); a strip of red-brown rubber 40 x 6 m with things to
-  climb on, from (-2699,2506) to (-2670,2474); a few thin trees in a row at (-2716,2490) and a round bed of 9 m with a ring of logs (-2714,2507). *Game*: pink-beige sand all over with some playthings, thin trees, a curved path of slabs.
+  climb on, from (-2699,2506) to (-2670,2474); a few thin trees in a row at (-2716,2490) and a round bed of 9 m with a ring of logs (-2714,2507). *Game*: pink-beige sand with some playthings, thin trees and a curved path of slabs; only the grey wedge of asphalt along the south-east side is right.
   In 2021 a temporary school house stood where the strip is now.
-- **Between yard and car park no lawn**: a row of eight or nine tall trees about 8 m apart, then worn earth and sand with natural play places, mounds and bushes (-2668 to -2640, 2508 to 2540). *Game*: a mown lawn with a few round trees.
+- **Between yard and car park no lawn**: behind a row of eight or nine tall trees about 8 m apart worn earth and sand with natural play places, mounds and bushes (-2668 to -2640, 2508 to 2540). *Game*: the row of trees stands there; the ground under and behind it is mown lawn without mounds or play places.
 - On its south-west side two small fields of green artificial turf with play things, (-2734,2538) and (-2727,2549).
 
 ## The block at Sannaplan, with the yard like a triangle (-2945,2575; row 229)
 Game: -2900,2630 from 30 m up facing yaw 315; -3012,2592 from 224 m up, straight down.
 
 - **The walls to the south and south-west are white** in full sun (2021), and so are those round the yard; what they are made of cannot be told from above. *Game*: dark red boards over a pale foot. The other fronts lie in shadow or lean away.
-- **Dormers**, each with a hipped roof of grey-blue sheet about 2.5 m wide: towards the yard four on the south wing, two on the west, two on the north-west, five on the north-east; towards the streets about four each on the north-west and the north-east; none on the south front, perhaps one on the south-west (a). *Game*: none.
+- **Dormers**, each with a hipped roof of grey-blue sheet about 2.5 m wide: towards the yard four on the south wing, two on the west, two on the north-west, four on the north-east and perhaps a fifth (a); towards the streets three on the north-west and two seen on the north-east; none on the south front, perhaps one on the south-west (a). *Game*: none.
 - About twenty chimneys on the ridges in dark sheet, and dark fire walls between the houses.
 - **The yard**: lawn, five or six trees, a playground of sand about 7 x 11 m along the north-east wing (-2940,2575), a path all round.
 - **Along the south and west fronts lie small gardens**, 5 to 6 m deep, with hedges, fences and seats. *Game*: one strip of lawn with single bushes.
