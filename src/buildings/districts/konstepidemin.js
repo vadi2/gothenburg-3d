@@ -36,7 +36,7 @@ const HOUSES = [
   // Below the hill, by the lower gate; the observation wards of 1896 and 1917.
   [-471.7, 1868.2, 'keGate', 42], [-622.4, 1941.5, 'keDark', 52], [-510.8, 1955.1, 'keLow', 52],
   // No. 6 with the sign over the entrance, and the timber: the Blue House and the two pavilions of 1906.
-  [-589.1, 1912.2, 'keSix', 62], [-579.6, 1832.5, 'keBlue'], [-544, 1853, 'keWhite', 40], [-533.5, 1834.3, 'keGreen'],
+  [-589.1, 1912.2, 'keSix', 62], [-579.6, 1832.5, 'keBlue'], [-559.1, 1844.2, 'keWhite'], [-542.2, 1848.7, 'keWhite'], [-528.4, 1861.7, 'keWhite'], [-533.5, 1834.3, 'keGreen'],
   // Homes of the staff, 1920.
   [-459.9, 1849.1, 'keStaff'],
   // The lying-in hospital, 1900: the house on the street, and the court behind it.

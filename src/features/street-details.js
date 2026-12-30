@@ -6,6 +6,7 @@
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
 import { onOldSlope } from '../bridges/eriksberg-slipway.js';
 import { beforeWall } from '../landmarks/flood-wall.js';
+import { besideBed } from '../yards/brunnsparken.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01, distSqToSegment } from '../core/geo.js';
 import { onSharp } from '../core/height-field.js';
@@ -39,6 +40,7 @@ import { ARSENAL, inInnerCity, onTorget } from '../core/street-stone.js';
 import { typeFor } from './shops/catalog.js';
 import { clearLens, dissolve } from '../core/lens-fade.js';
 import { likeMesh } from '../core/warm-programs.js';
+import { wideStop } from './trams/wide-stops.js'; // its shelters are all measured
 
 const TILE = 200;            // m
 const SCRAP = 8;             // m, a kerb without pavement that is shorter and stands alone is left out
@@ -1057,7 +1059,10 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
   }
 
   const allBins = yield* placed('waste_basket'), allBoxes = yield* placed('post_box'), allBollards = yield* placed('bollard'), parking = yield* placed('bicycle_parking');
-  for (const it of [...allBins, ...allBoxes]) Object.assign(it, offPath(ctx, streets, it.x, it.z));
+  for (const it of [...allBins, ...allBoxes]) {
+    Object.assign(it, offPath(ctx, streets, it.x, it.z));
+    [it.x, it.z] = besideBed(it.x, it.z); // the beds reach a little into the paths' room
+  }
   yield;
   // A parked bike is longer than its hoop: keep its front wheel off the street where there is room behind.
   for (const r of parking) {
@@ -1202,7 +1207,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
     }
     // The map has the real one of many stops, on this side of the street: canopies.js builds that.
     const own = mapped.near(x, z, MAPPED).some(([px, pz]) => Math.hypot(px - x, pz - z) < MAPPED && ((px - cx) * nx + (pz - cz) * nz) > 0);
-    if (spot && !own && !lost(spot)) { shelters.push(spot); room.add(spot, GLASS); }
+    if (spot && !own && !lost(spot) && !wideStop(x, z, 1, 0)) { shelters.push(spot); room.add(spot, GLASS); }
   }
   kind(stopPoleGeo(THREE), lambert, stops, { near: fine.stopPoleFine });
   yield;

@@ -276,6 +276,7 @@ function materials(ctx, person, lives, far, texture, bones, night, wet, grips, p
         ${fine ? '' : 'else if (vMapUv.x > 0.6667) roughnessFactor = vMapUv.y < 0.5 ? 0.58 : 0.5; // skin, hair'}`)
       .replace(`#include <${lit}>`, throughSkin(fine ? acrossHair(THREE.ShaderChunk[lit]) : THREE.ShaderChunk[lit]))
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${AROUND}${fine ? SKY_ON_HAIR : BODY_LIGHT(rich)}`)
+      .replace('#include <normal_fragment_begin>', fine ? THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ?', 'gl_FrontFacing || hairy > 0.5 ?') : '#include <normal_fragment_begin>') // a tuft seen from behind is as bright as the hair round it, not black
       .replace('#include <normal_fragment_maps>', !rich ? `
         if (!kit) { // no map of the folds here: the photo is darker where cloth lies deeper
           float h = dot(sqrt(photo.rgb), vec3(0.33)) * 0.012 * (1.0 - smoothstep(0.004, 0.012, length(fwidth(vViewPosition)))) * (vMapUv.x > 0.6667 ? 0.35 : 1.0);

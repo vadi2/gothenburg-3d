@@ -38,7 +38,7 @@ const grille = (F, t, y) => { for (const v of [0.08, 0.95]) F.block(t, 1.2, y + 
 
 /* ---------- the long house: seven low floors, two bays, a steep strip of roof with windows ---------- */
 function long(p, f, drop) {
-  const WALL = brick('#a5887b'), BAND = brick('#80625a'), BAY = brick('#94785f'), ROOF = sheet('#8c9182'), EAVE = 20, FLOOR = 2.83, S = [0, 1, 2, 3, 4, 5].map((k) => 3 + k * FLOOR + 0.85);
+  const WALL = brick('#a5887b'), BAND = brick('#80625a'), BAY = brick('#94785f'), ROOF = sheet('#a5ad99'), EAVE = 20, FLOOR = 2.83, S = [0, 1, 2, 3, 4, 5].map((k) => 3 + k * FLOOR + 0.85);
   const E = shell(p, f, LONG, -drop, EAVE, [[1.2, 2.5], [7.9, 6]], { wall: WALL, foot: BAND, footTop: 3, roof: ROOF, party: [1], yard: [2, 3] }), M = E[0], N = E[4], F = front(f, M), D = front(f, N), o = { frame: WALL, bar: SASH, bars: [1, 0], fw: 0.05, out: 0.02, depth: 0.16, lit: 0.42 };
   const cols = [3.9, 6.3, 8.8, 11.4, 14.1, 16.3, 18.8, 24.7, 27.3, 29.7, 32.1, 34.4, 36.5, 42.7, 44.6, 46.7], doors = [16.3, 27.3, 34.4], bays = [21.8, 39.7];
   for (const e of [M, N]) { ledge(f, e, 3 + FLOOR - 0.06, 3 + FLOOR + 0.12, 0.08, BAND); ledge(f, e, EAVE - 0.2, EAVE, 0.3, ROOF); }
@@ -69,7 +69,7 @@ function long(p, f, drop) {
 
 /* ---------- the older corner house: a rendered front with balconies, a brick one with a turret at each end ---------- */
 function turrets(p, f, drop) {
-  const WALL = brick('#a17f74'), STRIPE = brick('#6f4f48'), TRIM = plaster('#bfaea4'), FOOT = granite('#8a807a'), ROOF = sheet('#8a9794'), CAP = sheet('#bcbfb4'), LANTERN = plaster('#cfccc0'), CHIM = brick('#a89a93');
+  const WALL = brick('#a17f74'), STRIPE = brick('#6f4f48'), TRIM = plaster('#bfaea4'), FOOT = granite('#8a807a'), ROOF = sheet('#a7af9a'), CAP = sheet('#87a89c'), LANTERN = plaster('#cfccc0'), CHIM = brick('#a89a93');
   const EAVE = 20.5, G0 = 4.5, FLOOR = 3.95, S = [0, 1, 2, 3].map((k) => G0 + k * FLOOR + 0.9), T1 = 19, L0 = [2.3, 5.6, 8.7, 12, 15.5], L1 = [22.7, 25.1, 27.6, 30.3, 33];
   const E = shell(p, f, TURRETS, -drop, EAVE, [[1, 2.5], [5.6, 5.4]], { wall: WALL, foot: FOOT, footTop: G0 - 0.2, roof: ROOF, party: [3, 6], yard: [4, 5] }), [M, C, K] = E, F = front(f, M), o = { frame: TRIM, bar: SASH, bars: [1, 1], fw: 0.13, out: 0.05, depth: 0.2, lit: 0.42 };
   const H = front(f, C), D = front(f, K), strips = [0, 1, 2, 3].flatMap((k) => [G0 + k * FLOOR + 0.6, G0 + k * FLOOR + 2.45]);
@@ -108,7 +108,7 @@ function turrets(p, f, drop) {
 /* ---------- the third block: round stair towers, stacks of white balconies. Its walls stop where the slanted corner begins; distances along the two fronts count from
  * the point where their lines would meet ---------- */
 function towers(p, f, drop) {
-  const WALL = brick('#83594f'), FOOT = granite('#87827b'), ROOF = sheet('#787d80'), WORN = sheet('#686c6f'), LID = sheet('#b4b7b6'), LEDGE = plaster('#a8a39a'), CLOTH = flat('#a08a3f'), FLOOR = 2.95, G0 = 3.5, TOP = G0 + 6 * FLOOR, EAVE = TOP + 1.4, S = [0, 1, 2, 3, 4, 5].map((k) => G0 + k * FLOOR + 0.9);
+  const WALL = brick('#83594f'), FOOT = granite('#87827b'), ROOF = sheet('#a3aa9b'), LID = sheet('#c0c4b6'), LEDGE = plaster('#a8a39a'), CLOTH = flat('#a08a3f'), FLOOR = 2.95, G0 = 3.5, TOP = G0 + 6 * FLOOR, EAVE = TOP + 1.4, S = [0, 1, 2, 3, 4, 5].map((k) => G0 + k * FLOOR + 0.9);
   const E = shell(p, f, [[0, 0], ...TOWERS.slice(1), [3.1, -1.8]], -drop, EAVE, [[0.7, 0.7]], { wall: WALL, foot: FOOT, footTop: G0 - 0.4, roof: ROOF, party: [1, 4], yard: [2, 3] }), M = edge(TOWERS[0], TOWERS[1]), N = edge(TOWERS[5], TOWERS[0]), F = front(f, M), D = front(f, N), o = { frame: WHITE, bar: WHITE, bars: [1, 0], fw: 0.09, out: 0.04, depth: 0.14, lit: 0.42 };
   // The upper slopes come from the plan with its sharp corner, which lies under the pointed roof: the short slanted edge would turn over before the ridge.
   // They begin a little under the lowest step, and the party walls stand 2 cm out, over the rim of the lid that `shell` lays there.
@@ -124,14 +124,11 @@ function towers(p, f, drop) {
     F.block(t, 2.6, S[0] + 1.45, G0 + FLOOR - 0.23, 0.05, WHITE); F.block(t, 2.9, TOP - 0.18, TOP, 0.75, WHITE); F.window(t, S[0], 2.5, 1.25, { ...o, bars: [3, 0], fw: 0.2 }); for (const u of [-0.8, 0, 0.8]) if (Math.round(t) % 3) F.window(t + u, TOP + 0.32, 0.62, 0.62, { ...o, bars: [0, 0], frame: DARK, fw: 0.03, proud: 0.09 });
   }
   // The stair towers: plain brick, a pale ring on top, a low gabled box in sheet behind.
-  const slopeY = (d) => EAVE + 0.7 + ((d - 0.7) * 4.5) / 6, W = (t, d, up) => { const [x, z] = off(at(M, t), M.n, -d); return [x, slopeY(d) + up, z]; };
   for (const t of STAIRS) {
     const c = stair(M, t), A = around(p, c, 20), h = EAVE + 2.7, y = p.ground(...at(M, t)); f.walls(A.ring(R), -drop, y + 0.5, LEDGE); f.walls(A.ring(R), y + 0.5, h, WALL); f.band(A.ring(R), h - 0.22, h, 0.1, LID); A.stack([[R + 0.02, h - 0.04], [R - 0.3, h - 0.03], [0.1, h + 0.5]], ROOF);
     const a = off(at(M, t - 2.3), M.n, -0.5), b = off(at(M, t + 2.3), M.n, -0.5), a1 = off(a, M.n, -4.4), b1 = off(b, M.n, -4.4), m = off(at(M, t), M.n, -0.35), m1 = off(m, M.n, -5.6), Y = (q, v) => [q[0], v, q[1]]; f.walls([a, b, b1, a1], EAVE, h - 0.35, ROOF);
     f.tri(ROOF, Y(a, h - 0.35), Y(b, h - 0.35), Y(m, h + 0.95), [M.n[0], 0, M.n[1]]); f.quad(ROOF, Y(a, h - 0.35), Y(m, h + 0.95), Y(m1, h + 0.95), Y(a1, h - 0.35), [M.n[1], 1.8, -M.n[0]].map((v, i) => (i === 1 ? v : v * Math.sign((a[0] - b[0]) * M.n[1] - (a[1] - b[1]) * M.n[0])))); f.quad(ROOF, Y(b, h - 0.35), Y(m, h + 0.95), Y(m1, h + 0.95), Y(b1, h - 0.35), [M.n[1], 1.8, -M.n[0]].map((v, i) => (i === 1 ? v : -v * Math.sign((a[0] - b[0]) * M.n[1] - (a[1] - b[1]) * M.n[0]))));
   }
-  // Worn strips running down from the ridge between the seams.
-  for (const [t0, n] of [[15.4, 9], [24.2, 3], [29.8, 5], [39.4, 3], [44.6, 11], [59, 6]]) for (let i = 0; i < n; i++) { const v = Math.abs(Math.sin((t0 + i) * 12.9898) * 43758.5453) % 1, w = Math.abs(Math.sin((t0 + i) * 78.233) * 9631.17) % 1, t = t0 + i * 0.62, d1 = 6.55 - w * w * 2.2, d0 = Math.max(1.2, d1 - 1 - v * 4.4); f.quad(WORN, W(t - 0.24, d1, 0.02), W(t + 0.24, d1, 0.02), W(t + 0.12 + v * 0.12, d0, 0.02), W(t - 0.2 + w * 0.1, d0, 0.02), [M.n[0], 1.3, M.n[1]]); }
   // The white corner towards Frigångsgatan, on the slant of the map's outline, under a small pointed roof.
   const Q = [[3.1, -1.8], [2.6, -2.9], [-0.6, -1.1], [0, 0], [2.6, 1.6]], X = Q.map((a, i) => edge(a, Q[(i + 1) % 5])), nose = front(f, X[1]), tip = [1.5, -0.6];
   f.walls(Q, -drop, G0 - 0.4, FOOT); f.walls(Q, G0 - 0.4, EAVE, WALL); for (const [k, y] of S.entries()) { f.band(Q, y - (k ? FLOOR - 1.5 : 1.05), y - 0.12, 0.1, WHITE); nose.window(X[1].len / 2, y, 2.9, 1.3, { ...o, bars: [3, 0] }); } f.band(Q, TOP - 0.4, EAVE, 0.08, WHITE); nose.window(X[1].len / 2, TOP + 0.32, 2.7, 0.62, { ...o, bars: [3, 0], frame: DARK, fw: 0.03, proud: 0.11 });

@@ -36,9 +36,10 @@ function tiles(f, e, t0, t1, y, h = 0.42) {
 }
 
 function no3(p, f, drop) {
+  const COPPERY = sheet('#a0644c'); // orange sheet on the roof and its round dormers
   const plan = from(O3, [[128.6, 848.8], [121, 821.3], [117.5, 819.8], [98.4, 825.1], [102.4, 838.4], [111.5, 835.7], [114.2, 847.3], [110, 848.4], [111.5, 854.1]]);
   const EAVE = 19.3, FOOTTOP = 5.6, FLOOR = [6.1, 9.8, 13.3, 16.75], HIGH = [2, 2, 2, 1.75];
-  const E = shell(p, f, plan, -drop, EAVE, [[1.5, 2.9], [3.4, 3.5]], { wall: YELLOW, foot: ORANGE, footTop: FOOTTOP, roof: RED, top: FLAT, party: [8], yard: [3, 4, 5, 6, 7], over: 0.6 });
+  const E = shell(p, f, plan, -drop, EAVE, [[1.5, 2.9], [3.4, 3.5]], { wall: YELLOW, foot: ORANGE, footTop: FOOTTOP, roof: COPPERY, top: FLAT, party: [8], yard: [3, 4, 5, 6, 7], over: 0.6 });
   const [M, C, N] = E, o = { frame: SASH, bar: SASH, bars: [1, 1], fw: 0.08, out: 0.03, depth: 0.2, lit: 0.42 }, mid = M.len / 2;
   /** One axis of windows; `w` is wide (three lights), a pair or narrow. */
   const axis = (e, F, t, w, { mezz = true, round = false, only = [0, 1, 2, 3] } = {}) => {
@@ -68,7 +69,7 @@ function no3(p, f, drop) {
     awning(f, at(M, mid + s * 7.6), M.n, 9.6, 2.35, 2.72, 1.15, CANVAS);
     F.drain(mid + s * 8.55, p.ground(...at(M, mid + s * 8.55)), EAVE - 0.5, SASH, 0.12);
     tiles(f, M, mid + s * 11.2 - 2, mid + s * 11.2 + 2, 5.68, 0.34); tiles(f, M, mid + s * 11.2 - 2.2, mid + s * 11.2 + 2.2, 18.78, 0.3);
-    for (const t of [4.35, 7.5, 10.9]) if (s < 0 || t < 10) dormer(p, f, M, mid + s * t, EAVE, RED, SASH, 1.35, 1.75);
+    for (const t of [4.35, 7.5, 10.9]) if (s < 0 || t < 10) dormer(p, f, M, mid + s * t, EAVE, COPPERY, SASH, 1.35, 1.75);
   }
   bands(F, 0, M.len);
   // The middle: a round stone portal, two great consoles, a flat bay with a balcony on its top, a stepped gable.
@@ -82,14 +83,14 @@ function no3(p, f, drop) {
   corbels(f, B.face, top, TRIM, { pitch: 0.55, w: 0.24, h: 0.4, d: 0.22 }); f.band(B.ring, top, top + 0.2, 0.28, TRIM); p.prism(p.grow(B.ring, 0.25), top + 0.15, top + 0.2, TRIM);
   { const q = p.grow(B.ring, 0.12); for (const [a, b] of [[q[1], q[2]], [off(at(M, mid + 2.27), M.n, 0.05), q[2]], [off(at(M, mid - 2.27), M.n, 0.05), q[1]]]) f.balustrade(a, b, top + 0.2, TRIM, 0.95, 0.32); }
   F.window(mid, FLOOR[3], 1.95, 1.75, { ...o, bars: [2, 1] });
-  { const steps = []; for (let i = 0; i < 6; i++) { const w = 2.35 - i * 0.4; steps.push([i * 0.52 + 0.3, w], [i * 0.52 + 0.3, w - 0.4]); } gable(f, M, mid, EAVE, [[0, 2.35], ...steps.slice(0, -1), [3.35, 0.2]], YELLOW, PLUM, RED, 3); f.window(...at(M, mid), ...M.n, EAVE + 0.5, 0.95, 1.5, { ...o, proud: 0.03, depth: 0 }); }
+  { const steps = []; for (let i = 0; i < 6; i++) { const w = 2.35 - i * 0.4; steps.push([i * 0.52 + 0.3, w], [i * 0.52 + 0.3, w - 0.4]); } gable(f, M, mid, EAVE, [[0, 2.35], ...steps.slice(0, -1), [3.35, 0.2]], YELLOW, PLUM, COPPERY, 3); f.window(...at(M, mid), ...M.n, EAVE + 0.5, 0.95, 1.5, { ...o, proud: 0.03, depth: 0 }); }
 
   // The cut-off corner with its narrow windows, then Storgatan.
   const K = front(f, C); axis(C, K, C.len / 2, 0.72); bands(K, 0, C.len);
   const S = front(f, N), ax = spread(0.6, N.len - 0.4, 7);
   ax.forEach((t, i) => { axis(N, S, t, i % 3 === 1 ? 1.7 : 1, { round: i % 3 !== 1 }); if (i !== 5) shop(S, t, 1.5); else door(p, S, t, 1.4, 2.4, { frame: TRIM, fw: 0.25 }); });
   for (const y of FLOOR.slice(0, 3)) rail(f, N, ax[3], y - 0.08, 0.95, 0.9);
-  bands(S, 0, N.len); for (const i of [2, 4, 5.6]) dormer(p, f, N, (N.len * i) / 6.2, EAVE, RED, SASH, 1.35, 1.75);
+  bands(S, 0, N.len); for (const i of [2, 4, 5.6]) dormer(p, f, N, (N.len * i) / 6.2, EAVE, COPPERY, SASH, 1.35, 1.75);
   for (const e of [M, C, N]) { ledge(f, e, 5.42, 5.6, 0.08, TRIM); ledge(f, e, 18.66, 18.74, 0.05, TRIM); ledge(f, e, EAVE - 0.32, EAVE - 0.16, 0.24, TRIM); ledge(f, e, EAVE - 0.18, EAVE, 0.42, TRIM); }
   back(f, E, [3, 4, 5, 6, 7], [0.9, 3.4, ...FLOOR], { frame: SASH, bar: SASH });
 
@@ -98,7 +99,7 @@ function no3(p, f, drop) {
   f.walls(T, EAVE - 0.2, Y, YELLOW); for (const [y0, y1, d, h] of [[EAVE, EAVE + 0.35, 0.1, PLUM], [EAVE + 1.6, EAVE + 1.78, 0.02, PLUM], [Y - 0.95, Y - 0.85, 0.04, TRIM], [Y - 0.25, Y, 0.22, TRIM]]) f.band(T, y0, y1, d, h);
   for (let i = 0; i < 4; i++) { const e = edge(T[(i + 1) % 4], T[i]); tiles(f, e.n[0] * (e.a[0] - c[0]) + e.n[1] * (e.a[1] - c[1]) > 0 ? e : edge(e.b, e.a), 0.3, 3.2, Y - 0.72, 0.34); }
   f.slope(q(2.15), q(0.06), Y, Y + 1.35, PALE); for (const v of q(2.12)) p.limb([v[0], Y + 0.04, v[1]], [c[0], Y + 1.37, c[1]], 0.05, 0.04, IRON, 4); p.limb([c[0], Y + 1.3, c[1]], [c[0], Y + 1.8, c[1]], 0.03, 0.02, IRON, 4);
-  for (const [t, b] of [[mid - 5.5, 4.4], [4, 5]]) f.chimney(...off(at(M, t), M.n, -b), EAVE + 2.9, EAVE + 5.3, 1.7, 1.1, RED);
+  for (const [t, b] of [[mid - 5.5, 4.4], [4, 5]]) f.chimney(...off(at(M, t), M.n, -b), EAVE + 2.9, EAVE + 5.3, 1.7, 1.1, COPPERY);
 }
 
 function no1(p, f, drop) {

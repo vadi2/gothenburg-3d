@@ -5,7 +5,7 @@ import { edges, rect } from './facade.js';
 
 const metal = (hex) => paint(hex, 'copper'), brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre');
 const TIN = metal('#54595b');
-const GNOME = brick('#8c6250'), GNOME_DARK = brick('#6d493d'), LIME = stone('#cabfa8'), SLATE = paint('#4b5156', 'slate'), FRESCO = plaster('#e9dfc4');
+const GNOME = brick('#8c6250'), GNOME_DARK = brick('#6d493d'), LIME = stone('#cabfa8'), SHEET = paint('#80493f', 'copper'), FRESCO = plaster('#e9dfc4');
 const OAK = paint('#4a3424', 'wood'), OAK_BAR = paint('#694a31', 'wood'), PIPE = paint('#4b4f50', 0), IRON = paint('#25282b', 0), LANTERN = paint('#c8b083', 'paneLit');
 const CAP = paint('#a8382c', 0), SKIN = paint('#d9a988', 0), BEARD = paint('#ece8dc', 0), TOOL = paint('#6a4b30', 0), STEEL = paint('#7d8487', 0), COATS = ['#5d6f7d', '#6d7350', '#7c5f49', '#59616b'].map((h) => paint(h, 0));
 
@@ -35,14 +35,14 @@ function gnome(f, e, u, y, k, act, s) {
   else { arm([0.08, 0.64], [0.34, 0.5]); shape(TOOL, D, [0.36, 0], [0.96, 0], [0.96, 0.36], [0.36, 0.36]); line(STEEL, D + 0.015, [0.3, 0.5], [0.9, 0.42], 0.035); line(LIME, D + 0.01, [0.24, 0.4], [1.12, 0.4], 0.04); } // sawing a plank
 }
 
-/** Tomtehuset, about 1890: red brick with stone bands, oriels, a steep slate roof and a painted frieze of gnomes at work. */
+/** Tomtehuset, about 1890: red brick with stone bands, oriels, a steep roof of red sheet and a painted frieze of gnomes at work. */
 function gnomes(p, f, drop) {
   const R = rect(-8.9, 8.9, -7.8, 7.8), EAVE = 17, F = 14.9, [back, right, front, left] = edges(R), w = { frame: LIME, fw: 0.17, bars: [1, 2], sill: 0.18, lit: 0.5 };
   f.band(R, -drop, 0.9, 0.18, C.granite); f.walls(R, 0.9, 4.3, GNOME); f.band(R, 4.3, 4.7, 0.2, LIME); f.walls(R, 4.7, F, GNOME); f.walls(R, F, EAVE, FRESCO);
   for (const y of [1.9, 2.8, 3.6]) f.band(R, y, y + 0.16, 0.03, LIME);
   for (const y of [8, 11.4]) f.band(R, y, y + 0.22, 0.07, GNOME_DARK);
   f.band(R, F - 0.28, F, 0.16, LIME); f.band(R, EAVE - 0.35, EAVE, 0.55, OAK_BAR);
-  p.walls(p.grow(R, 0.5), EAVE, 21.4, SLATE, p.grow(R, -3.4)); f.hip(-5.5, 5.5, -4.4, 4.4, 21.4, 23, SLATE, { over: 0 });
+  p.walls(p.grow(R, 0.5), EAVE, 21.4, SHEET, p.grow(R, -3.4)); f.hip(-5.5, 5.5, -4.4, 4.4, 21.4, 23, SHEET, { over: 0 });
   const shows = [[front, 5, 2], [left, 4, -1], [right, 4, -1]];
   for (const [e, n, gate] of shows) {
     f.row(e, n, 1.2, 1.7, 2.7, { ...w, arch: true, bars: [1, 2], sill: 0.14, lit: 0.8, skip: (i) => i === gate, margin: 0.5 });
@@ -68,9 +68,9 @@ function gnomes(p, f, drop) {
   // A stepped brick gable over the middle of the street front, dormers beside it and on the sides.
   { const z = 7.95, steps = [[2.6, 18.7], [1.9, 19.8], [1.2, 20.9], [0.55, 21.8]]; let y0 = EAVE;
     for (const [h, y] of steps) { f.block(0, z - 0.4, 0, 1, h * 2, y0, y, 0.4, GNOME); f.back(0, z - 0.4, 0, 1, h * 2, y0, y, GNOME); f.block(0, z - 0.45, 0, 1, h * 2 + 0.16, y, y + 0.14, 0.52, LIME); y0 = y + 0.14; }
-    f.quad(SLATE, [-2.4, 18.6, z - 0.4], [0, 20.8, z - 0.4], [0, 20.8, 4.2], [-2.4, 18.6, 6], [0, 1, 0]); f.quad(SLATE, [2.4, 18.6, z - 0.4], [0, 20.8, z - 0.4], [0, 20.8, 4.2], [2.4, 18.6, 6], [0, 1, 0]);
+    f.quad(SHEET, [-2.4, 18.6, z - 0.4], [0, 20.8, z - 0.4], [0, 20.8, 4.2], [-2.4, 18.6, 6], [0, 1, 0]); f.quad(SHEET, [2.4, 18.6, z - 0.4], [0, 20.8, z - 0.4], [0, 20.8, 4.2], [2.4, 18.6, 6], [0, 1, 0]);
     f.row({ a: [2.2, z], b: [-2.2, z], n: [0, 1], len: 4.4 }, 2, 17.3, 1, 1.35, { ...w, fw: 0.12, sill: 0 }); f.window(0, z, 0, 1, 19.95, 0.55, 0.85, { ...w, arch: true, bars: [0, 1], fw: 0.1, sill: 0 }); }
-  for (const x of [-5.6, 5.6]) f.dormer(x, 7.4, 0, 1, EAVE + 0.4, 1.7, 1.9, 1.8, GNOME, SLATE, { frame: LIME, rise: 0.9, lit: 0.4 });
-  for (const s of [-1, 1]) for (const z of [-3.6, 0, 3.6]) f.dormer(s * 8.5, z, s, 0, EAVE + 0.4, 1.5, 1.8, 1.8, GNOME, SLATE, { frame: LIME, rise: 0.8, lit: 0.4 });
+  for (const x of [-5.6, 5.6]) f.dormer(x, 7.4, 0, 1, EAVE + 0.4, 1.7, 1.9, 1.8, GNOME, SHEET, { frame: LIME, rise: 0.9, lit: 0.4 });
+  for (const s of [-1, 1]) for (const z of [-3.6, 0, 3.6]) f.dormer(s * 8.5, z, s, 0, EAVE + 0.4, 1.5, 1.8, 1.8, GNOME, SHEET, { frame: LIME, rise: 0.8, lit: 0.4 });
   for (const [x, z] of [[-4.6, -2.5], [4.6, -2.5]]) f.chimney(x, z, 20, 24.4, 1.7, 1, GNOME_DARK);
 }
