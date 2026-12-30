@@ -16,12 +16,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gameReady } from './frames.mjs';
+import { packShapes } from './packed-shapes.mjs';
 import { quickRays } from './quick-rays.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
   pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 }
+const pack = (page) => page.evaluate(`(${packShapes})(window.__game.ctx.scene)`);
 const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
 /** Clears away what the page no longer needs, 1 to 2 s. By itself the browser leaves up to 1.5 GB lying about, and a full run has no room for that. */
 export async function tidy(page) {
@@ -79,6 +81,7 @@ async function load(debug) {
     await page.evaluate(`(${quickRays})(window.__game.ctx.THREE); 0`); // 0: what it returns would undo it
     // For the tests that load a city themselves later: run-all.mjs says where to.
     if (process.env.KEEP_BAKED) writeFileSync(process.env.KEEP_BAKED, JSON.stringify(await page.evaluate(() => { const kept = window.__kept; delete window.__kept; delete window.__bake; return kept; })));
+    await pack(page); // 0.4 GB, so that two cities fit on a machine of 16 GB
     await tidy(page); // of what loading left behind, 0.5 GB
     say('ready', '');
     return { page, browser: context.browser(), context, log, close };
@@ -96,6 +99,7 @@ export async function cityPage({ x = 0, z = 0, t = null, draws = false } = {}) {
     [context] = browser.contexts();
     [page] = context.pages();
     ({ log } = given);
+    await pack(page);
     await tidy(page); // of what the test before left behind
     close = async () => {}; // the next test needs it
   } else ({ page, context, log, close } = await load());
