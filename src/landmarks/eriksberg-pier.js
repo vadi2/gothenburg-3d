@@ -2,7 +2,7 @@
 // two ship's propellers on the paving. Place, length, beam, heading and the colours seen from above: the city's aerial photo of 2025 (CC0; docs/reference/eriksberg.md).
 // Two bows moved 1 m off the map's pier. Guesses: all heights, the rigs, the hulls' sides, the hubs under the propellers. No names on the boats.
 // Drawn with the sculptor of landmarks-river.js: u points to the bow, v to port, y up from the water. No three.js or ctx here.
-import { covered, stays } from './eriksberg-ships.js';
+import { covered, outline, placed, stays } from './eriksberg-ships.js';
 import { ANTIFOUL, CREAM, DARK, PLANK, STEEL, WOOD, house, hull, mast, rails } from './ship-parts.js';
 
 const WHITE = '#e9e9e4', PALE = '#d3d6d2', NAVY = '#27476e', BLUE = '#2f7fb8', SEA = '#3f8f8c', TARP = '#7c8a90', SAND = '#c9b48c', PINK = '#b8565e', GLASSY = '#2b3940', ALU = '#c9ccca';
@@ -24,14 +24,11 @@ const BOATS = [
   { bow: [-3034.4, 792.4], stern: [-3021.4, 791.3], beam: 3.8, build: sailer, high: 15, hood: BLUE, sail: BLUE, spec: { floor: SAND, stern: 0.3 } },
   { bow: [-3031.3, 805.1], stern: [-3013.3, 801.6], beam: 5, build: cruiser, spec: { deck: 1.5, bow: 1, stern: 0.1, transom: 0.8, bulwark: 0.3, floor: '#8f8578', boot: ANTIFOUL } },
   { bow: [-3030.2, 810.2], stern: [-3018.5, 809.3], beam: 3.2, build: sailer, high: 14, spec: { transom: 0.15, stern: 0.25 } },
-  { bow: [-3028.6, 821.3], stern: [-3011.2, 814.2], beam: 6.1, build: broad, spec: { deck: 1.4, bow: 0.8, transom: 0.92, fine: 3.2, floor: PALE } },
+  { bow: [-3028.6, 821.3], stern: [-3011.2, 814.2], beam: 6.1, build: broad, spec: { deck: 1.4, bow: 0.8, transom: 0.92, fine: 3.2 } },
   // the second pier: the old ferry with tables on deck, and the blue and white boat south of it
-  { bow: [-3013.6, 698.2], stern: [-3009.3, 721.8], beam: 8.4, build: tables, fast: false, spec: { deck: 1.9, bow: 0.5, stern: 0.3, hull: WHITE, boot: BLUE, transom: 0.45, bulwark: 0.5, fine: 2.8, floor: PALE } },
+  { bow: [-3013.6, 698.2], stern: [-3009.3, 721.8], beam: 8.4, build: tables, fast: false, spec: { deck: 1.9, bow: 0.5, stern: 0.3, boot: BLUE, transom: 0.45, bulwark: 0.5, fine: 2.8 } },
   { bow: [-2994.6, 766.7], stern: [-2999.1, 753.6], beam: 4.6, build: motor, cloth: BLUE, fast: false, spec: { deck: 1.3, bow: 0.7, floor: BLUE } },
-].map((b) => {
-  const { bow: [x0, z0], stern: [x1, z1] } = b;
-  return { ...b, spec: { ...SMALL, ...b.spec }, e: (x0 + x1) / 2, n: -(z0 + z1) / 2, angle: Math.atan2(z1 - z0, x0 - x1), half: Math.hypot(x0 - x1, z0 - z1) / 2 };
-});
+].map((b) => placed({ ...b, spec: { ...SMALL, ...b.spec } }));
 
 /** Its middle is in the water beside the pier, where the ground of the map is as high as the quay. */
 export const PIER_BOATS = { name: 'Boats at the first pier, Eriksberg', e: -3036, n: -768, afloat: true, build: fleet };
@@ -42,7 +39,8 @@ const PIER_TOP = 1.8; // m over the water
 
 function fleet(s) {
   s.finish([WHITE, PALE, NAVY, BLUE, SEA, TARP, SAND, PINK, ALU, ANTIFOUL, CREAM, '#a9aeaa'], 0.4);
-  const solids = BOATS.map(({ e, n, angle, half, beam, build, spec, fast = true, ...look }) => {
+  const solids = BOATS.map((boat) => {
+    const { e, n, angle, half, beam, build, spec, fast = true, ...look } = boat;
     s.at(e, n, angle);
     const m = { s, L: half, B: beam / 2, glass: PANE, ...hull(s, half, beam / 2, spec), ...look };
     build(m);
@@ -50,8 +48,7 @@ function fleet(s) {
       s.rope([half * 0.93, d * 0.2, m.rail(half * 0.93)], [half + 2, d * 2.2, PIER_TOP]);
       s.rope([-half * 0.97, d * m.side(-half * 0.97) * 0.9, m.rail(-half)], [-half - 4, d * 2.4, -0.1]);
     }
-    const c = Math.cos(angle), k = Math.sin(angle), us = Array.from({ length: 9 }, (_, i) => (i / 4 - 1) * half * 0.995);
-    return [...us.map((u) => [u, -m.side(u)]), ...us.reverse().map((u) => [u, m.side(u)])].map(([u, v]) => [e + u * c - v * k, n + u * k + v * c]);
+    return outline(boat, m, 4);
   });
   s.at(0, 0, 0);
   return solids;
@@ -129,7 +126,7 @@ function broad(m) {
 function tables(m) {
   const { s, L, B, deck } = m, y = deck(0), a = house(m, -L * 0.8, L * 0.8, B * 0.86, y, 2.4, WHITE, PALE, { nose: 2.4, step: 1.8 });
   const ring = [[-L * 0.78, -B * 0.8], [L * 0.6, -B * 0.8], [L * 0.78, -B * 0.4], [L * 0.78, B * 0.4], [L * 0.6, B * 0.8], [-L * 0.78, B * 0.8]];
-  ring.forEach((p, i) => { const q = ring[(i + 1) % ring.length], n = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 2)); for (const h of [0.55, 1.05]) s.beam([...p, a + h], [...q, a + h], 0.03, 0.03, ALU, 3); for (let k = 0; k < n; k++) { const at = [p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n]; s.beam([...at, a], [...at, a + 1.05], 0.03, 0.03, ALU, 3); } });
+  s.railing(ring, a, 1.05, ALU);
   s.box(-L * 0.16, L * 0.2, -B * 0.74, B * 0.74, a + 2.3, a + 2.42, NAVY);
   for (const u of [-L * 0.15, L * 0.19]) for (const d of [-1, 1]) s.beam([u, d * B * 0.7, a], [u, d * B * 0.7, a + 2.3], 0.05, 0.05, WHITE, 5);
   for (let u = -L * 0.66; u < L * 0.68; u += 2.3) for (const v of [-B * 0.5, 0, B * 0.5]) { // a table and its two benches
@@ -142,7 +139,7 @@ function tables(m) {
 /** Corners [x, z] of its open edge, without the landward side, and the gap in it where the ferry lies. */
 const EDGE = [[-3074.1, 736.7], [-3078.4, 743.6], [-3073.4, 746.3], null, [-3070.4, 747.9], [-3065.1, 750.7], [-3061.5, 744.5], [-3064.7, 742.6]];
 const PILES = [[-3077.3, 738.6], [-3062.3, 742.1]]; // two piles that hold it, with pale caps
-const STAGE_TOP = 1.28; // m over the water, as the deck lies
+const STAGE_TOP = 1.79; // m over the water, as the deck lies
 
 export const STAGE = { name: "The ferry's stage at Eriksberg", e: -3069, n: -752, afloat: true, build(s) {
   s.finish([ALU, WHITE], 0.4);
@@ -168,11 +165,10 @@ export const SHIP_PROPELLERS = PROPELLERS.map(({ at: [x, z], r, turn, paint, hub
   s.beam([0, 0, -0.3], [0, 0, LIFT - 0.35], 0.75, 0.6, '#8f8c85', 14, true); s.beam([0, 0, LIFT - 0.45], [0, 0, LIFT + 0.35], 0.52, 0.44, hub, 14, true); s.beam([0, 0, LIFT + 0.35], [0, 0, LIFT + 0.75], 0.44, 0.1, hub, 14, true);
   const N = 8, M = 4;
   for (let b = 0; b < 4; b++) {
-    const c = Math.cos((b * Math.PI) / 2), k = Math.sin((b * Math.PI) / 2);
+    s.at(x, -z, turn + (b * Math.PI) / 2);
     const row = (t, up) => Array.from({ length: M + 1 }, (_, j) => {
       const o = (j / M) * 2 - 1, d = 0.4 + (r - 0.4) * t, half = r * 0.3 * Math.sqrt(Math.max(0, 1 - ((t - 0.62) / (t < 0.62 ? 0.86 : 0.385)) ** 2)), pitch = 1 - 0.6 * t, across = half * o + r * 0.07 * t * t;
-      const p = [d, across * Math.cos(pitch), LIFT + across * Math.sin(pitch) + up * 0.06 * (1 - o * o) * (1.2 - t)];
-      return [p[0] * c - p[1] * k, p[0] * k + p[1] * c, p[2]];
+      return [d, across * Math.cos(pitch), LIFT + across * Math.sin(pitch) + up * 0.06 * (1 - o * o) * (1.2 - t)];
     });
     for (const up of [1, -1]) s.grid(Array.from({ length: N + 1 }, (_, i2) => row(i2 / N, up)), () => paint, up < 0);
   }

@@ -6,13 +6,14 @@ import { overStage } from '../src/bridges/eriksberg-deck.js';
 import { planPiers } from '../src/bridges/piers.js';
 import { buildShore } from '../src/bridges/shore.js';
 import { pointInRing } from '../src/core/geo.js';
+import { DROP } from '../src/core/low-water.js';
 import { openCity, readLayer } from './lib/sense.mjs';
 
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
 const { buildings } = readLayer('buildings'), { segments } = readLayer('roads'), { water } = readLayer('water'), { lines } = readLayer('furniture');
 const city = openCity({ buildings, segments, water });
-const piers = planPiers(lines, buildShore(water, readLayer('meta').extent_m, () => 0), () => null, () => 0).map((p) => p.edge);
+const plan = planPiers(lines, buildShore(water, readLayer('meta').extent_m, () => 0), () => null, () => 0), piers = plan.map((p) => p.edge);
 
 /** Builds a model with a pen that only notes the corners it is given, [east, north, up]. */
 function draw({ build }) {
@@ -32,6 +33,7 @@ all('every hull lies in the water, in no house', wrong((e, n) => !city.wetAt(e, 
 all('none lies in a pier', wrong((e, n) => piers.some((r) => pointInRing(e, -n, r))));
 all('none lies in another', wrong((e, n, i) => boats.rings.some((o, j) => j !== i && pointInRing(e, n, o.flat()))));
 all("the map's small boats keep away from it", wrong((e, n) => !byFirstPier(e, -n)));
+check('the four berths the map had there are left out', [[-3122.7, 797.4], [-3091.6, 751.9], [-3055.3, 777.3], [-2997.1, 759.3]].every(([x, z]) => byFirstPier(x, z)), 'four places');
 check('elsewhere they stay', !byFirstPier(-2979.8, 762.2) && !byFirstPier(-2905, 690), 'two places');
 const { moored } = JSON.parse(readFileSync(new URL('../src/features/boats.data.json', import.meta.url)));
 const left = []; for (let i = 0; i < moored.length; i += 4) { const x = moored[i + 1] / 10, z = -moored[i + 2] / 10; if (!byFirstPier(x, z) && boats.rings.some((h) => h.some(([e, n]) => Math.hypot(e - x, n + z) < 6))) left.push(`${x} ${z}`); }
@@ -41,12 +43,16 @@ const own = piers.filter((r) => pointInRing(-3070, 742, r));
 check("one stage, not the map's as well", own.length === 1, `${own.length}`);
 const rails = stage.points.filter(([, , y]) => y > 1.5 && y < 2.5), off = rails.filter(([e, n]) => !pointInRing(e, -n, own[0] ?? []));
 check('its rails stand on it', rails.length > 20 && !off.length, `${rails.length} points, ${off.length} beside it`);
+const feet = Math.min(...stage.points.filter(([, , y]) => y > 0).map((p) => p[2])) - DROP, deck = plan.find((p) => p.edge === own[0]);
+check('their posts start at its deck, which goes down to the water', Math.abs(feet - (deck?.y ?? 9)) < 0.1 && deck.solid, `${feet.toFixed(2)} m, the deck ${deck?.y.toFixed(2)}`);
 check('its piles stand in the water beside it', stage.rings.length === 2 && stage.rings.every((r) => r.every(([e, n]) => city.wetAt(e, -n)) && !pointInRing(r[0][0] + 0.4, -r[0][1] - 0.4, own[0] ?? [])), `${stage.rings.length}`);
 const ways = segments.filter((s) => s.t === 'road' && overStage(s.p[s.p.length - 2] / 10, -s.p[s.p.length - 1] / 10));
 check("the map's way over it is found", ways.length === 1, `${ways.length}`);
 
 for (const [i, { points, rings: [ring] }] of props.entries()) {
-  const { e, n, name } = SHIP_PROPELLERS[i], r = Math.max(...points.map(([a, b]) => Math.hypot(a - e, b - n)));
-  check(`${name}: on land, in no house, as wide as on the photo`, r > 2.6 && r < 3 && round(ring).every(([a, b]) => !city.wetAt(a, -b) && !city.buildingsAt(a, -b).length), `${(r * 2).toFixed(1)} m across`);
+  const { e, n, name } = SHIP_PROPELLERS[i], r = Math.max(...points.map(([a, b]) => Math.hypot(a - e, b - n))), low = Math.min(...points.map((p) => p[2])), high = Math.max(...points.map((p) => p[2]));
+  check(`${name}: standing on land, in no house, as wide as on the photo`, r > 2.6 && r < 3 && low < 0 && high < 2.6 && round(ring).every(([a, b]) => !city.wetAt(a, -b) && !city.buildingsAt(a, -b).length), `${(r * 2).toFixed(1)} m across`);
 }
+const text = (f) => readFileSync(new URL(`../src/features/${f}.js`, import.meta.url), 'utf8').replace(/^import .*$/gm, '');
+check('the game draws them all and leaves the berths out', ['PIER_BOATS', 'STAGE', 'SHIP_PROPELLERS'].every((n) => text('landmarks-river').includes(n)) && text('boats').includes('!byFirstPier(') && PIER_BOATS.afloat && STAGE.afloat, 'landmarks-river.js and boats.js');
 process.exit(failed ? 1 : 0);

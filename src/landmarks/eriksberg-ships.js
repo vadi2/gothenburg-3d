@@ -19,10 +19,18 @@ const SHIPS = [
   { bow: [-2885.6, 786.8], stern: [-2894, 764.2], beam: 5, build: workBoat, spec: { deck: 1.3, bow: 0.9, stern: 0.2, hull: '#33483f', boot: ANTIFOUL, floor: SEA, transom: 0.7, bulwark: 0.4, fine: 3.5 } },
   { bow: [-2887.7, 765.9], stern: [-2882.7, 780.9], beam: 4.4, build: covered, spec: { deck: 1.1, bow: 0.8, stern: 0.3, hull: '#e2e0d6', boot: ANTIFOUL, floor: PLANK, transom: 0.45 } },
   { bow: [-2838.8, 760.2], stern: [-2826, 794.4], beam: 9.6, build: tender, spec: { deck: 2.6, bow: 2, stern: 0.7, hull: '#5d7f6d', boot: ANTIFOUL, floor: SEA, transom: 0.6, bulwark: 0.8, raised: [0.12, 1.6] } },
-].map((ship) => {
+].map(placed);
+
+/** With its middle, its heading and half its length, from where bow and stern are. */
+export function placed(ship) {
   const { bow: [x0, z0], stern: [x1, z1] } = ship;
   return { ...ship, e: (x0 + x1) / 2, n: -(z0 + z1) / 2, angle: Math.atan2(z1 - z0, x0 - x1), half: Math.hypot(x0 - x1, z0 - z1) / 2 };
-});
+}
+/** The outline [east, north] of a hull along its rail, in 2 x `parts` steps a side. */
+export function outline({ e, n, angle, half }, { side }, parts) {
+  const c = Math.cos(angle), k = Math.sin(angle), us = Array.from({ length: 2 * parts + 1 }, (_, i) => (i / parts - 1) * half * 0.995);
+  return [...us.map((u) => [u, -side(u)]), ...us.reverse().map((u) => [u, side(u)])].map(([u, v]) => [e + u * c - v * k, n + u * k + v * c]);
+}
 
 /** One model for them all. Its middle is in the water between the jetties, where the ground of the map is as high as the quay. */
 export const ERIKSBERG_SHIPS = { name: 'Ships at Eriksberg', e: -2875, n: -720, afloat: true, build: fleet };
@@ -38,12 +46,12 @@ export const byShips = (x, z) => x > -2960 && x < -2795 && z > 620 && z < 810 &&
 
 function fleet(s) {
   s.finish([WHITE, NAVY, AQUA, SEA, MOSS, HAZE, GREY, STEEL, DARK, BLACK, CREAM, TAR, ROOF, ANTIFOUL, '#3f6350', '#33483f', '#5d7f6d', '#cfd3cc'], 0.42);
-  const solids = SHIPS.map(({ e, n, angle, half, beam, build, spec }) => {
+  const solids = SHIPS.map((ship) => {
+    const { e, n, angle, half, beam, build, spec } = ship;
     s.at(e, n, angle);
     const m = { s, L: half, B: beam / 2, glass: PANE, ...hull(s, half, beam / 2, spec) };
     build(m);
-    const c = Math.cos(angle), k = Math.sin(angle), us = Array.from({ length: 13 }, (_, i) => (i / 6 - 1) * half * 0.995);
-    return [...us.map((u) => [u, -m.side(u)]), ...us.reverse().map((u) => [u, m.side(u)])].map(([u, v]) => [e + u * c - v * k, n + u * k + v * c]);
+    return outline(ship, m, 6);
   });
   s.at(0, 0, 0);
   return solids;
