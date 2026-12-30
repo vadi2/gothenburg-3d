@@ -287,14 +287,15 @@ export function facade(p, seed = 1, litGlass = ROOM) {
         for (const q of [[v0, m], [v1, m]]) f.quad(hex, P(u, y0, q[0]), P(u + s * over, y0, q[0]), P(u + s * over, y1, q[1]), P(u, y1, q[1]), down); // underside of the verge
       }
     },
-    /** Roof round a courtyard: rises from the outer ring to a ridge half way and falls to the inner ring (same corner order). */
+    /** Roof round a courtyard: rises from the outer ring to a ridge half way and falls to the inner ring (same corner order).
+     * `hex` is one colour, or (side, inward) => colour. */
     courtRoof(outer, inner, y0, y1, hex, over = 0.5) {
       const o = p.grow(outer, over), c = p.grow(inner, -over * 0.6), k = outer.map((v, i) => [(v[0] + inner[i][0]) / 2, (v[1] + inner[i][1]) / 2]);
-      const at = (v, y) => [v[0], y, v[1]];
+      const at = (v, y) => [v[0], y, v[1]], colour = typeof hex === 'function' ? hex : () => hex;
       o.forEach((_, i) => {
         const j = (i + 1) % o.length;
-        f.quad(hex, at(o[i], y0), at(o[j], y0), at(k[j], y1), at(k[i], y1), [0, 1, 0]);
-        f.quad(hex, at(c[i], y0), at(c[j], y0), at(k[j], y1), at(k[i], y1), [0, 1, 0]);
+        f.quad(colour(i, false), at(o[i], y0), at(o[j], y0), at(k[j], y1), at(k[i], y1), [0, 1, 0]);
+        f.quad(colour(i, true), at(c[i], y0), at(c[j], y0), at(k[j], y1), at(k[i], y1), [0, 1, 0]);
         f.quad(C.trim, at(o[i], y0), at(o[j], y0), at(outer[j], y0), at(outer[i], y0), [0, -1, 0]);
         f.quad(C.trim, at(c[i], y0), at(c[j], y0), at(inner[j], y0), at(inner[i], y0), [0, -1, 0]);
       });

@@ -7,7 +7,7 @@ import { HILL, NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } 
 import { inflate } from '../core/unpack.js';
 import { lowRings } from '../core/low-water.js';
 import { KARRALUND_GROUND } from '../yards/karralund-grounds.js';
-import { HEATHS } from '../yards/park-ground.js';
+import { HEATHS, LEAF_FLOORS } from '../yards/park-ground.js';
 import { SLOTTSSKOGEN_GROUND } from '../yards/slottsskogen-ground.js';
 
 // Start the download with the other layers instead of waiting for our turn to build.
@@ -186,6 +186,7 @@ function mapWoods(ctx) {
       g.globalCompositeOperation = 'lighter'; // some rocks and slopes lie in a wood
       g.fillStyle = '#f00';
       for (const w of [...trees.woods, ...trees.groves]) fill(w.r);
+      for (const ring of LEAF_FLOORS) fill([ring.flatMap(([x, z]) => [10 * x, -10 * z])]);
       g.globalCompositeOperation = 'multiply'; // takes the red alone away: the soil stays
       g.fillStyle = '#0ff';
       for (const [, ring] of [...SLOTTSSKOGEN_GROUND, ...KARRALUND_GROUND]) fill([ring.flatMap(([x, z]) => [10 * x, -10 * z])]); // laid by pitches.js, but wood on the map: no ferns there
