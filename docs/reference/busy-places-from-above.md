@@ -50,6 +50,7 @@ Game: 30,455 facing yaw 60; 60,480 from 25 m up facing yaw 20; 45,455 from 187 m
 
 ## Liseberg's gate (row 182: roofs built since, the floor not)
 Game: 1440,1120 facing yaw 205; 1420,1110 from 22 m up facing yaw 190. Towers, screen, columns and the places of the booths are right ([from the street](parks-and-liseberg.md)).
+**Built since (T23, #2717)**: the planted roofs, the double booth, the grey gate roof, the hall with its dome; "in the game" is how it was. Left: the floor behind the gate, now one soft pinkish field, and a strip of lawn before Svenska Mässan.
 
 - **The ticket booths have planted roofs**, brown-green stonecrop (a) `#5f5a41` to `#69614c`, with a scalloped rim about half a metre wide in pale pink-white `#bdafa5` and a small square lantern of glass in the middle, about 1 x 1.5 m. Each is oval with its rim, about 5 m wide and 6.5 m from the street towards the park (game round, 4.8 m). So in 2021 and in 2025. In the game flat and white, a stripe-like crown on top.
 - **East of the gate one double booth** of the same kind, 10 x 6.5 m, middle (1454,1135.5). In the game two mint-green domes, which a photo of 2018 shows: they are gone.

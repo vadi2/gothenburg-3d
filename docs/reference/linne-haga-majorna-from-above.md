@@ -58,11 +58,11 @@ Game: -262,540 from 30 m up facing yaw 235; -282,545 facing yaw 215.
 - **Gegerfeltska villan's roof** is pale: near-white in 2021, `#c3c8cc` to `#d3d8dc`, pale blue-green in 2025, `#bacac9`, when a scaffold with white cloth stood round the house. *Game*: blue-grey.
 
 ## Kungsladugårdsskolan (-2700,2480; row 228)
-**Built (T39)**: the copper boxes, the yard's grey ground with its hedges and play strip, worn earth behind the trees. Left: the mounds and play places there, the pale slopes to the yard, the strip's red-brown colour, the round frame. "Game" below is the state before.
+**Built (T39)**: the copper boxes, the yard's grey ground with its hedges and play strip, worn earth behind the trees. Left: the mounds and play places there, the pale parts of the roof, the strip's red-brown colour, the round frame. "Game" below is the state before.
 
 Game: -2650,2500 from 224 m up, straight down; -2640,2560 from 45 m up facing yaw 310. For the school itself see [Playgrounds and small places](playgrounds-and-small-places.md).
 
-- **The roof is a set of gables, not a lid**: dark blue-grey slate on the outer sides, `#142a37` in shade, paler to the yard, `#929c9d`. The high north-west wing has a hipped roof of its own with a long low strip along it.
+- **The roof is a set of gables, not a lid**: dark blue-grey slate, `#142a37` in shade, `#63747c` in sun, and pale grey parts (sheet, a), `#a8b3b3` to `#c7c9bc` in sun: the north wing's slope to the yard, the low strip along the north-west wing's yard side, the street side of the south-west wing. The high north-west wing has a hipped roof of its own with a long low strip along it.
   About twenty **mint green copper boxes** (vents and hatches) sit along the ridges and eaves. *Game*: plain dark hipped roofs of one tone, one turret, no boxes.
 - **The yard is pale grey asphalt**, `#b3aeaa`, not sand. In it: a many-sided place about 19 m across with low walls or hedges on two sides and a round wooden frame of 5 m in it, middle (-2698,2471); a strip of red-brown rubber 40 x 6 m with things to
   climb on, from (-2699,2506) to (-2670,2474); a few thin trees in a row at (-2716,2490) and a round bed of 9 m with a ring of logs (-2714,2507). *Game*: pink-beige sand with some playthings, thin trees and a curved path of slabs; of the ground, only the grey wedge of asphalt along the south-east side is right.
