@@ -323,8 +323,8 @@ try {
         [[2171.2, 2108.3], [2178.5, 2105.1], [2184.6, 2099.1], [2193, 2087.4], [2200.9, 2075.8], [2209.7, 2062.4]]];
       return ways.flatMap((way) => [way, [...way].reverse()]).map((way) => {
         const [a, b] = way, top = !ways.includes(way), end = way[way.length - 1];
-        const deck = ctx.bridges.list.reduce((y, d) => d.pts.reduce((m, q) => (Math.hypot(q.x - a[0], q.z - a[1]) < 1.5 ? Math.max(m, q.y) : m), y), ctx.groundAt(...a));
-        p.spawn(...a, Math.atan2(b[0] - a[0], b[1] - a[1])); p.position.y = top ? deck : ctx.groundAt(...a);
+        const from = top ? ctx.heightAt(...a, 40) : ctx.groundAt(...a); // 40 m: from above, the highest there is
+        p.spawn(...a, Math.atan2(b[0] - a[0], b[1] - a[1])); p.position.y = from;
         let k = 1, n = 0;
         for (; n < 60 * 60 && k < way.length; n++) {
           const dx = way[k][0] - p.position.x, dz = way[k][1] - p.position.z;
@@ -333,7 +333,7 @@ try {
           p.autopilot = { steer: Math.max(-1, Math.min(1, off * 2)), throttle: p.speed < (Math.abs(off) > 0.5 ? 1.2 : 3) ? 0.6 : -0.2 };
           ctx._update(1 / 60);
         }
-        return { there: k === way.length, y: Math.round((p.position.y - ctx.groundAt(...end)) * 10) / 10 };
+        return { there: k === way.length, high: !top || from - ctx.groundAt(...a) > 4, y: Math.round((p.position.y - ctx.groundAt(...end)) * 10) / 10 };
       });
     });
     // Over Älvsborgsbron from hill to hill, both ways, on the right-hand carriageway: high enough for ships, no steep slopes, no stops.
@@ -691,7 +691,7 @@ try {
       `${below.holes.shut} of ${below.holes.rides} rides shut ${below.holes.at}, ${below.holes.open} of ${below.holes.edges} edges open`);
     check('one cannot ride through the doors at the end of a bridge', below.doors.every((out) => out > 0.1 && out < 1.5), `${below.doors.join(', ')} m from the wall`);
     check('footbridges do not end in the air', below.loose.length <= 10, `${below.loose.length}: ${below.loose.join(' ')}`);
-    check('ramps and stairs lead up to Hisingsbron, a footbridge and Sankt Sigfridsgatan, and down again', below.ramps.every((r, i) => r.there && (i % 2 ? r.y < 0.5 : r.y > 4)), below.ramps.map((r) => `${r.there ? 'arrived' : 'stuck'} ${r.y} m up`).join(', '));
+    check('ramps and stairs lead up to Hisingsbron, a footbridge and Sankt Sigfridsgatan, and down again', below.ramps.every((r, i) => r.there && r.high && (i % 2 ? r.y < 0.5 : r.y > 4)), below.ramps.map((r) => `${r.high ? '' : 'began on the ground, '}${r.there ? 'arrived' : 'stuck'} ${r.y} m up`).join(', '));
     check('Älvsborgsbron carries you high over the river', below.high.every((r) => r.metres > r.of - 10 && r.top > 40 && r.steep < 0.15), JSON.stringify(below.high));
     check('street furniture is solid', Object.values(posts).every((r) => r.rides > 5 && r.met > r.rides * 0.8) && sum('through') === 0, `${sum('through')} of ${sum('rides')} rides went through; ${Object.entries(posts).map(([k, r]) => `${k} ${r.met}/${r.rides}`).join(', ')}`);
     check('street furniture rarely stops the bike', sum('stopped') < sum('rides') * 0.15, `${sum('stopped')} of ${sum('rides')} rides: ${Object.entries(posts).filter(([, r]) => r.stopped).map(([k, r]) => `${k} ${r.stopped}`).join(', ')}`);
