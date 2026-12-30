@@ -20,10 +20,10 @@ export const BEDS = [
 ];
 export const HIGH = 0.42, THICK = 0.3; // m, the rim
 /** What stands among the shrubs, and how far they keep from it, m: the tree by the footbridge ("quay" in pipeline/small_parks.py) and two street lamps. */
-const STANDING = [[137.6, 31.2, 1.4], [97.5, 44.1, 0.7], [102, 59.3, 0.7]];
+const STANDING = [[137.6, 31.2, 1.4], [97.5, 44.1, 0.6], [102, 59.3, 0.6]];
 /** Long benches without a back, from end to end. */
 export const LONG_BENCHES = [[[158.5, 24.5], [168.3, 21.5]], [[157.8, 31], [161.2, 30]]];
-const SHORT = 1; // m
+const SHORT = 0.6; // m
 const HALF = 0.95, OUT = 0.42, REACH = 1.3; // m: half a bench, from the rim to its middle, and from the rim to where the map has it
 
 /** Sides of a ring: from, to, direction, length and which way is out. */

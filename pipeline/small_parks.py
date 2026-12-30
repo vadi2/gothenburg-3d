@@ -107,8 +107,9 @@ MORE = [(-1649.8, 3090.2)]
 FELLED = [(-1579.2, 3100.4), (-1589.6, 3120.4), (-1620, 2363.6), (-1640, 2204.8), (-651.6, 2740.4), (-650, 2745.2),
           (2314.4, 2783.6), (2324.4, 2802.4), (2328.4, 2816.4), (2339.6, 2834.4), (2351.6, 2863.6), (2358.4, 2878.4), (3794.4, -510.4), (3799.2, -500.8), (564, 80), (568.4, 86.8),
           (114, 39.6), (123.2, 53.6), (133.6, 33.6), (136, 39.2), (145.2, 47.2), (147.2, 46.4), (148.4, 36.8), (150.4, 39.6), (152.4, 28.4), (153.6, 35.6), (170.8, 40),
-          (126, 45.6), (161.6, 42), (170, 32.8), (182.8, 19.2), (184, 24.4), (134.8, 30.8), (-304.8, 993.2), (578.8, -38.4), (204.8, 470), (208, 472)]
-# On the lane and beside it, in the pens, on the lawn by Botaniska's glasshouses, on bare ground between railway and motorway, in a car park, by the channel in Trädgårdsföreningen, in the beds and on the paving of Brunnsparken: nothing stands there. The last two stand a few metres aside, in KINDS
+          (126, 45.6), (161.6, 42), (170, 32.8), (182.8, 19.2), (184, 24.4), (134.8, 30.8), (-304.8, 993.2), (578.8, -38.4), (204.8, 470), (208, 472),
+          (586.8, -38.8), (592.8, -38.8), (598.4, -38.8), (603.6, -38.8), (608.4, -38.8), (615.2, -38.8), (565.2, -38.4)]
+# On the lane and beside it, in the pens, on the lawn by Botaniska's glasshouses, on bare ground between railway and motorway, in a car park, by the channel in Trädgårdsföreningen, in the beds and on the paving of Brunnsparken, by Stora Teatern: nothing stands there. (134.8, 30.8), (-304.8, 993.2) and the ones on the canal bank by the station, all with z -38.4 or -38.8, stand beside that, in KINDS
 
 # Woods up to the street and the plots, where the map's wood ends too early, and gaps in it. The western side of Sanna is the edge of the map.
 WOODS = {
@@ -286,7 +287,7 @@ KINDS = {  # trees that are something else than the photo made of them, or that 
             (-316, 971.6), (-317.6, 985.6), (-308.8, 992), (-316.8, 996.8), (-315.6, 1008),  # the grove west of the basin on Haga Kyrkoplan
             (202.8, 488.8), (198, 500.8), (202.8, 474.4), (204.4, 482), (206.4, 465.6)],  # between Stora Teatern and the moat
     "scotspine": [(273.2, 1079.2), (277.2, 1077.6), (285.2, 1080), (278, 1083.6), (284, 1086.4), (279.2, 1089.6), (273.6, 1091.6), (284.8, 1092.4), (280.4, 1093.2)],  # the closed evergreens in Vasaparken
-    "bank": [(532, -37.6), (536.4, -37.6), (542.4, -37.6), (547.2, -37.6), (558, -38), (565.2, -38.4), (570.4, -38), (575.2, -38), (581.2, -38.4), (586.8, -38.8), (592.8, -38.8), (598.4, -38.8), (603.6, -38.8), (608.4, -38.8), (615.2, -38.8)],  # young ones on the canal bank by the station
+    "bank": [(532, -37.6), (536.4, -37.6), (542.4, -37.6), (547.2, -37.6), (558, -38), (565.2, -38), (570.4, -38), (575.2, -38), (581.2, -38), (586.8, -38.4), (592.8, -38.4), (598.4, -38.4), (603.6, -38.4), (608.4, -38.4), (615.2, -38.4)],  # young ones on the canal bank by the station
     "quay": [(137.6, 31.2)],  # by the footbridge; 2.5 m nearer to the canal in reality, where the map's path runs
     "scrub": [(-1896.4, 2860.8), (-1786.4, 2342.4), (-1781.6, 2331.6), (-1781.2, 2338.8), (-1778.8, 2339.2), (-1772.8, 2341.6)],
 }

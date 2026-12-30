@@ -73,6 +73,9 @@ check('No lamp or tree stands in anything on the playground by Näckrosdammen, n
 check('That playground has no ground of the map under it', !landuse.some((l) => l.c === 'playground' && on(9656, -12993, l)), 'landuse.json');
 const bank = readLayer('trees').trees.bank ?? [];
 check('Fifteen young trees stand along the canal by the station', bank.length === 30 && bank.every((v, i) => (i % 2 ? v > 370 && v < 395 : v > 5300 && v < 6200)), `${bank.length / 2} trees`);
+const rails = readLayer('roads').segments.filter((s) => s.t === 'rail' && !s.tu), toRail = (x, y) => Math.min(...rails.flatMap(({ p }) => Array.from({ length: p.length / 2 - 1 }, (_, i) => Math.sqrt(distSqToSegment(x, y, ...p.slice(2 * i, 2 * i + 4))) / 10)));
+const byTram = bank.flatMap((x, i) => (i % 2 ? [] : [toRail(x, bank[i + 1])]));
+check('Their crowns, 1.4 m to each side, are clear of the trams, 1.33 m', byTram.every((d) => d > 2.74), `${Math.min(...byTram).toFixed(2)} m from the track`);
 const { thicketBushes } = await import('../src/yards/thickets.js');
 const shrubs = thicketBushes({ blockedAt: () => null, nearestRoad: () => null }).filter((b) => b.x > 370 && b.x < 395 && b.z > 505 && b.z < 548);
 check('Trees may stand among the shrubs of the thicket by Avenyn', shrubs.length > 20 && shrubs.every((b) => b.under), `${shrubs.length} shrubs`);
