@@ -39,7 +39,7 @@ export const LOOKS = {
   koYellowCorner: yellow(GREY_BROWN, { turn: [[-754.5, -1583.5], [-749.4, -1609.1], [-771, -1608.7], 6.3] }),
   koRed13: town(['#8f5c49'], { seed: 100, sheet: RED }),
   // Block 5, Utanverket, each roof in its colour on the aerial photo of 2025. The pale houses on Sveagatan, nos. 14 to 22, have a stack of iron balconies each (seen on a photo; which bay is a guess).
-  utRed: pale(RED), utOrange: pale(ORANGE), utBrown: pale('#8d665a'), utMint: pale('#a9c2b8'), utSand: pale('#c4b093'),
+  utRed: pale(RED), utOrange: pale(ORANGE), utBrown: pale('#8d665a'), utMint: pale('#a9c2b8'), utSand: pale('#c4b093'), utLow: { ...pale('#c4b093'), sheet: '#8a5248' },
   utIronRed: pale(RED, 1), utIronOrange: pale(ORANGE, 1), utIronTan: pale('#a67a5c', 1), utIronSlate: pale('#56595c', 1),
   // Block 6, Kastellanen: roofs as on the same photo. The two flat ones, slate and pale, have their colour from the layer 'roofs'.
   koTan: tan(RED), koTanOrange: tan(ORANGE),
@@ -64,6 +64,7 @@ const HOUSES = [
   // Block 5, Utanverket: red brick of 1913 on the corner, the rest pale facing brick, 1899 to 1924.
   [-738, 1492, 'koRed13'], [-719, 1481, 'utRed'], [-697, 1483, 'utOrange'], [-696, 1507, 'utMint'], [-694, 1522, 'utRed'], [-689, 1540, 'utRed'], [-687, 1556, 'utRed'],
   [-694, 1575.5, 'utSand'], [-675, 1571, 'utSand'], [-702, 1587, 'utOrange'], [-696, 1608, 'utBrown'], [-675, 1598, 'utOrange'],
+  [-684.5, 1583.4, 'utLow', 60], // low house in the yard, of about two floors under brown-red sheet: its height is a guess, on the aerial photo of 2025 it lies in the shadow
   [-728, 1515, 'utIronTan'], [-725, 1530, 'utIronRed'], [-721, 1548, 'utIronSlate'], [-718, 1563, 'utIronOrange'], [-714, 1579, 'utIronRed'], [-716, 1602, 'utRed'],
   // Block 6, Kastellanen, 1905 to 1907: brick; the steam bakery of 1900 with its dressed stone.
   [-652, 1433, 'koTan'], [-630, 1445, 'koTan'], [-653, 1481, 'koTan'], [-653, 1500, 'koTanOrange'], [-640, 1519, 'koTanOrange'], [-622, 1509, 'koTanOrange'],
