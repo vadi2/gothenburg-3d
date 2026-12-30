@@ -1,5 +1,5 @@
 # The WebGPU renderer (T103): state
-Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 29 December (up to 99e72cf89). On `main` as an opt-in, `?renderer=webgpu`, by the owner's word of 28 December (pull requests #2332, #2400, #2424, #2443, and the indoor lights of 29 December); it is not the default, and further work goes on in this branch. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
+Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 29 December (up to 5e3df8a09). On `main` as an opt-in, `?renderer=webgpu`, by the owner's word of 28 December (pull requests #2332, #2400, #2424, #2443, #2475); it is not the default, and further work goes on in this branch. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
 
 ## Decisions (26 December)
 1. **What one sees first is rasterised, the light on it is traced.** Not a path tracer for everything, as T27's. Tracing the first hit too would need every surface of the game again as
@@ -142,6 +142,11 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **Light that only three.js' shaders painted** (29 December, at 23:00): gateways, the ground under tram shelters, Nordstan's indoor streets and the road tunnels were black, or nearly. Ceiling lamps of gateways and tubes of shelters are now real lamps
   (`ctx.ceilingLamps`, joined to the street lamps in `stand-in.js`, up to 10 a cell besides the 14 of the street); Nordstan and the tunnels, whose light is part of their colours, glow by them (`gOwn`, `glsl/kinds.js`), also for the rays. By day no lamp burns
   in a gateway. The pieces that `core/perf.js` cuts from a mesh have no name: `nameOf` in `roles.js` gives them that of the mesh. The bike's rear light threw five times too much onto the road.
+- **Lamplight painted on things** (29 December, 22:30): people, bikes, prams, cars (Cinematic) and brick landmarks carried a painted share of the street lamps' light as a glow, besides the real light of our lamps. The painting is left out (`glsl/kinds.js`):
+  they are lit where they stand, dark between two lamps.
+- **Clouds by day** (29 December) have flat feet and heads with shape instead of a grey felt, sharper by a dome of 1024 instead of 512 (sky-and-film.md). About 1.7 times the work of the old ones in the software renderer; on a card not measured.
+- **Dark leaves without a grey veil** (30 December, the bushes on Linnégatan's slope): ferns, wild bushes and beds had a roughness of 0.7, so 5 % of the sky and the sun's gloss lay on leaves that themselves throw back 2 to 3 %. Now they are as dull as
+  the leaves of trees (0.9, `glsl/kinds.js`), and all leaves mirror half as much, since half of what they mirror is other leaves (`gloss` in `light/finish.wgsl`).
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work

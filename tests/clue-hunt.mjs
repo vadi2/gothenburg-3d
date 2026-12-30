@@ -7,7 +7,7 @@ import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { choose, createAlbum, HINTS, north, progress, roughly, startsOn, towards } from '../src/ui/clue-hunt-state.js';
-import { GRADES, isDrawn, stamp } from '../src/ui/clue-hunt-stamps.js';
+import { GRADES, isDrawn, stamp, yearOn } from '../src/ui/clue-hunt-stamps.js';
 import { gameReady, paceFrames, screenshot, startUndrawn, drawOnce } from './lib/frames.mjs';
 
 let pw;
@@ -65,6 +65,7 @@ same('?hunt wins', starts('?hunt', true, 'off'), true);
   const list = [{ id: 'near' }, { id: 'easy', easy: true }, { id: 'far' }], far = ({ id }) => ({ near: 300, easy: 900, far: 5000 })[id], fresh = createAlbum(memory());
   same('the first is an easy one', choose(list, fresh, far).clue.id, 'easy');
   same('but not from the other end of the city', choose([{ id: 'near' }, { id: 'easy', easy: true }], fresh, ({ id }) => ({ near: 300, easy: 4000 })[id]).clue.id, 'near');
+  same('nor a long ride away, with a house right here', choose([{ id: 'here' }, { id: 'easy', easy: true }], fresh, ({ id }) => ({ here: 20, easy: 1800 })[id]).clue.id, 'here');
   fresh.add('easy', '');
   same('then the nearest', choose(list, fresh, far).clue.id, 'near');
   same('not the one put aside', choose(list, fresh, far, new Set(['near'])).clue.id, 'far');
@@ -78,6 +79,7 @@ same('north of the river is Hisingen', clues.filter((c) => north(...story.get(c.
 same('the banks by the bridges', [[-3640, 2330], [-3970, 1490], [7, -350], [-200, -1300], [2500, 1000]].map(([x, z]) => north(x, z)), [false, true, false, true, false]);
 same('round distances', [3, 74, 330, 2480].map(roughly), [10, 70, 350, 2500]);
 same('directions', [towards(0, -5), towards(5, 5), towards(-5, 0)], ['north', 'south-east', 'west']);
+same('the year on a stamp', ['1844–1849', '1906 and about 1946', '1906 och omkring 1946', '1810–1950s', '1810–1950-talet', '1880-talet och 1910-talet', 'probably 1350–1400', '2015, 2024'].map(yearOn), ['1849', '1906', '1906', '1810', '1810', '', '', '2015']);
 check('three different stamps', new Set(GRADES.map((g) => stamp(clues[0], '1874', g))).size === 3);
 
 // ---------- In the game
@@ -168,6 +170,7 @@ async function game() { // The whole game, once
   await guess(page, [-104, 88], [-104, 52]);
   check('found', /Found[^]*Tyska kyrkan[^]*With one hint\. A silver stamp\.\s+Nordstaden: 1 of \d/.test(await card(page)), await card(page));
   same('its story is open', await page.evaluate(() => document.querySelector('#histories .card:not([hidden]) h2')?.textContent), 'Tyska kyrkan');
+  check('so there is no button for it', !(await card(page)).includes('Its story'), await card(page));
   await drawOnce(page);
   await screenshot(page, { path: `${out}/clue-hunt-found.png` });
   await page.keyboard.press('KeyJ');
@@ -179,6 +182,11 @@ async function game() { // The whole game, once
   await screenshot(page, { path: `${out}/clue-hunt-album.png` });
   await page.keyboard.press('Escape');
   same('Escape closes the album and nothing else', [await album_(page), await page.evaluate(() => window.__game.ctx.mode)], [null, 'ride']);
+  // Another building's story, from its sign or the album: the button leads back.
+  await page.evaluate(async () => { const { histories } = window.__game.ctx, tales = histories.make(await histories.fetch()); tales.tell(tales.place('borsen')); });
+  await page.waitForFunction(() => [...document.querySelectorAll('#clue-hunt .acts button')].some((b) => b.textContent === 'Its story' && b.checkVisibility()), null, { timeout: 300_000 });
+  await click(page, 'Its story');
+  same('beside the story of another building the button is back, and opens its own', await page.evaluate(() => document.querySelector('#histories .card:not([hidden]) h2')?.textContent), 'Tyska kyrkan');
   await click(page, 'Next clue');
   const second = await placeOf(page);
   check('the next clue', !!second && second !== 'tyska-kyrkan' && (await card(page)).includes(clues.find(({ id }) => id === second).en[0]), second);
