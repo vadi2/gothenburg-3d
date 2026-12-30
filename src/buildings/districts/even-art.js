@@ -1,7 +1,7 @@
 // Whole walls with the same window at even distances, for houses whose walls all look alike. Drawn with the pens of wall-art.js.
 export const EVEN = {
-  /** Bare brick from the ground to the eaves with rows of windows, `every` metres apart. `rows`: [bottom, height, width] of each, metres under the eaves; `leaves`: panes side by side; `cross`: where a level bar goes, as a part of the height. */
-  evenBrick({ paint, brick, flat, pane, box }, { wall, every, rows, frame, leaves = 2, cross, sill, edge }, { L, eaves, ground }) {
+  /** Bare brick from the ground to the eaves with rows of windows, `every` metres apart. `rows`: [bottom, height, width] of each, metres under the eaves; `leaves`: panes side by side; `cross`: where a level bar goes, as a part of the height; `head`: colour of the lintel. */
+  evenBrick({ paint, brick, flat, pane, box }, { wall, every, rows, frame, leaves = 2, cross, sill, head, edge }, { L, eaves, ground }) {
     const soil = Math.min(ground(0.02), ground(0.98)), n = Math.max(1, Math.round(L / every)), bw = L / n;
     brick(wall); flat(0, L, soil - 0.6, eaves, 0.02);
     if (edge) { paint(edge); flat(0, L, eaves - 0.18, eaves, 0.03); }
@@ -12,6 +12,7 @@ export const EVEN = {
       paint(frame); flat(a, b, y, y + h, 0.035);
       for (let k = 0; k < leaves; k++) pane(a + k * one + 0.08, a + (k + 1) * one - 0.06, y + 0.08, y + h - 0.08, 0.05);
       if (cross) { paint(frame); flat(a, b, y + h * cross - 0.035, y + h * cross + 0.035, 0.065); }
+      if (head) { paint(head); flat(a - 0.15, b + 0.15, y + h, y + h + 0.32, 0.03); }
       if (sill) { paint(sill); box(a - 0.06, b + 0.06, y - 0.1, y, 0.09); }
     }
   },
