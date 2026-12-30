@@ -37,7 +37,7 @@ them (`light.fallen`), the meter takes back 60 % of the difference in stops (`sk
 stays darker than one in the sun, by a third of the stops that its light lacks beyond the first (one and a half when the sun is low), 0.8 at most: until sunset (`sky.shady`).
 **Lifted shade** (`lift.wgsl`, `lifted` in `show.wgsl`): dark surfaces beside bright ones get up to one stop more by day, none at night; the darkest on them less, or the picture has no black and looks as through a veil. How bright the surface is that a pixel belongs to comes from a bilateral grid
 (about 30 x 18 cells, 16 layers of a stop) filled from the glare's quarter picture. Beside a sunlit surface shade is lifted 0.11 to 0.15 stops less than far from it; a camera that moves
-by a pixel changes the lift by 0.0004 stops on average, 0.07 at most (both calculated, the second from saved pictures).
+by a pixel changes the lift by 0.0004 stops on average, 0.07 at most (both calculated for a lift of up to 1.5 stops, the second from saved pictures).
 
 ## Checked (workbench, a synthetic street; software rendering, no speed measured)
 Hours 9..24, rain, fog, mist; still pictures at 100/67/50 %; a moving box and a walking camera: no trails; a fence of 3 cm bars holds at 67 %.
