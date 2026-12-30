@@ -139,7 +139,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 ## T10: trams (1)
 - (-1390, 3090) 45 x 100 m: tram depot: in the game about ten tracks in brown ballast that fan out to the full width; in the photo the tracks lie sunk in a reddish paved yard and are hardly seen, and only the two running tracks have ballast. The steel portals over the yard are bigger in the photo.
 
-## T36: Nordstan, by Hisingsbron, Kvillebäcken (42)
+## T36: Nordstan, by Hisingsbron, Kvillebäcken (36)
 - **(350, -1810)** 60 x 70 m: in the game a low grey shed on bare paving; in the photo a concrete works: a tall mixing tower with a conveyor, a floor white with cement dust and about ten red and blue mixer lorries.
 - **(150, -1300)** 80 x 90 m: in the game concrete slabs with a few loose containers; in the photo a stone yard with eight long heaps of setts and kerbstones, pallets of stone along the street and pale dust on the ground.
 - **(195, -1688)** 60 x 55 m: in the game a smooth cream tent roof; in the photo a stepped flat roof with a small glass pyramid on top and about 600 m2 of solar panels round it.
@@ -148,9 +148,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - **(710, -1555)** 60 x 50 m: in the game a yard with a few containers; in the photo a depot of about 60 yellow, blue, red and white containers in close rows.
 - **(725, -1645)** 40 x 65 m: in the game one long bright red shed; in the photo three separate gabled houses with gaps between them, each half red and half mossy yellow-brown.
 - **(980, -1690)** 110 x 90 m: in the game weedy ground with stone patches and seven groups of containers; in the photo an asphalt yard packed with rows of pallets and stone goods, containers and a white shed at 1015,-1705.
-- **(35, -1025)** 60 x 60 m: in the game slabs and an asphalt blot, no boats; in the photo about 80 sailing boats stand packed on land for the winter.
-- **(63, -1031)** 25 x 18 m: in the game a white roof; in the photo a bright blue tarpaulin hall.
-- **(95, -1075)** 40 x 60 m: in the game the quay round the yellow crane without boats; in the photo about 40 boats on land, packed close.
 - (-790, -2455) 100 x 90 m: in the game scrub on bare ground with a loop of road in it; in the photo an asphalt yard packed with bright green lifting machines, without the loop.
 - (-1939, -1865) 45 x 45 m: in the game lawn with bits of paving; in the photo a car park.
 - (-1553, -1832) 45 x 20 m: in the game plain lawn; in the photo a playground of green rubber and sand circles. The worn oval track of about 70 x 40 m north of it is missing too.
@@ -179,24 +176,11 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (710, -1745) 70 x 80 m: in the game paving with little on it; in the photo a yard crammed with rusty steel, machines and lorries.
 - (780, -1660) 50 x 60 m: in the game an empty paved plot with stray wheel tracks; in the photo a full gravel car park with about 55 cars in rows.
 - (895, -1735) 75 x 60 m: in the game a plain flat roof; in the photo solar panels cover about 1000 m2 of the north side.
-- (5, -1025) 50 x 55 m: in the game paving without boats; in the photo about 60 white boats stand on land beside the bridge.
-- (27, -1030) 10 x 38 m: in the game a red roof; in the photo grey.
-- (28, -1039) 12 x 40 m: in the game a red tiled roof; in the photo grey-green sheet.
 
-## T39: Majorna, Masthugget (13)
-- (-2032, 1118) 38 x 30 m: in the game a patch of speckled scrub (brown and green spots) on a lawn; in the photo a sand playground with equipment and a square hedge maze at its north-west corner.
-- (-1586, 1195) 22 x 65 m: in the game two strips of speckled scrub and lawns beside the football pitch; in the photo one gravel school playground with equipment, benches and play lines.
+## T39: Majorna, Masthugget (3)
 - (-1440, 990) 15 x 12 m: in the game the part of a roof that lies in shadow is pure black, like a hole: the terrace roof here is black from the shadow line on; in the photo shaded roofs stay grey-blue and readable. Same at (-1584,1095), (-1405,960).
-- (-1400, 915) 40 x 60 m: Masthuggstorget: in the game a bare square of chequered slabs with a few trees; in the photo an oval garden (about 30 x 45 m) with ring of hedges and beds round a statue or fountain, trees in the ring, gravel round it, parked cars along both sides.
 - (-2015, 1710) 90 x 90 m: top of the hill: in the game a flat green and red-brown meadow; in the photo grey bare rock and heather with scattered trees.
-- (-1925, 1274) 22 x 38 m: in the game a patch of speckled brown-green scrub between lawns; in the photo a round-edged sand playground in a hedge, and grey asphalt all round it instead of lawn.
-- (-1822, 1221) 17 x 80 m: in the game a plain lawn strip behind the long low house; in the photo a paved roof terrace with planted squares and trees, right up to the rock; the house itself has a raised strip along the ridge with solar panels, plain in the game.
-- (-1772, 1565) 13 x 95 m: in the game plain white flat roofs; in the photo solar panels along the whole of both blocks, about 700 m2, with pale terraces beside.
-- (-1636, 1386) 48 x 60 m: in the game one flat mauve slab with white boxes; in the photo a school with several hipped dark red-brown roofs, solar panels on all of them.
-- (-1636, 1412) 50 x 35 m: in the game lawn with a patch of paving south of the school; in the photo a schoolyard of black asphalt, light slabs and green rubber with play equipment, gravel under trees beyond.
-- (-1222, 1565) 13 x 115 m: in the game a plain blue-grey flat roof; in the photo stepped roof, almost covered with solar panels, with stair heads.
 - (-1158, 1735) 20 x 110 m: in the game a big hall roof with red-green moss and a pale strip along it, beside the blocks; in the photo a garden street with pergola, beds, paths and three small sand playgrounds.
-- (-1130, 1865) 35 x 70 m: in the game one flat dark grey roof with six boxes; in the photo a lower roof of gravel and moss, with a narrow raised floor along the middle and a greenhouse-like lantern in the north.
 
 ## T40: Inom Vallgraven, Vasastaden, Heden, Avenyn (56)
 - **(205, -95)** 110 x 50 m: in the game one flat grey roof; in the photo a U of dark pitched roofs with two deep courtyards and a white pyramid roof between them.

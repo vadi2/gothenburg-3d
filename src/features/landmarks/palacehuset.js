@@ -27,8 +27,8 @@ const LOW = 2.6, HIGH = 3.1; // tops of the shop windows in the pavilions and in
 
 export default [{
   name: 'Palacehuset', at: [232, 15], origin: [204.5, 35], heading: 16.1, door: [31, 1.2], fine: true, build, open: true, solids: [PLAN, VERANDA], // the map's outline lies 2 m further south
-  shops: [counter(SW, [END[0], END[1], END[3], END[4]], END[2], LOW, 3.3, true, { y: 3, out: 0.12 }), counter(SM, [MIDDLE[0], MIDDLE[2]], MIDDLE[1], HIGH, 4.2, true, { y: 3.75, out: 0.12 }),
-    counter(SM, [MIDDLE[4], MIDDLE[6]], MIDDLE[5], HIGH, 4.2, true, { y: 3.75, out: 0.12 }), counter(SE, [ENDS[0], ENDS[1], ENDS[3], ENDS[4]], ENDS[2], LOW, 3.3, true, { y: 3, out: 0.12 })],
+  shops: [counter(SW, [END[0], END[1], END[3], END[4]], END[2], LOW, 3.9, true, { y: 3, out: 0.12 }), counter(SM, [MIDDLE[0], MIDDLE[2]], MIDDLE[1], HIGH, 4.2, true, { y: 3.75, out: 0.12 }),
+    counter(SM, [MIDDLE[4], MIDDLE[6]], MIDDLE[5], HIGH, 4.2, true, { y: 3.75, out: 0.12 }), counter(SE, [ENDS[0], ENDS[1], ENDS[3], ENDS[4]], ENDS[2], LOW, 3.9, true, { y: 3, out: 0.12 })],
 }];
 
 const SASHES = { frame: WALL, bar: SASH, bars: [1, 1], fw: 0.06, out: 0.02, depth: 0.28, thick: 0.05 };
