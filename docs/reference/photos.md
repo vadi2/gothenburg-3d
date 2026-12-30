@@ -150,7 +150,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | klippan-air | goteborg.com guides (`Klippan_Houseofvision_2025_06_04`) | House of Vision, © | Jun 2025 (a), evening | Klippan's houses, the bridge | -3308,1735, 28 m up / 255 |
 | klippan-chapel | goteborg.com guides (`Klippan_Klara-Hammerth_2507-4`) | Klara Hammerth, © | Jul 2025 (a) | S:ta Birgittas kapell from the road | -3365,1815 / 300 (a) |
 | klippan-ferry | goteborg.com guides (`Klippans-farjelage_Per-Pixel-Petersson`) | Per Pixel Petersson, © | before Apr 2021, dusk | The ferry stop and Eriksberg | -3290,1690, 15 m up / 25 (a) |
-| sjofart-front | goteborg.com guides (`Sjofartsmuseet_Klara-Hammerth_2511`) | Klara Hammerth, © | Nov 2025 (a), thin snow | The maritime museum and its tower | -2049,953 / 340 |
+| sjofart-front | goteborg.com guides (`Sjofartsmuseet_Klara-Hammerth_2511`) | Klara Hammerth, © | spring (a: fresh leaves, flowers; 2511 in the file name is probably the upload) | The maritime museum and its tower | -2049,953 / 340 |
 | posthotel | goteborg.com guides (`Clarion-Hotel-post_Peter-Kvarnstrom_2212-1`) | Peter Kvarnström, © | Dec 2022 (a), dusk | The post hotel with winter lights | 395,-62 / 78 (a) |
 | central-roofs | goteborg.com guides (`Scandic-Goteborg-Central-Fasad-och-takterrass-2`) | © the hotel (a) | 2022 (a), dusk | Glass offices and roof terrace by Hisingsbron | 290,-690, 60 m up / 245 (a) |
 | lindholmen-air | goteborg.com guides (`2025_Lindholmen_Goteborgs-Stad`) | Göteborgs Stad, © | 2025 (a), summer | Lindholmen, the river and the sea from about 450 m | -250,-1000 / 225 (a) |
