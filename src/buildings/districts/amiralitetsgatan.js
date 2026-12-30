@@ -1,5 +1,6 @@
 // The block of Enhörningen in Majorna beside the house of 1949 (majorna-forties.js): Amiralitetsgatan 19 of 2021, the younger row north of it, and
 // the yellow house on its south-west corner. docs/reference/majorna-forties.md says what is seen and what is assumed.
+import { inside } from '../shapes.js';
 import { LAMELLA } from '../styles.js';
 import { houseAt, settleHouses } from './settle.js';
 
@@ -42,13 +43,21 @@ const PIECES = [
   [-2241.5, 1197, 'kaptenNorth', 111, 4, 7.4], [-2244.3, 1202.3, 'kaptenNorth', 127, 4, 7.4, [-2249.9, 1196.5]], [-2253.9, 1206, 'kaptenNorthLong', 111, 4, 7.4],
   [-2259.3, 1213.3, 'kaptenNorth', 127, 4, 7.4, [-2265, 1207.5]], [-2263.7, 1214.8, 'kaptenNorth', 111, 4, 7.4],
 ];
+// Roof windows, x, z, …, and the two terraces cut into the slope towards the yard: the city's aerial photo of 2025, moved back by what it leans at that height.
+const PANES = [-2198.7, 1239.1, -2209.6, 1220.2, -2213.3, 1220.8, -2216.3, 1224.1, -2214.7, 1226.6, -2219.5, 1203.5, -2222.5, 1204.1, -2224.3, 1210.1, -2240.5, 1205.4, -2245.5, 1202.4, -2247.5, 1200, -2262.5, 1211.6];
+const TERRACES = [-2211.3, 1229.8, -2220.5, 1213.4];
+/** Those of the places x, z, … that lie on the house `b`. */
+const on = (b, places) => places.flatMap((x, i) => (i % 2 || !inside(b.r[0], x * 10, -places[i + 1] * 10) ? [] : [x, places[i + 1]]));
 export const FLOORS = PIECES.map(([x, z, , , , floor]) => [x, z, floor]);
 
 export function settle(buildings) {
   const found = settleHouses(buildings, [...HOUSES, ...PIECES.map(([x, z, look, h, floors]) => [x, z, look, h, 1, undefined, floors])], LOOKS);
   for (const b of buildings) {
     const piece = LOOKS[b.look] && houseAt(PIECES, b.r[0]);
-    if (piece) { b.e = b.h; b.floor = piece[5]; b.exact = 1; b.doors = piece[6] ?? []; b.pathDoors = undefined; } // measured at the eaves, see isMeasured()
+    if (!piece) continue;
+    b.e = b.h; b.floor = piece[5]; b.exact = 1; b.doors = piece[6] ?? []; b.pathDoors = undefined; // measured at the eaves, see isMeasured()
+    const panes = on(b, PANES), terraces = on(b, TERRACES);
+    b.tops = [...(panes.length ? [{ kind: 'pane', at: panes, w: 0.9, d: 1.1, col: '#5d7688' }] : []), ...(terraces.length ? [{ kind: 'terrace', at: terraces, w: 2.8, d: 2.4 }] : [])];
   }
   return found;
 }
