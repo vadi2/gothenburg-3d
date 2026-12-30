@@ -118,6 +118,8 @@ Seen in colour from every side on the pages under [slottsskogen-cottages], and f
 - **Dalslandsstugan**: grey boards, white windows with six and nine panes, two low floors, brown-red tiles, white chimney south of the middle, brown door at the north end of the east side; a low shed behind; the same kind of fence.
 - **Hallandsgården**: bright red boards, one floor and an attic, orange tiles, white barge boards, two porches with a gable and an opening like a keyhole on the west side; a millstone for a table.
 - **Gräfsnäsgården**: red, not dark; two low floors, broad white boards on the corners and in the middle of the gable, brown-red tiles, three dark chimneys, a white gabled porch on posts. The low house beside the round lawn: orange tiles, four windows and a grey-green door.
+- **The old police station** (-1110,2293), 1905 by J E Billing, now a museum: white battens on a stone foot, orange-red tiles, broad white barge boards, the north gable clipped, with a board "POLIS-STATION" and two shuttered windows. On the west front a door with red panes under a small gable with red sheet cheeks, then a flat arch over two red-barred windows with a shutter between them, then the short arm's steep gable with one arched window. A veranda with turned white balusters between them, wooden steps to the north. Eaves from the city's base map; the east and south windows are guesses. Built in `landmarks/slottsskogen-police.js` from [slottsskogen-police].
+
 Not modelled: the dark log shed near Dalslandsstugan, whose place no source gave.
 
 In all, 1,107 houses under 400 m² have no class and a guessed height of 9.5 m or more. Many are ordinary town houses, so a cap should cover parks and gardens only (a).
