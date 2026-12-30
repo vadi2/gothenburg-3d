@@ -46,6 +46,7 @@ GONE = [*MEADOWS, (2620, 107),  # a school stands there now
         (3703, -291),  # gravel in the shape of a drop, without goals: bjorkekarr_yards.py
         (-1672, 3263)]  # not a pit but the red ground by the pole vault
 MOVED = {(-1619, 3277): (-1615.2, 3274.3, 50.3, 31),  # Slottsskogsvallen's grass, a few metres off in the map: middle, half length and half width in m
+         (-1611, 1190): (-1610.4, 1188.9, 22.8, 11.2),  # at Masthuggsterrassen: its turf in the photos of 2021 and 2025
          (-941, -2576): (-940.9, -2576.4, 50.5, 30)}
 
 # Not in the map at all: x, y, half length, half width (dm), angle, sport, surface as in pitches.json, off the city's aerial photos.

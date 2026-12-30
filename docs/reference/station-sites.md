@@ -77,7 +77,9 @@ Photo [artisten-pit-2026], 19 November 2026, from the air.
 - North of the old house the **ground floor of the new building**: grey concrete walls and slabs, props, blue sheets (seen).
 - The old house's roof is pale grey sheet with standing seams and **six or more large fields of dark solar panels** on its east wing (seen).
 - (w): the first part of the entrance by the school is cast; the second, towards the new building, is blasted in spring 2027.
-- *Game*: rock, gravel and grass; the roof plain with grey boxes.
+- *Roof, wall and windows* are built (T40, `src/buildings/districts/artisten.js`): seven fields of panels on the eastern wing, placed by fitting the photo to the wing's outline (they fall into two columns 3.5 m wide, the wall's windows 2.7 m apart), two in the middle, three in the west (aerial photo of 2025), the glass over the inner street,
+  three boxes for daylight. Not known: panels on the southern half of the eastern wing, hidden by the crane.
+- *Game, the site*: rock, gravel and grass.
 
 ## Sources
 The Swedish Transport Administration's project news: [Korsvägen in 2026](https://www.trafikverket.se/vara-projekt/projekt-i-vastra-gotalands-lan/vastlanken/nyheter-for-projekt-vastlanken/2026/december/arskronika-korsvagen-2026/),
