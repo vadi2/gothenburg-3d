@@ -282,6 +282,7 @@ import * as orgryte from './orgryte.js';
 import * as oldVillas from './old-villas.js';
 import * as vasaHedenRoofs from './vasa-heden-roofs.js';
 import * as seenFromAbove from './seen-from-above.js';
+import * as innerRoofs from './inner-roofs.js';
 import * as olskroken from './olskroken.js';
 import * as olskrokstorget from './olskrokstorget.js';
 import * as osterOmHeden from './osterOmHeden.js';
@@ -295,6 +296,7 @@ import * as parks from './parks.js';
 import * as railwayWorks from './railway-works.js';
 import * as railwayWorksNorth from './railway-works-north.js';
 import * as ringon from './ringon.js';
+import * as gullbergRoofs from './gullberg-roofs.js';
 import * as rosendal from './rosendal.js';
 import * as sahlgrenskaRoofs from './sahlgrenska-roofs.js';
 import * as sahlgrenskaSouth from './sahlgrenska-south.js';
@@ -776,7 +778,7 @@ const DISTRICTS = [
   molndalTops,
   molndal,
   porslinsfabriken,
-  ringon,
+  ringon, gullbergRoofs,
   rosendal,
   sahlgrenskaSouth,
   sandarna,
@@ -852,6 +854,7 @@ const DISTRICTS = [
   idegranen,
   vasaHedenRoofs, // a few roofs; the walls stay
   seenFromAbove,
+  innerRoofs,
   oldVillas, // no looks, only roofs, after every table with villas
   haga, // last: it has a rule for every house in Haga that no table above has taken
 ];

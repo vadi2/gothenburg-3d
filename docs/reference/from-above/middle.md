@@ -27,18 +27,16 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (1060, 3980) 10 x 220 m: in the game a smeared grey-green band runs dead straight along the ridge from 975,3900 to 1135,4060, with a thin stone edge; in the photo (2021) a broad slope of rough rock with small pines.
 
 ## T02, T46: trees, parks, playgrounds, cemeteries, allotments (6)
-- (-640, 2110) 250 x 200 m: the hill above Per Dubbsgatan: in the game scattered round trees on an even green and red-brown carpet; in the photo close wood and heath with rock showing in many places.
+- (-640, 2110) 250 x 200 m: the hill above Per Dubbsgatan: in the game the ground under the trees is an even green and red-brown carpet; in the photo brown leaf litter and heath, with rock showing in many places.
 - (1890, 2530) 100 x 130 m: in the game allotments are sheds, hedges and a few beds on one lawn; in the photo every plot is densely filled with beds, hedges, fruit trees, greenhouses and paths.
 - (-1150, 3465) 50 x 80 m: allotments: in the game about 25 square plots like a chessboard, apart from each other on a lawn; in the photo over 100 narrow plots, dug and dark, with sheds, barrels, fences.
 - (-180, 3110) 250 x 250 m: Änggårdsbergen: in the game tiny dark bushes (3 m across) far apart on bright green ground; in the photo a closed pine wood with crowns of 6-8 m and no green ground at all.
 - (-1610, 4030) 60 x 220 m: hillside above the motorway: in the game bright green ground with small scattered trees; in the photo close pines and birches between many grey rock outcrops.
 - (-1040, 3690) 80 x 130 m: in the game very small conifers (2-3 m across) in loose rows on a green ground, no rock; in the photo pines of 5-7 m with long bare grey rocks between them.
 
-## T07: houses and yards in no district, and shared roof code (38)
-- **(1090, -1330)** 30 x 35 m: in the game the corner building has the same flat white roof as the wing; in the photo a hipped red-brown metal roof with a small court on top.
-- **(1265, -1320)** 75 x 32 m: in the game a plain dark grey roof; in the photo four solar fields lie on it, about 900 m2.
+## T07: houses and yards in no district, and shared roof code (32)
+- (1085, -1335) 8 x 5 m: the red-brown hipped roof of the corner house by the motorway has a small sunken court on top in the photo; in the game it is whole.
 - **(1150, -1125)** 45 x 45 m: in the game a low grey arm of a shed; in the photo the concrete works: a tall tower, three to four round silos and conveyors, with a shadow right across the motorway.
-- **(1292, -988)** 25 x 60 m: in the game nothing but asphalt; in the photo a big white tent hall.
 - **(1385, -845)** 15 x 50 m: in the game the new railway bridge ends in a bare pink-brown slab, like a plank, that hangs over a lawn with a dark hole at its top; in the photo the deck ends in a round grey wall and a long gravel slope goes down from it.
 - **(60, -170)** 100 x 100 m: in the game one flat grey roof with a scatter of boxes; in the photo a large glass-walled court (25 x 18 m), long white rows of rooflights and parked cars on the roof.
 - **(215, -190)** 100 x 95 m: in the game one flat grey roof with boxes; in the photo bright grey hipped roofs round six deep courtyards, and a 90 m long green copper roof with solar panels along the station side.
@@ -48,16 +46,12 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - **(1615, 1345)** 40 x 20 m: in the game a plain grey sheet roof; in the photo orange tile with copper parts.
 - **(1628, 1652)** 21 x 21 m: in the game there is an empty lawn inside the loop of the roller coaster; in the photo a big eight-sided red tent roof stands there.
 - **(1692, 1580)** 55 x 40 m: in the game one large pale green roof of about 55 x 40 m; in the photo a pile of rock with a small dark house, a sandy scene inside the coaster's bend and one long narrow grey roof in the south.
-- (680, -1115) 75 x 30 m: in the game a pale mint-green pitched roof; in the photo a dark flat roof with plant and a slanting pale blue glass strip.
-- (750, -800) 300 x 110 m: in the game one mottled lilac sheet with loose boxes and a row of pale blue strips; in the photo six long parallel shed roofs, alternately dark violet and pale grey, with sharp ridges.
 - (865, -1110) 40 x 45 m: in the game one small lilac roof inside a loop of road; in the photo a filling station: three pump islands with canopies and a white technical building at 877,-1095.
-- (983, -792) 20 x 20 m: in the game only lorries on a yard; in the photo a white hall stands in front of the big shed, and the shed's south end has a white roof too.
 - (-1395, -228) 60 x 40 m: in the game two bright pale-green roofs; in the photo dark grey-green ones. The school playground and terraces at (-1385,-215) are missing too.
 - (-1276, -192) 110 x 80 m: in the game six short rooflights lie across the hall; in the photo a long ridge structure and two rooflights of about 100 m run lengthwise.
 - (-1066, -31) 70 x 60 m: in the game a dark flat roof with a green rectangle and small cones; in the photo a round planted opening about 25 m across and about 1500 m2 of solar panels.
 - (95, -275) 40 x 50 m: in the game a car deck covered with cars; in the photo the deck carries a huge blue, yellow and red painting, and two round ramp towers stand at 142,-315 and 55,-245.
 - (125, -190) 20 x 90 m: in the game a street with a blue glass strip down the middle; in the photo a broad pink-paved roof terrace with two rows of planting boxes.
-- (1258, -490) 75 x 30 m: in the game a blank pale roof; in the photo two office blocks, each with three deep slots, planted terraces and plant.
 - (-1902, 243) 60 x 55 m: in the game a plain roof; in the photo solar panels in saw-tooth rows cover nearly all of it.
 - (-1800, 60) 4 halls: in the game flat roofs, one pale; in the photo four roofs with raised rooflight ridges and solar panels.
 - (-1664, 55) 30 m across: in the game the top of the round tower Kuggen is pale beige; in the photo dark grey with a glass dome and panels.
@@ -71,7 +65,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (1412, 1282) 30 x 35 m: in the game the low house by the Liseberg tower is white; in the photo its roof is brown sedum.
 - (1548, 1222) 42 x 20 m: in the game the big square in Liseberg is bare grey paving; in the photo a green lawn of artificial grass with seats.
 - (1572, 1330) 30 x 25 m: in the game an empty lawn inside the roller coaster; in the photo a round ride with garden and small houses.
-- (1680, 1520) 25 x 30 m: in the game a pale green roof; in the photo orange tile in the middle, brown planted roof in the west, blue-grey copper in the east.
 - (1780, 1560) 80 x 110 m: in the game the wooden roller coaster Balder stands on a clean bright lawn; in the photo on gravel and paving, dark with timber, with sheds, a wall and trees along the street.
 
 ## T08: river, quays, boats, ponds (21)
@@ -125,11 +118,10 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-1440, 990) 15 x 12 m: in the game the part of a roof that lies in shadow is pure black, like a hole: the terrace roof here is black from the shadow line on; in the photo shaded roofs stay grey-blue and readable. Same at (-1584,1095), (-1405,960).
 - (-2015, 1710) 90 x 90 m: top of the hill: in the game a flat green and red-brown meadow; in the photo grey bare rock and heather with scattered trees.
 
-## T40: Inom Vallgraven, Vasastaden, Heden, Avenyn (25)
+## T40: Inom Vallgraven, Vasastaden, Heden, Avenyn (23)
 - **(205, -95)** 110 x 50 m: in the game one flat grey roof; in the photo a U of dark pitched roofs with two deep courtyards and a white pyramid roof between them.
 - **(230, -60)** 90 x 40 m: in the game grey flat bands and one orange roof with a mint rectangle; in the photo green copper roofs to the west and dark red tile roofs with courtyards to the east.
 - **(500, -80)** 75 x 95 m: in the game the courtyard has a blank grey floor and a black tower block stands at its north-east; in the photo a lower grey block with a bright blue pool, a glass roof and a second open court; roof edges are copper green all round.
-- **(700, -60)** 75 x 35 m: in the game a plain blue-grey roof; in the photo a half-round glass roof on the north side and a dark roof covered with solar panels.
 - **(452, 310)** 35 x 55 m: in the game the park's playground is dry weedy earth with little equipment; in the photo two bright red rubber surfaces, green ground and play equipment.
 - **(760, 120)** 125 x 160 m: in the game the football stadium has a cream roof with a dark brown outer rim; in the photo the whole ring is blue-grey.
 - **(1230, 105)** 270 x 230 m: in the game the arena's roof is dark brown planks; in the photo it is dark blue-grey, and on the west side it hangs from white masts with thick white stays, with ULLEVI GÖTEBORG in big white letters.
@@ -138,7 +130,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - **(1354, 645)** 15 x 115 m: in the game the football ground's west stand has a black roof over only 40 m, with open grass and loose rows of seats at both ends; in the photo a curved blue-grey roof covers the full length of the pitch.
 - **(1350, 1300)** 110 x 60 m: in the game Universeum has a glass field of 45 x 45 m in the middle and bare grey plates either side; in the photo the saw-tooth glass roof is the west third, the middle is a dark flat roof, the east a tilted smooth triangle, pale (its blue is a shadow), with rust-brown roofs along the south.
 - **(1385, 1328)** 26 x 26 m: in the game the ball of Wisdome at Universeum is missing: flat roof with panels there; in the photo a dome of pale triangles about 27 m across (cedar shingles, not glass: [row 196](../lejonet-universeum-roofs.md)).
-- (-37, -28) 20 x 25 m: in the game a black roof; in the photo orange tiles round a blue glazed roof.
 - (85, -75) 85 x 50 m: in the game one flat grey roof with a band of slots; in the photo pitched grey metal roofs round two courts of 15 x 15 m, one with a pale glass roof.
 - (-500, 275) 20 x 110 m: in the game one long pale grey roof; in the photo three parts: dark grey gable to the north, mixed white in the middle, green to the south.
 - (-209, 70) 50 x 30 m yard: in the game a cross wing cuts the courtyard into two; in the photo it is one large U-shaped yard.

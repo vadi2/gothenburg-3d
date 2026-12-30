@@ -83,6 +83,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
       const took = ctx._took, { programs } = renderer.info; // for stutter.js: ms each of them takes, and how many shader programs there are after it
       for (let i = 0, t = performance.now(); i < updaters.length; i++) {
         busy = owners[i];
+        if (ctx._idle?.has(busy)) continue;
         // One broken feature must neither keep the city from starting nor stop the picture afterwards. It is said once, not in every frame.
         try { updaters[i](dt, ctx); } catch (err) { if (!broken.has(i)) { broken.add(i); reportError(err); } }
         const now = performance.now();
@@ -96,6 +97,7 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     _as(name, fn) { const was = building; building = name; try { return fn(); } finally { building = was; } },
     _owners: owners, // the feature each updater belongs to
     _took: null, _built: null,
+    _idle: null, // a test's Set of features that stand still, see LOOKS in tests/lib/city-page.mjs
     /** ms of work done in spare() in this frame. */
     _spared: time.spent,
 
