@@ -4,6 +4,7 @@ const SWITCH = 'g3d-hunt', ALBUM = 'g3d-hunt-album';
 export const HINTS = 3;           // texts of a clue. The first is the clue itself
 export const FAR = 2500;          // m: a clue farther away, or over the river, is offered, not given
 const CLOSE = 60, APART = 250;    // m: a clue is no nearer than that, the first one and the later ones
+const LANDING = 1000;             // m: an easy one this near is the first of all
 const BACK = 600;                 // m: farther than this it does not send anybody while a clue closer than APART is left
 const RIVER = [[-5000, 2010], [-3950, 1800], [-3250, 1300], [-2900, 880], [-2200, 630], [-1500, 470], [-1150, 340], [-800, 160], [-450, -340], [-100, -740], [250, -1040], [950, -1470], [1300, -1750], [1650, -2130], [1700, -6000]]; // x, z of its middle
 const TOWARDS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
@@ -74,14 +75,14 @@ export function north(x, z) {
 }
 
 /**
- * The clue to look for next: the nearest that is not found, neither at the very spot nor one that was just put aside; the first of all an easy one if there is one in reach. Null if all are found.
+ * The clue to look for next: the nearest that is not found, neither at the very spot nor one that was just put aside; the first of all an easy one if there is one near the landing. Null if all are found.
  * One right here comes before one so far off that somebody would have to come back for it.
  */
 export function choose(clues, album, far, aside = new Set()) {
   const left = clues.filter(({ id }) => !album.has(id)).map((clue) => ({ clue, far: far(clue) })).sort((a, b) => a.far - b.far);
   const first = !clues.some(({ id }) => album.has(id)), fresh = left.filter(({ clue }) => !aside.has(clue.id));
   const nearest = (list) => list.find((c) => c.far >= APART && c.far <= BACK) ?? list[0];
-  return (first && fresh.find((c) => c.clue.easy && c.far >= CLOSE && c.far <= FAR)) || nearest(fresh) || nearest(left) || null;
+  return (first && fresh.find((c) => c.clue.easy && c.far >= CLOSE && c.far <= LANDING)) || nearest(fresh) || nearest(left) || null;
 }
 
 /** [found, all] of some clues. */

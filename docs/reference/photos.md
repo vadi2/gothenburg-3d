@@ -6,13 +6,13 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | Name | Page | Author, licence | Date | Shows | Game x,z / yaw |
 |---|---|---|---|---|---|
 | haga-street | [goteborg.com, Haga](https://www.goteborg.com/en/guides/haga) (`Haga_House-of-Vision_2309_08`) | House of Vision/Göteborg & Co, © | Sep 2023 (a, file name) | Haga Nygata at dusk | -395,989 / 268 (a) |
-| haga-above | same page (`..2309_06`) | same | Sep 2023 (a) | Haga Nygata from a window | -790,924, 11 m up / 102 (a) |
+| haga-above | same page (`..2309_06`) | same | Sep 2023 (a) | Haga Nygata from a window | -555,975, 11 m up / 285 (a; corrected on 30 December: the grey wooden house is Haga Nygata 15, the brick on the right Kaptenen) |
 | haga-roofs | [visitsweden.com](https://visitsweden.com/where-to-go/southern-sweden/goteborg/five-shopping-streets-gothenburg/) | Per Pixel Petersson, © | 2018 (a, file name) | Haga roofs and Skansen Kronan | above Haga |
 | magasin-air | [goteborg.com, Magasinsgatan](https://www.goteborg.com/en/guides/magasinsgatan) (`Magasinsgatan_Houseofvision_23_11`) | House of Vision, © | Nov 2023 (a) | Magasinsgatan from above, evening | -205,560, 48 m up / 342 |
 | magasin-yard | same page (`Magasinsgatan_Peter-Kvarnstrom_2304_01`, `_03`) | Peter Kvarnström/Göteborg & Co, © | Apr 2023 (a) | Courtyard cafés | near -250,430 (a) |
 | magasin-roofs | same page (`Magasinsgatan_Houseofvision_23_11_7`) | House of Vision, © | Nov 2023 (a) | The street between roofs and the green dome, from above | not matched |
 | tredje-lang | goteborg.com guides (`Tredje-langgatan_Happy-Visuals_2306_02`) | Happy Visuals, © | Jun 2023 (a) | Tredje Långgatan, evening | about -1000,955 (a) |
-| canal | goteborg.com guides (`Paddan_Klara-Hammerth_2507-3`) | Klara Hammerth, © | Jul 2025 (a) | Tour boat in the canal, from a bridge; probably between Brunnsparken and Drottningtorget (a) | not placed; game water compared at 60,60 / 80 |
+| canal | goteborg.com guides (`Paddan_Klara-Hammerth_2507-3`) | Klara Hammerth, © | Jul 2025 (a) | Tour boat in the canal, from the bridge at Drottningtorget, Hotel Eggers on the right | 430,-29 / 281 (placed on 30 December by the houses; earlier its water was compared at 60,60 / 80) |
 | moat | goteborg.com guides (`Vallgraven_Peter-Kvarnstrom_2305_02`) | Peter Kvarnström, © | May 2023 (a) | Vallgraven, grass banks | not placed |
 | storan | [goteborg.com, Avenyn](https://www.goteborg.com/en/guides/avenyn) (`Stora-Teatern-Copyright-Frida-Winter`) | Frida Winter, © | early autumn | Stora Teatern and an old tram | near 215,440 (a) |
 | avenyn-air | [dagensps.se](https://www.dagensps.se/teknik/goteborgs-paradgata-ska-snyggas-till/) | not stated where I looked, © | late autumn, article 2021 | Avenyn from above Parkgatan; strongly edited colours | 300,445, 85 m up / 143 |
@@ -169,7 +169,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | volvo-hall | goteborg.com guides (`world-of-volvo-photo-rasmus-hjortshoj_0004`) | Rasmus Hjortshøj, © | 2023 or 2024 (a) | World of Volvo across the river | 1722,1922 / 95 (a) |
 | majorna-shop | goteborg.com guides (`Majorna-fran-forr`) | not named, © | not known | A shop for old things in Majorna | about -2822,2340 (a) |
 | slottsberget-lane | goteborg.com guides (`Lindholmen_Klara-Hammerth_2504-6`) | Klara Hammerth, © | Apr 2025 (a) | A lane on Slottsberget, Karlatornet at its end | not placed |
-| haga-banners | goteborg.com guides (`Haga_House-of-Vision_2309_07`) | House of Vision, © | Sep 2023 (a) | Haga Nygata with flags across the street | not placed |
+| haga-banners | goteborg.com guides (`Haga_House-of-Vision_2309_07`) | House of Vision, © | Sep 2023 (a) | Haga Nygata with flags across the street; left the grey boards of no. 15, right the Dickson house Löjtnanten | about -600,970 / 283 (a) (placed 30 December) |
 | linne-south | goteborg.com guides (`Linnegatan_Happy-Visuals_1911_11`) | Happy Visuals, © | 2019 (a), summer | Linnégatan from Järntorget towards the hill | -889,930 / 193 (a) |
 | pond-restaurant | goteborg.com guides (`Slottsskogen_Happy-Visuals_1911_51`) | Happy Visuals, © | Nov 2019 (a) | The big pond and the restaurant | -1235,2574 / 161 (a) |
 | police-cottage | goteborg.com guides (`Slottskogen_Klara-Hammerth_2505-7`) | Klara Hammerth, © | May 2025 (a) | The old police station in Slottsskogen | -1096,2310 / 318 (a) |
@@ -394,6 +394,16 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | av-27 | [Commons: Avenyn 27](https://commons.wikimedia.org/wiki/File:Avenyn_27.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Corner on Kristinelundsgatan, no. 29 beside it | 556,842 / 229 (a) |
 | av-29 | [Commons: Avenyn 29](https://commons.wikimedia.org/wiki/File:Avenyn_29.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Front | 572,866 / 235 (a) |
 | av-31 | [Commons: Avenyn 31-35](https://commons.wikimedia.org/wiki/File:Avenyn_31-35.jpg) | Historiker, CC BY-SA 3.0 | 12 June 2011, sun and clouds | Front | 600,903 / 235 (a) |
+| roda-bryggan | [Kvänum, Järntorgsgatan x Brogatan](https://kvanum.com/en/project-business/jaerntorgsgatan-x-brogatan-goeteborg), first picture | not noted, © | 2022 or later (a), cloud | Three new houses in stone, white plaster and brick, from across the canal; the bridge's railing in front | about -715,560 / 172 (a) |
+| brogatan-2 | [Inobi, Brogatan 2](https://inobi.se/projekt/brogatan2/), the gate | not noted, © | winter 2025 (a), shade, some snow | The gate, two windows, brick and foot | about -686,646 / 225 (a) |
+| sateri-start | [Framtiden Byggutveckling, 235 homes at Säterigatan](https://www.mynewsdesk.com/se/framtiden-byggutveckling/pressreleases/byggstart-foer-235-nya-hyreslaegenheter-paa-hisingen-3491063) | Liljewall, © | 22 Dec 2026; a rendering | The two blocks to come: brick in brown, orange and grey-white, dormers | not placed |
+| eggers-se | [Hôtel Eggers](https://hoteleggers.se/en/hotel/) (`fasad-eggers-hotell-goteborg-8916`) | not noted, © | a summer, 2025 or earlier (a), sun | South and east front from the bridge over the canal | about 430,-20 / 300 (a) |
+| eggers-front | same page (`16-9_fasad-uteservering-eggers-hotell-9493`) | not noted, © | a summer, 2025 or earlier (a) | The middle of the south front from below | about 326,-60 / 340 (a) |
+| eggers-1915 | [Hôtel Eggers, our history](https://hoteleggers.se/en/about-us/our-history/) (`GhmB-17628`) | Gothenburg City Museum | about 1915 | South and east front, veranda, awnings | about 375,-50 / 300 (a) |
+| eggers-1902 | [Hôtel Eggers, our history](https://hoteleggers.se/en/about-us/our-history/) (`GhmB_15265`) | Olga Ringman, Gothenburg City Museum | 1902 (a, file name) | South front with a horse tram | about 330,-45 / 345 (a) |
+| posthotel-2009 | [Commons: 090628 Gamla posthuset](https://commons.wikimedia.org/wiki/File:090628_Gamla_posthuset.jpg) | Fluff, CC BY-SA 3.0 | 28 June 2009, sun | South side and front of the old post office, from across the canal | about 420,0 / 60 (a) |
+| posthotel-day | [encirclephotos.com](https://www.encirclephotos.com/image/clarion-hotel-post-in-gothenburg-sweden/) | not noted, © | a summer evening, after 2012 (a) | The front from the south: columns, terrace, roof | about 440,-45 / 20 (a) |
+| posthotel-2012 | [Commons: Clarion Hotel Post (Gamla posthuset)](https://commons.wikimedia.org/wiki/File:Clarion_Hotel_Post_(Gamla_posthuset),_G%C3%B6teborg.jpg) | Jens Hunt, CC BY-SA 3.0 | 29 Sep 2012, low sun after rain | The square, its paving and benches | about 370,-70 / 100 (a) |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)

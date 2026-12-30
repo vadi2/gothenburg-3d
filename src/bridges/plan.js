@@ -3,7 +3,7 @@
 // it out itself, through the same packing. No three.js or ctx here.
 import { flatToXZArray, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
+import { isIndoors } from './indoors.js';
 import { poolStreet } from './harbour-pool.js';
 import { levelPaths } from './level-paths.js';
 import { openPassages } from './passages.js';
@@ -113,7 +113,7 @@ function plan({ segments, shore, ground }) {
   const boxes = new Float32Array(segments.length * 4); // world bounds of every segment
   for (let si = 0; si < segments.length; si++) {
     const s = segments[si], p = s.p;
-    if (isLisebergBridge(s)) owned.add(s); // indoors: no open deck, and nothing climbs to it
+    if (isIndoors(s)) owned.add(s); // no open deck, and nothing climbs to it
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (let i = 0; i < p.length; i += 2) {
       const x = p[i], y = p[i + 1];
