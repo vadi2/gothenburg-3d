@@ -12,7 +12,7 @@ const STEP = 6, MAX_ABOVE = 60; // m
 const REST = 7.5; // m: half of the longest row (14.4 m), and a little
 const WALL = 0.51, TALL = 0.7; // m: how high stoneWall() is, and from where on a wall is a plain one
 const CLOSE = { standard: 35, cinematic: 90 }; // m: further off simpler shapes will do
-const HELD = 0.6, NEXT = [0.8, 2.2], OVER = 0.12, COURSES = TERRACE - 0.16; // m: from this step in the ground on a wall holds a terrace back; where the ground on its lower and on its higher side is read; how far it stands out over that; what one terraceWall() on another adds, without the flat stones on top
+const HELD = 0.6, NEXT = [0.8, 2.2], OVER = 0.12, EVEN = 1.5, COURSES = TERRACE - 0.16; // m: from this step in the ground on a wall holds a terrace back; where the ground on its lower and on its higher side is read; how far it stands out over that; how far to both sides its top is made even; what one terraceWall() on another adds, without the flat stones on top
 const RENDER = [[0.6, 0.59, 0.56], [0.33, 0.32, 0.3], [0.4, 0.38, 0.34], [0.25, 0.25, 0.24]]; // of plain walls. Linear.
 const shapeOf = (r) => (r.planks ? 'planks' : r.tall > TALL && r.kind === 'wall' ? { terrace: 'terrace', stretched: 'wall' }[r.rough] ?? 'plain' : r.kind);
 const scaleOf = { plain: 1, planks: 1, terrace: 1 / TERRACE }; // of a wall one metre high
@@ -42,13 +42,15 @@ export default {
     /** The pieces of a wall with a step in the ground behind it (sharp_steps.py), from the lower side to the brim of the terrace, one on top of the other if they are of stone; null where there is no such step. */
     function heldBack(r, x, z, dx, dz, long, ground) {
       const [front, back] = [1, -1].map((s) => ground(x + s * dz * NEXT[0], z - s * dx * NEXT[0])), up = front < back ? -1 : 1, low = Math.min(front, back, ground(x, z));
-      const brim = (a) => ground(x + dx * a + up * dz * NEXT[1], z + dz * a - up * dx * NEXT[1]), middle = brim(0);
-      if (middle - low < HELD) return null;
-      const top = Math.max(middle + OVER, (middle + low) / 2 + (r.tall ?? WALL)), tilt = brim(long / 2) - brim(-long / 2), plain = shapeOf(r) === 'plain', list = [], k = 0.9 + 0.2 * hash(z, x);
+      const brim = (a) => ground(x + dx * a + up * dz * NEXT[1], z + dz * a - up * dx * NEXT[1]), foot = (a) => ground(x + dx * a - up * dz * NEXT[0], z + dz * a + up * dx * NEXT[0]);
+      if (brim(0) - low < HELD) return null;
+      const even = (f, a) => (f(a - EVEN) + f(a) + f(a + EVEN)) / 3; // the same for two pieces that meet there: their tops make one line
+      const [from, to] = [-long / 2, long / 2].map((a) => { const b = even(brim, a); return Math.max(b + OVER, (b + even(foot, a)) / 2 + (r.tall ?? WALL)); });
+      const top = (from + to) / 2, plain = shapeOf(r) === 'plain', list = [], k = 0.9 + 0.2 * hash(z, x);
       for (let n = 0, y = top; n === 0 || (!plain && y - 0.2 > low); n++) {
         const tall = plain ? top - low : 1, turn = hash(x + n, z) < 0.5 ? -1 : 1, thick = plain ? 1 : 0.9 ** n; // each a little thinner than the one on it, which hides its flat stones
         y = plain ? low : top - TERRACE - n * COURSES;
-        m.makeBasis(X.set(dz * turn * thick, 0, -dx * turn * thick), Y.set(0, tall, 0), Z.set(dx * long * turn, tilt * turn, dz * long * turn)).setPosition(x, y, z);
+        m.makeBasis(X.set(dz * turn * thick, 0, -dx * turn * thick), Y.set(0, tall, 0), Z.set(dx * long * turn, (to - from) * turn, dz * long * turn)).setPosition(x, y, z);
         list.push({ x, z, d: 0, shape: plain ? 'plain' : 'terrace', place: Float32Array.from(m.elements), tint: plain ? pick(RENDER, r.luck) : [0.7 * k, 0.695 * k, 0.685 * k] });
       }
       return list;

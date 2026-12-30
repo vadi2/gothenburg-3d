@@ -39,6 +39,10 @@ KERB = (3.0, 10.0)  # m from the lanes: up to the first the ground lies as much 
 ROUND = 6.0     # m from a foot: the cells there get a patch
 LANE = (0.0, 1.5)  # m beside the lanes, the same
 BED = (0.4, 1.0)   # m that they may differ from it all the same
+KERBED = {"primary", "secondary", "tertiary", "residential", "unclassified"}  # streets that have a pavement in the game (src/core/road-width.js)
+PAVEMENT = 2.1    # m wide, where none is measured (USUAL in src/core/near-kerb.js)
+BEHIND = (0.3, 0.8)  # m past its back: the wall stands there (src/yards/surveyed-edges.js), so the step begins there too
+LEVEL = 0.3       # m that a pavement may lie higher or lower than its lanes
 BRIDGE = (2.0, 6.0)  # beside a bridge, a tunnel or an underpass
 SHORE = (2.0, 6.0)
 WORTH = 0.3     # m that a patch has to move the ground
@@ -127,22 +131,42 @@ def feet(raw, houses, box, scan, at, beside):
 
 
 def by_lanes(segments, scan, at):
-    """How much higher than the scan the ground beside a street should lie, as its lanes do in the game: a function of places x, y."""
-    places, off, half = [], [], []
+    """Two functions of places x, y. How much higher than the scan the ground beside a street should lie, as its lanes do in the game. And, for wanted heights there,
+    the same with the pavements as high as their lanes: the real one is often narrower than the game's, and a wall behind it would stand on a step in the pavement."""
+    rows = []
     for s, line in segments:
         if s["t"] == "rail" or s["c"] not in WIDTH or s.get("tu") or s.get("br") or s.get("lv"):  # lv: on a deck
             continue
-        p = shapely.get_coordinates(shapely.line_interpolate_point(line, np.arange(0, line.length, 2)))
-        places.append(p)
-        off.append(ndi.gaussian_filter1d(at(p) - np.maximum(scan(p), 0), 2, mode="nearest"))
-        half.append(np.full(len(p), half_width(s)[1]))
-    places, off, half = np.vstack(places), np.concatenate(off), np.concatenate(half)
-    tree = cKDTree(places)
+        m = np.arange(0, line.length, 2)
+        p, ahead, behind = (shapely.get_coordinates(shapely.line_interpolate_point(line, np.clip(m + d, 0, line.length))) for d in (0, 0.5, -0.5))
+        y = at(p)
+        rows.append(np.c_[p, ahead - behind, ndi.gaussian_filter1d(y - np.maximum(scan(p), 0), 2, mode="nearest"), y, np.full(len(p), half_width(s)[1]), pavements(s, m)])
+    x, y, dx, dy, off, level, half, left, right = np.vstack(rows).T
+    tree = cKDTree(np.c_[x, y])
 
     def beside(p):
         d, k = tree.query(p)
         return np.where(np.abs(off[k]) < MOST_OFF, off[k], 0) * (1 - fade(d - half[k], KERB))
-    return beside
+
+    def paved(p, want):
+        d, k = tree.query(p)
+        wide = np.where(dx[k] * (p[:, 1] - y[k]) > dy[k] * (p[:, 0] - x[k]), left[k], right[k])
+        flat = np.where(wide > 0, 1 - fade(d - half[k] - wide, BEHIND), 0)
+        return want + (np.clip(want, level[k] - LEVEL, level[k] + LEVEL) - want) * flat
+    return beside, paved
+
+
+def pavements(s, m):
+    """How wide the pavements left and right of street s are in the game, m metres from its start: as pavementWidth() in src/core/near-kerb.js."""
+    out = np.zeros((len(m), 2))
+    if s["c"] not in KERBED:
+        return out
+    none, wide = np.zeros(len(m), int), s.get("pv") or [0, 0]
+    for start, sides in np.reshape(s.get("np") or [], (-1, 2)):
+        none[m * 10 >= start] = sides
+    for side in (0, 1):
+        out[:, side] = np.where(none & (side + 1), 0, wide[side] / 10 or PAVEMENT)
+    return out
 
 
 def fade(d, span):
@@ -173,7 +197,7 @@ def main(data, raw, area=AREA):
     water = shapely.union_all([shape(w["r"]) for w in layer("water")["water"] if w.get("r")])
     segments = [(s, shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10)) for s in layer("roads")["segments"] if len(s["p"]) >= 4]
     segments = [(s, line) for s, line in segments if box.intersects(line)]
-    beside = by_lanes(segments, scan, at)
+    beside, paved = by_lanes(segments, scan, at)
     foot = chosen(feet(raw, houses, box, scan, at, beside), segments, water)
     spread = np.array([[dx, dy] for dx in (-ROUND, 0, ROUND) for dy in (-ROUND, 0, ROUND)])
     cells = {tuple(c) for c in np.floor(((foot[:, None] + spread) * [1, -1] - [head["x0"], head["z0"]]) / size).astype(int).reshape(-1, 2)}
@@ -201,7 +225,7 @@ def main(data, raw, area=AREA):
     middle = np.where(np.isnan(y[:, 0]), low, y[:, 0])
     want = middle + (low - middle) * smooth((high - low - EDGE[0]) / (EDGE[1] - EDGE[0]))
     away, k = cKDTree(p[open_]).query(p)
-    want = want[k] + beside(p)  # inside a house as outside its nearest wall
+    want = paved(p, want[k] + beside(p))  # inside a house as outside its nearest wall
 
     much = 1 - fade(cKDTree(foot).query(p)[0], REACH)
     much *= 1 - fade(away, (INSIDE, INSIDE + 2))
