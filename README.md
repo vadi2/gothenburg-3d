@@ -109,6 +109,7 @@ python3 -I pipeline/beyond_edge_green.py data-raw public/data # lawns, pitches, 
 python3 -I pipeline/pitches.py data-raw public/data          # sports pitches: the game, the surface and how they lie
 python3 -I pipeline/golf_bunkers.py data-raw public/data     # the golf course's bunkers where the aerial photo shows their sand
 python3 -I pipeline/far_pitches.py public/data               # after pitches.py: those beyond the city's streets
+python3 -I pipeline/pitch_looks.py data-raw public/data      # the shade of artificial grass off the city's aerial photo of 2025, and a few pitches the map has wrong; after far_pitches.py
 python3 -I pipeline/golf_grounds.py public/data              # its greens, fairways and tees, mown round those bunkers (after pitches.py)
 python3 -I pipeline/grave_quarters.py data-raw public/data # which quarters of the cemeteries have framed graves, and gravel instead of lawn, from the aerial photo
 python3 -I pipeline/gardens.py public/data                   # the southern end of Heden, the yard of Öster om Heden, the square and beds round the mirror pool
@@ -135,12 +136,12 @@ python3 -I pipeline/yards_east.py public/data               # gardens and school
 python3 -I pipeline/gravel_tone.py data-raw public/data      # which gravel yards are grey, from the city's aerial photo of 2025; after every script that lays gravel
 python3 -I pipeline/ramberg_school.py public/data            # paths and trees in the yard of Rambergsskolan; every time after crowns.py
 python3 -I pipeline/keillers_pond.py public/data             # the pond in Keillers park and its birches; every time after crowns.py
-python3 -I pipeline/wood_edges.py data-raw public/data       # trees no map has at the edges of woods, where heights from space and the photo agree; last of all that changes trees, lawns, houses or streets
+python3 -I pipeline/wood_edges.py data-raw public/data       # trees no map has at the edges of woods, small woods and gaps in large ones, by heights from space and the photo; last of all that changes trees, lawns, houses or streets
 python3 -I pipeline/door_ends.py public/data                # drives that the map ends inside a house stop at its wall; after every script that lays streets or puts up houses
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
 python3 -I pipeline/far_streets.py data-raw public/data      # only the lines of the small streets there, without making the rest again
 python3 -I pipeline/far_lanes.py public/data                # its small streets, for the garages there
-python3 -I pipeline/outer_woods.py data-raw public/data      # adds the woods no map has (tall, close trees on the photo), and says which are pine and spruce and which oak and birch; after build_outskirts.py
+python3 -I pipeline/outer_woods.py data-raw public/data      # adds the woods no map has (where heights from space and the photo together are sure enough), and says which are pine and spruce and which oak and birch; after build_outskirts.py
 python3 -I pipeline/far_yard_ground.py data-raw public/data  # asphalt or lawn between the works out there, and gardens instead of rock on slopes, by pictures from space; after build_outskirts.py, outer_woods.py and build_terrain.py
 python3 -I pipeline/far_cemeteries.py data-raw public/data   # Kviberg's, Nya Varvet's and Backa's cemeteries, beyond the city's streets: paths, hedges, walls and trees from the survey, rows of graves from the aerial photo
 python3 -I pipeline/far_parks.py data-raw public/data        # after build_terrain.py, build_outskirts.py and basins.py: ponds and lakes beyond the city's streets, level and with their shores, and the golf course at Hökälla
