@@ -6,8 +6,9 @@ Photo names: [photos.md](photos.md).
 ## Plikta, the playground in Slottsskogen, from -1196,1964 facing yaw 276
 Photos [plikta-whale], [plikta-wide], September 2025. About 200,000 visits a year, rebuilt February to June 2025 ([goteborg.com](https://www.goteborg.com/platser/lekplatsen-plikta)).
 **Built by T28** (`src/yards/plikta.js` says what stands where, `plikta-models.js` what it looks like), also after the photos of the firm that rebuilt it
-([awlark.se](https://awlark.se/nyheter/plikta-lekplats-i-slottsskogen-ar-invigd/), autumn 2025). The slope and the old trees came with #1012. Still open: the brook as a pale concrete channel (T17), the level
-ground with its wall (the game's slopes 7 %). The table's last column is how it was before.
+([awlark.se](https://awlark.se/nyheter/plikta-lekplats-i-slottsskogen-ar-invigd/), autumn 2025). The slope and the old trees came with #1012. Its floor follows the city's aerial photo of 2025
+since T28's round 41 (`slottsskogen-ground.js`): sand under the kelp, a bow of asphalt, winding pale paths, grey-blue rubber, and the brook as a pale concrete channel between two rings of boulders.
+That photo is from the spring, before the opening: the bare earth it shows in the east was lawn being sown. Still open: the level ground (the game's slopes 7 %), a yellow-topped tower at (-1233.5,1938), whose looks are not known. The table's last column is how it was before.
 
 | What | Real | In the game |
 |---|---|---|
