@@ -28,6 +28,8 @@ for (const [name, x, z, dx, dz, step] of [
   ['Gamla Ullevi, the eastern stand', 857.4, 75, 1, 0, 2.5],
   ['Andra Långgatan, by the long building', -1500, 971, 0, -1, 0],
   ['Rosenlundsgatan, before the shops', -648, 596.5, -0.65, 0.75, 0],
+  ['Klippan, the rock behind a shed', -3621.5, 1942, -1, 0, 2.5],
+  ['Sanna, the rock behind the parking bays', -3587, 2679, 0.78, 0.62, 0.8],
 ]) {
   const at = (m) => T.heightAt(x + dx * m, z + dz * m), front = Array.from({ length: 2 * FRONT + 1 }, (_, n) => at(n / 2)), off = Math.max(...front) - Math.min(...front), up = at(-BACK) - at(0);
   check(name, onSharp(T, x, z) && off < LEVEL && up > step, `${off.toFixed(2)} m of difference over ${FRONT} m in front, ${up.toFixed(1)} m up behind`);
