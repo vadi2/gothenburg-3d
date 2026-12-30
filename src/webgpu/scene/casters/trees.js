@@ -10,6 +10,7 @@ const SHAPES = [ // crown: middle height, half width, half height; trunk: radius
   { crown: [5.45, 3.3, 4.55], trunk: 0.26, leaf: 0x566b38, bark: 0x5d574e }, // linden, full
   { crown: [6.2, 2.75, 3.9], trunk: 0.23, leaf: 0x566b38, bark: 0x5d574e }, // linden, oval
   { crown: [7.55, 3.1, 2.35], trunk: 0.21, leaf: 0x46543c, bark: 0x7a5d46 }, // Scots pine
+  { crown: [7.25, 2.6, 2.75], trunk: 0.125, leaf: 0x566b38, bark: 0x776d5b }, // inside a wood
 ];
 const FAR = 600, DETAIL = [25, 45, 120]; // m: no trees beyond; fewer and larger clumps beyond each of these. The nearest are seen in puddles and panes
 const CLUMPS = [2400, 800, 120, 30];

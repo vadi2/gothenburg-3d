@@ -71,7 +71,7 @@ still easy to tell apart. What is left, in this order, by eye:
 
 From 16 to 22 m on, a tree in Standard is one upright card with a picture of it (`src/features/trees/cards.js`). The game used to draw these
 pictures itself, from its close-up model: about 230 flat cards with leaves on them. They now come from Blender, where 23 000 to 62 000 single scanned
-leaves grow on the same twigs. Two files hold seven trees from eight sides:
+leaves grow on the same twigs. Two files hold eight trees from eight sides:
 
 - `trees-colour.webp`: the colour under an even sky. It is dark inside the crown because little sky reaches there.
 - `trees-sun.webp`: how much sunlight comes back from each point, for any place of the sun. It is fitted to eight suns that Cycles rendered, so
@@ -80,7 +80,7 @@ leaves grow on the same twigs. Two files hold seven trees from eight sides:
 | | Drawn in the game | From Blender |
 |---|---|---|
 | Real crowns appear, after the game is playable (Standard, no graphics card, two runs) | 35 and 38 s | 32 and 33 s |
-| Download | 0 beyond the leaves for close trees | 0.77 MB for four trees, 1.3 MB for six, 1.45 MB for seven |
+| Download | 0 beyond the leaves for close trees | 0.77 MB for four trees, 1.3 MB for six, 1.45 MB for seven, 1.6 MB for eight |
 | Draw calls, frame time | | the same, within the scatter |
 | Making them | in the game, every time | 33 min for six, once |
 
@@ -94,22 +94,22 @@ What to know before making more:
 
 ```sh
 npm run build && mkdir trees && node pipeline/blender/export-trees.mjs trees
-for t in linden birch spruce linden-forked linden-full linden-oval pine; do ~/bvenv/bin/python pipeline/blender/tree_pictures.py ${t%%-*} trees/$t.bin trees/$t; done
-~/bvenv/bin/python pipeline/blender/pack_pictures.py public/materials/trees trees/linden trees/birch trees/spruce trees/linden-forked trees/linden-full trees/linden-oval trees/pine  # prints OUTLINE
+for t in linden birch spruce linden-forked linden-full linden-oval pine woodland; do ~/bvenv/bin/python pipeline/blender/tree_pictures.py ${t%%-*} trees/$t.bin trees/$t; done
+~/bvenv/bin/python pipeline/blender/pack_pictures.py public/materials/trees trees/linden trees/birch trees/spruce trees/linden-forked trees/linden-full trees/linden-oval trees/pine trees/woodland  # prints OUTLINE
 ```
 
 ### From the air and in the distance
 
 Beyond the upright cards, and everywhere once the camera is 20 m up, a tree is a card that faces the camera (`src/features/trees/above.js`), with
-the same seven trees seen from eight sides and from 5, 22, 42 and 66 degrees above the horizon. Between two of these the shader blends. This replaces a shape
+the same eight trees seen from eight sides and from 5, 22, 42 and 66 degrees above the horizon. Between two of these the shader blends. This replaces a shape
 of 26 triangles that looked like a green ball, with two triangles. `trees-above-colour.webp` and `-sun.webp`, 0.75 MB together, hold the same things as the two files above.
 
 - Blend the heights, don't let patches of leaves change over one by one: at the edges of such patches the graphics card reads the smallest mipmap, and the crowns get holes.
-- It takes half an hour for the seven trees on four cores.
+- It takes 35 minutes for the eight trees on four cores.
 
 ```sh
-for t in linden birch spruce linden-forked linden-full linden-oval pine; do ~/bvenv/bin/python pipeline/blender/tree_pictures.py ${t%%-*} trees/$t.bin trees/$t --up 5,22,42,66 --samples 24; done
-~/bvenv/bin/python pipeline/blender/pack_pictures.py public/materials/trees-above trees/linden trees/birch trees/spruce trees/linden-forked trees/linden-full trees/linden-oval trees/pine --above  # prints BOXES
+for t in linden birch spruce linden-forked linden-full linden-oval pine woodland; do ~/bvenv/bin/python pipeline/blender/tree_pictures.py ${t%%-*} trees/$t.bin trees/$t --up 5,22,42,66 --samples 24; done
+~/bvenv/bin/python pipeline/blender/pack_pictures.py public/materials/trees-above trees/linden trees/birch trees/spruce trees/linden-forked trees/linden-full trees/linden-oval trees/pine trees/woodland --above  # prints BOXES
 ```
 
 ## Parts of houses
