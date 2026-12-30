@@ -86,7 +86,7 @@ const offsetRect = (f, d) => rect(f.l + d, f.w + d);
 /**
  * Röda Sten Konsthall, 1940, the brick boiler house by the bridge. Heights and the size of the annex are measured in the
  * city's base map; windows, doors, tower, stair and container follow photos of all four sides on the hall's own site and
- * goteborg.com. The paint is made up. `extra`: outlines of the annex and of the tower.
+ * goteborg.com. The paint is made up. `extra`: the map's outlines of the annex, which is larger than there, and of the tower.
  */
 export function rodaSten(s, ring, ground, extra = []) {
   if (!ring) return;
@@ -103,9 +103,10 @@ export function rodaSten(s, ring, ground, extra = []) {
   /** A piece of the painted sheet on the wall, x0 to x1 (0..1) of a part. */
   const art = (u0, u1, y0, y1, out, part, x0 = 0, x1 = 1) => s.art([[u0, -out, y0], [u1, -out, y0], [u1, -out, y1], [u0, -out, y1]], [[x0, 0], [x1, 0], [x1, 1], [x0, 1]].map((p) => uv(part, ...p)));
   const TALL = [5.9, 12.6, 7], FLOORS = [2.3, 6.1, 9.8, 13.5];
-  const side = ring.map((p, i) => [p, ring[(i + 1) % ring.length]]), len = ([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
-  /** The long wall whose outside faces most towards (e, n). */
-  const facing = (e, n, over) => side.filter((q) => len(q) > over).sort((p, q) => (([a, b]) => ((b[1] - a[1]) * e - (b[0] - a[0]) * n) / len([a, b]))(q) - (([a, b]) => ((b[1] - a[1]) * e - (b[0] - a[0]) * n) / len([a, b]))(p))[0];
+  const len = ([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]), edges = (r) => r.map((p, i) => [p, r[(i + 1) % r.length]]), side = edges(ring);
+  /** How far out in the direction (e, n) a wall looks, and the one of `list` longer than `over` that looks there most. */
+  const looks = ([a, b], e, n) => ((b[1] - a[1]) * e - (b[0] - a[0]) * n) / len([a, b]);
+  const facing = (e, n, over = 0, list = side) => list.filter((q) => len(q) > over).sort((p, q) => looks(q, e, n) - looks(p, e, n))[0];
   const north = facing(0, 1, 30), west = facing(-1, 0, 15), east = facing(1, 0, 15), south = facing(0, -1, 20), corner = side.find((q) => len(q) > 7 && ![north, west, east, south].includes(q));
   for (const q of side) {
     const l = len(q) / 2, foot = q === north || q === east ? l : q === west ? -2.3 : -l; // the paint ends at the annex
@@ -125,9 +126,9 @@ export function rodaSten(s, ring, ground, extra = []) {
     if (blind) wall(u - 0.84, u + 0.84, TALL[1] - row, TALL[1] + 0.1, 0.07, BLIND);
     if (i < 2 || i === 3 || i > 6) pane(u, 1.5, 1.5, 3.7, 2);
   }
-  s.box(-2.8, 10.1, -1.7, 0, 4.1, 8.1, TAR);
-  for (const y of [4.15, 8.05]) s.box(-2.85, 10.15, -1.75, 0, y - 0.05, y + 0.05, FRAME);
-  for (const fat of [0, 0.09]) ['RÖDA STEN', 'KONSTHALL'].forEach((name, i) => capitals({ quad: (k, ...p) => s.quad(...p.slice(0, 4), k) }, (u, v, d) => [2.3 + u + fat, -1.7 - d, 6.3 - i * 1.65 + v], name, 0.19, 0.03 + fat / 10, BLIND));
+  s.box(-1.7, 10.2, -1.7, 0, 4.1, 8.1, TAR);
+  for (const y of [4.12, 8.08]) s.box(-1.75, 10.25, -1.75, 0, y - 0.05, y + 0.05, FRAME);
+  ['RÖDA STEN', 'KONSTHALL'].forEach((name, i) => capitals({ quad: (k, ...p) => s.quad(...p.slice(0, 4), k) }, (u, v, d) => [3.6 + u, -1.7 - d, 6.3 - i * 1.65 + v], name, 0.19, 0.03, BLIND, 1.6));
   s.box(3, 6.2, -0.1, 0, 0, 2.9, FRAME); for (const u of [3.85, 5.35]) wall(u - 0.68, u + 0.68, 0.1, 2.75, 0.13, BRIGHT);
   for (const u of [0.6, 4.6, 8.6]) { s.box(u - 0.15, u + 0.15, -1.25, -0.95, 4.01, 4.1, LIGHT); s.lamp(u, -1.1, 3.95, 0, -1); }
 
@@ -139,15 +140,15 @@ export function rodaSten(s, ring, ground, extra = []) {
 
   // The side to the park: six windows close together, round ones over every other; beyond the tower two on each floor.
   s.along(...south);
-  const l = len(south) / 2;
+  const half = len(south) / 2;
   for (let i = 0; i < 6; i++) {
-    const u = 2.3 - l + i * 3.83;
+    const u = 2.3 - half + i * 3.83;
     pane(u, 1.55, ...TALL, 0.35);
     if (i % 2) for (const [r, out, k] of [[0.7, 0.03, FRAME], [0.58, 0.05, DIM]]) s.poly(Array.from({ length: 16 }, (_, j) => [u + Math.cos((j / 16) * TAU) * r, -out, 14.1 + Math.sin((j / 16) * TAU) * r]), k);
     art(u + 0.95, u + 2.85, 5.2, 8.6, 0.05, 'outline', i / 7, (i + 1) / 7);
   }
-  for (let i = 0; i < 4; i++) art(-l + (i * l) / 2, -l + ((i + 1) * l) / 2, 0, 3.1, 0.05, i % 2 ? 'tags' : 'more', i > 1 ? 1 : 0, i > 1 ? 0 : 1);
-  art(-l + 0.3, 0, 2.7, 5.8, 0.06, 'second'); art(0, l - 0.3, 2.7, 5.7, 0.06, 'piece');
+  for (let i = 0; i < 4; i++) art(((i - 2) * half) / 2, ((i - 1) * half) / 2, 0, 3.1, 0.05, i % 2 ? 'tags' : 'more', i > 1 ? 1 : 0, i > 1 ? 0 : 1);
+  art(-half + 0.3, 0, 2.7, 5.8, 0.06, 'second'); art(0, half - 0.3, 2.7, 5.7, 0.06, 'piece');
   if (corner) {
     s.along(...corner);
     const c = len(corner) / 2;
@@ -164,47 +165,48 @@ export function rodaSten(s, ring, ground, extra = []) {
   s.box(9, 9.14, -0.14, 0, 0, H, TAR); // rain pipe
   art(-2.6, 2.2, 13.7, 15, 0.06, 'piece'); art(4.2, 8.8, 13.5, 14.7, 0.06, 'outline');
   art(2.3, 9.6, 0, 3.1, 0.05, 'tags'); art(4.3, 9.3, 3.2, 4.6, 0.05, 'second');
-  const LAND = 4.3, OUT = 6, TOP = 1.3, U = [2.42, 3.75], STEPS = 21;
+  const LAND = 4.3, OUT = 6, DEEP = 1.3, U = [2.42, 3.75], STEPS = 21;
   wall(2.6, 3.6, LAND, LAND + 2.1, 0.06, TAR);
-  s.box(...U, -TOP, 0, LAND - 0.12, LAND, STEEL);
-  for (let i = 0; i < STEPS; i++) { const t = i / STEPS, v = -OUT + (OUT - TOP) * t; s.box(...U, v, v + 0.26, LAND * (t + 1 / STEPS) - 0.05, LAND * (t + 1 / STEPS), STEEL); }
+  s.box(...U, -DEEP, 0, LAND - 0.12, LAND, STEEL);
+  for (let i = 0; i < STEPS; i++) { const t = i / STEPS, v = -OUT + (OUT - DEEP) * t; s.box(...U, v, v + 0.26, LAND * (t + 1 / STEPS) - 0.05, LAND * (t + 1 / STEPS), STEEL); }
   for (const u of U) {
-    s.beam([u, -OUT, 0], [u, -TOP, LAND - 0.1], 0.07, 0.07, STEEL, 4);
-    for (const h of [0.5, 1]) { s.beam([u, -OUT, h], [u, -TOP, LAND + h], 0.025, 0.025, STEEL, 4); s.beam([u, -TOP, LAND + h], [u, 0, LAND + h], 0.025, 0.025, STEEL, 4); }
-    for (let i = 0; i <= 4; i++) { const v = -OUT + ((OUT - TOP) * i) / 4, y = (LAND * i) / 4; s.beam([u, v, y], [u, v, y + 1], 0.025, 0.025, STEEL, 4); }
-    s.beam([u, -TOP, -1], [u, -TOP, LAND], 0.05, 0.05, STEEL, 4);
+    s.beam([u, -OUT, 0], [u, -DEEP, LAND - 0.1], 0.07, 0.07, STEEL, 4);
+    for (const h of [0.5, 1]) { s.beam([u, -OUT, h], [u, -DEEP, LAND + h], 0.025, 0.025, STEEL, 4); s.beam([u, -DEEP, LAND + h], [u, 0, LAND + h], 0.025, 0.025, STEEL, 4); }
+    for (let i = 0; i <= 4; i++) { const v = -OUT + ((OUT - DEEP) * i) / 4, y = (LAND * i) / 4; s.beam([u, v, y], [u, v, y + 1], 0.025, 0.025, STEEL, 4); }
+    s.beam([u, -DEEP, -1], [u, -DEEP, LAND], 0.05, 0.05, STEEL, 4);
   }
   // The painted container by the corner.
-  const can = box(4.85, 10.95, -6.5, -4.05), y = Math.min(...can.map((p) => ground(...p)));
-  s.box(4.85, 10.95, -6.5, -4.05, y - 0.3, y + 2.6, CAN);
+  const can = box(4.85, 10.95, -6.5, -4.05), foot = Math.min(...can.map((p) => ground(...p)));
+  s.box(4.85, 10.95, -6.5, -4.05, foot - 0.3, foot + 2.6, CAN);
 
   const annex = box(-2.3, 2.3, -6.2, 0), tower = extra.find((r) => r.h > 14)?.ring, AT = 13, TT = 17.7;
   s.at(0, 0, 0);
   s.skin(annex, () => -3, annex, () => AT, BLACK); slab(annex, AT, 0.18);
   annex.forEach((p, i) => {
     if (i === 2) return; // against the hall
-    const l = i ? 6.2 : 4.6, q = annex[(i + 1) % 4];
-    s.along(p, q);
+    const l = i ? 6.2 : 4.6, hole = i === 1 ? 1 : -1; // where the small window is
+    s.along(p, annex[(i + 1) % 4]);
     // The black paint has come off with its plaster, mostly up at the corners; lower down it was painted over in grey.
     for (let k = 0, n = Math.round(l * 4); k < n; k++) {
       const f = (j) => chance(k * 3.7 + i * 11.3 + j * 5.1), high = k % 3 > 0, u = (high ? (f(1) < 0.5 ? -1 : 1) * (0.5 - f(2) * f(2) * 0.3) : f(1) - 0.5) * (l - 0.9), z = high ? AT - 0.5 - f(3) * f(4) * 4.5 : 3.6 + f(3) * 2.6, r = high ? 0.1 + f(5) * f(6) * 0.5 : 0.5 + f(5) * 0.7;
-      s.poly(Array.from({ length: 9 }, (_, j) => { const t = (j / 9) * TAU, q = r * (0.6 + 0.5 * f(j + 7)); return [u + Math.max(-l / 2 - u, Math.min(l / 2 - u, Math.cos(t) * q)), high ? -0.045 : -0.03 - k * 1e-4, z + Math.sin(t) * q * (high ? 1.3 : 0.6)]; }), high ? BARE : GREY);
+      if (i && Math.abs(u - hole) < 0.55 + 1.1 * r && Math.abs(z - 11.5) < 0.55 + 1.45 * r) continue;
+      s.poly(Array.from({ length: 9 }, (_, j) => { const t = (j / 9) * TAU, d = r * (0.6 + 0.5 * f(j + 7)); return [u + Math.max(-l / 2 - u, Math.min(l / 2 - u, Math.cos(t) * d)), high ? -0.045 : -0.03 - k * 1e-4, z + Math.sin(t) * d * (high ? 1.3 : 0.6)]; }), high ? BARE : GREY);
     }
-    if (i) { pane(i === 1 ? 1 : -1, 0.8, 11.1, 11.9, 1); art(-l / 2 + 0.1, l / 2 - 0.1, 0.2, 2.7, 0.05, 'outline', i === 1 ? 0 : 0.4, i === 1 ? 0.6 : 1); } else art(-2.1, 2, 0.3, 4.4, 0.05, 'second', 0, 0.42);
+    if (i) { pane(hole, 0.8, 11.1, 11.9, 1); art(-l / 2 + 0.1, l / 2 - 0.1, 0.2, 2.7, 0.05, 'outline', i === 1 ? 0 : 0.4, i === 1 ? 0.6 : 1); } else art(-2.1, 2, 0.3, 4.4, 0.05, 'second', 0, 0.42);
   });
-  can.forEach((p, i) => { s.along(p, can[(i + 1) % 4]); const l = i % 2 ? 1.2 : 3.02; art(-l, l, y + 0.05, y + 2.55, 0.03, i % 2 ? 'tags' : 'more', i % 2 ? 0.3 : 0, i % 2 ? 0.7 : 1); });
+  can.forEach((p, i) => { s.along(p, can[(i + 1) % 4]); const l = i % 2 ? 1.2 : 3.02; art(-l, l, foot + 0.05, foot + 2.55, 0.03, i % 2 ? 'tags' : 'more', i % 2 ? 0.3 : 0, i % 2 ? 0.7 : 1); });
 
   if (tower) {
     s.at(0, 0, 0);
     s.skin(tower, () => -3, tower, () => TT, BRICK); slab(tower, TT, 0.25);
-    const front = tower.map((p, i) => [p, tower[(i + 1) % tower.length]]).sort((p, q) => p[0][1] + p[1][1] - q[0][1] - q[1][1])[0], w = len(front) / 2 - 0.35;
+    const front = facing(0, -1, 0, edges(tower)), w = len(front) / 2 - 0.35;
     s.along(...front);
     wall(-w, w, 0.2, 16.8, 0.04, TAR);
     for (const y of [4.7, 8.5, 12.2, 16]) { wall(-w, w, y - 0.22, y + 0.22, 0.06, PALE); if (y < 16) wall(-w + 0.1, w - 0.1, y + 1.3, y + 2.9, 0.06, DIM); }
     art(-w - 0.3, w + 0.3, 0, 3, 0.08, 'more', 0.3, 0.75); art(-w - 0.2, w + 0.2, 3, 4.4, 0.08, 'second', 0, 0.4);
   }
   // The walls where anyone may paint, one with a round hole. That they stand here, on the grass behind the hall, is a guess.
-  const solids = [ring, annex, can, box(U[0], U[1], -OUT, 0), ...(tower ? [tower] : [])], BOARD = '#b9c2b4';
+  const solid = (r, high) => Object.assign(r, { high }), solids = [ring, solid(annex, AT), solid(can, 2.6), solid(box(U[0], U[1], -OUT, 0), LAND), ...(tower ? [tower] : [])], BOARD = '#b9c2b4';
   for (const [e, n, turn, l, hole, front, back] of [[-3876, -2042, 0.42, 6.4, true, 'tags', 'more'], [-3886.5, -2050.5, 0.42, 7.2, false, 'mural', 'tags'], [-3866, -2050, 1.9, 6.4, false, 'more', 'mural']]) {
     const h = 3.1, d = 0.2, R = 1.12, c = [0.35, 1.5], y = ground(e, n) - 0.05, u1 = l / 2;
     s.at(e, n, turn);
@@ -224,7 +226,7 @@ export function rodaSten(s, ring, ground, extra = []) {
     }
     s.quad([-u1, -d, y + h], [u1, -d, y + h], [u1, d, y + h], [-u1, d, y + h], BLIND);
     s.quad([u1, -d, y], [u1, d, y], [u1, d, y + h], [u1, -d, y + h], BOARD); s.quad([-u1, d, y], [-u1, -d, y], [-u1, -d, y + h], [-u1, d, y + h], BOARD);
-    solids.push([[-u1, -d], [u1, -d], [u1, d], [-u1, d]].map(([u, v]) => [e + u * Math.cos(turn) - v * Math.sin(turn), n + u * Math.sin(turn) + v * Math.cos(turn)]));
+    solids.push(solid([[-u1, -d], [u1, -d], [u1, d], [-u1, d]].map(([u, v]) => [e + u * Math.cos(turn) - v * Math.sin(turn), n + u * Math.sin(turn) + v * Math.cos(turn)]), h));
   }
   // The red stone the place is named after, on bare rock at the shore, with broken stone along the water. The spot is
   // worked out from a photo that has the hall in the background: about 120 m west of it.

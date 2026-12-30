@@ -46,7 +46,7 @@ function build(p, f, drop) {
   const shop = (e, t, w, y0, y1) => f.window(...at(e, t), ...e.n, y0, w, y1 - y0, { ...win, glass: SHOP, fw: 0.1, depth: 0.2, bars: [Math.round(w / 1.6), 0], lit: 1 });
   for (const x of [-26, -21.5, -17, -11.5, -7, 9.5, 15.5, 21, 26.6]) shop(SOUTH, s(x), 3.4, Y(12.7), Y(15.6));
   for (const x of SHOPS) { const m = at(SOUTH, s(x - 2.4)), g = p.ground(m[0], m[1] + 0.5); f.window(...m, ...SOUTH.n, g, 1.05, Y(15.6) - g, { ...win, glass: METAL, door: true, panes: true, bars: [0, 0], depth: 0.2 }); }
-  ledge(f, P, PALE, Math.min(s(-8.75), s(-5.25)), Math.max(s(-8.75), s(-5.25)), Y(15.65), Y(16), 0.1);
+  ledge(f, P, PALE, s(-7) - 1.75, s(-7) + 1.75, Y(15.65), Y(16), 0.1);
 
   // The side streets: windows in threes and fours, some of them drawn back as loggias, a gate to the garage.
   for (const e of [EAST, WEST]) {
