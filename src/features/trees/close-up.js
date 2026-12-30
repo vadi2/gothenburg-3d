@@ -180,7 +180,7 @@ function barkOn(THREE, limbs) {
  */
 export function growWood(THREE, geometry, shape, gltf) {
   const { crown: [cy, rx, ry] } = SHAPE[shape], old = geometry.attributes, leaves = old.aUv.array.findIndex((u, i) => i % 2 === 0 && u < 0) / 2;
-  const barkAt = barkOn(THREE, geometry.limbs), STEM = 0.4; // m from the axis: nearer in it is the stem
+  const barkAt = barkOn(THREE, geometry.limbs), STEM = 0.4, ROOTS = 2; // m from the axis, and up: nearer in and lower down it is the stem
   const wood = { position: [], normal: [], color: [], aUv: [], aOut: [] }, v = new THREE.Vector3(), turn = new THREE.Matrix3();
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.getObjectByName('lod0').traverse((o) => {
@@ -196,7 +196,7 @@ export function growWood(THREE, geometry, shape, gltf) {
     }
     for (let k = wood.aUv.length / 2; k < wood.position.length / 3; k += 3) {
       const corners = [0, 1, 2].map((i) => new THREE.Vector3().fromArray(wood.position, (k + i) * 3));
-      wood.aUv.push(...(corners.every((p) => Math.hypot(p.x, p.z) < STEM) ? [-1, 0, -1, 0, -1, 0] : barkAt(corners).flat()));
+      wood.aUv.push(...(corners.every((p) => p.y < ROOTS || Math.hypot(p.x, p.z) < STEM) ? [-1, 0, -1, 0, -1, 0] : barkAt(corners).flat()));
     }
   });
   geometry.dispose(); // frees the old buffers; three.js sends the new ones with the next frame

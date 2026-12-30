@@ -847,7 +847,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
           if (abs(dot(normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))), normalize(vViewPosition))) < 0.2) discard;
           diffuseColor.rgb = vColor.rgb * (vKind < 0.5 ? ${glsl(LEAF[LINDEN])} : vKind < 1.5 ? ${glsl(LEAF[BIRCH])} : ${glsl(LEAF[SPRUCE])}) * leaf.rgb * 2.5; // the mean of the texture is 0.4
         } else if (length(vLeaf.xz) > 0.5) { // limbs and twigs
-          diffuseColor.rgb = vColor.rgb * mix(${glsl(BARK[LINDEN])}, mix(${glsl(BARK[BIRCH])}, vec3(0.13, 0.11, 0.1), smoothstep(0.5, 1.1, length(vLeaf.xz))), step(0.5, vKind))${shadow ? '' : ' * trunk(vLeaf.xyz, alongX, alongY, false, true)'};
+          diffuseColor.rgb = vColor.rgb * mix(${glsl(BARK[LINDEN])}, mix(${glsl(BARK[BIRCH])}, vec3(0.13, 0.11, 0.1), smoothstep(0.5, 1.1, length(vLeaf.xz))), step(0.5, vKind))${shadow ? '' : ' * trunk(vLeaf.xyz, alongX, alongY, false, onLimb)'};
         } else {
           diffuseColor.rgb = vColor.rgb * (vKind < 0.5 ? ${glsl(BARK[LINDEN])} : vKind < 1.5 ? ${glsl(BARK[BIRCH])} : ${glsl(BARK[SPRUCE])}) ${shadow ? '' : ' * trunk(vLeaf.xyz, alongX, alongY, vKind > 0.5 && vKind < 1.5, onLimb && (vKind < 0.5 || vKind > 1.5))'};
         }`)
