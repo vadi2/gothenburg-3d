@@ -1,9 +1,10 @@
 // What grows in Trädgårdsföreningen besides trees: shrubs along the edge of every group of trees, roses beside the paths of the rose
 // gardens, and flower beds. Where the groups and beds lie: the plan of about 1907 in the county's care plan for the park (2006), laid over
-// today's map; the two belts were traced from the city's aerial photo of 2025, and the roses follow today's paths. How high, how dense and
+// today's map; the two belts were traced from the city's aerial photo of 2025, and the roses follow today's paths. Those of the flower beds: read off the photos too. How high, how dense and
 // which colours: after its photos of 2005. The single plants are invented.
 // Shrubs and roses are rows for yards.js, placed by place.js; the beds are drawn by features/park-beds.js.
 import { flatToXZArray } from '../core/geo.js';
+import { byCube } from './rose-garden.js';
 
 // Groups of trees: outlines as x, z pairs, m. Trees are added between the mapped ones by PARK and BELTS in pipeline/build_trees.py.
 const GROUPS = [
@@ -72,7 +73,7 @@ export function* placePark(roads, { free, crowded, add }) {
       for (const side of [-1, 1]) for (let row = 0; row < rows; row++) {
         if (hash(ax + side, az, 64) > share) continue;
         const off = side * (1.52 + row * 0.95), petal = PETALS[Math.floor(hash(ax + side * 3, az, 65) * 0.999 * PETALS.length)];
-        const spot = (m) => [ax - dz * off + dx * m, az + dx * off + dz * m], ok = (m) => { const [x, z] = spot(m); return inside(ring, x, z) && !inside(CHANNEL_LAWN, x, z) && free(x, z, 0.5) && !crowded(x, z, 0.8); };
+        const spot = (m) => [ax - dz * off + dx * m, az + dx * off + dz * m], ok = (m) => { const [x, z] = spot(m); return inside(ring, x, z) && !inside(CHANNEL_LAWN, x, z) && !byCube(x, z) && free(x, z, 0.5) && !crowded(x, z, 0.8); };
         for (let from = 0.3, m = 0.3; m <= L + 0.4; m += 0.4) { // the longest runs that are free, up to 9 m
           const on = m <= L - 0.3 && ok(m);
           if (on && m - from < 9) continue;
@@ -85,19 +86,21 @@ export function* placePark(roads, { free, crowded, add }) {
   }
 }
 
-/** Flower beds. x, z: middle; a, b: half length and half width, m; turn: of the length, from north; rings: petals from the rim inwards. */
+/** Flower beds, where and how large: the city's aerial photos of 2021 and 2025. x, z: middle; a, b: half length and half width, m; turn: of the length, from north; rings: petals from the rim inwards. */
 export const BEDS = (() => {
   const pink = [0.72, 0.12, 0.24], red = [0.58, 0.02, 0.025], white = [0.78, 0.76, 0.68], blue = [0.08, 0.07, 0.42], gold = [0.78, 0.4, 0.03], silver = [0.42, 0.47, 0.4];
   const out = [], bed = (x, z, a, b, turn, rings) => out.push({ x, z, a, b, turn, rings });
   // Round the fountain: long and round ones by turns.
   for (let i = 0; i < 16; i++) {
-    const t = (i / 16) * Math.PI * 2, x = 496.9 + Math.sin(t) * 13.6, z = 257.4 - Math.cos(t) * 13.6;
-    if (i % 2) bed(x, z, 1.15, 1.15, 0, [white, red, red]); else bed(x, z, 1.9, 0.75, t + Math.PI / 2, [white, pink, pink]);
+    const t = ((i * 22.5 + 11.7) * Math.PI) / 180, x = 496.9 + Math.sin(t) * 13.6, z = 257.4 - Math.cos(t) * 13.6;
+    if (i % 2) bed(x, z, 2.9, 0.75, t + Math.PI / 2, [white, pink, pink]); else bed(x, z, 1, 1, 0, [white, red, red]);
   }
-  // On the lawn south of the director's villa: one large and three small.
-  bed(539.5, 127, 2.4, 2.4, 0, [silver, blue, pink, pink, gold]);
-  for (const [x, z] of [[532.5, 126.5], [541, 120], [545, 134.5]]) bed(x, z, 1.4, 1.4, 0, [white, red, gold]);
-  // In front of the Palm House.
-  for (const [x, z, r] of [[523.5, 205, 1.1], [532, 201.5, 1.7], [552.5, 186, 1.7], [558, 179, 1.1]]) bed(x, z, r, r, 0, r > 1.5 ? [silver, pink, blue, red] : [gold, red]);
+  // On the lawn south of the director's villa: a large one with six small ones round it, and four at the edge.
+  bed(541.6, 128.7, 1.8, 1.8, 0, [silver, blue, pink, pink, gold]);
+  for (const [x, z] of [[543.1, 125.5], [539.6, 126.2], [538.1, 129.1], [540.3, 132.3], [543.9, 131.7], [545.2, 128.4]]) bed(x, z, 0.95, 0.95, 0, [white, red, gold]);
+  for (const [x, z] of [[541.8, 113.5], [534.4, 118.9], [527.1, 124.5], [548.7, 138.6]]) bed(x, z, 1.5, 1.5, 0, [white, pink, red]);
+  // On both sides of the Palm House's door, and on the round lawn before the greenhouse.
+  for (const [x, z, r] of [[526.4, 207, 1.5], [532.5, 204.9, 1.9], [538.5, 202.1, 1.6], [553.4, 191.9, 1.5], [557.5, 187.1, 1.9], [561.2, 181.7, 1.6]]) bed(x, z, r, r, 0, r > 1.8 ? [silver, pink, blue, red] : [gold, red]);
+  bed(562.2, 147.9, 2.8, 2.8, 0, [silver, blue, pink, gold]);
   return out;
 })();

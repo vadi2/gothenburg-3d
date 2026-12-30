@@ -46,7 +46,7 @@ export function paintCrossing(ctx, streets, c, wear, flat, y) {
   const { x, z, p } = c, rx = -p.uz, rz = p.ux, path = c.bikes || c.red ? pathOver(ctx, c) ?? { skew: 0, w: RIDE } : null, skew = path?.skew ?? 0;
   // a: across the street, b: along it.
   const pt = (a, b) => { const l = b + a * skew, px = x + rx * a + p.ux * l, pz = z + rz * a + p.uz * l; return [px, underStreet(ctx, px, pz, y) + y, pz]; };
-  const box = (a0, a1, b0, b1, len, v) => wear.paint(flat, pt(a0, b0), pt(a0, b1), pt(a1, b1), pt(a1, b0), len, v);
+  const box = (a0, a1, b0, b1, len, v) => wear.paint(flat, pt(a0, b0), pt(a0, b1), pt(a1, b1), pt(a1, b0), len, v, p.worn);
   let stripes = 0;
   if (path) {
     const w = path.w * Math.hypot(1, skew), side = c.zebra ? junctionSide(streets, c) : 0;

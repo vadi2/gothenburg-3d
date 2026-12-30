@@ -3,7 +3,7 @@
 Until the station of Västlänken was dug the street lay on a bank 4 to 5 m up, and went down to the south-west: the city's aerial photo of 2015 shows its wall and the grass below,
 and the scan of 2022 still has the rim of the pit at that height. Between them the scan has the pit itself, which real_ground.py fills to the level of the low land: the street came
 to lie at 0.9 m, at the foot of a cliff on which no stair fits. In terrain-fine.bin this raises the street and what lies between it and the rock, and cuts the rock back below the stair.
-In roads.json it gives the stair its real line and width (src/landmarks/kvarnberget-stair-plan.js). A second run changes nothing. level_streets.py runs ground() at its end.
+In roads.json it gives the stair its real line and width (src/landmarks/kvarnberget-stair-plan.js). A second run changes nothing. level_streets.py runs ground() before its last step.
 
 Usage: python3 -I pipeline/kvarnberget.py public/data
 """
@@ -15,8 +15,8 @@ from shapely.geometry import LineString
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import pack  # noqa: E402
-from fine_change import read  # noqa: E402
-from level_streets import N, heights, pack_patches  # noqa: E402
+from fine_change import finer, read, write  # noqa: E402
+from level_streets import N, heights  # noqa: E402
 
 PLAN = json.loads(re.search(r"KVARNBERGET = (.*);", (pathlib.Path(__file__).parents[1] / "src/landmarks/kvarnberget-stair-plan.js").read_text())[1])
 # The middle of the street, x, z, and how high it lies, m: as today at both ends, between them the rim of the pit in the scan.
@@ -35,6 +35,7 @@ def ground(data):
     head, below = heights(data)
     size, cols, fine = head["cell"], head["cols"], head["cell"] / N
     patches, _ = read(data / "terrain-fine.bin")
+    sharp, m = read(data / "terrain-fine.bin", sharp=True)
     street, rise = LineString([p[:2] for p in STREET]), np.array([p[2] for p in STREET])
     along = np.array([street.project(shapely.Point(p[:2])) for p in STREET])
     foot, corner, top = (np.array(PLAN[k]) for k in ("foot", "corner", "top"))
@@ -79,9 +80,11 @@ def ground(data):
     for r, c, at in cells:
         v = np.round((new[at] - big[at]) * 100).astype(int)
         if r * cols + c in patches or np.abs(v).max() > 3:
-            patches[r * cols + c] = np.where(np.abs(new[at] - old[at]) > 0.01, v, np.round((old[at] - big[at]) * 100).astype(int))
-    keep = np.array(sorted(c for c, v in patches.items() if v.any()))
-    (data / "terrain-fine.bin").write_bytes(pack_patches(keep, np.array([patches[c] for c in keep]), N))
+            cell = r * cols + c
+            patches[cell] = np.where(np.abs(new[at] - old[at]) > 0.01, v, np.round((old[at] - big[at]) * 100).astype(int))
+            if cell in sharp:
+                sharp[cell] = np.round(sharp[cell] + finer(patches[cell] - (old[at] - big[at]) * 100, N, m)).astype(int)
+    write(data / "terrain-fine.bin", patches, N, sharp, m)
     print(f"Kvarnberget: raised by {(new - old).max():.1f} m at most, cut by {(old - new).max():.1f} m")
 
 

@@ -2,6 +2,14 @@
 // a high entrance, a bay window, a rounded awning, rails round the terraces.
 import { MODERN } from '../styles.js';
 
+const MOTIF = ['#3f6f9c', '#3f8a72', '#c0763c', '#a8433f', '#5f8f9a', '#b8924a'], BLACK = '#17181a';
+/** An enamel tile from (a, y) with sides of `w`: a round pattern in one of a few colours on black. Our own patterns, in place of the artist's. */
+function tile({ paint, flat, quad }, a, y, w, k, out, h = w, ground = BLACK) {
+  const x = a + w / 2, z = y + h / 2, R = Math.min(w, h) / 2, disc = (rad, hex, o) => { paint(hex); const P = (i) => [x + Math.cos((i * Math.PI) / 4 + 0.39) * rad, z + Math.sin((i * Math.PI) / 4 + 0.39) * rad]; for (const i of [0, 2, 4]) quad([P(0), P(i + 1), P(i + 2), P(i + 3)], o); };
+  paint(ground); flat(a, a + w, y, y + h, out);
+  disc(R * 0.86, MOTIF[k % 6], out + 0.006); disc(R * 0.66, ground, out + 0.012); disc(R * 0.5, MOTIF[(k * 5 + 2) % 6], out + 0.018); disc(R * 0.2, ground, out + 0.024);
+}
+
 export const JOHANNA = {
   /** A steep roof of sheet above the wall, `back` metres in from its edge, `run` deep and `rise` high, with `rows` of windows every `every` metres.
    * `hip`: [metres at the start, at the end] by which the upper edge is shorter, where the roof goes on round a corner; the windows keep between them. */
@@ -20,6 +28,58 @@ export const JOHANNA = {
       paint('#54585a'); for (let q = 1; q < w / 1.2; q++) sheet(m - w / 2 + q * 1.2 - 0.04, m - w / 2 + q * 1.2 + 0.04, s0, s1, 0.09);
     }
   },
+  /** A front of brick with its windows at measured places. `wall`: [colour, from what height up, next colour, ...], `smooth`: the lowest so many metres are plain paint; `rows`: { y: [from, to], x: [first, distance, number, width],
+   * hex: of the frames, bars, tiles: [height, how many windows from the left have them, 1 or 2 in each, ground], sill: height of a pale slab below }, `pipes`: dark downpipes at these places. */
+  measured(pen, { wall, smooth = 0, smoothHex, rows, frame, pipes = [], from }, { L, foot, eaves }) {
+    const { paint, brick, flat, pane, box } = pen, lay = (hex, y0, y1) => { if (y1 > y0) { brick(hex); flat(0, L, y0, y1, 0.05); } };
+    if (smooth) { paint(smoothHex); flat(0, L, from ?? foot, smooth, 0.05); }
+    for (let i = 0; i < wall.length; i += 2) lay(wall[i], Math.max(smooth, i ? wall[i - 1] : from ?? foot), wall[i + 1] ?? eaves);
+    for (const [k, { y: [y0, y1], x: [first, step, n, w], hex = frame, bars = 2, tiles, sill }] of rows.entries()) for (let i = 0; i < n; i++) {
+      const a = first + step * i, b = a + w; if (b > L) break;
+      paint(hex); flat(a, b, y0, y1, 0.065);
+      for (let q = 0; q < bars; q++) pane(a + 0.07 + ((w - 0.07) * q) / bars, a + ((w - 0.07) * (q + 1)) / bars, y0 + 0.07, y1 - 0.09, 0.075);
+      paint('#26282a'); flat(a, b, y1, y1 + 0.05, 0.07); // the shade in the reveal
+      if (tiles && i < tiles[1]) { const [h, , m, ground] = tiles, s = (w - 0.1) / m; paint(hex); flat(a, b, y0 - h, y0, 0.065); for (let q = 0; q < m; q++) tile(pen, a + 0.07 + s * q, y0 - h + 0.07, s - 0.05, k * 7 + i * 3 + q, 0.07, h - 0.1, ground); }
+      if (sill) { paint('#dcdcd6'); flat(a, b, y0 - sill, y0, 0.06); }
+    }
+    paint('#2b2d2f'); for (const u of pipes) box(u - 0.09, u + 0.09, foot, eaves - 0.1, 0.2);
+  },
+  /** The edge of the roof, `out` metres before the wall, dark below. */
+  joEaves({ paint, box }, { hex, out }, { L, eaves }) { paint(hex); box(0, L, eaves - 0.22, eaves + 0.06, out); },
+  /** Enamel tiles in a row, `y` metres up: places for `n`, the first `show` are there. */
+  tiles(pen, { y, w, n, show = n }, { L }) { const s = L / n; for (let i = 0; i < show; i++) tile(pen, s * (i + 0.5) - w / 2, y, w, i * 5 + 1, 0.06); },
+  /** Round arches from the pavement up: piers of pale marble, wooden doors, over them a field of ribbed copper and a round window. `x` as in `measured`. */
+  roundarches({ paint, marble, brick, quad, flat, pane, box }, { wall, stone, copper, wood, x: [first, step, n, w], spring, y: [low, high] }, { foot }) {
+    const N = 10, R = w / 2;
+    for (let i = 0; i < n; i++) {
+      const m = first + step * i + R, P = (k, rad = R) => [m - Math.cos((k * Math.PI) / N) * rad, spring + Math.sin((k * Math.PI) / N) * rad];
+      brick(wall); for (let k = 0; k < N; k++) quad([P(k), P(k + 1), P(k + 1, R + 0.3), P(k, R + 0.3)], 0.09); // the ring of the arch
+      paint('#4c3a31'); flat(m - R, m + R, foot, spring, 0.06); for (let k = 0; k < N; k++) quad([[P(k)[0], spring], [P(k + 1)[0], spring], P(k + 1), P(k)], 0.06);
+      paint('#57666b'); flat(m - R + 0.09, m + R - 0.09, high + 0.08, spring, 0.07); for (let k = 0; k < N; k++) quad([[P(k, R - 0.09)[0], spring], [P(k + 1, R - 0.09)[0], spring], P(k + 1, R - 0.09), P(k, R - 0.09)], 0.07);
+      paint(copper); flat(m - R, m + R, low, high, 0.1); paint('#4a2c25'); for (let u = m - R + 0.1; u < m + R - 0.05; u += 0.14) flat(u, u + 0.035, low, high, 0.106);
+      for (const s of [-1, 1]) { const a = m + (s < 0 ? -R + 0.1 : 0.03), b = a + R - 0.13; paint(wood); flat(a, b, foot, low - 0.08, 0.07); pane(a + 0.12, b - 0.12, 0.35, low - 0.25, 0.08); }
+    }
+    marble(stone); for (let i = 0; i <= n; i++) { const a = i ? first + step * (i - 1) + w : first - (step - w) / 2, b = i < n ? first + step * i : a + (step - w) / 2; box(a, b, foot, spring, 0.2); }
+    paint('#8f9190'); for (let i = 0; i <= n; i++) { const a = i ? first + step * (i - 1) + w : first - (step - w) / 2, b = i < n ? first + step * i : a + (step - w) / 2; box(a - 0.02, b + 0.02, foot, 0.45, 0.23); }
+  },
+  /** An entrance of glass from `a` to `b` under a canopy of old copper, `y` metres up at its edge, on two white stone figures. */
+  canopy({ t, at, nx, ny, paint, flat, pane, box }, { hex, a, b, y, door: [d0, d1], out = 1.5 }, { foot }) {
+    paint('#2f3233'); flat(d0, d1, foot, y - 0.1, 0.065); const n = 4; for (let i = 0; i < n; i++) pane(d0 + ((d1 - d0) * i) / n + 0.05, d0 + ((d1 - d0) * (i + 1)) / n - 0.05, 0.12, y - 0.55, 0.075);
+    paint(hex); box(a, b, y, y + 0.24, out);
+    const top = y + 1.1, l = Math.hypot(out, 0.86), c = 0.86 / l, s = out / l; t.setNormal(nx * c, s, -ny * c); for (const [u, h, o] of [[a, y + 0.24, out], [b, y + 0.24, out], [b - 0.7, top, 0.05], [a + 0.7, top, 0.05]]) at(u, h, o); t.quad();
+    for (const [u, v, d] of [[a, a + 0.7, -1], [b, b - 0.7, 1]]) { t.setNormal(-ny * d * 0.75, 0.65, -nx * d * 0.75); const p = [[u, y + 0.24, out], [v, top, 0.05], [u, y + 0.24, 0.05], [u, y + 0.24, 0.05]]; for (const q of d > 0 ? p.reverse() : p) at(...q); t.quad(); }
+    paint('#d9d7cf'); for (const m of [a + 0.75, b - 0.75]) { box(m - 0.3, m + 0.3, y - 0.16, y, 0.62); box(m - 0.2, m + 0.2, y - 0.5, y - 0.16, 0.5); box(m - 0.27, m + 0.27, y - 0.95, y - 0.5, 0.38); box(m - 0.17, m + 0.17, y - 1.35, y - 0.95, 0.25); }
+  },
+  /** Large panes on the ground floor: [from, to, height, 1 for a round top]. */
+  panes({ paint, quad, flat, pane }, { hex, list }, { foot }) {
+    for (const [a, b, h, round] of list) {
+      const m = (a + b) / 2, R = (b - a) / 2, top = round ? h - R : h;
+      paint(hex); flat(a, b, foot, top, 0.065); const n = round ? 1 : Math.max(1, Math.round((b - a) / 1.7)); for (let i = 0; i < n; i++) pane(a + ((b - a) * i) / n + 0.06, a + ((b - a) * (i + 1)) / n - 0.06, 0.35, top - 0.08, 0.075);
+      if (round) for (const [rad, o, c] of [[R, 0.065, hex], [R - 0.08, 0.075, '#4b575b']]) { paint(c); const P = (k) => [m - Math.cos((k * Math.PI) / 8) * rad, top + Math.sin((k * Math.PI) / 8) * rad]; for (let k = 0; k < 8; k++) quad([[P(k)[0], top], [P(k + 1)[0], top], P(k + 1), P(k)], o); }
+    }
+  },
+  /** Heads of pale stone under a row of windows that stands out a little. */
+  heads({ paint, box }, { y, list, wall }, { L }) { paint(wall); box(0.3, L - 0.3, y + 0.42, y + 0.6, 0.2); paint('#cfc8b8'); for (const u of list) { box(u - 0.17, u + 0.17, y + 0.1, y + 0.42, 0.24); box(u - 0.12, u + 0.12, y - 0.08, y + 0.1, 0.17); } },
   /** The two lowest floors as segmental arches in brick, their stones and the piers' edges in `dark`, with glass and `frame` between and a balcony of `steel` above. */
   arches({ paint, brick, quad, flat, pane, box }, { wall, dark, frame, every, steel }, { L, foot, eaves, floors }) {
     const top = (2 * eaves) / floors, n = Math.max(1, Math.round(L / every)), bw = L / n, hw = bw / 2 - 0.62, rise = Math.min(1.1, hw * 0.45), arch = 0.45, spring = top - 0.5 - arch - rise, mid = top / 2, N = 10;
@@ -30,11 +90,12 @@ export const JOHANNA = {
       for (const [a, b] of [[q * bw, m - hw], [m + hw, (q + 1) * bw]]) flat(a, b, foot, top, 0.12);
       for (let i = 0; i < N; i++) quad([[m + hw * X(i), Y(X(i))], [m + hw * X(i + 1), Y(X(i + 1))], [m + hw * X(i + 1), top], [m + hw * X(i), top]], 0.12);
       brick(dark);
-      for (const s of [-1, 1]) flat(m + s * hw + Math.min(0, s * 0.24), m + s * hw + Math.max(0, s * 0.24), foot, spring, 0.14);
+      for (const s of [-1, 1]) for (let y = 0.5, k = 0; y < spring; y += 0.15, k++) { const c = k % 2 ? 0.17 : 0.3; flat(m + s * hw + Math.min(0, s * c), m + s * hw + Math.max(0, s * c), y, Math.min(spring, y + 0.15), 0.14); } // toothed into the wall
       for (let i = 0; i < N; i++) quad([[m + hw * X(i), Y(X(i))], [m + hw * X(i + 1), Y(X(i + 1))], [m + (hw + 0.24) * X(i + 1), Y(X(i + 1)) + arch], [m + (hw + 0.24) * X(i), Y(X(i)) + arch]], 0.14);
       paint(frame); flat(m - hw, m + hw, foot, spring, 0.03); for (let i = 0; i < N; i++) quad([[m + hw * X(i), spring], [m + hw * X(i + 1), spring], [m + hw * X(i + 1), Y(X(i + 1))], [m + hw * X(i), Y(X(i))]], 0.03);
       const g = hw - 0.14, k = Math.max(2, Math.round((2 * g) / 1.5));
       for (let i = 0; i < k; i++) { const a = m - g + (2 * g * i) / k + 0.05, b = m - g + (2 * g * (i + 1)) / k - 0.05; pane(a, b, 0.12, mid - 0.75, 0.05); pane(a, b, mid + 0.2, Y(Math.max(Math.abs(a - m), Math.abs(b - m)) / hw) - 0.12, 0.05); }
+      paint('#b7b9b3'); box(q * bw, m - hw, foot, 0.5, 0.17); box(m + hw, (q + 1) * bw, foot, 0.5, 0.17); // blocks of granite
     }
     paint(steel); box(0, L, top - 0.12, top + 0.1, 0.95); box(0, L, top + 1.05, top + 1.1, 0.95, 0.9);
     for (let i = 0, k = Math.round(L / 1.4); i <= k; i++) { const u = Math.min(L - 0.04, (L * i) / k); box(u, u + 0.04, top + 0.1, top + 1.05, 0.94, 0.9); }
@@ -71,12 +132,12 @@ export const JOHANNA = {
     if (!ends[1]) { t.setNormal(ux, 0, -uy); at(L, spring, D); at(L, spring, 0); at(L, top, 0); at(L, top, D); t.quad(); }
   },
   /** The two lowest floors as `n` openings from the pavement up, between pillars of stone. */
-  portal({ paint, flat, pane, box }, { wall, frame, n }, { L, foot, eaves, floors }) {
+  portal({ paint, flat, pane, box }, { wall, frame, n, field }, { L, foot, eaves, floors }) {
     const top = (2 * eaves) / floors, bw = (L - 1.6) / n;
     paint(wall); flat(0, L, foot, top, 0.03);
     for (let i = 0; i < n; i++) {
       const a = 0.8 + i * bw + 0.2, b = a + bw - 0.4;
-      paint(frame); flat(a, b, foot, top - 0.75, 0.05); pane(a + 0.08, b - 0.08, 0.05, top / 2 - 0.35, 0.07); pane(a + 0.08, b - 0.08, top / 2 + 0.2, top - 0.85, 0.07);
+      paint(frame); flat(a, b, foot, top - 0.75, 0.05); if (field) { paint(field); flat(a, b, top / 2 - 0.3, top / 2 + 0.6, 0.065); } pane(a + 0.08, b - 0.08, 0.05, top / 2 - 0.35, 0.07); pane(a + 0.08, b - 0.08, top / 2 + (field ? 0.65 : 0.2), top - 0.85, 0.07);
     }
     paint(wall); for (let i = 0; i <= n; i++) box(0.8 + i * bw - 0.2, 0.8 + i * bw + 0.2, foot, top - 0.75, 0.3);
   },
