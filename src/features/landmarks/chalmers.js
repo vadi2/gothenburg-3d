@@ -4,7 +4,7 @@
 // Plans follow the map; floor heights and everything on the backs are guesses. Names and emblems are left out.
 import { ShapeUtils, Vector2 } from 'three';
 import { paint } from '../../core/landmark-kit.js';
-import { LIT, at, edges, wall } from './facade.js';
+import { LIT, LIT_HALL, at, edges, wall } from './facade.js';
 import { hash01 } from '../../core/geo.js';
 import { gable, restaurant } from './union-fronts.js';
 
@@ -63,7 +63,7 @@ function entrance(p, f, drop) {
   const across = (u0, u1, y0, y1, d, hex) => f.block(...middle(part(front, u0, u1)), ...front.n, u1 - u0, y0, y1, d, hex);
   across(0, 0.95, -drop, H, 0.9, FRAME); across(W - 0.95, W, -drop, H, 0.9, FRAME); across(0.95, W - 0.95, H - 0.95, H, 0.9, FRAME); across(0.95, W - 0.95, 3.6, 4.15, 0.45, IRON);
   const glass = part(front, 0.95, W - 0.95), N = 14, w = glass.len / N;
-  for (let i = 0; i < N; i++) wall(f, part(glass, i * w, (i + 1) * w), 4.1, H - 0.9, LIT);
+  for (let i = 0; i < N; i++) wall(f, part(glass, i * w, (i + 1) * w), 4.1, H - 0.9, LIT_HALL);
   for (let i = 0; i <= N; i++) f.block(...at(glass, i * w), ...glass.n, 0.09, 4.1, H - 0.9, 0.14, IRON);
   f.block(...middle(glass), ...glass.n, glass.len, 6.55, 6.64, 0.1, IRON);
   // Under it the entrance, three metres in, between dark walls.

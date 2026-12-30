@@ -23,7 +23,7 @@ const [WEST, NW, NE, EAST, SE, SW] = here([[542.5, -1575.6], [546.3, -1590.9], [
 const LOW_HOUSE = here([[551.2, -1551.1], [546.4, -1559], [550.9, -1561.7], [556.8, -1552.1], [559.7, -1551], [565.5, -1541.3], [558.9, -1537], [551.6, -1549.4]]); // by the basin, between this hall, the next one and the quay's edge; the survey has it, the map does not. Its walls are a guess
 const CANOPY = here([[542.8, -1575.2], [537.3, -1571.8], [545.4, -1558.4], [551, -1561.8]]);
 const EAVE = 3.9, RIDGE = 6.95, LID = 4.8; // m
-const BLUE = paint('#547da1', 0), RIB = paint('#45688a', 0), SLATE = paint('#4a5a67', 0), SEAM = paint('#3d4b57', 0), PALE = paint('#b7bab6', 0), PALE_SEAM = paint('#9da09c', 0), FELT = paint('#3d4144', 'roofing');
+const BLUE = paint('#547da1', 0), RIB = paint('#45688a', 0), SLATE = paint('#444b50', 0), SEAM = paint('#383e42', 0), PALE = paint('#b7bab6', 0), PALE_SEAM = paint('#9da09c', 0), FELT = paint('#3d4144', 'roofing');
 
 function boatHall(p, f) {
   const RING = [WEST, NW, NE, EAST, SE, SW], ridge = new Set([WEST, EAST]), Y = (v) => (ridge.has(v) ? RIDGE : EAVE), [north, street, eastNorth, eastSouth, south, front] = edges(RING);

@@ -8,7 +8,7 @@ import './live-card.css';
 
 const ROWS = 3, NOW = 2 * 3600_000; // the last change is no older than NOW: "right now"
 
-export function createLiveCard() {
+export function createLiveCard(ctx) {
   const roomy = matchMedia('(min-width: 860px) and (min-height: 600px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
   const root = el('aside');
   root.id = 'live-card';
@@ -29,20 +29,27 @@ export function createLiveCard() {
   document.body.append(root);
   keepToItself(root);
 
-  let open = false, mode = null, busy = false, small = false; // small: someone made it so, and it stays so until they open it
+  let on = false, open = false, mode = null, busy = false, small = false; // on: the news are; small: someone made it so, and it stays so until they open it
   const rows = new Map(); // id -> li, as they stand in the list
   const feed = joinFeed({ onChange: render, wanted: () => open });
   setInterval(() => { if (open) words(); }, 30_000);
 
-  function show(on) {
-    open = on;
-    root.classList.toggle('open', on);
-    if (on) { feed.again(); render(); }
+  function show(now) {
+    open = now;
+    root.classList.toggle('open', now);
+    if (now) { feed.again(); render(); }
+  }
+  /** The news are switched on or off. */
+  function turn(now) {
+    on = now;
+    mode = null; // follow() finds out anew
+    small = false;
+    if (on) render(); else { show(false); root.hidden = true; }
   }
   /** Called in every frame. */
-  function follow(now) {
-    if (now === mode) return;
-    mode = now;
+  function follow() {
+    if (ctx.mode === mode) return;
+    mode = ctx.mode;
     show(!small && mode === 'fly' && roomy.matches && !document.documentElement.classList.contains('touch'));
   }
 
@@ -59,7 +66,7 @@ export function createLiveCard() {
 
   async function render() {
     const now = feed.list();
-    if (!now.length) return;
+    if (!on || !now.length) return;
     root.hidden = false;
     words();
     if (busy || !open) return; // pictures are fetched only for who sees them
@@ -109,7 +116,7 @@ export function createLiveCard() {
     await drawn;
     return li;
   }
-  return { follow };
+  return { follow, turn };
 }
 
 function slide(li, old) {

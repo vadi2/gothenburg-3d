@@ -16,6 +16,7 @@ aerial photo of 2025, which leans: it shows the south sides of tall houses. (p) 
 | Paternostergatan 8 to 24, -2132,2053 | Brown brick, a low copper roof (o), a house of the 1950s (w) |
 
 **Still different or not known**
+- Chapmans torg from above: the north-eastern slab's roof is dark felt, not copper, and a roof terrace lies behind it: [Four places](st-pauli-and-four-places.md) (row 253).
 - The street side of Karl Johansgatan's long slab stands out by 1 m at every stairwell, seven times (o); its outline here is a plain rectangle.
 - Majviken's wall of brown granite along the pavement, and the glazed walk on its yard side.
 - Paternostergatan: lift houses on the roof, the dark strips where the house bends, and which walls have balconies.

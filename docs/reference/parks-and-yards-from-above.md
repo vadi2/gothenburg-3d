@@ -28,9 +28,11 @@ Game: 262,1108 from 18 m up facing yaw 20; 240,1060 facing yaw 20. The paths, th
 - **Two small playgrounds**, both rounded like a bean: about 11 x 7 m at (236.5,1040.5) and 13 x 8 m at (238,1054.5). Floor smooth and grey-pink, `#9e9690`; along the south and east side a rim about 1 m wide in orange-brown, `#a6857c`; on each, two groups of whitish things about 2 to 3 m across, to climb on (a). So in 2021 and 2025. **In the game two curved low white walls in the grass and nothing else.** The walls are the city's survey (`park-walls.json`) and lie on the playgrounds' edges: keep them, and lay floor, rim and things to climb on beside them.
 - **A block of evergreens**, x 269 to 289, z 1074 to 1097: about 20 x 23 m, crowns closed, the darkest thing in the park, `#4f5843` in sun. In the game three trees, one of them a conifer, on lawn.
 - **More trees**: the bare crowns meet over most of the park west of the path from (227,1090) to (255,1030) and round the crossing at (245,1020). In the game trees stand singly or in threes, with sunny lawn between them.
-- **The university's roof** is pale weathered copper, `#c3d2bb` in sun, `#9fbeb1` in shade. On the western wing it has **some twenty small roof windows and vents** in rows, about half of them on the two slopes towards the park. **Two eight-sided corner towers with green caps** stand where the south-east wing ends in its half circle, about (280,991) and (292,982); the map's outline has a small bulge for each. In the game (`landmarks/parks.js`) an even, stronger mint with brick chimneys, neither windows nor turrets. The whole house, with sizes: [The university's main building](university-main-building.md), row 216.
+- **The university's roof** is pale weathered copper, `#c3d2bb` in sun, `#9fbeb1` in shade. On the western wing it has **some twenty small roof windows and vents** in rows, about half of them on the two slopes towards the park. **Two eight-sided corner towers with green caps** stand where the south-east wing ends in its half circle, about (280,991) and (292,982); the map's outline has a small bulge for each. The game has both now (`landmarks/university.js`). The whole house, with sizes: [The university's main building](university-main-building.md), row 216.
 
-## The yard of Burgårdens gymnasium (row 192)
+## The yard of Burgårdens gymnasium (was row 192)
+**Built since #2626**, looked at on 479e4324b: slabs, lines and hexagon. "In the game" below is the state before.
+
 Game: 1206,752 from 20 m up facing yaw 0. The houses: [Skånegatan](skanegatan.md).
 
 - **One floor** from wall to wall: pinkish slabs, `#a09794`, and on them **a net of pale lines, `#aaaca7`, about 0.6 m wide, that form triangles with sides of about 7 m**. In the game asphalt, with wedges of pale slabs in the east.
@@ -39,12 +41,14 @@ Game: 1206,752 from 20 m up facing yaw 0. The houses: [Skånegatan](skanegatan.m
 - **Planted strips** about 2 m wide along the eastern house, from about (1229.5,694) to (1232,709) and from (1233.5,723) to (1236,739), with the entrance between them. In the game none.
 - The trees north-east and south-east of the turf stand in about the right places; the real ones are larger.
 
+Built on 30 December (`src/yards/slab-floors.js`): floor, net, turf, seats and planted strips. Left: the two small goals, and larger trees.
+
 ## The schoolyard at Masthuggsterrassen (row 193)
 Game: -1580,1200 from 25 m up facing yaw 320. Playground, walls, fence and the row of birches east of the pitch are there.
 
 - **The football pitch is about 46 x 22 m of turf**, corners (2021) about (-1610.4,1163.3), (-1590.6,1204.4), (-1610.6,1214.4), (-1630,1173.5), the last under trees (a). Lines, about 41 x 20 m: outline, halfway line, two penalty areas, **no centre circle**. In the game 50 x 27 m: right on its eastern side, but **about 3.5 to 5 m too far out in the west**, where trees now stand on the turf, about 4 m too long, mostly in the south, and with a centre circle.
 - **West of the pitch** a closed strip of trees and shrubs, 5 to 8 m wide, behind a fence (a), then paving. In the game single birches.
-- **The yard between the two houses that form the V** (corner about (-1571,1118)) is paved right along both of them, 5 to 7 m wide, with planted beds at the walls. In its middle, x -1603 to -1570, z 1128 to 1160, **raised beds with brown shrubs, low walls and closed small trees**, two dark conifers in the south. In the game mostly lawn with narrow paths and two rings of small trees. In 2025 vans and containers stood there, in 2021 none: work on the houses (a).
+- **The yard between the two houses that form the V** (corner about (-1571,1118)) is paved right along both of them, 5 to 7 m wide, with planted beds at the walls. In its middle, x -1603 to -1570, z 1128 to 1160, **raised beds with brown shrubs, low walls and closed small trees**, two dark conifers in the south. **Built** (T28, `src/yards/masthugg-terrace-yard.js`), with the paving and square beds west of the pitch. In 2025 vans and containers stood there, in 2021 none: work on the houses (a).
 - **The playground** is orange-pink sand or gravel, `#bdaa99`, in two parts; the swings are right. What stands on the southern part, round (-1579,1183), is a climbing frame in blue and red, about 5 x 9 m, perhaps with some shadow (a); the game has a small wooden tower there.
 - **The curved student houses west of the street** have nearly white roofs, `#cad8d8` to `#d5dadd`. In the game a darker grey.
 

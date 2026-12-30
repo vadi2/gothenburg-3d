@@ -6,7 +6,7 @@ photo, **written** = in the text, (a) = assumed. Hex values are photo pixels. Co
 ## Korsvägen
 The photos are from about 2013. Since then the square has been dug up for the railway station under it, so the kiosk and paving may be gone; the houses round it stand (a).
 - **The concrete road bridge that crossed the square in the game is gone** (5c85652, 1210,1195 facing yaw 316). In the photos all streets and tracks meet on level ground. The map data marks parts
-  of Korsvägen and Örgrytevägen and three paths as `br: 1, lv: 1`, probably decks over the building pit (a). The station was still not open in December 2026 ([building sites](building-sites-2026.md)), so something temporary may really stand there; I have no photo of it. Suggested (a), for the square as it is meant to be: lay every road inside x 1130 to 1260, z 1080 to 1260 on the ground.
+  of Korsvägen and Örgrytevägen and three paths as `br: 1, lv: 1`, probably decks over the building pit (a). The station was still not open in December 2026 ([building sites](building-sites-2026.md)), and a temporary bridge does carry street and tracks between two open pits, level with the square: [the station sites](station-sites.md) has the photos. So lay every road inside x 1130 to 1260, z 1080 to 1260 on the ground.
 - **Corner house of 1912** (1141,1124), the "castle" that closes the view from the south. Six floors: two of pale rough plaster `#c4c8c4`, then brown brick in patterns, `#a2846f` in sun; a rounded
   gable in the middle, bays, black iron balconies, pale green copper `#95b8ab`, a steep broken roof of dark red tiles. This page used to say "a corner turret with a dome": the photo of 2023 shows **none** ([below](#korsvägen-in-2023-from-four-places)). Drawn by Robert Aselius [korsvagen].
 - **The block above it and those on Eklandagatan**, 1915 to 1935 (1098,1168; 1083,1186): written: all red-brown brick, six to seven floors, red tile roofs, stone portals. Seen: `#765750` in half shade.
@@ -128,7 +128,7 @@ In all, 1,107 houses under 400 m² have no class and a guessed height of 9.5 m o
 
 ## Botanical garden and Änggården
 - **Entrance** (-994,2687 and -1004,2701, a): **two equal gatehouses of red brick**, one floor, with high hipped tile roofs, on each side of an iron gate between brick posts; strict symmetry, and behind it a long pool between stone paths.
-  *Game* from -1035,2712 facing yaw 112: a red brick cube with a flat roof, a long house in pale grey boards behind a wire fence, and a car park with trees; no gate (again on 43847963).
+  *Game* from -1035,2712 facing yaw 112: a red brick cube with a flat roof, a long house in pale grey boards behind a wire fence, and a car park with trees; no gate (again on 43847963). On 7dc4dff26 both gatehouses stand under tiled roofs, but in a lawn, still without a gate ([entrance](botanical-entrance-glasshouses.md)).
 - **Office** beside it, 1925: two floors of red brick, pilasters between small-paned windows, a high hipped tile roof, flower beds up to the door.
 - **Old manor**, 1813: one floor with a broken roof and a gable in the middle of the front.
 - **Store house "Stolpboden"** (-739,2848): red-painted boards, tile roof, a small bell tower on one gable, an open gallery.
