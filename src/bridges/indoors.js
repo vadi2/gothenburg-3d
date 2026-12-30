@@ -1,5 +1,7 @@
-// Footbridges of the map that run inside a house, above its ground floor: nobody rides there, so they get no deck, no gateway below them and no people.
+// Ways of the map above the ground that get no deck, no gateway below them and no people: footbridges inside a house, where nobody rides, and the stair
+// towers of Hisingsbron, which have floors of their own (hisingsbron-stairs.js).
 import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
+import { isTowerStair } from './hisingsbron-stairs.js';
 
 // Danmarksterminalen: the way of the ferry's passengers, one floor up, from Stenabron to the bridges west and east of the house. x0, z0, x1, z1.
 const UPSTAIRS = [[-1300, 630, -1205, 680]];
@@ -12,8 +14,8 @@ const HALF = 0.95, TALL = 2.35, OUT = 0.14, POST = 0.05, ROOF = [1.5, 1.1, 0.14]
 const inBox = (p, [x0, z0, x1, z1]) => { for (let i = 0; i < p.length; i += 2) if (p[i] < x0 * 10 || p[i] > x1 * 10 || -p[i + 1] < z0 * 10 || -p[i + 1] > z1 * 10) return false; return true; };
 /** Is this street the way through a house that has bridges at its doors? */
 export const isUpstairs = (s) => s.t === 'road' && s.c === 'footway' && s.lv > 0 && !s.br && UPSTAIRS.some((box) => inBox(s.p, box));
-/** Does this street run inside a house, or a glass tube, above the ground? */
-export const isIndoors = (s) => isLisebergBridge(s) || isUpstairs(s);
+/** Does this street run inside a house, a glass tube or one of Hisingsbron's stair towers, above the ground? */
+export const isIndoors = (s) => isLisebergBridge(s) || isUpstairs(s) || isTowerStair(s);
 
 /** Place s metres along the wall from the middle of a door and o metres out from it. */
 const from = ([x, z, x1, z1]) => (s, o) => [x + (x1 - x) * s + (z1 - z) * o, z + (z1 - z) * s - (x1 - x) * o];
