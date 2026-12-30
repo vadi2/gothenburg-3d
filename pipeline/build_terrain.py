@@ -2,7 +2,7 @@
 
 Usage: python3 -I pipeline/build_terrain.py [RAW_DIR] [DATA_DIR] [--heights | --pits]   (defaults: data-raw public/data)
 --heights: only the heights; the map of paved ground stays as it is. --pits: only the pits listed in real_ground.py filled up, everything else stays; then run level_streets.py.
-Needs: pip install numpy scipy shapely rasterio pyproj tifffile (and zopfli, for smaller files). Run after build_city.py (reads its JSON layers).
+Needs: pip install numpy scipy shapely rasterio pyproj pyshp tifffile (and zopfli, for smaller files). Run after build_city.py (reads its JSON layers).
 
 GLO-30 is a *surface* model: roofs and tree tops are in it. We want the ground, so:
   1. resample the DSM to a CELL-metre grid around the origin,

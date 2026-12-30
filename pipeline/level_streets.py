@@ -1,7 +1,7 @@
 """Streets and cycle paths on hillsides lie level from side to side, in finer steps than the height grid has: writes terrain-fine.bin.
 
 Usage: python3 pipeline/level_streets.py [DATA_DIR [RAW_DIR]]   (default: public/data data-raw)
-Needs: pip install numpy pillow scipy shapely pyproj tifffile. Run it again whenever the heights in terrain.bin or the streets change (after level_roads.py).
+Needs: pip install numpy pillow scipy shapely pyproj pyshp tifffile. Run it again whenever the heights in terrain.bin or the streets change (after level_roads.py).
 level_roads.py bends the 16 m grid, which cannot hold a level street beside steep rock, and leaves the ground round bridges alone. Where a
 street still tilts, this puts its carriageway and pavements on a bed that is level across and even along, cut into the hill
 above it and filled up below it. A road under a bridge, in a cutting too narrow for the big grid, gets its measured height,
@@ -709,8 +709,8 @@ def main(data, raw):
 
 def everything(data, raw):
     """main(), and the places whose ground has a script of its own: main() writes the whole file, so they come after it every time."""
+    import far_cuttings, kvarnberget, skate_park  # they import this file, so not at the top; and before main(), so that a missing package stops it before anything is written
     main(data, raw)
-    import far_cuttings, kvarnberget, skate_park  # they import this file
     far_cuttings.main(data, raw)
     skate_park.main(data, raw)
     kvarnberget.ground(data)

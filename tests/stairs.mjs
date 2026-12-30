@@ -142,9 +142,10 @@ check(kvarnberget?.width === 2 * KVARNBERGET.half && Math.hypot(kvarnberget.xz.a
   check(step.every((d) => Math.abs(d) < 0.2), `Kvarnberget: both ends level with the ground (${step.map((d) => d.toFixed(2)).join(' and ')} m)`);
   check([[-224, -259.5], [-242.6, -248.2], [-262.4, -232.3]].every(([x, z]) => Math.abs(ground(x, z) - 4.4) < 0.6), 'Sankt Eriksgatan lies on its bank above the low land');
   const path = cycleways.find((q) => Math.hypot(q.xz[0] + 318.9, q.xz[1] + 111.8) < 0.1), way = wayOf(path.xz);
-  let tilt = 0, metres = 0;
-  for (let s = 0; s < way.length; s++) { const [x, z, nx, nz] = way.at(s), t = Math.abs(ground(x + nx * 1.5, z + nz * 1.5) - ground(x - nx * 1.5, z - nz * 1.5)) / 3; tilt = Math.max(tilt, t); if (t > 0.12) metres++; }
+  let tilt = 0, metres = 0, steep = 0;
+  for (let s = 0; s < way.length; s++) { const [x, z, nx, nz] = way.at(s), t = Math.abs(ground(x + nx * 1.5, z + nz * 1.5) - ground(x - nx * 1.5, z - nz * 1.5)) / 3; tilt = Math.max(tilt, t); if (t > 0.12) metres++; if (s) steep = Math.max(steep, Math.abs(ground(x, z) - ground(...way.at(s - 1)))); }
   check(metres < 5, `the cycle path on that bank lies level from side to side (${metres} m tilt more than 12%, ${(tilt * 100).toFixed(0)}% at most)`);
+  check(steep < 0.12, `and goes up and down it gently (${(steep * 100).toFixed(0)}% at most)`);
 }
 check(!flightsOf(wayOf([-378.2, 1246, -379.7, 1246.9]), 1.02, ground).length, 'by Hagge Geigerts Trappor: no box of stone on the slabs');
 const MOST = { rise: 0.32, bury: 0.18, side: 0.63, lead: 1.53, end: 0.45 }; // m

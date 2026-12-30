@@ -10,6 +10,7 @@ Usage: python3 -I pipeline/kvarnberget.py public/data
 import json, pathlib, re, sys
 import numpy as np
 import shapely
+import shapely.ops
 from shapely.geometry import LineString
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -22,8 +23,10 @@ PLAN = json.loads(re.search(r"KVARNBERGET = (.*);", (pathlib.Path(__file__).pare
 STREET = [(-206.0, -270.2, 4.4), (-224.0, -259.5, 4.4), (-242.6, -248.2, 4.4), (-262.4, -232.3, 4.2), (-273.0, -216.7, 2.8), (-283.0, -201.9, 1.5), (-296.0, -182.6, 0.2)]
 BANK, ROCK = 0.5, 16.0  # how much the bank falls for each metre; and m from there to the foot of the rock on the other side
 PATH, BESIDE = (-3189, 1118), 3.5  # dm, where the cycle path below begins; m from its middle to where the bank begins: the path lies on it, as level as the street
+DOWN, WIDE = 0.055, 2.5  # where the bank ends in the east the path goes down to its old height: m for each metre; and m from its middle to where the ground falls away there
 CORNER = [-2397, 2357]  # dm, x and north
-UNDER, ENDS, CLEAR = 0.4, 2.0, 2.4  # m that the ground lies below the steps; m at both ends along which that begins; m beside the stair to where the rock may rise again, 1 m for each metre
+UNDER, ENDS, CLEAR = 0.4, 2.0, 2.4  # m that the ground lies below the steps; m at both ends along which that begins; m beside the stair to where the rock may rise again, 1 m for each metre, as it does right from the top of the stair on
+LAST = 1.5  # m beyond the top that stay as high as the last step: with less the grid of 3.2 m lifts the rock through it
 
 
 def ground(data):
@@ -37,7 +40,9 @@ def ground(data):
     path = LineString([(x / 10, -y / 10) for x, y in next(np.reshape(s["p"], (-1, 2)) for s in roads(data)["segments"] if tuple(s["p"][:2]) == PATH)])
     stops = np.arange(0, street.length + 1, 2.0)
     to_path = lambda s: np.interp(s, stops, [path.distance(street.interpolate(v)) for v in stops])  # noqa: E731
-    x0, z0, x1, z1 = street.buffer(ROCK + 4).bounds
+    start = path.project(shapely.Point(STREET[0][:2]))
+    ramp = shapely.ops.substring(path, start, start + 40)
+    x0, z0, x1, z1 = street.buffer(ROCK + 4).union(ramp.buffer(8)).bounds
     c0, c1, r0, r1 = (int((v - o) // size) for v, o in ((x0, head["x0"]), (x1, head["x0"]), (z0, head["z0"]), (z1, head["z0"])))
     X, Z = np.meshgrid(head["x0"] + c0 * size + np.arange((c1 - c0 + 1) * N + 1) * fine, head["z0"] + r0 * size + np.arange((r1 - r0 + 1) * N + 1) * fine)
     big = below(np.stack([X.ravel(), -Z.ravel()], axis=1)).reshape(X.shape)
@@ -53,12 +58,18 @@ def ground(data):
     beyond = np.where(rock, np.maximum(d - ROCK, 0) * 2, np.maximum(d - to_path(s) - BESIDE, 0) * BANK)
     ends = np.maximum(shapely.distance(shapely.Point(STREET[0][:2]), p) * (s <= 0), shapely.distance(shapely.Point(STREET[-1][:2]), p) * (s >= street.length))
     new = np.maximum(old, np.interp(s, along, rise) - beyond - ends)
+    u, off = shapely.line_locate_point(ramp, p), shapely.distance(ramp, p)
+    new = np.where((u > 0) & (u < ramp.length), np.maximum(new, STREET[0][2] - u * DOWN - np.maximum(off - WIDE, 0) * BANK), new)
 
     t, far = shapely.line_locate_point(stair, p), shapely.distance(stair, p)
     first = np.hypot(*(corner - foot))
     steps = np.interp(t, [0, first - PLAN["west"], first + PLAN["half"], stair.length], [PLAN["low"], PLAN["platform"], PLAN["platform"], PLAN["high"]])
+    on = (top - corner) / np.hypot(*(top - corner))
+    past = np.maximum((X - top[0]) * on[0] + (Z - top[1]) * on[1], 0)  # m beyond the top
+    beside = np.where(past > 0, np.abs((Z - top[1]) * on[0] - (X - top[0]) * on[1]), far)
+    clear = CLEAR * np.clip((stair.length - t) / 4, 0.7, 1)  # less towards the top, where the street ends beside it
     room = UNDER * np.clip(np.minimum(t, stair.length - t) / ENDS, 0, 1)
-    new = np.where(far < 12, np.minimum(new, steps - room + np.maximum(far - PLAN["half"] - CLEAR, 0)), new)
+    new = np.where(far < 12, np.minimum(new, steps - room + np.maximum(past - LAST, 0) + np.maximum(beside - PLAN["half"] - clear, 0)), new)
     for r, c, at in cells:
         v = np.round((new[at] - big[at]) * 100).astype(int)
         if r * cols + c in patches or np.abs(v).max() > 3:
