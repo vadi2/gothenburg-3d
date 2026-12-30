@@ -67,6 +67,7 @@ import { byShed } from '../landmarks/moat-boat.js';
 import { LEVEL, crossesStreet, streetsBeside } from '../bridges/streets-beside.js';
 import { leans, HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, isJetty, layWedges, openPlan, packPlan, onwards } from '../bridges/plan.js';
 import { endWalls, isSolid } from '../bridges/passages.js';
+import { openWedges } from '../bridges/wedges.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
 const planFile = import.meta.env?.PROD ? readPlan().catch((err) => console.warn(`bridges: ${err.message}; working them out here`)) : null;
@@ -167,6 +168,11 @@ export default {
     for (const { i, j, y, land } of holes) {
       const x = i * CELL, z = j * CELL;
       surface.quad(x, y[0], z, x, y[2], z + CELL, x + CELL, y[3], z + CELL, x + CELL, y[1], z, land === 2 ? 'paving' : 'asphalt');
+    }
+    for (const { tip, deck, street, y, side } of openWedges(decks, segments)) { // just below both, so that nothing flickers where they lie on it
+      const [a, b] = side > 0 ? [deck, street] : [street, deck], at = ([x, z], down = 0.02) => [x, y - down, z];
+      surface.quad(...at(tip), ...at(b), ...at(a), ...at(tip), 'asphalt');
+      if ([a, b].some((q) => inWater(...q))) structure.quad(...at(a, 0.4), ...at(b, 0.4), ...at(b), ...at(a), 'granite');
     }
     const starts = dashStarts(segments);
     for (const d of decks) drawLines(d, lines, deckAt, starts.get(d.s));

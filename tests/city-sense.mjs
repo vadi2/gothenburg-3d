@@ -676,10 +676,13 @@ try {
     for (const b of bars) for (const e of b) { const k = near(e[0], e[2]); if (!ends.has(k)) ends.set(k, []); ends.get(k).push([b, e]); }
     const goesOn = (b, [x, y, z]) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => ends.get(`${Math.round(x) + i},${Math.round(z) + j}`)?.some(([o, e]) => o !== b && Math.hypot(e[0] - x, e[1] - y, e[2] - z) < 0.6)));
     for (const b of bars) {
-      const [[ax, ay, az], [bx, by, bz]] = b, l = Math.hypot(bx - ax, bz - az), x = (ax + bx) / 2, y = (ay + by) / 2, z = (az + bz) / 2;
+      const [[ax, ay, az], [bx, by, bz]] = b, l = Math.hypot(bx - ax, bz - az);
       if (l > 6 || l < 0.05 || goesOn(b, b[0]) || goesOn(b, b[1])) continue;
-      const road = (w) => { const on = ctx.bridges.deckAt(x + (bz - az) / l * w, z - (bx - ax) / l * w, y + 0.5); return !!on && Math.abs(on.y - y) < 0.5 && !(on.cap && on.off > on.piece.d.hw ** 2); };
-      if ([-2, -0.6, 0.6, 2].every(road)) list.push(['railing alone in the roadway', x, z, `${l.toFixed(1)} m`]);
+      const road = (t, w) => {
+        const y = ay + (by - ay) * t, on = ctx.bridges.deckAt(ax + (bx - ax) * t + (bz - az) / l * w, az + (bz - az) * t - (bx - ax) / l * w, y + 0.5);
+        return !!on && Math.abs(on.y - y) < 0.5 && (Math.abs(w) < 2 || !on.cap || on.off < on.piece.d.hw ** 2); // past the end of a deck it only guesses
+      };
+      if ([0.15, 0.5, 0.85].every((t) => [-2, -1.2, -0.6, 0.6, 1.2, 2].every((w) => road(t, w)))) list.push(['railing alone in the roadway', (ax + bx) / 2, (az + bz) / 2, `${l.toFixed(1)} m`]);
     }
     if (panels < 15000) list.push(...Array.from({ length: 99 }, () => ['railing in the way on a bridge', 0, 0, `only ${panels} panels found: are railings missing, or has the mesh another name?`]));
     // Tables and goods outside shops, against the slabs as drawn.
@@ -751,10 +754,10 @@ try {
   }
   for (const [h, { x, z, free }] of homes) if (!free) found('house without a free door', x, z, h.b.n ?? h.b.c ?? '');
   // Leaves may brush a wall, but nobody has a metre of crown in the bedroom. Widths: about those of the models in trees.js.
-  // Houses that are on the map but not in the game: a landmark's file lists what was pulled down since (`gone`), next to the houses it models (`at`, `also`).
+  // Houses that are on the map but not in the game: a landmark's file lists what was pulled down since (`gone`), next to the houses it models (`at`, `also`, `covers`).
   const files = new URL('../src/features/landmarks/', import.meta.url), sites = [], pulled = new Set();
   for (const f of readdirSync(files)) sites.push(...[(await import(new URL(f, files))).default].flat().filter((site) => site?.at));
-  const mapped = ([x, z]) => buildings.filter((b) => pointInRing(x * 10, -z * 10, b.r[0])), modelled = new Set(sites.flatMap((site) => [site.at, ...(site.also ?? [])]).flatMap(mapped));
+  const mapped = ([x, z]) => buildings.filter((b) => pointInRing(x * 10, -z * 10, b.r[0])), modelled = new Set(sites.flatMap((site) => [site.at, ...(site.also ?? []), ...(site.covers ?? [])]).flatMap(mapped));
   for (const point of sites.flatMap((site) => site.gone ?? [])) {
     const b = mapped(point).find((o) => !modelled.has(o) && !pulled.has(o)); // one a point, as in the game
     if (b) pulled.add(b);

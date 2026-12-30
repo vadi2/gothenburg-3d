@@ -1,14 +1,16 @@
 // The edge between still water and land: wet earth, sedge and reeds round ponds and lakes, a stone rim round pools.
-// Where the reeds stand is made up; the outlines of the water are from the map.
-import { distSqToSegment, flatToXZArray } from '../core/geo.js';
+// Where the reeds round the water stand is made up; the outlines of the water are from the map, those of REED_BEDS from the photo.
+import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { isSunk } from '../core/low-water.js';
 import { poolWater } from '../bridges/harbour-pool.js';
 import { PLASKIS } from './paddling-pool.js';
+import { REED_BEDS } from '../yards/park-ground.js';
 import { gardenPool } from '../yards/pools.js';
 
 const NATURAL = new Set(['pond', 'lake', 'reservoir']), BUILT = new Set(['reflecting_pool', 'swimming_pool']);
 export const UP = 0.05; // m that the water of the city lies above the ground
 const STEP = 2.2;       // m between points along the shore
+const CLUMPS = 0.75;    // m from one clump to the next in a bed away from the shore
 const RIM = 0.35, RIM_UP = 0.1, HIGH_RIM = { Spegeldammen: 0.2 }; // m, width and height of a stone rim
 // Across the wet edge, from the water to the land: [m outwards, how much it hides, brightness].
 const ACROSS = [[-0.8, 0, 0.55], [-0.08, 0.6, 0.6], [0.16, 0.7, 0.95], [0.7, 0, 1.25]];
@@ -35,6 +37,14 @@ export default {
       });
     }
 
+    for (const ring of REED_BEDS.map((p) => p.flat())) {
+      const { minx, minz, maxx, maxz } = ringBounds(ring);
+      for (let x = minx; x < maxx; x += CLUMPS) for (let z = minz; z < maxz; z += CLUMPS) {
+        const px = x + rnd() * CLUMPS, pz = z + rnd() * CLUMPS;
+        if (pointInRing(px, pz, ring)) stands[0].push([px, ctx.heightAt(px, pz), pz, 0.7 + 0.5 * rnd()]);
+      }
+    }
+
     const { edge, plants } = growth(ctx);
     add(ctx, edge(wet), 'pond-edge');
 
@@ -58,7 +68,7 @@ export function overgrow(ctx, shore, wet, stands, rnd, open = false) {
 /** The meshes for that: edge(wet) and plants(stands, rnd), one mesh each of reeds and of sedge. All made here share their materials and shapes. */
 export function growth({ THREE }) {
   const mud = new THREE.MeshLambertMaterial({ name: 'wet earth', color: '#72603f', vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 });
-  const kinds = PLANTS.map((p) => [clump(THREE, p), new THREE.MeshLambertMaterial({ name: p.name, vertexColors: true, side: THREE.DoubleSide })]);
+  const kinds = PLANTS.map((p) => [clump(THREE, p), bladeMaterial(THREE, p.name)]);
   const at = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), scale = new THREE.Vector3(), place = new THREE.Vector3(), tint = new THREE.Color();
   return {
     edge(wet) {
@@ -78,6 +88,13 @@ export function growth({ THREE }) {
       return mesh;
     }),
   };
+}
+
+/** Lit from above on both sides: the backs of the blades would be black. */
+function bladeMaterial(THREE, name) {
+  const m = new THREE.MeshLambertMaterial({ name, vertexColors: true, side: THREE.DoubleSide });
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); };
+  return m;
 }
 
 /** m² inside a ring in decimetres. */
