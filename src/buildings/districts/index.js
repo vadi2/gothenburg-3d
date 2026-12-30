@@ -142,6 +142,8 @@ import * as masthuggetRoofs from './masthugget-roofs.js';
 import * as majornaRoofs from './majorna-roofs.js';
 import * as sandarnaWorks from './sandarna-works.js';
 import * as majornaSolar from './majorna-solar.js';
+import * as fixfabriken from './fixfabriken.js';
+import * as spanjoletten from './spanjoletten.js';
 import * as majnabbe from './majnabbe.js';
 import * as hangmattanWest from './hangmattan-west.js';
 import * as amiralitetsgatan from './amiralitetsgatan.js';
@@ -737,7 +739,7 @@ const DISTRICTS = [
   majberget,
   majorna,
   majornaParts,
-  masthuggetBend, masthuggetRoofs, majornaRoofs, sandarnaWorks, majornaSolar,
+  masthuggetBend, masthuggetRoofs, majornaRoofs, sandarnaWorks, majornaSolar, spanjoletten, fixfabriken,
   linnegatan,
   lunden,
   lundenHill,
