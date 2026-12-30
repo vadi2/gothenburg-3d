@@ -404,7 +404,7 @@ function slats(T) {
   return model(T, parts);
 }
 
-/** One panel, 1 m high, of an old roundpole fence: split rails that lie at a slant between pairs of poles, from the ground in one panel to the top two panels on. Runs along z, 1 long, and is stretched. */
+/** One panel, 1 m high, of an old roundpole fence: split rails that lie at a slant between pairs of poles, from the ground up past the top, three to four panels on. Runs along z, 1 long, and is stretched. */
 function roundpoles(T) {
   const WOOD = ['#4d443a', '#5a5045', '#443c33', '#645a4d'], RAILS = 7, step = 0.135, rise = 2 * step, parts = [], pole = (x, y, r, tall, z, lean, hex) => parts.push([cyl(T, r * 0.8, r, tall, 5, 0, 0, 0).rotateX(lean).scale(1, 1, 1 / PANEL).translate(x, y, z), hex]);
   for (const z of [-0.5, 0]) for (const [i, x] of [-0.075, 0.075].entries()) pole(x, 0.5 + 0.03 * i + 0.05 * (z + 0.5), 0.028, 1.3, z + 0.02 * i, 0.03 * (1 - 2 * i), WOOD[(i * 2 + (z ? 1 : 0)) % 4]);

@@ -2,27 +2,23 @@
 // Local frame as in landmarks-buildings.js, with the ridge along x.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { along, board, DOWN, ledge, UP } from './boards.js';
-import { edges, rect } from './facade.js';
+import { along, board, DOWN, field, ledge, range, UP } from './boards.js';
+import { edges, rect, wall } from './facade.js';
 
 const mix = (a, b, t) => a + (b - a) * t;
 const TURF = ['#6d7448', '#737a4c', '#69704a', '#787c50', '#70774a', '#7f8056'].map((h) => paint(h, 0)), BLADES = ['#7f8a4e', '#98995f', '#6c7a42', '#a9a26c', '#74823f'].map((h) => paint(h, 0));
 const MILLSTONE = paint('#8f8b82', 'granite'), CHINK = paint('#2b2520', 0);
-export const FIELDSTONE = paint('#87827a', 'rubble');
+export const FIELDSTONE = paint('#87827a', 'rubble'), IRON = paint('#25272a', 0);
 
 /**
  * Four walls and a roof with a gable at both ends. `o`: x and z = [from, to]; foot, eave and ridge = heights of the underside of the roof over the walls and in the middle;
- * back = the same as eave, for the wall at z[0]; wall, roof, verge (its boards), edge (the board under the eaves), under (the soffit) = colours; over = how far the eaves stand out; ends = how far the verge does, at x[0] and x[1];
- * thick = of the roof. Returns top(z), the height of its upper side, and the edges() of the walls.
+ * wall, roof, verge (its boards), edge (the board under the eaves), under (the soffit) = colours; over = how far the eaves stand out; ends = how far the verge does, at x[0] and x[1];
+ * thick = of the roof. Returns what turfed() needs: the middle, top(z) = the height of the roof's upper side, and its corners.
  */
-export function gabled(f, { x: [x0, x1], z: [z0, z1], foot, eave, ridge, back = eave, wall, roof, verge, under = verge, edge = verge, over = 0.4, ends = [0.35, 0.35], thick = 0.14 }) {
-  const m = z0 + ((z1 - z0) * (ridge - back)) / (2 * ridge - eave - back), ring = rect(x0, x1, z0, z1), lie = (z) => (z > m ? mix(ridge, eave, (z - m) / (z1 - m)) : mix(ridge, back, (m - z) / (m - z0))), a = x0 - ends[0], b = x1 + ends[1];
-  edges(ring).forEach((e, i) => {
-    const y = i % 2 ? Math.min(eave, back) : i ? eave : back; // under a gable the wall goes up to the lower of the two eaves
-    f.quad(wall, [e.a[0], foot, e.a[1]], [e.b[0], foot, e.b[1]], [e.b[0], y, e.b[1]], [e.a[0], y, e.a[1]], [e.n[0], 0, e.n[1]]);
-  });
-  const low = Math.min(eave, back);
-  for (const [x, s] of [[x0, -1], [x1, 1]]) { f.tri(wall, [x, low, z0], [x, low, z1], [x, ridge, m], [s, 0, 0]); if (eave !== back) f.tri(wall, [x, low, eave > back ? z1 : z0], [x, Math.max(eave, back), eave > back ? z1 : z0], [x, ridge, m], [s, 0, 0]); }
+export function gabled(f, { x: [x0, x1], z: [z0, z1], foot, eave, ridge, wall: hex, roof, verge, under = verge, edge = verge, over = 0.4, ends = [0.35, 0.35], thick = 0.14 }) {
+  const m = (z0 + z1) / 2, lie = (z) => ridge - ((ridge - eave) * Math.abs(z - m)) / (z1 - m), a = x0 - ends[0], b = x1 + ends[1];
+  f.walls(rect(x0, x1, z0, z1), foot, eave, hex);
+  for (const [x, s] of [[x0, -1], [x1, 1]]) f.tri(hex, [x, eave, z0], [x, eave, z1], [x, ridge, m], [s, 0, 0]);
   for (const [z, s] of [[z0 - over, -1], [z1 + over, 1]]) {
     const y = lie(z), up = y + thick, top = ridge + thick;
     f.quad(roof, [a, up, z], [b, up, z], [b, top, m], [a, top, m], UP);
@@ -35,10 +31,10 @@ export function gabled(f, { x: [x0, x1], z: [z0, z1], foot, eave, ridge, back = 
       f.quad(verge, [x, y - 0.14, z], [x, ridge - 0.14, m], [x - d * 0.04, ridge - 0.14, m], [x - d * 0.04, y - 0.14, z], DOWN);
     }
   }
-  return { mid: m, top: (z) => lie(z) + thick, walls: edges(ring), from: [a, z0 - over], to: [b, z1 + over] };
+  return { mid: m, top: (z) => lie(z) + thick, from: [a, z0 - over], to: [b, z1 + over] };
 }
 
-/** Grass on a roof made by gabled(): uneven sods, and blades on them, longest along the ridge and over the eaves. */
+/** Grass on a roof made by gabled(): uneven sods, and blades on them, closest together along the ridge. */
 export function turfed(f, { from: [x0, z0], to: [x1, z1], mid, top }, seed, { tall = 0.3, dense = 7 } = {}) {
   const r = (i, k) => hash01(seed * 31.7 + i * 12.9 + k * 4.7), nx = Math.ceil((x1 - x0 - 0.3) / 0.55);
   for (const [zEave, s] of [[z0, -1], [z1, 1]]) {
@@ -55,7 +51,7 @@ export function turfed(f, { from: [x0, z0], to: [x1, z1], mid, top }, seed, { ta
   }
 }
 
-/** Lying logs before a wall that stands `from` to `to` on ring `ring`: `n` courses, their dark joints, and their ends past the corners. */
+/** Lying logs before the walls on `ring`, from height `y0` to `y1`: `n` courses, their dark joints, and their ends past the corners. */
 export function logs(f, ring, y0, y1, n, hexes, out = 0.07) {
   const h = (y1 - y0) / n;
   edges(ring).forEach((e, i) => {
@@ -80,7 +76,7 @@ export function chimney(f, x, z, y0, top, [w0, d0], [w1, d1], hex, cover) {
 
 /** Upright boards that stand out: one on each corner of the ring `ring`, `w` wide on both walls. */
 export function corners(f, ring, y0, y1, w, hex, out = 0.05) {
-  for (const e of edges(ring)) { const P = along(e), top = typeof y1 === 'function' ? y1(e) : y1; ledge(f, P, hex, -out, w, y0, top, out); ledge(f, P, hex, e.len - w, e.len + out, y0, top, out); }
+  for (const e of edges(ring)) { const P = along(e); ledge(f, P, hex, -out, w, y0, y1, out); ledge(f, P, hex, e.len - w, e.len + out, y0, y1, out); }
 }
 
 /** A millstone on three stones: a table on the grass. */
@@ -94,3 +90,21 @@ export function flagpole(p, x, z, y, tall, hex, ball) { p.cyl(0.035, 0.07, tall,
 
 /** The board of a wall point: metres to the right as seen from outside, height, metres out. */
 export const wallBoard = (x, z, nx, nz) => board([x, z], [nz, -nx], [nx, nz]);
+
+/** A door of boards on the wall point (x, z), its foot at `y`, with a frame and a latch. */
+export function plankDoor(f, x, z, nx, nz, y, w, h, hex, frame) {
+  const P = wallBoard(x, z, nx, nz);
+  ledge(f.fine, P, frame, -w / 2 - 0.1, w / 2 + 0.1, y, y + h + 0.1, 0.055); field(f.fine, P, hex, -w / 2, w / 2, y, y + h, 0.06);
+  for (const k of range(4)) { const t = -w / 2 + ((k + 1) * w) / 5; field(f.fine, P, CHINK, t - 0.008, t + 0.008, y, y + h, 0.062); }
+  ledge(f.fine, P, IRON, w / 2 - 0.16, w / 2 - 0.1, y + h * 0.48, y + h * 0.57, 0.105, 0.055);
+}
+
+/** A lean-to against the wall at z[1]: its roof falls from `high` there to `low` at z[0]; over = how far it stands out on the three free sides. Returns the height of its underside at z. */
+export function leanTo(f, { x: [x0, x1], z: [z0, z1], foot, low, high, wall: hex, roof, edge, over }) {
+  const at = (z) => low + ((z - z0) / (z1 - z0)) * (high - low), a = x0 - over, b = x1 + over, out = z0 - over, back = z1 + 0.2;
+  for (const e of edges(rect(x0, x1, z0, z1))) wall(f, e, foot, (x, z) => at(z), hex);
+  const lid = (d) => [[a, at(out) + d, out], [b, at(out) + d, out], [b, at(back) + d, back], [a, at(back) + d, back]], top = lid(0.1), under = lid(0);
+  f.quad(roof, ...top, UP); f.quad(edge, ...under, DOWN);
+  for (const [i, k, n] of [[0, 1, [0, 0, -1]], [1, 2, [1, 0, 0]], [3, 0, [-1, 0, 0]]]) f.quad(edge, under[i], under[k], top[k], top[i], n);
+  return at;
+}
