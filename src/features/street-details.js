@@ -985,7 +985,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
     for (let i = 0; i < flat.length; i += 2) {
       if (i % 300 === 298) yield;
       let x = flat[i] / 10, z = -flat[i + 1] / 10;
-      if (cls === 'waste_basket') [x, z] = besideBed(...beforeWall(x, z));
+      if (cls === 'waste_basket') [x, z] = beforeWall(x, z);
       const p = streets.nearest(x, z, 25, CARS);
       let rot = hash01(i) * Math.PI * 2;
       if (p) {
@@ -1007,7 +1007,10 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
   }
 
   const allBins = yield* placed('waste_basket'), allBoxes = yield* placed('post_box'), allBollards = yield* placed('bollard'), parking = yield* placed('bicycle_parking');
-  for (const it of [...allBins, ...allBoxes]) Object.assign(it, offPath(ctx, streets, it.x, it.z));
+  for (const it of [...allBins, ...allBoxes]) {
+    Object.assign(it, offPath(ctx, streets, it.x, it.z));
+    [it.x, it.z] = besideBed(it.x, it.z); // the beds reach a little into the paths' room
+  }
   yield;
   // A parked bike is longer than its hoop: keep its front wheel off the street where there is room behind.
   for (const r of parking) {
