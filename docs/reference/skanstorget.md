@@ -15,6 +15,9 @@ which on the map, and the roofs, from the city's aerial photo of 2025. Used as r
 | South of the row | Annedal, 1970s: tan-yellow brick, yellow balconies in stacks, a pale top floor set back behind a terrace, flat pale roof |
 | Behind the row | A bent slab of brown-red brick with stacks of long white balconies, at least eight floors and a top floor set back; it stands well above the row |
 
+**Eaves**, metres above the sea, from the city's base map: 31.9 along the street up to (-460,1283), then 33.6 to the end of the row. The southernmost house (-484,1336) backs onto a terrace 11 m above its
+yard (21.6 to 21.9 m, laser scan): its floors are set so that one begins just above it.
+
 **Not certain.** The slab's height in metres (counted: eight rows of balconies and the top floor, more are hidden behind the row). The walls of the
 inner block at -381,1371 and of the two at -341,1375 and -420,1454: only their roofs and one end are seen. (Seen since: -420,1454, brown and yellow bands, and the south-east end of -494,1416, yellow-brown with thin dark bands in pairs, on white columns: [Annedal's crossing](annedal-crossing.md).) The heights of the university's yard wings.
 **Not built.** The curved gable and the mansard's dormers; the small gable on the darkest house; the blue and green painting on the end wall towards Annedal.

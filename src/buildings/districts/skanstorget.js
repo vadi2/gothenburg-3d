@@ -56,8 +56,8 @@ const HOUSES = [
   [-524, 1203, 'skDeck', 30],
   // Övre Husargatan and Sprängkullsgatan, from the north: the bank, then eight houses in a row.
   [-363, 1223, 'skCopper'], [-417, 1245, 'skTan'], [-428, 1259, 'skTanPale'],
-  [-440, 1272, 'skTanYellow'], [-444, 1290, 'skGable'], [-451, 1299, 'skMansard'], [-463, 1313, 'skBrick'],
-  [-470, 1320, 'skBrick'], [-484, 1336, 'skDark'],
+  [-440, 1272, 'skTanYellow', 188, 1], [-444, 1290, 'skGable'], [-451, 1299, 'skMansard'], [-463, 1313, 'skBrick'],
+  [-470, 1320, 'skBrick'], [-484, 1336, 'skDark', 202, 1],
   // Annedal, 1970s.
   [-422, 1364, 'anSlab', 256, 1], [-381, 1371, 'anBrown'], [-504.8, 1397.7, 'anYellow'], [-341, 1375, 'anTan'],
   // Föreningsgatan.
@@ -65,4 +65,9 @@ const HOUSES = [
 ];
 
 /** Sets look and height of the houses above. Returns how many were found. */
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, LOOKS), dark = buildings.find((b) => b.look === 'skDark');
+  // The terrace behind it lies 11 m above its yard: at this height a floor begins just above it, and no window lies half in the ground there. m; the eaves come out as in the city's base map.
+  if (dark) Object.assign(dark, { floor: 11.4, exact: 1, e: dark.h });
+  return found;
+}
