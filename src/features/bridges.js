@@ -319,8 +319,8 @@ export default {
       ownMast: (x, z) => masts.some((p) => Math.hypot(p.x - x, p.z - z) < 1), // drawn with the bridge
       humped: (x, z) => !!deckAt(x, z)?.piece.d.sides || byStep(x, z), // a flat pool of lamplight would cut into this deck and lie on the air beside it: sky-lamps.js
       overWater: decks.filter((d) => d.wet && !d.major && !d.land && d.profile !== PIER).map((d) => d.pts), // also the trams' own, that the map doesn't call bridges; no jetties: the river's waves mirror none
-      list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts, rails: d.rails })),
-      trams: decks.filter((d) => d.rails && !d.land).map(({ pts, rails }) => ({ pts, rails })), // above water: track-beds.js lays the rails that one sees from near by, and ballast
+      list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, layer: d.layer, pts: d.pts, rails: d.rails })),
+      trams: decks.filter((d) => d.rails && !d.land).map(({ layer, pts, rails }) => ({ layer, pts, rails })), // above water: track-beds.js lays the rails that one sees from near by, and ballast
       railways: decks.filter((d) => d.s.t === 'rail' && d.s.c !== 'tram').map((d) => d.pts), // track-beds.js lays their ballast
     };
     ctx.stats.bridgeBuildMs = Math.round(performance.now() - t0); // without waiting for the data layers
@@ -915,7 +915,7 @@ function onTop(rails, d, deckAt) {
   const holds = d.land ? (n) => n.land && n.s.c === 'tram' : (n) => !n.land && !PATHS.has(n.s.c) && n.s.c !== 'cycleway';
   const more = rails.map((p) => {
     const up2 = [-0.72, 0.72].map((o) => {
-      const n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), up = n && holds(n.piece.d) ? n.y - p.y - o * (p.tilt || 0) : 0;
+      const n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), up = n && holds(n.piece.d) && !d.next?.includes(n.piece.d) ? n.y - p.y - o * (p.tilt || 0) : 0;
       return up > 0 && up < 0.5 ? up : 0; // higher up it is another ramp, and the rails would jump; tram-decks.js leaves none in between on the map as it is
     });
     return d.land ? up2 : up2.fill(Math.max(0, ...up2.map((up) => up - IN_STREET)));

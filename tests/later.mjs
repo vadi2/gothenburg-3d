@@ -26,6 +26,10 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} 
 /** Four jobs, handed over before any feature builds. */
 function jobs() {
   const log = (window.__log = []);
+  // The browser fails to unpack the picture inside ball.glb (116 bytes) the first time, as one short of memory does.
+  const unpack = window.createImageBitmap;
+  window.__unpacked = 0;
+  window.createImageBitmap = (blob, options) => (blob.size === 116 && options.imageOrientation !== 'flipY' && ++window.__unpacked === 1 ? Promise.reject(new Error('on purpose')) : unpack(blob, options));
   let game;
   Object.defineProperty(window, '__game', {
     get: () => game,
@@ -105,7 +109,7 @@ const r = await page.evaluate(async () => {
     // Jobs of the city itself, such as the photographed materials: they must all succeed.
     city: Object.keys(ctx.timings).filter((k) => k.startsWith('later:') && !['texture', 'missing', 'broken', 'model'].includes(k.slice(6))),
     sign: halves(window.__sign), ball: halves(window.__ball),
-    drawn: [window.__sign, window.__ball].every((o) => o.parent === ctx.scene),
+    unpacked: window.__unpacked, drawn: [window.__sign, window.__ball].every((o) => o.parent === ctx.scene),
   };
 });
 await page.evaluate(() => new Promise((r) => { let n = 0; window.__game.ctx.onUpdate(() => { if (++n === 3) r(); }); })); // drawn with the extras
@@ -118,6 +122,7 @@ check('extras are in the scene', r.drawn);
 check('all kinds of things were drawn once behind the screen', r.firstDraws > 20, r.firstDraws); // first-draws.js
 check('a texture is the right way up', r.sign.join() === 'red,blue', r.sign.join());
 check('a compressed model has its texture the right way up and its material name', r.ball.join() === 'red,blue' && r.names.join() === 'ball', `${r.ball} ${r.names}`);
+check('a model whose picture could not be unpacked is read once more', r.unpacked === 2, r.unpacked);
 check('the model loader is only fetched when needed', requests.some((q) => EXTRA.test(q)));
 
 const held = await page.evaluate(() => window.__held);
