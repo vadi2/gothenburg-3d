@@ -2,6 +2,7 @@
 const TIP = 6; // triangles in a rounded end
 
 export const WIDEST = 9.5, PER_METRE = 0.003; // the width in the colour of a footpath: at most, m, and blue per metre. Together below the 0.03 between two kinds
+export const CODED = new Set(['roads', 'paths']); // the meshes with such colours: perf.js keeps all their digits. In two bytes a number a path 3 km out lay up to 2.3 m off, and pieces of it were not drawn
 let COS, SIN; // of the 4096 directions that a piece of footpath can have
 /**
  * One piece of a footpath, a to b: its direction, centre line and width go into its colour, which stays close to that of
