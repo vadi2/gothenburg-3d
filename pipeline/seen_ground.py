@@ -125,6 +125,16 @@ GROUND = {
         (GREY_GRAVEL, [(2007, -1084.4), (2008.4, -1086), (2010.4, -1086.4), (2012, -1084), (2012, -1081), (2014, -1072), (2017, -1067), (2018.6, -1061), (2020.6, -1057), (2020.2, -1056.4), (2018, -1060), (2016.2, -1064.8), (2013, -1069), (2013, -1072.4), (2011.3, -1075.6), (2009.9, -1080), (2008.4, -1082), (2007, -1081.7)]),
         (GRAVEL, way(1.8, (2014.8, -1034.6), (2010.8, -1028.2))),
         (GRAVEL, [(1980, -1070), (1990, -1062.7), (1995, -1052.5), (1997.6, -1052.5), (2010.4, -1052.2), (2012.4, -1046), (2008, -1046), (2020, -1052.6), (2020.4, -1056), (2018, -1060), (2016.2, -1064.8), (2013, -1069), (2011.3, -1075.6), (2008.4, -1082), (2007, -1082), (2003.6, -1084.7), (2010.8, -1092.4), (2020.8, -1104), (2018, -1107.5)])],
+    # The map has a football pitch where the big trees stand
+    "below the playground at the north end of Skanstorget": [
+        (GRAVEL, [(-630.4, 1058.5), (-609, 1063.5), (-605.5, 1066), (-608.6, 1066), (-616.4, 1086), (-626, 1110.5), (-644.4, 1110), (-647.4, 1108), (-641, 1083), (-635, 1060)])],
+    # Where the green rubber is laid: SEEN_GROUND in src/yards/seen-yards.js
+    "playground in the court between Haga Östergata and Landsvägsgatan": [({"c": "court", "yard": 1}, [(-499.6, 1075.4), (-487.8, 1075.4), (-487.8, 1090.2), (-499.6, 1090.2)])],
+    # Hard and smooth in the photo, most of it in the shade: that it is asphalt round the deck is a guess
+    "the court west of Avenyn, south of its lawns": [
+        (BED, [(497.4, 960.6), (513.6, 948.4), (515.6, 951.2), (499.6, 963)]),
+        (SLABS, [(490.4, 942.4), (502, 933.6), (510.6, 945.2), (513.4, 947.6), (500.6, 957), (498.6, 953.6)]),
+        (ASPHALT, [(482.6, 936), (485.6, 935.6), (490.6, 936.4), (498.8, 930), (500.4, 929), (503, 934), (522, 958), (527, 966), (513, 968), (508.6, 966.4), (504, 967.6), (502.6, 966), (503, 964.2), (501.2, 962.2), (498, 961), (489, 949)])],
     "the strip with birches on the edge of Heden": [(GRAVEL, [  # between the two paths as roads.json has them, about 2 m south-west of where the photo has them
         (536.6, 576.4), (530, 573), (524, 577), (520.9, 580), (567, 622.2), (572.6, 624.4)])],
     "beds before the red brick house in Annedal": [  # the second one lay in shadow: that it is planted is a guess, its outline is the low wall of the survey

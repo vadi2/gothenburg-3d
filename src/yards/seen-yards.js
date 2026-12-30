@@ -17,6 +17,8 @@ const CROSS = [[-1.45, 4.35], [1.45, 4.35], [-4.35, 1.45], [4.35, 1.45]].flatMap
   return [34.75 + 0.918 * u - 0.397 * v, -573.5 + 0.397 * u + 0.918 * v];
 })]));
 
+const HAGA_RUBBER = [[-497, 1077.6], [-488.4, 1079.6], [-490, 1088], [-498.4, 1085.8]]; // the playground in the court between Haga Östergata and Landsvägsgatan
+
 /** For BESIDE in features/pitches.js: two round places with a fence round them, a small green court; the painted lines and the two blue bands at Lilla Bommen. */
 export const SEEN_GROUND = [
   ['slate', disc(-433.6, 308.8, 4.2)],
@@ -25,12 +27,12 @@ export const SEEN_GROUND = [
   ...CROSS,
   ['blue', [[50.6, -576.8], [51.9, -576], [43.2, -560.6], [41.9, -561.3]]],
   ['blue', [[56.4, -593.4], [58.6, -593.8], [58.7, -589.5], [57.4, -585.8], [56.2, -586.2], [57.2, -589.8]]],
-  ...ALLOTMENT_GROUND, ...TERRACE_YARD_GROUND, ...COURTYARD_GROUND, ...REDBERG_GROUND,
+  ['green', HAGA_RUBBER], ...ALLOTMENT_GROUND, ...TERRACE_YARD_GROUND, ...COURTYARD_GROUND, ...REDBERG_GROUND,
 ];
 const TRAM_LOOP = [[1547.7, -411.8], [1552, -428], [1556, -442.6], [1562, -439], [1574.5, -431.8], [1589, -424], [1584, -408], [1581, -392]]; // the open yard before Gårdahallen's northern gates, where the trams turn
 const OLSKROKEN_GARDEN = [[1996.7, -1074], [2007.5, -1088.5], [2012, -1084], [2014, -1072], [2023, -1056], [2023, -1013], [2011, -1027], [1995, -1056]];
 /** Rings in which nothing is planted or set out by chance. */
-export const SEEN_KEPT = [TRAM_LOOP, OLSKROKEN_GARDEN, ...ALLOTMENT_KEPT, ...KLIPPAN_KEPT, ...TERRACE_YARD_KEPT, ...COURTYARD_KEPT, ...REDBERG_KEPT];
+export const SEEN_KEPT = [TRAM_LOOP, OLSKROKEN_GARDEN, HAGA_RUBBER, ...ALLOTMENT_KEPT, ...KLIPPAN_KEPT, ...TERRACE_YARD_KEPT, ...COURTYARD_KEPT, ...REDBERG_KEPT];
 
 /** For placePlay(). */
 export const seenPlay = (ctx) => [
@@ -40,6 +42,7 @@ export const seenPlay = (ctx) => [
     ['rocker', 41.6, -583.2, 0.8, 0.5], ['swings', 47.6, -580.6, 1.2, 0.5], ['rocker', 41.4, -576.6, 0.4, 0.6], ['bar', 29, -575.6, 1.2, 0.8], ['bar', 31, -566.6, 1.3, 0.8], ['rocker', 40.6, -569.2, 0.9, 0.4],
     ['rocker', 35, -566, 0.2, 0.8], ['swings', 39.2, -556, 0.52, 0.7]].map((thing) => [...thing, 'blue'])) },
   { x: 2014, z: -1040, r: 10, edge: [], things: onGround(ctx, [['nest', 2012, -1043.4, 1.1, 0.6, 1], ['tower', 2016.6, -1036.8, 0.6, 0.5, 1]]) }, // in the garden in Olskroken
+  { x: -493.5, z: 1083, r: 8, edge: [], things: onGround(ctx, [['tower', -491.6, 1082.6, 0.3, 0.4, 1], ['rocker', -494.6, 1080.6, 0.9, 0.4, 0], ['rocker', -496.4, 1084.4, 1.7, 0.6, 2], ['rocker', -493.2, 1086, 0.2, 0.3, 3]]) },
   ...allotmentPlay(ctx), ...terraceBenches(ctx), ...courtyardPlay(ctx), ...redbergPlay(ctx),
 ];
 
