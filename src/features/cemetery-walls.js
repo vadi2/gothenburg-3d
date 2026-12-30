@@ -9,7 +9,8 @@ import { net, netPicture, TALL } from '../animals/pens.js';
 import { model, box, cyl } from './street-models.js';
 import { farCemeteries } from '../yards/far-cemeteries.js';
 import { PORTALS, portal, lettering } from '../yards/portals.js';
-import { GARDEN_GATE, gardenGate } from '../yards/garden-gate.js';
+import { CHURCH_GATE } from '../yards/church-gate.js';
+import { GARDEN_GATE } from '../yards/garden-gate.js';
 
 const STEP = 1.5, LONGEST = 6;           // m between two places looked at; m, the longest piece drawn
 const CELL = 200, SEEN = 420, FINE = 170; // m: size of a piece of the city, how far its walls and its railings are seen
@@ -69,7 +70,7 @@ export default {
         // The trunks, lamps, bikes, benches and doors were there first. Not for ever: ?only=... may leave some of them out.
         const there = ctx.lampHeads && ctx.stats.postsMs?.tree !== undefined && ctx.buildings?.entrances && ctx.stats.streetProps;
         if (!job && ++waited < PATIENCE && (!there || !ctx.postsIndexed || listed < 2)) { listed = there ? listed + 1 : 0; return; } // posts.js sees new things one frame later
-        job ??= build([...data.walls, ...green.walls, ...[...data.fences, ...parks.fences].map(asFence)], [...PORTALS, GARDEN_GATE], roadThrough);
+        job ??= build([...data.walls, ...green.walls, ...[...data.fences, ...parks.fences].map(asFence)], [...PORTALS, GARDEN_GATE, CHURCH_GATE], roadThrough);
         ctx.spare(() => !(ctx.wallsComing = !job.next().done));
         if (!ctx.wallsComing) job = null;
         return;
@@ -107,7 +108,7 @@ export default {
       for (const p of portals) {
         yield;
         const c = cellAt(p.x, p.z), s = Math.sin(p.rot), k = Math.cos(p.rot);
-        const { stone: faces, brick, iron: bars, sign, solid: bits } = p.garden ? gardenGate(THREE) : portal(THREE, p), text = sign ?? (p.main ? lettering(THREE) : null);
+        const { stone: faces, brick, iron: bars, sign, solid: bits } = (p.build ?? portal)(THREE, p), text = sign ?? (p.main ? lettering(THREE) : null);
         c.faces.place(faces, p, RENDER);
         if (brick) c.faces.place(brick, p, BRICK);
         const g = bars.applyMatrix4(new THREE.Matrix4().makeRotationY(p.rot).setPosition(p.x, p.y, p.z)), mesh = new THREE.Mesh(g, iron);
