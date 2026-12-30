@@ -3,7 +3,7 @@
 // and the colours of roofs from the city's base map and its aerial photo of 2025, which also shows some of the walls that face south.
 // Not known, and a plain guess: the walls of Andra Långgatan 32 to 34, Bangatan 8, Karl Johansgatan 15 with the block behind it, the halls beside
 // the brewery, Koopmansgatan and Allmänna Vägen, and the colour of the boards on the landshövdingehus.
-import { INDUSTRY, LAMELLA, LANDSHOVDING, MODERN, STONE, WOOD } from '../styles.js';
+import { LAMELLA, LANDSHOVDING, MODERN, STONE, WOOD } from '../styles.js';
 import { settleHouses } from './settle.js';
 
 const FELT = '#6a6d6e', PALE = ['#d8d4c8'], YELLOW = ['#b8975a'], SLATE = '#77736d';
@@ -23,8 +23,8 @@ export const LOOKS = {
   sannaHall: flat(['#e3dfd3'], { hall: 2, cap: '#a9b8ad' }),
   // Low yard houses behind the brewery Kronan, which is features/landmarks/kronan.js.
   kronanYard: flat(['#8a5142'], { brick: 1 }),
-  // Karl Johansgatan 29, the clothing factory Lyon of the 1930s, now offices: pale yellow, dark window frames, a low hipped roof of pale green sheet. The wall is read off the edge of a photo of number 27, the roof off the aerial.
-  karlJohan29: { style: INDUSTRY, stack: 0, hall: 4, walls: ['#ddcf9f'], roof: 'hipped', pitch: 0.3, sheet: '#b3cbb9', cap: '#b3cbb9' },
+  // Karl Johansgatan 29, the clothing factory Lyon of the 1930s, now offices: pale yellow, one even row of windows on each floor (their frames are dark, which no look gives yet), a low hipped roof of pale green sheet. The wall is read off the edge of a photo of number 27, the roof off the aerial.
+  karlJohan29: { style: LAMELLA, tight: 1, stack: 0, hall: 4, walls: ['#ddcf9f'], roof: 'hipped', pitch: 0.3, sheet: '#b3cbb9', cap: '#b3cbb9' },
   hallGreen: hall('#8fa79b', '#a3b8ac'), hallMoss: hall('#5f6a5e', '#59655a'), hallPale: hall('#8a8f91', '#a8adb0'),
   // Karl Johansgatan 13 and 17, 1881 and 1882, and between and behind them what was built after 1985.
   oktantenSheet: { style: LANDSHOVDING, walls: ['#d6d5cc'], seed: 205, roof: 'gabled', sheet: '#5f6467' },
@@ -73,7 +73,7 @@ const HOUSES = [
   [-3233.4, 1876.4, 'kungsstenRoof'], [-3241, 1906.2, 'kungsstenCorner'],
   [-2217, 1381, 'asplund'], [-2201, 1337, 'asplundWing'], [-2165, 1346, 'school1875'],
   [-3151, 2477, 'sannaHall'], [-3154, 2504, 'sanna'], [-3163, 2466, 'sanna'], [-3094, 2442, 'sanna'], [-3131, 2446, 'sanna'],
-  [-2426, 1136, 'kronanYard'], [-2373, 1111, 'kronanYard'], [-2500, 1176.2, 'hallGreen'], [-2476, 1164, 'hallMoss'], [-2464.5, 1159.8, 'hallPale'], [-2439.2, 1143.2, 'hallPale'], [-2491.7, 1172.2, 'karlJohan29'],
+  [-2426, 1136, 'kronanYard'], [-2373, 1111, 'kronanYard'], [-2500, 1176.2, 'hallGreen'], [-2476, 1164, 'hallMoss'], [-2464.5, 1157.5, 'hallPale'], [-2439.2, 1143.2, 'hallPale'], [-2491.7, 1172.2, 'karlJohan29'],
   [-2266, 1059, 'oktantenSheet', THREE, 1], [-2227, 1038, 'karlJohan13', THREE, 1], [-2244, 1053, 'oktantenNew'], [-2268, 1033, 'oktantenNew'], [-2242, 1031, 'oktantenFlat'],
   [-1867, 1065, 'bangatan10'], [-1850, 1097, 'bangatanYard', THREE, 1], [-1861, 1130, 'bangatan16'], [-1839, 1125, 'bangatan16'], [-1848, 1146, 'bangatan18', 72, 1],
   [-1889, 999, 'bangatan6'], [-1873.5, 995.9, 'bangatanPainted'], [-1877.5, 1002.8, 'bangatan6'], [-1884, 1026, 'bangatan8'], [-1861, 1012, 'asgatan'],

@@ -19,8 +19,9 @@ const PLINTH = 2.9, LOW = 4.95, HIGH = 10.4; // how high the plaster goes, and t
 const W0 = [-2.57, -2.65], W1 = [-2.5, -10.6], S0 = [0, 0], S1 = [LEN, 0], E0 = [67.7, -2.65], E1 = [67.6, BACK], JOG = [6.85, -10.8];
 const WING = [[22.9, BACK], [22.9, -18.95], [12.68, -18.92], [6.85, -18.3], JOG], WING_TOP = 17.3, TOWER = rect(26.2, 28.6, -14.8, BACK);
 
+const LIP = 0.4, LOWEST = EAVES - 0.02; // how far the roof leans out, and the height of its edge
 /** The two slopes of the main roof. */
-const slope = (z) => (z > TOP ? EAVES + (z / TOP) * (RIDGE - EAVES) : RIDGE - ((TOP - z) / (TOP - BACK)) * (RIDGE - EAVES));
+const slope = (z) => LOWEST + (z > TOP ? (LIP - z) / (LIP - TOP) : (z - BACK + LIP) / (TOP - BACK + LIP)) * (RIDGE - LOWEST);
 
 function build(p, f, drop) {
   const V = ([x, z], y) => [x, y, z], UP = [0, 1, 0];
@@ -73,7 +74,7 @@ function build(p, f, drop) {
   const [G0, G1] = [FOOT, LEN - FOOT], half = MID - G0;
   put(street, MID - 3.2, MID + 3.2, LOW + 0.15, 7.3, 0.04, PLASTER); put(street, MID - 3.2, MID + 3.2, 7.3, 7.42, 0.14, HEAD);
   group(MID, 5, 1.2, 5.25, 0.7, 1.35); group(MID, 5, 1.2, 7.65, 0.7, 1.55); group(MID, 6, 1, 10.6, 0.62, 1.4);
-  put(street, G0, G1, 13.2, EAVES + 0.25, 0.1, HEAD); put(street, G0, G1, EAVES + 0.25, EAVES + 0.37, 0.18, STRING);
+  put(street, G0, G1, 13.2, EAVES, 0.1, HEAD); put(street, G0 + 0.65, G1 - 0.65, EAVES, EAVES + 0.25, 0.1, HEAD); put(street, G0 + 0.65, G1 - 0.65, EAVES + 0.25, EAVES + 0.37, 0.18, STRING);
   f.tri(BRICK, [G0, EAVES, 0.06], [G1, EAVES, 0.06], [MID, RIDGE, 0.06], [0, 0, 1]);
   for (const [t, y, wide, tall] of [[MID, 15, 0.95, 1.15], [MID - 2.4, 15, 0.35, 0.7], [MID + 2.4, 15, 0.35, 0.7]]) f.window(t, 0.06, 0, 1, y, wide, tall, { frame: HEAD, bar: SASH, fw: 0.09, out: 0.04, bars: [wide > 0.5 ? 1 : 0, wide > 0.5 ? 1 : 0], glass: UNLIT, depth: 0.02 });
   for (const s of [-1, 1]) {
@@ -95,16 +96,16 @@ function build(p, f, drop) {
   const rows = (w, free = () => false) => { const n = Math.round(w.len / 3); for (let i = 0; i < n; i++) for (const y of [1, 4.7, 8, 11.2]) { const t = ((i + 0.5) / n) * w.len; if (!free(at(w, t)[0])) window(w, t, y, 1.05, 1.5); } };
   rows(yard, (x) => x < 29.4); rows(behind);
   f.walls(TOWER, -drop, 16.2, BRICK); f.quad(SHEET, ...TOWER.map((q) => V(q, 16.2)), UP); f.band(TOWER, 16.05, 16.2, 0.08, SEAM);
-  { const w = edge([28.6, -14.8], [26.2, -14.8]); window(w, 1.2, Math.max(0.1, p.ground(...at(w, 1.2, 0.8)) + 0.05), 1, 2.1, { glass: OAK, bar: OAK, door: true, panes: true }); for (const y of [3.4, 6.6, 9.8, 13]) window(w, 1.2, y, 0.9, 1.5); }
-  for (let i = 0; i + 1 < WING.length; i++) { const w = edge(WING[i], WING[i + 1]); wall(w, -drop, WING_TOP, BRICK); put(w, 0, w.len, WING_TOP - 0.15, WING_TOP + 0.02, 0.12, SEAM); if (w.len > 5) rows(w); if (w.len > 5) for (let k = 0; k < Math.round(w.len / 3); k++) window(w, ((k + 0.5) / Math.round(w.len / 3)) * w.len, 14.3, 1.05, 1.4); }
+  { const w = edge([28.6, -14.8], [26.2, -14.8]); window(w, 1.2, p.ground(...at(w, 1.2, 0.8)) + 0.05, 1, 2.1, { glass: OAK, bar: OAK, door: true, panes: true }); for (const y of [3.4, 6.6, 9.8, 13]) window(w, 1.2, y, 0.9, 1.5); }
+  for (let i = 0; i + 1 < WING.length; i++) { const w = edge(WING[i], WING[i + 1]); wall(w, -drop, WING_TOP, BRICK); put(w, 0, w.len, WING_TOP - 0.15, WING_TOP + 0.02, 0.12, SEAM); if (w.len > 5) rows(w); if (w.len > 5) for (let n = Math.round(w.len / 3), k = 0; k < n; k++) { const t = ((k + 0.5) / n) * w.len; if (at(w, t)[1] < BACK - 1) window(w, t, 14.3, 1.05, 1.4); } } // the main roof runs into the wall beside the last one
   const back = -8; // where the wing's flat roof meets the slope
-  f.quad(SHEET, [6.75, WING_TOP, back], [23, WING_TOP, back], [23, WING_TOP, -19.05], [6.75, WING_TOP, -18.4], UP);
-  for (const [x, n] of [[22.9, 1], [6.85, -1]]) f.quad(SHEET, [x, EAVES - 0.2, BACK], [x, EAVES - 0.2, back], [x, WING_TOP, back], [x, WING_TOP, BACK], [n, 0, 0]);
+  f.quad(SHEET, [12.68, WING_TOP, back], [23, WING_TOP, back], [23, WING_TOP, -19.05], [12.68, WING_TOP, -19.03], UP); f.quad(SHEET, [6.75, WING_TOP, back], [12.68, WING_TOP, back], [12.68, WING_TOP, -19.03], [6.75, WING_TOP, -18.4], UP);
+  for (const [x, n, z] of [[22.9, 1, BACK], [6.85, -1, JOG[1]]]) f.quad(SHEET, [x, EAVES - 0.2, z], [x, EAVES - 0.2, back], [x, WING_TOP, back], [x, WING_TOP, z], [n, 0, 0]);
   p.box(2.6, 1.6, 2.2, BOX, 15.5, WING_TOP + 0.8, -14);
 
   // The roof of pale sheet: a ridge between two hips, and the ridge of the gable that runs into it.
-  const lip = p.grow([S0, S1, E0, E1, [JOG[0], BACK], JOG, W1, W0], 0.4), y = EAVES - 0.02, A = [R0, RIDGE, TOP], B = [R1, RIDGE, TOP], [s0, s1, e0, e1, n1, n0, w1, w0] = lip.map((q) => V(q, y));
-  f.quad(SHEET, s0, s1, B, A, UP); f.tri(SHEET, s1, e0, B, UP); f.tri(SHEET, e0, e1, B, UP); f.quad(SHEET, e1, n1, A, B, UP); f.tri(SHEET, n0, w1, A, UP); f.tri(SHEET, w1, w0, A, UP); f.tri(SHEET, w0, s0, A, UP); f.tri(SHEET, n0, n1, A, UP);
+  const lip = p.grow([S0, S1, E0, E1, [JOG[0], BACK], JOG, W1, W0], LIP), y = LOWEST, A = [R0, RIDGE, TOP], B = [R1, RIDGE, TOP], [s0, s1, e0, e1, n1, n0, w1, w0] = lip.map((q) => V(q, y));
+  f.quad(SHEET, s0, s1, B, A, UP); f.tri(SHEET, s1, e0, B, UP); f.tri(SHEET, e0, e1, B, UP); f.quad(SHEET, e1, n1, A, B, UP); f.tri(SHEET, n0, w1, A, UP); f.tri(SHEET, w1, w0, A, UP); f.tri(SHEET, w0, s0, A, UP); f.tri(SHEET, n0, n1, A, [-1, -1, 0]);
   for (let i = 0; i < lip.length; i++) { const e = edge(lip[i], lip[(i + 1) % lip.length]), q = [S0, S1, E0, E1, [JOG[0], BACK], JOG, W1, W0]; f.quad(SEAM, V(e.a, y - 0.16), V(e.b, y - 0.16), V(e.b, y), V(e.a, y), [e.n[0], 0, e.n[1]]); f.quad(HEAD, V(e.a, y - 0.16), V(e.b, y - 0.16), V(q[(i + 1) % q.length], y - 0.16), V(q[i], y - 0.16), [0, -1, 0]); }
   for (const s of [-1, 1]) {
     const k = (half + 0.45) / half, foot = MID + s * half * k, low = RIDGE - (RIDGE - EAVES) * k + 0.05, r = RIDGE + 0.05;

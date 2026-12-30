@@ -72,7 +72,7 @@ function build(p, f, drop) {
     const X = (d) => m + s * (W / 2 + 0.1 - d), a = X(1 + r * 1.75), b = X(1 + r * 1.75 + 1.65), y = (x) => slope(x) + 0.14;
     f.quad(CELL, [a, y(a), z], [b, y(b), z], [b, y(b), z - 0.98], [a, y(a), z - 0.98], [s * 0.35, 1, 0]);
   }
-  p.box(1.5, 1.1, 3.4, CURB, m - 1.2, RIDGE - 0.2, -14); p.box(1.2, 1.3, 1.2, DARK, m - 1.9, RIDGE - 0.1, -20.6);
+  p.box(1.5, 1.1, 3.4, CURB, m - 1.2, RIDGE - 0.2, -14); p.box(1.2, 1.7, 1.2, DARK, m - 1.9, RIDGE - 0.3, -20.6);
 }
 
-export default [{ name: 'Karl Johansgatan 27', at: [-2454.8, 1151.7], origin: [-2450.3, 1177.4], heading: 29.04, sea: SEA, door: [14.6, 1], fine: true, tall: 17, solids: [RING], build }];
+export default [{ name: 'Karl Johansgatan 27', at: [-2454.8, 1151.7], origin: [-2450.3, 1177.4], heading: 29.04, sea: SEA, door: [14.6, 1], fine: true, tall: 17, solids: [RING, rect(13.3, 16, 0, 1.09)], build }];
