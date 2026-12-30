@@ -11,7 +11,7 @@ const piece = (s0, s1, t0, t1, more) => ({ at: [spot(s0, t0), spot(s1, t0), spot
 const RIDGES = [6.1, 26.3, 53.7, 74.2], VALLEYS = [0.4, 17.5, 41.8, 63], RISE = 2.3;
 /** One hall from s0 to s1, `deep` m wide, its vents from v0 on, `n` of them 10.8 m apart. `skins`: of the four roofs, the side to the north-east first. */
 const hall = (s0, s1, deep, v0, n, skins) => RIDGES.flatMap((t, i) => {
-  const from = VALLEYS[i], to = VALLEYS[i + 1] ?? deep - 0.4, vents = Array.from({ length: n }, (_, k) => v0 + 10.8 * k), a = v0 - 4.4, b = vents.at(-1) + 4.4;
+  const from = VALLEYS[i], to = VALLEYS[i + 1] ?? deep - 0.4, vents = Array.from({ length: n }, (_, k) => v0 + 10.8 * k), a = Math.max(v0 - 4.4, s0 + 0.6), b = vents.at(-1) + 4.4;
   return [
     piece(s0 + 0.4, s1 - 0.4, from, to, { skin: skins[i], walls: 0.1, rise: RISE, ridge: (t - from) / (to - from) }),
     piece(a, b, t - 1.3, t + 1.5, { skin: 'zinc', walls: RISE + 0.8 }), piece(a + 0.2, b - 0.2, t - 1.42, t - 1.3, { skin: 'deepGlass', walls: RISE + 0.6 }),
@@ -23,7 +23,7 @@ const depot = { style: MODERN, walls: ['#8f7a6a'], brick: 1, plain: 1, hall: 1, 
 
 export const LOOKS = {
   tramDepotEast: { ...depot, works: hall(0, 58.2, 89.3, 3, 5, ['slate', 'slate', 'slate', 'slate']) },
-  tramDepotWest: { ...depot, works: hall(-84.7, 0, 88.2, -79, 7, ['slate', 'slate', ['slate', 'link'], 'paleBlue']) },
+  tramDepotWest: { ...depot, works: hall(-84.3, 0, 88.2, -79, 7, ['slate', 'slate', ['slate', 'link'], 'paleBlue']) },
   grabergetHome: { // 1979: yellow brick, brown sheet, glazed balconies
     style: LAMELLA, walls: ['#b08d55'], brick: 1, glazed: 1, balcony: { cols: ['#7a6a55'], every: 3, min: 9 }, roof: 'flat', cap: '#4a4038', deck: ['#5b6167'], noPlant: 1,
     works: [
@@ -33,6 +33,6 @@ export const LOOKS = {
   },
 };
 
-const HOUSES = [[-3204.1, 2176.7, 'tramDepotEast', 52, 1], [-3257.2, 2129.5, 'tramDepotWest', 52, 1], [-2639.8, 1943.1, 'grabergetHome']];
+const HOUSES = [[-3204.1, 2176.7, 'tramDepotEast'], [-3257.2, 2129.5, 'tramDepotWest'], [-2639.8, 1943.1, 'grabergetHome']];
 
 export function settle(buildings) { settleHouses(buildings, HOUSES, LOOKS); keepDecks(buildings, LOOKS); }
