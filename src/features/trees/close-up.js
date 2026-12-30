@@ -14,28 +14,33 @@ const SHAPE = [
   { seed: 83, crown: [5.45, 3.3, 4.55], stem: [0.26, 8.8], limbs: [1.5, 8.6, 26], rise: 0.62, clusters: 250, card: [1.35, 2.0], bend: 0.14, droop: 0.15, limb: 0.4, gaps: 0.16, fork: 0.2, egg: 0.2, lobes: 13, down: 1.86, tufts: 0.9 },
   // An ash or a maple among others: a high oval of a few steep boughs.
   { seed: 101, crown: [6.2, 2.75, 3.9], stem: [0.23, 9], limbs: [2.4, 8.9, 21], rise: 1.1, clusters: 185, card: [1.3, 1.9], bend: 0.18, droop: 0.12, limb: 0.46, gaps: 0.24, fork: 0.3, egg: 0.05, lobes: 11, down: 1.6 },
+  // An old Scots pine: a bare stem, and high up a few crooked boughs that carry loose tufts of needles, with sky between them. leaf: twigs with needles.
+  { seed: 131, crown: [7.55, 3.1, 2.35], stem: [0.21, 9.3], limbs: [5.4, 9.1, 13], rise: 0.45, clusters: 150, card: [0.7, 1.15], bend: 0.17, droop: -0.05, limb: 0.42, gaps: 0.36, fork: 0.3, lobes: 7, down: 1.7, tufts: 0.9, leaf: 2 },
 ];
 export const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
 export const TOP = [9.95, 11.2, 11.6]; // m, height at size 1
 export const BIRCHES = 0.26;             // the share of birches among the leafy trees that are filled in
-/** How many different trees there are, and the species (row of leaves, colours) of each. */
-export const SPECIES = [0, 1, 2, 0, 0, 0];
-export const NAMES = ['linden', 'birch', 'spruce', 'linden-forked', 'linden-full', 'linden-oval'];
+/** How many different trees there are, and the species (colours, and the row of leaves where SHAPE has no leaf) of each. */
+export const SPECIES = [0, 1, 2, 0, 0, 0, 0];
+export const NAMES = ['linden', 'birch', 'spruce', 'linden-forked', 'linden-full', 'linden-oval', 'pine'];
 // Darker and greyer than one expects of leaves: the sun does the rest.
 export const LEAF = ['#566b38', '#6f7f49', '#384e37']; // olive: in photos of the city's parks in the sun, leaves have hardly more green than red
-/** iKind.x of the lindens that are not the first shape; all round to 0. A Scots pine (PINE in trees.js) has the first shape. */
-export const FORKED = 0.25, FULL = -0.25, OVAL = -0.375; // exact in 32 bits
-export const shapeOf = (kind) => (kind === FORKED ? 3 : kind === FULL ? 4 : kind === OVAL ? 5 : Math.round(kind));
-export const SHAPE_OF = '(iKind.x < -0.3 ? 5.0 : iKind.x < -0.1 ? 4.0 : abs(iKind.x - 0.25) < 0.1 ? 3.0 : floor(iKind.x + 0.5))';
+/** iKind.x of the lindens that are not the first shape, and of a Scots pine; all round to 0. */
+export const FORKED = 0.25, FULL = -0.25, OVAL = -0.375, PINE = 0.4; // exact in 32 bits, but for the last
+export const shapeOf = (kind) => (kind === FORKED ? 3 : kind === FULL ? 4 : kind === OVAL ? 5 : Math.abs(kind - PINE) < 0.05 ? 6 : Math.round(kind));
+export const SHAPE_OF = '(iKind.x < -0.3 ? 5.0 : iKind.x < -0.1 ? 4.0 : abs(iKind.x - 0.25) < 0.1 ? 3.0 : abs(iKind.x - 0.4) < 0.05 ? 6.0 : floor(iKind.x + 0.5))';
+
+/** GLSL: how far a Scots pine's stem is from its axis at height position.y, as stem() below. A pine's thin, bent stem lies partly beside the axis. */
+export const PINE_STEM = (({ bend, seed }) => `${bend} * (sin(position.y * vec2(0.55, 0.43) + vec2(${seed}.0, ${2 * seed}.0)) - sin(vec2(${seed}.0, ${2 * seed}.0)))`)(SHAPE[6]);
 
 /**
- * Non-indexed geometry of shape no. shape, see SPECIES. aUv points into public/cinematic/leaves.webp, or is (-1, 0) on bark.
+ * Non-indexed geometry of shape no. shape, see SHAPE and SPECIES. aUv points into public/cinematic/leaves.webp, or is (-1, 0) on bark.
  * aOut is the direction a leaf card lies in from the crown's middle, zero on bark.
  * color holds the baked shade (dark inside and below the crown); trees.js multiplies in the leaf or bark colour.
  */
 export function closeGeometry(THREE, shape) {
-  const sp = SPECIES[shape];
-  if (sp === 2) return spruceGeometry(THREE);
+  const sp = SHAPE[shape]?.leaf ?? SPECIES[shape];
+  if (shape === SPRUCE) return spruceGeometry(THREE);
   const { seed, crown: [cy, rx, ry], stem: [thick, top], limbs: [from, to, count], rise, clusters, card, bend, droop, limb = 0.42, gaps = 0, fork = 0, egg = 0, lobes: boughs = 7, down = 1.45, tufts = 0.62 } = SHAPE[shape];
   const rand = rng(seed), pos = [], nor = [], col = [], uv = [], facing = [], V = (x, y, z) => new THREE.Vector3(x, y, z);
   const push = (p, n, shade, u, v, o = null) => { facing.push(o ? o.x : 0, o ? o.y : 0, o ? o.z : 0); pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z); col.push(shade, shade, shade); uv.push(u, v); };
