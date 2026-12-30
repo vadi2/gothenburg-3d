@@ -24,7 +24,7 @@ import { gitIn, next, shortRun } from './lib/short-run.mjs';
 
 // Tools, not tests: they take arguments or run for minutes.
 const NOT_TESTS = ['run-all', 'load-compare', 'robot-rider'];
-const LIMIT = 20 * 60_000; // per test, for one that hangs, not for a slow one: the longest take 4 minutes here, and up to 3.5 times as long on a bad day of GitHub's
+const LIMIT = 30 * 60_000; // per test, for one that hangs, not for a slow one: the longest take 5 minutes here, and up to 5 times as long on a bad day of GitHub's (20 minutes stopped a healthy `loading` there on 30 December)
 // Each test says in the comment at its top what it needs: `// run-all: 45 s, 3 GB`, both or one. So two branches with a new test do not meet here.
 // Seconds (each part) on a middling machine of GitHub's, to start with the longest. A guess is good enough. Without: GUESS, for were a new, long one to
 // start last, the machine would wait for it alone. GB: the most memory it takes at any moment, measured in a full run: a test starts only if there is
@@ -45,6 +45,10 @@ const remove = (dir) => { folders.delete(dir); try { rmSync(dir, { recursive: tr
 const kill = (child) => { running.delete(child); try { process.kill(-child.pid, 'SIGKILL'); } catch { /* nothing left: a test that crashed leaves its server behind */ } };
 process.on('exit', () => { running.forEach(kill); folders.forEach(remove); });
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => process.exit(1));
+
+// The cloud machines start Chrome 159, GitHub the one that comes with its Playwright, 153. In 153 a closed picture kept the keyboard: red on GitHub, passed here (30 December). With this they start the same one,
+// which is there too. Elsewhere it does nothing. For one test by hand: CHROMIUM_HEADLESS_SHELL=playwright node tests/live-card.mjs
+process.env.CHROMIUM_HEADLESS_SHELL ??= 'playwright';
 
 const args = process.argv.slice(2);
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
