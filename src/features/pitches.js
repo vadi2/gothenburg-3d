@@ -105,6 +105,7 @@ const SURFACES = {
   yellow: ['#c9a035', ASPHALT, '#ffffff', 0], // soft ground under swings: yards/hogsbo-grounds.js
   bluecourt: ['#24709f', ASPHALT, '#e8ecec', 0.9], courtgreen: ['#647261', ASPHALT, '#ffffff', 0], // tennis at (-4153,479), and round it
   aqua: ['#9db6b5', ASPHALT, '#ffffff', 0], // soft ground: yards/majorna-nurseries.js
+  depotbrown: ['#83756a', ASPHALT, '#ffffff', 0], // there too
   mint: ['#577a56', ASPHALT, '#ffffff', 0],
   turquoise: ['#699f8a', ASPHALT, '#ffffff', 0], rose: ['#c0737a', ASPHALT, '#ffffff', 0], // rubber: yards/west-play.js
   green: ['#3f7252', ASPHALT, '#ffffff', 0], white: ['#d2d1ca', ASPHALT, '#ffffff', 0], // rubber and paint: yards/brunnsbo-play.js
