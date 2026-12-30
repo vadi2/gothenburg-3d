@@ -20,7 +20,7 @@ export default {
     const farDistricts = () => {
       if (!far) {
         far = [];
-        import('../ui/map/far-districts.js').then((m) => { far = outlines(m.FAR_OUTLINES); }, (err) => console.warn('[map] without the far districts:', err.message));
+        ctx.background('far-districts', import('../ui/map/far-districts.js').then((m) => { far = outlines(m.FAR_OUTLINES); }, (err) => console.warn('[map] without the far districts:', err.message)));
       }
       return far;
     };
