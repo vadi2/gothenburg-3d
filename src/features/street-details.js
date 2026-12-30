@@ -383,7 +383,7 @@ const paveY = (ctx, x, z) => { const on = bridgeOver(ctx, x, z); return on && !c
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   const qx = (d) => x + ex * d, qz = (d) => z + ez * d;
   const paved = paveW(p, ex, ez), near = p.hw + KERB_W / 2, mid = p.hw + paved / 2, far = p.hw + KERB_W + paved;
-  if (streets.covering(qx(near), qz(near), M_CUT, INSET) || ctx.bays?.mouth(qx(near), qz(near))) return NONE; // bays: driven into from the street
+  if (streets.covering(qx(near), qz(near), M_CUT, INSET) || ctx.bays?.mouth(qx(near), qz(near)) || ctx.inChink?.(qx(near), qz(near))) return NONE; // bays: driven into from the street
   // The way down to an underpass is open to the sky: the pavement does not run on over it.
   const pit = (d) => { const q = ctx.trenches?.at(qx(d), qz(d), false, null, 0.3); return !!(q?.run.path || q?.run.street) && q.base - q.y > 0.3; };
   if (pit(near)) return NONE;
@@ -417,7 +417,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
     for (; k < WIDE_STEPS; k++) {
       const d = far + k * STEP_W;
       if (ctx.blockedAt(qx(d), qz(d))?.kind === 'building') return state | (k << 3);
-      if (streets.covering(qx(d + STEP_W), qz(d + STEP_W), M_ALL) || ctx.terrain?.pavedAt(qx(d + STEP_W), qz(d + STEP_W)) < 0.5) break; // a street or a lawn
+      if (streets.covering(qx(d + STEP_W), qz(d + STEP_W), M_ALL) || ctx.terrain?.pavedAt(qx(d + STEP_W), qz(d + STEP_W)) < 0.5 || ctx.bridges?.inWater(qx(d + STEP_W), qz(d + STEP_W))) break; // a street, a lawn or the moat
     }
     return state | OPEN | (k << 3);
   }

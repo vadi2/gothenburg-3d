@@ -586,7 +586,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         if (!lying) fTilt = close * vec2(0.2 * buckle + 0.5 * sign(across) * seam, 0.12 * buckle);
       }
       fSun *= (1.0 + 0.45 * seam * abs(s.x)) * (1.0 - 0.65 * close * step(0.05, abs(s.x)) * fLine(u + s.x * 0.05, 0.6, 0.04, px.x) * (1.0 - seam));
-      #if defined(CINEMATIC) && defined(SKY_IN_GLASS)
+      #ifdef SKY_IN_GLASS // the paint shines a little: without the sky in it, dark sheet is a black hole
         float sheen = 0.035 + 0.35 * pow(1.0 - clamp(dot(viewDir, nrm), 0.0, 1.0), 4.0);
         vec3 above = textureLod(uSky, transformDirectionByInverseViewMatrix(reflect(-viewDir, nrm), viewMatrix), 4.0).rgb;
         fGlow = mix(above, vec3(dot(above, vec3(0.3, 0.59, 0.11))), 0.55) * sheen * (0.7 + 0.6 * streak);
