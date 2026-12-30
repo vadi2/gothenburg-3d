@@ -3,7 +3,7 @@
 street_widths.py gives a street one width, the one along most of its length. Where it is narrower for a while, at a tram stop or a crossing, it covers the path beside it, and no step to the side helps.
 Here such a street is cut where that begins and ends, and kerbs_by_paths.py measures the part between like a street of its own. streets_off_paths.py and build_city.py call fix().
 """
-import pathlib, sys
+import copy, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import kerbs_by_paths, seen_streets
@@ -12,6 +12,7 @@ from shapely.geometry import Point
 from street_widths import KNOWN, REACH, USUAL, beyond
 
 NARROWER = 0.8  # m: by less than this a street may be drawn too wide
+GAIN = 0.4      # m: a part that would become narrower by less than this is not cut out
 SHORT = 18.0    # m: no shorter part, narrow or not
 NEAR = 4.0      # m: a cut goes to a point of the street that is so near
 
@@ -43,7 +44,7 @@ def narrow(segs, kerbs):
         return min((v for v in (d, begins) if v is not None), default=None)
 
     for k, s in enumerate(segs):
-        if s["t"] != "road" or s["c"] not in USUAL or kerbs_by_paths.above(s) or s.get("sc") == "link" or s.get("n") in KNOWN or id(s) in stay:
+        if s["t"] != "road" or s["c"] not in USUAL or kerbs_by_paths.above(s) or s.get("sc") == "link" or s.get("n") in KNOWN or id(s) in stay or "bs" in s:  # what "bs" says is counted along the street too
             continue
         line = line_of(s["p"], 0.1)
         if line.length < SHORT or kerbs_by_paths.ring(s, line):
@@ -79,6 +80,13 @@ def cut(s, d):
         new, rest = [round(p.x * 10), round(p.y * 10)], flat[n:]
     other = {**s, "p": new + rest}
     s["p"] = flat[:n] + new
+    if "np" in s:  # from where on, dm along the street, which side has no pavement: no_pavements.py
+        length = round(line_of(s["p"], 0.1).length * 10)
+        rows = list(zip(s["np"][::2], s["np"][1::2]))
+        s["np"] = [v for a, side in rows if a < length for v in (a, side)]
+        other["np"] = [0, s["np"][-1]] + [v for a, side in rows if a >= length for v in (a - length, side)]
+        if len(other["np"]) > 2 and other["np"][2] == 0:
+            del other["np"][:2]
     if "e" in s:  # its ends: 1 the first, 2 the last
         s["e"], other["e"] = s["e"] & 1, other["e"] & 2
     return other
@@ -102,9 +110,10 @@ def cut_out(segs, parts):
 
 def fix(segs, kerbs, solid=()):
     """Cuts the streets and moves the edges of the narrow parts. Returns {index of a part: its new edges}, and the function of street_middles.move()."""
-    trial = [{**s} for s in segs]  # first to see which parts get another width: only those are cut out
+    trial = copy.deepcopy(segs)  # first to see which parts get another width: only those are cut out
     made, parts = cut_out(trial, narrow(segs, kerbs)), {}
-    for k in kerbs_by_paths.edges_of(trial, kerbs, made):
+    for k, edges in kerbs_by_paths.fix(trial, kerbs, solid, made)[0].items():
         street, part = made[id(trial[k])]
-        parts.setdefault(street, []).append(part)
+        if segs[street].get("w", USUAL[segs[street]["c"]] * 10) / 10 - sum(edges) >= GAIN:
+            parts.setdefault(street, []).append(part)
     return kerbs_by_paths.fix(segs, kerbs, solid, cut_out(segs, {k: sorted(v) for k, v in parts.items()}))

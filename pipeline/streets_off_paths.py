@@ -29,6 +29,7 @@ MOST = 4.0        # m
 WALL = 0.3        # m between the street and a house
 SLANT = 12.0      # m along the street for each metre that it moves to the side
 BAY = 3.0         # m from the edge of the street to the middle of a lay-by beside it
+HALF_BAY = 1.0    # m from that middle to where the cars stand, on the side of the street
 AT_KERB = 0.6     # m between a kerb and the edge of the street that lies right there
 OWN_EDGE = ("3071", "3072")  # the edges of footpaths and cycle paths in the city's survey
 PAST = 0.3        # m that a path may go past its own measured edge: the lines are no better than that
@@ -77,7 +78,10 @@ def wishes(segs, kerbs, solid, rows=()):
             # not over the kerb on the other side: there the street is drawn too wide
             left, right = (max(0, q - half + ALIKE / 2) if q else MOST for q in d)
             room.append((left, right))
-            bay = [bays.beside(m, way, half + BAY) is not None for way in (1, -1)]
+            cars = [bays.beside(m, way, half + BAY) for way in (1, -1)]
+            bay = [v is not None for v in cars]
+            left, right = (min(q, max(0, v - HALF_BAY - half)) if v is not None else q for q, v in zip((left, right), cars))  # not onto the cars
+            room[-1] = left, right
             if any(b and (o or not any(over)) for b, o in zip(bay, over)):
                 want.append(None)  # there the kerb is that of the lay-by
                 continue
@@ -214,7 +218,7 @@ def main(raw, folder, only_list=False):
     segs, kerbs = roads["segments"], json.loads((raw / "kerbs.json").read_text(encoding="utf-8"))
     solid = rings(houses["buildings"], water["water"])
     many = len(segs)
-    parts, _ = street_parts.fix(segs, kerbs, solid)
+    parts, along_parts = street_parts.fix(segs, kerbs, solid)
     for k, (left, right) in parts.items():
         p = line_of(segs[k]["p"], 0.1)
         x, y = p.interpolate(0.5, normalized=True).coords[0]
@@ -235,6 +239,7 @@ def main(raw, folder, only_list=False):
         return
     kerbs_by_paths.bays_along(segs, [k for k in off if segs[k].get("w")], kerbs, solid, rows)
     for name in ON_STREETS:
+        along_parts(furniture["points"].get(name, []))
         along(furniture["points"].get(name, []))
     path_edges.take_along(furniture["points"], slid)
     pack.write_layer(folder / "roads.json", roads)
