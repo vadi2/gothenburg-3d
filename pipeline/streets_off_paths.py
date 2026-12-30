@@ -6,7 +6,7 @@ After ride_side.py and kerbs_by_paths.py. data-raw holds kerbs.json of extract_l
 street_middles.py moves a street by one distance, or leaves it, where it is off by less than 0.7 m, and kerbs_by_paths.py goes by the usual place of the kerb along the whole street. Where the middle
 wanders on the way, the street then still covers up to 3 m of a path that lies where the city measured it. Here every part of such a street goes to the middle between the kerbs there, or away
 from the path as far as it covers it, and keeps its width: fix(). Where the street then has its edge at the measured kerb and still covers the path, the path lies too far in: it moves out until
-it begins at that kerb, as far as the houses let it: paths_out(). build_city.py calls both.
+it begins at that kerb, as far as the houses let it and no more than 0.3 m past its own measured edge: paths_out(). build_city.py calls both.
 """
 import json, pathlib, statistics, sys
 
@@ -29,7 +29,12 @@ WALL = 0.3        # m between the street and a house
 SLANT = 12.0      # m along the street for each metre that it moves to the side
 BAY = 3.0         # m from the edge of the street to the middle of a lay-by beside it
 AT_KERB = 0.6     # m between a kerb and the edge of the street that lies right there
+OWN_EDGE = ("3071", "3072")  # the edges of footpaths and cycle paths in the city's survey
+PAST = 0.3        # m that a path may go past its own measured edge: the lines are no better than that
+INSIDE = 1.2      # m by which that edge may lie inside the path as it is drawn: further in it is the line between bikes and walkers
+STRIP = 1.0       # m from the street within which a line is the near edge of the path, not the far one
 ALONG = 0.3       # how much a path may turn away from the street and still go along it
+ON_STREET = {"Kungsportsavenyen"}  # there bikes ride on the carriageway along the kerb, and behind the kerb stand the trees (aerial photo of 2025)
 STEADY = 5        # places along a street of which the middle one counts
 
 
@@ -115,6 +120,7 @@ def fix(segs, kerbs, solid=(), rows=()):
 
 def paths_out(segs, kerbs, buildings, slid):
     """Moves the paths out from under the streets that lie right. Returns {path: m that it moves to the left at every place}. slid: as in path_edges.fix()."""
+    edges = Lines([line_of(g) for code, _, g in kerbs if str(code) in OWN_EDGE])
     kerbs = Lines([line_of(g) for code, _, g in kerbs if str(code) in kerbs_by_paths.EDGES])
     walls = Lines([q.boundary for q in outlines(buildings)])
     streets = [(s["w"] / 20, line_of(s["p"], 0.1)) for s in segs if s["t"] == "road" and s["c"] in USUAL and s.get("w") and not kerbs_by_paths.above(s)]
@@ -140,13 +146,13 @@ def paths_out(segs, kerbs, buildings, slid):
         return out
 
     for k, s in enumerate(segs):
-        if s["t"] != "road" or s["c"] != "cycleway" or not path_room.ground(s):
+        if s["t"] != "road" or s["c"] != "cycleway" or not path_room.ground(s) or s.get("n") in ON_STREET:
             continue
         line, w = path_room.line_of(s), s.get("w", 24) / 10
         if line.length < 2 * path_room.STEP:
             continue
         at, rows = path_room.along_it(line)
-        want = []
+        want, own = [], []
         for p, left in rows:
             here = [(away, half + w / 2 - abs(away), right) for away, half, right in beside(p, left)]
             over = [h for h in here if h[1] > COVERED]
@@ -157,12 +163,21 @@ def paths_out(segs, kerbs, buildings, slid):
                 off = -off if over[0][0] > 0 else off
             elif not over:
                 off = 0.0
+            low, high = -MOST, MOST
+            if off:  # no further than its own edge on the side away from the street
+                to = 1 if off > 0 else -1
+                start = max(over[0][1] - w / 2 + STRIP, w / 2 - INSIDE)
+                d = edges.beside((p.x + left[0] * to * start, p.y + left[1] * to * start, *left), to, MOST)
+                free = max(0, start + d + PAST - w / 2) if d is not None else MOST
+                low, high = (low, free) if to > 0 else (-free, high)
+            own.append((low, high))
             want.append(off)
         if sum(v is not None and abs(v) > COVERED for v in want) * path_room.STEP < SHORT:
             continue
         want = path_edges.bridged([path_edges.median(want[max(0, i - STEADY // 2):i + STEADY // 2 + 1]) for i in range(len(want))])
         want = eased(want, line.length / max(1, len(at) - 1))
         near = [path_edges.room(walls, (p.x, p.y, *left), w / 2) for p, left in rows]
+        near = [(max(a, c), min(b, d)) for (a, b), (c, d) in zip(near, own)]
         limits = [(max(low for low, _ in near[max(0, i - 1):i + 2]), min(high for _, high in near[max(0, i - 1):i + 2])) for i in range(len(near))]
         off = path_room.steps(want, limits)
         if max(map(abs, off)) >= COVERED:

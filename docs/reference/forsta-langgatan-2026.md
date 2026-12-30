@@ -54,7 +54,7 @@ A block of homes between Första Långgatan and Masthamnsgatan, west of the gree
 
 ## In the game (Standard, f48679a9, -1222,838 facing yaw 76)
 - Brf Sydney's plot was open paving. **Right since** 29 December: the block stands, Masthamnsgatan runs north of it, and the lane beside it on Första Långgatan has 4.5 m, so that the cycle path fits before the wall.
-- **Grass lies round the northern track only.** The southern one runs in the asphalt of the lane, right at the edge of the grass.
+- Grass lay round the northern track only, and the southern one ran in the asphalt of two lanes. **Right since** 30 December: one strip of grass round both tracks between pale kerbs (`STREET_LAWNS` in `src/features/trams/street-tracks.js`), paved at the crossings, and one lane of 5 m each way beside it (`pipeline/seen_streets.py`; the width is (a)).
 - Asphalt from the track to the walls on the south side: no beds, no young trees, no pale pavement worth the name. The poles are dark green with flat lamp heads.
 - The house at -1184,862 is blue-black with bands of windows; real slate-grey with red-brown uprights.
 - Ciceron, Brick Studios and Habitat stand in the right places.
