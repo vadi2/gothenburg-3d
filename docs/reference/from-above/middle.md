@@ -148,15 +148,13 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-1440, 990) 15 x 12 m: in the game the part of a roof that lies in shadow is pure black, like a hole: the terrace roof here is black from the shadow line on; in the photo shaded roofs stay grey-blue and readable. Same at (-1584,1095), (-1405,960).
 - (-2015, 1710) 90 x 90 m: top of the hill: in the game a flat green and red-brown meadow; in the photo grey bare rock and heather with scattered trees.
 
-## T40: Inom Vallgraven, Vasastaden, Heden, Avenyn (35)
+## T40: Inom Vallgraven, Vasastaden, Heden, Avenyn (29)
 - **(205, -95)** 110 x 50 m: in the game one flat grey roof; in the photo a U of dark pitched roofs with two deep courtyards and a white pyramid roof between them.
 - **(230, -60)** 90 x 40 m: in the game grey flat bands and one orange roof with a mint rectangle; in the photo green copper roofs to the west and dark red tile roofs with courtyards to the east.
 - **(500, -80)** 75 x 95 m: in the game the courtyard has a blank grey floor and a black tower block stands at its north-east; in the photo a lower grey block with a bright blue pool, a glass roof and a second open court; roof edges are copper green all round.
 - **(700, -60)** 75 x 35 m: in the game a plain blue-grey roof; in the photo a half-round glass roof on the north side and a dark roof covered with solar panels.
 - **(452, 310)** 35 x 55 m: in the game the park's playground is dry weedy earth with little equipment; in the photo two bright red rubber surfaces, green ground and play equipment.
-- **(650, 585)** 6 x 110 m: in the game a strip of grass; in the photo a red running track of several lanes along the whole side of the pitch.
 - **(660, 322)** 38 x 14 m: in the game the church has a mint-green roof and no tower; in the photo the nave's roof is grey-violet and only the tower at its east end is green.
-- **(705, 435)** 75 x 105 m: in the game a full-size green football pitch with white lines; in the photo gravel with a worn green field of 45 x 55 m in its southern half.
 - **(760, 120)** 125 x 160 m: in the game the football stadium has a cream roof with a dark brown outer rim; in the photo the whole ring is blue-grey.
 - **(1230, 105)** 270 x 230 m: in the game the arena's roof is dark brown planks; in the photo it is dark blue-grey, and on the west side it hangs from white masts with thick white stays, with ULLEVI GÖTEBORG in big white letters.
 - **(1262, 538)** 55 x 50 m: in the game a smooth empty grey patch, partly under trees; in the photo a big concrete skate park with bowls, banks and steps.
@@ -170,19 +168,15 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-209, 70) 50 x 30 m yard: in the game a cross wing cuts the courtyard into two; in the photo it is one large U-shaped yard.
 - (-108, 92) 28 x 18 m: in the game open canal; in the photo a floating restaurant terrace beside the bridge in front of the German church.
 - (-84, 291) 65 x 25 m: in the game the cathedral has a brown nave roof and a dark round dome in a dark square on the tower; in the photo the nave is green copper to the west and grey sheet to the east, and the tower is light green copper. The game has lawn close round it, the photo mostly gravel.
-- (230, 500) 60 x 80 m: in the game the theatre stands on lawn; in the photo gravel and paving all round it, with grass only on the slope to the moat.
 - (235, 515) 50 x 30 m: in the game a dark grey roof; in the photo brilliant white.
 - (350, 415) 15 x 45 m: in the game trees and two small huts; in the photo an open-air restaurant with a long white roof and terraces runs from the path to the moat.
 - (490, 510) 65 x 50 m: in the game the bus station has seven diagonal stone platforms; in the photo one open sheet of asphalt with a single short island in the middle.
 - (895, 90) 22 x 105 m: in the game a blank white roof with boxes; in the photo a dark roof with a long raised spine and glass panes on both sides.
 - (1310, 90) 60 x 150 m: in the game the lower east stand is plain yellow-green and the upper one plain blue; in the photo the seats are a red, blue and yellow mosaic with the name ULLEVI, and a dark roof band runs between the two tiers.
-- (335, 1125) 30 x 60 m: in the game there is lawn with a narrow drive west of Vasakyrkan; in the photo a gravel and stone square lies in front of the tower.
 - (396, 1012) 10 x 60 m: in the game the slope above the parked cars in Vasaparken has a row of grey triangles sticking out of the grass, with smeared grey ground; in the photo a grass slope with bushes.
 - (487, 805) 45 x 75 m: in the photo a closed roof with plant covers the northern third of the yard behind Avenyn 21 and 23; in the game that part of the yard is open.
 - (830, 1185) 75 x 30 m: in the game the roof of the art museum is brown-grey stone slabs; in the photo smooth light grey metal with a long glass roof light along it.
 - (930, 1115) 60 x 70 m: in the game the hill behind Götaplatsen is a flat yard with a patch of grass and grey spots; in the photo a ridge of bare rock with deep cuts, 60 m long.
-- (1200, 720) 25 x 25 m: in the game a lawn; in the photo a school yard with a round green artificial pitch in pale paving with a star pattern. On 0c2560a76 a hexagon of meadow in asphalt: [row 192](../parks-and-yards-from-above.md).
-- (368, 1265) 18 x 110 m: in the game the strip between the parked cars and the university house is bare paving; in the photo a grass slope with bushes behind a wall.
 - (1078, 1435) 70 x 75 m: in the game the roof of Humanisten is bare with a dozen boxes; in the photo it carries fields of solar panels (about 1000 m2) and three rows of glass roof lights.
 
 ## T41: Gårda, Olskroken, Lunden, Gamlestaden (56)
