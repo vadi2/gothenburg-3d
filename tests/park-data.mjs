@@ -8,6 +8,9 @@ import { readLayer } from './lib/sense.mjs';
 import { landuseMesh } from '../src/core/landuse-mesh.js';
 import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../src/core/geo.js';
 import { footpathColor, PER_METRE } from '../src/core/ribbons.js';
+import { roadWidth } from '../src/core/road-width.js';
+import { PERGOLAS, pergolaFeet } from '../src/features/garden-pergolas.js';
+import { AVENYN_BEDS } from '../src/yards/thickets.js';
 
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
@@ -166,6 +169,10 @@ const ways = readLayer('roads').segments.filter(({ t, p }) => t === 'road' && p.
 const through = ways.filter(([x, y]) => [meadow, ...beds].some((b) => b && on(x, y, b))).length;
 check('No path runs through them', ways.length > 100 && through === 0, `${through} of ${ways.length} m`);
 check('Its path runs along the foot of the meadow', ways.some(([x, y]) => Math.hypot(x + 14130, y - 18706) < 10), 'roads.json');
+// What stands beside a path stands beside it: the feet of the pergolas in Trädgårdsföreningen, the beds by Avenyn.
+const roomAt = ([x, z]) => paths.reduce((least, s) => { const q = flatToXZArray(s.p); for (let k = 0; k + 3 < q.length; k += 2) least = Math.min(least, Math.sqrt(distSqToSegment(x, z, q[k], q[k + 1], q[k + 2], q[k + 3])) - roadWidth(s) / 2); return least; }, 99);
+const beside = Math.min(...[...PERGOLAS.flatMap((p) => pergolaFeet(p).flat()), ...AVENYN_BEDS.flat()].map(roomAt));
+check('No foot of a pergola and no bed by Avenyn is on a path', beside > 0.35, `the nearest is ${beside.toFixed(2)} m from the edge of one`);
 const tall = (x, z) => readLayer('canopy').rows[Math.floor((z + 3000) / 10)].h[Math.floor((x + 4200) / 10)] !== '0';
 for (const [name, x, z] of [['by Eklandagatan', 1145, 1555], ['in Sanna', -3930, 2660], ['above Radiomotet', -3155, 3365]]) check(`There is a wood ${name}, with trees`, forest.woods.some((w) => on(10 * x, -10 * z, w)) && tall(x, z), 'trees.json, canopy.json');
 // Trees behind the outlines of the woods, and a grove beside a building site that is not one itself (wood_edges.py).
