@@ -1,4 +1,4 @@
-// Bushes and hedges in places that have no feature of their own (T59, T48); yards.js draws them: on the dry strip by the railway in Mölndal, in the tubs of the precinct in Norra Biskopsgården, in the courts of Eriksberg, on the round lookout above Sannegården, in Lundby at the foot of Skansberget and in Liseberg.
+// Bushes and hedges in places that have no feature of their own (T59, T48); yards.js draws them: on the dry strip by the railway in Mölndal, in the tubs of the precinct in Norra Biskopsgården, in the courts of Eriksberg, on the round lookout above Sannegården, in Lundby, at the foot of Skansberget and in Liseberg.
 import { LOOKOUT, lookoutPlants } from '../landmarks/lookout-court.js';
 import { TUB, TUBS } from '../yards/biskop-tubs.js';
 import { COURT_HEDGES } from '../yards/eriksberg-hedges.js';

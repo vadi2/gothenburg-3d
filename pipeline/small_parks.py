@@ -57,6 +57,8 @@ MADE, THICK, HIGH = "concrete", 4, 5  # as cemetery-walls.js calls it; dm; dm ab
 # in the yard nothing but white lines shows where people run, see src/yards/entrance-ground.js.
 BASIN = [(-1668, 3071.8), (-1640, 3067.3), (-1577.5, 3057.8), (-1582.6, 3069), (-1606, 3114), (-1607.5, 3117), (-1619.4, 3140), (-1624.2, 3149), (-1636, 3130), (-1662.6, 3089.3), (-1668, 3071.8)]
 PATHS = {
+    # above the wall at the foot of Skansberget, not through the hedge on it
+    (-5919, -12244, -5962, -12954): [(-591.9, 1224.4), (-589.6, 1230.6), (-587.9, 1235.2), (-587.4, 1238), (-587.6, 1243.8), (-588.6, 1253.2), (-589.6, 1258), (-591, 1265.9), (-592.7, 1281), (-593.4, 1290), (-596.2, 1295.4)],
     (-16149, -31260, -15884, -30688): [*BASIN[7:], *BASIN[1:3]],
     (-15719, -30461, -16242, -31893): [(-1577, 3052.5), *BASIN[2:8], (-1624.3, 3176.9)],
     (-15919, -31233, -16086, -31146): [(-1591.9, 3123.3), BASIN[5]],
@@ -109,7 +111,7 @@ WOODS = {
     "Between slip road and street": [(-4180, 3450), (-4165, 3446), (-4140, 3452), (-4133, 3470), (-4134, 3487), (-4148, 3492), (-4158, 3493), (-4180, 3490)],
     "South of the fen": [(3711, 1801), (3740, 1801), (3750, 1821), (3758, 1830), (3758, 1880), (3700, 1880), (3700, 1835), (3707, 1818)],
     "The hill by Sannegårdshamnen": [(-2697, 262), (-2680, 230), (-2672, 185), (-2640, 172), (-2612, 180), (-2590, 222), (-2570, 262), (-2545, 285), (-2530, 320), (-2512, 335), (-2500, 370), (-2493, 420), (-2510, 440), (-2512, 480), (-2540, 505),
-                                      (-2580, 512), (-2600, 512), (-2620, 508), (-2628, 470), (-2632, 440), (-2630, 368), (-2650, 364), (-2672, 352), (-2680, 330), (-2690, 300)],
+                                      (-2580, 512), (-2600, 512), (-2620, 508), (-2627, 470), (-2627, 430), (-2627, 368), (-2650, 364), (-2672, 352), (-2680, 330), (-2690, 300)],
     "Sanna": [(-3892, 2522), (-3914, 2523), (-3935, 2538), (-3950, 2555), (-3936, 2572), (-3934, 2590), (-3946, 2612), (-3962, 2630), (-3971, 2638), (-3971, 2694), (-3902, 2654)],
 }
 # Closed belts of old trees round Trädgårdsföreningen, over bare earth and leaves where the map has lawn: along the moat in the west, towards Nya Allén in the east and south,
@@ -153,7 +155,7 @@ TIP = [(-3208, 458), (-3185, 450), (-3156, 455), (-3150, 475), (-3155, 500), (-3
 # Low thin wood where canopy.py sees nothing, on the hill by Sannegårdshamnen: its top, and the rock on its south-western side; and on TIP. (m between two stems, outline)
 THIN = [
     (5.5, [(-2650, 262), (-2620, 238), (-2592, 240), (-2573, 276), (-2547, 300), (-2532, 332), (-2518, 372), (-2516, 420), (-2532, 470), (-2545, 498), (-2572, 498), (-2572, 430), (-2582, 392), (-2598, 370), (-2628, 362), (-2640, 330), (-2652, 300)]),
-    (9, [(-2632, 366), (-2616, 361), (-2599, 370), (-2582, 392), (-2572, 430), (-2572, 498), (-2612, 500), (-2622, 470), (-2616, 446), (-2632, 425)]),
+    (9, [(-2628, 366), (-2616, 361), (-2599, 370), (-2582, 392), (-2572, 430), (-2572, 498), (-2612, 500), (-2622, 470), (-2616, 446), (-2628, 427)]),
     (7, TIP),
     # under the tall trees between Trädgårdsföreningen and Nya Allén, where the lawn could be seen from the street
     (6, [(600, 214), (618, 203), (621, 215), (612, 240), (597, 271), (592, 264), (596, 240), (598, 226)]),
@@ -274,6 +276,14 @@ def bushes(area, step=STEMS):
     return [tuple(dm([p])) for p in at[shapely.contains_xy(area, at)]]
 
 
+def once(areas):
+    """Each outline once, the first of them, whatever marks it has."""
+    first = {}
+    for a in areas:
+        first.setdefault(json.dumps(a["r"]), a)
+    return list(first.values())
+
+
 def main(raw="data-raw", data="public/data"):
     data = pathlib.Path(data)
     load = lambda name: json.loads((data / f"{name}.json").read_text())
@@ -313,12 +323,11 @@ def main(raw="data-raw", data="public/data"):
     layer = load("roads")
     segments = []
     for s in layer["segments"]:
-        if tuple(s["p"][:2]) in GRAVEL_PATHS:
-            s["s"] = 3
-    for s in layer["segments"]:
         key = (*s["p"][:2], *s["p"][-2:])
         if key in PATHS and PATHS[key] is None:
             continue
+        if key[:2] in GRAVEL_PATHS:
+            s = s | {"s": 3}
         if key == CUT:
             south = next(i for i in range(0, len(s["p"]), 2) if s["p"][i + 1] < -LANES_END[1] * 10 and s["p"][i] < -15800)
             s = s | {"p": flat([LANES_END]) + s["p"][south:]}
@@ -349,13 +358,13 @@ def main(raw="data-raw", data="public/data"):
     known = {q for here in stands.values() for q in here}
     stands["scrub"] += [q for step, p in [(STEMS, p) for p in THICKETS] + THIN for q in bushes(ring(p), step) if q not in known]
     layer["trees"] = {kind: [v for q in here for v in q] for kind, here in stands.items()}
-    layer["groves"] += [w for p in THICKETS + BELTS + [TIP, KNOLL] if (w := {"r": [flat(p)]}) not in layer["groves"]]  # brown leaves on the ground, not lawn
+    layer["groves"] = once(layer["groves"] + [{"r": [flat(p)]} for p in THICKETS + BELTS + [TIP, KNOLL]])  # brown leaves on the ground, not lawn
     for name, points in WOODS.items():
         wood = ring(points)
         near = [g for w in layer["woods"] if (g := outline(w["r"])).dwithin(wood, 1) and not g.equals_exact(wood, 0.1)]
         print(name, "touches", len(near), "woods")
         parts = [g for g in shapely.get_parts(wood.difference(shapely.union_all(near))) if g.area > 100]
-        layer["woods"] += [w for g in parts if (w := {"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)]}) not in layer["woods"]]
+        layer["woods"] = once(layer["woods"] + [{"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)]} for g in parts])
     for p in OPENED:
         cut = lambda w: outline(w["r"]).intersects(ring(p).buffer(-1))
         left = lambda w: [{"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)]} for g in shapely.get_parts(outline(w["r"]).difference(ring(p))) if g.area > 100]

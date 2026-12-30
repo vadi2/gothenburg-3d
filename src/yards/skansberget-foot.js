@@ -3,13 +3,13 @@
 import { playPlaces } from './kalltorp-play.js';
 import { row } from './linnegatan-west-gardens.js';
 
-const TOP = [[-584.6, 1240.2], [-585.6, 1245.5], [-586.6, 1251], [-587.4, 1256.5], [-588.2, 1262.1], [-589, 1267.6], [-589.8, 1273.1], [-590.7, 1278.6], [-591.6, 1283.8]];
+const TOP = [[-583.9, 1240], [-584.9, 1245.5], [-585.9, 1251], [-586.7, 1256.5], [-587.5, 1262], [-588.3, 1267.5], [-589.1, 1273], [-590, 1278.5], [-590.9, 1284]];
 
-// Up to 0.4 m above the wall. The game's ground slopes where the wall holds a step, up to 2.9 m below its top: hence taller plants than the real ones. m
-const HIGH = [3.1, 3, 2.6, 2.7, 2.9, 2.6, 2.2, 2];
+// Up to 0.4 m above the wall. The game's ground slopes where the wall holds a step, some 3 m below its top: hence taller plants than the real ones. m
+const HIGH = [3.2, 3.2, 3, 2.9, 3, 3.1, 2.8, 2.5];
 
 /** Rows as features/yards.js takes them. */
-export const FOOT_HEDGE = TOP.slice(1).map((to, i) => row(TOP[i], to, { kind: 'hedge', h: HIGH[i], wide: 1, luck: 0.6 }));
+export const FOOT_HEDGE = TOP.slice(1).map((to, i) => row(TOP[i], to, { kind: 'hedge', h: HIGH[i], wide: 0.8, luck: 0.6 }));
 
 const PLACES = [{ things: [['rocker', -585.6, 1266.6, 0.3, 0.4, 'orange'], ['rocker', -583.4, 1266.6, 1.4, 0.6, 'orange'], ['rocker', -586.6, 1271, 0.8, 0.3, 'orange'], ['rocker', -586.6, 1275, 0.5, 0.7, 'orange']], edge: [] }];
 export const footPlay = (ctx) => playPlaces(ctx, PLACES);
