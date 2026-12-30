@@ -10,7 +10,7 @@ import { CORTEN, planter } from './planters.js';
 
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0], DOWN = [0, -1, 0];
 export const STONE = paint('#b9b2a5', 'step'), GRANITE = paint('#8f9496', 'granite'), CREAM = flat('#cfc79f');
-const BRICK = paint('#7c665c', 'brick'), BROWN = paint('#705650', 'brick'), DARK = paint('#66534b', 'brick'), PALEBRICK = paint('#b3aea2', 'brick'), TILE = paint('#5f4a42', 'tile'), PANTILE = paint('#a8694e', 'tile');
+const BRICK = paint('#7c665c', 'brick'), BROWN = paint('#705650', 'brick'), DARK = paint('#66534b', 'brick'), PALEBRICK = paint('#b3aea2', 'brick'), SEAMED = paint('#554f52', 'copper'), DORMER = flat('#5b5558'), PANTILE = paint('#a8694e', 'tile');
 const RED = paint('#ab6c5d', 'ochre'), LISENE = paint('#d5d0c0', 'ochre'), GREY = paint('#83868a', 'ochre'), GREY2 = flat('#6b6e73'), MAROON = flat('#59393a'), SASH = flat('#6c4540');
 const IRON = flat('#33363a'), WHITE = flat('#dcdad2'), OAK = flat('#8f5a30'), SOFFIT = flat('#2f302f'), COPPER = paint('#92ada1', 'copper'), RAIL = flat('#a9adaf'), SHEET = flat('#7f8587'), INNER = flat('#b4b5b1');
 const L = 86.4, W = 32.1;
@@ -78,8 +78,8 @@ function number6(p, f) {
   w.box(STONE, 0, w.len, EAVE - 0.35, EAVE, 0, 0.55);
   const court = onWall(f, E[1], 0, 983); court.quad(GRANITE, 0, court.len, -1.5, 0.6, 0.05);
   court.grid(BRICK, 0.6, EAVE, court.cols(n, 1.4), [[1.6, 3.7], ...rows], (t0, t1, y0, y1) => window(court, [t0, t1, y0, y1], 2, 3, { rim: 0, depth: 0.16, frame: IRON, reveal: BRICK })); court.box(STONE, 0, court.len, EAVE - 0.3, EAVE, 0, 0.3);
-  f.hip(0, 20.4, W, 88.4, EAVE, 19.8, TILE, { over: 0.5, end: 0, wall: BRICK });
-  for (const q of [w, court]) for (let k = 0; k < 5; k++) { const t = 7 + k * 10.6; dormer(q, t - 3.6, t + 3.6, EAVE + 0.55, 17.5, 0.9, 5.4, 5, MAROON); }
+  f.hip(0, 20.4, W, 88.4, EAVE, 19.8, SEAMED, { over: 0.5, end: 0, wall: BRICK });
+  for (const q of [w, court]) for (let k = 0; k < 5; k++) { const t = 7 + k * 10.6; dormer(q, t - 3.6, t + 3.6, EAVE + 0.55, 17.5, 0.9, 5.4, 5, DORMER); }
   f.chimney(3.2, 86.4, EAVE, 22.6, 1.9, 2.4, DARK);
   entrance(f, w, w.len - 30.1, -9); for (const t of [0.4, 19.2, 37.6]) f.drain(E[3], t, 0, EAVE - 0.4, { out: 0.1, hex: MAROON });
 }
@@ -100,7 +100,12 @@ function number8(p, f) {
     if (i === 2) return;
     q.grid(i % 2 ? BRICK : DARK, TOP - 0.05, Y, i % 2 ? q.cols(m, 2.1) : [], i % 2 ? [[15.35, 17.05]] : [], (t0, t1, y0, y1) => q.pane(t0, t1, y0, y1, { n: 3, rails: [y0 + 0.85], frame: IRON, reveal: BRICK, depth: 0.14, bar: 0.07 }));
   });
-  f.band(A, Y, Y + 0.22, 0.45, MAROON); flatRoof(p, f, A, Y + 0.23, { up: 0.12, coping: MAROON, busy: 0.7 });
+  f.band(A, Y, Y + 0.22, 0.45, MAROON); // its roof slopes gently to both sides, with five roof lights on each
+  const [x0, x1] = [0.7, 19.7], RISE = 1.7, half = (x1 - x0) / 2 + 0.45; f.hip(x0, x1, 88, 146.8, Y + 0.2, Y + 0.2 + RISE, SEAMED, { over: 0.45, end: 0, wall: BRICK });
+  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) {
+    const m = (x0 + x1) / 2, z = 95.5 + i * 10.4, P = (u, v) => [m + s * u, Y + 0.28 + RISE * (1 - u / half), v];
+    f.quad(UNLIT, P(4, z), P(6, z), P(6, z + 1.6), P(4, z + 1.6), [s * RISE, half, 0]);
+  }
   entrance(f, w, w.len - 23.9, -11);
   // Glazed porch on a base of rusty steel, next to the corner house
   const [x, z0, z1] = [-3, 137.4, 145.8], ring = rect(x, 0, z0, z1);

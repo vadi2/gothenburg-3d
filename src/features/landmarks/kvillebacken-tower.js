@@ -4,14 +4,12 @@
 // so far that the southern walls show; roofs off that of 2025. Heights from how far the roofs lean in both. Guesses: the walls to the north,
 // the east and the west but for their balconies, and the ground floors.
 import { paint } from '../../core/landmark-kit.js';
-import { hash01 } from '../../core/geo.js';
-import { FELT, SEAM, STEEL, flatRoof, onWall } from './on-wall.js';
+import { FELT, SEAM, STEEL, flatRoof } from './on-wall.js';
+import { CLEAR, DARK, H, LOW, doors, plaster, side } from './plaster-house.js';
 import { sedum } from './roof-garden.js';
 
-const flat = (hex) => paint(hex, 0), DOWN = [0, -1, 0], UP = [0, 1, 0];
-const WALL = paint('#e2dccf', 'ochre'), BACK = paint('#c9c4b9', 'ochre'), FOOT = paint('#8f8d88', 'step'), SLAB = flat('#c6c6c2'), CAP = flat('#cfd1cf'), DARK = flat('#2f3335'), RAIL = flat('#8d9496');
-const FROST = flat('#a9b1b3'), BOX = flat('#d6d8d6'), CLEAR = paint('#5f7480', 'pane');
-const H = 2.9, LOW = -1.5; // a floor; how far the walls go into the ground
+const flat = (hex) => paint(hex, 0);
+const WALL = paint('#e2dccf', 'ochre'), BACK = paint('#c9c4b9', 'ochre'), FOOT = paint('#8f8d88', 'step'), CAP = flat('#cfd1cf'), BOX = flat('#d6d8d6');
 
 // Metres east and south of the tower's south-western corner.
 const TOWER = [[0, 0], [14.8, 0.7], [14.9, -4.4], [13.7, -14.2], [10.3, -22.8], [0, -22.8]];
@@ -19,73 +17,8 @@ const WING = [[0, -22.8], [10.3, -22.8], [10.36, -35.5], [10.4, -45], [0.1, -44.
 const HOUSE = [[17.1, -44.1], [51.5, -42.8], [51, -32.1], [20.2, -33.4]];
 const PLANTED = [[14.9, -4.4], [34, -3.6], [34.4, -13.2], [13.7, -14.2]], LINK = [[10.36, -35.5], [19.6, -35.5], [17.1, -44.1], [10.4, -44.6]];
 
-/** Wall from a to b that faces the side `out` points to; t runs from a. */
-function side(f, a, b, out, seed) {
-  const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / len, (a[0] - b[0]) / len], s = n[0] * out[0] + n[1] * out[1] < 0 ? -1 : 1;
-  return onWall(f, { a, b, len, n: [n[0] * s, n[1] * s] }, 0, seed);
-}
+const { storey, dice, loggia, front } = plaster(WALL, { back: BACK });
 
-/** One floor of a wall from y to `top` with holes [t0, t1, sill, head, fill] in it, in their order along the wall; `fill` draws what is in each. */
-function storey(w, y, top, holes) {
-  let t = 0;
-  for (const [a, b, sill, head, fill] of holes) {
-    w.quad(WALL, t, a, y, top); w.quad(WALL, a, b, y, y + sill); w.quad(WALL, a, b, y + head, top);
-    fill(a, b, y + sill, y + head);
-    t = b;
-  }
-  w.quad(WALL, t, w.len, y, top);
-}
-
-/** Small windows scattered between t0 and t1: a grid of places 1.05 m wide, of which each floor takes others. Two side by side make one wide window. */
-function dice(w, t0, t1, floor, seed) {
-  const n = Math.floor((t1 - t0) / 1.05), step = (t1 - t0) / n, taken = Array.from({ length: n }, (_, i) => hash01(seed * 97.3 + floor * 31.7 + i * 12.9) < 0.46), out = [];
-  for (let i = 0; i < n; i++) {
-    if (!taken[i]) continue;
-    const two = taken[i + 1], a = t0 + i * step + 0.06;
-    out.push([a, a + step * (two ? 2 : 1) - 0.12, 0.95, 2.1, (l, r, y0, y1) => w.pane(l, r, y0, y1, { depth: 0.2, n: two ? 2 : 1, reveal: WALL, frame: DARK, lit: 0.4 })]);
-    i += two ? 2 : 1; // and a piece of wall after it
-  }
-  return out;
-}
-
-/** Glass before a balcony, seen from both sides, with its rail. */
-function glass(f, P, len, N) {
-  const back = N.map((v) => -v), fine = f.fine ?? f;
-  f.quad(FROST, P(0, 0.05, 0.01), P(len, 0.05, 0.01), P(len, 1.02, 0.01), P(0, 1.02, 0.01), N); f.quad(FROST, P(0, 0.05, -0.01), P(len, 0.05, -0.01), P(len, 1.02, -0.01), P(0, 1.02, -0.01), back);
-  for (const [M, d] of [[N, 0.03], [back, -0.03]]) fine.quad(RAIL, P(0, 1.02, d), P(len, 1.02, d), P(len, 1.09, d), P(0, 1.09, d), M);
-  fine.quad(RAIL, P(0, 1.09, -0.03), P(len, 1.09, -0.03), P(len, 1.09, 0.03), P(0, 1.09, 0.03), UP);
-}
-const doors = (w, a, b, y, d) => w.pane(a, b, y, y + 2.3, { depth: 0.1, d, n: Math.max(2, Math.round((b - a) / 1.1)), frame: DARK, lit: 0.5 });
-/** A balcony on the wall from a to b, `deep` metres out. */
-function balcony(f, w, a, b, y, deep) {
-  w.box(SLAB, a, b, y - 0.2, y, 0, deep);
-  glass(f, (s, h, o) => w.P(a + s, y + h, deep - 0.04 + o), b - a, w.N);
-  for (const [t, s] of [[a + 0.03, -1], [b - 0.03, 1]]) glass(f, (q, h, o) => w.P(t + o * s, y + h, q), deep - 0.05, w.A.map((v) => v * s));
-}
-/** A balcony let into the wall: floor, ceiling, cheeks and a back wall with doors, glass in front. */
-function loggia(f, w, a, b, y, top, deep = 1.7) {
-  w.ledge(SLAB, a, b, y + 0.02, -deep, 0); w.ledge(BACK, a, b, top - 0.2, -deep, 0, DOWN);
-  for (const [t, s] of [[a, 1], [b, -1]]) f.quad(BACK, w.P(t, y, -deep), w.P(t, y, 0), w.P(t, top - 0.2, 0), w.P(t, top - 0.2, -deep), w.A.map((v) => v * s));
-  w.quad(BACK, a, b, y, top - 0.2, -deep); doors(w, a + 0.5, b - 0.9, y + 0.05, -deep + 0.12);
-  w.quad(SLAB, a, b, top - 0.2, top);
-  glass(f, (s, h, o) => w.P(a + s, y + h, -0.06 + o), b - a, w.N);
-}
-const door = (w, y) => (a, b) => doors(w, a, b, y, 0.12);
-
-/** A wall of `floors` over a foot of height `base`: windows as on a dice, and `stacks` [t0, t1, metres out] of balconies with a glass door behind each. */
-function front(f, w, base, floors, top, seed, stacks = [], own = null) {
-  for (let k = 0; k < floors; k++) {
-    const y = base + k * H, holes = own?.(k, y) ?? [];
-    let t = own ? w.len : 0.5;
-    if (!own) for (const [a, b] of [...stacks, [w.len + 0.1]]) {
-      if (a - 0.6 - t > 1.1) holes.push(...dice(w, t, a - 0.6, k, seed));
-      if (b) holes.push([a + 0.6, b - 0.6, 0.05, 2.35, door(w, y + 0.05)]);
-      t = b + 0.5;
-    }
-    storey(w, y, k === floors - 1 ? top : y + H, holes);
-    for (const [a, b, deep] of stacks) balcony(f, w, a, b, y, deep);
-  }
-}
 /** The ground floor: glass between piers where a shop may be, or wall with small windows. */
 function foot(w, base, shops, seed) {
   if (shops) { w.shops(WALL, base, Math.max(1, Math.round(w.len / 4.9)), 0.7, { sign: 0.8, frame: DARK, foot: LOW }); return; }
