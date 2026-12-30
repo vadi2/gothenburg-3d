@@ -39,10 +39,16 @@ function hertzia(p, f, drop) {
   f.walls(ring, -drop, 5.9, GRANITE); f.walls(ring, 6.25, EAVE, BRICK); f.band(ring, 5.9, 6.25, 0.16, BAND); f.band(ring, -drop, 0.55, 0.14, GRANITE);
   for (const [y0, y1, d] of [[9.15, 9.4, 0.08], [12.1, 12.35, 0.07], [15.35, 15.65, 0.12]]) f.band(ring, y0, y1, d, BAND);
   f.band(ring, 19.1, 19.35, 0.3, BAND); f.band(ring, 19.35, EAVE, 0.42, BRICK);
-  // Roof: a slope of copper with long skylights, flat on top.
+  // Roof: a slope of copper with long skylights, a terrace of pale slabs on top, and behind it low brick storeys under green sheet, set back from the river.
   const inner = p.grow(ring, -1.9);
   f.slope(p.grow(ring, 0.4), inner, EAVE, TOP, COPPER);
-  for (const r of [[1, 2, 4, 5, 6, 7], [7, 1, 0, 8], [2, 3, 4]]) lid(f, r.map((i) => inner[i]), TOP, C.roofing);
+  for (const r of [[1, 2, 4, 5, 6, 7], [7, 1, 0, 8], [2, 3, 4]]) lid(f, r.map((i) => inner[i]), TOP, paint('#b7b2a6', 'paving'));
+  const along = (a, b, m) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [a[0] + ((b[0] - a[0]) * m) / l, a[1] + ((b[1] - a[1]) * m) / l]; };
+  const wing = [inner[0], inner[1], along(inner[1], inner[7], 8), along(inner[0], inner[8], 8)];
+  for (const [r, h] of [[wing, 2.5], [rect(-3.6, 6.3, -1.2, 5.6), 2.9], [[[10.6, -3.2], [16, -6.4], [19.6, -0.2], [19.6, 4.4], [10.6, 4.4]], 2.4]]) {
+    const lip = p.grow(r, 0.35), top = p.grow(r, -2.2), y = TOP + h; f.walls(r, TOP, y, BRICK); f.walls(lip, y - 0.16, y, COPPER); f.slope(lip, top, y, y + 0.8, COPPER); lid(f, top, y + 0.8, COPPER);
+    f.slope(lip, r, y - 0.16, y - 0.16, COPPER);
+  }
 
   const o = { frame: BAND, fw: 0.17, out: 0.07, bar: SASH, bars: [2, 1], lit: 0.45, thick: 0.045 };
   /** Everything above the shops in one bay: three storeys of wide windows, then two small arches. */

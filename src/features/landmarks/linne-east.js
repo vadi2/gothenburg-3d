@@ -73,12 +73,12 @@ function garden(p, f, walls, hex, cap, seed) {
 }
 
 /* ---------- 42 and 44: brown-red brick of 1912, tiled broken roof ---------- */
-const BRICK = brick('#80655b'), TILES = paint('#94705f', 'tile'), PANE = flat('#d8d3c6'), LEAD = sheet('#6f625c'), STOREY = 3.4, SILLS = [1, 2, 3, 4].map((k) => k * STOREY + 0.95);
+const BRICK = brick('#80655b'), RED_ROOF = sheet('#8a4a44'), TILES = paint('#b06a3d', 'tile'), PANE = flat('#d8d3c6'), LEAD = sheet('#6f625c'), STOREY = 3.4, SILLS = [1, 2, 3, 4].map((k) => k * STOREY + 0.95);
 const small = { frame: BRICK, bar: PANE, bars: [2, 3], fw: 0.07, out: 0.02, depth: 0.24, lit: 0.42 };
 /** Box-shaped roof window under a flat sheet lid. */
 const box = (f, F, t, y, inset, w = 1.7, h = 1.75) => { const [x, z] = off(at(F.e, t), F.e.n, -inset); f.dormer(x, z, ...F.e.n, y, w, h, 1.8, LEAD, LEAD, { rise: 0.12, bar: PANE, frame: LEAD, bars: [2, 2], trim: 0.35, sill: 0.3 }); };
 function brown(p, f, drop, plan, wing) {
-  const o = { wall: BRICK, roof: TILES, foot: BRICK, footTop: 1, party: [1, 3], yard: [2] }, E = shell(p, f, plan, -drop, 16, [[1.5, 3.9], [6.25, 7.2]], o), F = front(f, E[0]);
+  const o = { wall: BRICK, roof: RED_ROOF, foot: BRICK, footTop: 1, party: [1, 3], yard: [2] }, E = shell(p, f, plan, -drop, 16, [[1.5, 3.9], [6.25, 7.2]], o), F = front(f, E[0]);
   back(f, E, [2], [1.4, ...SILLS], small); for (const q of wing) { const W = shell(p, f, q, -drop, 13, [[3.35, 2.4]], { ...o, party: [], side: brick('#8f7468') }); back(f, W, [0, 1, 2], [1.4, ...SILLS.slice(0, 3)], small); }
   ledge(f, E[0], 3.55, 3.75, 0.09, BRICK); ledge(f, E[0], 15.5, 15.72, 0.14, BRICK); ledge(f, E[0], 15.72, 15.95, 0.34, LEAD);
   return { E, F, M: E[0] };
@@ -93,6 +93,7 @@ function no42(p, f, drop) {
 }
 function no44(p, f, drop) {
   const { F, M } = brown(p, f, drop, P44, [[[30.2, -6.3], [12.3, -2.6], [13.5, 4.2], [31.6, 0.7]], [[17.9, 28.8], [36.6, 24.8], [35.4, 18.8], [16.5, 22.4]]]), c = 16, N = [M.n[0], 0, M.n[1]];
+  { const V = (e, d, y) => { const [x, z] = off(e, M.n, d); return [x, y, z]; }; f.quad(TILES, V(M.a, 0.46, 16.02), V(M.b, 0.46, 16.02), V(M.b, -1.5, 19.93), V(M.a, -1.5, 19.93), [N[0], 0.5, N[2]]); } // tiles on the steep slope to the street, sheet above
   for (const s of [-1, 1]) { // the two flat bays with three narrow windows on each floor
     const B = bay(f, M, c + s * 12.4 - 1.7, c + s * 12.4 + 1.7, 0.5), G = front(f, B.face); f.walls(B.ring, 3.8, 13.2, BRICK); f.slope(B.ring, B.ring.map((v, i) => (i === 1 || i === 2 ? off(v, M.n, -0.45) : v)), 13.2, 13.7, LEAD); corbels(f, B.face, 3.8, BRICK, { pitch: 0.55, w: 0.25, h: 0.35, d: 0.3 });
     for (const y of SILLS.slice(0, 3)) for (const u of [-1, 0, 1]) G.window(1.7 + u, y, 0.72, 1.75, { ...small, bars: [1, 3] });
@@ -100,7 +101,7 @@ function no44(p, f, drop) {
   }
   SILLS.forEach((y, k) => { for (const u of [-15.1, -9, -5.5, 5.5, 9, 15.1]) F.window(c + u, y, Math.abs(u) > 15 ? 1.1 : 1.65, 1.75, small); for (const u of [-1.8, 1.8]) F.window(c + u, y, 1.7, k === 3 ? 2.15 : 1.75, { ...small, arch: k === 3, bars: [2, 3] }); });
   for (const u of [-3.65, 3.65]) F.block(c + u, 0.5, 3.75, 16, 0.07, BRICK);
-  gable(f, M, c, 16, [[0, 4.1], [0.35, 4.1], [8.3, 0.16], [8.5, 0]], BRICK, BRICK, TILES, 6);
+  gable(f, M, c, 16, [[0, 4.1], [0.35, 4.1], [8.3, 0.16], [8.5, 0]], BRICK, BRICK, RED_ROOF, 6);
   for (const u of [-2.25, -0.78, 0.78, 2.25]) F.window(c + u, 16.7, 0.8, 1.55, { ...small, arch: true, bars: [1, 2], proud: 0.03 }); F.window(c, 20.6, 0.9, 1, { ...small, arch: true, bars: [1, 1], proud: 0.03 });
   { const P = onto(...at(M, c), M.n); for (const u of [-0.25, 0.25]) f.quad(DARK, P(u - 0.2, 15.55, 0.16), P(u + 0.2, 15.55, 0.16), P(u + 0.2, 16.05, 0.16), P(u - 0.2, 16.05, 0.16), N); }
   const STONE = granite('#7f7a74'), stoneDoor = { ...small, frame: STONE, fw: 0.24, out: 0.08, arch: true, glass: OAK, bar: OAK, bars: [1, 2] };

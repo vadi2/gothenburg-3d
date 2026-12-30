@@ -5,11 +5,11 @@
 // Local frame: x along the street from the cut corner to the north, front at z = 0, z out.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { at, edges, lid } from './facade.js';
+import { at, edges, lid, rect } from './facade.js';
 import { onto } from './corner-turrets.js';
 import { corbels } from './masonry.js';
 
-const WALL = paint('#cdb5a6', 'ochre'), BLOCK = paint('#b7a598', 'granite'), DEEP = paint('#978579', 0), WEDGE = paint('#bda99b', 'granite'), TRIM = paint('#d2bcae', 0), DARK = paint('#a18f84', 0), COPPER = paint('#8fae9c', 'copper'), TOP = paint('#7d9a8b', 'copper');
+const WALL = paint('#cdb5a6', 'ochre'), BLOCK = paint('#b7a598', 'granite'), DEEP = paint('#978579', 0), WEDGE = paint('#bda99b', 'granite'), TRIM = paint('#d2bcae', 0), DARK = paint('#a18f84', 0), COPPER = paint('#a3b39f', 'copper'), TOP = paint('#a0ae9b', 'copper');
 const SASH = paint('#3d2e29', 0), OAK = paint('#4a3026', 'wood'), CLOTH = paint('#e4dac4', 0), CROSS = paint('#5d514b', 0), BLIND = paint('#b9aaa0', 'ochre');
 
 const N = 22.55, RING = [[N, 0], [0, 0], [-2.97, -2.98], [-2.54, -28.1], [23, -27.2]];
@@ -103,7 +103,12 @@ function palace(p, f, drop) {
   for (const [r, y, d, hex] of [[lip, CORNICE + 0.62, -1, DARK], [cap, EAVES, 1, COPPER]]) for (let i = 1; i + 1 < r.length; i++) f.tri(hex, [r[0][0], y, r[0][1]], [r[i][0], y, r[i][1]], [r[i + 1][0], y, r[i + 1][1]], [0, d, 0]);
   f.walls(RING, CORNICE + 0.3, EAVES - 0.05, BLIND);
   f.slope(RING.map(([x, z], i) => (i < 3 ? [x, z] : [x, z + 0.4])), roof, EAVES, 22, COPPER); lid(f, roof, [11, -14], 22, TOP);
-  for (const [x, z] of [[6, -8], [16, -9], [9, -20], [18, -21]]) f.chimney(x, z, 21.8, 23.6, 1.1, 0.7, BLIND);
+  // The yard in the northern half under a long roof of glass between raised kerbs.
+  { const Y = rect(14.2, 19.6, -24, -10.5), mid = 16.9, y = 22.35, GLASS = paint('#5c6f78', 'pane'); f.band(Y, 21.9, y, 0.35, COPPER);
+    for (const [x, s] of [[14.2, -1], [19.6, 1]]) f.quad(GLASS, [x, y, -24], [x, y, -10.5], [mid, y + 0.9, -10.5], [mid, y + 0.9, -24], [s * 0.4, 1, 0]);
+    for (const [z, s] of [[-24, -1], [-10.5, 1]]) f.tri(GLASS, [14.2, y, z], [19.6, y, z], [mid, y + 0.9, z], [0, 0, s]);
+    for (let z = -24; z <= -10.4; z += 1.35) for (const s of [-1, 1]) p.limb([mid, y + 0.93, z], [mid + s * 2.7, y + 0.03, z], 0.04, 0.04, TOP, 4); }
+  for (const [x, z] of [[6, -8], [11, -7], [9, -20], [7, -24]]) f.chimney(x, z, 21.8, 23.6, 1.1, 0.7, BLIND);
   for (const e of [back, party]) f.block(...at(e, e.len / 2), ...e.n, e.len, -drop, EAVES - 0.05, 0.02, BLIND);
 }
 
