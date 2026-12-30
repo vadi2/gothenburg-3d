@@ -64,9 +64,10 @@ export function toWild(x, z) {
 /** Nobody moors by the stones or the bank. */
 export const wildShore = (x, z) => near(x, z) && z > -1102 && x < -592 && (z > -1015 || x < -606);
 
+const byStones = (x, z) => (near(x, z) && z <= -950) || (x > -2380 && x < -2280 && z > 200 && z < 440); // where a path may begin that passes them, here or by the beach
 /** The function m to the edge of the nearest path or street by the stones (below 0 on it), from the segments of the roads layer. */
 export function toPaths(segments) {
-  const lines = segments.filter((s) => s.t === 'road').flatMap((s) => s.p.flatMap((v, i) => (i % 2 || i + 3 >= s.p.length || !near(v / 10, -s.p[i + 1] / 10) || s.p[i + 1] < 9500 ? [] : [[roadWidth(s) / 2, v / 10, -s.p[i + 1] / 10, s.p[i + 2] / 10, -s.p[i + 3] / 10]])));
+  const lines = segments.filter((s) => s.t === 'road').flatMap((s) => s.p.flatMap((v, i) => (i % 2 || i + 3 >= s.p.length || !byStones(v / 10, -s.p[i + 1] / 10) ? [] : [[roadWidth(s) / 2, v / 10, -s.p[i + 1] / 10, s.p[i + 2] / 10, -s.p[i + 3] / 10]])));
   return (x, z) => { let d = Infinity; for (const [half, ax, az, bx, bz] of lines) d = Math.min(d, Math.sqrt(distSqToSegment(x, z, ax, az, bx, bz)) - half); return d; };
 }
 

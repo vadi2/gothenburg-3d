@@ -10,7 +10,7 @@ const SHINGLE_WIDE = 6.5; // m
 
 /** Stones on land, as FIELDS in frihamnen-shore.js has them: small ones on the shingle, larger ones above those in the water. */
 export const BEACH_FIELDS = [
-  { bare: true, gap: 0.45, size: [0.05, 0.14], high: 0, pale: 1.35, rows: strip(0, BEACH_ENDS, SHINGLE_WIDE) },
+  { bare: true, gap: 0.55, size: [0.05, 0.14], high: 0, pale: 1.35, rows: strip(0, BEACH_ENDS, SHINGLE_WIDE) },
   { gap: 0.62, size: [0.2, 0.28], high: 0, pale: 1.1, rows: strip(BEACH_ENDS, EDGE.length - 1, 1.9) },
 ];
 /** The gravel these small stones lie on, x, z. */
