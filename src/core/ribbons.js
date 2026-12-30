@@ -106,10 +106,23 @@ function overlap(box, a, b) {
     && far(box[b + 2], box[b + 3]) < lb + la * cos + wa * sin && far(-box[b + 3], box[b + 2]) < wb + la * sin + wa * cos;
 }
 
-/** The triangles of packed ribbons: { position, color }, three corners each. heightAt: of the ground, or none for a flat city. */
-export function ribbonMesh({ xz: p, ends, shape, round, colors, halves = {}, lifts = {}, triangles }, heightAt = () => 0) {
+/** Packed ribbons a, then b, as one, with what layApart needs of them. */
+function joined(a, b) {
+  const both = (name) => { const all = new a[name].constructor(a[name].length + b[name].length); all.set(a[name]); all.set(b[name], a[name].length); return all; };
+  const ends = both('ends'), halves = { ...a.halves };
+  for (let k = a.ends.length; k < ends.length; k++) ends[k] += a.xz.length / 2;
+  for (const k in b.halves) halves[a.ends.length + +k] = b.halves[k];
+  return { xz: both('xz'), ends, shape: both('shape'), round: both('round'), colors: both('colors'), halves };
+}
+
+/**
+ * The triangles of packed ribbons: { position, color }, three corners each. heightAt: of the ground, or none for a flat city.
+ * over, under: packed ribbons of another mesh, drawn by itself, that lie on these or under them. Each of the two has to name the other, one as over and one as under, or they don't agree on the heights.
+ */
+export function ribbonMesh(ribbons, heightAt = () => 0) {
+  const { xz: p, ends, shape, round, colors, halves = {}, lifts = {}, triangles, over, under } = ribbons;
   const pos = new Float32Array(triangles * 9), col = new Float32Array(triangles * 9);
-  const heights = layApart({ xz: p, ends, shape, round, colors, halves });
+  const heights = over ? layApart(joined(over, ribbons)).subarray(over.ends.length) : layApart(under ? joined(ribbons, under) : ribbons);
   let o = 0, r = 0, g = 0, b = 0;
   const put = (x, y, z) => { pos[o] = x; col[o++] = r; pos[o] = y; col[o++] = g; pos[o] = z; col[o++] = b; };
   for (let k = 0, first = 0, c = 0; k < ends.length; first = ends[k++]) {

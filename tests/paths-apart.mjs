@@ -1,6 +1,6 @@
 // Paths and streets of stone that lie on each other must not share a height: their stones would flicker through each other as one rides past. No browser.
 import { readFileSync } from 'node:fs';
-import { footpathColor, layApart, packRibbons } from '../src/core/ribbons.js';
+import { footpathColor, layApart, packRibbons, ribbonMesh } from '../src/core/ribbons.js';
 
 const failed = [];
 const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) failed.push(what); };
@@ -20,6 +20,15 @@ const [low, high, other] = heights(path(0.098, 3, 0, 0, 20, 0), path(0.1, 3, 10,
 check(high > low && other > low && high !== other, 'what lay higher stays higher');
 const asphalt = { width: 6, y: 0.14, color: { r: 0.3, g: 0.3, b: 0.3 } }, same = heights({ ...asphalt, xz: Float64Array.of(0, 0, 20, 0) }, { ...asphalt, xz: Float64Array.of(10, -10, 10, 10) });
 check(same[0] === same[1], 'two of one colour, like asphalt, stay level');
+
+// As drawn: streets and paths are two meshes, made in two workers, and have to agree.
+const levels = (mesh) => new Set(Array.from(mesh.position.filter((_, i) => i % 3 === 1), (y) => +y.toFixed(5)));
+const crossing = ribbonMesh(packRibbons([path(0.1, 3, 0, 0, 20, 0), path(0.1, 3, 10, -10, 10, 10)]));
+check(levels(crossing).size === 2, `two heights in the mesh of two that cross (${[...levels(crossing)]})`);
+const roads = packRibbons([path(0.13, 3, 0, 0, 20, 0), path(0.13, 3, 10, -10, 10, 10), path(0.125, 3, 0, -5, 20, 5)]), paths = packRibbons([path(0.1275, 3, 0, 5, 20, -5), path(0.1275, 3, 5, -10, 15, 10)]);
+const drawn = [...levels(ribbonMesh({ ...roads, under: paths })), ...levels(ribbonMesh({ ...paths, over: roads }))], sorted = [...drawn].sort();
+check(drawn.length === 5 && sorted.every((y, i) => !i || y - sorted[i - 1] > 0.0009), `five drives in two meshes: five heights (${drawn})`);
+check(drawn[2] < Math.min(drawn[3], drawn[4]) && Math.max(drawn[3], drawn[4]) < Math.min(drawn[0], drawn[1]), 'in the order that they had');
 
 // The whole city, as if every way for walking were a path at one height. Two that share an end lie on each other there.
 const ways = JSON.parse(readFileSync('public/data/roads.json', 'utf8')).segments.filter((s) => s.t === 'road' && !s.tu && !s.br && ['footway', 'path', 'pedestrian'].includes(s.c));
