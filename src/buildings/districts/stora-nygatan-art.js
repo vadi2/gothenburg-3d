@@ -18,7 +18,7 @@ export const MOAT = {
   raised({ t, at: put, ux, uy, nx, ny, paint, brick, flat, pane, box, quad }, { hex, trim, frame, sheet, w, up, rise, n, deep, m: mid, laid, eye, timber }, { L, eaves }) {
     const m = mid ?? L / 2, a = m - w / 2, b = m + w / 2, y = eaves + up, tip = y + rise, O = 0.3, len = Math.hypot(w / 2, rise), s = rise / len, c = w / 2 / len;
     (laid ? brick : paint)(hex); box(a, b, eaves - 0.5, y, 0.1, -deep); quad([[a, y], [b, y], [m, tip], [m, tip]], 0.1);
-    t.setNormal(-nx, 0, ny); put(b, eaves, -deep); put(a, eaves, -deep); put(a, y, -deep); put(b, y, -deep); t.quad(); put(b, y, -deep); put(a, y, -deep); put(m, tip, -deep); put(m, tip, -deep); t.quad();
+    t.setNormal(-nx, 0, ny); for (const [u, v] of [[b, eaves], [a, eaves], [a, y], [b, y]]) put(u, v, -deep, u, v, L, eaves); t.quad(); for (const [u, v] of [[b, y], [a, y], [m, tip], [m, tip]]) put(u, v, -deep, u, v, L, eaves); t.quad();
     paint(trim); box(a - 0.1, b + 0.1, y - 0.12, y + 0.12, 0.32, 0.1);
     for (let i = 0; i < n; i++) { const u = m + ((i + 0.5) / n - 0.5) * w * 0.72, k = 0.36; paint(frame); flat(u - k - 0.07, u + k + 0.07, eaves + 0.35, y - 0.4, 0.12); pane(u - k, u + k, eaves + 0.42, y - 0.47, 0.135); }
     if (timber) {

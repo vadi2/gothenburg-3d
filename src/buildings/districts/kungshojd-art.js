@@ -42,7 +42,7 @@ export const KUNGSHOJD = {
   battlement({ t, at: put, nx, ny, paint, brick, box }, { hex, edge, at, up = 0.9 }, { ax, ay, ux, uy, L, eaves }) {
     if (!at.some(([x, y, r]) => Math.hypot(ax + (ux * L) / 2 - x, ay + (uy * L) / 2 - y) < r)) return;
     const n = Math.max(1, Math.round((L - 0.6) / 1.5)), step = L / (n + 0.5), y0 = eaves - 0.5, y1 = eaves + up;
-    const both = (a, b, c, d) => { box(a, b, c, d, 0.14, -0.4); t.setNormal(-nx, 0, ny); put(b, c, -0.4); put(a, c, -0.4); put(a, d, -0.4); put(b, d, -0.4); t.quad(); }; // seen from the roof as well
+    const both = (a, b, c, d) => { box(a, b, c, d, 0.14, -0.4); t.setNormal(-nx, 0, ny); for (const [u, y] of [[b, c], [a, c], [a, d], [b, d]]) put(u, y, -0.4, u, y, L, eaves); t.quad(); }; // seen from the roof as well
     brick(hex); both(0, L, y0, y1); for (let i = 0; i <= n; i++) both(Math.max(0, i * step), Math.min(L, i * step + step * 0.52), y1, y1 + 0.85);
     paint(edge); both(0, L, eaves - 0.75, eaves - 0.5);
   },
