@@ -107,7 +107,7 @@ fn open_(at: vec3f, flat_: vec3f, metres: f32) -> f32 {
     let metres = length(at - frame.cameraPosition);
     let grain = noise(at.xz * 7.0 + at.y * 5.3);
     // Leaves and grass hold it on every side that looks up at all: white tops to the crowns, no green blades through the snow.
-    let leaf = select(smoothstep(0.012, 0.05, c.g - max(c.r, c.b * 1.15)), 1.0, isLeaf(k)); // the leaves of trees say what they are (kind.b); grass is green
+    let leaf = select(smoothstep(0.004, 0.025, c.g - max(c.r, c.b * 1.15)), 1.0, isLeaf(k)); // the leaves of trees say what they are (kind.b); grass is green
     let up = mix(smoothstep(0.42, 0.72, flat_.y * 0.65 + n.y * 0.35 + (grain - 0.5) * 0.3), smoothstep(0.12, 0.6, n.y + (grain - 0.5) * 0.45), leaf);
     // What moves by itself has been shaken free: its motion is not the one that the camera's gives. So has the bike that is ridden.
     let was = frame.gClipWas * vec4f(at, 1.0);

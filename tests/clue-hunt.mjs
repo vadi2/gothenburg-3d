@@ -172,7 +172,9 @@ async function game() { // The whole game, once
   check('a hint, and how far from here', (await card(page)).includes(tyska.en[1]) && /From here: about \d+ m to the /.test(await card(page)) && !(await card(page)).includes(tyska.en[2]), await card(page));
   // As if the signs were on, and that of the church in the left half of the picture: its card would open where the stamp is.
   await page.evaluate(async () => { const { histories } = window.__game.ctx, signs = histories.make(await histories.fetch()); Object.assign(signs.place('tyska-kyrkan'), { on: true, left: 100 }); });
+  await page.evaluate(() => { const { audio } = window.__game.ctx, { stamp } = audio; window.__stamps = 0; audio.stamp = () => { stamp(); window.__stamps++; }; }); // the sound itself: tests/audio.mjs
   await guess(page, [-104, 88], [-104, 52]);
+  same('its sound is asked for once', await page.evaluate(() => window.__stamps), 1);
   check('found', /Found[^]*Tyska kyrkan[^]*With one hint\. A silver stamp\.\s+Nordstaden: 1 of \d/.test(await card(page)), await card(page));
   same('its story is open', await page.evaluate(() => document.querySelector('#histories .card:not([hidden]) h2')?.textContent), 'Tyska kyrkan');
   check('so there is no button for it', !(await card(page)).includes('Its story'), await card(page));
@@ -187,6 +189,15 @@ async function game() { // The whole game, once
   await screenshot(page, { path: `${out}/clue-hunt-album.png` });
   await page.keyboard.press('Escape');
   same('Escape closes the album and nothing else', [await album_(page), await page.evaluate(() => window.__game.ctx.mode)], [null, 'ride']);
+  same('the nearest district comes first', await page.evaluate(() => {
+    const { ctx } = window.__game, at = ctx.player.position.clone(), first = [];
+    for (const [x, z] of [[-3400, 1720], [2300, -900]]) { // by the river, Hisingen opposite; Gamlestaden
+      ctx.hunt.page.close(); ctx.player.position.set(x, 0, z); ctx.hunt.page.open();
+      document.querySelector('#clue-album .tabs button').click();
+      first.push(document.querySelector('#clue-album h3').firstChild.data);
+    }
+    ctx.player.position.copy(at); ctx.hunt.page.close(); return first;
+  }), ['Masthugget and Majorna', 'East of the centre']);
   // Another building's story, from its sign or the album: the button leads back.
   await page.evaluate(async () => { const { histories } = window.__game.ctx, tales = histories.make(await histories.fetch()); tales.tell(tales.place('borsen')); });
   await page.waitForFunction(() => [...document.querySelectorAll('#clue-hunt .acts button')].some((b) => b.textContent === 'Its story' && b.checkVisibility()), null, { timeout: 300_000 });
@@ -208,6 +219,7 @@ async function game() { // The whole game, once
   await click(page, 'Next clue');
   const [x, z] = story.get(await placeOf(page)).at[0], lingered = await page.evaluate(({ x, z }) => {
     const { ctx } = window.__game, { player, camera } = ctx, step = (dt) => ctx.hunt.update(dt);
+    player.speed = 6; step(0.3); // however long it stood here until now
     for (let r = 8; r < 70; r += 6) for (let a = 0; a < 6.28; a += 0.2) {
       const px = x + r * Math.sin(a), pz = z + r * Math.cos(a), y = ctx.heightAt(px, pz) + 1.6;
       if (ctx.blockedAt(px, pz)) continue;
