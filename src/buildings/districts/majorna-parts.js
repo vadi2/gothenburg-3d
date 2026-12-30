@@ -46,17 +46,13 @@ export const LOOKS = {
   // Mariaplan: a slab under tiles, a row of shops in front of it.
   mariaplanSlab: { style: LAMELLA, walls: ['#c9a77c'], roof: 'gabled', tiles: 1, felt: '#a9735f' },
   mariaplanShops: flat(['#c9a77c'], { style: MODERN, seed: 60, felt: '#9fb6a6', cap: '#9fb6a6' }),
-  graHome: flat(['#b08d55'], { plain: 0, brick: 1, glazed: 1, balcony: { cols: ['#7a6a55'], every: 3, min: 9 }, cap: '#4a4038', felt: '#55524f' }), // 1979: yellow brick, brown sheet, glazed balconies
   graHomeLow: { style: LAMELLA, plain: 1, walls: ['#dedbd1'], roof: 'gabled', pitch: 0.35, sheet: '#a3bfae', cap: '#a3bfae' },
   graOldSlab: { style: WOOD, seed: 6, walls: ['#c8974c'], roof: 'gabled', tiles: 1, felt: '#b9775a' },
   koopmans: { style: LAMELLA, plain: 1, walls: PALE, roof: 'gabled', tiles: 1, felt: '#bd7857' },
   koopmansHall: flat(PALE, { felt: '#a5bdb0', cap: '#a5bdb0' }),
-  // Yellow brick with yellow balconies, on the hill under Masthuggskyrkan and at Fixfabriken's old works (after 2020; the tower has twelve floors).
+  // Yellow brick with yellow balconies, on the hill under Masthuggskyrkan.
   fjallgatan2: { style: LAMELLA, walls: YELLOW, brick: 1, balcony: OCHRE, roof: 'gabled', pitch: 0.4, sheet: '#5b6367', cap: '#5b6367' },
   jungmansgatan: { style: LAMELLA, walls: YELLOW, brick: 1, balcony: OCHRE, roof: 'gabled', pitch: 0.4, sheet: '#7d706e', cap: '#7d706e' },
-  bruksTower: flat(['#b89c70'], { plain: 0, brick: 1, balcony: OCHRE, fresh: 1, cap: '#6d5b4e' }),
-  bruksRow: { style: LAMELLA, fresh: 1, walls: ['#b89c70'], brick: 1, balcony: OCHRE, roof: 'gabled', pitch: 0.4, sheet: '#6d5a4c', cap: '#6d5a4c' },
-  bruksLow: flat(['#b89c70'], { plain: 0, brick: 1, fresh: 1, felt: '#5e5f5c' }),
   andraLang: { style: LAMELLA, walls: ['#b7a48e'], roof: 'gabled', tiles: 1, felt: '#b9664a' }, // 1978
   andraLangShop: flat(PALE, { style: MODERN, homes: 0, seed: 60, felt: '#8d857d' }),
   allmanna2: { style: LAMELLA, plain: 1, walls: PALE, roof: 'gabled', tiles: 1, felt: '#b9808a' },
@@ -81,10 +77,9 @@ const HOUSES = [
   [-1867, 1065, 'bangatan10'], [-1850, 1097, 'bangatanYard', THREE, 1], [-1861, 1130, 'bangatan16'], [-1839, 1125, 'bangatan16'], [-1848, 1146, 'bangatan18', 72, 1],
   [-1889, 999, 'bangatan6'], [-1873.5, 995.9, 'bangatanPainted'], [-1877.5, 1002.8, 'bangatan6'], [-1884, 1026, 'bangatan8'], [-1861, 1012, 'asgatan'],
   [-2676, 2195, 'mariaplanSlab'], [-2677, 2204, 'mariaplanShops'],
-  [-2640, 1943, 'graHome'], [-2609, 1958, 'graHomeLow'], [-2871, 1878, 'graOldSlab'],
+  [-2609, 1958, 'graHomeLow'], [-2871, 1878, 'graOldSlab'],
   [-2120, 1376, 'koopmans'], [-2134, 1382, 'koopmansHall'],
   [-1306, 1246, 'fjallgatan2'], [-1254, 1295, 'jungmansgatan'],
-  [-3430, 2296, 'bruksTower'], [-3397, 2306, 'bruksRow'], [-3415, 2277, 'bruksLow'],
   [-1328, 972, 'andraLang'], [-1320, 994, 'andraLangShop'],
   [-2019, 1010, 'allmanna2'], [-2002, 1002, 'allmannaTiles'], [-1988, 988, 'allmannaTiles'], [-1972.3, 978.8, 'oceanen'], [-3001.1, 2534.5, 'mariagatan', THREE, 1], [-3669.2, 2027.3, 'klippanFlats'],
 ];

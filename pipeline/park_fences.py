@@ -5,7 +5,7 @@ Usage: python3 -I pipeline/park_fences.py [RAW_DIR] [DATA_DIR]    (defaults: dat
 Source: Baskarta SHP (lines "Staket"), Göteborgs Stad, CC0, no account needed. It says where a fence stands, not how high it is, what it is
 made of or where its gates are. All are drawn as mesh but those in MADE; how high goes by what they stand beside (CAGE, FIELD, LOW: usual heights), and a pitch
 or dog park that is fenced all the way round gets a gate on the side of the nearest street or path. Not in it: what other scripts fence already (NOT_HERE),
-and the fences that plot_edges.py has. Run it after cemetery_walls.py, plot_edges.py, pitches.py and painted_court.py, and park_walls.py after it. Writes park-fences.json: fences [{h: height, p: [x, y, ...], f: 'railing' or 'slats'}], all in decimetres.
+and the fences that plot_edges.py has. Run it after cemetery_walls.py, plot_edges.py, pitches.py and painted_court.py, and park_walls.py after it. Writes park-fences.json: fences [{h: height, p: [x, y, ...], f: 'railing', 'slats' or 'roundpoles'}], all in decimetres.
 """
 import json, pathlib, sys
 
@@ -37,7 +37,9 @@ MADE = [
     ("railing", 1.5, [(-276.8, 47), (-267.3, 42), (-248.8, 16.2), (-224, 24)]),                     # round Kronhusparken
     ("railing", 2.0, [(476.5, -12.6), (499, -4.5), (591.5, 0.5), (611, 0.2), (621, -2.6), (634, -12.9)]),  # Trädgårdsföreningen, towards Slussgatan
     ("slats", 2.0, [(635, -13.8), (377.6, -458.7), (452.8, -396), (589.7, -273), (338.8, -423.1), (340, -424.3)]),  # and towards the avenues
+    ("roundpoles", 1.2, [(-1078.5, -2314.5), (-1071, -2320), (-1068.9, -2358.1), (-1063.5, -2332.5), (-1049.2, -2338.5), (-1020.7, -2408.7), (-1001.1, -2416.5)]),  # old fences of split rails round Smålandsstugan and Dalslandsstugan in Slottsskogen
 ]
+SCRAP, ALONE, HOUSE = 6, 3.0, 2.5     # m: a low fence no longer than this, with no other fence or wall and no house so near, is a scrap to whoever sees it, and left out
 BIKE = 0.5                          # m from a net to the middle of a bike that gets past with ease; the game needs 0.33
 
 
@@ -114,6 +116,14 @@ def made(rows):
     return rows
 
 
+def scraps(fences, others):
+    """Which of the fences, (height, line), stand alone and are too short to shut anything off."""
+    lines = [g for _, g in fences]
+    tree, rest = shapely.STRtree(lines), shapely.STRtree(others)
+    alone = lambda g: len(tree.query(g, predicate="dwithin", distance=ALONE)) == 1 and not len(rest.query(g, predicate="dwithin", distance=ALONE))
+    return {i for i, (high, g) in enumerate(fences) if high == LOW and g.length <= SCRAP and alone(g)}
+
+
 def main(raw="data-raw", out="public/data"):
     if raw == "--made":
         path = pathlib.Path(out) / "park-fences.json"
@@ -153,6 +163,9 @@ def main(raw="data-raw", out="public/data"):
     if openings:
         gap = shapely.union_all(openings)
         fences = [(h, q) for h, g in fences for q in shapely.get_parts(g.difference(gap)) if q.length > 0.3]
+    walls = [line(np.reshape(w["p"], (-1, 5))[:, :2]) for w in layer("cemetery-walls")["walls"]]
+    lone = scraps(fences, drawn + walls + [h.buffer(HOUSE - ALONE) for h in near])
+    fences = [f for i, f in enumerate(fences) if i not in lone]
     rows = [{"h": round(h * 10), "p": dm(thin(level(g))[:, :2])} for h, g in fences]
     path = out / "park-fences.json"
     path.write_text(json.dumps({"fences": sorted(made(rows), key=lambda f: f["p"])}, separators=(",", ":")))

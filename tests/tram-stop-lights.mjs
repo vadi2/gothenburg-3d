@@ -38,7 +38,7 @@ try {
     for (let i = 0; i < ctx.lampHeads.length; i += 3) for (let j = ctx.lampHeads.length - 3 * ctx.stats.stopLights.lamps; j < i || (j < ctx.lampHeads.length && i < ctx.lampHeads.length - 3 * ctx.stats.stopLights.lamps); j += 3) {
       if (Math.hypot(ctx.lampHeads[i] - ctx.lampHeads[j], ctx.lampHeads[i + 2] - ctx.lampHeads[j + 2]) < 3.5) twice.push(`${ctx.lampHeads[j].toFixed(0)} ${ctx.lampHeads[j + 2].toFixed(0)}`);
     }
-    const far = ctx.platforms.map(({ w, kerb }) => { const q = kerb[kerb.length >> 1], x = q.x + (q.rx * w) / 2, z = q.z + (q.rz * w) / 2; return { x, z, d: Math.min(...lights.map(([a, b]) => Math.hypot(a - x, b - z))) }; });
+    const far = ctx.platforms.filter((p) => !p.train).map(({ w, kerb }) => { const q = kerb[kerb.length >> 1], x = q.x + (q.rx * w) / 2, z = q.z + (q.rz * w) / 2; return { x, z, d: Math.min(...lights.map(([a, b]) => Math.hypot(a - x, b - z))) }; });
     ctx.sky.setTime(time); if (running) ctx.sky.run(true);
     ctx._update(0.01);
     // What the middle of a roof stands over: a platform, a street or path, rails, a pavement, a square, or asphalt laid for it.

@@ -20,6 +20,10 @@ import { FLOORS as FLOORS_BORGEN } from '../src/buildings/districts/borgen.js';
 import { FLOORS as FLOORS_MAJNABBE } from '../src/buildings/districts/majnabbe.js';
 import { FLOORS as FLOORS_HANGMATTAN } from '../src/buildings/districts/hangmattan-west.js';
 import { FLOORS as FLOORS_MASTHUGGET } from '../src/buildings/districts/masthugget-heights.js';
+import { FLOORS as FLOORS_FIXFABRIKEN } from '../src/buildings/districts/fixfabriken.js';
+import { FLOORS as FLOORS_MAJORNA } from '../src/buildings/districts/majorna-roofs.js';
+import { FLOORS as FLOORS_MEASURED } from '../src/buildings/districts/majorna-measured.js';
+import { FLOORS as FLOORS_SPANJOLETTEN } from '../src/buildings/districts/spanjoletten.js';
 import FLOORS_MOLNDAL from '../src/buildings/districts/floors-molndal.js';
 import FLOORS_GULDHEDEN from '../src/buildings/districts/floors-guldheden.js';
 import FLOORS_NORRA from '../src/buildings/districts/floors-norra-guldheden.js';
@@ -90,6 +94,7 @@ import { PANELS as HAGEN_EDGE } from '../src/buildings/districts/hagen-edge.js';
 import { PANELS as PAVELUND } from '../src/buildings/districts/pavelund.js';
 import { PANELS as UTBY_NORTH_WEST } from '../src/buildings/districts/utby-north-west.js';
 import { PANELS as UTBY_EAST } from '../src/buildings/districts/utby-east.js';
+import { PANELS as SEEN_FROM_ABOVE } from '../src/buildings/districts/seen-from-above.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
 const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
@@ -103,6 +108,7 @@ PANELS.push(...HOGSBO_TOPS); // Högsbohöjd and Axel Dahlströms torg (T57)
 PANELS.push(...UTBY_NORTH_WEST); // Utby (T54)
 PANELS.push(...UTBY_EAST); // Bergsjön (T66)
 PANELS.push(...TUVE_WEST); // the west of Tuve (T60)
+PANELS.push(...SEEN_FROM_ABOVE); // Kungsgatan above Rosenlund (T40)
 PANELS.push(...HELGERED); // three of the linked houses (T52)
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
@@ -151,7 +157,7 @@ FLOORS.push(...FLOORS_SOLVADERSBYN); // Solvädersbyn (T59)
 FLOORS.push(...FLOORS_BORGEN); // Borgen (T39)
 FLOORS.push(...FLOORS_MAJNABBE); // Majnabbe's terminal, Paradisgatan (T39)
 FLOORS.push(...FLOORS_HANGMATTAN); // Hoppet, Ankaret and Sågängen (T39)
-FLOORS.push(...FLOORS_MASTHUGGET); // houses too high or too low, by the survey (T39)
+FLOORS.push(...FLOORS_MASTHUGGET, ...FLOORS_FIXFABRIKEN, ...FLOORS_MAJORNA, ...FLOORS_MEASURED, ...FLOORS_SPANJOLETTEN); // houses too high or too low, by the survey (T39)
 FLOORS.push(...FLOORS_GODHEMS_BACKE); // Godhems Backe (T39)
 FLOORS.push(...FLOORS_SKAR_NORTH, ...FLOORS_KRISTINEDAL); // Skår north of z 1700, Kristinedal (T64)
 FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)

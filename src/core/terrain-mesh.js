@@ -7,6 +7,8 @@ import { Cutter } from './low-water.js';
 const TILE = 32;        // grid cells per mesh tile (~0.5 km), small enough to cull well
 const MAX_MISS = 0.12;  // m the mesh may miss the true ground by before a cell is split
 const STEEP = [0.17, 0.3]; // m of rise per m, see pavedAt
+const TOWN = 0.9, STEEPER = 0.12; // from how paved on it is town, and how much steeper a short slope may be there: see bankAt
+const AROUND = 12, LEVEL = [0.12, 0.17]; // m each way, and the slope across them up to which it is level ground: all of STEEPER, none of it
 const APRON = 1600;     // m of extra ground beyond the grid, hidden in the fog
 export const HILL = 35;  // m, height from which the grass has its hill colour
 export const NOISE_SIZE = 256; // pixels, both ways
@@ -41,17 +43,30 @@ export function terrainField({ cols, rows, cell, x0, z0, scale, paved }, buf, fi
     return (a + (b - a) * fv) / 15;
   };
   const mapped = between((i) => pave[i] >> 4), up = [0, 1, 0];
-  /** How paved the ground is at x, z: 0 = grass, 1 = paved. Nobody paves a hillside: between the slopes STEEP it turns to grass (and from 0.4 to rock, terrain.js). */
+  /**
+   * 1 = too steep here for paving, 0 = not at all: between the slopes STEEP. A short slope on level ground in town, where all is paved, may be somewhat
+   * steeper: beside a street that was made level there is one that is not there in reality, and it left scraps of grass between the slabs.
+   */
+  const bankAt = (x, z, slope) => {
+    if (slope <= STEEP[0]) return 0;
+    const town = (mapped(x, z) - TOWN) / (1 - TOWN);
+    if (town > 0) {
+      const across = Math.hypot(field.heightAt(x + AROUND, z) - field.heightAt(x - AROUND, z), field.heightAt(x, z + AROUND) - field.heightAt(x, z - AROUND)) / (2 * AROUND);
+      slope -= STEEPER * town * Math.min(Math.max((LEVEL[1] - across) / (LEVEL[1] - LEVEL[0]), 0), 1);
+    }
+    return Math.min(Math.max((slope - STEEP[0]) / (STEEP[1] - STEEP[0]), 0), 1);
+  };
+  /** How paved the ground is at x, z: 0 = grass, 1 = paved. Nobody paves a hillside: that turns to grass (and from a slope of 0.4 to rock, terrain.js). */
   const pavedAt = (x, z) => {
     const v = mapped(x, z);
     if (!v) return 0;
     field.normalAt(x, z, up, 0);
-    const t = Math.min(Math.max((Math.hypot(up[0], up[2]) / up[1] - STEEP[0]) / (STEEP[1] - STEEP[0]), 0), 1);
+    const t = bankAt(x, z, Math.hypot(up[0], up[2]) / up[1]);
     return v * (1 - t * t * (3 - 2 * t));
   };
   /** 0 = a yard among buildings, 1 = wide open. */
   const openAt = between((i) => pave[i] & 15);
-  return { ...field, pavedAt, openAt };
+  return { ...field, pavedAt, bankAt, openAt };
 }
 
 // The canal at Rosenlund, down its middle, then the town side of the moat, 12 m inland, and Kungstorget. The map of paved ground
@@ -208,7 +223,7 @@ export function terrainTiles(T, low, high, water = []) {
       for (let j = 0; j < 3; j++) col[k + j] = low[j] + (high[j] - low[j]) * hill;
       // Below 0: a steep bank of earth that was filled up for a street, where grass grows instead of rock.
       const fill = T.filledAt(x, z);
-      pav[k / 3 * 2] = T.pavedAt(x, z) - (fill > 0 ? Math.min(fill / 0.4, 1) * Math.min(Math.max((Math.sqrt(1 - nor[k + 1] ** 2) / nor[k + 1] - STEEP[0]) / (STEEP[1] - STEEP[0]), 0), 1) : 0);
+      pav[k / 3 * 2] = T.pavedAt(x, z) - (fill > 0 ? Math.min(fill / 0.4, 1) * T.bankAt(x, z, Math.sqrt(1 - nor[k + 1] ** 2) / nor[k + 1]) : 0);
       pav[k / 3 * 2 + 1] = T.openAt(x, z);
       k += 3;
     };
@@ -267,7 +282,7 @@ export function terrainTiles(T, low, high, water = []) {
         four(tl, m, m + 1, m + 2); four(m, tl + 1, m + 2, m + 3); four(m + 1, m + 2, bl, m + 4); four(m + 2, m + 3, m + 4, bl + 1);
       }
     }
-    tiles.push({ position: pos.slice(0, k), normal: nor.slice(0, k), color: col.slice(0, k), paved: pav.slice(0, k / 3 * 2), index: idx.slice(0, q) });
+    tiles.push({ position: pos.slice(0, k), normal: nor.slice(0, k), color: col.slice(0, k), paved: Int16Array.from(pav.subarray(0, k / 3 * 2), (v) => Math.round(v * 32767)), index: idx.slice(0, q) });
   }
   return tiles;
 }

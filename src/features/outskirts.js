@@ -20,7 +20,7 @@ import { carParks } from '../traffic/car-park-ground.js';
 import { pavedGardens } from '../yards/paving.js';
 import { outerClear } from '../yards/outer-clear.js';
 import { surveyedGround } from '../yards/surveyed-edges.js';
-import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
+import { bareRock, beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
 import { atFront } from '../yards/gnistang-fronts.js';
 import { isClear, isTreeless } from '../yards/outskirts-clear.js';
 import { HEATHS } from '../yards/park-ground.js';
@@ -263,10 +263,11 @@ async function build(ctx, { add, pause: rest }) {
   choose();
   await add(group);
   // Near the player the trees of the city take their place.
+  const rock = await bareRock();
   const taken = await takenAt(data, cells, out, pause), { x0, z0, pixel, width, height } = data, kindAt = (x, z) => { const c = Math.floor((x - x0) / pixel), r = Math.floor((z - z0) / pixel); return c < 0 || r < 0 || c >= width || r >= height ? 0 : data.ground[r * width + c]; };
   ctx.onUpdate(plantOnApproach(ctx, drawn.filter((d) => d.leafy), {
     step: (x, z) => ((kindAt(x, z) & 7) === WOOD ? limits.spacing.find(([m]) => out(x, z) < m)[1] : 0), close: limits.spacing[0][1], groundAt,
-    free: (x, z) => out(x, z) > 0 && !inReal(x, z) && !taken(x, z)
+    free: (x, z) => out(x, z) > 0 && !inReal(x, z) && !taken(x, z) && rock.at(x, z) < 0.45
       && ((kindAt(x, z) & 7) !== WOOD || !byRoad(ctx, x, z) && !(kindAt(x, z) & 24) && !ctx.farPaved?.(x, z) && !kept(x, z) && !isTreeless(x, z)), // outside the woods they stand where they really do
   }), 'outskirts');
   // From here on the ring is there: the ground beyond the height grid makes way, and the map colours what is left of it.
@@ -365,13 +366,14 @@ async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0
 const KEEP_OFF = new Set(['building', 'pool']); // no garden tree grows out of these
 /** Fills up the woods, and gardens with small trees. In each cell in random order, so that any first part of them is a fair sample. */
 async function sowTrees(ctx, { ground, width, height, pixel, x0, z0 }, cellAt, out, beside, groundAt, kept, gap, pause) {
+  const rock = await bareRock();
   const chance = rng(4711), more = rng(1864), { spacing } = TREES[ctx.quality], [[, closest]] = spacing;
   const put = (x, z, wide, wood, evergreens, random = chance, wanted = true) => {
     // Where nobody has looked, a wood is oak and birch with spruce and pine between them, in groups.
     const grove = Math.sin(x * 0.011 + 2 * Math.sin(z * 0.007)) * Math.sin(z * 0.013 + 2 * Math.sin(x * 0.009));
     const spruce = wood && random() < (evergreens ?? 0.38 + grove * 0.5), tall = (wood ? (spruce ? 15 : 13) : GARDEN) * (0.7 + 0.6 * random());
     const tree = [x, z, wide * (wood ? FULL : 1) * (spruce ? 0.62 : 1) * (0.8 + 0.4 * random()), tall, spruce ? 1 : 0, random(), random() * 6.28];
-    if (!wanted || inReal(x, z) || onStreet(ctx, x, z)) return; // trees.js plants the real ones there. After the last random(), as below: new houses or streets move no tree elsewhere
+    if (!wanted || (wood && rock.at(x, z) > 0.45) || inReal(x, z) || onStreet(ctx, x, z)) return; // trees.js plants the real ones there. After the last random(), as below: new houses or streets move no tree elsewhere
     if (amongCars(ctx, x, z) || ROUND.some(([i, j]) => KEEP_OFF.has(ctx.blockedAt(x + i, z + j)?.kind))) return; // houses of the city stand out here too
     const real = beside(x, z); // one can ride into it: not on the last metres of the city's roads, nor in its water
     if (real && (byRoad(ctx, x, z) || ctx.blockedAt(x, z)?.kind === 'water')) return;
@@ -1142,7 +1144,7 @@ export async function ringGeometry(THREE, ring, inner, water, pause = () => {}) 
   }
   const g = new THREE.BufferGeometry();
   for (const [k, a] of Object.entries({ position: new Float32Array(pos), normal: nor, color: col })) g.setAttribute(k, new THREE.BufferAttribute(a, 3));
-  g.setAttribute('paved', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+  g.setAttribute('paved', new THREE.BufferAttribute(new Int16Array(n * 2), 2, true));
   g.setIndex(idx);
   return g;
 }

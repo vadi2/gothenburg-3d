@@ -34,9 +34,9 @@ export const LOOKS = {
   slidenLow: { style: LAMELLA, plain: 1, walls: ['#a98d5e'], brick: 1, hall: 1, roof: 'flat', felt: '#66686a', stack: 0 },
   // Henriksberg: mint-green render under flat roofs of pale green sheet.
   henriksberg: { style: LAMELLA, plain: 1, foot: [3.4, '#8f8d86'], stack: 0, walls: ['#bfd3c1'], roof: 'flat', felt: '#c3d6c5', cap: '#a5c4b0' },
-  // Kungsladugårdsskolan, R O Swensson 1930: yellow brick under slate, a low strip of windows with a roof of its own on the middle part.
-  kungsladugardsskolan: { style: LAMELLA, plain: 1, walls: ['#c8b488'], brick: 1, hall: 4, roof: 'hipped', felt: '#59646a', hood: [17, 4.6, 0.3, '#59646a', 0, 0, '#2e3639'], towers: [[-2721.1, -2468.5, 0.9, 'hood', 8.4, 9, '#86a596']], stack: 0 },
-  kungsladugardsWing: { style: LAMELLA, plain: 1, walls: ['#c8b488'], brick: 1, hall: 4, roof: 'hipped', felt: '#59646a', stack: 0 },
+  // Kungsladugårdsskolan, R O Swensson 1930: yellow brick under slate, a low step with a roof of its own on the middle part.
+  kungsladugardsskolan: { style: LAMELLA, plain: 1, walls: ['#c8b488'], brick: 1, hall: 4, roof: 'hipped', felt: '#6c7679', hood: [15.5, 4.6, 0.3, '#6c7679'], towers: [[-2721.1, -2468.5, 0.9, 'hood', 8.4, 9, '#86a596']], stack: 0 },
+  kungsladugardsWing: { style: LAMELLA, plain: 1, walls: ['#c8b488'], brick: 1, hall: 4, roof: 'hipped', felt: '#6c7679', stack: 0 },
 };
 
 // Middle of each house on the map (x east, z south, metres) and its look. With a height where a floor is set back: that comes on top of the eaves, which are what was measured.

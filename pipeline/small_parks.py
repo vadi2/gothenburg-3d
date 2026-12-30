@@ -57,6 +57,8 @@ MADE, THICK, HIGH = "concrete", 4, 5  # as cemetery-walls.js calls it; dm; dm ab
 # in the yard nothing but white lines shows where people run, see src/yards/entrance-ground.js.
 BASIN = [(-1668, 3071.8), (-1640, 3067.3), (-1577.5, 3057.8), (-1582.6, 3069), (-1606, 3114), (-1607.5, 3117), (-1619.4, 3140), (-1624.2, 3149), (-1636, 3130), (-1662.6, 3089.3), (-1668, 3071.8)]
 PATHS = {
+    # above the wall at the foot of Skansberget, not through the hedge on it
+    (-5919, -12244, -5962, -12954): [(-591.9, 1224.4), (-589.6, 1230.6), (-587.9, 1235.2), (-587.4, 1238), (-587.6, 1243.8), (-588.6, 1253.2), (-589.6, 1258), (-591, 1265.9), (-592.7, 1281), (-593.4, 1290), (-596.2, 1295.4)],
     (-16149, -31260, -15884, -30688): [*BASIN[7:], *BASIN[1:3]],
     (-15719, -30461, -16242, -31893): [(-1577, 3052.5), *BASIN[2:8], (-1624.3, 3176.9)],
     (-15919, -31233, -16086, -31146): [(-1591.9, 3123.3), BASIN[5]],
@@ -77,11 +79,18 @@ PATHS = {
     (-18929, -28699, -18946, -28699): None,  # a ring in the round place, and the piece that closes it
     (-18946, -28699, -18929, -28699): None,
     (-15598, -30601, -15470, -30750): [(-1559.8, 3060.1), (-1554.8, 3052.3)],
+    (-2598, 160, -2185, 207): [(-259.8, -16), (-252.4, -27.3), (-252, -27.9), (-230.3, -62.2)],  # Kronhusparken: not through the small garden, whose own way out is in CROSSED
+    # The trodden path by Avenyn: past the ends of the hedges, not through one
+    (3533, -5651, 3711, -5047): [(353.3, 565.1), (361.2, 560.2), (363, 555.5), (367, 547.3), (368.3, 535.7), (370, 517.6), (371.1, 504.7)],
+    # The garden of Gathenhielmska huset: earth under old trees, no loops of asphalt
+    (-19471, -9931, -19462, -9707): None,
+    (-19304, -9658, -19398, -9908): [(-1930.4, 965.8), (-1946.2, 970.7)],
+    (-19333, -9454, -19445, -10204): [(-1933.3, 945.4), (-1926.8, 963.8), (-1930.4, 965.8)],
 }
 CUT, LANES_END = (-15783, -30979, -16946, -32186), (-1560.4, 3137)
 PLOTS = (-1158, 3468)  # the kitchen gardens in Änggården: the shade of the wood on them had been taken for evergreens
 PAVED = [[(-1571.9, 3046.1), (-1577, 3052.5)], [(-1624.3, 3176.9), (-1624.2, 3189.3)]]  # both ends of the walk, across the pavement and the lane: asphalt
-CROSSED = [[(1371.5, -572.5), (1366, -577), (1352, -588), (1344, -594.4), (1335, -602.5)], [(1351, -588.8), (1340, -578), (1330, -568), (1321.5, -560.5)]]  # the gravel paths of the walled cemetery by the railway at Svingeln, by the photo: its graves stand along them
+CROSSED = [[(1371.5, -572.5), (1366, -577), (1352, -588), (1344, -594.4), (1335, -602.5)], [(1351, -588.8), (1340, -578), (1330, -568), (1321.5, -560.5)], [(-223.9, -41), (-223.2, -38), (-222.5, -35.5), (-218.5, -20.7)]]  # two gravel paths of the walled cemetery by the railway at Svingeln, by the photo: its graves stand along them; and the way out of the garden in Kronhusparken
 BIRCHES = [(-1655, 3090), (-1640, 3070), (-1613, 3066), (-1600, 3086), (-1613, 3114), (-1636, 3118)]  # weeping birches round the basin, older than the park
 MORE = [(-1649.8, 3090.2)]
 FELLED = [(-1579.2, 3100.4), (-1589.6, 3120.4), (-1620, 2363.6), (-1640, 2204.8), (-651.6, 2740.4), (-650, 2745.2),
@@ -108,11 +117,19 @@ WOODS = {
     "The ruin at Klippan, north-east": [(-3546, 1901), (-3541, 1892.5), (-3530, 1886), (-3521, 1887), (-3513, 1897), (-3511, 1914), (-3514, 1922), (-3519, 1922), (-3520, 1915), (-3524, 1898)],
     "Between slip road and street": [(-4180, 3450), (-4165, 3446), (-4140, 3452), (-4133, 3470), (-4134, 3487), (-4148, 3492), (-4158, 3493), (-4180, 3490)],
     "South of the fen": [(3711, 1801), (3740, 1801), (3750, 1821), (3758, 1830), (3758, 1880), (3700, 1880), (3700, 1835), (3707, 1818)],
+    "The hill by Sannegårdshamnen": [(-2697, 262), (-2680, 230), (-2672, 185), (-2640, 172), (-2612, 180), (-2590, 222), (-2570, 262), (-2545, 285), (-2530, 320), (-2512, 335), (-2500, 370), (-2493, 420), (-2510, 440), (-2512, 480), (-2540, 505),
+                                      (-2580, 512), (-2600, 512), (-2620, 508), (-2627, 470), (-2627, 430), (-2627, 368), (-2650, 364), (-2672, 352), (-2680, 330), (-2690, 300)],
     "Sanna": [(-3892, 2522), (-3914, 2523), (-3935, 2538), (-3950, 2555), (-3936, 2572), (-3934, 2590), (-3946, 2612), (-3962, 2630), (-3971, 2638), (-3971, 2694), (-3902, 2654)],
 }
 # Closed belts of old trees round Trädgårdsföreningen, over bare earth and leaves where the map has lawn: along the moat in the west, towards Nya Allén in the east and south,
 # along the canal in the north, and round the paths south of the Palm House. The last: Molinsparken.
 BELTS = [
+    # Thickets, with the shrubs of src/yards/thickets.js: in Trädgårdsföreningen, between Avenyn and Södra Vägen, the evergreens in Vasaparken, the west of Kronhusparken; and the garden of Gathenhielmska huset
+    [(584.4, 118.1), (620.5, 94.3), (625.3, 98.3), (620, 128.5), (613.1, 132.4), (603.4, 133.1), (598.9, 135.5), (595.6, 135.5)],
+    [(369.8, 510.4), (375, 504.4), (395.8, 524.6), (394.9, 531), (370.4, 550), (368.6, 536)],
+    [(269, 1075), (288, 1074), (288, 1095.5), (270, 1096.5)],
+    [(-273.5, -38), (-262.5, -37), (-259.6, -24.6), (-265.8, -17), (-272, -20)],
+    [(-1955, 976), (-1930, 969.5), (-1921, 972), (-1913, 1003), (-1918, 1008), (-1935, 1012), (-1950, 1017), (-1962, 1012), (-1958, 996), (-1953, 982)],
     [(516, 37), (509, 49), (494, 61), (497, 80.5), (477.5, 104.5), (463, 114), (439, 129.6), (413, 145), (393.6, 159.6), (377, 183.5), (368.5, 207.5), (371, 220), (375.7, 251), (374.5, 294), (378, 339.6), (375.7, 358.7),
      (349, 378), (362, 402), (392.5, 385), (409, 371), (411.6, 342), (407, 313), (411.6, 287), (414, 270), (431, 246), (441.6, 235), (441.6, 203), (435.6, 188), (422, 181), (418.8, 169), (420, 157), (417.6, 150), (439, 145),
      (453.5, 147.6), (470, 145), (496.7, 143), (498, 121), (505, 102), (513.4, 75.7), (517, 59), (518, 40)],
@@ -123,10 +140,14 @@ BELTS = [
     [(517, 220), (546, 239.6), (545, 256), (526.7, 259), (512, 232)],
     [(477.5, 207), (496, 207), (496, 236), (486, 236), (477, 215)],
     [(239, 1113.5), (277, 1114.5), (282.5, 1125), (285, 1137), (312, 1165), (314, 1181.6), (304, 1181.6), (285.5, 1171.5), (279, 1161), (277, 1139), (261, 1138.6), (245, 1145), (240, 1131)],
+    # both sides of the path under Masthuggskyrkan, mostly rock: heath as well (src/yards/park-ground.js)
+    [(-1824, 943), (-1780, 941), (-1777, 985), (-1779, 1002), (-1773, 1012), (-1781, 1025), (-1792, 1038), (-1766, 1038), (-1761, 1055), (-1767, 1065), (-1784, 1071), (-1793, 1092), (-1812, 1099), (-1829, 1088), (-1833, 1050), (-1829, 1020), (-1822, 985), (-1827, 965)],
+    [(-1756, 1014), (-1735, 1010), (-1710, 1029), (-1694, 1041), (-1684, 1060), (-1682, 1100), (-1700, 1111), (-1717, 1101), (-1724, 1093), (-1746, 1086), (-1753, 1070), (-1750, 1050), (-1758, 1030)],
+    [(-1674, 2224), (-1662, 2225), (-1645, 2228), (-1625, 2232), (-1610, 2240), (-1610, 2262), (-1640, 2272), (-1666, 2272), (-1670, 2250)],  # south of the deer pen
 ]
 # Slopes under brushwood of some 1 to 4 m on the photo, too low for the heights of canopy.py: they were lawns with a few trees. Between two rows of
 # houses in the west of Masthugget, on both sides of the rock on Skansberget, and inside a turning loop of the trams.
-# Then the hill of Skansen Lejonet, west and north of the tower, and the edge of the reed bed at (1480, 2505).
+# Then the hill of Skansen Lejonet, west and north of the tower, the edge of the reed bed at (1480, 2505), and the hollows between the rocks under Masthuggskyrkan.
 THICKETS = [
     [(3380, 473), (3389.5, 474.6), (3389.5, 488), (3380, 495), (3367, 503), (3360, 504.6), (3360, 489), (3373, 482)],  # with red twigs, between tram and street
     [(-1275, 1372), (-1259, 1372), (-1256, 1386), (-1252, 1400), (-1252, 1425), (-1249, 1440), (-1247, 1465), (-1261, 1465), (-1266, 1440), (-1270, 1415)],
@@ -136,8 +157,23 @@ THICKETS = [
     [(1283, -795), (1300, -812), (1318, -822), (1330, -826), (1332, -812), (1322, -803), (1313, -790), (1310, -778), (1300, -772), (1285, -776)],
     [(1340, -836), (1362, -834), (1380, -826), (1384, -818), (1366, -816), (1354, -820), (1345, -824)],
     [(1500, 2482), (1512, 2478), (1520, 2500), (1518, 2530), (1505, 2535), (1500, 2520), (1505, 2505)],
+    [(-1753, 1019), (-1735, 1014), (-1715, 1030), (-1700, 1042), (-1704, 1048), (-1720, 1042), (-1738, 1034), (-1750, 1034)],
+    [(-1742, 1052), (-1730, 1046), (-1712, 1060), (-1700, 1080), (-1708, 1086), (-1725, 1070)],
+    [(-1783, 985), (-1789, 1004), (-1800, 1020), (-1794, 1027), (-1783, 1016)],
+    [(-1826, 1030), (-1800, 1037), (-1796, 1046), (-1814, 1052), (-1828, 1048)],
+    [(-1800, 1052), (-1778, 1056), (-1788, 1070), (-1798, 1086), (-1810, 1074)],
 ]
 STEMS = 3.6  # m between two bushes in them
+TIP = [(-3208, 458), (-3185, 450), (-3156, 455), (-3150, 475), (-3155, 500), (-3166, 514), (-3190, 527), (-3208, 527), (-3216, 510), (-3216, 480)]  # the southern tip of Bratteråsberget
+# Low thin wood where canopy.py sees nothing, on the hill by Sannegårdshamnen: its top, and the rock on its south-western side; and on TIP. (m between two stems, outline)
+THIN = [
+    (5.5, [(-2650, 262), (-2620, 238), (-2592, 240), (-2573, 276), (-2547, 300), (-2532, 332), (-2518, 372), (-2516, 420), (-2532, 470), (-2545, 498), (-2572, 498), (-2572, 430), (-2582, 392), (-2598, 370), (-2628, 362), (-2640, 330), (-2652, 300)]),
+    (9, [(-2628, 366), (-2616, 361), (-2599, 370), (-2582, 392), (-2572, 430), (-2572, 498), (-2612, 500), (-2622, 470), (-2616, 446), (-2628, 427)]),
+    (7, TIP),
+    # under the tall trees between Trädgårdsföreningen and Nya Allén, where the lawn could be seen from the street
+    (6, [(600, 214), (618, 203), (621, 215), (612, 240), (597, 271), (592, 264), (596, 240), (598, 226)]),
+    (8, [(625, 118), (636, 118), (637, 163), (632, 194), (624, 205), (621, 197), (625, 165)]),
+]
 ROUGH = [(-1984, -499), (-1978, -512), (-1960, -522), (-1900, -521), (-1822, -529), (-1822, -492), (-1900, -484), (-1984, -478)]  # long dry grass between the motorway and the port railway below Ramberget
 UNMOWN = 12  # src/core/landuse-mesh.js
 LEVELLED = [(2841, 3867), (2848, 3860.6), (2861, 3854.7), (2870.5, 3850), (2884.7, 3850), (2890.6, 3861.8), (2894.2, 3878.4), (2897.7, 3906.8), (2901.3, 3922.2), (2894.2, 3923.4), (2894.2, 3926.2), (2878.8, 3928.1),
@@ -147,7 +183,7 @@ FEN = [(3666, 1757), (3667, 1770), (3673, 1778), (3677, 1791), (3672, 1800), (36
 WEEDS = [[(-1899, 2729), (-1885, 2728), (-1872, 2722), (-1855, 2720), (-1851, 2722), (-1852, 2733), (-1859, 2738), (-1860, 2743), (-1869, 2748), (-1875, 2749.5), (-1893, 2749), (-1901, 2748), (-1902, 2740)],
          [(-1901, 2751), (-1893, 2751), (-1887, 2764), (-1875, 2786), (-1870, 2804), (-1874, 2809), (-1884, 2791), (-1898, 2762)]]  # tall and yellow, north and west of Slottsskogen's orchard
 OPENED = [[(-1990, -560), (-1822, -560), (-1822, -480), (-1990, -480)], LEVELLED]  # no wood any more. The first: rough grass between the motorway and the railway, and a few saplings
-# A yard, an open place and allotments inside the map; beyond its eastern edge, but for the one behind a block, a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
+# Gravel, an open place and allotments inside the map; beyond its eastern edge a pitch of reddish gravel without lines, and a nursery with beds on both sides of its sheds and its yard. (kind, outline); the later on top.
 GROUND = [
     ("gravel", LEVELLED),
     ("gravel", [(-3713.9, 420.3), (-3693.9, 429.4), (-3701, 440.6), (-3710, 440.6), (-3721, 433.4)]),  # the open place at (-3703, 433)
@@ -155,8 +191,16 @@ GROUND = [
     ("gravel", [(4273.5, -309), (4302, -323), (4307, -320), (4316, -308), (4323, -287), (4329, -273), (4333.5, -261), (4327, -257), (4315, -257), (4301, -244), (4296, -251), (4293, -268), (4287, -288), (4280, -303)]),
     ("gravel", [(4044, -563), (4051, -554), (4056, -556), (4076, -544), (4071.5, -537.5), (4078, -520), (4082, -513), (4076, -508), (4066, -514), (4030.5, -542)]),
     ("allotments", [(4044, -563), (4050, -551), (4046, -544), (4059, -538), (4054, -532), (4070, -520), (4066, -514), (4048, -526), (4030.5, -542)]),
-    ("gravel", [(-1213, 1678), (-1211.5, 1667), (-1224.5, 1772), (-1239, 1771), (-1235, 1762), (-1230.5, 1750), (-1228, 1735), (-1225.5, 1722), (-1219, 1713), (-1217, 1692)]),  # the yard behind the long block, up to the wood
     ("allotments", [(4056, -556), (4076, -544), (4071.5, -537.5), (4053, -550)]),
+    # Kronhusparken: a small garden of gravel with four beds and a round one, inside the surveyed hedge
+    ("gravel", [(-232.3, -52.5), (-221.9, -55.4), (-218.6, -43.4), (-223.3, -41.9), (-223, -40), (-224.5, -39.6), (-225, -41.2), (-228.8, -40.2)]),
+    ("flowerbed", [(-230.8, -50.6), (-228.6, -51.3), (-228.1, -49.2), (-229, -47.6), (-229.9, -47.3)]),
+    ("flowerbed", [(-226.5, -52), (-224.1, -52.7), (-223.1, -49.6), (-224.2, -49.1), (-226.2, -50.3)]),
+    ("flowerbed", [(-224.2, -47.1), (-222.9, -47.8), (-221.9, -44.6), (-224.1, -43.9), (-224.6, -45.2)]),
+    ("flowerbed", [(-229, -45.8), (-228.2, -45.9), (-226.4, -44.5), (-226.2, -43.3), (-228.3, -42.6)]),
+    ("flowerbed", [(-226.4, -48.2), (-225.8, -48), (-225.6, -47.4), (-225.8, -46.8), (-226.4, -46.6), (-227, -46.8), (-227.2, -47.4), (-227, -48)]),
+    ("gravel", [(1331, -138), (1339, -136.5), (1346, -140), (1351, -140), (1366, -135.5), (1364, -128), (1361, -117), (1356, -116), (1341, -128), (1334, -131)]),  # the car park in Stampens kyrkogård
+    ("gravel", [(-1953.5, 969), (-1951.5, 974), (-1931, 967.5), (-1929, 961), (-1933, 960.5)]),  # before Gathenhielmska huset
 ]
 
 # Fjärdingsparken on Hisingen, finished in November 2023: a mown meadow dug out to hold the rain of a cloudburst, with beds round it, and beds in pink gravel
@@ -197,15 +241,25 @@ FIELD = [
     [(-1898, 2843), (-1889, 2841), (-1886, 2843.4), (-1884, 2849), (-1880.4, 2855), (-1880, 2864), (-1883, 2872), (-1889, 2877), (-1896.4, 2877.6), (-1899.4, 2878.4), (-1906, 2876), (-1912, 2868), (-1912.4, 2856), (-1908, 2850), (-1903, 2845)],
     [(-1857, 2834), (-1846, 2834), (-1845.6, 2824), (-1850, 2823.4), (-1857, 2825)],
 ]
+KNOLL = [(-2077, 1580), (-2068, 1572), (-2050, 1564), (-2045, 1568), (-2039, 1583), (-2034, 1593), (-2044, 1596), (-2052, 1592), (-2060, 1598), (-2068, 1596)]  # bare rock and brown grass in the court of Borgen
+GRAVEL_PATHS = {(12686, -2719), (-19304, -9658), (-19333, -9454)}  # asphalt in the map, by where they begin: the eastern avenue to Stora Katrinelund, the forecourt of Gathenhielmska huset
 STARTS = {(-18932, -28533): (-18872, -28436), (-19003, -28665): (-18980, -28765)}  # two paths ran on into the western round place: their first point in the map, and now
 DOGS = [(-1756, 2027), (-1746, 2027), (-1756, 2050)]  # in both halves of the dog park by Slottsskogsvallen's pitches: gravel, not lawn
+# Liseberg: a planted strip of 1.7 m between the lawns and the main walk, by the outer edge of each, and the round bed at its beginning. Its hedge: src/yards/liseberg-beds.js
+WALK_BEDS = [[(1424.5, 1158.4), (1432.4, 1158.9), (1434.4, 1161.8), (1445.4, 1164.9), (1453.4, 1180.6), (1464.4, 1198.5), (1468.4, 1206.5)], [(1473, 1215), (1479.2, 1227.5)]]
+SOWN = [shapely.LineString(p).buffer(1.7, single_sided=True, join_style="mitre").exterior.coords[:-1] for p in WALK_BEDS] + [shapely.Point(1428.4, 1165.4).buffer(4, 5).exterior.coords[:-1]]
 KINDS = {  # trees that are something else than the photo made of them, or that it did not find: a Lombardy poplar some 20 m high, by its shadow, and in Azaleadalen low evergreen bushes, by the heights of canopy.py
     "poplar": [(-1901.2, 2289.2)],
-    # Crowns on the castle hill at Klippan, off the photo of 2021
-    "broad": [(-3557.6, 1900), (-3553.6, 1888), (-3548.8, 1893.2), (-3566, 1908), (-3536, 1897.2), (-3540, 1906), (-3526.4, 1890.8), (-3528.4, 1900), (-3531.6, 1917.2), (-3529.2, 1924), (-3536, 1942.4), (-3554, 1935.2)],
-    # Dark conifers in a row, off the photo and the heights: along the west of Västra kyrkogården, and by Storatorpsvägen.
-    "cityneedle": [(-3360, 2732), (-3355.6, 2735.2), (-3355.6, 2747.2), (-3358, 2750), (-3354.4, 2752.4), (-3357.6, 2757.2), (-3355.2, 2763.2), (-3357, 2765.2), (-3354, 2769.6), (-3351.6, 2777.2), (-3350, 2783.2),
+    "birch": [(-2051.6, 1567.2), (-2046.4, 1574), (-2042.4, 1582.8), (-2038.4, 1590.8), (-2069.6, 1577.2), (-2066, 1590)],  # in the court of Borgen
+    # Crowns by Avenyn, in Vasaparken, round Gathenhielmska huset and in Kronhusparken, then on the castle hill at Klippan, off the photo of 2021
+    "broad": [(376, 520.8), (386, 526.8), (375.2, 539.2), (381.6, 533.2), (388, 529.2), (375.6, 534), (244.4, 1038.8), (222, 1044.4), (224, 1056.8), (223.2, 1078.8), (242.4, 1076.8), (226, 1030), (241.2, 1015.2), (-1950.4, 986), (-1944.4, 989.6), (-1937.6, 984.4), (-1930.8, 981.6), (-1928.4, 992), (-1921.6, 996.4), (-1934.8, 997.2), (-1942, 999.2), (-1949.2, 998.8), (-1955.6, 1002.8), (-1925.6, 1003.6), (-1940.4, 1006.4), (-1925.2, 976.8), (-270, -34), (-265.6, -22.8),
+              (-3557.6, 1900), (-3553.6, 1888), (-3548.8, 1893.2), (-3566, 1908), (-3536, 1897.2), (-3540, 1906), (-3526.4, 1890.8), (-3528.4, 1900), (-3531.6, 1917.2), (-3529.2, 1924), (-3536, 1942.4), (-3554, 1935.2)],
+    # Dark conifers, off the photo and the heights: in the thicket of Trädgårdsföreningen, then in rows along the west of Västra kyrkogården, and by Storatorpsvägen.
+    "cityneedle": [(594, 113.6), (599.2, 108.8), (604, 106), (606.4, 122.4), (613.6, 110), (611.6, 126), (600, 126.8), (617.2, 113.2), (620, 97.6),
+              (-3360, 2732), (-3355.6, 2735.2), (-3355.6, 2747.2), (-3358, 2750), (-3354.4, 2752.4), (-3357.6, 2757.2), (-3355.2, 2763.2), (-3357, 2765.2), (-3354, 2769.6), (-3351.6, 2777.2), (-3350, 2783.2),
                    (3165.2, 797.2), (3169.2, 794.8), (3173.6, 796.4), (3178, 795.2), (3167.6, 801.6), (3172, 801.2), (3176, 799.6), (3164.4, 805.6), (3169.2, 807.2), (3173.6, 805.2)],
+    "old": [(-143.6, 36.8), (-129.2, 29.2), (-113.2, 15.6), (-103.6, 12.4), (-101.6, 17.6), (-99.6, 25.2), (-136.4, 35.2), (-108.8, 24.4), (-135.2, 24)],  # round the German church
+    "scotspine": [(273.2, 1079.2), (277.2, 1077.6), (285.2, 1080), (278, 1083.6), (284, 1086.4), (279.2, 1089.6), (273.6, 1091.6), (284.8, 1092.4), (280.4, 1093.2)],  # the closed evergreens in Vasaparken
     "scrub": [(-1896.4, 2860.8), (-1786.4, 2342.4), (-1781.6, 2331.6), (-1781.2, 2338.8), (-1778.8, 2339.2), (-1772.8, 2341.6)],
 }
 # Playgrounds that src/yards/west-play.js lays by hand: the map's outline (its first corner, dm) takes in the lawns round them. The outline of what the photo shows, or None for nothing but lawn.
@@ -240,12 +294,20 @@ def ring(points):
     return shapely.Polygon([(x, -z) for x, z in points])
 
 
-def bushes(area):
-    """Places all over an area, STEMS apart but in no rows, in dm."""
+def bushes(area, step=STEMS):
+    """Places all over an area, step m apart but in no rows, in dm."""
     x0, y0, x1, y1 = area.bounds
-    x, y = (v.ravel() for v in np.meshgrid(np.arange(x0, x1, STEMS), np.arange(y0, y1, STEMS)))
-    at = np.c_[x, y] + np.random.default_rng(46).uniform(0, STEMS * 0.8, (len(x), 2))
+    x, y = (v.ravel() for v in np.meshgrid(np.arange(x0, x1, step), np.arange(y0, y1, step)))
+    at = np.c_[x, y] + np.random.default_rng(46).uniform(0, step * 0.8, (len(x), 2))
     return [tuple(dm([p])) for p in at[shapely.contains_xy(area, at)]]
+
+
+def once(areas):
+    """Each outline once, the first of them, whatever marks it has."""
+    first = {}
+    for a in areas:
+        first.setdefault(json.dumps(a["r"]), a)
+    return list(first.values())
 
 
 def main(raw="data-raw", data="public/data"):
@@ -262,7 +324,7 @@ def main(raw="data-raw", data="public/data"):
         if not o:
             raise SystemExit(f"no playground begins at {corner}, nor at its new outline")
         o |= {"r": [flat(shape)]} if shape else {"c": "grass"}
-    new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND, *FJARDING, *CRUSHED, *YARDS, *BOTANISKA]
+    new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND, *FJARDING, *CRUSHED, *YARDS, *BOTANISKA, *(("flowerbed", p) for p in SOWN)]
     ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
     in_rings = lambda p: RINGS[0] < p[0] / 10 < RINGS[2] and RINGS[1] < -p[1] / 10 < RINGS[3]
     ours += [{"r": [flat(shapely.Point(at).buffer(r, 6).exterior.coords[:-1])], "c": "gravel", "yard": 9, "new": 1} for at, r in ROUNDS]
@@ -290,6 +352,8 @@ def main(raw="data-raw", data="public/data"):
         key = (*s["p"][:2], *s["p"][-2:])
         if key in PATHS and PATHS[key] is None:
             continue
+        if key[:2] in GRAVEL_PATHS:
+            s = s | {"s": 3}
         if key == CUT:
             south = next(i for i in range(0, len(s["p"]), 2) if s["p"][i + 1] < -LANES_END[1] * 10 and s["p"][i] < -15800)
             s = s | {"p": flat([LANES_END]) + s["p"][south:]}
@@ -318,15 +382,15 @@ def main(raw="data-raw", data="public/data"):
     known = set(stands["birch"])
     stands["birch"] += [q for q in birches + more if q not in known]
     known = {q for here in stands.values() for q in here}
-    stands["scrub"] += [q for p in THICKETS for q in bushes(ring(p)) if q not in known]
+    stands["scrub"] += [q for step, p in [(STEMS, p) for p in THICKETS] + THIN for q in bushes(ring(p), step) if q not in known]
     layer["trees"] = {kind: [v for q in here for v in q] for kind, here in stands.items()}
-    layer["groves"] += [w for p in THICKETS + BELTS if (w := {"r": [flat(p)]}) not in layer["groves"]]  # brown leaves on the ground, not lawn
+    layer["groves"] = once(layer["groves"] + [{"r": [flat(p)]} for p in THICKETS + BELTS + [TIP, KNOLL]])  # brown leaves on the ground, not lawn
     for name, points in WOODS.items():
         wood = ring(points)
         near = [g for w in layer["woods"] if (g := outline(w["r"])).dwithin(wood, 1) and not g.equals_exact(wood, 0.1)]
         print(name, "touches", len(near), "woods")
         parts = [g for g in shapely.get_parts(wood.difference(shapely.union_all(near))) if g.area > 100]
-        layer["woods"] += [w for g in parts if (w := {"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)]}) not in layer["woods"]]
+        layer["woods"] = once(layer["woods"] + [{"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)]} for g in parts])
     for p in OPENED:
         cut = lambda w: outline(w["r"]).intersects(ring(p).buffer(-1))
         left = lambda w: [{"r": [dm(r.coords[:-1]) for r in (g.exterior, *g.interiors)]} for g in shapely.get_parts(outline(w["r"]).difference(ring(p))) if g.area > 100]

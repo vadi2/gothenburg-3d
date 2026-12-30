@@ -3,10 +3,14 @@
 // And what the graves of three cemeteries look like, against photos.
 // No browser or build needed: node tests/park-data.mjs
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { readLayer } from './lib/sense.mjs';
 import { landuseMesh } from '../src/core/landuse-mesh.js';
 import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../src/core/geo.js';
 import { footpathColor, PER_METRE } from '../src/core/ribbons.js';
+import { roadWidth } from '../src/core/road-width.js';
+import { PERGOLAS, pergolaFeet } from '../src/features/garden-pergolas.js';
+import { AVENYN_BEDS } from '../src/yards/thickets.js';
 
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
@@ -21,15 +25,22 @@ check('No parking bays on it', !parked.length, `${parked.length} rows`);
 const fences = readLayer('park-fences').fences.filter(({ p }) => p.some((_, i) => i % 2 === 0 && Math.hypot(p[i] - X, p[i + 1] - Y) < 300));
 check('It has its fence', fences.some((f) => f.h === 30), `${fences.length} pieces`);
 
-const { groves } = readLayer('trees'), { rocks } = readLayer('rocks');
+const { groves } = readLayer('trees'), cells = gunzipSync(readFileSync('public/data/bare-rock.bin')), [X0, Z0, COLUMNS, ROWS] = [0, 4, 8, 12].map((i) => cells.readInt32LE(i));
+/** 0 to 15 at x, y in dm: from 8 on terrain.js draws bare rock, 4 is heath between rocks (pipeline/bare_rock.py). `about`: the most within so many m. */
+const bare = (x, y, about = 0) => {
+  let most = 0;
+  for (let c = Math.floor((x / 10 - about - X0) / 6); c <= Math.floor((x / 10 + about - X0) / 6); c++) for (let r = Math.floor((-y / 10 - about - Z0) / 6); r <= Math.floor((-y / 10 + about - Z0) / 6); r++) most = Math.max(most, cells[16 + r * COLUMNS + c]);
+  return most;
+};
+check('The map of bare rock is whole', cells.length === 16 + COLUMNS * ROWS, `${COLUMNS} x ${ROWS}`);
 for (const [name, x0, y0, x1, y1] of [['Guldheden', -800, -31900, 3200, -28400], ['1400, 2300', 13690, -23330, 14300, -22640], ['2630, 1640', 25770, -17840, 26870, -14980], ['-2720, 3300 in Västra kyrkogården', -27600, -33000, -26700, -32700]]) {
   let wood = 0, both = 0;
-  for (let x = x0; x < x1; x += 20) for (let y = y0; y < y1; y += 20) if (groves.some((g) => on(x, y, g))) { wood++; if (rocks.some((r) => on(x, y, r))) both++; }
+  for (let x = x0; x < x1; x += 20) for (let y = y0; y < y1; y += 20) if (groves.some((g) => on(x, y, g))) { wood++; if (bare(x, y) > 7) both++; }
   check(`The hill at ${name} is a wood, and no bare rock under it`, wood * 4 > 1500 && both <= wood * 0.02, `${wood * 4} m2 of wood, ${both * 4} m2 of it rock`);
 }
-check('The top of the hill in Västra kyrkogården is bare rock', rocks.some((r) => on(-27300, -31200, r)) && !groves.some((g) => on(-27300, -31200, g)), 'rocks.json');
+check('The top of the hill in Västra kyrkogården is bare rock', bare(-27300, -31200, 12) > 7 && !groves.some((g) => on(-27300, -31200, g)), 'bare-rock.bin');
 
-check('The ground at 1480, 2510 is no rock, with outcrops round it', !rocks.some((r) => on(14800, -25100, r)) && [[15120, -25120], [14950, -25000], [15030, -25360]].every(([x, y]) => rocks.some((r) => on(x, y, r))), 'rocks.json');
+check('The ground at 1480, 2510 is no rock, with an outcrop east of it and heath round that', !bare(14800, -25100) && bare(15120, -25120) > 7 && [[14950, -25000], [15030, -25360]].every(([x, y]) => bare(x, y, 6) > 3), 'bare-rock.bin');
 
 // Where pipeline/small_parks.py has to run after the scripts that make woods and land use anew.
 const { woods } = readLayer('trees');
@@ -158,6 +169,10 @@ const ways = readLayer('roads').segments.filter(({ t, p }) => t === 'road' && p.
 const through = ways.filter(([x, y]) => [meadow, ...beds].some((b) => b && on(x, y, b))).length;
 check('No path runs through them', ways.length > 100 && through === 0, `${through} of ${ways.length} m`);
 check('Its path runs along the foot of the meadow', ways.some(([x, y]) => Math.hypot(x + 14130, y - 18706) < 10), 'roads.json');
+// What stands beside a path stands beside it: the feet of the pergolas in Trädgårdsföreningen, the beds by Avenyn.
+const roomAt = ([x, z]) => paths.reduce((least, s) => { const q = flatToXZArray(s.p); for (let k = 0; k + 3 < q.length; k += 2) least = Math.min(least, Math.sqrt(distSqToSegment(x, z, q[k], q[k + 1], q[k + 2], q[k + 3])) - roadWidth(s) / 2); return least; }, 99);
+const beside = Math.min(...[...PERGOLAS.flatMap((p) => pergolaFeet(p).flat()), ...AVENYN_BEDS.flat()].map(roomAt));
+check('No foot of a pergola and no bed by Avenyn is on a path', beside > 0.35, `the nearest is ${beside.toFixed(2)} m from the edge of one`);
 const tall = (x, z) => readLayer('canopy').rows[Math.floor((z + 3000) / 10)].h[Math.floor((x + 4200) / 10)] !== '0';
 for (const [name, x, z] of [['by Eklandagatan', 1145, 1555], ['in Sanna', -3930, 2660], ['above Radiomotet', -3155, 3365]]) check(`There is a wood ${name}, with trees`, forest.woods.some((w) => on(10 * x, -10 * z, w)) && tall(x, z), 'trees.json, canopy.json');
 // Trees behind the outlines of the woods, and a grove beside a building site that is not one itself (wood_edges.py).

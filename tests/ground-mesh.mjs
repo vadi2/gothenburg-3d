@@ -37,7 +37,8 @@ for (const { position: p, index } of tiles) for (let k = 0; k < index.length; k 
 // In cells with corrections, where one square is split and the one beside it is not, the edge between them must have the same paving and light on both sides.
 const side = cell / fine.N, onGrid = (v) => Math.abs(v / side - Math.round(v / side)) < 1e-3;
 let edges = 0, uneven = 0, pairs = 0, unlike = 0;
-for (const { position: p, normal, paved, index } of tiles) {
+for (const { position: p, normal, paved: short, index } of tiles) {
+  const paved = Float32Array.from(short, (v) => v / 32767); // as the graphics card reads it
   const ends = new Map(), key = (x, z) => `${x.toFixed(2)},${z.toFixed(2)}`; // the middle of a whole side -> its two ends
   const isSide = (a, b) => Math.abs(Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 2] - p[b * 3 + 2]) - side) < 1e-3 && (p[a * 3] === p[b * 3] || p[a * 3 + 2] === p[b * 3 + 2]);
   const isFine = (a) => [-1, 1].every((i) => [-1, 1].every((j) => fine.at[Math.floor((p[a * 3 + 2] + j - z0) / cell) * cols + Math.floor((p[a * 3] + i - x0) / cell)])); // on both sides, if it is on a border
@@ -70,6 +71,12 @@ for (const { position: p, normal } of tiles) for (let i = 0; i < p.length; i += 
   slope = Math.max(slope, Math.abs(n[0] - normal[i]) + Math.abs(n[1] - normal[i + 1]) + Math.abs(n[2] - normal[i + 2]));
 }
 check('the light falls on it as on the true ground', slope < 1, `at most ${slope.toFixed(2)} off`);
+
+// A short slope beside a levelled street in the middle of town stays paved; a hillside does not, however much of the ground round it is paved.
+const paving = (list) => list.map(([x, z]) => T.pavedAt(x, z));
+const square = paving([[190.4, 364]]), hillside = paving([[-357, 595], [-2555, -659]]);
+check('no scrap of grass between the slabs of Kungsportsplatsen', square.every((v) => v > 0.9), `paved ${square.map((v) => v.toFixed(2)).join(', ')}`);
+check('Kungshöjd and the bank by Regulusgatan stay green', hillside.every((v) => v < 0.45), `paved ${hillside.map((v) => v.toFixed(2)).join(', ')}`);
 
 // Shores: 100 ponds of 25 x 25 m, 40 m apart, where the most cells have corrections. The ground is cut out there, no more and no less, and does not stand up round them.
 let most = -1, X = 0, Z = 0;

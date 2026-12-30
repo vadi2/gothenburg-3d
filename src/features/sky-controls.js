@@ -6,6 +6,7 @@ import { formatTime, sunAt } from './sky-model.js';
 import './sky-controls.css';
 
 const HOME = [128, 46];      // px from the right and from the top: where the clock stands
+const PHONE = [98, 26];      // the same on a phone, whose clock is smaller: at the end of the first line of the menu
 const PER_HOUR = 70;         // px, for a clock that is dragged there
 const EDGE = 26;             // px, the height of the day along the top
 const TIP = 4;               // s that the clock says it can be dragged, once pressed
@@ -91,14 +92,15 @@ export function addControls(ctx, onOpen) {
   /** Called in every frame. */
   function follow(dt) {
     if (ctx.loading.active) return; // the picture stands still while a jump is prepared
-    const flying = ctx.mode === 'fly', width = innerWidth;
+    const flying = ctx.mode === 'fly', width = innerWidth, touch = document.documentElement.classList.contains('touch');
+    const right = touch && width <= 600 ? PHONE[0] : HOME[0]; // as in sky-controls.css
     if (day.hidden === flying) day.hidden = !flying;
     if (tipFor > 0) tell(flying || !ui.classList.contains('closed') ? 0 : tipFor - dt);
-    let x = width - HOME[0], y = HOME[1];
+    let x = width - right, y = touch ? PHONE[1] : HOME[1];
     if (flying) { x = Math.max(20, Math.min(width - 20, sky.time / 24 * width)); y = EDGE; }
     else {
       if ((wait -= dt) <= 0) { wait = 0.25; words = menu.getBoundingClientRect(); }
-      if (words.top < 60 && words.right > x - 26) y = words.bottom + (width < 380 && document.documentElement.classList.contains('touch') ? 69 : 30); // below the words, not on them, and in the narrowest windows not on the changes of today
+      if (words.top < 60 && words.right > x - 26 && !touch) y = words.bottom + 30; // below the words, not on them; on a phone they leave it room (style.css)
     }
     // From one place to the other in a moment, not in a jump.
     if (flying !== at.flying) { at.from = [at.x, at.y]; at.go = 0; at.flying = flying; }
@@ -106,8 +108,8 @@ export function addControls(ctx, onOpen) {
     const k = at.go * at.go * (3 - 2 * at.go), [fx, fy] = at.from;
     at.x = fx + (x - fx) * k; at.y = fy + (y - fy) * k;
     button.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
-    if (!ui.classList.contains('closed')) more.style.top = `${at.y > 40 && at.y < 190 ? at.y + 38 : 84}px`; // not over the clock
-    ui.classList.toggle('left', at.x > width - 120); // no room for the time on its right
+    if (!ui.classList.contains('closed')) more.style.top = `${at.y > 40 && at.y < 190 ? at.y + 38 : words.top < 60 ? Math.max(84, words.bottom + 6) : 84}px`; // not over the clock, nor the words
+    ui.classList.toggle('left', at.x > width - right + 8); // no room for the time on its right
   }
   /** No sun to see: a grey sky. */
   const dull = () => !!(sky.rain || sky.fog || sky.snow);

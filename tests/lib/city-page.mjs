@@ -15,13 +15,15 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { gameReady } from './frames.mjs';
+import { drawing, gameReady, startUndrawn } from './frames.mjs';
+import { packShapes } from './packed-shapes.mjs';
 import { quickRays } from './quick-rays.mjs';
 
 let pw;
 try { pw = await import('playwright'); } catch {
   pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 }
+const pack = (page) => page.evaluate(`(${packShapes})(window.__game.ctx.scene)`);
 const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
 /** Clears away what the page no longer needs, 1 to 2 s. By itself the browser leaves up to 1.5 GB lying about, and a full run has no room for that. */
 export async function tidy(page) {
@@ -60,11 +62,17 @@ async function load(debug) {
     page.on('pageerror', (e) => say('error', String(e)));
     page.on('console', (m) => say(m.type(), m.text()));
     await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+    await startUndrawn(page); // or the loading screen hands all in view to the graphics card: up to 1.5 GB, for tests that never draw it
     if (process.env.KEEP_BAKED) await page.addInitScript(() => { const kept = window.__kept = {}; window.__bake = (file, text) => { kept[file] = text; }; });
     // The houses beyond the map come late, as on a slow line: after most trees are planted. city-sense.mjs looks whether a tree stands in one.
     await page.route('**/data/outskirts.bin', async (r) => { await pause(15_000); await r.continue(); });
     await page.goto(`http://localhost:${port}/?ride&x=0&z=0&t=19.25`, { waitUntil: 'commit' });
-    await gameReady(page, { polling: 200 });
+    // The browser clears up only when it must, and lets up to 1 GB of rubbish pile up meanwhile, for which other tests would have to wait.
+    let loading = true;
+    const clearing = (async () => { while (loading) { await pause(8000); if (loading) await tidy(page); } })();
+    clearing.catch(() => {}); // the page is gone: gameReady says so
+    try { await gameReady(page, { polling: 200 }); } finally { loading = false; }
+    await clearing;
     const missing = await page.evaluate(() => {
       const { ctx } = window.__game;
       window.__start = { time: ctx.sky.time, far: ctx.camera.far };
@@ -79,6 +87,7 @@ async function load(debug) {
     await page.evaluate(`(${quickRays})(window.__game.ctx.THREE); 0`); // 0: what it returns would undo it
     // For the tests that load a city themselves later: run-all.mjs says where to.
     if (process.env.KEEP_BAKED) writeFileSync(process.env.KEEP_BAKED, JSON.stringify(await page.evaluate(() => { const kept = window.__kept; delete window.__kept; delete window.__bake; return kept; })));
+    await pack(page); // 0.4 GB, for the tests beside it
     await tidy(page); // of what loading left behind, 0.5 GB
     say('ready', '');
     return { page, browser: context.browser(), context, log, close };
@@ -96,14 +105,16 @@ export async function cityPage({ x = 0, z = 0, t = null, draws = false } = {}) {
     [context] = browser.contexts();
     [page] = context.pages();
     ({ log } = given);
+    await pack(page);
     await tidy(page); // of what the test before left behind
     close = async () => {}; // the next test needs it
   } else ({ page, context, log, close } = await load());
+  await drawing(page, draws);
   const lines = () => readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
   const from = lines().length;
   await page.evaluate(({ x, z, t, draws }) => {
     const { ctx, player, land } = window.__game;
-    // What the loading screen handed to the graphics card takes 1.4 GB of memory here. It never comes back: run-all.mjs gives a page to the tests that draw first.
+    // What tests that draw have handed to the graphics card takes up to 2 GB of memory here. It never comes back: run-all.mjs gives a page to the tests that draw first.
     const lost = ctx.renderer.getContext().isContextLost();
     if (draws && lost) throw new Error('this page cannot draw any more: a test without draws: true has used it');
     if (!draws && !lost) {

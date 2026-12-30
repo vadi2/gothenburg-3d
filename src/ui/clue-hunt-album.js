@@ -12,17 +12,29 @@ const GROUPS = {
   theme: [['church', () => t('Churches')], ['trade', () => t('Trade and markets')], ['crown', () => t('Crown and defence')], ['stage', () => t('Stage and sport')], ['sea', () => t('Ships and the sea')], ['daily', () => t('Everyday life')], ['learn', () => t('Museums and learning')]],
 };
 
-/** How far one is with the district of a clue, in words. */
-export function districtOf({ area }, clues, album) {
-  const [found, all] = progress(clues.filter((c) => c.area === area), album), district = GROUPS.area.find(([id]) => id === area)[1]();
-  return found === all ? t('{district}: all {all} found', { district, all }) : t('{district}: {found} of {all}', { district, found, all });
+/** How far one is with the district of a clue, and that its theme is complete: [{ text, full }]. */
+export function standing(clue, clues, album) {
+  const line = (by) => {
+    const [found, all] = progress(clues.filter((c) => c[by] === clue[by]), album), district = GROUPS[by].find(([id]) => id === clue[by])[1](), full = found === all;
+    return { full, text: full ? t('{district}: all {all} found', { district, all }) : t('{district}: {found} of {all}', { district, found, all }) };
+  };
+  const area = line('area'), theme = line('theme');
+  return theme.full ? [area, theme] : [area];
 }
+
+/** What the game is, in a few words: before the first clue, and in the album. */
+export const howItWorks = () => [el('strong', 'ask', t('How well do you know Gothenburg?')),
+  el('p', '', t('The houses here have stories to tell. We give you a piece of one, and you go and find the house. Think you’re there? Press “This is it”.')),
+  el('p', '', t('Get it right and it goes in your album!'))];
 
 /** The stamp of a found clue, as SVG. */
 export const stampOf = (clue, { hints }) => stamp(clue, clue.place.story.years.en ?? clue.place.story.years, GRADES[hints - 1]);
 
 /** Without what its story says in brackets; Slottsskogsobservatoriet is wider than its stamp and may break. */
-export const nameOf = ({ place }) => place.story.name.replace(/ \(.*\)$/, '').replace(/(skogs)(?=o)/, '$1\u00ad');
+export const nameOf = ({ place }) => place.story.name.replace(/ \(.*\)$/, '').replace(/(skogs(?=o)|bergs(?=teatern))/, '$1\u00ad');
+
+/** The day of a find, "29 Dec 2026"; nothing if the storage has something else there. */
+const dayOf = ({ day }) => (/^\d{4}-\d\d-\d\d$/.test(day) && !Number.isNaN(Date.parse(day)) ? new Date(`${day}T12:00`).toLocaleDateString(lang === 'sv' ? 'sv' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 
 /** A distance in words. */
 export function metres(m) {
@@ -57,6 +69,9 @@ export function createAlbumPage({ clues, album, far, effort, open, take }) {
     }));
     head.append(name, el('span', 'sum', t('{found} of {all}', { found, all })), shut, bar, choice);
     const body = el('div', 'groups');
+    const how = el('details'), legend = el('p', 'legend', t('No hints gives a gold stamp, one a silver one, and all of them bronze.'));
+    how.append(el('summary', '', t('How does this work?')), ...howItWorks());
+    body.append(legend, how);
     const groups = GROUPS[by].map(([id, words]) => ({ words, of: clues.filter((clue) => clue[by] === id) })).filter(({ of }) => of.length), nearest = ({ of }) => Math.min(...of.map(effort));
     if (by === 'area') groups.sort((a, b) => nearest(a) - nearest(b)); // the district one is in comes first
     body.append(...groups.map(({ of, words }) => group(of, words())));
@@ -71,9 +86,10 @@ export function createAlbumPage({ clues, album, far, effort, open, take }) {
   }
   function pressed(clue) {
     const b = button('stamp', '', '', () => { dialog.close(); open(clue); }), name = el('span', '', nameOf(clue));
-    b.innerHTML = stampOf(clue, album.find(clue.id));
+    const find = album.find(clue.id);
+    b.innerHTML = stampOf(clue, find);
     name.lang = 'sv';
-    b.append(name);
+    b.append(name, el('small', '', dayOf(find)));
     b.title = t('Read its story');
     return b;
   }

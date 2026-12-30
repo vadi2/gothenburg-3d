@@ -1,6 +1,6 @@
 // What the clue hunt knows and decides, without a page around it: the album, whether the game is on, which clue comes next, and where that is.
-// Remembered in this browser only, under the two names below. Where storage is switched off everything works the same, for this visit.
-const SWITCH = 'g3d-hunt', ALBUM = 'g3d-hunt-album';
+// Remembered in this browser only, under the names below. Where storage is switched off everything works the same, for this visit.
+const SWITCH = 'g3d-hunt', MET = 'g3d-hunt-met', ALBUM = 'g3d-hunt-album';
 export const HINTS = 3;           // texts of a clue. The first is the clue itself
 export const FAR = 2500;          // m: a clue farther away, or over the river, is offered, not given
 const CLOSE = 60, APART = 250;    // m: a clue is no nearer than that, the first one and the later ones
@@ -23,6 +23,9 @@ export function startsOn(search, automatic, store) {
   return store.get(SWITCH) !== 'off';
 }
 export const rememberSwitch = (on, store) => store.set(SWITCH, on ? 'on' : 'off');
+/** Whether somebody has asked for a first clue already, and that they have. */
+export const hasMet = (store) => store.get(MET) !== null;
+export const rememberMet = (store) => store.set(MET, 'yes');
 
 /** The better of two finds of one place: the one with fewer hints, else the earlier. */
 const better = (a, b) => (!a || b[0] < a[0] || (b[0] === a[0] && b[1] < a[1]) ? b : a);

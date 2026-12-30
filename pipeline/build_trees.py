@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/extract_overture.py data-raw land land_cover land_use
        python3 -I pipeline/build_trees.py data-raw public/data
 
 Writes trees.json and its packed twin trees.bin:
-  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple", "poplar" (by hand: HORNBEAMS, MAPLES, POPLARS) | "pollard", "low", "gean", "lime" (ROWS) | "old" (ANCIENT) | "willow" (WILLOWS) | "alder" (at the very edge of water: alders(), RIVERSIDE) | "any" (not mapped)
+  trees: {kind: [x, y, x, y, ...]}  decimetres like every layer. kind: "broad" | "birch" | "needle" | "leafy" (neither birch nor conifer, by a photo) | "belt" (added between the mapped ones in a closed belt: BELTS) | "hornbeam", "maple", "lowmaple", "poplar" (by hand: HORNBEAMS, MAPLES, POPLARS) | "pollard", "low", "gean", "lime", "avenue" (ROWS) | "old" (ANCIENT) | "willow" (WILLOWS) | "alder" (at the very edge of water: alders(), RIVERSIDE) | "any" (not mapped)
   woods: [{r: rings}]               forest and wood, which are only partly mapped tree by tree. After the mapped ones come
                                     those that only satellites have seen (ESA WorldCover 2021, 10 m), see seen_from_space()
 Mapped tree rows become single trees where nobody has drawn those one by one.
@@ -112,10 +112,17 @@ POPLARS = [(-2394.4, 2484), (-2394.8, 2479.2), (-2392.8, 2473.6), (-2390.4, 2468
 # Rows of one shape (y north): Östra Hamngatan's limes, cut back to the same knots (docs/reference/stora-nygatan-ostra-hamngatan.md), and the low, broad
 # trees before the ground floors on both sides of the stops at Kungsportsplatsen. Olskroken, from the city's aerial photo of 2025 and docs/reference/margarine-works.md:
 # the cherries on the north side of Ejdergatan, crown to crown, and the six large ones of Svangatan's limes. The canopy map has the cherries uneven and mostly too low, and hardly sees the limes.
+# Vasagatan's middle walk from Haga to where the young trees before Avenyn begin: its two rows of old limes, block by block, without the three planted lately
+# in the southern one. Their crowns are 7 to 8 m wide in the city's aerial photo of 2025, whatever the canopy map says in the shade of the houses
+VASAGATAN = [[(-232, -1064.4), (-89.6, -1021.6)], [(-230, -1073.5), (-87, -1030)], [(-64, -1014.2), (8, -991.5)], [(-54, -1020.4), (12, -999.6)],
+             [(25, -986.8), (86, -967.4)], [(26, -994.5), (79.2, -982.5), (88, -976.2)], [(99, -964.5), (150, -949.5)], [(102, -972.8), (151, -959)],
+             [(180, -934.8), (218.5, -904.8)], [(176.5, -951), (228, -908)], [(227, -898.3), (281.5, -855.5)], [(232, -905), (286.5, -864)],
+             [(294, -846), (342.5, -809), (378.5, -780.3)], [(299.5, -853), (310.5, -845.5)], [(334, -827.5), (349, -817)], [(370, -798.8), (386, -787)]]
 ROWS = [("pollard", shapely.Polygon([(74, -100), (104, -98), (155, -290), (140, -320), (130, -320)])),
         ("low", shapely.Polygon([(168, -312), (194, -302), (204, -358), (192, -362), (168, -330)])), ("low", shapely.Polygon([(143, -344), (152, -342), (178, -380), (168, -386)])),
         ("gean", shapely.LineString([(2193, 1515), (2302, 1496.3)]).buffer(3)),
-        *(("lime", shapely.LineString(p).buffer(2.5)) for p in ([(2223, 1428), (2232, 1426.5)], [(2246, 1424), (2256, 1422.5)], [(2271, 1420), (2272, 1419.5)], [(2287, 1418), (2288.5, 1417.5)]))]
+        *(("lime", shapely.LineString(p).buffer(2.5)) for p in ([(2223, 1428), (2232, 1426.5)], [(2246, 1424), (2256, 1422.5)], [(2271, 1420), (2272, 1419.5)], [(2287, 1418), (2288.5, 1417.5)])),
+        *(("avenue", shapely.LineString(p).buffer(2.5)) for p in VASAGATAN)]
 OLD = [(-2880, -381), (-2884, -389), (-2893, -369), (-2894, -380), (-2953, -282), (-2956, -276), (-2955, -266)]
 # Plikta, the playground in Slottsskogen (docs/reference/playgrounds-and-small-places.md): the closed wood on the slope behind it, south and north of
 # the steps, the same outlines as in src/yards/thicket.js, and the old ash and maple between the things to play on
@@ -127,6 +134,7 @@ SKIRT_ROOM = 2.2  # m
 ANCIENT = [(-1211, -1984), (-1209, -1950), (-1243, -1973), (-1262, -1968), (-1239, -1928), (-1204, -1927)]
 # The grove between the exhibition hall opposite Liseberg and Örgrytevägen: where their shadows begin in the city's aerial photo of 2025, some 24 m long. The canopy map has them 4 to 8 m high
 ANCIENT += [(1487.5, -1062), (1491.5, -1064), (1496.3, -1064.5), (1501.8, -1061.5), (1494, -1043.5), (1490.3, -1047.5)]
+ANCIENT += [(555.2, -253.2), (430, -396)]  # two on the lawns of Trädgårdsföreningen, crowns of 10 to 14 m in that photo; low in the canopy map too
 # Göteborgs moské: two old weeping willows outside the fence, wide, with several thick leaning limbs, about as high as the hall's dome
 WILLOWS = [(-1332.4, 818.4), (-1351.2, 799.6)]  # as surveyed
 # Plaskis: six limes behind the low rail on the long side of the pool, 8.7 m apart

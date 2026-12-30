@@ -39,8 +39,8 @@ const EVERGREEN = new Set(['needle', 'cityneedle', 'scotspine', 'pine']);
 
 // Size, m below the ground and width of each crown. The hornbeam is an egg: a slim, high crown over a wide middle one and a slightly narrower low one. The maples are low domes, the poplar a column some 20 m high and 5 m wide.
 const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]], maple: [[0.85, 3, 1.5]], lowmaple: [[0.55, 2.1, 1.5]], poplar: [[1.9, 2, 0.36], [1.5, 1.6, 0.5], [1, 0.8, 0.6]] };
-// Trees in rows that are kept alike, and two old willows: size, m below the ground, width, forked or not. willow: some 13 m high and 16 wide, its thick limbs part right above the ground. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter. gean: a cherry some 9 m high and 7 to 8 wide. lime: 14 m high, some 10 wide. Without the last number about half of them fork.
-const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false], gean: [0.95, 0.5, 1.0], lime: [1.48, 0.9, 0.85], willow: [1.66, 3.1, 0.98, true] };
+// Trees in rows that are kept alike, and two old willows: size, m below the ground, width, forked or not. willow: some 13 m high and 16 wide, its thick limbs part right above the ground. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter. gean: a cherry some 9 m high and 7 to 8 wide. lime: 14 m high, some 10 wide. avenue: old limes of 15 m, bare up to 4 or 5, whose crowns meet over the walk between two rows, wider than the 7 to 8 m of the real ones, for the rows stand 9 to 10 m apart here. Without the last number about half of them fork.
+const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false], gean: [0.95, 0.5, 1.0], lime: [1.48, 0.9, 0.85], willow: [1.66, 3.1, 0.98, true], avenue: [1.52, 0.4, 0.86] };
 const PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const BAYS = 8;          // m from the middle of a car park's lane to the back of its bays (parked.js)
 const SLIM = 0.66;       // the share of slim, leaning stems among the trees inside a wood
@@ -89,7 +89,7 @@ const ROOMY = [0.6, 1.6]; // outside and in a wood: how near neighbours may be, 
 const FORK_REACH = 1.3;  // a forked linden's crown is up to this much wider
 const LOW_CROWN = 0.2;   // of what a tree is taller than TALL: so much of its stem is sunk, for the crowns of old trees begin at 4 or 5 m
 const TALL = 10;         // m
-const PATIENCE = 600;    // frames to wait for the tram masts, at most
+const PATIENCE = 600;    // frames to wait for the tram masts, and for the pavements, at most
 const NO_TREES = new Set(['pitch', 'playground', 'gravel', 'track', 'tee', 'green', 'bunker', 'sand', 'fairway', 'flowerbed', 'plaza',
   'pedestrian', 'stadium', 'railway', 'construction', 'bare', 'marina', 'plant_nursery']);
 
@@ -112,7 +112,9 @@ export default {
       // Nor on the road in a cutting, which is dug wider than the road on the map.
       // Nor inside a house just beyond the map: those came while the trees were being planted, which waited for them.
       while (ctx.furniture && !ctx.furniture.done) yield true; // ends the turn
-      const { room, placed } = ctx.furniture ?? {}, trees = [];
+      for (let i = 0; i < PATIENCE && ctx.streetDetails && !ctx.streetDetails.pavedAt && !ctx.streetDetails.done; i++) yield true;
+      const { room, placed } = ctx.furniture ?? {}, trees = [], pavedAt = ctx.streetDetails?.pavedAt;
+      if (pavedAt) for (const t of planted) if (t.onStrip) { onStrip(ctx, t, pavedAt); yield; }
       for (const [i, t] of planted.entries()) {
         if (i % 500 === 499) yield;
         if (ctx.besideHedges && !ctx.besideHedges(t)) continue; // those just beyond the map: outskirts.js
@@ -478,6 +480,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
       const [size, sunk, wide, fork] = ROW[kind], stood = trees.length;
       add(spot[0], spot[1], LINDEN, size * (0.96 + rand() * 0.08));
       if (trees.length > stood) Object.assign(trees[stood], { sunk, wide, fork, tint: rand() * 0.45 });
+      if (trees.length > stood && kind === 'avenue') trees[stood].onStrip = true;
       continue;
     }
     if (kind === 'belt' && !tall(mx, mz)) continue; // added between the mapped ones: only where crowns were measured
@@ -600,6 +603,22 @@ function valueNoise(rand) {
 
 // ---------- Drawing ----------
 
+/** Moves a tree at the edge of a raised strip onto it, by at most a metre: its trunk stood half over the edge, on the lower asphalt beside its own pit. */
+function onStrip(ctx, t, pavedAt) {
+  const stem = STEM[LINDEN] * t.s, r = stem + 0.15, masts = ctx.posts.find((p) => p.kind === 'mast')?.items ?? [];
+  const path = (x, z) => ctx.nearestRoad(x, z, 6, (s) => !kerbed(s)), before = path(t.x, t.z)?.dist ?? 6;
+  const free = (x, z) => { // no nearer to where people ride, and clear of the masts, as in plant()
+    const p = path(x, z);
+    return (!p || p.dist >= Math.min(before, p.seg.width / 2 + 0.25 + stem)) && masts.every((m) => Math.hypot(m.x - x, m.z - z) >= Math.max(0.6, stem + 0.35));
+  };
+  const on = (x, z) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].filter(([i, j]) => pavedAt(x + i, z + j) > 0).length;
+  if (on(t.x, t.z) % 5 === 0) return; // wholly on it or wholly beside it
+  for (let d = 0.2; d < 1.1; d += 0.2) for (let a = 0; a < 6.2; a += Math.PI / 6) {
+    const x = t.x + Math.sin(a) * d, z = t.z + Math.cos(a) * d;
+    if (on(x, z) === 5 && free(x, z)) { t.x = x; t.z = z; return; }
+  }
+}
+
 /** Group trees into tiles, with their instance data packed contiguously per tile. */
 function* buildTiles(ctx, trees) {
   const groups = new Map();
@@ -655,6 +674,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
   const time = { value: 0 };
 
   const eye = { value: new THREE.Vector3() }, leafMap = { value: null }, ready = { value: 0 }; // 0..1, the close-up model takes over once its leaves are here
+  const way = { value: new THREE.Vector4(0, 0, 0, ON_FOOT) }; let parted = 0; // see PART
   const cardMap = { value: null }, cardSun = { value: null }, aboveMap = { value: null }, aboveSun = { value: null };
   // 0..1. shown: once their pictures are here, cards take over from the models. flat: near the ground upright ones, otherwise those of above.js.
   // low and high: how much is there of each kind.
@@ -664,7 +684,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
   const patch = (model, shadow = false) => (shader) => {
     const close = model === 'close', near = model === 'near', far = model === 'far', away = model === 'away', above = away || model === 'above', card = above || model === 'card';
     const part = above ? 'vPart' : 'uPart'; // how much of it is there
-    Object.assign(shader.uniforms, { uTime: time, uEye: eye, uLeaves: leafMap, uReady: ready, uPart: near ? shown : above ? high : low, uShown: shown, uCards: above ? aboveMap : cardMap, uCardSun: above ? aboveSun : cardSun, uOutline: { value: OUTLINE }, uBoxes: { value: BOXES } });
+    Object.assign(shader.uniforms, { uTime: time, uEye: eye, uWay: way, uLeaves: leafMap, uReady: ready, uPart: near ? shown : above ? high : low, uShown: shown, uCards: above ? aboveMap : cardMap, uCardSun: above ? aboveSun : cardSun, uOutline: { value: OUTLINE }, uBoxes: { value: BOXES } });
     const pick = (a, b, c) => `(iKind.x < 0.5 ? ${a} : iKind.x < 1.5 ? ${b} : ${c})`;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
@@ -732,11 +752,12 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         }`)
       .replace('#include <lights_fragment_end>', sunThrough('0.24', '1.0'));
     if (near) shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LEAVES}${shadow ? '' : TRUNK}`)
+      .replace('#include <common>', `#include <common>\n${LEAVES}${shadow ? '' : `${TRUNK}\nuniform vec4 uWay;\nuniform vec3 uEye;`}`)
       // Leaves break the facets into lighter and darker clumps.
       .replace('#include <color_fragment>', `#include <color_fragment>
         ${shadow ? '' : BARK_STEPS}
         ${CLOSE ? 'if (vClose > 0.0 && (vLeaf.w > 0.5 ? piece(vLeaf.xyz) : 0.5) < vClose) discard; // the trunk changes in one go' : ''}
+        ${shadow ? '' : PART('vLeaf.w > 0.5')}
         float leafFade = vLeaf.w * smoothstep(${leaves}, length(vViewPosition)); // gone before the far model takes over
         if (leafFade > 0.0) {
           float leaves = 0.3 * clump(vLeaf.xyz * 4.3) + 0.24 * clump(vLeaf.zxy * mat3(0.8, 0.6, 0.0, -0.48, 0.64, 0.6, 0.36, -0.48, 0.8) * 8.1);
@@ -761,7 +782,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         }`)
       .replace('#include <lights_fragment_end>', sunThrough('0.3', 'max(vLeaf.w, 0.0)'));
     if (close) shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LEAVES}${shadow ? '' : TRUNK}
+      .replace('#include <common>', `#include <common>\n${LEAVES}${shadow ? '' : `${TRUNK}\nuniform vec4 uWay;\nuniform vec3 uEye;`}
         uniform sampler2D uLeaves;
         varying vec2 vCard;
         varying float vKind;
@@ -770,6 +791,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
       .replace('#include <color_fragment>', `
         ${shadow ? '' : BARK_STEPS}
         if (vClose < 1.0 && (vLeaf.w > 0.5 ? piece(vLeaf.xyz) : 0.5) >= vClose) discard;
+        ${shadow ? '' : PART('vLeaf.w > 0.5 || length(vLeaf.xz) > 0.5', `(vLeaf.w > 0.5 ? 1.0 : ${BOUGH})`)}
         if (vLeaf.w > 0.5) {
           vec4 leaf = texture2D(uLeaves, vCard);
           if (covered(leaf.a) < 0.5) discard;
@@ -889,7 +911,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
 
   const reach = CLOSE ? CLOSE[1] + 9 : 0; // the selection below stays valid while the camera moves 8 m
   const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), wide = camera.clone();
-  const lastPos = new THREE.Vector3(Infinity, 0, 0), lastDir = new THREE.Vector3(), dir = new THREE.Vector3();
+  const lastPos = new THREE.Vector3(Infinity, 0, 0), lastDir = new THREE.Vector3(), dir = new THREE.Vector3(), look = new THREE.Vector3(), end = new THREE.Vector3();
 
   /** Trees far away, with those pictures and nothing else: one mesh that stays as it is. A tree without a size is not drawn. */
   const farTrees = (list) => {
@@ -987,6 +1009,11 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
     if (shown.value === 1) ctx.farTrees ??= farTrees; // for trees/out-there.js
     low.value = Math.min(shown.value, flat.value); high.value = Math.min(shown.value, 1 - flat.value);
     eye.value.copy(camera.position);
+    // Getting on or off the bike opens and closes the way within half a second, as the camera moves.
+    parted += ((ctx.mode === 'ride' && ctx.player && !ctx.player.walking ? 1 : 0) - parted) * (1 - Math.exp(-6 * dt));
+    look.copy(camera.position);
+    if (parted > 0.01) look.lerp(end.copy(ctx.player.position).setY(ctx.player.position.y + HEAD), BEYOND * parted); // lerp goes on past the end
+    way.value.set(look.x, look.y, look.z, ON_FOOT + (PARTED - ON_FOOT) * parted);
     // The simple models cast shadows from the air only: from a street hardly any of those can be seen.
     const up = overGround(ctx) > (far.mesh.castShadow ? 30 : 36);
     if (up !== far.mesh.castShadow) { far.mesh.castShadow = up; lastPos.x = Infinity; } // select again
@@ -994,6 +1021,20 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
   });
   return () => { lastPos.x = Infinity; }; // select again: there are more tiles
 }
+
+/** What hangs between the chase camera and the rider, or right at the camera, parts: a low crown would fill the picture with dark leaves.
+ *  Boughs go with them where they are closer still; trunks stay, and so does the shade. It goes piece by piece, each always at the same distance: no grain, nothing flickers. */
+const PARTED = 2.2, BEYOND = 1.6; // m, radius round the line of sight; that line goes on past the rider, to this many times their distance
+const ON_FOOT = 1.8;              // m, round somebody's own eyes: nobody walks with their face in the leaves
+const BOUGH = 0.4;                // for boughs this share of the radius: they hide little, and one that is cut off beside the trunk looks sawn
+const HEAD = 1.4;                 // m above the ground, the rider
+/** GLSL. uWay: where the line of sight ends, in the world, and the radius that opens round it. leaf: whether this is a part that goes. share: of the radius. */
+const PART = (leaf, share = '1.0') => `if (${leaf}) {
+          vec3 way = mat3(viewMatrix) * (uWay.xyz - uEye), at = -vViewPosition - (viewMatrix * vec4(uEye, 1.0)).xyz; // from the rider's camera, in a mirror too
+          vec3 off = at - way * clamp(dot(at, way) / max(dot(way, way), 1e-4), 0.0, 1.0);
+          float open = uWay.w * ${share}, wide = dot(off, off) / (open * open);
+          if (wide < 1.0 && (wide < 0.45 || piece(vLeaf.xyz) > (wide - 0.45) / 0.55)) discard;
+        }`;
 
 const BARK = ['#5d574e', '#d2cfc6', '#54483c'];
 /** Darker towards the bottom of the crown, as if shaded by the leaves above. */
