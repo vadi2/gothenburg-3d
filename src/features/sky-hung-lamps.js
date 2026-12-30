@@ -97,7 +97,7 @@ function* onPoles(ctx, taken) {
     if (!road) continue;
     const dx = road.x - x, dz = road.z - z, d = Math.hypot(dx, dz) || 1, lx = x + (dx / d) * ARM, lz = z + (dz / d) * ARM;
     if (ctx.blockedAt(lx, lz)?.kind === 'building') continue;
-    lamps.push({ x: lx, z: lz, y: ctx.heightAt(x, z), up: HEAD, rot: Math.atan2(dx, dz) });
+    lamps.push({ x: lx, z: lz, y: ctx.heightAt(x, z), rot: Math.atan2(dx, dz) });
     take(taken, lx, lz);
   }
   yield* mount(ctx, lamps, 'pole-lamps', armGeo(ctx.THREE));
@@ -118,16 +118,16 @@ function* mount(ctx, lamps, name, geo) {
   }
   ctx.prepare(group, true);
   ctx.scene.add(group);
-  announce(ctx, lamps);
+  announce(ctx, lamps.map((l) => ({ ...l, up: HEAD })));
 }
 
 /** Lamps on arms of tram poles, for tram-stop-lights.js. lamps: { x, z, y, rot }: where the light hangs, the height of the ground at its pole, and which way the arm points. */
-export const armLamps = (ctx, lamps, name) => mount(ctx, lamps.map((l) => ({ ...l, up: HEAD })), name, armGeo(ctx.THREE));
+export const armLamps = (ctx, lamps, name) => mount(ctx, lamps, name, armGeo(ctx.THREE));
 
 const POST = [[0, 0, 0, 0, 0.1]];
 /** The same on posts of their own, at px, pz. */
 export function* postLamps(ctx, lamps, name) {
-  yield* mount(ctx, lamps.map((l) => ({ ...l, up: HEAD })), name, armGeo(ctx.THREE, true));
+  yield* mount(ctx, lamps, name, armGeo(ctx.THREE, true));
   if (lamps.length) ctx.posts.push({ kind: 'lamp', items: lamps.map((l) => ({ x: l.px, z: l.pz, rot: l.rot })), parts: POST });
 }
 

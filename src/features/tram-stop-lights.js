@@ -15,6 +15,7 @@ const KERB = 0.26, LAWN = 0.15, SKIM = 0.03; // m above the ground, just over pa
 const FOOTWAY = 2.1, BESIDE = 1;       // m of kerb and pavement beside a street; so near a thing the light lies over it already
 const DARK = 13, POLE = 14;     // m to the next light from where a platform counts as dark; to the pole that gets a lamp
 const BACK = 0.35, OFF_RAILS = 1.9; // m from the back edge of a platform to a lamp post of its own; from there to any track
+const PATH_ROOM = 1.6, WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'cycleway', 'track']); // m from the middle of a path across the platform
 const ALONG = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]; // m from the middle of the platform to that post, best first
 const TILE = 300, VIEW = 700;          // m; how far away it is still drawn
 const PATIENCE = 900;                  // frames that it waits for the other lamps; without them (a fault there) only the roofs are lit
@@ -70,11 +71,14 @@ function* build(ctx, buildings) {
     if (train) continue; // lit by train-platforms.js
     const q = kerb[kerb.length >> 1], x = q.x + (q.rx * w) / 2, z = q.z + (q.rz * w) / 2;
     if (near(lit, x, z, DARK)) continue;
-    let pole = null, l = POLE;
+    let pole = null, l = POLE, enough = false;
     for (const p of poles) {
       const d = Math.hypot(p.x - x, p.z - z);
-      if (d < l && d > ARM && !near(lit, p.x, p.z, ARM + 0.3) && ctx.bridges?.trackAt?.('tram', p.x, p.z, 3.5) == null) { pole = p; l = d; } // one with a lamp has enough
+      if (d >= POLE) continue;
+      if (near(lit, p.x, p.z, ARM + 0.3)) enough = true; // it has a lamp
+      else if (d < l && d > ARM && ctx.bridges?.trackAt?.('tram', p.x, p.z, 3.5) == null) { pole = p; l = d; }
     }
+    if (!pole && enough) continue;
     if (!pole) {
       const lamp = ownPost(ctx, w, kerb);
       if (lamp) { own.push(lamp); take(lit, lamp.x, lamp.z); }
@@ -90,13 +94,26 @@ function* build(ctx, buildings) {
   ctx.stats.stopLights = { roofs, lamps: lamps.length + own.length };
 }
 
+/** Does a path run across the platform here? One along it is its own. */
+function onCrossing(ctx, x, z, { rx, rz }) {
+  let hit = false;
+  ctx.nearestRoad(x, z, PATH_ROOM, ({ cls, xz }) => { // looks at all of them and picks none
+    if (WALK.has(cls)) for (let i = 0; i + 3 < xz.length; i += 2) {
+      const [ax, az, bx, bz] = [xz[i], xz[i + 1], xz[i + 2], xz[i + 3]], over = Math.abs((bx - ax) * rx + (bz - az) * rz) > 0.5 * Math.hypot(bx - ax, bz - az);
+      if (over && distSqToSegment(x, z, ax, az, bx, bz) < PATH_ROOM ** 2) hit = true;
+    }
+    return false;
+  });
+  return hit;
+}
+
 /** A lamp on a post at the back of a platform, its arm towards the track; null where none fits, and on a viaduct. */
 function ownPost(ctx, w, kerb) {
   for (const i of ALONG) {
     const q = kerb[(kerb.length >> 1) + i];
     if (!q) continue;
     const px = q.x + q.rx * (w - BACK), pz = q.z + q.rz * (w - BACK), y = ctx.heightAt(px, pz);
-    if (ctx.highPlatformAt?.(px, pz) !== undefined || ctx.blockedAt(px, pz) || ctx.roofAt(px, pz) || ctx.postAt?.(px, pz, BACK, q.rx, q.rz)) continue;
+    if (ctx.highPlatformAt?.(px, pz) !== undefined || ctx.blockedAt(px, pz) || ctx.roofAt(px, pz) || ctx.postAt?.(px, pz, BACK) || onCrossing(ctx, px, pz, q)) continue;
     if ([...ctx.trams.network.grid.near(px, pz, OFF_RAILS)].some(([ax, az, bx, bz]) => distSqToSegment(px, pz, ax, az, bx, bz) < OFF_RAILS ** 2)) continue;
     return { x: px - q.rx * ARM, z: pz - q.rz * ARM, y, rot: Math.atan2(-q.rx, -q.rz), px, pz };
   }
