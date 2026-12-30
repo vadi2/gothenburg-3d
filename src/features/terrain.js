@@ -3,7 +3,6 @@
 // The river, canals and quays are y = 0.
 import { ASPHALT_GREY } from '../core/asphalt-look.js';
 import { inside } from '../core/beyond-edge.js';
-import { withStrips } from '../core/beyond-edge.js';
 import { HILL, NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
 import { inflate } from '../core/unpack.js';
 import { lowRings } from '../core/low-water.js';
@@ -35,7 +34,8 @@ export default {
     scene.add(buildMesh(ctx, T, head, buf, fine));
     mapWoods(ctx);
     ctx.materials.near('forest-floor', (x, z) => around(x, z, (a, b) => ctx.terrain.woodAt?.(a, b) > 0.4));
-    ctx.materials.near('rock', (x, z) => around(x, z, (a, b) => { // steep enough for bare rock
+    ctx.materials.near('rock', (x, z) => around(x, z, (a, b) => { // mapped, or steep enough for bare rock
+      if (T.rockAt?.(a, b)) return true;
       const h = T.heightAt(a, b);
       return Math.hypot(T.heightAt(a + 6, b) - h, T.heightAt(a, b + 6) - h) > 6 * 0.25;
     }));
@@ -116,7 +116,6 @@ function around(x, z, fn) {
   return false;
 }
 
-const WOODS_CELL = 6; // m, a pixel of the map of the woods
 // Trodden yards of brown gravel, [x, z, ...] in m, that the map lacks: between the lawns around Skansen Kronan,
 const GRAVEL_YARDS = [
   [-711, 1202, -708, 1205, -707, 1210, -710, 1216, -701, 1234, -704, 1239, -702, 1250, -699, 1251, -692, 1239, -697, 1236, -695, 1224, -691, 1221, -684, 1221.5, -672, 1212, -678, 1200, -682, 1200.5, -692, 1196, -695, 1200, -700, 1205, -708, 1200],
@@ -125,6 +124,7 @@ const GRAVEL_YARDS = [
   // Slottsskogen's animal park: the trodden earth in the pigs' pen; that of the deer is darker, see yards/slottsskogen-ground.js.
   [-1636, 2368, -1630, 2359, -1625, 2358, -1613, 2359, -1609, 2355, -1593.5, 2374.5, -1600, 2380.5, -1607, 2377, -1614, 2374, -1616, 2380, -1626, 2378, -1630, 2373],
 ];
+const WOODS_CELL = 6, LAND = [-6592, -5152, 2160, 1984]; // the map of the woods: m a pixel; its corner x, z in m, columns and rows: all the land, as in bare-rock.bin (pipeline/bare_rock.py)
 const DRY = 118; // of 255 on the map of the rocks, at a hump in a lawn: from 128 on it would count as rock
 const SOIL_HOLDS = 0.6; // roots hold the soil on a slope in the woods: how much steeper it has to be there before rock shows, as `bare` below
 const SOIL = 40; // of 255, blue on the map of the woods: slopes that hold their earth, in woods and outside them (pipeline/slope_soil.py); gravel yards have 255, and hold it too
@@ -133,7 +133,7 @@ const EARTH_HOLDS = 2.4; // the same as SOIL_HOLDS on those: rock from some 44 d
 export const INDUSTRIAL_ALPHA = 217; // of 255: marks industrial land on the map of what lies outside the play area
 let woods = null;
 
-/** Uniforms that say where the mapped woods and rocks are: a map (red: 1 = wood, green: 1 = bare rock, blue: 1 = gravel, SOIL = a slope of earth, HEATH), and its corner x, z and 1 / its size in m. */
+/** Uniforms that say where the mapped woods and rocks are: a map (red: 1 = wood, MOOR = heath with rock, green: 1 = bare rock, blue: 1 = gravel, SOIL = a slope of earth, HEATH), and its corner x, z and 1 / its size in m. */
 export function woodsUniforms(THREE) {
   if (!woods) {
     const none = new THREE.DataTexture(new Uint8Array(4), 1, 1);
@@ -166,15 +166,14 @@ function mapWoods(ctx) {
     asked = true;
     const graves = ctx.load('cemetery-quarters').catch(() => ({ yards: [] })); // without it their ground stays lawn
     const earth = ctx.load('soil').catch(() => ({ soil: [], stone: [] })); // without it steep slopes are rock
-    Promise.all([...['meta', 'trees', 'rocks'].map((n) => ctx.load(n)), graves, earth]).then(([{ extent_m }, trees, { rocks }, { cell, yards }, { soil, stone }]) => {
-      const [x0, south, x1, north] = withStrips(extent_m);
-      const z0 = -north, z1 = -south; // z points south
+    Promise.all([ctx.load('trees'), bareRock(), graves, earth]).then(([trees, { share }, { cell, yards }, { soil, stone }]) => {
+      const [x0, z0, columns, rows] = LAND, inMetres = [1 / WOODS_CELL, 0, 0, 1 / WOODS_CELL, -x0 / WOODS_CELL, -z0 / WOODS_CELL];
       const canvas = document.createElement('canvas');
-      canvas.width = Math.ceil((x1 - x0) / WOODS_CELL);
-      canvas.height = Math.ceil((z1 - z0) / WOODS_CELL);
+      canvas.width = columns;
+      canvas.height = rows;
       const g = canvas.getContext('2d', { willReadFrequently: true });
       g.fillRect(0, 0, canvas.width, canvas.height);
-      g.setTransform(canvas.width / (x1 - x0), 0, 0, canvas.height / (z1 - z0), -x0 * canvas.width / (x1 - x0), -z0 * canvas.height / (z1 - z0));
+      g.setTransform(...inMetres);
       const fill = (rings) => {
         g.beginPath();
         for (const r of rings) { g.moveTo(r[0] / 10, -r[1] / 10); for (let i = 2; i < r.length; i += 2) g.lineTo(r[i] / 10, -r[i + 1] / 10); g.closePath(); } // without moveTo a hole hangs on the ring before it by a wedge
@@ -195,30 +194,29 @@ function mapWoods(ctx) {
       g.globalCompositeOperation = 'lighter';
       g.fillStyle = `rgb(0,0,${HEATH})`;
       for (const ring of HEATHS) fill([ring.flatMap(([x, z]) => [10 * x, -10 * z])]);
-      g.fillStyle = '#0f0';
-      for (const r of rocks) fill(r.r);
       g.fillStyle = '#00f';
       for (const yard of GRAVEL_YARDS) fill([yard.map((v, i) => (i % 2 ? -10 : 10) * v)]);
       for (const { x, y, rows } of yards) rows.forEach((row, j) => { for (const run of row.matchAll(/g+/g)) g.fillRect(x + run.index * cell, j * cell - y, run[0].length * cell, cell); });
-      g.globalCompositeOperation = 'source-over';
-      g.resetTransform(); // the outermost pixels go on for ever beyond the map: neither wood nor rock there
+      g.resetTransform();
+      g.drawImage(paintRock(share), 0, 0);
+      g.globalCompositeOperation = 'source-over'; // the outermost pixels go on for ever beyond the map: neither wood nor rock there
       g.strokeRect(0.5, 0.5, canvas.width - 1, canvas.height - 1);
       const t = new THREE.CanvasTexture(canvas);
       t.flipY = false;
       t.generateMipmaps = false;
       t.minFilter = THREE.LinearFilter;
-      uniforms.woodsArea.value.set(x0, z0, 1 / (x1 - x0), 1 / (z1 - z0));
+      uniforms.woodsArea.value.set(x0, z0, 1 / (columns * WOODS_CELL), 1 / (rows * WOODS_CELL));
       uniforms.woodsMap.value = t;
-      const { width: w, height: h } = canvas, { data } = g.getImageData(0, 0, w, h);
-      const pixelAt = (x, z) => { const c = Math.floor((x - x0) / (x1 - x0) * w), r = Math.floor((z - z0) / (z1 - z0) * h); return c < 0 || r < 0 || c >= w || r >= h ? -1 : (r * w + c) * 4; };
-      /** 0 = open ground, 1 = inside a wood, 0.5 on open heath: what grows in woods alone asks for more. Missing until the map of trees has arrived. */
+      const { data } = g.getImageData(0, 0, columns, rows);
+      const pixelAt = (x, z) => 4 * cellAt(x, z);
+      /** 0 = open ground, 1 = inside a wood, 0.5 on open heath, 0.1 on rock and the heath round it: what grows in woods alone asks for more. Missing until the map of trees has arrived. */
       ctx.terrain.woodAt = (x, z) => {
         const i = pixelAt(x, z);
         return i < 0 ? 0 : data[i] / 255 * (data[i + 2] === HEATH ? 0.5 : 1);
       };
       /** Thin, dry ground round the humps of yard-rocks.js: half a rock on the map, so that no more than scraps of it show. items: x, z, s (half its length). */
       ctx.terrain.dryAround = (items) => {
-        g.setTransform(w / (x1 - x0), 0, 0, h / (z1 - z0), -x0 * w / (x1 - x0), -z0 * h / (z1 - z0));
+        g.setTransform(...inMetres);
         g.globalCompositeOperation = 'lighten';
         for (const hump of items) {
           const r = hump.s * 1.25 + 4, soft = g.createRadialGradient(hump.x, hump.z, hump.s * 0.5, hump.x, hump.z, r);
@@ -239,6 +237,38 @@ function mapWoods(ctx) {
       };
     }).catch((err) => console.warn('[terrain] no map of woods and rocks:', err.message)).then(mapped);
   });
+}
+
+/** Which cell of the map of the woods x, z lies in, below 0 off the map. */
+function cellAt(x, z) {
+  const [x0, z0, columns, rows] = LAND, c = Math.floor((x - x0) / WOODS_CELL), r = Math.floor((z - z0) / WOODS_CELL);
+  return c < 0 || r < 0 || c >= columns || r >= rows ? -1 : r * columns + c;
+}
+
+let rockShare = null;
+/** The rock that the aerial photo shows (pipeline/bare_rock.py). share: how much of each pixel of the map of the woods is bare, 0 to 15; at(x, z): the same there, 0 to 1. */
+export function bareRock() {
+  return rockShare ??= load('bare-rock').then((buffer) => {
+    if (new Int32Array(buffer, 0, 4).some((v, i) => v !== LAND[i])) throw new Error('data/bare-rock.bin covers other land than terrain.js');
+    return new Uint8Array(buffer, 16);
+  }).catch((err) => {
+    console.warn('[terrain] rock on steep slopes only:', err.message);
+    return new Uint8Array(LAND[2] * LAND[3]);
+  }).then((share) => ({
+    share,
+    at: (x, z) => (share[cellAt(x, z)] ?? 0) / 15,
+  }));
+}
+
+const MOOR = 26; // of 255, red on the map of the woods: too little for a wood
+/** Those shares as a picture in green, on a heath. */
+function paintRock(share) {
+  const [, , width, height] = LAND;
+  const canvas = Object.assign(document.createElement('canvas'), { width, height }), g = canvas.getContext('2d');
+  const image = g.createImageData(width, height), pixels = new Uint32Array(image.data.buffer);
+  for (let i = 0; i < share.length; i++) pixels[i] = 0xff000000 | (share[i] * 17) << 8 | (share[i] && MOOR); // alpha, blue, green, red
+  g.putImageData(image, 0, 0);
+  return canvas;
 }
 
 let noiseTexture = null;
@@ -430,10 +460,11 @@ vec3 rock(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, out vec2 tilt) {
   tilt = vec2(near.r + grit * 0.6, near.g - grit * 0.6) * 0.45 - vec2(0.6, 0.8) * here.y * 0.8;
 #endif
   tilt *= min(1.0, 1.1 / max(length(tilt), 0.001)) * (1.0 - 0.7 * smoothstep(0.2, 1.5, pixel));
-  vec3 c = mix(vec3(0.245, 0.24, 0.232), vec3(0.196, 0.178, 0.167), smoothstep(-0.1, 0.35, mid.r + near.g * 0.3)); // grey to reddish gneiss
+  // In the aerial photo rock is 0.72 times as light as asphalt in the sun, and as grey: the asphalt here has 0.146 (core/asphalt-look.js).
+  vec3 c = mix(vec3(0.128, 0.13, 0.126), vec3(0.108, 0.099, 0.093), smoothstep(-0.1, 0.35, mid.r + near.g * 0.3)); // grey to reddish gneiss
   c *= 1.0 + grit * 0.5 + near.r * 0.35 + mid.g * 0.3;
-  c = mix(c, vec3(0.33, 0.34, 0.29), smoothstep(0.16, 0.3, near.g + grit * 0.25) * (0.55 - 0.3 * photoOn * groundReady(G_ROCK))); // pale lichen
-  c = mix(c, vec3(0.09, 0.115, 0.05), smoothstep(0.1, 0.4, here.y * 0.7 - near.g * 0.8 - mid.g * 0.5)); // moss where it stays damp
+  c = mix(c, vec3(0.19, 0.196, 0.172), smoothstep(0.16, 0.3, near.g + grit * 0.25) * (0.55 - 0.3 * photoOn * groundReady(G_ROCK))); // pale lichen
+  c = mix(c, vec3(0.06, 0.077, 0.034), smoothstep(0.1, 0.4, here.y * 0.7 - near.g * 0.8 - mid.g * 0.5)); // moss where it stays damp
   return c * (1.0 - 0.72 * here.y * (1.0 - 0.7 * smoothstep(0.02, 0.35, pixel)));
 }
 `;
@@ -521,14 +552,15 @@ export function groundSurface(ctx, material, wild) {
         vec3 base = diffuseColor.rgb;
         // Mapped rock: bare in the middle, with grass in its hollows, and a ragged edge.
         vec3 mapped = texture2D(woodsMap, (above - woodsArea.xy) * woodsArea.zw).rgb;
-        float outcrop = mapped.g > 0.0 ? mapped.g * 0.8 - mid.g * 1.5 - wide * 0.45 - near.g * 0.5 - near.r * 0.15 : 0.0;
+        float moor = smoothstep(0.15, 0.25, mapped.g) * smoothstep(0.03, 0.08, mapped.r) * (1.0 - 0.5 * smoothstep(0.5, 1.0, mapped.r)); // the heath between the ribs of rock: MOOR below in red, so not round the humps in lawns; under trees half needles and leaves
+        float outcrop = mapped.g > 0.0 ? mapped.g * 0.8 + moor * 0.1 - mid.g * 1.5 - wide * 0.45 - near.g * 0.5 - near.r * 0.15 : 0.0;
         float thin = smoothstep(0.12, 0.42, outcrop); // little soil: the grass around the rock dries out
         outcrop = smoothstep(0.42, 0.54, outcrop);
         ${wild ? `// Outside the play area a map has streets, woods and lakes; industrial land there gets the same ground as in the city.
         vec2 there = (above - beyondArea.xy) * beyondArea.zw;
         vec4 other = texture2D(beyondMap, there);
         float lots = other.a > 0.3 ? industrial(there) * (1.0 - smoothstep(0.6, 2.0, max(length(px), length(py)))) : 0.0; // from afar the plain colour will do
-        other.a *= 1.0 - smoothstep(0.3, 0.6, lots);
+        other.a *= (1.0 - smoothstep(0.3, 0.6, lots)) * (1.0 - max(outcrop, max(moor, 0.7 * thin))); // where the photo has bare rock, that and the heath round it
         float laid = max(vGround.w, lots);
         // Paving starts and ends at a ragged edge, with grass left in the corners.
         float ragged = mid.g * 0.45 + near.g * 0.28 + near.r * 0.2, ends = min(laid + ragged - 0.5, 0.35 - mapped.g + ragged * 0.5);
@@ -546,21 +578,21 @@ export function groundSurface(ctx, material, wild) {
         float worn = smoothstep(0.25, 0.42, mid.g * 0.8 + near.g * 0.7 - wide * 0.3);
         grass = mix(grass, vec3(0.185, 0.158, 0.093) * (1.0 + near.r * 0.8 + mid.r * 0.3), worn * 0.7);
         grass = mix(grass, vec3(0.235, 0.21, 0.098) * (1.0 + near.r * 1.1 + mid.r * 0.5), thin * 0.65);
+        vec3 heather = mix(vec3(0.07, 0.072, 0.04), vec3(0.15, 0.14, 0.078), smoothstep(-0.35, 0.4, near.g * 0.6 + mid.g * 0.8 + wide * 0.4)) * (1.0 + near.r * 0.9 + mid.r * 0.4); // and dry grass between it
         float wood = mapped.r, heath = smoothstep(0.24, 0.3, mapped.b) * (1.0 - smoothstep(0.42, 0.5, mapped.b)) * smoothstep(0.9, 1.0, wood);
         if (wood > 0.0) {
           wood = smoothstep(0.4, 0.6, wood + (mid.g * 0.5 + near.g * 0.3) * step(wood, 0.99));
           grass = mix(grass, forestFloor(p, px, py, near, mid, wide), wood);
           if (wood > 0.5 && natural > 0.5) groundPhoto = G_WOOD;
-          if (heath > 0.0) { // heather, and dry grass between it
-            vec3 heather = mix(vec3(0.07, 0.072, 0.04), vec3(0.15, 0.14, 0.078), smoothstep(-0.35, 0.4, near.g * 0.6 + mid.g * 0.8 + wide * 0.4)) * (1.0 + near.r * 0.9 + mid.r * 0.4);
-            grass = mix(grass, heather, heath);
-            if (heath > 0.5) groundPhoto = G_LAWN;
-          }
+        }
+        if (heath + moor > 0.0) {
+          grass = mix(grass, heather, max(heath, moor));
+          if (heath + moor > 0.5) groundPhoto = G_LAWN;
         }
         // Slope 0 = flat, 0.03 = about 14 degrees, 0.1 = about 26 degrees.
         // The noise only counts on a slope (from about 5 degrees), or flat lawns would get grey smudges.
         float slope = 1.0 - vGround.y;
-        float earth = smoothstep(0.55, 0.85, mapped.b * ${(255 / SOIL).toFixed(2)}) * (1.0 - heath), bank = earth * smoothstep(0.02, 0.07, slope + 0.03 * mid.g) * (1.0 - wood);
+        float earth = smoothstep(0.55, 0.85, mapped.b * ${(255 / SOIL).toFixed(2)}) * (1.0 - heath), bank = earth * smoothstep(0.02, 0.07, slope + 0.03 * mid.g) * (1.0 - wood) * (1.0 - moor);
         if (bank > 0.0) grass = mix(grass, mix(vec3(0.13, 0.185, 0.058), vec3(0.2, 0.195, 0.09), smoothstep(-0.2, 0.25, mid.r + near.b * 0.6)) * (1.0 + near.r * 1.1), 0.7 * bank); // nobody mows it: long grass and scrub
         float bare = slope * 11.0 + (mid.g * 0.9 + wide * 1.4 + near.g * 0.25) * smoothstep(0.003, 0.02, slope) - max(wood * ${SOIL_HOLDS}, earth * ${EARTH_HOLDS})${wild ? ' - clamp(-vGround.w, 0.0, 1.0) * 0.8' : ''};
         float stone = max(smoothstep(0.7, 0.82, bare), outcrop);

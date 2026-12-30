@@ -2,7 +2,10 @@
 
 The first old house one sees from the central station. From five photos (ids in brackets, [photos.md](photos.md)): [eggers-se], [eggers-front], [canal] of today, [eggers-1915] and [eggers-1902] of the
 Gothenburg City Museum on the hotel's own [history page](https://hoteleggers.se/en/about-us/our-history/). Used as reference only. (m) = measured on our map, (a) = estimated or assumed; the rest was seen.
-Not seen: the north and west fronts, the yard. The game's model is `eggers` in `src/features/landmarks/centre.js` (T23).
+Not seen: the west front, the yard, the ground floor in the north. **Built since** on 30 December (T23): `src/features/landmarks/hotel-eggers.js`.
+Also read for it: [eggers-1915b], [eggers-1910], [eggers-terrace] and the city's aerial photo of 2025. New from them: the map's outline **counts the veranda (4.6 m deep) and a flat annex in the west (6 m wide, about 6 m high by its shadow) in**, the house itself is 35.5 x 28 m;
+heights by comparison with these widths, all (a): first floor 4.3 m, second 8 m, strong ledge 11.2 m, eaves 14.2 m, upper edge of the strip of roof 16.2 m, parapet 16.8 m;
+the first floor has balconies and awnings on the south side too; the **north front has a middle part with a parapet as well**, about 14 windows a row; along the eastern two thirds of the south front dining under a **sail on beige posts, behind pale troughs with bushes**.
 
 **All round**
 - **Four storeys**: ground floor, two floors with plain upright windows, a top floor with **round-arched windows in pairs** that stands on a strong ledge. Same number of rows as in the game.
@@ -22,7 +25,7 @@ Not seen: the north and west fronts, the yard. The game's model is `eggers` in `
 - **Eleven plain windows a row** on the second and third storey, about 2.5 m apart; top floor 2 + 3 + 2 pairs, the three under a parapet with the name in gold like on the south side.
 - Along the whole ground floor a **low glazed veranda under a pale green sheet roof**, with a round-topped green hood over the entrance; it was there in 1915 already. Above the entrance one broad dark red awning.
 
-## In the game
+## In the game before that
 Standard, 7997a383, 430,-29 facing yaw 281 and 372,-45 facing yaw 300, 14:00: a long peach palace with corner stones in a paler tone, four even rows of small single windows (arched on the ground floor), a dark slate-grey mansard with some
 fifteen white dormers and cream chimneys. No awning, no pair of windows, no parapet, no loggia (one small iron balcony over the door on each front), no veranda. **Order by effect**: colour of wall and roof; the awnings; the dormers away and the flat gables over the pairs of windows;
 the two parapets with their gold name; the loggia; the veranda.
