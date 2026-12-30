@@ -43,6 +43,9 @@ export function heightField({ cols, rows, cell, x0, z0, h, pavedMap, fine }) {
 /** Does the grid reach this place? */
 export const onGrid = ({ cols, rows, cell, x0, z0 }, x, z) => x >= x0 && z >= z0 && x <= x0 + (cols - 1) * cell && z <= z0 + (rows - 1) * cell;
 
+/** Has the ground steps of 1 m there, as behind a wall that holds it back (pipeline/sharp_steps.py)? */
+export const onSharp = (T, x, z) => !!T.fine && onGrid(T, x, z) && T.fine.at[Math.floor((z - T.z0) / T.cell) * T.cols + Math.floor((x - T.x0) / T.cell)] > T.fine.sharpFrom;
+
 /** Steps of patch p each way: the sharp ones come after all others. */
 export const stepsOf = ({ N, sharpN, sharpFrom }, p) => (p < sharpFrom ? N : sharpN);
 /** Where the values of patch p begin. */

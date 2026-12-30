@@ -1,6 +1,6 @@
 // Picket fences and low granite walls round the plots of villas, walls of smooth blocks, iron railings, fences of steel mesh and of planks. Where: src/yards/plots.js and surveyed-edges.js, placed together with the hedges by
 // yards.js, and the steps of stairs in gardens (garden-steps.js). It hands over its rows in ctx.plotEdges. One instanced mesh per kind holds what is near the camera.
-import { onGrid } from '../core/height-field.js';
+import { onGrid, onSharp } from '../core/height-field.js';
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { farPicketFence, farRailing, farStoneWall, picketFence, plainWall, plankFence, railing, smoothWall, steelFence, stoneStep, stoneWall, terraceWall, PAINT, STEEL, TERRACE } from '../yards/plot-models.js';
@@ -12,6 +12,7 @@ const STEP = 6, MAX_ABOVE = 60; // m
 const REST = 7.5; // m: half of the longest row (14.4 m), and a little
 const WALL = 0.51, TALL = 0.7; // m: how high stoneWall() is, and from where on a wall is a plain one
 const CLOSE = { standard: 35, cinematic: 90 }; // m: further off simpler shapes will do
+const HELD = 0.6, NEXT = [0.8, 2.2], OVER = 0.12, COURSES = TERRACE - 0.16; // m: from this step in the ground on a wall holds a terrace back; where the ground on its lower and on its higher side is read; how far it stands out over that; what one terraceWall() on another adds, without the flat stones on top
 const RENDER = [[0.6, 0.59, 0.56], [0.33, 0.32, 0.3], [0.4, 0.38, 0.34], [0.25, 0.25, 0.24]]; // of plain walls. Linear.
 const shapeOf = (r) => (r.planks ? 'planks' : r.tall > TALL && r.kind === 'wall' ? { terrace: 'terrace', stretched: 'wall' }[r.rough] ?? 'plain' : r.kind);
 const scaleOf = { plain: 1, planks: 1, terrace: 1 / TERRACE }; // of a wall one metre high
@@ -38,6 +39,20 @@ export default {
     ctx.sky?.onChange?.((sky) => material.color.setScalar(sky.rain ? 0.72 : 1));
 
     const m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
+    /** The pieces of a wall with a step in the ground behind it (sharp_steps.py), from the lower side to the brim of the terrace, one on top of the other if they are of stone; null where there is no such step. */
+    function heldBack(r, x, z, dx, dz, long, ground) {
+      const [front, back] = [1, -1].map((s) => ground(x + s * dz * NEXT[0], z - s * dx * NEXT[0])), up = front < back ? -1 : 1, low = Math.min(front, back, ground(x, z));
+      const brim = (a) => ground(x + dx * a + up * dz * NEXT[1], z + dz * a - up * dx * NEXT[1]), middle = brim(0);
+      if (middle - low < HELD) return null;
+      const top = Math.max(middle + OVER, (middle + low) / 2 + (r.tall ?? WALL)), tilt = brim(long / 2) - brim(-long / 2), plain = shapeOf(r) === 'plain', list = [], k = 0.9 + 0.2 * hash(z, x);
+      for (let n = 0, y = top; n === 0 || (!plain && y - 0.2 > low); n++) {
+        const tall = plain ? top - low : 1, turn = hash(x + n, z) < 0.5 ? -1 : 1, thick = plain ? 1 : 0.9 ** n; // each a little thinner than the one on it, which hides its flat stones
+        y = plain ? low : top - TERRACE - n * COURSES;
+        m.makeBasis(X.set(dz * turn * thick, 0, -dx * turn * thick), Y.set(0, tall, 0), Z.set(dx * long * turn, tilt * turn, dz * long * turn)).setPosition(x, y, z);
+        list.push({ x, z, d: 0, shape: plain ? 'plain' : 'terrace', place: Float32Array.from(m.elements), tint: plain ? pick(RENDER, r.luck) : [0.7 * k, 0.695 * k, 0.685 * k] });
+      }
+      return list;
+    }
     let grid = null; // of ctx.plotEdges, by their middles
     function piecesOf(r) {
       const dx = Math.sin(r.rot), dz = Math.cos(r.rot), shape = shapeOf(r), many = Math.max(1, Math.round(r.len / (shape === 'steel' ? 2 : 1))), l = r.len / many, list = [], T = ctx.terrain, high = (x, z) => (T?.drawnAt && !onGrid(T, x, z) ? T.drawnAt : ctx.heightAt)(x, z), ground = (x, z) => high(x, z) - (ctx.sunkAt?.(x, z) ?? 0); // beyond the height grid heightAt() is up to 0.9 m off the ground one sees
@@ -46,6 +61,8 @@ export default {
         // At a corner the piece reaches further, on the same slope.
         const before = i ? 0 : atStart, after = i < many - 1 ? 0 : atEnd, long = l + before + after, a = (i + 0.5) * l - r.len / 2 + (after - before) / 2, x = r.x + dx * a, z = r.z + dz * a;
         const y0 = ground(x - (dx * long) / 2, z - (dz * long) / 2), y1 = ground(x + (dx * long) / 2, z + (dz * long) / 2);
+        const held = !r.planks && (r.kind === 'wall' || r.kind === 'blocks') && T && onSharp(T, x, z) ? heldBack(r, x, z, dx, dz, long, ground) : null;
+        if (held) { list.push(...held); continue; }
         const turn = r.kind === 'wall' && !r.planks && hash(x, z) < 0.5 ? -1 : 1, k = 0.9 + 0.2 * hash(z, x); // half the pieces of a wall stand the other way round
         // Where the ground sags between its ends, a piece goes down with it.
         m.makeBasis(X.set(dz * turn, 0, -dx * turn), Y.set(0, (r.tall ?? WALL) * (scaleOf[shape] ?? 1 / WALL), 0), Z.set(dx * long * turn, (y1 - y0) * turn, dz * long * turn)).setPosition(x, Math.min((y0 + y1) / 2, ground(x, z)) + (r.up ?? 0) + bent, z);
@@ -64,8 +81,11 @@ export default {
       atX = x; atZ = z;
       const near = Object.fromEntries(Object.keys(meshes).map((k) => [k, []]));
       for (const r of grid.near(x, z, reach + 5)) {
-        const shape = shapeOf(r);
-        for (const p of r.pieces ??= piecesOf(r)) if ((p.d = Math.hypot(p.x - x, p.z - z)) < reach) near[p.d < close || !meshes[`far-${shape}`] ? shape : `far-${shape}`].push(p);
+        const usual = shapeOf(r);
+        for (const p of r.pieces ??= piecesOf(r)) if ((p.d = Math.hypot(p.x - x, p.z - z)) < reach) {
+          const shape = p.shape ?? usual;
+          near[p.d < close || !meshes[`far-${shape}`] ? shape : `far-${shape}`].push(p);
+        }
       }
       for (const k in near) {
         const list = near[k], mesh = meshes[k], room = mesh.instanceMatrix.count;

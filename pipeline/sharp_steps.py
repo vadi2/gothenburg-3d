@@ -1,0 +1,220 @@
+"""Where a wall holds the ground back, the step in the ground lies behind the wall: adds patches with steps of 1 m to terrain-fine.bin.
+
+Usage: python3 -I pipeline/sharp_steps.py [DATA_DIR [RAW_DIR]]   (default: public/data data-raw). level_streets.py runs it as its last step.
+Steps of 3.2 m make a slope of an upright wall, and half of that slope lay on the pavement in front of it: slabs climbed up the houses, walls stood in the middle of a bank.
+Looks for such places beside streets, along the walls of the city's survey and along the houses, and gives the cells round them the scanned ground, one value a metre.
+On the higher side the scan is taken SHIFT further back, so that the foot of the wall is as low as the pavement. The lanes and tracks keep the bed that they have.
+
+These patches come in terrain-fine.bin after the others, in the same way: uint32 patches, uint32 N, cells, low bytes, high bytes. They hold everything that is added to the big
+grid, and stand in place of the patch that the cell has among the others. Along the cells without one they have the same heights as those, so there is no crack.
+"""
+import gzip, json, pathlib, sys
+import numpy as np
+import shapely
+from scipy.spatial import cKDTree
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import cemetery_walls as walls  # noqa: E402
+import plot_edges  # noqa: E402
+from fine_change import read  # noqa: E402
+from level_streets import QUAY, WIDTH, half_width, heights, pack, pack_patches, smooth  # noqa: E402
+from real_ground import PITS  # noqa: E402
+
+N = 15          # steps per cell of 16 m, a multiple of those in level_streets.py
+ASIDE = 1.2     # m from a wall or house to where the ground at its foot is measured
+STEP = 1.3      # m that the ground has to differ between the two sides of a wall
+WRONG = 0.8     # m that the foot has to be too high in the game
+MOST = 8.0      # m: more is a pit that was being dug in 2022, not a wall
+PIT = (-1.0, 25.0)  # below that height the scan shows a pit too: no wall within so many m of one counts
+FEWEST = 3      # places, 2 m apart, with that fault within TOGETHER of each other: fewer are not worth a patch
+TOGETHER = 7.0  # m
+STREET = 8.0    # m from the foot to the nearest street or path, at most
+DRY = 10.0      # m from water: quays are made elsewhere
+SHIFT = 0.8     # m
+EDGE = (0.3, 0.8)  # m that the scan differs within SHIFT, from which it counts as an edge, and in full
+REACH = (5.0, 9.0) # m round the feet that get the scan in full, and at all
+LANE = (0.0, 1.5)  # m beside the lanes, the same
+BRIDGE = (2.0, 6.0)  # beside a bridge, a tunnel or an underpass
+SHORE = (2.0, 6.0)
+WORTH = 0.3     # m that a patch has to move the ground
+SEAM = 3.0      # m from the cells without such a patch, along which it fades
+INSIDE = 3.0    # m from the walls of a house: farther in the ground stays as it is
+AREA = (-1900, -1500, 1500, 900)  # x, y: the centre
+TILE = 400      # m: the scan is fetched in squares of that size
+
+
+def shape(r):
+    return shapely.make_valid(shapely.Polygon(np.reshape(r[0], (-1, 2)) / 10))
+
+
+class Scan:
+    """The laser-scanned ground, a value every half metre, in heights of the game."""
+    def __init__(self, raw):
+        self.raw, self.tiles = raw / "sharp", {}
+        self.raw.mkdir(exist_ok=True)
+
+    def __call__(self, p):
+        out, key = np.empty(len(p)), np.floor(p / TILE).astype(int)
+        for c, r in np.unique(key, axis=0).tolist():
+            if (c, r) not in self.tiles:
+                self.tiles[c, r] = plot_edges.ground(self.raw, (c * TILE, r * TILE, (c + 1) * TILE, (r + 1) * TILE))
+            on = (key == (c, r)).all(axis=1)
+            out[on] = self.tiles[c, r](p[on])
+        return out - QUAY
+
+
+def ground(data):
+    """The game's ground without the patches of this file, as a function of places x, y; the same without corrections; the head of terrain.json; the patches and their N."""
+    head, big = heights(data)
+    fine, n = read(data / "terrain-fine.bin")
+    size = head["cell"]
+    keys = np.array(sorted(fine))
+    values = np.concatenate([[np.zeros((n + 1, n + 1))], [fine[k] for k in keys]]) / 100
+
+    def at(p):
+        u, v = (p[:, 0] - head["x0"]) / size, (-p[:, 1] - head["z0"]) / size
+        c, r = np.floor(u + 1e-9).astype(int), np.floor(v + 1e-9).astype(int)
+        return big(p) + inside(r * head["cols"] + c, u - c, v - r)
+
+    def inside(cells, fu, fv):
+        """What the patch of a cell adds at fu, fv, 0 to 1."""
+        i = np.searchsorted(keys, cells)
+        k = np.where(keys[np.minimum(i, len(keys) - 1)] == cells, i + 1, 0)
+        a, b = np.minimum((fu * n + 1e-9).astype(int), n - 1), np.minimum((fv * n + 1e-9).astype(int), n - 1)
+        s, t = fu * n - a, fv * n - b
+        return (values[k, b, a] * (1 - s) + values[k, b, a + 1] * s) * (1 - t) + (values[k, b + 1, a] * (1 - s) + values[k, b + 1, a + 1] * s) * t
+    return at, big, inside, head
+
+
+def feet(raw, houses, box, scan, at):
+    """Places x, y at the foot of a wall or house where the game's ground is too high."""
+    found = []
+    for p in walls.lines3(raw, "Mur"):
+        if len(p) < 2 or not box.intersects(walls.flat(p)):
+            continue
+        q = walls.dense(p)
+        off = walls.across(q) * ASIDE
+        found.append(np.c_[q[:, :2] + off, q[:, :2] - off])
+    a, b = np.split(np.vstack(found), 2, axis=1)
+    here = shapely.contains_xy(box, *a.T) & shapely.contains_xy(box, *b.T)
+    a, b = a[here], b[here]
+    ya, yb = scan(a), scan(b)
+    foot = np.where((ya < yb)[:, None], a, b)[np.abs(ya - yb) > STEP]
+    rings = [np.asarray(shapely.segmentize(g.exterior, 2).coords) for h in houses for g in shapely.get_parts(h) if g.geom_type == "Polygon" and box.intersects(g)]
+    out = []
+    for ring in rings:
+        mid, d = (ring[1:] + ring[:-1]) / 2, np.diff(ring, axis=0)
+        n = np.c_[d[:, 1], -d[:, 0]] / np.maximum(np.hypot(*d.T), 1e-6)[:, None] * ASIDE
+        out.append(np.vstack([mid + n, mid - n]))
+    out = np.vstack(out)
+    out = out[shapely.contains_xy(box, *out.T)]
+    tree = shapely.STRtree(houses)
+    inside = np.zeros(len(out), bool)
+    inside[tree.query(shapely.points(out), predicate="intersects")[0]] = True
+    foot = np.vstack([foot, out[~inside]])
+    y = scan(foot)
+    over = at(foot) - np.maximum(y, 0)
+    if (y < PIT[0]).any():
+        over[cKDTree(foot[y < PIT[0]]).query(foot)[0] < PIT[1]] = 0
+    return foot[(over > WRONG) & (over < MOST)]
+
+
+def chosen(foot, segments, water):
+    """Those beside a street, on dry land, in no pit, and not alone."""
+    near = shapely.STRtree([line for s, line in segments if not s.get("tu") and not s.get("br")]).query(shapely.points(foot), predicate="dwithin", distance=STREET)[0]
+    on = np.zeros(len(foot), bool)
+    on[near] = True
+    on &= shapely.distance(water, shapely.points(foot)) > DRY
+    for w, s, e, n, *_ in PITS:
+        on &= ~((foot[:, 0] > w) & (foot[:, 0] < e) & (foot[:, 1] > s) & (foot[:, 1] < n))
+    foot = foot[on]
+    tree = cKDTree(foot)
+    return foot[tree.query_ball_point(foot, TOGETHER, return_length=True) >= FEWEST]
+
+
+def main(data, raw, area=AREA):
+    at, big, inside, head = ground(data)
+    size, cols, step = head["cell"], head["cols"], head["cell"] / N
+    layer = lambda name: json.loads((data / f"{name}.json").read_text())
+    box, scan = shapely.box(*area), Scan(raw)
+    houses = [shape(b["r"]) for b in layer("buildings")["buildings"]]
+    houses = [h for h in houses if box.intersects(h)]
+    water = shapely.union_all([shape(w["r"]) for w in layer("water")["water"] if w.get("r")])
+    segments = [(s, shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10)) for s in layer("roads")["segments"] if len(s["p"]) >= 4]
+    segments = [(s, line) for s, line in segments if box.intersects(line)]
+    foot = chosen(feet(raw, houses, box, scan, at), segments, water)
+    spread = np.array([[dx, dy] for dx in (-4, 0, 4) for dy in (-4, 0, 4)])
+    cells = {tuple(c) for c in np.floor(((foot[:, None] + spread) * [1, -1] - [head["x0"], head["z0"]]) / size).astype(int).reshape(-1, 2)}
+    cells = np.array(sorted((r, c) for c, r in cells))
+    print(f"{len(foot)} places at the foot of walls and houses, {len(cells)} cells")
+
+    j, i = np.mgrid[0:N + 1, 0:N + 1]
+    nodes = np.stack([(cells[:, 1, None, None] * N + i), (cells[:, 0, None, None] * N + j)], axis=-1)
+    unique, back = np.unique(nodes.reshape(-1, 2), axis=0, return_inverse=True)
+    p = unique * [step, -step] + [head["x0"], -head["z0"]]
+    old = at(p)
+    points = shapely.points(p)
+
+    # The scan, as low as it is within SHIFT where it has an edge. Houses are left out: below them it is only a guess.
+    turn = np.arange(8) * np.pi / 4
+    ring = np.vstack([[[0, 0]], np.c_[np.cos(turn), np.sin(turn)] * SHIFT, np.c_[np.cos(turn), np.sin(turn)] * SHIFT / 2])
+    spots = (p[:, None] + ring).reshape(-1, 2)
+    y = np.maximum(scan(spots), 0)  # as low as the city's ground goes
+    tree = shapely.STRtree(houses)
+    y[tree.query(shapely.points(spots), predicate="intersects")[0]] = np.nan
+    y = y.reshape(len(p), -1)
+    open_ = ~np.isnan(y).all(axis=1)
+    y = y[open_]
+    low, high = np.nanmin(y, axis=1), np.nanmax(y, axis=1)
+    middle = np.where(np.isnan(y[:, 0]), low, y[:, 0])
+    want = middle + (low - middle) * smooth((high - low - EDGE[0]) / (EDGE[1] - EDGE[0]))
+    away, k = cKDTree(p[open_]).query(p)
+    want = want[k]  # inside a house as outside its nearest wall
+
+    fade = lambda d, span: smooth((np.minimum(d, 1e3) - span[0]) / (span[1] - span[0]))
+    much = 1 - fade(cKDTree(foot).query(p)[0], REACH)
+    much *= 1 - fade(away, (INSIDE, INSIDE + 2))
+    much *= fade(shapely.distance(water, points), SHORE)
+    for s, line in segments:
+        under = s.get("br") or s.get("tu") or s.get("lv")
+        half, span = half_width(s)[1] if s["t"] == "rail" or s["c"] in WIDTH else 0, BRIDGE if under else LANE
+        if not half and not under:  # a path or steps
+            continue
+        near = np.flatnonzero(shapely.dwithin(line, points, half + span[1]))
+        much[near] *= fade(shapely.distance(line, points[near]) - half, span)
+    # Cells where next to nothing would move get no patch, and along those that have none it is 0.
+    each = lambda v: v[back.ravel()].reshape(len(cells), N + 1, N + 1)
+    worth = np.abs(each((want - old) * much)).max(axis=(1, 2)) > WORTH
+    much *= smooth(to_others(unique / N, cells[worth]) * size / SEAM)
+    move = (want - old) * much
+    patch, move = each(np.round((old - big(p) + move) * 100).astype(int))[worth], each(move)[worth]
+    keep(data, cells[worth, 0] * cols + cells[worth, 1], patch)
+    print(f"{worth.sum()} sharp patches; the ground moves {move.min():.1f} to {move.max():.1f} m")
+
+
+def to_others(at, cells):
+    """How far places at column, row lie from the nearest cell that is not one of `cells`, (row, column) each; in cells, 9 where none of the nine round them is."""
+    first = cells.min(axis=0) - 2
+    ours = np.zeros(cells.max(axis=0) - first + 3, bool)
+    ours[tuple((cells - first).T)] = True
+    u, v = at[:, 0] - first[1], at[:, 1] - first[0]
+    c, r = np.floor(u + 1e-9).astype(int), np.floor(v + 1e-9).astype(int)
+    out = np.full(len(at), 9.0)
+    for rr, cc in ((r + i, c + k) for i in (-1, 0, 1) for k in (-1, 0, 1)):
+        beyond = (rr < 0) | (cc < 0) | (rr >= ours.shape[0]) | (cc >= ours.shape[1])
+        other = beyond | ~ours[np.clip(rr, 0, ours.shape[0] - 1), np.clip(cc, 0, ours.shape[1] - 1)]
+        away = np.hypot(np.maximum(np.maximum(cc - u, u - cc - 1), 0), np.maximum(np.maximum(rr - v, v - rr - 1), 0))
+        out = np.where(other, np.minimum(out, away), out)
+    return out
+
+
+def keep(data, cells, patch):
+    """Puts these behind the other patches of terrain-fine.bin."""
+    fine, n = read(data / "terrain-fine.bin")
+    at = np.array(sorted(fine))
+    body = gzip.decompress(pack_patches(at, np.array([fine[c] for c in at]), n)) + gzip.decompress(pack_patches(cells, patch, N))
+    (data / "terrain-fine.bin").write_bytes(pack(body))
+
+
+if __name__ == "__main__":
+    main(*[pathlib.Path(a) for a in (sys.argv[1:] + ["public/data", "data-raw"][len(sys.argv) - 1:])[:2]])
