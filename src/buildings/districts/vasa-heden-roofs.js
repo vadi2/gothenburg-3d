@@ -27,12 +27,12 @@ export const LOOKS = {
 /** [x east, y north, look, height in metres, 2 to use it even so] */
 const HOUSES = [[-46, -1235, 'slateVilla', 6.6, 2], [-469, -671, 'solarFlats'], [210, -712, 'twoRoofs'], [240, -690, 'twoRoofs']];
 
-export function settle(buildings, chance) {
+export function settle(buildings) {
   for (const b of buildings) {
     const line = houseAt(ROOFS, b.r[0]);
     if (!line) continue;
     [, , b.rc] = line;
     if (line[3]) b.rs = line[3];
   }
-  return settlePostwar(buildings, HOUSES, chance);
+  return settlePostwar(buildings, HOUSES);
 }

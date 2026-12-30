@@ -19,7 +19,7 @@ export default [
 const lean = (f, hex, ...q) => { const n = q.pop(); f.quad(hex, ...q, n); f.quad(hex, ...q, n.map((v) => -v)); };
 const mid = (e) => [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2];
 
-function maria(p, f, drop) {
+function maria(p, f, drop, ground) {
   const EAVE = 6.6, w = { frame: DARK, fw: 0.07, bars: [2, 4], bar: DARK, arch: true, sill: 0.1, lit: 0.5 };
   const block = (r, eave, wall) => { f.band(r, -drop, 0.5, 0.1, PLINTH); f.walls(r, 0.5, eave, wall); f.band(r, eave - 0.42, eave - 0.26, 0.12, TRIM); f.band(r, eave - 0.26, eave, 0.34, TRIM); return edges(r); };
   // The nave under a hipped roof of green sheet.
@@ -40,9 +40,9 @@ function maria(p, f, drop) {
     const rings = [[2.3, 0], [2.05, 0.42], [1.6, 0.85], [0.9, 1.25], [0.02, 1.45]].map(([h, y]) => [sq(h), T + y]);
     for (let k = 0; k + 1 < rings.length; k++) { const [q, y0] = rings[k], [r, y1] = rings[k + 1]; q.forEach((v, i) => { const j = (i + 1) % 4; f.quad(GREEN, [v[0], y0, v[1]], [q[j][0], y0, q[j][1]], [r[j][0], y1, r[j][1]], [r[i][0], y1, r[i][1]], [0, 1, 0]); }); }
     p.box(0.16, 2.1, 0.16, IRON, X, T + 2.4, Z); p.box(0.16, 0.16, 1.15, IRON, X, T + 2.75, Z); }
-  // White porches in the middle of both long sides, each with a door and a gable of its own.
+  // White porches in the middle of both long sides, each with a door and a gable of its own. The street to the south lies over a metre lower, and there is no room for a stair: that door stands at its level.
   for (const [r, z, s, y] of [[rect(-0.8, 5.05, 6.4, 8.95), 8.95, 1, 4.4], [rect(-0.8, 5.05, -7.9, -6), -7.9, -1, 4.6]]) {
-    block(r, y, WHITE); f.pediment(2.12, z, 0, s, 5.85, y + 0.15, 1.5, 2.2, WHITE, TRIM, GREEN, 0.34); f.window(2.12, z, 0, s, 0.12, 1.4, 3, { arch: true, glass: DOOR, panes: true, frame: RAIL, fw: 0.1, bars: [1, 1], bar: RAIL, depth: 0.18, proud: 0.05 }); p.steps(2.12, z + 0.02 * s, 0, s, 2, 0.12, 0.35);
+    block(r, y, WHITE); f.pediment(2.12, z, 0, s, 5.85, y + 0.15, 1.5, 2.2, WHITE, TRIM, GREEN, 0.34); const sill = ground(2.12, z + 0.5 * s) + 0.16; f.window(2.12, z, 0, s, sill, 1.4, sill < -0.5 ? 3.4 : 3, { arch: true, glass: DOOR, panes: true, frame: RAIL, fw: 0.1, bars: [1, 1], bar: RAIL, depth: 0.18, out: 0.1, proud: 0.12 }); p.steps(2.12, z + 0.02 * s, 0, s, 2, sill, 0.35);
   }
   // Sacristy at the back.
   block(rect(8.15, 12.9, -10.45, -6), 2.7, BRICK); lean(f, GREEN, [7.8, 2.72, -10.8], [13.25, 2.72, -10.8], [13.25, 4.1, -6.2], [7.8, 4.1, -6.2], [0, 1, -0.2]); for (const [x, s] of [[8.15, -1], [12.9, 1]]) f.tri(BRICK, [x, 2.7, -10.45], [x, 2.7, -6.2], [x, 4.02, -6.2], [s, 0, 0]);
