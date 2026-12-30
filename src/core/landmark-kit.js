@@ -568,17 +568,15 @@ float hall(vec3 v, vec3 n) {
   float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = (1.0 - smoothstep(0.1, 0.35, px)) * step(abs(dot(n, Y)), 0.3), glow = 0.42 + 0.6 * sNoise(vSurf * 0.45 + 11.0);
   if (near <= 0.0) return glow; // from afar, and in glass roofs
   vec2 into = -vec2(dot(v, cross(Y, n)), dot(v, Y)) / max(dot(v, n), 0.2), back = vSurf + into * 11.0;
-  float light = 0.2 + 0.28 * sNoise(back * 0.22 + 5.0) + 0.1 * sNoise(back * 1.3 + 41.0);
-  for (int i = 2; i >= 0; i--) { // from the back to the front: what is nearer hides what is behind it
-    float deep = 1.5 + 3.5 * float(i), soft = px * (1.0 + 0.12 * deep) + 0.02;
-    vec2 at = vSurf + into * (deep + 1.2), hang = vec2((fract(at.x / 3.0) - 0.5) * 3.0, fract(at.y / 5.0) * 5.0 - 3.3);
-    if (i > 0) {
-      vec2 q = vSurf + into * deep, bar = vec2(abs(fract(q.x / 6.0) - 0.5) * 6.0 - 0.17, abs(fract(q.y / 5.0) - 0.88) * 5.0 - 0.13);
-      light = mix(0.17 + 0.05 * float(i), light, smoothstep(-soft, soft, min(bar.x, bar.y)));
-    }
+  float up = fract(back.y / 5.0) * 5.0, light = (0.16 + 0.16 * sNoise(back * 0.3 + 5.0) + 0.05 * up) * mix(0.45, 1.0, smoothstep(1.0, 1.15, up + 0.5 * step(0.6, sHash(vec2(floor(back.x / 2.3), 7.0))))); // counters along the foot of it
+  for (int i = 1; i >= 0; i--) { // from the back to the front: what is nearer hides what is behind it
+    float deep = 3.0 + 4.0 * float(i), soft = px * (1.0 + 0.12 * deep) + 0.02;
+    vec2 at = vSurf + into * (deep + 1.5), hang = vec2((fract(at.x / 3.0) - 0.5) * 3.0, fract(at.y / 5.0) * 5.0 - 3.3), q = vSurf + into * deep;
     float d = length(hang * vec2(1.0, 1.3)), cord = smoothstep(soft, 0.0, abs(hang.x)) * step(0.0, hang.y) * step(hang.y, 1.0);
     light *= 1.0 - 0.35 * cord * smoothstep(0.06, 0.02, px);
-    light += (1.5 * (1.0 - smoothstep(0.17, 0.19 + soft, d)) + 0.42 * exp(-d * 1.7)) * (1.0 - 0.15 * float(i));
+    light += (1.5 * (1.0 - smoothstep(0.17, 0.19 + soft, d)) + 0.3 * exp(-d * 1.5)) * (1.0 - 0.3 * float(i));
+    float bar = min(abs(fract(q.x / 6.0) - 0.5) * 6.0 - 0.17, abs(fract(q.y / 5.0) - 0.88) * 5.0 - 0.13); // pillars and beams
+    light = mix(0.07 + 0.05 * float(i), light, smoothstep(-soft, soft, bar));
   }
   return mix(glow, light, near);
 }
