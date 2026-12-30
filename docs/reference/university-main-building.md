@@ -1,6 +1,6 @@
 # The university's main building in Vasaparken
 
-(261,953) is the middle of the front, which looks north-west to Vasaplatsen. Built 1904 to 1907, architects Ernst Torulf and Erik Hahr, listed since 1993. Row 216; the game's version is `src/features/landmarks/university.js`.
+(261,953) is the middle of the front, which looks north-west to Vasaplatsen. Built 1904 to 1907, architects Ernst Torulf and Erik Hahr, listed since 1993. Right in the game since #2656 (was row 216); the game's version is `src/features/landmarks/university.js`.
 
 Sources: the book the college printed for the opening, [hogskola-1907], **with the architects' plans and sections to scale** (the best thing to build from; both architects died more than 70 years ago): pages 30, 31 and 36 to 38, files 0044, 0045 and 0050 to 0052, "full size" under each. Four photos in [vasa-report], printed page 25, and one in [university-lion]. The city's aerial photos of 2021 and 2025 (air).
 **Seen** in a photo unless marked: (w) written in the book, (m) measured in its drawings, about 0.2 m exact, (d) our map data, (a) assumed.

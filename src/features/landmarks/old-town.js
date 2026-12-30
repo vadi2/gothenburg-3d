@@ -1,7 +1,8 @@
 // The old town inside the moat: Börsen and the town hall at Gustaf Adolfs torg, Tyska kyrkan and the East India House
 // (city museum). Outlines come from the map data. Each function says what follows
-// drawings or photos; the rest is an interpretation of the general appearance, not a survey.
+// drawings or photos; the rest is an interpretation of the general appearance, not a survey. The roofs follow aerial photos.
 import { C, paint } from '../../core/landmark-kit.js';
+import { hash01 } from '../../core/geo.js';
 import { at, edges, outside, rect } from './facade.js';
 
 const plaster = (hex) => paint(hex, 'ochre'), brick = (hex) => paint(hex, 'brick'), metal = (hex) => paint(hex, 'copper'), stone = (hex) => paint(hex, 'step');
@@ -31,12 +32,20 @@ function statue(p, x, y, z, hex, k = 1.25) {
  * order of columns, statues before the attic. Proportions from the elevations in the owner's published building history. */
 function borsen(p, f, drop) {
   const D = 50.4, main = rect(-15.5, 15.5, -D, 0), [back, right, front, left] = edges(main), BASE = 0.9, LOW = 7.2, FLOOR = 8.55, TOP = 13.25, CORN = 14.95;
-  const LIME = plaster('#efebe1'), FIELD = plaster('#dcd3c6'), JOINT = plaster('#a9a49a'), PLINTH = paint('#b5afa6', 'granite'), OAK = paint('#8c5936', 'wood'), SASH = paint('#24332c', 'wood'), TIN = metal('#5a6062');
+  const LIME = plaster('#efebe1'), FIELD = plaster('#dcd3c6'), JOINT = plaster('#a9a49a'), PLINTH = paint('#b5afa6', 'granite'), OAK = paint('#8c5936', 'wood'), SASH = paint('#24332c', 'wood'), TIN = metal('#919c94'), STREAK = metal('#78847d'), SUNK = metal('#69756f'), PANE = paint('#4a565c', 'pane');
   f.walls(main, -drop, BASE, PLINTH); f.walls(main, BASE, FLOOR, LIME); f.walls(main, FLOOR, CORN, FIELD);
   f.band(main, BASE - 0.1, BASE + 0.05, 0.1, PLINTH);
   f.band(main, LOW, 7.55, 0.14, LIME); f.band(main, 7.55, 7.75, 0.34, LIME); f.band(main, FLOOR - 0.12, FLOOR, 0.14, LIME);
   f.band(main, TOP, 13.65, 0.16, LIME); f.band(main, 13.65, 14.3, 0.1, LIME); f.band(main, 14.3, 14.5, 0.3, LIME); f.band(main, 14.6, CORN, 0.65, LIME);
   f.hip(-15.5, 15.5, -D, 0, CORN, 19.4, TIN, { over: 0, end: 14 });
+  { // Old sheet with dark streaks down both long slopes, some thirty small roof windows, and a sunk part with upright lights at the north end.
+    const y = (x, z) => Math.min(19.4 - (Math.abs(x) * 4.45) / 15.5, CORN + ((D + z) * 4.45) / 14, CORN - (z * 4.45) / 14), up = [0, 1, 0];
+    const patch = (hex, x0, x1, z0, z1, d) => f.quad(hex, [x0, y(x0, z0) + d, z0], [x1, y(x1, z0) + d, z0], [x1, y(x1, z1) + d, z1], [x0, y(x0, z1) + d, z1], up);
+    const some = (i, k) => hash01(`streak${i},${k}`);
+    for (let i = 0; i < 64; i++) { const s = i % 2 ? 1 : -1, z = -10.5 - some(i, 1) * 27, a = 1.9 + some(i, 2) * 6, b = Math.min(15.2, a + 2.5 + some(i, 3) * 8); patch(STREAK, s * a, s * b, z, z + 0.12 + some(i, 4) * 0.55, 0.03); }
+    for (const [x, z] of [[-5, -37], [-7.6, -32.5], [-11.1, -37], [-9.4, -35], [6.1, -32], [5.9, -26.8], [6.2, -21.9], [-12.5, -20.1], [4.2, -18.6], [4, -14.6], [8.4, -13.6], [-6.4, -14], [-9.6, -11.4], [-6.6, -27], [11.4, -35], [11.8, -28.4], [12.2, -20], [-12.4, -27.5], [-12.6, -14.6], [9.2, -38.4], [9, -24.6], [-9.4, -22.8]]) { patch(SUNK, x - 0.62, x + 0.62, z - 0.5, z + 0.5, 0.08); patch(PANE, x - 0.45, x + 0.45, z - 0.35, z + 0.35, 0.12); }
+    patch(SUNK, -8, 5, -49.4, -43.6, 0.03);
+    for (let i = 0; i < 6; i++) { const x = -5.6 + i * 1.6; f.walls(rect(x - 0.6, x + 0.6, -48, -45.4), 15.5, 17.7, PANE); f.quad(TIN, [x - 0.68, 17.7, -48.1], [x + 0.68, 17.7, -48.1], [x + 0.68, 17.7, -45.3], [x - 0.68, 17.7, -45.3], up); } }
   for (const [t0, t1] of [[19.3, 23.5], [24.4, 27.1], [28, 32.2]]) { f.walls(rect(-1.6, 1.6, -t1, -t0), 18.7, 19.5, TIN); f.hip(-1.6, 1.6, -t1, -t0, 19.5, 20.1, paint('#93a3a8', 'glass'), { over: 0.1, end: 0, wall: TIN }); }
   /** A wall with its openings, `ts` metres along it; those in `doors` get no window on the ground floor. The ground is level round the house. */
   const face = (e, ts, doors = []) => {
@@ -138,7 +147,7 @@ export function strip(f, x, z, nx, nz, w, y0, y1, d, hex) {
 }
 
 /** Rådhuset: the old town hall with its stone portico, and Gunnar Asplund's 1930s extension with its raised frame.
- * Heights are read off a photo of the front, scaled by the 33 m the map gives it. The courtyards and the back are guesses. */
+ * Heights are read off a photo of the front, scaled by the 33 m the map gives it. The courtyards' walls and the back are guesses. */
 function radhuset(p, f, drop) {
   const BASE = 2.4, FIRST = 6.6, ARCH = 13.8, EAVE = 15.9;
   const LIGHT = plaster('#cccdc7'), JOINT = plaster('#8f908b'), PANEL = plaster('#e5cf9b'), SAND = stone('#c0b8a6'), DARK = paint('#6d6a66', 'granite'), SASH = paint('#2f4238', 'wood'), IRON = paint('#22262a', 'copper');
@@ -147,7 +156,10 @@ function radhuset(p, f, drop) {
   f.band(old, BASE - 0.12, BASE + 0.08, 0.13, STONE);
   f.band(old, 6.2, 6.45, 0.2, LIGHT); f.band(old, 6.45, 7, 0.09, LIGHT); f.band(old, 7, 7.12, 0.16, LIGHT);
   f.band(old, ARCH, 14.25, 0.2, LIGHT); f.band(old, 14.25, 15.1, 0.14, LIGHT); f.band(old, 15.1, 15.35, 0.32, LIGHT); f.band(old, 15.5, EAVE, 0.85, LIGHT);
-  f.courtRoof(old, yard, EAVE, 18.3, BLACK_TIN, 0.85);
+  // Round the yard a different roof on every slope: grey sheet, copper by the church, pale sheet by the canal, tiles inside.
+  const SHEET = metal('#7c8085'), PALE_SHEET = metal('#c3c1bb'), BROWNRED = paint('#7f5044', 'tile'), ORANGE = paint('#b8703f', 'tile');
+  f.courtRoof(old, yard, EAVE, 18.3, (i, inward) => (inward ? [SHEET, SHEET, ORANGE, BROWNRED] : [VERDIGRIS, SHEET, BLACK_TIN, PALE_SHEET])[i], 0.85);
+  for (const z of [-17.5, -26.5]) { f.walls(rect(-10.9, -7.5, z - 0.9, z + 0.9), 16.2, 17.7, VERDIGRIS); f.hip(-10.9, -7.5, z - 0.9, z + 0.9, 17.7, 18.3, VERDIGRIS, { over: 0.1, end: 0, wall: VERDIGRIS }); f.window(-7.5, z, 1, 0, 16.5, 0.9, 1, { frame: LIGHT, fw: 0.08, out: 0.03, bar: SASH, bars: [1, 1] }); }
   const sash = { bar: SASH, bars: [1, 2], lit: 0.35 }, upper = { ...sash, frame: LIGHT, fw: 0.2 };
   /** One side: `n` bays, of which `mid` in the middle carry the small pediments; `low(i)` = no ground-floor window here. */
   const side = (e, n, mid, piers, low, extra = []) => {
@@ -176,7 +188,7 @@ function radhuset(p, f, drop) {
 
   // Middle of the front: half columns under a pediment with a carved relief round the clock.
   for (const x of mid) { p.cyl(0.4, 0.46, 5.8, 14, SAND, x, 10.4, 0.2); p.box(1.15, 0.38, 0.75, SAND, x, 7.3, 0.25); p.cyl(0.6, 0.42, 0.35, 14, SAND, x, 13.42, 0.2); p.box(1.2, 0.2, 0.75, SAND, x, 13.7, 0.25); }
-  f.pediment(0, 0.25, 0, 1, 12.1, EAVE, 2.2, 7, PANEL, LIGHT, BLACK_TIN, 0.7);
+  f.pediment(0, 0.25, 0, 1, 12.1, EAVE, 2.2, 7, PANEL, LIGHT, VERDIGRIS, 0.7);
   p.disc(0.72, C.gold, 0, EAVE + 1.02, 0.32, 0, 1, 0.06); f.clock(0, 0.36, 0, 1, EAVE + 1.02, 0.52);
   for (const s of [-1, 1]) { // reclining figures and foliage, only as raised shapes
     p.limb([s * 1.0, EAVE + 0.95, 0.34], [s * 1.9, EAVE + 0.4, 0.4], 0.24, 0.2, WHITE, 7); p.limb([s * 1.9, EAVE + 0.4, 0.4], [s * 3.1, EAVE + 0.3, 0.34], 0.19, 0.1, WHITE, 7);
@@ -215,7 +227,11 @@ function radhuset(p, f, drop) {
   const ext = [[16.5, -42.5], [39.6, -44.4], [40, -2.1], [16.5, -1.2]], court = rect(23.9, 31, -36.8, -7.8);
   const PALE_PINK = plaster('#f0e4d4'), FRAME = plaster('#ecdfce'), BROWN = paint('#6a4a33', 'wood'), TOP = 15.4;
   f.walls(ext, -drop, TOP, PALE_PINK); f.walls(court, -drop, TOP, PALE_PINK, true);
-  f.band(ext, TOP - 0.18, TOP, 0.34, FRAME); f.courtRoof(ext, court, TOP, 16.7, BLACK_TIN, 0.34);
+  f.band(ext, TOP - 0.18, TOP, 0.34, FRAME); f.courtRoof(ext, court, TOP, 16.7, SHEET, 0.34);
+  { const [x0, x1, z0, z1] = [23.9, 27.2, -36.8, -9.5], y = 11.2, up = [0, 1, 0]; // a white roof over the southern half of the yard
+    f.quad(PALE_PINK, [x1, -drop, z0], [x1, -drop, z1], [x1, y, z1], [x1, y, z0], [1, 0, 0]); f.quad(PALE_PINK, [x0, -drop, z1], [x1, -drop, z1], [x1, y, z1], [x0, y, z1], [0, 0, 1]); f.quad(metal('#d9d9d3'), [x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], up);
+    // Five saw-tooth lights along the west edge: glass to the north, sheet to the south.
+    for (let i = 0; i < 5; i++) { const x = 20.2 + i * 3.6, a = -42.6, b = -39.6, low = TOP + 0.15, top = 17.5; f.quad(SHEET, [x - 1.5, low, a], [x - 1.5, low, b], [x + 1.1, top, b], [x + 1.1, top, a], up); f.quad(paint('#7f959c', 'pane'), [x + 1.1, low, a], [x + 1.1, low, b], [x + 1.1, top, b], [x + 1.1, top, a], [1, 0, 0]); for (const [z, n] of [[a, -1], [b, 1]]) f.tri(SHEET, [x - 1.5, low, z], [x + 1.1, low, z], [x + 1.1, top, z], [0, 0, n]); } }
   const e = edges(ext), sq = e[2], timber = { frame: BROWN, fw: 0.09, out: 0.04, lit: 0.4, depth: 0.12 };
   for (const [wall, n] of [[sq, 6], [e[1], 11], [e[0], 6]]) {
     const s = wall.len / n, flip = wall === sq ? 1 : -1, N = wall.n; // towards the old house
@@ -381,27 +397,35 @@ export const oval = (rx, ry, n = 12) => Array.from({ length: n }, (_, i) => [Mat
 export const leaf = (l, w, angle) => [[-l / 2, 0], [-l * 0.3, w * 0.42], [l * 0.05, w / 2], [l / 2, 0], [l * 0.05, -w / 2], [-l * 0.3, -w * 0.42]].map(([x, y]) => [x * Math.cos(angle) - y * Math.sin(angle), x * Math.sin(angle) + y * Math.cos(angle)]);
 
 /** Ostindiska huset (city museum): brown-yellow brick on a lighter arcaded ground floor, limestone frieze, one triangular and
- * two segmental pediments towards the canal, copper mansard roof round two courtyards. The front follows a photo; storey
- * heights are estimated from it, the courtyards and the other sides are guesses. The inscription on the frieze is left out. */
+ * two segmental pediments towards the canal, copper mansard roof round a courtyard. The front follows a photo; storey
+ * heights are estimated from it. The court and the roofs follow aerial photos and the map, its walls and the other sides are guesses. The inscription on the frieze is left out. */
 function ostindiska(p, f, drop) {
   const EAVE = 16.2, W = 34.1, D = -55.3, BAND = 4.75;
-  const outer = rect(-W, W, D, 0), yards = [rect(-21.8, -4.8, -37.5, -12.2), rect(4.7, 22.8, -38.1, -12.2)], [back, right, front, left] = edges(outer);
+  const outer = rect(-W, W, D, 0), yard = [[-21.8, -37.9], [-4.8, -37.9], [-4.8, -33.2], [6.6, -33.2], [6.6, -37.9], [22.8, -37.9], [22.8, -12.2], [-21.8, -12.2]], [back, right, front, left] = edges(outer);
   const UP = brick('#8c7a67'), GROUND = brick('#c0a585'), LIME = stone('#c9bbae'), SASH = paint('#26382f', 'wood'), REDGRANITE = paint('#a08a80', 'granite'), JOINT = brick('#5c4f42');
   f.walls(outer, -drop, 0.9, REDGRANITE); f.walls(outer, 0.9, BAND, GROUND); f.walls(outer, BAND, EAVE, UP);
   f.band(outer, BAND, 5.1, 0.16, LIME); f.band(outer, EAVE - 1.3, EAVE - 0.25, 0.1, LIME); f.band(outer, EAVE - 1.42, EAVE - 1.3, 0.2, LIME); f.band(outer, EAVE - 0.25, EAVE, 0.55, LIME);
-  for (const y of yards) f.walls(y, -drop, EAVE, UP, true);
+  f.walls(yard, -drop, EAVE, UP, true);
   // Mansard: a steep lower slope all round, a shallow hipped top on each wing.
-  const SKIRT = 3.4, IN = 2.6, over = 0.6, zf = -12.2, zb = -37.8;
-  const wing = (x0, x1, z0, z1) => { // steep skirt and flat-pitched top over one wing
-    p.walls(rect(x0 - over, x1 + over, z0 - over, z1 + over), EAVE, EAVE + SKIRT, VERDIGRIS, rect(x0 + IN, x1 - IN, z0 + IN, z1 - IN));
-    f.hip(x0 + IN, x1 - IN, z0 + IN, z1 - IN, EAVE + SKIRT, EAVE + SKIRT + 1.6, VERDIGRIS, { over: 0 });
+  const SKIRT = 3.4, IN = 2.6, over = 0.6, zf = -12.2, zb = -37.9, SHEET = metal('#a7b3b5'), PANE = paint('#7f959c', 'pane');
+  const wing = (x0, x1, z0, z1, hex = VERDIGRIS) => { // steep skirt and flat-pitched top over one wing
+    p.walls(rect(x0 - over, x1 + over, z0 - over, z1 + over), EAVE, EAVE + SKIRT, hex, rect(x0 + IN, x1 - IN, z0 + IN, z1 - IN));
+    f.hip(x0 + IN, x1 - IN, z0 + IN, z1 - IN, EAVE + SKIRT, EAVE + SKIRT + 1.6, hex, { over: 0 });
   };
-  for (const [z0, z1] of [[zf, 0], [D, zb]]) { // raised strip with roof lights along the long wings
-    const m = (z0 + z1) / 2, y = EAVE + SKIRT + 0.6;
-    f.walls(rect(-W + 9, W - 9, m - 1.7, m + 1.7), y, y + 1.2, VERDIGRIS); f.hip(-W + 9, W - 9, m - 1.7, m + 1.7, y + 1.2, y + 1.6, VERDIGRIS, { over: 0.15, end: 1.7 });
-    for (let i = -7; i <= 7; i++) if (i % 3) for (const s of [-1, 1]) f.quad(paint('#7f959c', 'glass'), [i * 3 - 1.1, y + 0.55, m + s * 1.72], [i * 3 + 1.1, y + 0.55, m + s * 1.72], [i * 3 + 1.1, y + 1.1, m + s * 1.72], [i * 3 - 1.1, y + 1.1, m + s * 1.72], [0, 0, s]);
-  }
-  wing(-W, W, zf, 0); wing(-W, W, D, zb); wing(-W, -21.8, D, 0); wing(22.8, W, D, 0); wing(-4.8, 4.7, D, 0);
+  wing(-W, W, zf, 0); wing(-W, -21.8, D, 0); wing(22.8, W, D, 0); wing(-22.4, 23.4, D, zb, SHEET);
+  { // In the yard the north wing steps forward under a small pyramid with glass on its south side; behind that a field of roof glass.
+    const [x0, x1, z0, z1] = [-5.2, 7, -40, -32.8], c = [0.9, EAVE + 3.2, -35.6], P = (x, z) => [x, EAVE, z], up = [0, 1, 0], m = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+    for (const z of [z0, z1]) f.tri(SHEET, P(x0, z), P(x1, z), c, up); f.tri(SHEET, P(x0, z0), P(x0, z1), c, up); f.tri(SHEET, P(x1, z0), P(x1, z1), c, up); f.quad(LIME, P(x0, z0), P(x1, z0), P(x1, z1), P(x0, z1), [0, -1, 0]);
+    const lift = (v) => [v[0], v[1] + 0.05, v[2] + 0.03]; f.tri(PANE, lift(m(P(x0, z1), c, 0.16)), lift(m(P(x1, z1), c, 0.16)), lift(m(P(0.9, z1), c, 0.95)), up);
+    const roof = (z) => EAVE + SKIRT + 1.6 * (1 - Math.abs(z + 46.6) / 6.1), field = (hex, a, b, d) => f.quad(hex, [a, roof(-45.6) + d, -45.6], [b, roof(-45.6) + d, -45.6], [b, roof(-41) + d, -41], [a, roof(-41) + d, -41], up);
+    field(SASH, -1.72, 3.52, 0.1); field(PANE, -1.6, 3.4, 0.14);
+    for (const x of [-0.35, 0.9, 2.15]) field(SASH, x - 0.04, x + 0.04, 0.17); }
+  for (const x of [-2.1, 0, 2.1]) { const y = EAVE + SKIRT + 1.3, m = zf / 2; f.walls(rect(x - 0.95, x + 0.95, m - 1.1, m + 1.1), y - 0.4, y + 0.7, VERDIGRIS); f.hip(x - 0.95, x + 0.95, m - 1.1, m + 1.1, y + 0.7, y + 1.3, PANE, { over: 0.05 }); } // the light in three parts on the south wing's ridge
+  { // On the yard's south side a low building with a flat roof, and in its north-east corner a round basin among shrubs.
+    const low = rect(-4, 5.1, -21.6, -12.2), y = 6.8, g = p.ground(14.2, -30.1);
+    f.walls(low, -drop, y, UP); f.band(low, y - 0.3, y + 0.15, 0.15, LIME); f.quad(paint('#7f8583', 'roofing'), [-4, y, -21.6], [5.1, y, -21.6], [5.1, y, -12.2], [-4, y, -12.2], [0, 1, 0]);
+    for (const e of edges(low)) if (e.n[1] <= 0) f.row(e, 4, p.ground(...at(e, e.len / 2, 0.5)) + 0.9, 1.3, 2, { frame: SASH, fw: 0.07, out: 0.03, bar: SASH, bars: [1, 2], lit: 0.4 });
+    p.lathe([[1.6, -0.4], [1.6, 0.42], [1.3, 0.42], [1.3, 0.2]], 24, REDGRANITE, 14.2, g, -30.1); p.cyl(1.32, 1.32, 0.04, 24, paint('#5d7276', 'pane'), 14.2, g + 0.24, -30.1); }
   const sash = { frame: SASH, fw: 0.07, out: 0.03, bar: SASH, bars: [1, 3], lit: 0.3, depth: 0.28 };
   const opening = (e, t, y, w, h, g, o) => { // follows rising ground; left out where the storey is buried
     const [X, Z] = at(e, t), sill = Math.max(y, g + 0.6), left = y + h - sill;
@@ -418,7 +442,7 @@ function ostindiska(p, f, drop) {
     f.drains(e, 0.8 + s * 3, -drop, EAVE - 1.42, { out: 0.2 });
   };
   side(right, 15); side(left, 15); side(back, 19);
-  for (const y of yards) for (const { a, b, n, len } of edges(y)) { const e = { a, b, len, n: [-n[0], -n[1]] }, k = Math.round(len / 3.6), ground = outside(p, e); for (let i = 0; i < k; i++) { const t = (len * (i + 0.5)) / k; opening(e, t, 1.9, 1.3, 2.3, ground(t), sash); } f.row(e, k, 5.6, 1.3, 2.5, sash); f.row(e, k, 9.9, 1.3, 2.2, sash); f.row(e, k, 13.1, 1.25, 1.2, { ...sash, bars: [1, 1] }); }
+  for (const { a, b, n, len } of edges(yard)) { if (len < 5) continue; const e = { a, b, len, n: [-n[0], -n[1]] }, k = Math.round(len / 3.6), ground = outside(p, e), behind = (i) => len > 40 && (i === 5 || i === 6); /* where the low building stands */ for (let i = 0; i < k; i++) { const t = (len * (i + 0.5)) / k; if (!behind(i)) opening(e, t, 1.9, 1.3, 2.3, ground(t), sash); } f.row(e, k, 5.6, 1.3, 2.5, { ...sash, skip: behind }); f.row(e, k, 9.9, 1.3, 2.2, sash); f.row(e, k, 13.1, 1.25, 1.2, { ...sash, bars: [1, 1] }); }
 
   // Canal front, from the left: three bays, one that steps forward, three, five in the middle, and the same mirrored.
   const quoin = (cx, zz) => { // brick pier with sunk courses
@@ -472,5 +496,5 @@ function ostindiska(p, f, drop) {
     relief(f, x, y, mz + 0.1, leaf(1.05 * k + 0.2, 0.5 * k, s * -0.3), 0.15 * k + 0.03, LIME);
     relief(f, x + s * 0.15, y + 0.42 * k, mz + 0.1, leaf(0.75 * k, 0.32 * k, s * 0.7), 0.12 * k + 0.02, LIME); relief(f, x + s * 0.1, y - 0.45 * k, mz + 0.1, leaf(0.75 * k, 0.34 * k, s * -1.1), 0.12 * k + 0.02, LIME);
   }
-  for (const [x, z] of [[-28, -46], [28, -46], [0, -46]]) f.chimney(x, z, 18, 22.6, 1.1, 2, UP);
+  for (const [x, z] of [[-28, -46], [28, -46], [8.5, -46.6]]) f.chimney(x, z, 18, 22.6, 1.1, 2, UP);
 }
