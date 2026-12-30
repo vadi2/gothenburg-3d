@@ -91,17 +91,17 @@ def ways_of(segments, real, kind):
 
 def ground_now(data):
     """The ground that the game has, terrain.bin and terrain-fine.bin, as a function of places x, y."""
-    from fine_change import read
+    from fine_change import patches
     from level_streets import heights
     head, big = heights(data)
-    fine, n = read(data / "terrain-fine.bin")
-    none = np.zeros((n + 1, n + 1))
+    patch_in = patches(data / "terrain-fine.bin")
 
     def at(points):
         out = big(np.asarray(points, float))
         for i, (x, y) in enumerate(points):
             c, r = (x - head["x0"]) / head["cell"], (-y - head["z0"]) / head["cell"]
-            u, v, patch = (c % 1) * n, (r % 1) * n, fine.get(int(r) * head["cols"] + int(c), none)
+            patch, n = patch_in(int(r) * head["cols"] + int(c))
+            u, v = (c % 1) * n, (r % 1) * n
             a, b = min(int(u), n - 1), min(int(v), n - 1)
             out[i] += np.array([1 - v + b, v - b]) @ patch[b:b + 2, a:a + 2] @ np.array([1 - u + a, u - a]) / 100
         return out

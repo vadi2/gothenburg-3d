@@ -88,7 +88,8 @@ try {
         const [[x, z]] = s.at;
         land(x, z);
         // Toleredskyrkan: the nearest street is 150 m away behind two houses, so from the open ground on this side of them.
-        const { x: px, z: pz } = s.id === 'toleredskyrkan' ? { x: -2832, z: -2644 } : player.position;
+        // Nordhemsskolan: the nearest path runs right at the foot of its terrace, 7 m high, over which nobody sees the school: from Nordhemsgatan beside it.
+        const { x: px, z: pz } = { toleredskyrkan: { x: -2832, z: -2644 }, nordhemsskolan: { x: -961, z: 1432 } }[s.id] ?? player.position;
         player.spawn(px, pz, Math.atan2(x - px, z - pz));
         // At any moment within 6 s: a car or tram behind the bike sends the camera up close over the rider, and the sign is gone until it has passed. From the third step on: by then no sign of the place before is left.
         let seen = false;

@@ -50,7 +50,7 @@ export function createWalk(ctx, player) {
   /** Would a step in direction dir end in something? Away from a wall, or along it, is always free. */
   function blocked(dir, dist) {
     const x = p.x + Math.sin(dir) * dist, z = p.z + Math.cos(dir) * dist;
-    if (ctx.blockedAt(x, z) || ctx.postAt?.(x, z, POST, Math.sin(dir), Math.cos(dir), p.y)) return true;
+    if (ctx.blockedAt(x, z) || ctx.postAt?.(x, z, POST, Math.sin(dir), Math.cos(dir), p.y) || ctx.dropAt?.(p.x, p.z, x, z, p.y)) return true;
     return PROBES.some((a) => ctx.blockedAt(x + Math.sin(dir + a) * BODY, z + Math.cos(dir + a) * BODY));
   }
 

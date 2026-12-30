@@ -8,6 +8,7 @@ import { onOldSlope } from '../bridges/eriksberg-slipway.js';
 import { beforeWall } from '../landmarks/flood-wall.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01, distSqToSegment } from '../core/geo.js';
+import { onSharp } from '../core/height-field.js';
 import { NumberList } from '../core/number-list.js';
 import { Grid } from '../core/spatial.js';
 import { arcOf, arcPoints } from '../core/street-corners.js';
@@ -402,6 +403,13 @@ function bridgeOver(ctx, x, z) {
 }
 /** Height below the paving. It stays on the ground beside a ramp, up to its wall, and doesn't climb it; and under a landmark's terrace, which has a floor of its own. */
 const paveY = (ctx, x, z) => { if (ctx.terraceAt?.(x, z)) return ctx.bareAt(x, z); const on = bridgeOver(ctx, x, z); return on && !ctx.bridges.inWater(x, z) ? ctx.groundAt(x, z) : streetY(ctx, x, z); };
+/** Is the ground at x,z held back by a wall (pipeline/sharp_steps.py), more than a metre above what y() gives? */
+const heldBack = (ctx, x, z, y) => !!ctx.terrain && onSharp(ctx.terrain, x, z) && ctx.terrain.heightAt(x, z) > y() + 1;
+/** paveY() `d` metres from the middle of the street, on the side of ex, ez, whose kerb is hw from it: paving that reaches into a wall that holds the ground back stays as low as its kerb. */
+function paveAt(ctx, x, z, ex, ez, hw, d) {
+  const kerb = () => paveY(ctx, x + ex * hw, z + ez * hw);
+  return d > hw && heldBack(ctx, x + ex * d, z + ez * d, kerb) ? kerb() : paveY(ctx, x + ex * d, z + ez * d);
+}
 
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
@@ -455,6 +463,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
     if (onStreet(x1, z1, M_ALL)) break;
     const wall = ctx.blockedAt(x1, z1);
     if (wall) return wall.kind === 'building' && !hasGarden(streets, wall, p, k, x1, z1) ? state | (k << 3) : state | OPEN;
+    if (heldBack(ctx, x1, z1, () => ctx.terrain.heightAt(qx(near), qz(near)))) break; // the house stands on a terrace, behind a wall
   }
   return state | OPEN;
 }
@@ -695,7 +704,7 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
   function emitRun(t0, t1, st, a, b, first, last, inside) {
     const A = frame(t0), B = frame(t1), va = (p.from + t0 * p.len) / PAVE.size, vb = (p.from + t1 * p.len) / PAVE.size;
     const shape = profile(p, st, A[2], A[3]), { width } = shape, hw = p.hw, back = hw + KERB_W, edge = back + width;
-    const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, paveY(ctx, x, z) + y, z]; };
+    const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, paveAt(ctx, ...F, hw, d) + y, z]; };
     const nx = -p.uz * side, nz = p.ux * side; // away from the road
     const ky = (l) => l.ky, low = () => 0, top = (d) => (l) => topAt(shape, l, d);
     // Under the edge of every strip at an end that is seen, a face down to the ground. One across the whole pavement stood out of it like a plank where the ground is not flat.
