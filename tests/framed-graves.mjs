@@ -3,7 +3,7 @@
 import { distSqToSegment, flatToXZArray } from '../src/core/geo.js';
 import { roadWidth } from '../src/core/road-width.js';
 import { Grid } from '../src/core/spatial.js';
-import { farCemeteries } from '../src/yards/far-cemeteries.js';
+import { area, farCemeteries } from '../src/yards/far-cemeteries.js';
 import { hedgeParts, placeGraves, quarterAt, stoneParts } from '../src/yards/graves.js';
 import { barsOf, between } from '../src/features/elbow-room.js';
 import { readLayer } from './lib/sense.mjs';
@@ -11,19 +11,22 @@ import { readLayer } from './lib/sense.mjs';
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
 
-// As much of the game as the graves ask for: the streets and the mapped trees; no houses, lamps and rock.
+// As much of the game as the graves ask for: the streets, the mapped trees and the houses; no lamps and rock.
 const streets = new Grid(20);
 for (const s of readLayer('roads').segments) {
   const p = flatToXZArray(s.p), seg = { width: roadWidth(s) };
   for (let i = 0; i + 3 < p.length; i += 2) streets.insert([p.slice(i, i + 4), seg], Math.min(p[i], p[i + 2]), Math.min(p[i + 1], p[i + 3]), Math.max(p[i], p[i + 2]), Math.max(p[i + 1], p[i + 3]));
 }
 const trees = Object.values(readLayer('trees').trees).flatMap((p) => { const q = flatToXZArray(p); return Array.from({ length: q.length / 2 }, (_, i) => ({ x: q[2 * i], z: q[2 * i + 1] })); });
+const houses = new Grid(40);
+for (const { r } of readLayer('buildings').buildings) { const house = area([flatToXZArray(r[0])]), b = house.box; houses.insert(house, ...b); }
+const inHouse = (x, z) => houses.at(x, z).some((house) => house.has(x, z));
 const ctx = {
   load: async (name) => readLayer(name),
   trees: { list: trees },
   terrain: { drawnAt: () => 0 },
   stats: {},
-  blockedAt: () => false,
+  blockedAt: inHouse,
   roadsNearby: () => (x, z, r) => ctx.nearestRoad(x, z, r),
   nearestRoad(x, z, r) {
     let best = null;
@@ -60,6 +63,11 @@ check('No two frames overlap', !overlaps, `${overlaps} do`);
 check('No stone of another grave stands in a frame', !stones, `${stones} do`);
 check('No hedge grows through a frame', !green, `${green} pieces do`);
 check('No frame lies on a path', !paths, `${paths} do`);
+const drives = readLayer('landuse').landuse.filter((l) => l.c === 'gravel').map((l) => area(l.r.map(flatToXZArray)));
+const onGravel = count(framed, (g) => { const [ax, az, bx, bz] = barOf(g); return [0, 0.5, 1].some((t) => drives.some((d) => d.has(ax + (bx - ax) * t, az + (bz - az) * t))); });
+check('No frame lies on the gravel round a chapel', !onGravel, `${onGravel} do`);
+const byWall = count(graves, (g) => [[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].some(([a, b]) => inHouse(g.x + a, g.z + b)));
+check('No stone stands against the wall of a house', !byWall, `${byWall} do`);
 const far = (await farCemeteries(ctx)).flatMap((place) => place.paved), paved = (x, z) => far.some(({ has }) => has(x, z)), beyond = count(graves, (g) => 'share' in g);
 const onPaths = count(graves, (g) => paved(g.x, g.z)) + count(framed, (g) => { const [ax, az, bx, bz] = barOf(g); return [0, 0.5, 1].some((t) => paved(ax + (bx - ax) * t, az + (bz - az) * t)); });
 check('Beyond the streets no stone and no frame lies on a path', beyond > 10000 && !onPaths, `${onPaths} of ${beyond} do`);
