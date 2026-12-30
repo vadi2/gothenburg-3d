@@ -207,7 +207,7 @@ const oneWayOk = km(oneWays) >= ONE_WAY && !dashed.length;
 if (!oneWayOk) bad++;
 console.log(`${oneWayOk ? 'ok  ' : 'FAIL'} ${km(oneWays).toFixed(1)} km of cycle path are for one direction (at least ${ONE_WAY}), ${dashed.length} of them with a line down the middle all the same`);
 // A side for bikes of less than 1.85 m, on a divided path: often the two measured edges are of that side alone, and people walk beside them (pipeline/whole_paths.py).
-const TIGHT = 11.5, tight = segments.filter((s) => s.c === 'cycleway' && !s.br && !s.tu && dividedPath(s)?.ride.w < 1.85); // km at most: 9.5 on 30 December, 12.2 before it
+const TIGHT = 10, tight = segments.filter((s) => s.c === 'cycleway' && !s.br && !s.tu && dividedPath(s)?.ride.w < 1.85); // km at most: 8.3 on 30 December, 12.2 before it
 if (km(tight) > TIGHT) bad++;
 near('km of divided cycle path with less than 1.85 m for bikes', km(tight), TIGHT);
 console.log(`${km(tight) <= TIGHT ? 'ok  ' : 'FAIL'} ${km(tight).toFixed(1)} km of divided cycle path have less than 1.85 m for bikes (at most ${TIGHT})`);
