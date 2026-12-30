@@ -5,7 +5,7 @@
 Sources: the book the college printed for the opening, [hogskola-1907], **with the architects' plans and sections to scale** (the best thing to build from; both architects died more than 70 years ago): pages 30, 31 and 36 to 38, files 0044, 0045 and 0050 to 0052, "full size" under each. Four photos in [vasa-report], printed page 25, and one in [university-lion]. The city's aerial photos of 2021 and 2025 (air).
 **Seen** in a photo unless marked: (w) written in the book, (m) measured in its drawings, about 0.2 m exact, (d) our map data, (a) assumed.
 Heights are above the forecourt at the foot of the stairs; the park behind the house lies about 5 m higher (m).
-**In the code 0 is the forecourt at the foot of the stairs** (`door: [0, 11]`), so the heights here can be typed in as they are.
+**In the code 0 is the forecourt at the foot of the stairs** (`door: [2, 11]`), so the heights here can be typed in as they are.
 
 ## What the game has now
 Built after this page in `src/features/landmarks/university.js`, with lions of our own in `standing-lion.js`; before, another house stood here (steep green roofs, a lantern, gables, arches, three rows of windows).
@@ -20,7 +20,7 @@ A long, low, calm front with **no roof to be seen**: a stone balustrade runs alo
 |---|---|
 | Length | 66.3 m (w); wings 15.4 m deep (w) |
 | Middle part | 17.2 m wide, front 1.3 m before the wings' (m) |
-| End parts | 9.1 m wide, 19.8 m deep, front 3.7 m before the wings' (m). **The north-eastern one has a flat round bow** in its outer side, 7.5 m wide, 1.2 m out (m, d); the other has straight sides. Both have windows in the outer side on both floors |
+| End parts | 9.1 m wide, 19.8 m deep, front 3.7 m before the wings' (m). **The north-eastern one has a flat round bow** in its outer side, 9.35 m wide, 1.4 m out (d); the other has straight sides. Both have windows in the outer side on both floors |
 | Hall to the park | as wide as the middle part; reaches 29.9 m out from the wings with its round end (w) |
 | Floors | main floor 3.5 m, upper floor 7.9 m (m) |
 | Top of the balustrade | wings 15.3 m, middle 18 m (w); in the section the middle reaches 18.9 m |
@@ -30,7 +30,7 @@ A long, low, calm front with **no roof to be seen**: a stone balustrade runs alo
 
 ## The front
 - **Middle**: smooth granite blocks with deep level joints, pale pinkish grey, `#bcaca1` to `#cabcb5` on a dull day. Between the pillars, set back: below **three double doors of warm yellow-brown oak** in heavy straight stone frames, above them a field of brick with a small stone relief, above that three tall straight windows with dark brown bars.
-  Over the pillars a flat band with a line of dark capital letters (use words of our own), a ledge at 13.9 m, a long sunk field with carved ornament and a round wreath in its middle, a second ledge at 16.7 m, then the balustrade. On both its ends stands a group of ornament, green in the entrance photo.
+  Over the pillars a flat band with a line of dark capital letters (the game writes the name of the public university there, as on the city's museums), a ledge at 13.9 m, a long sunk field with carved ornament and a round wreath in its middle, a second ledge at 16.7 m, then the balustrade. On both its ends stands a group of ornament, green in the entrance photo.
 - **Wings**: four windows on each floor on each side, about 1.7 m wide and 2.6 m high (m), straight tops, pale stone frames, dark bars; the lower row from 4.2 to 6.7 m, the upper from 8.8 to 11.5 m (m, off the windows at the back). Above them a band of granite and a ledge, then the balustrade: short pillars, four fields of balusters between them on each wing, three on the middle part. Small square stone reliefs sit in the brick.
 - **End parts**: one window wide towards the front; broad granite corners over the whole height; the balustrade steps up to them. In their granite foot one small low window of the basement.
 - **Brick**: orange-red to brown-red, `#90654e`, single stones from `#8e6447` to `#754f48`, joints pale grey and wide, so the wall looks lighter than its bricks; from Höganäs-Billesholm (w). **Granite** in the reliefs `#a8ada7`.
