@@ -35,7 +35,7 @@ WHOLE = {
 }
 NOT = {  # stay as they are
     (15043, -7506, 15021, -7554),   # by (1503, 753), a corner of 15 m: what lies beside the side for bikes is planting
-    (-8321, -16180, -8846, -12320),   # Linnégatan, by (-859, 1415): the lime trees stand between the measured edge and the kerb, and the path lies behind them
+    (-8321, -16180, -8846, -12320),   # Linnégatan, by (-859, 1415): kerb and measured edge lie 3.1 m apart, and the first 1.2 m is a strip of setts with trees and lamps
 }
 
 

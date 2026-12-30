@@ -1,14 +1,15 @@
 // The old sugar works at Klippan, up the hill behind the brewery, now studios and offices; with the brewery's brick shed, its office
-// of 1913 and the old kilns. Plan from the map data, roofs and heights from an aerial photo, the lower end
-// from a photo of the street and the city's base map: docs/reference/klippan.md.
+// of 1913 and the old kilns. Plan from the map data, heights from the city's base map
+// (the houses by the upper street from an aerial photo), fronts from photos: docs/reference/klippan.md.
 // Drawn with the sculptor of landmarks-river.js. Heights are above the lowest ground under each group of houses.
 import { paint as bricks, roof as pitched, walls as hall, win as windowIn } from './klippan-quay.js';
+import { castle, CONCRETE, DEEP, GALVANISED, GREEN, GREY, MAROON, PANE, PATINA, PLASTER, RED, RUBBLE, SHEET, SHEET_RIB, SLATE, square, STAIRS, steamHall, STEEL, STONE, TAN, TIMBER, VERDIGRIS } from './sugar-castle.js';
 
-const RED = '#937769', TAN = '#a08873', DEEP = '#7d6458', SHEET = '#8a5647', SHEET_RIB = '#7a4a3d', MAROON = '#6e4540', PLASTER = '#d9d2c4', TAR = '#54555a', GREY = '#77838a', TILE = '#b06a45', VERDIGRIS = '#8fb3a1', STONE = '#a59f92', GREEN = '#46654f', DOOR = '#7f9f98', STEEL = '#33383a', CONCRETE = '#a9a297', SLATE = '#4a4d52', CORRUGATED = '#6b3529', CORRUGATED_DARK = '#54281f', BROWN = '#6d5249', COPPER = '#78a692', PATINA = '#5f8b79', GALVANISED = '#8d9597';
-const PANE = { hex: '#3c4a4d', g: 0.95, lit: 0.3 }, SKY = { hex: '#a9bcbd', g: 0.4, lit: 0.2 }, LAMPLIT = { hex: '#57523f', g: 0.9, lit: 1 };
+const TAR = '#54555a', TILE = '#b06a45', DOOR = '#7f9f98', CORRUGATED = '#6b3529', CORRUGATED_DARK = '#54281f', BROWN = '#6d5249', COPPER = '#78a692';
+const SKY = { hex: '#a9bcbd', g: 0.4, lit: 0.2 }, LAMPLIT = { hex: '#57523f', g: 0.9, lit: 1 };
 const paint = (s) => {
-  bricks(s); s.photo([RED, TAN, DEEP], 'brick-red'); s.photo([TILE], 'roof-tiles'); s.photo([CONCRETE], 'concrete'); s.photo([STONE], 'granite-blocks'); s.photo([PLASTER], 'plaster-rough');
-  s.finish([SHEET, SHEET_RIB, MAROON, GREEN, DOOR, STEEL, SLATE, CORRUGATED, CORRUGATED_DARK, BROWN, GALVANISED], 0.7); s.finish([TAR, GREY], 0.85); s.finish([VERDIGRIS, COPPER, PATINA], 0.75);
+  bricks(s); s.photo([RED, TAN, DEEP], 'brick-red'); s.photo([TILE], 'roof-tiles'); s.photo([CONCRETE], 'concrete'); s.photo([STONE, RUBBLE], 'granite-blocks'); s.photo([PLASTER], 'plaster-rough');
+  s.finish([SHEET, SHEET_RIB, MAROON, GREEN, DOOR, STEEL, SLATE, CORRUGATED, CORRUGATED_DARK, BROWN, GALVANISED, TIMBER], 0.7); s.finish([TAR, GREY], 0.85); s.finish([VERDIGRIS, COPPER, PATINA], 0.75);
 };
 const area = (p) => p.reduce((a, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return a + x * v - u * y; }, 0) / 2;
 const inside = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
@@ -21,13 +22,13 @@ const SHED = 4.5, WEST = 14; // eaves of the low shed and of the west block behi
 /**
  * The houses: frame, outline in it, height of the walls (or strips of roof across v), colours, and the windows as
  * [heights of the sills, distance between them, width, height]. `shut` = the wall towards -u gets no windows or door
- * from this list: lowShed() and westBlock() draw them. `high` = top of a roof built over it, 0.3 m above these walls, where that hides windows behind it.
+ * from this list: lowShed() and westBlock() draw them. `own` = drawn by its own function; `back` = more rows on the walls that do not face the street. `high` = top of a roof built over it, 0.3 m above these walls, where that hides windows behind it.
  */
 export const HOUSES = [
-  { at: STREET, p: [[0, 0], [34, 0], [33.6, 21.4], [0, 21.4]], strips: [[0, 22.6, 15.5, 25.2], [15.5, 25.2, 21.5, 23.6]], wall: RED, roof: TAR, win: [[10.3, 13.4, 16.5, 19.6], 3.5, 1.35, 1.75] },
-  { at: SPINE, p: [[-23, -17.4], [-23.2, 0.4], [-5.1, -5.2], [-4.6, -15.6], [-9, -17.6], [-8.4, -25.2], [-13.4, -25.2], [-20, -30]], world: [[-3585.4, -2039], [-3600.5, -2048.7], [-3609.6, -2033.5], [-3601, -2028.2], [-3597.8, -2029.5], [-3591.6, -2025.4], [-3589.1, -2029.6], [-3585.1, -2028.5]], h: 21, wall: RED, roof: TAR, win: [[10.8, 14.4, 17.9], 3.7, 1.7, 2] },
-  { at: SPINE, p: [[-4.9, 0.5], [26, 0.5], [26, -14.4], [-5, -15.8]], h: 28, wall: RED, roof: TAR, win: [[10.6, 14.2, 18, 22.2], 5, 1.9, 2.2] },
-  { at: SPINE, p: [[26, 0.4], [43.8, 0.4], [43.8, -14.2], [26, -14.2]], h: 25.5, wall: TAN, roof: GREY, win: [[4.4, 8, 11.6, 15.2], 3, 1.2, 1.9] },
+  { at: STREET, p: [[0, 0], [34, 0], [33.6, 21.4], [0, 21.4]], strips: [[0, 19.3, 15.5, 22], [15.5, 22, 21.5, 20.3]], wall: RED, roof: TAR, win: [[4.4, 7.5, 10.6, 13.7, 16.8], 3.5, 1.35, 1.75] },
+  { at: SPINE, p: [[-23, -17.4], [-23.2, 0.4], [-5.1, -5.2], [-4.6, -15.6], [-9, -17.6], [-8.4, -25.2], [-13.4, -25.2], [-20, -30]], world: [[-3585.4, -2039], [-3600.5, -2048.7], [-3609.6, -2033.5], [-3601, -2028.2], [-3597.8, -2029.5], [-3591.6, -2025.4], [-3589.1, -2029.6], [-3585.1, -2028.5]], h: 20, wall: RED, roof: TAR, win: [[4.2, 7.4, 10.8, 14.1, 17.2], 3.7, 1.7, 2] },
+  { at: SPINE, p: [[-4.9, 0.5], [26, 0.5], [26, -14.4], [-5, -15.8]], h: 28, wall: RED, roof: TAR, win: [[4.2, 7.4, 10.6, 14.2, 18, 22.2], 5, 1.9, 2.2] },
+  { at: SPINE, p: [[26, 0.4], [43.8, 0.4], [43.8, -14.2], [26, -14.2]], h: 25.5, wall: TAN, roof: GREY, win: [[4.4, 8, 11.6, 15.2], 3, 1.2, 1.9], back: [18.8, 22.2] },
   { at: SPINE, p: [[43.8, 0.4], [59.7, 0.4], [59.6, -8.3], [52.8, -14.8], [43.8, -14.4]], h: 13.3, wall: TAN, roof: GREY, win: [[2.4, 5.8, 9.2], 3, 1.2, 1.9] },
   { at: SPINE, p: [[0, 0], [0, 10.7], [3.4, 10.7], [3.4, 0]], h: 19.6, wall: TAN, roof: MAROON, dentils: true, win: [[10.5, 13.9, 17.4], 3.4, 1.5, 1.5] },
   { at: SPINE, p: [[3.4, 0], [3.4, 10.7], [18, 10.7], [18, 0]], h: 19.6, wall: TAN, roof: MAROON, dentils: true, win: [[10.2, 13.6, 16.6], 3.6, 1.4, 1.6] },
@@ -35,21 +36,17 @@ export const HOUSES = [
   { at: SPINE, p: [[18, 3.6], [18, 10.7], [34.3, 10.7], [34.3, 3.6]], h: SHED - 0.1, wall: RED, roof: BROWN, win: [[2.5], 3.3, 1.2, 1.4] }, // low, with a gable to the street
   { at: SPINE, p: [[34.6, 0], [34.6, 20.7], [50, 20], [50, 0]], h: SHED - 0.3, high: 6.7, wall: RED, roof: MAROON, shut: true, win: [[2], 4.4, 1.2, 1.5] }, // the low shed: lowShed()
   { at: SPINE, p: [[50, -1], [50, 20], [59.7, 19], [59.7, -1]], h: WEST - 0.3, wall: RED, roof: VERDIGRIS, shut: true, win: [[2.4, 6, 9.8], 3.3, 1.5, 2.4] }, // the west block: westBlock()
-  { at: WING, p: [[0, 0], [38, 0], [38, 15.9], [0, 15.9]], strips: [[0, 7.4, 8, 9.8], [8, 9.8, 16, 7.4]], wall: RED, roof: SHEET, win: [[1, 4.3], 3.8, 1.6, 1.7] },
+  { at: WING, p: [[0, 0], [38, 0], [38, 15.9], [0, 15.9]], strips: [[0, 8.6, 4, 10.4], [4, 10.4, 12, 10.4], [12, 10.4, 16, 8.6]], wall: RED, roof: SHEET, win: [[], 3.8, 1, 1] }, // the steam hall: steamHall()
   { at: WING, p: [[26.3, 15.9], [26.2, 21], [41.3, 18.2], [43.5, 14.8], [48.8, 25], [56.9, 20.7], [52, 2], [38, 0], [38, 15.9]], h: 9.2, wall: DEEP, roof: CONCRETE, win: [[5.6], 4, 1.2, 1.4] },
-  { at: YARD, p: [[-1, 0], [27, 0], [30, 17.4], [20, 17.8], [-1, 18]], strips: [[0, 19.4, 9.5, 24.6], [9.5, 24.6, 18.1, 19.8]], wall: RED, roof: TILE, win: [[10, 13.3, 16.4], 2.9, 1.5, 1.9] },
-  { at: YARD, p: [[-7.6, 4.8], [-1, 4.6], [-1, 18], [-13.8, 18.2]], h: 21.6, wall: RED, roof: SHEET, win: [[5.5, 9, 12.5, 16], 3, 1.2, 1.7] },
-  { at: YARD, p: [[27, 0], [46.3, 0], [46.3, 5], [69, 5.9], [65.3, 21.3], [48.7, 17.2], [30, 17.4]], h: 20.4, wall: TAN, roof: TAR, win: [[10.6, 14, 17.2], 3.1, 1.4, 1.8] },
-  { at: YARD, p: [[52.1, -24.2], [72.8, -19], [67.9, 0.8], [69.6, 5.8], [47.5, 3], [47.5, -4.4], [49.7, -11.2]], h: 23.4, wall: RED, roof: TAR, edge: PLASTER, win: [[10.4, 13.8, 17.2, 20.4], 3.4, 2, 2.1] },
-  { at: ROCK, p: [[-4.6, 30.4], [-3.8, 4.2], [-6.7, -6.6], [-3.2, -7.8], [0, 0], [51.5, 0], [50.6, 18.1], [13.5, 18.2], [14.1, 30.2]], h: 25.3, wall: RED, roof: GREY, win: [[1, 4.2, 7.4, 10.6, 13.8, 17, 20.4], 3.3, 1.25, 1.75] },
-  { at: ROCK, p: [[30, 0], [30.4, -14.6], [43.5, -15.5], [48.8, -19.5], [56, -9.9], [52, 0]], h: 18.6, wall: TAN, roof: TAR, win: [[5.2, 8.4, 11.6, 14.8], 3.2, 1.4, 1.7] },
+  { at: YARD, p: [[-1, 0], [27, 0], [30, 17.4], [20, 17.8], [-1, 18]], strips: [[0, 14.7, 9.5, 19.6], [9.5, 19.6, 18.1, 14.9]], wall: RED, roof: TILE, win: [[4.4, 7.6, 10.9], 2.9, 1.5, 1.9] },
+  { at: YARD, p: [[-7.6, 4.8], [-1, 4.6], [-1, 18], [-13.8, 18.2]], h: 14.8, wall: RED, roof: SHEET, win: [[4.4, 7.6, 10.9], 3, 1.2, 1.7] },
+  { at: YARD, p: [[27, 0], [46.3, 0], [46.3, 5], [69, 5.9], [65.3, 21.3], [48.7, 17.2], [30, 17.4]], h: 13.2, wall: TAN, roof: TAR, win: [[4.1, 7.2, 10.2], 3.1, 1.4, 1.8] },
+  { at: YARD, p: [[52.1, -24.2], [72.8, -19], [67.9, 0.8], [69.6, 5.8], [47.5, 3], [47.5, -4.4], [49.7, -11.2]], h: 20.1, wall: RED, roof: TAR, edge: PLASTER, win: [[4.3, 7.5, 10.7, 13.9, 17.1], 3.4, 2, 2.1] },
+  { at: ROCK, p: [[-4.6, 30.4], [-3.8, 4.2], [-6.7, -6.6], [-3.2, -7.8], [0, 0], [51.5, 0], [50.6, 18.1], [13.5, 18.2], [14.1, 30.2]], h: 32.6, own: true }, // the castle on the rock, with its terrace: castle()
+  { at: ROCK, p: [[30, 0], [30.4, -14.6], [43.2, -15.4], [46, -11.2], [46, 0]], h: 22.4, wall: TAN, roof: TAR, win: [[5.2, 8.4, 11.6, 14.8, 18.2], 3.2, 1.4, 1.7] },
+  { at: ROCK, p: [[43.2, -15.4], [48.8, -19.5], [52, -15.2], [46, -11.2]], h: 22.2, wall: RED, roof: GREY, win: [[15.4, 18], 2.4, 1.3, 1.6] }, // between it and the boiler house
+  { at: ROCK, p: [[46, 0], [46, -11.2], [52, -15.2], [56, -9.9], [52, 0]], strips: [[-15.2, 14.9, 0, 16]], high: 15, wall: RUBBLE, roof: CONCRETE, win: [[], 3, 1, 1] }, // a low terrace under the bridge (a guess)
 ].map((h) => { const p = area(h.p) < 0 ? h.p.slice().reverse() : h.p; return { ...h, p, ring: h.world ?? p.map((q) => out(h.at, q)), high: h.high ?? h.h ?? Math.max(...h.strips.flatMap(([, a, , b]) => [a, b])) - 3 }; });
-
-/** Copper cap on a short brick turret: square, u and v = its middle. */
-function turret(s, u, v, r, from, brick, top, k = VERDIGRIS) {
-  s.box(u - r, u + r, v - r, v + r, from, brick, RED); s.box(u - r - 0.25, u + r + 0.25, v - r - 0.25, v + r + 0.25, brick, brick + 0.3, k); s.pyramid(u, v, r + 0.2, brick + 0.3, top, k); s.beam([u, v, top - 0.2], [u, v, top + 1.6], 0.07, 0.03, STEEL, 5);
-}
-const square = (u, v, a, b = a) => [[u - a, v - b], [u + a, v - b], [u + a, v + b], [u - a, v + b]];
 
 /** Something flat on a wall that looks along -u: middle and half its width along v, two heights. */
 const facing = (s, u, v, r, y0, y1, k) => s.quad([u, v + r, y0], [u, v - r, y0], [u, v - r, y1], [u, v + r, y1], k);
@@ -125,9 +122,11 @@ function sugarWorks(s, ring, ground, extra, clear, gate = () => false) {
     // An outline given in world metres keeps its frame, so that only one way of drawing is needed.
     const [e, n, A] = h.at, c = Math.cos(A), d = Math.sin(A), p = h.world ? h.world.map(([x, y]) => [(x - e) * c + (y - n) * d, (y - n) * c - (x - e) * d]) : h.p, shape = area(p) < 0 ? p.slice().reverse() : p;
     s.at(e, n, A);
+    if (h.own) continue;
     const walls = hall(s, shape, 1, h.strips ?? [[-60, h.h, 60, h.h]], { wall: h.wall, roof: h.roof });
-    const [sills, pitch, W, H] = h.win;
+    const [front, pitch, W, H] = h.win;
     for (const w of walls) {
+      const sills = h.back && w.at(w.l / 2, 0, 0)[1] < 0 ? [...front, ...h.back] : front;
       const shut = h.shut && Math.abs(w.at(w.l / 2, 0, 0)[0] - Math.min(...p.map(([u]) => u))) < 0.2, n = shut ? 0 : Math.round((w.l - 0.8) / pitch);
       // Nothing on the wall where a street goes in under the house
       const cut = (t, y) => [-1.1, 0, 1.1].some((d) => [0, 1].some((up) => gate(...out(h.at, w.at(t + d, 0, 0.05)), y + up * H)));
@@ -140,14 +139,15 @@ function sugarWorks(s, ring, ground, extra, clear, gate = () => false) {
         if (door !== null) windowIn(w, t, foot, 1.5, Math.max(door + H - foot, 2.3), { k: PANE, frame: DOOR, arch: 0.24, sill: null });
         for (const y of rows) windowIn(w, t, y, W, H, { k: PANE, frame: GREEN, arch: 0.24, sill: null });
       }
+      if (!front.length) continue; // the steam hall has its own trim, the terrace none
       if (w.l > 9) for (const t of [0.3, w.l - 0.3]) { const y = w.top(t) - 0.8; if (free(t, y - 1.5, 0.6)) s.beam(w.at(t, ground(...out(h.at, w.at(t, 0, 0.6))), 0.14), w.at(t, y, 0.14), 0.07, 0.07, STEEL, 5); }
       if (h.dentils && free(w.l / 2, 12, 0.6)) for (let t = 0.2; t < w.l - 0.3; t += 0.48) w.face(t, t + 0.24, w.top(t) - 1, w.top(t) - 0.78, PLASTER, 0.1);
       if (!shut && Math.abs(w.top(0.2) - w.top(w.l / 2)) < 0.2 && free(w.l / 2, w.top(w.l / 2) - 2, 0.6)) { w.face(0, w.l, w.top(w.l / 2) - 0.75, w.top(w.l / 2) - 0.45, h.edge ?? DEEP, 0.08); if (h.edge) w.face(0, w.l, w.top(w.l / 2) - 0.35, w.top(w.l / 2) + 0.06, h.edge, 0.2); }
     }
   }
-  s.at(...STREET); s.box(5, 23, 6, 8.6, 22.5, 25, SHEET); for (const [u, v] of [[27, 9.5], [30.5, 6]]) s.beam([u, v, 23], [u, v, 25.6], 0.8, 0.8, SHEET, 10, true); s.box(0.6, 2.6, 12.5, 14.5, 23, 27, RED, PLASTER);
+  s.at(...STREET); s.box(5, 23, 6, 8.6, 20, 22.5, SHEET); for (const [u, v] of [[27, 9.5], [30.5, 6]]) s.beam([u, v, 20], [u, v, 22.8], 0.8, 0.8, SHEET, 10, true); s.box(0.6, 2.6, 12.5, 14.5, 21, 24, RED, PLASTER);
   // Red penthouse with its chimney over the corner house
-  s.at(-3595.5, -2030.5, STREET[2] + 0.5); s.prism(square(0, 0, 3.6, 2.8), 20, 26.4, SHEET, TAR); s.box(1.2, 3.2, 1, 2.6, 26, 30.5, SHEET, MAROON);
+  s.at(-3595.5, -2030.5, STREET[2] + 0.5); s.prism(square(0, 0, 3.6, 2.8), 19, 24.3, SHEET, TAR); s.box(1.2, 3.2, 1, 2.6, 24, 27, SHEET, MAROON);
 
   // The spine: long sheet-clad lantern, roof lights, copper cupola and the curved gable over the street
   s.at(...SPINE);
@@ -173,21 +173,20 @@ function sugarWorks(s, ring, ground, extra, clear, gate = () => false) {
   s.box(18, 23.4, -4.6, 0.8, 27, 30, RED); s.loft([[square(20.7, -1.9, 3), 30], [square(20.7, -1.9, 3), 30.5], [square(20.7, -1.9, 2.7), 31.6], [square(20.7, -1.9, 2), 32.6], [square(20.7, -1.9, 1.5), 32.8]], VERDIGRIS, VERDIGRIS);
   lowShed(s, ground); westBlock(s); annexe(s);
 
-  // Low wing with its lantern
-  s.at(...WING); for (const v of [5, 11]) s.box(3, 36, v - 0.5, v + 0.5, 8.4, 9.5, STEEL); s.box(16.5, 21, 5.8, 10.2, 9, 12.4, GREY, CONCRETE); s.windows(square(18.75, 8, 2.25, 2.2), 10.3, 11.8, PANE, { step: 1.5, gap: 0.3, out: 0.05 });
-  // Boiler house: raised back roof, square tower with a pale head, stub of a chimney; pale roof light over the big hall
-  s.at(...YARD); s.box(2, 19, 10.4, 14.6, 21, 25.2, RED, TILE); s.box(22.7, 27.3, 12.7, 17.3, 18, 33, RED); s.box(22.4, 27.6, 12.4, 17.6, 33, 35.2, CONCRETE, PLASTER); for (const y of [27, 30]) s.windows(square(25, 15, 2.3), y, y + 1.6, PANE, { step: 4.6, gap: 3.2, out: 0.06 });
-  s.beam([11, 15.5, 24], [11, 15.5, 29], 1.5, 1.4, RED, 12, true); s.box(57.5, 61.5, -8, -3.5, 23.2, 24.8, STEEL, SKY); s.box(47.4, 51.6, -5, 0.5, 22, 26, GREY, TAR);
-  // The big house on the rock: three turrets and a dormer of copper
-  s.at(...ROCK); turret(s, 1, 25.5, 2.4, 24, 27.6, 32.6); turret(s, -1.6, -2.8, 2.4, 24, 27.6, 32.6); turret(s, 48.6, 3, 2.5, 24, 28, 33.4); s.box(20, 24.5, 0.3, 5, 24, 28.6, VERDIGRIS);
-  for (const [u, v] of [[10, 9], [18, 14], [30, 12], [38, 8]]) s.box(u - 0.7, u + 0.7, v - 0.7, v + 0.7, 25, 26.8, PLASTER);
-  // Red covered bridge from there down to the tower
-  const a = out(ROCK, [51.2, 7]), b = out(YARD, [27, 15.5]), l = Math.hypot(b[0] - a[0], b[1] - a[1]), A = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  // The two houses drawn by hand, each on its own ground
+  const local = (f) => (u, v) => ground(...out(f, [u, v])), hidden = (q, y) => HOUSES.some((o) => o.high > y && inside(...out(WING, q), o.ring));
+  s.at(...WING); steamHall(s, local(WING), hidden);
+  s.at(...ROCK); castle(s, local(ROCK));
+  s.prism([[48.98, -19.63], [52.18, -15.33], [51.7, -14.98], [48.5, -19.28]], 20.8, 22.6, CONCRETE, CONCRETE); // pale head of the link to the boiler house
+  // Boiler house: raised back roof; pale roof light over the big hall
+  s.at(...YARD); s.box(2, 19, 10.4, 14.6, 16, 20.2, RED, TILE); s.box(57.5, 61.5, -8, -3.5, 20, 21.6, STEEL, SKY); s.box(47.4, 51.6, -5, 0.5, 19, 21.4, GREY, TAR);
+  // Red covered bridge from the castle's south corner down to the boiler house
+  const a = out(ROCK, [50.9, 0.3]), b = out(ROCK, [54.8, -11]), eaves = Math.hypot(b[0] - a[0], b[1] - a[1]), l = eaves + 6.2, A = Math.atan2(b[1] - a[1], b[0] - a[0]); // on over the eaves until the tiles hide its end
   s.at(...a, A);
-  const Q = (u, v, y) => [u, v, y - (u / l) * 1.6];
-  for (const d of [1, -1]) { const w = [Q(0, -1.3 * d, 20.4), Q(l, -1.3 * d, 20.4), Q(l, -1.3 * d, 23), Q(0, -1.3 * d, 23)]; s.quad(...(d > 0 ? w : w.reverse()), SHEET); }
-  s.quad(Q(0, -1.6, 23), Q(l, -1.6, 23), Q(l, 1.6, 23), Q(0, 1.6, 23), MAROON); s.quad(Q(0, 1.3, 20.4), Q(l, 1.3, 20.4), Q(l, -1.3, 20.4), Q(0, -1.3, 20.4), STEEL);
-  return [ring];
+  const Q = (u, v, y) => [u, v, y - (u / eaves) * 0.9];
+  for (const d of [1, -1]) { const w = [Q(0, -1.1 * d, 16.2), Q(l, -1.1 * d, 16.2), Q(l, -1.1 * d, 18.7), Q(0, -1.1 * d, 18.7)]; s.quad(...(d > 0 ? w : w.reverse()), SHEET); }
+  s.quad(Q(0, -1.35, 18.7), Q(l, -1.35, 18.7), Q(l, 1.35, 18.7), Q(0, 1.35, 18.7), MAROON); s.quad(Q(0, 1.1, 16.2), Q(l, 1.1, 16.2), Q(l, -1.1, 16.2), Q(0, -1.1, 16.2), STEEL);
+  return [ring, STAIRS.map((q) => out(ROCK, q))];
 }
 
 /** Outline in a frame along its longest wall, with its extent. */

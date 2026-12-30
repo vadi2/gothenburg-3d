@@ -3,7 +3,7 @@
 import { outsideTunnel, tunnelIn } from '../core/tram-tunnels.js';
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
-import { miter } from './street-wear.js';
+import { miter } from '../core/ribbons.js';
 import { arcOf, cornersOf, inCorner } from '../core/street-corners.js';
 import { dividedPath, highwayLanes, isHighway, isRamp, KERBED, laneCount, linesOf, noPavement, roadWidth, wornLanes } from '../core/road-width.js';
 import { roadTapers, tapered } from '../core/road-taper.js';
@@ -66,7 +66,7 @@ function* indexStreets(segments, bridges, corners) {
     if (deck && !s.sunk && kind === RAIL) runs.push(...bridges.lowRuns(s)); // on a bank: it too only keeps other things away
     for (let k = 0; k < runs.length; k++) {
       const taper = tapers.has(s) ? tapered(s, runs[k], tapers.get(s)) : null, xz = taper?.xz ?? runs[k];
-      const path = s.c === 'cycleway' ? { parts: dividedPath(s), shared: s.f === 1, oneWay: !!s.ow, run: { len: 0 } } : undefined;
+      const path = s.c === 'cycleway' ? { parts: dividedPath(s), shared: s.f === 1, oneWay: !!s.ow, laid: !!s.s, run: { len: 0 } } : undefined;
       let from = dashFrom(starts.get(s), s, xz); // distance along the whole street, so that dashes run on across bends
       for (let i = 0; i + 3 < xz.length; i += 2) {
         const ax = xz[i], az = xz[i + 1], bx = xz[i + 2], bz = xz[i + 3];
@@ -116,7 +116,7 @@ function* indexStreets(segments, bridges, corners) {
   }
   return {
     kerbed, marked, worn, tracks,
-    /** Pieces of cycle paths of asphalt on the ground. Their `path`: { parts: see dividedPath, shared: by everybody, without a line, oneWay, run: { len } of the whole line }. */
+    /** Pieces of cycle paths of asphalt on the ground. Their `path`: { parts: see dividedPath, shared: by everybody, without a line, oneWay, laid: of slabs or reddish asphalt where people walk, run: { len } of the whole line }. */
     paths,
     /** Pieces near x,z, streets for walking too: those whose bounds reach the same 20 m cell. */
     around: (x, z) => { const walk = walkGrid.at(x, z); return walk.length ? [...grid.at(x, z), ...walk] : grid.at(x, z); },

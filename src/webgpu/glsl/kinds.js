@@ -59,7 +59,7 @@ const PATCHES = [
     ['vec3 fMirror(vec3 back, vec3 nrm, vec2 at, float seed, float far, float px1, float bend) {', 'vec3 fMirror(vec3 back, vec3 nrm, vec2 at, float seed, float far, float px1, float bend) { return vec3(0.0); }\nvec3 fPainted(vec3 back, vec3 nrm, vec2 at, float seed, float far, float px1, float bend) {'],
     // windows in the roof
     ['vec3 glass = vec3(0.05, 0.06, 0.07) + vec3(0.42, 0.5, 0.58) * fres;', 'vec3 glass = vec3(0.05, 0.06, 0.07);\ngMirror = max(gMirror, pane); if (pane > 0.5) gRough = 0.05;'],
-    ['vec3 c = base * (1.0 + n * 0.12 + sheet * 0.035 * grain + (streak - 0.5) * 0.24);', 'vec3 c = base * (1.0 + n * 0.12 + sheet * 0.035 * grain + (streak - 0.5) * 0.24);\ngRough = 0.45; // sheet metal, painted or patina'],
+    ['vec3 c = base * (1.0 + n * 0.12 + sheet * 0.035 * grain + (streak - 0.5) * mix(0.08, 0.24, fWorn(seed)));', 'vec3 c = base * (1.0 + n * 0.12 + sheet * 0.035 * grain + (streak - 0.5) * mix(0.08, 0.24, fWorn(seed)));\ngRough = 0.45; // sheet metal, painted or patina'],
     ['float sheen = 0.035 + 0.35 * pow(1.0 - clamp(dot(viewDir, nrm), 0.0, 1.0), 4.0);', 'float sheen = 0.0;'],
     // glass roofs
     ['return mix(mix(vec3(0.06, 0.09, 0.1), base, 0.3 + 0.5 * fres + tone * 0.12), vec3(0.5, 0.52, 0.52), bars);', 'gMirror = 1.0 - bars; gRough = mix(0.05, 0.5, bars);\nreturn mix(mix(vec3(0.06, 0.09, 0.1), base, 0.3 + tone * 0.12), vec3(0.5, 0.52, 0.52), bars);'],
