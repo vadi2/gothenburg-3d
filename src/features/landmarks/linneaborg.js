@@ -25,7 +25,7 @@ const EAVE = 20.4, TOP = 23.3, RIDGE = 24.6, SILL = [5.6, 9.46, 13.32, 17.12], S
 const LINNE = edges(NORTH)[0], LAND = edges(NORTH)[4], COLUMNS = spread(MIDDLE, LINNE.len - 2.3, 6), SIDE = spread(2.4, LAND.len - 0.4, 9);
 
 // The narrow wing of the south house in the yard: lower than the street fronts (its eaves are 19.5 to 20 m over the sea in the base map), its roof runs in against their wall.
-const WING = from([[-942.3, 996.1], [-936.9, 995.3], [-940.6, 977.2], [-945.9, 977.8]]), WING_ROOF = from([[-941.7, 999], [-936.1, 999], [-940.6, 977.2], [-945.9, 977.8]]), WING_EAVE = 16.8, WING_SILL = [4.95, 7.95, 10.95, 13.95];
+const WING = from([[-942.3, 996.1], [-936.9, 995.3], [-940.6, 977.2], [-945.9, 977.8]]), WING_ROOF = from([[-942.3, 996.1], [-936.1, 999], [-940.6, 977.2], [-945.9, 977.8]]), WING_EAVE = 16.8, WING_SILL = [4.95, 7.95, 10.95, 13.95];
 
 export default [
   { name: 'Linnégatan 5 to 7, Linneaborg', at: [-925, 990], also: [[-922, 960]], origin: O, heading: 0, door: [0.8, 0.8], build,
@@ -121,20 +121,20 @@ function north(p, f, drop) {
   for (const [H, ts] of [[F, [MIDDLE, E.len - 2.25]], [G, [2.25, N.len - 0.25]]]) for (const t of ts) H.drain(t, -drop, EAVE - 0.7, SASH, 0.24);
   yard(f, all, [6, 8, 9], [1.2, ...SILL], o); ground(p, front(f, C), C.len / 2, 'shop');
   for (const [x, z, w = 1.2] of [[-912.5, 949.5, 1.5], [-919, 948.8], [-925.5, 949], [-932, 951.5], [-917.2, 956], [-918.5, 960.5], [-923.3, 968.5, 1.5], [-924.5, 972.5, 1.5]]) f.chimney(x - O[0], z - O[1], TOP - 0.3, RIDGE + 1.6, w, 0.8, CHIMNEY);
-  pyramid(p, f, [-922.4 - O[0], 961 - O[1]], E.n, 5.2, EAVE - 1, 22.6, 25.6, PALE, [0, 1, 2, 3]); // over the stairs in the yard
+  pyramid(p, f, [-922.4 - O[0], 961 - O[1]], E.n, 5.2, EAVE - 1, 22.6, 25.6, PALE, [0, 1, 2, 3], 1); // over the stairs in the yard: its eaves too are from the base map, so its windows are low
   // An eight-sided white cap instead of the onion.
   const c = { n: C.n, x: -909.65 - O[0], z: 943.97 - O[1] }, y = turret(p, f, c), A = around(p, c, 8);
   A.stack([[1.5, y - 0.6], [1.5, y + 0.9]], WHITE); A.faces(1.5, -2, (e, q, m) => f.block(...m, ...e.n, 0.62, y + 0.05, y + 0.75, 0.02, LEAD));
   A.stack([[1.95, y + 0.9], [1.95, y + 1.02], [1.62, y + 1.2], [1.5, y + 1.75], [1.2, y + 2.35], [0.7, y + 2.8], [0.3, y + 3.0], [0.24, y + 3.45], [0.4, y + 3.55], [0.3, y + 3.75], [0.08, y + 3.95], [0.05, y + 5.2]], WHITE);
 }
 
-/** Square tower top with a pyramid roof, `w` wide, looking along `n`; windows in the sides `list`. */
-function pyramid(p, f, [x, z], n, w, y0, y1, tip, hex, list) {
+/** Square tower top with a pyramid roof, `w` wide, looking along `n`; windows, `tall` metres high, in the sides `list`. */
+function pyramid(p, f, [x, z], n, w, y0, y1, tip, hex, list, tall = 1.5) {
   const s = [n[1], -n[0]], h = w / 2, ring = [[h, -h], [h, h], [-h, h], [-h, -h]].map(([a, b]) => [x + n[0] * a + s[0] * b, z + n[1] * a + s[1] * b]);
   f.walls(ring, y0, y1, WALL); f.band(ring, y1 - 0.3, y1, 0.18, LIGHT); const lip = p.grow(ring, 0.4); f.slope(lip, p.grow(ring, 0.05 - h), y1 - 0.05, tip, hex);
   edges(lip).forEach((e, i) => { const q = edges(ring)[i]; f.quad(LIGHT, [e.a[0], y1 - 0.05, e.a[1]], [e.b[0], y1 - 0.05, e.b[1]], [q.b[0], y1 - 0.05, q.b[1]], [q.a[0], y1 - 0.05, q.a[1]], [0, -1, 0]); });
   p.limb([x, tip - 0.2, z], [x, tip + 1.1, z], 0.05, 0.02, IRON, 5);
-  edges(ring).forEach((e, i) => { if (list.includes(i)) for (const t of spread(0.4, w - 0.4, w > 5.5 ? 3 : 2)) f.window(...at(e, t), ...e.n, y1 - 2.05, 0.85, 1.5, { ...o, arch: true }); });
+  edges(ring).forEach((e, i) => { if (list.includes(i)) for (const t of spread(0.4, w - 0.4, w > 5.5 ? 3 : 2)) f.window(...at(e, t), ...e.n, y1 - 0.55 - tall, 0.85, tall, { ...o, arch: true }); });
 }
 
 /** The raised middle of the front: two round bays under half-round hoods, three columns between them, and above those a tower with a pyramid roof. */
