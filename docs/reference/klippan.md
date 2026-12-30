@@ -27,13 +27,13 @@ One outline on the map, many houses in the game. Seen on the cover of the 2025 r
 map's outline to find where one house ends and the next begins) and on a photo of the front towards Sockerbruksgatan (Wikimedia Commons).
 
 **Read off the pictures.** Which house has which roof: tarred dark grey, sheet in maroon, tile, copper on the west block at the lower end, grey on the big house on
-the rock with its three copper turrets. Red-brown and yellower bricks in patches; green window frames under flat brick arches; two rusty-red sheet-clad
+the rock with its copper pyramids, hipped roof and round lookout. Red-brown and yellower bricks in patches; green window frames under flat brick arches; two rusty-red sheet-clad
 floors over the low front, with a lean-to roof below them; the curved gable with a stone tablet; the copper cap; the row of white fields over round
 arches; the red covered bridge from the rock down to it. North of the brewery's garden a long brick shed with
 roof lights. By the street down to the quay the brewery's office with a gabled front, a round kiln under a slate cone and a long tiled wing.
 What they are: the list on the plan in the 2016 report (17, the brewery's administration building of 1913; 18, old kilns).
 
-**Estimated.** All heights except at the lower end: counted in storeys on the photos, above the lowest ground, which is about 10 m below the street at the upper end.
+**Estimated.** The heights of the storeys, counted on the photos. The eaves are measured now, see the two parts below; the zero is the lowest ground, about 10 m below the street at the upper end.
 
 **Interpreted.** Every wall that the two photos do not show, above all in the yard and towards the rock; where the doors are and what the three gateways look like (the streets through the houses are on the map); the windows of the shed
 and the long wing by the kiln. The company's initials on the gable's tablet are left out.
@@ -51,7 +51,7 @@ the city's base map: the west block with its dark red sheet wall, the low shed a
   low lights in the rest), white heads, two rows of white teeth, piers and spikes on the parapet, the blind north tower with its stone panel and copper pyramid, the round lookout with a balcony on the west corner.
   Its storeys' heights are worked out from the photo with the eaves as the measure, to about half a metre.
 - *Counted on the photos of the hall*: bays of 3.8 m, a great round window over three small ones, white lattice, white arcade, zigzag, buttresses; the green door in the eighth bay from the river, in the sixth the stepped gable with 1899 and the tower behind it.
-- *Guesses*: the castle's sides that no photo shows (the same bays); the hall's end and its back; all doors and windows in the yard; the lower flight of the stair; the low terrace under the bridge.
+- *Guesses*: the castle's sides that no photo shows (the same bays); the hall's end and its back; all doors and windows in the yard; the lower flight of the stair, which goes down to the north, where the ground is low; the low terrace under the bridge and where the bridge meets the boiler house's roof.
 
 ## Sjömagasinet, on the river wall
 

@@ -1,9 +1,9 @@
 // The old sugar works at Klippan, up the hill behind the brewery, now studios and offices; with the brewery's brick shed, its office
-// of 1913 and the old kilns. Plan from the map data, roofs and heights from an aerial photo, the lower end
-// from a photo of the street and the city's base map: docs/reference/klippan.md.
+// of 1913 and the old kilns. Plan from the map data, heights from the city's base map
+// (the houses by the upper street from an aerial photo), fronts from photos: docs/reference/klippan.md.
 // Drawn with the sculptor of landmarks-river.js. Heights are above the lowest ground under each group of houses.
 import { paint as bricks, roof as pitched, walls as hall, win as windowIn } from './klippan-quay.js';
-import { castle, CONCRETE, DEEP, GALVANISED, GREEN, GREY, MAROON, PANE, PATINA, PLASTER, RED, RUBBLE, SHEET, SHEET_RIB, SLATE, STAIRS, steamHall, STEEL, STONE, TAN, TIMBER, VERDIGRIS } from './sugar-castle.js';
+import { castle, CONCRETE, DEEP, GALVANISED, GREEN, GREY, MAROON, PANE, PATINA, PLASTER, RED, RUBBLE, SHEET, SHEET_RIB, SLATE, square, STAIRS, steamHall, STEEL, STONE, TAN, TIMBER, VERDIGRIS } from './sugar-castle.js';
 
 const TAR = '#54555a', TILE = '#b06a45', DOOR = '#7f9f98', CORRUGATED = '#6b3529', CORRUGATED_DARK = '#54281f', BROWN = '#6d5249', COPPER = '#78a692';
 const SKY = { hex: '#a9bcbd', g: 0.4, lit: 0.2 }, LAMPLIT = { hex: '#57523f', g: 0.9, lit: 1 };
@@ -45,10 +45,8 @@ export const HOUSES = [
   { at: ROCK, p: [[-4.6, 30.4], [-3.8, 4.2], [-6.7, -6.6], [-3.2, -7.8], [0, 0], [51.5, 0], [50.6, 18.1], [13.5, 18.2], [14.1, 30.2]], h: 32.6, own: true }, // the castle on the rock, with its terrace: castle()
   { at: ROCK, p: [[30, 0], [30.4, -14.6], [43.2, -15.4], [46, -11.2], [46, 0]], h: 22.4, wall: TAN, roof: TAR, win: [[5.2, 8.4, 11.6, 14.8, 18.2], 3.2, 1.4, 1.7] },
   { at: ROCK, p: [[43.2, -15.4], [48.8, -19.5], [52, -15.2], [46, -11.2]], h: 22.2, wall: RED, roof: GREY, win: [[15.4, 18], 2.4, 1.3, 1.6] }, // between it and the boiler house
-  { at: ROCK, p: [[46, 0], [46, -11.2], [52, -15.2], [56, -9.9], [52, 0]], h: 17.7, wall: RUBBLE, roof: CONCRETE, win: [[], 3, 1, 1] }, // a low terrace under the bridge (a guess)
+  { at: ROCK, p: [[46, 0], [46, -11.2], [52, -15.2], [56, -9.9], [52, 0]], h: 15, wall: RUBBLE, roof: CONCRETE, win: [[], 3, 1, 1] }, // a low terrace under the bridge (a guess)
 ].map((h) => { const p = area(h.p) < 0 ? h.p.slice().reverse() : h.p; return { ...h, p, ring: h.world ?? p.map((q) => out(h.at, q)), high: h.high ?? h.h ?? Math.max(...h.strips.flatMap(([, a, , b]) => [a, b])) - 3 }; });
-
-const square = (u, v, a, b = a) => [[u - a, v - b], [u + a, v - b], [u + a, v + b], [u - a, v + b]];
 
 /** Something flat on a wall that looks along -u: middle and half its width along v, two heights. */
 const facing = (s, u, v, r, y0, y1, k) => s.quad([u, v + r, y0], [u, v - r, y0], [u, v - r, y1], [u, v + r, y1], k);
@@ -141,6 +139,7 @@ function sugarWorks(s, ring, ground, extra, clear, gate = () => false) {
         if (door !== null) windowIn(w, t, foot, 1.5, Math.max(door + H - foot, 2.3), { k: PANE, frame: DOOR, arch: 0.24, sill: null });
         for (const y of rows) windowIn(w, t, y, W, H, { k: PANE, frame: GREEN, arch: 0.24, sill: null });
       }
+      if (!front.length) continue; // the steam hall has its own trim, the terrace none
       if (w.l > 9) for (const t of [0.3, w.l - 0.3]) { const y = w.top(t) - 0.8; if (free(t, y - 1.5, 0.6)) s.beam(w.at(t, ground(...out(h.at, w.at(t, 0, 0.6))), 0.14), w.at(t, y, 0.14), 0.07, 0.07, STEEL, 5); }
       if (h.dentils && free(w.l / 2, 12, 0.6)) for (let t = 0.2; t < w.l - 0.3; t += 0.48) w.face(t, t + 0.24, w.top(t) - 1, w.top(t) - 0.78, PLASTER, 0.1);
       if (!shut && Math.abs(w.top(0.2) - w.top(w.l / 2)) < 0.2 && free(w.l / 2, w.top(w.l / 2) - 2, 0.6)) { w.face(0, w.l, w.top(w.l / 2) - 0.75, w.top(w.l / 2) - 0.45, h.edge ?? DEEP, 0.08); if (h.edge) w.face(0, w.l, w.top(w.l / 2) - 0.35, w.top(w.l / 2) + 0.06, h.edge, 0.2); }
@@ -175,16 +174,16 @@ function sugarWorks(s, ring, ground, extra, clear, gate = () => false) {
   lowShed(s, ground); westBlock(s); annexe(s);
 
   // The two houses drawn by hand, each on its own ground
-  const local = (f) => (u, v) => ground(...out(f, [u, v])), over = (f) => (q, y) => HOUSES.some((o) => o.at !== f && o.high > y && inside(...out(f, q), o.ring));
-  s.at(...WING); steamHall(s, local(WING), over(WING));
+  const local = (f) => (u, v) => ground(...out(f, [u, v])), hidden = (q, y) => HOUSES.some((o) => o.high > y && inside(...out(WING, q), o.ring));
+  s.at(...WING); steamHall(s, local(WING), hidden);
   s.at(...ROCK); castle(s, local(ROCK));
-  s.box(43.6, 51.6, -15.6, -14.9, 20.8, 22.3, CONCRETE); // pale head of the link to the boiler house
+  s.prism([[48.84, -19.53], [52.04, -15.23], [51.7, -14.98], [48.5, -19.28]], 20.8, 22.6, CONCRETE, CONCRETE); // pale head of the link to the boiler house
   // Boiler house: raised back roof; pale roof light over the big hall
   s.at(...YARD); s.box(2, 19, 10.4, 14.6, 16, 20.2, RED, TILE); s.box(57.5, 61.5, -8, -3.5, 20, 21.6, STEEL, SKY); s.box(47.4, 51.6, -5, 0.5, 19, 21.4, GREY, TAR);
   // Red covered bridge from the castle's south corner down to the boiler house
-  const a = out(ROCK, [50.9, 0.3]), b = out(ROCK, [54.8, -11]), l = Math.hypot(b[0] - a[0], b[1] - a[1]), A = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const a = out(ROCK, [50.9, 0.3]), b = out(ROCK, [54.8, -11]), eaves = Math.hypot(b[0] - a[0], b[1] - a[1]), l = eaves + 6.2, A = Math.atan2(b[1] - a[1], b[0] - a[0]); // on over the eaves until the tiles hide its end
   s.at(...a, A);
-  const Q = (u, v, y) => [u, v, y - (u / l) * 0.9];
+  const Q = (u, v, y) => [u, v, y - (u / eaves) * 0.9];
   for (const d of [1, -1]) { const w = [Q(0, -1.1 * d, 16.2), Q(l, -1.1 * d, 16.2), Q(l, -1.1 * d, 18.7), Q(0, -1.1 * d, 18.7)]; s.quad(...(d > 0 ? w : w.reverse()), SHEET); }
   s.quad(Q(0, -1.35, 18.7), Q(l, -1.35, 18.7), Q(l, 1.35, 18.7), Q(0, 1.35, 18.7), MAROON); s.quad(Q(0, 1.1, 16.2), Q(l, 1.1, 16.2), Q(l, -1.1, 16.2), Q(0, -1.1, 16.2), STEEL);
   return [ring, STAIRS.map((q) => out(ROCK, q))];
