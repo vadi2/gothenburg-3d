@@ -101,13 +101,18 @@ const image = async (f, how) => doc.createTexture(f).setMimeType('image/webp').s
 const mat = doc.createMaterial('person').setAlphaMode('MASK').setAlphaCutoff(0.5).setRoughnessFactor(0.8).setMetallicFactor(0).setDoubleSided(true)
   .setBaseColorTexture(await image('colour', (s) => s.webp({ quality: 86, alphaQuality: 92 }))).setNormalTexture(await image('normal', (s) => s.resize(1536, 1024, { kernel: 'lanczos3' }).webp({ quality: 84 })));
 const F = { position: [new Float32Array(pos), 3, 'POSITION'], normal: [new Float32Array(nor), 3, 'NORMAL'], uv: [new Float32Array(uv), 2, 'TEXCOORD_0'], j: [new Uint8Array(ji), 4, 'JOINTS_0'], w: [new Float32Array(jw), 4, 'WEIGHTS_0'] }, FACE = { ways: [new Int8Array(ways), 4, '_WAYS'], jaw: [new Int8Array(jaw), 4, '_JAW'] }; // only the nearest level moves its face
-const count = [], KEEP = { face: 1.6, hair: info.bob ? 0.4 : 1.6, brows: 3, lashes: 2, eyes: 0.8, mouth: 0.4, sockets: 0.2, rhand: 0.8, lhand: 0.8, shoes: 0.6 * Math.min(1, 6000 / (index.filter((i) => where[i] === 'shoes').length / 3)) }; // the further levels spend their triangles on the head; a bob has four times as many as it was modelled with, for locks nobody sees from there
+const count = [], KEEP = { vest: 3, face: 1.6, hair: info.bob ? 0.4 : 1.6, brows: 3, lashes: 2, eyes: 0.8, mouth: 0.4, sockets: 0.2, rhand: 0.8, lhand: 0.8, shoes: 0.6 * Math.min(1, 6000 / (index.filter((i) => where[i] === 'shoes').length / 3)) }; // the further levels spend their triangles on the head; a bob has four times as many as it was modelled with, for locks nobody sees from there
+// With fewer triangles the T-shirt comes through the shirt over it. The further levels keep only what shows of it at the collar, and 15 mm round that.
+const under = new Set(), corner = (i) => V(...pos.slice(i * 3, i * 3 + 3)), pieces = (spot) => index.flatMap((_, k) => (k % 3 || where[index[k]] !== spot ? [] : [{ k, t: new THREE.Triangle(corner(index[k]), corner(index[k + 1]), corner(index[k + 2])) }]));
+const vest = pieces('vest'), over = pieces('top').map(({ t }) => { const mid = t.getMidpoint(V()); return { t, mid, reach: Math.max(...[t.a, t.b, t.c].map((q) => q.distanceTo(mid))) + 0.03 }; }), ray = new THREE.Ray(), hit = V();
+const bare = vest.flatMap(({ t }) => { const n = t.getNormal(V()); return [t.getMidpoint(V()), t.a, t.b, t.c].filter((p) => { ray.set(p, n); return !over.some((o) => o.mid.distanceTo(p) < o.reach && ray.intersectTriangle(o.t.a, o.t.b, o.t.c, false, hit) && hit.distanceTo(p) < 0.03); }); });
+for (const { k, t } of vest) if (![t.a, t.b, t.c].some((p) => bare.some((q) => q.distanceTo(p) < 0.015))) under.add(k).add(k + 1).add(k + 2);
 LEVELS.forEach((share, level) => {
   let list = [];
   if (share === 1) list = index.filter((_, k) => where[index[k - (k % 3)]] !== 'sockets');
   else for (const spot of new Set(where)) {
     if (spot === 'sockets' || spot === 'strands' || (level === 2 && /mouth|lashes/.test(spot))) continue;
-    const own = new Uint32Array(index.filter((_, k) => where[index[k - (k % 3)]] === spot)), attrs = new Float32Array(where.length * 5);
+    const own = new Uint32Array(index.filter((_, k) => where[index[k - (k % 3)]] === spot && !under.has(k))), attrs = new Float32Array(where.length * 5);
     for (let i = 0; i < where.length; i++) { attrs.set(nor.slice(i * 3, i * 3 + 3), i * 5); attrs.set(uv.slice(i * 2, i * 2 + 2), i * 5 + 3); }
     list.push(...MeshoptSimplifier.simplifyWithAttributes(own, F.position[0], 3, attrs, 5, level > 1 ? [0.05, 0.05, 0.05, 0.4, 0.4] : [0.15, 0.15, 0.15, 1, 1], null, Math.floor((own.length * Math.min(1, share * (KEEP[spot] ?? 1))) / 3) * 3, 0.1, [])[0]);
   }
