@@ -233,6 +233,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [skanegatan.md](skanegatan.md) | The rust-brown towers Skånegatan 1-3, the three-cornered office and the parking deck at Bohusgatan, Burgårdens gymnasium with its glass street |
 | [churches-stampen-heden.md](churches-stampen-heden.md) | Mariakyrkan in yellow brick under copper, Sankt Jakobs kyrka in grey render under red sheet |
 | [kristus-konungens-kyrka.md](kristus-konungens-kyrka.md) | The Catholic parish church at Parkgatan: red-orange brick, a front with three deep arches, a bell tower without a spire, grey-violet and red sheet roofs |
+| [stampgatan-barnhuset.md](stampgatan-barnhuset.md) | The old orphanage on Stampgatan in yellow brick with two gables, and the cream office house at Polhemsplatsen with a glass storey on top |
 | [churches-compared.md](churches-compared.md) | Lundby nya kyrka of 1996 with its free-standing tower, the Catholic church on Parkgatan, the marble chapels on Västra kyrkogården, Tabernaklet's roof and corner tower |
 | [norges-hus.md](norges-hus.md) | The Norwegian seamen's church on Skånegatan: sand-coloured plaster, slabs of slate, a tarred bell tower |
 | [vasa-heden-roofs.md](vasa-heden-roofs.md) | Ten roofs in Vasastaden and round Heden that had a wrong colour or shape |
