@@ -10,7 +10,6 @@ export const POSTWAR = {
   copperTower: { style: MODERN, walls: ['#55645b'], seed: 140, roof: 'flat', cap: '#7d9489', board: 0.6 },
   // Rosenlund's office: five rows of windows, then two floors of black glass, each set back.
   marbleAttic: { style: MODERN, hall: 5, walls: ['#e2e6e8'], seed: 150, roof: 'flat', cap: '#e0e1dc', set: [6, 4.4, '#2b3541', 2] },
-  glassBands: { style: MODERN, foot: [8.5, '#342d32'], walls: ['#c9cdd7'], seed: 40, roof: 'flat', cap: '#d4d8de' },
   whiteStone: { style: LAMELLA, plain: 1, tight: 1, foot: [3.2, '#2a2a26'], walls: ['#c2c3c0'], roof: 'flat', cap: COPPER },
   yellowFlat: { style: LAMELLA, walls: ['#a99b84'], brick: 1, roof: 'flat', cap: '#6f6a60' },
   rawConcrete: { style: MODERN, walls: ['#4c5d53'], seed: 60, gable: '#84817e', ends: 0.8, roof: 'flat', cap: '#7b7975' },
@@ -23,7 +22,6 @@ export const POSTWAR = {
 const HOUSES = [
   [-1186, -1855, 'copperTower', 34],      // Vegahemmet's tower: eleven
   [-586, -649, 'marbleAttic', 22],        // Rosenlundsgatan: five floors of 3.2 m, and 6 m for the two set back
-  [-760, -836, 'glassBands'],             // Järntorget, south-east side: the map has its height
   [-6, 147, 'whiteStone'],                // Östra Hamngatan 7 and 9: the map has their heights
   [-12, 161, 'whiteStone'],
   [-317, -2588, 'yellowFlat'],            // medical library

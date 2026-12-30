@@ -2,6 +2,7 @@
 // Only while level water can be seen: the graphics card tells, a frame or two later, whether houses hide all of it.
 // There is one mirror. It lies in the nearest pond in view, else in the river; other water mirrors the sky alone.
 import * as THREE from 'three';
+import { HEAD } from '../bridges/dammet.js';
 import { DROP } from './low-water.js';
 
 const RIVER = 0.05 - DROP; // m, height of the river and the canals after draping
@@ -141,7 +142,7 @@ export function mirrorScene(ctx, material) {
 }
 
 /**
- * Water that lies level: first the river with its canals, then each pond, as {geometry, level, box, hidden}.
+ * Water that lies level: first the river with its canals and what is dammed up by Ullevi, then each pond, as {geometry, level, box, hidden}.
  * Triangles belong together when they share a corner. What slopes after draping cannot be a mirror and is left out.
  * steep: some corners of it may climb a bank, as the coarse ground beyond the city makes them.
  */
@@ -157,7 +158,7 @@ export function levelBodies(geometry, steep = false) {
         const key = Math.round(array[a + k] * 20) * 2 ** 24 + Math.round(array[a + k + 2] * 20), other = corners.get(key);
         if (other === undefined) corners.set(key, n); else group[root(n)] = root(other);
       }
-    } else if (Math.max(array[a + 1], array[a + 4], array[a + 7]) < RIVER + 0.5) for (let k = 0; k < 9; k++) river.push(array[a + k]);
+    } else if (Math.max(array[a + 1], array[a + 4], array[a + 7]) < RIVER + HEAD + 0.05) for (let k = 0; k < 9; k++) river.push(array[a + k]);
   }
   const ponds = new Map();
   still.forEach((a, n) => {
