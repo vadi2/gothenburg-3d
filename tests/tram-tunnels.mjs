@@ -64,6 +64,26 @@ for (const c of courts) {
   const up = (Type, full) => ({ array: Type.from(pos, (_, i) => (i % 3 === 1 ? full : 0)), size: 3, full }), lit = ([Type, full]) => sink(c, hill, { position: { array: Float32Array.from(pos), size: 3 }, normal: up(Type, full) }, [Uint32Array.from(idx)]).attrs.normal;
   const plain = lit([Float32Array, 1]), packed = lit([Int16Array, 32767]), off = plain.reduce((m, v, i) => Math.max(m, Math.abs(v - packed[i] / 32767)), 0);
   check(plain.length > pos.length && off < 1e-4, `${c.name}: packed light on the lowered ground is at most ${off.toExponential(1)} off`);
+  // The bare ground has large squares beside small ones. Both sides of the line between them must stay together, or the sky shows through.
+  const bare = [], tri = [], x0 = Math.round((c.x + c.fx * 12) / 16) * 16, z0 = Math.floor(c.z / 16) * 16;
+  for (const [from, to, step] of [[-64, 0, 3.2], [0, 64, 1.6]]) for (let i = from; i < to - 0.01; i += step) for (let j = -64; j < 63.99; j += step) {
+    const n = bare.length / 3;
+    for (const [a, b] of [[0, 0], [step, 0], [0, step], [step, step]]) { const x = x0 + i + a, z = z0 + j + b, k = Math.floor((j + b) / 3.2 + 1e-6) * 3.2, f = (j + b - k) / 3.2; bare.push(x, i + a === 0 && f > 0.01 && f < 0.99 ? hill(x, z0 + k) * (1 - f) + hill(x, z0 + k + 3.2) * f : hill(x, z), z); }
+    tri.push(n, n + 1, n + 2, n + 2, n + 1, n + 3);
+  }
+  const { attrs: { position: q }, lists: [list] } = sink(c, hill, { position: { array: Float32Array.from(bare), size: 3 } }, [Uint32Array.from(tri)], null, true), sides = [[], []];
+  for (let i = 0; i < list.length; i += 3) {
+    const v = [0, 1, 2].map((k) => q.subarray(3 * list[i + k], 3 * list[i + k] + 3)), side = sides[v[0][0] + v[1][0] + v[2][0] < 3 * x0 ? 0 : 1];
+    for (const [x, y, z] of v) if (Math.abs(x - x0) < 1e-3 && c.at(x, z)[1] > 2) side.push([z, y]);
+  }
+  for (const side of sides) side.sort((a, b) => a[0] - b[0]);
+  let gap = 0, dugAt = 0;
+  for (const [mine, other] of [sides, [sides[1], sides[0]]]) for (const [z, y] of mine) {
+    const i = other.findIndex((o) => o[0] >= z - 1e-3), b = other[i], a = other[i - 1];
+    if (hill(x0, z) - ground(x0, z) > 0.5) dugAt++;
+    if (b && Math.abs(b[0] - z) < 1e-3) gap = Math.max(gap, Math.abs(b[1] - y)); else if (a && b) gap = Math.max(gap, Math.abs(a[1] + (b[1] - a[1]) * (z - a[0]) / (b[0] - a[0]) - y));
+  }
+  check(dugAt > 10 && gap < 0.02, `${c.name}: large and small squares of the ground stay together where it is lowered, ${gap.toFixed(3)} m apart at most in ${dugAt} places`);
   bend.sort((a, b) => a - b);
   check(Math.abs(whole - left) < 1, `${c.name}: lowering the ground loses ${Math.abs(whole - left).toFixed(2)} of ${whole.toFixed(0)} m2`);
   check(bend.length > 200 && bend[bend.length >> 1] < 0.35, `${c.name}: the sheet follows the new ground, half of ${bend.length} corners within ${bend[bend.length >> 1].toFixed(2)} m`);

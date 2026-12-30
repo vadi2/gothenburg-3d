@@ -14,10 +14,13 @@ export const COURTS = [
 ];
 const THICK = 0.15;      // m from the middle of the wall to its faces, where the tracks run straight at it
 const BESIDE = 2.6;      // m from the middle of a track where the bank begins, more than RAIL_HALF
-const BANK = [1.6, 0.2], EASE = [20, 32]; // rise of the bank per m: rock at the wall, and gentle where paths cross; m from the wall where it changes
+const BANK = [1.6, 0.2], EASE = [9, 22]; // rise of the bank per m: rock at the wall, and gentle where paths cross; m from the wall where it changes
 const RISE = 0.15;       // rise of the ground along the track, per m, past `reach`
 const LONG = 64, STEP = 0.5; // m along the track that are looked at, and how finely
 const SIDE = 84;         // m to either side of the mouths
+const NEARLY = 0.4;      // m: less than that above the hill, the floor may dip into it between two places that were looked at. A triangle left whole there would stand open beside its lowered neighbour
+const BARE = 0.12;       // m that the bare ground is drawn below the floor, at least
+const GRID = 0.8;        // m, the same for the bare ground: divides the squares it is made of, so that both sides of an edge are cut at the same places, also where small ones meet a large one
 const CELL = 1.2;        // m, how finely the drawn ground is cut to follow the new one
 
 /**
@@ -105,12 +108,12 @@ function piece(p, from, to) {
   return out;
 }
 
-/** Tells whether anything is dug within a box of the court, [m along the wall, m in front of it] twice: looked up in squares of a metre. */
+/** Tells whether anything is dug, or NEARLY, within a box of the court, [m along the wall, m in front of it] twice: looked up in squares of a metre. */
 function digging(court, ground) {
   const wide = Math.ceil(court.width) + 2 * SIDE + 1, dig = new Uint8Array(wide * (LONG + 1));
   for (let t = 0; t <= LONG; t++) for (let i = 0; i < wide; i++) {
     const u = i - SIDE, f = Math.max(t, court.behind), x = court.x + court.ux * u + court.fx * f, z = court.z + court.uz * u + court.fz * f;
-    if (ground(x, z) - court.floorAt(x, z) > 0) dig[t * wide + i] = 1;
+    if (ground(x, z) - court.floorAt(x, z) > -NEARLY) dig[t * wide + i] = 1;
   }
   return (u0, t0, u1, t1) => {
     const a = Math.max(0, Math.floor(u0) + SIDE - 1), b = Math.min(wide - 1, Math.ceil(u1) + SIDE + 1);
@@ -121,9 +124,10 @@ function digging(court, ground) {
 
 /**
  * Lowers what lies on the ground in front of the wall: cuts the triangles there finely enough and moves them down. attrs: { name: { array, size, full } } with
- * position; full: what stands for 1 in its numbers; lists: index lists; bounds: the box of each as { lo, hi }, which is kept right. Returns { attrs: { name: array }, lists } or null if nothing lies there.
+ * position; full: what stands for 1 in its numbers; lists: index lists; bounds: the box of each as { lo, hi }, which is kept right. bare: it is the bare ground, which lies BARE below the floor
+ * wherever it was. Returns { attrs: { name: array }, lists } or null if nothing lies there.
  */
-export function sink(court, ground, attrs, lists, bounds = null) {
+export function sink(court, ground, attrs, lists, bounds = null, bare = false) {
   const names = Object.keys(attrs).sort((a, b) => (b === 'position') - (a === 'position')), pos = attrs.position.array, { box, ux, uz, fx, fz } = court;
   const depth = (x, z) => { const [, t] = court.at(x, z), back = Math.max(0, court.behind - t); return Math.max(0, ground(x, z) - court.floorAt(x + fx * back, z + fz * back)); };
   const floor = (x, z) => ground(x, z) - depth(x, z);
@@ -137,8 +141,8 @@ export function sink(court, ground, attrs, lists, bounds = null) {
     for (const v of poly) {
       const w = v.slice(), by = down ? depth(v[0], v[2]) : 0;
       if (by > 0) {
-        const y = v[1] - by, bare = floor(v[0], v[2]) - 0.12; // on a steep hill the bare ground is drawn up to half a metre too low: not here
-        w[1] = y < bare ? y + (bare - y) * Math.min(1, by) : y;
+        const y = v[1] - by, low = floor(v[0], v[2]) - BARE; // on a steep hill the bare ground is drawn up to half a metre too low, or too high: not here
+        w[1] = bare || y < low ? y + (low - y) * Math.min(1, by) : y;
         if (normal) {
           const e = 0.4, a = floor(v[0] - e, v[2]) - floor(v[0] + e, v[2]), b = floor(v[0], v[2] - e) - floor(v[0], v[2] + e), l = Math.hypot(a, 2 * e, b);
           if (Number.isFinite(l)) { w[normal] = full * a / l; w[normal + 1] = full * 2 * e / l; w[normal + 2] = full * b / l; }
@@ -148,12 +152,13 @@ export function sink(court, ground, attrs, lists, bounds = null) {
     }
     for (let i = 2; i < poly.length; i++) made.push(first, first + i - 1, first + i);
   };
-  // Cuts a polygon at every CELL along the direction (dx, dz).
+  // Cuts a polygon every `cell` m along the direction (dx, dz).
+  const [cell, ox, oz] = bare ? [GRID, 0, 0] : [CELL, court.x, court.z];
   const slices = (poly, dx, dz) => {
-    const out = [], at = poly.map((v) => (v[0] - court.x) * dx + (v[2] - court.z) * dz), to = Math.max(...at);
+    const out = [], at = poly.map((v) => (v[0] - ox) * dx + (v[2] - oz) * dz), to = Math.max(...at);
     let rest = poly;
-    for (let m = (Math.floor(Math.min(...at) / CELL) + 1) * CELL; m < to && rest.length > 2; m += CELL) {
-      const x = court.x + dx * m, z = court.z + dz * m, [right, left] = split(rest, x, z, x - dz, z + dx);
+    for (let k = Math.floor(Math.min(...at) / cell) + 1; k * cell < to && rest.length > 2; k++) {
+      const m = k * cell, x = ox + dx * m, z = oz + dz * m, [right, left] = split(rest, x, z, x - dz, z + dx);
       if (left.length > 2) out.push(left);
       rest = right;
     }
@@ -172,7 +177,7 @@ export function sink(court, ground, attrs, lists, bounds = null) {
       digs ??= court.digs ??= digging(court, ground);
       if (!digs(Math.min(p[0], q[0], r[0]), Math.min(p[1], q[1], r[1]), Math.max(p[0], q[0], r[0]), Math.max(p[1], q[1], r[1]))) { kept.push(list[t], list[t + 1], list[t + 2]); continue; }
       const whole = [corner(list[t]), corner(list[t + 1]), corner(list[t + 2])], [right, left] = split(whole, wx, wz, wx + ux, wz + uz), [front, back] = s > 0 ? [right, left] : [left, right];
-      const cells = front.length > 2 && front.some((v) => court.at(v[0], v[2])[1] > court.behind + 1e-3) ? slices(front, fx, fz).flatMap((p) => slices(p, ux * s, uz * s)) : [];
+      const cells = front.length > 2 && front.some((v) => court.at(v[0], v[2])[1] > court.behind + 1e-3) ? (bare ? slices(front, 1, 0).flatMap((p) => slices(p, 0, 1)) : slices(front, fx, fz).flatMap((p) => slices(p, ux * s, uz * s))) : [];
       if (!cells.some((p) => p.some((v) => depth(v[0], v[2]) > 0.005))) { kept.push(list[t], list[t + 1], list[t + 2]); continue; }
       if (back.length > 2) put(back, false, added);
       for (const p of cells) put(p, true, added);
