@@ -137,7 +137,7 @@ export default {
           else if (isPath) later.push(() => paths.push(footpath(ctx, line, w, top, s.c === 'steps' ? 2 : null, s)));
           else if (DRIVEWAYS.has(s.c) && (onKungstorget(line[2], line[3]) || (s.sc === 'parking_aisle' && onSkanstorget(line[2], line[3])))) line.bare = true; // paved all over: traffic/skanstorget.js, kungstorget.js
           else if (DRIVEWAYS.has(s.c) && !s.br) {
-            if (drive && s.sc !== 'parking_aisle') for (const end of [1, 2]) if (s.e & end) trodden(ctx, line, end, w, paths);
+            if (drive && s.sc !== 'parking_aisle') for (const end of [1, 2]) if (s.e & end && !onSquare(...(end === 1 ? line.subarray(0, 2) : line.subarray(-2)))) trodden(ctx, line, end, w, paths);
             if (rows) { // at heights that asphalt drives don't have
               later.push(() => {
                 const clear = cutBack(ctx, s, line, w, isAsphalt);
@@ -190,10 +190,11 @@ export default {
     for (const b of bends(cycleEnds)) if (!onWalk(b.xz[2], b.xz[3])) roads.push({ ...b, ...rise.shape(b.xz, b.width), y: CYCLE_Y - 0.004, color: cycle });
 
     const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    const others = { roads: { under: packRibbons(paths) }, paths: { over: packRibbons(roads) } }; // no two that touch at one height
     for (const [name, items] of [['roads', roads], ['paths', paths], ['rails', rails]]) {
       // On hills, terrain-drape.js makes the triangles, in a worker: here they would only be thrown away again.
-      const g = ctx.terrain ? new THREE.BufferGeometry() : buildRibbons(items, ctx.heightAt);
-      if (ctx.terrain) g.userData.ribbons = packRibbons(items);
+      const g = ctx.terrain ? new THREE.BufferGeometry() : buildRibbons(items, ctx.heightAt, others[name]);
+      if (ctx.terrain) g.userData.ribbons = { ...packRibbons(items), ...others[name] };
       const m = new THREE.Mesh(g, mat);
       m.receiveShadow = true;
       m.name = name;
