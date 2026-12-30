@@ -29,7 +29,7 @@ const HOUSES = [
 ];
 
 export const LOOKS = {
-  gablesGreen: { style: LAMELLA, walls: ['#e3e1da'], roof: 'half_hipped', pitch: 0.85, steep: 1, highest: 6.2, sheet: '#a4c6b8', cap: '#a4c6b8' },
+  gablesGreen: { style: LAMELLA, plain: 1, walls: ['#e3e1da'], roof: 'half_hipped', pitch: 0.85, steep: 1, highest: 6.2, sheet: '#a4c6b8', cap: '#a4c6b8' },
   gablesDeck: { style: LAMELLA, plain: 1, dress: { fronts: [{ parts: [{ from: 0, upto: 1, bare: 1 }] }] }, walls: ['#bdb4a4'], roof: 'flat', noPlant: 1, cap: '#d5cdbf', deck: ['#867b70'] },
 };
 
