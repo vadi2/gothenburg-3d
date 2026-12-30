@@ -156,7 +156,7 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   museum golden. Avenyn at 19:15 9.1 instead of 12.3, its
   sunlit houses less white. Kålltorp at noon, Majorna 18:00, a slope at 9:00, a yard by Heden at 13:00 and Brunnsparken looked at: right.
 - **Eight more places beside three.js** (30 December): Haga Nygata 12:00 and 22:00, Järntorget, Feskekörka, Lilla Bommen, Kungstorget in snow, Gamlestaden's mill in fog, Lindholmen 21:00: no new fault seen; dusk, night and glass better than there.
-- **Haze in rain** a third thinner (`sky/index.js`): one sees 4.3 km instead of 3; Liseberg's hill from Korsvägen was too pale.
+- **Haze in rain** thinner (`sky/index.js`): one sees 7 km, as in light to moderate rain (first 3, then 4.3): the veil lay grey on dark wet stone 170 m away. And no glint of the sun in wet streets behind closed clouds (`light/finish.wgsl`).
 - **The picture while riding** (30 December; 8 m/s, 60 pictures a second, held against the same view standing still). The rider had no shadow, by day or under a lamp: shadows keep 12 pictures, and one that moves along was only a faint smear.
   Now the past is over at once where the rays round a pixel say something quite different (`gather.wgsl`). Setts, signs and boards were blurred: every pixel followed the fastest of its neighbours, which on a road is always
   the one below, and the history was read softly. Now each follows its own surface, and the read is sharper (`crisp`, `taa.wgsl`). Haga and Avenyn at 640x360: fine detail 0.87 and 0.90 of the still picture's, before 0.84 and 0.85; flicker as before. With 67 % of the pixels 0.82 and 0.85, before 0.77 and 0.79.
