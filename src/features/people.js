@@ -208,7 +208,7 @@ export default {
     function lawnPoint(it) {
       for (let t = 0; t < 6; t++) {
         const x = it.x + between(-0.5, 0.5) * CELL, z = it.z + between(-0.5, 0.5) * CELL, y = ctx.heightAt(x, z);
-        if (!inPlaza(it, x, z) || EDGES.some(([i, j]) => hard.at(x + i, z + j).some((yard) => inPlaza(yard, x + i, z + j)) || ctx.baysAt?.(x + i, z + j)) || ctx.nearestRoad(x, z, 5) || ctx.pitchAt?.(x, z) || ROUND_RUG.some(([i, j]) => ctx.farLineAt?.(x + i, z + j)) || nearTrunk(x, z, 2.2)) continue;
+        if (!inPlaza(it, x, z) || EDGES.some(([i, j]) => hard.at(x + i, z + j).some((yard) => inPlaza(yard, x + i, z + j)) || ctx.baysAt?.(x + i, z + j)) || ctx.nearestRoad(x, z, 5) || ctx.pitchAt?.(x, z) || ctx.brookAt?.(x, z, 1.5) || ROUND_RUG.some(([i, j]) => ctx.farLineAt?.(x + i, z + j)) || nearTrunk(x, z, 2.2)) continue;
         if (!roomy(x, z, 1.1) || [[1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(([i, j]) => solidAt(x + i, z + j) || Math.abs(ctx.heightAt(x + i, z + j) - y) > 0.15)) continue;
         return [x, z];
       }
@@ -479,7 +479,7 @@ export default {
         const pair = it.on.w > 1.7 && rand() < 0.25, place = platformSpot(it, pair);
         if (!place) return;
         const members = pair ? circle(2) : [person(0, 0, 0, rand() < 0.45 ? POSE_PHONE : POSE_NONE)];
-        addGroup({ mode: 'stand', waiting: true, x: place.x, z: place.z, y: 0.3, at: highAt(place.x, place.z), h: place.h, it, place, members });
+        addGroup({ mode: 'stand', waiting: true, x: place.x, z: place.z, y: it.on.top ?? 0.3, at: highAt(place.x, place.z), h: place.h, it, place, members });
       } else if (it.kind === 'bench') {
         if (solidAt(it.x, it.z) || solidAt(it.x + Math.sin(it.h) * 0.5, it.z + Math.cos(it.h) * 0.5)) return;
         const two = rand() < 0.4, side = between(0.3, 0.5) * (rand() < 0.5 ? 1 : -1);
