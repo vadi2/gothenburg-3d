@@ -7,9 +7,10 @@ Sources: the book the college printed for the opening, [hogskola-1907], **with t
 Heights are above the forecourt at the foot of the stairs; the park behind the house lies about 5 m higher (m).
 **In the code 0 is the ground at the door point, about (260,952), which lies about 2.9 m above the forecourt** (16.7 against 13.8 in our terrain): take that off every height here before you type it in, or move the door point.
 
-## What the game has instead
-The outline is close, the house itself is made up, as the file says of its heights, windows and ornaments: steep green hipped roofs with ridges up to 28.5 m and a lantern up to 35 m above the forecourt (25.5 and 32 in the code), eaves 4 m too high, gables with a clock and small windows, brown-red brick down the middle too, five arched halls of glass between round columns, rows of small arched windows, a round brick end without its towers, no lions. Granite covers a whole storey with a row of arched windows above the top of the stairs, so there are three rows of windows; in reality **two**, and the brick begins at the main floor, 3.5 to 4 m up.
-**Right already**: the place, the wide stairs, the drive with parked cars, the place and direction of the straight path between two lawns. (Its surface: rough setts in the game; from the air an even grey, like the drive, with two thin pale lines side by side down its middle that run on across the drive to the stairs. In the photo it is too bright to tell.)
+## What the game has now
+Built after this page in `src/features/landmarks/university.js`, with lions of our own in `standing-lion.js`; before, another house stood here (steep green roofs, a lantern, gables, arches, three rows of windows).
+**Still a guess**: what the small reliefs show, the round holes' number in the parapet, the green ornament on the middle's corners, the exact places of the roof lights, the windows in the outer sides of the end parts. The carved ornament beside the wreath is left out, since the photos do not show its pattern.
+**Still missing**: the two flagpoles and the low evergreens (see "Before the house"); the path is rough setts in the game, from the air an even grey with two thin pale lines side by side down its middle.
 
 ## The house in four sentences
 A long, low, calm front with **no roof to be seen**: a stone balustrade runs along the top of everything. The **middle is a block of pale granite** with **four square pillars** and three tall openings between them. The wings are **orange-red brick** with straight rectangular windows in pale stone frames, the corners of the end parts are granite again. Before it lie wide granite stairs with **two green bronze lions on high plinths**.
@@ -52,9 +53,4 @@ A long, low, calm front with **no roof to be seen**: a stone balustrade runs alo
 - Two white flagpoles, one on each side of the path. Lamps with white globes on black posts. Cars nose-in on both sides of the stairs.
 - Round granite bollards, about knee to hip high and narrower at the top, at the crossing of Vasagatan.
 
-## Order by effect
-1. Roofs down behind a balustrade, lantern, gables and clock away. 2. The granite middle with pillars. 3. Lions on their plinths. 4. Straight windows, four a side. 5. The two copper-topped towers to the park. 6. Low evergreens.
-
-The little picture of this house in the clue hunt (`src/ui/clue-hunt-stamps.js`, `goteborgs-universitet-vasaparken`) shows the invented one, with gable, arches and lantern: change it with the house (whoever builds it, with T50's or the hunt's owner).
-
-Compared in Standard only, on 99aea72a0: 235,920 facing yaw 142; 246,936 facing yaw 142; 305,1010 facing yaw 322; 225,900 from 45 m up facing yaw 142.
+The house before was compared in Standard only, on 99aea72a0: 235,920 facing yaw 142; 246,936 facing yaw 142; 305,1010 facing yaw 322; 225,900 from 45 m up facing yaw 142.
