@@ -27,6 +27,9 @@ const FORENING = [[-47, 1345, -14, 1352], [-17, 1370, -14, 1378]]; // Förenings
 const NORDHEM = [-1058, 1370, -960, 1502]; // round Nordhemsskolan: high walls are of blasted rock
 const RAMBERG = [-1645, -1045, -1500, -958]; // round Rambergsskolan: of rough granite
 const OF_BRICK = [[-3428, 2270, -3363, 2337], [-3383, 2337, -3305, 2385]]; // round Spanjoletten and in Sannaparken's yard: docs/reference/fixfabriken.md
+export const ONTO_ROCK = 2; // m to the west: only there is the game's rock as high as the foot of that wall
+const RIBBED = [-2008, 294, -1994, 423]; // the rock over Kunskapsgatan: a wall of ribbed concrete on top (docs/reference/stigbergstorget.md)
+const AT_ROCK = [-2013, 283, -1994, 423]; // the other walls there: low ones at its foot and on its north end, which hold nothing back
 const LINKED = [-5000, 6400, -4775, 6645]; // the linked homes of southern Tynnered: the high walls between the gardens are plank fences
 const STAIR = 5; // m: shorter railings belong to stairs
 const ALONE = 2.4; // m: a fence of which a part is missing goes if what stands is shorter than this,
@@ -128,7 +131,9 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
   for (const [kind, looks] of Object.entries(ORDER)) {
     const corners = new Grid(4);
     for (const [look, row, given, inner, made] of edges.flatMap((d) => looks.flatMap((name) => d[name].map((line) => [name, line, d.look, d.inner, d.made])))) {
-      const h = kind === 'wall' ? row[0] / 10 : 0, at = flatToXZArray(h ? row.slice(1) : row), p = beside(ctx, at, kind, inner && kind !== 'hedge'), mine = []; // m, how high a wall stands
+      const h = kind === 'wall' ? row[0] / 10 : 0, at = flatToXZArray(h ? row.slice(1) : row), onRock = h > 1 && inBox(RIBBED, at[0], at[1]);
+      if (onRock) for (let i = 0; i < at.length; i += 2) at[i] -= ONTO_ROCK;
+      const p = beside(ctx, at, kind, inner && kind !== 'hedge'), mine = []; // m, how high a wall stands
       if (kind === 'wall' && at.every((v, i) => i % 2 || inBox(RIM, v, at[i + 1]))) continue; // features/keillers-pond.js builds it
       if (kind === 'wall' && at.every((v, i) => i % 2 || inBox(SILL_WALLS, v, at[i + 1]))) continue; // features/park-brook.js builds them
       if (kind === 'wall' && at.every((v, i) => i % 2 || wideStop(v, at[i + 1], 1, 0))) continue; // the kerb of a broad platform: features/tram-platforms.js builds it
@@ -140,7 +145,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
       let long = 0;
       for (let i = 2; i < at.length; i += 2) long += Math.hypot(at[i] - at[i - 2], at[i + 1] - at[i - 1]);
       const line = look === 'fence' || look === 'steel' || (look === 'railing' && long > STAIR) ? { cut: 0 } : null; // m of it that are not there, for dropStubs(); the short railings are of stairs
-      const hill = inBox(EGNAHEM, at[0], at[1]), rough = hill || FORENING.some((b) => inBox(b, at[0], at[1])) ? 'stretched' : [NORDHEM, RAMBERG].some((b) => inBox(b, at[0], at[1])) ? 'terrace' : OF_BRICK.some((b) => inBox(b, at[0], at[1])) ? 'brick' : made; // what a high wall is made of, instead of render
+      const hill = inBox(EGNAHEM, at[0], at[1]), rough = hill || FORENING.some((b) => inBox(b, at[0], at[1])) ? 'stretched' : [NORDHEM, RAMBERG].some((b) => inBox(b, at[0], at[1])) ? 'terrace' : OF_BRICK.some((b) => inBox(b, at[0], at[1])) ? 'brick' : onRock ? 'ribbed' : inBox(AT_ROCK, at[0], at[1]) ? 'foot' : made; // what a high wall is made of, instead of render
       if (kind === 'fence' && hill) luck = 0.86 + 0.13 * luck;
       const high = kind === 'hedge' ? 0.95 + 0.7 * hash(luck, 1, 42) : 1;
       for (let i = 0; i + 3 < p.length; i += 2) {

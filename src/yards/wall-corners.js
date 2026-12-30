@@ -1,6 +1,6 @@
 // Walls are drawn in straight stretches with square ends. Where two of them meet in a bend, a wedge would stay open on its outer side: each one is
 // drawn so much longer there that their outer edges meet. Only what is drawn: the rows, and what one bumps into, stay as they are.
-const HALF = { wall: 0.2, blocks: 0.16, plain: 0.13, brick: 0.13, terrace: 0.2, planks: 0.03 }; // m, from the middle of a wall to its face, by shape
+const HALF = { wall: 0.2, blocks: 0.16, plain: 0.13, brick: 0.13, ribbed: 0.12, terrace: 0.2, planks: 0.03 }; // m, from the middle of a wall to its face, by shape
 const MEET = 0.3;                                                    // m between two ends that are one corner
 const STRAIGHT = 0.02, SHARP = 2.3;                                  // radians a wall turns by: less is no bend, more is a wall that comes back
 
