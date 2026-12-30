@@ -342,7 +342,7 @@ async function without() { // Somebody who does not want it
   await switchOn(page);
   // Far from everything, and nothing left to find.
   await page.evaluate(() => { const { ctx } = window.__game; ctx.player.position.x += 9000; [...document.querySelectorAll('#clue-hunt button')].find((b) => b.textContent === 'Another clue').click(); });
-  check('a clue far away is only offered', /^Clue[^]*The next clue is \d+(\.\d)? km away, to the west\./.test(await card(page)) && await placeOf(page) === null, await card(page));
+  check('a clue far away is only offered', /^Clue[^]*The next clue is \d+(\.\d)? km away, to the north-west\./.test(await card(page)) && await placeOf(page) === null, await card(page));
   // Nobody chose that one: riding back, a clue that is near takes its place.
   await page.evaluate(() => { const { ctx } = window.__game; ctx.player.position.x -= 9000; ctx.hunt.update(0.3); });
   check('riding to where clues are, one comes', await placeOf(page) !== null, await card(page));
