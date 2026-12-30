@@ -115,8 +115,6 @@ def main(raw, data, *places):
             print(f'{place}: no piece at these spots of "asphalt": {lost}')
         black = [kind == 0 or p.area > street or p.intersects(spots) for kind, p in pieces]
         asphalt, slabs = [p for (_, p), b in zip(pieces, black) if b], [p for (_, p), b in zip(pieces, black) if not b]
-        lanes = shapely.transform(laid(place, ["-lanes"]), lambda q: q * [1, -1])  # of far_small_streets.py: asphalt runs into asphalt, but slabs would lie on top of it
-        slabs = slabs if lanes.is_empty else [q for p in slabs for q in beside(p, lanes, 0)]
         colours = tones(slabs, Photo(raw / "west", asked.get("year", YEAR))) if colour == "photo" and slabs else [colour] * len(slabs)
         lists = {"YARDS": [[ring(c) for c in (p.exterior, *p.interiors)] for p in asphalt], "PAVED": [[k, ring(q.exterior)] for p, k in zip(slabs, colours) for q in whole(p)]}
         lists = [f"export const {name} = [\n" + "".join(f"  {json.dumps(row, separators=(',', ':')).replace('.0,', ',').replace('.0]', ']')},\n" for row in rows) + "];\n" for name, rows in lists.items()]
