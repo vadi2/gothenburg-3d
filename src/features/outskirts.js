@@ -23,6 +23,7 @@ import { surveyedGround } from '../yards/surveyed-edges.js';
 import { beyondUniforms, groundNoise, INDUSTRIAL_ALPHA } from './terrain.js';
 import { atFront } from '../yards/gnistang-fronts.js';
 import { isClear, isTreeless } from '../yards/outskirts-clear.js';
+import { HEATHS } from '../yards/park-ground.js';
 import { FAR_HEDGES } from '../yards/far-hedges.js';
 import { far } from '../yards/far.js';
 import { area, farCemeteries } from '../yards/far-cemeteries.js';
@@ -32,6 +33,7 @@ import { hazy } from './trees/above.js';
 import { plantOnApproach } from './trees/out-there.js';
 import { GARDEN, gapsBetween, plantSingles, singleTrees } from './trees/singles.js'; // the trees outside woods, where they really stand
 
+const HEATH = '#5d5c45';               // heather and dry grass, as terrain.js mixes them
 const CELL = 600;                      // m, what is hidden or shown as a whole
 const STINT = 8;                       // ms of work at a time
 const CITY = 2600;                     // m beyond the map up to which a house may already stand in buildings.json, or in far-houses.json (eastern-estates.js)
@@ -318,16 +320,16 @@ async function groundMap({ THREE, renderer }, { ground, width, height, pixel, x0
     for (let i = r * width, end = i + width; i < end; i++) out[i] = table[ground[i]];
     if (r % 300 === 299) await pause();
   }
-  // Only the colour: `ground` itself still says yard there.
-  for (const ring of far('MEADOWS')) {
+  const within = (ring, paint) => {
     const xz = ring.flat(), { minx, minz, maxx, maxz } = ringBounds(xz), inside = ringTester(xz), at = (v, from) => Math.floor((v - from) / pixel);
     for (let r = at(minz, z0); r <= at(maxz, z0); r++) {
-      for (let c = at(minx, x0); c <= at(maxx, x0); c++) {
-        const i = r * width + c;
-        if ((ground[i] & 7) === YARD && inside(x0 + (c + 0.5) * pixel, z0 + (r + 0.5) * pixel)) out[i] = table[(ground[i] & ~7) | MEADOW];
-      }
+      for (let c = at(minx, x0); c <= at(maxx, x0); c++) if (inside(x0 + (c + 0.5) * pixel, z0 + (r + 0.5) * pixel)) paint(r * width + c);
     }
-  }
+  };
+  // Only the colour: `ground` itself still says yard, or wood.
+  for (const ring of far('MEADOWS')) within(ring, (i) => { if ((ground[i] & 7) === YARD) out[i] = table[(ground[i] & ~7) | MEADOW]; });
+  const heath = new Uint32Array(new Uint8Array([...rgb(HEATH), 255]).buffer)[0];
+  for (const ring of HEATHS) within(ring, (i) => { if ((ground[i] & 7) && !(ground[i] & 24)) out[i] = heath; }); // not the paths, nor the city's own ground (0)
   // The river, the lakes and the ponds have water of their own (ringGeometry, waterGeometry). Its blue came over the banks: let the colour of the land reach into it, three pixels far.
   const wet = (i) => { const x = x0 + (i % width + 0.5) * pixel, z = z0 + (Math.floor(i / width) + 0.5) * pixel; return [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]].some(([a, b]) => cut.wet(x + a, z + b)); };
   const blue = (i) => (ground[i] & 7) === WATER, sides = [-1, 1, -width, width], done = new Set();

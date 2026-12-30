@@ -49,7 +49,7 @@ Measured off the straight photo [johanna-1], with no. 55 as the scale (14.5 m in
 - **The roof is dark red sheet**, `#76332b` (`#57201d` to `#92514f`), a steep lower part with **a red dormer over every window**; from the air pale red [johanna-9].
 - Ground floor: pillars of rough yellow-brown stone with glass between them, an arched door.
 
-*Game*, from 172,47 facing yaw 93: bare orange brick with fans of dark brick over plain windows, a **grey-black roof** with a few dormers, a smooth cream ground floor. It is the nearest and largest house in the view from Brunnsparken.
+*Game*: built by hand in December after this page and the elevation [johanna-10] (`hamngatan-45.js`, T23). Before, from 172,47 facing yaw 93: bare orange brick with fans of dark brick over plain windows, a **grey-black roof** with a few dormers, a smooth cream ground floor. It is the nearest and largest house in the view from Brunnsparken.
 
 ## The corner of Fredsgatan and Drottninggatan (217,99) (seen, [johanna-5], [johanna-6])
 - Arches over two floors, four on each street. **Pale yellow brick; the edges of the piers and the arches in nearly black brick** `#414a51`, toothed into the yellow. Above the balcony the same pattern in **red-brown** instead of black, and the red-brown runs on as thin bands.
