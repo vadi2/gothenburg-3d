@@ -39,8 +39,8 @@ export const ALLOTMENT_THINGS = [
   ...Array.from({ length: 7 }, (_, i) => { const a = (i * 2 * Math.PI) / 7 + 0.3; return ['roses', POLE[0] + 1.75 * Math.cos(a), POLE[1] + 1.75 * Math.sin(a), -a, (i * 0.382) % 1]; }),
 ];
 
-/** Clipped hedges round it, open where a path goes out and at the lamp by (-2193, 2386): from, to, how wide and high, m. */
+/** Clipped hedges round it, open where a path goes out, at the hut's door at (-2206, 2358) and at the lamp by (-2193, 2386): from, to, how wide and high, m. */
 export const ALLOTMENT_HEDGES = [
   [[-2183.4, 2374.4], [-2191.9, 2384.6]], [[-2196.8, 2390.4], [-2204.2, 2399]], [[-2204.2, 2399], [-2208.6, 2403.4]],
-  [[-2217, 2372], [-2222.4, 2377.8]], [[-2209, 2363], [-2214.8, 2369.6]], [[-2200.2, 2353.4], [-2207.2, 2361.2]], [[-2231.2, 2391.6], [-2230.4, 2402.4]],
+  [[-2217, 2372], [-2222.4, 2377.8]], [[-2209, 2363], [-2214.8, 2369.6]], [[-2200.2, 2353.4], [-2203.9, 2357.5]], [[-2206.1, 2360], [-2207.2, 2361.2]], [[-2231.2, 2391.6], [-2230.4, 2402.4]],
 ].map(([a, b]) => ({ a, b, wide: 0.6, h: 1.1, kind: 'hedge' }));
