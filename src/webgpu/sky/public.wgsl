@@ -48,11 +48,23 @@ fn sky_groundLit() -> vec3f { return sky_u.sunColour * max(sky_u.sunDir.y, 0.0) 
 /** Radiance of the sky in a direction, without the sun's disc, clouds included. Below the horizon: the ground far off. One or two reads. */
 fn skyLight(direction: vec3f) -> vec3f {
   let dir = normalize(direction);
-  var L = sky_open(dir);
-  if (dir.y > -0.01) {
-    let cloud = textureSampleLevel(sky_domeMap, sky_sampler, sky_domeUv(vec3f(dir.x, max(dir.y, 0.005), dir.z)), 0.0);
-    L = L * cloud.a + cloud.rgb * sky_u.unit;
-  }
+  if (dir.y <= -0.01) { return sky_behind(dir, vec4f(0.0, 0.0, 0.0, 1.0)); }
+  return sky_behind(dir, textureSampleLevel(sky_domeMap, sky_sampler, sky_domeUv(vec3f(dir.x, max(dir.y, 0.005), dir.z)), 0.0));
+}
+
+/** The clouds there as the eye sees them: a dot of the dome covers several of the screen, and plain interpolation shows them as saw teeth. Cubic (B-spline), in four reads. */
+fn sky_cloudSeen(dir: vec3f) -> vec4f {
+  let at = sky_domeUv(dir) * sky_DOME - 0.5; let i = floor(at); let f = at - i; let g = 1.0 - f;
+  let w0 = g * g * g / 6.0; let w1 = 2.0 / 3.0 - 0.5 * f * f * (2.0 - f); let w3 = f * f * f / 6.0; let w2 = 1.0 - w0 - w1 - w3;
+  let low = w0 + w1; let high = w2 + w3;
+  let a = (i - 0.5 + w1 / low) / sky_DOME; let b = (i + 1.5 + w3 / high) / sky_DOME;
+  return low.y * (low.x * textureSampleLevel(sky_domeMap, sky_sampler, a, 0.0) + high.x * textureSampleLevel(sky_domeMap, sky_sampler, vec2f(b.x, a.y), 0.0))
+    + high.y * (low.x * textureSampleLevel(sky_domeMap, sky_sampler, vec2f(a.x, b.y), 0.0) + high.x * textureSampleLevel(sky_domeMap, sky_sampler, b, 0.0));
+}
+
+/** The sky in that direction behind these clouds, in fog, and below the horizon the ground. */
+fn sky_behind(dir: vec3f, cloud: vec4f) -> vec3f {
+  var L = sky_open(dir) * cloud.a + cloud.rgb * sky_u.unit;
   L = sky_fogged(L, dir);
   if (dir.y < 0.0) {
     // Ground with what falls on it: a fifth of the light, grey-brown; near the horizon the haze takes over.
@@ -93,8 +105,9 @@ fn skySeen(direction: vec3f) -> vec3f {
     let metres = min(max(sky_u.camera.y, 2.0) / max(-dir.y, 1e-4), 8.0e4); let air = airBetween(sky_u.camera, dir, metres);
     return sky_groundLit() * mix(vec3f(0.045, 0.055, 0.04), vec3f(0.3, 0.32, 0.35), sky_u.snow) / sky_PI * air.a + air.rgb;
   }
-  var L = skyLight(dir);
-  var open = textureSampleLevel(sky_domeMap, sky_sampler, sky_domeUv(dir), 0.0).a * (1.0 - sky_u.fog);
+  let cloud = sky_cloudSeen(vec3f(dir.x, max(dir.y, 0.005), dir.z));
+  var L = sky_behind(dir, cloud);
+  var open = cloud.a * (1.0 - sky_u.fog);
   open *= smoothstep(0.0, 0.004, dir.y);
   // The sun: 0.53 degrees across, darker towards its rim. (Clamped to what a 16-bit float holds; bloom makes the glare.)
   let toSun = length(dir - sky_u.sunDir) / 0.00465;
