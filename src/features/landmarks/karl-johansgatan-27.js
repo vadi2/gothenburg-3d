@@ -47,7 +47,7 @@ function build(p, f, drop) {
   // The street floor: a white fascia, piers of stone with two thin red courses, shop windows, and the way in at the right.
   const g = (t) => p.ground(...at(street, t, 0.8)) + 0.04;
   put(street, 0, W, 3.75, 4.42, 0.3, WHITE); put(street, 12.15, 17.45, 3.72, 4.4, 0.42, WHITE);
-  for (const [a, b] of [[0, 0.5], [5.72, 6.27], [11.6, 12.15], [17.4, W]]) { put(street, a, b, -drop, 3.75, 0.22, STONE); for (const y of [1.95, 2.65]) put(street, a, b, y, y + 0.09, 0.235, RED); }
+  for (const [a, b] of [[0, 0.5], [5.72, 6.27], [11.6, 12.15], [17.4, W]]) { put(street, a, b, -drop, 3.75, 0.22, STONE); for (const y of [1.95, 2.65]) put(street, a - 0.01, b + 0.01, y, y + 0.09, 0.235, RED); }
   const pane = (t0, t1, y0, o = {}) => f.window(...at(street, (t0 + t1) / 2), 0, 1, y0, t1 - t0 - 0.14, 3.65 - y0, { frame: METAL, fw: 0.06, out: 0.03, bars: [0, 0], depth: 0.35, glass: ROOM, shop: true, ...o });
   const door = (t, y, wide) => f.window(...at(street, t), 0, 1, y, wide, 2.55, { frame: METAL, fw: 0.08, out: 0.04, bars: [1, 0], bar: METAL, depth: 0.3, glass: UNLIT });
   for (const [a, b] of [[3.35, 5.7], [6.3, 8.9], [8.95, 11.55]]) pane(a, b, Math.max(1.05, g(b) + 0.75));
