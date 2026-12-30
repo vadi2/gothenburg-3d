@@ -152,6 +152,9 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **Shade without a milky veil** (30 December, side by side with three.js at eleven places): the rays took a material's colour for what its shader draws (hedges 3 times too bright, soil white, walls without their windows, asphalt half as bright),
   so shade was full of light, green beside a hedge. `DYES` in `scene/casters/kinds.js` corrects it (casters.md: measured). And lifted shade gets one stop at most, its darkest parts less. The darkest 1 % of the picture: Eriksberg's road
   21 (before 37, three.js 14), a yard by Heden 24 (37, 21), a preschool in Kålltorp 32 (42, 22). A white fence beside the hedge is grey-white again.
+- **Sunlit walls behind a street in shade** (30 December, Götaplatsen 20:18): the art museum and the sky were nearly white, as the exposure followed the shade (16). The brightest tenth of the view now holds it back (`meter.wgsl`, sky-and-film.md): 8.7, the
+  museum golden. Six other places by day: up to half a stop darker where much is bright (Kålltorp at noon, a slope at 9:00), Avenyn and Brunnsparken as before.
+- **Haze in rain** a third thinner (`sky/index.js`): one sees 4.3 km instead of 3; Liseberg's hill from Korsvägen was too pale.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work

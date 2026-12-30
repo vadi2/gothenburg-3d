@@ -176,7 +176,7 @@ export async function createSky(device, { level = 'standard' } = {}) {
       const el = Math.asin(clamp(s[1], -1, 1)) * 180 / Math.PI;
       const dry = (1 - rain) * (1 - fog), golden = (1 - smooth(10, 25, el)) * smooth(0, 10, el) * dry; // the hours before sunset
       const haze = mix(mix(2.4 + golden, 3, rain), 4, fog); // a summer evening is hazier: a horizon nearly white, a golden sun
-      const hazeBeta = Math.exp(mix(mix(Math.log(1.1e-4), Math.log(1.3e-3), rain), Math.log(0.012), fog));
+      const hazeBeta = Math.exp(mix(mix(Math.log(1.1e-4), Math.log(9e-4), rain), Math.log(0.012), fog));
       const hazeHeight = mix(mix(700, 1500, rain), 90, fog);
       const viewR = RG + clamp(camera[1], 2, 2000) / 1000;
       const clearLux = lux(el);

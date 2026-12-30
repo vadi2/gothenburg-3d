@@ -28,13 +28,14 @@ const GRID = vec2u(160u, 96u);
   for (var i = 0; i < 128; i++) { total += f32(atomicLoad(&bins[i])); }
   // Without the darkest 40 % (holes, gateways) and the brightest 4 % (the sun, lamps).
   let lo = total * 0.40; let hi = total * 0.96;
-  var seen = 0.0; var sum = 0.0; var weight = 0.0;
+  var seen = 0.0; var sum = 0.0; var weight = 0.0; var bright = LOW; // a tenth of the picture is brighter than this
   for (var i = 0; i < 128; i++) {
     let n = f32(atomicExchange(&bins[i], 0u));
     let take = max(0.0, min(seen + n, hi) - max(seen, lo));
     sum += take * (LOW + (f32(i) + 0.5) / 127.0 * SPAN);
     weight += take;
     seen += n;
+    if (seen < total * 0.9) { bright = LOW + (f32(i) + 1.0) / 127.0 * SPAN; }
   }
   let average = sum / max(weight, 1.0);
   // What the average becomes on the picture: middle grey by day, far less in the dark.
@@ -44,7 +45,9 @@ const GRID = vec2u(160u, 96u);
   var is: vec3f; var would: vec3f;
   for (var i = 0; i < 3; i++) { is[i] = f32(atomicExchange(&fallen[i], 0u)) + 1.0; would[i] = f32(atomicExchange(&fallen[i + 3], 0u)) + 1.0; }
   let shady = clamp(-1.5 + 0.5 * F.adapt - log2(is.g / would.g), 0.0, 2.5) * F.shady * smoothstep(0.02, 0.3, f32(atomicExchange(&bins[128], 0u)) / f32(GRID.x * GRID.y));
-  let goal = clamp(log2(key) - average, -2.5, 11.2) + F.bias - 0.33 * shady;
+  var goal = clamp(log2(key) - average, -2.5, 11.2) + F.bias - 0.33 * shady;
+  // From the shade the sky and what a low sun shines on would be white: beyond half a stop below 1 a photographer gives up nearly all that is too much there.
+  goal -= 0.9 * max(0.0, goal + bright + 0.5) * F.shady;
   var e = goal;
   if (F.count > 0.5 && meter.now > 0.0) {
     let had = log2(meter.now);
