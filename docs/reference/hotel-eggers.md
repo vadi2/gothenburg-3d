@@ -44,4 +44,4 @@ In the game (`chemist` in `src/features/landmarks/nordstan.js`, T36) one long cr
 ## The bridge in front (424,-28) and the canal's south quay
 [eggers-se]: railing of **green cast iron, `#666f5e`, with thin pale green posts and small arches between them**, flower boxes hung on the inside, lamp posts of the same iron with one six-sided lantern each.
 The canal west of it [canal]: on the south side a quay of dark stone, low, with a row of dense limes and a long row of parked bicycles under them; on the north side a wall of yellow-brown blocks, about 3 m over the water (a), with a plain green railing on top and the tram stop right behind it.
-*Game*, same pictures: plain dark railing without flowers or lanterns; **on the south quay three small round trees far apart, real a closed row of tall limes that hides the houses behind**, no bicycles; the walls are right in kind.
+*Game*, same pictures: plain dark railing without flowers or lanterns; **on the south quay a few small round trees far apart (6 of the 13 in the data are planted, 8d39c58d1), real a closed row of tall limes that hides the houses behind**, no bicycles; the walls are right in kind.

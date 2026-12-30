@@ -35,7 +35,7 @@ Outline 63 x 28 m (m), all four fronts free. Built 1749 to 1751 as a sugar refin
 *Game* before that: a plain house of **four even floors of white plaster under a hipped red roof** with small dormers and brick chimneys, arched windows and shops on the ground. No loggia, no slate, no gables, no veranda, no difference between the three parts of the long side; windows black or white, not red-brown.
 
 **North side** (seen, [johanna-9]): corner parts of three bays with one iron balcony, slate and three dormers, no raised gable; between them nine bays in threes, four rows, plain plaster, a rain pipe between the threes.
-*Game*: built by hand in December (`palacehuset.js`, T23). Seen on 8d39c58d1 from 183,41 and 292,4: loggia, veranda, slate and gables as above; the awnings and the terrace's canopy are left out.
+*Game*: built by hand in December (`palacehuset.js`, T23). Seen on 8d39c58d1 from 183,41 and 292,4: loggia, veranda, slate and gables as above. The long south side was not looked at.
 **Not seen**: the yard; whether awnings, terrace and shop signs are the same today (photos of 2009 to 2012).
 
 ## Göta Källare, 316,3
