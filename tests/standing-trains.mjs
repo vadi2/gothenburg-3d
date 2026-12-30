@@ -21,8 +21,11 @@ try {
           if (ctx.trainPlatforms.at(px, pz) > 0) out.platform.push(place);
           const post = ctx.postAt(px, pz, 0.05);
           if (post) out.post.push(`${place} ${post.kind}`);
-          const roof = ctx.roofAt(px, pz);
-          if (roof && roof.under < ctx.heightAt(px, pz) + 4.5) out.roof.push(place);
+        }
+        // The body is round: how high it reaches at so many metres from its middle, with what stands on its roof and the rail under it.
+        for (const [o, high] of [[1.46, 3.05], [1.39, 3.4], [1.26, 3.8], [0.91, 4.15], [0.75, 4.47], [0, 4.47]]) for (const side of [-o, o]) {
+          const roof = ctx.roofAt(x + nx * side, z + nz * side);
+          if (roof && roof.under < ya + (yb - ya) * t + high) out.roof.push(place);
         }
         if (t > 0.02 && t < 0.98 && !ctx.blockedAt(x, z)) out.through.push(place);
         spots.push([n, x, z]);
