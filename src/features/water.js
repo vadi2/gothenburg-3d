@@ -51,7 +51,11 @@ export default {
     mesh.name = 'water';
     mesh.receiveShadow = true;
     ctx.scene.add(mesh);
-    if (lines.length) ctx.scene.add(new THREE.Mesh(buildRibbons(lines), mat));
+    if (lines.length) {
+      const streams = new THREE.Mesh(buildRibbons(lines), mat);
+      streams.name = 'streams'; // terrain-grass.js: no grass in them
+      ctx.scene.add(streams);
+    }
     ctx.water = { mesh, material: mat, banks };
   },
 };

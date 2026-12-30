@@ -1,4 +1,5 @@
 // Triangles of a three.js geometry as the rays take them: loose corners, one sRGB colour each, only those asked for.
+const NONE = [0, 0, 0], PLAIN = [[1, 1, 1]];
 export function createSoups(THREE) {
   const TO_BYTE = new Uint8Array(4097);
   for (let i = 0; i <= 4096; i++) TO_BYTE[i] = Math.round(255 * new THREE.Color(i / 4096, 0, 0).convertLinearToSRGB().r);
@@ -27,9 +28,9 @@ export function createSoups(THREE) {
 
   /**
    * Triangles of the geometry: list = the place of the first corner of each (in its index, if it has one), or [from, till] for all in between. keep(a, b, c, up): which triangles, by their corners and how far they face up.
-   * lift(v): a corner's height, where the shader makes it. Returns { positions, colours, sum (mean colour, linear), count } or null.
+   * lift(v): a corner's height, where the shader makes it. [times, add]: what it makes of the colour. Returns { positions, colours, sum (mean colour, linear), count } or null.
    */
-  function soup(g, m, list, keep, lift) {
+  function soup(g, m, list, keep, lift, [times, add = NONE] = PLAIN) {
     const p = g.attributes.position, a = m.vertexColors ? g.attributes.color : null, index = g.index?.array;
     const all = Array.isArray(list), most = all ? Math.floor((list[1] - list[0]) / 3) : list.length, positions = new Float32Array(most * 9), colours = new Uint32Array(most), sum = [0, 0, 0];
     const base = m.color ?? { r: 1, g: 1, b: 1 }, map = m.map ? mean(m.map) : white;
@@ -48,6 +49,7 @@ export function createSoups(THREE) {
       }
       let r = br, gr = bg, b = bb;
       if (a) { r *= (a.getX(i) + a.getX(j) + a.getX(k)) / 3; gr *= (a.getY(i) + a.getY(j) + a.getY(k)) / 3; b *= (a.getZ(i) + a.getZ(j) + a.getZ(k)) / 3; }
+      r = r * times[0] + add[0]; gr = gr * times[1] + add[1]; b = b * times[2] + add[2];
       colours[n] = word(r, gr, b, clear); sum[0] += r; sum[1] += gr; sum[2] += b;
       n++;
     }

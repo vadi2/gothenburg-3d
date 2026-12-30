@@ -9,28 +9,13 @@ Sorted by the session whose ground or subject it is, the largest first. Team B's
 **Check first whether it still stands:** the photo is over a year old. Near a building site the game may be newer than the photo.
 Delete a line in the pull request that repairs it, and this file when it is empty. A place that is right after all: delete the line too, and say why there.
 
-## T01: rock and the height of the ground (39)
-- **(-2590, -920)** 70 x 60 m: in the game patches of paving and grass with single trees; in the photo a steep wooded slope of bare rock.
-- **(-2495, -725)** 70 x 80 m: in the game the ground inside the angled office block is mostly paving and weedy asphalt; in the photo a rock hill with trees and heath, only narrow paths round it.
-- **(-2125, -840)** 90 x 200 m: in the game a green slope with bushes and a few pale patches of stone; in the photo the west side of the hill is one long face of bare grey rock.
-- **(-2715, -455)** 100 x 120 m: in the game a green meadow clearing; in the photo a brown wooded hilltop with bare rock slabs and a gravel plateau.
-- **(-2590, 440)** 100 x 120 m: in the game a green meadow with even speckles and loose trees; in the photo a bare hill of blue-grey rock ribs and brown heath, the most striking hill on this shore.
-- **(-4040, 2150)** 130 x 150 m: in the game the big rock hill by the river is a smooth green and yellowish lawn with soft grey blots; in the photo rugged bare rock in ridges with brown scrub, no lawn at all.
-- **(-3352, 2442)** 60 x 65 m: in the game lawn with some 40 loose bushes; in the photo a walled oval of pink gravel with rocks and small young plants.
-- **(-3800, 3205)** 70 x 110 m: in the game the hill is green moss, lawn and small round trees; in the photo rough bare rock with brown scrub from the houses in the west to the loop road.
-- **(-4125, 3680)** 35 x 80 m: in the game a dark green, blurred lawn lies between street and terraces; in the photo bare grey rock with crevices and pines, right up to the houses.
+## T01: rock and the height of the ground (22)
 - **(-3412, 4142)** 75 x 45 m: in the game blurred dark green lawn with a straight edge in the moss; in the photo a large bare light grey rock top with smaller ones round it.
+- **(-2590, -920)** 70 x 60 m: in the game patches of paving and grass with single trees; in the photo a steep wooded slope of bare rock.
+- **(-2715, -455)** 100 x 120 m: in the game a green meadow clearing; in the photo a brown wooded hilltop with bare rock slabs and a gravel plateau.
+- **(-3352, 2442)** 60 x 65 m: in the game lawn with some 40 loose bushes; in the photo a walled oval of pink gravel with rocks and small young plants.
 - **(3150, 4138)** 85 x 35 m: in the game the rock ends along a straight line at about z 4128, and south of it lies a smooth, empty, beige-grey plain; beside it at 3120,4090 runs a smeared, blurred green slope; in the photo bare rock slabs with cracks, juniper and thin wood without any break.
-- (-4110, -2550) 25 x 90 m: in the game a smooth lawn between the slab blocks and the car park; in the photo a wild rock slope with bare rock, bushes and pines.
-- (-3346, -1932) 90 x 110 m: in the game a green meadow with scattered little trees; in the photo a hill of bare grey rock with pines and heath between.
-- (-3235, -1880) 110 x 90 m: in the game green meadow; in the photo grey bare rock ledges on most of the ground.
-- (-2610, -1960) 70 x 100 m: in the game a round green meadow; in the photo a large bare rock dome right behind the villas.
-- (-3565, -1675) 60 x 110 m: in the game green undergrowth with trees; in the photo a hill of bare grey rock west of the terraces.
-- (-3095, -1470) 70 x 110 m: in the game a green slope with small trees; in the photo broad bare rock running down to the back gardens.
-- (-2755, -1470) 80 x 50 m: in the game a green clearing; in the photo a band of bare rock cliffs with pines.
-- (-2745, -1725) 120 x 45 m: in the game a green meadow; in the photo a band of large bare rock slabs across the wood.
 - (-3660, -1135) 70 x 90 m: in the game a green clearing between trees; in the photo a brown wood with bare rock and small paths.
-- (-2240, -765) 80 x 90 m: in the game a green clearing; in the photo bare rock with heath and thin trees.
 - (-3370, -305) 90 x 90 m: in the game smooth mown lawn; in the photo knolls of rock with brown heath, bushes and trees, only a strip of grass between.
 - (-2965, -235) 60 x 60 m: in the game a flat lawn with stone patches and single trees between the slabs; in the photo a rough wooded rock knoll with brown undergrowth.
 - (-2130, -160) 100 x 80 m: in the game a green lawn with flat stone patches; in the photo a wooded hill with long humps of bare rock and brown undergrowth.
@@ -42,100 +27,51 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (2184, 2202) 15 x 70 m: in the game grass and trees stand right beside the road; in the photo a bare rock cutting stands there.
 - (2640, 2090) 45 x 120 m: in the game the hill is a bare, pale, speckled slab of rock with few trees; in the photo it is wooded, with rough dark patches of rock between the trees.
 - (2690, 2260) 45 x 90 m: in the game the hill is a bare, pale, speckled slab of rock; in the photo it is wooded, with rough dark rock.
-- (-3790, 2820) 15 x 110 m: in the game a brown muddy streak with short black marks runs along the foot of the rock beside the road; in the photo clean grey rock and scrub right down to the footpath.
 - (-3790, 3405) 45 x 90 m: in the game grey smears of rock, moss with red spots and lawn; in the photo bare ridged rock and dense brown scrub between the road and the houses.
 - (-3400, 3725) 50 x 100 m: in the game the hilltop is a smooth green field with red spots and lawn towards the terraces; in the photo flat rock outcrops, brown grass and scrub, with a trodden path beside the gardens.
 - (-3300, 3950) 35 x 75 m: in the game a smooth bright lawn between the terraces and the street; in the photo a hill of bare grey rock with pines and scrub.
 - (-2840, 4040) 25 x 70 m: in the game a smooth lawn along the long house; in the photo bare rock ledges with brown grass and trees.
 - (3150, 3860) 120 x 120 m: in the game an even, bright, green-red carpet without a stone, with single small trees; in the photo rough ground with rock outcrops, bushes and pines under power lines.
-- (3665, 3985) 40 x 110 m: in the game heath and leafy trees; in the photo a long bare slope of light rock with low pines, from 3630,3950 to 3710,4035.
 
-## T02, T46: trees, parks, playgrounds, cemeteries, allotments (85)
+## T02, T46: trees, parks, playgrounds, cemeteries, allotments (38)
 - **(2390, -2195)** 75 x 65 m: in the game the corner building is one black flat roof round a sunken grey field; in the photo a grey pitched roof with about 10 large blue glass skylights in an L round an inner yard, lower houses to the west.
-- **(-3885, -1410)** 50 x 80 m: in the game the yard inside the school's angle is one empty lawn; in the photo gravel and paving, a sand playground and mounds.
-- **(2165, -1325)** 95 x 90 m: in the game the school stands in open lawn and scrub; in the photo asphalt, a green ball court 17 x 28 m at (2141,-1335), fenced gardens and a green play area in the south.
-- **(2625, -15)** 90 x 110 m: in the game a schoolyard of lawn with broken paving; in the photo an asphalt yard with marked ball courts, paths, two lawns and a row of trees.
 - **(-3520, 155)** 75 x 55 m: in the game lawn with a few saplings and two sheds south of the L-shaped preschool; in the photo a full play yard: paving, sand pits, a blue rubber area, two small green ball courts, shelters.
-- **(-2185, 180)** 80 x 90 m: in the game the allotments are neat squares with beds and sheds, standing apart on a lawn; in the photo about a hundred plots lie edge to edge with beds, sheds, fences and dark soil.
-- **(-3868, 1033)** 45 x 35 m: in the game a patch of scrubby bare earth on a lawn; in the photo a big playground on sand with bright blue and green rubber paving and climbing nets.
 - **(-3199, 806)** 10 x 9 m and 15 x 22 m: in the game two parts of the row of red-roofed houses, here and at -3192,840, have pitch-black roofs that look like holes; in the photo they are ordinary lower blue-grey roofs.
 - **(-3110, 1615)** 120 x 40 m: in the game the lorry park of the ferry terminal is empty; in the photo a painted yard with a slanting row of some 20 lorries.
-- **(-3150, 2395)** 60 x 45 m: in the game a preschool stands on bare lawn; in the photo its yard is full of paved rings, sand pits, sheds and a small green pitch.
-- **(-2832, 2215)** 70 x 65 m: in the game the park is patchy weedy sand; in the photo a proper playground: paved round place with a green rubber circle, a turquoise play surface, sand pit, lawns between paths.
-- **(-4010, 2480)** 90 x 110 m: in the game the allotments are a coarse chessboard of 7 m squares with beds and sheds, on a lawn; in the photo hundreds of small brown plots with narrow gravel paths and hedges (the field south of the road, about -4015,2615, too).
-- **(-3385, 2490)** 40 x 45 m: in the game a patch of weedy sand; in the photo a playground with a green rubber slope, a sand area with equipment and a round paved spot.
-- **(-2655, 2600)** 80 x 100 m: in the game the cemetery's work yard is a lawn with two houses; in the photo a gravel yard with bays for soil, long heaps, containers and machines.
 - **(-2590, 3440)** 75 x 45 m: in the game the big complex is one block under one flat grey roof; in the photo the wing has a courtyard of 10 x 22 m in its middle, a second narrow yard to the east and a pitched pink-brown roof in the north.
-- **(-2150, 4128)** 20 x 60 m: in the game empty lawn; in the photo a dense chequer of about 60 allotment beds.
-- (-2948, -1925) 50 x 85 m: in the game the preschool stands on one big lawn; in the photo a paved and sandy playground and a round lawn 28 m across with a paved ring.
 - (-2760, -1290) 100 x 35 m: in the game two asphalt patches and thin drives on lawn, no cars; in the photo one asphalt car park round the kiosk building with about 35 cars and vans.
-- (-2300, -1550) 40 x 45 m: in the game lawn and weedy waste ground round the preschool; in the photo paving, sand and a green rubber pitch on its east side, a clean asphalt car park on the west. Its roof also has about 250 m2 of solar panels.
-- (-2285, -1585) 50 x 60 m: in the game only looping paths on lawn; in the photo a playground: a round swing yard, a maze lawn, green rubber and two sand rings.
 - (2800, -1215) 35 x 50 m: in the game one pale blue flat roof; in the photo dark grey with a pitched north part, solar panels and a glass lantern.
-- (2872, -1450) 60 x 40 m: in the game the preschool stands in open lawn; in the photo fenced playgrounds with sand and a green court at its east side.
 - (3086, -1435) 35 x 55 m: in the game a smooth white pitched roof; in the photo the side to the court is a row of 9 white gables like saw teeth, the outer side grey.
 - (3096, -1335) 48 x 11 m: in the game the row of eight houses is cut into dark-framed boxes with walls standing up through the roof; in the photo one plain pitched roof with a ridge.
 - (3148, -1318) 40 x 11 m: in the game this row too is cut into framed boxes; in the photo one pitched tile roof.
-- (-3652, -1055) 45 x 55 m: in the game a weedy patch beside the gravel pitch; in the photo clean lawn with a triangular playground on orange rubber and a sand box.
 - (-3568, -1100) 28 x 28 m: in the game empty lawn; in the photo a large round sand playground with a hedge. A small pond ring at (-3566,-1147) and a fenced gravel court at (-3530,-1145) are missing too.
-- (-2371, -1035) 30 x 30 m: in the game a square patch of weeds; in the photo a round sand playground with trees. The yard on the west side of the preschool next to it, sand and paving, is lawn in the game.
-- (2590, -1176) 14 x 18 m: in the game bare cracked paving in the schoolyard; in the photo a green ball court, a sand area and a ring of seats; along the west side a play yard where the game has lawn.
 - (3133, -709) 20 m across: in the game one giant blurred tree crown, much larger and softer than all others, over the path; in the photo grass with a few small trees.
-- (-3825, -430) 40 x 30 m: in the game a weedy playground and a marked ball court on lawn; in the photo a gravel yard with sand boxes and tall poplars, no ball court.
-- (-3230, -310) 105 x 55 m: in the game the allotment is about 60 loose squares with beds on a lawn; in the photo a dense closed patchwork of beds, sheds, frames and narrow paths.
-- (-2863, -487) 30 x 30 m: in the game two rings of path on lawn; in the photo a round green rubber playground and a round paved place in red-brown stone with trees.
 - (-2590, -195) 70 x 90 m: in the game weedy waste ground; in the photo a gravel car park with about 20 cars and a works yard with containers and machines.
 - (2790, -125) 90 x 110 m: in the game lawn round the preschool with a narrow path; in the photo a wide asphalt drive with an avenue of trees (x 2755 to 2775) and playgrounds with green mats at (2840,-110).
 - (2925, -520) 60 x 25 m: in the game lawn; in the photo a sunken car park with walls and cars.
 - (3400, -190) 300 m: in the game small round shrubs between street and cycle path; in the photo a full row of large trees; the same along the curve at (3440,400).
 - (3860, -170) 150 x 200 m: in the game an open stand of conifers with lawn and paths visible between; in the photo a closed pine wood.
-- (-3703, 433) 18 x 14 m: in the game a fenced-in grey ball court with white football lines; in the photo no such court, only a plain gravel square about 30 m wide.
 - (-3700, 425) 85 x 40 m: in the game no trees along the edges of the open place; in the photo clipped street trees stand in rows on both long sides, and its rock lies bare in the west.
 - (-3408, 435) 6 x 60 m: in the game lawn; in the photo a stand of concrete steps along the west side of the pitch.
 - (-3345, 378) 90 x 25 m: in the game lawn round the clubhouse up to the pitch; in the photo asphalt and paving inside a long wall.
-- (-3337, 190) 28 x 32 m: in the game lawn; in the photo a large sand playground with equipment and a timber pavilion.
-- (2603, 275) 20 x 45 m: in the game plain lawn; in the photo a preschool garden with an oval path round a lawn at (2602,265) and a blue playground at (2605,286).
-- (2645, 170) 14 x 14 m: in the game mottled scrub; in the photo a red playground mat with a play tower.
-- (2650, 75) 35 x 60 m: in the game lawn round the school pavilions; in the photo an asphalt yard with marked games and a strip of sand playground on the east side.
-- (3374, 487) 25 x 30 m: in the game lawn between tram and street; in the photo a large dark red group of shrubs with trees beside it.
-- (3405, 75) 25 x 70 m: in the game two single trees between tram and street; in the photo a dense thicket.
-- (3410, 420) 50 x 120 m: in the game open lawn with single trees on both sides of the tram track; in the photo dense thicket and trees up to the track on both sides.
 - (3890, 440) 120 x 120 m: in the game single trees with green ground and footpaths visible between; in the photo a closed wood.
 - (-3985, 960) 90 x 130 m: in the game the hill has a bare strip of lawn and heath with a few trees; in the photo it is dense wood with rock all over.
-- (-3895, 1060) 50 x 25 m: in the game grass and earth round the skate park and the ball court; in the photo it is all asphalt with painted games, and a second seating place south-east of the skate bowl.
-- (-3585, 1042) 38 x 30 m: in the game two bare patches of earth on the lawn; in the photo a playground on turquoise rubber paving with equipment.
 - (-3480, 1080) 32 x 50 m: in the game an empty square of paving under the crane; in the photo a sand-coloured car park with bays and bollards all round.
-- (-3455, 757) 60 x 25 m: in the game a sharp-edged yellow rectangle, 44 x 20 m, on lawn; in the photo a larger rounded pale sand beach, with a paved playground at its east end.
-- (-3448, 1062) 8 x 18 m: in the game a red basketball court lies south of the crane (at -3462,1112); in the photo there are a pink wavy play surface north of the crane and a planted grid south of it, no basketball court.
 - (-3375, 630) 100 x 20 m: in the game a street with pavements that ends in the lawn, with three parked cars; in the photo a red-brown paved car park along the whole row of houses, planted beds at the doors.
-- (2268, 737) 40 x 60 m: in the game lawn with half a dozen trees; in the photo a dense grove.
-- (3174, 795) 25 x 45 m: in the game lawn and a few broadleaf trees; in the photo a dense dark block of tall conifers.
 - (3860, 640) 150 x 250 m: in the game widely spaced trees with bright green ground between, next to a dense wood west of the road; in the photo the same closed wood on both sides.
-- (-4085, 1310) 60 x 230 m: in the game open lawn 30 to 60 m wide on both sides of the motorway; in the photo rock and dense wood right up to the road on both sides.
 - (-2855, 1575) 25 x 45 m: in the game the yard behind the copper-roofed block is a lawn with a loop road; in the photo a full car park with some 30 cars.
 - (-2655, 1240) 30 x 35 m: in the game an empty square of asphalt; in the photo a car park with bays, round tubs of plants and a row of cars.
-- (-2560, 1398) 75 x 25 m: in the game a patch of weedy earth and a slab square; in the photo a playground with a paved play circle, a stone-edged slope, a small green ball court and car bays.
 - (-2180, 1378) 40 x 65 m: in the game a bare slab yard with ten trees; in the photo a green school yard with a small ball court, paths, a round seat and beds.
-- (3860, 1770) 150 x 150 m: in the game the pine wood is thin: lawn shows between single trees and every path lies open; in the photo closed pine forest, hardly any ground visible (also 2790,1330; 3760,2200; 2830,1600).
 - (-3680, 2085) 45 x 60 m: in the game a car park with two trees in the middle and about 10 cars, and lawn up to the house; in the photo a full asphalt yard with a round turning place and some 60 marked bays, nearly all taken.
-- (-3540, 1880) 70 x 60 m: in the game the hill round the old castle ruin is open lawn and rock with six trees; in the photo it is dense wood.
-- (-2590, 1870) 45 x 60 m: in the game a patch of weedy sand with a path loop; in the photo a nature playground on rock and gravel, with low walls and equipment.
-- (-4060, 2850) 100 x 75 m: in the game a wide green lawn; in the photo wood with two small straw-coloured reed beds, together about 60 x 45 m.
-- (-3990, 2410) 70 x 60 m: in the game open lawn round the north end of the allotments; in the photo dense leafy wood right up to the plots.
 - (-3447, 2580) 60 x 12 m: in the game a pitch-black pit or flat black surface lies between the long house and the street, partly under a dark slab; in the photo there is only street and shaded lawn.
-- (-3330, 2800) 60 x 200 m: in the game the row of tall conifers along the cemetery's west side is a few round leafy trees; in the photo a dense dark green strip.
 - (-2382, 2677) 9 x 7 m: in the game a pitch-black hole lies in the ground between two terrace houses; in the photo a shaded gap with a low roof.
 - (-2325, 2905) 14 x 38 m: in the game a thin curved lane with lawn on both sides; in the photo a car park with marked bays and a planted island with small trees.
-- (2785, 2455) 90 x 100 m: in the game seen from above 160 m the allotments are a chessboard of even squares of pale sand and brown soil, all of one size (sheds and beds appear only closer); in the photo irregular plots of mixed size, green-brown all over, with grass paths between them.
 - (-3999, 3480) 75 x 95 m: in the game a dark green, blurred lawn with a few trees at its edge; in the photo closed wood and scrub on a rocky slope.
 - (-2184, 3079) 6 x 6 m: in the game a pitch-black square hole lies in the lawn against the north wall; in the photo there is a small low roof in the shade.
 - (-2167, 3065) 18 x 40 m: in the game an empty slab with a lane running through it and no bays; in the photo an asphalt car park with about 25 marked slanted bays.
 - (3100, 3430) 70 x 90 m: in the game the slope below the hospital is lawn with single trees; in the photo dense pine wood.
 - (3425, 3420) 100 x 100 m: in the game the hill over the tunnel is an open green-red heath with a few thin pines; in the photo dense mixed wood with rock between, open only in a narrow strip under the power line.
 - (-3860, 3985) 80 x 90 m: in the game a moor with red spots and scattered trees; in the photo closed pine wood with bare rock tops.
-- (-2807, 3985) 18 x 30 m: in the game empty lawn; in the photo a fenced field of allotment beds.
-- (-2157, 4065) 18 x 45 m: in the game empty lawn with a footpath; in the photo allotments with a small play place at their south end.
-- (2880, 3895) 45 x 85 m: in the game a dense wood of tall leafy trees stands between the street and the railway; in the photo a cleared, levelled gravel yard (photo of 2021).
 
 ## T07: houses and yards in Kyrkbyn and Lindholmen, and those in no district (18)
 - **(-2310, -170)** 75 x 60 m: in the game an empty chequered slab square; in the photo a small park: lawns, bushes, red gravel, a long bent timber walkway and two turquoise play areas.
@@ -202,25 +138,16 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-2262, -1455) 45 x 40 m: in the game bare paving with scattered trees; in the photo a designed schoolyard: round play areas, orange rubber fields, planted islands.
 - (-2177, -1605) 13 x 55 m: in the game plain smooth gabled roofs; in the photo two rows of six to seven large orange dormers on a brown roof. The same on the blocks at (-2120,-1605) and the two north of it at (-2190,-1650), (-2125,-1650).
 
-## T39: Majorna, Masthugget, Kungsladugård (74)
+## T39: Majorna, Masthugget, Kungsladugård (58)
 - **(-3880, 990)** 60 x 70 m: in the game the school yard is a lawn with one thin path; in the photo it is paved in pink and grey, with a round seating ring, play equipment and a fenced green play court.
 - **(-2845, 1115)** 180 x 60 m: in the game the freight quay is one blotchy surface with a few single containers; in the photo it is a trailer yard: a row of painted lorry bays along the water, a second row in the middle, trailers, concrete barriers, red asphalt between.
 - **(-3880, 1545)** 110 x 45 m: in the game scrubby earth with a narrow road; in the photo a broad pale gravel ground from the turning place to under the bridge, with lamps.
 - **(-3738, 1412)** 55 x 28 m: in the game the Färjenäs waterfront is a waste of scrubby earth with a patch of slabs; in the photo a pink paved terrace with stone benches along the edge and two square planted gardens with pavilions.
 - **(-3060, 1325)** 90 x 120 m: in the game the ferry terminal's waiting area is separate narrow kerbed roads with weeds between; in the photo one asphalt field with painted lanes numbered 1 to 8.
 - **(-3935, 2020)** 75 x 50 m: in the game the ground beside Röda Sten is a lawn with ragged reddish patches and hard straight edges; in the photo it is one open field of pink-grey gravel, with a line of boulders round the art hall's yard.
-- **(-3190, 2140)** 110 x 130 m: in the game the tram depot has two flat metal roofs with scattered pale boxes; in the photo long dark ridges side by side, each with a glass strip in between and a row of small vents.
-- **(-2650, 1945)** 105 x 40 m: in the game the long building has a dark brown, almost black roof with one flat level; in the photo pale grey in three steps, with a balcony gallery along the north side.
-- **(-3620, 2920)** 75 x 60 m: in the game one huge pale flat hall with a thin wedge-shaped gap; in the photo an L-shaped house round a car yard, a saw-tooth workshop, and many small sheds, each with its own roof.
-- **(-3578, 2850)** 85 x 45 m: in the game one flat grey-green hall; in the photo at least four houses: a blue-grey curved one, one with dark roof, and a big orange-red gable roof at the east end.
-- **(-3500, 2935)** 60 x 75 m: in the game one long white flat roof; in the photo two houses, a white one with two dark strips of glass in the north and a dark grey one with long gables in the south.
 - **(-3425, 2445)** 30 x 55 m: in the game a plain lawn with a few stone blots on the slope; in the photo a big cut in the rock with stepped concrete, walls, stairs and a paved place at the foot.
-- **(-3138, 2528)** 24 x 14 m: in the game a dark green-grey house stands in the school yard; in the photo there is no house, but a small play garden with paths.
-- **(-3100, 2460)** 100 x 110 m: in the game the school yard is lawn with rows of bushes; in the photo grey asphalt with planted rings, a turquoise play surface and marked games.
-- **(-2695, 2490)** 60 x 80 m: in the game the school yard is weedy sand cut by a curved path; in the photo a hard pale gravel yard with marked fields, play equipment and a ring of trees.
 - (-3400, 1092) 130 x 9 m: in the game the top of the Eriksberg crane's girder is red with two dark rails; in the photo the top is white-grey between red edges.
 - (-2859, 1107) 28 x 25 m: in the game a round blob of lawn and earth lies on the bare quay edge; in the photo there are lorry bays.
-- (-2665, 1005) 75 x 25 m: in the game a white hall roof; in the photo a dark grey roof with a step along its middle.
 - (-2580, 1060) 75 x 70 m: in the game one plain pale copper roof with chimneys; in the photo a flat-topped roof, bright green in the north-west and white in the rest, with terraces and plant houses.
 - (-2520, 975) 120 x 25 m: in the game the market halls on the quay are one single slate-blue slab with no division; in the photo there are five or six separate halls with white walls between, one with a white roof and one brown-grey.
 - (-2315, 905) 75 x 30 m: in the game a flat blue-grey slab; in the photo two long roofs, the southern half covered with a solar field of about 60 x 18 m, and a square white pyramid roof on the east end.
@@ -231,7 +158,6 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-3433, 1718) 12 x 45 m: in the game white tent roofs cover the water side of Sjömagasinet; in the photo an open wooden deck with rows of tables, only the inner strip roofed.
 - (-3125, 1322) 45 x 12 m: in the game one thin gangway joins the ferry terminal and the quay; in the photo there are a glazed walkway, a covered ramp and a road ramp on posts running along the berth to the south-west.
 - (-3055, 1700) 55 x 45 m: in the game the filling station stands on a lawn with a thin winding road round it; in the photo all asphalt with parked cars and trailers round the house.
-- (-3035, 1660) 22 x 22 m: in the game the whole house has one brown roof; in the photo the north-east half is dark grey and flat with plant on it.
 - (-3025, 1350) 15 x 90 m: in the game a ragged strip of lawn lies along the edge of the freight yard; in the photo asphalt with containers along the road.
 - (-2985, 1290) 100 x 100 m: in the game the freight yard east of the terminal is blotchy and nearly empty; in the photo it is laid out in lorry bays with rows of trailers and tractors.
 - (-2905, 1520) 45 x 60 m: in the game the block has a roof over almost the whole yard, with a small hook-shaped gap; in the photo the houses are 12 to 15 m deep round an open yard with one low dark-roofed house in it.
@@ -243,7 +169,7 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-3890, 2018) 45 x 25 m: in the game Röda Sten has a dark brown flat roof; in the photo a grey one with a big pale triangular painting on it.
 - (-3725, 2075) 20 x 50 m: in the game a bent grey metal roof; in the photo a smooth roof almost covered by solar panels, on a straight-sided house.
 - (-3535, 1895) 32 x 30 m: in the game the ruin of Älvsborg castle has a closed grey ribbed roof; in the photo grey too but smooth and without edges.
-- (-3530, 2375) 20 x 60 m: in the game the L-shaped house has a flat blue-grey metal roof; in the photo dark roof with rows of solar panels, and a narrow roof terrace with plants along the yard side.
+- (-3530, 2375) 20 x 60 m: the care home lacks the narrow terrace with plants, one floor lower, along the yard side.
 - (-3497, 2394) 52 x 20 m: in the game one ribbed green-grey roof; in the photo three parts: brown sedum roof, a green sunken terrace, a glassy grey-green roof.
 - (-3474, 1900) 28 x 28 m: in the game the house has a brown gable roof with four odd big dormers like boxes; in the photo a flat dark roof with glass and plant, and a small brown strip on the south side.
 - (-3375, 2210) 70 x 60 m: in the game a nearly empty slab field; in the photo a yard with three low sheds, stacks of stone, machines and about 20 cars south and east of the red-roofed house (materials yard, perhaps temporary).
@@ -252,14 +178,11 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-3005, 1957) 45 x 30 m: in the game lawn with two small sand squares round the flat grey house; in the photo a preschool yard with sand, play equipment and sheds.
 - (-2850, 1870) 50 x 50 m: in the game the round yard between the houses is a lawn with a few flat grey spots; in the photo a rough knoll of bare rock with trees.
 - (-2660, 1968) 50 x 20 m: in the game lawn; in the photo a paved yard, a garden with a white curved fence and a car park.
-- (-2607, 2202) 56 x 18 m: in the game the house on the hill side of Slottsskogsgatan has a blue-grey roof; in the photo orange tiles, covered with solar panels on the south side.
 - (-2225, 1835) 18 x 50 m: in the game a green lawn with kerb all round and no cars; in the photo a strip with one big tree and some 25 cars parked slantwise along it.
 - (-3963, 2430) 15 x 60 m: in the game a short grey strip and then a road with high kerbs or walls on both sides in a sharp bend; in the photo an open gravel car park, 10 to 15 m wide and 60 m long, among trees.
-- (-3510, 2835) 45 x 35 m: in the game a white flat hall and a brown one; in the photo a row of dark grey felt roofs with a small yard.
-- (-3115, 2560) 60 x 50 m: in the game lawn; in the photo a fenced preschool yard with bare earth, trees, sheds and play equipment.
 - (-3060, 2480) 30 x 90 m: in the game a flat lawn with clean grey rock spots; in the photo a rough wooded rock ridge beside the school.
 - (-2930, 2830) 55 x 60 m: in the game two thin bent roads round a sand patch; in the photo a wide gravel place all round the chapel, with a ring of trees.
-- (-2715, 2480) 110 x 90 m: in the game the big school has one smooth dark blue roof with a black gap in it; in the photo grey metal roofs in several steps with hips, a flat pale strip along the yard and about 15 green dormers and vents.
+- (-2715, 2480) 110 x 90 m: the big school's hipped roof lacks about 15 green dormers and vents of copper, 1 to 2 m each, along the ridges and eaves.
 - (-2665, 2940) 50 x 45 m: in the game pale sand with two short dead-end roads; in the photo an asphalt yard with about 12 parked cars.
 - (-2658, 2932) 35 x 25 m: in the game one L-shaped blue-grey roof; in the photo a dark slate roof on the long house, and a flat pale garage deck on the short arm.
 - (-2465, 2565) 60 x 150 m: in the game a smooth blue-grey roof with cloudy spots and no openings; in the photo grey-green with some 50 small dormers and chimneys along both sides.
@@ -268,15 +191,12 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-2280, 2850) 250 x 280 m: in the game the gardens of the terraces and villas are one shared lawn with a path through the middle; in the photo each has its own hedge, beds, trees and terrace.
 - (-2260, 2850) 130 x 300 m: in the game the terraces along the tram street have one smooth brown roof each, up to 50 m long; in the photo each house has its own step, gable and shade from orange to brown (all ten or so rows).
 - (-2218, 2642) 30 x 30 m: in the game the little square among the villas is weedy sand; in the photo a neat pink gravel yard with a sand pit and play equipment, grass round it.
-- (-2118, 2545) 16 x 58 m: in the game a pale bare metal roof; in the photo green-grey hipped roof ends with solar panels, about 45 x 9 m, over the middle.
 - (-2093, 2545) 25 x 30 m: in the game a ring path on grass; in the photo a play place with turquoise water-like surfaces, and paving all along the preschool.
 - (-3037, 3080) 14 x 90 m: in the game a narrow footpath and lawn beside the crematorium's long low house; in the photo a paved drive 10 m wide with parked cars.
 - (-2555, 3385) 40 x 100 m: in the game one level roof; in the photo four or five steps, with a higher middle part 15 m wide and lower strips on both sides.
 - (-2443, 3368) 38 x 28 m: in the game the preschool's yard is weedy sand; in the photo sand and green safety ground with play equipment inside a fence.
-- (-2347, 3087) 16 x 45 m: in the game a pale metal roof with two boxes; in the photo dark solar panels over about 400 m2.
 - (-2322, 3065) 20 x 45 m: in the game lawn; in the photo a preschool yard of pale sand with play equipment inside a fence.
 - (-2243, 3027) 34 x 34 m: in the game the courtyard of the green-roofed houses is lawn with two rows of bushes; in the photo a square of grey gravel with a bright blue flower-shaped pool, and hedges round it.
-- (-2128, 3115) 55 x 15 m: in the game a plain pale metal roof with chimneys; in the photo a white roof with six long fields of solar panels and projecting bays.
 
 ## T41: Gamlestaden, Bagaregården, Lunden (30)
 - **(2290, -1950)** 110 x 130 m: in the game a dark roof with some 60 separate white boxes in a grid; in the photo a light blue-grey continuous sawtooth roof, plain and flat in the north-east.

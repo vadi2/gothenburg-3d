@@ -44,7 +44,7 @@ A valley between the lawn and the zoo with about 60 kinds of azalea, planted in 
 
 ## The orchard by Vedbacken (-1865,2755)
 *Real*: young fruit trees with a round of bark at the foot; a path of grey gravel, 2 m, that winds from the lane in the north (-1848,2712) to a round place in the south (-1870,2820). Beside it **a round of grey gravel, 8 m wide, at -1856,2741, with nine or so single seats**: dark steel, wooden seat and back, each on one post, round small tables on one post. A second round of 6 m at -1883,2756 (air). Three red wooden tables with benches on the grass (air). Along the west and north a strip of tall yellow-brown weeds.
-*Game* (8d39c58d1): trees, the winding path, both rounds and a hedge round one of them are there (#1960). No seats, no tables. A short path runs from the winding one to the lane at -1836,2748; the aerial photo shows none there.
+*Game*: both rounds, the seats and the red tables since round 18 (src/yards/park-tables.js). A short path runs from the winding one to the lane at -1836,2748; the aerial photo shows none there.
 
 ## The brook across Stora mattan
 From the small pond (-1190,2237) to a spiral beside the road (-1262,2554). *Real* (air): two brooks in one. **Down to -1170,2397 it is 2.5 to 4 m wide**, dark, with a pale sill of stone or concrete straight across, every 3 m at the top and up to 15 m apart further down, bare earth along it and white benches on its east bank. **Below that it is a channel of 1.1 m** with thin dark edges, rusty steel (the plan says corten for the whole brook, w; on the wide part no steel edge can be seen from above), a small slab across it here and there, and it ends in a spiral 7.5 m wide.
