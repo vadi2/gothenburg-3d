@@ -257,7 +257,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-181, -2292) 75 x 14 m: in the game the car park is broken into eight separate patches with lawn between them, one car; in the photo it is one continuous strip of asphalt with about 25 marked bays along its south side.
 - (1950, -2185) 120 x 25 m: in the game two carriageways with pale pavements and islands between them, 25 m of stripes; in the photo one asphalt road of about 14 m with white hatching.
 - (2095, -2160) 30 x 20 m: in the game the railway runs over the river bank on a plain slab; in the photo the green steel truss towers of the lifting bridge begin here.
-- (-1331, -1492) 60 m: in the game the tram track bed at Vågmästareplatsen is made of overlapping broken pieces with a grass gap of about 10 m; in the photo it is continuous.
 - (-209, -1306) 140 m: in the game brown rails lie in the carriageway of the main road; in the photo the carriageway has no rails.
 - (565, -1640) 110 x 5 m: in the game an unused railway track lies through the car park and crosses the street; in the photo a strip of asphalt with parked cars, no rails to be seen.
 - (1365, -1290) 12 x 5 m: in the game an oblong hole with black walls in the motorway deck, between lanes; in the photo the deck is closed, with hatching painted on it. Two more at 1385,-1282 and 1500,-1300.
