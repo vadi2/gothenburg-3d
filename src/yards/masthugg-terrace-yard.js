@@ -1,5 +1,5 @@
 // The yard between the two long houses at Masthuggsterrassen, and the paved place west of the football pitch there (T28), after the city's aerial photo of 2025 (CC0), to about half a metre: paving along
-// both houses, narrow beds at their walls, thickets of brown shrubs behind low walls in the middle. The kerbs and walls are the city's survey (plot-edges.json). Metres, x east and z south.
+// both houses, narrow beds at their walls, thickets of shrubs behind low walls in the middle. The kerbs and walls are the city's survey (plot-edges.json). Metres, x east and z south.
 import { bedRows } from './bed-rows.js';
 import { placesOf } from './skar-play.js';
 
@@ -24,7 +24,7 @@ const ROW = [[-1633, 1212.2], [-1631, 1211.4], [-1627, 1220], [-1628.8, 1220.8]]
 
 /** For BESIDE in features/pitches.js; the later is seen. */
 export const TERRACE_YARD_GROUND = [
-  ['yardstone', APRON], ['yardstone', PLACE], ['scrub', MIDDLE], ['scrub', SLOPE], ['court', SEAT],
+  ['yardstone', APRON], ['yardstone', PLACE], ['scrubgreen', MIDDLE], ['scrubgreen', SLOPE], ['court', SEAT],
   ...[...WALL_BEDS.map(bed), WEST_BED, ...SQUARES, ROW].map((ring) => ['mud', ring]),
 ];
 /** Nothing is planted there by chance, and nobody stands in the beds. */
@@ -36,15 +36,15 @@ export const TERRACE_WALL_ROWS = WALL_BEDS.flatMap(([wall, from, to]) => {
   return Array.from({ length: n }, (_, i) => [...at(wall, from + (i + 0.5) * each, 0.5), ...wall[1], each - 0.3, 0.45 + 0.35 * ((i * 0.618) % 1), 'shrubs']);
 });
 
-const BROWN = [0.2, 0.17, 0.075], GREEN = [0.12, 0.2, 0.075]; // linear
-const rows = (ring, h, tint) => bedRows([ring]).map(([x, z, dx, dz, len], i) => ({ x, z, rot: Math.atan2(dx, dz), len, wide: 1.2, h: h + 0.25 * ((i * 0.618) % 1), kind: 'shrubs', luck: (i * 0.382) % 1, tint }));
+const DARK = [0.12, 0.2, 0.075]; // evergreen, linear; the others have the usual colours of features/yards.js: the photo of April shows them without leaves
+const rows = (ring, h, tint) => bedRows([ring]).map(([x, z, dx, dz, len], i) => ({ x, z, rot: Math.atan2(dx, dz), len, wide: 1.2, h: h + 0.25 * ((i * 0.618) % 1), kind: 'shrubs', luck: (i * 0.382) % 1, ...(tint && { tint }) }));
 /** The thickets, as ctx.gardenHedges takes them. Two dark conifers stand in the south of the middle one: here broad bushes. */
 export const TERRACE_SHRUBS = [
-  ...rows([[-1589.4, 1137], [-1584.2, 1133], [-1580, 1131], [-1574.4, 1131], [-1573.6, 1133], [-1580, 1133.4], [-1587.4, 1137.4], [-1589, 1139.4]], 1.4, GREEN),
-  ...rows([[-1586.6, 1139.6], [-1576, 1134.6], [-1573.4, 1140.4], [-1584.6, 1145.6]], 1, BROWN),
-  ...rows(WEST_BED, 0.85, BROWN), ...rows([[-1604.4, 1149.6], [-1600.4, 1151.4], [-1589.6, 1146.6], [-1588.6, 1150.6], [-1602.8, 1157.4]], 0.8, BROWN),
-  ...rows([[-1580.6, 1151.4], [-1576.8, 1149.8], [-1571.8, 1152.6], [-1566.6, 1151], [-1566.4, 1152.6], [-1577.8, 1158]], 0.9, BROWN), ...rows(ROW, 1.1, BROWN), ...SQUARES.flatMap((ring) => rows(ring, 0.6, BROWN)),
-  ...[[-1575.4, 1152.9, 2.6, 3], [-1579, 1152, 1.8, 2.2]].map(([x, z, wide, h], i) => ({ x, z, rot: i, len: 0, kind: 'bush', wide, h, luck: 0.1, tint: GREEN })),
+  ...rows([[-1589.4, 1137], [-1584.2, 1133], [-1580, 1131], [-1574.4, 1131], [-1573.6, 1133], [-1580, 1133.4], [-1587.4, 1137.4], [-1589, 1139.4]], 1.4, DARK),
+  ...rows([[-1586.6, 1139.6], [-1576, 1134.6], [-1573.4, 1140.4], [-1584.6, 1145.6]], 1),
+  ...rows(WEST_BED, 0.85), ...rows([[-1604.4, 1149.6], [-1600.4, 1151.4], [-1589.6, 1146.6], [-1588.6, 1150.6], [-1602.8, 1157.4]], 0.8),
+  ...rows([[-1580.6, 1151.4], [-1576.8, 1149.8], [-1571.8, 1152.6], [-1566.6, 1151], [-1566.4, 1152.6], [-1577.8, 1158]], 0.9), ...rows(ROW, 1.1), ...SQUARES.flatMap((ring) => rows(ring, 0.6)),
+  ...[[-1575.4, 1152.9, 2.6, 3], [-1579, 1152, 1.8, 2.2]].map(([x, z, wide, h], i) => ({ x, z, rot: i, len: 0, kind: 'bush', wide, h, luck: 0.1, tint: DARK })),
 ];
 /** For placePlay(): a bench in the small place between the walls and one west of the pitch. That there are benches is a guess. */
 export const terraceBenches = (ctx) => placesOf(ctx, [[-1573.2, 1148.4, 5, [['greenBench', -1573.2, 1148.4, -1.1, 0.4, 0]]], [-1640, 1194.2, 5, [['greenBench', -1640, 1194.2, 1.1, 0.6, 0]]]]);
