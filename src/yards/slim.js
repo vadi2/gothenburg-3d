@@ -149,13 +149,12 @@ function weld(g) {
   }
   letGo(table);
   const wide = kept > 65535 ? 4 : 2, each = list.reduce((sum, a) => sum + a.array.BYTES_PER_ELEMENT * a.itemSize, 0);
-  if (kept * each + n * wide < n * each) { // else nothing to gain
-    for (const [name, a] of Object.entries(attributes)) {
-      g.setAttribute(name, only(a, first, kept));
-      letGo(a.array);
-    }
-    g.setIndex(shortest(index, kept));
-  } else letGo(index);
+  if (kept * each + n * wide >= n * each) { letGo(index, first); return; } // nothing to gain
+  for (const [name, a] of Object.entries(attributes)) {
+    g.setAttribute(name, only(a, first, kept));
+    letGo(a.array);
+  }
+  g.setIndex(shortest(index, kept));
   letGo(first);
 }
 
