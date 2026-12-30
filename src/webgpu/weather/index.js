@@ -13,11 +13,11 @@ const TAKES = { rain: 4, fog: 6, snow: 5, lies: 12 }; // s from nothing to all o
 const FLAKE_COUNT = { low: 9000, standard: 21000, high: 36000 };
 const LIGHT = 'rgba16float';
 
-/** How much the ground rises per m to x and z under the bike. */
+/** How much the ground rises per m to x and z under the bike; no more than a steep street does, for beside a bridge or a wall it falls away. */
 function slopeAt(at, ground) {
   if (!at || !ground) return [0, 0];
   const { x, y, z } = at, high = (dx, dz) => ground.heightAt(x + dx, z + dz, y);
-  return [high(0.6, 0) - high(-0.6, 0), high(0, 0.6) - high(0, -0.6)].map((rise) => rise / 1.2);
+  return [high(0.6, 0) - high(-0.6, 0), high(0, 0.6) - high(0, -0.6)].map((rise) => Math.max(-0.35, Math.min(0.35, rise / 1.2)));
 }
 
 /** rays: createRays(), sky: createSky(), light: createLight() (its lamps). */
