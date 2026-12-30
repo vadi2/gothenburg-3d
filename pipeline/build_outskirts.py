@@ -60,8 +60,7 @@ LINED = {"service": 500.0, "path": 300.0}  # ... and the narrower ones (m): fart
 LANDING = 45.0   # m
 LIVED = shapely.union_all([  # but here every street and path gets one: real houses (far_houses.py), and one rides between them
     shapely.box(4640, -200, 5830, 3331), shapely.box(5000, 3331, 5830, 3420),  # Sävenäs, Fräntorp, Utby and the west of Partille
-    shapely.box(-4960, 1000, -4500, 1500),  # Mistralen
-    shapely.box(-5380, 3750, -4180, 4800), shapely.box(-5380, 4800, -5060, 5000),  # Helgered and Östergärde
+    shapely.box(-6260, 1000, -4500, 3200), shapely.box(-6260, 3200, -4180, 5150),  # Mistralen, Helgered and Östergärde
     # Tuve's hills, Hökälla, Hisingsbacka, Backa and both banks of the river below Kortedala: from the city's real streets up to where the ground ends
     shapely.box(-4180, 3190, -3250, 5150), shapely.box(-3250, 3565, -2000, 5150), shapely.box(-2000, 3450, 1003, 5150), shapely.box(-2600, 2712, -2000, 3200),
     shapely.box(-2000, 2712, -1920, 3004), shapely.box(-1330, 2538, -860, 2642), shapely.box(-1000, 2642, -860, 2712), shapely.box(-1000, 2712, 0, 3450),

@@ -21,15 +21,16 @@ from level_streets import pack
 THERE = 4.0  # m from a line that is there already: the same street
 LEAST = 6.0  # m: shorter rests are left out
 ON_FOOT = {"path", "walk"}
-NARROW = {*ON_FOOT, "service"}  # these keep their whole width clear of a house; a street that has one close by goes on
+NARROW = {*ON_FOOT, "service"}  # these keep clear of a house, drives with their whole width; a street that has one close by goes on
 THROUGH = {*STREETS} - {*NARROW, "hedge", "bed"}  # these must not have a hole: only what lies on traced paving is left out, or beside some that is broad enough to be the street
 BROAD = 4.4  # m
 ROOM = 0.3   # m between a street and a house
-WALL = 0.4   # m from a house to the middle of a walk that squeezes past it
+WALL = 0.5   # m from a house to the middle of a walk: it may run along the wall
 WIDE = 7.0       # m: where paving traced off the photo is narrower it is a walk or a lane, not a yard
 SHORT = 20.0     # m: a shorter rest between two such, or on one, is nothing
 BESIDE = {True: 4.0, False: 1.5}  # m from such a one that a line on foot, or another, is the same one
 ASIDE = 5.0      # m from paving: farther off, a short rest is a link over the grass and stays
+NOSE = 0.4   # m from the middle of a walk to a parked car that stands in it
 CROSSING = 15.0  # m: what lies on such a one for less only crosses it
 YARDS = {"service", "residential", "living_street"}  # that is what the map calls the lanes of car parks
 TRACED = shapely.box(5285, 2672, 5800, 2990)  # the works in western Partille: src/yards/far/partille-works.js has their yards off the aerial photo, with bays where the map has its drives
@@ -130,14 +131,11 @@ def main(raw, data):
         if name == "service":
             line = line.difference(TRACED)
         if name in ON_FOOT:
-            # more than three bays, each with two sides
-            line = line.difference(shapely.union_all([g for g in shapely.get_parts(line.intersection(near(bays, line, 0).buffer(1.5))) if len(bays.query(g, "intersects")) > 6]).buffer(0.1))
-        clearance = half + ROOM if name in NARROW else 0
+            # more than three bays, of which each has two sides, or a few places at the kerb
+            line = line.difference(shapely.union_all([g for g in shapely.get_parts(line.intersection(near(bays, line, NOSE).buffer(1.5))) if len(bays.query(g, "dwithin", NOSE)) > 6]).buffer(0.1))
+        clearance = WALL if name in ON_FOOT else half + ROOM if name in NARROW else 0
         for things, room in ((walls, clearance), *([(bays, clearance or half)] if name in YARDS else [])):
-            cut = shapely.get_parts(line.intersection(near(things, line, room).buffer(room)))
-            if things is walls and name in ON_FOOT:  # a short way along a wall leaves no hole in a walk
-                cut = [g for g in cut if g.length > CROSSING or g.dwithin(line.boundary, 0.1) or len(walls.query(g, "dwithin", WALL))]
-            line = line.difference(shapely.union_all(cut).buffer(0.01))
+            line = line.difference(near(things, line, room).buffer(room))
         rest = lambda g: g.length < SHORT and (name not in THROUGH and all(along.dwithin(shapely.Point(g.coords[i]), 0.2) for i in (0, -1)) and near(paved, g, ASIDE).buffer(ASIDE).covers(g) or g.intersection(near(paved, g, 0)).length > 0.8 * g.length)
         return [g for g in shapely.get_parts(line) if g.length and not rest(g)]
 

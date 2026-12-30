@@ -164,7 +164,6 @@ x -3250 to -2500, z -4004 to -3565: 356 houses in place of boxes, in `public/dat
 - **Roofs:** read one by one off the aerial photo of 2025. The nine low houses south of the street in the east have one slope, 0.9 m over 8 m in the survey, down to the garden. How steep the others are is a guess.
 - **Left out:** a deck at -3187,-3915 and a patio at -2938,-3892, white roofs of patios against the houses, and what the map takes for small houses at -3043,-3956 (walls without a roof), -3073,-3849 (beds), -2976,-3893, -2981,-3827 and -2705,-3918 (nothing there).
 - **Guessed:** all walls, doors and windows. A garage has its gate towards the nearest street.
-- **Missing, Team A's:** the western half of the street between the low houses, x -2940 to -2795 at z -3985 to -3945, and the short streets north of it at x -2850, -2790 and -2745.
 
 ## The works in the east, two slabs, the pre-school and the filling station
 Off the city's aerial photo of 2025, in `src/buildings/districts/slatta-damm-works.js` and `src/yards/slatta-damm-play.js`:
