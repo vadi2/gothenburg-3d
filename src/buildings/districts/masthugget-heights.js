@@ -1,17 +1,19 @@
 // Houses in Masthugget, Majorna and Sandarna that stood far too high or too low, by the roof edges and the ground of the city's base map. docs/reference/masthugget-heights.md says what is
 // measured and what is assumed.
 import { LAMELLA, MODERN } from '../styles.js';
+import { DOOR_PATHS, SOUTH_WORKS, WALK_BEDS } from '../../yards/nordost-deck.js';
 import { houseAt, settleHouses } from './settle.js';
 
-const GREY = { style: MODERN, walls: ['#a9a79f'], seed: 60, plain: 1 };
+const GREY = { style: MODERN, walls: ['#a9a79f'], seed: 60, plain: 1 }, GARDEN = { ...GREY, roof: 'flat', cap: '#8a877d', deck: ['#6f7350'], planted: 1, rim: 0.1, noPlant: 1 };
 export const LOOKS = {
   // The hall by the river: clad in grey sheet, without windows in its high part.
   masthuggetHall: { style: MODERN, walls: ['#8d9292'], gable: '#8d9292', blind: 1, roof: 'flat', cap: '#6d7374', deck: ['#82898a'], noPlant: 1 },
   masthuggetWing: { style: MODERN, walls: ['#9a9b97'], seed: 60, hall: 1, plain: 1, roof: 'flat', cap: '#6d7374', deck: ['#6f7577'], noPlant: 1 },
   masthuggetRow: { ...GREY, sheet: '#b4706c' }, // the low row on Tredje Långgatan, between the high wings of the block
-  roofGarden: { ...GREY, roof: 'flat', cap: '#8a877d', deck: ['#6f7350'], planted: 1, rim: 0.1, noPlant: 1 },
+  roofGarden: GARDEN,
+  nordostStrip: { ...GARDEN, works: DOOR_PATHS }, nordostSouth: { ...GARDEN, works: SOUTH_WORKS },
   oljekvarn: { style: LAMELLA, walls: ['#96543f'], brick: 1, roof: 'gabled', felt: '#a87465', tiles: 1, balcony: { cols: ['#c9c6bd'], to: [0.22, -0.98], every: 3 } }, // the brick is what the game had
-  roofWalk: { ...GREY, roof: 'flat', cap: '#8a877d', deck: ['#b3aea2'], rim: 0.1, noPlant: 1 },
+  roofWalk: { ...GREY, roof: 'flat', cap: '#8a877d', deck: ['#b3aea2'], rim: 0.1, noPlant: 1, works: WALK_BEDS },
 };
 
 /** The entrances of Oljekvarnsgatan 8 to 14 and Djurgårdsgatan 47 A to D: the address points of OpenStreetMap, which lie in the middle of the house, moved out to the street. */
@@ -23,7 +25,7 @@ const HOUSES = [
   [-1326.6, 765.4, 'masthuggetWing', 0, 4.8], [-1339, 782.5, 'masthuggetWing', 0, 3.2],
   [-1321, 929.4, 'masthuggetRow', 1, 10.3], [-1255.5, 889.7, 0, 3.4, 9.6], [-1250.6, 897.9, 0, 3.4, 9.6],
   [-1242.6, 980.4, 'roofGarden', 2.2, 9.8],
-  [-1159.8, 1685.5, 'roofGarden', 28, 32.5], [-1155.4, 1691.7, 'roofWalk', 28, 32.5], [-1161.7, 1740.5, 'roofGarden', 28, 32.5],
+  [-1159.8, 1685.5, 'nordostStrip', 28, 32.5], [-1155.4, 1691.7, 'roofWalk', 28, 32.5], [-1161.7, 1740.5, 'nordostSouth', 28, 32.5],
   [-3490.9, 2833.6, 0, 28.2, 34], [-3526.3, 2835, 0, 28.2, 34.7], [-3512.7, 2842.3, 0, 28.2, 31.3],
   [-2886, 1949, 0, 10.2, 25],
   // Djurgårdsgatan 47, then Oljekvarnsgatan 8, 10, 12, 14 A and 14 B
