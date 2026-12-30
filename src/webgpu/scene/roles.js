@@ -19,6 +19,9 @@ export function roleOf(m, o) {
   roles.set(m, { version: m.version, transparent: m.transparent, colorWrite: m.colorWrite, role });
   return role;
 }
+/** Solid and yet without a depth of its own, as the game's lawns, so that the later of two at the same height wins: list.js and raster.js give it one afterwards, in the role 'height'. Not with holes in it. */
+export const hasNoHeight = (role, m) => role === 'solid' && !m.depthWrite && m.depthTest && !m.alphaTest;
+
 function find(m, o) {
   if (PAINTED.test(m.name) || PAINTED_BY.test(nameOf(o))) return '';
   if (!m.colorWrite) return 'depth';

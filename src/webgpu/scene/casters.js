@@ -199,7 +199,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
   }
 
   // A layer of the ground is mostly level by its area (not by its triangles: a pavement has more of them in its kerbs): rays that start just under it go through it (rays.wgsl, flag 4).
-  // So they do through any that writes no depth, as the game's lawns: the light on it begins where the ground under it was drawn, 0.1 to 0.25 m lower.
+  // So they do through any that writes no depth, as the game's lawns: of several at about the same height the one drawn last is seen, not the highest.
   const tri = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   function level(o, r) {
     if (r.level !== undefined) return r.level;

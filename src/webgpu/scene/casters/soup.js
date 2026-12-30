@@ -28,13 +28,14 @@ export function createSoups(THREE) {
 
   /**
    * Triangles of the geometry: list = the place of the first corner of each (in its index, if it has one), or [from, till] for all in between. keep(a, b, c, up): which triangles, by their corners and how far they face up.
-   * lift(v): a corner's height, where the shader makes it. [times, add]: what it makes of the colour. Returns { positions, colours, sum (mean colour, linear), count } or null.
+   * lift(v): a corner's height, where the shader makes it. dye: [times, add], what it makes of the colour, or a function that has that of each triangle. Returns { positions, colours, sum (mean colour, linear), count } or null.
    */
-  function soup(g, m, list, keep, lift, [times, add = NONE] = PLAIN) {
+  function soup(g, m, list, keep, lift, dye = PLAIN) {
     const p = g.attributes.position, a = m.vertexColors ? g.attributes.color : null, index = g.index?.array;
     const all = Array.isArray(list), most = all ? Math.floor((list[1] - list[0]) / 3) : list.length, positions = new Float32Array(most * 9), colours = new Uint32Array(most), sum = [0, 0, 0];
     const base = m.color ?? { r: 1, g: 1, b: 1 }, map = m.map ? mean(m.map) : white;
     const br = base.r * map[0], bg = base.g * map[1], bb = base.b * map[2], clear = m.alphaTest > 0 ? 1 - map[3] : 0;
+    const own = typeof dye === 'function', each = own && dye(g); let [times, add = NONE] = own ? PLAIN : dye;
     let n = 0;
     for (let t = 0; t < most; t++) {
       const first = all ? list[0] + 3 * t : list[t], i = index ? index[first] : first, j = index ? index[first + 1] : first + 1, k = index ? index[first + 2] : first + 2, at = 9 * n;
@@ -49,6 +50,7 @@ export function createSoups(THREE) {
       }
       let r = br, gr = bg, b = bb;
       if (a) { r *= (a.getX(i) + a.getX(j) + a.getX(k)) / 3; gr *= (a.getY(i) + a.getY(j) + a.getY(k)) / 3; b *= (a.getZ(i) + a.getZ(j) + a.getZ(k)) / 3; }
+      if (each) [times, add = NONE] = each(i, j, k) ?? PLAIN; // of the ground
       r = r * times[0] + add[0]; gr = gr * times[1] + add[1]; b = b * times[2] + add[2];
       colours[n] = word(r, gr, b, clear); sum[0] += r; sum[1] += gr; sum[2] += b;
       n++;

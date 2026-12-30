@@ -81,8 +81,8 @@ export async function createRenderer({ device, features }, { THREE, assembler = 
         hemisphere: { direction: facing(hemisphere), skyColor: hemisphere.color.clone().multiplyScalar(hemisphere.intensity), groundColor: hemisphere.groundColor.clone().multiplyScalar(hemisphere.intensity) },
         ambient: none, exposure: 1,
       });
-      const { surface: list, over: through } = listOf(scene, camera), pictures = surface.size(width, height);
-      const draw = raster.prepare(list, scene, camera, surface.target);
+      const { surface: list, over: through, heights } = listOf(scene, camera), pictures = surface.size(width, height);
+      const draw = raster.prepare(list.concat(heights), scene, camera, surface.target);
       const encoder = timer ? timer.open() : device.createCommandEncoder(), pass = surface.pass(encoder);
       pass.setBindGroup(0, main.group);
       const drawn = draw(pass);

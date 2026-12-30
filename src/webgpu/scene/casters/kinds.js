@@ -1,5 +1,5 @@
 // What the rays make of a mesh: which triangles belong together, what light they give off, and what a shader does to them that has to be done here.
-// A part is { tag, keep(a, b, c, up), lift(v), dye: [times, add], glow(env, sum), when (the instances' variant), roof }.
+// A part is { tag, keep(a, b, c, up), lift(v), dye: [times, add] or a function (geometry) -> (a, b, c) -> that, glow(env, sum), when (the instances' variant), roof }.
 import { nameOf } from '../roles.js';
 
 const SKIP = /^(trees-|prams|suitcases|outskirts-near-hedges)/; // trees: casters/trees.js; prams, suitcases: too small; those hedges fade near the eye, where yards.js has plants instead
@@ -10,13 +10,29 @@ const glares = (m) => m.customProgramCacheKey?.().includes('|shining'); // furni
 
 // What a shader makes of the colour of its material, on average, for the rays have only that: colour * times + add. Else a hedge is three times too bright and shade beside them full of
 // (green) light. Measured: the drawn colour in the picture against that which rays from the camera find in the same places (docs/webgpu/casters.md).
+// Ground by triangle: its colours are codes for its shader (features/street-surfaces.js, terrain.js), so what is drawn there is written down here.
+const drawn = (r, g, b) => [[0, 0, 0], [r, g, b]];
+const TURF = [[0.76, 0.74, 1.05]], STONE = drawn(0.19, 0.187, 0.181), GRAVEL = drawn(0.25, 0.225, 0.18); // the terrain's own colour is a lawn's everywhere; slabs and asphalt, or gravel on open land, lie where `paved` is above a half
+const paving = ({ attributes: { paved } }) => paved && ((a, b, c) => (paved.getX(a) + paved.getX(b) + paved.getX(c) <= 1.5 ? TURF : paved.getY(a) + paved.getY(b) + paved.getY(c) > 1.5 ? GRAVEL : STONE));
+const SETTS = [[0.44, 0.47, 0], [0, 0, 0.185]]; // squares and streets for walking; their blue says only which way the stones run
+const CRUSHED = drawn(0.37, 0.335, 0.28), ASPHALT = drawn(0.172, 0.17, 0.159);
+const PATHS = [drawn(0.2, 0.19, 0.135), drawn(0.28, 0.268, 0.245), drawn(0.28, 0.267, 0.246), ASPHALT, drawn(0.39, 0.29, 0.25), CRUSHED, CRUSHED, drawn(0.21, 0.2, 0.19), drawn(0.23, 0.172, 0.152), ASPHALT]; // by kind, see footpathColor in core/ribbons.js
+const paths = ({ attributes: { color: c } }) => c && ((a) => (c.getX(a) > 0.44 ? SETTS : PATHS[Math.floor((c.getZ(a) - 0.2) / 0.03 + 0.01)]));
+const LAWN = [[0.1, 0.1, 0.1], [0.125, 0.153, 0.047]], COURT = drawn(0.27, 0.238, 0.198), PINK = drawn(0.48, 0.365, 0.272), GREY = drawn(0.31, 0.285, 0.25), PARK = [[0.6, 0.56, 0.52]];
+const parks = ({ attributes: { color: c } }) => c && ((a) => { // the same steps as for `landuse` in street-surfaces.js; the reds are in core/landuse-mesh.js
+  const r = c.getX(a), g = c.getY(a), b = c.getZ(a);
+  if (r > 0.75) return Math.abs(r - 0.95) < 0.02 ? PATHS[4] : r > 0.87 ? COURT : r > 0.84 ? ASPHALT : b > 0.3 ? PINK : GREY;
+  if (r > 0.44) return b > 0.25 && r < 0.65 ? SETTS : undefined; // sand is drawn as it is
+  return r < 0.3 && g > r ? LAWN : PARK;
+});
 const DYES = [ // the mesh's name | the material's | its cache key
+  [/ground-true$/, paving],
   [/\|yard-plant\|/, [0.35, 0.34, 0.32]], [/\|yard-spray\|/, [0.75, 0.75, 0.7]], [/\|yard-wild\|/, [0.68, 0.72, 0.58]],
-  [/^roads\|.*\|street-surface/, [0.25, 0.25, 0.25], [0.135, 0.135, 0.135]], // asphalt has its colour from a photo, almost whatever the street's is
-  [/^paths\|.*\|street-surface/, [0.7, 0.75, 0.95]], [/^landuse\|.*\|street-surface/, [0.6, 0.56, 0.52]],
+  [/^roads\|.*\|street-surface/, [0.06, 0.06, 0.06], [0.135, 0.137, 0.14]], // asphalt has its colour from a photo, almost whatever the street's is
+  [/^paths\|.*\|street-surface/, paths], [/^landuse\|.*\|street-surface/, parks],
 ];
 const WALL = [[0.75, 0.75, 0.75]]; // its windows are in the shader only: 0.5 where there are many, 0.9 on a shed. Not for instances: balconies, doorsteps
-const dyeOf = (o, m) => { const name = `${nameOf(o)}|${m.name}|${m.customProgramCacheKey?.() ?? ''}`; return DYES.find(([is]) => is.test(name))?.slice(1); };
+const dyeOf = (o, m) => { const name = `${nameOf(o)}|${m.name}|${m.customProgramCacheKey?.() ?? ''}`; const [, ...dye] = DYES.find(([is]) => is.test(name)) ?? ['', [1, 1, 1]]; return typeof dye[0] === 'function' ? dye[0] : dye; };
 
 /** null: not for the rays. people: 'built' | 'scanned'. */
 export function describe(o, m) {

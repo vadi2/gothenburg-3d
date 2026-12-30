@@ -1,5 +1,5 @@
 # The WebGPU renderer (T103): state
-Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 30 December (up to 591b012ad). On `main` as an opt-in, `?renderer=webgpu`, by the owner's word of 28 December (pull requests #2332, #2400, #2424, #2443, #2475, #2513); it is not the default, and further work goes on in this branch. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
+Branch `webgpu-renderer`, made from aef00d6d8, `main` merged on 30 December (up to 591b012ad). On `main` as an opt-in, `?renderer=webgpu`, by the owner's word of 28 December (pull requests #2332 to #2685); it is not the default, and further work goes on in this branch. The three.js game stays, as the picture to compare with and for browsers without WebGPU.
 
 ## Decisions (26 December)
 1. **What one sees first is rasterised, the light on it is traced.** Not a path tracer for everything, as T27's. Tracing the first hit too would need every surface of the game again as
@@ -176,6 +176,10 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   rays had all of it, now none (`SHEETS` in `casters/kinds.js`). Lawns write no depth (the game's own way), so the light on them begins on the ground below, 0.1 to 0.25 m lower, and the lawn itself or the pavement beside it was in
   the way: what counts as ground is now measured by area, not by the number of triangles (a pavement has more of them in its kerbs), and everything solid that writes no depth counts (`casters.js`, `level`).
 - **People in their own colours for the rays** (30 December): in mirrors, puddles and the light they throw back all scanned people were the same dark blue-grey; now each has the colour of the own top (`writePeople` in `casters.js`).
+- **Lawns and park paving have a depth** (30 December, Drottningtorget at night, 1280 x 720): they write none in the game, so that the later of two at the same height wins, and their light, shadows and the bike's lamp were worked out for the
+  terrain 0.1 to 0.25 m below: a straight cut through the lamp's spot where such a surface begins. Now they are drawn once more after everything solid, for the depth alone (`heights` in `scene/list.js`, role `height` in `scene/raster.js`).
+  And the bike's lamp was about 100 times too bright in the metre before the wheel: less light goes down there now (`dipped`, `light/lamps.wgsl`).
+- **Paved ground in its own colour for the rays** (30 December, a green kerb at Götaplatsen): casters.md, "Colours".
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
@@ -190,7 +194,7 @@ card and in the rays' city, for which every feature that reads them again must b
 Load time: `main` of 27 December takes twice as long as that of 26 December, here 179 s with three.js and 194 s with this renderer (92 to 97 s before): not this renderer's doing. On the Tuxedo 101 to 108 s, three.js 115 s, 44 s before the merge.
 
 ## Waits for a measurement on the Tuxedo
-Still to do: all of it at 175 W, when the owner has the laptop back in its full-power profile.
+Still to do: all of it at 175 W, when the owner has the laptop back in its full-power profile. Also what the second pass of the lawns' depth costs.
 
 ## Ideas taken from the Vancouver game (`vancouver.md`; ideas only, no text)
 Light from bounces kept in the world, in cells that remember where their rays hit, so that relighting needs no ray. Lamps: an exact sum without shadows times a traced, smoothed share.
