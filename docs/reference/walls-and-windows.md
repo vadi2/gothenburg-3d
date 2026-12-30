@@ -131,4 +131,4 @@ Seen [lindholmen, lindholmen-air]:
 ## The glass block at Hisingsbron
 Seen [hising-lift, hising-build]: beside the bridge's south end stands a wide office block in **blue-green glass**, stepped back in blocks towards the top, with thin
 light floor lines. It is probably Platinan (assumed; the page gives no name), which the game's data has at 260,-688. The game drew a dark brown cube of
-brick there until #591; now it is a glass block in shifted layers.
+brick there until #591; since 30 December it is built in its real steps, see [platinan.md](platinan.md).

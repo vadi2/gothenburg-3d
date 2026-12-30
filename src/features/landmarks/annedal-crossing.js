@@ -82,12 +82,12 @@ function vaults(p, f, drop) {
   const line = (e, t0, t1) => put(e, (t0 + t1) / 2, t1 - t0, 5.02, 5.14, 0.19, RED);
   line(NORTH, 3, NORTH.len + 0.19); line(WEST, 0, DOOR - 2);
 
-  const pane = (e, t, w, y, h, bars = 1) => f.window(...at(e, t), ...e.n, y, w, h, { frame: POST, fw: 0.05, out: 0.03, bars: [bars, 0], bar: POST, thick: 0.06, lit: 0.6, depth: 0.12 });
+  const pane = (e, t, w, y, h, bars = 1, shop = false) => f.window(...at(e, t), ...e.n, y, w, h, { frame: POST, fw: 0.05, out: 0.03, bars: [bars, 0], bar: POST, thick: 0.06, lit: 0.6, depth: 0.12, shop });
   const panel = (e, t, w, y0, y1, hex) => { put(e, t - w / 4 - 0.015, w / 2 - 0.05, y0, y1, 0.05, hex); put(e, t + w / 4 + 0.015, w / 2 - 0.05, y0, y1, 0.05, hex); };
   /** Ground floor from t - w / 2 to t + w / 2: a pale strip, below it shop windows ('w'), brick ('b') or doors ('d'), one letter for each part of the width. */
   const low = (e, t, w, parts) => {
     put(e, t, w - 0.1, 3.6, 4.15, 0.04, STRIP); for (let k = 1; k < parts.length * 2; k++) put(e, t - w / 2 + (k * w) / parts.length / 2, 0.06, 3.6, 4.15, 0.06, POST);
-    [...parts].forEach((c, k) => { const u = w / parts.length, m = t - w / 2 + (k + 0.5) * u; if (c === 'b') put(e, m, u - 0.12, 1.55, 3.5, 0.05, PANEL); else if (c === 'w') pane(e, m, u - 0.2, 1.7, 1.75); });
+    [...parts].forEach((c, k) => { const u = w / parts.length, m = t - w / 2 + (k + 0.5) * u; if (c === 'b') put(e, m, u - 0.12, 1.55, 3.5, 0.05, PANEL); else if (c === 'w') pane(e, m, u - 0.2, 1.7, 1.75, 1, true); });
   };
   const high = (e, t, w, kind) => { if (kind === 'glass') pane(e, t, w - 0.15, 5.85, 2.1); else panel(e, t, w, 5.8, 7.95, CASSETTE); };
 

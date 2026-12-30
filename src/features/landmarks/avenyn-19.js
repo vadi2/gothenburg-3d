@@ -6,7 +6,7 @@
 // +z into the block. Heights are metres above the sea; Y() takes them to the model's own.
 import { paint } from '../../core/landmark-kit.js';
 import { crown } from './avenyn-parts.js';
-import { along, field, ledge, range, UP } from './boards.js';
+import { along, field, ledge, range, shopGlass, UP } from './boards.js';
 import { edges, lid, rect } from './facade.js';
 
 const WHITE = paint('#dcd9d2', 'ochre'), TRIM = paint('#e2dfd8', 0), ATTIC = paint('#d5d3cd', 'ochre'), BRICK = paint('#ad8267', 'brick'), SASH = paint('#5a3029', 0), BROWN = paint('#7f726c', 'roofing');
@@ -71,8 +71,7 @@ function build(p, f, drop) {
       at(0.56, 0.56, SILL - 0.2, SILL, 12); at(0.44, 0.44, SILL, SILL + 1.5); at(0.5, 0.5, SILL + 1.5, SILL + 1.62, 12); at(0.42, 0.37, SILL + 1.62, 21.05); at(0.38, 0.62, 21.05, 21.6, 10); course(P, TRIM, t - 0.62, t + 0.62, 21.6, 21.76, 0.8);
     }
   }
-  // Ground floor: behind the glazed front dark glass, on Vasagatan arched windows between flat joints.
-  { const P = along(front); for (const t of [4.5, 8.55, 12.95, 17.35, 21.4]) win(P, t, 8.95, 3, 3, { glass: PANE, frame: DARK, bars: [2, 0], fw: 0.1 }); }
+  // Ground floor: on Vasagatan arched windows between flat joints. The avenue's is hidden by the glazed front.
   { const P = along(vasa), at = [2.85, ...FRONTS[1].axes, D - 2.85]; for (const t of at) if (Math.abs(t - 20.1) > 3.6) win(P, t, 9.9, 1.6, 2.7, { arch: true, fw: 0.24, out: 0.1, sill: 0.2 }); range(7).forEach((i) => course(P, WHITE, 0, D, 9.2 + 0.62 * i, 9.76 + 0.62 * i, 0.06, 0.0)); }
 
   // Teatergatan and the yard: plain plaster.
@@ -90,7 +89,7 @@ function build(p, f, drop) {
     lid(f, PORCH, [-1.8, 19.3], top, CLOTH); }
 
   // The glazed front along the avenue under its flat blue-grey roof.
-  for (const e of edges(GLAZED)) { if (e.n[1] > 0.9) continue; const P = along(e), n = Math.round(e.len / 1.45); ledge(f, P, DARK, 0, e.len, foot, 0.65, 0.05); field(f, P, PANE, 0, e.len, 0.65, 3.05); ledge(f, P, DARK, -0.1, e.len + 0.1, 3.05, 3.4, 0.14); range(n + 1).forEach((i) => ledge(f, P, DARK, (e.len * i) / n - 0.05, (e.len * i) / n + 0.05, 0.65, 3.05, 0.06)); }
+  for (const e of edges(GLAZED)) { if (e.n[1] > 0.9) continue; const P = along(e), n = Math.round(e.len / 1.45); ledge(f, P, DARK, 0, e.len, foot, 0.65, 0.05); range(n).forEach((i) => shopGlass(f, P, PANE, (e.len * i) / n, (e.len * (i + 1)) / n, 0.65, 3.05)); ledge(f, P, DARK, -0.1, e.len + 0.1, 3.05, 3.4, 0.14); range(n + 1).forEach((i) => ledge(f, P, DARK, (e.len * i) / n - 0.05, (e.len * i) / n + 0.05, 0.65, 3.05, 0.06)); }
   { const [[x0, z0], , [x1, z1]] = GLAZED, y = 3.4, h = 4.4; f.quad(CLOTH, [x0 - 0.1, y, z0 - 0.1], [x1 + 0.1, y, z0 - 0.1], [x1 + 0.1, h, z1], [x0 - 0.1, h, z1], UP); for (const [x, n] of [[x0 - 0.05, -1], [x1 + 0.05, 1]]) f.tri(CLOTH, [x, y - 0.1, z0], [x, y - 0.1, z1], [x, h, z1], [n, 0, 0]); }
 }
 
