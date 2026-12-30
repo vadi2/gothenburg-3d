@@ -9,7 +9,7 @@ import { edges, facade, LIT, rect, UNLIT } from './facade.js';
 
 const BRICK = paint('#b0966c', 'brick'), STONE = paint('#6b6966', 'granite'), EDGE = paint('#75726d', 'step'), VOUSSOIR = paint('#72706b', 'step'), CORNICE = paint('#8b7e70', 'step'), WALL = paint('#87847c', 'granite'), COPING = paint('#9a958a', 'step'), FLAGS = paint('#98948b', 'paving');
 const SASH = paint('#2b2a2a', 0), PIPE = paint('#54392c', 0), GUTTER = paint('#3a302b', 0), RUST = paint('#40322b', 0), CORTEN = paint('#6a4a39', 0), SOIL = paint('#4b3f33', 0), POST = paint('#a9a9a6', 0), DARK = paint('#1e1c1b', 0), IRON = paint('#34383a', 0);
-const ROOF = paint('#7f9d8e', 'copper'), GREEN = paint('#86ad99', 'copper'), RAIL = paint('#9dbfae', 0), BRONZE = paint('#5f8876', 'bronze'), LETTER = paint('#4a8a76', 0), UNDER = paint('#4a4038', 0), JOINT = paint('#a39e94', 0), REVEAL = paint('#8fb3a4', 0);
+const ROOF = paint('#7f9d8e', 'copper'), MIDDLE = paint('#7d8783', 'copper'), GREEN = paint('#86ad99', 'copper'), RAIL = paint('#9dbfae', 0), BRONZE = paint('#5f8876', 'bronze'), LETTER = paint('#4a8a76', 0), UNDER = paint('#4a4038', 0), JOINT = paint('#a39e94', 0), REVEAL = paint('#8fb3a4', 0);
 const DRY = ['#a08a5c', '#8b7650', '#6f5b40', '#7e7a4c'].map((h) => paint(h, 0));
 
 const MAIN = rect(-26, 34.4, -13.7, 16.5), LINK = rect(-32, -25.8, -1.1, 5.3), WEST = rect(-39.8, -31.6, -6.9, 10.7), HALL = [-8.9, -0.1, 16.5, 20.1]; // HALL: the entrance
@@ -46,14 +46,28 @@ const thin = (d, list, hex) => {
   }
 };
 
+/** Slopes all round up to a gutter 7 m in, and in its middle a lower grey roof with a ridge. Not to be seen from the street: the city's aerial photo of 2025, its heights a guess. */
+function roof(p, f) {
+  const [x0, x1, z0, z1] = [-26.95, 35.35, -14.65, 17.45], EAVES = TOP + 0.84, EDGE_Y = TOP + 2.3, FLOOR = TOP + 1.2;
+  const corners = (d, e = d) => [[x0 + e, z0 + d], [x1 - e, z0 + d], [x1 - e, z1 - d], [x0 + e, z1 - d]], outer = corners(0), inner = corners(6.4, 7.4), up = [0, 1, 0];
+  outer.forEach((a, i) => {
+    const k = (i + 1) % 4, b = outer[k], c = inner[k], d = inner[i], n = [[0, 0, 1], [-1, 0, 0], [0, 0, -1], [1, 0, 0]][i];
+    f.quad(ROOF, [a[0], EAVES, a[1]], [b[0], EAVES, b[1]], [c[0], EDGE_Y, c[1]], [d[0], EDGE_Y, d[1]], up);
+    f.quad(ROOF, [d[0], EDGE_Y, d[1]], [c[0], EDGE_Y, c[1]], [c[0], FLOOR, c[1]], [d[0], FLOOR, d[1]], n);
+  });
+  const [[a, b], , [c, d]] = inner;
+  f.quad(GUTTER, [a, FLOOR, b], [c, FLOOR, b], [c, FLOOR, d], [a, FLOOR, d], up);
+  p.block(a + 1.9, c - 1.9, FLOOR, FLOOR + 0.5, b + 2.4, d - 2.4, MIDDLE); f.hip(a + 1.9, c - 1.9, b + 2.4, d - 2.4, FLOOR + 0.5, FLOOR + 2.1, MIDDLE, { over: 0.2, end: 6.5 });
+}
+
 /** The main block: fourteen bays to the park and to the river, seven at the ends. */
 function body(p, f, drop) {
   const foot = p.grow(MAIN, 0.3), tall = { frame: EDGE, fw: 0.22, out: 0.04, bars: [3, 5], bar: SASH, thick: 0.016, sill: 0.16 };
   f.walls(foot, -drop, FOOT - 0.3, STONE); f.band(MAIN, FOOT - 0.3, FOOT - 0.12, 0.42, EDGE); f.band(MAIN, FOOT - 0.12, FOOT + 0.12, 0.34, STONE); f.band(MAIN, FOOT + 0.12, FOOT + 0.3, 0.2, EDGE);
   f.walls(MAIN, FOOT + 0.3, TOP, BRICK);
   for (const [y0, y1, out, hex] of [[TOP, TOP + 0.2, 0.22, CORNICE], [TOP + 0.2, TOP + 0.42, 0.45, CORNICE], [TOP + 0.42, TOP + 0.72, 0.85, CORNICE], [TOP + 0.72, TOP + 0.86, 0.98, GUTTER]]) f.band(MAIN, y0, y1, out, hex);
-  f.hip(-26.95, 35.35, -14.65, 17.45, TOP + 0.84, TOP + 2.2, ROOF, { over: 0, end: 15 });
-  p.block(3.4, 6.6, TOP + 1.6, TOP + 2.9, -0.6, 2.4, ROOF); p.limb([-13, TOP + 1, 9], [-13, TOP + 6.5, 9], 0.05, 0.03, POST, 5);
+  roof(p, f);
+  p.block(6, 9.4, TOP + 1.2, TOP + 3, -11.6, -9.2, ROOF); p.limb([-13, TOP + 2, 9], [-13, TOP + 6.5, 9], 0.05, 0.03, POST, 5);
   edges(MAIN).forEach((e, side) => {
     const n = side % 2 ? 7 : 14, bay = e.len / n;
     f.row(e, n, 4.8, 1.6, 3.15, { ...tall, lit: 0.35 }); f.row(e, n, 10.35, 1.5, 1.6, { ...tall, bars: [3, 2], lit: 0.25 });
