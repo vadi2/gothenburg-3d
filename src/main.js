@@ -52,7 +52,6 @@ const features = Object.entries(modules)
   .map(([path, m]) => ({ path, ...(m.default || {}) }))
   .filter((f) => typeof f.init === 'function')
   .filter((f) => !params.get('only') || params.get('only').split(',').includes(f.name) || f.name === 'environment')
-  .filter((f) => !params.get('without')?.split(',').includes(f.name))
   .sort((a, b) => (a.order ?? 100) - (b.order ?? 100));
 
 const player = ctx._as('bike', () => createBike(ctx));

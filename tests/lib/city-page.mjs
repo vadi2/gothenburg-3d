@@ -38,10 +38,8 @@ export async function tidy(page) {
   try { await Promise.race([clear(), crash]); } finally { page.off('crash', crashed); }
 }
 
-// What the lighter city goes without: 3 GB, and half the loading time. Land beyond the map, yards and shops, for the tests that say `light: true` because they only watch who drives, rides and walks in the streets.
-const HEAVY = ['outskirts', 'far-yards', 'far-paving', 'gardens', 'yards', 'shops'];
 /** Loads the city. debug: a port through which others can use the page too. */
-async function load(debug, light) {
+async function load(debug) {
   const port = Number(process.env.TEST_PORT) || 7000 + Math.floor(Math.random() * 1000); // this range has no ports Chromium refuses
   const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(port), '--strictPort', '--bypass-lock'], { stdio: 'pipe' });
   const dir = mkdtempSync(join(tmpdir(), 'city-page-')), log = join(dir, 'said.jsonl');
@@ -68,21 +66,21 @@ async function load(debug, light) {
     if (process.env.KEEP_BAKED) await page.addInitScript(() => { const kept = window.__kept = {}; window.__bake = (file, text) => { kept[file] = text; }; });
     // The houses beyond the map come late, as on a slow line: after most trees are planted. city-sense.mjs looks whether a tree stands in one.
     await page.route('**/data/outskirts.bin', async (r) => { await pause(15_000); await r.continue(); });
-    await page.goto(`http://localhost:${port}/?ride&x=0&z=0&t=19.25${light ? `&without=${HEAVY}` : ''}`, { waitUntil: 'commit' });
+    await page.goto(`http://localhost:${port}/?ride&x=0&z=0&t=19.25`, { waitUntil: 'commit' });
     // The browser clears up only when it must, and lets up to 1 GB of rubbish pile up meanwhile, for which other tests would have to wait.
     let loading = true;
     const clearing = (async () => { while (loading) { await pause(8000); if (loading) await tidy(page); } })();
     clearing.catch(() => {}); // the page is gone: gameReady says so
     try { await gameReady(page, { polling: 200 }); } finally { loading = false; }
     await clearing;
-    const missing = await page.evaluate((less) => {
+    const missing = await page.evaluate(() => {
       const { ctx } = window.__game;
       window.__start = { time: ctx.sky.time, far: ctx.camera.far };
       return Object.entries({
-        trees: ctx.trees, lamps: ctx.lampHeads, shops: ctx.shops || less, 'parked cars': ctx.stats.parked, streets: ctx.stats.streetProps, 'door things': ctx.stats.doorThings,
+        trees: ctx.trees, lamps: ctx.lampHeads, shops: ctx.shops, 'parked cars': ctx.stats.parked, streets: ctx.stats.streetProps, 'door things': ctx.stats.doorThings,
         traffic: ctx.traffic?.network, platforms: ctx.platforms, 'tram stops': ctx.crowd?.stops.length, bays: ctx.baysAt,
       }).filter(([, v]) => !v).map(([k]) => k);
-    }, light);
+    });
     if (missing.length) throw new Error(`the city was not finished behind the loading screen: no ${missing.join(', ')}`);
     // What is built from now on would wait here to be drawn, and nothing ever is: 1.5 GB after a few hundred landings.
     await page.evaluate(() => { const { ctx } = window.__game; ctx._prepare.length = 0; ctx.prepare = () => {}; });
@@ -100,7 +98,7 @@ async function load(debug, light) {
   }
 }
 
-export async function cityPage({ x = 0, z = 0, t = null, draws = false, light = false } = {}) {
+export async function cityPage({ x = 0, z = 0, t = null, draws = false } = {}) {
   let page, context, log, close;
   if (process.env.CITY_PAGE) {
     const given = JSON.parse(process.env.CITY_PAGE), browser = await pw.chromium.connectOverCDP(`http://localhost:${given.debug}`);
@@ -110,7 +108,7 @@ export async function cityPage({ x = 0, z = 0, t = null, draws = false, light = 
     await pack(page);
     await tidy(page); // of what the test before left behind
     close = async () => {}; // the next test needs it
-  } else ({ page, context, log, close } = await load(0, light));
+  } else ({ page, context, log, close } = await load());
   await drawing(page, draws);
   const lines = () => readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
   const from = lines().length;
@@ -145,7 +143,7 @@ export async function cityPage({ x = 0, z = 0, t = null, draws = false, light = 
 
 // Run by run-all.mjs: loads the city, says where it is, and keeps it until it is stopped.
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const debug = Number(process.argv[2]), { log, close } = await load(debug, process.argv[3] === 'light');
+  const debug = Number(process.argv[2]), { log, close } = await load(debug);
   process.on('SIGTERM', async () => { await close(); process.exit(0); });
   console.log(`CITY_PAGE=${JSON.stringify({ debug, log })}`);
 }

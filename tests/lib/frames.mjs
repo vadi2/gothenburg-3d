@@ -30,8 +30,8 @@ export const paceFrames = (page) => page.addInitScript(() => {
   };
 });
 
-/** Plays these seconds of the game at once: its own loop, 20 frames a second, on a clock put forward by as much each time. That takes as long as
- *  the frames need, not as long as the seconds last, and is the same on a slow machine. Timers and CSS go by the real clock all the same. */
+/** Plays these seconds of the game at once: its own loop, 20 frames a second, on a clock put forward to the next one each time. That takes as
+ *  long as the frames need, not as long as the seconds last. Timers, CSS and the time that events say go by the real clock all the same. */
 export const play = (page, seconds) => page.evaluate(async (s) => {
   if (!window.__ahead) {
     const now = performance.now.bind(performance);
@@ -43,10 +43,14 @@ export const play = (page, seconds) => page.evaluate(async (s) => {
   window.requestAnimationFrame = (fn) => { held.push(fn); return 0; };
   try {
     while (!held.length) await new Promise((r) => { real.call(window, r); }); // the frame that was asked for before still comes by itself, and asks for the next one here
-    for (let left = Math.ceil(s * 20 - 1e-6); left > 0; left--) {
+    let last = performance.now();
+    for (let left = s * 1000 - 0.001; left > 0;) {
       await pause();
-      window.__ahead.ms += 50;
-      for (const fn of held.splice(0)) fn(performance.now());
+      window.__ahead.ms += Math.max(0, 50 - (performance.now() - last));
+      const now = performance.now();
+      left -= Math.min(now - last, 100); // what a slow frame takes counts too, up to the longest step that main.js makes
+      last = now;
+      for (const fn of held.splice(0)) fn(now);
     }
   } finally {
     window.requestAnimationFrame = real;
