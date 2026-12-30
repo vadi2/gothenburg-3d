@@ -89,7 +89,7 @@ export const SLAB_JOINTS = /* glsl */`
     vec2 q = at / 0.35, cell = floor(q), f = 0.35 * min(fract(q), 1.0 - fract(q)), wide = abs(px) + abs(py);
     float soft = 0.5 * (wide.x + wide.y), pick = fract(sin(dot(mod(cell, 289.0), vec2(12.99, 78.23))) * 437.58);
     float joint = mix(min(0.92, 0.42 + 8.0 * soft), 1.0, smoothstep(0.002, 0.008 + soft, min(f.x, f.y)));
-    return joint * (0.88 + 0.24 * pick - 0.2 * step(0.95, pick));
+    return joint * (0.88 + 0.24 * pick);
   }`;
 
 // Cinematic: the joints of the setts in arcs lie deeper than the stones, so they hide behind them as you ride past, and the
@@ -147,13 +147,11 @@ const COMMON = (deep) => /* glsl */`
     return p.tint${deep ? ' * (1.0 - 0.6 * sunk.down)' : ''}; // dirt down in the joints
   }
   vec3 stones = vec3(0.0); // pale stones that show in worn asphalt, to be added by those who want them
-  vec3 asphalt(float cracked, int made) {
+  vec3 asphalt(float street, int made) { // street: 1 for asphalt, 0 for gravel
     vec4 far = textureLod(noise, vStreet * 0.0016, 0.0), close = textureLod(noise, vStreet * 0.0081, 0.0);
     vec2 one = vStreet * 0.4167, two = mat2(0.8, 0.6, -0.6, 0.8) * vStreet * 0.25 + 0.2 * close.zw;
-    // Fine cracks where the asphalt is oldest, which is also where it has gone pale.
-    float cracks = cracked * smoothstep(0.5, 0.75, far.x * 0.6 + close.x * 0.4) * smoothstep(0.35, 0.65, close.y);
     vec2 wide = abs(px_) + abs(py_);
-    vec4 b = photoOn < 1.0 || cracks > 0.0 ? textureLod(pattern, two, 7.0 + log2(max(wide.x, wide.y))) : vec4(0.0);
+    vec4 b = photoOn < 1.0 ? textureLod(pattern, two, 7.0 + log2(max(wide.x, wide.y))) : vec4(0.0);
     vec3 tone = vec3(1.0);
     if (photoOn < 1.0) {
       vec4 a = texture2D(pattern, one);
@@ -165,9 +163,7 @@ const COMMON = (deep) => /* glsl */`
       tone *= (0.45 + 1.1 * mix(a.r, b.r, smoothstep(0.3, 0.7, close.x))) * mottle;
     }
     if (photoOn > 0.0) tone = mix(tone, ASPHALT * lay(made, vStreet, vec2(0.0, 1.0)), photoOn);
-    cracks *= b.a;
-    if (cracks > 0.0) cracks *= smoothstep(0.42, 0.62, textureLod(noise, vStreet * 0.047, 0.0).z); // open ends, not a net
-    return tone * (cracked > 0.0 ? ${asphaltAge('far.x', 'close.x')} : 0.6 + 0.42 * far.x + 0.38 * close.x) * (1.0 - 0.5 * cracks);
+    return tone * (street > 0.0 ? ${asphaltAge('far.x', 'close.x')} : 0.6 + 0.42 * far.x + 0.38 * close.x);
   }
   // Setts of their own colour in some places (STONE_RED in core/street-stone.js); all others as roads.js painted them.
   // Paving on a square or a street: which of the two and its direction are packed into the blue of the colour (see
