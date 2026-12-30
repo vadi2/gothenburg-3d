@@ -136,7 +136,7 @@ export default {
           else if (isPath) later.push(() => paths.push(footpath(ctx, line, w, top, s.c === 'steps' ? 2 : null, s)));
           else if (DRIVEWAYS.has(s.c) && (onKungstorget(line[2], line[3]) || (s.sc === 'parking_aisle' && onSkanstorget(line[2], line[3])))) line.bare = true; // paved all over: traffic/skanstorget.js, kungstorget.js
           else if (DRIVEWAYS.has(s.c) && !s.br) {
-            if (drive && s.sc !== 'parking_aisle') for (const end of [1, 2]) if (s.e & end) trodden(ctx, line, end, w, paths);
+            if (drive && s.sc !== 'parking_aisle') for (const end of [1, 2]) if (s.e & end && !onSquare(...(end === 1 ? line.subarray(0, 2) : line.subarray(-2)))) trodden(ctx, line, end, w, paths);
             if (rows) { // at heights that asphalt drives don't have
               later.push(() => {
                 const clear = cutBack(ctx, s, line, w, isAsphalt);
