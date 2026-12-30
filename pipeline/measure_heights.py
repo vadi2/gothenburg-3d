@@ -137,8 +137,9 @@ def lift(lo, hi, h, area):
     return drop * 0.6 if h < 6 and area < HUT else 0 if h < 3 else drop if drop < 2 else min(max(2, drop * 0.6), 5)
 
 
-def measure(buildings, raw, above_sea=False):
-    """{index: metres from the foot of the wall to the eaves} of the buildings the map shows a roof for. above_sea: metres from the sea instead."""
+def measure(buildings, raw, above_sea=False, spread=None):
+    """{index: metres from the foot of the wall to the eaves} of the buildings the map shows a roof for. above_sea: metres from the sea instead.
+    spread: a dict that gets, for each of them, how far apart the edges over the middle half of the house lie, in metres: over half a metre it has parts of different height."""
     ground = np.vstack([tifffile.imread(raw / f"ground-{k}.tif") for k in "ns"])
     houses = np.array([outline(b) for b in buildings])
     area = shapely.area(houses)
@@ -166,6 +167,8 @@ def measure(buildings, raw, above_sea=False):
         top = top[~np.isnan(top)]
         if len(top) < len(points) / 2:
             continue
+        if spread is not None:
+            spread[int(i)] = float(np.subtract(*np.percentile(top, [75, 25])))
         z = float(np.percentile(top, 40))  # just below the middle: some outlines climb to the ridge at the gables
         x, y = np.array(buildings[i]["r"][0]).reshape(-1, 2).T / 10
         x, y = TO_CITY.transform(ORIGIN[0] + x / M_LON, ORIGIN[1] + y / M_LAT)

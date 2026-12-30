@@ -38,6 +38,7 @@ Read off the city's aerial photos of April 2021 and 2025. Game: 700,400 from 20 
 - **Awnings, in 2025 only**: a big pale one, about 12 x 7 m, in the yard along the south side of the flat house, middle (659.5,367), and a narrow one, about 4 x 8 m, between the two houses (665,358). In both years a small turquoise square roof, about 3 m, stands at (676,372). In 2021 the part east of x 678 was an empty pale floor.
 - **Round it no grass**: grey asphalt between car park, houses and yard, and south of it the gravel of the field. A pair of coloured containers stood at (690,377) in 2025.
 - Names on parasols and signs: leave them out.
+- **Built since** (T15, `src/yards/heden-garden.js`): the long tables, benches and parasols, placed after the aerial photo of 2025. Still to do (T42): the floor, the fence, the awnings, the turquoise roof and the asphalt and gravel round it.
 
 ## Hotel Heden, 865,620 (T40)
 **Low pitched roofs round small green yards.** Pink plaster walls, one floor and a roof; the long wing to the east in **slate grey** `#7f8b99` with small dormers and a middle part with three white-edged gables, the other wings **brown-red** `#936869`. Three yards with lawn and bushes. *Game*: one flat pinkish deck with holes, grey concrete walls with a band of windows, paved yards.

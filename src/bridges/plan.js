@@ -107,7 +107,11 @@ export function layWedges(decks, deckAt, ground) {
   }
 }
 
-function plan({ segments, shore, ground }) {
+const TRAM_ROOM = 48; // dm that a bridge beyond the old edge of the map leaves above the trams: they hang from no wire there, and its ramps stay short
+/** The parts of a track of beyond-rails.json between its own bridges (br: numbers of the points where each begins and ends), as streets are given. */
+const onGround = ({ c, p, br = [] }) => [0, ...br.map(([, to]) => to)].map((from, k) => ({ t: 'rail', c, p: p.slice(from * 2, (br[k]?.[0] ?? p.length) * 2 + 2), ...(c === 'tram' && { cl: TRAM_ROOM }) })).filter((s) => s.p.length > 2);
+
+function plan({ segments, shore, ground, tracks }) {
   // ---------- Which segments cross water?
   const { inWater } = shore, decks = [], owned = new Set(), railCuts = cutRailBridges(segments, inWater), viaducts = findViaducts(segments);
   const boxes = new Float32Array(segments.length * 4); // world bounds of every segment
@@ -177,7 +181,7 @@ function plan({ segments, shore, ground }) {
   const fixed = new Map(); // heights at the vertices of bridges over water
   for (const { pts } of decks) for (const p of pts) if (p.keep) fixed.set(Math.round(p.x * 10) * 1e6 + Math.round(-p.z * 10), p.base + p.h);
   const comeDown = (pts) => { for (const end of [pts[0], pts[pts.length - 1]]) if (end.y - end.base > 0.3) carryOn(decks, end); };
-  const land = findRaised({ segments, boxes, ground, owned, bridges: decks, fixed, viaducts, carryOn: comeDown });
+  const land = findRaised({ segments, boxes, ground, owned, bridges: decks, fixed, viaducts, tracks: tracks.flatMap(onGround), carryOn: comeDown });
   for (const { s, pts } of land.decks) {
     const d = deckOf(s, 0, CANAL, false, true);
     d.pts = pts.map((p) => ({ x: p.x, z: p.z, wet: false, h: p.y - p.base, low: 0, base: p.base, keep: true }));
@@ -760,6 +764,7 @@ const stamp = (segments, shore) => [segments.length, shore.rings];
 export const fits = (a, segments, shore) => stamp(segments, shore).every((v, i) => a[i] === v);
 
 /**
+ * tracks: those of beyond-rails.json, which are no segments.
  * The plan as one row of whole numbers, lengths in tenths of a mm:
  *   number of streets, water outlines, cuts, decks and samples;
  *   per cut street its number and that of its parts, then per part: what becomes of it (raised.js), number of coordinates, coordinates (dm);
@@ -768,10 +773,10 @@ export const fits = (a, segments, shore) => stamp(segments, shore).every((v, i) 
  *   per sample: wet 1, up 2, shared 4, foot 8, gapL x 16, gapR x 256 (gaps in half metres, 0 for none), open 4096 (passages.js), streetL 8192, streetR 16384 (besideStreets);
  *   number of cells over holes, per cell its place, what it is, and the heights of its corners in cm (holes.js).
  */
-export function packPlan({ segments, shore, ground }) {
+export function packPlan({ segments, shore, ground, tracks = [] }) {
   const copy = segments.map((s) => ({ ...s })); // the streets themselves are cut by openPlan()
   const number = new Map(copy.map((s, i) => [s, i]));
-  const { decks, deckAt, cuts } = plan({ segments: copy, shore, ground });
+  const { decks, deckAt, cuts } = plan({ segments: copy, shore, ground, tracks });
   copy.forEach((s, i) => number.set(s, i)); // with the parts added
   const pts = decks.flatMap((d) => d.pts), out = [...stamp(segments, shore), cuts.length, decks.length, pts.length];
   for (const { s, parts } of cuts) {

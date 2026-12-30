@@ -1,5 +1,5 @@
-// The English church at Hvitfeldtsplatsen (Adolf Wilhelm Edelsvärd, 1855-57): one nave of yellow brick with buttresses, pointed windows in sandstone, a five-sided chancel, copper on the roof,
-// a bell-cote over the west gable and a turret on each of its corners. Outline and eaves: the city's base map. The rest is read off two photographs, from the north-east and the north-west.
+// The English church at Hvitfeldtsplatsen (Adolf Wilhelm Edelsvärd, 1855-57): one nave of yellow brick with buttresses, pointed windows in sandstone, a five-sided chancel, pale grey sheet on
+// the roof (the city's aerial photos of 2021 and 2025), a bell-cote over the west gable and a turret on each of its corners. Outline and eaves: the city's base map. The rest is read off two photographs, from the north-east and the north-west.
 // Guesses: the south side is as the north side, the depth of the porch, the tracery. The wall and hedge round the churchyard are left out. See docs/reference/otterhallan.md.
 // Local frame: x along the nave to the east, z south, from the middle of the west front. Heights are metres above the sea; Y() takes them to the model's own.
 import { paint } from '../../core/landmark-kit.js';
@@ -7,7 +7,7 @@ import { along, ledge, range } from './boards.js';
 import { at, edges } from './facade.js';
 import { corbels } from './masonry.js';
 
-const BRICK = paint('#9c917a', 'brick'), SAND = paint('#a98672', 'step'), CAP = paint('#6f665c', 'step'), SOCLE = paint('#8a7d6a', 'granite'), COPPER = paint('#7fae9d', 'copper'), LEAD = paint('#56605f', 0);
+const BRICK = paint('#9c917a', 'brick'), SAND = paint('#a98672', 'step'), CAP = paint('#6f665c', 'step'), SOCLE = paint('#8a7d6a', 'granite'), COPPER = paint('#7fae9d', 'copper'), SHEET = paint('#aeb8ba', 'roofing'), RIB = paint('#98a2a5', 0), LEAD = paint('#56605f', 0);
 const GLASS = paint('#4a575d', 'pane'), DARK = paint('#1f2224', 0), OAK = paint('#5b3a2a', 'wood'), IRON = paint('#2c2e2f', 0), STONE = paint('#bdb3a0', 'step');
 const SEA = 7.85, Y = (s) => s - SEA, EAVE = Y(17), RIDGE = Y(20.8), W = 5.3, NAVE = 18, R = W;
 const APSE = range(6).map((i) => { const a = ((-90 + 36 * i) * Math.PI) / 180; return [NAVE + R * Math.cos(a), R * Math.sin(a)]; });
@@ -62,11 +62,11 @@ function build(p, f, drop) {
 
   // The roof: two slopes, and five that meet over the chancel. The west gable stands a little above it.
   const o = 0.32, k = (W + o) / W, y = EAVE - (o * (RIDGE - EAVE)) / W, V = ([a, b], h) => [a, h, b], tip = [NAVE, RIDGE, 0], big = APSE.map(([x, z]) => [NAVE + (x - NAVE) * k, z * k]);
-  for (const s of [-1, 1]) f.quad(COPPER, [0.3, y, s * (W + o)], [NAVE, y, s * (W + o)], tip, [0.3, RIDGE, 0], [0, W, s * (RIDGE - EAVE)]);
-  big.slice(1).forEach((b, i) => { const a = big[i]; f.tri(COPPER, V(a, y), V(b, y), tip, [(a[0] + b[0]) / 2 - NAVE, 4, (a[1] + b[1]) / 2]); });
-  for (const e of edges([[0.3, -W - o], ...big, [0.3, W + o]])) if (e.n[0] > -0.9) ledge(f, along(e), COPPER, 0, e.len, y - 0.14, y + 0.02, 0.03, -o); // gutter
-  for (let i = 1; i < 23; i++) for (const s of [-1, 1]) p.limb([0.4 + i * 0.77, y + 0.03, s * (W + o)], [0.4 + i * 0.77, RIDGE + 0.03, 0], 0.025, 0.025, COPPER, 3); // the folds of the sheet
-  p.limb([0.2, RIDGE + 0.03, 0], [NAVE, RIDGE + 0.03, 0], 0.07, 0.07, COPPER, 4); cross(p, NAVE, 0, RIDGE - 0.1, 1.6);
+  for (const s of [-1, 1]) f.quad(SHEET, [0.3, y, s * (W + o)], [NAVE, y, s * (W + o)], tip, [0.3, RIDGE, 0], [0, W, s * (RIDGE - EAVE)]);
+  big.slice(1).forEach((b, i) => { const a = big[i]; f.tri(SHEET, V(a, y), V(b, y), tip, [(a[0] + b[0]) / 2 - NAVE, 4, (a[1] + b[1]) / 2]); });
+  for (const e of edges([[0.3, -W - o], ...big, [0.3, W + o]])) if (e.n[0] > -0.9) ledge(f, along(e), SHEET, 0, e.len, y - 0.14, y + 0.02, 0.03, -o); // gutter
+  for (let i = 1; i < 23; i++) for (const s of [-1, 1]) p.limb([0.4 + i * 0.77, y + 0.03, s * (W + o)], [0.4 + i * 0.77, RIDGE + 0.03, 0], 0.025, 0.025, RIB, 3); // the folds of the sheet
+  p.limb([0.2, RIDGE + 0.03, 0], [NAVE, RIDGE + 0.03, 0], 0.07, 0.07, RIB, 4); cross(p, NAVE, 0, RIDGE - 0.1, 1.6);
 
   // West front.
   const G = RIDGE + 0.35, top = (z) => EAVE + 0.35 + ((G - EAVE - 0.35) * (W - Math.abs(z))) / W, N = [-1, 0, 0], E1 = [1, 0, 0];
