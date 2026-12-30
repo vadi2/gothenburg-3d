@@ -1,2 +1,0 @@
-/** Where terrain-yards.js makes nothing up, x, z: the freight quay in Majorna, whose goods are in far/majorna-freight.js, and the gravel under the southern end of Älvsborgsbron, which is empty. */
-export const WORKS = [[-3065, 1236, -2935, 1146, -2790, 1040, -2770, 1070, -2800, 1125, -2850, 1200, -2925, 1262, -3000, 1285, -3040, 1320, -3055, 1290, -3075, 1262], [-3965, 1500, -3835, 1500, -3835, 1530, -3930, 1600, -3965, 1600]];
