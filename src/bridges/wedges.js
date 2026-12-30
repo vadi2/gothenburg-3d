@@ -27,3 +27,33 @@ export function openWedges(decks, segments) {
   return out;
 }
 const way = (x, z) => { const l = Math.hypot(x, z) || 1; return [x / l, z / l]; };
+
+const paving = (s) => (s.c === 'cycleway' ? 'cycle' : s.c === 'pedestrian' ? 'plaza' : STREETS.test(s.c) ? 'asphalt' : 'paving');
+/** The same between two decks on land, ramps mostly, of one kind of paving: [{ tip, a, b, colour, open }], each of the first three [x, y, z]. tip is where both middles meet, a and b are the corners
+ *  of the two, as they are drawn, in the order in which the triangle looks up. Not where another deck lies there. open: both have a free edge on that side and nothing goes on beyond it, so it needs an edge and a railing.
+ *  deckAt(x, z, y): see plan.js; goesOn(x, z, y): is there anything else at that height, like the asphalt in a hole between decks? */
+export function openBends(decks, deckAt, goesOn) {
+  const met = new Map(), out = [];
+  for (const d of decks) if (d.land && !d.rail && !d.major && d.pts.length > 1) for (const [p, q, e] of ((l) => [[d.pts[0], d.pts[1], l[0]], [d.pts.at(-1), d.pts.at(-2), l.at(-1)]])(d.drawn ?? d.pts)) {
+    const k = `${Math.round(p.x * 10)},${Math.round(p.z * 10)}`, on = way(p.x - q.x, p.z - q.z);
+    if (!met.has(k)) met.set(k, []);
+    for (const o of met.get(k)) if (o.d !== d && paving(o.d.s) === paving(d.s) && Math.abs(o.p.y - p.y) < 0.15) {
+      const turn = Math.atan2(on[1] * o.on[0] - on[0] * o.on[1], -on[0] * o.on[0] - on[1] * o.on[1]), side = turn > 0 ? 1 : -1; // from d on into o
+      const a = corner(d, e, on, side), b = corner(o.d, o.e, o.on, -side), ax = a[0] - p.x, az = a[2] - p.z, bx = b[0] - p.x, bz = b[2] - p.z, wide = Math.hypot(a[0] - b[0], a[2] - b[2]);
+      if (Math.abs(turn) > MOST || wide < LEAST || (bz * ax - bx * az) * side <= 0) continue;
+      const at = (t) => [p.x + (ax + bx) / 2 * t, p.z + (az + bz) / 2 * t], past = BEYOND.map((m) => at(1 + m / Math.hypot((ax + bx) / 2, (az + bz) / 2)));
+      if (deckAt(...at(0.8), p.y + 0.5)?.drawn) continue;
+      const empty = (x, z) => !deckAt(x, z, p.y + 1)?.drawn && !goesOn(x, z, p.y), before = (c, way, s) => [c[0] - way[0] + way[1] * BEYOND[0] * s, c[2] - way[1] - way[0] * BEYOND[0] * s]; // 1 m back from corner c, beside the edge
+      const open = Math.min(p.h, q.h, o.p.h, o.q.h) > 0.6 && wide > 0.2 && past.every((c) => empty(...c)) && empty(...before(a, on, side)) && empty(...before(b, o.on, -side));
+      out.push({ tip: [p.x, p.y, p.z], ...(side > 0 ? { a, b } : { a: b, b: a }), colour: paving(d.s), open });
+    }
+    met.get(k).push({ d, p, q, on, e });
+  }
+  return out;
+}
+const BEYOND = [0.6, 1.6]; // m: a path beside a roadway may lie a little way off, with its asphalt between them
+/** The corner of deck d at its end e, on the left (1) or the right (-1) of the way `on` out of it. */
+function corner(d, e, on, side) {
+  const w = d.hw * Math.sign((e.nx * on[1] - e.nz * on[0]) * side);
+  return [e.x + e.nx * w, e.y + w * (e.tilt ?? 0), e.z + e.nz * w];
+}
