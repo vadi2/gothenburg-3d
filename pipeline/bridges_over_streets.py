@@ -16,6 +16,9 @@ from pack import write_layer  # noqa: E402
 # The name of the street below, its box x0, y0, x1, y1 in m, how far to each side of its middle the bridges reach, m: beyond the slopes, onto level ground; and how
 # high they lie above it, dm: "cl" of the street. With the usual room below, the trams would come down to the stop beside the cutting on a ramp, and its platforms were gone.
 CUTTINGS = [("Södra Sälöfjordsgatan", (-3860, 700, -3820, 760), 19.0, 43)]
+# Bridges of the map that lie lower above what passes below than bridges usually do: a box x0, y0, x1, y1 in m round their crossings, and dm of room above streets and above tracks. On the scan
+# Högsboleden runs level from bank to bank, 22.0 to 22.8 m, over the street at 17.5 m and the trams at 16.8. With the usual room its ramps came down in the middle of the roundabout beside it.
+LOW = [((-2020, -3390, -1985, -3350), {"road": 42, "rail": 52})]
 CLIMB = 600  # dm: longer footways are out on level ground for most of their way
 
 
@@ -91,6 +94,13 @@ def fix(segments):
                 street["w"] = beside["w"]
         for s in inside:  # the street and the footways beside it lie in the open, on the ground
             s.pop("tu"), s.pop("lv", None)
+    for (x0, y0, x1, y1), room in LOW:
+        over = [line_of(s) for s in segments if s.get("br") and s["t"] == "road" and within({"p": [round(v) for v in line_of(s).interpolate(0.5, normalized=True).coords[0]]}, (x0 - 60, y0 - 20, x1 + 20, y1 + 20))]
+        for s in segments:
+            if s["t"] in room and not s.get("br") and s.get("c") not in ("footway", "cycleway", "path", "steps"):
+                line = line_of(s)
+                if any(within({"p": [round(line.intersection(b).centroid.x), round(line.intersection(b).centroid.y)]}, (x0, y0, x1, y1)) for b in over if line.crosses(b)):
+                    s["cl"] = room[s["t"]]
     return made
 
 

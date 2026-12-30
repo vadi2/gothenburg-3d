@@ -141,6 +141,12 @@ for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
   const hung = decks.filter((d) => ['Vegagatan', 'Kustgatan'].includes(d.s.n)).flatMap((d) => d.pts.filter((p) => p.h > 0.5));
   check('Vegagatan and Kustgatan lie on the ground beside their bridges', !hung.length, hung.length ? `${hung.length} places, up to ${Math.max(...hung.map((p) => p.h)).toFixed(1)} m, by ${Math.round(hung[0].x)}, ${Math.round(hung[0].z)}` : 'none higher');
 }
+{ // Högsboleden's bridges run level from bank to bank: no ramp of theirs round the roundabout beside them, and still room for the trams.
+  const by = (x, z, r) => decks.filter((d) => d.land).flatMap((d) => d.pts).filter((p) => Math.hypot(p.x - x, p.z - z) < r), round = by(-1968, 3359, 15.5), over = by(-2003.5, 3383, 3), room = Math.min(...over.map((p) => p.y - heightAt(p.x, p.z)));
+  const most = Math.max(0, ...round.map((p) => p.h));
+  check("the roundabout by Högsboleden's bridges lies on the ground", most < 0.3, `${round.length} places on decks, up to ${most.toFixed(2)} m`);
+  check('and the bridge stays up over the trams', over.length > 0 && room > 4.9 && room < 5.6, `${over.length} places, ${room.toFixed(1)} m`);
+}
 /** How high the highest deck within 6 m of a place lies above the ground there, m. */
 const up = (x, z) => Math.max(0, ...decks.flatMap((d) => d.pts).filter((p) => Math.hypot(p.x - x, p.z - z) < 6).map((p) => p.y - heightAt(p.x, p.z)));
 { // Egnahemsvägen: up on its bridge over Guldhedsgatan, and on the ground with its pavement where it runs down the hill after that.
