@@ -1,0 +1,86 @@
+// The steel above the three bridges over Säveån at Marieholm: two boxes of open bars for the railway, one cream white and one pale blue-green, and a pair of white arches
+// for Rotfruktsgatan (T10). Places, widths and fields are read off the city's aerial photo of 2025 (CC0). How high it all is, is a guess: from how far it leans in that photo.
+const BOXES = [ // from, to: where the lower bars end, x and z in m; wide: between the middles of the two sides
+  { from: [2058.6, -2131.6], to: [2097.5, -2061.5], wide: 9.4, colour: 'cream' },
+  { from: [2065.9, -2144.9], to: [2104.4, -2074.9], wide: 8.2, colour: 'pale-teal' },
+];
+const FIELDS = 14, END = 5.3;            // of the upper frame; m that a slanting bar at either end reaches further along
+const LOW = -0.55, HIGH = 7.7;           // m from the deck to the middle of the lower and the upper bars: a train and its wire pass below
+const CHORD = 0.26, UPRIGHT = 0.15, SLANT = 0.17, THIN = 0.07; // m, half the thickness
+const PIER = [0.9, 1.3];                 // m: half its length along the bridge, and how far it reaches past the sides
+
+const ARCHES = { from: [2049.2, -2099.4], to: [2085.7, -2038.2], sides: [-3.9, 4.1], rise: 12 }; // sides: m to the right of the street's middle, between it and the cycle path
+const PARTS = 27, HANGERS = 9;           // pieces of an arch; fields between its hangers, a cross bar at each of them
+const TUBE = 0.34, BASE = [0.6, 0.45];   // m, half the thickness; half a foot's length and width
+
+const spanOf = ({ from: [x, z], to: [x1, z1] }) => { const length = Math.hypot(x1 - x, z1 - z); return { x, z, dx: (x1 - x) / length, dz: (z1 - z) / length, length }; };
+/** The place s along and o to the right, at height y. */
+const at = ({ x, z, dx, dz }, s, o, y) => [x + dx * s - dz * o, y, z + dz * s + dx * o];
+
+const INNER = 1.5; // m from the ends: the piers stand there
+/** Does one of the railway's boxes carry the deck here? It needs no pillar, and no railing beside the track. */
+export const inSteelBox = (x, z) => BOXES.some((box) => {
+  const f = spanOf(box), s = (x - f.x) * f.dx + (z - f.z) * f.dz, o = (z - f.z) * f.dx - (x - f.x) * f.dz;
+  return s > INNER && s < f.length - INNER && Math.abs(o) < box.wide / 2;
+});
+
+/** deckY(x, z, rail): how high the railway or the street lies there. Returns what stops a rider: the feet of the arches, as rings of x, z. */
+export function drawMarieholmSteel(structure, deckY, ground) {
+  for (const box of BOXES) drawBox(box, structure, deckY, ground);
+  return drawArches(structure, deckY);
+}
+
+function drawBox({ wide, colour, ...ends }, structure, deckY, ground) {
+  const f = spanOf(ends), field = (f.length - 2 * END) / FIELDS, half = wide / 2;
+  const [y0, y1] = [0, f.length].map((s) => { const [x, , z] = at(f, s, 0, 0); return deckY(x, z, true); });
+  const p = (s, o, up) => at(f, s, o, y0 + (y1 - y0) * s / f.length + up);
+  const nodes = Array.from({ length: FIELDS + 1 }, (_, i) => END + i * field), bar = (a, b, w, c = colour) => structure.beam(a, b, w, w, c);
+  for (const o of [-half, half]) {
+    bar(p(0, o, LOW), p(f.length, o, LOW), CHORD);
+    bar(p(END, o, HIGH), p(f.length - END, o, HIGH), CHORD);
+    bar(p(0, o, LOW), p(END, o, HIGH), CHORD); bar(p(f.length, o, LOW), p(f.length - END, o, HIGH), CHORD);
+    nodes.forEach((s, i) => {
+      bar(p(s, o, LOW), p(s, o, HIGH), UPRIGHT);
+      if (i < FIELDS) { const down = i < FIELDS / 2; bar(p(s, o, down ? HIGH : LOW), p(s + field, o, down ? LOW : HIGH), SLANT); } // down towards the middle
+    });
+  }
+  nodes.forEach((s, i) => {
+    bar(p(s, -half, HIGH), p(s, half, HIGH), i % FIELDS ? UPRIGHT * 0.7 : CHORD);
+    if (i < FIELDS) for (const o of [-half, half]) bar(p(s, o, HIGH), p(s + field, -o, HIGH), THIN);
+  });
+  // The floor: beams across at every upright, and the plates to walk on beside the track.
+  for (const s of [0.3, ...nodes, f.length - 0.3]) bar(p(s, -half, LOW), p(s, half, LOW), 0.22, 'girder');
+  for (const o of [-2.2, 2.2]) for (const [up, turn] of [[-0.12, 1], [-0.16, -1]]) structure.quad(...p(0, o - 0.55 * turn, up), ...p(0, o + 0.55 * turn, up), ...p(f.length, o + 0.55 * turn, up), ...p(f.length, o - 0.55 * turn, up), 'girder');
+  for (const s of [0, f.length]) {
+    const w = half + PIER[1], corner = (l, o, y) => { const [x, , z] = at(f, s + l, o, 0); return [x, y, z]; };
+    const [x, , z] = at(f, s, 0, 0), foot = ground(x, z) - 1.5, top = p(s, 0, LOW - CHORD)[1], ring = [[-PIER[0], -w], [-PIER[0], w], [PIER[0], w], [PIER[0], -w]];
+    ring.forEach(([l, o], i) => { const [m, q] = ring[(i + 1) % 4]; structure.quad(...corner(l, o, foot), ...corner(m, q, foot), ...corner(m, q, top), ...corner(l, o, top), 'concrete'); });
+    structure.quad(...ring.flatMap(([l, o]) => corner(l, o, top)), 'concrete');
+  }
+}
+
+function drawArches(structure, deckY) {
+  const f = spanOf(ARCHES), { sides, rise } = ARCHES, feet = [];
+  const floor = (s) => { const [x, , z] = at(f, s, 0, 0); return deckY(x, z, false); };
+  const y0 = floor(0), y1 = floor(f.length), base = (t) => y0 + (y1 - y0) * t, up = (t) => base(t) + 4 * rise * t * (1 - t);
+  const bar = (a, b, w) => structure.beam(a, b, w, w, 'white'), on = (t, o, y = up(t)) => at(f, t * f.length, o, y);
+  for (const o of sides) {
+    for (let i = 0; i < PARTS; i++) bar(on(i / PARTS, o), on((i + 1) / PARTS, o), TUBE);
+    for (let i = 0; i < PARTS; i++) bar(on(i / PARTS, o, floor(i / PARTS * f.length) - 0.25), on((i + 1) / PARTS, o, floor((i + 1) / PARTS * f.length) - 0.25), 0.2); // the beam that hangs from it
+    for (let i = 1; i < HANGERS; i++) bar(on(i / HANGERS, o, floor(i / HANGERS * f.length) - 0.2), on(i / HANGERS, o), 0.05);
+    for (const s of [0, f.length]) {
+      const ring = [[-1, -1], [-1, 1], [1, 1], [1, -1]].map(([l, w]) => at(f, s + l * BASE[0], o + w * BASE[1], 0)), y = floor(s) + 0.35;
+      ring.forEach(([x, , z], i) => { const [x1, , z1] = ring[(i + 1) % 4]; structure.quad(x, y - 1.5, z, x1, y - 1.5, z1, x1, y, z1, x, y, z, 'concrete'); });
+      structure.quad(...ring.flatMap(([x, , z]) => [x, y, z]), 'concrete');
+      // As far as the arch is lower than a rider's head.
+      const in1 = s ? -1 : 1, from = s - in1 * BASE[0], to = s + in1 * 3;
+      feet.push([[from, -TUBE], [from, TUBE], [to, TUBE], [to, -TUBE]].flatMap(([l, w]) => { const [x, , z] = at(f, l, o + w, 0); return [x, z]; }));
+    }
+  }
+  for (let i = 1; i < HANGERS; i++) {
+    const t = i / HANGERS, next = (i + 1) / HANGERS, [a, b] = sides;
+    bar(on(t, a), on(t, b), 0.11);
+    if (i < HANGERS - 1) for (const o of sides) bar(on(t, o), on(next, (a + b) / 2), 0.08);
+  }
+  return feet;
+}
