@@ -11,7 +11,7 @@ const STEEL = '#25282a';
 const LOOKS = {
   dark: ['#d8d5cc', '#33353a', STEEL], wicker: ['#dcd8cd', '#8d7354', '#4a3b2c'], red: ['#d8d5cc', '#7c3d38', STEEL], orange: ['#d59a5e', '#bd7638', '#5a4634'],
 };
-const CROSS = [[-0.75, 0, 0.75, 0, 0.22], [0, -0.75, 0, 0.75, 0.22]], TUB = [[0, 0, 0, 0, 0.55]], ROUND = [[0, 0, 0, 0, 0.95]];
+const CROSS = [[-0.7, 0, 0.7, 0, 0.21], [0, -0.7, 0, 0.7, 0.21]], TUB = [[0, 0, 0, 0, 0.55]], ROUND = [[0, 0, 0, 0, 0.95]];
 const FOUR = [[0.68, 0], [-0.68, 0], [0, 0.68], [0, -0.68]]; // [across, back] from the table: people.js turns them to it
 const SKIRT = 0.35; // m: how deep a lounge goes into the ground, which falls away under some of them
 const LEAVES = ['#4d6b36', '#5d7d40', '#3f5a2f', '#6b7f45'];
@@ -25,7 +25,7 @@ export function* furnishFields(ctx, mat, paved) {
   for (const [i, it] of things.entries()) {
     if (i % 8 === 7) yield;
     const r = (k) => hash01(`field${i}${k}`);
-    if (it.parts === CROSS) { it.x += 0.16 * (r('x') - 0.5); it.z += 0.16 * (r('z') - 0.5); }
+    if (it.parts === CROSS) { it.x += 0.08 * (r('x') - 0.5); it.z += 0.08 * (r('z') - 0.5); }
     it.rot += (Math.floor(r('q') * 4) * Math.PI) / 2 + 0.16 * (r('t') - 0.5);
     const under = [[0, 0], [0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]].map(([a, b]) => [it.x + a, it.z + b]), high = under.map(([x, z]) => { const y = ctx.heightAt(x, z); return y + paved(x, z, y); });
     const low = Math.min(...high), slope = Math.max(...high) - low;
@@ -87,7 +87,7 @@ function set(t, top, seat, frame, fine) {
     t.box(-0.2, -0.145, TOP, TOP + 0.1, 0.08, 0.135, '#c9cfcc', 1); t.box(-0.08, -0.025, TOP, TOP + 0.1, -0.2, -0.145, '#c9cfcc', 1);
   }
   for (const [i, [ax, az]] of [[1, 0], [-1, 0], [0, 1], [0, -1]].entries()) {
-    const out = [0.03, -0.05, 0.05, -0.02][i], side = [-0.03, 0.02, 0.04, -0.03][i]; // nobody pushes them back quite the same
+    const out = [-0.02, -0.08, 0, -0.05][i], side = [-0.03, 0.02, 0.04, -0.03][i]; // nobody pushes them back quite the same
     const P = (a, d) => [az * (a + side) + ax * (d + out), ax * (a + side) + az * (d + out)];
     const part = (a0, a1, y0, y1, d0, d1, tone, bright = 1) => {
       const [p, q] = [P(a0, d0), P(a1, d1)];

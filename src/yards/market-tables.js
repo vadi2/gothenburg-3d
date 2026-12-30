@@ -11,8 +11,8 @@ const AISLE = REACH + 1.2; // half of the drawn footway
 
 /** ring: where they stand, chairs included. step: from one table to the next, along the rows and across. look: see LOOKS in table-fields.js. */
 const FIELDS = [
-  { ring: [82.2, 422.5, 97, 414, 98.9, 417.2, 84.1, 425.8], along: AISLE_WAY, step: [2, 1.85], look: 'dark' }, // before the long side: between the wall and the footway,
-  { ring: [86, 427.5, 101.7, 418.4, 103.7, 421.9, 88, 430.9], along: AISLE_WAY, step: [2, 1.9], look: 'dark' },         // and beyond it
+  { ring: [82.2, 422.5, 97, 414, 98.9, 417.2, 84.1, 425.8], along: AISLE_WAY, step: [2, 1.87], look: 'dark' }, // before the long side: between the wall and the footway,
+  { ring: [86, 427.5, 101.7, 418.4, 103.7, 421.9, 88, 430.9], along: AISLE_WAY, step: [2, 2], look: 'dark' },         // and beyond it
   { ring: [28.6, 435.6, 33.6, 433.2, 38.2, 434.6, 41.2, 441, 39.6, 443.8, 35.4, 444.6], along: HALL, step: [2, 2], look: 'dark' }, // off the south-western corner
   { ring: [41, 440, 48.6, 440, 49.8, 442, 46.4, 444.8, 41.8, 443.2], along: HALL, step: [2, 2], look: 'dark' },      // round it
   { ring: [53.6, 437.9, 65.8, 431.1, 66.9, 432.9, 54.6, 439.7], along: HALL, step: [2, 2], look: 'dark' },         // along the edge of the awnings, as far as the gate
