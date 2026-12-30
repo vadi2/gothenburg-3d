@@ -7,9 +7,9 @@ import { paint } from '../../core/landmark-kit.js';
 import { along, field, ledge, range, UP, DOWN } from './boards.js';
 import { at, edges, rect } from './facade.js';
 
-const PLASTER = paint('#b3a289', 'ochre'), SOCLE = paint('#595c5c', 'granite'), TAR = paint('#2f2a27', 'wood'), BEAM = paint('#2b2725', 0), SHINGLE = paint('#393431', 'slate'), COPPER = paint('#86ae9c', 0);
-const WHITE = paint('#e6e4dc', 0), SHEET = paint('#b9bbb4', 0), CHIMNEY = paint('#968d7e', 'step'), SLATE = paint('#625f5b', 0), IRON = paint('#222324', 0), BELL = paint('#6f5a35', 0), TREAD = paint('#75776f', 'step');
-const SLABS = ['#6c6964', '#777069', '#655f60', '#7f7263', '#6a6f6c', '#867462'].map((h) => paint(h, 0));
+const PLASTER = paint('#afa390', 'ochre'), SOCLE = paint('#595c5c', 'granite'), TAR = paint('#292829', 'wood'), BEAM = paint('#252526', 0), SHINGLE = paint('#343537', 'slate'), COPPER = paint('#7a9a8c', 0);
+const WHITE = paint('#e6e4dc', 0), SHEET = paint('#b9bbb4', 0), CHIMNEY = paint('#8b8781', 'step'), SLATE = paint('#3f3e3f', 0), IRON = paint('#222324', 0), BELL = paint('#6f5a35', 0), TREAD = paint('#75776f', 'step');
+const SLABS = ['#68686a', '#717072', '#605e63', '#77706a', '#666b6d', '#6e6668', '#7c7065', '#5c5f62'].map((h) => paint(h, 0));
 const SEA = 9, Y = (s) => s - SEA, EAVE = Y(13.55), RIDGE = Y(19), LOW = Y(12.4), IN = 0.45, W = 24.2, D = 10.4, MID = -D / 2, HIP = 4.4;
 const frame = { frame: WHITE, bar: WHITE, fw: 0.09, out: 0.05 };
 
@@ -21,14 +21,14 @@ function slope(f, a, b, c, d, roll) {
   const mix = (p, q, k) => p.map((v, i) => v + (q[i] - v) * k), len = (p, q) => Math.hypot(...p.map((v, i) => q[i] - v)), minus = (p, q) => p.map((v, i) => v - q[i]);
   const u = minus(b, a), v = minus(mix(d, c, 0.5), mix(a, b, 0.5)); let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n) * Math.sign(n[1]); n = n.map((q) => q / l);
   f.quad(SLATE, a, b, c, d, n);
-  const rows = Math.max(1, Math.round(len(mix(a, b, 0.5), mix(d, c, 0.5)) / 0.62));
+  const rows = Math.max(1, Math.round(len(mix(a, b, 0.5), mix(d, c, 0.5)) / 0.5));
   for (let r = 0; r < rows; r++) {
-    const [p0, p1, q0, q1] = [mix(a, d, r / rows), mix(b, c, r / rows), mix(a, d, (r + 1) / rows), mix(b, c, (r + 1) / rows)], wide = len(p0, p1), high = len(p0, q0) / 0.62;
+    const [p0, p1, q0, q1] = [mix(a, d, r / rows), mix(b, c, r / rows), mix(a, d, (r + 1) / rows), mix(b, c, (r + 1) / rows)], wide = len(p0, p1), high = len(p0, q0) / 0.5;
     if (wide < 0.3) continue;
     for (let t = 0; t < wide - 0.05;) {
-      const w = Math.min(wide - t, 0.5 + 0.55 * roll()), k0 = t / wide, k1 = (t + w) / wide - 0.02 / wide, m = k0 + (k1 - k0) * (0.25 + 0.5 * roll());
+      const w = Math.min(wide - t, 0.36 + 0.5 * roll()), k0 = t / wide, k1 = (t + w - 0.025) / wide, m = k0 + (k1 - k0) * (0.25 + 0.5 * roll());
       const lift = (p, h) => p.map((q, i) => q + n[i] * h), on = (k, s, h) => lift(mix(mix(p0, p1, k), mix(q0, q1, k), s), h), sag = r ? 0.16 / high : 0, hex = SLABS[Math.floor(roll() * SLABS.length)];
-      const A = on(k0, 0.12 * roll(), 0.05), M = on(m, -sag * roll(), 0.06), B = on(k1, 0.12 * roll(), 0.05), C = on(k1, 1, 0.012), E = on(k0, 1, 0.012);
+      const A = on(k0, 0.3 * roll(), 0.05), M = on(m, -sag * roll(), 0.06), B = on(k1, 0.3 * roll(), 0.05), C = on(k1, 1, 0.012), E = on(k0, 1, 0.012);
       f.tri(hex, A, M, E, n); f.tri(hex, M, C, E, n); f.tri(hex, M, B, C, n);
       t += w;
     }
@@ -56,10 +56,10 @@ function porch(f, P, t, w, deep, y, eave, tip) {
 /** The bell tower that rides on the ridge: an open storey on four posts with crosses in the long sides, a gabled roof, a shaft and a spire of shingles. */
 function tower(p, f, x, z) {
   const a = 1.15, b = 1.35, foot = Y(17), sill = Y(19.9), eave = Y(21.2), top = Y(23.4), V = (u, h, w) => [x + u, h, z + w];
-  for (const s of [-1, 1]) for (const k of [-1, 1]) f.walls(rect(x + s * a - 0.15, x + s * a + 0.15, z + k * b - 0.15, z + k * b + 0.15), foot, eave, BEAM);
+  for (const s of [-1, 1]) for (const k of [-1, 1]) f.walls(rect(x + s * a - 0.15, x + s * a + 0.15, z + k * b - 0.15, z + k * b + 0.15), foot, eave - 0.2, BEAM);
   const E = edges(rect(x - a, x + a, z - b, z + b));
   for (const e of E) {
-    const P = along(e), m = e.len / 2; ledge(f, P, TAR, 0, e.len, sill - 0.28, sill, 0.08, -0.08); ledge(f, P, TAR, 0, e.len, eave - 0.3, eave, 0.08, -0.08);
+    const P = along(e), m = e.len / 2; ledge(f, P, TAR, 0, e.len, sill - 0.28, sill, 0.08, -0.08); ledge(f, P, TAR, 0, e.len, eave - 0.45, eave - 0.18, 0.08, -0.08);
     if (Math.abs(e.n[0]) > 0.9) { ledge(f, P, TAR, m - 0.17, m + 0.17, sill, eave, 0.09, -0.09); continue; }
     for (const [t0, t1] of [[0.15, e.len - 0.15], [e.len - 0.15, 0.15]]) p.limb(P(t0, Y(18.9), 0), P(t1, eave - 0.2, 0), 0.09, 0.09, BEAM, 4);
     ledge(f, P, TAR, 0, e.len, Y(18.7), Y(18.95), 0.08, -0.08);
