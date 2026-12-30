@@ -80,11 +80,11 @@ Car parks, gravel and cleared fields where neither the map nor `inner_yards.py` 
 - `terrain-yards.js` scatters containers over industrial land and building sites by chance; its list `EMPTY` holds places where the photo shows none.
 - A path through a yard of asphalt gets slabs or a grassy edge unless it is in `BLACK` in `seen_streets.py` ("s": 8 in `roads.json`): then the yard is all there is.
 
-## Four yards read off the photo, 29 December
+## Yards read off the photo, 29 December
 
 Ground: `pipeline/seen_ground.py`; trees: `pipeline/yard_trees.py`; rubber and toys: `src/yards/seen-yards.js`. Where things are is seen on the city's aerial photo of 2025, to about a metre. Which toy it is, the sort of each tree and all heights are guesses.
 
 - **The oval court on Kvarnberget** (-443, 331): a pale strip of slabs along the house, a walk of reddish gravel, a lawn with large trees round a knoll 5 m high (laser scan), two round places with dark ground, a play yard of sand. The south lay in the shadow of the house: that it is asphalt is a guess. Its walls and fences are the city's survey (`OVAL_EDGES`); that the fences are of iron is a guess.
-- **Schoolyard on Bangatan** (-1640, 1411): black asphalt, pale slabs, green rubber, and gravel under a row of trees in the south.
+- **Schoolyard on Bangatan** (-1640, 1411): only the row of trees in the south; the ground and the toys are `src/yards/masthugget-play.js` (T39).
 - **Yard behind the long house at Nordostpassagen** (-1222, 1700): gravel, 5 to 11 m wide, level at 39.5 m over the sea, with the rock standing about 10 m high behind it (laser scan). The scan's grid lets the rock begin 2 m too early; `FLAT` in `pipeline/level_streets.py` puts its foot where the photo has it. The game had the hill come down to the wall of the house.
 - **The blue playground by Lilla Bommen** (40, -575): asphalt between low walls, beds, a game of five squares painted in white, everything else blue. The game had a lawn. Half of it lies in the shadow of the white house on the photo: the toys there are the least certain, and that the long blue band in the east lies flat, like paint, is a guess.

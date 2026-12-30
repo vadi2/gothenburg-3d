@@ -1,5 +1,5 @@
-// Rubber and toys in three yards of the inner city (T42), read off the city's aerial photo of 2025 (CC0) to about half a metre: the oval court on Kvarnberget (-443, 331), the schoolyard on
-// Bangatan (-1640, 1411) and the blue playground by Lilla Bommen (40, -575). The ground round them is in pipeline/seen_ground.py, the trees in pipeline/yard_trees.py. What each toy is, is a guess. Metres, x east and z south.
+// Rubber and toys in two yards of the inner city (T42), read off the city's aerial photo of 2025 (CC0) to about half a metre: the oval court on Kvarnberget (-443, 331) and
+// the blue playground by Lilla Bommen (40, -575). The ground round them is in pipeline/seen_ground.py, the trees in pipeline/yard_trees.py. What each toy is, is a guess. Metres, x east and z south.
 import { onGround } from './skar-play.js';
 
 const disc = (x, z, r) => Array.from({ length: 16 }, (_, i) => [x + r * Math.cos((i * Math.PI) / 8), z + r * Math.sin((i * Math.PI) / 8)]);
@@ -10,12 +10,11 @@ const CROSS = [[-1.45, 4.35], [1.45, 4.35], [-4.35, 1.45], [4.35, 1.45]].flatMap
   return [34.75 + 0.918 * u - 0.397 * v, -573.5 + 0.397 * u + 0.918 * v];
 })]));
 
-/** For BESIDE in features/pitches.js: two round places with a fence round them, a small green court; the green rubber of the school; the painted lines and the two blue bands at Lilla Bommen. */
+/** For BESIDE in features/pitches.js: two round places with a fence round them, a small green court; the painted lines and the two blue bands at Lilla Bommen. */
 export const SEEN_GROUND = [
   ['slate', disc(-433.6, 308.8, 4.2)],
   ['slate', disc(-419.4, 335.2, 4)],
   ['green', [[-477.6, 333.4], [-470, 335.2], [-471.6, 341.2], [-478.2, 339.6]]],
-  ['green', [[-1637.5, 1398.1], [-1631.8, 1398.1], [-1631.8, 1409.2], [-1637.3, 1415.6], [-1646, 1416], [-1646, 1408.7], [-1637.5, 1408.1]]],
   ...CROSS,
   ['blue', [[50.6, -576.8], [51.9, -576], [43.2, -560.6], [41.9, -561.3]]],
   ['blue', [[56.4, -593.4], [58.6, -593.8], [58.7, -589.5], [57.4, -585.8], [56.2, -586.2], [57.2, -589.8]]],
@@ -24,7 +23,6 @@ export const SEEN_GROUND = [
 /** For placePlay(). */
 export const seenPlay = (ctx) => [
   { x: -433, z: 320, r: 20, edge: [], things: onGround(ctx, [['pyramid', -433.6, 308.8, 0.3, 0.4, 2], ['tower', -433, 319.4, 0.4, 0.5, 1], ['swings', -432, 327, 0.2, 0.6, 2], ['nest', -419.4, 335.2, 0.7, 0.3, 3]]) },
-  { x: -1641, z: 1406, r: 14, edge: [], things: onGround(ctx, [['pyramid', -1642, 1411.4, 0.2, 0.6, 2], ['logs', -1640.6, 1400.4, 1.57, 0.5, 3], ['rocker', -1634.4, 1401.4, 0.3, 0.4, 0], ['rocker', -1634.2, 1405, 0.9, 0.7, 1]]) },
   { x: 40, z: -573, r: 28, edge: [], things: onGround(ctx, [
     ['tower', 26, -586.2, 0.3, 0.6], ['tower', 25.2, -581.6, 1.57, 0.4], ['bar', 34.3, -584.6, 0.2, 0.3], ['nest', 45, -586, 0.2, 0.4], ['rocker', 36.5, -582.2, 0.4, 0.3], ['rocker', 39, -583.2, 1.3, 0.7],
     ['rocker', 41.6, -583.2, 0.8, 0.5], ['swings', 47.6, -580.6, 1.2, 0.5], ['rocker', 41.4, -576.6, 0.4, 0.6], ['bar', 29, -575.6, 1.2, 0.8], ['bar', 31, -566.6, 1.3, 0.8], ['rocker', 40.6, -569.2, 0.9, 0.4],
