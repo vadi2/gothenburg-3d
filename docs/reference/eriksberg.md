@@ -71,7 +71,8 @@ Photo eriksberg-harbour, a drone picture with evening sun; game -3060,900, 70 m 
 - **Left of the tower a wooded rocky hill** rises to about a third of its height (a); in the game lawn.
 - **Quay**: pale paving, small trees in rows, parked cars along the halls, flagpoles; a floating stop with a white passenger ferry; sailing boats at piers on the east side; the red gantry crane to the right ([cranes](shipyard-cranes.md)).
 
-### The first pier, the ferry stop and the propellers (row 175)
+### The first pier, the ferry stop and the propellers (was row 175)
+**Built since #2628**: boats and stage looked at on 479e4324b.
 Read off the aerial photo of 2025 (April, ±1 m) and the drone photo [eriksberg-hall] (summer, evening); the game in Standard on 1e02b8447, 30 December 2026.
 - **Boats.** Along the pier's east side, x -3049 to -3011, z 725 to 825, lie **eleven sailing and motor boats** 8 to 14 m long, two of them 17 to 19 m, white hulls, some with blue covers, bows to the pier, sterns to thin lines in the water; two more along the quay at its root. There is a gap of 25 m in the middle in April; in the summer photo masts stand close together. Built on 30 December 2026: `src/landmarks/eriksberg-pier.js`, with the old ferry with tables on deck and the blue and white boat at the second pier. The rigs and heights are guesses.
 - **The ferry's stage**: in the corner between quay and pier (-3070,741), a floating box of pale grey concrete or sheet (a), about 15 by 7.5 m, its long side turned to the south-west, a paler strip across the middle, railings round it, a gangway of steps and ramps to the quay. In the evening photo a white double-decked ferry with a blue stripe, about 35 m long, lies at it. Built, as high as the quay; the real one probably floats lower, with ramps. The ferry isn't built.
