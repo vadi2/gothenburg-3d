@@ -19,7 +19,7 @@ const FLAT = 0.5;          // m above the ground from which a track lies on a ba
 const LEVEL = 8;           // m, the same where a track lies in asphalt
 const ASIDE = [2.2, 2.8, 3.4]; // m from the middle of a track where asphalt on both sides says that it is paved
 const PAVED = 3, ONTO = 0.045; // `bed.z` of asphalt in track-beds.js, and how much higher it lies than ballast: the rails are flush with it
-const BUMP = 0.1;           // m
+const BUMP = { bed: 0.1, paved: 0.2 }; // m that the land may stand out of the evened track; in asphalt it lies a little deeper or higher than that all the time
 const PAIR = { up: 2, along: 16, fade: 1.5 }; // m: a track is raised to the one beside it by no more; so far from asphalt or a bridge it is as high as that; before the distance at which two are no pair
 const CROSSING = { up: 3, under: 0.02, ramp: 0.04 }; // m: a street drawn no more than this above the ground crosses on the level; so much below the asphalt between the rails; m per m on the way up to it
 export const EVEN = { tram: 30, standard_gauge: 60 }; // m before and after over which the height is evened out: the model of the land out there is rough, but a tram climbs with the street
@@ -349,8 +349,8 @@ export function level(line, H, ends, even = EVEN.standard_gauge) {
   });
   if (even !== EVEN.tram) return;
   // Where the land stands out of a tram track all the same, the track goes over it in a long curve, not up and down with each bump.
-  const over = line.map((q, i) => (q.deck || q.paved ? 0 : Math.max(0, bare[i] - q.y))), up = over.slice();
-  for (const [i, h] of over.entries()) if (h > BUMP) for (const way of [1, -1]) for (let k = i + way; line[k] && !line[k].deck; k += way) {
+  const over = line.map((q, i) => (q.deck ? 0 : Math.max(0, bare[i] - q.y))), up = over.slice();
+  for (const [i, h] of over.entries()) if (h > (line[i].paved ? BUMP.paved : BUMP.bed)) for (const way of [1, -1]) for (let k = i + way; line[k] && !line[k].deck; k += way) {
     const y = h - Math.max(0, Math.abs(line[k].d - line[i].d) - LEVEL) * CROSSING.ramp;
     if (y <= 0) break;
     up[k] = Math.max(up[k], y);
