@@ -171,7 +171,9 @@ def main(raw, data):
     under = rasterize([g.buffer(WIDTH[names[k]] / 2 + head["pixel"] / 2) for k, _, g in known if names[k] in WIDTH], ground.shape,
                       transform=Affine(head["pixel"], 0, x0, 0, -head["pixel"], top), dtype="uint8")
     ground[under > 0] &= 0b11100111
-    write(path, head, heights, ground, boxes, pieces)
+    # Two points on one spot: a street that covers all paint around it (unpainted() in far-streets.js)
+    pieces = [(k, p[np.append(True, (np.diff(p, axis=0) != 0).any(axis=1))]) for k, p in pieces]
+    write(path, head, heights, ground, boxes, [(k, p) for k, p in pieces if len(p) > 1])
     print(f"{len(lines)} lines, {sum(g.length for *_, g in lines) / 1000:.1f} km, {(path.stat().st_size - was) / 1000:.1f} kB more than before:",
           {n: round(sum(g.length for k, _, g in lines if names[k] == n)) for n in names if any(names[k] == n for k, *_ in lines)})
 
