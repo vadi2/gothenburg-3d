@@ -18,6 +18,9 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
 # "c", "sc", "w" (dm), "s" (the surface, as in path_surfaces.py), "ln" and "np" (as in no_pavements.py) are set as they stand; "sc", "s" or "f": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there. "new": the map has no such path.
 SEEN = [
+    # Skansen Kronan: the paths behind the cannons end before them; the map has them run through the cannons, where the photo has grass (T01)
+    {"ends": [(-694.6, 1203.2), (-705.9, 1199.1)], "line": [(-694.6, 1203.2), (-693.8, 1200.6), (-693.6, 1198.6), (-693.7, 1197.0), (-694.0, 1195.5), (-695.1, 1192.7), (-698.0, 1189.4)]},
+    {"ends": [(-699.9, 1240.3), (-711.3, 1204.8)], "line": [(-699.9, 1240.3), (-703.1, 1237.5), (-706.6, 1232.1), (-708.5, 1229.7), (-713.8, 1226.9), (-718.1, 1224.5), (-718.7, 1224.2), (-722.9, 1219.9), (-724.2, 1217.5)]},
     # Centralstationen: the low strips between the tracks, for the carts of those who work there: no streets, and no tyre marks (T24, src/features/train-platforms.js)
     {"ends": [(397.5, -209.4), (669.4, -296.1)], "drop": True}, {"ends": [(386.1, -243.7), (557.5, -299.7)], "drop": True}, {"ends": [(391.9, -226.1), (663.7, -309.6)], "drop": True},
     # The lanes of the bus station at Heden: asphalt like all the ground there, where the map has pavers

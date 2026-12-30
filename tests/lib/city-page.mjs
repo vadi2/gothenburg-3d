@@ -3,6 +3,7 @@
 //
 //   const city = await cityPage({ x: 1548, z: -808, t: 17 });   // where the bike starts; t: time of day, or the game's own
 //                                                              // draws: true if the test draws a picture itself
+//                                                              // looks: false if it only watches who moves: a seventh less time, see LOOKS
 //   await city.page.evaluate(...);                              // no frames are drawn: step the game with ctx._update(dt)
 //   errors.push(...await city.errors());                        // what the page complained about, loading included
 //   await city.tidy();                                         // after much work in the page, or in a loop: what is no longer needed may be 1 GB
@@ -98,7 +99,10 @@ async function load(debug) {
   }
 }
 
-export async function cityPage({ x = 0, z = 0, t = null, draws = false } = {}) {
+/** Features that only change what one sees near the rider: nobody who walks, rides or drives asks what they do in a frame. street-details.js runs on without its tiles: it has the clock of the lights. */
+const LOOKS = ['contact', 'perf', 'shops', 'terrain-grass', 'skyline', 'park-beds', 'cemetery-walls', 'pitches', 'playgrounds', 'sky-far-city'];
+
+export async function cityPage({ x = 0, z = 0, t = null, draws = false, looks = true } = {}) {
   let page, context, log, close;
   if (process.env.CITY_PAGE) {
     const given = JSON.parse(process.env.CITY_PAGE), browser = await pw.chromium.connectOverCDP(`http://localhost:${given.debug}`);
@@ -112,8 +116,10 @@ export async function cityPage({ x = 0, z = 0, t = null, draws = false } = {}) {
   await drawing(page, draws);
   const lines = () => readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
   const from = lines().length;
-  await page.evaluate(({ x, z, t, draws }) => {
+  await page.evaluate(({ x, z, t, draws, idle }) => {
     const { ctx, player, land } = window.__game;
+    ctx._idle = idle && new Set(idle);
+    for (const name of idle ?? []) if (!ctx._owners.includes(name)) throw new Error(`no feature ${name} does anything in a frame: see LOOKS`);
     // What tests that draw have handed to the graphics card takes up to 2 GB of memory here. It never comes back: run-all.mjs gives a page to the tests that draw first.
     const lost = ctx.renderer.getContext().isContextLost();
     if (draws && lost) throw new Error('this page cannot draw any more: a test without draws: true has used it');
@@ -131,7 +137,7 @@ export async function cityPage({ x = 0, z = 0, t = null, draws = false } = {}) {
     ctx.camera.updateProjectionMatrix();
     player.model.visible = true;
     land(x, z);
-  }, { x, z, t, draws });
+  }, { x, z, t, draws, idle: looks ? null : LOOKS });
   /** Everything the page said while the city was loading and since this test began: [{ type, text }]. */
   const said = async () => {
     await pause(200); // the last words may still be on their way
