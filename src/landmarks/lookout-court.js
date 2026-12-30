@@ -1,10 +1,13 @@
 // The round garden court on the rock Sörhallsberget, above the brick house by the quay: paving round four raised beds, a parapet towards the river with white brackets outside,
 // and the footbridge to the house's stair and lift. The walls of parapet and beds, with their heights, are the city's survey's (Baskarta, as pipeline/plot_edges.py reads it); yards.js would build
 // them without the court, so it leaves them out here (ctx.terraceAt). What it is made of, the evergreens, the brackets and the bridge are read off the aerial photos of 2017 to 2025. All CC0.
-// Guesses: how high the evergreens are, what the brackets look like from the side, the railing, the door in the tower. The bridge's door is shut, so its mouth stops the bike.
+// Guesses: what grows low on the beds, how high the evergreens are, what the brackets look like from the side, the railing, the door in the tower. The bridge's door is shut, so its mouth stops the bike.
 // Drawn with the sculptor of landmarks-river.js, u east, v north, y up from the court. No three.js or ctx here.
 
-const SETTS = '#a8917f', SOIL = '#6f6a4d', WALL = '#b9b4a8', COPING = '#cbc7bd', WHITE = '#e6e6e0', FLOOR = '#5c6365', DOOR = '#3c4447', SHEET = '#8d949a', GREEN = ['#3f5a2c', '#4a6733', '#36502a'];
+import { pointInRing } from '../core/geo.js';
+
+const SETTS = '#a8917f', SOIL = '#6b6350', WALL = '#b9aea1', COPING = '#c9bbac', WHITE = '#e6e6e0', FLOOR = '#5c6365', DOOR = '#3c4447', SHEET = '#8d949a', GREEN = ['#2f4722', '#354f27', '#2a401f'];
+const COVER = [[0.2, 0.23, 0.1], [0.16, 0.22, 0.09], [0.24, 0.22, 0.12]]; // as SORTS in features/yards.js
 const FLOOR_Y = 0.1, THICK = 0.3, OUT = 1.45; // m: the paving over the ground, which comes in steps of 5 cm; the walls; how far the brackets reach
 // Anticlockwise round the court: height, then the inner face. The bridge starts in the gap between the first two, the way up the rock in the one between the last two.
 const PARAPETS = [
@@ -32,15 +35,17 @@ export const onLookout = (x, z) => Math.hypot(x - LOOKOUT.e, z + LOOKOUT.n) < 8.
 function build(s, _, ground) {
   const { e, n } = LOOKOUT, world = (ring) => ring.map(([u, v]) => [e + u, n + v]), solids = [];
   s.at(e, n, 0);
+  s.photo([WALL, COPING], 'concrete');
   s.cap([...PARAPETS, ...RIMS].flatMap(({ line }) => line), FLOOR_Y, SETTS);
   for (const bed of BEDS) { s.prism(bed, 0, BED, WALL, COPING); s.cap(s.offset(bed, -0.18), BED + 0.02, SOIL); solids.push(world(bed)); }
   for (const { h, line } of PARAPETS) { solids.push(world(wall(s, line, h, (u, v) => ground(e + u, n + v)))); brackets(s, line, h); }
   for (const { h, line } of RIMS) wall(s, line, h, () => 0);
-  EVERGREENS.forEach(([u, v], i) => shrub(s, u, v, 2.3 + 0.35 * ((i * 7) % 3), i));
+  EVERGREENS.forEach(([u, v], i) => evergreen(s, u, v, 0.66 * tall(i), i));
   bridge(s, solids, world);
   return solids;
 }
 
+const tall = (i) => 2.2 + 0.35 * ((i * 7) % 3); // m, an evergreen
 const outwards = ([u, v], d) => { const k = 1 + d / Math.hypot(u, v); return [u * k, v * k]; };
 
 /** A wall outside a line, down to the ground below it. Returns its outline. */
@@ -63,13 +68,27 @@ function brackets(s, line, h) {
   for (let i = 1; i < ends.length; i++) s.beam(ends[i - 1], ends[i], 0.03, 0.03, WHITE, 4);
 }
 
-/** A dense evergreen, a column that narrows to the top. */
-function shrub(s, u, v, h, seed) {
-  const rows = [[0, 0.4], [0.12, 0.55], [0.35, 0.6], [0.6, 0.52], [0.82, 0.33], [1, 0.02]].map(([t, r], i) => Array.from({ length: 11 }, (_, k) => {
-    const a = ((k % 10) / 10) * 2 * Math.PI, q = r * (1 + 0.16 * Math.sin((k % 10) * 2.4 + i * 1.7 + seed));
-    return [u + q * Math.cos(a), v + q * Math.sin(a), BED + t * h];
+/** The body of an evergreen, a column that narrows to the top, inside the leaves of lookoutPlants; from afar only this is drawn. */
+function evergreen(s, u, v, h, i) {
+  const rows = [[0, 0.3], [0.15, 0.42], [0.4, 0.45], [0.65, 0.38], [0.85, 0.24], [1, 0.02]].map(([t, r]) => Array.from({ length: 11 }, (_, k) => {
+    const a = ((k % 10) / 10) * 2 * Math.PI;
+    return [u + r * Math.cos(a), v + r * Math.sin(a), BED + t * h];
   }));
-  s.grid(rows, (r, c) => GREEN[(r * 5 + c * 3 + seed) % 3], true);
+  s.grid(rows, (r, c) => GREEN[(r * 5 + c * 3 + i) % 3], true);
+}
+
+/** What grows on the beds, for ctx.gardenHedges: the evergreens' leaves, and low ground cover with a cushion every 0.7 m where there is room for one. base: the ground at the court's middle, m. */
+export function lookoutPlants(base) {
+  const plant = (u, v, i, more) => ({ x: LOOKOUT.e + u, z: -(LOOKOUT.n + v), rot: i, len: 0.1, kind: 'shrubs', luck: (i * 0.382) % 1, top: base + BED - 0.05, ...more });
+  const plants = EVERGREENS.map(([u, v], i) => plant(u, v, i, { h: tall(i), wide: 0.95, tint: [0.1, 0.19, 0.07] }));
+  for (const bed of BEDS) {
+    const us = bed.map(([u]) => u), vs = bed.map(([, v]) => v), ring = bed.flat();
+    for (let u = Math.min(...us) + 0.35; u < Math.max(...us); u += 0.7) for (let v = Math.min(...vs) + 0.35; v < Math.max(...vs); v += 0.7) {
+      const room = [[0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]].every(([a, b]) => pointInRing(u + a, v + b, ring));
+      if (room) plants.push(plant(u, v, plants.length, { h: 0.4, wide: 0.7, loose: true, tint: COVER[plants.length % COVER.length] }));
+    }
+  }
+  return plants;
 }
 
 function bridge(s, solids, world) {
