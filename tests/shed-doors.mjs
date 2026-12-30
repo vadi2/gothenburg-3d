@@ -1,7 +1,7 @@
 // Every garage, shed and service building without a look of its own has its door, and garages look towards their lane, also beyond the streets of roads.json. Without a browser.
 // Usage: node tests/shed-doors.mjs
 import { readFileSync } from 'node:fs';
-import { driveGarages } from '../pipeline/drive_garages.mjs';
+import { driveEnds } from '../pipeline/drive_garages.mjs';
 import { settleHeights } from '../src/buildings/classify.js';
 import { findLanes } from '../src/buildings/garage-lanes.js';
 import { GARAGE_DOORS, PLAIN, SHED_DOOR, WALL } from '../src/buildings/styles.js';
@@ -16,6 +16,7 @@ const KINDS = new Set(['garage', 'garages', 'shed', 'service']), SMALL = 60; // 
 const LANELESS = 0.08; // share of the garages that see no street within 30 m: 5 % on 26 December, 29 % while only those of roads.json counted
 const STEP = 0.4, OFF = 0.004; // m from the ground to a threshold, and the share of doors that are off by more: 12 of 7382 on 26 December, 446 of 6757 while they stood at the floor
 const SQUAT = 0.004; // share of doors in a wall under 1.75 m: 9 of them on 26 December, 109 while a pitched roof could take half the height
+const TURNED = 0.03; // share of the garages at the end of a drive whose gate looks another way: 5 of 264 on 30 December
 const DUG_IN = 4; // pieces of rows that stand higher, or the hill behind them would cover the roof: 2 on 27 December
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
@@ -24,15 +25,24 @@ const packed = (name) => { const b = readFileSync(`public/data/${name}`); return
 const { heightAt } = terrainField(JSON.parse(readFileSync('public/data/terrain.json')), await packed('terrain.bin'), await packed('terrain-fine.bin'));
 const { buildings } = readLayer('buildings');
 settleHeights({ stats: {} }, buildings);
-const { segments } = readLayer('roads'), blank = driveGarages(buildings, segments);
+const { segments } = readLayer('roads'), ends = [...driveEnds(buildings, segments)];
 findLanes(buildings, segments, JSON.parse(readFileSync('public/data/far-lanes.json')).lanes);
 const { tiles } = extruder.build({ THREE, heightAt, stats: {} }, buildings, new Map(), []);
 
 // The shader puts the doors on walls that carry one of two numbers as their "floors": remember the corners of those.
-const spot = (x, y) => `${Math.round(x * 5)},${Math.round(y * 5)}`, doored = new Set();
+const spot = (x, y) => `${Math.round(x * 5)},${Math.round(y * 5)}`, doored = new Set(), gated = new Set();
 for (const { position: P, aFac: F } of tiles) {
-  for (let i = 0; i < P.length / 3; i++) if ((F[i * 4] & 15) === PLAIN && [GARAGE_DOORS, SHED_DOOR].includes(F[i * 4 + 2])) for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) doored.add(spot(P[i * 3] + a * 0.2, -P[i * 3 + 2] + b * 0.2));
+  for (let i = 0; i < P.length / 3; i++) if ((F[i * 4] & 15) === PLAIN && [GARAGE_DOORS, SHED_DOOR].includes(F[i * 4 + 2])) for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) {
+    const at = spot(P[i * 3] + a * 0.2, -P[i * 3 + 2] + b * 0.2);
+    doored.add(at);
+    if (F[i * 4 + 2] === GARAGE_DOORS) gated.add(at);
+  }
 }
+const sheds = ends.filter(([b]) => b.c !== 'garage');
+const turned = ends.filter(([b, wall]) => { // the gate is in another wall than the one the drive runs into
+  const r = orient(b.r[0], true), k = (wall + 2) % r.length;
+  return b.c === 'garage' && !(gated.has(spot(r[wall], r[wall + 1])) && gated.has(spot(r[k], r[k + 1])));
+});
 const own = buildings.filter((b) => KINDS.has(b.c) && b.h < SMALL && !b.look && !b.mh && !b.open);
 const without = own.filter(({ r: [o] }) => !o.some((v, i) => i % 2 === 0 && doored.has(spot(v / 10, o[i + 1] / 10))));
 const garages = buildings.filter((b) => b.c === 'garage' || b.c === 'garages'), laneless = garages.filter((b) => !b.lane);
@@ -92,7 +102,8 @@ const checks = [
   [rises.size > 5000 && off.length <= OFF * rises.size, `${off.length} of ${rises.size} shed doors more than ${STEP} m above or below the ground (at most ${Math.floor(OFF * rises.size)})`],
   [squat.length <= SQUAT * rises.size, `${squat.length} of them in a wall lower than a door (at most ${Math.floor(SQUAT * rises.size)})`],
   [own.length > 3000 && !without.length, `${without.length} of ${own.length} garages, sheds and service buildings without a door (none allowed)`],
-  [!blank.length, `${blank.length} small buildings with a drive up to a wall without a gate (none allowed; pipeline/drive_garages.mjs makes garages of them)${blank.slice(0, 9).map((b) => ` (${b.r[0][0] / 10},${-b.r[0][1] / 10})`)}`],
+  [!sheds.length, `${sheds.length} small buildings at the end of a drive that are no garages (none allowed: run pipeline/drive_garages.mjs)`],
+  [ends.length > 100 && turned.length <= TURNED * ends.length, `${turned.length} of ${ends.length} garages with a drive have their gate on another side (at most ${Math.floor(TURNED * ends.length)})${turned.slice(0, 9).map(([{ r: [o] }]) => ` (${o[0] / 10},${-o[1] / 10})`).join('')}`],
   [laneless.length <= LANELESS * garages.length, `${laneless.length} of ${garages.length} garages without a lane to look at (at most ${Math.floor(LANELESS * garages.length)})`],
 ];
 for (const [ok, what] of checks) console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
