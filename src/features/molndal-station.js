@@ -15,8 +15,8 @@ const TINTS = ['#c9782f', '#c9a437', '#a8484c', '#7fa6b8', '#8fae86'].map((c) =>
 
 const HIGH = 10.1, THICK = 0.5; // m: the floor of the hall, and what carries it
 // The deck: [x, z, height], and its triangles. It ends just under the edge of the bridge.
-const DECK = local([[3005.4, 5751.7], [3018.6, 5749.8], [3050.5, 5746], [3049.4, 5751.7], [3036, 5759.5], [3019.3, 5769.3], [3007.3, 5779.1], [3006.8, 5796.4], [3013.5, 5793.4], [3028.9, 5786.4], [3036, 5783.1]])
-  .map((q, i) => [...q, [HIGH, HIGH, HIGH, HIGH, HIGH, HIGH, HIGH, HIGH, 10.3, 10.7, 10.95][i]]);
+const DECK = local([[3005.4, 5751.7], [3018.6, 5749.8], [3050.5, 5746], [3049.4, 5751.7], [3036, 5759.5], [3019.3, 5769.3], [3007.3, 5779.1], [3006.8, 5793.1], [3013.5, 5790.1], [3028.9, 5783.1], [3036, 5779.9]])
+  .map((q, i) => [...q, [HIGH, HIGH, HIGH, HIGH, HIGH, HIGH, HIGH, 9.8, 10.05, 10.55, 10.75][i]]);
 const DECK_PARTS = [[0, 1, 5], [1, 2, 3], [1, 3, 5], [4, 10, 9], [4, 9, 5], [5, 9, 8], [5, 8, 6], [6, 8, 7], [0, 5, 6]];
 const DECK_RIM = [0, 1, 2, 3, 4, 10, 9, 8, 7, 6];
 const DECK_RAILS = [[0, 6], [6, 7], [3, 4], [4, 10]]; // open edges
@@ -66,12 +66,18 @@ export default {
     for (const ring of [HALL, DECK, walkRing, trainRing(0, TRAIN_LONG), ...SHELTERS]) ctx.addCollider(world(ring), 'canopy'); // canopies.js: keeps the trees out, and lets the rider in
 
     const { kit, mat } = await createSites(ctx, 'molndal-station');
+    ctx.stationDeckComing = true; // until one can ride on it: far-bridges.js leaves its railing open there
     ctx.later('molndal-station', async ({ add, until }) => {
       await until(() => !ctx.outskirtsBuilding);
-      if (!ctx.terrain?.beyond) throw new Error('no ground beyond the map');
-      const p = kit.parts(), f = facade(p, 55), ground = (x, z) => ctx.farGround(x + O[0], z + O[1]);
-      build(p, f, ground);
-      f.done();
+      const p = kit.parts(), f = facade(p, 55), under = ctx.terrain?.beyond, box = { x0: 3005, x1: 3051, z0: 5745, z1: 5797 };
+      const deckAt = (x, z) => (x < box.x0 || x > box.x1 || z < box.z0 || z > box.z1 ? null : heightOn(DECK, DECK_PARTS, x - O[0], z - O[1]));
+      try {
+        if (!under) throw new Error('no ground beyond the map');
+        build(p, f, (x, z) => ctx.farGround(x + O[0], z + O[1]));
+        f.done();
+        // On the deck one rides as on a bridge: up there on it, below it on the ground.
+        ctx.terrain.beyond = (x, z, y) => { const h = under(x, z, y), top = deckAt(x, z); return top !== null && top < (y ?? Infinity) + 1.5 ? Math.max(h, top) : h; };
+      } finally { ctx.stationDeckComing = false; }
       const mesh = new THREE.Mesh(p.merge(), mat);
       mesh.name = 'molndal-station';
       mesh.position.set(O[0], 0, O[1]);
@@ -79,10 +85,7 @@ export default {
       mesh.userData.farVersion = true;
       await add(slim(mesh));
       stands = true;
-      // On the deck one rides as on a bridge: up there on it, below it on the ground. Its edges and what stands on it stop who is up there, `screen` in canopies.js.
-      const under = ctx.terrain.beyond, box = { x0: 3005, x1: 3051, z0: 5745, z1: 5797 };
-      const deckAt = (x, z) => (x < box.x0 || x > box.x1 || z < box.z0 || z > box.z1 ? null : heightOn(DECK, DECK_PARTS, x - O[0], z - O[1]));
-      ctx.terrain.beyond = (x, z, y) => { const h = under(x, z, y), top = deckAt(x, z); return top !== null && top < (y ?? Infinity) + 1.5 ? Math.max(h, top) : h; };
+      // Its edges and what stands on it stop who is up there, `screen` in canopies.js.
       const screen = (ring) => ctx.addCollider(world(ring), 'screen', TOPS);
       for (const [a, b] of DECK_RAILS) screen(strip(DECK[a], DECK[b], 0.1));
       screen(strip(DECK[1], DECK[2], 0.15)); screen(strip(DECK[2], DECK[3], 0.15)); screen(HALL); screen(walkRing);

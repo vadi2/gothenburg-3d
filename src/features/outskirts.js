@@ -277,6 +277,7 @@ async function build(ctx, { add, pause: rest }) {
   inner.outside = [west, -north, east, -south];
   inner.beyond = (x, z, y) => Math.max(heightAt(x, z), ribbonHeight(ribbons, x, z, y));
   inner.streetAt = (x, z, y) => ribbonHeight(ribbons, x, z, y); // the street alone, -Infinity beside it
+  inner.addStreet = ([ax, ay, az], [bx, by, bz], half) => ribbons.add((ax + bx) / 2, (az + bz) / 2, ax, az, bx, bz, ay, by, half); // something else to ride on, no longer than a piece of street (STREET_STEP)
   inner.drawnAt = drawnAt;
   inner.arched = arched;
   inner.surfaceAt = surfaceAt;

@@ -93,19 +93,54 @@ try {
     // One rides over it, as near to the railings as a bike comes, and below it the columns are solid.
     const at = ctx.player.position.clone(), blocked = (high) => {
       let hits = 0;
-      for (const p of deck) for (let i = 4; i + 4 < p.length; i += 2) for (let f = 0.1; f < 1; f += 0.1) {
-        const [a, b, c] = [p[i], p[i + 1], p[i + 2]].map(([x, , z]) => [x, z]), k = 0.15 + 0.7 * ((i * 0.37 + f * 3.1) % 1);
+      for (const p of deck) for (let i = 4; i + 4 < p.length; i += 2) for (let n = 1; n < 10; n++) {
+        const [a, b, c] = [p[i], p[i + 1], p[i + 2]].map(([x, , z]) => [x, z]), f = n / 10, k = 0.15 + 0.7 * ((i * 0.37 + f * 3.1) % 1);
         const x = a[0] + (b[0] - a[0]) * f + (c[0] - a[0]) * k, z = a[1] + (b[1] - a[1]) * f + (c[1] - a[1]) * k;
         ctx.player.position.set(x, high ? ctx.heightAt(x, z, Infinity) : ctx.terrain.drawnAt(x, z), z);
         if (ctx.blockedAt(x, z)) hits++;
       }
       return hits;
     }, up = blocked(true), under = blocked(false);
+    // No way off it where it is deep: from both edges of each deck, going 1 m outwards, one meets something before it gets deep, or within 0.3 m of that (the railing stands on a strip beside the asphalt).
+    const gaps = [];
+    let ends = 0;
+    for (const p of deck) for (let i = 0; i + 2 < p.length; i++) for (let n = 0; n < 20; n++) {
+      const t = n / 20, [x, y, z] = p[i].map((v, j) => v + (p[i + 2][j] - v) * t), [ox, , oz] = p[i ^ 1].map((v, j) => v + (p[(i ^ 1) + 2]?.[j] - v) * t), w = Math.hypot(x - ox, z - oz), out = (m) => [x + (x - ox) / w * m, z + (z - oz) / w * m];
+      if (!(w > 0)) continue;
+      ctx.player.position.set(x, y, z);
+      for (let m = 0, deep = null; m <= 1; m += 0.05) {
+        if (ctx.blockedAt(...out(m))) break;
+        if (deep === null && y - ctx.heightAt(...out(m), y) > 2) deep = m;
+        if (deep !== null && m > deep + 0.3) { gaps.push(out(0.2).map((v) => Math.round(v)).join(',')); break; }
+      }
+    }
+    // Nor where the closed slit between its two halves ends: along the middle of it, where it gets deep, something is in the way within 1.5 m.
+    const [one, two] = deck, left = (p) => p.filter((_, i) => i % 2 === 0), slit = [];
+    for (let i = 0, l = left(one); i + 1 < l.length; i++) for (let n = 0; n < 20; n++) {
+      const [x, y, z] = l[i].map((v, j) => v + (l[i + 1][j] - v) * n / 20);
+      let near = [Infinity];
+      left(two).forEach((b, j, m) => { const a = m[j - 1]; if (!a) return; const dx = b[0] - a[0], dz = b[2] - a[2], t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[2]) * dz) / (dx * dx + dz * dz))), q = [a[0] + dx * t, a[2] + dz * t], d = Math.hypot(x - q[0], z - q[1]); if (d < near[0]) near = [d, ...q]; });
+      const mid = [(x + near[1]) / 2, (z + near[2]) / 2];
+      slit.push({ mid, y, deep: y - ctx.heightAt(...mid, y) > 0.8, gap: near[0] });
+    }
+    slit.forEach((q, i) => {
+      const next = slit[i + 1];
+      if (!next || q.deep === next.deep || (q.deep ? next : q).gap > 2.2) return; // or it is the ground that comes up to it
+      ends++;
+      const barred = slit.some((o, k) => {
+        const p = slit[k + 1] ?? o;
+        if (Math.hypot(o.mid[0] - q.mid[0], o.mid[1] - q.mid[1]) > 1.5) return false;
+        ctx.player.position.set(o.mid[0], o.y, o.mid[1]);
+        return [0, 0.25, 0.5, 0.75].some((t) => ctx.blockedAt(o.mid[0] + (p.mid[0] - o.mid[0]) * t, o.mid[1] + (p.mid[1] - o.mid[1]) * t));
+      });
+      if (!barred) gaps.push(`end ${q.mid.map((v) => Math.round(v)).join(',')} (${q.gap.toFixed(1)} m)`);
+    });
     ctx.player.position.copy(at);
-    return { mouths: mouths.length, inside, decks: farBridges?.decks ?? [], columns: farBridges?.columns ?? 0, climb, up, under };
+    return { mouths: mouths.length, inside, decks: farBridges?.decks ?? [], columns: farBridges?.columns ?? 0, climb, up, under, gaps, ends };
   });
   check('all six mouths of tunnels are there, the rails end in them', built.mouths === 6 && !built.inside, `${built.mouths}, ${built.inside} without rails`);
   check('Mölndalsbron has its two decks on columns', built.decks.length === 2 && built.columns > 20 && !built.up && built.under > 0 && built.climb < 0.08, `${built.decks.join(' and ')} m, ${built.columns} columns, solid at ${built.under} places below and ${built.up} above, at most ${(built.climb * 100).toFixed(1)} % steep`);
+  check('nobody rides off it', !built.gaps.length && built.ends > 0, `${built.ends} ends of the slit, ${built.gaps.length} open places${built.gaps.length ? `: ${[...new Set(built.gaps)].slice(0, 8).join(' ')}` : ''}`);
   const errors = await city.errors();
   check('no errors', !errors.length, errors.join('; ') || 'none');
 } finally { await city.close(); }
