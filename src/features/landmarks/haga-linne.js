@@ -109,7 +109,10 @@ function turrets(p, f, drop) {
  * the point where their lines would meet ---------- */
 function towers(p, f, drop) {
   const WALL = brick('#83594f'), FOOT = granite('#87827b'), ROOF = sheet('#787d80'), WORN = sheet('#686c6f'), LID = sheet('#b4b7b6'), LEDGE = plaster('#a8a39a'), CLOTH = flat('#a08a3f'), FLOOR = 2.95, G0 = 3.5, TOP = G0 + 6 * FLOOR, EAVE = TOP + 1.4, S = [0, 1, 2, 3, 4, 5].map((k) => G0 + k * FLOOR + 0.9);
-  const E = shell(p, f, [[0, 0], ...TOWERS.slice(1), [3.1, -1.8]], -drop, EAVE, [[0.7, 0.7], [6.7, 5.2]], { wall: WALL, foot: FOOT, footTop: G0 - 0.4, roof: ROOF, party: [1, 4], yard: [2, 3] }), M = edge(TOWERS[0], TOWERS[1]), N = edge(TOWERS[5], TOWERS[0]), F = front(f, M), D = front(f, N), o = { frame: WHITE, bar: WHITE, bars: [1, 0], fw: 0.09, out: 0.04, depth: 0.14, lit: 0.42 };
+  const E = shell(p, f, [[0, 0], ...TOWERS.slice(1), [3.1, -1.8]], -drop, EAVE, [[0.7, 0.7]], { wall: WALL, foot: FOOT, footTop: G0 - 0.4, roof: ROOF, party: [1, 4], yard: [2, 3] }), M = edge(TOWERS[0], TOWERS[1]), N = edge(TOWERS[5], TOWERS[0]), F = front(f, M), D = front(f, N), o = { frame: WHITE, bar: WHITE, bars: [1, 0], fw: 0.09, out: 0.04, depth: 0.14, lit: 0.42 };
+  // The upper slopes come from the plan with its sharp corner, which lies under the pointed roof: the short slanted edge would turn over before the ridge.
+  { const U = TOWERS.map((a, i) => edge(a, TOWERS[(i + 1) % 6])), party = (i) => i === 1 || i === 4, inset = (d) => inner(U, U.map((_, i) => (party(i) ? 0 : d))), lo = inset(0.7), hi = inset(6.7), V = ([x, z], y) => [x, y, z];
+    U.forEach((e, i) => { const j = (i + 1) % 6; f.quad(party(i) ? WALL : ROOF, V(lo[i], EAVE + 0.7), V(lo[j], EAVE + 0.7), V(hi[j], EAVE + 5.2), V(hi[i], EAVE + 5.2), [e.n[0], party(i) ? 0 : 0.7, e.n[1]]); }); p.prism(hi, EAVE + 5.15, EAVE + 5.2, ROOF); }
   for (const e of [E[0], E[5]]) { ledge(f, e, TOP, EAVE, 0.06, WHITE); ledge(f, e, EAVE - 0.16, EAVE, 0.4, LID); ledge(f, e, G0 + FLOOR - 0.12, G0 + FLOOR + 0.1, 0.16, LEDGE); }
   /** Balcony with a slanted white front, `k` = floor. */
   const bow = (t, k) => { const B = bay(f, M, t - 1.5, t + 1.5, 0.95, 0.6), y = G0 + k * FLOOR, r = B.ring; f.walls(r, y - 0.2, y + 0.95, WHITE); p.prism(r, y - 0.22, y - 0.12, WHITE); f.band(r, y + 0.87, y + 0.97, 0.04, WHITE); p.prism(p.grow(r, -0.12), y + 0.8, y + 0.9, LEDGE); };
