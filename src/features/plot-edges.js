@@ -41,8 +41,9 @@ export default {
     const m = new THREE.Matrix4(), X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3();
     /** The pieces of a wall with a step in the ground behind it (sharp_steps.py), from the lower side to the brim of the terrace, one on top of the other if they are of stone; null where there is no such step. */
     function heldBack(r, x, z, dx, dz, long, ground) {
-      const [front, back] = [1, -1].map((s) => ground(x + s * dz * NEXT[0], z - s * dx * NEXT[0])), up = front < back ? -1 : 1, low = Math.min(front, back, ground(x, z));
-      const brim = (a) => ground(x + dx * a + up * dz * NEXT[1], z + dz * a - up * dx * NEXT[1]), foot = (a) => ground(x + dx * a - up * dz * NEXT[0], z + dz * a + up * dx * NEXT[0]);
+      const beside = (a, w) => ground(x + dx * a + w * dz, z + dz * a - w * dx); // a along the wall, w across it
+      const front = beside(0, NEXT[0]), back = beside(0, -NEXT[0]), up = front < back ? -1 : 1, low = Math.min(front, back, ground(x, z));
+      const brim = (a) => beside(a, up * NEXT[1]), foot = (a) => beside(a, -up * NEXT[0]);
       if (brim(0) - low < HELD) return null;
       const even = (f, a) => (f(a - EVEN) + f(a) + f(a + EVEN)) / 3; // the same for two pieces that meet there: their tops make one line
       const [from, to] = [-long / 2, long / 2].map((a) => { const b = even(brim, a); return Math.max(b + OVER, (b + even(foot, a)) / 2 + (r.tall ?? WALL)); });

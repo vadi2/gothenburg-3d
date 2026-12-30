@@ -43,12 +43,8 @@ def ground(out):
     z = b[n:2 * n].astype(np.int32) << 8 | b[:n]
     h = np.cumsum(np.cumsum(((z >> 1) ^ -(z & 1)).reshape(rows, cols), 0), 1) * head["scale"]
 
-    b = gzip.decompress((out / "terrain-fine.bin").read_bytes())
-    count, N = (int(v) for v in np.frombuffer(b, "<u4", 2))
-    patch = {int(c): k for k, c in enumerate(np.cumsum(np.frombuffer(b, "<u4", count, 8)))}
-    z = np.frombuffer(b, np.uint8, offset=8 + 4 * count).astype(np.int32)
-    z = z[:len(z) // 2] | z[len(z) // 2:] << 8
-    fine = np.cumsum(np.cumsum(((z >> 1) ^ -(z & 1)).reshape(count, N + 1, N + 1), 1), 2) / 100
+    from fine_change import read
+    (fine, N), (sharp, M) = read(out / "terrain-fine.bin"), read(out / "terrain-fine.bin", sharp=True)
 
     def between(h, u, v):
         i, j = min(int(u), h.shape[1] - 2), min(int(v), h.shape[0] - 2)
@@ -57,8 +53,9 @@ def ground(out):
 
     def at(x, y):
         u, v = (x - head["x0"]) / head["cell"], (-y - head["z0"]) / head["cell"]
-        k = patch.get(int(v) * cols + int(u))
-        return between(h, u, v) + (between(fine[k], u % 1 * N, v % 1 * N) if k is not None else 0)
+        cell = int(v) * cols + int(u)
+        patch, n = (sharp[cell], M) if cell in sharp else (fine.get(cell), N)
+        return between(h, u, v) + (between(patch / 100, u % 1 * n, v % 1 * n) if patch is not None else 0)
     return at
 
 

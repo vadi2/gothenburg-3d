@@ -119,7 +119,7 @@ export function groundSink(T) {
     const n = twisted >> square & 1 ? 2 * N : N;
     const a = Math.min(fu * n | 0, n - 1), b = Math.min(fv * n | 0, n - 1), p = fu * n - a, q = fv * n - b;
     const at = (i, j) => high(r, c, (a + i) / n, (b + j) / n), one = at(1, 0), two = at(0, 1);
-    const other = sharp && at(0, 0) + at(1, 1) < one + two; // cut the other way, as fold() in terrainTiles()
+    const other = sharp && at(0, 0) + at(1, 1) < one + two; // cut the other way, as in terrainTiles()
     const flat = other ? (p > q ? at(0, 0) * (1 - p) + one * (p - q) + at(1, 1) * q : at(0, 0) * (1 - q) + two * (q - p) + at(1, 1) * p)
       : p + q < 1 ? at(0, 0) * (1 - p - q) + one * p + two * q : at(1, 1) * (p + q - 1) + one * (1 - q) + two * (1 - p);
     return high(r, c, fu, fv) - flat + down;
@@ -226,12 +226,6 @@ export function terrainTiles(T, low, high, water = []) {
       idx[q++] = b; idx[q++] = c; idx[q++] = d;
     };
     const quad = (a, width) => four(a, a + 1, a + width, a + width + 1);
-    /** The same, folded along the diagonal that keeps it under the ground, where a wall's step may run across it. high: the heights of the four. */
-    const fold = (a, b, c, d, high) => {
-      if (high[0] + high[3] >= high[1] + high[2]) return four(a, b, c, d);
-      idx[q++] = a; idx[q++] = c; idx[q++] = d;
-      idx[q++] = a; idx[q++] = d; idx[q++] = b;
-    };
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
       const i = clamp(r, rows) * cols + clamp(c, cols);
       vertex(px(c), pz(r), h[i], sink[i]);
@@ -259,13 +253,14 @@ export function terrainTiles(T, low, high, water = []) {
         const down = (sink[i] * (1 - u) + sink[i + 1] * u) * (1 - v) + (sink[i + cols] * (1 - u) + sink[i + cols + 1] * u) * v;
         vertex(x, z, T.heightAt(x, z), down);
       };
+      const { sharp } = cellFit(T, i), level = (a, b) => T.heightAt(px(c) + (a / n) * cell, pz(r) + (b / n) * cell);
       for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) {
         point(a, b);
-        if (a < n && b < n && !cellFit(T, i).sharp && !isTwisted(r, c, a, b, n)) quad(first + b * (n + 1) + a, n + 1);
-      }
-      if (cellFit(T, i).sharp) for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {
-        const m = first + b * (n + 1) + a, high = (e, f) => T.heightAt(px(c) + ((a + e) / n) * cell, pz(r) + ((b + f) / n) * cell);
-        fold(m, m + 1, m + n + 1, m + n + 2, [high(0, 0), high(1, 0), high(0, 1), high(1, 1)]);
+        if (a === n || b === n) continue;
+        const m = first + b * (n + 1) + a;
+        // Where a wall's step may run across a square, it is folded along the diagonal that keeps it under the ground.
+        if (sharp && level(a, b) + level(a + 1, b + 1) < level(a + 1, b) + level(a, b + 1)) four(m + n + 1, m, m + n + 2, m + 1);
+        else if (!isTwisted(r, c, a, b, n)) quad(m, n + 1);
       }
       if (!twisted[i]) continue;
       for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {

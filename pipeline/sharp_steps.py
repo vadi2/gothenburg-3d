@@ -73,7 +73,7 @@ class Scan:
 
 
 def ground(data):
-    """The game's ground without the patches of this file, as a function of places x, y; the same without corrections; the head of terrain.json; the patches and their N."""
+    """The game's ground without the patches of this file, as a function of places x, y; the same without corrections; the head of terrain.json."""
     head, big = heights(data)
     fine, n = read(data / "terrain-fine.bin")
     size = head["cell"]
@@ -92,7 +92,7 @@ def ground(data):
         a, b = np.minimum((fu * n + 1e-9).astype(int), n - 1), np.minimum((fv * n + 1e-9).astype(int), n - 1)
         s, t = fu * n - a, fv * n - b
         return (values[k, b, a] * (1 - s) + values[k, b, a + 1] * s) * (1 - t) + (values[k, b + 1, a] * (1 - s) + values[k, b + 1, a + 1] * s) * t
-    return at, big, inside, head
+    return at, big, head
 
 
 def feet(raw, houses, box, scan, at, beside):
@@ -188,7 +188,7 @@ def chosen(foot, segments, water):
 
 
 def main(data, raw, area=AREA):
-    at, big, inside, head = ground(data)
+    at, big, head = ground(data)
     size, cols, step = head["cell"], head["cols"], head["cell"] / N
     layer = lambda name: json.loads((data / f"{name}.json").read_text())
     box, scan = shapely.box(*area), Scan(raw)

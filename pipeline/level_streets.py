@@ -507,15 +507,11 @@ def beds(data, raw, ground, segments, places, free, ends, under_streets, solid):
     return ask, y, under
 
 
-def pack_patches(at, patch, n):
-    """terrain-fine.bin, as described above, for the cells `at`, in order, with their corrections in cm."""
-    return pack(patch_bytes(at, patch, n))
-
-
 def patch_bytes(at, patch, n):
+    """One kind of patches in terrain-fine.bin, as described above, for the cells `at`, in order, with their corrections in cm."""
     d = np.diff(np.diff(patch, axis=1, prepend=0), axis=2, prepend=0).astype(np.int32)
     z = ((d << 1) ^ (d >> 31)).astype("<u2").ravel()
-    return (np.array([len(at), n], "<u4").tobytes() + np.diff(at, prepend=0).astype("<u4").tobytes() + (z & 255).astype(np.uint8).tobytes() + (z >> 8).astype(np.uint8).tobytes())
+    return np.array([len(at), n], "<u4").tobytes() + np.diff(at, prepend=0).astype("<u4").tobytes() + (z & 255).astype(np.uint8).tobytes() + (z >> 8).astype(np.uint8).tobytes()
 
 
 def main(data, raw):
@@ -702,7 +698,7 @@ def main(data, raw):
     worth = np.abs(patch).max(axis=(1, 2)) > 3
     cells, patch = cells[worth], patch[worth]
     at = cells[:, 0] * cols + cells[:, 1]
-    packed = pack_patches(at, patch, N)
+    packed = pack(patch_bytes(at, patch, N))
     (data / "terrain-fine.bin").write_bytes(packed)
     print(f"{len(at)} patches, {len(packed)} bytes, moved {np.abs(patch).max() / 100:.1f} m at most")
 
