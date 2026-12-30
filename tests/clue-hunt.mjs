@@ -115,7 +115,7 @@ async function visitor({ person = false, storage = {}, met = true, news = false,
   await startUndrawn(page);
   const open = async (query = '', houses = true, at = 'x=0&z=0') => { // most of it needs no houses, and is there sooner without
     const only = `${houses ? 'roads,buildings,' : ''}histories,clue-hunt,touch-controls,look-around,map-gestures,minimap,audio,sky,skyline${news ? ',sky-controls,live-card' : ''}`;
-    await page.goto(`http://localhost:${PORT}/?ride&${at}&t=14&lang=en&only=${only}${query}`, { waitUntil: 'commit' });
+    await page.goto(`http://localhost:${PORT}/?ride&${at}&t=14&only=${only}${query}${query.includes('lang=') ? '' : '&lang=en'}`, { waitUntil: 'commit' });
     await gameReady(page);
     await page.evaluate(() => new Promise((r) => { let n = 0; window.__game.ctx.onUpdate(() => { if (++n === 3) r(); }); })); // the game is made in the first frame
   };
@@ -389,6 +389,7 @@ async function sizes() {
   for (const [lang, news] of [['en', true], ['sv', 'off'], ['sv', true]]) {
     const { page, context, open, errors } = await visitor({ met: false, news, viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
     await open(`&hunt&lang=${lang}`, false);
+    same('in its language', await page.evaluate(() => document.documentElement.lang), lang);
     const id = clues.toSorted((a, b) => b[lang].join('').length - a[lang].join('').length)[0].id, faults = [], how = `${lang}, ${news === 'off' ? 'news off' : 'with the news'}`;
     if (news === true) await page.waitForSelector('#live-card:not([hidden])', { state: 'attached' }); // a long clue lies over its line
     const look = async (what, answer = false) => {
