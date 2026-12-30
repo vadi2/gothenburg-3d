@@ -4,7 +4,7 @@
 //           marks an outside corner where the wall starts, a negative height one where it ends
 //           on roofs: (metres along the eaves, metres up the slope, length and height of a row of roof windows or 0, 0)
 //   aFac  = (style + 16 * floors without windows, counted from the ground, random seed 0..255, number of floors + 128 for windows close together, or on MODERN for flats + 64 for no moulding under the eaves, flags)
-import { BARE, BAY_BIAS, CELLAR, ENTRANCES, DORMER, STEPS, DRESSED, FRESH, TIGHT, TIGHT_BAY, SOBER, HOME } from './styles.js';
+import { BARE, BAY_BIAS, CELLAR, ENTRANCES, DORMER, STEPS, DRESSED, FRESH, TIGHT, TIGHT_BAY, SOBER, HOME, WORN, WORN_BY } from './styles.js';
 import { ACROSS, BASICS } from './houses-across.js';
 
 const BOARD = (2.4 / 21).toFixed(5); // m, a board in the photo 'wood-panel'
@@ -116,7 +116,10 @@ float fCourse(vec2 p, vec2 size, float wide, float cut, out vec2 way) {
   return -cut * k * k * (3.0 - 2.0 * k);
 }
 
-// Dressed stone on half of the houses, painted render on the others: their grain, and what a hundred winters have done to them.
+// Wear is the exception: 1 on the houses that show it, about one in ten (isWorn in styles.js), 0 on the others. Every run, stain and
+// flake here asks this, and nothing draws lots of its own. What the others keep is the grain of their material and soft clouds.
+float fWorn(float seed) { return step(${WORN.toFixed(4)}, fract(seed * ${WORN_BY.toFixed(1)})); }
+// Dressed stone on half of the houses, painted render on the others: their grain, and on a worn house what a hundred winters have done to them.
 // q: metres along the wall and up. Leans the normal as well, so call it last.
 bool fSawn(float seed) { return fract(seed * 67.3) < 0.5; }
 vec3 fDress(vec3 c, vec2 q, float seed, vec2 dx, vec2 dy, float px1, float on) {
@@ -133,7 +136,7 @@ vec3 fDress(vec3 c, vec2 q, float seed, vec2 dx, vec2 dy, float px1, float on) {
   float cloud = fNoise(q * vec2(1.7, 1.4) + seed * 31.0), runs = fNoise(vec2(q.x * 7.0 + 1.3 * cloud, q.y * 0.9) + seed * 45.0), spots = fNoise(q * vec2(9.0, 7.0) + seed * 13.0);
   float dirt = smoothstep(0.35, 0.8, 0.27 * runs + 0.5 * cloud + 0.23 * spots);
   vec3 tint = sawn ? mix(vec3(1.0), grain.tint, 0.75) : grain.tint * grain.tint; // render: more than on a clean wall
-  c *= mix(vec3(1.0), tint * mix(vec3(1.06), sawn ? vec3(0.58, 0.55, 0.49) : vec3(0.68, 0.65, 0.6), dirt), on);
+  c *= mix(vec3(1.0), tint * mix(vec3(1.06), sawn ? vec3(0.58, 0.55, 0.49) : vec3(0.68, 0.65, 0.6), dirt * mix(0.22, 1.0, fWorn(seed))), on);
   fTilt += grain.tilt * (sawn ? 0.8 : 1.7) * on;
   fNook *= mix(1.0, grain.occlusion, on);
   return c;
@@ -305,7 +308,7 @@ Photo fSheet(vec2 at, float id, float worn, vec2 dx, vec2 dy) {
 }
 
 // The leaf of a garage or a hall: sections half a metre high that fold up under the ceiling. q: from the middle, and up from its foot.
-vec3 fLeaf(vec2 q, float wide, vec3 paint, float id, bool lights, vec2 dx, vec2 dy, vec2 px, float px1) {
+vec3 fLeaf(vec2 q, float wide, vec3 paint, float id, float worn, bool lights, vec2 dx, vec2 dy, vec2 px, float px1) {
   float nth = floor(q.y * 2.0), s = fract(q.y * 2.0) * 0.5, close = 1.0 - smoothstep(0.01, 0.04, px1);
   vec3 c = paint * (0.97 + 0.06 * fHash(vec2(nth, id * 31.0)));
   if (photoOn > 0.0 && px1 < 0.4) {
@@ -320,9 +323,9 @@ vec3 fLeaf(vec2 q, float wide, vec3 paint, float id, bool lights, vec2 dx, vec2 
     float d = fBox(vec2((fract((q.x + wide) / w) - 0.5) * w, s - 0.25), vec2(w * 0.5 - 0.1, 0.14));
     c = mix(mix(c, vec3(0.03), fCov(d - 0.025, px1)), vec3(0.10, 0.12, 0.14) + 0.08 * (s - 0.25), fCov(d, px1));
   }
-  // Splashes from the road, and rubber along the edges.
+  // Rubber along the edges, and splashes from the road: a trace, plain to see on a worn house.
   float splash = (1.0 - smoothstep(0.05, 0.75, q.y)) * (0.35 + 0.65 * fNoise(vec2(q.x * 5.0 + id * 40.0, q.y * 2.0)));
-  c = mix(c, vec3(0.17, 0.145, 0.115), 0.45 * splash);
+  c = mix(c, vec3(0.17, 0.145, 0.115), mix(0.1, 0.45, worn) * splash);
   return c * (1.0 - 0.6 * fCov(min(wide - abs(q.x), q.y) - 0.025, px1));
 }
 
@@ -436,7 +439,7 @@ vec3 fDoor(vec2 q, vec2 half_, int style, float seed, float px, vec2 toSun, out 
   c *= 1.0 - 0.38 * exp(min(0.0, q.y - half_.y) * 7.0) - 0.25 * exp(min(0.0, abs(q.x) - half_.x) * 16.0);
   // Shoes, brooms and splashes: a dull, scratched foot, with a plate over it on doors that many people use.
   float worn = fNoise(vec2(q.x * 19.0, foot * 7.0) + seed * 30.0);
-  c = mix(c, vec3(0.15, 0.13, 0.105), 0.5 * (1.0 - smoothstep(0.0, 0.16 + 0.34 * worn, foot)));
+  c = mix(c, vec3(0.15, 0.13, 0.105), mix(0.14, 0.5, fWorn(seed)) * (1.0 - smoothstep(0.0, 0.16 + 0.34 * worn, foot)));
   o.shine *= 0.4 + 0.6 * smoothstep(0.1, 0.5, foot);
   float metal = 0.0;
   vec3 brass = tint < 0.5 ? vec3(0.33, 0.215, 0.085) : vec3(0.33, 0.33, 0.32);
@@ -468,7 +471,7 @@ vec3 fDoor(vec2 q, vec2 half_, int style, float seed, float px, vec2 toSun, out 
 }
 
 // Whatever a district adds to its houses in one colour: towers, bays, ledges, balconies, columns, gables, unless it is brick. These pieces do not know their place on
-// the wall (all their corners have the same one), so it comes from the world: painted render, with the clouds and the dirt that every wall has.
+// the wall (all their corners have the same one), so it comes from the world: painted render, with the clouds that every wall has and the dirt of a worn one.
 vec3 fPainted(vec3 c, vec3 nrm, float seed) {
   vec3 near = (vec4(-vViewPosition, 0.0) * viewMatrix).xyz, n = (vec4(nrm, 0.0) * viewMatrix).xyz; // from the camera: fine enough to see how it changes per pixel
   // Along the axis that the piece follows most, east or north. Along the piece itself, the place would run away where its normal turns.
@@ -483,7 +486,7 @@ vec3 fPainted(vec3 c, vec3 nrm, float seed) {
   c *= 0.95 + 0.1 * cloud;
   if (close <= 0.0) return c;
   float runs = fNoise(vec2(q.x * 4.3 + 3.0 * cloud, q.y * 0.5) + seed * 45.0), spots = fNoise(q * vec2(7.0, 5.0) + seed * 13.0);
-  c *= 1.0 - 0.11 * close * smoothstep(0.35, 0.8, 0.25 * runs + 0.5 * cloud + 0.25 * spots);
+  c *= 1.0 - mix(0.03, 0.11, fWorn(seed)) * close * smoothstep(0.35, 0.8, 0.25 * runs + 0.5 * cloud + 0.25 * spots);
   if (photoOn <= 0.0) return c;
   Photo coat = photoFixed(2, q + seed * 37.0, dx, dy);
   float on = photoOn * close, grain = on * (1.0 - smoothstep(0.0025, 0.007, px1));
@@ -551,9 +554,9 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       if (style == 10) {
         float tile = fHash(floor(vec2(u / 0.24, v / 0.36)) + seed * 60.0) - 0.5;
         float moss = smoothstep(0.52, 0.8, fNoise(vec2(u, v) * 0.8 + seed * 45.0)) * (1.0 - smoothstep(0.5, 6.0, v));
-        // Not on every roof: some are washed. Grey tiles get none: the aerial photo shows little on them, and a colour read off that photo already includes it.
+        // Only on a worn roof. Grey tiles get none: the aerial photo shows little on them, and a colour read off that photo already includes it.
         float most = max(base.r, max(base.g, base.b));
-        moss *= smoothstep(0.25, 0.6, fract(seed * 57.3)) * smoothstep(0.15, 0.5, (most - min(base.r, min(base.g, base.b))) / max(most, 0.001));
+        moss *= fWorn(seed) * smoothstep(0.15, 0.5, (most - min(base.r, min(base.g, base.b))) / max(most, 0.001));
         float shade = fLine(v, 0.36, 0.07, px.y) * 0.35 + fLine(u, 0.24, 0.05, px.x) * 0.22;
         vec3 drawn = vec3((1.0 + tile * 0.24 * grain) * (1.0 - shade));
         float round_ = 0.4 * clamp(s.x, -1.2, 1.2) * sin(u * 26.18);
@@ -575,8 +578,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       // Rain draws its streaks down a slope. On a flat top it stands, and leaves wide soft patches.
       bool lying = abs(dot(viewMatrix[1].xyz, nrm)) >= 0.999;
       float streak = fNoise(!lying ? vec2(u * 1.5 + seed * 40.0, v * 0.2) : vec2(u, v) * 0.22 + seed * 40.0);
-      vec3 c = base * (1.0 + n * 0.12 + sheet * 0.035 * grain + (streak - 0.5) * 0.24);
-      if (base.g > base.r * 1.12 && base.g > base.b && base.g > 0.16) c = mix(c, vec3(0.17, 0.15, 0.11), (lying ? 0.14 : 0.45) * smoothstep(lying ? 0.4 : 0.6, 0.85, streak)); // copper not yet green. Verdigris is pale: dark green sheet is painted
+      vec3 c = base * (1.0 + n * 0.12 + sheet * 0.035 * grain + (streak - 0.5) * mix(0.08, 0.24, fWorn(seed)));
+      if (base.g > base.r * 1.12 && base.g > base.b && base.g > 0.16) c = mix(c, vec3(0.17, 0.15, 0.11), (lying ? 0.14 : 0.45) * mix(0.3, 1.0, fWorn(seed)) * smoothstep(lying ? 0.4 : 0.6, 0.85, streak)); // copper not yet green. Verdigris is pale: dark green sheet is painted
       float seam = fLine(u, 0.6, 0.05, px.x);
       if (close > 0.0) {
         float across = fract(u / 0.6 + 0.5) - 0.5; // from the nearest seam, in strips
@@ -644,6 +647,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   float luck = seed;
   bool home = style == 5 && doorBay > ${HOME - 1.5};
   if (home) { seed = 0.784; doorBay = -1.0; }
+  float worn = fWorn(seed);
   if (style == 0 && doorBay > ${HOME - 1.5}) fGlow += vec3(1.0, 0.72, 0.42) * uNight * (luck > 0.99 ? vec3(min(1.3, base.g * 4.0)) : base * 0.24);
   if (style == 0 && !brick && vFac.z < 1.5 && max(px.x, px.y) < 1.5e-4) return fPainted(base, nrm, seed); // drawn with one point for a place, see there
   bool tight = vFac.z > ${TIGHT - 0.5};
@@ -770,24 +774,24 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     } else if (style == 6 && !brick) fRelief = 1.0 + 0.4 * crisp * sin(u * 20.944) * clamp(toSun.x, -1.2, 1.2);
   }
   if (near > 0.0 && style == 5) {
-    // Facade panels: open joints, no two quite the same shade, rain streaks from the edges down.
+    // Facade panels: open joints, no two quite the same shade; on a worn house rain streaks from the edges down.
     vec2 size = vec2(seed < 0.45 ? 3.2 : 2.7, fh), cell = floor(vec2(u, v) / size);
     float run = fNoise(vec2(u * 5.0 + seed * 40.0, v * 0.12 + cell.y)), low = 1.0 - fract(v / fh);
     float joint = max(fLine(u, size.x, 0.02, px.x), fLine(v, fh, 0.02, px.y));
-    float tone = (fHash(cell + seed * 90.0) - 0.5) * 0.09 - 0.16 * smoothstep(0.45, 0.8, run) * (1.0 - 0.7 * low) + (fNoise(p * 1.7) - 0.5) * 0.06;
+    float tone = (fHash(cell + seed * 90.0) - 0.5) * 0.09 - 0.16 * worn * smoothstep(0.45, 0.8, run) * (1.0 - 0.7 * low) + (fNoise(p * 1.7) - 0.5) * 0.06;
     if (px1 < 0.03 && photoOn < 1.0) tone += (fNoise(p * 45.0) - 0.5) * 0.06 * (1.0 - smoothstep(0.008, 0.03, px1));
     c *= (1.0 + near * tone) * (1.0 - 0.5 * near * joint);
   }
 
-  // ---- wear: soot and washed-out streaks run down plaster, damp climbs from the ground, repairs never quite match
+  // ---- soft clouds on every wall. On a worn house soot and washed-out streaks run down plaster, damp climbs from the ground, repairs never quite match
   if (near > 0.0 && style != 5 && style != 0) {
     float streak = fNoise(vec2(u * 3.1 + seed * 40.0, v * 0.2)), blotch = fNoise(p * 1.3 + seed * 33.0);
-    float wear = (streak - 0.5) * 0.17 + (blotch - 0.5) * 0.12;
+    float wear = (streak - 0.5) * mix(0.02, 0.17, worn) + (blotch - 0.5) * mix(0.07, 0.12, worn);
     if (lower == 4 || ((!brick || rustic) && (style == 2 || style == 3))) {
-      wear += 0.07 * smoothstep(0.7, 0.72, fNoise(p * vec2(0.42, 0.33) + seed * 70.0) + 0.04 * blotch);
+      wear += 0.07 * worn * smoothstep(0.7, 0.72, fNoise(p * vec2(0.42, 0.33) + seed * 70.0) + 0.04 * blotch);
       if (px1 < 0.03 && photoOn < 1.0) wear += (fNoise(p * 38.0) - 0.5) * 0.09 * (1.0 - smoothstep(0.008, 0.03, px1));
     }
-    wear -= 0.2 * (1.0 - smoothstep(0.3, 0.75 + 0.7 * streak, v));
+    wear -= mix(0.05, 0.2, worn) * (1.0 - smoothstep(0.3, 0.75 + 0.7 * streak, v));
     if ((brick && !rustic) || lower == 1 || lower == 2) {
       // Batches from different kilns, a few bricks across, and a day's work at a time. Seen when single bricks no longer are.
       float batch = 0.6 * fNoise(p * vec2(0.9, 1.7) + seed * 61.0) + 0.4 * fNoise(p * vec2(3.1, 7.3) + seed * 17.0) - 0.5;
@@ -797,8 +801,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     if (fresh || marble) wear *= 0.35;         // ten years old, not seventy, or too smooth for soot to hold on to
     c *= 1.0 + near * wear;
 
-    // Years without a painter: none on a third of the houses, plain to see on a few. Not on houses set back or raised above others.
-    float age = raised || fresh || stained ? 0.0 : clamp(fract(seed * 43.7) * 1.5 - 0.5, 0.0, 1.0);
+    // Years without a painter. Not on houses set back or raised above others.
+    float age = raised || fresh || stained ? 0.0 : worn * (0.7 + 0.3 * fract(seed * 47.3));
     if (age > 0.0) {
       // Where the gutter leaks, brown water has run down the wall: a few places on each house, each a bunch of narrow runs that
       // start under the eaves, sway a little and end where they dried. Boards are painted more often than plaster and show less of it.
@@ -827,7 +831,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float d = fBox(vec2((fract(u / w) - 0.5) * w, v - top * 0.5), vec2(min(cars ? 1.2 : 0.45, w * 0.44), top * 0.5));
     float own = fHash(vec2(floor(u / w), seed * 50.0));
     vec3 leaf = cars ? (own < 0.6 ? vec3(0.62, 0.61, 0.57) : own < 0.8 ? vec3(0.3, 0.32, 0.33) : vec3(0.22, 0.11, 0.06)) : base * 0.45;
-    if (cars && d < 0.1) leaf = fLeaf(vec2((fract(u / w) - 0.5) * w, max(v, 0.0)), min(1.2, w * 0.44), leaf, own, own > 0.45 && own < 0.6, dx, dy, px, px1);
+    if (cars && d < 0.1) leaf = fLeaf(vec2((fract(u / w) - 0.5) * w, max(v, 0.0)), min(1.2, w * 0.44), leaf, own, worn, own > 0.45 && own < 0.6, dx, dy, px, px1);
     else leaf *= 1.0 - 0.3 * fLine(u, 0.15, 0.02, px.x);
     drive = cars ? fCov(d, px1) * step(0.0, v) : 0.0;
     c = mix(mix(c, trim, fCov(d - 0.07, px1)), leaf, fCov(d, px1));
@@ -956,9 +960,9 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       fTilt += fine.tilt.yx * 0.6 * grain;
     }
     // Render lets go just above the plinth, where the damp sits: first the coat of paint and lime down to a grey undercoat,
-    // then that too, down to the bricks. On a few houses, in ragged patches wider than they are high.
-    float neglect = raised || brick || hewn || (style != 2 && lower != 4) ? 0.0 : clamp(fract(seed * 43.7) * 1.5 - 0.5, 0.0, 1.0);
-    if (neglect > 0.6 && !plinth && v < 2.4 && px1 < 0.12) {
+    // then that too, down to the bricks. On worn houses, in ragged patches wider than they are high.
+    float neglect = raised || brick || hewn || (style != 2 && lower != 4) ? 0.0 : worn * (0.7 + 0.3 * fract(seed * 47.3));
+    if (neglect > 0.0 && !plinth && v < 2.4 && px1 < 0.12) {
       vec2 q = p + seed * 83.0;
       float loose = 0.62 * fNoise(q * vec2(0.5, 0.8)) + 0.45 * neglect - 0.2 * (v - 0.42) - 0.665;
       if (loose > -0.18) {
@@ -976,40 +980,42 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
         }
       }
     }
-    // A rendered plinth takes the most of all: patchy paint, damp that climbs out of the pavement and leaves a pale edge of salt,
-    // splashed soil at the bottom, moss in some places. On every fifth house the render has come off in places, down to the stones,
-    // or to cast concrete under post-war ones.
+    // A rendered plinth takes the most of all. On every house its paint is a little uneven. On a worn one damp climbs out of the pavement
+    // and leaves a pale edge of salt, soil is splashed on its foot, moss grows in some places, and on some the render has come off, down to
+    // the stones, or to cast concrete under post-war ones.
     if (plinth && kind == 3 && px1 < 0.2) {
-      float up = max(0.0, v + below), worn = fract(seed * 71.3), seen = shown * (1.0 - dressed_) * (1.0 - smoothstep(0.1, 0.2, px1)), foul = 0.6 * seen * smoothstep(-0.3, -0.05, v + below); // the ground may lie lower than the wall knows
+      float up = max(0.0, v + below), seen = shown * (1.0 - dressed_) * (1.0 - smoothstep(0.1, 0.2, px1)), foul = 0.6 * seen * smoothstep(-0.3, -0.05, v + below); // the ground may lie lower than the wall knows
       vec2 q = vec2(u, v) + seed * 83.0; // not p, which jumps where the plinth climbs a step
       float big = fNoise(q * vec2(0.7, 1.1)), small = fNoise(q * vec2(3.7, 5.3)), grit = clamp(speck, 0.0, 1.0);
-      c *= 1.0 + seen * (0.3 * (big - 0.5) + 0.2 * (small - 0.5) + 0.35 * (grit - 0.5));
+      c *= 1.0 + seen * mix(0.35, 1.0, worn) * (0.3 * (big - 0.5) + 0.2 * (small - 0.5) + 0.35 * (grit - 0.5));
       fTilt *= 1.0 + 0.9 * seen;
-      float loose = 0.62 * fNoise(q * vec2(0.55, 1.2) + 7.0) + 0.6 * worn + 0.12 * exp(-4.0 * up) - 0.05 * min(up, 4.0) - 0.99, gone = 0.0;
-      float edge = fRagged(q);
-      if (loose > -0.18) {
-        float soft = 0.005 + 0.4 * px1;
-        loose += edge;
-        float coat = smoothstep(-soft, soft, loose);
-        if (coat > 0.0) {
-          gone = smoothstep(-soft, soft, loose - 0.09) * seen;
-          float shade = clamp((edge - fRagged(q + vec2(0.0, 0.018))) * 45.0, 0.0, 1.0) * (1.0 - smoothstep(0.02, 0.05, px1));
-          vec3 cement = vec3(0.3, 0.285, 0.255) * photo.tint * (0.75 + 0.4 * small) * (1.0 - 0.5 * shade * (1.0 - smoothstep(0.015, 0.035, loose)));
-          Photo stones = photoFixed(style == 3 ? 6 : 5, q, dx, dy);
-          vec3 rubble = vec3(0.25, 0.235, 0.21) * stones.tint * (1.0 - (0.2 + 0.4 * shade) * (1.0 - smoothstep(0.1, 0.14, loose)));
-          c = mix(c, mix(cement, rubble, gone), coat * seen);
-          fTilt = mix(fTilt, stones.tilt * shown, gone); fNook = mix(fNook, mix(1.0, stones.occlusion, shown), gone);
+      if (worn > 0.0) {
+        float loose = 0.62 * fNoise(q * vec2(0.55, 1.2) + 7.0) + 0.36 + 0.24 * fract(seed * 71.3) + 0.12 * exp(-4.0 * up) - 0.05 * min(up, 4.0) - 0.99, gone = 0.0;
+        float edge = fRagged(q);
+        if (loose > -0.18) {
+          float soft = 0.005 + 0.4 * px1;
+          loose += edge;
+          float coat = smoothstep(-soft, soft, loose);
+          if (coat > 0.0) {
+            gone = smoothstep(-soft, soft, loose - 0.09) * seen;
+            float shade = clamp((edge - fRagged(q + vec2(0.0, 0.018))) * 45.0, 0.0, 1.0) * (1.0 - smoothstep(0.02, 0.05, px1));
+            vec3 cement = vec3(0.3, 0.285, 0.255) * photo.tint * (0.75 + 0.4 * small) * (1.0 - 0.5 * shade * (1.0 - smoothstep(0.015, 0.035, loose)));
+            Photo stones = photoFixed(style == 3 ? 6 : 5, q, dx, dy);
+            vec3 rubble = vec3(0.25, 0.235, 0.21) * stones.tint * (1.0 - (0.2 + 0.4 * shade) * (1.0 - smoothstep(0.1, 0.14, loose)));
+            c = mix(c, mix(cement, rubble, gone), coat * seen);
+            fTilt = mix(fTilt, stones.tilt * shown, gone); fNook = mix(fNook, mix(1.0, stones.occlusion, shown), gone);
+          }
         }
+        float dry = up - 0.05 - 0.36 * big - 0.7 * edge; // metres above where the damp ends
+        c *= 1.0 - 0.3 * seen * (1.0 - smoothstep(-0.06, 0.02, dry));
+        c = mix(c, vec3(0.42, 0.41, 0.385), seen * (1.0 - gone) * 0.5 * smoothstep(0.42, 0.7, 0.55 * small + 0.45 * grit) * smoothstep(-0.03, 0.02, dry) * (1.0 - smoothstep(0.02, 0.16, dry)));
+        c = mix(c, vec3(0.085, 0.1, 0.035), foul * step(0.45, fract(seed * 19.7)) * smoothstep(0.5, 0.68, big + 0.25 * (small - 0.5)) * exp(-7.0 * up));
+        c = mix(c, vec3(0.13, 0.115, 0.09), foul * (1.0 - smoothstep(0.0, 0.07 + 0.12 * small, up)));
       }
-      float dry = up - 0.05 - 0.36 * big - 0.7 * edge; // metres above where the damp ends
-      c *= 1.0 - 0.3 * seen * (1.0 - smoothstep(-0.06, 0.02, dry));
-      c = mix(c, vec3(0.42, 0.41, 0.385), seen * (1.0 - gone) * 0.5 * smoothstep(0.42, 0.7, 0.55 * small + 0.45 * grit) * smoothstep(-0.03, 0.02, dry) * (1.0 - smoothstep(0.02, 0.16, dry)));
-      c = mix(c, vec3(0.085, 0.1, 0.035), foul * step(0.45, fract(seed * 19.7)) * smoothstep(0.5, 0.68, big + 0.25 * (small - 0.5)) * exp(-7.0 * up));
-      c = mix(c, vec3(0.13, 0.115, 0.09), foul * (1.0 - smoothstep(0.0, 0.07 + 0.12 * small, up)));
     }
-    // Old paint comes off the boards in flakes, down to grey wood: on most houses hardly, on a few in whole patches, board by
+    // Old paint comes off the boards in flakes, down to grey wood: on worn houses, in whole patches, board by
     // board and most near the ground. The photo says in which order: the more orange its wood, the sooner it is bare.
-    float age = stained ? 0.0 : smoothstep(0.45, 1.0, fract(seed * 47.3));
+    float age = stained ? 0.0 : worn * (0.5 + 0.5 * fract(seed * 47.3));
     if (kind == 4 && age > 0.0 && px1 < 0.12) {
       float nth = floor((p.x + seed * 37.0) / ${BOARD}), board = fHash(vec2(nth, seed * 71.0)), patchy = fNoise(p * vec2(0.6, 0.45) + seed * 57.0);
       float foot = 1.0 - smoothstep(0.0, 1.6, v - (style == 1 ? g0 : 0.42) + 0.5 * board);
@@ -1172,7 +1178,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       else if (style == 6) {
         float own = fract(seed * 13.7);
         vec3 paint = own < 0.35 ? vec3(0.33, 0.34, 0.34) : own < 0.6 ? vec3(0.6, 0.6, 0.57) : own < 0.8 ? vec3(0.06, 0.125, 0.22) : vec3(0.2, 0.22, 0.23);
-        inside = fLeaf(vec2(q.x, q.y + half_.y), half_.x, paint, own, fract(seed * 7.9) < 0.6, dx, dy, px, px1);
+        inside = fLeaf(vec2(q.x, q.y + half_.y), half_.x, paint, own, worn, fract(seed * 7.9) < 0.6, dx, dy, px, px1);
       }
       else {
         Door leaf;
@@ -1300,7 +1306,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     vec3 reveal = (style == 1 || style == 4 || style == 5 || style == 6 ? frameC : brick || fresh ? c : mix(base, trim, 0.4)) * (1.0 - 0.4 * deep / max(depth, 0.01));
     reveal *= onSide.y > 0.5 ? 0.95 : onSide.y < -0.5 ? 0.5 : 0.72;
     inside = mix(inside, reveal, side);
-    // A sheet-metal sill, and the shadow and rain streaks under it.
+    // A sheet-metal sill, its shadow, and on a worn house the rain streaks under it.
     float sill = fCov(fBox(face + vec2(0.0, half_.y + frameW + 0.08), vec2(half_.x + frameW, 0.07)), px1) * (1.0 - far);
     float under_ = -face.y - half_.y - frameW, past = abs(face.x) - half_.x - frameW * 0.5;
     if (!door && style != 5 && near > 0.0 && under_ > 0.0 && under_ < 1.9 && past < 0.2) {
@@ -1311,7 +1317,7 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       float mid = smoothstep(0.5, 0.85, fNoise(vec2(x * 11.0, id * 60.0))) * (1.0 - smoothstep(-0.12, 0.0, past));
       float reach = 0.25 + 1.25 * fNoise(vec2(x * 7.0, id * 23.0)) * (0.4 + grown), wash = 0.7 + 0.6 * fNoise(vec2(x * 38.0, face.y * 1.3 + id * 9.0));
       float run = max(end * (0.45 + 0.55 * grown), mid * 0.6) * wash * (1.0 - smoothstep(0.0, reach, under_));
-      c *= mix(vec3(1.0), vec3(0.5, 0.46, 0.4), near * run * (0.25 + 0.75 * dirty) * (brick ? 1.0 : 0.85));
+      c *= mix(vec3(1.0), vec3(0.5, 0.46, 0.4), worn * near * run * (0.25 + 0.75 * dirty) * (brick ? 1.0 : 0.85));
       // And the sill keeps the sky off the wall just below it.
       if (style >= 1 && style <= 4) c *= 1.0 - 0.34 * near * exp(-under_ * 14.0) * (1.0 - smoothstep(0.0, 0.07, past));
     }
@@ -1326,8 +1332,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
       vec2 along = lying ? face.yx : face.xy;
       float grain = fNoise(vec2(along.x * 70.0, along.y * 3.0) + id * 37.0) - 0.5, spots = fNoise(vec2(face.x * 17.0, face.y * 2.3) + id * 53.0);
       float low = 1.0 - smoothstep(0.0, 0.5, face.y + half_.y + frameW);
-      frameC *= 1.0 + fine * (0.13 * grain + 0.16 * (id - 0.6) - 0.16 * low * spots - 0.07 * smoothstep(0.4, 0.9, spots));
-      frameC = mix(frameC, frameC * vec3(0.86, 0.82, 0.74), fine * smoothstep(0.3, 0.9, spots) * (0.25 + 0.4 * low));
+      frameC *= 1.0 + fine * (0.13 * grain + 0.16 * (id - 0.6) - mix(0.2, 1.0, worn) * (0.16 * low * spots + 0.07 * smoothstep(0.4, 0.9, spots)));
+      frameC = mix(frameC, frameC * vec3(0.86, 0.82, 0.74), fine * mix(0.2, 1.0, worn) * smoothstep(0.3, 0.9, spots) * (0.25 + 0.4 * low));
       if (style != 2) frameC *= 1.0 - 0.45 * fine * fCov(abs(over.y) - 0.002, px1) * step(0.0, over.x);
       float bend = smoothstep(frameW - 0.016, frameW, d) - (1.0 - smoothstep(0.0, 0.014, d));
       if (style == 2) bend += 0.8 * (smoothstep(0.045, 0.06, d) - smoothstep(0.06, 0.075, d));   // a moulding cut into the stone
@@ -1441,11 +1447,11 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
   if (style >= 1 && style <= 4 && !piece && u < 0.8 && L > 9.0 && near > 0.0 && v > 0.15 - below && v < H - 0.1) {
     float a = (u - 0.24) / 0.055, r0 = 0.055;
     float body = fCov(abs(u - 0.24) - r0, px.x) * near;
-    // Dust and damp have darkened the wall beside it a little, and splashes its foot. Where a joint leaks, a stain runs down from it and fades.
-    float under_ = (1.0 - fract(v / 2.0)) * 2.0, leaks = step(fHash(vec2(ceil(v / 2.0), seed * 90.0)), 0.16) * step(ceil(v / 2.0) * 2.0, H);
+    // On a worn house dust and damp have darkened the wall beside it, and splashes its foot. Where a joint leaks, a stain runs down from it and fades.
+    float under_ = (1.0 - fract(v / 2.0)) * 2.0, leaks = worn * step(fHash(vec2(ceil(v / 2.0), seed * 90.0)), 0.16) * step(ceil(v / 2.0) * 2.0, H);
     float run = leaks * smoothstep(0.0, 0.12, under_) * (1.0 - smoothstep(0.3, 1.9, under_)) * (0.6 + 0.4 * fNoise(vec2(u * 22.0, v * 0.9 + seed * 50.0)));
     float damp = 0.28 * fNoise(vec2(u * 9.0, v * 0.35 + seed * 30.0)) * (1.0 - smoothstep(0.08, 0.42, abs(u - 0.27)));
-    c *= 1.0 - near * (damp + 0.4 * run * (1.0 - smoothstep(0.04, 0.13 + 0.08 * under_, abs(u - 0.26))) + 0.2 * (1.0 - smoothstep(0.2, 1.1, length(vec2(u - 0.3, v + below)))));
+    c *= 1.0 - near * mix(0.15, 1.0, worn) * (damp + 0.4 * run * (1.0 - smoothstep(0.04, 0.13 + 0.08 * under_, abs(u - 0.26))) + 0.2 * (1.0 - smoothstep(0.2, 1.1, length(vec2(u - 0.3, v + below)))));
     float shade = fCov(abs(u + toSun.x * 0.1 - 0.24) - r0, px.x + 0.01) * near * (1.0 - body);
     if (sunny) fSun *= 1.0 - 0.85 * shade; else c *= 1.0 - 0.2 * shade;
     vec3 tin = mix(vec3(0.3, 0.31, 0.31), base * 0.85, step(0.5, fract(seed * 17.0))) * (1.0 - 0.35 * fLine(v, 2.0, 0.05, px.y));

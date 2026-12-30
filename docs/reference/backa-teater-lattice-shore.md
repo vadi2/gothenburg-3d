@@ -35,11 +35,13 @@ From 1897,-800 or 2109,-840, 60 to 70 m up, looking north. Walls, balconies, the
 - **Redbergsplatsen's long house (2109,-921):** a narrow ridge of orange tiles over broad lower slopes of dark brown-violet sheet, terraces in the upper floors; part of it stood in scaffolding in spring 2025. In the game all orange tiles down to the eaves.
 
 ## The east shore of Sannegårdshamnen's outer basin
+**Built since #2607**, looked at on f50f6ac12: sand, a play place, loose stones along the water. What follows describes the state before.
+
 From the air only; game -2375,300, 4 m up, facing yaw 75, and -2350,440, 80 m up, facing yaw 350.
 - **There is no quay south of the bridge.** From the quay's end at about -2350,253 a slope of sand and dry grass falls to the water (x -2342 to -2312, z 254 to 290), with a play place on sand (`#c9baa4`) at its back.
 - From about z 270 to 420 **loose stones** in a strip 4 to 6 m wide, pale above, dark green-brown and wet below, along x -2335 to -2315; above them rough grass, a path, bare bushes.
 
-In the game an upright wall of brown stone with a level edge, bending with the shore, paving and lawn on top, a passenger boat moored to it.
+In the game until 30 December an upright wall of brown stone with a level edge, bending with the shore, paving and lawn on top, a passenger boat moored to it. Built since: the beach, the stones, the gravel under them and the paler sand with its play tower (blue roof, seen in 2025); the boat is gone.
 The floating curved deck, the winding path under the hill and the square of trees south of the bridge are built.
 
 ## The hill beside it (about -2600,360)

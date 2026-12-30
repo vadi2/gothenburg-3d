@@ -8,6 +8,7 @@ import * as anggardenWest from './anggarden-west.js';
 import * as anggardenVillas from './anggarden-villas.js';
 import * as anggardenGarages from './anggarden-garages.js';
 import * as avenyn from './avenyn.js';
+import * as ekmansgatan from './ekmansgatan.js';
 import * as bagaregarden from './bagaregarden.js';
 import * as backaRiver from './backa-river.js';
 import * as backaWorks from './backa-works.js';
@@ -32,6 +33,7 @@ import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
 import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
+import * as kungsladugardsgatan from './kungsladugardsgatan.js';
 import * as bjorkekarrTops from './bjorkekarr-tops.js';
 import * as easternEdge from './eastern-edge.js';
 import * as bjorkekarrVillasEast from './bjorkekarr-villas-east.js';
@@ -142,10 +144,13 @@ import * as masthuggetRoofs from './masthugget-roofs.js';
 import * as majornaRoofs from './majorna-roofs.js';
 import * as sandarnaWorks from './sandarna-works.js';
 import * as majornaSolar from './majorna-solar.js';
+import * as fixfabriken from './fixfabriken.js';
+import * as spanjoletten from './spanjoletten.js';
 import * as majnabbe from './majnabbe.js';
 import * as hangmattanWest from './hangmattan-west.js';
 import * as amiralitetsgatan from './amiralitetsgatan.js';
 import * as harasgatan from './harasgatan.js';
+import * as majornaMeasured from './majorna-measured.js';
 import * as majornaForties from './majorna-forties.js';
 import * as majornaSlopes from './majorna-slopes.js';
 import * as stigbergstorget from './stigbergstorget.js';
@@ -473,7 +478,7 @@ const DISTRICTS = [
   anggardenWest,
   anggardenFelt, // before the list for all of Änggården
   anggarden,
-  avenyn,
+  avenyn, ekmansgatan,
   bagaregarden,
   stampen,
   quayTops, stationTops, // only what stands on the roofs
@@ -488,6 +493,7 @@ const DISTRICTS = [
   chapmans,
   hangmattan,
   egnahem,
+  kungsladugardsgatan,
   krokslattNorth,
   krokslattNorthHomes, krokslattNorthOffices,
   eklandagatan,
@@ -738,7 +744,7 @@ const DISTRICTS = [
   majberget,
   majorna,
   majornaParts,
-  masthuggetBend, masthuggetRoofs, majornaRoofs, sandarnaWorks, majornaSolar,
+  masthuggetBend, masthuggetRoofs, majornaRoofs, sandarnaWorks, majornaSolar, spanjoletten, fixfabriken, majornaMeasured,
   linnegatan,
   lunden,
   lundenHill,

@@ -22,6 +22,7 @@ import { furnishYards, LONG, SIX, TOP, yardMaterial } from './shops/yard-cafes.j
 import { lampWallMaterial, lampWalls } from './shops/door-lamps.js';
 import { foldingChair, foldingPaint, foldingTable } from './shops/folding.js';
 import { drawLongTable, longTablesOf } from './shops/long-tables.js';
+import { furnishFields } from './shops/table-fields.js';
 import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
 import { LETTERS, letterGlass, letterMaterial, letterSheet } from './shops/lettering.js';
 import { signFaces } from './shops/signs.js';
@@ -54,7 +55,7 @@ const VILLAS = new Set(['detached', 'semidetached_house', 'terrace', 'house', 'b
 // What the list of places has inside these gets no shop, here or next door: firms run from home (`house` also stands for old town houses with shops), cafés and copy rooms of a faculty.
 const WITHIN = new Set(['detached', 'semidetached_house', 'terrace', 'religious', 'university', 'college', 'library']);
 const SIGHTS = new Set(['historic_site', 'christian_place_of_worship']);
-const OWN_FRONT = new Set(['shops', 'arches', 'stonearches', 'arcade', 'portal', 'banded', 'panelled', 'twotone', 'railway', 'flamman', 'kgfront', 'works', 'kvilleFront']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind) || (a.kind === 'rows' && !a.foot)); // ground floors that districts/*-art.js draw whole
+const OWN_FRONT = new Set(['shops', 'arches', 'stonearches', 'arcade', 'portal', 'banded', 'panelled', 'twotone', 'railway', 'flamman', 'kgfront', 'works', 'kvilleFront', 'spanjOffice']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind) || (a.kind === 'rows' && !a.foot)); // ground floors that districts/*-art.js draw whole
 const BARE = new Set(['oceanen', 'yardEnd', 'lorensLow', 'margarineYard', 'bangatanPainted', 'stureFlats', 'stureFlatsWest', 'stureFlatsMiddle', 'stureFlatsEast', 'kronFlats', 'fairHall', 'pinkHouse', 'milePrinters', 'jagareSheet', ...Object.keys(TOWN_HOUSES)]); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
 // Opening hours, in groups: [closes, opens]. Closing takes an hour, each shop at its own moment, and so does opening.
 const HOURS = [[20.5, 7.5], [22, 6.5], [23, 10.5], [1.5, 10.5]];
@@ -271,13 +272,14 @@ export default {
       atlas.letters = yield* letterSheet(THREE, ctx.renderer, ctx.quality === 'cinematic');
       // Tables go between the lamps, benches and trees: see elbow-room.js. However long a slow machine takes for them.
       while (ctx.furniture && !ctx.furniture.done) yield true;
-      while (ctx.treesComing) yield true;
+      while (ctx.treesComing || ctx.trackBedsComing) yield true;
       while (ctx.streetDetails && !ctx.streetDetails.pavedAt && !ctx.streetDetails.done) yield true; // knows how high the pavements are
       while (asphalt === undefined || ctx.baysComing) yield true; // nobody sits in a parking bay
       while (ctx.postsIndexed === false) yield true; // posts.js takes one list a frame: the bollards of a square are in it
       yield* publishTables(ctx, shops, atlas, asphalt);
       yield;
       yield* furnishYards(ctx, yardWood);
+      yield* furnishFields(ctx, yardWood, pavingOn(ctx, asphalt));
       yield;
       hangFlags(ctx, segments);
       endFronts(ctx, shops);
@@ -1279,6 +1281,9 @@ const WAY = 0.45, WIDE = 1.76; // m: half the way to a door that stays free, and
 const hasBoard = (s, atlas) => !!atlas.boards[s.type] && hash01('p' + s.seed) < 0.55;
 const CHAIR = 0.66; // m from the middle of the table to that of a chair
 
+/** How high kerbs, slabs and streets for walking lie on the ground: (x, z, y) => metres. Below 0 in yards, where the ground is drawn a little lower. */
+const pavingOn = (ctx, asphalt) => (x, z, y) => Math.max(ctx.floor?.above(x, z, y) ?? 0, ctx.streetDetails?.pavedAt?.(x, z) || -Infinity, asphalt?.on(x, z) || -Infinity);
+
 /** ctx.cafeTables: { items: [{ x, y, z, rot (faces the street), third, group, shuts; long tables also long, top (height of the table top) and seats; those on a terrace seats and roofed }], closing(item) 0..1, away(item) }, for the guests. */
 function* publishTables(ctx, shops, atlas, asphalt) {
   const parts = ({ third, long }) => long ? LONG : [[-CHAIR, 0, CHAIR, 0, 0.22], [0, 0, 0, 0, 0.33], ...(third ? [[0, 0, 0, CHAIR, 0.22]] : [])];
@@ -1290,10 +1295,9 @@ function* publishTables(ctx, shops, atlas, asphalt) {
     if (wanted.has(trunks.key(Math.floor(x / 8), Math.floor(z / 8)))) trunks.insert(list[i], x, z, x, z);
   }
   const streets = ctx.streetIndexJob?.result; // there once the furniture stands
-  // Trees, and what a square of its own feature has: those are not in the furniture's `room`.
-  const onSomething = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8) || /^(square-|seat$)/.test(ctx.postAt?.(x, z, 0.33)?.kind);
-  // What things outside stand on, from the threshold: the ground often falls away from the wall, and kerbs, slabs and streets for walking lie on top of it.
-  const paved = (x, z, y) => Math.max(ctx.floor?.above(x, z, y) ?? 0, ctx.streetDetails?.pavedAt?.(x, z) || -Infinity, asphalt?.on(x, z) || -Infinity); // below 0 in yards, where the ground is drawn a little lower
+  // Trees, what a square of its own feature has (those are not in the furniture's `room`), and tracks in gravel or grass.
+  const onSomething = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8) || /^(square-|seat$)/.test(ctx.postAt?.(x, z, 0.33)?.kind) || ctx.looseBedAt?.(x, z);
+  const paved = pavingOn(ctx, asphalt); // what things outside stand on, from the threshold: the ground often falls away from the wall
   for (const s of shops) s.level = (u, d) => { const x = s.x + s.nz * u + s.nx * d, z = s.z - s.nx * u + s.nz * d, y = ctx.heightAt(x, z); return y + paved(x, z, y) - s.y; };
   // The way out of every shop, also the one next door: [x, z, nx, nz] of each door.
   const doors = new Grid(4);

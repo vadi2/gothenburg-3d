@@ -11,6 +11,7 @@ import { ROAD_Y } from './roads.js';
 import { MAJOR, RAIL, CARS, M_RAIL } from './street-index.js';
 import { underStreet } from '../core/street-height.js';
 import { DISTRICTS } from '../ui/map/districts.js';
+import { miter } from '../core/ribbons.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { ASPHALT_GREY } from '../core/asphalt-look.js';
 
@@ -34,17 +35,6 @@ const TINT = new Set([STRIP.dust, STRIP.lane, STRIP.gutter, STRIP.seam, ITEM.sta
 const CRACKS = ['crack', 'seam', 'net', 'sealed'];
 const WHITE = [1, 1, 1], GRANITE = [1.35, 1.33, 1.3];
 const OLD_TOWN = DISTRICTS.find(([name]) => name === 'Inom Vallgraven')[1];
-
-/** Offsets of a street's edge from its centreline at point i, as buildRibbons mitres them (for a half width of 1). */
-export function miter(p, i) {
-  const n = p.length / 2;
-  let nx = 0, nz = 0, m = 1, fx = 0, fz = 0;
-  if (i > 0) { const dx = p[2 * i] - p[2 * i - 2], dz = p[2 * i + 1] - p[2 * i - 1], l = Math.hypot(dx, dz) || 1; fx = -dz / l; fz = dx / l; nx += fx; nz += fz; }
-  if (i < n - 1) { const dx = p[2 * i + 2] - p[2 * i], dz = p[2 * i + 3] - p[2 * i + 1], l = Math.hypot(dx, dz) || 1; nx += -dz / l; nz += dx / l; }
-  const l = Math.hypot(nx, nz) || 1; nx /= l; nz /= l;
-  if (i > 0 && i < n - 1) m = Math.min(1 / Math.max(Math.abs(fx * nx + fz * nz), 0.3), 2.5);
-  return [nx * m, nz * m];
-}
 
 /**
  * A track is mapped as straight pieces, but its rails are one curve through their ends: how far to the right per metre the rails run at both ends of piece p.
