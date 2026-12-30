@@ -167,12 +167,28 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     if (!w) ways.set(o, w = { now: o.matrixWorld.clone(), was: o.matrixWorld.clone(), frame, turned: o.matrixWorld.determinant() < 0, still: true, home: o.matrixWorld.equals(HOME) });
     return w;
   }
-  function follow(w, { matrixWorld }) {
+  /** Is it round about an axis through its own middle, as a wheel is? */
+  function isRound(geometry) {
+    if (!geometry.boundingBox) geometry.computeBoundingBox();
+    const { min, max } = geometry.boundingBox, r = [max.x, max.y, max.z], near = (a, b) => Math.abs(a - b) < 0.03 * Math.max(a, b);
+    const own = [near(max.x, -min.x), near(max.y, -min.y), near(max.z, -min.z)];
+    return [[0, 1], [1, 2], [2, 0]].some(([i, k]) => own[i] && own[k] && near(r[i], r[k]));
+  }
+  /**
+   * A wheel is taken for one that does not turn: it looks the same, and its spokes run into each other, as on a photo. If each point were followed round the hub, its past would be looked for behind the mudguard, and the
+   * street beside the rim would be torn along.
+   */
+  function unspun(w, geometry) {
+    const a = w.now.elements, b = w.was.elements, turned = (i) => a[i] * b[i] + a[i + 1] * b[i + 1] + a[i + 2] * b[i + 2] < 0.999 * Math.hypot(a[i], a[i + 1], a[i + 2]) * Math.hypot(b[i], b[i + 1], b[i + 2]);
+    if (!turned(0) && !turned(4) && !turned(8)) return;
+    if (w.round ??= isRound(geometry)) { const [x, y, z] = b.slice(12); w.was.copy(w.now).setPosition(x, y, z); }
+  }
+  function follow(w, { matrixWorld, geometry }) {
     if (w.frame === frame) return;
     const same = w.now.equals(matrixWorld);
     if (!same || !w.still) {
       w.was.copy(w.frame === frame - 1 ? w.now : matrixWorld);
-      if (!same) { w.now.copy(matrixWorld); w.turned = matrixWorld.determinant() < 0; }
+      if (!same) { w.now.copy(matrixWorld); w.turned = matrixWorld.determinant() < 0; unspun(w, geometry); }
       w.still = same; w.home = same && matrixWorld.equals(HOME);
     }
     w.frame = frame;
@@ -187,7 +203,20 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     return r;
   }
   const stripOf = ({ index }) => (index ? (index.array.BYTES_PER_ELEMENT === 4 ? 'uint32' : 'uint16') : undefined);
-  const moves = (o) => o.isSkinnedMesh || (o.isInstancedMesh && o.instanceMatrix.usage !== 35044);
+  /**
+   * Does it move by itself? People and what drives are written anew in every picture. Most other instances may change, too, but are only laid out anew now and then as one rides (hedges, trees, parked cars, benches):
+   * they keep their light, are smoothed for longer, and snow lies on them.
+   */
+  const rewritten = new WeakMap();
+  function moves(o) {
+    if (o.isSkinnedMesh) return true;
+    if (!o.isInstancedMesh) return false;
+    if (o.parent?.isInstancedMesh && o.parent.material === o.material) o = o.parent; // a copy of those in view, chosen anew whenever one looks round (core/perf-instances.js)
+    const { version } = o.instanceMatrix; // not its usage: the cabins of the big wheel and the trains of the coasters are said to stand still
+    let r = rewritten.get(o); if (!r) rewritten.set(o, r = { version, frame: -9, times: 0 });
+    if (r.version !== version) { r.times = frame - r.frame < 3 ? r.times + 1 : 1; r.version = version; r.frame = frame; }
+    return r.times > 30 || frame - r.frame < 3; // after 30 pictures in a row for good: a car stays one while the game waits
+  }
 
   /** The numbers of OBJECT, as number k. home: the number of one in this list that stands at the origin, to copy from, or -1. */
   function writeObject(k, o, { way, unlit }, camera, home) {
