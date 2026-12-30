@@ -2,18 +2,18 @@
 // out of the front; it is up again two steps further on. This lays level ground over that ditch, from the wall to where the terrace begins, in one mesh of the same material as the ground.
 // Only for the eye: ctx.heightAt still knows the ditch, and the bike stops at its edge (terrain-drops.js).
 import { onSharp } from '../core/height-field.js';
-import { HILL } from '../core/terrain-mesh.js';
-import { LAWN } from './terrain.js';
+import { HILL, LAWN } from '../core/terrain-mesh.js';
 
 const STEP = 1, ACROSS = 0.2; // m between two places along a wall, and from one to the next on the way to the terrace
 const RIM = 2.2, FAR = 3.4;   // m behind the wall: where the terrace is up, as plot-edges.js reads it for the top of the wall; where the ditch ends at the latest
 const DEEP = 0.4;             // m: shallower ones stay
 const EVEN = 1.5;             // m to both sides along which the edge is made even, the same as the wall's top
+const FACE = 1;               // m: where the edge climbs more than this from one place to the next, the wall runs up a rock face, which stays bare
 const UNDER = 0.3;            // m that it goes on under the terrace
 const PER_STEP = 50;          // walls
 
 /**
- * The ditch behind a row { x, z, rot, len } at places along it, or null: for each where it begins, where it ends (x, z) and how high its two edges are, and whether it is deep there.
+ * The ditch behind a row { x, z, rot, len } at places along it, or null: for each where it begins, where it ends (x, z) and how high its two edges are, and whether it is to be covered from the place before it on (joins).
  * high(x, z): the ground; taken(x, z): does a street or a path lie there?
  */
 export function ditchBehind(r, high, taken) {
@@ -33,7 +33,8 @@ export function ditchBehind(r, high, taken) {
     places.push({ from: spot(0), to: spot(w + UNDER), y: [rim, Math.min(rim, at(a, up * (w + UNDER)))], deep: rim - low > DEEP && !taken(...spot(w / 2)) });
   }
   if (up > 0) places.reverse(); // so that the triangles between them face up on either side of the wall
-  return places.some((p) => p.deep) ? places : null;
+  places.forEach((p, i) => { p.joins = i > 0 && p.deep && places[i - 1].deep && Math.abs(p.y[0] - places[i - 1].y[0]) < FACE; });
+  return places.some((p) => p.joins) ? places : null;
 }
 
 export default {
@@ -60,7 +61,7 @@ export default {
           const n = position.length / 3;
           add(p.from, p.y[0]);
           add(p.to, p.y[1]);
-          if (i && p.deep && places[i - 1].deep) index.push(n - 2, n - 1, n, n, n - 1, n + 1);
+          if (p.joins) index.push(n - 2, n - 1, n, n, n - 1, n + 1);
         });
       }
       return next >= walls.length;

@@ -3,7 +3,7 @@
 // The river, canals and quays are y = 0.
 import { ASPHALT_GREY } from '../core/asphalt-look.js';
 import { inside } from '../core/beyond-edge.js';
-import { HILL, NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
+import { HILL, LAWN, NOISE_SIZE, noisePixels, terrainField, terrainTiles, tileCount } from '../core/terrain-mesh.js';
 import { inflate } from '../core/unpack.js';
 import { lowRings } from '../core/low-water.js';
 import { KARRALUND_GROUND } from '../yards/karralund-grounds.js';
@@ -504,10 +504,6 @@ vec3 forestFloor(vec2 p, vec2 px, vec2 py, vec3 near, vec3 mid, float wide) {
   return mix(c, shade, shrub * 0.92);
 }
 `;
-
-// Colour of the grass in the low districts, and from HILL m up. Parks and yards both lean on it, so that no seam shows between them.
-// Turf reflects little light (some 14% of the red, 18% of the green and 6% of the blue here, still on the light side) and is more olive than one remembers.
-export const LAWN = ['#6a7744', '#717946'];
 
 /**
  * Gives a ground material (mesh in world coordinates) grain, uneven grass and, on slopes, bare granite.
