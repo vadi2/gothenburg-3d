@@ -461,7 +461,7 @@ function beside(r) {
 
 let city;
 try {
-  city = await cityPage();
+  city = await cityPage({ light: true });
   await city.page.evaluate(`window.__beside = ${beside}`);
   for (const [name, x, z, least] of PLACES) {
     const r = await city.page.evaluate(async ({ x, z }) => {

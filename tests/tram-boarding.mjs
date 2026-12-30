@@ -16,7 +16,7 @@ const out = process.argv[2] || 'test-results';
 mkdirSync(out, { recursive: true });
 let city, exit = 0;
 try {
-  city = await cityPage({ x: START[0], z: START[1], t: 17 });
+  city = await cityPage({ x: START[0], z: START[1], t: 17, light: true });
   const { page } = city, places = [];
   for (let i = 0; i < VISITS; i++) {
     places.push(await page.evaluate(async ({ SECONDS, LONGEST, LOST }) => {

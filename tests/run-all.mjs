@@ -32,6 +32,7 @@ const LIMIT = 20 * 60_000; // per test, for one that hangs, not for a slow one: 
 const GUESS = 80, LITTLE = 1, WITHOUT_BROWSER = 0.2;
 // Measured 30 December, one at a time, less what the machine takes by itself: up to 7.5 while a city loads, 7.9 with tests that draw on it, 5.5 to 6.2 after those.
 const LOADING = 7.5, DRAWING = 8, LOADED = 6.4; // the shared city, with a test on it that says no number of its own; DRAWING: for the tests that draw on it, see lib/city-page.mjs
+const LIGHT_LOADING = 4.7, LIGHT_LOADED = 4.1; // the lighter city of the tests that say light: true
 // Tests that load the city or draw many large pictures, on all processors at once: only one of these at a time, and none starts while a shared city loads. Beside both parts of houses-drawn, cinematic was
 // not even loaded after 400 s on GitHub (25 December), and alone with smoke it had passed in 140. Beside houses-drawn
 // and blue-hour the shared city was not there after 540 s, and alone in 276 (27 December).
@@ -75,11 +76,12 @@ if (full) {
   process.chdir(dir);
   execFileSync('npm', ['run', 'build'], { stdio: 'inherit' });
 }
-// Tests that use lib/city-page.mjs: one after another on the same loaded page. A second page beside it would save a minute
-// or two: the other tests need the memory. Read after the change of folder above, so that a full run looks at the tests of the commit.
+// Tests that use lib/city-page.mjs: one after another on the same loaded page. Two whole cities do not fit side by side,
+// so a full run on one machine loads a lighter one beside it for those that only watch the streets. On GitHub these use the whole one, so on main they pass in that too. Read after the change of folder above, so that a full run looks at the tests of the commit.
 const SHARE = readdirSync('tests').filter((f) => f.endsWith('.mjs') && readFileSync(join('tests', f), 'utf8').includes("from './lib/city-page.mjs'")).map((f) => f.slice(0, -4));
 const says = (words) => (t) => words.test(readFileSync(join('tests', `${t}.mjs`), 'utf8'));
 const DRAW = SHARE.filter(says(/cityPage\(\{[^}]*draws: true/)); // pictures of the shared city
+const LIGHT = SHARE.filter(says(/cityPage\(\{[^}]*light: true/)); // they need no yards, shops and land beyond the map
 const needs = new Map(readdirSync('tests').filter((f) => f.endsWith('.mjs') && f !== 'run-all.mjs').map((f) => {
   const line = /^\s*\/\/\s*run-all\b.*$/im.exec(readFileSync(join('tests', f), 'utf8'))?.[0].trim();
   const [ok, s, gb] = /^\/\/ run-all: (?!,)(?:(\d+(?:\.\d+)?) s)?(?:(?:, |(?<=: ))(\d+(?:\.\d+)?) GB)?$/.exec(line ?? '') ?? [];
@@ -132,9 +134,9 @@ const memoryKills = () => { try { return Number(/^oom_kill (\d+)/m.exec(readFile
 // to the tests that load the city after it: so both ways are tested. Cinematic has files of its own, and works them out itself.
 let handedOn = false;
 /** Loads the city for the tests that share it. Without one (it failed) each of them loads its own, and says what is wrong. */
-async function openCity() {
-  const t0 = Date.now(), kills = memoryKills(), dir = copy('city-page'), kept = full && !handedOn ? join(dir, 'baked.json') : '';
-  const child = spawn(process.execPath, ['tests/lib/city-page.mjs', String(await nextPort())], { cwd: dir, env: { ...process.env, KEEP_BAKED: kept, TEST_PORT: await nextPort() }, stdio: ['ignore', 'pipe', 'inherit'], detached: true });
+async function openCity(light) {
+  const t0 = Date.now(), kills = memoryKills(), dir = copy('city-page'), kept = full && !light && !handedOn ? join(dir, 'baked.json') : '';
+  const child = spawn(process.execPath, ['tests/lib/city-page.mjs', String(await nextPort()), ...(light ? ['light'] : [])], { cwd: dir, env: { ...process.env, KEEP_BAKED: kept, TEST_PORT: await nextPort() }, stdio: ['ignore', 'pipe', 'inherit'], detached: true });
   running.add(child);
   const city = await new Promise((r) => {
     let said = '';
@@ -142,7 +144,7 @@ async function openCity() {
     child.stdout.on('data', (d) => { said += d; const page = /^CITY_PAGE=(.*)$/m.exec(said)?.[1]; if (page) { clearTimeout(timer); r(page); } });
     child.on('exit', () => { clearTimeout(timer); r(null); });
   });
-  console.log(`\n===== ${city ? 'loaded' : 'FAILED to load'} the city for the tests that share it in ${Math.round((Date.now() - t0) / 1000)} s`);
+  console.log(`\n===== ${city ? 'loaded' : 'FAILED to load'} the ${light ? 'lighter ' : ''}city for the tests that share it in ${Math.round((Date.now() - t0) / 1000)} s`);
   if (city && kept) { console.log(`Handed on to the next: ${keepBaked('dist', JSON.parse(readFileSync(kept, 'utf8'))).join(', ')}`); handedOn = true; }
   const profile = city && join(JSON.parse(city).log, '..');
   if (city) folders.add(profile);
@@ -173,11 +175,14 @@ async function run({ test, part, parts }, city, suffix = '', limit = LIMIT) {
 }
 
 const results = [], again = [], room = freeMemory() - 1 || Infinity; // GB for the tests; Infinity: not known
-/** Runs these tests, `jobs` at a time. The first job has the shared city. */
+/** Runs these tests, `jobs` at a time. The first job has the shared city, the second the lighter one. */
 async function runAll(names) {
   const queue = names.flatMap((test) => Array.from({ length: PARTS[test] ?? 1 }, (_, i) => ({ test, part: i + 1, parts: PARTS[test] ?? 1 })));
-  queue.sort((a, b) => seconds(b.test) - seconds(a.test));
-  const drawing = queue.filter(({ test }) => DRAW.includes(test)), plain = queue.filter(({ test }) => SHARE.includes(test) && !DRAW.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
+  const first = (t) => PAINTERS.includes(t) * 1000 + seconds(t); // those that must not run side by side would be left over at the end
+  queue.sort((a, b) => first(b.test) - first(a.test));
+  const drawing = queue.filter(({ test }) => DRAW.includes(test)), light = queue.filter(({ test }) => LIGHT.includes(test)), plain = queue.filter(({ test }) => SHARE.includes(test) && !DRAW.includes(test) && !LIGHT.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
+  // Only where both fit, and worth its loading.
+  if (!full || jobs < 2 || room < LOADING + LIGHT_LOADED || light.reduce((sum, { test }) => sum + seconds(test), 0) < 150) plain.push(...light.splice(0));
   const done = (result) => (full && result.memory ? again : results).push(result); // CI stays strict: there the memory is part of the test
   let painting = 0, busy = 0, taken = 0, wanted = 0; // painting: PAINTERS that run and cities that load. busy: tests that run and cities that load. GB: by what runs, and by a city that waits for its turn, before which nothing else starts
   const fits = (gb) => taken < 0.01 || taken + gb <= room; // 0.01: adding and subtracting leaves a trace
@@ -201,18 +206,18 @@ async function runAll(names) {
     let city = null, held = 0, failed = 0; // held: GB, by the city; failed: cities that did not load
     const hold = (gb) => { taken += gb - held; held = gb; };
     const close = () => { city?.close(); city = null; hold(0); };
-    const left = () => (job ? [] : [...drawing, ...plain]);
+    const left = () => [[...drawing, ...plain], light][job] ?? [], [loading, loaded] = job ? [LIGHT_LOADING, LIGHT_LOADED] : [LOADING, LOADED];
     while (left().length) {
       if (!city) {
-        wanted += LOADING;
-        while (!fits(LOADING)) await pause();
-        wanted -= LOADING;
-        hold(LOADING);
-        if (left().length > 1) { busy++; painting++; city = await openCity(); busy--; painting--; if (!city.page) failed++; } // else the test loads one itself
+        wanted += loading;
+        while (!fits(loading)) await pause();
+        wanted -= loading;
+        hold(loading);
+        if (left().length > 1) { busy++; painting++; city = await openCity(job > 0); busy--; painting--; if (!city.page) failed++; } // else the test loads one itself
       }
-      const draws = drawing.length > 0, next = (draws ? drawing : plain).shift();
-      if (city?.page) { // without one the test loads a city itself, for which LOADING is held
-        const need = Math.max(draws ? DRAWING : LOADED, needs.get(next.test).gb ?? 0), more = Math.max(0, need - held);
+      const draws = !job && drawing.length > 0, next = (job ? light : draws ? drawing : plain).shift();
+      if (city?.page) { // without one the test loads a city itself, for which there is room by now
+        const need = Math.max(draws ? DRAWING : loaded, needs.get(next.test).gb ?? 0), more = Math.max(0, need - held);
         wanted += more;
         while (more && busy && !fits(more)) await pause(); // busy: something runs that will make room
         wanted -= more;
