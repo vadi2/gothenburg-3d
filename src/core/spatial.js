@@ -1,7 +1,7 @@
 // Uniform grid spatial index used for collision, nearest-road lookup, etc.
 const EMPTY = [], SHORT = 8;
 /** A copy of a typed list with room for twice as much. */
-const doubled = (list) => { const more = new list.constructor(list.length * 2); more.set(list); return more; };
+export const doubled = (list) => { const more = new list.constructor(list.length * 2); more.set(list); return more; };
 
 export class Grid {
   constructor(cell = 40) {

@@ -18,6 +18,9 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
 # "c", "sc", "w" (dm), "s" (the surface, as in path_surfaces.py), "ln" and "np" (as in no_pavements.py) are set as they stand; "sc", "s" or "f": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there. "new": the map has no such path.
 SEEN = [
+    # Skansen Kronan: the paths behind the cannons end before them; the map has them run through the cannons, where the photo has grass (T01)
+    {"ends": [(-694.6, 1203.2), (-705.9, 1199.1)], "line": [(-694.6, 1203.2), (-693.8, 1200.6), (-693.6, 1198.6), (-693.7, 1197.0), (-694.0, 1195.5), (-695.1, 1192.7), (-698.0, 1189.4)]},
+    {"ends": [(-699.9, 1240.3), (-711.3, 1204.8)], "line": [(-699.9, 1240.3), (-703.1, 1237.5), (-706.6, 1232.1), (-708.5, 1229.7), (-713.8, 1226.9), (-718.1, 1224.5), (-718.7, 1224.2), (-722.9, 1219.9), (-724.2, 1217.5)]},
     # Centralstationen: the low strips between the tracks, for the carts of those who work there: no streets, and no tyre marks (T24, src/features/train-platforms.js)
     {"ends": [(397.5, -209.4), (669.4, -296.1)], "drop": True}, {"ends": [(386.1, -243.7), (557.5, -299.7)], "drop": True}, {"ends": [(391.9, -226.1), (663.7, -309.6)], "drop": True},
     # The lanes of the bus station at Heden: asphalt like all the ground there, where the map has pavers
@@ -282,6 +285,17 @@ SEEN = [
     {"ends": [(-460.8, 1242.3), (-395.4, 1149.1)], "c": "path", "s": 2, "f": None, "w": 24, "line": [
         (-460.8, 1242.3), (-458.7, 1239.3), (-454.8, 1234.8), (-450.6, 1230.6), (-446.5, 1226.1), (-434.7, 1212.5), (-430.6, 1208.2), (-426.7, 1203.5), (-422.6, 1199.3),
         (-418.7, 1194.7), (-410.8, 1185.8), (-406.4, 1181.6), (-403.2, 1177.0), (-401.3, 1171.3), (-395.4, 1149.1)]},
+    # The same south of it: a photo from the street of December 2024 shows parking bays, setts with trees and pale slabs up to the wall, no line and no bike painted. As far as (-540.2, 1372.9) the houses stand farther back
+    {"ends": [(-594.0, 1490.8), (-460.8, 1242.3)], "split": (-540.2, 1372.9)},
+    {"ends": [(-594.0, 1490.8), (-540.2, 1372.9)], "c": "path", "s": 2, "f": None, "w": 34, "line": [
+        (-594.0, 1490.8), (-590.1, 1486.1), (-586.6, 1481.2), (-583.4, 1476.2), (-580.9, 1472.1), (-577.1, 1465.9), (-574.5, 1461.3), (-572.1, 1456.8), (-569.3, 1451.4),
+        (-566.9, 1446.1), (-563.7, 1439.0), (-557.5, 1426.2), (-553.0, 1415.1), (-549.4, 1403.6), (-547.2, 1395.9), (-541.6, 1376.6), (-540.2, 1372.9)],
+     "at": {(-582.4, 1471.2): (-580.9, 1472.1), (-576.0, 1460.5): (-574.5, 1461.3), (-573.5, 1456.0): (-572.1, 1456.8), (-570.6, 1450.8): (-569.3, 1451.4), (-568.1, 1445.5): (-566.9, 1446.1)}},
+    {"ends": [(-540.2, 1372.9), (-460.8, 1242.3)], "c": "path", "s": 2, "f": None, "w": 24, "line": [
+        (-540.2, 1372.9), (-538.1, 1365.3), (-536.3, 1359.4), (-532.2, 1343.9), (-531.3, 1341.8), (-529.4, 1337.4), (-527.4, 1330.8), (-526.7, 1327.4), (-520.2, 1314.3),
+        (-515.5, 1305.4), (-512.6, 1300.2), (-510.4, 1296.8), (-504.7, 1289.3), (-499.3, 1282.6), (-497.9, 1281.2), (-491.4, 1273.5), (-485.6, 1266.4), (-483.3, 1262.1),
+        (-481.0, 1256.6), (-480.0, 1254.9), (-477.1, 1251.4), (-470.4, 1245.2), (-466.5, 1245.3), (-464.3, 1244.2), (-462.4, 1243.5), (-460.8, 1242.3)],
+     "at": {(-530.5, 1342.1): (-531.3, 1341.8), (-528.7, 1337.6): (-529.4, 1337.4), (-526.4, 1327.5): (-526.7, 1327.4), (-504.4, 1289.5): (-504.7, 1289.3)}},
     # Stora Badhusgatan before Merkurhuset: a one-way lane of asphalt along the kerb, 1.6 m, then a row of eight trees, then slabs for walking (the city's aerial photo of 2025).
     # Its kerb goes on from the wider path before it, the line does not.
     {"ends": [(-597.8, 321.2), (-686.3, 432.4)], "split": (-654.1, 386.3)},
