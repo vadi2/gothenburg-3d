@@ -4,6 +4,7 @@
 
 const SELDOM = 8, SOME = 5000; // a property that fewer than one in so many have is their own; so many rows at a time
 const EMPTY = -(2 ** 31);
+const own = (row, key, value) => Object.defineProperty(row, key, { value, writable: true, enumerable: true, configurable: true });
 
 /** Generator, pauses often. columns: { key, parts?, has(i), next(i) }: next is called once, in order, for each row that has(i). With `parts` the numbers are whole ones, and the row's is a `parts`th of it. many: how many rows have it. */
 export function* lightRows(n, columns) {
@@ -19,12 +20,30 @@ export function* lightRows(n, columns) {
     for (let i = 0; i < n; i++) { if (has(i)) all[i] = next(i); if (i % SOME === SOME - 1) yield; }
     Object.defineProperty(Row.prototype, key, {
       get: parts ? function () { const v = all[this._row]; return v === EMPTY ? undefined : v / parts; } : number ? function () { const v = all[this._row]; return v === v ? v : undefined; } : function () { return all[this._row]; },
-      set(value) { Object.defineProperty(this, key, { value, writable: true, enumerable: true, configurable: true }); },
+      set(value) { own(this, key, value); },
     });
   }
   /** A plain object like it. */
   Object.defineProperty(Row.prototype, 'toJSON', { value() { const o = { ...this }; delete o._row; for (const k of keys) if (this[k] !== undefined) o[k] = this[k]; return o; } });
   return rows;
+}
+
+/** A class of light rows that are made one at a time: const Piece = lightClass('x', 'z'), p = new Piece(1.5, 2). These numbers are in the shared column, whatever else is written to p is its own. */
+export function lightClass(...keys) {
+  const wide = keys.length;
+  let all = new Float64Array(1024 * wide), n = 0;
+  class Row {
+    constructor(...numbers) {
+      if (n + wide > all.length) { const more = new Float64Array(2 * all.length); more.set(all); all = more; }
+      all.set(numbers, n);
+      this._row = n; n += wide;
+    }
+  }
+  keys.forEach((key, k) => Object.defineProperty(Row.prototype, key, {
+    get() { return all[this._row + k]; },
+    set(value) { own(this, key, value); },
+  }));
+  return Row;
 }
 
 /** Generator: the same list as light rows. without: names of properties nobody needs any more. */

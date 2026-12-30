@@ -2,7 +2,7 @@
 // Usage: node tests/light-rows.mjs. No browser and no build.
 // run-all: 1 s
 import assert from 'node:assert/strict';
-import { lighten } from '../src/core/light-rows.js';
+import { lightClass, lighten } from '../src/core/light-rows.js';
 
 const run = (work) => { let step; do step = work.next(); while (!step.done); return step.value; };
 let bad = 0;
@@ -27,4 +27,10 @@ check('what is written to one is its own', () => {
 });
 check('toJSON() gives a plain object like it', () => assert.deepEqual(rows[50].toJSON(), { x: plain[50].x, sp: 2, street: false, crown: true, slim: 0.55 }));
 check('a list of none', () => assert.deepEqual(run(lighten([])), []));
+check('made one at a time, they keep their numbers while the column grows', () => {
+  const Piece = lightClass('x', 'len'), Other = lightClass('x'), pieces = plain.map((p, i) => Object.assign(new Piece(p.x, i / 3), { kind: i })), other = new Other(0.25);
+  pieces.forEach((p, i) => assert.deepEqual([p.x, p.len, p.kind], [plain[i].x, i / 3, i]));
+  pieces[1].x = 9;
+  assert.deepEqual([pieces[0].x, pieces[1].x, pieces[1].len, pieces[2].x, other.x], [plain[0].x, 9, 1 / 3, plain[2].x, 0.25]);
+});
 process.exit(bad ? 1 : 0);
