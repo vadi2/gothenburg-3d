@@ -27,6 +27,7 @@ STEP = 1.3      # m that the ground has to differ between the two sides of a wal
 WRONG = 0.6     # m that the foot has to be too high in the game
 MOST = 8.0      # m: more is a pit that was being dug in 2022, not a wall
 PIT = (-1.0, 25.0)  # below that height the scan shows a pit too: no wall within so many m of one counts
+DEEP = (-3.0, 10.0, 16.0)  # one that goes below the first: up to so many m from it the ground stays as it is, or its slope would come into the street, and beyond the last it is free
 MOST_OFF = 2.5  # m that lanes may be off the scan for that: more, and they pass over or under something
 FEWEST = 3      # places, 2 m apart, with that fault within TOGETHER of each other: fewer are not worth a patch
 TOGETHER = 7.0  # m
@@ -224,7 +225,9 @@ def main(data, raw, area=AREA):
     turn = np.arange(8) * np.pi / 4
     ring = np.vstack([[[0, 0]], np.c_[np.cos(turn), np.sin(turn)] * SHIFT, np.c_[np.cos(turn), np.sin(turn)] * SHIFT / 2])
     spots = (p[:, None] + ring).reshape(-1, 2)
-    y = np.maximum(scan(spots), 0)  # as low as the city's ground goes
+    y = scan(spots)
+    pit = spots[y < DEEP[0]]
+    y = np.maximum(y, 0)  # as low as the city's ground goes
     tree = shapely.STRtree(houses)
     y[tree.query(shapely.points(spots), predicate="intersects")[0]] = np.nan
     y = y.reshape(len(p), -1)
@@ -246,6 +249,8 @@ def main(data, raw, area=AREA):
     much = 1 - fade(cKDTree(foot).query(p)[0], REACH)
     much *= 1 - fade(away, (INSIDE, INSIDE + 2))
     much *= fade(shapely.distance(water, points), SHORE)
+    if len(pit):
+        much *= fade(cKDTree(pit).query(p)[0], DEEP[1:])
     bed = 1 - fade(np.abs(want - old), BED)  # a lane that is no better than the slope it lies on does not count
     for s, line in segments:
         under = s.get("br") or s.get("tu")

@@ -26,6 +26,9 @@ for (const [name, x, z, dx, dz, step] of [
   const at = (m) => T.heightAt(x + dx * m, z + dz * m), front = Array.from({ length: 2 * FRONT + 1 }, (_, n) => at(n / 2)), off = Math.max(...front) - Math.min(...front), up = at(-BACK) - at(0);
   check(name, onSharp(T, x, z) && off < LEVEL && up > step, `${off.toFixed(2)} m of difference over ${FRONT} m in front, ${up.toFixed(1)} m up behind`);
 }
+// The scan is of 2022, when the railway's pit was open at the foot of Kvarnberget: its edge must not come into the game.
+const pit = Math.min(...Array.from({ length: 12 }, (_, n) => T.heightAt(-184 + 1.5 * n, -276.5)));
+check('no trench where the scan shows a building pit', pit > 2.5, `${pit.toFixed(1)} m at the lowest`);
 // The cells round one with sharp patches have patches of the other kind or none: a file that got only one of the two anew has a crack there.
 const { cols, cell, x0, z0, fine } = T, ASIDE = 1e-4;
 let crack = 0, cells = 0;
