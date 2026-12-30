@@ -13,6 +13,7 @@ import { Grid } from '../core/spatial.js';
 import { onSharp } from '../core/height-field.js';
 import { KERBED } from '../core/road-width.js';
 import { nearKerb, pavementWidth } from '../core/near-kerb.js';
+import { wideStop } from '../features/trams/wide-stops.js';
 
 const MEET = 6; // m between two lines of one kind that belong to the same garden, a drive between them at most: one paint, one height
 const STEP = 0.8, SHORTEST = 0.7, LONGEST = 9; // m
@@ -135,6 +136,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
       const p = beside(ctx, at, kind, inner && kind !== 'hedge'), mine = []; // m, how high a wall stands
       if (kind === 'wall' && at.every((v, i) => i % 2 || inBox(RIM, v, at[i + 1]))) continue; // features/keillers-pond.js builds it
       if (kind === 'wall' && at.every((v, i) => i % 2 || inBox(SILL_WALLS, v, at[i + 1]))) continue; // features/park-brook.js builds them
+      if (kind === 'wall' && at.every((v, i) => i % 2 || wideStop(v, at[i + 1], 1, 0))) continue; // the kerb of a broad platform: features/tram-platforms.js builds it
       if ((look === 'railing' || kind === 'wall') && at.every((v, i) => i % 2 || inBox(MAZE_BOX, v, at[i + 1]))) continue; // hedges there
       if (kind === 'wall' && BRICKWORK.some((b) => at.every((v, i) => i % 2 || inBox(b, v, at[i + 1])))) continue;
       let luck = hash(at[0], at[1], 41);

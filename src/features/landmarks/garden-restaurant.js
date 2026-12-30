@@ -1,7 +1,7 @@
 // The restaurant and concert hall in Trädgårdsföreningen, 1998: a long flat box in battens of larch gone silver, shut towards the traffic on Nya Allén,
 // all glass towards the park behind a veranda, whose outer side is a lattice ten metres high with climbers. Outline from the map; the street front, the
 // lattice, terrace wall, fence and awnings are read off photos (looked at only), the height of the lattice and the depth of the veranda are published.
-// Guesses: widths along the street front, the two ends, the roof, the depth of the terrace, where the climbers hang. The name, the letters and the
+// Guesses: widths along the street front, the two ends, the slope of the roof, the depth of the terrace, where the climbers hang. The name, the letters and the
 // banner are left out. Local frame: x along the house, Nya Allén at +z, the park at -z, y = 0 at the porch.
 import { C, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
@@ -54,9 +54,9 @@ function restaurant(p, f, drop) {
     laths(f, e, 0, e.len, 0.15, TOP - 0.1, [door], { seed: e.n[0] * 40 });
     f.window(...on(e, t), ...e.n, 0.05, 2, 2.3, { door: true, glass: paint('#4d4a46', 'wood'), bar: STEEL, frame: STEEL, fw: 0.08, out: 0.1, bars: [1, 0], fan: false });
   }
-  // Flat roof of felt over house and veranda, a pale metal edge, ventilation.
+  // Flat roof of pale sheet over house and veranda, a pale metal edge, ventilation.
   const roof = rect(-X, X, Z0, Z1);
-  f.quad(C.roofing, ...roof.map(([x, z]) => [x, TOP + 0.06, z]), [0, 1, 0]); f.quad(LARCH, ...rect(-X, X, Z0, GLASS).map(([x, z]) => [x, TOP - 0.06, z]), [0, -1, 0]);
+  f.quad(paint('#8896a0', 'copper'), ...roof.map(([x, z]) => [x, TOP + 0.06, z]), [0, 1, 0]); f.quad(LARCH, ...rect(-X, X, Z0, GLASS).map(([x, z]) => [x, TOP - 0.06, z]), [0, -1, 0]);
   f.band(roof, TOP - 0.08, TOP + 0.22, 0.12, EDGE); edges(roof).forEach((e) => f.back(...on(e, e.len / 2), ...e.n, e.len, TOP, TOP + 0.22, EDGE));
   for (const [x, z, w, d, h] of [[-19, 3, 7, 3.4, 1.5], [-8.5, 5.5, 3, 2.4, 1.1], [9, 2, 9, 3.6, 1.6], [22, 6, 3.2, 3.2, 1.2]]) { const r = rect(x - w / 2, x + w / 2, z - d / 2, z + d / 2); f.walls(r, TOP, TOP + h, UNIT); f.quad(UNIT, ...r.map(([a, b]) => [a, TOP + h, b]), [0, 1, 0]); f.band(r, TOP + h * 0.35, TOP + h * 0.7, 0.03, STEEL); }
   for (let i = 0; i < 9; i++) p.cyl(0.28, 0.28, 0.7, 10, UNIT, -28 + i * 6.9, TOP + 0.4, -4 + (i % 3) * 2.4);

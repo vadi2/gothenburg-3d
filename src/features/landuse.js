@@ -6,7 +6,7 @@ import { Grid } from '../core/spatial.js';
 import { groundSink } from '../core/terrain-mesh.js';
 
 const only = new URLSearchParams(location.search).get('only');
-const early = only && !only.split(',').includes('landuse') ? null : inWorker();
+let early = only && !only.split(',').includes('landuse') ? null : inWorker();
 early?.catch(() => {}); // reported by init
 
 async function inWorker() {
@@ -32,6 +32,7 @@ export default {
       console.warn(`landuse worker: ${err.message}; building on the main thread`);
       return landuseMesh((await ctx.load('landuse')).landuse);
     });
+    early = null; // or all of it would stay, though terrain-drape.js makes a mesh of its own
     const g = new THREE.BufferGeometry();
     for (const [name, array] of Object.entries(mesh)) g.setAttribute(name, new THREE.BufferAttribute(array, 3));
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
