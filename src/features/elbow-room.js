@@ -88,7 +88,7 @@ export function elbowRoom(ctx, inDoorway = () => false) {
       grown = !!ctx.postAt;
     },
     add(it, parts) {
-      for (const b of barsOf(it, parts)) b.push(room.count++), grid.insert(b, Math.min(b[0], b[2]) - b[4], Math.min(b[1], b[3]) - b[4], Math.max(b[0], b[2]) + b[4], Math.max(b[1], b[3]) + b[4]);
+      for (const b of barsOf(it, parts)) grid.insert([b[0], b[1], b[2], b[3], b[4], room.count++] /* push() would leave room for 20 more */, Math.min(b[0], b[2]) - b[4], Math.min(b[1], b[3]) - b[4], Math.max(b[0], b[2]) + b[4], Math.max(b[1], b[3]) + b[4]);
     },
     /** Does it stand free? Of the first `among` bars only, for those who don't wait until everything is in. */
     fits: (it, parts, among = Infinity) => barsOf(it, parts).every((b) => {

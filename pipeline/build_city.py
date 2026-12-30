@@ -324,8 +324,12 @@ def main(raw, out):
                 water.append({"r": rg, "c": r.get("class"), "n": (r.get("names") or {}).get("primary")})
         for ln in lines(g):
             water.append({"l": dm(ln.coords), "c": r.get("class")})
-    COVERED = [24081, -34221, 22931, -32841]  # under Grafiska vägen in Mölndal the river runs in a culvert (aerial photo of 2021)
-    water = [w for w in water if w.get("l") != COVERED]
+    COVERED = [[24081, -34221, 22931, -32841],  # under Grafiska vägen in Mölndal the river runs in a culvert (aerial photo of 2021)
+               # Gullbergsån under the motorway at Gårda, under Olskroksmotet and under Partihandelsgatan (aerial photo of 2025)
+               [16704, 12374, 16996, 13100],
+               [17051, 11041, 16727, 11355, 16583, 11646, 16570, 11968, 16704, 12374],
+               [16278, 6173, 17328, 10074, 17282, 10861, 17051, 11041]]
+    water = [w for w in water if w.get("l") not in COVERED]
     for w in water:  # the basin at the north end of Lindholmen's dock holds the dock's water (aerial photo of 2025), it is no pond
         if w["c"] == "water" and w.get("r") and any(abs(x + 14600) < 150 and abs(y - 730) < 150 for x, y in zip(w["r"][0][::2], w["r"][0][1::2])):
             w["c"] = "canal"
