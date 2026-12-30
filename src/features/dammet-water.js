@@ -15,8 +15,8 @@ export default {
     const { THREE } = ctx, map = streaks(THREE), [x, z] = [DAM.a[0], -DAM.a[1]], level = lowWater(ctx.heightAt(x, z));
     const pos = [], uv = [], strength = [];
     // Corners a, b at the start of the flow and c, d (below b, a) at its end: [east, north, m above the water below, how white].
-    const sheet = (a, b, c, d, from, to, wide) => {
-      for (const [p, u, v] of [[a, 0, from], [b, wide, from], [c, wide, to], [a, 0, from], [c, wide, to], [d, 0, to]]) { pos.push(p[0], level + p[2], -p[1]); uv.push(u / 2.4, v / 5); strength.push(1, 1, 1, p[3]); }
+    const sheet = (a, b, c, d, from, to, wide, off = 0) => {
+      for (const [p, u, v] of [[a, 0, from], [b, wide, from], [c, wide, to], [a, 0, from], [c, wide, to], [d, 0, to]]) { pos.push(p[0], level + p[2], -p[1]); uv.push((off + u) / 2.4, v / 5); strength.push(1, 1, 1, p[3]); }
     };
     fall(sheet); pass(sheet); gates(sheet); riffle(sheet);
     const g = new THREE.BufferGeometry();
@@ -60,18 +60,19 @@ function pass(sheet) {
 function gates(sheet) {
   const c = Math.cos(DAM.turn), k = Math.sin(DAM.turn), at = (u, v, y, w) => [DAM.a[0] + u * c - v * k, DAM.a[1] + u * k + v * c, y, w];
   for (const i of [1, 3]) {
-    const [u0, u1] = [DAM.piers[i] + 0.2, DAM.piers[i + 1] - 0.2 || DAM.long], rows = [[0.1, 0.1, 0.9], [1.6, 0.09, 0.8], [5, 0.075, 0]];
+    const [u0, u1] = [DAM.piers[i] + 0.2, DAM.piers[i + 1] - 0.2], rows = [[0.1, 0.1, 0.9], [1.6, 0.09, 0.8], [5, 0.075, 0]];
     for (const j of [0, 1]) { const [a, b] = [rows[j], rows[j + 1]]; sheet(at(u0, ...a), at(u1, ...a), at(u1, ...b), at(u0, ...b), a[0], b[0], u1 - u0); }
   }
 }
 
-/** Broken water over the stones, thinner towards the footbridge: a grid of cells north from the dam, whiter by chance. */
+/** Broken water over the stones, thinner towards the footbridge: a fine grid north from the dam, white in patches. */
 function riffle(sheet) {
-  const [a, b, , c, d] = RUBBLE, U = 9, V = 10, at = (i, j) => {
+  const [a, b, , c, d] = RUBBLE, U = 18, V = 24, at = (i, j) => {
     const t = i / U, f = j / V, p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], q = [d[0] + (c[0] - d[0]) * t, d[1] + (c[1] - d[1]) * t];
-    return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, 0.07, i % U && j % V ? 0.12 + 0.4 * hash01(i * 13 + j * 29) ** 2 : 0];
+    const patch = Math.max(0, hash01(i * 13 + j * 29) * 0.6 + hash01((i >> 1) * 7 + (j >> 1) * 31 + 5) * 0.6 - 0.45);
+    return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, 0.07, i % U && j % V ? patch * (1.5 - f) : 0];
   };
-  for (const i of range(U)) for (const j of range(V)) sheet(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1), j * 2, (j + 1) * 2, 1.8);
+  for (const i of range(U)) for (const j of range(V)) sheet(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1), j * 2.6, (j + 1) * 2.6, 0.9, i * 0.9); // the streaks short, three to a metre: it tumbles
 }
 
 /** Tileable streaks along v, white with holes in the alpha. */

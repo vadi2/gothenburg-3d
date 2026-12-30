@@ -38,7 +38,7 @@ export const DAM = { a: A, b: B, long: LONG, piers: [0, 3.45, 6.9, 10.35, 13.8],
 
 function dammet(s) {
   s.at(E, N, 0);
-  s.finish([POOL, LEAF], 0.25); s.finish([WET], 0.5); s.finish([RAIL, GRATING], 0.45); s.photo([WALL, PALE], 'concrete');
+  s.finish([POOL, LEAF], 0.25); s.finish([WET], 0.5); s.finish([RAIL, GRATING], 0.45); s.photo([WALL, PALE], 'concrete'); s.photo([...STONES, MOSS], 'rock');
   const P = ([e, n], y) => [e - E, n - N, y];
   // The wall of the crest: its top stands out of the water, but not where the river falls over.
   const top = (d) => HIGH + (d > FALL[0] && d < FALL[1] ? -0.06 : 0.12), W = 0.22;
@@ -48,6 +48,10 @@ function dammet(s) {
     s.quad(P(a0, y), P(a1, y), P(b1, y), P(b0, y), wet ? WET : WALL);
     s.quad(P(b1, -0.6), P(b0, -0.6), P(b0, y), P(b1, y), WET);
     s.quad(P(a0, 0.2), P(a1, 0.2), P(a1, y), P(a0, y), WALL);
+  }
+  { // from its end to the first pier of the dam
+    const [a, b] = [CREST[GATES - 1], CREST[GATES]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), [x, y] = [((b[0] - a[0]) / l) * W, ((b[1] - a[1]) / l) * W];
+    s.prism([[a[0] - x - y, a[1] - y + x], [a[0] - x + y, a[1] - y - x], [b[0] + y, b[1] - x], [b[0] - y, b[1] + x]].map(([e, n]) => [e - E, n - N]), -0.6, HIGH + 0.12, WET, WALL);
   }
   // The pools of the fish pass, each a hand lower than the last, with stones across between them.
   let seed = 1;
@@ -91,9 +95,9 @@ function dam(s) {
 
 /** A low rough stone with y its foot. */
 function stone(s, u, v, y, r, h, seed) {
-  const n = 6, turn = hash01(seed) * 6.28, k = hash01(seed + 1) < 0.18 ? MOSS : STONES[Math.floor(hash01(seed + 2) * STONES.length)], long = 0.75 + 0.5 * hash01(seed + 3);
+  const n = 7, turn = hash01(seed) * 6.28, k = hash01(seed + 1) < 0.18 ? MOSS : STONES[Math.floor(hash01(seed + 2) * STONES.length)], long = 0.75 + 0.5 * hash01(seed + 3);
   const ring = (w, q) => range(n).map((i) => { const a = (i / n) * 2 * Math.PI, f = w * r * (0.8 + 0.4 * hash01(seed * 3 + i * 5 + q)), [x, z] = [Math.cos(a) * f * long, Math.sin(a) * f / long]; return [u + x * Math.cos(turn) - z * Math.sin(turn), v + x * Math.sin(turn) + z * Math.cos(turn)]; });
-  s.loft([[ring(1.05, 0), y], [ring(1, 1), y + h * 0.6], [ring(0.55, 2), y + h]], k, k);
+  s.loft([[ring(1.05, 0), y], [ring(1, 1), y + h * 0.45], [ring(0.8, 2), y + h * 0.8], [ring(0.42, 3), y + h]], k, k);
 }
 
 export const DAMMET = { name: 'Dämmet', e: E, n: N, afloat: true, build: (s) => { dammet(s); return []; } };
