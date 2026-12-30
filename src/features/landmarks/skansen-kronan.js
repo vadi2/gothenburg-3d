@@ -69,10 +69,11 @@ function crown(p, y) {
   for (const [x, h] of [[-0.38, 3.16], [0.38, 3.16], [0, 3.65]]) p.ball(0.1, C.gold, x, y + h, 0);
 }
 
+const SUNK = 0.1; // m: bare ground is drawn that much lower than it is
 /** An old cannon on a low four-wheeled carriage; its mouth points to `v` (0 = east, turning towards north). */
 function cannon(p, f, x, z, v) {
-  const c = Math.cos(v), q = -Math.sin(v), g = p.ground(x, z), T = (a, b, h) => [x + c * a - q * b, h, z + q * a + c * b];
-  const y0 = p.ground(x - c * 0.8, z - q * 0.8), y1 = p.ground(x + c * 0.8, z + q * 0.8), L = (a, b, h) => T(a, b, h + (Math.abs(y1 - y0) < 0.6 ? y0 + ((y1 - y0) * (a + 0.8)) / 1.6 : g));
+  const c = Math.cos(v), q = -Math.sin(v), soil = (a, b) => p.ground(a, b) - SUNK, g = soil(x, z), T = (a, b, h) => [x + c * a - q * b, h, z + q * a + c * b];
+  const y0 = soil(x - c * 0.8, z - q * 0.8), y1 = soil(x + c * 0.8, z + q * 0.8), L = (a, b, h) => T(a, b, h + (Math.abs(y1 - y0) < 0.6 ? y0 + ((y1 - y0) * (a + 0.8)) / 1.6 : g));
   const tube = [[-1.18, 0.1], [-1.05, 0.2], [-0.98, 0.235], [-0.4, 0.215], [-0.38, 0.19], [0.5, 0.165], [0.52, 0.18], [1.32, 0.13], [1.42, 0.17], [1.52, 0.165]], up = (a) => 0.88 + (a + 0.3) * 0.05;
   for (let i = 1; i < tube.length; i++) p.limb(L(tube[i - 1][0], 0, up(tube[i - 1][0])), L(tube[i][0], 0, up(tube[i][0])), tube[i - 1][1], tube[i][1], IRON, 10);
   p.limb(L(1.515, 0, up(1.5)), L(1.525, 0, up(1.5)), 0.075, 0.075, DARK, 8);
@@ -96,8 +97,9 @@ function rock(p, f, x, z, rx, rz, h, rand) {
   for (let i = 0; i < N; i++) f.tri(ROCK, rings[2][i], rings[2][(i + 1) % N], top, [0, 1, 0]);
 }
 
-const BATTERY = [[-701.6, 1198.3, 0.2], [-700.6, 1194.7, 0.15], [-700.3, 1191.2, 0.2], [-714.6, 1203.2, 2.5], [-718.5, 1205.7, 2.45], [-722.3, 1208, 2.55]].map(([x, z, v]) => [x - X, z - Z, v]);
-const MAST = [-690.9 - X, 1190.9 - Z], DISH = [-688.6 - X, 1203.4 - Z, 2.5], BOULDER = [-697.3 - X, 1249.2 - Z, 1.7, 2.6];
+// All as on the aerial photo of 2025: the cannons stand behind the ramparts, mouths outwards.
+const BATTERY = [[-701.5, 1187.2, 2.72], [-702.4, 1192.2, 2.72], [-703.3, 1198.6, 2.72], [-714.1, 1208.7, 2.22], [-716.9, 1210.2, 2.22], [-719.6, 1214.2, 2.22]].map(([x, z, v]) => [x - X, z - Z, v]);
+const MAST = [-693.4 - X, 1187.9 - Z], DISH = [-694.4 - X, 1208.5 - Z, 2.2], BOULDER = [-697.3 - X, 1249.2 - Z, 1.7, 2.6];
 const round = (x, z, rx, rz = rx, n = 10) => Array.from({ length: n }, (_, i) => [x + Math.cos((i / n) * Math.PI * 2) * rx, z + Math.sin((i / n) * Math.PI * 2) * rz]);
 const long = ([x, z, v]) => [[-1.2, -0.45], [1.4, -0.45], [1.4, 0.45], [-1.2, 0.45]].map(([a, b]) => [x + Math.cos(v) * a + Math.sin(v) * b, z - Math.sin(v) * a + Math.cos(v) * b]);
 
