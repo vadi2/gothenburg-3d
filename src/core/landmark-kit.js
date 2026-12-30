@@ -562,10 +562,30 @@ vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {
   float film = level > 0.0 ? smoothstep(0.42, 0.62, 0.7 * sNoise(vSurf * 0.55 + 23.0) + 0.3 * sNoise(vSurf * 2.3 + 4.0)) : 0.0; // puddles, with damp stone between
   return c * mix(1.0, mix(0.86, mix(0.62, 0.45, film), level), uRain) + uRain * level * pow(uHorizon, vec3(2.2)) * (0.03 + glance * mix(0.1, 0.42, film));
 }
+// How bright a lit hall is behind its pane, seen from the street: a wall 11 m in, pillars and beams before it, and rows of hanging lamps.
+float hall(vec3 v, vec3 n) {
+  vec3 Y = viewMatrix[1].xyz;
+  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = (1.0 - smoothstep(0.1, 0.35, px)) * step(abs(dot(n, Y)), 0.3), glow = 0.42 + 0.6 * sNoise(vSurf * 0.45 + 11.0);
+  if (near <= 0.0) return glow; // from afar, and in glass roofs
+  vec2 into = -vec2(dot(v, cross(Y, n)), dot(v, Y)) / max(dot(v, n), 0.2), back = vSurf + into * 11.0;
+  float light = 0.2 + 0.28 * sNoise(back * 0.22 + 5.0) + 0.1 * sNoise(back * 1.3 + 41.0);
+  for (int i = 2; i >= 0; i--) { // from the back to the front: what is nearer hides what is behind it
+    float deep = 1.5 + 3.5 * float(i), soft = px * (1.0 + 0.12 * deep) + 0.02;
+    vec2 at = vSurf + into * (deep + 1.2), hang = vec2((fract(at.x / 3.0) - 0.5) * 3.0, fract(at.y / 5.0) * 5.0 - 3.3);
+    if (i > 0) {
+      vec2 q = vSurf + into * deep, bar = vec2(abs(fract(q.x / 6.0) - 0.5) * 6.0 - 0.17, abs(fract(q.y / 5.0) - 0.88) * 5.0 - 0.13);
+      light = mix(0.17 + 0.05 * float(i), light, smoothstep(-soft, soft, min(bar.x, bar.y)));
+    }
+    float d = length(hang * vec2(1.0, 1.3)), cord = smoothstep(soft, 0.0, abs(hang.x)) * step(0.0, hang.y) * step(hang.y, 1.0);
+    light *= 1.0 - 0.35 * cord * smoothstep(0.06, 0.02, px);
+    light += (1.5 * (1.0 - smoothstep(0.17, 0.19 + soft, d)) + 0.42 * exp(-d * 1.7)) * (1.0 - 0.15 * float(i));
+  }
+  return mix(glow, light, near);
+}
 // How bright a lit room is behind its pane: cupboards and shelves along a back wall 4 m in, and a row of lamps half way.
 float room(vec3 v, vec3 n) {
   vec3 Y = viewMatrix[1].xyz;
-  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = (1.0 - smoothstep(0.08, 0.3, px)) * step(abs(dot(n, Y)), 0.3) * vRoom; // not in glass roofs
+  float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = (1.0 - smoothstep(0.08, 0.3, px)) * step(abs(dot(n, Y)), 0.3); // not in glass roofs
   if (near <= 0.0) return 0.42 + 0.6 * sNoise(vSurf * 0.45 + 11.0);
   vec2 into = -vec2(dot(v, cross(Y, n)), dot(v, Y)) / max(dot(v, n), 0.2), back = vSurf + into * 4.0, mid = vSurf + into * 2.0;
   float y = fract(back.y / 3.5) * 3.5, storey = floor(back.y / 3.5), soft = px * 1.5 + 0.03;
@@ -594,7 +614,7 @@ vec3 nightLight(vec3 c, vec3 v, vec3 n) {
   if (k == 20) return c * vec3(0.5, 0.32, 0.17) * vWall;
   if (k == 9) return vec3(0.95, 0.40, 0.10) * 0.8;
   if (k == 14) return vec3(0.0);
-  if (k == 15) return vec3(1.0, 0.56, 0.22) * room(v, n);
+  if (k == 15) return vec3(1.0, 0.56, 0.22) * (vRoom > 0.5 ? room(v, n) : hall(v, n));
   if (k == 4 && vPane > 0.5) return c * vec3(-0.18, 0.6, 1.5) * (0.4 + 2.4 * pow(sNoise(vSurf * 0.22 + 3.0), 3.0)); // kind 36: a roof of sheets in blue light, brighter where a lamp stands
   if (k == 10 && vPane > 5.5) return c * vec3(0.95, 1.05, 0.1) * mix(0.28, 0.95, clamp(vSpot.y / 3.4, 0.0, 1.0)); // kind 202: a wall under yellow-green lamps 3 m up
   if (k == 10 && vPane > 3.5) return vPane > 4.5 ? vec3(-0.02, 0.07, 0.75) : vec3(0.6, 0.95, 1.5); // kinds 170 and 138: a glowing blue board, and the white letters on it
