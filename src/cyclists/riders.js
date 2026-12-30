@@ -211,7 +211,7 @@ export function think(r, movers, cars, post, light = () => null) {
       const held = first.queues ? first : met.find((m) => m.queues); // also when somebody on foot stands between them
       if (held) { r.held = held.who.held - 1; r.wait = r.past = 0; } else if (r.past) r.wait = 0; else if (r.v < 0.6) r.wait++;
       if (r.wait > 20) { r.wait = 0; r.past = 25; }
-      const ahead = r.past ? rolls : first; // r.past: nobody waits for ever, but whoever set off in front of r is not ridden through
+      const ahead = r.past ? rolls : first; // r.past: nobody waits for ever, but whoever set off in front of r is followed
       if (ahead) {
         const on = Math.max(0, ahead.on), gap = ahead.a - 1.9; // m to spare: less than none, and r falls back
         r.limit = Math.min(r.limit, Math.max(0, on + gap * 0.8), Math.sqrt(on * on + 4 * Math.max(0, gap))); // the second: can still stop if the one in front does

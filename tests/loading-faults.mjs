@@ -19,10 +19,11 @@ const fast = (p, ...never) => p.addInitScript((never) => {
   }, 100);
 }, never);
 {
-  const { page, errors, said } = await open(`?t=13&only=${FEW},buildings`, async (p) => { await fast(p, 'roofs.bin', 'roofs.json', 'buildings'); await p.route('**/data/roofs.bin', () => {}); await p.route('**/data/roofs.json', () => {}); });
+  const { page, errors, said } = await open(`?t=13&only=${FEW},buildings`, async (p) => { await fast(p, 'roofs.bin', 'roofs.json'); await p.route('**/data/roofs.bin', () => {}); await p.route('**/data/roofs.json', () => {}); });
   await gameReady(page);
   check('a file that never comes does not keep the game from starting', !(await shown(page)) && !errors.length, errors.join());
-  check('and houses without roof colours are still there', await page.evaluate(() => window.__game.ctx.buildings?.data.length > 1000));
+  const [houses, faults] = await page.evaluate(() => [window.__game.ctx.buildings?.data.length, window.__game.errors.join()]); // faults: also a worker that was given up
+  check('and houses without roof colours are still there', houses > 1000 && !faults, faults);
   check('and the console says which', said.some((t) => /roofs\.(bin|json)/.test(t)), said.filter((t) => /loading|roofs/.test(t)).join(' | '));
   await page.context().close();
 }
