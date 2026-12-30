@@ -8,6 +8,9 @@ import { captionOf, compareWords, detailOf, GAP, halfWidth, view } from './viewe
 
 window.__inSwedish(sv);
 
+// Opened from the game, this tab got a copy of its storage, with the mark of a running game (index.html): the next game in this tab would take it for one that crashed.
+try { sessionStorage.removeItem('gothenburg3d.running'); } catch { /* no storage, no mark */ }
+
 const STEP = 10;
 const $ = (id) => document.getElementById(id);
 
@@ -16,10 +19,10 @@ let room = STEP, touched = false;
 let only = /^\w+$/.exec(new URLSearchParams(location.search).get('agent') ?? '')?.[0] ?? '';
 const wantedId = Number(/^#u(\d+)$/.exec(location.hash)?.[1]); // the game links to one entry; NaN without one
 const isWanted = (u) => u.id === wantedId;
-let seeking = false;
+let seeking = false, jumped = false, missing = false; // missing: GitHub was asked, and the wanted one is in no list
 
 const feed = createFeed('', { onChange({ restarted }) {
-  if (restarted || (!touched && scrollY < 80)) shownTo = Infinity;
+  if (restarted || (!touched && !jumped && scrollY < 80)) shownTo = Infinity;
   render();
 } });
 
@@ -83,11 +86,24 @@ function card(u) {
 /** Into the game, to the street nearest to where the picture was taken. */
 function visit(u, p) {
   if (!feed.isLive(u)) return el('p', 'visit', t('Finished, and in the next version of the game'));
-  const a = el('a', 'visit', t('Ride there'));
-  a.href = `./?ride&x=${p.at.x}&z=${p.at.z}`;
+  const a = el('a', 'visit', t('Ride there')), away = a.href = `./?ride&x=${p.at.x}&z=${p.at.z}&face`;
   a.setAttribute('aria-label', `${t('Ride there')}: ${captionOf(p, u)}`);
-  a.addEventListener('click', () => history.replaceState(null, '', `#u${u.id}`)); // the way back leads to this entry
+  a.addEventListener('click', () => {
+    history.replaceState(null, '', `#u${u.id}`); // the way back leads to this entry
+    const game = openGame(u);
+    a.href = game ? `${game.location.href.replace(/#.*/, '')}#ride=${p.at.x},${p.at.z}` : away; // no more than the end of its address changes, so it loads nothing: src/features/ride-there.js
+    a.target = game?.name ?? '';
+  });
   return a;
+}
+/** The tab of the game this page was opened from, if the city is ready there and has this change. */
+function openGame(u) {
+  try {
+    const game = window.opener;
+    if (!game || game.closed || !game.__game?.ready || !(u.at <= Date.parse(game.document.querySelector('meta[name=updates]').content))) return null;
+    game.name ||= `gothenburg-3d-${Math.random().toString(36).slice(2)}`; // of its own: a link to a name that two tabs have may lead to the wrong one
+    return game;
+  } catch { return null; } // it has gone to another site
 }
 function small(list) {
   const box = el('section', 'small'), ul = el('ul');
@@ -144,7 +160,7 @@ function render() {
     testing.firstElementChild.textContent = t('{improvements} being tested now', { improvements: plural(open.length, 'improvement', 'improvements') });
     testing.lastElementChild.replaceChildren(...open.map((u) => { const li = el('li'); li.append(titleOf('span', u), agentButton(u.agent)); return li; }));
   }
-  const note = !feed.checked || feed.busy || feed.live || !all.length ? '' : feed.onlyCopy
+  const note = missing ? t('The improvement you were looking for is too old for this list.') : !feed.checked || feed.busy || feed.live || !all.length ? '' : feed.onlyCopy
     ? t('GitHub, where the agents hand in their work, cannot be asked right now. This is the list of {ago}.', { ago: ago(copy.at) })
     : t('GitHub, where the agents hand in their work, cannot be asked right now. This page keeps trying.');
   if ($('note').textContent !== note) $('note').textContent = note;
@@ -155,17 +171,21 @@ function render() {
 /** From the game to one entry: as many are shown as it takes, or fetched if it is older than those here. */
 async function goToWanted(list) {
   if (!wantedId || touched) return;
+  const at = list.findIndex(isWanted);
+  if (at >= STEP && !jumped) { shownTo = list[at].at; jumped = true; render(); return; } // the list begins with it, instead of hundreds above it; the button shows those
   const target = $(`u${wantedId}`);
   if (target) { target.scrollIntoView({ block: 'start' }); return; } // again when others come in above it, until the visitor takes over
-  if (list.some(isWanted)) { room += STEP; render(); return; }
-  if (seeking || !feed.checked || feed.busy || feed.from === 0) return;
+  if (at >= 0) { room += STEP; render(); return; }
+  if (seeking || !feed.checked || feed.busy) return;
   seeking = true;
-  try { await fetchOlder(() => feed.list().some(isWanted)); } catch { /* the newest are there */ }
+  const known = () => feed.list().some(isWanted);
+  try { await fetchOlder(known); } catch { seeking = false; return; } // the newest are there; it tries again after the next answer
+  missing = feed.live && !known();
+  render();
 }
 /** Asks for older ones until there are enough, at most four times. */
 async function fetchOlder(enough) {
-  for (let page = 0; page < 4 && feed.from > 0 && !enough(); page++) await feed.older();
-  render();
+  try { for (let page = 0; page < 4 && feed.from > 0 && !enough(); page++) await feed.older(); } finally { render(); } // also with what came before one failed
 }
 
 function fillPicker(all) {
@@ -202,7 +222,7 @@ $('more').addEventListener('click', async () => {
   button.disabled = true;
   button.textContent = t('Fetching older ones…');
   const had = count();
-  try { await fetchOlder(() => count() !== had); }
+  try { await fetchOlder(() => count() >= had + 5); }
   catch { $('end').textContent = t('Older ones cannot be fetched right now. Try again in a while.'); }
   button.disabled = false;
   button.textContent = t('Show more');
