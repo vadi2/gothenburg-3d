@@ -36,6 +36,7 @@ import { placeAllotments } from './allotments.js';
 import { PLACED } from './placed-rocks.js';
 import { placeRocks } from './rocks.js';
 import { ALLOTMENT_THINGS } from './allotment-square.js';
+import { COURTYARD_THINGS } from './brantings-courts.js';
 import { KLIPPAN_THINGS } from './klippan-garden.js';
 import { TERRACE_WALL_ROWS } from './masthugg-terrace-yard.js';
 import { GARDEN_ROWS } from './karralund-gardens.js';
@@ -259,7 +260,7 @@ export function* placeRows(ctx) {
   count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments, farHouses: data['far-houses'].buildings.filter((b) => b.c === 'allotment_house') }, gardens, {
     free, crowded, hedged, add, skip: (x, z) => pointInRing(x, z, DRAWN_GARDEN), lawn, occupy,
   });
-  for (const [kind, x, z, rot, luck] of [...ALLOTMENT_THINGS, ...KLIPPAN_THINGS]) gardens[kind].push({ x, z, rot, luck }); // seen from the air
+  for (const [kind, x, z, rot, luck] of [...ALLOTMENT_THINGS, ...KLIPPAN_THINGS, ...COURTYARD_THINGS]) gardens[kind].push({ x, z, rot, luck }); // seen from the air
 
   // Along the walls.
   n = 0;
