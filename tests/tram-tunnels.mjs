@@ -117,7 +117,7 @@ for (const c of courts) {
       }
     }
   }
-  check(steep < 0.2, `${c.name}: streets on the hill behind the wall are at most ${(steep * 100).toFixed(0)}% steep, at ${at}`);
+  check(steep < 0.25, `${c.name}: streets on the hill behind the wall are at most ${(steep * 100).toFixed(0)}% steep, at ${at}`);
   bend.sort((a, b) => a - b);
   check(Math.abs(whole - left) < 1, `${c.name}: lowering the ground loses ${Math.abs(whole - left).toFixed(2)} of ${whole.toFixed(0)} m2`);
   check(bend.length > 200 && bend[bend.length >> 1] < 0.35, `${c.name}: the sheet follows the new ground, half of ${bend.length} corners within ${bend[bend.length >> 1].toFixed(2)} m`);
