@@ -333,7 +333,7 @@ export default {
     function plazaPoint(it, standing, room = 0.25) {
       for (let t = 0; t < 12; t++) {
         const x = between(it.b.minx, it.b.maxx), z = between(it.b.minz, it.b.maxz);
-        if (inPlaza(it, x, z) && (standing ? !cramped(x, z) : roomy(x, z, room))) return [x, z];
+        if (inPlaza(it, x, z) && (standing ? !cramped(x, z) : roomy(x, z, room) && !byPost(x, z, Math.min(0.7, room + 0.1)))) return [x, z];
       }
       return null;
     }
@@ -386,7 +386,7 @@ export default {
     }, { standard: true });
     // Every field any mode uses, so that all groups have one shape: many shapes made the step below clearly slower.
     const u = undefined, BLANK = { mode: u, members: u, x: u, z: u, y: u, e: u, s: u, i: u, dir: u, lane: u, run: u, squeeze: u, hemmed: u, it: u, tx: u, tz: u, reach: u, hx: u, hz: u, up: u, rug: u, rugH: u, table: u, lawn: u, deck: u, pram: u, cases: u,
-      place: u, waiting: u, idle: u, asked: u, lead: u, way: u, k: u, arrive: u, faces: u, ended: u, pace: u, car: u, rise: u, deckY: u, next: u, lit: u, kerb: u, looks: u, bold: u, boldTo: u, hurry: u };
+      place: u, waiting: u, idle: u, asked: u, lead: u, way: u, k: u, arrive: u, faces: u, ended: u, pace: u, car: u, rise: u, deckY: u, next: u, lit: u, kerb: u, looks: u, bold: u, boldTo: u, hurry: u, aim: u, sway: u, stood: u };
     /** Some of those who walk push a pram. Not a matter of rand(), whose order decides where everybody is. */
     function maybePram(g) {
       const [p] = g.members, x = g.e ? g.e.xz[0] : g.x, z = g.e ? g.e.xz[1] : g.z;
@@ -403,8 +403,9 @@ export default {
     }
     function addGroup(g) {
       if (count + g.members.length > MAX_PEOPLE) return;
+      for (const p of g.members) p.round = p.offx = p.offz = 0; // here, as other features bring people of their own
       maybePram(g);
-      groups.push(Object.assign({ ...BLANK, kerb: 0, looks: 0, bold: null, hurry: 0, id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, balk: 0, hold: 9, over: 0, passing: 0, hemmed: 0, fresh: true, held: 0, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
+      groups.push(Object.assign({ ...BLANK, kerb: 0, looks: 0, bold: null, hurry: 0, id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, balk: 0, hold: 9, over: 0, passing: 0, hemmed: 0, aim: 0, sway: 0, fresh: true, held: 0, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
       count += g.members.length;
       if (scanned) embody(groups[groups.length - 1]);
       return groups[groups.length - 1];
@@ -495,7 +496,7 @@ export default {
       } else if (it.kind === 'stall') { // behind a market stall, or before it
         const p = person(0, 0, between(-0.15, 0.15), rand() < 0.4 ? POSE_TALK : POSE_NONE);
         if (it.sells) p.flags &= ~(F_PACK | F_BAG | F_TOTE | F_UMBRELLA);
-        addGroup({ mode: 'stand', x: it.x, z: it.z, y: 0.05, h: it.h, rank: it.sells ? 0.1 : rand(), members: [p] });
+        addGroup({ mode: 'stand', x: it.x, z: it.z, y: 0.05, h: it.h, rank: it.sells ? 0.1 : rand(), stood: Infinity, members: [p] }); // close to the stall on purpose
       } else if (it.kind === 'boards') { // at the harbour pool, on a towel or on the steps
         const members = it.h === undefined ? picnic().slice(0, 2) : [person(0, 0, between(-0.3, 0.3), POSE_KNEES)], rug = it.h === undefined ? person(0, 0, 0) : null;
         if (rug) Object.assign(rug, { flags: F_RUG, shirt: packed(pick(RUGS), 0.15), size: 1, girth: 1 });
@@ -554,6 +555,28 @@ export default {
         if (c.active) for (let k = Math.floor(pop + rand()); k > 0; k--) spawnOn(it);
       }
     }
+    /** Do all of g have room to stand with the middle of the group at x,z: no bollard, bin or parked bike where their feet are, and no wall? */
+    const standsFree = (g, x, z) => ctx.crowd.placesOf(g).every(([a, b]) => !byPost(a + x - g.x, b + z - g.z, 0.25) && !solidAt(a + x - g.x, b + z - g.z));
+    /** Who has come to stand where something is moves a little, before anybody sees them: when they come, and behind the loading screen once more for each list that posts.js has added. */
+    function clearOfPosts() {
+      if (!ctx.postsIndexed) return;
+      const known = ctx.posts.length, gone = new Set();
+      for (const g of groups) {
+        if (g.mode !== 'stand' || g.stood >= known) continue;
+        g.stood = known;
+        if ((g.shown && ctx.timings.ready) || standsFree(g, g.x, g.z)) continue;
+        let spot = null;
+        if (g.place) { // on a platform
+          ctx.crowd.leavePlace(g);
+          for (let t = 0; t < 4 && !spot; t++) if ((g.place = spot = platformSpot(g.it, g.members.length > 1)) && !standsFree(g, spot.x, spot.z)) { ctx.crowd.leavePlace(g); spot = null; }
+        } else for (let k = 0; k < 32 && !spot; k++) {
+          const d = 0.4 * (1 + (k >> 3)), x = g.x + Math.sin(k * 0.785) * d, z = g.z + Math.cos(k * 0.785) * d;
+          if (!badSpot(x, z) && standsFree(g, x, z)) spot = { x, z };
+        }
+        if (spot) { g.x = spot.x; g.z = spot.z; } else gone.add(g);
+      }
+      if (gone.size) groups = groups.filter((g) => !gone.has(g) || void (count -= g.members.length));
+    }
     let active = [], since = 1e9; // since: seconds since the last refresh
     const reach = Math.ceil((RADIUS + CELL) / CELL);
     function refresh(fx, fz) {
@@ -571,9 +594,10 @@ export default {
       for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
         const c = cells.get(bkey(cx + i, cz + j));
         if (!c || c.active || Math.hypot(c.x - fx, c.z - fz) > RADIUS) continue;
-        if (performance.now() > until) { since = 1e9; return; } // the rest in the next frame
+        if (performance.now() > until) { since = 1e9; clearOfPosts(); return; } // the rest in the next frame
         c.active = true; active.push(c); populate(c);
       }
+      clearOfPosts();
       // People wander off over the edge; let as many arrive there, far enough away not to be noticed.
       let want = 0;
       for (const c of active) want += c.pop;
@@ -678,7 +702,7 @@ export default {
         sum += o.w;
         if (rand() * sum < o.w) choice = o;
       }
-      if (!choice) { g.dir = -g.dir; g.s = Math.max(0, Math.min(e.len, g.s)); return; }
+      if (!choice) { turnBack(g); g.s = Math.max(0, Math.min(e.len, g.s)); return; }
       if (choice.cross && !e.cross && !g.fresh && !g.run && oncoming(choice)) { // wait at the kerb
         g.s = Math.max(0, Math.min(e.len, g.s)); g.pause = between(0.4, 0.8);
         return;
@@ -699,11 +723,40 @@ export default {
     /** Is there no room for group g, moved by dx,dz to x+dx,z+dz? Whoever walks on the outside must fit too. */
     function tight(g, x, z, dx, dz, half = g.members.length > 1 ? 0.7 : 0.3) {
       const d = Math.hypot(dx, dz) || 1, body = half / d;
+      if (d > 0.5 && [0.35, 0.7].some((k) => ctx.postAt?.(x + dx * k, z + dz * k, 0.25, dx, dz))) return true; // on the way there
       return !!(inWay(x + dx, z + dz, dx, dz) || inWay(x + dx * (1 + body), z + dz * (1 + body), dx, dz));
+    }
+
+    /** Back along the path. What they walk round stays on the same side of the street, so on their other side. */
+    const turnBack = (g) => { g.dir = -g.dir; g.aim = -g.aim; g.sway = -g.sway; };
+
+    /** p, whose place is x,z, on the way towards ux,uz, gives way to a post they touch: like somebody who slides round it, and drifts back into place behind it. Sets p.offx and p.offz. */
+    function roundPost(p, x, z, ux, uz, dt) {
+      const off = Math.hypot(p.offx, p.offz);
+      if (!off && !byPost(x, z, SLIM)) return;
+      const back = Math.max(0, 1 - (HOP * 0.6 * dt) / (off || 1));
+      let qx = x + p.offx * back, qz = z + p.offz * back, side = 0;
+      for (let k = 0; k < 3; k++) {
+        const hit = byPost(qx, qz, SLIM);
+        if (!hit) break;
+        let rx = qx - hit.x, rz = qz - hit.z;
+        side ||= p.round ||= rx * uz - rz * ux < 0 ? -1 : 1;
+        if (rx * ux + rz * uz < 0) { rx += uz * side * HOP * 0.6 * dt; rz -= ux * side * HOP * 0.6 * dt; } // it is in front of them: past it on the side where they are already
+        const d = Math.hypot(rx, rz) || 1, out = Math.max(d, hit.r + SLIM + 0.005) / d;
+        qx = hit.x + rx * out; qz = hit.z + rz * out;
+      }
+      if (!side) p.round = 0;
+      else if (byPost(qx, qz, SLIM - 0.05) && Math.hypot(p.x - x, p.z - z) < 1.5) { p.round = -side; qx = p.x; qz = p.z; } // between two of them: stays, and tries the other side
+      if (solidAt(qx, qz) && !solidAt(x, z)) { p.round = -p.round; qx = x + p.offx * 0.8; qz = z + p.offz * 0.8; }
+      const far = Math.max(1, Math.hypot(qx - x, qz - z) / 1.5); // something long: at last through it
+      p.offx = (qx - x) / far; p.offz = (qz - z) / far;
     }
 
     // Personal space: every few frames groups that are too close, or will be in a moment, drift apart
     // (ax, az = where to). Looking ahead lets people who meet head-on pass each other on the right.
+    const HOP = 3.4; // m/s, the fastest anybody gets out of the way
+    const SLIM = 0.2; // m from the middle of somebody to their side
+    const ASIDE = [0, 0.5, -0.5, 0.8, -0.8, 1.1, -1.1, 1.4, -1.4]; // m from the middle of the path, past something that stands there
     const AHEAD = 1.4, HASH = 3; // s, m
     const crowdHash = new Map();
     const hkey = (ix, iz) => (ix + 5000) * 10000 + iz + 5000;
@@ -753,7 +806,7 @@ export default {
           let x = g.px + sx, z = g.pz + sz;
           const m = Math.hypot(x, z);
           if (m > 1.3) { x *= 1.3 / m; z *= 1.3 / m; }
-          const ok = !tight(g, g.x - g.px, g.z - g.pz, x, z);
+          const ok = !tight(g, g.x - g.px, g.z - g.pz, x, z) && !(g.mode === 'stand' && !g.place && byPost(g.x - g.px + x, g.z - g.pz + z, g.members.length > 1 ? 0.7 : 0.25));
           g.ax = ok ? x : 0; g.az = ok ? z : 0;
         } else { g.ax *= 0.93; g.az *= 0.93; }
       }
@@ -844,7 +897,7 @@ export default {
         } else if (go && zoneAt(g.x + ux * (0.6 + g.v * 0.4), g.z + uz * (0.6 + g.v * 0.4))) { // let it pass; but a car may wait for them in turn
           go = 0;
           g.held += dt;
-          if (g.held > PATIENCE) { g.held = 0; g.dir = -g.dir; g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // back along the path, on the side where they are, or to another place on the square
+          if (g.held > PATIENCE) { g.held = 0; turnBack(g); g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // back along the path, on the side where they are, or to another place on the square
         } else if (!g.lit) g.held = 0;
       }
       if (g.pause > 0) g.pause -= dt;
@@ -869,18 +922,29 @@ export default {
         if (g.lane < LEFT) g.lane = Math.min(LEFT, g.lane + 0.1 * g.v * dt); // turned back, and little by little over to the right again
         const lat = g.lane * g.e.hw - g.over + g.dir * g.e.off; // keep to the right, like (most) people do
         if (check) {
-          const body = g.members.length > 1 ? 0.7 : 0.35, wide = lat + body, left = lat - body;
-          // Seen a metre ahead: in file until the last one is past it as well, 2.2 m further on.
-          if (inWay(cx + ux - uz * wide, cz + uz + ux * wide, ux, uz) || inWay(cx + ux - uz * left, cz + uz + ux * left, ux, uz)) g.hemmed = 2.2;
+          const more = g.members.length > 1, body = more ? 0.7 : 0.35, look = more ? 1.6 : 1.1;
+          // Seen in time: in file until the last one is past it as well. One of several walks half a metre in front of the middle then.
+          const ahead = (d, o) => [cx + ux * d - uz * o, cz + uz * d + ux * o], post = (d) => ctx.postAt?.(...ahead(d, lat), more ? 0.8 : 0.5, ux, uz);
+          if (post(look) || post(look / 2) || solidAt(...ahead(look, lat + body)) || solidAt(...ahead(look, lat - body))) g.hemmed = look + 1.2; // half way: the path may have a bend
           g.squeeze = g.hemmed > 0;
+          // A bollard or a lamp in the middle of the path itself: past it on whichever side is free, seen a little earlier.
+          if (!g.squeeze) g.aim = 0;
+          else {
+            const stands = (o) => [0.5, 1.1, 1.7].some((d) => ctx.postAt?.(...ahead(d, o), 0.28, ux, uz));
+            if (stands(g.aim)) g.aim = ASIDE.find((o) => !stands(o) && !solidAt(...ahead(1, o)) && !inLane(...ahead(1, o))) ?? 0;
+          }
+          if (g.fresh) g.sway = g.aim;
           if (g.fresh && g.squeeze) g.shrink = 0;
-          if (!isOpen(g.e) && solidAt(cx + ux * 0.9, cz + uz * 0.9) && !solidAt(cx, cz)) g.dir = -g.dir; // a terrace went up here meanwhile
+          if (!isOpen(g.e) && solidAt(cx + ux * 0.9, cz + uz * 0.9) && !solidAt(cx, cz)) turnBack(g); // a terrace went up here meanwhile
           if (!g.fresh && !g.run && !g.e.cross && rand() < 0.0012 && !g.lit && g.v > 0.5 && !badSpot(cx, cz)) g.pause = between(3, 10); // to look at something; not while they wait at a crossing, or they would miss the green
         }
         g.shrink += ((g.squeeze ? 0 : 1) - g.shrink) * Math.min(1, dt * 3);
-        tx = cx - uz * lat * g.shrink; tz = cz + ux * lat * g.shrink;
+        g.sway += (g.aim - g.sway) * Math.min(1, dt * 3.5);
+        const off = lat * g.shrink + g.sway;
+        tx = cx - uz * off; tz = cz + ux * off;
         const want = Math.atan2(ux, uz);
-        g.h = g.fresh ? want : turnTo(g.h, want, Math.min(1, dt * 5));
+        const turn = Math.min(1, dt * 5), swing = (g.members.length > 1 ? 3 : 6) * dt; // rad: two abreast swing round each other
+        g.h = g.fresh ? want : g.h + Math.max(-swing, Math.min(swing, turnTo(0, want - g.h, turn)));
       } else if (g.mode === 'roam') {
         const dx = g.tx - g.x + g.px, dz = g.tz - g.z + g.pz, d = Math.hypot(dx, dz);
         if (d < 0.6) {
@@ -891,7 +955,7 @@ export default {
             const n = Math.ceil(Math.hypot(p[0] - g.x, p[1] - g.z) / 0.4); // small steps, or the way cuts through the corner of a house
             for (let k = 1; k < n && ok; k++) {
               const x = g.x + ((p[0] - g.x) * k) / n, z = g.z + ((p[1] - g.z) * k) / n;
-              ok = inPlaza(g.it, x, z) && roomy(x, z, g.reach);
+              ok = inPlaza(g.it, x, z) && roomy(x, z, g.reach) && (k < 4 || !byPost(x, z, Math.min(0.7, g.reach + 0.1))); // the first metre: they may have come to stand beside a post
             }
             if (ok) { g.tx = p[0]; g.tz = p[1]; } else if (!(g.pause > 0)) g.pause = 0.5;
           }
@@ -933,7 +997,7 @@ export default {
             }
             flee = true; quick = meets ? 2 : 5;
             if (push !== null) { wx = -fz * push; wz = fx * push; } else if (onFoot && ahead < 2) { wx = g.px; wz = g.pz; } else wx = wz = 0; // at the water's edge: rather stand still
-            if (push === null && meets && ahead > 0.6 && ahead < 1.6 && (wall || Math.abs(right) < 0.6) && g.balk <= 0 && g.mode !== 'led') { g.balk = 3; g.dir = -g.dir; g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // no way past: back
+            if (push === null && meets && ahead > 0.6 && ahead < 1.6 && (wall || Math.abs(right) < 0.6) && g.balk <= 0 && g.mode !== 'led') { g.balk = 3; turnBack(g); g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // no way past: back
           }
         }
       }
@@ -951,12 +1015,13 @@ export default {
         g.up = Math.max(0, Math.min(1, g.up + (flee || away ? 4 : -1.5) * dt));
         if (g.up < 0.6) quick = 0;
       }
-      const kp = Math.min(1, dt * quick);
-      if (g.mode === 'sit' && dt) g.v = (Math.hypot(wx - g.px, wz - g.pz) * kp) / dt;
+      const far = Math.hypot(wx - g.px, wz - g.pz), kp = Math.min(1, dt * quick, far ? (HOP * dt) / far : 1);
+      if (g.mode === 'sit' && dt) g.v = (far * kp) / dt;
       g.px += (wx - g.px) * kp; g.pz += (wz - g.pz) * kp;
 
       if (g.mode === 'path' && !g.fresh) {
-        const k = Math.min(1, dt * 6); // rounds corners off
+        // Rounds corners off, no faster than a hurried step: at a bend their side of the path is suddenly metres away.
+        const k = Math.min(1, dt * 6, ((flee || zone ? HOP : 0.4) + 1.6 * g.v) * dt / (Math.hypot(tx + g.px - g.x, tz + g.pz - g.z) || 1));
         g.x += (tx + g.px - g.x) * k; g.z += (tz + g.pz - g.z) * k;
       } else { g.x = tx + g.px; g.z = tz + g.pz; }
       if (check && (g.px || g.pz)) {
@@ -1173,6 +1238,10 @@ export default {
             if (p.near < 1) { const k = Math.min(1, p.near + dt * 0.7); if (!blocked(k)) p.near = k; }
             while (p.near > 0 && blocked(p.near)) p.near = Math.max(0, p.near - 0.2);
             x = g.x + (x - g.x) * p.near; z = g.z + (z - g.z) * p.near;
+          }
+          if (d < 60 && (g.mode === 'path' || g.mode === 'roam' || (g.mode === 'stand' && g.stood !== Infinity))) {
+            roundPost(p, x, z, sin, cos, dt);
+            x += p.offx; z += p.offz;
           }
           if (foot && bike.on && !g.table && g.mode !== 'sit') { // a bend in the path, or a hurried visitor: shoulders slide past each other
             const rx = x - bike.x, rz = z - bike.z, off = Math.hypot(rx, rz) || 1e-3, k = SHOULDERS / off;
