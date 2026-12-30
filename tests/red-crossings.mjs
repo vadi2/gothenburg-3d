@@ -22,6 +22,8 @@ try {
       for (let i = 0; i < 60; i++) ctx._update(1 / 30);
       const eye = new THREE.PerspectiveCamera(20, 1, 1, 40), gl = renderer.getContext(), y = ctx.heightAt(x, z);
       eye.position.set(x, y + 20, z); eye.up.set(0, 0, -1); eye.lookAt(x, y, z); eye.updateMatrixWorld();
+      // The paint is looked at, not who drives over it: a bus and the shadow under it ('contact') left 8% red of 26%.
+      scene.traverse((o) => { if (o.name === 'contact' || o.name.startsWith('traffic-')) o.visible = false; });
       renderer.render(scene, eye);
       const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4);
       gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
