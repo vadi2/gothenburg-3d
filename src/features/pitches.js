@@ -86,10 +86,12 @@ const SURFACES = {
   oldgrass: ['#5f7a3c', LAWN, '#ffffff', 0.06], // football fields whose lines have all but grown out
   putting: ['#7d8f50', LAWN, '#ffffff', 0], teeing: ['#6c8043', LAWN, '#ffffff', 0], fairway: ['#647a3e', LAWN, '#ffffff', 0], // the golf course: pipeline/golf_grounds.py
   brightturf: ['#4f8a52', LAWN, '#e4e6de', 0.6], courtsage: ['#5d6e5f', ASPHALT, '#d3dbd0', 0.8], // in northern Önnered: pipeline/far_pitches.py
-  deepturf: ['#4b6b49', LAWN, '#e4e6de', 0.9], // the pitches at (3593, 3667) and (-1040, -3635), the ball courts at (2252, 400), (2346, 809) and (2464, 1837)
+  deepturf: ['#4b6b49', LAWN, '#e4e6de', 0.9], // its shades are read off a photo: pipeline/pitch_looks.py, pitches.py
+  nightturf: ['#2f4433', LAWN, '#c9d0c8', 0.9], // new turf, nearly black from the air: there too
+  worngrass: ['#7d7b61', LAWN, '#ffffff', 0], // by Karl Johansskolan, there too
   darkturf: ['#505f4c', LAWN, '#e4e6de', 0.9], // yards/care-home-court.js
   blueturf: ['#3b679d', LAWN, '#e4e6de', 0.9], // padel at (-4421,210)
-  trodden: ['#5b564a', SOIL, '#ffffff', 0], slate: ['#51575a', ASPHALT, '#ffffff', 0], paleturf: ['#6c8563', LAWN, '#e4e6de', 0.9], // yards/slottsskogen-ground.js
+  trodden: ['#5b564a', SOIL, '#ffffff', 0], slate: ['#51575a', ASPHALT, '#ffffff', 0], paleturf: ['#6c8563', LAWN, '#e4e6de', 0.9], // yards/slottsskogen-ground.js; paleturf: pitch_looks.py too
   darkbark: ['#66493c', SOIL, '#ffffff', 0], // yards/lindholmstorget.js
   yellow: ['#c9a035', ASPHALT, '#ffffff', 0], // soft ground under swings: yards/hogsbo-grounds.js
   bluecourt: ['#24709f', ASPHALT, '#e8ecec', 0.9], courtgreen: ['#647261', ASPHALT, '#ffffff', 0], // tennis at (-4153,479), and round it
@@ -150,7 +152,8 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 47
   ...ROW_GROUND, ...PLACE_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND,
   ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...SKALLTORP_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...PLATFORM_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND,
 ];
-const UNDER = ['turf', 'deepturf', 'grass', 'oldgrass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines, but not over a running track
+const TURF = ['turf', 'deepturf', 'nightturf', 'paleturf', 'darkturf', 'brightturf'];
+const UNDER = [...TURF, 'grass', 'oldgrass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines, but not over a running track
 
 /** Courts of a pitch: { x, z, hl, hw, sport } around its middle, x along its long side. */
 function courtsOf(sport, hl, hw, surface) {
@@ -159,7 +162,7 @@ function courtsOf(sport, hl, hw, surface) {
   switch (sport) {
     case 'football':
       if (hl >= 45 && hw >= 25) return one(FOOTBALL);
-      return one(['turf', 'deepturf', 'darkturf', 'brightturf', 'paleturf', 'asphalt', 'tartan'].includes(surface) ? SMALL_FOOTBALL : PLAIN_FOOTBALL, hl - 0.6, hw - 0.6); // on small lawns nobody paints lines
+      return one([...TURF, 'asphalt', 'tartan'].includes(surface) ? SMALL_FOOTBALL : PLAIN_FOOTBALL, hl - 0.6, hw - 0.6); // on small lawns nobody paints lines
     case 'hockey': return hl >= 40 ? one(HOCKEY) : one(MULTI, hl - 0.5, hw - 0.5);
     case 'basketball': return one(BASKETBALL, Math.min(14, hl - 0.4), Math.min(7.5, hw - 0.4));
     case 'tennis': return hl < 11.5 ? one(MULTI, hl - 0.3, hw - 0.3) : across(Math.max(1, Math.floor((2 * hw) / 14.5)), 11.885, Math.min(5.485, hw - 0.1), TENNIS);
@@ -475,10 +478,10 @@ function groundMaterial(ctx) {
           if (sport == ${FOOTBALL} || sport == ${HOCKEY}) {
             // Mown or brushed in strips of 5.25 m; and in front of the goals, along the middle, it is worn.
             float strip = sin(vSpot.x * 3.14159265 / 5.25), soft = clamp(pixel.x * 0.6, 0.05, 1.0);
-            diffuseColor.rgb *= 1.0 + (0.055 * smoothstep(-soft, soft, strip) - 0.0275) * step(0.075, vColor.r); // but not the darkest turf, deepturf
+            diffuseColor.rgb *= 1.0 + (0.055 * smoothstep(-soft, soft, strip) - 0.0275) * step(0.075, vColor.r); // but not the darkest turf
           }
           if (sport == ${FOOTBALL} || sport == ${PLAIN_FOOTBALL}) {
-            float mouth = length(vec2((vCourt.x - abs(vSpot.x)) / 1.6, vSpot.y / 2.6) * (vCourt.x > 30.0 ? 0.6 : 1.0)), grass = step(0.125, vColor.r); // artificial turf is darker, and does not wear bare
+            float mouth = length(vec2((vCourt.x - abs(vSpot.x)) / 1.6, vSpot.y / 2.6) * (vCourt.x > 30.0 ? 0.6 : 1.0)), grass = step(0.125, vColor.r) * step(vColor.b, 0.6 * vColor.r); // artificial turf is darker or bluer, and does not wear bare
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.19, 0.155, 0.09), grass * 0.6 * (1.0 - smoothstep(0.4, 1.5, mouth + 0.3 * wide)));
           }
         }

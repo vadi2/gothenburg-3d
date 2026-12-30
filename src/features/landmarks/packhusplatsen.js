@@ -180,13 +180,28 @@ function granitePalace(p, f, drop) {
   p.cyl(0.07, 0.17, 13, 10, POLE, u, g + 10, v); p.ball(0.16, C.gold, u, g + 16.6, v);
 }
 
+/** Its roof on the aerial photo of 2025: green copper to three streets, a grey deck behind it with a hipped roof of glass over the yard. */
+function courtRoof(f, y0, y1) {
+  const MINT = metal('#84b9a5'), DECK = paint('#9a938f', 'roofing'), GLASS = paint('#3f7f9a', 'pane'), WHITE = paint('#d5dad9', 0);
+  const O = [[-26.7, -14.7], [26.2, -14.7], [26.2, 14.5], [-26.7, 14.5]], I = [[-18, -13.4], [19.5, -13.4], [19.5, 4.6], [-18, 4.6]], n = [[0, -0.8], [0.4, 0], [0, 0.4], [-0.4, 0]], V = ([x, z], y) => [x, y, z];
+  O.forEach((a, i) => { const k = (i + 1) % 4; f.quad(MINT, V(a, y0), V(O[k], y0), V(I[k], y1), V(I[i], y1), [n[i][0], 1, n[i][1]]); });
+  f.quad(DECK, ...I.map((q) => V(q, y1)), UP);
+  const [x0, x1, z0, z1] = [-12.7, 13.4, -11.5, 1.6], m = (z0 + z1) / 2, G = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], b = y1 + 0.7, r = b + 2.4, R = [[x0 + 6, m], [x1 - 6, m]], up = (nx, nz) => [nx, 1, nz];
+  G.forEach((a, i) => f.quad(WHITE, V(a, y1), V(G[(i + 1) % 4], y1), V(G[(i + 1) % 4], b), V(a, b), [Math.sign(n[i][0]), 0, Math.sign(n[i][1])]));
+  f.quad(GLASS, V(G[0], b), V(G[1], b), V(R[1], r), V(R[0], r), up(0, -0.4)); f.quad(GLASS, V(G[3], b), V(G[2], b), V(R[1], r), V(R[0], r), up(0, 0.4)); f.tri(GLASS, V(G[1], b), V(G[2], b), V(R[1], r), up(0.4, 0)); f.tri(GLASS, V(G[0], b), V(G[3], b), V(R[0], r), up(-0.4, 0));
+  for (const [g, k] of [[0, 0], [1, 1], [2, 1], [3, 0]]) bar(f, WHITE, V(G[g], b), V(R[k], r)); bar(f, WHITE, V(R[0], r), V(R[1], r));
+  for (let i = 1; i < 10; i++) { const x = x0 + ((x1 - x0) * i) / 10, h = Math.min(1, (x - x0) / 6, (x1 - x) / 6); for (const z of [z0, z1]) bar(f, WHITE, [x, b, z], [x, b + 2.4 * h, z + (m - z) * h]); }
+}
+/** A glazing bar, a hand wide, a little over the glass. */
+const bar = (f, hex, a, b) => { const l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, u = [(-(b[2] - a[2]) / l) * 0.07, ((b[0] - a[0]) / l) * 0.07], P = (p, s) => [p[0] + u[0] * s, p[1] + 0.04, p[2] + u[1] * s]; f.quad(hex, P(a, -1), P(b, -1), P(b, 1), P(a, 1), UP); };
+
 /** Court of appeal: white plaster over a stone ground floor, four tall columns under a balcony, small windows below wide eaves. */
 function court(p, f, drop) {
   const WHITE = plaster('#ebe5da'), STONE = stone('#cbbcb0'), JOINT = stone('#9a8c81'), TRIM = stone('#b8ada1'), SASH = wood('#5b5148'), OAK = wood('#3f3027'), EAVE = 17.6;
   const ring = rect(-25.9, 25.4, -13.9, 13.7), [back, right, front, left] = edges(ring), Z = 13.7, X = -0.25;
   f.walls(ring, -drop, 4.55, STONE); f.walls(ring, 4.55, EAVE, WHITE); f.band(ring, 0.75, 0.95, 0.09, STONE); f.band(ring, 4.55, 4.85, 0.16, STONE); f.band(ring, 15.05, 15.25, 0.1, TRIM);
-  f.band(ring, EAVE - 0.35, EAVE - 0.15, 0.4, TRIM); f.band(ring, EAVE - 0.15, EAVE + 0.15, 0.85, GREEN); f.hip(-25.9, 25.4, -13.9, 13.7, EAVE + 0.15, 20.3, GREEN, { over: 0.8, end: 13 });
-  for (const x of [-15.6, -4.8, 4.6, 15.8]) for (const z of [10.6, -10.6]) { p.box(1.9, 1.9, 1.2, COPPER, x, 18.95, z); p.box(2.2, 0.14, 1.5, COPPER, x, 19.95, z); }
+  f.band(ring, EAVE - 0.35, EAVE - 0.15, 0.4, TRIM); f.band(ring, EAVE - 0.15, EAVE + 0.15, 0.85, GREEN); courtRoof(f, EAVE + 0.15, 20.3);
+  for (const x of [-15.6, -4.8, 4.6, 15.8]) for (const z of [10.6]) { p.box(1.9, 1.9, 1.2, COPPER, x, 18.95, z); p.box(2.2, 0.14, 1.5, COPPER, x, 19.95, z); }
   const o = { frame: TRIM, fw: 0.17, out: 0.07, bar: SASH, bars: [1, 2], lit: 0.4, depth: 0.24 };
   const face = (e, ts, skip = () => false, crowned = () => false) => {
     const holes = [];
@@ -224,7 +239,7 @@ function court(p, f, drop) {
 
 /** Residenset and Landsstatshuset: a pale pink palace of nine bays with a carved doorway, and a grey roughcast office of the same height. */
 function residence(p, f, drop) {
-  const PINK = plaster('#f3e0d3'), GREY = plaster('#cfccca'), LOW = stone('#e0dad3'), TRIM = stone('#d2cac0'), PALE = stone('#e6e0d8'), CARVED = stone('#8b7a69'), BASE = granite('#a3948b'), SASH = wood('#5a2e28'), WHITE = wood('#d9d4ca'), TIN = metal('#4c5653'), OAK = wood('#33261f'), JOINT = stone('#b9b2a9');
+  const PINK = plaster('#f3e0d3'), GREY = plaster('#cfccca'), LOW = stone('#e0dad3'), TRIM = stone('#d2cac0'), PALE = stone('#e6e0d8'), CARVED = stone('#8b7a69'), BASE = granite('#a3948b'), SASH = wood('#5a2e28'), WHITE = wood('#d9d4ca'), TIN = metal('#8394a6'), OAK = wood('#33261f'), JOINT = stone('#b9b2a9');
   const EAVE = 15.3, EAVE2 = 14.4, Zf = -26, street = (z) => p.ground(-33.3, z); // half a metre outside the west wall
   const main = rect(-32.8, -5.3, Zf, -10.9), W = rect(-32.8, -18.2, -11, 13.5), [front, , , mw] = edges(main), [, we, ws, ww] = edges(W);
   const o = { frame: TRIM, fw: 0.18, out: 0.09, bar: SASH, bars: [1, 2], lit: 0.45, thick: 0.05 };
