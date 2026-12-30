@@ -31,18 +31,24 @@ ROSE_BED = 14  # "yard" of a bed without perennials, src/features/park-beds.js
 # The rose gardens: an outline round the paths of each, points in the lawns between them, and what a bed is: "bare" soil (src/yards/park.js sets the roses), or perennials.
 ROSES = [([(545, 96), (549, 78), (583, 45), (608, 40), (620, 53), (614, 78), (572, 104), (556, 108)], [(579, 75), (570.6, 103.8), (564.7, 107.1)], ROSE_BED),
          ([(573, 158), (584, 146), (612, 143), (626, 160), (622, 186), (594, 204), (575, 184)], [(593, 162), (576, 166), (587, 190)], None)]
-HALF, EDGE, LEAST = 0.75, 0.2, 3  # m: half a path, gravel beside it; m2 of the smallest bed
-WIDE = 15  # dm: a path between two rose beds, on the photo of 2021
+HALF, WIDE, EDGE, LEAST = 0.75, 2, 0.2, 3  # m: half a path between rose beds and half any other (gardenPath in src/core/garden.js), gravel beside it; m2 of the smallest bed
 
 
 def shape(ring):
     return Polygon([(ring[i] / 10, ring[i + 1] / 10) for i in range(0, len(ring), 2)]).buffer(0)
 
 
+def half(path, ring):
+    """Half the width of a path as the game draws it: narrow if the middle of its middle piece is among the roses."""
+    points = list(path.coords)
+    m = len(points) // 2
+    return HALF if ring.contains(LineString(points[m - 1:m + 1]).centroid) else WIDE
+
+
 def rose_garden(paths, ponds, outline, lawns, mark):
     """The gravel of a rose garden, and the beds in it."""
     near = Polygon(outline).buffer(6)
-    ways = unary_union([p.intersection(near) for p in paths]).buffer(HALF)
+    ways = unary_union([p.intersection(near).buffer(half(p, Polygon(outline))) for p in paths])
     ways = max(getattr(ways, "geoms", [ways]), key=lambda p: p.area)
     between = [Polygon(h) for h in ways.interiors]
     lawn = [p for p in between if any(p.contains(Point(q)) for q in lawns)]
@@ -63,23 +69,16 @@ def main(data):
     left = outline.difference(unary_union([lawn for _, lawn in lawns]))
     parts = [p for p in getattr(left, "geoms", [left]) if p.area > 5]
     water = [shape(w["r"][0]) for w in json.loads((data / "water.json").read_text())["water"] if w.get("r")]
-    roads = json.loads((data / "roads.json").read_text())
-    walks = [s for s in roads["segments"] if s["c"] in ("footway", "path")]
-    beds_in = unary_union([Polygon([(x * 10, -z * 10) for x, z in ring]) for ring, _, _ in ROSES])
-    wide = [s for s in walks if s.get("w", 99) > WIDE and beds_in.contains(LineString(zip(s["p"][::2], s["p"][1::2])))]
-    for s in wide:
-        s["w"] = WIDE  # park_paths.py measured the gravel from bed to bed, or beyond
-    if wide:
-        pack.write_layer(data / "roads.json", roads)
-    paths = [LineString(zip(s["p"][::2], s["p"][1::2])) for s in walks]
+    paths = [LineString(zip(s["p"][::2], s["p"][1::2])) for s in json.loads((data / "roads.json").read_text())["segments"] if s["c"] in ("footway", "path")]
     paths = [transform(p, lambda c: c / 10 * [1, -1]) for p in paths]  # m, z south, like the outlines
     ponds = [transform(w, lambda c: c * [1, -1]) for w in water]
     border = Polygon(BORDER)
-    beds = [(b, None) for b in border.difference(unary_union(paths).buffer(HALF + EDGE)).geoms if b.area > LEAST]
+    border_beds = border.difference(unary_union([p.buffer(half(p, Polygon(ROSES[0][0])) + EDGE) for p in paths]))
+    beds = [(b, None) for b in getattr(border_beds, "geoms", [border_beds]) if b.area > LEAST]
     for ring, lawn, mark in ROSES:
         gravel, more = rose_garden(paths, [w for w in ponds if w.intersects(Polygon(ring))], ring, lawn, mark)
         parts += [gravel]
-        beds += more
+        beds += [(b, m) for b, m in more if not border.contains(b.centroid)]
     north_up = lambda p: transform(p, lambda c: c * [1, -1])
     parts = parts[:-len(ROSES)] + [north_up(p) for p in parts[-len(ROSES):]] + [Polygon([(x, -z) for x, z in ring]) for ring in (NURSERY, TERRACE)]
     ours = unary_union([outline, *(Polygon(p.exterior) for p in parts)])
