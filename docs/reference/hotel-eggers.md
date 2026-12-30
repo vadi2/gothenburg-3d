@@ -24,7 +24,7 @@ Not seen: the north and west fronts, the yard. The game's model is `eggers` in `
 
 ## In the game
 Standard, 7997a383, 430,-29 facing yaw 281 and 372,-45 facing yaw 300, 14:00: a long peach palace with corner stones in a paler tone, four even rows of small single windows (arched on the ground floor), a dark slate-grey mansard with some
-fifteen white dormers and cream chimneys. No awning, no pair of windows, no parapet, no loggia (one small iron balcony on each long front), no veranda. **Order by effect**: colour of wall and roof; the awnings; the dormers away and the flat gables over the pairs of windows;
+fifteen white dormers and cream chimneys. No awning, no pair of windows, no parapet, no loggia (one small iron balcony over the door on each front), no veranda. **Order by effect**: colour of wall and roof; the awnings; the dormers away and the flat gables over the pairs of windows;
 the two parapets with their gold name; the loggia; the veranda.
 
 ## Across the street in the west: two houses, not one (from [canal])

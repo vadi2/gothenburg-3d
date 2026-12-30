@@ -15,6 +15,7 @@ Three sources: photos in a student's thesis, taken in March 2025, probably on su
 **The zoo from above**: rock, both ponds, paths, houses and fences lie where they do in the aerial photo. So do the dense stands of pine on the tops, and the brook across the big lawn, spiral and all. Azaleamattan's lawn is open, with its groups of trees.
 
 ## The wood: too many birches, and pines that are limes
+**Repaired with #2505**, seen on b24f1f910 from -1445,2400 and -1760,2400: pines with bent stems and tufts of grey-green needles, no birch in either view. The *Game* lines below are from before; the black, straight trunks are left (row 105).
 - **Kinds.** *Real*: oak, maple and rowan (w, the wood by Björngårdsvillan); on the central hill elm, maple, oak, rowan, hazel and bird cherry, old beeches in the north and on the slope to Björngårdsvillan, old oaks along the east edge; birch is named there only on the thin tops, with pine, oak and rowan. In the hill's northern part, round the observatory, birch is one of five kinds in the mixed wood too (w). In the photo about 25 trunks, none of them a birch.
   *Game*: **about half of the trees without a kind are birches**, in patches, chalk white far into the wood (`birch = wood ? 0.5` in `src/features/trees.js`). They stand out more than anything else in the view.
 - **Trunks.** *Real*: slender, 25 to 40 cm (a), grey-brown `#bfac87` in sun with moss on one side, many leaning or bent, the first large branch 4 to 8 m up (a). *Game*: straight and nearly black, forking low into a Y.
