@@ -85,6 +85,16 @@ OTHER = [
     (-5581, -2599), (-3073, -673), (-5623, -1849), (-5005, -469), (-5887, 563), (-2653, -4231), (-301, -1387), (5141, -331), (5321, -5107),
     (3689, 3955), (3905, 4280), (4300, 4600), (3180, 3820), (6190, 3270), (6041, -1669), (6053, -1645), (5921, 3863), (4115, 4337), (-4135, 1313), (-6391, -1099), (5789, -4957)]
 
+# Bare rock that the model misses, outlined in the photo, x, z in m: Fogelbergsparken, west of the path, where bare crowns stand over it
+BY_HAND = [[(-137, 1216), (-130, 1212.5), (-121, 1213), (-115, 1216), (-114.5, 1222), (-117, 1226), (-123, 1227), (-131, 1224.5), (-137, 1222)],
+           [(-143, 1229), (-138, 1226), (-134.5, 1228), (-137, 1232.5), (-142, 1233)], [(-143, 1237), (-138, 1236.5), (-135, 1240), (-140, 1241)]]
+
+
+def by_hand(levels):
+    """The same levels, 0 to 15, with the rock of BY_HAND."""
+    share = rasterize(((shapely.Polygon([(x, -z) for x, z in ring]), 1) for ring in BY_HAND), (ROWS * CELL, COLS * CELL), transform=Affine(1, 0, X0, 0, -1, -Z0), dtype="uint8")
+    return np.maximum(levels, np.round(share.reshape(ROWS, CELL, COLS, CELL).mean((1, 3), dtype=np.float32) * 15).astype(np.uint8))
+
 
 def photos(raw):
     """photo(x0, north, w, h): that part of the aerial photo, red, green, blue at PX pixels per m, x0 and north in m. Where the photo of 2025 is blank, that of 2021 in its tones; where both are, 0."""
@@ -244,7 +254,7 @@ def main(raw, data):
     bare = np.where(ndi.maximum_filter(large[patch], 3) | mapped, bare, 0)
     rocky = ndi.maximum_filter(bare > 0.4, 2 * HEATH[1] + 1)
     heath = natural & rocky & (free > 0.75)
-    levels = np.round(np.where(heath, np.maximum(bare, HEATH[0]), bare) * 15).astype(np.uint8)
+    levels = by_hand(np.round(np.where(heath, np.maximum(bare, HEATH[0]), bare) * 15).astype(np.uint8))
     body = np.array([X0, Z0, COLS, ROWS], "<i4").tobytes() + levels.tobytes()
     (data / "bare-rock.bin").write_bytes(gzip.compress(body, 9, mtime=0))
     print(f"{bare.sum() * CELL ** 2 / 1e4:.0f} ha of rock, {(bare * mapped).sum() * CELL ** 2 / 1e4:.0f} of them on the {mapped.sum() * CELL ** 2 / 1e4:.0f} ha that maps call rock; {heath.sum() * CELL ** 2 / 1e4:.0f} ha of heath and rock; {(data / 'bare-rock.bin').stat().st_size / 1000:.0f} kB")
