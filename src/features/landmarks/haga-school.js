@@ -72,7 +72,7 @@ function school(p, f, drop) {
   saddle(f, [0, 10.65], [0, 43.4], 5.33, 8.2, 12, PALE, [1, 1]); saddle(f, [28.2, 39.1], [0, 20.9], 33.65, 6.9, 10.6, PALE, [1, 1]);
   // Roof of the low wing: one slope towards the yard, three towards Östra Skansgatan, each a little steeper than the one before.
   plate(f, [23.75, 3.8, 20.9], [23.75, 3.8, end], [R, top, end], [R, top, 20.9]);
-  SOUTHS.forEach(([v0, v1, u], k) => { plate(f, [R, top, v0], [R, top, v1], [u, EDGE, v1], [u, EDGE, v0]); if (k < 2) upright(f, PALE, [0, 1], [R, top, v1 - 0.04], [SOUTHS[k + 1][2], EDGE, v1 - 0.04], [SOUTHS[k + 1][2], slope(SOUTHS[k + 1][2], k), v1 - 0.04]); });
+  SOUTHS.forEach(([v0, v1, u], k) => { const from = v0 - (k ? 0.06 : 0); plate(f, [R, top, from], [R, top, v1], [u, EDGE, v1], [u, EDGE, from]); if (k < 2) upright(f, PALE, [0, 1], [R, top, v1 - 0.04], [SOUTHS[k + 1][2], EDGE, v1 - 0.04], [SOUTHS[k + 1][2], slope(SOUTHS[k + 1][2], k), v1 - 0.04]); });
   upright(f, PALE, [0, 1], [24.2, 3.85, 48.4], [34.8, 3.85, 48.4], [34.8, slope(34.8, 2) - 0.05, 48.4], [R, top - 0.05, 48.4], [24.2, 4.05, 48.4]);
   // The hall between the wings: a flat slope to the north with a lower strip before it, a longer one to the south with a step, and a gable over the way into the yard. Its ends lie under the wings' roofs.
   const hall = (u0, u1, v0, h0, v1, h1) => plate(f, [u0, h0, v0], [u1, h0, v0], [u1, h1, v1], [u0, h1, v1]), S1 = 9.67;
