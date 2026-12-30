@@ -571,6 +571,23 @@ export function createSynth(ac, random = Math.random) {
       }
     },
 
+    /** A stamp comes down on paper, and two soft bells: a find of the clue hunt. The thud is 0.3 s after the call, as the stamp lands on its card (clue-hunt.css). */
+    stamp() {
+      const t = ac.currentTime + 0.3;
+      note(master, t, { freqs: [210, 95], level: 0.3, attack: 0.006, len: 0.14 });
+      for (const [after, freq, level, len] of [[0.16, 659.3, 0.14, 1], [0.3, 987.8, 0.12, 1.4]]) {
+        const o = ac.createOscillator(), g = gainNode(0);
+        o.type = 'triangle';
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0, t + after);
+        g.gain.linearRampToValueAtTime(level, t + after + 0.012);
+        g.gain.exponentialRampToValueAtTime(level * 0.001, t + after + len);
+        g.gain.linearRampToValueAtTime(0, t + after + len + 0.02);
+        chain(o, g, master);
+        o.start(t + after); o.stop(t + after + len + 0.03);
+      }
+    },
+
     /** A running tram, car, bus or boat. Call set() a few times a second, and stop() when it is out of earshot. */
     voice(kind) {
       const level = gainNode(0), pan = panner(), air = filter('lowpass', 800, 0.3);

@@ -212,7 +212,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     tell('');
     if (innerWidth >= WIDE) tales.tell(won.clue.place);
     draw();
-    chime(ctx.audio);
+    ctx.audio?.stamp?.();
   }
 
   /** Whether a name on the horizon (skyline.js) would tell the answer. */
@@ -283,25 +283,4 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
       if (stood > LINGER[0] && player.position.distanceTo(from) > RODE && away(clue) < LINGER[1] && ahead(BEFORE, LINGER[2])?.place === clue.place) found();
     },
   };
-}
-
-/** The stamp comes down, and two soft bells: only if the sound of the game is on. */
-function chime(audio) {
-  const { context: ac, output } = audio ?? {};
-  if (!audio?.on || !ac || !output) return;
-  const note = (at, from, to, length, level, type) => {
-    const tone = ac.createOscillator(), gain = ac.createGain(), start = ac.currentTime + at;
-    tone.type = type;
-    tone.frequency.setValueAtTime(from, start);
-    tone.frequency.exponentialRampToValueAtTime(to, start + length);
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(level, start + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
-    tone.connect(gain).connect(output);
-    tone.start(start);
-    tone.stop(start + length + 0.05);
-  };
-  note(0.3, 150, 55, 0.16, 0.3, 'sine');          // as the stamp lands: clue-hunt.css
-  note(0.46, 659.3, 659.3, 0.9, 0.07, 'triangle');
-  note(0.6, 987.8, 987.8, 1.3, 0.06, 'triangle');
 }
