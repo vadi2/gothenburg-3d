@@ -17,6 +17,7 @@ const SKIN = {
   paleBlue: ['#8fa6b0', ROOF_METAL], link: ['#ccd0c4', ROOF_METAL], copperPale: ['#a9c5b3', ROOF_METAL], stone: ['#b2b3a5', ROOF_METAL],
   verdigris: ['#86aa9b', ROOF_METAL], rust: ['#9a6c42', ROOF_METAL], rustPale: ['#b09a7c', ROOF_METAL], dull: ['#84888a', ROOF_METAL],
   ringMoss: ['#55524a', ROOF_FLAT], ringFelt: ['#8b8783', ROOF_FLAT], ringGrey: ['#7a878d', ROOF_METAL], ringGreen: ['#7a7d74', ROOF_METAL], ringDrab: ['#7d7f7a', ROOF_METAL], ringPink: ['#8a898c', ROOF_METAL],
+  gullViolet: ['#69636b', ROOF_METAL], gullPale: ['#8b8586', ROOF_METAL], gullBlue: ['#46515c', ROOF_METAL], gullSlate: ['#5a6268', ROOF_METAL], gullBed: ['#6b5a34', ROOF_FLAT, 2],
   glass: ['#8fa5ac', ROOF_GLASS], deepGlass: ['#1d4655', ROOF_GLASS], green: ['#8fb8ab', ROOF_GLASS], panel: ['#2a333f', ROOF_GLASS], blueglass: ['#3d6d9c', ROOF_GLASS],
 };
 
