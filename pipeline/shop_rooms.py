@@ -69,14 +69,15 @@ HIDE = {
                ((0.692, 0.306, 0.741, 0.344), (0.745, 0.310, 0.775, 0.345)), ((0.702, 0.394, 0.718, 0.427), (0.720, 0.394, 0.735, 0.427)), ((0.736, 0.468, 0.801, 0.546), (0.785, 0.430, 0.810, 0.465)), ((0.736, 0.546, 0.801, 0.570), (0.700, 0.572, 0.800, 0.590)),
                ((0.829, 0.462, 0.860, 0.543), (0.870, 0.430, 0.892, 0.490)), ((0.826, 0.543, 0.865, 0.572), (0.830, 0.577, 0.860, 0.597))],
 }
-# A thing on a floor (a rucksack), covered with the floor beside it: left, top, right, bottom, and how far to the right that lies.
+# A thing covered with what is beside it (a rucksack on a floor): left, top, right, bottom, and how far to the right and down that lies.
 COVER = {
-    'office': [(0.204, 0.662, 0.318, 0.842, 0.122)],
-    'counter': [(0.245, 0.315, 0.323, 0.512, 0.081)],  # a lamp like a birdcage, which one knew again in every second café: two more of the pictures beside it
-    'cabin': [(0.255, 0.325, 0.362, 0.450, 0.115)],  # antlers
+    'office': [(0.204, 0.662, 0.318, 0.842, 0.122, 0)],
+    'counter': [(0.246, 0.318, 0.322, 0.385, 0, -0.066), (0.246, 0.383, 0.322, 0.447, 0, 0.064)],  # a lamp like a birdcage, which one knew again in every second café: bricks from over and under it
+    'cafe': [(0.0177, 0.48, 0.0318, 0.746, 0.0112, -0.004), (0.0078, 0.44, 0.0225, 0.746, 0.0135, -0.004), (0.0078, 0.739, 0.0408, 0.804, 0.0304, 0)],  # a coat stand: its foot on the wall in two halves, the pole with the left one, then the foot on the floor
+    'cabin': [(0.255, 0.325, 0.362, 0.450, 0.115, 0)],  # antlers
 }
-# Things on a plain wall, filled with what is left and right of them: the big birdcage lamp and a small one, a photograph.
-FILL = {'cafe': [(0.440, 0.250, 0.630, 0.505), (0.908, 0.325, 0.950, 0.450)], 'lounge': [(0.483, 0.250, 0.618, 0.530)], 'parlour': [(0.755, 0.340, 0.815, 0.490)], 'bistro': [(0.072, 0.275, 0.096, 0.310)]}
+# Things on a plain wall, filled with what is left and right of them, or over and under them (True): the top of the coat stand with a birdcage lamp, two more such lamps, a photograph, a picture, a green sign.
+FILL = {'cafe': [(0.002, 0.270, 0.096, 0.500, True), (0.440, 0.250, 0.630, 0.505), (0.908, 0.325, 0.950, 0.450)], 'lounge': [(0.483, 0.250, 0.618, 0.530)], 'parlour': [(0.755, 0.340, 0.815, 0.490)], 'bistro': [(0.072, 0.275, 0.096, 0.310)]}
 # Patches of sunlight, which would shine at night too: left, top, right, bottom, and the brightness (0 to 255) nothing there exceeds. They take the colour of what lies in the shade there.
 SUN = {'parlour': [(0.0, 0.450, 0.200, 1, 72), (0.600, 0.620, 0.700, 0.780, 95), (0.720, 0.780, 0.870, 0.900, 62), (0.770, 0.560, 0.840, 0.610, 70)]}
 
@@ -129,18 +130,22 @@ def cell(room, name, middle, w, h):
     for place, beside in HIDE.get(room, []):
         mean = tuple(np.asarray(out.crop(pixels(beside, w, h))).reshape(-1, 3).mean(axis=0).round().astype(int).tolist())
         out = Image.composite(Image.new('RGB', (w, h), mean), out, soft_mask(place, w, h, w / 400))
-    for left, top, right, bottom, aside in COVER.get(room, []):
+    for left, top, right, bottom, aside, down in COVER.get(room, []):
         moved = Image.new('RGB', (w, h))
-        moved.paste(out, (-round(aside * w), 0))
+        moved.paste(out, (-round(aside * w), -round(down * h)))
         out = Image.composite(moved, out, soft_mask((left, top, right, bottom), w, h, w / 300))
-    for box in FILL.get(room, []):
-        l, t, r, b = pixels(box, w, h)
+    for left, top, right, bottom, *upright in FILL.get(room, []):
+        l, t, r, b = pixels((left, top, right, bottom), w, h)
         a, side = np.asarray(out).astype(float), max(3, w // 100)
-        ends = [a[t:b, max(0, x):x + side].mean(axis=1)[:, None] for x in (l - side, r)]
-        across = ((np.arange(l, r) - l + 0.5) / (r - l))[None, :, None]
+        if upright:
+            ends = [a[y:y + side, l:r].mean(axis=0)[None] for y in (t - side, b)]
+            across = ((np.arange(t, b) - t + 0.5) / (b - t))[:, None, None]
+        else:
+            ends = [a[t:b, max(0, x):x + side].mean(axis=1)[:, None] for x in (l - side, r)]
+            across = ((np.arange(l, r) - l + 0.5) / (r - l))[None, :, None]
         filled = out.copy()
         filled.paste(Image.fromarray(np.round(ends[0] * (1 - across) + ends[1] * across).astype(np.uint8)), (l, t))
-        out = Image.composite(filled, out, soft_mask((l / w + 0.004, box[1] + 0.006, r / w - 0.004, box[3] - 0.006), w, h, w / 400))
+        out = Image.composite(filled, out, soft_mask((l / w + 0.004, top + 0.006, r / w - 0.004, bottom - 0.006), w, h, w / 400))
     for *box, most in SUN.get(room, []):
         a = np.asarray(out).astype(float)
         light = np.asarray(out.convert('L').filter(ImageFilter.GaussianBlur(w / 320))).astype(float)

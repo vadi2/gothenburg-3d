@@ -32,11 +32,10 @@ const STANDS = { bikes: [0, 3, 1.3, 0.55, 1], clothes: [1, 6, 1.05, 0.55, 5], sh
   ...Object.fromEntries(['cafe', 'dining', 'booths', 'kitchen', 'counter'].map((n) => [n, [TABLES, 2, 2.1, 1, 2]])) }; // laid tables, all alike in one shop (none in front of the photo `cafe`, see shopStand)
 const STAGED = Object.keys(STANDS).filter((n) => STANDS[n][3] < 1); // with a low stage behind the glass
 const COLUMNS = 4, ROWS = Math.ceil((names.length + GUESTS + 2) / COLUMNS);
-const bits = (rooms) => rooms.reduce((m, n) => m | 1 << FRONTS.indexOf(n), 0);
 const LOW = Math.sin(72 * Math.PI / 180), SPAN = LOW + Math.sin(45 * Math.PI / 180); // as in shop_rooms.py
 const f = (n) => n.toFixed(4);
 
-/** shopPhoto(room, choice, o, d, w): colour of the photographed room where the ray `d` from `o` on the glass ends; false if there is no photo. */
+/** shopPhoto(k, o, d, w): colour of the photographed room k where the ray `d` from `o` on the glass ends; false if there is none. */
 export const PHOTO = `uniform sampler2D shopPhotos; uniform float shopPhotoOn;
 const int PHOTO_OF[${FRONTS.length * CHOICES}] = int[${FRONTS.length * CHOICES}](${FRONTS.flatMap((n) => Array.from({ length: CHOICES }, (_, i) => names.indexOf(PHOTOS[n]?.[i % PHOTOS[n].length] ?? n))).join(', ')});
 const vec4 SPACE_OF[${names.length}] = vec4[${names.length}](${names.map((n) => `vec4(${SPACES[n].map(f).join(', ')})`).join(', ')});
@@ -47,23 +46,22 @@ const vec4 SPACE_OF[${names.length}] = vec4[${names.length}](${names.map((n) => 
 #endif
 const vec2 SHEET = vec2(${f(COLUMNS)}, ${f(ROWS)}); // cells across and down
 /** Where in the cell of a room the camera saw the point h, given from the lens. */
-vec2 shopCell(int room, vec3 h) {
+vec2 shopCell(vec3 h) {
   vec2 at = vec2(0.5 + 0.5 * h.x / max(length(h.xz), 1e-3), (h.y / max(length(h), 1e-3) + ${f(LOW)}) / ${f(SPAN)}); // sines, as in the picture
   return clamp(at, vec2(0.006, 0.01), vec2(0.994, 0.99));
 }
 /** How far what the camera saw there is, as a share of the way to the walls: the alpha of the picture (0.2: NEAREST in room_depth.py). */
 float shopSeen(vec2 cell, vec2 at) { return 0.2 + 0.8 * (textureLod(shopPhotos, (cell + at) / SHEET, 0.0).a * 255.0 - 128.0) / 127.0; }
 /** Is the point h behind what the camera saw in that direction? is, seen: how far away both are, as shares of the way to the walls. solid: 1 near by, where things stand at their own distance, 0 far away, where all of it lies on the walls. */
-bool shopBehind(int room, vec2 cell, vec4 s, float solid, vec3 h, out float is, out float seen) {
-  seen = mix(1.0, shopSeen(cell, shopCell(room, h)), solid);
+bool shopBehind(vec2 cell, vec4 s, float solid, vec3 h, out float is, out float seen) {
+  seen = mix(1.0, shopSeen(cell, shopCell(h)), solid);
   is = max(abs(h.x) / s.x, max(h.y < 0.0 ? -h.y / s.z : h.y / s.w, h.z / s.y));
   return seen < 0.985 && // nearer than the walls by more than a step of the alpha
     is > seen;
 }
 /** Which photo is behind the glass; -1: none. choice: the shop's own number, below CHOICES. */
 int shopPhotoOf(int room, int choice) { return PHOTO_OF[room * ${CHOICES} + choice]; }
-bool shopPhoto(int room, int choice, vec3 o, vec3 d, float w, out vec3 c) {
-  int k = shopPhotoOf(room, choice);
+bool shopPhoto(int k, vec3 o, vec3 d, float w, out vec3 c) {
   c = vec3(0.0);
   if (k < 0 || shopPhotoOn < 0.5) return false;
   vec4 s = SPACE_OF[k];
@@ -73,7 +71,7 @@ bool shopPhoto(int room, int choice, vec3 o, vec3 d, float w, out vec3 c) {
   vec3 away = vec3(d.x < 0.0 ? min(d.x, -1e-4) : max(d.x, 1e-4), d.y < 0.0 ? min(d.y, -1e-4) : max(d.y, 1e-4), d.z);
   vec3 walls = vec3(away.x > 0.0 ? s.x : -s.x, away.y > 0.0 ? s.w : -s.z, s.y), t = (walls - p) / away;
   float far = min(t.x, min(t.y, t.z));
-  vec2 cell = vec2(float(k % ${COLUMNS}), float(${ROWS - 1} - k / ${COLUMNS})), at = shopCell(room, p + away * far);
+  vec2 cell = vec2(float(k % ${COLUMNS}), float(${ROWS - 1} - k / ${COLUMNS})), at = shopCell(p + away * far);
   vec2 gx = dFdx(at) / SHEET, gy = dFdy(at) / SHEET; // on the walls, for at the edge of a thing the place jumps
   float solid = 1.0 - smoothstep(0.02, 0.03, fwidth(o.y)); // things come away from the wall as one gets nearer, without a jump
   if (solid > 0.0) { // go along the ray until something in the room is in the way
@@ -81,20 +79,20 @@ bool shopPhoto(int room, int choice, vec3 o, vec3 d, float w, out vec3 c) {
     float from = max(0.0, min(t.x, min(t.y, t.z))), every = (far - from) / float(SHOP_STEPS), is, seen, before = 1.0;
     for (int i = 0; i < SHOP_STEPS; i++) {
       float to = from + every;
-      bool hit = shopBehind(room, cell, s, solid, p + away * to, is, seen);
+      bool hit = shopBehind(cell, s, solid, p + away * to, is, seen);
       if (!hit && before < is && before < seen - 0.015) { // past the outline of something: was the ray behind it in between? Without this the steps cut teeth into outlines. (Here before only takes the answers; seen stays that of to.)
         for (int j = 1; j < 8 && !hit; j++) {
           float mid = from + every / 8.0;
-          if (shopBehind(room, cell, s, solid, p + away * mid, is, before)) { hit = true; to = mid; } else from = mid;
+          if (shopBehind(cell, s, solid, p + away * mid, is, before)) { hit = true; to = mid; } else from = mid;
         }
       }
       if (hit) {
         for (int j = 0; j < 5; j++) { // halve the step to find the place
           float mid = 0.5 * (from + to);
-          if (shopBehind(room, cell, s, solid, p + away * mid, is, seen)) to = mid; else from = mid;
+          if (shopBehind(cell, s, solid, p + away * mid, is, seen)) to = mid; else from = mid;
         }
         // Did the ray slip behind an outline? What is there the camera did not see: go on with what is beside it, instead of with the thing itself.
-        vec2 there = shopCell(room, p + away * to), along = there - shopCell(room, p + away * max(to - 0.05 * far, 0.0));
+        vec2 there = shopCell(p + away * to), along = there - shopCell(p + away * max(to - 0.05 * far, 0.0));
         along *= 0.006 / max(length(along), 1e-5);
         at = shopSeen(cell, there - along) - shopSeen(cell, there + along) > 0.06 ? there - along : there;
         break;
@@ -109,14 +107,14 @@ bool shopPhoto(int room, int choice, vec3 o, vec3 d, float w, out vec3 c) {
 vec3 shopStage(int room, vec3 o, vec3 d, vec2 door, vec3 c) {
   float z = d.y < 0.0 ? (0.4375 - o.y) / d.y * d.z : -1.0;
   float x = o.x + d.x * z / d.z;
-  if ((${bits(STAGED)} >> room & 1) == 0 || z < 0.0 || z > 1.1 || (x > door.x && x < door.y)) return c;
+  if ((${STAGED.reduce((m, n) => m | 1 << FRONTS.indexOf(n), 0)} >> room & 1) == 0 || z < 0.0 || z > 1.1 || (x > door.x && x < door.y)) return c;
   return vec3(0.27, 0.25, 0.225) * (1.0 - 0.3 * z) * (z > 1.07 ? 0.45 : 1.0);
 }
 /** What stands in front of a photographed room: on each side of the doorway (door: from, to) as many as there is room for, none of them stretched. open: there are guests at two of three tables. gx, gy: how o changes from one pixel to the next. */
-vec4 shopStand(int room, int choice, vec3 o, vec3 d, float w, vec2 door, bool open, vec2 gx, vec2 gy) {
+vec4 shopStand(int room, int photo, vec3 o, vec3 d, float w, vec2 door, bool open, vec2 gx, vec2 gy) {
   const vec2 SIZE = vec2(3.9, 2.4375);
   vec4 s; float skip;
-  if (shopPhotoOf(room, choice) == ${names.indexOf('cafe')}) return vec4(0.0); // has tables of its own
+  if (photo == ${names.indexOf('cafe')}) return vec4(0.0); // has tables of its own
 ${Object.entries(STANDS).map(([n, [cell, many, every, back, next]]) => `  if (room == ${FRONTS.indexOf(n)}) { s = vec4(${names.length + cell}, ${many}, ${f(every)}, ${f(back)}); skip = ${f(next)}; } else`).join('\n')}
   return vec4(0.0);
   vec2 at = (o + d * (s.w / d.z)).xy;
