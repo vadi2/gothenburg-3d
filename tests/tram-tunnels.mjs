@@ -117,17 +117,16 @@ for (const c of courts) {
       }
     }
   }
-  const stairs = [];
-  let pit = 0, by = 'none'; // and no pit below a stair there
+  let drop = 0, by = 'none'; // nor does the ground fall away under a stair there
   for (const { p, c: kind } of ways) {
     const [u, t] = c.at(p[0], p[1]);
     if (kind !== 'steps' || t > -4 || t < -40 || u < -40 || u > c.width + 40) continue;
-    const e = p.length, foot = Math.min(hill(p[0], p[1]), hill(p[e - 2], p[e - 1]));
-    for (let i = 0; i + 3 < e; i += 2) for (let k = 0; k <= 20; k++) { const x = p[i] + (p[i + 2] - p[i]) * k / 20, z = p[i + 1] + (p[i + 3] - p[i + 1]) * k / 20, d = foot - hill(x, z); if (d > pit) { pit = d; by = [x, z].map(Math.round); } }
-    const top = p.slice(-2), rise = hill(...top) - hill(p[0], p[1]);
-    stairs.push(`${p.slice(0, 2).map(Math.round)}: ${rise.toFixed(1)}`);
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const l = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), at = (m) => [p[i] + (p[i + 2] - p[i]) * m / l, p[i + 1] + (p[i + 3] - p[i + 1]) * m / l];
+      for (let m = 0; m + 1 <= l; m += 0.5) { const fall = Math.abs(hill(...at(m)) - hill(...at(m + 1))); if (fall > drop) { drop = fall; by = at(m).map(Math.round); } }
+    }
   }
-  check(pit < 1, `${c.name}: the ground of stairs behind the wall lies at most ${pit.toFixed(1)} m below their foot, at ${by} (${stairs.join('; ')})`);
+  check(drop < 1.1, `${c.name}: the ground under stairs behind the wall falls by at most ${drop.toFixed(2)} m in one, at ${by}`);
   check(steep < 0.25, `${c.name}: streets on the hill behind the wall are at most ${(steep * 100).toFixed(0)}% steep, at ${at}`);
   bend.sort((a, b) => a - b);
   check(Math.abs(whole - left) < 1, `${c.name}: lowering the ground loses ${Math.abs(whole - left).toFixed(2)} of ${whole.toFixed(0)} m2`);

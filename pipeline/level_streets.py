@@ -76,7 +76,7 @@ COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlandersk
           (-1165, -1745, -1138, -1655),  # the yards below the garden deck at Nordostpassagen
           (-1246, -1768, -1198, -1652),  # the level yard behind the long house there, and the rock face above it
           (-1978, -238, -1912, -166),  # the bank beside Plejadgatan, down to the dock
-          (446, -1915, 482, -1850), (440, -1878, 462, -1852),  # level ground on the hill behind the wall of the tram tunnel at Chalmers, with Origovägen
+          (446, -1915, 474, -1850), (440, -1878, 456, -1846),  # level ground on the hill behind the wall of the tram tunnel at Chalmers, with Origovägen
           (384, -1920, 430, -1858), (1340, -1650, 1424, -1556)]  # in front of the tram tunnel's mouths, with the streets the tracks cross there: src/core/tram-courts.js digs their floors
 FLAT = [(-1156, -1728, -1149, -1677, 27.6),  # yards level up to a wall, where the grid of the scan makes a bank: nothing in them lies higher [west, south, east, north, m]. This one ends at the edge of a deck
         (-1216.5, -1690, -1208, -1672, 37.6), (-1220, -1702, -1210, -1688, 37.6), (-1222.9, -1714, -1210, -1702, 37.6)]  # behind the long house there: gravel up to the foot of a cliff on the aerial photo
