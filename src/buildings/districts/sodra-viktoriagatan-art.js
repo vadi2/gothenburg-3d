@@ -6,9 +6,11 @@ const SASHES = [0, 0.3, 0.76, 1]; // a narrow, a wide and a narrow pane
 export const SODRA_VIKTORIAGATAN = {
   /** Bands of brick with a dark strip along their lower edge; between them white windows that go on round the corners.
    * `boxes`: brown balconies of sheet; `loggias`: openings behind the brick in their place, and at a cut corner; `low`: the ground floor, 'shop' set back and dark, 'concrete', or else brick; `garage`: a way in on the wall that begins at [east, north], from and to so many metres along it. */
-  vikBands({ paint, brick, flat, pane, box }, { wall, boxes, loggias, low, garage }, { ax, ay, ux, L, foot, eaves, turns, ground }) {
+  vikBands({ paint, brick, flat, pane, box, back }, { wall, boxes, loggias, low, garage }, { ax, ay, ux, L, foot, eaves, turns, ground }) {
     const south = boxes && ux > 0.9; if (south) { boxes = 0; loggias = 1; } // there the aerial photo has awnings in place of the balconies
     const up = Math.max(1, Math.round((eaves - TOP - 3) / STOREY)), first = eaves - TOP - up * STOREY, levels = Array.from({ length: up }, (_, k) => first + k * STOREY); // where each floor's brick begins
+    const behind = (a, b, y0, y1, out) => back([[b, y0], [a, y0], [a, y1], [b, y1]], out); // the inner side of what stands free
+    const stand = (u) => Math.max(foot, ground(Math.min(1, Math.max(0, u / L))));
     brick(wall); flat(0, L, first, eaves, 0.03);
     paint(STRIP); for (const y of [...levels, eaves - TOP]) box(0, L, y - LINTEL, y, 0.09);
     paint(EDGE); box(0, L, eaves - 0.14, eaves + 0.05, 0.16);
@@ -23,19 +25,20 @@ export const SODRA_VIKTORIAGATAN = {
     for (const [a, b, open] of bays) for (const y of levels) {
       const y0 = y + STOREY - LINTEL - GLASS, y1 = y0 + GLASS;
       if (open && loggias) { hole(a, b, y, 0.1); continue; }
-      if (open && boxes) {
-        const l = Math.max(0.1, a - GAP * 0.8), r = Math.min(L - 0.1, b + GAP * 0.8);
+      const l = Math.max(0.1, a - GAP * 0.8), r = Math.min(L - 0.1, b + GAP * 0.8);
+      if (open && boxes && y - 0.1 - Math.max(stand(l), stand(r)) > 2.4) { // none where one could not walk under it
         paint(DARK); flat(a, b, y + 0.12, y1, 0.045); paint(FRAME); flat(a, a + 0.12, y + 0.12, y1, 0.055); pane(a + 0.2, a + 1.1, y + 0.2, y1 - 0.08, 0.06); pane(a + 1.25, b - 0.1, y0, y1 - 0.08, 0.06);
         paint(BOX); box(l, r, y - 0.1, y + 0.06, 1.35); box(l, r, y + 0.06, y + 0.95, 1.35, 1.29); box(l, l + 0.06, y + 0.06, y + 0.95, 1.29); box(r - 0.06, r, y + 0.06, y + 0.95, 1.29);
-        paint(RAIL); box(l, r, y + 1.05, y + 1.1, 1.34, 1.3);
+        behind(l + 0.06, r - 0.06, y + 0.06, y + 0.95, 1.29);
+        paint(RAIL); box(l, r, y + 1.05, y + 1.1, 1.34, 1.3); behind(l, r, y + 1.05, y + 1.1, 1.3);
         continue;
       }
       paint(FRAME); flat(a, b, y0, y1, 0.05); box(a, b, y0 - 0.06, y0, 0.1);
-      const l = a + (a ? 0.07 : 0.28), r = b - (b < L ? 0.07 : 0.28), w = r - l;
-      for (let i = 0; i < 3; i++) pane(l + w * SASHES[i] + 0.05, l + w * SASHES[i + 1] - 0.05, y0 + 0.08, y1 - 0.08, 0.065);
+      const l0 = a + (a ? 0.07 : 0.28), w = b - (b < L ? 0.07 : 0.28) - l0;
+      for (let i = 0; i < 3; i++) pane(l0 + w * SASHES[i] + 0.05, l0 + w * SASHES[i + 1] - 0.05, y0 + 0.08, y1 - 0.08, 0.065);
     }
     // The ground floor, down to the slope.
-    const y1 = first - LINTEL, stand = (u) => Math.max(foot, ground(Math.min(1, Math.max(0, u / L))));
+    const y1 = first - LINTEL;
     if (low === 'shop') {
       paint(SHOP); flat(0, L, foot, y1, 0.03);
       const m = Math.max(1, Math.round(L / 2.1)), w = L / m;
@@ -47,7 +50,7 @@ export const SODRA_VIKTORIAGATAN = {
     const drive = garage && Math.hypot(ax - garage[0], ay - garage[1]) < 2, [ga, gb] = drive ? garage.slice(2) : [0, 0];
     if (drive) {
       paint(CONCRETE); flat(0, ga, foot, y1, 0.04); box(ga - 0.6, ga, foot, y1, 0.1);
-      paint(DARK); flat(ga, gb, stand((ga + gb) / 2), y1 - 0.1, 0.05);
+      paint(DARK); flat(ga, gb, stand((ga + gb) / 2), first + 0.5, 0.1); // up into the brick, or it would be 1.7 m high
     }
     bays.forEach(([a, b], i) => {
       const m = (a + b) / 2, y = stand(m);

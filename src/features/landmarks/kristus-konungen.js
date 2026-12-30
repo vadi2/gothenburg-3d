@@ -31,11 +31,11 @@ function pierced(f, P, hex, t0, t1, y0, top, holes, depth, inside = hex) {
   }
   strip(t, t1, y0, y0);
 }
-/** A ring of bricks on edge round an arch. */
-function voussoirs(f, P, m, r, y, w) {
-  const a = arc(m, r + 0.03, y, 16), b = arc(m, r + w, y, 16);
+/** A ring of bricks on edge round an arch, cut `half` a pier beside its middle, where the next one begins. */
+function voussoirs(f, P, m, r, y, w, half) {
+  const cut = (q) => q.map(([t, v]) => [Math.min(m + half, Math.max(m - half, t)), v]), a = arc(m, r + 0.03, y, 16), b = cut(arc(m, r + w, y, 16));
   for (const i of range(16)) f.quad(i % 2 ? ARCH : BRICK, P(...a[i], 0.02), P(...a[i + 1], 0.02), P(...b[i + 1], 0.02), P(...b[i], 0.02), P.n);
-  for (const i of range(16)) { const c = arc(m, r + w + 0.04, y, 16); f.quad(JOINT, P(...b[i], 0.022), P(...b[i + 1], 0.022), P(...c[i + 1], 0.022), P(...c[i], 0.022), P.n); }
+  for (const i of range(16)) { const c = cut(arc(m, r + w + 0.04, y, 16)); f.quad(JOINT, P(...b[i], 0.022), P(...b[i + 1], 0.022), P(...c[i + 1], 0.022), P(...c[i], 0.022), P.n); }
 }
 /** A slim round-arched window with a stone sill, laid on the wall. */
 function slit(f, P, m, r, y0, spring, d = 0.02) {
@@ -49,7 +49,7 @@ function build(p, f, drop, ground) {
   const foot = -drop, nave = (P, len, hex = BRICK) => field(f, P, hex, 0, len, foot, EAVE), rake = (z) => RIDGE - (Math.abs(z - MID) / (WIDE / 2)) * (RIDGE - EAVE);
   // The front: a gable with three deep arches down to the ground.
   const arches = [-1, 0, 1].map((k) => [WIDE / 2 + k * 1.98, 0.78, foot, 10.15]), DEPTH = 1.9;
-  pierced(f, FRONT, BRICK, 0, WIDE, foot, (t) => rake(Z1 - t), arches, 0.62); for (const [m, r, , y] of arches) voussoirs(f, FRONT, m, r, y, 0.36);
+  pierced(f, FRONT, BRICK, 0, WIDE, foot, (t) => rake(Z1 - t), arches, 0.62); for (const [m, r, , y] of arches) voussoirs(f, FRONT, m, r, y, 0.36, 0.99);
   { // Behind them a porch: brick all round, three doors, and over each a slim window.
     const a = arches[0][0] - 1.1, b = arches[2][0] + 1.1, B = (t, y, d = 0) => FRONT(t, y, d - DEPTH); B.n = FRONT.n; B.u = FRONT.u;
     field(f, B, DEEP, a, b, foot, 11.4);
@@ -66,6 +66,7 @@ function build(p, f, drop, ground) {
   for (const [a, b] of [[-0.12, WIDE / 2], [WIDE / 2, WIDE + 0.12]]) for (const [lo, hi, d] of [[0, 0.24, 0.1], [0.24, 0.5, 0.24]]) {
     const h = (t) => rake(Z1 - t) - 0.3, q = (t, y, o) => FRONT(t, h(t) + y, o), s = a < 0 ? -1 : 1;
     f.quad(STONE, q(a, lo, d), q(b, lo, d), q(b, hi, d), q(a, hi, d), FRONT.n); f.quad(STONE, q(a, lo, 0), q(b, lo, 0), q(b, lo, d), q(a, lo, d), DOWN); f.quad(PATINA, q(a, hi, -0.3), q(b, hi, -0.3), q(b, hi, d), q(a, hi, d), UP);
+    f.quad(PATINA, q(a, lo, -0.3), q(b, lo, -0.3), q(b, hi, -0.3), q(a, hi, -0.3), FRONT.n.map((v) => -v));
     const e = s < 0 ? a : b; f.quad(STONE, q(e, lo, -0.3), q(e, lo, d), q(e, hi, d), q(e, hi, -0.3), FRONT.u.map((v) => v * s));
   }
   const cx = X1 - 0.1, cy = RIDGE + 1.35; p.box(0.13, 2, 0.16, COPPER, cx, RIDGE + 1.1, MID); p.box(0.13, 0.16, 1.3, COPPER, cx, cy, MID);
@@ -98,7 +99,7 @@ function build(p, f, drop, ground) {
   sides.forEach((P, i) => {
     const len = long[i], low = i === 0 ? foot : i === 2 ? EAVE - 2 : foot, step = (len - 1.5) / 3, holes = range(3).map((k) => [0.75 + step * (k + 0.5), step * 0.34, SILL, SILL + 3.6]);
     field(f, P, BRICK, 0, len, low, SILL - 1); pierced(f, P, BRICK, 0, len, SILL - 1, () => TOP, holes, 0.55, DEEP);
-    for (const [m, r, y0, y] of holes) { voussoirs(f, P, m, r, y, 0.22); field(f, P, DARK, m - r, m + r, y0, y + r, -0.55); for (let k = 0; k < 5; k++) field(f, P, DEEP, m - r, m + r, y0 + 0.15 + k * 0.32, y0 + 0.25 + k * 0.32, -0.5); }
+    for (const [m, r, y0, y] of holes) { voussoirs(f, P, m, r, y, 0.22, step / 2); field(f, P, DARK, m - r, m + r, y0, y + r, -0.55); for (let k = 0; k < 5; k++) field(f, P, DEEP, m - r, m + r, y0 + 0.15 + k * 0.32, y0 + 0.25 + k * 0.32, -0.5); }
     ledge(f, P, STONE, 0.55, len - 0.55, SILL - 0.3, SILL - 0.06, 0.24); ledge(f, P, PATINA, 0.52, len - 0.52, SILL - 0.06, SILL, 0.28);
     if (i !== 2) slit(f, P, i === 1 ? len - 1 : len / 2, 0.16, SILL - 2.4, SILL - 1.9);
     if (i === 0) for (const y of [4.6, 11.4, 18.2]) slit(f, P, len / 2, 0.2, y, y + 1);
@@ -109,4 +110,7 @@ function build(p, f, drop, ground) {
   f.band(ring, foot, 0.5, 0.06, GRANITE); for (const [P, len] of [[FRONT, WIDE]]) { const l = arches[0][0] - 1.1, r = arches[2][0] + 1.1; field(f, P, GRANITE, 0, l, foot, 0.5, 0.05); field(f, P, GRANITE, r, len, foot, 0.5, 0.05); }
 }
 
-export default [{ name: 'Kristus Konungens katolska kyrka', at: [660, 322], origin: [661, 320.3], heading: 37.3, sea: SEA, door: [X1 + 2, MID], hall: true, build }];
+/** What stops a bike: the walls of this model, since the map's outline runs up to 5 m beside them. */
+const solids = [rect(X0, X1, Z0, Z1), rect(NORTH[0], NORTH[1], NORTH[2], Z0), rect(SOUTH[0], SOUTH[1], Z1, SOUTH[2]), rect(...TOWER), rect(...WING)];
+
+export default [{ name: 'Kristus Konungens katolska kyrka', at: [660, 322], origin: [661, 320.3], heading: 37.3, sea: SEA, door: [X1 + 2, MID], hall: true, solids, build }];

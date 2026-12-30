@@ -7,7 +7,7 @@ import { balconies, brick, dormers, foot, gable, mansard, plaster, wide } from '
 
 const N = [-0.33, 0.95], S = [0.33, -0.95], E = [0.95, 0.33], W = [-0.95, -0.33]; // along Föreningsgatan
 const RED = '#93453f', PINK = '#a8736c', ZINC = '#b7c2c6', COPPER = '#93b0a0', GREY = '#7f868c';
-const REDBRICK = '#8d5a48', STONEY = '#cfc8b8', BOARD = '#6f553f', POST = '#4a3328', WHITE = '#e4e3dc';
+const STONEY = '#cfc8b8', BOARD = '#6f553f', POST = '#4a3328', WHITE = '#e4e3dc';
 
 /** A wooden villa. */
 const villa = (wall, floors, sheet, more) => ({ style: WOOD, walls: [wall], plain: 1, hall: floors, roof: 'hipped', sheet, dormers: 0, noPlant: 1, ...more });

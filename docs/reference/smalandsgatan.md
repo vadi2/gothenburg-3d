@@ -61,5 +61,5 @@ Built 1907 (w), Hans Hedlund (w), power station until 1960, now a school (w). It
 - **Stureplatsen**: a petrol station under very large old trees: flat canopy with a yellow edge on thin white posts. Behind it a dark red board house of two floors, Idrottsgården, from the farming exhibition of 1923 (w).
   *Game*: a dark canopy on posts and trees with round crowns, a low red house behind them; how close that is to Idrottsgården was not looked at.
 - **North of it** a glass office with level white fins, and a windowless grey tower of about twelve floors (a) in pale slabs.
-- **The Catholic church** (657,322): orange-yellow brick `#b98f63` in sun, a tall square tower with four tall openings in each side at the top, a plain gable with three narrow windows.
+- **The Catholic church** (657,322): see [Kristus Konungens kyrka](kristus-konungens-kyrka.md).
 - **Lamps** hang on wires over the middle of the streets here: dark, bell-shaped. *Game*: grey posts at the kerb.
