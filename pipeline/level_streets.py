@@ -75,7 +75,8 @@ COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlandersk
           (-1165, -1745, -1138, -1655),  # the yards below the garden deck at Nordostpassagen
           (-1246, -1768, -1198, -1652),  # the level yard behind the long house there, and the rock face above it
           (-1978, -238, -1912, -166)]  # the bank beside Plejadgatan, down to the dock
-FLAT = [(-1156, -1728, -1149, -1677, 27.6)]  # yards level up to the wall of a deck, whose edge the scan smears into a bank: nothing in them lies higher [west, south, east, north, m]
+FLAT = [(-1156, -1728, -1149, -1677, 27.6),  # yards level up to a wall, where the grid of the scan makes a bank: nothing in them lies higher [west, south, east, north, m]. This one ends at the edge of a deck
+        (-1216.5, -1690, -1208, -1672, 37.6), (-1220, -1702, -1210, -1688, 37.6), (-1222.9, -1714, -1210, -1702, 37.6)]  # behind the long house there: gravel up to the foot of a cliff on the aerial photo
 SOFT = 6.0        # m along which that ends
 FIRM = 40.0       # how much more a street there keeps to its measured height, which is ironed out elsewhere: a short drive over a crest would lose a metre
 DECKS = (2.0, 10.0)  # m from the edge of a bridge, likewise: riders pass below it, and its railings end on that ground
