@@ -297,7 +297,7 @@ function buffers(ctx, islands, segments, buildings, steel, slabs, posts) {
       steel.box(on(1.1, o, 0.25), ux, uz, 0.32, 0.08, 0.8, LOOKS.yellow, 0.4);
       steel.bar(on(2.7, o * 0.82, 0.25), on(1.3, o * 0.82, 0.95), 0.12, 0.14, LOOKS.yellow, 0.4);
     }
-    stops.push(at);
+    stops.push({ x: at[0], z: at[1], line, m }); // standing-trains.js: m metres from the end of its line
     posts.push({ x: at[0], z: at[1], y: ground, rot: 0, part: [ux * 0.4 - uz, uz * 0.4 + ux, ux * 0.4 + uz, uz * 0.4 - ux, 0.5] });
   }
   return stops;

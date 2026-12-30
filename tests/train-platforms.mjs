@@ -42,7 +42,7 @@ try {
       position.copy(was);
     }
     const { stops } = ctx.trainPlatforms; // where a track ends before the station house
-    out.stops = stops.length; out.walledIn = stops.filter(([x, z]) => ctx.blockedAt(x, z)?.kind === 'building').length;
+    out.stops = stops.length; out.walledIn = stops.filter(({ x, z }) => ctx.blockedAt(x, z)?.kind === 'building').length;
     out.overTrack = 0;
     for (const [ax, az, bx, bz] of rails) if (ax > 470 && ax < 700 && az < -170 && az > -400) for (let t = 0; t < 1; t += 0.1) { const o = ctx.roofAt(ax + (bx - ax) * t, az + (bz - az) * t); if (o && o.under < 12) out.overTrack++; }
     // Who waits
