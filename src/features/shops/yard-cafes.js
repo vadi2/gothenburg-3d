@@ -251,7 +251,7 @@ function planter(t, r) {
 }
 
 /** Collects boxes, bars and quads in the space of one thing after the other. A height of null: down to the ground there. */
-function builder(THREE) {
+export function builder(THREE) {
   const pos = [], nor = [], col = [], wood = [], color = new THREE.Color();
   let boards = 0, it, sin, cos, ground;
   const floor = (x, z) => ground(x, z) - it.y - 0.01;

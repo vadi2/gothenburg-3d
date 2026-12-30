@@ -209,10 +209,10 @@ Photo [klippan-boats], July 2025. The red boarded house at the water and the whi
 
 ## Röda Sten's art hall, house 29, from -3908,1968 facing yaw 140
 Photo [roda-sten-hall], summer. One of the closest matches in the game: brick over a black foot, tall windows, black box over the door, the black annex, the bridge behind. Left:
-- The brick is **yellow-brown to orange-brown**, in the game too since #1058.
+- **Built anew from photos of all four sides [roda-sten-sides]**: 15.6 m to the roof, annex 13.0 m and 4.6 x 6.2 m, tower 17.7 m (city's base map); mottled brown brick. The graffiti is made up.
 - **Two or three cars** stand at the left end; in the game none. (The terrace, its guests and the bicycles are there now.)
 - The ground is **plain grey-brown asphalt**, in the game pale setts. (From the bridge, 2025: pink-red ground west of the hall and graffiti over its lower half, see [bridges](bridges-and-highways.md).)
-- The annex's plaster has fallen off in large pale patches; it is taller than half the hall and stands right at its corner.
+- The annex stands in the middle of the west end; the pale patch near its top, where the plaster is gone, is one large field on the front, in the game several small ones.
 - The bridge tower is brown-grey `#6f5a4c`, a little darker than in the game.
 
 ## From the cathedral's tower towards the north-east, -105,297, 48 m up, facing yaw 55

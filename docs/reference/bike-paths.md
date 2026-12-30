@@ -51,6 +51,12 @@ the squares for bikes and the signal there. `tests/bike-routes.mjs` holds the pa
 - Where a line divides the path, the city's two edges often lie round the side for bikes alone: 2.4 m apart as a rule, with half a metre of paving between it and the kerb, and people on foot on the other side. `pipeline/path_edges.py` looked for edges
   as far apart as the whole path, found none, and guessed 4.6 m from the kerb, about 1 m beside the real line. `pipeline/ride_side.py` puts the side for bikes between those edges: 28 paths, 4.6 km, on Övre Husargatan, Stigbergsliden,
   Polhemsplatsen, Södra Vägen and elsewhere. In the photo two of them have grass on both sides of the edges (-2957, 3440), (-3628, 133): there everybody shares 2.3 and 2.6 m. One has a row of trees beside it (1782, -835): 2.5 m for bikes only.
+- What the side to walk on is made of: OpenStreetMap says it for most divided paths (`footway:surface`). On about 10 km it is slabs or setts beside asphalt for bikes, among them Skånegatan, Södra Vägen and Valhallagatan. In the aerial photo of 2025 that side is paler and greyer than the
+  asphalt on most of them. `pipeline/walk_sides.py` marks them, and the ribbon in `src/features/roads.js` is laid in two halves. The white line between them stays; people painted on the ground are left out there.
+- Where that side is red in the photo it is a reddish asphalt: Linnégatan on both sides, Övre Husargatan by Linnéplatsen (-760, 1747), Södra Vägen by Burgårdsgatan (1044, 1088). OpenStreetMap calls some of it slabs.
+- Linnégatan's east side at (-862, 1446), from a photo of 28 April 2025, from the kerb: a strip of setts with trees, lamps and parking machines, grey asphalt with a bike and an arrow painted on it, a white line, and reddish asphalt up to the gardens. The city's measured edge, 3.1 m from the
+  kerb, is that white line, not the edge of the path.
+- KartaView (https://kartaview.org) shows photos from the street with their place and date, without an account. Used to look at only: nothing of it is in the game.
 
 ### On a hillside
 A path is cut level into the hill. In the game it lay on the hill as it was: until 25 December 18.8 of 233 km tilted more than 12% from edge to edge, 8 km more than 20%, and at Klippan (-2656, 1163) one edge was 4 m above the other.
