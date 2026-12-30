@@ -2,7 +2,8 @@
 // block with round stair towers and white balconies.
 // Read off one photograph from the air (the city guide's page on Linnégatan): the order of windows, balconies, bays and towers, the roofs, how
 // many floors, and which colour is lighter than which. Distances along the fronts are scaled by the widths on the map; the towers' spacing is that
-// of the steps in the map's yard outline. Guesses: heights to about a metre, exact colours, the shops, the sides towards the cross streets
+// of the steps in the map's yard outline. The eaves are from the city's base map (over the sea: 23.0 m, 23.7 m and 25.7 to 27.0 m).
+// Guesses: how the floors share that height, exact colours, the shops, the sides towards the cross streets
 // and all yards. Names and signs are left out.
 import { paint } from '../../core/landmark-kit.js';
 import { around } from './corner-turrets.js';
@@ -37,7 +38,7 @@ const grille = (F, t, y) => { for (const v of [0.08, 0.95]) F.block(t, 1.2, y + 
 
 /* ---------- the long house: seven low floors, two bays, a steep strip of roof with windows ---------- */
 function long(p, f, drop) {
-  const WALL = brick('#a5887b'), BAND = brick('#80625a'), BAY = brick('#94785f'), ROOF = sheet('#8c9182'), EAVE = 18.6, FLOOR = 2.6, S = [0, 1, 2, 3, 4, 5].map((k) => 3 + k * FLOOR + 0.85);
+  const WALL = brick('#a5887b'), BAND = brick('#80625a'), BAY = brick('#94785f'), ROOF = sheet('#8c9182'), EAVE = 20, FLOOR = 2.83, S = [0, 1, 2, 3, 4, 5].map((k) => 3 + k * FLOOR + 0.85);
   const E = shell(p, f, LONG, -drop, EAVE, [[1.2, 2.5], [7.9, 6]], { wall: WALL, foot: BAND, footTop: 3, roof: ROOF, party: [1], yard: [2, 3] }), M = E[0], N = E[4], F = front(f, M), D = front(f, N), o = { frame: WALL, bar: SASH, bars: [1, 0], fw: 0.05, out: 0.02, depth: 0.16, lit: 0.42 };
   const cols = [3.9, 6.3, 8.8, 11.4, 14.1, 16.3, 18.8, 24.7, 27.3, 29.7, 32.1, 34.4, 36.5, 42.7, 44.6, 46.7], doors = [16.3, 27.3, 34.4], bays = [21.8, 39.7];
   for (const e of [M, N]) { ledge(f, e, 3 + FLOOR - 0.06, 3 + FLOOR + 0.12, 0.08, BAND); ledge(f, e, EAVE - 0.2, EAVE, 0.3, ROOF); }
@@ -69,14 +70,14 @@ function long(p, f, drop) {
 /* ---------- the older corner house: a rendered front with balconies, a brick one with a turret at each end ---------- */
 function turrets(p, f, drop) {
   const WALL = brick('#a17f74'), STRIPE = brick('#6f4f48'), TRIM = plaster('#bfaea4'), FOOT = granite('#8a807a'), ROOF = sheet('#8a9794'), CAP = sheet('#bcbfb4'), LANTERN = plaster('#cfccc0'), CHIM = brick('#a89a93');
-  const EAVE = 18.6, S = [0, 1, 2, 3].map((k) => 4.2 + k * 3.55 + 0.85), T1 = 19, L0 = [2.3, 5.6, 8.7, 12, 15.5], L1 = [22.7, 25.1, 27.6, 30.3, 33];
-  const E = shell(p, f, TURRETS, -drop, EAVE, [[1, 2.5], [5.6, 5.4]], { wall: WALL, foot: FOOT, footTop: 4, roof: ROOF, party: [3, 6], yard: [4, 5] }), [M, C, K] = E, F = front(f, M), o = { frame: TRIM, bar: SASH, bars: [1, 1], fw: 0.13, out: 0.05, depth: 0.2, lit: 0.42 };
-  const H = front(f, C), D = front(f, K), strips = [4.75, 6.4, 8.3, 9.95, 11.85, 13.5, 15.4, 17.05];
-  const win = (G, t, k, w = 1.15, h = 1.95) => { const y = S[k]; G.window(t, y, w, h, o); G.block(t, w + 0.4, y - 0.2, y - 0.06, 0.13, TRIM); };
-  for (const e of [M, C, K]) { ledge(f, e, 3.95, 4.2, 0.2, TRIM); ledge(f, e, EAVE - 0.5, EAVE - 0.35, 0.14, TRIM); ledge(f, e, EAVE - 0.35, EAVE - 0.04, 0.36, TRIM); }
+  const EAVE = 20.5, G0 = 4.5, FLOOR = 3.95, S = [0, 1, 2, 3].map((k) => G0 + k * FLOOR + 0.9), T1 = 19, L0 = [2.3, 5.6, 8.7, 12, 15.5], L1 = [22.7, 25.1, 27.6, 30.3, 33];
+  const E = shell(p, f, TURRETS, -drop, EAVE, [[1, 2.5], [5.6, 5.4]], { wall: WALL, foot: FOOT, footTop: G0 - 0.2, roof: ROOF, party: [3, 6], yard: [4, 5] }), [M, C, K] = E, F = front(f, M), o = { frame: TRIM, bar: SASH, bars: [1, 1], fw: 0.13, out: 0.05, depth: 0.2, lit: 0.42 };
+  const H = front(f, C), D = front(f, K), strips = [0, 1, 2, 3].flatMap((k) => [G0 + k * FLOOR + 0.6, G0 + k * FLOOR + 2.45]);
+  const win = (G, t, k, w = 1.15, h = 2.15) => { const y = S[k]; G.window(t, y, w, h, o); G.block(t, w + 0.4, y - 0.2, y - 0.06, 0.13, TRIM); };
+  for (const e of [M, C, K]) { ledge(f, e, G0 - 0.25, G0, 0.2, TRIM); ledge(f, e, EAVE - 0.5, EAVE - 0.35, 0.14, TRIM); ledge(f, e, EAVE - 0.35, EAVE - 0.04, 0.36, TRIM); }
   // North half: pale strips between the windows, taller windows on the two middle floors, a broad balcony with a narrow one above.
-  for (let k = 0; k < 4; k++) for (const t of L0) { win(F, t, k, k === 3 ? 1.5 : 1.35, k === 0 || k === 3 ? 1.8 : 2.35); if (k < 3) F.block(t, 1.7, S[k] + (k ? 2.55 : 2), S[k] + (k ? 2.72 : 2.18), 0.16, TRIM); }
-  for (const t of [0.55, 3.95, 7.15, 10.35, 13.75, 17.1]) F.block(t, 0.6, 4.2, EAVE - 0.5, 0.1, TRIM); for (const y of [7.55, 14.65]) F.block(8.8, 17.2, y, y + 0.22, 0.13, TRIM);
+  for (let k = 0; k < 4; k++) for (const t of L0) { win(F, t, k, k === 3 ? 1.5 : 1.35, k === 0 || k === 3 ? 2 : 2.6); if (k < 3) F.block(t, 1.7, S[k] + (k ? 2.8 : 2.2), S[k] + (k ? 2.97 : 2.38), 0.16, TRIM); }
+  for (const t of [0.55, 3.95, 7.15, 10.35, 13.75, 17.1]) F.block(t, 0.6, G0, EAVE - 0.5, 0.1, TRIM); for (const y of [G0 + FLOOR - 0.22, G0 + 3 * FLOOR - 0.12]) F.block(8.8, 17.2, y, y + 0.22, 0.13, TRIM);
   rail(f, M, 8.7, S[0] - 0.75, 4.7, 1.2); rail(f, M, 8.7, S[1] - 0.55, 1.6, 1.1);
   for (const t of [2.1, 15.2]) { gable(f, M, t, EAVE, [[0, 1.75], [0.5, 1.45], [1, 0.95], [2.3, 0.95], [2.75, 0.6], [2.95, 0]], WALL, TRIM, ROOF, 2.5); F.window(t, EAVE + 0.6, 0.85, 1.5, { ...o, arch: true, proud: 0.03 }); }
   // South half: brick with dark lines, three balconies above each other over the house door.
@@ -87,16 +88,16 @@ function turrets(p, f, drop) {
   const nose = [M.n[0] + C.n[0], M.n[1] + C.n[1]], nl = Math.hypot(...nose);
   for (const [[x, z], n] of [[off(at(M, T1), M.n, 0.1), M.n], [off(M.b, nose.map((v) => v / nl), -0.1), nose.map((v) => v / nl)]]) {
     const A = around(p, { x, z, n }, 12), r = 1.65, y = EAVE + 0.3;
-    A.stack([[0.5, 2.7], [1.1, 3.2], [r, 4]], TRIM); f.walls(A.ring(r), 4, y, WALL); for (const [a, b, d] of [[3.95, 4.3, 0.16], [EAVE - 0.4, EAVE - 0.1, 0.12]]) f.band(A.ring(r), a, b, d, TRIM); for (const s of strips) f.band(A.ring(r), s, s + 0.09, 0.015, STRIPE);
+    A.stack([[0.5, G0 - 1.5], [1.1, G0 - 1], [r, G0 - 0.2]], TRIM); f.walls(A.ring(r), G0 - 0.2, y, WALL); for (const [a, b, d] of [[G0 - 0.25, G0 + 0.1, 0.16], [EAVE - 0.4, EAVE - 0.1, 0.12]]) f.band(A.ring(r), a, b, d, TRIM); for (const s of strips) f.band(A.ring(r), s, s + 0.09, 0.015, STRIPE);
     A.stack([[r + 0.35, y - 0.25], [r + 0.35, y], [1.35, y + 0.75]], ROOF); f.walls(A.ring(1.3), y + 0.6, y + 2.6, LANTERN);
-    A.faces(r, 0.4, (e) => { const G = front(f, e); for (const v of S) { G.window(e.len / 2, v, 0.6, 1.8, { ...o, bars: [0, 1], fw: 0.08 }); G.block(e.len / 2, 0.8, v - 0.18, v - 0.06, 0.1, TRIM); } });
+    A.faces(r, 0.4, (e) => { const G = front(f, e); for (const v of S) { G.window(e.len / 2, v, 0.6, 2, { ...o, bars: [0, 1], fw: 0.08 }); G.block(e.len / 2, 0.8, v - 0.18, v - 0.06, 0.1, TRIM); } });
     A.faces(1.3, -2, (e) => front(f, e).window(e.len / 2, y + 0.95, 0.42, 1.35, { ...o, frame: LANTERN, bars: [0, 1], fw: 0.06 }));
     const B = around(p, { x, z, n }, 8); f.band(B.ring(1.7), y + 2.45, y + 2.65, 0.12, CAP); B.stack([[1.95, y + 2.6], [1.72, y + 3], [1.25, y + 3.3], [0.75, y + 3.5], [0.6, y + 3.75], [0.66, y + 4.1], [0.5, y + 4.5], [0.18, y + 4.8], [0.07, y + 5.1], [0.05, y + 6]], CAP); p.ball(0.13, CAP, x, y + 5.5, z);
   }
   // Street level: wide shop windows in the north half, a gateway, small shops, the arched door under the balconies.
   const glass = { ...o, frame: TRIM, fw: 0.16, out: 0.07 }, gate = { ...o, glass: OAK, bar: OAK, bars: [1, 2], arch: true, fw: 0.28, out: 0.12 };
-  for (const t of [3, 7.4, 11.8]) shop(p, F, t, 3.5, 3.4, glass); door(p, F, 15.7, 2.1, 3.3, gate); door(p, F, 27.6, 1.9, 3.3, gate); for (const t of [20.6, 23.4, 32.2]) shop(p, F, t, 2, 3.3, glass); for (const t of [25.6, 29.7]) F.window(t, 1.4, 0.9, 1.7, o);
-  shop(p, H, C.len / 2 + 0.4, 2.6, 3.3, glass); for (const t of spread(0.8, K.len - 0.5, 7)) shop(p, D, t, 2.2, 3.3, glass);
+  for (const t of [3, 7.4, 11.8]) shop(p, F, t, 3.5, 3.7, glass); door(p, F, 15.7, 2.1, 3.6, gate); door(p, F, 27.6, 1.9, 3.6, gate); for (const t of [20.6, 23.4, 32.2]) shop(p, F, t, 2, 3.6, glass); for (const t of [25.6, 29.7]) F.window(t, 1.4, 0.9, 1.7, o);
+  shop(p, H, C.len / 2 + 0.4, 2.6, 3.6, glass); for (const t of spread(0.8, K.len - 0.5, 7)) shop(p, D, t, 2.2, 3.6, glass);
   for (const [e, t, d, w] of [[M, 6.5, 5.4, 1.8], [M, 17.8, 7.6, 2], [M, 21.5, 5.2, 1.1], [M, 33, 5.8, 2], [K, 9, 5.6, 2], [K, 18, 5.6, 1.4]]) f.chimney(...off(at(e, t), e.n, -d), EAVE + 4, EAVE + 6.6, w, 0.9, CHIM);
   for (const t of [0.2, 17.25, 21]) F.drain(t, -drop, EAVE - 0.5, STRIPE, 0.12); D.drain(K.len - 0.3, -drop, EAVE - 0.5, STRIPE, 0.12); back(f, E, [4], [1.4, ...S], { ...o, frame: WALL });
   // The yard wall with its two round stair bays, which the map has too.
@@ -106,7 +107,7 @@ function turrets(p, f, drop) {
 
 /* ---------- the third block: round stair towers, stacks of white balconies ---------- */
 function towers(p, f, drop) {
-  const WALL = brick('#83594f'), FOOT = granite('#87827b'), ROOF = sheet('#787d80'), WORN = sheet('#686c6f'), LID = sheet('#b4b7b6'), LEDGE = plaster('#a8a39a'), CLOTH = flat('#a08a3f'), FLOOR = 2.55, G0 = 3, TOP = G0 + 6 * FLOOR, EAVE = TOP + 1.4, S = [0, 1, 2, 3, 4, 5].map((k) => G0 + k * FLOOR + 0.9);
+  const WALL = brick('#83594f'), FOOT = granite('#87827b'), ROOF = sheet('#787d80'), WORN = sheet('#686c6f'), LID = sheet('#b4b7b6'), LEDGE = plaster('#a8a39a'), CLOTH = flat('#a08a3f'), FLOOR = 2.95, G0 = 3.5, TOP = G0 + 6 * FLOOR, EAVE = TOP + 1.4, S = [0, 1, 2, 3, 4, 5].map((k) => G0 + k * FLOOR + 0.9);
   const E = shell(p, f, TOWERS, -drop, EAVE, [[0.7, 0.7], [6.7, 5.2]], { wall: WALL, foot: FOOT, footTop: G0 - 0.4, roof: ROOF, party: [1, 4], yard: [2, 3] }), M = E[0], N = E[5], F = front(f, M), D = front(f, N), o = { frame: WHITE, bar: WHITE, bars: [1, 0], fw: 0.09, out: 0.04, depth: 0.14, lit: 0.42 };
   for (const e of [M, N]) { ledge(f, e, TOP, EAVE, 0.06, WHITE); ledge(f, e, EAVE - 0.16, EAVE, 0.4, LID); ledge(f, e, G0 + FLOOR - 0.12, G0 + FLOOR + 0.1, 0.16, LEDGE); }
   /** Balcony with a slanted white front, `k` = floor. */
