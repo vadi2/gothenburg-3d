@@ -95,12 +95,15 @@ function build(p, f, drop) {
   for (const z of [MID - 2.75, MID + 2.75]) win(west, z, 10.5, 0.36, 1);
   win(south, 2.6, 10.5, 0.36, 1.1); win(south, 7.4, 10.2, 2.3, 2.35, { bars: [2, 1], thick: 0.05, fw: 0.1 }); win(south, 19, 10.3, 1.2, 1.6, { bars: [1, 1] });
   f.drain(south, 0.25, foot, EAVE - 0.2, { hex: IRON }); f.drain(south, 11.6, foot, EAVE - 0.2, { hex: IRON });
-  for (const [e, t, w, deep, floor, eave, tip] of [[west, Math.abs(MID - west.a[1]), 3, 1.15, Y(9.4), Y(11.8), Y(13)], [south, Math.abs(14.35 - south.a[0]), 3, 1.65, Y(9.45), Y(12.1), Y(13.4)]]) {
+  for (const [e, t, w, deep, floor, eave, tip] of [[west, Math.abs(MID - west.a[1]), 3, 1.15, Y(9.4), Y(11.8), Y(13)], [south, Math.abs(14.35 - south.a[0]), 3, 1.65, Y(9.55), Y(12.1), Y(13.4)]]) {
     const P = along(e); ledge(f, P, SOCLE, t - w / 2 - 0.1, t + w / 2 + 0.1, foot, floor, deep + 0.1); porch(f, P, t, w, deep, floor, eave, tip);
     f.window(...at(e, t), ...e.n, floor, 1.75, 2.1, { glass: TAR, bar: TAR, door: true, planks: true, frame: WHITE, fw: 0.07, out: 0.05, bars: [1, 0] });
     p.steps(...at(e, t, deep + 0.1), ...e.n, w, floor - 0.02, 0.05);
   }
   tower(p, f, 7.5, MID);
+  // The ground rises towards the street in the east: from the porch on the plinth is a step higher there.
+  const rise = (e, a, b, top) => { const k = Math.abs(e.n[0]) > 0.5 ? 1 : 0, [t0, t1] = [Math.abs(a - e.a[k]), Math.abs(b - e.a[k])].sort((q, w) => q - w); ledge(f, along(e), SOCLE, t0, t1, foot, top, 0.04); };
+  rise(south, 15.8, W - IN + 0.04, Y(9.95)); rise(face(main, 1, 0), -2, -IN + 0.04, Y(9.95));
   { const x = 15.6, z = -D + 0.1, r = rect(x - 0.65, x + 0.65, z - 0.45, z + 0.45); f.walls(r, Y(12.6), Y(18.7), CHIMNEY); f.band(r, Y(18.6), Y(18.75), 0.06, CHIMNEY); f.quad(BEAM, ...r.map(([a, b]) => [a, Y(18.72), b]), UP); f.band(r, Y(13.5), Y(13.75), 0.05, COPPER); }
 
   // The lower rooms north-east of it, under one flatter slope round the corner, and the small hipped wing in the east.
@@ -127,7 +130,7 @@ function build(p, f, drop) {
     f.quad(PLASTER, [L0 + IN, LOW - 0.02, Z3], [T0 + IN, LOW - 0.02, Z3], [T0 + IN, y - 0.03, Z3], [L0 + IN, LOW + IN * k - 0.03, Z3], [0, 0, -1]); } // its northern end
   for (const i of range(6)) win(street, -11.6 - i * 0.72, 9.75, 0.52, 2, { bars: [0, 2] });
   for (const z of [-18.6, -21.8, -25, -28.2, -31.4]) {
-    win(street, z, 9.75, 0.75, 2.1, { bars: [1, 2] }); win(street, z, 8.72, 0.7, 0.36, { bars: [1, 0], fw: 0.05 });
+    win(street, z, 9.75, 0.75, 2.1, { bars: [1, 2] }); win(street, z, z > -20 ? 8.86 : 8.72, 0.7, 0.3, { bars: [1, 0], fw: 0.05 });
     const P = along(street), t = Math.abs(z - street.a[1]); for (const h of [0.35, 0.7]) p.limb(P(t - 0.45, Y(9.75) + h, 0.14), P(t + 0.45, Y(9.75) + h, 0.14), 0.015, 0.015, IRON, 4);
   }
   { const t = Math.abs(-37.6 - street.a[1]), P = along(street), y = Y(9.7); f.window(...at(street, t), ...street.n, y, 1.1, 2.1, { ...frame, glass: TAR, bar: TAR, door: true, bars: [1, 1] }); ledge(f, P, TREAD, t - 0.9, t + 0.9, foot, y, 1.3); p.steps(...at(street, t, 1.3), ...street.n, 1.8, y - 0.02, 0.1); }
@@ -141,6 +144,7 @@ function build(p, f, drop) {
   const tw = face(tall, -1, 0), te = face(tall, 1, 0), tn = face(tall, 0, -1);
   { const P = along(tw); field(f, P, PLASTER, 0, tw.len, Y(14.6), W0, 0); ledge(f, P, TAR, 0, tw.len, W0 - 0.14, W0, IN); for (const e of [te]) { const Q = along(e), y = E(L1) - 0.02; field(f, Q, PLASTER, 0, e.len, Y(14.6), y, 0); ledge(f, Q, TAR, 0, e.len, y - 0.14, y, IN); } const e = face(end, 1, 0), Q = along(e), y = E(T1) - 0.02; field(f, Q, PLASTER, 0, e.len, Y(13.9), y, 0); ledge(f, Q, TAR, 0, e.len, y - 0.14, y, IN); }
   for (const z of [-32, -35.5, -39]) win(tw, z, 13.7, 0.8, 0.85, { bars: [1, 0] });
+  rise(yard, -39.5, -8, Y(9.5));
   for (const z of [-17.4, -20.8, -24.2, -27.6]) win(yard, z, 10.3, 1.35, 1.3, { bars: [1, 1] });
   for (const z of [-31.4, -34.8]) for (const y of [10.1, 12.8]) win(te, z, y, 1.35, 1.25, { bars: [1, 1] });
   for (const x of [8, 12, 16]) for (const y of [10.1, 12.8]) win(tn, x, y, 1.35, 1.25, { bars: [1, 1] });
