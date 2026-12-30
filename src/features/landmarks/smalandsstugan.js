@@ -13,7 +13,7 @@ import { capitals } from './stroke-letters.js';
 const TAR = paint('#46392f', 'battens'), TAR_BOARD = paint('#3b3028', 0), PLINTH = paint('#b5b0a4', 0), TILE = paint('#a8603f', 'tile'), LIME = paint('#dedbd2', 0), SLATE = paint('#6b6d6e', 'step');
 const BLUE = paint('#4a6a94', 0), PALE_BLUE = paint('#8ea6bb', 0), OLD_DOOR = paint('#4a4038', 'wood'), LATH = paint('#2c2520', 0);
 const LOG = ['#5b4636', '#64503f', '#523f31', '#6b5644'].map((h) => paint(h, 0)), PLANK = paint('#55402f', 'wood'), GREY = paint('#8a8278', 'wood'), EAVES = paint('#77695a', 0);
-const FALU = paint('#83402f', 0), FALU_DARK = paint('#5f2d22', 0), SHINGLE = paint('#6f3528', 0), HOLLOW = paint('#2a1a16', 0);
+const FALU = paint('#8f5a45', 0), FALU_DARK = paint('#6a3e31', 0), SHINGLE = paint('#7b4638', 0), HOLLOW = paint('#2a1a16', 0);
 const WHITE = paint('#e4e3dc', 0), BRONZE = paint('#4f4a38', 0), POLE = paint('#a89a83', 0), HOPS = ['#8a9a48', '#a3ad58', '#748840'].map((h) => paint(h, 0)), SHEETING = paint('#4c4a46', 0);
 
 const JOINT = -1.6, HIGH = { x: [-8.5, JOINT], z: [-3.37, 3.37], eave: 4, ridge: 5.75 }, LOW = { x: [JOINT, 8.5], z: [-3.37, 3.37], eave: 2.2, ridge: 3.9 };
@@ -42,8 +42,8 @@ function cottage(p, f, drop, ground) {
   turfed(f, { ...turf, from: [JOINT + 0.02, turf.from[1]] }, 3, { tall: 0.42, dense: 9 });
   const [hx0, hx1] = HIGH.x, [lx0, lx1] = LOW.x;
   corners(f, rect(hx0, hx1, z0, z1), foot, HIGH.eave, 0.16, TAR_BOARD);
-  for (const s of [-1, 1]) { const z = s > 0 ? z1 : z0; f.block((lx0 + lx1) / 2 - 0.4, z, 0, s, 0.17, foot, LOW.eave, 0.05, TAR_BOARD); f.block(lx1 - 0.08, z, 0, s, 0.16, foot, LOW.eave, 0.05, TAR_BOARD); }
-  for (const z of [z0, z1]) f.block(lx1, z - Math.sign(z) * 0.08, 1, 0, 0.16, foot, LOW.eave, 0.05, TAR_BOARD);
+  for (const s of [-1, 1]) { const z = s > 0 ? z1 : z0; f.block((lx0 + lx1) / 2 - 0.4, z, 0, s, 0.17, 0.02, LOW.eave, 0.05, TAR_BOARD); f.block(lx1 - 0.08, z, 0, s, 0.16, 0.02, LOW.eave, 0.05, TAR_BOARD); }
+  for (const z of [z0, z1]) f.block(lx1, z - Math.sign(z) * 0.08, 1, 0, 0.16, 0.02, LOW.eave, 0.05, TAR_BOARD);
   // The whitewashed foot: under the low half all round, under the high one only to the east.
   f.band(rect(lx0 + 0.02, lx1, z0, z1), foot, 0.02, 0.03, PLINTH); f.block((hx0 + hx1) / 2, z0, 0, -1, hx1 - hx0, foot, ground(-5, z0) + 0.22, 0.03, PLINTH);
   chimney(f, -0.85, -0.45, 3, 6.75, [0.78, 0.7], [0.5, 0.42], LIME, IRON);

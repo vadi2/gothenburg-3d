@@ -7,7 +7,7 @@ import { DOWN, range, UP } from './boards.js';
 import { edges, rect, wall } from './facade.js';
 import { chimney, corners, FIELDSTONE, flagpole, gabled, IRON, leanTo, millstoneTable, plankDoor } from './old-timber.js';
 
-const RED = paint('#83382b', 'battens'), RED_BOARD = paint('#7c3529', 0), GREY = paint('#777a74', 'battens'), GREY_BOARD = paint('#6c6f69', 0), WHITE = paint('#e2e0d8', 0), SOFFIT = paint('#a9a49a', 0);
+const RED = paint('#8a4537', 'battens'), RED_BOARD = paint('#834134', 0), GREY = paint('#777a74', 'battens'), GREY_BOARD = paint('#6c6f69', 0), WHITE = paint('#e2e0d8', 0), SOFFIT = paint('#a9a49a', 0);
 const TILE = paint('#a55f42', 'tile'), OLD_TILE = paint('#8f5f49', 'tile'), LIME = paint('#dfdcd4', 0), SHEET = paint('#4b4c4d', 0), STONE = paint('#86827a', 'granite');
 const DOOR_GREY = paint('#5a6062', 'wood'), DOOR_GREEN = paint('#6d8478', 'wood'), DOOR_BROWN = paint('#54453a', 'wood'), BLUE_GREY = paint('#5c6f78', 0), SILVER = paint('#8d8f8a', 'wood');
 
