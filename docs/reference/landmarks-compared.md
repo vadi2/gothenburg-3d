@@ -129,7 +129,8 @@ What the photo shows:
 - Height not found, about 20 m with the turret (a). Old oaks close round it.
 
 ## The park hotel on Avenyn, 686,960
-**Built since** (T40, `src/buildings/districts/avenyn.js`): white slab and brick front. The paragraph after the next tells how it was before.
+**Built since** (T40, `src/buildings/districts/avenyn.js`): white slab and brick front. **Built again on 30 December** after the list below: `avenyn.js` and `avenyn-art.js` beside it. In the aerial photo of 2025 the long wall towards Engelbrektsgatan has 22 columns of windows (11, a dark strip, 8, a strip, 3) on ten floors over the ground floor.
+**Guessed there:** which windows on the park side's top floor are loggias, which upper windows on Avenyn have an awning, where on the front the canopy and the long awning begin and end, the narrow strip of glass up the eastern end, heights on the roofs. **Left out:** the shallow steps in the long wall, the flower boxes and clipped bushes, the planted roof of the wing as two levels. The paragraph after the next tells how it was before.
 
 **Compared again** on 30 December (138715f7d, Standard, 13:00 to 14:00), from 655,1003 facing yaw 42 and from 648,984; the photo was taken at about 660,1003 facing yaw 28 (a), and with the city's aerial photos of 2021 and 2025. Seen unless marked:
 - **The slab's top floor is white like the rest**, not green. Five wide windows of two panes each fill the end wall towards Avenyn, with narrow piers between them; a fine line in the plaster runs under them. On the long side towards the park the top floor has openings as wide, some of them open loggias.

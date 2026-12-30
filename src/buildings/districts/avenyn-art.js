@@ -44,11 +44,18 @@ export const AVENYN = {
       for (let a = 0; a < 6; a++) for (let e = 0; e < 2; e++) for (const ring of [[[a, e], [a + 1, e], [a + 1, e + 1], [a, e + 1]], [[a + 1, e], [a, e], [a, e + 1], [a + 1, e + 1]]]) { for (const p of ring) spot(...p); t.quad(); }
     }
   },
-  /** One long awning over a restaurant, from `a` to `b` metres, and a canopy with a curved front on dark posts before the hotel's door, `door` metres along. */
-  parkAwning({ t, at, nx, ny, paint, flat, box }, { a, b, door, hex }, { L, ground }) {
+  /** One long awning over a restaurant's front of dark glass, from `a` to `b` metres, and a canopy with a curved front on dark posts before the hotel's door, `door` metres along. */
+  parkAwning({ t, at, nx, ny, paint, flat, pane, box }, { a, b, door, hex }, { L, ground }) {
     paint(hex); const out = 1.45, y0 = Math.max(ground(a / L), ground(b / L)) + 2.55, y1 = y0 + 0.5; // clear of heads where the street lies highest
     t.setNormal(nx * 0.3, 0.95, -ny * 0.3); at(a, y0, out); at(b, y0, out); at(b, y1, 0.06); at(a, y1, 0.06); t.quad();
     t.setNormal(0, -1, 0); at(b, y0, out); at(a, y0, out); at(a, y1 - 0.02, 0.06); at(b, y1 - 0.02, 0.06); t.quad(); flat(a, b, y0 - 0.22, y0, out);
+    // dark glass from the pavement up, a door in every fourth field
+    const top = y0 + 0.1, bays = Math.round((b - a) / 2.8), step = (b - a) / bays;
+    for (let i = 0; i < bays; i++) {
+      const u = a + i * step, low = Math.max(ground(u / L), ground((u + step) / L)), foot = low + (i % 4 === 2 ? 0.05 : 0.5);
+      paint(DARK); flat(u, u + step, low - 0.7, top + 0.75, 0.05); pane(u + 0.12, u + step - 0.12, foot, top, 0.06, '#4b5150');
+      paint('#3a3c3c'); for (const q of i % 4 === 2 ? [0.33, 0.67] : [0.5]) flat(u + step * q - 0.035, u + step * q + 0.035, foot, top, 0.075); flat(u + 0.12, u + step - 0.12, top - 0.75, top - 0.69, 0.075);
+    }
     const [m, wide] = door, n = 8, edge = (i) => { const s = (i / n) * 2 - 1; return [m + (s * wide) / 2, 1.5 + 1.3 * (1 - s * s)]; }, lo = ground(m / L) + 3.2, hi = lo + 0.35;
     for (let i = 0; i < n; i++) {
       const [u0, o0] = edge(i), [u1, o1] = edge(i + 1);
@@ -56,6 +63,7 @@ export const AVENYN = {
       paint('#8f9290'); t.setNormal(0, 1, 0); at(u0, hi, o0); at(u1, hi, o1); at(u1, hi, 0.03); at(u0, hi, 0.03); t.quad();
       t.setNormal(0, -1, 0); at(u1, lo, o1); at(u0, lo, o0); at(u0, lo, 0.03); at(u1, lo, 0.03); t.quad();
     }
+    { const y = ground(m / L), w = wide * 0.36; paint(DARK); flat(m - w - 0.15, m + w + 0.15, y - 0.7, lo, 0.05); for (let i = 0; i < 4; i++) pane(m - w + (i * w) / 2 + 0.06, m - w + ((i + 1) * w) / 2 - 0.06, y + 0.08, lo - 0.15, 0.06, '#5a5f5c'); } // glass doors
     paint('#d9d6cc'); box(m - wide / 2, m - wide / 2 + 0.05, lo, hi, 1.5); box(m + wide / 2 - 0.05, m + wide / 2, lo, hi, 1.5);
     paint(DARK); for (const i of [1, 3, 5, 7]) { const [u, o] = edge(i); box(u - 0.06, u + 0.06, ground(u / L) - 0.3, lo, o - 0.12, o - 0.24); t.setNormal(-nx, 0, ny); at(u + 0.06, ground(u / L) - 0.3, o - 0.24); at(u - 0.06, ground(u / L) - 0.3, o - 0.24); at(u - 0.06, lo, o - 0.24); at(u + 0.06, lo, o - 0.24); t.quad(); }
   },
