@@ -48,7 +48,7 @@ const STREETLIKE = [[-1925, 3650, 78], [-2326, 3882, 32], [165, -420, 140], [234
 const LOOSE_OVER_WATER = [[2224, -2142, 90], [-768, -1218, 30]];
 export const BED_PHOTOS = ['ballast', 'setts', 'asphalt-worn', 'lawn', 'soil', 'concrete']; // the shader below knows them by their places
 // Tram depots whose asphalt is red-brown in the same photo: Majorna's. x, z, radius.
-const RED_YARDS = [[-3168, 2196, 72]];
+const RED_YARDS = [[-3168, 2196, 60]];
 const HALF = { tram: 1.5, standard_gauge: 2.1, unknown: 1.9, narrow_gauge: 1 };
 
 export default {
