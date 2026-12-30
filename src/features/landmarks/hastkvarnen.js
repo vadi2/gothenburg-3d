@@ -27,9 +27,9 @@ function build(p, f, drop) {
   const quad = (hex, x0, x1, z0, z1, s) => f.quad(hex, [x0, Y(s), z0], [x1, Y(s), z0], [x1, Y(s), z1], [x0, Y(s), z1], UP);
   const rim = (hex, a, b, s, d = 0.12) => { const w = out(a, b); ledge(f, w.P, hex, -d, w.len + d, Y(s - 0.3), Y(s + 0.12), d, -0.25); f.back(...[(a[0] + b[0]) / 2 - w.e.n[0] * 0.25, (a[1] + b[1]) / 2 - w.e.n[1] * 0.25], ...w.e.n, w.len, Y(s - 0.5), Y(s + 0.12), hex); };
   const face = (a, b, hex, s1, rows, s0 = null, seed = 1) => { const w = out(a, b); ribbons(f, w.P, w.len, s0 === null ? foot : Y(s0), Y(s1), hex, rows.map((r) => ({ hex: hex, ...r, y: Y(r.y), to: r.to ?? w.len - (r.from ?? 0) })), seed); return w; };
-  const shopfront = (w, from, to, s0, s1, bay) => { // glass between posts, from the pavement up
+  const shopfront = (w, from, to, s0, s1, bay, glass = shopGlass) => { // glass between posts, from the pavement up
     const n = Math.max(1, Math.round((to - from) / bay)), b = (to - from) / n;
-    for (let i = 0; i < n; i++) { ledge(f, w.P, FRAME, from + b * i, from + b * (i + 1), foot, Y(s1), 0.05); shopGlass(f, w.P, SHOP, from + b * i + 0.12, from + b * (i + 1) - 0.12, Y(s0), Y(s1) - 0.15, 0.07); }
+    for (let i = 0; i < n; i++) { ledge(f, w.P, FRAME, from + b * i, from + b * (i + 1), foot, Y(s1), 0.05); glass(f, w.P, SHOP, from + b * i + 0.12, from + b * (i + 1) - 0.12, Y(s0), Y(s1) - 0.15, 0.07); }
   };
 
   // South: slabs of pale stone, windows an arm's length apart. Along Ekelundsgatan the street climbs three metres, so the rows of the lower floors begin where the ground lets them.
@@ -79,7 +79,7 @@ function build(p, f, drop) {
   const [n0, n1, n2, n3] = L([-406.7, 230.6], [-361.6, 230.6], [-359.4, 232.4], [-352, 281.4]);
   const seven = range(6).map((k) => ({ y: 13.5 + 3 * k, h: 1.65, step: 1.45, post: 0.1, hex: FRAME, pair: 2 })), side = (from, more = 0) => seven.slice(from).map((r) => ({ ...r, from: more }));
   const north = face(R[5], B5, BRICK, 31, side(0, 0.8), null, 31), long = face(BS, R[0], BRICK, 31, side(0, 0.8), null, 32);
-  shopfront(long, 1, long.len - 1, 9.2, 12.4, 3.6); shopfront(north, 0.6, 16, 11.6, 12.7, 3.2);
+  shopfront(long, 1, long.len - 1, 9.2, 12.4, 3.6); shopfront(north, 0.6, 16, 11.6, 12.7, 3.2, field); // a strip over people's heads
   range(5).forEach((i) => {
     const w = out(R[i], R[i + 1]);
     ribbons(f, w.P, w.len, Y(12.4), Y(31), COPPER, side(0).map((r) => ({ ...r, y: Y(r.y) })), 33 + i);
