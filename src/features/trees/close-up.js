@@ -16,22 +16,25 @@ const SHAPE = [
   { seed: 101, crown: [6.2, 2.75, 3.9], stem: [0.23, 9], limbs: [2.4, 8.9, 21], rise: 1.1, clusters: 185, card: [1.3, 1.9], bend: 0.18, droop: 0.12, limb: 0.46, gaps: 0.24, fork: 0.3, egg: 0.05, lobes: 11, down: 1.6 },
   // An old Scots pine: a bare stem, and high up a few crooked boughs that carry loose tufts of needles, with sky between them. leaf: twigs with needles.
   { seed: 131, crown: [7.55, 3.1, 2.35], stem: [0.21, 9.3], limbs: [5.4, 9.1, 13], rise: 0.45, clusters: 150, card: [0.7, 1.15], bend: 0.17, droop: -0.05, limb: 0.42, gaps: 0.36, fork: 0.3, lobes: 7, down: 1.7, tufts: 0.9, leaf: 2 },
+  // A maple, an oak or an elm in the middle of a wood: it grew up to the light, so a slim stem that leans, bare to the first steep boughs, and a small high crown.
+  { seed: 173, crown: [7.25, 2.6, 2.75], stem: [0.125, 9.3], limbs: [4.3, 9.1, 15], rise: 1.15, clusters: 135, card: [1.2, 1.8], bend: 0.12, lean: 0.075, droop: 0.12, limb: 0.5, gaps: 0.32, fork: 0.35, lobes: 9, down: 1.7, tufts: 0.9 },
 ];
 export const LINDEN = 0, BIRCH = 1, SPRUCE = 2;
 export const TOP = [9.95, 11.2, 11.6]; // m, height at size 1
 export const BIRCHES = 0.26;             // the share of birches among the leafy trees that are filled in
 /** How many different trees there are, and the species (colours, and the row of leaves where SHAPE has no leaf) of each. */
-export const SPECIES = [0, 1, 2, 0, 0, 0, 0];
-export const NAMES = ['linden', 'birch', 'spruce', 'linden-forked', 'linden-full', 'linden-oval', 'pine'];
+export const SPECIES = [0, 1, 2, 0, 0, 0, 0, 0];
+export const NAMES = ['linden', 'birch', 'spruce', 'linden-forked', 'linden-full', 'linden-oval', 'pine', 'woodland'];
 // Darker and greyer than one expects of leaves: the sun does the rest.
 export const LEAF = ['#566b38', '#6f7f49', '#384e37']; // olive: in photos of the city's parks in the sun, leaves have hardly more green than red
-/** iKind.x of the lindens that are not the first shape, and of a Scots pine; all round to 0. */
-export const FORKED = 0.25, FULL = -0.25, OVAL = -0.375, PINE = 0.4; // exact in 32 bits, but for the last
-export const shapeOf = (kind) => (kind === FORKED ? 3 : kind === FULL ? 4 : kind === OVAL ? 5 : Math.abs(kind - PINE) < 0.05 ? 6 : Math.round(kind));
-export const SHAPE_OF = '(iKind.x < -0.3 ? 5.0 : iKind.x < -0.1 ? 4.0 : abs(iKind.x - 0.25) < 0.1 ? 3.0 : abs(iKind.x - 0.4) < 0.05 ? 6.0 : floor(iKind.x + 0.5))';
+/** iKind.x of the lindens that are not the first shape, of a Scots pine and of a tree inside a wood; all round to 0. */
+export const FORKED = 0.25, FULL = -0.25, OVAL = -0.375, WOODLAND = -0.4375, PINE = 0.4; // exact in 32 bits, but for the last
+export const shapeOf = (kind) => (kind === FORKED ? 3 : kind === FULL ? 4 : kind === OVAL ? 5 : Math.abs(kind - PINE) < 0.05 ? 6 : kind === WOODLAND ? 7 : Math.round(kind));
+export const SHAPE_OF = '(iKind.x < -0.42 ? 7.0 : iKind.x < -0.3 ? 5.0 : iKind.x < -0.1 ? 4.0 : abs(iKind.x - 0.25) < 0.1 ? 3.0 : abs(iKind.x - 0.4) < 0.05 ? 6.0 : floor(iKind.x + 0.5))';
 
-/** GLSL: how far a Scots pine's stem is from its axis at height position.y, as stem() below. A pine's thin, bent stem lies partly beside the axis. */
-export const PINE_STEM = (({ bend, seed }) => `${bend} * (sin(position.y * vec2(0.55, 0.43) + vec2(${seed}.0, ${2 * seed}.0)) - sin(vec2(${seed}.0, ${2 * seed}.0)))`)(SHAPE[6]);
+/** GLSL: how far the stem of this shape is from the tree's axis at height position.y, as stem() below. A thin stem that bends or leans lies partly beside the axis. */
+const stemOf = ({ bend, lean = 0, seed }) => `(vec2(${lean.toFixed(3)} * position.y, 0.0) + ${bend} * (sin(position.y * vec2(0.55, 0.43) + vec2(${seed}.0, ${2 * seed}.0)) - sin(vec2(${seed}.0, ${2 * seed}.0))))`;
+export const PINE_STEM = stemOf(SHAPE[6]), WOODLAND_STEM = stemOf(SHAPE[7]);
 
 /**
  * Non-indexed geometry of shape no. shape, see SHAPE and SPECIES. aUv points into public/cinematic/leaves.webp, or is (-1, 0) on bark.
@@ -41,7 +44,7 @@ export const PINE_STEM = (({ bend, seed }) => `${bend} * (sin(position.y * vec2(
 export function closeGeometry(THREE, shape) {
   const sp = SHAPE[shape]?.leaf ?? SPECIES[shape];
   if (shape === SPRUCE) return spruceGeometry(THREE);
-  const { seed, crown: [cy, rx, ry], stem: [thick, top], limbs: [from, to, count], rise, clusters, card, bend, droop, limb = 0.42, gaps = 0, fork = 0, egg = 0, lobes: boughs = 7, down = 1.45, tufts = 0.62 } = SHAPE[shape];
+  const { seed, crown: [cy, rx, ry], stem: [thick, top], limbs: [from, to, count], rise, clusters, card, bend, lean = 0, droop, limb = 0.42, gaps = 0, fork = 0, egg = 0, lobes: boughs = 7, down = 1.45, tufts = 0.62 } = SHAPE[shape];
   const rand = rng(seed), pos = [], nor = [], col = [], uv = [], facing = [], V = (x, y, z) => new THREE.Vector3(x, y, z);
   const push = (p, n, shade, u, v, o = null) => { facing.push(o ? o.x : 0, o ? o.y : 0, o ? o.z : 0); pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z); col.push(shade, shade, shade); uv.push(u, v); };
 
@@ -67,7 +70,7 @@ export function closeGeometry(THREE, shape) {
   const inside = (p) => { const r = rx * girth((p.y - cy) / ry); return Math.max(0, 1 - Math.hypot(p.x / r, (p.y - cy) / ry, p.z / r)); };
 
   // Stem: leans and bends a little, flares at the foot.
-  const stem = (y) => V(bend * Math.sin(y * 0.55 + seed), y, bend * Math.sin(y * 0.43 + seed * 2)).sub(V(bend * Math.sin(seed), 0, bend * Math.sin(seed * 2)));
+  const stem = (y) => V(lean * y + bend * Math.sin(y * 0.55 + seed), y, bend * Math.sin(y * 0.43 + seed * 2)).sub(V(bend * Math.sin(seed), 0, bend * Math.sin(seed * 2)));
   const heights = [0, 0.35, 1.2, 2.6, 4.2, 6, top];
   tube(heights.map(stem), heights.map((y) => (y ? thick * (1 - 0.88 * (y / top) ** 0.9) : thick * 1.45)), 9);
 
