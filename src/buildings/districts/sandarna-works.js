@@ -13,7 +13,7 @@ const strip = (skin, at, rise = 0.7) => ({ at, skin, walls: 0.2, rise });
 export const LOOKS = {
   worksRedGable: { style: MODERN, walls: ['#cfc4b4'], seed: 60, plain: 1, hall: 2, roof: 'gabled', modernTiles: 1, tiles: 1, pitch: 0.4, felt: '#b45a40', lights: 0 },
   worksRoad: { ...works, works: [slopes(['zinc', 'slate'], [-3585, 2833.2, -3600, 2846.8, -3588.4, 2856.4, -3578, 2843.6])] },
-  worksWest: { ...works, deck: ['#7f8b92'] },
+  worksWestEnd: { ...works, deck: ['#7f8b92'] },
   worksBend: { ...works, works: [slopes(['zinc', 'steel'], [-3597.4, 2862.4, -3583.9, 2865.2, -3583.4, 2881.2, -3600.9, 2877.9], { ridge: 0.55 })] },
   worksBendEast: { ...works, works: [slopes(['zinc', 'steel'], [-3583.6, 2865.2, -3563.5, 2859.1, -3557.4, 2873.9, -3583, 2881.2], { ridge: 0.6 })] },
   worksTerrace: { ...low, deck: ['#b9c2b8'] },
@@ -39,7 +39,7 @@ export const LOOKS = {
 
 /** Middle of the box round each house (x east, z south, metres), and its look. */
 const HOUSES = [
-  [-3547.3, 2857.7, 'worksRedGable'], [-3588.4, 2844.6, 'worksRoad'], [-3604.4, 2862.7, 'worksWest'], [-3592.5, 2871.9, 'worksBend'], [-3570.3, 2870.2, 'worksBendEast'], [-3576.9, 2853.8, 'worksTerrace'],
+  [-3547.3, 2857.7, 'worksRedGable'], [-3588.4, 2844.6, 'worksRoad'], [-3604.4, 2862.7, 'worksWestEnd'], [-3592.5, 2871.9, 'worksBend'], [-3570.3, 2870.2, 'worksBendEast'], [-3576.9, 2853.8, 'worksTerrace'],
   [-3553, 2843.9, 'worksLowRow'],
   [-3634.8, 2908.9, 'worksLongWest'], [-3603.2, 2894.3, 'worksLongNorth'], [-3579.6, 2905.4, 'worksAcross'], [-3601.3, 2908.3, 'worksWorkshop'], [-3608.8, 2935.4, 'worksSouth'], [-3594.8, 2931.8, 'worksBetween'],
   [-3567.2, 2913.6, 'worksSmall'], [-3549.4, 2920.4, 'worksPaleBlue'], [-3558.3, 2939.9, 'worksCorner'], [-3562.5, 2926.1, 'worksYardWing'],
