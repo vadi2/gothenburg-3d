@@ -53,8 +53,8 @@ check('no step up to it or down from it', worst.d < 0.25, `at most ${worst.d.toF
 
 const outside = ctx.groundHoles.flatMap((h) => [0, 2, 4, 6].map((i) => [h[i], h[i + 1]])).filter(([x, z]) => !pointInRing(x, z, flat));
 check('the ground is only open under the concrete', !outside.length, outside.slice(0, 3).join('; ') || `${ctx.groundHoles.length} pieces`);
-const { items, parts } = ctx.posts[0], loose = items.flatMap((it) => parts(it).flatMap(([ax, , bx]) => [ax, bx].map((a) => [it.x + a * Math.cos(it.rot), it.z - a * Math.sin(it.rot)]))).filter(([x, z]) => !pointInRing(x, z, flat));
-check('the ledges stand on it', items.length === 3 && !loose.length, `${items.length} of them`);
+const { items, parts, shade } = ctx.posts[0], loose = items.flatMap((it) => parts(it).flatMap(([ax, , bx]) => [ax, bx].map((a) => [it.x + a * Math.cos(it.rot), it.z - a * Math.sin(it.rot)]))).filter(([x, z]) => !pointInRing(x, z, flat));
+check('the ledges stand on it', items.length === 3 && !loose.length && shade.length === 0, `${items.length} of them, without a flat shadow`);
 check('wheels and feet are not lowered to the ground of the map', ctx.sunkAt(1272, 538) === 0 && ctx.sunkAt(1230, 538) === SUNK, `${ctx.sunkAt(1272, 538)} m in it`);
 const YARD = PARK_GROUND.find(([, ring]) => ring.some(([x, z]) => Math.hypot(x - 1249.4, z - 575) < 0.1))[1], over = YARD.filter(([x, z]) => pointInRing(x, z, flat) && pointInRing(x + 0.3, z - 0.3, flat) && pointInRing(x - 0.3, z + 0.3, flat));
 check('the yard beside it reaches no more than a hand onto it', !over.length, `${YARD.length} corners`);

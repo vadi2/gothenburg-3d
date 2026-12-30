@@ -26,7 +26,7 @@ export default {
     Object.assign(blocks, { name: 'skate-park-blocks', receiveShadow: true, castShadow: true });
     ctx.scene.add(mesh, blocks);
     ctx.groundLaid = (ctx.groundLaid ?? 0) + 1; // terrain-grass.js looks again
-    ctx.posts.push({ kind: 'barrier', items: LEDGES.map(([x, z, long, wide, , rot]) => ({ x, z, long, wide, rot })), parts: ({ long, wide }) => { const a = (long - wide) / 2; return [[-a, 0, a, 0, wide / 2]]; } });
+    ctx.posts.push({ kind: 'barrier', items: LEDGES.map(([x, z, long, wide, , rot]) => ({ x, z, long, wide, rot })), shade: [] /* a flat patch would hang over the banks */, parts: ({ long, wide }) => { const a = (long - wide) / 2; return [[-a, 0, a, 0, wide / 2]]; } });
     let raised = false; // from the first frame on, when everything on the ground has been laid on the ground of the map
     ctx.onUpdate(() => {
       if (!raised) {
