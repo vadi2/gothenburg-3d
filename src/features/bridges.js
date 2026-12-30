@@ -66,6 +66,7 @@ import { byShed } from '../landmarks/moat-boat.js';
 import { LEVEL, crossesStreet, streetsBeside } from '../bridges/streets-beside.js';
 import { leans, HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, isJetty, layWedges, openPlan, packPlan, onwards } from '../bridges/plan.js';
 import { endWalls, isSolid } from '../bridges/passages.js';
+import { openWedges } from '../bridges/wedges.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
 const planFile = import.meta.env?.PROD ? readPlan().catch((err) => console.warn(`bridges: ${err.message}; working them out here`)) : null;
@@ -165,6 +166,11 @@ export default {
       const x = i * CELL, z = j * CELL;
       surface.quad(x, y[0], z, x, y[2], z + CELL, x + CELL, y[3], z + CELL, x + CELL, y[1], z, land === 2 ? 'paving' : 'asphalt');
     }
+    for (const { tip, deck, street, y, side } of openWedges(decks, segments)) { // just below both, so that nothing flickers where they lie on it
+      const [a, b] = side > 0 ? [deck, street] : [street, deck], at = ([x, z], down = 0.02) => [x, y - down, z];
+      surface.quad(...at(tip), ...at(b), ...at(a), ...at(tip), 'asphalt');
+      if ([a, b].some((q) => inWater(...q))) structure.quad(...at(a, 0.4), ...at(b, 0.4), ...at(b), ...at(a), 'granite');
+    }
     const starts = dashStarts(segments);
     for (const d of decks) drawLines(d, lines, deckAt, starts.get(d.s));
     for (const d of decks) if (d.land && !d.rail) closeEnds(d, structure, bars, deckAt, coveredAt);
@@ -203,7 +209,7 @@ export default {
       else if (g.decks.some(isFootbridge)) { footLegs(g, structure); continue; }
       supports(g, structure, g.high ? tall : columns, ground, segments, owned);
     }
-    landSupports(decks.filter((d) => d.land), structure, columns);
+    landSupports(decks.filter((d) => d.land), structure, columns, inWater);
     const rocks = new Soup(THREE), stones = [], bollards = [], granitePosts = [], tubePosts = [], chains = new Soup(THREE);
     planEdges(shore, segments); planMoat(shore, landuse);
     for (const e of shore.edges) {
@@ -1346,12 +1352,15 @@ function supports(g, structure, columns, ground, segments, owned) {
 }
 
 /** Columns with a crosshead under bridges on land, where plan.js found room for them: one under a path, a pair under a road. */
-function landSupports(decks, structure, columns) {
+function landSupports(decks, structure, columns, inWater) {
   for (const d of decks) {
     const wide = d.hw > 2.5, w = d.hw * 0.85;
     for (const { x, z, y, base, nx, nz, foot } of d.pts) {
       if (!foot) continue;
-      for (const f of feet(d)) columns.push(x + nx * d.hw * f, base - 0.8, z + nz * d.hw * f, y - base - 0.27); // up to the crosshead
+      for (const f of feet(d)) {
+        const cx = x + nx * d.hw * f, cz = z + nz * d.hw * f, low = (inWater(cx, cz) ? Math.min(base, lowWater(base)) : base) - 0.8; // the river lies lower than the ground of the map there
+        columns.push(cx, low, cz, y - low - 1.07); // up to the crosshead
+      }
       for (const e of [-w, w]) structure.beam([x, y - 0.75, z], [x + nx * e, y - 0.62, z + nz * e], wide ? 0.5 : 0.32, wide ? 0.35 : 0.18, 'concrete');
     }
   }

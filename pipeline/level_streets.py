@@ -80,6 +80,7 @@ SPARED = [(1470, -1620, 1545, -1540),  # Liseberg's flume, at heights of its own
           (-500, -1594, -448, -1542), (-736, -2292, -676, -2212), (42, -1480, 88, -1434), (-2602, -5036, -2538, -4990),  # doors of Saronkyrkan, the old children's hospital, Fjäderborgen, Kaverös kyrka
           (-4982, -2824, -4868, -2706), (-384, -4224, -328, -4162),  # ponds, which lie as high as the ground round them
           (2212, 2396, 2304, 2556)]  # tram decks beside the railway in Kviberg
+UNDUG = SPARED[6:7]  # here not even the yard of a house gets its measured height: it raises the shore, and the water with it
 SOFT = 6.0        # m along which that ends
 FIRM = 40.0       # how much more a street there keeps to its measured height, which is ironed out elsewhere: a short drive over a crest would lose a metre
 DECKS = (2.0, 10.0)  # m from the edge of a bridge, likewise: riders pass below it, and its railings end on that ground
@@ -394,7 +395,7 @@ def crags(head, ground, data, raw, right):
             q = np.array(part.exterior.coords)
             ImageDraw.Draw(bays).polygon([tuple(a) for a in np.stack([(q[:, 0] - X[0, 0]) / fine, (Y[0, 0] - q[:, 1]) / fine], axis=1)], fill=1)
     plots = np.array(plots) | covers | large(np.array(bays) & known & (ndi.maximum_filter(z, 3) - ndi.minimum_filter(z, 3) < CAR_PARK[1]) & (np.abs(off) > BAYS[0]), SQUARE)
-    yard = np.maximum(yard, smooth(1 - (ndi.distance_transform_edt(~plots) * fine - ROUND_IT[0]) / ROUND_IT[1])) * inner
+    yard = np.maximum(yard, smooth(1 - (ndi.distance_transform_edt(~plots) * fine - ROUND_IT[0]) / ROUND_IT[1])) * inner * (1 - courts(X, Y, UNDUG))
     most = np.where(np.array(tilted), GENTLY, CLIMB)
     return np.where(much > 0.02, much, 0), np.where(yard > 0.02, yard, 0), np.clip(off, -most, most), np.where((court > 0) | ndi.binary_dilation(level, iterations=2), FINE, COARSE), np.array(houses)
 

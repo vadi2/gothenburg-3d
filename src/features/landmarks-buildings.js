@@ -57,6 +57,7 @@ export default {
         data.carved = true; // so passages.js keeps it
         for (const run of open.runs) gates.push({ ...run, h: passageHeight(run.h, data.h / 10), outline });
       }
+      for (const [x, z] of b.covers ?? []) { const r = replace(x, z, { reach: 150, solid: false }); if (r) (ctx.modelled ??= []).push(taken.get(r)); } // the model stands there too, within its own `solids`: no door of a neighbour, no tree
       for (const [x, z] of b.gone ?? []) replace(x, z, { solid: false }); // pulled down since the map was drawn
       if (b.lampsGone) ctx.load('furniture').then(({ points }) => clearLamps(points.street_lamp, b.lampsGone), () => {}); // reported by the furniture feature
       const [x, z] = b.origin, rot = (b.heading * Math.PI) / 180, [lx, lz] = b.door ?? [0, 0];
@@ -69,7 +70,7 @@ export default {
       }
       if (b.pits) (ctx.groundHoles ??= []).push(...b.pits.map((q) => q.flatMap((v) => world(...v)))); // terrain-trenches.js opens the ground
       for (const r of b.fences ?? []) ctx.addCollider(Float64Array.from(r.flatMap((v) => world(...v))), 'landmark');
-      for (const r of b.roofs ?? []) { const over = Float64Array.from(r.ring.flatMap((v) => world(...v))), roof = { under: level + r.under, top: level + r.top, bays: r.bays }; ctx.addRoof((x, z) => (pointInRing(x, z, over) ? roof : null)); }
+      for (const r of b.roofs ?? []) { const over = Float64Array.from(r.ring.flatMap((v) => world(...v))), roof = { under: level + r.under, top: level + r.top, bays: r.bays }; ctx.addRoof((x, z) => (pointInRing(x, z, over) ? roof : null), ringBounds(over)); }
       for (const [a, c, s] of b.trees ?? []) (ctx.gardenTrees ??= []).push([...world(a, c), s]); // trees.js plants them
       for (const h of b.hedges ?? []) { const [hx, hz] = world(h.x, h.z); (ctx.gardenHedges ??= []).push({ ...h, x: hx, z: hz, rot: h.rot + rot, ...(h.top === undefined ? {} : { top: level + h.top }) }); } // yards.js does
       for (const { at, out, eave, head, ...s } of b.shops ?? []) { // shops.js opens them

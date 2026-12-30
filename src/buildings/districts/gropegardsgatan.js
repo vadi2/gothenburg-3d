@@ -2,6 +2,7 @@
 // survey and aerial photos. Only the pale fronts of the first three were seen; the other walls are assumed: docs/reference/uneven-west.md.
 // Further north two grey halls of sheet, and two houses with shops, white like the one wall that was seen.
 import { INDUSTRY, LAMELLA } from '../styles.js';
+import { SEDUM_ROOF } from './lundby-halls.js';
 import { keepDecks, settleHouses } from './settle.js';
 
 const PALE = '#d2cdbf', GREY = '#b4b6b3'; // walls
@@ -11,7 +12,7 @@ const SHOP = { style: LAMELLA, fresh: 1, plain: 1, walls: ['#dedcd4'], noPlant: 
 
 export const LOOKS = {
   gropeHigh: office('#8a5a4c', '#626a6e', { noPlant: 1, solar: { at: [[-2916, -924, -2916, -876, 7.5], [-2911, -922.3, -2879.5, -922.3, 7]] } }), gropeLower: office('#8d9396', '#626a6e'),
-  gropeNew: office('#cfc6bf', '#877b72'), gropeSedum: workshop('#5d6163'), gropeWhite: workshop('#d3d6d5'), gropeStrip: workshop('#a9adac'),
+  gropeNew: office('#cfc6bf', '#877b72'), gropeSedum: workshop('#6b5646', { planted: 1, works: SEDUM_ROOF }), gropeWhite: workshop('#d3d6d5'), gropeStrip: workshop('#a9adac'),
   saterigatanHigh: workshop('#5a5f62'), saterigatanHall: workshop('#8b9aa3'),
   sheetTwins: workshop('#7d8a8c', { roof: 'gabled', pitch: 0.1, sheet: '#7d8a8c' }),
   shopHouse: { ...SHOP, roof: 'gabled', pitch: 0.1, sheet: '#4f5a5a' }, shopFront: { ...SHOP, roof: 'flat', cap: '#e6e5df', deck: ['#97938a'] },

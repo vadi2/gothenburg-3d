@@ -353,11 +353,11 @@ const COMMON = (deep) => /* glsl */`
     if (rim < 0.0) discard;
     return mix(vec3(0.17, 0.155, 0.09) * (0.45 + 0.6 * tone), c, smoothstep(0.05, 0.3, rim)); // grit and moss
   }
-  // Sand and grit, trodden dark in places. Where few children run, grass comes back: what is green here, terrain.js makes a lawn.
+  // Sand and grit, trodden dark in places, by the colours of 190 playgrounds on the aerial photo of 2025. In a few spots grass comes back: what is green here, terrain.js makes a lawn.
   vec3 playground() {
     vec4 far = textureLod(noise, vStreet * 0.0081, 0.0), mid = texture2D(noise, vStreet * 0.043), fine = texture2D(noise, vStreet * 0.21);
-    float green = smoothstep(0.57, 0.63, 0.5 * far.x + 0.35 * mid.y + 0.15 * fine.x);
-    vec3 sand = mix(vec3(0.2, 0.16, 0.108), vec3(0.3, 0.25, 0.172), smoothstep(0.3, 0.7, 0.6 * mid.x + 0.4 * fine.y)) * (0.85 + 0.3 * far.z);
+    float green = smoothstep(0.68, 0.73, 0.5 * far.x + 0.35 * mid.y + 0.15 * fine.x);
+    vec3 sand = mix(vec3(0.2, 0.164, 0.125), vec3(0.31, 0.258, 0.2), smoothstep(0.3, 0.7, 0.6 * mid.x + 0.4 * fine.y)) * (0.85 + 0.3 * far.z);
     return mix(sand, vec3(0.15, 0.22, 0.07), green);
   }
   // Gravel of a yard, raked and trodden, a little darker where it stays damp: pink-beige, or grey.
