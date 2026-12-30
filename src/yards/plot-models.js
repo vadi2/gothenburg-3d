@@ -1,7 +1,7 @@
 // Shapes for the edges of plots: fences of pickets, planks and steel mesh, an iron railing, and walls of split granite, of smooth blocks and of concrete. Each piece is one metre long along z, so that
 // the feature can stretch it a little; colours are multiplied with that of the instance.
 import { model, box } from '../features/street-models.js';
-import { pieces, without, CLEAN, PLAIN } from './plot-look.js';
+import { pieces, without, CLEAN, BRICK, PLAIN } from './plot-look.js';
 import { DEEP, DOWN } from './garden-steps.js';
 
 export const STEEL = [[0.3, 0.31, 0.3], [0.045, 0.075, 0.05]]; // galvanised, or in green plastic. Linear.
@@ -97,6 +97,12 @@ export function terraceWall(THREE, far = false) {
 export function plainWall(THREE) {
   const parts = [[without(box(THREE, 0.24, 1.2, 1, 0, 0.34, 0), ['y']), '#ffffff'], [box(THREE, 0.32, 0.06, 1, 0, 0.97, 0), '#dcdcdc']];
   return pieces(THREE, model(THREE, parts), parts, () => PLAIN);
+}
+
+/** A wall of brick, one metre high as plainWall(), up to a course that stands out a little. */
+export function brickWall(THREE) {
+  const parts = [[without(box(THREE, 0.24, 1.2, 1, 0, 0.34, 0), ['y']), '#ffffff'], [box(THREE, 0.27, 0.07, 1, 0, 0.965, 0), '#f0f0f0']];
+  return pieces(THREE, model(THREE, parts), parts, () => BRICK);
 }
 
 /** A close fence of upright boards, every other one a little further out, under a level cap, one metre high as plainWall(). far: one board for all. */

@@ -2,11 +2,12 @@
 
 For T39. Source: the city museum's report of April 2020 ([kungsladugard-report] in [photos.md](photos.md)), with today's photos from the street; the number after "p" is the page.
 (p) = seen on a photo, (o) = seen on the aerial photo of 2025, (w) = written there, (a) = assumed. Colours are read off the photos, in the shade where nothing else is said.
-The looks are in `src/buildings/districts/egnahem.js` and `sandarna.js`; what those files call "not known" is answered here as far as the photos go.
+**Built on 30 December (T39)**: the ten rows home by home, Skytteskogen, Lundgrens minne and the two houses at the street's southern end (`src/buildings/districts/kungsladugardsgatan.js`, `sandarna.js`, `majorna-solar.js`). Still missing: the strips of red sheet between the homes' roofs and their small dormers. Which home has which wall colour is a guess, and so is which of Skytteskogen's houses are yellow.
+The other looks are in `src/buildings/districts/egnahem.js` and `sandarna.js`; what those files call "not known" is answered here as far as the photos go.
 In Standard on 713d4f77 the street, the trees, Sundhagsgatan's brown and yellow villas and Svaleboplatsen's cream-yellow blocks are right; the largest differences are rows 108 to 111 of [worst-first.md](worst-first.md).
 
 ## Kungsladugårdsgatan's row houses (13 rows)
-West side -2384,2668 to -2243,2936, east side -2269,2774 to -2216,2873: ten rows, one box each in the game. Three more in the north-east, -2344,2634 to -2291,2732, are separate homes there, each with its colour.
+West side -2384,2668 to -2243,2936, east side -2269,2774 to -2216,2873: ten rows, 55 homes, one box a row in the game until 30 December. Three more in the north-east, -2344,2634 to -2291,2732, are separate homes there, each with its colour.
 
 - **Every home has its own colour, not every row** (p14, p30). In one photo from the street: light blue, grey-beige with an orange door, blue, white with dark red windows. In another, from the gardens: pale blue-grey, yellow, turquoise, pinkish white, black. In the sun the light blue is `#7da5c9`; in the shade blue-green `#5b707d` and pinkish `#7f8191`, both bluish from the sky.
 - Most homes are clad in wide, level slabs, some in upright boards, side by side in the same row (p).

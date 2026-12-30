@@ -690,7 +690,7 @@ try {
     if (panels < 15000) list.push(...Array.from({ length: 99 }, () => ['railing in the way on a bridge', 0, 0, `only ${panels} panels found: are railings missing, or has the mesh another name?`]));
     // Tables and goods outside shops, against the slabs as drawn.
     let laid = 0;
-    for (const [px, pz] of [[595, 835], [62, 282], [-620, 966]]) {
+    for (const [px, pz] of [[595, 835], [62, 282], [-620, 966], [-10, 309]]) {
       window.__game.land(px, pz);
       for (let i = 0; i < 300; i++) { ctx._update(1 / 30); if (i % 10 === 0) await new Promise((q) => { setTimeout(q, 0); }); }
       ctx.scene.updateMatrixWorld(true);
@@ -705,7 +705,7 @@ try {
         if (Math.abs(t.y - hit.point.y) > 0.08) list.push(['café table off the ground', t.x, t.z, `${(t.y - hit.point.y).toFixed(2)} m from the slabs`]);
       }
     }
-    if (laid < 20) errors.push(`only ${laid} tables on the pavement were measured, too few to check`);
+    if (laid < 30) errors.push(`only ${laid} tables on the pavement were measured, too few to check`);
     if (measured.size < 500) errors.push(`only ${measured.size} things on the ground were measured, too few to check`);
     if (paths.length < 5000) errors.push(`only ${paths.length} lanes, too few to check`);
     for (const { x, z } of ctx.trees.list) if (ctx.blockedAt(x, z)?.kind === 'outskirts') list.push(['tree in a house beyond the map', x, z]);
