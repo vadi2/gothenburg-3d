@@ -264,6 +264,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [police-headquarters.md](police-headquarters.md) | The police headquarters on Skånegatan: which part of the block is a bar, a hall, a court or a garden; the front with its stone porch; the square Ernst Fontells plats; the foot of the violet office house on Södra Vägen |
 | [library-roof-heden-kungsparken.md](library-roof-heden-kungsparken.md) | The city library's roof on Götaplatsen with its seventy domes, eight roof lights and terrace; Heden's worn north-eastern pitch and its lamp masts; the fountain with a girl and three trolls on Floras kulle in Kungsparken |
 | [lejontrappan-and-statues.md](lejontrappan-and-statues.md) | Lejontrappan's stone stairs, low quay and two bronze lions by the canal; the bronzes before the city library, Ullevi and Gamla Ullevi and at Kungsportsplatsen, with their places |
+| [public-art.md](public-art.md) | Alströmer on Lilla Torget, the rock and rope by Central Station, the singer by the opera, the relief in Haga, the rail ring by the moat and others, with places, sizes and what is protected |
 | [frihamnen-shore.md](frihamnen-shore.md) | Loose stones, a wild bank with willows, a concrete deck under two slopes of broken slabs |
 | [haga-cafe-frihamnen-bjorngardsvillan.md](haga-cafe-frihamnen-bjorngardsvillan.md) | Björngårdsvillan is a long glazed room over a terrace at the end of a straight walk; dark reflections and a stony shore in Frihamnen; red and yellow brick with awnings in Haga; the pool on the hotel tower; the Palm House and the villa are right |
 | [sveahuset-dickson-auction-house.md](sveahuset-dickson-auction-house.md) | A pink-brown stone palace on Västra Hamngatan; glass verandas on Dicksonska palatset; Victoriapassagen's cream front and painted frieze; a red brick auction house at Klippan; the moat's rough wall |
@@ -422,6 +423,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Kungsparken, Floras kulle | 12,592 facing 335 | A lawn with a ring of path; real a floor of setts with a granite fountain (row 211) | library-roof-heden-kungsparken |
 | Lejontrappan, Brunnsparken | 18,62, 4 m up, facing 82 | A flat quay with a railing; real wide stairs down to a low quay between two lions (row 212) | lejontrappan-and-statues |
 | Bronzes: library, Kungsportsplatsen, Ullevi, Gamla Ullevi | see the page | Missing (row 213) | lejontrappan-and-statues |
+| Public art: Lilla Torget, Central Station, the opera, Haga, Kungstorget, Bastionsplatsen | see the page | Missing (rows 220 to 222) | public-art |
 | Kuggen | -1688,15 | Right since #889; the palace behind it should be plain red-brown brick | torget-library-kuggen |
 | The yard behind Magasinsgatan | -247,479 | Right since #1157; the second flower painting and the worn asphalt are left | curiosa-artilleriet-old-library |
 | Liseberg's pool: stage, restaurant, corner towers | 1562,1206; 1478,1224 | Right since #1522 and #1552 | liseberg-inside |
