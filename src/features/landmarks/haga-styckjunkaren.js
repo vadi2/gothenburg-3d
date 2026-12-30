@@ -1,7 +1,8 @@
 // Haga's first block along Linnégatan, south of the corner house on Järntorget: the two brick houses that O. A. Burman built in 1893.
 // Known from the city museum's programme for Haga: year, builder, five floors, pale yellow brick, fields of ceramic tiles in several colours.
 // Read off one photograph from the air (the city guide's page on Linnégatan): the order of windows, bands, awnings, dormers and roofs, the glazed
-// bay, the cut corner in plaster. Distances along the fronts are scaled by the widths on the map. Guesses: heights to about a metre, exact colours
+// bay, the cut corner in plaster. Distances along the fronts are scaled by the widths on the map. The eaves are from the city's base map (22.6 m over the sea at the cut
+// corner, 21.8 to 22.4 m on the yard). Guesses: how the floors share that height, exact colours
 // (the photo is edited warm, and there the corner house is pinker than "pale yellow"), the pattern of the tiles, the shops, the doors, the yards.
 import { paint } from '../../core/landmark-kit.js';
 import { around, awning, onto } from './corner-turrets.js';
@@ -29,7 +30,7 @@ export default [
   { name: 'Haga, corner house with white dormers', at: [-858, 906], origin: [-859.8, 890.6], heading: 0, door: [-5, 14], build: corner },
 ];
 
-const EAVE = 18.2, SHOPS = 4.1, S = [0, 1, 2, 3].map((k) => 4.95 + k * 3.35); // eaves, top of the shop storey, window sills
+const EAVE = 19.8, SHOPS = 4.1, S = [0, 1, 2, 3].map((k) => 5 + k * 3.7); // eaves, top of the shop storey, window sills
 
 /** Dormer under a pointed roof, its front `set` metres behind the wall: width, height to its eaves, height of its gable. */
 const pointed = (f, e, t, y, set, [w, h, rise], deep, hex, o) => f.dormer(...off(at(e, t), e.n, -set), ...e.n, y, w, h, deep, hex, hex, { rise, trim: 0.45, frame: hex, bar: SASH, depth: 0.1, lit: 0.35, ...o });
@@ -52,7 +53,7 @@ function middle(p, f, drop) {
   const o = { frame: TRIM, bar: SASH, bars: [1, 1], fw: 0.1, out: 0.04, depth: 0.2, lit: 0.42 }, cols = spread(0.5, M.len - 0.5, 8), pitch = cols[1] - cols[0], held = cols.slice(4, 6), mid = (held[0] + held[1]) / 2;
   for (const [y0, y1, d] of [[SHOPS, SHOPS + 0.25, 0.2], [S[3] - 0.75, S[3] - 0.5, 0.18], [EAVE - 0.5, EAVE - 0.05, 0.3]]) ledge(f, M, y0, y1, d, TRIM);
   for (let i = 0; i <= 8; i++) F.block(cols[0] + (i - 0.5) * pitch, 0.42, SHOPS + 0.25, EAVE - 0.5, 0.1, TRIM);
-  S.forEach((y, k) => { for (const t of cols) { if (k || !held.includes(t)) F.window(t, y, 1.1, 2.1, { ...o, arch: k === 3 ? true : undefined }); if (k === 2 || (k === 1 && !held.includes(t))) tiles(f, M, t, 1.2, y - 0.72, y - 0.32, TRIM); } });
+  S.forEach((y, k) => { for (const t of cols) { if (k || !held.includes(t)) F.window(t, y, 1.1, 2.25, { ...o, arch: k === 3 ? true : undefined }); if (k === 2 || (k === 1 && !held.includes(t))) tiles(f, M, t, 1.2, y - 0.72, y - 0.32, TRIM); } });
   // The bay on the first floor: glass all round under a sloping sheet roof.
   const B = bay(f, M, mid - 1.75, mid + 1.75, 1.05, 0.55), y0 = SHOPS + 0.45, y1 = S[0] + 2.2;
   f.walls(B.ring, y0, y1, TRIM); f.slope(B.ring.map((v) => off(v, M.n, -0.6)), B.ring, y0 - 0.8, y0, TRIM); f.slope(p.grow(B.ring, 0.12), B.ring.map((v) => off(v, M.n, -1)), y1, y1 + 0.95, PALE);
@@ -75,13 +76,13 @@ function corner(p, f, drop) {
   for (const i of [0, 1, 2]) f.quad(PALE, V(r0[i], EAVE + 0.02), V(r0[i + 1], EAVE + 0.02), V(r1[i + 1], EAVE + 2.55), V(r1[i], EAVE + 2.55), [E[i].n[0], 0.7, E[i].n[1]]);
   f.quad(CUT, V(off(C.a, C.n, 0.02), SHOPS), V(off(C.b, C.n, 0.02), SHOPS), V(off(C.b, C.n, 0.02), EAVE), V(off(C.a, C.n, 0.02), EAVE), [C.n[0], 0, C.n[1]]);
   for (const e of [M, C, K]) { ledge(f, e, SHOPS - 0.05, SHOPS + 0.18, 0.4, LEDGE); ledge(f, e, S[3] - 0.7, S[3] - 0.45, 0.16, BAND); ledge(f, e, EAVE - 0.6, EAVE - 0.35, 0.16, BAND); ledge(f, e, EAVE - 0.3, EAVE - 0.03, 0.5, PALE); }
-  const o = { frame: BAND, bar: SASH, bars: [1, 1], fw: 0.08, out: 0.04, depth: 0.22, lit: 0.42 }, H = [1.95, 2.35, 1.95, 1.9], win = (Q, t, k, w = 1.15) => Q.window(t, S[k], w, H[k], { ...o, arch: k === 1 });
+  const o = { frame: BAND, bar: SASH, bars: [1, 1], fw: 0.08, out: 0.04, depth: 0.22, lit: 0.42 }, H = [2.1, 2.5, 2.1, 2.05], win = (Q, t, k, w = 1.15) => Q.window(t, S[k], w, H[k], { ...o, arch: k === 1 });
   const cols = [spread(0.5, M.len - 0.3, 10), spread(0.3, K.len - 0.5, 11)];
   [[F, M], [D, K]].forEach(([Q, e], j) => {
     for (const t of cols[j]) for (let k = 0; k < 4; k++) { win(Q, t, k); if (k === 2) tiles(f, e, t, 1.2, S[2] - 0.62, S[2] - 0.24, BAND); }
     Q.lines([S[0] - 0.35, S[0] + 1.2, S[1] - 0.5, S[1] + 1.55, S[2] + 1.2, S[3] + 1.2], 0.16, BAND);
   });
-  for (let k = 0; k < 4; k++) win(G, C.len / 2, k, 1.2); G.lines(Array.from({ length: 17 }, (_, i) => SHOPS + 0.75 + i * 0.78), 0.05, JOINT, 0.05, C.len - 0.05, 0.035);
+  for (let k = 0; k < 4; k++) win(G, C.len / 2, k, 1.2); G.lines(Array.from({ length: 19 }, (_, i) => SHOPS + 0.75 + i * 0.78), 0.05, JOINT, 0.05, C.len - 0.05, 0.035);
   for (const k of [0, 1]) rail(f, C, C.len / 2, S[k] - 0.15, 0.95, 0.75);
   // Pointed dormers in the white sheet: every other window on Linnégatan, the western two thirds of the side street, a wider one over the corner.
   const small = [1.45, 1.5, 0.8];

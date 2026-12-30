@@ -8,6 +8,7 @@ import { onOldSlope } from '../bridges/eriksberg-slipway.js';
 import { beforeWall } from '../landmarks/flood-wall.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01, distSqToSegment } from '../core/geo.js';
+import { NumberList } from '../core/number-list.js';
 import { Grid } from '../core/spatial.js';
 import { arcOf, arcPoints } from '../core/street-corners.js';
 import { streetIndex, along, bareSide, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
@@ -219,7 +220,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
     const src = content.get(k);
     if (!src) return null;
     // `out` is the solid kerbs and pavements, `flat` what lies on the asphalt: later things cover earlier ones.
-    const out = { pos: [], nor: [], col: [], uv: [] }, flat = wear.newOut();
+    const out = { pos: new NumberList(), nor: new NumberList(), col: new NumberList(), uv: new NumberList() }, flat = wear.newOut();
     let n = 0;
     for (const p of src.streets) { if (++n % 8 === 0) yield; wear.street(p, flat); }
     const rails = [];
@@ -255,10 +256,10 @@ function* createTiles(ctx, group, streets, crossings, photo) {
     ctx.prepare(made, true);
     if (!out.pos.length) return made;
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(out.pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(out.nor, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(out.col, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(out.uv, 2));
+    g.setAttribute('position', new THREE.BufferAttribute(out.pos.done(), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(out.nor.done(), 3));
+    g.setAttribute('color', new THREE.BufferAttribute(out.col.done(), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(out.uv.done(), 2));
     const m = new THREE.Mesh(g, mat);
     m.receiveShadow = true;
     m.userData.read = true; // while riding, by people-floor.js
@@ -646,6 +647,8 @@ function slopedRuns(ctx, streets, crossings, p, side) {
   return out;
 }
 
+/** One stretch of a pavement, which its street remembers. Not written inside kerbSide(): `top` would hold on to all that is known there, also the long lists of the whole tile, 1.5 MB for each one ridden past. */
+const walkOf = (shape, t0, t1, a, b, back) => ({ t0, t1, back, width: shape.width, top: (d, t) => topAt(shape, between(a, b, (t - t0) / (t1 - t0)), d) });
 /** slopedRuns() as { t0, t1, st, a, b, corner }, cut where the kerb goes round a corner: beyond the cut only what the arc doesn't reach is left, for that `corner` is set. */
 function cutRuns(ctx, streets, crossings, p, side) {
   let runs = slopedRuns(ctx, streets, crossings, p, side).map(([t0, t1, st, a, b]) => ({ t0, t1, st, a, b, corner: null }));
@@ -710,7 +713,7 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
     if (p.setts) strip(hw, ky, back, ky, UP, stone, l0, l0 + KERB_W); // three straight rows of setts as a gutter
     else strip(hw, ky, back, ky, UP, stone, k0, k1);               // kerbstones, 1 m each
     if (st === KERB_ONLY) { strip(back, ky, back, low, [nx, 0, nz], GRANITE, k0, k1); return; }
-    walks.push({ t0, t1, back, width, top: (d, t) => topAt(shape, between(a, b, (t - t0) / (t1 - t0)), d) });
+    walks.push(walkOf(shape, t0, t1, a, b, back));
     // Strips of stone side by side, d metres from the kerb.
     const lay = (kind, from, to, tint = p.setts ? SIDES[p.setts] : PAVING) => {
       const [u0, u1] = PAVE[kind], w = u1 - u0;

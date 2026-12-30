@@ -15,8 +15,9 @@ const RADIUS = 190, KEEP = 50, UNSEEN = 120; // m: where they ride, how much fur
 const MOST = 60, HIDE_ABOVE = 450;
 const DETAIL = { standard: [9, 32], cinematic: [22, 70] }; // m: finest and middle body
 // Riders per metre of path and direction at the busiest hour. The city counted 5,130 a day on Vasagatan (2006, a weekday in summer); a tenth of
-// a day in its busiest hour, at 5 m/s, is one every 35 m, both directions together. Out in the suburbs taken as a tenth of that.
-const density = (x, z) => 0.0012 + 0.022 * Math.exp(-Math.hypot(x, z) / 1500);
+// a day in its busiest hour, at 5 m/s, is one every 35 m, both directions together. How it falls off further out: between the counts of 2018 on main paths and what
+// smaller ones may have (docs/reference/bike-paths.md).
+const density = (x, z) => 0.002 + 0.0205 * Math.exp(-Math.hypot(x, z) / 1800);
 const HOURS = [[0, 0.1], [4, 0.04], [6, 0.4], [7.5, 1], [9, 0.75], [12, 0.6], [15, 0.8], [17, 1], [19, 0.75], [22, 0.35], [24, 0.1]];
 const PAINTS = ['#1f2123', '#1f2123', '#33373b', '#7f2b27', '#2b4766', '#cfcbbf', '#3c5c47', '#6d8fa3', '#58293d', '#b9a27a'];
 
