@@ -12,7 +12,7 @@ Photo names: [photos.md](photos.md). Colours are the middle pixel of a patch, ed
 | **Sannaparken**, 2022, architects What! (w) | -3347,2350 | Pale blue-grey sheet, solar panels on the south-west side | Fronts, yard, below |
 | Block to the west | -3449,2353 | Pale blue-grey sheet | The same plan as Sannaparken (air), orange-red brick (air); a dark red-brown brick tower with a gable, white windows and dark balconies, far off in [spanj-factory] (a: this block) |
 | Block to the south | -3385,2390 | Bright red-orange, standing-seam sheet (air) | The same plan as Sannaparken: two pairs of tall houses and low rows (air); the walls are brick, pale red at a corner of [sanna-air] |
-| Block to the east, across Spanjolettgatan | -3312,2291 | Orange and red-brown tiles (a) | Only the roofs; it was still under scaffolding when [sanna-air] was taken (a) |
+| Block to the east, across Spanjolettgatan | -3312,2291 | Orange tiles, brown in the south-west (o) | Roofs and yard: [from above](majorna-west-from-above.md); no photo of the walls |
 
 ## Spanjoletten: one block of eight parts (seen, d)
 
