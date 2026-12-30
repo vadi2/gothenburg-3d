@@ -8,7 +8,7 @@ registerHooks({ load: (url, context, next) => next(url, url.endsWith('.json') ? 
 const { flatToXZArray, inRings, ringBounds } = await import('../src/core/geo.js');
 const { Grid } = await import('../src/core/spatial.js');
 const { arcPoints, streetCorners } = await import('../src/core/street-corners.js');
-const { letDown, overlay } = await import('../src/core/paving-steps.js');
+const { letDown, near, overlay } = await import('../src/core/paving-steps.js');
 const { bareSide, M_ALL, streetIndex } = await import('../src/features/street-index.js');
 
 let bad = 0;
@@ -41,16 +41,15 @@ check(!housed.length, `none lies in a house: ${housed.length} do ${at(housed)}`)
 const lost = corners.filter((c) => arcPoints(c, 0.5, 4).slice(1, -1).some(([x, z]) => !streets.behindCorner(x, z).some((o) => o.c === c && Math.abs(o.behind - 0.5) < 0.01)));
 check(!lost.length, `the pavement round it is found again: ${lost.length} not ${at(lost)}`);
 
-const PAVING = 4; // m beside a street, as in street-details.js
-for (const p of streets.kerbed) letDown(p, streets, PAVING);
+for (const p of streets.kerbed) letDown(p, streets);
 let pairs = 0, ahead = 0;
 const same = [], edges = [];
-for (const p of streets.kerbed) for (const q of streets.kerbedNear((p.ax + p.bx) / 2, (p.az + p.bz) / 2, p.len / 2 + p.hw + 2 * PAVING)) {
-  const over = q === p ? 0 : overlay(p, q, p.hw + q.hw + 2 * PAVING), here = { x: (p.ax + p.bx) / 2, z: (p.az + p.bz) / 2 };
+for (const p of streets.kerbed) for (const q of near(p, streets)) {
+  const over = q === p ? 0 : overlay(p, q), here = { x: (p.ax + p.bx) / 2, z: (p.az + p.bz) / 2 };
   if (over > 0.7) { pairs++; if (p.down === q.down) same.push(here); }
   if (over < 0) { ahead++; if (p.down !== q.down) edges.push(here); }
 }
 const share = (list, all) => (100 * list.length) / all; // %
 check(pairs > 40000 && share(same, pairs) < 2, `pavements that lie over each other lie at different heights: ${share(same, pairs).toFixed(1)}% of ${pairs} don't ${at(same)}`);
-check(ahead > 25000 && share(edges, ahead) < 40, `most go straight on without an edge across them: ${share(edges, ahead).toFixed(1)}% of ${ahead} have one`);
+check(ahead > 25000 && share(edges, ahead) < 25, `most go straight on without an edge across them: ${share(edges, ahead).toFixed(1)}% of ${ahead} have one`);
 process.exit(bad ? 1 : 0);
