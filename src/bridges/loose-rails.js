@@ -27,13 +27,13 @@ function between({ a, b }, deckAt) {
 /** Of the panels { a, b, fixed }, those of short runs that divide nothing. deckAt: from plan.js. fixed: closes a gap in the asphalt, so it stays, and what is joined to it. */
 export function loosePanels(panels, deckAt) {
   const run = panels.map((_, i) => i), first = (i) => { while (run[i] !== i) i = run[i] = run[run[i]]; return i; };
-  const ends = new Map(), cell = (v) => Math.floor(v / JOINT);
+  const ends = new Map(), cell = (x, z) => Math.floor(x / JOINT) * 1e6 + Math.floor(z / JOINT);
   panels.forEach((p, i) => {
     for (const [x, y, z] of [p.a, p.b]) {
-      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) for (const [j, q] of ends.get(`${cell(x) + dx},${cell(z) + dz}`) ?? []) {
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) for (const [j, q] of ends.get(cell(x, z) + dx * 1e6 + dz) ?? []) {
         if (Math.hypot(q[0] - x, q[2] - z) < JOINT && Math.abs(q[1] - y) < STEP) run[first(j)] = first(i);
       }
-      const key = `${cell(x)},${cell(z)}`;
+      const key = cell(x, z);
       if (!ends.has(key)) ends.set(key, []);
       ends.get(key).push([i, [x, y, z]]);
     }
