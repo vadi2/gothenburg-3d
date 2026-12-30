@@ -67,15 +67,28 @@ export function looksFor(type, names) {
   });
 }
 
-/** One name sign, `w` by `h` px. */
-export function drawName(c, w, h, name, { bg, fg, face }) {
+const EDGE = 20; // px of the board to each side of a name
+
+/** Sets the typeface of a sign, smaller where the name would be too long for `most` px, and says how wide the name is with its edges. */
+function setName(c, most, name, face) {
   const { size, caps, space = 0 } = FACES[face], text = caps ? name.toUpperCase() : name;
-  c.fillStyle = bg; c.fillRect(0, 0, w, h);
-  c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   if ('letterSpacing' in c) c.letterSpacing = `${space}px`; // not in every browser
   c.font = typeface(face, size);
-  const wide = c.measureText(text).width, k = Math.min(1, (w - 40) / wide);
+  const wide = c.measureText(text).width, k = Math.min(1, (most - 2 * EDGE) / wide);
   if (k < 1) c.font = typeface(face, size * k);
+  return { text, space, wide: Math.min(most, Math.ceil(wide * k) + 2 * EDGE) };
+}
+export function nameWidth(c, most, name, { face }) {
+  const { wide } = setName(c, most, name, face);
+  if ('letterSpacing' in c) c.letterSpacing = '0px';
+  return wide;
+}
+
+/** One name sign, `w` by `h` px, on a board that may be `most` px wide. */
+export function drawName(c, w, h, name, { bg, fg, face }, most) {
+  c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  c.fillStyle = fg; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  const { text, space } = setName(c, most, name, face);
   // The capitals in the middle, by what they really cover: their boxes differ from one typeface to the next. Higher if a long tail needs the room.
   const foot = Math.min(h / 2 + c.measureText('H').actualBoundingBoxAscent / 2, h - 6 - c.measureText(text).actualBoundingBoxDescent);
   c.fillText(text, w / 2 + space / 2, foot);

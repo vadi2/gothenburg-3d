@@ -31,7 +31,7 @@ Paint something of the same kind, not a copy: the pictures have their artists.
 
 ## The theatre in the shipyard, about -1843,118
 Photo [backa-teater]. An entrance squeezed in between halls: a **black box one floor high**, in the middle cut open as a **bright yellow funnel** of planks down to a glass door. Above it a black field with large letters (invent the name), above that brown brick, low roof edge in black sheet.
-To the right a black wall of ribbed sheet, to the left orange-red plaster. Setts in front, large painted letters on the ground. Not compared: which side it faces is not known.
+To the right a black wall of ribbed sheet, to the left orange-red plaster. Setts in front, large painted letters on the ground. **Not built** (30 December): a guess at the place, the house around it and the entrance in detail are in [Backa Teater](backa-teater-lattice-shore.md).
 
 ## The sauna in Frihamnen, house 19471, -577,-1080
 Photo [frihamnen-sauna], autumn, evening; game -556,-1118 facing yaw 212. **Real: a grey tin animal on legs. In the game a brown box on a round deck.**
