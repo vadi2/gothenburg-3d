@@ -149,6 +149,7 @@ import * as majnabbe from './majnabbe.js';
 import * as hangmattanWest from './hangmattan-west.js';
 import * as amiralitetsgatan from './amiralitetsgatan.js';
 import * as harasgatan from './harasgatan.js';
+import * as majornaMeasured from './majorna-measured.js';
 import * as majornaForties from './majorna-forties.js';
 import * as majornaSlopes from './majorna-slopes.js';
 import * as stigbergstorget from './stigbergstorget.js';
@@ -741,7 +742,7 @@ const DISTRICTS = [
   majberget,
   majorna,
   majornaParts,
-  masthuggetBend, masthuggetRoofs, majornaRoofs, sandarnaWorks, majornaSolar, spanjoletten, fixfabriken,
+  masthuggetBend, masthuggetRoofs, majornaRoofs, sandarnaWorks, majornaSolar, spanjoletten, fixfabriken, majornaMeasured,
   linnegatan,
   lunden,
   lundenHill,
