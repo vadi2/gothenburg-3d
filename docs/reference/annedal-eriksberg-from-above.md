@@ -33,7 +33,7 @@ Game: -385,1525 from 149 m up, straight down.
 - The old house at (-355,1546) has bright orange tiles; in the game they are dark red with four roof windows, of which the photos show none.
 
 ## Solar roofs at Eriksberg and Sannegården (rows 303 and 304)
-Game: -3595,870 from 149 m up; -2820,360 from 298 m up, straight down. No panels in 2021 on the first; all as of 2025.
+Game: -3595,870 from 149 m up; -2820,360 and, for the last of the point blocks, -2580,360 from 298 m up, all straight down. No panels in 2021 on the first; all as of 2025.
 
 | House | Real roof | Game |
 |---|---|---|
@@ -41,7 +41,7 @@ Game: -3595,870 from 149 m up; -2820,360 from 298 m up, straight down. No panels
 | **-2784,389**, the curved house by the bend, from (-2797,362) to (-2773,430) | Dark felt, panels over most of its length in five or six fields | Pale blue-grey, one box |
 | -2777,358, the small house at its northern end | Two long rows on the northern half, bare roof and a white terrace south of them | None |
 | -2778,322, the row houses north of it | One field of about 9 x 6 m near the southern end, a few small ones | None |
-| **-2742,365; -2739,413; -2699,365; -2697,413; -2674,383**, white point blocks | White, two fields each: a long one in the west, a short broad one in the east | White, none |
+| **-2742,365; -2739,413; -2699,365; -2697,413; -2674,383**, white point blocks | White, two fields each: a long one in the west, a short broad one in the east; on the last the two join into an L | White, none |
 
 - **The closed block's yard** is a garden: curved paths round oval beds and lawns, shrubs along the walls. In the game it is a bare floor of slabs.
 - The four point blocks south of these five, at z 450 to 495, have dark hipped roofs without panels: right in the game.
@@ -68,7 +68,7 @@ Game: -3290,565 from 93 m up, straight down, and -3290,605 from 3 m up facing ya
 - *Game*: a flat lawn of about 22 x 24 m with a kerb; lawn on every strip beside the roads.
 - **Real, in both years: a mass of clipped evergreen shrubs**, dark green (`#32402c`), about 17 x 20 m, with a thin line of something paler on its western side; round it **a paved ring about 3 m wide** in the grey of the road with a pale edge, 24 to 25 m across in all.
 - **The strips round it are the same dark shrubs**, not lawn: the long one in the east (-3265,575), three in the west (-3308,570; -3317,570; -3314,584), two in the north and the round one in the north-west with a small tree or bed in its middle (-3313,553). Height about 1 m (a).
-- **The paved ring is missing at the other roundabouts seen too**: -2872,-287; -2627,-287; -2664,70. Real: the same pale ring round a small middle of grass or low shrubs. In the game grass, at two of them with ragged sand, reaches the road.
+- **A paved ring is missing at three more roundabouts.** Real: (-2872,-287) pinkish paving about 4.5 m wide round 15 m of grass with two small trees or tall bushes; (-2627,-287) pale grey-beige, about 5 m, round 14 m of grass with bushes or small trees and a lamp post; (-2664,70) grey like the road with a pale edge, 2.5 to 3 m, round 17.5 m of plain grass with a lamp post. All to about 0.5 m. In the game grass, at the first two with ragged sand, reaches the road. Game, straight down from 298 m up: -2820,-280; -2580,-280; -2580,40.
 
 ## Yards, strips and jetties at Eriksberg (row 308)
 - **The red-brown strip (-3550,870)**, about 17 m wide: closed planting that is red-brown in spring, with small trees in it, cut by **two long straight pale walks** that draw together towards the south. The game has the two walks, a little darker, but between them a lawn with loose rock and scattered trees. Game: -3595,870 from 149 m up.
