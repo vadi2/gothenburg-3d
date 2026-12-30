@@ -14,7 +14,7 @@ const X = 3.05, Z = 3.6, POST = 3.68, BEAMS = 3.85, EDGE = 4.07; // walls, colum
 const HEAD = 2.62, EAVE = 3; // underside of the beam, the edge of the roof
 const BODY = rect(-X, X, -Z, Z), POSTS = [-1, 1].flatMap((a) => [-1, 1].map((b) => [a * POST, b * (Z - 0.1)]));
 
-const pavilion = (name, x, z) => ({ name, at: [x, z], origin: [x, z], heading: 11.2, sea: 2.5, door: [0, Z + 0.3], fine: true, solids: [BODY, ...POSTS.map(([a, b]) => rect(a - 0.2, a + 0.2, b - 0.2, b + 0.2))], build });
+const pavilion = (name, x, z) => ({ name, at: [x, z], origin: [x, z], heading: 11.2, sea: 2.5, door: [0, Z + 0.3], fine: true, open: true, roofs: [{ ring: rect(-EDGE, EDGE, -EDGE, EDGE), under: HEAD, top: EAVE + 0.7 }], solids: [BODY, ...POSTS.map(([a, b]) => rect(a - 0.2, a + 0.2, b - 0.2, b + 0.2))], build });
 export default [pavilion('Western pavilion, Järntorget', -837.1, 822.4), pavilion('Eastern pavilion, Järntorget', -804.95, 816.25)];
 
 function build(p, f, drop) {
@@ -27,7 +27,7 @@ function build(p, f, drop) {
   f.door(0, -Z, 0, -1, 2.3, 2.5, { frame: BEAM, bar: BEAM, bars: [2, 0], fw: 0.1, out: 0.03, depth: 0.4, lit: 1 });
   for (const x of [-2.1, 2.1]) f.window(x, -Z, 0, -1, 0.35, 1, 1.95, { ...white, arch: true, bars: [2, 4] });
   // To the fountain: an arched door between two rings in the plaster
-  f.door(0, Z, 0, 1, 2.3, 1.2, { ...white, glass: LEAF, arch: true, bars: [1, 0], panes: true, fan: true, door: true });
+  f.door(0, Z, 0, 1, 2.5, 1.2, { ...white, glass: LEAF, arch: 0.4, bars: [1, 0], panes: true, fan: true, door: true });
   for (const x of [-1.85, 1.85]) arch(f.fine, PLASTER, [x, Z, 0, 1], 1.55, 0.36, 0.09, 0.04, 20, 0, Math.PI * 2);
   for (const s of [-1, 1]) f.window(s * X, 0, s, 0, 0.35, 1, 1.95, { ...white, arch: true, bars: [2, 4] });
 }

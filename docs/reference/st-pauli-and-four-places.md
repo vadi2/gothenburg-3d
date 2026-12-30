@@ -7,7 +7,7 @@ The game was looked at in Standard on 479e4324b, 14:00.
 ## Sankt Pauli kyrka (row 251)
 Game: 2130,-752 from 26 m up facing yaw 45; 2132,-795 facing yaw 90.
 
-**In the game: smooth cream plaster, tall single windows, a dark grey roof, a plain grey spire. Real: red brick all over, green copper on everything above.** Built 1880 to 1882; 36 m long, 23 m wide, the tower 46 m (w, the parish's page).
+**Before that in the game: smooth cream plaster, tall single windows, a dark grey roof, a plain grey spire. Real: red brick all over, green copper on everything above.** Built 1880 to 1882; 36 m long, 23 m wide, the tower 46 m (w, the parish's page).
 
 (Built by hand in `src/features/landmarks/sankt-pauli-kyrka.js` since 30 December, T23.)
 
