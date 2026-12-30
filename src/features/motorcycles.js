@@ -92,7 +92,7 @@ export default {
         yield;
       }
       ctx.posts.push({ kind: 'motorcycle', items: bikes, parts: FOOTPRINT });
-      ctx.motorcycles = bikes; // for tests/closed-streets.mjs
+      ctx.motorcycles = bikes; // for tests/parked-cars.mjs
       ctx.stats.motorcycles = bikes.length;
       return made;
     }

@@ -10,7 +10,7 @@ const WORDS = {
   bageri: 'Surdegsbröd|Bullar|Tårtor|Kaffe', kafe: 'Kaffe|Te|Smörgåsar|Hembakat', restaurang: 'Lunch|Middag|Husmanskost|Vin & öl', snabbmat: 'Pizza|Sallad|Hämtmat|Kebab',
   bar: 'Öl|Vin|Bubbel|Smårätter', mode: 'Dam|Herr|Skor|Väskor', frisor: 'Klippning|Färg|Skägg|Drop-in', halsa: 'Massage|Fotvård|Yoga|Tidsbokning',
   livs: 'Frukt & grönt|Mjölk|Tobak|Spel', blommor: 'Buketter|Krukväxter|Bröllop|Begravning', bok: 'Böcker|Kartor|Papper|Pennor', cykel: 'Verkstad|Reservdelar|Begagnat|Service',
-  jarn: 'Verktyg|Färg|Beslag|Nyckelservice', elektronik: 'Reparation|Tillbehör|Skärmbyte|Datorer', apotek: 'Recept|Egenvård|Hudvård|Rådgivning', optiker: 'Synprov|Linser|Glasögon|Solglasögon',
+  jarn: 'Verktyg|Färg|Beslag|Nyckelservice', inredning: 'Möbler|Lampor|Mattor|Textil', elektronik: 'Reparation|Tillbehör|Skärmbyte|Datorer', apotek: 'Recept|Egenvård|Hudvård|Rådgivning', optiker: 'Synprov|Linser|Glasögon|Solglasögon',
   bank: 'Rådgivning|Bolån|Sparande|Företag', galleri: 'Måleri|Grafik|Skulptur|Inramning', second: 'Kläder|Porslin|Böcker|Kuriosa', leksaker: 'Leksaker|Spel|Pussel|Hobby',
   hotell: 'Reception|Frukost|Bar|Konferens', gym: 'Styrketräning|Kondition|Gruppass|Bastu', djur: 'Foder|Koppel|Akvarier|Trimning', kontor: 'Reception|Rådgivning|Konsulter|Möten',
   klinik: 'Mottagning|Tidsbokning|Akuttider|Väntrum', resa: 'Flyg|Tåg|Hotell|Kryssningar', tvatt: 'Kemtvätt|Skjortor|Lagning|Mattor', musik: 'Gitarrer|Noter|Strängar|Reparation', tryck: 'Kopior|Affischer|Visitkort|Inbindning',

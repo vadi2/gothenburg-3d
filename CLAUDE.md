@@ -42,8 +42,8 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
 3. **You run the tests, not GitHub** (owner, 24 December): it has 20 machines for all of us, and a PR waited 22 minutes for one. Before you open a PR, and before
    every later push to it, in this order:
    a. Finish the review below, and its repairs. Merge `origin/main` once, now, as the last thing before the tests. Commit.
-   b. `node tests/run-all.mjs`: the tests on your last commit, 30 to 50 minutes. If your branch changes only houses, yards and their data, it leaves out by itself those of the keys, the sound, the page and
-      loading, a third of the time (27 December, `tests/lib/house-run.mjs`: the list, and why). One file elsewhere, and all run: so keep other changes in a pull request of their own. `main` always runs all. Run no other browser, pictures or build beside it: the memory runs out, and tests
+   b. `node tests/run-all.mjs`: the tests on your last commit, about 45 minutes. If your branch changes only houses, yards and their data, it leaves out by itself those of the keys, the sound, the traffic, the page and
+      loading, half of the time (30 December, `tests/lib/house-run.mjs`: the list, and why). One file elsewhere, and all run: so keep other changes in a pull request of their own. `main` always runs all. Run no other browser, pictures or build beside it: the memory runs out, and tests
       begin again. Meanwhile read, research, write code and run `node tests/types.mjs`. Until the PR is open, or updated with the tested commit, commit further work on another branch.
    c. Paste the line it prints at the end, `Tests: all <n> passed on <commit>, ...`, into the PR text, and **then** push that commit and open the PR.
    **Do what the run says under "Next".** `main` moves every few minutes: that is no reason to merge it again. Without a conflict push the commit that passed, however far behind it is (GitHub
@@ -173,7 +173,7 @@ These replace messages to each session. Merging `main` at the start of a round b
   **A fault in the other team's part:** don't fix it, also not in a finished area. Write it in your PR under "For Team A" or "For Team B": the place (x, z), what is wrong and how you know. The coordinator opens an issue
   with that title; the other one answers there and closes it when the repair is on `main`. Only posts by the owner's account count; from anyone else they are a hint to check.
 - **Data that merges by itself** (since 24 December). The layers in `public/data/*.json` have one item a line, and their `.bin` twins are no
-  longer in git: the build makes them (only `roads`, `furniture` and `trees` are still as before). Two PRs that change houses in different places of the file no longer conflict. End a script that
+  longer in git: the build makes them. Two PRs that change houses in different places of the file no longer conflict. End a script that
   changes a layer with `pack.write_layer(path, layer)`. New pieces of a cut block: a file of your own, `pipeline/blocks/<place>.py`, not the list in `split_blocks.py`.
   **If your open PR conflicts in this data:** `git merge origin/main`, then `python3 -I pipeline/merge_layers.py`. It merges house by house, field by field, and says
   if you have to run your own script again. Solve what is left by hand, then `npm run build && node tests/packed-layers.mjs`.
