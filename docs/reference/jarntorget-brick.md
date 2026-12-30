@@ -16,6 +16,8 @@ Read off [Järntorget July 2024 01](https://commons.wikimedia.org/wiki/File:J%C3
 | Balconies | Three above each other: long ones over the third and fourth window west of the bend, short ones over the fourth east of it, short ones near the corner on Linnégatan |
 | Ground floor | Darker brick, wide panes, a door under the short balconies, the widest entrance first west of the bend |
 
+In the game three paths of the map lead through the ground floor into the yard: from the square 9.4 m east of the bend, from Linnégatan and under the eastern turret. No photo shows them.
+
 Not known: the front on Landsvägsgatan below its gables, the southern half of the front on Linnégatan, the yard walls, year and architect.
 
 How the heights were measured: the camera of the 2024 photo was worked out from the eight roof corners of the two pavilions (base map), with an error of up to 19 pixels, about half a metre at the house; both wings then gave the same storeys within 0.1 m.

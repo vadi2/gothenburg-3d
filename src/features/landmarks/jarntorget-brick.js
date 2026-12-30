@@ -32,10 +32,10 @@ const turret = (x, z, n) => ({ x: x - O[0], z: z - O[1], n });
 const TURRETS = [turret(-848.15, 857.65, [-0.625, -0.781]), turret(-806.8, 859.25, [0.876, -0.483])], SIDE = 1.6;
 const STAIRS = from([[-820, 873.3], [-835.2, 867.6], [-841.6, 872.8]]);
 
-const [ne, nw, west] = [NE, NW, WEST].map((e) => COLS.get(e)), BEND = NE.len - 1.3, GATE = NE.len - 9.39; // the shop window beside the bend, and the map's path into the yard
+const [ne, nw, west] = [NE, NW, WEST].map((e) => COLS.get(e)), BEND = NE.len - 1.3, GATE = NE.len - 9.39, WESTGATE = 10.35; // the shop window beside the bend, and the map's paths into the yard; a third one goes through the cut under the eastern turret
 export default [
   { name: 'Järntorget 6', at: [-830, 865], origin: O, heading: 0, door: [0, -2.4], build,
-    shops: [counter(NE, [ne[0], BEND], ne[1], 3.1, EAVE), counter(NW, [nw[1], nw[2]], nw[0], 3.1, EAVE, true), counter(WEST, [west[1], west[2]], west[3], 3.1, EAVE)] },
+    shops: [counter(NE, [ne[0], BEND], ne[1], 3.1, EAVE), counter(NW, [nw[1], nw[2]], nw[0], 3.1, EAVE, true), counter(WEST, [west[5]], west[4], 3.1, EAVE)] },
 ];
 
 const o = { frame: SASH, bar: SASH, bars: [1, 1], fw: 0.06, out: 0.015, depth: 0.2, lit: 0.42 };
@@ -83,7 +83,7 @@ function roof(p, f) {
     const [x, z] = at(e, t), P = onto(x, z, e.n), s = (RIDGE - TOP) / 5, N = [e.n[0] * s, 1, e.n[1] * s], q = (hex, w, d0, d1, up) => f.quad(hex, P(-w, TOP + (d0 - 1.4) * s + up, -d0), P(w, TOP + (d0 - 1.4) * s + up, -d0), P(w, TOP + (d1 - 1.4) * s + up, -d1), P(-w, TOP + (d1 - 1.4) * s + up, -d1), N);
     q(LEAD, 0.55, 2.4, 3.9, 0.06); q(INK, 0.42, 2.55, 3.75, 0.08);
   }
-  for (const [x, z, w = 1.2] of [[-842, 862.5], [-834.5, 860], [-819, 861], [-811.5, 864.5], [-812, 871], [-847.5, 868], [-838, 865]]) f.chimney(x - O[0], z - O[1], TOP, RIDGE + 1.1, w, 0.7, CHIM);
+  for (const [x, z, w = 1.2, y = TOP] of [[-842, 862.5], [-834.5, 860], [-819, 861], [-811.5, 864.5], [-812, 871], [-847.5, 868], [-838, 865, 1.2, BACK + 2]]) f.chimney(x - O[0], z - O[1], y, RIDGE + 1.1, w, 0.7, CHIM);
 }
 
 /** Square turret on a corner: striped brick from the second floor up, two cornices, arched windows between them, and a sheet dome with a small gable on each side. */
@@ -145,8 +145,8 @@ function build(p, f, drop) {
   const wide = { ...glass, bars: [1, 0] };
   gateway(F, GATE); for (const i of [0, 4, 5, 6]) shop(p, F, ne[i], 1.9, 3.1, wide); for (const i of [1, 3]) door(p, F, ne[i], 1.35, 3.1, { ...o, frame: LOW });
   for (const i of [1, 2, 3, 4, 5]) shop(p, G, nw[i], 1.9, 3.1, wide); door(p, G, nw[0], 1.9, 3.1, { ...glass, glass: INK }); awning(f, at(NW, nw[0]), NW.n, 4.4, 2.95, 3.4, 0.9, flat('#7d2b2a'));
-  west.forEach((t, i) => (i === 3 ? door(p, W, t, 1.4, 3.1, { ...o, frame: LOW }) : shop(p, W, t, 1.9, 3.1, wide))); COLS.get(EAST).forEach((t, i) => (i === 2 ? door(p, E0, t, 1.4, 3.1, { ...o, frame: LOW }) : shop(p, E0, t, 1.7, 3.1, wide)));
-  for (const e of [EASTCUT, WESTCUT]) { const Q = front(f, e); door(p, Q, e.len / 2, 1.3, 3.1, { ...o, frame: LOW }); window(Q, e.len / 2, SILL[0], 1); Q.lines([0.15, 0.7, 1.25, 1.8, 2.35].map((v) => SILL[0] + v), 0.2, GREY); }
+  gateway(W, WESTGATE); for (const i of [0, 1, 5]) shop(p, W, west[i], 1.9, 3.1, wide); door(p, W, west[4], 1.4, 3.1, { ...o, frame: LOW }); COLS.get(EAST).forEach((t, i) => (i === 2 ? door(p, E0, t, 1.4, 3.1, { ...o, frame: LOW }) : shop(p, E0, t, 1.7, 3.1, wide)));
+  for (const e of [EASTCUT, WESTCUT]) { const Q = front(f, e); if (e === WESTCUT) door(p, Q, e.len / 2, 1.3, 3.1, { ...o, frame: LOW }); window(Q, e.len / 2, SILL[0], 1); Q.lines([0.15, 0.7, 1.25, 1.8, 2.35].map((v) => SILL[0] + v), 0.2, GREY); }
   for (const [Q, ts] of [[F, [2.5, NE.len - 2.6]], [G, [2.6, NW.len - 2.5]], [W, [2.5, WEST.len - 0.3]], [E0, [0.3, EAST.len - 2.5]]]) for (const t of ts) Q.drain(t, -drop, EAVE - 0.4, PIPE);
 
   back(f, [Y1, Y2, Y3, Y4], [0, 1, 2, 3], [1.4, ...SILL.slice(0, 3), SILL[3] - 0.2], { frame: YARD, bar: YARDSASH });
