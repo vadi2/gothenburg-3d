@@ -41,7 +41,7 @@ import { buildShore } from '../bridges/shore.js';
 import { FENCE_ITEMS, atFence, booms, drawBoom, drawLedge } from '../bridges/dock-booms.js';
 import { drawEdges, onPierDeck, PARAPET, planEdges } from '../bridges/edges.js';
 import { drawBikeDeck, widenBikeDeck } from '../bridges/bike-deck.js';
-import { bandDepth, liftTowers, LIFT_HALF, nightLines, suspension, wedgePier } from '../bridges/great.js';
+import { bandDepth, fromLift, liftTowers, nightLines, suspension, wedgePier } from '../bridges/great.js';
 import { atDoor, doorBlocks, drawDoors, isIndoors } from '../bridges/indoors.js';
 import { footEdge, footLegs, isFootbridge } from '../bridges/footbridge.js';
 import { floorAt, inPool, poolStreet, shutAt } from '../bridges/own-floors.js';
@@ -1351,7 +1351,7 @@ function supports(g, structure, columns, ground, segments, owned) {
     const ua = g.uv(a)[0], ub = g.uv(b)[0];
     if (Math.floor(ua / SPACING) === Math.floor(ub / SPACING)) continue;
     if (g.lift && PATHS.has(d.s.c)) continue; // carried by the piers of the carriageway beside it
-    if (g.lift && Math.abs(ub - (g.u0 + g.u1) / 2) < LIFT_HALF) continue; // ships pass here
+    if (g.lift && fromLift(g, ub) < 0) continue; // ships pass here
     for (const o of d.hw > 2.5 && !g.lift ? [-0.6, 0.6] : [0]) found.push({ x: b.x + b.nx * d.hw * o, z: b.z + b.nz * d.hw * o, y: b.y, wet: b.wet, b, hw: d.hw, reach: o && d.hw * Math.sign(o) * 0.85 });
   }
   // Not in the middle of a street that passes below.

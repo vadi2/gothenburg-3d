@@ -16,6 +16,8 @@ Read off the city's aerial photo of 2025 (Göteborgs Stad, Ortofoto, CC0), 0.1 t
 
 **Not known**, because no photo from the water was found: all heights (guessed from the lengths of the shadows), whether the breakwaters are planks or steel, what the jetties of the bridge stand on, what the white frames are for.
 
-**The shore:** in the game it lies up to 6 m further out than in the photo by the five piers, so their roots and half the square deck are under the quay there.
+**The shore:** in the game it lies up to 6 m further out than in the photo by the five piers, so the piers begin there, a metre inland, and are shorter; of the square deck only the outer third is left.
+
+**The bridge's towers** stood 15 m too far north in the game, in the middle of the way between the jetties. In the photo the middle of the four is at (64.4, -857) and the jetties end against them, 36 m apart along the bridge; `LIFT_AT` in `src/bridges/great.js`.
 
 **Not built:** the buffers of the bridge's jetties, the lamps on them, the white shed that floats at (193, -1127).

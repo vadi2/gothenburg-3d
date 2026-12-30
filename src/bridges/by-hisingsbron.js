@@ -1,7 +1,6 @@
 // What stands in the river on both sides of Hisingsbron and before Ringön, which the map does not have: the jetties that lead ships through the bridge,
 // round islands of concrete in line with them, two old breakwaters of timber with barges behind them, five short piers. Read off the city's aerial photo
 // of 2025 (docs/reference/hisingsbron-water.md); all heights come from the length of the shadows and are rough. No three.js or ctx here.
-import { flatToXZArray } from '../core/geo.js';
 import { DROP } from '../core/low-water.js';
 
 /** As HARBOUR_MOUTH (harbour-mouth.js). up: m higher than other piers. free: no way leads there. */
@@ -11,11 +10,11 @@ export const BY_HISINGSBRON = [
   { free: true, up: 1, p: [-16, 8305, 392, 8589, 424, 8580, 17, 8279, 7, 8274, -16, 8305] }, // west side, north
   { free: true, up: 1, p: [193, 7997, 578, 8285, 612, 8262, 231, 7968, 212, 7965, 193, 7997] }, // west side, south
   { colour: 'concrete', p: [2088, 11442, 2106, 11448, 2204, 11284, 2186, 11274, 2088, 11442] }, // before Ringön, from the west; the game's shore lies up to 6 m further out than the photo's, so they begin there
-  { colour: 'wood', p: [2066, 11480, 2074, 11486, 2104, 11441, 2096, 11436, 2066, 11480] },
+  { colour: 'wood', p: [2072, 11472, 2080, 11478, 2104, 11441, 2096, 11436, 2072, 11472] },
   { colour: 'concrete', p: [2182, 11540, 2200, 11544, 2312, 11380, 2293, 11368, 2182, 11540] },
   { colour: 'concrete', p: [2284, 11587, 2302, 11589, 2390, 11484, 2370, 11470, 2284, 11587] },
   { colour: 'concrete', p: [2280, 11617, 2384, 11684, 2404, 11650, 2468, 11554, 2450, 11539, 2390, 11640, 2302, 11582, 2280, 11617] },
-  { colour: 'concrete', p: [2424, 11758, 2436, 11761, 2536, 11626, 2518, 11612, 2424, 11758] },
+  { colour: 'concrete', p: [2440, 11732, 2456, 11736, 2536, 11626, 2518, 11612, 2440, 11732] },
 ].map((q) => ({ c: 'pier', colour: 'concrete', ...q }));
 
 /** Middle of the islands, east and north, and the way to the fairway, where their round side is. */
@@ -77,15 +76,10 @@ export function drawByHisingsbron(structure, ground) {
   }
   for (const p of PILES) structure.beam(at(p, street(p) - DROP - 0.5), at(p, street(p) - DROP + 3), 0.3, 0.2, 'pile');
   for (const { ring, high, deck, side } of AFLOAT_THERE) { const sea = street(ring[0]) - DROP; solid(ring, sea - 0.3, sea + high, deck, side); }
-  for (const [a, b] of ARMS) { const y = street(a) - DROP + 0.25; structure.beam(at(a, y), at(b, y), 0.2, 0.2, 'alu'); structure.beam(at(mid(a, b, 0.85), y - 0.15), at(b, y - 0.15), 0.35, 0.35, 'pier'); }
+  for (const [a, b] of ARMS) { const y = street(a) - DROP + 0.25; structure.beam(at(a, y), at(b, y), 0.2, 0.2, 'alu'); structure.beam(at(mid(a, b, 0.85), y - 0.2), at(b, y - 0.2), 0.35, 0.35, 'pier'); }
   for (const [a, b, c, d] of FRAMES) {
     const y = street(a) - DROP + 0.25, bar = (p, q) => structure.beam(at(p, y), at(q, y), 0.16, 0.16, 'white');
     bar(a, b); bar(c, d);
     for (let k = 0; k <= 4; k++) { bar(mid(a, b, k / 4), mid(d, c, k / 4)); if (k < 4) bar(mid(a, b, k / 4), mid(d, c, (k + 1) / 4)); }
   }
 }
-
-/** Rings of all that a boat could run into, m, x and z by turns. */
-export const inTheWay = () => [
-  ...BY_HISINGSBRON.map(({ p }) => [...flatToXZArray(p)]), ...AFLOAT_THERE.map((q) => q.ring.flatMap(([e, n]) => [e, -n])),
-];
