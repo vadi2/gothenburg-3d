@@ -105,19 +105,19 @@ function street(p, f, e, seed, spec, low, ground, turn) {
   for (const [a, b] of bays) oriel(f, w, a, b);
   // Lamps on the piers by the entrance, and beds of dark timber with climbers before the bays beside it.
   if (e.n[1] > 0.9) {
-    for (const m of [55.5, 59, 63.4, 66.9]) { w.box(IRON, m - 0.12, m + 0.12, Y(7.05), Y(7.4), 0.2, 0.46); w.quad(LAMP, m - 0.08, m + 0.08, Y(7.08), Y(7.3), 0.465); }
-    for (const [a, b, bed] of [[50, 54.8, 0.95], [67.7, 72.2, 0.6]]) {
+    for (const [m] of [[55.5], [59], [63.4], [66.9]].map(T)) { w.box(IRON, m - 0.12, m + 0.12, Y(7.05), Y(7.4), 0.18, 0.46); w.quad(LAMP, m - 0.08, m + 0.08, Y(7.08), Y(7.3), 0.465); }
+    for (const [a, b, bed] of [[50, 54.8, 0.95], [67.7, 72.2, 0.6]].map(([a, b, bed]) => [e.len - b, e.len - a, bed])) {
       const g = w.floor((a + b) / 2); w.box(WOOD, a, b, g - 0.3, g + bed, 0.1, 1.05);
       for (let i = 0, u = a + 0.25; u < b - 0.1; u += 0.42, i++) leaves(f, w.P(u, g + bed + 0.1, 0.45 + 0.22 * (i % 2)), 0.26, 16, i + a);
       for (const [i, s] of [0.12, 0.38, 0.63, 0.9].entries()) { const u = a + (b - a) * s, high = ROWS[0][0] - 0.3 - 0.5 * (i % 2); rod(f, w.P(u, g + bed, 0.2), w.P(u + 0.1, high, 0.12), 0.02, WOOD); for (let y = g + bed + 0.2, k = 0; y < high; y += 0.3, k++) leaves(f, w.P(u + 0.07 * ((k % 3) - 1), y, 0.17), 0.17, 9, a + i * 40 + k); }
     }
-    for (let i = 0, u = 68; u < 72.4; u += 0.36, i++) leaves(f, w.P(u, EAVE - 0.02 - 0.16 * (i % 4), 0.12), 0.24, 14, 300 + i); // green over the edge of the roof
+    for (let i = 0, u = 68; u < 72.4; u += 0.36, i++) leaves(f, w.P(e.len - u, EAVE - 0.02 - 0.16 * (i % 4), 0.12), 0.24, 14, 300 + i); // green over the edge of the roof
   }
 }
 
 function pier(f, w, e, m, width, pipe, top) {
   const a = Math.max(0, m - width / 2), b = Math.min(e.len, m + width / 2); w.box(BRICK, a, b, w.floor(m) - 1.5, top, 0, 0.18);
-  if (pipe) f.drain(e, b + 0.1, w.floor(b), EAVE - 0.05, { out: 0.1, hex: PIPE });
+  if (pipe) f.drain(e, b - 0.14, w.floor(b), EAVE - 0.05, { out: 0.19, hex: PIPE });
 }
 
 /** A bay of brown sheet and glass on the three upper floors. */
@@ -151,8 +151,8 @@ function court(f, e, seed, piers, ground, from = -9) {
     if (from < 0) {
       w.quad(BRICK, a, b, g - 1, first);
       for (const [l, r] of [[a + 0.05, mid - 0.25], [mid + 0.25, b - 0.05]]) {
-        if (g < Y(3.6)) w.quad(PANEL, l, r, Y(3.62), Y(4.35), 0.012); // the cellar's low windows
-        w.quad(PANEL, l, r, y0, y1, 0.012); w.pane(l + 0.06, r - 0.06, Y(5.95), y1 - 0.06, { d: 0.03, depth: 0.012, n: 2, frame: PANEL, lit: 0.4, blinds: 0.15, bar: 0.1 });
+        if (Math.max(w.floor(a), w.floor(b)) < Y(3.6)) w.quad(PANEL, l, r, Y(3.62), Y(4.35), 0.012); // the cellar's low windows
+        w.quad(PANEL, l, r, y0, y1, 0.012); w.pane(l + 0.06, r - 0.06, Y(5.95), y1 - 0.06, { d: 0.05, depth: 0.015, n: 2, frame: PANEL, lit: 0.4, blinds: 0.15, bar: 0.1 });
       }
     }
     w.quad(BRICK, a, b, from < 0 ? floors(f, w, a, b, i, first, RED) : upper(w, a, b, from), EAVE);
@@ -163,7 +163,7 @@ function court(f, e, seed, piers, ground, from = -9) {
   w.quad(PANEL, 0, e.len, EAVE, Y(17.75), 0.02); w.quad(PANEL, 0, e.len, Y(18.95), FLAT, 0.02);
   w.pane(0.3, e.len - 0.3, Y(17.75), Y(18.95), { d: 0.02, depth: 0.04, n: Math.round(e.len / 1.05), frame: PANEL, lit: 0.4, blinds: 0.15, bar: 0.24 });
   for (const s of [0, e.len - 0.3]) w.quad(PANEL, s, s + 0.3, Y(17.75), Y(18.95), 0.02);
-  w.box(RIM, 0, e.len, FLAT - 0.12, FLAT + 0.12, 0, 0.35);
+  w.box(RIM, 0, e.len, FLAT - 0.12, FLAT + 0.12, 0, 0.35); f.quad(RIM, w.P(0, FLAT, 0), w.P(e.len, FLAT, 0), w.P(e.len, FLAT + 0.12, 0), w.P(0, FLAT + 0.12, 0), w.N.map((v) => -v));
 }
 /** The two upper rows over the low wing in the western court. */
 function upper(w, a, b, from) {
@@ -173,14 +173,14 @@ function upper(w, a, b, from) {
 /** The slope along the street wall `e`, with a terrace before every bay in `at`. */
 function slope(f, e, seed, at) {
   const w = onWall(f, e, 0, seed), L = e.len, up = [e.n[0], 1.2, e.n[1]], q = (t, d) => w.P(t, slopeAt(d), -d);
-  w.box(RIM, 0, L, EAVE - 0.02, EAVE + 0.14, -LIP - 0.05, 0.08);
+  w.box(RIM, 0, L, EAVE - 0.02, EAVE + 0.14, -LIP - 0.05, 0.08); f.quad(RIM, ...[[0, 0.02], [L, 0.02], [L, 0.14], [0, 0.14]].map(([t, y]) => w.P(t, EAVE + y, -LIP - 0.05)), w.N.map((v) => -v));
   const strip = (a, b) => { if (b - a > 0.02) f.quad(SHEET, q(Math.max(a, LIP), LIP), q(Math.min(b, L - LIP), LIP), q(Math.min(b, L - IN), IN), q(Math.max(a, IN), IN), up); };
   let t = 0;
   for (const [a, b] of at) {
     strip(t, a); t = b;
     f.quad(TILE, w.P(a, EAVE + 0.04, -LIP), w.P(b, EAVE + 0.04, -LIP), w.P(b, EAVE + 0.04, -BACK), w.P(a, EAVE + 0.04, -BACK), [0, 1, 0]);
     for (const [u, dir] of [[a, w.A], [b, w.A.map((v) => -v)]]) {
-      f.tri(CHEEK, w.P(u, EAVE + 0.04, -LIP), w.P(u, EAVE + 0.04, -BACK), q(u, BACK), dir); f.tri(CHEEK, q(u, BACK), w.P(u, FLAT, -BACK), w.P(u, FLAT, -IN), dir.map((v) => -v));
+      f.quad(CHEEK, w.P(u, EAVE + 0.04, -LIP), w.P(u, EAVE + 0.04, -BACK), q(u, BACK), q(u, LIP), dir); f.tri(CHEEK, q(u, BACK), w.P(u, FLAT, -BACK), w.P(u, FLAT, -IN), dir.map((v) => -v));
     }
     w.pane(a, b, EAVE + 0.04, FLAT - 0.25, { d: -BACK, depth: 0.02, n: 4, frame: CHEEK, lit: 0.4, blinds: 0.2, bar: 0.1 }); w.quad(CHEEK, a, b, FLAT - 0.25, FLAT, -BACK);
     f.quad(SHEET, w.P(a, FLAT, -BACK), w.P(b, FLAT, -BACK), w.P(b, FLAT, -IN), w.P(a, FLAT, -IN), [0, 1, 0]);
@@ -196,7 +196,7 @@ function roof(p, f, sides) {
   const lid = (x0, x1, z0, z1, y = FLAT, hex = TOP) => f.quad(hex, [x0, y, -z0], [x1, y, -z0], [x1, y, -z1], [x0, y, -z1], [0, 1, 0]), [c0, c1] = CZ;
   lid(IN, W - IN, IN, c0); lid(IN, W - IN, c1, D - IN);
   const xs = [IN, ...COURTS.flatMap((c) => c.ring), W - IN]; for (let i = 0; i < xs.length; i += 2) lid(xs[i], xs[i + 1], c0, c1);
-  for (const { ring: [x0, x1] } of COURTS) for (const r of [[x0 - 1.2, x1 + 1.2, c0 - 1.2, c0], [x0 - 1.2, x1 + 1.2, c1, c1 + 1.2], [x0 - 1.2, x0, c0, c1], [x1, x1 + 1.2, c0, c1]]) lid(...r, FLAT + 0.02, SHEET);
+  for (const { ring: [x0, x1] } of COURTS) for (const r of [[x0 - 1.2, x1 + 1.2, c0 - 1.2, c0], [x0 - 1.2, x1 + 1.2, c1, c1 + 1.2], [x0 - 1.2, x0, c0, c1], [x1, x1 + 1.2, c0, c1]]) lid(...r, FLAT + 0.05, SHEET);
   // The machines: white boxes, an open frame, pipes and grey casings along them.
   const box = (x, z, w, h, d, hex) => p.box(w, h, d, hex, x, FLAT + h / 2, -z);
   box(18.3, 5.4, 4, 2, 2.6, WHITE); box(53, 6.8, 9.5, 2.2, 3.4, WHITE); box(82, 38, 8, 2.2, 3, WHITE); box(6.8, 34, 6, 2, 3.4, WHITE);
@@ -221,6 +221,7 @@ function build(p, f, drop, ground) {
     const at = across ? ACROSS.map(([z, ...r]) => [Math.abs(-z - e.a[1]), ...r]) : piers.map(([x, ...r]) => [Math.abs(x - e.a[0]), ...r]);
     court(f, e, 70 + i * 4 + k, at, ground, i === 0 && across && e.n[0] > 0 ? Y(10.75) : undefined);
   }
+  for (const z of [-CZ[0] - 0.11, -CZ[1] + 0.11]) p.box(0.5, Y(10.75) + 3, 0.22, BRICK, 20.75, (Y(10.75) - 3) / 2, z); // where the wing below meets the windows of the court
   // The low wing in the western court, and the shafts of brick in the middle one.
   const wing = { a: [20.6, -CZ[0]], b: [20.6, -CZ[1]], n: [1, 0], len: CZ[1] - CZ[0] }, w = wall(f, wing, 90, ground), g = Math.min(w.floor(0), w.floor(wing.len));
   w.grid(BRICK, g - 1, Y(10.75), w.cols(4, 4), [[Y(5.75), Y(6.95)], ROWS[0]], (a, b, y0, y1) => w.group(a, b, y0, y1, 4, { frame: RED }));
@@ -228,4 +229,4 @@ function build(p, f, drop, ground) {
   for (const [x, z] of [[49.2, 31.15], [49.2, 19.7], [73.3, 31.1], [73.3, 19.7]]) { const r = rect(x - 0.7, x + 0.7, -z - 0.85, -z + 0.85); f.walls(r, ground(x, -z) - 1, Y(21.2), BRICK); f.band(r, Y(21), Y(21.2), 0.08, RIM); f.quad(FELT, ...r.map(([a, b]) => [a, Y(21.2), b]), [0, 1, 0]); }
 }
 
-export default [{ name: 'Köpmansgatan 16–26', at: [-122, 6], origin: [-175.3, 24.4], heading: 16.42, sea: SEA, door: [61.2, 0.6], gates: false, trees: [[33.5, -24, 0.7], [27, -31, 0.45], [104, -31, 0.5]], build }];
+export default [{ name: 'Köpmansgatan 16–26', at: [-122, 6], origin: [-175.3, 24.4], heading: 16.42, sea: SEA, door: [61.2, 0.6], gates: false, solids: [rect(0, W, -D, 0)], trees: [[33.5, -24, 0.7], [27, -31, 0.45], [104, -31, 0.5]], build }];

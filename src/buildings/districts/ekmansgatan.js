@@ -22,6 +22,6 @@ const HOUSES = [[747, -1255, 'ekmanRed', 7.7, 2], [732, -1289, 'ekmanBrick'], [7
 /** Sets the looks above. Returns how many houses were found. */
 export const settle = (buildings) => {
   const found = settlePostwar(buildings, HOUSES);
-  for (const b of buildings) if (b.look === 'ekmanRed') { b.rs = 'mansard'; b.rc = '#b8683f'; } // the map has a plain gabled roof
+  for (const b of buildings) if (b.look === 'ekmanRed') { b.rs = 'mansard'; b.rc = '#b8683f'; b.e = b.h; } // the map has a plain gabled roof
   return found;
 };
