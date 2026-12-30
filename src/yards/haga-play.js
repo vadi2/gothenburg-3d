@@ -19,7 +19,7 @@ export const HAGA_PLAY_GROUND = [
   ['sand', [[-452, 1793.6], [-447.2, 1796.2], [-447.4, 1799], [-450.4, 1803.6], [-451, 1805.4], [-453.4, 1805.4], [-457.6, 1802.6]]],
   // Residenset: a path of reddish slabs from the middle of the long house, between the two lawns
   ['johannebergSetts', [[-412.6, 147.6], [-409.4, 148.4], [-411.4, 157.6], [-414.4, 156.8]]],
-  ['sand', [[-408.6, 1799.2], [-404.6, 1799.6], [-402.4, 1797.6], [-399.6, 1796.8], [-396.8, 1798.8], [-396.6, 1801.6], [-401.6, 1803.6], [-404.4, 1806], [-408.4, 1803.8]]],
+  ['sand', [[-418.6, 1799.2], [-414, 1799.6], [-410.4, 1797.6], [-406.6, 1796.5], [-401.8, 1799.4], [-402.4, 1802.4], [-409, 1803], [-413, 1804.6], [-415.6, 1805.4], [-418.4, 1803.6]]],
 ];
 
 /** For placePlay(). */
@@ -29,8 +29,8 @@ export const hagaPlay = (ctx) => [
   { x: -614, z: 1044, r: 18, edge: [], things: onGround(ctx, [
     ['swings', -608.8, 1047.2, -0.24, 0.6, 2], ['tower', -614.6, 1043, 1.4, 0.7, 1], ['rocker', -601.2, 1043.2, 0.5, 0.4, 2], ['bar', -624, 1043, 0.1, 0.5, 3]]) },
   { x: -430, z: 1791, r: 34, edge: [], things: onGround(ctx, [
-    ['swings', -444.4, 1785.4, 1.05, 0.4, 2], ['tower', -453.6, 1800.6, -0.5, 0.6, 1], ['rocker', -432.4, 1793.4, 0.9, 0.3, 0], ['rocker', -434.6, 1797, 0.4, 0.6, 2], ['rocker', -436.2, 1799.8, 1.9, 0.8, 1], ['nest', -429.4, 1801, 1.05, 0.5, 3],
-    ['rocker', -407.2, 1801, 0.3, 0.7, 1], ['rocker', -400.4, 1798.6, 1.3, 0.2, 2], ['logs', -402.6, 1801.6, 0.6, 0.4, 0]]) },
+    ['swings', -444.4, 1785.4, 1.05, 0.4, 2], ['tower', -453.6, 1800.6, -0.5, 0.6, 1], ['rocker', -432.4, 1793.4, 0.9, 0.3, 0], ['rocker', -434.6, 1797, 0.4, 0.6, 2], ['rocker', -436.2, 1799.8, 1.9, 0.8, 1], ['nest', -428.6, 1801.3, 1.05, 0.5, 3],
+    ['rocker', -407, 1798.9, 0.3, 0.7, 1], ['rocker', -405.6, 1801.5, 1.3, 0.2, 2], ['logs', -410, 1802.3, -0.79, 0.4, 0]]) },
 ];
 
 const run = (h, wide, kind, ...points) => points.slice(1).map((to, i) => ({ a: points[i], b: to, wide, h, kind }));
@@ -38,7 +38,6 @@ const run = (h, wide, kind, ...points) => points.slice(1).map((to, i) => ({ a: p
 export const HAGA_PLAY_HEDGES = [
   // Residenset: low clipped hedges along the southern edge of the lawns, a bush that flowers yellow south of the path
   ...run(0.7, 0.6, 'hedge', [-421.2, 155.4], [-414.8, 157.4]), ...run(0.7, 0.6, 'hedge', [-410.4, 158.5], [-404.2, 160.2]), ...run(1.5, 1.8, 'shrubs', [-411.9, 160.9], [-410.1, 161.4]),
-  // Annedal: the hedge between the houses and the playground, and bushes round its north end; the hedges along its west side are the survey's
-  ...run(1.2, 1.4, 'hedge', [-420, 1784.6], [-412.6, 1789]),
-  ...run(1.8, 1.8, 'shrubs', [-442.6, 1773], [-439.4, 1771.2], [-435.4, 1775]),
+  // Annedal: the hedge between the houses and the playground; those along its west side and round its north end are the survey's
+  ...run(1.2, 1.2, 'hedge', [-419.9, 1784.2], [-413, 1788.2]),
 ];
