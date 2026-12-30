@@ -652,8 +652,9 @@ function crownsBetween(trees) {
     let next = null, near = 13; // m: further apart there is a street or a gate between them
     for (const o of rows) {
       const dx = o.x - t.x, dz = o.z - t.z, d = Math.hypot(dx, dz);
-      if (d < near && dx * ex + dz * ez > 0.8 * d) { near = d; next = o; }
+      if (d < near && dx * ex + dz * ez > 0.7 * d) { near = d; next = o; }
     }
+    if (next) t.a = Math.atan2(next.x - t.x, next.z - t.z) + Math.sign(t.a - t.row) * Math.PI / 2; // beside a lay-by the kerb runs another way than the row
     if (next && near > 4) between.push({ ...t, x: (t.x + next.x) / 2, z: (t.z + next.z) / 2, s: (t.s + next.s) / 2, tint: next.tint, form: STEMLESS, crown: true, next: undefined });
   }
   return between;
