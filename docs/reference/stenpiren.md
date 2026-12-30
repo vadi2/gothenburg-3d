@@ -55,7 +55,7 @@ From their northern end the edge of the higher part runs along the setts to abou
 
 **The quay's southern wall** by the monument carries on the bands of the floor above: upright fields of pale and dark smooth stone, `#8e8985` and `#57524e` wet under a thin coping level with the floor. *Game*: streaked pale concrete with a raised kerb.
 
-**On the setts** stand long benches of pale wood on dark feet, dark round bollards along the edge, and three or four plain flagpoles in a row, about (-583,75) to (-565,80).
+**On the setts and just south of them** stand long benches of pale wood on dark feet, dark round bollards along the edge, and three or four plain flagpoles in a row, about (-583,75) to (-565,80). Near the monument, at about (-595,81), a thin black lamp mast, about 8 m (a), with a small cluster of lamps on top.
 
 *Game*: the barcode runs over the whole pier up to the northern quay's edge and to the western end (`src/core/pier-paving.js`, one outline from `pipeline/pier_square.py`). Across the road lies a dark brown floor with a grid of pale lines.
 

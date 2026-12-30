@@ -48,6 +48,7 @@ Seen [hamn-1, hamn-2], bright high cloud, light wind:
 - Beside the ferries: tall **grey round mooring piles**, about 0.5 m thick and 2 m above the deck (estimated) with rust streaks `#9ba89e`; slanted walls of **weathered grey planks** `#384441` laid
   lengthwise, 15 cm wide; black iron bollards, yellow ones by the ferry.
 - No railing along the deck: people stand at the edge.
+- By the Delaware monument the southern side, seen from above water level only, is clad in pale and dark upright stone fields: [stenpiren.md](stenpiren.md), last part.
 - Game at -604,112: a wall of pale yellow stone blocks `#a29787`, with a low parapet.
 
 ## Stenpiren's terminal
