@@ -1,4 +1,4 @@
-"""The ends of the two bent slabs with red edges in Länsmansgården come down in steps, a floor each: one piece for each step below the top one.
+"""The ends of the two bent slabs with red edges in Länsmansgården come down in steps of a floor each (the first one in the north of two): one piece for each step below the top one.
 Their number is counted on the city's aerial photos of 2017 to 2025, their heights are those of the roof's edge in the city's base map,
 docs/reference/lansmansgarden-west.md. The form of the list is told in ../split_blocks.py."""
 

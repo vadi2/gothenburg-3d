@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { settleHeights } from '../src/buildings/classify.js';
 import { colourRoofs } from '../src/buildings/roof-colours.js';
-import { STEPS } from '../src/buildings/districts/lansmansgarden-steps.js';
+import { ENDS, STEPS } from '../src/buildings/districts/lansmansgarden-steps.js';
 import { boxMiddle, houseAt } from '../src/buildings/districts/settle.js';
 import { pointInRing } from '../src/core/geo.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
@@ -39,6 +39,15 @@ EAVES.forEach(([x, z, real, name], i) => {
 });
 const steps = buildings.filter((b) => houseAt(STEPS, b.r[0])), over = steps.flatMap(({ r: [ring], works = [] }) => works.flatMap(({ at }) => [0, 2, 4, 6].filter((i) => !within(at[i], at[i + 1], ring))));
 const sloped = steps.length === STEPS.length && steps.every((b) => b.works?.length === 3) && !over.length;
+// The tiles rise from the walls to the terrace, so the high side C-D is the one nearer the middle, and the first slope lies at the end of the slab.
+const turned = steps.filter((b) => {
+  const [mx, mz] = boxMiddle(b.r[0]), { steps: places } = ENDS.find((end) => houseAt(end.steps, b.r[0])), [ox, oz] = [0, 1].map((i) => places.at(-1)[i] - places[0][i]); // from the top step to the lowest
+  const middle = (at, i) => [(at[i] + at[i + 2]) / 2 - mx, (at[i + 1] + at[i + 3]) / 2 - mz];
+  const [ex, ez] = middle(b.works?.[0]?.at ?? [], 0), along = ex * ox + ez * oz, across = Math.abs(ez * ox - ex * oz);
+  return !(along > across) || b.works.some(({ at, ridge }) => ridge !== 1 || Math.hypot(...middle(at, 0)) <= Math.hypot(...middle(at, 4)));
+});
 console.log(`${sloped ? 'ok  ' : 'FAIL'} every step of those slabs has its three slopes, none beyond its walls (${steps.length} steps, ${over.length} corners outside)`);
 if (!sloped) failed++;
+console.log(`${turned.length ? 'FAIL' : 'ok  '} and they rise from its walls to the terrace, the first at the end of the slab (${turned.length} turned)`);
+if (turned.length) failed++;
 process.exit(failed ? 1 : 0);

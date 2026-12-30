@@ -5,7 +5,7 @@ import { houseAt } from './settle.js';
 const WIDE = 2.4, EDGE = 0.7, RISE = 1.8, IN = 0.25; // m: of a slope, of the low wall round a flat roof, of a slope above that, and between the two
 
 /** [x east, z south, look] of every step, end by end. OUT: the way from the slab to its end, x east and z south. */
-const ENDS = [
+export const ENDS = [
   { out: [0.32, -0.95], steps: [[-4161.5, -3419.1], [-4158, -3427.6], [-4156.2, -3432.4], [-4154.4, -3437.4]] },
   { out: [0.17, -0.99], steps: [[-4102.3, -3542.4], [-4100.6, -3549.8], [-4099.9, -3554.8], [-4099, -3560]] },
   { out: [-0.31, 0.95], steps: [[-4126.9, -3446.6], [-4128.3, -3442], [-4129.7, -3437.3], [-4131.3, -3432.6]] },
