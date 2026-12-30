@@ -32,6 +32,7 @@ def way(wide, *points):
 # x east, z south, in metres; the second ring and on are holes
 # Junctions and depots of trams, where the photo shows no lawn between the lanes (T10), and drives side by side: these reach up to the carriageways themselves, without room for pavements
 JUNCTIONS = {
+    "crossing of the trams and Aschebergsgatan at Chalmers, 398,1897": [[(388, 1878.5), (403, 1882), (407.9, 1883), (409.3, 1890), (410.6, 1897.7), (411.1, 1903.7), (410.6, 1909), (408.5, 1914), (399, 1917), (391.5, 1908.5), (386, 1899.5), (384, 1895)]],
     # T59, off the photos of 2025 and 2021
     "car park at the end of Klarvädersgatan, -4408,-1655": [[(-4409.5, -1675.3), (-4403.5, -1674.2), (-4401, -1673), (-4396.5, -1669), (-4393.6, -1665.2), (-4390.8, -1664), (-4390.8, -1655), (-4391.6, -1645), (-4392.3, -1637.5), (-4396, -1636.4), (-4410, -1637),
         (-4413, -1638.6), (-4420, -1637.6), (-4427, -1639.5), (-4426.6, -1645), (-4425.4, -1651.6), (-4421.6, -1655), (-4421.6, -1660), (-4412, -1662)]],
@@ -1306,7 +1307,7 @@ def main(out):
 
     kept = [a for a in read("car-parks", "areas") if shape(a).difference(ours).area > 2]  # not contains(): the outlines written here have small spikes
     lawns = near([shape(a["r"]) for a in layer["landuse"] if a["c"] in GREEN])
-    added = pieces(asphalt, unary_union([hard, lawns])) + pieces(junctions, unary_union([lanes, lawns]))
+    added = pieces(asphalt, unary_union([hard, lawns])) + pieces(junctions, unary_union([lanes, lawns]), LAP, 3)
     added += pieces(walks, unary_union([hard, paths, *asphalt.values()]), 0.5, 2)  # what roads.json has not: the last metres to the doors
     areas = [a for a, _ in itertools.groupby(sorted(kept + added))]  # what one of its spikes keeps comes twice
     (out / "car-parks.json").write_text('{"areas":[\n' + ",\n".join(json.dumps(a, separators=(",", ":")) for a in areas) + "\n]}\n", encoding="utf-8")
