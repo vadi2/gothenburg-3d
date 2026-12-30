@@ -16,7 +16,7 @@ const dark = (floors, sheet, more) => villa(BOARD, floors, sheet, { brick: 1, co
 /** A gable of boards; its edges in the colour `trim`. */
 const point = (to, min, m, w, hex, sheet, more) => gable(to, min, m, w, hex, { trim: POST, frame: POST, sheet, rise: w * 0.45, eye: [1, 1.2], ...more });
 /** Yellow brick in bands over a dark strip, 1970s: windows, balconies and ground floor are drawn by sodra-viktoriagatan-art.js. */
-const OCHRE = '#c2924e', bands = (art, more) => ({ style: LAMELLA, walls: [OCHRE], brick: 1, roof: 'hipped', dormers: 0, cap: '#6d5648', shut: 1, art: art.map((a) => ({ kind: 'vikBands', wall: OCHRE, min: 1, ...a })), ...more });
+const OCHRE = '#c4953f', bands = (art, more) => ({ style: LAMELLA, walls: [OCHRE], brick: 1, roof: 'hipped', dormers: 0, plain: 1, eaves: 0, shut: 1, art: art.map((a) => ({ kind: 'vikBands', wall: OCHRE, min: 1, ...a })), ...more });
 
 /** Yellow-brown brick over a red ground floor of arches, under sheet of zinc with a row of small vents: the listed block of 1892. */
 const granen = (more) => brick('#bfa985', 5, ZINC, {

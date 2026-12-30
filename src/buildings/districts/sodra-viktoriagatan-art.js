@@ -1,22 +1,24 @@
 // The yellow brick blocks of the 1970s at Södra Viktoriagatan, see foreningsgatan.js. Measures in metres, read off a photo from Föreningsgatan and the balconies' places off the city's aerial photo.
-const FRAME = '#e9e7e0', DARK = '#2b2c2a', STRIP = '#45443f', BOX = '#7b5a4c', RAIL = '#8b8880', CONCRETE = '#9d9a92', SHOP = '#3a3531', POST = '#5d3f33';
+const FRAME = '#e9e7e0', DARK = '#2b2c2a', STRIP = '#45443f', BOX = '#75604f', EDGE = '#6d5648', RAIL = '#8b8880', CONCRETE = '#9d9a92', SHOP = '#3a3531', POST = '#5d3f33';
 const TOP = 0.95, STOREY = 2.87, LINTEL = 0.17, GLASS = 1.5, GAP = 1.6, PITCH = 6.1; // the brick above the last strip, one floor, the dark strip under each band of brick, its windows, the brick between them
 const SASHES = [0, 0.3, 0.76, 1]; // a narrow, a wide and a narrow pane
 
 export const SODRA_VIKTORIAGATAN = {
   /** Bands of brick with a dark strip along their lower edge; between them white windows that go on round the corners.
    * `boxes`: brown balconies of sheet; `loggias`: openings behind the brick in their place, and at a cut corner; `low`: the ground floor, 'shop' set back and dark, 'concrete', or else brick; `garage`: a way in on the wall that begins at [east, north], from and to so many metres along it. */
-  vikBands({ paint, brick, flat, pane, box }, { wall, boxes, loggias, low, garage }, { ax, ay, L, foot, eaves, turns, ground }) {
+  vikBands({ paint, brick, flat, pane, box }, { wall, boxes, loggias, low, garage }, { ax, ay, ux, L, foot, eaves, turns, ground }) {
+    const south = boxes && ux > 0.9; if (south) { boxes = 0; loggias = 1; } // there the aerial photo has awnings in place of the balconies
     const up = Math.max(1, Math.round((eaves - TOP - 3) / STOREY)), first = eaves - TOP - up * STOREY, levels = Array.from({ length: up }, (_, k) => first + k * STOREY); // where each floor's brick begins
     brick(wall); flat(0, L, first, eaves, 0.03);
     paint(STRIP); for (const y of [...levels, eaves - TOP]) box(0, L, y - LINTEL, y, 0.09);
+    paint(EDGE); box(0, L, eaves - 0.14, eaves + 0.05, 0.16);
     const hole = (a, b, y, out) => { // an opening behind the brick: dark, with a white wall at one side, a door of glass, and a rail before it
       const y0 = y + STOREY - LINTEL - GLASS, y1 = y0 + GLASS;
       paint(DARK); flat(a, b, y0, y1, 0.045); paint(FRAME); flat(a, a + 0.3, y0, y1, 0.05); pane(a + 0.5, b - 0.15, y0, y1 - 0.25, 0.05);
       paint(RAIL); box(a, b, y0 + 0.2, y0 + 0.25, out, out - 0.04);
     };
     const n = L < 4 ? 0 : Math.max(1, Math.round((L + GAP) / PITCH)), p = (L + GAP) / n, bays = [];
-    for (let i = 0; i < n; i++) bays.push([i ? i * p : turns[0] ? 0 : GAP / 2, i < n - 1 ? (i + 1) * p - GAP : turns[1] ? L : L - GAP / 2, n > 1 && i % 3 === (n === 2 ? 0 : 1)]);
+    for (let i = 0; i < n; i++) bays.push([i ? i * p : turns[0] ? 0 : GAP / 2, i < n - 1 ? (i + 1) * p - GAP : turns[1] ? L : L - GAP / 2, n > 1 && i % 3 === (n === 2 ? 0 : south ? 2 : 1)]);
     if (!n && L > 1.5 && loggias) for (const y of levels) hole(0.05, L - 0.05, y, 0.1);
     for (const [a, b, open] of bays) for (const y of levels) {
       const y0 = y + STOREY - LINTEL - GLASS, y1 = y0 + GLASS;

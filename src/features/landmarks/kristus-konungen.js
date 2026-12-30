@@ -6,7 +6,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { board, DOWN, field, ledge, range, UP } from './boards.js';
 import { rect } from './facade.js';
 
-const SEA = 3.7, BRICK = paint('#b06f4c', 'brick'), DEEP = paint('#8f5a40', 'brick'), ARCH = paint('#9c6246', 0), JOINT = paint('#7c4c38', 0), STONE = paint('#a89d86', 0), GRANITE = paint('#8f8d88', 'granite'), RELIEF = paint('#8a4634', 0), HOLLOW = paint('#5f2f25', 0);
+const SEA = 3.7, BRICK = paint('#a87a58', 'brick'), DEEP = paint('#8a634a', 'brick'), ARCH = paint('#96694c', 0), JOINT = paint('#7c4c38', 0), STONE = paint('#a89d86', 0), GRANITE = paint('#8f8d88', 'granite'), RELIEF = paint('#8a4634', 0), HOLLOW = paint('#5f2f25', 0);
 const SHEET = paint('#8b8590', 'roofing'), RED = paint('#b8564c', 'roofing'), COPPER = paint('#8fc4ad', 0), PATINA = paint('#6f9f8b', 0), DARK = paint('#1d1b1a', 0), OAK = paint('#4a3424', 'wood'), GLASS = paint('#2f3a40', 'enamel');
 const X0 = -17.8, X1 = 17.5, Z0 = -6.6, Z1 = 6.1, MID = (Z0 + Z1) / 2, EAVE = 13.15, RIDGE = 15.7; // the nave
 const TOWER = [8.8, 14.3, 3.7, 10.6], TOP = 32.4, SILL = 25.9;
