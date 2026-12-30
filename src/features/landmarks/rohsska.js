@@ -6,7 +6,7 @@ import { edges, rect } from './facade.js';
 
 const HAND = paint('#b27f6b', 'handmade'), HAND_RED = paint('#a36a54', 'handmade'), HAND_DARK = paint('#794a32', 'handmade'); // every brick its own shade
 const GRANITE = paint('#85807a', 'granite'), GRANITE_PALE = paint('#a29d94', 'step'), ROUGH = paint('#5d5751', 'step'), LEDGE = paint('#665b52', 'step');
-const TILE = paint('#8a5242', 'tile'), COPPER = paint('#6d9c8b', 'copper'), LION = paint('#c9c4b8', 0), FRAME = paint('#3b2b26', 0), IRON = paint('#24262a', 0);
+const MILK = paint('#dfe3de', 'smooth'), TILE = paint('#8a5242', 'tile'), COPPER = paint('#6d9c8b', 'copper'), LION = paint('#c9c4b8', 0), FRAME = paint('#3b2b26', 0), IRON = paint('#24262a', 0);
 const OAK = paint('#3f2b1f', 'wood'), OAK_BAR = paint('#5a4030', 'wood'), OAK_PALE = paint('#a8793f', 'wood'), LAMP = paint('#d3be8e', 'paneLit'), SHINGLE = paint('#8f4f3b', 'tile');
 const CLOTH = paint('#e2e0d8', 0), INK = paint('#2f5670', 0), PAPERS = ['#c9d6d8', '#d8c7a6', '#b9c4b4', '#cfb0a0', '#d9d6cc', '#a9b9c6'].map((c) => paint(c, 0));
 
@@ -63,6 +63,13 @@ function designMuseum(p, f, drop) {
       for (const [a, b] of gap) f.block((a + b) / 2, eave - s * 0.12, 0, s, b - a, EAVE - 0.2, EAVE + 0.1, 0.22, COPPER);
     }
     p.box(x1 - x0, 0.2, 0.36, TILE, (x0 + x1) / 2, top + 0.02, c);
+    // Fields of white glass over the halls: six on the slope to the yard (-1), one near each end on the slope to the street.
+    for (const [x, s] of [[[-21.5, -1], [-21, 1]], [[-13.4, -1], [-7.4, -1], [10.6, -1], [16.7, -1]], [[24, -1], [24, 1]]][i]) {
+      const P = (u, d, up) => [x + u, top - ((top - BREAK - 0.12) * d) / knee + up, c + s * d], sheet = (hex, w, a, b, up) => f.quad(hex, P(-w, a, up), P(w, a, up), P(w, b, up), P(-w, b, up), [0, 1, s * 0.5]);
+      sheet(COPPER, 1.9, 2.25, 5.55, 0.2); sheet(MILK, 1.75, 2.4, 5.4, 0.25);
+      for (const n of [-1, 1]) f.quad(COPPER, P(n * 1.9, 2.25, 0), P(n * 1.9, 5.55, 0), P(n * 1.9, 5.55, 0.2), P(n * 1.9, 2.25, 0.2), [n, 0, 0]);
+      f.quad(COPPER, P(-1.9, 5.55, 0), P(1.9, 5.55, 0), P(1.9, 5.55, 0.2), P(-1.9, 5.55, 0.2), [0, 0, s]);
+    }
     if (i === 1) { inner(x0, -1); inner(x1, 1); }
   }
   // Gables: brick with a coping of cut stone, a carved block at every turn, three rows of windows and one at the top.
