@@ -3,16 +3,16 @@
 // Drawn with the sculptor of landmarks-river.js: u points north-east to the round stern, -u to the sharp bow, -v to the quay, y up from the water.
 import { DROP } from '../core/low-water.js';
 
-const HULL = '#e6e7e3', BOTTOM = '#5d3a36', CAPPING = '#b9bcb9', RUBBER = '#8d918f', DECK = '#5f86a0', ROOF = '#68747d', RIB = '#a9b1b4', WALL = '#dddfda', PANE = '#33424a', TARP = '#1d3056', DARK = '#23282b', WOOD = '#8d6a58', PALE = '#c9c7bf', ROPE_POST = '#2b2e30';
+const HULL = '#e6e7e3', BOTTOM = '#5d3a36', CAPPING = '#b9bcb9', RUBBER = '#8d918f', DECK = '#4c7088', ROOF = '#68747d', RIB = '#a9b1b4', WALL = '#dddfda', PANE = '#33424a', TARP = '#1d3056', DARK = '#23282b', WOOD = '#7d675c', PALE = '#c9c7bf', ROPE_POST = '#2b2e30';
 const LONG = 19, HALF = 3.5, HOUSE = { u: [-8.3, 5.3], v: 2.72, floor: 1.35, eaves: 3.15 };
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 
 /** Height of the deck along the ship, t from -1 at the bow to 1 at the stern; the bulwark stands on it. */
 const sheer = (t) => 1.35 + (t < 0 ? 0.95 : 0.45) * t * t, RAIL = 0.62;
 /** Where the side is at height y: how far along and how far out. */
-function side(t, y) {
+export function side(t, y) {
   const h = Math.max(0, Math.min(1, y / (sheer(t) + RAIL))), a = Math.abs(t);
-  return [t * (LONG - (t < 0 ? 1.3 : 2.2) * (1 - h)), HALF * (0.88 + 0.12 * h) * Math.max(0, t < 0 ? 1 - a ** (2.1 + 0.9 * h) : (1 - a ** (3 + 1.6 * h)) ** 0.62)];
+  return [t * (LONG - (t < 0 ? 1.3 : 2.2) * (1 - h)), HALF * (0.88 + 0.12 * h) * Math.max(0, t < 0 ? 1 - a ** (2.5 + 1.3 * h) : (1 - a ** (3 + 1.6 * h)) ** 0.62)];
 }
 
 function hull(s) {
@@ -45,9 +45,10 @@ function house(s) {
   s.railing([[a, -v - 0.15], [b, -v - 0.15], [b, v + 0.15], [a, v + 0.15]], R, 0.95, WALL, 1.7);
 }
 
+export const PLACE = [-612.75, -202.1, 0.853]; // east, north, and the way the stern points, counter-clockwise from east
 /** Builder of the ship: hull, deck, mast, gangways and ropes. */
 export function eira(s) {
-  s.at(-612.2, -202.6, 0.853);
+  s.at(...PLACE);
   s.finish([HULL, WALL], 0.4); s.finish([DECK, ROOF], 0.7); s.finish([TARP], 0.45);
   hull(s); house(s);
   // Towards the stern: a long hatch under blue sheets with a white ridge over it, and boxes of wood across the ship.
@@ -62,7 +63,7 @@ export function eira(s) {
   s.beam([-9, 0, 1.4], [-9, 0, 13.4], 0.15, 0.07, HULL, 8, true); s.beam([-9, -1.6, 10.2], [-9, 1.6, 10.2], 0.05, 0.05, HULL, 6);
   for (const v of [-1, 1]) { s.rope([-9, v * 0.05, 12.8], [-6.6, v * 3.2, 2]); s.rope([-9, v * 0.05, 12.8], [-11.2, v * 3.1, 2.2]); }
   s.rope([-9, 0, 13.1], [-LONG + 0.4, 0, sheer(-1) + RAIL]); s.rope([-9, 0, 13.1], [16.2, 0, 3.05]);
-  for (const v of [-1, 1]) for (const u of [-14.4, 14.6]) for (const o of [-0.22, 0.22]) s.beam([u + o, v * 1.9, 1.4], [u + o, v * 1.9, 2.15], 0.1, 0.1, DARK, 8, true); // bollards
+  for (const v of [-1, 1]) for (const u of [-14.4, 14.6]) for (const o of [-0.22, 0.22]) s.beam([u + o, v * 1.35, 1.4], [u + o, v * 1.35, sheer(u / LONG) + 0.5], 0.1, 0.1, DARK, 8, true); // bollards
   // Two gangways, fenders, and ropes to bollards on the quay.
   const Q = DROP + 0.12;
   for (const [u, wide] of [[6.8, 0.75], [-8.9, 0.55]]) {
