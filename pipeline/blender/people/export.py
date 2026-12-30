@@ -534,10 +534,12 @@ for own in ([o for o in all_ if o != chest], [chest]): # the skin put in under a
     if chest: chest.hide_render = own != [chest]
     bpy.context.view_layer.objects.active = own[0]; bpy.ops.object.bake(type='AO', margin=8, use_clear=False)
 a = np.empty(W * H, np.float32); shade.pixels.foreach_get(a); a = Image.fromarray(np.uint8(np.clip(a.reshape(H // 2, W // 2, 4)[::-1, :, 0], 0, 1) * 255)); a.save(out + '/shade.png')
-def spotless(q, size): a.paste(a.crop(q).filter(ImageFilter.MaxFilter(size)).filter(ImageFilter.MinFilter(size)), q)
-if 'dots' in more: x, y, w, h = [v // 2 for v in SPOT['top']]; spotless((x, y, x + w, y + h), 21) # spots under buttons
-x, y, w, h = [v // 2 for v in SPOT['legs']]; spotless((x, y + h * 3 // 4, x + w, y + h), 33) # and where a trouser leg lies on the shoe
+if 'dots' in more: x, y, w, h = [v // 2 for v in SPOT['top']]; q = (x, y, x + w, y + h); a.paste(a.crop(q).filter(ImageFilter.MaxFilter(21)).filter(ImageFilter.MinFilter(21)), q) # spots under buttons
 a = np.asarray(a.filter(ImageFilter.GaussianBlur(1)).resize((W, H), Image.BICUBIC)).astype(np.float32)[..., None] / 255; k = np.ones((H, W, 3), np.float32)
+x, y, w, h = SPOT['legs']; low = np.zeros((h, w), np.float32); z = posed['legs'][:, 2] - posed['legs'][:, 2].min() # nor a spot where a trouser leg lies on the shoe: the lowest 10 cm stay light, gone at 20
+for t, where, on, m, n in texels('legs', *next(p[3:5] for p in parts if p[0] == 'legs')): low[where][on] = np.clip(2 - (z[t[0]] * (1 - m - n) + z[t[1]] * m + z[t[2]] * n)[on] / .1, 0, 1)
+low = np.asarray(Image.fromarray(np.uint8(low * 255)).filter(ImageFilter.MaxFilter(17)).filter(ImageFilter.GaussianBlur(4))).astype(np.float32)[..., None] / 255
+a[y:y + h, x:x + w] = np.maximum(a[y:y + h, x:x + w], .9 * low)
 x, y, w, h = SPOT['top']; a[y:y + h, x:x + w] = np.maximum(a[y:y + h, x:x + w], .5) # who sits lifts the arms: no black stain beside the chest then
 for spot in SPOT: # light goes through skin: its shade is red and weak
     x, y, w, h = SPOT[spot]; k[y:y + h, x:x + w] = (.35, .55, .6) if spot in SKIN or spot == 'vest' and bare else (.5, .5, .5) if spot in ('hair', 'eyes') else 0 if spot in ('lashes', 'brows') else (.7, .7, .7)

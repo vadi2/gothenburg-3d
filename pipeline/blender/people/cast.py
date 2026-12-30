@@ -10,7 +10,7 @@
 # hood: a hood on the back that is drawn in round the neck, or it stands out over the shoulders;
 # mend: signs of a maker on trousers, see export.py.
 # The licence of every asset is in credits/t13.html. Take none whose own file names another licence than its pack.
-TENNIS = [(.31, .495, .395, .625), (.58, .5, .625, .625), (.2, .88, .81, .99)] # the maker's name on both soles and a row of signs along the side
+TENNIS = [(.31, .495, .395, .625), (.58, .5, .625, .625), (.2, .88, .81, .99), (.89, .15, .935, .21)] # the maker's name on both soles, a row of signs along the side and one on the tongue
 RUNNING = [(.36, .5, .395, .625), (.585, .5, .62, .625), (.89, .15, .935, .21), *((x, y, x + .065, y + .05) for x, y in ((.213, .937), (.278, .921), (.343, .906), (.406, .886), (.545, .888), (.608, .904), (.67, .92), (.733, .938)))] # and one on the tongue
 CAST = {
  # In her twenties: brown bob, pale sweater, blue trousers, white trainers.
