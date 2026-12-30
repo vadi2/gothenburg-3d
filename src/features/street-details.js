@@ -247,6 +247,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(out.uv, 2));
     const m = new THREE.Mesh(g, mat);
     m.receiveShadow = true;
+    m.userData.read = true; // while riding, by people-floor.js
     made.add(m);
     return made;
   }
