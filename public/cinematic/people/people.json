@@ -295,7 +295,7 @@
    "sex": "f",
    "child": false,
    "tall": 1.751,
-   "leg": 0.8606,
+   "leg": 0.8601,
    "fine": true
   },
   {
@@ -319,19 +319,19 @@
    "sex": "m",
    "child": false,
    "tall": 1.879,
-   "leg": 0.9545,
+   "leg": 0.9538,
    "fine": true
   },
   {
    "name": "woman_03",
-   "top": "#41443a",
+   "top": "#41453a",
    "legs": "#2c3443",
    "skin": "#94624a",
-   "hair": "#1f1814",
+   "hair": "#201814",
    "sex": "f",
    "child": false,
    "tall": 1.584,
-   "leg": 0.7672,
+   "leg": 0.7668,
    "fine": true
   },
   {
@@ -367,7 +367,7 @@
    "sex": "f",
    "child": false,
    "tall": 1.774,
-   "leg": 0.8724,
+   "leg": 0.8721,
    "fine": true,
    "bare": true
   },
@@ -393,7 +393,7 @@
    "sex": "f",
    "child": false,
    "tall": 1.575,
-   "leg": 0.769,
+   "leg": 0.7686,
    "fine": true,
    "bare": true
   },
@@ -406,7 +406,7 @@
    "sex": "m",
    "child": false,
    "tall": 1.895,
-   "leg": 0.9677,
+   "leg": 0.9665,
    "fine": true,
    "bare": true
   },
@@ -432,7 +432,7 @@
    "sex": "m",
    "child": false,
    "tall": 1.74,
-   "leg": 0.8752,
+   "leg": 0.8746,
    "fine": true
   }
  ],
