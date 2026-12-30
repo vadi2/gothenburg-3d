@@ -58,7 +58,7 @@ function ends(ctx, segments) {
       if (ctx.blockedAt(x, z) || ctx.bridges?.trackAt('standard_gauge', x, z)) continue;
       const road = ctx.nearestRoad(x, z, 16, (r) => !(r.level < 0) && !WALK.has(r.cls)), path = ctx.nearestRoad(x, z, 4, (r) => WALK.has(r.cls));
       if ((road && road.dist < road.seg.width / 2 + 1.3) || (path && path.dist < path.seg.width / 2)) continue; // it goes on in the street
-      if (out.some((o) => Math.hypot(o.x - x, o.z - z) < 2.6)) continue; // two tracks that meet in one end
+      if ([...out, ...(ctx.trainPlatforms?.stops ?? [])].some((o) => Math.hypot(o.x - x, o.z - z) < 2.6)) continue; // two tracks that meet in one end, or train-platforms.js has its own there
       out.push({ x, z, y: ground(x, z) + 0.2, rot: Math.atan2(dx, dz) });
     }
   }

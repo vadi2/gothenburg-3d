@@ -33,5 +33,7 @@ html.flying #sky-ui .sun b { top: 21px; } /* below the hours of the day */
 #day-edge .light { color: #0f2233; }
 @media (max-width: 600px) {
   #sky-ui .sun b { font-size: 24px; }
+  html.touch #sky-ui .tip { right: -86px; }
+  html.touch #sky-ui .tip::before { right: 79px; }
   #sky-ui .more { left: 12px; right: 12px; flex-wrap: wrap; }
 }
