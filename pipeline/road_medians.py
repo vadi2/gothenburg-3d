@@ -38,6 +38,7 @@ USUAL = {**MAIN, "tertiary": 8, "residential": 6.5, "unclassified": 6, "living_s
 TRAM = 1.4                     # m from the middle of a tram track to the edge of its bed
 CHINK, SLIT = 30, 0.8          # m2: larger holes may be islands or squares; m: so far apart two streets still count as touching
 ASPHALT = 0.7                  # of a chink's edge lies at asphalt, not at setts or tracks
+PATHS = 0.35                   # of it at cycle paths: with more, and too little at streets, the hole is the verge or the corner between a street and a path
 FIELDS = {  # x, z, m: places that are one field of asphalt on the photo, whatever lies between their lanes in the map
     "Heden's bus station": [(462, 499), (497, 476), (503, 477), (506, 488), (514, 500), (528, 513), (515, 523), (498, 540), (492, 539), (463, 511)],
     "Parkgatan and Viktoriagatan": [(-142, 805), (-128, 805), (-119, 827), (-116, 850), (-135, 850), (-139, 843), (-161, 848), (-161, 837), (-151, 831), (-146, 820)],
@@ -123,12 +124,13 @@ def chinks(segments):
     ground = streets.union(shapely.union_all(bikes))
     close = lambda g: g.buffer(SLIT / 2, quad_segs=2).buffer(-SLIT / 2, quad_segs=2)
     closed = close(ground)
-    tree, found, seen = shapely.STRtree(asphalt), [], [plot(ring) for ring in JUNCTIONS.values()]
+    tree, paths, found, seen = shapely.STRtree(asphalt), shapely.STRtree(bikes), [], [plot(ring) for ring in JUNCTIONS.values()]
     for hole in (shapely.Polygon(ring) for p in polygons(closed) for ring in p.interiors):
         if hole.area > CHINK and not any(p.contains(hole.centroid) for p in seen):
             continue
-        near = shapely.union_all([asphalt[k] for k in tree.query(hole.buffer(1))]).buffer(SLIT)
-        if hole.exterior.intersection(near).length > ASPHALT * hole.exterior.length:
+        by = lambda tree: hole.exterior.intersection(shapely.union_all(tree.geometries[tree.query(hole.buffer(1))]).buffer(SLIT))
+        edge, street, path = hole.exterior.length, by(tree), by(paths)
+        if street.length > ASPHALT * edge or path.length < PATHS * edge and street.union(path).length > ASPHALT * edge:
             found.append(hole.buffer(SLIT / 2, join_style="mitre"))  # a little under the streets, so that no line of ground stays along them
     found += [g.intersection(p) for p in seen for g in drives if g.intersects(p)]
     # The thin ends of a hole count as closed; they belong to it. Not between a street and a cycle path: there stands the kerb.
