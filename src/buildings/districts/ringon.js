@@ -40,7 +40,7 @@ export const LOOKS = {
   // Halls of several gables side by side: one colour for all of them. `ringNave` is the bare lightweight concrete of `ringConcrete`.
   ringNave: ridge(['#b9b8b0']), ringNaveGrey: ridge(['#8f999d']), ringNaveBuff: ridge(['#c9b98d']),
   ringCreamRoof: ridge(['#c9b98d'], { sheet: '#cbc9ad' }),
-  ringPyramid: ridge([PALE], { skirt: [18, 4.5], sheet: '#a4a89c', pyramid: { at: [198.6, 1694], way: [0.93, 0.37], half: 4.8, rise: 2.6 } }), // four low slopes
+  ringPyramid: ridge([PALE], { skirt: [18, 4.5], sheet: '#a4a89c', pyramid: { at: [198.6, -1694], way: [0.93, 0.37], half: 4.8, rise: 2.6 } }), // four low slopes
   ringHip: ridge([PALE], { roof: 'hipped', sheet: '#b4b5ac' }),
   ringTall: { style: LAMELLA, plain: 1, walls: [PALE], roof: 'flat', cap: '#a7adb0', board: 0.4, deck: ['#a3b0b0'] },
   ringDark: flat(['#3b3f41']),
