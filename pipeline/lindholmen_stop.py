@@ -27,7 +27,7 @@ MARK = (-17219, 799)                    # dm: a point of the southern track that
 CROSSINGS = [(-17383, 821), (-17225, 659), (-16776, 1145)]  # dm: the marks where people cross the bus lanes
 TREE = (-17068, 840)                    # dm: it would stand on the southern platform; none does in the photo
 ACROSS, STOP = (-33, 36.5), (-25, 34)   # m along
-GROUND = [("plaza", ACROSS, (18, 23.8)), ("plaza", ACROSS, (8.4, 14.9)), ("asphalt", STOP, (1.4, 8.4)), ("plaza", ACROSS, (-4.8, 1.4)), ("plaza", ACROSS, (-13.8, -8))]  # m along and to the north-west of MIDDLE: paved but for the bus lanes, and no grass between the tracks
+GROUND = [("plaza", ACROSS, (18, 23.8)), ("plaza", ACROSS, (8.4, 15.15)), ("asphalt", STOP, (1.4, 8.4)), ("plaza", ACROSS, (-4.8, 1.4)), ("plaza", ACROSS, (-13.8, -8))]  # m along and to the north-west of MIDDLE: paved but for the bus lanes, and no grass between the tracks
 
 
 def ease(v):
