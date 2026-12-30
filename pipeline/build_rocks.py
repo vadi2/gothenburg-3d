@@ -26,6 +26,7 @@ STEEP = 0.8   # slope over 4 m: ground that is as steep as this is a cliff itsel
 HALF = {"path": 1.6, "footway": 1.8, "steps": 1.8, "cycleway": 2.2, "track": 2.0, "service": 3.0, "residential": 5.0}  # m, half a street; others:
 WIDE, RAIL = 7.0, 2.6
 BY_HAND = [(1280, 760, 1480, 850), (-780, -1285, -625, -1190)]  # Skansen Lejonet and Skansen Kronan have theirs in terrain-crags.js
+NO_FACE = [(388, -1042, 426, -998)]  # Vasaparken above Götabergsgatan: on the city's aerial photo of 2025 a slope grown over with bushes, no bare face (T42)
 # Bare rock that the map lacks, outlined on the city's aerial photo of 2025, m, x, y, x, y, ..., north up (T46)
 SEEN = [(-2780, -3102, -2750, -3094, -2712, -3100, -2690, -3113, -2677, -3134, -2685, -3150, -2693, -3172, -2707, -3170, -2711, -3149, -2735, -3146, -2760, -3138, -2776, -3129),  # the hilltop in the east of Västra kyrkogården
         (481, -3238, 483, -3239, 485, -3243, 490, -3246, 491, -3249, 490, -3255, 486, -3259, 484, -3265, 482, -3265, 480, -3261, 483, -3257, 482, -3250, 482, -3245), (487, -3269, 490, -3266, 493, -3266, 497, -3269, 501, -3273, 502, -3277, 500, -3278, 496, -3275, 493, -3274, 488, -3273)]  # two ridges in the court at (510,3255), Guldheden (T01)
@@ -111,7 +112,7 @@ def cliffs(raw, out):
             continue
         for line in lines(proj_geom(shapely.from_wkb(r["geometry"])).intersection(CLIP.buffer(-20))):
             total += line.length
-            if not any(line.intersects(shapely.box(*b)) for b in BY_HAND):
+            if not any(line.intersects(shapely.box(*b)) for b in BY_HAND + NO_FACE):
                 found += feet(line, at, tree, things)
     (out / "cliffs.json").write_text(json.dumps({"cliffs": [[round(v * 10) for f in p for v in f] for p in found]}, separators=(",", ":")))
     print(f"{len(found)} pieces of cliff, {sum(len(p) for p in found) * STEP / 1000:.1f} of {total / 1000:.1f} km")
