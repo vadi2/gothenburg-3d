@@ -76,7 +76,9 @@ COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlandersk
           (-1948, -3664, -1912, -3636),  # the triangle of tracks at Marklandsgatan
           (-1165, -1745, -1138, -1655),  # the yards below the garden deck at Nordostpassagen
           (-1246, -1768, -1198, -1652),  # the level yard behind the long house there, and the rock face above it
-          (-1978, -238, -1912, -166)]  # the bank beside Plejadgatan, down to the dock
+          (-1978, -238, -1912, -166),  # the bank beside Plejadgatan, down to the dock
+          (446, -1915, 474, -1850), (440, -1878, 456, -1846),  # level ground on the hill behind the wall of the tram tunnel at Chalmers, with Origovägen
+          (384, -1920, 430, -1858), (1340, -1650, 1424, -1556)]  # in front of the tram tunnel's mouths, with the streets the tracks cross there: src/core/tram-courts.js digs their floors
 FLAT = [(-1156, -1728, -1149, -1677, 27.6),  # yards level up to a wall, where the grid of the scan makes a bank: nothing in them lies higher [west, south, east, north, m]. This one ends at the edge of a deck
         (-1216.5, -1690, -1208, -1672, 37.6), (-1220, -1702, -1210, -1688, 37.6), (-1222.9, -1714, -1210, -1702, 37.6)]  # behind the long house there: gravel up to the foot of a cliff on the aerial photo
 # What stands here was built for the ground as it was until 29 December, up to 7 m off, and keeps that until it is moved itself: docs/found has the ride, the ponds and the decks; the doors, which
@@ -118,7 +120,6 @@ MISSED = 3.0      # times what the street itself is off its measured height: bes
 CLIMB = 18.0      # m that a rock face may differ from the big grid: the walls of the old dry dock at Lindholmen do by 17
 GENTLY = 6.0      # m instead of that under a house that would come to stand less level, for then the rock covers its roof, and beside a stair that would get too steep for steps
 BY_STAIR = (4.0, 10.0)  # m from such a stair to where that ends, and to where CLIMB holds in full
-FORECOURT = 14.0  # m round the mouths of TUNNELS likewise: src/core/tram-courts.js has the ground there at one height, at Korsvägen 1.4 m above the scan's floor between the tracks
 STEPS = 0.9       # slope of a stair, over 2 m, that is too steep
 EDGE = 100.0      # m round the play area that is done too
 OUTER = (15.0, 15.0)  # m round a house beyond that, as far as the height grid goes, where rocks and yards are done as well, and m along which that ends
@@ -542,7 +543,7 @@ def main(data, raw):
         (tunnels if near else below_streets).append(line)
     keep["tunnel"] = mouths(tunnels)
     keep["underpass"] = mouths(below_streets)  # these hold only the cycle paths: the street above lies as high as it was measured, and ways_down digs the paths in front
-    keep["tram"] = [m for m in shapely.points(TUNNELS.reshape(-1, 2)) if not courts(m.x, m.y)]  # in the rock below Chalmers the tram dips from the ground at the mouth
+    keep["tram"] = [m for m in shapely.points(TUNNELS.reshape(-1, 2)) if not courts(m.x, m.y)]  # the measured cutting reaches past the wall at Chalmers, which would leave a notch in it. COURTS come first
     for w in json.loads((data / "water.json").read_text())["water"]:
         if "r" in w:
             keep["pool" if w["c"] == "swimming_pool" else "water"].append(Polygon(np.reshape(w["r"][0], (-1, 2)) / 10, [np.reshape(r, (-1, 2)) / 10 for r in w["r"][1:]]).buffer(0))
@@ -554,6 +555,8 @@ def main(data, raw):
             none, full = water if k == "water" else KEEP[k]
             i, far = shapely.STRtree(keep[k]).query_nearest(points, max_distance=full, return_distance=True, all_matches=False)
             much = smooth((far - none) / (full - none))
+            if k == "tram":
+                much = np.maximum(much, courts(*p[i[0]].T))
             out[i[0]] = np.minimum(out[i[0]], much if k != "bridge" else np.where(up[i[0]], much, 1))
         return out
 
@@ -641,8 +644,10 @@ def main(data, raw):
 
     walls = [s for s in stairs if slope(s, new) > max(STEPS, slope(s, low) + 0.1)]
     print(f"{len(walls)} stairs would get too steep:", [tuple(int(v) for v in s.coords[0]) for s in walls])
-    gentle = shapely.STRtree(walls + list(shapely.buffer(shapely.points(TUNNELS.reshape(-1, 2)), FORECOURT)))
-    most = GENTLY + (CLIMB - GENTLY) * smooth((gentle.query_nearest(shapely.points(Q), return_distance=True, all_matches=False)[1] - BY_STAIR[0]) / (BY_STAIR[1] - BY_STAIR[0]))
+    most = CLIMB
+    if walls:
+        near = shapely.STRtree(walls).query_nearest(shapely.points(Q), return_distance=True, all_matches=False)[1]
+        most = GENTLY + (CLIMB - GENTLY) * smooth((near - BY_STAIR[0]) / (BY_STAIR[1] - BY_STAIR[0]))
     move += rock * (np.clip(off[row, col], -most, most) - move)
     # In COURTS, a cliff that ends below a house: between two points of the grid it would come out of the wall. Level ground outside goes on level to the wall and
     # just under it. Not in the whole city: there it lowers the corners of 500 houses that stand right.

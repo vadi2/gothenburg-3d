@@ -24,7 +24,7 @@ const LEVELS = {
 const STEP = 6;         // m the ground texture may move before it is drawn again
 const FINE = 1024;      // pixels a row in the texture of the streets' beds
 const MAX_ABOVE = 14;   // m above the ground at which blades are too small to matter
-const GROUND = ['terrain', 'landuse', 'water', 'streams', 'stora-mattan-brook', 'roads', 'paths', 'rails', 'tree-beds', 'landmark-steps', 'stone-over-holes', 'sunk-roads', 'grave-frame', 'grave-frame-far'];
+const GROUND = ['terrain', 'landuse', 'water', 'streams', 'roads', 'paths', 'rails', 'tree-beds', 'landmark-steps', 'stone-over-holes', 'sunk-roads', 'grave-frame', 'grave-frame-far', 'park-brook', 'park-brook-earth', 'park-brook-gravel', 'park-brook-slabs', 'park-brook-water'];
 
 export default {
   name: 'terrain-grass',
@@ -235,7 +235,7 @@ function grassMaterial(THREE, uniforms, flowers) {
           float deep = texelFetch(gDepth, c, 0).r;
           vec2 q = (vec2(c) + 0.5) / vec2(size) - 0.5, middle = gCentre + vec2(q.x, -q.y) * gView;
           float low = gHeight(middle) - (gEyeY - 1.0 - deep * 599.0) - 0.06;
-          return gHeight(p) - (deep >= 1.0 ? 0.0 : low > 1.0 ? low : clamp(low, 0.0, 0.6)); // metres lower: dug away, core/tram-courts.js
+          return gHeight(p) - (deep >= 1.0 ? 0.0 : max(low, 0.0)); // metres lower: dug away, core/tram-courts.js
         }`)
       // Lit like the ground it stands on, whichever way a blade faces.
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(0.0, 1.0, 0.0);')

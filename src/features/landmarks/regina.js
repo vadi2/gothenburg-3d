@@ -51,7 +51,7 @@ function build(p, f) {
     for (const t of [t0, t1 - louvre]) for (const i of range(5)) field(g, P, SLAT, t + 0.02, t + louvre - 0.02, Y(top - H + 0.08 + 0.31 * i), Y(top - H + 0.22 + 0.31 * i), 0.04);
   };
   /** A plain band of windows on a front that no photograph shows. */
-  const band = (P, t0, t1, top, step = 1.25) => { if (free(P, t0, t1, top - H)) win(P, t0, t1, top - H, top, Math.max(1, Math.round((t1 - t0) / step)) - 1, { thick: 0.09 }); };
+  const band = (P, t0, t1, top, step = 1.25) => { if (free(P, t0, t1, top - H)) win(P, t0, t1, top - H, top, Math.max(1, Math.round((t1 - t0) / step)) - 1, { thick: 0.09, shop: false }); };
   /** A glazed box standing out from the wall on one floor, with a terrace on top; `rails`: the ends (0, 1) where its railing turns back to the wall. */
   const box = (P, t0, t1, top, rails = [0, 1]) => {
     const s0 = top - H - 0.35, d = 1.1, n = Math.round((t1 - t0) / 1.3);

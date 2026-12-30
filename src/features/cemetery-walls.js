@@ -58,7 +58,7 @@ export default {
       const i = Math.floor(x / CELL), k = Math.floor(z / CELL), key = `${i},${k}`;
       if (!cells.has(key)) cells.set(key, { x: (i + 0.5) * CELL, z: (k + 0.5) * CELL, meshes: [], fine: [] });
       const c = cells.get(key);
-      return c.faces ? c : Object.assign(c, { faces: new Faces(), panels: [], slats: [], nets: [] }); // the second build may come back to a cell of the first
+      return c.faces ? c : Object.assign(c, { faces: new Faces(), panels: [], slats: [], poles: [], nets: [] }); // the second build may come back to a cell of the first
     };
     let job = null, waited = 0, listed = 0, far = null;
     farCemeteries(ctx).then((places) => { far = places; });
@@ -117,7 +117,7 @@ export default {
         for (const [x, z, len, r, turn = 0] of bits) solid.push({ x: p.x + k * x + s * z, z: p.z - s * x + k * z, rot: p.rot + Math.PI / 2 + turn, len, r });
       }
       ctx.posts.push({ kind: 'barrier', items: solid, shade: [], parts: ({ len, r }) => { const a = Math.max(0, len / 2 - r); return [[0, -a, 0, a, r]]; } });
-      const bars = railing(THREE), boards = slats(THREE), sheet = net(THREE, PANEL), post = model(THREE, [[cyl(THREE, 0.024, 0.024, 1, 6, 0, 0.5, 0), '#8f9691']]), rail = model(THREE, [[cyl(THREE, 0.018, 0.018, 1, 6, 0, 0, 0).rotateX(Math.PI / 2), '#8f9691']]);
+      const bars = railing(THREE), boards = slats(THREE), rails = roundpoles(THREE), sheet = net(THREE, PANEL), post = model(THREE, [[cyl(THREE, 0.024, 0.024, 1, 6, 0, 0.5, 0), '#8f9691']]), rail = model(THREE, [[cyl(THREE, 0.018, 0.018, 1, 6, 0, 0, 0).rotateX(Math.PI / 2), '#8f9691']]);
       for (const c of cells.values()) if (c.faces) fresh.push(c);
       for (const c of fresh) {
         yield;
@@ -134,6 +134,7 @@ export default {
         };
         add(bars, iron, c.panels, 1, 'railing');
         add(boards, iron, c.slats, 1, 'slats');
+        add(rails, iron, c.poles, 1, 'roundpoles');
         const up = ([a, b], y, tall) => [{ ...a, top: a.top + y }, { ...b, top: b.top + y }, tall];
         add(post, iron, c.nets, 1, 'net-posts');
         add(rail, iron, c.nets.map((n) => up(n, n[2], 1)), 1, 'net-rail');
@@ -151,7 +152,7 @@ export default {
           scene.add(m);
         }
         c.y = (low + high) / 2;
-        c.faces = c.panels = c.slats = c.nets = null;
+        c.faces = c.panels = c.slats = c.poles = c.nets = null;
       }
       const long = (kind) => Math.round(solid.reduce((s, r) => s + (r.kind === kind ? r.len : 0), 0));
       const { wall = 0, fence = 0, pieces = 0 } = ctx.stats.cemeteryWalls ?? {};
@@ -170,7 +171,7 @@ export default {
         const many = Math.max(1, Math.round(len / PANEL)), at = (t) => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, top: a.top + (b.top - a.top) * t });
         for (let k = 0; k < many; k++) {
           const ends = [at(k / many), at((k + 1) / many)];
-          if (wall.f === 'railing') c.panels.push([...ends, wall.h ? wall.h / 10 / RAILING : 1]); else if (wall.f === 'slats') c.slats.push([...ends, wall.h / 10]); else c.nets.push([...ends, wall.h ? wall.h / 10 : MESH]);
+          if (wall.f === 'railing') c.panels.push([...ends, wall.h ? wall.h / 10 / RAILING : 1]); else if (wall.f === 'slats') c.slats.push([...ends, wall.h / 10]); else if (wall.f === 'roundpoles') c.poles.push([...ends, wall.h / 10]); else c.nets.push([...ends, wall.h ? wall.h / 10 : MESH]);
         }
       }
     }
@@ -400,5 +401,16 @@ function slats(T) {
   const WOOD = ['#33403a', '#2e3a35', '#394640'], parts = [[box(T, 0.09, 1.04, 0.09 / PANEL, 0, 0.51, -0.5), '#1b1c1d'], [box(T, 0.13, 0.025, 0.13 / PANEL, 0, 1.04, -0.5), '#1b1c1d']], many = 17;
   for (const y of [0.16, 0.82]) parts.push([box(T, 0.045, 0.035, 1, -0.03, y, 0), WOOD[1]]);
   for (let i = 1; i < many; i++) parts.push([box(T, 0.022, 0.94, 0.055 / PANEL, 0.005, 0.51, i / many - 0.5), WOOD[(i * 5) % 3]]);
+  return model(T, parts);
+}
+
+/** One panel, 1 m high, of an old roundpole fence: split rails that lie at a slant between pairs of poles, from the ground up past the top, three to four panels on. Runs along z, 1 long, and is stretched. */
+function roundpoles(T) {
+  const WOOD = ['#4d443a', '#5a5045', '#443c33', '#645a4d'], RAILS = 7, step = 0.135, rise = 2 * step, parts = [], pole = (x, y, r, tall, z, lean, hex) => parts.push([cyl(T, r * 0.8, r, tall, 5, 0, 0, 0).rotateX(lean).scale(1, 1, 1 / PANEL).translate(x, y, z), hex]);
+  for (const z of [-0.5, 0]) for (const [i, x] of [-0.075, 0.075].entries()) pole(x, 0.5 + 0.03 * i + 0.05 * (z + 0.5), 0.028, 1.3, z + 0.02 * i, 0.03 * (1 - 2 * i), WOOD[(i * 2 + (z ? 1 : 0)) % 4]);
+  for (let i = -1; i < RAILS; i++) { // each goes on in the next panel two places higher; the lowest ones begin on the ground, the highest end past a pole
+    const y = 0.14 + i * step, from = y < 0.03 ? (0.03 - y) / rise : 0, to = Math.min(1, (0.98 - y) / rise + (i % 2 ? 0.1 : 0)), l = to - from, tall = Math.hypot(l * PANEL, l * rise);
+    if (l > 0.05) parts.push([cyl(T, 0.032, 0.036, tall, 5, 0, 0, 0).rotateX(Math.atan2(PANEL, rise)).scale(1, 1, 1 / PANEL).translate(i % 2 ? 0.012 : -0.012, y + ((from + to) / 2) * rise, (from + to) / 2 - 0.5), WOOD[(i + 4) % 4]]);
+  }
   return model(T, parts);
 }
