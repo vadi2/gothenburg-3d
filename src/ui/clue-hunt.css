@@ -45,6 +45,12 @@ body:has(#sky-ui:not(.closed)) #clue-hunt, body:has(#histories .card.right:not([
 html.touch #clue-hunt { left: 12px; right: 12px; top: calc(56px + var(--menu, 40px)); width: auto; max-width: 400px; max-height: calc(100vh - 56px - var(--menu, 40px) - 380px); font-size: 15px; }
 html.touch:not(:has(#hud[data-pad])) #clue-hunt kbd { display: none; }
 html.touch #clue-hunt :is(.count, .link, .acts button) { min-height: 44px; }
+html.touch #clue-hunt .fold { min-height: 40px; min-width: 88px; text-align: left; cursor: pointer; }
+html.touch #clue-hunt .fold::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 0 1px 10px; border: solid var(--hud-accent); border-width: 2px 0 0 2px; transform: translateY(2px) rotate(45deg); }
+html.touch #clue-hunt.folded .fold::after { transform: translateY(-3px) rotate(225deg); }
+html.touch #clue-hunt.found:not(.folded) .fold { pointer-events: none; }
+html.touch #clue-hunt.found:not(.folded) .fold::after { display: none; }
+html.touch #clue-hunt.found .fold::after { border-color: #1d2b38; }
 html.touch #clue-hunt.folded { right: auto; padding: 0 14px; }
 html.touch #clue-hunt.folded header { min-height: 40px; gap: 16px; }
 html.touch #clue-hunt.folded > :not(header) { display: none; }
@@ -78,13 +84,13 @@ html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; 
 #clue-album .full h3 span { padding: 0 8px; background: #c8922a; color: #1d1300; }
 #clue-album ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 16px 14px; margin: 0; padding: 0; list-style: none; }
 #clue-album li button { display: block; width: 100%; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.25; }
-#clue-album li span { display: block; margin-top: 6px; overflow-wrap: anywhere; }
+#clue-album li span { display: block; margin: 6px -5px 0; overflow-wrap: anywhere; } /* a little wider than the stamp: Masthuggskyrkan in one line */
 #clue-album .stamp svg { filter: drop-shadow(0 1px 2px #0005); }
 #clue-album .stamp:hover svg { filter: drop-shadow(0 3px 6px #0007); }
 #clue-album .empty b { display: grid; place-items: center; box-sizing: border-box; aspect-ratio: 120 / 150; border: 2px dashed #1d2b3866; color: #1d2b3880; font-size: 40px; }
 #clue-album .empty:hover b { border-color: #1d2b38; color: #1d2b38; }
 #clue-album .empty span { color: #4c5a66; }
-@media (max-width: 520px) { #clue-album { padding: 0 16px 20px; } #clue-album ul { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 10px; } }
+@media (max-width: 520px) { #clue-album { padding: 0 16px 20px; } #clue-album li button { font-size: 13px; } #clue-album ul { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 10px; } }
 
 /* On the start screen. */
 #explore-link { position: absolute; bottom: 22px; left: 0; right: 0; margin: auto; width: max-content; max-width: calc(100vw - 32px); color: #dfe4e8; font-size: 15px; text-underline-offset: 3px; }

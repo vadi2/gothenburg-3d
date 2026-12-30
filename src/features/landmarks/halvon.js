@@ -94,10 +94,10 @@ function site(p, f) {
   crane(p, 20, -17.5, 47, 46, -112, YELLOW); crane(p, -8, 25, 58, 50, 38, paint('#b9bcbb', 0));
 
   // Offices of the site: cabins on two floors by the river, with a stair outside.
-  const FRAME = paint('#4b5357', 0);
-  for (let i = 0; i < 5; i++) for (const y of [0.2, 3]) { const x0 = -46 + i * 3.2, r = rect(x0, x0 + 3.1, -43, -35), E = edges(r); f.walls(r, y, y + 2.7, WHITE); f.band(r, y, y + 0.16, 0.04, FRAME); f.band(r, y + 2.55, y + 2.72, 0.05, FRAME); p.prism(r, y + 2.7, y + 2.74, FRAME, STEEL);
-    f.window(...at(E[0], 1.55), ...E[0].n, y + 0.95, 1.8, 1.15, { frame: FRAME, fw: 0.06, out: 0.03, bars: [1, 0], lit: 0.6 }); if ((i + (y > 1)) % 2) f.window(...at(E[2], 1.55), ...E[2].n, y + 0.95, 1.4, 1.15, { frame: FRAME, fw: 0.06, out: 0.03, bars: [1, 0], lit: 0.6 }); else f.window(...at(E[2], 1.55), ...E[2].n, y + 0.12, 0.95, 2.1, { frame: FRAME, bar: FRAME, glass: FRAME, door: true, fw: 0.06, out: 0.03 }); }
-  p.box(16, 0.08, 1.3, STEEL, -38, 3, -34.3); for (let x = -46; x <= -30; x += 2.6) { p.limb([x, 0, -33.7], [x, 4.1, -33.7], 0.035, 0.035, STEEL, 4); } for (const y of [3.55, 4.1]) p.limb([-46, y, -33.7], [-30, y, -33.7], 0.03, 0.03, STEEL, 4); for (let i = 0; i < 14; i++) p.box(0.28, 0.05, 1.2, STEEL, -30 + i * 0.29, 2.9 - i * 0.21, -34.3);
+  const FRAME = paint('#4b5357', 0), yard = p.ground(-38, -34);
+  for (let i = 0; i < 5; i++) for (const y of [yard + 0.2, yard + 3]) { const x0 = -46 + i * 3.2, r = rect(x0, x0 + 3.1, -43, -35), E = edges(r); f.walls(r, y, y + 2.7, WHITE); f.band(r, y, y + 0.16, 0.04, FRAME); f.band(r, y + 2.55, y + 2.72, 0.05, FRAME); p.prism(r, y + 2.7, y + 2.74, FRAME, STEEL);
+    f.window(...at(E[0], 1.55), ...E[0].n, y + 0.95, 1.8, 1.15, { frame: FRAME, fw: 0.06, out: 0.03, bars: [1, 0], lit: 0.6 }); if ((i + (y > yard + 1)) % 2) f.window(...at(E[2], 1.55), ...E[2].n, y + 0.95, 1.4, 1.15, { frame: FRAME, fw: 0.06, out: 0.03, bars: [1, 0], lit: 0.6 }); else f.window(...at(E[2], 1.55), ...E[2].n, y + 0.12, 0.95, 2.1, { frame: FRAME, bar: FRAME, glass: FRAME, door: true, fw: 0.06, out: 0.03 }); }
+  p.box(16, 0.08, 1.3, STEEL, -38, yard + 3, -34.3); for (let x = -46; x <= -30; x += 2.6) { p.limb([x, yard, -33.7], [x, yard + 4.1, -33.7], 0.035, 0.035, STEEL, 4); } for (const y of [yard + 3.55, yard + 4.1]) p.limb([-46, y, -33.7], [-30, y, -33.7], 0.03, 0.03, STEEL, 4); for (let i = 0; i < 14; i++) p.box(0.28, 0.05, 1.2, STEEL, -30 + i * 0.29, yard + 2.9 - i * 0.21, -34.3);
 
   // Bare ground where nothing is begun: gravel, stores, a digger.
   for (const ring of [[[-29.5, 47.3], [-34.7, 59.2], [-70.3, 53], [-75, 41.6], [-75, -15.6], [-57, -15.3], [-30, -10.8]], [[-20.5, 87.5], [-54.5, 127.5], [-88, 116], [-78.5, 64.8], [-16.5, 75]], [[-15, -24.5], [44, -24.5], [44, -10.5], [-15, -10.5]]]) p.prism(ring, -0.3, 0.035, GRAVEL, GRAVEL);
