@@ -651,7 +651,7 @@ function dress(d) {
 
 const BENT = 0.94; // cosine of the angle between two tracks up to which one goes on in the other
 /** Where a track goes on from one deck to the next at a slight angle, both end on one line, halfway: square to its own way, each would leave a wedge open between them.
- *  d.next: the decks that go on from d. */
+ *  d.next: the decks that go on from d; d.line: a number that all decks of one track share. */
 function joinTracks(decks) {
   const ends = new Map();
   for (const d of decks) if (d.rail) for (const [p, q] of [[d.pts[0], d.pts[1]], [d.pts.at(-1), d.pts.at(-2)]]) {
@@ -663,6 +663,11 @@ function joinTracks(decks) {
     const nx = p.nx + back * q.nx, nz = p.nz + back * q.nz, n = Math.hypot(nx, nz);
     p.nx = nx / n; p.nz = nz / n; q.nx = back * p.nx; q.nz = back * p.nz;
     (d.next ??= []).push(o); (o.next ??= []).push(d);
+  }
+  let line = 0;
+  for (const first of decks) if (first.rail && first.line === undefined) {
+    for (const all = [first]; all.length;) { const d = all.pop(); d.line = line; for (const o of d.next ?? []) if (o.line === undefined) all.push(o); }
+    line++;
   }
 }
 
