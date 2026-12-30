@@ -27,7 +27,7 @@ export const ROAD_Y = 0.14, CYCLE_Y = 0.08, PATH_Y = 0.1, SLAB_Y = 0.09; // SLAB
 const DRIVE_Y = 0.13, DRIVEWAYS = new Set(['service', 'track', 'unknown']);
 const STRAIGHT = -0.7; // two streets that leave a corner this much against each other (a cosine) go on in one line
 const UNDER_BIKES = 0.03, UNDER_ALONG = 0.06; // m that a footpath goes down under a cycle path, and where it runs along inside one: there each follows the ground by itself, and they may differ by a few cm
-const WELL_ON = 0.2, TOUCH = 0.9, ALONG = 4; // m inside the edge of a cycle path, from where a footpath counts as lying on it; m of its end that may do so before that end is cut off as a piece of its own; TOUCH: m outside that, where half its slabs still lie on the asphalt
+const WELL_ON = 0.2, TOUCH = 0.5, ALONG = 4; // m inside the edge of a cycle path, from where a footpath counts as lying on it; m of its end that may do so before that end is cut off as a piece of its own; TOUCH: m outside that, where nearly half its slabs still lie on the asphalt
 const LOW = 0.045, LOWEST = 0.1; // how far a street goes down under one of another kind (layCut), and under one for walking, which itself lies at PATH_Y
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 

@@ -8,7 +8,7 @@ const CARS = new Set(['primary', 'secondary', 'tertiary', 'unclassified', 'resid
 /** Where the middle of the way to ride is, m to the right of the drawn line: cycle paths have a side to walk on. */
 const rideOff = (seg) => (seg.way && dividedPath(seg.way)?.ride.off) || 0;
 /** A cycle path where everybody rides the way it is drawn. */
-const oneWay = (seg) => seg.cls === 'cycleway' && !!seg.way?.ow;
+const oneWay = (seg) => (seg.cls === 'cycleway' || seg.cls === 'path') && !!seg.way?.ow;
 /** Metres right of there. Squares, footpaths and narrow lanes: the middle. */
 const outBy = ({ cls, width, way }) => (cls === 'cycleway' ? (way?.ow ? 0 : (way && dividedPath(way)?.ride.w || width) / 4) : CARS.has(cls) ? width / 2 - KERB : 0);
 
