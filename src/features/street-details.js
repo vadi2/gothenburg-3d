@@ -9,6 +9,7 @@ import { beforeWall } from '../landmarks/flood-wall.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01, distSqToSegment } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { arcOf } from '../core/street-corners.js';
 import { streetIndex, along, bareSide, KERBED, MAJOR, CYCLE, MERGE, CARS, M_MAJOR, M_RAIL, M_CUT, M_MINOR, M_ALL } from './street-index.js';
 import { streetY, thingY, underStreet } from '../core/street-height.js';
 import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
@@ -80,7 +81,7 @@ export default {
         const frame = framesOf(p, side), d = p.hw + KERB_W / 2, at = (t) => { const [x, z, ex, ez] = frame(t); return [x + ex * d, z + ez * d]; };
         return kerbRuns(ctx, streets, crossings, p, side).filter((r) => r[2] !== NONE).map(([t0, t1]) => [at(t0), at(t1)]);
       };
-      state.pavementAt = pavements(streets);
+      state.pavementAt = pavements(streets, (x, z) => roundCorner(ctx, streets, crossings, x, z));
       const levels = { 1: new Map(), [-1]: new Map() }; // side -> piece of a street -> slopedRuns(), of those that were asked for
       const levelAt = (p, side, t) => {
         if (p.setts || ctx.baysComing) return null; // level everywhere; or the parking bays will still change it
@@ -90,7 +91,7 @@ export default {
       };
       /** How high the kerbs and pavements at x,z are above the ground, 0 where there are none. No tile has to be there for it: cafés put their tables on it. It still counts the scraps that kerbRuns leaves out: no table stands there. */
       state.pavedAt = (x, z) => {
-        let top = 0;
+        let top = roundCorner(ctx, streets, crossings, x, z)?.y ?? 0;
         if (streets.cornerAt(x, z)) return top;
         for (const p of streets.kerbedNear(x, z, KERB_W + PAVE_MOST + WIDE_STEPS * STEP_W)) {
           const t = along(p, x, z) / p.len, side = (x - p.ax) * p.uz - (z - p.az) * p.ux > 0 ? -1 : 1, [cx, cz, ex, ez] = framesOf(p, side)(t);
@@ -470,11 +471,13 @@ function framesOf(p, side) {
  * ux, uz: along the street, nx, nz: away from it }. For what stands on it, like the beds of trees. It knows the tiles laid so
  * far: ask again when ctx.streetDetails.laid has changed.
  */
-function pavements(streets) {
+function pavements(streets, round) {
   return (x, z) => {
     const seen = new Set();
     let best = null;
     if (streets.cornerAt(x, z)) return best;
+    const c = round(x, z);
+    if (c) return { ...c, ux: c.nz, uz: -c.nx };
     for (const [a, b] of [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]]) for (const p of streets.around(x + a, z + b)) { // a street's cells end at its kerb
       if (!p.walks || seen.has(p)) continue;
       seen.add(p);
@@ -648,7 +651,9 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
   const frame = framesOf(p, side), walks = ((p.walks ??= {})[side] = []), all = slopedRuns(ctx, streets, crossings, p, side);
   let runs = all.map(([t0, t1, st, a, b]) => ({ t0, t1, st, a, b, corner: null }));
   for (const corner of p.corners ?? []) if (corner.side === side) { // cut there: the kerb goes round
-    if (corner.k === 0) cornerArc(ctx, streets, crossings, corner.c, all, out);
+    const walk = cornerWalk(ctx, streets, crossings, corner.c);
+    if (!walk) continue;
+    if (corner.k === 0) cornerArc(ctx, corner.c, walk, out);
     runs = runs.flatMap((r) => {
       const cut = corner.t, [first, last] = corner.atEnd ? [null, corner] : [corner, null];
       if (r.corner || cut <= r.t0) return last && !r.corner ? { ...r, corner } : r;
@@ -800,24 +805,42 @@ function layArc(ctx, out, steps, cut, at, inner, inwards = 1) {
   }
 }
 
-/** Kerb and pavement round corner c, if they go up to it on both sides. runs: those of the first street there, as slopedRuns() gives them. */
-function cornerArc(ctx, streets, crossings, c, runs, out) {
-  const sides = c.sides.map((o, k) => {
+/**
+ * Kerb and pavement round corner c: { width(k), top(k, d): m above the ground there, ky(k), ends }, with k from 0 to 1 along its arc and d in m behind the kerb. Null if one of
+ * its streets has none there after all, for a mouth of parking bays or a way down: then the straight kerbs run on.
+ */
+function cornerWalk(ctx, streets, crossings, c) {
+  if (c.walk !== undefined) return c.walk;
+  const ends = c.sides.map((o, k) => {
     const p = c.pieces[k];
     if (!p) return null;
-    const { t } = o.cut, r = (k ? slopedRuns(ctx, streets, crossings, p, o.side) : runs).find(([t0, t1]) => t >= t0 && t <= t1);
+    const { t } = o.cut, r = slopedRuns(ctx, streets, crossings, p, o.side).find(([t0, t1]) => t >= t0 && t <= t1);
     if (!r || r[2] === NONE) return null;
     const [x, z, ex, ez] = framesOf(p, o.side)(t), shape = profile(p, r[2], ex, ez), level = between(r[3], r[4], (t - r[0]) / (r[1] - r[0]));
     return { shape, level, width: (r[2] & 3) === KERB_ONLY ? 0 : shape.width, at: (d) => [x + ex * (p.hw + d), z + ez * (p.hw + d)] };
   });
-  if (!sides[0] || !sides[1]) return;
-  const [a, b] = sides, [from, to] = c.ends.map(([x, z]) => Math.atan2(z - c.cz, x - c.cx)), turn = Math.atan2(Math.sin(to - from), Math.cos(to - from)), mix = (u, v, k) => u + (v - u) * k;
-  const cut = (k) => {
-    const w = from + turn * k, top = (d) => mix(topAt(a.shape, a.level, d), topAt(b.shape, b.level, d), k);
-    return { ex: Math.cos(w), ez: Math.sin(w), hw: 0, width: Math.min(c.r - KERB_W, mix(a.width, b.width, k)), ky: mix(a.level.ky, b.level.ky, k), top, end: k ? k === 1 && b : a };
-  };
+  const [a, b] = ends, mix = (u, v, k) => u + (v - u) * k;
+  const walk = a && b ? { ends, width: (k) => Math.min(c.r - KERB_W, mix(a.width, b.width, k)), ky: (k) => mix(a.level.ky, b.level.ky, k), top: (k, d) => mix(topAt(a.shape, a.level, d), topAt(b.shape, b.level, d), k) } : null;
+  if (!ctx.baysComing) c.walk = walk; // the parking bays may still change it
+  return walk;
+}
+
+function cornerArc(ctx, c, walk, out) {
+  const [a, b] = walk.ends, { from, turn } = arcOf(c);
+  const cut = (k) => ({ ex: Math.cos(from + turn * k), ez: Math.sin(from + turn * k), hw: 0, width: walk.width(k), ky: walk.ky(k), top: (d) => walk.top(k, d), end: k ? k === 1 && b : a });
   // It begins and ends exactly as the straight pavements do, whose ends are askew by a bend of the street.
   layArc(ctx, out, Math.ceil(Math.abs(turn) / 0.25), cut, (q, d) => (q.end ? q.end.at(d) : [c.cx + q.ex * (c.r - d), c.cz + q.ez * (c.r - d)]), inInnerCity(c.x, c.z), -1);
+}
+
+/** The pavement round a corner at x,z: { y: m above the ground, d: m from the kerbstones, width, nx, nz: away from the street }, or null. */
+function roundCorner(ctx, streets, crossings, x, z) {
+  for (const { c, k, behind } of streets.behindCorner(x, z)) {
+    const walk = cornerWalk(ctx, streets, crossings, c), d = behind - KERB_W;
+    if (!walk || d > walk.width(k)) continue;
+    const l = Math.max(0.01, c.r - behind);
+    return { y: d < 0 ? walk.ky(k) : walk.top(k, d), d, width: walk.width(k), nx: (c.cx - x) / l, nz: (c.cz - z) / l };
+  }
+  return null;
 }
 
 /** m that piece p of a cycle path lies higher at x,z, by a kerb. */
