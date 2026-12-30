@@ -58,10 +58,13 @@ def wishes(segs, kerbs, solid, rows=()):
         covered = [[d is not None and half - d > COVERED for d in p] for p in paths]
         if sum(map(any, covered)) * line.length / len(at) < SHORT:
             continue
-        want = []
+        want, room = [], []
         for m, p, over in zip(at, paths, covered):
             d = kerb(m, 1, p[0]), kerb(m, -1, p[1])
             off = None
+            # not over the kerb on the other side: there the street is drawn too wide
+            left, right = (max(0, q - half + ALIKE / 2) if q else MOST for q in d)
+            room.append((left, right))
             if any(bays.beside(m, way, half + BAY) is not None for way in (1, -1)):
                 want.append(None)  # there the kerb is that of the lay-by
                 continue
@@ -71,9 +74,7 @@ def wishes(segs, kerbs, solid, rows=()):
                 i = over.index(True)
                 far = half - (d[i] if d[i] and abs(d[i] - p[i]) <= MEETS else p[i])
                 if d[i] and abs(d[i] - p[i]) <= MEETS or not d[i] and far <= BLIND:
-                    if d[1 - i]:  # not over the kerb on the other side: there the street is drawn too wide
-                        far = min(far, max(0, d[1 - i] - half + ALIKE / 2))
-                    off = far if i else -far
+                    off = min(far, left) if i else -min(far, right)
             if off is not None:
                 off = room_for_trams(max(-MOST, min(MOST, off)), half, [m], rails)
                 for i, way in enumerate((1, -1)):  # not into a house or onto a cycle path on the other side
@@ -83,7 +84,9 @@ def wishes(segs, kerbs, solid, rows=()):
                         off = way * max(0, free)
             want.append(off)
         want = path_edges.bridged([path_edges.median(want[max(0, i - STEADY // 2):i + STEADY // 2 + 1]) for i in range(len(want))])
-        want = eased(want, line.length / len(at))
+        step = line.length / len(at)
+        # once more: a place without a wish of its own took that of its neighbours
+        want = eased([max(-right, min(left, v)) for v, (left, right) in zip(eased(want, step), room)], step)
         if any(abs(v) >= COVERED for v in want):
             out[k] = [(line.project(Point(m[:2])), v) for m, v in zip(at, want)]
     return out
