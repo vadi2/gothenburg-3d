@@ -6,6 +6,8 @@ Shadows fall north in 2025 and north-east in 2021.
 Other places read the same way: [Lejonet, Universeum, roofs](lejonet-universeum-roofs.md), [Five parks and yards](parks-and-yards-from-above.md).
 
 ## The cathedral's roof and the ground round it (-85,295; row 199)
+**On f50f6ac12** (#2574) the gravel lies in the west, in the north-east and round the choir; the south side is still lawn with a grey path, and the roof brown.
+
 Game: -35,345 from 32 m up facing yaw 315.
 
 - **The nave's roof has two parts.** Next to the tower, for about 11.5 m (x -106.5 to -95), it is **mint green copper**, `#bed7c1`; from there round the choir **grey sheet** with fine pale streaks down the slope, `#a2a5a0` on the south, `#556a75` on the shaded north. The photo from the tower says blue-grey, `#545e6b` ([the cathedral](landmarks-compared.md)). *Game*: brown all over (`NAVE`, `#6a6560`), so that it looks like wooden shingles.

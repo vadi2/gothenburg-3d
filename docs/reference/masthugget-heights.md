@@ -26,3 +26,12 @@ The footpaths across the garden deck are taken out in `pipeline/paths_at_new_hou
 wide part in the south with lawns, beds and slabs; below it two yards of sand with grass, playhouses and toys, dark roofs over the two ways to the entrances in the wall (the map's footways run right under them), and bare soil and slabs south of them. The four half-round bays along the wall are in the city's survey (drawn as low steps of a box, not round).
 **Measured** on the laser scan: the walk lies 33.7 m over the sea (the game has it at 34.4, just under the roof edge of the table above), the ground east of the wall about 29.5 m, so the wall is some 4 m high. The game's hill used to climb it halfway: `COURTS` and `FLAT` in `pipeline/level_streets.py` lower that.
 **Assumed:** every height of playhouses, roofs, sails, beds and shrubs, the posts, the railing along the edge (the photo shows a thin line), that the playhouses are of brown boards, and which toy is which.
+
+## Four courts between the houses by Majviken (-2640, 1330)
+
+`src/yards/majviken-decks.js` and `pipeline/blocks/majviken_decks.py`, since 30 December. The map had one house of 3 by 3 m there, a scrap left of the base map's outlines, and lawn round it.
+**Seen** on the city's aerial photo of 2025, to about half a metre: a paved court with a long glazed room along the red-brick house, tables and round tubs; a sedum roof with paths of red; a small court with a white hut under a red roof;
+a large court with a round pool, a floor of boards with tables, beds, three hedges and rough green up the hill, and a white wall along its western edge; the ramp from Karl Johansgatan's side down to the first one's foot.
+**Measured** on the base map, less the game's 2 m: outlines, and the paved court 14.6, the sedum roof 16.2, the large court 19.6 m.
+**Assumed:** the height of the small court (14.6, from the shadow the sedum roof throws on it), the heights of everything that stands there, the railings, the boards round the beds, the low wall between the hill and the southern corner of the sedum roof (the hill of the game lies up to 2 m above it there), and that the ramp ends at the door of a garage.
+Nobody has checked it against a photo from the ground.
