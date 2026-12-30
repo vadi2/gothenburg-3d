@@ -149,9 +149,11 @@ OpenStreetMap says what is painted at nearly every crossing (`crossing:markings`
 ## How many ride there
 - The city counted 5,130 cyclists a day on Vasagatan in 2006 and 4,630 in 2007, 3,680 on the old Göta älvbron, 3,600 on Ullevigatan and 2,800 on
   Örgrytevägen in 2006, on weekdays in summer ([Cykelåret i Göteborg 2007](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/Cykeltrafik_3_Cykelåret%20i%20Göteborg%202007.pdf)).
-  Read from a search result, not from the report itself; newer counts were not found.
+  Read from a search result, not from the report itself.
+- Weekdays in 2018, the mean of the whole year, summer is higher: Vasagatan 3,600, Övre Husargatan 3,500, Götaälvbron 3,000, Ullevigatan 2,800, Nya Allén 2,400, Slussbron, Sprängkullsgatan and Delsjövägen 2,200, Dag Hammarskjölds boulevard 2,100,
+  Järnvågsmotet 1,900, Älvsborgsbron 1,700, Långedragsvägen 1,600, Lindholmsallén 1,400, Säröleden 700 ([Trafik- och resandeutveckling 2019](https://tekniskhandbok.goteborg.se/wp-content/uploads/Trafik-och-resandeutveckling-2019_2020-04.pdf), page 19).
 - The game (`src/features/cyclists.js`) takes a tenth of a day for the busiest hour: about one cyclist every 35 m on the paths in the centre at 7:30 and 17:00,
-  a tenth of that in the suburbs, few at night, half as many in rain.
+  fewer further out, down to 700 a day far from it, few at night, half as many in rain.
 - They ride on every path that leads somewhere, 184 km. `tests/cyclists.mjs` lets 1,500 of them ride for two minutes each, spread over the whole city, and watches four places with traffic and people.
 
 ## The main routes in the game

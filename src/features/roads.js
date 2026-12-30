@@ -26,7 +26,7 @@ export const ROAD_Y = 0.14, CYCLE_Y = 0.08, PATH_Y = 0.1, SLAB_Y = 0.09; // SLAB
 // Driveways end in the middle of streets, so they lie a little lower: their worn edges must not show there.
 const DRIVE_Y = 0.13, DRIVEWAYS = new Set(['service', 'track', 'unknown']);
 const STRAIGHT = -0.7; // two streets that leave a corner this much against each other (a cosine) go on in one line
-const UNDER_BIKES = 0.03; // m that a footpath goes down under a cycle path
+const UNDER_BIKES = 0.03, UNDER_ALONG = 0.06; // m that a footpath goes down under a cycle path, and where it runs along inside one: there each follows the ground by itself, and they may differ by a few cm
 const WELL_ON = 0.2, TOUCH = 0.9, ALONG = 4; // m inside the edge of a cycle path, from where a footpath counts as lying on it; m of its end that may do so before that end is cut off as a piece of its own; TOUCH: m outside that, where half its slabs still lie on the asphalt
 const LOW = 0.045, LOWEST = 0.1; // how far a street goes down under one of another kind (layCut), and under one for walking, which itself lies at PATH_Y
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
@@ -87,7 +87,7 @@ export default {
               else for (const { xz } of splitRuns(cutAtEdges(run.xz, onWalk, 1), onWalk).filter((r) => !r.on)) // a street for walking is of one stone from wall to wall
                 for (const { xz: part, on: under } of climbs ? [{ xz }] : acrossBikes(xz)) later.push(() => {
                   const clear = climbs ? part : under ? null : cutBack(ctx, s, part, 0, isCycleway); // no slabs over a cycle path: that one runs on
-                  const p = footpath(ctx, clear ?? part, w, clear ? top : top - UNDER_BIKES, null, s, climbs && rise, null, part === xz ? null : xz);
+                  const p = footpath(ctx, clear ?? part, w, clear ? top : top - (under ? UNDER_ALONG : UNDER_BIKES), null, s, climbs && rise, null, part === xz ? null : xz);
                   paths.push(p); seg.made = p.kind;
                   if (clear && clear !== part) paths.push(footpath(ctx, part, w, top - UNDER_BIKES, p.kind, s)); // the corners beside it, where the two meet at a slant
                   if (clear && p.kind === 6 && !openWalk(s)) paths.push(bed(p));
