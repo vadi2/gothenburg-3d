@@ -28,7 +28,7 @@ For the drive with its two rows of young trees and the lawns beside it see also 
 
 How low the lower parts are is taken from how far their edges move between the two photos: the brick bars' by 7 to 8 m, the hall's and the porch's by 3 to 5 m.
 
-**Height: 26 m, not 33.** `buildings.json` has the measured 26.0 (d), but the list in `src/buildings/postwar.js` lifts the house to 33 m. That number is from this folder (nine floors of 3.6 m, assumed) and was too high.
+**Height: 26 m, not 33.** `buildings.json` has the measured 26.0 (d), and a list in the code lifted the house to 33 m until 30 December: a number from this folder (nine floors of 3.6 m, assumed).
 In the photo the front has seven rows of windows, about 3 m from one to the next, up to a copper edge some 23 m above the square (a); the dark set-back gallery makes the rest (a).
 
 **Built on 30 December** as a model on the one outline: `src/features/landmarks/police-headquarters.js`. Its edges and heights are the city's base map's, above the sea: brick bars and spine 31.55 m (24.85 over the square), the white west part 31.7, the glassy bar 31.5, the long glazed house 32.35, the links 25.4, hall and glass court 16.8, the porch 19.45, the yard's roof 10.6 and the garden 7.8. *Game* on this page is the house before that.

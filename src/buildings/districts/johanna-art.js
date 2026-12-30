@@ -46,16 +46,14 @@ export const JOHANNA = {
   },
   /** The edge of the roof, `out` metres before the wall, dark below. */
   joEaves({ paint, box }, { hex, out }, { L, eaves }) { paint(hex); box(0, L, eaves - 0.22, eaves + 0.06, out); },
-  /** Keeps invented shop fronts away from a wall that has doors of its own: overhangs.js looks for what stands out at the height of a sign, here a line without any area. */
-  shopless({ quad }, a, { L }) { const y = 3; quad([[0, y], [L, y], [L, y], [0, y]], 0.36); },
-  /** Enamel tiles in a row, `y` metres up. */
-  tiles(pen, { y, w, n }, { L }) { const s = L / n; for (let i = 0; i < n; i++) tile(pen, s * (i + 0.5) - w / 2, y, w, i * 5 + 1, 0.06); },
+  /** Enamel tiles in a row, `y` metres up: places for `n`, the first `show` are there. */
+  tiles(pen, { y, w, n, show = n }, { L }) { const s = L / n; for (let i = 0; i < show; i++) tile(pen, s * (i + 0.5) - w / 2, y, w, i * 5 + 1, 0.06); },
   /** Round arches from the pavement up: piers of pale marble, wooden doors, over them a field of ribbed copper and a round window. `x` as in `measured`. */
   roundarches({ paint, marble, brick, quad, flat, pane, box }, { wall, stone, copper, wood, x: [first, step, n, w], spring, y: [low, high] }, { foot }) {
     const N = 10, R = w / 2;
     for (let i = 0; i < n; i++) {
       const m = first + step * i + R, P = (k, rad = R) => [m - Math.cos((k * Math.PI) / N) * rad, spring + Math.sin((k * Math.PI) / N) * rad];
-      brick(wall); for (let k = 0; k < N; k++) quad([P(k), P(k + 1), P(k + 1, R + 0.3), P(k, R + 0.3)].reverse(), 0.09); // the ring of the arch
+      brick(wall); for (let k = 0; k < N; k++) quad([P(k), P(k + 1), P(k + 1, R + 0.3), P(k, R + 0.3)], 0.09); // the ring of the arch
       paint('#4c3a31'); flat(m - R, m + R, foot, spring, 0.06); for (let k = 0; k < N; k++) quad([[P(k)[0], spring], [P(k + 1)[0], spring], P(k + 1), P(k)], 0.06);
       paint('#57666b'); flat(m - R + 0.09, m + R - 0.09, high + 0.08, spring, 0.07); for (let k = 0; k < N; k++) quad([[P(k, R - 0.09)[0], spring], [P(k + 1, R - 0.09)[0], spring], P(k + 1, R - 0.09), P(k, R - 0.09)], 0.07);
       paint(copper); flat(m - R, m + R, low, high, 0.1); paint('#4a2c25'); for (let u = m - R + 0.1; u < m + R - 0.05; u += 0.14) flat(u, u + 0.035, low, high, 0.106);
@@ -69,7 +67,7 @@ export const JOHANNA = {
     paint('#2f3233'); flat(d0, d1, foot, y - 0.1, 0.065); const n = 4; for (let i = 0; i < n; i++) pane(d0 + ((d1 - d0) * i) / n + 0.05, d0 + ((d1 - d0) * (i + 1)) / n - 0.05, 0.12, y - 0.55, 0.075);
     paint(hex); box(a, b, y, y + 0.24, out);
     const top = y + 1.1, l = Math.hypot(out, 0.86), c = 0.86 / l, s = out / l; t.setNormal(nx * c, s, -ny * c); for (const [u, h, o] of [[a, y + 0.24, out], [b, y + 0.24, out], [b - 0.7, top, 0.05], [a + 0.7, top, 0.05]]) at(u, h, o); t.quad();
-    for (const [u, v, d] of [[a, a + 0.7, -1], [b, b - 0.7, 1]]) { t.setNormal(-ny * d * -0.75, 0.65, -nx * d * -0.75); const p = [[u, y + 0.24, out], [v, top, 0.05], [u, y + 0.24, 0.05], [u, y + 0.24, 0.05]]; for (const q of d > 0 ? p.reverse() : p) at(...q); t.quad(); }
+    for (const [u, v, d] of [[a, a + 0.7, -1], [b, b - 0.7, 1]]) { t.setNormal(-ny * d * 0.75, 0.65, -nx * d * 0.75); const p = [[u, y + 0.24, out], [v, top, 0.05], [u, y + 0.24, 0.05], [u, y + 0.24, 0.05]]; for (const q of d > 0 ? p.reverse() : p) at(...q); t.quad(); }
     paint('#d9d7cf'); for (const m of [a + 0.75, b - 0.75]) { box(m - 0.3, m + 0.3, y - 0.16, y, 0.62); box(m - 0.2, m + 0.2, y - 0.5, y - 0.16, 0.5); box(m - 0.27, m + 0.27, y - 0.95, y - 0.5, 0.38); box(m - 0.17, m + 0.17, y - 1.35, y - 0.95, 0.25); }
   },
   /** Large panes on the ground floor: [from, to, height, 1 for a round top]. */

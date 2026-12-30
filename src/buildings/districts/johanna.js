@@ -55,7 +55,7 @@ export const LOOKS = {
   joStoneWhite: block({ shut: 1, walls: ['#bfc0bb'], brick: 1, hall: 7, cap: '#a9adac', art: [
     { kind: 'measured', to: N, wall: ['#bfc0bb'], frame: '#43322c', rows: [[9, 10.93], [11.9, 13.86], [14.9, 16.9], [18.4, 20.3], [21.9, 23.8]].map((y, i) => ({ y, x: FIVE, sill: i > 2 && 0.5 })) },
     { kind: 'roundarches', to: N, wall: '#a9aba6', stone: '#dadcd8', copper: '#80493a', wood: '#6b452e', x: FIVE, spring: 5.95, y: [3.14, 4.67] },
-    { kind: 'shopless', to: N }, { kind: 'tiles', to: N, y: 24.95, w: 0.95, n: 12 }, { kind: 'tiles', to: W, y: 24.95, w: 0.95, n: 3 }, { kind: 'tiles', to: E, y: 24.95, w: 0.95, n: 2 }] }),
+    { kind: 'tiles', to: N, y: 24.95, w: 0.95, n: 12 }, { kind: 'tiles', to: W, y: 24.95, w: 0.95, n: 3, show: 1 }, { kind: 'tiles', to: E, y: 24.95, w: 0.95, n: 2 }] }),
   joCorner: block({ walls: [ORANGE], brick: 1, hall: 6, tower: [
     floor([26.6], ORANGE, 1, [102.3, 51], [102.3, 53.5], [104.6, 53.5], [104.6, 55.6], [90.45, 55.5], [90.45, 51]),
     floor([30.2, 26.6], '#aab4b6', 0, [102.3, 51], [102.3, 53.2], [90.45, 53.2], [90.45, 51])],

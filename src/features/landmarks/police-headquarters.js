@@ -56,6 +56,7 @@ const MIX = 'WnWWnWWWnWWnWnWWnWWnW'; // the square's back wall: wide and narrow 
 
 /** Where the windows of one row stand. */
 function columns(len, how, r) {
+  if (len < 1.5) return []; // a corner between two parts
   if (how === 'mixed') {
     const s = r % 2 ? [...MIX].reverse() : [...MIX], w = s.map((c) => (c === 'W' ? 1.6 : 0.62)), gap = (len - 1.2 - w.reduce((a, b) => a + b, 0)) / (s.length - 1); let t = 0.6;
     return w.map((v) => { const c = [t, t + v]; t += v + gap; return c; });
@@ -65,13 +66,13 @@ function columns(len, how, r) {
 }
 
 /** Brick. `near`: windows with depth, for the sides seen from streets; else frames and panes laid on the wall. `gallery`: the open gallery of the square under the roof. */
-function brick(f, w, e, foot, { near, how, gallery, skip }) {
+function brick(f, w, e, foot, { near, how, gallery, skip, earth }) {
   const top = gallery ? EDGE : ROOFLINE, rows = ROWS.map((r, i) => [r[0], r[1], i]).filter(([y0]) => y0 > foot + 0.4), pane = { frame: WHITE, reveal: WHITE, depth: 0.13, lit: 0.25, blinds: 0.4, bar: 0.09 };
   if (foot < -2.1) rows.unshift([-1.7, -0.7, -1]); // the yards lie lower: one more row
   const laid = (a, b, y0, y1) => { w.quad(WHITE, a, b, y0, y1, 0.03); const wide = b - a > 1.4, m = (a + b) / 2; for (const [l, r] of wide ? [[a + 0.08, m - 0.04], [m + 0.04, b - 0.08]] : [[a + 0.08, b - 0.08]]) w.quad(hash01(l * 3.1 + y0 + e.fixed) < 0.35 ? WHITE_BLIND : PANE, l, r, y0 + 0.08, y1 - 0.08, 0.045); };
   let y = foot;
   for (const [y0, y1, r] of rows) {
-    const cols = columns(e.len, how, r).filter(([a, b]) => !skip || y0 > skip[2] || b < skip[0] || a > skip[1]), low = r === TOP ? y0 - 0.85 : y0;
+    const cols = columns(e.len, how, r).filter(([a, b]) => (!skip || y0 > skip[2] || b < skip[0] || a > skip[1]) && earth((a + b) / 2) < y0), low = r === TOP ? y0 - 0.85 : y0;
     if (near) {
       w.quad(BRICK, 0, e.len, y, low); let t = 0;
       for (const [a, b] of cols) { w.quad(BRICK, t, a, low, y1); if (r === TOP) { w.quad(PATINA, a, b, low, y0, -0.04); w.ledge(BRICK, a, b, low, -0.04, 0); } w.pane(a, b, y0, y1, { ...pane, n: b - a > 1.4 ? 2 : 1 }); t = b; }
@@ -81,15 +82,16 @@ function brick(f, w, e, foot, { near, how, gallery, skip }) {
   w.quad(BRICK, 0, e.len, y, top);
   if (near) for (const i of range(Math.floor(e.len / 0.24))) w.quad(RIB, i * 0.24 + 0.1, i * 0.24 + 0.13, 21.75, 22.55, 0.012); // the band of upright bricks
   if (!gallery) { w.box(COPPER, 0, e.len, top - 0.14, top + 0.05, 0, 0.12); return; }
-  w.box(COPPER, 0, e.len, top - 0.12, top, -0.02, 0.14); w.ledge(DARK, 0, e.len, top, -1.3, 0); w.quad(DARK, 0, e.len, top, ROOFLINE, -1.3);
-  w.box(DARK, 0, e.len, ROOFLINE - 0.42, ROOFLINE - 0.12, -1.3, 0.3); w.box(COPPER, 0, e.len, ROOFLINE - 0.12, ROOFLINE + 0.05, 0, 0.34); w.ledge(ROOF, 0, e.len, ROOFLINE + 0.05, 0, 0.3);
+  const shut = gallery.length, on = shut ? 0 : 1.3; // the gallery goes on round the square's inner corners
+  w.box(COPPER, 0, e.len, top - 0.12, top, 0, 0.14); w.ledge(DARK, -on, e.len + on, top, -1.3, 0); w.quad(DARK, -1.3, e.len + on, top, ROOFLINE, -1.3);
+  w.box(DARK, -on, e.len + on - (shut ? 0.02 : 0), ROOFLINE - 0.42, ROOFLINE - 0.12, -1.3, 0.3); w.box(COPPER, 0, e.len, ROOFLINE - 0.12, ROOFLINE + 0.05, 0, 0.34);
   for (const t of gallery) { const s = t ? e.len - 0.4 : 0; w.box(BRICK, s, s + 0.4, EDGE, ROOFLINE - 0.4, -1.3, 0); } // closed at the corner of the street
 }
 const PANE = paint('#54636b', 'enamel'), WHITE_BLIND = paint('#b7bbb8', 'enamel'), RIB = paint('#4f3b34', 0);
 
 /** White panels with rows of small square windows. */
 function white(w, len, foot, top) {
-  w.quad(PANEL, 0, len, foot, top); const n = Math.max(1, Math.round((len - 1) / 1.75)), s = (len - 1) / n;
+  w.quad(PANEL, 0, len, foot, top); const n = Math.round((len - 1) / 1.75), s = (len - 1) / n;
   for (let y = top - 2.2; y > foot + 0.5; y -= 3.05) for (const i of range(n)) { const m = 0.5 + s * (i + 0.5); w.quad(hash01(m + y) < 0.25 ? BLUE : GLASS, m - 0.5, m + 0.5, y, y + 1.15, 0.03); }
   w.box(PALE, 0, len, top - 0.1, top + 0.08, 0, 0.08);
 }
@@ -107,7 +109,7 @@ function porch(p, f, ground) {
   w.grid(STONE, 2.9, top, slots, tiers, (a, b, y0, y1) => w.pane(a, b, y0, y1, { frame: DARK, reveal: STONE, depth: 0.2, rails: [(y0 + y1) / 2], lit: 0.3, blinds: 0, bar: 0.08 }));
   for (const i of range(n + 1)) w.quad(JOINT, 0.5 + s * i - 0.012, 0.5 + s * i + 0.012, 2.9, top - 0.15, 0.012); w.quad(JOINT, 0, len, 7.58, 7.61, 0.012);
   const doors = [[1.1, 2.7], [3.2, 4.8], [5.4, 7], [7.5, 9.1]]; let t = 0; // glazed doors between stone piers
-  for (const [a, b] of doors) { w.quad(STONE, t, a, -1.5, 2.9); w.quad(STONE, a, b, -1.5, 0.03); w.quad(STONE, a, b, 2.55, 2.9); w.pane(a, b, 0.03, 2.55, { n: 2, frame: DARK, reveal: STONE, depth: 0.45, lit: 0.85, blinds: 0, rails: [2.1] }); t = b; } w.quad(STONE, t, len, -1.5, 2.9);
+  for (const [a, b] of doors) { const sill = 0.03 + Math.max(0, ...[a, b].map((u) => ground(x1 - X + 0.4, z0 + u - Z))); w.quad(STONE, t, a, -1.5, 2.9); w.quad(STONE, a, b, -1.5, sill); w.quad(STONE, a, b, 2.55, 2.9); w.pane(a, b, sill, 2.55, { n: 2, frame: DARK, reveal: STONE, depth: 0.45, lit: 0.85, blinds: 0, rails: [2.1] }); t = b; } w.quad(STONE, t, len, -1.5, 2.9);
   for (const [z, away] of [[z0, 1], [z1, -1]]) { const c = onWall(f, wallOf([x0 - X, z - Z], [x1 - X, z - Z], [x0 - X, z + away - Z]), 0, 72); c.quad(STONE, 0, x1 - x0, -1.5, top); for (const u of [1.2, 2.4]) c.quad(JOINT, u - 0.012, u + 0.012, 0, top - 0.15, 0.012); }
   f.quad(SHEET, ...L(PORCH).map(([x, z]) => [x, top + 0.04, z]), [0, 1, 0]);
   const lip = L([x0 - 0.2, x1, z0, z1]); f.band(lip, top - 0.16, top + 0.05, 0.14, COPPER);
@@ -147,11 +149,12 @@ function roofs(p, f) {
 function build(p, f, drop, ground) {
   for (const [i, e] of fronts().entries()) {
     const P = (v) => (e.n[0] ? [e.fixed - X, v - Z] : [v - X, e.fixed - Z]), a = P(e.from), b = P(e.to), o = { ...wallOf(a, b, [a[0] - e.n[0], a[1] - e.n[1]]), fixed: e.fixed }, w = onWall(f, o, 0, 100 + i), top = Y(e.top);
-    const foot = e.foot ? Y(e.foot) : Math.min(...[a, b].map(([x, z]) => ground(x + e.n[0], z + e.n[1]))) - 0.6;
+    const spots = Math.ceil(o.len / 2), under = (t, d) => ground(a[0] + ((b[0] - a[0]) * t) / o.len + e.n[0] * d, a[1] + ((b[1] - a[1]) * t) / o.len + e.n[1] * d);
+    const foot = e.foot ? Y(e.foot) : Math.min(...range(spots + 1).map((k) => under((o.len * k) / spots, 0.5))) - 0.6, earth = (t) => (e.foot ? -99 : under(t, 0.4));
     if (e.kind === 'brick') {
       const east = e.n[0] > 0 && e.fixed > 940, square = e.from >= 189 && e.to <= 226 && e.fixed === 949.6 || !e.n[0] && e.from >= 949 && (e.fixed === 189.8 || e.fixed === 225.7);
       const how = !square ? (o.len < 13 ? 'end' : 'even') : e.n[0] ? 'mixed' : e.fixed === 189.8 ? 'narrow' : 'even';
-      brick(f, w, o, foot, { near: square || east || (e.n[1] > 0 && e.from > 920), how, gallery: square && (e.n[0] ? [] : [1]), skip: square && e.n[0] ? [PORCH[2] - e.from - 0.1, PORCH[3] - e.from + 0.1, Y(19.45)] : null });
+      brick(f, w, o, foot, { near: square || east || (e.n[1] > 0 && e.from > 920), how, gallery: square && (e.n[0] ? [] : [1]), skip: square && e.n[0] ? [PORCH[2] - e.from - 0.1, PORCH[3] - e.from + 0.1, Y(19.45)] : null, earth });
     } else if (e.kind === 'white') white(w, o.len, foot, top);
     else if (e.kind === 'glass') glazed(w, o.len, foot, top, e.fixed < 894 || (!e.n[0] && e.to < 894) ? 2.95 : 1.5, e.fixed < 894 || (!e.n[0] && e.to < 894) ? STEEL : GRID, PANEL);
     else if (e.kind === 'link') glazed(w, o.len, foot, top, 1.5, GRID, PANEL);
@@ -161,4 +164,4 @@ function build(p, f, drop, ground) {
   for (const q of WALLS) { const g = ground((q[0] + q[1]) / 2 - X, (q[2] + q[3]) / 2 - Z); p.box(q[1] - q[0], 1, q[3] - q[2], GRANITE, (q[0] + q[1]) / 2 - X, g, (q[2] + q[3]) / 2 - Z); }
 }
 
-export default [{ name: 'Ernst Fontells plats 2', at: [940, 208], origin: [X, Z], heading: 0, sea: SEA, door: [PORCH[1] - X + 0.6, 207.7 - Z], fences: WALLS.map(L), build }];
+export default [{ name: 'Ernst Fontells plats 2', at: [940, 208], origin: [X, Z], heading: 0, sea: SEA, door: [PORCH[1] - X + 0.6, 207.7 - Z], open: true, solids: [...PARTS, PORCH].map(L), fences: WALLS.map(L), build }];
