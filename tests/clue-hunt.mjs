@@ -214,6 +214,7 @@ async function game() { // The whole game, once
   await click(page, 'Next clue');
   const [x, z] = story.get(await placeOf(page)).at[0], lingered = await page.evaluate(({ x, z }) => {
     const { ctx } = window.__game, { player, camera } = ctx, step = (dt) => ctx.hunt.update(dt);
+    player.speed = 6; step(0.3); // however long it stood here until now
     for (let r = 8; r < 70; r += 6) for (let a = 0; a < 6.28; a += 0.2) {
       const px = x + r * Math.sin(a), pz = z + r * Math.cos(a), y = ctx.heightAt(px, pz) + 1.6;
       if (ctx.blockedAt(px, pz)) continue;
