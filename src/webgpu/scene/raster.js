@@ -167,12 +167,28 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     if (!w) ways.set(o, w = { now: o.matrixWorld.clone(), was: o.matrixWorld.clone(), frame, turned: o.matrixWorld.determinant() < 0, still: true, home: o.matrixWorld.equals(HOME) });
     return w;
   }
-  function follow(w, { matrixWorld }) {
+  /** Is it round about an axis through its own middle, as a wheel is? */
+  function isRound(geometry) {
+    if (!geometry.boundingBox) geometry.computeBoundingBox();
+    const { min, max } = geometry.boundingBox, r = [max.x, max.y, max.z], near = (a, b) => Math.abs(a - b) < 0.03 * Math.max(a, b);
+    const own = [near(max.x, -min.x), near(max.y, -min.y), near(max.z, -min.z)];
+    return [[0, 1], [1, 2], [2, 0]].some(([i, k]) => own[i] && own[k] && near(r[i], r[k]));
+  }
+  /**
+   * A wheel is taken for one that does not turn: it looks the same, and its spokes run into each other, as on a photo. If each point were followed round the hub, its past would be looked for behind the mudguard, and the
+   * street beside the rim would be torn along.
+   */
+  function unspun(w, geometry) {
+    const a = w.now.elements, b = w.was.elements, turned = (i) => a[i] * b[i] + a[i + 1] * b[i + 1] + a[i + 2] * b[i + 2] < 0.999 * Math.hypot(a[i], a[i + 1], a[i + 2]) * Math.hypot(b[i], b[i + 1], b[i + 2]);
+    if (!turned(0) && !turned(4) && !turned(8)) return;
+    if (w.round ??= isRound(geometry)) { const [x, y, z] = b.slice(12); w.was.copy(w.now).setPosition(x, y, z); }
+  }
+  function follow(w, { matrixWorld, geometry }) {
     if (w.frame === frame) return;
     const same = w.now.equals(matrixWorld);
     if (!same || !w.still) {
       w.was.copy(w.frame === frame - 1 ? w.now : matrixWorld);
-      if (!same) { w.now.copy(matrixWorld); w.turned = matrixWorld.determinant() < 0; }
+      if (!same) { w.now.copy(matrixWorld); w.turned = matrixWorld.determinant() < 0; unspun(w, geometry); }
       w.still = same; w.home = same && matrixWorld.equals(HOME);
     }
     w.frame = frame;
