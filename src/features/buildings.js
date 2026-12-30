@@ -4,6 +4,7 @@
 // All facade detail is drawn in the fragment shader (buildings/facade-shader.js), so a wall is still just one quad.
 // The rest is in src/buildings/: what a house is (classify.js), its colours, roofs, openings and what is fixed to its walls.
 import { findLanes } from '../buildings/garage-lanes.js';
+import { groundParts } from '../buildings/ground-parts.js';
 import { housesAcross } from '../buildings/houses-across.js';
 import { flatToXZArray } from '../core/geo.js';
 import { heightField, onGrid } from '../core/height-field.js';
@@ -32,6 +33,7 @@ export default {
     await Promise.all([ctx.load('roads'), farLanes]).then(([{ segments }, far]) => findLanes(buildings, segments, far), (err) => console.warn('[buildings] no streets for the garages:', err.message)); // they open at either end then
     // Colliders (outer ring only; passages.js opens the courtyards and gateways).
     for (const b of buildings) if (!b.open) ctx.addCollider(flatToXZArray(b.r[0]), 'building', b);
+    for (const b of buildings) for (const o of groundParts(b)) ctx.addCollider(flatToXZArray(o.r[0]), 'building', o);
 
     // The sky as physically based materials mirror it, borrowed for the window glass (one texture, kept up to date by sky-env.js).
     const mirror = new THREE.MeshStandardMaterial();

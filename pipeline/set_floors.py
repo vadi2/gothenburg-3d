@@ -34,6 +34,10 @@ BY_HAND = [[-35075, 2929, None], [-35002, 3499, None], [-34933, 4046, None], [-3
            # the pieces of two blocks in Stampen (blocks/stampen_west.py): the map counts six floors for each block as a whole
            [12907, 4486, 6], [13171, 4771, 6], [13395, 4968, 6], [13549, 5105, 6], [13727, 5260, 6], [13170, 4274, 6], [11652, 1655, 6], [11454, 1160, 6],
            [11108, 1004, 6], [10958, 1517, 6], [10957, 1675, 6], [10954, 1840, 6], [11035, 2093, 6], [11234, 1967, 6], [11399, 1864, 6],
+           # four white houses at Eriksberg (blocks/eriksberg_homes.py): seven counted on the map, one less in the lower wings
+           [-27091, -4516, 7], [-26999, -4474, 6], [-27179, -4905, 7], [-27083, -4867, 6],
+           [-27485, -4906, 7], [-27389, -4867, 6], [-27405, -4512, 7], [-27308, -4468, 6],
+           [-30004, -6452, 5],  # the western of two like houses on Eriksberg's quay: the houses round it would give it one more than its twin
            # south of the central station (blocks/station_south.py): seven counted on the map; the hotel, whose rooms are 3 m high and not 4 as in the offices round it
            [8493, 1812, 7], [6972, 1263, 7],
            # Centralhuset (blocks/station_east.py): the map counts four, which fits the strip towards the square; the two houses behind it are 3.5 m higher, one floor more
