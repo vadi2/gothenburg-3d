@@ -276,6 +276,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [curiosa-artilleriet-old-library.md](curiosa-artilleriet-old-library.md) | Liseberg's hotel in granite and tan brick; Artilleriet's yellow hall and the yard with the painted gables; the old library's sandstone; Kungsportsplatsen's grey house; Gamlestaden's gables; the main gate's screen and globe lamps |
 | [gullbergskajen.md](gullbergskajen.md) | The hotel ship at Gullbergskajen, back since 2022; the breakwaters in the river that are still missing |
 | [gullbergskajen-ships.md](gullbergskajen-ships.md) | The 45 old ships at Gullbergskajen that people live on, from the aerial photo |
+| [ringon-ships.md](ringon-ships.md) | The ships, tugs, barges and pontoons at Ringön's quays, from the aerial photo |
 | [moat-sides.md](moat-sides.md) | The moat's two shores: rough stone slope and lawn towards the parks, boulder wall with flat slabs towards the town; steps still missing |
 | [lilla-bommen-boats.md](lilla-bommen-boats.md) | The large passenger boats at Lilla Bommen's east quay; the floating car park that has left |
 | [moat-boat-and-the-book.md](moat-boat-and-the-book.md) | A white restaurant boat in the moat (built since); The Book's dark tower; Gathenhielmska huset in boards; a brick hall at the sugar works; the fog from 450 m; the gravel, old trees and stage floor beside Stora Teatern |

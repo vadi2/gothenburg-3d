@@ -28,6 +28,7 @@ const SWITCH = 150, BESIDE = 5.5;         // m along the rails from a switch on 
 const UNDER = 3;                        // m under a road bridge from which a path that carries straight on passes below it
 const RIM = 0.9, GAP = 4.5;             // m a deck reaches beyond its street, and to a neighbour that it closes up with
 const ROUTE = 250;                      // m from which a "bridge" that meets streets on the way is a walking route, not a bridge
+const LESS = 12;                        // dm that the room above a street is less than above tracks, in the field "cl" of a bridge
 const CELL = 50;
 const TIGHT = 4.5;                      // m that a street gets below a bridge with short ramps; lower bridges need a sign
 /**
@@ -730,7 +731,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       let low = floor;
       if (e.path) low = height(e.path, e.k - 1, c.u, x, z, floor);
       else if (!rails) low = above.at(x, z, 1.5) ?? (viaducts.has(s) ? water.at(x, z, 1.5) : null) ?? floor;
-      const known = (e.s.cl ?? Infinity) / 10; // m that its real bridges leave it, where that is less (pipeline/bridges_over_streets.py)
+      const known = Math.min(e.s.br ? Infinity : e.s.cl ?? Infinity, (s.cl ?? Infinity) - (kind === 'drive' ? LESS : 0)) / 10; // m that the real bridge leaves it, where that is less (pipeline/bridges_over_streets.py)
       c.y = low + Math.min(clear[kind], known);
       c.way = (tall) => spread([[a, (l * t) / cost], [b, (l * (1 - t)) / cost]], tall);
       c.dist = c.way();
