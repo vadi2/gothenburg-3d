@@ -51,11 +51,11 @@ const ROUND = [[-1, -0.9, -1, 0], [-1, 0.3, -1, 0.1], [-0.72, 0.84, -0.75, 0.66]
 /** Cloth hanging in the shape of ROUND, by its rows from the hem up: [y, u, d, half its width across, half its depth, how much it faces up]. deep: how dark its sides are, between its neighbours. */
 function hang(t, rows, hue, deep) {
   const at = ([y, u, d, across, out, up]) => ROUND.map(([a, b, na, nb]) => { const l = Math.hypot(na, nb, up); return { p: [u + a * across, y, d + b * out], n: [na / l, up / l, nb / l] }; });
-  const tone = [deep, 1].map((l) => '#' + t.c.set(hue).multiplyScalar(l).getHexString()), lines = rows.map(at);
+  const side = '#' + t.c.set(hue).multiplyScalar(deep).getHexString(), lines = rows.map(at);
   for (let k = 1; k < lines.length; k++) for (let i = 1; i < ROUND.length; i++) {
     const four = [lines[k - 1][i - 1], lines[k - 1][i], lines[k][i], lines[k][i - 1]];
     t.soft = four.map((q) => q.n);
-    t.quad(four.map((q) => q.p), tone[i > 1 && i < ROUND.length - 1 ? 1 : 0]);
+    t.quad(four.map((q) => q.p), i === 1 || i === ROUND.length - 1 ? side : hue);
   }
   t.soft = null;
 }
@@ -94,7 +94,7 @@ const SORTS = {
     }
   },
   /** A steel rail on wheels, hung with coats and shirts. */
-  rail({ t, u, d, y, r, on, kinds }) {
+  rail({ t, u, d, y, r, of, on, kinds }) {
     const e = LONG / 2 - 0.04, high = y + 1.6, bar = 0.014;
     on(kinds.METAL, () => {
       for (const a of [-1, 1]) {
@@ -116,7 +116,7 @@ const SORTS = {
       row.forEach(({ i, u: c, half }, n) => {
         const top = high - 0.06, open = !n || n === row.length - 1;
         garment(t, { u: c, d, top, half, open, wide: 0.185 + 0.035 * r('w' + i), long: 0.62 + 0.36 * r('l' + (i >> 2)) + 0.07 * r('m' + i), arm: r('a' + (i >> 1)) < 0.75 ? 0.52 + 0.08 * r('b' + i) : 0.2,
-          hue: CLOTHES[Math.floor(r('c' + i) * CLOTHES.length)], sway: (k) => 0.016 * (r(`y${i}${k}`) - 0.5) });
+          hue: of(CLOTHES, 'c' + i), sway: (k) => 0.016 * (r(`y${i}${k}`) - 0.5) });
         t.box(c - 0.003, c + 0.003, top - 0.01, high + 0.022, d - 0.006, d + 0.006, '#6d7072', true); // the hanger's hook
       });
     });
