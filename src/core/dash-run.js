@@ -26,7 +26,7 @@ export function dashStarts(segments) {
 }
 
 /** Length in m of a line in dm, as roads.json has it. */
-function runLength(p) {
+export function runLength(p) {
   let l = 0;
   for (let i = 2; i < p.length; i += 2) l += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]);
   return l / 10;
