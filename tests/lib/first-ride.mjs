@@ -6,6 +6,7 @@ const RIDE = 10; // metres it must get
 /** Rides at least 10 m, then flies, with three pictures: ride-start, ride-after, fly. Returns { ride, after, errors }: what the second one drew, where the bike is, and the faults of features and of the colours of paths. */
 export async function firstRide(page, out) {
   const shot = async (name) => { const drawn = await drawOnce(page); await screenshot(page, { path: `${out}/${name}.png` }); return drawn; };
+  await page.evaluate(() => { const { sky } = window.__game.ctx; sky.setTime(sky.time); }); // while the clock runs, reflections of the sky are drawn again and again: slow without a graphics card
   await page.waitForTimeout(1500);
   await shot('ride-start');
   const from = await page.evaluate(() => { const { player } = window.__game; player.autopilot = { throttle: 1, steer: 0 }; return player.distance; });
