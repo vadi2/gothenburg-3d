@@ -18,3 +18,6 @@ Guesses: heights of what stands on the roof, how far the balcony reaches, the nu
 - **Stadsteatern** (835,1087): sheet of green copper all over, in dull grey green; the stage tower paler, with a narrow lantern along its front edge; a pale square lantern with a low pointed roof in the middle of the front house. The low east wing is black and flat. Guesses: how high the two lanterns are.
 - **The art museum** (830,1185): smooth pale metal inside a brown rim; a glazed step runs along it 6 m behind the front. Guess: the step's height (1 m).
 - **Gamla Ullevi** (760,120): the whole ring is blue grey, not cream and brown.
+
+## The playground in Kungsparken (452,305), off the same aerial photo
+Two large fields and one small one of coral red rubber, sage green rubber between the winding paths, and to the east a field of pale sand with a ring of logs. There are about nine things on it; what each one is cannot be told from above.

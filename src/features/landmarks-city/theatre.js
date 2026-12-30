@@ -29,6 +29,8 @@ export function buildTheatre(THREE, p, drop, ring, { face, letters, lights }) {
   const wing = ring.filter(([, z]) => z < 88).map(([x, z]) => [Math.min(x, z > 48 && x > -50 ? BACK : x), Math.min(z, 87.5)]).filter(([x, z], i, all) => { const q = all[(i + 1) % all.length]; return Math.hypot(q[0] - x, q[1] - z) > 0.3; });
   p.prism(p.grow(wing, 0.12), -drop, 0.7, C.graniteDark, C.graniteDark);
   p.prism(wing, 0.7, REST, BRICK, ROOF); p.prism(p.grow(wing, 0.28), REST - 0.12, REST + 0.12, EDGE, ROOF);
+  const FELT = paint('#35373a', 'roofing'), felt = (r) => p.prism(r, REST + 0.1, REST + 0.18, FELT, FELT); // black and flat: the low east wing, and a strip beside the tower
+  felt([[-97, 40.2], [-123.9, 40.2], [-125.4, 29.8], [-78, 23.6], [-78, 34.5], [-97, 34.5]]); felt([[-82, 53.5], [-82, 34.5], [-75, 34.5], [-75, 53.5]]);
   const mid = wing.reduce(([a, b], [x, z]) => [a + x / wing.length, b + z / wing.length], [0, 0]);
   wing.forEach((a, i) => {
     const b = wing[(i + 1) % wing.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.floor(l / 3.7);
@@ -65,7 +67,7 @@ export function buildTheatre(THREE, p, drop, ring, { face, letters, lights }) {
     p.tris([b, y, d, b, y, c, m, t, e, b, y, d, m, t, e, m, t, g, a, y, c, a, y, d, m, t, g, a, y, c, m, t, g, m, t, e, a, y, d, b, y, d, m, t, g, b, y, c, a, y, c, m, t, e], ROOF); }
   { // On its back a square house of copper under a low pointed roof, the palest of all from above.
     const [a, b, c, d] = [-51, -42.4, 62, 78.6], y = 19.2, m = (a + b) / 2, t = 20.5;
-    block(a, b, TOP, y, c, d, LANTERN); p.tris([b, y, d, b, y, c, m, t, c + 4.3, b, y, d, m, t, c + 4.3, m, t, d - 4.3, a, y, c, a, y, d, m, t, d - 4.3, a, y, c, m, t, d - 4.3, m, t, c + 4.3, a, y, d, b, y, d, m, t, d - 4.3, b, y, c, a, y, c, m, t, c + 4.3], LANTERN);
+    block(a, b, REST, y, c, d, LANTERN); p.tris([b, y, d, b, y, c, m, t, c + 4.3, b, y, d, m, t, c + 4.3, m, t, d - 4.3, a, y, c, a, y, d, m, t, d - 4.3, a, y, c, m, t, d - 4.3, m, t, c + 4.3, a, y, d, b, y, d, m, t, d - 4.3, b, y, c, a, y, c, m, t, c + 4.3], LANTERN);
   }
   block(BACK - 0.4, BACK + 2, 0, 17.2, 87, Z1 + 0.35, BRICK); block(BACK - 0.5, BACK + 2.1, 17.2, 17.4, 86.9, Z1 + 0.45, EDGE); // chimney where the two houses meet
 
