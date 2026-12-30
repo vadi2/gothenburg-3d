@@ -28,7 +28,7 @@ CAST = {
   face={'torso/measure-shoulder-dist-incr':.15,'expression/units/caucasian/eyebrows-left-inner-up':.25,'expression/units/caucasian/eyebrows-right-inner-up':.3,'arms/l-upperarm-shoulder-muscle-decr':1,'arms/r-upperarm-shoulder-muscle-decr':1,'mouth/mouth-angles-up':.4,'head/head-rectangular':.4,'nose/nose-hump-incr':.35,'nose/nose-scale-vert-incr':.2,'chin/chin-width-incr':.3,'chin/chin-prominent-incr':.2,'cheek/l-cheek-volume-decr':.35,'cheek/r-cheek-volume-decr':.3,'eyes/l-eye-scale-decr':.35,'eyes/r-eye-scale-decr':.35,'eyes/l-eye-bag-incr':.4,'eyes/r-eye-bag-incr':.4,'mouth/mouth-scale-horiz-incr':.2,'nose/nose-trans-out':.03},
   skin='jartur69_middleage_slavic_male_with_genitals_and_beard',parts=[('high-poly','Eyes'),('eyelashes01','Eyelashes'),('eyebrow001','Eyebrows'),('teeth_base','Teeth'),('short02','Hair'),('mindfront_knitted_sweater_02','Clothes'),('mindfront_male_trousers_2','Clothes'),('mindfront_shoes_oxford_male','Clothes')],
   drape={'mindfront_knitted_sweater_02':dict(shrink=-.06,bend=4,tension=15,off=.007,mass=.35),'mindfront_male_trousers_2':None},
-  export=dict(crop=.013,fade=.018,shoes='#2b2827',sole='#221d1a',eyes='blue',skin='#bd8a72',top='#2a3444',legs='#34363b',hair='#4b3a2c')),
+  export=dict(crop=.013,shoes='#2b2827',sole='#221d1a',eyes='blue',skin='#bd8a72',top='#2a3444',legs='#34363b',hair='#4b3a2c')),
  # About fifty: short ash blond hair going grey, patterned cardigan, wool trousers, ankle boots.
  'woman2':dict(name='woman_02', sex='f',
   macro=dict(gender=0.0,age=.7,muscle=.42,weight=.56,height=.56,proportions=.6,cupsize=.5,firmness=.4,race=dict(asian=.03,caucasian=.95,african=.02)),
