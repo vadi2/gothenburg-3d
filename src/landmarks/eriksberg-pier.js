@@ -133,7 +133,7 @@ function broad(m) {
 /** An old ferry, round at both ends: saloons on the main deck, tables on the open deck above, an awning amidships. */
 function tables(m) {
   const { s, L, B, deck } = m, y = deck(0), wall = along(m.side, -L * 0.82, L * 0.8, 0.9), a = y + 2.4;
-  s.prism(wall, y - 0.3, a - 0.1, WHITE, WHITE); s.prism(along(m.side, -L * 0.85, L * 0.83, 0.96), a - 0.1, a, WHITE, PALE);
+  s.prism(wall, y - 0.02, a - 0.1, WHITE, WHITE); s.prism(along(m.side, -L * 0.85, L * 0.83, 0.96), a - 0.1, a, WHITE, PALE);
   s.windows(wall, y + 0.95, y + 1.95, PANE, { step: 1.8, gap: 0.6, out: 0.06 });
   s.railing(wall, a, 1.05, ALU);
   s.box(-L * 0.16, L * 0.2, -B * 0.74, B * 0.74, a + 2.3, a + 2.42, NAVY);
