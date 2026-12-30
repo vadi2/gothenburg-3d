@@ -39,6 +39,7 @@ import { ARSENAL, inInnerCity, onTorget } from '../core/street-stone.js';
 import { typeFor } from './shops/catalog.js';
 import { clearLens, dissolve } from '../core/lens-fade.js';
 import { likeMesh } from '../core/warm-programs.js';
+import { wideStop } from './trams/wide-stops.js'; // its shelters are all measured
 
 const TILE = 200;            // m
 const SCRAP = 8;             // m, a kerb without pavement that is shorter and stands alone is left out
@@ -1148,7 +1149,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
     }
     // The map has the real one of many stops, on this side of the street: canopies.js builds that.
     const own = mapped.near(x, z, MAPPED).some(([px, pz]) => Math.hypot(px - x, pz - z) < MAPPED && ((px - cx) * nx + (pz - cz) * nz) > 0);
-    if (spot && !own) { shelters.push(spot); room.add(spot, GLASS); }
+    if (spot && !own && !wideStop(x, z, 1, 0)) { shelters.push(spot); room.add(spot, GLASS); }
   }
   kind(stopPoleGeo(THREE), lambert, stops, { near: fine.stopPoleFine });
   yield;

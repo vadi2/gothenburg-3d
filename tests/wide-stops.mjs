@@ -1,6 +1,9 @@
 // The broad platforms of src/features/trams/wide-stops.js against the tracks and bus lanes of roads.json, without a browser: node tests/wide-stops.mjs
 import { readFileSync } from 'node:fs';
 import { distSqToSegment, flatToXZArray } from '../src/core/geo.js';
+import { pointAt } from '../src/features/tram-platforms.js';
+import { buildNetwork } from '../src/features/trams.js';
+import { tramsBeyond } from '../src/features/trams/beyond.js';
 import { busPlatforms, wideShelters, wideStop } from '../src/features/trams/wide-stops.js';
 
 let failed = 0;
@@ -23,7 +26,12 @@ for (const { w, rows } of platforms) {
 const shelters = wideShelters();
 check('ten shelters', shelters.length === 10, shelters.length);
 for (const { x, z } of shelters) check(`the shelter at ${x.toFixed(0)}, ${z.toFixed(0)} is clear of tracks, lanes and streets`, from(x, z, tracks) > 2.5 && from(x, z, lanes) > 2.6 && from(x, z, streets) > 2.6, [tracks, lanes, streets].map((l) => from(x, z, l).toFixed(2)));
-const one = wideStop(-1689, -119, 0.68, -0.73), other = wideStop(-1729, -82, -0.68, 0.73);
-check('a platform reaches as far whichever way the tram goes', Math.abs(one.back + one.ahead - 58.5) < 0.01 && Math.abs(other.back + other.ahead - 58.5) < 0.01 && one.ahead > 0 && other.ahead > 0, JSON.stringify([one, other]));
+const read = (name) => JSON.parse(readFileSync(new URL(`../public/data/${name}.json`, import.meta.url)));
+const lines = read('tram-lines'), net = buildNetwork(segments, read('meta').extent_m, tramsBeyond(read('beyond-rails').tracks, lines.tunnels), lines.platforms);
+const fronts = net.edges.flatMap((e) => e.stops.map((stop) => { const q = pointAt(e, stop.s); return wideStop(q.x, q.z, q.rz, -q.rx); })).filter(Boolean);
+check('a tram stops there each way', fronts.length === 2, fronts.length);
+for (const { back, ahead } of fronts) check('all of a tram stands at the platform', back > 33 && ahead > 1, `${back.toFixed(1)} m behind its front, ${ahead.toFixed(1)} m ahead`);
+const walls = Object.values(read('plot-edges')).flatMap((d) => d.Lindholmen?.wall ?? d.wall ?? []);
+check('the survey still has the kerb of a platform, for which surveyed-edges.js leaves it out', walls.some((r) => flatToXZArray(r.slice(1)).every((v, i, at) => i % 2 || wideStop(v, at[i + 1], 1, 0))));
 check('any other stop is an ordinary one', wideStop(300, -40, 1, 0) === undefined);
 process.exit(failed ? 1 : 0);
