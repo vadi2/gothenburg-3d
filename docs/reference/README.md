@@ -338,7 +338,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | The hotel by the moat, Grönsakstorget | -42,578 | Houses right since #1157; the square is a café square since #1771 | wall-paintings |
 | Stora Teatern | 290,462 | Right on 084afdcd: seven bays, flat top, lyre, canopy | landmarks-compared |
 | Stigbergstorget, Sjömanskyrkan | -1928,874 | Right since #766; a shed in front of the porch | landmarks-compared |
-| The cathedral | -182,300 | Brick tower, dark green clock storey and dome right since #830; the brick a little smooth, a lawn for a gravel yard with lilac | landmarks-compared |
+| The cathedral | -182,300 | Brick tower, dark green clock storey and dome right since #830; the brick a little smooth; the gravel path has dense bushes on both sides since #958 | landmarks-compared |
 | Saluhallen, Kronhuset | 128,462; -150,-15 | Both houses right since #852; Kronhuset's yard has its setts, cobbles and lanterns since T16's round 30 | landmarks-compared |
 | The lookout tower in Slottsskogen | -1369,1612 | Right since #809 | landmarks-compared |
 | The park hotel on Avenyn, Bältespännarparken | 610,1000, 45 m up; 430,575, 70 m up | The hotel is right since T40 rebuilt it; the fountain was not checked | landmarks-compared |
@@ -351,7 +351,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Majorna, Stigberget | -2895,1558; -1500,1196 | On 68a64dd1 seven floors of brick with balconies, and white and yellow slabs; window bands not compared | post-war, walls, trams |
 | Police, Scandinavium, Skånegatan | 1000,208; 1132,850 | Fixed in #582 and #600; the police porch in pink stone is missing | post-war |
 | Högsbo | -1902,3819; -2165,3987; -2977,3746 | Right since #585 | suburbs |
-| Chalmers | 350,1968; 505,2128; 852,2228 | Brick and green copper since #557; on Chalmersplatsen the close rows of windows, white frames and awnings, and the school of architecture with its green slats, are built since | chalmers |
+| Chalmers | 350,1968; 505,2128; 852,2228 | Brick and green copper since #557; on Chalmersplatsen the close rows of windows, white frames and awnings, the hall with its glass front and the school of architecture with its green slats are built since; the book tower was not looked at | chalmers |
 | Näckrosen | 960,1120 | The library and the former court have their roofs, the trees stand close; the music school is a plain block, real broken up by raised strips and a passage under glass; it is being extended ([building sites](building-sites-2026.md)) | chalmers |
 | Näckrosen from the lawn: former court of appeal, library | 1020,1292; 1052,1345 | Both red brick since #1538 | liseberg-inside |
 | Guldheden, Landala | 30,3010; 800,3130 | Fixed in #550 and #574 | chalmers |
@@ -421,7 +421,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Kastellgatan, Skolgatan, Östra Skansgatan | -624,1360; -530,1124; -564,982 | Kastellgatan right since #1517; Skolgatan has its setts and hanging lamps since #1565, its walls partly; Östra Skansgatan mostly right | kastellgatan-haga |
 | Annedal, Brunnsgatan and Västergatan | -460,1532; -432,1491; -326,1524 | Church and shops right since #1736, the slabs since #1773 | annedal-crossing |
 | Stigbergsliden, Masthugget's hill | -1695,872; -1812,862; -1752,1150, 95 m up | Sjömanshuset, the office house with its stepped fronts and no. 12 are built (T39); the hill's rock is still pale (row 81), the balconies of the long house open (row 79) | stigbergsliden |
-| Föreningsgatan, Karl Gustavsgatan | -140,1371; -152,1380; 97,1321; 71,1238 | The villas and the yellow brick block are built since #1905; left are the houses on Södra Viktoriagatan (row 84) | foreningsgatan-karl-gustavsgatan |
+| Föreningsgatan, Karl Gustavsgatan | -140,1371; -152,1380; 97,1321; 71,1238 | The villas and the yellow brick block are built since #1905; left are the houses on Södra Viktoriagatan and the ground floors and attic of the yellow blocks (row 84) | foreningsgatan-karl-gustavsgatan |
 | Stora Katrinelund | 1269,284; 1269,383; 1262,430 | Manor, wings, granary and cistern right since T40 built them; the yard's iron fence is missing, and the hill is an even slope | stora-katrinelund, city-parks |
 | Park49, Parkgatan 49 | 700,285; 747,250; 731,280 | Low green body with white wavy screens, pale tall one with its point over the roof: right since T40 built them; the platform under the point is missing | park49 |
 | Fogelbergsparken, Molinsparken, Vasakyrkan | -121,1268; -150,1262; 222,1112; 330,1104 | Black iron fence and lookout tower stand now, but a wood on grass for rock and sand (row 94); Molinsparken a closed group of old trees since #2085 | city-parks |
@@ -434,10 +434,10 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Kvillebäcken and Backaplan | -735,-1230, 170 m up; -715,-1597; -800,-1870 | Halls, tower, sign tower and the houses by the creek are built (T36); the path by the milestone is left (row 104) | backaplan |
 | Slottsskogen's hills, zoo and west | -1445,2400; -1957,2255; -1580,2230 straight down; -1163,2428 | Zoo right from above, pines and birches right since #2505; left are the trunks (row 105) and the brook (row 106) | slottsskogen-parts |
 | Borgen on Godhemsberget | -2060,1880, 175 m up; -2085,1552 | Rebuilt; the hill behind is brown-green heath, real much bare rock, no flagpole (row 103) | godhemsberget |
-| Linnégatan 64 to 66 | -856,1714 | Right since #1889: orange brick, shops below | linnegatan |
-| Linnégatan 40 | -893,1338 | Right since #1889: orange-brown brick, stone bands, bay, front garden | linnegatan |
+| Linnégatan 64 to 66 | -856,1714 | Built since #1889: orange-brown brick between white bands, red roof with tall gables, glazed balconies; the raised garden in front is left out | linnegatan |
+| Linnégatan 40 | -893,1338 | Built since #1889: pale yellow-orange brick over a striped plaster ground floor, corner turret under a black dome and spire; the front garden is left out | linnegatan |
 | Bäckebron from the square | -868,1824 | Built as a model since 26 December (T47): corner front, raised wall, bays, balconies | linnegatan |
-| Väderkvarnsgatan, Kvilleskolan | -1101,-1177; -1050,-1192 | Both built since; whether the row of limes along the path is there was not settled | vaderkvarnsgatan-kvilleskolan |
+| Väderkvarnsgatan, Kvilleskolan | -1101,-1177; -1050,-1192 | Both built since; whether the hedge and the row of limes along the path are there was not settled | vaderkvarnsgatan-kvilleskolan |
 | Head of Eriksberg's dock, the old slipway | -3440,800; -3330,1480, 260 m up | The tower right since #1774, the slipway built since ([its page](eriksberg-slipway.md)); the river too green from the air (row 41) | krokangsparken-varvindsgatan |
 | Gråberget: Seglaregatan, Kabelgatan | -2855,1850; -2553,1795; -2718,1543 | Built since from these photos (T39) | graberget |
 | Klippan: the manor house and the yard | -3328,1868; -3400,1935 | The manor is built since (T23); the gravel yard too (T42); office, flats and the quarter behind them built from photos (T39) | klippan-manor |
@@ -467,7 +467,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Slottsberget's lanes | -2154,312; -2232,311; -2237,375 | Right since #1656, but for the wall of big stones on the lane down to the river | lindholmen-wooden-streets |
 | Förmansgatan, Lindholmstorget, Bonnabacken, Gjutaregatan | -2141,160; -2128,247; -2110,69; -2042,-28 | Houses and fences right since #1656; Lindholmstorget is a lawn, real a gravel playground | lindholmen-wooden-streets |
 | Majvallen | -1868,1978; -1893,1983 | Red wooden club house and hut, mast and fences built since (T39); what is left stands on its page | majvallen |
-| Hisingsbron, view down the river | 24,-822 | Masthugget's hill and church stand out since #2435 | river-front, sky-and-light |
+| Hisingsbron, view down the river | 24,-822 | Masthugget's hill and church stand out since #2435, still paler than real | river-front, sky-and-light |
 | Lunden, Gårda's hill, Kallebäck, Gamlestaden | 2420,120; 2005,-270; 3023,3048; 2584,-2200 | Walls and roofs right since #483; yards still open lawn | suburbs |
 | Gårda | 1571,864; 1507,850 | River dark green behind a stone parapet with posts and chain; walls show some wear | houses, water |
 | River and opera | -200,-640 | Water too rough and hardly mirrors anything; the opera was fixed in #406 | water, walls |
