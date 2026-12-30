@@ -1,13 +1,13 @@
 // Göteborgs domkyrka, 1815 (architect Carl Wilhelm Carlberg): yellow Flensburg brick with sandstone, four columns the full
 // height of the front, a square tower, and on top of it a clock storey, a dome and a lantern in dark copper; 52.85 m to the cross.
 // The plan follows the map. Heights, openings and mouldings of the front and the tower are measured in a photo of May 2023 on
-// the city's own guide pages, the nave roof in one taken from the tower. That the long sides have round-arched recesses, and the arms
+// the city's own guide pages, the nave roof in the city's aerial photo of 2025. That the long sides have round-arched recesses, and the arms
 // pediments without columns, is said in a report of the city museum (2021:09); how large their windows are is a guess.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
 const BRICK = paint('#a8967d', 'yellow'), WORN = paint('#9c8f7c', 'yellow'), RECESS = paint('#9b886f', 'yellow'), STONE = paint('#cfbd9c', 'ochre'), SHADE = paint('#b7a486', 'ochre'), PLASTER = paint('#d2b893', 'ochre'), DRUM = paint('#c6b7a4', 'ochre'), JOINT = paint('#a39482', 0), FOOT = paint('#85776a', 'granite');
-const DARK = paint('#58635f', 'copper'), WALL = paint('#616d6c', 0), GREEN = paint('#6b887d', 0), DOME = paint('#6d7f77', 'copper'), ARMS = paint('#7fa793', 'copper'), NAVE = paint('#6a6560', 0), SEAM = paint('#4b4744', 0);
+const DARK = paint('#58635f', 'copper'), WALL = paint('#616d6c', 0), GREEN = paint('#6b887d', 0), DOME = paint('#6d7f77', 'copper'), ARMS = paint('#7fa793', 'copper'), NAVE = paint('#878d8c', 'copper'), SEAM = paint('#5b625f', 0);
 const LOUVRE = paint('#3b302a', 0), SASH = paint('#8f9a98', 0), DOOR = paint('#6d7683', 0), IRON = paint('#5d8a7d', 0), PIPE = paint('#3d4441', 0);
 
 const MID = 0.35, FRONT = -5.9, SILL = 1.1, FRIEZE = 12.1, CORNICE = 14.6, ATTIC = 20.1, SHAFT = 31.2, DECK = 32.9, CLOCK = 41.5;
@@ -181,19 +181,18 @@ function church(p, f, drop, ground) {
   p.lathe([[1.15, 50.3], [1.4, 50.4], [1.62, 50.6], [1.62, 50.75], [1.3, 50.95], [0.8, 51.25], [0.25, 51.4], [0.1, 51.5]], 16, GREEN, cx, 0, MID);
   p.ball(0.27, C.gold, cx, 51.68, MID); p.box(0.12, 1.05, 0.12, C.gold, cx, 52.32, MID); p.box(0.12, 0.12, 0.72, C.gold, cx, 52.45, MID);
 
-  // Nave roof: dark sheet in slanting courses, hipped round the choir, with low rounded roof lights.
+  // Nave roof, hipped round the choir: green copper next to the tower, grey sheet beyond, and eleven low rounded roof windows (the city's aerial photo of 2025).
   const RIDGE = 20.2, EAVE = CORNICE, z0 = -12.6, z1 = 13.3, end = 42.6, lip = p.grow(APSE, 0.62), slope = (z) => EAVE + ((RIDGE - EAVE) * (z < MID ? z - z0 : z1 - z)) / (z < MID ? MID - z0 : z1 - MID);
-  f.quad(NAVE, [6.9, EAVE, z0], [end, EAVE, z0], [end, RIDGE, MID], [6.9, RIDGE, MID], [0, 1, 0]); f.quad(NAVE, [6.9, EAVE, z1], [end, EAVE, z1], [end, RIDGE, MID], [6.9, RIDGE, MID], [0, 1, 0]);
+  for (const [hex, a, b] of [[ARMS, 6.9, 18], [NAVE, 18, end]]) for (const z of [z0, z1]) f.quad(hex, [a, EAVE, z], [b, EAVE, z], [b, RIDGE, MID], [a, RIDGE, MID], [0, 1, 0]);
   const rim = [[end, z0], ...lip.slice(1, -1), [end, z1]];
   for (let i = 1; i < rim.length; i++) f.tri(NAVE, [rim[i - 1][0], EAVE, rim[i - 1][1]], [rim[i][0], EAVE, rim[i][1]], [end, RIDGE, MID], [0, 1, 0]);
-  for (const s of [-1, 1]) {
-    const e = s < 0 ? z0 : z1, run = Math.abs(MID - e), lean = run / 0.42; // how far a course travels along the ridge from eaves to ridge
-    for (let x = 6.9 - lean; x < end; x += 1.5) {
-      const t0 = Math.max(0, (6.9 - x) / lean), t1 = Math.min(1, (end - x) / lean), q = (t, o) => { const z = e + (MID - e) * t; return [x + lean * t + o, slope(z) + 0.03, z]; };
-      if (t1 - t0 > 0.02) f.quad(SEAM, q(t0, -0.08), q(t0, 0.08), q(t1, 0.08), q(t1, -0.08), [0, 1, 0]);
-    }
-    for (const x of [10, 35, 41]) { const z = MID + s * 7, y = slope(z); for (let i = 0; i < 6; i++) { const a = (Math.PI * i) / 6, c = (Math.PI * (i + 1)) / 6, q = (k, d) => [x - Math.cos(k) * 0.75, y + Math.sin(k) * 0.6, z + s * (d ? 0 : -1.4)]; f.quad(NAVE, q(a, 1), q(c, 1), q(c, 0), q(a, 0), [-Math.cos((a + c) / 2), 1, 0]); f.tri(LOUVRE, [x, y, z], q(a, 1), q(c, 1), [0, 0, s]); } }
-  }
+  /** A roof window whose front stands at (x, y, z) and looks down the slope, along (nx, nz). */
+  const roofWindow = (hex, x, y, z, nx, nz) => {
+    const q = (k, d) => [x + nz * Math.cos(k) * 0.75 - nx * d, y + Math.sin(k) * 0.6, z - nx * Math.cos(k) * 0.75 - nz * d];
+    for (let i = 0; i < 6; i++) { const a = (Math.PI * i) / 6, c = a + Math.PI / 6, m = Math.cos((a + c) / 2); f.quad(hex, q(a, 0), q(c, 0), q(c, 1.4), q(a, 1.4), [nz * m, 1, -nx * m]); f.tri(LOUVRE, [x, y, z], q(a, 0), q(c, 0), [nx, 0, nz]); }
+  };
+  for (const s of [-1, 1]) for (const [hex, x] of [[ARMS, 9.4], [ARMS, 15.4], [NAVE, 33.8], [NAVE, 39.7]]) roofWindow(hex, x, slope(MID + s * 7), MID + s * 7, 0, s);
+  for (const a of [-1.15, 0, 1.05]) { const c = Math.cos(a), s = Math.sin(a), far = 1 / Math.hypot(c / 10.4, s / 12.6), r = far * 0.55; roofWindow(NAVE, end + c * r, RIDGE - (RIDGE - EAVE) * 0.55, MID + s * r, c, s); }
   p.limb([6.9, RIDGE, MID], [end, RIDGE, MID], 0.12, 0.12, SEAM, 6);
 
   // The arms: green roofs lower than the nave, and a pediment at each end over a door with a half-round window.
@@ -202,7 +201,7 @@ function church(p, f, drop, ground) {
     const g = s * 20.5, w = [ax, g, 0, s];
     for (const k of [-1, 1]) f.quad(ARMS, [ax + k * (half + 0.62), EAVE, g], [ax + k * (half + 0.62), EAVE, MID], [ax, apex, MID], [ax, apex, g], [0, 1, 0]);
     f.tri(BRICK, [ax - half, EAVE, g], [ax + half, EAVE, g], [ax, apex, g], [0, 0, s]); pediment([ax, g + s * 0.02, 0, s], half + 0.62, CORNICE, apex + 0.1, 0.3);
-    for (const x of [ax - 3, ax + 3]) p.box(0.7, 0.9, 0.7, SEAM, x, 16.6, s * 16.5);
+    for (const [d, back] of s < 0 ? [[2.5, 2], [4.4, 3.1]] : [[2.8, 4.3], [4.5, 6]]) p.box(0.6, 0.7, 0.5, SEAM, ax + d, apex - ((apex - EAVE) * d) / (half + 0.62) + 0.15, g - s * back); // two small lights on the east slope
     const low = ground(ax, g + s * 0.8), step = Math.max(...[-1.5, 0, 1.5].map((k) => ground(ax + k, g + s * 1.3))) + 0.3;
     f.window(...w, step, 1.9, 3, { frame: STONE, fw: 0.35, out: 0.2, glass: DOOR, bars: [1, 1], door: true, fan: false, bar: DOOR }); f.block(...w, 3.3, step + 3.4, step + 3.6, 0.45, STONE);
     f.window(...w, 7, 3.4, 1.7, { ...GLAZED, arch: true, bars: [3, 0] }); f.window(...w, 9.9, 1.9, 1.1, { ...GLAZED, bars: [2, 1] });
