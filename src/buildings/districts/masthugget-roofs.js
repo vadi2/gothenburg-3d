@@ -28,7 +28,7 @@ export const LOOKS = {
   },
   // One long house with seven stair heads, the cells between them
   sevenStairs: {
-    style: LAMELLA, walls: ['#e6e4df'], foot: [3.6, '#8b8a86'], roof: 'flat', cap: '#c9cccd', deck: ['#4a5663'], noPlant: 1,
+    style: LAMELLA, walls: ['#e6e4df'], foot: [3.6, '#8b8a86'], roof: 'flat', cap: '#c9cccd', deck: ['#535b64'], noPlant: 1,
     solar: { at: [
       [-1224.4, 1499.2, -1214.4, 1497.5, 3.6], [-1233.6, 1504.5, -1223, 1503, 5],
       [-1213.4, 1508.4, -1212.4, 1515, 4.6], [-1211.6, 1520.6, -1209.8, 1533, 4.8], [-1209, 1539, -1207.4, 1551.2, 4.8], [-1206.4, 1557.2, -1204.8, 1569.4, 4.8], [-1204, 1575.2, -1202.2, 1587.4, 4.8], [-1201.6, 1593.2, -1200, 1604, 4.8], [-1199, 1612, -1197, 1618, 4.4],
