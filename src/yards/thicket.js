@@ -43,6 +43,8 @@ const HOLLOWS = [
 ];
 // Banks grown over with low brush, read off the city's aerial photo of 2025, without trees of their own.
 const BANKS = [
+  // Vasaparken, the steep edge above the cars parked on Götabergsgatan
+  [358, 966, 366, 966.5, 383, 988, 399, 1006, 412, 1023, 423, 1040, 418, 1042, 405, 1030, 392, 1015, 378, 997, 366, 984],
   // Molinsgatan, along the top of the wall below the university house
   [362, 1242.5, 367, 1242, 373, 1253, 374.5, 1262, 371, 1261.5, 366.5, 1251.5], [380, 1275.5, 383.5, 1274, 387, 1284, 391, 1296, 392.5, 1301.5, 389, 1296, 383.5, 1284],
   // Plejadgatan, Lindholmen (docs/reference/lindholmen-wooden-streets.md): on both sides of the long stair, and below the houses
