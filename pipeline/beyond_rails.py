@@ -25,7 +25,8 @@ CLASSES = ("standard_gauge", "tram")
 JOIN, EASE = 8.0, 60.0                 # m that the city's end of a track may lie beside ours (it was smoothed), and the length over which ours goes over to it
 SHORT = 15.0                           # m: a shorter piece that touches nothing is left out
 JOG = 1.0                              # m: points of a line that lie nearer together than this are one
-COVERED = shapely.Point(3012, -5752).buffer(30)  # tracks of the trams that the map calls a tunnel, though they run in the open, below the station of Mölndal
+# Tracks of the trams that the map calls a tunnel, though the game shows them: below the station of Mölndal, and below two streets that the land here has at the height of the track (Biskopsgården, Nymånegatan).
+OPEN = shapely.union_all([shapely.Point(x, y).buffer(r) for x, y, r in ((3012, -5752, 30), (-4176, 602, 30), (3754, 4018, 32))])
 FINE = 0.1                             # m that a line may differ from the map's
 
 
@@ -54,7 +55,7 @@ def pieces(rows):
         for a, b in zip(cuts, cuts[1:]):
             here = set().union(*(v for c, d, v in rules if c <= a and b <= d))
             piece = shapely.ops.substring(g, a, b, normalized=True)
-            if here & {"is_under_construction", "is_abandoned", "is_disused"} or "is_tunnel" in here and not COVERED.contains(piece):
+            if here & {"is_under_construction", "is_abandoned", "is_disused"} or "is_tunnel" in here and not OPEN.contains(piece):
                 continue
             for line in shapely.get_parts(piece.intersection(LAND).difference(CLIP)):
                 if line.geom_type == "LineString" and line.length > 0.5:
