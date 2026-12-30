@@ -12,7 +12,7 @@ import { ASPHALT_GREY, ASPHALT_TINT, asphaltAge } from '../core/asphalt-look.js'
 import { ARSENAL, fromArsenal, GREY_ARCS, settStreet } from '../core/street-stone.js';
 
 const N = 512; // px per side of the pattern
-const PHOTOS = ['asphalt-worn', 'asphalt-new', 'gravel', 'setts', 'concrete-slabs', 'setts-arcs', 'granite-slabs', 'cobbles']; // core/materials.js; the pattern is there until they arrive
+const PHOTOS = ['asphalt-worn', 'asphalt-new', 'gravel', 'setts', 'concrete-slabs', 'setts-arcs', 'granite-slabs', 'cobbles', 'ballast']; // core/materials.js; the pattern is there until they arrive
 
 export default {
   name: 'street-surfaces',
@@ -389,8 +389,9 @@ const COMMON = (deep) => /* glsl */`
     vec4 far = textureLod(noise, vStreet * 0.0063, 0.0), mid = textureLod(noise, vStreet * 0.037, 0.0), fine = texture2D(noise, vStreet * 0.23);
     float wet = smoothstep(0.52, 0.76, 0.6 * far.y + 0.3 * mid.z + 0.1 * fine.y), driven = smoothstep(0.32, 0.7, 0.55 * mid.x + 0.45 * far.x);
     vec3 c = reddish > 0.3 ? mix(vec3(0.262, 0.207, 0.176), vec3(0.318, 0.258, 0.225), driven) : mix(vec3(0.215, 0.205, 0.188), vec3(0.262, 0.253, 0.236), driven);
-    c *= (0.4 + 0.62 * asphalt(0.0, 2)) * (0.84 + 0.3 * fine.x) * (1.0 - 0.3 * wet);
-    if (reddish < 0.15) c *= 0.72; // between railway tracks: two thirds as bright as a street in the sun, on the aerial photo
+    bool rails = reddish < 0.15;
+    c *= (0.4 + 0.62 * asphalt(0.0, rails ? 8 : 2)) * (0.84 + 0.3 * fine.x) * (1.0 - 0.3 * wet);
+    if (rails) c *= 0.72; // between railway tracks: two thirds as bright as a street in the sun, on the aerial photo
     float weeds = smoothstep(0.6, 0.7, 0.5 * far.w + 0.3 * mid.w + 0.2 * fine.z) * smoothstep(0.4, 0.6, fine.w);
     return mix(c, vec3(0.16, 0.165, 0.075) * (0.7 + 0.6 * fine.z), 0.6 * weeds * (1.0 - driven));
   }
