@@ -12,7 +12,7 @@ import { arch } from './two-bricks.js';
 
 const flat = (h) => paint(h, 0), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper');
 const WALL = paint('#b49a7c', 'brickLit'), HEAD = paint('#9d8364', 'brickLit'), PLAIN = brick('#b39a7d'), COURSE = brick('#9d8365'), EAST = brick('#b48b69'), PLINTH = paint('#8d8371', 'step');
-const ROOF = paint('#777f88', 36), LEAD = sheet('#7d868a'), DARK = sheet('#4d5356'), FELT = paint('#5c6063', 'roofing'), GREEN = sheet('#6c9384');
+const ROOF = paint('#777f88', 36), LEAD = sheet('#7d868a'), DARK = sheet('#4d5356'), FELT = paint('#5c6063', 'roofing'), PALE = paint('#7f868a', 'roofing'), GREEN = sheet('#6c9384');
 const SASH = flat('#38403f'), STEEL = flat('#2c3032'), IRON = flat('#25282a'), VERANDA = paint('#54423a', 'wood'), CANVAS = flat('#b9ad97'), LINING = flat('#978c76'), BLUE = flat('#2b4666'), STONE = flat('#8b8370');
 const NEON = paint('#b9dcec', 138), GLOW = paint('#4f93c4', 170), LINE = paint('#f4efe2', 42); // the name in blue tubes; a line of light under the eaves, also the clock's dial
 
@@ -55,9 +55,9 @@ function station(p, f, drop) {
   // The wings step back behind their verandas; the roof runs from the middle into the corner houses.
   for (const s of [-1, 1]) {
     const x0 = s < 0 ? -21.3 : 11, x1 = s < 0 ? -7.5 : 25.25, c = s < 0 ? -13.9 : 17.6, w = rect(x0, x1, -16, -4.1), e = edges(w)[2];
-    f.walls(w, 0, WING, PLAIN); f.hip(x0 - 0.7, x1 + 0.7, -16, -4.1, WING, 12, ROOF, { over: 0.4, end: 0, wall: PLAIN }); // its ends lie inside the roofs beside it
+    f.walls(w, 0, WING, PLAIN); wingRoof(p, f, x0 - 0.7, x1 + 0.7, s); // its ends lie inside the roofs beside it
     for (let i = -2; i <= 2; i++) { f.window(c + i * 2.4, -4.1, ...FRONT, 5.4, 1.15, 1.5, upper); hood(f, c + i * 2.4, -4.1, FRONT, 6.6, 0.85); }
-    f.band(w, WING - 0.14, WING, 0.42, DARK); f.band(w, 5.02, 5.14, 0.06, COURSE); toothing(f, e, WING - 0.5);
+    f.block(c, -4.1, ...FRONT, x1 - x0, WING - 0.14, WING, 0.42, DARK); f.band(w, 5.02, 5.14, 0.06, COURSE); toothing(f, e, WING - 0.5);
     veranda(f, s < 0 ? -21.1 : 11.2, s < 0 ? -7.7 : 25.05, s, drop, lower);
     // The corner house: two bays wide, its ridge running back from the square.
     const [a0, a1] = s < 0 ? [-27.4, -21.1] : [25.05, 31.4], h = rect(a0, a1, -16, -1.2), E = edges(h), F = E[2], m = (a0 + a1) / 2;
@@ -72,6 +72,15 @@ function station(p, f, drop) {
     cresting(f, [m, -4.1], [m, -13.1], 13.86); finial(p, [m, -4.1], 13.8, 1.1); finial(p, [m, -13.1], 13.8, 1.1);
   }
   for (const [x, z] of [[-14.4, -12.8], [18.1, -12.8]]) f.chimney(x, z, 10, 13.2, 0.9, 1.4, COURSE);
+}
+
+/** The roof of a wing: pale sheet towards the square, behind its ridge flat and dark, with a few roof windows. */
+function wingRoof(p, f, a, b, side) {
+  const Y = 11.7, z0 = -16, z1 = -9.2, z2 = -3.7;
+  f.quad(ROOF, [a, WING, z2], [b, WING, z2], [b, Y, z1], [a, Y, z1], [0, 1, 1]); f.quad(FELT, ...rect(a, b, z0, z1).map(([x, z]) => [x, Y, z]), [0, 1, 0]);
+  f.quad(PLAIN, [a, WING, z0], [b, WING, z0], [b, Y, z0], [a, Y, z0], [0, 0, -1]); f.block((a + b) / 2, z0, 0, -1, b - a, Y - 0.16, Y, 0.2, DARK);
+  for (const [x, d] of [[a, -1], [b, 1]]) { f.quad(PLAIN, [x, WING, z0], [x, WING, z1], [x, Y, z1], [x, Y, z0], [d, 0, 0]); f.tri(PLAIN, [x, WING, z1], [x, WING, z2], [x, Y, z1], [d, 0, 0]); }
+  for (const k of [-1, 0, 1]) p.box(1.05, 0.24, 1.7, STEEL, (a + b) / 2 + side * 3.4 + k * 1.5, Y + 0.12, -12.4);
 }
 
 /** Brick walls on a stone foot, with the two courses between the floors. */
@@ -223,16 +232,18 @@ function east(p, f, drop, o) {
   }
 }
 
-/** The old train hall behind, a waiting hall today: low walls, a wide roof and on it the long light with glass to the north. */
+/** The old train hall behind, a waiting hall today: low walls, a flat roof of felt in several fields, and on it the long light with glass to the north. */
 function hall(p, f, drop, o) {
   const ring = rect(-43.3, 47.6, -45.9, -16.3), link = rect(-31.3, -27.2, -16.5, -7.7), [, right, , left] = edges(ring);
   for (const [r, y] of [[ring, 6], [link, 5.4]]) { f.band(r, -drop, 0.42, 0.08, PLINTH); f.walls(r, 0.42, y, PLAIN); f.band(r, y - 0.55, y - 0.45, 0.08, COURSE); f.band(r, y - 0.14, y + 0.05, 0.2, DARK); }
   f.quad(FELT, ...link.map(([x, z]) => [x, 5.38, z]), [0, 1, 0]);
-  f.hip(-43.3, 47.6, -45.9, -16.3, 6, 9.4, LEAD, { over: 0.15, end: 10 });
+  // The fields of the roof lie at slightly different heights: mid-grey towards the square, darker behind the light, ribbed sheet in the south-west corner.
+  for (const [r, y, hex] of [[rect(-43.3, 47.6, -31, -16.3), 6.02, PALE], [rect(-43.3, 47.6, -45.9, -31), 6.02, FELT], [rect(33.6, 47.2, -31.4, -16.7), 6.4, PALE], [rect(-42.9, -29.4, -27.4, -16.7), 6.3, LEAD], [rect(-12, 33.6, -45.5, -35.6), 6.45, FELT]]) { f.walls(r, 6, y, DARK); f.quad(hex, ...r.map(([x, z]) => [x, y, z]), [0, 1, 0]); }
+  for (const [x, z, y] of [[-20, -21.5, 6.02], [-9, -23.6, 6.02], [14, -22.4, 6.02], [24.5, -20.6, 6.02], [29, -20.6, 6.02], [37, -21.6, 6.4], [42, -20.4, 6.4], [-36, -38, 6.02], [-25, -39.5, 6.02], [2, -40, 6.45], [21, -41.5, 6.45]]) p.box(1.1, 0.4, 1.1, STEEL, x, y + 0.2, z);
   const x0 = -29, x1 = 33, z0 = -35, z1 = -27, m = (z0 + z1) / 2, light = rect(x0, x1, z0, z1);
-  f.walls(light, 7.6, 10.2, DARK); f.row(edges(light)[2], 24, 9.1, 2.1, 0.85, { ...o, arch: false, bars: [2, 0], depth: 0.08, lit: 1 });
-  f.hip(x0, x1, z0, z1, 10.2, 12.2, DARK, { over: 0.2, end: 0, wall: DARK });
-  const pane = (z) => 10.24 + ((z - z0 + 0.2) * 2) / (m - z0 + 0.2), a = z0 + 0.2, b = m - 0.15; // 4 cm over the slope of that roof
+  f.walls(light, 6, 8.6, DARK); f.row(edges(light)[2], 24, 7.5, 2.1, 0.85, { ...o, arch: false, bars: [2, 0], depth: 0.08, lit: 1 });
+  f.hip(x0, x1, z0, z1, 8.6, 10.6, DARK, { over: 0.2, end: 0, wall: DARK });
+  const pane = (z) => 8.64 + ((z - z0 + 0.2) * 2) / (m - z0 + 0.2), a = z0 + 0.2, b = m - 0.15; // 4 cm over the slope of that roof
   f.quad(C.cabGlass, [x0 + 0.3, pane(a), a], [x1 - 0.3, pane(a), a], [x1 - 0.3, pane(b), b], [x0 + 0.3, pane(b), b], [0, 1, -0.5]);
   for (const [e, n] of [[left, 8], [right, 6], [edges(link)[3], 3]]) f.row(e, n, 1, 1.6, e.len > 12 ? 4.1 : 3.4, { ...o, margin: e.len > 12 ? 1 : 0.6 });
   // Towards Nils Ericsonsplatsen a canopy of green copper runs along the whole end.

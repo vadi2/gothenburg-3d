@@ -1,16 +1,17 @@
 // The north side of Gustaf Adolfs torg between Börsen and Rådhuset: Stadshuset (the main guard of the 1750s, raised in
 // the 1820s) and Wenngrenska huset. Outlines come from the map data; storeys, axes, heights and colours were measured in
-// two photos of the fronts, the depth of the portico in a plan of the ground floor, the roofs in the city's aerial photo of 2025: grey sheet towards
-// the square, orange tiles behind, and a glass roof over Wenngrenska huset's yard, whose height is a guess like the backs and the arms.
+// two photos of the fronts, the depth of the portico in a plan of the ground floor, the roofs' colours in an aerial photo.
+// The backs, the arms and the height of the glass over Wenngrenska's court are guesses.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, rect } from './facade.js';
 
 const plaster = (hex) => paint(hex, 'ochre'), metal = (hex) => paint(hex, 'copper');
 const YELLOW = plaster('#e4c793'), WHITE = plaster('#dedcd5'), PALE = plaster('#d3d2cc'), JOINT = paint('#b9b6ac', 0);
-const TILES = paint('#b36f50', 'tile'), SHEET = paint('#7a797e', 'roofing'), LOWER = paint('#7d838a', 'roofing'), YARD = paint('#5d7183', 'pane'), GREEN = metal('#7f9f90'), ZINC = metal('#54595b'), POT = paint('#a79b83', 'brick');
+const TILES = paint('#b5673f', 'tile'), SHEET = metal('#7d858d'), PALER = metal('#918f95'), SHADE = metal('#66727a'), PANE = paint('#6b8ca0', 'pane'), GREEN = metal('#7f9f90'), ZINC = metal('#54595b'), POT = paint('#a79b83', 'brick');
 const SASH = paint('#6f7274', 0), RED = paint('#43261f', 0), GATE = paint('#74787b', 'wood'), DOOR = paint('#4c1f1b', 'wood');
 const IRON = paint('#25282b', 0), LAMP = paint('#c8b083', 'paneLit'), BLUE = paint('#3c69a0', 0), POLE = paint('#e4e6e6', 0);
 
+const UP = [0, 1, 0], DOWN = [0, -1, 0];
 const Z = 6.1, DEEP = 2.2; // Stadshuset's front wall, and how far its portico stands out
 const RING = [[-14.8, 20.8], [14.7, 20.8], [14.8, -7.6], [7.4, -7.4], [6.1, -6.1], [6.1, -4.5], [7.5, -3.2], [8.9, -3.2], [8.9, 11.2], [-7, 11.2], [-6.9, -14.5], [-9.2, -14.4], [-9.3, -20.8], [-14.8, -20.7]];
 const STAIR = [2.6, 1.25]; // Wenngrenska huset's steps: half their length, and depth
@@ -71,7 +72,7 @@ function townHall(p, f, drop) {
   }
   for (const x of [-3.6, 0, 3.6]) f.window(x, Z, 0, 1, 6.85, 1.05, 1.75, { ...w, bars: [1, 2], sill: 0.16 });
   for (const y of [11.05, 11.82]) f.block(0, Z, 0, 1, 8.6, y, y + 0.08, 0.04, YELLOW); // blank panel under the eaves
-  // Sheet towards the square and tiles behind, between two gables, with copper along the ridge and the eaves.
+  // Grey sheet towards the square, orange tiles towards the court, with copper along the ridge and the eaves.
   for (const s of [-1, 1]) {
     f.quad(s > 0 ? SHEET : TILES, [-13.3, EAVE, s * (Z + 0.45)], [13.3, EAVE, s * (Z + 0.45)], [13.3, RIDGE, 0], [-13.3, RIDGE, 0], [0, 1, s]);
     f.tri(WHITE, [s * 13.3, EAVE, -Z], [s * 13.3, EAVE, Z], [s * 13.3, RIDGE, 0], [s, 0, 0]);
@@ -83,7 +84,7 @@ function townHall(p, f, drop) {
   f.block(0, Z - 0.3, 0, 1, 12.1, EAVE, 13.15, 0.42, WHITE); f.block(0, Z - 0.3, 0, 1, 12.2, 13.15, 13.22, 0.5, GREEN); f.back(0, Z - 0.3, 0, 1, 12.1, EAVE, 13.2, WHITE);
   { const z = Z + 0.05, y = 13.4;
     f.block(0, z, 0, 1, 3.6, EAVE, y, 0.14, WHITE); round(f, 0, z, 3.6, y, 1.8, 0.14, WHITE, SASH); for (const s of [-1, 1]) f.block(s * 1.9, z, 0, 1, 0.42, y - 0.14, y, 0.3, SASH);
-    f.barrel(-1.85, 1.85, 1, z, y, 1.85, ZINC, 'z', { n: 14 }); for (const s of [-1, 1]) f.quad(ZINC, [s * 1.85, EAVE, z], [s * 1.85, y, z], [s * 1.85, y, 3], [s * 1.85, EAVE, 3], [s, 0, 0]);
+    f.barrel(-1.85, 1.85, 1, z, y, 1.85, GREEN, 'z', { n: 14 }); for (const s of [-1, 1]) f.quad(ZINC, [s * 1.85, EAVE, z], [s * 1.85, y, z], [s * 1.85, y, 3], [s * 1.85, EAVE, 3], [s, 0, 0]);
     p.disc(0.68, SASH, 0, 13.85, z, 0, 1, 0.19); p.disc(0.56, C.glass, 0, 13.85, z, 0, 1, 0.21); for (const k of [-0.2, 0.2]) f.block(0, z, 0, 1, 1.04, 13.83 + k, 13.87 + k, 0.225, SASH);
     p.box(0.4, 0.35, 0.4, WHITE, 0, 15.4, z - 0.2); p.cyl(0.035, 0.07, 6.5, 8, POLE, 0, 18.6, z - 0.2); p.ball(0.11, C.gold, 0, 21.9, z - 0.2); }
   // The portico: open bays under a flat roof on both sides, and a taller arched doorway between them.
@@ -112,7 +113,7 @@ function townHall(p, f, drop) {
   for (const [y, h] of [[0.9, 1.6], [3.75, 1.4], [6.85, 1.75]]) f.row(back, 7, y, 1.05, h, { ...w, bars: [1, 2] });
 }
 
-/** Wenngrenska huset: three white storeys of eleven axes over a granite foot, a low roof, grey towards the streets by the corner and tiled elsewhere, wings round a glazed yard. */
+/** Wenngrenska huset: three white storeys of eleven axes over a granite foot, a low roof of sheet and tiles, wings round a yard under glass. */
 function merchant(p, f, drop) {
   const EAVE = 12.6, RIDGE = 16.1, all = edges(RING), front = all[0], west = all[13], w = { frame: PALE, fw: 0.13, out: 0.07, bar: RED, bars: [1, 2], lit: 0.45, thick: 0.045 };
   f.band(RING, -drop, 0.8, 0.1, C.granite); f.walls(RING, 0.8, EAVE, WHITE); f.band(RING, 0.8, 0.95, 0.07, WHITE);
@@ -129,18 +130,22 @@ function merchant(p, f, drop) {
   for (const i of [2, 7, 9]) if (all[i].len > 6) for (const y of [1.95, 5.6, 9.4]) f.row(all[i], Math.round(all[i].len / 3.4), y, 1.1, 1.8, { ...w, lit: 0.3 });
   // Roofs: hipped at the corner by the street, up against Stadshuset at the other end.
   { const o = 0.47, L = -14.8 - o, r = 14.75, zf = 20.8 + o, zb = 11.2 - o, m = 16;
-    f.quad(SHEET, [L, EAVE, zf], [r, EAVE, zf], [r, RIDGE, m], [L + 5.3, RIDGE, m], [0, 1, 1]); f.quad(TILES, [L, EAVE, zb], [r, EAVE, zb], [r, RIDGE, m], [L + 5.3, RIDGE, m], [0, 1, -1]);
-    f.tri(SHEET, [L, EAVE, zf], [L, EAVE, zb], [L + 5.3, RIDGE, m], [-1, 1, 0]); f.tri(WHITE, [r, EAVE, 20.8], [r, EAVE, 11.2], [r, RIDGE, m], [1, 0, 0]);
+    f.quad(PALER, [L, EAVE, zf], [r, EAVE, zf], [r, RIDGE, m], [L + 5.3, RIDGE, m], [0, 1, 1]); f.quad(TILES, [L, EAVE, zb], [r, EAVE, zb], [r, RIDGE, m], [L + 5.3, RIDGE, m], [0, 1, -1]);
+    f.tri(SHADE, [L, EAVE, zf], [L, EAVE, zb], [L + 5.3, RIDGE, m], [-1, 1, 0]); f.tri(WHITE, [r, EAVE, 20.8], [r, EAVE, 11.2], [r, RIDGE, m], [1, 0, 0]);
     p.limb([L + 5.3, RIDGE, m], [r, RIDGE, m], 0.12, 0.12, GREEN, 6); p.limb([L, EAVE, zf], [r, EAVE, zf], 0.08, 0.08, GREEN, 6); p.limb([L, EAVE, zf], [L, EAVE, -21], 0.08, 0.08, GREEN, 6);
-    f.hip(-14.8, -7, -20.75, 16.5, EAVE, 15.7, TILES, { over: o, end: 3.9 }); f.hip(8.9, 14.75, -7.5, 16.5, EAVE, 15, TILES, { over: o, end: 2.9 });
-    f.quad(SHEET, [L - 0.02, EAVE + 0.09, 4], [L - 0.02, EAVE + 0.09, 17.05], [-10.9, 15.79, 12.6], [-10.9, 15.79, 4], [-1, 1, 0]); f.tri(SHEET, [L - 0.02, EAVE + 0.09, 17.05], [-10.9, EAVE + 0.09, 17.05], [-10.9, 15.79, 12.6], [-0.3, 1, 1]);
-    const stair = [[8.9, -7.55], [7.4, -7.4], [6.1, -6.1], [6.1, -4.5], [7.5, -3.2], [8.9, -3.2]].map(([x, z]) => [x, EAVE + 0.02, z]); for (let i = 1; i < 5; i++) f.tri(ZINC, stair[0], stair[i], stair[i + 1], [0, 1, 0]); }
-  { // The yard's roof: glass on slim bars, and a strip of sheet along the front house.
-    const a = -7, b = 8.9, n = -15, m = 5.2, s = 11.2, y = (z) => 11.2 + ((z - n) / (m - n)) * 0.7, P = (x, z, d = 0) => [x, y(z) + d, z];
-    f.quad(YARD, P(a, n), P(b, n), P(b, m), P(a, m), [0, 1, 0]); f.quad(YARD, P(a, n, -0.06), P(b, n, -0.06), P(b, m, -0.06), P(a, m, -0.06), [0, -1, 0]); f.quad(LOWER, P(a, m, 0.05), P(b, m, 0.05), P(b, s, 0.05), P(a, s, 0.05), [0, 1, 0]); f.quad(WHITE, P(a, m, -0.05), P(b, m, -0.05), P(b, s, -0.05), P(a, s, -0.05), [0, -1, 0]);
-    for (let i = 0; i <= 12; i++) { const x = a + ((b - a) * i) / 12; p.limb(P(x, n), P(x, m), 0.04, 0.04, PALE, 4); } for (let i = 0; i <= 6; i++) { const z = n + ((m - n) * i) / 6; p.limb(P(a, z), P(b, z), 0.05, 0.05, PALE, 4); }
-    f.block((a + b) / 2, n + 0.1, 0, -1, b - a, y(n) - 0.35, y(n) + 0.05, 0.2, ZINC); f.back((a + b) / 2, n + 0.1, 0, -1, b - a, y(n) - 0.35, y(n) + 0.05, ZINC);
-    for (const s of [-1, 1]) { f.quad(ZINC, [a, 8.6, n], [b, 8.6, n], [b, y(n), n], [a, y(n), n], [0, 0, s]); f.quad(ZINC, [b, 8.6, n], [b, 8.6, -7.4], [b, y(-7.4), -7.4], [b, y(n), n], [s, 0, 0]); } }
+    // The west wing: grey sheet for 15 m from the corner, then tiles, and copper at the far end. The east wing is all tiles.
+    { const x0 = -14.8 - o, x1 = -7 + o, x = -10.9, top = 15.7, z0 = -20.75 - o, z1 = -16.85, on = (hex, u, a, b) => f.quad(hex, [u, EAVE, a], [u, EAVE, b], [x, top, b], [x, top, a], UP);
+      on(SHADE, x0, 5.8, 16.5); on(TILES, x0, z1, 5.8); on(TILES, x1, z1, 16.5);
+      f.tri(GREEN, [x0, EAVE, z0], [x1, EAVE, z0], [x, top, z1], UP); for (const u of [x0, x1]) f.tri(GREEN, [u, EAVE, z0], [u, EAVE, z1], [x, top, z1], UP); f.quad(WHITE, [x0, EAVE, z0], [x1, EAVE, z0], [x1, EAVE, 16.5], [x0, EAVE, 16.5], DOWN); }
+    f.hip(8.9, 14.75, -7.5, 16.5, EAVE, 15, TILES, { over: o, end: 2.9 }); }
+  // The yard's roof: glass in long panes, by the front wing a strip of sheet, and a glazed wall at its open north end.
+  { const y = EAVE + 0.06, [x0, x1] = [-6.95, 8.9], n = 13;
+    f.quad(SHEET, [x0, y, 5], [x1, y, 5], [x1, y, 11.2], [x0, y, 11.2], UP);
+    f.quad(PANE, [x0, y, -7.5], [x1, y, -7.5], [x1, y, 5], [x0, y, 5], UP); f.quad(PANE, [x0, y, -14.45], [7.4, y, -14.45], [7.4, y, -7.5], [x0, y, -7.5], UP);
+    f.quad(PANE, [x0, 8, -14.45], [7.4, 8, -14.45], [7.4, y, -14.45], [x0, y, -14.45], [0, 0, -1]); f.quad(PANE, [7.4, 8, -14.45], [7.4, 8, -7.4], [7.4, y, -7.4], [7.4, y, -14.45], [1, 0, 0]);
+    f.quad(PANE, [x0, y, -7.5], [x1, y, -7.5], [x1, y, 11.2], [x0, y, 11.2], DOWN); f.quad(PANE, [x0, y, -14.45], [7.4, y, -14.45], [7.4, y, -7.5], [x0, y, -7.5], DOWN);
+    for (let i = 1; i < n; i++) { const x = x0 + ((x1 - x0) * i) / n; f.quad(ZINC, [x - 0.05, y + 0.02, x > 7.4 ? -7.5 : -14.45], [x + 0.05, y + 0.02, x > 7.4 ? -7.5 : -14.45], [x + 0.05, y + 0.02, 5], [x - 0.05, y + 0.02, 5], UP); }
+    for (const z of [-10, -5, 0]) f.quad(ZINC, [x0, y + 0.02, z - 0.05], [z < -7.5 ? 7.4 : x1, y + 0.02, z - 0.05], [z < -7.5 ? 7.4 : x1, y + 0.02, z + 0.05], [x0, y + 0.02, z + 0.05], UP); }
   for (const x of [2.6, 7]) f.chimney(x, 15.6, 15, 17.5, 1.05, 1.05, POT);
   for (const z of [-3, -13]) f.chimney(-10.9, z, 14.5, 17, 1.05, 1.05, POT);
   p.box(0.9, 0.12, 0.8, ZINC, 7.9, 14.05, 18.95); p.cyl(0.035, 0.07, 8, 8, POLE, -0.2, 17.2, 19.4); p.ball(0.11, C.gold, -0.2, 21.25, 19.4); p.box(0.4, 0.5, 0.4, ZINC, -0.2, 14, 19.4);
