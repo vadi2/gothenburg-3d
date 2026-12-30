@@ -1009,7 +1009,8 @@ class Builder {
   }
   /** A raised panel on joinery whose face is `d` from the wall: four slanting edges, which catch the light, round a flat middle. */
   panel(u0, u1, y0, y1, d, color) {
-    const e = 0.03, D = d + 0.02, shade = '#' + this.c2.set(color).multiplyScalar(0.8).getHexString(), a = [[u0, y0, d], [u1, y0, d], [u1, y1, d], [u0, y1, d]], b = [[u0 + e, y0 + e, D], [u1 - e, y0 + e, D], [u1 - e, y1 - e, D], [u0 + e, y1 - e, D]];
+    const shade = '#' + this.c2.set(color).multiplyScalar(0.8).getHexString(), ring = (e, out) => [[u0 + e, y0 + e, out], [u1 - e, y0 + e, out], [u1 - e, y1 - e, out], [u0 + e, y1 - e, out]];
+    const a = ring(0, d), b = ring(0.03, d + 0.02);
     this.quad(b, color);
     for (let i = 0; i < 4; i++) { const k = (i + 1) % 4; this.quad([a[i], a[k], b[k], b[i]], shade); }
   }
@@ -1145,7 +1146,6 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
   const f = atlas.fronts[s.look], plain = isPlain(s), room = roomNumber(s, !plain, group);
   panes.door = [0.765 * s.w, s.w]; // metres along the drawing: nothing stands in the doorway
   panes.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], night || 0.8 * late, room);
-  t.k = paint;
   // Joinery in front of the glass. `at` places it as fractions of the width from the window end; the door is at the other.
   const at = (a, b) => { const p = (a - 0.5) * s.w, q = (b - 0.5) * s.w; return plain ? [p, q] : [-q, -p]; };
   const m = (slim ? 0.028 : 0.045) / s.w, door = 0.765, dark = '#' + t.c.set(frame).multiplyScalar(0.7).getHexString();

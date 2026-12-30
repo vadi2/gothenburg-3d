@@ -268,9 +268,9 @@ export function houseFront(t, panes, s, o) {
     const d = 0.52, side = stone ? half : d;
     glass(c - side, c + side, 0.05, head);
     if (stone) for (const q of [-1, 1]) {
-      const p = c + q * d, e = c + q * side;
-      bar(Math.min(p, e), Math.max(p, e), 0, 0.72, 0.075, dark);
-      t.panel(Math.min(p, e) + 0.09, Math.max(p, e) - 0.09, rise + 0.14, rise + 0.6, 0.075, dark);
+      const p = c + q * d, e = c + q * side, lo = Math.min(p, e), hi = Math.max(p, e);
+      bar(lo, hi, 0, 0.72, 0.075, dark);
+      t.panel(lo + 0.09, hi - 0.09, rise + 0.14, rise + 0.6, 0.075, dark);
       bar(p - 0.04, p + 0.04, 0, head, 0.09, trim);
     }
     const e = stone ? w : 0.15; // covers the frame drawn on the wall
