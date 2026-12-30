@@ -470,7 +470,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Jättesten's centre | -3657,-1203; -3676,-1291; -3650,-1204; -3617,-1221 | Boiler house, chimney, shops, garages and slabs right since #1851; its granite terrace is missing (row 98) | jattesten-centre |
 | Preschools on Almquistgatan | -3712,-1478 | Shape right; hedge and wood missing | jattesten-centre |
 | Kvillebäcken and Backaplan | -735,-1230, 170 m up; -715,-1597; -800,-1870 | Halls, tower, sign tower and the houses by the creek are built (T36); the path by the milestone is left (row 104) | backaplan |
-| Slottsskogen's hills, zoo and west | -1445,2400; -1957,2255; -1580,2230 straight down; -1163,2428 | Zoo right from above, pines and birches right since #2505; left are the trunks (row 105) and the brook (row 106) | slottsskogen-parts |
+| Slottsskogen's hills, zoo and west | -1445,2400; -1957,2255; -1580,2230 straight down; -1163,2428 | Zoo right from above, pines and birches right since #2505; the brook since #2593 (not looked at again); left are the trunks (row 105) | slottsskogen-parts |
 | Borgen on Godhemsberget | -2060,1880, 175 m up; -2085,1552 | Rebuilt; the hill behind is brown-green heath, real much bare rock, no flagpole (row 103) | godhemsberget |
 | Linnégatan 64 to 66 | -856,1714 | Built since #1889: orange-brown brick between white bands, red roof with tall gables, glazed balconies; in front low walls round asphalt, not the raised garden | linnegatan |
 | Linnégatan 40 | -893,1338 | Built since #1889: pale yellow-orange brick over two floors of striped plaster, corner turret under a black dome and spire; the front garden is left out | linnegatan |
