@@ -15,12 +15,13 @@ export function addNews(ctx, make) {
 
 /** Puts the word into the menu. Returns the list of what makes the parts. */
 function createSwitch(ctx) {
-  const NAME = t('News'), button = Object.assign(document.createElement('button'), { type: 'button', id: 'news-toggle', title: t('What was improved in the game today') });
+  const button = Object.assign(document.createElement('button'), { type: 'button', id: 'news-toggle' });
   const makes = [], parts = [];
   let on = browserStore.get(SWITCH) === 'on', wait = WAIT, watching = false, asked = false;
 
-  function show(name = NAME) {
-    button.textContent = name;
+  function show(lost = false) {
+    button.textContent = lost ? t('Try again') : t('News');
+    button.title = lost ? t('The news did not come') : t('What was improved in the game today');
     button.setAttribute('aria-pressed', String(on));
     for (const part of parts) part.turn(on);
   }
@@ -31,7 +32,7 @@ function createSwitch(ctx) {
       asked = false;
       if (!on) return; // switched off meanwhile
       on = false;
-      show(t('No news, try again'));
+      show(true);
       return;
     }
     for (const make of makes) try {

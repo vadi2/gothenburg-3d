@@ -456,7 +456,7 @@ async function sizes() {
     same('"Just explore" gives the buttons back at once', await deep(), [false, true]);
     if (news === 'off') { // the word at its longest
       await page.evaluate(() => document.getElementById('news-toggle').click());
-      await page.waitForFunction(() => document.getElementById('news-toggle').textContent === 'Inga nyheter, försök igen');
+      await page.waitForFunction(() => document.getElementById('news-toggle').textContent === 'Försök igen');
       await look('riding, the news did not come');
     }
     await page.evaluate(() => { window.__game.ctx.mode = 'fly'; });

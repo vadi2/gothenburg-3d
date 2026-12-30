@@ -306,7 +306,7 @@ async function switched() {
   answers.lost = true;
   await word.click();
   await until(async () => await word.textContent() !== 'News');
-  same('without the list the word says so', [await word.textContent(), await word.getAttribute('aria-pressed'), await there()], ['No news, try again', 'false', [false, false]]);
+  same('without the list the word says so', [await word.textContent(), await word.getAttribute('aria-pressed'), await there()], ['Try again', 'false', [false, false]]);
   answers.lost = false;
   await word.click();
   await page.waitForSelector('#live-card .badge', { state: 'visible' });

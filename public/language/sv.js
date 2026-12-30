@@ -252,7 +252,7 @@ export default {
 
   News: 'Nytt',
   'What was improved in the game today': 'Vad som har blivit bättre i spelet i dag',
-  'No news, try again': 'Inga nyheter, försök igen',
+  'The news did not come': 'Nyheterna kom inte fram',
   'What is being built': 'Det här byggs',
   'Being built right now': 'Byggs just nu',
   'Still being built': 'Bygget pågår',
