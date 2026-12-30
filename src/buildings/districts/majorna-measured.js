@@ -30,6 +30,8 @@ const HOUSES = [
     ...[[-3495, 2386], [-3491.4, 2389.4], [-3495.6, 2395.6]].map(([x, z]) => block('timber', 0.5, x - 1.6, z - 0.6, x + 1.6, z - 0.6, x + 1.6, z + 0.6, x - 1.6, z + 0.6))]],
 ];
 
+/** For tests/solar-panels.mjs: the houses whose floors are set here. */
+export const FLOORS = HOUSES.filter((house) => house[4] !== undefined).map(([x, z, , , floor]) => [x, z, floor]);
 export const LOOKS = {};
 
 export function settle(buildings) {

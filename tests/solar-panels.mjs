@@ -22,6 +22,7 @@ import { FLOORS as FLOORS_HANGMATTAN } from '../src/buildings/districts/hangmatt
 import { FLOORS as FLOORS_MASTHUGGET } from '../src/buildings/districts/masthugget-heights.js';
 import { FLOORS as FLOORS_FIXFABRIKEN } from '../src/buildings/districts/fixfabriken.js';
 import { FLOORS as FLOORS_MAJORNA } from '../src/buildings/districts/majorna-roofs.js';
+import { FLOORS as FLOORS_MEASURED } from '../src/buildings/districts/majorna-measured.js';
 import { FLOORS as FLOORS_SPANJOLETTEN } from '../src/buildings/districts/spanjoletten.js';
 import FLOORS_MOLNDAL from '../src/buildings/districts/floors-molndal.js';
 import FLOORS_GULDHEDEN from '../src/buildings/districts/floors-guldheden.js';
@@ -156,7 +157,7 @@ FLOORS.push(...FLOORS_SOLVADERSBYN); // Solvädersbyn (T59)
 FLOORS.push(...FLOORS_BORGEN); // Borgen (T39)
 FLOORS.push(...FLOORS_MAJNABBE); // Majnabbe's terminal, Paradisgatan (T39)
 FLOORS.push(...FLOORS_HANGMATTAN); // Hoppet, Ankaret and Sågängen (T39)
-FLOORS.push(...FLOORS_MASTHUGGET, ...FLOORS_FIXFABRIKEN, ...FLOORS_MAJORNA, ...FLOORS_SPANJOLETTEN); // houses too high or too low, by the survey (T39)
+FLOORS.push(...FLOORS_MASTHUGGET, ...FLOORS_FIXFABRIKEN, ...FLOORS_MAJORNA, ...FLOORS_MEASURED, ...FLOORS_SPANJOLETTEN); // houses too high or too low, by the survey (T39)
 FLOORS.push(...FLOORS_GODHEMS_BACKE); // Godhems Backe (T39)
 FLOORS.push(...FLOORS_SKAR_NORTH, ...FLOORS_KRISTINEDAL); // Skår north of z 1700, Kristinedal (T64)
 FLOORS.push(...FLOORS_DELSJON); // from Skatås to Delsjön (T54)
