@@ -2,7 +2,7 @@
 // between them: the shade under a tree is dappled and the outer leaves are in the light. Sizes as the shapes in features/trees/close-up.js, height at size 1.
 import { shapeOf } from '../../../features/trees/close-up.js';
 
-const SHAPES = [ // crown: middle height, half width, half height; trunk: radius; leaf colour (LEAF there)
+const SHAPES = [ // crown: middle height, half width, half height; trunk: radius; lean: m to the side per m up; leaf colour (LEAF there)
   { crown: [6.3, 2.9, 3.5], trunk: 0.25, leaf: 0x566b38, bark: 0x5d574e }, // linden
   { crown: [6.9, 1.7, 4.2], trunk: 0.16, leaf: 0x6f7f49, bark: 0xd2cfc6 }, // birch
   { crown: [6.6, 2.2, 5.0], trunk: 0.2, leaf: 0x384e37, bark: 0x54483c, cone: true }, // spruce
@@ -10,20 +10,21 @@ const SHAPES = [ // crown: middle height, half width, half height; trunk: radius
   { crown: [5.45, 3.3, 4.55], trunk: 0.26, leaf: 0x566b38, bark: 0x5d574e }, // linden, full
   { crown: [6.2, 2.75, 3.9], trunk: 0.23, leaf: 0x566b38, bark: 0x5d574e }, // linden, oval
   { crown: [7.55, 3.1, 2.35], trunk: 0.21, leaf: 0x46543c, bark: 0x7a5d46 }, // Scots pine
+  { crown: [7.25, 2.6, 2.75], trunk: 0.125, lean: 0.075, leaf: 0x566b38, bark: 0x776d5b }, // inside a wood
 ];
 const FAR = 600, DETAIL = [25, 45, 120]; // m: no trees beyond; fewer and larger clumps beyond each of these. The nearest are seen in puddles and panes
 const CLUMPS = [2400, 800, 120, 30];
 const AIR = 0.15; // share of light that passes a clump
-const SHELL = 1 / 255; // rays from inside come out (docs/webgpu/rays.md): the drawn trunk leans and bends a little, and its bark may lie inside this straight one
+const SHELL = 1 / 255; // rays from inside come out (docs/webgpu/rays.md): the drawn trunk bends a little, and its bark may lie inside this straight one
 
 /** Trunk and clumps of one shape: detail 0 beside the rider to 3 far off. */
-function crown(THREE, { crown: [cy, rx, ry], trunk, leaf, bark, cone }, detail, seed) {
+function crown(THREE, { crown: [cy, rx, ry], trunk, lean = 0, leaf, bark, cone }, detail, seed) {
   const clumps = CLUMPS[detail], size = Math.sqrt(1.25 * Math.PI * rx * ry / clumps * 2); // together they cover the crown's outline 1.25 times
   const positions = [], colours = [], srgb = (hex, clear) => ((hex >> 16 & 255) | (hex & 0xff00) | (hex & 255) << 16 | Math.round(clear * 255) << 24) >>> 0;
   let s = seed; const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const sides = detail > 2 ? 3 : 6, high = cone ? cy : cy - ry * 0.2;
   for (let i = 0; i < sides; i++) {
-    const a = i / sides * 2 * Math.PI, b = (i + 1) / sides * 2 * Math.PI, p = (t, y, r) => [Math.cos(t) * r, y, Math.sin(t) * r];
+    const a = i / sides * 2 * Math.PI, b = (i + 1) / sides * 2 * Math.PI, p = (t, y, r) => [Math.cos(t) * r + lean * y, y, Math.sin(t) * r];
     positions.push(...p(a, 0, trunk), ...p(b, high, trunk * 0.6), ...p(b, 0, trunk), ...p(a, 0, trunk), ...p(a, high, trunk * 0.6), ...p(b, high, trunk * 0.6)); // facing outward
     colours.push(srgb(bark, SHELL), srgb(bark, SHELL));
   }
