@@ -5,6 +5,7 @@
 // Local frame: +x along the main stand to the south-east, +z out of it towards Skånegatan, y = 0 at the ground in front of it.
 import { C, paint } from '../../core/landmark-kit.js';
 import { ROOM, UNLIT, LIT } from './facade.js';
+import { HOUSE_SOLIDS, serviceHouses } from './ullevi-houses.js';
 
 const FELT = paint('#5b6670', 'smooth'), FELT_MAIN = paint('#7b8892', 'smooth'), RIB = paint('#a9a6a2', 0), SOFFIT = paint('#c2c4c6', 0), UNDER = paint('#9fa3a8', 0), RISER = paint('#b5b1aa', 0);
 const WHITE = paint('#dad9d3', 'ochre'), LEG = paint('#d0cfca', 'ochre'), PYLON = paint('#e4e6e3', 'ochre'), LINE = paint('#3b6fa8', 0), BLUE = paint('#38597f', 0);
@@ -264,5 +265,6 @@ export const STADIUM_SOLIDS = [
 ];
 
 export default [{
-  name: 'Ullevi', at: [1112, 172], also: [[1310, 130], [1150, 170]], open: true, hollow: true, origin: MID, heading: -45, door: [0, 112], solids: STADIUM_SOLIDS, build: stadium,
+  name: 'Ullevi', at: [1112, 172], also: [[1310, 130], [1150, 170], [1111, 197]], open: true, hollow: true, origin: MID, heading: -45, door: [0, 112], solids: [...STADIUM_SOLIDS, ...HOUSE_SOLIDS],
+  build(p, f, ...rest) { stadium(p, f, ...rest); serviceHouses(p, f); },
 }];

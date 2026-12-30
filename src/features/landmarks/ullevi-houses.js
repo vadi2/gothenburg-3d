@@ -4,7 +4,6 @@
 import { paint } from '../../core/landmark-kit.js';
 import { along, ledge } from './boards.js';
 import { at, edges, lid } from './facade.js';
-import { MID } from './ullevi.js';
 
 const WALL = paint('#cfcdc6', 'smooth'), RIM = paint('#6f7478', 0), PLANTS = paint('#7d6a60', 'rubble'), CANOPY = paint('#c4c6c4', 'smooth'), UNDER = paint('#9fa3a8', 0), DOOR = paint('#38597f', 0), POST = paint('#dad9d3', 0);
 const AXIS = -1.4, APART = 30.4, FRONT = 120.6, TURN = 0.19; // middle between the twins, from there to the middle of each front, its distance from the pitch's axis, and how far it turns towards the stairs
@@ -17,7 +16,7 @@ const part = (s, u0, u1, v0, v1) => {
 };
 const BLOCKS = [[-HALF, -WELL], [WELL, HALF]];
 
-function houses(p, f) {
+export function serviceHouses(p, f) {
   const glass = { frame: RIM, fw: 0.08, depth: 0.12, bars: [2, 1], lit: 0.5 };
   for (const s of [-1, 1]) {
     for (const [u0, u1] of BLOCKS) {
@@ -39,7 +38,4 @@ function houses(p, f) {
   }
 }
 
-export default [{
-  name: 'Ullevis servicehus', at: [1111, 197], open: true, origin: MID, heading: -45, door: [AXIS, 112], build: houses,
-  solids: [-1, 1].flatMap((s) => [...BLOCKS.map(([u0, u1]) => part(s, u0, u1, 0, DEEP)), part(s, -HALF, HALF, DEEP, BACK)]),
-}];
+export const HOUSE_SOLIDS = [-1, 1].flatMap((s) => [...BLOCKS.map(([u0, u1]) => part(s, u0, u1, 0, DEEP)), part(s, -HALF, HALF, DEEP, BACK)]);
