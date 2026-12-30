@@ -6,7 +6,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { choose, createAlbum, HINTS, north, progress, roughly, startsOn, towards } from '../src/ui/clue-hunt-state.js';
+import { choose, closer, createAlbum, HINTS, north, progress, roughly, startsOn, towards } from '../src/ui/clue-hunt-state.js';
 import { GRADES, isDrawn, stamp, yearOn } from '../src/ui/clue-hunt-stamps.js';
 import { gameReady, paceFrames, screenshot, startUndrawn, drawOnce } from './lib/frames.mjs';
 
@@ -77,6 +77,12 @@ same('?hunt wins', starts('?hunt', true, 'off'), true);
 }
 same('north of the river is Hisingen', clues.filter((c) => north(...story.get(c.id).at[0]) !== (c.area === 'hisingen')).map((c) => c.id), []);
 same('the banks by the bridges', [[-3640, 2330], [-3970, 1490], [7, -350], [-200, -1300], [2500, 1000]].map(([x, z]) => north(x, z)), [false, true, false, true, false]);
+// "Take me closer": 300 m off, on the side one comes from if there is a street, never over the river.
+const anywhere = (x, z) => ({ x, z }), spot = ({ x, z }) => [Math.round(x), Math.round(z)];
+same('closer, from the south', spot(closer({ x: 500, z: 500 }, { x: 500, z: 3000 }, anywhere)), [500, 800]);
+same('closer, where no street is in the south', spot(closer({ x: 500, z: 500 }, { x: 500, z: 3000 }, (x, z) => (z > 510 ? null : { x, z }))), [800, 500]);
+same('closer, over the river', north(...spot(closer({ x: -200, z: -800 }, { x: 0, z: 2000 }, anywhere))), true);
+same('closer, without a street', closer({ x: 0, z: 0 }, { x: 0, z: 900 }, () => null), null);
 same('round distances', [3, 74, 330, 2480].map(roughly), [10, 70, 350, 2500]);
 same('directions', [towards(0, -5), towards(5, 5), towards(-5, 0)], ['north', 'south-east', 'west']);
 same('the year on a stamp', ['1844–1849', '1906 and about 1946', '1906 och omkring 1946', '1810–1950s', '1810–1950-talet', '1880-talet och 1910-talet', 'probably 1350–1400', '2015, 2024'].map(yearOn), ['1849', '1906', '1906', '1810', '1810', '', '', '2015']);
@@ -341,9 +347,27 @@ async function without() { // Somebody who does not want it
   await fill(clues.filter(({ area }) => area !== 'hisingen'));
   await open('', false);
   check('a clue over the river is only offered', (await card(page)).includes('That is across the river.') && await placeOf(page) === null, await card(page));
+  await page.keyboard.press('KeyJ');
+  same('full districts are the last in the album', await page.evaluate(() => [...document.querySelectorAll('#clue-album section')].map((s) => s.classList.contains('full'))), [false, ...Array(new Set(clues.map((c) => c.area)).size - 1).fill(true)]);
+  await page.keyboard.press('Escape');
   await page.evaluate(() => localStorage.setItem('g3d-hunt-album', JSON.stringify({ now: 'karlatornet' })));
-  await open('', false);
-  same('but one that somebody chose is kept', await placeOf(page), 'karlatornet');
+  await open(); // with streets
+  const offered = async () => [await placeOf(page), await page.evaluate(() => JSON.parse(localStorage.getItem('g3d-hunt-album')).now), /The next clue is .*Take me closer/s.test(await card(page))];
+  same('but one that somebody chose is kept, and offered', await offered(), [null, 'karlatornet', true]);
+  // Closer, with the key: at once on the same bank, a few minutes away.
+  await page.keyboard.press('KeyI');
+  await page.waitForFunction(() => window.__game.ctx.hunt.clue && window.__game.ctx.mode === 'ride' && !window.__game.ctx.loading.active);
+  const tower = histories.find(({ id }) => id === 'karlatornet').at[0], here = await page.evaluate(() => { const { x, z } = window.__game.ctx.player.position; return [x, z]; }), off = Math.hypot(here[0] - tower[0], here[1] - tower[1]);
+  check('“Take me closer” does', await placeOf(page) === 'karlatornet' && off > 200 && off < 400 && north(...here), `${Math.round(off)} m, ${here}`);
+  // One from the album that is far away says so first; and one can go there by oneself.
+  await page.evaluate(() => window.__game.land(1200, 1200));
+  await page.keyboard.press('KeyJ');
+  await page.evaluate(() => document.querySelector('#clue-album .empty b').closest('section').parentElement.lastElementChild.querySelector('.empty').click());
+  check('one far away from the album is offered', /The next clue is .*I’ll ride there/s.test(await card(page)) && await placeOf(page) === null, await card(page));
+  await page.waitForTimeout(600); // nothing nearer takes its place
+  check('and stays', /The next clue is/.test(await card(page)), await card(page));
+  await click(page, 'I’ll ride there');
+  check('and its clue comes without a jump', await placeOf(page) !== null && await page.evaluate(() => Math.hypot(window.__game.ctx.player.position.x - 1200, window.__game.ctx.player.position.z - 1200) < 100), await card(page));
   await page.evaluate(() => localStorage.removeItem('g3d-hunt-album'));
   await open('', false, 'x=-1950&z=100');
   const swapped = [];
@@ -424,9 +448,13 @@ async function sizes() {
     };
     await look('the first words');
     await page.evaluate((want) => {
-      const { hunt } = window.__game.ctx;
-      for (let i = 0; i < 300 && hunt.clue !== want; i++) { hunt.page.open(); const all = document.querySelectorAll('#clue-album .empty'); all[i % all.length].click(); }
+      const { ctx } = window.__game, { hunt } = ctx;
+      ctx.boats ??= { berths: [{ x: 0, z: 0, stage: 'Lindholmspiren' }] }; // the longest name; only with the river there is one
+      for (let i = 0; i < 300 && JSON.parse(localStorage.getItem('g3d-hunt-album'))?.now !== want; i++) { hunt.page.open(); const all = document.querySelectorAll('#clue-album .empty'); all[i % all.length].click(); }
     }, id);
+    same(`the longest clue is far away, ${lang}`, await placeOf(page), null);
+    await look('one far away');
+    await page.evaluate(() => document.querySelector('#clue-hunt .acts button:not(.main)').click());
     same(`the longest clue, ${lang}`, await placeOf(page), id);
     await look('a clue');
     const fold = () => page.evaluate(() => document.querySelector('#clue-hunt .fold').click());

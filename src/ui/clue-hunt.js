@@ -5,7 +5,7 @@ import { el } from '../../public/updates/feed.js';
 import { lang, t } from '../core/i18n.js';
 import { button, keepToItself } from './live-feed.js';
 import { createAlbumPage, howItWorks, metres, nameOf, stampOf, standing } from './clue-hunt-album.js';
-import { choose, FAR, HINTS, north, progress, towards } from './clue-hunt-state.js';
+import { choose, closer, FAR, HINTS, north, progress, towards } from './clue-hunt-state.js';
 import './clue-hunt.css';
 
 const STILL = 0.5, MOVING = 1.5;   // m/s: standing, and riding: on a phone the card folds
@@ -18,8 +18,11 @@ const RODE = 30;                   // m from where the clue was given, for the s
 const SAME = 20;                   // m: neither warmer nor colder
 const NOTE = 7;                    // s: the note after "Just explore"
 const AWAY = 60;                   // m after a find: the next clue
+const NO_STOP = new Set(['motorway', 'trunk', 'steps', 'layby']); // no place to be put down
 const CIRCLE = 90, ASIDE = 45;     // m: the circle on the map, and how far its middle may be from the building
 const TELLS = 100;                 // m: a name on the horizon this near to the building tells which it is
+const KEPT = 2500;                 // m: a clue somebody was at, or chose, and is farther away now makes way for another
+const RIVER = 2500;                // m that a clue over the river counts as farther
 const WIDE = 1000;                 // px: on a screen this wide the story opens by itself
 
 const said = {
@@ -36,7 +39,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
   const { player } = ctx, known = clues.map((clue) => ({ ...clue, place: tales.place(clue.id) })).filter((clue) => clue.place);
   const away = (c) => tales.wallsAway(c.place); // m from the bike
   const across = ({ place: { parts: [{ x, z }] } }) => north(x, z) !== north(player.position.x, player.position.z);
-  const effort = (c) => away(c) + (across(c) ? FAR : 0); // over the river is a journey of its own: offered, not given
+  const effort = (c) => away(c) + (across(c) ? RIVER : 0); // over the river is a journey of its own: offered, not given
   const pick = () => choose(known, album, effort, aside);
   const root = el('section'), head = el('header'), title = el('b'), count = button('count', '', t('Open the album (J)'), () => page.open()), texts = el('div', 'texts'), say = el('p', 'say'), acts = el('div', 'acts'), more = el('div', 'more');
   root.id = 'clue-hunt';
@@ -55,7 +58,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
   let toStory = null; // the button to the story of what was found: not there while that story is open
   let greeting = welcome && !known.some(({ id }) => album.has(id));
   const aside = new Set();
-  const page = createAlbumPage({ clues: known, album, far: away, effort, open: (c) => { tales.tell(c.place); }, take: (c) => give(c) });
+  const page = createAlbumPage({ clues: known, album, far: away, effort, open: (c) => { tales.tell(c.place); }, take: (c) => { album.now = c.id; consider(c); } });
 
   // ---------- What the card says
   const key = (letter, onPad) => el('kbd', '', ctx.pad ? onPad : letter);
@@ -94,8 +97,8 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
     else if (offer) {
       title.textContent = t('Clue');
       texts.replaceChildren(el('p', 'far'));
-      acts.replaceChildren(act(t('Show me the clue'), '', '', () => give(offer), true));
-      more.replaceChildren(link(t('Just explore'), leave));
+      acts.replaceChildren(act(t('Take me closer'), 'I', 'RS', jump, true), act(t('I’ll ride there'), '', '', () => give(offer)));
+      more.replaceChildren(link(t('Another clue'), swap), link(t('Just explore'), leave));
       where();
     } else {
       title.textContent = t('All found');
@@ -169,29 +172,45 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
     tell('');
     draw();
   }
+  /** The clue if it is near, or first how far it is and whether to go there by itself. */
+  function consider(next) {
+    if (effort(next) <= FAR) { give(next); return; }
+    met();
+    won = clue = null;
+    offer = next;
+    tell('');
+    draw();
+  }
+  /** To a street not far from the clue on offer, and there it is. */
+  function jump() {
+    const it = offer, spot = closer(it.place.parts[0], player.position, (x, z, r) => ctx.nearestRoad(x, z, r, (s) => s.level === 0 && !NO_STOP.has(s.cls)));
+    if (spot) ctx.land(spot.x, spot.z, true); // the bike is there at once, what stands around it a moment later
+    give(it);
+  }
   /** The next clue: what the album says one was at, if it is not far, or the nearest. */
   function next() {
     const kept = known.find(({ id }) => id === album.now && !album.has(id));
     if (won) tales.close(); // its story
     won = clue = offer = null;
-    if (kept && !aside.has(kept.id) && away(kept) <= FAR) { give(kept); return; }
+    if (kept && !aside.has(kept.id) && away(kept) <= KEPT) { consider(kept); return; }
     const found = pick();
-    if (found && found.far <= FAR) { give(found.clue); return; }
-    offer = found?.clue ?? null;
+    if (found) { consider(found.clue); return; }
     tell('');
     draw();
   }
   function swap() {
-    if (!clue) return;
-    aside.add(clue.id);
+    const old = clue ?? offer;
+    if (!old) return;
+    aside.add(old.id);
     const left = known.filter(({ id }) => !album.has(id)), here = left.filter((c) => effort(c) <= FAR), all = (list) => list.every(({ id }) => aside.has(id));
-    if (all(left) || (here.length > 1 && all(here))) { aside.clear(); aside.add(clue.id); } // once round: they come again
+    if (all(left) || (here.length > 1 && all(here))) { aside.clear(); aside.add(old.id); } // once round: they come again
     album.now = null;
     next();
   }
   function hint() {
     if (greeting) { begin(); return; }
     if (won) { next(); return; }
+    if (offer) { jump(); return; }
     if (!clue || album.hints(clue.id) >= HINTS) return;
     album.see(clue.id, album.hints(clue.id) + 1);
     tell(album.hints(clue.id) === HINTS ? t('There’s a circle on the map now, too.') : '');
@@ -316,7 +335,8 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
         return;
       }
       where();
-      if (offer && pick().far <= FAR) next();
+      if (offer && effort(offer) <= FAR) give(offer);
+      else if (offer && offer.id !== album.now && pick().far <= FAR) next(); // one that somebody chose stays
       if (!clue) return;
       if (away(clue) <= BEFORE) passed = 0;
       if (stood > LINGER[0] && player.position.distanceTo(from) > RODE && away(clue) < LINGER[1] && ahead(BEFORE, LINGER[2])?.place === clue.place) found();
