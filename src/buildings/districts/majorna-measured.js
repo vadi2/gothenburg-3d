@@ -18,6 +18,13 @@ const HOUSES = [
   [-2920, 1505.7, '#dbe2e5', undefined, 4.5], [-2915.2, 1504.6, '#5d666d', undefined, 6.6],
   [-2667.4, 2943.5, '#4a5058', undefined, 28.1], [-2658.1, 2956.4, '#a9aba7', undefined, 28],
   [-2565.3, 3406.4, '#6f7b85', undefined, 45.1], [-2592.9, 3439.7, '#7b828a', undefined, 46],
+  // the red brick office on Skärgårdsgatan: green copper on its north-western corner, white sheet on the rest, higher along the east
+  [-2568.6, 1064.9, '#dcdeda', [block('copperPale', 0.08, -2604, 1048, -2577, 1040.2, -2573.2, 1050, -2586.2, 1054.6), block('copperPale', 0.08, -2603.8, 1048, -2586.4, 1054.8, -2581.8, 1063, -2591, 1069),
+    block('white', 2.9, -2564.6, 1041.4, -2555.4, 1036, -2538.4, 1064, -2548.4, 1069), block('dull', 2.2, -2550.6, 1070.2, -2544.6, 1067.4, -2542.8, 1070.6, -2548.4, 1073.4),
+    block('cream', 0.08, -2587.6, 1076, -2574.6, 1077, -2580, 1096, -2583, 1096.8), block('white', 1.8, -2585.2, 1088, -2578.6, 1084.6, -2575.6, 1090, -2582, 1095.6), block('cream', 0.08, -2572, 1088, -2566, 1076, -2561, 1072, -2555, 1080)]],
+  // the tall house at Klippan: a dark roof, a pale strip along the south
+  [-3475.6, 1896.6, '#3f4d56', [block('timber', 0.08, -3486, 1899, -3465, 1900, -3466.4, 1907.4, -3486.6, 1905.7), block('pale', 2.2, -3479.8, 1887.9, -3473.6, 1888.2, -3473.6, 1892.6, -3479.8, 1892.4),
+    { at: [-3469.6, 1891, -3466.2, 1891, -3466.2, 1896.4, -3469.6, 1896.4], skin: 'soot', walls: 0.14, rows: 3, fill: 0.8 }]],
   // the preschool by Sandarna's care home: sedum, a sunken terrace with green ground, glass
   [-3500.9, 2390.9, '#6b4b39', [block('turf', 0.05, -3499, 2382.4, -3488.4, 2383.2, -3489.4, 2399.7, -3500.6, 2398.9), block('green', 0.5, -3487.9, 2383.4, -3474.6, 2384.4, -3475.8, 2400.7, -3488.9, 2399.8),
     ...[[-3495, 2386], [-3491.4, 2389.4], [-3495.6, 2395.6]].map(([x, z]) => block('timber', 0.5, x - 1.6, z - 0.6, x + 1.6, z - 0.6, x + 1.6, z + 0.6, x - 1.6, z + 0.6))]],
@@ -31,6 +38,7 @@ export function settle(buildings) {
     if (!house) continue;
     const [, , roof, works, floor] = house;
     b.rc = roof;
+    b.rs ??= 'flat';
     if (b.e) b.e = b.h; // a cut house: its height is that of the eaves
     if (works) b.works = works;
     if (floor !== undefined) { b.floor = floor; b.exact = 1; }
