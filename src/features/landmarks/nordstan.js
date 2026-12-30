@@ -2,7 +2,7 @@
 // Each house stands on its real plot with its own height, cladding and storeys. Read off photos of the canal front, Östra
 // Hamngatan and the corner at the square, and the city's plan for Nordstan and Hotel Eggers (floors, materials, years).
 // The hotel over Postgatan's east end is the only front without a source: a plain one of its time.
-// The outline stays in the list of buildings (`keep`), so collisions, shops and the indoor streets of passages.js work as before.
+// The gable house and the brick hotel at the square are in nordstan-corner.js. The outline stays in the list of buildings (`keep`), so collisions, shops and the indoor streets of passages.js work as before.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01, pointInRing } from '../../core/geo.js';
 import { LIT, UNLIT, edges } from './facade.js';

@@ -41,7 +41,7 @@ Real, from the canal northwards:
 - Pale grey-white plaster: `#c6bdb6` towards the canal, `#767a81` in shade towards the street. Dark brown window frames: large windows of many panes on the upper floors, above them behind a plain band a **row of narrow ones close together**.
 - Above that a **steep skirt of nearly black-brown tiles** (`#291f1f`) with four single windows, each under a **small pointed gable of green copper**; then the steep roof in **dark brown tiles, `#56453e`**, with a row of half-round dormers, two broad chimneys and a green copper edge along the gable.
 - Canal side: the gable is plain and stands a little out, with **one tall strip of narrow windows** through three floors between slim pilasters, a small half-round balcony on top and a tiny opening under the point. To its left two axes of windows under the same skirt and pointed gables.
-  A slim green spire with an onion foot stands behind the gable's tip. The game has gable and spire; its gable is stepped and topped with green, the real one straight and pointed.
+  A slim green spire with an onion foot stands behind the gable's tip.
 
 **The hotel north of it** (264,-73, z about -92 to -58 (air)), later.
 - Above the shops four floors in **dark red brick, `#512926` in shade**, cut up by upright bands of glass two windows wide; the bands are broader than the brick between them.

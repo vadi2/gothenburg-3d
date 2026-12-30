@@ -5,8 +5,8 @@ import { paint } from '../../core/landmark-kit.js';
 import { onWall, rod, wallOf, FELT, PLANT, STEEL } from './on-wall.js';
 
 const flat = (hex) => paint(hex, 0), metal = (hex) => paint(hex, 'copper'), DOWN = [0, -1, 0];
-const WALL = paint('#cdc7bf', 'ochre'), TRIM = paint('#dcd7cf', 'ochre'), STONE = paint('#6d6862', 'granite'), OAK = flat('#5a3a32'), SKIRT = paint('#3b2b28', 'tile'), TILE = paint('#64493d', 'tile'), GREEN = metal('#74a08e'), BRICKS = paint('#6e4438', 'brick'), COVER = flat('#c4c9c6');
-const RED = paint('#93402f', 'brick'), SHEET = metal('#a4adb6'), GREY = flat('#8d959b'), SLAB = flat('#c2c5c5'), RAIL = flat('#6f777c'), GLASS = paint('#5b7480', 'pane'), FRAME = flat('#555c61');
+const WALL = paint('#cdc7bf', 'ochre'), TRIM = paint('#dcd7cf', 'ochre'), STONE = paint('#6d6862', 'granite'), OAK = flat('#5a3a32'), SKIRT = paint('#3b2b28', 'tile'), TILE = paint('#5f4c42', 'tile'), GREEN = metal('#74a08e'), BRICKS = paint('#6e4438', 'brick'), COVER = flat('#c4c9c6');
+const RED = paint('#96604a', 'brick'), SHEET = metal('#a4adb6'), GREY = flat('#7f868b'), SLAB = flat('#c2c5c5'), RAIL = flat('#6f777c'), GLASS = paint('#5b7480', 'pane'), FRAME = flat('#555c61');
 
 // Corners in world metres. The gable house: N to A along the square, A to B the cut corner with the gable, B to W along the canal; K is the corner in the yard.
 const N = [275, -64.1], A = [281.7, -45.55], B = [277, -41.8], W = [264, -39.2], NW = [261.7, -48.7], K = [268.05, -50.6], N2 = [264.6, -60.4];
@@ -81,7 +81,7 @@ function gableHouse(p, f, L, g) {
   G.box(WALL, 0, strip[0], 3.5, SHOULDER, 0, D); G.box(WALL, strip[1], G.len, 3.5, SHOULDER, 0, D);
   G.quad(WALL, ...strip, 3.5, 7.1, D); frame(G, c - 0.8, c + 0.8, 4.15, 5.9, { d: D + 0.02, depth: 0.03, n: 3, rails: [5.35], reveal: null });
   const narrow = [0, 1, 2].map((i) => [strip[0] + 0.22 + i * 0.66, strip[0] + 0.76 + i * 0.66]);
-  G.grid(WALL, 7.1, 15.3, narrow, [[7.4, 9.4], [9.8, 12], [12.4, 14.9]], (a, b, y0, y1) => frame(G, a, b, y0, y1, { rails: [y1 - 0.6] }), ...strip); G.quad(WALL, ...strip, 15.3, SHOULDER, 0);
+  G.grid(WALL, 7.1, 15.3, narrow, [[7.4, 9.4], [9.8, 12], [12.4, 14.9]], (a, b, y0, y1) => frame(G, a, b, y0, y1, { rails: [y1 - 0.6] }), ...strip); G.quad(WALL, ...strip, 15.3, SHOULDER, 0); G.ledge(WALL, ...strip, SHOULDER, 0, D, DOWN);
   narrow.forEach(([a, b]) => frame(G, a, b, 16.9, 18.3, { d: 0.03, depth: 0.02, reveal: null }));
   for (const t of [strip[0] - 0.12, strip[1] - 0.12]) { G.box(TRIM, t, t + 0.24, 6.9, 18.9, D, D + 0.16); }
   const b0 = G.P(c, 0, D); for (const [y, r, h] of [[15.25, 1.15, 1.45], [6.75, 0.95, 0.3]]) p.cyl(r, r * (h < 1 ? 0.6 : 0.96), h, 14, TRIM, b0[0], g + y + h / 2, b0[2]);
@@ -141,7 +141,9 @@ function hotel(p, f, L, g) {
   // The brick gable that rises over the neighbour, and plain walls to the yards
   const G = wall(N, S2, 223), q = [P(N, 0), P(S2, 0)]; G.quad(RED, 0, G.len, 0, EAVE);
   face(f, RED, [[q[0][0], g + EAVE, q[0][2]], [q[1][0], g + EAVE, q[1][2]], W0, r0], [G.N[0], 0, G.N[2]]);
-  for (const [a, b] of [[S2, [249.2, -88.8]], [[249.2, -88.8], H2]]) { const w = wall(a, b, 224); w.quad(GREY, 0, w.len, 0, a === S2 ? WEST : EAVE); }
+  const V = [249.2, -88.8], back = wall(S2, V, 224), rest = wall(V, H2, 225);
+  back.grid(GREY, 0, WEST, back.cols(9, 1.3), [14.2, 17.1, 20].map((y) => [y, y + 1.7]), (a, b, y0, y1) => back.pane(a, b, y0, y1, { n: 2, reveal: GREY, frame: FRAME, depth: 0.14 }));
+  rest.quad(GREY, 0, rest.len, 0, EAVE); f.tri(GREY, P(V, EAVE), HW, W1, rest.N);
   for (const [x, z, w, h, d] of [[256.4, -76, 3, 1.5, 2.4], [255.2, -80.5, 2, 1.2, 2], [259.5, -69.5, 1.6, 1.1, 1.6]]) { const [u, , v] = P([x, z], 0); p.box(w, h + 1.6, d, PLANT, u, g + WEST + 1.6 + h / 2, v); }
   for (const k of [0.42, 0.55, 0.67]) { const v = slope(k, 1); rod(f, v, [v[0], v[1] + 5.4, v[2]], 0.05, STEEL); }
 }
