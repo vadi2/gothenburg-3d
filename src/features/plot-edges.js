@@ -47,7 +47,7 @@ export default {
       if (brim(0) - low < HELD) return null;
       const even = (f, a) => (f(a - EVEN) + f(a) + f(a + EVEN)) / 3; // the same for two pieces that meet there: their tops make one line
       const [from, to] = [-long / 2, long / 2].map((a) => { const b = even(brim, a); return Math.max(b + OVER, (b + even(foot, a)) / 2 + (r.tall ?? WALL)); });
-      const top = (from + to) / 2, plain = shapeOf(r) === 'plain', list = [], k = 0.9 + 0.2 * hash(z, x);
+      const top = (from + to) / 2, plain = shapeOf(r) === 'plain' || r.rough === 'plain', list = [], k = 0.9 + 0.2 * hash(z, x);
       for (let y = top, shape = plain ? 'plain' : 'terrace'; y > low; shape = 'more') { // y: the top of the next piece
         const tall = plain ? top - low : 1, turn = hash(x + y, z) < 0.5 ? -1 : 1, under = shape === 'terrace' ? HIGH_DOWN : 0;
         y -= { plain: tall, terrace: TERRACE, more: MORE }[shape];

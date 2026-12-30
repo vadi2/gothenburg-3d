@@ -112,6 +112,7 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     # T01
     "Inom Vallgraven": HELD, "Otterhällan": HELD, "Kvarnberget": HELD, "Heden": HELD, "Stampen": HELD,
 }
+SLIT, LINK = 0.15, 1.5  # m between the ends of two such walls that are one wall
 HOLDS = 1.0
 LOOK = {WORKSHOPS: {"look": {"tall": 0.8, "luck": 0.2}}}  # as in src/yards/traced-fences.js: 2 m high, a guess, and galvanised
 TRACED = {"Toltorp west", "Toltorp terraces", "Toltorp under the rock", "Toltorp far villas", "Toltorp east", "Toltorp south-east", "Toltorp north-east", "Toltorp, Fredrikskulle"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
@@ -326,6 +327,14 @@ def wall_measures(g, height):
     return float(np.median(at[:, 2] - (left + right) / 2)), float(np.median(abs(left - right)))
 
 
+def links(lines):
+    """What closes the slits between the ends of lines, LINK m wide at most: the ground would run out through them."""
+    ends = [(g.coords[k], g) for g in lines for k in (0, -1)]
+    near = lambda i: min((math.dist(ends[i][0][:2], p[:2]), k) for k, (p, g) in enumerate(ends) if g is not ends[i][1])
+    pairs = {tuple(sorted((i, k))) for i in range(len(ends)) for d, k in [near(i)] if SLIT < d < LINK}
+    return [shapely.LineString([ends[i][0], ends[k][0]]) for i, k in sorted(pairs)]
+
+
 def drawn_elsewhere(out, land, houses):
     """{kind of line: ground where the game already has it from another source}."""
     read = lambda name: json.loads((out / f"{name}.json").read_text())
@@ -491,7 +500,9 @@ def district(raw, out, name, land, houses, survey, next_door):
         data["wall"] = [g for g in data["wall"] if id(g) in low or not (measured[id(g)][0] < FLUSH and measured[id(g)][1] < TERRACE)]
         low |= {id(g): measured[id(g)][0] for g in data["wall"] if id(g) not in low and FLUSH <= measured[id(g)][0] < LOW}
     if setting == HELD:
-        data["wall"] = [g for g in data["wall"] if wall_measures(g, height)[1] >= HOLDS]
+        holds = lambda lines: [g for g in lines if wall_measures(g, height)[1] >= HOLDS]
+        data["wall"] = holds(data["wall"])
+        data["wall"] += holds(links(data["wall"]))
     high = lambda g: [round(10 * (low.get(id(g)) or min(HIGH, max(LOW, wall_height(g, height)))))]
     return {kind: [(high(g) if kind in ("wall", "blocks") else []) + flat(g) for g in sorted(data[kind], key=lambda g: g.coords[0])] for kind in ("wall", "blocks", "fence", "steel", "railing", "hedge")}
 

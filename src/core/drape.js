@@ -5,7 +5,7 @@ import { Cutter } from './low-water.js';
 import { patchesIn } from './height-field.js';
 import { ribbonMesh } from './ribbons.js';
 
-const SHORT = 0.7; // m: an edge shorter than that stays whole, even at a wall with a step in the ground; elsewhere one shorter than 2 m
+const SHORT = 0.5; // m: an edge shorter than that stays whole, even at a wall with a step in the ground; elsewhere one shorter than 2 m
 
 class Floats {
   constructor(n) { this.a = new Float32Array(n); this.n = 0; }

@@ -33,6 +33,7 @@ TOGETHER = 7.0  # m
 STREET = 8.0    # m from the foot to the nearest street or path, at most
 DRY = 10.0      # m from water: quays are made elsewhere
 SHIFT = 0.8     # m
+BACK = 1.0      # m: a step of the grid
 EDGE = (0.3, 0.8)  # m that the scan differs within SHIFT, from which it counts as an edge, and in full
 REACH = (7.0, 13.0) # m round the feet that get the scan in full, and at all
 KERB = (3.0, 10.0)  # m from the lanes: up to the first the ground lies as much higher or lower than the scan as they do in the game, beyond the second not at all
@@ -97,21 +98,26 @@ def ground(data):
     return at, big, head
 
 
-def feet(raw, houses, box, scan, at, beside):
-    """Places x, y at a wall that holds the ground back where the game's ground is wrong, and at the foot of houses where it is too high."""
-    found = []
+def held_walls(raw, box, scan):
+    """Places on the walls of the city's survey that hold the ground back, every half metre or so: x, y; ASIDE from it on the lower side, and on the higher; how high the ground is on the lower."""
+    on, off = [], []
     for p in walls.lines3(raw, "Mur"):
-        if len(p) < 2 or not box.intersects(walls.flat(p)):
-            continue
-        q = walls.dense(p)
-        off = walls.across(q) * ASIDE
-        found.append(np.c_[q[:, :2] + off, q[:, :2] - off])
-    a, b = np.split(np.vstack(found), 2, axis=1)
-    here = shapely.contains_xy(box, *a.T) & shapely.contains_xy(box, *b.T)
-    a, b = a[here], b[here]
-    ya, yb = scan(a), scan(b)
-    held = np.abs(ya - yb) > STEP
-    both = np.vstack([a[held], b[held]])
+        if len(p) > 1 and box.intersects(walls.flat(p)):
+            q = walls.dense(p, 0.5)
+            on.append(q[:, :2])
+            off.append(walls.across(q) * ASIDE)
+    on, off = np.vstack(on), np.vstack(off)
+    here = shapely.contains_xy(box, *(on + off).T) & shapely.contains_xy(box, *(on - off).T)
+    on, off = on[here], off[here]
+    left, right = scan(on + off), scan(on - off)
+    off = np.where((left < right)[:, None], off, -off)
+    held = np.abs(left - right) > STEP
+    return on[held], (on + off)[held], (on - off)[held], np.minimum(left, right)[held]
+
+
+def feet(held, houses, box, scan, at, beside):
+    """Places x, y at a wall that holds the ground back where the game's ground is wrong, and at the foot of houses where it is too high."""
+    both = np.vstack([side[::4] for side in held[1:3]])
     rings = [np.asarray(shapely.segmentize(g.exterior, 2).coords) for h in houses for g in shapely.get_parts(h) if g.geom_type == "Polygon" and box.intersects(g)]
     out = []
     for ring in rings:
@@ -200,7 +206,8 @@ def main(data, raw, area=AREA):
     segments = [(s, shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10)) for s in layer("roads")["segments"] if len(s["p"]) >= 4]
     segments = [(s, line) for s, line in segments if box.intersects(line)]
     beside, paved = by_lanes(segments, scan, at)
-    foot = chosen(feet(raw, houses, box, scan, at, beside), segments, water)
+    held = held_walls(raw, box, scan)
+    foot = chosen(feet(held, houses, box, scan, at, beside), segments, water)
     spread = np.array([[dx, dy] for dx in (-ROUND, 0, ROUND) for dy in (-ROUND, 0, ROUND)])
     cells = {tuple(c) for c in np.floor(((foot[:, None] + spread) * [1, -1] - [head["x0"], head["z0"]]) / size).astype(int).reshape(-1, 2)}
     cells = np.array(sorted((r, c) for c, r in cells))
@@ -227,7 +234,14 @@ def main(data, raw, area=AREA):
     middle = np.where(np.isnan(y[:, 0]), low, y[:, 0])
     want = middle + (low - middle) * smooth((high - low - EDGE[0]) / (EDGE[1] - EDGE[0]))
     away, k = cKDTree(p[open_]).query(p)
-    want = paved(p, want[k] + beside(p))  # inside a house as outside its nearest wall
+    want = want[k]
+    # Up to BACK behind a wall of the survey, which is where the game builds it, the ground is as low as at its foot, though the edge in the scan may lie a little in front of it.
+    wall, lower, _, level = held
+    d, k = cKDTree(wall).query(p)
+    ahead = ((p - wall[k]) * (lower[k] - wall[k])).sum(axis=1) / ASIDE
+    near = (d < ASIDE) & (ahead > -BACK)
+    want[near] = np.minimum(want, np.maximum(level[k], 0))[near]
+    want = paved(p, want + beside(p))  # inside a house as outside its nearest wall
 
     much = 1 - fade(cKDTree(foot).query(p)[0], REACH)
     much *= 1 - fade(away, (INSIDE, INSIDE + 2))
