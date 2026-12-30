@@ -55,7 +55,13 @@ the squares for bikes and the signal there. `tests/bike-routes.mjs` holds the pa
   asphalt on most of them. `pipeline/walk_sides.py` marks them, and the ribbon in `src/features/roads.js` is laid in two halves. The white line between them stays; people painted on the ground are left out there.
 - Where that side is red in the photo it is a reddish asphalt: Linnégatan on both sides, Övre Husargatan by Linnéplatsen (-760, 1747), Södra Vägen by Burgårdsgatan (1044, 1088). OpenStreetMap calls some of it slabs.
 - Linnégatan's east side at (-862, 1446), from a photo of 28 April 2025, from the kerb: a strip of setts with trees, lamps and parking machines, grey asphalt with a bike and an arrow painted on it, a white line, and reddish asphalt up to the gardens. The city's measured edge, 3.1 m from the
-  kerb, is that white line, not the edge of the path.
+  kerb, is that white line, not the edge of the path. From the air (2025) the strip by the kerb is about 1.2 m, the asphalt for bikes 1.9 m and the red side 2.4 m wide: `DIVIDER` in `pipeline/ride_side.py`, and `wk` in `roads.json`,
+  the width of the side to walk on where it is not the usual 2 m.
+- Sprängkullsgatan's west side from the university's entrance (-461, 1242) to Pilgatan (-395, 1149), from photos of 28 April 2025: slabs from the kerb to the wall, no asphalt for bikes and no line, though OpenStreetMap says so. Trees, benches and bike stands stand in a strip
+  of 1.4 m along the kerb, everybody rides and walks on the 2.4 m behind it. The city has measured both. It is a "path" of slabs in the game (`SEEN` in `pipeline/seen_streets.py`).
+- Stora Badhusgatan before Merkurhuset (-655, 389) to (-686, 433), from the aerial photo of 2025: a one-way lane of asphalt along the kerb, 1.6 m wide, then eight trees 6.2 m apart, then slabs up to the glass, where people walk.
+- On either side of most main streets lies a path for bikes in one direction: Linnégatan, Första Långgatan and Stora Badhusgatan among them. OpenStreetMap has it as "oneway:bicycle", yes on 26 km and no on 25 km. `pipeline/one_way_paths.py` marks 103 paths, 25.6 km, that
+  the game had in both directions until 30 December: no dashes down the middle, arrows, and nobody rides against the others.
 - KartaView (https://kartaview.org) shows photos from the street with their place and date, without an account. Used to look at only: nothing of it is in the game.
 
 ### On a hillside
@@ -143,9 +149,11 @@ OpenStreetMap says what is painted at nearly every crossing (`crossing:markings`
 ## How many ride there
 - The city counted 5,130 cyclists a day on Vasagatan in 2006 and 4,630 in 2007, 3,680 on the old Göta älvbron, 3,600 on Ullevigatan and 2,800 on
   Örgrytevägen in 2006, on weekdays in summer ([Cykelåret i Göteborg 2007](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/Cykeltrafik_3_Cykelåret%20i%20Göteborg%202007.pdf)).
-  Read from a search result, not from the report itself; newer counts were not found.
+  Read from a search result, not from the report itself.
+- Weekdays in 2018, the mean of the whole year, summer is higher: Vasagatan 3,600, Övre Husargatan 3,500, Götaälvbron 3,000, Ullevigatan 2,800, Nya Allén 2,400, Slussbron, Sprängkullsgatan and Delsjövägen 2,200, Dag Hammarskjölds boulevard 2,100,
+  Järnvågsmotet 1,900, Älvsborgsbron 1,700, Långedragsvägen 1,600, Lindholmsallén 1,400, Säröleden 700 ([Trafik- och resandeutveckling 2019](https://tekniskhandbok.goteborg.se/wp-content/uploads/Trafik-och-resandeutveckling-2019_2020-04.pdf), page 19).
 - The game (`src/features/cyclists.js`) takes a tenth of a day for the busiest hour: about one cyclist every 35 m on the paths in the centre at 7:30 and 17:00,
-  a tenth of that in the suburbs, few at night, half as many in rain.
+  fewer further out, down to 700 a day far from it, few at night, half as many in rain.
 - They ride on every path that leads somewhere, 184 km. `tests/cyclist-rules.mjs` lets 1,500 of them ride for two minutes each, spread over the whole city; `tests/cyclists.mjs` watches five places with traffic and people.
 
 ## The main routes in the game
