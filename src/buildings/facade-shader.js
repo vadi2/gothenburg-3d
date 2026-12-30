@@ -690,8 +690,9 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
 
   // Photographed, once the photos are there: until then, and for joints between panels and blocks, it is drawn.
   bool rustic = style == 2 && floors > 2.5 && v < g0;
-  // Under a town house: hewn granite, or render with joints drawn in it to look like stone.
-  bool hewn = rustic && fract(seed * 53.0) < 0.5;
+  // Under a town house: render with joints drawn in it to look like stone, or hewn granite. The city museum's conservation programme singles out
+  // the few houses with a whole ground floor of real stone: one in eight here. In this range because seeds 40 and 79, of looks made by hand, have it.
+  bool hewn = rustic && abs(fract(seed * 53.0) - 0.365) < 0.065;
   // Landshovdingehus: the "stone" storey under two wooden ones is brick, yellow or red, blocks of stone, or plaster in a colour of its own.
   // Districts choose with the seed: under 41 (of 255) yellow brick, under 153 red, under 190 stone, above that plaster.
   int lower = style != 1 || brick || v > g0 ? 0 : seed < 0.16 ? 1 : seed < 0.6 ? 2 : seed < 0.745 ? 3 : 4;

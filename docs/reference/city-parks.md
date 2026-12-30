@@ -91,7 +91,7 @@ Hidden on a hill between tall houses; neglected and wild (w). *Real*:
 
 ## Johannebergs landeri (1133,1220)
 *Real*: two terraces. **The upper one**: mown lawn with young fruit trees in stakes, in straight rows (w), a gravel path, and along the wood **a wall of rough grey-brown stone** `#575155` about 2 m high (a) with a small white door in it; the white wooden houses at its end. **The lower one**, by Södra Vägen: a dark asphalt path between lawns, young limes in stakes, a broad stone stair up the bank.
-*Game*: **not a place to build from these photos.** The map has a building site on the lower terrace (the railway tunnel) and the new university building beside the upper one. The game shows bare rock and grass on the slope and the white houses; how it looks today needs a newer photo. The houses themselves can be built: [Korsvägen](korsvagen-liseberg-orgryte.md#johannebergs-landeri-side-by-side-row-172).
+*Game*: **not a place to build from these photos.** The map has a building site on the lower terrace (the railway tunnel) and the new university building beside the upper one. The game shows bare rock and grass on the slope and the white houses; how it looks today needs a newer photo. The houses themselves can be built: [Korsvägen](korsvagen-liseberg-orgryte.md#johannebergs-landeri-side-by-side-row-172-fixed-since).
 
 ## The others, shortly
 - **Kungsparken**: open lawn under oaks and elms with wide crowns; a dark asphalt path `#4d4e53` a few metres from the moat; low spreading bushes and hedges only towards Parkgatan and the water.
