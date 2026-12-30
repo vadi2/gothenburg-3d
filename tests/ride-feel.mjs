@@ -7,6 +7,7 @@ import { spawn, execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { drawing, gameReady, startUndrawn } from './lib/frames.mjs';
 import { readFileSync } from 'node:fs';
+import { DOORS } from '../src/bridges/indoors.js';
 import { findPassages } from '../src/core/passage-search.js';
 import { flatToXZArray } from '../src/core/geo.js';
 import { gatesOf } from '../src/landmarks/gateways.js';
@@ -279,21 +280,21 @@ try {
       const { ctx } = window.__game, edge = (x, z) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => ctx.postAt(x, z, 0.3, dx, dz));
       return [!!ctx.blockedAt(-1915.6, 405), edge(-1894.1, 405.7), !ctx.blockedAt(-1904.6, 420.6) && !edge(-1904.6, 420.6), edge(-2106.6, 399.7)];
     });
-    // Footbridges end on the ground or at another deck of about their height, not in the air above the street they lead to.
+    // Footbridges end on the ground or at another deck of about their height, not in the air above the street they lead to; or at a door upstairs (src/bridges/indoors.js).
     // The ten left are mostly gangways for the ferries and walkways between buildings.
-    below.loose = await street.evaluate(() => {
+    below.loose = await street.evaluate((doors) => {
       const { ctx } = window.__game, WALK = ['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'cycleway'];
       const cells = new Map(), key = (x, z) => Math.floor(x / 8) * 1e5 + Math.floor(z / 8);
       for (const d of ctx.bridges.list) for (const q of d.pts) { const k = key(q.x, q.z); (cells.get(k) ?? cells.set(k, []).get(k)).push([q, d]); }
       const out = [];
       for (const d of ctx.bridges.list) if (d.land && WALK.includes(d.cls)) for (const q of [d.pts[0], d.pts[d.pts.length - 1]]) {
-        if (q.y - ctx.groundAt(q.x, q.z) < 1.5) continue;
+        if (q.y - ctx.groundAt(q.x, q.z) < 1.5 || doors.some(([x, z]) => Math.hypot(x - q.x, z - q.z) < 1.5)) continue;
         let held = false;
         for (const i of [-8, 0, 8]) for (const j of [-8, 0, 8]) held ||= (cells.get(key(q.x + i, q.z + j)) ?? []).some(([o, e]) => e !== d && Math.abs(o.y - q.y) < 1 && Math.hypot(o.x - q.x, o.z - q.z) < 8);
         if (!held) out.push(`${Math.round(q.x)},${Math.round(q.z)}`);
       }
       return out;
-    });
+    }, DOORS);
     // Up and down the ways to Hisingsbron, as the map draws them: a cycle path and stairs from the quay, and on the north
     // side stairs that leave the bridge's footpath halfway along it. And the stairs of a footbridge at Gustaf Dalénsgatan,
     // which have to reach the ground at their foot, where the pavement of the street begins. And the footpath of

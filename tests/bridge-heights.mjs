@@ -7,11 +7,8 @@ import { feet, isJetty, leans, openPlan, packPlan } from '../src/bridges/plan.js
 import { crossesStreet, streetsBeside } from '../src/bridges/streets-beside.js';
 import { endWalls, isSolid, onGround, roomFor } from '../src/bridges/passages.js';
 import { CELL, overHoles } from '../src/bridges/holes.js';
-<<<<<<< HEAD
 import { DOOR, DOORS, isUpstairs } from '../src/bridges/indoors.js';
-=======
 import { openWedges } from '../src/bridges/wedges.js';
->>>>>>> origin/main
 import { besideRoads } from '../src/bridges/beside-road.js';
 import { levelAsphalt } from '../src/bridges/level-asphalt.js';
 import { taperDecks } from '../src/bridges/tapers.js';
@@ -348,12 +345,11 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   steps.sort((a, b) => b[2] - a[2]);
   check('hardly any steps where two roadways run into each other', steps.length < ROADWAY_STEPS, `${steps.length} places of more than 30 cm, the highest: ${steps.slice(0, 3).map((s) => `${s[2].toFixed(2)} m at ${s[0].toFixed(0)}, ${s[1].toFixed(0)}`).join('; ')}`);
 }
-<<<<<<< HEAD
 { // Danmarksterminalen: the ways of the map one floor up inside the house are no decks, and the bridges end at its doors at full height.
   const upstairs = segments.filter(isUpstairs), at = DOORS.map(([x, z, x1, z1]) => surfaceAt(x + (z1 - z), z - (x1 - x), DOOR + 1)?.y ?? 0), yard = surfaceAt(-1330, 671, DOOR + 1)?.y ?? 0;
   check('the footbridges at Danmarksterminalen end at its doors, one floor up', at.every((y) => y > 4.3 && y < 5.4) && yard > 4.3, `${at.map((y) => y.toFixed(1)).join(', ')} m, over the yard ${yard.toFixed(1)} m`);
   check('... and nothing of them is drawn inside', upstairs.length === 2 && !decks.some((d) => isUpstairs(d.s)), `${upstairs.length} ways of the map`);
-=======
+}
 { // Where a skew bridge meets its street, the wedge between their square ends is filled: from the middle of the joint to both corners.
   const wedges = openWedges(decks, segments), near = (x, z) => wedges.filter(({ tip }) => Math.hypot(tip[0] - x, tip[1] - z) < 1);
   for (const [name, x, z, px, pz] of [['Östra Stampbron', 664.4, -37.8, 661, -36], ['Folkungagatan', 1082.7, -38.3, 1078, -38.1]]) {
@@ -367,7 +363,6 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
     return !ends.some(([e, before]) => Math.hypot(e.x - tip[0], e.z - tip[1]) < 0.11 && Math.abs((deck[0] - tip[0]) * (e.x - before.x) + (deck[1] - tip[1]) * (e.z - before.z)) < 0.1 && mx * (e.x - before.x) + mz * (e.z - before.z) > 0);
   });
   check('every wedge lies on the outer side of its bend', wedges.length > 40 && !inner.length, `${wedges.length}, of which ${inner.length} on the inner side`);
->>>>>>> origin/main
 }
 { // Corners that decks leave open between them are closed, about as high as those; the water beside bridges and jetties is not.
   const cover = overHoles(holes), at = (x, z) => cover(x, z, Infinity), corners = [[1673.4, 1677.3], [1502.2, 769.2], [1530, 1085], [671, -36.5], [885, -1052], [893, -1046.75], [2224, 2475.75], [2198, 2519], [2205, 2531], [2209, 2504], [2217, 2492]], open = corners.filter(([x, z]) => at(x, z) === null);
