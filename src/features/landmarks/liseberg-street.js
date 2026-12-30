@@ -33,7 +33,7 @@ export function front(f, p, e, { bay = 3, up = [], door = 1, cloth = null, wood 
     if (hid([x, z], w / 2 + 0.5)); else if (i === door) f.door(x, z, ...e.n, g + 2.55, 1.5, { glass: wood, frame: TRIM, bars: [1, 1], door: true });
     else f.window(x, z, ...e.n, g + 0.55, w, high, { frame: TRIM, fw: 0.12, bars: [1, 0], lit: 0.9 });
     if (cloth && i !== door && !hid([x, z], w / 2 + 0.7)) awning(f, x, z, ...e.n, g + 0.55 + high + 0.5, w + 0.1, cloth);
-    for (const y of up) for (const s of step > 2.6 ? [-0.25, 0.25] : [0]) { const [a, c] = at(e, t + s * step); if (!hid([a, c], 0.8)) f.window(a, c, ...e.n, y, 0.95, 1.45, { frame: TRIM, fw: 0.11, bars: [1, 1], lit: 0.35 }); }
+    for (const y of up) for (const s of step > 2.6 ? [-0.25, 0.25] : [0]) { const [a, c] = at(e, t + s * step); if (!hid([a, c], 0.8) && y - 0.11 > g + (i === door ? 2.7 : high + 0.67)) f.window(a, c, ...e.n, y, 0.95, 1.45, { frame: TRIM, fw: 0.11, bars: [1, 1], lit: 0.35 }); }
   }
 }
 
