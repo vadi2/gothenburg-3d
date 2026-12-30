@@ -187,7 +187,21 @@ export function createRaster(device, { THREE, assembler, buffers, textures, toWG
     return r;
   }
   const stripOf = ({ index }) => (index ? (index.array.BYTES_PER_ELEMENT === 4 ? 'uint32' : 'uint16') : undefined);
-  const moves = (o) => o.isSkinnedMesh || (o.isInstancedMesh && o.instanceMatrix.usage !== 35044);
+  /**
+   * Does it move by itself? People and what drives are written anew in every picture. Most other instances may change, too, but are only laid out anew now and then as one rides (hedges, trees, parked cars, benches):
+   * they keep their light, are smoothed for longer, and snow lies on them.
+   */
+  const rewritten = new WeakMap();
+  function moves(o) {
+    if (o.isSkinnedMesh) return true;
+    if (!o.isInstancedMesh) return false;
+    if (o.parent?.isInstancedMesh && o.parent.material === o.material) o = o.parent; // a copy of those in view, chosen anew whenever one looks round (core/perf-instances.js)
+    const { version, usage } = o.instanceMatrix;
+    if (usage === 35044) return false; // three's StaticDrawUsage
+    let r = rewritten.get(o); if (!r) rewritten.set(o, r = { version, frame: -9, times: 0 });
+    if (r.version !== version) { r.times = frame - r.frame < 3 ? r.times + 1 : 1; r.version = version; r.frame = frame; }
+    return r.times > 30 || frame - r.frame < 3; // after 30 pictures in a row for good: a car stays one while the game waits
+  }
 
   /** The numbers of OBJECT, as number k. home: the number of one in this list that stands at the origin, to copy from, or -1. */
   function writeObject(k, o, { way, unlit }, camera, home) {

@@ -123,12 +123,6 @@ fn open_(at: vec3f, flat_: vec3f, metres: f32) -> f32 {
       let grey = dot(c.rgb, vec3f(0.3, 0.6, 0.1)) * vec3f(1.1, 0.98, 0.8);
       c = vec4f(mix(mix(c.rgb, grey, 0.65 * hangs), vec3f(0.78, 0.80, 0.84), hangs * (0.12 + 0.36 * smoothstep(0.34, 0.62, clumps))), c.a);
     }
-    // The sides of a clipped hedge: rimed as well, with snow in its hollows. What is painted green and shines stays as it is.
-    let side = select(leaf * smoothstep(0.75, 0.4, abs(flat_.y)) * smoothstep(0.75, 0.88, k.a) * S.lies, 0.0, isLeaf(k) || moves || rider);
-    if (side > 0.0) {
-      let clumps = 0.6 * noise(at.xz * 3.1 + at.y * 2.3) + 0.4 * noise(at.zx * 7.7 + at.y * 9.1);
-      c = vec4f(mix(mix(c.rgb, dot(c.rgb, vec3f(0.3, 0.6, 0.1)) * vec3f(1.1, 0.98, 0.8), 0.6 * side), vec3f(0.78, 0.80, 0.84), side * (0.06 + 0.4 * smoothstep(0.5, 0.75, clumps))), c.a);
-    }
     if (lands) {
       throwDice(p, 9u);
       var wear = Wear(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
