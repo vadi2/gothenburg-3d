@@ -261,6 +261,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [lejonet-universeum-roofs.md](lejonet-universeum-roofs.md) | Skansen Lejonet's rough round tower, black roofs and black lion; Universeum's ball of cedar shingles and saw-tooth hall; the patchwork of roofs at Gustaf Adolfs torg; Kronhusparken's small garden |
 | [cathedral-station-museum-from-above.md](cathedral-station-museum-from-above.md) | The cathedral's roof in green and grey and the gravel all round it; the central station's low grey hall roof; the city museum's one court with what stands in it |
 | [linne-haga-majorna-from-above.md](linne-haga-majorna-from-above.md) | Linnégatan 23 to 33 roof by roof, Löjtnanten's roof and yard and Kaptenen's sheet in Haga, the paved roundabout at Linnéplatsen, the English church's grey roof and grove, Kungsladugårdsskolan's yard, a white block with dormers at Sannaplan |
+| [lindholmspiren-skateberget-sannegardskajen.md](lindholmspiren-skateberget-sannegardskajen.md) | Lindholmspiren's twelve coloured steel arches on grey setts, with places and heights, its wooden steps and the brown brick school; Lindholmsskolan's hipped roof with two towers; Lindholmens herrgård with its veranda, and where it stands; the quay and red gravel square on Västra Sannegårdskajen |
 | [kopmansgatan-residenset.md](kopmansgatan-residenset.md) | The city's brick offices of 1976–78 on Köpmansgatan, front and roof; the fence and old trees of the German church's garden; Residenset's court with its garden |
 | [police-headquarters.md](police-headquarters.md) | The police headquarters on Skånegatan: which part of the block is a bar, a hall, a court or a garden; the front with its stone porch; the square Ernst Fontells plats; the foot of the violet office house on Södra Vägen |
 | [library-roof-heden-kungsparken.md](library-roof-heden-kungsparken.md) | The city library's roof on Götaplatsen with its seventy domes, eight roof lights and terrace; Heden's worn north-eastern pitch and its lamp masts; the fountain with a girl and three trolls on Floras kulle in Kungsparken |
@@ -353,7 +354,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Stora Badhusgatan: Landsstatshus B | -418,188 | Built by hand since December (T23) | gegerfeltska-landsstatshuset |
 | Stora Badhusgatan and Skeppsbron: Merkurhuset, new part and old | -682,406; -701,404 | Built by hand since December (T23) | merkurhuset-ekmansgatan |
 | Majorna: Fixfabriken's new blocks | -3405,2297; -3347,2350; -3495,2299 | Right since 30 December (#2598); before that yellow for red-brown, without a tower and gables | fixfabriken |
-| Ekmansgatan 5 | 721,1264 | Built by hand since 30 December, with its three neighbours (row 154) | merkurhuset-ekmansgatan |
+| Ekmansgatan 5 | 721,1264 | Built by hand since 30 December, with its three neighbours (#2619) | merkurhuset-ekmansgatan |
 | Röda Bryggan, Järntorgsgatan 2 to 6 and Brogatan 2 | -712,657; -694,656 | Right, built by hand since 30 December (T47) | roda-bryggan |
 | Kvarteret Johanna | 208,72 to 301,78 | Shapes right, the corner house of 1887 too since #2487; the other colours and details not (row 146) | kvarteret-johanna |
 | Kungsgatan: Strömshuset, Hernhutaren | -146,360; 94,285; 99,330 | Strömshuset and Hernhutaren are built by hand (T23) | kungsgatan-rebuilt |
@@ -374,7 +375,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Skeppsbron | -603,215 | Otterhall and the blue chimney are right since #586 and #607, the houses beside them since #694 | harbour |
 | Gustaf Adolfs torg | about 10,20 | Stone map, pale bollards, lanterns, statue base and chain are there | streets, walls, furniture |
 | Avenyn | 191,385 to 751,1093 | Nos 1 to 35 (odd) and 2 to 34 (even) are built after the real houses since 29 December (T40); no. 37 is not | kungsportsavenyn, walls, roofs, shops |
-| Götaplatsen | about 760,1100 | Halls and figure right; **the brick house beside Konserthuset (700,1097) is a cream plaster block** (row 157); library fins, steps, theatre columns and bowl have other colours and shapes (row 159); lamps, bollards and the closed box of limes differ (30 December); Konserthuset's roof and the slope behind it (row 183); asphalt lanes where the floor is all slabs, the theatre's roof brown (row 186) | walls, gotaplatsen-pier-scandinavium, busy-places-from-above, gotaplatsen-drottningtorget-from-above |
+| Götaplatsen | about 760,1100 | Halls and figure right; the house beside Konserthuset (700,1097) is brick since #2619; library fins, steps, theatre columns and bowl have other colours and shapes (row 159); lamps, bollards and the closed box of limes differ (30 December); Konserthuset's roof and the slope behind it (row 183); asphalt lanes where the floor is all slabs, the theatre's roof brown (row 186) | walls, gotaplatsen-pier-scandinavium, busy-places-from-above, gotaplatsen-drottningtorget-from-above |
 | Majorna, Stigberget | -2895,1558; -1500,1196 | On 68a64dd1 seven floors of brick with balconies, and white and yellow slabs; window bands not compared | post-war, walls, trams |
 | Police headquarters and its square | 990,208 facing 270; 1010,240, 45 m up | Brick and copper edge right; one solid block, too high, no porch, a square of asphalt (rows 205 to 207) | police-headquarters |
 | Scandinavium, Skånegatan | 1132,850 | Fixed in #582 and #600 | post-war |
@@ -416,7 +417,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Gustaf Adolfs torg, north side | 8,43 | The houses right since #883, the statue since #1058; the roofs are too dark and plain (row 197) | torget-library-kuggen, lejonet-universeum-roofs |
 | Skansen Lejonet | 1268,-790, 14 m up | Outline right; tower, roofs, stone and lion wrong (row 195) | lejonet-universeum-roofs |
 | The cathedral, central station, Ostindiska huset from above | -35,345, 32 m up; 375,-85, 42 m up; -205,135, 48 m up | Fronts right; roofs, the ground south of the cathedral and the museum's court wrong (rows 199 to 201) | cathedral-station-museum-from-above, landmarks-compared |
-| Köpmansgatan, the German church's garden | -137,18.5 facing 72 | Setts and brick right; the offices' front, the fence and the trees wrong (rows 202, 203) | kopmansgatan-residenset |
+| Köpmansgatan, the German church's garden | -137,18.5 facing 72 | Setts and brick right; the offices right since #2619; the fence and the trees wrong (row 203) | kopmansgatan-residenset |
 | Residenset's court | -407,176, 12 m up | Fronts right; blank walls to the court, no garden (row 204) | kopmansgatan-residenset |
 | Universeum | 1300,1395, 35 m up; 1286,1372 | The dome and wing of 2023 are missing, the glass hall is in the wrong place (row 196) | lejonet-universeum-roofs |
 | City library | 752,1136 | Right since #980: pale upright fins, dark glass foot. **The roof is a plain lid** (row 209) | torget-library-kuggen, library-roof-heden-kungsparken |
@@ -426,6 +427,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Bronzes: library, Kungsportsplatsen, Ullevi, Gamla Ullevi | see the page | Missing (row 213) | lejontrappan-and-statues |
 | Public art: Lilla Torget, Central Station, the opera, Haga, Kungstorget, Bastionsplatsen | see the page | Missing (rows 220 to 222) | public-art |
 | Linnégatan, Haga, Linnéplatsen, the English church, Kungsladugårdsskolan, Sannaplan from above | see the page | Roofs, yards and the roundabout wrong (rows 224 to 230) | linne-haga-majorna-from-above |
+| Lindholmspiren; Lindholmsskolan; Lindholmens herrgård; Västra Sannegårdskajen | -1661,267; -1960,125; -2030,-108; -2448,95 | Arches missing, floors, school, roof, veranda and square wrong (rows 231 to 235) | lindholmspiren-skateberget-sannegardskajen |
 | Bastionsplatsen's ground | 335,328 from 130 m up | Setts and asphalt the wrong way round (row 223) | stora-nygatan-ostra-hamngatan |
 | Kuggen | -1688,15 | Right since #889; the palace behind it should be plain red-brown brick | torget-library-kuggen |
 | The yard behind Magasinsgatan | -247,479 | Right since #1157; the second flower painting and the worn asphalt are left | curiosa-artilleriet-old-library |
@@ -486,7 +488,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Platinan by Hisingsbron | 225,-570; 252,-615; 345,-640 | Built from aerial photos and one photo of its corner (T36, 30 December); ground floor assumed | platinan |
 | Ringön, the quay park | 494,-1553; 541,-1590; 490,-1592 | Deck, sidings, fences, painted hall, green house and boathouses are built (#2042, #2465) | ringon-park |
 | Ringön, three yards | 357,-1820; 150,-1290; 975,-1690 | Built from the aerial photos (T36, 30 December); not seen from the street | ringon-works |
-| Heden, Engelbrektsgatan, Opalen | 783,832 to 965,688; 1055,625 | The playground is right since #1382; the brick front is right since #1361, Opalen since #1347, the hotel since #1369. The court (865,470) is white, real brick (row 144) | heden |
+| Heden, Engelbrektsgatan, Opalen | 783,832 to 965,688; 1055,625 | The playground is right since #1382; the brick front is right since #1361, Opalen since #1347, the hotel since #1369. The court (865,470) is built after the real one since #2619 | heden |
 | Stigbergstorget, Allmänna vägen | -1950,920; -2068,1028 | Right since #1402 | stigbergstorget |
 | Stora Nygatan, the synagogue | 374,140 | The row is right since #1333, the synagogue since #1374; no old lanterns along the street | stora-nygatan-ostra-hamngatan |
 | Östra Hamngatan | 112,268; 116,256; 60,68 | East side right since #1157, west side since #1235, pollarded limes since #1278; the clock tower at Brunnsparken since then too (T40) | stora-nygatan-ostra-hamngatan |
