@@ -313,7 +313,9 @@ def main(data):
                 s += size[0] + rnd.uniform(*gap)
     # Sannegårdshamnen has pontoons with boats of its own (src/bridges/pontoons.js)
     dock = Polygon([(-2475, -240), (-2466, -100), (-2436, 60), (-2388, 170), (-2296, 170), (-2296, -60), (-2340, -240)])
-    keep = [i for i, g in enumerate(placed) if not dock.intersects(g)]
+    # None lies in Fattighusån between the lock and Dämmet, nor in Mölndalsån and Gullbergsån (aerial photo of 2025)
+    bare = unary_union([box(480, 10, 1345, 60), box(1335, -940, 1660, 640)])
+    keep = [i for i, g in enumerate(placed) if not dock.intersects(g) and not bare.intersects(g)]
     placed, moored = [placed[i] for i in keep], [v for i in keep for v in moored[4 * i:4 * i + 4]]
     print("at piers, about:", len(placed) - quays)
     print("moored:", len(placed), [sum(t % 4 == k for t in moored[::4]) for k in range(len(MOORED))])

@@ -29,6 +29,7 @@ import { redLamps } from '../core/red-lamps.js';
 import { RINGON_CRANES, ringonCrane } from '../landmarks/ringon-cranes.js';
 import { PASSENGER_BOATS } from '../landmarks/passenger-boats.js';
 import { HOUSEBOATS } from '../landmarks/ringon-houseboats.js';
+import { DAMMET } from '../landmarks/dammet.js';
 import { GULLBERG_SHIPS } from '../landmarks/gullberg-ships.js';
 import { RINGON_SHIPS } from '../landmarks/ringon-ships.js';
 import { PAINTED_CONTAINERS } from '../landmarks/painted-containers.js';
@@ -101,7 +102,7 @@ export default {
       ...RINGON_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: ringonCrane(c, tips) })),
       ...YARD_HOUSES,
       PAINTED_CONTAINERS,
-      HOUSEBOATS, ...GULLBERG_SHIPS, ...RINGON_SHIPS,
+      HOUSEBOATS, DAMMET, ...GULLBERG_SHIPS, ...RINGON_SHIPS,
       PASSENGER_BOATS,
       { name: 'Stenpiren', e: -560, n: -112, build: stenpiren },
       heatPlantModel(tips),
