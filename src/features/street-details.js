@@ -51,6 +51,7 @@ const WHOLE_ALTITUDE = 210;  // m; kerbs, pavements and markings fade in between
 const KERB_W = 0.2, KERB_Y = 0.24;
 const PAVE_W = 1.9, PAVE_MOST = 4, PAVE_Y = 0.22; // PAVE_W: where it is not measured, see paveW()
 const INSET = 0.03;         // a kerb may reach this far into another carriageway
+const DOWN_STEP = 0.002, DOWN_STEPS = 5, DOWN_REACH = 20; // m, see downOf(); a lowered kerb still lies above the asphalt
 const DROP_Y = 0.155;        // dropped kerb at crossings and driveways
 
 export default {
@@ -229,7 +230,7 @@ function* createTiles(ctx, group, streets, crossings, photo, islands, lawn) {
     const src = content.get(k);
     if (!src) return null;
     // `out` is the solid kerbs and pavements, `flat` what lies on the asphalt: later things cover earlier ones.
-    const lists = () => ({ pos: new NumberList(), nor: new NumberList(), col: new NumberList(), uv: new NumberList() }), out = lists(), green = lists(), flat = wear.newOut();
+    const lists = () => ({ pos: new NumberList(), nor: new NumberList(), col: new NumberList(), uv: new NumberList(), down: 0 }), out = lists(), green = lists(), flat = wear.newOut();
     let n = 0;
     for (const p of src.streets) { if (++n % 8 === 0) yield; wear.street(p, flat); }
     const rails = [];
@@ -237,6 +238,7 @@ function* createTiles(ctx, group, streets, crossings, photo, islands, lawn) {
     for (const rail of rails) rail();
     for (const p of src.kerbs) {
       if (++n % 8 === 0) yield;
+      out.down = downOf(streets, p);
       kerbSide(ctx, streets, crossings, p, 1, out, wear, flat);
       kerbSide(ctx, streets, crossings, p, -1, out, wear, flat);
       if (p.i === 0) bend(ctx, streets, crossings, p, p.ax, p.az, out);
@@ -256,6 +258,7 @@ function* createTiles(ctx, group, streets, crossings, photo, islands, lawn) {
       paintCrossing(ctx, streets, c, wear, flat, ROAD_Y + LIFT);
       if (c.signal && !c.plain) stopLines(ctx, streets, c, wear, flat);
     }
+    out.down = 0;
     for (const o of src.islands) {
       if (++n % 8 === 0) yield;
       layIsland(ctx, o, ROAD_Y, out, green, PAVE, quad);
@@ -676,6 +679,21 @@ function slopedRuns(ctx, streets, crossings, p, side) {
   return out;
 }
 
+/**
+ * How far the kerbs and paving of piece p are let down, m. Where two streets meet, and on the inside of every bend, the paving of one piece lies over that of another:
+ * at one height the graphics card shows now the one and now the other. So each piece takes the step that its neighbours use least, the nearest counting most.
+ */
+function downOf(streets, p) {
+  if (p.down !== undefined) return p.down;
+  const used = new Array(DOWN_STEPS).fill(0), x = (p.ax + p.bx) / 2, z = (p.az + p.bz) / 2;
+  for (const q of streets.kerbedNear(x, z, p.len / 2 + DOWN_REACH)) {
+    if (q.down === undefined) continue;
+    const d2 = Math.min(distSqToSegment(p.ax, p.az, q.ax, q.az, q.bx, q.bz), distSqToSegment(p.bx, p.bz, q.ax, q.az, q.bx, q.bz), distSqToSegment(q.ax, q.az, p.ax, p.az, p.bx, p.bz), distSqToSegment(q.bx, q.bz, p.ax, p.az, p.bx, p.bz));
+    if (d2 < DOWN_REACH ** 2) used[Math.round(q.down / DOWN_STEP)] += 1 / (0.1 + Math.sqrt(d2));
+  }
+  return (p.down = used.indexOf(Math.min(...used)) * DOWN_STEP);
+}
+
 /** One stretch of a pavement, which its street remembers. Not written inside kerbSide(): `top` would hold on to all that is known there, also the long lists of the whole tile, 1.5 MB for each one ridden past. */
 const walkOf = (shape, t0, t1, a, b, back) => ({ t0, t1, back, width: shape.width, top: (d, t) => topAt(shape, between(a, b, (t - t0) / (t1 - t0)), d) });
 /** slopedRuns() as { t0, t1, st, a, b, corner }, cut where the kerb goes round a corner: beyond the cut only what the arc doesn't reach is left, for that `corner` is set. */
@@ -937,7 +955,7 @@ function quad(out, a, b, c, d, nrm, col, uv) {
   const px = c[0] - a[0], py = c[1] - a[1], pz = c[2] - a[2], qx = d[0] - b[0], qy = d[1] - b[1], qz = d[2] - b[2];
   const flip = (py * qz - pz * qy) * nrm[0] + (pz * qx - px * qz) * nrm[1] + (px * qy - py * qx) * nrm[2] > 0;
   for (const k of flip ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) {
-    out.pos.push(v[k][0], v[k][1], v[k][2]);
+    out.pos.push(v[k][0], v[k][1] - (out.down ?? 0), v[k][2]);
     out.nor.push(nrm[0], nrm[1], nrm[2]);
     out.col.push(col[0], col[1], col[2]);
     out.uv.push(uv[2 * k], uv[2 * k + 1]);
