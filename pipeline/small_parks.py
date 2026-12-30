@@ -201,6 +201,8 @@ STARTS = {(-18932, -28533): (-18872, -28436), (-19003, -28665): (-18980, -28765)
 DOGS = [(-1756, 2027), (-1746, 2027), (-1756, 2050)]  # in both halves of the dog park by Slottsskogsvallen's pitches: gravel, not lawn
 KINDS = {  # trees that are something else than the photo made of them, or that it did not find: a Lombardy poplar some 20 m high, by its shadow, and in Azaleadalen low evergreen bushes, by the heights of canopy.py
     "poplar": [(-1901.2, 2289.2)],
+    # Crowns on the castle hill at Klippan, off the photo of 2021
+    "broad": [(-3557.6, 1900), (-3553.6, 1888), (-3548.8, 1893.2), (-3566, 1908), (-3536, 1897.2), (-3540, 1906), (-3526.4, 1890.8), (-3528.4, 1900), (-3531.6, 1917.2), (-3529.2, 1924), (-3536, 1942.4), (-3554, 1935.2)],
     # Dark conifers in a row, off the photo and the heights: along the west of Västra kyrkogården, and by Storatorpsvägen.
     "cityneedle": [(-3360, 2732), (-3355.6, 2735.2), (-3355.6, 2747.2), (-3358, 2750), (-3354.4, 2752.4), (-3357.6, 2757.2), (-3355.2, 2763.2), (-3357, 2765.2), (-3354, 2769.6), (-3351.6, 2777.2), (-3350, 2783.2),
                    (3165.2, 797.2), (3169.2, 794.8), (3173.6, 796.4), (3178, 795.2), (3167.6, 801.6), (3172, 801.2), (3176, 799.6), (3164.4, 805.6), (3169.2, 807.2), (3173.6, 805.2)],
