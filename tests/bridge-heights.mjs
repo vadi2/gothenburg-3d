@@ -2,7 +2,7 @@
 // Works out heights the way the build does (src/bridges/raised.js, plan.js). Needs no browser.
 // run-all: 9 s
 import { readFileSync } from 'node:fs';
-import { findRaised, widthOf } from '../src/bridges/raised.js';
+import { cutRailBridges, findRaised, widthOf } from '../src/bridges/raised.js';
 import { feet, isJetty, leans, openPlan, packPlan } from '../src/bridges/plan.js';
 import { crossesStreet, streetsBeside } from '../src/bridges/streets-beside.js';
 import { endWalls, isSolid, onGround, roomFor } from '../src/bridges/passages.js';
@@ -333,12 +333,20 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   const bent = joints.filter(({ bend }) => bend > 4), open = joints.filter(({ gap }) => gap > 1);
   check('tram rails run on from deck to deck without a kink', joints.length > 30 && !bent.length, `${joints.length} joints, ${bent.length} with more than 4 degrees ${bent.slice(0, 5).map(({ k, bend }) => `${k}: ${bend.toFixed(0)}`).join('; ')}`);
   check('... and no wedge stays open between the decks or their rails', !open.length, `${open.length} joints ${open.slice(0, 5).map(({ k }) => k).join('; ')}`);
+  // The asphalt of all decks of a track lies on one layer, and on another one than that of a track over it: else both show at once.
+  const trams = decks.filter((d) => d.rail && d.s.c === 'tram'), torn = trams.filter((d) => d.next?.some((o) => o.layer !== d.layer));
+  let over = 0, same = 0;
+  for (const d of trams) for (const o of trams) if (o !== d && !d.next?.includes(o)) for (const p of d.pts) if (o.pts.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 2 && Math.abs(q.y - p.y) < 0.3)) { over++; if (o.layer === d.layer) same++; }
+  check('decks of one track carry their asphalt at one height, those over each other do not', !torn.length && over > 50 && same < over * 0.05, `${torn.length} joints, ${same} of ${over} points`);
+  // A bridge that begins or ends within 1.5 m of the end of its track runs to that end, also where a corner of the map is nearer: no piece of 60 cm is left.
+  const [made] = cutRailBridges([{ t: 'rail', c: 'tram', p: [0, 0, 500, 0, 994, 0, 1000, 0], bs: [300, 991] }], () => false), parts = made?.parts.map(({ p }) => `${p[0]} to ${p.at(-2)}`).join(', ');
+  check('a track is not cut just before its end', parts === '0 to 300, 300 to 1000', parts);
   const [east, west] = [[96.3, -413.4], [94.3, -416.7]].map(([x, z]) => surfaceAt(x, z, 3)?.y ?? NaN);
   check('the two tracks onto Hisingsbron are equally high', Math.abs(east - west) < 0.1, `${east.toFixed(2)} and ${west.toFixed(2)} m`);
-  // The two tracks by Slottsskogen are level too, and that does not make either a steeper climb: it was 16% there, and 20% when only their heights counted.
+  // The two tracks by Slottsskogen are level too, and that does not make either a steeper climb: 14% now, and 16% when only their heights count.
   let steep = 0;
   for (const d of decks) if (d.rail && d.s.c === 'tram') d.pts.forEach((b, i, l) => { const a = l[i - 1]; if (a && Math.hypot(b.x + 862, b.z - 2272) < 20) { const m = Math.hypot(b.x - a.x, b.z - a.z); if (m > 0.7) steep = Math.max(steep, Math.abs(b.y - a.y) / m); } });
-  check('the trams climb no steeper than 16.5% by Slottsskogen', steep > 0.05 && steep < 0.165, `${(steep * 100).toFixed(1)}%`);
+  check('the trams climb no steeper than 15% by Slottsskogen', steep > 0.05 && steep < 0.15, `${(steep * 100).toFixed(1)}%`);
 }
 { // Lisebergsbron is a closed tube of its own (landmarks/liseberg-bridge.js): no open deck there, no stair or ramp up to it, and its legs stand beside the lanes.
   const up = [[1475, 1098], [1469, 1045], [1477, 1130], [1470, 1130]].map(([x, z]) => Math.max(...['footway', 'steps', 'pedestrian'].map((c) => lifted(c, x, z))));

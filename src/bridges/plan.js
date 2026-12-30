@@ -649,9 +649,10 @@ function dress(d) {
   });
 }
 
+const WIDE = 5; // m between points of two tracks whose asphalt may overlap (a point every 3 m, 3 to 4 m of asphalt)
 const BENT = 0.94; // cosine of the angle between two tracks up to which one goes on in the other
 /** Where a track goes on from one deck to the next at a slight angle, both end on one line, halfway: square to its own way, each would leave a wedge open between them.
- *  d.next: the decks that go on from d; d.line: a number that all decks of one track share. */
+ *  d.next: the decks that go on from d; d.layer, of a tram track: 0 to 3, for its asphalt (track-beds.js), the same for all decks of one track. */
 function joinTracks(decks) {
   const ends = new Map();
   for (const d of decks) if (d.rail) for (const [p, q] of [[d.pts[0], d.pts[1]], [d.pts.at(-1), d.pts.at(-2)]]) {
@@ -664,10 +665,22 @@ function joinTracks(decks) {
     p.nx = nx / n; p.nz = nz / n; q.nx = back * p.nx; q.nz = back * p.nz;
     (d.next ??= []).push(o); (o.next ??= []).push(d);
   }
-  let line = 0;
-  for (const first of decks) if (first.rail && first.line === undefined) {
-    for (const all = [first]; all.length;) { const d = all.pop(); d.line = line; for (const o of d.next ?? []) if (o.line === undefined) all.push(o); }
-    line++;
+  const lines = [], seen = new Set();
+  for (const first of decks) if (first.rail && first.s.c === 'tram' && !seen.has(first)) {
+    const line = [first];
+    seen.add(first);
+    for (const d of line) for (const o of d.next ?? []) if (!seen.has(o)) { seen.add(o); line.push(o); }
+    lines.push(line);
+  }
+  // The layer that the tracks over it or beside it have least: none of them, if there is one.
+  const cells = new Map(), cell = (x, z) => Math.floor(x / WIDE) * 10007 + Math.floor(z / WIDE);
+  for (const line of lines) {
+    const taken = [0, 0, 0, 0];
+    for (const d of line) for (const p of d.pts) for (const ox of [-WIDE, 0, WIDE]) for (const oz of [-WIDE, 0, WIDE]) for (const { q, layer } of cells.get(cell(p.x + ox, p.z + oz)) ?? []) {
+      if (Math.abs(q.y - p.y) < 0.5) taken[layer] += Math.max(0, WIDE - Math.hypot(q.x - p.x, q.z - p.z)) ** 2;
+    }
+    const layer = taken.indexOf(Math.min(...taken));
+    for (const d of line) { d.layer = layer; for (const q of d.pts) { const k = cell(q.x, q.z), l = cells.get(k); if (l) l.push({ q, layer }); else cells.set(k, [{ q, layer }]); } }
   }
 }
 
