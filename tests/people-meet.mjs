@@ -103,13 +103,13 @@ try {
   check('nobody dissolves in front of somebody on foot', met.every((m) => !m.gone), show(met.filter((m) => m.gone)));
   const through = met.filter((m) => m.nearest < TOUCH);
   check('and they walk round the visitor, not through', !through.length, show(through));
-  const wide = met.filter((m) => m.nearest > 0.72).length; // the rest slid past, shoulder to shoulder
-  check('most of them in good time', wide >= met.length * 0.7, `${wide} of ${met.length}`);
+  const open = met.filter((m) => m.where !== 'corner'), past = open.filter((m) => m.passed); // at the corner they may turn back
+  check('they get past', past.length >= open.length - 2, `${past.length} of ${open.length}`);
+  const wide = past.filter((m) => m.nearest > 0.72).length; // the rest slid past, shoulder to shoulder
+  check('most of them in good time', wide >= open.length * 0.7, `${wide} of ${open.length}`);
   check('nor does one walk into the back of somebody', overtaken.length === 4 && overtaken.every((d) => d >= 0.5), `${overtaken.join(', ')} m aside`);
-  const wet = met.filter((m) => m.where === 'kerb' && (m.road || m.nearest < 0.72));
+  const wet = met.filter((m) => m.where === 'kerb' && (m.road || m.nearest < 0.72 || !m.passed));
   check('beside a kerb they take the side of the houses', !wet.length, show(wet));
-  const open = met.filter((m) => m.where !== 'corner'); // there they may turn back
-  check('most get past', open.filter((m) => m.passed).length >= open.length * 0.6, `${open.filter((m) => m.passed).length} of ${open.length}`); // others turn off before
   console.log(`     ${show(met)}`);
   const errors = await city.errors();
   check('no errors', !errors.length, errors.join('; '));
