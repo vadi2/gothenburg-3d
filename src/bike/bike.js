@@ -67,10 +67,17 @@ export function createBike(ctx) {
     stepBack(x, z) {
       const { x: px, y, z: pz } = player.position, h = player.heading, off = Math.hypot(x - px, z - pz), d = Math.min(Math.max(off, 10), 30);
       if (off < BESIDE || Math.cos(Math.atan2(x - px, z - pz) - h) > 0.7) return;
+      /** m from the first wall on the way to the place: 0 in the open, more if it is inside a house or behind one. */
+      const hidden = () => {
+        const dx = x - player.position.x, dz = z - player.position.z, far = Math.hypot(dx, dz);
+        for (let m = 1; m < far; m++) if (ctx.blockedAt(player.position.x + dx * m / far, player.position.z + dz * m / far)) return far - m;
+        return 0;
+      };
+      const most = hidden() * 1.5 + 3; // at an angle the same wall is further from what is behind it
       for (const way of [h, h + Math.PI]) {
         const tx = px - Math.sin(way) * d, tz = pz - Math.cos(way) * d;
         player.spawnOnRoad(tx, tz, way, true);
-        if (Math.hypot(player.position.x - tx, player.position.z - tz) < 7 && Math.cos(player.heading - way) > 0.7) return;
+        if (Math.hypot(player.position.x - tx, player.position.z - tz) < 7 && Math.cos(player.heading - way) > 0.7 && hidden() < most) return;
       }
       player.spawn(px, pz, h, y);
     },
