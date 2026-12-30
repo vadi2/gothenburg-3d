@@ -172,6 +172,14 @@ def dye(img, spot):
     if dark: g, mid = 90 + (g - mid) * 1.5, 90
     c = np.array(rgb(more[spot]), np.float32)
     return Image.fromarray(np.uint8(np.clip(c * (np.clip(g / mid, 0, 1.9) ** (1 - more.get('even', {}).get(spot, 0)))[..., None], 0, 255)))
+def calmer(img, steep=.22, fine=5):
+    """The relief that came with trousers: folds steeper than cloth has them shade black, as if stained. Broad ones get at most about `steep`, seams and weave stay."""
+    n = np.asarray(img.convert('RGB')).astype(np.float32) / 127.5 - 1; q = n[..., :2]
+    def blur(a, axis):
+        k = np.exp(-(np.arange(-3 * fine, 3 * fine + 1) / fine) ** 2 / 2); k /= k.sum(); return np.apply_along_axis(lambda l: np.convolve(np.pad(l, 3 * fine, 'edge'), k, 'valid'), axis, a)
+    broad = blur(blur(q, 0), 1); tilt = np.linalg.norm(broad, axis=-1, keepdims=True); q = q - broad + broad / np.sqrt(1 + (tilt / steep) ** 2)
+    q /= np.maximum(1, np.linalg.norm(q, axis=-1, keepdims=True) / .95); n = np.concatenate([q, np.sqrt(1 - (q ** 2).sum(-1, keepdims=True))], -1)
+    return Image.fromarray(np.uint8(np.clip(n * .5 + .5, 0, 1) * 255))
 def mend(img, spot):
     """Signs of a maker on trousers go under a piece of plain cloth from elsewhere in the picture: where (u0, v0 from the top, u1, v1), from where (u0, v0)."""
     if spot != 'legs': return img
@@ -342,7 +350,7 @@ for o in drapes:
         if not CAST[who].get('short'): calm(o)
         if not tucked: hung(o)
     add(o, spot, under if spot == 'legs' and not tucked else None); c, n = cloth(o, spot); paste(c.convert('RGBA'), spot)
-    if n: paste(mend(picture(n, 'RGB'), spot), spot, on=normal)
+    if n: n = mend(picture(n, 'RGB'), spot); paste(calmer(n) if spot == 'legs' else n, spot, on=normal)
     if spot == 'top' and 'folds' in more: folds(more['folds'])
     if spot == 'legs' and 'creases' in more: folds(more['creases'], spot)
 body = O['Human']
