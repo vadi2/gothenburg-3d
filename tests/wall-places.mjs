@@ -11,7 +11,7 @@ import { readLayer } from './lib/sense.mjs';
 
 const LEAST = 0.02;                       // m2: smaller faces nobody sees
 const UPRIGHT = 0.3;                      // of a face's area seen from above, at most: tops of brick walls and parapets are plain on purpose
-const PANES = 10000, BRICKS = 100000;     // triangles there must be at least, or this looks at nothing
+const LEASTS = { glass: 10000, brick: 100000 }; // triangles there must be of each, or this looks at nothing
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };
 const THREE = await import('three'), { extruder } = await import('../src/buildings/extrude.js');
@@ -35,8 +35,7 @@ for (const { position: P, aWall: W, aFac: F, index: I } of tiles) for (let t = 0
 let ok = true;
 const check = (good, what) => { ok &&= good; console.log(`${good ? 'ok  ' : 'FAIL'} ${what}`); };
 for (const [name, { seen, lost }] of Object.entries(kinds)) {
-  const least = name === 'glass' ? PANES : BRICKS;
-  check(seen >= least, `${seen} triangles of ${name} (at least ${least})`);
+  check(seen >= LEASTS[name], `${seen} triangles of ${name} (at least ${LEASTS[name]})`);
   check(!lost.length, `${lost.length} upright ones do not know their place on the wall (none may)`);
   for (const [x, z, area] of lost.sort((p, q) => q[2] - p[2]).slice(0, 12)) console.log(`     (${Math.round(x)},${Math.round(z)}) ${area.toFixed(1)} m2`);
 }
