@@ -58,6 +58,8 @@ Game: -262,540 from 30 m up facing yaw 235; -282,545 facing yaw 215.
 - **Gegerfeltska villan's roof** is pale: near-white in 2021, `#c3c8cc` to `#d3d8dc`, pale blue-green in 2025, `#bacac9`, when a scaffold with white cloth stood round the house. *Game*: blue-grey.
 
 ## Kungsladugårdsskolan (-2700,2480; row 228)
+**Built (T39)**: the copper boxes, the yard's grey ground with its hedges, play strip and frame, worn earth behind the trees. Left: the mounds and play places there. "Game" below is the state before.
+
 Game: -2650,2500 from 224 m up, straight down; -2640,2560 from 45 m up facing yaw 310. For the school itself see [Playgrounds and small places](playgrounds-and-small-places.md).
 
 - **The roof is a set of gables, not a lid**: dark blue-grey slate on the outer sides, `#142a37` in shade, paler to the yard, `#929c9d`. The high north-west wing has a hipped roof of its own with a long low strip along it.
@@ -69,6 +71,8 @@ Game: -2650,2500 from 224 m up, straight down; -2640,2560 from 45 m up facing ya
 - On its south-west side two small fields of green artificial turf with play things, (-2734,2538) and (-2727,2549).
 
 ## The block at Sannaplan, with the yard like a triangle (-2945,2575; row 229)
+**Built (T39)**: pale walls, twelve dormers to the yard, whose places the city's survey gives, and five to the streets. Left: fire walls, dark sheet on the chimneys, the small gardens (T42). "Game" below is the state before.
+
 Game: -2900,2630 from 30 m up facing yaw 315; -3012,2592 from 224 m up, straight down.
 
 - **The walls to the south and south-west are white** in full sun (2021), and so are those round the yard; what they are made of cannot be told from above. *Game*: dark red boards over a pale foot. The other fronts lie in shadow or lean away.
@@ -100,8 +104,8 @@ Trees stand all over it, the largest in the north at about (-1192,1064); their c
 
 | Place | Real | Game |
 |---|---|---|
-| Two houses on Sjömansgatan (-1405,1337) and (-1390,1360) | Green sheet, `#bfdbd1` in sun, a long ridge and in the middle of the street side a **broad cross gable** with ridge and valleys, a small pointed one on the park side; two large chimneys on the ridge, four hatches | A plain hipped roof each, one small chimney |
-| Yard behind Första Långgatan (-1124,858) | **No house**: a flat grey-brown deck of about 17 x 14 m with a low wall round it and a stair house of slats, about 6 m high, by how little it leans, where the red-roofed house north of it is over 20 | A beige house of 23 m with a hipped roof |
+| **Built (T39)**: two houses on Sjömansgatan (-1405,1337) and (-1390,1360) | Green sheet, `#bfdbd1` in sun, a long ridge and in the middle of the street side a **broad cross gable** with ridge and valleys, a small pointed one on the park side; two large chimneys on the ridge, four hatches | A plain hipped roof each, one small chimney |
+| **Built (T39)**: yard behind Första Långgatan (-1124,858) | **No house**: a flat grey-brown deck of about 17 x 14 m with a low wall round it and a stair house of slats, about 6 m high, by how little it leans, where the red-roofed house north of it is over 20 | A beige house of 23 m with a hipped roof |
 | Nursery in the yard of Linnégatan's southern block (-794,1544) | Pale green sheet **sloping to all eight sides**, four small dark hatches round the top; south of it a paved court of about 16 x 13 m, `#a9a19a`, on the same axis | A gable roof over the eight-sided red house, brick chimney; sand, lawn and slabs before it |
 | Sjömanskyrkan, eastern wing (-1900,839) | Green sheet like the hall, `#90c0af`, a low ridge and a small raised piece in the north-east corner | Grey felt in strips |
 | Yard house in Olivedal (-986,1321), eastern part | A strip of **grey sheet** about 6 m deep, x -988 to -970, joined to the grey roof on the street; in 2025 it runs on, narrower, along the southern foot of the red roof to about x -998 | Red as far as the street house |

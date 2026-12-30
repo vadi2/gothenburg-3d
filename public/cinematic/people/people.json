@@ -302,11 +302,11 @@
    "name": "man_01",
    "top": "#273140",
    "legs": "#313338",
-   "skin": "#c08973",
-   "hair": "#483729",
+   "skin": "#c08a73",
+   "hair": "#48372a",
    "sex": "m",
    "child": false,
-   "tall": 1.765,
+   "tall": 1.762,
    "leg": 0.8891,
    "fine": true
   },
@@ -318,7 +318,7 @@
    "hair": "#211b19",
    "sex": "m",
    "child": false,
-   "tall": 1.879,
+   "tall": 1.876,
    "leg": 0.9538,
    "fine": true
   },
@@ -339,10 +339,10 @@
    "top": "#7f7665",
    "legs": "#303339",
    "skin": "#bd8471",
-   "hair": "#98958e",
+   "hair": "#99958e",
    "sex": "m",
    "child": false,
-   "tall": 1.724,
+   "tall": 1.726,
    "leg": 0.8661,
    "fine": true
   },
@@ -354,7 +354,7 @@
    "hair": "#89765c",
    "sex": "f",
    "child": false,
-   "tall": 1.668,
+   "tall": 1.665,
    "leg": 0.8044,
    "fine": true
   },
@@ -401,11 +401,11 @@
    "name": "man_04",
    "top": "#4a5947",
    "legs": "#222a39",
-   "skin": "#c48974",
-   "hair": "#8b4f2d",
+   "skin": "#c58a75",
+   "hair": "#674939",
    "sex": "m",
    "child": false,
-   "tall": 1.895,
+   "tall": 1.892,
    "leg": 0.9665,
    "fine": true,
    "bare": true
@@ -418,7 +418,7 @@
    "hair": "#625c56",
    "sex": "m",
    "child": false,
-   "tall": 1.737,
+   "tall": 1.74,
    "leg": 0.8684,
    "fine": true,
    "bare": true
@@ -431,7 +431,7 @@
    "hair": "#211c1b",
    "sex": "m",
    "child": false,
-   "tall": 1.74,
+   "tall": 1.736,
    "leg": 0.8746,
    "fine": true
   }
