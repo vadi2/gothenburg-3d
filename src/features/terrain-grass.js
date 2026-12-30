@@ -225,9 +225,9 @@ function grassMaterial(THREE, uniforms, flowers) {
           float y = mix(mix(here.r, texelFetch(gHeights, c + ivec2(1, 0), 0).r, f.x),
             mix(texelFetch(gHeights, c + ivec2(0, 1), 0).r, texelFetch(gHeights, c + ivec2(1, 1), 0).r, f.x), f.y);
           if (here.g < 0.5) return y;
-          int p = int(here.g + 0.5) - 1, sharp = max(p - int(gSteps.z), 0), n = int(p < int(gSteps.z) ? gSteps.x : gSteps.y), w = n + 1; // as between() in height-field.js
+          int patch_ = int(here.g + 0.5) - 1, sharp = max(patch_ - int(gSteps.z), 0), n = int(patch_ < int(gSteps.z) ? gSteps.x : gSteps.y), w = n + 1; // as between() in height-field.js
           f *= float(n); ivec2 s = ivec2(min(floor(f), float(n - 1))); f -= vec2(s);
-          int k = (p - sharp) * int((gSteps.x + 1.0) * (gSteps.x + 1.0)) + (sharp * w + s.y) * w + s.x;
+          int k = (patch_ - sharp) * int((gSteps.x + 1.0) * (gSteps.x + 1.0)) + (sharp * w + s.y) * w + s.x;
           return y + mix(mix(gBed(k), gBed(k + 1), f.x), mix(gBed(k + w), gBed(k + w + 1), f.x), f.y);
         }
         float gStand(vec2 p) { // the same, less what the ground is drawn lower: it was looked at from gEyeY, 1 to 600 m deep
