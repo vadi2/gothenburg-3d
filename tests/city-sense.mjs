@@ -5,6 +5,7 @@
 // Build first (npm run build). Usage: node tests/city-sense.mjs [outDir]. Writes city-sense.json with all places.
 // run-all: 130 s, 8.3 GB
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { isUpstairs } from '../src/bridges/indoors.js';
 import { isShip } from '../src/landmarks/ships.js';
 import { inReal } from '../src/core/beyond-edge.js';
 import { distSqToSegment, flatToXZArray, pointInRing } from '../src/core/geo.js';
@@ -79,9 +80,9 @@ for (const h of city.all) {
   if (share(points, (x, z) => !!city.wetAt(x, z)) > 0.5 && !(h.b.h > 500) && !AFLOAT.some(([x, z]) => Math.hypot(x - at[0], z - at[1]) < 3)) found('building in the water', ...at, what);
   if (!h.b.mh && share(points, (x, z) => city.buildingsAt(x, z).some((o) => o.i < h.i && !isOpen(o.b) && !o.b.mh && Math.abs(o.b.h - h.b.h) < 60)) > 0.3) found('buildings overlap', ...at, what);
 }
-// Streets and paths through a house have a gateway. Stairs indoors do not need one.
+// Streets and paths through a house have a gateway. Stairs indoors do not need one, nor a way through the house one floor up.
 for (const s of segments) {
-  if (s.t !== 'road' || s.tu || s.lv < 0 || s.br || s.c === 'steps') continue;
+  if (s.t !== 'road' || s.tu || s.lv < 0 || s.br || s.c === 'steps' || isUpstairs(s)) continue;
   const p = s.p, walls = new Map();
   for (let i = 0; i + 3 < p.length; i += 2) {
     const L = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 10, n = Math.ceil(L / 0.5);
@@ -117,7 +118,7 @@ let game, exit = 0;
 try {
   game = await cityPage();
   const { page } = game, errors = [];
-  await page.evaluate(async ([names, holes]) => {
+  await page.evaluate(async ([names, holes, upstairs]) => {
     const { ctx, errors } = window.__game, streets = new Set(names), list = [];
     // Furniture and shops are placed after boot, bit by bit: go on until nothing new arrives for a while.
     let steps = 0;
@@ -385,6 +386,7 @@ try {
     for (const p of lookAt) {
       const what = `${p.s.n ?? p.s.c}${p.s.br ? ' (bridge)' : ''}`;
       if (p.s.n === 'Lisebergsbron' && ctx.blockedAt(p.x, p.z)?.kind === 'building') continue; // its street goes on indoors, through the hotel's gallery
+      if (upstairs.includes(p.s.p.join()) && ['building', 'door'].includes(ctx.blockedAt(p.x, p.z)?.kind)) continue; // one floor up in a house that is closed there (src/bridges/indoors.js)
       const roofed = p.s.sunk && ctx.trenches.at(p.x, p.z, true)?.d < 0; // the covered part of a cutting
       if (p.s.t === 'road' && !roofed && p.ground - p.top > 0.3) list.push(['street under the ground', p.x, p.z, what]);
       // Less than 1.6 m is the edge of a ramp beside the street, not a bridge across it.
@@ -733,7 +735,7 @@ try {
     const huts = ctx.buildings.data.filter((b) => b.h < 30).map((b) => b.r[0].slice(0, 4).join()); // the game makes many a house without a known height lower
     const walls = ctx.treeWalls.map((b) => b.r[0]); // of landmarks that stand where the map has another house or none. Also low ones: trees.js keeps clear of those too
     window.__sense = { list, kinds, crowns, huts, walls, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, kerbside, looked: lookAt.length, doors: [...ctx.buildings.entrances] };
-  }, [[...STREETS, 'layby'], HOLES]);
+  }, [[...STREETS, 'layby'], HOLES, segments.filter(isUpstairs).map((s) => s.p.join())]);
   await game.tidy(); // before the text comes on top: 1 GB
   const r = JSON.parse(await page.evaluate(() => { const text = JSON.stringify(window.__sense); delete window.__sense; return text; })); // as text: Playwright takes half a minute for this many small arrays
   for (const { type, text } of await game.said()) {

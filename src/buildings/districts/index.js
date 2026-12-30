@@ -12,6 +12,7 @@ import * as bagaregarden from './bagaregarden.js';
 import * as backaRiver from './backa-river.js';
 import * as backaWorks from './backa-works.js';
 import * as stampen from './stampen.js';
+import * as quayTops from './quay-tops.js';
 import * as stationTops from './station-tops.js';
 import * as strommensberg from './strommensberg.js';
 import * as backaplan from './backaplan.js';
@@ -272,6 +273,7 @@ import * as norraGuldheden from './norra-guldheden.js';
 import * as olofshojd from './olofshojd.js';
 import * as orgryte from './orgryte.js';
 import * as oldVillas from './old-villas.js';
+import * as vasaHedenRoofs from './vasa-heden-roofs.js';
 import * as olskroken from './olskroken.js';
 import * as olskrokstorget from './olskrokstorget.js';
 import * as osterOmHeden from './osterOmHeden.js';
@@ -473,7 +475,7 @@ const DISTRICTS = [
   avenyn,
   bagaregarden,
   stampen,
-  stationTops, // only what stands on the roofs
+  quayTops, stationTops, // only what stands on the roofs
   strommensberg,
   slattaDammWorks, backaplan,
   brackeVillas,
@@ -839,6 +841,7 @@ const DISTRICTS = [
   kommendantsangen,
   handelshogskolan,
   idegranen,
+  vasaHedenRoofs, // a few roofs; the walls stay
   oldVillas, // no looks, only roofs, after every table with villas
   haga, // last: it has a rule for every house in Haga that no table above has taken
 ];
