@@ -78,11 +78,11 @@ function front(f, e, top) {
   for (const y of [4.2, 5.82, 7.86, 9.48, 11.52, HALL_TOP]) f.block(...at(e, (h0 + h1) / 2), ...e.n, h1 - h0, y - 0.04, y + 0.04, 0.09, IRON);
   // Three metres in: the doors, between glass sides.
   const [d0, d1] = DOOR, back = part(e, d0, d1, -2.2), H = 2.15, Q = (t, d, y) => { const [x, z] = at(e, t, d); return [x, y, z]; };
-  wall(f, back, 0, H, LIT_HALL);
+  wall(f, back, 0, H, LIT);
   for (let i = 0; i <= 5; i++) f.block(...at(back, (back.len * i) / 5), ...e.n, 0.09, 0, H, 0.1, IRON);
   f.quad(CONCRETE, Q(d0, 0, 0.03), Q(d1, 0, 0.03), Q(d1, -2.2, 0.03), Q(d0, -2.2, 0.03), [0, 1, 0]);
   f.quad(IRON, Q(d0, 0, H), Q(d1, 0, H), Q(d1, -2.2, H), Q(d0, -2.2, H), [0, -1, 0]);
-  for (const [t, s] of [[d0, 1], [d1, -1]]) f.quad(LIT_HALL, Q(t, 0, 0), Q(t, -2.2, 0), Q(t, -2.2, H), Q(t, 0, H), [ALONG[0] * s, 0, ALONG[1] * s]);
+  for (const [t, s] of [[d0, 1], [d1, -1]]) f.quad(LIT, Q(t, 0, 0), Q(t, -2.2, 0), Q(t, -2.2, H), Q(t, 0, H), [ALONG[0] * s, 0, ALONG[1] * s]);
   f.block(...at(e, (d0 + d1) / 2), ...e.n, d1 - d0 + 0.6, 3.95, 4.12, 1.7, IRON);
 }
 

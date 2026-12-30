@@ -568,7 +568,7 @@ float hall(vec3 v, vec3 n) {
   float px = max(fwidth(vSurf.x), fwidth(vSurf.y)), near = (1.0 - smoothstep(0.1, 0.35, px)) * step(abs(dot(n, Y)), 0.3), glow = 0.42 + 0.6 * sNoise(vSurf * 0.45 + 11.0);
   if (near <= 0.0) return glow; // from afar, and in glass roofs
   vec2 into = -vec2(dot(v, cross(Y, n)), dot(v, Y)) / max(dot(v, n), 0.2), back = vSurf + into * 11.0;
-  float up = fract(back.y / 5.0) * 5.0, light = (0.42 + 0.3 * sNoise(back * 0.3 + 5.0) + 0.07 * up) * mix(0.45, 1.0, smoothstep(1.0, 1.15, up + 0.5 * step(0.6, sHash(vec2(floor(back.x / 2.3), 7.0))))); // counters along the foot of it
+  float up = fract(back.y / 5.0) * 5.0, light = (0.42 + 0.3 * sNoise(back * 0.3 + 5.0) + 0.07 * up) * mix(0.45, 1.0, smoothstep(1.0, 1.15, back.y + 0.5 * step(0.6, sHash(vec2(floor(back.x / 2.3), 7.0))))); // counters along the foot of it
   light = mix(0.42 + 0.2 * sNoise(back * vec2(0.3, 0.1) + 60.0), light, step(0.0, back.y)); // the floor
   for (int i = 1; i >= 0; i--) { // from the back to the front: what is nearer hides what is behind it
     float deep = 3.0 + 4.0 * float(i), soft = px * (1.0 + 0.12 * deep) + 0.02;

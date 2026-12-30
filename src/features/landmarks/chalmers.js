@@ -68,7 +68,7 @@ function entrance(p, f, drop) {
   f.block(...middle(glass), ...glass.n, glass.len, 6.55, 6.64, 0.1, IRON);
   // Under it the entrance, three metres in, between dark walls.
   const back = part(front, 0.95, W - 0.95, -3), B = part(front, 0.95, W - 0.95);
-  wall(f, back, -drop, 3.7, LIT_HALL);
+  wall(f, back, -drop, 3.7, LIT);
   for (let i = 0; i <= 8; i++) f.block(...at(back, (back.len * i) / 8), ...back.n, 0.1, -drop, 3.7, 0.12, IRON);
   f.block(...middle(back), ...back.n, back.len, 2.45, 2.55, 0.1, IRON);
   const Q = (v, y) => [v[0], y, v[1]];
@@ -83,7 +83,7 @@ function entrance(p, f, drop) {
   flatRoof(f, LINK, [], LOW + 0.02, VERDIGRIS); copperEdge(p, f, LINK, LOW, 0.55);
   { // gate
     const g = part(street, 0, G), deep = part(street, 0, G, -4);
-    wall(f, deep, -drop, 3.1, LIT_HALL);
+    wall(f, deep, -drop, 3.1, LIT);
     for (let i = 0; i <= 7; i++) f.block(...at(deep, (G * i) / 7), ...deep.n, 0.1, -drop, 3.1, 0.12, IRON);
     f.quad(DARK, Q(g.a, 3), Q(g.b, 3), Q(deep.b, 3), Q(deep.a, 3), [0, -1, 0]); f.quad(SLATE, Q(g.a, 0.9), Q(g.b, 0.9), Q(deep.b, 0.9), Q(deep.a, 0.9), [0, 1, 0]);
     for (const [u, s] of [[g.a, deep.a], [g.b, deep.b]]) { const m = middle(g); f.quad(BRICK, Q(u, -drop), Q(s, -drop), Q(s, 3.1), Q(u, 3.1), [m[0] - u[0], 0, m[1] - u[1]]); }

@@ -14,7 +14,7 @@ const AREAS = [
 const NEAR = 350, COARSE = 8, LEVELS = 5; // m; cells that share one height of the ground; sizes of the map, down to cells of 48 m
 const LOW = -2, TALL = 62;                         // m; heights from LOW to LOW + TALL fit into the fourth byte
 const QUAY = [104, 97, 87], LAWN = [126, 134, 76], LEAVES = [[58, 72, 40], [78, 92, 52], [38, 52, 36]]; // as on the screen; linden, birch, spruce
-const GLASS = new Set([9, 14, 15, 17]);            // kinds of landmark-kit.js
+const GLASS = new Set([9, 14, 15, 17, 23]);            // kinds of landmark-kit.js
 const CROWNS = [[2.7, 9.9], [1.65, 11.1], [2.2, 11.6]]; // radius and height of those, m, at size 1 (features/trees.js)
 const STEPS = 18, GROWTH = 1.33, FINE = 26, SMALL = 1.2; // the ray's steps, each longer than the last, to 300 m; on ponds, where single trees stand round the shore, shorter ones, from 4 m out
 

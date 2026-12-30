@@ -144,7 +144,7 @@ function library(p, f, drop) {
   f.block(...at(long, long.len - 0.4), ...long.n, 0.8, Y0, TOP, 0.03, RUST); f.block(...at(short, 0.4), ...short.n, 0.8, Y0, TOP, 0.03, RUST);
   p.box(6, 1.8, 5, BLACK, 4, ROOF + 0.3, 0);
   pave(p, f, ring, C, drop); p.bare([-1.4, -17], [24, 9.2], [0.8, 17.4], [-8.2, -10]);
-  const foot = [[-1.2, -13], [18.2, 7.4], [1.9, 13.4], [-5.2, -8.9]]; glazed(f, foot, Y0, drop, LIT_HALL, 1.6);
+  const foot = [[-1.2, -13], [18.2, 7.4], [1.9, 13.4], [-5.2, -8.9]]; glazed(f, foot, Y0, drop, LIT, 1.6);
   const e = edges(foot)[0]; f.block(...at(e, e.len * 0.42), ...e.n, e.len * 0.42, -drop, Y0, 0.12, SLAB); // the closed part towards the tracks
   const door = edges(foot)[2]; for (const u of [-1.2, 0, 1.2]) f.block(...at(door, door.len * 0.45 + u), ...door.n, 0.12, 0, 2.5, 0.12, BLACK); f.block(...at(door, door.len * 0.45), ...door.n, 2.8, 2.5, 2.7, 0.6, BLACK);
   // Planting box of the same steel with a yellow seat.
