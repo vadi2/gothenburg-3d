@@ -30,7 +30,10 @@ REACH = 3                # squares from one that is known to one under bare crow
 NO_FRAMES = shapely.Polygon([(-2795, -3060), (-2600, -3060), (-2600, -3520), (-3370, -3520), (-3370, -3190), (-2860, -3190), (-2785, -3135)])
 
 # In the north-east of Stampens kyrkogård: a gravel car park, the lawn round the house north of it and the lawn south of it, where a house stood until 2021. No graves on the photos.
-NO_GRAVES = shapely.union(shapely.box(1333, 103, 1375, 142), shapely.box(1350, 142, 1375, 168))
+# In Västra kyrkogården: the yard of the cemetery's offices with its car park, and the lawns, drive and car park round the crematorium (T39).
+NO_GRAVES = shapely.union_all([shapely.box(1333, 103, 1375, 142), shapely.box(1350, 142, 1375, 168),
+                               shapely.Polygon([(-2699, -2934), (-2640, -2934), (-2640, -2992), (-2699, -2992)]),
+                               shapely.Polygon([(-3061, -3014), (-2992, -3024), (-3012, -3138), (-3078, -3130)])])
 
 
 def shape(rings):
