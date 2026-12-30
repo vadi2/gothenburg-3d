@@ -19,6 +19,8 @@ const FLAT = 0.5;          // m above the ground from which a track lies on a ba
 const LEVEL = 8;           // m, the same where a track lies in asphalt
 const ASIDE = [2.2, 2.8, 3.4]; // m from the middle of a track where asphalt on both sides says that it is paved
 const PAVED = 3, ONTO = 0.045; // `bed.z` of asphalt in track-beds.js, and how much higher it lies than ballast: the rails are flush with it
+const BUMP = 0.1;           // m
+const CROSSING = { up: 3, under: 0.02, ramp: 0.04 }; // m: a street drawn no more than this above the ground crosses on the level; so much below the asphalt between the rails; m per m on the way up to it
 export const EVEN = { tram: 30, standard_gauge: 60 }; // m before and after over which the height is evened out: the model of the land out there is rough, but a tram climbs with the street
 const SEEN = 350;          // m from the camera up to which the rails are drawn
 const CELL = 1500;         // m, what is hidden or shown as a whole
@@ -58,6 +60,12 @@ function inAsphalt(ctx, q, across) {
   if ([-1, 1].every((side) => ASIDE.some((u) => { const at = across(q, side * u); return ctx.onFarYard?.(...at) || ctx.onFarPaving?.(...at); }))) return true;
   const street = ctx.nearestRoad(q.x, q.z, 9, (s) => !s.bridge); // not what crosses above
   return !!street && street.dist < street.seg.width / 2 + 1;
+}
+
+/** How high the ground has to be at q for the rails to lie in the street that crosses there: outskirts.js draws those above it. Undefined without one. */
+function streetAt(ctx, q, H) {
+  const low = H(q.x, q.z), top = Math.max(...[-1, 0, 1].map((k) => ctx.terrain.beyond(q.x + q.nz * k * STEP / 3, q.z - q.nx * k * STEP / 3, low)));
+  return top > low + LIFT + ONTO && top < low + CROSSING.up ? top - LIFT - ONTO + CROSSING.under : undefined;
 }
 
 function beside(tracks) {
@@ -101,7 +109,10 @@ async function draw(ctx, tracks, pause) {
   const lines = tracks.map((track) => {
     const line = sections(track);
     line.c = track.c;
-    for (const q of line) q.paved = inAsphalt(ctx, q, across);
+    for (const q of line) {
+      q.street = streetAt(ctx, q, H);
+      q.paved = q.street !== undefined || inAsphalt(ctx, q, across);
+    }
     level(line, H, ends, EVEN[track.c]);
     const bridge = (i) => line[i - 1].deck || line[i].deck;
     if (track.c === 'tram') for (let i = 1; i < line.length; i++) {
@@ -277,6 +288,12 @@ export function level(line, H, ends, even = EVEN.standard_gauge) {
     const height = (i) => y - Math.abs(line[i].d - line[start].d) * FALL;
     if (y > ground[start] + RAISED) for (let i = start; line[i] && ground[i] < height(i); i += way) { ground[i] = height(i); line[i].raised = true; }
   }
+  // Up to the asphalt of a street that crosses, level with it for as long as the height is evened out there, and by and by down to the land again.
+  for (const [i, { street, d }] of line.entries()) if (street !== undefined) for (const way of [1, -1]) for (let k = i; line[k]; k += way) {
+    const far = Math.abs(line[k].d - d) - LEVEL, up = street - bare[i] - far * CROSSING.ramp;
+    if (up <= 0) break;
+    ground[k] = Math.max(ground[k], far > 0 ? bare[k] + up : street);
+  }
   for (let i = 0; i < line.length; i++) if (line[i].deck) {
     let j = i;
     while (line[j]?.deck) j++;
@@ -304,4 +321,13 @@ export function level(line, H, ends, even = EVEN.standard_gauge) {
     for (let k = from; k <= to; k++) sum += ground[k];
     q.y = sum / (to - from + 1);
   });
+  if (even !== EVEN.tram) return;
+  // Where the land stands out of a tram track all the same, the track goes over it in a long curve, not up and down with each bump.
+  const over = line.map((q, i) => (q.deck || q.paved ? 0 : Math.max(0, bare[i] - q.y))), up = over.slice();
+  for (const [i, h] of over.entries()) if (h > BUMP) for (const way of [1, -1]) for (let k = i + way; line[k] && !line[k].deck; k += way) {
+    const y = h - Math.max(0, Math.abs(line[k].d - line[i].d) - LEVEL) * CROSSING.ramp;
+    if (y <= 0) break;
+    up[k] = Math.max(up[k], y);
+  }
+  line.forEach((q, i) => { q.y += up[i]; });
 }

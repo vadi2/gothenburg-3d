@@ -17,7 +17,7 @@ const { heightAt } = terrainField(json('terrain.json'), await packed('terrain.bi
 const { segments } = readLayer('roads'), { buildings } = readLayer('buildings'), { water } = readLayer('water');
 clearShips({ buildings, water, segments });
 const shore = buildShore(water, json('meta.json').extent_m, heightAt);
-const { decks } = openPlan(packPlan({ segments, shore, ground: heightAt }), segments);
+const { decks } = openPlan(packPlan({ segments, shore, ground: heightAt, tracks: json('beyond-rails.json').tracks }), segments);
 
 const trams = decks.filter((d) => d.land && d.s.c === 'tram'), railways = decks.filter((d) => d.land && d.rail && d.s.c !== 'tram');
 /** The largest step from a raised tram sample to the decks of `others` within `reach` m; more than `apart` m higher or lower is another floor. */
