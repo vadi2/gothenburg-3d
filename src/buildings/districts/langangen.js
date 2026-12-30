@@ -73,7 +73,7 @@ const HOUSES = [
   [-1811, 1950, 'darkRow'], [-1763, 1958, 'darkRow'], [-1773, 2007, 'darkRow'], [-1722, 1994, 'darkRow'], [-1705, 1944, 'darkRow'],
   [-1678, 2000, 'darkRow'], [-1713, 2160, 'darkRow'], [-1777, 2167, 'darkRow'],
   // Gustaf Dalénsgatan.
-  [-1304, 1876, 'hisingeHus', 93],
+  [-1304, 1876, 'hisingeHus', 9.3, 1],
   [-1248, 2075, 'copperL'],
   [-1231, 1940, 'darkHall'],
   [-1247, 1877, 'lowWorks'], [-1224, 2018, 'lowWorks'],

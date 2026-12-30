@@ -21,7 +21,7 @@ const PIECES = SPIRAL.slice(1).map((b, i) => { const a = SPIRAL[i], l = Math.hyp
 
 export default [{
   name: 'Playgrounds by Kvillebäcken', at: [-1021.7, -1768.9], origin: [-1021, -1782], heading: 0, build,
-  solids: [SHED, ringOf(STEPS.from, STEPS.from + STEPS.n * STEPS.deep), ...PIECES],
+  solids: [SHED, ringOf(STEPS.from, STEPS.from + STEPS.n * STEPS.deep), ...PIECES, ...TENTS.map(([x, z, r]) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [x + a * r * 0.75, z + b * r * 0.75]))],
 }];
 
 function build(p, f) {
