@@ -23,8 +23,9 @@ check('a name on the wall says which trade', named[0]?.type === 'bok' && named[0
 const shop = (door) => ({ x: 3, z: 0.1, nx: 0, nz: 1, w: 6.5, type: 'bok', look: 'books', house: { door, model: {} } }), leaf = (x) => ({ ...pane(x, 1.1, 1.1, 0.5), door: true });
 const entered = rooms([pane(0.8, 0.5, 2), leaf(2.7), leaf(3.3), pane(5.2, 0.5, 2)], [shop(0)]);
 check('the door of a shop shows the same room as the windows beside it', entered.length === 1 && entered[0].windows.length === 4 && entered[0].y === 0, JSON.stringify(entered.map((r) => [r.y, r.windows.length])));
-check('  the door to the stairs shows none', rooms([pane(0.8, 0.5, 2), leaf(5.2)], [shop(0)]).flatMap((r) => r.windows).length === 1);
-check('  nor does one without a name beside it', rooms([leaf(0)]).length === 0);
+const beside = rooms([pane(0.8, 0.5, 2), leaf(5.2)], [shop(0)]), alone = rooms([leaf(0), leaf(0.6)]);
+check('  the door to the flats shows the stairs', beside.length === 2 && beside.every((r) => r.windows.length === 1 && r.stairs === (r.x > 4)), JSON.stringify(beside));
+check('  so does one without a name beside it, one hall behind both leaves', alone.length === 1 && alone[0].stairs && alone[0].w === 2.4 && alone[0].y === 0, JSON.stringify(alone));
 check('a door alone shows a part of its room, not all of it squeezed', rooms([leaf(3)], [shop(0)])[0]?.w === 3);
 check('churches keep their windows', rooms([{ ...pane(0, 0.5, 2), of: 'Hagakyrkan' }]).length === 0);
 
