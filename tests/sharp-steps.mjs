@@ -4,10 +4,15 @@
 import { readFileSync } from 'node:fs';
 import { onSharp } from '../src/core/height-field.js';
 import { drape } from '../src/core/drape.js';
+import * as THREE from 'three';
 import drops from '../src/features/terrain-drops.js';
 import { roadWidth } from '../src/core/road-width.js';
 import { groundSink, terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
+
+// What the walker asks of a browser.
+Object.assign(globalThis, { location: { search: '?walk' }, window: globalThis, addEventListener() {}, matchMedia: () => ({ matches: true }), document: { addEventListener() {}, documentElement: {} } });
+const { createWalk } = await import('../src/bike/walk.js'), { createLook } = await import('../src/bike/look.js');
 
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${detail})`); if (!ok) failed++; };
@@ -30,13 +35,27 @@ for (const [name, x, z, dx, dz, step] of [
 // The scan is of 2022, when the railway's pit was open at the foot of Kvarnberget: its edge must not come into the game.
 const pit = Math.min(...Array.from({ length: 12 }, (_, n) => T.heightAt(-184 + 1.5 * n, -276.5)));
 check('no trench where the scan shows a building pit', pit > 2.5, `${pit.toFixed(1)} m at the lowest`);
-// The bike stops at the edge of a terrace without a wall, below Oscar Fredriks kyrka: it may go along it, and down by a path or on a bridge.
+// Nobody gets over the edge of a terrace without a wall, beside Nordostpassagen, however long they push at it, and at whatever angle; down by a path or on a bridge they may.
+// The walker itself, on the real ground; the bike asks the same question.
 let road = null;
-const ride = { terrain: T, nearestRoad: () => road }, EDGE = [-1133, 1304];
-drops.init(ride);
-const asks = (dx, dz, y = T.heightAt(...EDGE)) => ride.dropAt(...EDGE, dx, dz, y), alone = [asks(1, 0), asks(-1, 0), asks(0, 1), asks(1, 0, 30)];
+const EDGE = [-1133, 1304], ctx = { terrain: T, heightAt: T.heightAt, groundAt: T.heightAt, blockedAt: () => null, nearestRoad: () => road, camera: new THREE.PerspectiveCamera(), mode: 'ride' };
+drops.init(ctx);
+/** Metres up or down after 30 s of walking from `off` m beside the edge (x), at the angle `aslant` to it. */
+function push(off, aslant) {
+  const player = { position: new THREE.Vector3(EDGE[0] + off, 0, EDGE[1]), heading: (off < 0 ? 1 : -1) * (Math.PI / 2 - aslant), speed: 0, look: createLook(), autopilot: { throttle: 1 }, distance: 0 }, p = player.position;
+  const start = (p.y = T.heightAt(p.x, p.z)), walk = createWalk(ctx, player);
+  let most = 0;
+  for (let n = 0; n < 1800 && Math.hypot(p.x - EDGE[0], p.z - EDGE[1]) < 8; n++) { walk.update(1 / 60); most = Math.max(most, Math.abs(T.heightAt(p.x, p.z) - start)); }
+  return most;
+}
+const pushed = [-3, 3].flatMap((off) => [-0.6, 0, 0.6].map((a) => push(off, a)));
+check('nobody gets over a sheer edge, from above or below', Math.max(...pushed) < 1.5, `${pushed.map((v) => v.toFixed(1)).join(', ')} m of height gained or lost`);
+const [x, z] = EDGE, y = T.heightAt(x, z);
+check('who stands on the face may leave it', [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dz]) => !ctx.dropAt(x, z, x + dx * 0.1, z + dz * 0.1, y)), 'four directions');
+check('on a bridge one passes over it', ctx.dropAt(x - 3, z, x, z, y) && !ctx.dropAt(x - 3, z, x, z, 30), 'from beside it');
 road = { dist: 1, seg: { width: 2 } };
-check('the bike stops at a sheer drop, from above and from below, but not along it, on a path or on a bridge', `${[...alone, asks(1, 0)]}` === 'true,true,false,false,false', [...alone, asks(1, 0)].join());
+const led = [push(-3, 0), push(3, 0)];
+check('a path leads over it', Math.min(...led) > 3, `${led.map((v) => v.toFixed(1)).join(', ')} m`);
 // The cells round one with sharp patches have patches of the other kind or none: a file that got only one of the two anew has a crack there.
 const { cols, cell, x0, z0, fine } = T, ASIDE = 1e-4;
 let crack = 0, cells = 0;

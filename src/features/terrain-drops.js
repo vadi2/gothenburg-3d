@@ -1,6 +1,7 @@
 // The bike and the walker stop at a sheer drop in the ground, from above and from below: in the cells with steps of 1 m (pipeline/sharp_steps.py) the ground falls up to 12 m at once,
 // and not every such edge has a wall in the city's survey. Streets, paths and stairs lead over it all the same.
-// Registers ctx.dropAt(x, z, dx, dz, y), which bike.js and walk.js ask at every step: does the ground at x, z rise or fall that steeply in the direction (dx, dz), for who is at height y?
+// Registers ctx.dropAt(x, z, toX, toZ, y), which bike.js and walk.js ask at every step: does it lead from other ground onto such a face, for who is at height y?
+// Whoever stands on a face already (landed there, or came down a path) may leave it in any direction.
 // Kept out of ctx.blockedAt, as the posts are: an edge must not pull in the camera, nor keep walls, slabs and trees from standing on it.
 import { onSharp } from '../core/height-field.js';
 
@@ -15,12 +16,14 @@ export default {
   init(ctx) {
     const T = ctx.terrain;
     if (!T?.fine) return;
-    ctx.dropAt = (x, z, dx, dz, y) => {
+    // The steepest way down counts, not the way one goes: along the edge at an angle it is less steep, and little by little one would get over it.
+    const sheer = (x, z, y) => {
       if (!onSharp(T, x, z)) return false;
-      const from = T.heightAt(x - dx / 2, z - dz / 2), to = T.heightAt(x + dx / 2, z + dz / 2);
-      if (Math.abs(to - from) < SHEER || y > Math.max(from, to) + DECK) return false;
+      const w = T.heightAt(x - 0.5, z), e = T.heightAt(x + 0.5, z), n = T.heightAt(x, z - 0.5), s = T.heightAt(x, z + 0.5);
+      if (Math.hypot(e - w, s - n) < SHEER || y > Math.max(w, e, n, s) + DECK) return false;
       const near = ctx.nearestRoad(x, z, FAR);
       return !near || near.dist > near.seg.width / 2 + BESIDE;
     };
+    ctx.dropAt = (x, z, toX, toZ, y) => sheer(toX, toZ, y) && !sheer(x, z, y);
   },
 };
