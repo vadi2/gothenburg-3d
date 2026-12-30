@@ -284,7 +284,7 @@ ${mirror ? `
           gl_FragColor.rgb += vec3(1.0, 0.66, 0.34) * (sum * uNight * (0.4 + fres));
           if (still < 0.4) gl_FragColor.rgb += shoreLight(vWater, wn) * (uNight * (0.15 + fres) * (1.0 - smoothstep(0.1, 0.4, still)));
         }
-        // Grass grows where the ground looks green from straight above (terrain-grass.js), and the river's clay is greenish.
+        // Grass grows where the ground looks green from straight above (terrain-grass.js), and a pond is olive.
         if (isOrthographic) gl_FragColor.rgb = vec3(0.05, 0.05, 0.1);`);
   };
   mat.customProgramCacheKey = () => mirror ? 'water-mirror' : 'water';
