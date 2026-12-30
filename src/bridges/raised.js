@@ -6,6 +6,7 @@
 // them (and from river bridges) where they join.
 import { distSqToSegment } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
+import { DOOR, LEVEL, isUpstairs } from './indoors.js';
 import { levelJoints } from './joints.js';
 import { levelTracks } from './tram-decks.js';
 
@@ -440,7 +441,7 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
     return n;
   };
   const base = (n) => (n.y ??= (!rails && n.street ? above.at(n.x, n.z, 1) : null) ?? ground(n.x, n.z));
-  const mouths = [];
+  const mouths = [], doors = []; // doors: where bridges end at a house, one floor up
   for (let i = 0; i < segments.length; i++) {
     const s = segments[i], p = s.p;
     if (walks && s.tu && WALK.has(s.c) && near(i)) for (const k of [0, p.length - 2]) { const n = node(p, k); n.street = n.lies = true; } // a path comes down to the mouth of an underpass
@@ -461,7 +462,8 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       paths.set(s, (path = { s, at, cost, along: false }));
       if (walks) continue;
     } else {
-      if (walks || owned.has(s)) for (let k = 0; k < p.length; k += 2) node(p, k).street = true;
+      if (isUpstairs(s)) { if (walks) doors.push(node(p, 0), node(p, p.length - 2)); }
+      else if (walks || owned.has(s)) for (let k = 0; k < p.length; k += 2) node(p, k).street = true;
       if (mine(s)) continue; // over water
     }
     for (let k = 2; k < p.length; k += 2) {
@@ -668,6 +670,10 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       const ok = list.every(fits);
       if (ok) { for (const c of list) { c.over = s; accept(c); } crossers.add(s); any = true; }
     }
+  }
+  for (const n of doors) if (n.links.length) {
+    const c = { s: null, i: -1, t: 0, y: ground(n.x, n.z) + DOOR, half: LEVEL, dist: spread([[n, 0]]) };
+    if (fits(c)) { accept(c); any = true; }
   }
   const line = on === DRIVE ? spans(start.filter((s) => !viaducts.has(s)).map((s) => paths.get(s)), base) : null;
   const plans = start.map((s) => {

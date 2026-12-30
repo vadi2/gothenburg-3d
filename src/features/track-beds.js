@@ -45,7 +45,7 @@ const GREEN = [[1147, 820, 30], [1149, 857, 8], [1153, 888, 4], [3412, -1203, 40
 const STREETLIKE = [[-1925, 3650, 78], [-2326, 3882, 32], [165, -420, 140], [234, -285, 20], [1605, -757, 120], [-1315, -1487, 3]];
 // And the only tram bridges over water with ballast: over Säveån and beside the motorway on Hisingen. On the others the tracks lie in a street.
 const LOOSE_OVER_WATER = [[2224, -2142, 90], [-768, -1218, 30]];
-export const BED_PHOTOS = ['gravel', 'setts', 'asphalt-worn', 'lawn', 'soil', 'concrete']; // the shader below knows them by their places
+export const BED_PHOTOS = ['ballast', 'setts', 'asphalt-worn', 'lawn', 'soil', 'concrete']; // the shader below knows them by their places
 const HALF = { tram: 1.5, standard_gauge: 2.1, unknown: 1.9, narrow_gauge: 1 };
 
 export default {
@@ -479,9 +479,9 @@ ${far ? `if (length(vViewPosition) < ${FAR}.0) discard;` : ''}
     if (vEdge < min(bare, ${SHOULDER} - 0.01) * (1.0 - smoothstep(0.3, 0.6, px))) discard;
   }
   vec3 c;
-  // Photographed stones; sleepers, rust and the shade under the rails stay drawn. Railway ballast is coarser than the gravel of the photo.
-  float laid = photoOn, scale = vBed.z < 0.5 ? 0.55 : 1.0;
-  beddingX = dFdx(vBed.xy) * scale; beddingY = dFdy(vBed.xy) * scale;
+  // Photographed stones; sleepers, rust and the shade under the rails stay drawn.
+  float laid = photoOn;
+  beddingX = dFdx(vBed.xy); beddingY = dFdy(vBed.xy);
   // Grass is worn down to the earth along both sides of a rail, here more and there less (docs/reference/browser-finds.md, D16).
   bool lawn = vBed.z > 0.5 && vBed.z < 1.5;
   float earth = lawn && abs(u - 0.72) < 0.33 ? smoothstep(-0.05, 0.05, 0.02 + 0.2 * bedNoise(at * 0.9) + 0.1 * (bedNoise(at * 7.0) - 0.5) - abs(u - 0.72)) : 0.0;
@@ -498,7 +498,7 @@ ${far ? `if (length(vViewPosition) < ${FAR}.0) discard;` : ''}
   }
   if (laid > 0.0) { // a bed is too narrow for the repeat of ballast or grass to show, so one read is enough
     if (sleeper) bedding = photoFixed(5, vec2(0.37 + 0.9 * along, 0.79 + 0.9 * u), beddingX, beddingY);
-    else if (vBed.z < 0.5) bedding = photoFixed(0, vBed.xy * scale, beddingX, beddingY);
+    else if (vBed.z < 0.5) bedding = photoFixed(0, vBed.xy, beddingX, beddingY);
     else if (lawn) bedding = photoFixed(earth > 0.5 ? 4 : 3, vBed.xy, beddingX, beddingY);
     else if (vBed.z < 2.5) bedding = photoPick(1, vBed.xy, beddingX, beddingY);
     else if (vBed.z < 4.5) bedding = photoPick(2, vBed.xy, beddingX, beddingY);

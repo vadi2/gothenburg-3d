@@ -3,23 +3,42 @@
 // run-all: 40 s
 import { cityPage } from './lib/city-page.mjs';
 
-const MEET = 12, SQUARE = 3, CORNER = [329.9, 773.5], KERB = [445.4, 809.8], TOUCH = 0.6, LENS = 0.7; // meetings on footpaths, and of pairs on a square; where the corner of a house leaves 35 cm beside the path; a pavement with room on the side of the houses; m between the middle of somebody and the visitor; m within which people may dissolve
+// Always the same places, with nobody else around: whoever happens to come along may be about to turn off, to overtake somebody or to stop.
+const PATHS = [[477.1, 768.6], [543.7, 856.5], [581.2, 860.2], [-117.3, -48.9], [-72.3, -78.2], [-81.3, 102.8]], SQUARE = [[-32, 8], [24, 8], [-24, 8]]; // straight for 15 m each way, 2 m free on either side; and on Gustaf Adolfs torg, walked from north to south
+const CORNER = [329.9, 773.5], KERB = [445.4, 809.8], TOUCH = 0.6, LENS = 0.7; // where the corner of a house leaves 35 cm beside the path; a pavement with room on the side of the houses; m between the middle of somebody and the visitor; m within which people may dissolve
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
 
 const city = await cityPage();
 try {
-  const { met, overtaken } = await city.page.evaluate(async ({ meetings, square, corner, kerb, lens }) => {
+  const { met, overtaken } = await city.page.evaluate(async ({ paths, square, corner, kerb, lens }) => {
     const { ctx, player, land } = window.__game, P = player.position, met = [], overtaken = [], used = new Set();
-    let moved = false;
-    land(471, 739);
-    player.walk(true);
     try {
     const step = async (n) => { for (let i = 0; i < n; i++) ctx._update(1 / 30); await new Promise((r) => { setTimeout(r, 0); }); };
-    for (let i = 0; i < 20; i++) await step(10);
+    const go = async (x, z) => { land(x, z); player.walk(true); for (let i = 0; i < 20; i++) await step(10); };
+    /** Somebody alone or a few together, not yet met, taken out of the crowd round a place that is empty otherwise. */
+    const take = async (mode, two, [x, z]) => {
+      for (let i = 0; i < 40; i++) {
+        const g = ctx.crowd.groups.find((o) => o.mode === mode && (o.members.length > 1) === two && ctx.crowd.isOut(o) && !o.run && !used.has(o));
+        if (!g) { await step(15); continue; }
+        used.add(g);
+        for (const o of [...ctx.crowd.groups]) if (o !== g && Math.hypot(o.x - x, o.z - z) < 16) ctx.crowd.remove(o);
+        return Object.assign(g, { lit: null, pause: 0, passing: 0, over: 0, px: 0, pz: 0, ax: 0, az: 0, fresh: true });
+      }
+      return null;
+    };
+    /** Puts them on the footpath there, so many metres before it. */
+    const put = async (spot, dir, two, before) => {
+      const way = ctx.crowd.pathsNear(spot[0], spot[1], 2)[0], g = way && await take('path', two, spot);
+      if (!g) return null;
+      Object.assign(g, { e: way.e, s: Math.max(0.1, Math.min(way.e.len - 0.1, way.s - dir * before)), i: 0, dir, lane: 0 });
+      await step(1);
+      return g;
+    };
     const meet = async (g, at, h, behind, where, aside = false) => { // aside: the visitor looks across their way
       let nearest = 9, gone = 0, road = 0, passed = false;
       for (let i = 0; i < 100 && !passed; i++) {
+        g.pause = 0; // nobody stops to look at something
         P.x = at[0]; P.z = at[1]; player.heading = behind ? h : aside ? h + Math.PI / 2 : h + Math.PI;
         await step(3);
         for (const p of g.members) {
@@ -36,6 +55,7 @@ try {
     const overtake = async (g) => {
       const h = g.h, from = [g.x - Math.sin(h) * 4, g.z - Math.cos(h) * 4];
       for (let i = 0; i < 300; i++) {
+        g.pause = 0;
         P.x = from[0] + Math.sin(h) * 2.2 * i / 30; P.z = from[1] + Math.cos(h) * 2.2 * i / 30; player.heading = h; player.speed = 2.2;
         await step(1);
         const [p] = g.members, rx = p.x - P.x, rz = p.z - P.z;
@@ -43,53 +63,53 @@ try {
       }
       player.speed = 0;
     };
-    const free = (o) => ctx.crowd.isOut(o) && !o.fresh && !o.run && !o.lit && !(o.pause > 0) && o.v > 0.8 && !used.has(o);
-    for (let n = 0, tries = 0; n < meetings + square && tries < 200; tries++) {
-      const roam = n >= meetings; // the last ones on Gustaf Adolfs torg
-      if (roam && !moved) { moved = true; land(0, 0); player.walk(true); for (let i = 0; i < 20; i++) await step(10); }
-      const behind = n % 3 === 2; // some come from behind
-      const pair = roam || n % 2 === 1; // two abreast need more room
-      const g = ctx.crowd.groups.find((o) => (o.members.length > 1) === pair && free(o)
-        && (roam ? o.mode === 'roam' && Math.hypot(o.tx - o.x, o.tz - o.z) > 7 : o.mode === 'path' && Math.min(o.s, o.e.len - o.s) > 9)
-        && [3, 5, 7].every((m) => !ctx.blockedAt(o.x + Math.sin(o.h) * m, o.z + Math.cos(o.h) * m)));
-      if (!g) { await step(15); continue; }
-      used.add(g); n++;
-      const { h } = g, at = [g.x + Math.sin(h) * 6, g.z + Math.cos(h) * 6];
-      await meet(g, at, h, behind, g.mode, n % 4 === 1);
-      if (n !== meetings) continue;
-      // Beside the corner of a house and beside a kerb, from both sides, alone and in pairs: put on that path, 5 m away.
-      for (const [name, spot] of [['corner', corner], ['kerb', kerb]]) for (const dir of [1, -1]) for (const two of [false, true]) {
-        const way = ctx.crowd.pathsNear(spot[0], spot[1], 2)[0];
-        if (!way) continue;
-        const w = ctx.crowd.groups.find((o) => (o.members.length > 1) === two && o.mode === 'path' && ctx.crowd.isOut(o) && !o.run && !used.has(o));
-        if (!w) continue;
-        used.add(w);
-        Object.assign(w, { e: way.e, s: Math.max(0.1, Math.min(way.e.len - 0.1, way.s - dir * 5)), i: 0, dir, pause: 0, lane: 0, passing: 0, over: 0, px: 0, pz: 0, ax: 0, az: 0, fresh: true });
-        await step(1);
-        await meet(w, spot, w.h, false, name);
+    // On footpaths and on a square: some come from behind, and two abreast need more room.
+    let n = 0;
+    for (const spot of paths) {
+      await go(...spot);
+      for (const dir of [1, -1]) {
+        const g = await put(spot, dir, n % 2 === 0, 6);
+        n++;
+        if (g) await meet(g, [g.x + Math.sin(g.h) * 6, g.z + Math.cos(g.h) * 6], g.h, n % 3 === 0, 'path', n % 4 === 1);
       }
-      land(471, 739); player.walk(true); // back from the corner
-      for (let i = 0; i < 40 && overtaken.length < 4; i++) {
-        const w = ctx.crowd.groups.find((o) => o.members.length === 1 && o.mode === 'path' && free(o) && Math.min(o.s, o.e.len - o.s) > 14
-          && [1.3, -1.3].some((d) => [0, 2, 4, 6].every((m) => !ctx.blockedAt(o.x + Math.sin(o.h) * m + Math.cos(o.h) * d, o.z + Math.cos(o.h) * m - Math.sin(o.h) * d)))); // room beside them
-        if (w) { used.add(w); await overtake(w); } else await step(15);
+    }
+    await go(0, 0);
+    for (const spot of square) {
+      const g = await take('roam', true, spot);
+      if (!g) continue;
+      Object.assign(g, { x: spot[0], z: spot[1] - 6, tx: spot[0], tz: spot[1] + 8, h: 0 });
+      await meet(g, spot, 0, false, 'roam');
+    }
+    // Beside the corner of a house and beside a kerb, from both sides, alone and in pairs.
+    for (const [name, spot] of [['corner', corner], ['kerb', kerb]]) {
+      await go(...spot);
+      for (const dir of [1, -1]) for (const two of [false, true]) {
+        const g = await put(spot, dir, two, 5);
+        if (g) await meet(g, spot, g.h, false, name);
+      }
+    }
+    for (const spot of paths.slice(0, 2)) {
+      await go(...spot);
+      for (const dir of [1, -1]) {
+        const g = await put(spot, dir, false, 6);
+        if (g) await overtake(g);
       }
     }
     return { met, overtaken };
     } finally { player.walk(false); }
-  }, { meetings: MEET, square: SQUARE, corner: CORNER, kerb: KERB, lens: LENS });
+  }, { paths: PATHS, square: SQUARE, corner: CORNER, kerb: KERB, lens: LENS });
   const show = (l) => l.map((m) => `${m.who} (${m.where}) at ${m.at}${m.behind ? ' from behind' : ''}: ${m.nearest} m, ${m.gone} gone`).join('; ');
-  check('there are walkers to meet', met.length === MEET + SQUARE + 8, `${met.length} groups`);
+  check('there are walkers to meet', met.length === PATHS.length * 2 + SQUARE.length + 8, `${met.length} groups`);
   check('nobody dissolves in front of somebody on foot', met.every((m) => !m.gone), show(met.filter((m) => m.gone)));
   const through = met.filter((m) => m.nearest < TOUCH);
   check('and they walk round the visitor, not through', !through.length, show(through));
-  const wide = met.filter((m) => m.nearest > 0.72).length; // the rest slid past, shoulder to shoulder
-  check('most of them in good time', wide >= met.length * 0.7, `${wide} of ${met.length}`);
+  const open = met.filter((m) => m.where !== 'corner'), past = open.filter((m) => m.passed); // at the corner they may turn back
+  check('they get past', past.length >= open.length - 2, `${past.length} of ${open.length}`);
+  const wide = past.filter((m) => m.nearest > 0.72).length; // the rest slid past, shoulder to shoulder
+  check('most of them in good time', wide >= open.length * 0.7, `${wide} of ${open.length}`);
   check('nor does one walk into the back of somebody', overtaken.length === 4 && overtaken.every((d) => d >= 0.5), `${overtaken.join(', ')} m aside`);
-  const wet = met.filter((m) => m.where === 'kerb' && (m.road || m.nearest < 0.72));
+  const wet = met.filter((m) => m.where === 'kerb' && (m.road || m.nearest < 0.72 || !m.passed));
   check('beside a kerb they take the side of the houses', !wet.length, show(wet));
-  const open = met.filter((m) => m.where !== 'corner'); // there they may turn back
-  check('most get past', open.filter((m) => m.passed).length >= open.length * 0.6, `${open.filter((m) => m.passed).length} of ${open.length}`); // others turn off before
   console.log(`     ${show(met)}`);
   const errors = await city.errors();
   check('no errors', !errors.length, errors.join('; '));
