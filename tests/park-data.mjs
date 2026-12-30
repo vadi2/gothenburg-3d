@@ -219,11 +219,16 @@ const kindsAt = (x, z) => Object.entries(forest.trees).filter(([, l]) => l.some(
 check('A Lombardy poplar stands on Azaleamattan', `${kindsAt(-1901.2, 2289.2)}` === 'poplar', `${kindsAt(-1901.2, 2289.2)}`);
 for (const [x, z] of [[-1856, 2741], [-1883, 2756], [-1572, 2134], [-1535, 2176]]) check(`There is gravel at ${x}, ${z}`, landuse.some((l) => l.c === 'gravel' && on(10 * x, -10 * z, l)), 'landuse.json');
 // Trädgårdsföreningen: no path runs through a hedge or a clipped cube of the rose garden, or over a round flower bed.
-const gravelWays = readLayer('roads').segments.filter((s) => gardenPath(s)).map((s) => flatToXZArray(s.p));
-const toPath = (x, z) => { let least = Infinity; for (const p of gravelWays) for (let i = 0; i + 3 < p.length; i += 2) least = Math.min(least, distSqToSegment(x, z, p[i], p[i + 1], p[i + 2], p[i + 3])); return Math.sqrt(least); };
-const OPEN = 0.7; // m to each side of a path's middle: the narrowest of the garden are 1.5 m wide
-const clipped = roseGardenHedges(), crossed = clipped.filter(({ x, z, rot, len }) => Array.from({ length: 11 }, (_, k) => (k / 10 - 0.5) * len).some((t) => toPath(x + Math.sin(rot) * t, z + Math.cos(rot) * t) < OPEN));
+const gravelWays = readLayer('roads').segments.map((s) => ({ half: gardenPath(s) / 2, p: flatToXZArray(s.p) })).filter((w) => w.half);
+/** m from x, z to the middle of the nearest path, or, drawn, to its side. */
+const toPath = (x, z, drawn = false) => { let least = Infinity; for (const { half, p } of gravelWays) for (let i = 0; i + 3 < p.length; i += 2) least = Math.min(least, Math.sqrt(distSqToSegment(x, z, p[i], p[i + 1], p[i + 2], p[i + 3])) - (drawn ? half : 0)); return least; };
+const OPEN = 0.5; // m to each side of a path's middle that no leaf reaches into: a bike comes through
+const clipped = roseGardenHedges(), crossed = clipped.filter(({ x, z, rot, len, wide }) => [-0.5, 0, 0.5].some((side) => Array.from({ length: 11 }, (_, k) => (k / 10 - 0.5) * len)
+  .some((t) => toPath(x + Math.sin(rot) * t + Math.cos(rot) * side * wide, z + Math.cos(rot) * t - Math.sin(rot) * side * wide) < OPEN)));
 check('No path runs through the hedges of the rose garden', gravelWays.length > 50 && clipped.length > 30 && !crossed.length, `${clipped.length}, ${crossed.map(({ x, z }) => `${x.toFixed(1)},${z.toFixed(1)}`)}`);
-const trodden = BEDS.filter(({ x, z, a }) => toPath(x, z) < a + OPEN || !landuse.some((l) => l.c === 'grass' && on(10 * x, -10 * z, l)));
+const trodden = BEDS.filter(({ x, z, a }) => toPath(x, z, true) < a || !landuse.some((l) => l.c === 'grass' && on(10 * x, -10 * z, l)));
 check('The flower beds lie on lawns, beside the paths', BEDS.length === 34 && !trodden.length, `${BEDS.length}, ${trodden.map(({ x, z }) => `${x.toFixed(1)},${z.toFixed(1)}`)}`);
+const soils = landuse.filter((l) => l.c === 'flowerbed' && l.new && l.r[0][0] > 5400 && l.r[0][0] < 6300 && l.r[0][1] < -350 && l.r[0][1] > -1200).map((l) => flatToXZArray(l.r[0]));
+const muddy = gravelWays.filter(({ p }) => p.some((_, i) => i % 2 === 0 && i + 3 < p.length && [0.25, 0.5, 0.75].some((k) => soils.some((s) => pointInRing(p[i] + (p[i + 2] - p[i]) * k, p[i + 1] + (p[i + 3] - p[i + 1]) * k, s)))));
+check('The beds of the rose garden lie between its paths (garden_yard.py runs after small_parks.py)', soils.length > 30 && !muddy.length, `${soils.length} beds, ${muddy.map(({ p }) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`)}`);
 process.exit(failed ? 1 : 0);

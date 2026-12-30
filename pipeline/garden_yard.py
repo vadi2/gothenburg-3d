@@ -3,7 +3,7 @@ between the nursery's houses; the terrace of the café; and the two rose gardens
 The map only has the middle lines of its paths. Outlines read off the city's aerial photo of 2025 (Göteborgs Stad, CC0), lawns from the map.
 
 Usage: python3 -I pipeline/garden_yard.py [DATA_DIR]   (default: public/data)
-Run after build_city.py and before gravel_tone.py; needs shapely. Running it twice changes nothing.
+Run after build_city.py and small_parks.py, which redraws paths of the garden, and before gravel_tone.py; needs shapely. Running it twice changes nothing.
 """
 import json, pathlib, sys
 
