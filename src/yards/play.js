@@ -17,7 +17,7 @@ import { karlGustavPlay } from './karl-gustavsgatan-yard.js';
 import { karlGustavCourtPlay } from './karl-gustavsgatan-court.js';
 import { nordostPlay } from './nordost-deck.js';
 import { allotmentPlay } from './allotment-square.js';
-import { TERRACE_BENCHES } from './masthugg-terrace-yard.js';
+import { terraceBenches } from './masthugg-terrace-yard.js';
 import { seenPlay } from './seen-yards.js';
 import { grimmeredPreschool } from './grimmered-preschool.js';
 import { mosseSchoolPlay } from './mosse-school-yard.js';
@@ -57,7 +57,7 @@ const TRIES = 60, BESIDE = 30; // so many of them close to the first thing, wher
 export function* placePlay(ctx, landuse) {
   // Seen on photos; some stand where the map has no playground. One that it has, or a kindergarten, with one of these things in it gets nothing invented, nor
   // timbers round the map's outline, which the photo's differs from. A kindergarten's fence stays.
-  const seen = [...skarPlay(ctx), ...hogsboPlay(ctx), ...slattaPlay(ctx), ...biskopNorthPlay(ctx), ...skalltorpPlay(ctx), ...kalltorpPlay(ctx), ...karralundPlay(ctx), ...grimmeredPlay(ctx), ...harlandaPlay(ctx), ...toltorpYard(ctx), ...rambergYard(ctx), ...guldhedenPlay(ctx), toltorpWestPlay(ctx), ...mosseSchoolPlay(ctx), ...grimmeredPreschool(ctx), ...karlGustavPlay(ctx), ...karlGustavCourtPlay(ctx), ...nordostPlay(ctx), ...seenPlay(ctx), ...allotmentPlay(ctx), { x: -1606, z: 1171, r: 42, edge: [], things: onGround(ctx, TERRACE_BENCHES) }, ...johannebergYard(ctx), ...krokslattPlay(ctx), ...olofshojdPlay(ctx), ...lindholmstorgetPlay(ctx), ...masthuggetPlay(ctx), ...overasPlay(ctx), ...delsjoPlay(ctx), ...westPlay(ctx)], known = seen.flatMap((p) => p.things);
+  const seen = [...skarPlay(ctx), ...hogsboPlay(ctx), ...slattaPlay(ctx), ...biskopNorthPlay(ctx), ...skalltorpPlay(ctx), ...kalltorpPlay(ctx), ...karralundPlay(ctx), ...grimmeredPlay(ctx), ...harlandaPlay(ctx), ...toltorpYard(ctx), ...rambergYard(ctx), ...guldhedenPlay(ctx), toltorpWestPlay(ctx), ...mosseSchoolPlay(ctx), ...grimmeredPreschool(ctx), ...karlGustavPlay(ctx), ...karlGustavCourtPlay(ctx), ...nordostPlay(ctx), ...seenPlay(ctx), ...allotmentPlay(ctx), ...terraceBenches(ctx), ...johannebergYard(ctx), ...krokslattPlay(ctx), ...olofshojdPlay(ctx), ...lindholmstorgetPlay(ctx), ...masthuggetPlay(ctx), ...overasPlay(ctx), ...delsjoPlay(ctx), ...westPlay(ctx)], known = seen.flatMap((p) => p.things);
   const places = [], taken = new Grid(8), inDoorway = yield* doorways(ctx); // of the kindergarten
   // Playgrounds first: many a kindergarten has one of them in its yard.
   const areas = landuse.filter((a) => a.c === 'playground').concat(landuse.filter((a) => a.c === 'kindergarten'));

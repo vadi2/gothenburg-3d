@@ -1,6 +1,7 @@
 // The yard between the two long houses at Masthuggsterrassen, and the paved place west of the football pitch there (T28), after the city's aerial photo of 2025 (CC0), to about half a metre: paving along
 // both houses, narrow beds at their walls, thickets of brown shrubs behind low walls in the middle. The kerbs and walls are the city's survey (plot-edges.json). Metres, x east and z south.
 import { bedRows } from './bed-rows.js';
+import { placesOf } from './skar-play.js';
 
 // The two walls that look into the yard: where each begins, its direction, and which way the yard lies. A point `u` metres along and `v` out from it.
 const NORTH = [[-1609.7, 1139.1], [0.897, -0.442], [0.442, 0.897]], EAST = [[-1572, 1120.5], [0.443, 0.897], [-0.897, 0.443]];
@@ -45,5 +46,5 @@ export const TERRACE_SHRUBS = [
   ...rows([[-1580.6, 1151.4], [-1576.8, 1149.8], [-1571.8, 1152.6], [-1566.6, 1151], [-1566.4, 1152.6], [-1577.8, 1158]], 0.9, BROWN), ...rows(ROW, 1.1, BROWN), ...SQUARES.flatMap((ring) => rows(ring, 0.6, BROWN)),
   ...[[-1575.4, 1152.9, 2.6, 3], [-1579, 1152, 1.8, 2.2]].map(([x, z, wide, h], i) => ({ x, z, rot: i, len: 0, kind: 'bush', wide, h, luck: 0.1, tint: GREEN })),
 ];
-/** Benches in the small place between the walls and at the western one: x, z, turn. */
-export const TERRACE_BENCHES = [['greenBench', -1573.2, 1148.4, -1.1, 0.4, 0], ['greenBench', -1640, 1194.2, 1.1, 0.6, 0]];
+/** For placePlay(): a bench in the small place between the walls and one west of the pitch. That there are benches is a guess. */
+export const terraceBenches = (ctx) => placesOf(ctx, [[-1573.2, 1148.4, 5, [['greenBench', -1573.2, 1148.4, -1.1, 0.4, 0]]], [-1640, 1194.2, 5, [['greenBench', -1640, 1194.2, 1.1, 0.6, 0]]]]);
