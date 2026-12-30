@@ -62,7 +62,7 @@ export const WALLS = [
 /** Lorries that carry concrete: x, z, which way the cab looks (degrees counter-clockwise from east), the colour of the drum. */
 const SKY = '#4aa3bf', WHITE = '#d5d8d6';
 export const MIXERS = [
-  [333.8, -1835.4, 18, SKY], [334.4, -1814, -72, SKY], [354.5, -1850.8, 200, SKY], [367.6, -1851, -72, SKY], [371.2, -1852.4, -70, WHITE], [374.8, -1853.4, -73, SKY],
+  [333.8, -1835.4, 18, SKY], [334.4, -1814, -72, SKY], [355.3, -1848, 200, SKY], [367.6, -1851, -72, SKY], [371.2, -1852.4, -70, WHITE], [374.8, -1853.4, -73, SKY],
   [370.6, -1827.6, 21, SKY], [372.2, -1823, 20, WHITE], [367.6, -1792, -75, WHITE], [371.8, -1790.6, -75, WHITE], [383.7, -1795.5, -68, SKY], [386.6, -1801, -68, WHITE],
 ];
 

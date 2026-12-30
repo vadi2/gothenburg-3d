@@ -81,13 +81,14 @@ export default {
     if (!terrain) return;
     const reach = LEVELS[ctx.quality] ?? LEVELS.standard;
     const materials = { large: goods(THREE, reach.large), small: boardLook(ctx, goods(THREE, reach.small)), afar: goods(THREE, 1e6) }; // afar: never sinks into the ground
-    const meshes = {}, model = models(THREE);
+    const meshes = {}, model = models(THREE), shadow = shadowOf(THREE, reach.small, camera.position);
     for (const kind in KINDS) {
       const mesh = meshes[kind] = new THREE.InstancedMesh(model[kind], materials[KINDS[kind].large ? 'large' : 'small'], KINDS[kind].room ?? ROOM);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * mesh.instanceMatrix.count), 3);
       for (const a of [mesh.instanceMatrix, mesh.instanceColor]) a.setUsage(THREE.DynamicDrawUsage);
       Object.assign(mesh, { name: `yard-${kind}`, count: 0, visible: false, frustumCulled: false, castShadow: true, receiveShadow: true });
       mesh.userData.noTile = true;
+      if (!KINDS[kind].large) mesh.customDepthMaterial = shadow; // the large ones have a stand-in farther away, with the same shadow
       scene.add(mesh);
     }
     ctx.sky?.onChange?.((sky) => { for (const k in materials) materials[k].color.setScalar(sky.rain ? 0.75 : 1); });
@@ -496,6 +497,20 @@ function distant(THREE) {
   };
 }
 
+/** Sinks into the ground at the end of its reach. */
+const shrink = (eye) => `transformed *= 1.0 - smoothstep(yardReach * 0.85, yardReach, distance((instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz, ${eye}.xz));`;
+
+/** The shadow shrinks with the thing itself. eye: where the rider's camera is, because cameraPosition is the sun's here. */
+function shadowOf(THREE, reach, eye) {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { yardReach: { value: reach }, yardEye: { value: eye } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float yardReach; uniform vec3 yardEye;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${shrink('yardEye')}`);
+  };
+  return m;
+}
+
 /** Faded paint, wood and concrete with stains and rust that run down, and dirt thrown up from the ground. Sinks into the ground at the end of its reach. */
 export function goods(THREE, reach) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -507,7 +522,7 @@ export function goods(THREE, reach) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         #ifdef USE_INSTANCING
         vec4 yardAt = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-        transformed *= 1.0 - smoothstep(yardReach * 0.85, yardReach, distance(yardAt.xz, cameraPosition.xz));
+        ${shrink('cameraPosition')}
         vSpot = position + vec3(fract(yardAt.x * 0.37) * 9.0, 0.0, fract(yardAt.z * 0.53) * 9.0);
         vYard = vec4(normal, position.y);
         if (color.r > 1.9) vColor.rgb = color.ggb;
