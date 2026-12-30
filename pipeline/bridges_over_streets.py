@@ -18,7 +18,7 @@ from pack import write_layer  # noqa: E402
 CUTTINGS = [("Södra Sälöfjordsgatan", (-3860, 700, -3820, 760), 19.0, 43)]
 # Road bridges that lie lower above what passes below than bridges usually do: a box x0, y0, x1, y1 in m round their middles, and dm of room above tracks, "cl" of the bridge; above streets
 # they have 1.2 m less, as others do (src/bridges/raised.js). It isn't on what passes below: that has other bridges elsewhere. Heights off the scan.
-LOW = [((-2060, -3410, -1965, -3330), 52),  # Högsboleden, level from bank to bank at 22.0 to 22.8 m, over trams at 16.8 and a street at 17.5: its ramps came down in the roundabout beside it
+LOW = [((-2060, -3410, -1965, -3330), 56),  # Högsboleden, level from bank to bank at 22.0 to 22.8 m, over trams at 16.8 and a street at 17.5: its ramps came down in the roundabout beside it
        ((2325, 1665, 2375, 1735), 52)]  # the motorway and the cycle path beside it over Ånäsvägen: from the bank at 4.5 m over trams at -1.3 m
 CLIMB = 600  # dm: longer footways are out on level ground for most of their way
 
