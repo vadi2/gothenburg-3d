@@ -186,8 +186,8 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
   function jump() {
     if (!riding()) return; // while another place is being prepared nobody can be put down
     aside.clear(); // what was far off when it was put aside may be near there
-    const it = offer, spot = closer(it.place.parts[0], player.position, (x, z, r) => ctx.nearestRoad(x, z, r, stops));
-    if (spot) ctx.land(spot.x, spot.z, true); // the bike is there at once, what stands around it a moment later
+    const it = offer, spot = closer(it.place.parts[0], player.position, (x, z, r) => ctx.nearestRoad(x, z, r, stops) ?? ctx.minimap?.engine.nearestFar(x, z, r)); // the land round the city has its streets in the map
+    if (spot) ctx.land(spot.x, spot.z, true, spot.along); // the bike is there at once, what stands around it a moment later
     give(it);
   }
   /** The next clue: what the album says one was at, if it is not far, or the nearest. */

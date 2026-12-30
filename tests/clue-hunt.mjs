@@ -379,7 +379,7 @@ async function without() { // Somebody who does not want it
   // There is a street to be put down on near every building.
   const spots = [], to = (id) => { const [x, z] = story.get(id).at[0]; return { x, z }; }, streets = new Map();
   for (const { id } of clues) closer(to(id), { x: 0, z: 0 }, (x, z, r) => { spots.push([x, z, r]); return null; });
-  (await page.evaluate(([all, ok]) => { const may = (0, eval)(ok); return all.map(([x, z, r]) => { const s = window.__game.ctx.nearestRoad(x, z, r, may); return s && { x: s.x, z: s.z }; }); }, [spots, `(${stops})`])).forEach((s, i) => streets.set(String(spots[i].slice(0, 2)), s));
+  (await page.evaluate(([all, ok]) => { const may = (0, eval)(ok); return all.map(([x, z, r]) => { const s = window.__game.ctx.nearestRoad(x, z, r, may) ?? window.__game.ctx.minimap.engine.nearestFar(x, z, r); return s && { x: s.x, z: s.z }; }); }, [spots, `(${stops})`])).forEach((s, i) => streets.set(String(spots[i].slice(0, 2)), s));
   same('a street near every building', clues.filter(({ id }) => !closer(to(id), { x: 0, z: 0 }, (x, z) => streets.get(String([x, z])))).map(({ id }) => id), []);
   const offered = async () => [await placeOf(page), await page.evaluate(() => JSON.parse(localStorage.getItem('g3d-hunt-album')).now), /The next clue is .*Take me closer/s.test(await card(page))];
   same('but one that somebody chose is kept, and offered', await offered(), [null, 'karlatornet', true]);
@@ -443,7 +443,7 @@ async function without() { // Somebody who does not want it
   await fill(clues.filter(({ id }) => id !== 'tyska-kyrkan'));
   await open();
   await guess(page, [-104, 88], [-104, 52]);
-  check('a district and a theme are complete', /Nordstaden: all \d+ found\s+Churches: all \d+ found/.test(await card(page)), await card(page));
+  check('a district and a theme are complete', /Nordstaden: all \d+ found\s+Houses of prayer: all \d+ found/.test(await card(page)), await card(page));
   await page.keyboard.press('KeyJ');
   same('the day of a find is in the album', await page.evaluate(() => [...document.querySelectorAll('#clue-album li')].find((li) => li.textContent.includes('Feskekôrka')).querySelector('small').textContent), '2 Jan 2026');
   await page.keyboard.press('Escape');
