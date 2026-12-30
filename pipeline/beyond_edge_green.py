@@ -41,7 +41,7 @@ SAND = [[(3855.6, 405.4), (3861.5, 403.9), (3876.5, 411.3), (3880.4, 407.0), (38
 DUG = [[(-4070.7, -2509.5), (-4055.0, -2483.0), (-4026.0, -2455.0), (-4026.0, -2410.0), (-4012.0, -2412.0), (-4007.0, -2439.0), (-3982.0, -2458.0), (-3965.0, -2475.0), (-3990.0, -2505.0), (-3998.0, -2531.0), (-4012.0, -2535.0), (-4055.0, -2526.0)],
        [(-4063.3, -2604.8), (-4004.7, -2573.6), (-3971.7, -2561.7), (-3960.7, -2577.3), (-3947.9, -2586.5), (-3949.7, -2603.0), (-3964.4, -2621.3), (-3991.9, -2630.5), (-4008.3, -2654.3), (-4036.8, -2658.0), (-4047.8, -2636.0)]]
 MEADOWS = [(-2530, -2668), (-2495, -2609)]  # x east and z south of the middle of two pitches of the map in one meadow by Slätta Damm: in 2025 an oval path was mown in it (T73)
-# A wood on no map, traced from the same photo, m north up: bare trees and pines on the hill between the houses
+# A wood on no map, traced from the city's photo of 2025, x and y (north) in m: bare trees and pines on the hill between the houses
 TRACED = {"southwest": [[(-4018, -3433), (-4005, -3439), (-3997, -3445), (-4000, -3460), (-3979, -3465), (-3976, -3475), (-3974, -3501), (-3973, -3523), (-3971, -3535), (-3982, -3546), (-3987, -3558), (-4001, -3558), (-4005, -3537), (-4006, -3507), (-4007, -3497), (-4034, -3496), (-4046, -3482), (-4043, -3454), (-4025, -3449)]]}
 FULL = {"pitch", "sand", "plaza", "pedestrian", "playground", "construction"}       # no tree by a guess from space there
 
