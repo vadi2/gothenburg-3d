@@ -79,20 +79,22 @@ html.touch #hud[data-pad] ~ #touch { display: none; }
 html.flying #hud-card { max-width: max(140px, 100vw - 540px); }
 html.touch #hud-menu { left: 3px; right: auto; top: 6px; bottom: auto; font-size: 16px; }
 html.touch #hud-menu button { min-height: 40px; }
-@media (max-width: 480px) { html.touch #sound #sound-volume { display: none; } /* no room before the clock; a phone has its own buttons for it */
-  html.touch #hud-menu { flex-wrap: wrap; max-width: calc(100vw - 140px); } }
+html.touch #hud-menu { flex-wrap: wrap; max-width: calc(100vw - 157px); } /* the clock stands beside its first line (sky-controls.js) */
+@media (max-width: 600px) { html.touch #hud-menu { max-width: calc(100vw - 127px); } }
+@media (max-width: 480px) { html.touch #sound #sound-volume { display: none; } } /* no room before the clock; a phone has its own buttons for it */
 html.touch.flying #hud-menu { top: auto; bottom: 0; }
 html.touch.flying #hud-district { display: none; }
 html.touch.flying #hud-travel button { min-height: 44px; }
 html.touch:not(.flying) #hud-travel { display: none; } /* touch-controls.js has a button for it in the street */
 html.touch #hud { left: 14px; }
+@media (max-width: 480px) { html.touch:not(.flying) #hud { bottom: 30px; } } /* above the links */
 html.touch.flying #hud { bottom: var(--menu, 40px); } /* "Ride" and "Walk" above the menu */
 html.touch.flying #hud:not([data-pad]) #hud-card { display: none; } /* empty then */
 html.touch.flying #hud[data-pad] #hud-travel { order: 1; } /* a gamepad says what lands: over them, clear of the badge beside them */
 html.touch #hud-card { max-width: calc(100vw - 144px); gap: 10px; } /* clear of the sprint button */
 html.touch #hud-speed b { font-size: 40px; }
 html.touch #hud-speed span { font-size: 12px; }
-html.touch #hud-street { font-size: 20px; line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; hyphens: auto; overflow-wrap: anywhere; }
+html.touch #hud-street { font-size: clamp(14px, (100vw - 230px) / var(--longest, 8) / .56, 20px); /* the longest word in one line beside the speed */ line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; hyphens: auto; overflow-wrap: anywhere; }
 html.touch #hud-district { font-size: 13px; }
 @media (max-height: 520px) { html.touch #hud-card { max-width: calc(100vw - 252px); } }
 @media (min-width: 1600px) and (min-height: 1200px) { #hud, #hud-menu, #credits-link, #updates-link, #contact-link, #live-card, #map-view .map-tip, #map-view .map-buttons { zoom: 1.3; } } /* big monitors */
