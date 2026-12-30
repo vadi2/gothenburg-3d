@@ -314,9 +314,8 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-2370, -690) 80 x 80 m: in the game weedy waste ground with two containers; in the photo a lorry yard: pale gravel and asphalt, some 25 trailers and lorries in rows.
 - (-2535, -460) 60 x 50 m: in the game weedy waste ground eats into the car park; in the photo asphalt with rows of cars, a fenced works yard with red markings, a brown bank below.
 
-## T45, T16: streets (56)
+## T45, T16: streets (43)
 - **(2286, -2207)** 28 x 5 m: in the game a footbridge crosses the river here; in the photo there is none, only the one at x 2241.
-- **(3180, -1910)** 1200 x 60 m: in the game the motorway (about x 2700 to 3950) is separate carriageways and ramps of 8-10 m each with green lawn between them; in the photo one continuous asphalt field 45-60 m wide, 8 and more lanes with only barriers between.
 - **(2282, -1070)** 40 x 25 m: in the game lawn in the middle of the stop triangle; in the photo a paved bus stop with platform, shelter and turning lane.
 - **(3420, -740)** 400 x 25 m: in the game the main street (z -900 to -600) is two narrow roads with a grass strip between them; in the photo one asphalt surface of about 22 m with 4-6 marked lanes.
 - **(-2127, -507)** 45 x 30 m: in the game a side street crosses both carriageways of the main road at street level; in the photo there is no crossing: the street ends north of it and the southern lane passes under through a ramp and tunnel.
@@ -324,12 +323,7 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - **(-4150, 845)** 25 x 40 m: in the game a flat piece of marked double road with jagged cut-off ends lies across the unmarked junction; in the photo the main road runs through one clean wide junction.
 - **(-4062, 893)** 60 x 14 m: in the game the road crosses the harbour railway flat, on the level of the rails, with lawn on both sides; in the photo it is a high road bridge with parapets over the tracks, which lie in a cutting.
 - **(-4070, 1240)** 230 x 30 m: in the game the motorway to Älvsborgsbron is two 2-lane roads with 4 m of lawn between; in the photo it is one asphalt surface of six lanes and shoulders, about 27 m wide, with only a barrier in the middle.
-- **(-3080, 1590)** 300 x 45 m: in the game Oscarsleden is five kerbed strips with lawn between; in the photo one asphalt surface of six lanes with a barrier, and one planted slope only between it and the slip road.
-- **(-2820, 1300)** 300 x 45 m: in the game Oscarsleden is split by strips of lawn into kerbed carriageways, with a separate 8 m wide road along the houses to the south; in the photo one asphalt surface with barriers in the middle.
 - **(2227, 1655)** 25 x 135 m: in the game beside the avenue lies lawn with a narrow loop lane of 4 to 5 m and a path (z 1587 to 1721); in the photo it is one wide continuous asphalt side road with parking.
-- **(-3715, 2320)** 80 x 100 m: in the game the motorway off the bridge is four separate kerbed roads with 3 to 12 m of lawn between them; in the photo one asphalt surface about 45 m wide with barriers and painted wedges, and only one narrow planted strip.
-- **(-3250, 1860)** 200 x 45 m: in the game Oscarsleden and its slip roads are five separate strips on lawn; in the photo one asphalt surface with one planted strip towards the car park.
-- **(-3850, 2990)** 100 x 70 m: in the game the motorway at the junction is four thin roads with broad lawn wedges; in the photo one wide asphalt field with painted hatching and one narrow planted island.
 - **(-4040, 3115)** 300 x 40 m: in the game the motorway is two narrow roads of two lanes on an open lawn, about 9 m of grass between them and 15 m to the tram; in the photo one 35 m wide asphalt surface with a barrier in the middle, three lanes each way, close beside the tram.
 - **(3758, 3450)** 100 m across all roads: in the game at x about 3758 the surface of every road changes along one straight cut: worn asphalt and pavements end, smooth dark lanes begin, and the slip road goes on as a plain grey band without any line; in the photo the asphalt and its lines run on unchanged.
 - **(-2600, 3622)** 200 x 25 m: in the game the main road is three separate kerbed streets with lawn strips between them; in the photo one carriageway on a wall, two lanes each way, with a barrier in the middle.
@@ -348,19 +342,12 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (2951, 713) 18 m across: in the game the roundabout has a lawn centre with two trees and a broken pale kerb; in the photo a round planted bed inside a paved ring, no trees.
 - (-4040, 1392) 28 x 30 m: in the game the cycle ramp west of the bridge is a thin angular footpath; in the photo a 4 m wide paved loop, round, going under the bridge.
 - (-3995, 1405) 60 x 40 m: in the game the start of Älvsborgsbron widens suddenly by 5 m on each side, with broad pale strips and four lanes; in the photo the six lanes run on at the same width, with no step at the bridge end.
-- (-3165, 1720) 90 x 60 m: in the game two lots of roads cross in a tangle with wedges of lawn and zebra stripes that end on grass; in the photo one broad asphalt junction with narrow islands.
 - (-2835, 1330) 110 x 12 m: in the game a road with a loop and parked cars runs behind the houses north of Karl Johansgatan; in the photo there is only a paved yard against the noise wall.
-- (-3460, 2100) 50 x 90 m: in the game the slip road joins with a wedge of lawn between the lanes; in the photo a striped asphalt area without grass, and no grass in the median either (concrete barrier).
-- (-3170, 1800) 60 x 60 m: in the game Jaegerdorffsplatsen's roads are thin kerbed bands with wedges of lawn, and zebra stripes at odd angles; in the photo wide asphalt with a few narrow islands.
 - (-2798, 1880) 20 x 60 m: in the game a narrow kerbed street that stops in the grass; in the photo a wide paved entrance yard with a round turning island at its south end.
 - (-2470, 1998) 22 x 28 m: in the game a thin crescent of two roads and a path on grass; in the photo a wide paved turning loop round one oval bed with a tree.
 - (-2300, 2240) 35 x 35 m: in the game the junction has a ragged green blot and torn bits of grass between the rails; in the photo clean asphalt with a painted ring and hatching.
-- (2165, 2190) 20 x 150 m: in the game the road is two carriageways with a green strip between; in the photo it is one asphalt surface 19 m wide with 4 to 5 lanes and a painted line.
 - (2333, 1866) 90 x 25 m: in the game the street is split in two carriageways with many small islands and about five zebra crossings; in the photo it is one plain street with two small round islands.
 - (2540, 2240) 290 m long: in the game there is nothing but bushes along the north edge of the motorway, from 2462,2165 to 2665,2370; in the photo a high noise wall stands there.
-- (2600, 2310) 3 x 1000 m: in the game the motorway has a strip of green lawn 2 to 3 m wide between the carriageways (also 2780,2490 and 2960,2715); in the photo there is a narrow barrier on asphalt and no grass.
-- (-3722, 2875) 60 x 100 m: in the game the two halves of the motorway are parted by a lawn wedge up to 15 m wide with odd corners in the kerb; in the photo asphalt with painted hatching and a narrow barrier strip.
-- (2335, 2785) 15 x 70 m: in the game the slip road runs apart from the motorway with a wedge of lawn between them, on both sides of it; in the photo slip roads and motorway are one continuous asphalt surface with painted wedges.
 - (2650, 2487) 40 x 20 m: in the game the street ends in an oval turning loop with a green island; in the photo a straight street and a car park with marked bays, no loop.
 - (2800, 2715) 120 x 10 m: in the game a street with raised pavements on both sides runs through the middle of the car park, between the garages and the cars; in the photo it is one undivided asphalt yard from the garage doors to the parking bays.
 - (-4175, 3420) 330 m long: in the game the slip roads by the small roundabout are plain brown bands without kerbs or lines, beside kerbed grey roads; in the photo they are asphalt with white edge lines like the rest.
@@ -372,42 +359,10 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-2375, 3870) 25 x 90 m: in the game narrow kerbed streets with lawn between them on the west side of the loop; in the photo a wide asphalt street with a cycle path and bus stop, up to 22 m across.
 - (-2297, 3733) 10 x 75 m: in the game a kerbed street with pavements and driving cars runs down into the courtyard; in the photo only a narrow paved path along the house.
 
-## T48: Eriksberg, Sannegården, Hisingen in the west (37)
-- **(-3777, -1880)** 30 x 68 m: in the game a lawn between the two red-roofed slabs; in the photo a dark sedum deck with a huge flower tendril in grey and white, 60 m long, known only from the air.
-- **(-3050, -2380)** 60 x 100 m: in the game the whole schoolyard is lawn; in the photo it is asphalt and paving from wall to wall, with sand yards, play equipment and a double row of trees.
-- **(-3830, -1395)** 80 x 75 m: in the game the schoolyard is lawn with paths; in the photo it is all paved, with two large green rubber fields, sand yards and play houses.
-- **(-3325, -1020)** 70 x 90 m: in the game the bus terminal is a lawn cut by separate narrow lanes; in the photo one wide sheet of asphalt with a few narrow platforms.
-- **(-3215, -1040)** 90 x 80 m: in the game the haulage yard is overgrown waste ground with one shed and a few loose containers; in the photo clean asphalt with rows of lorries, trailers, containers and cars.
-- **(-3185, -905)** 210 x 80 m: in the game the big factory hall has a dark flat roof with 8 skylight strips and scattered boxes; in the photo two full rows of over 60 glazed saw-tooth skylights cover the whole roof.
-- **(-3060, -920)** 70 x 65 m: in the game a hall with a bright brick-red ridged roof; in the photo a blue-grey flat roof in two parts with long roof lights and a recess between.
-- **(-2818, -740)** 60 x 60 m: in the game a smooth pale grey flat roof with four skylights; in the photo a process plant: dark stepped roofs crowded with white ducts, pipes and tanks.
-- **(-2800, -1120)** 100 x 90 m: in the game the fenced yard is paving with four small groups of containers; in the photo it is packed with about 40 lorries and over 100 cars.
-- **(-2719, -1072)** 30 x 18 m: in the game no building, only bare paving; in the photo a white angular entrance building with a forecourt.
-- **(-2683, -1045)** 45 x 13 m: in the game nothing stands here; in the photo a long pale-roofed block along the street.
-- **(-2682, -580)** 45 x 50 m: in the game a plain grey hall with a ridged roof; in the photo a square block with two open light wells and brown roof strips in a frame.
-- **(-2635, -590)** 40 x 85 m: in the game bare cracked paving with weeds; in the photo a marked asphalt car park, five double rows with about 90 cars.
+## T48: Eriksberg, Sannegården, Hisingen in the west (5)
 - **(-2606, 512)** in the photo a footbridge runs from the roof of the glass-fronted building to the lookout on the rock; in the game the lookout has none.
 - **(-2428, 291)** 76 x 6 m: in the game open water; in the photo a long curved floating pier in four pieces lies off the quay.
 - **(-3457, 793)** 35 x 25 m: in the game open water up to a plain straight edge; in the photo a great stepped timber deck fills the head of the basin, with broad stone steps on both sides.
-- (-3957, -2008) 20 x 45 m: in the game a nearly white empty roof; in the photo a dark blue-grey roof with about 350 m2 of solar panels.
-- (-3930, -2040) 150 x 300 m: in the game the whole estate of hipped blocks has light blue-grey roofs; in the photo they are dark slate grey. The same down to z -1500.
-- (-2940, -2375) 50 x 45 m: in the game plain lawn inside the L of the preschool; in the photo a yard of sand and paving with play equipment and a green rubber surface.
-- (-3900, -1083) 50 x 40 m: in the game plain lawn; in the photo a large kidney-shaped field of dark red bushes, visible from far up.
-- (-3385, -605) 30 x 35 m: in the game lawn between the wings of the preschool; in the photo a yard of sand boxes, paving and play equipment, enclosed. A second play yard lies on its north side at (-3370,-655).
-- (-3080, -615) 20 x 24 m: in the game the church stands crosswise with a brown-red roof ending in an apse to the east and a ridge turret; in the photo a wider building with ridge east to west, orange tiles on the south slope, black in the north and a green copper strip along the south wall.
-- (-3025, -865) 45 x 25 m: in the game bare paving with a few bushes; in the photo a laid-out square with planted beds in a star and seats.
-- (-2985, -725) 50 x 45 m: in the game mown lawn with a stony patch and big trees; in the photo a field of tall pale dry grass or reeds, no trees.
-- (-2822, -788) 18 x 25 m: in the game a red metal roof; in the photo a grey plant building full of pipes and machinery.
-- (-2752, -755) 20 x 75 m: in the game a broad brick-red metal roof; in the photo a narrower orange tiled roof with solar panels at its south end.
-- (-2710, -800) 52 x 42 m: in the game the block has one flat grey roof to the edge; in the photo a low storey with a brown planted roof, a smaller dark upper part set back on it.
-- (-2645, -895) 45 x 45 m: in the game a white roof and a bright red side wing; in the photo a red-brown flat roof with a red edge and fans, and a dark blue-grey wing.
-- (-2636, -810) 27 x 70 m: in the game the hall roof is white; in the photo dark grey with roof plant in the middle.
-- (-2620, -877) 25 x 14 m: in the game trees and grass; in the photo a grey-roofed shed-like building.
-- (-3780, -570) 45 x 20 m: in the game the L-shaped preschool roof is very pale blue; in the photo dark blue-grey, the south slope fully covered with about 250 m2 of solar panels.
-- (-3745, -580) 38 x 35 m: in the game lawn right up to the preschool; in the photo an oval gravel play yard with a round green swing place in the middle.
-- (-3530, -500) 45 x 90 m: in the game the square is chequered slabs with a paved car lane looping through it; in the photo one even grey surface with circles, round planted beds and no lane.
-- (-3235, -400) 35 x 65 m: in the game the two parallel slabs have light beige corrugated roofs; in the photo dark grey. The block north of them at (-3230,-450) is pinkish in the game, dark grey-brown in the photo.
-- (-3233, -405) 12 x 60 m: in the game lawn with a few paths between the slabs; in the photo a paved garden strip with sand play areas, hedges and beds.
 - (-2938, 695) 5 x 55 m: in the game open water west of the jetty; in the photo a long floating pier lies alongside it.
 - (-2834, 677) 15 x 60 m: in the game the east side of the jetty is empty apart from small boats; in the photo a green cargo ship of about 60 m lies there and about eight more large old ships along both jetties.
 

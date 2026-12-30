@@ -1,5 +1,6 @@
-// The strips between the carriageways of a highway: paved where the aerial photo shows asphalt, with painted arrows where ramps part and join, and none of them in a lane. Without a browser.
+// The asphalt between the carriageways of a highway (tests/road-asphalt.mjs looks at that itself): painted arrows where ramps part and join, and none of them in a lane. Without a browser.
 // Usage: node tests/highway-medians.mjs
+import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { flatToXZArray, inRings, ringBounds } from '../src/core/geo.js';
 import { highwayLanes, isHighway, linesOf, noPavement, roadWidth } from '../src/core/road-width.js';
@@ -14,11 +15,8 @@ const check = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL
 const run = (steps) => { for (;;) { const { done, value } = steps.next(); if (done) return value; } };
 
 const { segments } = readLayer('roads');
-const strips = readLayer('landuse').landuse.filter((l) => l.yard === 25).map((l) => l.r.map(flatToXZArray)).map((rings) => ({ ...ringBounds(rings[0]), within: inRings(rings) }));
+const strips = JSON.parse(readFileSync('public/data/road-asphalt.json')).areas.map((flat) => flat.map(flatToXZArray)).map((rings) => ({ ...ringBounds(rings[0]), within: inRings(rings) }));
 const onMedian = (x, z) => strips.some((s) => x >= s.minx && x <= s.maxx && z >= s.minz && z <= s.maxz && s.within(x, z));
-check(strips.length > 300, `${strips.length} strips are paved (if not: run pipeline/highway_medians.py again)`);
-for (const [x, z, where] of [[1690, 870, 'the middle of the E6 at Liseberg'], [-1686, 4080, 'the middle of Dag Hammarskjöldsleden'], [-1706, 4120, 'where two of its roads join']]) check(onMedian(x, z), `paved: ${where}`);
-for (const [x, z, where] of [[-1711, 4040, 'the bushes between its ramps'], [-1665, 4075, 'the slope below its bridge']]) check(!onMedian(x, z), `planted: ${where}`);
 
 const ctx = { onMedian }, streets = run(streetIndex(ctx, segments)), arrows = run(chevrons(ctx, streets));
 check(arrows.length > 500, `${arrows.length} strokes of arrows`);

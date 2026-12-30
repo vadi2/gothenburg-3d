@@ -187,7 +187,7 @@ export async function createSites(ctx, featureName, { closed = false, flood = 1 
 const PHOTOS = ['brick-yellow', 'brick-red', 'granite-blocks', 'plaster-smooth', 'concrete', 'roof-tiles', 'wood-panel'];
 
 /** Procedural masonry and roofing. Patterns fade out before they get smaller than a pixel.
- * `physical` = metal, glass and polished stone with real reflections (Cinematic: about 15% more frame time); otherwise matte with a hint of sky in the panes. */
+ * `physical` = metal, glass and polished stone with real reflections (Cinematic: about 15% more frame time); otherwise matte with a hint of sky in panes and sheet roofs. */
 export function surfaceMaterial(THREE, sky, fog, physical, photo) {
   const haze = { value: fog?.color ?? new THREE.Color('#b7cbdc') }; // the live fog colour, so panes follow the time of day; the glow at sunset comes by direction, from airMirrored in tall-fog.js
   const zero = { value: 0 }, night = sky?.night ?? zero, time = sky?.time ?? zero, rain = sky?.rain ?? zero, horizon = sky?.horizon ?? { value: new THREE.Vector3(0.7, 0.8, 0.9) };
@@ -255,6 +255,12 @@ const PANES = /* glsl */ `
           float down = 1.0 - smoothstep(-0.03, 0.01, dot(R, viewMatrix[1].xyz)), dist = toGround(R), px = fwidth(dist);
           if (down > 0.0) mirror = mix(mirror, uHaze * below(R, normal, dist, px), down);
           outgoingLight = mix(outgoingLight * mix(0.42, 1.0, uNight), mix(mirror, uHaze * street.rgb, street.a), paneMirror(V, normal));
+        }
+        if (abs(vKind - 5.0) < 0.5 && vPane < 0.5) { // sheet roofs shine a little, as those of the houses in facade-shader.js; upright sheet less, with houses opposite
+          vec3 V = normalize(vViewPosition), R = reflect(-V, normal), Y = viewMatrix[1].xyz;
+          float sheen = (0.035 + 0.35 * pow(1.0 - clamp(dot(V, normal), 0.0, 1.0), 4.0)) * mix(0.35, 1.0, smoothstep(0.0, 0.4, dot(normal, Y))) * smoothstep(-0.3, 0.1, dot(R, Y));
+          sheen *= (0.7 + 0.6 * sNoise(vec2(vSurf.x * 1.5, vSurf.y * 0.2) + 40.0)) * (1.0 - 0.5 * sLine(vSurf.x, 0.62, 0.06, fwidth(vSurf.x)));
+          outgoingLight += airMirrored(R * mat3(viewMatrix), uHaze) * sheen;
         }
         if (abs(vKind - 12.0) < 0.5 && vPane > 0.5) { // steel: sky above, paving below, the houses across between them
           vec3 R = reflect(-normalize(vViewPosition), normal); float up = dot(R, viewMatrix[1].xyz);

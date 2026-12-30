@@ -1,4 +1,4 @@
-// The painted ground between two carriageways that part or join, where it is asphalt (pipeline/highway_medians.py): broad arrowheads that point at
+// The painted ground between two carriageways that part or join, where it is asphalt (pipeline/road_medians.py): broad arrowheads that point at
 // whoever comes driving, as in the aerial photo of 2025. In a wide paved median the half of one on either side of the barrier. Drawn by street-details.js. No three.js.
 import { along, MAJOR } from '../features/street-index.js';
 

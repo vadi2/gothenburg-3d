@@ -133,7 +133,7 @@ export default {
         if (run > 0.3) {
           const line = pavements.line(p, from, i, apart(s)), n = line.length / 2, xz = pooled(2 * n);
           xz.set(line);
-          const cum = new Float32Array(n);
+          const cum = pooled(n);
           for (let j = 1; j < n; j++) cum[j] = cum[j - 1] + Math.hypot(xz[2 * j] - xz[2 * j - 2], xz[2 * j + 1] - xz[2 * j - 1]);
           const m = (n >> 1) * 2, mx = n === 2 ? (xz[0] + xz[2]) / 2 : xz[m], mz = n === 2 ? (xz[1] + xz[3]) / 2 : xz[m + 1];
           const d = density(mx, mz) * mult;

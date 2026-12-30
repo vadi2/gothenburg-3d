@@ -22,7 +22,11 @@ try {
       for (let i = 0; i < 60; i++) ctx._update(1 / 30);
       const eye = new THREE.PerspectiveCamera(20, 1, 1, 40), gl = renderer.getContext(), y = ctx.heightAt(x, z);
       eye.position.set(x, y + 20, z); eye.up.set(0, 0, -1); eye.lookAt(x, y, z); eye.updateMatrixWorld();
+      // A bus may stand on the crossing just now: without the traffic.
+      const vehicles = scene.children.filter((o) => o.visible && /^traffic-/.test(o.name));
+      for (const o of vehicles) o.visible = false;
       renderer.render(scene, eye);
+      for (const o of vehicles) o.visible = true;
       const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4);
       gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
       let red = 0;
