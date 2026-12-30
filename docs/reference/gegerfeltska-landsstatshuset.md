@@ -17,8 +17,10 @@ Built 1874 to 1875 by Victor von Gegerfelt as his own home, neo-Renaissance, pro
   double gate. Slabs along the wall, then a street of setts.
 - In the front photo the yellow brick on the right is the English church, on the left a school building (a). In gegerfelt-2026 the brick wall on the left is the neighbour at -318,609 (a).
 
-*Game*, from -265.8,592.8 facing yaw 253 and -275,572 facing yaw 203: a town house of three full floors and seven windows a row, orange plaster, grooved ground floor, grey stone foot, two dark red doors at a corner, a pitched roof with plain gables on the short sides.
-Not compared from the west. No bay, no garden, no fence: setts and slabs up to the wall.
+*Game* (T23, `gegerfeltska.js`): built from the two photos, the front, the south and the west side with bay, fence, gates and garden.
+Measured again while building: the walls stand about 1.3 m inside the roof's edge, so the front is 16.5 m wide and not 18.3 m (that is the roof), and the eaves lie at about 10.7 m, not 11.7 m; all parts of the cornice are on one level.
+Guesses: the north side, which no photo shows, how the garden is planted, where exactly the fence runs, the figure on the chimney.
+Open: the owner writes of an eight-sided hall under a glass roof; where that lies on the roof cannot be made out in the air photo of 2025, so it is not drawn.
 
 ## Landsstatshus B (-418,188) and its lecture hall (-427,178), Stora Badhusgatan (seen, [landsstat-b])
 Behind Residenset, across from the river. B is from the 1940s by Erik Friberger, functionalism; the hall was added in 1996 (w). From 2024 on B's brick was cleaned and jointed again, the roof renewed, and the windows replaced by copies of the original
