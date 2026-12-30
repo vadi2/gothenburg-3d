@@ -48,7 +48,7 @@ Game: 30,455 facing yaw 60; 60,480 from 25 m up facing yaw 20; 45,455 from 187 m
 - **Pale square fields** in the setts, `#aaa7a2`, about 5 m wide, in rows along the hall between x 60 and 95, z 430 to 460.
 - **Trees**: none on the open square. Eight stand close together in the half-ring east of the cars, about (120,443), (130,447), (119,457), (117,467), (126,470), (122,480), (113,475) and (113,492), on gravel or setts of brown-pink `#908985` with low walls and benches; about eight more between the cars in the south, x 60 to 100, z 475 to 500. The game's four at (75,442), (80,452), (90,454) and (87,461) are not there.
 
-## Liseberg's gate (row 182)
+## Liseberg's gate (row 182, fixed since)
 Game: 1440,1120 facing yaw 205; 1420,1110 from 22 m up facing yaw 190. Towers, screen, columns and the places of the booths are right ([from the street](parks-and-liseberg.md)).
 
 - **The ticket booths have planted roofs**, brown-green stonecrop (a) `#5f5a41` to `#69614c`, with a scalloped rim about half a metre wide in pale pink-white `#bdafa5` and a small square lantern of glass in the middle, about 1 x 1.5 m. Each is oval with its rim, about 5 m wide and 6.5 m from the street towards the park (game round, 4.8 m). So in 2021 and in 2025. In the game flat and white, a stripe-like crown on top.
@@ -77,7 +77,7 @@ Game: -165,-460 facing yaw 215; -120,-420 from 30 m up facing yaw 300. Piers, sh
 - **The opera's quay** is one floor of pinkish setts `#afa198` with a few thin dark lines that fan out from the opera. In the game a net of broad pale bands. Along the trees a pale walk about 9 m wide, `#a7a29e`, from (-180,-503) to (-135,-440), with a row of low bollards on its west side.
 - **Along the river a separate strip 7 m wide**, higher or lower than the square (a: lower), behind a wall with benches; a flight of steps 11 m long leads to it at (-186,-500). A tall post on a round foot stands at (-183,-486), by its shadow about 10 m high (a). In the game the square runs flat to the edge.
 
-## The way into Slottsskogen at Linnéplatsen (row 185)
+## The way into Slottsskogen at Linnéplatsen (row 185, fixed since)
 Game: -905,1852 facing yaw 205; -890,1835 from 30 m up facing yaw 205.
 
 **Real: a broad paved place between the crossing and the park, and a walk of pale gravel under trees. In the game: the paving stops short of the park, with a curved road and a strip of lawn between, then a straight asphalt road over open grass.**

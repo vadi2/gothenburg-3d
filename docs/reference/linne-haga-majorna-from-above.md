@@ -4,7 +4,7 @@ Read off the city's aerial photos of April 2025 and of 2021 (Ortofoto, CC0, most
 **Seen** unless marked (a) = assumed. Places in metres, x east, z south, good to about half a metre on the ground and to about 3 m on roofs, as tall houses lean in the photos. Colours are those of
 2025 in sun, paler than from the ground. Shadows fall north in 2025 and north-east in 2021. Other places read the same way: [The cathedral, the station, the museum](cathedral-station-museum-from-above.md).
 
-## Linnégatan 23 to 33 and the row behind: eleven roofs (-945,1280; row 224)
+## Linnégatan 23 to 33 and the row behind: eleven roofs (-945,1280; row 224, fixed since)
 Game: -880,1250 from 224 m up, straight down. The fronts are described in [Linnégatan](linnegatan.md).
 
 **Real: brown, red, salmon, rust, mint, house by house, over a narrow yard. In the game: nearly all of them the same red sheet.** Each house ends in a dark fire wall.
@@ -28,7 +28,7 @@ Game: -880,1250 from 224 m up, straight down. The fronts are described in [Linn�
 
 Between the two rows lies a yard 5 to 8 m wide with paving, a lawn and low roofs.
 
-## Löjtnanten and Kaptenen in Haga (-646,928 and -585,945; row 225)
+## Löjtnanten and Kaptenen in Haga (-646,928 and -585,945; row 225, fixed since)
 Game: -620,900 from 224 m up, straight down; -637,947 from 45 m up facing yaw 0, pitch -75. The fronts are in [Haga](haga.md).
 
 - **Löjtnanten's roof has one colour, though not one material** (tiles on the wings, sheet on the corners: [Haga](haga.md)): muted red-brown, `#cd8e7c` on the east wing, `#b68670` on the west, the four raised corners like the rest. *Game*: the materials are right, the tiles too orange and the corners too pink.
@@ -48,7 +48,7 @@ Game: -790,1930 from 30 m up facing yaw 325; -851,1880 from 224 m up, straight d
 - Lawn is right in one place only: a wedge of about 19 x 11 m by the tram stop (x -864 to -845, z 1884 to 1895), and in 2021 a second one south-east of it, now a small building with paving round it.
 - The red cycle crossings lie as in the game.
 
-## The English church (-297,568; row 227)
+## The English church (-297,568; row 227, fixed since)
 Game: -262,540 from 30 m up facing yaw 235; -282,545 facing yaw 215.
 
 - **The roof is grey**, in 2021 and in 2025: pale grey sheet with thin seams in the sun, `#b2bcbe`, blue-black in shade, `#2c333d`, with pale ridges round the choir. *Game*: grey sheet since 30 December (T40), the spires green. The little spires on the west
@@ -70,7 +70,7 @@ Game: -2650,2500 from 224 m up, straight down; -2640,2560 from 45 m up facing ya
 - **Between yard and car park no lawn**: behind a row of eight or nine tall trees about 8 m apart worn earth and sand with natural play places, mounds and bushes (-2668 to -2640, 2508 to 2540). *Game*: the row of trees stands there; the ground under and behind it is mown lawn without mounds or play places.
 - On its south-west side two small fields of green artificial turf with play things, (-2734,2538) and (-2727,2549).
 
-## The block at Sannaplan, with the yard like a triangle (-2945,2575; row 229)
+## The block at Sannaplan, with the yard like a triangle (-2945,2575; row 229, fixed since)
 **Built (T39)**: pale walls, twelve dormers to the yard, whose places the city's survey gives, and five to the streets. Left: fire walls, dark sheet on the chimneys, the small gardens (T42). "Game" below is the state before.
 
 Game: -2900,2630 from 30 m up facing yaw 315; -3012,2592 from 224 m up, straight down.

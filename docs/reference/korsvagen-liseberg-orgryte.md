@@ -72,7 +72,7 @@ Heights 75, 82 and 96 m (w), from west to east (a, as in the map data); in the g
   Not seen, so a guess (a): the south front under the brim, and the closed west wall.
 - Beside the road a **white steel footbridge** over Mölndalsån, its sides a lattice of slanting bars. **Built since #1341.**
 
-### Johannebergs landeri, side by side (row 172)
+### Johannebergs landeri, side by side (row 172, fixed since)
 The manor stands on its terrace right above the square, the oldest houses here and the only ones of wood (w). [korsvagen], p. 22, three photos in late winter, about 2013 (a: a tower of Gothia Towers under a crane), and the city's aerial photo of 2025.
 *Game* on 1e02b8447, Standard, from 1172,1218 facing yaw 272 and 1161,1236 facing yaw 303. Sides and lengths from the outlines on the map.
 - **The plan is an L and a wing by itself.** The north wing (1109,1208 to 1134,1198), 26 by 12.6 m, has one gable towards Korsvägen; the east wing runs on from it to the south (to 1146,1227), 31.7 m along the square with the gable, 10.7 m wide. West of them, across a small yard open to the south, the separate wing of 1921 (1119,1229), 19.4 by 9.6 m. The game has both outlines.

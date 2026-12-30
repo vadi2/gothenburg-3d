@@ -12,7 +12,7 @@ number of gables on the students' house and of red boxes on Stampgatan. **Left o
 In the photo of 2025 the northern slopes in Haga look black. They are **tiled like the southern ones**: in 2021 they are plainly red-brown. Leave them one colour. Haga's rows are also right in shape: the ridges run through. What is missing there are
 **dormers**, for example on the yard house at (-567,1134): four in pink-red sheet on its western slope and more on the eastern one.
 
-## Whole roofs of another kind (row 268)
+## Whole roofs of another kind (row 268, fixed since)
 | House | Real | Game |
 |---|---|---|
 | **University house on Vasagatan (360,763)** | Red sheet with a glass roof across the middle, about 5 x 15 m, its panes meeting in a cross, and a square one of about 5 x 6 m on each side of it, sunk between dozens of vents and hatches; both ends of the street front have broad roofs of their own with hipped and pointed parts | One smooth pinkish red roof from end to end, `#c26966`, with a row of small roof windows |
@@ -22,7 +22,7 @@ In the photo of 2025 the northern slopes in Haga look black. They are **tiled li
 | **Block at Östra Hamngatan and Kyrkogatan (154,213)** | Red sheet only as a strip of about 5 m along the streets; inside it flat, dark grey, with a round stair top, thick pale air ducts, and a large mauve-brown field (`#927f81`) | Red all over, one white box |
 | **Kungsgatan next to it (174,233)** | Pale sheet along Kungsgatan and round the yards only; between them two open yards and a crowd of pale machines and ducts | One closed roof of mint sheet with rows of dormers |
 
-## Right kind, wrong colour, or something large missing (row 269)
+## Right kind, wrong colour, or something large missing (row 269, fixed since)
 | House | Real | Game |
 |---|---|---|
 | Vasagatan's south corner (-218,1101) | **Bright red sheet**, `#a6534b`, in three wings round a yard | Dark grey-brown; the colour is `ROOF` in `eaves()`, `src/features/landmarks/haga-corners.js` (the line in `src/buildings/colours.js` is for the house under that model) |
