@@ -2,7 +2,7 @@
 // The pictures come from Blender (docs/blender.md): the same trees with tens of thousands of single leaves, every shape from VIEWS sides.
 // One file holds the colour under an even sky, with the shade inside the crown; the other how much sunlight comes back from every point for
 // any place of the sun, which includes the shadow the crown throws on itself and the light through its leaves. trees.js places and fades them.
-import { SHAPE_OF, SPECIES } from './close-up.js';
+import { FOOT_OF, IN_LEAVES, IS_STEMLESS, STEMLESS, SHAPE_OF, SPECIES } from './close-up.js';
 
 export const VIEWS = 8, WIDE = 8.4, HIGH = 12.6, FOOT = -0.15; // metres that a picture covers
 export const ROWS = [0, 0.12, 0.24, 0.36, 0.55, 0.75, 0.9, 1]; // heights at which the card has its own width
@@ -38,14 +38,16 @@ export const CARD_VERTEX = `
   float row = ${SHAPE_OF};
   float across = position.x * uOutline[int(row) * ${ROWS.length} + int(position.z + 0.5)];
   transformed = vec3(side.y, 0.0, -side.x) * across;
-  transformed.y = ${FOOT.toFixed(2)} + position.y * ${HIGH.toFixed(2)};
+  float rise = ${IS_STEMLESS} ? max(position.y, ${((FOOT_OF - FOOT) / HIGH).toFixed(3)}) : position.y;
+  transformed.y = ${FOOT.toFixed(2)} + rise * ${HIGH.toFixed(2)};
   float turn = fract(atan(side.y, side.x) / 6.2831853) * ${VIEWS}.0;
   vViews = vec3(floor(turn), mod(floor(turn) + 1.0, ${VIEWS}.0), smoothstep(0.35, 0.65, fract(turn)));
-  vCard = vec2(across / ${WIDE.toFixed(2)} + 0.5, position.y); vKind = iKind.x;
+  vCard = vec2(across / ${WIDE.toFixed(2)} + 0.5, rise); vKind = iKind.x;
   vTurn = vec3(normalize(instanceMatrix[0].xz), row);`;
 
 /** Where the two pictures are, and how many of their pixels one on the screen covers. */
 export const CARD_CELL = `
+  if (abs(vKind - ${STEMLESS}) < 0.05 && vCard.y < ${((IN_LEAVES - FOOT) / HIGH).toFixed(3)} && abs(vCard.x - 0.5) < ${(0.5 / WIDE).toFixed(3)}) discard; // the stem in the picture
   vec2 cell = vec2(${(1 / VIEWS).toFixed(5)}, ${(1 / SPECIES.length).toFixed(5)}), pa = (vec2(vViews.x, floor(vTurn.z + 0.5)) + vCard) * cell, pb = (vec2(vViews.y, floor(vTurn.z + 0.5)) + vCard) * cell;
   vec2 px = fwidth(vCard) * vec2(${CELL_W}.0, ${CELL_H}.0);`;
 
