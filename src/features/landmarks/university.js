@@ -158,10 +158,10 @@ function middle(p, f, drop) {
   for (const [e, a, b] of [[right, 0, 1], [front, 1, 1], [left, 1, 0]]) for (const [y, h, out] of [[ATTIC, 0.14, 0.18], [ATTIC + 0.14, 0.18, 0.36]]) ledge(f, along(e), STONE, -a * out, e.len + b * out, y, y + h, out);
   // The balustrade between two solid corners with an ornament of green copper on each.
   const y1 = ATTIC + 0.32;
-  balustrade(f, A, 2.85, 2 * MID - 2.85, y1, TOP, 3); f.quad(STONE, [-6, HALL_TOP, 0.63], [6, HALL_TOP, 0.63], [6, y1 + 0.2, 0.63], [-6, y1 + 0.2, 0.63], [0, 0, -1]); // closes it behind, down to the roof
+  balustrade(f, A, 2.85, 2 * MID - 2.85, y1, TOP, 3); f.quad(STONE, [-8.4, HALL_TOP, 0.63], [8.4, HALL_TOP, 0.63], [8.4, y1 + 0.2, 0.63], [-8.4, y1 + 0.2, 0.63], [0, 0, -1]); // closes it behind, down to the roof
   for (const s of [-1, 1]) {
     const x = s * (MID - 1.5), z = FRONT - 1.5, r = rect(x - 1.36, x + 1.36, z - 1.36, z + 1.36);
-    f.walls(r, y1, TOP + 0.1, STONE); f.band(r, TOP - 0.1, TOP + 0.14, 0.1, STONE); f.quad(STONE, ...r.map(([a, b]) => [a, TOP + 0.1, b]), UP);
+    f.walls(r, y1, TOP + 0.14, STONE); f.band(r, TOP - 0.1, TOP + 0.14, 0.1, STONE); f.quad(STONE, ...r.map(([a, b]) => [a, TOP + 0.14, b]), UP);
     p.lathe([[1.3, 0], [1.2, 0.28], [0.75, 0.6], [0.4, 0.8], [0.34, 1.1], [0, 1.3]], 8, PATINA, x, TOP + 0.12, z);
     for (let k = 0; k < 8; k++) { const q = (k * Math.PI) / 4, S = (d, h) => [x + Math.cos(q) * d, TOP + h, z + Math.sin(q) * d]; p.limb(S(0.5, 0.35), S(1.15, 0.5), 0.34, 0.16, PATINA, 6); }
   }
@@ -243,7 +243,7 @@ function hall(p, f, drop) {
     }
     rail(f, P, STONE, 0, e.len, HALL_TOP, HALL_TOP + 0.95, 0.04, -0.4); f.drain(e, t(-18.4), -drop, HALL_TOP - 0.25, { out: 0.16 }); f.drain(e, t(-37), -drop, HALL_TOP - 0.25, { out: 0.16 });
   }
-  for (const s of [-1, 1]) rail(f, board([s * (MID - 0.12), BACK], [0, 1], [s, 0]), STONE, 0, FRONT - 0.2 - BACK, ATTIC, HALL_TOP + 0.95, 0, -0.4);
+  for (const s of [-1, 1]) rail(f, board([s * (MID - 0.12), BACK], [0, 1], [s, 0]), STONE, 0, FRONT - 0.2 - BACK, HALL_TOP, HALL_TOP + 0.95, 0, -0.4);
   // The gable: brick with a stone edge.
   const S = along(south), top = RIDGE + 0.35;
   for (const [d, dir] of [[0, S.n], [-0.3, S.n.map((v) => -v)]]) f.tri(BRICK, S(0, HALL_TOP, d), S(2 * MID, HALL_TOP, d), S(MID, top, d), dir);

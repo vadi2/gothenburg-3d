@@ -85,7 +85,7 @@ export function stadium(p, f, drop, ground = () => 0, quality = 'standard') {
     const tilt = (u, v) => { const [s0, y0] = u(a), [s1, y1] = v(a); return [out[0] * (y0 - y1), s1 - s0, out[2] * (y0 - y1)]; };
     // Roof: felt, its edges, the underside.
     const eave = (n) => [n.D, n.top], lip = (n) => [n.in, n.lip];
-    strip(!ext && a.o[1] > 0 && a.top > 15 ? FELT_MAIN : FELT, eave, lip, UP); // paler over the main stand
+    strip(a.o[1] > 0 && a.top > 15 ? FELT_MAIN : FELT, eave, lip, UP); // paler over the main stand
     strip(SOFFIT, (n) => [n.D, n.top - 0.55], (n) => [n.in, n.lip - 0.55], DOWN);
     strip(WHITE, (n) => [n.D, n.top - 0.55], (n) => [n.D, n.top - 0.14], out); strip(LINE, (n) => [n.D, n.top - 0.14], eave, out);
     strip(RIB, (n) => [n.in, n.lip - 0.55], lip, inw);
