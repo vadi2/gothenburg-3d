@@ -3,7 +3,7 @@
 import { onGrid, onSharp } from '../core/height-field.js';
 import { Grid } from '../core/spatial.js';
 import { likeMesh } from '../core/warm-programs.js';
-import { farPicketFence, farRailing, farStoneWall, picketFence, plainWall, plankFence, railing, smoothWall, steelFence, stoneStep, stoneWall, moreCourses, terraceWall, HIGH_DOWN, MORE, PAINT, STEEL, TERRACE } from '../yards/plot-models.js';
+import { brickWall, farPicketFence, farRailing, farStoneWall, picketFence, plainWall, plankFence, railing, smoothWall, steelFence, stoneStep, stoneWall, moreCourses, terraceWall, HIGH_DOWN, MORE, PAINT, STEEL, TERRACE } from '../yards/plot-models.js';
 import { plotLook } from '../yards/plot-look.js';
 import { cornersOf } from '../yards/wall-corners.js';
 
@@ -14,9 +14,9 @@ const WALL = 0.51, TALL = 0.7; // m: how high stoneWall() is, and from where on 
 const CLOSE = { standard: 35, cinematic: 90 }; // m: further off simpler shapes will do
 const HELD = 0.6, NEXT = [0.8, 2.2], OVER = 0.12, EVEN = 1.5; // m: from this step in the ground on a wall holds a terrace back; where the ground on its lower and on its higher side is read; how far it stands out over that; how far to both sides its top is made even
 const RENDER = [[0.6, 0.59, 0.56], [0.33, 0.32, 0.3], [0.4, 0.38, 0.34], [0.25, 0.25, 0.24]]; // of plain walls. Linear.
-const shapeOf = (r) => (r.planks ? 'planks' : r.tall > TALL && r.kind === 'wall' ? { terrace: 'terrace', stretched: 'wall' }[r.rough] ?? 'plain' : r.kind);
-const scaleOf = { plain: 1, planks: 1, terrace: 1 / TERRACE }; // of a wall one metre high
-const PALETTE = { plain: RENDER, railing: [[1, 1, 1]], fence: PAINT, steel: STEEL }; // of what is not of grey stone
+const shapeOf = (r) => (r.planks ? 'planks' : r.rough === 'brick' ? 'brick' : r.tall > TALL && r.kind === 'wall' ? { terrace: 'terrace', stretched: 'wall' }[r.rough] ?? 'plain' : r.kind);
+const scaleOf = { plain: 1, brick: 1, planks: 1, terrace: 1 / TERRACE }; // of a wall one metre high
+const PALETTE = { plain: RENDER, brick: [[0.24, 0.146, 0.112]], railing: [[1, 1, 1]], fence: PAINT, steel: STEEL }; // of what is not of grey stone
 const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 const pick = (list, luck) => list[Math.floor(luck * 0.999 * list.length)];
 
@@ -26,7 +26,7 @@ export default {
   async init(ctx) {
     const { THREE, scene, camera } = ctx, reach = REACH[ctx.quality] ?? REACH.standard, close = CLOSE[ctx.quality] ?? CLOSE.standard;
     const material = plotLook(ctx, new THREE.MeshLambertMaterial({ vertexColors: true })), meshes = {};
-    for (const [kind, shape] of [['fence', picketFence], ['wall', stoneWall], ['blocks', smoothWall], ['railing', railing], ['plain', plainWall], ['far-fence', farPicketFence], ['far-railing', farRailing], ['far-wall', farStoneWall], ['steel', steelFence], ['step', stoneStep], ['far-steel', (T) => steelFence(T, true)], ['terrace', terraceWall], ['far-terrace', (T) => terraceWall(T, true)], ['more', moreCourses], ['far-more', (T) => moreCourses(T, true)], ['planks', plankFence], ['far-planks', (T) => plankFence(T, true)]]) {
+    for (const [kind, shape] of [['fence', picketFence], ['wall', stoneWall], ['blocks', smoothWall], ['railing', railing], ['plain', plainWall], ['brick', brickWall], ['far-fence', farPicketFence], ['far-railing', farRailing], ['far-wall', farStoneWall], ['steel', steelFence], ['step', stoneStep], ['far-steel', (T) => steelFence(T, true)], ['terrace', terraceWall], ['far-terrace', (T) => terraceWall(T, true)], ['more', moreCourses], ['far-more', (T) => moreCourses(T, true)], ['planks', plankFence], ['far-planks', (T) => plankFence(T, true)]]) {
       const far = kind.startsWith('far-'), room = (far ? 2 : 1) * (ROOM[ctx.quality] ?? ROOM.standard);
       const mesh = meshes[kind] = new THREE.InstancedMesh(shape(THREE), material, room);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * room), 3);
@@ -47,13 +47,13 @@ export default {
       if (brim(0) - low < HELD) return null;
       const even = (f, a) => (f(a - EVEN) + f(a) + f(a + EVEN)) / 3; // the same for two pieces that meet there: their tops make one line
       const [from, to] = [-long / 2, long / 2].map((a) => { const b = even(brim, a); return Math.max(b + OVER, (b + even(foot, a)) / 2 + (r.tall ?? WALL)); });
-      const top = (from + to) / 2, plain = shapeOf(r) === 'plain' || r.rough === 'plain', list = [], k = 0.9 + 0.2 * hash(z, x);
-      for (let y = top, shape = plain ? 'plain' : 'terrace'; y > low + 0.01; shape = 'more') { // y: the top of the next piece
-        const tall = plain ? top - low : 1, turn = hash(x + y, z) < 0.5 ? -1 : 1, under = shape === 'terrace' ? HIGH_DOWN : 0;
-        y -= { plain: tall, terrace: TERRACE, more: MORE }[shape];
+      const top = (from + to) / 2, solid = r.rough === 'brick' ? 'brick' : shapeOf(r) === 'plain' || r.rough === 'plain' ? 'plain' : null, list = [], k = 0.9 + 0.2 * hash(z, x);
+      for (let y = top, shape = solid ?? 'terrace'; y > low + 0.01; shape = 'more') { // y: the top of the next piece
+        const tall = solid ? top - low : 1, turn = hash(x + y, z) < 0.5 ? -1 : 1, under = shape === 'terrace' ? HIGH_DOWN : 0;
+        y -= { terrace: TERRACE, more: MORE }[shape] ?? tall;
         m.makeBasis(X.set(dz * turn, 0, -dx * turn), Y.set(0, tall, 0), Z.set(dx * long * turn, (to - from) * turn, dz * long * turn)).setPosition(x, y, z);
-        list.push({ x, z, d: 0, shape, place: Float32Array.from(m.elements), tint: plain ? pick(RENDER, r.luck) : [0.7 * k, 0.695 * k, 0.685 * k] });
-        if (plain) break;
+        list.push({ x, z, d: 0, shape, place: Float32Array.from(m.elements), tint: solid ? pick(PALETTE[solid], r.luck) : [0.7 * k, 0.695 * k, 0.685 * k] });
+        if (solid) break;
         y += under;
       }
       return list;

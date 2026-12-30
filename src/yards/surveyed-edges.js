@@ -25,6 +25,7 @@ const OUT = 1.4; // m from a door to where one stands before it, at the foot of 
 const FORENING = [[-47, 1345, -14, 1352], [-17, 1370, -14, 1378]]; // Föreningsgatan 23: the wall to the street is of rough stones (docs/reference/foreningsgatan-karl-gustavsgatan.md), and so, assumed, is the one it turns into
 const NORDHEM = [-1058, 1370, -960, 1502]; // round Nordhemsskolan: high walls are of blasted rock
 const RAMBERG = [-1645, -1045, -1500, -958]; // round Rambergsskolan: of rough granite
+const OF_BRICK = [[-3428, 2270, -3363, 2337], [-3383, 2337, -3305, 2385]]; // round Spanjoletten and in Sannaparken's yard: docs/reference/fixfabriken.md
 const LINKED = [-5000, 6400, -4775, 6645]; // the linked homes of southern Tynnered: the high walls between the gardens are plank fences
 const STAIR = 5; // m: shorter railings belong to stairs
 const ALONE = 2.4; // m: a fence of which a part is missing goes if what stands is shorter than this,
@@ -137,7 +138,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
       let long = 0;
       for (let i = 2; i < at.length; i += 2) long += Math.hypot(at[i] - at[i - 2], at[i + 1] - at[i - 1]);
       const line = look === 'fence' || look === 'steel' || (look === 'railing' && long > STAIR) ? { cut: 0 } : null; // m of it that are not there, for dropStubs(); the short railings are of stairs
-      const hill = inBox(EGNAHEM, at[0], at[1]), rough = hill || FORENING.some((b) => inBox(b, at[0], at[1])) ? 'stretched' : [NORDHEM, RAMBERG].some((b) => inBox(b, at[0], at[1])) ? 'terrace' : made; // what a high wall is made of, instead of render
+      const hill = inBox(EGNAHEM, at[0], at[1]), rough = hill || FORENING.some((b) => inBox(b, at[0], at[1])) ? 'stretched' : [NORDHEM, RAMBERG].some((b) => inBox(b, at[0], at[1])) ? 'terrace' : OF_BRICK.some((b) => inBox(b, at[0], at[1])) ? 'brick' : made; // what a high wall is made of, instead of render
       if (kind === 'fence' && hill) luck = 0.86 + 0.13 * luck;
       const high = kind === 'hedge' ? 0.95 + 0.7 * hash(luck, 1, 42) : 1;
       for (let i = 0; i + 3 < p.length; i += 2) {

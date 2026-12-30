@@ -290,7 +290,7 @@ export function terrainTiles(T, low, high, water = []) {
         four(tl, m, m + 1, m + 2); four(m, tl + 1, m + 2, m + 3); four(m + 1, m + 2, bl, m + 4); four(m + 2, m + 3, m + 4, bl + 1);
       }
     }
-    tiles.push({ position: pos.slice(0, k), normal: nor.slice(0, k), color: col.slice(0, k), paved: pav.slice(0, k / 3 * 2), index: idx.slice(0, q) });
+    tiles.push({ position: pos.slice(0, k), normal: nor.slice(0, k), color: col.slice(0, k), paved: Int16Array.from(pav.subarray(0, k / 3 * 2), (v) => Math.round(v * 32767)), index: idx.slice(0, q) });
   }
   return tiles;
 }

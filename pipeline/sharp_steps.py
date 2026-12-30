@@ -40,8 +40,12 @@ REACH = (7.0, 13.0) # m round the feet that get the scan in full, and at all
 KERB = (3.0, 10.0)  # m from the lanes: up to the first the ground lies as much higher or lower than the scan as they do in the game, beyond the second not at all
 ROUND = 6.0     # m from a foot: the cells there get a patch
 LANE = (0.0, 1.5)  # m beside the lanes, the same
-BED = (0.4, 1.0)   # m that they may differ from it all the same
+BED = (0.4, 1.0)   # m that they may differ from it all the same, where they are not level from side to side
+TILT = 0.1         # of its width that a lane may lean to one side and still count as level
+ALLEY = 4.1        # m from the middle of a lane without a pavement, up to which its sides stay as they are: narrower, and it would run in a trench or on a dam
+STAIRS = 1.5       # m from the middle to the edge of stairs: their stones lie on the ground as it was
 KERBED = {"primary", "secondary", "tertiary", "residential", "unclassified"}  # streets that have a pavement in the game (src/core/road-width.js)
+ALLEYS = {"service", "living_street"}
 PAVEMENT = 2.1    # m wide, where none is measured (USUAL in src/core/near-kerb.js)
 BEHIND = (0.3, 0.8)  # m past its back: the wall stands there (src/yards/surveyed-edges.js), so the step begins there too
 LEVEL = 0.3       # m that a pavement may lie higher or lower than its lanes
@@ -165,6 +169,17 @@ def by_lanes(segments, scan, at):
     return beside, paved
 
 
+def level_lanes(line, half, at, points):
+    """For each of these points how far the lanes beside it are level from side to side in the game, 0 to 1."""
+    m = np.arange(0, line.length + 1, 2)
+    p, ahead, behind = (shapely.get_coordinates(shapely.line_interpolate_point(line, np.clip(m + d, 0, line.length))) for d in (0, 0.5, -0.5))
+    along = ahead - behind
+    across = np.c_[along[:, 1], -along[:, 0]] / np.maximum(np.hypot(*along.T), 1e-6)[:, None] * half
+    level = np.abs(at(p + across) - at(p - across)) < TILT * 2 * half
+    level = ndi.gaussian_filter1d(level.astype(float), 2, mode="nearest")  # no step along the lane where one part follows another
+    return level[cKDTree(p).query(shapely.get_coordinates(points))[1]]
+
+
 def pavements(s, m):
     """How wide the pavements left and right of street s are in the game, m metres from its start: as pavementWidth() in src/core/near-kerb.js."""
     out = np.zeros((len(m), 2))
@@ -251,15 +266,17 @@ def main(data, raw, area=AREA):
     much *= fade(shapely.distance(water, points), SHORE)
     if len(pit):
         much *= fade(cKDTree(pit).query(p)[0], DEEP[1:])
-    bed = 1 - fade(np.abs(want - old), BED)  # a lane that is no better than the slope it lies on does not count
+    bed = 1 - fade(np.abs(want - old), BED)  # a lane that leans with the slope it lies on does not count
     for s, line in segments:
         under = s.get("br") or s.get("tu")
-        half, span = half_width(s)[1] if s["t"] == "rail" or s["c"] in WIDTH else 0, BRIDGE if under else LANE
-        if not half and not under:  # a path or steps
+        laned = s["t"] == "rail" or s["c"] in WIDTH
+        half, span = half_width(s)[1] if laned else STAIRS if s["c"] == "steps" else 0, BRIDGE if under else LANE
+        if not half and not under:  # a path
             continue
-        near = np.flatnonzero(shapely.dwithin(line, points, half + span[1]))
-        keep = 1 - fade(shapely.distance(line, points[near]) - half, span)
-        much[near] *= 1 - keep * (1 if under else bed[near])
+        room = max(half, ALLEY) if s["t"] != "rail" and s["c"] in ALLEYS else half
+        near = np.flatnonzero(shapely.dwithin(line, points, room + span[1]))
+        keep = 1 - fade(shapely.distance(line, points[near]) - room, span)
+        much[near] *= 1 - keep * (1 if under or not laned else np.maximum(bed[near], level_lanes(line, half, at, points[near])))
     # Cells where next to nothing would move get no patch, and along those that have none it is 0.
     each = lambda v: v[back.ravel()].reshape(len(cells), N + 1, N + 1)
     worth = np.abs(each((want - old) * much)).max(axis=(1, 2)) > WORTH
