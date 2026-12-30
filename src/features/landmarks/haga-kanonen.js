@@ -116,7 +116,7 @@ function plastered(p, f, drop) {
 
 /* ---------- the corner of Östra Skansgatan with its tower, 1892 ---------- */
 function tower(p, f, drop) {
-  const L = { band: 3.8, eave: 10.6, boards: paint('#cdc2a8', 'lap'), trim: flat('#e8e0cb'), clay: brick('#a5776a'), joint: flat('#8b6055'), party: [3, 6], streets: [0, 1, 2] }, H = 13.7, y = L.eave, S = [4.7, 7.95];
+  const L = { band: 3.8, eave: 10.6, boards: paint('#cdc2a8', 'lap'), trim: flat('#e8e0cb'), clay: brick('#a5776a'), joint: null, party: [3, 6], streets: [0, 1, 2] }, H = 13.7, y = L.eave, S = [4.7, 7.95];
   const E = round(TOWER), [west, cut, south, party, yardN, yardE, north] = E;
   walls(p, f, E, drop, L);
   for (const e of [west, south]) {
