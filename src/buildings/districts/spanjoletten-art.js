@@ -6,6 +6,9 @@ import { hash01 } from '../../core/geo.js';
 const PALE = '#cdbfa8', FRAME = '#b3a27a', DARK = '#3d322c', GOLD = '#a99b7c', WOOD = '#8a6238', SHEET = '#6b5a50', FLOOR = 2.9;
 const LAMPLIT = F_RAISED | (HOME << DOOR_SHIFT), STEP = 0.24; // between two bars of a railing
 
+/** Brick down to the ground, over the stone that every other house stands on. */
+export const footOf = ({ brick, flat }, hex, L, foot) => { if (foot < 0.5) { brick(hex); flat(0, L, foot, 0.52, 0.012); } };
+
 /** What a front is made of. `win`: [first storey, last storey, width, ...places], `french`: the same for doors down to the floor, `rails`: [first storey, last storey, from, to, depth]. */
 export const SPANJOLETTEN = {
   /**
@@ -17,6 +20,7 @@ export const SPANJOLETTEN = {
   spanjFront(pens, spec, { L, eaves, ground, foot }) {
     const { t, at, paint, brick, flat, quad, box } = pens, { gable, dormer, brick: hex, frame = FRAME, rail = GOLD } = spec;
     const top = (u) => eaves + (gable ? gable[0] * Math.max(0, 1 - Math.abs(u - gable[1]) / (u < gable[1] ? gable[1] : L - gable[1])) : 0);
+    footOf(pens, hex, L, foot);
     const holes = []; // no pattern there: [from, to, bottom, top]
     const low = (u) => ground(Math.min(1, Math.max(0, u / L)));
 
@@ -95,7 +99,9 @@ export const SPANJOLETTEN = {
   },
 
   /** The front of the old office towards the restaurant's terrace: three windows, three with eight sides under them, four pairs of tall shutters of grey sheet. */
-  spanjOffice({ paint, flat, pane, box }, { side }, { L, eaves, ground }) {
+  spanjOffice(pens, { side, brick }, { L, eaves, ground, foot }) {
+    const { paint, flat, pane, box } = pens;
+    footOf(pens, brick, L, foot);
     const light = (u, w, y0, y1) => { paint('#ded9cb'); flat(u, u + w, y0, y1, 0.04); pane(u + 0.08, u + w - 0.08, y0 + 0.08, y1 - 0.08, 0.05); paint('#ded9cb'); flat(u + w / 2 - 0.03, u + w / 2 + 0.03, y0, y1, 0.06); };
     paint('#5d4d40'); box(-0.1, L + 0.1, eaves - 0.12, eaves + 0.1, 0.25);
     if (side) { // the long north-western front

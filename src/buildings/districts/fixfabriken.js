@@ -5,7 +5,7 @@ import { INDUSTRY, LAMELLA } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 
 const NW = [-0.74, 0.67], SE = [0.74, -0.67], SW = [-0.67, -0.74], NE = [0.67, 0.74]; // [east, north]
-const SANNA = ['#9c7664', '#acafba'], WEST = ['#925f4d', '#b7bec3'], SOUTH = ['#a37562', '#b85a45']; // brick, sheet
+const SANNA = ['#9c7664', '#8b8f9a'], WEST = ['#925f4d', '#969da2'], SOUTH = ['#a37562', '#a35a49']; // brick, sheet
 const GREY = { cols: ['#8d9395'], every: 3, from: 1, both: 1, min: 12 };
 
 const brick = ([wall, sheet], more) => ({ style: LAMELLA, walls: [wall], brick: 1, fresh: 1, sober: 1, stack: 0, roof: 'gabled', sheet, cap: sheet, eaves: 0.15, balcony: GREY, ...more });
@@ -14,7 +14,10 @@ const tall = (skin, ends, up, ...to) => brick(skin, { fold: ends.map((p) => [...
 /** A low row round a corner: where its ridge begins, turns and ends, [x, z], and half its width. */
 const row = (skin, points, half, more) => brick(skin, { turn: [...points.map(([x, z]) => [x, -z]), half], pitch: 0.62, ...more });
 
-const works = (more) => ({ style: INDUSTRY, walls: ['#946b54'], brick: 1, blind: 1, gable: '#946b54', plain: 1, noPlant: 1, stack: 0, lights: 0, ...more });
+/** The works' chimney stands beside the house: x, z and half its thickness, m. features/fixfabriken.js makes it solid. */
+export const CHIMNEY = { x: -3469.2, z: 2271.2, r: 1.05 };
+const WORKS = '#987461';
+const works = ({ art = [], ...more }) => ({ style: INDUSTRY, walls: [WORKS], brick: 1, blind: 1, gable: WORKS, plain: 1, noPlant: 1, stack: 0, lights: 0, art: [{ kind: 'brickFoot', hex: WORKS, min: 0.5 }, ...art], ...more });
 const FELT = { roof: 'flat', cap: '#3f4448', deck: ['#565e65'] };
 
 export const LOOKS = {
@@ -43,9 +46,10 @@ export const LOOKS = {
     { at: [-3526.6, 2324.4, -3521.2, 2329, -3519.4, 2326.8, -3524.8, 2322.2], skin: 'redTile', walls: 1.6 },
   ] }),
   wireHall: works({ ...FELT, art: [{ kind: 'steelWindows', to: NW, min: 6, every: 9, w: 5.2, rows: [[4.6, 8, 2]], frame: '#dcdcd6' }, { kind: 'steelWindows', to: SE, every: 5, w: 3.2, rows: [[1.2, 3.4, 3], [5.4, 7.6, 3]] },
-    { kind: 'worksChimney', near: [-3469.1, -2274.8], min: 3, at: [-3469.2, -2271.2], r: 1.05, top: 19.7, dark: 11.2, hues: ['#5b4238', '#9a6a52'] }] }),
+    { kind: 'worksChimney', near: [-3469.1, -2274.8], min: 3, at: [CHIMNEY.x, -CHIMNEY.z], r: CHIMNEY.r, top: 19.7, dark: 11.2, hues: ['#5b4238', '#9a6a52'] }] }),
   wireEnd: works({ roof: 'gabled', pitch: 0.3, sheet: '#363a3d', cap: '#2c2f31', eaves: 0.35, art: [{ kind: 'steelWindows', min: 6, every: 3.45, w: 2.95, rows: [[1.1, 4, 5], [5.7, 7.2, 2]] }] }),
   wireLow: works(FELT),
+  wireShed: works(FELT),
 };
 
 /** Middle of the box round each house (x east, z south, metres), its look, and its height in decimetres where the city's survey has another one than the map, with the floors that fit it. */
@@ -54,7 +58,7 @@ const HOUSES = [
   [-3347.2, 2331.7, 'sannaNorth', 118, 1, undefined, 4], [-3345.6, 2373.7, 'sannaSouth', 134, 1, undefined, 4], [-3355.5, 2344.1, 'sannaShed', 35, 1],
   [-3476.1, 2344.8, 'fixWestHigh', 413, 1, undefined, 14], [-3475, 2358.6, 'fixWestLow'], [-3422.2, 2339.8, 'fixEastHigh'], [-3421.4, 2353.9, 'fixEastLow'], [-3449.4, 2326.1, 'fixNorth'], [-3448.1, 2369.8, 'fixSouth'],
   [-3419.4, 2384.2, 'redWestHigh'], [-3417.6, 2398, 'redWestLow'], [-3369.1, 2389.6, 'redEastHigh'], [-3369.8, 2402.7, 'redEastLow'], [-3407.2, 2370.6, 'redNorth'], [-3384.9, 2373.7, 'redNorthEast'], [-3392.8, 2412.1, 'redSouth'],
-  [-3514.8, 2318.3, 'wireLarge'], [-3476, 2292.7, 'wireHall'], [-3460, 2273.3, 'wireEnd'], [-3461.4, 2287.9, 'wireLow'],
+  [-3514.8, 2318.3, 'wireLarge'], [-3476, 2292.7, 'wireHall'], [-3460, 2273.3, 'wireEnd'], [-3461.4, 2287.9, 'wireLow'], [-3484.9, 2275.9, 'wireShed'],
 ];
 
 const FLOORS = { wireHall: 18.4, wireEnd: 17.1, wireLow: 17.1 }; // m over the game's sea, by the surveyed feet of the walls

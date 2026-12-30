@@ -1,9 +1,13 @@
 // What the walls round Fixfabriken in Majorna carry, drawn with the pens of wall-art.js: docs/reference/fixfabriken.md.
 import { hash01 } from '../../core/geo.js';
+import { footOf } from './spanjoletten-art.js';
 
 const STEEL = '#2f3133', GREY = '#8d9395', SHEET = '#8f959a';
 
 export const FIXFABRIKEN = {
+  /** Brick `hex` down to the ground. */
+  brickFoot: (pens, { hex }, { L, foot }) => footOf(pens, hex, L, foot),
+
   /** A wide dormer of brick on the front, `wide` metres round the part `at` of its length and `h` high, with a loggia in it; its flat top runs back to a roof with this `slope`. */
   brickDormer({ t, ux, uy, at: point, paint, brick, flat, pane, box }, { hex, lid = SHEET, at = 0.5, wide = 5.6, h = 3.1, slope = 1 }, { L, eaves }) {
     const m = at * L, a = m - wide / 2, b = m + wide / 2, y = eaves + h, back = -h / slope;

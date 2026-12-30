@@ -4,7 +4,7 @@ import { LAMELLA } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 
 const NW = [-0.742, 0.67], SE = [0.742, -0.67], SW = [-0.67, -0.742], NE = [0.67, 0.742]; // [east, north]
-const TAN = '#8f6d59', GREY = '#8b7566', RED = '#80594a', BROWN = '#7c5c4f', YELLOW = '#a69472', T = 0.92; // T: the third floor of the western towers and those above it lie so many metres higher than a plain row of storeys
+const TAN = '#8f6d59', GREY = '#8b7566', RED = '#8a6a5c', BROWN = '#846a5e', YELLOW = '#a69472', T = 0.92; // T: the third floor of the western towers and those above it lie so many metres higher than a plain row of storeys
 const DARK = '#3d322c';
 const wall = (hex, art, more) => ({ style: LAMELLA, walls: [hex], gable: hex, brick: 1, blind: 1, plain: 1, fresh: 1, sober: 1, lights: 0, stack: 0, noPlant: 1, art: art.map((a) => ({ kind: 'spanjFront', brick: hex, min: 2, ...a })), ...more });
 const ridged = (fold) => ({ roof: 'gabled', sheet: '#6b5b52', cap: '#5d4e45', fold, eaves: 0.1 });
