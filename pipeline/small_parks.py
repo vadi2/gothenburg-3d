@@ -222,7 +222,7 @@ GROUND = [
     ("flowerbed", [(958.4, 1288.6), (963.8, 1277.6), (968.6, 1277.4), (969.4, 1281.4), (967.8, 1285.6), (964.6, 1288.8), (961, 1290)]),
     ("flowerbed", [(977, 1275), (979.5, 1277.2), (984, 1281.6), (988, 1287), (991, 1291.5), (988.2, 1293.5), (986.3, 1288), (982, 1283.4), (977, 1280.3), (976, 1277)]),
     # by Stora Teatern the gravel goes on to the wall, where the map has the outline of a house that is gone
-    ("gravel", [(202.5, 501), (218, 487.5), (227, 488), (236, 492.5), (232, 498), (212, 516.5)]),
+    ("gravel", [(201, 500.5), (218, 487.5), (227, 488), (236, 492.5), (232, 498), (210, 516.5)]),
 ]
 BENCH = (12.5, 579.2)  # the second one at Floras kulle; the map has the first
 HAGA_BASIN, HAGA_PAVED = (-290.1, 996.8), 3.3  # the first corner of the basin on Haga Kyrkoplan; it has a rim of stone, and paving so many m wide round it

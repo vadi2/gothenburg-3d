@@ -249,4 +249,8 @@ check('The flower beds lie on lawns, beside the paths', BEDS.length === 34 && !t
 const soils = landuse.filter((l) => l.c === 'flowerbed' && l.new && l.r[0][0] > 5400 && l.r[0][0] < 6300 && l.r[0][1] < -350 && l.r[0][1] > -1200).map((l) => flatToXZArray(l.r[0]));
 const muddy = gravelWays.filter(({ p }) => p.some((_, i) => i % 2 === 0 && i + 3 < p.length && [0.25, 0.5, 0.75].some((k) => soils.some((s) => pointInRing(p[i] + (p[i + 2] - p[i]) * k, p[i + 1] + (p[i + 3] - p[i + 1]) * k, s)))));
 check('The beds of the rose garden lie between its paths (garden_yard.py runs after small_parks.py)', soils.length > 30 && !muddy.length, `${soils.length} beds, ${muddy.map(({ p }) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`)}`);
+// The boards west of Stora Teatern follow the ground, as the gravel under them does, on which bikes and people stand.
+const { stageBoards, STAGE_GROUND: [[, , , gravel]] } = await import('../src/yards/teatern-stage.js');
+const clear = stageBoards(heights).flatMap(({ p, q, top }) => [0, 0.25, 0.5, 0.75, 1].map((t) => top[0] + (top[1] - top[0]) * t - gravel / 10 - heights(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)));
+check('The boards west of Stora Teatern lie 3 to 8 cm above the gravel', clear.length > 1000 && Math.min(...clear) > 0.03 && Math.max(...clear) < 0.08, `${Math.min(...clear).toFixed(3)} to ${Math.max(...clear).toFixed(3)} m`);
 process.exit(failed ? 1 : 0);
