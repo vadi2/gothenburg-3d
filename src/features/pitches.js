@@ -125,7 +125,7 @@ const SURFACES = {
   parkgravel: ['#5d4e4a', GRAVEL, '#ffffff', 0], // porphyry: yards/keillers-pond-ground.js
   schoolslab: ['#968a86', ASPHALT, '#ffffff', 0], schoolline: ['#b0b1ab', ASPHALT, '#ffffff', 0], // yards/slab-floors.js
   schoolasphalt: ['#3b3b40', ASPHALT, '#ffffff', 0], // the yard of Rambergsskolan: yards/ramberg-yard-ground.js
-  coral: ['#c0614f', ASPHALT, '#ffffff', 0], seafoam: ['#58b0ac', ASPHALT, '#ffffff', 0], leafrubber: ['#6b9a5c', ASPHALT, '#ffffff', 0], // rubber: yards/kvillebacken-play.js, fjardings-play.js
+  coral: ['#c0614f', ASPHALT, '#ffffff', 0], seafoam: ['#58b0ac', ASPHALT, '#ffffff', 0], leafrubber: ['#5a8250', ASPHALT, '#ffffff', 0], // rubber: yards/kvillebacken-play.js, fjardings-play.js
   dancepurple: ['#8a4a8c', ASPHALT, '#ffffff', 0], // yards/kvillebacken-dance.js
   grating: ['#2d2f30', ASPHALT, '#ffffff', 0], // yards/frihamnen-paint.js
   gridstone: ['#6f6860', ASPHALT, '#ffffff', 0], playred: ['#b0354c', ASPHALT, '#ffffff', 0], // painted games: yards/ramberg-yard-ground.js
