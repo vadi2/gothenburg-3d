@@ -23,8 +23,11 @@ Not seen: the north and west fronts, the yard. The game's model is `eggers` in `
 - Along the whole ground floor a **low glazed veranda under a pale green sheet roof**, with a round-topped green hood over the entrance; it was there in 1915 already. Above the entrance one broad dark red awning.
 
 ## In the game
-@@GAME@@
+Standard, 7997a383, 430,-29 facing yaw 281 and 372,-45 facing yaw 300, 14:00: a long peach palace with corner stones in a paler tone, five even rows of small single windows, a nearly black mansard with some
+fifteen white dormers and cream chimneys. No awning, no pair of windows, no parapet, no loggia (one small iron balcony over the door), no veranda. **Order by effect**: colour of wall and roof; the awnings; the dormers away and the flat gables over the pairs of windows;
+the two parapets with their gold name; the loggia; the veranda.
 
-## The bridge in front (424,-28)
+## The bridge in front (424,-28) and the canal's south quay
 [eggers-se]: railing of **green cast iron, `#666f5e`, with thin pale green posts and small arches between them**, flower boxes hung on the inside, lamp posts of the same iron with one six-sided lantern each.
 The canal west of it [canal]: on the south side a quay of dark stone, low, with a row of dense limes and a long row of parked bicycles under them; on the north side a wall of yellow-brown blocks, about 3 m over the water (a), with a plain green railing on top and the tram stop right behind it.
+*Game*, same pictures: plain dark railing without flowers or lanterns; **on the south quay three small round trees far apart, real a closed row of tall limes that hides the houses behind**, no bicycles; the walls are right in kind.
