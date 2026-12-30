@@ -34,7 +34,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-1610, 4030) 60 x 220 m: hillside above the motorway: in the game bright green ground with small scattered trees; in the photo close pines and birches between many grey rock outcrops.
 - (-1040, 3690) 80 x 130 m: in the game very small conifers (2-3 m across) in loose rows on a green ground, no rock; in the photo pines of 5-7 m with long bare grey rocks between them.
 
-## T07: houses and yards in no district, and shared roof code (34)
+## T07: houses and yards in no district, and shared roof code (32)
 - (1085, -1335) 8 x 5 m: the red-brown hipped roof of the corner house by the motorway has a small sunken court on top in the photo; in the game it is whole.
 - **(1150, -1125)** 45 x 45 m: in the game a low grey arm of a shed; in the photo the concrete works: a tall tower, three to four round silos and conveyors, with a shadow right across the motorway.
 - **(1385, -845)** 15 x 50 m: in the game the new railway bridge ends in a bare pink-brown slab, like a plank, that hangs over a lawn with a dark hole at its top; in the photo the deck ends in a round grey wall and a long gravel slope goes down from it.
@@ -45,9 +45,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - **(1605, 1300)** 110 x 90 m: in the game the children's part of Liseberg is bare pink paving with a few green roofs and a few things on it; in the photo it is full of small rides, gardens, fences and trees.
 - **(1615, 1345)** 40 x 20 m: in the game a plain grey sheet roof; in the photo orange tile with copper parts.
 - **(1628, 1652)** 21 x 21 m: in the game there is an empty lawn inside the loop of the roller coaster; in the photo a big eight-sided red tent roof stands there.
-- **(1688, 1227)** 50 x 50 m: in the game the parking house by Mölndalsån is a hall with a plain roof and seven boxes; in the photo an open deck with painted bays, arrows and cars.
 - **(1692, 1580)** 55 x 40 m: in the game one large pale green roof of about 55 x 40 m; in the photo a pile of rock with a small dark house, a sandy scene inside the coaster's bend and one long narrow grey roof in the south.
-- **(1765, 1485)** 45 x 55 m: in the game the building by E6 in Liseberg has one grey roof; in the photo the south half is flat dark grey and the north a group of small roofs in rusty red and orange.
 - (865, -1110) 40 x 45 m: in the game one small lilac roof inside a loop of road; in the photo a filling station: three pump islands with canopies and a white technical building at 877,-1095.
 - (-1395, -228) 60 x 40 m: in the game two bright pale-green roofs; in the photo dark grey-green ones. The school playground and terraces at (-1385,-215) are missing too.
 - (-1276, -192) 110 x 80 m: in the game six short rooflights lie across the hall; in the photo a long ridge structure and two rooflights of about 100 m run lengthwise.
@@ -70,11 +68,8 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (1680, 1520) 25 x 30 m: in the game a pale green roof; in the photo orange tile in the middle, brown planted roof in the west, blue-grey copper in the east.
 - (1780, 1560) 80 x 110 m: in the game the wooden roller coaster Balder stands on a clean bright lawn; in the photo on gravel and paving, dark with timber, with sheds, a wall and trees along the street.
 
-## T08: river, quays, boats, ponds (25)
+## T08: river, quays, boats, ponds (21)
 - **(1640, -2540)** 3 jetties, 45 to 95 m each: in the game the three long guide jetties north of the railway bridge are cut off on one straight line at z -2538; in the photo they go on to z -2595, -2628 and -2593.
-- **(1690, -1265)** 3 x 50 m: in the game a dead straight dark green stripe crosses the gravel and lawn from the street to the pond; in the photo there is only bare ground (the stream is under it).
-- **(1729, -1035)** 3 x 90 m: in the game a dead straight dark green stripe runs across tracks, lawn and the strip between the carriageways; in the photo nothing of the kind.
-- **(1360, -60)** 22 x 25 m: in the game still water flows on below the footbridge, with boats on it; in the photo a weir with white water and a stepped fish ladder.
 - **(-810, 2624)** 110 m long: in the game an open stream runs straight through the gardens and under the corners of two villas; in the photo there is no water, only gardens and a building site.
 - **(1238, 3965)** 110 x 155 m: in the game a full, even grey-green lake with a smooth shore; in the photo (2021) a bog: about two thirds brown reed or moss, with one narrow black pool and thin channels round the edge.
 - (1580, -2600) 60 x 90 m: in the game the quay has a strip of scrub along the edge and no jetties; in the photo there are timber jetties (at 1605,-2580 and 1590,-2608), a planked quay and about eight boats.
@@ -87,7 +82,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-777, -1175) 100 m of creek: in the game the creek is a notched trench with vertical walls; in the photo it has curved banks with reeds.
 - (-98, -883) 35 x 15 m: in the game a straight walled edge with a strip of scrub; in the photo a concrete platform stands in the water and the rest is a sloping stone shore with bushes.
 - (-397, -541) 240 x 5 m: in the game a bare quay edge; in the photo a dark pile jetty runs along the whole quay, a few metres out.
-- (1430, -200) 300 m of river: in the game small white motor boats lie along the narrow river above the weir and in the canal; in the photo there is not one boat here.
 - (1318, 1170) 40 x 14 m: in the game there is a pond at the foot of Liseberg's hill; in the photo there is a path and bare ground, no water.
 - (1556, 1592) 30 x 35 m: in the game a green pond with a plain grey disc of a roof; in the photo the ride has a sandy scenery with a curved boat track round a big grey and white tent roof, no pond.
 - (1735, 1425) 75 x 90 m: in the game there is a maze of winding channels 5 to 10 m wide with bare banks; in the photo the channels are hardly seen under thick conifers and bushes, and are turquoise in the south.

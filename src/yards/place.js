@@ -36,6 +36,7 @@ import { placeAllotments } from './allotments.js';
 import { PLACED } from './placed-rocks.js';
 import { placeRocks } from './rocks.js';
 import { ALLOTMENT_THINGS } from './allotment-square.js';
+import { COURTYARD_THINGS } from './brantings-courts.js';
 import { KLIPPAN_THINGS } from './klippan-garden.js';
 import { TERRACE_WALL_ROWS } from './masthugg-terrace-yard.js';
 import { GARDEN_ROWS } from './karralund-gardens.js';
@@ -69,6 +70,7 @@ const HOGSBO_SOUTH = [-4000, 4200, -1480, 4860], WAY_IN = 5; // [x0, z0, x1, z1]
 const TRAMPOLINE = 1.8;   // m, half as wide as one: gardens.js
 const LONGEST = 12;       // m, of one row: the ground bends
 const MARKET = [-2395, 3945, -2275, 4065]; // Axel Dahlströms torg: a square with shops, no beds of a yard. [x0, z0, x1, z1]
+const PIER_END = [-3065, 815, -3000, 915]; // Eriksberg's first pier: boards over the water, no beds in the photos either
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -258,7 +260,7 @@ export function* placeRows(ctx) {
   count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments, farHouses: data['far-houses'].buildings.filter((b) => b.c === 'allotment_house') }, gardens, {
     free, crowded, hedged, add, skip: (x, z) => pointInRing(x, z, DRAWN_GARDEN), lawn, occupy,
   });
-  for (const [kind, x, z, rot, luck] of [...ALLOTMENT_THINGS, ...KLIPPAN_THINGS]) gardens[kind].push({ x, z, rot, luck }); // seen from the air
+  for (const [kind, x, z, rot, luck] of [...ALLOTMENT_THINGS, ...KLIPPAN_THINGS, ...COURTYARD_THINGS]) gardens[kind].push({ x, z, rot, luck }); // seen from the air
 
   // Along the walls.
   n = 0;
@@ -371,7 +373,7 @@ export function* placeRows(ctx) {
   // Beds with a rim where a yard is paved, but none on a building site or in a railway yard (pipeline/rail_yards.py).
   const sites = data.landuse.landuse.filter((l) => l.c === 'construction' || l.c === 'brownfield' || l.yard === 24).map((l) => { const ring = flatToXZArray(l.r[0]); return { ring, b: ringBounds(ring) }; });
   const onSite = (x, z) => sites.some(({ ring, b }) => x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, ring));
-  const planters = yield* placePlanters(ctx, new Set([...homes.map.values()].flat()), { free: (x, z) => free(x, z, 1.4, 0, true), paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z) && !onSite(x, z), crowded, add, skip: (x, z) => ctx.indoors?.(x, z) || x > MARKET[0] && x < MARKET[2] && z > MARKET[1] && z < MARKET[3] || Math.hypot(x - KUGGEN_MIDDLE[0], z - KUGGEN_MIDDLE[1]) < 55 }); // photos show none round Kuggen
+  const planters = yield* placePlanters(ctx, new Set([...homes.map.values()].flat()), { free: (x, z) => free(x, z, 1.4, 0, true), paved: (x, z) => terrain.pavedAt(x, z) > 0.6 && !onGreen(x, z) && !onSite(x, z), crowded, add, skip: (x, z) => ctx.indoors?.(x, z) || x > MARKET[0] && x < MARKET[2] && z > MARKET[1] && z < MARKET[3] || x > PIER_END[0] && x < PIER_END[2] && z > PIER_END[1] && z < PIER_END[3] || Math.hypot(x - KUGGEN_MIDDLE[0], z - KUGGEN_MIDDLE[1]) < 55 }); // photos show none round Kuggen
   for (const r of rows) r.line = undefined; // of use to surveyed-edges.js alone
   return { rows, count, gardens, planters, rocks, steps: steps.rows };
 }

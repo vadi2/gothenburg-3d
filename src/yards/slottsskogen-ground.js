@@ -16,17 +16,44 @@ const SQUARE = [[-1436, 2400], [-1427, 2398], [-1424, 2408], [-1420.6, 2417], [-
   [-1424, 2461], [-1421, 2468], [-1414, 2475], [-1415.6, 2480.4], [-1419, 2479], [-1425, 2471.5], [-1430.4, 2470.6], [-1433, 2467], [-1432.4, 2464], [-1430.2, 2460], [-1429, 2456], [-1427.6, 2447.6],
   [-1427.2, 2443.4], [-1427.4, 2439.3], [-1428.5, 2434.4], [-1431, 2429], [-1436, 2422], [-1440, 2418.4], [-1444, 2418], [-1449, 2426], [-1449, 2434], [-1454, 2438], [-1456, 2430], [-1450, 2421], [-1444, 2409]];
 
-/** All of Plikta's ground: pink gravel, on which the rest lies. */
+export const band = (line, half) => { // one side of the line there, and the other back
+  const side = (s) => line.map(([x, z], i) => { const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) / half; return [x - (s * (b[1] - a[1])) / l, z + (s * (b[0] - a[0])) / l]; });
+  return [...side(1), ...side(-1).reverse()];
+};
+
+/** A ring with its corners rounded off, twice; or a line, which keeps its ends. */
+export const soft = (ring, open = false) => {
+  for (let n = 0; n < 2; n++) {
+    const cut = (open ? ring.slice(0, -1) : ring).flatMap(([x, z], i) => { const [a, b] = ring[(i + 1) % ring.length]; return [[0.75 * x + 0.25 * a, 0.75 * z + 0.25 * b], [0.25 * x + 0.75 * a, 0.25 * z + 0.75 * b]]; });
+    ring = open ? [ring[0], ...cut.slice(1, -1), ring.at(-1)] : cut;
+  }
+  return ring;
+};
+
+/** All of Plikta's ground: grey-pink gravel, on which the rest lies. */
 const PLIKTA = [[-1259, 1915], [-1248, 1911.6], [-1247.4, 1892.6], [-1232.6, 1892.6], [-1231.6, 1907], [-1223, 1908], [-1221.4, 1917], [-1206, 1926], [-1201, 1933], [-1198.4, 1941.6], [-1199.4, 1962],
   [-1206, 1969.6], [-1214.4, 1974], [-1215.4, 1995.4], [-1232, 1995], [-1255, 1992.6], [-1257.4, 1970], [-1258.4, 1961], [-1261.4, 1957.4], [-1268, 1955], [-1267, 1939], [-1261, 1937]];
+/** The channel of pale concrete round its southern side, down to the boulders in the east: its middle. */
+export const CHANNEL = soft([[-1244.6, 1962.6], [-1242.6, 1963.4], [-1240.6, 1965], [-1238.2, 1967.6], [-1235, 1970], [-1231, 1972.4], [-1226.6, 1974], [-1222, 1974.9], [-1217, 1975.1], [-1212.6, 1974.4], [-1209, 1972.8], [-1205, 1972], [-1200, 1971.4],
+  [-1195, 1971.2], [-1191, 1970.2], [-1188, 1968.2], [-1186.2, 1965.8], [-1185, 1963.6]], true);
 const PLIKTA_GROUND = [
-  ['redgravel', PLIKTA],
+  ['plikta', PLIKTA],
   ['court', [[-1259, 1915], [-1247, 1912], [-1240, 1910.4], [-1226, 1910.4], [-1223, 1908], [-1221.4, 1911], [-1228, 1923], [-1231, 1924.6], [-1240, 1920.8], [-1252, 1918.8], [-1255, 1923], [-1257, 1930], [-1259.6, 1938], [-1261, 1937]]],
   ['stone', [[-1261, 1937], [-1259.6, 1938], [-1258.4, 1950], [-1254, 1957], [-1250.4, 1958], [-1249.4, 1964], [-1240, 1979], [-1232.4, 1993], [-1232.6, 1995], [-1255, 1992.6], [-1256.4, 1970], [-1257.4, 1961], [-1261.4, 1957.4], [-1268, 1955], [-1267, 1939]]],
   ['stone', round(-1233.6, 1915.9, 4.7, 14)], ['grit', round(-1236, 1914.2, 0.8)], ['grit', round(-1231.4, 1914, 0.8)], ['grit', round(-1233.5, 1917.8, 0.8)], // three trampolines, level with the ground
-  ['mist', [[-1253.4, 1920], [-1244, 1920.6], [-1232.4, 1925], [-1231, 1931], [-1237, 1929.4], [-1247, 1929.6], [-1248, 1935.4], [-1251, 1936], [-1253, 1930]]],
-  ['sky', [[-1249.8, 1920.4], [-1246.4, 1920.6], [-1246.6, 1926], [-1247.6, 1929.4], [-1249.8, 1929]]],
+  ['lilac', soft([[-1254.4, 1920.4], [-1248, 1919.6], [-1240, 1921.4], [-1232.4, 1925], [-1230.6, 1928.4], [-1232.6, 1931], [-1237, 1931.6], [-1243, 1930.8], [-1246.6, 1931.6], [-1248.8, 1934], [-1249.2, 1938.6], [-1250.2, 1939], [-1251.6, 1935.4], [-1253.4, 1930]])],
+  ...[1921.6, 1925, 1928.4].map((z, i) => ['lagoon', soft([[-1251, z - 0.9], [-1248.6, z - 1.2], [-1246.4, z - 0.8 + 0.2 * i], [-1246.2, z + 0.7], [-1248.4, z + 1.1], [-1250.8, z + 0.8]])]),
   ['slab', [[-1226, 1919.4], [-1215, 1921.4], [-1206, 1926.6], [-1201, 1933], [-1198.6, 1941], [-1209, 1936.4], [-1218, 1931], [-1225, 1926]]],
+  // The winding pale path west of the whale, with a pit of gravel in it; the round place north of the whale.
+  ['pathstone', soft([[-1249, 1946], [-1247.2, 1946.4], [-1244.4, 1948], [-1241.6, 1948.2], [-1240.7, 1945.6], [-1240.7, 1942], [-1239.8, 1939.6], [-1238.6, 1939.4], [-1238.2, 1941.8], [-1235.4, 1941.2], [-1232.9, 1939.8], [-1232, 1940.6], [-1233.8, 1942.2], [-1236.8, 1943.3], [-1237.8, 1945], [-1237.2, 1948],
+    [-1237.4, 1951], [-1238.6, 1953.6], [-1240.2, 1956], [-1241.6, 1958], [-1244.4, 1958.9], [-1249, 1960]])],
+  ['plikta', soft([[-1246.8, 1949.4], [-1245, 1949], [-1243, 1950.2], [-1241.7, 1952], [-1243, 1953.8], [-1244.5, 1955], [-1246.8, 1955]])],
+  ['pathstone', round(-1226.2, 1943.2, 2.6, 16)],
+  // Sand from there to the whale, and the asphalt that runs round it in a bow.
+  ['playsand', soft([[-1239.4, 1957.8], [-1237.6, 1955.4], [-1236, 1952.8], [-1232.8, 1953.4], [-1229, 1956], [-1225, 1962], [-1224, 1971.8], [-1229.6, 1970.2], [-1233.2, 1968], [-1236.4, 1965], [-1238.6, 1961.8]])],
+  ['playsand', soft([[-1229, 1947.4], [-1226.6, 1947], [-1225.6, 1949.4], [-1225.8, 1952.6], [-1228, 1952.8], [-1229.2, 1950]])],
+  ['asphalt', soft([[-1240, 1957.4], [-1239.4, 1957.8], [-1238.6, 1961.8], [-1236.4, 1965], [-1233.2, 1968], [-1229.6, 1970.2], [-1225, 1971.8], [-1220, 1972.4], [-1216.4, 1972.2], [-1214.6, 1973.4], [-1217, 1974.6], [-1222, 1974.4], [-1226.6, 1973.4], [-1231, 1971.7], [-1235.3, 1969.2], [-1238.8, 1966.4], [-1241, 1963.8], [-1242.6, 1961.2], [-1242.8, 1959]])],
+  ['palestone', band(CHANNEL, 0.7)], ['palestone', round(-1244.6, 1961.4, 2.2, 14)], ['palestone', round(-1183.6, 1961.6, 3, 16)],
 ];
 
 /** A practice pitch beyond the eastern edge of the mapped city: its turf, the gravel bank above it and the car park. Its sand court: pipeline/far_pitches.py. */
@@ -45,16 +72,13 @@ const STORA = [[-1219.6, 2507.5], [-1205, 2500.7], [-1202.9, 2501.1], [-1200, 25
 const COURT = [[-1709.6, 3128.6], [-1688.2, 3158.8], [-1717, 3179.4], [-1738.6, 3149.3]];
 const CORNER = [[-1778, 1924], [-1766.7, 1926], [-1750, 1930.7], [-1747.6, 1934], [-1741.3, 1972], [-1738.7, 1978.7], [-1750.7, 1985.3], [-1764.7, 1990.7], [-1768.4, 1988]];
 
-/** The pale concrete channel round Plikta's southern side, down to the brook. The map's stream runs on under it, hidden by the playground's gravel. */
-const CHANNEL = [[-1248.4, 1961.6], [-1245.4, 1963.3], [-1242, 1963.6], [-1238, 1967.4], [-1234, 1970.6], [-1229, 1973.2], [-1224, 1974.9], [-1218, 1975.6], [-1213.5, 1975.4], [-1210, 1973.6], [-1206, 1971.9]];
-const band = (line, half) => { // one side of the line there, and the other back
-  const side = (s) => line.map(([x, z], i) => { const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]], l = Math.hypot(b[0] - a[0], b[1] - a[1]) / half; return [x - (s * (b[1] - a[1])) / l, z + (s * (b[0] - a[0])) / l]; });
-  return [...side(1), ...side(-1).reverse()];
-};
 
 /** Botaniska trädgården, between the wood and the glasshouses: a bed of gravel in the lawn, and a terrace south of it, inside the surveyed fence. */
 const HERBS = [[-648, 2741], [-643.4, 2740], [-641.6, 2745], [-642, 2750.6], [-645.6, 2750.6], [-648, 2746.6]];
 const TERRACE = [[-644.8, 2764.8], [-637.4, 2764.1], [-637.8, 2769], [-639, 2774.4], [-643, 2775], [-649.4, 2770.4], [-647.6, 2768.4]];
 
+/** That channel's water in water.json, by how its line begins (dm): water.js draws it narrow, along CHANNEL. */
+export const isPliktaBrook = (w) => !!w.l && `${w.l[0]},${w.l[1]}` === '-12435,-19622';
+
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. What comes later lies on top. */
-export const SLOTTSSKOGEN_GROUND = [['slab', SQUARE], ['redgravel', ZOO], ['gravel', WALK], ['dust', RING], ['trodden', DEER], ['redgravel', STORA], ['slate', COURT], ['paleturf', CORNER], ...PLIKTA_GROUND, ['palestone', band(CHANNEL, 0.7)], ['redgravel', HERBS], ['gravel', TERRACE], ...PRACTICE];
+export const SLOTTSSKOGEN_GROUND = [['slab', SQUARE], ['redgravel', ZOO], ['gravel', WALK], ['dust', RING], ['trodden', DEER], ['redgravel', STORA], ['slate', COURT], ['paleturf', CORNER], ...PLIKTA_GROUND, ['redgravel', HERBS], ['gravel', TERRACE], ...PRACTICE];
