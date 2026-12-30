@@ -16,4 +16,4 @@ T08, 30 December. At (1345, -48), north of Ullevi, where Fattighusån, Mölndals
 - Every height. The water above stands 0.7 m higher in the game, and that runs out to nothing between 95 and 275 m from the weir, so that the canals further on keep the one level that all their quays are built for.
 - How many pools the pass has (15), the gates between the piers and the drives on the walkway.
 
-**Not done.** The footbridge below is a narrow arched white bridge in the game. In the photo it is a flat deck, about 20 x 9 m, with two long openings in it.
+**Not done.** The dark line of weed on granite walls (`features/bridges.js`) is drawn for the lower level: beside the higher water it lies under it. The footbridge below is a narrow arched white bridge in the game. In the photo it is a flat deck, about 20 x 9 m, with two long openings in it.

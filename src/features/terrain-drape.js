@@ -4,7 +4,7 @@ import { drape } from '../core/drape.js';
 import { heightField, onGrid } from '../core/height-field.js';
 import { laidLawn } from '../core/laid-lawn.js';
 import { Cutter, SUNK_BY, lowWater } from '../core/low-water.js';
-import { headAt } from '../bridges/dammet.js';
+import { headOf } from '../bridges/dammet.js';
 import { BASIN_UP } from '../bridges/harbour-pool.js';
 import { groundSurface } from './terrain.js';
 
@@ -78,7 +78,7 @@ const street = (mesh) => !!(STREETS[mesh.name] || STREETS[mesh.parent?.name]);
  * height of the harbour: there the grid repeats its edge, so that a shore beside a hill of the city lay 40 m high. */
 export function lower({ position: p, color: c }, terrain) {
   for (let i = 0; i < p.length; i += 3) {
-    if (c[i + 2] > 0.5) p[i + 1] = lowWater(c[i] && onGrid(terrain, p[i], p[i + 2]) ? terrain.heightAt(p[i], p[i + 2]) : 0) + (c[i + 1] > 0.5 ? BASIN_UP : headAt(p[i], p[i + 2])); // a painted pool on the river: harbour-pool.js; above the weir by Ullevi: dammet.js
+    if (c[i + 2] > 0.5) p[i + 1] = lowWater(c[i] && onGrid(terrain, p[i], p[i + 2]) ? terrain.heightAt(p[i], p[i + 2]) : 0) + (c[i + 1] > 0.5 ? BASIN_UP : headOf(p, i)); // a painted pool on the river: harbour-pool.js; above the weir by Ullevi: dammet.js
     else if (c[i + 2] > 0.2) p[i + 1] -= SUNK_BY; // a pond below its rim
   }
 }

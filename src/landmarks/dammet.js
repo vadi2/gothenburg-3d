@@ -6,14 +6,15 @@ import { DROP } from '../core/low-water.js';
 import { hash01, pointInRing } from '../core/geo.js';
 
 export const ORIGIN = [1350, 58];
-const [E, N] = ORIGIN, LOW = 0.05, HIGH = LOW + HEAD, STREET = DROP; // y: the water below and above, the street
+export const LOW = 0.05; // y of the water below: draped, the water lies that much above a model's foot
+const [E, N] = ORIGIN, HIGH = LOW + HEAD, STREET = DROP; // y: the water below and above, the street
 const WALL = '#a3a298', WET = '#5a5a50', PALE = '#c4c3bb', RAIL = '#dfe2e0', GRATING = '#969b9a', LEAF = '#4c5556', DRIVE = '#5f7f8d', POOL = '#2f332c', STONES = ['#77766c', '#666559', '#88867b', '#56564b', '#6d6a5b'], MOSS = '#5b5f45';
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 const mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
 
-/** The crest beside the fish pass and the bank across from it, metres east and north. The bank is the shore in water.json. */
-const PASS = [[[1264.4, 41.7], [1264, 44.3]], [[1280, 44.75], [1279.4, 47.9]], [[1300, 48.25], [1299.5, 51.2]], [[1307.5, 49.25], [1307.5, 51.9]], [[1315, 48.25], [1315.2, 51.5]], [[1330, 47], [1330.4, 50.7]],
-  [[1337.5, 47], [1337.7, 50.3]], [[1342.5, 48.25], [1341.2, 52]], [[1347, 51.5], [1344, 55.2]], [[1349.75, 57], [1345.4, 58.7]]];
+/** The bank across from the crest, metres east and north: the shore in water.json. */
+const BANK = [[1264, 44.3], [1279.4, 47.9], [1299.5, 51.2], [1307.5, 51.9], [1315.2, 51.5], [1330.4, 50.7], [1337.7, 50.3], [1341.2, 52], [1344, 55.2], [1345.4, 58.7]];
+const PASS = BANK.map((b, i) => [CREST[i + 1], b]);
 const LENGTHS = PASS.slice(1).map(([a], i) => Math.hypot(a[0] - PASS[i][0][0], a[1] - PASS[i][0][1]));
 const POOLS = 15, UNTIL = 72; // how many pools, and m along the crest from the head to the last
 export const FALL = [66, 88];  // m along the crest: where water comes over it
@@ -59,7 +60,7 @@ function dammet(s) {
   for (const [from, to, y] of pools()) {
     const parts = 2;
     for (const i of range(parts)) { const [p, q] = [from + ((to - from) * i) / parts, from + ((to - from) * (i + 1)) / parts]; s.quad(P(across(p, 0), y), P(across(q, 0), y), P(across(q, 1.15), y), P(across(p, 1.15), y), POOL); }
-    s.quad(P(across(to, 1.15), y - 0.4), P(across(to, 0), y - 0.4), P(across(to, 0), y), P(across(to, 1.15), y), WET);
+    s.quad(P(across(to, 0), y - 0.4), P(across(to, 1.15), y - 0.4), P(across(to, 1.15), y), P(across(to, 0), y), WET); // seen from below
     for (const i of range(6)) { const t = 0.12 + i * 0.17; if (hash01(seed + i) < 0.2) continue; const [e, n] = across(to - 0.1 + 0.5 * (hash01(seed + 1) - 0.5), t); rock(e, n, y - 0.12, 0.24 + 0.16 * hash01(seed + 2), 0.3 + 0.16 * hash01(seed + 3)); }
   }
   for (const i of range(230)) { // along the foot of the bank and, fewer, in the pools and below the fall

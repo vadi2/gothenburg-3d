@@ -3,7 +3,7 @@
 import { HEAD } from '../bridges/dammet.js';
 import { hash01 } from '../core/geo.js';
 import { lowWater } from '../core/low-water.js';
-import { DAM, FALL, RUBBLE, across, pools } from '../landmarks/dammet.js';
+import { DAM, FALL, LOW, RUBBLE, across, pools } from '../landmarks/dammet.js';
 
 const NEAR = 260; // m: from further off nothing is seen to move
 const range = (n) => Array.from({ length: n }, (_, i) => i);
@@ -12,13 +12,13 @@ export default {
   name: 'dammet-water',
   order: 36, // the ground is there
   init(ctx) {
-    const { THREE } = ctx, map = streaks(THREE), [x, z] = [DAM.a[0], -DAM.a[1]], level = lowWater(ctx.heightAt(x, z));
+    const { THREE } = ctx, map = streaks(THREE), [x, z] = [DAM.a[0], -DAM.a[1]], foot = lowWater(ctx.heightAt(x, z)) - LOW;
     const pos = [], uv = [], strength = [];
-    // Corners a, b at the start of the flow and c, d (below b, a) at its end: [east, north, m above the water below, how white].
+    // Corners a, b at the start of the flow and c, d (below b, a) at its end: [east, north, m above the foot of the model in landmarks/dammet.js, how white].
     const sheet = (a, b, c, d, from, to, wide, off = 0) => {
-      for (const [p, u, v] of [[a, 0, from], [b, wide, from], [c, wide, to], [a, 0, from], [c, wide, to], [d, 0, to]]) { pos.push(p[0], level + p[2], -p[1]); uv.push((off + u) / 2.4, v / 5); strength.push(1, 1, 1, p[3]); }
+      for (const [p, u, v] of [[a, 0, from], [b, wide, from], [c, wide, to], [a, 0, from], [c, wide, to], [d, 0, to]]) { pos.push(p[0], foot + p[2], -p[1]); uv.push((off + u) / 2.4, v / 5); strength.push(1, 1, 1, p[3]); }
     };
-    fall(sheet); pass(sheet); gates(sheet); riffle(sheet);
+    flows(sheet);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
@@ -36,9 +36,11 @@ export default {
   },
 };
 
+export const flows = (sheet) => { for (const part of [fall, pass, gates, riffle]) part(sheet); }; // the test looks at them too
+
 /** Over the crest, in an arc down to the foot of the wall, and a skirt of foam there. */
 function fall(sheet) {
-  const [d0, d1] = FALL, n = 14, TOP = 0.05 + HEAD, arc = [[-0.05, TOP + 0.02, 0.3], [0.09, TOP - 0.02, 0.85], [0.17, TOP - 0.2, 1], [0.24, 0.1, 1], [0.5, 0.08, 0.75], [0.85, 0.07, 0]]; // part of the way across, height, how white
+  const [d0, d1] = FALL, n = 14, TOP = LOW + HEAD, arc = [[-0.05, TOP + 0.02, 0.3], [0.09, TOP - 0.02, 0.85], [0.17, TOP - 0.2, 1], [0.24, 0.09, 1], [0.5, 0.08, 0.75], [0.85, 0.07, 0]]; // part of the way across, height, how white
   for (const i of range(n)) for (const k of range(arc.length - 1)) {
     const p = d0 + ((d1 - d0) * i) / n, q = d0 + ((d1 - d0) * (i + 1)) / n, end = (d) => Math.min(1, (d - d0) / 3, (d1 - d) / 2), at = (d, [t, y, w]) => [...across(d, t), y, w * Math.max(0, end(d))];
     const [a, b] = [arc[k], arc[k + 1]];
@@ -70,7 +72,7 @@ function riffle(sheet) {
   const [a, b, , c, d] = RUBBLE, U = 18, V = 24, at = (i, j) => {
     const t = i / U, f = j / V, p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], q = [d[0] + (c[0] - d[0]) * t, d[1] + (c[1] - d[1]) * t];
     const patch = Math.max(0, hash01(i * 13 + j * 29) * 0.6 + hash01((i >> 1) * 7 + (j >> 1) * 31 + 5) * 0.6 - 0.45);
-    return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, 0.07, i % U && j % V ? patch * (1.5 - f) : 0];
+    return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, 0.09, i % U && j % V ? patch * (1.5 - f) : 0];
   };
   for (const i of range(U)) for (const j of range(V)) sheet(at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1), j * 2.6, (j + 1) * 2.6, 0.9, i * 0.9); // the streaks short, three to a metre: it tumbles
 }
