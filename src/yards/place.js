@@ -239,7 +239,7 @@ export function* placeRows(ctx) {
   const graves = new Grid(40); // a garden ends at the wall of a cemetery, and at the allotments that gardens.js digs later
   for (const l of data.landuse.landuse) if (l.c === 'cemetery' || l.c === 'grave_yard') { const r = flatToXZArray(l.r[0]), b = ringBounds(r); graves.insert(r, b.minx, b.minz, b.maxx, b.maxz); }
   for (const row of [...PLOT_ROWS, ...JARNBROTT_ROWS, ...farLists('PLOTS')]) { const r = Float64Array.from(plotRing(row).flat()), b = ringBounds(r); graves.insert(r, b.minx, b.minz, b.maxx, b.maxz); }
-  const garden = (x, z) => lawn(x, z) && !graves.at(x, z).some((r) => pointInRing(x, z, r));
+  const dug = (x, z) => graves.at(x, z).some((r) => pointInRing(x, z, r)), garden = (x, z) => lawn(x, z) && !dug(x, z);
   const gardens = yield* placeGardens(ctx, plots, { along, add, crowded, hedged, free, rows, lawn: garden, trunk, occupy });
   gardens.path.push(...shopSlabs);
   yield* placeRowGardens(ctx, { crowded, free }, gardens);
@@ -348,7 +348,7 @@ export function* placeRows(ctx) {
       // The spots are up to 2.1 m apart: a trunk is looked for as far as the middle between four of them.
       for (let m = -len / 2 - 0.6; open && m <= len / 2 + 0.6; m += 1.2) for (const o of [lines[0] - 1, 0, 1 - lines[0]]) {
         const px = x + dx * m - dz * o * 1.05, pz = z + dz * m + dx * o * 1.05;
-        if (!free(px, pz, 1.8) || trunk(px, pz, 1.3) || crowded(px, pz, 2.5) || [0, 1, 2, 3, 4, 5].some((k) => ctx.blockedAt(px + 3 * Math.cos(k * 1.047), pz + 3 * Math.sin(k * 1.047)))) { open = false; break; }
+        if (!free(px, pz, 1.8) || dug(px, pz) || trunk(px, pz, 1.3) || crowded(px, pz, 2.5) || [0, 1, 2, 3, 4, 5].some((k) => ctx.blockedAt(px + 3 * Math.cos(k * 1.047), pz + 3 * Math.sin(k * 1.047)))) { open = false; break; }
       }
       if (open && hash(i, j, 15) < 0.32) { // two to four large bushes instead
         const many = Math.max(2, Math.round(len / 1.8)), luck = hash(i, j, 13);
