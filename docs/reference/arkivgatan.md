@@ -24,4 +24,4 @@ All of it **pale yellow brick** (w), in sun `#dcd2b2` (o), under low roofs of da
 - Its last 12 m (682,1122) are another house: **pale yellow** under the same tiles (o). The game cuts it off there.
 - 658,1105: tiles, cream towards the yard (o); red brick towards the street (a).
 - The cinema house by Götaplatsen, 692,1097, 1936: pale yellow, dark grey roof (o). Its front is straight, 34.5 m long and 17.5 m high, with a strip 4 m deep and 4 m high before it (m); the game had cut a wedge out of the
-  tall house. Its windows and the glass of the strip: (a). **A photo shows them, and brick instead of plaster**: "Götaplatsen" in [walls and windows](walls-and-windows.md) (T29).
+  tall house. The glass of the strip: (a). The yard behind it is open down to low roofs 4.7 m over the street (m). **A photo shows the windows, and brick instead of plaster**: "Götaplatsen" in [walls and windows](walls-and-windows.md) (T29).

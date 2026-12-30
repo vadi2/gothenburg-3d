@@ -105,7 +105,7 @@ Seen [gotaplatsen], against the game at 800,1130:
   so close that each row reads as a band; plain brick for about 3 m at the corner. Towards the side street, from left to right: window, balcony, window, window, balcony, window, all wide with four panes; the balconies have open iron rails,
   one stack above the other. A thin **copper-green gutter** all round, a low hipped roof of grey slates or sheets with a few roof windows and dark metal hoods, no brick chimneys. Ground floor on the side street: a row of brown-red wooden garage
   doors between pale stone piers. The house behind has red tiles, the next one along Avenyn pale balconies. Before it stand limes cut to **one closed box**, about 3 m high on bare trunks (a).
-  *Game* (7997a383a): smooth cream plaster, five rows of small paired windows 3 m apart, a brown-grey ground floor with a wide glass entrance on the side street, no balconies, brick chimneys, five round trees that stand apart.
+  *In the game since 30 December*: brick, four rows, the balconies, the garage doors and the green gutter; how many garages and the windows on Geijersgatan are guesses. The trees still stand apart.
 - The edge of the square has **bell-shaped dark green cast-iron bollards** with a blue band and a gilded medallion, joined by heavy chain.
 - Planting: tubs of yellow-green flowers in rows, clipped hedge behind Poseidon. Paving is pale warm grey, `#d7cec3` in sun, the same up to the houses and the stairs, outside the dark field round the fountain; the game has brown-pink setts and asphalt lanes ([from above](gotaplatsen-drottningtorget-from-above.md)).
 
