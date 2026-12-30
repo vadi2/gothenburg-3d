@@ -55,6 +55,7 @@ import { HEAPS, drawFields, drawShoreDeck, frihamnenShore, toPaths } from '../br
 import { drawPlatforms, planPlatforms } from '../bridges/platforms.js';
 import { freeParts, joinJetties, mix } from '../bridges/jetties.js';
 import { noRailAt, railParts } from '../bridges/clear-rails.js';
+import { loosePanels } from '../bridges/loose-rails.js';
 import { CELL, overHoles } from '../bridges/holes.js';
 import { addLamps, balusterGeometry, clearLamps, drawStone, isStone } from '../bridges/stone.js';
 import { drawIron, isIron, railGeometries } from '../bridges/iron.js';
@@ -66,6 +67,7 @@ import { byShed } from '../landmarks/moat-boat.js';
 import { LEVEL, crossesStreet, streetsBeside } from '../bridges/streets-beside.js';
 import { leans, HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, isJetty, layWedges, openPlan, packPlan, onwards } from '../bridges/plan.js';
 import { endWalls, isSolid } from '../bridges/passages.js';
+import { openWedges } from '../bridges/wedges.js';
 
 // Where every deck runs and how high is worked out while building the site (vite.config.js). The dev server does it here.
 const planFile = import.meta.env?.PROD ? readPlan().catch((err) => console.warn(`bridges: ${err.message}; working them out here`)) : null;
@@ -160,10 +162,17 @@ export default {
     const ends = trackEnds(segments);
     for (const d of decks) if (d.rail && d.s.c === 'tram') d.rails = onTop(bendRails(d.pts, d.s, ends), d, deckAt);
     markCrossings(decks, deckAt);
-    for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts, holeBeside, coveredAt);
+    const rails = [], kerbs = []; // drawn when all of them are known
+    for (const d of decks) drawDeck(d, surface, structure, bars, d.major ? whitePosts : posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts, holeBeside, coveredAt, rails, kerbs);
+    for (const panels of [kerbs, rails]) { const loose = loosePanels(panels, deckAt); for (const p of panels) p.draw?.(loose.has(p)); }
     for (const { i, j, y, land } of holes) {
       const x = i * CELL, z = j * CELL;
       surface.quad(x, y[0], z, x, y[2], z + CELL, x + CELL, y[3], z + CELL, x + CELL, y[1], z, land === 2 ? 'paving' : 'asphalt');
+    }
+    for (const { tip, deck, street, y, side } of openWedges(decks, segments)) { // just below both, so that nothing flickers where they lie on it
+      const [a, b] = side > 0 ? [deck, street] : [street, deck], at = ([x, z], down = 0.02) => [x, y - down, z];
+      surface.quad(...at(tip), ...at(b), ...at(a), ...at(tip), 'asphalt');
+      if ([a, b].some((q) => inWater(...q))) structure.quad(...at(a, 0.4), ...at(b, 0.4), ...at(b), ...at(a), 'granite');
     }
     const starts = dashStarts(segments);
     for (const d of decks) drawLines(d, lines, deckAt, starts.get(d.s));
@@ -203,7 +212,7 @@ export default {
       else if (g.decks.some(isFootbridge)) { footLegs(g, structure); continue; }
       supports(g, structure, g.high ? tall : columns, ground, segments, owned);
     }
-    landSupports(decks.filter((d) => d.land), structure, columns);
+    landSupports(decks.filter((d) => d.land), structure, columns, inWater);
     const rocks = new Soup(THREE), stones = [], bollards = [], granitePosts = [], tubePosts = [], chains = new Soup(THREE);
     planEdges(shore, segments); planMoat(shore, landuse);
     for (const e of shore.edges) {
@@ -996,7 +1005,7 @@ function overTram(surface, structure, d, a, b, colour, deckAt) {
   }
 }
 
-function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts, holeBeside, coveredAt) {
+function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, ground, piles, moorings, inStreet, inWater, cuts, holeBeside, coveredAt, rails, kerbs) {
   const { hw, s, major, rail } = d, pts = d.drawn ?? d.pts; // drawn: see bridges/tapers.js
   const pier = isJetty(d);
   const colour = pier ? 'wood' : s.c === 'cycleway' ? (d.group?.lift ? 'asphalt' : 'cycle') : s.c === 'pedestrian' ? 'plaza' : PATHS.has(s.c) ? 'paving' : 'asphalt';
@@ -1054,6 +1063,8 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
         bars.wall(a, b, -0.15, 0.24, 1, 'iron');
         structure.strip(a, b, -0.1, -0.2, 1.05, 'iron');
         for (const m of [a, b]) posts.push(m.x - nx * 0.15, m.y, m.z - nz * 0.15, 1);
+        const [from3, to3] = [a, b].map((m) => [m.x, m.y, m.z]);
+        for (const list of [rails, kerbs]) list.push({ a: from3, b: to3, fixed: true });
       }
       from = k + 1;
     }
@@ -1079,7 +1090,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     } else if (q.overTram) overTram(surface, structure, d, a, b, colour, deckAt);
     else {
       for (const [p, e] of untwisted(a, b, 2 * hw)) {
-        surface.strip(p, e, hw, -hw, 0, colour);
+        for (const [m, n] of colour === 'paving' ? offLift(p, e, d, deckAt) : [[p, e]]) surface.strip(m, n, hw, -hw, 0, colour);
         if (cars || colour === 'plaza') surface.way(p, e, hw, -hw, !q.shared ? hw : -hw);
       }
     }
@@ -1136,7 +1147,7 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (l0 > r0 || l1 > r1) structure.slant(p, e, l0, r0, l1, r1, top, colour);
     } else {
       const l = kerbL || q.wedgeL || footL || stepL ? hw : q.l, r = kerbR || q.wedgeR || footR || stepR ? hw : q.r, c = rail ? (d.land ? 'concrete' : 'asphalt') : major || pier ? body : colour;
-      if (!major || (q.gapL === null && q.gapR === null)) structure.strip(a, b, l, -r, top, c);
+      if (!major || (q.gapL === null && q.gapR === null)) for (const [m, n] of c === 'paving' ? offLift(a, b, d, deckAt) : [[a, b]]) structure.strip(m, n, l, -r, top, c);
       else {
         structure.strip(a, b, hw, -hw, top, c);
         const at = (t) => (t === 0 ? a : t === 1 ? b : { ...mix(a, b, t), tilt: a.tilt + (b.tilt - a.tilt) * t });
@@ -1185,8 +1196,11 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       else {
         const low = solid ? -Math.max(a.h, b.h) - 0.6 : -thick;
         for (const [p, e, clear] of parts) {
-          structure.wall(p, e, o, low, clear ? 0.12 : top, body); // no kerb where it runs into a deck
-          if (clear) structure.strip(p, e, o, o - side * 0.3, 0.12, body);
+          const draw = (kerb) => { // none where it runs into a deck
+            structure.wall(p, e, o, low, kerb ? 0.12 : top, body);
+            if (kerb) structure.strip(p, e, o, o - side * 0.3, 0.12, body);
+          };
+          if (clear && !pier) kerbs.push({ a: onDeck(p, r), b: onDeck(e, r), draw: (loose) => draw(!loose) }); else draw(clear);
         }
       }
       if (dry || !(a.wet || b.wet || h > 0.6)) continue;
@@ -1197,12 +1211,14 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
       if (pier && platforms.at((a.x + b.x) / 2 + a.nx * (o + side * 0.5), (a.z + b.z) / 2 + a.nz * (o + side * 0.5)) !== null) continue; // straight on to the platform
       if (!slim) for (const [p, e, clear] of parts) {
         if (!clear) continue;
-        const iron = major ? 'white' : pier ? 'wood' : 'iron';
-        for (const y of pier ? [1] : [0.24, 1.05]) structure.wall(p, e, r, y - 0.05, y, iron);
-        if (!pier) bars.wall(p, e, r, 0.24, 1, iron);
-        structure.strip(p, e, r + 0.05, r - 0.05, pier ? 1 : 1.05, iron);
-        posts.push(p.x + p.nx * r, p.y + r * p.tilt, p.z + p.nz * r, 1);
-        if (e !== pts[i + 1] || !e.piece) posts.push(e.x + e.nx * r, e.y + r * e.tilt, e.z + e.nz * r, 1);
+        const iron = major ? 'white' : pier ? 'wood' : 'iron', last = e !== pts[i + 1] || !e.piece;
+        const draw = () => {
+          for (const y of pier ? [1] : [0.24, 1.05]) structure.wall(p, e, r, y - 0.05, y, iron);
+          if (!pier) bars.wall(p, e, r, 0.24, 1, iron);
+          structure.strip(p, e, r + 0.05, r - 0.05, pier ? 1 : 1.05, iron);
+          for (const m of last ? [p, e] : [p]) posts.push(...onDeck(m, r), 1);
+        };
+        if (pier) draw(); else rails.push({ a: onDeck(p, r), b: onDeck(e, r), draw: (loose) => { if (!loose) draw(); } });
       }
       const near = deckAt((a.x + b.x) / 2 + a.nx * (o + side), (a.z + b.z) / 2 + a.nz * (o + side), a.y + 2, d);
       if (major && !(near && Math.abs(near.y - a.y) < HEADROOM)) {
@@ -1214,6 +1230,22 @@ function drawDeck(d, surface, structure, bars, posts, ctx, deckAt, platforms, gr
     }
   }
 }
+
+/** What there is of a footway from a to b outside the asphalt of Hisingsbron: in the map stairs and paths run on to the middle of its cycle path. */
+function offLift(a, b, d, deckAt) {
+  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.25)), at = (k) => (k === 0 ? a : k === n ? b : { ...mix(a, b, k / n), tilt: a.tilt + (b.tilt - a.tilt) * k / n }), parts = [];
+  if (d.group?.lift) return [[a, b]];
+  for (let k = 0, from = 0; k <= n; k++) {
+    const m = mix(a, b, (k + 0.5) / n), on = k < n && deckAt(m.x, m.z, m.y + 0.3, d), over = !!on && !!on.piece.d.group?.lift && covers(on) && Math.abs(on.y - m.y) < 0.3;
+    if (k < n && !over) continue;
+    if (k > from) parts.push([at(from), at(k)]);
+    from = k + 1;
+  }
+  return parts;
+}
+
+/** The place o to the side of the middle of a deck at p: [x, y, z]. */
+const onDeck = (p, o) => [p.x + p.nx * o, p.y + o * (p.tilt || 0), p.z + p.nz * o];
 
 /** The parts of the edge from a to b, o to the side of the middle, that lie beside no hole which is closed: [from, to, dry: next to one, with the quay beyond]. */
 function besideHoles(a, b, o, holeAt, inWater, onDeck) {
@@ -1346,12 +1378,15 @@ function supports(g, structure, columns, ground, segments, owned) {
 }
 
 /** Columns with a crosshead under bridges on land, where plan.js found room for them: one under a path, a pair under a road. */
-function landSupports(decks, structure, columns) {
+function landSupports(decks, structure, columns, inWater) {
   for (const d of decks) {
     const wide = d.hw > 2.5, w = d.hw * 0.85;
     for (const { x, z, y, base, nx, nz, foot } of d.pts) {
       if (!foot) continue;
-      for (const f of feet(d)) columns.push(x + nx * d.hw * f, base - 0.8, z + nz * d.hw * f, y - base - 0.27); // up to the crosshead
+      for (const f of feet(d)) {
+        const cx = x + nx * d.hw * f, cz = z + nz * d.hw * f, low = (inWater(cx, cz) ? Math.min(base, lowWater(base)) : base) - 0.8; // the river lies lower than the ground of the map there
+        columns.push(cx, low, cz, y - low - 1.07); // up to the crosshead
+      }
       for (const e of [-w, w]) structure.beam([x, y - 0.75, z], [x + nx * e, y - 0.62, z + nz * e], wide ? 0.5 : 0.32, wide ? 0.35 : 0.18, 'concrete');
     }
   }

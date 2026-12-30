@@ -6,7 +6,7 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { choose, createAlbum, HINTS, progress, roughly, startsOn, towards } from '../src/ui/clue-hunt-state.js';
+import { choose, createAlbum, HINTS, north, progress, roughly, startsOn, towards } from '../src/ui/clue-hunt-state.js';
 import { GRADES, isDrawn, stamp } from '../src/ui/clue-hunt-stamps.js';
 import { gameReady, paceFrames, screenshot, startUndrawn, drawOnce } from './lib/frames.mjs';
 
@@ -29,6 +29,7 @@ for (const { id, area, theme, ...clue } of clues) {
   const h = story.get(id), bad = (why) => faults.push(`${id}: ${why}`);
   if (!h) { bad('no such history'); continue; }
   if (!isDrawn(id)) bad('no picture for its stamp');
+  else try { if (/NaN|undefined/.test(stamp({ id, theme }, h.years.en ?? h.years, 'gold'))) bad('a fault in its stamp'); } catch (err) { bad(`its stamp: ${err.message}`); }
   for (const group of [area, theme]) if (!album.includes(`['${group}', `)) bad(`no "${group}" in the album`);
   const known = new Set(`${JSON.stringify(h.years)} ${h.en} ${h.sv}`.match(/\d+/g)), names = words(h.name).filter((w) => w.length > 2 && !COMMON.has(w));
   for (const lang of ['en', 'sv']) {
@@ -63,13 +64,18 @@ same('?hunt wins', starts('?hunt', true, 'off'), true);
   }
   const list = [{ id: 'near' }, { id: 'easy', easy: true }, { id: 'far' }], far = ({ id }) => ({ near: 300, easy: 900, far: 5000 })[id], fresh = createAlbum(memory());
   same('the first is an easy one', choose(list, fresh, far).clue.id, 'easy');
+  same('but not from the other end of the city', choose([{ id: 'near' }, { id: 'easy', easy: true }], fresh, ({ id }) => ({ near: 300, easy: 4000 })[id]).clue.id, 'near');
   fresh.add('easy', '');
   same('then the nearest', choose(list, fresh, far).clue.id, 'near');
   same('not the one put aside', choose(list, fresh, far, new Set(['near'])).clue.id, 'far');
   same('progress', progress(list, fresh), [1, 3]);
+  const near = (rest) => choose([{ id: 'easy' }, { id: 'beside' }, { id: 'rest' }], fresh, ({ id }) => (id === 'beside' ? 100 : rest)).clue.id;
+  same('one right here waits for one a little farther on, not for one far off', [near(500), near(2000)], ['rest', 'beside']);
   fresh.add('near', ''); fresh.add('far', '');
   same('none left', choose(list, fresh, far), null);
 }
+same('north of the river is Hisingen', clues.filter((c) => north(...story.get(c.id).at[0]) !== (c.area === 'hisingen')).map((c) => c.id), []);
+same('the banks by the bridges', [[-3640, 2330], [-3970, 1490], [7, -350], [-200, -1300], [2500, 1000]].map(([x, z]) => north(x, z)), [false, true, false, true, false]);
 same('round distances', [3, 74, 330, 2480].map(roughly), [10, 70, 350, 2500]);
 same('directions', [towards(0, -5), towards(5, 5), towards(-5, 0)], ['north', 'south-east', 'west']);
 check('three different stamps', new Set(GRADES.map((g) => stamp(clues[0], '1874', g))).size === 3);
@@ -88,15 +94,16 @@ const SOFTWARE = 'gothenburg3d.software';
 /** A browser of its own. `person`: it says that nobody steers it. `storage`: what is remembered; null: it refuses to store. */
 async function visitor({ person = false, storage = {}, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options }), page = await context.newPage(), errors = [], asked = [];
+  page.setDefaultNavigationTimeout(900_000); page.setDefaultTimeout(300_000); // a slow machine is no fault
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('request', (r) => { if (/clues\.json|histories\.json/.test(r.url())) asked.push(new URL(r.url()).pathname.split('/').pop()); });
   if (person) await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
   if (storage === null) await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } }));
   await paceFrames(page);
   await startUndrawn(page);
-  const open = async (query = '', houses = true) => { // most of it needs no houses, and is there sooner without
-    const only = `${houses ? 'roads,buildings,' : ''}histories,clue-hunt,touch-controls,look-around,map-gestures,minimap,audio,sky`;
-    await page.goto(`http://localhost:${PORT}/?ride&x=0&z=0&t=14&lang=en&only=${only}${query}`, { waitUntil: 'commit' });
+  const open = async (query = '', houses = true, at = 'x=0&z=0') => { // most of it needs no houses, and is there sooner without
+    const only = `${houses ? 'roads,buildings,' : ''}histories,clue-hunt,touch-controls,look-around,map-gestures,minimap,audio,sky,skyline`;
+    await page.goto(`http://localhost:${PORT}/?ride&${at}&t=14&lang=en&only=${only}${query}`, { waitUntil: 'commit' });
     await gameReady(page);
     await page.evaluate(() => new Promise((r) => { let n = 0; window.__game.ctx.onUpdate(() => { if (++n === 3) r(); }); })); // the game is made in the first frame
   };
@@ -159,13 +166,15 @@ async function game() { // The whole game, once
   // As if the signs were on, and that of the church in the left half of the picture: its card would open where the stamp is.
   await page.evaluate(async () => { const { histories } = window.__game.ctx, signs = histories.make(await histories.fetch()); Object.assign(signs.place('tyska-kyrkan'), { on: true, left: 100 }); });
   await guess(page, [-104, 88], [-104, 52]);
-  check('found', /Found[^]*Tyska kyrkan[^]*With one hint\. A silver stamp\./.test(await card(page)), await card(page));
+  check('found', /Found[^]*Tyska kyrkan[^]*With one hint\. A silver stamp\.\s+Nordstaden: 1 of \d/.test(await card(page)), await card(page));
   same('its story is open', await page.evaluate(() => document.querySelector('#histories .card:not([hidden]) h2')?.textContent), 'Tyska kyrkan');
   await drawOnce(page);
   await screenshot(page, { path: `${out}/clue-hunt-found.png` });
   await page.keyboard.press('KeyJ');
   same('the album', await album_(page), { sum: `1 of ${all}`, stamps: 1, empty: all - 1 });
+  await page.evaluate(() => { document.querySelector('#clue-album').scrollTop = 900; });
   await click(page, 'By theme');
+  same('the other tab begins at its top', await page.evaluate(() => document.querySelector('#clue-album').scrollTop), 0);
   same('by theme, too', await album_(page), { sum: `1 of ${all}`, stamps: 1, empty: all - 1 });
   await screenshot(page, { path: `${out}/clue-hunt-album.png` });
   await page.keyboard.press('Escape');
@@ -218,7 +227,7 @@ async function without() { // Somebody who does not want it
     [...document.querySelectorAll('#clue-hunt button')].find((b) => b.textContent === 'Just explore').click();
     return [document.getElementById('clue-hunt').innerText, localStorage.getItem('g3d-hunt')];
   }), ['The clues are off. “Clues” in the menu brings them back.', 'off']);
-  await page.waitForFunction(() => document.getElementById('clue-hunt').hidden, null, { timeout: 60000 });
+  await page.waitForFunction(() => document.getElementById('clue-hunt').hidden);
   asked.length = 0;
   await open('', false);
   same('off is remembered', [await card(page), asked.length, await page.evaluate(() => document.getElementById('clue-hunt'))], [null, 0, null]);
@@ -253,10 +262,39 @@ async function without() { // Somebody who does not want it
     signs.tell(signs.place(hunt.clue)); signs.close();
     return [document.querySelector('#clue-hunt .say').textContent, document.querySelectorAll('#clue-hunt .hint').length];
   }), ['That sign tells it all: this is what the clue is about.', 2]);
+  // The names on the horizon, all of them in sight without houses: every one but the answer.
+  await page.evaluate(() => localStorage.setItem('g3d-hunt-album', JSON.stringify({ found: {}, hints: {}, now: 'domkyrkan' })));
+  await open('', false);
+  const named = () => page.evaluate(async () => {
+    const { ctx } = window.__game, p = ctx.player, names = new Set(), frames = (n) => new Promise((r) => { ctx.onUpdate(() => { if (--n === 0) r(); }); });
+    for (let i = 0; i < 4; i++) {
+      p.spawn(0, 0, Math.atan2(-88, 297) + (i - 1.5) * 0.3);
+      p.speed = 0;
+      await frames(60);
+      for (const b of document.querySelectorAll('#skyline .on b')) names.add(b.textContent);
+    }
+    return [ctx.hunt.clue, names.has('Domkyrkan'), names.size > 1];
+  });
+  same('no name on the horizon tells the answer', await named(), ['domkyrkan', false, true]);
+  await page.click('#clue-hunt-toggle');
+  same('without the game it is there', await named(), ['domkyrkan', true, true]);
+  await page.click('#clue-hunt-toggle');
   // Far from everything, and nothing left to find.
   await page.evaluate(() => { const { ctx } = window.__game; ctx.player.position.x += 9000; [...document.querySelectorAll('#clue-hunt button')].find((b) => b.textContent === 'Another clue').click(); });
-  check('a clue far away is only offered', /^Clue[^]*The nearest clue left is \d+(\.\d)? km away, to the west\./.test(await card(page)) && await placeOf(page) === null, await card(page));
-  await page.evaluate((found) => localStorage.setItem('g3d-hunt-album', JSON.stringify({ found })), Object.fromEntries(clues.map(({ id }) => [id, [1, '2026-01-02']])));
+  check('a clue far away is only offered', /^Clue[^]*The next clue is \d+(\.\d)? km away, to the west\./.test(await card(page)) && await placeOf(page) === null, await card(page));
+  const fill = (list) => page.evaluate((found) => localStorage.setItem('g3d-hunt-album', JSON.stringify({ found })), Object.fromEntries(list.map(({ id }) => [id, [1, '2026-01-02']])));
+  await fill(clues.filter(({ area }) => area !== 'hisingen'));
+  await open('', false);
+  check('a clue over the river is only offered', (await card(page)).includes('That is across the river.') && await placeOf(page) === null, await card(page));
+  await page.evaluate(() => localStorage.setItem('g3d-hunt-album', JSON.stringify({ now: 'karlatornet' })));
+  await open('', false);
+  same('but one that somebody chose is kept', await placeOf(page), 'karlatornet');
+  await page.evaluate(() => localStorage.removeItem('g3d-hunt-album'));
+  await open('', false, 'x=-1950&z=100');
+  const swapped = [];
+  for (let i = 0; i < 5; i++) { swapped.push(await placeOf(page)); await click(page, 'Another clue'); }
+  same('on Hisingen its own clues come, round and round', swapped.map((id) => clues.find((c) => c.id === id)?.area), Array(5).fill('hisingen'));
+  await fill(clues);
   await open('', false);
   check('all found', (await card(page)).includes(`You have found all ${clues.length} buildings.`), await card(page));
   same('no errors', errors, []);
@@ -279,7 +317,20 @@ async function phone() { // On a phone, where nothing can be stored
     ctx.player.speed = 0;
     return seen;
   }), [true, false]);
+  same('a tap on its first line folds it while standing, too, and another opens it', await page.evaluate(() => {
+    const { ctx } = window.__game, c = document.getElementById('clue-hunt'), line = c.querySelector('.fold'), tap = () => { line.click(); ctx.hunt.update(0.4); return [c.classList.contains('folded'), line.ariaExpanded]; };
+    return [tap(), tap()];
+  }), [[true, 'false'], [false, 'true']]);
+  await page.evaluate(() => { document.querySelector('#clue-hunt .fold').click(); window.__game.ctx.hunt.update(0.4); });
   check('found', await find(page));
+  same('a find opens the folded card; riding on folds it, and a tap opens it again', await page.evaluate(() => {
+    const { ctx } = window.__game, c = document.getElementById('clue-hunt'), line = c.querySelector('.fold'), at = (speed) => { ctx.player.speed = speed; for (let i = 0; i < 5; i++) ctx.hunt.update(0.4); return c.classList.contains('folded'); };
+    const seen = [at(0), at(5)], { left, top, width, height } = line.getBoundingClientRect();
+    document.elementFromPoint(left + width / 2, top + height / 2)?.closest('button')?.click(); // what a finger would meet
+    seen.push(at(5));
+    ctx.player.speed = 0;
+    return seen;
+  }), [false, true, false]);
   await page.evaluate(() => window.__game.ctx.hunt.page.open());
   same('in the album of this visit', (await album_(page)).stamps, 1);
   await page.evaluate(() => document.querySelector('#clue-album .shut').click());

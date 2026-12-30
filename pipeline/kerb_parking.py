@@ -21,6 +21,8 @@ STREETS = {"primary", "secondary", "tertiary", "unclassified", "residential", "l
 ROWS = {"lane", "street_side", "yes", "on_kerb", "half_on_kerb"}   # "separate": drawn by itself, those bays are in bays.json
 SLANTED = {"diagonal", "perpendicular"}                          # not one behind the other: they need more room than a kerb has
 EXACT = 0.4  # m
+# Not in OpenStreetMap, but seen on the city's aerial photo of 2025: the two streets beside Masthuggstorget have cars at both kerbs (T39).
+SEEN = [[1, 1, -14219, -9515, -14325, -8935], [1, 1, -13888, -8850, -13776, -9455]]
 AREA = unary_union([CLIP, *(s.buffer(0.1) for s in STRIPS.values())])  # with the streets beyond the old edge
 
 
@@ -53,6 +55,6 @@ class Streets(osmium.SimpleHandler):
 if __name__ == "__main__":
     streets = Streets()
     streets.apply_file(sys.argv[1], locations=True)
-    rows = sorted(streets.found, key=lambda s: s[2:4])
+    rows = sorted(streets.found + SEEN, key=lambda s: s[2:4])
     (pathlib.Path(sys.argv[2]) / "kerb-parking.json").write_text(json.dumps({"streets": rows}, separators=(",", ":")) + "\n", encoding="utf-8")
     print(len(rows), "streets,", sum(1 in s[:2] for s in rows), "with cars")

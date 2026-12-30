@@ -335,9 +335,15 @@ const COMMON = (deep) => /* glsl */`
   // Footpaths and driveways: the colour holds direction, centre line, width and kind (see footpathColor in ribbons.js).
   // x = metres from the centre line, y = metres along it.
   vec2 dir_; // along the path
+  // cos and sin of 0 to pi, as exact as a float can be. A graphics card may round its own to 5e-4, and 3 km from the origin that moves the middle of a path by 1.5 m: pieces of it were missing.
+  vec2 direction(float t) {
+    float u = t - 1.57079633, q = u * u;
+    return vec2(-u * (1.0 - q / 6.0 * (1.0 - q / 20.0 * (1.0 - q / 42.0 * (1.0 - q / 72.0 * (1.0 - q / 110.0))))),
+      1.0 - q / 2.0 * (1.0 - q / 12.0 * (1.0 - q / 30.0 * (1.0 - q / 56.0 * (1.0 - q / 90.0 * (1.0 - q / 132.0))))));
+  }
   void ribbon(vec3 code, out float x, out float y, out float hw, out float kind) {
     float t = floor((code.g - 0.33) / 0.03 * 4096.0 + 0.5) / 4096.0 * 3.14159265;
-    vec2 dir = vec2(cos(t), sin(t));
+    vec2 dir = direction(t);
     kind = floor((code.b - 0.2) / 0.03 + 0.01); hw = (code.b - 0.2 - 0.03 * kind) * ${(0.5 / PER_METRE).toFixed(3)};
     dir_ = dir;
     x = mod(dot(vStreet, vec2(-dir.y, dir.x)) - (code.r - 0.36) * 1600.0 + 32.0, 64.0) - 32.0; y = dot(vStreet, dir);
@@ -353,11 +359,11 @@ const COMMON = (deep) => /* glsl */`
     if (rim < 0.0) discard;
     return mix(vec3(0.17, 0.155, 0.09) * (0.45 + 0.6 * tone), c, smoothstep(0.05, 0.3, rim)); // grit and moss
   }
-  // Sand and grit, trodden dark in places. Where few children run, grass comes back: what is green here, terrain.js makes a lawn.
+  // Sand and grit, trodden dark in places, by the colours of 190 playgrounds on the aerial photo of 2025. In a few spots grass comes back: what is green here, terrain.js makes a lawn.
   vec3 playground() {
     vec4 far = textureLod(noise, vStreet * 0.0081, 0.0), mid = texture2D(noise, vStreet * 0.043), fine = texture2D(noise, vStreet * 0.21);
-    float green = smoothstep(0.57, 0.63, 0.5 * far.x + 0.35 * mid.y + 0.15 * fine.x);
-    vec3 sand = mix(vec3(0.2, 0.16, 0.108), vec3(0.3, 0.25, 0.172), smoothstep(0.3, 0.7, 0.6 * mid.x + 0.4 * fine.y)) * (0.85 + 0.3 * far.z);
+    float green = smoothstep(0.68, 0.73, 0.5 * far.x + 0.35 * mid.y + 0.15 * fine.x);
+    vec3 sand = mix(vec3(0.2, 0.164, 0.125), vec3(0.31, 0.258, 0.2), smoothstep(0.3, 0.7, 0.6 * mid.x + 0.4 * fine.y)) * (0.85 + 0.3 * far.z);
     return mix(sand, vec3(0.15, 0.22, 0.07), green);
   }
   // Gravel of a yard, raked and trodden, a little darker where it stays damp: pink-beige, or grey.

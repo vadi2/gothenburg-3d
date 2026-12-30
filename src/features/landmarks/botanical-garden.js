@@ -148,7 +148,7 @@ function villa(p, f, drop) {
   // The porch, on ground that rises to the east.
   const [x0, x1] = [PORCH[0][0], PORCH[1][0]], porch = rect(x0, x1, -7.6, -5.9), foot = Math.max(0.05, p.ground(-1.2, -8.1));
   f.walls(porch, -drop, 2.85, WALL); f.band(porch, 2.85, 3, 0.12, WHITE); f.quad(GREY, ...rect(x0 - 0.12, x1 + 0.12, -7.72, -5.9).map(([x, z]) => [x, 2.99, z]), [0, 1, 0]);
-  f.window(-1.2, -7.6, 0, -1, foot, 1.1, Math.min(2, 2.7 - foot), { glass: DOOR, frame: WHITE, fw: 0.1, out: 0.05, bars: [1, 1], panes: true });
+  f.window(-1.2, -7.6, 0, -1, foot, 1.1, Math.min(2, 2.7 - foot), { glass: DOOR, frame: WHITE, fw: 0.1, out: 0.05, bars: [1, 1], panes: true }); p.steps(-1.2, -7.6, 0, -1, 1.5, foot, 0.9);
   // South: the door to the garden, the balcony over it, and the canopy.
   for (const x of [-5.2, -1.9, 1.9]) f.window(x, Z, 0, 1, 1.55, 1.05, 1.5, sash);
   f.window(5.5, BAY, 0, 1, 1.55, 1.6, 1.5, { ...sash, bars: [2, 2] });

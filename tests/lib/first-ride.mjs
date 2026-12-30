@@ -3,7 +3,7 @@ import { drawOnce, screenshot } from './frames.mjs';
 
 const RIDE = 10; // metres it must get
 
-/** Rides at least 10 m, then flies, with three pictures: ride-start, ride-after, fly. Returns { ride, after, errors }: what the second one drew, where the bike is, and the faults of features. */
+/** Rides at least 10 m, then flies, with three pictures: ride-start, ride-after, fly. Returns { ride, after, errors }: what the second one drew, where the bike is, and the faults of features and of the colours of paths. */
 export async function firstRide(page, out) {
   const shot = async (name) => { const drawn = await drawOnce(page); await screenshot(page, { path: `${out}/${name}.png` }); return drawn; };
   await page.waitForTimeout(1500);
@@ -16,5 +16,7 @@ export async function firstRide(page, out) {
   await page.keyboard.press('KeyF');
   await page.waitForTimeout(800);
   await shot('fly');
-  return { ride, after, errors: await page.evaluate(() => window.__game.errors) };
+  // Paths and drives have their direction in their colour (footpathColor in core/ribbons.js): with fewer digits, pieces of them are not drawn.
+  const coarse = await page.evaluate(() => ['roads', 'paths'].filter((name) => !(window.__game.ctx.scene.getObjectByName(name)?.geometry.attributes.color?.array instanceof Float32Array)));
+  return { ride, after, errors: [...await page.evaluate(() => window.__game.errors), ...coarse.map((name) => `the colours of ${name} are not Float32Array`)] };
 }
