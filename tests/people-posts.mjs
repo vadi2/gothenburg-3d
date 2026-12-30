@@ -1,0 +1,53 @@
+// Nobody stands in a bollard, a bin or a parked bike or walks through one, and nobody shoots sideways.
+// Steps the game, draws nothing. Build first (npm run build). Usage: node tests/people-posts.mjs
+// run-all: 50 s
+import { cityPage } from './lib/city-page.mjs';
+
+// Gustaf Adolfs torg, Avenyn, Haga and narrow pavements with bollards, sandwich boards and lamps in them; m round the visitor; m in a thirtieth of a second, and how many in 10,000 steps may be longer (12 on 30 December before this was looked at, then 0.3)
+const PLACES = [[0, 0], [471, 739], [329, 773], [-430, 985], [365, 633], [448, 911], [61, -42]], NEAR = 26, LEAP = 0.2, LEAPS = 5;
+let failed = 0;
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
+
+const city = await cityPage();
+try {
+  const { inside, standing, walkers, steps, leaps } = await city.page.evaluate(async ({ places, near, leap }) => {
+    const { ctx, player, land } = window.__game, P = player.position, inside = new Map(), stand = new Set(), walk = new Set();
+    let steps = 0, leaps = 0;
+    const pause = () => new Promise((r) => { setTimeout(r, 0); });
+    const inPost = (x, z) => ctx.postAt(x, z, 0.1, undefined, undefined, ctx.heightAt(x, z));
+    try {
+      for (const [x, z] of places) {
+        land(x, z);
+        player.walk(true);
+        for (let i = 0; i < 300; i++) { ctx._update(1 / 30); if (i % 10 === 0) await pause(); }
+        // Those who stand, all over the neighbourhood, unless they step aside for somebody just now. (stood Infinity: at a market stall, close to it on purpose)
+        for (const g of ctx.crowd.groups) if (g.mode === 'stand' && !g.fresh && g.stood !== Infinity && Math.hypot(g.px, g.pz) < 0.02) for (const [a, b] of ctx.crowd.placesOf(g)) {
+          stand.add(`${a} ${b}`);
+          const hit = inPost(a, b);
+          if (hit) inside.set(`${a} ${b}`, `stands in ${hit.kind} at ${a.toFixed(1)}, ${b.toFixed(1)}`);
+        }
+        let last = new Map();
+        for (let i = 0; i < 450; i++) {
+          ctx._update(1 / 30);
+          if (i % 15 === 0) await pause();
+          const now = new Map();
+          for (const g of ctx.crowd.groups) if (g.mode !== 'sit' && g.mode !== 'led' && g.stood !== Infinity && ctx.crowd.isOut(g) && !g.fresh && Math.hypot(g.x - P.x, g.z - P.z) < near) for (const p of g.members) {
+            const was = last.get(p), hit = inPost(p.x, p.z);
+            now.set(p, [p.x, p.z]); steps++;
+            if (g.mode !== 'stand') walk.add(p);
+            if (was && Math.hypot(p.x - was[0], p.z - was[1]) > leap) leaps++;
+            if (hit) inside.set(p, `${g.mode === 'stand' ? 'stands in' : 'walks through'} ${hit.kind} at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`);
+          }
+          last = now;
+        }
+      }
+    } finally { player.walk(false); }
+    return { inside: [...inside.values()], standing: stand.size, walkers: walk.size, steps, leaps };
+  }, { places: PLACES, near: NEAR, leap: LEAP });
+  check('there are people to look at', standing > 40 && walkers > 60, `(${standing} standing, ${walkers} walking)`);
+  check('nobody stands in something or walks through it', inside.length === 0, inside.slice(0, 8).join('; '));
+  check('nobody shoots sideways', leaps / steps * 1e4 < LEAPS, `(${leaps} steps of more than ${LEAP} m in ${steps})`);
+  const errors = await city.errors();
+  check('no errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+} finally { await city.close(); }
+if (failed) process.exit(1);

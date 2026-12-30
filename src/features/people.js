@@ -593,7 +593,7 @@ export default {
       for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
         const c = cells.get(bkey(cx + i, cz + j));
         if (!c || c.active || Math.hypot(c.x - fx, c.z - fz) > RADIUS) continue;
-        if (performance.now() > until) { since = 1e9; return; } // the rest in the next frame
+        if (performance.now() > until) { since = 1e9; clearOfPosts(); return; } // the rest in the next frame
         c.active = true; active.push(c); populate(c);
       }
       clearOfPosts();
@@ -792,7 +792,7 @@ export default {
           let x = g.px + sx, z = g.pz + sz;
           const m = Math.hypot(x, z);
           if (m > 1.3) { x *= 1.3 / m; z *= 1.3 / m; }
-          const ok = !tight(g, g.x - g.px, g.z - g.pz, x, z);
+          const ok = !tight(g, g.x - g.px, g.z - g.pz, x, z) && !(g.mode === 'stand' && !g.place && byPost(g.x - g.px + x, g.z - g.pz + z, g.members.length > 1 ? 0.7 : 0.25));
           g.ax = ok ? x : 0; g.az = ok ? z : 0;
         } else { g.ax *= 0.93; g.az *= 0.93; }
       }
@@ -1225,7 +1225,7 @@ export default {
             while (p.near > 0 && blocked(p.near)) p.near = Math.max(0, p.near - 0.2);
             x = g.x + (x - g.x) * p.near; z = g.z + (z - g.z) * p.near;
           }
-          if (d < 60 && (g.mode === 'path' || g.mode === 'roam')) [x, z] = roundPost(p, x, z, sin, cos);
+          if (d < 60 && (g.mode === 'path' || g.mode === 'roam' || (g.mode === 'stand' && g.stood !== Infinity))) [x, z] = roundPost(p, x, z, sin, cos);
           if (foot && bike.on && !g.table && g.mode !== 'sit') { // a bend in the path, or a hurried visitor: shoulders slide past each other
             const rx = x - bike.x, rz = z - bike.z, off = Math.hypot(rx, rz) || 1e-3, k = SHOULDERS / off;
             if (k > 1 && !solidAt(bike.x + rx * k, bike.z + rz * k)) { x = bike.x + rx * k; z = bike.z + rz * k; }
