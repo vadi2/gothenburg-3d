@@ -42,8 +42,9 @@ export const TRADES = {
 };
 const GAP = 1.5, SAME = 3, WIDEST = 9, HIGHEST = 5; // m: the most wall between two windows of one shop, the same where a name on the wall says that it is one, the widest shop, the tallest window
 const PLANE = 0.6; // m: glass of one wall stands at most this far before or behind the rest
-/** Where every door leads into the same rooms as the windows: no stairs to flats. */
-const PUBLIC = (of) => TRADES[of].includes('hotell') || ['Centralstationen', 'Restaurant by the pool', 'Guldhedstorget, restaurant', 'Kiosk in the old station, Linnéplatsen'].includes(of);
+/** Houses without flats: every door leads into the same rooms as the windows, not to stairs. */
+const NO_FLATS = new Set(['Centralstationen', 'Restaurant by the pool', 'Guldhedstorget, restaurant', 'Kiosk in the old station, Linnéplatsen', 'Merkurhuset, the new part', 'Kaparen', 'Hernhutaren', 'Stable on Magasinsgatan', 'Haga Nygata 25, old free church', 'Västra Hamngatan, the bank of 1971']);
+const PUBLIC = (of) => TRADES[of].includes('hotell') || NO_FLATS.has(of);
 const HALL = 2.4; // m: how wide the hall behind a door to the flats is
 const SEEN = 2.3, ROOM = 2.8; // m: up to here a room is drawn as it is; the taller part of a window shows the rest of it, drawn out
 
@@ -77,7 +78,7 @@ export function* displaysOf(ctx, shops) {
     const close = () => { if (group.length) { const room = roomOf(ctx, group, known); rooms.push(room); if (!room.stairs) note(room); } group = []; };
     for (const p of panes) {
       const [first, last] = [group[0], group.at(-1)], sill = p.door ? undefined : group.findLast((q) => !q.door)?.y;
-      if (last && (p.from - last.to > (p.named ? SAME : GAP) || p.to - first.from > WIDEST || Math.abs(p.y - (sill ?? p.y)) > 0.5 || p.named !== last.named)) close();
+      if (last && (p.from - last.to > (p.stairs ? 0.1 : p.named ? SAME : GAP) || p.to - first.from > WIDEST || Math.abs(p.y - (sill ?? p.y)) > 0.5 || p.named !== last.named)) close();
       group.push(p);
     }
     close();

@@ -34,6 +34,7 @@ const cut = rooms([pane(-0.5, 0.5, 2, 3.4), leaf(2.8, -0.4, 1.6), leaf(2.8, 0.4,
 check('  and a shop too wide for one room is not cut in its door', cut.map((r) => r.windows.length).join() === '3,1', JSON.stringify(cut.map((r) => r.windows.length)));
 check('a door of a shop that is to let shows no stairs either', rooms([leaf(3)], [], [{ ...shop(0), door: 0 }])[0]?.stairs === false);
 check('  nor does the entrance of a hotel', rooms([{ ...leaf(3), of: 'Hotel Eggers' }])[0]?.stairs === false);
+check('two doors to flats beside each other have a hall each', rooms([leaf(0), leaf(1.4)]).length === 2);
 check('a door alone shows a part of its room, not all of it squeezed', rooms([leaf(3)], [shop(0)])[0]?.w === 3);
 check('churches keep their windows', rooms([{ ...pane(0, 0.5, 2), of: 'Hagakyrkan' }]).length === 0);
 
