@@ -579,7 +579,7 @@ ${far ? `if (length(vViewPosition) < ${FAR}.0) discard;` : ''}
     slab *= 1.0 - under;
     c = mix(mix(c, slab, 0.24 * (1.0 - smoothstep(1.2, 1.3, u))), mix(slab, c, cover), mid) * mix(vec3(1.0), bedding.tint, laid);
   } else if (vBed.z < 1.5) {
-    // The colours of the lawns beside it (LAWN in terrain.js), with clover in patches and straw where it is dry.
+    // The colours of the lawns beside it (LAWN in terrain-mesh.js), with clover in patches and straw where it is dry.
     float blade = fine > 0.0 ? mix(0.5, bedNoise(at * 14.0), fine) : 0.5;
     c = mix(vec3(0.125, 0.165, 0.052), vec3(0.168, 0.2, 0.066), broad) * (0.8 + 0.4 * blade);
     c = mix(c, vec3(0.225, 0.2, 0.095), 0.45 * (1.0 - smoothstep(0.15, 0.4, broad)));

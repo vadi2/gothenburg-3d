@@ -66,6 +66,19 @@ const { HEDEN_GROUND, hedenPlay, hedenYard } = await import('../src/yards/heden-
 const lamps = readLayer('furniture').points.street_lamp, trunks = Object.values(readLayer('trees').trees).flat(), posts = [lamps, trunks].flatMap((l) => l.flatMap((v, i) => (i % 2 ? [] : [[v / 10, -l[i + 1] / 10]])));
 const hit = [...hedenPlay(level).things, ...hedenYard(level, () => true)].filter((t) => posts.some(([x, z]) => Math.hypot(x - t.x, z - t.z) < 1.5));
 check('No lamp or tree stands in anything on that playground, nor in its sand', !hit.length && !HEDEN_GROUND.some(([kind, ring]) => kind === 'sand' && posts.some(([x, z]) => inside(x, z, ring.flat()))), hit.map((t) => t.sort).join(', '));
+// The playground by Näckrosdammen, the bank by the station and the thicket by Avenyn, all three off the city's aerial photos.
+const { NACKROS_BEACH, nackrosPlay } = await import('../src/yards/nackros-play.js');
+const [play] = nackrosPlay(level), struck = play.things.filter((t) => posts.some(([x, z]) => Math.hypot(x - t.x, z - t.z) < 1.2));
+check('No lamp or tree stands in anything on the playground by Näckrosdammen, nor in its beach', !struck.length && !posts.some(([x, z]) => inside(x, z, NACKROS_BEACH.flat())), struck.map((t) => t.sort).join(', ') || `${play.things.length} things`);
+check('That playground has no ground of the map under it', !landuse.some((l) => l.c === 'playground' && on(9656, -12993, l)), 'landuse.json');
+const bank = readLayer('trees').trees.bank ?? [];
+check('Fifteen young trees stand along the canal by the station', bank.length === 30 && bank.every((v, i) => (i % 2 ? v > 370 && v < 395 : v > 5300 && v < 6200)), `${bank.length / 2} trees`);
+const rails = readLayer('roads').segments.filter((s) => s.t === 'rail' && !s.tu), toRail = (x, y) => Math.min(...rails.flatMap(({ p }) => Array.from({ length: p.length / 2 - 1 }, (_, i) => Math.sqrt(distSqToSegment(x, y, ...p.slice(2 * i, 2 * i + 4))) / 10)));
+const byTram = bank.flatMap((x, i) => (i % 2 ? [] : [toRail(x, bank[i + 1])]));
+check('Their crowns, 1.4 m to each side, are clear of the trams, 1.33 m', byTram.every((d) => d > 2.74), `${Math.min(...byTram).toFixed(2)} m from the track`);
+const { thicketBushes } = await import('../src/yards/thickets.js');
+const shrubs = thicketBushes({ blockedAt: () => null, nearestRoad: () => null }).filter((b) => b.x > 370 && b.x < 395 && b.z > 505 && b.z < 548);
+check('Trees may stand among the shrubs of the thicket by Avenyn', shrubs.length > 20 && shrubs.every((b) => b.under), `${shrubs.length} shrubs`);
 const paths = readLayer('roads').segments.filter((s) => s.t === 'road');
 for (const [x, y] of [[-9883, -27076], [-9340, -27411], [-9270, -27460]]) {
   check(`The mirror pool has its bed at ${x / 10}, ${-y / 10}, and paving round it, not under it`, landuse.some((l) => l.c === 'flowerbed' && on(x, y, l)) && !landuse.some((l) => l.c === 'plaza' && on(x, y, l)), 'landuse.json');
@@ -86,6 +99,9 @@ const offMiddle = ([ax, y, bx, v]) => { // m from the middle to the two ends of 
 const pieces = paths.filter((s) => ['footway', 'path', 'service'].includes(s.c)).flatMap(({ p }) => Array.from({ length: p.length / 2 - 1 }, (_, i) => p.slice(2 * i, 2 * i + 4))).filter(([a, b, c, d]) => a !== c || b !== d), most = pieces.reduce((m, p) => Math.max(m, offMiddle(p)), 0);
 check('The middle of a path or drive is where it runs, all over the city', most < 0.02, `at most ${most.toFixed(3)} m off in ${pieces.length} pieces`);
 check('The mirror pool is a pool with a rim, not a pond with reeds', readLayer('water').water.some((w) => w.n === 'Spegeldammen' && w.c === 'reflecting_pool'), 'water.json');
+const plazas = readLayer('landuse').landuse.filter((o) => o.c === 'plaza' && o.new).map((o) => o.r.map(flatToXZArray)), paved = (x, z) => plazas.some(([outer, ...holes]) => pointInRing(x, z, outer) && !holes.some((h) => pointInRing(x, z, h)));
+check('So is the basin on Haga Kyrkoplan, with paving round it', readLayer('water').water.some((w) => w.n === 'Hagabassängen' && w.c === 'reflecting_pool') && [[-286.5, 1001], [-305, 1000.5], [-295.6, 1008]].every((p) => paved(...p)) && !paved(-295.6, 1000.4), 'water.json, landuse.json');
+check('Floras kulle is one round of stone, without a lawn', [[6.6, 580], [2, 578], [11, 582]].every((p) => paved(...p)), 'landuse.json');
 check('No path crosses the largest round bed by the mirror pool', !paths.some(({ p }) => p.some((v, i) => i % 2 === 0 && i + 3 < p.length && distSqToSegment(-9788, -27041, v, p[i + 1], p[i + 2], p[i + 3]) < 42 ** 2)), 'roads.json');
 const [bed, lawn] = ['flowerbed', 'garden'].map((c) => landuse.find((l) => l.c === c && on(-9750, -26790, l)));
 const last = landuseMesh([bed, lawn].filter(Boolean)).position.slice(-9); // the triangle drawn last, m, z south
@@ -233,4 +249,8 @@ check('The flower beds lie on lawns, beside the paths', BEDS.length === 34 && !t
 const soils = landuse.filter((l) => l.c === 'flowerbed' && l.new && l.r[0][0] > 5400 && l.r[0][0] < 6300 && l.r[0][1] < -350 && l.r[0][1] > -1200).map((l) => flatToXZArray(l.r[0]));
 const muddy = gravelWays.filter(({ p }) => p.some((_, i) => i % 2 === 0 && i + 3 < p.length && [0.25, 0.5, 0.75].some((k) => soils.some((s) => pointInRing(p[i] + (p[i + 2] - p[i]) * k, p[i + 1] + (p[i + 3] - p[i + 1]) * k, s)))));
 check('The beds of the rose garden lie between its paths (garden_yard.py runs after small_parks.py)', soils.length > 30 && !muddy.length, `${soils.length} beds, ${muddy.map(({ p }) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`)}`);
+// The boards west of Stora Teatern follow the ground, as the gravel under them does, on which bikes and people stand.
+const { stageBoards, STAGE_GROUND: [[, , , gravel]] } = await import('../src/yards/teatern-stage.js');
+const clear = stageBoards(heights).flatMap(({ p, q, top }) => [0, 0.25, 0.5, 0.75, 1].map((t) => top[0] + (top[1] - top[0]) * t - gravel / 10 - heights(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)));
+check('The boards west of Stora Teatern lie 3 to 8 cm above the gravel', clear.length > 1000 && Math.min(...clear) > 0.03 && Math.max(...clear) < 0.08, `${Math.min(...clear).toFixed(3)} to ${Math.max(...clear).toFixed(3)} m`);
 process.exit(failed ? 1 : 0);

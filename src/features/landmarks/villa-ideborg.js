@@ -1,7 +1,7 @@
-// The last small house on Linnégatan (no. 32 A, 1897): two floors of wood over a plastered one, under a pale sheet roof with a pointed gable at the
+// The last small house on Linnégatan (no. 32 A, 1897): two floors of wood over a plastered one, under a blue-grey sheet roof with a pointed gable at the
 // corner, and the one-storey row of shops from 1931 in front of it, whose roof is the villa's terrace.
 // Read off two of the city museum's black and white photographs: the north half of the front, the gable, the roof, the shop row. Heights are scaled in
-// them. Guesses: every colour, the south half of the front behind a tree, the sides and the back, the terrace's rail and parasols. Names are left out.
+// them. Guesses: every colour but the roof's, the south half of the front behind a tree, the sides and the back, the terrace's rail and parasols. Names are left out.
 import { paint } from '../../core/landmark-kit.js';
 import { awning, onto } from './corner-turrets.js';
 import { front, spread } from './haga-corners.js';
@@ -10,7 +10,7 @@ import { edge, ledge, off, rail } from './linne-row.js';
 import { at } from './school-jarntorget.js';
 
 const plaster = (h) => paint(h, 'ochre'), flat = (h) => paint(h, 0), wood = (h) => paint(h, 'wood');
-const BOARDS = wood('#c9bf9f'), TRIM = plaster('#dcd8cc'), ROOF = paint('#a9adae', 'copper'), FOOT = plaster('#bdb5a2'), JOINT = flat('#8b8474'), SASH = flat('#4b3b30'), OAK = wood('#5a3a2a'), IRON = flat('#26282a'), UP = [0, 1, 0];
+const BOARDS = wood('#c9bf9f'), TRIM = plaster('#dcd8cc'), ROOF = paint('#83919d', 'copper'), FOOT = plaster('#bdb5a2'), JOINT = flat('#8b8474'), SASH = flat('#4b3b30'), OAK = wood('#5a3a2a'), IRON = flat('#26282a'), UP = [0, 1, 0];
 const VILLA = [[0, 0], [-4.2, 18.3], [3.3, 19.7], [11.5, 19.3], [15.6, 18], [12.2, 3.2]], SHOPS = [[0, 0], [-6.4, 26.2], [-5, 33.3], [3.6, 31.3], [0.8, 24.2], [5.8, 1.5]];
 const DECK = 3.6; // the terrace above the pavement in front of the shops
 
