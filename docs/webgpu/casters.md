@@ -33,7 +33,8 @@ their own parts. `light/lamps.js` lights the street from the vehicles itself; th
 A material's own colour is not what its shader draws: windows are in the walls' shader only, hedges get theirs from a photo. `DYES` and `WALL` (`kinds.js`) and `SHADY` (`trees.js`) make up for it.
 Without them hedges were 3 times too bright for the rays, paths and walls 1.5 to 2 times, asphalt half as bright as drawn: the shade was milky, and green beside a hedge.
 Measured at eleven places on 30 December: camera rays against the picture of the colours, only where both stop at the same distance (2 %). Drawn / rays since: hedges 1.0, streets 0.8 to 1.3, paths 0.7 to 1.1 (pink gravel 1.7),
-walls 0.7 to 1.25 (more or fewer windows), trees 0.6 to 1.0. Still off: paved ground in rain (0.4: the rays see it dry; `sky_u.rain` also stands for snowfall, and says nothing about roofs and lawns), brick (too red for the rays), what people wear (too dark by a third to a half).
+walls 0.7 to 1.25 (more or fewer windows), trees 0.6 to 1.0. Still off: paved ground in rain (0.4: the rays see it dry; `sky_u.rain` also stands for snowfall, and says nothing about roofs and lawns), brick (too red for the rays).
+People have the colour of their own top, scanned ones too (`aDye`, nearly black lifted as in their shader; those without a dye the mean of their photo); until 30 December all scanned ones were the same dark blue-grey.
 
 ## Measured (this machine, no graphics card, shared and loaded)
 Camera rays against the drawn depth, 320x180, pixels within 300 m:
