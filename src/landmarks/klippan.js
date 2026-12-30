@@ -90,7 +90,7 @@ const offsetRect = (f, d) => rect(f.l + d, f.w + d);
  */
 export function rodaSten(s, ring, ground, extra = []) {
   if (!ring) return;
-  const BRICK = '#8a5a44', BLACK = '#29282a', TAR = '#262527', ROOF = '#4b4a49', FRAME = '#26282a', PALE = '#c4c2ba', BLIND = '#d8d6cf', BARE = '#a58a6e', GREY = '#3b3a3b', STEEL = '#8b9094', CAN = '#4f6f86', H = 15.6, FOOT = 4.7;
+  const BRICK = '#886b59', BLACK = '#3b3b3c', TAR = '#262527', ROOF = '#4b4a49', FRAME = '#26282a', PALE = '#c4c2ba', BLIND = '#d8d6cf', BARE = '#a58a6e', GREY = '#3b3a3b', STEEL = '#8b9094', CAN = '#4f6f86', H = 15.6, FOOT = 4.7;
   s.photo([BRICK, BLACK], 'brick-red', 0.85); // black paint on the bricks
   s.finish([TAR, FRAME, PALE, CAN], 0.5); s.finish([STEEL], 0.45, true);
   const wall = (u0, u1, y0, y1, out, k) => s.quad([u0, -out, y0], [u1, -out, y0], [u1, -out, y1], [u0, -out, y1], k);
@@ -162,8 +162,8 @@ export function rodaSten(s, ring, ground, extra = []) {
   for (const u of [-5.5, 5.4]) pane(u, 1.65, ...TALL, 0.8);
   pane(-7.5, 1.6, 1.5, 3.6, 2); wall(-4.5, -2.95, 0, 2.2, 0.04, FRAME); wall(-4.4, -3.75, 0.2, 2.05, 0.06, BRIGHT);
   s.box(9, 9.14, -0.14, 0, 0, H, TAR); // rain pipe
-  art(-2.4, 2, 13.4, 15.2, 0.06, 'piece', 0, 0.5); art(4.6, 9.4, 12.9, 14.9, 0.06, 'outline', 0, 0.6);
-  art(2.3, 9.6, 0, 3.1, 0.05, 'more'); art(5, 8.9, 3.1, 5.6, 0.05, 'piece', 0, 0.4);
+  art(-2.6, 2.2, 13.7, 15, 0.06, 'piece'); art(4.2, 8.8, 13.5, 14.7, 0.06, 'outline');
+  art(2.3, 9.6, 0, 3.1, 0.05, 'tags'); art(4.3, 9.3, 3.2, 4.6, 0.05, 'second');
   const LAND = 4.3, OUT = 6, TOP = 1.3, U = [2.42, 3.75], STEPS = 21;
   wall(2.6, 3.6, LAND, LAND + 2.1, 0.06, TAR);
   s.box(...U, -TOP, 0, LAND - 0.12, LAND, STEEL);
@@ -192,7 +192,7 @@ export function rodaSten(s, ring, ground, extra = []) {
     }
     if (i) { pane(i === 1 ? 1 : -1, 0.8, 11.1, 11.9, 1); art(-l / 2 + 0.1, l / 2 - 0.1, 0.2, 2.7, 0.05, 'outline', i === 1 ? 0 : 0.4, i === 1 ? 0.6 : 1); } else art(-2.1, 2, 0.3, 4.4, 0.05, 'second', 0, 0.42);
   });
-  can.forEach((p, i) => { s.along(p, can[(i + 1) % 4]); const l = i % 2 ? 1.2 : 3.02; art(-l, l, y + 0.05, y + 2.55, 0.03, i % 2 ? 'tags' : 'mural', i % 2 ? 0.3 : 0, i % 2 ? 0.7 : 1); });
+  can.forEach((p, i) => { s.along(p, can[(i + 1) % 4]); const l = i % 2 ? 1.2 : 3.02; art(-l, l, y + 0.05, y + 2.55, 0.03, i % 2 ? 'tags' : 'more', i % 2 ? 0.3 : 0, i % 2 ? 0.7 : 1); });
 
   if (tower) {
     s.at(0, 0, 0);
