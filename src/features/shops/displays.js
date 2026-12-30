@@ -36,6 +36,7 @@ export const TRADES = {
   'Övre Husargatan, round corner of 1904': LOCAL, 'Övre Husargatan 27': LOCAL, 'Brunnsgatan, flats over the shops': LOCAL, 'Brunnsgatan, shops under the vaults': LOCAL, 'Dragonen': LOCAL, 'Dragonen, the wing by Pilgatan': LOCAL, 'Restaurant terrace at Skansberget': ['restaurang'],
   'Linnéplatsen, the curved house of 1985': LOCAL, 'Malmgården, Linnéplatsen': LOCAL, 'Kiosk in the old station, Linnéplatsen': ['kafe'],
   'Grönsakstorget, café square': ['kafe', 'blommor'], 'Nordstan': TOWN.filter((t) => t !== 'galleri'), 'Lilla Bommen 6': WORK, 'Pagoden': WORK, 'Block of flats, Bohusgatan': LOCAL, 'Parking house, Heden': ['cykel', 'snabbmat', 'livs'], 'Market hall, Vågmästareplatsen': ['livs', 'bageri', 'kafe', 'blommor'],
+  'Shop hall, Eriksberg west': ['livs', 'mode', 'jarn', 'apotek', 'kafe'], 'Shop hall, Eriksberg east': ['mode', 'leksaker', 'livs', 'blommor'],
   'Kvillebäcken\'s tower, Gustaf Dalénsgatan': LOCAL, 'Kämpegatan 3': WORK, 'Restaurant by the pool': ['restaurang'],
   'Guldhedstorget, restaurant': ['restaurang'], 'Brunnsbotorget, hall': ['livs'], 'Hotel in the printing house': [...STAY, 'kafe'], 'Park hotel': STAY,
   'Petrol station by Kallebäcksmotet, shop': ['livs'], 'Petrol station on Vänortsgatan, shop': ['livs'],

@@ -51,10 +51,10 @@ Game: -790,1930 from 30 m up facing yaw 325; -851,1880 from 224 m up, straight d
 ## The English church (-297,568; row 227)
 Game: -262,540 from 30 m up facing yaw 235; -282,545 facing yaw 215.
 
-- **The roof is grey**, in 2021 and in 2025: pale grey sheet with thin seams in the sun, `#b2bcbe`, blue-black in shade, `#2c333d`, with pale ridges round the choir. *Game*: bright green copper (`COPPER`, `#7fae9d`). The little spires on the west
+- **The roof is grey**, in 2021 and in 2025: pale grey sheet with thin seams in the sun, `#b2bcbe`, blue-black in shade, `#2c333d`, with pale ridges round the choir. *Game*: bright green copper (`COPPER`, `#7fae9d`), still so on 898f494db. The little spires on the west
   front cannot be judged from above; they may be green (a).
 - **It stands in a grove.** South of it, between church and Gegerfeltska villan (z 576 to 590), the ground is brown with leaves under closed crowns of large trees from x -312 to -280; west of it a green slope with bushes; north of it one very
-  big tree with a yellow-green crown about 15 m across at about (-301,552). *Game*: a sheet of dark asphalt from the walls to the street, one round lawn with two trees, and pale slabs between church and villa.
+  big tree with a yellow-green crown about 15 m across at about (-301,552). *Game*: a sheet of dark asphalt from the walls to the street, one round lawn with two trees, and pale slabs between church and villa. On 898f494db the big tree in the north and large ones in the south stand there, with lawn below; asphalt is left north of the church, slabs south of its choir.
 - **Gegerfeltska villan's roof** is pale: near-white in 2021, `#c3c8cc` to `#d3d8dc`, pale blue-green in 2025, `#bacac9`, when a scaffold with white cloth stood round the house. *Game*: blue-grey.
 
 ## Kungsladugårdsskolan (-2700,2480; row 228)

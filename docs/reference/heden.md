@@ -31,6 +31,14 @@ The long back of the third block towards the yard is cream plaster, as in the ga
 - **Trees:** a **dense grove of old trees** from the hotel to Engelbrektsgatan and Sten Sturegatan, about 905,701 to 985,639, the crowns closed over most of it, lawn at the edges; another at the corner of Södra Vägen, about 736,766 to 760,820, and a dense belt of trees on the hotel's west side. *Game*: all three are there. The grove has about twenty large trees, looser than real; since 25 December in a lawn.
 - Parking between playground and street: pale asphalt `#898f99`, white lines, full. The game has this.
 
+## The restaurant garden on the northern side, 672,378 (row 267)
+Read off the city's aerial photos of April 2021 and 2025. Game: 700,400 from 20 m up facing yaw 310; 670,372 from 100 m up, straight down, Standard on 898f494db: the white house and the flat red one stand on one bare lawn that reaches from the car park in the west to the red house in the east.
+
+- **A fenced yard**, corners about (653,366), (657,381), (665,389), (690,373) and (683,361), with a low green edge (hedge or planters, a) and full of tables: about ten rows of long tables and benches, parasols in pink and turquoise in 2025, grey and white ones in 2021. Floor pale brown, sand or boards (a); in 2021 its north-western half was grey.
+- **Awnings, in 2025 only**: a big pale one, about 12 x 7 m, in the yard along the south side of the flat house, middle (659.5,367), and a narrow one, about 4 x 8 m, between the two houses (665,358). In both years a small turquoise square roof, about 3 m, stands at (676,372). In 2021 the part east of x 678 was an empty pale floor.
+- **Round it no grass**: grey asphalt between car park, houses and yard, and south of it the gravel of the field. A pair of coloured containers stood at (690,377) in 2025.
+- Names on parasols and signs: leave them out.
+
 ## Hotel Heden, 865,620 (T40)
 **Low pitched roofs round small green yards.** Pink plaster walls, one floor and a roof; the long wing to the east in **slate grey** `#7f8b99` with small dormers and a middle part with three white-edged gables, the other wings **brown-red** `#936869`. Three yards with lawn and bushes. *Game*: one flat pinkish deck with holes, grey concrete walls with a band of windows, paved yards.
 - **Built since** (T40, `src/buildings/districts/hotel-heden.js`, `pipeline/blocks/hotel_heden.py`, `pipeline/hotel_yards.py`), from the air photo enlarged and the aerial photo of 2025: the walls are upright boards, not plaster. Nine wings, three round rooms and the entrance, each with its own roof;
