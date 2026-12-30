@@ -102,6 +102,7 @@ python3 -I pipeline/krokslatt_courts.py public/data         # lawns in the court
 python3 -I pipeline/church_yard.py public/data                # the gravel in front of the cathedral
 python3 -I pipeline/wall_colours.py public/data             # colours of villa walls, read by eye off the leaning houses in those photos (after roof_colours.py)
 python3 -I pipeline/stigberg_square.py public/data           # Stigbergstorget: paving round the kiosks, a bed of trees, two low walls; after cemetery_walls.py
+python3 -I pipeline/park_gate_square.py public/data         # Linnéplatsen: paving from the end of the street to the park, without the red crossing the map has there
 python3 -I pipeline/garden_yard.py public/data               # the wide gravel yard in Trädgårdsföreningen
 python3 -I pipeline/park_paths.py data-raw public/data       # paths and drives in parks and cemeteries as wide as the city has measured them
 python3 -I pipeline/crowns.py data-raw public/data           # evergreens and woods no map has, from the city's aerial photo; its surveyed trees; tree heights and unmapped trees seen from space
