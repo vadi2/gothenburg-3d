@@ -27,7 +27,7 @@ export const ROAD_Y = 0.14, CYCLE_Y = 0.08, PATH_Y = 0.1, SLAB_Y = 0.09; // SLAB
 const DRIVE_Y = 0.13, DRIVEWAYS = new Set(['service', 'track', 'unknown']);
 const STRAIGHT = -0.7; // two streets that leave a corner this much against each other (a cosine) go on in one line
 const UNDER_BIKES = 0.03; // m that a footpath goes down under a cycle path
-const WELL_ON = 0.2, ALONG = 4; // m inside the edge of a cycle path, from where a footpath counts as lying on it; m of its end that may do so before that end is cut off as a piece of its own
+const WELL_ON = 0.2, TOUCH = 0.9, ALONG = 4; // m inside the edge of a cycle path, from where a footpath counts as lying on it; m of its end that may do so before that end is cut off as a piece of its own; TOUCH: m outside that, where half its slabs still lie on the asphalt
 const LOW = 0.045, LOWEST = 0.1; // how far a street goes down under one of another kind (layCut), and under one for walking, which itself lies at PATH_Y
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 
@@ -354,13 +354,14 @@ function footpath(ctx, line, width, y, kind = null, s = null, rise = null, onSto
 
 /** Cuts a footpath in two wherever a cycle path runs on across it, at the point of the map that they share there. Where they share none, or it runs along inside one, a piece of its own: [{ xz, on: does it lie on a cycle path? }]. */
 function bikeCrossings(segments) {
-  const grid = new Grid(20), near = (x, z, r) => grid.near(x, z, r).length > 0;
-  const onBikes = (x, z) => grid.at(x, z).some(([ax, az, bx, bz, half]) => distSqToSegment(x, z, ax, az, bx, bz) < half * half);
+  const grid = new Grid(10), near = (x, z, r) => grid.near(x, z, r).length > 0;
+  const onBikes = (x, z, more = 0) => grid.at(x, z).some(([ax, az, bx, bz, half]) => distSqToSegment(x, z, ax, az, bx, bz) < (half + more) ** 2);
+  const touches = ({ xz }) => xz.every((x, i) => i % 2 || onBikes(x, xz[i + 1], TOUCH));
   const ways = new Map(), key = (x, z) => `${Math.round(x * 10)},${Math.round(z * 10)}`; // how many ways a bike can go from there
   for (const s of segments) if (s.c === 'cycleway' && !s.br && !s.tu) for (let i = 0, { p } = s, half = roadWidth(s) / 2 - WELL_ON; i < p.length; i += 2) {
     const k = `${p[i]},${-p[i + 1]}`, [ax, az, bx, bz] = [p[i] / 10, -p[i + 1] / 10, p[i + 2] / 10, -p[i + 3] / 10];
     ways.set(k, (ways.get(k) ?? 0) + (i && i + 2 < p.length ? 2 : 1));
-    if (i + 3 < p.length) grid.insert([ax, az, bx, bz, half], Math.min(ax, bx) - half, Math.min(az, bz) - half, Math.max(ax, bx) + half, Math.max(az, bz) + half);
+    if (i + 3 < p.length) grid.insert([ax, az, bx, bz, half], Math.min(ax, bx) - half - TOUCH, Math.min(az, bz) - half - TOUCH, Math.max(ax, bx) + half + TOUCH, Math.max(az, bz) + half + TOUCH);
   }
   return (xz) => {
     const out = [];
@@ -368,6 +369,7 @@ function bikeCrossings(segments) {
     for (let i = 2; i + 3 < xz.length; i += 2) if (ways.get(key(xz[i], xz[i + 1])) > 1) { out.push(xz.slice(from, i + 2)); from = i; }
     return (from ? [...out, xz.slice(from)] : [xz]).flatMap((part) => {
       const runs = splitRuns(finer(part, near), onBikes);
+      for (let i = 1; i + 1 < runs.length; i++) runs[i].on ||= touches(runs[i]); // between two that lie on it: it only swings out to the edge
       return runs.some(({ xz: run, on }, i) => on && ((i && i < runs.length - 1) || lengthOf(run) > ALONG)) ? runs : [{ xz: part, on: false }]; // a mere end on one is for cutBack()
     });
   };
