@@ -6,7 +6,7 @@ import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import { barsOf, between, elbowRoom } from '../src/features/elbow-room.js';
 import { furnishFields } from '../src/features/shops/table-fields.js';
-import { AISLES, LOUNGES, REACH, SCREENS, TABLES, TUBS } from '../src/yards/market-tables.js';
+import { AISLES, LOUNGES, REACH, TABLES, TUBS } from '../src/yards/market-tables.js';
 import { openCity, readLayer } from './lib/sense.mjs';
 
 let failed = 0;
@@ -32,7 +32,13 @@ check('All of the plan stands in the game', things.length === stand.length ? [] 
 const bars = stand.map((t) => barsOf(t, t.parts));
 check('No chair in another', stand.filter((t, i) => bars.some((other, k) => k < i && bars[i].some((a) => other.some((b) => between(a, b) < 0)))).map(({ x, z }) => [x, z]), stand.length);
 const screens = ctx.posts.find(({ kind }) => kind === 'field-screen'), panes = screens.items.map((s) => barsOf(s, screens.parts)[0]);
-check('No glass screen in a chair, a house or on a street', panes.filter((p) => bars.flat().some((b) => between(p, b) < 0) || [0, 0.25, 0.5, 0.75, 1].some((k) => { const x = p[0] + k * (p[2] - p[0]), z = p[1] + k * (p[3] - p[1]); return city.buildingsAt(x, z).length || city.linesAt(x, z).length; })), SCREENS.length);
+check('No glass screen in a chair, a house or on a street', panes.filter((p) => bars.flat().some((b) => between(p, b) < 0) || [0, 0.25, 0.5, 0.75, 1].some((k) => { const x = p[0] + k * (p[2] - p[0]), z = p[1] + k * (p[3] - p[1]); return city.buildingsAt(x, z).length || city.linesAt(x, z).length; })), panes.length);
+const loose = [];
+for (const m of ctx.scene.children.filter(({ name }) => /screens/.test(name))) for (let p = m.geometry.attributes.position, i = 0; i < p.count; i++) {
+  const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)], up = y - heightAt(x, z);
+  if (up < -0.05 || up > 1.4 || !panes.some((pane) => between(pane, [x, z, x, z, 0]) < 0.1)) loose.push([m.name, x, up, z]);
+}
+check('Glass screens are drawn where they are solid, and on the ground', loose, panes.length);
 check('The way through between the tables is 2.4 m wide', [...bars.flat(), ...panes].filter((b) => AISLES.some((way) => between(b, [...way, 1.2]) < -0.02)), bars.length + panes.length);
 check('Every field has at least four', [...Map.groupBy(stand, (t) => t.field)].filter(([, list]) => list.length < 4).map(([field]) => field), drawn.length);
 check('One mesh for a field', drawn.reduce((n, m) => n + m.count, 0) === stand.length ? [] : [drawn.length], drawn.length);

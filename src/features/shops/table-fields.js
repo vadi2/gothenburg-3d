@@ -84,23 +84,24 @@ export function* furnishFields(ctx, mat, paved, glass) {
 function putScreens(ctx, mat, paved, glass) {
   const { THREE } = ctx, frame = builder(THREE), pane = builder(THREE), black = '#1d1f21';
   const ground = (x, z) => { const y = ctx.heightAt(x, z); return y + paved(x, z, y); };
-  const items = SCREENS.map(([x0, z0, x1, z1]) => ({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, rot: Math.atan2(z0 - z1, x1 - x0), half: Math.hypot(x1 - x0, z1 - z0) / 2 }));
-  for (const it of items) {
-    const n = Math.max(1, Math.round((2 * it.half) / 1.5)), w = it.half / n, c = Math.cos(it.rot), s = Math.sin(it.rot);
-    for (let i = 0; i < n; i++) { // each field stands level, a little higher or lower than the next
-      const u = (2 * i + 1) * w - it.half, at = { x: it.x + u * c, z: it.z - u * s, rot: it.rot };
-      at.y = Math.max(...[-w, 0, w].map((d) => ground(at.x + d * c, at.z - d * s)));
-      frame.at(at, ground);
+  const items = [], parts = (it) => [[0.03 - it.half, 0, it.half - 0.03, 0, 0.03]];
+  for (const [x0, z0, x1, z1] of SCREENS) {
+    const long = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(long / 1.5)), w = long / n / 2, rot = Math.atan2(z0 - z1, x1 - x0), c = Math.cos(rot), s = Math.sin(rot);
+    for (let i = 0; i < n; i++) { // each panel stands level, a little higher or lower than the next
+      const k = (i + 0.5) / n, it = { x: x0 + k * (x1 - x0), z: z0 + k * (z1 - z0), y: 0, rot, half: w };
+      it.y = Math.max(...[-w, 0, w].map((d) => ground(it.x + d * c, it.z - d * s)));
+      items.push(it); ctx.furniture?.room?.add(it, parts(it));
+      frame.at(it, (x, z) => ground(it.x + x * c + z * s, it.z - x * s + z * c));
       for (const e of [-1, 1]) {
         frame.box(e * (w - 0.02) - 0.02, e * (w - 0.02) + 0.02, null, SCREEN, -0.02, 0.02, black, 1);
-        frame.box(e * (w - 0.05) - 0.05, e * (w - 0.05) + 0.05, null, 0.012, -0.2, 0.2, black, 1);
+        frame.box(e * (w - 0.05) - 0.05, e * (w - 0.05) + 0.05, null, 0.012, -0.12, 0.12, black, 1);
       }
       for (const y of [0.1, SCREEN - 0.04]) frame.box(0.04 - w, w - 0.04, y, y + 0.04, -0.02, 0.02, black, 1);
-      pane.at(at, ground);
+      pane.at(it, () => 0);
       pane.quad([[0.04 - w, 0.14, 0], [w - 0.04, 0.14, 0], [w - 0.04, SCREEN - 0.04, 0], [0.04 - w, SCREEN - 0.04, 0]], '#ffffff');
     }
   }
-  ctx.posts.push({ kind: 'field-screen', items, parts: (it) => [[-it.half, 0, it.half, 0, 0.03]] });
+  ctx.posts.push({ kind: 'field-screen', items, parts });
   const meshes = [[frame, mat, 'frames'], [pane, glass, 'glass']].map(([shape, material, name]) => {
     const mesh = new THREE.Mesh(shape.done(), material);
     mesh.name = `table-field screens, ${name}`; mesh.castShadow = shape === frame; mesh.receiveShadow = shape === frame;
