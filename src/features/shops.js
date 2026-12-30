@@ -266,7 +266,7 @@ export default {
       atlas.letters = yield* letterSheet(THREE, ctx.renderer, ctx.quality === 'cinematic');
       // Tables go between the lamps, benches and trees: see elbow-room.js. However long a slow machine takes for them.
       while (ctx.furniture && !ctx.furniture.done) yield true;
-      while (ctx.treesComing) yield true;
+      while (ctx.treesComing || ctx.trackBedsComing) yield true;
       while (ctx.streetDetails && !ctx.streetDetails.pavedAt && !ctx.streetDetails.done) yield true; // knows how high the pavements are
       while (asphalt === undefined || ctx.baysComing) yield true; // nobody sits in a parking bay
       while (ctx.postsIndexed === false) yield true; // posts.js takes one list a frame: the bollards of a square are in it
@@ -1285,8 +1285,8 @@ function* publishTables(ctx, shops, atlas, asphalt) {
     if (wanted.has(trunks.key(Math.floor(x / 8), Math.floor(z / 8)))) trunks.insert(list[i], x, z, x, z);
   }
   const streets = ctx.streetIndexJob?.result; // there once the furniture stands
-  // Trees, and what a square of its own feature has: those are not in the furniture's `room`.
-  const onSomething = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8) || /^(square-|seat$)/.test(ctx.postAt?.(x, z, 0.33)?.kind);
+  // Trees, what a square of its own feature has (those are not in the furniture's `room`), and tracks in gravel or grass.
+  const onSomething = (x, z) => trunks.near(x, z, 0.8).some((t) => Math.hypot(t.x - x, t.z - z) < 0.8) || /^(square-|seat$)/.test(ctx.postAt?.(x, z, 0.33)?.kind) || ctx.looseBedAt?.(x, z);
   // What things outside stand on, from the threshold: the ground often falls away from the wall, and kerbs, slabs and streets for walking lie on top of it.
   const paved = (x, z, y) => Math.max(ctx.floor?.above(x, z, y) ?? 0, ctx.streetDetails?.pavedAt?.(x, z) || -Infinity, asphalt?.on(x, z) || -Infinity); // below 0 in yards, where the ground is drawn a little lower
   for (const s of shops) s.level = (u, d) => { const x = s.x + s.nz * u + s.nx * d, z = s.z - s.nx * u + s.nz * d, y = ctx.heightAt(x, z); return y + paved(x, z, y) - s.y; };

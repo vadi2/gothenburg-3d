@@ -54,6 +54,7 @@ export default {
   order: 45,
   init(ctx) {
     let work = null, done = false;
+    ctx.trackBedsComing = true; // until they lie, or it is certain that they won't: shops.js sets no tables on them
     const photo = ctx.materials.use(BED_PHOTOS);
     ctx.onUpdate(() => {
       if (done) return;
@@ -61,9 +62,9 @@ export default {
         let step;
         ctx.spare(() => { step = (work ??= build(ctx, photo)).next(); return step.done || step.value; }); // true: it waits for data
         done = step?.done ?? false;
-        if (done) work = null;
+        if (done) { work = null; ctx.trackBedsComing = false; }
       } catch (err) {
-        done = true;
+        done = true; ctx.trackBedsComing = false;
         console.error('[feature track-beds]', err);
         window.__game?.errors.push(`track-beds: ${err.message}`);
       }

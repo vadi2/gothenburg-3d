@@ -2,7 +2,7 @@
 // How they look is off photographs of 2024 and the city's aerial photo of 2025 (only looked at): concrete faces, an edge of pale slabs, asphalt between them with a pale line to feel with a stick,
 // and at the Central Station roofs on one row of oxblood red steel posts down the middle, whose arms bend outwards, with strip lights under them. All heights are guesses.
 import { Grid } from '../core/spatial.js';
-import { pointInRing, ringBounds } from '../core/geo.js';
+import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
 import { createSites } from '../core/landmark-kit.js';
 
 const TOP = 0.76, DEEP = 0.4;          // m: above the ground, 0.5 over the rails; how far the faces go down into the ballast
@@ -24,7 +24,7 @@ export default {
   name: 'train-platforms',
   order: 9.4, // after the landmarks, whose walls are there by now; before canopies.js, which would put these roofs on posts at their edges
   async init(ctx) {
-    const [data, { segments }] = await Promise.all([ctx.load('train-platforms'), ctx.load('roads')]);
+    const [data, { segments }, { buildings }] = await Promise.all([ctx.load('train-platforms'), ctx.load('roads'), ctx.load('buildings')]);
     const { replace, group } = await createSites(ctx, 'train-platforms');
     for (const [x, z] of data.roofs) replace(x, z, { solid: false, reach: 400 });
     const islands = data.platforms.map((p) => island(ctx, p)), at = new Grid(10);
@@ -38,7 +38,7 @@ export default {
       return 0;
     };
     ctx.trainPlatforms = { at: over, waits: islands.flatMap(waits), islands }; // tram-platforms.js hands on the first two with its own
-    build(ctx, group, islands, data.hall.map((v) => v / 10), segments);
+    build(ctx, group, islands, data.hall.map((v) => v / 10), segments, buildings);
   },
 };
 
@@ -95,7 +95,7 @@ class Faces {
   bar(a, b, w, h, hex, lit = 0) {
     const l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1, u = ((b[2] - a[2]) / l) * (w / 2), v = (-(b[0] - a[0]) / l) * (w / 2);
     const [p, q] = [a, b].map(([x, y, z]) => [[x + u, y, z + v], [x - u, y, z - v], [x - u, y + h, z - v], [x + u, y + h, z + v]]);
-    for (let i = 0; i < 4; i++) { const k = (i + 1) % 4; this.quad(p[i], p[k], q[k], q[i], hex, lit); }
+    for (let i = 0; i < 4; i++) { const k = (i + 1) % 4; this.quad(p[k], p[i], q[i], q[k], hex, lit); }
   }
   /** A box: [middle x, foot y, middle z], its half length and width along the unit vector ux, uz and across, its height. */
   box([x, y, z], ux, uz, long, wide, h, hex, lit = 0) {
@@ -130,7 +130,7 @@ function lamplit(ctx, material) {
   return material;
 }
 
-function build(ctx, group, islands, hall, segments) {
+function build(ctx, group, islands, hall, segments, buildings) {
   const { THREE } = ctx, felt = new Faces(THREE), slabs = new Faces(THREE), asphalt = new Faces(THREE), steel = new Faces(THREE), tubes = new Faces(THREE);
   const roofs = new Grid(20), posts = [], numbers = [];
   for (const one of islands) {
@@ -138,9 +138,13 @@ function build(ctx, group, islands, hall, segments) {
     if (one.roof) roof(ctx, one, felt, steel, tubes, posts, numbers, roofs);
   }
   overConcourse(ctx, hall, felt, steel, roofs);
-  buffers(ctx, islands, segments, steel, slabs, posts);
+  ctx.trainPlatforms.stops = buffers(ctx, islands, segments, buildings, steel, slabs, posts);
   ctx.addRoof((x, z) => roofs.at(x, z).find((q) => pointInRing(x, z, q.o)) ?? null);
-  ctx.addPassRule((x, z, c) => c.kind === 'platform-edge' && ctx.player.position.y > c.data - OVER);
+  ctx.addPassRule((x, z, c) => { // the player's own height is that of the ground: bike/ground.js adds the platform
+    if (c.kind !== 'platform-edge') return false;
+    const p = ctx.player.position;
+    return p.y + ctx.trainPlatforms.at(p.x, p.z, p.y) > c.data - OVER;
+  });
   ctx.posts?.push({ kind: 'pillar', items: posts, parts: ({ part }) => [part] });
   const Lambert = THREE.MeshLambertMaterial, painted = () => lamplit(ctx, new Lambert({ vertexColors: true }));
   group.add(
@@ -274,15 +278,16 @@ function along(line, m) {
 }
 
 /** Yellow buffer stops on concrete blocks, where a track ends in the open beside the head of a platform. */
-function buffers(ctx, islands, segments, steel, slabs, posts) {
-  const rails = segments.filter((s) => s.t === 'rail' && s.c === 'standard_gauge' && !s.tu && s.p.length >= 4), key = (x, y) => `${Math.round(x)},${Math.round(y)}`, met = new Map();
+function buffers(ctx, islands, segments, buildings, steel, slabs, posts) {
+  const rails = segments.filter((s) => s.t === 'rail' && s.c === 'standard_gauge' && !s.tu && s.p.length >= 4), key = (x, y) => `${Math.round(x)},${Math.round(y)}`, met = new Map(), stops = [];
   for (const { p } of rails) for (const k of [key(p[0], p[1]), key(p.at(-2), p.at(-1))]) met.set(k, (met.get(k) ?? 0) + 1);
   for (const { p } of rails) for (const turned of [false, true]) {
     const line = Array.from({ length: p.length / 2 }, (_, i) => [p[2 * i] / 10, -p[2 * i + 1] / 10]);
     if (turned) line.reverse();
     if (met.get(key(line[0][0] * 10, -line[0][1] * 10)) > 1 || !islands.some(({ rows }) => Math.hypot(rows[0].x - line[0][0], rows[0].z - line[0][1]) < STOP_NEAR)) continue;
     let m = 0, { at, ux, uz } = along(line, m); // from the end to where one stands clear of the station's wall
-    while (m < INSIDE && [-1.4, 0, 1.4].some((o) => ctx.blockedAt(at[0] - ux - uz * o, at[1] - uz + ux * o)?.kind === 'building')) ({ at, ux, uz } = along(line, m += 0.5));
+    const [x0, z0] = at, walls = buildings.map((b) => b.r[0]).filter((q) => Math.hypot(q[0] / 10 - x0, -q[1] / 10 - z0) < 400).map(flatToXZArray); // buildings.js, which makes them obstacles, comes later
+    while (m < INSIDE && [-1.4, 0, 1.4].some((o) => walls.some((ring) => pointInRing(at[0] - ux - uz * o, at[1] - uz + ux * o, ring)))) ({ at, ux, uz } = along(line, m += 0.5));
     if (m >= INSIDE) continue;
     const ground = ctx.heightAt(...at), on = (s, o, h) => [at[0] + ux * s - uz * o, ground + h, at[1] + uz * s + ux * o];
     slabs.box(on(0.4, 0, -DEEP), ux, uz, 0.4, 1.35, DEEP + 1.15, LOOKS.face, 0.4);
@@ -292,8 +297,10 @@ function buffers(ctx, islands, segments, steel, slabs, posts) {
       steel.box(on(1.1, o, 0.25), ux, uz, 0.32, 0.08, 0.8, LOOKS.yellow, 0.4);
       steel.bar(on(2.7, o * 0.82, 0.25), on(1.3, o * 0.82, 0.95), 0.12, 0.14, LOOKS.yellow, 0.4);
     }
+    stops.push(at);
     posts.push({ x: at[0], z: at[1], y: ground, rot: 0, part: [ux * 0.4 - uz, uz * 0.4 + ux, ux * 0.4 + uz, uz * 0.4 - ux, 0.5] });
   }
+  return stops;
 }
 
 /** The numbers of the two tracks, white on black, hung across the platform. The lower one is to the south, so each face has them the other way round. */
