@@ -45,7 +45,7 @@ export const HOUSES = [
   { at: ROCK, p: [[-4.6, 30.4], [-3.8, 4.2], [-6.7, -6.6], [-3.2, -7.8], [0, 0], [51.5, 0], [50.6, 18.1], [13.5, 18.2], [14.1, 30.2]], h: 32.6, own: true }, // the castle on the rock, with its terrace: castle()
   { at: ROCK, p: [[30, 0], [30.4, -14.6], [43.2, -15.4], [46, -11.2], [46, 0]], h: 22.4, wall: TAN, roof: TAR, win: [[5.2, 8.4, 11.6, 14.8, 18.2], 3.2, 1.4, 1.7] },
   { at: ROCK, p: [[43.2, -15.4], [48.8, -19.5], [52, -15.2], [46, -11.2]], h: 22.2, wall: RED, roof: GREY, win: [[15.4, 18], 2.4, 1.3, 1.6] }, // between it and the boiler house
-  { at: ROCK, p: [[46, 0], [46, -11.2], [52, -15.2], [56, -9.9], [52, 0]], h: 15, wall: RUBBLE, roof: CONCRETE, win: [[], 3, 1, 1] }, // a low terrace under the bridge (a guess)
+  { at: ROCK, p: [[46, 0], [46, -11.2], [52, -15.2], [56, -9.9], [52, 0]], strips: [[-15.2, 14.9, 0, 16]], high: 15, wall: RUBBLE, roof: CONCRETE, win: [[], 3, 1, 1] }, // a low terrace under the bridge (a guess)
 ].map((h) => { const p = area(h.p) < 0 ? h.p.slice().reverse() : h.p; return { ...h, p, ring: h.world ?? p.map((q) => out(h.at, q)), high: h.high ?? h.h ?? Math.max(...h.strips.flatMap(([, a, , b]) => [a, b])) - 3 }; });
 
 /** Something flat on a wall that looks along -u: middle and half its width along v, two heights. */
@@ -177,7 +177,7 @@ function sugarWorks(s, ring, ground, extra, clear, gate = () => false) {
   const local = (f) => (u, v) => ground(...out(f, [u, v])), hidden = (q, y) => HOUSES.some((o) => o.high > y && inside(...out(WING, q), o.ring));
   s.at(...WING); steamHall(s, local(WING), hidden);
   s.at(...ROCK); castle(s, local(ROCK));
-  s.prism([[48.84, -19.53], [52.04, -15.23], [51.7, -14.98], [48.5, -19.28]], 20.8, 22.6, CONCRETE, CONCRETE); // pale head of the link to the boiler house
+  s.prism([[48.98, -19.63], [52.18, -15.33], [51.7, -14.98], [48.5, -19.28]], 20.8, 22.6, CONCRETE, CONCRETE); // pale head of the link to the boiler house
   // Boiler house: raised back roof; pale roof light over the big hall
   s.at(...YARD); s.box(2, 19, 10.4, 14.6, 16, 20.2, RED, TILE); s.box(57.5, 61.5, -8, -3.5, 20, 21.6, STEEL, SKY); s.box(47.4, 51.6, -5, 0.5, 19, 21.4, GREY, TAR);
   // Red covered bridge from the castle's south corner down to the boiler house

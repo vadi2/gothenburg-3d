@@ -83,7 +83,7 @@ export function castle(s, ground) {
     const clear = (t) => { const [x, y] = w.at(t, 0); return !TOWERS.some(([u, v]) => Math.max(Math.abs(x - u), Math.abs(y - v)) < WIDE + 0.5); };
     w.face(0, l, FOOT, CORNICE, RED, 0);
     // Rubble stone in blocks of uneven height, leaning a little
-    for (let t = 0, i = 0; t < l; i++) { const e = Math.min(l, t + 1.1 + (i * 37 % 11) / 10), y = BASE - 0.5 + ((i * 53 + n * 29) % 13) / 12, d = batter(FOOT), g = batter(y); s.quad(w.at(lap(t, d), FOOT, d), w.at(lap(e, d), FOOT, d), w.at(lap(e, g), y, g), w.at(lap(t, g), y, g), RUBBLE); s.quad(w.at(lap(t, g), y, g), w.at(lap(e, g), y, g), w.at(e, y, 0), w.at(t, y, 0), RUBBLE); t = e; }
+    for (let t = 0, i = 0; t < l; i++) { const e = Math.min(l, t + 1.1 + (i * 37 % 11) / 10), y = t === 0 || e === l ? BASE : BASE - 0.5 + ((i * 53 + n * 29) % 13) / 12, d = batter(FOOT), g = batter(y); s.quad(w.at(lap(t, d), FOOT, d), w.at(lap(e, d), FOOT, d), w.at(lap(e, g), y, g), w.at(lap(t, g), y, g), RUBBLE); s.quad(w.at(lap(t, g), y, g), w.at(lap(e, g), y, g), w.at(e, y, 0), w.at(t, y, 0), RUBBLE); t = e; }
     // Cornice: a stone string, two rows of white teeth, the parapet with short piers and spikes between them
     w.face(lap(0, 0.06), lap(l, 0.06), 31.4, 31.52, CONCRETE, 0.06); w.face(lap(0, 0.12), lap(l, 0.12), 32.35, CORNICE, DEEP, 0.12);
     for (const y of [31.85, 32.12]) for (let t = 0.3; t < l - 0.3; t += 0.42) w.face(t, t + 0.2, y, y + 0.14, PLASTER, 0.06);
@@ -143,7 +143,7 @@ export function castle(s, ground) {
   }
 }
 /** What stops the bike beyond the house's outline: the stairs, in the castle's frame. */
-export const STAIRS = [[-9.2, 19.8], [-3.9, 19.8], [-3.9, 21.9], [-7.2, 21.9], [-7.2, 26], [-9.2, 26]];
+export const STAIRS = [[-9.2, 19.8], [-3.9, 19.8], [-3.9, 21.9], [-7.2, 21.9], [-7.2, 26.4], [-9.2, 26.4]];
 
 // ---- The steam hall ------------------------------------------------------------------------------------------------------------------
 const L = 38, B = 15.9, EAVES = 8.6, BAY = 3.8, DOOR = 7, GABLE = 5; // which bay from the river has the door, which one the gable

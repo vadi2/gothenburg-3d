@@ -33,21 +33,22 @@ function roof(f) {
     [[[w, low, s], [e, low, s], [MID, RIDGE, ARM], [w, RIDGE, ARM]], [0, 1, 1]],
   ];
   for (const [ring, d] of faces) for (let k = 1; k + 1 < ring.length; k++) for (const [lift, hex, side] of [[THICK, TILE, d], [0, WHITE, [-d[0], -1, -d[2]]]]) f.tri(hex, ...[ring[0], ring[k], ring[k + 1]].map(([x, y, z]) => [x, y + lift, z]), side);
-  const edge = (a, b, d, deep = 0.06) => { const at = (p, y) => [p[0], p[1] + y, p[2]]; f.quad(WHITE, at(a, -deep), at(b, -deep), at(b, THICK + 0.02), at(a, THICK + 0.02), d); f.quad(WHITE, at(a, -deep), at(b, -deep), at(b, THICK + 0.02), at(a, THICK + 0.02), d.map((v) => -v)); };
+  const edge = (a, b, d, deep = 0.06) => { const at = (p, y) => [p[0], p[1] + y, p[2]]; for (const n of [d, d.map((v) => -v)]) f.quad(WHITE, at(a, -deep), at(b, -deep), at(b, THICK + 0.02), at(a, THICK + 0.02), n); };
   const [N, S, E, W] = [[0, 0, -1], [0, 0, 1], [1, 0, 0], [-1, 0, 0]];
-  edge([e, low, n], [e, low, s], E); edge([w, low, s], [e, low, s], S); edge([w, low, c], [i, low, c], N); edge([i, low, n], [i, low, DOOR.z - DOOR.w], W);
+  edge([e, low, n], [e, low, s], E); edge([w, low, s], [e, low, s], S); edge([w, low, c], [i, low, c], N); edge([i, low, n], [i, low, DOOR.z - DOOR.w], W); edge([i, low, DOOR.z - DOOR.w], [X[0], EAVE, DOOR.z - DOOR.w], S); edge([X[0], EAVE, BROW.z + BROW.w - 0.05], [X[0], EAVE, WING.z], W);
   // Broad boards along the gables
   edge([e, low, n], [MID + cut, high, n], N, 0.24); edge([i, low, n], [MID - cut, high, n], N, 0.24); edge([MID - cut, high, n], [MID + cut, high, n], N, 0.16);
   edge([w, low, s], [w, RIDGE, ARM], W, 0.24); edge([w, low, c], [w, RIDGE, ARM], W, 0.24);
   // Red sheet in the valley, ridge tiles
   const strip = (a, b, r, hex, dy) => { const l = Math.hypot(b[0] - a[0], b[2] - a[2]), u = (-(b[2] - a[2]) / l) * r, v = ((b[0] - a[0]) / l) * r, y = THICK + dy; f.quad(hex, [a[0] - u, a[1] + y, a[2] - v], [a[0] + u, a[1] + y, a[2] + v], [b[0] + u, b[1] + y, b[2] + v], [b[0] - u, b[1] + y, b[2] - v], UP); };
-  strip([X[0], EAVE, WING.z], [MID, RIDGE, ARM], 0.16, SHEET, 0.09);
+  { const k = 0.93, to = (a, b) => a + (b - a) * k; strip([X[0], EAVE, WING.z], [to(X[0], MID), to(EAVE, RIDGE), to(WING.z, ARM)], 0.16, SHEET, 0.09); } // stops short of the ridge tiles
   for (const [a, b] of [[[MID, RIDGE, back], [MID, RIDGE, ARM]], [[w, RIDGE, ARM], [MID, RIDGE, ARM]], [[e, low, s], [MID, RIDGE, ARM]], [[MID - cut, high, n], [MID, RIDGE, back]], [[MID + cut, high, n], [MID, RIDGE, back]]]) strip(a, b, 0.11, TILE, 0.025);
   // Gable walls
   const y0 = EAVE - 0.02, half = MID - X[0], at = (d) => RIDGE - d * STEEP;
   f.quad(BOARDS, [X[0], y0, Z[0]], [X[1], y0, Z[0]], [MID + cut, at(cut), Z[0]], [MID - cut, at(cut), Z[0]], N); f.tri(BOARDS, [WING.x, y0, WING.z], [WING.x, y0, Z[1]], [WING.x, RIDGE, ARM], W);
-  for (const d of [-1, 1]) ledge(f, wallBoard(MID + d * (half - 0.05), Z[0], 0, -1), WHITE, -0.34, 0.34, EAVE - 0.56, EAVE - 0.4, 0.3); // the brackets that end the eaves
-  for (const z of [WING.z + 0.1, Z[1] - 0.1]) ledge(f, wallBoard(WING.x, z, -1, 0), WHITE, -0.3, 0.3, EAVE - 0.42, EAVE - 0.28, 0.3);
+  const bracket = (P, r, y) => { ledge(f, P, WHITE, -r, r, y, y + 0.16, 0.3); f.quad(WHITE, P(-r, y, 0), P(r, y, 0), P(r, y + 0.16, 0), P(-r, y + 0.16, 0), P.n.map((v) => -v)); }; // they end the eaves and reach round the corner
+  for (const d of [-1, 1]) bracket(wallBoard(MID + d * (half - 0.05), Z[0], 0, -1), 0.34, EAVE - 0.56);
+  for (const z of [WING.z + 0.1, Z[1] - 0.1]) bracket(wallBoard(WING.x, z, -1, 0), 0.3, EAVE - 0.44);
 }
 
 /** What breaks the eaves over the veranda: a small gable over the door, a flat arch over the windows. */
@@ -60,6 +61,7 @@ function eyebrows(f) {
       const n = [0, w, s * (top - y)];
       f.quad(SHEET, P(s * w, y + 0.12, out), P(0, top + 0.12, out), P(0, top + 0.12, slope(top) + 0.3), P(s * w, y + 0.12, slope(y) + 0.3), n);
       f.quad(WHITE, P(s * w, y, out), P(0, top, out), P(0, top, x + 0.4), P(s * w, y, x + 0.1), n.map((v) => -v));
+      f.quad(WHITE, P(s * w, y, out), P(s * w, y, x + 0.1), P(s * w, y + 0.12, slope(y) + 0.3), P(s * w, y + 0.12, out), [0, 0, s]);
       for (const [u, d] of [[out, W], [out + 0.05, [1, 0, 0]]]) f.quad(WHITE, P(s * w, y - 0.12, u), P(0, top - 0.16, u), P(0, top + 0.14, u), P(s * w, y + 0.14, u), d);
     }
   }
@@ -73,10 +75,12 @@ function eyebrows(f) {
   }
 }
 
+/** The board under a window whose opening starts at y. */
+const board = (f, P, t0, t1, y) => ledge(f.fine, P, WHITE, t0, t1, y - 0.2, y - 0.1, 0.16);
 /** A window in red bars with a white frame; a shutter on each side named in `open` (-1 = left as seen from outside). */
 function pane(f, x, z, nx, nz, y, w, h, bars, { open = [], arch = false } = {}) {
   f.fine.window(x, z, nx, nz, y, w, h, { frame: WHITE, bar: RED, fw: 0.09, out: 0.07, depth: 0.09, bars, thick: 0.022, arch, lit: 0.6 });
-  const P = wallBoard(x, z, nx, nz); ledge(f.fine, P, WHITE, -w / 2 - 0.2, w / 2 + 0.2, y - 0.2, y - 0.1, 0.16);
+  const P = wallBoard(x, z, nx, nz); board(f, P, -w / 2 - 0.2, w / 2 + 0.2, y);
   for (const s of open) shutter(f, P, s * (w / 2 + 0.09 + w * 0.26), y, w * 0.5, h - (arch ? w * 0.3 : 0));
 }
 /** Two battens and a dark gap round a shutter; `t` = its middle on the board P. */
@@ -99,7 +103,7 @@ function railing(f, a, b, y0, y1) {
 function veranda(f, ground) {
   const [z0, z1] = PORCH.z, x0 = PORCH.x, x1 = X[0], post = (x, z, y0, y1, r = 0.08) => { f.walls(rect(x - r, x + r, z - r, z + r), y0, y1, WHITE); f.quad(WHITE, [x - r, y1, z - r], [x + r, y1, z - r], [x + r, y1, z + r], [x - r, y1, z + r], UP); };
   const y = FLOOR - 0.05;
-  f.quad(DECK, [x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], UP); f.quad(DARK, [x0, y - 0.3, z0], [x1, y - 0.3, z0], [x1, y - 0.3, z1], [x0, y - 0.3, z1], DOWN);
+  { const x = x1 - 0.05, z = z1 - 0.05; f.quad(DECK, [x0, y, z0], [x, y, z0], [x, y, z], [x0, y, z], UP); } // up to the white band round the house f.quad(DARK, [x0, y - 0.3, z0], [x1, y - 0.3, z0], [x1, y - 0.3, z1], [x0, y - 0.3, z1], DOWN);
   f.quad(WHITE, [x0, y - 0.3, z0], [x0, y - 0.3, z1], [x0, y + 0.02, z1], [x0, y + 0.02, z0], [-1, 0, 0]); f.quad(WHITE, [x0, y - 0.3, z0], [x1, y - 0.3, z0], [x1, y, z0], [x0, y, z0], [0, 0, -1]);
   for (const z of [z0 + 0.1, (z0 + z1) / 2, z1 - 0.1]) post(x0 + 0.09, z, ground(x0, z) - 0.3, y - 0.3);
   const rail = [x0 + 0.09, z0 + 0.09];
@@ -117,12 +121,12 @@ function station(p, f, drop, ground) {
   f.walls(ring, foot, EAVE, BOARDS); f.band(ring, foot, FLOOR - 0.28, 0.03, FIELDSTONE); f.band(ring, FLOOR - 0.28, FLOOR - 0.05, 0.05, WHITE);
   corners(f, ring.slice(0, 5), FLOOR - 0.05, EAVE - 0.1, 0.17, WHITE); // not on the inner corner
   roof(f); eyebrows(f); veranda(f, ground);
-  chimney(f, MID, -2.5, RIDGE - 0.3, RIDGE + 0.62, [0.3, 0.3], [0.3, 0.3], COVER, COVER); chimney(f, MID, -2.5, RIDGE + 0.4, RIDGE + 0.95, [0.33, 0.33], [0.33, 0.33], BRICK, COVER);
+  f.walls(rect(MID - 0.34, MID + 0.34, -2.84, -2.16), RIDGE - 0.3, RIDGE + 0.42, COVER); chimney(f, MID, -2.5, RIDGE + 0.4, RIDGE + 0.95, [0.33, 0.33], [0.33, 0.33], BRICK, COVER);
   // North end: a window with its shutters shut, one with them open, the sign
   const north = wallBoard(MID, Z[0], 0, -1); // t to the right as seen from outside: west
   pane(f, MID - 0.85, Z[0], 0, -1, sill, 0.95, 1.25, [3, 3], { open: [-1, 1] });
   for (const s of [-1, 1]) shutter(f, north, -0.74 + s * 0.24, sill, 0.47, 1.25);
-  ledge(f.fine, north, WHITE, -1.3, -0.22, sill - 0.2, sill - 0.1, 0.16); ledge(f.fine, north, WHITE, -1.3, -0.22, sill + 1.26, sill + 1.36, 0.1);
+  board(f, north, -1.3, -0.22, sill); ledge(f.fine, north, WHITE, -1.3, -0.22, sill + 1.26, sill + 1.36, 0.1);
   ledge(f, north, SHADE, -1.25, 1.25, EAVE + 0.02, EAVE + 0.42, 0.06); capitals(f.fine, (u, v, d) => north(u, EAVE + 0.09 + v, d), 'POLIS-STATION', 0.032, 0.07, BLACK);
   // Under the gable the door, under the arch two narrow windows with a shutter between them
   const door = wallBoard(X[0], DOOR.z, -1, 0);
@@ -133,7 +137,7 @@ function station(p, f, drop, ground) {
   f.fine.window(X[0], DOOR.z, -1, 0, FLOOR + 1, 0.76, 1.02, { frame: RED, bar: RED, fw: 0.06, out: 0.055, depth: 0.05, bars: [2, 3], thick: 0.03, lit: 0.6 });
   const front = wallBoard(X[0], BROW.z, -1, 0);
   for (const s of [-1, 1]) f.fine.window(X[0], BROW.z + s * 0.58, -1, 0, sill, 0.5, 1.75, { frame: WHITE, bar: RED, fw: 0.07, out: 0.06, depth: 0.09, bars: [2, 5], thick: 0.02, lit: 0.6 });
-  shutter(f, front, 0, sill, 0.56, 2.1); ledge(f.fine, front, WHITE, -0.95, 0.95, sill - 0.2, sill - 0.1, 0.16);
+  shutter(f, front, 0, sill, 0.56, 2.1); board(f, front, -0.95, 0.95, sill);
   // The arm's gable: one arched window with open shutters
   pane(f, WING.x, ARM, -1, 0, sill, 1.05, 1.75, [2, 4], { open: [-1, 1], arch: 0.4 });
   for (const x of [-2.4, 1.4]) pane(f, x, Z[1], 0, 1, sill, 0.8, 1.25, [1, 3]);
