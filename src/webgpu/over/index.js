@@ -4,7 +4,7 @@ import TEXT from './over.wgsl?raw';
 import { DEPTH } from '../layout.js';
 
 const LIGHT = 'rgba16float';
-const LAMPS = /glow|lamp|bulb/i, PANES = /glass|pane/i;
+const LAMPS = /glow|lamp|bulb/i, PANES = /glass|pane/i, FLEETING = / rain$/; // sky-rain.js's group
 
 /** A translated program with the entry `over` added: its fragment shader becomes a plain function, and we light the result. */
 export function withOver(code) {
@@ -34,7 +34,7 @@ function lookOf(o, m, glow) {
   // Brighter than a lit window: halos and points of lamps, and the small flames of bulbs.
   const gain = /lamp-glow|traffic-glow/.test(names) ? 0.4 // the film's glare does it, but far off these halos are all there is of a lamp
     : additive ? (o.isPoints || LAMPS.test(names) ? 3 : 1) : m.isPointsMaterial ? 6 : premultiplied ? 4 : 1;
-  return { GLOW: glow, GAIN: gain, GLASS: +glass, PANE: +(glass && !!m.isMeshBasicMaterial), ADDITIVE: +additive, PREMULTIPLIED: +premultiplied };
+  return { GLOW: glow, GAIN: gain, GLASS: +glass, PANE: +(glass && !!m.isMeshBasicMaterial), ADDITIVE: +additive, PREMULTIPLIED: +premultiplied, FLEETING: +FLEETING.test(names) };
 }
 
 export function createOver(device, { raster, rays, sky }) {
@@ -57,15 +57,16 @@ export function createOver(device, { raster, rays, sky }) {
       if (!module) modules.set(p.id, module = device.createShaderModule({ label: `${p.name}, over`, code: `${withOver(p.w.code)}\n${shared}` }));
       let whole = pipelineLayouts.get(p.id);
       if (!whole) pipelineLayouts.set(p.id, whole = device.createPipelineLayout({ bindGroupLayouts: [raster.frameLayout, p.objectLayout, p.layout, layout] }));
+      const look = lookOf(o, m, sky.glowUnit);
       return {
         ...wanted, layout: whole,
         vertex: { ...wanted.vertex, module },
         fragment: {
-          module, entryPoint: 'over', constants: lookOf(o, m, sky.glowUnit),
+          module, entryPoint: 'over', constants: look,
           targets: [
             { format: LIGHT, blend: { color: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'zero', dstFactor: 'one' } } },
-            // The motion: taken over where this is what is seen (w = 1 from the shader), and marked by adding 2 to w.
-            { format: LIGHT, blend: { color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'constant', dstFactor: 'one' } } },
+            // The motion: taken over where this is what is seen (w = 1 from the shader), and marked by adding 2 to w. Drops only mark, by 128.
+            { format: LIGHT, blend: { color: look.FLEETING ? { srcFactor: 'zero', dstFactor: 'one' } : { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha' }, alpha: { srcFactor: 'constant', dstFactor: 'one' } } },
           ],
         },
         depthStencil: { ...wanted.depthStencil, depthWriteEnabled: false },
