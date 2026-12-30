@@ -1,6 +1,6 @@
 """Konstepidemin's white halls: the map has one hall of 62 m; there are two in line and a third across them, up to the green-roofed house in the north (T47).
 Cut by the roof edges and heights in the city's base map (CC0); the edges between the roofs, which it leaves out, are read off the aerial photo of 2025."""
-HALL = {"e": 1, "g": None, "ro": "pitched"}
+HALL = {"e": 1, "g": None}
 
 
 def dm(points):
