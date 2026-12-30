@@ -94,7 +94,7 @@ const PLOTS = COLUMNS.flatMap(([x0, x1], c) => ROWS.flatMap(([z0, z1], r) => (c 
   const middle = (z0 + z1) / 2, sort = (c * 5 + r * 3 + side * 7) % 5 < 3 ? 'mud' : 'straw';
   return [[sort, box(a, z0, b, middle - 0.15), null, ON_YARD], [sort === 'mud' && (c + r) % 2 ? 'roughgrass' : 'mud', box(a, middle + 0.15, b, z1), null, ON_YARD]];
 }))));
-const GARDEN = box(-2036, 3446.7, -2015.8, 3480.3);
+export const GARDEN = box(-2036, 3446.7, -2015.8, 3480.3);
 
 export const GROUNDS = [
   ...SQUARE, ...SCHOOL, ...HILL_SCHOOL, ...BIG, ...SMALL, ...ROUND, ...LOOP, ...GRAVELS, ...SANDS,
