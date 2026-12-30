@@ -32,7 +32,7 @@ function build(ctx, line, high) {
     p.level = level = Math.min(level, Math.min(p.wy, p.ey) - FOOT - (HEAD - FOOT) * Math.max(0, Math.min(1, (next - p.s) / Math.max(1, next - last))));
   }
   const near = (s) => line.reduce((a, b) => (Math.abs(b.s - s) < Math.abs(a.s - s) ? b : a));
-  const soup = () => ({ pos: [], col: [] }), wet = soup(), solid = soup(), bank = soup(), gravel = soup(), slope = soup(), c = new THREE.Color(), rgb = (hex, k = 1) => c.set(hex).multiplyScalar(k).toArray();
+  const soup = () => ({ pos: [], col: [] }), wet = soup(), solid = soup(), bank = soup(), gravel = soup(), slope = soup(), slabs = soup(), c = new THREE.Color(), rgb = (hex, k = 1) => c.set(hex).multiplyScalar(k).toArray();
   /** A strip along points i to j: of each, the places a and b across it, [m to the west, height, colour]. */
   const strip = (to, from, until, a, b) => {
     for (let i = 1; i < line.length; i++) {
@@ -42,10 +42,10 @@ function build(ctx, line, high) {
       for (const [v, colour] of [pa, qb, pb, pa, qa, qb]) { to.pos.push(...v); to.col.push(...colour); }
     }
   };
-  const box = (p, along, wide, off, y0, y1, colour) => { // `off`: m from the middle of the brook to that of the box, to the west
+  const box = (p, along, wide, off, y0, y1, colour, to = solid) => { // `off`: m from the middle of the brook to that of the box, to the west
     const u = [-p.nz, p.nx], corner = (i, j) => [p.x + p.nx * (off + (j * wide) / 2) + u[0] * i * along / 2, p.z + p.nz * (off + (j * wide) / 2) + u[1] * i * along / 2];
     const [k, l, m, n] = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)], v = ([x, z], y) => [x, y, z];
-    const quad = (e, f, g, h) => { for (const w of [e, f, g, e, g, h]) { solid.pos.push(...w); solid.col.push(...colour); } };
+    const quad = (e, f, g, h) => { for (const w of [e, f, g, e, g, h]) { to.pos.push(...w); to.col.push(...colour); } };
     quad(v(k, y1), v(n, y1), v(m, y1), v(l, y1));
     for (const [e, f] of [[k, l], [l, m], [m, n], [n, k]]) quad(v(e, y0), v(e, y1), v(f, y1), v(f, y0));
   };
@@ -81,7 +81,7 @@ function build(ctx, line, high) {
   }
   for (const [s, long, wide, path] of SLABS) {
     const p = near(s), across = Math.max(wide, p.west + p.east + 0.9), top = path ? ctx.heightAt(p.x, p.z) - 0.04 : Math.max(p.wy, p.ey) + 0.07;
-    box(p, long, across, (p.west - p.east) / 2, top - (path ? 0.45 : 0.2), top, pale);
+    box(p, long, across, (p.west - p.east) / 2, top - (path ? 0.45 : 0.2), top, pale, slabs);
   }
 
   const { materials } = ctx, mesh = (name, { pos, col }, material, size = 3) => {
@@ -95,7 +95,9 @@ function build(ctx, line, high) {
     return m;
   };
   mesh('park-brook-water', wet, ctx.water.material);
-  mesh('park-brook', solid, materials.cover(new THREE.MeshLambertMaterial({ name: 'brook edges', vertexColors: true, side: THREE.DoubleSide }), 'concrete')).castShadow = true;
+  const edges = materials.cover(new THREE.MeshLambertMaterial({ name: 'brook edges', vertexColors: true, side: THREE.DoubleSide }), 'concrete');
+  mesh('park-brook', solid, edges).castShadow = true;
+  mesh('park-brook-slabs', slabs, edges).castShadow = true;
   mesh('park-brook-earth', slope, materials.cover(new THREE.MeshLambertMaterial({ name: 'brook banks', vertexColors: true, side: THREE.DoubleSide }), 'soil'));
   mesh('park-brook-gravel', gravel, materials.cover(new THREE.MeshLambertMaterial({ name: 'brook gravel', vertexColors: true, side: THREE.DoubleSide }), 'gravel'));
   mesh('park-brook-bank', bank, materials.cover(new THREE.MeshLambertMaterial({ name: 'bare earth', vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 'soil'), 4);
