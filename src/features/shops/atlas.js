@@ -1,19 +1,21 @@
-// Canvas textures for the shops: one with 188 name signs (signs.js), icons, chalk boards and awning stripes, so everything outside
+// Canvas textures for the shops: one with the name signs (signs.js), icons, chalk boards and awning stripes, so everything outside
 // the glass is one material, and one with the 28 rooms behind it.
 import { rng } from '../../core/geo.js';
 import { uploadCanvas } from '../../core/upload-canvas.js';
 import { TYPES } from './catalog.js';
-import { drawName, ICONS } from './signs.js';
+import { drawName, ICONS, nameWidth } from './signs.js';
 import { shaded } from './shade.js';
 
-const W = 2048, H = 3840;
+const W = 2048; // of the rooms
 const FRONT_W = 512, FRONT_H = 256, SIGN_W = 512, SIGN_H = 57, SQ = 128;
-const SIGNS_Y = 0, SQ_Y = SIGNS_Y + SIGN_H * 47, SQUARES = 16 * 9;
+const ACROSS = 20, SQUARES = ACROSS * 8;
+const MOST_ROWS = Math.floor((4096 - SQUARES / ACROSS * SQ) / SIGN_H); // of names: some phones take no sheet higher than 4096 px (Cinematic: 8192)
 export const STRIPES = ['#8a3a34', '#3b5a49', '#3a4c66', '#a98340', '#3b3c40'];
 export const FRONTS = ['bread', 'cafe', 'dining', 'bottles', 'clothes', 'salon', 'grocery', 'flowers', 'books', 'bikes', 'home', 'screens', 'pharmacy', 'gallery', 'office', 'lobby',
   'booths', 'kitchen', 'counter', 'shoes', 'taps', 'barber', 'gym', 'waiting', 'toys', 'pets', 'glasses', 'music'];
 const ROWS = FRONTS.length / 4;
-export const SIGN_ASPECT = SIGN_W / SIGN_H;
+export const SIGN_ASPECT = SIGN_W / SIGN_H; // of a board; the sheet has only the middle of it, with the name
+const PAD = 3; // px a drawing is pulled in, so that mipmaps don't bleed between cells
 // Kinds common enough to stand side by side get several drawings; neighbours never share one (see shops.js).
 const LOOKS = { dining: ['dining', 'booths', 'kitchen'], cafe: ['cafe', 'counter'], clothes: ['clothes', 'shoes'], bottles: ['bottles', 'taps'], salon: ['salon', 'barber'] };
 /** Floors, one bit per room in FRONTS: laid with tiles, or smooth. The others have floorboards. */
@@ -23,16 +25,29 @@ export const COOL = ['screens', 'pharmacy', 'office', 'gallery', 'gym', 'waiting
 export const SMOOTH = bits(['screens', 'pharmacy', 'gallery', 'office', 'gym', 'waiting', 'bikes', 'glasses']);
 export const looksOf = (front) => LOOKS[front] || [front];
 
+/** Where each name goes on the sheet, one beside the other in rows, the widest first: { width, rows, at: { type: [{ x, row, w }] } }. A broader typeface makes the sheet wider, not higher. */
+function placeNames(c, width = ACROSS * SQ) {
+  const at = {}, all = [], ends = [];
+  for (const [key, t] of Object.entries(TYPES)) at[key] = t.names.map((name, i) => { const place = { x: 0, row: 0, w: nameWidth(c, SIGN_W, name, t.signs[i]) }; all.push(place); return place; });
+  for (const p of all.sort((a, b) => b.w - a.w)) {
+    p.row = ends.findIndex((x) => x + p.w <= width);
+    if (p.row < 0) p.row = ends.push(0) - 1;
+    p.x = ends[p.row]; ends[p.row] += p.w;
+  }
+  return ends.length > MOST_ROWS ? placeNames(c, width + SQ) : { width, rows: ends.length, at };
+}
+
 /** Yields after each piece of a few milliseconds. `sharp`: everything twice as fine. */
 export function* buildAtlas(THREE, renderer, sharp = false) {
   const canvas = document.createElement('canvas');
   const K = sharp ? 2 : 1;
-  canvas.width = W * K; canvas.height = H * K;
+  const names = placeNames(canvas.getContext('2d')), SHEET = names.width, SQ_Y = names.rows * SIGN_H, H = SQ_Y + SQUARES / ACROSS * SQ;
+  canvas.width = SHEET * K; canvas.height = H * K;
   const g = canvas.getContext('2d'); g.scale(K, K);
-  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, SHEET, H);
 
-  // UV rect [u0, v0, u1, v1] (v up), pulled in a little so mipmaps don't bleed between cells.
-  const rect = (x, y, w, h, pad = 3) => [(x + pad) / W, 1 - (y + h - pad) / H, (x + w - pad) / W, 1 - (y + pad) / H];
+  // UV rect [u0, v0, u1, v1] (v up).
+  const rect = (x, y, w, h, pad = PAD) => [(x + pad) / SHEET, 1 - (y + h - pad) / H, (x + w - pad) / SHEET, 1 - (y + pad) / H];
   const cell = (x, y, w, h, draw) => {
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); draw(g, w, h); g.restore();
     return rect(x, y, w, h);
@@ -59,18 +74,14 @@ export function* buildAtlas(THREE, renderer, sharp = false) {
     yield;
   }
 
-  let n = 0;
   for (const [key, t] of Object.entries(TYPES)) {
     yield;
-    signs[key] = t.names.map((name, i) => {
-      if (n >= 188) throw new Error('shops: sign atlas is full');
-      const k = n++;
-      return cell((k % 4) * SIGN_W, SIGNS_Y + Math.floor(k / 4) * SIGN_H, SIGN_W, SIGN_H, (c, w, h) => drawName(c, w, h, name, t.signs[i]));
-    });
+    signs[key] = names.at[key].map(({ x, row, w }, i) => ({ uv: cell(x, row * SIGN_H, w, SIGN_H, (c, _, h) => drawName(c, w, h, t.names[i], t.signs[i], SIGN_W)),
+      part: (w - 2 * PAD) / (SIGN_W - 2 * PAD) })); // part: how much of the width of the board this is
   }
 
   let q = 0;
-  const square = (draw) => { const k = q++; if (k >= SQUARES) throw new Error('shops: icon atlas is full'); return cell((k % 16) * SQ, SQ_Y + Math.floor(k / 16) * SQ, SQ, SQ, draw); };
+  const square = (draw) => { const k = q++; if (k >= SQUARES) throw new Error('shops: icon atlas is full'); return cell((k % ACROSS) * SQ, SQ_Y + Math.floor(k / ACROSS) * SQ, SQ, SQ, draw); };
   const white = square(() => {});
   const wm = [(white[0] + white[2]) / 2, (white[1] + white[3]) / 2];
   const stripes = STRIPES.map((col) => square((c) => { c.fillStyle = col; for (let x = 0; x < SQ; x += 32) c.fillRect(x, 0, 16, SQ); }));

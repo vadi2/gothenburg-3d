@@ -7,6 +7,7 @@ import { TYPES } from './catalog.js';
 
 const HAGA = ['kafe', 'second', 'jarn', 'kafe', 'galleri', 'mode', 'bok', 'leksaker', 'blommor', 'restaurang'];
 const TOWN = ['mode', 'kafe', 'jarn', 'mode', 'bok', 'optiker', 'restaurang', 'galleri'];
+const AVENYN = ['restaurang', 'mode', 'bar', 'kafe', 'mode', 'restaurang', 'optiker', 'snabbmat'];
 const LOCAL = ['restaurang', 'frisor', 'kafe', 'livs', 'bar', 'second', 'galleri', 'blommor', 'restaurang', 'bok'];
 const EAT = ['restaurang', 'kafe', 'bar'], STAY = ['hotell', 'restaurang'], WORK = ['kontor', 'restaurang', 'galleri'];
 /** The modelled houses with shops on the ground floor, and which trades they may have. All others keep their windows as they are: churches, museums, schools and halls have large ones too. */
@@ -16,6 +17,7 @@ export const TRADES = {
   'Södra Allégatan/Husargatan': HAGA, 'Sprängkullsgatan 1': HAGA, 'Sprängkullsgatan 7-13': HAGA,
   'Stora Saluhallen': ['livs', 'bageri', 'kafe', 'blommor', 'livs', 'restaurang'],
   'Centrumhuset': TOWN, 'Corner house on Magasinsgatan': TOWN, 'Stable on Magasinsgatan': ['kafe', 'mode', 'jarn'], 'Hertziahuset': WORK, 'Sveahuset': WORK, 'Hotel Eggers': STAY, 'Göta Källare': ['hotell', 'restaurang', 'bar'], 'Hotel at Kungstorget': STAY,
+  'Kungsportsavenyn 3-17': AVENYN, 'Kungsportsavenyn 4-14': AVENYN, 'Kungsportsavenyn 16': AVENYN, 'Kungsportsavenyn 21-25': AVENYN, 'Kungsportsavenyn 29-35': AVENYN,
   'Vasaplatsen 1': LOCAL, 'Vasaplatsen 3': LOCAL, 'Vasaplatsen 6': LOCAL, 'Tomtehuset': LOCAL,
   'Vasagatan, corner house with the dome': LOCAL, 'Vasagatan, brick corner house with dark eaves': LOCAL,
   'Haga, long brick house on Linnégatan': LOCAL, 'Haga, corner house with two turrets': LOCAL, 'Järntorget, brown brick corner house': EAT, 'Fjärde Långgatan, house with the spire': LOCAL, 'Första Långgatan, corner house with the round tower': LOCAL,
