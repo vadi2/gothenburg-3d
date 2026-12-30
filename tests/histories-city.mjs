@@ -26,6 +26,9 @@ try {
     const heading = () => document.querySelector('#histories .card:not([hidden]) h2')?.textContent;
     // This page is 320 x 180: panels and signs would have no room. And a click that no card takes would land: it goes no further than here, for others use the page after this test.
     const size = ['innerWidth', 'innerHeight'].map((k) => [k, Object.getOwnPropertyDescriptor(window, k)]), stop = (e) => e.stopImmediatePropagation();
+    // The links in the lower right corner are still where 320 x 180 puts them, which would be in the upper left of 1280 x 720, on signs that are free for a player.
+    const links = ['credits-link', 'updates-link', 'contact-link'].map((id) => document.getElementById(id));
+    for (const a of links) a.style.display = 'none';
     Object.defineProperty(window, 'innerWidth', { value: 1280, configurable: true });
     Object.defineProperty(window, 'innerHeight', { value: 720, configurable: true });
     toggle.click();
@@ -99,6 +102,7 @@ try {
       canvas.removeEventListener('click', stop, true);
       toggle.click();
       for (const [k, was] of size) Object.defineProperty(window, k, was);
+      for (const a of links) a.style.display = '';
       ctx.mode = before.mode;
       Object.assign(fly, { dist: before.dist, pitch: before.pitch, yaw: before.yaw, still: false });
       fly.target.copy(before.target);
