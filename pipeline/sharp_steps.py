@@ -60,6 +60,9 @@ PLACES = [(-944, -1562, 30),    # the slope between the houses in Linnéstaden
           (2195, -2395, 30)]    # the wall between a cycle path and Kungsbackaleden
 BY_HAND = [((-3602, -2694), (-3578, -2671)),    # x, y, from and to: the rock behind the parking bays in Sanna
            ((-3625, -1932), (-3618, -1952))]    # the rock behind a shed in Klippan
+HILLS = [[(-752, -1140), (-700, -1124), (-652, -1124), (-630, -1142), (-612, -1172), (-600, -1206), (-596, -1240), (-602, -1284),    # x, y: here all the ground is the scanned one, with
+          (-626, -1288), (-656, -1298), (-684, -1326), (-728, -1326), (-752, -1300), (-756, -1220)]]    # its paths. Skansberget: the ramparts round Skansen Kronan lay up to 6 m too low
+HILL = (0.0, 4.0)  # m outside it, along which that fades
 HOLES = [(-1160, -665, -1122, -640)]  # x0, y0, x1, y1, where the ground stays as it is: the way down into the parking house by Första Långgatan, which the game's house does not have
 TILE = 400      # m: the scan is fetched in squares of that size
 
@@ -218,15 +221,16 @@ def chosen(foot, segments, water):
 
 
 def main(data, raw):
-    patches = steps(data, raw, shapely.box(*CENTRE))
+    patches = steps(data, raw, shapely.box(*CENTRE), hills=HILLS)
     round_ = [shapely.Point(x, y).buffer(r) for x, y, r in PLACES] + [shapely.LineString(line).buffer(REACH[1]) for line in BY_HAND]
     outside = steps(data, raw, shapely.union_all(round_), BY_HAND)
     assert not patches.keys() & outside.keys(), "a place lies too near the centre: the two would not fit together"
     write(data / "terrain-fine.bin", *read(data / "terrain-fine.bin"), patches | outside, N)
 
 
-def steps(data, raw, box, by_hand=None):
-    """The patches in this area by cell. With lines drawn by hand, from and to, it lies outside the centre: they get patches too, and streets and paths all keep the ground they have."""
+def steps(data, raw, box, by_hand=None, hills=()):
+    """The patches in this area by cell. With lines drawn by hand, from and to, it lies outside the centre: they get patches too, and streets and paths all keep the ground they have.
+    On the hills all the ground is as in the scan."""
     at, big, head = ground(data)
     size, cols, step = head["cell"], head["cols"], head["cell"] / N
     layer = lambda name: json.loads((data / f"{name}.json").read_text())
@@ -241,6 +245,10 @@ def steps(data, raw, box, by_hand=None):
     held = held_walls(raw, box, scan)
     foot = chosen(feet(held, houses, box, scan, at, beside), segments, water)
     foot = np.vstack([foot, *(np.linspace(a, b, 2 + int(np.hypot(b[0] - a[0], b[1] - a[1]) / 4)) for a, b in by_hand or [])])
+    hills = [shapely.Polygon(h) for h in hills]
+    for h in hills:
+        grid = np.stack(np.meshgrid(*(np.arange(a, b, ROUND) for a, b in zip(h.bounds[:2], h.bounds[2:]))), axis=-1).reshape(-1, 2)
+        foot = np.vstack([foot, grid[shapely.contains_xy(h, *grid.T)]])
     spread = np.array([[dx, dy] for dx in (-ROUND, 0, ROUND) for dy in (-ROUND, 0, ROUND)])
     cells = {tuple(c) for c in np.floor(((foot[:, None] + spread) * [1, -1] - [head["x0"], head["z0"]]) / size).astype(int).reshape(-1, 2)}
     cells = np.array(sorted((r, c) for c, r in cells))
@@ -276,10 +284,11 @@ def steps(data, raw, box, by_hand=None):
     ahead = ((p - wall[k]) * (lower[k] - wall[k])).sum(axis=1) / ASIDE
     near = (d < ASIDE) & (ahead > -BACK)
     want[near] = np.minimum(want, np.maximum(level[k], 0))[near]
-    want = paved(p, want + beside(p))  # inside a house as outside its nearest wall
+    scanned, want = want, paved(p, want + beside(p))  # inside a house as outside its nearest wall
 
     much = 1 - fade(cKDTree(foot).query(p)[0], REACH)
-    much *= 1 - fade(away, (INSIDE, INSIDE + 2))
+    house = 1 - fade(away, (INSIDE, INSIDE + 2))
+    much *= house
     much *= fade(shapely.distance(water, points), SHORE)
     much[shapely.intersects(shapely.union_all([shapely.box(*h) for h in HOLES]), points)] = 0
     if len(pit):
@@ -297,6 +306,9 @@ def steps(data, raw, box, by_hand=None):
         near = np.flatnonzero(shapely.dwithin(line, points, room + span[1]))
         keep = 1 - fade(shapely.distance(line, points[near]) - room, span)
         much[near] *= 1 - keep * (1 if by_hand or under or not laned else np.maximum(bed[near], level_lanes(line, half, at, points[near])))
+    whole = 1 - fade(shapely.distance(shapely.union_all(hills), points), HILL) if hills else np.zeros(len(p))
+    much = np.where(whole > 0, much * (1 - whole) + whole * house, much)
+    want += (scanned - want) * whole
     # Cells where next to nothing would move get no patch, and along those that have none it is 0.
     each = lambda v: v[back.ravel()].reshape(len(cells), N + 1, N + 1)
     worth = np.abs(each((want - old) * much)).max(axis=(1, 2)) > WORTH

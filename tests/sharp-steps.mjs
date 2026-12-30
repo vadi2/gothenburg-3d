@@ -29,6 +29,7 @@ for (const [name, x, z, dx, dz, step] of [
   ['Andra Långgatan, by the long building', -1500, 971, 0, -1, 0],
   ['Rosenlundsgatan, before the shops', -648, 596.5, -0.65, 0.75, 0],
   ['Klippan, the rock behind a shed', -3621.5, 1942, -1, 0, 2.5],
+  ['Skansen Kronan, the bank beside the road to its gate', -709.5, 1187, -1, 0, 1.5],
   ['Sanna, the rock behind the parking bays', -3587, 2679, 0.78, 0.62, 0.8],
 ]) {
   const at = (m) => T.heightAt(x + dx * m, z + dz * m), front = Array.from({ length: 2 * FRONT + 1 }, (_, n) => at(n / 2)), off = Math.max(...front) - Math.min(...front), up = at(-BACK) - at(0);
