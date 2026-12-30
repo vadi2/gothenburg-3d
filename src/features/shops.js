@@ -101,18 +101,24 @@ vec3 shopLamps(vec3 c) {
   float dim = 1.0 - smoothstep(0.08, 0.5, max(c.r, max(c.g, c.b)) / max(vGlow, 0.05));
   return c * (1.0 + 1.3 * dim * clamp((shopGlow - 0.4) / 0.75, 0.0, 1.0));
 }
-/** Behind a door to the flats, by the eye ray \`d\` from \`o\`: a tiled hall as wide as \`w\`, painted halfway up, with a lamp, and stairs that begin 2 m in. */
+/** Behind a door to the flats, by the eye ray \`d\` from \`o\`: a tiled hall as wide as \`w\`, painted halfway up, with a lamp, and six steps 2 m in, up to the first door. */
 vec3 shopStairs(vec3 o, vec3 d, float w, float far) {
-  const float TOP = 2.8, UP = 0.607;
+  const float TOP = 2.8, UP = 0.607, LANDING = 1.02, FOOT = 2.0, HEAD = FOOT + LANDING / UP, BACK = HEAD + 1.6;
   float tx = d.x > 1e-4 ? (w - o.x) / d.x : d.x < -1e-4 ? -o.x / d.x : 1e4, ty = d.y > 1e-4 ? (TOP - o.y) / d.y : d.y < -1e-4 ? -o.y / d.y : 1e4;
-  float rise = UP * d.z - d.y, ts = rise > 1e-4 ? (o.y + 2.0 * UP) / rise : 1e4, t = min(tx, min(ty, ts));
+  float rise = UP * d.z - d.y, ts = rise > 1e-4 ? (o.y + FOOT * UP) / rise : 1e4, tz = BACK / d.z;
+  bool flight = ts * d.z < HEAD;
+  if (!flight) ts = d.y < -1e-4 ? (LANDING - o.y) / d.y : 1e4;
+  float t = min(min(tx, tz), min(ty, ts));
   vec3 h = o + d * t, c;
-  float up = UP * max(h.z - 2.0, 0.0), corner = min(min(h.x, w - h.x), TOP - h.y);
-  if (t == tx) { // plaster over oil paint, with a dark line between them that climbs with the stairs
+  float up = clamp(UP * (h.z - FOOT), 0.0, LANDING), corner = min(min(h.x, w - h.x), TOP - h.y);
+  if (t == tx || t == tz) { // plaster over oil paint, with a dark line between them that climbs with the stairs
     float v = h.y - up;
     c = mix(vec3(0.17, 0.20, 0.15), vec3(0.55, 0.49, 0.37), smoothstep(1.28, 1.32, v)) * (1.0 - 0.6 * smoothstep(0.035, 0.015, abs(v - 1.3)));
-    corner = min(v, TOP - h.y);
-  } else if (t == ts) c = vec3(0.34, 0.33, 0.30) * mix(mix(0.45, 1.0, step(0.55, fract((h.z - 2.0) / 0.28))), 0.75, far); // light treads, risers in their own shade
+    corner = min(v, t == tz ? corner : min(TOP - h.y, BACK - h.z));
+    float side = abs(h.x - 0.5 * w);
+    if (t == tz && side < 0.55) c = side < 0.45 ? vec3(0.23, 0.13, 0.07) : vec3(0.42, 0.38, 0.29);
+  } else if (t == ts && !flight) c = vec3(0.30, 0.28, 0.25);
+  else if (t == ts) c = vec3(0.34, 0.33, 0.30) * mix(mix(0.45, 1.0, step(0.55, fract((h.z - FOOT) / 0.28))), 0.75, far); // light treads, risers in their own shade
   else if (d.y < 0.0) c = mix(vec3(0.42, 0.39, 0.33), vec3(0.13, 0.12, 0.11), mix(mod(floor(h.x * 4.0) + floor(h.z * 4.0), 2.0), 0.5, far));
   else c = mix(vec3(0.5, 0.47, 0.4), vec3(2.4, 2.1, 1.6), 1.0 - smoothstep(0.13, 0.17, length(h.xz - vec2(0.5 * w, 1.3))));
   vec3 lamp = h - vec3(0.5 * w, 2.5, 1.3);
