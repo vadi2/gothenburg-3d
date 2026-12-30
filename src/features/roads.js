@@ -28,7 +28,8 @@ export const ROAD_Y = 0.14, CYCLE_Y = 0.08, PATH_Y = 0.1, SLAB_Y = 0.09; // SLAB
 // Driveways end in the middle of streets, so they lie a little lower: their worn edges must not show there.
 const DRIVE_Y = 0.13, DRIVEWAYS = new Set(['service', 'track', 'unknown']);
 const STRAIGHT = -0.7; // two streets that leave a corner this much against each other (a cosine) go on in one line
-const UNDER_BIKES = 0.03; // m that a footpath goes down under a cycle path
+const UNDER_BIKES = 0.03, UNDER_ALONG = 0.06; // m that a footpath goes down under a cycle path, and where it runs along inside one: there each follows the ground by itself, and they may differ by a few cm
+const WELL_ON = 0.2, TOUCH = 0.5, ALONG = 4; // m inside the edge of a cycle path, from where a footpath counts as lying on it; m of its end that may do so before that end is cut off as a piece of its own; TOUCH: m outside that, where nearly half its slabs still lie on the asphalt
 const LOW = 0.045, LOWEST = 0.1; // how far a street goes down under one of another kind (layCut), and under one for walking, which itself lies at PATH_Y
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 
@@ -86,9 +87,9 @@ export default {
               if (run.on?.r === STONE_RED.pier || inYard(run)) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
               else for (const { xz } of splitRuns(cutAtEdges(run.xz, onWalk, 1), onWalk).filter((r) => !r.on)) // a street for walking is of one stone from wall to wall
-                for (const part of climbs ? [xz] : acrossBikes(xz)) later.push(() => {
-                  const clear = climbs ? part : cutBack(ctx, s, part, 0, isCycleway); // no slabs over a cycle path: that one runs on
-                  const p = footpath(ctx, clear ?? part, w, clear ? top : top - UNDER_BIKES, null, s, climbs && rise, null, part === xz ? null : xz);
+                for (const { xz: part, on: under } of climbs ? [{ xz }] : acrossBikes(xz)) later.push(() => {
+                  const clear = climbs ? part : under ? null : cutBack(ctx, s, part, 0, isCycleway); // no slabs over a cycle path: that one runs on
+                  const p = footpath(ctx, clear ?? part, w, clear ? top : top - (under ? UNDER_ALONG : UNDER_BIKES), null, s, climbs && rise, null, part === xz ? null : xz);
                   paths.push(p); seg.made = p.kind;
                   if (clear && clear !== part) paths.push(footpath(ctx, part, w, top - UNDER_BIKES, p.kind, s)); // the corners beside it, where the two meet at a slant
                   if (clear && p.kind === 6 && !openWalk(s)) paths.push(bed(p));
@@ -354,19 +355,38 @@ function footpath(ctx, line, width, y, kind = null, s = null, rise = null, onSto
   return { xz, ...(lifts && { lifts }), width, y, colors, kind };
 }
 
-/** Cuts a footpath in two wherever a cycle path runs on across it. They share a point of the map there. */
+/** Cuts a footpath in two wherever a cycle path runs on across it, at the point of the map that they share there. Where they share none, or it runs along inside one, a piece of its own: [{ xz, on: does it lie on a cycle path? }]. */
 function bikeCrossings(segments) {
+  const grid = new Grid(10), near = (x, z, r) => grid.near(x, z, r).length > 0;
+  const onBikes = (x, z, more = 0) => grid.at(x, z).some(([ax, az, bx, bz, half]) => distSqToSegment(x, z, ax, az, bx, bz) < (half + more) ** 2);
+  const touches = ({ xz }) => xz.every((x, i) => i % 2 || onBikes(x, xz[i + 1], TOUCH));
   const ways = new Map(), key = (x, z) => `${Math.round(x * 10)},${Math.round(z * 10)}`; // how many ways a bike can go from there
-  for (const { c, p, br, tu } of segments) if (c === 'cycleway' && !br && !tu) for (let i = 0; i < p.length; i += 2) {
-    const k = `${p[i]},${-p[i + 1]}`;
+  for (const s of segments) if (s.c === 'cycleway' && !s.br && !s.tu) for (let i = 0, { p } = s, half = roadWidth(s) / 2 - WELL_ON; i < p.length; i += 2) {
+    const k = `${p[i]},${-p[i + 1]}`, [ax, az, bx, bz] = [p[i] / 10, -p[i + 1] / 10, p[i + 2] / 10, -p[i + 3] / 10];
     ways.set(k, (ways.get(k) ?? 0) + (i && i + 2 < p.length ? 2 : 1));
+    if (i + 3 < p.length) grid.insert([ax, az, bx, bz, half], Math.min(ax, bx) - half - TOUCH, Math.min(az, bz) - half - TOUCH, Math.max(ax, bx) + half + TOUCH, Math.max(az, bz) + half + TOUCH);
   }
   return (xz) => {
     const out = [];
     let from = 0;
     for (let i = 2; i + 3 < xz.length; i += 2) if (ways.get(key(xz[i], xz[i + 1])) > 1) { out.push(xz.slice(from, i + 2)); from = i; }
-    return from ? [...out, xz.slice(from)] : [xz];
+    return (from ? [...out, xz.slice(from)] : [xz]).flatMap((part) => {
+      const runs = splitRuns(finer(part, near), onBikes);
+      for (let i = 1; i + 1 < runs.length; i++) runs[i].on ||= touches(runs[i]); // between two that lie on it: it only swings out to the edge
+      return runs.some(({ xz: run, on }, i) => on && ((i && i < runs.length - 1) || lengthOf(run) > ALONG)) ? runs : [{ xz: part, on: false }]; // a mere end on one is for cutBack()
+    });
   };
+}
+
+const lengthOf = (xz) => { let m = 0; for (let i = 0; i + 3 < xz.length; i += 2) m += Math.hypot(xz[i + 2] - xz[i], xz[i + 3] - xz[i + 1]); return m; };
+/** Line xz with a point every half metre on the pieces that come near something. */
+function finer(xz, near) {
+  const out = [];
+  for (let i = 0; i + 3 < xz.length; i += 2) {
+    const dx = xz[i + 2] - xz[i], dz = xz[i + 3] - xz[i + 1], len = Math.hypot(dx, dz), n = near(xz[i] + dx / 2, xz[i + 1] + dz / 2, len / 2) ? Math.ceil(len / 0.5) || 1 : 1;
+    for (let k = 0; k < n; k++) out.push(xz[i] + (dx * k) / n, xz[i + 1] + (dz * k) / n);
+  }
+  return out.length > xz.length - 2 ? Float64Array.from([...out, xz[xz.length - 2], xz[xz.length - 1]]) : xz;
 }
 
 const pieces = ({ xz, width }, kind) => Array.from({ length: xz.length / 2 - 1 }, (_, k) => footpathColor(...xz.subarray(2 * k, 2 * k + 4), width, kind));
