@@ -33,9 +33,7 @@ const DEEP = [[2586, 1621], [2357, 1432], [2342, 1371], [2141, 1004], [2632, 131
 // ../extrude.js). It has or gets one elsewhere.
 const NO_DOOR = [[2443, 1110, 2442, 1105], [2068, 1433, 2065, 1431], [2233, 1245, 2239, 1243], [2480, 1369, 2476, 1364], [2416, 1108, 2421, 1106], [2574, 1207, 2578, 1212],
   [2151, 1060, 2143, 1058.8], // the round bay stands there
-  [-1008, 2713, -1011.5, 2709], // the Botanical Garden's hut under plants, behind a hedge (T60)
-  [236, -1469, 217.3, -1436.1], // Ringön's stone yard: pallets of stone stand against that wall
-  [-379, 588, -383.1, 601.7]]; // a gable on the edge of a terrace, with the surveyed railing before it
+  [-1008, 2713, -1011.5, 2709]]; // the Botanical Garden's hut under plants, behind a hedge (T60)
 
 export function settle(buildings) {
   for (const b of buildings) {
