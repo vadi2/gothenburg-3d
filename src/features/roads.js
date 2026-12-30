@@ -25,6 +25,7 @@ export const ROAD_Y = 0.14, CYCLE_Y = 0.08, PATH_Y = 0.1, SLAB_Y = 0.09; // SLAB
 // Driveways end in the middle of streets, so they lie a little lower: their worn edges must not show there.
 const DRIVE_Y = 0.13, DRIVEWAYS = new Set(['service', 'track', 'unknown']);
 const STRAIGHT = -0.7; // two streets that leave a corner this much against each other (a cosine) go on in one line
+const UNDER_BIKES = 0.03; // m that a footpath goes down under a cycle path
 const LOW = 0.045, LOWEST = 0.1; // how far a street goes down under one of another kind (layCut), and under one for walking, which itself lies at PATH_Y
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track']);
 
@@ -81,7 +82,14 @@ export default {
               if (run.on?.r === STONE_RED.pier || inYard(run)) continue; // the pier's bands would break at the ribbon, which lies higher; in a gravel yard nobody sees a path
               if (run.on) paths.push({ xz: run.xz, width: w, y: top, color: run.on });
               else for (const { xz } of splitRuns(cutAtEdges(run.xz, onWalk, 1), onWalk).filter((r) => !r.on)) // a street for walking is of one stone from wall to wall
-                later.push(() => { const p = footpath(ctx, xz, w, top, null, s, climbs && rise); paths.push(p); seg.made = p.kind; if (p.kind === 6 && !openWalk(s)) paths.push(bed(p)); });
+                later.push(() => {
+                  const clear = climbs ? xz : cutBack(ctx, s, xz, 0, isCycleway); // no slabs over a cycle path: that one runs on
+                  if (!clear) return;
+                  const p = footpath(ctx, clear, w, top, null, s, climbs && rise);
+                  paths.push(p); seg.made = p.kind;
+                  if (clear !== xz) paths.push(footpath(ctx, xz, w, top - UNDER_BIKES, p.kind, s)); // the corners beside it, where the two meet at a slant
+                  if (p.kind === 6 && !openWalk(s)) paths.push(bed(p));
+                });
             }
           } else if (s.c === 'cycleway') { // along a street for walking, bikes share the stones
             for (const run of splitRuns(line, onWalk)) if (!run.on) {
@@ -222,6 +230,7 @@ function bends(streets) { // each [line, width, stone, whole]. whole: paved from
   return out;
 }
 
+const isCycleway = (seg) => seg.cls === 'cycleway';
 const isStone = (seg) => !!(settStreet(seg.way) || carriagewayRed(seg.way)), isStoneStreet = (seg) => isStone(seg) && !DRIVEWAYS.has(seg.cls), isAsphalt = (seg) => KERBED.has(seg.cls) && !isStone(seg);
 /** Street s without the ends that lie on a street of another kind, of setts or pavers or of asphalt, where they would show: they begin in its middle. Only as far as
  * this width of it lies there, and not at an end x, z where stays([x, z]) says so. round: a gap in the bend
