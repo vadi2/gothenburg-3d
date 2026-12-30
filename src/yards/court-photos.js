@@ -1,6 +1,6 @@
 // Which photographed ground lies on the courts, playgrounds and paths of features/far-yards.js. Their lists say only a colour, so it is read off that; a photo is 1 on average and leaves the colour as it is.
-export const COURT_PHOTOS = ['asphalt-worn', 'gravel', 'soil', 'lawn', 'concrete-slabs', 'asphalt-new'];
-const HARD = 0, GRIT = 1, SOIL = 2, GRASS = 3, SLABS = 4, RUBBER = 5; // HARD: asphalt and concrete. RUBBER: fine and even; on blue `asphalt-worn` looks like water. GRIT: sand and gravel; `soil` is too coarse for sand, it looks like wood chips
+export const COURT_PHOTOS = ['asphalt-worn', 'gravel', 'soil', 'lawn', 'concrete-slabs', 'asphalt-new', 'ballast'];
+const HARD = 0, GRIT = 1, SOIL = 2, GRASS = 3, SLABS = 4, RUBBER = 5, BALLAST = 6; // HARD: asphalt and concrete. RUBBER: fine and even; on blue `asphalt-worn` looks like water. GRIT: sand and gravel; `soil` is too coarse for sand, it looks like wood chips
 
 // Colours that the rule below gets wrong, by what the lists call them.
 const KNOWN = {
@@ -20,7 +20,7 @@ const KNOWN = {
   '#625f5b': GRIT, '#686c70': GRIT, // broken stone where a hall stood in Hökälla, and the yard by the harbour railway at Pölsebo
   '#6e6e70': GRIT, // grey gravel under the boats at Långedrag and the cars at Käringberget
   '#87726b': SLABS, // the reddish court at Robertshöjd
-  '#77736f': GRIT, '#99958f': GRIT, // crushed stone between the tracks at Sävenäs, and the gravel road there
+  '#77736f': BALLAST, '#99958f': GRIT, // broken stone between the tracks at Sävenäs, and the gravel road there
   '#b9a066': RUBBER,
   '#77736b': SLABS, '#77736d': SLABS, '#a59c8a': SLABS, '#a59f94': SLABS, '#b3aa9a': SLABS, '#8d8790': SLABS, '#86756d': SLABS, '#9c877a': SLABS,
   '#978a78': SLABS, '#8a837a': SLABS, '#8f7466': SLABS, '#8f877a': SLABS,

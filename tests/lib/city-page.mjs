@@ -119,6 +119,8 @@ export async function cityPage({ x = 0, z = 0, t = null, draws = false } = {}) {
     if (draws && lost) throw new Error('this page cannot draw any more: a test without draws: true has used it');
     if (!draws && !lost) {
       const gl = ctx.renderer.getContext();
+      // Tests read the shapes, and of many only the graphics card has the numbers (src/core/one-copy.js): asked for, they come back and stay.
+      ctx.scene.traverse(({ geometry: g }) => { if (g) for (const a of [g.index, ...Object.values(g.attributes)]) void (a?.data ?? a)?.array; });
       ctx.renderer.forceContextLoss();
       gl.readPixels = () => { throw new Error('nothing is drawn on this page: a test that draws says cityPage({ draws: true })'); };
     }

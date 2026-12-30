@@ -1,7 +1,7 @@
 // The streets are as wide as measured (pipeline/street_widths.py), and nothing has taken that away again: the widths, the lanes and the setts are in the data, no
 // street changes its width in a square step where nothing joins it, none that is wider than usual runs into a house, and the lines
 // and the traffic agree about the lanes. No browser, a second. Usage: node tests/street-widths.mjs
-import { driveAt, laneCount, linesOf, ROAD_WIDTH, roadWidth, wornLanes } from '../src/core/road-width.js';
+import { driveAt, highwayLanes, isHighway, laneCount, linesOf, ROAD_WIDTH, roadWidth, wornLanes } from '../src/core/road-width.js';
 import { E6, STREETS } from '../src/core/beyond-edge.js';
 import { OPEN_CLASSES } from '../src/core/passage-search.js';
 import { paverStreet, stoneStreet } from '../src/core/street-stone.js';
@@ -71,7 +71,8 @@ const lines = (s) => linesOf(s).map((l) => +l.off.toFixed(2)).join(), wide = (w,
 check('one lane has no line down its middle', lines(wide(5.5, { ow: 1 })) === '');
 check('two lanes one way have one line', lines(wide(7.8, { ow: 1, ln: 2 })) === '0');
 check('no more lanes than fit', laneCount(wide(5.5, { ln: 3 })) === 2);
-const onPaint = streets.filter((s) => (s.ow ? wornLanes(s).at : [driveAt(s)]).some((at) => linesOf(s).some((l) => Math.abs(l.off - at) < 0.9)));
+const highwayAt = ({ lanes, lane, off }) => Array.from({ length: lanes }, (_, i) => off + (i + 0.5 - lanes / 2) * lane); // where traffic.js drives there
+const onPaint = streets.filter((s) => (isHighway(s) ? highwayAt(highwayLanes(s)) : s.ow ? wornLanes(s).at : [driveAt(s)]).some((at) => linesOf(s).some((l) => Math.abs(l.off - at) < 0.9)));
 check('nobody drives on the line between two lanes', !onPaint.length, onPaint.slice(0, 5).map((s) => s.n ?? s.c).join('; '));
 const over = streets.filter((s) => s.w && !s.ow && driveAt(s) + 0.9 > roadWidth(s) / 2 + 0.2);
 check('cars keep off the pavement', !over.length, over.slice(0, 5).map((s) => s.n ?? s.c).join('; '));
