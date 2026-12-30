@@ -109,10 +109,11 @@ def streets(roads, play, frame):
     names, kept, rest = list(STREETS), {}, []
     small, near = names.index("unclassified"), {k: play.buffer(LINED.get(k, MINOR)).union(LIVED) for k in names}
     for g, subtype, cls, flags, made in zip(*(roads[k] for k in COLUMNS["segments"])):
-        if subtype != "road" or cls not in WIDTH and cls not in PATHS or play.contains(g):
+        steps = cls == "steps" and g.intersects(LIVED)  # drawn as the walk that they are part of
+        if subtype != "road" or cls not in WIDTH and cls not in PATHS and not steps or play.contains(g):
             continue
         ground = made[0].get("value") if made else None
-        walk = cls in PATHS and g.intersects(LIVED) and (cls in WALKS if ground in (None, "unknown") else ground not in LOOSE)
+        walk = steps or cls in PATHS and g.intersects(LIVED) and (cls in WALKS if ground in (None, "unknown") else ground not in LOOSE)
         # Fractions of the length where something begins or ends
         rules = [(*span(f), set(f.get("values") or ())) for f in flags or []]
         cuts = sorted({0, 1, *(v for a, b, _ in rules for v in (a, b))})
