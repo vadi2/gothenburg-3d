@@ -3,7 +3,7 @@ between the nursery's houses; the terrace of the café; and the two rose gardens
 The map only has the middle lines of its paths. Outlines read off the city's aerial photo of 2025 (Göteborgs Stad, CC0), lawns from the map.
 
 Usage: python3 -I pipeline/garden_yard.py [DATA_DIR]   (default: public/data)
-Run after build_city.py and before gravel_tone.py; needs shapely. Running it twice changes nothing.
+Run after build_city.py and small_parks.py, which redraws paths of the garden, and before gravel_tone.py; needs shapely. Running it twice changes nothing.
 """
 import json, pathlib, sys
 
@@ -29,8 +29,10 @@ TERRACE = [(532.2, 66.4), (526.4, 68), (525.4, 74), (526.4, 80.4), (530, 84), (5
 BORDER = [(574.8, 100.4), (611.6, 75), (614.8, 79.6), (577.4, 104.4)]  # a wide bed of perennials along the roses, in the south-east
 ROSE_BED = 14  # "yard" of a bed without perennials, src/features/park-beds.js
 # The rose gardens: an outline round the paths of each, points in the lawns between them, and what a bed is: "bare" soil (src/yards/park.js sets the roses), or perennials with roses among them.
-ROSES = [([(545, 96), (549, 78), (583, 45), (608, 40), (620, 53), (614, 78), (572, 104), (556, 108)], [(579, 75), (570.6, 103.8), (564.7, 107.1)], ROSE_BED),
+ROSES = [([(545, 96), (549, 78), (583, 45), (608, 40), (620, 53), (614, 78), (572, 104), (556, 108)], [(579, 75)], ROSE_BED),
          ([(573, 158), (584, 146), (612, 143), (626, 160), (622, 186), (594, 204), (575, 184)], [(593, 162), (576, 166), (587, 190)], None)]
+HEDGED = [(571, 101.4), (563.1, 106.6), (569.7, 117.3), (577.7, 112)]  # the small garden east of the Palm House: gravel, and four beds inside its hedge (src/yards/rose-garden.js)
+HEDGE = 1.1  # m, with the gap to the beds
 HALF, WIDE, EDGE, LEAST = 0.75, 2, 0.2, 3  # m: half a path between rose beds and half any other (gardenPath in src/core/garden.js), gravel beside it; m2 of the smallest bed
 
 
@@ -75,10 +77,13 @@ def main(data):
     border = Polygon(BORDER)
     border_beds = border.difference(unary_union([p.buffer(half(p, Polygon(ROSES[0][0])) + EDGE) for p in paths]))
     beds = [(b, None) for b in getattr(border_beds, "geoms", [border_beds]) if b.area > LEAST]
+    hedged = Polygon(HEDGED)
+    within = hedged.buffer(-HEDGE, join_style="mitre").difference(unary_union([p.buffer(HALF) for p in paths]))
+    beds += [(b, None) for b in getattr(within, "geoms", [within]) if b.area > LEAST]
     for ring, lawn, mark in ROSES:
         gravel, more = rose_garden(paths, [w for w in ponds if w.intersects(Polygon(ring))], ring, lawn, mark)
-        parts += [gravel]
-        beds += [(b, m) for b, m in more if not border.contains(b.centroid)]
+        parts += [gravel.union(hedged) if gravel.intersects(hedged) else gravel]
+        beds += [(b, m) for b, m in more if not border.contains(b.centroid) and not hedged.contains(b.centroid)]
     north_up = lambda p: transform(p, lambda c: c * [1, -1])
     parts = parts[:-len(ROSES)] + [north_up(p) for p in parts[-len(ROSES):]] + [Polygon([(x, -z) for x, z in ring]) for ring in (NURSERY, TERRACE)]
     ours = unary_union([outline, *(Polygon(p.exterior) for p in parts)])

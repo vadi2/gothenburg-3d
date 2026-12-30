@@ -57,6 +57,13 @@ MADE, THICK, HIGH = "concrete", 4, 5  # as cemetery-walls.js calls it; dm; dm ab
 # in the yard nothing but white lines shows where people run, see src/yards/entrance-ground.js.
 BASIN = [(-1668, 3071.8), (-1640, 3067.3), (-1577.5, 3057.8), (-1582.6, 3069), (-1606, 3114), (-1607.5, 3117), (-1619.4, 3140), (-1624.2, 3149), (-1636, 3130), (-1662.6, 3089.3), (-1668, 3071.8)]
 PATHS = {
+    # Trädgårdsföreningen: along the villa, clear of the round beds, and in between the rose beds, not over their ends
+    (3976, -2308, 5911, -473): [(397.6, 230.8), (392.4, 225), (389.5, 221.5), (388.3, 217.4), (387.9, 213.9), (388.5, 210.4), (390.2, 205), (395.1, 192.7), (398.9, 183.2), (403.2, 174.7), (413, 163.3), (418.9, 159.6), (432.3, 149.1), (443, 142.5), (451.9, 136.7), (456.1, 134.5), (462.1, 131.9), (467.3, 129.9), (472.9, 128.3), (478.1, 126.6), (482.9, 124.7), (485, 123.9), (493, 120.3), (495, 119.2), (502.5, 115.2), (513.2, 115.8), (518.2, 118.2), (522.5, 125)],
+    (6096, -79, 6011, -568): [(609.6, 7.9), (609.5, 16), (609, 18.3), (608.5, 21.2), (610.2, 25.4), (612.7, 28.7), (613.2, 31.1), (610, 33.1), (607.2, 34.7), (604.5, 43)],
+    # the small hedged garden by the side house of the Palm House: in by the north-west, out by the south-east, and no way through its other two sides
+    (5658, -1027, 5699, -1083): [(565.8, 102.7), (567.4, 104), (570.2, 109.3), (572.7, 114.5), (573.6, 116.3)],
+    (5644, -1123, 5751, -1045): [(567.6, 111), (570.2, 109.3), (572.8, 107.6)],
+    (5681, -1096, 6267, -651): [(577, 107.3), (596.9, 93.9), (614.4, 82.1), (620.9, 77.4), (623.7, 73.2), (625.5, 69.4), (626.7, 65.1)],
     # above the wall at the foot of Skansberget, not through the hedge on it
     (-5919, -12244, -5962, -12954): [(-591.9, 1224.4), (-589.6, 1230.6), (-587.9, 1235.2), (-587.4, 1238), (-587.6, 1243.8), (-588.6, 1253.2), (-589.6, 1258), (-591, 1265.9), (-592.7, 1281), (-593.4, 1290), (-596.2, 1295.4)],
     (-16149, -31260, -15884, -30688): [*BASIN[7:], *BASIN[1:3]],
@@ -90,12 +97,16 @@ PATHS = {
 CUT, LANES_END = (-15783, -30979, -16946, -32186), (-1560.4, 3137)
 PLOTS = (-1158, 3468)  # the kitchen gardens in Änggården: the shade of the wood on them had been taken for evergreens
 PAVED = [[(-1571.9, 3046.1), (-1577, 3052.5)], [(-1624.3, 3176.9), (-1624.2, 3189.3)]]  # both ends of the walk, across the pavement and the lane: asphalt
-CROSSED = [[(1371.5, -572.5), (1366, -577), (1352, -588), (1344, -594.4), (1335, -602.5)], [(1351, -588.8), (1340, -578), (1330, -568), (1321.5, -560.5)], [(-223.9, -41), (-223.2, -38), (-222.5, -35.5), (-218.5, -20.7)]]  # two gravel paths of the walled cemetery by the railway at Svingeln, by the photo: its graves stand along them; and the way out of the garden in Kronhusparken
+CROSSED = [[(1371.5, -572.5), (1366, -577), (1352, -588), (1344, -594.4), (1335, -602.5)], [(1351, -588.8), (1340, -578), (1330, -568), (1321.5, -560.5)], [(-223.9, -41), (-223.2, -38), (-222.5, -35.5), (-218.5, -20.7)],  # two gravel paths of the walled cemetery by the railway at Svingeln, by the photo: its graves stand along them; and the way out of the garden in Kronhusparken
+           [(572, 99.6), (580.7, 93.6), (588.6, 88.2), (596.4, 82.8), (608.9, 74.2), (611.2, 71.8), (612.9, 69.4), (614.1, 67), (615.3, 62.4), (615.2, 59.9), (614.6, 56.5), (613.1, 53.4), (611, 50.4), (608.4, 48.3), (606.1, 46.9), (604.1, 46), (600.7, 45.5), (597.3, 45.5), (593.6, 46.4), (591.1, 47.3)],  # Trädgårdsföreningen: the outer ring of the rose garden, and below it the way in from the north-east, the lane by the villa and what goes on from it: of their own, for the widths of core/garden.js
+           [(604.5, 43), (603.7, 46), (603, 48.8), (602.2, 51.9), (601.1, 56.8)],
+           [(522.5, 125), (523.5, 122.5), (528, 120.6), (532, 117.2), (536, 114.6), (539.2, 111.6), (542.4, 108.5)],
+           [(542.4, 108.5), (547.4, 113.3), (559.3, 105.3), (561.2, 103.9), (564.3, 103.5), (565.8, 102.7), (572, 99.6)]]
 BIRCHES = [(-1655, 3090), (-1640, 3070), (-1613, 3066), (-1600, 3086), (-1613, 3114), (-1636, 3118)]  # weeping birches round the basin, older than the park
 MORE = [(-1649.8, 3090.2)]
 FELLED = [(-1579.2, 3100.4), (-1589.6, 3120.4), (-1620, 2363.6), (-1640, 2204.8), (-651.6, 2740.4), (-650, 2745.2),
-          (2314.4, 2783.6), (2324.4, 2802.4), (2328.4, 2816.4), (2339.6, 2834.4), (2351.6, 2863.6), (2358.4, 2878.4), (3794.4, -510.4), (3799.2, -500.8)]
-# On the lane and beside it, in the pens, on the lawn by Botaniska's glasshouses, on bare ground between railway and motorway, and in a car park: nothing stands there
+          (2314.4, 2783.6), (2324.4, 2802.4), (2328.4, 2816.4), (2339.6, 2834.4), (2351.6, 2863.6), (2358.4, 2878.4), (3794.4, -510.4), (3799.2, -500.8), (564, 80), (568.4, 86.8)]
+# On the lane and beside it, in the pens, on the lawn by Botaniska's glasshouses, on bare ground between railway and motorway, in a car park, and by the channel in Trädgårdsföreningen: nothing stands there
 
 # Woods up to the street and the plots, where the map's wood ends too early, and gaps in it. The western side of Sanna is the edge of the map.
 WOODS = {
