@@ -25,6 +25,8 @@ const HOUSES = [[130, -405, 'squareLong', 11.1, 2], [118, -386, 'squareWhite', 8
 const box = (skin, walls, at, more) => ({ at, skin, walls, ...more });
 const RED = '#b0665f', GREY = '#5f6567', VENTS = { rows: 3, fill: 0.55 };
 
+/** Fields of solar panels, as `solar` in panels.js reads them: glass at the northern end of the slope to the street, then panels. */
+export const PANELS = [[-554, 422, ['21.3:24.7,-3.9:-0.9,#8fb5a8', '15.9:19.3,-3.9:-0.9,#8fb5a8', ...[[10.7, 14.6], [5.6, 9.6], [0.6, 4.4], [-4.7, -0.9], [-18.4, -14.4], [-23.5, -19.6]].map(([a, b]) => `${a}:${b},-3.9:-0.9`)].join(' ')]];
 // [x east, z south of the middle of the box round the house, what is set]
 const ROOFS = [
   // Flat red sheet round two yards, two hipped roofs of tiles across it, and a terrace with a glass roof.
@@ -32,7 +34,7 @@ const ROOFS = [
     box('redTile', 0.3, [-572.6, 399, -562.7, 399, -562.7, 403, -572.6, 403], { rise: 1.7, hip: [0.2, 0] }), box('redTile', 0.3, [-572.6, 421, -562.7, 421, -562.7, 427.4, -572.6, 427.4], { rise: 2.4, hip: [0.3, 0] }),
     box('drab', 0.12, [-572.2, 427.8, -562.7, 427.8, -562.7, 440, -572.2, 440]), box('glass', 2.3, [-566.4, 431.2, -562.7, 431.2, -562.7, 438, -566.4, 438], { rise: 0.3 })] }],
   // East of it the long tiled house: glass at the northern end of its slope to the street, then solar panels.
-  [-554, 421.6, { solar: ['21.3:24.7,-3.9:-0.9,#8fb5a8', '15.9:19.3,-3.9:-0.9,#8fb5a8', ...[[10.7, 14.6], [5.6, 9.6], [0.6, 4.4], [-4.7, -0.9], [-18.4, -14.4], [-23.5, -19.6]].map(([a, b]) => `${a}:${b},-3.9:-0.9`)].join(' ') }],
+  [PANELS[0][0], PANELS[0][1], { solar: PANELS[0][2] }],
   // Skånegatan: its north-east side stands a little higher; between two walls three rows of white fans and a few vents.
   [866.6, 463.15, { rc: GREY, works: [
     box('slate', 1.2, [859.5, 437.6, 870.6, 429.2, 900.4, 467.2, 886, 478.4]), box('dark', 0.15, [853, 462, 865.6, 452.8, 873.4, 463.4, 860.6, 473.4]), box('white', 1, [855.4, 465, 864.4, 458.2, 869.8, 465.6, 860.8, 472.4], VENTS),
