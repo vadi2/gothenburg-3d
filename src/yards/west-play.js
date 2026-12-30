@@ -1,9 +1,11 @@
 // Playgrounds in the west of the city (T46), after the city's aerial photo of 2025, to about half a metre: rubber in the colours it has there, sand, gravel, paving.
 // Where the things stand is seen; from above it is often a guess which sort each is. The lawns round them: pipeline/small_parks.py.
 import { playPlaces } from './kalltorp-play.js';
+import { BEACH_GRAVEL, BEACH_SAND } from '../bridges/sannegarden-beach.js';
 
 /** For BESIDE in features/pitches.js: surface and outline in metres, east and south. They lie on one another, and the later is seen. */
 export const WEST_GROUND = [
+  ['greygravel', BEACH_GRAVEL], ['beachsand', BEACH_SAND], // the beach in Sannegårdshamnen
   // between Salterigatan and Pölsebogatan, Eriksberg
   ['sand', [[-3891.9, 1018.4], [-3889.5, 1017.1], [-3885.6, 1016.9], [-3884.3, 1018.4], [-3882.8, 1022.4], [-3883.3, 1026.1], [-3885.6, 1028.7], [-3888.2, 1031.8], [-3890.8, 1030.4], [-3892.0, 1027.4], [-3893.7, 1022.7]]],
   ['sand', [[-3877.1, 1015.8], [-3874.1, 1014.1], [-3869.8, 1014.5], [-3866.8, 1017.5], [-3866.5, 1026.5], [-3864.7, 1028.7], [-3873.2, 1036.8], [-3880.9, 1043.2], [-3883.3, 1041.5], [-3882.2, 1040.2], [-3877.5, 1035.1], [-3876.1, 1029.5], [-3876.0, 1024.8], [-3877.1, 1022.4], [-3877.9, 1018.8]]],
@@ -92,6 +94,7 @@ export const WEST_GROUND = [
 ];
 
 const PLACES = [
+  { things: [['tower', -2316, 271.3, 0.2, 0.4, 'blue']], edge: [] }, // on the beach in Sannegårdshamnen
   { things: [['tower', -3889.0, 1021.8, 0.3, 0.4, 1], ['pyramid', -3881.1, 1030.4, 0, 0.5, 0], ['rocker', -3880.5, 1018.4, 0.4, 0.4, 2], ['nest', -3873.2, 1017.5, 1.2, 0.5, 1], ['swings', -3870.5, 1026.9, 1.1, 0.3, 3], ['logs', -3872.8, 1033.8, 0.6, 0.5, 3], ['tower', -3851.0, 1012.8, -0.4, 0.6, 2], ['rocker', -3854.0, 1017.5, 0.5, 0.7, 0]], edge: [] }, // between Salterigatan and Pölsebogatan, Eriksberg
   { things: [['tower', -3598.7, 1043.4, 0.2, 0.4, 1], ['swings', -3576.4, 1037.4, 1.5, 0.3, 3], ['rocker', -3592.6, 1038.9, 0.4, 0.5, 0], ['rocker', -3592.6, 1043.4, 1, 0.6, 2], ['nest', -3582.5, 1050.9, 0.2, 0.4, 2]], edge: [] }, // behind Astris Gata, Eriksberg
   { things: [['pyramid', -2837.0, 2215.9, 0, 0.5, 1], ['tower', -2844.7, 2197.0, 0.5, 0.4, 1], ['swings', -2810.0, 2219.1, 0.65, 0.3, 3], ['rocker', -2815.2, 2222.4, 0.4, 0.6, 2], ['rocker', -2847.9, 2195.7, 0.8, 0.4, 0]], edge: [] }, // the park at Gröna Vallen, Majorna

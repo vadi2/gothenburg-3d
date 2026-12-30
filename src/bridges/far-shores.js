@@ -36,7 +36,10 @@ const STRETCHES = [
   ['rock', -4904.1, -2338.6, -4914.6, -2362.9],
   ['sand', -4914.6, -2362.9, -4927.3, -2368.2, -4953.1, -2364],
   ['rock', -4953.1, -2364, -4958.1, -2357.2, -4956.5, -2339.7, -4993, -2334.7, -5002.1, -2346.2],
-  // In the city itself: the basin below the railway's bridges at Marieholm, concrete all round, and laid stones from there on under the bridges.
+  // In the city itself: Sannegårdshamnen south of the bridge, a small beach and laid stones (sannegarden-beach.js).
+  ['shingle', -2343.5, -254.1, -2339.2, -259.4, -2335.4, -279, -2331.4, -289.6],
+  ['stones', -2331.4, -289.6, -2319.3, -321.6, -2320.3, -329.9, -2319.8, -338.5, -2320.9, -343.9, -2319.8, -348.9, -2319.2, -354.9, -2321.1, -357.1, -2323.5, -364, -2323.7, -375.5, -2325, -383, -2323.4, -393.1, -2321.4, -398.6, -2321.5, -416.1, -2322.1, -422.3, -2323.7, -428.2, -2323.1, -429.5, -2320.4, -430.5],
+  // The basin below the railway's bridges at Marieholm, concrete all round, and laid stones from there on under the bridges.
   ['quay', 1441.5, 2216.3, 1446.7, 2231.3, 1356.4, 2262.3, 1375.9, 2319, 1406.7, 2308.1, 1417.6, 2339.8, 1422.5, 2354.2, 1391.3, 2364.8, 1403.5, 2400.1, 1493.9, 2369.3, 1495.4, 2373.3, 1496.8, 2373.5, 1498.6, 2383],
   ['stones', 1498.6, 2383, 1494.8, 2384, 1503.6, 2400.4, 1505.4, 2407.4, 1503.9, 2420.2, 1507.8, 2435.4, 1515.7, 2441.1, 1518, 2445.1],
 ];
@@ -47,7 +50,7 @@ const BOXED = STRETCHES.map(([kind, ...p]) => {
   return { kind, parts, x0: Math.min(...xs) - NEAR, x1: Math.max(...xs) + NEAR, z0: Math.min(...zs) - NEAR, z1: Math.max(...zs) + NEAR };
 });
 
-/** What the shore is here (the middle of a piece of it): 'quay', 'stones', 'rock', 'sand', or null elsewhere. */
+/** What the shore is here (the middle of a piece of it): 'quay', 'stones', 'rock', 'sand', 'shingle', or null elsewhere. */
 export function farShore(x, z) {
   let best = NEAR ** 2, found = null;
   for (const { kind, parts, x0, x1, z0, z1 } of BOXED) if (x > x0 && x < x1 && z > z0 && z < z1) for (const s of parts) { const d = distSqToSegment(x, z, ...s); if (d < best) { best = d; found = kind; } }
@@ -69,6 +72,7 @@ const humps = (x, z) => {
 const SHAPES = {
   rock: { piece: 1.4, colour: 'gneiss', outs: [-3.6, -2, -0.6, 0.7, 2, 3.4], down: [1, 1, 0.97, 0.78, 0.42, 0], up: [0, 0.8, 1.2, 1.15, 0.9, 0], loose: 1.5 },
   sand: { piece: 4, colour: 'sand', outs: [-6.5, -3, 0, 2, 4, 6.5], down: [1, 1, 0.97, 0.7, 0.34, 0], up: [0, 0, 0, 0, 0, 0], loose: 3 },
+  shingle: { piece: 2.5, colour: 'shingle', outs: [-2.4, -1.2, 0, 1.1, 2.2, 3.3], down: [1, 1, 0.9, 0.62, 0.3, 0], up: [0, 0, 0, 0, 0, 0], loose: 0.8 },
 };
 
 /** Rock or a beach from a to b instead of a wall. rocks: where the rock goes, which has a material of its own. p, q: towards land there. last: how the wall beside it ends, [towards the water, towards land, top], where ends says that there is one. roof: how high it may stand at x, z, for the decks above it. */
@@ -78,7 +82,7 @@ export function drawFarShore(structure, rocks, kind, a, b, p, q, ground, foot, e
   const row = (t) => {
     const [x, z] = mix(a, b, t), [u, v] = mix(p, q, t), X = Math.round(x * 10), Z = Math.round(z * 10); // the next piece begins at the same corner
     return outs.map((o, k) => {
-      const strays = kind === 'sand' ? k === 0 : k > 0, far = o + (strays ? loose * (humps(x + 31 * k, z) - 0.5) + (kind === 'rock' ? hash(X, Z, k) - 0.5 : 0) : 0);
+      const strays = kind === 'rock' ? k > 0 : k === 0, far = o + (strays ? loose * (humps(x + 31 * k, z) - 0.5) + (kind === 'rock' ? hash(X, Z, k) - 0.5 : 0) : 0);
       const px = x - u * far, pz = z - v * far, g = ground(far > -0.4 ? x + u * 0.4 : px, far > -0.4 ? z + v * 0.4 : pz) + 0.03;
       return [px, Math.min(roof(px, pz), low + (g - low) * down[k] + up[k] * (0.55 * humps(px, pz) + 0.45 * hash(X, Z, k + 9))), pz];
     });
@@ -95,7 +99,7 @@ export function drawFarShore(structure, rocks, kind, a, b, p, q, ground, foot, e
     const next = row(i / n);
     for (let k = 1; k < outs.length; k++) {
       pen.quad(...before[k], ...next[k], ...next[k - 1], ...before[k - 1], shade(k));
-      if (kind === 'sand') structure.slope(1 - down[k], 1 - down[k - 1]);
+      if (kind !== 'rock') structure.slope(1 - down[k], 1 - down[k - 1]);
     }
     before = next;
   }

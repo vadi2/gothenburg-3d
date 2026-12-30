@@ -1430,7 +1430,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
     const k = o ? 1 + e.nx * o.nx + e.nz * o.nz : 0;
     return k > MITRE ? [(e.nx + o.nx) / k, (e.nz + o.nz) / k] : [e.nx, e.nz];
   };
-  const walled = (e) => !['slope', 'bank', 'stones', 'wild', 'rock', 'sand'].includes(e.side) && (e.edge === 'parapet' || e.edge === 'quay' || (e.p.quay && e.g <= 4));
+  const walled = (e) => !['slope', 'bank', 'stones', 'wild', 'rock', 'sand', 'shingle'].includes(e.side) && (e.edge === 'parapet' || e.edge === 'quay' || (e.p.quay && e.g <= 4));
   const piecesOf = (e) => Math.max(1, Math.round(Math.hypot(e.bx - e.ax, e.bz - e.az) / (e.edge === 'deck' ? 4.5 : e.far && e.edge === 'quay' ? 2 : 8)));
   /** Does the quay's edge lie flush with the ground here: at Packhuskajen, and under the deck of the park on Ringön? */
   const lowEdge = (x, z) => onNewEdge(x, z) || byParkDeck(x, z);
@@ -1458,7 +1458,7 @@ function drawQuays(shore, structure, bollards, ground, deckAt, moorings, posts, 
       drawStones(structure, stones, [e.ax, e.az], [e.bx, e.bz], first, last, ground, foot, beside, [IN, OUT, edgeTop]);
       continue;
     }
-    if (e.side === 'rock' || e.side === 'sand') {
+    if (['rock', 'sand', 'shingle'].includes(e.side)) {
       const end = (o) => (!o ? null : goesOn(e, o) ? 'same' : wall(o) ? 'wall' : null);
       drawFarShore(structure, rocks, e.side, [e.ax, e.az], [e.bx, e.bz], first, last, ground, foot, [end(ends.get(key(e.ax, e.az))), end(starts.get(key(e.bx, e.bz)))], [IN, OUT, edgeTop], roof);
       continue;

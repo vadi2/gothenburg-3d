@@ -1,6 +1,7 @@
-// The river's shores at Rya, Nya Varvet and Marieholm (src/bridges/far-shores.js): every piece of them has a kind, and what is drawn there hangs together.
+// The river's shores at Rya, Nya Varvet, Marieholm and in Sannegårdshamnen (src/bridges/far-shores.js): every piece of them has a kind, and what is drawn there hangs together.
 // No browser or build needed: node tests/far-shores.mjs
 import { farShore, drawFarShore, goesOn } from '../src/bridges/far-shores.js';
+import { byBeach } from '../src/bridges/sannegarden-beach.js';
 import { buildShore } from '../src/bridges/shore.js';
 import { readLayer } from './lib/sense.mjs';
 
@@ -20,6 +21,13 @@ check('the town, the river and Klippan are none of its business', [[0, 0], [-390
   check('quays and stones all round the basin at Marieholm', quay > 400 && stones > 60 && !none, `${quay} m quay, ${stones} m stones, ${none} m without`);
 }
 
+// Sannegårdshamnen south of the bridge: a small beach, then stones as far as the deck, and nobody moors there.
+{
+  const at = shore.edges.filter((e) => e.mx > -2344 && e.mx < -2318 && e.mz > 254.1 && e.mz < 430.5), len = (kind) => Math.round(at.reduce((sum, e) => sum + (farShore(e.mx, e.mz) === kind ? Math.hypot(e.bx - e.ax, e.bz - e.az) : 0), 0));
+  check('a beach and stones in Sannegårdshamnen', len('shingle') > 30 && len('shingle') < 50 && len('stones') > 130 && !len(null), `${len('shingle')} m shingle, ${len('stones')} m stones, ${len(null)} m without`);
+  check('nobody moors by them', byBeach(-2324.7, 321.4) && !byBeach(-2347, 240), 'the old berth, and the quay');
+}
+
 // The real shore: where one piece goes on in the next, both draw the same corners there.
 {
   const key = (x, z) => `${Math.round(x * 20)},${Math.round(z * 20)}`, starts = new Map(far.map((e) => [key(e.ax, e.az), e])), ends = new Map(far.map((e) => [key(e.bx, e.bz), e]));
@@ -32,7 +40,7 @@ check('the town, the river and Klippan are none of its business', [[0, 0], [-390
 }
 
 // Two pieces of rock in a row, round a bend: the second begins where the first ends, nothing under the water's foot, and it is closed at both ends.
-for (const kind of ['rock', 'sand']) {
+for (const kind of ['rock', 'sand', 'shingle']) {
   const FOOT = -1.5, at = (a, b, p, q, ends) => { const quads = []; const pen = { quad: (...v) => quads.push(v), slope() {} }; drawFarShore(pen, pen, kind, a, b, p, q, () => 0, FOOT, ends, [0.3, 0.5, 0.2]); return quads; };
   const bend = [0.1, -1], one = at([0, 0], [11, 0], [0, -1], bend, [null, 'same']), two = at([11, 0], [20, 3], bend, [0.3, -0.95], ['same', 'wall']);
   const corners = (list) => new Set(list.flatMap((v) => [0, 3, 6, 9].map((i) => v.slice(i, i + 3).map((n) => n.toFixed(3)).join()))), shared = [...corners(one)].filter((c) => corners(two).has(c)).length;
