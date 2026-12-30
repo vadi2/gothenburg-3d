@@ -1,72 +1,75 @@
-// The round garden court on the rock Sörhallsberget, above the brick house by the quay: a ring of paving with a paved cross in it, a parapet towards the river with white brackets outside,
-// and the footbridge to the house's stair and lift. The map has none of it: read off the city's aerial photos of 2017 to 2025 (CC0); how high it lies is measured (its ground model, 16 m above the sea).
-// Guesses: the heights of parapet, evergreens and shelter, what the brackets look like from the side, the door in the tower. The bridge's door is shut, so its mouth stops the bike.
+// The round garden court on the rock Sörhallsberget, above the brick house by the quay: paving round four raised beds, a parapet towards the river with white brackets outside,
+// and the footbridge to the house's stair and lift. The walls of parapet and beds, with their heights, are the city's survey's (Baskarta, as pipeline/plot_edges.py reads it); yards.js would build
+// them without the court, so it leaves them out here (ctx.terraceAt). What it is made of, the evergreens, the brackets and the bridge are read off the aerial photos of 2017 to 2025. All CC0.
+// Guesses: how high the evergreens are, what the brackets look like from the side, the railing, the door in the tower. The bridge's door is shut, so its mouth stops the bike.
 // Drawn with the sculptor of landmarks-river.js, u east, v north, y up from the court. No three.js or ctx here.
 
-const SETTS = '#a8917f', BED = '#7b7557', WALL = '#b9b4a8', COPING = '#cbc7bd', WHITE = '#e6e6e0', FLOOR = '#5c6365', DOOR = '#3c4447', SHEET = '#8d949a', GREEN = ['#3f5a2c', '#4a6733', '#36502a'];
-const DEG = Math.PI / 180, polar = (r, deg) => [r * Math.cos(deg * DEG), r * Math.sin(deg * DEG)];
-const INNER = 5.9, OUTER = 7.3, EDGE = [7.75, 8.05], RIM = 1.05; // m: the ring of paving, the parapet and its height
-const PARAPET = [[157, 236.5], [254, 334]]; // degrees from east to north; the bridge is between the two
-const CROSS = [ // convex pieces of the paved cross
-  [[-6.8, 2.2], [-6.8, 0.1], [-4, -0.9], [-3.3, 2.6]], [[-3.3, 2.6], [-4, -0.9], [-1, -3.2], [0.6, -2.6], [0.3, 1]],
-  [[0.3, 1], [0.6, -2.6], [5.6, -3.4], [6.9, -2.2], [1.9, -0.7]], [[0.3, 1], [1.9, -0.7], [3.1, 4], [2.3, 6.2], [0.6, 3.7]], [[-3.7, -4], [-3.3, -7.3], [-0.7, -5.5], [0.1, -2.7], [-1, -2.9]],
+const SETTS = '#a8917f', SOIL = '#6f6a4d', WALL = '#b9b4a8', COPING = '#cbc7bd', WHITE = '#e6e6e0', FLOOR = '#5c6365', DOOR = '#3c4447', SHEET = '#8d949a', GREEN = ['#3f5a2c', '#4a6733', '#36502a'];
+const FLOOR_Y = 0.1, THICK = 0.3, OUT = 1.45; // m: the paving over the ground, which comes in steps of 5 cm; the walls; how far the brackets reach
+// Anticlockwise round the court: height, then the inner face. The bridge starts in the gap between the first two, the way up the rock in the one between the last two.
+const PARAPETS = [
+  { h: 1, line: [[-6.6, 3.2], [-7.4, 0.2], [-7.1, -2.6], [-5.5, -5.4], [-3.4, -7]] },
+  { h: 0.6, line: [[-2.1, -7.7], [0.7, -8], [3.3, -7.4], [5.7, -6], [7.8, -3.3]] },
 ];
-const EVERGREENS = [[-5.1, 0], [-3.6, 3], [-1.2, -2], [0.7, -3.4], [4.5, -4.2], [6, -0.4]];
-const SHELTER = { at: [2.9, -2.2], turn: -0.2, half: [1.5, 1.15], high: 2.3 };
-const BRIDGE = { from: [-3.25, -7.1], to: [-6.2, -15.1], half: 1.05 };
+const RIMS = [ // low, against the rock: the bike rolls over them, or one could hardly leave the court
+  { h: 0.3, line: [[7.1, -2.9], [7.7, -0.1], [7.3, 2.1], [6.3, 4.1], [4.2, 5.9]] },
+  { h: 0.3, line: [[2.9, 6.5], [0.7, 6.9], [-2.2, 6.4], [-4.1, 5.2], [-5.8, 2.9]] },
+];
+const BEDS = [
+  [[-1.7, -1.4], [-2.2, -2.3], [-5.1, -0.9], [-4.4, 0.4], [-5.3, 0.9], [-5.9, -0.7], [-5.9, -1.8], [-4.8, -4.1], [-3.9, -5.1], [-3.4, -3.9], [-2.3, -4.4], [-1, -1.7]],
+  [[5.1, -1.1], [5, -2], [5.8, -2.4], [6.1, 0.8], [5.5, 2.7], [4, 4.2], [3.3, 3.9], [2.9, 3.1], [3.4, 2.9], [2.8, 1.5], [2.2, 1.6], [1.8, 0.6]],
+  [[1.8, 5.4], [1.3, 5.5], [-1.3, 5.2], [-3.2, 4.1], [-4.5, 2.3], [-3.7, 2], [-3.3, 2.9], [0.4, 1.2], [0.9, 2.3], [0.3, 2.5], [1, 4.1], [1.6, 3.8], [2, 4.7]],
+  [[4.1, -3.6], [3.5, -4.9], [0.6, -3.6], [1, -2.7], [0.3, -2.4], [-0.9, -5], [0.1, -5.6], [-0.3, -6.6], [1.4, -6.5], [3.9, -5.6], [5, -4]],
+];
+const BED = 0.35, EVERGREENS = [[-5.4, -0.2], [-4, 2.9], [-1.9, -2.7], [0.3, -3.6], [4.3, -4.7], [5.4, -1.6]]; // one in each arm of a bed
+const BRIDGE = { from: [-2.8, -7.3], to: [-5.8, -15.3], half: 0.85 };
 
 export const LOOKOUT = { name: 'Lookout on Sörhallsberget', e: -2606.4, n: -512.1, build };
 
+/** Is this world point on the court? Nothing grows there, and the survey's walls are the model's. */
+export const onLookout = (x, z) => Math.hypot(x - LOOKOUT.e, z + LOOKOUT.n) < 8.6;
+
 function build(s, _, ground) {
-  const [e, n] = [LOOKOUT.e, LOOKOUT.n], low = (u, v) => Math.min(-0.3, ground(e + u, n + v) - 0.3), solids = [];
+  const { e, n } = LOOKOUT, world = (ring) => ring.map(([u, v]) => [e + u, n + v]), solids = [];
   s.at(e, n, 0);
-  const world = (ring) => ring.map(([u, v]) => [e + u, n + v]);
-
-  const disc = Array.from({ length: 48 }, (_, i) => polar(EDGE[0], i * 7.5));
-  s.cap(disc, 0.05, BED);
-  for (let i = 0; i < 48; i++) { const [a, b] = [i * 7.5, i * 7.5 + 7.5]; s.poly([[...polar(INNER, a), 0.1], [...polar(OUTER, a), 0.1], [...polar(OUTER, b), 0.1], [...polar(INNER, b), 0.1]], SETTS); }
-  for (const p of CROSS) s.cap(p, 0.09, SETTS);
-
-  for (const [from, to] of PARAPET) {
-    const steps = Math.round((to - from) / 5), degs = Array.from({ length: steps + 1 }, (_, i) => from + ((to - from) * i) / steps);
-    const inside = degs.map((d) => polar(EDGE[0], d)), out = degs.map((d) => polar(EDGE[1], d));
-    solids.push(world([...out, ...[...inside].reverse()]));
-    for (let i = 0; i < steps; i++) {
-      const foot = Math.min(low(...out[i]), low(...out[i + 1])), piece = [inside[i], out[i], out[i + 1], inside[i + 1]];
-      s.prism(piece, foot, RIM, WALL, COPING);
-    }
-    const many = Math.round((to - from) / 12.5); // brackets
-    for (let i = 0; i <= many; i++) {
-      const d = from + ((to - from) * i) / many, a = polar(EDGE[1] - 0.05, d), b = polar(9.2, d);
-      s.beam([...a, RIM - 0.2], [...b, RIM - 0.1], 0.06, 0.05, WHITE, 4, true); s.beam([...a, -0.3], [...b, RIM - 0.1], 0.05, 0.05, WHITE, 4, true);
-      const [p, q] = [polar(9.2, d - 2.6), polar(9.2, d + 2.6)]; s.beam([...p, RIM - 0.1], [...q, RIM - 0.1], 0.05, 0.05, WHITE, 4, true);
-    }
-  }
-
-  EVERGREENS.forEach(([u, v], i) => { shrub(s, u, v, 2.3 + 0.35 * ((i * 7) % 3), i); solids.push(world([0, 1, 2, 3, 4, 5].map((k) => { const [x, y] = polar(0.55, k * 60); return [u + x, v + y]; }))); });
-  shelter(s, e, n, solids);
-  s.at(e, n, 0);
+  s.cap([...PARAPETS, ...RIMS].flatMap(({ line }) => line), FLOOR_Y, SETTS);
+  for (const bed of BEDS) { s.prism(bed, 0, BED, WALL, COPING); s.cap(s.offset(bed, -0.18), BED + 0.02, SOIL); solids.push(world(bed)); }
+  for (const { h, line } of PARAPETS) { solids.push(world(wall(s, line, h, (u, v) => ground(e + u, n + v)))); brackets(s, line, h); }
+  for (const { h, line } of RIMS) wall(s, line, h, () => 0);
+  EVERGREENS.forEach(([u, v], i) => shrub(s, u, v, 2.3 + 0.35 * ((i * 7) % 3), i));
   bridge(s, solids, world);
   return solids;
 }
 
-/** A dense evergreen, a column that narrows to the top. */
-function shrub(s, u, v, h, seed) {
-  const rows = [[0, 0.42], [0.12, 0.62], [0.35, 0.72], [0.6, 0.6], [0.82, 0.36], [1, 0.02]].map(([t, r], i) => Array.from({ length: 11 }, (_, k) => {
-    const a = ((k % 10) / 10) * 2 * Math.PI, q = r * (1 + 0.16 * Math.sin((k % 10) * 2.4 + i * 1.7 + seed));
-    return [u + q * Math.cos(a), v + q * Math.sin(a), 0.03 + t * h];
-  }));
-  s.grid(rows, (r, c) => GREEN[(r * 5 + c * 3 + seed) % 3], true);
+const outwards = ([u, v], d) => { const k = 1 + d / Math.hypot(u, v); return [u * k, v * k]; };
+
+/** A wall outside a line, down to the ground below it. Returns its outline. */
+function wall(s, line, h, ground) {
+  const out = line.map((p) => outwards(p, THICK));
+  for (let i = 1; i < line.length; i++) s.prism([line[i - 1], out[i - 1], out[i], line[i]], Math.min(0, ground(...out[i - 1]), ground(...out[i])) - 0.3, h, WALL, COPING);
+  return [...out, ...line.toReversed()];
 }
 
-function shelter(s, e, n, solids) {
-  const { at: [u, v], turn, half: [a, b], high } = SHELTER, c = Math.cos(turn), k = Math.sin(turn);
-  s.at(e + u, n + v, turn);
-  s.box(-a, a, -b, b, high, high + 0.1, SHEET);
-  for (const x of [-a + 0.1, a - 0.1]) for (const y of [-b + 0.1, b - 0.1]) {
-    s.box(x - 0.05, x + 0.05, y - 0.05, y + 0.05, 0, high, WHITE);
-    solids.push([[-0.1, -0.1], [0.1, -0.1], [0.1, 0.1], [-0.1, 0.1]].map(([p, q]) => [e + u + (x + p) * c - (y + q) * k, n + v + (x + p) * k + (y + q) * c]));
+/** White brackets every 1.9 m or so along a parapet, joined at their ends. */
+function brackets(s, line, h) {
+  const lens = line.slice(1).map((p, i) => Math.hypot(p[0] - line[i][0], p[1] - line[i][1])), all = lens.reduce((a, b) => a + b), many = Math.round(all / 1.9), ends = [];
+  for (let k = 0; k <= many; k++) {
+    let d = (all * k) / many, i = 0;
+    while (i < lens.length - 1 && d > lens[i]) d -= lens[i++];
+    const t = d / lens[i], p = [0, 1].map((c) => line[i][c] + (line[i + 1][c] - line[i][c]) * t), foot = outwards(p, THICK - 0.04), tip = [...outwards(p, OUT), h - 0.12];
+    s.beam([...foot, h - 0.2], tip, 0.07, 0.05, WHITE, 4, true); s.beam([...foot, h - 1.3], tip, 0.05, 0.05, WHITE, 4, true);
+    ends.push(tip);
   }
+  for (let i = 1; i < ends.length; i++) s.beam(ends[i - 1], ends[i], 0.03, 0.03, WHITE, 4);
+}
+
+/** A dense evergreen, a column that narrows to the top. */
+function shrub(s, u, v, h, seed) {
+  const rows = [[0, 0.4], [0.12, 0.55], [0.35, 0.6], [0.6, 0.52], [0.82, 0.33], [1, 0.02]].map(([t, r], i) => Array.from({ length: 11 }, (_, k) => {
+    const a = ((k % 10) / 10) * 2 * Math.PI, q = r * (1 + 0.16 * Math.sin((k % 10) * 2.4 + i * 1.7 + seed));
+    return [u + q * Math.cos(a), v + q * Math.sin(a), BED + t * h];
+  }));
+  s.grid(rows, (r, c) => GREEN[(r * 5 + c * 3 + seed) % 3], true);
 }
 
 function bridge(s, solids, world) {
@@ -79,8 +82,8 @@ function bridge(s, solids, world) {
     s.railing([flat(P(0, o)), flat(P(len, o))], 0.08, 1.15, WHITE, 1.4, true);
     s.bars(P(0, o, 0.12), P(len, o, 0.12), P(len, o, 1.2), P(0, o, 1.2), WHITE);
   }
-  // The door stands a hand's width before the tower's wall, square to the bridge.
-  s.prism([P(len - 0.35, -0.95), P(len + 0.3, -0.95), P(len + 0.3, 0.95), P(len - 0.35, 0.95)].map(flat), 0, 2.45, WHITE, SHEET);
+  // The door's frame stands half a metre out from the tower, square to the bridge.
+  s.prism([P(len - 0.35, -half), P(len + 0.3, -half), P(len + 0.3, half), P(len - 0.35, half)].map(flat), 0, 2.45, WHITE, SHEET);
   s.quad(P(len - 0.37, 0.7, 0.08), P(len - 0.37, -0.7, 0.08), P(len - 0.37, -0.7, 2.2), P(len - 0.37, 0.7, 2.2), DOOR, true);
   solids.push(world(ring));
 }

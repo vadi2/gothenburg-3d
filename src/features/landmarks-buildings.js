@@ -92,7 +92,8 @@ export default {
       laidGrid.insert(w, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
     }
     const onDeck = (x, z) => deckGrid.at(x, z).some(({ box: b, ring }) => x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, ring));
-    ctx.terraceAt = (x, z) => onDeck(x, z) || laidGrid.at(x, z).some((w) => onFlight(w, x, z) >= 0); // stone: nothing grows here
+    const others = ctx.terraceAt; // the lookout of landmarks-river.js
+    ctx.terraceAt = (x, z) => !!others?.(x, z) || onDeck(x, z) || laidGrid.at(x, z).some((w) => onFlight(w, x, z) >= 0); // stone: nothing grows here
     // From the first frame on: streets and lawns are laid on the hill by then, and stay under the stone.
     ctx.onUpdate(function raise() {
       if (raise.done) return;
