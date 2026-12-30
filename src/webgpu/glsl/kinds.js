@@ -162,6 +162,16 @@ else if (vGloss > 0.0) gRough = 0.5;`],
   ['vec4 streetMirror(', [
     ['outgoingLight += mirror * (vGlow < 0.005 ? (0.05 + 0.32 * fresnel) * (1.0 - dirt) : 0.2 + 0.55 * fresnel);', 'if (vGlow < 0.005) { gStraight = 0.04; gMirror = 1.0 - dirt; gRough = mix(0.1, 0.7, dirt); } else { gMirror = 1.0; gRough = 0.03; }', true],
   ]],
+  // What stands in for the city beyond the reach of the game's fog (features/sky-ridges.js, sky-far-city.js): there only, as there, but the air in front of it is ours.
+  // The ground has the colours of its map, as the light wants them.
+  ['uniform sampler2D land;', [
+    ['uniform sampler2D land;', 'uniform sampler2D land;\nuniform float fogFar;'],
+    ['#ifndef USE_FOG', '#endif', 'if ( length( vViewPosition_ ) < fogFar ) discard; outgoingLight = pow( texture2D( land, vPlace ).rgb, vec3( 2.2 ) );', 'span'],
+  ]],
+  ['varying vec4 vWall;\nuniform float lamps;', [
+    ['varying vec4 vWall;', 'varying vec4 vWall;\nuniform float fogFar;'],
+    ['#ifndef USE_FOG', '#endif', 'if ( length( vViewPosition_ ) < fogFar ) discard;', 'span'],
+  ]],
   // features/outskirts.js: the far houses' windows
   ['float inBar(float t', [
     ['diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.055, 0.065), pane * 0.85);', 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.055, 0.065), pane * 0.85);\ngMirror = pane * (1.0 - dim); if (gMirror > 0.5) gRough = 0.05;'],

@@ -184,6 +184,8 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   (`slopeAt` in `weather/index.js`). And rays up from the snow hit the bike and people on their way, who dragged bare specks along: those rays see only what stands still (`rays_stillOnly`). The backpack stood still for the rays
   until the scene was gone through again, some metres after a landing: all that is on the player's bike moves from the start (`carried` in `casters.js`).
 - **Potted trees** (30 December, Kungsgatan) were nearly black: not known as leaves, and denser for the rays than a tree's crown (`potted-leaves` in `glsl/kinds.js`, `AIRY` in `casters/kinds.js`). Twice the light in them now, 0.02 to 0.04; the linden beside them has 0.04 to 0.06.
+- **The far city** (30 December, from the air over the Garden Society's park): beyond the reach of the game's fog there was a dark flat sea with white houses on it. The game puts a coarse ground with a map of the city and plain houses there
+  (`sky-ridges.js`, `sky-far-city.js`); the ground was not drawn at all, and both threw every pixel away, as their shaders do without three's fog. Now both are drawn, from the same distance on (`fogFar`), with our light and air (`glsl/kinds.js`).
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
