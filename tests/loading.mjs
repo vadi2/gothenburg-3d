@@ -71,7 +71,7 @@ const dusk = await page.evaluate(async () => {
   ctx.spare = spare;
   scene.traverse((o) => { if (o.isMesh && !known.has(o)) late.push(o.name || o.parent?.name); });
   const lit = [lamps, sky.lamps].map((v) => +v.toFixed(2));
-  sky.setTime(time); sky.run(true);
+  sky.setTime(time); // and from here on the clock stands still: while it runs, reflections of the sky are drawn again and again, and on a busy machine each frame waited up to 1.5 s for them (GitHub, 30 December: 5 minutes for one place)
   return { lit, there, built: Math.round(built), late };
 });
 check('nothing is built when the lamps come on', dusk.lit[0] < 0.05 && dusk.lit[1] > 0.3 && dusk.there.every(Boolean) && dusk.built < 50 && !dusk.late.length, JSON.stringify(dusk));

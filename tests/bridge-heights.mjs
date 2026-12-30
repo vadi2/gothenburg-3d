@@ -8,10 +8,11 @@ import { crossesStreet, streetsBeside } from '../src/bridges/streets-beside.js';
 import { endWalls, isSolid, onGround, roomFor } from '../src/bridges/passages.js';
 import { CELL, overHoles } from '../src/bridges/holes.js';
 import { DOOR, DOORS, doorBlocks, isUpstairs } from '../src/bridges/indoors.js';
-import { openWedges } from '../src/bridges/wedges.js';
+import { openBends, openWedges } from '../src/bridges/wedges.js';
 import { besideRoads } from '../src/bridges/beside-road.js';
 import { levelAsphalt } from '../src/bridges/level-asphalt.js';
 import { bendRails, trackEnds } from '../src/core/rail-curve.js';
+import { noRailAt } from '../src/bridges/clear-rails.js';
 import { taperDecks } from '../src/bridges/tapers.js';
 import { loosePanels } from '../src/bridges/loose-rails.js';
 import { tiltDecks } from '../src/bridges/tilt.js';
@@ -113,7 +114,7 @@ const endsOf = (s) => [`${s.p[0]},${s.p[1]}`, `${s.p.at(-2)},${s.p.at(-1)}`];
 const countEnds = () => { const n = new Map(); for (const s of segments) if (s.t === 'road') for (const k of new Set(endsOf(s))) n.set(k, (n.get(k) ?? 0) + 1); return n; };
 const pairs = [], ended = countEnds(); // streets that share an end, before the plan changes them
 { const at = new Map(); for (const s of segments) if (s.t === 'road') for (const k of new Set(endsOf(s))) { for (const o of at.get(k) ?? []) pairs.push([o, s, k]); at.set(k, [...(at.get(k) ?? []), s]); } }
-const { decks, owned, deckAt: surfaceAt, holes } = openPlan(packPlan({ segments, shore, ground: heightAt, tracks: readLayer('beyond-rails').tracks }), segments);
+const { decks, owned, deckAt: surfaceAt, coveredAt, holes } = openPlan(packPlan({ segments, shore, ground: heightAt, tracks: readLayer('beyond-rails').tracks }), segments);
 /** Height of the road deck of class c nearest to (x, z), within 6 m. */
 const deckAt = (c, x, z) => {
   let best = 6, y = null;
@@ -140,6 +141,12 @@ for (const [x, z] of [[1891, 1828], [1937, 1925]]) {
   check('no piece of a city street is more than 1 m up on a ramp for longer than 150 m', n > 50 && most <= 150, `${most.toFixed(0)} m, ${where}; ${n} ramps`);
   const hung = decks.filter((d) => ['Vegagatan', 'Kustgatan'].includes(d.s.n)).flatMap((d) => d.pts.filter((p) => p.h > 0.5));
   check('Vegagatan and Kustgatan lie on the ground beside their bridges', !hung.length, hung.length ? `${hung.length} places, up to ${Math.max(...hung.map((p) => p.h)).toFixed(1)} m, by ${Math.round(hung[0].x)}, ${Math.round(hung[0].z)}` : 'none higher');
+}
+{ // Högsboleden's bridges run level from bank to bank: no ramp of theirs round the roundabout beside them, and still room for the trams.
+  const by = (x, z, r) => decks.filter((d) => d.land).flatMap((d) => d.pts).filter((p) => Math.hypot(p.x - x, p.z - z) < r), round = by(-1968, 3359, 15.5), over = by(-2003.5, 3383, 3), room = Math.min(...over.map((p) => p.y - heightAt(p.x, p.z)));
+  const most = Math.max(0, ...round.map((p) => p.h));
+  check("the roundabout by Högsboleden's bridges lies on the ground", most < 0.3, `${round.length} places on decks, up to ${most.toFixed(2)} m`);
+  check('and the bridge stays up over the trams', over.length > 0 && room > 5.5 && room < 6, `${over.length} places, ${room.toFixed(1)} m`);
 }
 /** How high the highest deck within 6 m of a place lies above the ground there, m. */
 const up = (x, z) => Math.max(0, ...decks.flatMap((d) => d.pts).filter((p) => Math.hypot(p.x - x, p.z - z) < 6).map((p) => p.y - heightAt(p.x, p.z)));
@@ -396,6 +403,14 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   });
   check('every wedge lies on the outer side of its bend', wedges.length > 40 && !inner.length, `${wedges.length}, of which ${inner.length} on the inner side`);
 }
+{ // A motorway and a path beside it are bridges of their own.
+  const shared = decks.filter((d) => d.land && d.s.c === 'cycleway').flatMap((d) => d.pts.map((p) => p.piece).filter((q) => q && Math.min(q.a.h, q.b.h) > 1 && [[1, q.gapL], [-1, q.gapR]].some(([side, gap]) => {
+    if (gap === null) return false;
+    const o = (d.hw + gap) * side, n = surfaceAt((q.a.x + q.b.x) / 2 + q.a.nx * o, (q.a.z + q.b.z) / 2 + q.a.nz * o, (q.a.y + q.b.y) / 2);
+    return n?.piece.d.land && n.piece.d.s.c === 'motorway';
+  })));
+  check("no cycle path shares its deck with a motorway", !shared.length, `${shared.length} stretches${shared.slice(0, 3).map((q) => `, (${q.a.x.toFixed(0)}, ${q.a.z.toFixed(0)})`).join("")}`);
+}
 { // Corners that decks leave open between them are closed, about as high as those; the water beside bridges and jetties is not.
   const cover = overHoles(holes), at = (x, z) => cover(x, z, Infinity), corners = [[1673.4, 1677.3], [1502.2, 769.2], [1530, 1085], [671, -36.5], [885, -1052], [893, -1046.75], [2224, 2475.75], [2198, 2519], [2205, 2531], [2209, 2504], [2217, 2492]], open = corners.filter(([x, z]) => at(x, z) === null);
   check('small corners between decks are closed', !open.length, `open: ${open.map((p) => p.join(', ')).join('; ') || 'none'}`);
@@ -414,6 +429,16 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   // The same for traffic islands, beside ramps as they are drawn, with their crossfall. Where two of them overlap there is more than one height.
   tiltDecks(decks, heightAt, leans);
   taperDecks(segments, decks);
+  // At the outer side of a bend between two ramps: asphalt in the triangle, and a railing across its mouth where nothing goes on.
+  const bends = openBends(decks, surfaceAt, (x, z, y) => cover(x, z, y) !== null || noRailAt(coveredAt, x, z, y, null)), bendsAt = (x, z) => bends.filter(({ tip }) => Math.hypot(tip[0] - x, tip[2] - z) < 1), railed = bends.filter((b) => b.open);
+  check('the corner in the cycle path by the motorway over Ånäsvägen is closed', bendsAt(2325.3, -1666.7).some((b) => b.colour === 'cycle' && b.open), `${bendsAt(2325.3, -1666.7).length} bends`);
+  check('and the notch in the bridge at (2229, 2069)', bendsAt(2229, 2069).some((b) => b.colour === 'asphalt' && b.open && Math.hypot(b.a[0] - b.b[0], b.a[2] - b.b[2]) > 3), `${bendsAt(2229, 2069).length} bends`);
+  const down = bends.filter(({ tip, a, b }) => (b[2] - tip[2]) * (a[0] - tip[0]) - (b[0] - tip[0]) * (a[2] - tip[2]) <= 0);
+  check('every such triangle looks up', bends.length > 100 && !down.length, `${bends.length}, ${down.length} of them down`);
+  const filled = [[1762.4, 1030.1], [1804.1, -234.6], [2204.7, 2498.6], [-3022.2, 3458.8], [-2012.1, 3385], [2038, 2584.4], [-411.2, -1870.5], [2717.8, 3727.4], [212.5, 1901.5]].filter(([x, z]) => bendsAt(x, z).some((b) => b.open));
+  check('no railing stands across asphalt that goes on, or in a fork', railed.length > 10 && !filled.length, `${railed.length} railings, ${filled.length} of 9 places have one`);
+  const loose = railed.filter(({ a, b }) => [a, b].some(([x, y, z]) => !decks.some((d) => (d.drawn ?? d.pts).some((p) => [1, -1].some((s) => Math.hypot(p.x + p.nx * d.hw * s - x, p.z + p.nz * d.hw * s - z) < 0.05)))));
+  check('and each reaches from one drawn edge to the other', !loose.length, `${loose.length} do not`);
   const slim = decks.flatMap((d) => (roadWidth(d.s) > 7 ? d.pts.filter((p) => Math.hypot(p.x - 1598.9, p.z + 767.8) < 1).map((p) => p.slim ?? 0) : []));
   check('a wide ramp narrows where two that lie on each other go on from it', slim.length === 1 && slim[0] > 1, `at Redbergsvägen by ${slim.map((v) => v.toFixed(2)).join(', ')} m`);
   // The deck of a path stops at its own edge above a lower path, unless that one ends on it: there its railing would shut the top of the stairs.

@@ -39,8 +39,8 @@ const EVERGREEN = new Set(['needle', 'cityneedle', 'scotspine', 'pine']);
 
 // Size, m below the ground and width of each crown. The hornbeam is an egg: a slim, high crown over a wide middle one and a slightly narrower low one. The maples are low domes, the poplar a column some 20 m high and 5 m wide.
 const SHAPED = { hornbeam: [[1.5, 3.2, 0.42], [1.2, 3, 0.72], [0.85, 2.6, 0.95]], maple: [[0.85, 3, 1.5]], lowmaple: [[0.55, 2.1, 1.5]], poplar: [[1.9, 2, 0.36], [1.5, 1.6, 0.5], [1, 0.8, 0.6]] };
-// Trees in rows that are kept alike, and two old willows: size, m below the ground, width, forked or not. willow: some 13 m high and 16 wide, its thick limbs part right above the ground. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter. gean: a cherry some 9 m high and 7 to 8 wide. lime: 14 m high, some 10 wide. avenue: old limes of 15 m, bare up to 4 or 5, whose crowns meet over the walk between two rows, wider than the 7 to 8 m of the real ones, for the rows stand 9 to 10 m apart here. Without the last number about half of them fork.
-const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false], gean: [0.95, 0.5, 1.0], lime: [1.48, 0.9, 0.85], willow: [1.66, 3.1, 0.98, true], avenue: [1.52, 0.4, 0.86] };
+// Trees in rows that are kept alike, and two old willows: size, m below the ground, width, forked or not. willow: some 13 m high and 16 wide, its thick limbs part right above the ground. pollard: some 8 m high and 5 m wide, a few thick limbs on a clear stem. low: 7 m high, 6 wide, closed; by-walls.js cuts back those that stand close to a house or a stop shelter. gean: a cherry some 9 m high and 7 to 8 wide. lime: 14 m high, some 10 wide. avenue: old limes of 15 m, bare up to 4 or 5, whose crowns meet over the walk between two rows, wider than the 7 to 8 m of the real ones, for the rows stand 9 to 10 m apart here. quay: 11 m high, 7 wide, crown to crown. Without the last number about half of them fork.
+const ROW = { pollard: [0.84, 0.2, 0.72, true], low: [0.76, 0.5, 1.06, false], gean: [0.95, 0.5, 1.0], lime: [1.48, 0.9, 0.85], willow: [1.66, 3.1, 0.98, true], avenue: [1.52, 0.4, 0.86], quay: [1.12, 0.5, 0.86, false] };
 const PAVED = 2.1; // streets that street-details.js gives pavements, m wide with their kerb
 const BAYS = 8;          // m from the middle of a car park's lane to the back of its bays (parked.js)
 const SLIM = 0.66;       // the share of slim, leaning stems among the trees inside a wood
@@ -89,6 +89,7 @@ const ROOMY = [0.6, 1.6]; // outside and in a wood: how near neighbours may be, 
 const FORK_REACH = 1.3;  // a forked linden's crown is up to this much wider
 const LOW_CROWN = 0.2;   // of what a tree is taller than TALL: so much of its stem is sunk, for the crowns of old trees begin at 4 or 5 m
 const TALL = 10;         // m
+const LOW_PINE = 10;     // m, see lowPine()
 const PATIENCE = 600;    // frames to wait for the tram masts, and for the pavements, at most
 const NO_TREES = new Set(['pitch', 'playground', 'gravel', 'track', 'tee', 'green', 'bunker', 'sand', 'fairway', 'flowerbed', 'plaza',
   'pedestrian', 'stadium', 'railway', 'construction', 'bare', 'marina', 'plant_nursery']);
@@ -317,18 +318,31 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     if (own) for (let i = -8; i <= 8; i += 8) for (let j = -8; j <= 8; j += 8) h = Math.max(h, tall(x + i, z + j));
     return (own + h) / 2;
   }
-  /** Makes a crown as wide as the third nearest tree lets it. */
-  function spread(t) {
-    const own = REACH[t.sp] * t.s, far = own * 2, n = Math.ceil(far / B), k = bucket(t.x, t.z);
+  /** m to the third nearest tree, at most far. */
+  function third(t, far) {
+    const n = Math.ceil(far / B), k = bucket(t.x, t.z);
     let a = far * far, b = a, c = a;
     for (let j = -n * bw; j <= n * bw; j += bw) for (let i = -n; i <= n; i++) for (let o = taken.get(k + i + j); o; o = o.next) {
       const d = (o.x - t.x) ** 2 + (o.z - t.z) ** 2;
       if (o === t || d >= c) continue;
       if (d < a) { c = b; b = a; a = d; } else if (d < b) { c = b; b = d; } else c = d;
     }
-    t.room = (0.9 * Math.sqrt(c)) / own; // at most 1.8
+    return Math.sqrt(c);
+  }
+  /** Makes a crown as wide as the third nearest tree lets it. */
+  function spread(t) {
+    const own = REACH[t.sp] * t.s;
+    t.room = (0.9 * third(t, own * 2)) / own; // at most 1.8
     const low = mask.at(t.x, t.z) === WOOD ? Math.min(WIDER, Math.max(1, CLOSES / t.high)) : 1;
     t.wide = Math.max(NARROWEST, Math.min(WIDEST[t.sp] * (t.street ? CUT_BACK : t.closed ? SPREADING : low), t.room));
+  }
+  /** The heights worked out from space are too small for low pines: in the city's photo their crowns are 4 to 6 m wide where there is room, and their shadows longer than such a tree's. */
+  function lowPine(t) {
+    if (t.high >= LOW_PINE) return;
+    t.high += (LOW_PINE - t.high) * 0.3;
+    t.s = t.high / TOP[LINDEN];
+    const own = REACH[LINDEN] * t.s;
+    t.wide = Math.max(t.wide, Math.min(1.15, (2.1 + t.tint * 0.8) / own, (0.65 * third(t, 6)) / own));
   }
   /** Beside a path through a wood the raster has no wood: there the ground 12 m around decides. */
   function inWood(x, z) {
@@ -474,7 +488,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
       }
       continue;
     }
-    const spot = settle(mx, mz);
+    const spot = kind === 'quay' ? clear(mx, mz, streetsAt(mx, mz)) && [mx, mz] : settle(mx, mz); // on a quay the raster allows no tree, so near the water
     if (!spot || crowded(spot[0], spot[1], 2.2)) continue;
     if (ROW[kind]) { // kept alike, so the lot has little to say
       const [size, sunk, wide, fork] = ROW[kind], stood = trees.length;
@@ -540,7 +554,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
       }
     }
   }
-  for (const t of trees) if (t.high && !t.pine && t.sp !== SPRUCE) { spread(t); shape(t); if (++n % 1000 === 0) yield; }
+  for (const t of trees) if (t.pine && t.high) { lowPine(t); if (++n % 1000 === 0) yield; } else if (t.high && t.sp !== SPRUCE) { spread(t); shape(t); if (++n % 1000 === 0) yield; }
   const before = trees.length;
   yield* plantVerges({
     segments, ctx, noise, free: (x, z) => mask.at(x, z) < WOOD && !crowded(x, z, 1.5) && !ctx.terraceAt?.(x, z),

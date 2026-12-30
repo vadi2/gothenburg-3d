@@ -47,6 +47,8 @@ const STREETLIKE = [[-1925, 3650, 78], [-2326, 3882, 32], [165, -420, 140], [234
 // And the only tram bridges over water with ballast: over Säveån and beside the motorway on Hisingen. On the others the tracks lie in a street.
 const LOOSE_OVER_WATER = [[2224, -2142, 90], [-768, -1218, 30]];
 export const BED_PHOTOS = ['ballast', 'setts', 'asphalt-worn', 'lawn', 'soil', 'concrete']; // the shader below knows them by their places
+// Tram depots whose asphalt is red-brown in the same photo: Majorna's. x, z, radius.
+const RED_YARDS = [[-3168, 2196, 60]];
 const HALF = { tram: 1.5, standard_gauge: 2.1, unknown: 1.9, narrow_gauge: 1 };
 
 export default {
@@ -616,16 +618,9 @@ ${far ? `if (length(vViewPosition) < ${FAR}.0) discard;` : ''}
     // Thinner than a pixel or two, head and groove would take turns and look like dashes: their average instead.
     c = mix(c, vec3(0.155, 0.16, 0.168) * (0.8 + 0.3 * broad), smoothstep(0.02, 0.07, fwidth(to)));
   } else if (vBed.z > 2.5) {
-    // Old asphalt: pale and dark by turns, mended in rectangles with a tarred edge, cracked beside the rails, moss where nothing rolls.
-    float thin = clamp(1.3 - px / 0.12, 0.0, 1.0), n = floor(vBed.y / 11.0), k = bedHash(vec2(n, 3.0)), way = bedHash(vec2(n, 7.0));
+    // Asphalt: a little paler and darker by turns, without patches or cracks ("Wear is the exception" in CLAUDE.md), moss where nothing rolls.
     c = mix(vec3(0.15, 0.147, 0.14), vec3(0.235, 0.228, 0.215), 0.65 * broad + 0.35 * bedNoise(at * 1.7));
     c = mix(c, vec3(0.19, 0.115, 0.088) * (0.75 + 0.5 * broad), 0.85 * smoothstep(0.3, 0.7, vBed.z - 3.0));
-    vec2 q = abs(vec2(vBed.x - (way < 0.5 ? 0.0 : way < 0.75 ? 1.25 : -1.25), vBed.y - (n + 0.3 + 0.4 * way) * 11.0)) - vec2(way < 0.5 ? 0.6 : 0.42, 0.6 + 2.2 * k);
-    float inside = max(q.x, q.y), mended = step(0.45, bedHash(vec2(n, 13.0)));
-    c *= 1.0 + mended * (k < 0.6 ? -0.28 : 0.16) * (1.0 - smoothstep(-px, px, inside));
-    c *= 1.0 - 0.3 * thin * mended * (1.0 - smoothstep(0.012, 0.03 + px, abs(inside)));
-    float crack = abs(u - 0.93 - 0.05 * sin(vBed.y * 1.9 + 2.0 * sin(vBed.y * 0.7)) - 0.02 * sin(vBed.y * 9.0));
-    c *= 1.0 - 0.4 * thin * step(0.4, bedHash(vec2(floor(vBed.y / 4.0), step(0.0, vBed.x)))) * (1.0 - smoothstep(0.006, 0.018 + px, crack));
     c = mix(c, vec3(0.13, 0.09, 0.065), rail * (0.3 + 0.25 * broad));
     c = mix(c, vec3(0.095, 0.105, 0.055), 0.5 * smoothstep(1.2, 2.1, u + 0.9 * (bedNoise(at * 2.3) - 0.5)) * smoothstep(0.45, 0.7, bedNoise(at * 0.6)));
     c *= mix(vec3(1.0), bedding.tint, laid);
@@ -660,6 +655,7 @@ function tramPlaces(ctx) {
   };
   for (const [x, z, r] of GREEN) put(x, z, r, GRASS);
   for (const [x, z, r] of STREET_TRACKS) put(x, z, r, ASPHALT);
+  for (const [x, z, r] of RED_YARDS) put(x, z, r, RED);
   for (const [x, z] of PAVED) put(x, z, 22, RED); // also where no tram of the game stops
   for (const e of ctx.trams?.network.edges || []) {
     for (const { s } of e.stops) add(e, Math.max(0, s - 16), 22, RED); // a tram stands with its nose at s

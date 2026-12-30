@@ -13,3 +13,16 @@ on from the hall's west side; low concrete walls between them. Pallets of stone 
 
 **The yard of scaffolding, (975, -1690).** Grey asphalt. Rows of racks and stacks of steel, 3 to 6 m apart, run 29 degrees north of east or square to that. A white shed of 15 x 10 m at (1015, -1712), red and yellow
 pallets beside it, blue containers by the river. What the stacks are is a guess: grey and thin, like the poles and frames of scaffolds.
+
+## The largest roofs, 30 December
+
+Read off the aerial photo of 2025; eaves from the city's base map (`byggnad_l`, heights over the sea; the ground here is at 2.7 m). Drawn by `src/buildings/districts/ringon-roofs.js`,
+outlines cut in `pipeline/blocks/ringon.py`. How high the ridges rise and the colours of the walls are guesses.
+
+- **Block at (200, -1480)**, one outline on the map, thirteen halls: in the west two low ones (3.7 m) in grey-green and blue-grey sheet; in the north-east two gables under felt, dark with moss where they look north, pale grey where they look south;
+  in the south-east two gables of blue-grey sheet with seven square rooflights along the first ridge, 6 m; in the middle a pale blue hall of 8.4 m with a white strip across its east end; black gables on the north side; a small red lean-to in the south-west.
+- **Block at (225, -1740)**, four halls: 7.8 m with two gables and pairs of rooflights, 8.5 m with three gables behind a white parapet, 6.3 m half dark and half pale sheet, 4.7 m with three small gables and a flatter one.
+- **House with the pyramid (199, -1686)**: glass pyramid of 9.6 m on four low slopes of pale sheet, about 500 m2 of solar panels round it.
+- **The three red sheds (714,-1659), (728,-1637), (742,-1615)**: red sheet on the slope to the south-east, ochre-brown under moss to the north-west. **The boat club's hall** (588,-1589) is almost black towards the street, not blue-grey.
+- **Rail store by the goods yard (0, -1775)**, 325 m long, 8 m to the roof: four heads that stand 5 m higher, rooflights of 3.4 m in rows 4.8 m apart, solar panels in two strips along the north side.
+- **Hall at (912, -1736)**: solar panels over the whole northern half.

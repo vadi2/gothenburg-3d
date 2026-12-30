@@ -222,6 +222,7 @@ function plan({ segments, shore, ground, tracks }) {
       if (!alone) for (let g = 0.5; g <= 4.5; g += 0.5) {
         const o = (d.hw + g) * side, n = deckAt(mx + a.nx * o, mz + a.nz * o, my, d);
         if (!n || Math.abs(n.y - my) >= 1 || onwards(n, a, b) || isLattice(d) || isLattice(n.piece.d)) continue; // the water shows beside a lattice
+        if (besideMotorway(d, n.piece.d)) break;
         // A path on land well above another one beside it ends there: it would hang over that one. Not where that one comes up to it, as stairs do.
         // Streets do reach over: guard rails stand on that asphalt.
         if (!(isPath(d) && isPath(n.piece.d) && my - n.y > OVER) || comesUp(n.piece.d, d, a, b)) gap = g;
@@ -241,6 +242,8 @@ const OVER = 0.5; // m
 const isPath = (d) => d.land && !d.rail && !isCar(d.s);
 /** Does path o end on the stretch of deck d from a to b? */
 const comesUp = (o, d, a, b) => [o.pts[0], o.pts[o.pts.length - 1]].some((p) => p.y > Math.min(a.y, b.y) - OVER && p.y < Math.max(a.y, b.y) + OVER && distSqToSegment(p.x, p.z, a.x, a.z, b.x, b.z) < d.hw * d.hw);
+/** A motorway and a path beside it lie on bridges of their own, with a parapet on each. */
+const besideMotorway = (d, o) => d.land && o.land && !d.rail && !o.rail && [[d, o], [o, d]].some(([m, w]) => m.s.c === 'motorway' && !isCar(w.s));
 const isCar = (s) => !PATHS.has(s.c) && s.c !== 'cycleway';
 
 /** Which samples keep their height in levelAsphalt: at a bridge over water (fixed), and low ones where a street on the ground goes on from them or crosses them. */

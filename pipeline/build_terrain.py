@@ -292,7 +292,7 @@ def main(raw, data, heights_only=False):
         "source": "Göteborgs Stad, Höjdmodell 2022; Copernicus DEM GLO-30 outside the city"}, separators=(",", ":"), ensure_ascii=False))
 
     level_roads.add(data, land=False)
-    level_streets.main(data, raw)
+    level_streets.all_patches(data, raw)
     if not heights_only:
         highway_verges.add(data)
     (data / "terrain.bin").write_bytes(level_streets.pack(gzip.decompress((data / "terrain.bin").read_bytes())))
