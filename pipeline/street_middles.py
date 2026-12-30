@@ -1,6 +1,6 @@
 """Streets in the middle between their kerbs (T45).
 
-Usage: python3 -I pipeline/street_middles.py data-raw public/data    moves them in place, and the crossings and signals on them
+Usage: python3 -I pipeline/street_middles.py data-raw public/data    moves them in place, and the crossings and signals on them; then run pack.py
 It sets "ln", the lanes, before it moves anything. Run it before street_widths.py, which sets "w". A street that already has a width from street_room.py, which goes by
 the walls, stays where that put it, corners and all, unless the kerbs are known: then it moves, and loses that width.
 data-raw holds kerbs.json of extract_layout.py.

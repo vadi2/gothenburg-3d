@@ -6,7 +6,7 @@ Usage: python3 -I pipeline/pack.py public/data           write every <layer>.jso
 
 Git keeps the JSON, with one item a line, so that two pull requests which change houses in different places of the file merge by themselves (where two
 changes stand next to each other git still sees a conflict: merge_layers.py solves it). The .bin files are not in git: `npm run build` and `npm run dev` make
-them when they start (vite.config.js), and so does write_layer. The layers in IN_GIT, below, still have one line and their .bin in git. src/core/unpack.js turns them back into
+them when they start (vite.config.js), and so does write_layer. src/core/unpack.js turns them back into
 exactly the same objects. With `pip install zopfli` the files come out about 5% smaller, in the same format.
 
 If a script changes a layer, end with write_layer(path, layer), or run this file afterwards.
@@ -53,7 +53,6 @@ SPEC = {
     "roofs": [("roofs", "objects", [("p", "flat"), ("k", "str"), ("w", "str")])],
     "places": [("places", "rows", [(0, "int"), (1, "int"), (2, "str")])],
 }
-IN_GIT = {"roads", "furniture", "trees"}  # still in one line, with the .bin beside it, until the open PRs that change them are in
 LEFT_OUT = {("places", 3)}  # the real names of shops: never shown (names are invented), so not downloaded
 STOREYS = pathlib.Path(__file__).with_name("storeys.json")  # [x, y, floors] by set_floors.py: they go into the .bin only, as "f"
 NEAR = 10  # dm between the middle of an outline and the point that belongs to it
@@ -223,14 +222,9 @@ def write_bin_file(dst, raw, date):
 
 def write_layer(json_path, obj):
     path = pathlib.Path(json_path)
-    raw, dst = pack(path.stem, obj), path.with_suffix(".bin")  # first, so that a mistake in obj stops here and the files stay as they are
-    if path.stem in IN_GIT:
-        path.write_text(json.dumps(obj, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
-        if dst.exists() and gzip.decompress(dst.read_bytes()) == raw:
-            return  # another compressor would only make a difference for git
-    else:
-        path.write_text(in_lines(obj), encoding="utf-8")
-    write_bin_file(dst, raw, stamp(path))
+    raw = pack(path.stem, obj)  # first, so that a mistake in obj stops here and the files stay as they are
+    path.write_text(in_lines(obj), encoding="utf-8")
+    write_bin_file(path.with_suffix(".bin"), raw, stamp(path))
 
 
 write_bin = write_layer  # the older scripts call it so
@@ -246,8 +240,6 @@ def main(folder, bins=False):
         dst = src.with_suffix(".bin")
         if not bins:
             write_layer(src, json.loads(src.read_text(encoding="utf-8")))
-        elif layer in IN_GIT:
-            continue
         elif not dst.exists() or dst.stat().st_mtime_ns != stamp(src):
             date = stamp(src)  # before reading: whatever is written meanwhile makes the file out of date
             write_bin_file(dst, pack(layer, json.loads(src.read_text(encoding="utf-8"))), date)
