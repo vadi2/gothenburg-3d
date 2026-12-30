@@ -281,4 +281,3 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-655, 1680) 16 x 55 m: in the game the red roof runs on to the street corner; in the photo the last 55 m is another house with a pale blue-white metal roof.
 - (-550, 1610) 16 x 50 m, two houses: in the game flat wine-red roofs with a cream inner edge; in the photo hipped roofs in grey-brown, no edge. The next house south (-578,1660) is the same.
 - (-333, 1290) 17 x 50 m: the carport's ribbed roof is right (in the photo of 2025 it covers the west half); the open half beside it is asphalt with bay lines in the photo, pale slabs in the game.
-- (-545, 1850) 60 x 20 m: in the game one long white hall (62 m); in the photo two halls set against each other, with a third across that joins them to the green-roofed house in the north.
