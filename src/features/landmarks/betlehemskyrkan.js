@@ -15,7 +15,7 @@ const SEA = 12.6, Y = (s) => s - SEA, EAVE = Y(30.1), TOP = Y(33.1), IN = Y(30.9
 const RING = [[-15.2, -42.9], [-15.2, -15.3], [-7.4, -15.3], [-3.5, -19], [7.4, -19.2], [11.4, -15.3], [18.9, -15.4], [18.9, -43.2], [33.2, -43.2], [33.2, -0.4], [31.6, 1.4], [-28.2, 1.4], [-29.9, -0.3], [-29.9, -42.6]];
 const E = edges(RING), wallTo = (x, z) => E.filter((e) => e.n[0] * x + e.n[1] * z > 0.98).sort((a, b) => b.len - a.len)[0];
 const SOUTH = wallTo(0, 1), EAST = wallTo(1, 0), WEST = wallTo(-1, 0), MID = 1.7; // the middle of the front, where the round window sits
-const SHOPS = [9.5, 15.5, 21, 26.6, -11.5], AWNING = paint('#4f6f86', 0); // the shops' windows; a door stands west of each
+const SHOPS = [9.5, 15.5, 21, 26.6, -11.5]; // the shops' windows; a door stands west of each
 const s = (x) => Math.abs(x - SOUTH.a[0]); // metres along the front of the point x
 const win = { frame: METAL, bar: METAL, glass: GLASS, fw: 0.07, out: 0.02, depth: 0.3, bars: [0, 1], lit: 0.3 };
 const ROWS = [[17.2, 1.5, 0], [19.6, 2.4, 1], [23.6, 1.5, 0], [26, 2.1, 1]]; // sill, height, bars across: tall and low windows take turns
@@ -42,11 +42,11 @@ function build(p, f, drop) {
   ledge(f, P, BLACK, a - 0.15, b + 0.15, head, head + 0.95, 0.5); field(f, P, BLACK, a, b, head, head + 0.95, 0.51);
   capitals(f, (u, v, d) => P(s(MID) + (SOUTH.a[0] < SOUTH.b[0] ? u : -u), head + 0.26 + v, 0.52 + d), 'BETLEHEMSKYRKAN', 0.07, 0.04, LETTER);
 
-  // Shops on both sides and round the corner in the east; the western ones under one awning. North of z = -36 a lower house stands against the yard's walls.
+  // Shops on both sides and round the corner in the east (the one just west of the entrance, with a pale strip above it, from the study's photo). North of z = -36 a lower house stands against the yard's walls.
   const shop = (e, t, w, y0, y1) => f.window(...at(e, t), ...e.n, y0, w, y1 - y0, { ...win, glass: SHOP, fw: 0.1, depth: 0.2, bars: [Math.round(w / 1.6), 0], lit: 1 });
-  for (const x of [-26, -21.5, -17, -11.5, 9.5, 15.5, 21, 26.6]) shop(SOUTH, s(x), 3.4, Y(12.7), Y(15.6));
+  for (const x of [-26, -21.5, -17, -11.5, -7, 9.5, 15.5, 21, 26.6]) shop(SOUTH, s(x), 3.4, Y(12.7), Y(15.6));
   for (const x of SHOPS) { const m = at(SOUTH, s(x - 2.4)), g = p.ground(m[0], m[1] + 0.5); f.window(...m, ...SOUTH.n, g, 1.05, Y(15.6) - g, { ...win, glass: METAL, door: true, panes: true, bars: [0, 0], depth: 0.2 }); }
-  for (const n of [1, -1]) f.quad(AWNING, [-15.8, 2.55, 1.42], [-3.8, 2.55, 1.42], [-3.8, 1.9, 3.3], [-15.8, 1.9, 3.3], [0, n, n * 0.3]);
+  ledge(f, P, PALE, s(-7) - 1.75, s(-7) + 1.75, Y(15.65), Y(16), 0.1);
 
   // The side streets: windows in threes and fours, some of them drawn back as loggias, a gate to the garage.
   for (const e of [EAST, WEST]) {

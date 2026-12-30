@@ -59,7 +59,9 @@ Game: 15,55 from 45 m up facing yaw 10; -60,95 from 45 m up facing yaw 350. The 
   - North part: grey standing-seam sheet, **along the west edge five small saw-tooth skylights**, about 3.6 m apart, over the court a white roof.
   - South part, round the open court: **orange tiles on the east side towards the court**, dark grey towards the square with a **mint gable roof over the middle of the front**; on the south **brown-red tiles with two mint dormers** towards the court and **near-white sheet towards the canal**; on the west grey sheet, **mint towards the church**.
 
-## Kronhusparken's small garden (-226,-47; row 198)
+## Kronhusparken's small garden (-226,-47; was row 198)
+**Built since #2608**, looked at on f50f6ac12; so is the closed strip along the west street. "In the game" below is the state before.
+
 Game: -226,-28 from 12 m up facing yaw 345.
 
 **Real: beside the long yellow house lies a small formal garden, about 13 x 14 m. In the game: a straight path of slabs through lawn.**
