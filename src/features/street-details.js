@@ -265,6 +265,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
     g.setAttribute('color', new THREE.Float32BufferAttribute(out.col, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(out.uv, 2));
     const m = new THREE.Mesh(g, mat);
+    m.name = 'pavements'; // terrain-grass.js looks for it: without it grass from under the slabs grows out of the gutter
     m.receiveShadow = true;
     m.userData.read = true; // while riding, by people-floor.js
     made.add(m);
@@ -287,6 +288,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
       // Fallen leaves need to know the trees, which are planted during the first seconds.
       if (!missing.length && !job && ctx.trees && !ctx.baysComing) for (const [k, made] of built) if (made?.userData.beforeTrees) { missing.push({ k, d: 0 }); break; }
       if (ctx.railsLaid) ctx.railsLaid.value = whole ? Math.min(60, ...[job, ...missing].map((m) => (m && !built.has(m.k) ? m.d : 60))) : 0;
+      if (!group.userData.laid && !missing.length && !job) ctx.groundLaid = (ctx.groundLaid ?? 0) + 1; // terrain-grass.js looks again
       group.userData.laid = missing.length || job ? null : { x, z }; // every tile around here is there, for people-floor.js
       if (missing.length || job) {
         missing.sort((a, b) => a.d - b.d);
