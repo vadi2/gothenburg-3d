@@ -227,7 +227,7 @@ export function createBike(ctx) {
   /** Would a step from the bike's position in direction dir hit something? Moving along or away from a wall is always free. */
   function blocked(dir, dist) {
     const x = player.position.x + Math.sin(dir) * dist, z = player.position.z + Math.cos(dir) * dist;
-    if (ctx.blockedAt(x, z) || ctx.postAt?.(x, z, POST_RADIUS, Math.sin(dir), Math.cos(dir), player.position.y)) return true;
+    if (ctx.blockedAt(x, z) || ctx.postAt?.(x, z, POST_RADIUS, Math.sin(dir), Math.cos(dir), player.position.y) || ctx.dropAt?.(player.position.x, player.position.z, x, z, player.position.y)) return true;
     for (const a of PROBES) if (ctx.blockedAt(x + Math.sin(dir + a) * RADIUS, z + Math.cos(dir + a) * RADIUS)) return true;
     return false;
   }

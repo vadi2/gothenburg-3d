@@ -89,7 +89,7 @@ export const SLAB_JOINTS = /* glsl */`
     vec2 q = at / 0.35, cell = floor(q), f = 0.35 * min(fract(q), 1.0 - fract(q)), wide = abs(px) + abs(py);
     float soft = 0.5 * (wide.x + wide.y), pick = fract(sin(dot(mod(cell, 289.0), vec2(12.99, 78.23))) * 437.58);
     float joint = mix(min(0.92, 0.42 + 8.0 * soft), 1.0, smoothstep(0.002, 0.008 + soft, min(f.x, f.y)));
-    return joint * (0.88 + 0.24 * pick - 0.2 * step(0.95, pick));
+    return joint * (0.88 + 0.24 * pick);
   }`;
 
 // Cinematic: the joints of the setts in arcs lie deeper than the stones, so they hide behind them as you ride past, and the
@@ -147,13 +147,11 @@ const COMMON = (deep) => /* glsl */`
     return p.tint${deep ? ' * (1.0 - 0.6 * sunk.down)' : ''}; // dirt down in the joints
   }
   vec3 stones = vec3(0.0); // pale stones that show in worn asphalt, to be added by those who want them
-  vec3 asphalt(float cracked, int made) {
+  vec3 asphalt(float street, int made) { // street: 1 for asphalt, 0 for gravel
     vec4 far = textureLod(noise, vStreet * 0.0016, 0.0), close = textureLod(noise, vStreet * 0.0081, 0.0);
     vec2 one = vStreet * 0.4167, two = mat2(0.8, 0.6, -0.6, 0.8) * vStreet * 0.25 + 0.2 * close.zw;
-    // Fine cracks where the asphalt is oldest, which is also where it has gone pale.
-    float cracks = cracked * smoothstep(0.5, 0.75, far.x * 0.6 + close.x * 0.4) * smoothstep(0.35, 0.65, close.y);
     vec2 wide = abs(px_) + abs(py_);
-    vec4 b = photoOn < 1.0 || cracks > 0.0 ? textureLod(pattern, two, 7.0 + log2(max(wide.x, wide.y))) : vec4(0.0);
+    vec4 b = photoOn < 1.0 ? textureLod(pattern, two, 7.0 + log2(max(wide.x, wide.y))) : vec4(0.0);
     vec3 tone = vec3(1.0);
     if (photoOn < 1.0) {
       vec4 a = texture2D(pattern, one);
@@ -165,9 +163,7 @@ const COMMON = (deep) => /* glsl */`
       tone *= (0.45 + 1.1 * mix(a.r, b.r, smoothstep(0.3, 0.7, close.x))) * mottle;
     }
     if (photoOn > 0.0) tone = mix(tone, ASPHALT * lay(made, vStreet, vec2(0.0, 1.0)), photoOn);
-    cracks *= b.a;
-    if (cracks > 0.0) cracks *= smoothstep(0.42, 0.62, textureLod(noise, vStreet * 0.047, 0.0).z); // open ends, not a net
-    return tone * (cracked > 0.0 ? ${asphaltAge('far.x', 'close.x')} : 0.6 + 0.42 * far.x + 0.38 * close.x) * (1.0 - 0.5 * cracks);
+    return tone * (street > 0.0 ? ${asphaltAge('far.x', 'close.x')} : 0.6 + 0.42 * far.x + 0.38 * close.x);
   }
   // Setts of their own colour in some places (STONE_RED in core/street-stone.js); all others as roads.js painted them.
   // Paving on a square or a street: which of the two and its direction are packed into the blue of the colour (see
@@ -348,17 +344,17 @@ const COMMON = (deep) => /* glsl */`
     dir_ = dir;
     x = mod(dot(vStreet, vec2(-dir.y, dir.x)) - (code.r - 0.36) * 1600.0 + 32.0, 64.0) - 32.0; y = dot(vStreet, dir);
   }
-  // Driveways and service roads have no kerb: asphalt that wears off at the sides, with two wheel tracks.
+  // Driveways and service roads have no kerb: asphalt cut nearly straight, with two soft wheel tracks and a hand's width of soil along the grass.
   vec3 driveway(vec3 code) {
     float x, y, hw, kind; ribbon(code, x, y, hw, kind);
     float edge = hw - abs(x); vec3 tone = asphalt(1.0, 1);
-    float ragged = 0.2 * textureLod(noise, vStreet * 0.021, 0.0).y + 0.16 * texture2D(noise, vStreet * 0.13).x + 0.14 * texture2D(noise, vStreet * 0.55).y;
-    vec3 c = ${ASPHALT_GREY} * tone * (1.0 - 0.14 * (1.0 - smoothstep(0.1, 0.5, abs(abs(x) - 0.75)))) + stones;
+    float ragged = 0.05 * textureLod(noise, vStreet * 0.021, 0.0).y + 0.03 * texture2D(noise, vStreet * 0.55).y;
+    vec3 c = ${ASPHALT_GREY} * tone * (1.0 - 0.09 * (1.0 - smoothstep(0.1, 0.5, abs(abs(x) - 0.75)))) + stones;
     if (kind > 8.5) return c; // over asphalt: no edge at all
-    if (kind > 0.5) return c * mix(0.68, 1.0, smoothstep(0.0, 0.3, edge + 0.25 - ragged)); // dirt where it meets a yard
-    float rim = edge - ragged + 0.08;
+    if (kind > 0.5) return c * mix(0.88, 1.0, smoothstep(0.0, 0.2, edge - ragged)); // a little darker where it meets a yard
+    float rim = edge - ragged + 0.03;
     if (rim < 0.0) discard;
-    return mix(vec3(0.17, 0.155, 0.09) * (0.45 + 0.6 * tone), c, smoothstep(0.05, 0.3, rim)); // grit and moss
+    return mix(vec3(0.17, 0.155, 0.09) * (0.45 + 0.6 * tone), c, smoothstep(0.0, 0.09, rim)); // the edge of the lawn
   }
   // Sand and grit, trodden dark in places, by the colours of 190 playgrounds on the aerial photo of 2025. In a few spots grass comes back: what is green here, terrain.js makes a lawn.
   vec3 playground() {
@@ -447,11 +443,11 @@ const COMMON = (deep) => /* glsl */`
       if (rim < 0.0) discard;
       return gardenStone(smoothstep(0.1, 1.2, edge - 0.5 * blotch.x), blotch.z) * mix(0.84, 1.0, smoothstep(0.02, 0.16 + soft, rim)); // in the shade of the cut edge; not darker, for paths cross each other
     }
-    if (kind > 2.5) { // asphalt, a little warmer than that of the streets, as 666 of them are in the aerial photo of 2025, but not beige: grass creeps over its sides, and moss and grit lie where nobody walks
-      vec3 tone = asphalt(1.0, 0); float rim = edge - 0.14 * blotch.y - 0.1 * fine.x - 0.12 * tufts.y + 0.1;
+    if (kind > 2.5) { // asphalt, a little warmer than that of the streets, as 666 of them are in the aerial photo of 2025, but not beige: its sides are cut nearly straight, with a little soil along the grass
+      vec3 tone = asphalt(1.0, 0); float rim = edge - 0.05 * blotch.y - 0.03 * tufts.y + 0.03;
       if (rim < 0.0 && !even) discard;
-      vec3 c = (reddish ? vec3(0.23, 0.172, 0.152) : vec3(0.168, 0.165, 0.159)) * tone * (even ? 1.06 : mix(0.8, 1.06, smoothstep(0.1, 0.7, edge))) + stones;
-      return reddish || even ? c : mix(vec3(0.15, 0.145, 0.08) * (0.45 + 0.6 * tone), c, smoothstep(0.0, 0.2, rim - 0.12 * tufts.x)); // no moss on the reddish: paving of the same colour goes on beside it
+      vec3 c = (reddish ? vec3(0.23, 0.172, 0.152) : vec3(0.168, 0.165, 0.159)) * tone * (even ? 1.06 : mix(0.92, 1.06, smoothstep(0.1, 0.7, edge))) + stones;
+      return reddish || even ? c : mix(vec3(0.15, 0.145, 0.08) * (0.45 + 0.6 * tone), c, smoothstep(0.0, 0.08, rim)); // no soil on the reddish: paving of the same colour goes on beside it
     }
     float grit = texture2D(pattern, vStreet * 0.71).r, wear = 0.72 + 0.3 * blotch.x + 0.26 * blotch.z;
     if (kind > 1.5) { // steps: treads of 32 cm, worn pale at the front, dark where one meets the next
@@ -486,8 +482,8 @@ const COMMON = (deep) => /* glsl */`
   }`;
 
 /**
- * Two textures of N x N px for 2.4 m. The first: red = stones in the asphalt, green = unused, blue = 10 cm
- * granite setts, alpha = cracks. The second: how the ground slopes, red/green for asphalt, blue/alpha for setts.
+ * Two textures of N x N px for 2.4 m. The first: red = stones in the asphalt, blue = 10 cm
+ * granite setts, green and alpha unused. The second: how the ground slopes, red/green for asphalt, blue/alpha for setts.
  */
 function patternTextures(THREE, anisotropy) {
   const n = N, rows = 24, rand = rng(7);
@@ -495,11 +491,8 @@ function patternTextures(THREE, anisotropy) {
   const tone = Array.from({ length: rows * rows }, () => 0.55 + 0.45 * rand()), shift = Array.from({ length: rows }, rand);
   // Stones: grit of two sizes, on a finer and a coarser grid.
   const speck = Float32Array.from({ length: n * n }, rand), half = n / 2;
-  // Cracks: along the borders of cells around random points, as dried mud has them.
-  const cr = 5, px = Array.from({ length: cr * cr }, rand), py = Array.from({ length: cr * cr }, rand);
   for (let y = 0, i = 0; y < n; y++) {
     const w = (y / n) * rows, row = Math.floor(w), ry = w - row;
-    const cv = (y / n) * cr, cy = Math.floor(cv);
     for (let x = 0; x < n; x++, i++) {
       const k = 4 * i, grit = 0.55 * speck[i] + 0.45 * speck[(y >> 1) * half + (x >> 1)];
       d[k] = 255 * (0.18 + 0.64 * grit);
@@ -509,15 +502,7 @@ function patternTextures(THREE, anisotropy) {
       const dome = Math.min(1, Math.max(0, (edge - 0.05) / 0.2));
       stone[i] = Math.sqrt(dome) + 0.12 * speck[i];
       d[k + 2] = 255 * Math.min(1, edge < 0.07 ? 0.26 + 0.1 * speck[i] : tone[row * rows + (col % rows)] * (0.78 + 0.16 * dome + 0.12 * speck[i]));
-      // Distance to the two nearest points; equal means on a border.
-      const cu = (x / n) * cr, cx = Math.floor(cu);
-      let near = 9, next = 9;
-      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
-        const c = ((cy + b + cr) % cr) * cr + ((cx + a + cr) % cr), dx = cx + a + px[c] - cu, dy = cy + b + py[c] - cv, dd = dx * dx + dy * dy;
-        if (dd < near) { next = near; near = dd; } else if (dd < next) next = dd;
-      }
-      const gap = Math.sqrt(next) - Math.sqrt(near);
-      d[k + 3] = 255 * Math.max(0, 1 - gap / (0.012 + 0.03 * speck[(y >> 3) * half + (x >> 3)]));
+      d[k + 3] = 255;
     }
   }
   for (let y = 0, i = 0; y < n; y++) {
