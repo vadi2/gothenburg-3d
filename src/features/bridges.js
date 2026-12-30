@@ -499,6 +499,9 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
         vec2 face = vec2(dot(vAt.xz, right), v), fx = vec2(dot(ax.xz, right), level ? dot(ax.xz, up) : ax.y), fy = vec2(dot(ay.xz, right), level ? dot(ay.xz, up) : ay.y);
         int sort = -1;
         float tone = textureLod(blotches, spot * 0.0031, 0.0).x, damp = textureLod(blotches, vec2(spot.x * 0.016, 0.3), 0.0).y;
+        // Rain has left its runs on about a tenth of the concrete and paint, in places some 80 m long, and with this offset hardly any
+        // in the inner city; the rest is well kept (owner, 30 December).
+        float stained = smoothstep(0.76, 0.84, textureLod(blotches, vAt.xz * 0.0004 + vec2(0.16, 0.08), 0.0).w);
         if (kind == ${ROAD}) { // as asphalt() in street-surfaces.js
           float far = textureLod(blotches, spot * 0.0016, 0.0).x;
           vec4 close = textureLod(blotches, spot * 0.0081, 0.0);
@@ -551,7 +554,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
         } else if (kind == ${PAINT}) {
           // Welded plates, chalky where the weather gets at them, with dirt running down from the seams.
           float seam = stripes(level ? u : v, 3.0, 0.02, level ? wu : wv);
-          float run = level ? 0.0 : smoothstep(0.5, 0.85, textureLod(blotches, vec2(spot.x * 0.029, v * 0.002), 0.0).z);
+          float run = level ? 0.0 : stained * smoothstep(0.5, 0.85, textureLod(blotches, vec2(spot.x * 0.029, v * 0.002), 0.0).z);
           diffuseColor.rgb *= (0.86 + 0.28 * tone) * (1.0 - 0.3 * seam) * mix(vec3(1.0), vec3(0.8, 0.74, 0.66), run);
           rough = 0.3 + 0.35 * tone + 0.2 * run;
         } else if (kind == ${EARTH}) {
@@ -592,7 +595,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
           }
           sort = 2;
           diffuseColor.rgb *= (0.74 + 0.5 * tone) * mix((0.88 + 0.24 * detail.r) * (1.0 - 0.5 * joint), 1.0, photoOn);
-          diffuseColor.rgb *= mix(vec3(1.0), vec3(0.58, 0.55, 0.5), max(run * 0.75, seep * 0.7));
+          diffuseColor.rgb *= mix(vec3(1.0), vec3(0.58, 0.55, 0.5), max(run * 0.75, seep * 0.7) * stained);
         }
         if (deck) {
           // Laid out as in the streets, so that the surface runs on over the bridge; setts follow the way.
