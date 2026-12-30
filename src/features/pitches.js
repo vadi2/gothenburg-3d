@@ -71,6 +71,7 @@ import { YARD_GROUND as RINGON_YARD_GROUND } from '../yards/ringon-yards.js';
 import { OVERAS_GROUND } from '../yards/overas-grounds.js';
 import { WEST_GROUND } from '../yards/west-play.js';
 import { DELSJO_GROUND } from '../yards/delsjo-grounds.js';
+import { SLAB_FLOORS } from '../yards/slab-floors.js';
 import { MASTHUGG_GARDEN, MASTHUGG_GROUND } from '../yards/masthuggstorget.js';
 import { MASTHUGGET_PLAY_GROUND, MASTHUGGET_PLAY_KEPT } from '../yards/masthugget-play.js';
 
@@ -103,6 +104,7 @@ const SURFACES = {
   darkbark: ['#66493c', SOIL, '#ffffff', 0], // yards/lindholmstorget.js
   yellow: ['#c9a035', ASPHALT, '#ffffff', 0], // soft ground under swings: yards/hogsbo-grounds.js
   bluecourt: ['#24709f', ASPHALT, '#e8ecec', 0.9], courtgreen: ['#647261', ASPHALT, '#ffffff', 0], // tennis at (-4153,479), and round it
+  aqua: ['#9db6b5', ASPHALT, '#ffffff', 0], // soft ground: yards/majorna-nurseries.js
   mint: ['#577a56', ASPHALT, '#ffffff', 0],
   turquoise: ['#699f8a', ASPHALT, '#ffffff', 0], rose: ['#c0737a', ASPHALT, '#ffffff', 0], // rubber: yards/west-play.js
   green: ['#3f7252', ASPHALT, '#ffffff', 0], white: ['#d2d1ca', ASPHALT, '#ffffff', 0], // rubber and paint: yards/brunnsbo-play.js
@@ -114,6 +116,7 @@ const SURFACES = {
   playstone: ['#9e9690', ASPHALT, '#ffffff', 0], // smooth floor of play places in Vasaparken: yards/park-ground.js
   playrim: ['#a6857c', ASPHALT, '#ffffff', 0], avenyn: ['#968b86', ASPHALT, '#ffffff', 0], // there too: round those floors, and the paving by Avenyn
   parkgravel: ['#5d4e4a', GRAVEL, '#ffffff', 0], // porphyry: yards/keillers-pond-ground.js
+  schoolslab: ['#968a86', ASPHALT, '#ffffff', 0], schoolline: ['#b0b1ab', ASPHALT, '#ffffff', 0], // yards/slab-floors.js
   schoolasphalt: ['#3b3b40', ASPHALT, '#ffffff', 0], // the yard of Rambergsskolan: yards/ramberg-yard-ground.js
   dancepurple: ['#8a4a8c', ASPHALT, '#ffffff', 0], // yards/kvillebacken-dance.js
   grating: ['#2d2f30', ASPHALT, '#ffffff', 0], // yards/frihamnen-paint.js
@@ -161,7 +164,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ...GRIMMERED_GROUND,
   ...BLACK_ROW_GROUND,
   ...ROW_GROUND, ...PLACE_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND,
-  ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...SKALLTORP_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...PLATFORM_GROUND, ...HEDEN_GROUND, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND,
+  ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...SKALLTORP_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...PLATFORM_GROUND, ...HEDEN_GROUND, ...SLAB_FLOORS, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND,
 ];
 const TURF = ['turf', 'deepturf', 'nightturf', 'paleturf', 'darkturf', 'brightturf'];
 const UNDER = [...TURF, 'grass', 'oldgrass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines, but not over a running track
@@ -240,7 +243,7 @@ function finder(pitches) {
 
 /** The city's own first, which do not wait for the land around. Then those beyond its height grid, once the ground there stands (outskirts.js). */
 function* lay(ctx, pitches, material, group, bare) {
-  const beside = BESIDE.map(([surface, ring, oval, above = LIFT * 10]) => [(oval?.x ?? ring[0][0]) * 10, -(oval?.z ?? ring[0][1]) * 10, 1, 1, -(oval?.turn ?? 0), '', surface, ring.flatMap(([x, z]) => [x * 10, -z * 10]), above, oval]);
+  const beside = BESIDE.map(([surface, ring, oval, above = LIFT * 10, near]) => [(oval?.x ?? ring[0][0]) * 10, -(oval?.z ?? ring[0][1]) * 10, 1, 1, -(oval?.turn ?? 0), '', surface, ring.flatMap(([x, z]) => [x * 10, -z * 10]), above, oval, near]);
   const beyond = (p) => { const r = Math.hypot(p[2], p[3]) / 10 + 3; return ![-r, r].every((d) => onGrid(ctx.terrain, p[0] / 10 + d, -p[1] / 10 + d)); };
   yield* layAll(ctx, [...beside, ...pitches.filter((p) => !beyond(p))], ctx.terrain, material, group, bare);
   while (ctx.outskirtsBuilding) yield true;
@@ -259,7 +262,7 @@ function groundBeyond({ surfaceAt, x0, z0 }) {
 function* layAll(ctx, pitches, land, material, group, bare) {
   const { THREE } = ctx, tiles = new Map(), things = { goal: [], goal5: [], goal3: [], basket: [], tennis: [], padel: [], beach: [], flag: [] }, c = new THREE.Color(), l = new THREE.Color();
   const kinds = {};
-  for (const [x10, y10, hl10, hw10, deg, sport, given, outline, above = LIFT * 10, oval] of pitches) {
+  for (const [x10, y10, hl10, hw10, deg, sport, given, outline, above = LIFT * 10, oval, near] of pitches) {
     const surface = given || USUAL[sport] || 'grass', [hex, photo, line, left] = SURFACES[surface];
     const x = x10 / 10, z = -y10 / 10, hl = hl10 / 10, hw = hw10 / 10, a = (deg * Math.PI) / 180, ux = Math.cos(a), uz = -Math.sin(a); // u along, v = (-uz, ux) across
     const courts = oval ? [{ x: 0, z: 0, hl: oval.straight, hw: oval.radius, sport: TRACK + oval.lanes }] : outline ? [{ x: 0, z: 0, hl, hw, sport: NONE }] : courtsOf(sport, hl, hw, surface);
@@ -289,7 +292,7 @@ function* layAll(ctx, pitches, land, material, group, bare) {
     }
     const g = new THREE.BufferGeometry();
     for (const [name, array, size] of [['position', made.position, 3], ['normal', made.normal, 3], ['color', color, 3], ['spot', spot, 2], ['court', court, 4], ['paint', paint, 4]]) g.setAttribute(name, new THREE.BufferAttribute(array, size));
-    const key = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
+    const [kx, kz] = near ?? [x, z], key = `${Math.floor(kx / TILE)},${Math.floor(kz / TILE)}`; // what comes later lies on top only within one mesh: ground across the edge of a tile gives all its pieces the same point `near`
     (tiles.get(key) ?? tiles.set(key, []).get(key)).push(g);
     if (sport) kinds[sport] = (kinds[sport] || 0) + 1;
 

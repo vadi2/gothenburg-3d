@@ -2,9 +2,9 @@
 import { hash01 } from '../../core/geo.js';
 
 export const BIFROST = {
-  /** A row of garages of the 1960s: roller doors between posts, a few beside each other in one of `cols`, then a few in the next, under a dark board along the roof. */
-  rowgates({ ux, uy, paint, flat, box }, { cols, post, board, every = 2.8, h = 2.05 }, { ax, ay, L, eaves, ground }) {
-    const n = Math.max(1, Math.round(L / every)), bw = L / n;
+  /** A row of garages of the 1960s: roller doors between posts, a few beside each other in one of `cols`, then a few in the next, under a dark board along the roof. `top`: metres up to where they end, on a house with floors above them. */
+  rowgates({ ux, uy, paint, flat, box }, { cols, post, board, every = 2.8, h = 2.05, top }, { ax, ay, L, eaves: roof, ground }) {
+    const n = Math.max(1, Math.round(L / every)), bw = L / n, eaves = top ?? roof;
     let k = 0;
     paint(post); flat(0, L, Math.min(ground(0), ground(1)) - 0.3, eaves, 0.02);
     for (let i = 0; i < n; i++) {
@@ -15,6 +15,6 @@ export const BIFROST = {
       paint(post); flat(a - (i ? 0.16 : 0), a + 0.16, y, eaves, 0.05);
     }
     paint(post); flat(L - 0.16, L, ground(1) - 0.05, eaves, 0.05);
-    paint(board); box(0, L, h + 0.05, eaves + 0.05, 0.12);
+    if (board) { paint(board); box(0, L, h + 0.05, eaves + 0.05, 0.12); }
   },
 };
