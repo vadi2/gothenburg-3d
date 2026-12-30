@@ -13,8 +13,8 @@ import { at } from './school-jarntorget.js';
 import { row } from '../../yards/linnegatan-west-gardens.js';
 
 const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), sheet = (h) => paint(h, 'copper'), granite = (h) => paint(h, 'granite'), flat = (h) => paint(h, 0);
-const RED = brick('#ad7765'), OCHRE = plaster('#dbb88a'), STONE = granite('#b5ada0'), SHEET = sheet('#a0524c'), RIM = sheet('#8a4640'), TILE = paint('#b9684a', 'tile'), YELLOW = brick('#d3b38c'), CHIM = brick('#c9a878');
-const SASH = flat('#5d4b40'), GREEN = flat('#5f6a5c'), IRON = flat('#25282a'), PIPE = flat('#2e3033'), DARK = flat('#2c3137'), SKY = flat('#39424b'), OAK = paint('#4f4a36', 'wood');
+const RED = brick('#ad7765'), OCHRE = plaster('#dbb88a'), STONE = granite('#b5ada0'), SHEET = sheet('#965d4c'), RIM = sheet('#82503f'), TILE = paint('#94594a', 'tile'), YELLOW = brick('#d3b38c'), CHIM = brick('#c9a878');
+const SASH = flat('#5d4b40'), GREEN = flat('#5f6a5c'), IRON = flat('#25282a'), PIPE = flat('#2e3033'), DARK = flat('#2c3137'), SKY = flat('#39424b'), FRAME = flat('#c9b7a8'), OAK = paint('#4f4a36', 'wood');
 const UP = [0, 1, 0], N3 = (n, s = 1) => [n[0] * s, 0, n[1] * s];
 const round = (ring) => ring.map((a, i) => edge(a, ring[(i + 1) % ring.length]));
 const from = ([x0, z0], ring) => ring.map(([x, z]) => [x - x0, z - z0]);
@@ -100,11 +100,12 @@ function gable(f, e, t, hw, rise, deep, clip = false) {
   }
   if (c) { face(f, SHEET, g(-c * hw, vc, F), g(c * hw, vc, F), g(0, rise, R)); f.quad(RIM, g(-c * hw, vc, F), g(c * hw, vc, F), g(c * hw, vc - 0.24, F), g(-c * hw, vc - 0.24, F), N3(e.n)); f.quad(RIM, g(-c * hw, vc - 0.02, F), g(c * hw, vc - 0.02, F), g(c * hw, vc - 0.02, 0), g(-c * hw, vc - 0.02, 0), [0, -1, 0]); }
 }
-/** Skylights at `ts` along the eave line `e`, in a slope that rises `rise` over `run` metres. */
-function skylights(f, e, ts, run, rise, y, u = 0.42) {
+/** Skylights at `ts` along the eave line `e`, in a slope that rises `rise` over `run` metres; `wide` = larger ones in pale frames. */
+function skylights(f, e, ts, run, rise, y, wide = false, u = 0.42) {
   const l = Math.hypot(run, rise), s = [rise / l, run / l], P = (t, k, up) => { const [x, z] = off(at(e, t), e.n, -run * k + s[0] * up); return [x, y + rise * k + s[1] * up, z]; };
-  for (const t of ts) for (const [w, h, up, hex] of [[0.45, 0.095, 0.06, PIPE], [0.37, 0.075, 0.075, SKY]]) f.quad(hex, P(t - w, u - h, up), P(t + w, u - h, up), P(t + w, u + h, up), P(t - w, u + h, up), UP);
+  for (const t of ts) for (const [w, h, up, hex] of wide ? [[0.62, 0.15, 0.06, FRAME], [0.46, 0.105, 0.075, SKY]] : [[0.45, 0.095, 0.06, PIPE], [0.37, 0.075, 0.075, SKY]]) f.quad(hex, P(t - w, u - h, up), P(t + w, u - h, up), P(t + w, u + h, up), P(t - w, u + h, up), UP);
 }
+const pairs = (ts, d) => ts.flatMap((t) => [t - d, t + d]);
 const chimney = (f, [x, z], y0, y1, w, d, capped) => { f.chimney(x, z, y0, y1, w, d, CHIM); if (capped) f.walls([[x - w / 2 - 0.1, z - d / 2 - 0.1], [x - w / 2 - 0.1, z + d / 2 + 0.1], [x + w / 2 + 0.1, z + d / 2 + 0.1], [x + w / 2 + 0.1, z - d / 2 - 0.1]], y1 - 0.5, y1 - 0.3, CHIM); };
 
 /** One of Löjtnanten's fronts. */
@@ -155,13 +156,14 @@ function lojtnanten(p, f, drop) {
   back(f, Y, [1, 3, 5, 7], SILLS, { frame: RED, bar: SASH, fw: 0.12, arch: 0.12 });
   // Tiled saddles over the four wings: planes of the street fronts (west, south, east, north) and of the yard, the ridge half way.
   const R = [E[3], E[9], E[13], E[15]], lie = [Y[1], Y[7], Y[5], Y[3]], deep = R.map((e, i) => (e.a[0] - (lie[i].a[0] + lie[i].b[0]) / 2) * e.n[0] + (e.a[1] - (lie[i].a[1] + lie[i].b[1]) / 2) * e.n[1]);
-  const out = inner(R, [-0.45, -0.45, -0.45, -0.45]), top = inner(R, deep.map((d) => d / 2)), low = inner(R, deep.map((d) => d + 0.35)), yard = inner(R, deep), Q = R.map((_, i) => edge(yard[(i + 1) % 4], yard[i]));
+  const out = inner(R, [-0.45, -0.45, -0.45, -0.45]), top = inner(R, deep.map((d) => d / 2)), low = inner(R, deep.map((d) => d + 0.35)), yard = inner(R, deep), Q = R.map((_, i) => edge(low[(i + 1) % 4], low[i]));
   R.forEach((e, i) => {
     const j = (i + 1) % 4, y = EAVE, r = EAVE + RIDGE, m = edge(out[i], out[j]), tip = (k) => V(out[k].map((v, q) => v + (top[k][q] - v) * 0.45), y + RIDGE * 0.45);
     face(f, TILE, V(at(m, 3.5), y), V(at(m, m.len - 3.5), y), tip(j), V(top[j], r), V(top[i], r), tip(i)); // without its outer tips, which would stick out at the cut corners
     face(f, TILE, V(low[i], y), V(low[j], y), V(top[j], r), V(top[i], r));
     f.quad(RIM, V(low[i], y), V(low[j], y), V(low[j], y - 0.14), V(low[i], y - 0.14), N3(e.n, -1)); f.quad(RIM, V(low[i], y - 0.14), V(low[j], y - 0.14), V(yard[j], y - 0.14), V(yard[i], y - 0.14), [0, -1, 0]);
-    skylights(f, m, spread(m.len * 0.33, m.len * 0.67, 5), deep[i] / 2 + 0.45, RIDGE, EAVE); skylights(f, Q[i], spread(Q[i].len * 0.15, Q[i].len * 0.85, 6), deep[i] / 2, RIDGE, EAVE);
+    const south = [i === 1, i === 3], gap = (w) => (w ? 0.75 : 0.56); // the slopes to the sun have the larger windows: to the street in the south wing, to the yard in the north wing
+    skylights(f, m, pairs(spread(m.len * 0.25, m.len * 0.75, m.len > 40 ? 5 : 4), gap(south[0])), deep[i] / 2 + 0.45, RIDGE, EAVE, south[0]); skylights(f, Q[i], pairs(spread(Q[i].len * 0.08, Q[i].len * 0.92, i % 2 ? 4 : 3), gap(south[1])), deep[i] / 2 + 0.35, RIDGE, EAVE, south[1]);
     for (const t of [0.36, 0.64]) chimney(f, off(at(m, m.len * t), m.n, -deep[i] / 2 - 1.4), EAVE + 2, EAVE + RIDGE + 1.2, 0.8, 1.2);
   });
   for (const e of [Y[0], Y[2], Y[4], Y[6]]) { const m = at(e, e.len / 2), far = (q) => Math.hypot(q[0] - m[0], q[1] - m[1]); face(f, TILE, V(e.a, EAVE), V(e.b, EAVE), V(yard.reduce((a, b) => (far(b) < far(a) ? b : a)), EAVE)); } // behind the yard's cut corners

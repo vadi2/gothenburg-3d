@@ -21,7 +21,7 @@ Middle of the map's outline: 1221,143. The long axis runs from north-west to sou
 | Two lamp masts | On the north-east side, about 45 m high, 134 m apart (d): lattice steel, a square lamp panel on top. About 1332,127 and 1237,32 (a) | Grey steel |
 
 ## Inside
-Pitch in even green, a **red running track** round it and dark green ground outside the track. Seats in **pale blue, mid blue and green mixed at random, with a few orange in threes** (w), seen from the air as pale blue-green; the lower stand on the north-east side is plain yellow-green.
+Pitch in even green, a **red running track** round it and dark green ground outside the track. Seats in **pale blue, mid blue and green mixed at random, with a few orange in threes** (w), seen from the air as pale blue-green **on every stand**, also the lower one in the north-east, which we called yellow-green here until 30 December: wrong. Its middle fields have more orange-red ([from above](garda-olskroken-from-above.md#ullevis-lower-stand-row-276)).
 Dark mouths of stairs in regular places. The field lies 2 m below the ground outside (w). *Game*: grey slabs instead of the track, one blue-grey, a level rim all round.
 
 ## Outside

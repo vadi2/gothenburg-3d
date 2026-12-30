@@ -42,8 +42,8 @@ URL params: `?ride&x=..&z=..` lands immediately; `?only=buildings,roads` loads o
 3. **You run the tests, not GitHub** (owner, 24 December): it has 20 machines for all of us, and a PR waited 22 minutes for one. Before you open a PR, and before
    every later push to it, in this order:
    a. Finish the review below, and its repairs. Merge `origin/main` once, now, as the last thing before the tests. Commit.
-   b. `node tests/run-all.mjs`: the tests on your last commit, 30 to 50 minutes. If your branch changes only houses, yards and their data, it leaves out by itself those of the keys, the sound, the page and
-      loading, a third of the time (27 December, `tests/lib/house-run.mjs`: the list, and why). One file elsewhere, and all run: so keep other changes in a pull request of their own. `main` always runs all. Run no other browser, pictures or build beside it: the memory runs out, and tests
+   b. `node tests/run-all.mjs`: the tests on your last commit, about 45 minutes. If your branch changes only houses, yards and their data, it leaves out by itself those of the keys, the sound, the traffic, the page and
+      loading, half of the time (30 December, `tests/lib/house-run.mjs`: the list, and why). One file elsewhere, and all run: so keep other changes in a pull request of their own. `main` always runs all. Run no other browser, pictures or build beside it: the memory runs out, and tests
       begin again. Meanwhile read, research, write code and run `node tests/types.mjs`. Until the PR is open, or updated with the tested commit, commit further work on another branch.
    c. Paste the line it prints at the end, `Tests: all <n> passed on <commit>, ...`, into the PR text, and **then** push that commit and open the PR.
    **Do what the run says under "Next".** `main` moves every few minutes: that is no reason to merge it again. Without a conflict push the commit that passed, however far behind it is (GitHub

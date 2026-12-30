@@ -17,6 +17,7 @@ const LOOKS = {
   bok: ['#28364e #f3dfae playfair book', '#6d2b28 #f4e6c8 cinzel book', '#d0caba #27302f abril book'],
   cykel: ['#a88a42 #1d1d1f oswald bike', '#1f4e6b #f5f1e4 montserrat bike'],
   jarn: ['#71332b #fff0d8 rokkitt hammer', '#264a63 #f6e9c8 oswald hammer', '#cac3b1 #7a2a20 abril hammer'],
+  inredning: ['#3f4a44 #f1e6cf josefin lamp', '#cbc3b4 #5a3424 playfair chair', '#8a4a34 #fbeed6 rokkitt rug'],
   elektronik: ['#284169 #ffffff montserrat bolt', '#f0c52e #1b1d20 oswald bolt'],
   apotek: ['#c0cbc2 #1f6b46 montserrat cross', '#1f5c48 #f3f6ee josefin cross'],
   optiker: ['#23424c #ffffff josefin glasses', '#d2d0ca #1e2a33 montserrat glasses'],
@@ -35,7 +36,8 @@ const LOOKS = {
   tryck: ['#c5c5c5 #c0282d montserrat book', '#2a2d31 #f2d34a oswald book'],
 };
 const CLUES = [[/^Pizz/, 'pizza'], [/^Korv/, 'sausage'], [/^Burg/, 'burger'], [/^Falaf/, 'wrap'], [/^Vin/, 'wine'], [/^(Pub|Öl|Humle)/, 'glass'], [/Kummel|Räkan|Lax|Sill|mussla/, 'fish'],
-  [/kök|Curry|Nudel|gryt|kastrull|Köttbull|soppa/i, 'pot'], [/^Barb/, 'pole'], [/^Tandv|^Tandl/, 'tooth'], [/^(Mottag|Klinik)/, 'cross'], [/Snöret|Knapp|Nål|Tråd/, 'button']];
+  [/kök|Curry|Nudel|gryt|kastrull|Köttbull|soppa/i, 'pot'], [/^Barb/, 'pole'], [/^Tandv|^Tandl/, 'tooth'], [/^(Mottag|Klinik)/, 'cross'], [/Snöret|Knapp|Nål|Tråd/, 'button'],
+  [/^(Lamp|Belys)/, 'lamp'], [/^Matt/, 'rug'], [/^Möb/, 'chair']];
 
 // Typefaces: size on a sign 57 px high, capitals, space between letters. All SIL Open Font License, see pipeline/sign_fonts.py and credits/t15.html.
 const FACES = {
@@ -115,6 +117,9 @@ export const ICONS = {
   flower(c, t) { for (let i = 0; i < 6; i++) circle(c, Math.cos(i * TAU / 6) * 22, Math.sin(i * TAU / 6) * 22, 14); c.fillStyle = '#e2b13c'; circle(c, 0, 0, 13); },
   book(c) { line(c, 0, -22, 0, 30); line(c, 0, -22, -36, -30, -36, 22, 0, 30, 36, 22, 36, -30, 0, -22); },
   bike(c) { c.lineWidth = 5; circle(c, -24, 14, 17, false); circle(c, 24, 14, 17, false); line(c, -24, 14, -10, -14, 16, -14, 0, 14, -24, 14); line(c, 0, 14, -13, -22, -20, -22); line(c, 24, 14, 13, -24, 22, -26); },
+  lamp(c) { line(c, 0, -46, 0, -22); c.beginPath(); c.moveTo(-14, -22); c.lineTo(14, -22); c.lineTo(36, 14); c.lineTo(-36, 14); c.fill(); c.beginPath(); c.arc(0, 18, 12, 0, Math.PI); c.fill(); },
+  chair(c) { c.fillRect(-22, 0, 46, 11); line(c, -20, -42, -20, 40); line(c, 21, 8, 21, 40); line(c, -20, -38, 6, -38, 6, 0); line(c, -20, -19, 6, -19); },
+  rug(c) { c.strokeRect(-24, -32, 48, 64); c.beginPath(); c.moveTo(0, -20); c.lineTo(14, 0); c.lineTo(0, 20); c.lineTo(-14, 0); c.fill(); c.lineWidth = 4; for (let x = -20; x <= 20; x += 10) for (const e of [-1, 1]) line(c, x, e * 34, x, e * 44); },
   hammer(c) { c.save(); c.rotate(0.6); c.fillRect(-6, -20, 12, 60); c.fillRect(-26, -36, 52, 20); c.restore(); },
   bolt(c) { poly(c, 8, -40, -24, 8, -2, 8, -8, 40, 24, -8, 2, -8); },
   cross(c) { c.fillRect(-12, -36, 24, 72); c.fillRect(-36, -12, 72, 24); },

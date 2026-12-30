@@ -17,6 +17,7 @@ import {
   TILE_ROOF, METAL_ROOF, clay, depthOf, verdigris, STEP, BALCONY, GLASS, PLANT,
 } from './colours.js';
 import { LOOKS } from './suburbs.js';
+import { outOfShade } from './roof-colours.js';
 import { hipBelow, hipRoof, ridgesOf } from './hip-roof.js';
 import { nested, chance, classify, isLow, isMeasured, storeys, HAGA, ARENAS, ROWS, DWELLINGS } from './classify.js';
 import { TileBuffer } from './tile-buffer.js';
@@ -182,7 +183,7 @@ export const extruder = {
       else if (look?.sheet && !photo && roof.kind !== 'flat') roofCol.set(typeof look.sheet === 'string' ? look.sheet : look.sheet[Math.floor(j2 * look.sheet.length)]);
       else if (b.rc) {
         // Read off a sunlit aerial photo (pipeline/roof_colours.py); our own sun brightens it once more.
-        roofCol.set(b.rc).getHSL(hsl, SRGB);
+        roofCol.set(low && b.rc === b.read ? outOfShade(b.rc) : b.rc).getHSL(hsl, SRGB);
         const copper = verdigris(hsl);
         if (hsl.h > 0.9) hsl.h = 0.4 * (hsl.h - 1) + 1.01; // the sky's blue in the photo turns red paint to crimson
         const flat = roofStyle === ROOF_FLAT, pale = hsl.l > 0.7 && depthOf(hsl) < 0.1, blue = !copper && hsl.h > 0.5 && hsl.h < 0.75;

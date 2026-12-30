@@ -927,7 +927,7 @@ export default {
     };
     /** For tests and other features (minimap, audio). */
     ctx.parking = []; // generators that add parked cars, see car-meets.js
-    ctx.traffic = { types: TYPES, vehicles, vehicleAt, pointOnLane, network: null };
+    ctx.traffic = { types: TYPES, vehicles, vehicleAt, pointOnLane, wayAcross, network: null };
 
     ctx.onUpdate((dt) => {
       // street-details.js starts its lamp clock in the frame in which it sets this, and updates before us.
@@ -1713,7 +1713,9 @@ function projectOnLane(lane, x, z) {
 }
 
 function insideVehicle(v, x, z, grow) {
-  const dx = x - v.x, dz = z - v.z, sh = Math.sin(v.heading), ch = Math.cos(v.heading);
+  const dx = x - v.x, dz = z - v.z, far = (v.type.length + v.type.width) / 2 + 2 * grow;
+  if (Math.abs(dx) > far || Math.abs(dz) > far) return false; // most are: spares the sine, this is asked thousands of times a second
+  const sh = Math.sin(v.heading), ch = Math.cos(v.heading);
   return Math.abs(dx * sh + dz * ch) < v.type.length / 2 + grow && Math.abs(dz * sh - dx * ch) < v.type.width / 2 + grow;
 }
 
