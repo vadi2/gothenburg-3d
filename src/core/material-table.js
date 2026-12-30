@@ -10,6 +10,7 @@
 //   grain    for a photo of nothing but fine grain, 0..1: how much of its contrast and relief is laid. Standard then takes away more at a low angle
 //   flush    bricks whose joints were raked out deep, which Gothenburg's are not: fills them nearly up to the face, and makes the mortar
 //            this much lighter in red, green and blue
+//   busy     true: so full of small stones that a lower quality of the relief does not show in Standard, which may fetch 8 MB in all
 //   near     true: only fetched once the camera comes near a place that has it. The feature that lays it says where:
 //            see materials.js
 //   standard false: too special for the small download of the Standard level
@@ -36,7 +37,8 @@ export const MATERIALS = {
   'sheet-metal': { source: 'blue_metal_plate', size: [2.5, 2.5], break: 'turn', flat: 0.7, metal: 0.6 },
   'painted-metal': { source: 'green_metal_rust', size: [1.2, 1.2], break: 'turn', flat: 0.8, standard: false },
   concrete: { source: 'concrete_wall_008', size: [2.7, 2.7], break: 'along', flat: 0.7 },
-  gravel: { source: 'gravel_floor_02', size: [2, 2], break: 'turn', flat: 0.9 },
+  gravel: { source: 'stadium_limestone_gravel_floor', size: [2, 2], break: 'turn', flat: 0.9, busy: true }, // rolled grit with single stones in it. Stones of one size turn to felt in Standard, where 1 cm is less than three pixels
+  ballast: { source: 'terrain_red_01', size: [1.5, 1.5], break: 'turn', flat: 0.9, busy: true }, // broken stone of 3 to 6 cm under railway tracks
   soil: { source: 'brown_mud_dry', size: [1.3, 1.3], break: 'turn', flat: 0.8 },
   lawn: { source: 'grass_ground', size: [2.5, 2.5], break: 'turn', flat: 0.8 },
   'forest-floor': { source: 'forest_leaves_02', size: [3, 3], break: 'turn', flat: 0.8, near: true },

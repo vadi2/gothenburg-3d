@@ -1,5 +1,7 @@
 // Trees for the rays. The drawn ones are leaf cards that only their own shaders place; here each shape is a trunk and a crown of loose clumps, with air
 // between them: the shade under a tree is dappled and the outer leaves are in the light. Sizes as the shapes in features/trees/close-up.js, height at size 1.
+import { shapeOf } from '../../../features/trees/close-up.js';
+
 const SHAPES = [ // crown: middle height, half width, half height; trunk: radius; leaf colour (LEAF there)
   { crown: [6.3, 2.9, 3.5], trunk: 0.25, leaf: 0x566b38, bark: 0x5d574e }, // linden
   { crown: [6.9, 1.7, 4.2], trunk: 0.16, leaf: 0x6f7f49, bark: 0xd2cfc6 }, // birch
@@ -7,12 +9,12 @@ const SHAPES = [ // crown: middle height, half width, half height; trunk: radius
   { crown: [6.5, 3.3, 3.7], trunk: 0.27, leaf: 0x566b38, bark: 0x5d574e }, // linden, forked
   { crown: [5.45, 3.3, 4.55], trunk: 0.26, leaf: 0x566b38, bark: 0x5d574e }, // linden, full
   { crown: [6.2, 2.75, 3.9], trunk: 0.23, leaf: 0x566b38, bark: 0x5d574e }, // linden, oval
+  { crown: [7.55, 3.1, 2.35], trunk: 0.21, leaf: 0x46543c, bark: 0x7a5d46 }, // Scots pine
 ];
 const FAR = 600, DETAIL = [25, 45, 120]; // m: no trees beyond; fewer and larger clumps beyond each of these. The nearest are seen in puddles and panes
 const CLUMPS = [2400, 800, 120, 30];
 const AIR = 0.15; // share of light that passes a clump
 const SHELL = 1 / 255; // rays from inside come out (docs/webgpu/rays.md): the drawn trunk leans and bends a little, and its bark may lie inside this straight one
-const shapeOf = (kind) => (kind === 0.25 ? 3 : kind === -0.25 ? 4 : kind === -0.375 ? 5 : Math.round(kind)); // as features/trees/close-up.js
 
 /** Trunk and clumps of one shape: detail 0 beside the rider to 3 far off. */
 function crown(THREE, { crown: [cy, rx, ry], trunk, leaf, bark, cone }, detail, seed) {
@@ -61,7 +63,7 @@ export function createTrees(THREE) {
         const o = 16 * i, d = Math.hypot(mat[o + 12] - eye.x, mat[o + 14] - eye.z);
         if (d > FAR || (d > 350 && (i & 1))) continue; // any part of a tile is an even thinning of it
         let detail = 0; while (d > DETAIL[detail]) detail++; // none is beyond undefined
-        out(protos[(shapeOf(kind[2 * i]) % 6) * CLUMPS.length + detail], mat, o);
+        out(protos[shapeOf(kind[2 * i]) * CLUMPS.length + detail], mat, o);
       }
     },
   };

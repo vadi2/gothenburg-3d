@@ -31,8 +31,8 @@ Same plaster, three of the same bands. Then a railing, a strip of glass, and a *
 - Above and round it a **new addition of two floors in white metal**, with narrow tall windows; the upper one stands back at the south end.
 - South of Vallgatan follows a cream house with a red roof.
 
-*Game* (Standard, f48679a9, -188,326 facing yaw 132): the tall house is an old palace in cream plaster, three rows of single small windows, gables over the lowest row, a flat top. The low part is grey with five small windows a floor under a dark sheet roof. The bank is cream plaster with small windows too.
-Nothing of the bands, the red-brown canopy or the copper floors.
+*Game* (T23, `stromshuset.js`): the tall corner, the low part and the bank with its white floors are built from the photos and the air photo. The sign with letters in boxes is left out.
+Guesses: how high the set-back floors are behind their eaves, everything towards the yards, the bank's ground floor (behind a scaffold in the photo) and its front on Vallgatan, drawn like the one on Västra Hamngatan.
 
 ## Kvarteret Hernhutaren, Kungsgatan 55 to 57 and Vallgatan 40
 Rebuilt 2019 to 2023. The fronts to Kungsgatan and the lower roof with its dormers were kept, all behind them is new; the front on Vallgatan was taken down and built again (w) [hern].
@@ -68,4 +68,5 @@ In the data 11.6 m high, 23 m on Korsgatan and 28 m on Kyrkogatan. The place fol
 - **Korsgatan is laid in pale pinkish slabs** `#c3b8bc` with a darker strip `#b8b1b8`; setts begin in Kyrkogatan.
 - The neighbour on Korsgatan is yellow brick, two rows of windows and a small red dormer. (The pink house across the street is only cut by the picture's edge.)
 
-*Game* (Standard, 720b25240, -43.5,255.5 facing yaw 37): the right height, corner and green colour, but a **white plaster palace, two equal floors of windows with white frames over arches, under a steep green roof with dormers**. No brick, no cornice in the middle, no plaster floor, no copper edge. Korsgatan is all setts at the crossing. The yellow neighbour is there.
+*Game* (T23, `kochska.js`): built from the photo, with a floor of brick, the plaster floor, the copper edge, the wooden shop windows and the drainpipes. The restaurant's name is left out.
+Guesses: the three axes of Kyrkogatan furthest east, which the photo does not reach, and the yard's walls. Korsgatan is still all setts at the crossing (T16).
