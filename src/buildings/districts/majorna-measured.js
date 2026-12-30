@@ -8,6 +8,13 @@ const spot = (u, v) => [-2366.3 + 0.878 * u + 0.479 * v, 898.6 - 0.479 * u + 0.8
 const cells = (rows, u0, v0, u1, v1) => ({ at: [...spot(u0, v0), ...spot(u1, v0), ...spot(u1, v1), ...spot(u0, v1)], skin: 'soot', walls: 0.14, rows, fill: 0.8 });
 const block = (skin, walls, ...at) => ({ at, skin, walls });
 
+/** The rooms on the flat roof of Svaleboskogen's care home: where they stand from the aerial photo, their heights only guessed from their shadows. */
+const CARE_ROOMS = [
+  block('dark', 4.2, -2570.3, 3380.2, -2558.5, 3377.4, -2548.2, 3425.9, -2560, 3428.6),
+  block('dark', 3, -2573, 3364, -2565.2, 3362.4, -2563.5, 3375.8, -2570.3, 3379.5),
+  block('dark', 3, -2559.9, 3428.8, -2550.5, 3426.7, -2548, 3442, -2557, 3444),
+];
+
 /** Middle of the box round the house (x east, z south, metres), its look, the colour of its roof, what lies on it, and where its floor lies over the game's sea, for houses on a slope. */
 const HOUSES = [
   [-2593.7, 998.7, 'fishTradeHall', '#7c888e', [block('dull', 0.9, -2607, 1000.5, -2586, 995, -2583, 1004.6, -2604.2, 1010.2)]], [-2562.9, 988, 'fishTradeHall', '#76838a'], [-2543, 984.2, 'fishTradeHall', '#76838a'], [-2524.4, 980.6, 'fishTradeHall', '#727f87'],
@@ -18,7 +25,7 @@ const HOUSES = [
   [-2293.4, 858.1, 'fishTradeOffice', '#dddccb', [{ at: [-2301.2, 855.9, -2291.3, 850.2, -2285.7, 860.1, -2295.6, 865.8], skin: 'link', walls: 0.3, rise: 2, hip: 0.5 }]],
   [-2920, 1505.7, 'kustenHotel', '#dbe2e5', undefined, 4.5], [-2915.2, 1504.6, 'kustenHotel', '#5d666d', undefined, 6.6],
   [-2667.4, 2943.5, 'churchyardHouse', '#4a5058', undefined, 28.1], [-2658.1, 2956.4, 'churchyardHouse', '#a9aba7', undefined, 28],
-  [-2565.3, 3406.4, 'svalebohus', '#6f7b85', undefined, 46.5], [-2592.9, 3439.7, 'svalebohus', '#6a5c52', undefined, 48.9],
+  [-2565.3, 3406.4, 'svalebohus', '#6f7b85', CARE_ROOMS, 46.5], [-2592.9, 3439.7, 'svalebohus', '#6a5c52', undefined, 48.9],
   // the houses beside the hotel on Karl Johansgatan: orange tiles round a flat red middle, and two with green copper and many dormers
   [-2917.9, 1547.6, 'kustenCorner', '#c4794c'], [-2903.9, 1531, 'kustenCopper', '#a9c8b9'], [-2896, 1514.4, 'kustenCopperBrick', '#a9c8b9'],
   // the red brick office on Skärgårdsgatan: green copper on its north-western corner, white sheet on the rest, higher along the east
