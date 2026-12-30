@@ -1426,12 +1426,10 @@ function pavement(t, s, atlas, T, shuts, h) {
     for (const k of [-1, 1]) { // a leaf leans by 0.26 m; written on outside, plain wood on its back and round its edges
       const p = (e, up, thick) => [u + k * (0.3 - 0.26 * up - 0.023 * thick), y + 0.95 * up - 0.006 * thick, d + 0.3 * e * k];
       t.quad([p(1, 0, 0), p(-1, 0, 0), p(-1, 1, 0), p(1, 1, 0)], '#ffffff', uv, 0.3);
-      t.k = WOOD;
-      t.quad([p(-1, 0, 1), p(1, 0, 1), p(1, 1, 1), p(-1, 1, 1)], '#4a2c17');
-      t.quad([p(1, 0, 1), p(1, 0, 0), p(1, 1, 0), p(1, 1, 1)], '#5e3a20');
-      t.quad([p(-1, 0, 0), p(-1, 0, 1), p(-1, 1, 1), p(-1, 1, 0)], '#5e3a20');
-      t.quad([p(1, 1, 0), p(-1, 1, 0), p(-1, 1, 1), p(1, 1, 1)], '#5e3a20');
-      t.k = 0;
+      t.quad([p(-1, 0, 1), p(1, 0, 1), p(1, 1, 1), p(-1, 1, 1)], '#4f3822');
+      t.quad([p(1, 0, 1), p(1, 0, 0), p(1, 1, 0), p(1, 1, 1)], '#7b5836');
+      t.quad([p(-1, 0, 0), p(-1, 0, 1), p(-1, 1, 1), p(-1, 1, 0)], '#7b5836');
+      t.quad([p(1, 1, 0), p(-1, 1, 0), p(-1, 1, 1), p(1, 1, 1)], '#7b5836');
     }
   }
   for (const g of s.goods) drawGoods(t, g, KINDS, drum);
