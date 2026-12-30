@@ -24,5 +24,5 @@ a photo of 1907 on konstepidemin.se; the city's aerial photo of 2025 for outline
 Heights where the map has none are estimates from the number of floors in the photos.
 **Not built.** The small gable of the main building, the gable and the glazed bricks of the lying-in hospital, white battens on the Blue House,
 the outside stairs, broken roofs on the two garden houses.
-**Wrong in the outlines.** The student home of 1921 (red-brown brick, two floors, broken roof of red tiles, middle about -678,1854) is one
-outline with the court of the lying-in hospital, and so has its walls and roof. The low additions at the north end of the street house are as high as the house.
+**Cut out of the court's outline** (`pipeline/blocks/annedal_roofs.py`): the student home of 1921, middle -678,1854: red-brown brick, two floors, red tiles, hipped with a gable across the middle, four chimneys, small dormers to the north. Its broken slope is drawn as
+one plain slope, and the terrace at its western end is missing. The low additions at the north end of the street house are as high as the house.
