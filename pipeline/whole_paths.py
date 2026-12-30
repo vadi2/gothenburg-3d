@@ -8,7 +8,7 @@ then the game has bikes and walkers share what is meant for bikes alone: 1.8 m a
 - the city has measured a third edge beside the two. The path goes from the first to the last, and the one between is the line;
 - the two edges are less than 3 m apart. No divided path is that narrow: people walk beside it, as far as there is room.
 - the two edges are both of the path and more than half a metre farther apart than it is drawn: the whole path is as wide as that.
-A long path is cut where this changes for good. build_city.py calls fix().
+A long path is cut where this changes. First come the two signs, then the wider paths among all that is left. build_city.py calls fix().
 """
 import json, pathlib, statistics, sys
 
@@ -36,8 +36,7 @@ MOST = 0.5               # of the places along a part that must have the same ed
 NOT = [Point(x, -z) for x, z in [
     (-3765, -45), (-3891, -1), (-152, 2603), (1387, -93), (2256, 1987), (3669, -420), (3532, -422), (3491, -423), (1523, -272), (1910, 890), (1428, -683),
     (-2883, 164), (-2775, 119), (-2946, 571), (-3352, 678), (2387, -1071), (2354, 266),
-    (230, 1619), (1704, 1043), (313, -661), (275, -636), (628, -112), (600, -126), (544, -153), (-1585, -392), (-1132, -676), (-1331, -1518),
-    (-1827, 1437), (-1507, -274), (-1540, -243), (-1474, -309), (-2026, 1172), (2264, 423), (1672, 1042), (2505, -2329)]]
+    (230, 1619), (1704, 1043), (313, -661), (275, -636), (628, -112), (600, -126), (544, -153), (-1585, -392), (-1132, -676), (-1331, -1518), (-1827, 1437), (-1507, -274), (-1474, -309)]]
 BY_HAND = {(11596, -7924, 11014, -3364)}  # Skånegatan, from end to end in dm as in roads.json: seen_streets.py has it
 
 
@@ -72,27 +71,37 @@ def kind(at, w):
     return at and ("bikes" if at[2] is None else "third" if at[1] is not None else "whole" if (at[2] - at[0]) * 10 >= w + MORE else "drawn")
 
 
-def mostly(what, kinds):
-    return what if kinds.count(what) * 2 > len(kinds) else None
-
-
 def looked_at(s, edges, tree):
     line = path_room.line_of(s)
     at, rows = path_room.along_it(line)
     return line, at, rows, [sides_at(edges_at(row, edges, tree, side(s))) for row in rows]
 
 
-def cut(segs, edges, tree):
-    """Cuts the paths where a third edge begins or ends, and where the whole path becomes wider than it is drawn. Returns [(part, the next, is the point between them one of the path's own)]."""
+def lasting(kinds):
+    """At which places the path is wider than drawn: between the first and the last such edges, if most of what is measured round about says so."""
+    out = []
+    for i in range(len(kinds)):
+        before, after = kinds[max(0, i - LONG):i + 1], kinds[i:i + LONG + 1]
+        known = [q for q in before[:-1] + after if q]
+        out.append("whole" in before and "whole" in after and known.count("whole") * 2 > len(known))
+    return out
+
+
+def cut(segs, edges, tree, sign):
+    """Cuts the paths where a third edge begins or ends (sign: "third"), or where the whole path becomes wider than it is drawn ("whole"). Returns [(part, the next, is the point between them one of the path's own)]."""
     k, pairs = 0, []
     while k < len(segs):
         s = segs[k]
         if wanted(s):
             line, at, rows, found = looked_at(s, edges, tree)
             kinds = [kind(f, s.get("w", 0)) for f in found]
-            signs = [mostly("third", kinds[max(0, i - 3):i + 4]) or mostly("whole", [q for q in kinds[max(0, i - LONG):i + LONG + 1] if q]) for i in range(len(kinds))]
+            if sign == "whole":
+                there = lasting(kinds)
+            else:
+                there = [kinds[max(0, i - 3):i + 4] for i in range(len(kinds))]
+                there = [near.count(sign) * 2 > len(near) for near in there]
             for i in range(1, len(at)):
-                if signs[i] != signs[i - 1] and at[i - 1] >= LEAST and line.length - at[i] >= LEAST:
+                if there[i] != there[i - 1] and at[i - 1] >= LEAST and line.length - at[i] >= LEAST:
                     d, flat = (at[i] + at[i - 1]) / 2, s["p"]
                     along = [line.project(Point(x / 10, y / 10)) for x, y in zip(flat[2:-2:2], flat[3:-2:2])]
                     near = [j for j, a in enumerate(along) if abs(a - d) < NEAR and SHORT <= a <= line.length - SHORT]
@@ -127,10 +136,20 @@ def wanted(s):
 
 def fix(segs, kerbs, buildings, slid=None):
     """Returns [(segment, width before and now, side to walk on in dm, "third", "bikes" or "whole")]. slid: as in path_room.move()."""
+    slid = {} if slid is None else slid
     edges = [(line_of(g), str(code).startswith(PATH)) for code, _, g in kerbs if str(code).startswith((PATH, *KERBS))]
     tree = STRtree([line for line, _ in edges])
     walls = Lines([q.boundary for q in outlines(buildings)])
-    pairs = cut(segs, edges, tree)
+    done = widened(segs, edges, tree, walls, "third", slid)
+    again = {}
+    done += widened(segs, edges, tree, walls, "whole", again)
+    slid.update({**again, **{was: again.get(now, now) for was, now in slid.items()}})
+    return done
+
+
+def widened(segs, edges, tree, walls, sign, slid):
+    """What fix() returns, for the paths cut by this sign."""
+    pairs = cut(segs, edges, tree, sign)
     plans, done = {}, []
     for k, s in enumerate(segs):
         if not wanted(s):
@@ -140,7 +159,7 @@ def fix(segs, kerbs, buildings, slid=None):
             continue
         kinds, to = [kind(f, s.get("w", 0)) for f in found], side(s)
         known = [q for q in kinds if q is not None]
-        what = max(("third", "bikes", "whole", "drawn"), key=kinds.count)
+        what = max(("third", "bikes", "whole", "drawn"), key=kinds.count) if sign == "whole" else max(("third", "bikes"), key=kinds.count)
         if what == "drawn" or len(known) < 4 or kinds.count(what) < MOST * len(known) or kinds.count(what) < MOST / 2 * len(kinds):
             continue
         found = [f if q == what else None for f, q in zip(found, kinds)]
@@ -173,16 +192,16 @@ def fix(segs, kerbs, buildings, slid=None):
         s["w"] = done[-1][2]
         if walk:
             s["wk"] = done[-1][3]
-    index = {id(s): k for k, s in enumerate(segs)}
+    index, changed = {id(s): k for k, s in enumerate(segs)}, {id(d[0]) for d in done}
     for a, b, _ in pairs:  # the part that stays as it is bends gently to the end of the other
         for s, other in ((a, b), (b, a)):
             k = index[id(s)]
-            if k not in plans and "wk" in other:
+            if k not in plans and id(other) in changed:
                 line = path_room.line_of(segs[k])
                 at, rows = path_room.along_it(line)
                 plans[k] = line, at, rows, [0.0] * len(at)
-    path_room.move(segs, plans, {} if slid is None else slid)
-    join(segs, pairs, {id(d[0]) for d in done})
+    path_room.move(segs, plans, slid)
+    join(segs, pairs, changed)
     return done
 
 
