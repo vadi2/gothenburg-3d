@@ -55,12 +55,15 @@ Game: -3072,3140 facing yaw 42; -3052,3050 facing yaw 140.
 ## Tabernaklet, Storgatan (237,751), row 260
 Game: 200,715 from 28 m up facing yaw 135; 213,728 facing yaw 135.
 
-The baptists' church, consecrated on 5 October 1884, by the master builder J. A. Westerberg, a member (w, the congregation's page). **No photo of its walls was found**: the congregation shows only the inside, so nothing is said here about them.
+The baptists' church, consecrated on 5 October 1884, by the master builder J. A. Westerberg, a member (w, the congregation's page). The walls are in one small photo, [tabernaklet-corner] in [photos.md](photos.md), in the congregation's own letterhead.
 
 - **From the air**: a gabled roof in orange-red sheet, `#b56756`, with a pale ridge from south-west to north-east. In the game a hipped roof in raspberry red.
 - **A round tower on the western corner**, at about (224.5,749) where the map's outline has its cut-off corner, some 5 m across, **under a smooth round dome** in the same red. The game has a cut-off corner there, no tower.
 - **On the north-western front a small gable**, about 5 m wide, at about (234,740) in the line of the front, and a broad low roof along the south-western side street.
-- **Inside** (photo of 2022): the hall's end wall has pairs of round-arched windows below and rows of four small arches on columns above. If the outside follows it (a), the windows are in two rows, not one tall one.
+- **The walls**: smooth plaster in cream, paler mouldings, windows and doors in brick red, a grooved ground floor. Three storeys: broad arched openings below, pairs of tall round-headed windows in the middle, rows of four small round-headed ones under a cornice on brackets.
+- **Towards Götabergsgatan the same gable as towards Storgatan**: a great round-headed window over a broad square one, a stepped row of arches up the gable, a chimney-like block on its tip. South of it a plainer, slightly higher wing.
+- **The tower** has the way in, a door in a flat surround with a lamp over it, then a stair's windows, a ring of small arches, a ring of upright windows above the roofs, the dome and a gilded cross.
+- Storgatan is seen at a flat angle: its bays east of the gable can't be counted.
 
 ## Looked at and mostly right
 Carl Johans kyrka, Masthuggskyrkan, Lundby gamla, S:t Johannes, Saronkyrkan, S:t Andrew's (but its roof, row 227), Vasakyrkan, Annedalskyrkan, Örgryte gamla, Betlehemskyrkan, Mariakyrkan, Sankt Jakob, the synagogue, Brämaregårdens kyrka and Linnéakyrkan: right in kind from the air. S:t Johannes had scaffolding in 2025.
