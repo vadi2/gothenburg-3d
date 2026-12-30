@@ -16,9 +16,9 @@ const STROKES = {
 };
 STROKES.Ä = [...STROKES.A, [0.8, 7.4, 1.5, 7.4], [2.5, 7.4, 3.2, 7.4]]; STROKES.Ö = [...STROKES.O, [0.8, 7.4, 1.5, 7.4], [2.5, 7.4, 3.2, 7.4]]; STROKES.Å = [...STROKES.A, [1.4, 6.9, 2.6, 6.9], [2.6, 6.9, 2.6, 8], [2.6, 8, 1.4, 8], [1.4, 8, 1.4, 6.9]]; STROKES.É = [...STROKES.E, [1.6, 7, 2.8, 8]];
 
-/** Raised words, centred on u = 0: `P(u, v, d)` gives the points of the wall, a letter is 6 `size` high. */
-export function capitals(f, P, words, size, d, hex) {
-  const u0 = -((words.length * 5.6 - 1.6) * size) / 2, h = size * 0.42, a = P(0, 0, 0), b = P(0, 0, 1), N = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+/** Raised words, centred on u = 0: `P(u, v, d)` gives the points of the wall, a letter is 6 `size` high, its strokes `bold` times the usual width. */
+export function capitals(f, P, words, size, d, hex, bold = 1) {
+  const u0 = -((words.length * 5.6 - 1.6) * size) / 2, h = size * 0.42 * bold, a = P(0, 0, 0), b = P(0, 0, 1), N = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
   [...words].forEach((c, i) => {
     for (const [x0, y0, x1, y1] of STROKES[c] ?? []) {
       const l = Math.hypot(x1 - x0, y1 - y0), ex = ((x1 - x0) / l) * h, ey = ((y1 - y0) / l) * h, X = u0 + i * 5.6 * size, q = (u, v, s) => P(X + u * size - ey * s, v * size + ex * s, d);

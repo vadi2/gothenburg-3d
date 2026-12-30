@@ -30,6 +30,7 @@ import { RINGON_CRANES, ringonCrane } from '../landmarks/ringon-cranes.js';
 import { PASSENGER_BOATS } from '../landmarks/passenger-boats.js';
 import { HOUSEBOATS } from '../landmarks/ringon-houseboats.js';
 import { GULLBERG_SHIPS } from '../landmarks/gullberg-ships.js';
+import { RINGON_SHIPS } from '../landmarks/ringon-ships.js';
 import { PAINTED_CONTAINERS } from '../landmarks/painted-containers.js';
 import { YARD_CRANES, yardCrane } from '../landmarks/shipyard-cranes.js';
 import { amerikaskjulet, rodaSten } from '../landmarks/klippan.js';
@@ -48,6 +49,7 @@ import { eriksbergCrane } from '../landmarks/eriksberg-crane.js';
 import { LOOKOUT } from '../landmarks/lookout-court.js';
 import { BASIN_STEPS, BREAKWATER, PONTOONS } from '../landmarks/eriksberg-pontoons.js';
 import { ERIKSBERG_SHIPS } from '../landmarks/eriksberg-ships.js';
+import { PIER_BOATS, SHIP_PROPELLERS, STAGE } from '../landmarks/eriksberg-pier.js';
 import { ERIKSBERG_HALLS } from '../landmarks/eriksberg-halls.js';
 import { JATTESTEN_TERRACE } from '../landmarks/jattesten-terrace.js';
 
@@ -88,7 +90,7 @@ export default {
       { name: 'Barken Viking', ...VIKING, build: viking, afloat: true },
       { name: 'Feskekôrka', e: -535.1, n: -689.7, build: feskekorka },
       THREE_MASTER,
-      ERIKSBERG_SHIPS, PONTOONS, BREAKWATER, BASIN_STEPS,
+      ERIKSBERG_SHIPS, PONTOONS, BREAKWATER, BASIN_STEPS, PIER_BOATS, STAGE, ...SHIP_PROPELLERS,
       ROSENLUND_CANAL,
       MOAT_BOAT,
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
@@ -99,7 +101,7 @@ export default {
       ...RINGON_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: ringonCrane(c, tips) })),
       ...YARD_HOUSES,
       PAINTED_CONTAINERS,
-      HOUSEBOATS, ...GULLBERG_SHIPS,
+      HOUSEBOATS, ...GULLBERG_SHIPS, ...RINGON_SHIPS,
       PASSENGER_BOATS,
       { name: 'Stenpiren', e: -560, n: -112, build: stenpiren },
       heatPlantModel(tips),
@@ -188,7 +190,7 @@ export default {
       // The builder returns the outlines that stop the bike; by default that is the data footprint.
       const solids = m.build(s, ring, (e, n) => ctx.heightAt(e, -n) - base, extra, clear, (e, n, y) => inBlocks(blocks, e, y, -n)) || (ring ? [ring] : []);
       for (const r of solids) {
-        const data = extra.find((x) => x.ring === r)?.data ?? b;
+        const own = extra.find((x) => x.ring === r)?.data ?? b, data = own && r.high ? { ...own, h: r.high * 10 } : own; // `high`: metres, where a part is lower than its house
         solid(r, data); // landing asks how high it is
         if (data && !m.afloat) (ctx.modelled ??= []).push({ ...data, r: [r.flatMap(([e, n]) => [e * 10, n * 10])] }); // trees and doors keep clear of it, see landmark-kit.js
       }

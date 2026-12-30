@@ -1,5 +1,5 @@
 // The exposure, as a camera's meter finds it: a histogram of how bright the picture is (on a log scale), its middle and upper part averaged,
-// and the eye's slow way to it. Night stays night: the darker the scene, the darker it may stay.
+// held back by day where much would be white, and the eye's slow way to it. Night stays night: the darker the scene, the darker it may stay.
 struct Film { inSize: vec2f, outSize: vec2f, shake: vec2f, dt: f32, count: f32, night: f32, frame: f32, bias: f32, sky: f32, skyWas: mat4x4f, skyInverse: mat4x4f, white: vec3f, low: f32, adapt: f32, shady: f32 }
 struct Meter { now: f32, was: f32, average: f32, shade: f32, white: vec3f }
 @group(0) @binding(0) var<uniform> F: Film;
@@ -30,7 +30,7 @@ const GRID = vec2u(160u, 96u);
   let lo = total * 0.40; let hi = total * 0.96;
   var seen = 0.0; var sum = 0.0; var weight = 0.0;
   for (var i = 0; i < 128; i++) {
-    let n = f32(atomicExchange(&bins[i], 0u));
+    let n = f32(atomicLoad(&bins[i]));
     let take = max(0.0, min(seen + n, hi) - max(seen, lo));
     sum += take * (LOW + (f32(i) + 0.5) / 127.0 * SPAN);
     weight += take;
@@ -44,7 +44,16 @@ const GRID = vec2u(160u, 96u);
   var is: vec3f; var would: vec3f;
   for (var i = 0; i < 3; i++) { is[i] = f32(atomicExchange(&fallen[i], 0u)) + 1.0; would[i] = f32(atomicExchange(&fallen[i + 3], 0u)) + 1.0; }
   let shady = clamp(-1.5 + 0.5 * F.adapt - log2(is.g / would.g), 0.0, 2.5) * F.shady * smoothstep(0.02, 0.3, f32(atomicExchange(&bins[128], 0u)) / f32(GRID.x * GRID.y));
-  let goal = clamp(log2(key) - average, -2.5, 11.2) + F.bias - 0.33 * shady;
+  var goal = clamp(log2(key) - average, -2.5, 11.2) + F.bias - 0.33 * shady;
+  // By day, what a low sun shines on behind a shady street would be white, and the sky: a photographer gives up what the bright part of the view (from 4 to 20 % of what the meter counts) has beyond half a stop below 1.
+  // As an average over all that part, or the exposure would leap when a strip of sky grows. After the bias, on purpose: it must not make white what this saves.
+  var over = 0.0; seen = 0.0;
+  for (var i = 0; i < 128; i++) {
+    let n = f32(atomicExchange(&bins[i], 0u));
+    over += max(0.0, min(seen + n, hi) - max(seen, total * 0.80)) * max(0.0, goal + LOW + (f32(i) + 0.5) / 127.0 * SPAN + 0.5);
+    seen += n;
+  }
+  goal -= over / max(hi - total * 0.80, 1.0) * F.shady;
   var e = goal;
   if (F.count > 0.5 && meter.now > 0.0) {
     let had = log2(meter.now);
