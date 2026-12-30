@@ -10,7 +10,7 @@ let failed = 0;
 const check = (what, ok, more = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${ok ? '' : `: ${more}`}`); if (!ok) failed++; };
 
 const of = 'Vasaplatsen 1', pane = (x, y, h, w = 1.5) => ({ of, x, y, z: 0, nx: 0, nz: 1, w, h });
-const rooms = (modelPanes, shops = []) => { const job = displaysOf({ modelPanes, heightAt: () => 0 }, shops); let step; do step = job.next(); while (!step.done); return step.value; };
+const rooms = (modelPanes, shops = [], modelShops = shops.map((s) => ({ ...s, door: s.house?.door }))) => { const job = displaysOf({ modelPanes, modelShops, heightAt: () => 0 }, shops); let step; do step = job.next(); while (!step.done); return step.value; };
 
 const row = rooms([pane(0, 0.5, 2), pane(2, 0.5, 2), pane(4, 0.5, 2), pane(20, 0.5, 2)]);
 check('three neighbours share a room, a fourth far away has its own', row.length === 2 && row[0].windows.length === 3 && row[1].windows.length === 1, JSON.stringify(row.map((r) => r.windows.length)));
@@ -20,6 +20,22 @@ check('a long row is cut up', rooms(Array.from({ length: 12 }, (_, i) => pane(i 
 check('no room behind a front of its own', rooms([pane(0, 0.5, 2)], [{ x: 0.5, z: 0.1, nx: 0, nz: 1, w: 4, type: 'mode', look: 'shoes' }]).length === 0);
 const named = rooms([pane(0, 0.5, 2)], [{ x: 0.5, z: 0.1, nx: 0, nz: 1, w: 4, type: 'bok', look: 'books', house: { model: {} } }]);
 check('a name on the wall says which trade', named[0]?.type === 'bok' && named[0].look === 'books');
+const shop = (door) => ({ x: 3, z: 0.1, nx: 0, nz: 1, w: 6.5, type: 'bok', look: 'books', house: { door, model: {} } }), leaf = (x, off = 0, wide = 0.6) => ({ ...pane(x + off, 1.1, 1.1, 0.5), door: [off, wide] }), out = (p, z) => ({ ...p, z });
+const entered = rooms([pane(0.8, 0.5, 2), leaf(3, -0.3, 1.2), leaf(3, 0.3, 1.2), pane(5.2, 0.5, 2)], [shop(0)]);
+check('the door of a shop shows the same room as the windows beside it', entered.length === 1 && entered[0].windows.length === 4 && entered[0].y === 0, JSON.stringify(entered.map((r) => [r.y, r.windows.length])));
+const beside = rooms([pane(0.8, 0.5, 2), leaf(5.2)], [shop(0)]), alone = rooms([leaf(0.3, -0.3, 1.2), leaf(0.3, 0.3, 1.2)]);
+check('  the door to the flats shows the stairs', beside.length === 2 && beside.every((r) => r.windows.length === 1 && r.stairs === (r.x > 4)), JSON.stringify(beside));
+check('  so does one without a name beside it, one hall behind both leaves', alone.length === 1 && alone[0].stairs && alone[0].w === 2.4 && Math.abs(alone[0].y - 0.1) < 1e-9, JSON.stringify(alone));
+const deeper = rooms([out(pane(0.8, 0.5, 2), 0.4), out(leaf(3), 0.545), out(pane(5.2, 0.5, 2), 0.4)], [shop(0)]);
+check('  wherever the glass of the door stands deeper or less deep', deeper.length === 1 && deeper[0].windows.length === 3, JSON.stringify(deeper.map((r) => r.windows.length)));
+const wide = rooms([-1.35, -0.45, 0.45, 1.35].map((off) => leaf(3, off, 3.6)), [shop(0)]);
+check('all four leaves of a wide door show the shop', wide.length === 1 && !wide[0].stairs && wide[0].windows.length === 4, JSON.stringify(wide));
+const cut = rooms([pane(-0.5, 0.5, 2, 3.4), leaf(2.8, -0.4, 1.6), leaf(2.8, 0.4, 1.6), pane(6.1, 0.5, 2, 3.4)], [{ ...shop(-0.2), w: 11 }]);
+check('  and a shop too wide for one room is not cut in its door', cut.map((r) => r.windows.length).join() === '3,1', JSON.stringify(cut.map((r) => r.windows.length)));
+check('a door of a shop that is to let shows no stairs either', rooms([leaf(3)], [], [{ ...shop(0), door: 0 }])[0]?.stairs === false);
+check('  nor does the entrance of a hotel', rooms([{ ...leaf(3), of: 'Hotel Eggers' }])[0]?.stairs === false);
+check('two doors to flats beside each other have a hall each', rooms([leaf(0), leaf(1.4)]).length === 2);
+check('a door alone shows a part of its room, not all of it squeezed', rooms([leaf(3)], [shop(0)])[0]?.w === 3);
 check('churches keep their windows', rooms([{ ...pane(0, 0.5, 2), of: 'Hagakyrkan' }]).length === 0);
 
 // A model tells where its glass is, also on a wall whose pavement lies higher than the house's own ground.
