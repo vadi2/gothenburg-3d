@@ -6,7 +6,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { board, DOWN, field, ledge, range, UP } from './boards.js';
 
-const CONCRETE = paint('#a9a8a2', 'concrete'), SLAB = paint('#b4b2ab', 'paving'), BRICK = paint('#54403b', 129), OLD = paint('#8f5145', 'brick'), COPING = paint('#d9dadb', 0), DECK = paint('#5b666e', 'roofing'), CEILING = paint('#b9bab6', 0), LIGHT = paint('#f1ede2', 42);
+const CONCRETE = paint('#a9a8a2', 'concrete'), SLAB = paint('#b4b2ab', 'paving'), BRICK = paint('#54403b', 129), OLD = paint('#865a4e', 'brick'), COPING = paint('#d9dadb', 0), DECK = paint('#50595f', 'roofing'), CEILING = paint('#b9bab6', 0), LIGHT = paint('#f1ede2', 42);
 const GLASS = paint('#41606a', 'paneHall'), POND = paint('#5d8078', 'paneHall'), FRAME = paint('#24282a', 0), WHITE = paint('#dcdcd8', 0), ROUGH = paint('#a19c93', 'granite'), GRASS = paint('#67803f', 0), RAIL = paint('#a9c2c0', 'glass'), BENCH = paint('#6a5140', 'wood');
 const L = 29.27, D = 13.1, ARM = 6.2, END = 36.1; // the front, the entrance side, and the arm along the pond: its width and where it ends
 const WALK = 3.8, HALL = 24.7; // the glass stands so far behind the front, and ends so far along it

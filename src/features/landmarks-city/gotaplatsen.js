@@ -325,7 +325,7 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
     for (let i = 0; i < 3; i++) { const o = ring(-0.15 - 0.28 * i); p.prism(o, eave, eave + h * (i + 1) - 0.09, ATTIC, ATTIC); p.prism(p.grow(o, 0.07), eave + h * (i + 1) - 0.09, eave + h * (i + 1), i < 2 ? KERB : GNEISS, i < 2 ? KERB : GNEISS); }
     { // Inside its rim the roof is pale sheet metal. Behind the front a long glazed step looks north, and from its top the metal falls slowly to the back:
       // place and length from the city's aerial photo of 2025, the height of the step is a guess.
-      const m = 1.6, a = x0 + m, b = x1 - m, c = z0 + m, d = front - m, METAL = paint('#a6b1b8', 'roofing'), PALE = paint('#b7bfbf', 'roofing'), e0 = a + 5.2, e1 = b - 5.2, g = front - 5.8, y = roof + 0.04, t = roof + 1;
+      const m = 1.6, a = x0 + m, b = x1 - m, c = z0 + m, d = front - m, METAL = paint('#7f8a92', 'roofing'), PALE = paint('#949d9f', 'roofing'), e0 = a + 5.2, e1 = b - 5.2, g = front - 5.8, y = roof + 0.04, t = roof + 1;
       p.block(a, b, roof - 0.05, y, c, d, METAL);
       p.tris([e0, t, g, e1, t, g, e1, y, c + 0.6, e0, t, g, e1, y, c + 0.6, e0, y, c + 0.6], PALE);
       p.tris([e0, y, g, e0, t, g, e0, y, c + 0.6, e1, y, g, e1, y, c + 0.6, e1, t, g], METAL);

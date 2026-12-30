@@ -4,7 +4,7 @@
 import { MODERN } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
 
-const DARK = '#5f443d', RED = '#8f5145', FRAME = '#33302f';
+const DARK = '#5f443d', RED = '#865a4e', FRAME = '#33302f';
 // On the roof: `u` metres to the south-east along the pond's side, `v` to the north-east along the park's, from the western corner.
 const at = (u, v) => [1031.9 + u * 0.774 + v * 0.633, 1463 + u * 0.634 - v * 0.774];
 const block = (u0, u1, v0, v1) => [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)].flat(); // its ridge runs to the south-east
@@ -28,7 +28,7 @@ const tops = [cells(5.2, 11.6, 4.5, 28.5), cells(12.2, 27.8, 2.4, 8.4), cells(29
 
 export const LOOKS = {
   // The new house: dark brick in many shades, tall narrow windows two and two; its lower floors at the south-eastern end are the old house's.
-  humanistenNew: { style: MODERN, walls: [DARK], brick: 1, plain: 1, roof: 'flat', deck: ['#5b666e'], cap: '#c9ccce', board: 0.12, stack: 0, noPlant: 1, seed: 91,
+  humanistenNew: { style: MODERN, walls: [DARK], brick: 1, plain: 1, roof: 'flat', deck: ['#50595f'], cap: '#c9ccce', board: 0.12, stack: 0, noPlant: 1, seed: 91,
     art: [{ kind: 'evenBrick', wall: DARK, every: 3.4, frame: FRAME, leaves: 2, rows: [[3.6, 2.3, 1.7], [7.4, 2.3, 1.7], [11.2, 2.3, 1.7], [15, 2.3, 1.7], [18.8, 2.3, 1.7]], min: 3 }], works },
   // The old one: red brick, ribbons of windows under lintels of concrete, a roof of red-grey gravel.
   humanistenOld: { style: MODERN, walls: [RED], brick: 1, plain: 1, roof: 'flat', deck: ['#968b88'], cap: '#c3c4c2', board: 0.15, stack: 0, noPlant: 1, seed: 92,
