@@ -47,6 +47,7 @@ export const GOODS = [
   ['container', 1.5, ['pale', 'white', 'yellow', 'white', 'white'], 1, NONE, [-392.5, 746], [-392, 749.2], [-391.4, 752.4], [-390.8, 755.6], [-390, 758.8]],
   ['container', 1.5, ['works', 'white', 'orange', 'works'], 2, NONE, [-432, 721], [-425, 721.4], [-432, 727], [-425, 727.4]],
   ['container', 0.4, ['works', 'white'], 1, NONE, [-277, 860]],
+  ['container', 0.08, ['white', 'blue', 'blue', 'yellow'], 1, NONE, [-463, 775], [-459.6, 775.3], [-456.2, 775.6], [-452.4, 775.9]],
   ['barrier', 1.4, NONE, 1, NONE, [1212, 1277], [1214.4, 1276.6], [1216.8, 1276.2]],
 ];
 
@@ -56,7 +57,7 @@ export const WORKS = [
   [1264, 1184, 1312, 1180, 1312, 1244, 1271, 1246],
   [-353, 845, -276, 848, -272, 882, -332, 900, -353, 900],
   [-296, 812, -254, 812, -254, 838, -296, 836],
-  [-450, 700, -318, 700, -300, 770, -290, 800, -345, 812, -450, 805],
+  [-450, 700, -318, 700, -300, 770, -290, 800, -345, 812, -450, 805, -476, 800, -476, 762, -450, 768],
 ];
 
 /** Machines: kind, x, z, turn, colour, and the height they stand at if that is not the ground. The drills and the crane with a boom of lattice rule the skyline at Rosenlund; the lorries are the usual ones. */
