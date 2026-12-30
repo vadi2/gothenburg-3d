@@ -119,6 +119,7 @@ import * as haga from './haga.js';
 import * as hagaSheds from './haga-sheds.js';
 import * as handelshogskolan from './handelshogskolan.js';
 import * as kommendantsangen from './kommendantsangen.js';
+import * as linneSolar from './linne-solar.js';
 import * as idegranen from './idegranen.js';
 import * as annedalSlabs from './annedalSlabs.js';
 import * as konstepidemin from './konstepidemin.js';
@@ -855,6 +856,7 @@ const DISTRICTS = [
   hagaSheds,
   konstepidemin,
   kommendantsangen,
+  linneSolar, // only solar panels, for houses of any table
   handelshogskolan,
   idegranen,
   vasaHedenRoofs, // a few roofs; the walls stay
