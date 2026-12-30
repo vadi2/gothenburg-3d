@@ -279,6 +279,10 @@ SEEN = [
     {"ends": [(-460.8, 1242.3), (-395.4, 1149.1)], "c": "path", "s": 2, "f": None, "w": 24, "line": [
         (-460.8, 1242.3), (-458.7, 1239.3), (-454.8, 1234.8), (-450.6, 1230.6), (-446.5, 1226.1), (-434.7, 1212.5), (-430.6, 1208.2), (-426.7, 1203.5), (-422.6, 1199.3),
         (-418.7, 1194.7), (-410.8, 1185.8), (-406.4, 1181.6), (-403.2, 1177.0), (-401.3, 1171.3), (-395.4, 1149.1)]},
+    # Stora Badhusgatan before Merkurhuset: a one-way lane of asphalt along the kerb, 1.6 m, then a row of eight trees, then slabs for walking (the city's aerial photo of 2025).
+    # Its kerb goes on from the wider path before it, the line does not.
+    {"ends": [(-597.8, 321.2), (-686.3, 432.4)], "split": (-654.1, 386.3)},
+    {"ends": [(-654.1, 386.3), (-686.3, 432.4)], "w": 16, "f": None, "s": None, "line": [(-654.1, 386.3), (-655.2, 389.1), (-661.5, 398.2), (-672.7, 414.8), (-685.6, 432.9)]},
 ]
 # Paths of a reddish asphalt: most of their length lies in one of these outlines. They get "s": 7, as the numbers of path_surfaces.py and street_setts.py go up to 6.
 REDDISH = [[(-4456, 4687), (-4448, 4687), (-4438, 4728), (-4400, 4693), (-4330, 4685), (-4330, 4712), (-4350, 4716), (-4350, 4738), (-4334, 4741), (-4334, 4752),
