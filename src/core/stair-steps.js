@@ -11,6 +11,7 @@ const LOST = 3;                                       // m of a stair we would r
 const HAIRPIN = 2;                                    // radians: a line that turns back like this is two stairs
 const FLIGHT = 2;                                     // m at least of a part of a stair that we lay by itself
 const FEW = 4, DROP = 0.15, SHOWS = 0.2, PLINTH = 1.25; // levels of a small stair, m the ground beside its top must lie lower, m of stone seen beside any stair even on level ground, times its climb that the side may show
+const STUB = { length: 2, drop: 0.12, plinth: 1.05 }; // m: a stair shorter than that is a box of stone sooner
 const STEEP = [RISE / LEAST, 0.72, 0.9, 1.2];         // m up for each m along: what we try, one after the other
 const SOUND = { rise: 0.32, bury: 0.15, side: 0.6, end: 0.45, lead: 1.5 }; // m at most: of a step, of ground above the middle and the edges of a tread, of the step on to the stair, above the ground
 
@@ -104,7 +105,8 @@ function isPlinth({ way, levels }, half, ground) {
   const first = levels[0].y, last = levels.at(-1).y, [x, z, nx, nz] = way.at(first > last ? 0 : way.length);
   const beside = Math.min(ground(x + nx * half, z + nz * half), ground(x - nx * half, z - nz * half));
   const drop = Math.max(first, last) - beside;
-  return drop > DROP && drop + SHOWS > PLINTH * Math.abs(last - first);
+  const [most, share] = way.length < STUB.length ? [STUB.drop, STUB.plinth] : [DROP, PLINTH];
+  return drop > most && drop + SHOWS > share * Math.abs(last - first);
 }
 
 function layAll(way, half, ground) {
