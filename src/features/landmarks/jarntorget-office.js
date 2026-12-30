@@ -82,7 +82,8 @@ function build(p, f, drop) {
   LOWS.forEach((e, i) => {
     if (i === 0 || i === 5) return; // against the high part
     const P = along(e), street = i > 5;
-    if (street) front(e, LOW, e.len > 5 ? Math.round(e.len / 6) : 0, 1.1); else back(e, 0, e.len, COURT - 0.3, LOW, i === 4 ? 8 : COURT); // the grey house stands before the fourth
+    if (street) front(e, LOW, e.len > 5 ? Math.round(e.len / 6) : 0, 1.1); else back(e, 0, e.len, COURT - 0.3, LOW, i === 4 ? 8 : COURT);
+    if (i === 4) rows(e, [COURT + 1.05], e.len / 2, e.len - 0.5, 1); // the grey house stands before the other half of this wall
     ledge(f, P, EDGE, 0, e.len, LOW - 0.22, LOW + 0.12, 0.1); kerb(f, P, EDGE, 0, e.len, LOW, LOW + 0.12);
   });
   over(f, COPPER, WINGS, LOW);

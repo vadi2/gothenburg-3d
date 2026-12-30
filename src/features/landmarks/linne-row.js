@@ -177,7 +177,7 @@ export function dormer(p, f, M, t, eave, hex, sash, w = 1.05, h = 1.55) {
   for (let i = 0; i + 1 < line.length; i++) { const [a, b] = [line[i], line[i + 1]], u = a[0] + b[0]; f.quad(hex, P(...a, 0.1), P(...b, 0.1), P(...b, -2), P(...a, -2), [M.n[1] * u, i && i + 2 < line.length ? 1 : 0, -M.n[0] * u]); f.tri(hex, P(...a, 0), P(...b, 0), P(0, y, 0), N); }
   f.window(x, z, ...M.n, y, w - 0.3, h - 0.2, { frame: hex, bar: sash, bars: [1, 1], arch: true, fw: 0.1, out: 0.06, depth: 0.1, lit: 0.35 });
 }
-/** Fire wall that shows over the roof of a shell() with its eave at `eave`, along the wall from `s` in the street to `b` in the yard. It reaches down past the roof of a lower neighbour. */
+/** Fire wall that shows over the roof of a shell() with its eave at `eave`, along the wall from `s` in the street to `b` in the yard. On the flat part it reaches 0.5 m down, past the roof of a neighbour that is only a little lower. */
 function fire(f, s, b, eave, top, inset = 2.2) {
   const e = edge(s, b), line = [[-0.45, eave], [inset, top], [e.len - inset, top], [e.len + 0.25, eave]], P = ([t, y], d, up) => { const [x, z] = off(at(e, t), e.n, d); return [x, y + up, z]; };
   const down = [-0.1, -0.5, -0.5, -0.1], along = [(b[0] - s[0]) / e.len, 0, (b[1] - s[1]) / e.len];
