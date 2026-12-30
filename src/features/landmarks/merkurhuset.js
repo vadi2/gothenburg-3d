@@ -1,6 +1,6 @@
 // Merkurhuset, the new part on Stora Badhusgatan by Rosenlund: offices by Olsson Lyckefors, 2022, Kasper Salin prize. A grid of long grey-beige bricks, windows that go round the corners,
 // slanting glass between brick fins on top; at the ends the stairs and lifts in round brick towers without a window.
-// Heights, axes and the towers from the architect's elevations, plan and section and from photographs of 2022 (docs/reference/merkurhuset-ekmansgatan.md), the outline from the city's base map, the roof and the first four street trees from its aerial photo of 2025.
+// Heights, axes and the towers from the architect's elevations, plan and section and from photographs of 2022 (docs/reference/merkurhuset-ekmansgatan.md), the outline from the city's base map, the roof from its aerial photo of 2025. The eight street trees are left out: the map has a path where they stand.
 // Guesses: which panes of the ground floor are doors, the windows to the yard, which only the plan shows, and the gate to the slot beside the old house.
 // Local frame: x along Stora Badhusgatan from Surbrunnsgatan to the north-east, z = 0.75 the front, the yard at z = -13.
 import { paint } from '../../core/landmark-kit.js';
@@ -23,7 +23,7 @@ const BASE = 3.13, STOREY = 3.25, HIGH = 1.94, EDGE = 23.95, TOP = 27.15, DEEP =
 const GATE = [[-0.3, -12.4], [-0.3, -14.9], [-0.1, -14.9], [-0.1, -12.4]]; // shuts the slot of 1.8 m between this house and the old one
 const GRID = [[FRONT, range(10).map((i) => 3.5 + 5.4 * i)], [EAST, [2.65, 7, 11.35]], [SHORT, []]]; // the middles of the piers
 
-export default [{ name: 'Merkurhuset, the new part', at: [-686, 414.7], origin: [-690.5, 432.4], heading: 56, door: [10, 1.4], fine: true, open: true, solids: [RING, GATE], trees: range(8).map((i) => [10 + 6.2 * i, 3.7, 0.95, 0.5]), build }];
+export default [{ name: 'Merkurhuset, the new part', at: [-686, 414.7], origin: [-690.5, 432.4], heading: 56, door: [10, 1.4], fine: true, open: true, solids: [RING, GATE], build }];
 
 function build(p, f, drop) {
   const g = f.fine ?? f, wall = (e, y0, y1, hex = BRICK) => f.quad(hex, [e.a[0], y0, e.a[1]], [e.b[0], y0, e.b[1]], [e.b[0], y1, e.b[1]], [e.a[0], y1, e.a[1]], [e.n[0], 0, e.n[1]]);
