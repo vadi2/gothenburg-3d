@@ -217,6 +217,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [vasaplatsen.md](vasaplatsen.md) | Vasaplatsen, both sides, and the blocks west of it: the banded brick palace no. 2, no. 4 with its onion dome, dark grey no. 6, yellow brick with bays opposite, light plaster behind |
 | [otterhallan.md](otterhallan.md) | Otterhällan, Kaserntorget, Magasinsgatan's west side and the English church: the telegraph house, the oval block, Hästkvarnen, Sidenvävaren, and what is still a guess |
 | [schillerska.md](schillerska.md) | Vasagatan at the old school: Schillerska, Betlehemskyrkan and the blocks on both sides of the square, and what is still a guess |
+| [hvitfeldtsplatsen.md](hvitfeldtsplatsen.md) | The brick office block between Hvitfeldtsgatan and Rosenlundsplatsen: floors, bands of windows, glazed boxes, top floors, glass yards, and what is a guess |
 | [kungshojd.md](kungshojd.md) | Kungshöjd, three blocks: Hvitfeldtsgatan, Arsenalsgatan, Kungshöjdsgatan and Kungsgatan 5 to 9C |
 | [heden.md](heden.md) | Heden's southern end from the air: the brick front on Engelbrektsgatan, a playground with a blue ball court, groves, the low pink hotel, the brick and glass court on Sten Sturegatan, the pale hotel tower at Opalen |
 | [smalandsgatan.md](smalandsgatan.md) | The curved block at Stureplatsen: striped red and yellow brick on one side, white plaster on the other, built since #1435; Elyseum, a small brick castle with a tower |
@@ -225,6 +226,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [vasaplatsen.md](vasaplatsen.md) | The fountain of 1897, a stone bowl on a stem in a basin 9.4 m across, with its paving and beds; the three-sided Segerstedt pillar of 10 m |
 | [john-ericsson.md](john-ericsson.md) | The monument to John Ericsson at the northern end of Avenyn: 9.4 m, wall, pedestal and steps from the survey, their shape from a photograph of 1899 |
 | [polhem.md](polhem.md) | The monument to Christopher Polhem at Nya Allén: granite pillar with cogwheels, water three ways, round basin, five beds and a hedge from the survey |
+| [slussplatsen.md](slussplatsen.md) | Slussplatsen: the long sandstone basin with six jets, its four lanterns, six flagpoles, setts in arcs |
+| [centre-artworks.md](centre-artworks.md) | Three works of art in the centre: the figures on masts at Drottningtorget, the split granite on Stora Nygatan, Charles Felix Lindberg's statue |
 | [fisktorget.md](fisktorget.md) | The bronze fisherfolk by Feskekörka on their frame of slabs, and the setts of the quay |
 | [city-parks.md](city-parks.md) | The inner city's parks after photos of about 2015: kinds of trees for nine of them, trunk widths where the source has them; a white wooden manor at the end of a lime avenue, a stone lookout tower on bare rock in Fogelbergsparken |
 | [banersgatan-kilsgatan.md](banersgatan-kilsgatan.md) | A landshövdingehus of 1929 with two floors of boards and blind rust-red gables; on Kilsgatan a red brick house of 1888 and a dark grey office where the game drew one white one until 25 December, and a strip cleared in 2024 |
@@ -255,6 +258,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [majorna-forties.md](majorna-forties.md) | Enhörningen on Kaptensgatan (1949) and the houses round its yard, Amiralitetsgatan 19 (2021) among them; the post office at Jaegerdorffsplatsen (1945) |
 | [godhemsberget.md](godhemsberget.md) | Borgen on its hill: red-brown brick outside, yellow brick in the yard, four floors over a half-cellar, stacks of white balconies, a hill of rock in the yard; and Godhems Backe below it, three new houses in green, cream and ochre |
 | [kungsladugard-south.md](kungsladugard-south.md) | Kungsladugårdsgatan's row houses, each home in its own colour, the two foundations, Skytteskogen, Sundhagsgatan, Svalebo |
+| [majorna-churches.md](majorna-churches.md) | Carl Johans kyrka and its tower, Sankt Matteus kapell and its bell tower: heights, materials, what was seen where |
 | [harasgatan.md](harasgatan.md) | Haråsgatan 3 to 27 (1960), the brick houses with blue balconies above Karl Johansskolan |
 | [graberget.md](graberget.md) | What is left of Gråberget after its galleries, boards and wooden houses were built: details of fronts, the cemetery's path |
 | [mariaplan.md](mariaplan.md) | Slottsskogsgatan 20 to 42, Ärlegatan, the new quarter at Kabelgatan, Timmermansgatan 8, Kusttorget and Kommendörsgatan |
@@ -336,7 +340,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Stenpiren and the view across the river | -604,112 | Cranes, red sheds and paving right since #587 and #624 | harbour |
 | Skeppsbron | -603,215 | Otterhall and the blue chimney are right since #586 and #607, the houses beside them since #694 | harbour |
 | Gustaf Adolfs torg | about 10,20 | Stone map, pale bollards, lanterns, statue base and chain are there | streets, walls, furniture |
-| Avenyn | 191,385 to 751,1093 | Nos 1 to 35 (odd) and 2 to 16 (even) are built after the real houses since 29 December (T40); no. 37 and the block at 610,850 are not | kungsportsavenyn, walls, roofs, shops |
+| Avenyn | 191,385 to 751,1093 | Nos 1 to 35 (odd) and 2 to 34 (even) are built after the real houses since 29 December (T40); no. 37 is not | kungsportsavenyn, walls, roofs, shops |
 | Götaplatsen | about 760,1100 | Bell-shaped bollards and chain | walls |
 | Majorna, Stigberget | -2895,1558; -1500,1196 | On 68a64dd1 seven floors of brick with balconies, and white and yellow slabs; window bands not compared | post-war, walls, trams |
 | Police, Scandinavium, Skånegatan | 1000,208; 1132,850 | Fixed in #582 and #600; the police porch in pink stone is missing | post-war |

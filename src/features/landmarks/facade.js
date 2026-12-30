@@ -35,6 +35,10 @@ export function inset(ring, by) {
 export const at = (e, t, d = 0) => [e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len + e.n[0] * d, e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len + e.n[1] * d];
 /** Height of the ground half a metre outside wall `e`, by metres from e.a (on the front of a rect() that is its right end, +x). */
 export const outside = (p, e) => (t) => p.ground(...at(e, t, 0.5));
+/** Is a `window` with these options a door? Timber with an upright in it and few rails is one; many rails are louvres. */
+export const isDoor = ({ door, glass, bars = [1, 2] }) => door ?? (typeof glass === 'string' && kindOf(glass) === KIND.wood && bars[0] > 0 && bars[1] < 4);
+/** Where a door `w` wide at (x, z), looking towards (nx, nz), has to begin: 3 cm above the highest ground before it. */
+export const threshold = (p, x, z, nx, nz, w) => Math.max(...[-w / 2, 0, w / 2].map((u) => p.ground(x + nz * u + nx * 0.4, z - nx * u + nz * 0.4))) + 0.03;
 
 /** Roof over a ring that is star-shaped around `c`; `y` is a height or a function (x, z). */
 export function lid(f, ring, c, y, hex) {
@@ -131,6 +135,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
   };
   const f = {
     gates: [], // blocks from gateBlocks()
+    panes: null, // houses.js gives a list, which the shop windows are written into
     /** Rainwater pipe at distance `t` along a wall, from the ground to a hopper under the eaves; `out` clears the cornices. */
     drain(e, t, y0, y1, { out = 0.1, hex = PIPE } = {}) {
       const x = e.a[0] + ((e.b[0] - e.a[0]) * t) / e.len, z = e.a[1] + ((e.b[1] - e.a[1]) * t) / e.len, [nx, nz] = e.n, r = 0.06;
@@ -169,6 +174,10 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       });
     },
 
+    /** `threshold` on this house's ground. */
+    threshold: (...door) => threshold(p, ...door),
+    /** A door from the ground before it up to the height `head`. Returns where it begins. */
+    door(x, z, nx, nz, head, w, o) { const y = f.threshold(x, z, nx, nz, w); f.window(x, z, nx, nz, y, w, head - y, o); return y; },
     /** One window (or door, with `glass` a plain colour) in a wall point; y = sill. Set back `depth` metres into the wall by
      * `done()`, which cuts the hole; it stays flat on the surface where the facade has no wall of its own behind it. */
     window(x, z, nx, nz, y, w, h, o = {}) {
@@ -177,8 +186,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       count++;
       // No window or door where a gateway will be cut (landmarks/gateways.js): half of one would be left.
       if (f.gates.length) for (let u = -w / 2 - fw; u <= w / 2 + fw; u += (w / 2 + fw) / 4) for (const v of [0.1, h / 2, h - 0.1]) if (inBlocks(f.gates, x + nz * u, y + v, z - nx * u)) return;
-      // Timber with an upright in it and few rails is a door; many rails are louvres.
-      const door = o.door ?? (typeof o.glass === 'string' && kindOf(o.glass) === KIND.wood && bars[0] > 0 && bars[1] < 4);
+      const door = isDoor(o);
       const smooth = w >= 1.2 && y < 12; // near the street: more corners in the arch
       x += nx * proud; z += nz * proud;
       const N = [nx, 0, nz], hw = w / 2, spring = h - w * 0.866, at = (u, v, d) => [x + nz * u + nx * d, y + v, z - nx * u + nz * d], pt = (q, d) => at(q[0], q[1], d);
@@ -199,6 +207,8 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       const depth = o.depth ?? (typeof o.glass === 'string' && !bars[0] ? 0.32 : 0.2);
       // The hole is a little larger than the opening: its edge hides behind the frame.
       openings.push({ x, y, z, nx, nz, depth, line: crown ? hull(line(fw * 0.4)) : line(fw * 0.4), set: (g) => { // g = where the glass stands: 0.02 = flat
+      // A shop window: `shop`, or always lit, wide, and near the pavement. shops.js puts a room behind it, as wide as the glass: the wall before it hides the corners of an arched one.
+      if (f.panes && !door && (g < 0 || !(arch || o.point)) && (o.shop ?? ((o.lit >= 0.8 || kindOf(glass) === KIND.paneLit) && w >= 1.1 && h >= 1.5 && y < p.ground(x + nx * 0.6, z + nz * 0.6) + 1.35))) f.panes.push({ x: x + nx * g, y, z: z + nz * g, nx, nz, w, h });
       if (!door) for (let i = 1; i + 1 < inn.length; i++) f.tri(glass, pt(inn[0], g), pt(inn[i], g), pt(inn[i + 1], g), N);
       if (g < 0 && sash) sash.forEach((a, i) => { const k = (i + 1) % sash.length; f.quad(o.bar ?? frame, pt(a, g + 0.04), pt(sash[k], g + 0.04), pt(inn[k], g + 0.04), pt(inn[i], g + 0.04), N); });
       if (fw) {

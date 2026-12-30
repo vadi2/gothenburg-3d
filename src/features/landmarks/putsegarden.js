@@ -5,7 +5,7 @@
 // Local frame: metres from the south-east corner, x north along the wing, z east. In the tables `v` is metres WEST of that corner (= -z).
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { LIT, ROOM, UNLIT, edges, rect } from './facade.js';
+import { edges, LIT, rect, ROOM, threshold, UNLIT } from './facade.js';
 
 const SKIN = ['#8b6457', '#866055', '#90685a', '#896255'].map((h) => paint(h, 0)), SEAM = paint('#694a41', 0), JOINT = paint('#725046', 0), FRAME = paint('#79544a', 0), REVEAL = paint('#765248', 0);
 const ROOF = ['#93645b', '#8f6058', '#97685e'].map((h) => paint(h, 0)), RIB = paint('#784f48', 0), RAIL = paint('#9d7161', 0), UNDER = paint('#a39389', 0), BOARDS = paint('#694940', 0), GREY = paint('#6f6f6f', 0), STEEL = paint('#b9bcbb', 0);
@@ -190,7 +190,10 @@ function cottage(p, f, { o, t, len, deep, y, eave, ridge, doors, windows, white,
   for (const [a, q] of [[0, -1], [len, 1]]) for (let b = 0.35; b < deep - 0.1; b += 0.3) f.fine.block(...X(a, b), t[0] * q, t[1] * q, 0.05, eave, lerp(eave, ridge, 1 - Math.abs(b - m) / m) - 0.12, 0.03, BATTEN);
   const sides = [[0, [-n[0], -n[1]]], [deep, n]], o2 = { frame: trim, bar: white ? WHITE : FRAME, fw: white ? 0.12 : 0.07, out: 0.05, depth: 0.1 };
   for (const [i, a, w, h] of windows) f.window(...X(a, sides[i][0]), ...sides[i][1], y + (h > 1.8 ? 0.15 : 0.95), w, h, { ...o2, bars: white ? [1, 2] : [1, 0], lit: 0.6 });
-  for (const [i, a] of doors) f.window(...X(a, sides[i][0]), ...sides[i][1], y + 0.12, 0.95, 2.05, { ...o2, glass: white ? DOOR : BROWN, bars: [1, 1], panes: true });
+  for (const [i, a] of doors) {
+    const q = [...X(a, sides[i][0]), ...sides[i][1]]; f.window(...q, y + 0.12, 0.95, 2.05, { ...o2, glass: white ? DOOR : BROWN, bars: [1, 1], panes: true });
+    if (threshold(p, ...q, 0.95) < y - 0.2) p.steps(...q, 1.5, y + 0.11, 0.7);
+  }
   for (const [a, b] of lights) { const q = (i, j, d) => { const c = b + j * 0.55; return L(a + i * 0.38, c, lerp(eave, ridge, 1 - Math.abs(c - m) / m) + d); }; f.quad(GREY, q(-1.15, -1.1, 0.12), q(1.15, -1.1, 0.12), q(1.15, 1.1, 0.12), q(-1.15, 1.1, 0.12), up); f.quad(UNLIT, q(-1, -1, 0.14), q(1, -1, 0.14), q(1, 1, 0.14), q(-1, 1, 0.14), up); }
   return L;
 }

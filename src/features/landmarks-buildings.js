@@ -17,7 +17,7 @@
 // Local frame: metres, +x along `heading` (degrees counter-clockwise from east), +z out of the main front, y = 0 at the door.
 // A worker shapes the models (core/worker-landmarks.js), two seconds of work, while the main thread goes on with the rest of the city.
 // landmarks-ready.js waits for them before the first feature that looks where their steps are.
-import { createSites } from '../core/landmark-kit.js';
+import { createSites, SEA } from '../core/landmark-kit.js';
 import { toAttribute } from '../core/pack-geometry.js';
 import { Grid } from '../core/spatial.js';
 import { flatToXZArray, pointInRing, ringBounds } from '../core/geo.js';
@@ -28,7 +28,6 @@ import { turfMaterial } from '../landmarks/turf.js';
 import { clearLamps } from '../bridges/stone.js';
 import { loadPassages, passageHeight, resample } from './passages.js';
 
-const SEA = 2; // m above the sea where the game's height is 0
 // Started right away: it has to load its code and tell which houses there are before we can begin.
 const modeller = startWorker();
 
@@ -58,6 +57,7 @@ export default {
         data.carved = true; // so passages.js keeps it
         for (const run of open.runs) gates.push({ ...run, h: passageHeight(run.h, data.h / 10), outline });
       }
+      for (const [x, z] of b.covers ?? []) { const r = replace(x, z, { reach: 150, solid: false }); if (r) (ctx.modelled ??= []).push(taken.get(r)); } // the model stands there too, within its own `solids`: no door of a neighbour, no tree
       for (const [x, z] of b.gone ?? []) replace(x, z, { solid: false }); // pulled down since the map was drawn
       if (b.lampsGone) ctx.load('furniture').then(({ points }) => clearLamps(points.street_lamp, b.lampsGone), () => {}); // reported by the furniture feature
       const [x, z] = b.origin, rot = (b.heading * Math.PI) / 180, [lx, lz] = b.door ?? [0, 0];
@@ -117,9 +117,10 @@ export default {
     ctx.landmarksReady = modeller.model({ jobs, grid, quality: ctx.quality }, (one) => made.set(one.i, one)).then(() => {
       const broken = [];
       for (const { i, x, z, rot } of jobs) { // in the order of the list, whichever way they came
-        const { name } = houses[i], { house, details, bays, error } = made.get(i);
+        const { name } = houses[i], { house, details, bays, panes, error } = made.get(i);
         if (error) { broken.push(name); console.error(`[landmarks-buildings] ${name}: ${error}`); continue; }
         if (bays.length) (ctx.modelBays ??= []).push(...bays); // shops.js opens shops in them
+        if (panes.length) (ctx.modelPanes ??= []).push(...panes.map((q) => ({ ...q, of: name }))); // and puts rooms behind these
         const m = place(name, x, z, rot, mesh(house));
         m.userData.house = true; // for the rays of src/webgpu/
         if (houses[i].deck) m.userData.terrace = true; // people and bikes use its floor
