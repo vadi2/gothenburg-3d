@@ -1,5 +1,5 @@
 // A front whose windows and balconies stand where a photo shows them, not one in every bay: the kind `front` of wall-art.js, for the towers of Norra Guldheden.
-import { LAMELLA, MODERN, F_BRICK } from '../styles.js';
+import { LAMELLA, MODERN, F_BRICK, isWorn, wornSeed } from '../styles.js';
 
 const CLOSED = LAMELLA | (15 << 4), CLEAR = 0.6, DOOR = 1, BAY = 2.6; // CLEAR: metres between the ground and the floor of the lowest balcony; DOOR: how far its door reaches; BAY: the narrowest wall on which the shader draws a window
 
@@ -16,7 +16,7 @@ export function front({ t, at, paint, flat, pane, box, nx, ny }, { panes = [], s
   const strip = (a, b, windows, n = 0, from = 0, bare = brick) => {
     if (b - a < 0.01) return;
     const off = 0.02, y0 = Math.max(from, ...gates.filter((o) => o[1] * L > a && o[0] * L < b).map((o) => o[3] - base));
-    t.setFac(windows ? LAMELLA : CLOSED, only ? seed : (seed + n * 37) & 255, floors + sober, bare ? F_BRICK : 0); t.setNormal(nx, 0, -ny);
+    t.setFac(windows ? LAMELLA : CLOSED, only ? seed : wornSeed((seed + n * 37) & 255, isWorn(seed)), floors + sober, bare ? F_BRICK : 0); t.setNormal(nx, 0, -ny);
     const W = windows ? Math.max(b - a, BAY) : L, u0 = windows ? (W - (b - a)) / 2 : a, u1 = u0 + b - a, top = eaves;
     deep(a / L); at(a, y0, off, u0, y0, W, top); deep(b / L); at(b, y0, off, u1, y0, W, top); at(b, eaves, off, u1, eaves, W, top); deep(a / L); at(a, eaves, off, u0, eaves, W, top);
     t.quad();

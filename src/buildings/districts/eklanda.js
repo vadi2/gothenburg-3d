@@ -42,7 +42,7 @@ const HOMES = {
   ekBrown: { walls: ['#dfd6c0', '#e4e0d2', '#c9b48a'], boards: 1, sides: TWIN(WHITE, '#6b4a35'), single: VILLA(WHITE, '#6b4a35'), short: NARROW(WHITE, '#6b4a35'), ...TILES },
 };
 
-const KEPT = Array.from({ length: 255 }, (_, i) => i).filter((i) => !isWorn(i)); // new houses
+const KEPT = Array.from({ length: 255 }, (_, i) => i).filter((i) => !isWorn(i)); // the seeds without wear: these houses are new
 const SHORT = 9.7; // m: a front that has no room for the long one
 export const WAYS = 12; // the sides that `front` counts, from east over north
 export const turned = (n) => [Math.cos(n * Math.PI * 2 / WAYS), Math.sin(n * Math.PI * 2 / WAYS)];
