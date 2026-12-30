@@ -3,7 +3,7 @@
 import { LAMELLA, MODERN, STONE } from '../styles.js';
 import { settleHouses } from './settle.js';
 
-const RED = '#8f4f45', COPPER = '#a9cbb8', LEAD = '#6b7278', WHITE = '#dcdcd6', CONCRETE = '#8f877d';
+const RED = '#8f4f45', COPPER = '#a9cbb8', WHITE = '#dcdcd6', CONCRETE = '#8f877d';
 /** Plaster houses of about 1860 and 1870, three floors over a high cellar. */
 const plaster = (wall, more) => ({ style: STONE, walls: [wall], hall: 4, sheet: RED, ...more });
 
@@ -26,8 +26,7 @@ export const LOOKS = {
   puOfficeNorth: office,
   puYard: { style: LAMELLA, plain: 1, walls: ['#b9b4a8'], roof: 'flat', felt: '#8fa79b' },
   puChurch: { style: MODERN, homes: 0, walls: [CONCRETE], seed: 140, roof: 'gabled', sheet: COPPER, pitch: 0.3, dress: { panel: WHITE, sill: 0.8, awning: '#a9aaa8', min: 5 } },
-  // Block 3, Röda Bryggan.
-  puRow: { style: LAMELLA, plain: 1, walls: ['#d9d5ca'], hall: 4, foot: [1.4, '#8d857a'], sheet: LEAD },
+  // Block 3, Röda Bryggan. Its houses on Järntorgsgatan and Brogatan 2 are models: landmarks/roda-bryggan.js.
   puBrick: { style: LAMELLA, plain: 1, walls: ['#a59b80'], brick: 1, hall: 3, foot: [1.6, '#8d857a'], roof: 'gabled', sheet: COPPER },
 };
 
@@ -39,7 +38,7 @@ const HOUSES = [
   // The offices on both streets, the low houses in their yard, the church and the roof over its hall.
   [-685.2, 759.4, 'puOffice', 197], [-688.5, 717.4, 'puOfficeNorth', 190], [-695.4, 737.5, 'puYard', 70],
   [-651.8, 738.8, 'puChurch', 168], [-662.4, 744.1, 'puYard', 95],
-  [-712.1, 656.9, 'puRow', 130], [-694, 656.5, 'puBrick', 95], [-690.5, 680.9, 'puBrick', 99],
+  [-690.5, 680.9, 'puBrick', 99],
 ];
 
 /** Sets look and height of the houses above. Returns how many were found. */
