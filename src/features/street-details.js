@@ -646,7 +646,7 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
   for (const corner of p.corners ?? []) if (corner.side === side) { // cut there: the kerb goes round
     if (corner.k === 0) cornerArc(ctx, streets, crossings, corner.c, all, out);
     runs = runs.flatMap((r) => {
-      const cut = corner.t0 > 0 ? corner.t0 : corner.t1, first = corner.t0 > 0 ? null : corner, last = corner.t0 > 0 ? corner : null;
+      const cut = corner.t, [first, last] = corner.t0 ? [null, corner] : [corner, null];
       if (r.corner || cut <= r.t0) return last && !r.corner ? { ...r, corner } : r;
       if (cut >= r.t1) return first ? { ...r, corner } : r;
       const m = r.a && between(r.a, r.b, (cut - r.t0) / (r.t1 - r.t0));
@@ -801,18 +801,19 @@ function cornerArc(ctx, streets, crossings, c, runs, out) {
   const sides = c.sides.map((o, k) => {
     const p = c.pieces[k];
     if (!p) return null;
-    const t = o.dir > 0 ? o.to / p.len : 1 - o.to / p.len, r = (k ? slopedRuns(ctx, streets, crossings, p, o.side) : runs).find(([t0, t1]) => t >= t0 && t <= t1);
+    const { t } = o.cut, r = (k ? slopedRuns(ctx, streets, crossings, p, o.side) : runs).find(([t0, t1]) => t >= t0 && t <= t1);
     if (!r || r[2] === NONE) return null;
-    const [, , ex, ez] = framesOf(p, o.side)(t), shape = profile(p, r[2], ex, ez), level = between(r[3], r[4], (t - r[0]) / (r[1] - r[0]));
-    return { shape, level, width: (r[2] & 3) === KERB_ONLY ? 0 : shape.width };
+    const [x, z, ex, ez] = framesOf(p, o.side)(t), shape = profile(p, r[2], ex, ez), level = between(r[3], r[4], (t - r[0]) / (r[1] - r[0]));
+    return { shape, level, width: (r[2] & 3) === KERB_ONLY ? 0 : shape.width, at: (d) => [x + ex * (p.hw + d), z + ez * (p.hw + d)] };
   });
   if (!sides[0] || !sides[1]) return;
   const [a, b] = sides, [from, to] = c.ends.map(([x, z]) => Math.atan2(z - c.cz, x - c.cx)), turn = Math.atan2(Math.sin(to - from), Math.cos(to - from)), mix = (u, v, k) => u + (v - u) * k;
   const cut = (k) => {
     const w = from + turn * k, top = (d) => mix(topAt(a.shape, a.level, d), topAt(b.shape, b.level, d), k);
-    return { ex: Math.cos(w), ez: Math.sin(w), hw: 0, width: Math.min(c.r - KERB_W, mix(a.width, b.width, k)), ky: mix(a.level.ky, b.level.ky, k), top };
+    return { ex: Math.cos(w), ez: Math.sin(w), hw: 0, width: Math.min(c.r - KERB_W, mix(a.width, b.width, k)), ky: mix(a.level.ky, b.level.ky, k), top, end: k ? k === 1 && b : a };
   };
-  layArc(ctx, out, Math.ceil(Math.abs(turn) / 0.25), cut, (q, d) => [c.cx + q.ex * (c.r - d), c.cz + q.ez * (c.r - d)], inInnerCity(c.x, c.z), -1);
+  // It begins and ends exactly as the straight pavements do, whose ends are askew by a bend of the street.
+  layArc(ctx, out, Math.ceil(Math.abs(turn) / 0.25), cut, (q, d) => (q.end ? q.end.at(d) : [c.cx + q.ex * (c.r - d), c.cz + q.ez * (c.r - d)]), inInnerCity(c.x, c.z), -1);
 }
 
 /** m that piece p of a cycle path lies higher at x,z, by a kerb. */

@@ -2,6 +2,7 @@
 // use it to keep things off the carriageway and turn them towards it. Built once, in slices.
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { miter } from './street-wear.js';
 import { cornersOf, inCorner } from '../core/street-corners.js';
 import { dividedPath, highwayLanes, isHighway, isRamp, KERBED, laneCount, linesOf, noPavement, roadWidth, wornLanes } from '../core/road-width.js';
 import { roadTapers, tapered } from '../core/road-taper.js';
@@ -73,8 +74,10 @@ function* indexStreets(segments, bridges, corners) {
         const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw: half, kind, xz, i, cls: s.c, from, id: count, ramp, lines: taper?.lines[i / 2] ?? lines, lanes: taper?.lanes[i / 2] ?? lanes, driven: taper && driven ? { at: driven.at.map((d) => d * half / hw), w: driven.w * half / hw } : driven, ow: s.ow ?? 0, setts, stone: !!setts || !!carriagewayRed(s), shared: sharedStreet(s), wide: kind === MAJOR && WIDE.has(s.n) };
         if (taper) { const n = (k) => taper.lanes[k]?.lanes ?? p.lanes?.lanes; p.newLanes = n(i / 2 - 1) !== p.lanes?.lanes; p.lastLanes = n(i / 2 + 1) !== p.lanes?.lanes; }
         for (const [c, k, o] of round.get(s) ?? []) if (o.i === i / 2 + (o.dir > 0 ? 0 : 1)) { // t0..t1: the share of it along which the kerb is no longer straight
+          const lean = (e) => o.side * half * (e[0] * p.ux + e[1] * p.uz), l0 = lean(miter(xz, i / 2)), l1 = lean(miter(xz, i / 2 + 1)); // m that its edge is ahead of its middle at both ends, where the street bends
+          const t = Math.min(1, Math.max(0, ((o.dir > 0 ? o.to : len - o.to) - l0) / (len + l1 - l0)));
           c.pieces[k] = p;
-          (p.corners ??= []).push({ c, k, side: o.side, t0: o.dir > 0 ? 0 : 1 - o.to / len, t1: o.dir > 0 ? o.to / len : 1 });
+          (p.corners ??= []).push(c.sides[k].cut = { c, k, side: o.side, t, t0: o.dir > 0 ? 0 : t, t1: o.dir > 0 ? t : 1 });
         }
         from += len;
         if (s.np && (!deck || s.np.length === 2)) p.np = s.np; // the stretches of a deck on the ground are not measured from its start
