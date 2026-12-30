@@ -1,7 +1,7 @@
 // Trees from the air and in the distance: each is one card that faces the camera wherever it is, with a picture of the tree seen from about that
 // height. The pictures are made like those of cards.js (docs/blender.md), so a tree keeps its shape, its colours and its shade when one takes over
 // from the other. trees.js places and fades them.
-import { SHAPE_OF, SPECIES } from './close-up.js';
+import { IS_STEMLESS, IN_LEAVES, SHAPE_OF, SPECIES } from './close-up.js';
 import { VIEWS } from './cards.js';
 import { CLEAR } from '../../core/tall-fog.js';
 
@@ -47,6 +47,7 @@ export const ABOVE_VERTEX = `
   int one = (int(shape) * ${UPS.length} + int(vLevels.x)) * 3, two = (int(shape) * ${UPS.length} + int(vLevels.x) + 1) * 3;
   vec3 box = vec3(uBoxes[one], uBoxes[one + 1], uBoxes[one + 2]);
   if (vLevels.y > 0.0) box = vec3(max(box.x, uBoxes[two]), min(box.y, uBoxes[two + 1]), max(box.z, uBoxes[two + 2]));
+  if (${IS_STEMLESS}) box.y = max(box.y, ${(IN_LEAVES - MIDDLE).toFixed(2)} * cos(radians(up)) - 2.6 * sin(radians(up))); // the near side of its foot
   float spread = inversesqrt(clamp(1.0 - (distance(cameraPosition, instanceMatrix[3].xyz) - ${CLEAR.toFixed(1)}) / ${(2 * CLEAR).toFixed(1)}, ${HAZY}, 1.0));
   vec2 on = vec2(position.x * box.x, mix(box.y, box.z, position.y));
   vCard = on / ${SQUARE.toFixed(2)} + 0.5; vKind = iKind.x;
