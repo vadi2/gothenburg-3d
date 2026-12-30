@@ -183,6 +183,15 @@ async function game() { // The whole game, once
   same('by theme, too', await album_(page), { sum: `1 of ${all}`, stamps: 1, empty: all - 1 });
   await screenshot(page, { path: `${out}/clue-hunt-album.png` });
   await page.keyboard.press('Escape');
+  same('the nearest district comes first', await page.evaluate(() => {
+    const { ctx } = window.__game, at = ctx.player.position.clone(), first = [];
+    for (const [x, z] of [[-3200, 1000], [2300, -900]]) { // Majorna by the river, Gamlestaden
+      ctx.hunt.page.close(); ctx.player.position.set(x, 0, z); ctx.hunt.page.open();
+      document.querySelector('#clue-album .tabs button').click();
+      first.push(document.querySelector('#clue-album h3').firstChild.data);
+    }
+    ctx.player.position.copy(at); return first;
+  }), ['Masthugget and Majorna', 'East of the centre']);
   same('Escape closes the album and nothing else', [await album_(page), await page.evaluate(() => window.__game.ctx.mode)], [null, 'ride']);
   // Another building's story, from its sign or the album: the button leads back.
   await page.evaluate(async () => { const { histories } = window.__game.ctx, tales = histories.make(await histories.fetch()); tales.tell(tales.place('borsen')); });

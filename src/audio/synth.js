@@ -153,7 +153,7 @@ export function createSynth(ac, random = Math.random) {
     o.start(t); o.stop(t + len + 0.01);
   }
   /** Something struck: loud at once, then it rings out. */
-  function strike(out, t, { type = 'sine', freq, level, attack, decay }) {
+  function ring(out, t, { type = 'sine', freq, level, attack, decay }) {
     const o = ac.createOscillator(), g = gainNode(0);
     o.type = type;
     o.frequency.value = freq;
@@ -571,7 +571,7 @@ export function createSynth(ac, random = Math.random) {
       for (let n = 0; n < strikes; n++) {
         const t = ac.currentTime + 0.03 + n * gap, hit = rand(0.8, 1);
         for (const [ratio, level, decay] of [[1, 0.26, 1.2], [2.01, 0.14, 0.8], [2.77, 0.09, 0.5], [5.42, 0.025, 0.2]]) {
-          strike(out, t, { freq: base * ratio, level: level * hit, attack: 0.004, decay });
+          ring(out, t, { freq: base * ratio, level: level * hit, attack: 0.004, decay });
         }
       }
     },
@@ -581,7 +581,7 @@ export function createSynth(ac, random = Math.random) {
       const t = ac.currentTime + 0.3;
       note(master, t, { freqs: [210, 95], level: 0.3, attack: 0.006, len: 0.14 });
       for (const [after, freq, level, decay] of [[0.16, 659.3, 0.14, 1], [0.3, 987.8, 0.12, 1.4]]) {
-        strike(master, t + after, { type: 'triangle', freq, level, attack: 0.012, decay });
+        ring(master, t + after, { type: 'triangle', freq, level, attack: 0.012, decay });
       }
     },
 

@@ -54,10 +54,9 @@ export function createAlbumPage({ clues, album, far, open, take }) {
     }));
     head.append(name, el('span', 'sum', t('{found} of {all}', { found, all })), shut, bar, choice);
     const body = el('div', 'groups');
-    for (const [id, words] of GROUPS[by]) {
-      const of = clues.filter((clue) => clue[by] === id);
-      if (of.length) body.append(group(of, words()));
-    }
+    const groups = GROUPS[by].map(([id, words]) => ({ words, of: clues.filter((clue) => clue[by] === id) })).filter(({ of }) => of.length), nearest = ({ of }) => Math.min(...of.map(far));
+    if (by === 'area') groups.sort((a, b) => nearest(a) - nearest(b)); // the district one is in comes first
+    body.append(...groups.map(({ of, words }) => group(of, words())));
     dialog.replaceChildren(head, body);
   }
   function group(of, name) {

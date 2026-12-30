@@ -37,7 +37,7 @@ try {
     window.__unplug = () => { pad.connected = false; };
   });
   await startUndrawn(page); // input logic needs no pixels: draw only for the screenshots
-  await page.goto(`http://localhost:${PORT}/?t=19.25&only=roads,gamepad`, { waitUntil: 'commit' });
+  await page.goto(`http://localhost:${PORT}/?t=19.25&only=roads,gamepad,audio`, { waitUntil: 'commit' });
   await gameReady(page);
   await page.evaluate(() => {
     const { ctx } = window.__game;
