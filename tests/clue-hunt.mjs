@@ -218,6 +218,11 @@ async function game() { // The whole game, once
     }
     ctx.player.position.copy(at); ctx.hunt.page.close(); return first;
   }), ['Masthugget and Majorna', 'East of the centre']);
+  // The list of keys, where the story lies, waits until it is closed.
+  const keysShown = () => page.evaluate(() => { const list = document.querySelector('#hud-help'); return [list.classList.contains('shown'), getComputedStyle(list).visibility]; });
+  const keys = () => page.evaluate(() => document.querySelector('#help-toggle').click()); // opened by hand it stays
+  await keys();
+  same('no list of keys under the story', await keysShown(), [true, 'hidden']);
   // Another building's story, from its sign or the album: the button leads back.
   await page.evaluate(async () => { const { histories } = window.__game.ctx, tales = histories.make(await histories.fetch()); tales.tell(tales.place('borsen')); });
   await page.waitForFunction(() => [...document.querySelectorAll('#clue-hunt .acts button')].some((b) => b.textContent === 'Its story' && b.checkVisibility()), null, { timeout: 300_000 });
@@ -227,6 +232,8 @@ async function game() { // The whole game, once
   const second = await placeOf(page);
   check('the next clue', !!second && second !== 'tyska-kyrkan' && (await card(page)).includes(clues.find(({ id }) => id === second).en[0]), second);
   same('and the story is closed', await page.evaluate(() => document.querySelector('#histories .card:not([hidden])')), null);
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('#hud-help')).visibility === 'visible', null, { timeout: 300_000 }); // the keys are back, after their fade
+  await keys();
   await click(page, 'Another clue');
   check('another one', ![null, second, 'tyska-kyrkan'].includes(await placeOf(page)), await placeOf(page));
   // Standing before it for a while, without a key; stepped here, so that it takes no time.
