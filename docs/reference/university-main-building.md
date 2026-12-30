@@ -1,11 +1,11 @@
 # The university's main building in Vasaparken
 
-(261,953) is the middle of the front, which looks north-west to Vasaplatsen. Built 1904 to 1907, architects Ernst Torulf and Erik Hahr, listed since 1993. Row 216; the game's version is `university()` in `src/features/landmarks/parks.js`.
+(261,953) is the middle of the front, which looks north-west to Vasaplatsen. Built 1904 to 1907, architects Ernst Torulf and Erik Hahr, listed since 1993. Row 216; the game's version is `src/features/landmarks/university.js`.
 
 Sources: the book the college printed for the opening, [hogskola-1907], **with the architects' plans and sections to scale** (the best thing to build from; both architects died more than 70 years ago): pages 30, 31 and 36 to 38, files 0044, 0045 and 0050 to 0052, "full size" under each. Four photos in [vasa-report], printed page 25, and one in [university-lion]. The city's aerial photos of 2021 and 2025 (air).
 **Seen** in a photo unless marked: (w) written in the book, (m) measured in its drawings, about 0.2 m exact, (d) our map data, (a) assumed.
 Heights are above the forecourt at the foot of the stairs; the park behind the house lies about 5 m higher (m).
-**In the code 0 is the ground at the door point, about (260,952), which lies about 2.9 m above the forecourt** (16.7 against 13.8 in our terrain): take that off every height here before you type it in, or move the door point.
+**In the code 0 is the forecourt at the foot of the stairs** (`door: [0, 11]`), so the heights here can be typed in as they are.
 
 ## What the game has now
 Built after this page in `src/features/landmarks/university.js`, with lions of our own in `standing-lion.js`; before, another house stood here (steep green roofs, a lantern, gables, arches, three rows of windows).

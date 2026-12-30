@@ -22,12 +22,13 @@ const TERRACE = 3.3, STEPS = { half: 9.55, front: 9.2, tread: 0.3, rise: 0.15 };
 const BOW = [[-FAR, -2.2], [-34.3, -3.6], [-35, -5.6], [-35, -7.8], [-34.3, -9.9], [-FAR, -11.55]];
 const RIGHT = rect(OUT, FAR, BACK - 0.85, END), LEFT = [[-FAR, BACK - 0.85], [-OUT, BACK - 0.85], [-OUT, END], [-FAR, END], ...BOW];
 const APSE = [[6.2, HALL_END], [6.1, -42.5], [5.5, -44.1], [3.7, -45.2], [1.5, -45.75], [-1.5, -45.75], [-3.7, -45.2], [-5.5, -44.1], [-6.1, -42.5], [-6.2, HALL_END]];
-const mirrored = (ring, s) => ring.map(([x, z]) => [x * s, z]);
-const ALL_STEPS = STEPS.half + 3 * STEPS.tread;
+const ALL_STEPS = STEPS.half + 3 * STEPS.tread, PAVED = [rect(-ALL_STEPS, ALL_STEPS, 0, STEPS.front + 0.9), rect(MID, OUT, 0, TERRACE), rect(-OUT, -MID, 0, TERRACE)];
+/** From a to b on side `s`, 1 or -1, smaller number first. */
+const span = (s, a, b) => (s > 0 ? [a, b] : [-b, -a]);
 
 export default [
   { name: 'Göteborgs universitet', at: [277, 968], origin: [261.24, 953.69], heading: 217.69, door: [0, 11], fine: true, build,
-    solids: [rect(-ALL_STEPS, ALL_STEPS, 0, STEPS.front + 0.9), rect(MID, OUT, 0, TERRACE), rect(-OUT, -MID, 0, TERRACE)],
+    solids: PAVED,
     pits: [rect(-9, 9, 0, 8.8), rect(9, OUT - 0.1, 0, TERRACE - 0.2), rect(0.1 - OUT, -9, 0, TERRACE - 0.2)] }, // the smooth ground would come up through the terrace
 ];
 
@@ -72,12 +73,12 @@ function relief(f, P, t, y, r = 0.36) {
 
 /** One of the two wings: four windows a floor to Vasaplatsen, five to the park, where a door leads out. */
 function wing(f, drop, s) {
-  const ring = rect(Math.min(s * MID, s * OUT), Math.max(s * MID, s * OUT), BACK, 0), all = edges(ring), front = all[2], back = all[0], F = along(front), B = along(back), t = (e, x) => Math.abs(s * x - e.a[0]);
+  const ring = rect(...span(s, MID, OUT), BACK, 0), all = edges(ring), front = all[2], back = all[0], F = along(front), B = along(back), t = (e, x) => Math.abs(s * x - e.a[0]);
   shell(f, ring, drop);
-  for (const x of [11, 14.5, 18, 21.5]) for (const [y, h] of [LOWER, UPPER]) f.window(...at(front, t(front, x)), ...front.n, y, 1.75, h, window);
+  for (const x of [11, 14.5, 18, 21.5]) for (const [y, h] of [LOWER, UPPER]) f.window(s * x, 0, 0, 1, y, 1.75, h, window);
   for (const x of [12.75, 16.25, 19.75]) relief(f, F, t(front, x), 7.65);
   for (const x of [9.9, 12.95, 16, 19, 22]) {
-    const [bx, bz] = at(back, t(back, x));
+    const bx = s * x, bz = BACK;
     f.window(bx, bz, ...back.n, UPPER[0], 1.5, UPPER[1], window);
     if (x === 16) f.door(bx, bz, ...back.n, 6.3, 1.5, { ...window, glass: OAK, panes: true, fan: true }); else f.window(bx, bz, ...back.n, LOWER[0], 1.5, LOWER[1], window);
   }
@@ -101,16 +102,16 @@ function endPart(f, drop, ring, s) {
       continue;
     }
     const face = Math.abs(e.n[1]) > 0.99, corner = face ? 1.5 : 1.3, bow = s < 0 && !face; // beside the bow a wall has only one corner of the house
-    const ends = bow ? [Math.min(e.a[1], e.b[1]) < BACK || Math.max(e.a[1], e.b[1]) > END - 0.1 ? (e.a[1] === END || e.a[1] === BACK - 0.85 ? 0 : 1) : 0] : [0, 1];
+    const ends = !bow ? [0, 1] : e.a[1] === END ? [0] : [1];
     for (const k of ends) ledge(f, P, GRANITE, k ? e.len - corner : 0, k ? e.len : corner, FOOT, FRIEZE - 0.08, 0.1);
-    const spots = face ? [e.len / 2] : bow ? [ends[0] ? (e.len - corner) / 2 : (e.len + corner) / 2] : [0.13, 0.37, 0.63, 0.87].map((k) => k * e.len);
+    const spots = face ? [e.len / 2] : bow ? [(e.len + (ends[0] ? -corner : corner)) / 2] : [0.13, 0.37, 0.63, 0.87].map((k) => k * e.len);
     for (const t of spots) for (const [y, h] of [LOWER, UPPER]) f.window(...at(e, t), ...e.n, y, face ? 1.8 : 1.5, h, window);
     if (face && e.n[1] > 0) f.window(...at(e, e.len / 2), ...e.n, 1.35, 1.1, 0.95, { ...window, bars: [2, 0], lit: 0 });
     // Solid corners a little higher than the balusters between them.
-    const block = face ? 2.7 : Math.min(2.4, e.len / 2);
+    const block = face ? 2.7 : 2.4;
     for (const k of ends) rail(f, P, STONE, k ? e.len - block : 0, k ? e.len : block, y0, END_TOP + 0.35, 0, -0.45);
     const t0 = ends.includes(0) ? block : 0, t1 = ends.includes(1) ? e.len - block : e.len;
-    if (t1 - t0 > 1.2) balustrade(f, P, t0, t1, y0, END_TOP, Math.max(1, Math.round((t1 - t0) / 3.4))); else if (t1 > t0) rail(f, P, STONE, t0, t1, y0, END_TOP, 0, -0.4);
+    balustrade(f, P, t0, t1, y0, END_TOP, Math.max(1, Math.round((t1 - t0) / 3.4)));
   }
 }
 
@@ -133,13 +134,13 @@ function middle(p, f, drop) {
   f.quad(PAVING, [-5.75, FLOOR, 0.8], [5.75, FLOOR, 0.8], [cave, FLOOR, FRONT + deep], [-cave, FLOOR, FRONT + deep], UP);
   for (const x of [-5.12, -1.72, 1.72, 5.12]) pillar(p, x);
   // The wall behind them.
-  const W = board([-cave, FRONT + deep], [1, 0], [0, 1]), wall = { a: [cave, FRONT + deep], b: [-cave, FRONT + deep], n: [0, 1], len: 2 * cave };
+  const W = board([-cave, FRONT + deep], [1, 0], [0, 1]);
   field(f, W, BRICK, 0, 2 * cave, FLOOR, y0);
   for (const x of [-3.44, 0, 3.44]) {
-    const t = cave - x, u = x + cave;
-    f.window(...at(wall, t), 0, 1, FLOOR + 0.03, 1.9, 2.95, { glass: OAK, frame: STONE, fw: 0.42, out: 0.2, depth: 0.35, bars: [1, 2] });
+    const u = x + cave;
+    f.window(x, FRONT + deep, 0, 1, FLOOR + 0.03, 1.9, 2.95, { glass: OAK, frame: STONE, fw: 0.42, out: 0.2, depth: 0.35, bars: [1, 2] });
     ledge(f, W, STONE, u - 1.45, u + 1.45, 6.75, 7.05, 0.32); relief(f, W, u, 7.6, 0.3);
-    f.window(...at(wall, t), 0, 1, 8.25, 2.15, 3.35, { ...window, fw: 0.14, bars: [3, 3], thick: 0.05, lit: 1 });
+    f.window(x, FRONT + deep, 0, 1, 8.25, 2.15, 3.35, { ...window, fw: 0.14, bars: [3, 3], thick: 0.05, lit: 1 });
   }
   capitals(f, (u, v, d) => P(MID + u, 12.12 + v, 0.04 + d * 0.03), 'GÖTEBORGS UNIVERSITET', 0.1, 0.3, LETTER, 1.7);
   // First ledge, attic with a sunk field between its corners, second ledge.
@@ -168,7 +169,7 @@ function pillar(p, x) {
   p.walls(sq(0.53), 11.02, 11.16, STONE); p.walls(sq(0.48), 11.16, 11.42, STONE, sq(0.56)); p.walls(sq(0.6), 11.42, 11.77, STONE);
 }
 
-/** Steps over the whole width x0..x1 from (z0, y0) down to (z1, y1), with rounded-off numbers of our own: about 15 cm high. */
+/** Steps from x0 to x1, from (z0, y0) down to (z1, y1): as many as make each about 15 cm high. */
 function flight(f, x0, x1, z0, y0, z1, y1) {
   const n = Math.round((y0 - y1) / 0.15), dz = (z1 - z0) / n, dy = (y0 - y1) / n;
   for (let i = 0; i < n; i++) {
@@ -179,7 +180,7 @@ function flight(f, x0, x1, z0, y0, z1, y1) {
 
 /** The stairs in two flights, the lions on their plinths, and the terrace behind its parapet before both wings. */
 function stairs(p, f, drop) {
-  p.bare(...rect(-ALL_STEPS, ALL_STEPS, 0, STEPS.front + 0.9)); for (const s of [-1, 1]) p.bare(...rect(s < 0 ? -OUT : MID, s < 0 ? -MID : OUT, 0, TERRACE)); // no grass through the stone
+  for (const r of PAVED) p.bare(...r); // no grass through the stone
   const low = 4 * STEPS.rise, run = 7.75; // the lower flight stands on a block of four steps
   for (let k = 0; k < 4; k++) {
     const h = STEPS.half + k * STEPS.tread, z = STEPS.front + k * STEPS.tread, c = 1.1;
@@ -187,22 +188,23 @@ function stairs(p, f, drop) {
   }
   flight(f, -run, run, 5.2, LANDING, 8.2, low); flight(f, -5.75, 5.75, 0.8, FLOOR, 3.05, LANDING);
   f.quad(PAVING, [-9, LANDING, FRONT], [9, LANDING, FRONT], [9, LANDING, 5.2], [-9, LANDING, 5.2], UP);
+  const parapet = (P, len) => { field(f, P, GRANITE, 0, len, -drop, LANDING); rail(f, P, STONE, 0, len, LANDING, 2.95, 0, -0.32); rail(f, P, STONE, 0, len, 2.95, 3.12, 0.07, -0.39); };
   for (const s of [-1, 1]) {
     // Terrace, its wall to the forecourt and the parapet with round holes in pairs.
     f.quad(PAVING, [s * MID, LANDING, 0], [s * OUT, LANDING, 0], [s * OUT, LANDING, TERRACE], [s * MID, LANDING, TERRACE], UP);
     const T = board([s < 0 ? -OUT : 9.15, TERRACE], [1, 0], [0, 1]), len = OUT - 9.15;
-    field(f, T, GRANITE, 0, len, -drop, LANDING); rail(f, T, STONE, 0, len, LANDING, 2.95, 0, -0.32); rail(f, T, STONE, 0, len, 2.95, 3.12, 0.07, -0.39); ledge(f, T, STONE, 0, len, LANDING, LANDING + 0.12, 0.06);
+    parapet(T, len); ledge(f, T, STONE, 0, len, LANDING, LANDING + 0.12, 0.06);
     for (let i = 0; i < 5; i++) for (const o of [-0.42, 0.42]) hole(f, T, (len * (i + 0.5)) / 5 + o, 2.66);
     for (let i = 0; i <= 5; i++) { const t = Math.min(len - 0.3, Math.max(0.3, (len * i) / 5)); rail(f, T, STONE, t - 0.3, t + 0.3, LANDING, 3.25, 0.1, -0.42); }
     const S = s < 0 ? board([-9.15, TERRACE], [0, 1], [-1, 0]) : board([9.15, 5.2], [0, -1], [1, 0]), wide = 5.2 - TERRACE;
-    field(f, S, GRANITE, 0, wide, -drop, LANDING); rail(f, S, STONE, 0, wide, LANDING, 2.95, 0, -0.32); rail(f, S, STONE, 0, wide, 2.95, 3.12, 0.07, -0.39); for (const o of [-0.42, 0.42]) hole(f, S, wide / 2 + o, 2.66);
+    parapet(S, wide); for (const o of [-0.42, 0.42]) hole(f, S, wide / 2 + o, 2.66);
     // Plinth, narrower upwards, and the lion on it.
     const x = s * 8.5, z = 6.5, sq = (w, d) => rect(x - w, x + w, z - d, z + d);
     f.walls(sq(0.8, 1.3), -drop, 2.45, GRANITE); f.band(sq(0.8, 1.3), 2.45, 3.3, 0.06, STONE);
     f.slope(sq(0.8, 1.3), sq(0.68, 1.14), 3.3, 4.45, STONE); f.band(sq(0.68, 1.14), 4.45, 4.72, 0.05, STONE); f.band(sq(0.68, 1.14), 4.72, 5.03, 0.13, STONE); f.quad(STONE, ...sq(0.68, 1.14).map(([a, b]) => [a, 5.03, b]), UP);
     standingLion(p, x, 5.03, z, BRONZE, FOLDS);
     // A lamp on a block beside the upper flight, a flat bowl beside it.
-    p.block(Math.min(s * 5.75, s * 6.9), Math.max(s * 5.75, s * 6.9), LANDING - 0.1, 3.1, FRONT, 3.3, STONE); lamp(p, s * 6.35, 3.1, 2.75);
+    p.block(...span(s, 5.75, 6.9), LANDING - 0.1, 3.1, FRONT, 3.3, STONE); lamp(p, s * 6.35, 3.1, 2.75);
     p.lathe([[0.25, 0], [0.3, 0.12], [0.75, 0.34], [0.8, 0.42], [0.7, 0.42], [0, 0.36]], 12, IRON, s * 7.9, LANDING, 4.1);
   }
   // One handrail up the middle.
@@ -211,7 +213,7 @@ function stairs(p, f, drop) {
   for (const [z, y] of [...hand, [6.7, 1.3]]) p.limb([0, y - 0.1, z], [0, y + 0.95, z], 0.03, 0.03, IRON, 6);
 }
 
-/** A round hole through the parapet, through which the shaded foot of the wing is seen. */
+/** A round hole in the parapet, drawn as a disc in the colour of the shaded wall behind it. */
 function hole(f, P, t, y, r = 0.2) {
   const q = (i) => P(t + Math.cos((i * Math.PI) / 5) * r, y + Math.sin((i * Math.PI) / 5) * r, 0.012);
   for (let i = 1; i < 9; i++) f.fine.tri(THROUGH, q(0), q(i), q(i + 1), P.n);
@@ -236,12 +238,12 @@ function hall(p, f, drop) {
     }
     rail(f, P, STONE, 0, e.len, HALL_TOP, HALL_TOP + 0.95, 0.04, -0.4); f.drain(e, t(-18.4), -drop, HALL_TOP - 0.25, { out: 0.16 }); f.drain(e, t(-37), -drop, HALL_TOP - 0.25, { out: 0.16 });
   }
-  for (const s of [-1, 1]) for (const z of [BACK]) f.quad(STONE, [s * MID, ATTIC, z], [s * MID, ATTIC, FRONT - 0.1], [s * MID, HALL_TOP + 0.95, FRONT - 0.1], [s * MID, HALL_TOP + 0.95, z], [s, 0, 0]);
+  for (const s of [-1, 1]) f.quad(STONE, [s * MID, ATTIC, BACK], [s * MID, ATTIC, FRONT - 0.1], [s * MID, HALL_TOP + 0.95, FRONT - 0.1], [s * MID, HALL_TOP + 0.95, BACK], [s, 0, 0]);
   // The gable: brick with a stone edge.
-  const S = along(south), top = RIDGE + 0.35, m = MID;
-  f.tri(BRICK, S(0, HALL_TOP), S(2 * m, HALL_TOP), S(m, top), S.n);
-  for (const s of [-1, 1]) { const a = m + s * (m + 0.02), Q = (t, y, d) => S(t, y, d); for (const [d, dir] of [[0.1, S.n], [-0.3, S.n.map((v) => -v)]]) f.quad(STONE, Q(a, HALL_TOP, d), Q(m, top, d), Q(m, top + 0.4, d), Q(a, HALL_TOP + 0.4, d), dir);
-    f.quad(STONE, Q(a, HALL_TOP + 0.4, 0.1), Q(m, top + 0.4, 0.1), Q(m, top + 0.4, -0.3), Q(a, HALL_TOP + 0.4, -0.3), UP); }
+  const S = along(south), top = RIDGE + 0.35;
+  f.tri(BRICK, S(0, HALL_TOP), S(2 * MID, HALL_TOP), S(MID, top), S.n);
+  for (const s of [-1, 1]) { const a = MID + s * (MID + 0.02); for (const [d, dir] of [[0.1, S.n], [-0.3, S.n.map((v) => -v)]]) f.quad(STONE, S(a, HALL_TOP, d), S(MID, top, d), S(MID, top + 0.4, d), S(a, HALL_TOP + 0.4, d), dir);
+    f.quad(STONE, S(a, HALL_TOP + 0.4, 0.1), S(MID, top + 0.4, 0.1), S(MID, top + 0.4, -0.3), S(a, HALL_TOP + 0.4, -0.3), UP); }
   // The round end, two floors with their windows close together.
   const eave = 12.4;
   f.walls(APSE, -drop, 5.4, GRANITE); f.walls(APSE, 5.4, eave, BRICK);
@@ -276,17 +278,16 @@ function tower(p, f, drop, x, z) {
 
 /** The flat copper roofs behind the balustrades, with their roof lights and the screen of louvres across the ridge. */
 function roofs(p, f) {
-  const eave = LEDGE + 0.35, ridge = 15.9, roof = (...a) => f.hip(...a);
+  const eave = LEDGE + 0.35, ridge = 15.9;
   for (const s of [-1, 1]) {
-    const x = (a, b) => [Math.min(s * a, s * b), Math.max(s * a, s * b)];
-    roof(...x(MID, 28.6), BACK + 0.4, -0.4, eave, ridge, COPPER, { over: 0, end: 0 }); roof(...x(OUT + 0.4, FAR - 0.4), BACK - 0.45, END - 0.4, eave, ridge, COPPER, { over: 0 });
+    f.hip(...span(s, MID, 28.6), BACK + 0.4, -0.4, eave, ridge, COPPER, { over: 0, end: 0 }); f.hip(...span(s, OUT + 0.4, FAR - 0.4), BACK - 0.45, END - 0.4, eave, ridge, COPPER, { over: 0 });
     if (s < 0) { const m = -(OUT + FAR) / 2, tip = [m, ridge, -6.7]; BOW.slice(1).forEach((b, i) => { const a = BOW[i]; f.tri(COPPER, [a[0] + 0.4, eave, a[1]], [b[0] + 0.4, eave, b[1]], tip, UP); }); }
     for (const [a, z, r] of [[11.5, -4.6, 0.55], [14.6, -4.4, 0.55], [17.8, -4.6, 0.55], [12.6, -2, 0.3], [16.2, -2.1, 0.3], [20.6, -3.4, 0.3], [12, -11.8, 0.5], [15.4, -11.8, 0.5], [18.8, -11.8, 0.5], [28.6, 0.4, 0.35], [30.6, -5, 0.3], [30.6, -9, 0.3]]) light(p, s * a, z, r, eave, ridge);
   }
   // Middle and hall under one roof, hipped to the front, a gable to the park.
-  const a = MID - 0.4, y = HALL_TOP + 0.2, z0 = HALL_END + 0.2, z1 = FRONT - 0.6, tip = z1 - a, V = (q, h, z) => [q, h, z];
-  f.tri(COPPER, V(-a, y, z1), V(a, y, z1), V(0, RIDGE, tip), [0, 1, 1]);
-  for (const s of [-1, 1]) f.quad(COPPER, V(s * a, y, z1), V(s * a, y, z0), V(0, RIDGE, z0), V(0, RIDGE, tip), [s, 1, 0]);
+  const a = MID - 0.4, y = HALL_TOP + 0.2, z0 = HALL_END + 0.2, z1 = FRONT - 0.6, tip = z1 - a;
+  f.tri(COPPER, [-a, y, z1], [a, y, z1], [0, RIDGE, tip], [0, 1, 1]);
+  for (const s of [-1, 1]) f.quad(COPPER, [s * a, y, z1], [s * a, y, z0], [0, RIDGE, z0], [0, RIDGE, tip], [s, 1, 0]);
   const zs = -17.5; p.block(-3.9, 3.9, 16.8, 19.4, zs - 0.35, zs + 0.35, PATINA); for (const x of [-3.7, 0, 3.7]) p.block(x - (x ? 0.4 : 0.8), x + (x ? 0.4 : 0.8), 16.8, x ? 19.85 : 20.05, zs - 0.5, zs + 0.5, PATINA);
   for (const d of [-1, 1]) for (const s of [-1, 1]) for (let k = 0; k < 4; k++) f.fine.block(s * 2.05, zs + d * 0.35, 0, d, 2.3, 18 + k * 0.33, 18.12 + k * 0.33, 0.08, FOLDS);
 }

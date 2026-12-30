@@ -1,21 +1,11 @@
 // A standing lion of bronze, our own design, for the two on the stairs of the university's main building: head up, thick mane down the chest, tail along the flank.
 // About 2.5 m long and 1.95 m high. It looks along +z and stands with its paws at y = 0.
 
+import { BufferGeometry, Float32BufferAttribute } from 'three';
+
 const mix = (a, b, c, d, t) => b + (t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)))) / 2; // a smooth curve through b and c
 
-/** Smooth normals: the mean of the faces at each corner. */
-function normals(pos, index) {
-  const out = new Float32Array(pos.length);
-  for (let t = 0; t < index.length; t += 3) {
-    const [a, b, c] = [0, 1, 2].map((k) => index[t + k] * 3), u = [0, 1, 2].map((k) => pos[b + k] - pos[a + k]), v = [0, 1, 2].map((k) => pos[c + k] - pos[a + k]);
-    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-    for (const i of [a, b, c]) for (let k = 0; k < 3; k++) out[i + k] += n[k];
-  }
-  for (let i = 0; i < out.length; i += 3) { const l = Math.hypot(out[i], out[i + 1], out[i + 2]) || 1; for (let k = 0; k < 3; k++) out[i + k] /= l; }
-  return out;
-}
-
-/** A smooth skin through `knots` [x, y, z, half width across, half height]; `locks` = how deep the furrows along it are, `square` = 1 round, less = boxier. */
+/** Like p.loft of the kit, but with furrows and boxier sections: a smooth skin through `knots` [x, y, z, half width across, half height]; `locks` = how deep the furrows along it are, `square` = 1 round, less = boxier. */
 function skin(knots, { sides = 10, fine = 2, locks = 0, square = 1 } = {}) {
   const pos = [], index = [], rings = [], last = knots.length - 1, pick = (i) => knots[Math.max(0, Math.min(last, i))];
   for (let i = 0; i < last; i++) for (let s = 0; s < fine; s++) rings.push(pick(i).map((_, k) => mix(pick(i - 1)[k], pick(i)[k], pick(i + 1)[k], pick(i + 2)[k], s / fine)));
@@ -38,12 +28,13 @@ function skin(knots, { sides = 10, fine = 2, locks = 0, square = 1 } = {}) {
   return { pos, index };
 }
 
-/** The lion on its plinth at (x, y, z), in `hex`, with the mane and the lines of the face in `dark`. */
+/** The lion on its plinth at (x, y, z), in `hex`, with the mane, nose, eyes and tail tuft in `dark`. */
 export function standingLion(p, x, y, z, hex, dark) {
   const add = (colour, knots, options) => {
     const { pos, index } = skin(knots, options);
     for (let i = 0; i < pos.length; i += 3) { pos[i] += x; pos[i + 1] += y; pos[i + 2] += z; }
-    p.put({ pos: new Float32Array(pos), nor: normals(pos, index), index }, colour);
+    const g = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(pos, 3)).setIndex(index);
+    g.computeVertexNormals(); p.add(g, colour);
   };
   const dot = (r, colour, a, b, c) => p.ball(r, colour, x + a, y + b, z + c);
   add(hex, [[0, 1.17, -1.14, 0.06, 0.08], [0, 1.13, -1.05, 0.22, 0.24], [0, 1.09, -0.78, 0.28, 0.32], [0, 1.07, -0.38, 0.24, 0.27], [0, 1.08, 0.05, 0.28, 0.33], [0, 1.13, 0.4, 0.31, 0.4], [0, 1.16, 0.62, 0.2, 0.32]], { sides: 12 });
