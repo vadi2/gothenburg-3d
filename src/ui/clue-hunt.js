@@ -53,7 +53,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
   let from = null, last = NaN, stood = 0, wait = 0, unfolded = false, shut = false, pad = null, note = 0;
   let toStory = null; // the button to the story of what was found: not there while that story is open
   const aside = new Set();
-  const page = createAlbumPage({ clues: known, album, far: away, open: (c) => { tales.tell(c.place); }, take: (c) => give(c) });
+  const page = createAlbumPage({ clues: known, album, far: away, effort, open: (c) => { tales.tell(c.place); }, take: (c) => give(c) });
 
   // ---------- What the card says
   const key = (letter, onPad) => el('kbd', '', ctx.pad ? onPad : letter);

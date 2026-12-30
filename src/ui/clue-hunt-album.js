@@ -27,8 +27,8 @@ export function metres(m) {
   return round < 1000 ? `${round} m` : `${(round / 1000).toLocaleString(lang)} km`;
 }
 
-/** `far(clue)`: metres from the bike. `open(clue)`: show the story. `take(clue)`: that is the clue now. */
-export function createAlbumPage({ clues, album, far, open, take }) {
+/** `far(clue)`: metres from the bike; `effort(clue)`: more if the river is between. `open(clue)`: show the story. `take(clue)`: that is the clue now. */
+export function createAlbumPage({ clues, album, far, effort, open, take }) {
   let dialog = null, by = 'area';
   const tabs = [['area', () => t('By district')], ['theme', () => t('By theme')]];
 
@@ -54,7 +54,7 @@ export function createAlbumPage({ clues, album, far, open, take }) {
     }));
     head.append(name, el('span', 'sum', t('{found} of {all}', { found, all })), shut, bar, choice);
     const body = el('div', 'groups');
-    const groups = GROUPS[by].map(([id, words]) => ({ words, of: clues.filter((clue) => clue[by] === id) })).filter(({ of }) => of.length), nearest = ({ of }) => Math.min(...of.map(far));
+    const groups = GROUPS[by].map(([id, words]) => ({ words, of: clues.filter((clue) => clue[by] === id) })).filter(({ of }) => of.length), nearest = ({ of }) => Math.min(...of.map(effort));
     if (by === 'area') groups.sort((a, b) => nearest(a) - nearest(b)); // the district one is in comes first
     body.append(...groups.map(({ of, words }) => group(of, words())));
     dialog.replaceChildren(head, body);
