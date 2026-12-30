@@ -20,7 +20,7 @@ const OFF_PATH = 0.35; // m between a shrub's stems and the edge of a path
 
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 
-/** Rows as features/yards.js takes them. */
+/** Rows as features/yards.js takes them. `under`: a tree may stand in the middle of it (outskirts.js), or the shrubs would drive out the trees over them. */
 export function thicketBushes(ctx) {
   const out = ALONE.map(([x, z, wide, h], i) => ({ x, z, rot: i, len: 0, wide, h, kind: 'bush', luck: EVERGREEN }));
   out.push(...AVENYN_BEDS.map(([from, to], i) => row(from, to, { kind: 'shrubs', h: 0.45, wide: BED_WIDTH - 0.3, luck: 0.1 * i })));
@@ -31,7 +31,7 @@ export function thicketBushes(ctx) {
       if (!pointInRing(x, z, flat) || ctx.blockedAt(x, z)) continue;
       const road = ctx.nearestRoad(x, z, 8);
       if (road && road.dist < road.seg.width / 2 + w * 0.38 + OFF_PATH) continue;
-      out.push({ x, z, rot: at(4) * Math.PI, len: 0, wide: w, h: h * (0.75 + 0.5 * at(5)), kind: 'bush', luck: at(6) * 100 < dark ? EVERGREEN : LEAFY[Math.floor(at(7) * LEAFY.length)] });
+      out.push({ x, z, rot: at(4) * Math.PI, len: 0, wide: w, h: h * (0.75 + 0.5 * at(5)), kind: 'bush', luck: at(6) * 100 < dark ? EVERGREEN : LEAFY[Math.floor(at(7) * LEAFY.length)], under: true });
     }
   }
   return out;
