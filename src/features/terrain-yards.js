@@ -173,7 +173,6 @@ const EMPTY = [
   [-795, -2300, -770, -2370, -690, -2395, -655, -2392, -595, -2325, -595, -2225, -800, -2225], // the bus depot on Deltavägen, traffic/inner-depots.js
   [735, -1690, 772, -1705, 795, -1625, 760, -1612, 738, -1650], // the car park of gravel on Ringön, the same
   [48, -1434, 124, -1457, 140, -1404, 120, -1380, 105, -1378, 98, -1390], // the car park behind the halls on Ringön, pipeline/inner_car_parks.py
-  [-2660, -642, -2606, -646, -2608, -548, -2636, -548], // the one on Regulusgatan, the same
   [-3025, 142, -2932, 69, -2910, 84, -2910, 140, -2954, 180, -3025, 180], // the rough ground at the end of Säterigatan, far/sannegarden-courts.js
 ];
 
