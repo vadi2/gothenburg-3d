@@ -338,8 +338,6 @@ function photographed(mat, photo) {
 
 const NONE = 0, FULL = 1, DROPPED = 2, KERB_ONLY = 3;
 // state >> 3 = extra pavement steps needed to reach the wall behind it; OPEN: there is no wall.
-/** Does the ground at x,z lie more than a metre above y, behind a wall that holds it back (pipeline/sharp_steps.py)? */
-const heldBack = (ctx, x, z, y) => !!ctx.terrain && onSharp(ctx.terrain, x, z) && ctx.heightAt(x, z) > y + 1;
 const OPEN = 4, STEP_W = 1.8, MAX_STEPS = 3, WIDE_STEPS = 8;
 const BACK_Y = 0.12, OPEN_Y = 0.05; // the back of a wide footway, just above the paths; and where the paving ends in the open
 const ROWS = 0.25; // m, two rows of setts
@@ -389,6 +387,8 @@ function bridgeOver(ctx, x, z) {
 }
 /** Height below the paving. It stays on the ground beside a ramp, up to its wall, and doesn't climb it. */
 const paveY = (ctx, x, z) => { const on = bridgeOver(ctx, x, z); return on && !ctx.bridges.inWater(x, z) ? ctx.groundAt(x, z) : streetY(ctx, x, z); };
+/** Does the ground at x,z lie more than a metre above y, behind a wall that holds it back (pipeline/sharp_steps.py)? */
+const heldBack = (ctx, x, z, y) => !!ctx.terrain && onSharp(ctx.terrain, x, z) && ctx.heightAt(x, z) > y + 1;
 /** The same `d` metres from the middle of the street, on the side of ex, ez, whose kerb is hw from it: paving that reaches into a wall that holds the ground back stays as low as its kerb. */
 function paveAt(ctx, x, z, ex, ez, hw, d) {
   const kerb = d > hw ? paveY(ctx, x + ex * hw, z + ez * hw) : Infinity;
