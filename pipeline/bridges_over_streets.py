@@ -20,6 +20,8 @@ CUTTINGS = [("Södra Sälöfjordsgatan", (-3860, 700, -3820, 760), 19.0, 43)]
 # they have 1.2 m less, as others do (src/bridges/raised.js). It isn't on what passes below: that has other bridges elsewhere. Heights off the scan.
 LOW = [((-2060, -3410, -1965, -3330), 56),  # Högsboleden, level from bank to bank at 22.0 to 22.8 m, over trams at 16.8 and a street at 17.5: its ramps came down in the roundabout beside it
        ((2325, 1665, 2375, 1735), 52)]  # the motorway and the cycle path beside it over Ånäsvägen: from the bank at 4.5 m over trams at -1.3 m
+# Where the map leads a cycle path into the lift of a stair tower of Hisingsbron: where it ends, and how many dm of it, the lift, the ramp to its door and a few steps before it, are for walking.
+INTO_LIFT = [((-355, 9616), 95)]
 CLIMB = 600  # dm: longer footways are out on level ground for most of their way
 
 
@@ -99,6 +101,10 @@ def fix(segments):
         for s in segments:
             if s.get("br") and s["t"] == "road" and within({"p": [round(v) for v in line_of(s).interpolate(0.5, normalized=True).coords[0]]}, box):
                 s["cl"] = room
+    for end, long in INTO_LIFT:
+        for s in [s for s in segments if s.get("c") == "cycleway" and tuple(s["p"][:2]) == end]:
+            segments.append({k: v for k, v in {**piece(s, 0, long), "c": "footway"}.items() if k != "f"})
+            s.update(piece(s, long, line_of(s).length))
     return made
 
 
