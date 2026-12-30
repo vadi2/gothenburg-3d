@@ -2,7 +2,6 @@
 // way the bow points, what kind of boat and the colours of decks, roofs and tarpaulins are read off the city's aerial photo of 2025 (CC0): docs/reference/gullbergskajen-ships.md.
 // Guesses: every height, the colours of most hulls, windows, rigs. No names on them.
 // Drawn with the sculptor of landmarks-river.js: u points to the bow, v to port, y up from the water. No three.js or ctx here.
-import { pointInRing } from '../core/geo.js';
 import { DROP } from '../core/low-water.js';
 import { ANTIFOUL, BLACK, CREAM, DARK, GREY, PLANK, STEEL, WOOD, funnel, hatch, house, hull, mast, ports, rails, tyres } from './ship-parts.js';
 
@@ -66,15 +65,11 @@ const SHIPS = ROWS.map(([s0, s1, v0, v1, bow, tilt, build, paint, floor, wall, r
   return { s: (s0 + s1) / 2, v: (v0 + v1) / 2, e, n, angle: TURN + (tilt * Math.PI) / 180 + (bow < 0 ? Math.PI : 0), half, beam: v1 - v0, build, paint, floor, wall, roof };
 });
 
-/** Where the row lies, world x, z: the boats that boats.data.json has there give way. */
-const WATER = [[-107, -14], [602, 2], [602, 22], [-107, 22]].flatMap(([s, v]) => { const [e, n] = world(s, v); return [e, -n]; });
-export const byGullbergShips = (x, z) => pointInRing(x, z, WATER);
-
 /** A colour, darker or lighter by the factor f. */
 const shade = (hex, f) => `#${[1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * f)).toString(16).padStart(2, '0')).join('')}`;
 const mixed = (a, b) => `#${[1, 3, 5].map((i) => Math.round((parseInt(a.slice(i, i + 2), 16) + parseInt(b.slice(i, i + 2), 16)) / 2).toString(16).padStart(2, '0')).join('')}`;
 /** Old paint, touched up here and there: plates a little apart in tone, darker towards the water. */
-const worn = (hex) => [0.8, 0.86, 0.9, 0.94, 0.97, 1].map((f) => shade(hex, f));
+const worn = (hex) => [0.86, 0.89, 0.92, 0.95, 0.975, 1].map((f) => shade(hex, f));
 const RUSTY = '#7d5a45', BOTTOMS = [ANTIFOUL, '#3d4a45', '#5b3a37', '#2f3437'];
 
 const shape = ({ s, half, beam, paint, floor, build }) => {
@@ -91,40 +86,41 @@ export const GULLBERG_SHIPS = [[-110, 120], [120, 290], [290, 430], [430, 610]].
 
 function row(s, ships) {
   s.finish([WHITE, NAVY, BLUE, MOSS, GREEN, MINT, ROSE, TAR, SLATE, CREAM, ANTIFOUL, AQUA, DARK, BLACK, GREY, STEEL, ...BOTTOMS, ...ships.flatMap(({ paint }) => worn(paint))], 0.48);
-  const solids = ships.map((ship) => {
+  const drawn = ships.map((ship) => {
     const { e, n, angle, half, beam } = ship, c = Math.cos(angle), k = Math.sin(angle);
     s.at(e, n, angle);
     const m = { s, L: half, B: beam / 2, glass: PANE, wall: ship.wall, roof: ship.roof, floor: ship.floor, seed: Math.round(ship.s) + 200, ...hull(s, half, beam / 2, shape(ship)) };
     ship.build(m);
     // Rust and dirt run down from the scuppers.
     for (const d of [-1, 1]) for (let j = 0; j < half * 0.7; j++) {
-      const u = half * (-0.85 + (1.6 * (j + (((m.seed + j * 5) % 7) / 9))) / (half * 0.7)), y1 = m.deck(u) - 0.05, y0 = y1 * (0.25 + 0.09 * ((m.seed + j * 3) % 5)), w = 0.02 + 0.012 * ((m.seed + j) % 3);
-      const P = (x, y) => [x, d * (m.side(x, y) + 0.02), y];
-      const q = [P(u - w, y0), P(u + w, y0), P(u + w * 1.6, y1), P(u - w * 1.6, y1)];
+      const t = -0.85 + (1.6 * (j + ((m.seed + j * 5) % 7) / 9)) / (half * 0.7), y1 = m.deck(t * half) - 0.05, y0 = y1 * (0.25 + 0.09 * ((m.seed + j * 3) % 5)), w = 0.02 + 0.012 * ((m.seed + j) % 3);
+      const P = (o, y) => { const [u, v] = m.plate(t + o / half, y); return [u, d * (v + 0.02), y]; }, q = [P(-w, y0), P(w, y0), P(w * 1.6, y1), P(-w * 1.6, y1)];
       s.quad(...(d < 0 ? q : q.reverse()), j % 3 ? mixed(ship.paint, RUSTY) : shade(ship.paint, 0.72));
     }
     if (half > 8 && ship.build !== ketch) ports(m, -half * 0.6, half * 0.55, 2.1, m.deck(0) * 0.62, 0.15);
     if (m.seed % 3 === 0) tyres(m, [-half * 0.45, half * 0.1, half * 0.5], m.deck(0) * 0.7, BLACK, 0.34);
-    const us = Array.from({ length: 13 }, (_, i) => (i / 6 - 1) * half * 0.995);
-    return [...us.map((u) => [u, -m.side(u)]), ...us.reverse().map((u) => [u, m.side(u)])].map(([u, v]) => [e + u * c - v * k, n + u * k + v * c]);
+    const place = (u, v, y) => [e + u * c - v * k, n + u * k + v * c, y], us = Array.from({ length: 13 }, (_, i) => (i / 6 - 1) * half * 0.995);
+    return { ship, m, place, ring: [...us.map((u) => [u, -m.side(u)]), ...us.reverse().map((u) => [u, m.side(u)])].map(([u, v]) => place(u, v).slice(0, 2)) };
   });
   s.at(0, 0, 0);
-  for (const ship of ships) moor(s, ship);
-  return solids;
+  for (const one of drawn) moor(s, one);
+  return drawn.map(({ ring }) => ring);
 }
 
 /** The quay's edge in the game, m out over the river from the photo's line: it lies up to 2 m further in than in the photo. */
-const EDGE = [[-110, 1.6], [-55, 3.3], [-10, -12.6], [60, -9.3], [150, -6.8], [270, -3.5], [310, -3.7], [370, -2.6], [430, -1.4], [490, 0.1], [600, 4]];
-export function quayAt(s) {
+const EDGE = [[-110, 1.6], [-52.6, 3.3], [-52.4, -2], [-42.6, -1.7], [-42.4, -4.6], [-32.6, -4.2], [-32.4, -7.3], [-14.4, -6.8], [-14, -12.7], [60, -9.3], [150, -6.8], [270, -3.5], [310, -3.7], [370, -2.6], [430, -1.4], [490, 0.1], [602, 4.1]];
+function quayAt(s) {
   const i = Math.max(1, EDGE.findIndex(([at]) => at > s)), [a, x] = EDGE[i - 1], [b, y] = EDGE[i];
   return x + ((y - x) * (s - a)) / (b - a);
 }
-/** Lines fore and aft, and a plank ashore, unless another ship lies between this one and the quay. */
-function moor(s, { s: at, v, half, beam, floor }) {
+/** Lines fore and aft to bollards, and a plank ashore, unless another ship lies between this one and the quay. */
+function moor(s, { ship: { s: at, v, half, beam, floor, angle }, m, place }) {
   if (SHIPS.some((o) => o.v < v - 1 && Math.abs(o.s - at) < (o.half + half) * 0.8)) return;
-  const high = 0.65 + half * 0.065, top = DROP + 0.35;
-  const P = (t, w, y) => [...world(t, w), y], side = v - beam / 2;
-  for (const d of [-1, 1]) s.rope(P(at + d * half * 0.86, v - beam * 0.2, high + 0.5), P(at + d * (half + 1.5), quayAt(at + d * (half + 1.5)) - 0.5, top + 0.1));
+  const top = DROP + 0.35, P = (t, w, y) => [...world(t, w), y], side = v - beam / 2, high = m.deck(0), east = Math.cos(angle - TURN) > 0 ? 1 : -1;
+  for (const d of [-1, 1]) {
+    const y = m.rail(d * east * half * 0.86), [u, w] = m.plate(d * east * 0.86, y), t = at + d * (half + 1.5), q = quayAt(t) - 0.6;
+    s.rope(place(u, -east * w, y), P(t, q, top + 0.3)); s.beam(P(t, q, top - 0.05), P(t, q, top + 0.35), 0.13, 0.16, BLACK, 8, true);
+  }
   const t = at - half * 0.12, a = P(t, quayAt(t) - 0.7, top + 0.05), b = P(t, side + 0.5, high + 0.45), w = [C * 0.3, K * 0.3];
   s.quad([a[0] - w[0], a[1] - w[1], a[2]], [a[0] + w[0], a[1] + w[1], a[2]], [b[0] + w[0], b[1] + w[1], b[2]], [b[0] - w[0], b[1] - w[1], b[2]], floor === PLANK ? WOOD : PLANK, true);
   s.beam([a[0] + w[0], a[1] + w[1], a[2] + 0.9], [b[0] + w[0], b[1] + w[1], b[2] + 0.9], 0.025, 0.025, STEEL, 4);
@@ -133,10 +129,10 @@ function moor(s, { s: at, v, half, beam, floor }) {
 
 // ---------- What stands on deck
 
-/** Shrouds and stays of a mast at u with its top `t`. */
-function stays({ s, L, side, rail }, u, t) {
+/** Shrouds and stays of a mast at u with its top `t`; the one aft ends on deck, or on the bridge where that stands in the way. */
+function stays({ s, L, side, rail }, u, t, aft = [-L * 0.92, 0, rail(-L * 0.92)]) {
   for (const d of [-1, 1]) for (const o of [-1.1, 0]) s.rope([t[0], 0, t[2] * 0.92], [u + o, d * side(u + o) * 0.95, rail(u + o)]);
-  s.rope(t, [L * 0.95, 0, rail(L * 0.95)]); s.rope(t, [-L * 0.92, 0, rail(-L * 0.92)]);
+  s.rope(t, [L * 0.95, 0, rail(L * 0.95)]); s.rope(t, aft);
 }
 /** The pipe of a stove. */
 const pipe = (s, u, v, y) => { s.beam([u, v, y - 0.1], [u, v, y + 0.9], 0.07, 0.07, DARK, 6); s.beam([u, v, y + 0.86], [u, v, y + 0.98], 0.12, 0.12, DARK, 6, true); };
@@ -155,7 +151,7 @@ function trawler(m) {
   pipe(s, -L * 0.6, B * 0.2, a); s.beam([-L * 0.3, 0, b], [-L * 0.32, 0, b + 2.4], 0.05, 0.03, CREAM, 5);
   s.box(L * 0.08, L * 0.36, -B * 0.42, B * 0.42, deck(L * 0.2) - 0.1, deck(L * 0.2) + 0.55, wall, roof); things(m, L * 0.08, L * 0.36, B * 0.42, deck(L * 0.2) + 0.55);
   const u = L * 0.46, h = 6 + (seed % 4) * 0.7, t = mast(s, u, deck(u), deck(u) + h, SPAR, 0.1);
-  stays(m, u, t); s.beam([u - 0.2, 0, deck(u) + 1.6], [L * 0.02, 0, deck(u) + 3.1], 0.07, 0.05, SPAR, 5, true);
+  stays(m, u, t, [-L * 0.1, 0, b]); s.beam([u - 0.2, 0, deck(u) + 1.6], [L * 0.02, 0, deck(u) + 3.1], 0.07, 0.05, SPAR, 5, true);
 }
 /** An old cargo barge: one long hatch in three parts, the skipper's house aft. */
 function barge(m) {
@@ -219,7 +215,7 @@ function coaster(m) {
   const a = house(m, -L * 0.84, -L * 0.36, B * 0.64, y, 2.2, wall, roof, { step: 1.4 }), b = house(m, -L * 0.62, -L * 0.38, B * 0.6, a, 2, wall, roof, { step: 1, nose: 0.4 });
   funnel(s, -L * 0.72, a, 1.9, 0.42, m.floor, CREAM); s.beam([-L * 0.5, 0, b], [-L * 0.52, 0, b + 2.6], 0.07, 0.04, CREAM, 5);
   for (const [p, q] of T) { hatch(s, L * p, L * q, B * 0.5, deck(L * p), roof); things(m, L * p, L * q, B * 0.45, deck(L * p) + 0.95); }
-  const u = L * 0.62, t = mast(s, u, deck(u), deck(u) + 5 + L * 0.2, CREAM, 0.13); stays(m, u, t); s.beam([u - 0.3, 0, deck(u) + 1.5], [L * 0.1, 0, deck(u) + 3.6], 0.1, 0.07, CREAM, 6, true);
+  const u = L * 0.62, t = mast(s, u, deck(u), deck(u) + 5 + L * 0.2, CREAM, 0.13); stays(m, u, t, [-L * 0.4, 0, b]); s.beam([u - 0.3, 0, deck(u) + 1.5], [L * 0.1, 0, deck(u) + 3.6], 0.1, 0.07, CREAM, 6, true);
   rails(m, L * 0.66, L * 0.95, '#b9bdbb', 1.8);
 }
 /** The three-master at the west end. */
@@ -236,7 +232,7 @@ function twoDecks(m) {
   const { s, L, B, deck, wall, roof } = m, y = deck(0);
   const a = house(m, -L * 0.62, L * 0.44, B * 0.74, y, 2.2, wall, ROSE, { step: 1.5, nose: 1 }), b = house(m, -L * 0.34, -L * 0.06, B * 0.6, a, 2.1, wall, roof, { step: 1.1 });
   s.box(L * 0.02, L * 0.26, -B * 0.42, B * 0.42, a, a + 0.5, roof, ROSE); funnel(s, -L * 0.44, a, 2.4, 0.5, TAR, CREAM); s.railing([[-L * 0.02, -B * 0.7], [L * 0.38, -B * 0.7], [L * 0.38, B * 0.7], [-L * 0.02, B * 0.7]], a, 1, CREAM, 1.8);
-  stays(m, L * 0.6, mast(s, L * 0.6, deck(L * 0.6), 11, CREAM, 0.12)); s.beam([-L * 0.2, 0, b], [-L * 0.22, 0, b + 3], 0.07, 0.04, CREAM, 5);
-  const edge = [-0.66, -0.76, -0.88, -0.98].map((t) => [t * L, m.side(t * L) * 0.94]), up = deck(-L * 0.8) + 2.2;
-  s.prism([...edge.map(([u, v]) => [u, v]), ...edge.toReversed().map(([u, v]) => [u, -v])], up - 1.2, up, SKY, SKY);
+  stays(m, L * 0.6, mast(s, L * 0.6, deck(L * 0.6), 11, CREAM, 0.12), [-L * 0.08, 0, b]); s.beam([-L * 0.2, 0, b], [-L * 0.22, 0, b + 3], 0.07, 0.04, CREAM, 5);
+  const edge = [-0.66, -0.76, -0.88, -0.98].map((t) => [t * L, m.side(t * L) * 0.94]), up = deck(-L * 0.8) + 1.7;
+  s.prism([...edge.map(([u, v]) => [u, v]), ...edge.toReversed().map(([u, v]) => [u, -v])], m.rail(-L * 0.8) - 0.1, up, SKY, SKY);
 }

@@ -55,7 +55,7 @@ export function hull(s, L, B, { deck, bow, stern, hull: paint, boot, floor, tran
     s.quad([a, -wa, ya], [b, -wb, yb], [b, wb, yb], [a, wa, ya], floor);
   }
   const rail = (u) => sheer(u / L);
-  return { rail, deck: (u) => rail(u) - bulwark, side: (u, y = 99) => at(u / L, y)[1] };
+  return { rail, deck: (u) => rail(u) - bulwark, side: (u, y = 99) => at(u / L, y)[1], plate: at }; // plate: [u, v] of the plating at the part t of the length, y up
 }
 
 // ---------- Parts ----------

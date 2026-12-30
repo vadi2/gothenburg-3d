@@ -18,7 +18,6 @@ import { byPlanks } from '../bridges/plank-shore.js';
 import { KERB, pillarQuay } from '../bridges/pillar-quays.js';
 import { noBerth } from '../bridges/slipway.js';
 import { byShips } from '../landmarks/eriksberg-ships.js';
-import { byGullbergShips } from '../landmarks/gullberg-ships.js';
 import { wildShore } from '../bridges/frihamnen-shore.js';
 import { hull as ferry, glass, gangway, gate } from '../ferries/model.js';
 import { placeGates } from '../ferries/gates.js';
@@ -29,18 +28,15 @@ const SEE = { tour: 1400, ferry: 1800 }; // m, beyond this a boat is a few pixel
 const FURTHER = CLEAR / 1600; // all distances here are for the haze of Standard
 const COVERS = ['#1f3354', '#1b2638', '#7c8082', '#d5d5d0', '#28426b', '#53585b', '#1f3354']; // boat covers
 const HULL_TINTS = ['#f4f2ec', '#f4f2ec', '#e9e4d6', '#28435e', '#8f2f2a', '#2f5a4a', '#d8b24a', '#5b7f96'];
-const OLD_TINTS = ['#6f3f22', '#f1eee4', '#f1eee4', '#2c4a63', '#3c5a48', '#7a4a2a', '#e9e4d6']; // varnished oak, white, blue, green
 /** What lies at the quays, in the order of MOORED in build_boats.py: model, length, beam and freeboard, how much it rocks, how far it is seen. */
 const KINDS = [
   { build: rowingBoat, size: [4.2, 1.6, 0.45], rock: 1.6, see: 500 },
   { build: motorBoat, size: [7, 2.5, 0.85], rock: 1.3, see: 900 },
   { build: yacht, size: [10, 3.2, 1], rock: 1, see: 1300 },
   { build: tug, size: [18, 5.4, 1.35], rock: 0.4, see: 1500 },
-  { build: fishingBoat, size: [12, 3.9, 1.25], rock: 0.6, see: 1300, tints: OLD_TINTS },
-  { build: ketch, size: [15.5, 4.3, 1.35], rock: 0.5, see: 1500, tints: ['#f1eee4', '#f1eee4', '#2b3036', '#6f3f22'] },
 ];
-/** Kind of a berth in the data: 0-3, plus 4 with the quay to starboard, plus 8 for the kinds from 4 on. */
-const kindOf = (type) => (type & 3) + ((type >> 3) << 2);
+/** Kind of a berth in the data: 0-3, plus 4 with the quay to starboard. */
+const kindOf = (type) => type & 3;
 
 export default {
   name: 'boats',
@@ -59,7 +55,7 @@ export default {
     const moatSide = ctx.bridges?.moatSide ?? (() => undefined);
     const moored = KINDS.map(({ build, size: [len, beam, top], rock, see, tints = HULL_TINTS }, k) => {
       const at = [];
-      for (let i = 0; i < m.length; i += 4) if (kindOf(m[i]) === k && !atTourBoats(m[i + 1] / 10, -m[i + 2] / 10) && moatSide(m[i + 1] / 10, -m[i + 2] / 10) !== 'bank' && !byBooms(m[i + 1] / 10, -m[i + 2] / 10) && !byHouseboats(m[i + 1] / 10, -m[i + 2] / 10) && !byPassengerBoats(m[i + 1] / 10, -m[i + 2] / 10) && !byPlanks(m[i + 1] / 10, -m[i + 2] / 10, 9) && !noBerth(m[i + 1] / 10, -m[i + 2] / 10) && !byShips(m[i + 1] / 10, -m[i + 2] / 10) && !byGullbergShips(m[i + 1] / 10, -m[i + 2] / 10) && !wildShore(m[i + 1] / 10, -m[i + 2] / 10)) at.push(i); // nobody moors where the parks slope down to the moat
+      for (let i = 0; i < m.length; i += 4) if (kindOf(m[i]) === k && !atTourBoats(m[i + 1] / 10, -m[i + 2] / 10) && moatSide(m[i + 1] / 10, -m[i + 2] / 10) !== 'bank' && !byBooms(m[i + 1] / 10, -m[i + 2] / 10) && !byHouseboats(m[i + 1] / 10, -m[i + 2] / 10) && !byPassengerBoats(m[i + 1] / 10, -m[i + 2] / 10) && !byPlanks(m[i + 1] / 10, -m[i + 2] / 10, 9) && !noBerth(m[i + 1] / 10, -m[i + 2] / 10) && !byShips(m[i + 1] / 10, -m[i + 2] / 10) && !wildShore(m[i + 1] / 10, -m[i + 2] / 10)) at.push(i); // nobody moors where the parks slope down to the moat
       const mesh = instances(build(THREE), boatMaterial(THREE, time, night, rock), at.length); // no shadows: barely visible, and they double the cost
       const boats = at.map((i) => {
         dummy.position.set(m[i + 1] / 10, level, -m[i + 2] / 10);
@@ -545,87 +541,5 @@ function tug(THREE) {
   k.pole(0.07, [0, 5.2, 1.4], [0, 8, 1.3], '#cfd4d6');
   k.box(0.9, 0.8, 0.9, 0, 1.25, -4.6, '#5a6066'); // winch
   for (const s of [-1, 1]) for (const z of [-5, -2.5, 0, 2.5]) k.box(0.25, 0.75, 0.75, s * 2.62, 0.35, z, '#1d2022');
-  return k.done();
-}
-
-/** Old wooden fishing boat: high bow, round stern, the wheelhouse aft and two short masts of oiled wood. */
-function fishingBoat(THREE) {
-  const k = kit(THREE), WOOD = '#9a6233', WHITE = '#efebdf', ROPE = '#4a4a46';
-  const st = [[-6, 0.5, 1.5], [-5.5, 1.15, 1.42], [-4.2, 1.7, 1.28], [-1.5, 1.95, 1.18], [1.5, 1.9, 1.28], [3.8, 1.4, 1.6], [5.2, 0.7, 1.95], [6, 0.06, 2.2]];
-  k.hull(st, { below: 0.7, flare: 0.74, band: '#5b3a22', deck: 0.78, deckHex: '#8d7a62', bottom: [0.2, '#7c3324'] });
-  for (const s of [-1, 1]) for (let i = 0; i < st.length - 1; i++) k.pole(0.055, [s * st[i][1], st[i][2], st[i][0]], [s * st[i + 1][1], st[i + 1][2], st[i + 1][0]], WOOD); // gunwale
-  k.box(0.16, 0.9, 0.2, 0, 1.6, 5.95, WOOD); // stem post
-  // Wheelhouse: boards up to the sill, five panes round the front, a door on each side, and the engine casing behind.
-  k.box(1.9, 1.25, 2.1, 0, 0.78, -2.6, WHITE);
-  k.box(1.84, 0.62, 2.04, 0, 2.03, -2.6, '#26343d', 2);
-  for (const s of [-1, 1]) {
-    for (const z of [-3.62, -2.95, -2.25, -1.58]) k.box(0.1, 0.62, 0.1, s * 0.91, 2.03, z, WHITE);
-    k.box(0.03, 1.55, 0.6, s * 0.95, 0.95, -2.6, '#a4552a');
-    k.box(0.04, 0.4, 0.36, s * 0.96, 1.98, -2.6, '#26343d');
-  }
-  for (const x of [-0.31, 0.31]) for (const z of [-1.57, -3.63]) k.box(0.09, 0.62, 0.06, x, 2.03, z, WHITE);
-  k.box(2.2, 0.1, 2.5, 0, 2.65, -2.5, WOOD);
-  k.box(1.5, 0.7, 1.3, 0, 0.78, -4.3, WHITE);
-  k.box(1.6, 0.06, 1.4, 0, 1.48, -4.3, '#5d6b63');
-  k.pole(0.11, [0.45, 1.5, -4.0], [0.45, 3.1, -4.05], '#3a3431');
-  // Hatch, winch and a skylight in front of it.
-  k.box(1.4, 0.38, 1.7, 0, 0.78, 0.4, WOOD);
-  k.box(1.5, 0.07, 1.8, 0, 1.16, 0.4, '#56655c');
-  k.pole(0.2, [-0.55, 1.12, 2.6], [0.55, 1.12, 2.6], '#4d5358');
-  for (const s of [-1, 1]) k.box(0.1, 0.55, 0.45, s * 0.6, 0.78, 2.6, '#6d3a2c');
-  k.box(0.9, 0.3, 0.8, 0, 0.78, 3.9, '#8c5a30');
-  k.box(0.7, 0.32, 0.45, -0.8, 0.78, -0.95, '#3f6f8d'); // fish boxes
-  k.box(0.7, 0.3, 0.45, -0.8, 1.1, -0.93, '#b9b3a2');
-  // Rig.
-  k.pole(0.09, [0, 0.8, 1.9], [0, 7.4, 1.75], WOOD);
-  k.pole(0.07, [0, 1.4, -5.1], [0, 5.6, -5.25], WOOD);
-  k.pole(0.06, [0, 2.95, 1.75], [0, 3.6, -1.9], WOOD);
-  k.pole(0.12, [0, 3.1, 1.5], [0, 3.62, -1.4], '#7a3b2b'); // tanned sail on the boom
-  k.pole(0.014, [0, 7.2, 1.75], [0, 2.4, 5.9], ROPE);
-  k.pole(0.014, [0, 7.2, 1.75], [0, 5.4, -5.25], ROPE);
-  for (const s of [-1, 1]) for (const z of [1.1, 2.1]) k.pole(0.014, [0, 6.6, 1.77], [s * 1.88, 1.3, z], ROPE);
-  k.box(0.2, 0.2, 0.2, 0, 5.3, 1.95, '#fff4dc', 3);
-  k.box(0.08, 0.5, 0.5, 0.98, 1.0, -3.35, '#d5552c'); // lifebuoy
-  for (const s of [-1, 1]) for (const z of [-3.6, -0.9, 1.9]) k.box(0.2, 0.55, 0.55, s * 1.95, 0.45, z, '#1f2224'); // tyres
-  return k.done();
-}
-
-/** Old two-master rebuilt to live aboard: bowsprit, long deckhouse, sails furled on their booms. */
-function ketch(THREE) {
-  const k = kit(THREE), WHITE = '#efece2', SPAR = '#d9cfb8', ROPE = '#50514e';
-  const st = [[-7.2, 1.0, 1.6], [-6, 1.6, 1.45], [-3.5, 2.05, 1.3], [0, 2.15, 1.27], [3, 1.85, 1.42], [5.4, 1.05, 1.75], [7.2, 0.06, 2.15]];
-  k.hull(st, { below: 0.8, flare: 0.76, band: '#33383b', deck: 1.0, deckHex: '#a58a64', bottom: [0.22, '#6f2f24'] });
-  for (const s of [-1, 1]) for (let i = 0; i < st.length - 1; i++) {
-    const [z0, w0, y0] = st[i], [z1, w1, y1] = st[i + 1];
-    k.pole(0.06, [s * w0, y0, z0], [s * w1, y1, z1], WHITE);
-    k.pole(0.018, [s * w0 * 0.97, y0 + 0.62, z0], [s * w1 * 0.97, y1 + 0.62, z1], '#c9cdcd'); // guard rail
-    k.pole(0.022, [s * w0 * 0.97, y0, z0], [s * w0 * 0.97, y0 + 0.62, z0], '#c9cdcd');
-  }
-  k.pole(0.11, [0, 2.05, 5.8], [0, 2.75, 9.6], SPAR); // bowsprit
-  k.box(2.3, 0.75, 4.4, 0, 1.0, -0.6, WHITE);
-  for (const s of [-1, 1]) for (const z of [-2.2, -1.1, 0, 1.0]) k.box(0.05, 0.3, 0.62, s * 1.14, 1.28, z, '#26343d', 2);
-  k.box(2.5, 0.08, 4.6, 0, 1.75, -0.6, '#8a6036');
-  k.box(1.8, 1.35, 1.7, 0, 1.0, -4.0, WHITE); // wheelhouse
-  k.box(1.84, 0.5, 1.74, 0, 1.75, -4.0, '#26343d', 2);
-  for (const x of [-0.9, -0.3, 0.3, 0.9]) for (const z of [-4.86, -3.14]) k.box(0.09, 0.5, 0.07, x, 1.75, z, WHITE);
-  k.box(2.1, 0.1, 2.0, 0, 2.35, -4.0, '#8a6036');
-  k.box(0.9, 0.35, 0.9, 0, 1.0, 3.8, '#8a6036'); // fore hatch
-  for (const [z, top, boom, foot] of [[2.3, 13.6, 4.6, 2.5], [-5.3, 10.6, 3.0, 2.9]]) {
-    k.pole(0.12, [0, 1, z], [0, top, z - 0.25], SPAR);
-    k.pole(0.07, [0, foot, z - 0.1], [0, foot + 0.25, z - boom], SPAR);
-    k.pole(0.17, [0, foot + 0.22, z - 0.25], [0, foot + 0.42, z - boom + 0.3], '#e4dcc8');
-    k.pole(0.013, [0, top - 0.2, z - 0.2], [0, foot + 0.25, z - boom], ROPE);
-    for (const s of [-1, 1]) {
-      const w = z > 0 ? 1.95 : 1.75;
-      for (const d of [-0.7, 0.1]) k.pole(0.015, [0, top * 0.86, z - 0.2], [s * w, 1.45, z + d], ROPE);
-      k.box(0.85, 0.05, 0.06, s * 0.42, top * 0.62, z - 0.12, SPAR);
-    }
-  }
-  k.pole(0.015, [0, 13.4, 2.05], [0, 2.75, 9.5], ROPE);
-  k.pole(0.015, [0, 11, 2.1], [0, 2.1, 7.1], ROPE);
-  k.pole(0.013, [0, 13.4, 2.05], [0, 10.4, -5.5], ROPE);
-  k.pole(0.1, [0, 2.95, 9.0], [0, 2.4, 6.0], '#e4dcc8'); // jib tied down on the bowsprit
-  k.box(0.2, 0.2, 0.2, 0, 7.2, 2.3, '#fff4dc', 3);
-  for (const s of [-1, 1]) for (const z of [-3.2, 0, 2.6]) k.box(0.22, 0.7, 0.24, s * 2.12, 0.4, z, '#e6e4dc'); // fenders
   return k.done();
 }

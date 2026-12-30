@@ -2,7 +2,7 @@
 
 Read off the city's aerial photo of 2025 (Göteborgs Stad, Ortofoto, CC0), 0.1 m a pixel, turned along the quay. In the game: `src/landmarks/gullberg-ships.js`, with place, length, beam and colours of each.
 
-- Between the hotel ship and the end of the quay, about 700 m, lie 45 boats, from 10 to 38 m long, in ten places two abreast. Nearly all have the bow to the north-east; the large one furthest east and a white one in the west lie the other way.
+- Between the hotel ship and the end of the quay, about 700 m, lie 45 boats, 9 to 38 m long, 17 of them outside another one. Nearly all have the bow to the north-east; the large one furthest east and a white one in the west lie the other way.
 - They are all different: old cargo barges with long hatches, fishing boats, duty and passenger boats with a long white house, four or five sailing ships with their masts (three masts on the green-decked one at the western bend), and boats laid up under tarpaulins, white, grey, bright blue.
 - Many decks are pale green, others grey, sand or terracotta. Hatches and roofs are full of chests, tubs and solar panels.
 - On the quay stand cars, sheds and small gardens under trees; planks go aboard.
