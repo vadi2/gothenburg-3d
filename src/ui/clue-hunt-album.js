@@ -72,8 +72,9 @@ export function createAlbumPage({ clues, album, far, effort, open, take }) {
     const how = el('details'), legend = el('p', 'legend', t('No hints gives a gold stamp, one a silver one, and all of them bronze.'));
     how.append(el('summary', '', t('How does this work?')), ...howItWorks());
     body.append(legend, how);
-    const groups = GROUPS[by].map(([id, words]) => ({ words, of: clues.filter((clue) => clue[by] === id) })).filter(({ of }) => of.length), nearest = ({ of }) => Math.min(...of.map(effort));
-    if (by === 'area') groups.sort((a, b) => nearest(a) - nearest(b)); // the district one is in comes first
+    const groups = GROUPS[by].map(([id, words]) => ({ words, of: clues.filter((clue) => clue[by] === id) })).filter(({ of }) => of.length), left = ({ of }) => of.filter(({ id }) => !album.has(id)), nearest = (g) => Math.min(...left(g).map(effort));
+    if (by === 'area') groups.sort((a, b) => nearest(a) - nearest(b)); // the district with the nearest place to find comes first
+    groups.sort((a, b) => !left(a).length - !left(b).length); // the full ones last
     body.append(...groups.map(({ of, words }) => group(of, words())));
     dialog.replaceChildren(head, body);
   }
