@@ -24,6 +24,9 @@ SEEN = [
     *({"ends": ends, "s": None} for ends in (
         [(494.3, 539.0), (517.7, 513.2)], [(482.9, 528.1), (509.3, 502.0)], [(487.7, 533.5), (513.2, 506.9)],
         [(479.3, 524.1), (505.5, 497.2)], [(472.6, 516.0), (499.2, 487.1)], [(475.7, 520.2), (501.4, 491.8)])),
+    # The covered footbridge from the trade fair to Focushuset: its two ways run inside it, a floor above the street (src/features/landmarks/focushuset.js)
+    {"ends": [(1511.2, 940.4), (1452.8, 951.9)], "drop": True},
+    {"ends": [(1510.6, 936.1), (1452.3, 947.9)], "drop": True},
     # Gunnebogatan's bridge in Mölndal: a second lane begins on it, without a square step in its edge (not seen: the city's photo ends before it)
     {"ends": [(2815.4, 4719.1), (2801.2, 4719.0)], "w": 78},
     {"ends": [(2924.2, 4731.7), (2956.2, 4741.3)], "w": 80},
