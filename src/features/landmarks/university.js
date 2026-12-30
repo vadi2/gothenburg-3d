@@ -25,10 +25,14 @@ const APSE = [[6.2, HALL_END], [6.1, -42.5], [5.5, -44.1], [3.7, -45.2], [1.5, -
 const ALL_STEPS = STEPS.half + 3 * STEPS.tread, PAVED = [rect(-ALL_STEPS, ALL_STEPS, -0.7, STEPS.front + 0.9), rect(MID, OUT, 0, TERRACE), rect(-OUT, -MID, 0, TERRACE)];
 /** From a to b on side `s`, 1 or -1, smaller number first. */
 const span = (s, a, b) => (s > 0 ? [a, b] : [-b, -a]);
-// People and bikes use the stairs: up the steps and over the landing to the doors. Closed are the lions' plinths with what stands beside them, and the terraces before the wings.
-const STAIRS = { ring: rect(-5.75, 5.75, -0.7, 0.8), y: FLOOR, flight: { from: [0, 0.8], to: [0, STEPS.front + 0.9], half: [[2.25, 5.75], [7.4, 7.75], [Infinity, ALL_STEPS]],
-  line: [[0, 0], [2.25, LANDING - FLOOR], [4.4, LANDING - FLOOR], [7.4, 4 * STEPS.rise - FLOOR], [STEPS.front + 0.1, -FLOOR]] } };
-const CLOSED = [...[-1, 1].flatMap((s) => [[5.75, 7.5, -0.7, 3.3], [7.5, 9.4, -0.7, 7.9]].map(([a, b, z0, z1]) => rect(...span(s, a, b), z0, z1))), ...PAVED.slice(1)];
+// People and bikes use the stairs, up to the pillars. The lowest four steps also lead down at the sides, past the plinths: a ramp each.
+const LOW = 4 * STEPS.rise - FLOOR, WALK = STEPS.half - 0.55; // the block of the lowest four steps, seen from the doors; as wide as its cut corners leave it
+const STAIRS = { ring: rect(-5.75, 5.75, -0.7, 0.8), y: FLOOR,
+  flight: { from: [0, 0.8], to: [0, STEPS.front + 0.9], half: [[2.25, 5.75], [7.4, 7.75], [Infinity, WALK]],
+    line: [[0, 0], [2.25, LANDING - FLOOR], [4.4, LANDING - FLOOR], [7.4, LOW], [STEPS.front - 0.8, LOW], [STEPS.front + 0.1, -FLOOR]] },
+  ramps: [-1, 1].map((s) => ({ from: [s * 7.7, 5.55], to: [s * (ALL_STEPS + 0.1), 5.55], half: [[Infinity, 2.75]], line: [[0, LOW], [STEPS.half - 7.7, LOW], [ALL_STEPS + 0.1 - 7.7, -FLOOR]] })) };
+// Closed: the pillars, the lions' plinths with what stands beside them, and the terraces before the wings. Not the handrail: the map's footpath runs along it.
+const CLOSED = [...[-1, 1].flatMap((s) => [[1.14, 2.3, 0, 1.26], [4.54, 5.75, 0, 1.26], [5.75, 7.1, -0.7, 3.3], [7.1, 9.4, -0.7, 4.9], [7.5, 9.4, 4.9, 7.9]].map(([a, b, z0, z1]) => rect(...span(s, a, b), z0, z1))), ...PAVED.slice(1)];
 
 export default [
   { name: 'Göteborgs universitet', at: [277, 968], origin: [261.24, 953.69], heading: 217.69, door: [2, 11], fine: true, build,

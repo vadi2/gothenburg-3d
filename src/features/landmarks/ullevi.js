@@ -265,6 +265,6 @@ export const STADIUM_SOLIDS = [
 ];
 
 export default [{
-  name: 'Ullevi', at: [1112, 172], also: [[1310, 130], [1150, 170], [1111, 197]], open: true, hollow: true, origin: MID, heading: -45, door: [0, 112], solids: [...STADIUM_SOLIDS, ...HOUSE_SOLIDS],
+  name: 'Ullevi', at: [1112, 172], also: [[1310, 130], [1150, 170]], covers: [[1111, 197]], open: true, hollow: true, origin: MID, heading: -45, door: [0, 112], solids: [...STADIUM_SOLIDS, ...HOUSE_SOLIDS],
   build(p, f, ...rest) { stadium(p, f, ...rest); serviceHouses(p, f); },
 }];
