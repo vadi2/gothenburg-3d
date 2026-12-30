@@ -18,6 +18,7 @@ import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
 import { SLAB_JOINTS } from './street-surfaces.js';
+import { wornStreets } from '../core/worn-streets.js';
 import { createWear, pavementTexture, LIFT, PAVE } from './street-wear.js';
 import { miter } from '../core/ribbons.js';
 import { paintLaneBikes, paintPathSymbols } from '../core/bike-lanes.js';
@@ -55,7 +56,7 @@ export default {
   name: 'street-details',
   order: 50,
   async init(ctx) {
-    const [{ segments }, { points }, { places }, { walls }, { buildings }] = await Promise.all([ctx.load('roads'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls'), ctx.load('buildings')]);
+    const [{ segments }, { landuse }, { points }, { places }, { walls }, { buildings }] = await Promise.all([ctx.load('roads'), ctx.load('landuse'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls'), ctx.load('buildings')]);
     const group = new ctx.THREE.Group();
     group.name = 'street-details';
     ctx.scene.add(group);
@@ -68,6 +69,10 @@ export default {
     const state = (ctx.streetDetails = { done: false, laid: 0 }); // tram-platforms.js waits for this
     function* setup() {
       const streets = yield* streetIndex(ctx, segments);
+      const worn = yield* wornStreets(segments, landuse);
+      state.wornAt = (x, z) => streets.nearest(x, z, 12, M_MAJOR)?.worn; // for tests and pictures
+      for (const list of [streets.worn, streets.kerbed, streets.marked]) for (const p of list) p.worn ??= worn(segments[p.id - 1]);
+      for (const p of streets.worn) if (p.cls === 'layby') p.worn = !!p.street?.worn; // as the street it belongs to
       streets.shops = new Grid(16); // from the map: ctx.shops comes later, and the paving may not change once tables stand on it
       for (const [x, y, category] of places) if (typeFor(category, 0)) streets.shops.insert([x / 10, -y / 10], x / 10, -y / 10, x / 10, -y / 10);
       /** For tests: the lines of the street at x,z and its bike lanes, see bike-lanes.js. */
@@ -262,6 +267,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
     g.setAttribute('color', new THREE.BufferAttribute(out.col.done(), 3));
     g.setAttribute('uv', new THREE.BufferAttribute(out.uv.done(), 2));
     const m = new THREE.Mesh(g, mat);
+    m.name = 'pavements'; // terrain-grass.js looks for it: without it grass from under the slabs grows out of the gutter
     m.receiveShadow = true;
     m.userData.read = true; // while riding, by people-floor.js
     made.add(m);
@@ -284,6 +290,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
       // Fallen leaves need to know the trees, which are planted during the first seconds.
       if (!missing.length && !job && ctx.trees && !ctx.baysComing) for (const [k, made] of built) if (made?.userData.beforeTrees) { missing.push({ k, d: 0 }); break; }
       if (ctx.railsLaid) ctx.railsLaid.value = whole ? Math.min(60, ...[job, ...missing].map((m) => (m && !built.has(m.k) ? m.d : 60))) : 0;
+      if (!group.userData.laid && !missing.length && !job) ctx.groundLaid = (ctx.groundLaid ?? 0) + 1; // terrain-grass.js looks again
       group.userData.laid = missing.length || job ? null : { x, z }; // every tile around here is there, for people-floor.js
       if (missing.length || job) {
         missing.sort((a, b) => a.d - b.d);
@@ -887,7 +894,7 @@ function laneLine(ctx, streets, crossings, p, { off: o0, to = o0, w, dash, gap }
       const t0 = from + ((end - from) * i) / n, t1 = from + ((end - from) * (i + 1)) / n, no = cut ? stop((t0 + t1) / 2) : mid;
       if (no && !(no === MERGE && k % 2)) continue;
       const half = (no === MERGE ? Math.max(w, MERGE_LINE) : w) / 2;
-      wear.paint(flat, pt(t0, -half), pt(t1, -half), pt(t1, half), pt(t0, half), t1 - t0, gap ? hash01(p.id + k) : 0);
+      wear.paint(flat, pt(t0, -half), pt(t1, -half), pt(t1, half), pt(t0, half), t1 - t0, gap ? hash01(p.id + k) : 0, p.worn);
     }
   }
 }
@@ -906,7 +913,7 @@ function stopLines(ctx, streets, { x, z, p }, wear, flat) {
       return o && Math.abs(o.ux * p.ux + o.uz * p.uz) > 0.95 && !streets.unpainted(o, qx - ux * 0.01, qz - uz * 0.01);
     });
     if (!straight) continue;
-    wear.paint(flat, pt(from, 2.8), pt(to, 2.8), pt(to, 3.2), pt(from, 3.2), to - from, hash01(x));
+    wear.paint(flat, pt(from, 2.8), pt(to, 2.8), pt(to, 3.2), pt(from, 3.2), to - from, hash01(x), p.worn);
   }
 }
 const MID_UV = Array(8).fill(PAVE.kerb[0] * 1.5 / PAVE.size);

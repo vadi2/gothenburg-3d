@@ -28,7 +28,7 @@ jobs:
       github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
       && contains(github.event.pull_request.body, format(' passed on {0},', github.event.pull_request.head.sha))
     runs-on: ubuntu-latest
-    timeout-minutes: 25 # usually 3: more only if smoke fails and runs once more
+    timeout-minutes: 40 # usually 3: more only if smoke fails and runs once more. Longer than one test may take (LIMIT in run-all.mjs), or its log is lost
     steps:
       - uses: actions/checkout@v6
         with:

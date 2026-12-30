@@ -80,7 +80,7 @@ Position (a) = placed by street and corner, not by plot.
 | Masthuggsterrassen | -1547,1137 and around | **Corrugated aluminium sheet**, brown-beige `#857560` with orange window frames at Klingners plats, elsewhere yellow and white, six floors, V-shaped | Yards with timber-edged beds, a playground, clipped bushes |
 | Dalheimers hus, Slottsskogsgatan 12 | -2872,1967 | Gable of **ribbed raw concrete** `#84817e`; long side with dark green sheet and slanting grey sun shades over every row | Low wing with red-brown and white upright panels |
 | Köpmansgatan 16–26 | -122,-16 | Pale yellow-brown brick `#9c8c7b`, piers about every 6 m with stepped bands between them, windows in groups of two to four, climbing plants on wires | Street of setts `#756b67` with one strip of pinkish slabs `#9c8e92`; built after the real one since #2619: [Köpmansgatan](kopmansgatan-residenset.md) |
-| Dockepiren, Eriksberg | -3044,839 | Two floors of red-brown brick `#5a443b` with a three-sided addition in brown copper `#463935`, glass veranda along the water | Stands on a pier faced with grey upright boards `#565750`; the game has a white five-floor block |
+| Dockepiren, Eriksberg | -3044,839 | Two floors of red-brown brick `#5a443b` with a three-sided addition in brown copper `#463935`, glass veranda along the water | Stands on a pier faced with grey upright boards `#565750`; built: [Eriksberg](eriksberg.md) |
 
 ## The shore at Röda Sten
 Seen [lundby], evening, from -3930,2035 facing north-northeast: **rough stones, tall yellow grass and red-brown gravel** down to the water, a low wooden fishing pier with
