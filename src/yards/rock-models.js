@@ -48,7 +48,7 @@ export function hump(THREE, sort) {
   const { position: p } = g.attributes, c = new Float32Array(3 * p.count), made = new Float32Array(3 * p.count);
   for (let i = 0; i < p.count; i++) { // damp and dark where it leaves the ground
     const k = Math.min(1, 0.5 + Math.max(0, p.getY(i)) * 7) * (1 + 0.1 * wave(p.getX(i) * 3, p.getZ(i) * 3));
-    c.set([0.226 * k, 0.226 * k, 0.196 * k], 3 * i);
+    c.set([0.13 * k, 0.13 * k, 0.119 * k], 3 * i); // as rock() in features/terrain.js
     made[3 * i] = BARE; // and 0, 0: rock
   }
   g.setAttribute('color', new THREE.BufferAttribute(c, 3));
