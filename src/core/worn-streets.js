@@ -6,13 +6,13 @@ import { inInnerCity } from './street-stone.js';
 
 const WORKS = new Set(['industrial', 'railway', 'brownfield', 'construction', 'marina']); // of the landuse layer: works and the harbour
 const NOT_DRIVEN = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'cycleway', 'service', 'track', 'unknown']); // street-wear.js draws nothing there
-/** How likely a stretch is worn: at works, on a back lane without a name, on other small streets, and on the streets people know. */
-const SHARE = { works: 0.7, lane: 0.35, small: 0.09, known: 0.01 };
+/** How likely a stretch is worn: at works, on a back lane without a name, on other small streets, and on main streets and in the inner city, which people know. */
+const SHARE = { works: 0.75, lane: 0.4, small: 0.13, known: 0 };
 const KNOWN = new Set(['motorway', 'trunk', 'primary', 'secondary']);
 
 /** Generator. Returns a function: is street s, one of `segments`, worn? landuse: the areas of that layer. */
 export function* wornStreets(segments, landuse) {
-  const works = new Grid(100), ends = new Map(), over = new Map(), key = (s, i) => `${s.p[i]},${s.p[i + 1]}`;
+  const works = new Grid(100), known = new Set(), ends = new Map(), over = new Map(), key = (s, i) => `${s.p[i]},${s.p[i + 1]}`;
   for (const l of landuse) if (WORKS.has(l.c)) {
     const ring = flatToXZArray(l.r[0]), b = ringBounds(ring);
     works.insert(ring, b.minx, b.minz, b.maxx, b.maxz);
@@ -23,6 +23,7 @@ export function* wornStreets(segments, landuse) {
     if (++count % 5000 === 0) yield;
     if (s.t !== 'road' || NOT_DRIVEN.has(s.c)) continue;
     over.set(s, s);
+    if (s.n && (KNOWN.has(s.c) || inInnerCity(s.p[0] / 10, -s.p[1] / 10))) known.add(s.n); // a known street is well kept to its end
     for (const k of [key(s, 0), key(s, s.p.length - 2)]) if (ends.has(k)) ends.get(k).push(s); else ends.set(k, [s]);
   }
   yield;
@@ -32,8 +33,8 @@ export function* wornStreets(segments, landuse) {
   yield;
   for (const parts of stretches.values()) {
     if (++count % 2000 === 0) yield;
-    const [first] = parts.map((s) => key(s, 0)).sort(), s = parts[parts.length >> 1], m = (s.p.length >> 2) * 2, x = s.p[m] / 10, z = -s.p[m + 1] / 10;
-    const kind = works.at(x, z).some((ring) => pointInRing(x, z, ring)) ? 'works' : KNOWN.has(s.c) || inInnerCity(x, z) ? 'known' : s.n ? 'small' : 'lane';
+    const [first] = parts.map((s) => key(s, 0)).sort(), s = parts.find((o) => key(o, 0) === first), m = (s.p.length >> 2) * 2, x = s.p[m] / 10, z = -s.p[m + 1] / 10;
+    const kind = KNOWN.has(s.c) || known.has(s.n) || inInnerCity(x, z) ? 'known' : works.at(x, z).some((ring) => pointInRing(x, z, ring)) ? 'works' : s.n ? 'small' : 'lane';
     if (hash01(`worn${first}`) < SHARE[kind]) for (const part of parts) worn.add(part);
   }
   return (s) => worn.has(s);
