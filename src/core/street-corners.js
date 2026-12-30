@@ -3,6 +3,7 @@
 import { distSqToSegment, flatToXZArray } from './geo.js';
 import { KERBED, roadWidth } from './road-width.js';
 import { roadTapers } from './road-taper.js';
+import { SHARP_CORNERS } from './sharp-corners.js';
 import { Grid } from './spatial.js';
 import { carriagewayRed, inInnerCity, settStreet } from './street-stone.js';
 
@@ -56,8 +57,17 @@ export function streetCorners(segments, blocked = () => false, owns = () => fals
   }
   return out;
 }
-/** The corners of the city, once for all who ask. */
-export const cornersOf = (ctx, segments) => (ctx.corners ??= streetCorners(segments, (x, z) => ctx.blockedAt(x, z)?.kind === 'building', ctx.bridges?.owns));
+/** The corners of the city, once for all who ask. `sharp`: those that stay as the map has them, because a tree, a lamp or a surveyed fence stands where the arc would go. */
+export function cornersOf(ctx, segments) {
+  if (!ctx.corners) {
+    const keep = new Grid(8), all = streetCorners(segments, (x, z) => ctx.blockedAt(x, z)?.kind === 'building', ctx.bridges?.owns);
+    for (let i = 0; i < SHARP_CORNERS.length; i += 2) { const [x, z] = SHARP_CORNERS.slice(i, i + 2); keep.insert([x, z], x, z, x, z); }
+    const stays = (c) => [...keep.near(c.x, c.z, 1)].some(([x, z]) => Math.hypot(x - c.x, z - c.z) < 1);
+    ctx.corners = all.filter((c) => !stays(c));
+    ctx.corners.sharp = all.filter(stays);
+  }
+  return ctx.corners;
+}
 /** Is x,z on the asphalt between the point of corner c and its arc, `inset` m or more from the kerb? */
 export function inCorner(c, x, z, inset = 0) {
   const dx = x - c.x, dz = z - c.z, along = dx * c.ux + dz * c.uz;

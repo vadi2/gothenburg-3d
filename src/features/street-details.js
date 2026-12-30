@@ -977,6 +977,9 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
   kind(walkSign(THREE), lambert, gates.signs, { near: walkSignFine });
   yield;
 
+  // On the bare asphalt where streets meet a pole needs an island: is there room for one, along rot?
+  const ISLAND = [[0.5, 0], [-0.5, 0], [0.3, 1.3], [0.3, -1.3], [-0.3, 1.3], [-0.3, -1.3]];
+  const stands = ({ x, z, rot }) => !ctx.inChink?.(x, z) || ISLAND.every(([a, b]) => free(x + Math.cos(rot) * a + Math.sin(rot) * b, z - Math.sin(rot) * a + Math.cos(rot) * b));
   // Kerbside poles: walk back from the point, against the traffic, until clear of side streets.
   // Preferably not in the middle of a footpath: closer to the crossing or further back, or behind the path.
   function kerbside(x, z, p, dir, from) {
@@ -986,8 +989,8 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
       if (first && b > from + 3) break;
       const qx = x - uz * off - ux * b, qz = z + ux * off - uz * b; // right-hand side
       const q = { x: qx, z: qz, rot: facing(-ux, -uz), ux, uz };
-      if (!free(qx, qz) || ctx.bridges?.inWater(qx, qz) || streets.walkAt(qx, qz) || !room.fits(q, post(0.08))) continue; // on the bank, not on a bridge: free() takes the air beside its railing for deck
-      if (!ctx.nearestRoad(qx, qz, 0.6, onFoot) && !onBikeWay(ctx, qx, qz)) return q;
+      if (!free(qx, qz) || ctx.bridges?.inWater(qx, qz) || streets.walkAt(qx, qz) || !room.fits(q, post(0.08)) || !stands(q)) continue; // on the bank, not on a bridge: free() takes the air beside its railing for deck
+      if (!ctx.nearestRoad(qx, qz, 0.6, onFoot) && !onBikeWay(ctx, qx, qz) && !ctx.inChink?.(qx, qz)) return q; // inChink: bare asphalt where streets meet
       first ??= q;
     }
     return first;
@@ -1030,7 +1033,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
   const signalKind = kind(signalGeo(THREE), lambert, signals, { near: fine.signalFine });
   const lit = signals.length ? new THREE.InstancedMesh(new THREE.CircleGeometry(0.1, 12), glow, signals.length) : null;
   if (lit) { lit.frustumCulled = false; lit.count = 0; all.add(lit); }
-  const crossSignals = yield* placeCrossSignals(ctx, crossings.list, signals, (q) => free(q.x, q.z) && !streets.walkAt(q.x, q.z) && room.fits(q, post(0.06)));
+  const crossSignals = yield* placeCrossSignals(ctx, crossings.list, signals, (q) => free(q.x, q.z) && !streets.walkAt(q.x, q.z) && room.fits(q, post(0.06)) && !ctx.inChink?.(q.x, q.z));
   const ownPoles = crossSignals.filter((s) => s.own), crossKinds = [], figures = {};
   for (const q of ownPoles) room.add(q, post(0.06));
   for (const what of ['walk', 'ride', 'both']) for (const own of [true, false]) {
@@ -1082,6 +1085,13 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
   }
   kind(stopPoleGeo(THREE), lambert, stops, { near: fine.stopPoleFine });
   yield;
+  // A pole on the bare asphalt where streets meet stands on an island with a kerb.
+  const islands = [];
+  for (const { x, z, rot } of [...signals, ...signs]) if (ctx.inChink?.(x, z) && !islands.some((q) => Math.hypot(q.x - x, q.z - z) < 1.4)) {
+    const foot = thingY(ctx, x, z), up = Math.max(...ISLAND.map(([a, b]) => thingY(ctx, x + Math.cos(rot) * a + Math.sin(rot) * b, z - Math.sin(rot) * a + Math.cos(rot) * b))) - foot + 0.05; // level, and out of the streets round it at its highest corner
+    islands.push({ x, z, rot, up });
+  }
+  kind(islandGeo(THREE), stone, islands);
   const cad = cadParts(ctx), shelterCad = cad.cover(steel(SHELTER));
   const farShelter = kind(shelterGeo(THREE), shelterFar, shelters, { near: fine.shelterFine, nearMat: shelterPaint }), nearShelter = kinds.at(-2);
   yield;
@@ -1116,7 +1126,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
     ['sign', signs, post(0.05)], ['sign', allPathSigns, post(0.05)], ['signal', signals, post(0.08)], ['signal', ownPoles, post(0.06)], ['stop', stops, post(0.05)], ['shelter', shelters, GLASS],
     ['bollard', gates.stones, post(0.14)], ['sign', gates.signs, post(0.05)]]) ctx.posts.push({ kind, foot: thingY, items, parts });
 
-  const counts = { gateBollards: gates.stones.length, walkSigns: gates.signs.length, bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, crossingSigns: signs.length, pathSigns: allPathSigns.length, signals: signals.length, crossSignals: crossSignals.length, stops: stops.length, shelters: shelters.length };
+  const counts = { gateBollards: gates.stones.length, walkSigns: gates.signs.length, bins: bins.length, postBoxes: boxes.length, bollards: bollards.length, crossingSigns: signs.length, pathSigns: allPathSigns.length, signals: signals.length, islands: islands.length, crossSignals: crossSignals.length, stops: stops.length, shelters: shelters.length };
   function* bikes() {
     // The trees have come, some of them a step away from their place on the map: a bin or a post box in a trunk moves over.
     const trunks = new Map(), cell = (x, z) => Math.floor(x / 2) * 8192 + Math.floor(z / 2), boxed = [...bins, ...boxes];
@@ -1184,7 +1194,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
         if (d > VIEW) continue;
         k.near.push(it);
         if (d < k.from || d >= k.to) continue;
-        o3.position.set(it.x, thingY(ctx, it.x, it.z) + (ctx.platformAt?.(it.x, it.z) || 0), it.z);
+        o3.position.set(it.x, thingY(ctx, it.x, it.z) + (ctx.platformAt?.(it.x, it.z) || 0) + (it.up || 0), it.z);
         o3.rotation.set(0, it.rot, it.lean || 0);
         o3.scale.setScalar(it.size || 1);
         o3.updateMatrix();
@@ -1288,6 +1298,10 @@ const crossingSignGeo = (T) => {
     [new T.BoxGeometry(0.025, 0.1, 0.004).rotateZ(0.45).translate(0.025, 2.335, 0.035), '#1a1a1a'],
     [new T.BoxGeometry(0.025, 0.1, 0.004).rotateZ(-0.45).translate(-0.025, 2.335, 0.035), '#1a1a1a'],
   ]);
+};
+const islandGeo = (T) => {
+  const slab = (hw, half, y0, y1) => new T.ExtrudeGeometry(new T.Shape().absarc(0, half - hw, hw, 0, Math.PI).absarc(0, hw - half, hw, Math.PI, 2 * Math.PI), { depth: y1 - y0, bevelEnabled: false, curveSegments: 6 }).rotateX(-Math.PI / 2).translate(0, y0, 0);
+  return model(T, [[slab(0.5, 1.4, -0.3, 0.12), '#a7a59f'], [slab(0.36, 1.26, 0.12, 0.13), '#8b8a86']]);
 };
 const signalGeo = (T) => {
   const parts = [
