@@ -108,6 +108,7 @@ const WALK = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'tr
 const CLEAR = 1.2;                     // m between a trunk and a house
 const ROUND = [[0, 0], ...Array.from({ length: 8 }, (_, i) => [CLEAR * Math.cos(i * Math.PI / 4), CLEAR * Math.sin(i * Math.PI / 4)])]; // a trunk and round it
 const STREET_STEP = 12;                // m between two points of a street, so that it follows the ground
+const OVER_TRACK = { room: 4.5, from: 1.5, steep: 0.05 }; // m from the ground up to a bridge above a track with its deck, and below that it is no bridge; the steepest it gets for that
 const HEDGES_NEAR = 150;                // m beyond the map, and all of REAL_STREETS, GARDENS and where the real hedges are known: here a rider comes close, so yards.js plants the hedges
 const HEDGE_PIECE = 3, STUB = 3;       // m: a hedge of yards.js, and what is too short to be left of one at a street or a house
 const HEDGES_LOW = 70;                 // m above the ground, MAX_ABOVE of yards.js
@@ -195,9 +196,9 @@ async function build(ctx, { add, pause: rest }) {
   await rideOnLanes(ctx, data, byHomes, { onLane, laneAt }, crosses, drawnAt, pause);
   ctx.outskirtsComing = false; // already here: trees and shops need not wait for the drawing
   const { segments } = await ctx.load('roads');
-  const ribbons = new Table(16, 9), streets = await streetGeometries(ctx, data, cityEnds(segments, out), drawnAt, (x, z, up) => (inGrid(x, z) ? inner : ring).normalAt(x, z, up), out, pause, surveyed, hedges, surfaceAt, ribbons,
-    { byHomes, crosses, kerbAt: (x, z, s) => byHomes(x, z) && !onLane(x, z, s) && !byRoad(ctx, x, z) && !kept(x, z) && !ctx.farPaved?.(x, z) });
-  ribbons.trim();
+  const arched = [], ribbons = new Table(16, 9), streets = await streetGeometries(ctx, data, cityEnds(segments, out), drawnAt, (x, z, up) => (inGrid(x, z) ? inner : ring).normalAt(x, z, up), out, pause, surveyed, hedges, surfaceAt, ribbons,
+    { byHomes, crosses, onTrack: onTrack ?? undefined, arched, kerbAt: (x, z, s) => byHomes(x, z) && !onLane(x, z, s) && !byRoad(ctx, x, z) && !kept(x, z) && !ctx.farPaved?.(x, z) });
+  ctx.whenBuilt(() => ribbons.trim()); // not before: addStreet() below adds more
 
   const group = new THREE.Group();
   group.name = 'outskirts';
@@ -278,7 +279,10 @@ async function build(ctx, { add, pause: rest }) {
   // On a street one rides on the street: it lies up to 0.8 m above the ground, or it would flicker from the air.
   inner.outside = [west, -north, east, -south];
   inner.beyond = (x, z, y) => Math.max(heightAt(x, z), ribbonHeight(ribbons, x, z, y));
+  inner.streetAt = (x, z, y) => ribbonHeight(ribbons, x, z, y); // the street alone, -Infinity beside it
+  inner.addStreet = ([ax, ay, az], [bx, by, bz], half) => ribbons.add((ax + bx) / 2, (az + bz) / 2, ax, az, bx, bz, ay, by, half); // something else to ride on, no longer than a piece of street (STREET_STEP)
   inner.drawnAt = drawnAt;
+  inner.arched = arched;
   inner.surfaceAt = surfaceAt;
   const { beyondMap, beyondArea } = beyondUniforms(THREE);
   beyondMap.value = map;
@@ -683,6 +687,19 @@ function hedgeTile(x, z) {
   return hedgesKnown(x, z) ? 24 + HEDGE_TILES + field(x) * FIELDS + field(z) : 0;
 }
 
+/** m that a bridge along this line, straight from bank to bank, has to rise in its middle for what runs on the tracks below. 0 for one that crosses them on the level or is too short. */
+function riseOver(line, level, onTrack) {
+  const last = line.length - 1, from = level(line[0]), to = level(line[last]);
+  let rise = 0;
+  for (let k = 0; k < last * 4; k++) {
+    const i = k >> 2, f = (k & 3) / 4, [a, b] = [line[i], line[i + 1]], q = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+    if (!onTrack(...q)) continue;
+    const t = (i + f) / last, free = from + (to - from) * t - level(q);
+    if (t > 0.25 && t < 0.75 && free > OVER_TRACK.from && free < OVER_TRACK.room) rise = Math.max(rise, (OVER_TRACK.room - free) / (4 * t * (1 - t)));
+  }
+  return rise > 0.3 && rise * 4 / lengthOf(line) < OVER_TRACK.steep ? rise : 0;
+}
+
 /** How high a street lies here, of the `ribbons` of streetGeometries(); -Infinity beside them. For something at height y the bridges above it don't count. */
 function ribbonHeight(ribbons, x, z, y = Infinity) {
   const d = ribbons.data;
@@ -714,9 +731,10 @@ function paintPiece({ pos, nor, lane, idx }, from, to, bare) {
 
 /** Streets as ribbons on the ground, hedges as strips with two sides and a top, and kerbs where kerbAt(x, z, number of the street) is true: one geometry of each per eighth of the land around, of kerbs per cell; the hedges that yards.js plants, too, on their own.
  * surveyed(x, z): are the real hedges known there? hedges: of those that yards.js plants, by number, what is left of them.
+ * arched: gets a list for each bridge that rises over a track: the corners [x, y, z] of its asphalt, left and right by turns.
  * ribbons: a Table for each piece of a street: its middle, its two ends, how high each of them lies, and half its width.
  * Attribute `lane` of streets: m from the middle, m along (a bed: its number), half the width (0: no paint, -1: gravel, -2: a bed) and BARE times what is not painted here (far-streets.js). */
-export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, out, pause, surveyed = () => false, hedges = new Map(), surfaceAt = drawnAt, ribbons = null, { byHomes = () => false, crosses = () => false, kerbAt = () => false } = {}) {
+export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, out, pause, surveyed = () => false, hedges = new Map(), surfaceAt = drawnAt, ribbons = null, { byHomes = () => false, crosses = () => false, onTrack = () => false, kerbAt = () => false, arched = [] } = {}) {
   const { THREE } = ctx, { way, widths } = data, parts = Array.from({ length: 24 + HEDGE_TILES + FIELDS ** 2 }, () => ({ pos: [], nor: [], lane: [], idx: [] })), kerbs = new Map(), up = [0, 1, 0], runs = [];
   for (const [s, kind, mapped] of mappedLines(data)) {
     const line = dense(mapped, STREET_STEP);
@@ -766,7 +784,9 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
     const [s, , near] = runs[n];
     const eighth = Math.floor((Math.atan2(line[0][1], line[0][0]) / Math.PI + 1) * 4) % 8, last = line.length - 1;
     const { pos, nor, lane, idx } = parts[kind === HEDGE ? hedgeTile(...line[0]) || (near ? 16 : 8) + eighth : eighth], first = pos.length;
-    const from = level(line[0]), to = level(line[last]);
+    const from = level(line[0]), to = level(line[last]), rise = bridge ? riseOver(line, level, onTrack) : 0;
+    if (rise) arched.push([]); // its edges, for far-bridges.js
+    const freeAt = ([x, z]) => (byHomes(x, z) ? lowLift(crosses, x, z) - kind * LOW.kind : 0.25 + Math.min(out(x, z) / 2000, 1) * 0.6 - kind * 0.015); // where two meet, the larger one lies on top; a bridge has that of its ends
     let along = 0, before = 0, pairs = null; // pairs: the last two corners of a street with paint, see paintPiece()
     line.forEach(([x, z], i) => {
       // Square to the street; at a corner, along the line that halves the angle.
@@ -784,12 +804,12 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
         if (i === last) idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
         return;
       }
-      const free = byHomes(x, z) ? lowLift(crosses, x, z) - kind * LOW.kind : 0.25 + Math.min(out(x, z) / 2000, 1) * 0.6 - kind * 0.015; // where two meet, the larger one lies on top
-      const lift = meets ? ROAD_Y - 0.03 : free, k = pos.length / 3;
+      const lift = meets ? ROAD_Y - 0.03 : bridge ? freeAt(line[0]) + (freeAt(line[last]) - freeAt(line[0])) * i / last : freeAt([x, z]), k = pos.length / 3;
       normalAt(x, z, up);
       for (const side of [-1, 1]) {
-        const y = bridge ? Math.max(level([x, z]), level([x + nx * side, z + nz * side]), from + (to - from) * i / last) : edgeHeight(drawnAt, x, z, nx * side, nz * side, half);
+        const y = bridge ? Math.max(level([x, z]), level([x + nx * side, z + nz * side]), from + (to - from) * i / last + 4 * rise * i / last * (1 - i / last)) : edgeHeight(drawnAt, x, z, nx * side, nz * side, half);
         pos.push(x + nx * side, y + lift, z + nz * side);
+        if (rise) arched.at(-1).push([x + nx * side, y + lift, z + nz * side]);
         nor.push(...up);
         lane.push(side * wide, kind === BED ? s : along, bare ? wide : kind === PATH ? -1 : kind === BED ? -2 : 0);
       }

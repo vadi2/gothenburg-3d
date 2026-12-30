@@ -192,9 +192,9 @@ async function game() { // The whole game, once
   check('a hint, and how far from here', (await card(page)).includes(tyska.en[1]) && /From here: about \d+ m to the /.test(await card(page)) && !(await card(page)).includes(tyska.en[2]), await card(page));
   // As if the signs were on, and that of the church in the left half of the picture: its card would open where the stamp is.
   await page.evaluate(async () => { const { histories } = window.__game.ctx, signs = histories.make(await histories.fetch()); Object.assign(signs.place('tyska-kyrkan'), { on: true, left: 100 }); });
-  await page.evaluate(() => { const { audio } = window.__game.ctx, { stamp } = audio; window.__stamps = 0; audio.stamp = () => { stamp(); window.__stamps++; }; }); // the sound itself: tests/audio.mjs
+  await page.evaluate(() => { const { audio } = window.__game.ctx, { stamp } = audio; window.__stamps = []; audio.stamp = (marked) => { stamp(marked); window.__stamps.push(marked); }; }); // the sound itself: tests/audio.mjs
   await guess(page, [-104, 88], [-104, 52]);
-  same('its sound is asked for once', await page.evaluate(() => window.__stamps), 1);
+  same('its sound is asked for once, without a postmark', await page.evaluate(() => [window.__stamps, document.querySelectorAll('#clue-hunt .mark').length]), [[false], 0]);
   check('found', /Found[^]*Tyska kyrkan[^]*Just one hint: a silver stamp\.\s+Nordstaden: 1 of \d/.test(await card(page)), await card(page));
   same('its story is open', await page.evaluate(() => document.querySelector('#histories .card:not([hidden]) h2')?.textContent), 'Tyska kyrkan');
   check('so there is no button for it', !(await card(page)).includes('Its story'), await card(page));
@@ -348,11 +348,20 @@ async function without() { // Somebody who does not want it
   await page.evaluate(() => { const { ctx } = window.__game; ctx.player.position.x -= 9000; ctx.hunt.update(0.3); });
   check('riding to where clues are, one comes', await placeOf(page) !== null, await card(page));
   const fill = (list) => page.evaluate((found) => localStorage.setItem('g3d-hunt-album', JSON.stringify({ found })), Object.fromEntries(list.map(({ id }) => [id, [1, '2026-01-02']])));
-  await fill(clues.filter(({ area }) => area !== 'hisingen'));
+  const filled = clues.filter(({ area, id }) => area !== 'hisingen' || id === 'karlatornet');
+  await fill(filled);
   await open('', false);
   check('a clue over the river is only offered', (await card(page)).includes('That is across the river.') && await placeOf(page) === null, await card(page));
   await page.keyboard.press('KeyJ');
   same('full districts are the last in the album', await page.evaluate(() => [...document.querySelectorAll('#clue-album section')].map((s) => s.classList.contains('full'))), [false, ...Array(new Set(clues.map((c) => c.area)).size - 1).fill(true)]);
+  same('the places to find come after the found ones, the nearest first', await page.evaluate(() => {
+    const far = [...document.querySelectorAll('#clue-album section:not(.full) .empty span')].map((e) => parseFloat(e.textContent) * (/km/.test(e.textContent) ? 1000 : 1)).filter((m) => m);
+    return far.length > 5 && !!document.querySelector('#clue-album li:has(.stamp) + li:has(.empty)') && far.every((m, i) => !i || m >= far[i - 1]) && !document.querySelector('#clue-album li:has(.empty) ~ li:has(.stamp)');
+  }), true);
+  same('a full district has its postmark, with the day of its last find', await page.evaluate(() => {
+    const all = [...document.querySelectorAll('#clue-album section')], one = all.find((s) => s.querySelector('h3').textContent.startsWith('Haga'));
+    return [all.filter((s) => !!s.querySelector('.mark') !== s.classList.contains('full')).length, [...one.querySelectorAll('.mark text')].map((e) => e.textContent.trim())];
+  }), [0, ['HAGA', '2 JAN 2026', `All ${clues.filter(({ area }) => area === 'haga').length}`]]);
   await click(page, 'By theme');
   const full = await page.evaluate(() => [...document.querySelectorAll('#clue-album section')].map((s) => s.classList.contains('full')));
   check('and full themes', full.includes(true) && full.includes(false) && full.lastIndexOf(false) < full.indexOf(true), String(full));
@@ -368,7 +377,7 @@ async function without() { // Somebody who does not want it
     stamps = drawn.stamps;
     return [stamps.length, drawn.circles];
   };
-  same('every find is on the map', await onMap(), [clues.filter(({ area }) => area !== 'hisingen').length, 0]);
+  same('every find is on the map', await onMap(), [filled.length, 0]);
   await page.click('#clue-hunt-toggle');
   same('without the game none is', await onMap(), [0, 0]);
   await switchOn(page);
@@ -453,12 +462,19 @@ async function without() { // Somebody who does not want it
   await page.waitForFunction(() => window.__game.ctx.hunt.clue && window.__game.ctx.mode === 'ride' && !window.__game.ctx.loading.active, null, { timeout: 200000 });
   const utby = to('utby-kyrka'), [ux, uz] = await where(), left = Math.hypot(ux - utby.x, uz - utby.z);
   check('into the land beyond, too', await placeOf(page) === 'utby-kyrka' && left > 200 && left < 400, `${Math.round(left)} m`);
+  await page.waitForFunction(() => document.getElementById('hud-street').textContent === 'Utby', null, { timeout: 200000 }); // the district has its name there, too
   // The last one of its district and of its theme.
   await fill(clues.filter(({ id }) => id !== 'tyska-kyrkan'));
   await open();
   check('the last one has no other', !(await card(page)).includes('Another clue') && !!await placeOf(page), await card(page));
   await guess(page, [-104, 88], [-104, 52]);
   check('a district and a theme are complete', /Nordstaden: all \d+ found\s+Houses of prayer: all \d+ found/.test(await card(page)), await card(page));
+  same('a postmark on the stamp says so, too', await page.evaluate(() => [...document.querySelectorAll('#clue-hunt .stamp .mark textPath')].map((e) => e.textContent)), ['NORDSTADEN', new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase()]);
+  const moving = () => page.evaluate(() => ['.stamp', '.mark'].map((q) => getComputedStyle(document.querySelector(`#clue-hunt ${q}`)).animationName));
+  same('both come down', await moving(), ['stamped', 'marked']);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  same('and simply are there for who wants no motion', await moving(), ['none', 'none']);
+  await page.emulateMedia({ reducedMotion: null });
   check('after the last one there is no next', !(await card(page)).includes('Next clue'), await card(page));
   await click(page, 'Look at the album');
   same('the day of a find is in the album', await page.evaluate(() => [...document.querySelectorAll('#clue-album li')].find((li) => li.textContent.includes('Feskekôrka')).querySelector('small').textContent), '2 Jan 2026');

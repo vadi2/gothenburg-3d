@@ -21,7 +21,7 @@ export const LOOKS = {
   schCorner: light(CREAM, 5, GREEN, { ...foot('#b5b0a4'), ...mansard(GREEN, GREEN, 2.6), yard: '#d3c493', towers: [[160.5, -972.4, 2.5, 'dome', 0.6, 1, GREEN]] }),
   schPeach: light('#c9b79c', 5, '#b98a72'),
   schRedLofts: light(WHITE, 5, RED, { art: [dormers(E, RED, 3.4)] }),
-  schBrownEast: light(CREAM, 5, BROWN, { yard: '#d8c98e' }),
+  schBrownEast: light(CREAM, 5, '#736a6d', { yard: '#d8c98e' }),
   schDarkEast: light('#d0c49c', 5, SLATE),
   schPaleEast: light(CREAM, 5, PALE),
   // The west side: stone below, red brick in upright fields above at the corner of Vasagatan; then white, then yellow. Behind them the houses towards Viktoriagatan.
@@ -48,7 +48,7 @@ export const LOOKS = {
   schBlueSouth: light(WHITE, 5, PALE),
   schGreenSouth: light(WHITE, 5, GREEN),
   schOrangeLong: light(CREAM, 5, TILE),
-  schRoofMix: light(WHITE, 5, RED),
+  schRoofMix: light(WHITE, 5, RED, { roof: 'flat', joined: undefined }), // what lies on it: inner-roofs.js
   schBlueEdge: light(CREAM, 4, PALE),
 };
 
