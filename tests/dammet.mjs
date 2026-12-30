@@ -17,7 +17,8 @@ const split = water.filter((w) => w.r && parted(w).length > 1);
 check('One river is parted at the weir', split.length === 1 ? [] : [`${split.length} are`], '1');
 if (split.length === 1) {
   const [below, above] = parted(split[0]).map((r) => r[0]), whole = split[0].r[0], gap = area(whole) - area(below) - area(above);
-  check('The two pieces are the whole river, with no gap for grass to grow in', Math.abs(gap) > 0.5 ? [`${gap.toFixed(1)} m² are missing`] : [], `${area(whole).toFixed(0)} m²`);
+  // They may be a little more: the crest ends in the bank on either side.
+  check('The two pieces are the whole river, with no gap for grass to grow in', gap > 0.5 || gap < -12 ? [`${gap.toFixed(1)} m² are missing`] : [], `${area(whole).toFixed(0)} m²`);
   const inside = ([e, n]) => pointInRing(e * 10, n * 10, whole), wet = ([e, n]) => range(8).some((i) => inside([e + Math.cos(i * 0.785), n + Math.sin(i * 0.785)]));
   const places = [...range(80).flatMap((i) => [across((PASS_END * i) / 80, 0), across((PASS_END * i) / 80, 0.5)]), ...DAM.piers.map((u) => [DAM.a[0] + u * Math.cos(DAM.turn), DAM.a[1] + u * Math.sin(DAM.turn)]), ...RUBBLE];
   check('The wall, the pass, the piers and the broken water lie in the river', places.filter((p) => !wet(p)).map(at), `${places.length} places`);
