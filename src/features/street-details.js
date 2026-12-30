@@ -22,6 +22,7 @@ import { wornStreets } from '../core/worn-streets.js';
 import { islandTop, layIsland, trafficIslands } from './street-islands.js';
 import { createWear, pavementTexture, LIFT, PAVE } from './street-wear.js';
 import { miter } from '../core/ribbons.js';
+import { letDown } from '../core/paving-steps.js';
 import { paintLaneBikes, paintPathSymbols } from '../core/bike-lanes.js';
 import { crossingPoints } from '../core/crossings.js';
 import { chevrons, ofHighway } from '../traffic/chevrons.js';
@@ -51,7 +52,6 @@ const WHOLE_ALTITUDE = 210;  // m; kerbs, pavements and markings fade in between
 const KERB_W = 0.2, KERB_Y = 0.24;
 const PAVE_W = 1.9, PAVE_MOST = 4, PAVE_Y = 0.22; // PAVE_W: where it is not measured, see paveW()
 const INSET = 0.03;         // a kerb may reach this far into another carriageway
-const DOWN_STEP = 0.002, DOWN_STEPS = 6; // m, see downOf(); a lowered kerb still lies above the asphalt
 const DROP_Y = 0.155;        // dropped kerb at crossings and driveways
 
 export default {
@@ -238,7 +238,7 @@ function* createTiles(ctx, group, streets, crossings, photo, islands, lawn) {
     for (const rail of rails) rail();
     for (const p of src.kerbs) {
       if (++n % 8 === 0) yield;
-      out.down = downOf(streets, p);
+      out.down = letDown(p, streets, PAVE_MOST);
       kerbSide(ctx, streets, crossings, p, 1, out, wear, flat);
       kerbSide(ctx, streets, crossings, p, -1, out, wear, flat);
       if (p.i === 0) bend(ctx, streets, crossings, p, p.ax, p.az, out);
@@ -677,26 +677,6 @@ function slopedRuns(ctx, streets, crossings, p, side) {
     if (down) out.push([tb, t1, st, own, b]);
   });
   return out;
-}
-
-/**
- * How far the kerbs and paving of piece p are let down, m. Where two streets meet, and on the inside of every bend, the paving of one piece lies over that of another:
- * at one height the graphics card shows now the one and now the other. So each piece takes the step that is used least by what lies over it.
- */
-function downOf(streets, p) {
-  if (p.down !== undefined) return p.down;
-  const used = new Array(DOWN_STEPS).fill(0), reach = p.hw + PAVE_MOST;
-  for (const q of streets.kerbedNear((p.ax + p.bx) / 2, (p.az + p.bz) / 2, p.len / 2 + reach + PAVE_MOST)) if (q.down !== undefined) used[Math.round(q.down / DOWN_STEP)] += overlay(p, q, reach + q.hw + PAVE_MOST);
-  return (p.down = used.indexOf(Math.min(...used)) * DOWN_STEP);
-}
-/** Roughly how much of the paving beside p and q lies over each other, 0 to 1.5: nothing where the one goes straight on from the other, most where they part at a sharp angle. reach: m between their middles at which they no longer meet. */
-function overlay(p, q, reach) {
-  let away = Infinity;
-  for (const [x, z, out] of [[p.ax, p.az, 1], [p.bx, p.bz, -1]]) for (const [u, v, on] of [[q.ax, q.az, 1], [q.bx, q.bz, -1]]) {
-    if (Math.hypot(x - u, z - v) < 0.05) return Math.sqrt(Math.max(0, 1 + (p.ux * q.ux + p.uz * q.uz) * out * on));
-    away = Math.min(away, distSqToSegment(x, z, q.ax, q.az, q.bx, q.bz), distSqToSegment(u, v, p.ax, p.az, p.bx, p.bz));
-  }
-  return Math.max(0, 1 - Math.sqrt(away) / reach);
 }
 
 /** One stretch of a pavement, which its street remembers. Not written inside kerbSide(): `top` would hold on to all that is known there, also the long lists of the whole tile, 1.5 MB for each one ridden past. */
