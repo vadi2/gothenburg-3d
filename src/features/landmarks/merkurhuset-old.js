@@ -4,7 +4,7 @@
 // Guesses: the walls to the yard, the depth of the square tower, what stands in the openings of the ground floor, which were boarded up in the photographs.
 // Local frame: x along the river front from Surbrunnsgatan to the north-east, z = 0 that front, growing towards Stora Badhusgatan.
 import { paint } from '../../core/landmark-kit.js';
-import { wallOf } from './avenyn-parts.js';
+import { kerb, wallOf } from './avenyn-parts.js';
 import { along, DOWN, field, ledge, range, UP } from './boards.js';
 import { edges, LIT, rect } from './facade.js';
 import { front } from './haga-corners.js';
@@ -28,13 +28,12 @@ function build(p, f, drop) {
   const g = f.fine ?? f;
   riverFront(f, g, drop); tower(p, f, g, drop);
   gable(f, g, LEFT, (z) => z - CUT, drop, [[7.9, 1.8, 1.25], [10.9, 1.8, 1.25], [14.7, 1.25, 1.25], [16.35, 1.25, 1.25], [20.1, 1.8, 1.25]], { gate: 20.1, doors: [14.7], pipe: 12.75, dormers: [10.9, 18.2] });
-  gable(f, g, RIGHT, (z) => NORTH - z, drop, [[17.4, 1.5, 1.25], [14.74, 1.6, 1.25], [12.4, 1.6, 1.25], [10, 1.6, 1.25], [7.6, 1.6, 1.25]], { gate: 17.3, doors: [14.74, 7.6], pipe: 13.6, dormers: [11.2] });
+  gable(f, g, RIGHT, (z) => NORTH - z, drop, [[17.4, 1.5, 1.25], [14.74, 1.6, 1.25], [12.4, 1.6, 1.25], [10, 1.6, 1.25], [7.6, 1.6, 1.25]], { gate: 17.4, doors: [14.74, 7.6], pipe: 13.6, dormers: [11.2] });
   for (const south of [true, false]) turret(p, f, south, drop);
-  yard(f, drop); roof(f, g);
+  yard(f, drop); roof(f);
 }
 
 const WINDOW = { fw: 0.17, out: 0.03, bars: [1, 2], bar: BROWN, thick: 0.03, sill: 0.09, lit: 0.45 };
-const sheet = (f, P, hex, t0, t1, y0, y1) => field(f, P, hex, t0, t1, y0, y1);
 
 /** The stone round the windows on `axes`: strips under the sills and over the heads from t0 to t1, and long and short blocks beside each window. */
 function dressed(g, F, P, axes, sill, t0, t1, hex) {
@@ -46,23 +45,25 @@ function dressed(g, F, P, axes, sill, t0, t1, hex) {
 
 /** One of the narrow stone bays beside a corner, with its window at `t`: stone up to the third floor, above it pink between long and short blocks, and three small windows in the wall over the eaves. */
 function stoneBay(f, g, F, P, t0, t1, t, drop) {
-  sheet(f, P, GRANITE, t0, t1, -drop, S1); sheet(f, P, BUFF, t0, t1, S1, FLOORS[2] - 0.7); sheet(f, P, PINK, t0, t1, FLOORS[2] - 0.7, FRIEZE); sheet(f, P, BUFF, t0, t1, FRIEZE, EAVE + 1.15);
+  field(f, P, GRANITE, t0, t1, -drop, S1); field(f, P, BUFF, t0, t1, S1, FLOORS[2] - 0.7); field(f, P, PINK, t0, t1, FLOORS[2] - 0.7, FRIEZE); field(f, P, BUFF, t0, t1, FRIEZE, EAVE + 1.15);
   F.window(t, 0.75, 1.8, 2.3, { ...WINDOW, frame: STONE, sill: 0 });
   for (const y of FLOORS) F.window(t, y, 1.25, HIGH, { ...WINDOW, frame: STONE });
   for (const y of FLOORS.slice(2)) dressed(g, F, P, [[t, 1.25]], y, t0, t1, BUFF);
   F.corners([t0 + 0.3, t1 - 0.3], FLOORS[2] - 0.6, FRIEZE, 0.6, STONE);
-  for (const s of [-1, 0, 1]) F.window(t + s * 1.05, EAVE + 0.35, 0.55, 0.55, { fw: 0.08, out: 0.03, bars: [0, 0], bar: BROWN, lit: 0.3 });
+  for (const s of [-1, 0, 1]) F.window(t + s * 1.05, EAVE + 0.35, 0.55, 0.55, { fw: 0.08, out: 0.03, frame: STONE, bars: [0, 0], bar: BROWN, lit: 0.3 });
   F.lines(range(7).map((i) => 0.55 + i * 0.47), 0.03, JOINT, t0, t1); F.lines(range(8).map((i) => S1 + 0.5 + i * 0.4), 0.03, JOINT, t0, t1); F.lines(range(8).map((i) => S2 + 0.5 + i * 0.4), 0.03, JOINT, t0, t1);
   ledge(f, P, STONE, t0, t1, S1, S1 + 0.3, 0.16); ledge(f, P, STONE, t0, t1, S2, S2 + 0.24, 0.13);
   ledge(f, P, STONE, t0, t1, FRIEZE, FRIEZE + 0.2, 0.12); ledge(f, P, STONE, t0, t1, EAVE - 0.3, EAVE - 0.05, 0.22);
   ledge(f, P, BLACK, t0 - 0.05, t1 + 0.05, EAVE + 1.15, EAVE + 1.25, 0.18, -0.9);
+  const end = t0 || t1, y0 = EAVE - 0.05, y1 = EAVE + 1.15; kerb(f, P, BUFF, t0, t1, y0, y1, -0.9); // the back of that wall and its end away from the corner
+  f.quad(BUFF, P(end, y0, 0), P(end, y0, -0.9), P(end, y1, -0.9), P(end, y1, 0), P.u.map((v) => (t0 ? -v : v)));
 }
 
 function riverFront(f, g, drop) {
   const F = front(f, RIVER), P = along(RIVER), end = RIVER.len, bay = BAY - CUT;
   for (const s of [-1, 1]) {
     const T = (u) => C0 + s * u, [t0, t1] = s < 0 ? [bay, C0 - HALF] : [C0 + HALF, end - bay], axes = [...PAIRS.flatMap((u) => [[T(u - PAIR), 1.15], [T(u + PAIR), 1.15]]), ...SINGLES.map((u) => [T(u), 1.3])];
-    sheet(f, P, GRANITE, t0, t1, -drop, S1); sheet(f, P, BUFF, t0, t1, S1, S2); sheet(f, P, PINK, t0, t1, S2, FRIEZE); sheet(f, P, BUFF, t0, t1, FRIEZE, EAVE);
+    field(f, P, GRANITE, t0, t1, -drop, S1); field(f, P, BUFF, t0, t1, S1, S2); field(f, P, PINK, t0, t1, S2, FRIEZE); field(f, P, BUFF, t0, t1, FRIEZE, EAVE);
     for (const [t, w] of axes) { F.window(t, 0.75, w + 0.12, 2.3, { ...WINDOW, frame: STONE, sill: 0 }); for (const y of FLOORS) F.window(t, y, w, HIGH, { ...WINDOW, frame: STONE }); }
     for (const y of FLOORS.slice(1)) dressed(g, F, P, axes, y, t0, t1, BUFF);
     for (const u of [7.63, 11.17, 15.33, 18.87]) field(f, P, ROUGH, T(u) - 0.5, T(u) + 0.5, FLOORS[0] - 0.1, FLOORS[0] + HIGH, 0.03);
@@ -77,8 +78,8 @@ function riverFront(f, g, drop) {
 /** The square tower over the entrance, with a small eight-sided one on each corner and a bell cote on its steep roof. */
 function tower(p, f, g, drop) {
   const F = front(f, TOWER), P = along(TOWER), m = HALF, W = 2 * HALF, ring = rect(MID - HALF, MID + HALF, -OUT, DEPTH), walls = edges(ring), pier = [0.35, W - 0.35];
-  sheet(f, P, GRANITE, 0, W, -drop, S1 + 3); sheet(f, P, BUFF, 0, W, S1 + 3, FLOORS[2] - 0.75); sheet(f, P, PINK, 0, W, FLOORS[2] - 0.75, FRIEZE); sheet(f, P, BUFF, 0, W, FRIEZE, LIFT);
-  for (const e of walls) if (e.n[1] > -0.5) { const Q = along(e), side = e.n[1] < 0.5; sheet(f, Q, PINK, 0, e.len, EAVE - 1, LIFT); const a = e.a[1] < e.b[1] ? 0 : e.len - OUT; if (side) field(f, Q, BUFF, a, a + OUT, -drop, EAVE - 1); for (const t of [0, e.len - 0.6]) field(f, Q, BUFF, t, t + 0.6, EAVE - 1, LIFT, 0.02); if (side) f.window(e.a[0], DEPTH / 2, ...e.n, 22.9, 1.3, 0.8, { fw: 0.14, out: 0.04, frame: STONE, bar: BROWN, bars: [2, 0] }); }
+  field(f, P, GRANITE, 0, W, -drop, S1 + 3); field(f, P, BUFF, 0, W, S1 + 3, FLOORS[2] - 0.75); field(f, P, PINK, 0, W, FLOORS[2] - 0.75, FRIEZE); field(f, P, BUFF, 0, W, FRIEZE, LIFT);
+  for (const e of walls) if (e.n[1] > -0.5) { const Q = along(e), side = e.n[1] < 0.5; field(f, Q, PINK, 0, e.len, EAVE - 1, LIFT); const a = e.a[1] < e.b[1] ? 0 : e.len - OUT; if (side) field(f, Q, BUFF, a, a + OUT, -drop, EAVE - 1); for (const t of [0, e.len - 0.6]) field(f, Q, BUFF, t, t + 0.6, EAVE - 1, LIFT, 0.02); if (side) f.window(e.a[0], DEPTH / 2, ...e.n, 22.9, 1.3, 0.8, { fw: 0.14, out: 0.04, frame: STONE, bar: BROWN, bars: [2, 0] }); }
   // Door of oak in a round arch of granite, glass in small panes above it; over it a carved panel.
   F.door(m, 5.35, 3.3, { arch: true, frame: GRANITE, fw: 0.5, out: 0.12, glass: OAK, bar: BROWN, bars: [1, 2], door: true, panes: true, depth: 0.55 });
   F.block(m, 0.5, 5.3, 6.1, 0.26, STONE); F.keep(m - 2.2, m + 2.2, 0, 6);
@@ -90,7 +91,7 @@ function tower(p, f, g, drop) {
   F.corners(pier, FLOORS[2] - 0.7, FRIEZE, 0.75, STONE);
   F.block(m, 3.9, FLOORS[2] + HIGH + 0.5, FLOORS[2] + HIGH + 0.66, 0.3, STONE); // straight hood on the third floor, on the second one with an arch over a shield
   for (const s of [-1, 1]) F.block(m + s * 1.45, 1.1, FLOORS[1] + HIGH + 0.45, FLOORS[1] + HIGH + 0.61, 0.3, STONE);
-  arch(f, P, m, FLOORS[1] + HIGH + 0.45, 0.98, 0.2, STONE, ROUGH);
+  arch(f, P, m, FLOORS[1] + HIGH + 0.45, 0.98, 0.6, 0.2, STONE, ROUGH);
   ledge(f, P, STONE, 0, W, FRIEZE - 0.1, FRIEZE + 0.12, 0.12); lettering(f, P, 'MERKUR', m, EAVE - 0.35, 0.72);
   for (const u of [-1.1, 0, 1.1]) { F.window(m + u, 20.65, 0.75, 1.1, { fw: 0.1, frame: STONE, bar: BROWN, bars: [0, 0], lit: 0.3 }); F.window(m + u, 22.05, 0.75, 0.5, { fw: 0.1, frame: STONE, bar: BROWN, bars: [3, 1], thick: 0.015, lit: 0.3 }); }
   F.lines(range(13).map((i) => 0.5 + i * 0.5), 0.03, JOINT); F.lines(range(9).map((i) => 7.1 + i * 0.45), 0.03, JOINT);
@@ -101,8 +102,8 @@ function tower(p, f, g, drop) {
     turn(f, [x, z], 8, [[0.2, foot], [0.45, foot + 0.35], [0.66, foot + 0.75], [0.6, foot + 0.9], [0.6, 25.3], [0.76, 25.5], [0.76, 25.7]], BUFF); turn(f, [x, z], 8, [[0.8, 25.7], [0.04, 27.3]], SHEET);
   }
   // The roof, its bell cote and the spike.
-  const base = rect(MID - 2.85, MID + 2.85, -OUT + 0.3, DEPTH - 0.3), z = (DEPTH - OUT) / 2, sq = (r) => rect(MID - r, MID + r, z - r, z + r);
-  f.slope(base, sq(0.62), LIFT + 0.1, 30, SHEET); f.band(sq(0.62), 30, 30.12, 0.1, BLACK);
+  const z = (DEPTH - OUT) / 2, sq = (r) => rect(MID - r, MID + r, z - r, z + r);
+  f.slope(ring, sq(0.62), LIFT + 0.1, 30, SHEET); f.band(sq(0.62), 30, 30.12, 0.1, BLACK); f.quad(BLACK, ...sq(0.62).map(([a, b]) => [a, 30.12, b]), UP);
   for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) f.walls(rect(MID + a * 0.44 - 0.12, MID + a * 0.44 + 0.12, z + b * 0.44 - 0.12, z + b * 0.44 + 0.12), 30.1, 31.5, SHEET);
   f.walls(sq(0.54), 31.15, 31.5, SHEET); f.slope(sq(0.8), sq(0.3), 31.5, 32.2, SHEET); f.slope(sq(0.3), sq(0.04), 32.2, 33, SHEET); f.quad(BLACK, ...sq(0.8).map(([a, b]) => [a, 31.5, b]), DOWN);
   spike(p, f, MID, z, 32.9, 2.4);
@@ -124,7 +125,7 @@ function turn(f, [x, z], sides, line, hex, flat = null) {
 function turret(p, f, south, drop) {
   const d = 1.1, c = [south ? d : L - d, d], face = south ? -0.75 * Math.PI : -0.25 * Math.PI, sides = 16, body = (line, hex) => turn(f, c, sides, line, hex, face), n = [Math.cos(face), Math.sin(face)];
   const E = south ? wallOf([CUT, 0], [0, CUT], n) : wallOf([L, CUT], [L - CUT, 0], n), F = front(f, E), P = along(E), m = E.len / 2;
-  sheet(f, P, GRANITE, 0, E.len, -drop, S1); sheet(f, P, BUFF, 0, E.len, S1, EAVE); F.door(m, 3.05, 1.5, { fw: 0.2, frame: STONE, glass: BROWN, bar: BROWN, bars: [1, 2], panes: true, door: true });
+  field(f, P, GRANITE, 0, E.len, -drop, S1); field(f, P, BUFF, 0, E.len, S1, EAVE); F.door(m, 3.05, 1.5, { fw: 0.2, frame: STONE, glass: BROWN, bar: BROWN, bars: [1, 2], panes: true, door: true });
   F.lines(range(7).map((i) => 0.55 + i * 0.47), 0.03, JOINT); F.lines(range(7).map((i) => S1 + 0.5 + i * 0.4), 0.03, JOINT); ledge(f, P, STONE, 0, E.len, S1, S1 + 0.3, 0.16);
   body([[0.15, 5.1], [0.36, 5.3], [0.4, 5.6], [0.72, 5.85], [0.78, 6.15], [1.12, 6.4], [1.2, 6.7], [1.55, 6.95], [1.7, 7.15], [1.7, 7.45], [1.5, 7.55]], STONE);
   body([[1.5, 7.55], [1.5, FLOORS[2] - 0.7]], BUFF); body([[1.5, FLOORS[2] - 0.7], [1.5, FRIEZE]], PINK);
@@ -141,10 +142,10 @@ function turret(p, f, south, drop) {
 /** A gable: pink plaster by the street corner's stone bay, the two lowest floors in darker red. `axes` = [z, width of the windows on the two lowest floors, on the two highest]; `at` turns z into metres along the wall. */
 function gable(f, g, e, at, drop, axes, { gate, doors, pipe, dormers }) {
   const F = front(f, e), P = along(e), left = e === LEFT, bay = at(BAY), [t0, t1] = left ? [bay, e.len] : [0, bay], b0 = left ? 0 : bay, b1 = left ? bay : e.len, plain = { ...WINDOW, frame: ROSE };
-  sheet(f, P, ROSE, t0, t1, -drop, S2); sheet(f, P, PINK, t0, t1, S2, EAVE);
+  field(f, P, ROSE, t0, t1, -drop, S2); field(f, P, PINK, t0, t1, S2, EAVE);
   for (const [z, low, high] of axes) {
     const t = at(z);
-    if (z === gate || Math.abs(z - gate) < 0.2) F.door(t, 2.85, 2.3, { fw: 0.12, frame: ROSY, glass: GATE, bar: BLACK, bars: [3, 1], door: true, fan: false, depth: 0.5 });
+    if (z === gate) F.door(t, 2.85, 2.3, { fw: 0.12, frame: ROSY, glass: GATE, bar: BLACK, bars: [3, 1], door: true, fan: false, depth: 0.5 });
     else if (doors.includes(z)) F.door(t, 2.75, 1.15, { fw: 0.14, frame: ROSY, glass: BROWN, bar: BROWN, bars: [1, 2], door: true, panes: true });
     else F.window(t, 0.75, low, 2.25, { ...plain, frame: ROSY, sill: 0 });
     F.window(t, FLOORS[0], low, HIGH, { ...plain, frame: ROSY, bars: [low > 1.4 ? 2 : 1, 2] }); F.window(t, FLOORS[1], low, HIGH, { ...plain, frame: PINK, bars: [low > 1.4 ? 2 : 1, 2] });
@@ -162,9 +163,9 @@ function gable(f, g, e, at, drop, axes, { gate, doors, pipe, dormers }) {
 /** A wide dormer under a lid of sheet metal, 1.3 m in from the wall below. */
 const dormer = (f, x, z, nx, nz) => f.dormer(x, z, nx, nz, 20.25, 2.6, 1.7, 2.7, SHEET, SHEET, { rise: 0.25, trim: 0.3, sill: 0.15, frame: BROWN, fw: 0.08, bars: [5, 2], thick: 0.02 });
 
-/** A half-round hood `r` wide on both sides of `t`, its face `d` out, with a carved field in it. */
-function arch(f, P, t, y, r, d, hex, inner) {
-  const n = 10, Q = (i, q, o) => P(t - Math.cos((Math.PI * i) / n) * q, y + Math.sin((Math.PI * i) / n) * q, o);
+/** An arched hood `r` wide on both sides of `t` and `rise` high, its face `d` out, with a carved field in it. */
+function arch(f, P, t, y, r, rise, d, hex, inner) {
+  const n = 10, Q = (i, q, o) => P(t - Math.cos((Math.PI * i) / n) * q, y + Math.sin((Math.PI * i) / n) * (q + rise - r), o);
   for (let i = 0; i < n; i++) {
     f.quad(hex, Q(i, r, d + 0.1), Q(i + 1, r, d + 0.1), Q(i + 1, r - 0.2, d + 0.1), Q(i, r - 0.2, d + 0.1), P.n); f.tri(inner, Q(i, r - 0.2, 0.05), Q(i + 1, r - 0.2, 0.05), P(t, y, 0.05), P.n);
     const a = (Math.PI * (i + 0.5)) / n, up = P.u.map((v, k) => -v * Math.cos(a) + UP[k] * Math.sin(a)); f.quad(hex, Q(i, r, 0), Q(i + 1, r, 0), Q(i + 1, r, d + 0.1), Q(i, r, d + 0.1), up); f.quad(hex, Q(i, r - 0.2, 0.05), Q(i + 1, r - 0.2, 0.05), Q(i + 1, r - 0.2, d + 0.1), Q(i, r - 0.2, d + 0.1), up.map((v) => -v));
@@ -181,13 +182,11 @@ function lettering(f, P, text, t, y, h) {
   }));
 }
 
-/** The three walls to the yard, and the ends of both wings towards the new part. */
+/** The three walls to the yard, and the ends of both wings towards the new part. The two lowest rows of windows are left out: hardly anyone sees down there. */
 function yard(f, drop) {
-  for (const e of edges(RING)) {
-    if (e.n[1] < -0.1 || (Math.abs(e.n[0]) > 0.9 && (e.a[0] === e.b[0] && (e.a[0] === 0 || e.a[0] === L)))) continue;
-    sheet(f, along(e), PINK, 0, e.len, -drop, EAVE);
-    if (e.len > 5 && !(e.a[1] === SOUTH && e.b[1] === SOUTH) && !(e.a[1] === NORTH && e.b[1] === NORTH)) for (const y of [0.9, ...FLOORS]) f.row(e, Math.round(e.len / 3.2), y, 1.2, 2.1, { ...WINDOW, frame: PINK });
-  }
+  const walls = edges(RING).slice(3, 8); // north end, north wing, main wing, south wing, south end
+  for (const e of walls) field(f, along(e), PINK, 0, e.len, -drop, EAVE);
+  for (const e of walls.slice(1, 4)) for (const y of FLOORS.slice(1)) f.row(e, Math.round(e.len / 3.2), y, 1.2, 2.1, { ...WINDOW, frame: PINK });
 }
 
 /** A U-shaped roof with a flat top: slate to the river, sheet metal elsewhere; dormers, roof lights and chimneys. */

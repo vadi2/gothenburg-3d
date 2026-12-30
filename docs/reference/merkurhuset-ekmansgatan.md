@@ -24,7 +24,7 @@ By Ernst Krüger, 1898 to 1899, offices for shipping companies; repaired 2021 to
 Guesses: the walls to the yard, the depth of the square tower, and what stands in the openings of the ground floor, which were boarded up in the photos. Left out: the lamps on the walls, the carving in the panel over the door and in the shield above it.
 
 - **58 m long, 20 m deep, a U round a yard** that the new part closes. Five rows of windows, 3.65 m from floor to floor, eaves at 19 m, ridge at 24 m (d).
-- **River front**: pink plaster in the three upper rows, buff stone below and round every window. On each side of the middle ten windows in the rhythm two, one, two, one, two; rough blocks between those of the second row.
+- **River front**: pink plaster in the three upper rows, buff stone below and round every window. On each side of the middle eight windows in the rhythm two, one, two, one, two, then one more in the stone bay by the corner; rough blocks between those of the second row.
 - **Square tower in the middle**, 6.3 m wide, a little in front of the wall: round granite arch with an oak door, three windows in every row, the name MERKUR in dark letters at the height of the eaves, an eight-sided turret with a small cone at each corner, a steep dark roof with a bell cote.
 - **A round turret on each corner to the river**, hung from the second floor on a stepped foot over a corner cut off with a door; its cone ends at 29 m. Beside it on both sides a narrow bay of stone, over its eaves a wall with three small windows and a round post with a lead cap.
 - **Gables**: pink, the two lowest rows darker red with rough red panels; the gateway to the yard is the opening next to the new part.

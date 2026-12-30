@@ -1,7 +1,7 @@
 // Merkurhuset, the new part on Stora Badhusgatan by Rosenlund: offices by Olsson Lyckefors, 2022, Kasper Salin prize. A grid of long grey-beige bricks, windows that go round the corners,
 // slanting glass between brick fins on top; at the ends the stairs and lifts in round brick towers without a window.
 // Heights, axes and the towers from the architect's elevations, plan and section and from photographs of 2022 (docs/reference/merkurhuset-ekmansgatan.md), the outline from the city's base map, the roof from its aerial photo of 2025. The eight street trees are left out: the map has a path where they stand.
-// Guesses: which panes of the ground floor are doors, the windows to the yard, which only the plan shows, and the gate to the slot beside the old house.
+// Guesses: which panes of the ground floor are doors, the windows to the yard, which only the plan shows.
 // Local frame: x along Stora Badhusgatan from Surbrunnsgatan to the north-east, z = 0.75 the front, the yard at z = -13.
 import { paint } from '../../core/landmark-kit.js';
 import { along, field, ledge, range, UP } from './boards.js';
@@ -20,17 +20,16 @@ const RING = [[X0, Z0], [X1, Z0], [X1, -13.2],
 const SIDES = edges(RING), [FRONT, EAST] = SIDES, SHORT = SIDES.at(-1), BACK = SIDES.find((e) => e.a[0] === 42.9 && e.b[0] === -0.2), SLIT = SIDES.find((e) => Math.abs(e.a[1] + 7.05) < 0.02 && Math.abs(e.b[1] + 6.64) < 0.02);
 // Above the pavement: the glass of the ground floor ends at BASE, then bands and rows of windows in turns up to EDGE; the fins and towers end at TOP.
 const BASE = 3.13, STOREY = 3.25, HIGH = 1.94, EDGE = 23.95, TOP = 27.15, DEEP = 0.28, PIER = 1.2, SLOPE = 3.1;
-const GATE = [[-0.3, -12.4], [-0.3, -14.9], [-0.1, -14.9], [-0.1, -12.4]]; // shuts the narrow slot between this house and the old one (merkurhuset-old.js)
 const GRID = [[FRONT, range(10).map((i) => 3.5 + 5.4 * i)], [EAST, [2.65, 7, 11.35]], [SHORT, []]]; // the middles of the piers
 
-export default [{ name: 'Merkurhuset, the new part', at: [-686, 414.7], origin: [-690.5, 432.4], heading: 56, door: [10, 1.4], fine: true, open: true, solids: [RING, GATE], build }];
+export default [{ name: 'Merkurhuset, the new part', at: [-686, 414.7], origin: [-690.5, 432.4], heading: 56, door: [10, 1.4], fine: true, open: true, solids: [RING], build }];
 
 function build(p, f, drop) {
   const g = f.fine ?? f, wall = (e, y0, y1, hex = BRICK) => f.quad(hex, [e.a[0], y0, e.a[1]], [e.b[0], y0, e.b[1]], [e.b[0], y1, e.b[1]], [e.a[0], y1, e.a[1]], [e.n[0], 0, e.n[1]]);
   for (const e of SIDES) if (![FRONT, EAST, SHORT, BACK].includes(e)) wall(e, -drop, TOP, e === SLIT ? UNLIT : BRICK);
   if (SLIT) { const P = along(SLIT); range(8).forEach((k) => ledge(g, P, FRAME, 0, SLIT.len, 1 + STOREY * k, 1.08 + STOREY * k, 0.03)); }
   GRID.forEach(([e, piers], k) => { grid(f, g, e, piers, k); street(p, f, e, piers, k, drop); });
-  yard(p, f, drop); top(f, g);
+  yard(f, drop); top(f, g);
 }
 
 /** Six rows of windows between bands of brick; the glass runs on behind the piers and round the corners. */
@@ -72,11 +71,10 @@ function street(p, f, e, piers, side, drop) {
   }
 }
 
-/** The back: the plain wall beside the old house, then the rows of windows that look out over its roof, as in the plan; the ones below would face its wall at 1.8 m. */
-function yard(p, f, drop) {
+/** The back: the plain wall beside the old house, then the rows of windows that look out over its roof, as in the plan; the ones below are left out: they would look into its yard, where hardly anyone sees them. */
+function yard(f, drop) {
   const F = front(f, BACK), P = along(BACK); f.quad(BRICK, P(0, -drop, 0), P(BACK.len, -drop, 0), P(BACK.len, TOP, 0), P(0, TOP, 0), P.n);
   for (const k of [4, 5, 6]) range(8).forEach((i) => F.window(3 + 3.6 * i, BASE + STOREY * k + STOREY - HIGH, 2.4, HIGH, { frame: FRAME, bar: FRAME, bars: [1, 0], fw: 0.06, out: 0.01, depth: 0.15, lit: 0.35 }));
-  const y = p.ground(-0.2, -13.6); p.box(0.08, 3, 2.3, PANEL, -0.2, y + 1, -13.63);
 }
 
 /** The top floor: glass that leans back between the fins, each with the end of a pipe near its top; a roof of stonecrop. */
