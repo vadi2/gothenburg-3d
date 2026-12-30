@@ -221,10 +221,9 @@ Photo [klippan-ferry], dusk, May to September (a); game -3290,1690 from 15 m up 
 
 ## The post hotel at Drottningtorget, 515,-99
 Photo [posthotel], December 2022 (a), dusk and thin snow; game 395,-62 facing yaw 78 (fdd8836). The house is right: roof, dormers, columns, clock, canopy. Left:
-- **The new tower behind is nearly black**: dark blue-grey panels with a few large pale windows. In the game it is light grey and beige. It should also stand higher over the roof: about as much as the slate roof itself is high, twice over; in the game once.
-- The wall is **brown-yellow brick with visible courses**, `#5d473a` at dusk. In the game a smooth ochre wall.
-- **Roof** dark slate, `#404650` with snow; in the game brown.
-- On the square: **tall grey lamp posts with four curved arms** and bell-shaped lamps; three thin white poles with a figure glowing white on top; rows of bicycles along a low fence; cars parked at the terrace's foot. In the game single modern lamps and coloured benches.
+- **By day the game is right** (two photos in sun, [posthotel-2009] and [posthotel-day], beside 7997a383a): brick `#b09e79` in sun, the model has `#b59a75`; the tower behind is grey panels in several tones. It is nearly black only at dusk, so an earlier note here that asked for black panels was wrong.
+- What differs by day: the real brick is **mottled, single yellow and brown stones show from 50 m away**; in the game it runs together into smooth ochre. The eight great columns are the wall's own yellow-brown; in the game a little pink.
+- On the square: **tall grey lamp posts with four curved arms** and bell-shaped lamps; three thin white poles with a figure glowing white on top; rows of bicycles along a low fence; cars parked at the terrace's foot. In the game single modern lamps and benches in red and green; real all in one light brown wood (2012).
 - Winter: warm lights along the whole cornice and round the columns, fir trees with lights on the terrace. Christmas decorations are up from late November to early January (a).
 
 ## The glass offices by Hisingsbron, from about 290,-690, 60 m up, facing yaw 245
