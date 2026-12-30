@@ -13,7 +13,7 @@ const strip = (skin, at, rise = 0.7) => ({ at, skin, walls: 0.3, rise });
 
 export const LOOKS = {
   worksRedGable: { style: LAMELLA, walls: ['#d3c6b2'], brick: 0, plain: 1, roof: 'gabled', tiles: 1, pitch: 0.4, felt: '#c2765a', lights: 0 },
-  worksRoad: house('#b9b3a4', { works: [slopes(['zinc', 'slate'], [-3585, 2833.2, -3600, 2846.8, -3588.4, 2856.4, -3578, 2843.6])] }),
+  worksRoad: house('#b9b3a4', { works: [slopes(['zinc', 'slate'], [-3585, 2833.2, -3599.4, 2846.6, -3588.4, 2856.4, -3580.6, 2843.4])] }),
   worksWestEnd: house('#c9c1b0', { deck: ['#7f8b92'] }),
   worksBend: house('#c9c1b0', { works: [slopes(['zinc', 'steel'], [-3597.4, 2862.4, -3583.9, 2865.2, -3583.4, 2881.2, -3600.9, 2877.9], { ridge: 0.55 })] }),
   worksBendEast: house('#c9c1b0', { works: [slopes(['zinc', 'steel'], [-3583.6, 2865.2, -3563.5, 2859.1, -3557.4, 2873.9, -3583, 2881.2], { ridge: 0.6 })] }),
@@ -30,7 +30,7 @@ export const LOOKS = {
   worksBetween: shop('#a3a7a6', { deck: ['#676c67'] }),
   worksSmall: shop('#b9b3a4', { deck: ['#6b767e'] }),
   worksPaleBlue: shop('#8c989c', { works: [slopes(['paleBlue', 'estrid'], [-3549, 2907.4, -3536.2, 2918.3, -3549.3, 2933.4, -3562.4, 2921.9], { rows: 2, rise: 1.1 })] }),
-  worksCorner: shop('#cfcdc5', { deck: ['#c3c8c1'], works: [slopes(['white', 'steel'], [-3550.2, 2934.6, -3559.8, 2946.4, -3565.6, 2938.6, -3556.1, 2929.9], { rise: 1 })] }),
+  worksCorner: shop('#cfcdc5', { deck: ['#c3c8c1'], works: [slopes(['white', 'steel'], [-3550.2, 2934.6, -3559.8, 2946.4, -3565, 2939.6, -3556.1, 2929.9], { rise: 1 })] }),
   worksYardWing: shop('#9c6a55', { deck: ['#75655f'] }),
   worksWhiteHigh: house('#cfcdc5', { deck: ['#d6d7d1'] }),
   worksWhite: shop('#cfcdc5', { deck: ['#d6d7d1'], works: [strip('soot', [-3498.9, 2876, -3492.4, 2905.8, -3495.6, 2905.8, -3502, 2876]), strip('soot', [-3487, 2869.6, -3479.8, 2903, -3482.9, 2903.2, -3490.3, 2870])] }),
@@ -45,7 +45,7 @@ const HOUSES = [
   [-3553, 2843.9, 'worksLowRow'],
   [-3634.8, 2908.9, 'worksLongWest'], [-3603.2, 2894.3, 'worksLongNorth'], [-3579.6, 2905.4, 'worksAcross'], [-3601.3, 2908.3, 'worksWorkshop'], [-3608.8, 2935.4, 'worksSouth'], [-3594.8, 2931.8, 'worksBetween'],
   [-3567.2, 2913.6, 'worksSmall'], [-3549.4, 2920.4, 'worksPaleBlue'], [-3558.3, 2939.9, 'worksCorner'], [-3562.5, 2926.1, 'worksYardWing'],
-  [-3498, 2866.1, 'worksWhiteHigh'], [-3491.1, 2889.1, 'worksWhite'], [-3504.5, 2900.2, 'worksLowCorner'], [-3523.7, 2930.8, 'worksLongRoad'], [-3513, 2940.1, 'worksLongWood'],
+  [-3498, 2866.1, 'worksWhiteHigh'], [-3491.1, 2888.4, 'worksWhite'], [-3504.5, 2907.8, 'worksLowCorner'], [-3523.7, 2930.8, 'worksLongRoad'], [-3513, 2940.1, 'worksLongWood'],
   [-3526.3, 2835, 'worksFeltYellow'], [-3512.7, 2842.3, 'worksFeltYellow'], [-3490.9, 2833.6, 'worksFeltBrown'], // their heights: masthugget-heights.js
 ];
 

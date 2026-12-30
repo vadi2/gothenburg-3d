@@ -1,4 +1,4 @@
-// Roofs in Majorna, Kungsladugård and Sandarna as the city's aerial photo of 2025 has them (CC0), most of them full of solar cells (T39). The walls of the first two and the last stay what the game makes of them.
+// Roofs in Majorna, Kungsladugård and Sandarna as the city's aerial photo of 2025 has them (CC0), most of them full of solar cells (T39). The three houses in FLAT keep the walls the game gives them.
 import { LAMELLA, WOOD } from '../styles.js';
 import { houseAt, keepDecks, settleHouses } from './settle.js';
 
