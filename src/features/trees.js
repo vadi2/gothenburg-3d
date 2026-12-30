@@ -538,7 +538,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
   }
 
   for (const [x, z] of GIVEN.flatMap((b) => b.trees)) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: 0.5 + lot() * 0.16, sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in beds that are known
-  for (const [x, z, s] of ctx.gardenTrees ?? []) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: s * (0.92 + lot() * 0.16), sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide: 1 }); // in the garden of a landmark
+  for (const [x, z, s, wide = 1] of ctx.gardenTrees ?? []) if (free(x, z, [])) trees.push({ x, z, sp: LINDEN, s: s * (0.92 + lot() * 0.16), sunk: 0, a: lot() * Math.PI * 2, tint: lot(), wide }); // in the garden of a landmark
   // Sown by outskirts.js right beyond the map and by the houses there, where one rides so close that its simple models would show. They come late on a slow line.
   while (ctx.outskirtsComing) yield true;
   const SHORE = [[0, 0], [1.4, 0], [-1.4, 0], [0, 1.4], [0, -1.4]], inWater = (x, z) => SHORE.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'water');
