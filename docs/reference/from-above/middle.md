@@ -34,7 +34,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-1610, 4030) 60 x 220 m: hillside above the motorway: in the game bright green ground with small scattered trees; in the photo close pines and birches between many grey rock outcrops.
 - (-1040, 3690) 80 x 130 m: in the game very small conifers (2-3 m across) in loose rows on a green ground, no rock; in the photo pines of 5-7 m with long bare grey rocks between them.
 
-## T07: houses and yards in no district, and shared roof code (40)
+## T07: houses and yards in no district, and shared roof code (38)
 - **(1090, -1330)** 30 x 35 m: in the game the corner building has the same flat white roof as the wing; in the photo a hipped red-brown metal roof with a small court on top.
 - **(1265, -1320)** 75 x 32 m: in the game a plain dark grey roof; in the photo four solar fields lie on it, about 900 m2.
 - **(1150, -1125)** 45 x 45 m: in the game a low grey arm of a shed; in the photo the concrete works: a tall tower, three to four round silos and conveyors, with a shadow right across the motorway.
@@ -47,9 +47,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - **(1605, 1300)** 110 x 90 m: in the game the children's part of Liseberg is bare pink paving with a few green roofs and a few things on it; in the photo it is full of small rides, gardens, fences and trees.
 - **(1615, 1345)** 40 x 20 m: in the game a plain grey sheet roof; in the photo orange tile with copper parts.
 - **(1628, 1652)** 21 x 21 m: in the game there is an empty lawn inside the loop of the roller coaster; in the photo a big eight-sided red tent roof stands there.
-- **(1688, 1227)** 50 x 50 m: in the game the parking house by Mölndalsån is a hall with a plain roof and seven boxes; in the photo an open deck with painted bays, arrows and cars.
 - **(1692, 1580)** 55 x 40 m: in the game one large pale green roof of about 55 x 40 m; in the photo a pile of rock with a small dark house, a sandy scene inside the coaster's bend and one long narrow grey roof in the south.
-- **(1765, 1485)** 45 x 55 m: in the game the building by E6 in Liseberg has one grey roof; in the photo the south half is flat dark grey and the north a group of small roofs in rusty red and orange.
 - (680, -1115) 75 x 30 m: in the game a pale mint-green pitched roof; in the photo a dark flat roof with plant and a slanting pale blue glass strip.
 - (750, -800) 300 x 110 m: in the game one mottled lilac sheet with loose boxes and a row of pale blue strips; in the photo six long parallel shed roofs, alternately dark violet and pale grey, with sharp ridges.
 - (865, -1110) 40 x 45 m: in the game one small lilac roof inside a loop of road; in the photo a filling station: three pump islands with canopies and a white technical building at 877,-1095.
