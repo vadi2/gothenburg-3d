@@ -402,16 +402,6 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   });
   check('every wedge lies on the outer side of its bend', wedges.length > 40 && !inner.length, `${wedges.length}, of which ${inner.length} on the inner side`);
 }
-{ // The same between two ramps: asphalt in the triangle, and a railing across its mouth, but never across a way that goes on there.
-  const bends = openBends(decks, surfaceAt), near = (x, z) => bends.filter(({ tip }) => Math.hypot(tip[0] - x, tip[2] - z) < 1);
-  check('the corner in the cycle path by the motorway over Ånäsvägen is closed', near(2325.3, -1666.7).some((b) => b.colour === 'cycle'), `${near(2325.3, -1666.7).length} bends`);
-  check('and the notch in the bridge at (2229, 2069)', near(2229, 2069).some((b) => b.colour === 'asphalt' && Math.hypot(b.a[0] - b.b[0], b.a[2] - b.b[2]) > 3), `${near(2229, 2069).length} bends`);
-  const down = bends.filter(({ tip, a, b }) => (b[2] - tip[2]) * (a[0] - tip[0]) - (b[0] - tip[0]) * (a[2] - tip[2]) <= 0);
-  check('every such triangle looks up', bends.length > 100 && !down.length, `${bends.length}, ${down.length} of them down`);
-  const cross = (p, q, r, s) => { const o = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])); return o(p, q, r) !== o(p, q, s) && o(r, s, p) !== o(r, s, q); };
-  const shut = bends.filter(({ a, b, h, tip }) => h >= 0.6 && decks.some((d) => d.pts.some((p, i) => i && Math.abs(p.y - tip[1]) < 1 && Math.hypot(p.x - tip[0], p.z - tip[2]) < 20 && cross([a[0], a[2]], [b[0], b[2]], [d.pts[i - 1].x, d.pts[i - 1].z], [p.x, p.z]))));
-  check('no way goes on through such a railing', !shut.length, `${shut.length} do${shut.slice(0, 5).map(({ tip }) => `, (${tip[0].toFixed(0)}, ${tip[2].toFixed(0)})`).join('')}`);
-}
 { // A motorway and a path beside it are bridges of their own.
   const shared = decks.filter((d) => d.land && d.s.c === 'cycleway').flatMap((d) => d.pts.map((p) => p.piece).filter((q) => q && Math.min(q.a.h, q.b.h) > 1 && [[1, q.gapL], [-1, q.gapR]].some(([side, gap]) => {
     if (gap === null) return false;
@@ -438,6 +428,16 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   // The same for traffic islands, beside ramps as they are drawn, with their crossfall. Where two of them overlap there is more than one height.
   tiltDecks(decks, heightAt, leans);
   taperDecks(segments, decks);
+  // At the outer side of a bend between two ramps: asphalt in the triangle, and a railing across its mouth where nothing goes on.
+  const bends = openBends(decks, surfaceAt, (x, z, y) => cover(x, z, y) !== null), bendsAt = (x, z) => bends.filter(({ tip }) => Math.hypot(tip[0] - x, tip[2] - z) < 1), railed = bends.filter((b) => b.open);
+  check('the corner in the cycle path by the motorway over Ånäsvägen is closed', bendsAt(2325.3, -1666.7).some((b) => b.colour === 'cycle' && b.open), `${bendsAt(2325.3, -1666.7).length} bends`);
+  check('and the notch in the bridge at (2229, 2069)', bendsAt(2229, 2069).some((b) => b.colour === 'asphalt' && b.open && Math.hypot(b.a[0] - b.b[0], b.a[2] - b.b[2]) > 3), `${bendsAt(2229, 2069).length} bends`);
+  const down = bends.filter(({ tip, a, b }) => (b[2] - tip[2]) * (a[0] - tip[0]) - (b[0] - tip[0]) * (a[2] - tip[2]) <= 0);
+  check('every such triangle looks up', bends.length > 100 && !down.length, `${bends.length}, ${down.length} of them down`);
+  const filled = [[1762.4, 1030.1], [1804.1, -234.6], [2204.7, 2498.6], [-3022.2, 3458.8]].filter(([x, z]) => bendsAt(x, z).some((b) => b.open));
+  check('no railing stands across asphalt that goes on', railed.length > 10 && !filled.length, `${railed.length} railings, ${filled.length} of 4 places have one`);
+  const loose = railed.filter(({ a, b }) => [a, b].some(([x, y, z]) => !decks.some((d) => (d.drawn ?? d.pts).some((p) => [1, -1].some((s) => Math.hypot(p.x + p.nx * d.hw * s - x, p.z + p.nz * d.hw * s - z) < 0.05)))));
+  check('and each reaches from one drawn edge to the other', !loose.length, `${loose.length} do not`);
   const slim = decks.flatMap((d) => (roadWidth(d.s) > 7 ? d.pts.filter((p) => Math.hypot(p.x - 1598.9, p.z + 767.8) < 1).map((p) => p.slim ?? 0) : []));
   check('a wide ramp narrows where two that lie on each other go on from it', slim.length === 1 && slim[0] > 1, `at Redbergsvägen by ${slim.map((v) => v.toFixed(2)).join(', ')} m`);
   // The deck of a path stops at its own edge above a lower path, unless that one ends on it: there its railing would shut the top of the stairs.

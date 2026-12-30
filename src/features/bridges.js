@@ -175,7 +175,7 @@ export default {
       surface.quad(...at(tip), ...at(b), ...at(a), ...at(tip), 'asphalt');
       if ([a, b].some((q) => inWater(...q))) structure.quad(...at(a, 0.4), ...at(b, 0.4), ...at(b), ...at(a), 'granite');
     }
-    for (const bend of openBends(decks, deckAt)) drawBend(bend, surface, structure, bars, deckAt, coveredAt);
+    for (const bend of openBends(decks, deckAt, (x, z, y) => holeBeside(x, z, y) !== null || noRailAt(coveredAt, x, z, y, null))) drawBend(bend, surface, structure, bars);
     const starts = dashStarts(segments);
     for (const d of decks) drawLines(d, lines, deckAt, starts.get(d.s));
     for (const d of decks) if (d.land && !d.rail) closeEnds(d, structure, bars, deckAt, coveredAt);
@@ -821,11 +821,10 @@ function closeEnds(d, structure, bars, deckAt, coveredAt) {
 }
 
 /** Asphalt or paving in the triangle that stays open on the outer side of a bend between two decks; where nothing goes on beyond it, its edge and the railing as well (openBends in wedges.js). */
-function drawBend({ tip, a, b, h, colour }, surface, structure, bars, deckAt, coveredAt) {
+function drawBend({ tip, a, b, colour, open }, surface, structure, bars) {
   const at = ([x, y, z], up) => [x, y + up, z], across = (y0, y1, o, k) => o.quad(...at(a, y0), ...at(b, y0), ...at(b, y1), ...at(a, y1), k);
   surface.quad(...at(tip, -0.03), ...at(b, -0.03), ...at(a, -0.03), ...at(tip, -0.03), colour);
-  const l = Math.hypot(b[0] - a[0], b[2] - a[2]), x = (a[0] + b[0]) / 2, z = (a[2] + b[2]) / 2, off = Math.hypot(x - tip[0], z - tip[2]) || 1, ox = x + (x - tip[0]) / off * 0.6, oz = z + (z - tip[2]) / off * 0.6;
-  if (h < 0.6 || l < 0.2 || deckAt(ox, oz, tip[1] + 1)?.drawn || noRailAt(coveredAt, ox, oz, tip[1], null)) return;
+  if (!open) return;
   across(-0.45, 0.12, structure, 'concrete'); across(0.24, 1, bars, 'iron');
   across(0.19, 0.24, structure, 'iron'); across(1, 1.05, structure, 'iron');
 }

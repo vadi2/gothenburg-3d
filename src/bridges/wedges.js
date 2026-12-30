@@ -29,21 +29,30 @@ export function openWedges(decks, segments) {
 const way = (x, z) => { const l = Math.hypot(x, z) || 1; return [x / l, z / l]; };
 
 const paving = (s) => (s.c === 'cycleway' ? 'cycle' : s.c === 'pedestrian' ? 'plaza' : STREETS.test(s.c) ? 'asphalt' : 'paving');
-/** The same between two decks on land, ramps mostly, of one kind of paving: [{ tip, a, b, h, colour }], each of the first three [x, y, z]. tip is where both middles meet, a and b are the corners
- *  of the two, in the order in which the triangle looks up; h: height of the joint above the ground. deckAt(x, z, y): see plan.js. Not where another deck lies there. */
-export function openBends(decks, deckAt) {
+/** The same between two decks on land, ramps mostly, of one kind of paving: [{ tip, a, b, colour, open }], each of the first three [x, y, z]. tip is where both middles meet, a and b are the corners
+ *  of the two, as they are drawn, in the order in which the triangle looks up. Not where another deck lies there. open: nothing goes on beyond it, so it needs an edge and a railing.
+ *  deckAt(x, z, y): see plan.js; goesOn(x, z, y): is there anything else at that height, like the asphalt in a hole between decks? */
+export function openBends(decks, deckAt, goesOn) {
   const met = new Map(), out = [];
-  for (const d of decks) if (d.land && !d.rail && !d.major && d.pts.length > 1) for (const [p, q] of [[d.pts[0], d.pts[1]], [d.pts.at(-1), d.pts.at(-2)]]) {
+  for (const d of decks) if (d.land && !d.rail && !d.major && d.pts.length > 1) for (const [p, q, e] of ((l) => [[d.pts[0], d.pts[1], l[0]], [d.pts.at(-1), d.pts.at(-2), l.at(-1)]])(d.drawn ?? d.pts)) {
     const k = `${Math.round(p.x * 10)},${Math.round(p.z * 10)}`, on = way(p.x - q.x, p.z - q.z);
     if (!met.has(k)) met.set(k, []);
     for (const o of met.get(k)) if (o.d !== d && paving(o.d.s) === paving(d.s) && Math.abs(o.p.y - p.y) < 0.15) {
       const turn = Math.atan2(on[1] * o.on[0] - on[0] * o.on[1], -on[0] * o.on[0] - on[1] * o.on[1]), side = turn > 0 ? 1 : -1; // from d on into o
-      const a = [p.x + on[1] * d.hw * side, p.y, p.z - on[0] * d.hw * side], b = [o.p.x - o.on[1] * o.d.hw * side, o.p.y, o.p.z + o.on[0] * o.d.hw * side];
-      if (Math.abs(turn) > MOST || Math.hypot(a[0] - b[0], a[2] - b[2]) < LEAST) continue;
-      const mid = (i) => p[i ? 'z' : 'x'] * 0.2 + (a[i] + b[i]) * 0.4;
-      if (!deckAt(mid(0), mid(2), p.y + 0.5)?.drawn) out.push({ tip: [p.x, p.y, p.z], ...(side > 0 ? { a, b } : { a: b, b: a }), h: Math.min(p.h, o.p.h), colour: paving(d.s) });
+      const a = corner(d, e, on, side), b = corner(o.d, o.e, o.on, -side), ax = a[0] - p.x, az = a[2] - p.z, bx = b[0] - p.x, bz = b[2] - p.z, wide = Math.hypot(a[0] - b[0], a[2] - b[2]);
+      if (Math.abs(turn) > MOST || wide < LEAST || (bz * ax - bx * az) * side <= 0) continue;
+      const at = (t) => [p.x + (ax + bx) / 2 * t, p.z + (az + bz) / 2 * t], out1 = at(1 + BEYOND / Math.hypot((ax + bx) / 2, (az + bz) / 2));
+      if (deckAt(...at(0.8), p.y + 0.5)?.drawn) continue;
+      const open = Math.min(p.h, o.p.h) > 0.6 && wide > 0.2 && !deckAt(...out1, p.y + 1)?.drawn && !goesOn(...out1, p.y);
+      out.push({ tip: [p.x, p.y, p.z], ...(side > 0 ? { a, b } : { a: b, b: a }), colour: paving(d.s), open });
     }
-    met.get(k).push({ d, p, on });
+    met.get(k).push({ d, p, on, e });
   }
   return out;
+}
+const BEYOND = 0.6; // m
+/** The corner of deck d at its end e, on the left (1) or the right (-1) of the way `on` out of it. */
+function corner(d, e, on, side) {
+  const w = d.hw * Math.sign((e.nx * on[1] - e.nz * on[0]) * side);
+  return [e.x + e.nx * w, e.y + w * (e.tilt ?? 0), e.z + e.nz * w];
 }
