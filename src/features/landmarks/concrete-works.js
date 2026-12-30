@@ -52,7 +52,8 @@ function silo(p, x, z, r, top, way) {
   for (let y = 1.4; y < top + 1; y += 0.6) p.box(0.04, 0.04, 0.5, DARK, x + way * (r + 0.25), y, z);
 }
 
-function works(p, f) {
+/** `f`: how far the walls reach below y = 0. */
+function works(p, _, f) {
   // Low halls in the north: the bins for gravel and sand
   p.block(-4, 6.8, -f, 4.6, -16.5, 0.3, CAST); p.flatRoof([[-4, -16.5], [6.8, -16.5], [6.8, 0.3], [-4, 0.3]], 4.5, 5);
   p.block(-7.6, -4.02, -f, 3.6, -9.4, -2.2, DULL); p.block(-7.8, -4.02, 3.6, 3.75, -9.6, -2, FELT);
@@ -66,8 +67,8 @@ function works(p, f) {
   p.cyl(0.55, 0.55, 1.6, 12, STEEL, 5.2, TOP + 0.5, 7.4); p.box(1.5, 1.2, 1.5, PALE, 1.4, TOP + 0.3, 2.4);
   for (let k = 0; k < 8; k++) {
     const y0 = k * 3, y1 = y0 + 3, [z0, z1] = k % 2 ? [8.2, 3.4] : [3.4, 8.2], x = k % 2 ? -1.95 : -1.05;
-    bar(p, [x, y0, z0], [x, y1, z1], 0.8, 0.12, DARK); bar(p, [x - 0.42, y0 + 1, z0], [x - 0.42, y1 + 1, z1], 0.05, 0.05, RAIL);
-    p.box(1.9, 0.08, 1.1, DARK, -1.5, y1, z1 + (k % 2 ? -0.5 : 0.5));
+    bar(p, [x, y0, z0], [x, y1, z1], 0.8, 0.12, STEEL); bar(p, [x - 0.42, y0 + 1, z0], [x - 0.42, y1 + 1, z1], 0.05, 0.05, RAIL);
+    p.box(1.9, 0.08, 1.1, STEEL, -1.5, y1, z1 + (k % 2 ? -0.5 : 0.5));
     p.box(0.05, 0.05, 1.1, RAIL, -2.42, y1 + 1, z1 + (k % 2 ? -0.5 : 0.5));
   }
   for (const z of [2.4, 9.2]) p.limb([-2.4, -0.6, z], [-2.4, 25, z], 0.09, 0.09, STEEL, 6);

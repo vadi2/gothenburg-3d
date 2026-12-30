@@ -81,7 +81,7 @@ const HOUSES = [
   [666, 1765, 'ringFlat'], [622, 1782, 'ringFlat'], [574, 1747, 'ringTent'], [830, 1716, 'ringRidge'], [738, 1715, 'ringRidge'],
   [649, 1738, 'ringFlat'], [47, 1238, 'ringGarage', 2.5, 2], [81, 1243, 'ringGarage', 2.5, 2], [704, 1606, 'ringTent'],
   [425, 1865, 'ringYellowSheet'], [401, 1856, 'ringFlat'], [444, 1867, 'ringTent'], [450, 1845, 'ringTent'], [454, 1868, 'ringTent'],
-  [384, 1853, 'ringSilo'], [328, 1822, 'ringFlat'], [469, 1875, 'ringFlat'],
+  [384, 1853, 'ringSilo'], [328, 1822, 'ringTent'], [469, 1875, 'ringFlat'],
   // Walls guessed.
   [390, 1375, 'ringFlat'], [580, 1846, 'ringFlat'], [531, 1470, 'ringFlat'], [47, 1530, 'ringFlat'], [-69, 1629, 'ringFlat'], [441, 1671, 'ringFlat'],
   [650, 2017, 'ringFlat'], [541, 2005, 'ringRidge'], [612, 1995, 'ringRidge'], [557, 1982, 'ringRidge'], [513, 1979, 'ringRidge'],

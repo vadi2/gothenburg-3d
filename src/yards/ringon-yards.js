@@ -2,21 +2,21 @@
 // Rows and heaps stand to about a metre; how high they are was judged from their shadows, what lies in a stack is assumed.
 // The works themselves: features/landmarks/concrete-works.js; heaps, walls, lorries: features/ringon-yards.js; the goods: features/terrain-yards.js. See docs/reference/ringon-works.md.
 
-/** From a to b in n places. */
-const row = ([ax, az], [bx, bz], n) => Array.from({ length: n }, (_, i) => { const t = n > 1 ? i / (n - 1) : 0.5; return [ax + (bx - ax) * t, az + (bz - az) * t].map((v) => Math.round(v * 10) / 10); });
+const luck = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+/** From a to b in n places, none quite in line, and here and there one taken away. */
+const row = ([ax, az], [bx, bz], n) => Array.from({ length: n }, (_, i) => { const t = n > 1 ? i / (n - 1) : 0.5, x = ax + (bx - ax) * t, z = az + (bz - az) * t; return [x + 0.5 * (luck(x, z) - 0.5), z + 0.5 * (luck(z, x) - 0.5)].map((v) => Math.round(v * 10) / 10); }).filter(([x, z]) => n < 5 || luck(x + z, n) > 0.08);
 
 /** Yards laid out here: features/terrain-yards.js invents nothing in them, traffic/parked.js no cars. */
 export const WORKS = [
-  [[322, -1853], [354, -1867], [375, -1870], [379, -1848], [387, -1829], [395, -1806], [386, -1782], [344, -1782], [337, -1808], [340, -1830], [331, -1833]],
-  [[100, -1306], [113, -1323], [130, -1331], [146, -1334], [166, -1319], [184, -1306], [201, -1280], [199, -1255], [186, -1250], [168, -1245], [150, -1262], [128, -1284], [108, -1289]],
+  [[318, -1852], [354, -1867], [375, -1870], [379, -1848], [387, -1829], [395, -1806], [386, -1782], [336, -1782], [326, -1808], [318, -1830]],
+  [[100, -1306], [113, -1323], [130, -1331], [146, -1334], [166, -1319], [184, -1306], [201, -1280], [199, -1255], [186, -1250], [168, -1245], [146, -1252], [131, -1266], [116, -1281], [104, -1296]],
   [[919, -1698], [933, -1702], [948, -1716], [964, -1727], [976, -1722], [1006, -1725], [1020, -1731], [1040, -1713], [1041, -1678], [1026, -1671], [1008, -1660], [984, -1646], [968, -1640], [919, -1640]],
 ].map((r) => r.flat());
 
 /** What the ground is made of there, for features/pitches.js: cement dust, stone dust, grey asphalt. */
-export const YARD_GROUND = [['palestone', WORKS[0]], ['pale', WORKS[1]], ['slab', WORKS[2]]].map(([surface, r]) => [surface, r.reduce((out, v, i) => (i % 2 ? out : [...out, [v, r[i + 1]]]), [])]);
+export const YARD_GROUND = [['stone', WORKS[0]], ['stone', WORKS[1]], ['asphalt', WORKS[2]]].map(([surface, r]) => [surface, r.reduce((out, v, i) => (i % 2 ? out : [...out, [v, r[i + 1]]]), [])]);
 
-const LONG = [1, 1, 1.95], EN = 2.09, SE = 0.5; // a container of 40 feet; long side to the east-north-east, and square to that
-const GREY = ['grey', 'pale', 'slate', 'pale', 'grey'];
+const EN = 2.09, SE = 0.5; // long side to the east-north-east, and square to that
 
 /** As GOODS in brunnsbo-works.js. */
 export const GOODS = [
@@ -28,28 +28,16 @@ export const GOODS = [
   ['stones', EN, null, 1, null, ...row([192.6, -1272.4], [198, -1262.6], 6)], ['stones', EN, null, 1, null, ...row([195, -1273.4], [200, -1264], 5)],
   ['stones', EN, null, 1, null, ...row([166.6, -1283.6], [171.2, -1286.4], 4)], ['stones', EN, null, 1, null, ...row([167.6, -1281.8], [172, -1284.6], 4)],
   ['stones', EN, null, 1, null, ...row([168, -1262.6], [170.4, -1260.4], 3)],
-  ['container', SE, ['orange', 'pale'], 1, null, [103.4, -1320.6], [106.2, -1316.2]],
-  // The yard of scaffolding: racks and stacks of steel in rows, with lanes between them
-  ['timber', EN, GREY, 1, null, ...row([921.5, -1674], [929, -1655], 12)],
-  ['timber', EN, ['pale', 'grey', 'grey'], 1, null, ...row([931.5, -1690], [941, -1671], 12)],
-  ['timber', EN, ['pale', 'white', 'grey', 'pale'], 1, null, ...row([936.6, -1694], [949, -1674], 14)],
+  ['container', SE, ['orange'], 1, null, [103.4, -1320.6]],
+  // The yard of scaffolding: what lies between the racks (RACKS)
   ['pallets', EN, null, 1, null, ...row([949.4, -1688.6], [954.6, -1678.4], 7)],
   ['pallets', EN, null, 1, null, ...row([951, -1711], [962.6, -1688.6], 14)],
-  ['timber', SE, GREY, 1, null, ...row([926, -1685.4], [933, -1689.4], 5), ...row([942.4, -1697.4], [948, -1700.6], 4)],
-  ['timber', SE, ['grey', 'slate', 'pale'], 1, [1, 0.7, 1], ...row([974.6, -1699.4], [995, -1710.4], 13)],
-  ['timber', EN, ['pale', 'grey', 'grey'], 1, null, ...row([998.6, -1711], [1010, -1691], 13)],
-  ['timber', SE, GREY, 1, null, ...row([980.6, -1690.4], [989.6, -1697.6], 5)],
-  ['timber', SE, ['pale', 'grey', 'white', 'grey'], 1, null, ...row([987, -1684], [1000.4, -1693.4], 10)],
-  ['timber', SE, GREY, 1, null, ...row([984.6, -1674.6], [1010, -1687], 16)], ['pallets', SE, null, 1, null, ...row([985.4, -1671], [1011, -1683.4], 17)],
-  ['timber', EN, ['pale', 'white', 'pale'], 1, null, ...row([972, -1682.6], [978.4, -1675.6], 6), ...row([968.4, -1680.6], [974.6, -1673.4], 6)],
-  ['timber', SE, GREY, 1, null, ...row([930, -1661.6], [961.6, -1678.8], 19)], ['timber', SE, ['grey', 'pale', 'slate'], 1, null, ...row([941.6, -1664], [964.4, -1676], 13)],
+  ['pallets', SE, null, 1, null, ...row([985.4, -1671], [1011, -1683.4], 17)],
   ['pallets', SE, null, 1, null, ...row([950, -1664.4], [966.4, -1672.6], 10)],
-  ['timber', EN, GREY, 1, null, ...row([971.6, -1667.6], [977, -1660.4], 6), ...row([979.4, -1667], [983.4, -1661.6], 4)],
-  ['timber', SE, ['pale', 'grey', 'grey', 'white'], 1, null, ...row([931, -1649.6], [961, -1665], 16)], ['timber', SE, GREY, 1, null, ...row([932.6, -1645.4], [963, -1661], 16)],
   ['pallets', SE, null, 1, null, ...row([941, -1645], [962, -1656], 12)],
-  ['timber', SE, ['slate', 'grey', 'pale', 'rust'], 1, null, ...row([971.6, -1644.6], [1006.4, -1662.6], 20)], ['pallets', SE, null, 1, null, ...row([983, -1654.4], [1007, -1666.4], 14)],
-  ['timber', SE, ['rust', 'grey', 'grey'], 1, null, ...row([1010, -1668.4], [1018.6, -1674], 6)],
-  ['container', SE, ['blue'], 1, null, [1024, -1677.2]], ['container', SE, ['blue', 'blue', 'slate'], 1, LONG, [1037.4, -1685.6], [1038.6, -1682]],
+  ['pallets', SE, null, 1, null, ...row([983, -1654.4], [1007, -1666.4], 14)],
+  ['container', SE, ['blue'], 1, null, [1024, -1677.2]],
+  ['container', EN, ['slate', 'blue', 'blue'], 1, null, [1036.8, -1688], [1037.6, -1684.8], [1038.6, -1681.6]],
   ['skip', SE, ['blue', 'blue', 'orange'], 1, null, [1024.4, -1690.8], [1029.2, -1688], [1023.6, -1686.4]],
   ['container', EN, ['yellow', 'white'], 1, null, [1018.4, -1697.6], [1019.8, -1695.2]],
   ['pallets', SE, null, 1, null, ...row([1003.4, -1722], [1009.4, -1719.2], 5), ...row([1004.4, -1719.6], [1010, -1717], 5)],
@@ -83,3 +71,31 @@ export const TRAILERS = [[150.3, -1322, 13.4, -56], [157.4, -1310.5, 10.8, -53]]
 
 /** Blocks cast from what is left over, along the wall to the tram depot: from, to, how many. */
 export const BLOCKS = [[[323, -1853.6], [352, -1864.8], 17], [[340, -1853.8], [357, -1859.6], 8]];
+
+/** The yard of scaffolding: racks of steel tubes and frames, in rows with lanes between them. [radians the long side is turned, ...x, z of each]. */
+export const RACKS = [
+  [EN,
+    ...row([921.5, -1674], [929, -1655], 12),
+    ...row([931.5, -1690], [941, -1671], 12),
+    ...row([936.6, -1694], [947.4, -1676.6], 12),
+    ...row([998.6, -1711], [1010, -1691], 13),
+    ...row([972, -1682.6], [978.4, -1675.6], 6),
+    ...row([968.4, -1680.6], [974.6, -1673.4], 6),
+    ...row([971.6, -1667.6], [977, -1660.4], 6),
+    ...row([979.4, -1667], [983.4, -1661.6], 4),
+  ],
+  [SE,
+    ...row([924.6, -1684.6], [929.4, -1687.4], 4),
+    ...row([942.4, -1697.4], [948, -1700.6], 4),
+    ...row([974.6, -1699.4], [995, -1710.4], 13),
+    ...row([980.6, -1690.4], [989.6, -1697.6], 5),
+    ...row([987, -1684], [1000.4, -1693.4], 10),
+    ...row([984.6, -1674.6], [1010, -1687], 16),
+    ...row([930, -1661.6], [961.6, -1678.8], 19),
+    ...row([941.6, -1664], [964.4, -1676], 13),
+    ...row([931, -1649.6], [961, -1665], 16),
+    ...row([932.6, -1645.4], [963, -1661], 16),
+    ...row([971.6, -1644.6], [1006.4, -1662.6], 20),
+    ...row([1010, -1668.4], [1018.6, -1674], 6),
+  ],
+];

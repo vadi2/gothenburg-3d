@@ -1,15 +1,16 @@
 // What stands in the concrete works and the stone yard on Ringön and is no stack of goods (T36): heaps of setts between low walls, blocks of concrete, the lorries with their drums, two long
-// blue trailers. Where: yards/ringon-yards.js. The stacks and containers are drawn by terrain-yards.js, the works by landmarks/concrete-works.js.
+// blue trailers, and racks of steel in the yard of scaffolding. Where: yards/ringon-yards.js. The stacks and containers are drawn by terrain-yards.js, the works by landmarks/concrete-works.js.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { heap, heapRing } from '../yards/heaps.js';
 import { kit, mixer } from '../yards/machines.js';
-import { BLOCKS, HEAPS, MIXERS, TRAILERS, WALLS } from '../yards/ringon-yards.js';
+import { BLOCKS, HEAPS, MIXERS, RACKS, TRAILERS, WALLS } from '../yards/ringon-yards.js';
 
-const SEEN = 800, NEAR = 160; // m: from how far away the yards are drawn, and the loose stones on the heaps
+const SEEN = 800, NEAR = 55; // m: from how far away the yards are drawn; and, from their edge, the loose stones of a heap and what lies in a group of racks
 const RED = '#b03a2c', BLUE = '#2f8fb8', DARK = '#2b2e30', CONCRETE = ['#a29d92', '#98938a', '#aba699'];
-const STUFF = { setts: ['#94826f', '#7d6f64', '#a39180', '#6b625c', '#8a7a70'], grit: ['#77746e', '#6d6a65', '#827f78'] };
-const LOOSE = ['#a8968a', '#8d8078', '#746a65', '#b5a595', '#5e5855'], EACH = 2.2; // stones for each m² of a heap
+const STUFF = { setts: ['#7c7066', '#6d645d', '#867a6e', '#5f5853', '#766b64'], grit: ['#77746e', '#6d6a65', '#827f78'] };
+const LOOSE = ['#9c8e84', '#857b74', '#716a66', '#aa9d90', '#605b58', '#94857d'], EACH = 11; // stones for each m² of a heap
+const GROUP = 32; // m: racks within such a square come and go together
 const HIGH = 1.1, THICK = 0.3; // m: the low walls
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 const RAD = Math.PI / 180;
@@ -47,23 +48,54 @@ function things(ctx) {
   return { works, stone };
 }
 
-/** The stones that lie loose on the heaps of setts. */
+/** The stones that lie loose on the heaps of setts, a mesh for each heap. */
 function loose(ctx) {
-  const list = [], place = new THREE.Matrix4(), way = new THREE.Euler(), turned = new THREE.Quaternion(), size = new THREE.Vector3(), spot = new THREE.Vector3();
-  for (const [x, z, long, wide, high, turn, what] of HEAPS) {
-    if (what !== 'setts') continue;
-    const cos = Math.cos(turn * RAD), sin = Math.sin(turn * RAD), n = Math.round(Math.PI * long * wide * EACH), ground = ctx.heightAt(x, z);
+  const cube = new THREE.BoxGeometry(1, 1, 1), material = new THREE.MeshLambertMaterial({ name: 'ringon-yards-stones' }), colour = new THREE.Color(), place = new THREE.Matrix4(), way = new THREE.Euler(), turned = new THREE.Quaternion(), size = new THREE.Vector3(), spot = new THREE.Vector3();
+  return HEAPS.filter((h) => h[6] === 'setts').map(([x, z, long, wide, high, turn]) => {
+    const cos = Math.cos(turn * RAD), sin = Math.sin(turn * RAD), n = Math.round(Math.PI * long * wide * EACH), ground = ctx.heightAt(x, z), mesh = new THREE.InstancedMesh(cube, material, n);
     for (let i = 0; i < n; i++) {
-      const luck = (k) => hash(x + i * 1.3, z, k), out = Math.sqrt((i + 0.5) / n) * 0.98, angle = i * 2.39996, u = Math.cos(angle) * out * long, v = Math.sin(angle) * out * wide;
-      const kerb = luck(1) < 0.12; // a kerbstone among the setts
+      const luck = (k) => hash(x + i * 1.3, z, k), out = Math.sqrt((i + 0.5) / n) * 0.98, angle = i * 2.39996, reach = out * (1 + 0.12 * Math.sin(2 * angle)), u = Math.cos(angle) * reach * long, v = Math.sin(angle) * reach * wide; // the heap is wider there, too: heaps.js
+      const kerb = luck(1) < 0.05; // a kerbstone among the setts
       turned.setFromEuler(way.set((luck(2) - 0.5) * 1.4, luck(3) * 6.3, (luck(4) - 0.5) * 1.4));
-      place.compose(spot.set(x + u * cos + v * sin, ground + high * (1 - out * out) + 0.04, z - u * sin + v * cos), turned, kerb ? size.set(1.1, 0.24, 0.3) : size.set(0.2 + 0.16 * luck(5), 0.18 + 0.1 * luck(6), 0.2 + 0.1 * luck(7)));
-      list.push([place.clone(), LOOSE[Math.floor(luck(8) * LOOSE.length)]]);
+      place.compose(spot.set(x + u * cos + v * sin, ground + high * (1 - out * out) + 0.02 + 0.07 * luck(9), z - u * sin + v * cos), turned, kerb ? size.set(0.9, 0.24, 0.28) : size.set(0.22 + 0.16 * luck(5), 0.18 + 0.1 * luck(6), 0.2 + 0.12 * luck(7)));
+      mesh.setMatrixAt(i, place);
+      mesh.setColorAt(i, colour.set(LOOSE[Math.floor(luck(8) * LOOSE.length)]));
     }
-  }
-  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ name: 'ringon-yards-stones' }), list.length), colour = new THREE.Color();
-  list.forEach(([m, c], i) => { mesh.setMatrixAt(i, m); mesh.setColorAt(i, colour.set(c)); });
-  return mesh;
+    return mesh;
+  });
+}
+
+const ends = (long) => mergeGeometries([-1, 1].map((e) => new THREE.CircleGeometry(0.062, 6).rotateX(-e * Math.PI / 2).translate(0, e * long / 2, 0)));
+
+/** Racks of steel, 1.2 m wide and 2.6 m long: from near by with each tube or frame that lies in them, from farther away a block of the same grey. Three kinds: full, half empty, frames on edge. */
+function racks(ctx) {
+  const steel = ['#8f9598', '#a3a8aa', '#7b8184'], frame = '#6f7577', brown = '#66584b', kinds = [0, 1, 2].map((kind) => {
+    const k = kit(0, 0, 0, 0);
+    for (const x of [-0.58, 0.58]) for (const z of [-1, 1]) k.box(0.06, kind === 2 ? 1.4 : 1.05, 0.06, x, kind === 2 ? 0.7 : 0.52, z, frame);
+    for (const z of [-1, 1]) for (const y of [0.14, 0.95]) k.box(1.2, 0.07, 0.06, 0, y, z, frame);
+    if (kind === 2) for (let i = 0; i < 9; i++) { // frames that stand side by side
+      const x = -0.48 + i * 0.12;
+      for (const y of [0.25, 1.3]) k.box(0.05, 0.05, 2.4, x, y, 0, steel[i % 3]);
+      for (const z of [-1.17, -0.4, 0.4, 1.17]) k.box(0.05, 1.05, 0.05, x, 0.78, z, steel[i % 3]);
+    } else for (let row = 0; row < (kind ? 3 : 6); row++) for (let i = 0; i < 8; i++) {
+      const luck = hash(i, row, kind), long = 2.3 + 0.5 * luck;
+      const hidden = !kind && row < 5 && i > 0 && i < 7; // in the middle of a full rack only their ends show
+      k.part((hidden ? ends(long) : new THREE.CylinderGeometry(0.062, 0.062, long, 6)).rotateX(Math.PI / 2).translate(-0.47 + i * 0.134, 0.24 + row * 0.122, (luck - 0.5) * 0.3), steel[Math.floor(luck * 2.99)]);
+    }
+    if (kind === 1) for (let i = 0; i < 4; i++) k.box(1.05, 0.05, 2.5, 0, 0.62 + i * 0.06, 0.05 * (i % 2), i % 2 ? brown : steel[1]); // decks on top
+    return merged(k.parts);
+  });
+  const places = RACKS.flatMap(([turn, ...at]) => at.map(([x, z]) => ({ x, z, turn: turn + 0.12 * (hash(x, z, 1) - 0.5), kind: Math.floor(hash(z, x, 2) * 2.99), long: 0.95 + 0.25 * hash(x, z, 3), up: 0 })));
+  places.push(...places.filter((p) => p.kind < 2 && hash(p.x, p.z, 4) < 0.45).map((p) => ({ ...p, up: 1.06 }))); // one on another
+  const place = (p) => new THREE.Matrix4().makeRotationY(p.turn).setPosition(p.x, ctx.heightAt(p.x, p.z) + p.up, p.z).scale(new THREE.Vector3(1, 1, p.long));
+  for (const { x, z, turn, long, up } of places) if (!up) kit(x, 0, z, turn).block(ctx, -0.6, -1.3 * long, 0.6, 1.3 * long);
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true, name: 'ringon-yards-racks' }), instanced = (geometry, list) => { const mesh = new THREE.InstancedMesh(geometry, material, list.length); list.forEach((p, i) => mesh.setMatrixAt(i, place(p))); return mesh; };
+  const plain = kit(0, 0, 0, 0);
+  plain.box(1.1, 0.8, 2.5, 0, 0.55, 0, '#777d80');
+  for (let i = 0; i < 4; i++) plain.box(0.14, 0.03, 2.5, -0.41 + i * 0.27, 0.96, 0, i % 2 ? '#a3a8aa' : '#94999c');
+  const groups = new Map(), block = merged(plain.parts);
+  for (const p of places) { const key = `${Math.floor(p.x / GROUP)},${Math.floor(p.z / GROUP)}`; if (!groups.has(key)) groups.set(key, []); groups.get(key).push(p); }
+  return [...groups.values()].map((list) => ({ far: instanced(block, list), near: kinds.map((g, kind) => [g, list.filter((p) => p.kind === kind)]).filter(([, some]) => some.length).map(([g, some]) => instanced(g, some)) }));
 }
 
 const merged = (parts) => mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g))); // heaps have no index, boxes have
@@ -74,16 +106,19 @@ export default {
   init(ctx) {
     const material = new THREE.MeshLambertMaterial({ vertexColors: true, name: 'ringon-yards' });
     const { works, stone } = things(ctx), shown = [];
-    const show = (mesh, name, far) => {
-      mesh.name = name;
-      mesh.castShadow = mesh.receiveShadow = true;
-      const { center, radius } = mesh.isInstancedMesh ? (mesh.computeBoundingSphere(), mesh.boundingSphere) : (mesh.geometry.computeBoundingSphere(), mesh.geometry.boundingSphere);
-      shown.push([mesh, center, far + radius]);
-      ctx.scene.add(mesh);
-    };
-    show(new THREE.Mesh(merged(works), material), 'concrete-works', SEEN);
-    show(new THREE.Mesh(merged(stone), material), 'stone-yard', SEEN);
-    show(loose(ctx), 'stone-yard-loose', NEAR);
-    ctx.onUpdate(() => { for (const [mesh, center, far] of shown) mesh.visible = ctx.camera.position.distanceTo(center) < far; });
+    const add = (mesh, name, casts = true) => { mesh.name = name; mesh.castShadow = casts; mesh.receiveShadow = true; ctx.scene.add(mesh); return mesh; };
+    const sphere = (mesh) => { const of = mesh.isInstancedMesh ? mesh : mesh.geometry; of.computeBoundingSphere(); return of.boundingSphere; };
+    /** What is drawn from close by, and what stands for it from there to SEEN. */
+    const show = (whole, near, far) => { const { center, radius } = sphere(whole); shown.push({ center, radius, near, far }); };
+    for (const [name, parts] of [['concrete-works', works], ['stone-yard', stone]]) { const mesh = add(new THREE.Mesh(merged(parts), material), name); show(mesh, [], [mesh]); }
+    for (const mesh of loose(ctx)) show(add(mesh, 'stone-yard-loose', false), [mesh], []);
+    for (const { near, far } of racks(ctx)) { near.forEach((mesh) => add(mesh, 'racks')); show(add(far, 'racks-far'), near, [far]); }
+    ctx.onUpdate(() => {
+      for (const { center, radius, near, far } of shown) {
+        const d = ctx.camera.position.distanceTo(center) - radius, close = near.length > 0 && d < NEAR;
+        for (const mesh of near) mesh.visible = close;
+        for (const mesh of far) mesh.visible = !close && d < SEEN;
+      }
+    });
   },
 };
