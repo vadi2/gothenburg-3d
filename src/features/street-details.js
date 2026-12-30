@@ -154,7 +154,7 @@ export default {
       group.visible = height < MAX_ALTITUDE;
       if (!group.visible) { if (ctx.railsLaid) ctx.railsLaid.value = 0; return; }
       tiles?.fade(Math.min(1, (MAX_ALTITUDE - height) / (MAX_ALTITUDE - WHOLE_ALTITUDE)));
-      if (!work) tiles?.update(cam.x, cam.z);
+      if (!work && !ctx._idle) tiles?.update(cam.x, cam.z);
       props?.update(cam.x, cam.z, dt);
     });
   },

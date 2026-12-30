@@ -35,8 +35,6 @@ export const LOOKS = {
   // Across from it, beside the office house: brown-yellow brick, the roof since then in green copper, and a low house of shops between the two.
   slidenBrown: { style: LAMELLA, plain: 1, walls: ['#b1935c'], brick: 1, hall: 6, roof: 'flat', skirt: [1.8, 1.6, '#a6cbb6'], sheet: '#8fb3a0', stack: 0 },
   slidenLow: { style: LAMELLA, plain: 1, walls: ['#a98d5e'], brick: 1, hall: 1, roof: 'flat', felt: '#66686a', stack: 0 },
-  // Henriksberg: mint-green render under flat roofs of pale green sheet.
-  henriksberg: { style: LAMELLA, plain: 1, foot: [3.4, '#8f8d86'], stack: 0, walls: ['#bfd3c1'], roof: 'flat', felt: '#c3d6c5', cap: '#a5c4b0' },
   // Kungsladugårdsskolan, R O Swensson 1930: yellow brick under slate, a low step with a roof of its own on the middle part.
   kungsladugardsskolan: { style: LAMELLA, plain: 1, walls: ['#c8b488'], brick: 1, hall: 4, roof: 'hipped', felt: '#6c7679', hood: [15.5, 4.6, 0.3, '#6c7679'], towers: [[-2721.1, -2468.5, 0.9, 'hood', 8.4, 9, '#86a596']], stack: 0 },
   kungsladugardsWing: { style: LAMELLA, plain: 1, walls: ['#c8b488'], brick: 1, hall: 4, roof: 'hipped', felt: '#6c7679', stack: 0 },
@@ -51,7 +49,6 @@ const HOUSES = [
   [-2721.1, 2468.5, 'kungsladugardsskolan'], [-2675.2, 2454.4, 'kungsladugardsWing'], [-2729.7, 2516.4, 'kungsladugardsWing'],
   [-1965.9, 869.5, 'stigbergNorth', 195, 1], [-1874.2, 856.2, 'stigbergsliden'], [-1849.8, 921.8, 'stigbergEastSide'],
   [-1705, 899.8, 'slidenYellow'], [-1699, 851.6, 'slidenBrown'], [-1707.3, 863.6, 'slidenLow', 44, 1],
-  [-1813.7, 831.7, 'henriksberg'],
 ];
 
 // The school's small hoods of green copper and its pale vents, in the middle of each house as in the list above; the air photo's lean of 3 m is taken off.

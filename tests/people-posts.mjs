@@ -8,7 +8,7 @@ const PLACES = [[0, 0], [471, 739], [329, 773], [-430, 985], [365, 633], [448, 9
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); if (!ok) failed++; };
 
-const city = await cityPage();
+const city = await cityPage({ looks: false });
 try {
   const { inside, seen, through, lost, guests, standing, walkers, steps, leaps } = await city.page.evaluate(async ({ places, near, leap }) => {
     const { ctx, player, land } = window.__game, P = player.position, cam = ctx.camera.position, inside = new Map(), seen = new Map(), stand = new Set(), walk = new Set();
