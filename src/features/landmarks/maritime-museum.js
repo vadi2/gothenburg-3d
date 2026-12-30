@@ -9,7 +9,7 @@ import { edges, facade, LIT, rect, UNLIT } from './facade.js';
 
 const BRICK = paint('#b0966c', 'brick'), STONE = paint('#6b6966', 'granite'), EDGE = paint('#75726d', 'step'), VOUSSOIR = paint('#72706b', 'step'), CORNICE = paint('#8b7e70', 'step'), WALL = paint('#87847c', 'granite'), COPING = paint('#9a958a', 'step'), FLAGS = paint('#98948b', 'paving');
 const SASH = paint('#2b2a2a', 0), PIPE = paint('#54392c', 0), GUTTER = paint('#3a302b', 0), RUST = paint('#40322b', 0), CORTEN = paint('#6a4a39', 0), SOIL = paint('#4b3f33', 0), POST = paint('#a9a9a6', 0), DARK = paint('#1e1c1b', 0), IRON = paint('#34383a', 0);
-const ROOF = paint('#7f9d8e', 'copper'), MIDDLE = paint('#7d8783', 'copper'), GREEN = paint('#86ad99', 'copper'), RAIL = paint('#9dbfae', 0), BRONZE = paint('#5f8876', 'bronze'), LETTER = paint('#4a8a76', 0), UNDER = paint('#4a4038', 0), JOINT = paint('#a39e94', 0), REVEAL = paint('#8fb3a4', 0);
+const ROOF = paint('#7f9d8e', 'copper'), GREEN = paint('#86ad99', 'copper'), RAIL = paint('#9dbfae', 0), BRONZE = paint('#5f8876', 'bronze'), LETTER = paint('#4a8a76', 0), UNDER = paint('#4a4038', 0), JOINT = paint('#a39e94', 0), REVEAL = paint('#8fb3a4', 0);
 const DRY = ['#a08a5c', '#8b7650', '#6f5b40', '#7e7a4c'].map((h) => paint(h, 0));
 
 const MAIN = rect(-26, 34.4, -13.7, 16.5), LINK = rect(-32, -25.8, -1.1, 5.3), WEST = rect(-39.8, -31.6, -6.9, 10.7), HALL = [-8.9, -0.1, 16.5, 20.1]; // HALL: the entrance
@@ -46,7 +46,7 @@ const thin = (d, list, hex) => {
   }
 };
 
-/** Low slopes all round up to a raised block in the middle, whose own hipped roof stands inside a sunk gutter. All of it copper, green for longer on the outer slopes.
+/** Low slopes all round up to a raised block in the middle, whose own hipped roof stands inside a sunk gutter. All of it copper.
  * Not to be seen from the street: the plan is off the city's aerial photo of 2025, the heights above the eaves are a guess. */
 function roof(p, f) {
   const [x0, x1, z0, z1] = [-26.95, 35.35, -14.65, 17.45], EAVES = TOP + 0.84;
@@ -59,7 +59,7 @@ function roof(p, f) {
   const [a, b, c, d] = middle;
   p.block(block[0], block[1], EAVES, RIM, block[2], block[3], ROOF);
   p.block(a - 0.4, b + 0.4, RIM - 0.3, RIM + 0.03, c - 0.4, d + 0.4, GUTTER);
-  p.block(a, b, RIM, RIM + 0.3, c, d, MIDDLE); f.hip(a, b, c, d, RIM + 0.3, RIM + 2.9, MIDDLE, { over: 0, end: 7.8 });
+  p.block(a, b, RIM, RIM + 0.3, c, d, ROOF); f.hip(a, b, c, d, RIM + 0.3, RIM + 2.9, ROOF, { over: 0, end: 7.8 });
 }
 
 /** The main block: fourteen bays to the park and to the river, seven at the ends. */
