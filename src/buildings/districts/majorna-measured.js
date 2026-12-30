@@ -13,12 +13,12 @@ const HOUSES = [
   [-2593.7, 998.7, 'fishTradeHall', '#7c888e', [block('dull', 0.9, -2607, 1000.5, -2586, 995, -2583, 1004.6, -2604.2, 1010.2)]], [-2562.9, 988, 'fishTradeHall', '#76838a'], [-2543, 984.2, 'fishTradeHall', '#76838a'], [-2524.4, 980.6, 'fishTradeHall', '#727f87'],
   [-2507.9, 973.4, 'fishTradeHall', '#dfe0d9'], [-2489.9, 968.6, 'fishTradeHall', '#8f9797'], [-2424.7, 930, 'fishTradeHall', '#7f8788'], [-2419.9, 941.4, 'fishTradeHall', '#626c75'],
   [-2327.7, 879.1, 'fishTradeHall', '#7e8b8f', [cells(4, 0.5, 0, 14, 6), cells(4, 1, 7, 14.8, 12.8), cells(4, 19, 0.8, 26.4, 6), cells(4, 29.2, 0, 38.4, 6), cells(4, 42, 0, 50.4, 6), cells(4, 53.2, 0, 61.6, 6), cells(4, 63.4, 0, 73.4, 6),
-    ...[15.8, 29.8, 43.8, 57.8].map((u) => cells(4, u, 7, u + 13.2, 12.8)), cells(5, 32.4, 14, 42.4, 20.6),
+    ...[15.8, 29.8, 43.8, 57.8].map((u) => cells(4, u, 7, u + 13.2, 12.8)), cells(5, 31, 16.6, 37.4, 23.6),
     { at: [-2292.6, 871.4, -2285.4, 867.3, -2279.4, 877.8, -2286.6, 881.8], skin: 'soot', walls: 0.14, rows: 9, fill: 0.8 }]],
   [-2293.4, 858.1, 'fishTradeOffice', '#dddccb', [{ at: [-2301.2, 855.9, -2291.3, 850.2, -2285.7, 860.1, -2295.6, 865.8], skin: 'link', walls: 0.3, rise: 2, hip: 0.5 }]],
   [-2920, 1505.7, 'kustenHotel', '#dbe2e5', undefined, 4.5], [-2915.2, 1504.6, 'kustenHotel', '#5d666d', undefined, 6.6],
   [-2667.4, 2943.5, 'churchyardHouse', '#4a5058', undefined, 28.1], [-2658.1, 2956.4, 'churchyardHouse', '#a9aba7', undefined, 28],
-  [-2565.3, 3406.4, 'svalebohus', '#6f7b85', undefined, 45.1], [-2592.9, 3439.7, 'svalebohus', '#6a5c52', undefined, 46],
+  [-2565.3, 3406.4, 'svalebohus', '#6f7b85', undefined, 46.5], [-2592.9, 3439.7, 'svalebohus', '#6a5c52', undefined, 48.9],
   // the houses beside the hotel on Karl Johansgatan: orange tiles round a flat red middle, and two with green copper and many dormers
   [-2917.9, 1547.6, 'kustenCorner', '#c4794c'], [-2903.9, 1531, 'kustenCopper', '#a9c8b9'], [-2896, 1514.4, 'kustenCopperBrick', '#a9c8b9'],
   // the red brick office on Skärgårdsgatan: green copper on its north-western corner, white sheet on the rest, higher along the east

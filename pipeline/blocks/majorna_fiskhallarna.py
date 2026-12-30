@@ -1,4 +1,4 @@
-# The fish market and the halls beside it on the quay at Fiskhamnen, 340 m long, are one outline on the map: its ten parts, cut along the city's survey of the roofs (CC0), with the heights it gives
+# The fish market and the halls beside it on the quay at Fiskhamnen, 340 m long, are one outline on the map: its ten parts, cut along the city's survey of the roofs (CC0), with the heights it gives. Its name puts it after majorna.py, which makes the outline it cuts.
 # (the quay lies 2 m over the sea there, 0 in the game). The gate in the east is the one with the pyramid.
 LEVEL = {"e": 1, "g": 1, "rs": "flat"}
 BLOCKS = [
