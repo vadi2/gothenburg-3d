@@ -203,6 +203,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [parks-and-liseberg.md](parks-and-liseberg.md) | The pond in Slottsskogen is a dark mirror beside an apricot house; paths without edges; the Botanical garden's beds; Liseberg's gate, round hall and harbour close up; a crooked tower in Lundby |
 | [slottsskogen-parts.md](slottsskogen-parts.md) | Slottsskogen's hills, zoo and west: woods of oak and maple where the game has birches, pines that are limes, a lone poplar, an orchard with single seats on posts, a brook between edges of rusty steel, an old ski jump |
 | [playgrounds-and-small-places.md](playgrounds-and-small-places.md) | Plikta's blue plank whale; the paddling pool Plaskis; the seminary and its cherries; Röhsska's brick; a yard among landshövdingehus |
+| [vagmastareplatsen-wieselgrensplatsen.md](vagmastareplatsen-wieselgrensplatsen.md) | Two squares on Hisingen from above: what is paved, the market hall's planted roof, the tram loop with its curved hedges, a church's car park |
 | [hotel-eggers.md](hotel-eggers.md) | Hotel Eggers on Drottningtorget: both fronts, colours, roof, veranda; the gable house and the brick hotel west of it; the iron bridge and the canal in front |
 | [gotaplatsen-pier-scandinavium.md](gotaplatsen-pier-scandinavium.md) | Hotel The Pier's black glass and dark red; Götaplatsen at dusk; Scandinavium's square; Folkteatern at night; a passage and its yard |
 | [torget-library-kuggen.md](torget-library-kuggen.md) | Gustaf Adolfs torg's north side and statue; the city library and theatre; Kuggen's real pattern; Gothia Towers' tops; the museum ships' quay; Magasinsgatan's corner house |
@@ -411,7 +412,8 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Lundbyleden | -200,-1916 | Better since #451, bushes and birches since #579; no outer guard rails | highways |
 | Lindholmen | -1893,-86; -1905,20 | The hill has more trees, normal lamps now; the rock behind the car park is there | trees, walls, roofs, furniture |
 | Lindholmen's dock | -1430,90, 5 m up | Blue-green glass is there; the metal church since #1350; missing: the overhang, the plank deck | hisingen-compared |
-| Kvillebäcken's market hall | -1300,-1500, 7 m up | Right since #846; stalls and parasols are there now | hisingen-compared |
+| Kvillebäcken's market hall | -1300,-1500, 7 m up | Right since #846, stalls and parasols are there now; its roof is planted in reality, the ground round it paved (row 264) | hisingen-compared, vagmastareplatsen-wieselgrensplatsen |
+| Wieselgrensplatsen's tram loop | -1893,-1505 | A meadow; real a paved square with curved hedges (row 265) | vagmastareplatsen-wieselgrensplatsen |
 | Slottsskogen's big pond | -1235,2574 | Flat grey-green water in Standard; alders since #1136, the restaurant right since #833 | parks-and-liseberg |
 | Liseberg's gate and round hall | 1446,1112; 1440,1205 | Hall right since #876, gate since #1010; trees frame both; the booths' planted roofs and the floor behind are missing (row 182) | parks-and-liseberg, busy-places-from-above |
 | Putsegården, Lundby | -3245,-605 | Right since #978 | parks-and-liseberg |
