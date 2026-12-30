@@ -26,8 +26,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-690, 3775) 10 x 110 m: in the game a smooth, blurred grey-green band with a jagged grey edge lies across the slope like a plastic sheet; in the photo a brown slope with heather and narrow ridges of rock.
 - (1060, 3980) 10 x 220 m: in the game a smeared grey-green band runs dead straight along the ridge from 975,3900 to 1135,4060, with a thin stone edge; in the photo (2021) a broad slope of rough rock with small pines.
 
-## T02, T46: trees, parks, playgrounds, cemeteries, allotments (6)
-- (-640, 2110) 250 x 200 m: the hill above Per Dubbsgatan: in the game scattered round trees on an even green and red-brown carpet; in the photo close wood and heath with rock showing in many places.
+## T02, T46: trees, parks, playgrounds, cemeteries, allotments (5)
 - (1890, 2530) 100 x 130 m: in the game allotments are sheds, hedges and a few beds on one lawn; in the photo every plot is densely filled with beds, hedges, fruit trees, greenhouses and paths.
 - (-1150, 3465) 50 x 80 m: allotments: in the game about 25 square plots like a chessboard, apart from each other on a lawn; in the photo over 100 narrow plots, dug and dark, with sheds, barrels, fences.
 - (-180, 3110) 250 x 250 m: Änggårdsbergen: in the game tiny dark bushes (3 m across) far apart on bright green ground; in the photo a closed pine wood with crowns of 6-8 m and no green ground at all.
