@@ -112,7 +112,9 @@ export default {
       // Nor on the road in a cutting, which is dug wider than the road on the map.
       // Nor inside a house just beyond the map: those came while the trees were being planted, which waited for them.
       while (ctx.furniture && !ctx.furniture.done) yield true; // ends the turn
-      const { room, placed } = ctx.furniture ?? {}, trees = [];
+      for (let i = 0; i < PATIENCE && ctx.streetDetails && !ctx.streetDetails.pavedAt; i++) yield true;
+      const { room, placed } = ctx.furniture ?? {}, trees = [], pavedAt = ctx.streetDetails?.pavedAt;
+      if (pavedAt) for (const t of planted) if (t.onStrip) { onStrip(t, pavedAt); yield; }
       for (const [i, t] of planted.entries()) {
         if (i % 500 === 499) yield;
         if (ctx.besideHedges && !ctx.besideHedges(t)) continue; // those just beyond the map: outskirts.js
@@ -477,7 +479,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     if (ROW[kind]) { // kept alike, so the lot has little to say
       const [size, sunk, wide, fork] = ROW[kind], stood = trees.length;
       add(spot[0], spot[1], LINDEN, size * (0.96 + rand() * 0.08));
-      if (trees.length > stood) Object.assign(trees[stood], { sunk, wide, fork, tint: rand() * 0.45 });
+      if (trees.length > stood) Object.assign(trees[stood], { sunk, wide, fork, tint: rand() * 0.45, onStrip: kind === 'avenue' });
       continue;
     }
     if (kind === 'belt' && !tall(mx, mz)) continue; // added between the mapped ones: only where crowns were measured
@@ -599,6 +601,17 @@ function valueNoise(rand) {
 }
 
 // ---------- Drawing ----------
+
+/** Moves a tree at the edge of a raised strip onto it, by at most a metre: its trunk stood half over the edge, on the lower asphalt beside its own pit. */
+function onStrip(t, pavedAt) {
+  const r = STEM[LINDEN] * t.s + 0.15;
+  const on = (x, z) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].filter(([i, j]) => pavedAt(x + i, z + j) > 0).length;
+  if (on(t.x, t.z) % 5 === 0) return; // wholly on it or wholly beside it
+  for (let d = 0.2; d < 1.1; d += 0.2) for (let a = 0; a < 6.2; a += Math.PI / 6) {
+    const x = t.x + Math.sin(a) * d, z = t.z + Math.cos(a) * d;
+    if (on(x, z) === 5) { t.x = x; t.z = z; return; }
+  }
+}
 
 /** Group trees into tiles, with their instance data packed contiguously per tile. */
 function* buildTiles(ctx, trees) {
