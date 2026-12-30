@@ -61,7 +61,7 @@ const ENDS = [
   [[-92.9, 20.3], [-92.9, 30.5], [-93.6, 28]], [[110.3, 20.6], [110.7, 31], [110.5, 27.7]], [[-71, 80.8], [-64.7, 90], [-68.9, 85]], [[64.4, 78.5], [64.7, 86.2], [64.5, 82.4]],
   [[-4, 141], [5.8, 141.2], [0.8, 141.3]], [[-12.5, -79.1], [-12.5, -91.3], [-13.2, -80.8]], [[30.2, -92.3], [29.8, -79.1], [30.2, -85.6]],
 ];
-const TRADES = ['mode', 'mode', 'optiker', 'mode', 'elektronik', 'jarn', 'mode', 'apotek', 'kafe', 'bok', 'mode', 'leksaker', 'livs', 'frisor', 'mode', 'snabbmat', 'blommor', 'bank', 'cykel', 'resa'];
+const TRADES = ['mode', 'mode', 'optiker', 'mode', 'elektronik', 'inredning', 'mode', 'apotek', 'kafe', 'bok', 'mode', 'leksaker', 'livs', 'frisor', 'mode', 'snabbmat', 'blommor', 'bank', 'cykel', 'resa'];
 
 export default {
   name: 'nordstan-inside',

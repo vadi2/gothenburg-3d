@@ -19,6 +19,7 @@ import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
 import { SLAB_JOINTS } from './street-surfaces.js';
 import { wornStreets } from '../core/worn-streets.js';
+import { islandTop, layIsland, trafficIslands } from './street-islands.js';
 import { createWear, pavementTexture, LIFT, PAVE } from './street-wear.js';
 import { miter } from '../core/ribbons.js';
 import { paintLaneBikes, paintPathSymbols } from '../core/bike-lanes.js';
@@ -56,17 +57,17 @@ export default {
   name: 'street-details',
   order: 50,
   async init(ctx) {
-    const [{ segments }, { landuse }, { points }, { places }, { walls }, { buildings }] = await Promise.all([ctx.load('roads'), ctx.load('landuse'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls'), ctx.load('buildings')]);
+    const [{ segments }, { landuse }, { points }, { places }, { walls }, { buildings }, islands] = await Promise.all([ctx.load('roads'), ctx.load('landuse'), ctx.load('furniture'), ctx.load('places'), ctx.load('cemetery-walls'), ctx.load('buildings'), ctx.load('traffic-islands').catch((e) => { console.warn('traffic-islands.json:', e.message); return { islands: [] }; }).then(trafficIslands)]);
     const group = new ctx.THREE.Group();
     group.name = 'street-details';
     ctx.scene.add(group);
     // Asked for here and not in setup(), which may run after the photos have been loaded. Covers street-wear.js too.
-    const photo = ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs', 'asphalt-new']);
+    const photo = ctx.materials.use(['granite-slabs', 'setts', 'concrete-slabs', 'asphalt-new']), lawn = ctx.materials.cover(new ctx.THREE.MeshLambertMaterial({ vertexColors: true }), 'lawn'); // on an island
     const stone = ctx.materials.cover(clearLens(new ctx.THREE.MeshLambertMaterial({ vertexColors: true })), 'concrete'); // granite bollards: the grain of a cast wall
     cadParts(ctx); // its photos too
 
     let tiles = null, props = null;
-    const state = (ctx.streetDetails = { done: false, laid: 0 }); // tram-platforms.js waits for this
+    const state = (ctx.streetDetails = { done: false, laid: 0, islands }); // tram-platforms.js waits for this
     function* setup() {
       const streets = yield* streetIndex(ctx, segments);
       const worn = yield* wornStreets(segments, landuse);
@@ -96,6 +97,7 @@ export default {
       };
       /** How high the kerbs and pavements at x,z are above the ground, 0 where there are none. No tile has to be there for it: cafés put their tables on it. It still counts the scraps that kerbRuns leaves out: no table stands there. */
       state.pavedAt = (x, z) => {
+        if (islands.at(x, z)) return islandTop(ctx, x, z, ROAD_Y);
         let top = roundCorner(ctx, streets, crossings, x, z)?.y ?? 0;
         const open = streets.cornerAt(x, z);
         if (open && cornerWalk(ctx, streets, crossings, open)) return top;
@@ -113,7 +115,7 @@ export default {
         return top;
       };
       yield;
-      tiles = yield* createTiles(ctx, group, streets, crossings, photo);
+      tiles = yield* createTiles(ctx, group, streets, crossings, photo, islands.list, lawn);
       yield;
       while (ctx.furniture && !ctx.furniture.done) yield true; // lamps and benches first: see elbow-room.js
       while (ctx.seating && !ctx.seating.done) yield true; // then the tables outside cafés
@@ -188,7 +190,7 @@ function* findCrossings(places, streets, signals = []) {
 }
 
 // ---------- Kerbs, pavements and zebra stripes, merged per tile.
-function* createTiles(ctx, group, streets, crossings, photo) {
+function* createTiles(ctx, group, streets, crossings, photo, islands, lawn) {
   const { THREE } = ctx;
   const key = (x, z) => `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
   const content = new Map();
@@ -196,7 +198,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
   const bucket = (x, z) => {
     const k = key(x, z);
     let t = content.get(k);
-    if (!t) content.set(k, (t = { kerbs: [], lines: [], zebras: [], streets: [], tracks: [], arrows: [] }));
+    if (!t) content.set(k, (t = { kerbs: [], lines: [], zebras: [], streets: [], tracks: [], arrows: [], islands: [] }));
     return t;
   };
   for (const p of streets.kerbed) bucket((p.ax + p.bx) / 2, (p.az + p.bz) / 2).kerbs.push(p);
@@ -209,15 +211,16 @@ function* createTiles(ctx, group, streets, crossings, photo) {
   for (const c of crossings.list) bucket(c.x, c.z).zebras.push(c);
   yield;
   for (const a of yield* chevrons(ctx, streets)) bucket(...a[0]).arrows.push(a);
+  for (const o of islands) bucket(o.x, o.z).islands.push(o);
   yield;
 
   const fine = ctx.quality === 'cinematic', map = yield* pavementTexture(ctx);
   const mat = new THREE[fine ? 'MeshStandardMaterial' : 'MeshLambertMaterial']({
     ...(fine && { bumpMap: map, bumpScale: 2, roughness: 0.8 }), vertexColors: true, map, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
   });
-  const show = dissolve(ctx, mat);
+  const show = dissolve(ctx, mat), showLawn = dissolve(ctx, lawn);
   photographed(mat, photo);
-  ctx.prepare(likeMesh(mat));
+  ctx.prepare(likeMesh(mat)); ctx.prepare(likeMesh(lawn));
   const built = new Map(); // key -> Mesh | null (empty)
   let job = null;          // the tile being built: { k, d, steps }
   let whole = false;       // not see-through, as from high up
@@ -226,7 +229,7 @@ function* createTiles(ctx, group, streets, crossings, photo) {
     const src = content.get(k);
     if (!src) return null;
     // `out` is the solid kerbs and pavements, `flat` what lies on the asphalt: later things cover earlier ones.
-    const out = { pos: new NumberList(), nor: new NumberList(), col: new NumberList(), uv: new NumberList() }, flat = wear.newOut();
+    const lists = () => ({ pos: new NumberList(), nor: new NumberList(), col: new NumberList(), uv: new NumberList() }), out = lists(), green = lists(), flat = wear.newOut();
     let n = 0;
     for (const p of src.streets) { if (++n % 8 === 0) yield; wear.street(p, flat); }
     const rails = [];
@@ -253,6 +256,10 @@ function* createTiles(ctx, group, streets, crossings, photo) {
       paintCrossing(ctx, streets, c, wear, flat, ROAD_Y + LIFT);
       if (c.signal && !c.plain) stopLines(ctx, streets, c, wear, flat);
     }
+    for (const o of src.islands) {
+      if (++n % 8 === 0) yield;
+      layIsland(ctx, o, ROAD_Y, out, green, PAVE, quad);
+    }
     const made = new THREE.Group();
     made.userData.beforeTrees = !ctx.trees || ctx.baysComing;
     const over = wear.meshes(flat);
@@ -261,23 +268,25 @@ function* createTiles(ctx, group, streets, crossings, photo) {
     group.add(made);
     ctx.prepare(made, true);
     if (!out.pos.length) return made;
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(out.pos.done(), 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(out.nor.done(), 3));
-    g.setAttribute('color', new THREE.BufferAttribute(out.col.done(), 3));
-    g.setAttribute('uv', new THREE.BufferAttribute(out.uv.done(), 2));
-    const m = new THREE.Mesh(g, mat);
-    m.name = 'pavements'; // terrain-grass.js looks for it: without it grass from under the slabs grows out of the gutter
-    m.receiveShadow = true;
-    m.userData.read = true; // while riding, by people-floor.js
-    made.add(m);
+    for (const [o, material] of [[out, mat], [green, lawn]]) if (o.pos.length) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(o.pos.done(), 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(o.nor.done(), 3));
+      g.setAttribute('color', new THREE.BufferAttribute(o.col.done(), 3));
+      g.setAttribute('uv', new THREE.BufferAttribute(o.uv.done(), 2));
+      const m = new THREE.Mesh(g, material);
+      m.name = 'pavements'; // terrain-grass.js looks for it: without it grass from under the slabs grows out of the gutter
+      m.receiveShadow = true;
+      m.userData.read = true; // while riding, by people-floor.js
+      made.add(m);
+    }
     return made;
   }
   const drop = (made) => { if (!made) return; group.remove(made); for (const m of made.children) m.geometry.dispose(); };
 
   return {
     /** 0: nothing to see, 1: everything. */
-    fade(amount) { show(amount); wear.fade(amount); whole = amount === 1; },
+    fade(amount) { show(amount); showLawn(amount); wear.fade(amount); whole = amount === 1; },
     update(x, z) {
       const R = Math.ceil(VIEW / TILE), cx = Math.floor(x / TILE), cz = Math.floor(z / TILE);
       const missing = [];
@@ -424,6 +433,10 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   const qx = (d) => x + ex * d, qz = (d) => z + ez * d;
   const paved = paveW(p, ex, ez), near = p.hw + KERB_W / 2, mid = p.hw + paved / 2, far = p.hw + KERB_W + paved;
   if (onStreet(qx(near), qz(near), M_CUT, INSET) || ctx.bays?.mouth(qx(near), qz(near)) || ctx.inChink?.(qx(near), qz(near))) return NONE; // bays: driven into from the street
+  // A traffic island has a kerb of its own, and no pavement lies beside it.
+  const { islands } = ctx.streetDetails;
+  if (islands.near(qx(near), qz(near), 0.5)) return NONE;
+  if (islands.at(qx(mid), qz(mid)) || islands.at(qx(far), qz(far))) return KERB_ONLY;
   // The way down to an underpass is open to the sky: the pavement does not run on over it.
   const pit = (d) => { const q = ctx.trenches?.at(qx(d), qz(d), false, null, 0.3); return !!(q?.run.path || q?.run.street) && q.base - q.y > 0.3; };
   if (pit(near)) return NONE;
@@ -1045,7 +1058,9 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
       if (!ctx.nearestRoad(qx, qz, 0.6, onFoot) && !onBikeWay(ctx, qx, qz) && !ctx.inChink?.(qx, qz)) return q; // inChink: bare asphalt where streets meet
       first ??= q;
     }
-    return first;
+    // Rather on a traffic island beside it than on an island of its own.
+    const to = first && ctx.inChink?.(first.x, first.z) && ctx.streetDetails.islands.onto(first.x, first.z), on = to && { ...first, x: to[0], z: to[1] };
+    return on && room.fits(on, post(0.08)) ? on : first;
   }
 
   const signs = [];
@@ -1139,7 +1154,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
   yield;
   // A pole on the bare asphalt where streets meet stands on an island with a kerb.
   const islands = [];
-  for (const { x, z, rot } of [...signals, ...signs]) if (ctx.inChink?.(x, z) && !islands.some((q) => Math.hypot(q.x - x, q.z - z) < 1.4)) {
+  for (const { x, z, rot } of [...signals, ...signs]) if (ctx.inChink?.(x, z) && !ctx.streetDetails.islands.at(x, z) && !islands.some((q) => Math.hypot(q.x - x, q.z - z) < 1.4)) {
     const foot = thingY(ctx, x, z), up = Math.max(...ISLAND.map(([a, b]) => thingY(ctx, x + Math.cos(rot) * a + Math.sin(rot) * b, z - Math.sin(rot) * a + Math.cos(rot) * b))) - foot + 0.05; // level, and out of the streets round it at its highest corner
     islands.push({ x, z, rot, up });
   }
