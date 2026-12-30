@@ -31,7 +31,7 @@ import { farParks, waterGeometry } from '../yards/far-parks.js';
 import { LEAF } from './trees/close-up.js';
 import { hazy } from './trees/above.js';
 import { plantOnApproach } from './trees/out-there.js';
-import { GARDEN, gapsBetween, plantSingles, singleTrees } from './trees/singles.js'; // the trees outside woods, where they really stand
+import { GARDEN, forgetSingles, gapsBetween, plantSingles, singleTrees } from './trees/singles.js'; // the trees outside woods, where they really stand
 
 const HEATH = '#5d5c45';               // heather and dry grass, as terrain.js mixes them
 const CELL = 600;                      // m, what is hidden or shown as a whole
@@ -165,6 +165,7 @@ async function build(ctx, { add, pause: rest }) {
   const beside = (x, z) => byHomes(x, z) || inGrid(x, z) && (out(x, z) < BY_MAP || byGardens(x, z) || REAL.some(([x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - x, x - x1, 0), Math.max(z0 - z, z - z1, 0)) < BY_MAP));
   const groundAt = (x, z) => (inGrid(x, z) ? undefined : drawnAt(x, z)); // where the city's terrain does not reach
   ctx.edgeTrees = [];
+  ctx.whenBuilt(() => { ctx.edgeTrees = ctx.besideHedges = null; cells.clear(); forgetSingles(); }); // the lists for trees.js, and those of what is drawn here
   const singles = await singleTrees();
   await plantSingles(ctx, singles.filter((t) => (t.surveyed && t.high) || !ctx.onFarPaving?.(t.x, t.z)), { cellAt, beside, groundAt, pause, chance: rng(1987), shut: (x, z) => FELLED.has(`${x},${z}`) || atFront(x, z) || onTrack?.(x, z) || ctx.farPlayAt?.(x, z) || ROUND.some(([i, j]) => ctx.blockedAt(x + i, z + j)?.kind === 'building') });
   await sowTrees(ctx, data, cellAt, out, beside, groundAt, kept, gapsBetween(singles), pause);
@@ -178,8 +179,7 @@ async function build(ctx, { add, pause: rest }) {
   const nearby = (x, z) => inRealStreets(x, z) || out(x, z) < HEDGES_NEAR || byGardens(x, z);
   const planted = (x, z) => nearby(x, z) || hedgeTile(x, z) > 0;
   const hedges = await plantHedges(ctx, data, planted, unhedged, await outerClear(ctx, { ways: drawnWays(ctx, data), near: planted, edges, gardens, parks }, pause), pause);
-  const rows = hedgeRows(ctx.gardenHedges ?? []);
-  ctx.besideHedges = (t) => stepAside(t, rows);
+  ctx.besideHedges = besideHedges(hedgeRows(ctx.gardenHedges ?? []));
   const { lineAt, laneAt, onLane } = await farLines(data, out, byHomes, pause, surveyed);
   Object.assign(ctx, { farLineAt: lineAt, farLane: laneAt });
   ctx.farStreetAt = (x, z) => (byHomes(x, z) && onLane(x, z) && laneAt(x, z) ? LOW.top : 0); // for the wheels, bike/ground.js: ctx.heightAt is there the height of rideOnLanes, not of the lawn
@@ -233,7 +233,7 @@ async function build(ctx, { add, pause: rest }) {
       mesh.userData.noTile = true; // it is a tile already
       mesh.name = `outskirts-${kind}`;
       group.add(mesh);
-      drawn.push({ mesh, leafy, items, spruce: kind === 'spruce', all: items.length, near: shapes[kind], far: simple[kind] });
+      drawn.push({ mesh, leafy, items: leafy ? items : null, spruce: kind === 'spruce', all: items.length, near: shapes[kind], far: simple[kind] });
     }
     if (!(++n % 6)) await pause();
   }
@@ -571,9 +571,12 @@ async function plantHedges(ctx, data, near, unhedged, clear, pause) {
     if (left.size % 20 === 0) await pause();
   }
   (ctx.gardenHedges ??= []).push(...rows);
-  ctx.posts?.push({ kind: 'planting', items: rows, shade: [], parts: ({ len }) => { const r = Math.min(wide, len) / 2, a = len / 2 - r; return [[0, -a, 0, a, r]]; } });
+  ctx.posts?.push({ kind: 'planting', items: rows, shade: [], parts: hedgeBars(wide) });
   return left;
 }
+// Out here, not where they are used: a function that lives on keeps all that is at hand where it is made.
+const hedgeBars = (wide) => ({ len }) => { const r = Math.min(wide, len) / 2, a = len / 2 - r; return [[0, -a, 0, a, r]]; };
+const besideHedges = (rows) => (t) => stepAside(t, rows);
 /** A Grid of the hedges as [x0, z0, x1, z1, m from that line to the middle of a trunk at least]. */
 function hedgeRows(hedges) {
   const rows = new Grid(4);
