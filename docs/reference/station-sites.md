@@ -5,7 +5,7 @@ Seven large sites in the middle of the city, at places everybody passes: Korsvä
 Its photos are reference only (no licence given, photographer named only for some). Compared in Standard only, on e959c73e9, 30 December 2026, 14:00. Hex values are photo pixels.
 
 **When**: the tunnel opens about 2030 (w). The sites change every month; build one state, that of the end of 2026, and leave it.
-**Reuse** what the game has: hoardings, heaps, containers and cabins in `src/yards/kalleback-site.js`, cranes in `src/features/brunnsbo-cranes.js`.
+**Reuse** what the game has: a standing tower crane, `crane()` in `src/features/landmarks/halvon.js`; a crawler crane and cabins on two floors in `src/features/backa-sites.js`; heaps, containers and cabins in `src/features/kalleback-site.js` (their places in `src/yards/kalleback-site.js`).
 A pit does not have to be dug to its real depth: from the street one sees the fence, the cranes, the cabins and the top of the struts (a). From the air one sees the hole.
 
 ## Korsvägen, the pit in the square
@@ -13,14 +13,14 @@ Photos: [korsvagen-pit-2026] from 1134,1299, about 30 m up, facing yaw 45 (solve
 
 | What | Where | How |
 |---|---|---|
-| Main pit | corners 1157,1204 · 1238,1197 · 1247,1247 · 1163,1263 (m) | About 85 × 55 m. In 2025 open, with about nine **rusty orange steel struts** right across, 6 to 6.5 m apart (m). At the end of 2026 the struts are gone: **a deck of bright yellow formwork and grey steel mesh** lies high in the pit, scaffolding round it, two white tent-like stair covers at the edge, one at the south-east, one at the north (seen) |
-| Eastern pit | x 1266 to 1300, z 1179 to 1240 (m) | The other side of the road, same walls and struts; its state in 2026 not seen |
+| Main pit | corners 1157,1204 · 1238,1197 · 1247,1247 · 1163,1263 (m) | About 85 × 55 m. In 2025 open, with about nine **rusty orange steel struts** right across, 6 to 6.5 m apart (m). In December 2026 they are gone, only a rusty lattice girder runs along the eastern edge below the road. The **eastern and middle part** is covered by a deck high in the pit, bright yellow formwork, dark steel mesh in the east; the **western part** is open down to a concrete floor with blue-grey scaffolding props, stacks of yellow formwork, orange containers. White tent-like covers over the stairs, at least five: at the corners in the north-east and south-east, on the south edge and by the north-western crane (seen) |
+| Eastern pit | x 1266 to 1300, z 1179 to 1240 (m) | The other side of the road, same walls and struts in 2025. In December 2026 one sees behind it a **high wall of pale grey rock** lit by lamps, a red net fence on top, a coloured hoarding with a row of lamps at the street (seen); the pit itself is hidden |
 | Between them | x 1248 to 1265 (m) | Road and tram tracks, by the text on a **temporary bridge** (w) |
-| Two **yellow tower cranes** | feet at 1179,1194 and 1210,1262 (m) | Four splayed legs with concrete blocks on the frame; both still there in December 2026 (seen). A third at 1316,1206, yellow with a red and white jib, in 2025 (m) |
+| Three **yellow tower cranes** | feet at 1179,1194, 1210,1262 and 1316,1206 (m) | Four splayed legs with concrete blocks on the frame; all three still there in December 2026 (seen; the third's jib was red and white in 2025) |
 | Edge | all round | Sheet piles, on top a **red and white barrier**, in the evening strings of white lamps along it (seen) |
 | North of the pit | x 1150 to 1222, z 1172 to 1196 (m) | Low grey house and sheds, 2025; by the north-western crane **blue two-storey cabins** `#1b67af` and blue containers (seen, 2026) |
 | South | x 1170 to 1240, z 1260 to 1290 (m) | Yard of dark crushed stone: containers in blue, red and orange, a lorry with a concrete drum, white vans (seen) |
-| West | from 1137,1233 to 1170,1290 (m) | A long shed under grey panels, about 55 × 10 m, at the foot of the wooded slope |
+| West | from 1137,1233 to 1170,1290 (m) | A long shed under grey panels, about 55 × 10 m, with small huts at its southern end, at the foot of the wooded slope |
 
 (w): the bottom slab was finished at the end of 2024; the first part of the roof, 1,700 m³ of concrete, is cast from 12 to 29 January 2027, the whole roof is to be there in autumn 2027.
 *Game*: flat pinkish gravel with a large bright green lawn in the middle, patches of slabs and two green containers. From the street: a meadow.
@@ -49,7 +49,7 @@ Photos: [haga-sites-2026]; [rosenlund-cranes-2026], 5 March 2026, at sunrise, fa
 ## The canal by Residenset
 Photos: [canal-dam-2026], 21 September 2026, from the air, and [canal-aqueduct-2026], 10 August 2026, from the water. Positions from four fixed points in the first, good to some metres.
 - East of the road bridge the canal is **filled in and dug up over about 45 m**, from the bridge's parapet (-426,108 to -415,76) to a working deck at x about -376. The aerial photo of 2025 still shows open water.
-- **The boats go through a concrete trough**, about 20 × 10 m, round -395,96, lined with blue sheet in September; in use since 22 July 2026 (w). White concrete, a wooden deck across it.
+- **The boats go through a concrete trough**, about 20 × 10 m, round -395,96, in use since 22 July 2026 (w). White concrete outside. **From above one sees no water in it**: a wooden deck in August, blue sheet with ladders on it in September; the boats go through underneath (a).
 - South of it an **open pit** with rusty sheet piles round -406,105; north-east a heap of dark gravel round -395,85; at the eastern end a **working bridge with a yellow edge** right across the canal, about 9 m wide and 32 m long (w), and on it a yellow crawler crane, about -378,112.
 - Round it in the water a wooden beam with a **red floating barrier**; along the north quay a hoarding.
 - (w): the northern half is done, the southern half was being piled in autumn; digging goes on from spring 2027.
@@ -57,7 +57,7 @@ Photos: [canal-dam-2026], 21 September 2026, from the air, and [canal-aqueduct-2
 
 ## Liseberg's entrance
 - **Trench** along the inside of the entrance, x 1480 to 1589, z 1148 to 1188 (m): about 108 m long and 20 m wide, tilted slightly, **14 or so pale concrete beams** across, about 7 m apart, dark between them. Open in April and June 2025.
-- By the text there is a roof over the part past the dance hall, and the digging goes on under it at the end of 2026 (w); how much of the trench is still open from above then is not known to me.
+- By the text the part **past the dance hall to the river has its roof** and is dug out from below at the end of 2026 (w): that is about x 1525 to 1589 (a), so build it as a flat concrete deck. Only the western part, about x 1480 to 1525, may still be open (a). No picture of 2026 found.
 - A yellow tower crane at 1514,1153, blue and turquoise containers along the west end, a grey gravel yard between the trench and the houses to the north (m).
 - *Game*: a square of large patches of asphalt and slabs.
 
@@ -66,7 +66,9 @@ Photo [liseberg-pits-2025], 12 June 2025, from the air.
 - Site between river, street and slip road, x 1612 to 1690, z 1090 to 1170 (m), behind a pale fence.
 - **A pit full of turquoise-grey water** `#8fa096`, x 1623 to 1671, z 1146 to 1164 (m), with a floating platform; behind it to the east a dry pit with rusty struts.
 - **White tents**: 14 × 13 m at 1676,1112 and a narrow one at 1664,1115 (m); two yellow cranes at 1624,1116 and 1687,1134 (m), blue cabins, silos, containers close together.
-- *Game*: bare pale gravel. State in 2026: not seen.
+- **A second water pit** on the other bank, inside Liseberg, right at the trench's eastern end, about x 1590 to 1603, z 1151 to 1160 (m).
+- Divers were still digging in both at the end of 2026, and go on in 2027 (w), so the water is right for now.
+- *Game*: bare pale gravel.
 
 ## The music school ("Konstnärliga")
 Photo [artisten-pit-2026], 19 November 2026, from the air.
