@@ -122,6 +122,8 @@ PLACES = [
 ]
 LAYERS = {"kommunikation": ("Vägkant, ej kantsten", "Vägkant, med kantsten"), "markdetaljer": ("Mur", "Häck"), "markanvandning_p": ("Lövträd", "Barrträd")}
 SNAP, FAR, PAIR = 2.5, 6, 12  # m: a loose end of an edge goes on to the next line so near; if there is none, to one so far; else two loose ends meet
+RIM = 0.785                   # so much of a lawn's rim, at least, has an edge beside it; a crossing's less, seen on the photo for all 60 near this measure
+CROSSINGS = [(3338, -3833), (2878, -3885), (2862, -3945), (2941, -3353), (2714, -3728), (3141, -4094), (3234, -3970), (3334, -3652), (2832, -3537)]  # x, z: wide paved places with longer edges
 WIDE = 7.4                    # m: the widest path. Two edges closer to each other than this have a path between them
 LEAST = 60                    # m2: a smaller field has no rows
 PX = 2                        # pixels to a metre
@@ -183,12 +185,14 @@ def joined(lines):
 
 def paths_between(edges, land):
     """The paths in the land: what lies between two edges, without what is left along a single one."""
-    near = shapely.union_all(edges).buffer(WIDE / 2, quad_segs=4)
-    paths = near.buffer(0.05 - WIDE / 2, quad_segs=4).buffer(-0.45).buffer(0.4, join_style="mitre")
-    paths = shapely.union_all([p for p in shapely.get_parts(paths.intersection(land.buffer(1))) if p.area > 12])
-    beside = shapely.union_all(edges).buffer(1)
-    lawn = lambda h: shapely.Polygon(h).area > 12 and h.intersection(beside).length > 0.75 * h.length  # the middle of a crossing is far from every edge too, but only its corners touch one
-    return shapely.union_all([shapely.Polygon(p.exterior, [h for h in p.interiors if lawn(h)]) for p in shapely.get_parts(paths)]).simplify(0.12)
+    lines = shapely.union_all(edges)
+    beside, closed = lines.buffer(1), lines.buffer(WIDE / 2, quad_segs=4).buffer(0.05 - WIDE / 2, quad_segs=4)
+    # The middle of a crossing is far from every edge too, but only its corners touch one. Filled before what follows, which cuts the arms of a crossing apart.
+    paved = shapely.MultiPoint([(x, -z) for x, z in CROSSINGS])
+    lawn = lambda h: shapely.Polygon(h).area > 12 and h.intersection(beside).length > RIM * h.length and not shapely.Polygon(h).intersects(paved)
+    closed = shapely.union_all([shapely.Polygon(p.exterior, [h for h in p.interiors if lawn(h)]) for p in shapely.get_parts(closed)])
+    paths = closed.buffer(-0.45).buffer(0.4, join_style="mitre").intersection(land.buffer(1))
+    return shapely.union_all([p for p in shapely.get_parts(paths) if p.area > 12]).simplify(0.12)
 
 
 def packed_trees(found, land, paths, tall):

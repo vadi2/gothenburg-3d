@@ -1,13 +1,14 @@
 """Woods beyond the edge of the map that no map has, and where the woods there are pine and spruce and where oak and birch, for the ground map of public/data/outskirts.bin (T46).
 
 Usage: python3 -I pipeline/outer_woods.py [RAW_DIR] [DATA_DIR]   (defaults: data-raw public/data)
-Run after build_outskirts.py, which starts that file anew. Running it again changes nothing. Sources, both as in crowns.py: canopy heights from space (Meta and
+Run after build_outskirts.py, which starts that file anew. Running it again changes a pixel or two at most: a gap may have closed round another. Sources, both as in crowns.py: canopy heights from space (Meta and
 World Resources Institute, CC BY 4.0) and the city's photo of 2025 (CC0); some 110 squares of it more than that script needs are fetched into RAW_DIR.
 It ends at the border of Mölndal and Partille: what lies beyond stays not known.
 
 1. Where those heights show trees and the photo, which is the younger, has the look of crowns, the ground becomes wood: the surer the one is, the less the other has to be.
 2. The map only says "wood". Bits 6-7 of its pixels now say how much of the wood around is green on that photo of early spring: see MIX.
-3. The single trees of far-trees.txt that stand in a wood now, or no longer stand (FELLED), are taken out of that list.
+3. Small gaps in the woods (GAP) become wood, and what SEEN, REEDS and CLEARED say by eye is laid.
+4. The single trees of far-trees.txt that stand in a wood now, or no longer stand (FELLED), are taken out of that list.
 """
 import gzip, json, pathlib, sys, time
 from concurrent.futures import ProcessPoolExecutor
@@ -89,7 +90,7 @@ SEEN = [
     [(1670, 4130), (1820, 4130), (1822, 4160), (1800, 4195), (1770, 4225), (1735, 4225), (1690, 4190)],  # a wet thicket south of the path
 ]
 VERGE = 3                           # m from the edge of a street, a path or a house
-LEAST = 0.3                         # ha: smaller groups of trees are no wood
+LEAST = 0.3                         # ha: smaller groups of trees are no wood, but for SEEN
 GAP, ROOFED = 0.35, 0.4            # ha; a patch of meadow or rock up to that size with wood on nearly all sides is wood too, if the chance that the photo shows crowns is that high on the mean
 PATCH = 4                           # pixels: of all in such a square, 32 m wide, the bits are the same
 MIX = [0.2, 0.5]                    # share of evergreens: up to the first the bits are 1, up to the second 2, then 3. 0: not known, no wood, or trees.js has the real trees
@@ -179,7 +180,8 @@ def main(raw="data-raw", out="public/data"):
     trees = ndimage.binary_opening(trees, np.ones((3, 3)))  # a wood, not the edge of one
     within = lambda rings, x, y: shapely.contains_xy(shapely.union_all([shapely.Polygon([(a, -b) for a, b in ring]) for ring in rings]), x, y)
     inside = lambda rings: free & within(rings, x, y)
-    trees |= inside(SEEN)
+    by_eye = inside(SEEN)
+    trees |= by_eye
     cleared = within(CLEARED, x, y)
     trees &= ~cleared
     ground[cleared & (kind == WOOD) & ~real] &= ROAD
@@ -198,7 +200,7 @@ def main(raw="data-raw", out="public/data"):
     parts, _ = ndimage.label(trees | (ground & 7 == WOOD))
     big = np.bincount(parts.ravel()) * step ** 2 / 1e4 >= LEAST
     big[0] = False
-    found = trees & big[parts]
+    found = trees & (big[parts] | by_eye)
     ground[found] = WOOD  # a tree of its own (bit 5) is one of many now
 
     wood, n = (ground & 7 == WOOD) & ~real, step // crowns.FINE
