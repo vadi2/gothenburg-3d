@@ -109,7 +109,7 @@ export default {
 
     // ---------- Path graph. Segments are split where they share a vertex with another one.
     const isWalk = (s) => s.t === 'road' && (WALK[s.c] || alsoWalked(s)) && (s.tube || (!s.tu && !(s.lv < 0))) // tube: an underpass
-      && !isIndoors(s); // a glass tube 6 m up, with no floor in heightAt: they crossed the traffic below it
+      && !isIndoors(s); // upstairs, with no floor in heightAt: they crossed the traffic below
     const uses = new Map();
     const vkey = (p, i) => (p[i] + 50000) * 100000 + p[i + 1] + 50000;
     function countUses(s) {
