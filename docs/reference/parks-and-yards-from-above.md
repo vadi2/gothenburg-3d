@@ -43,7 +43,7 @@ Game: 1206,752 from 20 m up facing yaw 0. The houses: [Skånegatan](skanegatan.m
 
 Built on 30 December (`src/yards/slab-floors.js`): floor, net, turf, seats and planted strips. Left: the two small goals, and larger trees.
 
-## The schoolyard at Masthuggsterrassen (row 193)
+## The schoolyard at Masthuggsterrassen (row 193, fixed since)
 Game: -1580,1200 from 25 m up facing yaw 320. Playground, walls, fence and the row of birches east of the pitch are there.
 
 - **The football pitch is about 46 x 22 m of turf**, corners (2021) about (-1610.4,1163.3), (-1590.6,1204.4), (-1610.6,1214.4), (-1630,1173.5), the last under trees (a). Lines, about 41 x 20 m: outline, halfway line, two penalty areas, **no centre circle**. **Its size and place are right now (T39), the circle is still there.** Before, in the game 50 x 27 m: right on its eastern side, but **about 3.5 to 5 m too far out in the west**, where trees now stand on the turf, about 4 m too long, mostly in the south, and with a centre circle.

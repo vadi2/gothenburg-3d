@@ -30,7 +30,7 @@ Right in the game then: outline, three courts, brick, four floors. The brick is 
 - **Large old trees whose crowns touch**: along the fence, along both sides and in the middle, about ten, crowns 8 to 13 m wide, some branching low into many stems. They stand close behind the fence and hang over the street. *Game*: the trees are there, in roughly the right places, but only the group in the north-east is large; the others are 3 to 5 m wide like fruit trees.
 - One straight path from the gate to the church, pale: right.
 
-## Residenset's court (-407,162; row 204)
+## Residenset's court (-407,162; row 204, fixed since)
 Game: -407,176 from 12 m up facing yaw 0; -402,190 from 40 m up. The fronts are right.
 
 - **The court's north side is pale yellow** with rows of windows, `#ebe5bd` in full sun; the west side looks the same (a: seen at a flat angle). *Game*: the palace's and the office's backs are **two blank walls without a single window**, cream and grey with a joint between them. In `residence()` the palace's back has no windows at all; the office's are placed 7.5 to 18.5 m along its back from the east end, where the east wing hides them, while the part towards the court is about 19 to 35 m along. The west wing is the street front's pale pink on all sides: its court side needs a colour of its own.
