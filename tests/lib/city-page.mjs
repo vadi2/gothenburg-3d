@@ -87,7 +87,7 @@ async function load(debug) {
     await page.evaluate(`(${quickRays})(window.__game.ctx.THREE); 0`); // 0: what it returns would undo it
     // For the tests that load a city themselves later: run-all.mjs says where to.
     if (process.env.KEEP_BAKED) writeFileSync(process.env.KEEP_BAKED, JSON.stringify(await page.evaluate(() => { const kept = window.__kept; delete window.__kept; delete window.__bake; return kept; })));
-    await pack(page); // 0.4 GB, so that loading.mjs fits beside it on a machine of 16 GB
+    await pack(page); // 0.4 GB, for the tests beside it
     await tidy(page); // of what loading left behind, 0.5 GB
     say('ready', '');
     return { page, browser: context.browser(), context, log, close };

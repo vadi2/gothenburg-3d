@@ -52,7 +52,7 @@ function createViewer() {
       b.disabled = !pictures[index + step];
     }
     pull(50);
-    if (!viewer.open) { viewer.showModal(); wipe.focus(); if (!leaving) enter(); }
+    if (!viewer.open) { viewer.showModal(); wipe.focus(); if (!history.state?.viewer) enter(); }
   }
   // On a phone the back button is how you close a picture.
   const enter = () => history.pushState({ viewer: true }, '');
@@ -60,7 +60,8 @@ function createViewer() {
     if (leaving) { leaving = false; if (viewer.open) enter(); } else if (viewer.open) viewer.close();
   });
   viewer.addEventListener('close', () => {
-    if (viewer.contains(document.activeElement) && !viewer.open) document.activeElement.blur(); // the browser itself does so only with its next frame, and keys typed until then would be lost
+    if (viewer.open) return; // opened again before this event came
+    if (viewer.contains(document.activeElement)) document.activeElement.blur(); // the browser itself does so only with its next frame, and keys typed until then would be lost
     if (history.state?.viewer && !leaving) { leaving = true; history.back(); }
   });
   after.addEventListener('load', () => {

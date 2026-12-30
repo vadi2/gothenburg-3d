@@ -158,6 +158,17 @@ async function large(name, page, asked, opener, { touch = false, place = 'Haga' 
   }));
   same(`${name}: opened again at once, it stays open`, again, [true, true]);
   await shut('Back, after that,', () => page.goBack());
+  // Both clicks at once, before the page heard of the closing: no step in the history too many, on which Back would do nothing.
+  await act(opener);
+  await viewer.waitFor({ state: 'visible' });
+  const steps = await opener.evaluate((small) => new Promise((done) => {
+    const large = document.getElementById('viewer'), were = history.length;
+    large.addEventListener('close', () => setTimeout(() => done([large.open, history.length - were]), 300), { once: true });
+    large.close();
+    small.click();
+  }));
+  same(`${name}: closed and opened in one go, it stays open`, steps, [true, 0]);
+  await shut('its button, after that,', () => act(viewer.getByRole('button', { name: 'Close' })));
   await opener.focus(); // with the keyboard: there and back
   await page.keyboard.press('Enter');
   await viewer.waitFor({ state: 'visible' });
