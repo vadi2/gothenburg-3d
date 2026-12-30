@@ -15,7 +15,7 @@ Real height in metres is **assumed** below: 3 m a floor for homes, 3.6 m for off
 | House | Centre x,z in the data | Now, m | Floors in reality | Height to use, m |
 |---|---|---|---|---|
 | **Sahlgrenska, the tall part** of the central block | -329,2800 (one outline of 19,500 m² for everything) | 19.2 | **18** | about 65, on a slab of its own; the rest of the outline 3 to 6 floors |
-| **Police headquarters**, Skånegatan 5 | 922,142 | 16.6 | **9** in the main house | about 33; the photo shows wings nearly as tall round the court |
+| **Police headquarters**, Skånegatan 5 | 922,142 | 16.6 | **9** in the main house | **26, measured**; the 33 given here before was assumed and is too high. The outline holds several buildings: [police-headquarters.md](police-headquarters.md) |
 | **Vegahemmet**, tower at Jungmansgatan | -1186,1855 | 16.6 | **11** | about 34 |
 | Vegahemmet, low part at Vegagatan | -1151,1863 | 13.9 | 4 | 13, fits |
 | **School of business**, marble tower | -298,1093 | 28.4 | **8** counted | 28.4, see [handelshogskolan.md](handelshogskolan.md) |
@@ -43,7 +43,7 @@ Vegahemmet, the police and the school of business checked again on 1a51b93, afte
 
 | Place, camera | Real | Game |
 |---|---|---|
-| **Police headquarters** 1000,208 facing west | Dark brown Helsingborg brick `#3a2f2e` in shade, nine floors. **Tight rows of narrow white-framed windows** with a slim brick pier between each, all alike. In the middle a porch two tall storeys high in pinkish stone `#7a6e68` with ten upright slots of glass. Green copper roof edge | White-grey plaster, five floors, stone ground floor with arches, wide gaps between single windows |
+| **Police headquarters** 1000,208 facing west | See [police-headquarters.md](police-headquarters.md), which corrects what stood here: the windows are not all alike, but wide and narrow ones mixed, and the porch has eleven slots | White-grey plaster, five floors, stone ground floor with arches, wide gaps between single windows |
 | **Scandinavium** 1132,850 facing east | **Grey** upright corrugated sheet `#64676b` to `#82858a` between **white** concrete posts `#919398` that run from ground to roof, white swept rim, high at one side and low at the other. A low white entrance wing with a curved glass roof in front | Fixed (#582): grey upright sheet, pale posts, the swept rim, the white entrance house with its glass roof |
 | **Rosenlund** -602,698 facing north | **White Carrara marble** grid `#acaeaa` to `#d5d6d2`, deep square windows, dark. Arcade at the foot. Dark set-back attic `#2b3541`, a dark glass stair where the house bends | Beige concrete, light windows flush with the wall, shop fronts with striped awnings |
 | **NK** 94,133 facing southeast | Nearly **closed** wall of polished grey-red labradorite `#64605e`, only a few tall narrow windows in pairs, glazed ground floor, a long pale green canopy, a glazed top floor with white awnings | Glass bands from side to side, one part in red brick, eight small shops |
