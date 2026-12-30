@@ -5,14 +5,15 @@
 // Local frame: +x along the main stand to the south-east, +z out of it towards Skånegatan, y = 0 at the ground in front of it.
 import { C, paint } from '../../core/landmark-kit.js';
 import { ROOM, UNLIT, LIT } from './facade.js';
+import { HOUSE_SOLIDS, serviceHouses } from './ullevi-houses.js';
 
-const FELT = paint('#55504e', 'roofing'), RIB = paint('#a9a6a2', 0), SOFFIT = paint('#c2c4c6', 0), UNDER = paint('#9fa3a8', 0), RISER = paint('#b5b1aa', 0);
+const FELT = paint('#5b6670', 'smooth'), FELT_MAIN = paint('#7b8892', 'smooth'), RIB = paint('#a9a6a2', 0), SOFFIT = paint('#c2c4c6', 0), UNDER = paint('#9fa3a8', 0), RISER = paint('#b5b1aa', 0);
 const WHITE = paint('#dad9d3', 'ochre'), LEG = paint('#d0cfca', 'ochre'), PYLON = paint('#e4e6e3', 'ochre'), LINE = paint('#3b6fa8', 0), BLUE = paint('#38597f', 0);
 const SEAT = paint('#2f5f85', 52), YELLOW = paint('#8d9a55', 52), STAIR = paint('#98948c', 0), DECK = paint('#85817b', 0), MOUTH = paint('#4a4a4a', 0);
 const CABLE = paint('#c9cccb', 0), STEEL = paint('#a8adae', 0), PALE = paint('#c9c4b4', 0), LAMP = paint('#e8ecee', 42);
 const TRACK = paint('#93493c', 0), LANE = paint('#d9cfc6', 0), GREEN = paint('#3f5f4b', 0), MIRROR = paint('#c3cace', 'pane'), POLISHED = paint('#cdd2d4', 'gold'), BASIN = paint('#87827a', 0);
 
-const MID = [1221, 143], K = Math.SQRT1_2;
+export const MID = [1221, 143], K = Math.SQRT1_2;
 /** Map metres (x east, z south) to the local frame. */
 const loc = (x, z) => [(x - MID[0] + z - MID[1]) * K, (z - MID[1] - x + MID[0]) * K];
 // The roof's outer edge: the old ring from the south-east round the main stand to the north, and the extension from there back.
@@ -85,7 +86,7 @@ export function stadium(p, f, drop, ground = () => 0, quality = 'standard') {
     const tilt = (u, v) => { const [s0, y0] = u(a), [s1, y1] = v(a); return [out[0] * (y0 - y1), s1 - s0, out[2] * (y0 - y1)]; };
     // Roof: felt, its edges, the underside.
     const eave = (n) => [n.D, n.top], lip = (n) => [n.in, n.lip];
-    strip(FELT, eave, lip, UP);
+    strip(a.o[1] > 0 && a.top > 15 ? FELT_MAIN : FELT, eave, lip, UP); // paler over the main stand
     strip(SOFFIT, (n) => [n.D, n.top - 0.55], (n) => [n.in, n.lip - 0.55], DOWN);
     strip(WHITE, (n) => [n.D, n.top - 0.55], (n) => [n.D, n.top - 0.14], out); strip(LINE, (n) => [n.D, n.top - 0.14], eave, out);
     strip(RIB, (n) => [n.in, n.lip - 0.55], lip, inw);
@@ -224,8 +225,8 @@ function track(f, ground) {
   });
 }
 
-const BALL = [6, 131], STAIRS = [-15, 15], POLES = Array.from({ length: 10 }, (_, i) => [-27 + i * 6, 121]);
-/** In front of the main stand: two straight stairs, flagpoles, and a polished steel ball on a round basin. */
+const BALL = [6, 131], STAIRS = [-15, 15], POLES = Array.from({ length: 6 }, (_, i) => [-11.3 + i * 3.6, 117.6 + i * 0.25]);
+/** In front of the main stand (the service houses there: ullevi-houses.js): two straight stairs, flagpoles, and a polished steel ball on a round basin. */
 function square(p, f, bar, ground, steel) {
   for (const x of STAIRS) {
     const y1 = 5.2, z1 = 93.5, y0 = ground(x, 107), n = Math.max(6, Math.round((y1 - y0) / 0.17)), z0 = z1 + n * 0.36;
@@ -264,5 +265,6 @@ export const STADIUM_SOLIDS = [
 ];
 
 export default [{
-  name: 'Ullevi', at: [1112, 172], also: [[1310, 130], [1150, 170]], open: true, hollow: true, origin: MID, heading: -45, door: [0, 112], solids: STADIUM_SOLIDS, build: stadium,
+  name: 'Ullevi', at: [1112, 172], also: [[1310, 130], [1150, 170]], covers: [[1111, 197]], open: true, hollow: true, origin: MID, heading: -45, door: [0, 112], solids: [...STADIUM_SOLIDS, ...HOUSE_SOLIDS],
+  build(p, f, ...rest) { stadium(p, f, ...rest); serviceHouses(p, f); },
 }];

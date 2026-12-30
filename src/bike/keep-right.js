@@ -7,8 +7,10 @@ const CARS = new Set(['primary', 'secondary', 'tertiary', 'unclassified', 'resid
 
 /** Where the middle of the way to ride is, m to the right of the drawn line: cycle paths have a side to walk on. */
 const rideOff = (seg) => (seg.way && dividedPath(seg.way)?.ride.off) || 0;
+/** A cycle path where everybody rides the way it is drawn. */
+const oneWay = (seg) => (seg.cls === 'cycleway' || seg.cls === 'path') && !!seg.way?.ow;
 /** Metres right of there. Squares, footpaths and narrow lanes: the middle. */
-const outBy = ({ cls, width, way }) => (cls === 'cycleway' ? (way && dividedPath(way)?.ride.w || width) / 4 : CARS.has(cls) ? width / 2 - KERB : 0);
+const outBy = ({ cls, width, way }) => (cls === 'cycleway' ? (way?.ow ? 0 : (way && dividedPath(way)?.ride.w || width) / 4) : CARS.has(cls) ? width / 2 - KERB : 0);
 
 /** The other half of a divided street. The data has no one-way tags, but both halves are drawn in driving
  *  direction (traffic.js relies on it too): the other one runs the opposite way, on the left, within 30 m. */
@@ -36,13 +38,13 @@ function mergedInto(ctx, r, free) {
 export function keepRight(ctx, r, facing, free, parked = () => null) {
   r = mergedInto(ctx, r, free);
   let heading = r.dir;
-  if (facing !== null && Math.cos(facing - r.dir) < 0) {
+  if (facing !== null && Math.cos(facing - r.dir) < 0 && !oneWay(r.seg)) {
     const o = otherHalf(ctx, r);
     // Not against the traffic: over to the half that goes your way.
     if (o && free(o.x, o.z, o.dir)) { r = o; heading = o.dir; } else heading += Math.PI;
   }
   const middle = rideOff(r.seg) * Math.sign(Math.cos(heading - r.dir));
-  for (let out = outBy(r.seg); out > 0.3; out -= 0.5) {
+  for (let out = outBy(r.seg); out > 0.3 || (!out && oneWay(r.seg)); out -= 0.5) {
     const x = r.x - Math.cos(heading) * (middle + out), z = r.z + Math.sin(heading) * (middle + out);
     if (ROW.some((d) => parked(x + Math.sin(heading) * d, z + Math.cos(heading) * d, BESIDE))) continue; // beside the row, not in a gap of it
     // Room to set off, too: not right behind a post or a corner.

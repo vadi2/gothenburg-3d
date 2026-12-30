@@ -19,7 +19,7 @@ const OFF = 0.07;          // m between feet and ground that counts as wrong; sl
 const MAX_SHARE = 0.1;     // share of the people who may be wrong: some are halfway up a kerb
 const MAX_GROUND = 0.02;   // share of the grid that may be wrong: a café chair stands on it, or an edge runs through it
 const ORIGIN = [6, 12], HEAP = 8; // Gustaf Adolfs torg, beside x = z = 0; more people than this in one square metre is a heap
-const CAFE = [545, 800], SEEDS = 24, REACH = 0.2; // Avenyn; so many ways to sit for each guest; m from the wrist to the glass at most
+const CAFE = [545, 800], SEEDS = 24, REACH = 0.2, IN_LEG = 0.07; // Avenyn; so many ways to sit for each guest; m from the wrist to the glass at most; m above the middle of a thigh where a wrist is inside the leg
 const ANKLE = [0.05, 0.16], LEAN = 0.15; // m from the ground to the lower ankle; m between the neck of who leans back most and who leans forward most
 const LIPS = [0.147, 0.165]; // m from the head joint, inside the neck, forwards to the glass at the lips
 const PICNICS = [[-1300, 1900], [-1862, 2690]], RUGS = 40; // Slottsskogen with its playgrounds; asphalt yards between lawns; so many rugs at least for the result to mean something
@@ -270,7 +270,7 @@ try {
     return { all: all.length, sitting: sitting.length, vague, photographed, sunk, apart, slanted };
   }, [OFF, ...BENCHES]);
   // The bones of the guests near the camera, each in turn as somebody else (the seed decides how they sit).
-  const cafe = await page.evaluate(async ([[x, z], SEEDS, REACH, ANKLE]) => {
+  const cafe = await page.evaluate(async ([[x, z], SEEDS, REACH, ANKLE, IN_LEG]) => {
     const { ctx, land } = window.__game, { THREE } = ctx, step = async (n) => { for (let i = 0; i < n; i++) { ctx._update(1 / 30); if (i % 20 === 0) await new Promise((r) => setTimeout(r)); } };
     ctx.mode = 'ride';
     land(x, z);
@@ -285,7 +285,7 @@ try {
       const j = joints.indexOf(`Bip01_${name}`), o = scan.row * stride + j * 12, v = new THREE.Vector3().setFromMatrixPosition(bind.fromArray(scan.e.inverse, j * 16).invert());
       return new THREE.Vector3(...[0, 4, 8].map((r) => data[o + r] * v.x + data[o + r + 1] * v.y + data[o + r + 2] * v.z + data[o + r + 3])).applyMatrix4(body);
     };
-    const some = guests().slice(0, 8), seeds = some.map(({ p }) => p.seed), broken = [], sunk = [], far = [], leans = [], sips = [];
+    const some = guests().slice(0, 8), seeds = some.map(({ p }) => p.seed), broken = [], sunk = [], far = [], leans = [], sips = [], inLeg = [];
     let seen = 0, hands = 0, most = 0;
     for (let k = 0; k < SEEDS; k++) {
       some.forEach(({ p }, i) => { p.seed = (k + 0.5 + i / 8) / SEEDS; });
@@ -298,6 +298,10 @@ try {
         if (!data.subarray(from, from + joints.length * 12).every(Number.isFinite)) { broken.push(who); continue; }
         const up = Math.min(...['L', 'R'].map((s) => where(p, `${s}_Foot`).y)) - a[n * 16 + 13]; // the ankle
         if (up < ANKLE[0] || up > ANKLE[1]) sunk.push([who, +up.toFixed(3)]);
+        for (const s of 'LR') for (const l of 'LR') { // a wrist inside a thigh; right at the hip joint it lies in the lap or beside the body
+          const w = where(p, `${s}_Hand`), H = where(p, `${l}_Thigh`), K = where(p, `${l}_Calf`), way = K.clone().sub(H), t = w.clone().sub(H).dot(way) / way.lengthSq(), off = w.clone().sub(H).addScaledVector(way, -t);
+          if (t > 0.05 && t < 1 && Math.hypot(off.x, off.z) < 0.05 && off.y > -0.03 && off.y < IN_LEG) inLeg.push([who, `${s} in ${l}`, +off.y.toFixed(3)]);
+        }
         const neck = where(p, 'Neck'), hips = where(p, 'Pelvis'), sin = a[n * 16 + 8], cos = a[n * 16 + 10];
         leans.push(+((neck.x - hips.x) * sin + (neck.z - hips.z) * cos).toFixed(3));
         if ((p.seed * 29.3) % 1 >= 0.15 && (p.seed * 47.9) % 1 >= 0.3 && !p.scan.say && !p.scan.sip && !(g.members.length < 2 && p.glass.hand > 0)) { // the others have their hands in the lap, in the air, at the lips or, alone and with the menu on the left, at a phone
@@ -321,8 +325,8 @@ try {
       for (const { p } of drinks) p.scan.sip = 0;
     }
     some.forEach(({ p }, i) => { p.seed = seeds[i]; });
-    return { guests: some.length, seen, hands, most, broken, sunk, far, sips, leans: [Math.min(...leans), Math.max(...leans)] };
-  }, [CAFE, SEEDS, REACH, ANKLE]);
+    return { guests: some.length, seen, hands, most, broken, sunk, far, sips, inLeg, leans: [Math.min(...leans), Math.max(...leans)] };
+  }, [CAFE, SEEDS, REACH, ANKLE, IN_LEG]);
   // Drivers see the photographed people too: one of them, put on the road ahead of a car, is seen by its driver. Not always: some are about to turn off.
   const drivers = await page.evaluate(async ([x, z]) => {
     const { ctx, land } = window.__game, tried = new Set();
@@ -394,6 +398,7 @@ try {
   if (benches.slanted.length) failures.push(`${benches.slanted.length} benches do not lie along the slope they stand on: [x, z, one end higher above the ground than the other (m)] ${JSON.stringify(benches.slanted.slice(0, 8))}`);
   if (benches.apart.length) failures.push(`sitting above or below their bench: [x, z, how much higher (m)] ${JSON.stringify(benches.apart.slice(0, 8))}`);
   if (cafe.seen < 60 || cafe.hands < 20) failures.push(`only ${cafe.guests} guests at café tables, seen ${cafe.seen} times, ${cafe.hands} times with a hand by the glass`);
+  if (cafe.inLeg.length) failures.push(`guests with a hand inside a leg: ${cafe.inLeg.length}, as ${JSON.stringify(cafe.inLeg.slice(0, 8))}`);
   if (cafe.broken.length) failures.push(`guests with bones that are no numbers: ${JSON.stringify(cafe.broken.slice(0, 8))}`);
   if (cafe.sunk.length) failures.push(`${cafe.sunk.length} of ${cafe.seen} guests have their feet in the ground or in the air: [who, lower ankle (m)] ${JSON.stringify(cafe.sunk.slice(0, 8))}`);
   if (cafe.far.length) failures.push(`${cafe.far.length} of ${cafe.hands} guests have no hand by their glass: [who, wrist to glass (m)] ${JSON.stringify(cafe.far.slice(0, 8))}`);

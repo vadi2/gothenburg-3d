@@ -35,7 +35,11 @@ WHOLE = {
 }
 NOT = {  # stay as they are
     (15043, -7506, 15021, -7554),   # by (1503, 753), a corner of 15 m: what lies beside the side for bikes is planting
-    (-8321, -16180, -8846, -12320),   # Linnégatan, by (-859, 1415): kerb and measured edge lie 3.1 m apart, and the first 1.2 m is a strip of setts with trees and lamps
+    (-5940, -14908, -4608, -12423),   # Sprängkullsgatan, by (-540, 1400): no side for bikes to be seen in the photo, only slabs from wall to kerb
+}
+# One edge, and it is the line between the two sides: (m to ride, m to walk on), as wide as the photo shows them. "wk" in roads.json is the side to walk on, in dm, where it is not as usual.
+DIVIDER = {
+    (-8321, -16180, -8846, -12320): (1.9, 2.4),   # Linnégatan, by (-859, 1415): 1.2 m of setts with trees and lamps by the kerb, grey asphalt up to 3.1 m, and reddish asphalt up to the gardens
 }
 
 
@@ -51,6 +55,15 @@ def lane(edges, tree, place, middle, both=False):
     met = sorted((ray.project(q) - REACH, edges[i][1]) for i in tree.query(ray, predicate="intersects") for q in parts(edges[i][0].intersection(ray)))
     pairs = [(a, b) for (a, own), (b, too) in zip(met, met[1:]) if (own and too if both else own or too) and RIDE[0] <= b - a <= RIDE[1] and abs((a + b) / 2 - middle) <= FAR]
     return min(pairs, key=lambda q: abs((q[0] + q[1]) / 2 - middle), default=None)
+
+
+def beside_line(edges, tree, place, line, ride, to):
+    """As lane(), where the measured edge is the line itself, `line` m to the left of the middle in the game: people walk on the side `to` of it."""
+    p, (nx, ny) = place
+    ray = LineString([(p.x + nx * (line - FAR), p.y + ny * (line - FAR)), (p.x + nx * (line + FAR), p.y + ny * (line + FAR))])
+    met = [line - FAR + ray.project(q) for i in tree.query(ray, predicate="intersects") if edges[i][1] for q in parts(edges[i][0].intersection(ray))]
+    at = min(met, key=lambda d: abs(d - line), default=None)
+    return None if at is None else (at - ride, at) if to > 0 else (at, at + ride)
 
 
 def carry_on(found, kerbed):
@@ -85,13 +98,17 @@ def fix(segs, kerbs, buildings, slid=None):
         at, rows = path_room.along_it(line)
         to, w = side(s), GUESSED / 10
         walk = min(WALK, w * 0.43)
-        for both in True, False:  # where a path has two edges of its own, what lies between it and the kerb is something else
+        divided = DIVIDER.get(ends)
+        for both in () if divided else (True, False):  # where a path has two edges of its own, what lies between it and the kerb is something else
             found = [lane(edges, tree, row, -to * walk / 2, both) for row in rows]
             known = [b - a for a, b in filter(None, found)]
             if len(known) >= MOST * len(rows):
                 break
         else:
-            continue
+            if not divided:
+                continue
+            both, found = False, [beside_line(edges, tree, row, to * (w / 2 - walk), divided[0], to) for row in rows]
+            known = [b - a for a, b in filter(None, found)]
         if both:
             carry_on(found, lambda i, middle: lane(edges, tree, rows[i], middle))
             known = [b - a for a, b in filter(None, found)]
@@ -100,6 +117,9 @@ def fix(segs, kerbs, buildings, slid=None):
             continue
         if ends in WHOLE:
             walk = 0
+        elif divided:
+            walk = divided[1]
+            s["wk"] = round(walk * 10)
         else:  # as wide as there is room for beside the measured lane
             free = [walls.beside((p.x, p.y, *left), to, 9) for p, left in rows]
             beside = sorted(min(WALK, d - path_room.WALL - to * (f[1] if to > 0 else f[0])) if d else WALK for d, f in zip(free, found) if f)
