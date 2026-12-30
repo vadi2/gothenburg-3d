@@ -64,7 +64,7 @@ function yacht(m) {
 /** A coaster: bridge and engine aft, one long row of hatches, two derricks before the forecastle. */
 function cargo(m) {
   const { s, L, B, deck, rail } = m, y = deck(-L * 0.7);
-  const a = house(m, -L * 0.86, -L * 0.5, B * 0.7, y, 2.5, CREAM, CANVAS, { step: 2.2 }), b = house(m, -L * 0.72, -L * 0.48, B * 0.72, a, 2.4, CREAM, CANVAS, { step: 1.9 }), c = house(m, -L * 0.6, -L * 0.48, B * 0.8, b, 2.3, CREAM, WHITE, { step: 1.1 });
+  const a = house(m, -L * 0.84, -L * 0.5, B * 0.64, y, 2.5, CREAM, CANVAS, { step: 2.2 }), b = house(m, -L * 0.72, -L * 0.48, B * 0.72, a, 2.4, CREAM, CANVAS, { step: 1.9 }), c = house(m, -L * 0.6, -L * 0.48, B * 0.8, b, 2.3, CREAM, WHITE, { step: 1.1 });
   funnel(s, -L * 0.68, b, 4, 1.1, SEA, CREAM); mast(s, -L * 0.55, c, c + 5, CREAM);
   const N = 15, u0 = -L * 0.42, step = (L * 0.8) / N;
   s.box(u0, u0 + L * 0.8, -B * 0.55, B * 0.55, deck(0) - 0.1, deck(0) + 1.1, MOSS);
