@@ -13,7 +13,7 @@ const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${nam
 
 let city;
 try {
-  city = await cityPage();
+  city = await cityPage({ looks: false });
   const r = await city.page.evaluate(async ({ PLACES, SECONDS }) => {
     const { ctx, land } = window.__game, inside = [], met = new Map(), went = new Set();
     const pause = () => new Promise((q) => { setTimeout(q, 0); });

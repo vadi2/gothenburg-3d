@@ -17,8 +17,18 @@ export function colourRoofs(buildings, { roofs }) {
   let n = 0;
   for (const b of buildings) {
     const [x, y] = middle(b), read = found.get(key(x, y));
-    if (read) { b.rc = read.k; n++; }
+    if (read) { b.rc = b.read = read.k; n++; } // `read` stays when somebody sets another colour by hand: outOfShade() is for the photo's alone
     if (read?.w) b.wall = read.w;
   }
   return n;
+}
+
+/** The colour of a shed's roof that lay in the shade of the houses round its yard when the photo was taken, as it would be in the sun: up to 1.7 times as bright, but no
+ * brighter than 96 of 255, so that a dark roof never passes a paler one, and with less of the blue that the sky gives to shade. From 96 up a colour stays as read.
+ * Whether a dark roof lay in the shade or is dark is not known: black felt becomes dark grey. */
+export function outOfShade(hex) {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), most = Math.max(...c), lit = Math.min(96, 1.7 * most);
+  if (most >= lit) return hex;
+  const share = (lit / most - 1) / 0.7, warm = c.map((v, i) => v * (1 + [0.12, 0, -0.1][i] * share)), k = lit / Math.max(...warm);
+  return `#${warm.map((v) => Math.round(v * k).toString(16).padStart(2, '0')).join('')}`;
 }

@@ -4,11 +4,13 @@
 // after that a frame only copies the cars in view up to 250 m away; parked-far.js has those beyond. Solid for the bike through ctx.posts.
 import { flatToXZArray, distSqToSegment, pointInRing, ringBounds, rng, triangulateRings } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { lightClass } from '../core/light-rows.js';
 import { drape } from '../core/drape.js';
 import { cutHoles } from '../core/trenches.js';
 import { streetIndex } from '../features/street-index.js';
 import { inYard } from '../features/shops/yard-cafes.js';
 import { CAR_PARK_GROUND } from '../yards/karralund-lots.js';
+import { CHAPMAN_YARD, HEDEN_GARDEN } from '../yards/seen-yards.js';
 import { WORKS as LAST_WORKS } from '../yards/slatta-damm-last-yards.js';
 import { SCHOOL } from '../yards/krokslatt-courts.js';
 import { WORKS as TUVE_WORKS } from '../yards/tuve-works-yard.js';
@@ -46,7 +48,7 @@ const STRIP_MOST = 5;                    // m: no wider than this, what lies bet
 const OPEN = [[[1334, 720], [1352, 716], [1353, 700], [1378, 703], [1440, 694.5], [1453, 693], [1456, 711], [1477, 708], [1479, 742], [1457, 745], [1455, 757], [1354, 772], [1320, 768], [1320, 760], [1334, 748]]]; // Valhallagatan, south of Valhalla IP
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']), PATH_HALF = 1.3;
 
-const TRACED = [...RINGON_YARD_WORKS, ...GULLBERG_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...LAST_WORKS, CAR_PARK_GROUND, SCHOOL.flat()]; // yards where slatta-damm-yard.js and karralund-cars.js set out the cars that a photo shows, and that of a school
+const TRACED = [...RINGON_YARD_WORKS, ...GULLBERG_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...LAST_WORKS, CAR_PARK_GROUND, SCHOOL.flat(), HEDEN_GARDEN, CHAPMAN_YARD]; // yards where slatta-damm-yard.js, karralund-cars.js and bays.json set out the cars that a photo shows, that of a school, and a restaurant's garden
 
 /** What chance starts from in the street or aisle xz: its place and which way it sets off, not its number, or one more anywhere would change the cars in all that come after it. */
 const placeSeed = (h, xz) => (Math.imul(h, 31) + Math.round(xz[0]) * 8191 + Math.round(xz[1]) + Math.round(xz[2]) * 131 + Math.round(xz[3]) * 524287) >>> 0;
@@ -494,7 +496,7 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
     ctx.bayRows = found.rows; // four corners each, the last two at the back: yards/place.js plants hedges there
     lines = paintedLines(ctx, ROOM_PAINT);
     ctx.scene.add(lines);
-    const shade = found.cars.map((c) => ({ x: c.x, z: c.z, top: c.y + LIFT, w: c.type.width / 2 - 0.12, l: c.type.length / 2 - 0.1, turn: c.rot, dark: 0.88 })); // for sky-contact.js
+    const Shade = lightClass('x', 'z', 'top', 'w', 'l', 'turn', 'dark'), shade = found.cars.map((c) => new Shade(c.x, c.z, c.y + LIFT, c.type.width / 2 - 0.12, c.type.length / 2 - 0.1, c.rot, 0.88)); // for sky-contact.js
     ctx.posts.push({ kind: 'vehicle', foot: groundY, shade, items: found.cars.filter((c) => !c.onRoof), parts: barOf });
     const above = found.cars.filter((c) => c.onRoof); // roof-cars.js: the bike passes under them
     if (above.length) ctx.posts.push({ kind: 'vehicle', shade: [], items: above, parts: barOf, onDeck: true });

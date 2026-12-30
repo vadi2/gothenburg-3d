@@ -3,6 +3,7 @@
 import { outsideTunnel, tunnelIn } from '../core/tram-tunnels.js';
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { lightClass } from '../core/light-rows.js';
 import { miter } from '../core/ribbons.js';
 import { arcOf, cornersOf, inCorner } from '../core/street-corners.js';
 import { dividedPath, highwayLanes, isHighway, isRamp, KERBED, laneCount, linesOf, noPavement, roadWidth, wornLanes } from '../core/road-width.js';
@@ -34,7 +35,7 @@ export function* streetIndex(ctx, segments) {
 
 /** One entry per straight piece of street/cycleway/track at ground level. */
 function* indexStreets(segments, bridges, corners) {
-  const grid = new Grid(20), walkGrid = new Grid(20), cornerGrid = new Grid(20), round = new Map();
+  const grid = new Grid(20), walkGrid = new Grid(20), cornerGrid = new Grid(20), round = new Map(), Piece = lightClass('ax', 'az', 'bx', 'bz', 'len', 'ux', 'uz', 'hw', 'from');
   for (const c of corners) {
     c.pieces = [];
     const xs = [c.x, c.cx, c.ends[0][0], c.ends[1][0]], zs = [c.z, c.cz, c.ends[0][1], c.ends[1][1]];
@@ -74,7 +75,7 @@ function* indexStreets(segments, bridges, corners) {
         if (len < 0.01) continue;
         if (kind === CYCLE && onWalk((ax + bx) / 2, (az + bz) / 2)) { from += len; continue; } // there it has no asphalt or paint of its own, see roads.js
         const half = taper ? (taper.halves[i / 2] + taper.halves[i / 2 + 1]) / 2 : hw;
-        const p = { ax, az, bx, bz, len, ux: (bx - ax) / len, uz: (bz - az) / len, hw: half, kind, xz, i, cls: s.c, from, id: count, ramp, lines: taper?.lines[i / 2] ?? lines, lanes: taper?.lanes[i / 2] ?? lanes, driven: taper && driven ? { at: driven.at.map((d) => d * half / hw), w: driven.w * half / hw } : driven, ow: s.ow ?? 0, setts, stone: !!setts || !!carriagewayRed(s), shared: sharedStreet(s), wide: kind === MAJOR && WIDE.has(s.n) };
+        const p = Object.assign(new Piece(ax, az, bx, bz, len, (bx - ax) / len, (bz - az) / len, half, from), { kind, xz, i, cls: s.c, id: count, ramp, lines: taper?.lines[i / 2] ?? lines, lanes: taper?.lanes[i / 2] ?? lanes, driven: taper && driven ? { at: driven.at.map((d) => d * half / hw), w: driven.w * half / hw } : driven, ow: s.ow ?? 0, setts, stone: !!setts || !!carriagewayRed(s), shared: sharedStreet(s), wide: kind === MAJOR && WIDE.has(s.n) });
         if (taper) { const n = (k) => taper.lanes[k]?.lanes ?? p.lanes?.lanes; p.newLanes = n(i / 2 - 1) !== p.lanes?.lanes; p.lastLanes = n(i / 2 + 1) !== p.lanes?.lanes; }
         for (const [c, k, o] of round.get(s) ?? []) if (o.i === i / 2 + (o.dir > 0 ? 0 : 1)) { // t: the share of it where its straight kerb begins, or ends if atEnd
           const lean = (e) => o.side * half * (e[0] * p.ux + e[1] * p.uz), l0 = lean(miter(xz, i / 2)), l1 = lean(miter(xz, i / 2 + 1)); // m that its edge is ahead of its middle at both ends, where the street bends

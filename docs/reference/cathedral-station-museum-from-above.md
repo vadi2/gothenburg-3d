@@ -6,6 +6,8 @@ Shadows fall north in 2025 and north-east in 2021.
 Other places read the same way: [Lejonet, Universeum, roofs](lejonet-universeum-roofs.md), [Five parks and yards](parks-and-yards-from-above.md).
 
 ## The cathedral's roof and the ground round it (-85,295; row 199)
+**Built since** (`domkyrkan.js`): "Game" below is the state before.
+
 **On f50f6ac12** (#2574) the gravel lies in the west, in the north-east and round the choir; the south side is still lawn with a grey path, and the roof brown. On 138715f7d the gravel reaches the western part of the south side; the rest is as before.
 
 Game: -35,345 from 32 m up facing yaw 315.
@@ -17,6 +19,8 @@ Game: -35,345 from 32 m up facing yaw 315.
 - The two flat roofs beside the tower's top are green in 2021; the southern one is dark red-brown in 2025, perhaps during repairs (a). Leave them green.
 
 ## The central station's hall (380,-172; row 200)
+**Built since** (`station.js`): "Game" below is the state before.
+
 Game: 375,-85 from 42 m up facing yaw 0. The front towards Drottningtorget, its clock and its diagonal sheet are right.
 
 - **The hall behind the front has a low roof of plain grey felt** in several fields with small steps, with vents and a few small square hatches on it. South of the long strip, the side seen from the square, it is mid-grey, `#8b949c` in 2025 and `#7a8886` in 2021; north of it darker, `#3d4c57` and `#646b69`. It may be flat or slope a little to each side (a). *Game*: one large hipped roof of pale blue-grey sheet (`LEAD`), about as bright as the front's.
@@ -26,6 +30,8 @@ Game: 375,-85 from 42 m up facing yaw 0. The front towards Drottningtorget, its 
 - The white sheeting along the back of the front house in 2025 is a cover for repairs (a); not there in 2021.
 
 ## Ostindiska huset, the city museum: one court, not two (-200,75; row 201)
+**Built since** (`old-town.js`; the low building's walls and the basin's stone are guesses): "Game" below is the state before.
+
 Game: -205,135 from 48 m up facing yaw 0. The front on the canal is right, and so is green for the south, east and west wings. `old-town.js` says that its courtyards are guesses; here they are.
 
 - **There is one open court**, corners about (-231.7,69.1), (-188.7,55.8), (-182.1,80.9), (-224.4,93.3) on the map. *Game*: a wing as high as the house cuts it in two.
