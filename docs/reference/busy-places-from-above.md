@@ -2,7 +2,7 @@
 
 Read off the city's aerial photos of April 2025 and of 2021 (Ortofoto, CC0, no leaves on the trees), compared in Standard on fa01bdba5, 14:00.
 **Seen** unless marked (a) = assumed. Places in metres, x east, z south, good to about half a metre, trees to about 2 m (the middle of the crown on the trunk, not on the shadow). Colours are those of the aerial photo in sun, paler than from the ground.
-The same for four other places: [Ground of four well-known places](squares-and-gardens-from-above.md).
+The same for eight other places: [Ground of four well-known places](squares-and-gardens-from-above.md), [Four more places](gotaplatsen-drottningtorget-from-above.md).
 
 ## Brunnsparken (row 180)
 Game: 182,22 facing yaw 262; 185,55 from 25 m up facing yaw 285. The fountain "Johanna" (106.3,49.7) is right.
