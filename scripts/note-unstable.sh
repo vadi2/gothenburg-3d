@@ -11,9 +11,7 @@ if [ -z "$number" ]; then
   number=$(gh api "repos/$GITHUB_REPOSITORY/issues" -f title="$title" -f body="Each comment is one run. T22 repairs them, the most frequent first: find what depends on time or chance, and don't loosen the limit. Delete nothing here; close the issue when none is left, and the next one opens a new issue." --jq .number)
 fi
 if [ -n "${ONCE:-}" ]; then
-  said='' page=1
-  while more=$(gh api "repos/$GITHUB_REPOSITORY/issues/$number/comments?per_page=100&page=$page" --jq '.[].body') && [ -n "$more" ]; do said+="$more"$'\n'; page=$((page + 1)); done
-  lines=$(grep -vxFf <(printf '%s' "$said" | grep .) <<< "$lines") || exit 0
+  lines=$(grep -vxFf <(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$number/comments?per_page=100" --jq '.[].body') <<< "$lines") || exit 0
 fi
 body="$1, on ${GITHUB_SHA:0:9} ([run](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)):
 

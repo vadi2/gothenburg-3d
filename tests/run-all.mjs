@@ -262,7 +262,8 @@ if (process.env.GITHUB_STEP_SUMMARY) {
 // A test without a result, or with one for only some of its parts, has not passed.
 const passed = tests.filter((t) => results.filter((r) => r.test === t && r.ok).length === (PARTS[t] ?? 1)), failed = tests.filter((t) => !passed.includes(t));
 // Read by the workflow's report jobs.
-if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed${machine ? `_${machine}` : ''}=${passed.join(' ')}\nnear${machine ? `_${machine}` : ''}=${results.flatMap((r) => r.near.filter(atLimit).map((n) => `${r.test}: ${n}`)).join(' | ')}\nunstable${machine ? `_${machine}` : ''}=${unstable.join(' | ')}\nfailed=${results.filter((r) => !r.ok).map((r) => `${r.name}: ${r.why}`).join(' | ')}\n`);
+const onMachine = machine ? `_${machine}` : '';
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `passed${onMachine}=${passed.join(' ')}\nnear${onMachine}=${results.flatMap((r) => r.near.filter(atLimit).map((n) => `${r.test}: ${n}`)).join(' | ')}\nunstable${onMachine}=${unstable.join(' | ')}\nfailed=${results.filter((r) => !r.ok).map((r) => `${r.name}: ${r.why}`).join(' | ')}\n`);
 if (process.env.GITHUB_ACTIONS) for (const r of results.filter((x) => !x.ok)) console.log(`::error title=Test ${r.name} failed::${r.why}`);
 if (unstable.length) console.log(`\nUnstable: failed, and passed when they ran again alone. Something in them depends on luck or on how fast the machine is:\n  ${unstable.join('\n  ')}`);
 if (least >= 0) console.log(`Least memory free: ${least.toFixed(1)} GB`);
