@@ -1,8 +1,8 @@
-// Kungsladugårdsgatan in Kungsladugård (T39): its row houses of 1922 to 1925 home by home, cut in pipeline/blocks/kungsladugardsgatan.py, and what stands at the street's southern end.
+// Kungsladugårdsgatan in Kungsladugård (T39): its row houses of 1922 to 1925 home by home, cut in pipeline/blocks/kungsladugardsgatan.py. What stands at the street's southern end is in majorna-solar.js.
 // From the city museum's report of 2020 (docs/reference/kungsladugard-south.md) and the city's aerial photo of 2025 (CC0), which has the colour of every home's tiles. The walls have the colours of the report's
 // photos: light blue, grey-beige, blue, white, yellow, turquoise, pinkish white and black, most in lying slabs, some in upright boards. Which home has which is not known.
 import { LAMELLA, WOOD } from '../styles.js';
-import { chimneys, keepDecks, settleHouses } from './settle.js';
+import { chimneys, settleHouses } from './settle.js';
 
 const home = (style, wall) => ({ style, plain: 1, walls: [wall], roof: 'gabled', pitch: 0.72, stack: 0, lights: 0, chimneys: chimneys(0.12, 0.5).map((c) => ({ ...c, col: '#9c4a3c' })) });
 const WALLS = [[LAMELLA, '#8db0cb'], [LAMELLA, '#b9aa98'], [WOOD, '#dcd8ce'], [LAMELLA, '#5f86ac'], [LAMELLA, '#d9bd6c'], [WOOD, '#a9b9c1'], [LAMELLA, '#6fa7a2'], [LAMELLA, '#d8c4bc'], [WOOD, '#3d3e40'], [LAMELLA, '#d6d4cb']];
@@ -14,11 +14,6 @@ export const LOOKS = {
   // Skytteskogen, HSB 1942: sheet in deep yellow or grey-white. Only of the western house on its hill is it known which
   skytteYellow: hsb(YELLOW), skyttePale: hsb(PALE),
   skytteWest: hsb(YELLOW, { solar: { to: [-0.85, -0.5] } }), skytteSun: hsb(PALE, { solar: { to: [0.6, -0.8] } }),
-  // after a plan of 2008: four floors of pale yellow plaster on a foot of grey stone, solar cells on a roof that is nearly flat
-  streetEnd: { style: LAMELLA, plain: 1, fresh: 1, sober: 1, stack: 0, walls: ['#dccf9f'], foot: [1.1, '#8b8b86'], roof: 'flat', cap: '#c9cdce', deck: ['#aab3ba'], balcony: { cols: ['#e4e4df'], every: 2, to: [0.47, -0.88] },
-    works: [[-2151.8, 3115.8, -2144.6, 3119.6], [-2141.5, 3112, -2128.2, 3104.8], [-2125.8, 3103.4, -2112.6, 3096.2]].map(([x0, z0, x1, z1]) => ({ at: [x0 + 2, z0 - 3.8, x1 + 2, z1 - 3.8, x1, z1, x0, z0], skin: 'panel', walls: 0.3 })) },
-  shopHouse: { style: WOOD, seed: 6, stack: 0, walls: ['#d3b263'], foot: [3.2, '#cfcabb'], roof: 'flat', cap: '#4d535c', deck: ['#5b636d'], balcony: { cols: ['#e2e0d8'], every: 3, to: [-0.59, -0.81], both: 1 },
-    works: [[-2105.5, 3049.4, -2090.5, 3060.4], [-2097.5, 3046.2, -2084, 3056], [-2086, 3063.5, -2071.5, 3074.2]].map(([x0, z0, x1, z1]) => ({ at: [x0, z0, x1, z1, x1 - 1.4, z1 + 1.9, x0 - 1.4, z0 + 1.9], skin: 'panel', walls: 0.25 })) },
 };
 
 /** The middle of each home and the colour of its tiles in the sun. */
@@ -43,8 +38,6 @@ export function settle(buildings) {
   const own = (k) => `jahnkeHome${(k * 7 + (k >> 3)) % WALLS.length}`; // no two neighbours alike
   settleHouses(buildings, [
     ...HOMES.map(([x, z, tiles], k) => [x, z, own(k), undefined, undefined, tiles]), ...SKYTTESKOGEN.map((h) => [...h, 72, 1, SLATE]),
-    [-2124.6, 3107.3, 'streetEnd', 120, 1, undefined, 4], [-2086.4, 3060.2, 'shopHouse', 72, 1, undefined, 2],
   ], LOOKS);
-  keepDecks(buildings, LOOKS);
   for (const b of buildings) if (b.look?.startsWith('jahnkeHome')) b.rx = 1; // the ridge runs along the street, though the homes are deeper than they are wide
 }
