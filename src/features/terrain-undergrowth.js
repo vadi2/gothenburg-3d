@@ -4,7 +4,9 @@
 // placed around the rider only. Each kind is one instanced mesh that holds what is near the camera.
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { withStrips } from '../core/beyond-edge.js';
+import { pointInRing } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
+import { LEAF_FLOORS } from '../yards/park-ground.js';
 import { waiting } from '../core/spare-time.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { groundNoise } from './terrain.js';
@@ -58,8 +60,9 @@ export default {
     const ferns = make('fern', fern(THREE, level), leafy, level.ferns, false);
     ctx.sky?.onChange?.((sky) => wet.forEach((m) => m.color.setScalar(sky.rain ? 0.72 : 1)));
 
+    const swept = LEAF_FLOORS.map((ring) => ring.flat()); // leaves under a town's trees: no ferns
     const inStreet = (x, z, gap) => WIDE.some((w) => ctx.nearestRoad(x, z, w / 2 + 2 + gap, (s) => s.width >= w));
-    const free = (x, z, gap) => terrain.woodAt(x, z) > 0.9 && !terrain.rockAt(x, z) && !ctx.pitchAt?.(x, z) && !ctx.nearestRoad(x, z, CLEAR + gap) && !inStreet(x, z, gap) && !ctx.blockedAt(x, z);
+    const free = (x, z, gap) => terrain.woodAt(x, z) > 0.9 && !swept.some((ring) => pointInRing(x, z, ring)) && !terrain.rockAt(x, z) && !ctx.pitchAt?.(x, z) && !ctx.nearestRoad(x, z, CLEAR + gap) && !inStreet(x, z, gap) && !ctx.blockedAt(x, z);
     const post = (x, z) => ctx.postAt?.(x, z, 0.5); // lamps, benches, the trees beside the wood
     const garden = (x, z) => [0, 1, 2, 3, 4, 5, 6, 7].some((k) => ctx.blockedAt(x + 9 * Math.cos(k * 0.785), z + 9 * Math.sin(k * 0.785)));
     let job = null, placed = null, due = [], waited = 0;
