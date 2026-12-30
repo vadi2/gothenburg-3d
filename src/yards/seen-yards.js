@@ -33,7 +33,7 @@ export const seenPlay = (ctx) => [
 export const HEDEN_BENCHES = [[544.8, 588], [551.3, 596.5], [557.8, 605], [565.4, 615]].map(([x, z]) => [x, z, 2.25]);
 
 /** Rows of shrubs, as ctx.gardenHedges takes them (from x, z to x, z and how wide), in the beds before the red brick house in Annedal (-446, 1370). Those of the last two lay in shadow on the photo: a guess. */
-export const SEEN_SHRUBS = [[-444, 1365, -436.6, 1360.6, 2], [-443.6, 1367.4, -438.4, 1364, 1.8], [-444.4, 1370, -443.8, 1376.4, 1.8], [-442, 1370.4, -441.9, 1376, 1.6], [-447, 1386, -449.4, 1392, 2], [-444.6, 1385.4, -446.6, 1391, 1.6]].map(
+export const SEEN_SHRUBS = [[-441.9, 1366.9, -436.3, 1360.9, 1.8], [-439.7, 1367.3, -435.6, 1362.9, 1.5], [-443.2, 1370.2, -444.6, 1375, 1.4], [-442, 1371.2, -442.4, 1376, 1.5], [-447, 1386, -449.4, 1392, 2], [-444.6, 1385.4, -446.6, 1391, 1.6]].map(
   ([x0, z0, x1, z1, wide], i) => ({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, rot: Math.atan2(x1 - x0, z1 - z0), len: Math.hypot(x1 - x0, z1 - z0), wide, kind: 'shrubs', h: 0.7 + 0.5 * ((i * 0.618) % 1), luck: (i * 0.382) % 1 }));
 
 /** For traced-fences.js: walls, low walls round beds, and railings of the oval court, as the city's survey has them (Baskarta, CC0), which pipeline/plot_edges.py does not read here: dm, x east and y north; a wall's height first. */
