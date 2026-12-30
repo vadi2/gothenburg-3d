@@ -7,7 +7,8 @@ const CLAY = '#c9774f', RED = '#8f3a35', BROWN = '#6a4a44', GREY_BROWN = '#6f605
 /** Tan brick of the 1940s with a stack of balconies. */
 const tan = (balcony, sheet) => ({ style: LAMELLA, walls: ['#9a8968'], brick: 1, foot: [3.6, '#6f675c'], roof: 'gabled', sheet, balcony: { cols: [balcony], every: 2, from: 1, long: 1 } });
 /** A long block of the 1970s: brick, a pale top floor set back from the edge, a flat roof. */
-const block = (wall, balcony, more) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'flat', felt: PALE, cap: '#d9d8d0', set: [2.8, 1.6, '#c3c8c8'], balcony: { cols: [balcony], every: 3, min: 14 }, ...more });
+const TOP = 2.8; // metres of the top floor that stands back
+const block = (wall, balcony, more) => ({ style: LAMELLA, walls: [wall], brick: 1, roof: 'flat', felt: PALE, cap: '#d9d8d0', set: [TOP, 1.6, '#c3c8c8'], balcony: { cols: [balcony], every: 3, min: 14 }, ...more });
 
 export const LOOKS = {
   // Two floors of upright boards under tiles; the second house has a dark roof.
@@ -34,8 +35,8 @@ export const LOOKS = {
   // Annedal
   anSlab: block('#80563e', '#dfe2e2', { felt: '#5a5f64' }),
   anBrown: { style: LAMELLA, walls: ['#7f5a44'], brick: 1, roof: 'flat', felt: '#5f5a57', cap: '#d9d8d0', balcony: { cols: ['#d8d6cc'], every: 3, min: 14 } },
-  anYellow: block('#a59377', '#e4e5e2', { bands: { col: '#5d4a45', from: 0.16, to: 0.27 }, cap: '#3f3a38' }), // its arm on columns is a model, landmarks/annedal-slabs.js
-  anTan: block('#978060', '#cfc6a6'),
+  anYellow: block('#a59377', '#e4e5e2', { bands: { col: '#5d4a45', from: 0.16, to: 0.27 }, cap: '#3f3a38', solar: { at: [[-493.3, 1348.8, -503.7, 1388.4, 3.2, TOP], [-509.7, 1407.5, -520.3, 1447.7, 3.2, TOP]] } }), // its arm on columns is a model, landmarks/annedal-slabs.js
+  anTan: block('#978060', '#cfc6a6', { solar: { at: [[-318.8, 1341.1, -319.6, 1358.5, 3, TOP], [-319.0, 1358.8, -319.6, 1370.8, 5, TOP], [-320.8, 1371.3, -321.2, 1381.3, 3, TOP], [-320.9, 1381.5, -321.1, 1387.7, 4.8, TOP], [-325.4, 1399.6, -341.6, 1411.4, 3, TOP], [-342.6, 1411.7, -358.0, 1422.9, 3.8, TOP]] } }),
   anTiled: { style: LAMELLA, plain: 1, walls: ['#b08258'], brick: 1, roof: 'gabled', felt: CLAY },
 };
 

@@ -48,7 +48,8 @@ export const LOOKS = {
   laStriped: brick(['#8a5548'], { seed: 143, foot: [4.4, '#cdbb91'] }),
   laNational: brick(['#7a5143'], { seed: 100, sheet: null, tiles: 1, felt: '#a9634c' }),
   laRedFoot: brick(['#a99574'], { foot: [4.2, '#6b3f35'] }),
-  laAuction: brick(['#8f5344'], { seed: 104, deck: [RED] }), // its outline is too jagged for the slopes of a roof
+  laAuction: brick(['#8f5344'], { seed: 104, roof: 'gabled', pitch: 0.4 }), // its outline is cut in pipeline/blocks/andra_langgatan.py
+  laAuctionLow: later('#8f5344', { plain: 1, roof: 'flat', felt: '#6a6866', noPlant: 1 }),
   laWorkshop: later('#9a5a45', { plain: 1 }),
   laBlack: { style: PLAIN, walls: ['#3d3e40'], sheet: '#5d6265', roof: 'hipped' },
   la1985: later('#8f6f55', { roof: undefined }),
@@ -75,7 +76,7 @@ const HOUSES = [
   [-968, 851, 'laSlate'], [-942, 847, 'laWhiteOrange'], [-922, 852, 'laWhite'], [-925, 837, 'laWhite'], [-986, 863, 'laCream'], [-1006, 866, 'laOchre'],
   [-1025, 871, 'laOchre'], [-1028, 855, 'laOchre'], [-1030, 842, 'laOchre'],
   // Block 8, Skutan, south side of Andra Långgatan: yellow brick, 1870s to 1890s, one house of the 1990s; behind them the auction house of 1890.
-  [-1020, 897, 'laOchreBrown'], [-990, 899, 'laPaleRoof'], [-968, 894, 'laYellow'], [-950, 890, 'laYellow'], [-948, 922, 'laAuction'], [-990, 917, 'laLight'], [-936, 888, 'la1990'], [-918, 884, 'laYellow'],
+  [-1020, 897, 'laOchreBrown'], [-990, 899, 'laPaleRoof'], [-968, 894, 'laYellow'], [-950, 890, 'laYellow'], [-946.4, 931, 'laAuction'], [-940.5, 914.7, 'laAuction'], [-950.4, 924, 'laAuction'], [-928, 920, 'laAuction'], [-964.6, 920, 'laAuctionLow'], [-953.1, 909.1, 'laAuctionLow', 57], [-990, 917, 'laLight'], [-936, 888, 'la1990'], [-918, 884, 'laYellow'],
   // Block 10, Kryssaren: the four old houses on Andra Långgatan. The map gave them the eight floors of the offices behind.
   [-1195, 895, 'laDarkRoof', 168, 1], [-1173, 891, 'laWhiteDark', 143, 1], [-1159, 889, 'laCreamDark', 161, 1], [-1137, 893, 'laGreyRoof', 125, 1],
   // Block 7, Smacken, north side: a black house of one floor, no. 20 with three floors in ochre plaster, brick round the corner to Nordhemsgatan.

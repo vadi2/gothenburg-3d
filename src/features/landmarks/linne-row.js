@@ -302,6 +302,8 @@ function no33(p, f, drop, q, Y) {
   A.stack([[r + 0.45, H], [r + 0.3, H + 0.45], [r - 0.15, H + 1.05], [1.6, H + 1.55], [0.9, H + 1.9], [0.68, H + 2.0]], CAP);
   p.lathe([[0.62, 0], [0.56, 0.2], [0.52, 1.7], [0.82, 1.8], [0.84, 1.95], [0.6, 2.05], [0.7, 2.4], [0.55, 2.8], [0.22, 3.2], [0.14, 3.6], [0.24, 3.75], [0.05, 3.95], [0.02, 5.6]], 12, sheet('#8f9a90'), x, H + 1.9, z);
   A.faces(0.56, -2, (e, d, m) => { const P = onto(...m, e.n); f.quad(DARK, P(-0.07, H + 2.35, 0.02), P(0.07, H + 2.35, 0.02), P(0.07, H + 3.4, 0.02), P(-0.07, H + 3.4, 0.02), [e.n[0], 0, e.n[1]]); });
+  // Roof windows on the flat middle, read off the aerial photo.
+  for (const [x, z] of [[-923, 1332.5], [-920.7, 1332], [-922.5, 1334.7], [-920.1, 1334.5], [-916.8, 1333.5], [-916.3, 1336], [-916.1, 1337.5], [-919.8, 1336.7], [-914, 1346.5]]) f.block(...L(x, z), ...M.n, 1.15, EAVE + 2.9, EAVE + 3.12, 0.95, DARK);
   for (const t of [2.4, 12, 14.6]) dormer(p, f, M, t, EAVE, MINT, SASH); for (const t of [0.25, M.len - 0.2]) F.drain(t, p.ground(...at(M, t)), EAVE - 0.8, PIPE, 0.16);
   for (const [t, b] of [[2, 6], [14, 7], [26, 6]]) { const c = off(at(M, t), M.n, -b); f.chimney(...c, EAVE + 2.7, EAVE + 5, 1.3, 0.8, CHIMNEY); }
   yard(f, q, Y, SILL, SASH, LINE);
