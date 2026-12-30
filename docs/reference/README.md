@@ -262,6 +262,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [cathedral-station-museum-from-above.md](cathedral-station-museum-from-above.md) | The cathedral's roof in green and grey and the gravel all round it; the central station's low grey hall roof; the city museum's one court with what stands in it |
 | [linne-haga-majorna-from-above.md](linne-haga-majorna-from-above.md) | Linnégatan 23 to 33 roof by roof, Löjtnanten's roof and yard and Kaptenen's sheet in Haga, the paved roundabout at Linnéplatsen, the English church's grey roof and grove, Kungsladugårdsskolan's yard, a white block with dormers at Sannaplan |
 | [lindholmspiren-skateberget-sannegardskajen.md](lindholmspiren-skateberget-sannegardskajen.md) | Lindholmspiren's twelve coloured steel arches on grey setts, with places and heights, its wooden steps and the brown brick school; Lindholmsskolan's hipped roof with two towers; Lindholmens herrgård with its veranda, and where it stands; the quay and red gravel square on Västra Sannegårdskajen |
+| [liseberg-south.md](liseberg-south.md) | Liseberg between the hill and the river, from above: the pale blue coaster of 2023 point by point with its station, the flume's rocks and tent, twelve roofs in mint, orange and white, the children's garden, the old cars' track, the rapids |
 | [kopmansgatan-residenset.md](kopmansgatan-residenset.md) | The city's brick offices of 1976–78 on Köpmansgatan, front and roof; the fence and old trees of the German church's garden; Residenset's court with its garden |
 | [police-headquarters.md](police-headquarters.md) | The police headquarters on Skånegatan: which part of the block is a bar, a hall, a court or a garden; the front with its stone porch; the square Ernst Fontells plats; the foot of the violet office house on Södra Vägen |
 | [library-roof-heden-kungsparken.md](library-roof-heden-kungsparken.md) | The city library's roof on Götaplatsen with its seventy domes, eight roof lights and terrace; Heden's worn north-eastern pitch and its lamp masts; the fountain with a girl and three trolls on Floras kulle in Kungsparken |
@@ -433,6 +434,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | The yard behind Magasinsgatan | -247,479 | Right since #1157; the second flower painting and the worn asphalt are left | curiosa-artilleriet-old-library |
 | Liseberg's pool: stage, restaurant, corner towers | 1562,1206; 1478,1224 | Right since #1522 and #1552 | liseberg-inside |
 | Liseberg's old houses, Rondo, villa, mill | 1500,1247; 1548,1224; 1628,1142; 1402,1164; 1364,1203 | All built since from photos (T23) | liseberg-inside |
+| Liseberg's southern half | 1464,1421; 1556,1592; 1600,1420; 1575,1326 | A coaster missing, roofs all pale grey, garden empty, flume's end a pond (rows 236 to 242) | liseberg-south |
 | Johannebergs landeri | 1172,1218; 1161,1236 | **A plain plaster house in full view of Korsvägen**, real pale boards with a tall glass veranda (row 172) | korsvagen, liseberg-inside |
 | Liseberg's harbour | 1712,1377 | Right since #1072 | parks-and-liseberg |
 | The Palm House from the air | 598,191 | Right since #1087, the yard since #1066; the belt of trees behind is there, thinner than real | tradgardsforeningen |
@@ -519,6 +521,6 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | River and opera | -200,-640 | Water too rough and hardly mirrors anything; the opera was fixed in #406 | water, walls |
 
 ## Not covered yet
-Building sites at Gårda, the rides in Liseberg's southern half, Slottsskogen's ski-jump tower and azaleas in flower, the walls of the works in Torpa. Outside the map, so nobody needs photos of them:
+Building sites at Gårda, Slottsskogen's ski-jump tower and azaleas in flower, the walls of the works in Torpa. Outside the map, so nobody needs photos of them:
 Frölunda, Flatås, Järnbrott, Backa, Kärra, Tuve, Björkekärr (the map is x -3970 to 3760, z -2540 to 4140). Photos so far are few, mostly
 publicity pictures (tidy, good weather, edited colours), so wear and litter are probably *under*-reported.
