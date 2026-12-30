@@ -133,7 +133,7 @@ export default {
         if (run > 0.3) {
           const line = pavements.line(p, from, i, apart(s)), n = line.length / 2, xz = pooled(2 * n);
           xz.set(line);
-          const cum = new Float32Array(n);
+          const cum = pooled(n);
           for (let j = 1; j < n; j++) cum[j] = cum[j - 1] + Math.hypot(xz[2 * j] - xz[2 * j - 2], xz[2 * j + 1] - xz[2 * j - 1]);
           const m = (n >> 1) * 2, mx = n === 2 ? (xz[0] + xz[2]) / 2 : xz[m], mz = n === 2 ? (xz[1] + xz[3]) / 2 : xz[m + 1];
           const d = density(mx, mz) * mult;
@@ -921,9 +921,13 @@ export default {
             // The side they are on, else the other. Past somebody on foot also closer where it is narrow, and in the last two metres they stay on their side.
             const level = meets && ahead < 2;
             let push = null, wall = true;
-            for (const to of !meets ? [room, -room] : level ? [room, 0.65] : [room, 0.65, -room, -0.65]) {
+            // Beside a kerb they rather take the side of the houses, and rather squeeze past than step into the road.
+            const pass = (to) => [bike.x - fz * sign * to, bike.z + fx * sign * to], road = (to) => +inLane(...pass(to));
+            const kerb = meets && !inLane(bike.x, bike.z) && road(room);
+            const sides = !meets ? [room, -room] : level ? [room, 0.65] : kerb && !road(-room) ? [-room, 0.65, -0.65, room] : [room, 0.65, -room, -0.65];
+            for (const to of kerb ? sides.sort((a, b) => road(a) - road(b)) : sides) {
               const by = sign * to - base;
-              if (meets && inWay(bike.x - fz * sign * to, bike.z + fx * sign * to, -fx, -fz)) continue; // there is a wall where they would pass
+              if (meets && inWay(...pass(to), -fx, -fz)) continue; // there is a wall where they would pass
               wall = false;
               if (!tight(g, tx, tz, -fz * by, fx * by, meets ? 0.3 : undefined)) { push = by; break; }
             }

@@ -289,7 +289,7 @@
   {
    "name": "woman_01",
    "top": "#989288",
-   "legs": "#353c4a",
+   "legs": "#363d4b",
    "skin": "#bf8973",
    "hair": "#60422c",
    "sex": "f",
@@ -313,7 +313,7 @@
   {
    "name": "man_03",
    "top": "#662b28",
-   "legs": "#282e3a",
+   "legs": "#292f3b",
    "skin": "#714631",
    "hair": "#211b19",
    "sex": "m",
@@ -361,7 +361,7 @@
   {
    "name": "woman_04",
    "top": "#c3beb2",
-   "legs": "#3c4d69",
+   "legs": "#3d4e6b",
    "skin": "#c08c77",
    "hair": "#b5946b",
    "sex": "f",
@@ -374,7 +374,7 @@
   {
    "name": "woman_05",
    "top": "#663f53",
-   "legs": "#3f4046",
+   "legs": "#3f4045",
    "skin": "#bd8570",
    "hair": "#a8a59d",
    "sex": "f",
@@ -387,7 +387,7 @@
   {
    "name": "woman_06",
    "top": "#d2cfc8",
-   "legs": "#536175",
+   "legs": "#546277",
    "skin": "#cc9e84",
    "hair": "#1a1718",
    "sex": "f",
@@ -399,8 +399,8 @@
   },
   {
    "name": "man_04",
-   "top": "#4b5a48",
-   "legs": "#232b3b",
+   "top": "#4b5b48",
+   "legs": "#222b3a",
    "skin": "#c48974",
    "hair": "#8a4e2d",
    "sex": "m",
