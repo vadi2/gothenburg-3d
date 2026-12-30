@@ -4,7 +4,7 @@
 // come from the map. Guesses: the station's south and west sides, the south side and both ends of Park Central.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { edges, lid, LIT, rect, ROOM, UNLIT, wall } from './facade.js';
+import { edges, lid, LIT, LIT_HALL, rect, ROOM, UNLIT, wall } from './facade.js';
 import { at } from './school-jarntorget.js';
 
 const BRICK = paint('#afa7a0', 'brick'), COURSES = paint('#a29a93', 'brick'), GRILLE = paint('#7d7a75', 'brick'), BAND = paint('#9c9a94', 'step');
@@ -45,7 +45,7 @@ function arch(f, e, c, o, { rings = 5, step = 0.2, post, rails, n }) {
     }
   }
   const I = k(rings), g = 0.14 - (rings - 1) * step - 0.5, a = o.a - o.band, b = o.b - o.band, top = (u) => o.s + b * Math.sqrt(Math.max(0, 1 - (u / a) ** 2));
-  for (let j = 1; j + 1 < I.length; j++) f.tri(LIT, P(I[0], g), P(I[j], g), P(I[j + 1], g), [N[0], 0, N[1]]);
+  for (let j = 1; j + 1 < I.length; j++) f.tri(LIT_HALL, P(I[0], g), P(I[j], g), P(I[j + 1], g), [N[0], 0, N[1]]);
   const [x, z] = P([0, 0], g).filter((_, i) => i !== 1), bar = (u, w, y0, y1, d = 0.07) => { const [q, r] = at(e, c + u); f.block(q + x - at(e, c)[0], r + z - at(e, c)[1], ...N, w, y0, y1, d, BLACK); };
   for (let u = post; u < a; u += post) for (const q of [-u, u]) bar(q, 0.09, 0, top(q));
   bar(0, 0.09, rails.at(-1), top(0));
@@ -78,7 +78,7 @@ function side(f, e, i, { arches = [], small = [], door = [] }) {
     if (k === n) break;
     const m = u + w / 2, o = { frame: BLACK, fw: 0.05, out: 0.02, bars: [0, 0], depth: 0.3 };
     for (const [q, v] of [[0, FIRST + 0.33], [1, SECOND + 0.33]]) f.window(...at(e, m), ...N, v, w - 0.56, 3.52, { ...o, glass: hash01(seed + k * 13 + q * 41 + (k >> 2)) < 0.42 ? ROOM : UNLIT });
-    if (door.includes(k)) f.window(...at(e, m), ...N, 0.05, w - 0.56, 4.05, { ...o, glass: LIT, bars: [0, 1] });
+    if (door.includes(k)) f.window(...at(e, m), ...N, 0.05, w - 0.56, 4.05, { ...o, glass: LIT_HALL, bars: [0, 1] });
   }
   for (const { c, o, more } of arches) arch(f, e, c, o, more);
   // Low round windows of the mezzanine, seen between the piers, over screens of brick with holes.
@@ -86,7 +86,7 @@ function side(f, e, i, { arches = [], small = [], door = [] }) {
     const R = 4.5, cy = 4.2, Q = (r, q, d) => { const [x, z] = at(e, c + r * Math.cos(q)); return [x + N[0] * d, cy + r * Math.sin(q), z + N[1] * d]; }, q0 = Math.asin((MEZZ + 0.29 - cy) / R), S = 14;
     for (let j = 0; j < S; j++) {
       const p = q0 + ((Math.PI - 2 * q0) * j) / S, q = q0 + ((Math.PI - 2 * q0) * (j + 1)) / S, F = [N[0], 0, N[1]], [bx, bz] = at(e, c), B = [bx + N[0] * 0.04, MEZZ + 0.29, bz + N[1] * 0.04];
-      f.tri(LIT, B, Q(R, p, 0.04), Q(R, q, 0.04), F); f.quad(BRICK, Q(R, p, 0.12), Q(R, q, 0.12), Q(R + 0.5, q, 0.12), Q(R + 0.5, p, 0.12), F);
+      f.tri(LIT_HALL, B, Q(R, p, 0.04), Q(R, q, 0.04), F); f.quad(BRICK, Q(R, p, 0.12), Q(R, q, 0.12), Q(R + 0.5, q, 0.12), Q(R + 0.5, p, 0.12), F);
     }
     wall(f, { ...e, a: at(e, c - 1.5 * w).map((v, j) => v + N[j] * 0.03), b: at(e, c + 1.5 * w).map((v, j) => v + N[j] * 0.03) }, 0, 4.1, GRILLE);
   }

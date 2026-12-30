@@ -4,7 +4,7 @@
 // Plans follow the map; floor heights and everything on the backs are guesses. Names and emblems are left out.
 import { ShapeUtils, Vector2 } from 'three';
 import { paint } from '../../core/landmark-kit.js';
-import { LIT, at, edges, wall } from './facade.js';
+import { LIT, LIT_HALL, at, edges, wall } from './facade.js';
 import { hash01 } from '../../core/geo.js';
 import { gable, restaurant } from './union-fronts.js';
 
@@ -63,12 +63,12 @@ function entrance(p, f, drop) {
   const across = (u0, u1, y0, y1, d, hex) => f.block(...middle(part(front, u0, u1)), ...front.n, u1 - u0, y0, y1, d, hex);
   across(0, 0.95, -drop, H, 0.9, FRAME); across(W - 0.95, W, -drop, H, 0.9, FRAME); across(0.95, W - 0.95, H - 0.95, H, 0.9, FRAME); across(0.95, W - 0.95, 3.6, 4.15, 0.45, IRON);
   const glass = part(front, 0.95, W - 0.95), N = 14, w = glass.len / N;
-  for (let i = 0; i < N; i++) wall(f, part(glass, i * w, (i + 1) * w), 4.1, H - 0.9, LIT);
+  for (let i = 0; i < N; i++) wall(f, part(glass, i * w, (i + 1) * w), 4.1, H - 0.9, LIT_HALL);
   for (let i = 0; i <= N; i++) f.block(...at(glass, i * w), ...glass.n, 0.09, 4.1, H - 0.9, 0.14, IRON);
   f.block(...middle(glass), ...glass.n, glass.len, 6.55, 6.64, 0.1, IRON);
   // Under it the entrance, three metres in, between dark walls.
   const back = part(front, 0.95, W - 0.95, -3), B = part(front, 0.95, W - 0.95);
-  wall(f, back, -drop, 3.7, LIT);
+  wall(f, back, -drop, 3.7, LIT_HALL);
   for (let i = 0; i <= 8; i++) f.block(...at(back, (back.len * i) / 8), ...back.n, 0.1, -drop, 3.7, 0.12, IRON);
   f.block(...middle(back), ...back.n, back.len, 2.45, 2.55, 0.1, IRON);
   const Q = (v, y) => [v[0], y, v[1]];
@@ -83,7 +83,7 @@ function entrance(p, f, drop) {
   flatRoof(f, LINK, [], LOW + 0.02, VERDIGRIS); copperEdge(p, f, LINK, LOW, 0.55);
   { // gate
     const g = part(street, 0, G), deep = part(street, 0, G, -4);
-    wall(f, deep, -drop, 3.1, LIT);
+    wall(f, deep, -drop, 3.1, LIT_HALL);
     for (let i = 0; i <= 7; i++) f.block(...at(deep, (G * i) / 7), ...deep.n, 0.1, -drop, 3.1, 0.12, IRON);
     f.quad(DARK, Q(g.a, 3), Q(g.b, 3), Q(deep.b, 3), Q(deep.a, 3), [0, -1, 0]); f.quad(SLATE, Q(g.a, 0.9), Q(g.b, 0.9), Q(deep.b, 0.9), Q(deep.a, 0.9), [0, 1, 0]);
     for (const [u, s] of [[g.a, deep.a], [g.b, deep.b]]) { const m = middle(g); f.quad(BRICK, Q(u, -drop), Q(s, -drop), Q(s, 3.1), Q(u, 3.1), [m[0] - u[0], 0, m[1] - u[1]]); }

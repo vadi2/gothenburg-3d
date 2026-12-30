@@ -4,7 +4,7 @@
 // the others follow photos. Guessed, as pictures show only their roofs, from the air: the parish houses, the tower's sides and back; the wooden
 // church's south side and wing, and how the terminal meets its neighbours.
 import { C, paint } from '../../core/landmark-kit.js';
-import { LIT, UNLIT, edges, lid, rect, wall } from './facade.js';
+import { LIT, LIT_HALL, UNLIT, edges, lid, rect, wall } from './facade.js';
 import { slidingDoors } from './glass-doors.js';
 
 const CLINKER = paint('#77625a', 'brick'), COPPER = paint('#7d9a8c', 'copper'), GREY_TILE = paint('#69635c', 'tile'), ROSE_TILE = paint('#86675f', 'tile'), PATINA = paint('#93b8aa', 'copper'), LATTICE = paint('#2d3733', 0), OAK = paint('#7a5636', 'wood'), CONCRETE = paint('#a19c92', 'concrete'), GILT = paint('#c9a24a', 'gold'), BELL = paint('#5b6d62', 'bronze'), VOID = paint('#17191a', 0), FELT = paint('#5e5c58', 'roofing');
@@ -237,7 +237,7 @@ function terminal(p, f, drop) {
   // The gates: a glass wall with a timber portal in every bay, its number above, and concrete feet under the steel.
   const gate = { a: [X0, -11.2], b: [X1, -11.2], n: [0, -1], len: X1 - X0 };
   f.block((X0 + X1) / 2, -11.2, 0, -1, X1 - X0, G, 0.25, 0.1, CONCRETE);
-  for (let i = 0; i < BAYS; i++) wall(f, { ...gate, a: [X0 + i * PITCH, -11.2], b: [X0 + (i + 1) * PITCH, -11.2] }, 0.25, 5.9, LIT);
+  for (let i = 0; i < BAYS; i++) wall(f, { ...gate, a: [X0 + i * PITCH, -11.2], b: [X0 + (i + 1) * PITCH, -11.2] }, 0.25, 5.9, LIT_HALL);
   f.grid(gate, 0.25, 5.9, PITCH / 4, 1, STEEL, 0.07, 0.05); for (const y of [0.3, 3.35, 4.6, 5.85]) f.block((X0 + X1) / 2, -11.2, 0, -1, X1 - X0, y - 0.05, y + 0.05, 0.1, STEEL);
   for (let i = 0; i <= BAYS; i++) { // strut from each foot to the lowest shell
     const x = X0 + i * PITCH; if (i === 0 || i === BAYS) continue;

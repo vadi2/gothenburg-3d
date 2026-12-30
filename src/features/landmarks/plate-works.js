@@ -9,7 +9,7 @@ import { capitals } from './stroke-letters.js';
 
 const BRICK = paint('#a97b63', 'brick'), PLASTER = paint('#ad7265', 'ochre'), TRIM = paint('#b67d6d', 0), CONCRETE = paint('#948c80', 0), PLINTH = paint('#a19c94', 0), GATE = paint('#91625e', 0), GROOVE = paint('#80544f', 0), DOOR = paint('#5f757a', 0);
 const FRAME = paint('#7d4139', 0), OLD = paint('#5c5049', 0), EDGE = paint('#9a665b', 0), FELT = paint('#5b6468', 'roofing'), SLOPE = paint('#727b7f', 'roofing'), SHADE = paint('#444c51', 'roofing'), GREEN = paint('#6d7168', 'roofing'), PINK = paint('#a08a86', 0), SKY = paint('#5a6b7c', 'pane'), DOME = paint('#dfe2e1', 0), STEEL = paint('#8f9695', 0), INK = paint('#2b2c2e', 0);
-const PANE = [paint('#4b5a63', 'pane'), paint('#505f67', 'paneRoom')], DULL = [paint('#544f49', 'pane'), paint('#5f5a53', 'pane')], HALL = paint('#52626a', 'paneLit');
+const PANE = [paint('#4b5a63', 'pane'), paint('#505f67', 'paneRoom')], DULL = [paint('#544f49', 'pane'), paint('#5f5a53', 'pane')], HALL = paint('#52626a', 'paneHall');
 
 // Local frame: x along the nave (towards the river, south-east), z across it (south-west), y = 0 on the yard before the gates.
 const END = 60.7, WEST = -60.7, N = 12.8, HALL_N = -61.5, OFFICE_N = -77.5, NOTCH = 11.7, STEP = -36.8, SIDE = -16.9, SOUTH = 61.5, BAY = 121.4 / 20;

@@ -331,7 +331,7 @@ int main(int argc, char** argv) {
 
     if (!K.empty()) put = [&](Geo& o, const Mat4& q, V3 tint, size_t t) {
       int k = int(K[I[t * 3]] + .5f) % 32;
-      if (k == 9 || k == 14 || k == 15 || k == 17) { pane(o, q, t, mats("window", {.rough = .02f, .kind = M_WINDOW})); return; }
+      if (k == 9 || k == 14 || k == 15 || k == 17 || k == 23) { pane(o, q, t, mats("window", {.rough = .02f, .kind = M_WINDOW})); return; }
       V3 n = nor(I[t * 3]); bool flat = n.y > .7f; uint16_t w;
       switch (k) {
         case 1: w = mats.brick(); break;
