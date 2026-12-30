@@ -24,8 +24,8 @@ const X = 0.75, Z1 = 51.3, X1 = 18.94, BANK = [[X, D + 0.05], [13.79, 20.89], [1
 const HAMN = wallOf([X, D + 0.05], [X, Z1], W), VALL = wallOf([X, Z1], [X1, Z1], S);
 
 export default [
-  { name: 'Strömshuset', ...HERE, at: [-146, 360], also: [[-126, 352]], door: [13.7, -0.6], fine: true, build: shop,
-    shops: [counter(NORTH, [2.6, 5.6, 8.6, 11.2], 13.7, 2.65, 3.4, true), counter(NORTH, [17, 20, 23], 26, 2.65, 3.4, true), counter(WEST, [], 5.5, 2.65, 3.4, true)] },
+  { name: 'Strömshuset', ...HERE, at: [-146, 360], also: [[-133, 350]], door: [13.7, -0.6], fine: true, build: shop,
+    shops: [[NORTH, [7.4, 10.45], 13.7], [NORTH, [25.5, 28.4], 32], [WEST, [13.2, 16.1], 19.1]].map(([e, ts, door]) => counter(e, ts, door, 2.65, 3.9, true, { y: 3.12, out: 0.1 })) },
   { name: 'Västra Hamngatan, the bank of 1971', ...HERE, at: [-141, 372], also: [[-140, 391]], door: [-0.5, 36], fine: true, build: bank },
 ];
 
@@ -35,8 +35,8 @@ const flat = (f, hex, x0, x1, z0, z1, y) => f.quad(hex, [x0, y, z0], [x1, y, z0]
 function shop(p, f, drop) {
   const g = f.fine ?? f, P = along(NORTH), Q = along(WEST), R = along(SIDE);
   // Bands of windows, twelve panes on Västra Hamngatan; on Kungsgatan the lower three run on over the low house.
-  const band = (y, from, to) => ({ y, h: y === SILLS[0] ? 1.35 : 1.58, from, to, step: BAY, post: 0.13, hex: FRAME, deep: 0.12, pair: 2, lit: 0.45 });
-  const trims = (V, y, h, t0, t1) => { ledge(f, V, FRAME, t0, t1, y - 0.07, y, 0.05, -0.12); ledge(f, V, FRAME, t0, t1, y + h, y + h + 0.07, 0.03, -0.12); if (h > 1.4) ledge(g, V, FRAME, t0, t1, y + h - 0.36, y + h - 0.3, -0.05, -0.12); };
+  const band = (y, from, to) => ({ y, h: y === SILLS[0] ? 1.35 : 1.58, from, to, step: BAY, post: 0.13, hex: FRAME, proud: 0.01, deep: 0.12, pair: 2, lit: 0.45 });
+  const trims = (V, y, h, t0, t1) => { ledge(f, V, FRAME, t0, t1, y - 0.07, y + 0.012, 0.05, -0.12); ledge(f, V, FRAME, t0, t1, y + h - 0.012, y + h + 0.07, 0.03, -0.12); if (h > 1.4) ledge(g, V, FRAME, t0, t1, y + h - 0.36, y + h - 0.3, -0.05, -0.12); };
   const rows = (V, len, y0, y1, list, seed) => { ribbons(f, V, len, y0, y1, WALL, list, seed); for (const r of list) trims(V, r.y, r.h, r.from, r.to); };
   const T = BAY * 12, END = 30.4;
   rows(Q, D, 3.5, HIGH, SILLS.map((y) => band(y, 0, T)), 3);
@@ -46,9 +46,9 @@ function shop(p, f, drop) {
   const F = front(f, WEST), G = front(f, NORTH), slit = { frame: FRAME, bar: FRAME, bars: [0, 0], fw: 0.05, out: 0.03, depth: 0.1 };
   range(14).forEach((i) => F.window(D - 2.45, 5.3 + 1.03 * i, 1.62, 0.44, slit)); range(8).forEach((i) => G.window(32, 4.7 + 1.03 * i, 1.4, 0.44, slit));
   // What the bands do not cover: the walls towards the yards.
-  for (const [a, b, n, y0, y1] of [[TALL[2], TALL[3], S, 8, HIGH], [TALL[3], TALL[4], E, 8, HIGH], [[13.79, D], [0, D], S, 0, HIGH], [SHORT[1], SHORT[2], E, 0, LOW], [SHORT[2], SHORT[3], S, 0, LOW], [SHORT[3], SHORT[4], W, 0, LOW], [SHORT[4], SHORT[5], S, 0, LOW]]) plain(f, WALL, a, b, n, y0, y1);
+  for (const [a, b, n, y0, y1] of [[TALL[2], TALL[3], S, 0, HIGH], [TALL[3], TALL[4], E, 0, HIGH], [[13.79, D], [0, D], S, 0, HIGH], [SHORT[1], SHORT[2], E, 0, LOW], [SHORT[2], SHORT[3], S, 0, LOW], [SHORT[3], SHORT[4], W, 0, LOW], [SHORT[4], SHORT[5], S, 0, LOW]]) plain(f, WALL, a, b, n, y0, y1);
   for (const [V, t0, t1] of [[Q, -0.2, D], [P, -0.2, A + 0.2], [R, -0.2, SIDE.len]]) { ledge(f, V, WALL, t0, t1, HIGH - 0.3, HIGH - 0.08, 0.14); ledge(f, V, EDGE, t0, t1, HIGH - 0.08, HIGH + 0.1, 0.24, -0.3); }
-  f.quad(DECK, ...TALL.slice(0, 1).concat([[A, 0], [19.05, 10.85], [0, 10.85]]).map(([x, z]) => [x, HIGH, z]), UP); flat(f, DECK, 0, 13.8, 10.8, D, HIGH);
+  f.quad(DECK, ...[TALL[0], [A, 0], [19.05, 10.85], [0, 10.85]].map(([x, z]) => [x, HIGH, z]), UP); flat(f, DECK, 0, 13.8, 10.8, D, HIGH);
   ground(p, f, g, drop); copper(p, f, g); short(p, f, g);
 }
 
@@ -76,7 +76,7 @@ function ground(p, f, g, drop) {
 function copper(p, f, g) {
   const box = (ring, y0, y1, walls) => {
     f.walls(ring, y0, y1, COPPER); f.band(ring, y1 - 0.1, y1 + 0.08, 0.08, SEAM);
-    for (const e of walls) { const V = along(e), n = Math.round(e.len / 0.6); for (let i = 1; i < n; i++) if (!e.skip?.((e.len * i) / n)) ledge(g, V, SEAM, (e.len * i) / n - 0.02, (e.len * i) / n + 0.02, e.from ?? y0, y1 - 0.1, 0.05); }
+    for (const e of walls) { const V = along(e), n = Math.round(e.len / 0.6); for (let i = 1; i < n; i++) ledge(g, V, SEAM, (e.len * i) / n - 0.02, (e.len * i) / n + 0.02, e.from ?? y0, y1 - 0.1, 0.05); }
   };
   const Y1 = 23.7, Y2 = 25.9, x0 = 3, x1 = 18.1, z0 = 1.3, z1 = 20.3, zm = 10.3, sash = { frame: SEAM, bar: SEAM, bars: [0, 0], fw: 0.07, out: 0.08, depth: 0.1, lit: 0.5 };
   const lower = [[x0, z0], [x1, z0], [x1, zm], [13.4, zm], [13.4, z1], [x0, z1]], left = wallOf([x0, z0], [x0, z1], W), north = wallOf([x0, z0], [x1, z0], N), right = wallOf([x1, z0], [x1, zm], E), TOP = 22.15;
@@ -85,8 +85,8 @@ function copper(p, f, g) {
   range(10).forEach((i) => L.window(1.3 + 1.5 * i, 20.5, 1, 1.5, sash)); L.window(left.len - 1.6, 20.9, 1.3, 1.25, { ...sash, arch: true, bars: [2, 0] });
   range(10).forEach((i) => M.window(0.85 + 1.49 * i, 20.5, 1, 1.5, sash)); range(5).forEach((i) => O.window(1 + 1.75 * i, 20.5, 1.1, 1.6, sash));
   flat(f, ROOF, x0, x1, z0, zm, Y1); flat(f, ROOF, x0, 13.4, zm, z1, Y1);
-  const u = rect(4.4, 14.9, 3.7, 10.3), v = [[4.4, 3.7], [14.9, 3.7], [14.9, 10.2], [13.3, 10.2], [13.3, 19.2], [4.4, 19.2]];
-  box(v, Y1, Y2, [wallOf([4.4, 3.7], [4.4, 19.2], W), wallOf(u[0], u[1], N), wallOf([14.9, 3.7], [14.9, 10.2], E)]);
+  const v = [[4.4, 3.7], [14.9, 3.7], [14.9, 10.2], [13.3, 10.2], [13.3, 19.2], [4.4, 19.2]];
+  box(v, Y1, Y2, [wallOf([4.4, 3.7], [4.4, 19.2], W), wallOf([4.4, 3.7], [14.9, 3.7], N), wallOf([14.9, 3.7], [14.9, 10.2], E)]);
   flat(f, ROOF, 4.4, 14.9, 3.7, 10.2, Y2); flat(f, ROOF, 4.4, 13.3, 10.2, 19.2, Y2); p.box(2.4, 0.5, 2.4, WHITE, 9.8, Y2 + 0.25, 6.4);
   for (const [x, z] of [[3.2, 2.4], [3.2, 8.6], [3.2, 14.4], [9.5, 1.5], [15.5, 1.5]]) p.cyl(0.03, 0.06, 6.2, 6, WHITE, x, Y1 + 3.1, z);
 }
@@ -133,7 +133,7 @@ function bank(p, f, drop) {
     if (stone) ledge(f, V, EDGE, 0.4, e.len - 0.4, 3.85, 4.1, 1.6);
   }
   // Walls to the yards, flat roofs at three heights, and the floor that stands back behind the terrace.
-  for (const [a, b, n] of [[BANK[1], BANK[2], W], [BANK[2], BANK[3], N], [BANK[3], BANK[4], E], [BANK[5], BANK[6], E]]) plain(f, METAL, a, b, n, T0, b === BANK[2] || a === BANK[5] ? T2 : T0 + 0.01);
+  for (const [a, b, n] of [[BANK[1], BANK[2], W], [BANK[2], BANK[3], N], [BANK[3], BANK[4], E], [BANK[5], BANK[6], E]]) plain(f, METAL, a, b, n, T0, a === BANK[5] ? T2 : T0 + 0.01);
   plain(f, METAL, BANK[0], [16.5, D + 0.05], N, T0, T2); plain(f, METAL, [16.5, D + 0.05], [16.5, 34], E, T0, T2); plain(f, METAL, [16.5, 34], [X1, 34], N, T0, T2);
   flat(f, DECK, X, 16.5, D + 0.05, Z1, T2); flat(f, DECK, 16.5, X1, 34, Z1, T2); f.quad(ROOF, ...[[13.8, 16.1], [26.15, 16.2], [26.1, 25.87], [13.8, 25.9]].map(([x, z]) => [x, T0, z]), UP); f.tri(ROOF, ...[[13.8, 25.9], [26.1, 25.87], [X1, 33.2]].map(([x, z]) => [x, T0, z]), UP); f.tri(ROOF, ...[[13.8, 25.9], [X1, 33.2], [13.8, 34]].map(([x, z]) => [x, T0, z]), UP);
   flat(f, MOSS, X + 1.6, X + 2.5, 22, Z1 - 4.6, T2 + 0.06); flat(f, MOSS, X + 3, X1 - 1, Z1 - 3.4, Z1 - 2.4, T2 + 0.06);

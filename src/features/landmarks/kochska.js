@@ -23,7 +23,7 @@ const KYRKO = spread(0.9, L - 0.5, 9), KORS = spread(0.9, 22.35, 7);
 
 export default [{
   name: 'Kochska huset', at: [-26, 240], origin: [-32.9, 244.9], heading: 16.2, door: [-1.7, -0.7], fine: true, build,
-  shops: [counter(CUT, [], CUT.len / 2, 2.65, 3.3, true), counter(SOUTH, [], 10.8, 3.2, 3.6, true), counter(WEST, [], 16.8, 3.2, 3.6, true)],
+  shops: [[CUT, [], CUT.len / 2], [SOUTH, [12, 19.4], 15.6], [WEST, [16.8], 21.6]].map(([e, ts, door]) => counter(e, ts, door, 3.2, 4.6, true, { y: 3.55, out: 0.1 })),
 }];
 
 const SASH = { frame: WINE, bar: WINE, fw: 0.08, out: 0.03, depth: 0.12, lit: 0.45 };
@@ -31,7 +31,7 @@ const SHOP = { frame: OAK, bar: OAK, fw: 0.1, out: 0.06, depth: 0.12, bars: [0, 
 
 function build(p, f, drop) {
   const g = f.fine ?? f;
-  f.walls(PLAN, -drop, CORNICE, BRICK); f.walls(PLAN, CORNICE, EAVES - 0.3, PLASTER);
+  f.walls(PLAN, -drop, CORNICE, BRICK); f.walls(PLAN, CORNICE, EAVES, PLASTER);
   for (const [e, ts, w] of [[SOUTH, KYRKO, 1], [WEST, KORS, 1], [CUT, [CUT.len / 2], 1.35]]) floors(f, g, e, ts, w);
   shopFronts(p, f, g);
   for (const [e, t] of [[SOUTH, 3.85], [SOUTH, L - 0.3], [WEST, 3.9], [WEST, 22.5]]) pipe(p, e, t);
