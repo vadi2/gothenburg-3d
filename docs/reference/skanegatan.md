@@ -8,6 +8,7 @@ What the models `skanegatan-towers.js`, `bohusgatan-office.js` and `burgarden-sc
 - **Burgårdens gymnasium**, Skånegatan 20: see below.
 
 ## Burgårdens gymnasium
+Its yard, a net of triangles with a hexagon of turf: [Five parks and yards](parks-and-yards-from-above.md).
 
 Photo: an aerial view from the north-west on Wikimedia Commons, taken before the solar cells. It shows the fronts to the street, to the north and to the yard.
 

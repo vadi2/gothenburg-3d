@@ -10,7 +10,7 @@ Sorted by the session whose ground or subject it is, the largest first. Team B's
 **The ground between the houses is new since 28 December** ([ground-beyond-the-edge.md](../ground-beyond-the-edge.md)): where a line says gravel, rubble or cracked slabs, there is plain asphalt or lawn now. What else it says still stands.
 Delete a line in the pull request that repairs it, and this file when it is empty. A place that is right after all: delete the line too, and say why there.
 
-## T01: rock and the height of the ground (59)
+## T01: rock and the height of the ground (41)
 - **(890, -4370)** 70 x 60 m: in the game flat empty lawn; in the photo a bare grey rock knoll with rough grass.
 - **(2880, -4690)** 120 x 280 m: in the game a pale yellow meadow with a stair-stepped edge to a smooth dark green floor; in the photo a steep slope of bare dark rock with pines.
 - **(3085, -4392)** 40 x 140 m: in the game a yellow meadow runs diagonally through the wood; in the photo closed wood with a little rock.
@@ -22,21 +22,11 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - **(-5540, -2600)** 45 x 300 m: in the game a bare yellow strip with stepped, blurred edges through the wood; in the photo wood with rock and a path about 2 m wide.
 - **(-190, -2920)** 80 x 115 m: in the game smooth grey-beige sand on both sides of the path; in the photo a leafless wood with two steep grey rock ridges.
 - **(-95, -2760)** 60-90 x 180 m (z -2870 to -2700): in the game a smooth grey-beige sand plain; in the photo a wood, with a bare cracked rock top of about 60 x 80 m in the south and rock ledges north of it.
-- **(45, -2850)** 90 x 120 m: in the game a bare plain of smooth grey sand; in the photo rough grey rock ledges with heather and trees.
 - **(700, -2995)** 110 x 90 m: in the game a smooth yellow meadow; in the photo bare rock slabs with heather.
-- **(755, -2860)** 90 x 100 m: in the game a blurred grey smear on yellow grass; in the photo cracked rock slabs with scrub and pines.
 - **(2942, -2785)** 80 x 80 m: in the game the hill is a smooth pale grey-beige smear; in the photo steep dark rock with dense trees and brush.
 - **(4425, -2065)** 150 x 130 m: in the game the hillside above the road is a smooth yellow meadow with soft grey spots and loose trees; in the photo a wooded slope with steep bare rock.
 - **(-6500, -600)** 120 x 120 m: in the game the quarry floor is a blurred pink sheet with big zigzag waves; in the photo grey crushed rock, heaps, wheel tracks and a steep rock face.
-- **(-5380, 2840)** 110 x 120 m: in the game a smooth sand-coloured surface with a zigzag shore; in the photo bare grey rock with heath and a rocky shore.
-- **(-5340, 2760)** 100 x 300 m: in the game a flat even beige sheet on both sides of the shore path; in the photo rock cliffs along the water and rocky heath with scrub.
 - **(-5290, 2590)** 75 x 100 m: in the game a flat even beige sheet with a straight-cut shore; in the photo bare ridged grey rock falling into the sea, scrub in the cracks.
-- **(-4940, 2430)** 110 x 70 m: in the game smooth lawn round two red-roofed houses; in the photo a hill of bare rock with scrub.
-- **(-6500, 3190)** 150 x 200 m: in the game a smooth green lawn with single trees; in the photo a hill of bare grey rock with pines and heath.
-- **(-4381, 3126)** 85 x 35 m: in the game smooth lawn; in the photo a hump of bare grey rock with a steep north side.
-- **(-4405, 3955)** 50 x 65 m: in the game a beige flat patch with blurred edges, in lawn; in the photo a knoll of grey rock with heather and bushes among the houses.
-- (-3712, -5025) 35 x 85 m: in the game lawn and wood edge behind the farm's stable; in the photo a slope of bare grey rock 30 m wide.
-- (-3530, -4960) 80 x 170 m: in the game an even yellow meadow; in the photo a grey-brown pasture full of bare rock outcrops and stone walls.
 - (2856, -4925) 45 x 120 m: in the game a yellow meadow with a straight blurred edge to the wood; in the photo dark brush and broken rock under a power line.
 - (3460, -4880) 80 x 90 m: in the game a yellow meadow with blurred edges; in the photo a slope of brown brush, thin trees and rock, and beside the road a gravel plot of 20 x 30 m.
 - (3165, -4670) 100 x 70 m: in the game a yellow meadow; in the photo a wooded rock slope under power lines.
@@ -46,27 +36,19 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (635, -3700) 45 x 60 m: in the game cracked grey slabs and speckled gravel round the brown building; in the photo fenced garden plots, and a wooded rock to the south.
 - (685, -3905) 50 x 90 m: in the game one pale speckled gravel field; in the photo a rectangular dark grey gravel lot, and scrub with rock beside it.
 - (3420, -4140) 80 x 100 m: in the game a yellow meadow with a grey smear; in the photo brown brush and bare rock between pines.
-- (5691, -4070) 80 x 100 m: in the game the hill is even dark wood floor; in the photo large bare slabs of pale rock between the pines.
-- (6085, -4015) 30 x 110 m: in the game an even wood floor; in the photo a steep band of bare rock and boulders runs across the slope.
 - (-70, -3400) 75 x 50 m: in the game a sand clearing; in the photo wood with a rock slab of about 40 x 20 m.
 - (180, -3135) 55 x 85 m: in the game an empty clearing of smooth grey sand; in the photo wood with rock ledges.
 - (320, -3520) 60 x 60 m: in the game cracked pale gravel in flat lawn; in the photo a wooded rocky hill between the villas.
 - (655, -3500) 45 x 35 m: in the game closed wood on a dark floor; in the photo a slab of bare grey rock.
-- (2376, -3469) 70 x 120 m: in the game a yellow-green meadow with a few trees; in the photo bare rock with trees growing in the cracks.
 - (2755, -3180) 80 x 60 m: in the game closed green wood on a smooth floor; in the photo a bare grey rock slope with a few trees.
 - (3065, -3165) 60 x 90 m: in the game a clearing of smooth lawn with square edges; in the photo wooded rock with bare grey slabs.
 - (-5964, -2825) 110 x 140 m: in the game standing wood on dark forest floor; in the photo a cleared slope of heath, stumps and bare rock without trees.
 - (-2740, -2945) 190 x 130 m: in the game even dark green wood floor; in the photo a hill top of bare grey rock slabs with low pines, also at (-2720,-3080).
-- (-2575, -2985) 130 x 125 m: in the game even dark green wood floor; in the photo a hill top of bare pale grey rock slabs up to 50 m wide.
 - (-1420, -2920) 110 x 130 m: in the game a dense green wood on flat dark floor, and slabs of cracked paving below the concrete building; in the photo a steep brown hillside of bare rock and leafless scrub with few trees.
 - (590, -2835) 75 x 45 m: in the game a smooth yellow-green slope with five trees behind the gardens; in the photo rock ledges with trees.
-- (-5869, -1900) 12 x 130 m: in the game a lawn beside the motorway and a yellow clearing behind it; in the photo a cut rock face with a path along its top and brushwood.
-- (-5891, -1602) 15 x 200 m: in the game a flat lawn between road and wood; in the photo a high cut rock face with a path above it.
-- (-5189, -490) 35 x 100 m: in the game an even dark green wood floor; in the photo long slabs of bare grey rock between low heath.
 - (-4966, -340) 110 x 90 m: in the game smooth green lawn; in the photo brown rough ground and grey gravel with rock in the north-west corner.
 - (-4950, -370) 100 x 90 m: in the game the fenced site is a smooth green lawn; in the photo it is brown rough grass with grey gravel and heaps of rock at its west side.
 - (6090, -385) 45 x 80 m: in the game a bright yellow meadow with straight sides cut into the wood, a second one at 6217,-368; in the photo closed mixed wood with a few rock slabs.
-- (-6440, 335) 90 x 60 m: in the game a dark wood floor with straight edges and sharp corners; in the photo a rocky hill with low bushes and a cut rock face along its south side.
 - (5485, 1265) 60 x 100 m: in the game even dark green wood floor and a yellow meadow with stepped edge; in the photo a hill of bare grey rock slabs with low pines and heather between.
 - (-5059, 3828) 50 x 30 m: in the game low gravel and grass patches; in the photo a high knoll of bare rock between the green-roofed wings.
 - (-4640, -2590) 90 x 60 m: in the game the yard is smooth lawn; in the photo bare grey rock comes through all over it, most along the east side of the block at -4655.
