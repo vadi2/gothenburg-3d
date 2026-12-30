@@ -36,7 +36,7 @@ BY_HAND = [[-35075, 2929, None], [-35002, 3499, None], [-34933, 4046, None], [-3
            [11108, 1004, 6], [10958, 1517, 6], [10957, 1675, 6], [10954, 1840, 6], [11035, 2093, 6], [11234, 1967, 6], [11399, 1864, 6],
            # south of the central station (blocks/station_south.py): seven counted on the map; the hotel, whose rooms are 3 m high and not 4 as in the offices round it
            [8493, 1812, 7], [6972, 1263, 7],
-           # Centralhuset (blocks/station_east.py): the map counts four, which fits its lowest part; the two houses behind are 3.5 m higher, one floor more
+           # Centralhuset (blocks/station_east.py): the map counts four, which fits the strip towards the square; the two houses behind it are 3.5 m higher, one floor more
            [3232, 2205, 4], [3370, 2292, 5], [3854, 2420, 5]]
 LIKE, SOFT = 4, 30  # houses asked; metres, so that one next door does not decide alone
 
