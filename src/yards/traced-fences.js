@@ -4,12 +4,14 @@ import { COURT_EDGES } from './karralund-courts.js';
 import { GROUND_EDGES } from './hogsbo-grounds.js';
 import { PITCH_EDGES, PLATFORM_EDGES } from './hill-platform.js';
 import { ROW_EDGES } from './row-gardens.js';
-import { OVAL_EDGES } from './seen-yards.js';
+import { HEDEN_EDGES, OVAL_EDGES, SANNAPLAN_EDGES } from './seen-yards.js';
 
 const none = { wall: [], blocks: [], fence: [], steel: [], railing: [], hedge: [] };
 
 export const TRACED = {
   'The oval court on Kvarnberget': { ...none, ...OVAL_EDGES },
+  "The restaurant's garden on Heden": { ...none, ...HEDEN_EDGES },
+  'The gardens at Sannaplan': { ...none, ...SANNAPLAN_EDGES },
   "Kärralund's courts": COURT_EDGES,
   "Kärralund's camping ground": CAMP_EDGES,
   'Axel Dahlströms torg': { ...none, ...GROUND_EDGES },
