@@ -223,6 +223,9 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [hvitfeldtsplatsen.md](hvitfeldtsplatsen.md) | The brick office block between Hvitfeldtsgatan and Rosenlundsplatsen: floors, bands of windows, glazed boxes, top floors, glass yards, and what is a guess |
 | [kungshojd.md](kungshojd.md) | Kungshöjd, three blocks: Hvitfeldtsgatan, Arsenalsgatan, Kungshöjdsgatan and Kungsgatan 5 to 9C |
 | [heden.md](heden.md) | Heden's southern end from the air: the brick front on Engelbrektsgatan, a playground with a blue ball court, groves, the low pink hotel, the brick and glass court on Sten Sturegatan, the pale hotel tower at Opalen |
+| [skanegatan.md](skanegatan.md) | The rust-brown towers Skånegatan 1-3, the three-cornered office and the parking deck at Bohusgatan, Burgårdens gymnasium with its glass street |
+| [churches-stampen-heden.md](churches-stampen-heden.md) | Mariakyrkan in yellow brick under copper, Sankt Jakobs kyrka in grey render under red sheet |
+| [vasa-heden-roofs.md](vasa-heden-roofs.md) | Ten roofs in Vasastaden and round Heden that had a wrong colour or shape |
 | [smalandsgatan.md](smalandsgatan.md) | The curved block at Stureplatsen: striped red and yellow brick on one side, white plaster on the other, built since #1435; Elyseum, a small brick castle with a tower |
 | [stigbergsliden.md](stigbergsliden.md) | Sjömanshuset with its three roofs and tower, the brick office house with turrets, the wooded hill, St Johannes church in red brick, tower and east end in green copper |
 | [hagakyrkan-st-johannes.md](hagakyrkan-st-johannes.md) | Two churches: Hagakyrkan is a basilica with low green aisles and a brown nave; St Johannes is red, its tower at the north-west corner |
@@ -252,6 +255,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [wall-paintings.md](wall-paintings.md) | Nine very large wall paintings with address, house and size, five of them in the game since #1128; the hotel front by the moat; the pool that hangs out of Gothia Towers |
 | [curiosa-artilleriet-old-library.md](curiosa-artilleriet-old-library.md) | Liseberg's hotel in granite and tan brick; Artilleriet's yellow hall and the yard with the painted gables; the old library's sandstone; Kungsportsplatsen's grey house; Gamlestaden's gables; the main gate's screen and globe lamps |
 | [moat-sides.md](moat-sides.md) | The moat's two shores: rough stone slope and lawn towards the parks, boulder wall with flat slabs towards the town; steps still missing |
+| [lilla-bommen-boats.md](lilla-bommen-boats.md) | The large passenger boats at Lilla Bommen's east quay; the floating car park that has left |
 | [moat-boat-and-the-book.md](moat-boat-and-the-book.md) | A white restaurant boat in the moat (built since); The Book's dark tower; Gathenhielmska huset in boards; a brick hall at the sugar works; the fog from 450 m |
 | [heat-plant.md](heat-plant.md) | The plant at Rosenlund: its parts, colours and the chimneys' heights |
 | [frihamnen.md](frihamnen.md) | The church of 2023, Magasin D, E and 113, the banana shed and the pavilions on the pier |
@@ -454,6 +458,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Gullbergsvass, the factory | 470,-985 | Right since #1882: silver sheet over brown brick, glass stair tower | sodra-hamngatan-ostra-larmgatan |
 | Frihamnen's basin | -537,-1092 | Sauna, pool and houses in place; the gabled sheds behind the sauna since #1692; stony shore, wild bank and deck built (T08); water without reflections | haga-cafe-frihamnen-bjorngardsvillan |
 | Björngårdsvillan | -1296,2412; -1125,2440, 85 m up | Right since #1349, with terrace, steps and stage | haga-cafe-frihamnen-bjorngardsvillan |
+| Lilla Bommen's east quay, the boats | -38,-598; -110,-535 | Built since, after the aerial photo of 2025 | lilla-bommen-boats |
 | The moat below Kungsportsbron | 186,476; 235,420 | The restaurant boat is right since #1020 | moat-boat-and-the-book |
 | The Book, Lisebergsgatan | 1665,1775 | Built since (#964) | moat-boat-and-the-book |
 | Gathenhielmska huset | -1935,985; -1920,943 | Shape right since #994, roof too even an orange | moat-boat-and-the-book, stigbergstorget |
