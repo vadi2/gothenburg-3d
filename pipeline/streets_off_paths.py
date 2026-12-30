@@ -29,6 +29,8 @@ WALL = 0.3        # m between the street and a house
 SLANT = 12.0      # m along the street for each metre that it moves to the side
 BAY = 3.0         # m from the edge of the street to the middle of a lay-by beside it
 AT_KERB = 0.6     # m between a kerb and the edge of the street that lies right there
+OWN_EDGE = ("3071", "3072")  # the edges of footpaths and cycle paths in the city's survey
+PAST = 0.3        # m that a path may go past its own measured edge: the lines are no better than that
 ALONG = 0.3       # how much a path may turn away from the street and still go along it
 ON_STREET = {"Kungsportsavenyen"}  # there bikes ride on the carriageway along the kerb, and behind the kerb stand the trees (aerial photo of 2025)
 STEADY = 5        # places along a street of which the middle one counts
@@ -116,6 +118,7 @@ def fix(segs, kerbs, solid=(), rows=()):
 
 def paths_out(segs, kerbs, buildings, slid):
     """Moves the paths out from under the streets that lie right. Returns {path: m that it moves to the left at every place}. slid: as in path_edges.fix()."""
+    edges = Lines([line_of(g) for code, _, g in kerbs if str(code) in OWN_EDGE])
     kerbs = Lines([line_of(g) for code, _, g in kerbs if str(code) in kerbs_by_paths.EDGES])
     walls = Lines([q.boundary for q in outlines(buildings)])
     streets = [(s["w"] / 20, line_of(s["p"], 0.1)) for s in segs if s["t"] == "road" and s["c"] in USUAL and s.get("w") and not kerbs_by_paths.above(s)]
@@ -165,6 +168,8 @@ def paths_out(segs, kerbs, buildings, slid):
         want = eased(want, line.length / max(1, len(at) - 1))
         near = [path_edges.room(walls, (p.x, p.y, *left), w / 2) for p, left in rows]
         limits = [(max(low for low, _ in near[max(0, i - 1):i + 2]), min(high for _, high in near[max(0, i - 1):i + 2])) for i in range(len(near))]
+        own = [[edges.beside((p.x + left[0] * way * (w / 2 - PAST), p.y + left[1] * way * (w / 2 - PAST), *left), way, MOST) for way in (1, -1)] for p, left in rows]
+        limits = [(max(low, -r if r is not None else low), min(high, l if l is not None else high)) for (low, high), (l, r) in zip(limits, own)]
         off = path_room.steps(want, limits)
         if max(map(abs, off)) >= COVERED:
             plans[k] = line, at, rows, off
