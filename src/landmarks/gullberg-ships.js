@@ -6,7 +6,7 @@ import { pointInRing } from '../core/geo.js';
 import { DROP } from '../core/low-water.js';
 import { ANTIFOUL, BLACK, CREAM, DARK, GREY, PLANK, STEEL, WOOD, funnel, hatch, house, hull, mast, ports, rails, tyres } from './ship-parts.js';
 
-const WHITE = '#e9e9e4', NAVY = '#2b4a72', BLUE = '#5f87a8', SKY = '#2b8fc4', MOSS = '#8fa58c', GREEN = '#3f6350', MINT = '#8fc0a6', RUST = '#8a5a4e', ROSE = '#a8605c', SAND = '#c9ad84', TAR = '#33302e', FELT = '#8b8f8d', CANVAS = '#cfcab8', OAK = '#7a4f30', AQUA = '#7fb0bb', SLATE = '#59605f';
+const WHITE = '#e9e9e4', NAVY = '#2b4a72', BLUE = '#5f87a8', SKY = '#2b8fc4', MOSS = '#8fa58c', GREEN = '#3f6350', MINT = '#8fc0a6', RUST = '#8a5a4e', ROSE = '#a8605c', SAND = '#c9ad84', TAR = '#33302e', FELT = '#8b8f8d', CANVAS = '#cfcab8', OAK = '#66503f', SPAR = '#80684f', AQUA = '#7fb0bb', SLATE = '#59605f';
 const PANE = { hex: '#3f5a68', g: 1, lit: 0.5 }, SOLAR = { hex: '#1b2a44', g: 0.6, lit: 0 };
 
 /** The photo's frame: s along the quay from its bend in the west, v out over the river, m. */
@@ -70,9 +70,17 @@ const SHIPS = ROWS.map(([s0, s1, v0, v1, bow, tilt, build, paint, floor, wall, r
 const WATER = [[-107, -14], [602, 2], [602, 22], [-107, 22]].flatMap(([s, v]) => { const [e, n] = world(s, v); return [e, -n]; });
 export const byGullbergShips = (x, z) => pointInRing(x, z, WATER);
 
-const shape = ({ half, beam, paint, floor, build }) => {
-  const steel = [coaster, barge, twoDecks].includes(build);
-  return { deck: 0.65 + half * 0.065, bow: 0.4 + half * 0.05, stern: 0.15 + half * 0.02, hull: paint, boot: paint === TAR ? BLACK : ANTIFOUL, floor, transom: steel ? 0.62 : build === cabin || build === solar ? 0.55 : 0.4, bulwark: half > 6.5 ? 0.35 : 0.15, fine: build === barge ? 4 + beam * 0.1 : 2.6 };
+/** A colour, darker or lighter by the factor f. */
+const shade = (hex, f) => `#${[1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * f)).toString(16).padStart(2, '0')).join('')}`;
+const mixed = (a, b) => `#${[1, 3, 5].map((i) => Math.round((parseInt(a.slice(i, i + 2), 16) + parseInt(b.slice(i, i + 2), 16)) / 2).toString(16).padStart(2, '0')).join('')}`;
+/** Old paint, touched up here and there: plates a little apart in tone, darker towards the water. */
+const worn = (hex) => [0.8, 0.86, 0.9, 0.94, 0.97, 1].map((f) => shade(hex, f));
+const RUSTY = '#7d5a45', BOTTOMS = [ANTIFOUL, '#3d4a45', '#5b3a37', '#2f3437'];
+
+const shape = ({ s, half, beam, paint, floor, build }) => {
+  const steel = [coaster, barge, twoDecks].includes(build), tones = worn(paint), seed = Math.round(s) + 200;
+  const coat = (row, column, d) => tones[Math.min(5, (row > 1 ? 2 : 0) + ((((seed + column * 7 + row * 3 + d) * 13) >> 1) % 4))];
+  return { deck: 0.65 + half * 0.065, bow: 0.4 + half * 0.05, stern: 0.15 + half * 0.02, hull: paint, boot: BOTTOMS[seed % 4], floor, coat, transom: steel ? 0.62 : build === cabin || build === solar ? 0.55 : 0.4, bulwark: half > 6.5 ? 0.35 : 0.15, fine: build === barge ? 4 + beam * 0.1 : 2.6 };
 };
 
 /** Four models rather than one of 700 m, so that those out of sight are not drawn. */
@@ -82,12 +90,19 @@ export const GULLBERG_SHIPS = [[-110, 120], [120, 290], [290, 430], [430, 610]].
 });
 
 function row(s, ships) {
-  s.finish([WHITE, NAVY, BLUE, MOSS, GREEN, MINT, ROSE, TAR, SLATE, CREAM, ANTIFOUL, AQUA, DARK, BLACK, GREY, STEEL], 0.42);
+  s.finish([WHITE, NAVY, BLUE, MOSS, GREEN, MINT, ROSE, TAR, SLATE, CREAM, ANTIFOUL, AQUA, DARK, BLACK, GREY, STEEL, ...BOTTOMS, ...ships.flatMap(({ paint }) => worn(paint))], 0.48);
   const solids = ships.map((ship) => {
     const { e, n, angle, half, beam } = ship, c = Math.cos(angle), k = Math.sin(angle);
     s.at(e, n, angle);
     const m = { s, L: half, B: beam / 2, glass: PANE, wall: ship.wall, roof: ship.roof, floor: ship.floor, seed: Math.round(ship.s) + 200, ...hull(s, half, beam / 2, shape(ship)) };
     ship.build(m);
+    // Rust and dirt run down from the scuppers.
+    for (const d of [-1, 1]) for (let j = 0; j < half * 0.7; j++) {
+      const u = half * (-0.85 + (1.6 * (j + (((m.seed + j * 5) % 7) / 9))) / (half * 0.7)), y1 = m.deck(u) - 0.05, y0 = y1 * (0.25 + 0.09 * ((m.seed + j * 3) % 5)), w = 0.02 + 0.012 * ((m.seed + j) % 3);
+      const P = (x, y) => [x, d * (m.side(x, y) + 0.02), y];
+      const q = [P(u - w, y0), P(u + w, y0), P(u + w * 1.6, y1), P(u - w * 1.6, y1)];
+      s.quad(...(d < 0 ? q : q.reverse()), j % 3 ? mixed(ship.paint, RUSTY) : shade(ship.paint, 0.72));
+    }
     if (half > 8 && ship.build !== ketch) ports(m, -half * 0.6, half * 0.55, 2.1, m.deck(0) * 0.62, 0.15);
     if (m.seed % 3 === 0) tyres(m, [-half * 0.45, half * 0.1, half * 0.5], m.deck(0) * 0.7, BLACK, 0.34);
     const us = Array.from({ length: 13 }, (_, i) => (i / 6 - 1) * half * 0.995);
@@ -139,8 +154,8 @@ function trawler(m) {
   const a = house(m, -L * 0.72, -L * 0.12, B * 0.6, y, 1.3, wall, roof, { step: 1.5, over: 0.1 }), b = house(m, -L * 0.36, -L * 0.08, B * 0.5, a, 1.75, wall, roof, { step: 0.9, nose: 0.4, over: 0.12 });
   pipe(s, -L * 0.6, B * 0.2, a); s.beam([-L * 0.3, 0, b], [-L * 0.32, 0, b + 2.4], 0.05, 0.03, CREAM, 5);
   s.box(L * 0.08, L * 0.36, -B * 0.42, B * 0.42, deck(L * 0.2) - 0.1, deck(L * 0.2) + 0.55, wall, roof); things(m, L * 0.08, L * 0.36, B * 0.42, deck(L * 0.2) + 0.55);
-  const u = L * 0.46, h = 6 + (seed % 4) * 0.7, t = mast(s, u, deck(u), deck(u) + h, WOOD, 0.1);
-  stays(m, u, t); s.beam([u - 0.2, 0, deck(u) + 1.6], [L * 0.02, 0, deck(u) + 3.1], 0.07, 0.05, WOOD, 5, true);
+  const u = L * 0.46, h = 6 + (seed % 4) * 0.7, t = mast(s, u, deck(u), deck(u) + h, SPAR, 0.1);
+  stays(m, u, t); s.beam([u - 0.2, 0, deck(u) + 1.6], [L * 0.02, 0, deck(u) + 3.1], 0.07, 0.05, SPAR, 5, true);
 }
 /** An old cargo barge: one long hatch in three parts, the skipper's house aft. */
 function barge(m) {
@@ -149,7 +164,7 @@ function barge(m) {
   s.box(-L * 0.46, L * 0.66, -w, w, y - 0.1, y + 0.75, wall, FELT);
   [[-0.45, -0.1, roof], [-0.08, 0.28, m.floor], [0.3, 0.65, roof]].forEach(([p, q, k], i) => s.box(L * p, L * q, -w - 0.08, w + 0.08, y + 0.75, y + 0.86 + 0.08 * (i % 2), k));
   s.windows([[-L * 0.46, -w], [L * 0.66, -w], [L * 0.66, w], [-L * 0.46, w]], y + 0.2, y + 0.6, PANE, { step: 2.4, gap: 1.5, out: 0.03 });
-  things(m, -L * 0.42, L * 0.6, w, y + 0.9); const u = L * 0.74, t = mast(s, u, deck(u), deck(u) + 5, WOOD, 0.08); s.rope(t, [L * 0.96, 0, m.rail(L * 0.96)]);
+  things(m, -L * 0.42, L * 0.6, w, y + 0.9); const u = L * 0.74, t = mast(s, u, deck(u), deck(u) + 5, SPAR, 0.08); s.rope(t, [L * 0.96, 0, m.rail(L * 0.96)]);
   s.beam([L * 0.85, -0.5, deck(L * 0.85) + 0.3], [L * 0.85, 0.5, deck(L * 0.85) + 0.3], 0.25, 0.25, STEEL, 8, true);
 }
 /** An old passenger or duty boat: a long glazed house, the bridge before it on top. */
@@ -170,10 +185,10 @@ function solar(m) {
 function sails(m, k, tall) {
   const { s, L, deck, rail } = m;
   for (const [u, h] of [[L * 0.3, tall], [-L * 0.42, tall * 0.8]]) {
-    stays(m, u, mast(s, u, deck(u), h, WOOD, 0.12));
+    stays(m, u, mast(s, u, deck(u), h, SPAR, 0.12));
     s.beam([u - 0.3, 0, deck(u) + 2.5], [u - L * 0.42, 0, deck(u) + 2.7], 0.14, 0.1, k, 7, true);
   }
-  s.beam([L * 0.85, 0, rail(L * 0.85)], [L * 1.35, 0, rail(L) + 1], 0.1, 0.05, WOOD, 6, true);
+  s.beam([L * 0.85, 0, rail(L * 0.85)], [L * 1.35, 0, rail(L) + 1], 0.1, 0.05, SPAR, 6, true);
 }
 function ketch(m) {
   const { s, L, B, deck, wall, roof } = m;
@@ -212,9 +227,9 @@ function threeMaster(m) {
   const { s, L, B, deck, rail, wall, roof } = m;
   house(m, -L * 0.8, -L * 0.5, B * 0.62, deck(-L * 0.6), 1.9, wall, roof, { step: 1.3 }); house(m, L * 0.02, L * 0.24, B * 0.45, deck(L * 0.1), 1.8, wall, roof, { step: 1.2 }); hatch(s, -L * 0.3, -L * 0.1, B * 0.4, deck(0) - 0.2, roof);
   for (const [u, h] of [[L * 0.52, 17], [-L * 0.03, 18], [-L * 0.55, 15.5]]) {
-    stays(m, u, mast(s, u, deck(u), h, WOOD, 0.17)); s.beam([u - 0.3, 0, deck(u) + 2.6], [u - L * 0.38, 0, deck(u) + 2.9], 0.15, 0.11, CANVAS, 7, true);
+    stays(m, u, mast(s, u, deck(u), h, SPAR, 0.17)); s.beam([u - 0.3, 0, deck(u) + 2.6], [u - L * 0.38, 0, deck(u) + 2.9], 0.15, 0.11, CANVAS, 7, true);
   }
-  s.beam([L * 0.8, 0, rail(L * 0.8)], [L + 8, 0, rail(L) + 1.8], 0.17, 0.08, WOOD, 7, true); things(m, L * 0.6, L * 0.85, B * 0.3, deck(L * 0.7)); rails(m, -L * 0.95, -L * 0.45, '#b9bdbb', 1.8);
+  s.beam([L * 0.8, 0, rail(L * 0.8)], [L + 8, 0, rail(L) + 1.8], 0.17, 0.08, SPAR, 7, true); things(m, L * 0.6, L * 0.85, B * 0.3, deck(L * 0.7)); rails(m, -L * 0.95, -L * 0.45, '#b9bdbb', 1.8);
 }
 /** The large one at the east end, bow to the west: decks in terracotta and green, a bright blue tarpaulin over the stern. */
 function twoDecks(m) {
