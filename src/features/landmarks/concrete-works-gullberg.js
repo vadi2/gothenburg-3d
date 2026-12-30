@@ -44,23 +44,23 @@ function works(p, _, f) {
   // Up the north-west end the lift, along the south-west side the gallery from its head, on posts
   shaft(p, -2.1, -0.03, -f, LIFT, 1.1, 7.35, DULL);
   shaft(p, -2, 8.85, TOWER - 1.2, GALLERY, 8.42, 9.5, SHEET, 4);
-  for (const x of [-1.8, 3.4, 8.6]) p.limb([x, -0.6, 9.2], [x, TOWER - 1.2, 9.2], 0.14, 0.14, STEEL, 6);
-  for (const [a, b] of [[-1.8, 3.4], [3.4, 8.6]]) p.limb([a, 5, 9.2], [b, TOWER - 1.4, 9.2], 0.07, 0.07, STEEL, 5);
+  for (const x of [-1.8, 2.2, 8.6]) p.limb([x, -0.6, 9.2], [x, TOWER - 1.2, 9.2], 0.14, 0.14, STEEL, 6);
+  for (const [a, b] of [[-1.8, 2.2], [2.2, 8.6]]) p.limb([a, 5, 9.2], [b, TOWER - 1.4, 9.2], 0.07, 0.07, STEEL, 5);
   // The silos, the pipes between them, and the lift tower at the south-east end
   for (const x of [15.2, 21.7, 28.2]) silo(p, x, 3.6, 2.75);
   bar(p, [9.3, TOWER - 1, 3.6], [12.5, SILO - 1.6, 3.6], 0.45, 0.45, STEEL); bar(p, [15.2, SILO + 1.9, 3.1], [35.9, SILO + 1.9, 3.1], 0.4, 0.4, STEEL);
   shaft(p, 35.82, 39.4, -f, END, 1.8, 6, SHEET);
   bar(p, [39.2, 5, 5.4], [44.3, 5, 8.8], 0.5, 0.5, STEEL); bar(p, [44.3, 5, 8.8], [51.5, 5, 11.5], 0.5, 0.5, STEEL); p.limb([44.3, -0.6, 8.8], [44.3, 4.8, 8.8], 0.1, 0.1, STEEL, 6); // to the red house by the railway
-  // Gravel: from the hopper by the end of the long shed up to the foot of the lift
+  // Gravel: from the hopper by the end of the long shed up into the side of the lift
   const [hx, hz] = HOPPER;
   p.block(hx - 2.4, hx + 2.4, -f, 2.6, hz - 2, hz + 2, DULL); p.cyl(0.3, 1.9, 0.8, 14, SAND, hx, 3, hz);
-  conveyor(p, [hx - 1.6, 2.4, hz + 1.2], [-1, 9.4, 0.4]); trestle(p, 3.2, -6.2, 0.7, 5.8);
+  conveyor(p, [hx - 1.6, 2.4, hz + 1.2], [-1, 9.4, 1.3]); trestle(p, 3.2, -6.2, 0.7, 5.8);
   // Bins for sand on the yard side: walls of concrete, open to the south-east
-  for (const [a, b] of [[[-9.1, 13.3], [-7.6, 9.6]], [[-7.6, 9.6], [1.1, 13.2]], [[-9.1, 13.3], [-0.1, 15.9]]]) bar(p, [a[0], 1.9, a[1]], [b[0], 1.9, b[1]], 0.35, 5, CAST);
+  for (const [a, b] of [[[-9.1, 13.3], [-7.6, 9.6]], [[-7.6, 9.6], [1.1, 13.2]], [[-9.1, 13.3], [-0.1, 15.9]]]) bar(p, [a[0], 0.7, a[1]], [b[0], 0.7, b[1]], 0.35, 2.6, CAST);
 }
 
 const box = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 export default [
   { name: 'Gullbergsvass, the concrete works', at: [1160, -1110], origin: [1145.2, -1126.2], heading: -42.5, door: [18, 11], build: works,
-    solids: [box(9.4, 35.8, 0, 10.5), box(-2.1, 9.4, 0, 9.5), box(35.8, 39.4, 1.8, 6), box(HOPPER[0] - 2.4, HOPPER[0] + 2.4, HOPPER[1] - 2, HOPPER[1] + 2), box(-9.3, 1.2, 9.6, 16)] },
+    solids: [box(9.4, 35.8, 0, 10.5), box(-2.1, 9.4, 0, 9.5), box(35.8, 39.4, 1.8, 6), box(HOPPER[0] - 2.4, HOPPER[0] + 2.4, HOPPER[1] - 2, HOPPER[1] + 2), [[-9.3, 13.4], [-7.7, 9.4], [1.2, 13], [0, 16.1]]] },
 ];

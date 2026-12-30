@@ -10,9 +10,9 @@ export const YARD_GROUND = [['stone', YARD]];
 
 /** x, z, half length, half width, height, turn in degrees, what of. */
 export const HEAPS = [
-  [1170.2, -1129.4, 3, 2.6, 1.9, -20, 'sand'], [1157, -1136.4, 4, 2.4, 1.7, 22, 'grit'], [1164.6, -1138.2, 3.2, 2.2, 1.5, 24, 'gravel'],
+  [1170.2, -1129.4, 3, 2.6, 1.9, -20, 'sand'], [1157.8, -1134.5, 3.4, 2, 1.5, 22, 'grit'], [1164.6, -1138.2, 3.2, 2.2, 1.5, 24, 'gravel'],
   [1132.7, -1120.6, 1.9, 1.5, 1.6, 0, 'sand'], [1135.6, -1117, 1.7, 1.3, 1.3, 0, 'gravel'],
 ];
 
-/** Lorries that carry concrete: x, z, which way the cab looks (degrees counter-clockwise from east), the colour of the drum. */
-export const MIXERS = [[1149.6, -1098.8, 222, '#d5d8d6'], [1176.6, -1100.4, -72, '#d5d8d6'], [1146, -1083, 18, '#4aa3bf']];
+/** Lorries that carry concrete: x, z, which way the cab looks (degrees counter-clockwise from east), the colours of the drum and the cab. */
+export const MIXERS = [[1149.6, -1098.8, 222, '#d5d8d6', '#d8dad7'], [1176.6, -1100.4, -72, '#d5d8d6', '#d8dad7'], [1146, -1083, 18, '#d5d8d6', '#a8342c']];

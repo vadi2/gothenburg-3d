@@ -6,14 +6,14 @@ import { HEAPS, MIXERS } from '../yards/gullberg-concrete.js';
 import { kit, mixer } from '../yards/machines.js';
 
 const SEEN = 800; // m
-const CAB = '#d8dad7', STUFF = { sand: '#b9a27c', grit: '#77746e', gravel: '#8f867c' };
+const STUFF = { sand: '#b9a27c', grit: '#77746e', gravel: '#8f867c' };
 
 export default {
   name: 'gullberg-concrete',
   order: 21, // before terrain-yards.js, whose goods keep clear of what is solid
   init(ctx) {
     const at = (x, z, turn = 0) => kit(x, ctx.heightAt(x, z), z, turn), parts = [];
-    for (const [x, z, turn, drum] of MIXERS) { const k = at(x, z, ((turn + 90) * Math.PI) / 180); mixer(ctx, k, CAB, drum); parts.push(...k.parts); }
+    for (const [x, z, turn, drum, cab] of MIXERS) { const k = at(x, z, ((turn + 90) * Math.PI) / 180); mixer(ctx, k, cab, drum); parts.push(...k.parts); }
     for (const [x, z, long, wide, high, turn, what] of HEAPS) {
       const k = at(x, z);
       for (const [geometry, colour] of heap(THREE, [0, 0, long, wide, high, turn, STUFF[what]])) k.part(geometry, colour);

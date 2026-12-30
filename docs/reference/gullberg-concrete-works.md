@@ -1,6 +1,6 @@
 # The concrete works in Gullbergsvass
 
-T07, 30 December. Between the motorway and the goods railway, (1160, -1110). Heights from the city's base map (`Takkonturer`, over the sea; the yard lies at about 2.8 m), the rest from its aerial photo of 2025, both CC0.
+T07, 30 December. Between the motorway and the goods railway, (1160, -1110). Heights from the city's base map (`Takkonturer`), here above the yard, which lies about 2.8 m over the sea, the rest from its aerial photo of 2025, both CC0.
 Drawn by `src/features/landmarks/concrete-works-gullberg.js`, the yard by `src/features/gullberg-concrete.js`, the halls beside it by `src/buildings/districts/gullberg-halls.js`.
 
 - Long axis 42.5 degrees south of east. North-west end: a tower of 9.4 x 8.4 m, 15 m high; on its end wall a strip of 2.3 x 6.2 m that reaches 28.3 m, on its south-west side one of 1.1 x 11 m that reaches 23.3 m.

@@ -41,7 +41,7 @@ export function trestle(p, x, z, half, top, foot = half) {
 }
 
 /** A round silo of cement on its skirt, with a filter on top and a ladder in its cage. */
-export function silo(p, x, z, r, top, way) {
+function silo(p, x, z, r, top, way) {
   p.cyl(r, r, top - 4, 20, SILO, x, (top + 4) / 2, z);
   p.cyl(r, 0.35, 2.6, 20, SILO, x, 2.7, z);
   for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) p.limb([x + u * r * 0.7, -0.6, z + v * r * 0.7], [x + u * r * 0.7, 4.6, z + v * r * 0.7], 0.12, 0.12, STEEL, 6);

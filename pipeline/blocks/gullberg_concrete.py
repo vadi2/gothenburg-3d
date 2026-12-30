@@ -1,4 +1,4 @@
-"""Gullbergsvass: the hall by the concrete works, which the map draws as one with it. The works themselves are src/features/landmarks/concrete-works-gullberg.js.
+"""Gullbergsvass: the three halls by the concrete works, which the map draws as one with them. The works themselves are src/features/landmarks/concrete-works-gullberg.js.
 Outlines and heights: the roof edges in the city's base map (CC0), less the ground under them, 2.3 m. See split_blocks.py."""
 
 BLOCKS = [
