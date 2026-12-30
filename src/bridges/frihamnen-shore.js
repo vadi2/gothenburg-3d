@@ -10,7 +10,7 @@ import { BEACH_FIELDS } from './sannegarden-beach.js';
 const rows = (...p) => p.map(([a, b]) => [[a[0], -a[1]], [b[0], -b[1]]]);
 /**
  * Where stones lie on land: pairs of points [at the water or below, at the grass or above], one pair after the other along the shore.
- * pale: against those at Lindholmen; gap: m between two stones; size: half the length of the smallest, and how much longer the largest is; high: m the middle rises.
+ * pale: against those at Lindholmen; gap: m between two stones; size: half the length of the smallest, and how much longer the largest is; high: m the middle rises; bare: the ground under them is laid elsewhere.
  */
 const SHINGLE = { gap: 0.8, size: [0.13, 0.22], high: 0, pale: 1.35 }, BROKEN = { gap: 0.62, size: [0.22, 0.4], high: 0.55, pale: 0.95 };
 export const FIELDS = [
@@ -84,11 +84,11 @@ export function drawShoreDeck(structure, ground) {
 }
 /** The fields of stones: their ground, and the stones as drawStones() of slipway.js lists them. off(x, z): m to the nearest path. */
 export function drawFields(structure, stones, ground, off) {
-  for (const { rows: r, gap, size: [least, more], high, pale } of FIELDS) for (let i = 0; i + 1 < r.length; i++) {
+  for (const { rows: r, gap, size: [least, more], high, pale, bare } of FIELDS) for (let i = 0; i + 1 < r.length; i++) {
     const [[a, c], [b, d]] = [r[i], r[i + 1]], l = Math.max(far(a, b), far(c, d)), w = Math.max(far(a, c), far(b, d));
     const at = (s, t) => { const [x, z] = mix(mix(a, b, s), mix(c, d, s), t); return [x, ground(x, z) + UP + rise(t) * high, z]; };
     const n = Math.ceil(l / PIECE), m = Math.ceil(w / PIECE);
-    for (let j = 0; j < n; j++) for (let k = 0; k < m; k++) structure.quad(...at(j / n, k / m), ...at((j + 1) / n, k / m), ...at((j + 1) / n, (k + 1) / m), ...at(j / n, (k + 1) / m), 'shingle');
+    if (!bare) for (let j = 0; j < n; j++) for (let k = 0; k < m; k++) structure.quad(...at(j / n, k / m), ...at((j + 1) / n, k / m), ...at((j + 1) / n, (k + 1) / m), ...at(j / n, (k + 1) / m), 'shingle');
     const along = Math.max(1, Math.round((far(a, b) + far(c, d)) / 2 / gap)), across = Math.max(1, Math.round((far(a, c) + far(b, d)) / 2 / gap));
     for (let j = 0; j < along; j++) for (let k = 0; k < across; k++) {
       const h = (q) => hash(a[0] + j, a[1] + k * 7, q), t = (k + 0.1 + 0.8 * h(2)) / across, [x, y, z] = at((j + 0.1 + 0.8 * h(1)) / along, t);
