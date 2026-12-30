@@ -47,8 +47,8 @@ const PLACES = [
 ];
 export const masthuggetPlay = (ctx) => placesOf(ctx, PLACES);
 
-// The maze: the hedge round it off the photo; within it the lines that the city's survey has as railings (yards/surveyed-edges.js leaves them to this), and two more that the photo shows.
-const ROUND_MAZE = [[0, 0, WIDE, 0], [WIDE, 0, WIDE, DEEP], [0, 0, 0, DEEP], [0, DEEP, 4.4, DEEP], [6, DEEP, WIDE, DEEP]]; // [u, v, u, v]
+// The maze: the hedge round it off the photo; within it most of the lines that the city's survey has as railings (yards/surveyed-edges.js leaves them to this), and two more that the photo shows.
+const ROUND_MAZE = [[0, 0, WIDE, 0], [WIDE, 0, WIDE, DEEP], [0, 0, 0, DEEP], [0, DEEP, 6.7, DEEP], [8.3, DEEP, WIDE, DEEP]]; // [u, v, u, v]; the way in lies between two low walls of the survey
 const IN_MAZE = [
   [[-2041.8, 1105.3], [-2041.2, 1106.2]], [[-2041, 1111.5], [-2044.9, 1108.6], [-2045.9, 1109.3], [-2046.4, 1108.4], [-2048.5, 1109.8]], [[-2040.4, 1107.1], [-2041.8, 1107.7], [-2042.2, 1106.7], [-2043.9, 1107.8]],
   [[-2040.2, 1105.9], [-2038.1, 1109.6], [-2040.4, 1111.1]], [[-2047, 1111], [-2044.2, 1113.2], [-2042.2, 1112.6]], [[-2045.6, 1110.8], [-2043.6, 1111.8]],
