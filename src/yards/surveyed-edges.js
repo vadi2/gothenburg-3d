@@ -2,6 +2,7 @@
 // What a fence looks like, how high a fence or a hedge is, the stone of the walls, and their height where it is not measured, still are.
 import { MAZE_BOX } from './masthugget-play.js';
 import { RIM } from './keillers-pond-ground.js';
+import { SILL_WALLS } from '../bridges/park-brook-plan.js';
 import { BRICKWORK } from './ramberg-yard-ground.js';
 import { byRails } from './karralund-paddocks.js';
 import { flatToXZArray, ringBounds, ringTester } from '../core/geo.js';
@@ -117,6 +118,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
     for (const [look, row, given, inner] of edges.flatMap((d) => looks.flatMap((name) => d[name].map((line) => [name, line, d.look, d.inner])))) {
       const h = kind === 'wall' ? row[0] / 10 : 0, at = flatToXZArray(h ? row.slice(1) : row), p = beside(ctx, at, kind, inner && kind !== 'hedge'), mine = []; // m, how high a wall stands
       if (kind === 'wall' && at.every((v, i) => i % 2 || inBox(RIM, v, at[i + 1]))) continue; // features/keillers-pond.js builds it
+      if (kind === 'wall' && at.every((v, i) => i % 2 || inBox(SILL_WALLS, v, at[i + 1]))) continue; // features/park-brook.js builds them
       if ((look === 'railing' || kind === 'wall') && at.every((v, i) => i % 2 || inBox(MAZE_BOX, v, at[i + 1]))) continue; // hedges there
       if (kind === 'wall' && BRICKWORK.some((b) => at.every((v, i) => i % 2 || inBox(b, v, at[i + 1])))) continue;
       let luck = hash(at[0], at[1], 41);

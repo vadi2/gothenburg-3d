@@ -415,6 +415,14 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | posthotel-2012 | [Commons: Clarion Hotel Post (Gamla posthuset)](https://commons.wikimedia.org/wiki/File:Clarion_Hotel_Post_(Gamla_posthuset),_G%C3%B6teborg.jpg) | Jens Hunt, CC BY-SA 3.0 | 29 Sep 2012, low sun after rain | The square, its paving and benches | about 370,-70 / 100 (a) |
 | floras-kulle | [Flickr, sin lobo](https://www.flickr.com/photos/30522062@N03/14907981727/) | sin lobo, © | 24 Aug 2011 | The fountain *Flickan och sjötrollen* on Floras kulle, Kungsparken: basin, trolls, girl, setts, Allén behind | 6,575 / about 170 (a) |
 | floras-kulle-girl | [Flickr, SPNR](https://www.flickr.com/photos/mouse-e/6953835326/) | SPNR, CC BY 2.0 | April 2012 | The girl on her pillar, bare trees, low sun | 6,575 / 170 (a) |
+| lejontrappan-front | [Flickr, rotabaga](https://www.flickr.com/photos/rotabaga/5574479781/) | rotabaga, © | not looked up | Lejontrappan from across the canal: stairs, both lions, lamp masts, railing | about 30,72 / 70 (a) |
+| lejontrappan-corner | [Flickr, solveigholstein](https://www.flickr.com/photos/solveigholstein/3366557886/) | solveigholstein, © | not looked up | The rounded corner, stairs and both lions in low sun | about 40,48 / 130 (a) |
+| lejontrappan-side | [Flickr, rotabaga](https://www.flickr.com/photos/rotabaga/46771594315/) | rotabaga, © | not looked up | From the bridge along the quay to the south, black and white | 53,50 / 170 (a) |
+| lejontrappan-crowd | [Flickr, Anders N](https://www.flickr.com/photos/andersn/2440412384/) | Anders N, © | not looked up | The stairs full of people, both lions, the house with the clock | about 40,85 / 35 (a) |
+| bronze-woman | [Flickr, Silva_D](https://www.flickr.com/photos/silva_d/2461734302/) | Silva_D, © | not looked up | The bronze before the old front of the city library | 719,1019 |
+| bronze-child | [Flickr, rotabaga](https://www.flickr.com/photos/rotabaga/27143574390/) | rotabaga, © | not looked up | The child on the animal, Kungsportsplatsen; also [Eva the Weaver](https://www.flickr.com/photos/evaekeblad/23443745330/), CC BY-NC-SA | 120,331 |
+| bronze-boxer | [Flickr, Bernt Rostad](https://www.flickr.com/photos/brostad/6834631845/) | Bernt Rostad, CC BY | not looked up | The boxer in snow; also [Eva the Weaver](https://www.flickr.com/photos/evaekeblad/6973224212/), CC BY-NC-SA, with a bicycle for scale | 1121,33 |
+| bronze-footballer | [Flickr, hansn](https://www.flickr.com/photos/28402310@N06/52808200295/) | hansn, © | not looked up | The footballer on his block, on small setts | 724,30 (a) |
 
 Written sources: [Stadens golv, the city's paving policy, 2012 (PDF)](https://tekniskhandbok.goteborg.se/Arkiv/2016-1/__site/Content/File/2BA_1_Stadens%20golv.pdf);
 [study for rebuilding Avenyn, 2024 (PDF)](https://www4.goteborg.se/prod/intraservice/namndhandlingar/samrumportal.nsf/E4DCCBD68EC5156BC1258BB9003027B3/$File/02.%20Forprovningsrapport.pdf)
