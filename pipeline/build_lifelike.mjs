@@ -101,7 +101,7 @@ const image = async (f, how) => doc.createTexture(f).setMimeType('image/webp').s
 const mat = doc.createMaterial('person').setAlphaMode('MASK').setAlphaCutoff(0.5).setRoughnessFactor(0.8).setMetallicFactor(0).setDoubleSided(true)
   .setBaseColorTexture(await image('colour', (s) => s.webp({ quality: 86, alphaQuality: 92 }))).setNormalTexture(await image('normal', (s) => s.resize(1536, 1024, { kernel: 'lanczos3' }).webp({ quality: 84 })));
 const F = { position: [new Float32Array(pos), 3, 'POSITION'], normal: [new Float32Array(nor), 3, 'NORMAL'], uv: [new Float32Array(uv), 2, 'TEXCOORD_0'], j: [new Uint8Array(ji), 4, 'JOINTS_0'], w: [new Float32Array(jw), 4, 'WEIGHTS_0'] }, FACE = { ways: [new Int8Array(ways), 4, '_WAYS'], jaw: [new Int8Array(jaw), 4, '_JAW'] }; // only the nearest level moves its face
-const count = [], KEEP = { face: 1.6, hair: info.bob ? 0.4 : 1.6, brows: 3, lashes: 2, eyes: 0.8, mouth: 0.4, sockets: 0.2, rhand: 0.8, lhand: 0.8, shoes: 0.6 }; // the further levels spend their triangles on the head; a bob has four times as many as it was modelled with, for locks nobody sees from there
+const count = [], KEEP = { face: 1.6, hair: info.bob ? 0.4 : 1.6, brows: 3, lashes: 2, eyes: 0.8, mouth: 0.4, sockets: 0.2, rhand: 0.8, lhand: 0.8, shoes: 0.6 * Math.min(1, 6000 / (index.filter((i) => where[i] === 'shoes').length / 3)) }; // the further levels spend their triangles on the head; a bob has four times as many as it was modelled with, for locks nobody sees from there
 LEVELS.forEach((share, level) => {
   let list = [];
   if (share === 1) list = index.filter((_, k) => where[index[k - (k % 3)]] !== 'sockets');
