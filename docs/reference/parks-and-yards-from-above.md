@@ -30,7 +30,9 @@ Game: 262,1108 from 18 m up facing yaw 20; 240,1060 facing yaw 20. The paths, th
 - **More trees**: the bare crowns meet over most of the park west of the path from (227,1090) to (255,1030) and round the crossing at (245,1020). In the game trees stand singly or in threes, with sunny lawn between them.
 - **The university's roof** is pale weathered copper, `#c3d2bb` in sun, `#9fbeb1` in shade. On the western wing it has **some twenty small roof windows and vents** in rows, about half of them on the two slopes towards the park. **Two eight-sided corner towers with green caps** stand where the south-east wing ends in its half circle, about (280,991) and (292,982); the map's outline has a small bulge for each. In the game (`landmarks/parks.js`) an even, stronger mint with brick chimneys, neither windows nor turrets. The whole house, with sizes: [The university's main building](university-main-building.md), row 216.
 
-## The yard of Burgårdens gymnasium (row 192)
+## The yard of Burgårdens gymnasium (was row 192)
+**Built since #2626**, looked at on 479e4324b: slabs, lines and hexagon. "In the game" below is the state before.
+
 Game: 1206,752 from 20 m up facing yaw 0. The houses: [Skånegatan](skanegatan.md).
 
 - **One floor** from wall to wall: pinkish slabs, `#a09794`, and on them **a net of pale lines, `#aaaca7`, about 0.6 m wide, that form triangles with sides of about 7 m**. In the game asphalt, with wedges of pale slabs in the east.
@@ -38,6 +40,8 @@ Game: 1206,752 from 20 m up facing yaw 0. The houses: [Skånegatan](skanegatan.m
 - **Between turf and northern house**, in 2025 but not in 2021, two low red-brown things in one line, benches (a), from about (1211,703.5) to (1220,708.5), with a gap at x 1216.
 - **Planted strips** about 2 m wide along the eastern house, from about (1229.5,694) to (1232,709) and from (1233.5,723) to (1236,739), with the entrance between them. In the game none.
 - The trees north-east and south-east of the turf stand in about the right places; the real ones are larger.
+
+Built on 30 December (`src/yards/slab-floors.js`): floor, net, turf, seats and planted strips. Left: the two small goals, and larger trees.
 
 ## The schoolyard at Masthuggsterrassen (row 193)
 Game: -1580,1200 from 25 m up facing yaw 320. Playground, walls, fence and the row of birches east of the pitch are there.

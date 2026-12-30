@@ -31,9 +31,13 @@ export const seenPlay = (ctx) => [
 
 /** Benches on the strip with birches on the edge of Heden, as doors.js takes them. That they look out over Heden is a guess. */
 export const HEDEN_BENCHES = [[544.8, 588], [551.3, 596.5], [557.8, 605], [565.4, 615]].map(([x, z]) => [x, z, 2.25]);
+/** Two long red-brown seats in the yard of Burgårdens gymnasium, each made of two benches. */
+export const BURGARDEN_BENCHES = [[1212, 704.05], [1213.9, 705.1], [1217.9, 707.3], [1219.8, 708.35]].map(([x, z]) => [x, z, -0.507]);
 
-/** Rows of shrubs, as ctx.gardenHedges takes them (from x, z to x, z and how wide), in the beds before the red brick house in Annedal (-446, 1370). Those of the last two lay in shadow on the photo: a guess. */
-export const SEEN_SHRUBS = [[-441.9, 1366.9, -436.3, 1360.9, 1.8], [-439.7, 1367.3, -435.6, 1362.9, 1.5], [-443.2, 1370.2, -444.6, 1375, 1.4], [-442, 1371.2, -442.4, 1376, 1.5], [-447, 1386, -449.4, 1392, 2], [-444.6, 1385.4, -446.6, 1391, 1.6]].map(
+/** Rows of shrubs, as ctx.gardenHedges takes them (from x, z to x, z and how wide), in the beds before the red brick house in Annedal (-446, 1370). The last two of these lay in shadow on the photo: a guess.
+ * The second line: along the eastern house of Burgårdens gymnasium. */
+export const SEEN_SHRUBS = [[-441.9, 1366.9, -436.3, 1360.9, 1.8], [-439.7, 1367.3, -435.6, 1362.9, 1.5], [-443.2, 1370.2, -444.6, 1375, 1.4], [-442, 1371.2, -442.4, 1376, 1.5], [-447, 1386, -449.4, 1392, 2], [-444.6, 1385.4, -446.6, 1391, 1.6],
+  [1228.5, 694, 1230.7, 707.6, 1.8], [1232.9, 724, 1235.1, 738, 1.8]].map(
   ([x0, z0, x1, z1, wide], i) => ({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, rot: Math.atan2(x1 - x0, z1 - z0), len: Math.hypot(x1 - x0, z1 - z0), wide, kind: 'shrubs', h: 0.7 + 0.5 * ((i * 0.618) % 1), luck: (i * 0.382) % 1 }));
 
 /** For traced-fences.js: walls, low walls round beds, and railings of the oval court, as the city's survey has them (Baskarta, CC0), which pipeline/plot_edges.py does not read here: dm, x east and y north; a wall's height first. */

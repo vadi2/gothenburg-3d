@@ -90,7 +90,7 @@ Photos domkyrkan-west and domkyrkan-roof; game -182,300 facing yaw 85, and -100,
 
 **Looked at again on bf81771a, after #830** (Standard): front, four columns, balustrade, clock storey, dome and lantern are right, and the path is pale gravel. The "in the game" column above describes the time before. Left: the brick reads as smooth plaster from the square (in the photo rough, spotted from `#9f8b75` to dark brown), and the yard was still an open lawn without lilac or bushes (dense bushes stand on both sides of a broad gravel path since #958; seen on 1e02b8447). Not looked at in Cinematic. The nave's roof is green next to the tower and grey beyond, and gravel lies round the whole church: [row 199](cathedral-station-museum-from-above.md).
 The yard once more on 30 December, against the city's aerial photo of 2025: the gravel is one wide forecourt, from the front to a narrow way out at Västra Hamngatan, and goes on along the south wall and round the choir; the lilac stands in seven clumps with lawn between them.
-So it is in the game since then (`pipeline/seen_ground.py`, `src/yards/thicket.js`). The reddish paving right before the front is left.
+So it is in the game since then (`pipeline/seen_ground.py`, `src/yards/thicket.js`). The reddish paving right before the front and the gravel along the north side came with the next round.
 
 Seen from the tower, the roofs around are bright red tile and green copper with many dormers, not large pale green areas.
 

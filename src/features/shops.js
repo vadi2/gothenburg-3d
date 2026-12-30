@@ -1,6 +1,7 @@
 // Shopfronts, name signs, awnings, hanging signs and pavement clutter on real building facades.
 // Overture `places` say what kind of business sits where; names are invented (see shops/catalog.js).
 import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
+import { NumberList } from '../core/number-list.js';
 import { Grid } from '../core/spatial.js';
 import { isMeasured } from '../buildings/classify.js';
 import { LOOKS } from '../buildings/suburbs.js';
@@ -928,7 +929,7 @@ function streetSide(ctx, s, e, yards, square) {
 
 /** Collects quads for one tile. Coordinates are in the shop's own frame: u right (seen from the street), y up, d out from the wall. */
 class Builder {
-  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = []; this.nor = []; this.uv = []; this.col = []; this.glow = []; this.room = []; this.door = [0, 0]; this.doorway = []; this.kind = []; this.at = []; this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.off = [0, 0]; this.last = 0; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
+  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = new NumberList(); this.nor = new NumberList(); this.uv = new NumberList(); this.col = new NumberList(); this.glow = new NumberList(); this.room = new NumberList(); this.door = [0, 0]; this.doorway = new NumberList(); this.kind = []; this.at = new NumberList(); this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.off = [0, 0]; this.last = 0; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
   frame(s) { this.s = s; this.t = 0; this.fit = null; this.rx = s.nz; this.rz = -s.nx; }
   /** Four [u, y, d] corners, counter-clockwise from the visible side. `uv`: a rectangle of the atlas, or the four corners one by one. */
   quad(p, color = '#ffffff', uv = this.white, glow = 0, room = 0) {
@@ -977,17 +978,17 @@ class Builder {
   /** Yields between the larger steps; returns the geometry. */
   *geometry(rooms = false) {
     const T = this.THREE, g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('position', new T.BufferAttribute(this.pos.done(), 3));
     yield;
-    g.setAttribute('normal', new T.Float32BufferAttribute(this.nor, 3));
+    g.setAttribute('normal', new T.BufferAttribute(this.nor.done(), 3));
     yield;
-    g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2));
+    g.setAttribute('uv', new T.BufferAttribute(this.uv.done(), 2));
     yield;
-    g.setAttribute('color', new T.Float32BufferAttribute(this.col, 3));
+    g.setAttribute('color', new T.BufferAttribute(this.col.done(), 3));
     yield;
-    g.setAttribute('glow', new T.Float32BufferAttribute(this.glow, 1));
-    if (rooms) { g.setAttribute('room', new T.Float32BufferAttribute(this.room, 1)); g.setAttribute('doorway', new T.Float32BufferAttribute(this.doorway, 3)); }
-    else { g.setAttribute('kind', new T.Uint8BufferAttribute(this.kind, 1)); g.setAttribute('at', new T.Float32BufferAttribute(this.at, 3)); g.setAttribute('away', new T.Int8BufferAttribute(this.away, 4, true)); }
+    g.setAttribute('glow', new T.BufferAttribute(this.glow.done(), 1));
+    if (rooms) { g.setAttribute('room', new T.BufferAttribute(this.room.done(), 1)); g.setAttribute('doorway', new T.BufferAttribute(this.doorway.done(), 3)); this.at.drop(); }
+    else { g.setAttribute('kind', new T.Uint8BufferAttribute(this.kind, 1)); g.setAttribute('at', new T.BufferAttribute(this.at.done(), 3)); g.setAttribute('away', new T.Int8BufferAttribute(this.away, 4, true)); this.room.drop(); this.doorway.drop(); }
     yield;
     g.setIndex(this.idx.concat(this.fine));
     yield;
