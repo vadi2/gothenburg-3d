@@ -25,10 +25,38 @@ Pitch in even green, a **red running track** round it and dark green ground outs
 Dark mouths of stairs in regular places. The field lies 2 m below the ground outside (w). *Game*: grey slabs instead of the track, one blue-grey, a level rim all round.
 
 ## Outside
-- **Square towards Skånegatan**: red-brown paving `#987668`, a row of clipped trees along the street, about ten flagpoles, and a **ball of polished steel** about 3 m across on a round fountain (1982).
+- **Square towards Skånegatan**: red-brown paving `#987668`, a row of clipped trees along the street, about ten flagpoles, and a **ball of polished steel** about 3 m across on a round fountain (1982). More below, under "The square".
 - To the north a bronze runner on a pale plinth. Large screens on blue posts at the north corner. The white lettering on the roof: leave out or replace, as with other names.
+
+## The square (30 December)
+Sven Rydells plats, and the open ground up to the main stand. Sources: the city's aerial photos of spring 2021 and 2025 **(air)**, [ullevi] page 15 and cover, two articles on the city's sculptures ([ullevi-ball], [ullevi-athletes]).
+The stand, its legs, the pylons and the groups of trees on the square are right in the game (looked at on 99aea72a0, Standard only).
+
+**After the aerial photo.** In spring 2025 the ground before the stand, about 1108 to 1130 by 205 to 232, was dug up. On 4 July 2025 the city's arena company opened it as an open-air event ground for up to 8,000 people ([ullevi-plaza], w).
+I found no picture that shows its floor since then. What follows is the state of the photos; for the part that was dug, plain asphalt or the same red-brown paving is a guess (a).
+
+| Part | Place, size | Look |
+|---|---|---|
+| **Floor** | South and east of the rings and along the stand | Small red-brown paving stones, laid close and flat (seen), worn to a greyish pink: `#908c8a` to `#9d9290` from the air in sun, `#645054` in low sun at eye height. No grid |
+| Floor, middle | Between the rings and the stand | Smooth grey, `#8d8d8f`; in 2025 a curved band of darker, new asphalt about 4 m wide, `#7b787a`, runs along the red-brown (air) |
+| Floor, north corner | Round the boxer (1121,33) | Grey-beige asphalt in patches of different age, crossed by single bands of red-brown slabs and of small pale stones (seen, cover) |
+| **Outer ring** | A circle round 1121.5,262, outer radius 18 m, about 2.6 m wide (air) | Pale stone, `#a4a39e`. Trees stand on its western and southern parts |
+| **Inner circle** | Round 1120,264, radius about 9 m, a pale rim about 0.7 m wide (air) | Greyer inside, `#8e8e86`, and **filled with fish scales**: pale lines about 0.25 m wide in arcs of about 2 m radius, each row set half a scale aside, all open towards the south-west |
+| **Fountain** | Middle at 1114,271, where both circles touch it | A low round hill, 9.5 m across at its foot and about 1 m high (a), of **dark setts**, with a round pool of 6 m on top. In the aerial photos of early spring the pool's floor is green, about `#739463` (a) |
+| **The ball** | 2.5 to 3 m across (a, from its shadow and page 15), its top about 5 m above the square (a) | Polished stainless steel with a fine **pattern of fish scales** all over (seen). It does not stand on a block: a ring of upright pieces about 1.8 m across stands in the pool, and in summer jets of water rise from it and hide what carries the ball (seen, w) |
+
+- **Flagpoles**: a line of white poles along the main stand, about 3.5 m apart, from 1130,218 to the south-east, as the game has them. Two groups of three more with white flags, near 1117,244 and 1139,263 (air, 2025).
+- **Two service houses** (air): flat and low, twins, mirrored, against the stand. The front towards the square is 19 to 20 m long: from 1108,198 to 1118,214, and from 1149,243 to 1164,254. A front part about 7 m deep, with a brown-red planted or gravelled roof (`#86736c` from the air, a) at either end and an open well between them; behind it a pale canopy about 11 m deep. About 4 m high (a).
+- **Roof of the main stand**: smooth felt, `#858c91` in 2025 and `#9a9e9e` in 2021, paler than in the older photos above, with white ribs. *Game*: long boards in dark brown-grey, `#534e4d`, like a wooden deck.
+- **Three athletes in bronze**, 1995, by Thord Tamming (w): a hurdler, a high jumper and a pole vaulter in and round a bent square frame, on a square block of red-brown stone more than 3 m high (w), rough courses on one side and smooth on the other (seen). In the photo it stands before the main stand's legs, among the flagpoles;
+  the report's caption says Ullevigatan. I did not find it in either aerial photo, so there is no row for it. Any figures here must be of our own design.
+- **The boxer** (row 213) faces the viewer's right when seen from the crossing in the north-west, so roughly south to south-west (a, cover).
+
+*Game*: rounded setts in brown and grey with a grid of pale strips about 8 m wide over the whole square, a sheet of dark asphalt with straight edges before the stand, no rings. The ball stands at 1135,239, 38 m from its place, on a flat basin and a grey block. Its local place is `BALL` in `src/features/landmarks/ullevi.js`.
+**First the floor without the grid, then the fountain in its place on its hill of setts, then the rings and scales.**
 
 ## Order by effect
 1. The two pylons with their cables: visible all over the eastern centre. 2. The roof's wave, dark, 11 to 32 m. 3. Open frames instead of the drum. 4. Red track, coloured seats. 5. Masts, square, steel ball.
 
 Compared in Standard on 5c85652: 1060,215 facing yaw 70; 1255,300 facing yaw 335; 1480,60 from 45 m up facing yaw 255; 1180,190 from 16 m up facing yaw 45; 900,330 from 110 m up facing yaw 45. In Cinematic from 1060,215: the same drum.
+The square on 99aea72a0, Standard only: 1085,305 from 45 m up facing yaw 40; 1102,283 facing yaw 62; straight down from 224 m at 1100,50, 1090,250, 1124,239 and 1118,200.
