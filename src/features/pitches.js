@@ -27,6 +27,8 @@ import { KALLTORP_GROUND } from '../yards/kalltorp-play.js';
 import { PATIO_GROUND } from '../yards/kalltorp-patios.js';
 import { PRISON_GROUND } from '../yards/harlanda-prison-yard.js';
 import { HEDEN_GROUND } from '../yards/heden-play.js';
+import { NACKROS_GROUND } from '../yards/nackros-play.js';
+import { STAGE_GROUND } from '../yards/teatern-stage.js';
 import { ENTRANCE_GROUND } from '../yards/entrance-ground.js';
 import { SLOTTSSKOGEN_GROUND } from '../yards/slottsskogen-ground.js';
 import { LINDHOLMSTORGET_GROUND } from '../yards/lindholmstorget.js';
@@ -69,6 +71,7 @@ import { RAMBERG_GROUND } from '../yards/ramberg-yard-ground.js';
 import { JOHANNEBERG_GROUND } from '../yards/johannebergsskolan-yard.js';
 import { RINGON_GROUND } from '../yards/ringon-park.js';
 import { YARD_GROUND as RINGON_YARD_GROUND } from '../yards/ringon-yards.js';
+import { YARD_GROUND as GULLBERG_YARD_GROUND } from '../yards/gullberg-concrete.js';
 import { OVERAS_GROUND } from '../yards/overas-grounds.js';
 import { WEST_GROUND } from '../yards/west-play.js';
 import { DELSJO_GROUND } from '../yards/delsjo-grounds.js';
@@ -148,6 +151,8 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ['blue', [[2644.9, 2546.0], [2647.1, 2547.1], [2649.8, 2556.0], [2646.2, 2555.1], [2643.6, 2551.1]]],
   // Parks: the entrance park and Slottsskogen, a small yellow place north of Götaplatsen, a pitch without lines in the woods beyond the eastern edge.
   ...ENTRANCE_GROUND, ...SLOTTSSKOGEN_GROUND, ...PARK_GROUND, ...SCHOOL_YARDS, ...RIDING_GROUND, ...SCRUB_GROUND, ...LINDHOLMSTORGET_GROUND,
+  // Skeppsbron beside the ship Eira: bare gravel up to the path (aerial photo of 2025).
+  ['redgravel', [[-586.4, 180.4], [-588.3, 190], [-590.7, 198.5], [-593.2, 206], [-595.2, 211.8], [-600, 218], [-606.5, 216.5], [-611, 212.2], [-602.2, 198.4], [-591.7, 186.6]]],
   ['mustard', [[725.7, 957.1], [731.9, 955.8], [735.3, 959.4], [731.7, 963.6], [726.6, 961.9]]],
   ['redgravel', [[4273.5, -309], [4302, -323], [4307, -320], [4316, -308], [4323, -287], [4329, -273], [4333.5, -261], [4327, -257], [4315, -257], [4301, -244], [4296, -251], [4293, -268], [4287, -288], [4280, -303]]],
   ['lime', [[2637.0, 2554.7], [2646.2, 2555.1], [2647.1, 2558.2], [2646.2, 2566.2], [2641.8, 2564.4], [2636.3, 2559.1]]],
@@ -156,7 +161,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
   ...LUNDEN_GROUND,
-  ...JOHANNEBERG_GROUND, ...RINGON_GROUND, ...RINGON_YARD_GROUND,
+  ...JOHANNEBERG_GROUND, ...RINGON_GROUND, ...RINGON_YARD_GROUND, ...GULLBERG_YARD_GROUND,
   ...RAMBERG_GROUND, ...KEILLERS_GROUND, ...DANCE_FLOOR, ...QUAY_PAINT, ...LUNDBY_GROUND, ...WILD_GROUND,
   ...OVERAS_GROUND, ...DELSJO_GROUND, ...WEST_GROUND,
   ...KAGGELED_GROUND, ...MASTHUGG_GROUND, ...MASTHUGGET_PLAY_GROUND,
@@ -169,7 +174,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ...GRIMMERED_GROUND,
   ...BLACK_ROW_GROUND,
   ...ROW_GROUND, ...PLACE_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND,
-  ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...SKALLTORP_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...PLATFORM_GROUND, ...HEDEN_GROUND, ...SLAB_FLOORS, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND,
+  ...TRACKS, ...SKAR_GROUND, ...SLATTA_GROUND, ...SKALLTORP_GROUND, ...COURT_GROUND, ...SITE_GROUND, ...RING_GROUND, ...STEP_GROUND, ...TERRACE_GROUND, ...PLATFORM_GROUND, ...HEDEN_GROUND, ...NACKROS_GROUND, ...STAGE_GROUND, ...SLAB_FLOORS, ...PRISON_GROUND, ...CHURCH_GROUND, ...TOLTORP_GROUND, ...KALLTORP_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND,
 ];
 const TURF = ['turf', 'deepturf', 'nightturf', 'paleturf', 'darkturf', 'brightturf'];
 const UNDER = [...TURF, 'grass', 'oldgrass', 'gravel']; // full size on one of these: the ground goes on for some metres outside the lines, but not over a running track

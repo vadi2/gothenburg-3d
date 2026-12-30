@@ -9,6 +9,7 @@ import { likeMesh } from '../core/warm-programs.js';
 import { keepRight, SHIFT_STEP } from './trams.js';
 import { calls } from './trams/lines.js';
 import { SIGN_REACH, stopSigns } from './trams/stop-signs.js';
+import { busPlatforms, WIDEST, wideShelters, wideStop } from './trams/wide-stops.js';
 
 const TOP = 0.3;                        // m above the ground: 6 cm over the rails, low enough to ride across
 const LENGTH = 31;                      // m, a whole tram and a step
@@ -160,19 +161,31 @@ function* build(ctx, photo) {
   tube.name = 'platform-railing';
   // Railings leave gaps for these, so they come first (posts.js has them once it has timed them). Not for ever: ?only=... may leave them out.
   for (let n = 0; n < PATIENCE && AROUND.some((kind) => ctx.stats.postsMs?.[kind] === undefined); n++) yield true;
+  const lay = ({ rows, w }, high) => {
+    const mesh = new THREE.Mesh(strip(THREE, rows, w, high ? deck : H, high ? upstairs : pieces), material);
+    mesh.receiveShadow = true;
+    mesh.matrixAutoUpdate = false;
+    mesh.userData.maxDist = REACH;
+    group.add(mesh);
+    platforms.push({ w, kerb: rows.map((q) => ({ x: q.x + q.rx * q.face, z: q.z + q.rz * q.face, rx: q.rx, rz: q.rz })) });
+    count++;
+    tris += mesh.geometry.index.count / 3;
+  };
   for (const { e, s, stop } of stops) {
     const shift = (e.shift ||= keepRight(e, net.grid)), rows = [];
     const mid = pointAt(e, Math.max(0, s - LENGTH / 2));
     far = ctx.farRailAt?.(mid.x, mid.z) !== undefined;
     const high = ctx.bridges?.trackAt?.('tram', mid.x, mid.z) > H(mid.x, mid.z) + VIADUCT;
-    for (let d = Math.max(0, s - LENGTH + 0.5); d <= Math.min(e.len, s + 0.5); d += STEP) {
+    const front = pointAt(e, s), wide = wideStop(front.x, front.z, front.rz, -front.rx);
+    const { back, ahead } = wide ?? { back: LENGTH - 0.5, ahead: 0.5 }, widths = wide ? [WIDEST, WIDEST - 0.4, ...WIDTHS] : WIDTHS;
+    for (let d = Math.max(0, s - back); d <= Math.min(e.len, s + ahead); d += STEP) {
       const q = pointAt(e, d), u = d / SHIFT_STEP, i = Math.min(shift.length - 2, Math.floor(u));
       q.face = FACE + shift[i] + (shift[i + 1] - shift[i]) * (u - i);
       q.d = d;
       q.width = 0;
       if (far) q.base = ctx.farRailAt(q.x, q.z);
       const up = ctx.bridges?.trackAt?.('tram', q.x, q.z) ?? -Infinity; // on a viaduct (bridges.js) the doors open far above the ground
-      for (let w = 0; w <= WIDTHS[0] + 0.01 && (high || !(up > H(q.x, q.z) + 0.1)); w += 0.2) {
+      for (let w = 0; w <= widths[0] + 0.01 && (high || !(up > H(q.x, q.z) + 0.1)); w += 0.2) {
         const o = q.face + w, x = q.x + q.rx * o, z = q.z + q.rz * o;
         if (!(high ? freeUp(x, z, up) : free(x, z, w < 0.3))) break;
         q.width = w;
@@ -196,7 +209,7 @@ function* build(ctx, photo) {
     yield;
     // The widest strip that has a decent length.
     let best = null;
-    for (const w of WIDTHS) {
+    for (const w of widths) {
       for (let i = 0; i < rows.length; i++) {
         let j = i;
         while (j < rows.length && rows[j].width >= w - 0.01) j++;
@@ -206,18 +219,12 @@ function* build(ctx, photo) {
       }
     }
     if (!best) { if (!high) laid.push({ rows, w: 0, high, e, stop }); continue; } // a sign all the same
-    best.high = high;
-    const mesh = new THREE.Mesh(strip(THREE, best.rows, best.w, high ? deck : H, high ? upstairs : pieces), material);
-    mesh.receiveShadow = true;
-    mesh.matrixAutoUpdate = false;
-    mesh.userData.maxDist = REACH;
-    group.add(mesh);
-    laid.push({ ...best, e, stop });
-    platforms.push({ w: best.w, kerb: best.rows.map((q) => ({ x: q.x + q.rx * q.face, z: q.z + q.rz * q.face, rx: q.rx, rz: q.rz })) });
-    count++;
-    tris += mesh.geometry.index.count / 3;
+    lay(best, high);
+    laid.push({ ...best, high, wide, e, stop });
     yield;
   }
+  for (const platform of busPlatforms(STEP)) lay(platform);
+  yield;
   if (fences.length) ctx.posts.push({ kind: 'railing', items: fences, shade: [], parts: ({ x, z, to }) => [[0, 0, to.x - x, to.z - z, 0.03]] });
   for (let n = 0; n < PATIENCE && ctx.postsIndexed === false; n++) yield true; // signs and shelters keep off the railings
   yield* furnish(ctx, group, laid, H, clear, free, driven, platformAt);
@@ -233,25 +240,26 @@ function* build(ctx, photo) {
 /** A sign at the front end of every platform, or beside the track where there is none (w: 0), and a shelter on the wide ones that have none on the map. */
 function* furnish(ctx, group, laid, H, clear, free, driven, platformAt) {
   const { THREE } = ctx, at = (q, o) => ({ x: q.x + q.rx * (q.face + o), z: q.z + q.rz * (q.face + o) });
-  const roofs = [], shelters = [], signs = [];
+  const roofs = [], shelters = wideShelters(), signs = [];
   for (const { kind, items } of ctx.posts) if (kind === 'shelter') for (const { x, z } of items) roofs.push([x, z]);
   let buildings = null;
   ctx.load('buildings').then((d) => { buildings = d.buildings; });
   while (!buildings) yield true;
   for (const b of buildings) if (b.open) for (let i = 0; i < b.r[0].length; i += 2) roofs.push([b.r[0][i] / 10, -b.r[0][i + 1] / 10]);
+  roofs.push(...shelters.map((p) => [p.x, p.z]));
   yield;
   const { lines, rounds, platforms } = ctx.trams, { sign, material } = stopSigns(THREE, lines, [...new Set(platforms.map((p) => p[2]))].sort());
   const letterOf = ([x, y]) => platforms.reduce((a, p) => { const d = Math.hypot(p[0] - x, p[1] - y); return d < a.d ? { d, letter: p[2] } : a; }, { d: LETTER_NEAR, letter: '' }).letter;
   ctx.sky?.onChange(({ night }) => material.emissive.setScalar(SIGN_GLOW * night));
   ctx.prepare(likeMesh(material));
-  for (const { rows, w, high, e, stop } of laid) {
+  for (const { rows, w, high, wide, e, stop } of laid) {
     yield;
     const here = calls(rounds, e, stop), letter = letterOf(stop.at);
     const floor = (x, z) => (high ? ctx.heightAt(x, z, Infinity) : H(x, z));
     const clearHere = high ? (x, z) => !ctx.postAt?.(x, z, 0.35, 0, 0, floor(x, z)) : clear;
     const from = (off) => rows[rows.length - 1 - Math.round(off)], roofed = (p, r) => roofs.some(([x, z]) => Math.hypot(x - p.x, z - p.z) < r);
     // The board hangs over the platform where that is wide enough, and points away from the track elsewhere.
-    const back = Math.max(0.9, w - 0.2);
+    const back = Math.max(0.9, Math.min(w, WIDTHS[0]) - 0.2);
     // A step aside where a footpath runs along the back of the platform.
     const spots = (across, offs) => [false, true].flatMap((along) => across.flatMap((o) => offs.map((off) => [off, o, along])));
     const places = w ? [...spots([back, back - 0.45], SIGN_OFF), ...spots([back + 0.4], SIGN_OFF)] : spots(BARE_ACROSS, BARE_OFF); // off the back edge last
@@ -273,7 +281,7 @@ function* furnish(ctx, group, laid, H, clear, free, driven, platformAt) {
       signs.push({ ...p, rot: 0, y: mesh.position.y, high });
       break;
     }
-    if (w < 2.5 || !ctx.streetDetails?.addShelters) continue;
+    if (w < 2.5 || wide || !ctx.streetDetails?.addShelters) continue;
     for (const off of SHELTER_OFF) {
       const q = from(off), along = [-2, -1, 0, 1, 2].map((d) => from(off + d)), ends = [along[0], along[4]];
       if (!q || along.some((e) => !e)) continue;
@@ -286,7 +294,7 @@ function* furnish(ctx, group, laid, H, clear, free, driven, platformAt) {
       break;
     }
   }
-  if (shelters.length) ctx.streetDetails.addShelters(shelters);
+  if (shelters.length) ctx.streetDetails?.addShelters?.(shelters);
   const post = { kind: 'stop', parts: [[0, 0, 0, 0, 0.055]] };
   ctx.posts.push({ ...post, items: signs.filter((p) => !p.high) }, { ...post, items: signs.filter((p) => p.high), onDeck: true, shade: [] });
   ctx.stats.stopSigns = { signs: signs.length, shelters: shelters.length };
