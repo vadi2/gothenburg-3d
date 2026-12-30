@@ -80,8 +80,8 @@ html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; 
   html.touch #clue-hunt.folded { display: flex; min-width: 0; width: auto; }
   html.touch #clue-hunt.folded:has(.far) { max-width: 340px; }
   html.touch body:has(#clue-hunt.folded:not([hidden]) .far) #touch .around { visibility: hidden; } /* the second line reaches down to it */
-  html.touch:has(#live-card:not([hidden])) #clue-hunt.folded { left: max(236px, calc(50% - 200px)); } /* beside the news of the day */
-  html.touch:not(.flying) body:has(#clue-hunt:not(.folded, [hidden])) #live-card:not(.open) { visibility: hidden; } /* no room for both */
+  html.touch:has(#live-card:not([hidden])) #clue-hunt.folded:not(:has(.far)) { left: max(236px, calc(50% - 200px)); } /* beside the news of the day */
+  html.touch:not(.flying) body:has(#clue-hunt:not(.folded, [hidden])) #live-card:not(.open), html.touch:not(.flying) body:has(#clue-hunt:not([hidden]) .far) #live-card:not(.open) { visibility: hidden; } /* no room for both */
 }
 @media (max-height: 520px) and (max-width: 779px) { /* a small one: between the stick and the buttons, and with all hints in the place of the stick */
   html.touch #clue-hunt { left: 166px; min-width: 0; width: calc(100vw - 396px); max-width: none; }
