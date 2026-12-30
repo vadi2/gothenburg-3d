@@ -223,21 +223,22 @@ async function game() { // The whole game, once
   // "This is it" while riding by at full speed, looking down the road: before it, beside it and just past it; not long after, nor at a house farther away.
   same('riding by at full speed, "this is it" is enough', await page.evaluate(async (at) => {
     const { ctx } = window.__game, { player, camera, hunt } = ctx, got = [], ride = 12;
-    for (const when of ['before', 'beside', 'behind', 'long behind', 'farther away']) {
+    for (const when of ['before', 'beside', 'behind', 'long behind', 'farther away', 'then a jump']) {
       if (!hunt.clue) { [...document.querySelectorAll('#clue-hunt .main')].find((b) => b.textContent.startsWith('Next clue')).click(); }
-      const [x, z] = at[hunt.clue], aside = when === 'farther away' ? 160 : 45, stop = { before: -30, beside: 0, behind: 75, 'long behind': 190, 'farther away': 0 }[when];
+      const [x, z] = at[hunt.clue], aside = when === 'farther away' ? 160 : 45, stop = { before: -30, beside: 0, behind: 75, 'long behind': 190, 'farther away': 0, 'then a jump': 0 }[when];
       player.speed = ride;
       for (let along = -150; along <= stop; along += ride * 0.25) {
         player.position.set(x + along, 0, z + aside);
         camera.position.set(x + along, 2, z + aside); camera.lookAt(x + along + 50, 2, z + aside); camera.updateMatrixWorld();
         hunt.update(0.25);
       }
+      if (when === 'then a jump') player.position.x += 3000;
       hunt.guess();
       got.push([when, !hunt.clue]);
     }
     player.speed = 0;
     return got;
-  }, Object.fromEntries(clues.map(({ id }) => [id, story.get(id).at[0]]))), [['before', true], ['beside', true], ['behind', true], ['long behind', false], ['farther away', false]]);
+  }, Object.fromEntries(clues.map(({ id }) => [id, story.get(id).at[0]]))), [['before', true], ['beside', true], ['behind', true], ['long behind', false], ['farther away', false], ['then a jump', false]]);
   const [x, z] = story.get(await placeOf(page)).at[0], lingered = await page.evaluate(({ x, z }) => {
     const { ctx } = window.__game, { player, camera } = ctx, step = (dt) => ctx.hunt.update(dt);
     player.speed = 6; step(0.3); // however long it stood here until now
@@ -379,9 +380,19 @@ async function sizes() {
     const { page, context, open, errors } = await visitor({ met: false, viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
     await open(`&hunt&lang=${lang}`, false);
     const id = clues.toSorted((a, b) => b[lang].join('').length - a[lang].join('').length)[0].id, faults = [];
-    const look = async (what) => {
-      for (const [width, height] of [[360, 640], [412, 780], [780, 360]]) {
+    const look = async (what, answer = false) => {
+      for (const [width, height] of [[360, 640], [412, 780], [480, 800], [780, 360]]) {
         await page.setViewportSize({ width, height });
+        if (answer) faults.push(...await page.evaluate(async () => { // an answer comes in the place of the last line: what is above stays where it is
+          const { ctx } = window.__game, frames = () => new Promise((r) => { let n = 0; ctx.onUpdate(() => { if (++n === 4) r(); }); });
+          const top = () => ['.texts', '.acts'].map((q) => Math.round(document.querySelector(`#clue-hunt ${q}`).getBoundingClientRect().top));
+          await frames();
+          const before = top();
+          ctx.hunt.guess();
+          await frames();
+          const said = document.querySelector('#clue-hunt .say').checkVisibility(), after = top();
+          return [!said && 'no answer', String(before) !== String(after) && `the answer moves the clue from ${before} to ${after}`].filter(Boolean).map((b) => `${innerWidth} px: ${b}`);
+        }));
         faults.push(...await page.evaluate(async (name) => {
           const { ctx } = window.__game, c = document.getElementById('clue-hunt');
           await new Promise((r) => { let n = 0; ctx.onUpdate(() => { if (++n === 3) r(); }); });
@@ -406,11 +417,24 @@ async function sizes() {
     await look('a clue');
     await page.evaluate(() => { const { hunt } = window.__game.ctx; hunt.hint(); hunt.hint(); });
     await look('all hints');
-    await page.evaluate(() => window.__game.ctx.hunt.guess());
-    await look('a wrong answer');
+    await look('a wrong answer', true);
     await page.evaluate(([x, z]) => { const { ctx } = window.__game; ctx.player.position.set(x + 5, 0, z); ctx.hunt.guess(); }, story.get(id).at[0]);
     same(`and found, ${lang}`, await placeOf(page), null);
     await look('a find');
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.evaluate(() => document.querySelector('#clue-hunt .main').click());
+    await page.evaluate(() => { const { hunt } = window.__game.ctx; hunt.hint(); hunt.hint(); });
+    const deep = () => page.evaluate(async () => {
+      const { ctx } = window.__game;
+      await new Promise((r) => { let n = 0; ctx.onUpdate(() => { if (++n === 4) r(); }); });
+      return [document.querySelector('#clue-hunt').classList.contains('deep'), document.querySelector('#touch .small').checkVisibility({ visibilityProperty: true })];
+    });
+    same('all hints: the card goes down over the buttons', await deep(), [true, false]);
+    await page.evaluate(async () => { const { histories } = window.__game.ctx, tales = histories.make(await histories.fetch()); tales.tell(tales.place('borsen')); dispatchEvent(new Event('resize')); });
+    await page.keyboard.press('Escape');
+    same('also after a story lay over it', await deep(), [true, false]);
+    await page.evaluate(() => [...document.querySelectorAll('#clue-hunt .link')].at(-1).click());
+    same('"Just explore" gives the buttons back at once', await deep(), [false, true]);
     same(`nothing lies on anything, and nothing is cut, ${lang}`, faults, []);
     same('no errors', errors, []);
     await context.close();
@@ -420,6 +444,7 @@ async function sizes() {
 async function phone() { // On a phone, where nothing can be stored
   const { page, context, open, errors } = await visitor({ storage: null, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await open('&hunt');
+  await page.evaluate((at) => { window.__at = at; }, Object.fromEntries(clues.map(({ id }) => [id, story.get(id).at[0]])));
   await click(page, 'Give me a clue'); // it cannot remember that somebody has read this
   check('a clue without storage', (await card(page))?.startsWith('Clue'), await card(page));
   await click(page, 'Hint'); await click(page, 'Hint');
@@ -452,7 +477,19 @@ async function phone() { // On a phone, where nothing can be stored
   same('in the album of this visit', (await album_(page)).stamps, 1);
   await page.evaluate(() => document.querySelector('#clue-album .shut').click());
   await page.setViewportSize({ width: 844, height: 390 });
-  await click(page, 'Next clue'); await click(page, 'Hint');
+  await click(page, 'Next clue');
+  same('who rides on from a find has the next clue folded', await page.evaluate(() => {
+    const { ctx } = window.__game, { player, hunt } = ctx, c = document.getElementById('clue-hunt'), old = hunt.clue, [x, z] = window.__at[old];
+    player.position.set(x, 0, z); player.speed = 5; hunt.update(0.4); hunt.guess(); hunt.update(0.4);
+    const seen = [!hunt.clue && !c.classList.contains('folded')];
+    player.position.x += 100;
+    for (let i = 0; i < 3; i++) hunt.update(0.4);
+    seen.push(!!hunt.clue && hunt.clue !== old && c.classList.contains('folded'));
+    player.speed = 0;
+    for (let i = 0; i < 5; i++) hunt.update(0.4);
+    return seen;
+  }), [true, true]);
+  await click(page, 'Hint');
   same('on its side the buttons are in one line', await page.evaluate(() => new Set([...document.querySelectorAll('#clue-hunt .acts button')].map((b) => b.getBoundingClientRect().top)).size), 1);
   same('and fit beside the rest', await fits(), [true, 0, true]);
   await page.evaluate(() => { document.getElementById('hud').dataset.pad = 'xbox'; });

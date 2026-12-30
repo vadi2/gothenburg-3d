@@ -66,9 +66,9 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
     if (letter) b.append(key(letter, onPad));
     return b;
   };
-  /** Whether all of the clue can be read. On a phone `deep` lets the card down over the buttons above the thumb, which hide meanwhile; what must still be scrolled fades out at its end. */
   /** What is still below the edge. A stamp that comes down counts at its own size. */
   const over = () => (won ? Math.max(...[...texts.children].map((e) => e.offsetHeight)) : texts.scrollHeight - texts.scrollTop) - texts.clientHeight > 2;
+  /** Whether all of the clue can be read. On a phone `deep` lets the card down over the buttons above the thumb, which hide meanwhile; what must still be scrolled fades out at its end. */
   function room() {
     root.classList.remove('deep', 'on-below');
     if (over()) root.classList.add('deep');
@@ -76,6 +76,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
   }
   texts.addEventListener('scroll', () => root.classList.toggle('on-below', over()));
   addEventListener('resize', room);
+  new ResizeObserver(() => requestAnimationFrame(room)).observe(texts); // shown again after a story lay over it, or an answer of three lines
   const link = (text, run) => button('link', text, '', run);
   function draw() {
     pad = !!ctx.pad;
@@ -150,13 +151,13 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
   }
 
   // ---------- Clues
+  const met = () => { if (greeting) { greeting = false; begun(); } };
   function begin() {
-    greeting = false;
-    begun();
+    met();
     next();
   }
   function give(next) {
-    if (greeting) { greeting = false; begun(); } // taken from the album
+    met(); // taken from the album
     clue = next;
     won = offer = null;
     last = NaN;
@@ -221,10 +222,13 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
   function guess() {
     if (!clue) return;
     const far = away(clue);
-    if (far <= BEFORE || passed <= PAST) { found(); return; }
+    if (far <= BEFORE || (passed <= PAST && far <= 2 * BEFORE)) { // not after a flight or a jump on the map
+      found();
+      return;
+    }
     const seen = ahead(SEEN), place = seen?.far <= BEFORE ? seen.place : null;
     if (seen?.place === clue.place) tell(t('You may well be right, but it’s still {far} away.', { far: metres(far) }));
-    else tell(`${place ? t('That’s {name}. Not the one.', { name: place.story.name }) : t('It isn’t here.')} ${warmer(far)}`);
+    else tell(`${place ? t('That’s {name}. Not the one.', { name: nameOf({ place }).split(',')[0] }) : t('It isn’t here.')} ${warmer(far)}`);
     last = far;
   }
   function warmer(far) {
@@ -268,12 +272,12 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
       on = now;
       clearTimeout(note);
       root.hidden = !saying;
-      root.classList.remove('found', 'folded');
+      root.className = ''; // draw() and update() put back what holds
+      tell('');
       fold.ariaExpanded = 'true';
       head.hidden = acts.hidden = more.hidden = saying;
       if (saying) {
         texts.replaceChildren(el('p', '', t('The clues are off. “Clues” in the menu brings them back.')));
-        tell('');
         note = setTimeout(() => { root.hidden = true; }, NOTE * 1000);
       }
       if (on && from) draw();
@@ -308,7 +312,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
       if (greeting) return;
       if (won) {
         toStory.hidden = tales.tells(won.clue.place);
-        if (Math.hypot(player.position.x - won.x, player.position.z - won.z) > AWAY) next();
+        if (Math.hypot(player.position.x - won.x, player.position.z - won.z) > AWAY) { unfolded = false; next(); }
         return;
       }
       where();
