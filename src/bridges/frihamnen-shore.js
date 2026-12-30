@@ -4,6 +4,7 @@
 // No three.js or ctx here.
 import { distSqToSegment, pointInRing } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
+import { BEACH_FIELDS } from './sannegarden-beach.js';
 
 /** From [east, north]. */
 const rows = (...p) => p.map(([a, b]) => [[a[0], -a[1]], [b[0], -b[1]]]);
@@ -19,6 +20,7 @@ export const FIELDS = [
   { ...SHINGLE, rows: rows([[-584.5, 1106.9], [-585.2, 1108.4]], [[-582.3, 1106.9], [-582.5, 1111.2]], [[-580.8, 1103.2], [-579.5, 1110.7]], [[-578.3, 1101.7], [-577.2, 1109.3]], [[-573.7, 1102.1], [-573.5, 1107.9]], [[-568.6, 1105.8], [-568.5, 1106.2]]) }, // the innermost corner
   { ...BROKEN, rows: rows([[-570, 1110.7], [-570, 1118]], [[-548, 1104.6], [-547, 1111.4]], [[-527.4, 1099], [-524, 1105]]) }, // above the northern deck
   { ...BROKEN, rows: rows([[-512.5, 1094.6], [-512.5, 1101.2]], [[-498, 1093], [-498, 1096.6]], [[-489, 1092.2], [-489, 1093.8]]) },
+  ...BEACH_FIELDS, // not in Frihamnen, but drawn alike
 ];
 /** The northern deck, its jetty and the way up between the slopes: pale concrete, pairs of points as above. */
 const DECK = [

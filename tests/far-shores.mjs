@@ -1,6 +1,7 @@
-// The river's shores at Rya, Nya Varvet and Marieholm (src/bridges/far-shores.js): every piece of them has a kind, and what is drawn there hangs together.
+// The river's shores at Rya, Nya Varvet, Marieholm and in Sannegårdshamnen (src/bridges/far-shores.js): every piece of them has a kind, and what is drawn there hangs together.
 // No browser or build needed: node tests/far-shores.mjs
 import { farShore, drawFarShore, goesOn } from '../src/bridges/far-shores.js';
+import { byBeach } from '../src/bridges/sannegarden-beach.js';
 import { buildShore } from '../src/bridges/shore.js';
 import { readLayer } from './lib/sense.mjs';
 
@@ -18,6 +19,13 @@ check('the town, the river and Klippan are none of its business', [[0, 0], [-390
   const all = shore.edges.filter((e) => e.p.low && e.mx > 1350 && e.mx < 1517 && e.mz > -2441 && e.mz < -2217), len = (kind) => all.reduce((sum, e) => sum + (farShore(e.mx, e.mz) === kind ? Math.hypot(e.bx - e.ax, e.bz - e.az) : 0), 0);
   const [quay, stones, none] = ['quay', 'stones', null].map((k) => Math.round(len(k)));
   check('quays and stones all round the basin at Marieholm', quay > 400 && stones > 60 && !none, `${quay} m quay, ${stones} m stones, ${none} m without`);
+}
+
+// Sannegårdshamnen south of the bridge: a small beach, then stones as far as the deck, and nobody moors there.
+{
+  const at = shore.edges.filter((e) => e.mx > -2344 && e.mx < -2318 && e.mz > 254.1 && e.mz < 430.5), len = (kind) => Math.round(at.reduce((sum, e) => sum + (farShore(e.mx, e.mz) === kind ? Math.hypot(e.bx - e.ax, e.bz - e.az) : 0), 0));
+  check('a beach and stones in Sannegårdshamnen', len('sand') > 30 && len('sand') < 50 && len('stones') > 130 && !len(null), `${len('sand')} m sand, ${len('stones')} m stones, ${len(null)} m without`);
+  check('nobody moors by them', byBeach(-2324.7, 321.4) && !byBeach(-2347, 240), 'the old berth, and the quay');
 }
 
 // The real shore: where one piece goes on in the next, both draw the same corners there.
