@@ -54,7 +54,7 @@ const LIMITS = {
 // What belongs in the water, each looked at on 25 December: [x, z] of its middle, and what carries it. Yours stands on a pier or floats too: look at it, and add it.
 const AFLOAT = [
   [-3440, 1092, 'Eriksberg crane, astride the quay'], [-2828, 728, 'pier shed'], [-2845, 689, 'pier shed'], [-3044, 839, 'on its pier'], [-3007, 690, 'fish shop on the pier'], [-1616, 364, 'Örnen, on its pier'],
-  [-612, 202, 'Eira, a ship'], [1710, 1363, 'Lisen, a boat'], [357, -997, 'Astoria, a ship that has left and is not drawn'], [-579, -1080, 'the sauna on stilts'], [-588, -1019, 'on the bathing jetty'],
+  [-612, 202, 'Eira, a ship'], [1710, 1363, 'Lisen, a boat'], [357, -997, 'Astoria, a ship'], [-579, -1080, 'the sauna on stilts'], [-588, -1019, 'on the bathing jetty'],
   [1128, 3118, 'a shed on grass, where the map has a pool that is not drawn'],
   [1762, -3276, 'a boathouse on a foot of stone in the river'],
 ];
