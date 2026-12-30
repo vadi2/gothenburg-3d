@@ -109,7 +109,7 @@
 {"en": ["stave churches"], "sv": ["stavkyrkor"], "url": {"en": "https://en.wikipedia.org/wiki/Stave_church", "sv": "https://sv.wikipedia.org/wiki/Stavkyrka"}},
 {"en": ["Spanish flu"], "sv": ["spanska sjukan"], "url": {"en": "https://en.wikipedia.org/wiki/Spanish_flu", "sv": "https://sv.wikipedia.org/wiki/Spanska_sjukan"}},
 {"en": ["Ellen Key"], "sv": ["Ellen Key"], "url": {"en": "https://en.wikipedia.org/wiki/Ellen_Key", "sv": "https://sv.wikipedia.org/wiki/Ellen_Key"}},
-{"en": ["Pellerin"], "sv": ["Pellerin"], "url": {"en": "https://en.wikipedia.org/wiki/Auguste_Pellerin", "sv": "https://sv.wikipedia.org/wiki/Edmond_Auguste_Pellerin"}},
+{"en": ["Pellerin"], "sv": ["Pellerin", "Pellerins"], "url": {"en": "https://en.wikipedia.org/wiki/Auguste_Pellerin", "sv": "https://sv.wikipedia.org/wiki/Edmond_Auguste_Pellerin"}},
 {"en": ["Erik Friberger", "Friberger"], "sv": ["Erik Friberger", "Friberger"], "url": {"sv": "https://sv.wikipedia.org/wiki/Erik_Friberger"}},
 {"en": ["Bror Carl Malmberg"], "sv": ["Bror Carl Malmberg"], "url": {"sv": "https://sv.wikipedia.org/wiki/Bror_Malmberg"}},
 {"en": ["Erik Hahr"], "sv": ["Erik Hahr"], "url": {"sv": "https://sv.wikipedia.org/wiki/Erik_Hahr"}},
