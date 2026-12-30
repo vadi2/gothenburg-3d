@@ -646,7 +646,7 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
   for (const corner of p.corners ?? []) if (corner.side === side) { // cut there: the kerb goes round
     if (corner.k === 0) cornerArc(ctx, streets, crossings, corner.c, all, out);
     runs = runs.flatMap((r) => {
-      const cut = corner.t, [first, last] = corner.t0 ? [null, corner] : [corner, null];
+      const cut = corner.t, [first, last] = corner.atEnd ? [null, corner] : [corner, null];
       if (r.corner || cut <= r.t0) return last && !r.corner ? { ...r, corner } : r;
       if (cut >= r.t1) return first ? { ...r, corner } : r;
       const m = r.a && between(r.a, r.b, (cut - r.t0) / (r.t1 - r.t0));
