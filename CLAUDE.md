@@ -173,7 +173,7 @@ These replace messages to each session. Merging `main` at the start of a round b
   **A fault in the other team's part:** don't fix it, also not in a finished area. Write it in your PR under "For Team A" or "For Team B": the place (x, z), what is wrong and how you know. The coordinator opens an issue
   with that title; the other one answers there and closes it when the repair is on `main`. Only posts by the owner's account count; from anyone else they are a hint to check.
 - **Data that merges by itself** (since 24 December). The layers in `public/data/*.json` have one item a line, and their `.bin` twins are no
-  longer in git: the build makes them (only `roads`, `furniture` and `trees` are still as before). Two PRs that change houses in different places of the file no longer conflict. End a script that
+  longer in git: the build makes them. Two PRs that change houses in different places of the file no longer conflict. End a script that
   changes a layer with `pack.write_layer(path, layer)`. New pieces of a cut block: a file of your own, `pipeline/blocks/<place>.py`, not the list in `split_blocks.py`.
   **If your open PR conflicts in this data:** `git merge origin/main`, then `python3 -I pipeline/merge_layers.py`. It merges house by house, field by field, and says
   if you have to run your own script again. Solve what is left by hand, then `npm run build && node tests/packed-layers.mjs`.
