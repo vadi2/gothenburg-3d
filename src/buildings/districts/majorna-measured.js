@@ -33,7 +33,7 @@ const TERRACE = [
 const slope = (rise, ...at) => ({ at, skin: 'copper', walls: 0.1, rise, ridge: 1 });
 const HENRIKSBERG = [
   slope(2.7, -1827, 846.7, -1795.6, 846.9, -1799, 842, -1824, 842), slope(2.7, -1832.6, 831.4, -1827, 846.7, -1824, 842, -1828.6, 831.2),
-  block('copper', 2.8, -1828.6, 831.2, -1808, 831.6, -1808, 842, -1824, 842), block('copper', 1.6, -1808, 836.5, -1800.6, 838.6, -1799, 842, -1808, 842),
+  block('copper', 2.8, -1828.6, 831.2, -1808.8, 831.6, -1808, 842, -1824, 842), block('copper', 1.6, -1808, 836.5, -1800.6, 838.6, -1799, 842, -1808, 842),
   block('copper', 3.1, -1807.8, 833.2, -1799.2, 829.2, -1796, 835.8, -1803.4, 838.4), { at: [-1810.2, 847.2, -1810.2, 844, -1806, 844, -1806, 847.2], skin: 'copper', walls: 1, rise: 0.6, hip: 0 },
   block('zinc', 3.5, -1819.4, 838.6, -1817, 838.6, -1817, 840, -1819.4, 840), block('zinc', 3.8, -1821.6, 834.6, -1820.8, 834.6, -1820.8, 837, -1821.6, 837),
 ];
@@ -70,8 +70,8 @@ const HOUSES = [
     block('white', 0.9, -3551.1, 2367.0, -3530.1, 2386.2, -3530.0, 2386.1, -3551.0, 2366.9)], CARE_FLOOR],
   [-3549.6, 2382.6, 'sandarnaCare', '#6d5238', undefined, 27.4],
   // the point houses at Chapmans torg, each with a part one floor higher, and the terrace behind the slab: district chapmans.js
-  [-2875.4, 1562.8, 'chapmanPoint', undefined, undefined, 6.2], [-2882, 1569.1, 'chapmanPoint', undefined, undefined, 6.2],
-  [-2847, 1521.4, 'chapmanPoint', undefined, undefined, 7.7], [-2854.7, 1526, 'chapmanPoint', undefined, undefined, 7.7], [-2825.6, 1490.2, 'chapmanPoint', undefined, undefined, 8.8], [-2834.8, 1492.7, 'chapmanPoint', undefined, undefined, 8.8],
+  [-2875.4, 1562.8, 'chapmanPointHigh', undefined, undefined, 6.2], [-2882, 1569.1, 'chapmanPoint', undefined, undefined, 6.2],
+  [-2847, 1521.4, 'chapmanPointHigh', undefined, undefined, 7.7], [-2854.7, 1526, 'chapmanPoint', undefined, undefined, 7.7], [-2825.6, 1490.2, 'chapmanPointHigh', undefined, undefined, 8.8], [-2834.8, 1492.7, 'chapmanPoint', undefined, undefined, 8.8],
   [-2772.9, 1547.4, 'chapmanTerrace', undefined, TERRACE, 10.9],
   // Henriksberg: green sheet over the street, the terrace, the front to the river
   [-1814.7, 833.6, 'henriksberg', '#a9c8b9', HENRIKSBERG, 12], [-1806.8, 826.2, 'henriksberg', '#b9ad9c', BENCHES, 12], [-1809, 829, 'henriksbergRiver', '#a9c8b9', undefined, 2],

@@ -36,6 +36,7 @@ const fronts = [
 ];
 const slab = { ...brick, hall: 8, board: 0.8, plain: 1, noPlant: 1 };
 
+const point = { ...brick, hall: 8, board: 0.8, balcony: { cols: ['#e6e6e1'], min: 9, every: 4, from: 1 } };
 export const LOOKS = {
   chapmanSlab: { ...slab, dress: { fronts }, cap: '#79848a', deck: FELT, ...lifts([-2754, 1501], [-2802, 1555], 3, 25, 2.4, FELT[0], '#79848a') },
   chapmanSlabWest: { ...slab, dress: { fronts }, ...lifts([-2803, 1549], [-2849, 1599], 3, 26.2, 2.4, COPPER[0], EDGE) },
@@ -44,7 +45,7 @@ export const LOOKS = {
     { min: 20, every: 17.4, parts: [{ ...all, bands: 1, every: 2.9, gap: 0.35, frame: WHITE }] },
     { to: LONG[0], min: 20, every: 17.4, parts: [{ from: 0.2, upto: 0.8, gallery: WHITE, doors: 0 }] },
   ] } },
-  chapmanPoint: { ...brick, hall: 8, board: 0.8, balcony: { cols: ['#e6e6e1'], min: 9, every: 4, from: 1 } },
+  chapmanPoint: point, chapmanPointHigh: { ...point, hall: 9 },
   chapmanChurch: { ...brick, plain: 1, board: 0.6 },
   chapmanShops: { ...brick, plain: 1, hall: 1, board: 0.6 },
   // The shops between two point houses: grey felt, one hut under copper, and the terrace of the northern house.
