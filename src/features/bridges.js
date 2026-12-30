@@ -439,7 +439,10 @@ const IN_WORLD = (sh) => {
       #ifdef USE_INSTANCING
         at = instanceMatrix * at;
       #endif
-      vAt = (modelMatrix * at).xyz; vUp = normal; vWay = way;`)
+      vAt = (modelMatrix * at).xyz; vUp = normal; vWay = way;
+      #ifdef USE_INSTANCING // a pillar: its radius, a mark, and a number of its own
+        vWay = vec3(length(position.xz), -1.0, dot(instanceMatrix[3].xz, vec2(0.37, 0.73)));
+      #endif`)
     // Shadows are looked up a little off the surface, along its normal. Half of these two-sided faces have theirs pointing
     // inwards, where the offset would draw fine stripes on sunlit walls: turn it to the side that is seen.
     .replace('#include <shadowmap_vertex>', 'if (dot(transformedNormal, mvPosition.xyz) > 0.0) transformedNormal = -transformedNormal;\n#include <shadowmap_vertex>');
@@ -495,8 +498,10 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
         if (!deck || photoOn < 1.0) detail = mix(texture2D(pattern, spot * 0.4167).rgb, detail, deck ? photoOn : 0.0);
         // The photographed stone: metres on this face, and how they change per pixel.
         vec3 ax = dFdx(vAt), ay = dFdy(vAt);
-        vec2 right = kind == ${COLUMN} ? vec2(1.0) : along, up = vec2(-along.y, along.x);
+        bool pillar = kind == ${COLUMN} && vWay.y < -0.5; // one of instances()
+        vec2 right = kind == ${COLUMN} && !pillar ? vec2(1.0) : along, up = vec2(-along.y, along.x);
         vec2 face = vec2(dot(vAt.xz, right), v), fx = vec2(dot(ax.xz, right), level ? dot(ax.xz, up) : ax.y), fy = vec2(dot(ay.xz, right), level ? dot(ay.xz, up) : ay.y);
+        if (pillar && !level) face.x = atan(n.z, n.x) * vWay.x + vWay.z; // round it, and no two in a row alike
         int sort = -1;
         float tone = textureLod(blotches, spot * 0.0031, 0.0).x, damp = textureLod(blotches, vec2(spot.x * 0.016, 0.3), 0.0).y;
         // Rain has left its runs on about a tenth of the concrete and paint, in places some 80 m long, and with this offset hardly any
@@ -596,6 +601,8 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
           sort = 2;
           diffuseColor.rgb *= (0.74 + 0.5 * tone) * mix((0.88 + 0.24 * detail.r) * (1.0 - 0.5 * joint), 1.0, photoOn);
           diffuseColor.rgb *= mix(vec3(1.0), vec3(0.58, 0.55, 0.5), max(run * 0.75, seep * 0.7) * stained);
+          // Below a deck lies grey asphalt: the light it throws up is not as brown as that of the ground elsewhere (sky-model.js).
+          if (level && n.y < 0.0) { vec3 below = hemisphereLights[0].groundColor; diffuseColor.rgb *= mix(vec3(1.0), dot(below, vec3(0.21, 0.72, 0.07)) / max(below, vec3(0.001)), 0.75); }
         }
         if (deck) {
           // Laid out as in the streets, so that the surface runs on over the bridge; setts follow the way.
