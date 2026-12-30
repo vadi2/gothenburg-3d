@@ -1,6 +1,6 @@
 // Gegerfeltska villan, Arkitektgatan 3: the house Victor von Gegerfelt built for himself in 1874-1875. Rough pink-beige plaster between cut corner stones, the top floor smooth cream, a bay of green timber and
 // leaded glass over the door, low corners with round windows towards the yard; a garden behind a granite wall and an iron fence.
-// From the owner's photographs of the front, the south and the south-west side (docs/reference/gegerfeltska-landsstatshuset.md). The walls stand 1.3 m within the edge of the roof in the city's base map.
+// From the owner's photographs of the front, the south and the south-west side (docs/reference/gegerfeltska-landsstatshuset.md). Its place is that of the roof in the city's base map, the walls 1.3 m within its edge; the plain map draws the house up to 2 m further south and west.
 // Guesses: the north side, how the garden is planted, where exactly the fence runs, and the small figure on the chimney.
 // Local frame: +z towards Arkitektgatan (the door), +x to the north, towards the English church.
 import { paint } from '../../core/landmark-kit.js';
@@ -39,7 +39,7 @@ function build(p, f, drop) {
   f.band(PLAN, LEDGE - 0.35, LEDGE - 0.1, 0.1, CREAM); f.band(PLAN, LEDGE - 0.1, LEDGE, 0.24, SASH);
   f.band(PLAN, 9.5, 9.66, 0.06, CREAM); f.band(PLAN, 10.08, 10.3, 0.42, CREAM); f.band(PLAN, 10.3, 10.52, 1.18, CREAM); f.band(PLAN, 10.52, EAVES, 1.3, CREAM);
   for (const e of edges(PLAN)) corbels(g, e, 9.8, SHADE, { pitch: 0.24, w: 0.12, h: 0.28, d: 0.22 });
-  quoins(f); windows(p, f, g); bay(p, f, g); bow(p, f, g); corners(f, g); roof(p, f); garden(p, f, g, drop);
+  quoins(f); windows(p, f, g); bay(p, f, g); bow(p, f, g); corners(f, g); roof(p, f); garden(p, f, g);
 }
 
 /** Cut stones one over the other at every corner that stands out, broken by the ledges. */
@@ -67,7 +67,7 @@ function windows(p, f, g) {
   range(5).forEach((i) => C.window(m + 0.94 * (i - 2), 7.76, 0.58, 1.35, { ...PLAIN, bars: [0, 0] }));
   // Behind: two tall windows and one of three lights; one of each in the low corners.
   const R = side([R0, B1], [R1, B1], N); for (const s of [-1, 1]) tall(f, g, R, R.e.len / 2 + s * 1.05, 1); R.window(R.e.len / 2, 7.76, 1.9, 1.25, { ...PLAIN, bars: [2, 0] }); for (const s of [-1, 1]) panel(g, R, R.e.len / 2 + s * 1.6, 1);
-  { const y = p.ground(...at(R.e, 2, 0.4)); if (y < 0.7) { R.door(2, 2.2, 1, { frame: CREAM, bar: SASH, glass: DOOR, door: true, bars: [1, 1], fw: 0.1, out: 0.05, depth: 0.2 }); } cellar(p, R, 4.2, 1); }
+  { const y = p.ground(...at(R.e, 2, 0.4)); if (y < 0.7) { R.door(2, 2.2, 1, { frame: CREAM, bar: SASH, glass: DOOR, door: true, bars: [1, 1], fw: 0.1, out: 0.07, depth: 0.2 }); } cellar(p, R, 4.2, 1); }
   // South: two windows on the balcony and one beside; north, which no picture shows: two and two.
   const T = side([X0, F0], [X0, B0], W); for (const t of [2.9 + 0.9, 2.9 + 3.6]) T.window(t + 0.1, 7.76, 1, 1.5, PLAIN);
   const H = side([X1, F0], [X1, B0], E); for (const t of [2.6, 6.3]) { tall(f, g, H, t, 1.05); cellar(p, H, t, 1.05); H.window(t, 7.76, 1, 1.25, PLAIN); }
@@ -87,7 +87,7 @@ function bay(p, f, g) {
     for (let i = 0; i < n; i++) { const a = cuts[i], b = cuts[i + 1]; range(Math.round((b - a) / 0.17)).forEach((k) => ledge(g, P, IRON, a + 0.17 * k + 0.08, a + 0.17 * k + 0.095, y0, y1, 0.012)); for (let y = y0 + 0.2; y < y1; y += 0.34) ledge(g, P, IRON, a, b, y, y + 0.014, 0.012); }
     for (let t = 0.12; t < q.len - 0.05; t += 0.14) ledge(g, P, SASH, t, t + 0.05, 3.08, y0 - 0.14, 0.05); // little columns under the panes
   }
-  const wide = (o, a, b, hex) => { const r = [[MID - h - o, F1], [MID - h - o, F1 + D + o], [MID + h + o, F1 + D + o], [MID + h + o, F1]]; p.prism(r, a, b, hex); };
+  const wide = (o, a, b, hex) => { const r = [[MID - h - o, F1], [MID - h - o, F1 + D + o], [MID + h + o, F1 + D + o], [MID + h + o, F1]]; p.prism(r, a, b, hex, hex); };
   wide(0.1, y0 - 0.12, y0, GREEN); wide(0.14, 2.95, 3.06, GREEN); wide(0.32, 2.72, 2.95, GREEN); wide(0.42, 2.62, 2.74, CREAM); wide(0.28, y1 + 0.22, y1 + 0.36, SASH);
   for (const s of [-1.9, -0.95, 0.95, 1.9]) for (const [d, a, b] of [[0.95, 2.4, 2.64], [0.6, 2.15, 2.42], [0.3, 1.85, 2.17]]) F.block(m + s, 0.18, a, b, d, CREAM);
   F.door(m, 2.12, 1.25, { frame: CREAM, bar: DOOR, glass: DOOR, door: true, bars: [1, 1], arch: 0.22, fw: 0.18, out: 0.08, depth: 0.3 });
@@ -113,7 +113,7 @@ function corners(f, g) {
     for (let k = 0; k < 24; k++) {
       f.tri(LEADED, P(m, y, 0.1), arc(0.55, k, 0.1), arc(0.55, k + 1, 0.1), n3); f.quad(CREAM, arc(0.55, k, 0.16), arc(0.55, k + 1, 0.16), arc(1.05, k + 1, 0.16), arc(1.05, k, 0.16), n3);
       const a = ((k + 0.5) * Math.PI) / 12; f.quad(CREAM, arc(1.05, k, 0), arc(1.05, k + 1, 0), arc(1.05, k + 1, 0.16), arc(1.05, k, 0.16), [Math.cos(a) * P.u[0], Math.sin(a), 0]); f.quad(SASH, arc(0.5, k, 0.12), arc(0.5, k + 1, 0.12), arc(0.58, k + 1, 0.12), arc(0.58, k, 0.12), n3);
-      if (k < 12) { f.quad(CREAM, arc(1.05, k, 0.32), arc(1.05, k + 1, 0.32), arc(1.32, k + 1, 0.32), arc(1.32, k, 0.32), n3); f.quad(SHEET, arc(1.32, k, 0.36), arc(1.32, k + 1, 0.36), arc(1.32, k + 1, -1.6), arc(1.32, k, -1.6), [Math.cos(a) * P.u[0], Math.sin(a), 0]); f.quad(CREAM, arc(1.05, k, 0.32), arc(1.05, k + 1, 0.32), arc(1.05, k + 1, 0.1), arc(1.05, k, 0.1), [-Math.cos(a) * P.u[0], -Math.sin(a), 0]); f.quad(CREAM, P(m, LOWER, 0.1), P(m, LOWER, 0.1), arc(1.32, k + 1, 0.1), arc(1.32, k, 0.1), n3); }
+      if (k < 12) { f.quad(CREAM, arc(1.05, k, 0.32), arc(1.05, k + 1, 0.32), arc(1.32, k + 1, 0.32), arc(1.32, k, 0.32), n3); f.quad(SHEET, arc(1.32, k, 0.36), arc(1.32, k + 1, 0.36), arc(1.32, k + 1, -1.6), arc(1.32, k, -1.6), [Math.cos(a) * P.u[0], Math.sin(a), 0]); f.quad(CREAM, arc(1.05, k, 0.32), arc(1.05, k + 1, 0.32), arc(1.05, k + 1, 0.1), arc(1.05, k, 0.1), [-Math.cos(a) * P.u[0], -Math.sin(a), 0]); f.tri(CREAM, P(m, LOWER, 0.1), arc(1.32, k + 1, 0.1), arc(1.32, k, 0.1), n3); }
     }
     ledge(g, P, SASH, m - 0.02, m + 0.02, y - 0.55, y + 0.55, 0.13, 0.1);
     const Q = along(O.e), t = O.e.len / 2 + 0.15, oval = (r, k, d) => Q(t + Math.cos((k * Math.PI) / 10) * r * 0.62, 5.1 + Math.sin((k * Math.PI) / 10) * r, d);
@@ -139,7 +139,7 @@ function roof(p, f) {
 }
 
 /** Lawn and shrubs, slabs to the door, a low granite wall and the iron fence on it. */
-function garden(p, f, g, drop) {
+function garden(p, f, g) {
   const patch = (x0, x1, z0, z1, hex, up, step = 1.6) => { const nx = Math.ceil((x1 - x0) / step), nz = Math.ceil((z1 - z0) / step), V = (i, k) => { const x = x0 + ((x1 - x0) * i) / nx, z = z0 + ((z1 - z0) * k) / nz; return [x, p.ground(x, z) + up, z]; }; for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) f.quad(hex, V(i, k), V(i + 1, k), V(i + 1, k + 1), V(i, k + 1), UP); p.bare([x0, z0], [x1, z0], [x1, z1], [x0, z1]); };
   patch(FX, 14.5, F0, FZ, LAWN, 0.05); patch(FX, X0, -16, F0, LAWN, 0.05); patch(X1, 14.5, -8, F0, LAWN, 0.05); patch(MID - 0.9, MID + 0.9, F1, FZ + 0.2, SLABS, 0.08);
   runs.forEach(({ a, b, spears }, r) => {
