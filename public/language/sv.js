@@ -198,7 +198,7 @@ export default {
   'Around Avenyn': 'Runt Avenyn',
   Churches: 'Kyrkor', 'Trade and markets': 'Handel och marknad', 'Crown and defence': 'Kronan och försvaret',
   'Stage and sport': 'Scen och sport', 'Ships and the sea': 'Skepp och hav', 'Everyday life': 'Vardagsliv', 'Museums and learning': 'Museer och lärande',
-  'Masthugget and Majorna': 'Masthugget och Majorna', 'East of the centre': 'Öster om centrum',
+  'Masthugget and Majorna': 'Masthugget och Majorna', 'The hills in the south': 'Höjderna i söder', 'East of the centre': 'Öster om centrum',
 
   'Map of Göteborg': 'Karta över Göteborg',
   'Close (Esc)': 'Stäng (Esc)',
