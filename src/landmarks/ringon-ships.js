@@ -114,19 +114,20 @@ function ship(s, [e, n, turn, long, beam, paint, floor, parts, odd = {}]) {
   if (paint !== WHITE) { streaks(m, L, paint); tyres(m, [-L * 0.5, 0, L * 0.45], m.deck(0) * 0.65, BLACK, 0.34); }
   if (L > 14) { ports(m, -L * 0.6, L * 0.55, 2.4, m.deck(0) * 0.62, 0.16); rails(m, L * 0.66, L * 0.95, '#b9bdbb', 1.8); }
   const at = ([u, v, y]) => [e + u * c - v * k, n + u * k + v * c, y], cleats = [-0.86, 0.86].flatMap((t) => [-1, 1].map((d) => { const y = m.rail(t * L), [u, v] = m.plate(t, y); return at([u, d * v, y]); }));
-  return { ring: waterline(m, L).map((p) => at(p).slice(0, 2)), cleats, middle: long > 25 ? [-1, 1].map((d) => at([-L * 0.3, d * m.side(-L * 0.3), m.rail(-L * 0.3)])) : null };
+  return { rail: true, ring: waterline(m, L).map((p) => at(p).slice(0, 2)), cleats, middle: long > 25 ? [-1, 1].map((d) => at([-L * 0.3, d * m.side(-L * 0.3), m.rail(-L * 0.3)])) : null };
 }
 
 /** Whether the line a to b runs over a ring, all [east, north]. */
 const over = (a, b, ring) => { const side = (p, q, o) => (q[0] - p[0]) * (o[1] - p[1]) - (q[1] - p[1]) * (o[0] - p[0]) > 0; return ring.some((p, i) => { const q = ring[(i + 1) % ring.length]; return side(a, b, p) !== side(a, b, q) && side(p, q, a) !== side(p, q, b); }); };
-/** Lines from bow and stern to bollards on the quay, where that is near enough and no other vessel lies between, and a gangway to the large ones. */
-function moor(s, { ring, cleats, middle }, others) {
+/** Lines from bow and stern to bollards on the quay, where that is near enough and neither another vessel nor the ship itself lies between, and a gangway to the large ones. */
+function moor(s, { ring, cleats, middle, rail }, others) {
   const top = DROP + 0.35, [x, y] = [0, 1].map((i) => ring.reduce((a, p) => a + p[i], 0) / ring.length), used = [];
   for (const [e, n, up] of cleats.map((p) => [...p, edgeAt(p[0], p[1])[0]]).sort((p, q) => p[3] - q[3]).map((p) => p.slice(0, 3))) {
     const [d, p, q, a, b] = edgeAt(e, n);
     if (d > 6 || used.length > 1 || used.some(([i, j]) => Math.hypot(i - e, j - n) < 3)) continue;
     const away = Math.sign((e - x) * a + (n - y) * b) * 1.6, at = edgeAt(p + a * away, q + b * away), to = [at[1] - at[4] * 0.45, at[2] + at[3] * 0.45];
-    if (others.some((o) => over([e, n], to, o))) continue;
+    const l = Math.hypot(to[0] - e, to[1] - n), clear = [e + ((to[0] - e) * 0.3) / l, n + ((to[1] - n) * 0.3) / l]; // off the rail it is made fast to
+    if (others.some((o) => over([e, n], to, o)) || (rail && over(clear, to, ring))) continue;
     used.push([e, n]);
     s.rope([e, n, up], [...to, top + 0.3]); s.beam([...to, top - 0.05], [...to, top + 0.35], 0.13, 0.16, BLACK, 8, true);
   }
@@ -296,6 +297,7 @@ function crane(m) {
   const { s, L, B, y } = m, far = L + 18, w = B * 0.86, g = 1.1, at = (i) => 1.5 + ((far - 1.5) * i) / 9;
   roof(m, -5.2, -1.4, 2.6, 2.7, WHITE, GREY, -1.4); box_(m, -6, -2, -4, -2, 1.5, ORANGE); box_(m, -1, 1.3, -4.2, -3.4, 0.6, '#d9c02e'); winches(m, -7.2);
   for (const v of [-w, -w / 3, w / 3, w]) {
+    box_(m, 1.35, 1.75, v - 0.16, v + 0.16, 0.45, STEEL); // its hinge on deck
     for (const h of [0.3, 0.3 + g]) s.beam([1.5, v, y + h], [far, v, y + h], 0.09, 0.09, RUST, 4);
     for (let i = 0; i < 9; i++) s.beam([at(i), v, y + (i % 2 ? 0.3 + g : 0.3)], [at(i + 1), v, y + (i % 2 ? 0.3 : 0.3 + g)], 0.05, 0.05, RUST, 4);
   }
