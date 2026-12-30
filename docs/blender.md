@@ -102,7 +102,7 @@ for t in linden birch spruce linden-forked linden-full linden-oval pine; do ~/bv
 
 Beyond the upright cards, and everywhere once the camera is 20 m up, a tree is a card that faces the camera (`src/features/trees/above.js`), with
 the same seven trees seen from eight sides and from 5, 22, 42 and 66 degrees above the horizon. Between two of these the shader blends. This replaces a shape
-of 26 triangles that looked like a green ball, with two triangles. `trees-above-colour.webp` and `-sun.webp`, 0.74 MB together, hold the same things as the two files above.
+of 26 triangles that looked like a green ball, with two triangles. `trees-above-colour.webp` and `-sun.webp`, 0.75 MB together, hold the same things as the two files above.
 
 - Blend the heights, don't let patches of leaves change over one by one: at the edges of such patches the graphics card reads the smallest mipmap, and the crowns get holes.
 - It takes half an hour for the seven trees on four cores.
