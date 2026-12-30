@@ -1,4 +1,4 @@
-// The cars on the roofs of parking decks. Where they stand: buildings/districts/parking-west.js, south-of-the-hospital.js, works-roofs.js, molndal-south-roofs.js, krokslatt-north-offices.js, lorensberg-deck.js, biskopsgarden-decks.js, fyrklover.js, hogsbo-tops.js and landmarks/focushuset.js. src/traffic/parked.js draws them with all others.
+// The cars on the roofs of parking decks. Where they stand: buildings/districts/parking-west.js, south-of-the-hospital.js, works-roofs.js, molndal-south-roofs.js, krokslatt-north-offices.js, lorensberg-deck.js, biskopsgarden-decks.js, fyrklover.js, hogsbo-tops.js, kanold.js and landmarks/focushuset.js. src/traffic/parked.js draws them with all others.
 import { flatToXZArray, pointInRing, rng } from '../core/geo.js';
 import { PARAPET } from '../buildings/roofs.js';
 import { CARS as WEST_CARS } from '../buildings/districts/parking-west.js';
@@ -11,8 +11,9 @@ import { CARS as BISKOPSGARDEN } from '../buildings/districts/biskopsgarden-deck
 import { CARS as LORENSBERG } from '../buildings/districts/lorensberg-deck.js';
 import { CARS as FOCUS } from './landmarks/focushuset.js';
 import { CARS as HOGSBO } from '../buildings/districts/hogsbo-tops.js';
+import { CARS as KANOLD } from '../buildings/districts/kanold.js';
 
-const CARS = [...WEST_CARS, ...SOUTH_CARS, ...DECK_CARS, ...LORENSBERG, ...KROKSLATT, ...MOLNDAL_SOUTH, ...KVILLERED_CARS, ...BISKOPSGARDEN, ...HOGSBO, ...FOCUS];
+const CARS = [...WEST_CARS, ...SOUTH_CARS, ...DECK_CARS, ...LORENSBERG, ...KROKSLATT, ...MOLNDAL_SOUTH, ...KVILLERED_CARS, ...BISKOPSGARDEN, ...HOGSBO, ...FOCUS, ...KANOLD];
 const LONG = 5, WIDE = 1.95; // m: what fits between the lines
 const LIFT = 0.08, CLEAR = 0.02; // m: what parked.js adds for the asphalt it lays elsewhere, and what is left of it here
 
