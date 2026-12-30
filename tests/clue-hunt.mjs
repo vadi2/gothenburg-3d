@@ -65,6 +65,7 @@ same('?hunt wins', starts('?hunt', true, 'off'), true);
   const list = [{ id: 'near' }, { id: 'easy', easy: true }, { id: 'far' }], far = ({ id }) => ({ near: 300, easy: 900, far: 5000 })[id], fresh = createAlbum(memory());
   same('the first is an easy one', choose(list, fresh, far).clue.id, 'easy');
   same('but not from the other end of the city', choose([{ id: 'near' }, { id: 'easy', easy: true }], fresh, ({ id }) => ({ near: 300, easy: 4000 })[id]).clue.id, 'near');
+  same('nor a long ride away, with a house right here', choose([{ id: 'here' }, { id: 'easy', easy: true }], fresh, ({ id }) => ({ here: 20, easy: 1800 })[id]).clue.id, 'here');
   fresh.add('easy', '');
   same('then the nearest', choose(list, fresh, far).clue.id, 'near');
   same('not the one put aside', choose(list, fresh, far, new Set(['near'])).clue.id, 'far');
