@@ -440,8 +440,8 @@ const IN_WORLD = (sh) => {
         at = instanceMatrix * at;
       #endif
       vAt = (modelMatrix * at).xyz; vUp = normal; vWay = way;
-      #ifdef USE_INSTANCING // a pillar: its radius, a mark, and a number of its own
-        vWay = vec3(length(position.xz), -1.0, dot(instanceMatrix[3].xz, vec2(0.37, 0.73)));
+      #ifdef USE_INSTANCING
+        if (way.y < -0.5) vWay.z = dot(instanceMatrix[3].xz, vec2(0.37, 0.73)); // a pillar, see instances(): a number of its own
       #endif`)
     // Shadows are looked up a little off the surface, along its normal. Half of these two-sided faces have theirs pointing
     // inwards, where the offset would draw fine stripes on sunlit walls: turn it to the side that is seen.
@@ -480,6 +480,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
       .replace('void main() {', `${WORN}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       float rough = 0.9, metal = 0.0, upward = 0.0;
+      bool beneath = false;
       Photo hewn = PHOTO_NONE;
       vec3 hewnRight = vec3(0.0), hewnUp = vec3(0.0);
       vec2 laidX = vec2(0.0), laidY = vec2(0.0);
@@ -488,8 +489,8 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
         diffuseColor.a = 1.0;
         vec3 n = normalize(vUp);
         bool level = abs(n.y) > (kind == ${EARTH} ? 0.6 : 0.9); // a bank is seen from above
-        bool beneath = level && gl_FrontFacing != (n.y > 0.0); // a strip's normal points up, also where it is seen from below
-        if (beneath && (kind == ${ROAD} || kind == ${PATH})) { kind = ${CONCRETE}; diffuseColor.rgb = vec3(${new THREE.Color(C.concrete).toArray().map((v) => v.toFixed(3))}); } // the slab that carries it
+        beneath = level && gl_FrontFacing != (n.y > 0.0); // a strip's normal points up, also where it is seen from below
+        if (beneath && (kind == ${ROAD} || kind == ${PATH}) && vColor.r > 0.02) { kind = ${CONCRETE}; diffuseColor.rgb = vec3(${new THREE.Color(C.concrete).toArray().map((v) => v.toFixed(3))}); } // the slab that carries it; 'gap' stays dark
         vec2 along = level ? n.xz : vec2(-n.z, n.x);
         along = dot(along, along) > 0.001 ? normalize(along) : vec2(1.0, 0.0);
         float u = kind == ${COLUMN} ? 0.0 : dot(vAt.xz, along), v = level ? dot(vAt.xz, vec2(-along.y, along.x)) : vAt.y;
@@ -500,7 +501,7 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
         if (!deck || photoOn < 1.0) detail = mix(texture2D(pattern, spot * 0.4167).rgb, detail, deck ? photoOn : 0.0);
         // The photographed stone: metres on this face, and how they change per pixel.
         vec3 ax = dFdx(vAt), ay = dFdy(vAt);
-        bool pillar = kind == ${COLUMN} && vWay.y < -0.5; // one of instances()
+        bool pillar = kind == ${COLUMN} && vWay.y < -0.5; // see instances()
         vec2 right = kind == ${COLUMN} && !pillar ? vec2(1.0) : along, up = vec2(-along.y, along.x);
         vec2 face = vec2(dot(vAt.xz, right), v), fx = vec2(dot(ax.xz, right), level ? dot(ax.xz, up) : ax.y), fy = vec2(dot(ay.xz, right), level ? dot(ay.xz, up) : ay.y);
         if (pillar && !level) face.x = atan(n.z, n.x) * vWay.x + vWay.z; // round it, and no two in a row alike
@@ -603,8 +604,6 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
           sort = 2;
           diffuseColor.rgb *= (0.74 + 0.5 * tone) * mix((0.88 + 0.24 * detail.r) * (1.0 - 0.5 * joint), 1.0, photoOn);
           diffuseColor.rgb *= mix(vec3(1.0), vec3(0.58, 0.55, 0.5), max(run * 0.75, seep * 0.7) * stained);
-          // Under a deck lies grey asphalt: the light it throws up is not as brown as that of the ground elsewhere (sky-model.js).
-          if (beneath) { vec3 below = hemisphereLights[0].groundColor; diffuseColor.rgb *= mix(vec3(1.0), dot(below, vec3(0.21, 0.72, 0.07)) / max(below, vec3(0.001)), 0.75); }
         }
         if (deck) {
           // Laid out as in the streets, so that the surface runs on over the bridge; setts follow the way.
@@ -639,7 +638,12 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
         normal = normalize(mix(normal, mat3(viewMatrix) * vec3(0.0, 1.0, 0.0), upward));
         if (hewnRight != vec3(0.0)) normal = photoBend(normal, mat3(viewMatrix) * hewnRight, mat3(viewMatrix) * hewnUp, hewn.tilt * photoOn);
         else if (dot(hewn.tilt, hewn.tilt) > 1e-4) normal = photoBend(normal, -vViewPosition, laidX, laidY, hewn.tilt * photoOn);`)
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mix(1.0, hewn.occlusion, photoOn);');
+      .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+        reflectedLight.indirectDiffuse *= mix(1.0, hewn.occlusion, photoOn);
+        #ifndef G_LIT // src/webgpu follows the light itself
+          // Under a deck lies grey asphalt: the light it throws up is not as brown as that of the ground elsewhere (sky-model.js).
+          if (beneath) { vec3 brown = hemisphereLights[0].groundColor; reflectedLight.indirectDiffuse *= mix(vec3(1.0), dot(brown, vec3(0.21, 0.72, 0.07)) / max(brown, vec3(0.001)), 0.75); }
+        #endif`);
     sh.fragmentShader = real ? sh.fragmentShader
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(rough, 0.1, 1.0);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.55, 0.53), metal);')
@@ -1577,6 +1581,10 @@ function instances(ctx, group, name, geo, colour, data, stone = null) {
     const { r, g, b } = new THREE.Color(colour), col = new Float32Array(geo.attributes.position.count * 4);
     for (let i = 0; i < col.length; i += 4) col.set([r, g, b, (COLUMN * 25) / 255], i);
     geo.setAttribute('color', new THREE.BufferAttribute(col, 4));
+    // Tells the shader that this is round, and how far each corner is from the middle: the photo goes round it.
+    const { position } = geo.attributes, way = new Float32Array(position.count * 3);
+    for (let i = 0; i < position.count; i++) way.set([Math.hypot(position.getX(i), position.getZ(i)), -1, 0], i * 3);
+    geo.setAttribute('way', new THREE.BufferAttribute(way, 3));
   }
   const im = new THREE.InstancedMesh(geo, stone ?? (ctx.quality === 'cinematic' ? new THREE.MeshStandardMaterial({ color: colour, vertexColors: !!geo.attributes.color, roughness: 0.45, name }) : new THREE.MeshLambertMaterial({ color: colour, vertexColors: !!geo.attributes.color, name })), n);
   const m = new THREE.Matrix4();
