@@ -2,7 +2,7 @@
 
 Read off the city's aerial photos of April 2025 and of 2021 (Ortofoto, CC0), two photos of 10 November 2012 (overcast), two photos on the owner's page and a city report, compared in Standard on f50f6ac12, 14:00.
 **Seen** unless marked (a) = assumed, (w) = written source. Places in metres, x east, z south, good to about half a metre on the ground and to about 3 m on roofs. Colours marked (air) are those of April 2025 in sun, paler than from the ground.
-Photos: arches-west, arches-south, lindholmsskolan-1, lindholmsskolan-2, skateberget-report in [photos.md](photos.md).
+Photos: arches-west, arches-south, lindholmsskolan-1, lindholmsskolan-2, lindholmen in [photos.md](photos.md).
 
 ## Lindholmspiren: twelve arches on a field of setts (-1700,250; row 231)
 Game: -1661,267 facing yaw 290; -1690,335 from 45 m up facing yaw 0, pitch -32.
@@ -35,12 +35,12 @@ They stand in a hairpin that is open to the north-east: high at both ends, lowes
 - In 2012 the paint was faded in patches. Today's state is not known; make them well kept.
 
 **The ground:**
-- The whole triangle is **one field of uneven grey setts in rows**, `#8b8c8d` in overcast light, crossed by pairs of thin pale lines every 17 to 18 m that run east-south-east. No planting beds and no benches in the middle; those stand along the edges.
+- The whole triangle is **one field of uneven grey setts in rows**, `#8b8c8d` in overcast light, crossed by pairs of thin pale lines about every 17 to 22 m (a) that run east-south-east. No planting beds and no benches in the middle; those stand along the edges.
 - Along the west side, before the school, a pale yellow-grey band of slabs about 6 m wide, `#bebfb5` (air); a pale lane along the water.
 - **The south quay has steps of wooden boards**, 8 to 9 m deep, from about (-1657,277) to (-1730,300), red-brown `#b1a69e` (air), with many people sitting on them; a lower square platform at (-1722,308). In 2021 the boards were grey.
-- **The north-eastern quay, (-1684,160) to (-1661,200), has wide grey steps down to the water**, about 8 m deep, `#8c8c8c` (air).
+- **The north-eastern quay, from (-1661,160) south-west to (-1680,201), is a plain grey strip 7 to 8 m deep**, `#8c8c8c` (air), full of people sitting with their faces to the water; probably wide steps (a).
 - A row of small dark posts about 2 m apart from (-1692,204) to (-1665,271); new since 2021.
-- White ferries lie at the quay and the pier, (-1650,250), (-1635,272) and (-1630,282), a green ship west of the pier at (-1650,310). In the game one sailing boat, and bare stone quays without steps.
+- White ferries lie at the quay and the pier, (-1650,250), (-1635,272) and (-1630,282), a green ship west of the pier at (-1650,310). In the game a few small boats, and bare stone quays without steps.
 
 ## The school on the west side of the square (-1748,250; row 232)
 Game: -1661,267 facing yaw 290. The parts in the data: (-1748,250) and (-1739,222).
@@ -57,29 +57,30 @@ Game: -1661,267 facing yaw 290. The parts in the data: (-1748,250) and (-1739,22
 ## Lindholmsskolan, the brick school on the rock (-1936,118; row 233)
 Game: -1960,125 facing yaw 95; -1965,140 from 20 m up facing yaw 60. Look `stoneSchool` in `src/buildings/districts/skatberget.js`.
 
-By A. Nilsson and, after him, Arvid Bjerke, 1913; hand-made red-brown brick on a concrete foot, "nearly a cube" ([Higab](https://www.higab.se/vara-hus/lindholmsskolan/)) (w).
+By A. Nilsson and, after him, Arvid Bjerke, opened in 1913 (the city museum: 1911); hand-made red-brown brick on a concrete foot, "nearly a cube" ([Higab](https://www.higab.se/vara-hus/lindholmsskolan/)) (w).
 
 **Real: a hipped roof with two broad brick towers on its ridge. In the game: a gabled roof with one small chimney over even rows of ten narrow windows.**
 
-- **Roof:** four slopes of red-brown tiles, about `#825b3e`; **two square brick ventilation towers** on the ridge, joined by a low tiled link; on the yard side a wide box dormer in dark red, `#512a2c`, with four windows.
+- **Roof** (the look asks for a hipped one already; the game draws a gable all the same)**:** four slopes of red-brown tiles, about `#825b3e`; **two square brick ventilation towers** on the ridge, joined by a low tiled link; on the yard side a wide box dormer in dark red, `#512a2c`, with four windows.
 - **Walls:** dark red-brown brick, `#6f5d45` in the photo's warm shade, a broad pale cornice.
 - **Yard front, west:** three rows of only **four wide windows**, white with many small panes, over a row of cellar windows;
   those of the top row are joined by pale fields, `#c2b184`, into one band. Near both ends a narrow oriel with a pointed red cap, and below it a door under a round arch, green on the left. Asphalt with painted parking bays before it.
-- **Towards the street, east:** tall windows with round arches at the bottom, a curved bay two floors high, a terrace with a concrete wall.
+- **Towards the street, east:** seven windows a row in the upper floors, at the bottom a row of tall ones with round arches, and before them a terrace with a wall of rough concrete.
+- **North:** nearly blind. A curved bay two floors high with a wide window over it, two windows with round arches at the bottom.
 - In the data the house is 22 by 20 m and 16.3 m high, close to a cube, as it should be.
 
 ## Lindholmens herrgård (-2063,-111; row 234)
 Game: -2030,-108 facing yaw 270; -2060,-40 from 40 m up facing yaw 0. Look `skateVilla` in `src/buildings/districts/propellern.js`.
 
-**The manor is this house, not the one at (-2208,-130) where its history points.** The city's report on Lindholmen (skateberget-report, page 28) shows it from the street; from the air only this house has the orange tiles and the glazed veranda in the east. The other one has a dark grey hipped roof.
+**The manor is this house, not the one at (-2208,-130) where its history points.** The city's report on Lindholmen (photo name: lindholmen, page 28) shows it from the street; from the air, of the two houses only this one has orange tiles and a glazed veranda in the east. The other one has a dark grey roof.
 
 **Real: a cream wooden house with a big glazed veranda. In the game: smooth pale plaster with a few modern windows.**
 
 - Two floors and an attic with rooms, gable to the south with three rows of windows, the top one a small pair.
-- Smooth **boards**, cream `#dbc6a7`, with paler corner boards and a paler band between the floors; frames dark red-brown.
+- **Upright boards with cover strips** (w, seen), cream `#dbc6a7`, with paler corner boards and a paler band between the floors; frames dark red-brown.
 - Roof of bright orange tiles, `#be6e4e` (air), two pale chimneys on the ridge (game: one of red brick).
 - On the long east side a **glazed veranda two floors high** with dark red frames; a red door in a low part to the north.
-- Round it a park with tall trees and dense bushes; along the street a fence of wire mesh under a pale green tube (game: mown lawn).
+- Round it a park with tall trees and dense bushes; along the street a fence of wire mesh under a pale green tube (game: the tall trees are there; no bushes, and a fence of green bars).
 
 ## Västra Sannegårdskajen: one quay, one red gravel square (-2455,70; row 235)
 Game: -2480,60 from 224 m up, straight down; -2448,95 facing yaw 275; -2452,90 facing yaw 190.
@@ -87,7 +88,7 @@ Game: -2480,60 from 224 m up, straight down; -2448,95 facing yaw 275; -2452,90 f
 - **The quay, real, is one continuous strip:** by the houses pale yellow-grey slabs about 8 m wide, `#bbb9ac` (air), then a low wall with benches, a lower pale strip of 3 to 4 m, and the wooden walkway, which the game has right. In the game the upper strip changes between asphalt, slabs and a small lawn.
 - **The square between the houses (-2477,83), about 18 by 30 m, is pinkish-red gravel**, `#ab9892` (air), with two or three big trees in the south and tables in the north-eastern corner. In the game pale slabs with six trees in rows.
 - The street ends towards the quay are closed by black posts; the streets are dark with a pattern of pale rectangles.
-- The houses have balconies and terraces all along their south sides and a set-back top floor; the roof of the one at (-2510,53) is covered with solar panels. In the game most of the balconies are missing.
+- The houses have balconies and terraces all along their south sides, the southern row a set-back top floor; the roof of the one at (-2510,53) is covered with solar panels. In the game most of the balconies are missing.
 
 ## Looked at and nearly right
 - **Eriksberg's yards (-3280,300)**: right. **Jättesten's centre (-3640,-1250)**: the boiler house and its neighbours are right; the big car park lacks its painted bays.

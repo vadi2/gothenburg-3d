@@ -3,7 +3,7 @@
 Read off one photo from the street (Amanda Tyrbrink, ©, in [centrum], PDF page 6; bare trees, wet ground, cloud) and the city's aerial photos of April 2025 and of 2021 (Ortofoto, CC0).
 Compared in Standard on 0c2560a76, 14:00. **Seen** unless marked (a) = assumed or (w) = written in the book. Places in metres, x east, z south.
 
-## The offices of 1976–78, Köpmansgatan 16–26 (-122,-16; row 202)
+## The offices of 1976–78, Köpmansgatan 16–26 (-122,-16; built since #2619)
 A block of 122 x 49 m with three courts, round the corner from Gustaf Adolfs torg; drawn by Per-Axel Ekholm Arkitektkontor for the city's administration (w). Photo from about -132,17 facing yaw 72 (a).
 **In the game since 30 December** (`src/features/landmarks/kopmansgatan-offices.js`): the front, the bays, the roof with its terraces, the courts' walls. Still open: one can't ride into the arcades and the car park, the courts are asphalt instead of setts, and the street before it. What follows compares with the game before that.
 The base map has every pier, bay, drainpipe and shaft; the book's page 8 shows a court: the same brick, lights in groups of four in red-brown frames, black panels on the ground floor, low cellar windows, a black top floor with a row of windows under the roof's edge.
