@@ -7,7 +7,7 @@ const ROSES = [ // narrow paths: a web of them in the rose gardens, and those in
   [545, 96, 549, 78, 583, 45, 608, 40, 620, 53, 614, 78, 572, 104, 556, 108], [573, 158, 584, 146, 612, 143, 626, 160, 622, 186, 594, 204, 575, 184],
   [436, 280, 479, 280, 479, 345, 436, 345],
 ];
-const WIDE = 4, NARROW = 2; // m
+const WIDE = 4, NARROW = 2, BETWEEN_BEDS = 1.5; // m; the last in the two rose gardens, off the photo of 2021. pipeline/garden_yard.py lays the beds beside these
 
 const within = (r, x, z) => {
   let odd = false;
@@ -31,7 +31,8 @@ export function gardenPath({ c, p, br, s }) {
   for (let i = 0; i < n; i += 2) if (within(GARDEN, p[i] / 10, -p[i + 1] / 10)) there++;
   if (there < n / 6) return undefined;
   const m = 2 * (n >> 2), x = (p[m - 2] + p[m]) / 20, z = -(p[m - 1] + p[m + 1]) / 20; // the middle of its middle piece
-  return ROSES.some((r) => within(r, x, z)) ? NARROW : WIDE;
+  const i = ROSES.findIndex((r) => within(r, x, z));
+  return i < 0 ? WIDE : i < 2 ? BETWEEN_BEDS : NARROW;
 }
 
 /** Seminarieparken, up to the foot of the seminary's hill. */

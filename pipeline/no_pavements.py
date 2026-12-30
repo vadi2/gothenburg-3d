@@ -10,7 +10,7 @@ leave gaps, but where the far edge of a pavement is measured it stays. A lane of
 walk between a street and a busway beside it, where the map says nothing. Of the length that the
 survey alone would call bare and that has a tag, the tag says so too for 93 in 100, or 85 if pavements that are paths of their own count against it.
 "np" is a list of pairs: dm along the street, as it is drawn, and which sides have no pavement from there on: 1 the left, 2 the right, 3 both, 0 neither.
-A lane (LANE) without any has no kerb either: 7. src/features/street-index.js reads it.
+A lane (LANE) without any has no kerb either, nor has a road built like a highway: 7. src/features/street-index.js reads it.
 """
 import collections, itertools, json, pathlib, sys
 
@@ -28,6 +28,7 @@ PAVED = {"primary", "secondary", "tertiary", "residential", "unclassified"}  # K
 LEFT, RIGHT, BARE = 1, 2, 4
 LANE = 5.5       # m: in a wider street the asphalt ends at a kerb, with or without a pavement
 LANES = {"residential", "unclassified"}
+LIKE_HIGHWAY = {"Dag Hammarskjöldsleden"}  # as in src/core/road-width.js: gravel beside the asphalt
 NARROW = 4.0     # m: along a lane for both directions that is no wider, the map has none on more than 90 of 100 m of side that it says anything about
 STEP = 2.0       # m between the places looked at
 TIGHT = 0.8      # m from the kerb to a wall, fence or hedge: no pavement
@@ -184,7 +185,7 @@ def fix(segs, ways, kerbs, walls):
             for at in survey.tight(line, 1 if bit == LEFT else -1, s.get("w", 65) / 20, [(i + 0.5) * step for i in places], narrow) if places else ():
                 none["by the survey"] += step
                 sides[int(at / step)] |= bit
-        lane, stretches = s["c"] in LANES and 0 < s.get("w", 99) / 10 <= LANE, []
+        lane, stretches = s["c"] in LANES and 0 < s.get("w", 99) / 10 <= LANE or s.get("n") in LIKE_HIGHWAY, []
         for bits, first, places in steady(sides, line.length / n):
             if bits:
                 metres = line.length * places / n

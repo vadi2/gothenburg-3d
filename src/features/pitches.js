@@ -31,6 +31,7 @@ import { ENTRANCE_GROUND } from '../yards/entrance-ground.js';
 import { SLOTTSSKOGEN_GROUND } from '../yards/slottsskogen-ground.js';
 import { LINDHOLMSTORGET_GROUND } from '../yards/lindholmstorget.js';
 import { PARK_GROUND } from '../yards/park-ground.js';
+import { SCHOOL_YARDS } from '../yards/school-yards.js';
 import { RIDING_GROUND } from '../yards/riding-ground.js';
 import { SCRUB_GROUND } from '../yards/river-scrub.js';
 import { TERRACE_GROUND } from '../yards/skar-terraces.js';
@@ -41,6 +42,8 @@ import { PLACE_GROUND, PLACES } from '../yards/harlanda-places.js';
 import { TOLTORP_GROUND } from '../yards/toltorp-school-yard.js';
 import { KARL_GUSTAV_GROUND } from '../yards/karl-gustavsgatan-yard.js';
 import { KARL_GUSTAV_COURT } from '../yards/karl-gustavsgatan-court.js';
+import { NORDOST_GROUND } from '../yards/nordost-deck.js';
+import { SEEN_GROUND } from '../yards/seen-yards.js';
 import { GRIMMERED_PRESCHOOL_GROUND } from '../yards/grimmered-preschool.js';
 import { MOSSE_SCHOOL_GROUND } from '../yards/mosse-school-yard.js';
 import { TOLTORP_WEST_GROUND } from '../yards/toltorp-west-play.js';
@@ -64,11 +67,12 @@ import { QUAY_PAINT } from '../yards/frihamnen-paint.js';
 import { RAMBERG_GROUND } from '../yards/ramberg-yard-ground.js';
 import { JOHANNEBERG_GROUND } from '../yards/johannebergsskolan-yard.js';
 import { RINGON_GROUND } from '../yards/ringon-park.js';
+import { YARD_GROUND as RINGON_YARD_GROUND } from '../yards/ringon-yards.js';
 import { OVERAS_GROUND } from '../yards/overas-grounds.js';
+import { WEST_GROUND } from '../yards/west-play.js';
 import { DELSJO_GROUND } from '../yards/delsjo-grounds.js';
 import { MASTHUGG_GARDEN, MASTHUGG_GROUND } from '../yards/masthuggstorget.js';
 import { MASTHUGGET_PLAY_GROUND, MASTHUGGET_PLAY_KEPT } from '../yards/masthugget-play.js';
-import { SCHOOL_YARD_GROUND, SCHOOL_YARD_KEPT } from '../yards/school-yards.js';
 
 export const LIFT = 0.03, TOL = 0.03;  // m above the ground, and how far it may miss that. What lies on a yard of asphalt (car-park-ground.js: higher) or beyond the city (coarser) says its own height, in dm, after its outline
 const SQUARE = 400, NEAR = 700;  // m: the goals and nets are drawn in squares, and how far they are seen
@@ -99,6 +103,7 @@ const SURFACES = {
   yellow: ['#c9a035', ASPHALT, '#ffffff', 0], // soft ground under swings: yards/hogsbo-grounds.js
   bluecourt: ['#24709f', ASPHALT, '#e8ecec', 0.9], courtgreen: ['#647261', ASPHALT, '#ffffff', 0], // tennis at (-4153,479), and round it
   mint: ['#577a56', ASPHALT, '#ffffff', 0],
+  turquoise: ['#699f8a', ASPHALT, '#ffffff', 0], rose: ['#c0737a', ASPHALT, '#ffffff', 0], // rubber: yards/west-play.js
   green: ['#3f7252', ASPHALT, '#ffffff', 0], white: ['#d2d1ca', ASPHALT, '#ffffff', 0], // rubber and paint: yards/brunnsbo-play.js
   paved: ['#b5a78f', ASPHALT, '#e0dfd8', 0.7], // school yards: pipeline/guldheden_yards.py
   johannebergSetts: ['#988b86', ASPHALT, '#ffffff', 0], johannebergRed: ['#987a70', ASPHALT, '#ffffff', 0], johannebergPlanks: ['#776d64', ASPHALT, '#ffffff', 0], // by the schools of architecture and electronics: yards/johannebergsskolan-yard.js
@@ -117,8 +122,8 @@ const SURFACES = {
 // What the map does not say.
 const USUAL = { football: 'grass', basketball: 'asphalt', tennis: 'clay', beach: 'sand', hockey: 'turf', multi: 'asphalt', boules: 'gravel', skate: 'concrete', athletics: 'gravel', padel: 'turf' };
 const TORPA_COURT = [[4435.3, -1750.6], [4442.8, -1746.9], [4433.4, -1732.8], [4427.4, -1736.9]]; // the ball court between the long houses of Östra Torpa (pipeline/torpa_play.py)
-// Ground that the map does not have as what it is, seen on photos. World metres. First the gravel between Valhalla IP and Ullevi (docs/reference/valhalla.md).
-export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 474], [1404, 465], [1411, 500], [1424, 574], [1360, 583], [1352, 540]]],
+// Ground that the map does not have as what it is, seen on photos. World metres.
+export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   // The yard of the manor Stora Katrinelund, between the main house and its wings (docs/reference/stora-katrinelund.md).
   ['gravel', [[1250.8, 345], [1281.2, 341.3], [1284, 341], [1284, 352], [1279, 354], [1276.6, 356], [1273, 357], [1272.6, 360], [1271, 359.6], [1266, 359.6], [1262.8, 361], [1260.6, 357.5], [1259.8, 361.8], [1252.5, 362.6], [1251.6, 352]]],
   ...KARRALUND_GROUND,
@@ -131,7 +136,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 47
   ['teal', [[2638.6, 2544.9], [2644.9, 2546.0], [2643.6, 2551.1], [2646.2, 2555.1], [2637.0, 2554.7]]],
   ['blue', [[2644.9, 2546.0], [2647.1, 2547.1], [2649.8, 2556.0], [2646.2, 2555.1], [2643.6, 2551.1]]],
   // Parks: the entrance park and Slottsskogen, a small yellow place north of Götaplatsen, a pitch without lines in the woods beyond the eastern edge.
-  ...ENTRANCE_GROUND, ...SLOTTSSKOGEN_GROUND, ...PARK_GROUND, ...RIDING_GROUND, ...SCRUB_GROUND, ...LINDHOLMSTORGET_GROUND,
+  ...ENTRANCE_GROUND, ...SLOTTSSKOGEN_GROUND, ...PARK_GROUND, ...SCHOOL_YARDS, ...RIDING_GROUND, ...SCRUB_GROUND, ...LINDHOLMSTORGET_GROUND,
   ['mustard', [[725.7, 957.1], [731.9, 955.8], [735.3, 959.4], [731.7, 963.6], [726.6, 961.9]]],
   ['redgravel', [[4273.5, -309], [4302, -323], [4307, -320], [4316, -308], [4323, -287], [4329, -273], [4333.5, -261], [4327, -257], [4315, -257], [4301, -244], [4296, -251], [4293, -268], [4287, -288], [4280, -303]]],
   ['lime', [[2637.0, 2554.7], [2646.2, 2555.1], [2647.1, 2558.2], [2646.2, 2566.2], [2641.8, 2564.4], [2636.3, 2559.1]]],
@@ -140,14 +145,14 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND, ['gravel', [[1344, 47
   ['teal', [[2646.2, 2566.2], [2648.7, 2569.8], [2646.6, 2582.4], [2642.5, 2581.8], [2644.0, 2573.3]]],
   ['orange', [[2638.2, 2544.9], [2638.6, 2544.9], [2637.0, 2554.7], [2636.3, 2559.1], [2633.3, 2577.3], [2633.0, 2576.9], [2635.9, 2559.1], [2636.6, 2554.7]]],
   ...LUNDEN_GROUND,
-  ...JOHANNEBERG_GROUND, ...RINGON_GROUND,
+  ...JOHANNEBERG_GROUND, ...RINGON_GROUND, ...RINGON_YARD_GROUND,
   ...RAMBERG_GROUND, ...KEILLERS_GROUND, ...DANCE_FLOOR, ...QUAY_PAINT, ...LUNDBY_GROUND, ...WILD_GROUND,
-  ...OVERAS_GROUND, ...DELSJO_GROUND,
-  ...KAGGELED_GROUND, ...MASTHUGG_GROUND, ...MASTHUGGET_PLAY_GROUND, ...SCHOOL_YARD_GROUND,
+  ...OVERAS_GROUND, ...DELSJO_GROUND, ...WEST_GROUND,
+  ...KAGGELED_GROUND, ...MASTHUGG_GROUND, ...MASTHUGGET_PLAY_GROUND,
   ...CARE_GROUND,
   ['mint', TORPA_COURT],
   ...GRIMMERED_PRESCHOOL_GROUND,
-  ...MOSSE_SCHOOL_GROUND, ...KARL_GUSTAV_GROUND, ...KARL_GUSTAV_COURT,
+  ...MOSSE_SCHOOL_GROUND, ...KARL_GUSTAV_GROUND, ...KARL_GUSTAV_COURT, ...NORDOST_GROUND, ...SEEN_GROUND,
   ...TOLTORP_WEST_GROUND, ...OLOFSHOJD_GROUND,
   ...GARDEN_GROUND,
   ...GRIMMERED_GROUND,
@@ -205,7 +210,7 @@ export default {
   },
 };
 
-const KEPT = [SITE, HOGSBO_YARD, TORPA_COURT, KAGGELED_SQUARE, MASTHUGG_GARDEN, ...MASTHUGGET_PLAY_KEPT, ...SCHOOL_YARD_KEPT, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...BLACK_ROW_GROUND, ...ROW_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND, ...PLATFORM_GROUND, ...DELSJO_GROUND].map(([, ring]) => ring), ...PLACES].map((ring) => ring.flat());
+const KEPT = [SITE, HOGSBO_YARD, TORPA_COURT, KAGGELED_SQUARE, MASTHUGG_GARDEN, ...MASTHUGGET_PLAY_KEPT, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...BLACK_ROW_GROUND, ...ROW_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND, ...PLATFORM_GROUND, ...DELSJO_GROUND].map(([, ring]) => ring), ...PLACES].map((ring) => ring.flat());
 /** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard, in the yards by Delsjön, on Torpa's ball court, on a patio in Kålltorp or in a bed or on the paving of the new gardens of Kärralund and Kvillebäcken or of Härlanda's long rows, on its two small places, or in the gardens and yards of Änggården, on the cleared plot on Kilsgatan or on the platform of yards/hill-platform.js: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);
