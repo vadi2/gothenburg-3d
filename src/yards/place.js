@@ -11,6 +11,7 @@ import { orient, signedArea } from '../buildings/shapes.js';
 import { MARGIN } from '../features/posts.js';
 import { indexGreen } from '../features/terrain-tree-beds.js';
 import { OTHERS } from './estates.js';
+import { GARDEN } from './hogsbo-grounds.js';
 import { pavedGardens } from './paving.js';
 import { PAD } from './doors.js';
 import { placePlots } from './plots.js';
@@ -45,6 +46,7 @@ import { ROW_BOARDS, ROW_HEDGES, ROW_TABLES } from './harlanda-rows.js';
 import { layersOf } from '../core/spare-time.js';
 import { DEEPEST, nearKerb } from '../core/near-kerb.js';
 
+const DRAWN_GARDEN = GARDEN.flat(); // allotments that hogsbo-grounds.js draws
 const TOWN = 1500;        // m from Gustaf Adolfs torg: closer in, yards are paved
 const HOMES = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);
 const SQUARES = [[235, 2550, 350, 2670], [355, 1925, 450, 2000], [-2822, 2378, -2758, 2438], [-1968, 914, -1920, 957], [-1002, 2684, -920, 2752]]; // Doktor Fries torg and the entrance of Chalmers: paving and shops; the pool Plaskis; Stigbergstorget; the mirror pool in Botaniska. [x0, z0, x1, z1]
@@ -237,7 +239,7 @@ export function* placeRows(ctx) {
   const graves = new Grid(40); // a garden ends at the wall of a cemetery, and at the allotments that gardens.js digs later
   for (const l of data.landuse.landuse) if (l.c === 'cemetery' || l.c === 'grave_yard') { const r = flatToXZArray(l.r[0]), b = ringBounds(r); graves.insert(r, b.minx, b.minz, b.maxx, b.maxz); }
   for (const row of [...PLOT_ROWS, ...JARNBROTT_ROWS, ...farLists('PLOTS')]) { const r = Float64Array.from(plotRing(row).flat()), b = ringBounds(r); graves.insert(r, b.minx, b.minz, b.maxx, b.maxz); }
-  const garden = (x, z) => lawn(x, z) && !graves.at(x, z).some((r) => pointInRing(x, z, r));
+  const dug = (x, z) => graves.at(x, z).some((r) => pointInRing(x, z, r)), garden = (x, z) => lawn(x, z) && !dug(x, z);
   const gardens = yield* placeGardens(ctx, plots, { along, add, crowded, hedged, free, rows, lawn: garden, trunk, occupy });
   gardens.path.push(...shopSlabs);
   yield* placeRowGardens(ctx, { crowded, free }, gardens);
@@ -249,7 +251,7 @@ export function* placeRows(ctx) {
   gardens.trampoline = gardens.trampoline.filter(({ x, z }) => !grown.near(x, z, TRAMPOLINE + 1.5).some((b) => Math.hypot(b.x - x, b.z - z) < TRAMPOLINE + b.wide * STEMS));
 
   count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments, farHouses: data['far-houses'].buildings.filter((b) => b.c === 'allotment_house') }, gardens, {
-    free, crowded, hedged, add, skip: others, lawn, occupy,
+    free, crowded, hedged, add, skip: (x, z) => pointInRing(x, z, DRAWN_GARDEN), lawn, occupy,
   });
 
   // Along the walls.
@@ -346,7 +348,7 @@ export function* placeRows(ctx) {
       // The spots are up to 2.1 m apart: a trunk is looked for as far as the middle between four of them.
       for (let m = -len / 2 - 0.6; open && m <= len / 2 + 0.6; m += 1.2) for (const o of [lines[0] - 1, 0, 1 - lines[0]]) {
         const px = x + dx * m - dz * o * 1.05, pz = z + dz * m + dx * o * 1.05;
-        if (!free(px, pz, 1.8) || trunk(px, pz, 1.3) || crowded(px, pz, 2.5) || [0, 1, 2, 3, 4, 5].some((k) => ctx.blockedAt(px + 3 * Math.cos(k * 1.047), pz + 3 * Math.sin(k * 1.047)))) { open = false; break; }
+        if (!free(px, pz, 1.8) || dug(px, pz) || trunk(px, pz, 1.3) || crowded(px, pz, 2.5) || [0, 1, 2, 3, 4, 5].some((k) => ctx.blockedAt(px + 3 * Math.cos(k * 1.047), pz + 3 * Math.sin(k * 1.047)))) { open = false; break; }
       }
       if (open && hash(i, j, 15) < 0.32) { // two to four large bushes instead
         const many = Math.max(2, Math.round(len / 1.8)), luck = hash(i, j, 13);

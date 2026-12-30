@@ -37,10 +37,9 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-1610, 4030) 60 x 220 m: hillside above the motorway: in the game bright green ground with small scattered trees; in the photo close pines and birches between many grey rock outcrops.
 - (-1040, 3690) 80 x 130 m: in the game very small conifers (2-3 m across) in loose rows on a green ground, no rock; in the photo pines of 5-7 m with long bare grey rocks between them.
 
-## T07: houses and yards in no district, and shared roof code (44)
+## T07: houses and yards in no district, and shared roof code (42)
 - **(1090, -1330)** 30 x 35 m: in the game the corner building has the same flat white roof as the wing; in the photo a hipped red-brown metal roof with a small court on top.
 - **(1265, -1320)** 75 x 32 m: in the game a plain dark grey roof; in the photo four solar fields lie on it, about 900 m2.
-- **(400, -620)** 85 x 22 m: in the game the north wing has a pale mint roof; in the photo it is covered from end to end with dark solar panels.
 - **(1150, -1125)** 45 x 45 m: in the game a low grey arm of a shed; in the photo the concrete works: a tall tower, three to four round silos and conveyors, with a shadow right across the motorway.
 - **(1292, -988)** 25 x 60 m: in the game nothing but asphalt; in the photo a big white tent hall.
 - **(1385, -845)** 15 x 50 m: in the game the new railway bridge ends in a bare pink-brown slab, like a plank, that hangs over a lawn with a dark hole at its top; in the photo the deck ends in a round grey wall and a long gravel slope goes down from it.
@@ -64,7 +63,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-1066, -31) 70 x 60 m: in the game a dark flat roof with a green rectangle and small cones; in the photo a round planted opening about 25 m across and about 1500 m2 of solar panels.
 - (95, -275) 40 x 50 m: in the game a car deck covered with cars; in the photo the deck carries a huge blue, yellow and red painting, and two round ramp towers stand at 142,-315 and 55,-245.
 - (125, -190) 20 x 90 m: in the game a street with a blue glass strip down the middle; in the photo a broad pink-paved roof terrace with two rows of planting boxes.
-- (350, -590) 20 x 40 m: in the game the mint-green wing simply goes on; in the photo a separate higher block with a dark flat roof and white rim.
 - (1258, -490) 75 x 30 m: in the game a blank pale roof; in the photo two office blocks, each with three deep slots, planted terraces and plant.
 - (-1902, 243) 60 x 55 m: in the game a plain roof; in the photo solar panels in saw-tooth rows cover nearly all of it.
 - (-1800, 60) 4 halls: in the game flat roofs, one pale; in the photo four roofs with raised rooflight ridges and solar panels.
@@ -83,7 +81,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (1680, 1520) 25 x 30 m: in the game a pale green roof; in the photo orange tile in the middle, brown planted roof in the west, blue-grey copper in the east.
 - (1780, 1560) 80 x 110 m: in the game the wooden roller coaster Balder stands on a clean bright lawn; in the photo on gravel and paving, dark with timber, with sheds, a wall and trees along the street.
 
-## T08: river, quays, boats, ponds (41)
+## T08: river, quays, boats, ponds (40)
 - **(1640, -2540)** 3 jetties, 45 to 95 m each: in the game the three long guide jetties north of the railway bridge are cut off on one straight line at z -2538; in the photo they go on to z -2595, -2628 and -2593.
 - **(450, -1292)** 170 m of quay: in the game five tiny yachts along the whole quay; in the photo it is full of work: a 40 m blue ship, tugs, pontoons, containers, scrap and small cranes on land.
 - **(530, -1255)** 130 x 4 m: in the game open water; in the photo a long timber breakwater runs from 480,-1230 to 570,-1280.
@@ -93,7 +91,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - **(60, -880)** 2 jetties, 60 m each: in the game the bridge towers stand alone in the water; in the photo timber guide jetties run out from them on the west side too.
 - **(160, -890)** 230 x 5 m: in the game nothing east of the bridge; in the photo a long timber guide jetty runs from the bridge pier to 210,-940, and a shorter one at 85,-905.
 - **(260, -1090)** 170 x 4 m: in the game open water; in the photo a timber breakwater runs north-east from 250,-1065 to 310,-1125 and beyond, with two pale green pontoons (at 238,-1070 and 300,-1130).
-- **(362, -1002)** 85 x 14 m: in the game a row of small wooden yachts; in the photo a big white passenger ship with green decks and funnels, 85 m long, lies at the quay, the largest thing on this shore.
 - **(1729, -1035)** 3 x 90 m: in the game a dead straight dark green stripe runs across tracks, lawn and the strip between the carriageways; in the photo nothing of the kind.
 - **(1360, -60)** 22 x 25 m: in the game still water flows on below the footbridge, with boats on it; in the photo a weir with white water and a stepped fish ladder.
 - **(-810, 2624)** 110 m long: in the game an open stream runs straight through the gardens and under the corners of two villas; in the photo there is no water, only gardens and a building site.
@@ -129,15 +126,11 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 ## T10: trams (1)
 - (-1390, 3090) 45 x 100 m: tram depot: in the game about ten tracks in brown ballast that fan out to the full width; in the photo the tracks lie sunk in a reddish paved yard and are hardly seen, and only the two running tracks have ballast. The steel portals over the yard are bigger in the photo.
 
-## T36: Nordstan, by Hisingsbron, Kvillebäcken (33)
-- **(350, -1810)** 60 x 70 m: in the game a low grey shed on bare paving; in the photo a concrete works: a tall mixing tower with a conveyor, a floor white with cement dust and about ten red and blue mixer lorries.
-- **(150, -1300)** 80 x 90 m: in the game concrete slabs with a few loose containers; in the photo a stone yard with eight long heaps of setts and kerbstones, pallets of stone along the street and pale dust on the ground.
+## T36: Nordstan, by Hisingsbron, Kvillebäcken (29)
 - **(195, -1688)** 60 x 55 m: in the game a smooth cream tent roof; in the photo a stepped flat roof with a small glass pyramid on top and about 600 m2 of solar panels round it.
 - **(200, -1480)** 140 x 110 m: in the game one flat grey-green roof over the whole block with seven rows of roof lights; in the photo about ten halls side by side with ridges, moss-brown, grey, blue and one white and one red part.
 - **(335, -1420)** 25 x 110 m: in the game a bare quay; in the photo about 60 parked cars, boats on land and a dozen boats at stern moorings along the west side.
-- **(710, -1555)** 60 x 50 m: in the game a yard with a few containers; in the photo a depot of about 60 yellow, blue, red and white containers in close rows.
 - **(725, -1645)** 40 x 65 m: in the game one long bright red shed; in the photo three separate gabled houses with gaps between them, each half red and half mossy yellow-brown.
-- **(980, -1690)** 110 x 90 m: in the game weedy ground with stone patches and seven groups of containers; in the photo an asphalt yard packed with rows of pallets and stone goods, containers and a white shed at 1015,-1705.
 - (-790, -2455) 100 x 90 m: in the game scrub on bare ground with a loop of road in it; in the photo an asphalt yard packed with bright green lifting machines, without the loop.
 - (-1939, -1865) 45 x 45 m: in the game lawn with bits of paving; in the photo a car park.
 - (-1553, -1832) 45 x 20 m: in the game plain lawn; in the photo a playground of green rubber and sand circles. The worn oval track of about 70 x 40 m north of it is missing too.
@@ -201,7 +194,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (487, 805) 45 x 75 m: in the photo a closed roof with plant covers the northern third of the yard behind Avenyn 21 and 23; in the game that part of the yard is open.
 - (830, 1185) 75 x 30 m: in the game the roof of the art museum is brown-grey stone slabs; in the photo smooth light grey metal with a long glass roof light along it.
 - (930, 1115) 60 x 70 m: in the game the hill behind Götaplatsen is a flat yard with a patch of grass and grey spots; in the photo a ridge of bare rock with deep cuts, 60 m long.
-- (1200, 720) 25 x 25 m: in the game a lawn; in the photo a school yard with a round green artificial pitch in pale paving with a star pattern.
+- (1200, 720) 25 x 25 m: in the game a lawn; in the photo a school yard with a round green artificial pitch in pale paving with a star pattern. On 0c2560a76 a hexagon of meadow in asphalt: [row 192](../parks-and-yards-from-above.md).
 - (368, 1265) 18 x 110 m: in the game the strip between the parked cars and the university house is bare paving; in the photo a grass slope with bushes behind a wall.
 - (1078, 1435) 70 x 75 m: in the game the roof of Humanisten is bare with a dozen boxes; in the photo it carries fields of solar panels (about 1000 m2) and three rows of glass roof lights.
 
