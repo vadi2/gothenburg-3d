@@ -105,18 +105,19 @@ function turrets(p, f, drop) {
   for (const t of bays) { const [x, z] = at(Y, t), A = around(p, { x, z, n: Y.n }, 12); f.walls(A.ring(1.85), -drop, EAVE + 0.4, WALL); f.band(A.ring(1.85), EAVE + 0.2, EAVE + 0.4, 0.15, TRIM); A.stack([[2.05, EAVE + 0.4], [1.5, EAVE + 1.2], [0.5, EAVE + 1.8], [0.05, EAVE + 2.3]], CAP); A.faces(1.85, 0.9, (e) => S.forEach((y) => front(f, e).window(e.len / 2, y - 1.6, 0.6, 1.4, { ...o, frame: WALL, bars: [0, 1], fw: 0.06 }))); }
 }
 
-/* ---------- the third block: round stair towers, stacks of white balconies ---------- */
+/* ---------- the third block: round stair towers, stacks of white balconies. Its walls stop where the slanted corner begins; distances along the two fronts count from
+ * the point where their lines would meet ---------- */
 function towers(p, f, drop) {
   const WALL = brick('#83594f'), FOOT = granite('#87827b'), ROOF = sheet('#787d80'), WORN = sheet('#686c6f'), LID = sheet('#b4b7b6'), LEDGE = plaster('#a8a39a'), CLOTH = flat('#a08a3f'), FLOOR = 2.95, G0 = 3.5, TOP = G0 + 6 * FLOOR, EAVE = TOP + 1.4, S = [0, 1, 2, 3, 4, 5].map((k) => G0 + k * FLOOR + 0.9);
-  const E = shell(p, f, TOWERS, -drop, EAVE, [[0.7, 0.7], [6.7, 5.2]], { wall: WALL, foot: FOOT, footTop: G0 - 0.4, roof: ROOF, party: [1, 4], yard: [2, 3] }), M = E[0], N = E[5], F = front(f, M), D = front(f, N), o = { frame: WHITE, bar: WHITE, bars: [1, 0], fw: 0.09, out: 0.04, depth: 0.14, lit: 0.42 };
-  for (const e of [M, N]) { ledge(f, e, TOP, EAVE, 0.06, WHITE); ledge(f, e, EAVE - 0.16, EAVE, 0.4, LID); ledge(f, e, G0 + FLOOR - 0.12, G0 + FLOOR + 0.1, 0.16, LEDGE); }
+  const E = shell(p, f, [[0, 0], ...TOWERS.slice(1), [3.1, -1.8]], -drop, EAVE, [[0.7, 0.7], [6.7, 5.2]], { wall: WALL, foot: FOOT, footTop: G0 - 0.4, roof: ROOF, party: [1, 4], yard: [2, 3] }), M = edge(TOWERS[0], TOWERS[1]), N = edge(TOWERS[5], TOWERS[0]), F = front(f, M), D = front(f, N), o = { frame: WHITE, bar: WHITE, bars: [1, 0], fw: 0.09, out: 0.04, depth: 0.14, lit: 0.42 };
+  for (const e of [E[0], E[5]]) { ledge(f, e, TOP, EAVE, 0.06, WHITE); ledge(f, e, EAVE - 0.16, EAVE, 0.4, LID); ledge(f, e, G0 + FLOOR - 0.12, G0 + FLOOR + 0.1, 0.16, LEDGE); }
   /** Balcony with a slanted white front, `k` = floor. */
   const bow = (t, k) => { const B = bay(f, M, t - 1.5, t + 1.5, 0.95, 0.6), y = G0 + k * FLOOR, r = B.ring; f.walls(r, y - 0.2, y + 0.95, WHITE); p.prism(r, y - 0.22, y - 0.12, WHITE); f.band(r, y + 0.87, y + 0.97, 0.04, WHITE); p.prism(p.grow(r, -0.12), y + 0.8, y + 0.9, LEDGE); };
   const bows = STAIRS.flatMap((t) => [t - 5.3, ...(t + 5.3 < M.len - 1.6 ? [t + 5.3] : [])]), pairs = [4.3, ...STAIRS.flatMap((t) => [t - 2.75, t + 2.75])].filter((t) => t < M.len - 1);
   for (const t of pairs) { S.forEach((y) => F.window(t, y, 1.25, 1.3, o)); for (const u of [-0.42, 0.42]) F.window(t + u, TOP + 0.32, 0.62, 0.62, { ...o, bars: [0, 0], frame: DARK, fw: 0.03, proud: 0.09 }); }
   for (const t of bows) {
     for (let k = 1; k < 6; k++) { F.block(t, 2.6, G0 + k * FLOOR - 0.1, G0 + (k + 1) * FLOOR - 0.25, 0.05, WHITE); bow(t, k); F.window(t, S[k] + 0.1, 2.15, 1.25, { ...o, bars: [2, 0], proud: 0.06 }); }
-    F.block(t, 2.9, TOP - 0.18, TOP, 0.75, WHITE); F.window(t, S[0], 2.5, 1.25, { ...o, bars: [3, 0], fw: 0.2 }); for (const u of [-0.8, 0, 0.8]) if (Math.round(t) % 3) F.window(t + u, TOP + 0.32, 0.62, 0.62, { ...o, bars: [0, 0], frame: DARK, fw: 0.03, proud: 0.09 });
+    F.block(t, 2.6, S[0] + 1.45, G0 + FLOOR - 0.23, 0.05, WHITE); F.block(t, 2.9, TOP - 0.18, TOP, 0.75, WHITE); F.window(t, S[0], 2.5, 1.25, { ...o, bars: [3, 0], fw: 0.2 }); for (const u of [-0.8, 0, 0.8]) if (Math.round(t) % 3) F.window(t + u, TOP + 0.32, 0.62, 0.62, { ...o, bars: [0, 0], frame: DARK, fw: 0.03, proud: 0.09 });
   }
   // The stair towers: plain brick, a pale ring on top, a low gabled box in sheet behind.
   const slopeY = (d) => EAVE + 0.7 + ((d - 0.7) * 4.5) / 6, W = (t, d, up) => { const [x, z] = off(at(M, t), M.n, -d); return [x, slopeY(d) + up, z]; };
@@ -129,8 +130,8 @@ function towers(p, f, drop) {
   for (const [t0, n] of [[15.4, 9], [24.2, 3], [29.8, 5], [39.4, 3], [44.6, 11], [59, 6]]) for (let i = 0; i < n; i++) { const v = Math.abs(Math.sin((t0 + i) * 12.9898) * 43758.5453) % 1, w = Math.abs(Math.sin((t0 + i) * 78.233) * 9631.17) % 1, t = t0 + i * 0.62, d1 = 6.55 - w * w * 2.2, d0 = Math.max(1.2, d1 - 1 - v * 4.4); f.quad(WORN, W(t - 0.24, d1, 0.02), W(t + 0.24, d1, 0.02), W(t + 0.12 + v * 0.12, d0, 0.02), W(t - 0.2 + w * 0.1, d0, 0.02), [M.n[0], 1.3, M.n[1]]); }
   // The white corner towards Frigångsgatan, on the slant of the map's outline, under a small pointed roof.
   const Q = [[3.1, -1.8], [2.6, -2.9], [-0.6, -1.1], [0, 0], [2.6, 1.6]], X = Q.map((a, i) => edge(a, Q[(i + 1) % 5])), nose = front(f, X[1]), tip = [1.5, -0.6];
-  f.walls(Q, -drop, G0 - 0.4, FOOT); f.walls(Q, G0 - 0.4, EAVE, WALL); for (const [k, y] of S.entries()) { f.band(Q, y - (k ? FLOOR - 1.5 : 1.05), y - 0.12, 0.1, WHITE); nose.window(X[1].len / 2, y, 2.9, 1.3, { ...o, bars: [3, 0] }); } f.band(Q, TOP, EAVE, 0.08, WHITE); nose.window(X[1].len / 2, TOP + 0.32, 2.7, 0.62, { ...o, bars: [3, 0], frame: DARK, fw: 0.03, proud: 0.11 });
-  { const lip = inner(X, X.map(() => -0.35)); lip.forEach((a, i) => { const b = lip[(i + 1) % 5]; f.tri(ROOF, [a[0], EAVE, a[1]], [b[0], EAVE, b[1]], [tip[0], EAVE + 2.3, tip[1]], [X[i].n[0], 1, X[i].n[1]]); }); }
+  f.walls(Q, -drop, G0 - 0.4, FOOT); f.walls(Q, G0 - 0.4, EAVE, WALL); for (const [k, y] of S.entries()) { f.band(Q, y - (k ? FLOOR - 1.5 : 1.05), y - 0.12, 0.1, WHITE); nose.window(X[1].len / 2, y, 2.9, 1.3, { ...o, bars: [3, 0] }); } f.band(Q, TOP - 0.4, EAVE, 0.08, WHITE); nose.window(X[1].len / 2, TOP + 0.32, 2.7, 0.62, { ...o, bars: [3, 0], frame: DARK, fw: 0.03, proud: 0.11 });
+  { const lip = inner(X, X.map(() => -0.35)); lip.forEach((a, i) => { const b = lip[(i + 1) % 5]; f.tri(ROOF, [a[0], EAVE, a[1]], [b[0], EAVE, b[1]], [tip[0], EAVE + 2.3, tip[1]], [X[i].n[0], 1, X[i].n[1]]); const c = Q[i], d = Q[(i + 1) % 5]; f.quad(LID, [a[0], EAVE, a[1]], [b[0], EAVE, b[1]], [d[0], EAVE, d[1]], [c[0], EAVE, c[1]], [0, -1, 0]); }); }
   for (const t of spread(1, N.len - 3.6, 4)) { S.forEach((y) => D.window(t, y, 1.25, 1.3, o)); for (const u of [-0.42, 0.42]) D.window(t + u, TOP + 0.32, 0.62, 0.62, { ...o, bars: [0, 0], frame: DARK, fw: 0.03, proud: 0.09 }); }
   // Street level follows the hill: shop fronts under a flat canopy, a door beside each tower.
   const glass = { ...o, frame: LEDGE, fw: 0.14 }, gl = (t) => p.ground(...at(M, t)), top = (t) => Math.min(G0 - 0.6, gl(t) + 3.1);
