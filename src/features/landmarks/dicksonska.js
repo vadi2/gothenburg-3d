@@ -9,7 +9,7 @@ import { on } from './klippan-houses.js';
 import { shrub } from './planters.js';
 
 const WALL = paint('#ece5d8', 'ochre'), JOINT = paint('#cfc4b0', 0), TRIM = paint('#b8aa96', 0), CORNICE = paint('#b7a488', 0), PALE = paint('#e4dccd', 0), CEILING = paint('#fbf8f2', 0);
-const OAK = paint('#3b211c', 0), DOOR = paint('#6d2a1c', 'wood'), DARKDOOR = paint('#33201b', 'wood'), ZINC = paint('#454b4d', 'copper'), LEAD = paint('#34393a', 0), IRON = paint('#2b2f30', 0);
+const OAK = paint('#3b211c', 0), DOOR = paint('#6d2a1c', 'wood'), DARKDOOR = paint('#33201b', 'wood'), ZINC = paint('#5a656e', 'copper'), LEAD = paint('#4c555c', 0), IRON = paint('#2b2f30', 0);
 const FOOT = paint('#77736c', 'granite'), GLASS = paint('#8fa3a0', 'pane'), GRAVEL = paint('#a99c86', 'ochre'), SETTS = paint('#8b867e', 'step'), SLATE = paint('#5d6161', 'paving'), LAMP = paint('#f3e2b4', 'paneLit');
 const UP = [0, 1, 0], DOWN = [0, -1, 0], TAU = Math.PI * 2;
 

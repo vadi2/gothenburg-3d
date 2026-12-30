@@ -4,7 +4,7 @@ For T23, T46. Twenty-six churches and chapels were compared with the city's aeri
 **Seen** unless marked (w) = written, (a) = assumed, (m) = measured by fitting a camera to the photo and the map's outline, good to about a metre. Photos: [lundby-sw], [lundby-nw], [kristus-ne], [lukas-book], [tabernaklet-corner] in [photos.md](photos.md). Places in metres, x east, z south.
 The game was looked at in Standard on 7dc4dff26, 14:00.
 
-## Lundby nya kyrka (-3073,2), row 257
+## Lundby nya kyrka (-3073,2), row 257, fixed since
 Game: -3135,-38 facing yaw 133; -3114,24 facing yaw 42.
 
 **The game has the church of 1886: Gothic, a cross plan, dark slate, a copper spire up to 59 m. It burned down on 7 February 1993 (w).** What stands there since 1996 is a low, long brick church after medieval Italian ones, with a free-standing square tower. Architects FFNS West: Akke Zimdal, Eva Grane, Margareta Diedrichs (w, the parish's page). `histories.json` has this right already.
@@ -19,7 +19,7 @@ Game: -3135,-38 facing yaw 133; -3114,24 facing yaw 42.
   Near the top a round white clock, about 1.9 m across, plain strokes, no numerals (seen on three sides, the fourth a).
 - **Round it**: gravel and asphalt paths, graves with grey granite kerbs close up to the church on the north side, a wall of large rough dark blocks along the slope in the south-west with a climbing hydrangea over it.
 
-## Kristus Konungens kyrka, Parkgatan 14 (657,322), row 258
+## Kristus Konungens kyrka, Parkgatan 14 (657,322), row 258, fixed since
 Game: 691,297 facing yaw 215.
 
 **The table describes the game before 30 December.** T40 has rebuilt the church since ([its page](kristus-konungens-kyrka.md), #2657): tower, belfry, low gable, relief, sheet roofs and the wings behind the choir are right. 1937 to 1938, C. E. Rosell (w).
@@ -40,7 +40,7 @@ Game: 691,297 facing yaw 215.
 The copper pipe at the front's left corner is mint green. In the photo of April 2025 from the air the tower stands in scaffolding (a), so take its roof from 2021.
 A bare tree and a very low iron fence stand before the tower's foot.
 
-## S:t Lukas and S:t Markus kapell, Västra kyrkogården (-3029,3083), row 259
+## S:t Lukas and S:t Markus kapell, Västra kyrkogården (-3029,3083), row 259, fixed since
 Game: -3072,3140 facing yaw 42; -3052,3050 facing yaw 140.
 
 **In the game one hall of cream plaster with arched windows under a hipped copper roof, graves up to its walls. Real: two tall white boxes standing out of a low flat house**, strictly modern, 1966, Sven Brolid (w).
@@ -54,7 +54,7 @@ Game: -3072,3140 facing yaw 42; -3052,3050 facing yaw 140.
   Through its roof at about (-3064,3082) stands the old crematorium's chimney, **a flat slab about 2 m wide, some 10 m high (m), clad in green copper** with white below, made as a sculpture by Bengt Inge Lundqvist (w): a shape of our own, not a copy.
 - **Between the two a drive of pale grey asphalt**, and round the chapels only **lawn**: the nearest graves in the aerial photos are west of the long building. In the game gravestones and beds stand before every wall.
 
-## Tabernaklet, Storgatan (237,751), row 260
+## Tabernaklet, Storgatan (237,751), row 260, fixed since
 Game: 200,715 from 28 m up facing yaw 135; 213,728 facing yaw 135.
 
 The baptists' church, consecrated on 5 October 1884, by the master builder J. A. Westerberg, a member (w, the congregation's page). The walls are in one small photo, [tabernaklet-corner] in [photos.md](photos.md), in the congregation's own letterhead.
@@ -68,5 +68,5 @@ The baptists' church, consecrated on 5 October 1884, by the master builder J. A.
 - Storgatan is seen at a flat angle: its bays east of the gable can't be counted.
 
 ## Looked at and mostly right
-Carl Johans kyrka, Masthuggskyrkan, Lundby gamla, S:t Johannes, Saronkyrkan, S:t Andrew's (but its roof, row 227), Vasakyrkan, Annedalskyrkan, Örgryte gamla, Betlehemskyrkan, Mariakyrkan, Sankt Jakob, the synagogue, Brämaregårdens kyrka and Linnéakyrkan: right in kind from the air. S:t Johannes had scaffolding in 2025.
+Carl Johans kyrka, Masthuggskyrkan, Lundby gamla, S:t Johannes, Saronkyrkan, S:t Andrew's, Vasakyrkan, Annedalskyrkan, Örgryte gamla, Betlehemskyrkan, Mariakyrkan, Sankt Jakob, the synagogue, Brämaregårdens kyrka and Linnéakyrkan: right in kind from the air. S:t Johannes had scaffolding in 2025.
 Not judged: Tyska kyrkan's roof (which slopes are copper), Sjömanskyrkan, Finska Pingstkyrkan and Sankt Pauligården. Örgryte nya kyrka is on Team B's ground.

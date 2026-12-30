@@ -48,6 +48,7 @@ export function pathRise(segments, owns = () => false, onGround = () => [], hidd
     if (s.t === 'rail' && s.c in BED) for (const line of owns(s) ? onGround(s) : s.br ? [] : [flatToXZArray(s.p)]) add(s, line, BED[s.c], true);
     else if (s.t === 'road' && !s.br && !WALK.has(s.c) && !owns(s)) add(s, flatToXZArray(s.p), roadWidth(s) / 2, false, !KERBED.has(s.c));
   }
+  Piece.trim();
   const along = (q, ux, uz) => q.bed && Math.abs(ux * q.uz - uz * q.ux) < ACROSS; // a path beside a track stays on the ground
   function above(list, x, z, ux, uz) { // ux, uz: where the path leads
     if (hidden(x, z)) return DEEP;

@@ -16,6 +16,7 @@ export default {
     const standing = new Table(20, 7, Float32Array); // x, z, half its width and length, turn, how dark, its place in ctx.posts
     let taken = 0, work = null, still = [], added = false, wait = 0;
     const last = new THREE.Vector3(Infinity, 0, 0);
+    ctx.whenBuilt(() => standing.trim());
     const patches = createPatches(ctx);
 
     /** Sorts one list of ctx.posts, the one at `from`, into the grid. away(x, z): is it indoors for the night? A bar of the footprint becomes a box: half width, half length, turn. */
