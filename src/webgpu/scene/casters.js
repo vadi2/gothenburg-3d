@@ -43,7 +43,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
     let real = 0; for (const { tag } of info.parts) real += protos.get(`${shared}.${level}.${tag}`)?.real ?? NaN; // what came of it, once it has been made
     if (!budget(shared, real >= 0 ? real : Math.ceil(tris / (1 + level)))) return [];
     const cell = level * (g.attributes.paved ? 6 : 1.5); // the ground may be coarser: it hides little
-    const pieces = info.parts.map((part) => [part, use(proto(`${shared}.${level}.${part.tag}`, () => ({ tris, part, shared, level, label: o.name || m.name || `${o.parent?.name}:${Object.keys(g.attributes)}`, build: () => { const made = soup(g, m, list, part.keep, part.lift); return made && cell ? coarse(made, cell) : made; } })), distance)]);
+    const pieces = info.parts.map((part) => [part, use(proto(`${shared}.${level}.${part.tag}`, () => ({ tris, part, shared, level, label: o.name || m.name || `${o.parent?.name}:${Object.keys(g.attributes)}`, build: () => { const made = soup(g, m, list, part.keep, part.lift, part.dye); return made && cell ? coarse(made, cell) : made; } })), distance)]);
     // Until the new level is there, the one before stays.
     const before = sent.get(shared);
     if (pieces.every(([, q]) => q.state === 'ready' || q.state === 'empty')) sent.set(shared, level);

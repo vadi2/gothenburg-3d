@@ -2,7 +2,7 @@
 // of 1874 (now a café) and the pupils' house of 1868. Plans follow the map outlines. The two houses at the gate are read off street
 // photos in the county's care plan for the park (2006), brown as the map has them today; in 2005 they were light ochre. The stable
 // follows one photo of its gable and a description, the pupils' house a photo of one corner. The rest of those two is a guess, as are
-// the looks of the garage of 1986, the sheds and the hut: the map has their plans only.
+// the looks of the garage of 1986 and the sheds: the map has their plans only.
 import { C, paint } from '../../core/landmark-kit.js';
 import { edges, LIT, rect } from './facade.js';
 
@@ -18,7 +18,6 @@ export default [
   { name: 'Trädgårdsföreningen, pupils\' house', at: [534, 35], origin: [534, 33], heading: 35, door: [-4, 5.6], build: pupilsHouse },
   { name: 'Trädgårdsföreningen, garage', at: [549.3, 42.1], origin: [549.3, 42.1], heading: 34, door: [-3.4, 0], build: garage },
   { name: 'Trädgårdsföreningen, sheds', at: [531.2, 52.3], also: [[531, 45.2], [531.3, 59.6]], origin: [531.2, 52.3], heading: 34.5, door: [-4.7, 0], build: sheds },
-  { name: 'Trädgårdsföreningen, hut', at: [532.2, 78.4], origin: [532.2, 78.4], heading: 34.5, door: [0, 2.8], build: hut },
 ];
 
 /** The point `t` metres along a wall and `d` in front of it. */
@@ -206,9 +205,4 @@ function sheds(p, f, drop) { // three in a stepping row
     const y = p.ground(x - 4.7, z), g = shed(f, drop, rect(x - 4.55, x + 4.55, z - 2.95, z + 2.95), true, 2.6 + Math.max(0, y), 4.1 + Math.max(0, y), DULL);
     f.window(...on(g[3], g[3].len / 2), -1, 0, y + 0.1, 2.3, 2.2, GATE); f.window(...on(g[1], g[1].len / 2), 1, 0, Math.max(0, y) + 1.3, 1.2, 0.8, PANE);
   }
-}
-
-function hut(p, f, drop) {
-  const [n, e, s, w] = shed(f, drop, rect(-2.4, 2.4, -2.5, 2.5), true, 2.4, 3.6, DULL);
-  f.window(...on(s, 1.4), ...s.n, 0.15, 0.95, 2.05, GATE); f.window(...on(s, 3.5), ...s.n, 1.1, 1.1, 1, PANE); for (const d of [n, e, w]) f.window(...on(d, d.len / 2), ...d.n, 1.2, 1, 0.9, PANE);
 }

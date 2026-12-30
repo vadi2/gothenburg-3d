@@ -46,7 +46,7 @@ const LIMITS = {
   'shop facing a wall': 0, 'shop floating or buried': 0, 'café table off the ground': 0, 'shop door on a carriageway': 16, // narrow streets without a pavement
   'shop in a closed yard': 0, 'shop beside a motorway': 0, // 34 and 1 on 26 December
   'plants before a shop door': 0, 'table or stand in a shop door': 0, 'house before a shop name': 0, // what a house's look draws on its walls the shops know (src/buildings/overhangs.js); if something else of yours came in between, add the shop's point to HUNG in src/features/shops/catalog.js
-  'shop front that does not know its windows': 160, // 134 on 25 December, on halls and stations built elsewhere: see endFronts in shops.js
+  'shop front that does not know its windows': 33, // 23 on 30 December, on halls built elsewhere: see endFronts in shops.js. Not the bays of modelled houses (slim), which no drawn wall cuts
   'thing in front of a door': 6, // within 1.3 m of it
   'door facing a wall': 11, 'house without a free door': 2, // of houses that have doors; one inside the wall of the house next door counts too
   'house in a lane': 6, 'wall or water in a lane': 0, // more than 1.2 m in from the edge of the street, where you ride into it
@@ -54,7 +54,7 @@ const LIMITS = {
 // What belongs in the water, each looked at on 25 December: [x, z] of its middle, and what carries it. Yours stands on a pier or floats too: look at it, and add it.
 const AFLOAT = [
   [-3440, 1092, 'Eriksberg crane, astride the quay'], [-2828, 728, 'pier shed'], [-2845, 689, 'pier shed'], [-3044, 839, 'on its pier'], [-3007, 690, 'fish shop on the pier'], [-1616, 364, 'Örnen, on its pier'],
-  [-612, 202, 'Eira, a ship'], [1710, 1363, 'Lisen, a boat'], [357, -997, 'Astoria, a ship that has left and is not drawn'], [-579, -1080, 'the sauna on stilts'], [-588, -1019, 'on the bathing jetty'],
+  [-612, 202, 'Eira, a ship'], [1710, 1363, 'Lisen, a boat'], [357, -997, 'Astoria, a ship'], [-579, -1080, 'the sauna on stilts'], [-588, -1019, 'on the bathing jetty'],
   [1128, 3118, 'a shed on grass, where the map has a pool that is not drawn'],
   [1762, -3276, 'a boathouse on a foot of stone in the river'],
 ];
@@ -250,7 +250,7 @@ try {
         const what = ctx.postAt(s.x + s.nz * s.door + s.nx * d, s.z - s.nx * s.door + s.nz * d, 0.35)?.kind;
         if (/^(table|board|goods|door-)/.test(what)) { list.push(['table or stand in a shop door', s.x, s.z, what]); break; }
       }
-      if (!s.house && !s.indoor && s.top === undefined) list.push(['shop front that does not know its windows', s.x, s.z, s.type]);
+      if (!s.house && !s.indoor && !s.slim && s.top === undefined) list.push(['shop front that does not know its windows', s.x, s.z, s.type]);
     }
     // Does a ray from the street meet a wall of the houses as drawn before the middle of a shop's name or window?
     const { Vector3, Ray } = ctx.THREE, corners = [new Vector3(), new Vector3(), new Vector3()], hit = new Vector3(), sight = new Ray(), looked = new Map(), covered = new Set(), cell = (v) => Math.floor(v / 8);

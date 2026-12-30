@@ -297,7 +297,6 @@ KEYS = {  # what a pipeline/far/<place>.json may hold, one a line and by the alp
     "cut",
     "drives",  # far_paving.py
     "gone",  # far_hedges.py
-    "joined",  # far_small_streets.py
     "links",
     "more",
     "nopath",  # ways_to_houses.py
