@@ -8,7 +8,7 @@ Other places read the same way: [Lejonet, Universeum, roofs](lejonet-universeum-
 ## The cathedral's roof and the ground round it (-85,295; row 199)
 **Built since** (`domkyrkan.js`): "Game" below is the state before.
 
-**On f50f6ac12** (#2574) the gravel lies in the west, in the north-east and round the choir; the south side is still lawn with a grey path, and the roof brown.
+**On f50f6ac12** (#2574) the gravel lies in the west, in the north-east and round the choir; the south side is still lawn with a grey path, and the roof brown. On 138715f7d the gravel reaches the western part of the south side; the rest is as before.
 
 Game: -35,345 from 32 m up facing yaw 315.
 
