@@ -121,7 +121,7 @@ function north(p, f, drop) {
   for (const [H, ts] of [[F, [MIDDLE, E.len - 2.25]], [G, [2.25, N.len - 0.25]]]) for (const t of ts) H.drain(t, -drop, EAVE - 0.7, SASH, 0.24);
   yard(f, all, [6, 8, 9], [1.2, ...SILL], o); ground(p, front(f, C), C.len / 2, 'shop');
   for (const [x, z, w = 1.2] of [[-912.5, 949.5, 1.5], [-919, 948.8], [-925.5, 949], [-932, 951.5], [-917.2, 956], [-918.5, 960.5], [-923.3, 968.5, 1.5], [-924.5, 972.5, 1.5]]) f.chimney(x - O[0], z - O[1], TOP - 0.3, RIDGE + 1.6, w, 0.8, CHIMNEY);
-  pyramid(p, f, [-922.4 - O[0], 961 - O[1]], E.n, 5.2, EAVE - 1, 22.6, 25.6, PALE, [0, 1, 2, 3], 1); // over the stairs in the yard: its eaves too are from the base map, so its windows are low
+  pyramid(p, f, [-922.4 - O[0], 961 - O[1]], E.n, 5.2, EAVE - 1, 22.6, 25.6, PALE, [0, 1, 2, 3], 0.8); // over the stairs in the yard: its eaves too are from the base map, so its windows are low
   // An eight-sided white cap instead of the onion.
   const c = { n: C.n, x: -909.65 - O[0], z: 943.97 - O[1] }, y = turret(p, f, c), A = around(p, c, 8);
   A.stack([[1.5, y - 0.6], [1.5, y + 0.9]], WHITE); A.faces(1.5, -2, (e, q, m) => f.block(...m, ...e.n, 0.62, y + 0.05, y + 0.75, 0.02, LEAD));
