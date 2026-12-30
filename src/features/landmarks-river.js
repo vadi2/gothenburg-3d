@@ -44,6 +44,7 @@ import { ROSENLUND_CANAL } from '../landmarks/rosenlund-canal.js';
 import { stenpiren } from '../landmarks/stenpiren.js';
 import { heatPlantModel } from '../landmarks/heat-plant.js';
 import { eriksbergCrane } from '../landmarks/eriksberg-crane.js';
+import { LOOKOUT } from '../landmarks/lookout-court.js';
 import { BASIN_STEPS, BREAKWATER, PONTOONS } from '../landmarks/eriksberg-pontoons.js';
 import { ERIKSBERG_SHIPS } from '../landmarks/eriksberg-ships.js';
 import { ERIKSBERG_HALLS } from '../landmarks/eriksberg-halls.js';
@@ -92,6 +93,7 @@ export default {
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
       ...ERIKSBERG_HALLS,
       JATTESTEN_TERRACE,
+      LOOKOUT,
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
       ...RINGON_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: ringonCrane(c, tips) })),
       ...YARD_HOUSES,

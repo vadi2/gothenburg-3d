@@ -10,6 +10,7 @@ import { bayWarp, doorsOnWall, EVEN, yields } from '../../buildings/mapped-doors
 import { BAY, baysOf, LAMELLA, LANDSHOVDING, MODERN, STONE, TIGHT_BAY, WOOD } from '../../buildings/styles.js';
 import { SIGN_ASPECT, STRIPES } from './atlas.js';
 import { letterGlass } from './lettering.js';
+import { roomNumber } from './rooms.js';
 
 const LOW = 14, KEPT = 0.55;                     // metres; of the taller stone houses this share keeps its wall too, for the rest see claddingOf
 const CLAD = 0.7, CLADDING = ['#d3ccbe', '#a6a7a6', '#b79a89', '#c4b8a3', '#858482', '#b9b7b2']; // pale limestone, grey and red granite
@@ -210,7 +211,7 @@ function nameBoard(t, s, atlas, T, c, y, sw, wide, out, late, night) {
 export function houseFront(t, panes, s, o) {
   const { atlas, T, light, late, night, group, shuts, h, letters } = o, { n, bw, door, rise, stone, arched, wood } = s.house, f = atlas.fronts[s.look];
   const pick = (list, k) => list[Math.floor(h(k) * list.length) % list.length];
-  const plain = door >= n / 2, hw = s.w / 2, tall = stone ? 3.3 : 2.8, glow = night || 0.8 * late, room = (plain ? 1 : -1) * (s.w + 100 * group);
+  const plain = door >= n / 2, hw = s.w / 2, tall = stone ? 3.3 : 2.8, glow = night || 0.8 * late, room = roomNumber(s, !plain, group);
   // Boards, also over the brick ground floor of a landshövdingehus, where there is room for their cornice (3.45 m).
   const boards = !stone && s.head > rise + 3.45 && h('bo') < 0.2 ? pick(BOARDED, 'bc') : null;
   const trim = boards ? boards[1] : pick(TRIM, 'f'), dark = '#' + t.c.set(trim).multiplyScalar(0.72).getHexString(), leaf = h('dl') < 0.5 ? trim : pick(TRIM.slice(2, 7), 'dc');
