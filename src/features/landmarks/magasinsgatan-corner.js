@@ -93,7 +93,7 @@ function dormer(f, x, z, n, y) {
 function wing(f, e, drop) {
   const P = along(e), W = (t, y, w, h) => { f.window(...at(e, t), ...e.n, y, w, h, { ...o, bars: [w > 1 ? 3 : 2, h > 2 ? 4 : 3], fw: 0.06 }); f.block(...at(e, t), ...e.n, w + 0.3, y - 0.2, y, 0.12, TRIM); for (const [u, q] of [[-w / 2, 0.36], [0, 0.42], [w / 2, 0.36]]) f.block(...at(e, t + u), ...e.n, 0.3, y + h, y + h + q, 0.03, SMOOTH); };
   field(f, P, STONE, 0, e.len, -drop, STRING); field(f, P, BRICK, 0, e.len, STRING, EAVE); field(f, P, PLINTH, 0, e.len, -drop, 0.55, 0.05);
-  for (const [y0, y1, out] of [[STRING, STRING + 0.4, 0.16], [7.72, 7.9, 0.06], [12.5, 12.72, 0.03], [15.1, 15.35, 0.03], [15.55, EAVE - 0.12, 0.22], [EAVE - 0.12, EAVE, 0.45]]) f.block(...at(e, e.len / 2), ...e.n, e.len, y0, y1, out, y1 === EAVE ? SHADE : TRIM);
+  for (const [y0, y1, out] of [[STRING, STRING + 0.4, 0.16], [7.72, 7.9, 0.06], [12.5, 12.72, 0.045], [15.1, 15.35, 0.045], [15.55, EAVE - 0.12, 0.22], [EAVE - 0.12, EAVE, 0.45]]) f.block(...at(e, e.len / 2), ...e.n, e.len, y0, y1, out, y1 === EAVE ? SHADE : TRIM);
   for (let i = 0; i < 25; i++) { const w = i % 2 ? 0.45 : 0.75; f.block(...at(e, w / 2), ...e.n, w, STRING + 0.4 + i * 0.4, STRING + 0.8 + i * 0.4, 0.03, SMOOTH); }
   for (const t of [2.4, 7.1, 11.8, 16.5]) { W(t, 5.85, 1.35, 1.45); W(t, 8.95, 1.35, 2.3); W(t, 12.95, 1.35, 1.85); arch(f, ...at(e, t), e.n, 2.3, 0.55, 3.5, false); }
   for (const t of [4.75, 9.45, 14.15]) { W(t, 5.85, 0.75, 1.45); W(t, 8.95, 0.75, 2.3); W(t, 12.95, 0.75, 1.85); }
@@ -126,7 +126,7 @@ function corner(p, f, drop) {
   const edge = rim(R + 0.88); railing(p, [inner[0], ...edge, inner.at(-1)], 7.96); f.quad(TRIM, [5.82, 7.7, outer.at(-1)[1]], [5.82, 7.7, inner.at(-1)[1]], [5.82, 7.96, inner.at(-1)[1]], [5.82, 7.96, outer.at(-1)[1]], [1, 0, 0]);
   for (const d of [190, 150, 110]) { const [x, z, n] = spot(d); f.block(x, z, ...n, 0.3, 7.15, 7.7, 0.7, TRIM); }
   { const [x, z, n] = spot(150); const b = spot(130); arch(f, b[0], b[1], b[2], 1.5, 0.55, 3.5, true); arch(f, ...spot(170).slice(0, 2), spot(170)[2], 1.3, 0.55, 3.4, false); p.limb([x + n[0] * 0.1, 9.2, z + n[1] * 0.1], [x + n[0] * 1.9, 10.3, z + n[1] * 1.9], 0.04, 0.03, TRIM, 6); }
-  f.window(5.95, 0, ...F, 0.12, 1.35, 3, { frame: TRIM, fw: 0.16, out: 0.05, glass: OAK, bars: [1, 1], panes: true, depth: 0.35 });
+  f.window(6.8, 0, ...F, 0.12, 1.35, 3, { frame: TRIM, fw: 0.16, out: 0.05, glass: OAK, bars: [1, 1], panes: true, depth: 0.35 });
 
   // The bays: three windows on every floor.
   for (const x of BAYS) {
@@ -144,8 +144,9 @@ function corner(p, f, drop) {
 
   // Behind the round corner towards Magasinsgatan as on the front; the yard in plain yellow brick; the walls against the neighbours blank.
   const W = at(pavilion, 4.2); wide(f, ...W, west.n); arch(f, ...W, west.n, 2.3, 0.55, 3.5, false); bands(f, pavilion, 0.3, 2.5); bands(f, pavilion, 5.85, pavilion.len - 0.3);
-  for (const e of [...party, ne, nw]) wall(e, -drop, EAVE, COURT);
-  for (const e of lowEdges.slice(FRONT.length + 3, -2)) { wall(e, -drop, e.len > 12 && e.a[1] === e.b[1] ? CORNICE : EAVE, COURT); const n = Math.floor(e.len / 3.2); if (n > 1) for (const y of [1.6, 5.6, 9, 13]) f.row(e, n, y, 1.1, 1.8, { ...o, fw: 0.08, bars: [1, 2] }); }
+  const cut = 2.95; wall(party[0], -drop, CORNICE + 0.04, COURT); wall({ ...party[1], b: at(party[1], cut), len: cut }, -drop, CORNICE + 0.04, COURT); wall({ ...party[1], a: at(party[1], cut), len: party[1].len - cut }, -drop, EAVE, COURT); // as high as the front's roof goes back
+  for (const e of [ne, nw]) wall(e, -drop, EAVE, COURT);
+  for (const e of lowEdges.slice(FRONT.length + 3, -2)) { wall(e, -drop, e.len > 12 && e.a[1] === e.b[1] ? CORNICE + 0.06 : EAVE, COURT); const n = Math.floor(e.len / 3.2); if (n > 1) for (const y of [1.6, 5.6, 9, 13]) f.row(e, n, y, 1.1, 1.8, { ...o, fw: 0.08, bars: [1, 2] }); }
 
   // Balustrade with a post and an urn at every joint.
   const inset = (e, t) => at(e, t, 0.12);

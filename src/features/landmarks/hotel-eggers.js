@@ -5,7 +5,7 @@
 // Local frame: x along the south front from its west corner, z out of it.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
-import { along, board, DOWN, field, ledge, range, UP } from './boards.js';
+import { along, board, DOWN, field, ledge, moved, range, UP } from './boards.js';
 import { awning } from './corner-turrets.js';
 import { edges, rect } from './facade.js';
 import { shrub } from './planters.js';
@@ -19,13 +19,20 @@ const POST = paint('#a3907f', 0), SAIL = paint('#d9d6ce', 0), TROUGH = paint('#a
 const MAIN = [[0, 0], [35.5, 0], [39.2, -28.55], [4.34, -32.35]], COURT = [[8.9, -11.95], [27.5, -12.15], [28.65, -20.05], [10.3, -22]], RIDGE = MAIN.map((v, i) => [0, 1].map((k) => v[k] * 0.45 + COURT[i][k] * 0.55));
 const SIDE = [[-5.87, 0], [0, 0], [3.85, -28.65], [-2.18, -29.4]];
 const FIRST = 4.75, STRING = 8, SECOND = 8.4, LEDGE = 11.2, ATTIC = 11.95, EAVE = 14.2, TOP = 16.2, CROWN = 17.3; // sills and ledges, from the pavement
-const MID = [11.7, 23.9], PARAPETS = [MID, [9.9, 18.9], [11, 23.9], null], BAY = (MID[1] - MID[0]) / 5, OUT = 0.35, OVER = 0.34, SAILS = [12, 34.4], DEEP = 3.4, GLASS = 4.6; // the middle of the south front, how far it stands out; the pergola; the veranda's depth
+const MID = [11.7, 23.9], PARAPETS = [MID, [9.9, 18.9], [11, 23.9], null], BAY = (MID[1] - MID[0]) / 5, OUT = 0.35, OVER = 0.34, SAILS = [12, 34.4], DEEP = 3.4, GLASS = 4.6, WAY = [16.6, 19]; // the middle of the south front, how far it stands out; the pergola, the veranda's depth, the way in under the sail
 
 /** A window or door at `t` on the board P. */
 const pane = (f, P, t, y, w, h, o) => { const [x, , z] = P(t, 0); f.window(x, z, P.n[0], P.n[2], y, w, h, { frame: TRIM, bar: SASH, fw: 0.12, out: 0.06, bars: [1, 1], depth: 0.2, lit: 0.45, thick: 0.03, ...o }); };
 const cloth = (f, P, t, w, y0, y1, out) => { const [x, , z] = P(t, 0); awning(f, [x, z], [P.n[0], P.n[2]], w, y0, y1, out, CLOTH); };
 /** A bar from one point of the board to another. */
 const rod = (p, a, b, r, hex, n = 4) => p.limb(a, b, r, r, hex, n);
+
+/** A thin iron: three sides, no ends, no shadow. */
+function wire(f, a, b, r, hex) {
+  const l = Math.hypot(...a.map((v, i) => b[i] - v)), d = a.map((v, i) => (b[i] - v) / l), u = Math.abs(d[1]) > 0.9 ? [1, 0, 0] : UP, x = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]], y = [d[1] * x[2] - d[2] * x[1], d[2] * x[0] - d[0] * x[2], d[0] * x[1] - d[1] * x[0]];
+  const rim = range(3).map((k) => [0, 1, 2].map((i) => (x[i] * Math.cos(k * 2.0944) + y[i] * Math.sin(k * 2.0944)) * r)), to = (p, o) => p.map((v, i) => v + o[i]);
+  rim.forEach((o, k) => { const q = rim[(k + 1) % 3]; f.fine.quad(hex, to(a, o), to(b, o), to(b, q), to(a, q), to(o, q)); });
+}
 
 /** Balcony with its brackets, an iron rail and flowers: from t0 to t1, floor at y, `d` deep. */
 function balcony(p, f, P, t0, t1, y, d, boxes, brackets) {
@@ -34,8 +41,8 @@ function balcony(p, f, P, t0, t1, y, d, boxes, brackets) {
   const line = [[t0 + 0.05, 0.02], [t0 + 0.05, d - 0.06], [t1 - 0.05, d - 0.06], [t1 - 0.05, 0.02]];
   for (let i = 0; i < 3; i++) {
     const [a, b] = [line[i], line[i + 1]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.17)), V = (k, v) => P(a[0] + ((b[0] - a[0]) * k) / n, y + v, a[1] + ((b[1] - a[1]) * k) / n);
-    for (const [v, r] of [[0.1, 0.018], [0.72, 0.014], [0.98, 0.028]]) rod(p, V(0, v), V(n, v), r, IRON);
-    for (let k = 0; k <= n; k++) { rod(p, V(k, 0), V(k, 0.98), 0.012, IRON, 3); if (k < n) rod(p, V(k, 0.72), V(k + 1, 0.98), 0.01, IRON, 3); }
+    for (const [v, r] of [[0.1, 0.018], [0.72, 0.014], [0.98, 0.028]]) wire(f, V(0, v), V(n, v), r, IRON);
+    for (let k = 0; k <= n; k++) { wire(f, V(k, 0), V(k, 0.98), 0.012, IRON); if (k < n) wire(f, V(k, 0.72), V(k + 1, 0.98), 0.01, IRON); }
   }
   for (const t of boxes) flowers(f, P, t, 1.25, y + 0.8, d - 0.02);
 }
@@ -91,15 +98,15 @@ function south(p, f, P, len, drop) {
   field(f, P, LOW, m0, m1, -drop, 4.1, D); field(f, P, WALL, m0, m1, 4.1, STRING, D); field(f, P, WALL, m0, m1, 10.85, EAVE, D); field(f, P, WALL, m0, m1, STRING, 10.85, back);
   for (const [t, s] of [[m0, -1], [m1, 1]]) { f.quad(WALL, P(t, -drop, 0), P(t, -drop, D), P(t, EAVE, D), P(t, EAVE, 0), P.u.map((v) => v * s)); const q = t - s * 0.75; field(f, P, WALL, Math.min(t, q), Math.max(t, q), STRING, 10.85, D); f.quad(WALL, P(q, STRING, back), P(q, STRING, D), P(q, 10.85, D), P(q, 10.85, back), P.u.map((v) => -v * s)); }
   f.quad(TRIM, P(m0, STRING, back), P(m1, STRING, back), P(m1, STRING, D), P(m0, STRING, D), UP); f.quad(TRIM, P(m0, 10.85, back), P(m1, 10.85, back), P(m1, 10.85, D), P(m0, 10.85, D), DOWN);
-  const B = board([P(0, 0, back)[0], P(0, 0, back)[2]], [P.u[0], P.u[2]], [P.n[0], P.n[2]]), F = board([P(0, 0, D)[0], P(0, 0, D)[2]], [P.u[0], P.u[2]], [P.n[0], P.n[2]]);
+  const B = moved(P, back), F = moved(P, D);
   for (const t of axes) {
-    pane(f, B, t, STRING + 0.05, 1.25, 2.05, { bars: [1, 1], fw: 0.1, depth: 0.12 }); shell(f, B, t, 10.12, 0.8);
-    for (const s of [-1, 1]) { rod(p, B(t + s * 0.92, STRING, 0.12), B(t + s * 0.92, 9.9, 0.12), 0.1, TRIM, 8); ledge(f, B, TRIM, t + s * 0.92 - 0.16, t + s * 0.92 + 0.16, 9.9, 10.1, 0.28); }
+    pane(f, B, t, STRING + 0.05, 1.25, 2.05, { fw: 0.1, depth: 0.12 }); shell(f, B, t, 10.12, 0.6);
+    for (const s of [-1, 1]) { rod(p, B(t + s * 0.78, STRING, 0.12), B(t + s * 0.78, 9.9, 0.12), 0.1, TRIM, 8); ledge(f, B, TRIM, t + s * 0.78 - 0.16, t + s * 0.78 + 0.16, 9.9, 10.1, 0.28); }
   }
   for (const t of range(4).map((i) => m0 + BAY * (i + 1))) { const at = (y) => P(t, y, D - 0.22); for (const [y0, y1, a, b] of [[8, 8.16, 0.2, 0.2], [8.16, 8.75, 0.13, 0.19], [8.75, 9.05, 0.19, 0.12], [9.05, 10.4, 0.12, 0.1], [10.4, 10.65, 0.1, 0.2]]) p.limb(at(y0), at(y1), a, b, TRIM, 10); ledge(f, P, TRIM, t - 0.22, t + 0.22, 10.65, 10.85, D, D - 0.44); }
   for (const t of [m0 + 0.37, m1 - 0.37]) carved(f, F, t, 0.5, STRING + 0.1, 10.8);
   // First floor of the middle: doors between carved strips, one long balcony; the second floor has one like it.
-  for (const t of axes) { pane(f, F, t, 4.32, 1.2, 2.55, { bars: [1, 1], glass: undefined }); cloth(f, F, t, 1.45, 6.35, 6.95, 0.75); }
+  for (const t of axes) { pane(f, F, t, 4.32, 1.2, 2.55); cloth(f, F, t, 1.45, 6.35, 6.95, 0.75); }
   for (const t of range(6).map((i) => m0 + BAY * i)) carved(f, F, Math.min(m1 - 0.35, Math.max(m0 + 0.35, t)), 0.55, 4.4, 7.1);
   balcony(p, f, F, m0 - 0.1, m1 + 0.1, 4.3, 0.95, axes, []); balcony(p, f, F, m0 - 0.15, m1 + 0.15, STRING, 1.05, axes, range(6).map((i) => m0 + 0.2 + ((m1 - m0 - 0.4) * i) / 5));
   for (const [a, b] of [[0, 2], [2, 3], [3, 5]]) cloth(f, F, m0 + (BAY * (a + b)) / 2, BAY * (b - a) - 0.12, 10.15, 10.95, 1.55);
@@ -123,7 +130,7 @@ function south(p, f, P, len, drop) {
   for (const [i, t] of all.entries()) {
     const Q = i > 4 && i < 10 ? F : P, [x, , z] = Q(t, 0), door = i === 7 || i === 1;
     if (door) f.door(x, z, P.n[0], P.n[2], 3.45, 1.4, { frame: TRIM, fw: 0.2, out: 0.07, glass: OAK, bars: [1, 1], panes: true, arch: true, depth: 0.35 });
-    else pane(f, Q, t, 0.55, 1.4, 2.9, { frame: TRIM, fw: 0.2, arch: true, bars: [1, 1], lit: 1, depth: 0.3 });
+    else pane(f, Q, t, 0.55, 1.4, 2.9, { fw: 0.2, out: 0.09, arch: true, lit: 1, depth: 0.3 });
     ledge(f, Q, TRIM, t - 0.16, t + 0.16, 3.45, 3.95, 0.14);
   }
   const head = (from, to) => all.slice(from, to).map((t) => [t, 1.4, 3.45]);
@@ -154,13 +161,13 @@ function plain(p, f, P, len, drop, n, [m0, m1], side, mid, name) {
     if (!name) { pane(f, P, t, 1.1, 1.1, 2.2, { fw: 0.16 }); }
   }
   for (const t of side) pair(f, P, t, true); for (const t of mid) pair(f, P, t, false);
-  const M = board([P(0, 0, 0)[0], P(0, 0, 0)[2]], [P.u[0], P.u[2]], [P.n[0], P.n[2]]), gaps = [m0 + 0.2, ...mid.slice(1).map((t, i) => (t + mid[i]) / 2), m1 - 0.2]; for (const t of gaps) strip(f, M, t, 0.4);
+  const gaps = [m0 + 0.2, ...mid.slice(1).map((t, i) => (t + mid[i]) / 2), m1 - 0.2]; for (const t of gaps) strip(f, P, t, 0.4);
   parapet(p, f, P, m0, m1, OVER, name ? 4 : 6, name);
 }
 
 /** The glazed veranda along the square, and its round-topped porch. */
 function veranda(p, f, P, len, drop) {
-  const t0 = 0.7, t1 = len - 0.7, c = len / 2, V = board([P(0, 0, GLASS)[0], P(0, 0, GLASS)[2]], [P.u[0], P.u[2]], [P.n[0], P.n[2]]), R = 1.95, D = GLASS + 1.25, H = 2.95;
+  const t0 = 0.7, t1 = len - 0.7, c = len / 2, V = moved(P, GLASS), R = 1.95, D = GLASS + 1.25, H = 2.95;
   field(f, V, PALE, t0, t1, -drop, H); ledge(f, V, PLINTH, t0, t1, -drop, 0.35, 0.05); ledge(f, V, PALE, t0 - 0.1, t1 + 0.1, H - 0.22, H, 0.14);
   for (const [t, s] of [[t0, -1], [t1, 1]]) {
     const [a, b] = [P(t, 0, 0), P(t, 0, GLASS)], u = [(b[0] - a[0]) / GLASS, (b[2] - a[2]) / GLASS], E = board([a[0], a[2]], u, [P.u[0] * s, P.u[2] * s]);
@@ -171,21 +178,21 @@ function veranda(p, f, P, len, drop) {
   f.quad(MINT, roof(t0 - 0.2, 0), roof(t1 + 0.2, 0), roof(t1 + 0.2, GLASS + 0.3), roof(t0 - 0.2, GLASS + 0.3), UP); f.quad(TRIM, roof(t0 - 0.2, 0), roof(t1 + 0.2, 0), roof(t1 + 0.2, GLASS + 0.3), roof(t0 - 0.2, GLASS + 0.3), DOWN); ledge(f, P, SEAM, t0 - 0.2, t1 + 0.2, 2.86, 3.04, GLASS + 0.36, GLASS + 0.2);
   for (const [a, b] of [[t0, c - R], [c + R, t1]]) {
     const n = Math.round((b - a) / 1.42), w = (b - a) / n;
-    range(n).forEach((i) => { const t = a + w * (i + 0.5); pane(f, V, t, 0.6, w - 0.28, 1.95, { frame: PALE, bar: PALE, fw: 0.08, bars: [1, 1], lit: 1, depth: 0.12 }); });
+    range(n).forEach((i) => { const t = a + w * (i + 0.5); pane(f, V, t, 0.6, w - 0.28, 1.95, { frame: PALE, bar: PALE, fw: 0.08, lit: 1, depth: 0.12 }); });
     range(n + 1).forEach((i) => { const t = a + w * i; rod(p, roof(t, 0).map((v, k) => v + (k === 1 ? 0.03 : 0)), roof(t, GLASS + 0.3).map((v, k) => v + (k === 1 ? 0.03 : 0)), 0.03, SEAM); });
   }
   // The porch: a barrel roof from the wall out over the door, with a glazed half circle in front.
-  const G = board([P(0, 0, D)[0], P(0, 0, D)[2]], [P.u[0], P.u[2]], [P.n[0], P.n[2]]), arc = (a, d, r = R) => P(c + Math.cos(a) * r, H + Math.sin(a) * r, d), K = 14;
+  const G = moved(P, D), RISE = 1.25, arc = (a, d, r = R) => P(c + Math.cos(a) * r, H + (Math.sin(a) * r * RISE) / R, d), K = 14;
   field(f, G, PALE, c - R, c + R, -drop, H); for (const s of [-1, 1]) f.quad(PALE, P(c + s * R, -drop, GLASS), P(c + s * R, -drop, D), P(c + s * R, H, D), P(c + s * R, H, GLASS), P.u.map((v) => v * s));
   range(K).forEach((i) => {
     const a = (i / K) * Math.PI, b = ((i + 1) / K) * Math.PI, m = (a + b) / 2, N = [P.u[0] * Math.cos(m), Math.sin(m), P.u[2] * Math.cos(m)];
     f.quad(MINT, arc(a, 0, R + 0.12), arc(b, 0, R + 0.12), arc(b, D + 0.35, R + 0.12), arc(a, D + 0.35, R + 0.12), N); f.quad(TRIM, arc(a, D, R), arc(b, D, R), arc(b, D + 0.35, R), arc(a, D + 0.35, R), N.map((v) => -v));
     f.quad(TRIM, arc(a, D + 0.35, R - 0.02), arc(b, D + 0.35, R - 0.02), arc(b, D + 0.35, R + 0.14), arc(a, D + 0.35, R + 0.14), P.n); f.quad(PALE, arc(a, D, R - 0.28), arc(b, D, R - 0.28), arc(b, D, R), arc(a, D, R), P.n);
   });
-  const [gx, , gz] = G(c, 0); f.window(gx, gz, P.n[0], P.n[2], H + 0.05, 3.2, 1.6, { frame: PALE, bar: PALE, fw: 0.06, out: 0.03, bars: [3, 1], arch: true, depth: 0, lit: 1, glass: undefined });
+  const [gx, , gz] = G(c, 0); f.window(gx, gz, P.n[0], P.n[2], H + 0.05, 3.2, 1.05, { frame: PALE, bar: PALE, fw: 0.06, out: 0.03, bars: [3, 0], arch: 1, depth: 0, lit: 1 });
   f.door(gx, gz, P.n[0], P.n[2], 2.6, 1.7, { frame: PALE, fw: 0.12, out: 0.05, glass: OAK, bars: [1, 1], panes: true, depth: 0.15, fan: false }); for (const s of [-1, 1]) pane(f, G, c + s * 1.4, 0.6, 0.7, 1.95, { frame: PALE, bar: PALE, lit: 1, depth: 0.12, bars: [0, 1] });
-  for (const [t, word] of [[c - R - 3, 'HOTELL'], [c + R + 3, 'LYKTAN']]) { capitals(f.fine, (u, v, d) => P(t + u, 3.2 + v, GLASS + 0.1 + d), word, 0.115, 0.02, GOLD); capitals(f.fine, (u, v, d) => P(t - u, 3.2 + v, GLASS + 0.05 - d), [...word].reverse().join(''), 0.115, 0, GOLD); }
-  // One broad awning over the three windows above it, and their balcony.
+  for (const [t, word] of [[c - R - 3, 'HOTELL'], [c + R + 3, 'LYKTAN']]) { capitals(f.fine, (u, v, d) => P(t + u, 3.2 + v, GLASS + 0.1 + d), word, 0.115, 0.02, GOLD); capitals(f.fine, (u, v, d) => P(t - u, 3.2 + v, GLASS + 0.05 - d), word, 0.115, 0, GOLD); for (const u of [-1.6, 0, 1.6]) rod(p, P(t + u, 2.95, GLASS + 0.04), P(t + u, 3.2, GLASS + 0.04), 0.025, CREST); rod(p, P(t - 1.9, 3.18, GLASS + 0.04), P(t + 1.9, 3.18, GLASS + 0.04), 0.025, CREST); }
+  // A broad awning in two parts over the three windows above it, and their balcony.
   balcony(p, f, P, c - 3.9, c + 3.9, 4.6, 0.95, [c - 2.6, c, c + 2.6], [c - 3.4, c + 3.4]);
   for (const [t, w] of [[c - 1.45, 4.85], [c + 2.55, 2.95]]) cloth(f, P, t, w, 6.2, 7.75, 1.9);
 }
@@ -196,12 +203,11 @@ function pergola(p, f, P) {
   range(n + 1).forEach((i) => { const t = a + w * i; ledge(f, P, POST, t - 0.07, t + 0.07, g(t, deep) - 0.1, top(deep), deep, deep - 0.14); f.quad(POST, P(t - 0.07, g(t, deep), deep - 0.14), P(t + 0.07, g(t, deep), deep - 0.14), P(t + 0.07, top(deep), deep - 0.14), P(t - 0.07, top(deep), deep - 0.14), P.n.map((v) => -v)); rod(p, P(t, top(OUT) + 0.02, OUT), P(t, top(deep) + 0.02, deep), 0.07, POST); });
   ledge(f, P, POST, a - 0.07, b + 0.07, top(deep) - 0.1, top(deep) + 0.12, deep + 0.05, deep - 0.12);
   for (const [v, q] of [[0.06, UP], [0.02, DOWN]]) f.quad(SAIL, P(a, top(OUT) + v, OUT), P(b, top(OUT) + v, OUT), P(b, top(deep) + v, deep), P(a, top(deep) + v, deep), q);
-  for (const i of range(n)) for (const k of [0, 1]) {
-    if (i === 2 && k) continue; // the way in
-    const t = a + w * (i + 0.27 + k * 0.46), y = g(t, deep + 0.4), L = 0.95; ledge(f, P, TROUGH, t - L, t + L, y - 0.15, y + 0.5, deep + 0.62, deep + 0.18); f.quad(TROUGH, P(t - L, y - 0.15, deep + 0.18), P(t + L, y - 0.15, deep + 0.18), P(t + L, y + 0.5, deep + 0.18), P(t - L, y + 0.5, deep + 0.18), P.n.map((v) => -v)); f.quad(SOIL, P(t - L + 0.04, y + 0.502, deep + 0.58), P(t + L - 0.04, y + 0.502, deep + 0.58), P(t + L - 0.04, y + 0.502, deep + 0.22), P(t - L + 0.04, y + 0.502, deep + 0.22), UP);
+  for (const [from, to] of [[a, WAY[0]], [WAY[1], b]]) for (const [i, k, t] of range(Math.floor((to - from) / 1.98)).map((i, _, all) => [i, from > a ? 1 : 0, from + ((to - from) * (i + 0.5)) / all.length])) {
+    const y = g(t, deep + 0.4), L = 0.95; ledge(f, P, TROUGH, t - L, t + L, y - 0.15, y + 0.5, deep + 0.62, deep + 0.18); f.quad(TROUGH, P(t - L, y - 0.15, deep + 0.18), P(t + L, y - 0.15, deep + 0.18), P(t + L, y + 0.5, deep + 0.18), P(t - L, y + 0.5, deep + 0.18), P.n.map((v) => -v)); f.quad(SOIL, P(t - L + 0.04, y + 0.52, deep + 0.58), P(t + L - 0.04, y + 0.52, deep + 0.58), P(t + L - 0.04, y + 0.52, deep + 0.22), P(t - L + 0.04, y + 0.52, deep + 0.22), UP);
     for (const j of range(4)) shrub(f, P(t - L + 0.25 + j * 0.47, y + 0.46, deep + 0.4), 0.38 + ((i + j) % 3) * 0.05, 0.24, 0, i * 31 + k * 7 + j);
   }
-  for (const i of range(9)) { const t = a + 1.3 + i * 2.5, y = g(t, 2.2), [x, , z] = P(t, 0, 2.2); if (Math.abs(t - (MID[0] + MID[1]) / 2) < 1) continue; // small round tables with two chairs each
+  for (const i of range(9)) { const t = a + 1.3 + i * 2.5, y = g(t, 2.2), [x, , z] = P(t, 0, 2.2); if (t > WAY[0] - 0.9 && t < WAY[1] + 0.9) continue; // small round tables with two chairs each
     p.limb([x, y, z], [x, y + 0.72, z], 0.03, 0.03, IRON, 5); p.limb([x, y + 0.72, z], [x, y + 0.75, z], 0.36, 0.36, SAIL, 12); p.limb([x, y, z], [x, y + 0.03, z], 0.2, 0.2, IRON, 8);
     for (const s of [-1, 1]) { const [u, , v] = P(t + s * 0.68, 0, 2.2), [q, , r] = P(t + s * 0.88, 0, 2.2); p.limb([u, y + 0.42, v], [u, y + 0.46, v], 0.21, 0.21, POST, 8); p.limb([u, y, v], [u, y + 0.42, v], 0.16, 0.17, IRON, 4); p.limb([q, y + 0.46, r], [q, y + 0.86, r], 0.05, 0.12, POST, 5); } }
 }
@@ -214,10 +220,10 @@ function roof(p, f) {
   }
   f.slope(lip, knee, EAVE + 0.04, TOP, MINT); f.band(knee, TOP - 0.06, TOP + 0.1, 0.12, SEAM); f.slope(knee, RIDGE, TOP + 0.05, CROWN, FLAT); f.slope(COURT, RIDGE, 16, CROWN, FLAT);
   for (const [i, e] of edges(knee).entries()) {
-    const P = along(e), o = along(edges(lip)[i]); for (let t = 1.2; t < e.len - 0.6; t += 1.25) { const u = (t / e.len) * edges(lip)[i].len; rod(p, o(u, EAVE + 0.05, 0.01), P(t, TOP, 0.01), 0.018, SEAM, 3); }
+    const P = along(e), o = along(edges(lip)[i]); for (let t = 1.2; t < e.len - 0.6; t += 1.25) { const u = (t / e.len) * edges(lip)[i].len; wire(f, o(u, EAVE + 0.05, 0.01), P(t, TOP, 0.01), 0.018, SEAM); }
     if (i === 3) continue; // none is seen in the west
-    for (const y of [0.12, 0.42]) rod(p, P(0, TOP + y), P(e.len, TOP + y), 0.016, CREST, 3);
-    for (let t = 0.15; t < e.len; t += 0.3) { rod(p, P(t, TOP + 0.05), P(t, TOP + 0.68), 0.012, CREST, 3); if (t + 0.3 < e.len) { rod(p, P(t, TOP + 0.12), P(t + 0.3, TOP + 0.42), 0.01, CREST, 3); rod(p, P(t, TOP + 0.42), P(t + 0.3, TOP + 0.12), 0.01, CREST, 3); } }
+    for (const y of [0.12, 0.42]) wire(f, P(0, TOP + y), P(e.len, TOP + y), 0.016, CREST);
+    for (let t = 0.15; t < e.len; t += 0.3) { wire(f, P(t, TOP + 0.05), P(t, TOP + 0.68), 0.012, CREST); if (t + 0.3 < e.len) { wire(f, P(t, TOP + 0.12), P(t + 0.3, TOP + 0.42), 0.01, CREST); wire(f, P(t, TOP + 0.42), P(t + 0.3, TOP + 0.12), 0.01, CREST); } }
   }
   const [S, E, N, W] = edges(MAIN).map(along);
   for (const [P, d, ts] of [[S, -5.4, [3.6, 8.4, 14.6, 21, 26.6, 32]], [E, -4.4, [9, 14.4, 20]], [N, -4.4, [3.2, 6.6, 13, 18.5, 24.6, 27.6, 32.2]], [W, -4.2, [11, 20]]]) for (const [i, t] of ts.entries()) {
@@ -242,9 +248,9 @@ function hotel(p, f, drop) {
   veranda(p, f, O, o, drop); pergola(p, f, S); roof(p, f);
   // The yard, and the low annex in the west with a flat roof.
   f.walls(COURT, -drop, 16.02, YARD, true); for (const e of edges(COURT)) { const q = { a: e.b, b: e.a, n: [-e.n[0], -e.n[1]], len: e.len }; for (const y of [1.6, 5.2, 8.5, 12]) f.row(q, Math.round(e.len / 2.4), y, 1.05, 1.7, { frame: TRIM, bar: SASH, fw: 0.1, bars: [1, 1], lit: 0.4 }); }
-  const X = edges(SIDE), high = 6.1; for (const i of [0, 2, 3]) { const P = along(X[i]), len = X[i].len, k = Math.round(len / 2.9); field(f, P, ANNEX, 0, len, -drop, high); ledge(f, P, PLINTH, 0, len, -drop, 0.4, 0.05); ledge(f, P, TRIM, 0, len, 3.75, 3.95, 0.12); ledge(f, P, TRIM, -0.1, len + 0.1, high - 0.2, high + 0.12, 0.2, -0.25); for (const t of third(0, len, k)) { pane(f, P, t, 0.6, 1.7, 2.7, { bars: [1, 1], lit: 0.8, depth: 0.25 }); pane(f, P, t, 4.35, 1.1, 1.05, { bars: [1, 0] }); } }
+  const X = edges(SIDE), high = 6.1; for (const i of [0, 2, 3]) { const P = along(X[i]), len = X[i].len, k = Math.round(len / 2.9); field(f, P, ANNEX, 0, len, -drop, high); ledge(f, P, PLINTH, 0, len, -drop, 0.4, 0.05); ledge(f, P, TRIM, 0, len, 3.75, 3.95, 0.12); ledge(f, P, TRIM, -0.1, len + 0.1, high - 0.2, high + 0.12, 0.2, -0.25); for (const t of third(0, len, k)) { pane(f, P, t, 0.6, 1.7, 2.7, { lit: 0.8, depth: 0.25 }); pane(f, P, t, 4.35, 1.1, 1.05, { bars: [1, 0] }); } }
   const Q = SIDE.map(([x, z]) => [x, high, z]); f.quad(GREY, ...Q, UP);
 }
 
-const O = [308.1, -77.8], sails = rect(SAILS[0] - 0.1, SAILS[1] + 0.1, DEEP + OUT - 0.15, DEEP + OUT + 0.65);
-export default [{ name: 'Hotel Eggers', at: [306, -98], origin: O, heading: 23.46, door: [17.8, 1], fine: true, build: hotel, solids: [[sails[0], [20.6, sails[0][1]], [20.6, sails[2][1]], sails[3]], [[23.4, sails[0][1]], sails[1], sails[2], [23.4, sails[2][1]]]] }];
+const O = [308.1, -77.8];
+export default [{ name: 'Hotel Eggers', at: [306, -98], origin: O, heading: 23.46, door: [17.8, 1], fine: true, build: hotel, solids: [[SAILS[0], WAY[0]], [WAY[1], SAILS[1]]].map(([a, b]) => rect(a - 0.07, b + 0.07, DEEP + OUT - 0.15, DEEP + OUT + 0.65)) }];
