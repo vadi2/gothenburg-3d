@@ -86,7 +86,7 @@ x -1940 to -740, z 680 to 1960, 339 roofs and the ground between them, set besid
 - east of it, in the north-east corner, a **roof terrace, about 13 x 9 m**, full of tables and benches on a pale floor;
 - south of the terrace, turned about 30 degrees, a second raised block of about 11 x 7 m;
 - between them and the street a broad middle part with a low raised piece, vents and hatches; a dark sunken strip of about 12 x 3 m behind the north-western block; along the street a slope of about 5 m with a wide round-topped hood over the entrance (a);
-- on the river side a tall front with a row of posts along its top; what it is made of cannot be told, as it lies in shade.
+- on the river side a tall front with a row of posts along its top; it lies in shade in 2025 and cannot be seen in 2021, so its material cannot be told from above; the city museum's programme says glazed (w, [found/t39.md](../found/t39.md)).
 
 **The yard of the block of 1968 on Linnégatan (-838,1301; row 271).** The block itself is right, felt, copper and the yellow-beige hill wing included.
 - *Game*: **the ground of the upper yard stops short of the wall that holds it**: a ragged black gap up to 2 m wide runs along the wall from about (-854,1272) to (-848,1305), and one looks down into it. Game: -846,1312 from 6 m up facing yaw 345; -840,1290 from 12 m up facing yaw 265.
@@ -101,11 +101,11 @@ Trees stand all over it, the largest in the north at about (-1192,1064); their c
 | Place | Real | Game |
 |---|---|---|
 | Two houses on Sjömansgatan (-1405,1337) and (-1390,1360) | Green sheet, `#bfdbd1` in sun, a long ridge and in the middle of the street side a **broad cross gable** with ridge and valleys, a small pointed one on the park side; two large chimneys on the ridge, four hatches | A plain hipped roof each, one small chimney |
-| Yard behind Första Långgatan (-1124,858) | **No house**: a flat grey-brown deck of about 17 x 14 m with a low wall round it and a stair house of slats, much lower than the red-roofed house north of it (a) | A beige house of 23 m with a hipped roof |
+| Yard behind Första Långgatan (-1124,858) | **No house**: a flat grey-brown deck of about 17 x 14 m with a low wall round it and a stair house of slats, about 6 m high, by how little it leans, where the red-roofed house north of it is over 20 | A beige house of 23 m with a hipped roof |
 | Nursery in the yard of Linnégatan's southern block (-794,1544) | Pale green sheet **sloping to all eight sides**, four small dark hatches round the top; south of it a paved court of about 16 x 13 m, `#a9a19a`, on the same axis | A gable roof over the eight-sided red house, brick chimney; sand, lawn and slabs before it |
 | Sjömanskyrkan, eastern wing (-1900,839) | Green sheet like the hall, `#90c0af`, a low ridge and a small raised piece in the north-east corner | Grey felt in strips |
-| Yard house in Olivedal (-986,1321), eastern part | A strip of **grey sheet** about 6 m deep, x -988 to -970, joined to the grey roof on the street; red only west of it | Red as far as the street house |
-| Yard behind Jungmansgatan (-1226,1750) | A strip of **grey asphalt** 10 to 12 m wide along the house, `#a29d96` | Pale blotchy sand |
+| Yard house in Olivedal (-986,1321), eastern part | A strip of **grey sheet** about 6 m deep, x -988 to -970, joined to the grey roof on the street; in 2025 it runs on, narrower, along the southern foot of the red roof to about x -998 | Red as far as the street house |
+| Yard behind Jungmansgatan (-1226,1750) | An **even grey** strip 10 to 12 m wide along the house, `#a29d96`: asphalt or fine grey gravel (a). T42 read it as gravel (`pipeline/seen_ground.py`); it is the colour that is off | Pale blotchy sand |
 | Slope west of Hjorthagsgatan (-1732,1490) | Trees and bare rock up to about 3 m from the house | A lawn about 15 m wide with low plants between house and trees |
 
 Not judged, building work in one of the two years: Masthuggskajen (-1080,766), the lawn at Stigbergsliden's foot (-1600,863), the house at (-776,1608).
