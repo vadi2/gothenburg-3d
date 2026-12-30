@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { onSharp } from '../src/core/height-field.js';
 import { drape } from '../src/core/drape.js';
+import drops from '../src/features/terrain-drops.js';
 import { roadWidth } from '../src/core/road-width.js';
 import { groundSink, terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
@@ -29,6 +30,13 @@ for (const [name, x, z, dx, dz, step] of [
 // The scan is of 2022, when the railway's pit was open at the foot of Kvarnberget: its edge must not come into the game.
 const pit = Math.min(...Array.from({ length: 12 }, (_, n) => T.heightAt(-184 + 1.5 * n, -276.5)));
 check('no trench where the scan shows a building pit', pit > 2.5, `${pit.toFixed(1)} m at the lowest`);
+// The bike stops at the edge of a terrace without a wall, below Oscar Fredriks kyrka: it may go along it, and down by a path or on a bridge.
+let road = null;
+const ride = { terrain: T, nearestRoad: () => road }, EDGE = [-1133, 1304];
+drops.init(ride);
+const asks = (dx, dz, y = T.heightAt(...EDGE)) => ride.dropAt(...EDGE, dx, dz, y), alone = [asks(1, 0), asks(-1, 0), asks(0, 1), asks(1, 0, 30)];
+road = { dist: 1, seg: { width: 2 } };
+check('the bike stops at a sheer drop, from above and from below, but not along it, on a path or on a bridge', `${[...alone, asks(1, 0)]}` === 'true,true,false,false,false', [...alone, asks(1, 0)].join());
 // The cells round one with sharp patches have patches of the other kind or none: a file that got only one of the two anew has a crack there.
 const { cols, cell, x0, z0, fine } = T, ASIDE = 1e-4;
 let crack = 0, cells = 0;
