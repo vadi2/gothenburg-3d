@@ -3,6 +3,7 @@
 import { flatToXZArray, triangulateRings, buildRibbons } from '../core/geo.js';
 import { isLow, isSunk } from '../core/low-water.js';
 import { SPANS_GLSL, mirrorSpans } from '../bridges/mirrored.js';
+import { isBrook } from '../bridges/park-brook-plan.js';
 import { poolWater } from '../bridges/harbour-pool.js';
 import { PLASKIS } from './paddling-pool.js';
 import { gardenPool } from '../yards/pools.js';
@@ -34,7 +35,7 @@ export default {
         triangulateRings(w.r, 0.05, pos);
         while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : DARK.has(w.n) || isSunk(w) ? BLACK : 0, isLow(w) || pool ? (w.c === 'stream' ? 0.8 : 1) : isSunk(w) ? 0.3 : 0);
         ctx.addCollider(flatToXZArray(w.r[0]), 'water', w);
-      } else if (w.l) {
+      } else if (w.l && !isBrook(w)) { // that one: park-brook.js
         lines.push({ xz: flatToXZArray(w.l), width: 2, y: 0.05, color: flowing });
       }
     }
