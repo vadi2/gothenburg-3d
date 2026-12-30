@@ -1,5 +1,6 @@
 // Photographed rooms behind the glass (panoramas from Poly Haven, CC0), packed by pipeline/shop_rooms.py in this order.
-// They arrive behind the loading screen, after the shops; if they do not, and for the trades with neither a photo nor one to borrow (BORROWED), the drawn rooms show.
+// They arrive behind the loading screen, after the shops; if they do not, and for a trade without a photo, the drawn rooms show.
+import { hash01 } from '../../core/geo.js';
 import { FRONTS } from './atlas.js';
 
 // Size of each room in metres, seen from where the camera stood: half the width, depth, height of the lens, and from there to the ceiling.
@@ -9,13 +10,16 @@ const SPACES = {
   gallery: [5, 5, 1.5, 1.9], office: [4, 8, 1.5, 1.9],
   waiting: [1.5, 2.2, 1.5, 1.2], lobby: [4, 4.5, 1.5, 1.5], gym: [5, 5, 1.5, 1.9], bikes: [4, 3.4, 1.5, 1.5],
   clothes: [4, 3.2, 1.5, 1.9], shoes: [4, 4, 1.5, 1.9], salon: [4.5, 4, 1.5, 1.9],
+  parlour: [2.8, 2.6, 1.5, 1.55], bistro: [6, 7, 1.5, 1.7], cabin: [2.6, 3.6, 1.5, 2], lounge: [4.5, 4.5, 1.5, 1.7],
 };
 const names = Object.keys(SPACES);
-// These borrow a photo, behind what stands in the window: from which room, and whether the other way round. (The photo `home` is only lent: to books and toys.)
-const BORROWED = { barber: ['salon', true], bread: ['counter', true], grocery: ['shoes', true], books: ['home', true], flowers: ['salon', false],
-  toys: ['home', false], screens: ['clothes', true], pharmacy: ['waiting', false], glasses: ['gallery', true],
-  home: ['bikes', true], music: ['shoes', false], pets: ['clothes', false] };
-const MIRRORED = Object.keys(BORROWED).filter((n) => BORROWED[n][1]);
+// Which photos a trade's window may show, up to three: each shop keeps to one of them. A trade that is not here has the one with its own name.
+const PHOTOS = { cafe: ['cafe', 'parlour', 'lounge'], counter: ['counter', 'cabin'], dining: ['dining', 'bistro'], clothes: ['clothes', 'shoes'], salon: ['salon', 'parlour'], barber: ['salon', 'parlour'],
+  lobby: ['lobby', 'lounge'], bread: ['counter', 'cabin'], grocery: ['shoes'], books: ['home', 'parlour'], flowers: ['salon', 'cabin'], toys: ['home', 'cabin'],
+  screens: ['clothes', 'shoes'], pharmacy: ['waiting'], glasses: ['clothes', 'waiting'], home: ['bikes', 'cabin'], music: ['shoes', 'parlour'], pets: ['clothes', 'shoes'] };
+const CHOICES = 6; // so many numbers a shop may draw: each of one, two or three photos comes up equally often
+/** The room number of a pane, which its vertex shader takes apart again: metres wide, below 0 if the picture is the other way round, `group` of opening hours, in a hall or not, and which of the photos. */
+export const roomNumber = (s, mirrored, group) => (mirrored ? -1 : 1) * (s.w + 100 * group + (s.indoor ? 1000 : 0) + 10000 * Math.floor(hash01('photo' + s.seed) * CHOICES));
 const TABLES = 14, GUESTS = 17; // cells after the rooms: the laid tables; the same with two people at each, and with two others
 // What stands in front of a room, from the cells after the rooms, see pipeline/shop_stands.mjs: which cell, how many stand side by side in it,
 // about how many metres from one to the next (they spread out over the window on each side of the doorway), metres behind the glass, and how many to go on in the picture from one to the next.
@@ -25,16 +29,16 @@ const STANDS = { bikes: [0, 3, 1.3, 0.55, 1], clothes: [1, 6, 1.05, 0.55, 5], sh
   home: [11, 3, 1.3, 0.6, 1], music: [12, 3, 1.35, 0.6, 1], pets: [13, 3, 1.3, 0.6, 1],
   office: [15, 2, 2, 1, 1], // desks and shelves of binders
   waiting: [16, 2, 2, 1, 1], // a reception desk and two armchairs
-  ...Object.fromEntries(['dining', 'booths', 'kitchen', 'counter'].map((n) => [n, [TABLES, 2, 2.1, 1, 2]])) }; // laid tables, all alike in one shop (not in `cafe`: that photo has its own right behind the glass)
+  ...Object.fromEntries(['cafe', 'dining', 'booths', 'kitchen', 'counter'].map((n) => [n, [TABLES, 2, 2.1, 1, 2]])) }; // laid tables, all alike in one shop (none in front of the photo `cafe`, see shopStand)
 const STAGED = Object.keys(STANDS).filter((n) => STANDS[n][3] < 1); // with a low stage behind the glass
 const COLUMNS = 4, ROWS = Math.ceil((names.length + GUESTS + 2) / COLUMNS);
 const bits = (rooms) => rooms.reduce((m, n) => m | 1 << FRONTS.indexOf(n), 0);
 const LOW = Math.sin(72 * Math.PI / 180), SPAN = LOW + Math.sin(45 * Math.PI / 180); // as in shop_rooms.py
 const f = (n) => n.toFixed(4);
 
-/** shopPhoto(room, o, d, w): colour of the photographed room where the ray `d` from `o` on the glass ends; false if there is no photo. */
+/** shopPhoto(room, choice, o, d, w): colour of the photographed room where the ray `d` from `o` on the glass ends; false if there is no photo. */
 export const PHOTO = `uniform sampler2D shopPhotos; uniform float shopPhotoOn;
-const int PHOTO_OF[${FRONTS.length}] = int[${FRONTS.length}](${FRONTS.map((n) => names.indexOf(BORROWED[n]?.[0] ?? n)).join(', ')});
+const int PHOTO_OF[${FRONTS.length * CHOICES}] = int[${FRONTS.length * CHOICES}](${FRONTS.flatMap((n) => Array.from({ length: CHOICES }, (_, i) => names.indexOf(PHOTOS[n]?.[i % PHOTOS[n].length] ?? n))).join(', ')});
 const vec4 SPACE_OF[${names.length}] = vec4[${names.length}](${names.map((n) => `vec4(${SPACES[n].map(f).join(', ')})`).join(', ')});
 #ifdef SHOP_SHARP
   #define SHOP_STEPS 48
@@ -45,7 +49,6 @@ const vec2 SHEET = vec2(${f(COLUMNS)}, ${f(ROWS)}); // cells across and down
 /** Where in the cell of a room the camera saw the point h, given from the lens. */
 vec2 shopCell(int room, vec3 h) {
   vec2 at = vec2(0.5 + 0.5 * h.x / max(length(h.xz), 1e-3), (h.y / max(length(h), 1e-3) + ${f(LOW)}) / ${f(SPAN)}); // sines, as in the picture
-  if ((${bits(MIRRORED)} >> room & 1) > 0) at.x = 1.0 - at.x;
   return clamp(at, vec2(0.006, 0.01), vec2(0.994, 0.99));
 }
 /** How far what the camera saw there is, as a share of the way to the walls: the alpha of the picture (0.2: NEAREST in room_depth.py). */
@@ -57,8 +60,10 @@ bool shopBehind(int room, vec2 cell, vec4 s, float solid, vec3 h, out float is, 
   return seen < 0.985 && // nearer than the walls by more than a step of the alpha
     is > seen;
 }
-bool shopPhoto(int room, vec3 o, vec3 d, float w, out vec3 c) {
-  int k = PHOTO_OF[room];
+/** Which photo is behind the glass; -1: none. choice: the shop's own number, below CHOICES. */
+int shopPhotoOf(int room, int choice) { return PHOTO_OF[room * ${CHOICES} + choice]; }
+bool shopPhoto(int room, int choice, vec3 o, vec3 d, float w, out vec3 c) {
+  int k = shopPhotoOf(room, choice);
   c = vec3(0.0);
   if (k < 0 || shopPhotoOn < 0.5) return false;
   vec4 s = SPACE_OF[k];
@@ -108,9 +113,10 @@ vec3 shopStage(int room, vec3 o, vec3 d, vec2 door, vec3 c) {
   return vec3(0.27, 0.25, 0.225) * (1.0 - 0.3 * z) * (z > 1.07 ? 0.45 : 1.0);
 }
 /** What stands in front of a photographed room: on each side of the doorway (door: from, to) as many as there is room for, none of them stretched. open: there are guests at two of three tables. gx, gy: how o changes from one pixel to the next. */
-vec4 shopStand(int room, vec3 o, vec3 d, float w, vec2 door, bool open, vec2 gx, vec2 gy) {
+vec4 shopStand(int room, int choice, vec3 o, vec3 d, float w, vec2 door, bool open, vec2 gx, vec2 gy) {
   const vec2 SIZE = vec2(3.9, 2.4375);
   vec4 s; float skip;
+  if (shopPhotoOf(room, choice) == ${names.indexOf('cafe')}) return vec4(0.0); // has tables of its own
 ${Object.entries(STANDS).map(([n, [cell, many, every, back, next]]) => `  if (room == ${FRONTS.indexOf(n)}) { s = vec4(${names.length + cell}, ${many}, ${f(every)}, ${f(back)}); skip = ${f(next)}; } else`).join('\n')}
   return vec4(0.0);
   vec2 at = (o + d * (s.w / d.z)).xy;

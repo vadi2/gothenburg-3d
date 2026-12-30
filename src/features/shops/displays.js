@@ -4,6 +4,7 @@ import { hash01 } from '../../core/geo.js';
 import { Grid } from '../../core/spatial.js';
 import { looksOf } from './atlas.js';
 import { TYPES } from './catalog.js';
+import { roomNumber } from './rooms.js';
 
 const HAGA = ['kafe', 'second', 'jarn', 'kafe', 'galleri', 'mode', 'bok', 'leksaker', 'blommor', 'restaurang'];
 const TOWN = ['mode', 'kafe', 'jarn', 'mode', 'bok', 'optiker', 'restaurang', 'galleri'];
@@ -92,7 +93,7 @@ export function addDisplay(t, s, cell, { late, night, light }, group) {
     const cuts = [p.y, ...[0, SEEN].filter((y) => y > p.y && y < head), head];
     for (let i = 1; i < cuts.length; i++) {
       const y0 = cuts[i - 1], y1 = cuts[i];
-      t.quad([[l, y0, p.out], [r, y0, p.out], [r, y1, p.out], [l, y1, p.out]], light, [...uv(l, y0), ...uv(r, y0), ...uv(r, y1), ...uv(l, y1)], night || 0.8 * late, (flip ? -1 : 1) * (s.w + 100 * group));
+      t.quad([[l, y0, p.out], [r, y0, p.out], [r, y1, p.out], [l, y1, p.out]], light, [...uv(l, y0), ...uv(r, y0), ...uv(r, y1), ...uv(l, y1)], night || 0.8 * late, roomNumber(s, flip, group));
     }
   }
 }
