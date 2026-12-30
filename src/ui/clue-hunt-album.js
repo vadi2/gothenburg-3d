@@ -4,7 +4,7 @@ import { el } from '../../public/updates/feed.js';
 import { lang, t } from '../core/i18n.js';
 import { button } from './live-feed.js';
 import { progress, roughly } from './clue-hunt-state.js';
-import { GRADES, stamp } from './clue-hunt-stamps.js';
+import { GRADES, postmark, stamp } from './clue-hunt-stamps.js';
 
 /** In the order of the album. The names of districts are Swedish for everybody. */
 const GROUPS = {
@@ -12,14 +12,14 @@ const GROUPS = {
   theme: [['church', () => t('Houses of prayer')], ['trade', () => t('Trade and markets')], ['crown', () => t('Crown and defence')], ['stage', () => t('Stage and sport')], ['sea', () => t('Ships and the sea')], ['daily', () => t('Everyday life')], ['learn', () => t('Museums and learning')]],
 };
 
-/** How far one is with the district of a clue, and that its theme is complete: [{ text, full }]. */
+/** How far one is with the district of a clue, and that its theme is complete: [{ text, mark }], and the postmark of what is complete. */
 export function standing(clue, clues, album) {
   const line = (by) => {
     const [found, all] = progress(clues.filter((c) => c[by] === clue[by]), album), district = GROUPS[by].find(([id]) => id === clue[by])[1](), full = found === all;
-    return { full, text: full ? t('{district}: all {all} found', { district, all }) : t('{district}: {found} of {all}', { district, found, all }) };
+    return { mark: full && markOf(clues.filter((c) => c[by] === clue[by]), district, album), text: full ? t('{district}: all {all} found', { district, all }) : t('{district}: {found} of {all}', { district, found, all }) };
   };
   const area = line('area'), theme = line('theme');
-  return theme.full ? [area, theme] : [area];
+  return theme.mark ? [area, theme] : [area];
 }
 
 /** What the game is, in a few words: before the first clue, and in the album. */
@@ -30,11 +30,14 @@ export const howItWorks = () => [el('strong', 'ask', t('How well do you know Got
 /** The stamp of a found clue, as SVG. */
 export const stampOf = (clue, { hints }) => stamp(clue, clue.place.story.years.en ?? clue.place.story.years, GRADES[hints - 1]);
 
-/** Without what its story says in brackets; Slottsskogsobservatoriet is wider than its stamp and may break. */
-export const nameOf = ({ place }) => place.story.name.replace(/ \(.*\)$/, '').replace(/(skogs(?=o)|bergs(?=teatern))/, '$1\u00ad');
+/** Without what its story says in brackets; Slottsskogsobservatoriet is wider than its stamp and may break, the numbers of Haga Nygata 11–15 may not. */
+export const nameOf = ({ place }) => place.story.name.replace(/ \(.*\)$/, '').replace(/(skogs(?=o)|bergs(?=teatern))/, '$1\u00ad').replace('–', '\u2060–\u2060');
 
 /** The day of a find, "29 Dec 2026"; nothing if the storage has something else there. */
 const dayOf = ({ day }) => (/^\d{4}-\d\d-\d\d$/.test(day) && !Number.isNaN(Date.parse(day)) ? new Date(`${day}T12:00`).toLocaleDateString(lang === 'sv' ? 'sv' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+
+/** The postmark of a complete district or theme, with the day of its last find. */
+const markOf = (clues, name, album) => postmark(name, t('All {all}', { all: clues.length }), dayOf({ day: clues.map(({ id }) => album.find(id).day).sort().at(-1) }));
 
 /** A distance in words. */
 export function metres(m) {
@@ -79,9 +82,14 @@ export function createAlbumPage({ clues, album, far, effort, open, take }) {
     dialog.replaceChildren(head, body);
   }
   function group(of, name) {
-    const [found, all] = progress(of, album), box = el('section', found === all ? 'full' : ''), title = el('h3', '', name), list = el('ul');
+    const [found, all] = progress(of, album), sorted = of.toSorted((a, b) => album.has(b.id) - album.has(a.id) || (album.has(a.id) ? 0 : far(a) - far(b))), box = el('section', found === all ? 'full' : ''), title = el('h3', '', name), list = el('ul');
     title.append(el('span', '', found === all ? t('complete') : t('{found} of {all}', { found, all })));
-    list.append(...of.map((clue) => { const li = el('li'); li.append(album.has(clue.id) ? pressed(clue) : empty(clue)); return li; }));
+    list.append(...sorted.map((clue) => { const li = el('li'); li.append(album.has(clue.id) ? pressed(clue) : empty(clue)); return li; }));
+    if (found === all) {
+      const mark = el('li', 'mark');
+      mark.innerHTML = markOf(of, name, album);
+      list.append(mark);
+    }
     box.append(title, list);
     return box;
   }
