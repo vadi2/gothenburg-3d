@@ -218,8 +218,8 @@ function plan({ segments, shore, ground }) {
       if (!alone) for (let g = 0.5; g <= 4.5; g += 0.5) {
         const o = (d.hw + g) * side, n = deckAt(mx + a.nx * o, mz + a.nz * o, my, d);
         if (!n || Math.abs(n.y - my) >= 1 || onwards(n, a, b) || isLattice(d) || isLattice(n.piece.d)) continue; // the water shows beside a lattice
-        // A ramp or path on land well above the one beside it ends there: it would hang over that one.
-        if (!(d.land && n.piece.d.land && !d.rail && !n.piece.d.rail && my - n.y > OVER)) gap = g;
+        // A path on land well above another one beside it ends there: it would hang over that one. Streets do reach over: guard rails stand on that asphalt.
+        if (!(isPath(d) && isPath(n.piece.d) && my - n.y > OVER)) gap = g;
         break;
       }
       q[side > 0 ? 'gapL' : 'gapR'] = gap;
@@ -233,6 +233,7 @@ function plan({ segments, shore, ground }) {
 }
 
 const OVER = 0.5; // m
+const isPath = (d) => d.land && !d.rail && !isCar(d.s);
 const isCar = (s) => !PATHS.has(s.c) && s.c !== 'cycleway';
 
 /** Which samples keep their height in levelAsphalt: at a bridge over water (fixed), and low ones where a street on the ground goes on from them or crosses them. */
