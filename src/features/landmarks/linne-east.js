@@ -72,7 +72,7 @@ function garden(p, f, walls, hex, cap, seed) {
   });
 }
 
-/* ---------- 42 and 44: brown-red brick of 1912, tiled broken roof ---------- */
+/* ---------- 42 and 44: brown-red brick of 1912, broken roof of red sheet; tiles only on 44's steep slope to the street ---------- */
 const BRICK = brick('#80655b'), RED_ROOF = sheet('#8a4a44'), TILES = paint('#b06a3d', 'tile'), PANE = flat('#d8d3c6'), LEAD = sheet('#6f625c'), STOREY = 3.4, SILLS = [1, 2, 3, 4].map((k) => k * STOREY + 0.95);
 const small = { frame: BRICK, bar: PANE, bars: [2, 3], fw: 0.07, out: 0.02, depth: 0.24, lit: 0.42 };
 /** Box-shaped roof window under a flat sheet lid. */
@@ -93,7 +93,7 @@ function no42(p, f, drop) {
 }
 function no44(p, f, drop) {
   const { F, M } = brown(p, f, drop, P44, [[[30.2, -6.3], [12.3, -2.6], [13.5, 4.2], [31.6, 0.7]], [[17.9, 28.8], [36.6, 24.8], [35.4, 18.8], [16.5, 22.4]]]), c = 16, N = [M.n[0], 0, M.n[1]];
-  { const V = (e, d, y) => { const [x, z] = off(e, M.n, d); return [x, y, z]; }; f.quad(TILES, V(M.a, 0.46, 16.02), V(M.b, 0.46, 16.02), V(M.b, -1.5, 19.93), V(M.a, -1.5, 19.93), [N[0], 0.5, N[2]]); } // tiles on the steep slope to the street, sheet above
+  { const V = (e, d, y) => { const [x, z] = off(e, M.n, d); return [x, y, z]; }; f.quad(TILES, V(M.a, 0.5, 16.05), V(M.b, 0.5, 16.05), V(M.b, -1.46, 19.96), V(M.a, -1.46, 19.96), [N[0], 0.5, N[2]]); } // tiles on the steep slope to the street, sheet above
   for (const s of [-1, 1]) { // the two flat bays with three narrow windows on each floor
     const B = bay(f, M, c + s * 12.4 - 1.7, c + s * 12.4 + 1.7, 0.5), G = front(f, B.face); f.walls(B.ring, 3.8, 13.2, BRICK); f.slope(B.ring, B.ring.map((v, i) => (i === 1 || i === 2 ? off(v, M.n, -0.45) : v)), 13.2, 13.7, LEAD); corbels(f, B.face, 3.8, BRICK, { pitch: 0.55, w: 0.25, h: 0.35, d: 0.3 });
     for (const y of SILLS.slice(0, 3)) for (const u of [-1, 0, 1]) G.window(1.7 + u, y, 0.72, 1.75, { ...small, bars: [1, 3] });

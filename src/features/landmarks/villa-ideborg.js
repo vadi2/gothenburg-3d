@@ -1,7 +1,7 @@
 // The last small house on Linnégatan (no. 32 A, 1897): two floors of wood over a plastered one, under a blue-grey sheet roof with a pointed gable at the
 // corner, and the one-storey row of shops from 1931 in front of it, whose roof is the villa's terrace.
 // Read off two of the city museum's black and white photographs: the north half of the front, the gable, the roof, the shop row. Heights are scaled in
-// them. Guesses: every colour, the south half of the front behind a tree, the sides and the back, the terrace's rail and parasols. Names are left out.
+// them. Guesses: every colour but the roof's, the south half of the front behind a tree, the sides and the back, the terrace's rail and parasols. Names are left out.
 import { paint } from '../../core/landmark-kit.js';
 import { awning, onto } from './corner-turrets.js';
 import { front, spread } from './haga-corners.js';

@@ -45,7 +45,7 @@ function hertzia(p, f, drop) {
   for (const r of [[1, 2, 4, 5, 6, 7], [7, 1, 0, 8], [2, 3, 4]]) lid(f, r.map((i) => inner[i]), TOP, paint('#b7b2a6', 'paving'));
   const along = (a, b, m) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [a[0] + ((b[0] - a[0]) * m) / l, a[1] + ((b[1] - a[1]) * m) / l]; };
   const wing = [inner[0], inner[1], along(inner[1], inner[7], 8), along(inner[0], inner[8], 8)];
-  for (const [r, h] of [[wing, 2.5], [rect(-3.6, 6.3, -1.2, 5.6), 2.9], [[[10.6, -3.2], [16, -6.4], [19.6, -0.2], [19.6, 4.4], [10.6, 4.4]], 2.4]]) {
+  for (const [r, h] of [[wing, 2.5], [rect(-3.6, 6.3, -1.2, 5.6), 2.9], [[[10.6, -3.2], [15.5, -5.8], [19, -0.2], [19, 4.4], [10.6, 4.4]], 2.4]]) {
     const lip = p.grow(r, 0.35), top = p.grow(r, -2.2), y = TOP + h; f.walls(r, TOP, y, BRICK); f.walls(lip, y - 0.16, y, COPPER); f.slope(lip, top, y, y + 0.8, COPPER); lid(f, top, y + 0.8, COPPER);
     f.slope(lip, r, y - 0.16, y - 0.16, COPPER);
   }

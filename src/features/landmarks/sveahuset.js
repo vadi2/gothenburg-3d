@@ -1,7 +1,7 @@
 // Sveahuset, Västra Hamngatan 3, built 1887 to 1889 as an insurance palace: pink-brown stone, rough blocks and tall round arches below, pairs of arched
 // windows under one large arch, a row of small arches under a cornice that hangs out over a metre. After docs/reference/sveahuset-dickson-auction-house.md.
 // Its plan is where the edge of the roof steps in the city's base map: 22.5 m on the street and 25 m on the side, 19.4 m high as measured there.
-// Guesses: the heights of the floors (scaled in one photo), the side street (as the front), the roof, and the doorway's place, one bay right of the middle.
+// Guesses: the heights of the floors (scaled in one photo), the side street (as the front), the height of the glass roof, and the doorway's place, one bay right of the middle.
 // Local frame: x along the street from the cut corner to the north, front at z = 0, z out.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';

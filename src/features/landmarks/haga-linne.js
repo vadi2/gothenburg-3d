@@ -124,7 +124,6 @@ function towers(p, f, drop) {
     F.block(t, 2.6, S[0] + 1.45, G0 + FLOOR - 0.23, 0.05, WHITE); F.block(t, 2.9, TOP - 0.18, TOP, 0.75, WHITE); F.window(t, S[0], 2.5, 1.25, { ...o, bars: [3, 0], fw: 0.2 }); for (const u of [-0.8, 0, 0.8]) if (Math.round(t) % 3) F.window(t + u, TOP + 0.32, 0.62, 0.62, { ...o, bars: [0, 0], frame: DARK, fw: 0.03, proud: 0.09 });
   }
   // The stair towers: plain brick, a pale ring on top, a low gabled box in sheet behind.
-  const slopeY = (d) => EAVE + 0.7 + ((d - 0.7) * 4.5) / 6, W = (t, d, up) => { const [x, z] = off(at(M, t), M.n, -d); return [x, slopeY(d) + up, z]; };
   for (const t of STAIRS) {
     const c = stair(M, t), A = around(p, c, 20), h = EAVE + 2.7, y = p.ground(...at(M, t)); f.walls(A.ring(R), -drop, y + 0.5, LEDGE); f.walls(A.ring(R), y + 0.5, h, WALL); f.band(A.ring(R), h - 0.22, h, 0.1, LID); A.stack([[R + 0.02, h - 0.04], [R - 0.3, h - 0.03], [0.1, h + 0.5]], ROOF);
     const a = off(at(M, t - 2.3), M.n, -0.5), b = off(at(M, t + 2.3), M.n, -0.5), a1 = off(a, M.n, -4.4), b1 = off(b, M.n, -4.4), m = off(at(M, t), M.n, -0.35), m1 = off(m, M.n, -5.6), Y = (q, v) => [q[0], v, q[1]]; f.walls([a, b, b1, a1], EAVE, h - 0.35, ROOF);

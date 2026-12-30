@@ -6,6 +6,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { DOWN, UP, board, field, ledge, range } from './boards.js';
 import { LIT, UNLIT, edges, rect } from './facade.js';
 import { capitals } from './stroke-letters.js';
+import { shrub } from './planters.js';
 
 const plaster = (h) => paint(h, 'ochre'), flat = (h) => paint(h, 0), wood = (h) => paint(h, 'wood');
 const WALL = plaster('#dcc79a'), MOULD = plaster('#e2d0a8'), STONE = paint('#a8a196', 'step'), CAST = paint('#b9b5aa', 'smooth'), SHEET = paint('#8c4d45', 'copper'), GREY = flat('#6c6e74');
@@ -20,7 +21,6 @@ const roofAt = (d) => (d < IN ? EAVE + ((KINK - EAVE) * d) / IN : KINK + ((RIDGE
 export default [{
   name: 'Lagerhuset', at: [-783, 562.5], origin: [-812.3, 542.4], heading: -51.75, sea: 2, door: [AXES[10], 4.6], fine: true, build,
   solids: [rect(0.6, 54, 0, 4.4), rect(54, 65.5, 0, 2.3), rect(L, L + 1.1, -MID + 0.95, -MID + 2.3), rect(L, L + 1.1, -MID - 2.3, -MID - 0.95)],
-  trees: [[10, 3.2, 0.34], [12.4, 3.2, 0.3], [43, 3.2, 0.33], [46.3, 3.2, 0.3]],
 }];
 
 function build(p, f, drop, ground) {
@@ -141,7 +141,7 @@ function roof(p, f) {
     if (s > 0) { const P = dormer(AXES[0], 1.15, 0.7, 15.6, 0.58, 3); sash(f, P, 0, 13.7, 0.74, 2.1, 0, { arch: true, cross: [1, 2] }); }
   }
   // The sheet-clad box at the north-west end, the ridge and the chimneys.
-  p.prism(rect(5.2, 10, -8.6, -1.7), 13.8, 17.75, SHEET, SHEET); f.band(rect(5.2, 10, -8.6, -1.7), 17.6, 17.85, 0.14, SHEET); p.prism(rect(5.06, 10.14, -8.74, -1.56), 17.84, 17.88, CAST);
+  p.prism(rect(5.2, 10, -8.6, -1.7), 13.8, 17.75, SHEET, SHEET); f.band(rect(5.2, 10, -8.6, -1.7), 17.6, 17.85, 0.14, SHEET); p.prism(rect(5.06, 10.14, -8.74, -1.56), 17.85, 17.89, paint('#ad8577', 'copper'));
   p.block(0.3, L - 0.3, RIDGE - 0.02, RIDGE + 0.16, -MID - 0.2, -MID + 0.2, STEEL);
   for (const x of [15.6, 27.8, 39.8, 51.8]) { const q = rect(x - 0.65, x + 0.65, -MID - 1.35, -MID - 0.35); p.prism(q, RIDGE - 0.9, RIDGE + 1.35, SHEET); f.band(q, RIDGE + 1.15, RIDGE + 1.4, 0.12, SHEET); }
   for (const x of [12, 24, 57.5]) p.cyl(0.13, 0.13, 0.9, 8, SHEET, x, roofAt(8.6) + 0.4, -8.6);
@@ -181,7 +181,7 @@ function terrace(p, f, drop, ground) {
   const T = TERRACE, Z = 3, OUT = 4.3, STEPS = [[14.2, 18.4], [49.7, 53.6]], TUBS = [[8.4, 13.9], [41.6, 48.2]];
   p.prism(rect(0.6, 54, 0.02, Z), -drop, T, CAST, BOARDS);
   for (const [a, b] of STEPS) { const g = Math.min(ground(a, OUT), ground(b, OUT)), n = 5, h = (T - g) / (n + 1); for (const i of range(n)) p.block(a, b, -drop, T - (i + 1) * h, Z + i * 0.28, Z + (i + 1) * 0.28, CAST); for (const x of [a - 0.3, b]) slant(f, x, x + 0.3, Z, OUT + 0.1, T + 0.12, g + 0.25, -drop, CAST); }
-  for (const [a, b] of TUBS) { p.prism(rect(a, b, 2, OUT - 0.1), -drop, T + 0.4, CAST, SOIL); f.band(rect(a + 0.12, b - 0.12, 2.12, OUT - 0.22), T + 0.38, T + 0.44, 0.12, CAST); }
+  for (const [a, b] of TUBS) { p.prism(rect(a, b, 2, OUT - 0.1), -drop, T + 0.4, CAST, SOIL); for (const [x, k] of [[a + 1.6, 0], [a + 4.1, 1]]) { p.limb([x, T + 0.35, 3.1], [x + 0.1, T + 1.6, 3.1], 0.05, 0.035, BENCH, 5); shrub(f, [x + 0.1, T + 1, 3.1], 1.7 - k * 0.2, 1.1 - k * 0.15, 2, a + k); } f.band(rect(a + 0.12, b - 0.12, 2.12, OUT - 0.22), T + 0.38, T + 0.44, 0.12, CAST); }
   const bay = (x0, x1, n) => {
     const step = (x1 - x0) / n;
     for (const i of range(n + 1)) { const x = x0 + i * step, g = ground(x, OUT); slant(f, x - 0.3, x + 0.3, Z, OUT, T + 0.1, g + 0.42, -drop, CAST); }

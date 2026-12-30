@@ -63,10 +63,12 @@ function designMuseum(p, f, drop) {
       for (const [a, b] of gap) f.block((a + b) / 2, eave - s * 0.12, 0, s, b - a, EAVE - 0.2, EAVE + 0.1, 0.22, COPPER);
     }
     p.box(x1 - x0, 0.2, 0.36, TILE, (x0 + x1) / 2, top + 0.02, c);
-    for (const x of [[-21.5], [-13.2, -8.4, 11.5], [23.6]][i]) { // the white lights over the halls, on the slope to the yard
-      const y = (z) => top - ((top - BREAK - 0.12) * (c - z)) / knee, Q = (hex, w, z0, z1, o) => f.quad(hex, [x - w, y(z0) + o, z0], [x + w, y(z0) + o, z0], [x + w, y(z1) + o, z1], [x - w, y(z1) + o, z1], [0, 1, -0.5]), z0 = c - 5.4, z1 = c - 2.4;
-      Q(COPPER, 1.9, z0 - 0.15, z1 + 0.15, 0.2); Q(MILK, 1.75, z0, z1, 0.23); for (const [w, n] of [[-1.9, -1], [1.9, 1]]) f.quad(COPPER, [x + w, y(z0 - 0.15), z0 - 0.15], [x + w, y(z1 + 0.15), z1 + 0.15], [x + w, y(z1 + 0.15) + 0.2, z1 + 0.15], [x + w, y(z0 - 0.15) + 0.2, z0 - 0.15], [n, 0, 0]);
-      f.quad(COPPER, [x - 1.9, y(z0 - 0.15), z0 - 0.15], [x + 1.9, y(z0 - 0.15), z0 - 0.15], [x + 1.9, y(z0 - 0.15) + 0.2, z0 - 0.15], [x - 1.9, y(z0 - 0.15) + 0.2, z0 - 0.15], [0, 0, -1]);
+    // Fields of white glass over the halls: six on the slope to the yard (-1), one near each end on the slope to the street.
+    for (const [x, s] of [[[-21.5, -1], [-21, 1]], [[-13.4, -1], [-7.4, -1], [10.6, -1], [16.7, -1]], [[24, -1], [24, 1]]][i]) {
+      const P = (u, d, up) => [x + u, top - ((top - BREAK - 0.12) * d) / knee + up, c + s * d], sheet = (hex, w, a, b, up) => f.quad(hex, P(-w, a, up), P(w, a, up), P(w, b, up), P(-w, b, up), [0, 1, s * 0.5]);
+      sheet(COPPER, 1.9, 2.25, 5.55, 0.2); sheet(MILK, 1.75, 2.4, 5.4, 0.25);
+      for (const n of [-1, 1]) f.quad(COPPER, P(n * 1.9, 2.25, 0), P(n * 1.9, 5.55, 0), P(n * 1.9, 5.55, 0.2), P(n * 1.9, 2.25, 0.2), [n, 0, 0]);
+      f.quad(COPPER, P(-1.9, 5.55, 0), P(1.9, 5.55, 0), P(1.9, 5.55, 0.2), P(-1.9, 5.55, 0.2), [0, 0, s]);
     }
     if (i === 1) { inner(x0, -1); inner(x1, 1); }
   }

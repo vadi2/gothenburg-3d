@@ -1,7 +1,7 @@
 // The restaurant and concert hall in Trädgårdsföreningen, 1998: a long flat box in battens of larch gone silver, shut towards the traffic on Nya Allén,
 // all glass towards the park behind a veranda, whose outer side is a lattice ten metres high with climbers. Outline from the map; the street front, the
 // lattice, terrace wall, fence and awnings are read off photos (looked at only), the height of the lattice and the depth of the veranda are published.
-// Guesses: widths along the street front, the two ends, the roof, the depth of the terrace, where the climbers hang. The name, the letters and the
+// Guesses: widths along the street front, the two ends, the slope of the roof, the depth of the terrace, where the climbers hang. The name, the letters and the
 // banner are left out. Local frame: x along the house, Nya Allén at +z, the park at -z, y = 0 at the porch.
 import { C, paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
