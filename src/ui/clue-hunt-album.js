@@ -31,7 +31,7 @@ export const howItWorks = () => [el('strong', 'ask', t('How well do you know Got
 export const stampOf = (clue, { hints }) => stamp(clue, clue.place.story.years.en ?? clue.place.story.years, GRADES[hints - 1]);
 
 /** Without what its story says in brackets; Slottsskogsobservatoriet is wider than its stamp and may break. */
-export const nameOf = ({ place }) => place.story.name.replace(/ \(.*\)$/, '').replace(/(skogs)(?=o)/, '$1\u00ad');
+export const nameOf = ({ place }) => place.story.name.replace(/ \(.*\)$/, '').replace(/(skogs(?=o)|bergs(?=teatern))/, '$1\u00ad');
 
 /** The day of a find, "29 Dec 2026"; nothing if the storage has something else there. */
 const dayOf = ({ day }) => (/^\d{4}-\d\d-\d\d$/.test(day) && !Number.isNaN(Date.parse(day)) ? new Date(`${day}T12:00`).toLocaleDateString(lang === 'sv' ? 'sv' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
