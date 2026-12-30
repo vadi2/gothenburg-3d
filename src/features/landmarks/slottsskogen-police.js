@@ -8,7 +8,7 @@ import { edges, rect } from './facade.js';
 import { chimney, corners, FIELDSTONE, wallBoard } from './old-timber.js';
 import { capitals } from './stroke-letters.js';
 
-const BOARDS = paint('#dedcd3', 'battens'), WHITE = paint('#e6e4dc', 0), SHADE = paint('#cfccc2', 0), SHUTTER = paint('#d6d3c9', 'wood'), RED = paint('#8f4a48', 0), SHEET = paint('#7d4146', 0), TILE = paint('#ab5f41', 'tile');
+const BOARDS = paint('#dedcd3', 'battens'), WHITE = paint('#e6e4dc', 0), SHADE = paint('#cfccc2', 0), SHUTTER = paint('#d6d3c9', 0), RED = paint('#8f4a48', 0), SHEET = paint('#7d4146', 0), TILE = paint('#ab5f41', 'tile');
 const BRICK = paint('#8a5a4a', 'brick'), COVER = paint('#77423f', 0), BLACK = paint('#2a2b2c', 0), DECK = paint('#77695a', 'wood'), DARK = paint('#4a453f', 0);
 
 const X = [-3.1, 3.4], Z = [-4.7, 4.3], WING = { x: -4.4, z: -0.6 }, MID = (X[0] + X[1]) / 2, ARM = (WING.z + Z[1]) / 2; // the two ridges: over x = MID and z = ARM
