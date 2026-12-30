@@ -3,7 +3,7 @@
 // North: ten floors of yellow brick with windows from end to end and a round corner with copper (Lund & Valentin, 1964).
 // Local frame: x east, z south, both from the corner of Kungsgatan. Heights are written as metres above the sea; Y() takes them to the model's own. See docs/reference/otterhallan.md.
 import { paint } from '../../core/landmark-kit.js';
-import { along, DOWN, field, ledge, moved, range, UP } from './boards.js';
+import { along, DOWN, field, ledge, moved, range, shopGlass, UP } from './boards.js';
 import { edges, lid } from './facade.js';
 import { counter } from './haga-dragonen.js';
 import { ribbons } from './ribbons.js';
@@ -29,7 +29,7 @@ function build(p, f, drop) {
   const face = (a, b, hex, s1, rows, s0 = null, seed = 1) => { const w = out(a, b); ribbons(f, w.P, w.len, s0 === null ? foot : Y(s0), Y(s1), hex, rows.map((r) => ({ hex: hex, ...r, y: Y(r.y), to: r.to ?? w.len - (r.from ?? 0) })), seed); return w; };
   const shopfront = (w, from, to, s0, s1, bay) => { // glass between posts, from the pavement up
     const n = Math.max(1, Math.round((to - from) / bay)), b = (to - from) / n;
-    for (let i = 0; i < n; i++) { ledge(f, w.P, FRAME, from + b * i, from + b * (i + 1), foot, Y(s1), 0.05); field(f, w.P, SHOP, from + b * i + 0.12, from + b * (i + 1) - 0.12, Y(s0), Y(s1) - 0.15, 0.07); }
+    for (let i = 0; i < n; i++) { ledge(f, w.P, FRAME, from + b * i, from + b * (i + 1), foot, Y(s1), 0.05); shopGlass(f, w.P, SHOP, from + b * i + 0.12, from + b * (i + 1) - 0.12, Y(s0), Y(s1) - 0.15, 0.07); }
   };
 
   // South: slabs of pale stone, windows an arm's length apart. Along Ekelundsgatan the street climbs three metres, so the rows of the lower floors begin where the ground lets them.
