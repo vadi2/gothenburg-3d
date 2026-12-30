@@ -419,25 +419,26 @@ export function* createWear(ctx, streets) {
     every(p, 26, side > 0 ? 'dr' : 'dl', (t, h) => {
       if (h[0] < 0.7 && t > t0 + 0.4 && t < t1 - 0.4) item(out, ...at(p, t, side * (p.hw - 0.2)), p.ux, p.uz, 0.4, 0.3, 'drain');
     });
-    every(p, 3.1, side > 0 ? 'lr' : 'll', (t, h) => {
-      if (t < t0 + 0.5 || t > t1 - 0.5) return;
+    every(p, 3.1, side > 0 ? 'lr' : 'll', (t, h, k) => {
+      // One stretch of some 60 m in ten; the others are swept.
+      if (h[0] > 0.6 || hash01(`unswept${p.id}:${Math.floor(k / 20)}`) > 0.1 || t < t0 + 0.5 || t > t1 - 0.5) return;
       const [x, z] = at(p, t, side * (p.hw - LITTER[0] / 2 - 0.02));
-      if (h[0] < 0.1 && shade(x, z)) item(out, x, z, side * p.ux, side * p.uz, LITTER[0], LITTER[1] * (0.8 + h[1] * 0.4), 'leaves', { a: 0.95 });
+      if (underTrees(x, z)) item(out, x, z, side * p.ux, side * p.uz, LITTER[0], LITTER[1] * (0.8 + h[1] * 0.4), 'leaves', { a: 0.95 });
     });
   }
 
-  // How much a spot lies under trees, 0 to 1.
+  // Whether a spot lies under trees, or within some 10 m of one.
   let trees = null;
   const square = (ix, iz) => (ix + 4096) * 8192 + iz + 4096; // 8 m
-  function shade(x, z) {
+  function underTrees(x, z) {
     if (!trees) {
-      if (!ctx.trees) return 0; // still being planted
+      if (!ctx.trees) return false; // still being planted
       trees = new Set();
       for (const t of ctx.trees.list) trees.add(square(Math.floor(t.x / 8), Math.floor(t.z / 8)));
     }
     const ix = Math.floor(x / 8), iz = Math.floor(z / 8);
-    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (trees.has(square(ix + a, iz + b))) return 1;
-    return 0;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (trees.has(square(ix + a, iz + b))) return true;
+    return false;
   }
 
   function meshes(out) {
