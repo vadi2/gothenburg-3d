@@ -139,7 +139,7 @@ ANCIENT += [(555.2, -253.2), (430, -396)]  # two on the lawns of Trädgårdsför
 WILLOWS = [(-1332.4, 818.4), (-1351.2, 799.6)]  # as surveyed
 # Plaskis: six limes behind the low rail on the long side of the pool, 8.7 m apart
 LIMES = [(-2793.1 + 6.33 * i, -2382 - 5.96 * i) for i in range(6)]
-# The canal's south side at Drottningtorget: 13 limes 1.5 m from the edge of the quay, among the parked bicycles; the map has them up to 2 m further inland, on the
+# The canal's south side at Drottningtorget: 13 limes 1.5 m from the edge of the quay, among the parked bicycles; the map has them up to 1.4 m further inland, on the
 # cycle path. Along the quay as in the city's aerial photo of 2025, where the last gap in the west and the one by the landing stage are wider too
 QUAY = [(x, round(18.3 + 0.0167 * (x - 307), 1)) for x in (313.2, 322, 331.6, 338.4, 345.6, 353.2, 366.4, 374.8, 381.8, 389.4, 397, 404.4, 411.4)]
 # Seminarieparken: the Japanese cherries along the way in from the street (city's survey, photo of 2025; the last two only from the photo), and
