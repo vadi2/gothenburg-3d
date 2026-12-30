@@ -942,8 +942,8 @@ vec3 facade(vec3 base, vec3 viewDir, vec3 nrm) {
     float speck = 0.5;                         // the light and dark of that second print
     if (kind == 11) photo = fSheet(vec2(fract(u / 1.02), v), fHash(vec2(floor(u / 1.02), seed * 63.0)), 0.3 + 0.35 * fract(seed * 31.0), dx, dy); // sheets side by side, each a piece of its own
     else photo = photoPick(kind, p + vec2(seed * 37.0, 0.0), dx, dy); // no two houses start at the same brick
-    // The yellow bricks in the picture came from one batch; those of the 1890s did not.
-    vec3 tint = kind == 1 ? photo.tint * mix(vec3(1.0), photo.tint, 0.8) : photo.tint;
+    // The yellow bricks in the picture came from one batch; those of the 1890s did not. Their joints stay as they are.
+    vec3 tint = kind == 1 ? photo.tint * mix(vec3(1.0), max(photo.tint, vec3(0.88)), 0.8) : photo.tint;
     if (kind == 0) {
       // Red clay came out of the kiln in every shade from pink to nearly black, in some houses more than in others.
       float mixed = 0.35 + 0.65 * fract(seed * 29.0);

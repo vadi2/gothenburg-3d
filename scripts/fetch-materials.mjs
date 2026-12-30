@@ -168,7 +168,8 @@ Made by \`node scripts/fetch-materials.mjs\` from textures of [Poly Haven](https
 ([licence page](https://polyhaven.com/license)) and [ambientCG](https://ambientcg.com) ([licence page](https://docs.ambientcg.com/license/)), all
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), and from photos taken
 in Gothenburg by the owner of this game. Do not edit by hand.
-The last columns are the md5 sums of the files used (2k JPG): colour, normal (GL), and occlusion/roughness/metalness.
+The last columns are the md5 sums of the files used (2k JPG): colour, normal (GL), and occlusion/roughness/metalness
+(for ambientCG the picture the script puts together from its separate files).
 
 | material | texture | author | licence | colour | normal | arm |
 |---|---|---|---|---|---|---|

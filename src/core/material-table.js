@@ -17,7 +17,7 @@
 //            see materials.js
 //   standard false: too special for the small download of the Standard level
 export const MATERIALS = {
-  'brick-red': { source: 'ambientcg.com/Bricks101', size: [1.92, 1.85], break: 'along', flat: 0.8, lift: 0.6 },
+  'brick-red': { source: 'ambientcg.com/Bricks101', size: [1.92, 1.85], break: 'along', flat: 0.8, flush: [0.75, 0.7, 0.68], lift: 0.6 },
   'brick-yellow': { source: 'ambientcg.com/Bricks053', size: [1.3, 1.38], break: 'along', shift: 2 / 5, flat: 0.8, flush: [0.9, 0.8, 0.65] },
   'brick-dark': { source: 'brick_wall_10', size: [1.9, 1.8], break: 'along', flat: 0.8 },
   'plaster-smooth': { source: 'painted_plaster_wall', size: [2.6, 2.6], break: 'turn', flat: 0.8, clean: 0.8 },
