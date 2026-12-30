@@ -32,7 +32,7 @@ The map's outline (name "Universeum" in `buildings.json`) has the wing and the b
 - Centre about (1386,1328). **27.5 m across** (w; 27 m measured from above). A geodesic sphere, cut off below: about 21 to 22 m of its height show in the photo.
 - **Flat triangles**: an icosahedron with every side halved once, corners pushed out to the sphere. With 27.5 m across that gives **sides of 7.5 m from a corner where five meet, 8.5 m between corners where six meet**. Black strips along every edge, about 0.3 m wide (a).
 - **Each triangle is clad in small cedar shingles in level rows**, grey-brown: `#c8c3bc` in sun, `#7f7e7e` in shade, `#8f7f74` and browner underneath where no rain comes. No glass in it. From above it looks pale grey-green, `#c3c5b5`, so that it could be taken for glass: it is not. The frame is glulam (w).
-- Its foot is hidden behind the wing. The wing's top edge is **level** (it only seems to fall in the photo); east of a fold below the ball the south wall **rises to a sharp point** in the south-east, with a slope of the same shingles behind it.
+- In the west its foot is hidden behind the wing; in the east one sees it sit down into a slope of the same shingles. The wing's top edge is **level** (it only seems to fall in the photo); east of a fold below the ball the south wall **rises to a sharp point** in the south-east, in front of that slope.
 
 **The wing** along the south
 - About 60 x 6.5 m, from (1315,1314) to (1372,1334), over it a flat **rust-brown planted roof**, `#685949`. A strip like it, 22 x 4 m, runs along the glass hall's east side, (1335,1291) to (1328,1313).
