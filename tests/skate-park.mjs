@@ -5,6 +5,7 @@ import { pointInRing } from '../src/core/geo.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 import skatePark from '../src/features/skate-park.js';
+import { PARK_GROUND } from '../src/yards/park-ground.js';
 import { CONCRETE } from '../src/yards/skate-park-edge.js';
 
 let failed = 0;
@@ -13,14 +14,17 @@ const check = (name, ok, detail) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${nam
 const data = new URL('../public/data/', import.meta.url), json = (name) => JSON.parse(readFileSync(new URL(name, data), 'utf8'));
 const packed = (name) => { const b = readFileSync(new URL(name, data)); return inflate(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const field = terrainField(json('terrain.json'), await packed('terrain.bin'), await packed('terrain-fine.bin'));
-const jobs = [], updates = [], colliders = [];
+const updates = [], SUNK = 0.3;
 let raised;
-const ctx = {
-  THREE, terrain: field, mode: 'ride', player: { position: new THREE.Vector3(1272, 0, 538) }, scene: new THREE.Scene(), stats: {}, materials: { cover: (m) => m }, load: async (name) => json(`${name}.json`), background: (_, job) => jobs.push(job),
-  onUpdate: (fn) => updates.push(fn), addCollider: (ring) => colliders.push(ring), raiseGround: (fn, box) => { raised = { fn, box }; },
-};
-skatePark.init(ctx);
-await Promise.all(jobs);
+const world = (load) => ({
+  THREE, terrain: field, scene: new THREE.Scene(), stats: {}, posts: [], materials: { cover: (m) => m }, load, onUpdate: (fn) => updates.push(fn), raiseGround: (fn, box) => { raised = { fn, box }; },
+  sunkAt: () => SUNK, mode: 'ride', player: { position: new THREE.Vector3(1272, 0, 538) },
+});
+const broken = world(() => Promise.reject(new Error('gone')));
+const said = await skatePark.init(broken).then(() => '', (err) => err.message);
+check('without its file the ground stays shut', said === 'gone' && !broken.groundHoles && !broken.terraceAt, said || 'no error');
+const ctx = world(async (name) => json(`${name}.json`));
+await skatePark.init(ctx);
 updates.forEach((fn) => fn(0));
 const flat = CONCRETE.flat(), at = (x, z) => raised.fn(x, z, field.heightAt(x, z)), { box } = raised;
 
@@ -49,6 +53,9 @@ check('no step up to it or down from it', worst.d < 0.25, `at most ${worst.d.toF
 
 const outside = ctx.groundHoles.flatMap((h) => [0, 2, 4, 6].map((i) => [h[i], h[i + 1]])).filter(([x, z]) => !pointInRing(x, z, flat));
 check('the ground is only open under the concrete', !outside.length, outside.slice(0, 3).join('; ') || `${ctx.groundHoles.length} pieces`);
-const loose = colliders.filter((r) => !pointInRing((r[0] + r[4]) / 2, (r[1] + r[5]) / 2, flat));
-check('the ledges stand on it', colliders.length === 3 && !loose.length, `${colliders.length} of them`);
+const { items, parts } = ctx.posts[0], loose = items.flatMap((it) => parts(it).flatMap(([ax, , bx]) => [ax, bx].map((a) => [it.x + a * Math.cos(it.rot), it.z - a * Math.sin(it.rot)]))).filter(([x, z]) => !pointInRing(x, z, flat));
+check('the ledges stand on it', items.length === 3 && !loose.length, `${items.length} of them`);
+check('wheels and feet are not lowered to the ground of the map', ctx.sunkAt(1272, 538) === 0 && ctx.sunkAt(1230, 538) === SUNK, `${ctx.sunkAt(1272, 538)} m in it`);
+const YARD = PARK_GROUND.find(([, ring]) => ring.some(([x, z]) => Math.hypot(x - 1249.4, z - 575) < 0.1))[1], over = YARD.filter(([x, z]) => pointInRing(x, z, flat) && pointInRing(x + 0.3, z - 0.3, flat) && pointInRing(x - 0.3, z + 0.3, flat));
+check('the yard beside it reaches no more than a hand onto it', !over.length, `${YARD.length} corners`);
 process.exit(failed ? 1 : 0);

@@ -12,29 +12,33 @@ const SLAB = [1257.2, 533, 1.7, 2.4, 0.04, -0.12];
 export default {
   name: 'skate-park',
   order: 9.5, // before the streets and what grows; terrain-trenches.js opens the ground
-  init(ctx) {
+  async init(ctx) {
     if (!ctx.terrain) return;
     const { THREE: T } = ctx, flat = CONCRETE.flat(), within = (x, z) => pointInRing(x, z, flat);
+    const data = await ctx.load('skate-park'), { box, at } = heights(data); // first: without it the ground stays shut
     (ctx.groundHoles ??= []).push(...holes(T));
     const others = ctx.terraceAt;
     ctx.terraceAt = (x, z) => !!others?.(x, z) || within(x, z); // nothing grows here
-    ctx.background('skate-park', ctx.load('skate-park').then((data) => {
-      const { box: b, at } = heights(data), mesh = new T.Mesh(shape(T, data), ctx.materials.cover(new T.MeshLambertMaterial({ color: '#98958b' }), 'concrete'));
-      const parts = [...LEDGES, SLAB].map((b) => [follow(new T.BoxGeometry(b[2], 1, b[3], Math.ceil(b[2] * 2)), at, b), '#83817a']);
-      const blocks = new T.Mesh(model(T, parts), new T.MeshLambertMaterial({ vertexColors: true }));
-      Object.assign(mesh, { name: 'skate-park', receiveShadow: true, castShadow: true });
-      Object.assign(blocks, { name: 'skate-park-blocks', receiveShadow: true, castShadow: true });
-      ctx.scene.add(mesh, blocks);
-      ctx.groundLaid = (ctx.groundLaid ?? 0) + 1; // terrain-grass.js looks again
-      for (const [x, z, long, wide, , turn] of LEDGES) { const c = Math.cos(turn), s = Math.sin(turn); ctx.addCollider([[-1, -1], [1, -1], [1, 1], [-1, 1]].flatMap(([u, v]) => { const a = (u * long) / 2, o = (v * wide) / 2; return [x + a * c + o * s, z - a * s + o * c]; }), 'landmark'); }
-      let raised = false; // from the first frame on, when everything on the ground has been laid on the ground of the map
-      ctx.onUpdate(() => {
-        if (!raised) { raised = true; ctx.raiseGround((x, z, h) => (within(x, z) ? at(x, z) : h), b); }
-        const p = ctx.player.position; // bike.js lifts it over a kerb bit by bit: at speed its wheels would sink into the steepest banks
-        if (ctx.mode === 'ride' && p.x > b.minx && p.x < b.maxx && p.z > b.minz && p.z < b.maxz && within(p.x, p.z)) p.y = Math.max(p.y, at(p.x, p.z));
-      });
-      ctx.stats.skatePark = { triangles: data.t.length / 3 };
-    }));
+    const mesh = new T.Mesh(shape(T, data), ctx.materials.cover(new T.MeshLambertMaterial({ color: '#98958b' }), 'concrete'));
+    const parts = [...LEDGES, SLAB].map((b) => [follow(new T.BoxGeometry(b[2], 1, b[3], Math.ceil(b[2] * 2)), at, b), '#83817a']);
+    const blocks = new T.Mesh(model(T, parts), new T.MeshLambertMaterial({ vertexColors: true }));
+    Object.assign(mesh, { name: 'skate-park', receiveShadow: true, castShadow: true });
+    Object.assign(blocks, { name: 'skate-park-blocks', receiveShadow: true, castShadow: true });
+    ctx.scene.add(mesh, blocks);
+    ctx.groundLaid = (ctx.groundLaid ?? 0) + 1; // terrain-grass.js looks again
+    ctx.posts.push({ kind: 'barrier', items: LEDGES.map(([x, z, long, wide, , rot]) => ({ x, z, long, wide, rot })), parts: ({ long, wide }) => { const a = (long - wide) / 2; return [[-a, 0, a, 0, wide / 2]]; } });
+    let raised = false; // from the first frame on, when everything on the ground has been laid on the ground of the map
+    ctx.onUpdate(() => {
+      if (!raised) {
+        raised = true;
+        ctx.raiseGround((x, z, h) => (within(x, z) ? at(x, z) : h), box);
+        const sunk = ctx.sunkAt; // landuse.js still knows the flat ground of the map, which is open here: wheels and feet would go by it
+        if (sunk) ctx.sunkAt = (x, z) => (within(x, z) ? 0 : sunk(x, z));
+      }
+      const p = ctx.player.position; // bike.js lifts it over a kerb bit by bit: at speed its wheels would sink into the steepest banks
+      if (ctx.mode === 'ride' && p.x > box.minx && p.x < box.maxx && p.z > box.minz && p.z < box.maxz && within(p.x, p.z)) p.y = Math.max(p.y, at(p.x, p.z));
+    });
+    ctx.stats.skatePark = { triangles: data.t.length / 3 };
   },
 };
 

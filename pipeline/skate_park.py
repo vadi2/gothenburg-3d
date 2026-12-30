@@ -4,7 +4,7 @@ Usage: python3 -I pipeline/skate_park.py public/data data-raw    (needs numpy, s
 Source: Göteborgs Stad, Höjdmodell 2022, CC0, no account needed: one height every 0.5 m. The outline of the terraces: read off the city's aerial photo of 2025 (CC0).
 1. skate-park.json: the concrete as triangles, "p" x, z, height in cm for each corner, "t" three corners a triangle; src/features/skate-park.js draws it and lets the bike ride on it.
 2. terrain-fine.bin: the ground round it gets its measured height, in steps of 3.2 m. level_streets.py writes that whole file and runs this at its end.
-3. park-walls.json: the four edges of the terraces.
+3. park-walls.json: the four edges of the terraces. park_walls.py writes that whole file: run this after it.
 Running it again changes nothing.
 """
 import json, pathlib, sys, urllib.request
