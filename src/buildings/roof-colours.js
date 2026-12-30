@@ -22,3 +22,10 @@ export function colourRoofs(buildings, { roofs }) {
   }
   return n;
 }
+
+/** The colour of a shed's roof that lay in the shade of the houses round its yard when the photo was taken, as it would be in the sun: up to 1.7 times as bright,
+ * and without the blue that the sky gives to shade. From 96 of 255 up a colour stays as read. Whether a dark roof lay in the shade or is dark is not known: black felt becomes dark grey. */
+export function outOfShade(hex) {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), shade = Math.min(1, Math.max(0, (96 - Math.max(...c)) / 24));
+  return `#${c.map((v, i) => Math.round(v * (1 + shade * (1.7 * [1.12, 1, 0.9][i] - 1))).toString(16).padStart(2, '0')).join('')}`;
+}
