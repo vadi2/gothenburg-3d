@@ -24,8 +24,9 @@ export const C = {
 export const KIND = {
   rubble: 34, rubbleDark: 34, yellow: 1, yellowDark: 1, brick: 1, brickDark: 1, granite: 2, graniteDark: 2, step: 8, concrete: 40, tile: 3, slate: 4, copper: 5, ochre: 6, trim: 6, wood: 7, lap: 39, battens: 71, bronze: 16, bronzeDark: 16, glass: 9, cabGlass: 9, rim: 10, spoke: 10, water: 11, gold: 12,
   // concrete is for paint(): cast against boards, where `step` is cut stone and what else has no pattern
+  // painted is for paint() too: joinery in the colour of the plaster around it, smooth, and in the same light at night
   // lap and battens are for paint() too: a painted wooden wall of level boards, or of upright ones with a strip over every joint
-  roofing: 18, paving: 19, enamel: 20, handmade: 21, brickLit: 22, smooth: 13, steel: 13, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
+  roofing: 18, paving: 19, enamel: 20, handmade: 21, brickLit: 22, smooth: 13, painted: 38, steel: 13, pane: 14, paneLit: 15, paneRoom: 17, // for paint(): window panes that mirror the street; at night dark, lit, or lit with a furnished room behind
 };
 const KIND_OF = new Map(Object.entries(KIND).map(([k, v]) => [C[k], v]));
 /** Register a colour of your own with the pattern of a palette entry: `paint('#c9ab78', 'brick')`. Returns the colour to draw with: the pattern hangs on it,
@@ -292,7 +293,7 @@ float sCoat = 0.0; // how much a plain colour looks like painted render
 // boards. Only "concrete" and "paving" get that one.
 int photoOf(vec3 c) {
   int k = int(vKind + 0.5);
-  return k == 1 ? (abs(vPane - 4.0) < 0.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 3) : k == 6 ? 3 : k == 8 ? (abs(vPane - 1.0) < 0.5 ? 4 : 3) : k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
+  return k == 1 ? (abs(vPane - 4.0) < 0.5 ? -1 : c.g > 0.62 * c.r ? 0 : 1) : k == 2 ? (abs(vPane - 1.0) < 0.5 ? 2 : 3) : k == 6 ? (vPane > 0.5 ? -1 : 3) : k == 8 ? (abs(vPane - 1.0) < 0.5 ? 4 : 3) : k == 19 ? 4 : k == 3 ? 5 : k == 7 ? 6 : -1;
 }
 float sHash(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
 float sNoise(vec2 p) {
@@ -418,10 +419,10 @@ vec3 drawn(vec3 c) {
     return sBlocks(c * (0.86 + 0.2 * sNoise(p * 1.7 + 60.0) + 0.08 * vein) * mix(vec3(1.0), vec3(1.04, 0.99, 0.9), sNoise(p * 0.6 + 20.0)), p, vec2(1.7, 0.92), 0.012, 0.24, c * 0.6, px);
   }
   if (k == 2) return sBlocks(c * (0.94 + 0.12 * sNoise(p * 6.0)), p, vec2(1.05, 0.48), 0.035, 0.3, c * 0.5, px);
-  if (k == 3) { // tiles from several firings, replaced here and there, and moss creeping up from the eaves
+  if (k == 3) { // tiles from several firings, replaced here and there, and a breath of moss
     float close = 1.0 - smoothstep(0.2, 0.6, max(px.x / 0.24, px.y / 0.36)), one = sHash(floor(p / vec2(0.24, 0.36) + 0.5) + 71.0) - 0.5;
     c *= 1.0 + 0.34 * one * close + 0.3 * (sNoise(p * vec2(0.7, 0.35) + 13.0) - 0.5);
-    c = mix(c, vec3(0.09, 0.095, 0.055), 0.4 * smoothstep(0.55, 0.85, sNoise(p * vec2(1.1, 0.5) + 51.0)));
+    c = mix(c, vec3(0.09, 0.095, 0.055), 0.12 * smoothstep(0.55, 0.85, sNoise(p * vec2(1.1, 0.5) + 51.0)));
   }
   if (k == 3) return c * (1.0 - 0.34 * sLine(p.y, 0.36, 0.08, px.y) - 0.2 * sLine(p.x, 0.24, 0.05, px.x));
   if (k == 4 && vPane > 0.5) { // sheets of metal laid on the diagonal, with folded seams that catch the light
@@ -429,11 +430,11 @@ vec3 drawn(vec3 c) {
     return c * mix(0.93 + 0.14 * sHash(floor(q / 0.65) + 17.0), 1.0, smoothstep(0.1, 0.4, w)) * (1.0 + 0.4 * max(sLine(q.x, 0.65, 0.045, w), sLine(q.y, 0.65, 0.045, w)));
   }
   if (k == 4) return sBlocks(c, p, vec2(0.36, 0.3), 0.03, 0.3, c * 0.5, px);
-  if (k == 5 && vPane > 0.5) { // ribbed sheet, one rib each 0.3 m: bright crests, dark troughs, streaks of dirt; from afar only the average
+  if (k == 5 && vPane > 0.5) { // ribbed sheet, one rib each 0.3 m: bright crests, dark troughs; from afar only the average
     float u = abs(fract(p.x / 0.3) - 0.5) * 2.0, far = smoothstep(0.16, 0.5, px.x / 0.3);
-    return c * mix(mix(1.1, 0.62, smoothstep(0.52, 0.76, u)), 0.93, far) * (0.93 + 0.14 * sNoise(vec2(p.x * 1.9, p.y * 0.16) + 9.0));
+    return c * mix(mix(1.1, 0.62, smoothstep(0.52, 0.76, u)), 0.93, far) * (0.98 + 0.04 * sNoise(vec2(p.x * 1.9, p.y * 0.16) + 9.0));
   }
-  if (k == 5) return c * (1.0 - 0.3 * sLine(p.x, 0.62, 0.06, px.x)) * (0.9 + 0.2 * sNoise(vec2(p.x * 2.2, p.y * 0.3) + 9.0));
+  if (k == 5) return c * (1.0 - 0.3 * sLine(p.x, 0.62, 0.06, px.x)) * (0.97 + 0.06 * sNoise(vec2(p.x * 2.2, p.y * 0.3) + 9.0));
   if (k == 6) { // lime plaster: coats of slightly different age, chalky where the sun has bleached it, and a fine grain
     float coat = 0.6 * sNoise(p * vec2(0.3, 0.42) + 60.0) + 0.4 * sNoise(p * 1.4 + 5.0);
     c = mix(c, dot(c, vec3(0.34)) * vec3(1.06, 1.0, 0.9), 0.34 * smoothstep(0.4, 0.75, coat));
@@ -487,20 +488,21 @@ vec3 boarded(vec3 c, vec2 p) {
 }
 vec3 surface(vec3 c) {
   int k = int(vKind + 0.5);
-  if (sCoat > 0.0) { // clouds, and what the rain has left
+  if (sCoat > 0.0) { // clouds, and a little of what the rain has left
     vec2 p = vSurf;
     float cloud = sNoise(p * 0.45 + 40.0);
     c *= 1.0 + 0.1 * sCoat * (cloud - 0.5);
-    c *= 1.0 - 0.13 * sCoat * smoothstep(0.35, 0.8, 0.5 * cloud + 0.25 * sNoise(vec2(p.x * 4.3 + 3.0 * cloud, p.y * 0.5)) + 0.25 * sNoise(p * vec2(7.0, 5.0)));
+    c *= 1.0 - 0.04 * sCoat * smoothstep(0.35, 0.8, 0.5 * cloud + 0.25 * sNoise(vec2(p.x * 4.3 + 3.0 * cloud, p.y * 0.5)) + 0.25 * sNoise(p * vec2(7.0, 5.0)));
     return c * mix(vec3(1.0), sPhoto.tint, photoOn);
   }
+  if (k == 6 && vPane > 0.5) return c; // kind 38: painted wood
   if (k == 0 || (k > 8 && k < 16) || k == 20) return drawn(c);
   vec2 p = vSurf;
   c *= 0.91 + 0.18 * sNoise(p * 0.45 + 40.0); // weathering
-  if (k != 3 && k != 4 && vWall > 0.45 && vWall < 0.65) { // upright walls: rain streaks, and splashed dirt near the ground
+  if (k != 3 && k != 4 && vWall > 0.45 && vWall < 0.65) { // upright walls: a trace of rain streaks, and of splashed dirt near the ground. These are the houses people know, and well kept
     float streak = sNoise(vec2(p.x * 2.6, p.y * 0.11)) * sNoise(vec2(p.x * 0.5 + 9.0, p.y * 0.2 + 3.0));
     float foot = exp(-max(vSpot.y - 0.6, 0.0) * 0.9) * (0.5 + sNoise(p * 1.7));
-    c *= 1.0 - (k == 1 ? 1.0 : 0.6) * vec3(0.26, 0.28, 0.32) * smoothstep(0.2, 0.8, streak) * smoothstep(1.0, 4.0, vSpot.y) - vec3(0.16, 0.18, 0.21) * foot;
+    c *= 1.0 - (k == 1 ? 1.0 : 0.6) * vec3(0.05, 0.055, 0.065) * smoothstep(0.2, 0.8, streak) * smoothstep(1.0, 4.0, vSpot.y) - vec3(0.05, 0.055, 0.065) * foot;
   }
   if (k == 1 && abs(vPane - 5.0) < 0.5) { // kind 161: red walls with two dark courses in every six
     float near = 1.0 - smoothstep(0.2, 0.6, fwidth(vSpot.y)), course = fract(vSpot.y / 0.62);
@@ -511,7 +513,7 @@ vec3 surface(vec3 c) {
   if (k == 6 || k == 8 || k == 19 || (k == 2 && abs(vPane - 1.0) > 0.5)) return drawn(c) * mix(vec3(1.0), sPhoto.tint, photoOn); // the photo has the grain, not the joints
   vec3 real = c * sPhoto.tint;
   if (k == 1) real *= mix(vec3(1.05, 1.02, 0.99), vec3(0.8, 0.78, 0.81), 0.8 * sNoise(p * vec2(0.4, 0.6) + 20.0) * (0.3 + sNoise(p * vec2(1.5, 3.2) + 5.0))); // batches from different kilns
-  if (k == 3) real = mix(real, vec3(0.09, 0.095, 0.055), 0.4 * smoothstep(0.55, 0.85, sNoise(p * vec2(1.1, 0.5) + 51.0))); // moss
+  if (k == 3) real = mix(real, vec3(0.09, 0.095, 0.055), 0.12 * smoothstep(0.55, 0.85, sNoise(p * vec2(1.1, 0.5) + 51.0))); // moss
   return photoOn < 1.0 ? mix(drawn(c), real, photoOn) : real;
 }
 // Roughness and metalness. Glass counts as a dim mirror: what shows in a pane by day is the sky, hardly the room.
@@ -531,7 +533,7 @@ vec2 surfaceFinish(inout vec3 c) {
   if (k == 7 || k == 10) return vec2(0.55 * wet, 0.0);
   if (k == 3 || k == 4) return vec2(0.8 * wet, 0.0);
   if (k == 2 || k == 8 || k == 19) return vec2((k == 2 && vPane > 1.5 ? 0.6 : 0.88) * wet, 0.0);
-  return vec2(k == 0 || k == 13 ? 0.7 : 1.0, 0.0);
+  return vec2(k == 0 || k == 13 || (k == 6 && vPane > 0.5) ? 0.7 : 1.0, 0.0);
 }
 // Water mirrors the sky more the lower you look. In rain stone darkens, and level stone shines.
 vec3 wetLook(vec3 c, vec3 n, vec3 v, float up) {

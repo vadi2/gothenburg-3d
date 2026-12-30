@@ -51,11 +51,13 @@ const BANKS = [
 const EVERGREEN = [[-1949, 200, -1941, 203.5, -1934, 196, -1927, 182, -1921, 172, -1916, 160, -1909, 145.5, -1912, 146, -1922, 161, -1932, 174, -1942, 190]];
 // Lilac left to grow, in the cathedral's yard: along the gravel to its front, and round the church (docs/reference/landmarks-compared.md).
 const LILACS = [
-  [-162, 293, -151, 292, -143, 290, -133, 286, -124, 285, -118, 285, -118, 277, -132, 280, -162, 289], // north of the gravel
-  [-173, 298.5, -154, 301.5, -150, 303.5, -149.5, 310, -160, 334, -163, 334, -169, 317], // south of it
-  [-141, 312, -138, 310.5, -128, 317.5, -122, 318.5, -119.5, 320, -119, 328, -133, 332, -154, 338], // between it and Kyrkogatan
-  [-105, 317.5, -96, 320, -90, 322, -116, 329, -116, 319], // under the south wall
-  [-85, 269, -74, 275, -66, 274, -58, 269, -62, 262], // by the choir
+  [-164, 290, -163, 285, -158, 281.5, -153.5, 284, -153.5, 291, -158, 294, -163, 294], // north of the gravel
+  [-154, 293.8, -154, 291.4, -146, 290.6, -135, 290.4, -138.5, 293.6],
+  [-150, 288, -140, 288.5, -131, 285.5, -126, 280, -125.5, 276.5, -131, 276, -139, 279, -140, 284],
+  [-158, 299, -150, 300.5, -148.5, 305, -150, 316, -158, 317, -157, 306], // south of it
+  [-147, 304.5, -141, 308.5, -138, 314, -138, 322, -146, 330, -152, 331, -150, 317],
+  [-126, 314, -121, 313.5, -119.5, 319, -126, 321.8],
+  [-80, 266, -78, 261, -73, 259.5, -68, 261.5, -67.5, 266, -71, 268.5, -76, 268.5], // by the choir
 ];
 const BY_HAND = [...WOODS, ...HOLLOWS, ...BANKS, ...EVERGREEN]; // the outlines read off the photo by eye go before those of pipeline/slope_soil.py
 const CLINGING = WOODS[0]; // Skansberget: here every other bush may stand on rock as well, mapped or steep, and on BANKS and EVERGREEN all may. Elsewhere none does

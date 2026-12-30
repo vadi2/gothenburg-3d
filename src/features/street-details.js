@@ -16,7 +16,8 @@ import { ROAD_Y, CYCLE_Y, PATH_Y } from './roads.js';
 import { model, box, cyl } from './street-models.js';
 import * as fine from './street-models-fine.js';
 import { SLAB_JOINTS } from './street-surfaces.js';
-import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
+import { createWear, pavementTexture, LIFT, PAVE } from './street-wear.js';
+import { miter } from '../core/ribbons.js';
 import { paintLaneBikes, paintPathSymbols } from '../core/bike-lanes.js';
 import { crossingPoints } from '../core/crossings.js';
 import { chevrons, ofHighway } from '../traffic/chevrons.js';
@@ -395,8 +396,8 @@ function bridgeOver(ctx, x, z) {
   const on = ctx.bridges?.deckUnder(x, z);
   return on && !on.piece.d.land && (on.wedge || on.y - ctx.groundAt(x, z) > RAISED) && streetY(ctx, x, z) === on.y ? on : null;
 }
-/** Height below the paving. It stays on the ground beside a ramp, up to its wall, and doesn't climb it. */
-const paveY = (ctx, x, z) => { const on = bridgeOver(ctx, x, z); return on && !ctx.bridges.inWater(x, z) ? ctx.groundAt(x, z) : streetY(ctx, x, z); };
+/** Height below the paving. It stays on the ground beside a ramp, up to its wall, and doesn't climb it; and under a landmark's terrace, which has a floor of its own. */
+const paveY = (ctx, x, z) => { if (ctx.terraceAt?.(x, z)) return ctx.bareAt(x, z); const on = bridgeOver(ctx, x, z); return on && !ctx.bridges.inWater(x, z) ? ctx.groundAt(x, z) : streetY(ctx, x, z); };
 /** Is the ground at x,z held back by a wall (pipeline/sharp_steps.py), more than a metre above what y() gives? */
 const heldBack = (ctx, x, z, y) => !!ctx.terrain && onSharp(ctx.terrain, x, z) && ctx.terrain.heightAt(x, z) > y() + 1;
 /** paveY() `d` metres from the middle of the street, on the side of ex, ez, whose kerb is hw from it: paving that reaches into a wall that holds the ground back stays as low as its kerb. */
