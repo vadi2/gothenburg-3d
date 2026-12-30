@@ -36,7 +36,7 @@ function build(p, f, drop) {
   // The body in its layers, with the tower in front of the corner.
   for (const [s0, s1, hex] of [[null, 2, GRANITE], [2, 5.1, BLOCKS], [5.1, 14.3, PLASTER], [14.3, EAVE, TRIM]]) { for (const e of edges(RING).slice(0, 3)) f.quad(hex, [e.a[0], s0 === null ? foot : Y(s0), e.a[1]], [e.b[0], s0 === null ? foot : Y(s0), e.b[1]], [e.b[0], Y(s1), e.b[1]], [e.a[0], Y(s1), e.a[1]], [e.n[0], 0, e.n[1]]); f.walls(shaft, s0 === null ? foot : Y(s0), Y(s1), hex); }
   for (const e of edges(RING).slice(3)) field(f, along(e), YARD, 0, e.len, foot, Y(BACK));
-  for (const [s0, s1, d, hex] of [[1.95, 2.1, 0.08, GRANITE], [5, 5.3, 0.16, TRIM], [5.3, 5.55, 0.08, TRIM], [6, 6.2, 0.08, TRIM], [10.45, 10.75, 0.14, TRIM], [14.05, 14.25, 0.1, TRIM], [14.8, 15, 0.45, TRIM], [15, 15.25, 0.6, TRIM]]) {
+  for (const [s0, s1, d, hex] of [[2.2, 2.35, 0.08, GRANITE], [5, 5.3, 0.16, TRIM], [5.3, 5.55, 0.08, TRIM], [6, 6.2, 0.08, TRIM], [10.45, 10.75, 0.14, TRIM], [14.05, 14.25, 0.1, TRIM], [14.8, 15, 0.45, TRIM], [15, 15.25, 0.6, TRIM]]) {
     course(P, hex, 0, WEST.len, s0, s1, d); course(Q, hex, 0, SOUTH.len, s0, s1, d); f.band(shaft, Y(s0), Y(s1), d * (d > 0.4 ? 0.6 : 1), hex);
   }
   // Joints of the blocks below, brackets under the eaves.
@@ -54,7 +54,7 @@ function build(p, f, drop) {
   const quoins = (F, t, w = 0.7) => { for (const i of range(18)) { const u = (i % 2 ? 0.36 : 0.5) * w; course(F, QUOIN, t - u, t + u, 5.6 + 0.47 * i, 6.03 + 0.47 * i, 0.07); } };
 
   // The western street: five windows, the first beyond a strip of blocks, the door under the third.
-  for (const t of W_AXES) { upper(P, t, 'point'); if (t !== DOOR) win(P, t, 2.25, 1.35, 1.95, { arch: 0.3, fw: 0.24 }); }
+  for (const t of W_AXES) { upper(P, t, 'point'); if (t !== DOOR) win(P, t, 2.5, 1.35, 1.7, { arch: 0.3, fw: 0.24 }); }
   quoins(P, 4); quoins(P, 0.3, 0.55);
   { const [x, , z] = P(DOOR, 0, 0), y = p.ground(x + P.n[0] * 0.6, z + P.n[2] * 0.6) + 0.03; // in the model's own height
     f.window(x, z, P.n[0], P.n[2], y, 1.7, Y(4.15) - y, { glass: OAK, door: true, frame: STONE, bar: OAK, fw: 0.3, out: 0.2, bars: [1, 1], thick: 0.05 });
@@ -62,7 +62,7 @@ function build(p, f, drop) {
     course(P, STONE, DOOR - 1.7, DOOR + 1.7, 4.5, 4.85, 0.55); crown(f, P, DOOR, 3.4, Y(4.85), 0.85, 0.5, STONE, STONE, 10); }
 
   // The square: one window, three close together, one more; wide shop windows below.
-  S_AXES.forEach((t, i) => { upper(Q, t, i % 4 ? 'flat' : 'round'); win(Q, t, 2.1, [1.9, 1.75, 1, 1.75, 1.35][i], 2.1, { arch: 0.35, fw: 0.2, bars: [i === 2 ? 1 : 2, 0] }); });
+  S_AXES.forEach((t, i) => { upper(Q, t, i % 4 ? 'flat' : 'round'); win(Q, t, 2.4, [1.9, 1.75, 1, 1.75, 1.35][i], 1.8, { arch: 0.35, fw: 0.2, bars: [i === 2 ? 1 : 2, 0] }); });
   quoins(Q, 4.6, 0.5); quoins(Q, 11.2, 0.5); quoins(Q, SOUTH.len - 0.3, 0.55);
 
   // Three windows on every floor of the tower.

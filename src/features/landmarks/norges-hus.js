@@ -44,7 +44,7 @@ function porch(f, P, t, w, deep, y, eave, tip) {
   const V = (u, h, d) => P(t + u, h, d), h = w / 2, o = 0.22;
   for (const s of [-1, 1]) {
     f.quad(TAR, V(s * h, y, 0), V(s * h, y, deep), V(s * h, eave, deep), V(s * h, eave, 0), P.u.map((v) => v * s)); f.quad(TAR, V(s * (h - 0.12), y, 0), V(s * (h - 0.12), y, deep), V(s * (h - 0.12), eave, deep), V(s * (h - 0.12), eave, 0), P.u.map((v) => -v * s));
-    ledge(f, P, BEAM, t + s * (h - 0.16) - 0.16, t + s * (h - 0.16) + 0.16, y, eave, deep + 0.06, deep - 0.2);
+    ledge(f, P, BEAM, t + s * (h - 0.14) - 0.16, t + s * (h - 0.14) + 0.16, y, eave, deep + 0.06, deep - 0.2);
     f.quad(SHINGLE, V(s * (h + o), eave, 0), V(s * (h + o), eave, deep + o), V(0, tip, deep * 0.35), V(0, tip, 0), [P.u[0] * s, 1, P.u[2] * s]);
   }
   f.tri(SHINGLE, V(-h - o, eave, deep + o), V(h + o, eave, deep + o), V(0, tip, deep * 0.35), [P.n[0], 1, P.n[2]]);
@@ -55,14 +55,15 @@ function porch(f, P, t, w, deep, y, eave, tip) {
 
 /** The bell tower that rides on the ridge: an open storey on four posts with crosses in the long sides, a gabled roof, a shaft and a spire of shingles. */
 function tower(p, f, x, z) {
+  const beam = (P, ...q) => { ledge(f, P, ...q); f.quad(q[0], P(q[1], q[3], q[6]), P(q[2], q[3], q[6]), P(q[2], q[4], q[6]), P(q[1], q[4], q[6]), P.n.map((v) => -v)); }; // seen from inside too, through the opening opposite
   const a = 1.15, b = 1.35, foot = Y(17), sill = Y(19.9), eave = Y(21.2), top = Y(23.4), V = (u, h, w) => [x + u, h, z + w];
   for (const s of [-1, 1]) for (const k of [-1, 1]) f.walls(rect(x + s * a - 0.15, x + s * a + 0.15, z + k * b - 0.15, z + k * b + 0.15), foot, eave - 0.2, BEAM);
   const E = edges(rect(x - a, x + a, z - b, z + b));
   for (const e of E) {
-    const P = along(e), m = e.len / 2; ledge(f, P, TAR, 0, e.len, sill - 0.28, sill, 0.08, -0.08); ledge(f, P, TAR, 0, e.len, eave - 0.45, eave - 0.18, 0.08, -0.08);
-    if (Math.abs(e.n[0]) > 0.9) { ledge(f, P, TAR, m - 0.17, m + 0.17, sill, eave, 0.09, -0.09); continue; }
+    const P = along(e), m = e.len / 2; beam(P, TAR, 0, e.len, sill - 0.28, sill, 0.08, -0.08); beam(P, TAR, 0, e.len, eave - 0.45, eave - 0.18, 0.08, -0.08);
+    if (Math.abs(e.n[0]) > 0.9) { beam(P, TAR, m - 0.17, m + 0.17, sill, eave, 0.09, -0.09); continue; }
     for (const [t0, t1] of [[0.15, e.len - 0.15], [e.len - 0.15, 0.15]]) p.limb(P(t0, Y(18.9), 0), P(t1, eave - 0.2, 0), 0.09, 0.09, BEAM, 4);
-    ledge(f, P, TAR, 0, e.len, Y(18.7), Y(18.95), 0.08, -0.08);
+    beam(P, TAR, 0, e.len, Y(18.7), Y(18.95), 0.08, -0.08);
   }
   p.ball(0.42, BELL, x, sill + 0.55, z);
   f.quad(BEAM, V(-a, eave - 0.02, -b), V(a, eave - 0.02, -b), V(a, eave - 0.02, b), V(-a, eave - 0.02, b), DOWN);
@@ -94,34 +95,36 @@ function build(p, f, drop) {
   for (const z of [MID - 2.75, MID + 2.75]) win(west, z, 10.5, 0.36, 1);
   win(south, 2.6, 10.5, 0.36, 1.1); win(south, 7.4, 10.2, 2.3, 2.35, { bars: [2, 1], thick: 0.05, fw: 0.1 }); win(south, 19, 10.3, 1.2, 1.6, { bars: [1, 1] });
   f.drain(south, 0.25, foot, EAVE - 0.2, { hex: IRON }); f.drain(south, 11.6, foot, EAVE - 0.2, { hex: IRON });
-  for (const [e, t, w, deep, floor, eave, tip] of [[west, Math.abs(MID - west.a[1]), 3, 1.45, Y(9.4), Y(11.8), Y(13)], [south, Math.abs(14.35 - south.a[0]), 3, 1.65, Y(9.45), Y(12.1), Y(13.4)]]) {
+  for (const [e, t, w, deep, floor, eave, tip] of [[west, Math.abs(MID - west.a[1]), 3, 1.15, Y(9.4), Y(11.8), Y(13)], [south, Math.abs(14.35 - south.a[0]), 3, 1.65, Y(9.45), Y(12.1), Y(13.4)]]) {
     const P = along(e); ledge(f, P, SOCLE, t - w / 2 - 0.1, t + w / 2 + 0.1, foot, floor, deep + 0.1); porch(f, P, t, w, deep, floor, eave, tip);
     f.window(...at(e, t), ...e.n, floor, 1.75, 2.1, { glass: TAR, bar: TAR, door: true, planks: true, frame: WHITE, fw: 0.07, out: 0.05, bars: [1, 0] });
-    p.steps(...at(e, t, deep + 0.1), ...e.n, w, floor - 0.02, 0.3);
+    p.steps(...at(e, t, deep + 0.1), ...e.n, w, floor - 0.02, 0.05);
   }
   tower(p, f, 7.5, MID);
   { const x = 15.6, z = -D + 0.1, r = rect(x - 0.65, x + 0.65, z - 0.45, z + 0.45); f.walls(r, Y(12.6), Y(18.7), CHIMNEY); f.band(r, Y(18.6), Y(18.75), 0.06, CHIMNEY); f.quad(BEAM, ...r.map(([a, b]) => [a, Y(18.72), b]), UP); f.band(r, Y(13.5), Y(13.75), 0.05, COPPER); }
 
   // The lower rooms north-east of it, under one flatter slope round the corner, and the small hipped wing in the east.
-  const X1 = 28.4, Z1 = -14.6, garden = walls(rect(17, X1 - IN, Z1 + IN, -8), LOW); eaves(f, garden.filter((e) => e.n[0] > 0.9 || e.n[1] < -0.9), LOW, 0.2);
+  const X1 = 28.4, Z1 = -14.6, garden = walls(rect(17, X1 - IN, Z1 + IN, -8), LOW, Y(9.95)); eaves(f, garden.filter((e) => e.n[0] > 0.9 || e.n[1] < -0.9), LOW, 0.2);
   S([X1, LOW, Z1], [17.9, LOW, Z1], [17.9, EAVE, -D], [W, EAVE, -D]); S([X1, LOW, -8.4], [X1, LOW, Z1], [W, EAVE, -D], [W, EAVE, -8.4]); cap(p, [X1, LOW, Z1], [W, EAVE, -D]);
+  f.tri(PLASTER, [17.95, LOW - 0.1, Z1 + 0.05], [17.95, LOW - 0.1, -D], [17.95, EAVE - 0.05, -D], [-1, 0, 0]); // its western end, over the eaves of the long wing
   const north = face(garden, 0, -1), east = face(garden, 1, 0);
   for (const x of [26, 22.6]) win(north, x, 10.3, 1.35, 1.3, { bars: [1, 1] });
-  win(north, 19.3, 9.45, 1.1, 2.1, { bars: [1, 1] }); win(east, -11.5, 10.3, 1.35, 1.3, { bars: [1, 1] });
-  f.block(22.65, Z1 + IN, 0, -1, 10, foot, Y(9.4), 2.7, TREAD);
-  { const q = rect(17.9, 27.4, -16.8, Z1 + 0.1), y = Y(12.05); f.walls(q, y - 0.16, y, WHITE); f.quad(SHEET, ...q.map(([a, b]) => [a, y, b]), UP); f.quad(WHITE, ...q.map(([a, b]) => [a, y - 0.16, b]), DOWN); for (const x of [18.6, 21.5, 24.4, 27.2]) f.walls(rect(x - 0.05, x + 0.05, -16.7, -16.6), Y(9.4), y - 0.16, WHITE); }
-  const e0 = -8.45, e1 = -2, X2 = 29.2, m = (e0 + e1) / 2, up = Y(16.9), side = walls(rect(22, X2 - IN, e0 + IN, e1 - IN), EAVE); eaves(f, side.filter((e) => e.n[0] > -0.9), EAVE);
+  win(north, 19.3, 9.77, 1.1, 2.1, { bars: [1, 1] }); win(east, -11.5, 10.3, 1.35, 1.3, { bars: [1, 1] });
+  f.block(22.65, Z1 + IN, 0, -1, 10, foot, Y(9.72), 2.7, TREAD);
+  { const q = rect(17.9, 27.4, -16.8, Z1 + 0.1), y = Y(12.05); f.walls(q, y - 0.16, y, WHITE); f.quad(SHEET, ...q.map(([a, b]) => [a, y, b]), UP); f.quad(WHITE, ...q.map(([a, b]) => [a, y - 0.16, b]), DOWN); for (const x of [18.6, 21.5, 24.4, 27.2]) f.walls(rect(x - 0.05, x + 0.05, -16.7, -16.6), Y(9.72), y - 0.16, WHITE); }
+  const e0 = -8.45, e1 = -2, X2 = 29.2, m = (e0 + e1) / 2, up = Y(16.9), side = walls(rect(22, X2 - IN, e0 + IN, e1 - IN), EAVE, Y(10.05)); eaves(f, side.filter((e) => e.n[0] > -0.9), EAVE);
   S([21, EAVE, e1], [X2, EAVE, e1], [X2 - 3.3, up, m], [21, up, m]); S([X2, EAVE, e0], [21, EAVE, e0], [21, up, m], [X2 - 3.3, up, m]); S([X2, EAVE, e1], [X2, EAVE, e0], [X2 - 3.3, up, m], [X2 - 3.3, up, m]);
   for (const [a, b] of [[[21, up, m], [X2 - 3.3, up, m]], [[X2, EAVE, e1], [X2 - 3.3, up, m]], [[X2, EAVE, e0], [X2 - 3.3, up, m]]]) cap(p, a, b);
   win(face(side, 1, 0), m, 10.3, 1.35, 1.3, { bars: [1, 1] });
-  { const y = Y(12.23), q = rect(23.2, 28.3, -2.2, 0.95), box = walls(rect(24.1, 28, -2.6, 0.6), y - 0.1, Y(9.6)); f.walls(q, y - 0.12, y, BEAM); f.quad(SHEET, ...q.map(([a, b]) => [a, y, b]), UP); f.quad(BEAM, ...q.map(([a, b]) => [a, y - 0.12, b]), DOWN); win(face(box, 0, 1), 26.6, 10.5, 0.8, 1.1, { bars: [1, 0] }); }
+  { const y = Y(12.23), q = rect(23.2, 28.3, -2.2, 0.95), box = walls(rect(24.1, 28, -2.6, 0.6), y - 0.1, Y(10.05)); f.walls(q, y - 0.12, y, BEAM); f.quad(SHEET, ...q.map(([a, b]) => [a, y, b]), UP); f.quad(BEAM, ...q.map(([a, b]) => [a, y - 0.12, b]), DOWN); win(face(box, 0, 1), 26.6, 10.5, 0.8, 1.1, { bars: [1, 0] }); }
 
   // The long wing to the north, and the taller house at its end.
   const L0 = 3.4, L1 = 17.9, TOP = Y(15.25), M = 10.65, Z2 = -29.5, Z3 = -39.5, T0 = 5.4, T1 = 20.1, MT = 11.1, HIGH = Y(17.35), Z4 = -43.4, Z5 = -38.2;
   const wing = walls(rect(L0 + IN, L1 - IN, Z3, -D + 1), LOW, Y(9.2)), street = face(wing, -1, 0), yard = face(wing, 1, 0);
   eaves(f, [street, yard], LOW, 0.12);
   S([L0, LOW, Z2], [L0, LOW, -8], [M, TOP, -8], [M, TOP, Z2]); S([L1, LOW, -8], [L1, LOW, Z2], [M, TOP, Z2], [M, TOP, -8]); cap(p, [M, TOP, -8.6], [M, TOP, Z2]);
-  { const k = (TOP - LOW) / (M - L0), y = LOW + (T0 + IN - L0) * k; S([L0, LOW, Z3], [L0, LOW, Z2], [T0 + IN, y, Z2], [T0 + IN, y, Z3]); }
+  { const k = (TOP - LOW) / (M - L0), y = LOW + (T0 + IN - L0) * k; S([L0, LOW, Z3], [L0, LOW, Z2], [T0 + IN, y, Z2], [T0 + IN, y, Z3]);
+    f.quad(PLASTER, [L0 + IN, LOW - 0.02, Z3], [T0 + IN, LOW - 0.02, Z3], [T0 + IN, y - 0.03, Z3], [L0 + IN, LOW + IN * k - 0.03, Z3], [0, 0, -1]); } // its northern end
   for (const i of range(6)) win(street, -11.6 - i * 0.72, 9.75, 0.52, 2, { bars: [0, 2] });
   for (const z of [-18.6, -21.8, -25, -28.2, -31.4]) {
     win(street, z, 9.75, 0.75, 2.1, { bars: [1, 2] }); win(street, z, 8.72, 0.7, 0.36, { bars: [1, 0], fw: 0.05 });
@@ -133,6 +136,7 @@ function build(p, f, drop) {
     const lo = Y(13.9), r = top - IN, y = HIGH - (r - MT) * slant - 0.06, l = HIGH - (MT - T0 - IN) * 0.4 - 0.06; f.quad(PLASTER, [T0 + IN, lo, z + n * 0.01], [MT, lo, z + n * 0.01], [MT, HIGH - 0.06, z + n * 0.01], [T0 + IN, l, z + n * 0.01], [0, 0, n]); f.quad(PLASTER, [MT, lo, z + n * 0.01], [r, lo, z + n * 0.01], [r, y, z + n * 0.01], [MT, HIGH - 0.06, z + n * 0.01], [0, 0, n]);
   }
   const E = (x) => HIGH - (x - MT) * slant, Z6 = Z2 + 0.2;
+  { const z = Z5 - IN + 0.01, a = L1 - IN, b = T1 - IN; f.quad(PLASTER, [a, Y(13.9), z], [b, Y(13.9), z], [b, E(b) - 0.04, z], [a, E(a) - 0.04, z], [0, 0, 1]); }
   S([T0, W0, Z4], [T0, W0, Z6], [MT, HIGH, Z6], [MT, HIGH, Z4]); S([L1, E(L1), Z6], [L1, E(L1), Z5], [MT, HIGH, Z5], [MT, HIGH, Z6]); S([T1, E(T1), Z5], [T1, E(T1), Z4], [MT, HIGH, Z4], [MT, HIGH, Z5]); cap(p, [MT, HIGH, Z6], [MT, HIGH, Z4]);
   const tw = face(tall, -1, 0), te = face(tall, 1, 0), tn = face(tall, 0, -1);
   { const P = along(tw); field(f, P, PLASTER, 0, tw.len, Y(14.6), W0, 0); ledge(f, P, TAR, 0, tw.len, W0 - 0.14, W0, IN); for (const e of [te]) { const Q = along(e), y = E(L1) - 0.02; field(f, Q, PLASTER, 0, e.len, Y(14.6), y, 0); ledge(f, Q, TAR, 0, e.len, y - 0.14, y, IN); } const e = face(end, 1, 0), Q = along(e), y = E(T1) - 0.02; field(f, Q, PLASTER, 0, e.len, Y(13.9), y, 0); ledge(f, Q, TAR, 0, e.len, y - 0.14, y, IN); }
@@ -142,4 +146,4 @@ function build(p, f, drop) {
   for (const x of [8, 12, 16]) for (const y of [10.1, 12.8]) win(tn, x, y, 1.35, 1.25, { bars: [1, 1] });
 }
 
-export default [{ name: 'Norges Hus', at: [1155, 500], also: [[1148, 480]], origin: [1140.8, 508.9], heading: 7.13, sea: SEA, door: [0, MID], hall: true, build }];
+export default [{ name: 'Norges Hus', at: [1155, 500], also: [[1148, 480]], origin: [1140.8, 508.9], heading: 7.13, sea: SEA, door: [0, MID], hall: true, solids: [rect(-0.8, IN, MID - 1.5, MID + 1.5), rect(2.5, 3.9, -38.5, -36.7)], build }];
