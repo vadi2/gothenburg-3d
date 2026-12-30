@@ -169,7 +169,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | volvo-hall | goteborg.com guides (`world-of-volvo-photo-rasmus-hjortshoj_0004`) | Rasmus Hjortshøj, © | 2023 or 2024 (a) | World of Volvo across the river | 1722,1922 / 95 (a) |
 | majorna-shop | goteborg.com guides (`Majorna-fran-forr`) | not named, © | not known | A shop for old things in Majorna | about -2822,2340 (a) |
 | slottsberget-lane | goteborg.com guides (`Lindholmen_Klara-Hammerth_2504-6`) | Klara Hammerth, © | Apr 2025 (a) | A lane on Slottsberget, Karlatornet at its end | not placed |
-| haga-banners | goteborg.com guides (`Haga_House-of-Vision_2309_07`) | House of Vision, © | Sep 2023 (a) | Haga Nygata with flags across the street | not placed |
+| haga-banners | goteborg.com guides (`Haga_House-of-Vision_2309_07`) | House of Vision, © | Sep 2023 (a) | Haga Nygata with flags across the street; left the grey boards of no. 15, right the Dickson house Löjtnanten | about -600,970 / 283 (a) (placed 30 December) |
 | linne-south | goteborg.com guides (`Linnegatan_Happy-Visuals_1911_11`) | Happy Visuals, © | 2019 (a), summer | Linnégatan from Järntorget towards the hill | -889,930 / 193 (a) |
 | pond-restaurant | goteborg.com guides (`Slottsskogen_Happy-Visuals_1911_51`) | Happy Visuals, © | Nov 2019 (a) | The big pond and the restaurant | -1235,2574 / 161 (a) |
 | police-cottage | goteborg.com guides (`Slottskogen_Klara-Hammerth_2505-7`) | Klara Hammerth, © | May 2025 (a) | The old police station in Slottsskogen | -1096,2310 / 318 (a) |
