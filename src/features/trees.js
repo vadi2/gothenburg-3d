@@ -655,6 +655,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
   const time = { value: 0 };
 
   const eye = { value: new THREE.Vector3() }, leafMap = { value: null }, ready = { value: 0 }; // 0..1, the close-up model takes over once its leaves are here
+  const way = { value: new THREE.Vector4(0, 0, 0, ON_FOOT) }; // see PART
   const cardMap = { value: null }, cardSun = { value: null }, aboveMap = { value: null }, aboveSun = { value: null };
   // 0..1. shown: once their pictures are here, cards take over from the models. flat: near the ground upright ones, otherwise those of above.js.
   // low and high: how much is there of each kind.
@@ -664,7 +665,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
   const patch = (model, shadow = false) => (shader) => {
     const close = model === 'close', near = model === 'near', far = model === 'far', away = model === 'away', above = away || model === 'above', card = above || model === 'card';
     const part = above ? 'vPart' : 'uPart'; // how much of it is there
-    Object.assign(shader.uniforms, { uTime: time, uEye: eye, uLeaves: leafMap, uReady: ready, uPart: near ? shown : above ? high : low, uShown: shown, uCards: above ? aboveMap : cardMap, uCardSun: above ? aboveSun : cardSun, uOutline: { value: OUTLINE }, uBoxes: { value: BOXES } });
+    Object.assign(shader.uniforms, { uTime: time, uEye: eye, uWay: way, uLeaves: leafMap, uReady: ready, uPart: near ? shown : above ? high : low, uShown: shown, uCards: above ? aboveMap : cardMap, uCardSun: above ? aboveSun : cardSun, uOutline: { value: OUTLINE }, uBoxes: { value: BOXES } });
     const pick = (a, b, c) => `(iKind.x < 0.5 ? ${a} : iKind.x < 1.5 ? ${b} : ${c})`;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
@@ -732,11 +733,12 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         }`)
       .replace('#include <lights_fragment_end>', sunThrough('0.24', '1.0'));
     if (near) shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LEAVES}${shadow ? '' : TRUNK}`)
+      .replace('#include <common>', `#include <common>\n${LEAVES}${shadow ? '' : `${TRUNK}\nuniform vec4 uWay;\nuniform vec3 uEye;`}`)
       // Leaves break the facets into lighter and darker clumps.
       .replace('#include <color_fragment>', `#include <color_fragment>
         ${shadow ? '' : BARK_STEPS}
         ${CLOSE ? 'if (vClose > 0.0 && (vLeaf.w > 0.5 ? piece(vLeaf.xyz) : 0.5) < vClose) discard; // the trunk changes in one go' : ''}
+        ${shadow ? '' : PART('vLeaf.w > 0.5')}
         float leafFade = vLeaf.w * smoothstep(${leaves}, length(vViewPosition)); // gone before the far model takes over
         if (leafFade > 0.0) {
           float leaves = 0.3 * clump(vLeaf.xyz * 4.3) + 0.24 * clump(vLeaf.zxy * mat3(0.8, 0.6, 0.0, -0.48, 0.64, 0.6, 0.36, -0.48, 0.8) * 8.1);
@@ -761,7 +763,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
         }`)
       .replace('#include <lights_fragment_end>', sunThrough('0.3', 'max(vLeaf.w, 0.0)'));
     if (close) shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LEAVES}${shadow ? '' : TRUNK}
+      .replace('#include <common>', `#include <common>\n${LEAVES}${shadow ? '' : `${TRUNK}\nuniform vec4 uWay;\nuniform vec3 uEye;`}
         uniform sampler2D uLeaves;
         varying vec2 vCard;
         varying float vKind;
@@ -770,6 +772,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
       .replace('#include <color_fragment>', `
         ${shadow ? '' : BARK_STEPS}
         if (vClose < 1.0 && (vLeaf.w > 0.5 ? piece(vLeaf.xyz) : 0.5) >= vClose) discard;
+        ${shadow ? '' : PART('vLeaf.w > 0.5 || length(vLeaf.xz) > 0.5')}
         if (vLeaf.w > 0.5) {
           vec4 leaf = texture2D(uLeaves, vCard);
           if (covered(leaf.a) < 0.5) discard;
@@ -889,7 +892,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
 
   const reach = CLOSE ? CLOSE[1] + 9 : 0; // the selection below stays valid while the camera moves 8 m
   const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), wide = camera.clone();
-  const lastPos = new THREE.Vector3(Infinity, 0, 0), lastDir = new THREE.Vector3(), dir = new THREE.Vector3();
+  const lastPos = new THREE.Vector3(Infinity, 0, 0), lastDir = new THREE.Vector3(), dir = new THREE.Vector3(), look = new THREE.Vector3();
 
   /** Trees far away, with those pictures and nothing else: one mesh that stays as it is. A tree without a size is not drawn. */
   const farTrees = (list) => {
@@ -987,6 +990,10 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
     if (shown.value === 1) ctx.farTrees ??= farTrees; // for trees/out-there.js
     low.value = Math.min(shown.value, flat.value); high.value = Math.min(shown.value, 1 - flat.value);
     eye.value.copy(camera.position);
+    const riding = ctx.mode === 'ride' && ctx.player && !ctx.player.walking, to = way.value;
+    if (riding) look.copy(ctx.player.position).setY(ctx.player.position.y + HEAD).sub(camera.position).multiplyScalar(BEYOND).add(camera.position);
+    else look.copy(camera.position);
+    to.set(look.x, look.y, look.z, to.w + ((riding ? PARTED : ON_FOOT) - to.w) * (1 - Math.exp(-6 * dt)));
     // The simple models cast shadows from the air only: from a street hardly any of those can be seen.
     const up = overGround(ctx) > (far.mesh.castShadow ? 30 : 36);
     if (up !== far.mesh.castShadow) { far.mesh.castShadow = up; lastPos.x = Infinity; } // select again
@@ -994,6 +1001,19 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
   });
   return () => { lastPos.x = Infinity; }; // select again: there are more tiles
 }
+
+/** What hangs between the chase camera and the rider, or right at the camera, parts: a low crown would fill the picture with dark leaves.
+ *  Trunks stay, and so does the shade. It goes leaf by leaf, each always at the same distance: no grain, nothing flickers. */
+const PARTED = 2.2, BEYOND = 1.6; // m round the line of sight; that line goes on past the rider, to this many times their distance
+const ON_FOOT = 0.5;              // m, for somebody's own eyes: only what one stands in
+const HEAD = 1.4;                 // m above the ground, the rider
+/** GLSL. uWay: a point on the line of sight in the world, and how wide it opens round it. leaf: whether this is one. */
+const PART = (leaf) => `if (${leaf}) {
+          vec3 way = mat3(viewMatrix) * (uWay.xyz - uEye), at = -vViewPosition - (viewMatrix * vec4(uEye, 1.0)).xyz; // from the rider's camera, in a mirror too
+          vec3 off = at - way * clamp(dot(at, way) / max(dot(way, way), 1e-4), 0.0, 1.0);
+          float wide = dot(off, off) / (uWay.w * uWay.w);
+          if (wide < 1.0 && (wide < 0.45 || piece(vLeaf.xyz) > (wide - 0.45) / 0.55)) discard;
+        }`;
 
 const BARK = ['#5d574e', '#d2cfc6', '#54483c'];
 /** Darker towards the bottom of the crown, as if shaded by the leaves above. */
