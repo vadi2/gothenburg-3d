@@ -12,10 +12,10 @@ import { readLayer } from './lib/sense.mjs';
 const MANY = 10; // islands that somebody may drive over: other sessions move streets, and the script is run again when it gets more
 let bad = 0;
 const check = (name, ok, detail = '') => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} ${detail}`); };
-const { list, at } = trafficIslands(readLayer('traffic-islands')), spot = (o) => `${Math.round(o.x)},${Math.round(o.z)}`;
+const { list, near } = trafficIslands(readLayer('traffic-islands')), spot = (o) => `${Math.round(o.x)},${Math.round(o.z)}`;
 check('there are islands all over the city', list.length > 450, `${list.length}`);
 for (const [name, x, z] of [['Eklandagatan and Gibraltargatan', 1147, 2283], ['the same, to the north', 1168, 2249], ['Fridhemsgatan', -3600, 2775], ['Högsboleden and Slottsskogsgatan', -1968, 3359]]) {
-  check(`an island at ${name}`, !!at(x, z) || list.some((o) => Math.hypot(o.x - x, o.z - z) < 4));
+  check(`an island at ${name}`, !!near(x, z, 2.5));
 }
 /** Which islands come closer than `half` to the line xz? */
 function hit(half, xz) {
@@ -50,6 +50,15 @@ const stood = await city.page.evaluate(async () => {
   return out;
 });
 check('people and the bike stand on them, 11 cm above the street', stood.length > 1 && stood.every((v) => v.every((h) => Math.abs(h - 0.25) < 0.05)), JSON.stringify(stood.map((v) => v.map((h) => Math.round(h * 100) / 100))));
+// A sign or signal on the bare asphalt where streets meet stands on an island: one of these, or a small one of its own.
+const posts = await city.page.evaluate(() => {
+  const { ctx } = window.__game, { islands } = ctx.streetDetails, found = { real: 0, beside: [] };
+  for (const { kind, items } of ctx.posts) if (kind === 'sign' || kind === 'signal') for (const { x, z } of items) {
+    if (islands.at(x, z)) found.real++; else if (ctx.inChink(x, z) && islands.near(x, z, 1)) found.beside.push([Math.round(x), Math.round(z)]);
+  }
+  return found;
+});
+check('signs and signals stand on them, not beside them', posts.real > 100 && posts.beside.length <= 5, `${posts.real} on, ${posts.beside.length} within a metre of one ${posts.beside.slice(0, 8).join(' ')}`);
 const errors = await city.errors();
 check('no errors', !errors.length, errors.join('\n'));
 await city.close();

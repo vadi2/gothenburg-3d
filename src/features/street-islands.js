@@ -8,7 +8,7 @@ import { streetY, underStreet } from '../core/street-height.js';
 const KERB = 0.18;               // m, the kerbstones
 const HIGH = 0.12, DIP = 0.01;   // m: the kerb above the asphalt, the setts below the kerb
 const STEP = 1.5;                // m between two points of a kerb, so that it follows the ground
-const GRANITE = [0.7, 0.69, 0.66], SETTS = [0.74, 0.73, 0.7], LAWN = [0.24, 0.3, 0.13];
+const GRANITE = [0.7, 0.69, 0.66], SETTS = [0.74, 0.73, 0.7], LAWN = [0.092, 0.124, 0.032];
 const UP = [0, 1, 0];
 
 const BESIDE = 3, INSIDE = [0.4, 0.3, 0.2]; // m: a post that stands so close to an island moves onto it, so far from its edge if there is room
