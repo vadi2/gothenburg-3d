@@ -197,6 +197,11 @@ def comb(img):
     k = h // 20 * 2 + 1; rows = np.convolve(np.pad(rows, k // 2, 'edge'), np.ones(k) / k, 'valid'); v, u = np.mgrid[:h, :w]; v, u = v / h, u / w; rng = np.random.default_rng(11); deep = 2.5 if np.median(g[on]) < 60 else 1 # black hair shows its locks by their shine alone
     hairs = sum(np.asarray(Image.fromarray(np.uint8(rng.random((5, w // n)) * 255)).resize((w, h), Image.BICUBIC)).astype(np.float32) / 255 - .5 for n in (2, 5))
     light = np.median(g[on]) / rows[:, None] * (1 + deep * .14 * locks(u, v)) * (1 + deep * .3 * hairs) * (.85 + .15 * np.clip(v * 1.5, 0, 1)); a[..., :3] *= light[..., None]; a[..., :3] *= np.minimum(1, 235 / np.maximum(a[..., :3].max(2, keepdims=True), 1)); return Image.fromarray(np.uint8(a))
+def level_out(img):
+    """Short hair without the large light and dark places that are painted into its picture: they look like stains. Its locks stay; what is pure black gets a dark tone of the hair."""
+    a = np.asarray(img).astype(np.float32).copy(); g = a[..., :3].mean(2); wide = np.asarray(Image.fromarray(np.uint8(g)).filter(ImageFilter.GaussianBlur(img.width / 45))).astype(np.float32)
+    a[..., :3] = np.clip(a[..., :3] * np.clip((np.median(g[a[..., 3] > 127]) / np.maximum(wide, 6)) ** .8, .5, 4)[..., None], 0, 235)
+    tint = np.median(a[a[..., 3] > 127][:, :3], 0); a[..., :3] += tint * np.maximum(.5 - a[..., :3].mean(2) / tint.mean(), 0)[..., None] * .8; return Image.fromarray(np.uint8(a))
 def curls(img):
     """Tight curls: small bright rings on dark, whatever the picture was."""
     rng = np.random.default_rng(2); w, h = img.size; c = np.array(rgb(more['hair']), np.float32)
@@ -397,7 +402,7 @@ for o in O:
         for x, y in ((.702, .293), (.293, .702)):
             on = np.clip((.125 - np.hypot(X / w - x, Y / h - y)) / .012, 0, 1); light = q[on == 1][:, :3].mean(); q[..., :3] *= (1 + on * (min(1, 78 / light) - 1))[..., None]
         p = Image.fromarray(np.uint8(q * (.84, .84, .84, 1)))
-    if spot == 'hair' and 'hair' in more: a = p.getchannel('A'); p = curls(p) if 'curls' in more else dye(p, 'hair').convert('RGBA'); p.putalpha(a); p = comb(p.resize((1024, 1024), Image.LANCZOS)) if 'bob' in more else p
+    if spot == 'hair' and 'hair' in more: a = p.getchannel('A'); p = curls(p) if 'curls' in more else dye(p, 'hair').convert('RGBA'); p.putalpha(a); p = comb(p.resize((1024, 1024), Image.LANCZOS)) if 'bob' in more else p if 'curls' in more or 'combed' in more else level_out(p.resize((1024, 1024), Image.LANCZOS))
     paste(p, spot)
     if nn and spot in ('shoes', 'hair'): paste(picture(nn, 'RGB'), spot, on=normal)
     elif spot == 'hair': paste(bumps(p.convert('RGB'), .03), spot, on=normal)
