@@ -11,15 +11,18 @@ let city, exit = 0;
 const check = (name, ok, detail) => { if (!ok) exit = 1; console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}: ${detail}`); };
 try {
   city = await cityPage();
-  const laid = await city.page.evaluate(async (places) => {
-    const { ctx, land } = window.__game, before = ctx.streetDetails.laid;
+  const [laid, missing] = await city.page.evaluate(async (places) => {
+    const { ctx, land } = window.__game, details = ctx.scene.getObjectByName('street-details'), before = ctx.streetDetails.laid, missing = [];
+    const there = (x, z) => { const at = details.userData.laid; return at && Math.hypot(at.x - x, at.z - z) < 100; }; // all streets around the camera, which may still be on its way
     for (const [x, z] of places) {
       land(x, z);
-      for (let i = 0; i < 80; i++) { ctx._update(0.1); if (i % 20 === 0) await new Promise((r) => { setTimeout(r, 0); }); }
+      let i = 0;
+      for (; i < 3000 && (i < 20 || !there(x, z)); i++) { ctx._update(0.1); if (i % 20 === 0) await new Promise((r) => { setTimeout(r, 0); }); } // how much is built in a frame depends on the machine
+      if (i === 3000) missing.push(`${x},${z}`);
     }
-    return ctx.streetDetails.laid - before;
+    return [ctx.streetDetails.laid - before, missing];
   }, PLACES);
-  check('streets were built along the way', laid >= 8 * PLACES.length, `${laid} tiles, at least ${8 * PLACES.length}`);
+  check('streets were built along the way', laid >= 8 * PLACES.length && !missing.length, `${laid} tiles, at least ${8 * PLACES.length}; not finished at: ${missing.join(' ') || 'none'}`);
   await city.tidy();
   const cdp = await city.context.newCDPSession(city.page);
   const { result: lists } = await cdp.send('Runtime.evaluate', { expression: 'Array.prototype' });
