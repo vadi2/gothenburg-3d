@@ -1,4 +1,4 @@
-// Written by scripts/sharp-corners.mjs: x, z of the corners of streets that stay sharp (street-corners.js), because a tree, a lamp, a mast, a fence or a hedge stands where the arc would go.
+// Written by pipeline/sharp_corners.mjs: x, z of the corners of streets that stay sharp (street-corners.js), because a tree, a lamp, a mast, a fence or a hedge stands where the arc would go.
 export const SHARP_CORNERS = [
   -4911.9, 4814.3,
   -4782.5, 5099,

@@ -18,7 +18,7 @@ try {
     return { errors, corners: [...found].map((c) => [+c.x.toFixed(1), +c.z.toFixed(1)]).sort((a, b) => a[0] - b[0] || a[1] - b[1]) };
   }, KINDS);
   if (errors.length) throw new Error(errors.join('; '));
-  writeFileSync(FILE, `// Written by scripts/sharp-corners.mjs: x, z of the corners of streets that stay sharp (street-corners.js), because a tree, a lamp, a mast, a fence or a hedge stands where the arc would go.
+  writeFileSync(FILE, `// Written by pipeline/sharp_corners.mjs: x, z of the corners of streets that stay sharp (street-corners.js), because a tree, a lamp, a mast, a fence or a hedge stands where the arc would go.
 export const SHARP_CORNERS = [${corners.map((c) => `\n  ${c.join(', ')},`).join('')}\n];\n`);
   console.log(`${corners.length} corners stay sharp`);
 } finally { await city.close(); }
