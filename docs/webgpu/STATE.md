@@ -175,6 +175,7 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
 - **No black patches in lawns** (30 December, seen in pictures of 1280 x 720 at Haga and Vasaplatsen), three causes. Soil round trees and plants is a flat plate of which the shader leaves a ragged middle: the
   rays had all of it, now none (`SHEETS` in `casters/kinds.js`). Lawns write no depth (the game's own way), so the light on them begins on the ground below, 0.1 to 0.25 m lower, and the lawn itself or the pavement beside it was in
   the way: what counts as ground is now measured by area, not by the number of triangles (a pavement has more of them in its kerbs), and everything solid that writes no depth counts (`casters.js`, `level`).
+- **People in their own colours for the rays** (30 December): in mirrors, puddles and the light they throw back all scanned people were the same dark blue-grey; now each has the colour of the own top (`writePeople` in `casters.js`).
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work

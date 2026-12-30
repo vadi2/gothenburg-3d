@@ -21,7 +21,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
   const protos = new Map(), sent = new Map(), records = new WeakMap(), asked = new WeakSet(), env = { night: 0, shopGlow: 0.6, nightIn: null, shopIn: null };
   const eye = new THREE.Vector3(), last = new THREE.Vector3(Infinity, 0, 0), was = new THREE.Vector3(), corner = new THREE.Vector3(), at = new THREE.Matrix4(), local = new THREE.Matrix4(), colour = new THREE.Color();
   const buffers = () => ({ transforms: new Float32Array(ROOM * 12), meshes: new Uint32Array(ROOM), tints: new Uint32Array(ROOM), flags: new Uint32Array(ROOM) });
-  let front = buffers(), back = buffers(), nextId = 1, wait = 0, round = 0, walk = null, rush = true, stillCount = 0, movers = [], skins = [], queue = [], fresh = false, triangles = 0, dropped = 0, worst = 0, walkMs = 0, rider = null, rode = false, leaving = [], until = 0;
+  let front = buffers(), back = buffers(), nextId = 1, wait = 0, round = 0, walk = null, rush = true, stillCount = 0, movers = [], skins = [], queue = [], fresh = false, triangles = 0, dropped = 0, worst = 0, walkMs = 0, rider = null, rode = false, leaving = [], until = 0, photos = 0;
 
   function proto(key, make) {
     let p = protos.get(key);
@@ -91,7 +91,21 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
     }
   }
 
-  const packed = (v) => (Math.floor(v / 65536) | (Math.floor(v / 256) & 255) << 8 | (v & 255) << 16) >>> 0; // sRGB, red highest: how the features keep the colour of a top
+  // A scanned one's top. The shader lifts what is nearly black (scanned.js, cloth_). Not dyed: as a whole the photo's colour, one photo read in a picture.
+  const tops = new Map(), DARK = word(0.09, 0.1, 0.13);
+  function topOf(scan, dye) {
+    if (dye >= 0) {
+      let t = tops.get(dye);
+      if (t === undefined) {
+        colour.setHex(dye); const light = colour.r * 0.2126 + colour.g * 0.7152 + colour.b * 0.0722;
+        if (light < 0.11) colour.multiplyScalar((0.11 / Math.max(light, 0.002)) ** 0.42);
+        tops.set(dye, t = word(colour.r, colour.g, colour.b));
+      }
+      return t;
+    }
+    if (scan.top === undefined && !photos++) { const c = scan.photo ? mean(scan.photo) : [1]; scan.top = c[0] < 1 ? word(c[0], c[1], c[2]) : DARK; } // all white: it could not be read
+    return scan.top ?? DARK;
+  }
 
   // Which of the figures stands for somebody, and where (a scanned body may walk or sit away from its instance's place).
   function writePeople(c) {
@@ -111,7 +125,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
         if (hip.y < 0.75 * j[0].p.y) pose = hip.y < 0.45 * j[0].p.y ? 'ground' : 'chair';
         else if (Math.abs(left.z - right.z) > 0.22 * scan.tall || Math.abs(left.y - right.y) > 0.09) pose = Math.abs(left.z - right.z) < 0.25 ? (left.y > right.y ? 'walk0' : 'walk2') : left.z > right.z ? 'walk1' : 'walk3';
         at.multiply(local.makeScale(scan.tall / 1.75, scan.tall / 1.75, scan.tall / 1.75).setPosition(hip.x - j[0].p.x, 0, hip.z - j[0].p.z));
-        tint = dye?.getX(i) >= 0 ? packed(dye.getX(i)) : scan.tint; // below 0: as in the photo
+        tint = topOf(scan, dye ? dye.getX(i) : -1);
       } else {
         const posed = anim.getZ(i);
         if (info.seated) pose = 'chair';
@@ -119,7 +133,8 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
         else if (!info.riding && posed >= 4.995) pose = 'chair';
         else if (!info.riding && posed > 2.9) pose = 'ground';
         else if (!info.riding && anim.getY(i) > 0.3) pose = `walk${((Math.round(anim.getX(i) / (Math.PI / 2)) % 4) + 4) % 4}`;
-        tint = packed(col.getX(i));
+        const v = col.getX(i); // packed sRGB, red highest
+        tint = (Math.floor(v / 65536) | (Math.floor(v / 256) & 255) << 8 | (v & 255) << 16) >>> 0;
       }
       put(e, use(proto(bodies.protos[pose].key, () => bodies.protos[pose]), d).id, tint, FIGURE);
     }
@@ -136,8 +151,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
       let most = 0, j = 0; for (let k = 0; k < 4; k++) if (weight.getComponent(best, k) > most) { most = weight.getComponent(best, k); j = joint.getComponent(best, k); }
       return { j, p: new THREE.Vector3().fromBufferAttribute(p, best) };
     };
-    const photo = o.material.map ? mean(o.material.map) : [1]; // all white: it could not be read
-    scans.set(o, s = { bones, tall: top, joints: [nearest(0, top * 0.53), nearest(0.1, 0), nearest(-0.1, 0)], tint: photo[0] < 1 ? word(photo[0], photo[1], photo[2]) : word(0.09, 0.1, 0.13), at: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] });
+    scans.set(o, s = { bones, tall: top, joints: [nearest(0, top * 0.53), nearest(0.1, 0), nearest(-0.1, 0)], photo: o.material.map, top: undefined, at: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] });
     return s;
   }
   function bone(scan, { j, p }, row, k) { // the rows of a bone's matrix are three texels (people/scanned.js)
@@ -341,7 +355,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
     /** Call once per picture, before rays.update(). ms: page time for it, when no picture waits. */
     update(scene, camera, dt, ms) {
       const t0 = performance.now();
-      wait -= dt;
+      wait -= dt; photos = 0;
       eye.copy(camera.position);
       if (eye.distanceTo(was) > JUMP) { walk = null; wait = 0; rush = true; last.setX(Infinity); }
       was.copy(eye);
