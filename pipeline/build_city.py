@@ -395,6 +395,7 @@ def main(raw, out):
         for name in street_middles.ON_STREETS:
             along_kerbs(pts.get(name, []))
             along_paths(pts.get(name, []))
+        path_edges.take_along(pts, slid_out)
     write(out / "furniture.json", {"points": pts, "lines": lin})
 
     # ---------------- places (for shop signs, labels). Names kept for reference; the
