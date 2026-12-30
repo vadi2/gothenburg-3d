@@ -9,7 +9,7 @@ const LEVEL = 0.3;   // m of height within which it counts as level with that ra
 const APART = 1.2;   // m of height from which one tram track passes over the other
 const TIE = 4;       // how much more it counts that two tracks are level than that a track keeps its own shape,
 const HOLD = 0.002;  // and how much that it stays where it was
-const RAMP = 0.1;    // the steepest that a deck is made where it leaves the ground
+const RAMP = 0.1;    // the steepest that a deck is made, if it was not steeper before
 const LOW = 0.15;   // m above the ground that a deck keeps, if it had them
 const CELL = 10, ROUNDS = 400;
 
@@ -76,14 +76,24 @@ export function levelTracks(drawn) {
     }
     if (most < 1e-4) break;
   }
-  // The end of a deck next to the ground is not pulled up into a steep ramp, and tracks that go on into each other meet exactly.
-  for (const { pts } of tracks) for (let i = 1; i < pts.length; i++) for (const [p, g] of [[pts[i], pts[i - 1]], [pts[i - 1], pts[i]]]) if (by.has(p) && !raised(g)) {
-    by.set(p, Math.min(by.get(p), Math.max(0, g.y + RAMP * Math.hypot(p.x - g.x, p.z - g.z) - p.y)));
+  // Decks that go on into each other meet exactly.
+  const joints = new Map();
+  for (const p of by.keys()) { const at = `${Math.round(p.x * 10)},${Math.round(p.z * 10)}`; if (joints.has(at)) joints.get(at).push(p); else joints.set(at, [p]); }
+  // No piece is pulled up into a ramp steeper than RAMP, or than it was: neither next to the ground nor further up. Along a track and back, and on into the next deck.
+  for (let round = 0, lower = true; lower && round < 50; round++) {
+    lower = false;
+    const hold = (p, g) => {
+      const most = g.y + get(g) + Math.max(p.y - g.y, RAMP * Math.hypot(p.x - g.x, p.z - g.z)) - p.y;
+      if (by.has(p) && by.get(p) > most + 1e-4) { by.set(p, most); lower = true; }
+    };
+    for (const { pts } of tracks) {
+      for (let i = 1; i < pts.length; i++) hold(pts[i], pts[i - 1]);
+      for (let i = pts.length - 1; i > 0; i--) hold(pts[i - 1], pts[i]);
+    }
+    for (const l of joints.values()) for (const p of l) for (const g of l) if (p !== g) hold(p, g);
   }
   // Nor does a deck sink into the ground where it was just above it: the track would step down onto the ground there.
   for (const [p, v] of by) by.set(p, Math.max(v, Math.min(0, p.base + LOW - p.y)));
-  const joints = new Map();
-  for (const p of by.keys()) { const at = `${Math.round(p.x * 10)},${Math.round(p.z * 10)}`; if (joints.has(at)) joints.get(at).push(p); else joints.set(at, [p]); }
   for (const l of joints.values()) {
     const y = l.reduce((sum, p) => sum + p.y + by.get(p), 0) / l.length;
     if (l.every((p) => Math.abs(p.y + by.get(p) - y) < LEVEL)) for (const p of l) by.set(p, y - p.y);

@@ -142,7 +142,10 @@ export function cutRailBridges(segments, inWater) {
     };
     const wet = (a, b) => { for (let d = a; d <= b; d += 40) { const [x, y] = at(d); if (inWater(x / 10, -y / 10)) return true; } return false; };
     // To a point of the map close by, if there is one: a piece of 14 cm, in whole decimetres, points up to 45 degrees off, and the rails would follow it.
-    const near = (d) => cum.reduce((best, c) => (Math.abs(c - d) < Math.min(15, Math.abs(best - d)) ? c : best), Infinity), snap = (d) => { const c = near(d); return c === Infinity ? d : c; };
+    const snap = (d) => {
+      const near = cum.reduce((best, c) => (Math.abs(c - d) < Math.abs(best - d) ? c : best));
+      return d < 15 ? 0 : len - d < 15 ? len : Math.abs(near - d) < 15 ? near : d;
+    };
     const dry = [];
     for (let i = 0; i < s.bs.length; i += 2) {
       const a = Math.max(0, s.bs[i]), b = Math.min(len, s.bs[i + 1]);

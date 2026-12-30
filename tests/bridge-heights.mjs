@@ -327,13 +327,17 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
     const rails = bendRails(d.pts, d.s, ends);
     for (const [p, deck, q] of [[rails[0], d.pts[0], rails[1]], [rails.at(-1), d.pts.at(-1), rails.at(-2)]]) { const k = `${p.x.toFixed(1)}, ${p.z.toFixed(1)}`, l = at.get(k); if (l) l.push({ p, deck, q }); else at.set(k, [{ p, deck, q }]); }
   }
-  const across = (a, b) => Math.abs(a.nx * b.nx + a.nz * b.nz), way = ({ p, q }) => Math.atan2(q.z - p.z, q.x - p.x);
-  const joints = [...at].filter(([, l]) => l.length === 2 && Math.cos(way(l[0]) - way(l[1])) < -0.94).map(([k, [a, b]]) => ({ k, bend: Math.abs(Math.PI - Math.abs(way(a) - way(b))) * 57.3, gap: Math.acos(Math.min(1, across(a.deck, b.deck))) * 57.3 }));
-  const bent = joints.filter(({ bend }) => bend > 4), open = joints.filter(({ gap }) => gap > 0.2);
+  const across = (a, b) => Math.acos(Math.min(1, Math.abs(a.nx * b.nx + a.nz * b.nz))) * 57.3, way = ({ p, q }) => Math.atan2(q.z - p.z, q.x - p.x);
+  const joints = [...at].filter(([, l]) => l.length === 2 && Math.cos(way(l[0]) - way(l[1])) < -0.35).map(([k, [a, b]]) => ({ k, bend: Math.abs(Math.PI - Math.abs(way(a) - way(b))) * 57.3, gap: Math.max(across(a.deck, b.deck) / 0.2, across(a.p, b.p) / 0.5) }));
+  const bent = joints.filter(({ bend }) => bend > 4), open = joints.filter(({ gap }) => gap > 1);
   check('tram rails run on from deck to deck without a kink', joints.length > 30 && !bent.length, `${joints.length} joints, ${bent.length} with more than 4 degrees ${bent.slice(0, 5).map(({ k, bend }) => `${k}: ${bend.toFixed(0)}`).join('; ')}`);
-  check('... and no wedge stays open between the decks', !open.length, `${open.length} joints ${open.slice(0, 5).map(({ k }) => k).join('; ')}`);
+  check('... and no wedge stays open between the decks or their rails', !open.length, `${open.length} joints ${open.slice(0, 5).map(({ k }) => k).join('; ')}`);
   const [east, west] = [[96.3, -413.4], [94.3, -416.7]].map(([x, z]) => surfaceAt(x, z, 3)?.y ?? NaN);
   check('the two tracks onto Hisingsbron are equally high', Math.abs(east - west) < 0.1, `${east.toFixed(2)} and ${west.toFixed(2)} m`);
+  // The two tracks by Slottsskogen are level too, and that does not make either a steeper climb: it was 16% there, and 20% when only their heights counted.
+  let steep = 0;
+  for (const d of decks) if (d.rail && d.s.c === 'tram') d.pts.forEach((b, i, l) => { const a = l[i - 1]; if (a && Math.hypot(b.x + 862, b.z - 2272) < 20) { const m = Math.hypot(b.x - a.x, b.z - a.z); if (m > 0.7) steep = Math.max(steep, Math.abs(b.y - a.y) / m); } });
+  check('the trams climb no steeper than 16.5% by Slottsskogen', steep > 0.05 && steep < 0.165, `${(steep * 100).toFixed(1)}%`);
 }
 { // Lisebergsbron is a closed tube of its own (landmarks/liseberg-bridge.js): no open deck there, no stair or ramp up to it, and its legs stand beside the lanes.
   const up = [[1475, 1098], [1469, 1045], [1477, 1130], [1470, 1130]].map(([x, z]) => Math.max(...['footway', 'steps', 'pedestrian'].map((c) => lifted(c, x, z))));
