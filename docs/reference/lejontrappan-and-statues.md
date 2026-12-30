@@ -23,7 +23,7 @@ The stone stairs down to Stora Hamnkanalen west of the trams at Brunnsparken, wh
 - **Litter bins**, tall and round, of perforated sheet: one or two on the low quay, one at the top.
 
 ## Four bronzes (row 213)
-None of them is in the game. The map has 228 points for works of art (d), and `src/` draws only those somebody built by hand. **Figures of our own in the same pose and size, no copies and no likeness**: the works are protected, and three of the four show real people. **Which way each one looks was not found out**: turn them towards the open place.
+None of them is in the game. The map has 228 points for works of art (d), and `src/` draws only those somebody built by hand. **Figures of our own in the same pose and size, no copies and no likeness**: the works are protected, and three of the four show real people. **Which way each one looks was not found out**: turn them towards the open place. Only for the boxer there is a hint: roughly south to south-west ([Ullevi](ullevi.md), "The square").
 
 | Where | What stands there | Size and ground |
 |---|---|---|

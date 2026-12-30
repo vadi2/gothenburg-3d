@@ -80,8 +80,8 @@ export const FRISKVADER = {
     }
   },
   /** Shops under a canopy on thin white posts, where the ground lies no lower than `least` metres under the floor: dark frames on a white foot, here and there a shutter; at each place in `at` a glazed entrance under a roof of glass. Where it is lower: concrete, and the
-   * entrance down at the ground. `roof`: colour of the canopy, none without it. */
-  shoprow(pens, { at = [], w = 5.2, bay = 1, least = -0.9, roof, top = 3.3, deep = 2.4, step = 3.66 }, { L, foot: low, ground, seed }) {
+   * entrance down at the ground. `roof`: colour of the canopy, none without it. `clear`: no door where the ground leaves it less height than this. */
+  shoprow(pens, { at = [], w = 5.2, bay = 1, least = -0.9, roof, top = 3.3, deep = 2.4, step = 3.66, clear = 0 }, { L, foot: low, ground, seed }) {
     const { paint, plaster, flat, pane, box } = pens, bar = closed(pens), soil = (u) => ground(Math.min(1, Math.max(0, u / L)));
     let from = 0; while (from < L && soil(from) < least) from += 1;
     plaster(CONCRETE); if (from) flat(0, from, low, top, 0.035);
@@ -95,7 +95,7 @@ export const FRISKVADER = {
         const u = a + j * k, v = u + k, kind = luck(seed, i * 9.1 + j), g = Math.max(0, soil((u + v) / 2));
         if (kind < 0.16) { paint('#b9bab5'); flat(u + 0.12, v - 0.12, g, 2.75, 0.05); paint('#a3a49f'); for (let y = g + 0.2; y < 2.7; y += 0.24) flat(u + 0.12, v - 0.12, y, y + 0.03, 0.056); continue; } // a shutter
         paint(DARK); flat(u + 0.08, v - 0.08, g + 0.42, 2.75, 0.05);
-        const door = kind > 0.62, c = door ? v - 1.15 : v - 0.14, m = Math.round((c - u) / 1.1);
+        const door = kind > 0.62 && 2.75 - g >= clear, c = door ? v - 1.15 : v - 0.14, m = Math.round((c - u) / 1.1);
         for (let q = 0; q < m; q++) pane(u + 0.14 + ((c - u - 0.14) * q) / m, u + 0.08 + ((c - u - 0.14) * (q + 1)) / m, g + 0.5, 2.68, 0.065, '#4b5250');
         if (door) { paint(DARK); flat(c, v - 0.08, g, 2.75, 0.055); pane(c + 0.1, v - 0.2, g + 0.15, 2.2, 0.07, '#4b5250'); }
       }
