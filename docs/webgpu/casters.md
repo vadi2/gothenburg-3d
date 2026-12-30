@@ -20,7 +20,8 @@ Changed outside my files, each small:
 - Vehicles, trams, outskirts' lifted roofs, shop panes, lamps (`kinds.js`): split into parts as their shaders treat them. Originals
   are used where `perf.js` draws copies. Sky, painted light and everything not `solid` (glass, wires) is left out.
 - Ground: the city lays it in layers, some hidden a few cm above the one seen, so rays started underneath (black strips at
-  Avenyn). Mostly level meshes are flagged; a ray that begins less than 0.8 m under a triangle of theirs comes out (`rays.md`).
+  Avenyn). Meshes mostly level by area are flagged, and lawns, which write no depth; a ray that begins less than 0.8 m under a triangle of theirs comes out (`rays.md`).
+- Left out: the flat soil plates round trees and plants (`SHEETS`), of which a shader draws only a ragged middle.
 
 ## Glow and the hour
 `glow` is the material's own emissive; values that follow the hour come from the materials' uniforms (`uNight`, `shopGlow`, read
@@ -29,8 +30,8 @@ House walls glow evenly at night (the windows' average, not their pattern); shop
 their own parts. `light/lamps.js` lights the street from the vehicles itself; the glowing parts add a little to that.
 
 ## Colours
-A material's own colour is not what its shader draws: windows are in the walls' shader only, hedges and soil get theirs from a photo. `DYES` and `WALL` (`kinds.js`) and `SHADY` (`trees.js`) make up for it.
-Without them hedges were 3 times too bright for the rays, soil beds white, paths and walls 1.5 to 2 times, asphalt half as bright as drawn: the shade was milky, and green beside a hedge.
+A material's own colour is not what its shader draws: windows are in the walls' shader only, hedges get theirs from a photo. `DYES` and `WALL` (`kinds.js`) and `SHADY` (`trees.js`) make up for it.
+Without them hedges were 3 times too bright for the rays, paths and walls 1.5 to 2 times, asphalt half as bright as drawn: the shade was milky, and green beside a hedge.
 Measured at eleven places on 30 December: camera rays against the picture of the colours, only where both stop at the same distance (2 %). Drawn / rays since: hedges 1.0, streets 0.8 to 1.3, paths 0.7 to 1.1 (pink gravel 1.7),
 walls 0.7 to 1.25 (more or fewer windows), trees 0.6 to 1.0. Still off: paved ground in rain (0.4: the rays see it dry; `sky_u.rain` also stands for snowfall, and says nothing about roofs and lawns), brick (too red for the rays), what people wear (too dark by a third to a half).
 
