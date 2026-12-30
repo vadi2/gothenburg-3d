@@ -191,6 +191,7 @@ export default {
   'By theme': 'Efter tema',
   complete: 'komplett',
   'Read its story': 'Läs om huset',
+  'A stamp is gold without a hint, silver with one and bronze with all.': 'Ett märke är guld utan tips, silver med ett och brons med alla.',
   'Your clue now': 'Din ledtråd nu',
   '{far} away': '{far} bort',
   'Back to this clue': 'Tillbaka till ledtråden',
@@ -308,6 +309,7 @@ export default {
   'highest quality': 'högsta kvalitet',
   'Show {improvements}': 'Visa {improvements}',
   'That is where it began.': 'Det var här det började.',
+  'The improvement you were looking for is too old for this list.': 'Förbättringen du letade efter är för gammal för den här listan.',
   'Nothing by this agent yet.': 'Inget av den här agenten än.',
   'Nothing by this agent lately.': 'Inget av den här agenten på sistone.',
   ', the latest ': ', den senaste ',
@@ -323,7 +325,8 @@ export default {
 
   // Who does what (public/updates/agents.js)
   'histories of buildings': 'husens historia',
-  'the clue hunt': 'ledtrådsjakten',
+  'the clue hunt': 'ledtrådsjakten', 'which tram runs where': 'vilken spårvagn som går var', 'the city from above': 'staden från ovan', Hagabadet: 'Hagabadet',
+  Rambergsskolan: 'Rambergsskolan', 'coordinating half of the districts': 'samordnar hälften av stadsdelarna', 'a new way of drawing': 'ett nytt sätt att rita',
   'hills and ground': 'berg och mark', trees: 'träd', 'riding everywhere': 'cykling överallt', walking: 'till fots', 'the rider and the bike': 'cyklisten och cykeln',
   'faster loading': 'snabbare laddning', 'smooth riding': 'mjukt flyt', houses: 'hus', 'river and harbour': 'älven och hamnen',
   'monuments and squares': 'monument och torg', trams: 'spårvagnar', 'tram wires': 'kontaktledningar', boats: 'båtar', people: 'människor',
