@@ -23,7 +23,7 @@ import { foldingChair, foldingPaint, foldingTable } from './shops/folding.js';
 import { drawLongTable, longTablesOf } from './shops/long-tables.js';
 import { furnishFields } from './shops/table-fields.js';
 import { bucket, bucketsOf } from './shops/flowers.js';
-import { FOOT, LONG, drawGoods, goodsOf } from './shops/goods.js';
+import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
 import { LETTERS, letterGlass, letterMaterial, letterSheet } from './shops/lettering.js';
 import { signFaces } from './shops/signs.js';
 import { addDisplay, displaysOf } from './shops/displays.js';
@@ -1389,7 +1389,7 @@ function pavement(t, s, atlas, T, shuts, h) {
   for (const g of s.goods) drawGoods(t, g, KINDS, drum);
   if (T.buckets && s.room > 1.2) {
     const clear = s.house ? 1.2 : WAY + 0.15; // the steps up to the door of an old house need more room
-    for (const [u, d, seed] of bucketsOf(s, doorOf(s), clear, s.goods.map((g) => ({ u: g.u, half: LONG / 2 })))) bucket(t, u, s.level(u, d), d, seed, METAL, drum);
+    for (const [u, d, seed] of bucketsOf(s, doorOf(s), clear, s.goods)) bucket(t, u, s.level(u, d), d, seed, METAL, drum);
   } else if (seating) {
     const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch'), mixed = h('mx') < (s.house ? 0.5 : 0.15); // mixed: each piece has a paint and shape of its own choice
     for (const { u, y, d, third, long } of tables) {

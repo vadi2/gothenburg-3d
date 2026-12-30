@@ -8,18 +8,17 @@ const OUT = {
   livs: [['crates', 'crates'], 0.95, 0.85], second: [['rail', 'crockery'], 0.95, 0.7], mode: [['rail'], 0.6, 0],
   bok: [['books', 'books'], 0.9, 0.6], leksaker: [['toys'], 0.8, 0.4], jarn: [['baskets', 'pots'], 0.8, 0.45], galleri: [['crockery'], 0.5, 0], blommor: [['plants'], 0.95, 0.9],
 };
-export const LONG = 1.5;
-const MID = 0.52, DEEP = 0.27; // m: length along the wall, distance of the middle from it, half the depth
+const LONG = 1.5, MID = 0.52, DEEP = 0.27; // m: length along the wall, distance of the middle from it, half the depth
 export const FOOT = [[-0.55, 0, 0.55, 0, 0.28]];
 
-/** The spots this shop would like: [{ sort, u, d, seed }], clear of its door. */
+/** The spots this shop would like: [{ sort, u, d, half, seed }], clear of its door. */
 export function goodsOf(s, door) {
   const plan = OUT[s.type], h = (k) => hash01(k + s.seed);
   if (!plan || s.terrace || s.room <= 2 || s.w < 3 || h('goods') >= plan[s.house ? 1 : 2]) return [];
   const edge = s.w / 2 - LONG / 2 - 0.1, out = [], first = h('first') < 0.5 ? 0 : 1;
   const tries = [door + 0.85 + LONG / 2, door - 0.85 - LONG / 2, door + 1.1 + LONG * 1.5, door - 1.1 - LONG * 1.5];
   if (h('side') < 0.5) for (let i = 0; i < 4; i += 2) [tries[i], tries[i + 1]] = [tries[i + 1], tries[i]];
-  for (const u of tries) if (Math.abs(u) <= edge && out.length < plan[0].length) out.push({ sort: plan[0][(out.length + first) % plan[0].length], u, d: MID, seed: s.seed + out.length * 7 });
+  for (const u of tries) if (Math.abs(u) <= edge && out.length < plan[0].length) out.push({ sort: plan[0][(out.length + first) % plan[0].length], u, d: MID, half: LONG / 2, seed: s.seed + out.length * 7 });
   return out;
 }
 
