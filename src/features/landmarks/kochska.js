@@ -12,7 +12,7 @@ import { corbels } from './masonry.js';
 import { shrub } from './planters.js';
 
 const BRICK = paint('#b3a598', 'brick'), ARCH = paint('#c6b9a8', 0), PLASTER = paint('#d9dbd6', 'ochre'), GREY = paint('#bdb7ae', 0), PANEL = paint('#cbc6ba', 0), COPPER = paint('#5f8a7f', 0), ROOF = paint('#a9c9ba', 'copper');
-const WINE = paint('#5e3842', 0), OAK = paint('#8a5a38', 0), PATINA = paint('#6c8f84', 0), FOOT = paint('#b5aa9b', 'step'), PIER = paint('#77706b', 'granite'), DARK = paint('#33302f', 0), LAMP = paint('#e9dcb8', 'paneLit'), BOX = paint('#7a6857', 'wood');
+const WINE = paint('#5e3842', 0), OAK = paint('#8a5a38', 0), PATINA = paint('#6c8f84', 0), FOOT = paint('#b5aa9b', 'step'), PIER = paint('#77706b', 'granite'), DARK = paint('#33302f', 0), LAMP = paint('#e9dcb8', 'paneLit'), BOX = paint('#7a6857', 'wood'), ZINC = paint('#8f9496', 0);
 
 const L = 27.6, BACK = -25.2, X0 = -2.34, Z0 = -2.35; // the cut corner runs from (0, 0) to (X0, Z0)
 const PLAN = [[0, 0], [L, 0], [L, BACK], [X0, BACK], [X0, Z0]];
@@ -34,8 +34,14 @@ function build(p, f, drop) {
   f.walls(PLAN, -drop, CORNICE, BRICK); f.walls(PLAN, CORNICE, EAVES - 0.3, PLASTER);
   for (const [e, ts, w] of [[SOUTH, KYRKO, 1], [WEST, KORS, 1], [CUT, [CUT.len / 2], 1.35]]) floors(f, g, e, ts, w);
   shopFronts(p, f, g);
-  for (const [e, t] of [[SOUTH, 3.85], [SOUTH, L - 0.3], [WEST, 3.9], [WEST, 22.5]]) f.drain(e, t, p.ground(...at(e, t, 0.2)), EAVES - 0.4, { out: 0.42, hex: WINE });
+  for (const [e, t] of [[SOUTH, 3.85], [SOUTH, L - 0.3], [WEST, 3.9], [WEST, 22.5]]) pipe(p, e, t);
   roof(f);
+}
+
+/** A drainpipe that keeps to the wall and steps out round the cornice and the ledge; its foot is bare zinc. */
+function pipe(p, e, t) {
+  const y0 = p.ground(...at(e, t, 0.2)), path = [[EAVES - 0.4, 0.09], [CORNICE + 0.35, 0.09], [CORNICE + 0.12, 0.6], [9.1, 0.6], [8.7, 0.17], [BELT + 0.2, 0.17], [BELT, 0.32], [4.65, 0.32], [4.4, 0.17], [2, 0.17], [y0 - 0.05, 0.17]].map(([y, d]) => { const [x, z] = at(e, t, d); return [x, y, z]; });
+  for (let i = 0; i + 1 < path.length; i++) p.limb(path[i], path[i + 1], 0.06, 0.06, i < path.length - 2 ? WINE : ZINC, 6);
 }
 
 /** The brick floor and the plaster floor of one side, with everything that runs along it. */
@@ -55,7 +61,7 @@ function floors(f, g, e, ts, w) {
 /** Wide panes in oiled wood between posts of green copper near the corner; further on they stand one by one in the brick. */
 function shopFronts(p, f, g) {
   const HEAD = 3.2, C = CUT.len / 2;
-  for (const [e, near, far, narrow] of [[SOUTH, [1.65, 3.75, 5.9], [[9.5, 2.3], [12, 2.3], [19.4, 2.3], [22, 2.3]], []], [WEST, [1.6, 3.75, 5.95, 8.15], [], [[16.8, 3.9]]]]) {
+  for (const [e, near, far, narrow] of [[SOUTH, [1.65, 3.75, 5.9], [[9.5, 2.15], [12, 2.15], [19.4, 2.15], [22, 2.15]], []], [WEST, [1.6, 3.75, 5.95, 8.15], [], [[16.8, 3.9]]]]) {
     const F = front(f, e), G = front(g, e), low = (t) => p.ground(...at(e, t, 0.4)), w = 1.95, a = near[0] - 1.1, b = near.at(-1) + 1.1;
     for (const t of near) { const y = low(t) + 0.55; F.window(t, y, w, HEAD - y, SHOP); F.block(t, 2.2, -1, y - 0.1, 0.06, FOOT); }
     for (let i = 0; i + 1 < near.length; i++) { const t = (near[i] + near[i + 1]) / 2; G.block(t, 0.13, low(t) + 0.3, HEAD + 0.1, 0.12, PATINA); }
