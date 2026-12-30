@@ -131,7 +131,7 @@ Compared from the same positions in Standard. In Cinematic only row 98 and earli
 
 Struck off later on 30 December, looked at in Standard on ffd378c37:
 - #2598: **Kungsladugårdsgatan's row houses**, a colour for every home (row 108); the pale yellow house at the street's end and the shop beside it (109); **Skytteskogen's** dark roofs, one house deep yellow in view (110); **Wilhelm Lundgrens minne**: copper-clad blocks on the roof, bands,
-  rounded green balconies; the copper is still paler than in the photo (111); **Fixfabriken**: Spanjoletten in red-brown brick with its towers (151), Sannaparken with gables and dormers (152), the wire works with black steel windows and the ringed chimney (153).
+  rounded green balconies; the copper is bluer than in the photo, `#a7cab9` for `#abc491` (111); **Fixfabriken**: Spanjoletten in red-brown brick with its towers (151), Sannaparken with gables and dormers (152), the wire works with black steel windows and the ringed chimney (153).
 - #2587: **the school of 1988 on Haga Nygata's square**, the grey boarded house and Kaptenen's yellow brick with red arches (164 and most of 163).
 
 Struck off on 30 December, looked at in Standard on 7997a383a:
