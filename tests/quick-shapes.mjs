@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { box, cylinder, loose } from '../src/core/quick-shapes.js';
 import { coarsen, numbers } from '../src/core/far-shapes.js';
-import { splitTiles } from '../src/core/tile-split.js';
+import { joinWhenRead, splitTiles } from '../src/core/tile-split.js';
 
 let failed = 0, seed = 1;
 const check = (name, ok, note) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name} (${note})`); if (!ok) failed++; };
@@ -61,15 +61,26 @@ for (const indexed of [false, true]) {
   check(`tiles hold the right triangles and bounds, ${indexed ? 'with' : 'without'} an index`, ok, `${lists.length} tiles`);
 }
 
+// ---------- The triangles of a mesh cut into tiles, put together again for who reads them.
+{
+  const p = Float32Array.from({ length: 9000 }, () => rand(-900, 900)), index = new THREE.BufferAttribute(Uint32Array.from({ length: 6000 }, () => rand(0, 2999)), 1), before = index.array;
+  const triangles = (list) => Array.from({ length: list.length / 3 }, (_, t) => list.slice(3 * t, 3 * t + 3).join()).sort().join(' ');
+  joinWhenRead(index, splitTiles(p, 3, before).lists.map((l) => new THREE.BufferAttribute(l, 1)));
+  const after = index.array;
+  check('triangles of the tiles joined', after !== before && after instanceof Uint32Array && triangles(after) === triangles(before) && index.array === after, `${after.length / 3} triangles`);
+}
+
 // ---------- Coarse houses. A worker of our own, that answers in another order or breaks.
 const houses = [50, 60, 70].map((n) => [new THREE.TorusKnotGeometry(n / 2, 5, 300, 40), new THREE.SphereGeometry(20, n, 40)]);
 const bare = (family) => family.map(({ index, attributes }) => ({ index: index.array, attributes }));
 const right = houses.map((h) => coarsen(bare(h)));
-const equal = (geometries, made) => geometries?.length === made.length && geometries.every((g, k) => (g ? made[k] && same(g.attributes.position.array, made[k].position.array) && same(g.attributes.normal.array, made[k].normal.array) : !made[k]));
+const equal = (geometries, made) => geometries?.length === made.length && geometries.every((g, k) => (g ? made[k] && same(g.index?.array ?? [], made[k].index ?? []) && same(g.attributes.position.array, made[k].attributes.position.array) && same(g.attributes.normal.array, made[k].attributes.normal.array) : !made[k]));
 for (const [Kind, size] of [[Int16Array, 4], [Uint8Array, 3], [Float32Array, 4]]) for (const packed of [true, false]) {
   const p = new THREE.BufferAttribute(Kind.from({ length: 600 * size }, () => rand(-32768, 32767)), size, packed), got = numbers(p);
   check(`corners as ${packed ? 'packed ' : ''}${Kind.name}`, got.length === 1800 && got.every((v, i) => v === p.getComponent(Math.floor(i / 3), i % 3)), 'as three.js reads them');
 }
+
+check('coarse houses have some corners once', right.flat().some((m) => m?.index && 3 * m.index.length > m.attributes.position.array.length), 'triangles share them');
 
 let ended = 0;
 const workers = {

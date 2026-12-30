@@ -20,7 +20,7 @@ About 90 houses are from before 1920: 27 of wood (1800 to 1875), 29 landshövdin
 | Kadetten | Mellangatan 9, 1864: plaster, 3 floors; Mellangatan 11, 1876, the oldest landshövdingehus left; Landsvägsgatan 6, 1858: low, plaster |
 | Furiren | Haga Nygata 5 and 7: wood, 2 floors; no. 9 with Västra Skansgatan 7 to 11, 1871: wood, 2 floors on a cellar storey of yellow brick; landshövdingehus of 1884 to 1891 |
 | Korpralen | Haga Nygata 11, 1854: wood, 3 floors; 13 and 15 and Västra Skansgatan 10: wood |
-| Soldaten | The school of 1988 |
+| Soldaten | The school of 1988. **Built** as `haga-school.js` ([haga-square.md](haga-square.md)) |
 | Fanbäraren | The corner at Linnégatan, 1906: brick, 5 floors, a corner tower with a dome |
 | Sergeanten, north half | 1986 (w): ochre brick under red sheet (north wall, aerial) |
 | Matrosen (-817,1073) | All of the 1980s (w): pale render, orange tiles (aerial) |
@@ -37,7 +37,7 @@ About 90 houses are from before 1920: 27 of wood (1800 to 1875), 29 landshövdin
 | Kanonen | Haga Nygata 12: two wooden houses, 1854 with 3 floors and 1858 with 2, tiles; 14, 1887: plaster, 3 floors; 16, 1892: landshövdingehus with a domed corner tower, four little gables over Östra Skansgatan (w, aerial, photo in the programme, [H2](browser-finds.md)). **Built** as `haga-kanonen.js`; the colours of 14, 16 and the lower wooden house are guesses |
 
 **Not certain.** Which colour each house has: the programme names materials, hardly ever paint, so the boarded and rendered houses share a palette read
-off photos of Haga. The school's walls and its height (two floors, as seen from its shadow and its neighbours). Which outline is Landsvägsgatan 4.
+off photos of Haga. The walls of the school in the block Soldaten that do not face the square ([haga-square.md](haga-square.md)). Which outline is Landsvägsgatan 4.
 (w) = written in the programme; "aerial" = the city's photo of 2025, which leans enough to show the walls that face north. The other walls of those blocks
 are taken to be the same. Assumed: balconies away from that side, the walls of Risåsgatan 23 to 25 and which of them is of 1909, and at the car park the heights
 (from the lean of its walls and the hill behind) and the way in.

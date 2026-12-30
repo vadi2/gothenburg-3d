@@ -136,11 +136,11 @@ function boulder(THREE, kind) {
   return g;
 }
 
-/** The loose stones of drawStones() and of frihamnen-shore.js, in one mesh for each side of the bay, one for Eriksberg and one for Frihamnen. The last number of a stone: how pale. */
+/** The loose stones of drawStones() and of frihamnen-shore.js, in one mesh for each side of the bay, one each for Eriksberg, Frihamnen and Sannegårdshamnen. The last number of a stone: how pale. */
 export function boulders(THREE, stones, material, kind) {
   const shape = boulder(THREE, kind), m = new THREE.Matrix4(), turn = new THREE.Quaternion(), way = new THREE.Euler(), pos = new THREE.Vector3(), size = new THREE.Vector3(), tint = new THREE.Color();
-  const place = (s) => (s[0] < -3000 ? 0 : s[2] < -900 ? 1 : s[0] < BAY ? 2 : 3);
-  return [0, 1, 2, 3].map((k) => stones.filter((s) => place(s) === k)).map((list) => {
+  const place = (s) => (s[0] < -3000 ? 0 : s[2] < -900 ? 1 : s[0] < -2200 ? 4 : s[0] < BAY ? 2 : 3);
+  return [0, 1, 2, 3, 4].map((k) => stones.filter((s) => place(s) === k)).map((list) => {
     const mesh = new THREE.InstancedMesh(shape, material, list.length);
     list.forEach(([x, y, z, s, luck, pale = 1], i) => {
       way.set(0.5 * (hash(i, 1, 21) - 0.5), 6.283 * hash(i, 2, 21), 0.5 * (hash(i, 3, 21) - 0.5));

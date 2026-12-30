@@ -7,5 +7,5 @@ Seen on the city's aerial photos of 2021, 2023 and 2025 (0.1 m a pixel) and on p
 - On the roof: green paint, fields of brown felt, a long low house with two white oval funnels (red band, black rim), a house across the front with seven panes over a band of dark boards, two buff masts, white rails.
 - On the quay: a timber deck with ramps under a barrel roof of boards on leaning black posts, a covered way to the door, a white gangway at each end of the ship.
 - *Game* (`src/landmarks/hotel-ship.js`): so. **Guesses**: all heights (from cars and windows in the photos: hull 5.4 m over the water, white decks to 11.4 m, funnels to 22 m), the number of window bays (14 a side), the stern's stairs. Left out: the name, the hotel's sign and the marks on funnels and bow, and the strings of flags of 2017.
-- **The small boats** (`pipeline/gullberg_quay.py`) begin beyond her bow. West of her the quay is empty on both photos.
+- **The old ships** ([gullbergskajen-ships.md](gullbergskajen-ships.md)) begin beyond her bow. West of her the quay is empty on both photos.
 - **Not built yet**: a long timber breakwater in mid-river from (217,1055) to (392,1167) with a grey and two pale green pontoons, another from (464,1210) to (571,1280), the guide jetties and four round dolphins east of Hisingsbron, two white floating frames near the ship.
