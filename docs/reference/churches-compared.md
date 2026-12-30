@@ -1,0 +1,67 @@
+# Lundby nya kyrka, the Catholic church, the chapels on Västra kyrkogården, Tabernaklet
+
+For T23, T39, T40, T46. Twenty-six churches and chapels were compared with the city's aerial photos (Ortofoto, CC0, April 2025 and 2021). These four differ most; Sankt Pauli kyrka is in [its own page](st-pauli-and-four-places.md).
+**Seen** unless marked (w) = written, (a) = assumed, (m) = measured by fitting a camera to the photo and the map's outline, good to about a metre. Photos: [lundby-sw], [lundby-nw], [kristus-ne], [lukas-book] in [photos.md](photos.md). Places in metres, x east, z south.
+The game was looked at in Standard on 7dc4dff26, 14:00.
+
+## Lundby nya kyrka (-3073,2), row 257
+Game: -3135,-38 facing yaw 133; -3114,24 facing yaw 42.
+
+**The game has the church of 1886: Gothic, a cross plan, dark slate, a copper spire up to 59 m. It burned down on 7 February 1993 (w).** What stands there since 1996 is a low, long brick church after medieval Italian ones, with a free-standing square tower. Architects FFNS West: Akke Zimdal, Eva Grane, Margareta Diedrichs (w, the parish's page). `histories.json` has this right already.
+
+- **Plan**: the map's outline is the new church, 46 m long. A nave in the middle, x -3082 to -3055, about 12 m wide, ending in a round apse in the east. Low wings north and south of it. In the west the two wings go on for 14 m past the nave, each with a gable of its own, and between them lies an open forecourt with steps up to the doors.
+- **Heights** (m): wings 5.3 m to the eaves and 6.2 m at the ridge; nave 11.7 m to the eaves and 14.8 m at the ridge. All roofs are shallow.
+- **Brick**: warm orange-red, `#d57b59` in full sun, `#c0948a` hazy, in long thin bricks with pale joints. **Thin smooth bands of a flatter red `#c87658`** cross the walls, on the nave's gable too. A low foot of pale rough granite.
+- **Roofs**: pale green-grey standing-seam metal, `#bbcac2` on the nave's sunny side, `#8c9393` on the wings. Dark metal edges and gutters. Not slate.
+- **The nave's long sides have one continuous black band of windows under the eaves**, 12 on each side (24 in all, w), with black posts. Its west gable: one large round window, a small gilded cross on the tip.
+- **Wings**: plain walls with upright windows in brown frames, alone or two to three together; a small round window in each west gable, below it in the southern one five narrow slits. On the north side a glazed bay with a rounded top stands out at about (-3073,-17).
+- **The tower** stands alone before the southern wing's west end, corner to corner x -3100.8 to -3097.3, z 7.5 to 11 (a, half a metre), **3.5 m square**. Brick to 18.7 m, on top a slightly narrower black metal lantern with level louvres to 22.2 m (m), then a **gilded cockerel** nearly 2 m high. The brick is divided by the red bands into fields of nearly 2 m; four of the middle ones have one narrow dark slit on each side.
+  Near the top a round white clock, about 1.9 m across, plain strokes, no numerals (seen on three sides, the fourth a).
+- **Round it**: gravel and asphalt paths, graves with grey granite kerbs close up to the church on the north side, a wall of large rough dark blocks along the slope in the south-west with a climbing hydrangea over it.
+
+## Kristus Konungens kyrka, Parkgatan 14 (657,322), row 258
+Game: 691,297 facing yaw 215.
+
+**Plan, place and yellow brick are right; the front, the tower's top and the roof are not.** 1937 to 1938, C. E. Rosell (w).
+
+| | Real | In the game |
+|---|---|---|
+| Front to the north-east | **Three tall narrow round arches side by side**, about 1.5 m wide and 9 to 10 m high (m), deep and dark, the doors at their foot; slender brick piers between them in small steps. Above them a **round relief in red terracotta**, about 1.7 m. Otherwise plain wall | A pale stone doorway, a rose window, a tall window on each side, a fan of blind arches and brackets in the gable |
+| Steps | Six or so, wide, of pale granite, over the whole width of the arches and more | A short stair |
+| Gable | Low: 12.3 m at the eaves, 14.8 m at the tip (m); a thin dark brown edge, a **green copper cross with a ring** | 9.8 and 14.6 m, copper edge, gilded cross |
+| Tower | **About 30 m** (m, 29 to 33), 6 m wide, quite plain: a few tiny arched windows, scattered. From 24.7 m up a belfry of **three tall narrow open arches on each side**, a dark moulding below it, a dark flat eave, a very low copper pyramid, a cross | 21.5 m and a gabled roof up to 24.4 m, bands, corner strips, rows of brackets |
+| Roofs | Nave, lower aisles and choir in **dull purple-brown sheet**, `#8b7d7d` from the air; copper only on the tower | Mint copper on everything, the parish house too |
+| Parish house behind | Hipped roof of **orange tiles** (aerial photo); red-brown brick (a: the house behind the church in the photo) | Yellow brick, copper |
+| Brick | Mixed yellow and pinkish, pale joints: `#c0a889` on the front, `#d89b76` where the sun hits the tower. A low foot of pale stone | One even ochre |
+| Long side to Parkgatan | A low aisle with small round-arched windows, over it the nave's wall with taller ones in pairs; no buttresses | Buttresses between tall windows |
+
+The copper pipe at the front's left corner is mint green. In the photo of April 2025 from the air the tower stands in scaffolding (a), so take its roof from 2021.
+A bare tree and a very low iron fence stand before the tower's foot.
+
+## S:t Lukas and S:t Markus kapell, Västra kyrkogården (-3029,3083), row 259
+Game: -3072,3140 facing yaw 42; -3052,3050 facing yaw 140.
+
+**In the game one hall of cream plaster with arched windows under a hipped copper roof, graves up to its walls. Real: two tall white boxes standing out of a low flat house**, strictly modern, 1966, Sven Brolid (w).
+
+- **The low house** is the map's outline, walls 3.7 m (m), roof nearly flat in green copper, `#7fb4a7` in 2025, `#bccbc8` in the paler photo of 2021. On it **some twenty small roof lights in rows**, each a low three-sided pyramid about 1 m across, and a few brown chimneys.
+- **Two chapels**, S:t Markus at the northern end and S:t Lukas at the southern one, both at the west side of the house: about **16 x 8.5 m, 10 m high, 11 m at a barely visible ridge** along them (m), the same copper on top.
+- **Walls of pale marble slabs** (Ekebergsmarmor, w), white in sun, cool grey in shade, without any ornament. **The outer long side of each chapel, north on Markus and south on Lukas, is all narrow slits from the ground to the roof**, about eighteen dark lines with white piers of the same width or wider between them. The other walls are blank.
+- **Entrances in the east** (w): a wall of tall narrow windows, low.
+- East of the house a long lawn and bed behind a **straight white wall**, about 45 m long.
+- **The long building in the west** (-3061,3069) is a red boarded shed in the game. Real: about 3 m high (m), white walls with a band of small windows, one flat roof of brown-pink sheet `#9f8e8c` that steps a little where the building is offset, and at its southern end an **open porch**: a white roof slab on six or so thin white posts.
+  Through its roof at (-3064,3085) stands the old crematorium's chimney, **a flat slab about 2 m wide, some 10 m high (m), clad in green copper** with white below, made as a sculpture by Bengt Inge Lundqvist (w): a shape of our own, not a copy.
+- **Between the two a drive of pale grey asphalt**, and round the chapels only **lawn**: the nearest graves in the aerial photos are west of the long building. In the game gravestones and beds stand before every wall.
+
+## Tabernaklet, Storgatan (237,751), row 260
+Game: 200,715 from 28 m up facing yaw 135; 213,728 facing yaw 135.
+
+The baptists' church, consecrated on 5 October 1884, by the master builder J. A. Westerberg, a member (w, the congregation's page). **No photo of its walls was found**: the congregation shows only the inside, so nothing is said here about them.
+
+- **From the air**: a gabled roof in orange-red sheet, `#b56756`, with a pale ridge from south-west to north-east. In the game a hipped roof in raspberry red.
+- **A round tower on the western corner**, at (225.5,744), some 5 m across, **under a smooth round dome** in the same red. The game has a cut-off corner there, no tower.
+- **On the north-western front a small gable**, about 5 m wide, its tip at (234,737), and a broad low roof along the south-western side street.
+- **Inside** (photo of 2022): the hall's end wall has pairs of round-arched windows below and rows of four small arches on columns above. If the outside follows it (a), the windows are in two rows, not one tall one.
+
+## Looked at and mostly right
+Carl Johans kyrka, Masthuggskyrkan, Lundby gamla, S:t Johannes, Saronkyrkan, S:t Andrew's, Vasakyrkan, Annedalskyrkan, Örgryte gamla, Betlehemskyrkan, Mariakyrkan, Sankt Jakob, the synagogue, Brämaregårdens kyrka and Linnéakyrkan: right in kind from the air. S:t Johannes had scaffolding in 2025.
+Not judged: Tyska kyrkan's roof (which slopes are copper), Rambergskyrkan's wings, Sjömanskyrkan, Finska Pingstkyrkan and Sankt Pauligården. Örgryte nya kyrka is on Team B's ground.
