@@ -705,7 +705,7 @@ try {
         if (Math.abs(t.y - hit.point.y) > 0.08) list.push(['café table off the ground', t.x, t.z, `${(t.y - hit.point.y).toFixed(2)} m from the slabs`]);
       }
     }
-    if (laid < 20) errors.push(`only ${laid} tables on the pavement were measured, too few to check`);
+    if (laid < 30) errors.push(`only ${laid} tables on the pavement were measured, too few to check`);
     if (measured.size < 500) errors.push(`only ${measured.size} things on the ground were measured, too few to check`);
     if (paths.length < 5000) errors.push(`only ${paths.length} lanes, too few to check`);
     for (const { x, z } of ctx.trees.list) if (ctx.blockedAt(x, z)?.kind === 'outskirts') list.push(['tree in a house beyond the map', x, z]);

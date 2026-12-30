@@ -58,7 +58,7 @@ export default [
   block('east side', [-570, 940], [-564.1, 934], 'eastNorth', 'eastSouth'),
   block('south-east corner', [-570, 965], [-565.8, 960.8], 'southEast'),
   // The shop behind its door and the two windows under the striped awnings; the name hangs between the door and the ledge.
-  { ...block('south side', [-589, 964], [-593.7, 969.3], 'south'), shops: [counter(SOUTH, AXES.slice(1, 3), AXES[0], 3.1, EAVE, true, { y: 3.1, out: 0.08 })] },
+  { ...block('south side', [-589, 964], [-593.7, 969.3], 'south'), shops: [counter(SOUTH, AXES.slice(1, 3), AXES[0], 3.1, EAVE, true, { y: 3.27, out: 0.08 })] },
 ];
 
 /** Fire wall over the roof along a party wall that runs from a street to a yard or on to another house. */
