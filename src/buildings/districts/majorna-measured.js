@@ -8,6 +8,10 @@ const spot = (u, v) => [-2366.3 + 0.878 * u + 0.479 * v, 898.6 - 0.479 * u + 0.8
 const cells = (rows, u0, v0, u1, v1) => ({ at: [...spot(u0, v0), ...spot(u1, v0), ...spot(u1, v1), ...spot(u0, v1)], skin: 'soot', walls: 0.14, rows, fill: 0.8 });
 const block = (skin, walls, ...at) => ({ at, skin, walls });
 
+/** Solar cells laid flat on a roof. */
+const solar = (rows, ...at) => ({ at, skin: 'soot', walls: 0.14, rows, fill: 0.8 });
+const CARE_FLOOR = 22.8; // m over the game's sea: the ground north of Sandarna's care home
+
 /** The rooms on the flat roof of Svaleboskogen's care home: where they stand from the aerial photo, their heights only guessed from their shadows. */
 const CARE_ROOMS = [
   block('dark', 4.2, -2570.3, 3380.2, -2558.5, 3377.4, -2548.2, 3425.9, -2560, 3428.6),
@@ -35,6 +39,14 @@ const HOUSES = [
   // the preschool by Sandarna's care home: sedum, a terrace with green ground, grey sheet
   [-3500.9, 2390.9, undefined, '#7d6346', [block('turf', 0.05, -3499, 2382.4, -3488.4, 2383.2, -3489.4, 2399.7, -3500.6, 2398.9), block('dull', 0.05, -3487.9, 2383.4, -3474.6, 2384.4, -3475.8, 2400.7, -3488.9, 2399.8),
     ...[[-3495, 2386], [-3491.4, 2389.4], [-3495.6, 2395.6]].map(([x, z]) => block('timber', 0.5, x - 1.6, z - 0.6, x + 1.6, z - 0.6, x + 1.6, z + 0.6, x - 1.6, z + 0.6))]],
+  // Sandarna's care home: dark felt with cells on two levels, a roof terrace with screens and planters, and the strip under sedum along the yard
+  [-3545.7, 2366.7, 'sandarnaCare', '#858a90', [solar(4, -3549, 2358.5, -3525.3, 2379, -3521.5, 2375.6, -3545, 2354.6), solar(4, -3561.5, 2349.4, -3554, 2356, -3549.5, 2351.4, -3556.4, 2345.4), solar(2, -3564.7, 2353.5, -3569.6, 2367.5, -3564.2, 2368, -3562.8, 2353.5)], CARE_FLOOR],
+  [-3571, 2375.4, 'sandarnaCare', '#858a90', [solar(7, -3577.3, 2378, -3583.2, 2395, -3571.8, 2399.2, -3564.8, 2381)], CARE_FLOOR],
+  [-3538.6, 2374.4, 'sandarnaCare', '#a9a294', [
+    block('white', 1.7, -3546.7, 2370.3, -3546.6, 2370.4, -3543.6, 2367.2, -3543.7, 2367.0), block('white', 1.7, -3542.4, 2374.2, -3542.3, 2374.3, -3539.3, 2371.1, -3539.5, 2371.0), block('white', 1.7, -3538.2, 2378.0, -3538.1, 2378.2, -3535.1, 2374.9, -3535.2, 2374.8), block('white', 1.7, -3534.0, 2381.9, -3533.9, 2382.0, -3530.9, 2378.7, -3531.0, 2378.6),
+    block('hedge', 1, -3547.4, 2363.6, -3544.1, 2366.6, -3543.7, 2366.0, -3546.9, 2363.1), block('hedge', 1, -3543.2, 2367.4, -3539.9, 2370.4, -3539.4, 2369.9, -3542.7, 2366.9), block('hedge', 1, -3538.9, 2371.3, -3535.6, 2374.3, -3535.2, 2373.8, -3538.4, 2370.8), block('hedge', 1, -3534.7, 2375.2, -3531.4, 2378.1, -3531.0, 2377.6, -3534.2, 2374.7),
+    block('white', 0.9, -3551.1, 2367.0, -3530.1, 2386.2, -3530.0, 2386.1, -3551.0, 2366.9)], CARE_FLOOR],
+  [-3549.6, 2382.6, 'sandarnaCare', '#6d5238', undefined, 27.4],
 ];
 
 /** For tests/solar-panels.mjs: the houses whose floors are set here. */
@@ -47,6 +59,7 @@ export const LOOKS = {
   kustenCorner: { style: LAMELLA, walls: ['#cdbb9a'], roof: 'hipped', tiles: 1, skirt: [3.2, 2.4, '#a8584a', 1], dormers: 0 },
   kustenCopper: { style: LAMELLA, walls: ['#cdbb9a'], roof: 'hipped', skirt: [3.6, 2.6, '#9fb3a8', 1], dormers: 1, cheeks: '#8fb0a1' },
   kustenCopperBrick: { style: LAMELLA, walls: ['#b89f68'], brick: 1, roof: 'hipped', skirt: [3.6, 2.6, '#b3b5aa', 1], dormers: 1, cheeks: '#8fb0a1' },
+  sandarnaCare: { style: LAMELLA, plain: 1, walls: ['#e4e1d7'], roof: 'flat', cap: '#e6e5df' },
   svalebohus: { style: LAMELLA, plain: 1, walls: ['#b89f70'], brick: 1, roof: 'flat', cap: '#8f9292' },
   churchyardHouse: { style: LAMELLA, plain: 1, walls: ['#dedad0'], roof: 'hipped', pitch: 0.5, cap: '#a9aba7' },
 };
