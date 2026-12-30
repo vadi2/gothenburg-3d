@@ -1,5 +1,5 @@
-"""The post and railway offices east of the central station and Centralhuset beside it, both one outline of one height on the map.
-Lines and heights: the roof edges in the city's base map (CC0), less the ground, 2.2 to 3 m above the sea. Where that has no line, inside the white block, corners and heights by the shadows in the city's aerial photo of 2025.
+"""The post and railway offices east of the central station and Centralhuset beside it, each drawn on the map as one outline of one height.
+Lines and heights: the roof edges in the city's base map (CC0), less the ground, 2.2 to 3 m above the sea. Where that has no line, inside the post block, corners and heights by the shadows in the city's aerial photo of 2025.
 What stands on the roofs: src/buildings/districts/station-tops.js."""
 
 # "s", "wa", "wh": what the pieces of one building share, see station_south.py

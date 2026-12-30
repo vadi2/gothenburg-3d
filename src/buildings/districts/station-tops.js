@@ -9,7 +9,7 @@ const paper = from(1, -5.5), hotel = from(1.3, -6.6), copper = from(-0.8, -5.7),
 /** A slope from the edge of the roof, its first two corners, up to the other two. */
 const slope = (skin, rise, ring) => map(skin, 0, ring, { rise, ridge: 0.98 });
 const central = from(1.7, -4.8), hall = from(0.5, -1.5), wing = from(-1, 0.3);
-/** The white block to the east lies askew: a field of its roof from the south-west corner of the block, a and b metres along its long side, c and d across. */
+/** The post block to the east lies askew: a field of its roof from the southern corner of the block, a to b metres along its long side (north-east) and c to d across (north-west). Mind the order: a, c, b, d. */
 const field = (skin, walls, a, c, b, d, more) => map(skin, walls, [[a, c], [b, c], [b, d], [a, d]].flatMap(([u, v]) => [910.38 + u * 0.826 - v * 0.5637, 433.64 + u * 0.5637 + v * 0.826]), more);
 const vents = (list) => list.map(([u, v]) => field('white', 1.1, u - 0.5, v - 0.5, u + 0.5, v + 0.5));
 
@@ -69,7 +69,7 @@ const HOUSES = [
     central('glass', 0.4, [363, 256, 394.6, 265.6, 396.8, 258.6, 365.4, 251.2]), central('glass', 0.4, [371.4, 236.6, 401.2, 246.2, 403.2, 239.6, 373.4, 230.4]), central('glass', 0.4, [378.2, 216.6, 407.6, 226, 409.4, 218.6, 380.2, 209.6]),
   ]],
   [374.2, -191.1, [map('glass', 0.3, [331.6, 183.6, 364.2, 194.3, 367.4, 184.6, 334.9, 174]), hall('blueglass', 2, [369.6, 197.6, 375, 198.4, 376.2, 191.6, 370.8, 190.4])]],
-  // The white block: three houses in a row to the south, one to the north-west with a garden between, a long lower one to the north, plant to the east; wide white edges round dark roofs
+  // The post block: three houses in a row to the south, one to the north-west with a garden between, a long lower one to the north, plant to the east; wide white edges round dark roofs
   [885.1, -517.2, [
     field('white', 0.2, 1, 96, 53, 100.6), field('white', 0.2, 1, 65.4, 53, 69.6), ...vents([[9, 82], [16, 86], [20, 79], [27, 88], [31, 80], [36, 90], [40, 83], [46, 78], [12, 74], [25, 73]]), field('sheet', 1.8, 41, 73, 44, 76),
   ]],
@@ -98,8 +98,8 @@ const HOUSES = [
   ]],
 ];
 
-const TANK = [1071.2, -534.2]; // white, round, by the east wall of the white block
-export const LOOKS = { stationTank: { style: INDUSTRY, walls: ['#e4e3de'], roof: 'flat', felt: '#dfe1de', cap: '#d6d8d5', gates: [], board: 0 } };
+const TANK = [1071.2, -534.2]; // white, round, by the east wall of the post block
+export const LOOKS = { stationTank: { style: INDUSTRY, walls: ['#e4e3de'], roof: 'flat', cap: '#d6d8d5', board: 0 } };
 
 export function settle(buildings) {
   let n = 0;
