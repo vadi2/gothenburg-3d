@@ -4,8 +4,8 @@
 // Guesses: the long north side beyond the photo, the whole south side, the wing at the east end and the hall's sides to the yard.
 // Local frame: x from the street front to the east, up the hill; z = 0 the long north side, the street front runs to z = 11.43.
 import { paint } from '../../core/landmark-kit.js';
-import { wallOf } from './avenyn-parts.js';
-import { along, ledge, range, UP } from './boards.js';
+import { kerb, wallOf } from './avenyn-parts.js';
+import { along, field, ledge, range, UP } from './boards.js';
 import { at, inset, lid } from './facade.js';
 import { front } from './haga-corners.js';
 
@@ -28,7 +28,7 @@ function build(p, f, drop) {
   const g = f.fine ?? f, flat = (hex, x0, x1, z0, z1, y) => f.quad(hex, [x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], UP);
   f.walls(PLAN, -drop, TERRACE - 0.55, BRICK); f.walls(HIGH, TERRACE - 0.55, TOP, BRICK); flat(DECK, 0, IN, 0, D, TERRACE - 0.02);
   flat(ROOF, IN, LONG, 0, D, TOP); flat(ROOF, LONG, 50.58, -5.7, 6.68, TOP); flat(ROOF, LONG, 48, 6.68, D, TOP); f.band(HIGH, TOP - 0.1, TOP + 0.08, 0.06, EDGE);
-  street(p, f); sides(p, f); terrace(p, f, g); hall(p, f, g, drop);
+  street(p, f); sides(p, f); terrace(p, f, g); hall(p, f, drop);
   // On the roof: a low raised part in red-brown and one in beige.
   p.box(12.8, 1.1, 4.9, DECK, 12.4, TOP + 0.55, 4.2); p.box(6, 0.9, 4.9, BLANK, 21.8, TOP + 0.45, 4.2); p.box(1.4, 1.5, 1.8, WHITE, 25.8, TOP + 0.75, 4.2); p.box(2, 1.1, 1.4, SHADE, 48.6, TOP + 0.55, -1.5);
 }
@@ -38,24 +38,24 @@ function street(p, f) {
   const F = front(f, STREET), V = along(STREET);
   for (const y of FLOORS) for (const t of AXES) { F.window(t, y, 1.22, 1.47, PANE); F.block(t, 1.3, y - 0.05, y, 0.07, SHADE); }
   for (const t of AXES.slice(1)) { F.window(t, 1.15, 1.14, 1.67, PANE); F.block(t, 1.22, 1.1, 1.15, 0.07, SHADE); }
-  F.door(AXES[0], 2.65, 1.25, { frame: WOOD, bar: WOOD, glass: WOOD, bars: [0, 4], door: true, panes: true, fw: 0.08, out: 0.02, depth: 0.45 });
+  F.door(AXES[0], 2.65, 1.25, { frame: WOOD, bar: WOOD, glass: WOOD, door: true, panes: true, fw: 0.08, out: 0.02, depth: 0.45 });
   ledge(f, V, WHITE, 0.45, 3.2, 2.9, 3.04, 1.1);
 }
 
-/** The long sides: windows in groups, as far as the ground and the hall leave the wall free. */
+/** The long sides: windows in groups, as far as the ground, the hall and Residenset (packhusplatsen.js) leave the wall free. */
 function sides(p, f) {
   const groups = [5.1, 6.55, 7.98, 14, 15.35, 16.7, 18.05, 23.4, 24.75, 26.1, 31.2, 32.55, 33.9, 35.25, 40.4, 41.75, 43.1];
   for (const e of [NORTH, SOUTH]) {
     const F = front(f, e);
     for (const t of groups) {
-      const low = Math.max(p.ground(...at(e, t - 0.6, 0.3)), p.ground(...at(e, t + 0.6, 0.3)), e === NORTH && t < 27 ? EAVES : -1) + 0.15;
+      const low = Math.max(p.ground(...at(e, t - 0.6, 0.3)), p.ground(...at(e, t + 0.6, 0.3)), e === SOUTH ? -1 : t < 27 ? EAVES : t > 41 ? 15 : -1) + 0.15;
       for (let k = 0; k < 6; k++) { const y = 4.2 + 2.97 * k; if (y > low) F.window(t, y, 1.02, 1.42, PANE); }
     }
     for (const y of [17.9, 14.93, 11.96]) F.block(12.6, 0.9, y, y + 2.05, 0.02, BLANK); // walled up
     f.drain(e, 3.85, e === NORTH ? EAVES : p.ground(...at(e, 3.85, 0.2)), TERRACE - 0.6, { hex: EDGE });
   }
   const E = front(f, wallOf(WING[1], WING[2], [1, 0]));
-  for (const t of [2.2, 4.6, 7.4, 9.8]) for (const y of [13.11, 16.08, 19.05]) E.window(t, y, 1.02, 1.42, PANE);
+  for (const t of [2.2, 4.6, 7.4, 9.8]) for (const y of t < 9 ? [19.05] : [13.11, 16.08, 19.05]) E.window(t, y, 1.02, 1.42, PANE);
 }
 
 /** The roof terrace: six white portal frames on the edge carry a thin roof back to the brick; behind the railing a wall of glass, bowed towards the street. */
@@ -64,7 +64,7 @@ function terrace(p, f, g) {
   for (const e of [STREET, wallOf([0, 0], [IN, 0], [0, -1]), wallOf([0, D], [IN, D], [0, 1])]) {
     const P = along(e), a = e === STREET ? -0.12 : 0; ledge(f, P, WHITE, a, e.len - a, Y0, TERRACE, 0.12, -0.3); ledge(f, P, SHADE, a, e.len - a, Y0 + 0.22, Y0 + 0.27, 0.15, 0.1);
     ledge(f, P, IRON, 0, e.len, TERRACE + 1, TERRACE + 1.05, -0.02, -0.07);
-    const n = Math.round(e.len / 0.14); for (let i = 1; i < n; i++) { const t = (e.len * i) / n; g.quad(IRON, P(t - 0.01, TERRACE, -0.04), P(t + 0.01, TERRACE, -0.04), P(t + 0.01, TERRACE + 1, -0.04), P(t - 0.01, TERRACE + 1, -0.04), P.n); g.quad(IRON, P(t + 0.01, TERRACE, -0.045), P(t - 0.01, TERRACE, -0.045), P(t - 0.01, TERRACE + 1, -0.045), P(t + 0.01, TERRACE + 1, -0.045), P.n.map((v) => -v)); }
+    const n = Math.round(e.len / 0.14); for (let i = 1; i < n; i++) { const t = (e.len * i) / n; field(g, P, IRON, t - 0.01, t + 0.01, TERRACE, TERRACE + 1, -0.04); kerb(g, P, IRON, t - 0.01, t + 0.01, TERRACE, TERRACE + 1, -0.045); }
   }
   for (const z of posts) { p.box(0.24, H - TERRACE, 0.2, WHITE, 0.02, (H + TERRACE) / 2, z); p.box(IN + 0.9, 0.3, 0.2, WHITE, (IN + 0.9) / 2 + 0.14, H - 0.15, z); }
   p.box(0.2, 0.26, D - 0.1, WHITE, 0.35, H - 0.55, D / 2); // the beam along the front, a little below the frames' tops
@@ -75,15 +75,15 @@ function terrace(p, f, g) {
 }
 
 /** The lecture hall: three tall windows a row between narrow posts of plaster, grey concrete over the ground floor and under the flat roof. */
-function hall(p, f, g, drop) {
-  const W = inset(HALL, () => 0.1), F = front(f, LECTURE);
+function hall(p, f, drop) {
+  const W = inset(HALL, () => 0.1), F = front(f, LECTURE), L = along(LECTURE);
   f.walls(W, -drop, EAVES - 0.1, OCHRE); lid(f, HALL, [15, -5], EAVES, ROOF);
   for (const [y0, y1, d, hex] of [[-1, 0.64, 0.05, BAND], [2.95, 3.65, 0.06, BAND], [9.1, 9.5, 0.06, BAND], [9.5, 9.85, 0.14, BAND], [9.85, EAVES + 0.03, 0.24, EDGE]]) f.band(W, y0, y1, d, hex);
-  const tall = (t, y, h, up) => { for (const [y0, k] of [[y, h * up], [y + h * up, h * (1 - up)]]) F.window(t, y0, 1.24, k, { frame: SASH, bar: SASH, bars: [1, 0], fw: 0.07, out: 0.03, depth: 0.14, lit: 0.5 }); };
+  const tall = (t, y, h, up) => { F.window(t, y, 1.24, h, { frame: SASH, bar: SASH, bars: [1, 0], fw: 0.07, out: 0.03, depth: 0.14, lit: 0.5 }); ledge(f, L, SASH, t - 0.6, t + 0.6, y + h * up - 0.06, y + h * up + 0.06, -0.04, -0.14); }; // a thick crossbar
   for (const t of [5.7, 3.98, 2.26]) { tall(t, 6.86, 2.14, 0.68); tall(t, 3.72, 2.32, 0.68); }
   for (const t of [5.7, 3.98]) tall(t, 0.68, 2.24, 0.62);
-  F.door(2.12, 2.85, 1.05, { frame: SASH, bar: SASH, glass: SASH, bars: [0, 1], door: true, panes: true, fw: 0.08, out: 0.03, depth: 0.2 });
-  ledge(f, along(LECTURE), EDGE, 0.1, 2.95, 3.02, 3.1, 0.95); f.drain(LECTURE, 0.2, p.ground(2.2, -0.2), EAVES - 0.2, { hex: EDGE });
+  F.door(2.12, 2.85, 1.05, { frame: SASH, bar: SASH, glass: SASH, door: true, panes: true, fw: 0.08, out: 0.03, depth: 0.2 });
+  ledge(f, L, EDGE, 0.1, 2.95, 3.02, 3.1, 0.95); f.drain(LECTURE, 0.2, p.ground(2.2, -0.2), EAVES - 0.2, { hex: EDGE });
   // To the yard: tall windows of the same kind.
-  const E = front(g, wallOf(W[8], W[9], [1, 0.05])); for (const t of [1, 2.9]) E.window(t, 7.2 > p.ground(27.2, -5) + 0.3 ? 6.9 : 8, 1.3, 2, { frame: SASH, bar: SASH, bars: [1, 1], fw: 0.07, out: 0.03, depth: 0.12, lit: 0.5 });
+  const E = front(f, wallOf(W[8], W[9], [1, 0.05])); for (const t of [1, 2.9]) E.window(t, 6.9, 1.3, 2, { frame: SASH, bar: SASH, bars: [1, 1], fw: 0.07, out: 0.03, depth: 0.12, lit: 0.5 });
 }
