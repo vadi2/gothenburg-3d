@@ -4,7 +4,7 @@
 import { LAMELLA, WOOD } from '../styles.js';
 import { chimneys, settleHouses } from './settle.js';
 
-const home = (style, wall) => ({ style, plain: 1, walls: [wall], roof: 'gabled', pitch: 0.72, stack: 0, lights: 0, chimneys: chimneys(0.12, 0.5).map((c) => ({ ...c, col: '#9c4a3c' })) });
+const home = (style, wall) => ({ style, plain: 1, walls: [wall], roof: 'gabled', pitch: 0.72, stack: 0, lights: 0, chimneys: chimneys(0.12, 0.5).map((c) => ({ ...c, col: '#8a5a4b' })) });
 const WALLS = [[LAMELLA, '#8db0cb'], [LAMELLA, '#b9aa98'], [WOOD, '#dcd8ce'], [LAMELLA, '#5f86ac'], [LAMELLA, '#d9bd6c'], [WOOD, '#a9b9c1'], [LAMELLA, '#6fa7a2'], [LAMELLA, '#d8c4bc'], [WOOD, '#3d3e40'], [LAMELLA, '#d6d4cb']];
 const YELLOW = '#c99c3f', PALE = '#cfcfc9', SLATE = '#474c55';
 const hsb = (wall, more) => ({ style: LAMELLA, plain: 1, walls: [wall], roof: 'gabled', pitch: 0.4, balcony: { cols: ['#6a4c3a'], every: 3, min: 20 }, ...more });
