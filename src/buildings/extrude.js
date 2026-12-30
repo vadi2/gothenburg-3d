@@ -979,7 +979,7 @@ export const extruder = {
       const gables = seen?.bays ?? look?.bays;
       if (gables) {
         const face = seen?.wall ?? look.walls[0], sheet = look?.crossSheet ? cap.set(look.crossSheet).clone() : roofCol.clone(), trim = cap.set(face).lerp(soffitCol, 0.6).clone(), wall = col.set(face).clone();
-        for (const o of gables) gabledBay(t, o, outer, base, yE, floors, style, brick ? F_BRICK : 0, seed, o[7] ? cap.clone().set(o[7]) : wall, trim, sheet, look?.crossSheet ? ROOF_METAL : roofStyle);
+        for (const o of gables) gabledBay(t, o, outer, base, yE, floors, style, brick ? F_BRICK : 0, seed, o[7] ? cap.clone().set(o[7]) : wall, trim, o[8] ? cap.clone().set(o[8]) : sheet, look?.crossSheet ? ROOF_METAL : roofStyle);
       }
 
       if (look?.frontons) {
@@ -1135,7 +1135,7 @@ export const extruder = {
       }
 
       /** Walls and a flat roof on top of the house below. */
-      function block(r, y0, y1, style, bits, wall, edge, last, { gable, blind, noPlant, deck, seed: look = seed, top } = {}) {
+      function block(r, y0, y1, style, bits, wall, edge, last, { gable, blind, noPlant, deck, sedum, seed: look = seed, top } = {}) {
         const lined = insetRing(r, COPING), H = y1 - y0;
         if (!lined) return false;
         t.setColor(wall);
@@ -1151,7 +1151,7 @@ export const extruder = {
         }
         parapet(t, [r], [lined], y1, y1 - PARAPET, edge, seed);
         if (last && !noPlant) plant += addPlant([lined], y1 - PARAPET, signedArea(lined), seed, j, undefined, true);
-        t.setColor(top || deck ? cap.set(top ?? deck) : roofCol); t.setFac(top ? ROOF_METAL : roofStyle, seed, top ? 0 : planted, 0); t.setNormal(0, 1, 0);
+        t.setColor(top || deck ? cap.set(top ?? deck) : roofCol); t.setFac(top ? ROOF_METAL : roofStyle, seed, top ? 0 : sedum ? 2 : planted, 0); t.setNormal(0, 1, 0);
         const start = t.nv;
         layFlat(lined, y1 - PARAPET);
         t.faces(start, triangulate([lined]));

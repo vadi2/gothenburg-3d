@@ -7,7 +7,7 @@
 // than on the Intel ones tried: a picture of the centre takes 10 s there, and up to a minute beside other tests. So draw no picture that nobody looks at.
 // run-all: 132 s, 3.4 GB
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { LEVELS, MATERIALS } from '../src/core/material-table.js';
+import { LEVELS, MATERIALS, pageOf } from '../src/core/material-table.js';
 import { drawing, drawOnce, gameReady, screenshot, startUndrawn } from './lib/frames.mjs';
 import { check, finish, out, page } from './lib/quality-page.mjs';
 
@@ -23,7 +23,7 @@ for (const level of Object.keys(LEVELS)) {
 const megabytes = [...files('standard'), ...['rider', 'backpack', 'helmet'].map((n) => `public/models/${n}.glb`), 'public/sky/street.webp', 'public/sky/houses.webp', ...readdirSync('public/models/people').map((n) => `public/models/people/${n}`)].reduce((s, f) => s + statSync(f).size, 0) / 2 ** 20;
 check('Standard fetches at most 8 MB', megabytes <= 8, `${megabytes.toFixed(2)} MB`);
 const sources = readFileSync('public/materials/SOURCES.md', 'utf8'), credits = readFileSync('public/credits.html', 'utf8');
-const unnamed = Object.entries(MATERIALS).map(([n, m]) => (m.own ? [`| ${n} | Photo of the ground`, `<code>${n}</code> (${m.own})`] : [`polyhaven.com/a/${m.source}`, `polyhaven.com/a/${m.source}`]))
+const unnamed = Object.entries(MATERIALS).map(([n, m]) => (m.own ? [`| ${n} | Photo of the ground`, `<code>${n}</code> (${m.own})`] : [pageOf(m.source), pageOf(m.source)]))
   .filter(([a, b]) => !sources.includes(a) || !credits.includes(b)).map(([a]) => a);
 check('every source is named', !unnamed.length, unnamed.join(' '));
 

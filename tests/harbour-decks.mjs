@@ -1,7 +1,7 @@
 // The decks on the water that one can ride on, both on one loaded page. The ship museum at Packhuskajen: rides the real bike from the quay
 // down each gangway, along the floating deck and back up. The harbour pool in Frihamnen: from the shore along the raised walkway and round
 // the ring, down the stair, under the walkway and back over the other bridge. Then in all directions from all decks, to see that nobody
-// ends up in the water or falls off the upper level.
+// ends up in the water or falls off the upper level. And the four stair towers of Hisingsbron: from the bridge down to the quay and back up.
 // Build first (npm run build). Usage: node tests/harbour-decks.mjs
 // run-all: 33 s, 2.5 GB
 import { spawn, execSync } from 'node:child_process';
@@ -56,9 +56,9 @@ try {
   await page.goto(`http://localhost:${PORT}/?ride&x=-362&z=-251.8&t=13&only=terrain,landmarks-river,buildings,water,bridges,roads,terrain-drape`, { waitUntil: 'commit' });
   await gameReady(page);
   /** Rides from [e, n, heading] to one place [e, n, height above the sea or null] after the other. */
-  const follow = (from, route) => page.evaluate(({ from: [e0, n0, heading], route }) => {
+  const follow = (from, route) => page.evaluate(({ from: [e0, n0, heading, y0], route }) => {
     const { ctx, player: p } = window.__game, res = { reached: 0, stuck: null, levels: [] };
-    p.spawn(e0, -n0, heading); ctx.mode = 'ride';
+    p.spawn(e0, -n0, heading, y0); ctx.mode = 'ride';
     for (const [e, n, y] of route) {
       let d = Infinity;
       for (let t = 0; t < 1500 && d > 0.75; t++) {
@@ -135,6 +135,39 @@ try {
   check('Nobody falls from one level to the other', !lost.fell, `${lost.fell} of ${lost.rides} rides`);
   const water = await page.evaluate(() => { const g = window.__game.ctx.water.mesh.geometry.attributes, r = { basin: [], river: 0 }; for (let i = 0; i < g.position.count; i++) if (g.color.getZ(i) > 0.5) { if (g.color.getY(i) > 0.5) r.basin.push(g.position.getY(i)); else r.river = Math.min(r.river, g.position.getY(i)); } return { ...r, basin: [Math.min(...r.basin), Math.max(...r.basin)] }; });
   check('Only the basin has clear water, a little above the river and below its rim', water.basin[0] > WATER + 0.2 && water.basin[1] < LOW - 0.05 && Math.abs(water.river - WATER) < 0.01, `basin ${water.basin[0].toFixed(2)}, river ${water.river.toFixed(2)}, boards ${LOW.toFixed(2)}`);
+
+  // ---------- The stair towers of Hisingsbron.
+  const towers = await page.evaluate(() => window.__game.ctx.bridges.stairTowers.map(({ name, end, head, turn, landing, foot, from, to, level, low, top, tip, world }) => {
+    const mid = (from + to) / 2, at = ([v, u, y]) => { const [x, z] = world(v, u); return [x, -z, y]; };
+    const down = [[-2.5, 1.45, top], [2, 1.45, top], [end + 0.9, 1.7, level], [head + 0.9, mid, level], [turn, mid, landing], [foot, mid, low], [foot - 2, mid, low]].map(at);
+    return { name, high: top - low, down, starts: [[1, 1.45, top], [end + 0.8, 1.6, level], [head + 0.7, mid, level], [(end + tip[0][0]) / 2, (1.6 + tip[0][1]) / 2, level], [turn - 0.6, mid, landing], [foot - 1.5, mid, low], [head + 3, mid, low], [head - 4, to + 2, low]].map(at) };
+  }));
+  check('Two towers on each bank', towers.length === 4 && towers.every((t) => t.high > 4 && t.high < 8), towers.map((t) => `${t.name} ${t.high.toFixed(1)} m`).join(', '));
+  for (const { name, down } of towers) {
+    const route = [...down, ...down.slice(0, -1).reverse()], [[e, n, y], [p, q]] = route, ride = await follow([e, n, Math.atan2(p - e, n - q), y + 0.1], route);
+    check(`From the bridge down the ${name} stair and back up`, ride.reached === route.length, `${ride.reached} of ${route.length} places${ride.stuck ? `, stuck: ${ride.stuck}` : ''}`);
+    check('At each place on the right level', ride.levels.every((v) => v < 0.5), `at most ${Math.max(...ride.levels).toFixed(2)} m off`); // reached within 0.75 m, on a stair that climbs 0.55 m a metre
+  }
+  // The cycle path below the south-east tower goes on between its legs. Metres out and north from the tower, off the map (Hamntorgsgatan).
+  const under = await page.evaluate(() => { const { world, low } = window.__game.ctx.bridges.stairTowers.find((t) => t.name === 'south-east'); return [[13, 9.3], [9, 5], [6, 2.5], [2.3, 0.9], [-8, -0.3]].map(([v, u]) => { const [x, z] = world(v, u); return [x, -z, low]; }); });
+  const below = await follow([under[0][0], under[0][1], Math.atan2(under[1][0] - under[0][0], under[0][1] - under[1][1])], under);
+  check('One rides below the south-east tower along the cycle path', below.reached === under.length, `${below.reached} of ${under.length} places${below.stuck ? `, stuck: ${below.stuck}` : ''}`);
+  const off = await page.evaluate((starts) => {
+    const { ctx, player: p } = window.__game, res = { rides: 0, fell: 0, first: null };
+    for (const [e, n, y] of starts) for (let k = 0; k < 8; k++) {
+      p.spawn(e, -n, (k * Math.PI) / 4, y); p.speed = 5; ctx.mode = 'ride'; p.autopilot = { throttle: 0.8, steer: 0.15 * (k % 3 - 1) };
+      res.rides++;
+      let last = p.position.y;
+      for (let t = 0; t < 200; t++) {
+        ctx._update(1 / 60);
+        const { x, y: h, z } = p.position;
+        if (Math.abs(last - h) > 0.45) { res.fell++; res.first ??= [e, n, y, k, x, -z, last, h].map((v) => v.toFixed(1)); break; }
+        last = h;
+      }
+    }
+    return res;
+  }, towers.flatMap((t) => t.starts));
+  check('Nobody falls from a tower, or climbs through its parapets', !off.fell, `${off.fell} of ${off.rides} rides${off.first ? `: ${off.first}` : ''}`);
   check('No errors', !errors.length, errors.join('; ') || 'none');
 } finally { await browser.close(); server.kill(); }
 process.exit(failed ? 1 : 0);

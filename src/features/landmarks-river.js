@@ -44,6 +44,7 @@ import { loadPassages, passageHeight, resample } from './passages.js';
 import { SUGAR_WORKS } from '../landmarks/sugar-works.js';
 import { FRIHAMNEN } from '../landmarks/frihamnen.js';
 import { ROSENLUND_CANAL } from '../landmarks/rosenlund-canal.js';
+import { CANAL_DAM } from '../landmarks/canal-dam.js';
 import { stenpiren } from '../landmarks/stenpiren.js';
 import { heatPlantModel } from '../landmarks/heat-plant.js';
 import { eriksbergCrane } from '../landmarks/eriksberg-crane.js';
@@ -93,6 +94,7 @@ export default {
       THREE_MASTER,
       ERIKSBERG_SHIPS, PONTOONS, BREAKWATER, BASIN_STEPS, PIER_BOATS, STAGE, ...SHIP_PROPELLERS,
       ROSENLUND_CANAL,
+      CANAL_DAM(tips),
       MOAT_BOAT,
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
       ...ERIKSBERG_HALLS,
