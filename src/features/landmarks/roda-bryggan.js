@@ -3,7 +3,7 @@
 // towards the bridge and Järntorgsgatan; the warehouse's gate, bricks and mouldings. Its axes come from the architects' plans. Read off the aerial photo of 2025: the roofs.
 // Guesses: the ground floors behind the bridge, all yards, the front on Pusterviksgatan, and the heights of the warehouse's floors.
 import { hash01 } from '../../core/geo.js';
-import { paint } from '../../core/landmark-kit.js';
+import { paint, SEA } from '../../core/landmark-kit.js';
 import { counter } from './haga-dragonen.js';
 import { front } from './haga-corners.js';
 import { back, door, low } from './linne-east.js';
@@ -33,19 +33,19 @@ const A = [-684.4, 659.5], ALONG = [-0.4955, -0.8686], IN = [-0.8686, 0.4955], W
 const spot = (t, d) => [ALONG[0] * t + IN[0] * d, ALONG[1] * t + IN[1] * d];
 
 export default [
-  { name: 'Järntorgsgatan 2 to 6', at: [-712.1, 656.9], origin: O, heading: 0, door: at(W, 8.2), build: newHouses, fine: true, shops: [counter(W, [1.9, 5, 11.3, 14.5, 17.6], 8.2, 3.9, 18.8)] },
+  { name: 'Järntorgsgatan 2 to 6', at: [-712.1, 656.9], origin: O, heading: 0, sea: SEA, door: at(W, 8.2), build: newHouses, fine: true, shops: [counter(W, [1.9, 5, 11.3, 14.5, 17.6], 8.2, 3.9, 18.8)] },
   { name: 'Brogatan 2, the warehouse', at: [-694, 656.5], origin: A, heading: 0, door: spot(9, 0), build: warehouse, fine: true },
 ];
 
-/** Thin panel seen from both sides, from distance t0, d0 to t1, d1 before the wall. */
+/** Thin panel seen from both sides, from distance t0, d0 to t1, d1 before the wall. In `fine`: a window would cut it out of the facade as if it were wall. */
 function panel(f, e, [t0, d0], [t1, d1], y0, y1, hex) {
   const a = off(at(e, t0), e.n, d0), b = off(at(e, t1), e.n, d1), n = edge(a, b).n;
-  for (const s of [1, -1]) f.quad(hex, V(a, y0), V(b, y0), V(b, y1), V(a, y1), [n[0] * s, 0, n[1] * s]);
+  for (const s of [1, -1]) f.fine.quad(hex, V(a, y0), V(b, y0), V(b, y1), V(a, y1), [n[0] * s, 0, n[1] * s]);
 }
 /** Shallow balcony with closed sides: sheet or glass. */
 function box(f, e, t, y, w, d, hex, slab) {
   f.block(...at(e, t), ...e.n, w, y - 0.16, y, d, slab);
-  panel(f, e, [t - w / 2, d], [t + w / 2, d], y - 0.1, y + 1.05, hex); for (const s of [-w / 2, w / 2]) panel(f, e, [t + s, 0], [t + s, d], y - 0.1, y + 1.05, hex);
+  panel(f, e, [t - w / 2, d], [t + w / 2, d], y, y + 1.05, hex); for (const s of [-w / 2, w / 2]) panel(f, e, [t + s, 0], [t + s, d], y, y + 1.05, hex);
 }
 /** Railing along the line a to b: posts and two bars, or panes. */
 function railing(f, a, b, y, glass) {
@@ -74,7 +74,7 @@ function corner(p, f, drop) {
   const HIGH = 18.8, LOW = 15.3, FLOOR = [5.15, 8.35, 11.55, 14.75], glass = { frame: BLACK, bar: BLACK, fw: 0.06, out: 0.01, bars: [1, 0], depth: 0.26, lit: 0.35 };
   f.walls(CANAL, -drop, LOW, STONE);
   const main = [...CANAL.slice(0, 4), CANAL[4], STRIP[2], STRIP[1], CANAL[6]]; // the house above the lower part
-  round(main).forEach((e, i) => f.quad(i === 5 ? SHEET : STONE, V(e.a, LOW), V(e.b, LOW), V(e.b, HIGH), V(e.a, HIGH), N3(e.n)));
+  round(main).forEach((e, i) => f.quad(i === 5 ? SHEET : STONE, V(e.a, LOW), V(e.b, LOW), V(e.b, HIGH - 0.05), V(e.a, HIGH - 0.05), N3(e.n)));
 
   for (const [e, axes, doors, top] of [[street, AXES.canal, [1, 4], HIGH], [slant, AXES.corner, [1], HIGH], [brogatan, [2, 5.5, 9, 12.5, 16], [], LOW]]) {
     const F = front(f, e), wide = e === slant ? 1.35 : 1.15, long = e === brogatan;
@@ -190,7 +190,7 @@ function warehouse(p, f, drop) {
     const t = GATE - WIDTH / 2 + (i + 0.5) * L; F.block(t, L - 0.03, y0 + 0.05, 2.5, PROUD + 0.03, OAK);
     F.block(t, L - 0.2, y0 + 1.02, 2.36, PROUD + 0.045, paint('#36454f', 'paneLit')); F.block(t, L - 0.2, y0 + 0.36, y0 + 0.84, PROUD + 0.055, OAK); F.block(t, L - 0.05, y0 + 0.05, y0 + 0.24, PROUD + 0.045, GOLD);
   }
-  for (let i = -4; i <= 4; i++) if (i) hexagon(f, street, GATE + i * 0.25, 2.76, 0.105, PROUD + 0.05, flat('#5d2f21'));
+  for (let i = -4; i <= 4; i++) if (i) hexagon(f.fine, street, GATE + i * 0.25, 2.76, 0.105, PROUD + 0.05, flat('#5d2f21'));
   for (const [u, v, w, h] of [[0, 0.13, 0.15, 0.035], [0.06, 0.07, 0.035, 0.12], [0, 0, 0.15, 0.035], [-0.06, -0.065, 0.035, 0.12], [0, -0.13, 0.15, 0.035]]) F.block(GATE + u, w, 2.76 + v - h / 2, 2.76 + v + h / 2, PROUD + 0.05, GOLD); // the 2
   F.block(GATE - 0.08, 0.06, y0 + 0.9, y0 + 1.6, PROUD + 0.09, GOLD);
 
@@ -198,20 +198,23 @@ function warehouse(p, f, drop) {
   mixed(F, 200, 1.9, 4.9, SPOTS, 5); mixed(F, 260, 5.5, 9.2, SPOTS, 1); mixed(F, 50, 0.65, 1.5, SPOTS, 9);
   for (const [a, b] of [[0, GATE - 1.28], [GATE + 1.28, WIDE]]) { F.block((a + b) / 2, b - a, 1.62, 1.8, 0.07, MOULD); F.block((a + b) / 2, b - a, 1.54, 1.62, 0.035, MOULD); }
   ledge(f, street, 5.28, 5.42, 0.14, MOULD); corbels(f, street, 5.28, MOULD, { pitch: 0.24, w: 0.1, h: 0.2, d: 0.11 }); ledge(f, street, 4.98, 5.08, 0.05, MOULD);
-  corbels(f, street, EAVE - 0.12, MOULD, { pitch: 0.36, w: 0.16, h: 0.22, d: 0.13 }); ledge(f, street, EAVE - 0.12, EAVE, 0.2, MOULD);
+  corbels(f, street, EAVE - 0.26, MOULD, { pitch: 0.36, w: 0.16, h: 0.22, d: 0.13 }); ledge(f, street, EAVE - 0.26, EAVE - 0.12, 0.2, MOULD);
   steppedBase(p, f, [edge(at(street, 0), at(street, GATE - 1.2)), edge(at(street, GATE + 1.2), at(street, WIDE))], drop, STONE, { out: 0.1, above: 0.5, step: 0.1, seg: 3, least: 0.5 });
-  F.drain(0.3, -drop, EAVE, COPPER, 0.14); F.drain(WIDE - 0.3, -drop, EAVE, COPPER, 0.14);
+  for (const t of [0.3, WIDE - 0.3]) F.drain(t, -drop, EAVE - 0.26, COPPER, 0.14);
 
   // Yard: plain rows, and the half-round stair tower under its little dome.
-  back(f, E, [2, 3], [2.3, 6], { frame: SASH, bar: SASH }); const c = spot(12, DEEP), arc = Array.from({ length: 9 }, (_, i) => { const a = (i / 8) * Math.PI; return spot(12 + Math.cos(a) * 1.8, DEEP + Math.sin(a) * 1.8); });
+  const Y = front(f, yard); for (const t of [1.2, 3.1, 9.2, 11.8]) for (const y of [2.3, 6]) Y.window(t, y, 1.05, 1.65, { ...o, depth: 0.12 });
+  back(f, E, [3], [2.3, 6], { frame: SASH, bar: SASH });
+  const c = spot(12, DEEP), arc = Array.from({ length: 9 }, (_, i) => { const a = (i / 8) * Math.PI; return spot(12 + Math.cos(a) * 1.8, DEEP + Math.sin(a) * 1.8); });
   arc.slice(1).forEach((q, i) => { const e = edge(arc[i], q), s = Math.sign(e.n[0] * IN[0] + e.n[1] * IN[1]) || 1; f.quad(WALL, V(e.a, -drop), V(e.b, -drop), V(e.b, 10.2), V(e.a, 10.2), [e.n[0] * s, 0, e.n[1] * s]); f.tri(COPPER, V(e.a, 10.2), V(e.b, 10.2), V(c, 11.4), [e.n[0] * s, 1, e.n[1] * s]); });
+  const [l, k] = [arc.at(-1), arc[0]]; f.quad(WALL, V(l, EAVE - 0.1), V(k, EAVE - 0.1), V(k, 10.2), V(l, 10.2), N3(street.n)); f.tri(COPPER, V(l, 10.2), V(k, 10.2), V(c, 11.4), N3(street.n)); // its back, over the roof
 
   // Roof: green sheet, seven roof lights towards the street; the wing in the yard leans on the neighbour's wall.
   const P = (t, d, y) => V(spot(t, d), y), m = DEEP / 2, UP = [0, 1, 0], over = 0.3, sink = (over * (RIDGE - EAVE)) / m;
   f.quad(COPPER, P(0, -over, EAVE - sink + 0.05), P(WIDE, -over, EAVE - sink + 0.05), P(WIDE, m, RIDGE), P(0, m, RIDGE), UP); f.quad(COPPER, P(4.3, DEEP + 0.2, EAVE), P(WIDE, DEEP + 0.2, EAVE), P(WIDE, m, RIDGE), P(4.3, m, RIDGE), UP);
   f.quad(COPPER, P(0, m, RIDGE), P(4.3, m, RIDGE), P(4.3, DEEP, EAVE), P(0, DEEP, RIDGE), UP); f.tri(COPPER, P(4.3, DEEP, EAVE), P(0, 14.4, RIDGE), P(0, DEEP, RIDGE), UP); f.tri(COPPER, P(4.3, DEEP, EAVE), P(3.7, 14.4, EAVE), P(0, 14.4, RIDGE), UP);
   f.quad(RIM, P(0, -over, EAVE - sink - 0.1), P(WIDE, -over, EAVE - sink - 0.1), P(WIDE, -over, EAVE - sink + 0.05), P(0, -over, EAVE - sink + 0.05), N3(street.n)); f.quad(RIM, P(0, -over, EAVE - sink - 0.1), P(WIDE, -over, EAVE - sink - 0.1), P(WIDE, 0, EAVE - 0.05), P(0, 0, EAVE - 0.05), [0, -1, 0]);
-  f.tri(WALL, P(WIDE, 0, EAVE), P(WIDE, DEEP, EAVE), P(WIDE, m, RIDGE), N3(north.n)); f.tri(WALL, P(0, 0, EAVE), P(0, m, EAVE), P(0, m, RIDGE), N3(party.n)); f.quad(WALL, P(0, m, EAVE), P(0, 14.2, EAVE), P(0, 14.2, RIDGE), P(0, m, RIDGE), N3(party.n)); f.tri(WALL, P(3.6, 14.2, EAVE), P(0, 14.2, EAVE), P(0, 14.2, RIDGE), N3(E[4].n));
+  f.quad(WALL, P(WIDE, 0, EAVE), P(WIDE, DEEP, EAVE), P(WIDE, DEEP, EAVE + 0.09), P(WIDE, 0, EAVE + 0.045), N3(north.n)); f.tri(WALL, P(WIDE, 0, EAVE + 0.045), P(WIDE, DEEP, EAVE + 0.09), P(WIDE, m, RIDGE), N3(north.n)); f.tri(WALL, P(0, 0, EAVE), P(0, m, EAVE), P(0, m, RIDGE), N3(party.n)); f.quad(WALL, P(0, m, EAVE), P(0, 14.2, EAVE), P(0, 14.2, RIDGE), P(0, m, RIDGE), N3(party.n)); f.tri(WALL, P(3.6, 14.2, EAVE), P(0, 14.2, EAVE), P(0, 14.2, RIDGE), N3(E[4].n));
   for (const t of [2.28, ...AXES.slice(0, 2), GATE, ...AXES.slice(2)]) { const q = (u, d, h) => P(t + u, d, EAVE + (d * (RIDGE - EAVE)) / m + h); for (const [w, a, b, h, hex] of [[0.48, 1.7, 3.2, 0.08, RIM], [0.38, 1.8, 3.1, 0.1, LIGHT]]) f.quad(hex, q(-w, a, h), q(w, a, h), q(w, b, h), q(-w, b, h), UP); }
 }
 /** Head of a flat arch, for `crown`: part of a circle, with corners. */
