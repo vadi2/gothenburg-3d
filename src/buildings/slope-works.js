@@ -160,8 +160,8 @@ function solar(t, s, w, d, col, seed, roof) {
     const UV = [[0.1, 0], [0.5, 0], [0.5, 1], [0.1, 1]];
     if (roof) {
       const p = (u1 - u0) / 2, q = (v1 - v0) / 2, [x, y, z] = point(s, u0 + p, v0 + q, 0), laid = { ...s, x, y, z }, corners = [[-p, -q], [p, -q], [p, q], [-p, q]];
-      for (const own of [laid, roof(x, z)]) { // in the plane of the whole field, else on the slope under this one
-        const off = own ? corners.map(([u, v]) => { const [cx, cy, cz] = point(own, u, v, 0); return (roof(cx, cz)?.y ?? Infinity) - cy; }) : [Infinity];
+      for (const own of [laid, roof(x, z)]) { // in the plane of the whole field, else on the slope under this one if it goes the same way
+        const off = own && own.up[0] * s.up[0] + own.up[1] * s.up[1] > 0.99 ? corners.map(([u, v]) => { const [cx, cy, cz] = point(own, u, v, 0); return (roof(cx, cz)?.y ?? Infinity) - cy; }) : [Infinity];
         if (off.some((o) => Math.abs(o) > 0.35)) continue;
         const lift = h + Math.max(0, ...off), long = Math.hypot(1, own.g); // over a bend of the slope, not into it
         face(t, own, corners.map((c) => [...c, lift]), [0, 1 / long, -own.g / long], UV);
