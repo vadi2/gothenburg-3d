@@ -601,15 +601,16 @@ export function groundSurface(ctx, material, wild) {
         float side = smoothstep(0.05, 0.09, slope);
         if (side * stone > 0.0) {
           float holds = mid.g * 1.1 + mid.r * 0.5 + near.g * 0.45 + near.r * 0.2 - wide * 0.3 - smoothstep(0.12, 0.45, slope) * 0.3;
+          holds = mix(holds, rockShape(p, near, mid).y * 0.45 + near.g * 0.35 - 0.22, smoothstep(0.15, 0.3, slope)); // a face is bare but for its cracks
           vec3 heath = mix(vec3(0.185, 0.17, 0.08), vec3(0.1, 0.085, 0.055), smoothstep(-0.12, 0.2, near.b + mid.b)) * (1.0 + near.r * 1.1);
           grass = mix(grass, heath, side * stone * 0.85);
           stone *= 1.0 - side * smoothstep(0.05, 0.12, holds);
         }
         if (stone * natural > 0.0) {
           vec3 bed = rock(p, px, py, near, mid, rockTilt);
-          // Steeper than the ice left it (from about 42 degrees, in full at 57): blasted or broken off, dark and brown, with rust where water runs down.
+          // Steeper than the ice left it (from about 42 degrees, in full at 57): blasted or broken off, a little darker and browner, with a breath of rust.
           float broken = smoothstep(0.26, 0.46, slope);
-          bed = mix(bed, mix(bed * vec3(0.66, 0.61, 0.54), vec3(0.17, 0.115, 0.07), smoothstep(0.1, 0.24, mid.b + near.g * 0.3) * 0.45), broken);
+          bed = mix(bed, mix(bed * vec3(0.95, 0.91, 0.85), vec3(0.15, 0.12, 0.09), smoothstep(0.1, 0.24, mid.b + near.g * 0.3) * 0.3), broken);
           grass = mix(grass, bed, stone);
           rockTilt *= stone * natural;
           if (stone * natural > 0.5) groundPhoto = G_ROCK;
