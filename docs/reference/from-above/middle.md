@@ -83,12 +83,11 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (1680, 1520) 25 x 30 m: in the game a pale green roof; in the photo orange tile in the middle, brown planted roof in the west, blue-grey copper in the east.
 - (1780, 1560) 80 x 110 m: in the game the wooden roller coaster Balder stands on a clean bright lawn; in the photo on gravel and paving, dark with timber, with sheds, a wall and trees along the street.
 
-## T08: river, quays, boats, ponds (40)
+## T08: river, quays, boats, ponds (38)
 - **(1640, -2540)** 3 jetties, 45 to 95 m each: in the game the three long guide jetties north of the railway bridge are cut off on one straight line at z -2538; in the photo they go on to z -2595, -2628 and -2593.
 - **(450, -1292)** 170 m of quay: in the game five tiny yachts along the whole quay; in the photo it is full of work: a 40 m blue ship, tugs, pontoons, containers, scrap and small cranes on land.
 - **(530, -1255)** 130 x 4 m: in the game open water; in the photo a long timber breakwater runs from 480,-1230 to 570,-1280.
 - **(835, -1640)** 30 x 100 m: in the game the west side of the basin has no vessel at all; in the photo a row of rusty red pontoons and a 60 m barge with a crane lie along the quay.
-- **(880, -1300)** 200 m of quay: in the game one or two small yachts on the whole southern quay; in the photo old ships and houseboats lie in an unbroken row from 830,-1260 to 1010,-1370.
 - **(1690, -1265)** 3 x 50 m: in the game a dead straight dark green stripe crosses the gravel and lawn from the street to the pond; in the photo there is only bare ground (the stream is under it).
 - **(60, -880)** 2 jetties, 60 m each: in the game the bridge towers stand alone in the water; in the photo timber guide jetties run out from them on the west side too.
 - **(160, -890)** 230 x 5 m: in the game nothing east of the bridge; in the photo a long timber guide jetty runs from the bridge pier to 210,-940, and a shorter one at 85,-905.
@@ -113,7 +112,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (137, -1130) 30 x 25 m: in the game nothing in the basin; in the photo a floating jetty with side arms.
 - (235, -1155) 5 piers of 18 m: in the game a plain quay wall; in the photo five short concrete piers stick out side by side.
 - (350, -1085) 130 x 4 m: in the game open water; in the photo the timber breakwater goes on here from 310,-1115 to 385,-1165, with a large grey pontoon at its west end.
-- (640, -1125) 250 m of quay: in the game a sparse row of identical 8 to 12 m yachts; in the photo old working ships and houseboats of 15 to 30 m lie two deep, with huts and gardens on the quay.
 - (-397, -541) 240 x 5 m: in the game a bare quay edge; in the photo a dark pile jetty runs along the whole quay, a few metres out.
 - (1430, -200) 300 m of river: in the game small white motor boats lie along the narrow river above the weir and in the canal; in the photo there is not one boat here.
 - (1318, 1170) 40 x 14 m: in the game there is a pond at the foot of Liseberg's hill; in the photo there is a path and bare ground, no water.

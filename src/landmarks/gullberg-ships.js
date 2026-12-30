@@ -72,7 +72,7 @@ export const byGullbergShips = (x, z) => pointInRing(x, z, WATER);
 
 const shape = ({ half, beam, paint, floor, build }) => {
   const steel = [coaster, barge, twoDecks].includes(build);
-  return { deck: 0.65 + half * 0.065, bow: 0.4 + half * 0.05, stern: 0.15 + half * 0.02, hull: paint, boot: paint === TAR ? BLACK : ANTIFOUL, floor, transom: steel ? 0.62 : 0.4, bulwark: half > 6.5 ? 0.35 : 0.15, fine: build === barge ? 4 + beam * 0.1 : 2.6 };
+  return { deck: 0.65 + half * 0.065, bow: 0.4 + half * 0.05, stern: 0.15 + half * 0.02, hull: paint, boot: paint === TAR ? BLACK : ANTIFOUL, floor, transom: steel ? 0.62 : build === cabin || build === solar ? 0.55 : 0.4, bulwark: half > 6.5 ? 0.35 : 0.15, fine: build === barge ? 4 + beam * 0.1 : 2.6 };
 };
 
 /** Four models rather than one of 700 m, so that those out of sight are not drawn. */
@@ -86,7 +86,7 @@ function row(s, ships) {
   const solids = ships.map((ship) => {
     const { e, n, angle, half, beam } = ship, c = Math.cos(angle), k = Math.sin(angle);
     s.at(e, n, angle);
-    const m = { s, L: half, B: beam / 2, glass: PANE, wall: ship.wall, roof: ship.roof, floor: ship.floor, seed: Math.round(ship.s), ...hull(s, half, beam / 2, shape(ship)) };
+    const m = { s, L: half, B: beam / 2, glass: PANE, wall: ship.wall, roof: ship.roof, floor: ship.floor, seed: Math.round(ship.s) + 200, ...hull(s, half, beam / 2, shape(ship)) };
     ship.build(m);
     if (half > 8 && ship.build !== ketch) ports(m, -half * 0.6, half * 0.55, 2.1, m.deck(0) * 0.62, 0.15);
     if (m.seed % 3 === 0) tyres(m, [-half * 0.45, half * 0.1, half * 0.5], m.deck(0) * 0.7, BLACK, 0.34);
