@@ -50,7 +50,7 @@ export const GROUND = 0, RAISED = 1, BRIDGE = 2, AS_IS = 3, CARRIED = 4;
 const SLIP = [0.065, 0.085];             // slope of a slip road on its way up to the ramp that it joins: if there is room, at most
 const LOW = { edge: 0.1, from: 0.75, to: 2.5, long: 45, below: 0.08 }; // m: a street on the ground doesn't fit under a deck this low, so it crosses it on the level, unless it runs under it for longer
 const LOW_WALK = { from: 0.12, to: 2, below: 0.03 }; // the same for a path, which has to meet the asphalt without a step and may have an underpass
-const ON_TRACK = 1.8, TO_TRACK = 0.5; // m from the middle of a track that a path crosses on the ground, and m per m on the way down to it
+const ON_TRACK = 3.5, TO_TRACK = 0.5; // m from the middle of a track that a path crosses on the ground, and m per m on the way down to it
 const DIP = { long: 80, deep: 2.5 }; // m: a dip between two ramps up to this long and deep is filled in
 // A bridge runs straight from bank to bank if that line is `from` m above the ground somewhere. clear: m below it that are enough as they are.
 // cutting: a railway lies as deep as the ground this many metres along the bridge; the ground's grid has no steeper edges.
@@ -616,10 +616,12 @@ function raise({ on, clear, gentle, steepest, reach, step, ride = false }, { seg
       for (let k = 0; k < n; k++) {
         const x = a.x + (b ? ((b.x - a.x) * k) / n : 0), z = a.z + (b ? ((b.z - a.z) * k) / n : 0), low = ground(x, z);
         let y = height(path, i, k / n, x, z, low);
-        if (walks && !path.s.br) y = Math.max(low, Math.min(y, low + (offTracks(x, z) - ON_TRACK) * TO_TRACK)); // from short stairs it comes down to the rails all the same
         if (fine < step) { const c = b ?? at[i - 1], l = Math.hypot(c.x - a.x, c.z - a.z) || 1; if (lowDecks(x, z).length) y = Math.max(low, Math.min(y, belowDecks(path.s, x, z, (c.x - a.x) / l, (c.z - a.z) / l))); }
         pts.push({ x, z, y, base: low, keep: k === 0 });
       }
+    }
+    if (walks && tracks.length && !at.some((n) => n.links.some((q) => q[3]))) { // from short stairs it comes down to the rails all the same, but not where it leads onto a bridge
+      for (const p of pts) p.y = Math.max(p.base, Math.min(p.y, p.base + (offTracks(p.x, p.z) - ON_TRACK) * TO_TRACK));
     }
     // A pavement that leaves its raised road comes down on a ramp of its own.
     if (path.along) for (const back of [false, true]) for (let k = 1; k < pts.length; k++) {

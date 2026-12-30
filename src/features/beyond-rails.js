@@ -20,6 +20,7 @@ const LEVEL = 8;           // m, the same where a track lies in asphalt
 const ASIDE = [2.2, 2.8, 3.4]; // m from the middle of a track where asphalt on both sides says that it is paved
 const PAVED = 3, ONTO = 0.045; // `bed.z` of asphalt in track-beds.js, and how much higher it lies than ballast: the rails are flush with it
 const BUMP = 0.1;           // m
+const PAIR = { up: 2, along: 16, fade: 1.5 }; // m: a track is raised to the one beside it by no more; so far from asphalt or a bridge it is as high as that; before the distance at which two are no pair
 const CROSSING = { up: 3, under: 0.02, ramp: 0.04 }; // m: a street drawn no more than this above the ground crosses on the level; so much below the asphalt between the rails; m per m on the way up to it
 export const EVEN = { tram: 30, standard_gauge: 60 }; // m before and after over which the height is evened out: the model of the land out there is rough, but a tram climbs with the street
 const SEEN = 350;          // m from the camera up to which the rails are drawn
@@ -80,6 +81,30 @@ function beside(tracks) {
   return (x, z) => grid.at(x, z).some((s) => distSqToSegment(x, z, ...s) < CLEAR * CLEAR);
 }
 
+/** Two tram tracks side by side lie level, on one bed: on a hillside the lower one is raised to the other. Not in asphalt or on a bridge, and by and by from there on. */
+function levelPairs(lines) {
+  const reach = FIELD.tram, grid = new Grid(20);
+  for (const line of lines) for (let i = 1; i < line.length; i++) {
+    const [a, b] = [line[i - 1], line[i]];
+    grid.insert([line, a, b], Math.min(a.x, b.x) - reach, Math.min(a.z, b.z) - reach, Math.max(a.x, b.x) + reach, Math.max(a.z, b.z) + reach);
+  }
+  const all = lines.map((line) => {
+    const free = line.map((q) => (q.paved || q.deck || q.raised ? 0 : PAIR.along));
+    for (let i = 1; i < line.length; i++) free[i] = Math.min(free[i], free[i - 1] + line[i].d - line[i - 1].d);
+    for (let i = line.length - 2; i >= 0; i--) free[i] = Math.min(free[i], free[i + 1] + line[i + 1].d - line[i].d);
+    const up = line.map((q, i) => {
+      let most = 0;
+      if (free[i]) for (const [other, a, b] of grid.at(q.x, q.z)) if (other !== line) {
+        const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.z - a.z) * dz) / (dx * dx + dz * dz || 1))), off = Math.hypot(q.x - a.x - dx * t, q.z - a.z - dz * t);
+        if (off < reach) most = Math.max(most, Math.min(PAIR.up, a.y + (b.y - a.y) * t - q.y) * Math.min(1, (reach - off) / PAIR.fade));
+      }
+      return most * free[i] / PAIR.along;
+    });
+    return up.map((_, i) => { let sum = 0, n = 0; for (let k = Math.max(0, i - 2); k <= Math.min(up.length - 1, i + 2); k++) { sum += up[k]; n++; } return sum / n; });
+  });
+  lines.forEach((line, n) => line.forEach((q, i) => { q.y += all[n][i]; }));
+}
+
 /** Gives a function: how high the ground counts for a tram on the track nearest to x, z: evened out as the track is. Undefined where there is none. Not in draw(), or it would keep all the corners there. */
 function tramHeights(trams, H) {
   const base = (q) => (q.deck ? q.y : Math.max(q.y, H(q.x, q.z)));
@@ -126,6 +151,7 @@ async function draw(ctx, tracks, pause) {
     }
     return line;
   });
+  levelPairs(lines.filter((line) => line.c === 'tram'));
   ctx.farRailAt = tramHeights(trams, H);
   for (const [n, track] of tracks.entries()) {
     const line = lines[n], yard = holdsWagons(track.p), half = HALF[track.c], lift = LIFT - (n % 4) * 0.006; // where two meet at a switch
