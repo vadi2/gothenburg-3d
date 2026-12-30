@@ -5,7 +5,7 @@ Usage: python3 -I pipeline/park_fences.py [RAW_DIR] [DATA_DIR]    (defaults: dat
 Source: Baskarta SHP (lines "Staket"), Göteborgs Stad, CC0, no account needed. It says where a fence stands, not how high it is, what it is
 made of or where its gates are. All are drawn as mesh but those in MADE; how high goes by what they stand beside (CAGE, FIELD, LOW: usual heights), and a pitch
 or dog park that is fenced all the way round gets a gate on the side of the nearest street or path. Not in it: what other scripts fence already (NOT_HERE),
-and the fences that plot_edges.py has. Run it after cemetery_walls.py, plot_edges.py, pitches.py and painted_court.py, and park_walls.py after it. Writes park-fences.json: fences [{h: height, p: [x, y, ...], f: 'railing' or 'slats'}], all in decimetres.
+and the fences that plot_edges.py has. Run it after cemetery_walls.py, plot_edges.py, pitches.py and painted_court.py, and park_walls.py after it. Writes park-fences.json: fences [{h: height, p: [x, y, ...], f: 'railing', 'slats' or 'roundpoles'}], all in decimetres.
 """
 import json, pathlib, sys
 
@@ -37,6 +37,7 @@ MADE = [
     ("railing", 1.5, [(-276.8, 47), (-267.3, 42), (-248.8, 16.2), (-224, 24)]),                     # round Kronhusparken
     ("railing", 2.0, [(476.5, -12.6), (499, -4.5), (591.5, 0.5), (611, 0.2), (621, -2.6), (634, -12.9)]),  # Trädgårdsföreningen, towards Slussgatan
     ("slats", 2.0, [(635, -13.8), (377.6, -458.7), (452.8, -396), (589.7, -273), (338.8, -423.1), (340, -424.3)]),  # and towards the avenues
+    ("roundpoles", 1.2, [(-1078.5, -2314.5), (-1071, -2320), (-1068.9, -2358.1), (-1063.5, -2332.5), (-1049.2, -2338.5), (-1020.7, -2408.7), (-1001.1, -2416.5)]),  # old fences of split rails round Smålandsstugan and Dalslandsstugan in Slottsskogen
 ]
 BIKE = 0.5                          # m from a net to the middle of a bike that gets past with ease; the game needs 0.33
 
