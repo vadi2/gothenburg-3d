@@ -223,6 +223,9 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [hvitfeldtsplatsen.md](hvitfeldtsplatsen.md) | The brick office block between Hvitfeldtsgatan and Rosenlundsplatsen: floors, bands of windows, glazed boxes, top floors, glass yards, and what is a guess |
 | [kungshojd.md](kungshojd.md) | Kungshöjd, three blocks: Hvitfeldtsgatan, Arsenalsgatan, Kungshöjdsgatan and Kungsgatan 5 to 9C |
 | [heden.md](heden.md) | Heden's southern end from the air: the brick front on Engelbrektsgatan, a playground with a blue ball court, groves, the low pink hotel, the brick and glass court on Sten Sturegatan, the pale hotel tower at Opalen |
+| [skanegatan.md](skanegatan.md) | The rust-brown towers Skånegatan 1-3, the three-cornered office and the parking deck at Bohusgatan, Burgårdens gymnasium with its glass street |
+| [churches-stampen-heden.md](churches-stampen-heden.md) | Mariakyrkan in yellow brick under copper, Sankt Jakobs kyrka in grey render under red sheet |
+| [vasa-heden-roofs.md](vasa-heden-roofs.md) | Ten roofs in Vasastaden and round Heden that had a wrong colour or shape |
 | [smalandsgatan.md](smalandsgatan.md) | The curved block at Stureplatsen: striped red and yellow brick on one side, white plaster on the other, built since #1435; Elyseum, a small brick castle with a tower |
 | [stigbergsliden.md](stigbergsliden.md) | Sjömanshuset with its three roofs and tower, the brick office house with turrets, the wooded hill, St Johannes church in red brick, tower and east end in green copper |
 | [hagakyrkan-st-johannes.md](hagakyrkan-st-johannes.md) | Two churches: Hagakyrkan is a basilica with low green aisles and a brown nave; St Johannes is red, its tower at the north-west corner |
