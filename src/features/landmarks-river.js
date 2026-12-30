@@ -44,6 +44,8 @@ import { ROSENLUND_CANAL } from '../landmarks/rosenlund-canal.js';
 import { stenpiren } from '../landmarks/stenpiren.js';
 import { heatPlantModel } from '../landmarks/heat-plant.js';
 import { eriksbergCrane } from '../landmarks/eriksberg-crane.js';
+import { BASIN_STEPS, BREAKWATER, PONTOONS } from '../landmarks/eriksberg-pontoons.js';
+import { ERIKSBERG_SHIPS } from '../landmarks/eriksberg-ships.js';
 import { ERIKSBERG_HALLS } from '../landmarks/eriksberg-halls.js';
 
 const WHITE = '#ece8df', RED = '#a2372f';
@@ -83,6 +85,7 @@ export default {
       { name: 'Barken Viking', ...VIKING, build: viking, afloat: true },
       { name: 'Feskekôrka', e: -535.1, n: -689.7, build: feskekorka },
       THREE_MASTER,
+      ERIKSBERG_SHIPS, PONTOONS, BREAKWATER, BASIN_STEPS,
       ROSENLUND_CANAL,
       MOAT_BOAT,
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
