@@ -49,7 +49,7 @@ A valley between the lawn and the zoo with about 60 kinds of azalea, planted in 
 ## The brook across Stora mattan
 From the small pond (-1190,2237) to a spiral beside the road (-1262,2554). *Real* (air): two brooks in one. **Down to -1170,2397 it is 2.5 to 4 m wide**, dark, with a pale sill of stone or concrete straight across, every 3 m at the top and up to 15 m apart further down, bare earth along it and white benches on its east bank. **Below that it is a channel of 1.1 m** with thin dark edges, rusty steel (the plan says corten for the whole brook, w; on the wide part no steel edge can be seen from above), a small slab across it here and there, and it ends in a spiral 7.5 m wide.
 The plan names a second, natural-looking brook from Alpdammen over the grass west of the big pond (w); that is another one.
-*Game* (-1163,2428 facing yaw 165): **a ribbon 2 m wide all the way**, blue-grey and shining, level with the lawn, grass and flowers growing through it; no sills, no edges.
+*Game* (T17, 30 December): both parts, the sills where the city's survey has them, the slabs, the paths over it and the spiral. Guessed: how deep the water lies, what the sills are made of and what the bank looks like. The brook west of the big pond (it begins at -1351,2600) has its stones, with the heap at its beginning: on photos of 2019, 2021 and 2023 it ends there.
 
 ## Bragebacken (-1540,2850)
 The slope where Gothenburg jumped on skis: laid out in 1922 for competitions, says a guide of 1930 [gothenburg-1930]; **the jump's old tower of 1924 stands there still, facing the lawn** (w, 2017). Fine old stonework somewhere on the hill (w). The tower was not found in the aerial photo of 2025, so its place and its state are open: look for a photo before building it.

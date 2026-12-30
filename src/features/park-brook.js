@@ -5,7 +5,7 @@ import { flatToXZArray, hash01 } from '../core/geo.js';
 
 const HEAD = 0.3, FOOT = 0.14; // m that the water lies below the lawn just below a sill, and just above the next
 const FLOW = 0.05; // m that the water stands above a sill's notch
-const EARTH = '#4a3b2b', BARE = '#77624a', STEEL = '#5a3524', STEEL_WET = '#2c1d16', STONE = '#b3aea2', GRIT = '#a2968a';
+const EARTH = '#4a3b2b', BARE = '#77624a', STEEL = '#4a3226', STEEL_WET = '#261a14', MOSS = '#4b4a28', STONE = '#9f998c', GRIT = '#7d7266';
 const STILL = [1, 0.2, 0]; // dark and sheltered: the vertex colours of water.js
 // Stones: [how the line begins in water.json, m between them, m to each side of its middle, how many lie in a heap where it begins]
 const STONY = [['-13505,-25995', 0.42, 1.05, 34], ['-12906,-26034', 0.4, 1.1, 0]];
@@ -30,7 +30,7 @@ function build(ctx, line) {
     p.level = level = Math.min(level, Math.min(p.wy, p.ey) - FOOT - (HEAD - FOOT) * Math.max(0, Math.min(1, (next - p.s) / Math.max(1, next - last))));
   }
   const near = (s) => line.reduce((a, b) => (Math.abs(b.s - s) < Math.abs(a.s - s) ? b : a));
-  const soup = () => ({ pos: [], col: [] }), wet = soup(), solid = soup(), bank = soup(), c = new THREE.Color(), rgb = (hex, k = 1) => c.set(hex).multiplyScalar(k).toArray();
+  const soup = () => ({ pos: [], col: [] }), wet = soup(), solid = soup(), bank = soup(), gravel = soup(), slope = soup(), c = new THREE.Color(), rgb = (hex, k = 1) => c.set(hex).multiplyScalar(k).toArray();
   /** A strip along points i to j: of each, the places a and b across it, [m to the west, height, colour]. */
   const strip = (to, from, until, a, b) => {
     for (let i = 1; i < line.length; i++) {
@@ -51,11 +51,12 @@ function build(ctx, line) {
   strip(wet, 0, Infinity, (p) => [p.west + 0.02, p.level, STILL], (p) => [-p.east - 0.02, p.level, STILL]);
 
   // The wide part: a bank of earth, and bare ground along it that fades into the lawn.
-  const earth = rgb(EARTH), dark = rgb(EARTH, 0.5), ragged = (p, k) => 0.55 + 0.7 * hash01(Math.round(p.s * 10) * 3 + k);
+  const earth = rgb(EARTH), dark = rgb(EARTH, 0.6), moss = rgb(MOSS), ragged = (p, k) => 0.55 + 0.7 * hash01(Math.round(p.s * 10) * 3 + k);
   for (const [side, edge, top] of [[1, 'west', 'wy'], [-1, 'east', 'ey']]) {
-    const facing = (from, until, a, b) => (side > 0 ? strip(solid, from, until, a, b) : strip(solid, from, until, b, a));
-    facing(0, CHANNEL, (p) => [side * (p[edge] + 0.06), p[top] + 0.01, earth], (p) => [side * (p[edge] - 0.22), p.level - 0.06, dark]);
-    const bare = (from, until, a, b) => (side > 0 ? strip(bank, from, until, a, b) : strip(bank, from, until, b, a)), brown = rgb(BARE);
+    const lay = (to) => (from, until, a, b) => (side > 0 ? strip(to, from, until, a, b) : strip(to, from, until, b, a)), facing = lay(solid), bare = lay(bank);
+    // Down to the water it is earth in one place, moss in the next, and nowhere quite as steep.
+    lay(slope)(0, CHANNEL, (p) => { const k = ragged(p, side + 5) - 0.55; return [side * (p[edge] + 0.06), p[top] + 0.01, earth.map((v, i) => v + (moss[i] - v) * Math.min(1, k * 1.6))]; }, (p) => [side * (p[edge] - 0.05 - 0.4 * ragged(p, side + 9)), p.level - 0.06, dark]);
+    const brown = rgb(BARE);
     const beside = (p, m) => high(p.x + p.nx * side * (p[edge] + m), p.z + p.nz * side * (p[edge] + m));
     bare(0, CHANNEL, (p) => { const m = ragged(p, side); return [side * (p[edge] + m), beside(p, m) + inch, [...brown, 0]]; }, (p) => [side * (p[edge] - 0.02), p[top] + inch, [...brown, 0.85]]);
     // The channel: a plate of rusty steel on edge, a hand above the grass.
@@ -64,16 +65,16 @@ function build(ctx, line) {
     facing(CHANNEL, Infinity, (p) => [side * (p[edge] + THICK), p[top] + UP, rust], (p) => [side * p[edge], p[top] + UP, rust]);
     facing(CHANNEL, Infinity, (p) => [side * (p[edge] + THICK), p[top] - 0.1, rust], (p) => [side * (p[edge] + THICK), p[top] + UP, rust]);
     // Gravel on both sides of its last metres and between the rounds of the spiral.
-    const grit = rgb(GRIT), room = (p) => p[edge] + THICK + (p.s > SPIRAL + 10 ? 0.38 : 0.5);
-    facing(GRAVEL, Infinity, (p) => [side * room(p), beside(p, 0.4) + 0.03, grit], (p) => [side * p[edge], p[top] + 0.03, grit]);
+    const grit = rgb(GRIT), room = (p) => p[edge] + THICK + (p.s > SPIRAL + 10 ? 0.56 : 0.6);
+    lay(gravel)(GRAVEL, Infinity, (p) => [side * room(p), beside(p, 0.4) + 0.03, grit], (p) => [side * p[edge], p[top] + 0.03, grit]);
   }
 
   // Sills: a block in each bank, and a notch between them that the water runs over.
   const pale = rgb(STONE), damp = rgb(STONE, 0.45);
   for (const s of SILLS) {
-    const p = near(s), before = near(s - 1), notch = Math.min(1, (p.west + p.east) * 0.45), top = Math.min(p.wy, p.ey) + 0.04;
+    const p = near(s), before = near(s - 1), notch = Math.min(1, (p.west + p.east) * 0.45), top = Math.max(p.wy, p.ey) + 0.05;
     const mid = (p.west - p.east) / 2;
-    for (const [end, dir] of [[p.west, 1], [p.east, -1]]) { const inner = mid * dir + notch / 2, outer = end + 0.4; box(p, 0.26, outer - inner, dir * (inner + outer) / 2, p.level - 0.5, top, pale); }
+    for (const [end, dir] of [[p.west, 1], [p.east, -1]]) { const inner = mid * dir + notch / 2, outer = end + 0.4; box(p, 0.24 + 0.08 * hash01(s * 7 + dir), outer - inner, dir * (inner + outer) / 2, p.level - 0.5, top + 0.05 * hash01(s * 11 + dir), rgb(STONE, 0.8 + 0.35 * hash01(s * 13 + dir))); }
     box(p, 0.24, notch, mid, p.level - 0.5, before.level - FLOW * 0.2, damp);
   }
   for (const [s, long, wide, path] of SLABS) {
@@ -93,10 +94,15 @@ function build(ctx, line) {
   };
   mesh('park-brook-water', wet, ctx.water.material);
   mesh('park-brook', solid, materials.cover(new THREE.MeshLambertMaterial({ name: 'brook edges', vertexColors: true, side: THREE.DoubleSide }), 'concrete')).castShadow = true;
-  mesh('park-brook-bank', bank, materials.cover(new THREE.MeshLambertMaterial({ name: 'bare earth', vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'soil'), 4);
+  mesh('park-brook-earth', slope, materials.cover(new THREE.MeshLambertMaterial({ name: 'brook banks', vertexColors: true, side: THREE.DoubleSide }), 'soil'));
+  mesh('park-brook-gravel', gravel, materials.cover(new THREE.MeshLambertMaterial({ name: 'brook gravel', vertexColors: true, side: THREE.DoubleSide }), 'gravel'));
+  mesh('park-brook-bank', bank, materials.cover(new THREE.MeshLambertMaterial({ name: 'bare earth', vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 'soil'), 4);
+
+  /** Is the brook within `room` m? For who looks for a dry place on the lawn. */
+  ctx.brookAt = (x, z, room) => line.some((p) => Math.hypot(p.x - x, p.z - z) < room + Math.max(p.west, p.east));
 
   // One rides over the channel, but not through the wide part, except where a path leads over it.
-  const paths = SLABS.filter(([, , , path]) => path), gaps = [...paths.map(([s, long]) => [s - long / 2 - 0.5, s + long / 2 + 0.5]), [CHANNEL - 4, Infinity]];
+  const paths = SLABS.filter(([s, , , path]) => path && s < CHANNEL), gaps = [...paths.map(([s, long]) => [s - long / 2 - 0.5, s + long / 2 + 0.5]), [CHANNEL - 4, Infinity]];
   let from = 1;
   for (const [a, b] of gaps) {
     const part = line.filter(({ s }) => s >= from && s <= a);
@@ -114,17 +120,18 @@ function stones(ctx, water) {
     if (!w) return;
     const p = flatToXZArray(w.l);
     let n = k * 1000;
-    const put = (x, z, big) => { n++; spots.push([x + 0.4 * (hash01(n * 7) - 0.5), z + 0.4 * (hash01(n * 11) - 0.5), big * (0.6 + 0.8 * hash01(n * 13)), n]); };
+    const put = (x, z, big) => { n++; spots.push([x + 0.4 * (hash01(n * 7) - 0.5), z + 0.4 * (hash01(n * 11) - 0.5), big * (0.5 + 0.9 * hash01(n * 13) ** 2), n]); };
     for (let i = 2; i < p.length; i += 2) {
       const dx = p[i] - p[i - 2], dz = p[i + 1] - p[i - 1], l = Math.hypot(dx, dz);
       for (let d = 0; d < l; d += gap) for (const side of [-1, 1]) {
+        if (hash01(++n * 3) < 0.2) continue; // the row has gaps
         const x = p[i - 2] + (dx * d) / l, z = p[i - 1] + (dz * d) / l, m = side * (off + 0.35 * (hash01(++n * 5) - 0.3));
-        put(x - (dz / l) * m, z + (dx / l) * m, 0.3);
-        if (hash01(n * 17) < 0.3) put(x - (dz / l) * m * 0.45, z + (dx / l) * m * 0.45, 0.2); // some lie in the water
-        if (hash01(n * 19) < 0.45) put(x - (dz / l) * m * 1.5, z + (dx / l) * m * 1.5, 0.24);
+        put(x - (dz / l) * m, z + (dx / l) * m, 0.2);
+        if (hash01(n * 17) < 0.3) put(x - (dz / l) * m * 0.45, z + (dx / l) * m * 0.45, 0.15); // some lie in the water
+        if (hash01(n * 19) < 0.45) put(x - (dz / l) * m * 1.5, z + (dx / l) * m * 1.5, 0.17);
       }
     }
-    for (let i = 0; i < heap; i++) { const a = hash01(i * 3 + 1) * 2 * Math.PI, r = 1.5 * Math.sqrt(hash01(i * 5 + 2)); put(p[0] + 0.3 + r * Math.cos(a), p[1] + r * Math.sin(a), 0.36); }
+    for (let i = 0; i < heap; i++) { const a = hash01(i * 3 + 1) * 2 * Math.PI, r = 1.5 * Math.sqrt(hash01(i * 5 + 2)); put(p[0] + 0.3 + r * Math.cos(a), p[1] + r * Math.sin(a), 0.24); }
   });
   if (!spots.length) return;
   ctx.materials.near('rock', (x, z) => Math.hypot(x - spots[0][0], z - spots[0][1]) < 150);
@@ -139,7 +146,7 @@ function stones(ctx, water) {
   spots.forEach(([x, z, r, n], i) => {
     turn.setFromEuler(tilt.set(0.3 * (hash01(n * 23) - 0.5), hash01(n * 29) * 6.283, 0.3 * (hash01(n * 31) - 0.5)));
     mesh.setMatrixAt(i, m.compose(new THREE.Vector3(x, ctx.heightAt(x, z) + r * 0.2, z), turn, new THREE.Vector3(r * (1 + 0.4 * hash01(n * 37)), r * 0.75, r)));
-    mesh.setColorAt(i, tint.set('#a59d8f').multiplyScalar(0.6 + 0.55 * hash01(n * 41)));
+    mesh.setColorAt(i, tint.set('#8a7f70').multiplyScalar(0.5 + 0.6 * hash01(n * 41)));
   });
   mesh.name = 'brook-stones';
   mesh.castShadow = mesh.receiveShadow = true;
