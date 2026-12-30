@@ -5,20 +5,21 @@ import { gameReady } from './lib/frames.mjs';
 import { check, finish, open, out, shown } from './lib/loading-page.mjs';
 
 // ---------- What goes wrong. Few features, and a clock that runs ten times as fast while the page has nothing to do: 30 s of silence take 3 s.
-// Not while it works: a slow machine would seem to take minutes for a step, and the game would rightly give up more than the test wants.
+// Not while it works: a slow machine would seem to take minutes for a step, and the game would rightly give up more than the test wants. For the same
+// reason only while all that the game waits for is `never`: the worker that makes the ground may be busy for seconds.
 const FEW = 'environment,terrain,roads,sky-ridges';
-const fast = (p) => p.addInitScript(() => {
+const fast = (p, ...never) => p.addInitScript((never) => {
   const now = performance.now.bind(performance);
   let ahead = 0, last = now(), done = 0;
   performance.now = () => now() + ahead;
   setInterval(() => { // late after a long step, which counts for no more than the 100 ms that were asked for
-    const work = window.__game?.ctx.loading.work ?? 0; // ms: the steps between which the page takes a breath
-    ahead += 9 * Math.max(0, Math.min(now() - last, 100) - (work - done));
+    const loading = window.__game?.ctx.loading, work = loading?.work ?? 0, left = loading?.waiting() ?? []; // work, ms: the steps between which the page takes a breath
+    if (left.length && left.every((name) => never.includes(name))) ahead += 9 * Math.max(0, Math.min(now() - last, 100) - (work - done));
     last = now(); done = work;
   }, 100);
-});
+}, never);
 {
-  const { page, errors, said } = await open(`?t=13&only=${FEW},buildings`, async (p) => { await fast(p); await p.route('**/data/roofs.bin', () => {}); await p.route('**/data/roofs.json', () => {}); });
+  const { page, errors, said } = await open(`?t=13&only=${FEW},buildings`, async (p) => { await fast(p, 'roofs.bin', 'roofs.json', 'buildings'); await p.route('**/data/roofs.bin', () => {}); await p.route('**/data/roofs.json', () => {}); });
   await gameReady(page);
   check('a file that never comes does not keep the game from starting', !(await shown(page)) && !errors.length, errors.join());
   check('and houses without roof colours are still there', await page.evaluate(() => window.__game.ctx.buildings?.data.length > 1000));
@@ -41,7 +42,7 @@ const fast = (p) => p.addInitScript(() => {
 }
 {
   const { page, said } = await open(`?t=13&only=${FEW}`, async (p) => {
-    await fast(p);
+    await fast(p, 'stuck');
     await p.addInitScript(() => {
       let game;
       Object.defineProperty(window, '__game', { get: () => game, set(g) {
@@ -61,7 +62,7 @@ const fast = (p) => p.addInitScript(() => {
 {
   // Two workers that never answer, started before the features are built, and one that takes its time after them.
   const { page, said } = await open(`?t=13&only=${FEW}`, async (p) => {
-    await fast(p);
+    await fast(p, 'one', 'two', 'slow');
     await p.addInitScript(() => {
       let game;
       Object.defineProperty(window, '__game', { get: () => game, set(g) {

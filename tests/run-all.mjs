@@ -98,7 +98,7 @@ const MACHINES = {
   1: ['walk', 'skyline', 'wet-streets', 'webgpu-start', 'later', 'audio-ride'],
   2: ['bike-share-docks', 'city-sense', 'cyclists', 'live-card', 'ride-feel', 'lamp-programs'],
   3: ['closed-streets', 'queues', 'light-on-the-ground', 'ride-memory', 'people-meet', 'cars-and-trams', 'people-lights', 'people-posts', 'houses-drawn', 'map'],
-  4: ['loading', 'cinematic', 'ferry-ride', 'histories', 'language', 'touch-controls', 'keyboard'],
+  4: ['loading', 'cinematic', 'ferry-ride', 'histories', 'language', 'touch-controls', 'keyboard', 'trouble'],
 };
 const machineOf = (t) => Object.keys(MACHINES).find((m) => MACHINES[m].includes(t)) ?? (SHARE.includes(t) ? '1' : '5');
 let tests = readdirSync('tests').filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4))
@@ -115,7 +115,7 @@ if (short.tests) {
   tests = short.tests;
   console.log(`\nA short run, ${tests.length} of ${count} tests: they passed on ${short.commit}, and since then only main was merged in.`);
 } else if (short.why) console.log(`\nNo short run: ${short.why}.`);
-if (!only && tests.includes('loading')) tests = tests.filter((t) => t !== 'smoke'); // loading.mjs rides like smoke.mjs once the city is there: one city less to load, 3 minutes
+if (machine || (!only && tests.includes('loading'))) tests = tests.filter((t) => t !== 'smoke'); // loading.mjs rides like smoke.mjs once the city is there, on whichever machine: one city less to load, 3 minutes, 10 beside others
 
 // Every test gets a port of its own. Random ones clash now and then, and the test then fails at once.
 let port = 7000; // up to 8000 there are no ports Chromium refuses

@@ -22,6 +22,7 @@ const BESIDE = 2;                 // m
 const ON_FOOT = 1.2;               // m/s
 const GAIN = 0.9;                  // m/s²: how fast they get faster
 const AIR = 0.2;                   // m closer to a car that stands than to one that drives
+const ROLLS = 0.6;                 // m/s: whoever is faster than that does not stand any more
 const TOUCH = 0.45;                // m: so much of a car's room is air
 const at = [0, 0, 0, 0];
 
@@ -201,14 +202,20 @@ export function think(r, movers, cars, post, light = () => null) {
     // Where r was going to move over to, another rider may have stopped since: in a queue r would walk into whoever stands beside it.
     const nearer = (m) => Math.abs(m.off + r.to) < Math.min(m.room, Math.abs(m.off + r.shift));
     if ([...met, ...passed].some((m) => m.who && Math.abs(m.a) < 1 && (nearer(m) || over(r.to)(m)))) r.to = r.shift;
-    let first = null;
-    for (const m of met) if (hits(r.shift)(m) && (!first || m.a < first.a)) first = m;
+    let first = null, rolls = null; // the nearest one in the way, and the nearest who rides on
+    for (const m of met) if (hits(r.shift)(m)) {
+      if (!first || m.a < first.a) first = m;
+      if (m.who && m.on > ROLLS && (!rolls || m.a < rolls.a)) rolls = m;
+    }
     if (first) {
       const held = first.queues ? first : met.find((m) => m.queues); // also when somebody on foot stands between them
       if (held) { r.held = held.who.held - 1; r.wait = r.past = 0; } else if (r.past) r.wait = 0; else if (r.v < 0.6) r.wait++;
       if (r.wait > 20) { r.wait = 0; r.past = 25; }
-      const on = Math.max(0, first.on), gap = first.a - 1.9; // m to spare: less than none, and r falls back
-      if (!r.past) r.limit = Math.min(r.limit, Math.max(0, on + gap * 0.8), Math.sqrt(on * on + 4 * Math.max(0, gap))); // the second: can still stop if the one in front does. r.past: nobody waits for ever
+      const ahead = r.past ? rolls : first; // r.past: nobody waits for ever, but whoever set off in front of r is not ridden through
+      if (ahead) {
+        const on = Math.max(0, ahead.on), gap = ahead.a - 1.9; // m to spare: less than none, and r falls back
+        r.limit = Math.min(r.limit, Math.max(0, on + gap * 0.8), Math.sqrt(on * on + 4 * Math.max(0, gap))); // the second: can still stop if the one in front does
+      }
       if (r.past && !clear(r.shift)) { // but never through a wall: the bike is walked aside to where nothing stands, or at least not in the next few metres. No such place: the path itself is blocked
         const spots = [r.to, ...SIDES].filter((w) => !w || inside(w)), round = spots.find((w) => clear(w, w)) ?? spots.find((w) => clear(w, w, CLOSE));
         if (round !== undefined) { r.to = round; r.limit = Math.min(r.limit, clear(round, r.shift, CLOSE) ? 0.8 : 0); }
