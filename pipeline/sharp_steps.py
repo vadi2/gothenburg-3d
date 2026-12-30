@@ -3,6 +3,7 @@
 Usage: python3 -I pipeline/sharp_steps.py [DATA_DIR [RAW_DIR]]   (default: public/data data-raw). level_streets.py runs it as its last step.
 Steps of 3.2 m make a slope of an upright wall, and half of that slope lay on the pavement in front of it: slabs climbed up the houses, walls stood in the middle of a bank.
 Looks for such places beside streets, along the walls of the city's survey and along the houses (in the centre, and at a few places outside it), and gives the cells round them the scanned ground, one value a metre.
+Round a few rocks drawn by hand it does the same, and on the hills in HILLS all the ground is the scanned one.
 On the higher side the scan is taken SHIFT further back, so that the foot of the wall is as low as the pavement. The lanes and tracks keep the bed that they have.
 
 These patches come in terrain-fine.bin after the others, in the same way: uint32 patches, uint32 N, cells, low bytes, high bytes. They hold everything that is added to the big
@@ -56,13 +57,12 @@ SEAM = 3.0      # m from the cells without such a patch, along which it fades
 INSIDE = 3.0    # m from the walls of a house: farther in the ground stays as it is
 CENTRE = (-1900, -1500, 1500, 900)  # x, y
 # x, y and m round it. Not in the whole city: elsewhere rocks blasted for a street got teeth, and walls of the game that stand in front of the step or behind it were bent.
-PLACES = [(-944, -1562, 30),    # the slope between the houses in Linnéstaden
-          (2195, -2395, 30)]    # the wall between a cycle path and Kungsbackaleden
+PLACES = [(2195, -2395, 30)]    # the wall between a cycle path and Kungsbackaleden
 BY_HAND = [((-3602, -2694), (-3578, -2671)),    # x, y, from and to: the rock behind the parking bays in Sanna
            ((-3625, -1932), (-3618, -1952))]    # the rock behind a shed in Klippan
 HILLS = [[(-752, -1140), (-700, -1124), (-652, -1124), (-630, -1142), (-612, -1172), (-600, -1206), (-596, -1240), (-602, -1284),    # x, y: here all the ground is the scanned one, with
           (-626, -1288), (-656, -1298), (-684, -1326), (-728, -1326), (-752, -1300), (-756, -1220)]]    # its paths. Skansberget: the ramparts round Skansen Kronan lay up to 6 m too low
-HILL = (0.0, 4.0)  # m outside it, along which that fades
+HILL = (0.0, 4.0)  # m outside it, along which streets and paths go back to the ground they had; the rest does so along REACH
 HOLES = [(-1160, -665, -1122, -640)]  # x0, y0, x1, y1, where the ground stays as it is: the way down into the parking house by Första Långgatan, which the game's house does not have
 TILE = 400      # m: the scan is fetched in squares of that size
 
@@ -223,20 +223,20 @@ def chosen(foot, segments, water):
 def main(data, raw):
     patches = steps(data, raw, shapely.box(*CENTRE), hills=HILLS)
     round_ = [shapely.Point(x, y).buffer(r) for x, y, r in PLACES] + [shapely.LineString(line).buffer(REACH[1]) for line in BY_HAND]
-    outside = steps(data, raw, shapely.union_all(round_), BY_HAND)
+    outside = steps(data, raw, shapely.union_all(round_), by_hand=BY_HAND, keep_ways=True)
     assert not patches.keys() & outside.keys(), "a place lies too near the centre: the two would not fit together"
     write(data / "terrain-fine.bin", *read(data / "terrain-fine.bin"), patches | outside, N)
 
 
-def steps(data, raw, box, by_hand=None, hills=()):
-    """The patches in this area by cell. With lines drawn by hand, from and to, it lies outside the centre: they get patches too, and streets and paths all keep the ground they have.
-    On the hills all the ground is as in the scan."""
+def steps(data, raw, box, by_hand=(), hills=(), keep_ways=False):
+    """The patches in this area by cell. by_hand: lines, from and to, that get patches too. On the hills all the ground is as in the scan.
+    keep_ways: streets and paths all keep the ground they have, as outside the centre."""
     at, big, head = ground(data)
     size, cols, step = head["cell"], head["cols"], head["cell"] / N
     layer = lambda name: json.loads((data / f"{name}.json").read_text())
     scan = Scan(raw)
     houses = [shape(b["r"]) for b in layer("buildings")["buildings"]]
-    wide = box.buffer(2 * size) if by_hand else box  # what stands just outside a small area counts in its patches too
+    wide = box.buffer(2 * size) if keep_ways else box  # what stands just outside a small area counts in its patches too
     houses = [h for h in houses if wide.intersects(h)]
     water = shapely.union_all([shape(w["r"]) for w in layer("water")["water"] if w.get("r")])
     segments = [(s, shapely.LineString(np.reshape(s["p"], (-1, 2)) / 10)) for s in layer("roads")["segments"] if len(s["p"]) >= 4]
@@ -244,15 +244,15 @@ def steps(data, raw, box, by_hand=None, hills=()):
     beside, paved = by_lanes(segments, scan, at)
     held = held_walls(raw, box, scan)
     foot = chosen(feet(held, houses, box, scan, at, beside), segments, water)
-    foot = np.vstack([foot, *(np.linspace(a, b, 2 + int(np.hypot(b[0] - a[0], b[1] - a[1]) / 4)) for a, b in by_hand or [])])
-    hills = [shapely.Polygon(h) for h in hills]
-    for h in hills:
-        grid = np.stack(np.meshgrid(*(np.arange(a, b, ROUND) for a, b in zip(h.bounds[:2], h.bounds[2:]))), axis=-1).reshape(-1, 2)
-        foot = np.vstack([foot, grid[shapely.contains_xy(h, *grid.T)]])
+    foot = np.vstack([foot, *(np.linspace(a, b, 2 + int(np.hypot(b[0] - a[0], b[1] - a[1]) / 4)) for a, b in by_hand)])
+    hills = shapely.union_all([shapely.Polygon(h) for h in hills])
+    if not hills.is_empty:
+        grid = np.stack(np.meshgrid(*(np.arange(a, b, ROUND) for a, b in zip(hills.bounds[:2], hills.bounds[2:]))), axis=-1).reshape(-1, 2)
+        foot = np.vstack([foot, grid[shapely.contains_xy(hills, *grid.T)]])
     spread = np.array([[dx, dy] for dx in (-ROUND, 0, ROUND) for dy in (-ROUND, 0, ROUND)])
     cells = {tuple(c) for c in np.floor(((foot[:, None] + spread) * [1, -1] - [head["x0"], head["z0"]]) / size).astype(int).reshape(-1, 2)}
     cells = np.array(sorted((r, c) for c, r in cells))
-    print(f"{len(foot)} places at the foot of walls and houses, {len(cells)} cells")
+    print(f"{len(foot)} places at the foot of walls, houses and rocks and on hills, {len(cells)} cells")
 
     j, i = np.mgrid[0:N + 1, 0:N + 1]
     nodes = np.stack([(cells[:, 1, None, None] * N + i), (cells[:, 0, None, None] * N + j)], axis=-1)
@@ -276,8 +276,9 @@ def steps(data, raw, box, by_hand=None, hills=()):
     low, high = np.nanmin(y, axis=1), np.nanmax(y, axis=1)
     middle = np.where(np.isnan(y[:, 0]), low, y[:, 0])
     want = middle + (low - middle) * smooth((high - low - EDGE[0]) / (EDGE[1] - EDGE[0]))
-    away, k = cKDTree(p[open_]).query(p)
-    want = want[k]
+    d, k = cKDTree(p[open_]).query(p, k=4)
+    away = d[:, 0]
+    want = np.where(d < away[:, None] + 1e-6, want[k], np.inf).min(axis=1)  # of several as near the lowest, whatever order they come in
     # Up to BACK behind a wall of the survey, which is where the game builds it, the ground is as low as at its foot, though the edge in the scan may lie a little in front of it.
     wall, lower, _, level = held
     d, k = cKDTree(wall).query(p)
@@ -298,15 +299,15 @@ def steps(data, raw, box, by_hand=None, hills=()):
         under = s.get("br") or s.get("tu")
         laned = s["t"] == "rail" or s["c"] in WIDTH
         half, span = half_width(s)[1] if laned else STAIRS if s["c"] == "steps" else 0, BRIDGE if under else LANE
-        if by_hand:
+        if keep_ways:
             half = max(half, ALLEY if s["c"] in KERBED else s.get("w", 30) / 20)
         elif not half and not under:  # a path
             continue
         room = max(half, ALLEY) if s["t"] != "rail" and s["c"] in ALLEYS else half
         near = np.flatnonzero(shapely.dwithin(line, points, room + span[1]))
         keep = 1 - fade(shapely.distance(line, points[near]) - room, span)
-        much[near] *= 1 - keep * (1 if by_hand or under or not laned else np.maximum(bed[near], level_lanes(line, half, at, points[near])))
-    whole = 1 - fade(shapely.distance(shapely.union_all(hills), points), HILL) if hills else np.zeros(len(p))
+        much[near] *= 1 - keep * (1 if keep_ways or under or not laned else np.maximum(bed[near], level_lanes(line, half, at, points[near])))
+    whole = 1 - fade(shapely.distance(hills, points), HILL) if not hills.is_empty else np.zeros(len(p))
     much = np.where(whole > 0, much * (1 - whole) + whole * house, much)
     want += (scanned - want) * whole
     # Cells where next to nothing would move get no patch, and along those that have none it is 0.
