@@ -9,28 +9,12 @@ Sorted by the session whose ground or subject it is, the largest first. Team B's
 **Check first whether it still stands:** the photo is over a year old. Near a building site the game may be newer than the photo.
 Delete a line in the pull request that repairs it, and this file when it is empty. A place that is right after all: delete the line too, and say why there.
 
-## T01: rock and the height of the ground (39)
+## T01: rock and the height of the ground (21)
 - **(-2590, -920)** 70 x 60 m: in the game patches of paving and grass with single trees; in the photo a steep wooded slope of bare rock.
-- **(-2495, -725)** 70 x 80 m: in the game the ground inside the angled office block is mostly paving and weedy asphalt; in the photo a rock hill with trees and heath, only narrow paths round it.
-- **(-2125, -840)** 90 x 200 m: in the game a green slope with bushes and a few pale patches of stone; in the photo the west side of the hill is one long face of bare grey rock.
 - **(-2715, -455)** 100 x 120 m: in the game a green meadow clearing; in the photo a brown wooded hilltop with bare rock slabs and a gravel plateau.
-- **(-2590, 440)** 100 x 120 m: in the game a green meadow with even speckles and loose trees; in the photo a bare hill of blue-grey rock ribs and brown heath, the most striking hill on this shore.
-- **(-4040, 2150)** 130 x 150 m: in the game the big rock hill by the river is a smooth green and yellowish lawn with soft grey blots; in the photo rugged bare rock in ridges with brown scrub, no lawn at all.
 - **(-3352, 2442)** 60 x 65 m: in the game lawn with some 40 loose bushes; in the photo a walled oval of pink gravel with rocks and small young plants.
-- **(-3800, 3205)** 70 x 110 m: in the game the hill is green moss, lawn and small round trees; in the photo rough bare rock with brown scrub from the houses in the west to the loop road.
-- **(-4125, 3680)** 35 x 80 m: in the game a dark green, blurred lawn lies between street and terraces; in the photo bare grey rock with crevices and pines, right up to the houses.
-- **(-3412, 4142)** 75 x 45 m: in the game blurred dark green lawn with a straight edge in the moss; in the photo a large bare light grey rock top with smaller ones round it.
 - **(3150, 4138)** 85 x 35 m: in the game the rock ends along a straight line at about z 4128, and south of it lies a smooth, empty, beige-grey plain; beside it at 3120,4090 runs a smeared, blurred green slope; in the photo bare rock slabs with cracks, juniper and thin wood without any break.
-- (-4110, -2550) 25 x 90 m: in the game a smooth lawn between the slab blocks and the car park; in the photo a wild rock slope with bare rock, bushes and pines.
-- (-3346, -1932) 90 x 110 m: in the game a green meadow with scattered little trees; in the photo a hill of bare grey rock with pines and heath between.
-- (-3235, -1880) 110 x 90 m: in the game green meadow; in the photo grey bare rock ledges on most of the ground.
-- (-2610, -1960) 70 x 100 m: in the game a round green meadow; in the photo a large bare rock dome right behind the villas.
-- (-3565, -1675) 60 x 110 m: in the game green undergrowth with trees; in the photo a hill of bare grey rock west of the terraces.
-- (-3095, -1470) 70 x 110 m: in the game a green slope with small trees; in the photo broad bare rock running down to the back gardens.
-- (-2755, -1470) 80 x 50 m: in the game a green clearing; in the photo a band of bare rock cliffs with pines.
-- (-2745, -1725) 120 x 45 m: in the game a green meadow; in the photo a band of large bare rock slabs across the wood.
 - (-3660, -1135) 70 x 90 m: in the game a green clearing between trees; in the photo a brown wood with bare rock and small paths.
-- (-2240, -765) 80 x 90 m: in the game a green clearing; in the photo bare rock with heath and thin trees.
 - (-3370, -305) 90 x 90 m: in the game smooth mown lawn; in the photo knolls of rock with brown heath, bushes and trees, only a strip of grass between.
 - (-2965, -235) 60 x 60 m: in the game a flat lawn with stone patches and single trees between the slabs; in the photo a rough wooded rock knoll with brown undergrowth.
 - (-2130, -160) 100 x 80 m: in the game a green lawn with flat stone patches; in the photo a wooded hill with long humps of bare rock and brown undergrowth.
@@ -42,13 +26,11 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (2184, 2202) 15 x 70 m: in the game grass and trees stand right beside the road; in the photo a bare rock cutting stands there.
 - (2640, 2090) 45 x 120 m: in the game the hill is a bare, pale, speckled slab of rock with few trees; in the photo it is wooded, with rough dark patches of rock between the trees.
 - (2690, 2260) 45 x 90 m: in the game the hill is a bare, pale, speckled slab of rock; in the photo it is wooded, with rough dark rock.
-- (-3790, 2820) 15 x 110 m: in the game a brown muddy streak with short black marks runs along the foot of the rock beside the road; in the photo clean grey rock and scrub right down to the footpath.
 - (-3790, 3405) 45 x 90 m: in the game grey smears of rock, moss with red spots and lawn; in the photo bare ridged rock and dense brown scrub between the road and the houses.
 - (-3400, 3725) 50 x 100 m: in the game the hilltop is a smooth green field with red spots and lawn towards the terraces; in the photo flat rock outcrops, brown grass and scrub, with a trodden path beside the gardens.
 - (-3300, 3950) 35 x 75 m: in the game a smooth bright lawn between the terraces and the street; in the photo a hill of bare grey rock with pines and scrub.
 - (-2840, 4040) 25 x 70 m: in the game a smooth lawn along the long house; in the photo bare rock ledges with brown grass and trees.
 - (3150, 3860) 120 x 120 m: in the game an even, bright, green-red carpet without a stone, with single small trees; in the photo rough ground with rock outcrops, bushes and pines under power lines.
-- (3665, 3985) 40 x 110 m: in the game heath and leafy trees; in the photo a long bare slope of light rock with low pines, from 3630,3950 to 3710,4035.
 
 ## T02, T46: trees, parks, playgrounds, cemeteries, allotments (85)
 - **(2390, -2195)** 75 x 65 m: in the game the corner building is one black flat roof round a sunken grey field; in the photo a grey pitched roof with about 10 large blue glass skylights in an L round an inner yard, lower houses to the west.
