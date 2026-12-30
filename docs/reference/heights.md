@@ -22,6 +22,10 @@ houses with `e` alone (`isMeasured(b)` in `src/buildings/classify.js`).
 A house gets the height that 40% of about a hundred points inside it stay under, each with the height of the nearest roof edge. A tower on a wide
 low base therefore gets the height of its larger part. For 71 houses the map's own height is much greater and is kept (church towers, towers on a base).
 
+**Over the sea, not over the ground** (T48, 30 December, Hisingen west of x -2600 so far). The heights were measured from the ground as the game had it on 24 December. Where the ground was corrected
+since, or a house stands on a slope, its eaves came to lie up to 4 m too high or low. `pipeline/eaves_over_sea.py` builds the houses as the game does, compares their eaves with the base map over the sea and changes the
+height by the difference: about 260 houses there. For another part of the city: change `ours()` in it. Look at a few in the aerial photo first: where a house is newer than the base map, that has a slab or the house before it.
+
 ## How much rested on a guess
 | | before | after |
 |---|---|---|
