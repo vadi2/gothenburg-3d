@@ -27,7 +27,7 @@ export default {
     /** Outskirts waits for this before it sets down its boxes: none where one of these houses stands. */
     ctx.farHouses = ctx.load('far-houses').then(({ buildings }) => {
       for (const b of buildings) {
-        b.rc = b.k;
+        b.rc = b.read = b.k;
         if (b.way !== undefined) b.lane = [Math.cos(b.way * Math.PI / 180), Math.sin(b.way * Math.PI / 180)]; // to its drive, see pipeline/garage_fronts.py
         b.open = (b.c === 'carport' || b.c === 'roof') && !!ctx.addCanopies; // a roof on posts, see canopies.js; without that feature a box
         ctx.addCollider(flatToXZArray(b.r[0]), b.open || b.mh ? 'canopy' : 'building', b); // `mh`: above a street, which goes on below
