@@ -1,6 +1,6 @@
 # Focushuset, the parking house on Örgrytevägen (1580, 965)
 
-Read on 30 December 2026 off the city's aerial photo of 2025 and base map (both CC0), photographs in a paper of the city's property board on the house
+Read on 30 December 2026 off the city's aerial photo of 2025 and base map (both CC0), photographs in a paper of the city's parking company on the house
 (goteborg.se, "Focushuset", November 2022) and the parking guide of the hotel next door. The photographs were only looked at. Built in `src/features/landmarks/focushuset.js`.
 
 - 118 by 97 m, long front on Örgrytevägen, west side on Åvägen and the canal. Room for 1,400 cars, the largest of the city's parking company (its papers of 2025). Heights above the sea: west and north walls 16.5 m, front 16.2, east 15.4, glass stairwells 18.4, stair towers 19.3.

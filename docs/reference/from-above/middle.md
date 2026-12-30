@@ -16,16 +16,13 @@ T45, T16. x 60 to 1030, z -2300 to -1950, and (-140, -2010). In the photo the ol
 The game has the new route only, mostly one or two narrow carriageways across a lawn. `docs/reference/bridges-and-highways.md` says the old junction is being torn down, so much of this may be right and newer than the photo. To settle: what is open to traffic today.
 Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two, and the pieces are out of line.
 
-## T01: rock and the height of the ground (11)
-- **(1265, 4185)** 100 x 115 m: in the game a flat, blurry grey surface like concrete; in the photo (2021) a slope of rough bare rock with cracks, pines and scrub.
-- (-88, -2682) 80 x 160 m: in the game a smooth beige plate; in the photo cracked grey rock with moss and bushes.
+## T01: rock and the height of the ground (8)
 - (-1600, 2205) 200 x 250 m: the rocks of the enclosures: in the game light grey level fields with even green specks on bright lawn; in the photo steep dark blue-grey rock with deep cracks and heath.
+- (-735, 3455) 65 x 110 m: in the game a flat green meadow with red-brown spots; in the photo one large bare grey rock hillside with heather in the cracks. The game has only a narrow strip of rock 40 m further west.
 - (-260, 1840) 110 x 80 m: rocky hill: in the game big whole fields of nearly white and yellow rock with sharp edges; in the photo blue-grey rock in narrow strips between brown heather and small trees.
 - (-1666, 2433) 70 x 100 m: in the game an even bright lawn; in the photo a steep slope of rock, yellow grass and brown leaves under trees.
 - (-820, 3200) 110 x 140 m: rocky hill: in the game one closed light grey field, level as a floor, with green specks at even distances and hard edges; in the photo broken blue-grey outcrops with heather, pines and birches between them.
-- (-735, 3455) 65 x 110 m: in the game a flat green meadow with red-brown spots; in the photo one large bare grey rock hillside with heather in the cracks. The game has only a narrow strip of rock 40 m further west.
 - (-1395, 3610) 65 x 130 m: in the game a nearly white, level field with even green specks and yellow stains, hard-edged and almost without trees; in the photo grey rock in broken ridges with some 40 pines on it.
-- (-1240, 4080) 60 x 130 m: in the game a green slope with a few pale patches; in the photo one long smooth grey rock face runs along the edge of the wood.
 - (-690, 3775) 10 x 110 m: in the game a smooth, blurred grey-green band with a jagged grey edge lies across the slope like a plastic sheet; in the photo a brown slope with heather and narrow ridges of rock.
 - (1060, 3980) 10 x 220 m: in the game a smeared grey-green band runs dead straight along the ridge from 975,3900 to 1135,4060, with a thin stone edge; in the photo (2021) a broad slope of rough rock with small pines.
 
@@ -79,16 +76,12 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (1680, 1520) 25 x 30 m: in the game a pale green roof; in the photo orange tile in the middle, brown planted roof in the west, blue-grey copper in the east.
 - (1780, 1560) 80 x 110 m: in the game the wooden roller coaster Balder stands on a clean bright lawn; in the photo on gravel and paving, dark with timber, with sheds, a wall and trees along the street.
 
-## T08: river, quays, boats, ponds (40)
+## T08: river, quays, boats, ponds (33)
 - **(1640, -2540)** 3 jetties, 45 to 95 m each: in the game the three long guide jetties north of the railway bridge are cut off on one straight line at z -2538; in the photo they go on to z -2595, -2628 and -2593.
 - **(450, -1292)** 170 m of quay: in the game five tiny yachts along the whole quay; in the photo it is full of work: a 40 m blue ship, tugs, pontoons, containers, scrap and small cranes on land.
-- **(530, -1255)** 130 x 4 m: in the game open water; in the photo a long timber breakwater runs from 480,-1230 to 570,-1280.
 - **(835, -1640)** 30 x 100 m: in the game the west side of the basin has no vessel at all; in the photo a row of rusty red pontoons and a 60 m barge with a crane lie along the quay.
 - **(880, -1300)** 200 m of quay: in the game one or two small yachts on the whole southern quay; in the photo old ships and houseboats lie in an unbroken row from 830,-1260 to 1010,-1370.
 - **(1690, -1265)** 3 x 50 m: in the game a dead straight dark green stripe crosses the gravel and lawn from the street to the pond; in the photo there is only bare ground (the stream is under it).
-- **(60, -880)** 2 jetties, 60 m each: in the game the bridge towers stand alone in the water; in the photo timber guide jetties run out from them on the west side too.
-- **(160, -890)** 230 x 5 m: in the game nothing east of the bridge; in the photo a long timber guide jetty runs from the bridge pier to 210,-940, and a shorter one at 85,-905.
-- **(260, -1090)** 170 x 4 m: in the game open water; in the photo a timber breakwater runs north-east from 250,-1065 to 310,-1125 and beyond, with two pale green pontoons (at 238,-1070 and 300,-1130).
 - **(1729, -1035)** 3 x 90 m: in the game a dead straight dark green stripe runs across tracks, lawn and the strip between the carriageways; in the photo nothing of the kind.
 - **(1360, -60)** 22 x 25 m: in the game still water flows on below the footbridge, with boats on it; in the photo a weir with white water and a stepped fish ladder.
 - **(-810, 2624)** 110 m long: in the game an open stream runs straight through the gardens and under the corners of two villas; in the photo there is no water, only gardens and a building site.
@@ -106,9 +99,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-804, -1044) 100 x 10 m: in the game a stone quay with a boat; in the photo a belt of reeds up to 10 m wide.
 - (-777, -1175) 100 m of creek: in the game the creek is a notched trench with vertical walls; in the photo it has curved banks with reeds.
 - (-98, -883) 35 x 15 m: in the game a straight walled edge with a strip of scrub; in the photo a concrete platform stands in the water and the rest is a sloping stone shore with bushes.
-- (137, -1130) 30 x 25 m: in the game nothing in the basin; in the photo a floating jetty with side arms.
-- (235, -1155) 5 piers of 18 m: in the game a plain quay wall; in the photo five short concrete piers stick out side by side.
-- (350, -1085) 130 x 4 m: in the game open water; in the photo the timber breakwater goes on here from 310,-1115 to 385,-1165, with a large grey pontoon at its west end.
 - (640, -1125) 250 m of quay: in the game a sparse row of identical 8 to 12 m yachts; in the photo old working ships and houseboats of 15 to 30 m lie two deep, with huts and gardens on the quay.
 - (-397, -541) 240 x 5 m: in the game a bare quay edge; in the photo a dark pile jetty runs along the whole quay, a few metres out.
 - (1430, -200) 300 m of river: in the game small white motor boats lie along the narrow river above the weir and in the canal; in the photo there is not one boat here.
@@ -173,8 +163,8 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - **(1262, 538)** 55 x 50 m: in the game a smooth empty grey patch, partly under trees; in the photo a big concrete skate park with bowls, banks and steps.
 - **(835, 1087)** 75 x 60 m: in the game the roof of Stadsteatern is brown tiles (only the top of the stage tower green); in the photo it is green copper, with a black flat roof on the low east wing.
 - **(1354, 645)** 15 x 115 m: in the game the football ground's west stand has a black roof over only 40 m, with open grass and loose rows of seats at both ends; in the photo a curved blue-grey roof covers the full length of the pitch.
-- **(1350, 1300)** 110 x 60 m: in the game Universeum has a glass field of 45 x 45 m in the middle and bare grey plates either side; in the photo the saw-tooth glass roof is the west third, the middle is a dark flat roof, the east a blue tilted glass wall, with rust-brown roofs along the south.
-- **(1385, 1328)** 26 x 26 m: in the game the glass ball of Wisdome at Universeum is missing: flat roof with panels there; in the photo a glass dome about 26 m across.
+- **(1350, 1300)** 110 x 60 m: in the game Universeum has a glass field of 45 x 45 m in the middle and bare grey plates either side; in the photo the saw-tooth glass roof is the west third, the middle is a dark flat roof, the east a tilted smooth triangle, pale (its blue is a shadow), with rust-brown roofs along the south.
+- **(1385, 1328)** 26 x 26 m: in the game the ball of Wisdome at Universeum is missing: flat roof with panels there; in the photo a dome of pale triangles about 27 m across (cedar shingles, not glass: [row 196](../lejonet-universeum-roofs.md)).
 - (-37, -28) 20 x 25 m: in the game a black roof; in the photo orange tiles round a blue glazed roof.
 - (85, -75) 85 x 50 m: in the game one flat grey roof with a band of slots; in the photo pitched grey metal roofs round two courts of 15 x 15 m, one with a pale glass roof.
 - (-559, 422) 30 x 65 m: in the game two long parallel orange roofs with a 3 m slit between them; in the photo one long roof on the east side with a row of solar panels, and on the west side short wings, a red roof and small open yards.

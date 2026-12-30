@@ -3,7 +3,10 @@
 // g: a bridge as groupMajors() in bridges.js makes it, with u along it and v across. structure: a Soup.
 import { DROP } from '../core/low-water.js';
 
-export const LIFT_HALF = 17;   // m from the middle of Hisingsbron's lifting span to its towers
+const LIFT_HALF = 18;          // m along Hisingsbron from the middle of its lifting span to its towers
+const LIFT_AT = { x: 64.4, z: -857 }; // that middle, between the four towers on the aerial photo of 2025; the bridge's own middle lies 15 m further north
+/** m along the bridge from there to a place at u; below 0: over the span. */
+export const fromLift = (g, u) => Math.abs(u - g.uv(LIFT_AT)[0]) - LIFT_HALF;
 const TOWER = 107 - DROP;      // m, top of Älvsborgsbron's towers
 const BACK = 150;              // m from a tower to where its cables come down to the deck
 const TRUSS = 5.6;             // m deep
@@ -107,7 +110,7 @@ export function suspension(g, structure) {
 
 /** Hisingsbron: four wedges, upright towards the span that goes up, leaning on the other side, with a hood over the span. */
 export function liftTowers(g, structure) {
-  const mid = (g.u0 + g.u1) / 2, RISE = 31, THICK = 3.4;
+  const mid = g.uv(LIFT_AT)[0], RISE = 31, THICK = 3.4;
   // Seen from the river: how wide it is at a height, and where across it the fold runs, from the span at the top to the far edge at the foot.
   for (const end of [-1, 1]) for (const side of [-1, 1]) {
     const u = mid + end * LIFT_HALF, deck = g.deckY(u), top = deck + RISE, hood = deck + RISE * 0.78, v = side < 0 ? g.v0 - 0.35 : g.v1 + 0.35;
@@ -142,8 +145,8 @@ export function liftTowers(g, structure) {
 
 /** How deep the band along the edge of a lift bridge's deck is at this place: deepest at the towers. */
 export function bandDepth(g, p) {
-  const u = Math.abs(g.uv(p)[0] - (g.u0 + g.u1) / 2);
-  return u < LIFT_HALF ? 2.3 : 1.75 + 1.7 * Math.max(0, 1 - (u - LIFT_HALF) / 34) ** 1.5;
+  const u = fromLift(g, g.uv(p)[0]);
+  return u < 0 ? 2.3 : 1.75 + 1.7 * Math.max(0, 1 - u / 34) ** 1.5;
 }
 
 /** A wall-like pier, narrow at the foot and opening towards the deck: b is a deck sample, half the width at the top. */
