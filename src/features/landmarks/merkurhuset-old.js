@@ -9,7 +9,7 @@ import { along, DOWN, field, ledge, range, UP } from './boards.js';
 import { edges, LIT, rect } from './facade.js';
 import { front } from './haga-corners.js';
 
-const PINK = paint('#c5a29c', 'ochre'), BUFF = paint('#b7ab94', 'granite'), STONE = paint('#b9ad98', 0), ROUGH = paint('#a3957c', 'granite'), JOINT = paint('#8f8571', 0), GRANITE = paint('#aa9f92', 'granite');
+const PINK = paint('#c79d97', 'ochre'), BUFF = paint('#b4a79a', 'granite'), STONE = paint('#b9ac9e', 0), ROUGH = paint('#a09386', 'granite'), JOINT = paint('#8d8177', 0), GRANITE = paint('#aa9f92', 'granite');
 const ROSE = paint('#b58c84', 'ochre'), WINE = paint('#8d6a62', 'granite'), ROSY = paint('#a87f77', 0), BROWN = paint('#4b3026', 0), OAK = paint('#a86b38', 'wood'), GATE = paint('#54504c', 'wood');
 const SLATE = paint('#464a4f', 'slate'), SHEET = paint('#3a3e42', 'roofing'), BLACK = paint('#26282b', 0), LEAD = paint('#8a9299', 0);
 
