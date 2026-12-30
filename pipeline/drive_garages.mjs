@@ -13,7 +13,7 @@ import { readLayer } from '../tests/lib/sense.mjs';
 
 const AREA = [12, 45], TALL = 36;   // m², dm
 const WIDE = 2.4, DEEP = 4;         // m, at least: the wall with the gate, and the room behind it for a car
-const SHORT = 6, BACK = 3;          // m: a drive may end this far before the wall, or this far behind it
+const SHORT = 8, BACK = 3;          // m: a drive may end this far before the wall, or this far behind it
 const CELL = 100;                   // dm
 const KNOWN = new Set(['garage', 'garages', 'carport', 'roof', 'shelter', 'service', 'kiosk', 'toilets', 'greenhouse', 'transformer_tower']);
 // Team B's ground (docs/team-b.md): houses there are left as they are.
