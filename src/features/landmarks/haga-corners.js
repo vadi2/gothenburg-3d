@@ -187,7 +187,7 @@ function domed(p, f, drop) {
 
 /** Grey-brown brick with dark bands, five floors over shops, iron balconies and wide dark eaves. */
 function eaves(p, f, drop) {
-  const WALL = brick('#cfbda6'), BAND = brick('#836a60'), FOOT = brick('#8f8379'), LIGHT = stone('#d5cab4'), SASH = wood('#4c4440'), EAVES = wood('#3f3634'), ROOF = metal('#5a5452'), DOOR = wood('#6a2f30'), PLASTER = plaster('#cdbb95');
+  const WALL = brick('#cfbda6'), BAND = brick('#836a60'), FOOT = brick('#8f8379'), LIGHT = stone('#d5cab4'), SASH = wood('#4c4440'), EAVES = wood('#3f3634'), ROOF = metal('#8e4a43'), DOOR = wood('#6a2f30'), PLASTER = plaster('#cdbb95');
   const ring = [[26.6, -6.8], [0.7, 0.2], [-0.9, 20.5], [13.1, 21.4], [14, 14], [16, 12], [24.1, 9.4], [27, 18.9], [27.9, 22.1], [34.8, 22.5]], all = edges(ring), B = 2.3, SILL = [2.75, 5.95, 9.2, 12.45, 15.7], EAVE = 19.2;
   f.walls(ring, -drop, B, FOOT); f.walls(ring, B, EAVE, WALL); f.band(ring, B, B + 0.14, 0.08, LIGHT); f.band(ring, 5.2, 5.34, 0.06, LIGHT); f.band(ring, 15.05, 15.17, 0.06, WALL);
   const o = { frame: LIGHT, bar: SASH, bars: [1, 1], fw: 0.13, out: 0.04 };

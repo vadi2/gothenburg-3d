@@ -6,6 +6,7 @@
 // Not known, so a guess: which of the plastered houses has which pale colour and which of the two wooden houses is clad in sheet.
 import { LAMELLA, MODERN, WOOD } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
+import { GLASS_SOLAR, GLASS_WORKS, HALL_RING, HALL_TOP, WOOD_SOLAR, WOOD_WORKS } from './lundby-school-roof.js';
 
 const TILE = { roof: 'gabled', tiles: 1 };
 
@@ -27,8 +28,8 @@ export const LOOKS = {
   // Lundbyskolan, 2024: two floors of glass between thin piers of red brick over a dark ground floor; the sports hall and its
   // wing are closed walls of dark brown boards with narrow slits of light.
   lundbyGlass: { style: MODERN, hall: 3, walls: ['#34373b'], seed: 210, dress: { piers: '#83503f', from: 4.2 }, roof: 'flat', cap: '#33363a', board: 0.7, deck: ['#6d767c'],
-    tower: { ring: [-2333.9, 1455.6, -2314.6, 1460.9, -2309.3, 1441.6, -2328.6, 1436.3], h: 17, style: MODERN, seed: 60, wall: '#3a3d41', cap: '#33363a' } },
-  lundbyWood: { style: MODERN, hall: 3, walls: ['#34373b'], seed: 210, dress: { slits: '#e9ebe6', boards: '#43352f', from: 4.2 }, roof: 'flat', cap: '#43352f', board: 0.2, deck: ['#6d767c'] },
+    works: GLASS_WORKS, solar: { at: GLASS_SOLAR }, tower: { ring: HALL_RING, h: HALL_TOP, style: MODERN, seed: 60, wall: '#3a3d41', cap: '#33363a', deck: '#75503f', sedum: 1, noPlant: 1 } },
+  lundbyWood: { style: MODERN, hall: 3, walls: ['#34373b'], seed: 210, dress: { slits: '#e9ebe6', boards: '#43352f', from: 4.2 }, roof: 'flat', cap: '#43352f', board: 0.2, deck: ['#6d767c'], works: WOOD_WORKS, solar: { at: WOOD_SOLAR } },
   // Volvo's offices round the rock: red brick, a flat dark roof.
   volvoBrick: { style: MODERN, walls: ['#7d5246'], brick: 1, seed: 150, roof: 'flat', cap: '#4a4e52', board: 0.5, deck: ['#565b60'] },
 };
