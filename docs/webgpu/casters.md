@@ -14,6 +14,7 @@ Changed outside my files, each small:
   coarsened by joining corners. What is no longer named stays only while there is room.
 - Trees (`trees.js`): per shape a solid trunk and a crown of loose triangles, 2,400 clumps within 25 m of the rider (for puddles and panes), 800 within 45 m, 120 within 120 m, 30 beyond, to 600 m (every
   second beyond 350). A clump lets 15 % through; the gaps between them dapple the shade. A ray starting at a leaf is not shut in.
+  Together they have 2.5 times the area of the crown's outline (1.25 until 30 December: half the sky came through, as a leaning triangle shows half of itself).
 - People (`bodies.js`): 144-triangle figures in eight poses (stand, four of a stride, chair, ground, on a bike), the nearest to
   what is drawn, within 250 m. The player's rider and bike: a box per bone, shaped anew each picture.
 - Vehicles, trams, outskirts' lifted roofs, shop panes, lamps (`kinds.js`): split into parts as their shaders treat them. Originals
@@ -50,6 +51,5 @@ After a jump all is there in 74 pictures, at the start in about 200.
 ## Left out, weak
 - Prams, suitcases, dissolving people (skipped when more than half gone), the rider's morphs, boats' rocking, flags' waving.
 - One tint a vehicle; a house's colour is one a triangle. Figures are coarser than the drawn people and step through four poses.
-- Ray crowns let more light through than the drawn ones look (the park's 25 %); more clumps would darken the shade under trees.
 - In the middle of town the room is full: 200 000 to 430 000 triangles of far landmarks and terrain are dropped.
 - Never tried on a graphics card. All figures but the tram street's are from before the last merge of `webgpu-renderer`.

@@ -168,6 +168,8 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   taken for one that does not turn (`unspun` in `scene/raster.js`): a clean rim, and spokes that run into each other.
 - **Rain one can see** (30 December): a drop is in a place for one picture only, and the smoothing over time took a tenth of it: hardly any rain by night, none by day. Now drops and splashes mark their pixels (`FLEETING` in
   `over/`, 128 in `way.w`): four fifths of this picture count there, and the next one does not hold on to it (`taa.wgsl`). As many and about as bright as with three.js, standing and riding. Splashes are not smoothed any more, for the 0.2 s they last.
+- **Denser crowns for the rays** (30 December): half the sky came through a crown, so a tree in a puddle looked like a heap of grey stones and the shade under the park's lindens was half sun. Their clumps have twice the area now
+  (`trees.js`): a dark green tree in the puddle, shade with flecks of sun. The path in the park at 12:00: 154 with 1.6 times the area, 147 with 2.4 times, before 166 (green, of 255). Counted at three places: steps of the rays -5 to +2 %, triangles tried -1 to +13 %.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
