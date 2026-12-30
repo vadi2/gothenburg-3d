@@ -453,6 +453,8 @@ async function without() { // Somebody who does not want it
   await page.waitForFunction(() => window.__game.ctx.hunt.clue && window.__game.ctx.mode === 'ride' && !window.__game.ctx.loading.active, null, { timeout: 200000 });
   const utby = to('utby-kyrka'), [ux, uz] = await where(), left = Math.hypot(ux - utby.x, uz - utby.z);
   check('into the land beyond, too', await placeOf(page) === 'utby-kyrka' && left > 200 && left < 400, `${Math.round(left)} m`);
+  await page.waitForFunction(() => document.getElementById('hud-street').textContent !== 'Göteborg', null, { timeout: 200000 }).catch(() => {});
+  check('and the district has its name there', await page.evaluate(() => document.getElementById('hud-street').textContent) === 'Utby');
   // The last one of its district and of its theme.
   await fill(clues.filter(({ id }) => id !== 'tyska-kyrkan'));
   await open();
