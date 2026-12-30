@@ -8,7 +8,7 @@ import { placesOf } from './skar-play.js';
 const NORTH = [[-1609.7, 1139.1], [0.897, -0.442], [0.442, 0.897]], EAST = [[-1572, 1120.5], [0.443, 0.897], [-0.897, 0.443]];
 const at = ([[x, z], [ax, az], [ox, oz]], u, v) => [x + ax * u + ox * v, z + az * u + oz * v];
 // From one way in to the next: the beds, 0.9 m wide.
-const WALL_BEDS = [[NORTH, 0.4, 10.4], [NORTH, 12.4, 28.6], [NORTH, 30.6, 38.6], [EAST, 3.4, 10.4], [EAST, 12.6, 29.6], [EAST, 31.4, 40.6]];
+const WALL_BEDS = [[NORTH, 1.2, 10.4], [NORTH, 12.4, 28.6], [NORTH, 30.6, 38.6], [EAST, 3.4, 10.4], [EAST, 12.6, 29.6], [EAST, 31.4, 40.6]];
 const bed = ([wall, from, to]) => [at(wall, from, 0.08), at(wall, to, 0.08), at(wall, to, 0.95), at(wall, from, 0.95)];
 
 const MIDDLE = [[-1590, 1136.6], [-1584.4, 1132.2], [-1580, 1130.4], [-1573.6, 1130.4], [-1571.2, 1137.2], [-1567.6, 1147], [-1565.6, 1149.4], [-1565.2, 1153], [-1578, 1159], [-1583.4, 1147], [-1587.4, 1145.4], [-1590.4, 1139.4]];
@@ -37,7 +37,7 @@ export const TERRACE_YARD_KEPT = [APRON, MIDDLE, WEST_BED, SLOPE, PLACE_NORTH, P
  * Slim ones, the last number: the kerb runs 0.8 m from the wall, and a usual shrub grows into it. */
 export const TERRACE_WALL_ROWS = WALL_BEDS.flatMap(([wall, from, to]) => {
   const n = Math.round((to - from) / 3), each = (to - from) / n;
-  return Array.from({ length: n }, (_, i) => [...at(wall, from + (i + 0.5) * each, 0.46), ...wall[1], each - 0.3, 0.45 + 0.35 * ((i * 0.618) % 1), 'shrubs', 0.6]);
+  return Array.from({ length: n }, (_, i) => [...at(wall, from + (i + 0.5) * each, 0.46), ...wall[1], each - 0.3, 0.45 + 0.35 * ((i * 0.618) % 1), 'shrubs', 0.55]);
 });
 
 const DARK = [0.12, 0.2, 0.075]; // evergreen, linear; the others have the usual colours of features/yards.js: the photo of April shows them without leaves
