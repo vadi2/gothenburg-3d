@@ -197,7 +197,6 @@ async function build(ctx, { add, pause: rest }) {
   const { segments } = await ctx.load('roads');
   const ribbons = new Table(16, 9), streets = await streetGeometries(ctx, data, cityEnds(segments, out), drawnAt, (x, z, up) => (inGrid(x, z) ? inner : ring).normalAt(x, z, up), out, pause, surveyed, hedges, surfaceAt, ribbons,
     { byHomes, crosses, kerbAt: (x, z, s) => byHomes(x, z) && !onLane(x, z, s) && !byRoad(ctx, x, z) && !kept(x, z) && !ctx.farPaved?.(x, z) });
-
   ribbons.trim();
 
   const group = new THREE.Group();
