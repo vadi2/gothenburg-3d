@@ -78,10 +78,8 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (1680, 1520) 25 x 30 m: in the game a pale green roof; in the photo orange tile in the middle, brown planted roof in the west, blue-grey copper in the east.
 - (1780, 1560) 80 x 110 m: in the game the wooden roller coaster Balder stands on a clean bright lawn; in the photo on gravel and paving, dark with timber, with sheds, a wall and trees along the street.
 
-## T08: river, quays, boats, ponds (31)
+## T08: river, quays, boats, ponds (25)
 - **(1640, -2540)** 3 jetties, 45 to 95 m each: in the game the three long guide jetties north of the railway bridge are cut off on one straight line at z -2538; in the photo they go on to z -2595, -2628 and -2593.
-- **(450, -1292)** 170 m of quay: in the game five tiny yachts along the whole quay; in the photo it is full of work: a 40 m blue ship, tugs, pontoons, containers, scrap and small cranes on land.
-- **(835, -1640)** 30 x 100 m: in the game the west side of the basin has no vessel at all; in the photo a row of rusty red pontoons and a 60 m barge with a crane lie along the quay.
 - **(1690, -1265)** 3 x 50 m: in the game a dead straight dark green stripe crosses the gravel and lawn from the street to the pond; in the photo there is only bare ground (the stream is under it).
 - **(1729, -1035)** 3 x 90 m: in the game a dead straight dark green stripe runs across tracks, lawn and the strip between the carriageways; in the photo nothing of the kind.
 - **(1360, -60)** 22 x 25 m: in the game still water flows on below the footbridge, with boats on it; in the photo a weir with white water and a stepped fish ladder.
@@ -90,11 +88,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (1580, -2600) 60 x 90 m: in the game the quay has a strip of scrub along the edge and no jetties; in the photo there are timber jetties (at 1605,-2580 and 1590,-2608), a planked quay and about eight boats.
 - (1745, -1995) 10 x 35 m: in the game a grey see-through shape with straight edges lies on the lawn beside the ramp; in the photo it is a narrow pond with a clear bank.
 - (1785, -1970) 35 x 60 m: in the game the pond in the loop is flat grey-brown with a jagged edge and no bank; in the photo dark green water with a rim and an islet.
-- (535, -1298) 20 x 25 m: in the game nothing; in the photo a rusty double pontoon lies moored here.
-- (630, -1335) 12 x 45 m: in the game a crooked wooden jetty with small yachts beside the dock; in the photo a 45 m green and white ship lies there at a short pier.
-- (670, -1432) 60 x 15 m: in the game one small yacht; in the photo four larger ships (15 to 30 m) lie side by side at the corner of the quay.
 - (705, -1463) 45 x 15 m: in the game flat paving; in the photo two old eight-sided and square basins with water are let into the quay.
-- (800, -1497) 40 x 30 m: in the game nothing; in the photo a pale green pontoon lies at the quay, with four green boats beside it.
 - (1180, -1425) 32 x 12 m: in the game empty water at the quay; in the photo a white passenger ship and two more ships (at 1130,-1412) lie here.
 - (1705, -1410) 4 x 110 m: in the game a wooden boardwalk follows the west bank of the stream; in the photo the bank is reeds and trees, no boardwalk.
 - (-804, -1044) 100 x 10 m: in the game a stone quay with a boat; in the photo a belt of reeds up to 10 m wide.
@@ -237,7 +231,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (1672, 150) 28 x 45 m: in the game it is part of one big lilac roof; in the photo a separate parking deck with white bays, and a narrow lane west of it.
 - (1615, 680) 32 x 65 m: in the game one dull red hipped roof with a brown flat piece; in the photo five or six separate roofs: brown, bright red, pink sheds and dark grey.
 
-## T43: Lindholmen, Lundby, Backaplan, Ringön (13)
+## T43: Lindholmen, Lundby, Backaplan, Ringön (14)
 - (1335, -1455) 35 x 5 m: in the photo an orange-edged ramp runs along the street before the tunnel's southern building; the game lacks it.
 - (-2027, -1377) 60 x 40 m: the parking deck by the restaurant is only its concrete floor in the game; in the photo it stands a storey above the car park north of it.
 - (-2052, -800) 90 x 30 m: in the game lawn; in the photo bare grey rock.
@@ -251,6 +245,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-250, -1000) 40 x 40 m: in the photo small houses and play equipment stand west of the green, boat-shaped bowl in the play park; the game lacks them.
 - (-2047, -567) 60 x 50 m: in the game an empty yard; in the photo about 100 brightly coloured lifts and machines.
 - (-2043, -580) 14 x 17 m: in the game a red gable; in the photo a white pyramid like a tent, and solar panels on the wing east of it.
+- (450, -1292) 170 m of quay: in the game the land behind the quay's edge is nearly bare; in the photo it is full of containers, scrap, boats on land and small cranes. (The ships in the water are built.)
 
 ## T45, T16: streets (47)
 - **(-450, -2555)** 800 x 10 m: in the game the main road ends at the roundabout (-734,-2517): lawn and pink waste ground, only a narrow path; in the photo a two-lane road runs on east by (-475,-2555), (-290,-2334) and (-190,-2250) to (10,-2191).
