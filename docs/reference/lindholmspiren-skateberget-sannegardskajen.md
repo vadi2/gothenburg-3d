@@ -38,7 +38,7 @@ They stand in a hairpin that is open to the north-east: high at both ends, lowes
 - The whole triangle is **one field of uneven grey setts in rows**, `#8b8c8d` in overcast light, crossed by pairs of thin pale lines about every 17 to 22 m (a) that run east-south-east. No planting beds and no benches in the middle; those stand along the edges.
 - Along the west side, before the school, a pale yellow-grey band of slabs about 6 m wide, `#bebfb5` (air); a pale lane along the water.
 - **The south quay has steps of wooden boards**, 8 to 9 m deep, from about (-1657,277) to (-1730,300), red-brown `#b1a69e` (air), with many people sitting on them; a lower square platform at (-1722,308). In 2021 the boards were grey.
-- **The north-eastern quay, from (-1661,160) south-west to (-1680,201), is a plain grey strip 7 to 8 m deep**, `#8c8c8c` (air), full of people sitting with their faces to the water; probably wide steps (a).
+- **The north-eastern quay, from (-1661,160) south-west to (-1680,201), is a plain grey strip 7 to 8 m deep**, `#8c8c8c` (air), with many people sitting on it; probably wide steps (a).
 - A row of small dark posts about 2 m apart from (-1692,204) to (-1665,271); new since 2021.
 - White ferries lie at the quay and the pier, (-1650,250), (-1635,272) and (-1630,282), a green ship west of the pier at (-1650,310). In the game a few small boats, and bare stone quays without steps.
 
@@ -65,7 +65,7 @@ By A. Nilsson and, after him, Arvid Bjerke, opened in 1913 (the city museum: 191
 - **Walls:** dark red-brown brick, `#6f5d45` in the photo's warm shade, a broad pale cornice.
 - **Yard front, west:** three rows of only **four wide windows**, white with many small panes, over a row of cellar windows;
   those of the top row are joined by pale fields, `#c2b184`, into one band. Near both ends a narrow oriel with a pointed red cap, and below it a door under a round arch, green on the left. Asphalt with painted parking bays before it.
-- **Towards the street, east:** seven windows a row in the upper floors, at the bottom a row of tall ones with round arches, and before them a terrace with a wall of rough concrete.
+- **Towards the street, east:** six windows a row in the upper floors, at the bottom six tall ones with round arches, one of them a door to a terrace with a wall of rough concrete.
 - **North:** nearly blind. A curved bay two floors high with a wide window over it, two windows with round arches at the bottom.
 - In the data the house is 22 by 20 m and 16.3 m high, close to a cube, as it should be.
 
