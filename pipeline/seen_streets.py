@@ -27,7 +27,7 @@ SEEN = [
     # Södra Sjöfarten beside the trunk road's ramp: no roundabout, one link of two lanes up to Norra Sjöfarten
     {"ends": [(24.4, -452.9), (11.2, -439.0)], "drop": True},
     {"ends": [(11.2, -439.0), (9.9, -421.2)], "drop": True},
-    {"ends": [(9.9, -421.2), (14.0, -420.5)], "line": [(9.9, -421.2), (23.4, -419.1)], "w": 78},
+    {"ends": [(9.9, -421.2), (14.0, -420.5)], "line": [(9.9, -421.2), (23.4, -419.1)], "w": 78, "np": [0, 1]},
     {"ends": [(23.4, -419.1), (33.3, -410.8)], "line": [(23.4, -419.1), (27.5, -416.0), (33.3, -410.8)], "np": [0, 1]},
     {"ends": [(23.4, -419.1), (11.2, -439.0)], "line": [(23.4, -419.1), (21.6, -427.0), (21.4, -435.0), (22.2, -444.0), (24.4, -452.9)], "ow": None, "w": 78, "np": [0, 3]},
     # Sanna: the footway goes round the preschool's small green pitch, trodden in the grass, not across it (src/yards/school-yards.js)
@@ -419,6 +419,20 @@ def fix(segs):
             if now.get(id(s)):
                 s["e"] = now[id(s)]
     return changed
+
+
+def pavements(segs):
+    """Sets "np" as it was seen, once no_pavements.py has gone by the map."""
+    roads = [s for s in segs if s["t"] == "road"]
+    for seen in SEEN:
+        if "np" not in seen:
+            continue
+        ends = seen.get("line", seen["ends"])
+        a, b = (dm(seen.get("at", {}).get(p, p)) for p in (ends[0], ends[-1]))
+        off = lambda s: max(math.dist(points(s)[0], a), math.dist(points(s)[-1], b))
+        s = min(roads, key=off)
+        if off(s) <= NEAR * 10:
+            s["np"] = list(seen["np"])
 
 
 def take_along(pts):

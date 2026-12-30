@@ -18,7 +18,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves th
 from shapely import STRtree, polygonize, union_all
 from shapely.geometry import LineString
 
-import pack
+import pack, seen_streets
 from cycle_paths import Lines, line_of
 from street_access import ONLY_BUSES
 from street_setts import NOT_DRIVEN, heading, nearest_way
@@ -53,7 +53,7 @@ def plots(data):
 def without(tags):
     """The sides of a way that have no pavement, seen along the way."""
     both, whole = tags.get("sidewalk:both"), tags.get("sidewalk")
-    sides = 0
+    sides = LEFT if tags.get("junction") in ("roundabout", "circular") else 0  # the island, also where a street cuts through it: they are drawn as one drives
     for name, bit, other in (("left", LEFT, "right"), ("right", RIGHT, "left")):
         said = tags.get(f"sidewalk:{name}") or both or whole
         if said in ("no", "none") or said == other:
@@ -220,6 +220,7 @@ def fix(segs, ways, kerbs, walls):
             stretches += [round(line.length * 10 * first / n), bits]
         if any(stretches[1::2]):
             s["np"] = stretches
+    seen_streets.pavements(segs)
     return none
 
 
