@@ -1,6 +1,6 @@
 # Klippan: the porter brewery, the houses on the quay, the sugar works and Sjömagasinet
 
-Built in `src/landmarks/klippan-quay.js`, `src/landmarks/sugar-works.js` and `src/landmarks/sjomagasinet.js`. Looked at on 23 December 2026, as references only; none of the pictures is in the repository.
+Built in `src/landmarks/klippan-quay.js`, `src/landmarks/sugar-works.js` with `sugar-castle.js`, and `src/landmarks/sjomagasinet.js`. Looked at on 23 December 2026, as references only; none of the pictures is in the repository.
 
 | Source | What it gave |
 |---|---|
@@ -29,7 +29,7 @@ map's outline to find where one house ends and the next begins) and on a photo o
 **Read off the pictures.** Which house has which roof: tarred dark grey, sheet in maroon, tile, copper on the west block at the lower end, grey on the big house on
 the rock with its three copper turrets. Red-brown and yellower bricks in patches; green window frames under flat brick arches; two rusty-red sheet-clad
 floors over the low front, with a lean-to roof below them; the curved gable with a stone tablet; the copper cap; the row of white fields over round
-arches; the square tower with a pale head; the red covered bridge from the rock down to it. North of the brewery's garden a long brick shed with
+arches; the red covered bridge from the rock down to it. North of the brewery's garden a long brick shed with
 roof lights. By the street down to the quay the brewery's office with a gabled front, a round kiln under a slate cone and a long tiled wing.
 What they are: the list on the plan in the 2016 report (17, the brewery's administration building of 1913; 18, old kilns).
 
@@ -40,7 +40,18 @@ and the long wing by the kiln. The company's initials on the gable's tablet are 
 
 **The lower end, rebuilt on 25 December** after the photo from the street ([klippan-street](klippan-karl-johansgatan-hotel.md)) and the corner heights in
 the city's base map: the west block with its dark red sheet wall, the low shed and the annexe's gable in front of it, and the houses beside them.
-**Still too tall**, by up to about 3.5 m against the base map: the big house on the rock and the houses round the yard.
+
+**The castle on the rock, the steam hall and the yard, rebuilt on 30 December** (`src/landmarks/sugar-castle.js`, heights in `HOUSES`). Sources: four photos on
+[Higab's page about Sockerbruket](https://www.higab.se/vara-hus/sockerbruket/) (the castle from the river, the steam hall from its door and from the arch beside it, a stair), the city's base map and its aerial photo of 2025.
+
+- *Measured*, corners of the eaves in the base map less 2.8 m, the lowest ground: the castle 32.6 m, its corner towers 35.1 and the lookout's balcony about 34.6; the annexe behind it and the link to the boiler
+  house 22.4; the steam hall 8.6; round the yard 13.2 to 14.8, the big halls by the street 19.3 to 22 and 20.1. Before, the castle was 7 m too low and the houses round the yard 3 to 7 m too tall. The "square tower" of 35 m by
+  the boiler house does not exist: it is the top of the link, 22 m. Also in the base map: the stair at the castle's river front and the slope of the red bridge.
+- *Counted on the photo of the castle*: grey rubble up to the arches of the great green windows, six bays towards the river, two kinds of bay (two rows of pairs beside the north tower, a tall pair over three
+  low lights in the rest), white heads, two rows of white teeth, piers and spikes on the parapet, the blind north tower with its stone panel and copper pyramid, the round lookout with a balcony on the west corner.
+  Its storeys' heights are worked out from the photo with the eaves as the measure, to about half a metre.
+- *Counted on the photos of the hall*: bays of 3.8 m, a great round window over three small ones, white lattice, white arcade, zigzag, buttresses; the green door in the eighth bay from the river, in the sixth the stepped gable with 1899 and the tower behind it.
+- *Guesses*: the castle's sides that no photo shows (the same bays); the hall's end and its back; all doors and windows in the yard; the lower flight of the stair; the low terrace under the bridge.
 
 ## Sjömagasinet, on the river wall
 
