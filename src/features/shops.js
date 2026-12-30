@@ -13,7 +13,7 @@ import { buildAtlas, COOL, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/a
 import { PHOTO, loadPhotos } from './shops/rooms.js';
 import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
 import { frontAwning } from './shops/awnings.js';
-import { awning, balconiesOf, bayOf, claddingOf, crownOf, floorOf, flushFloor, houseOf, houseFront, modelFront, windowsOf } from './shops/house.js';
+import { awning, balconiesOf, bayOf, claddingOf, crownOf, floorOf, flushFloor, houseOf, houseFront, modelFront, signFace, windowsOf } from './shops/house.js';
 import { onAsphalt, onTrack } from './furniture.js';
 import { buildTerrace, planTerraces, terraceGlass, terraceTables, PARASOLS } from './shops/terrace.js';
 import { carParks } from '../traffic/car-park-ground.js';
@@ -1177,9 +1177,8 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
     t.box(-hw - 0.2, hw + 0.2, 3.44, 3.52, 0, 0.36, style === PIERS ? pier : T.bg, false, style === PIERS ? 0 : 0.5 * late); // cornice, throws a shadow line
   }
   t.k = slim ? 0 : BOARD;
-  t.coarse = true;
-  t.quad([[-signW, 3.13 + lift - signH, face + 0.02], [signW, 3.13 + lift - signH, face + 0.02], [signW, 3.13 + lift + signH, face + 0.02], [-signW, 3.13 + lift + signH, face + 0.02]], '#ffffff', atlas.signs[s.type][s.nameIdx], night || late);
-  t.coarse = false; t.k = 0;
+  signFace(t, s, atlas, T, 0, 3.13 + lift, signW, signH, face + 0.02, night || late);
+  t.k = 0;
 
   // Awning below the fascia: sloped cloth (seen from both sides) and a valance.
   if (clad) { // plain cloth, one over the window and sometimes one over the door

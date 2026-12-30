@@ -6,7 +6,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | Name | Page | Author, licence | Date | Shows | Game x,z / yaw |
 |---|---|---|---|---|---|
 | haga-street | [goteborg.com, Haga](https://www.goteborg.com/en/guides/haga) (`Haga_House-of-Vision_2309_08`) | House of Vision/Göteborg & Co, © | Sep 2023 (a, file name) | Haga Nygata at dusk | -395,989 / 268 (a) |
-| haga-above | same page (`..2309_06`) | same | Sep 2023 (a) | Haga Nygata from a window | -555,975, 11 m up / 285 (a; corrected on 30 December: the grey wooden house is Haga Nygata 15, the brick on the right Kaptenen) |
+| haga-above | same page (`..2309_06`) | same | Sep 2023 (a) | Haga Nygata from a window | -583,974.5, 8.5 m up / 283 (laid over the game; corrected on 30 December: the grey wooden house is Haga Nygata 15, the brick on the right Kaptenen) |
 | haga-roofs | [visitsweden.com](https://visitsweden.com/where-to-go/southern-sweden/goteborg/five-shopping-streets-gothenburg/) | Per Pixel Petersson, © | 2018 (a, file name) | Haga roofs and Skansen Kronan | above Haga |
 | magasin-air | [goteborg.com, Magasinsgatan](https://www.goteborg.com/en/guides/magasinsgatan) (`Magasinsgatan_Houseofvision_23_11`) | House of Vision, © | Nov 2023 (a) | Magasinsgatan from above, evening | -205,560, 48 m up / 342 |
 | magasin-yard | same page (`Magasinsgatan_Peter-Kvarnstrom_2304_01`, `_03`) | Peter Kvarnström/Göteborg & Co, © | Apr 2023 (a) | Courtyard cafés | near -250,430 (a) |
@@ -163,7 +163,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | rambergsvallen | stadiumguide.com, `?p=22821` (from a seat in the north-east corner); thesportsdb.com, `venue/15902` (from the air, with the baths and the ice rink) | not named, © | about 2016 to 2023 (a) | Four low stands under one grey roof on a frame of raw concrete, clear sheet over the first rows, black, grey and white seats between yellow stairs, pairs of lamp posts; the baths' claret walls and sunk roof; the rink's dark barrel roof, pale blue gable and yellow band | -2110,1310 (a) |
 | lindholmen-painted | goteborg.com guides (`01_Lindholmen_Foto-Anna-Kristinsdottir`) | Anna Kristinsdottir, © | not known | The painted shipyard hall, north corner | river end and north side of the boiler works, about -960,-390 / 215 (a) |
 | lindholmen-mural | goteborg.com guides (`Muralmalning-Lindholmen`) | not named, © | not known | Harbour painting by Captain Kris, 2026: a hall with a gate | not placed; goteborg.com: some hundred metres west of the boiler works along the quay |
-| backa-teater | goteborg.com guides (`backa-teater-43-1`) | not named, © | not known | The theatre's entrance in the shipyard | about -1843,118 / not known |
+| backa-teater | goteborg.com guides (`backa-teater-43-1`) | not named, © | not known | The theatre's entrance in the shipyard | about -1829,118 / 180 (a; best guess of 30 December, not certain: [Backa Teater](backa-teater-lattice-shore.md)) |
 | frihamnen-sauna | goteborg.com guides (`bastun-i-frihamnen3-43`) | not named, © | autumn (a), evening | The sauna in Frihamnen from the shore | -556,-1118 / 212 (a) |
 | kville-hall | goteborg.com guides (`Kville-Saluhall_Peter-Kvarnstrom_2309-2`) | Peter Kvarnström, © | Sep 2023 (a) | The market hall and the square | -1300,-1500, 7 m up / 348 (a) |
 | volvo-hall | goteborg.com guides (`world-of-volvo-photo-rasmus-hjortshoj_0004`) | Rasmus Hjortshøj, © | 2023 or 2024 (a) | World of Volvo across the river | 1722,1922 / 95 (a) |
@@ -197,7 +197,7 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | liseberg-harbour | goteborg.com (`Jul_pa_Liseberg_Hamnkrogen_fasad_20191216_1`) | not named, © | 16 Dec 2019 (a) | Liseberg's harbour, evening | 1712,1377 / 65 (a) |
 | landshovding-garden | goteborg.com guides (`Landshovdingshus_Peter-Kvarnstrom_2409-3`) | Peter Kvarnström, © | Sep 2024 (a) | Dark boards over brick, garden bed | not placed |
 | majorna-yard | goteborg.com guides (`Landshovdingshus_2409-6`) | © goteborg.com | Sep 2024 (a) | Yard among landshövdingehus | not placed |
-| jarntorget-cherry | goteborg.com guides (`Jarntorget_Peter-Kvarnstrom_2304_10`) | Peter Kvarnström, © | Apr 2023 (a) | Older tram, cherries, banded brick house | Järntorget, not matched |
+| jarntorget-cherry | goteborg.com guides (`Jarntorget_Peter-Kvarnstrom_2304_10`) | Peter Kvarnström, © | Apr 2023 (a) | Older tram, cherries, banded brick house | -868,835 / 120 (a, placed 30 December) |
 | pier-hotel | goteborg.com guides (`Clarion-The-pier-1`) | not named, © | evening, before Nov 2022 (a) | The hotel's glass wall and top floor | house 19378, direction not known |
 | pier-view | goteborg.com guides (`Hotel-The-Pier_Klara-Hammerth_2504`) | Klara Hammerth, © | Apr 2025 (a) | Shipyard halls, cranes and river from the terrace | from house 19378, not matched |
 | gotaplatsen-snow | goteborg.com guides (`Gotaplatsen_Happy-Visuals_2112_1`) | Happy Visuals, © | Dec 2021 (a) | Götaplatsen in snow at dusk, from above | 686,1019, 24 m up / 143 (a) |
