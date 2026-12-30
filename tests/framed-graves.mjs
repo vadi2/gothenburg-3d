@@ -45,7 +45,7 @@ for (const [name, x, z, r, least, most] of [['Örgryte gamla kyrkogård', 1820, 
   check(`${name}: ${least >= 0.5 ? 'most' : least ? 'many' : 'hardly any'} graves have a frame`, there.length > (r < 30 ? 50 : 100) && share >= least && share <= most, `${Math.round(share * 100)}% of ${there.length}`);
 }
 check('No grave where the photos show a car park and lawn', !graves.some((g) => quarter(g.x, g.z) === '-'), 'NO_GRAVES in grave_quarters.py');
-check('No frames outside the quarters that have them', framed.every((g) => g.share || g.mapped || 'fg'.includes(quarter(g.x, g.z))), `${framed.length} frames`);
+check('No frames outside the quarters that have them', framed.every((g) => g.share || g.mapped || 'fgd'.includes(quarter(g.x, g.z))), `${framed.length} frames`);
 
 /** A frame as a bar with round ends that lies inside it, 5 cm from its edge. */
 const barOf = ({ x, z, rot, frame: [long, wide], back }) => {
@@ -84,8 +84,8 @@ const askew = count(close, ([g, road]) => (ctx.nearestRoad(g.x + Math.sin(g.rot)
 check('Graves close to a path have their backs to it', close.length > 500 && askew <= close.length * 0.02, `${askew} of ${close.length} have not`);
 // The graves that the map knows (src/yards/mapped-graves.js) stand where it has them, and no invented ones between them.
 const mapped = graves.filter((g) => g.mapped), knows = (x, z) => mapped.some((g) => Math.hypot(g.x + Math.sin(g.rot) * (g.frame[0] / 2 - g.back) - x, g.z + Math.cos(g.rot) * (g.frame[0] / 2 - g.back) - z) < 0.7);
-check('Nearly every grave of the map has its place', mapped.length > 5700, `${mapped.length} of about 6000`);
-check('Two of them in Västra and Mariebergs, read off the aerial photo of 2025', knows(-3301.0, 2734.9) && knows(-2576.0, 1593.2), 'frames within 0.7 m');
+check('Nearly every grave of the map has its place', mapped.length > 6300, `${mapped.length} of about 6700`);
+check('Two of them in Västra and Mariebergs, read off the aerial photo of 2025', knows(-3279, 2776.7) && knows(-2599.5, 1562.5), 'frames within 0.7 m');
 const rows = new Grid(8);
 for (const g of mapped) rows.insert(g, g.x, g.z, g.x, g.z);
 const alone = count(mapped, (g) => { const next = rows.near(g.x, g.z, 3).filter((o) => o !== g && Math.hypot(o.x - g.x, o.z - g.z) < 3 && Math.abs(Math.sin(g.rot) * (o.x - g.x) + Math.cos(g.rot) * (o.z - g.z)) < 0.9); return next.length > 1 && next.every((o) => Math.cos(o.rot - g.rot) < 0.5); });

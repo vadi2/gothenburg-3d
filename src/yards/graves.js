@@ -23,7 +23,8 @@ const OWN = 3.4;                 // m from a hedge where only its own graves sta
 const GAP = [7.8, 13];           // m between two hedges with a double row halfway
 const FRAMED = { first: 0.9, period: 0.7, gap: 12 }; // m more to the first row and from pair to pair where frames lie between them; m between hedges with a double row
 const FRAMES = [[2.3, 2.15], [2.3, 1.3], [1.6, 1.3]]; // m, long and wide: the first that has room
-const SHARE = { f: 0.75, g: 0.93 };                    // of the graves get one if it has room: in a lawn, on gravel
+const DENSE = { apart: 1.95, room: [2.3, 1.3], frames: [[2.8, 1.8], [2.3, 1.8], [2.3, 1.3], [1.6, 1.3]] }; // where frame lies against frame; room: what each keeps clear before it
+const SHARE = { f: 0.75, g: 0.93, d: 0.85 };           // of the graves get one if it has room: in a lawn, on gravel, frame against frame
 const NEXT = 2.6, BEHIND = 3.4;                         // m between framed graves side by side, and from row to row, where no path or hedge gives the rows
 const STRIP = 0.4;               // m from the edge of a path to the stones, where two paths have room for a single row between them
 const CUTS = [0, 0.25, 0.5, 0.75, 1].flatMap((sum) => [0, 0.25, 0.5, 0.75, 1].filter((head) => head <= sum).map((head) => [head, sum - head])); // m off the head and the foot of a mapped frame, the least first
@@ -40,7 +41,7 @@ export const hedgeParts = ({ len }) => [[0, 0.2 - len / 2, 0, len / 2 - 0.2, 0.2
 const hash = (a, b, k) => { const v = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 const kindOf = (mix, x, z) => { const pick = hash(x, z, 93); return KINDS[mix.findIndex((v) => pick < v)] ?? 'low'; };
 
-/** The squares of cemetery-quarters.json: (x, z) => "s" stones in a lawn, "f" frames in a lawn, "g" frames on gravel, "-" no graves, "." elsewhere. */
+/** The squares of cemetery-quarters.json: (x, z) => "s" stones in a lawn, "f" frames in a lawn, "d" the same, frame against frame, "g" frames on gravel, "-" no graves, "." elsewhere. */
 export const quarterAt = ({ cell, yards }) => {
   const squares = new Map(), key = (i, j) => i * 1e5 + j; // the corners of all yards lie on the same lattice
   for (const { x, y, rows } of yards) rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const k = key(x / cell + i, j - y / cell); if (row[i] !== '.' && !squares.has(k)) squares.set(k, row[i]); } });
@@ -49,7 +50,7 @@ export const quarterAt = ({ cell, yards }) => {
 
 /** Generator: pauses often. Visitors get what it returns from a file (../core/baked.js): plain data only, and nothing done to ctx on the way. Returns { graves: [{ x, z, rot, kind, luck, big, frame: [long, wide] or missing, share: only beyond the streets, the chance of a frame }], hedges: [{ x, z, rot, len }] }; rot: the way the stone faces. */
 export function* placeGraves(ctx) {
-  const data = yield* layersOf(ctx, ['landuse', 'roads'], { 'cemetery-hedges': { hedges: [] }, 'cemetery-quarters': { cell: 1, yards: [] } });
+  const data = yield* layersOf(ctx, ['landuse', 'roads'], { 'cemetery-hedges': { hedges: [] }, 'cemetery-quarters': { cell: 1, yards: [] }, 'graves-seen': { graves: [] } });
   const graves = [], hedges = [], taken = new Grid(4), trees = new Grid(8), yards = [], drives = []; // drives: the wide ones round a chapel
   for (const l of data.landuse.landuse) {
     if (l.c === 'gravel') drives.push(area(l.r.map(flatToXZArray)));
@@ -84,7 +85,7 @@ export function* placeGraves(ctx) {
     return Math.abs(dx * c - dz * s) < wide / 2 + more && v > -more && v < long + more;
   };
   const laid = new Grid(4), lyingOver = (x, z, more = 0.06) => laid.near(x, z, 2 + more).some((o) => within(o, o.frame, o.back, x, z, more));
-  const mapped = yield* mappedGraves(data.landuse.landuse, yardAt, (x, z, r) => hedgeWithin(x, z, r) !== undefined, (x, z, r) => { const path = ctx.nearestRoad(x, z, r + 3); return path && path.dist < path.seg.width / 2 + r; });
+  const mapped = yield* mappedGraves(data.landuse.landuse, data['graves-seen'], yardAt, (x, z, r) => hedgeWithin(x, z, r) !== undefined, (x, z, r) => { const path = ctx.nearestRoad(x, z, r + 3); return path && path.dist < path.seg.width / 2 + r; });
   const surveyed = (x, z) => mapped.full.some((lawn) => lawn.has(x, z));
   const last = { x: 0, z: 0, dist: Infinity }; // the path nearest to the spot asked about before
   const free = (x, z, off, yard, room = 0.7) => {
@@ -97,6 +98,9 @@ export function* placeGraves(ctx) {
     if (road && (road.dist < off - 0.25 || road.dist < road.seg.width / 2 + 0.9)) return false; // here another path is nearer: its own rows
     return !surveyed(x, z) && !lyingOver(x, z, 0.5) && !onDrive(x, z) && quarterOf(x, z) !== '-' && !ctx.blockedAt(x, z) && !ctx.terraceAt?.(x, z) && !byWall(x, z) && !inDoorway([x, z, x, z, 0.4]) && !ctx.terrain.rockAt?.(x, z) && !(ctx.terrain.woodAt?.(x, z) > 0.5) && !ctx.postAt?.(x, z, 0.5);
   };
+
+  /** Where frame lies against frame: would this grave stand on the ground before another one, or that one before it? Between two close paths there is one row. */
+  const facing = (x, z, rot) => taken.near(x, z, 3).some((o) => within({ x, z, rot }, DENSE.room, 0, o.x, o.z, 0.45) || within(o, DENSE.room, 0, x, z, 0.45));
 
   const put = (x, z, rot, mix) => {
     const g = { x, z, rot, kind: kindOf(mix, x, z), luck: hash(x, z, 95), big: 0.85 + 0.35 * hash(x, z, 96) };
@@ -122,13 +126,16 @@ export function* placeGraves(ctx) {
         const px = p[i] + (p[i + 2] - p[i]) * t, pz = p[i + 1] + (p[i + 3] - p[i + 1]) * t, o = typeof off === 'number' ? off : off(px, pz, nx, nz);
         if (!o) continue;
         const x = px + nx * o, z = pz + nz * o;
-        if ((x - lastX) ** 2 + (z - lastZ) ** 2 < APART * APART) continue;
+        const dense = quarterOf(x, z) === 'd';
+        if ((x - lastX) ** 2 + (z - lastZ) ** 2 < (dense ? DENSE.apart : APART) ** 2) continue;
         const yard = yardAt(x, z);
         lastX = x; lastZ = z;
         // Glades that were never used, but not where the photo shows frames, and single places left open.
         const empty = beside && !framed(x, z) && Math.sin(x * 0.043 + 2 * Math.sin(z * 0.021)) + Math.sin(z * 0.051 + x * 0.013) > 1.15;
-        if (!yard || empty || hash(x, z, 92) < (beside ? 0.2 : 0.12) || hedgeWithin(x, z, beside ? OWN : 0.65) !== undefined || !free(x, z, beside && !room ? o : 0, yard, room)) continue;
-        put(x, z, Math.atan2(nx * face, nz * face) + 0.05 * (hash(z, x, 94) - 0.5), mix);
+        if (!yard || empty || hash(x, z, 92) < (dense ? 0.06 : beside ? 0.2 : 0.12) || hedgeWithin(x, z, beside ? OWN : 0.65) !== undefined || !free(x, z, beside && !room ? o : 0, yard, room)) continue;
+        const rot = Math.atan2(nx * face, nz * face) + 0.05 * (hash(z, x, 94) - 0.5);
+        if (dense && facing(x, z, rot)) continue;
+        put(x, z, rot, mix);
       }
     }
   }
@@ -242,7 +249,7 @@ export function* placeGraves(ctx) {
     const kind = quarterOf(g.x, g.z), s = Math.sin(g.rot), c = Math.cos(g.rot), first = (g.luck * 17) % 1 < 0.65 ? 0 : 1;
     if (g.frame || (g.luck * 41) % 1 >= (g.share ?? SHARE[kind] ?? 0)) continue;
     const back = STONES[g.kind].size[2] / 2 + 0.12;
-    for (const [long, wide] of FRAMES.slice(first)) {
+    for (const [long, wide] of (kind === 'd' ? DENSE.frames : FRAMES).slice(first)) {
       const points = clearFrame(g, long, wide, back);
       const here = (x, z, more) => within(g, [long, wide], back, x, z, more);
       const [mx, mz] = [g.x + s * (long / 2 - back), g.z + c * (long / 2 - back)];

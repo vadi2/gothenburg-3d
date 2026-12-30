@@ -19,9 +19,9 @@ LAND = {"cemetery", "grave_yard"}
 TILE = 250               # m, the pieces in which the photo is read, finer than in crowns.py
 SIDES = (1, 4)           # m, the sides of a grave
 WIDTHS = (2.4, 1.9, 1.45)  # m, the widths to try, the widest first
-GAPS = (0.1, 0.3, 0.5, 0.8)  # m from frame to frame
-FIELD, RIM = 0.8, 0.45   # share of a frame's inside that is not green, and least share in each of its quarters
-LIGHT = 95               # brightness from which ground is told from shade and wet leaves
+GAPS = [0.1 + 0.2 * i for i in range(16)]  # m from frame to frame
+FIELD, RIM = 0.7, 0.4   # share of a frame's inside that is not green, and least share in each of its quarters
+LIGHT = 82               # brightness from which ground is told from shade and wet leaves
 GRASS = 0.25             # least share of green in the lawn just beyond its foot or its head, or it is a path or bare earth
 
 
@@ -106,8 +106,8 @@ def main(raw, out):
                         f = (x - math.sin(turn) * d, y + math.cos(turn) * d, long, w, turn)
                         shape = frame(*f)
                         if inside.contains(shape) and not any(shape.intersects(o) and shape.intersection(o).area > 0.05 for o in lying):
-                            best = max(best, (looks(ground, *f) * (1 - 0.05 * gap) + 0.02 * w, f), key=lambda v: v[0])
-                if best[0] > FIELD:
+                            best = max(best, (looks(ground, *f) * (1 - 0.03 * gap) + 0.04 * w, f), key=lambda v: v[0])
+                if best[1] and looks(ground, *best[1]):
                     lying.append(frame(*best[1]))
                     queue.append(best[1])
                     more.append(best[1])
