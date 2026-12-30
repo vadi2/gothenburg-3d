@@ -99,7 +99,9 @@ Photo [andra-pubs], September 2024 (a), low sun. As in [Långgatorna](langgatorn
 
 ## Magasinsgatan's corner house, house 15963, from -205,560, 48 m up, facing yaw 342
 **Built since** (#915, looked at in Standard on 8a857466 from -212,548, 22 m up): dome, lantern, stone bands, balcony, awnings.
-**But one plot too far east**, seen on 8d39c58d1 on 30 December: the model stands on the house at (-171,487), its dome at (-183,498). Real, in [magasin-air] and the city's aerial photo of 2025, the dome is at (-212,512), on the corner of Magasinsgatan itself, over the house at (-212,505), which also has a wing of about 31 m back along Magasinsgatan. What was wrong before:
+**Moved to its own plot** at (-212,505) on 30 December (T23): until then the model stood one plot too far east, over the house at (-171,487). The outline of the city's map fits its front to a few centimetres.
+The wing along Magasinsgatan, from three photos of goteborg.com taken in the yard across the street (`magasinsgatan_Peter-Kvarnstrom_1807-10`, `Magasinsgatan-peter-jinx`, `Magasinsgatan_Peter-Kvarnstrom_2408-5`, all ©, reference only): red brick between corner stones and thin bands of stone, windows of 3 x 5 panes with three wedge stones over them,
+a green roof, steep below, with round-headed dormers and stout green chimneys, its north gable dark sheet; no stone railing there. Not seen: its lower floors, the yard. What was wrong before all this:
 
 Seen again in [magasin-air]: the most striking house in the street is still missing. **Round corner tower with a pale green copper dome** `#b9d8b8` and lantern, a ring of small windows under it; walls in **bands of red brick and pale stone** `#a79f97`, stone ground floor with round arches and black awnings, a stone railing along the eaves, green roof with round-headed dormers. In the game a yellow plaster house with a green roof and a cut corner.
 
