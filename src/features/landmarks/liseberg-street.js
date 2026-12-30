@@ -121,7 +121,7 @@ function doubleRow(p, f, drop) {
 const HALL_WEST = rect(-6.5, 11, 9.4, 36.2), HALL_EAST = rect(11, 29.6, 9.4, 33.6), APSE = [[29.6, 16.3], [30.5, 16.4], [31.7, 17.6], [32, 24.4], [30.6, 25.7], [29.6, 25.8]].reverse();
 function frontRow(p, f, drop) {
   const Z1 = 9.4, parts = [[-6.6, 0.4, 7, ROSE, MINT, MINT, 0], [0.4, 10.7, 6.6, CREAM, ORANGE, ORANGE, 1], [10.7, 12, 6.6, WHITE, SLATE, LIGHT, 2], [12, 17.8, 6.4, YELLOW, ORANGE, ORANGE, 3], [17.8, 24.7, 5.8, GREEN, PALE, PALE, 0]];
-  const west = turret(f, p, -5.6, 1, 1.9, -drop, 8.7, 11.8, ROSE, MINT, [0.8, 4, 6.4]), corner = turret(f, p, 23.6, 0.6, 1.75, -drop, 6, 8.4, GREEN, PALE, [0.8, 3.7]);
+  const west = turret(f, p, -5.6, 1, 1.9, -drop, 8.7, 11.8, ROSE, MINT, [0.8, 4, 6.4]), corner = turret(f, p, 23.6, 0.6, 2, -drop, 6, 8.4, GREEN, PALE, [0.8, 3.7]);
   for (const [x0, x1, top, hex, back, fore, c] of parts) {
     const near = x0 < 5 ? west : corner, ring = rect(x0, x1, -0.2, Z1), e = edges(ring), ridge = top + 3.4;
     shell(p, f, ring, drop, top, hex); if (x1 - x0 > 2) front(f, p, e[0], { up: [3.7], door: 1, cloth: CLOTH[c], bay: 3.1, near });
@@ -174,6 +174,6 @@ function block(p, f, drop) {
 export default [
   { name: 'Coaster station in the park', at: [1543, 1379], origin: [1560.2, 1395.1], heading: 113.45, door: [14, 3], sea: 5.6, covers: [[1529.3, 1379.6]], open: true, solids: [NOTCH, WING, eight(-2.4, -1.9, 3), ...BAYS.map(([a, b]) => rect(a, b, -1, 1.2))], build: station },
   { name: 'Double row in the park', at: [1576, 1351], origin: [1557.8, 1347.5], heading: 13.7, door: [14, 21.5], sea: 3.6, open: true, solids: [...LANE.map(([a, b]) => rect(a, b, 0, 9)), ROUND, eight(3.9, 19.6, 1.75), ...SOUTH.map(([a, b, z]) => rect(a, b, 10.3, z))], build: doubleRow },
-  { name: 'Yellow hall in the park', at: [1592, 1389], origin: [1575.7, 1374], heading: 14.6, door: [5, -1.5], sea: 3.4, open: true, solids: [rect(-6.6, 24.7, -0.2, 9.4), eight(-5.6, 1, 1.9), eight(23.6, 0.6, 1.75), HALL_WEST, HALL_EAST, APSE], build: frontRow },
+  { name: 'Yellow hall in the park', at: [1592, 1389], origin: [1575.7, 1374], heading: 14.6, door: [5, -1.5], sea: 3.4, open: true, solids: [rect(-6.6, 24.7, -0.2, 9.4), eight(-5.6, 1, 1.9), eight(23.6, 0.6, 2), HALL_WEST, HALL_EAST, APSE], build: frontRow },
   { name: 'Corner block in the park', at: [1622, 1342], origin: [1604.7, 1334.9], heading: 12.5, door: [14, 19.5], sea: 2, open: true, solids: [...BLOCK, eight(1.3, 15.5, 2.4), ...POSTS.map(([x, z]) => rect(x - 0.1, x + 0.1, z - 0.1, z + 0.1))], roofs: [{ ring: [[-1.4, 0.8], [0.05, 0.8], [0.05, 16.8], [17.7, 16.8], [17.7, 18.5], [1.7, 18.5], [-1.4, 15.6]], under: 3.1, top: 3.75 }], build: block },
 ];
