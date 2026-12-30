@@ -9,10 +9,19 @@ const closed = (deck, more) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: SH
 const open = (deck, more) => closed(deck, { paved: 1, street: 1, ...more });
 const stairs = (h, ...rings) => rings.map((ring) => ({ ring, h, wall: STAIRS, gable: STAIRS, blind: 1, cap: STAIRS, noPlant: 1 }));
 
+/** The lines of the bays on the deck by Oscarsleden: from the first line of a row, by its wall, so many bays; 1 where they reach south from there, -1 north. */
+const EAST = [0.82, -0.572], SOUTH = [0.572, 0.82];
+const row = (x, z, bays, way) => {
+  const at = (u, v) => [x + EAST[0] * u + SOUTH[0] * v * way, z + EAST[1] * u + SOUTH[1] * v * way], line = (u0, v0, u1, v1) => ({ at: [at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)].flat(), skin: 'white', walls: 0.012 });
+  return [...Array.from({ length: bays + 1 }, (_, i) => line(i * 2.5 - 0.06, 0, i * 2.5 + 0.06, 5)), line(0, 4.94, bays * 2.5, 5.06)];
+};
+const LINES = [...row(-2764.2, 1214.4, 6, 1), ...row(-2782.3, 1227.1, 6, 1), ...row(-2775.2, 1241.7, 20, -1)];
+
 export const LOOKS = {
   parkFour: open('#968f83', { hall: 4, bands: { col: CONCRETE, from: 0, to: 0.4 }, tower: stairs(13, [-2930.7, 764.7, -2926.3, 764.7, -2926.3, 761.2, -2930.7, 761.2]) }),
   parkTwo: open('#8a8784', { hall: 2, bands: { col: CONCRETE, from: 0, to: 0.4 }, tower: stairs(7.4, [-3925.9, 2307.8, -3917, 2307.8, -3917.9, 2300.6, -3921.4, 2300.6, -3921.8, 2296.1, -3932.6, 2297.8, -3932, 2303.7, -3926.1, 2303.3], [-3935.9, 2280.3, -3924.8, 2278.9, -3925.4, 2273, -3936.2, 2274.4]) }),
   parkSmall: open('#8a8784'),
+  parkOscarsleden: open('#8d8c89', { works: LINES }),
   // Under the rock at Lundby: two decks, the southern one a floor lower. By Wieselgrensplatsen: one deck level with the streets round it but for its north side, with a stair house and a dark roof let into it.
   parkHill: open('#8d8480', { hall: 3, bands: { col: CONCRETE, from: 0, to: 0.4 } }), parkHillLow: open('#8d8480', { hall: 2, bands: { col: CONCRETE, from: 0, to: 0.4 } }),
   parkSquare: open('#b5b1a2', { tower: [...stairs(5.8, [-1757.7, 1585.6, -1751.5, 1585.6, -1751.5, 1580.4, -1757.7, 1580.4]), ...stairs(3.8, [-1757.6, 1568.6, -1743.2, 1568, -1743.4, 1561.4, -1757.6, 1562]).map((o) => ({ ...o, wall: SHADE, gable: SHADE, cap: SHADE, top: SHADE }))] }),
@@ -26,7 +35,7 @@ export const LOOKS = {
 // [x east, y north, look, height in m where the map only guesses it], see settlePostwar()
 const HOUSES = [
   [-2912, 790, 'parkFour'], [-3925, 2300, 'parkTwo'], [-3847, 2246, 'parkSmall'], [-2642, -400, 'parkMoss'],
-  [-2820, -1720, 'parkSmall', 4], [-2755, -1222, 'parkSmall', 4.7], // Majorna: as high as the street behind the first, and as the slope to Oscarsleden behind the second
+  [-2820, -1720, 'parkSmall', 4], [-2755, -1222, 'parkOscarsleden', 4.7], // Majorna: as high as the street behind the first, and as the slope to Oscarsleden behind the second
   [-2543, -1102, 'parkSmall'], [-2324.8, -1077, 'parkGreenStairs'], [-3205, -1862, 'parkShops'], [-1926.7, -1149.5, 'parkTibergs', 3.2],
   [-2475, 665, 'parkHill'], [-2465, 620, 'parkHillLow'], [-1743, 1555, 'parkSquare', 3.6, 1], // the top as in the survey, but by the square a metre higher, as high as the game's street west of it
 ];
