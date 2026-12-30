@@ -7,7 +7,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { range } from './boards.js';
 import { rect } from './facade.js';
-import { FELT, onWall, rod, wallOf } from './on-wall.js';
+import { onWall, rod, wallOf } from './on-wall.js';
 
 const SEA = 4.05, Y = (s) => s - SEA;
 const BRICK = paint('#94796b', 'brick'), HALL = paint('#8f8782', 'brick'), SHEET = paint('#8696a2', 0), RIB = paint('#73828e', 0), COPE = paint('#7c8a95', 0), PANEL = paint('#a9b1b1', 0), FRAME = paint('#4b545b', 0), SHADE = paint('#b9bdbd', 0);
@@ -26,16 +26,16 @@ function bay(w, l, r, foot, top, strip) {
   let y = foot;
   const wall = (to) => { w.quad(BRICK, l, r, y, to); y = to; };
   if (foot < AT.low[0]) { // the ground floor: glass from pier to pier over grey panels
-    const n = Math.round(s / 0.95); w.quad(BRICK, l, r, foot, 0.12); w.quad(PANEL, l, r, 0.12, AT.low[0], -0.12);
+    const n = Math.round(s / 0.95); w.quad(BRICK, l, r, foot, 0.12); w.sunk(PANEL, BRICK, l, r, 0.12, AT.low[0], 0.12);
     for (const i of range(n + 1)) w.quad(FRAME, l + (s * i) / n - 0.03, l + (s * i) / n + 0.03, 0.12, AT.low[0], -0.1);
-    w.ledge(BRICK, l, r, 0.12, -0.12, 0); w.pane(l, r, ...AT.low, { frame: FRAME, reveal: BRICK, depth: 0.14, n, lit: 0.5, blinds: 0.05 }); y = AT.low[1];
+    w.pane(l, r, ...AT.low, { frame: FRAME, reveal: BRICK, depth: 0.14, n, lit: 0.5, blinds: 0.05 }); y = AT.low[1];
   }
   if (foot < AT.first[0]) { wall(AT.first[0]); put(w.cols(4, s * 0.165, l, r), AT.first); y = AT.first[1]; }
   wall(AT.second[0]);
   // Two floors as one group: a broad window at each side, narrow ones between fins of brick, grey panels between the floors.
   const big = s * 0.2, m = s * 0.03, n = 4, gap = (s - 2 * (big + m)) / n, cols = [[l + m, l + m + big], ...range(n).map((i) => [l + m + big + gap * (i + 0.5) - gap * 0.2, l + m + big + gap * (i + 0.5) + gap * 0.2]), [r - m - big, r - m]];
   put(cols, AT.second);
-  let t = l; for (const [a, b] of cols) { w.quad(BRICK, t, a, AT.second[1], AT.third[0]); w.quad(PANEL, a, b, AT.second[1], AT.third[0], -0.1); w.quad(FRAME, a, b, AT.second[1] + 1.1, AT.second[1] + 1.13, -0.095); t = b; } w.quad(BRICK, t, r, AT.second[1], AT.third[0]);
+  let t = l; for (const [a, b] of cols) { w.quad(BRICK, t, a, AT.second[1], AT.third[0]); w.sunk(PANEL, BRICK, a, b, AT.second[1], AT.third[0], 0.1); w.quad(FRAME, a, b, AT.second[1] + 1.1, AT.second[1] + 1.13, -0.095); t = b; } w.quad(BRICK, t, r, AT.second[1], AT.third[0]);
   put(cols, AT.third); y = AT.third[1];
   if (strip) { wall(AT.strip[0]); w.pane(l, r, ...AT.strip, { frame: FRAME, reveal: BRICK, depth: 0.2, widths: [0.5, 1.2, 0.4, 0.5, 1.2, 1.2, 0.5, 0.4, 1.2, 0.5], lit: 0.25, blinds: 0.15, bar: 0.12 }); y = AT.strip[1]; }
   wall(top);
@@ -63,7 +63,7 @@ function curtain(w, a, b, levels = GLASS, pitch = 1.35, d = 0.1) {
 /** Upright sheet with standing seams. */
 function sheet(w, a, b, y0, y1, d = 0) {
   w.quad(SHEET, a, b, y0, y1, d); const n = Math.round((b - a) / 0.6); for (const i of range(n)) { const t = a + ((b - a) * (i + 0.5)) / n; w.quad(RIB, t - 0.025, t + 0.025, y0, y1, d + 0.02); }
-  w.box(COPE, a, b, y1 - 0.16, y1 + 0.02, d - 0.1, d + 0.08);
+  w.box(COPE, a, b, y1 - 0.16, y1 + 0.02, d - 0.1, d + 0.08); if (d > 0) w.ledge(SHEET, a, b, y0, 0, d, [0, -1, 0]);
 }
 
 /** A side nobody has a photo of: even rows of windows in brick. */
@@ -74,7 +74,7 @@ const ROWS = [AT.low, AT.first, [8.9, 10.8], [12.8, 14.7]];
 
 /** The low hall of 2025 with the entrance, its glass roof on white posts, and the raised step with railings before it. */
 function hall(p, f, w, ground) {
-  const x0 = 49.1, G = 70, E = 77, x1 = 84.4, t = (x) => x - x0, top = LOW, eave = 3.05, n = 16;
+  const x0 = 49, G = 70, E = 77, x1 = 84.4, t = (x) => x - x0, top = LOW, eave = 3.05, n = 16;
   w.quad(HALL, 0, t(x1), eave, top - 0.35); w.box(SHEET, -0.05, t(x1) + 0.05, top - 0.35, top, 0, 0.18); w.box(STEEL, 0, t(E + 9), eave - 0.08, eave + 0.02, 0, 0.1);
   // Every other course of the band stands out slantwise: thin zigzags in the brick.
   for (const i of range(118)) for (const k of range(2)) { const a = 0.15 + i * 0.298, y = eave + 0.18 + k * 0.42, up = (i + k) % 2; f.fine?.quad(RIBBON, w.P(a, y + (up ? 0 : 0.3), 0.012), w.P(a + 0.29, y + (up ? 0.3 : 0), 0.012), w.P(a + 0.29, y + (up ? 0.36 : 0.06), 0.012), w.P(a, y + (up ? 0.06 : 0.36), 0.012), w.N); }
@@ -90,7 +90,7 @@ function hall(p, f, w, ground) {
   p.box(STEP[1] - STEP[0], 1.5, STEP[2], STONE, (STEP[0] + STEP[1]) / 2, 0.5 - 0.75, z + STEP[2] / 2);
   for (const k of range(3)) p.box(2.6, 1.2, 0.32, STONE, 72.2, 0.38 - 0.125 * k - 0.6, z + STEP[2] + 0.16 + 0.32 * k);
   const rail = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(l / 1.4)); for (const h of [0.95, 0.5]) rod(f, [a[0], 0.5 + h, a[1]], [b[0], 0.5 + h, b[1]], 0.022, STEEL); for (const i of range(m + 1)) { const q = [a[0] + ((b[0] - a[0]) * i) / m, a[1] + ((b[1] - a[1]) * i) / m]; rod(f, [q[0], 0.5, q[1]], [q[0], 1.45, q[1]], 0.022, STEEL); } };
-  rail([STEP[0] + 0.1, z + 0.1], [STEP[0] + 0.1, z + STEP[2] - 0.1]); rail([73.7, z + STEP[2] - 0.1], [STEP[1] - 0.1, z + STEP[2] - 0.1]); rail([STEP[1] - 0.1, z + STEP[2] - 0.1], [STEP[1] - 0.1, z + 0.1]);
+  rail([STEP[0] + 0.1, z + 0.1], [STEP[0] + 0.1, z + STEP[2] - 0.1]); rail([STEP[0] + 0.1, z + STEP[2] - 0.1], [70.75, z + STEP[2] - 0.1]); rail([73.7, z + STEP[2] - 0.1], [STEP[1] - 0.1, z + STEP[2] - 0.1]); rail([STEP[1] - 0.1, z + STEP[2] - 0.1], [STEP[1] - 0.1, z + 0.1]);
   for (const x of [61.5, 77]) { const at = [x, z + (x < 70 ? 1.2 : STEP[2] + 0.7)], g = ground(...at); p.box(2.6, 0.75, 0.8, STONE, at[0], g + 0.2, at[1]); tuft(f, [at[0], g + 0.66, at[1]], [1.1, 0.12, 0.28], 170, x); }
 }
 const RIBBON = paint('#6b5a55', 0), STEP = [69.8, 86, 2.5];
@@ -107,7 +107,7 @@ function lid(f, [x0, x1, z0, z1], y, hex = ROOF, up = 0.12) {
 }
 
 function roofs(p, f) {
-  lid(f, [0, 48.9, -49.1, 0], NORTH); lid(f, [48.9, 51, -49, -30], NORTH);
+  lid(f, [0, 48.9, -49.1, 0], NORTH); lid(f, [48.9, 51, -49.1, -30], NORTH);
   lid(f, [49, 84.4, -9.3, 0], LOW, SMOOTH, 0); lid(f, [84.4, 103.7, -48.7, -32], WING); lid(f, [51, 84.3, -49, -39.3], NEW, SMOOTH);
   lid(f, [4.4, 103.7, -30, -10.3], MAIN, SMOOTH); lid(f, [49, 103.7, -10.4, -9.3], MAIN, SMOOTH, 0); lid(f, [84.4, 103.7, -32, -29.9], MAIN, SMOOTH, 0);
   // The storey of machines set back over the middle, under a thin dark roof that sticks out.
@@ -115,7 +115,7 @@ function roofs(p, f) {
   p.box(27.3, 0.18, 13.4, LID, 64.25, MAIN + 2.55, -17.8);
   const rail = [[52, -10.9], [71, -10.9]]; for (const h of [0.55, 1.05]) rod(f, [rail[0][0], MAIN + h, rail[0][1]], [rail[1][0], MAIN + h, rail[1][1]], 0.025, STEEL); for (const i of range(14)) rod(f, [52 + (19 * i) / 13, MAIN, -10.9], [52 + (19 * i) / 13, MAIN + 1.05, -10.9], 0.025, STEEL);
   // The sunken yard with three rows of white coolers, and what else stands about.
-  const yard = rect(13.8, 29.2, -28.4, -13.4); f.quad(PIT, ...yard.map(([x, z]) => [x, MAIN + 0.03, z]), [0, 1, 0]); f.band(yard, MAIN, MAIN + 0.9, 0.2, SHEET);
+  const yard = rect(13.8, 29.2, -28.4, -13.4); f.quad(PIT, ...yard.map(([x, z]) => [x, MAIN + 0.03, z]), [0, 1, 0]); f.band(yard, MAIN, MAIN + 0.9, 0.2, SHEET); f.walls(yard, MAIN, MAIN + 0.9, SHEET, true);
   for (const x of [19, 22.5, 26.6]) { p.box(2.4, 0.9, 10.4, STEEL, x, MAIN + 0.6, -20.2); for (const k of range(7)) { p.box(2.1, 0.5, 1.15, WHITE, x, MAIN + 1.25, -24.7 + k * 1.5); p.cyl(0.42, 0.42, 0.06, 10, BLACK, x, MAIN + 1.53, -24.7 + k * 1.5); } }
   const box = (x, z, a, h, b, hex, y = MAIN) => p.box(a, h, b, hex, x, y + h / 2, z);
   box(41.2, -26.5, 3.6, 1.6, 2.8, STEEL); box(33, -16.6, 1.6, 1.9, 3, SHEET); box(100, -25.3, 3.4, 1.6, 3.4, STEEL);
@@ -137,9 +137,10 @@ function build(p, f, drop, ground) {
   const back = wallTo(f, [0, -49.1], [51, -49.1], inN, 3); plain(back, 0, 51, deep, NORTH, ROWS);
   const end = wallTo(f, [49, -9.3], [49, 0], inN, 4); // its blank end over the hall, with one upright strip of windows
   end.quad(BRICK, 0, 4.2, LOW - 0.3, NORTH); end.quad(BRICK, 5, 9.3, LOW - 0.3, NORTH);
-  let y = LOW - 0.3; for (const [y0, y1] of [AT.first, AT.second, AT.third]) { end.quad(PANEL, 4.2, 5, y, y0, -0.1); end.pane(4.2, 5, y0, y1, { frame: FRAME, reveal: BRICK, depth: 0.22, lit: 0.2, blinds: 0 }); y = y1; } end.quad(BRICK, 4.2, 5, y, NORTH);
+  let y = LOW - 0.3; for (const [y0, y1] of [AT.first, AT.second, AT.third]) { end.sunk(PANEL, BRICK, 4.2, 5, y, y0, 0.1); end.pane(4.2, 5, y0, y1, { frame: FRAME, reveal: BRICK, depth: 0.22, lit: 0.2, blinds: 0 }); y = y1; } end.quad(BRICK, 4.2, 5, y, NORTH);
   // The top storey of sheet, set back on the northern block, flush over the front.
-  for (const [a, b] of [[[4.4, -10.3], [49, -10.3]], [[49, -10.3], [49, -9.3]], [[4.4, -30], [4.4, -10.3]], [[4.4, -30], [51, -30]]]) sheet(wallTo(f, a, b, [30, -20], 5), 0, Math.hypot(b[0] - a[0], b[1] - a[1]), NORTH - 0.1, MAIN);
+  for (const [a, b] of [[[4.4, -10.3], [49, -10.3]], [[4.4, -30], [4.4, -10.3]], [[4.4, -30], [51, -30]]]) sheet(wallTo(f, a, b, [30, -20], 5), 0, Math.hypot(b[0] - a[0], b[1] - a[1]), NORTH - 0.1, MAIN);
+  sheet(wallTo(f, [49, -10.3], [49, -9.3], [60, -18], 5), 0, 1, NORTH - 0.1, MAIN, 0.03);
   // The front behind the hall: the third bay is glass from floor to floor, under a white board.
   const front = wallTo(f, [49, -9.3], [84.4, -9.3], inM, 6), F = 35.4;
   bays(front, 0, F, 4, LOW - 0.3, BRICKS, { strip: true, other: (i, l, r) => {
@@ -149,29 +150,35 @@ function build(p, f, drop, ground) {
     front.pane(l, r, ...AT.strip, { frame: FRAME, reveal: BRICK, depth: 0.2, n: 8, lit: 0.2, blinds: 0.1, bar: 0.12 }); front.quad(BRICK, l, r, AT.strip[1], BRICKS); return true;
   } });
   sheet(front, 0, 54.7, BRICKS, MAIN, 0.05); front.quad(SHEET, F, 54.7, WING - 0.7, BRICKS); front.pane(F + 1, 53, WING - 0.55, WING + 1.75, { d: 0.05, depth: 0.02, n: 13, frame: FRAME, lit: 0.4 }); // over the terrace
-  hall(p, f, wallTo(f, [49.1, 0], [84.4, 0], [70, -5], 7), ground);
+  hall(p, f, wallTo(f, [49, 0], [84.4, 0], [70, -5], 7), ground);
   // The wing towards the street: brick below, glass above.
   const S = wallTo(f, [84.4, 0], [103.7, 0], inM, 8), low = (w, a, b, n, foot) => {
     const s = (b - a) / n, pier = 1.1; for (const i of range(n)) {
       const l = a + s * i + pier / 2, r = l + s - pier; for (const [q, u] of [[a + s * i, l], [r, r + pier / 2]]) w.quad(BRICK, q, u, foot, GLASS[0]);
-      if (foot < 0) { const m = Math.round((r - l) / 0.95); w.quad(BRICK, l, r, foot, 0.12); w.quad(PANEL, l, r, 0.12, AT.low[0], -0.12); w.ledge(BRICK, l, r, 0.12, -0.12, 0); w.pane(l, r, ...AT.low, { frame: FRAME, reveal: BRICK, depth: 0.14, n: m, lit: 0.6, blinds: 0.05 }); }
+      if (foot < 0) { const m = Math.round((r - l) / 0.95); w.quad(BRICK, l, r, foot, 0.12); w.sunk(PANEL, BRICK, l, r, 0.12, AT.low[0], 0.12); w.pane(l, r, ...AT.low, { frame: FRAME, reveal: BRICK, depth: 0.14, n: m, lit: 0.6, blinds: 0.05 }); }
       w.grid(BRICK, foot < 0 ? AT.low[1] : foot, GLASS[0], w.cols(4, s * 0.12, l, r), [AT.first], (t0, t1, y0, y1) => w.pane(t0, t1, y0, y1, { frame: FRAME, reveal: BRICK, depth: 0.24, lit: 0.35 }), l, r); w.box(SHADE, l, r, AT.first[1], AT.first[1] + 0.09, 0, 0.16);
     }
     for (const i of range(n + 1)) w.box(BRICK, Math.max(a, a + s * i - pier / 2), Math.min(b, a + s * i + pier / 2), foot, GLASS[0] - 0.6, 0, 0.12);
   };
   low(S, 0, 19.3, 2, deep); curtain(S, 0, 19.3);
   const flank = wallTo(f, [84.4, -9.3], [84.4, 0], inM, 9); low(flank, 0, 9.3, 1, LOW - 0.3); curtain(flank, 0, 9.3);
+  for (const [x, z] of [[103.77, 0.07], [84.33, 0.07], [103.77, -48.77]]) p.box(0.14, WING - GLASS[0], 0.14, FRAME, x, (WING + GLASS[0]) / 2, z); // posts where two walls of glass meet
+  p.box(0.07, MAIN - BRICKS, 0.07, SHEET, 103.73, (MAIN + BRICKS) / 2, -9.27);
+  p.box(0.05, MAIN - NORTH, 0.05, SHEET, 49, (MAIN + NORTH) / 2, -9.275);
   // The end towards the side street: the glass wing, one bay of the main house, its blank shaft of brick, and the glass over the back.
   const e = wallTo(f, [103.7, 0], [103.7, -48.7], inM, 10);
   low(e, 0, 9.3, 1, deep); curtain(e, 0, 9.3); bays(e, 9.3, 18.6, 1, deep, BRICKS, { strip: true }); sheet(e, 9.3, 18.6, BRICKS, MAIN, 0.05); e.quad(BRICK, 18.6, 32, deep, MAIN + 0.1);
-  for (const [y0, y1] of [AT.first, AT.second, AT.third]) e.pane(24.6, 25.4, y0, y1, { d: 0.02, depth: 0.015, frame: FRAME, lit: 0.1, blinds: 0 });
+  for (const [y0, y1] of [AT.first, AT.second, AT.third]) e.pane(24.6, 25.4, y0, y1, { d: 0.06, depth: 0.02, frame: FRAME, lit: 0.1, blinds: 0 });
   const vents = [AT.first[0], AT.first[1]]; e.grid(BRICK, deep, GLASS[0], [[33.5, 38], [40, 46.5]], [[0.05, 2.7], vents], (a, b, y0, y1, c, r) => {
     if (!r) { if (c) e.quad(BRICK, a, b, y0, y1); else { e.quad(BLACK, a, b, y0, y1, -0.3); for (const [q, dir] of [[a, e.A], [b, e.A.map((v) => -v)]]) f.quad(BRICK, e.P(q, y0, -0.3), e.P(q, y0, 0), e.P(q, y1, 0), e.P(q, y1, -0.3), dir); e.ledge(BRICK, a, b, y1, -0.3, 0, [0, -1, 0]); } return; }
-    e.quad(PANEL, a, b, y0, y1, -0.08); const n = Math.round((b - a) / 0.3); for (const i of range(n)) e.quad(FRAME, a + ((b - a) * i) / n, a + ((b - a) * i) / n + 0.05, y0, y1, -0.06);
+    e.sunk(PANEL, BRICK, a, b, y0, y1, 0.08); const n = Math.round((b - a) / 0.3); for (const i of range(n)) e.quad(FRAME, a + ((b - a) * i) / n, a + ((b - a) * i) / n + 0.05, y0, y1, -0.06);
   }, 32, 48.7); curtain(e, 32, 48.7);
+  for (const [w, len] of [[S, 19.3], [flank, 9.3], [e, 9.3]]) { // the parapet of the terrace, seen from inside too
+    w.box(COPE, 0, len, WING - 0.04, WING + 0.04, -0.06, 0.16); f.quad(SHEET, w.P(0, WING - 0.6, -0.06), w.P(len, WING - 0.6, -0.06), w.P(len, WING + 0.04, -0.06), w.P(0, WING + 0.04, -0.06), w.N.map((v) => -v));
+  }
   roofs(p, f);
   // Back and yard.
-  const n = wallTo(f, [84.3, -48.7], [103.7, -48.7], inM, 11); plain(n, 0, 19.4, deep, GLASS[0], ROWS.slice(0, 2)); curtain(n, 0, 19.4);
+  const n = wallTo(f, [84.3, -48.7], [103.7, -48.7], inM, 11); plain(n, 0, 19.4, deep, GLASS[0], ROWS.slice(0, 2)); curtain(n, 0, 19.4); wallTo(f, [84.3, -49], [84.3, -48.7], [60, -45], 20).quad(BRICK, 0, 0.3, deep, NEW);
   plain(wallTo(f, [51, -49], [84.3, -49], [60, -45], 12), 0, 33.3, deep, NEW, ROWS); plain(wallTo(f, [51, -39.3], [84.3, -39.3], [60, -45], 13), 0, 33.3, deep, NEW, ROWS);
   plain(wallTo(f, [51, -30], [84.4, -30], [60, -20], 14), 0, 33.4, deep, MAIN, [...ROWS, [16.8, 18.4]]); plain(wallTo(f, [51, -39.3], [51, -30], inN, 15), 0, 9.3, deep, NORTH, ROWS); plain(wallTo(f, [84.4, -39.3], [84.4, -30], inM, 16), 0, 9.3, deep, WING, ROWS);
   wallTo(f, [84.4, -32], [103.7, -32], inM, 17).quad(SHEET, 0, 19.3, WING - 0.1, MAIN); wallTo(f, [84.4, -32], [84.4, -30], inM, 18).quad(SHEET, 0, 2, WING - 0.1, MAIN);
@@ -180,5 +187,5 @@ function build(p, f, drop, ground) {
 
 export default [{
   name: 'Sten Sturegatan 14', at: [895, 507], also: [[866, 463], [877, 509], [893, 530], [922, 508], [908, 484]], origin: [832.2, 459], heading: -51.96, sea: SEA, door: [73.5, 3.6],
-  solids: [[[STEP[0], 0], [STEP[1], 0], [STEP[1], STEP[2]], [73.6, STEP[2]], [73.6, STEP[2] + 1], [70.8, STEP[2] + 1], [70.8, STEP[2]], [STEP[0], STEP[2]]]], build,
+  solids: [[[STEP[0], 0], [STEP[1], 0], [STEP[1], STEP[2]], [73.6, STEP[2]], [73.6, STEP[2] + 1], [70.8, STEP[2] + 1], [70.8, STEP[2]], [STEP[0], STEP[2]]]], fences: [rect(60.2, 62.8, 0.8, 1.6), rect(75.7, 78.3, 2.8, 3.6)], build,
 }];

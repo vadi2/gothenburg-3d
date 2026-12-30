@@ -226,7 +226,11 @@ function build(p, f, drop, ground) {
   const wing = { a: [20.6, -CZ[0]], b: [20.6, -CZ[1]], n: [1, 0], len: CZ[1] - CZ[0] }, w = wall(f, wing, 90, ground), g = Math.min(w.floor(0), w.floor(wing.len));
   w.grid(BRICK, g - 1, Y(10.75), w.cols(4, 4), [[Y(5.75), Y(6.95)], ROWS[0]], (a, b, y0, y1) => w.group(a, b, y0, y1, 4, { frame: RED }));
   f.quad(TOP, [15, Y(10.7), -CZ[0]], [20.6, Y(10.7), -CZ[0]], [20.6, Y(10.7), -CZ[1]], [15, Y(10.7), -CZ[1]], [0, 1, 0]); w.box(RIM, 0, wing.len, Y(10.6), Y(10.85), -0.3, 0.1);
-  for (const [x, z] of [[49.2, 31.15], [49.2, 19.7], [73.3, 31.1], [73.3, 19.7]]) { const r = rect(x - 0.7, x + 0.7, -z - 0.85, -z + 0.85); f.walls(r, ground(x, -z) - 1, Y(21.2), BRICK); f.band(r, Y(21), Y(21.2), 0.08, RIM); f.quad(FELT, ...r.map(([a, b]) => [a, Y(21.2), b]), [0, 1, 0]); }
+  for (const [x, z] of [[49.25, 31.15], [49.25, 19.7], [73.3, 31.1], [73.3, 19.7]]) { const r = rect(x - 0.7, x + 0.7, -z - 0.85, -z + 0.85); f.walls(r, ground(x, -z) - 1, Y(21.2), BRICK); f.band(r, Y(21), Y(21.2), 0.08, RIM); f.quad(FELT, ...r.map(([a, b]) => [a, Y(21.2), b]), [0, 1, 0]); }
 }
 
-export default [{ name: 'Köpmansgatan 16–26', at: [-122, 6], origin: [-175.3, 24.4], heading: 16.42, sea: SEA, door: [61.2, 0.6], gates: false, solids: [rect(0, W, -D, 0)], trees: [[33.5, -24, 0.7], [27, -31, 0.45], [104, -31, 0.5]], build }];
+// Walls all round, but not in the courts: one may stand there, and so may the trees.
+const SOLID = [rect(0, W, -CZ[0], 0), rect(0, W, -D, -CZ[1])], BETWEEN = [0, ...COURTS.flatMap((c) => c.ring), W];
+for (let i = 0; i < BETWEEN.length; i += 2) SOLID.push(rect(BETWEEN[i], BETWEEN[i + 1], -CZ[1], -CZ[0]));
+
+export default [{ name: 'Köpmansgatan 16–26', at: [-122, 6], origin: [-175.3, 24.4], heading: 16.42, sea: SEA, door: [61.2, 0.6], gates: false, solids: SOLID, trees: [[33.5, -24, 0.7], [27, -31, 0.45], [104, -31, 0.5]], build }];
