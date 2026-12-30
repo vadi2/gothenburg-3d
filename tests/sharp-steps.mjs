@@ -1,9 +1,11 @@
 // Where a wall holds the ground back, the step lies behind it, not on the pavement in front (pipeline/sharp_steps.py): with the real heights, at places where the pavement used to climb the wall.
 // Needs no browser.
-// run-all: 2 s
+// run-all: 3 s
 import { readFileSync } from 'node:fs';
 import { onSharp } from '../src/core/height-field.js';
-import { terrainField } from '../src/core/terrain-mesh.js';
+import { drape } from '../src/core/drape.js';
+import { roadWidth } from '../src/core/road-width.js';
+import { groundSink, terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
 
 let failed = 0;
@@ -35,4 +37,21 @@ fine.at.forEach((at, i) => {
     crack = Math.max(crack, Math.abs(T.heightAt(px - dx, pz - dz) - T.heightAt(px + dx, pz + dz)));
 });
 check('no crack round the cells with such steps', cells > 1000 && crack < 0.02, `${(crack * 100).toFixed(2)} cm at most, round ${cells} cells`);
+// Streets and paths are laid over the steps, not through them: the drawn ground would show there.
+const strips = [], sink = groundSink(T);
+for (const s of JSON.parse(readFileSync(new URL('roads.json', data))).segments) for (let i = 0; !s.br && !s.tu && s.t !== 'rail' && i + 3 < s.p.length; i += 2) {
+  const [ax, az, bx, bz] = s.p.slice(i, i + 4).map((v, k) => (k % 2 ? -v : v) / 10), k = roadWidth(s) / 2 / (Math.hypot(bx - ax, bz - az) || 1), nx = (az - bz) * k, nz = (bx - ax) * k;
+  if (onSharp(T, (ax + bx) / 2, (az + bz) / 2)) strips.push(ax + nx, 0, az + nz, ax - nx, 0, az - nz, bx + nx, 0, bz + nz, bx + nx, 0, bz + nz, ax - nx, 0, az - nz, bx - nx, 0, bz - nz);
+}
+const { position: p } = drape({ position: Float32Array.from(strips), lift: 0.06, tol: 0.05 }, T);
+let under = 0, whole = 0;
+for (let i = 0; i < p.length; i += 9) {
+  const area = Math.abs((p[i + 3] - p[i]) * (p[i + 8] - p[i + 2]) - (p[i + 5] - p[i + 2]) * (p[i + 6] - p[i])) / 2;
+  whole += area;
+  for (const [a, b, c] of [[1 / 3, 1 / 3, 1 / 3], [0.5, 0.5, 0], [0, 0.5, 0.5], [0.5, 0, 0.5]]) {
+    const [x, y, z] = [0, 1, 2].map((n) => a * p[i + n] + b * p[i + 3 + n] + c * p[i + 6 + n]);
+    if (T.heightAt(x, z) - sink(x, z) > y + 0.01) under += area / 4;
+  }
+}
+check('streets and paths follow them', whole > 5e4 && under < 0.0005 * whole, `${under.toFixed(1)} of ${whole.toFixed(0)} m² under the ground that is drawn`);
 process.exit(failed ? 1 : 0);
