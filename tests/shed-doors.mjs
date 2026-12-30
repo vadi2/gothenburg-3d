@@ -1,6 +1,7 @@
 // Every garage, shed and service building without a look of its own has its door, and garages look towards their lane, also beyond the streets of roads.json. Without a browser.
 // Usage: node tests/shed-doors.mjs
 import { readFileSync } from 'node:fs';
+import { driveGarages } from '../pipeline/drive_garages.mjs';
 import { settleHeights } from '../src/buildings/classify.js';
 import { findLanes } from '../src/buildings/garage-lanes.js';
 import { GARAGE_DOORS, PLAIN, SHED_DOOR, WALL } from '../src/buildings/styles.js';
@@ -23,7 +24,8 @@ const packed = (name) => { const b = readFileSync(`public/data/${name}`); return
 const { heightAt } = terrainField(JSON.parse(readFileSync('public/data/terrain.json')), await packed('terrain.bin'), await packed('terrain-fine.bin'));
 const { buildings } = readLayer('buildings');
 settleHeights({ stats: {} }, buildings);
-findLanes(buildings, readLayer('roads').segments, JSON.parse(readFileSync('public/data/far-lanes.json')).lanes);
+const { segments } = readLayer('roads'), blank = driveGarages(buildings, segments);
+findLanes(buildings, segments, JSON.parse(readFileSync('public/data/far-lanes.json')).lanes);
 const { tiles } = extruder.build({ THREE, heightAt, stats: {} }, buildings, new Map(), []);
 
 // The shader puts the doors on walls that carry one of two numbers as their "floors": remember the corners of those.
@@ -90,6 +92,7 @@ const checks = [
   [rises.size > 5000 && off.length <= OFF * rises.size, `${off.length} of ${rises.size} shed doors more than ${STEP} m above or below the ground (at most ${Math.floor(OFF * rises.size)})`],
   [squat.length <= SQUAT * rises.size, `${squat.length} of them in a wall lower than a door (at most ${Math.floor(SQUAT * rises.size)})`],
   [own.length > 3000 && !without.length, `${without.length} of ${own.length} garages, sheds and service buildings without a door (none allowed)`],
+  [!blank.length, `${blank.length} small buildings with a drive up to a wall without a gate (none allowed; pipeline/drive_garages.mjs makes garages of them)${blank.slice(0, 9).map((b) => ` (${b.r[0][0] / 10},${-b.r[0][1] / 10})`)}`],
   [laneless.length <= LANELESS * garages.length, `${laneless.length} of ${garages.length} garages without a lane to look at (at most ${Math.floor(LANELESS * garages.length)})`],
 ];
 for (const [ok, what] of checks) console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`);
