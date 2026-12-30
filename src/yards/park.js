@@ -17,7 +17,7 @@ const GROUPS = [
 ];
 // Rose gardens: roses along both sides of the paths in here, `rows` deep; the first so near that a bed between two paths 3 m apart gets its row in the middle.
 const ROSES = [
-  { ring: [545, 96, 549, 78, 583, 45, 608, 40, 620, 53, 614, 78, 572, 104, 556, 108], rows: 2, share: 1 },
+  { ring: [540, 98, 544, 76, 583, 45, 608, 40, 620, 53, 614, 78, 572, 104, 556, 111], rows: 2, share: 1 },
   { ring: [573, 158, 584, 146, 612, 143, 626, 160, 622, 186, 594, 204, 575, 184], rows: 1, share: 0.55 },
 ];
 // The lawn round the water channel in the middle of them, where none grow (features/landmarks-city/rose-channel.js).
@@ -68,7 +68,7 @@ export function* placePark(roads, { free, crowded, add }) {
     if (!inside(ring, p[0], p[1]) && !inside(ring, p[p.length - 2], p[p.length - 1])) continue;
     for (let i = 0; i + 3 < p.length; i += 2) {
       const ax = p[i], az = p[i + 1], L = Math.hypot(p[i + 2] - ax, p[i + 3] - az), dx = (p[i + 2] - ax) / L, dz = (p[i + 3] - az) / L;
-      if (L < 2) continue;
+      if (L < 1.5) continue;
       for (const side of [-1, 1]) for (let row = 0; row < rows; row++) {
         if (hash(ax + side, az, 64) > share) continue;
         const off = side * (1.52 + row * 0.95), petal = PETALS[Math.floor(hash(ax + side * 3, az, 65) * 0.999 * PETALS.length)];

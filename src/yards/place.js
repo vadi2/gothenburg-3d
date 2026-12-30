@@ -11,6 +11,7 @@ import { orient, signedArea } from '../buildings/shapes.js';
 import { MARGIN } from '../features/posts.js';
 import { indexGreen } from '../features/terrain-tree-beds.js';
 import { OTHERS } from './estates.js';
+import { GARDEN } from './hogsbo-grounds.js';
 import { pavedGardens } from './paving.js';
 import { PAD } from './doors.js';
 import { placePlots } from './plots.js';
@@ -45,6 +46,7 @@ import { ROW_BOARDS, ROW_HEDGES, ROW_TABLES } from './harlanda-rows.js';
 import { layersOf } from '../core/spare-time.js';
 import { DEEPEST, nearKerb } from '../core/near-kerb.js';
 
+const DRAWN_GARDEN = GARDEN.flat(); // allotments that hogsbo-grounds.js draws
 const TOWN = 1500;        // m from Gustaf Adolfs torg: closer in, yards are paved
 const HOMES = new Set([undefined, null, 'apartments', 'residential', 'dormitory']);
 const SQUARES = [[235, 2550, 350, 2670], [355, 1925, 450, 2000], [-2822, 2378, -2758, 2438], [-1968, 914, -1920, 957], [-1002, 2684, -920, 2752]]; // Doktor Fries torg and the entrance of Chalmers: paving and shops; the pool Plaskis; Stigbergstorget; the mirror pool in Botaniska. [x0, z0, x1, z1]
@@ -249,7 +251,7 @@ export function* placeRows(ctx) {
   gardens.trampoline = gardens.trampoline.filter(({ x, z }) => !grown.near(x, z, TRAMPOLINE + 1.5).some((b) => Math.hypot(b.x - x, b.z - z) < TRAMPOLINE + b.wide * STEMS));
 
   count.allotments = yield* placeAllotments(ctx, { landuse: data.landuse.landuse, segments: data.roads.segments, farHouses: data['far-houses'].buildings.filter((b) => b.c === 'allotment_house') }, gardens, {
-    free, crowded, hedged, add, skip: others, lawn, occupy,
+    free, crowded, hedged, add, skip: (x, z) => pointInRing(x, z, DRAWN_GARDEN), lawn, occupy,
   });
 
   // Along the walls.
