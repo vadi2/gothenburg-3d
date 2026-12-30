@@ -50,7 +50,7 @@ Seen over Kämpebron from -223,165 facing yaw 342. This view settles which house
 ## Kronhusparken (about -245,-40)
 - Round it a **black iron fence**, about 1.5 m high (a), upright bars, on a low granite edge. Inside it a clipped dark hedge about 1 m high, in front of that a bed of shrubs and yellow perennials.
 - Lawn, worn and full of leaves, crossed by a gravel path. Five or six **large old limes and elms** (a), 15 m high (a), trunks nearly black, crowns wide enough to touch across the park; benches with dark slats.
-- *Game* (738e81e9): lawn with a hump that hides half of the ground floors behind it, birches, small round trees, a low mesh fence at the corner, no hedge. On 0c2560a76 the iron fence and hedges are there. **The small formal garden beside the yellow house is missing**: [row 198](lejonet-universeum-roofs.md).
+- *Game* (738e81e9): lawn with a hump that hides half of the ground floors behind it, birches, small round trees, a low mesh fence at the corner, no hedge. On 0c2560a76 the iron fence and hedges are there. The small formal garden beside the yellow house [is there since #2608](lejonet-universeum-roofs.md).
 
 ## From Residensbron towards Packhusplatsen (-452,80 facing yaw 51)
 Right in kind in the game. The real court of appeal is a little paler, and Bommens bro has large grey cobbles laid in curves and rails of round galvanised steel pipe.

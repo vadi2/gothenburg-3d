@@ -313,7 +313,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-618, 1045) 38 x 18 m: in the game two rectangles of speckled brown-green scrub, crossed by a path; in the photo a gravel playground with swings and tables.
 - (-605, 1000) 45 x 45 m: school at Skanstorget end of Haga: in the game one flat orange slab with three white boxes; in the photo an H of dusty-red pitched roofs with hips and a dark light court to the north.
 - (-275, 982) 45 x 18 m: Haga park: in the game lawn right up to the library, with thin straight paths and a small pond; in the photo a wide gravel square across the park and curved flower beds north of it.
-- (-256, 961) 20 x 38 m: Haga kyrkoplan: in the game a rectangle of speckled brown-green scrub; in the photo a playground with blue rubber ground, sand and equipment.
+- (-256, 961) 20 x 38 m: Haga kyrkoplan: in the game a rectangle of speckled brown-green scrub; in the photo a playground with a pale grey floor, round pads of blue rubber, sand and equipment.
 - (-915, 1340) 18 x 34 m: corner house on Linnegatan: in the game red like its neighbours; in the photo pale mint copper with many skylights.
 - (-868, 1550) 12 x 105 m: Linnegatan: in the game plain orange metal; in the photo double rows of solar panels along the whole roof, about 700 m2, and small white domes on the bays toward the street.
 - (-795, 1420) 14 x 75 m: in the game a plain brown roof; in the photo two rows of solar panels over about 70 m, about 600 m2, and more on the south wing.

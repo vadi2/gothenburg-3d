@@ -4,12 +4,13 @@
 // No three.js or ctx here.
 import { distSqToSegment, pointInRing } from '../core/geo.js';
 import { roadWidth } from '../core/road-width.js';
+import { BEACH_FIELDS } from './sannegarden-beach.js';
 
 /** From [east, north]. */
 const rows = (...p) => p.map(([a, b]) => [[a[0], -a[1]], [b[0], -b[1]]]);
 /**
  * Where stones lie on land: pairs of points [at the water or below, at the grass or above], one pair after the other along the shore.
- * pale: against those at Lindholmen; gap: m between two stones; size: half the length of the smallest, and how much longer the largest is; high: m the middle rises.
+ * pale: against those at Lindholmen; gap: m between two stones; size: half the length of the smallest, and how much longer the largest is; high: m the middle rises; bare: the ground under them is laid elsewhere.
  */
 const SHINGLE = { gap: 0.8, size: [0.13, 0.22], high: 0, pale: 1.35 }, BROKEN = { gap: 0.62, size: [0.22, 0.4], high: 0.55, pale: 0.95 };
 export const FIELDS = [
@@ -19,6 +20,7 @@ export const FIELDS = [
   { ...SHINGLE, rows: rows([[-584.5, 1106.9], [-585.2, 1108.4]], [[-582.3, 1106.9], [-582.5, 1111.2]], [[-580.8, 1103.2], [-579.5, 1110.7]], [[-578.3, 1101.7], [-577.2, 1109.3]], [[-573.7, 1102.1], [-573.5, 1107.9]], [[-568.6, 1105.8], [-568.5, 1106.2]]) }, // the innermost corner
   { ...BROKEN, rows: rows([[-570, 1110.7], [-570, 1118]], [[-548, 1104.6], [-547, 1111.4]], [[-527.4, 1099], [-524, 1105]]) }, // above the northern deck
   { ...BROKEN, rows: rows([[-512.5, 1094.6], [-512.5, 1101.2]], [[-498, 1093], [-498, 1096.6]], [[-489, 1092.2], [-489, 1093.8]]) },
+  ...BEACH_FIELDS, // not in Frihamnen, but drawn alike
 ];
 /** The northern deck, its jetty and the way up between the slopes: pale concrete, pairs of points as above. */
 const DECK = [
@@ -62,9 +64,10 @@ export function toWild(x, z) {
 /** Nobody moors by the stones or the bank. */
 export const wildShore = (x, z) => near(x, z) && z > -1102 && x < -592 && (z > -1015 || x < -606);
 
+const byStones = (x, z) => (near(x, z) && z <= -950) || (x > -2380 && x < -2280 && z > 200 && z < 440); // where a path may begin that passes them, here or by the beach
 /** The function m to the edge of the nearest path or street by the stones (below 0 on it), from the segments of the roads layer. */
 export function toPaths(segments) {
-  const lines = segments.filter((s) => s.t === 'road').flatMap((s) => s.p.flatMap((v, i) => (i % 2 || i + 3 >= s.p.length || !near(v / 10, -s.p[i + 1] / 10) || s.p[i + 1] < 9500 ? [] : [[roadWidth(s) / 2, v / 10, -s.p[i + 1] / 10, s.p[i + 2] / 10, -s.p[i + 3] / 10]])));
+  const lines = segments.filter((s) => s.t === 'road').flatMap((s) => s.p.flatMap((v, i) => (i % 2 || i + 3 >= s.p.length || !byStones(v / 10, -s.p[i + 1] / 10) ? [] : [[roadWidth(s) / 2, v / 10, -s.p[i + 1] / 10, s.p[i + 2] / 10, -s.p[i + 3] / 10]])));
   return (x, z) => { let d = Infinity; for (const [half, ax, az, bx, bz] of lines) d = Math.min(d, Math.sqrt(distSqToSegment(x, z, ax, az, bx, bz)) - half); return d; };
 }
 
@@ -82,11 +85,11 @@ export function drawShoreDeck(structure, ground) {
 }
 /** The fields of stones: their ground, and the stones as drawStones() of slipway.js lists them. off(x, z): m to the nearest path. */
 export function drawFields(structure, stones, ground, off) {
-  for (const { rows: r, gap, size: [least, more], high, pale } of FIELDS) for (let i = 0; i + 1 < r.length; i++) {
+  for (const { rows: r, gap, size: [least, more], high, pale, bare } of FIELDS) for (let i = 0; i + 1 < r.length; i++) {
     const [[a, c], [b, d]] = [r[i], r[i + 1]], l = Math.max(far(a, b), far(c, d)), w = Math.max(far(a, c), far(b, d));
     const at = (s, t) => { const [x, z] = mix(mix(a, b, s), mix(c, d, s), t); return [x, ground(x, z) + UP + rise(t) * high, z]; };
     const n = Math.ceil(l / PIECE), m = Math.ceil(w / PIECE);
-    for (let j = 0; j < n; j++) for (let k = 0; k < m; k++) structure.quad(...at(j / n, k / m), ...at((j + 1) / n, k / m), ...at((j + 1) / n, (k + 1) / m), ...at(j / n, (k + 1) / m), 'shingle');
+    if (!bare) for (let j = 0; j < n; j++) for (let k = 0; k < m; k++) structure.quad(...at(j / n, k / m), ...at((j + 1) / n, k / m), ...at((j + 1) / n, (k + 1) / m), ...at(j / n, (k + 1) / m), 'shingle');
     const along = Math.max(1, Math.round((far(a, b) + far(c, d)) / 2 / gap)), across = Math.max(1, Math.round((far(a, c) + far(b, d)) / 2 / gap));
     for (let j = 0; j < along; j++) for (let k = 0; k < across; k++) {
       const h = (q) => hash(a[0] + j, a[1] + k * 7, q), t = (k + 0.1 + 0.8 * h(2)) / across, [x, y, z] = at((j + 0.1 + 0.8 * h(1)) / along, t);
