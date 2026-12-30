@@ -160,6 +160,7 @@ export default {
       m.receiveShadow = true;
       m.name = name;
       ctx.scene.add(m);
+      items.length = 0; // or the functions of the streets above keep them all
     }
 
     // Bridges let the bike cross water (bridges.js has its own, exact rule).

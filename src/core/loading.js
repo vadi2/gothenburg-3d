@@ -168,6 +168,8 @@ function createLoading() {
   }
 
   return Object.assign(state, {
+    /** Has nothing been given up? If something has, it may still be at work. */
+    complete: () => !told.size && Number.isNaN(lost),
     tidy, breath, wait, limited, settle, waiting,
     watch(name, busy) { watched.push({ name, busy }); },
     /** Work of `ms` was done, for `name`. */
