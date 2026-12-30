@@ -49,7 +49,7 @@ Rebuilt 2019 to 2023. The fronts to Kungsgatan and the lower roof with its dorme
 
 *Game* (T23, `hernhutaren.js`): the beige and the white house, the red floors and Vallgatan 40 are built from the photos of 2023 and the air photo. Read off those photos as well:
 - Nine axes 2.66 m apart; ledge over the shop at 4.8 m, top of the cornice at about 12.2 m; the red front above it leans back and has nine windows, each of two pairs of lights three panes high.
-- The white house has **seven axes in groups of two, three and two**, the middle ones a little proud, medallions between the upper windows, and seven red dormers with small gables. Its shop floor has broad white pillars, slender columns before the glass and three globes, of which the game has two.
+- The white house has **seven axes in groups of two, three and two**, the middle ones a little proud (in the game only marked by two strips), medallions between the upper windows, and seven red dormers with small gables. Its shop floor has broad white pillars, slender columns before the glass and three globes, of which the game has two.
 Guesses: how high the new red floors and the terrace behind Vallgatan's gable are, and all walls towards the yards. Left out: the shop's name, the yellow neighbour's red dormers.
 
 ## Kochska huset, Kyrkogatan at the corner of Korsgatan (-24,229)

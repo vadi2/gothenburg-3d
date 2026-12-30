@@ -1,5 +1,5 @@
 // Hernhutaren, between Kungsgatan and Vallgatan: three old houses made into one shop in 2019-2023, with two new floors of dark red sheet on top (docs/reference/kungsgatan-rebuilt.md).
-// Kungsgatan 57 in beige plaster cut like stone, a lion over every window and a wall of red-framed glass above the cornice; the white house beside it with seven red dormers;
+// Kungsgatan 57 in beige plaster cut like stone, a lion over every window of the first floor and a wall of red-framed glass above the cornice; the white house beside it with seven red dormers;
 // Vallgatan 40 behind, white, with four fluted pilasters under a low gable. Fronts from photographs of 2023, scaled from the width of each front on the map; the roofs from the city's aerial photo of 2025.
 // Guesses: the heights of the new red floors, of the terrace behind Vallgatan's gable and of all that faces the yards. The shop's name is left out.
 // Local frame: x along Kungsgatan to the east, z = 0 its front, growing to the south; Vallgatan's front is at z = 49.
@@ -7,7 +7,7 @@ import { paint } from '../../core/landmark-kit.js';
 import { crown, wallOf } from './avenyn-parts.js';
 import { along, DOWN, field, ledge, UP } from './boards.js';
 import { at, ROOM, UNLIT } from './facade.js';
-import { front, spread } from './haga-corners.js';
+import { front } from './haga-corners.js';
 import { counter } from './haga-dragonen.js';
 import { corbels } from './masonry.js';
 import { shrub } from './planters.js';
@@ -16,7 +16,7 @@ const BEIGE = paint('#c2b9a3', 'ochre'), CUT = paint('#c9c0aa', 0), JOINT = pain
 const RED = paint('#7d2f38', 'roofing'), SEAM = paint('#6b2831', 0), WINE = paint('#2f1b22', 0), CLARET = paint('#6a2630', 0), LEAF = paint('#3d1a22', 0), FOOT = paint('#a69c97', 'step'), DECK = paint('#9a8f84', 'paving');
 const SKY = paint('#5d6f7a', 'pane'), GLOBE = paint('#f0dfba', 'paneLit'), IRON = paint('#232224', 0), PIPE = paint('#d4d2cc', 0), YARD = paint('#cfcabd', 'ochre'), BOX = paint('#6f6154', 'wood');
 
-const PARTY = 19.68, EAST = 44.08, BACK = 25.7, V0 = 19.66, V1 = 30.91, VZ = 49.35; // between white and beige; the far end; where Vallgatan's house begins; its sides and front
+const PARTY = 19.68, EAST = 44.08, BACK = 25.7, V0 = 19.66, V1 = 30.91; // between white and beige; the far end; where Vallgatan's house begins; its sides
 const HOUSES = {
   white: [[0, 0], [PARTY, 0], [PARTY, 24.53], [4.16, 24.56], [4.18, 16.62], [0, 16.58]],
   beige: [[PARTY, 0], [EAST, 0], [EAST, 10], [26.35, 10.02], [26.34, 17.52], [V1, 17.51], [V1, BACK], [PARTY, BACK]],
@@ -29,8 +29,8 @@ const LEDGE = 4.77, CORNICE = 12.25, MANSARD = 15.1, LOW = 11.55, HIGH = 16.6; /
 const STREET = 0.55, EAVE = 13.75, APEX = 15.55; // Vallgatan lies higher; its cornice and the top of its gable
 
 export default [{
-  name: 'Hernhutaren', at: [93.9, 294.3], also: [[72.6, 300.9], [95.9, 318.9]], origin: [61.1, 290], heading: 16.34, door: [PARTY + MID, -0.5], fine: true, build,
-  shops: [counter(KUNGS, [6.3, 18.1], MID, 3.4, 4.2, true, { y: 4.15, out: 0.06 }), counter(PALE, [4.6], 9.9, 3.3, 3.9, true, { y: 3.95, out: 0.1 }), counter(VALL, [1.5, 9.65], 4.15, 3.4, 4.3, true, { y: 4, out: 0.06, t: 5.55 })],
+  name: 'Hernhutaren', at: [94, 285], also: [[72.6, 300.9], [95.9, 318.9]], origin: [61.1, 290], heading: 16.34, door: [PARTY + MID, -0.5], fine: true, build,
+  shops: [counter(KUNGS, [6.3, 18.1], MID, 3.4, 4.42, true, { y: 4.15, out: 0.06 }), counter(PALE, [4.6], 9.9, 3.3, 4.1, true, { y: 3.95, out: 0.1 }), counter(VALL, [1.5, 9.65], 4.15, 3.4, 4.43, true, { y: 4, out: 0.06, t: 5.55 })],
 }];
 
 const SASH = { frame: WINE, bar: WINE, fw: 0.07, out: 0.02, depth: 0.2, bars: [1, 0], thick: 0.05, lit: 0.45 }, PANE = { frame: WINE, bar: WINE, fw: 0.08, out: 0.02, depth: 0.25, bars: [0, 0], lit: 0.95 };
@@ -39,9 +39,9 @@ function build(p, f, drop) {
   const g = f.fine ?? f;
   f.walls(HOUSES.beige, -drop, CORNICE, BEIGE); f.walls(HOUSES.white, -drop, LOW, WHITE); f.walls(HOUSES.south, -drop, EAVE, WHITE);
   beigeFront(p, f, g); beigeShop(p, f, g); mansard(p, f);
-  whiteFront(f, g); whiteShop(p, f, g); dormers(f);
+  whiteFront(p, f, g); whiteShop(p, f, g); dormers(f);
   vallgatan(p, f, g);
-  newFloors(p, f); terrace(p, f);
+  newFloors(p, f, drop); terrace(p, f);
 }
 
 /** The bar that parts the upper lights of a tall window from the lower ones. */
@@ -102,8 +102,8 @@ function beigeShop(p, f, g) {
 }
 
 /** A lit globe on an iron arm. */
-function globe(p, e, t, y, r = 0.17) {
-  const [x, z] = at(e, t, 0.3), [bx, bz] = at(e, t, 0);
+function globe(p, e, t, y) {
+  const r = 0.17, [x, z] = at(e, t, 0.3), [bx, bz] = at(e, t, 0);
   p.limb([bx, y - 0.3, bz], [x, y - 0.3, z], 0.025, 0.025, IRON, 5); p.cyl(0.07, 0.05, 0.16, 6, IRON, x, y - 0.22, z);
   p.cyl(r, r * 0.55, r * 0.7, 9, GLOBE, x, y - r * 0.5, z); p.cyl(r, r, r * 0.3, 9, GLOBE, x, y, z); p.cyl(r * 0.55, r, r * 0.7, 9, GLOBE, x, y + r * 0.5, z);
 }
@@ -129,8 +129,8 @@ function mansard(p, f) {
   p.block(PARTY, EAST, Y0 - 0.02, Y0 + 0.02, -0.72, 0.2, SEAM);
 }
 
-/** Two, three and two windows, the middle ones a little proud; medallions between those of the upper floor. */
-function whiteFront(f, g) {
+/** Two, three and two windows, parted by flat strips; medallions between those of the upper floor. */
+function whiteFront(p, f, g) {
   const F = front(f, PALE), G = front(g, PALE), P = along(PALE), L = PALE.len, m = L / 2;
   for (const [y0, y1, d] of [[4.1, 4.25, 0.1], [4.25, 4.42, 0.24], [4.42, 4.52, 0.36], [10.62, 10.76, 0.1], [11.12, 11.3, 0.5], [11.3, LOW, 0.66]]) F.block(m, L, y0, y1, d, CHALK);
   corbels(g, PALE, 11.12, CHALK, { pitch: 0.42, w: 0.2, h: 0.26, d: 0.4 }); corbels(g, PALE, 10.88, CHALK, { pitch: 0.21, w: 0.1, h: 0.1, d: 0.16 });
@@ -148,10 +148,10 @@ function whiteFront(f, g) {
     G.block(t, 0.34, 8.62, 9.05, 0.12, CHALK); G.block(t, 0.2, 8.3, 8.62, 0.09, CHALK);
   }
   for (let y = 4.95; y < 10.5; y += 0.42) { let s = 0.05; for (const t of [...SEVEN, L + 0.75]) { const e = Math.min(t - 0.82, L - 0.05); if (e - s > 0.15 && !(y > 7.2 && y < 7.6)) field(g, P, LINE, s, e, y, y + 0.022, 0.012); s = t + 0.82; } }
-  f.drain(PALE, 0.12, 0.2, LOW - 0.35, { out: 0.3, hex: PIPE });
+  f.drain(PALE, 0.12, p.ground(...at(PALE, 0.12, 0.3)), LOW - 0.4, { out: 0.3, hex: PIPE });
 }
 
-/** The shop floor: four broad pillars, a slender iron column before the glass on each side, the doors in the middle. */
+/** The shop floor: four broad pillars, slender iron columns before the glass, the doors in the middle. */
 function whiteShop(p, f, g) {
   const F = front(f, PALE), G = front(g, PALE), low = (t) => p.ground(...at(PALE, t, 0.4)), HEAD = 3.3, L = PALE.len;
   for (const [t, w] of [[4.6, 5.2], [15.2, 3.4]]) { const y = low(t) + 0.45; F.window(t, y, w, HEAD - y, PANE); F.block(t, w + 0.2, -1, y - 0.1, 0.08, FOOT); }
@@ -167,6 +167,7 @@ function dormers(f) {
   f.quad(RED, [0, LOW, -0.66], [PARTY, LOW, -0.66], [PARTY, 14.1, 2.6], [0, 14.1, 2.6], [0, 1, -1]);
   f.quad(RED, [0, 14.1, 2.6], [PARTY, 14.1, 2.6], [PARTY, 15.4, 6.3], [0, 15.4, 6.3], [0, 1, -0.3]);
   for (const x of [0, PARTY]) f.quad(RED, [x, LOW, 0], [x, LOW + 0.5, 0], [x, 14.1, 2.6], [x, LOW, 6.3], [x ? 1 : -1, 0, 0]), f.tri(RED, [x, 14.1, 2.6], [x, 15.4, 6.3], [x, LOW, 6.3], [x ? 1 : -1, 0, 0]);
+  f.tri(RED, [0, LOW, -0.66], [0, LOW + 0.52, 0], [0, LOW, 0], [-1, 0, 0]); f.quad(RED, [0, 13.6, 6.3], [1.3, 13.6, 6.3], [1.3, 15.4, 6.3], [0, 15.4, 6.3], [0, 0, 1]);
   for (const t of SEVEN) {
     const [x, z] = at(PALE, t, -0.1);
     f.dormer(x, z, 0, -1, LOW + 0.4, 1.35, 1.75, 2.1, CLARET, RED, { frame: CLARET, bar: CHALK, bars: [1, 1], rise: 0.45, sill: 0.2, trim: 0.5, fw: 0.05, depth: 0 });
@@ -196,46 +197,50 @@ function vallgatan(p, f, g) {
   }
   for (const [y0, y1, d] of [[12.3, 12.42, 0.1], [12.85, 13.02, 0.25], [13.02, 13.2, 0.4]]) F.block(m, L, y0 + Y, y1 + Y, d, CHALK);
   // The gable, over the three middle axes, before a roof that slopes up from the street.
-  const a = 1.35, b = L - 1.35, V = (t, y, d) => P(t, y, d), base = EAVE, foot = EAVE + 0.25, run = -5;
-  f.tri(WHITE, V(a - 0.35, base, 0.04), V(b + 0.35, base, 0.04), V(m, APEX - 0.12, 0.04), P.n);
+  const a = 1.35, b = L - 1.35, base = EAVE, foot = EAVE + 0.25, run = -5;
+  f.tri(WHITE, P(a - 0.35, base, 0.04), P(b + 0.35, base, 0.04), P(m, APEX - 0.12, 0.04), P.n);
   for (const [t, k] of [[a, -1], [b, 1]]) {
     const e = t + k * 0.35;
-    f.quad(CHALK, V(e, base - 0.02, 0.4), V(m, APEX - 0.22, 0.4), V(m, APEX, 0.4), V(e, base + 0.2, 0.4), P.n); f.quad(CHALK, V(e, base - 0.02, 0.04), V(m, APEX - 0.22, 0.04), V(m, APEX - 0.22, 0.4), V(e, base - 0.02, 0.4), DOWN);
-    f.quad(RED, V(e, base + 0.2, 0.45), V(m, APEX, 0.45), V(m, APEX, -4.6), V(e, foot, -0.4), UP); f.quad(SEAM, V(e, base + 0.1, 0.45), V(m, APEX - 0.1, 0.45), V(m, APEX + 0.02, 0.45), V(e, base + 0.22, 0.45), P.n);
+    f.quad(CHALK, P(e, base - 0.02, 0.4), P(m, APEX - 0.22, 0.4), P(m, APEX, 0.4), P(e, base + 0.2, 0.4), P.n); f.quad(CHALK, P(e, base - 0.02, 0.04), P(m, APEX - 0.22, 0.04), P(m, APEX - 0.22, 0.4), P(e, base - 0.02, 0.4), DOWN);
+    f.quad(RED, P(e, base + 0.2, 0.45), P(m, APEX, 0.45), P(m, APEX, -4.6), P(e, foot, -0.4), UP); f.quad(SEAM, P(e, base + 0.1, 0.45), P(m, APEX - 0.1, 0.45), P(m, APEX + 0.02, 0.45), P(e, base + 0.22, 0.45), P.n);
   }
-  F.window(m, base + 0.28, 1.05, 0.52, { frame: CLARET, bar: CLARET, arch: true, bars: [1, 0], fw: 0.06, out: 0.05, depth: 0 });
+  F.window(m, base + 0.28, 1.05, 0.52, { frame: CLARET, bar: CLARET, arch: true, bars: [1, 0], fw: 0.06, out: 0.03, depth: 0, proud: 0.04 });
   for (const [t0, t1, d] of [[0, a, 0.45], [a, b, 0], [b, L, 0.45]]) { // the eaves stop at the gable
-    const y = EAVE + ((0.45 - d) * (APEX - EAVE)) / (0.45 - run); f.quad(RED, V(t0, y, d), V(t1, y, d), V(t1, APEX, run), V(t0, APEX, run), [0, 1, 0.3]); if (d) ledge(f, P, SEAM, t0, t1, EAVE - 0.04, EAVE + 0.06, 0.47, 0.38);
+    const y = EAVE + ((0.45 - d) * (APEX - EAVE)) / (0.45 - run); f.quad(RED, P(t0, y, d), P(t1, y, d), P(t1, APEX, run), P(t0, APEX, run), [0, 1, 0.3]); if (d) ledge(f, P, SEAM, t0, t1, EAVE - 0.04, EAVE + 0.06, 0.47, 0.38);
   }
-  for (const t of [0, L]) f.tri(WHITE, V(t, EAVE, 0), V(t, APEX, run), V(t, EAVE, run), P.u.map((v) => (t ? v : -v)));
+  for (const t of [0, L]) f.quad(WHITE, P(t, EAVE, 0), P(t, EAVE + 0.15, 0), P(t, APEX, run), P(t, EAVE, run), P.u.map((v) => (t ? v : -v)));
+  f.quad(WHITE, P(0, EAVE, run), P(L, EAVE, run), P(L, APEX, run), P(0, APEX, run), P.n.map((v) => -v));
   for (const t of [0.12, L - 0.12]) f.drain(VALL, t, low(t), EAVE - 0.45, { out: 0.1, hex: PIPE });
 }
 
 /** What the houses got on top: red sheet from the street's ridge to Vallgatan, one long roof light, a higher block over the lifts in the east. */
-function newFloors(p, f) {
-  const X0 = 1.3, X1 = 29.6, Z0 = 6.3, Z1 = 22.4, e = 0.9; // the high roof; how far in the beige house's red front ends
-  const box = (x0, x1, z0, z1, y0, y1) => { const r = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]; f.walls(r, y0, y1, RED); f.quad(RED, ...r.map(([x, z]) => [x, y1, z]), UP); f.walls(p.grow(r, 0.08), y1 - 0.16, y1 + 0.02, SEAM); };
+function newFloors(p, f, drop) {
+  const E = 29.6, S = 22.4, e = 0.9; // the high roof's east and south sides; how far in the beige house's red front ends
+  const high = (r, y0, y1, ...lids) => { f.walls(r, y0, y1, RED); for (const [x0, x1, z0, z1] of lids) f.quad(RED, [x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], UP); f.walls(p.grow(r, 0.08), y1 - 0.16, y1 + 0.02, SEAM); };
   // Behind the red front: up to a ridge, and down again towards the yard in the east.
   f.quad(RED, [PARTY, MANSARD, e], [EAST, MANSARD, e], [EAST, 15.7, 9.4], [PARTY, 15.7, 9.4], [0, 1, 0]);
-  f.quad(RED, [X1, 15.7, 9.4], [EAST, 15.7, 9.4], [EAST, 14.6, 13], [X1, 14.6, 13], [0, 1, 0.3]); f.walls([[26.36, 9.4], [36, 9.4], [36, 13], [26.36, 13]], 0.6, 14.6, YARD);
+  f.quad(RED, [E, 15.7, 9.4], [36, 15.7, 9.4], [36, 14.6, 13], [E, 14.6, 13], [0, 1, 0.3]); f.walls([[E - 0.5, 9.4], [36, 9.4], [36, 13], [E - 0.5, 13]], -drop, 14.6, YARD);
+  f.quad(RED, [43.6, CORNICE, 10], [EAST, CORNICE, 10], [EAST, 15.7, 9.4], [43.6, 15.7, 9.4], [0, 0, 1]);
   for (const [x, s] of [[PARTY, -1], [EAST, 1]]) f.quad(RED, [x, CORNICE, 0.05], [x, MANSARD, e], [x, 15.7, 9.4], [x, CORNICE, 10], [s, 0, 0]);
-  box(35, 43.7, 5.6, 17.3, 11, HIGH + 0.5); f.walls([[35, 5.6], [43.7, 5.6], [43.7, 17.3], [35, 17.3]], 0, 11, YARD);
-  box(X0, X1, Z0, Z1, 11, HIGH); f.quad(RED, [26.36, CORNICE, 10], [26.36, CORNICE, 17.5], [26.36, HIGH, 17.5], [26.36, HIGH, 10], [1, 0, 0]);
+  const LIFTS = [[35, 5.6], [43.7, 5.6], [43.7, 17.3], [35, 17.3]];
+  high(LIFTS, 11, HIGH + 0.5, [35, 43.7, 5.6, 17.3]); f.walls(LIFTS, -drop, 11, YARD);
+  high([[1.3, 6.3], [E, 6.3], [E, S], [4.7, S], [4.7, 16.1], [1.3, 16.1]], 11, HIGH, [1.3, E, 6.3, 16.1], [4.7, E, 16.1, S]);
+  f.walls([[26, 9.9], [E, 9.9], [E, 17.6], [26, 17.6]], -drop, 11, YARD); // the old yard, built over
   // The lower rim behind it, with roof lights.
   for (const [y, ring] of [[LOW, HOUSES.white.map(([x, z]) => [x, Math.max(z, 6)])], [CORNICE, [[PARTY, 17.6], [V1, 17.6], [V1, BACK], [PARTY, BACK]]]]) { f.walls(ring, y, 13.6, RED); f.slope(p.grow(ring, 0.1), p.grow(ring, -0.6), 13.6, 13.8, RED); }
-  for (const [x0, x1, z0, z1] of [[0, 4.2, 6, 16.6], [4.1, V1, Z1 - 0.2, BACK - 0.6]]) f.quad(RED, [x0, 13.79, z0], [x1, 13.79, z0], [x1, 13.79, z1], [x0, 13.79, z1], UP);
-  for (const x of [7.5, 10.8, 14.1, 17.4]) p.box(1.1, 0.25, 0.7, CHALK, x, 13.9, 23.6);
+  for (const [x0, x1, z0, z1] of [[0.6, 4.7, 6.3, 16], [4.7, PARTY + 0.6, S - 0.1, 23.94], [PARTY - 0.6, V1 - 0.6, S - 0.1, BACK - 0.6], [E - 0.1, V1 - 0.6, 18.2, S]]) f.quad(RED, [x0, 13.79, z0], [x1, 13.79, z0], [x1, 13.79, z1], [x0, 13.79, z1], UP);
+  for (const x of [7.5, 10.8, 14.1, 17.4]) p.box(1.1, 0.25, 0.7, CHALK, x, 13.9, 23.3);
   p.box(7, 0.5, 4.4, SEAM, 18.4, HIGH + 0.25, 12.8); p.box(6.5, 0.06, 3.9, SKY, 18.4, HIGH + 0.52, 12.8);
   for (const [x, z] of [[4.5, 9.5], [6.5, 17.8], [27, 19.5]]) p.box(1.2, 0.7, 1.2, x > 20 ? SEAM : CHALK, x, HIGH + 0.35, z);
 }
 
 /** Behind Vallgatan's roof: slanting glass, then a terrace with tables and plants. */
 function terrace(p, f) {
-  const Z = VZ - 5, FLOOR = 11.6, A = V0 + 0.35, B = V1 - 0.35;
-  f.quad(SKY, [A, APEX - 0.15, Z], [B, APEX - 0.15, Z], [B, FLOOR + 0.6, Z - 3.2], [A, FLOOR + 0.6, Z - 3.2], [0, 1, -1]); f.quad(CLARET, [A, FLOOR, Z - 3.2], [B, FLOOR, Z - 3.2], [B, FLOOR + 0.62, Z - 3.2], [A, FLOOR + 0.62, Z - 3.2], [0, 0, -1]);
-  for (let i = 1; i < 6; i++) { const x = A + ((B - A) * i) / 6; f.quad(CLARET, [x - 0.04, APEX - 0.12, Z], [x + 0.04, APEX - 0.12, Z], [x + 0.04, FLOOR + 0.63, Z - 3.2], [x - 0.04, FLOOR + 0.63, Z - 3.2], [0, 1, -1]); }
+  const Z = 44.18, FLOOR = 11.6, A = V0 + 0.35, B = V1 - 0.35;
+  f.quad(SKY, [A, APEX, Z], [B, APEX, Z], [B, FLOOR + 0.6, Z - 3.2], [A, FLOOR + 0.6, Z - 3.2], [0, 1, -1]); f.quad(CLARET, [A, FLOOR, Z - 3.2], [B, FLOOR, Z - 3.2], [B, FLOOR + 0.62, Z - 3.2], [A, FLOOR + 0.62, Z - 3.2], [0, 0, -1]);
+  for (let i = 1; i < 6; i++) { const x = A + ((B - A) * i) / 6; f.quad(CLARET, [x - 0.04, APEX + 0.03, Z], [x + 0.04, APEX + 0.03, Z], [x + 0.04, FLOOR + 0.63, Z - 3.2], [x - 0.04, FLOOR + 0.63, Z - 3.2], [0, 1, -1]); }
   f.quad(DECK, [V0, FLOOR, BACK], [V1, FLOOR, BACK], [V1, FLOOR, Z], [V0, FLOOR, Z], UP);
-  for (const [x, s] of [[A, 1], [B, -1]]) { f.quad(WHITE, [x, FLOOR, BACK], [x, FLOOR, Z], [x, EAVE, Z], [x, EAVE, BACK], [s, 0, 0]); } // the inner side of the walls
+  for (const [x, s] of [[A, 1], [B, -1]]) { f.quad(WHITE, [x, FLOOR, BACK], [x, FLOOR, Z], [x, EAVE, Z], [x, EAVE, BACK], [s, 0, 0]); f.tri(WHITE, [x, APEX, Z], [x, FLOOR + 0.6, Z - 3.2], [x, FLOOR + 0.6, Z], [-s, 0, 0]); } // the inner side of the walls
   for (const x of [V0 + 0.17, V1 - 0.17]) p.box(0.44, 0.1, Z - BACK, SEAM, x, EAVE + 0.05, (Z + BACK) / 2);
   for (const [x, z, k] of [[21.2, 28.5, 0], [21.3, 32.5, 1], [21.2, 37.2, 2], [29.4, 29.5, 1], [29.3, 35, 0]]) { p.box(1.1, 0.5, 1.1, BOX, x, FLOOR + 0.25, z); if (f.fine) shrub(f, [x, FLOOR + 0.4, z], 1.5, 0.6, k, 60 + x + z); }
   for (const [x, z] of [[25, 28], [25, 31], [25.4, 34.5], [25, 38]]) { p.box(1.5, 0.06, 0.8, BOX, x, FLOOR + 0.72, z); p.box(0.1, 0.7, 0.1, IRON, x, FLOOR + 0.35, z); }
