@@ -59,8 +59,7 @@ export const gable = (f, x, s, z0, z1, y0, y1, hex) => f.tri(hex, [x, y0 - 0.05,
 const eight = (x, z, r) => Array.from({ length: 8 }, (_, i) => [x + r * Math.cos(((i + 0.5) / 4) * Math.PI), z + r * Math.sin(((i + 0.5) / 4) * Math.PI)]);
 export function turret(f, p, x, z, r, y0, y1, tip, hex, roof, sills = []) {
   const ring = eight(x, z, r), lip = p.grow(ring, 0.35);
-  f.walls(ring, y0, y1, hex); f.band(ring, y0, foot(p, ring), 0.05, STONE); f.band(ring, y1 - 0.3, y1, 0.1, TRIM); f.slope(lip, ring.map(() => [x, z]), y1 - 0.05, tip, roof); lid(f, ring, [x, z], y0, TRIM);
-  f.quad(TRIM, ...[1, 3, 5, 7].map((i) => { const [a, c] = lip[i]; return [a, y1 - 0.06, c]; }), DOWN);
+  f.walls(ring, y0, y1, hex); f.band(ring, y0, foot(p, ring), 0.05, STONE); f.band(ring, y1 - 0.3, y1, 0.1, TRIM); f.slope(lip, ring.map(() => [x, z]), y1 - 0.05, tip, roof); lid(f, lip, [x, z], y1 - 0.06, TRIM, -1);
   p.ball(0.16, TRIM, x, tip + 0.1, z); p.limb([x, tip, z], [x, tip + 0.9, z], 0.04, 0.02, TRIM, 5);
   for (const e of edges(ring)) for (const y of sills) f.window(...at(e, e.len / 2), ...e.n, y, Math.min(0.9, e.len - 0.5), 1.4, { frame: TRIM, fw: 0.09, bars: [1, 1], lit: 0.5 });
   return [x, z, r];
