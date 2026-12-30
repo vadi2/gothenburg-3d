@@ -1,5 +1,5 @@
 // Finds where streets run through buildings. Used by src/features/passages.js, normally while building the site (vite.config.js).
-import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
+import { isIndoors } from '../bridges/indoors.js';
 import { flatToXZArray, pointInRing, distSqToSegment } from './geo.js';
 import { fromPlanes, toPlanes } from './planes.js';
 import { roadWidth } from './road-width.js';
@@ -51,7 +51,7 @@ export function findPassages(buildings, segments) {
   const byBuilding = new Map();
   const touching = new Map(); // building index -> polyline edges near it
   for (const s of segments) {
-    if (s.t !== 'road' || s.tu || NOT_RIDEABLE.has(s.c) || isLisebergBridge(s)) continue; // the last: runs in above the ground floor
+    if (s.t !== 'road' || s.tu || NOT_RIDEABLE.has(s.c) || isIndoors(s)) continue; // the last: runs in above the ground floor
     const p = s.p;
     touching.clear();
     for (let i = 0; i + 3 < p.length; i += 2) {

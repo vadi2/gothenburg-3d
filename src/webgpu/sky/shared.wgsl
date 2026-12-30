@@ -18,6 +18,7 @@ struct SkyNumbers {
 }
 
 const sky_PI = 3.14159265359;
+const sky_DOME = 1024.0; // texels across the dome of clouds
 const sky_RG = 6360.0; // km
 const sky_RT = 6460.0;
 const sky_VIEW_SIZE = vec2f(192.0, 108.0);
