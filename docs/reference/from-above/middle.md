@@ -229,7 +229,7 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-1158, 1735) 20 x 110 m: in the game a big hall roof with red-green moss and a pale strip along it, beside the blocks; in the photo a garden street with pergola, beds, paths and three small sand playgrounds.
 - (-1130, 1865) 35 x 70 m: in the game one flat dark grey roof with six boxes; in the photo a lower roof of gravel and moss, with a narrow raised floor along the middle and a greenhouse-like lantern in the north.
 
-## T40: Inom Vallgraven, Vasastaden, Heden, Avenyn (42)
+## T40: Inom Vallgraven, Vasastaden, Heden, Avenyn (41)
 - **(205, -95)** 110 x 50 m: in the game one flat grey roof; in the photo a U of dark pitched roofs with two deep courtyards and a white pyramid roof between them.
 - **(230, -60)** 90 x 40 m: in the game grey flat bands and one orange roof with a mint rectangle; in the photo green copper roofs to the west and dark red tile roofs with courtyards to the east.
 - **(500, -80)** 75 x 95 m: in the game the courtyard has a blank grey floor and a black tower block stands at its north-east; in the photo a lower grey block with a bright blue pool, a glass roof and a second open court; roof edges are copper green all round.
@@ -242,7 +242,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - **(1230, 105)** 270 x 230 m: in the game the arena's roof is dark brown planks; in the photo it is dark blue-grey, and on the west side it hangs from white masts with thick white stays, with ULLEVI GÖTEBORG in big white letters.
 - **(1262, 538)** 55 x 50 m: in the game a smooth empty grey patch, partly under trees; in the photo a big concrete skate park with bowls, banks and steps.
 - **(835, 1087)** 75 x 60 m: in the game the roof of Stadsteatern is brown tiles (only the top of the stage tower green); in the photo it is green copper, with a black flat roof on the low east wing.
-- **(1155, 740)** 40 x 120 m: in the game a flat blank blue-grey roof; in the photo solar panels in seven fields along the street and a glass street (4 x 90 m) all the way through the building.
 - **(1354, 645)** 15 x 115 m: in the game the football ground's west stand has a black roof over only 40 m, with open grass and loose rows of seats at both ends; in the photo a curved blue-grey roof covers the full length of the pitch.
 - **(1350, 1300)** 110 x 60 m: in the game Universeum has a glass field of 45 x 45 m in the middle and bare grey plates either side; in the photo the saw-tooth glass roof is the west third, the middle is a dark flat roof, the east a blue tilted glass wall, with rust-brown roofs along the south.
 - **(1385, 1328)** 26 x 26 m: in the game the glass ball of Wisdome at Universeum is missing: flat roof with panels there; in the photo a glass dome about 26 m across.

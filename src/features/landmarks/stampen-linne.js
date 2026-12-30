@@ -1,10 +1,10 @@
 // Viktoriahuset at the end of Linnégatan. (Mariakyrkan and Sankt Jakobs kyrka, once in here too: mariakyrkan-jakob.js.)
 // Outlines come from the map data. Which part is nave, porch or hall, and all heights, window rows, roofs, turrets,
 // materials and colours are interpretations; the roof of Viktoriahuset is read off the aerial photo.
-import { C, paint } from '../../core/landmark-kit.js';
-import { edges, lid, rect } from './facade.js';
+import { paint } from '../../core/landmark-kit.js';
+import { edges, rect } from './facade.js';
 
-const brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step'), plaster = (hex) => paint(hex, 'ochre');
+const brick = (hex) => paint(hex, 'brick'), stone = (hex) => paint(hex, 'step');
 const RED = brick('#9b7f71'), RED_DARK = brick('#75594e'), BUFF = stone('#bdb09a'), TILES_RED = paint('#96523f', 'tile'), ROUGH = paint('#8d857a', 'granite');
 const OAK = paint('#4c3727', 'wood'), OAK_BAR = paint('#694d38', 'wood');
 const IRON = paint('#25292b', 0), SKYLIGHT = paint('#39424b', 0), LAMP = paint('#d2bb88', 'paneLit');

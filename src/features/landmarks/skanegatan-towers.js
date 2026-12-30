@@ -50,7 +50,7 @@ function build(p, f) {
     const walls = WALLS[k], ring = ringOf(walls), h = (top - 0.35 - FOOT) / floors;
     walls.forEach((P, i) => {
       const L = P.len;
-      wall(P, STONE, 0, L, LOW, FOOT); wall(P, RUST, 0, L, FOOT, top);
+      wall(P, STONE, 0, L, LOW, FOOT); wall(P, RUST, 0, L, FOOT, top + 0.14);
       for (const j of range(floors + 1)) ledge(f, P, BAND, 0, L, Y(FOOT + h * j - 0.02), Y(FOOT + h * j + 0.33), 0.14);
       for (const j of range(floors)) {
         const y0 = FOOT + h * j + 0.38, y1 = FOOT + h * (j + 1) - 0.05, rnd = (q) => hash01(k * 7919 + i * 613 + j * 97 + q);
@@ -106,7 +106,7 @@ function build(p, f) {
 }
 
 export default [{
-  name: 'Offices, Skånegatan 1-3', at: [1015, 175], also: [[1020, 145]], origin: [1000, 120], heading: 0, sea: SEA - 0.15, build, fine: true,
+  name: 'Offices, Skånegatan 1-3', at: [1015, 175], also: [[1020, 145]], origin: [1000, 120], heading: 0, sea: SEA - 0.15, build, fine: true, solids: [[[13.9, 27.2], [24.8, 27.2], [24.8, 36.9], [13.9, 36.9]]],
   shops: BAYS.flatMap(([k, side, n, open]) => open.map((i) => { const P = sideOf(k, side), { at } = bay(P, n, i), e = { a: [P(0, 0)[0], P(0, 0)[2]], b: [P(P.len, 0)[0], P(P.len, 0)[2]], len: P.len, n: [P.n[0], P.n[2]] };
     return counter(e, [0, 2, 3].map(at), at(1), Y(FOOT - 0.6), Y(FOOT), false, { y: Y(FOOT - 0.3), out: 0.1 }); })),
 }];

@@ -27,6 +27,7 @@ const PIECES = [
   { top: 14, roof: CREAM, ring: at([[984.4, 398.5], [986.5, 393.4], [988.4, 394.1], [991.5, 395.3], [1004.5, 414.5], [1022, 437.8], [1046, 420], [1047.5, 422.7], [1044.6, 424.9], [1045.1, 425.5], [1020.6, 444.8]]) },
   { top: 9.26, roof: GREEN, ring: at([[1020.4, 370.5], [1044.1, 367.1], [1047.3, 389.3], [1042.5, 401.1], [1039, 399.5], [1043.3, 388.8], [1043, 386.8], [1038.3, 386.7], [1035.2, 386.1], [1031.6, 384.5], [1029.9, 383.6], [1028, 386.2], [1025, 383.6], [1022.6, 380.9], [1020.6, 377.6], [1019.5, 375.1], [1018.6, 372], [1020.6, 371.5]]), low: true },
 ];
+const SQUARE = at([[1016, 403.2], [1028.6, 413.6], [1020.8, 421], [1009.8, 407.6]]); // planted, in the southern yard
 const inside = (ring, x, z) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [d, e] = ring[j]; if (b > z !== e > z && x < ((d - a) * (z - b)) / (e - b) + a) c = !c; } return c; };
 const topAt = (x, z) => { const p = PIECES.find((q) => inside(q.ring, x, z) && !(q.hole && inside(q.hole, x, z))), y = PIECES.find((q) => q.low && inside(q.ring, x, z)); return (p ?? y)?.top ?? 0; };
 /** Walls that show: each edge cut where a neighbour's corner lies on it, from the neighbour's roof (0: the ground) up. */
@@ -71,10 +72,10 @@ function office(p, f, drop, ground) {
   const [N, M, S, V] = [33.1, 26.7, 23.14, 17];
   rows([1000, 360.2], [1053, 352.3], 5, 1.75, N, 3); rows([1027, 353.9], [1052, 350.2], 1, 1.7, N, 9);
   strip(CREAM, [981, 373.1], [1055, 362], 5, M + 0.03, 0, 0.995); for (const [a, b] of [[0.33, 0.47], [0.52, 0.68], [0.7, 0.86], [0.87, 0.96]]) strip(CELLS, [981, 373.7], [1055, 362.6], 3.4, M + 0.09, a, b); strip(CELLS, [981, 374.4], [1055, 363.3], 1, M + 0.09, 0.03, 0.27);
-  rows([985, 379.8], [1003, 387.2], 4, 1.4, M, 21); rows([1004, 387.8], [1044, 404.3], 3, 1.5, M, 33); rows([1057.5, 368], [1059.2, 390], 4, 2.4, M, 41);
+  rows([985, 379.8], [1003, 387.2], 3, 1.4, M, 21); rows([1004, 387.8], [1044, 404.3], 3, 1.5, M, 33); rows([1057.5, 368], [1059.2, 390], 4, 2.4, M, 41);
   for (const [a, b] of [[0.06, 0.16], [0.21, 0.46], [0.49, 0.71], [0.74, 0.97]]) strip(CELLS, [986.2, 386.6], [1049.5, 412.6], 3.2, S + 0.06, a, b);
   for (const [a, b] of [[0.03, 0.24], [0.31, 0.6], [0.62, 0.88]]) strip(CELLS, [1063.2, 391], [1057.9, 350], -3.4, S + 0.06, 1 - b, 1 - a);
-  rows([1027, 432.2], [1045.4, 418.4], 2, 1.5, V, 55); strip(CELLS, [1031.6, 433.4], [1041.5, 426], 2.2, 13.56);
+  rows([1027, 432.2], [1045.4, 418.4], 1, 1.5, V, 55); strip(CELLS, [1031.1, 432.7], [1041, 425.3], 2, 13.56);
   for (const [x, z, s, w, h] of [[985, 367.5, N, 1.4, 1.1], [1004, 358, N, 1.5, 1], [1011, 357, N, 1.5, 1], [1015, 356.4, N, 1.5, 1], [1022, 355.3, N, 1.5, 1], [1043.5, 357.5, N, 1.7, 1], [1050, 382, M, 2, 1.4], [1053.3, 378, M, 2.6, 1.5], [1052.6, 400.5, M, 1.5, 1.2], [1033, 400.3, M, 1.3, 1], [1009, 416, V, 1.6, 0.9], [1031.5, 428, V, 1.6, 0.9]]) p.box(w, h, w, WHITE, x - O[0], Y(s) + h / 2, z - O[1]);
   // Machines behind a screen on the northern end.
   for (const [a, b, h] of [[[1025.6, 348.6], [1051.6, 344.7], 1.6], [[1025.6, 348.6], [1026.2, 352], 1.6], [[1051.6, 344.7], [1052.2, 348.2], 1.6], [[1026.2, 352], [1052.2, 348.2], 1.2]]) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], A = at([a])[0]; for (const s of [1, -1]) field(f, board(A, u, [u[1] * s, -u[0] * s]), STEEL, 0, l, Y(N), Y(N + h)); }
@@ -82,12 +83,14 @@ function office(p, f, drop, ground) {
   // The round house in the northern yard, against the corner of its two wings.
   { const c = [1043, 368.6], q = range(9).map((i) => { const a = Math.PI - (i * Math.PI) / 16; return [c[0] + 15 * Math.cos(a) - O[0], c[1] + 13 * Math.sin(a) - O[1]]; }), s = 11.4, m = at([c])[0]; over(f, PALE, [m, ...q], s); const line = [m, ...q, m]; for (let i = 0; i + 1 < line.length; i++) { const [a, b] = [line[i], line[i + 1]], n = [a[1] - b[1], 0, b[0] - a[0]], k = n[0] * (a[0] - m[0]) + n[2] * (a[1] - m[1]); const out = i && i < line.length - 2 ? (k < 0 ? n.map((v) => -v) : n) : i ? [1, 0, 0] : [0, 0, -1]; f.quad(PALE, [a[0], Y(8.7), a[1]], [b[0], Y(8.7), b[1]], [b[0], Y(s), b[1]], [a[0], Y(s), a[1]], out); } }
   // The planted square in the southern yard: low walls round earth.
-  { const q = at([[1016, 403.2], [1028.6, 413.6], [1020.8, 421], [1009.8, 407.6]]), s = Math.max(...q.map(([x, z]) => ground(x, z))) + SEA + 0.75; over(f, GREEN, q, s - 0.12); q.forEach((a, i) => { const b = q[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], P = board(a, u, [u[1], -u[0]]); field(f, P, CONCRETE, -0.2, l + 0.2, Y(LOW), Y(s), 0.2); f.quad(CONCRETE, P(-0.2, Y(s), 0.2), P(l + 0.2, Y(s), 0.2), P(l, Y(s), 0), P(0, Y(s), 0), UP); kerb(f, P, CONCRETE, 0, l, Y(s - 0.14), Y(s)); }); }
+  { const q = SQUARE, s = Math.max(...q.map(([x, z]) => ground(x, z))) + SEA + 0.75; over(f, GREEN, q, s - 0.12); q.forEach((a, i) => { const b = q[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], P = board(a, u, [u[1], -u[0]]); field(f, P, CONCRETE, -0.2, l + 0.2, Y(LOW), Y(s), 0.2); f.quad(CONCRETE, P(-0.2, Y(s), 0.2), P(l + 0.2, Y(s), 0.2), P(l, Y(s), 0), P(0, Y(s), 0), UP); kerb(f, P, CONCRETE, 0, l, Y(s - 0.14), Y(s)); }); }
 }
 
 // The car park: a deck of sand-coloured slabs with a white-topped rim, open storeys below it. The rim's height is the base map's at every corner.
 const RIM = [[1026.5, 452.8, 18.3], [1053.7, 431.6, 17.4], [1072.2, 455.4, 17.4], [1068.5, 458.6, 17.4], [1074.1, 465.8, 17], [1075.2, 468.1, 17], [1075, 471.7, 17], [1073.4, 473.9, 17.6], [1069.3, 477.5, 17.9], [1076.7, 489.4, 17.9], [1072.3, 493, 17.9], [1078.2, 500.5, 17.9], [1079.3, 503, 17.9], [1078.9, 505.5, 17.9], [1077.3, 507.9, 17.9], [1072.4, 512.1, 17.9]].map(([x, z, s]) => [x - O[0], z - O[1], s]);
 const TOPDECK = 16.6;
+const STAIRS = [[1031.3, 452.2, 5.4, 4, -0.66], [1071.8, 476.2, 6, 4, -0.66], [1075.4, 510.6, 5.4, 4, -0.66]]; // middle, width, depth, turn
+const stairRing = ([x, z, w, d, turn]) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [x - O[0] + (i * w * Math.cos(turn) - j * d * Math.sin(turn)) / 2, z - O[1] + (i * w * Math.sin(turn) + j * d * Math.cos(turn)) / 2]);
 function deck(p, f, drop, ground) {
   const g = f.fine ?? f, ring = RIM.map(([x, z]) => [x, z]), S5 = Y; over(f, DECK, ring, TOPDECK);
   RIM.forEach((a, i) => {
@@ -109,13 +112,13 @@ function deck(p, f, drop, ground) {
   rowOf([1055, 434], [1071.3, 455], 1, [0, 1, 3], 11); rowOf([1032, 458.6], [1070.5, 508.4], -1, [0, 2, 3, 5, 7, 11, 14, 17, 20, 21, 24, 26], 31); rowOf([1045, 447], [1067.5, 476.5], 1, [0, 2, 4, 5, 7], 71); rowOf([1045, 447], [1067.5, 476.5], -1, [3, 13], 91); rowOf([1070, 479], [1076, 488.6], 1, [0], 101);
   { const a = [45, 47], b = [68.3, 77.4], L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], P = board([a[0] + u[1] * -0.1, a[1] + u[0] * 0.1], u, [u[1], -u[0]]); ledge(f, P, CONCRETE, 0, L, y, y + 0.9, 0.2); field(f, P, CONCRETE, 0, L, y, y + 0.9); kerb(f, P, CONCRETE, 0, L, y, y + 0.9); for (const t of [0.4, 12, 24, 36]) { const [x, , z] = P(t, 0, 0.1); p.box(0.1, 5, 0.1, STEEL, x, y + 2.5, z); p.box(0.9, 0.1, 0.25, STEEL, x, y + 5, z); } }
   // The stair houses with their hipped roofs of pale sheet.
-  for (const [x, z, w, d, turn] of [[1031.3, 452.2, 5.4, 4, -0.66], [1071.8, 476.2, 6, 4, -0.66], [1075.4, 510.6, 5.4, 4, -0.66]]) {
+  for (const [x, z, w, d, turn] of STAIRS) {
     const cos = Math.cos(turn), sin = Math.sin(turn), q = (i, j, h) => [x - O[0] + i * cos - j * sin, h, z - O[1] + i * sin + j * cos], c = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]], n = [[0, -1], [1, 0], [0, 1], [-1, 0]];
     c.forEach((a, i) => { const b = c[(i + 1) % 4], o = q(0, 0, 0), m = q(...n[i], 0).map((v, k) => v - o[k]); f.quad(CONCRETE, q(...a, Y(LOW)), q(...b, Y(LOW)), q(...b, y + 2.6), q(...a, y + 2.6), m); f.tri(SHEET, q(a[0] * 1.08, a[1] * 1.08, y + 2.6), q(b[0] * 1.08, b[1] * 1.08, y + 2.6), q(0, 0, y + 3.9), [m[0], 1, m[2]]); });
   }
 }
 
 export default [
-  { name: 'Offices, Bohusgatan', at: [1030, 392], origin: O, heading: 0, sea: SEA - 0.15, fine: true, build: office },
-  { name: 'Car park, Skånegatan', at: [1040, 470], also: [[1070, 495]], origin: O, heading: 0, sea: SEA - 0.15, fine: true, open: true, unplanted: true, build: deck },
+  { name: 'Offices, Bohusgatan', at: [1030, 392], origin: O, heading: 0, sea: SEA - 0.15, fine: true, open: true, unplanted: true, solids: [...PIECES.map((q) => q.ring), SQUARE], build: office },
+  { name: 'Car park, Skånegatan', at: [1040, 470], also: [[1070, 495]], origin: O, heading: 0, sea: SEA - 0.15, fine: true, solids: [RIM.map(([x, z]) => [x, z]), ...STAIRS.map(stairRing)], build: deck },
 ];
