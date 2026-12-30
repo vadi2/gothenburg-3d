@@ -67,6 +67,7 @@ import { isLattice } from '../bridges/lattice-place.js';
 import { addKampe, drawKampe, isKampe, kampeBaluster } from '../bridges/kampe.js';
 import { addVasa, drawVasa, isVasa, stoneTop, vasaGeometries } from '../bridges/vasa.js';
 import { byShed } from '../landmarks/moat-boat.js';
+import { HOLE as STAIR_HOLE, openShore } from '../landmarks/lion-steps.js';
 import { LEVEL, crossesStreet, streetsBeside } from '../bridges/streets-beside.js';
 import { leans, HEADROOM, HIGH, PATHS, PIER, STEP_DOWN, feet, fits, isJetty, layWedges, openPlan, packPlan, onwards } from '../bridges/plan.js';
 import { endWalls, isSolid } from '../bridges/passages.js';
@@ -224,7 +225,7 @@ export default {
     }
     landSupports(decks.filter((d) => d.land), structure, columns, inWater);
     const rocks = new Soup(THREE), stones = [], bollards = [], granitePosts = [], tubePosts = [], chains = new Soup(THREE);
-    planEdges(shore, segments); planMoat(shore, landuse);
+    openShore(shore); planEdges(shore, segments); planMoat(shore, landuse);
     for (const e of shore.edges) {
       e.side = stonesAt(e.mx, e.mz) ? 'stones' : eriksbergShore(e.mx, e.mz) ?? frihamnenShore(e.mx, e.mz) ?? e.side;
       if (e.side === 'slope') e.edge = null;
@@ -258,8 +259,11 @@ export default {
     drawCorner(structure, ground, low, low - 0.45);
     ctx.addCollider(Float64Array.from(EDGE), 'sunk'); // to everyone else it is SHUT, see above
     // terrain-grass.js looks from above where grass may grow, and takes a hole for green: a sheet only it can see, in the blue of water, keeps it off.
-    const spots = [], corner = (i) => [HOLE[2 * i], ground(HOLE[2 * i], HOLE[2 * i + 1]) + 1, HOLE[2 * i + 1]];
-    for (let i = 2; i < HOLE.length / 2; i++) spots.push(...corner(0), ...corner(i - 1), ...corner(i));
+    const spots = [];
+    for (const hole of [HOLE, STAIR_HOLE]) {
+      const corner = (i) => [hole[2 * i], ground(hole[2 * i], hole[2 * i + 1]) + 1, hole[2 * i + 1]];
+      for (let i = 2; i < hole.length / 2; i++) spots.push(...corner(0), ...corner(i - 1), ...corner(i));
+    }
     spots.push(...noGrass(ground));
     drawShoreDeck({ quad: (...q) => spots.push(...q.slice(0, 9), ...q.slice(0, 3), ...q.slice(6, 12)) }, ground); // nor does it grow through concrete
     const sheet = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: new THREE.Color(0, 0, 9), side: THREE.DoubleSide, depthTest: false, depthWrite: false }));
