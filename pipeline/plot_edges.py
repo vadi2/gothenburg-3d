@@ -241,16 +241,42 @@ def cells(g, more=0):
     return [(i, j) for i in range(x0 - more, x1 + more + 1) for j in range(y0 - more, y1 + more + 1)]
 
 
-def once(lines, apart):
-    """The survey draws walls and many hedges twice, once for each side: what runs within `apart` metres of a longer line is left out."""
+def once(lines, apart, meet=False):
+    """The survey draws walls and many hedges twice, once for each side: what runs within `apart` metres of a longer line is left out.
+    That also takes the last `apart` metres of a line that only ends on another, or crosses it: meet gives them back."""
     kept, tree = [], {}
     for g in sorted(lines, key=lambda g: (-g.length, g.coords[0])):
         near = {id(k): k for c in cells(g, 1) for k in tree.get(c, ()) if k.dwithin(g, apart)}
-        for p in pieces([g.difference(shapely.union_all(list(near.values())).buffer(apart))]) if near else [g]:
+        others = shapely.union_all(list(near.values()))
+        for p in pieces([g.difference(others.buffer(apart))]) if near else [g]:
+            if near and meet:
+                p = meeting(p, g, others, apart)
             kept.append(p)
             for cell in cells(p):
                 tree.setdefault(cell, []).append(p)
     return kept
+
+
+def meeting(p, g, others, apart, step=0.05):
+    """The piece p of g, each end that was cut off beside `others` taken on along g for as long as it comes nearer to them: up to the line it ends on, or to the corner from where it runs beside it."""
+    points = list(p.coords)
+    for _ in range(2):
+        d, far = g.project(shapely.Point(points[-1])), others.distance(shapely.Point(points[-1]))
+        way = 1 if g.project(p.interpolate(p.length - step if points[-1] == p.coords[-1] else step)) < d else -1
+        tail = []
+        while abs(far - apart) < 0.02 or tail:
+            d += way * step
+            if not 0 <= d <= g.length and g.is_closed:
+                d %= g.length
+            q = g.interpolate(min(g.length, max(0, d)))
+            if (now := others.distance(q)) > far - step / 5:
+                break
+            tail.append(q.coords[0])
+            far = now
+        if tail:
+            points += list(shapely.LineString([points[-1], *tail]).simplify(0.02).coords)[1:]
+        points.reverse()
+    return shapely.LineString(points).simplify(0.02)
 
 
 def scanned(w, s, e, n):
@@ -389,7 +415,7 @@ def district(raw, out, name, land, houses, survey, next_door):
         lines = cut(lines, land & gardens if kind == "fence" and setting in (VILLAS, CLEARED) else land, True)
         if kind == "fence":
             lines = cut(lines, shapely.union_all([shapely.Polygon(np.reshape(o, (-1, 2))) for o in OWN_FENCES]) | WHITE_WALLS, False)
-        lines = once(cut([g.simplify(0.2) for g in lines], walls_of_houses | LEFT_OUT, False), APART.get(name, 0.8))
+        lines = once(cut([g.simplify(0.2) for g in lines], walls_of_houses | LEFT_OUT, False), APART.get(name, 0.8), setting == INNER)
         if kind == "fence" and setting in (VILLAS, CLEARED):  # on top of a wall it would stand in the middle of the stones
             lines = cut(lines, shapely.union_all(data["wall"]).buffer(0.5), False)
         data[kind] = cut(lines, elsewhere[kind], False)

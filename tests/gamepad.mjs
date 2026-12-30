@@ -37,7 +37,7 @@ try {
     window.__unplug = () => { pad.connected = false; };
   });
   await startUndrawn(page); // input logic needs no pixels: draw only for the screenshots
-  await page.goto(`http://localhost:${PORT}/?t=19.25&only=roads,gamepad`, { waitUntil: 'commit' });
+  await page.goto(`http://localhost:${PORT}/?t=19.25&only=roads,gamepad,audio`, { waitUntil: 'commit' });
   await gameReady(page);
   await page.evaluate(() => {
     const { ctx } = window.__game;
@@ -84,6 +84,12 @@ try {
 
   await page.keyboard.down('KeyW'); await play(1); a = await state(); await page.keyboard.up('KeyW');
   check('keyboard still works, with its own help', a.speed > 2 && a.help && !a.pad, a.speed.toFixed(1));
+
+  // The clue hunt listens to these three keys; its own test is clue-hunt.mjs.
+  await page.evaluate(() => { window.__keys = []; addEventListener('keydown', (e) => window.__keys.push(e.code)); });
+  for (const button of [4, 11, 9]) { await pad({ [button]: 1 }, undefined, 0.1); await pad({}, undefined, 0.1); }
+  const keys = await page.evaluate(() => window.__keys.join(' '));
+  check('LB, the right stick pressed and Menu: this is it, a hint, the album', keys === 'KeyX KeyI KeyJ', keys);
 
   // A large picture over the city (public/updates/viewer.js) is a dialog.
   const dialog = (open) => page.evaluate((on) => { if (on) document.body.append(Object.assign(document.createElement('dialog'), { id: 'over' })); const d = document.getElementById('over'); if (on) d.showModal(); else { d.close(); d.remove(); } }, open);
