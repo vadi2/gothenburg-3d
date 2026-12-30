@@ -2,7 +2,7 @@
 
 For T39. Source: the city museum's report of April 2020 ([kungsladugard-report] in [photos.md](photos.md)), with today's photos from the street; the number after "p" is the page.
 (p) = seen on a photo, (o) = seen on the aerial photo of 2025, (w) = written there, (a) = assumed. Colours are read off the photos, in the shade where nothing else is said.
-**Built on 30 December (T39)**: the ten rows home by home, Skytteskogen, Lundgrens minne and the two houses at the street's southern end (`src/buildings/districts/kungsladugardsgatan.js`, `sandarna.js`, `majorna-solar.js`). Still missing: the strips of red sheet between the homes' roofs, their small dormers, and the shop windows of the shop house. Which home has which wall colour is a guess, and so is which of Skytteskogen's houses are yellow.
+**Built on 30 December (T39)**: the ten rows home by home, Skytteskogen, Lundgrens minne and the two houses at the street's southern end (`src/buildings/districts/kungsladugardsgatan.js`, `sandarna.js`, `majorna-solar.js`). Still missing: the strips of red sheet between the homes' roofs and their small dormers. Which home has which wall colour is a guess, and so is which of Skytteskogen's houses are yellow.
 The other looks are in `src/buildings/districts/egnahem.js` and `sandarna.js`; what those files call "not known" is answered here as far as the photos go.
 In Standard on 713d4f77 the street, the trees, Sundhagsgatan's brown and yellow villas and Svaleboplatsen's cream-yellow blocks are right; the largest differences are rows 108 to 111 of [worst-first.md](worst-first.md).
 

@@ -36,11 +36,11 @@ vec2 folded(vec3 n) {
 /** After the features' own work on the light. */
 const READ_OFF = /* glsl */`
 {
-  vec3 plain = max(diffuseColor.rgb, vec3(0.0)), own = max(plain, vec3(1e-4));
   vec3 lit = max(outgoingLight, vec3(0.0));
   float open = 1.0, rough = 0.9, metal = 0.0, mirror = 0.0;
-  vec3 light_ = vec3(0.0), facing_, flat_;
+  vec3 light_ = vec3(0.0), plain, facing_, flat_;
   #ifdef G_LIT
+    plain = max(plain_, vec3(0.0)); vec3 own = max(plain, vec3(1e-4));
     // (without three's own shine, painted environment among it: that is traced)
     vec3 rest = max(lit - max(totalEmissiveRadiance, vec3(0.0)) - reflectedLight.directSpecular - reflectedLight.indirectSpecular, vec3(0.0)), even = max(reflectedLight.indirectDiffuse + reflectedLight.directDiffuse, vec3(0.0));
     open = clamp(dot(even, vec3(1.0)) / dot(own, vec3(1.0)), 0.0, 1.0);
@@ -95,7 +95,9 @@ directLight.color = vec3( 0.0 ); directLight.direction = vec3( 0.0, 1.0, 0.0 ); 
 float openSky = 1.0;
 vec3 irradiance = vec3( PI ), iblIrradiance = vec3( 0.0 ), radiance = vec3( 0.0 ), clearcoatRadiance = vec3( 0.0 );
 vec3 lampLight = vec3( 0.0 );
-reflectedLight.indirectDiffuse += diffuseColor.rgb;
+// The colour as three.js lights it. What features add to it later is no colour: the ground says so to sky-wet.js that it soaks up rain, by 0.1 more green (terrain.js).
+vec3 plain_ = diffuseColor.rgb;
+reflectedLight.indirectDiffuse += plain_;
 `;
 
 /** ShaderChunk: three's chunks as the features have changed them. Returns those to put in their place. */

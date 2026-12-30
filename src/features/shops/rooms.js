@@ -31,12 +31,14 @@ const STANDS = { bikes: [0, 3, 1.3, 0.55, 1], clothes: [1, 6, 1.05, 0.55, 5], sh
   waiting: [16, 2, 2, 1, 1], // a reception desk and two armchairs
   ...Object.fromEntries(['cafe', 'dining', 'booths', 'kitchen', 'counter'].map((n) => [n, [TABLES, 2, 2.1, 1, 2]])) }; // laid tables, all alike in one shop (none in front of the photo `cafe`, see shopStand)
 const STAGED = Object.keys(STANDS).filter((n) => STANDS[n][3] < 1); // with a low stage behind the glass
+const DESERTED = ['gym', 'kitchen'], SEATED = ['cafe', 'dining', 'booths', 'counter', 'taps']; // where nobody stands about, and where fewer do: most sit at the tables
 const COLUMNS = 4, ROWS = Math.ceil((names.length + GUESTS + 2) / COLUMNS);
 const LOW = Math.sin(72 * Math.PI / 180), SPAN = LOW + Math.sin(45 * Math.PI / 180); // as in shop_rooms.py
 const f = (n) => n.toFixed(4);
+const maskOf = (trades) => trades.reduce((m, n) => m | 1 << FRONTS.indexOf(n), 0);
 
-/** shopPhoto(k, o, d, w): colour of the photographed room k where the ray `d` from `o` on the glass ends; false if there is none. */
-export const PHOTO = `uniform sampler2D shopPhotos; uniform float shopPhotoOn;
+/** shopPhoto(k, o, d, w): colour of the photographed room k where the ray `d` from `o` on the glass ends, and how many metres behind the glass its back wall is, or the thing before it (deep); false if there is none. */
+export const PHOTO = `uniform sampler2D shopPhotos, shopFolk; uniform float shopPhotoOn;
 const int PHOTO_OF[${FRONTS.length * CHOICES}] = int[${FRONTS.length * CHOICES}](${FRONTS.flatMap((n) => Array.from({ length: CHOICES }, (_, i) => names.indexOf(PHOTOS[n]?.[i % PHOTOS[n].length] ?? n))).join(', ')});
 const vec4 SPACE_OF[${names.length}] = vec4[${names.length}](${names.map((n) => `vec4(${SPACES[n].map(f).join(', ')})`).join(', ')});
 #ifdef SHOP_SHARP
@@ -61,8 +63,8 @@ bool shopBehind(vec2 cell, vec4 s, float solid, vec3 h, out float is, out float 
 }
 /** Which photo is behind the glass; -1: none. choice: the shop's own number, below CHOICES. */
 int shopPhotoOf(int room, int choice) { return PHOTO_OF[room * ${CHOICES} + choice]; }
-bool shopPhoto(int k, vec3 o, vec3 d, float w, out vec3 c) {
-  c = vec3(0.0);
+bool shopPhoto(int k, vec3 o, vec3 d, float w, out vec3 c, out float deep) {
+  c = vec3(0.0); deep = 0.0;
   if (k < 0 || shopPhotoOn < 0.5) return false;
   vec4 s = SPACE_OF[k];
   vec3 p = vec3(o.x - 0.5 * w, o.y - 0.44 - s.z, 0.0); // from the lens, which stood in the middle just behind the glass
@@ -72,6 +74,7 @@ bool shopPhoto(int k, vec3 o, vec3 d, float w, out vec3 c) {
   vec3 walls = vec3(away.x > 0.0 ? s.x : -s.x, away.y > 0.0 ? s.w : -s.z, s.y), t = (walls - p) / away;
   float far = min(t.x, min(t.y, t.z));
   vec2 cell = vec2(float(k % ${COLUMNS}), float(${ROWS - 1} - k / ${COLUMNS})), at = shopCell(p + away * far);
+  deep = s.y; // not where the ray meets a side wall: that would cut people through in a narrow room
   vec2 gx = dFdx(at) / SHEET, gy = dFdy(at) / SHEET; // on the walls, for at the edge of a thing the place jumps
   float solid = 1.0 - smoothstep(0.02, 0.03, fwidth(o.y)); // things come away from the wall as one gets nearer, without a jump
   if (solid > 0.0) { // go along the ray until something in the room is in the way
@@ -91,6 +94,7 @@ bool shopPhoto(int k, vec3 o, vec3 d, float w, out vec3 c) {
           float mid = 0.5 * (from + to);
           if (shopBehind(cell, s, solid, p + away * mid, is, seen)) to = mid; else from = mid;
         }
+        deep = away.z * to;
         // Did the ray slip behind an outline? What is there the camera did not see: go on with what is beside it, instead of with the thing itself.
         vec2 there = shopCell(p + away * to), along = there - shopCell(p + away * max(to - 0.05 * far, 0.0));
         along *= 0.006 / max(length(along), 1e-5);
@@ -107,8 +111,32 @@ bool shopPhoto(int k, vec3 o, vec3 d, float w, out vec3 c) {
 vec3 shopStage(int room, vec3 o, vec3 d, vec2 door, vec3 c) {
   float z = d.y < 0.0 ? (0.4375 - o.y) / d.y * d.z : -1.0;
   float x = o.x + d.x * z / d.z;
-  if ((${STAGED.reduce((m, n) => m | 1 << FRONTS.indexOf(n), 0)} >> room & 1) == 0 || z < 0.0 || z > 1.1 || (x > door.x && x < door.y)) return c;
+  if ((${maskOf(STAGED)} >> room & 1) == 0 || z < 0.0 || z > 1.1 || (x > door.x && x < door.y)) return c;
   return vec3(0.27, 0.25, 0.225) * (1.0 - 0.3 * z) * (z > 1.07 ? 0.45 : 1.0);
+}
+float shopDraw(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+/** People who stand about in the shop, none further behind the glass than deep: in two rows, now and then one, each of them another. shop: a whole number of its own. Times its alpha.
+    They stand little above the threshold (0), or their heads are over the door; at tables, which stand on 0.44, a little higher. */
+vec4 shopPeople(int room, float deep, vec3 o, vec3 d, float shop, vec2 gx, vec2 gy) {
+  if ((${maskOf(DESERTED)} >> room & 1) == 1) return vec4(0.0);
+  bool seated = (${maskOf(SEATED)} >> room & 1) == 1;
+  vec4 all = vec4(0.0);
+  float busy = seated ? 0.2 : 0.42, ground = seated ? 0.24 : 0.06;
+  for (int row = 0; row < 2; row++) {
+    float z = row == 0 ? 1.6 : 2.4, every = row == 0 ? 1.7 : 1.5;
+    if (z > deep) break;
+    vec2 at = (o + d * (z / d.z)).xy;
+    float n = floor(at.x / every), own = shop + n * 7.0 + float(row) * 131.0, y = (at.y - ground) / 2.0;
+    if (y < 0.004 || y > 0.99 || shopDraw(own) > busy) continue;
+    float x = (at.x - (n + 0.5) * every - (shopDraw(own + 0.3) - 0.5) * (every - 0.8)) / 0.8;
+    if (abs(x) > 0.49) continue;
+    if (shopDraw(own + 0.6) > 0.5) x = -x;
+    float who = mod(shop + n * 5.0 + float(row) * 2.0, 16.0); // of two rows of eight
+    vec2 k = vec2(1.0 / 6.4, 1.0 / 4.0);
+    vec4 one = textureGrad(shopFolk, (vec2(mod(who, 8.0), 1.0 - floor(who / 8.0)) + vec2(0.5 + x, y)) / vec2(8.0, 2.0), gx * k, gy * k);
+    all += (1.0 - all.a) * one.a * vec4(one.rgb, 1.0);
+  }
+  return all;
 }
 /** What stands in front of a photographed room: on each side of the doorway (door: from, to) as many as there is room for, none of them stretched. open: there are guests at two of three tables. gx, gy: how o changes from one pixel to the next. */
 vec4 shopStand(int room, int photo, vec3 o, vec3 d, float w, vec2 door, bool open, vec2 gx, vec2 gy) {
@@ -146,7 +174,16 @@ export function loadPhotos(ctx, uniforms) {
     uniforms.on.value = 1;
     ctx.mark(sharp ? 'shopPhotosSharp' : 'shopPhotos');
   };
+  const folk = (file, anisotropy, sharp) => async ({ texture }) => {
+    const t = await texture(file, { srgb: true, anisotropy });
+    if (uniforms.folk.value && !sharp) { t.dispose(); return; }
+    ctx.renderer.initTexture(t);
+    uniforms.folk.value?.dispose();
+    uniforms.folk.value = t; // until then all of it is transparent: nobody there
+  };
   // Cinematic has a queue of some 25 MB before its sharp photos: until then it shows those of Standard, instead of drawn rooms.
   ctx.later('shop rooms', show('shops/rooms.webp', 2, false), { standard: true, first: true });
   ctx.later('sharp shop rooms', show('cinematic/shops/rooms.webp', 8, true));
+  ctx.later('shop people', folk('shops/people.webp', 2, false), { standard: true, first: true });
+  ctx.later('sharp shop people', folk('cinematic/shops/people.webp', 8, true));
 }
