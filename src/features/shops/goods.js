@@ -1,13 +1,15 @@
 // Goods a shop puts out by its wall: crates of fruit, rails of clothes, boxes of books, tables with crockery, toys or baskets.
 // Where they stand is decided once (goodsOf); drawing is part of the mesh of what stands on the pavement and is cleared away at closing time.
 import { hash01 } from '../../core/geo.js';
+import { plantStand } from './flowers.js';
 
 /** What each type of shop puts out, and how many of them do: in an old house, and elsewhere. */
 const OUT = {
   livs: [['crates', 'crates'], 0.95, 0.85], second: [['rail', 'crockery'], 0.95, 0.7], mode: [['rail'], 0.6, 0],
-  bok: [['books', 'books'], 0.9, 0.6], leksaker: [['toys'], 0.8, 0.4], jarn: [['baskets', 'pots'], 0.8, 0.45], galleri: [['crockery'], 0.5, 0],
+  bok: [['books', 'books'], 0.9, 0.6], leksaker: [['toys'], 0.8, 0.4], jarn: [['baskets', 'pots'], 0.8, 0.45], galleri: [['crockery'], 0.5, 0], blommor: [['plants', 'plants'], 0.95, 0.9],
 };
-const LONG = 1.5, MID = 0.52, DEEP = 0.27; // m: length along the wall, distance of the middle from it, half the depth
+export const LONG = 1.5;
+const MID = 0.52, DEEP = 0.27; // m: length along the wall, distance of the middle from it, half the depth
 export const FOOT = [[-0.55, 0, 0.55, 0, 0.28]];
 
 /** The spots this shop would like: [{ sort, u, d, seed }], clear of its door. */
@@ -43,6 +45,7 @@ function table({ t, u, d, y, r, of, on, kinds }, cloth) {
 }
 
 const SORTS = {
+  plants: (o) => plantStand(o, LONG),
   /** Two rows of crates on a slanting stand, the back row higher. */
   crates({ t, u, d, y, r, of, on, kinds, drum }) {
     const wood = of(TIMBER, 'wood');
