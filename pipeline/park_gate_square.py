@@ -11,6 +11,7 @@ import json, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
 import pack
 from build_city import dm
+from crossing_marks import KEYS
 
 # x east and z south of Gustaf Adolfs torg, m: along the street, the old edge of the square, round the lawn, down the eastern side of the walk and back under its edge, across the end of the walk.
 GATE = [(-923.8, 1860.2), (-920, 1856.8), (-913, 1857.7), (-903.8, 1863), (-897.5, 1867.5), (-891.9, 1870.6), (-888.2, 1877.6), (-910.5, 1872), (-911.5, 1877.4), (-913.5, 1884.1),
@@ -29,11 +30,12 @@ def main(data):
 
     path = data / "furniture.json"
     layer = json.loads(path.read_text(encoding="utf-8"))
-    red = layer["points"]["red_crossing"]
-    at = next((i for i in range(0, len(red), 2) if tuple(red[i:i + 2]) == CROSSING), None)
-    if at is not None:
-        del red[at:at + 2]
-        pack.write_layer(path, layer)
+    for key in KEYS:  # after a new build all crossings are in the first list, until crossing_marks.py has sorted them
+        points = layer["points"].get(key, [])
+        at = next((i for i in range(0, len(points), 2) if tuple(points[i:i + 2]) == CROSSING), None)
+        if at is not None:
+            del points[at:at + 2]
+            pack.write_layer(path, layer)
 
 
 if __name__ == "__main__":
