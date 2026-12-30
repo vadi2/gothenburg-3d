@@ -45,7 +45,7 @@ export const around = (p, { x, z, n }, sides) => {
 /** Street level that follows a slope: shop window from the footway to `top` where there is room for one, less where the ground rises. */
 function shop(p, F, t, w, top, o, foot = 0.5) {
   const g = p.ground(...at(F.e, t)), y = Math.max(foot, g + 0.45);
-  if (top - y > 0.55) F.window(t, y, top - y < 1.2 ? Math.min(w, 1.1) : w, top - y, { bars: [w > 1.6 ? 1 : 0, 0], lit: 0.85, fw: 0.09, ...o });
+  if (top - y > 0.55) F.window(t, y, top - y < 1.2 ? Math.min(w, 1.1) : w, top - y, { bars: [w > 1.6 ? 1 : 0, 0], lit: 0.85, fw: 0.09, ...o, shop: top - y > 1.5 });
 }
 const cellar = (p, F, t, top, o) => { const g = p.ground(...at(F.e, t)), y = Math.max(0.5, g + 0.3); if (top - y > 0.35) F.window(t, y, 0.8, Math.min(0.6, top - y), { fw: 0.05, out: 0.02, bars: [0, 0], glass: IRON, door: false, ...o }); };
 
