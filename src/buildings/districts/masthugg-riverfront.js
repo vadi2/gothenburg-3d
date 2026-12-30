@@ -41,10 +41,10 @@ const PARKED = [ // how far each car stands from the west end, row by row
 export const CARS = [{ on: ferry.car(30, 10), way: ferry.south, cars: PARKED.flatMap(([v, ...us]) => us.map((u, i) => ferry.car(u, v + (((i * 7) % 5) - 2) * 0.08))) }];
 
 // The ramp rises from the west end to the bend, between walls, just over the edge that the deck has on all sides, and down again behind it.
-const ramp = frame([-1299, -770.8], [-1270.5, -765.3]), UP = { rise: 3.52, ridge: 1 };
+const ramp = frame([-1299, -770.8], [-1270.5, -765.3]), UP = { rise: 3.6, ridge: 1 };
 const END = [29, -2.8 / 8.1]; // and where it meets the bend, slanting: so far at v = 0, and so much less for every metre outwards
 const lane = (skin, v0, v1, walls) => ramp.quad(skin, [[0, v0], [0, v1], [END[0] + END[1] * v1, v1], [END[0] + END[1] * v0, v0]], { ...UP, walls });
-const OVER_EDGE = ramp.quad('drab', [[END[0] + END[1] * 0.3, 0.3], [END[0] + END[1] * 7.8, 7.8], [35, 6], [35, 0.3]], { rise: 0.74, ridge: 0 });
+const OVER_EDGE = ramp.quad('drab', [[END[0] + END[1] * 0.3, 0.3], [END[0] + END[1] * 7.8, 7.8], [35, 6], [35, 0.3]], { rise: 0.82, ridge: 0 });
 const RAMP = [lane('drab', 0.3, 7.8, 0.02), lane('concrete', 0, 0.3, 1), lane('concrete', 7.8, 8.1, 1)];
 
 // Koffen: bays all round and in the middle, stairs in the corners, no car on the day of the photo.
