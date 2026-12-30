@@ -182,9 +182,11 @@ async function game() { // The whole game, once
   await screenshot(page, { path: `${out}/clue-hunt-album.png` });
   await page.keyboard.press('Escape');
   same('Escape closes the album and nothing else', [await album_(page), await page.evaluate(() => window.__game.ctx.mode)], [null, 'ride']);
-  await page.evaluate(() => document.querySelector('#histories .card button').click());
+  // Another building's story, from its sign or the album: the button leads back.
+  await page.evaluate(async () => { const { histories } = window.__game.ctx, tales = histories.make(await histories.fetch()); tales.tell(tales.place('borsen')); });
+  await page.waitForFunction(() => [...document.querySelectorAll('#clue-hunt .acts button')].some((b) => b.textContent === 'Its story' && b.checkVisibility()), null, { timeout: 300_000 });
   await click(page, 'Its story');
-  same('with the story closed the button is back, and opens it', await page.evaluate(() => document.querySelector('#histories .card:not([hidden]) h2')?.textContent), 'Tyska kyrkan');
+  same('beside the story of another building the button is back, and opens its own', await page.evaluate(() => document.querySelector('#histories .card:not([hidden]) h2')?.textContent), 'Tyska kyrkan');
   await click(page, 'Next clue');
   const second = await placeOf(page);
   check('the next clue', !!second && second !== 'tyska-kyrkan' && (await card(page)).includes(clues.find(({ id }) => id === second).en[0]), second);

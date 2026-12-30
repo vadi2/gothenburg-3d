@@ -34,7 +34,6 @@
 #clue-hunt.found p { margin: 0; text-wrap: balance; }
 #clue-hunt.found .district { margin-top: 6px; font-size: 13px; }
 #clue-hunt.found .acts button:not(.main) { background: #1d2b3818; }
-body:has(#histories .card:not([hidden])) #clue-hunt.found .acts button:not(.main) { display: none; } /* "Its story": it is open already */
 .stamp svg { display: block; width: 100%; }
 @keyframes stamped { 0% { opacity: 0; transform: scale(2.1) rotate(9deg); } 65% { opacity: 1; transform: scale(.95) rotate(-4deg); } 100% { transform: rotate(-3deg); } }
 
