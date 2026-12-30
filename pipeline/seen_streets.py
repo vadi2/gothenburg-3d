@@ -30,6 +30,14 @@ SEEN = [
     {"ends": [(9.9, -421.2), (14.0, -420.5)], "line": [(9.9, -421.2), (23.4, -419.1)], "w": 78, "np": [0, 1]},
     {"ends": [(23.4, -419.1), (33.3, -410.8)], "line": [(23.4, -419.1), (27.5, -416.0), (33.3, -410.8)], "np": [0, 1]},
     {"ends": [(23.4, -419.1), (11.2, -439.0)], "line": [(23.4, -419.1), (21.6, -427.0), (21.4, -435.0), (22.2, -444.0), (24.4, -452.9)], "ow": None, "w": 78, "np": [0, 3]},
+    # Backavägen and Södra Deltavägen: crossroads with signals on open asphalt, the ring of the old roundabout is gone (the ground: seen_ground.py)
+    {"ends": [(-586.4, -1798.2), (-587.3, -1791.3)], "drop": True},
+    {"ends": [(-584.0, -1783.5), (-577.8, -1779.2)], "drop": True},
+    {"ends": [(-577.8, -1779.2), (-565.9, -1802.1)], "drop": True},
+    {"ends": [(-565.9, -1802.1), (-586.4, -1798.2)], "drop": True},
+    {"ends": [(-577.8, -1779.2), (-572.4, -1789.8)], "np": [0, 7]},
+    {"ends": [(-572.4, -1789.8), (-565.9, -1802.1)], "np": [0, 7]},
+    {"ends": [(-586.4, -1798.2), (-572.4, -1789.8)], "np": [0, 3]},
     # Sanna: the footway goes round the preschool's small green pitch, trodden in the grass, not across it (src/yards/school-yards.js)
     {"ends": [(-3258.1, 2430.9), (-3134.5, 2408.5)], "split": (-3173.8, 2425.4)},
     {"ends": [(-3173.8, 2425.4), (-3134.5, 2408.5)], "c": "path",
