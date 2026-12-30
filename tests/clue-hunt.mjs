@@ -366,7 +366,13 @@ async function phone() { // On a phone, where nothing can be stored
   same('in the album of this visit', (await album_(page)).stamps, 1);
   await page.evaluate(() => document.querySelector('#clue-album .shut').click());
   await page.setViewportSize({ width: 844, height: 390 });
-  await click(page, 'Next clue'); await click(page, 'Hint'); await click(page, 'Hint');
+  await click(page, 'Next clue'); await click(page, 'Hint');
+  same('on its side the buttons are in one line', await page.evaluate(() => new Set([...document.querySelectorAll('#clue-hunt .acts button')].map((b) => b.getBoundingClientRect().top)).size), 1);
+  same('and fit beside the rest', await fits(), [true, 0, true]);
+  await page.evaluate(() => { document.getElementById('hud').dataset.pad = 'xbox'; });
+  same('also with the names of a gamepad\'s buttons', await fits(), [true, 0, true]);
+  await page.evaluate(() => { delete document.getElementById('hud').dataset.pad; });
+  await click(page, 'Hint');
   await drawOnce(page);
   await screenshot(page, { path: `${out}/clue-hunt-side.png` });
   same('and it fits on its side', await fits(), [true, 0, true]);

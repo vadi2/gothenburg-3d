@@ -14,11 +14,12 @@ const GROUPS = {
 
 /** How far one is with the district of a clue, and that its theme is complete: [{ text, full }]. */
 export function standing(clue, clues, album) {
-  const lines = ['area', 'theme'].map((by) => {
+  const line = (by) => {
     const [found, all] = progress(clues.filter((c) => c[by] === clue[by]), album), district = GROUPS[by].find(([id]) => id === clue[by])[1](), full = found === all;
-    return { by, full, text: full ? t('{district}: all {all} found', { district, all }) : t('{district}: {found} of {all}', { district, found, all }) };
-  });
-  return lines.filter(({ by, full }) => by === 'area' || full);
+    return { full, text: full ? t('{district}: all {all} found', { district, all }) : t('{district}: {found} of {all}', { district, found, all }) };
+  };
+  const area = line('area'), theme = line('theme');
+  return theme.full ? [area, theme] : [area];
 }
 
 /** The stamp of a found clue, as SVG. */
