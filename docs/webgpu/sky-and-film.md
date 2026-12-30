@@ -19,8 +19,8 @@ One `update` per submit. In a program: `sky.wgsl({ group })` in front of your te
 - JS: `sky.sunColour` (irradiance, for lights), `sky.white` (white balance) and `sky.bias` (stops of exposure more), for the film; `sky.low`, for its meter; `sky.lit`, for the lamps.
 
 Method: Hillaire 2020 (transmittance 256x64, multiple scattering 32x32, sky view 192x108; ozone's red and the whole sky raised a little, see the
-shaders), clouds marched into a 512x512 dome, a 16th per picture (all at once after a jump in time, weather or place), the sky's light as nine spherical
-harmonics, renewed every 8th picture. Costs to watch on a card: `skyLight` 2 texture reads, `airBetween` 1; the cloud pass is 128x128 texels of 40 steps.
+shaders), clouds marched into a 1024x1024 dome, a 64th per picture (after a jump in time, weather or place all of it at once with every second texel each way, sharp within the next 64 to 128 pictures), the sky's light as nine spherical
+harmonics, renewed every 8th picture. Costs to watch on a card: `skyLight` 2 texture reads, `airBetween` 1; the cloud pass is 128x128 texels of at most 96 steps: 32 long ones through the layer, a quarter as long once there is cloud (30 m at the least). Boosting at 30 pictures/s, the ages of the texels show only a trace right overhead.
 
 ## Film
 `const film = await createFilm(device, { format })`; `film.draw(encoder, { light, depth, way, to, width, height, seconds, night, white, low, adapt, shady, fallen, shake, inverse, clipWas })`.
@@ -47,6 +47,7 @@ Hours 9..24, rain, fog, mist; still pictures at 100/67/50 %; a moving box and a 
   strengths will need a look there.
 - The light at dusk is violet (measured on the road, sun 3 degrees under the horizon: 1.0, 0.8, 1.2). The table `WHITE` in `sky/index.js` balances it by the height of the sun.
 - After sunset the bright strip on the horizon lights a cloud only from its side (`strip`, `gone` in `clouds.wgsl`): heads pink, feet grey-blue. As an even light from below it made flat salmon patches. With the sun more than 2 degrees up all of this is 0.
+- Clouds (`density`) grow from a flat foot, their widest part, into heads that need ever more of the noise to be cloud; `coverage` says how high they may get. Long steps alone left grain on their edges, and a texel of the dome covers several pixels, so `skySeen` reads it with a cubic filter (4 reads, only where the eye sees the sky). Costs with the software renderer against the old ones: about 1.7 times for the pass and for a jump; on a card not measured.
 - Clouds are not the ones that shade the ground (the shade is the game's repeating pattern); only the sun's disc goes in with it.
 - Cumulus look soft and alike near the horizon; no rain streaks, wet ground, rainbow or snow. No moonlight on the ground (it would be 0.000005).
 - Stars are few and faint. The moon is always full, where the game has it.
