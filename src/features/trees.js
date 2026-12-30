@@ -347,7 +347,7 @@ function* plant(mask, mapped, ctx, segments, tall, extent) {
     const r = REACH[LINDEN] * t.s * t.wide, overPath = () => around(r * 0.4, (v) => v > WOOD) || around(r * 0.8, (v) => v > WOOD);
     if (light && lot < 0.8 && !overPath()) t.form = FULL;
     else if (t.high && lot < SLIM && inWood(t.x, t.z)) { // it stands on the ground with its whole stem, see grow()
-      const s = t.high / TOP[LINDEN]; t.wide *= t.s / s; t.s = s; t.sunk = 0; t.form = WOODLAND;
+      const s = t.high / TOP[LINDEN]; t.wide *= t.s / s; t.s = s; t.sunk = 0; t.form = WOODLAND; t.slim = 0.55;
     }
     else if (lot > 0.7) t.form = OVAL; // the others: see buildTiles
   }
