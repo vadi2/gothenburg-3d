@@ -16,7 +16,9 @@ T45, T16. x 60 to 1030, z -2300 to -1950, and (-140, -2010). In the photo the ol
 The game has the new route only, mostly one or two narrow carriageways across a lawn. `docs/reference/bridges-and-highways.md` says the old junction is being torn down, so much of this may be right and newer than the photo. To settle: what is open to traffic today.
 Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two, and the pieces are out of line.
 
-## T01: rock and the height of the ground (6)
+## T01: rock and the height of the ground (8)
+- (-1600, 2205) 200 x 250 m: the rocks of the enclosures: in the game light grey level fields with even green specks on bright lawn; in the photo steep dark blue-grey rock with deep cracks and heath.
+- (-735, 3455) 65 x 110 m: in the game a flat green meadow with red-brown spots; in the photo one large bare grey rock hillside with heather in the cracks. The game has only a narrow strip of rock 40 m further west.
 - (-260, 1840) 110 x 80 m: rocky hill: in the game big whole fields of nearly white and yellow rock with sharp edges; in the photo blue-grey rock in narrow strips between brown heather and small trees.
 - (-1666, 2433) 70 x 100 m: in the game an even bright lawn; in the photo a steep slope of rock, yellow grass and brown leaves under trees.
 - (-820, 3200) 110 x 140 m: rocky hill: in the game one closed light grey field, level as a floor, with green specks at even distances and hard edges; in the photo broken blue-grey outcrops with heather, pines and birches between them.

@@ -3,7 +3,7 @@
 Maps have the outlines of a few hills only, and paint them as closed fields; the photo shows ribs and slabs of blue-grey rock between brown heather, on hundreds of hills that no map calls rock.
 
 Usage: python3 -I pipeline/bare_rock.py data-raw public/data     (needs numpy, scipy, pillow, pyarrow, shapely, rasterio, tifffile, pyproj; fetches what data-raw/ lacks, 200 MB; 5 minutes)
-Run it after build_rocks.py and crowns.py: where rocks.json has a rock, the photo only says how much of it is bare.
+Run it after build_rocks.py, crowns.py and building_sites.py: where rocks.json has a rock, the photo only says how much of it is bare.
 
 Sources: Ortofoto 2025 and, where that is blank (Mölndal), 2021, and Höjdmodell 2022, all by Göteborgs Stad, CC0; the soil map by SGU, CC0; streets, houses, water and use of the land: data-raw/outer (Overture Maps).
 
@@ -45,6 +45,7 @@ LAID = {"pitch", "playground", "pedestrian", "plaza", "railway", "track", "marin
 SURE = (0.35, 0.65)        # of the model: from where grey ground counts as rock, and from where in full
 LEAST = 100                # m2: smaller patches are left out
 HEATH = 0.27, 3            # what the ground between and round rocks gets at least, where it is no lawn: too little for rock, enough for thin, dry ground; how far, in cells
+FACE = 0.6                 # rise over run: steeper ground that the maps call rock is a rock face
 STIFF = 0.02               # how much the model is held back from fitting every single example
 # Places that I looked at in the photo, x, z, m: bare rock, and grey ground that is something else (asphalt, gravel, roofs, heaps of stone, bare crowns, ploughed fields)
 ROCK = [
@@ -234,6 +235,9 @@ def main(raw, data):
     about = ndi.uniform_filter(sure * grey, 3) / np.maximum(ndi.uniform_filter(grey, 3), 0.03)  # of the grey ground round here
     t = np.clip((about - SURE[0]) / (SURE[1] - SURE[0]), 0, 1)
     bare = np.where(mapped & (look["green"] < GREEN), look["grey"], grey * t * t * (3 - 2 * t))
+    # A rock face is hardly seen from above: there the maps know better, if the photo shows some grey at all and not the brown of a wood.
+    # The cell at its foot is half street, so the steepest of the neighbours counts; the street itself lies on top of this ground.
+    bare = np.where(mapped & (look["green"] < GREEN) & (look["grey"] > 0.2) & (ndi.maximum_filter(slope, 3) > FACE), np.maximum(bare, 0.8), bare)
     patch, n = ndi.label(bare > 0.3, np.ones((3, 3)))
     large = ndi.sum(bare, patch, np.arange(n + 1)) * CELL ** 2 > LEAST
     large[0] = False

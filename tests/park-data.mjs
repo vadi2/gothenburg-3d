@@ -3,6 +3,7 @@
 // And what the graves of three cemeteries look like, against photos.
 // No browser or build needed: node tests/park-data.mjs
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { readLayer } from './lib/sense.mjs';
 import { landuseMesh } from '../src/core/landuse-mesh.js';
 import { distSqToSegment, flatToXZArray, pointInRing, ringBounds } from '../src/core/geo.js';
@@ -21,15 +22,22 @@ check('No parking bays on it', !parked.length, `${parked.length} rows`);
 const fences = readLayer('park-fences').fences.filter(({ p }) => p.some((_, i) => i % 2 === 0 && Math.hypot(p[i] - X, p[i + 1] - Y) < 300));
 check('It has its fence', fences.some((f) => f.h === 30), `${fences.length} pieces`);
 
-const { groves } = readLayer('trees'), { rocks } = readLayer('rocks');
+const { groves } = readLayer('trees'), cells = gunzipSync(readFileSync('public/data/bare-rock.bin')), [X0, Z0, COLUMNS, ROWS] = [0, 4, 8, 12].map((i) => cells.readInt32LE(i));
+/** 0 to 15 at x, y in dm: from 8 on terrain.js draws bare rock, 4 is heath between rocks (pipeline/bare_rock.py). `about`: the most within so many m. */
+const bare = (x, y, about = 0) => {
+  let most = 0;
+  for (let c = Math.floor((x / 10 - about - X0) / 6); c <= Math.floor((x / 10 + about - X0) / 6); c++) for (let r = Math.floor((-y / 10 - about - Z0) / 6); r <= Math.floor((-y / 10 + about - Z0) / 6); r++) most = Math.max(most, cells[16 + r * COLUMNS + c]);
+  return most;
+};
+check('The map of bare rock is whole', cells.length === 16 + COLUMNS * ROWS, `${COLUMNS} x ${ROWS}`);
 for (const [name, x0, y0, x1, y1] of [['Guldheden', -800, -31900, 3200, -28400], ['1400, 2300', 13690, -23330, 14300, -22640], ['2630, 1640', 25770, -17840, 26870, -14980], ['-2720, 3300 in Västra kyrkogården', -27600, -33000, -26700, -32700]]) {
   let wood = 0, both = 0;
-  for (let x = x0; x < x1; x += 20) for (let y = y0; y < y1; y += 20) if (groves.some((g) => on(x, y, g))) { wood++; if (rocks.some((r) => on(x, y, r))) both++; }
+  for (let x = x0; x < x1; x += 20) for (let y = y0; y < y1; y += 20) if (groves.some((g) => on(x, y, g))) { wood++; if (bare(x, y) > 7) both++; }
   check(`The hill at ${name} is a wood, and no bare rock under it`, wood * 4 > 1500 && both <= wood * 0.02, `${wood * 4} m2 of wood, ${both * 4} m2 of it rock`);
 }
-check('The top of the hill in Västra kyrkogården is bare rock', rocks.some((r) => on(-27300, -31200, r)) && !groves.some((g) => on(-27300, -31200, g)), 'rocks.json');
+check('The top of the hill in Västra kyrkogården is bare rock', bare(-27300, -31200, 12) > 7 && !groves.some((g) => on(-27300, -31200, g)), 'bare-rock.bin');
 
-check('The ground at 1480, 2510 is no rock, with outcrops round it', !rocks.some((r) => on(14800, -25100, r)) && [[15120, -25120], [14950, -25000], [15030, -25360]].every(([x, y]) => rocks.some((r) => on(x, y, r))), 'rocks.json');
+check('The ground at 1480, 2510 is no rock, with outcrops round it', !bare(14800, -25100) && bare(15120, -25120) > 7 && [[14950, -25000], [15030, -25360]].every(([x, y]) => bare(x, y, 6) > 3), 'bare-rock.bin');
 
 // Where pipeline/small_parks.py has to run after the scripts that make woods and land use anew.
 const { woods } = readLayer('trees');

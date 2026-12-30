@@ -9,7 +9,8 @@ Sorted by the session whose ground or subject it is, the largest first. Team B's
 **Check first whether it still stands:** the photo is over a year old. Near a building site the game may be newer than the photo.
 Delete a line in the pull request that repairs it, and this file when it is empty. A place that is right after all: delete the line too, and say why there.
 
-## T01: rock and the height of the ground (21)
+## T01: rock and the height of the ground (22)
+- **(-3412, 4142)** 75 x 45 m: in the game blurred dark green lawn with a straight edge in the moss; in the photo a large bare light grey rock top with smaller ones round it.
 - **(-2590, -920)** 70 x 60 m: in the game patches of paving and grass with single trees; in the photo a steep wooded slope of bare rock.
 - **(-2715, -455)** 100 x 120 m: in the game a green meadow clearing; in the photo a brown wooded hilltop with bare rock slabs and a gravel plateau.
 - **(-3352, 2442)** 60 x 65 m: in the game lawn with some 40 loose bushes; in the photo a walled oval of pink gravel with rocks and small young plants.
