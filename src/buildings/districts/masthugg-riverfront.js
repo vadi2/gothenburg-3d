@@ -4,7 +4,8 @@
 import { INDUSTRY, MODERN } from '../styles.js';
 import { keepDecks, settleHouses } from './settle.js';
 
-const CONCRETE = '#a9a69e', SHADE = '#3b3c3c', LINE = 0.1, PAINT = { walls: 0.03 };
+const TOP = 14.6; // m, both decks
+const CONCRETE = '#a3a19b', SHADE = '#50514f', LINE = 0.1, PAINT = { walls: 0.03 };
 const round = (c) => Math.round(c * 100) / 100;
 
 /** Metres along a roof: u from its corner `from` towards `to`, v to the right of that, both corners [east, north]. */
@@ -18,7 +19,9 @@ function frame([x, n], [x1, n1]) {
   /** The same between bays one below the other from v0 to v1. */
   const down = (count, u0, u1, v0, v1) => [{ ...field('pale', u0, v0, u1, v1 + (v1 - v0) / count, PAINT), rows: count + 1, fill: (LINE * count) / (v1 - v0) }];
   const car = (u, v) => { const [east, south] = at(u, v); return [east, -south]; };
-  return { quad, field, across, down, car, south: [s, -e] };
+  /** A closed stairwell of concrete, `h` metres above the ground at its top. */
+  const stairs = (u0, v0, u1, v1, h, more) => ({ ring: [car(u0, v0), car(u1, v0), car(u1, v1), car(u0, v1)].flat(), h, style: INDUSTRY, blind: 1, gable: '#8f8e89', wall: '#8f8e89', cap: '#62666a', deck: '#7d7f80', noPlant: 1, ...more });
+  return { quad, field, across, down, car, stairs, south: [s, -e] };
 }
 
 // The deck beside the ferry terminal, full of cars: four rows, and a wall along the middle.
@@ -26,9 +29,8 @@ const ferry = frame([-1210.8, -632.6], [-1143.5, -618.4]);
 const FERRY = [
   ...ferry.across(27, 0.5, 65.9, 0.5, 5.5), ...ferry.across(20, 9.6, 58.5, 11.1, 16.1), ...ferry.across(23, 2.9, 58.4, 17, 22), ...ferry.across(24, 7.3, 65.5, 29.9, 34.9),
   ferry.field('concrete', 3, 16.4, 60, 16.7, { walls: 1 }),
-  ferry.field('sheet', -4.4, 23.6, 0, 35.2, { walls: 3.6 }), // stairs
-  ferry.field('sheet', 68.8, 10.5, 72.4, 14.4, { walls: 1.7 }), ferry.field('sheet', 68.8, 10.5, 72.4, 14.4, { walls: -14.6 }),
 ];
+const FERRY_STAIRS = [ferry.stairs(-4.4, 23.6, 0, 35.2, TOP + 2.9), ferry.stairs(68.9, 10.5, 72.4, 14.4, TOP + 1, { ground: 1, solid: 1 })];
 const PARKED = [ // how far each car stands from the west end, row by row
   [3, 1.7, 3.9, 6.3, 8.7, 11.1, 13.5, 16, 18.5, 20.9, 23.3, 25.8, 28.2, 30.7, 33.1, 35.3, 37.7, 40.2, 42.6, 44.9, 47.6, 50, 52.2, 54.5, 57.1, 59.7, 64.4, 66.9],
   [13.6, 10.8, 13.5, 16, 18.3, 20.7, 23.2, 25.6, 27.9, 30.4, 32.8, 35.3, 40, 42.6, 45, 47.4, 49.8, 52.4, 54.8, 57.3],
@@ -40,17 +42,17 @@ export const CARS = [{ on: ferry.car(30, 10), way: ferry.south, cars: PARKED.fla
 
 // Koffen: bays all round and in the middle, stairs in the corners, no car on the day of the photo.
 const koffen = frame([-1322.3, -738.5], [-1260.2, -726]);
-const stairs = (u0, v0, u1, v1) => koffen.field('sheet', u0, v0, u1, v1, { walls: 4.2 });
 const KOFFEN = [
   ...koffen.across(20, 6.2, 54.5, 0.6, 5.6), ...koffen.across(16, 11.6, 52.4, 12.9, 23.3), koffen.field('pale', 11.6, 18.1, 52.4, 18.1 + LINE, PAINT), ...koffen.across(16, 7, 48, 27, 31.8),
   ...koffen.down(8, 0.2, 5.2, 7.5, 27.5), ...koffen.down(7, 57.4, 62.4, 9.5, 27),
-  stairs(55.2, 0.4, 62.6, 7.4), stairs(0.4, 0.4, 5.6, 5.8), stairs(-0.5, 28.6, 5, 32), stairs(56, 31.4, 62, 35.6),
   ...[13.4, 26.5, 34.1, 49].map((u) => koffen.field('steel', u - 0.08, 18, u + 0.08, 18.2, { walls: 6 })), // lamps
 ];
+const KOFFEN_STAIRS = [[55.2, 0.4, 62.6, 7.4], [0.4, 0.4, 5.6, 5.8], [-0.5, 28.6, 5, 32], [56, 31.4, 62, 35.6]].map((box) => koffen.stairs(...box, TOP + 3.5));
 // The ramp rises 2.7 m from the west end to the bend, between walls.
 const ramp = frame([-1299, -770.8], [-1270.5, -765.3]), UP = { rise: 2.7, ridge: 1 };
-const lane = (skin, v0, v1, walls) => ramp.quad(skin, [[0, v0], [0, v1], [29, v1], [29, v0]], { ...UP, walls });
-const RAMP = [lane('drab', 0.3, 7.8, 0.02), lane('pale', 0, 0.3, 1), lane('pale', 7.8, 8.1, 1), ramp.field('soot', -8, 1, -4, 7, { walls: 0.03 })]; // at its foot it goes in under the deck
+const END = [29, -2.8 / 8.1]; // and where it meets the bend, slanting: so far at v = 0, and so much less for every metre outwards
+const lane = (skin, v0, v1, walls) => ramp.quad(skin, [[0, v0], [0, v1], [END[0] + END[1] * v1, v1], [END[0] + END[1] * v0, v0]], { ...UP, walls });
+const RAMP = [lane('drab', 0.3, 7.8, 0.02), lane('concrete', 0, 0.3, 1), lane('concrete', 7.8, 8.1, 1)];
 
 const terminal = frame([-1280.3, -654.7], [-1227, -643.6]), wing = frame([-1313, -679.3], [-1276.8, -671.7]);
 const TERMINAL = [
@@ -70,11 +72,11 @@ const GARDEN = [
 ];
 const SOUTH = [office.field('zinc', 8.6, 46, 11.4, 49.2, { walls: 1.8 }), office.field('sheet', 8.4, 52, 11.6, 55.4, { walls: 1.4 })];
 
-const deck = (works, floors) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: SHADE, walls: [SHADE], hall: floors, bands: { col: CONCRETE, from: 0, to: 0.42 }, roof: 'flat', cap: CONCRETE, board: 1.1, deck: ['#a09684'], paved: 1, street: 1, noPlant: 1, works });
+const deck = (works, floors, tower) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: SHADE, walls: [SHADE], hall: floors, bands: { col: CONCRETE, from: 0, to: 0.42 }, roof: 'flat', cap: CONCRETE, board: 1.1, deck: ['#a09684'], paved: 1, street: 1, noPlant: 1, works, tower });
 const ferryHouse = (roof, works) => ({ style: MODERN, walls: ['#ccd1d3'], roof: 'flat', cap: '#dfe2e2', deck: [roof], board: 0.4, noPlant: 1, works });
 const officeHouse = (roof, works) => ({ style: MODERN, walls: ['#b9c4bd'], roof: 'flat', cap: '#b6cabb', deck: [roof], board: 0.4, noPlant: 1, works });
 export const LOOKS = {
-  riverFerryDeck: deck(FERRY, 4), riverKoffen: deck(KOFFEN, 4), riverKoffenRamp: deck(RAMP, 3),
+  riverFerryDeck: deck(FERRY, 4, FERRY_STAIRS), riverKoffen: deck(KOFFEN, 4, KOFFEN_STAIRS), riverKoffenRamp: deck(RAMP, 3),
   riverTerminal: ferryHouse('#868c93', TERMINAL), riverTerminalQuay: ferryHouse('#73776f'), riverTerminalWing: ferryHouse('#9a9e9c', WING), riverTerminalStreet: ferryHouse('#868b8b'),
   riverOfficeNorth: officeHouse('#6c7173', NORTH), riverOfficeGarden: officeHouse('#7d7a70', GARDEN), riverOfficeSouth: officeHouse('#6c7173', SOUTH), riverOfficeLink: officeHouse('#6c7173'),
 };
