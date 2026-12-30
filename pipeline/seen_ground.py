@@ -91,6 +91,10 @@ GROUND = {
     "beds before the red brick house in Annedal": [  # the second one lay in shadow: that it is planted is a guess, its outline is the low wall of the survey
         (LAWN, [(-447, 1363), (-434, 1358), (-431.5, 1360.5), (-440.3, 1369.5), (-441.3, 1377), (-446, 1377.4)]),
         (LAWN, [(-448.2, 1383.4), (-445, 1384.6), (-444.2, 1381.9), (-442.5, 1382.5), (-445.2, 1392), (-450.8, 1394.4), (-453, 1385)])],
+    "under the courts by Majviken, and the ramp down to the garage below them": [  # what lies under a house is left out
+        (ASPHALT, [(-2671.1, 1340.8), (-2665.7, 1349.7), (-2655.7, 1346.4), (-2653.4, 1350.2), (-2640.5, 1345.9), (-2642.6, 1342.2), (-2632.8, 1336.7), (-2630.7, 1340.5), (-2625.1, 1337.3), (-2626.3, 1335.1), (-2613.1, 1327.8),
+                   (-2616.2, 1322.1), (-2610.7, 1317.4), (-2617.4, 1305.5), (-2636.6, 1316.4), (-2650.7, 1327.5)]),
+        (ASPHALT, [(-2671.6, 1351.4), (-2665.7, 1349.7), (-2655.7, 1346.4), (-2654.2, 1349.4), (-2656.1, 1351), (-2670.6, 1355.6)])],
     "round the tracks between the grass and the roundabout on Första Långgatan": [(ASPHALT, [(-1216.5, 828), (-1208.5, 828), (-1207, 840.5), (-1216.5, 840.5)])],  # T10
 }
 # A shallow basin that lay empty in April, with sand in half of it; the map has a pond (x, z)
