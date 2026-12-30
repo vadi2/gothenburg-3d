@@ -4,8 +4,8 @@
 import { paint } from '../../core/landmark-kit.js';
 import { bar, conveyor, trestle } from './concrete-works.js';
 
-const SHEET = paint('#8b959a', 'copper'), PALE = paint('#b9bdbb', 'copper'), DULL = paint('#6f777b', 'copper'), FELT = paint('#5e6366', 'roofing'), DUST = paint('#aaa598', 'roofing'), CAST = paint('#a39f95', 'concrete');
-const STEEL = paint('#878e91', 'smooth'), DARK = paint('#3d4144', 'smooth'), BLUE = paint('#8fb0c4', 'smooth'), PANE = paint('#5d6b73', 'pane'), SAND = paint('#c2ae8c', 'roofing');
+const SHEET = paint('#8b959a', 'copper'), PALE = paint('#b9bdbb', 'copper'), DULL = paint('#6f777b', 'copper'), DUST = paint('#a29e92', 'concrete'), CAST = paint('#a39f95', 'concrete');
+const STEEL = paint('#878e91', 'smooth'), DARK = paint('#3d4144', 'smooth'), BLUE = paint('#8fb0c4', 'smooth'), PANE = paint('#5d6b73', 'pane'), SAND = paint('#b9a27c', 'smooth');
 // Metres above the yard
 const HALL = 5.6, TOWER = 15.1, GALLERY = 23.3, LIFT = 28.3, END = 27.8, SILO = 19;
 const HOPPER = [10.2, -15.4];
@@ -33,7 +33,7 @@ function silo(p, x, z, r) {
 /** `f`: how far the walls reach below y = 0. */
 function works(p, _, f) {
   // The hall, with doors where the lorries back in to be filled
-  p.block(9.4, 35.8, -f, HALL - 0.5, 0, 10.5, CAST); p.flatRoof([[9.4, 0], [35.8, 0], [35.8, 10.5], [9.4, 10.5]], HALL - 0.6, HALL); p.block(9.8, 35.4, HALL - 0.6, HALL - 0.35, 0.4, 10.1, DUST);
+  p.block(9.4, 35.8, -f, HALL - 0.5, 0, 10.5, CAST); p.flatRoof([[9.4, 0], [35.8, 0], [35.8, 10.5], [9.4, 10.5]], HALL - 0.6, HALL); p.block(9.8, 35.4, HALL - 0.6, HALL - 0.28, 0.4, 10.1, DUST);
   for (const x of [14.5, 21, 27.5]) { p.box(4, 4.3, 0.1, DARK, x, 2.15, 10.53); p.box(4.3, 0.2, 0.16, STEEL, x, 4.4, 10.56); for (const s of [-2.35, 2.35]) p.box(0.35, 1.2, 0.35, paint('#c9a126', 'smooth'), x + s, 0.6, 10.9); }
   p.box(1, 2.1, 0.1, STEEL, 33.4, 1.05, 10.53); p.window(31.4, 10.5, 0, 1, 1.2, 1.5, 1.1, false, PANE, 0.05, STEEL);
   // The mixing tower: concrete at the foot, ribbed sheet above
@@ -53,7 +53,7 @@ function works(p, _, f) {
   bar(p, [39.2, 5, 5.4], [44.3, 5, 8.8], 0.5, 0.5, STEEL); bar(p, [44.3, 5, 8.8], [51.5, 5, 11.5], 0.5, 0.5, STEEL); p.limb([44.3, -0.6, 8.8], [44.3, 4.8, 8.8], 0.1, 0.1, STEEL, 6); // to the red house by the railway
   // Gravel: from the hopper by the end of the long shed up to the foot of the lift
   const [hx, hz] = HOPPER;
-  p.block(hx - 2.4, hx + 2.4, -f, 2.6, hz - 2, hz + 2, DULL); p.block(hx - 2, hx + 2, 2.6, 2.72, hz - 1.6, hz + 1.6, SAND);
+  p.block(hx - 2.4, hx + 2.4, -f, 2.6, hz - 2, hz + 2, DULL); p.cyl(0.3, 1.9, 0.8, 14, SAND, hx, 3, hz);
   conveyor(p, [hx - 1.6, 2.4, hz + 1.2], [-1, 9.4, 0.4]); trestle(p, 3.2, -6.2, 0.7, 5.8);
   // Bins for sand on the yard side: walls of concrete, open to the south-east
   for (const [a, b] of [[[-9.1, 13.3], [-7.6, 9.6]], [[-7.6, 9.6], [1.1, 13.2]], [[-9.1, 13.3], [-0.1, 15.9]]]) bar(p, [a[0], 1.9, a[1]], [b[0], 1.9, b[1]], 0.35, 5, CAST);
