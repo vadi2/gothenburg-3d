@@ -326,7 +326,7 @@ try {
         const from = top ? ctx.heightAt(...a, 40) : ctx.groundAt(...a); // 40 m: from above, the highest there is
         p.spawn(...a, Math.atan2(b[0] - a[0], b[1] - a[1])); p.position.y = from;
         let k = 1, n = 0;
-        for (; n < 60 * 60 && k < way.length; n++) {
+        for (; n < 60 * 90 && k < way.length; n++) { // the longest is 125 m, with six sharp corners
           const dx = way[k][0] - p.position.x, dz = way[k][1] - p.position.z;
           if (Math.hypot(dx, dz) < 0.75) { k++; continue; }
           const off = Math.atan2(Math.sin(Math.atan2(dx, dz) - p.heading), Math.cos(Math.atan2(dx, dz) - p.heading));
