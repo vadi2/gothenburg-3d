@@ -170,6 +170,8 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   `over/`, 128 in `way.w`): four fifths of this picture count there, and the next one does not hold on to it (`taa.wgsl`). As many and about as bright as with three.js, standing and riding. Splashes are not smoothed any more, for the 0.2 s they last.
 - **Denser crowns for the rays** (30 December): half the sky came through a crown, so a tree in a puddle looked like a heap of grey stones and the shade under the park's lindens was half sun. Their clumps have twice the area now
   (`trees.js`): a dark green tree in the puddle, shade with flecks of sun. The path in the park at 12:00: 166 before (green, of 255), 154 with 1.6 times and 147 with 2.4 times the area, so about 150 now; the crowns themselves as bright as before. Counted at three places: steps of the rays -5 to +2 %, triangles tried -1 to +13 %.
+- **Soft shadows without dots** (30 December, seen in pictures of 1280 x 720): in the soft edge of a tree's shadow some pixels had drawn nothing but shade by chance, took themselves for sure and stayed out of the smoothing, as dark
+  dots all over a wall. Now a pixel is as unsure as those round it (`torn` in `smooth.wgsl`; nothing more is read). Specks on the hut at Vasaplatsen, 19:15: 1.2 instead of 1.8 of 255; the thin shadow of a litter bin on Avenyn as sharp as before.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work
