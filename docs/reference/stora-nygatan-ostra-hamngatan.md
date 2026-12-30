@@ -32,6 +32,13 @@ wine-red windows, red roof with dormers, and on the corner to the moat a round t
 A small paved terrace: large pale slabs with bands of setts, a **low white-grey wall with the place's name cut in**, benches, evergreens in pots, small magnolias (a). Houses around it
 in pale blue-white, cream and ochre plaster over a grey stone ground floor, red tile roofs with a close row of dormers. Not compared.
 
+**The ground, from the air** (2021 and April 2025, m; compared in Standard on ffd378c37; row 223). *Game*: the street is paved with pale slabs and the corner by the moat is a sheet of grey asphalt. **It is the other way round:**
+- **The street** bends from (339,309) to (316,341) as a smooth grey band, asphalt (a), `#aca9a4`, about 7 m wide, with narrow pale edges and one paved crossing at about (328,326).
+- **The corner by the moat**, everything south-east of the slanting parked cars (a triangle from about (347,315) to (352,347) and (322,345)): **small uneven setts**, grey-brown with a touch of red, `#ada29d`, with green in the joints in the photo [art-rail]; no asphalt.
+  Behind the noses of the cars a row of posts and stands for bicycles and scooters. At the very corner a raised place of pale stone, `#c2bbaf`, cut off at a slant, about 5 m across, with a bench or two. The cars stand right in the game.
+- **The terrace** between the street and the houses: pale slabs in a grid of darker lines about 2.1 to 2.5 m apart, `#aca299`, right up to the walls of the houses; no street between. *Game*: setts in a frame of slabs, a street of its own round it. Two trees stand in it, at about (320.5,326) and (325,320.5), without
+  leaves in both pictures; the game has one.
+
 ## The brick house with white towers at Drottninggatan, about 428,45
 From across the moat, camera about 455,92 facing yaw 325. *Game*: cream and white plaster houses over grey stone, no tower, no turrets.
 - **North corner of Drottninggatan**: yellow-brown brick `#7b6b54`, ground floor in pink stone. The corner is a **tower of four floors with two slender white turrets** `#a6a29b`, each with a small

@@ -30,9 +30,6 @@ export const LOOKS = {
     { at: [-1198.6, 1125.4, -1190, 1125.4, -1193.6, 1134.6, -1202.2, 1134.2], skin: 'slate', walls: 0.15 }, square(-1200, 1143.7, 1.8, 'pale', 0.7),
     ...[[-1201, 1136], [-1197.6, 1137.2], [-1199.9, 1151.6], [-1200.6, 1154.6], [-1204.9, 1156], [-1201, 1157.3], [-1207.2, 1159.1], [-1204.4, 1159.7], [-1208, 1162.8], [-1209, 1166], [-1210.7, 1173.8]].map(([x, z]) => square(x, z, 0.6, 'pale', 0.4)),
   ] },
-  terraceHouse: { ...LOW_WALL, walls: ['#8f8a80'], cap: '#6c6a65', deck: ['#77736b'] },
-  raisedTerrace: { ...LOW_WALL, walls: ['#8f8a80'], blind: 1, gable: '#8f8a80', cap: '#8b8478', deck: ['#a89a86'],
-    works: [[-2649.8, 1333.5], [-2648.8, 1336.2], [-2651.9, 1338.6], [-2653.8, 1335.2], [-2657, 1341.2], [-2658.4, 1336.4], [-2660.9, 1343.2], [-2653.6, 1341.8]].map(([x, z]) => square(x, z, 0.65, 'hedge', 0.8)) },
   tramDepotEast: { ...depot, works: hall(0, 58.2, 89.3, 3, 5, ['slate', 'slate', 'slate', 'slate']) },
   tramDepotWest: { ...depot, works: hall(-84.3, 0, 88.2, -79, 7, ['slate', 'slate', ['slate', 'link'], 'paleBlue']) },
   grabergetHome: { // 1979: yellow brick, brown sheet, glazed balconies
@@ -45,9 +42,9 @@ export const LOOKS = {
 };
 
 const HOUSES = [[-3204.1, 2176.7, 'tramDepotEast'], [-3257.2, 2129.5, 'tramDepotWest'], [-2639.8, 1943.1, 'grabergetHome'],
-  [-1200.4, 1154.5, 'oscarFredrikHall', 60, 1, undefined, 1], [-2638.1, 1332.7, 'terraceHouse', 60, 1, undefined, 2], [-2655.8, 1339, 'raisedTerrace', 49, 1, undefined, 1]];
+  [-1200.4, 1154.5, 'oscarFredrikHall', 60, 1, undefined, 1]];
 
-const LEVELS = { oscarFredrikHall: 18.8, terraceHouse: 10.2, raisedTerrace: 9.7 }; // m over the game's sea: all three go into a slope, and their roofs lie where the city measured them (the hall's a little higher, or the ground would come through it)
+const LEVELS = { oscarFredrikHall: 18.8 }; // m over the game's sea: it goes into a slope, and its roof lies a little higher than the city measured it (or the ground would come through it)
 /** For tests/solar-panels.mjs: the houses whose floors are set here. */
 export const FLOORS = HOUSES.filter(([, , look]) => look in LEVELS).map(([x, z, look]) => [x, z, LEVELS[look]]);
 

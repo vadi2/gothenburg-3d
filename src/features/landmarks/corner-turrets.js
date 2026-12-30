@@ -1,5 +1,5 @@
 // Corner houses along Järntorget's west side and Linnégatan: the long white house of 1861, the brown brick house with the cut-off corner, the
-// plastered one under a pale sheet roof beside it, and two with a corner turret (at Fjärde Långgatan and Första Långgatan). The one with the onion dome is in linneaborg.js.
+// plastered one under a pale sheet roof beside it, and the one with a round tower on Första Långgatan. The one with the onion dome is in linneaborg.js, the one with the spire in linnegatan-9.js.
 // Plans follow the map outlines, simplified in the yards. Fronts, colours and turrets are read off street photographs in the city's planning papers
 // of 2012, heights scaled in them. The plastered house is known from one strip of a photograph and from the air, so its rows of windows are guesses,
 // as are all yards and the parts of long fronts that no picture shows. Names and signs are left out.
@@ -13,12 +13,11 @@ const plaster = (h) => paint(h, 'ochre'), brick = (h) => paint(h, 'brick'), shee
 const RED = sheet('#8f5a53'), TILE = sheet('#9a6152'), LEAD = sheet('#6f7376'), PALE = sheet('#a9adae'), IRON = flat('#2b2e30'), DARK = flat('#17181a'), GREEN = flat('#29443a'), ORANGE = flat('#9a4128'), NAVY = flat('#2a3048'), CHIMNEY = brick('#93695d');
 const OAK = wood('#62452f'), BROWN = wood('#4a3a33');
 
-const W = [-882.4, 851.6], B = [-884, 865], R = [-932, 1020], T = [-1045, 821]; // origins; every frame has the map's axes
+const W = [-882.4, 851.6], B = [-884, 865], T = [-1045, 821]; // origins; every frame has the map's axes
 const from = ([x, z], ring) => ring.map(([a, b]) => [a - x, b - z]);
 export default [
   { name: 'Järntorget, white house of 1861', at: [-887, 835], also: [[-905, 799]], origin: W, heading: 0, door: [0, 0], build: white },
   { name: 'Järntorget, brown brick corner house', at: [-893, 885], origin: B, heading: 0, door: [0, -1], build: brown },
-  { name: 'Fjärde Långgatan, house with the spire', at: [-938, 1027], origin: R, heading: 0, door: [0, -3.5], build: spire },
   { name: 'Första Långgatan, corner house with the round tower', at: [-1036, 822], origin: T, heading: 0, door: [-2.4, -0.4], build: tower },
 ];
 
@@ -43,7 +42,7 @@ export const around = (p, { x, z, n }, sides) => {
   return { ring, faces(r, least, fn) { for (const e of edges(ring(r))) { const q = e.n[0] * n[0] + e.n[1] * n[1]; if (q > least) fn(e, q, at(e, e.len / 2)); } }, stack(list, hex) { for (let i = 0; i + 1 < list.length; i++) p.walls(ring(list[i][0]), list[i][1], list[i + 1][1], hex, ring(list[i + 1][0])); } };
 };
 /** Street level that follows a slope: shop window from the footway to `top` where there is room for one, less where the ground rises. */
-function shop(p, F, t, w, top, o, foot = 0.5) {
+export function shop(p, F, t, w, top, o, foot = 0.5) {
   const g = p.ground(...at(F.e, t)), y = Math.max(foot, g + 0.45);
   if (top - y > 0.55) F.window(t, y, top - y < 1.2 ? Math.min(w, 1.1) : w, top - y, { bars: [w > 1.6 ? 1 : 0, 0], lit: 0.85, fw: 0.09, ...o, shop: top - y > 1.5 });
 }
@@ -124,43 +123,6 @@ function brown(p, f, drop) {
   { const F = front(f, a2[1]); F.window(a2[1].len / 2, p.ground(...nose(a2[1])[0]) + 0.08, 1.3, 2.8, { ...q, glass: OAK, bar: OAK, bars: [1, 1], door: true }); }
   D.stack([[RO + 0.5, top], [RO + 0.2, top + 0.6], [2.6, top + 1.9], [1.9, top + 3.2], [1.0, top + 4], [0.25, top + 4.35], [0.18, top + 5]], LEAD); p.limb([k.x, top + 4.9, k.z], [k.x, top + 6.6, k.z], 0.05, 0.02, IRON, 5);
   for (const [x, z] of [[-899, 906], [-902, 916], [-912, 923]]) f.chimney(x - B[0], z - B[1], top + 2.5, top + 4.4, 1.2, 0.8, CHIMNEY);
-}
-
-/** Red brick with thin pale courses; the corner is an eight-sided bay of open loggias that ends in a turret with a capped spire. */
-function spire(p, f, drop) {
-  const WALL = brick('#a5705e'), DEEP = brick('#8c6154'), LINE = brick('#b7a595'), SASH = flat('#2f3436'), FOOT = granite('#8d8780'), CAP = sheet('#7d4640');
-  const ring = from(R, [[-941.1, 1055.6], [-930.9, 1021.2], [-934, 1017.3], [-962.8, 1022.8], [-960.4, 1034.5], [-946.8, 1032.2], [-949, 1035.5], [-950.2, 1041.7], [-953.4, 1051.8]]), all = edges(ring), [E, C, N] = all, EAVE = 18.8, TOP = 21.7, SILL = [2.75, 6.05, 9.35, 12.6, 15.85];
-  const o = { frame: SASH, bar: SASH, bars: [1, 1], fw: 0.06, out: 0.015, depth: 0.22, arch: 0.2, lit: 0.4 };
-  f.walls(ring, -drop, 2.1, FOOT); f.walls(ring, 2.1, EAVE, WALL); f.band(ring, 2.1, 2.4, 0.08, FOOT); f.band(ring, 5.1, 5.25, 0.12, DEEP); f.band(ring, 5.25, 5.5, 0.24, DEEP); f.band(ring, 15.05, 15.2, 0.08, DEEP); f.band(ring, 15.2, 15.36, 0.16, DEEP); f.band(ring, 17.95, 18.05, 0.08, DEEP);
-  for (const [e, n] of [[E, 14], [N, 11]]) {
-    const F = front(f, e), ts = e === E ? spread(0.4, e.len - 1.7, n) : spread(1.7, e.len - 0.3, n), door = e === E ? 6 : 5;
-    ts.forEach((t, i) => {
-      SILL.forEach((y, k) => { const h = k ? 1.85 : 1.95; if (!k && i === door) return; F.window(t, y, 1.12, h, o); F.block(t, 1.4, y - 0.14, y, 0.1, DEEP); if (k === 1 || k === 2) F.hood(t, y + h + 0.1, 1.5, DEEP, 'arc', 0.16); else F.block(t, 0.26, y + h - 0.02, y + h + 0.26, 0.07, DEEP); });
-      if (i === door) { const y = p.ground(...at(e, t)) + 0.08; F.window(t, y, 1.7, 4.6 - y, { ...o, arch: true, frame: FOOT, fw: 0.3, out: 0.12, glass: OAK, bar: OAK, bars: [1, 3], door: true }); }
-      else shop(p, F, t, 1.6, 1.85, { ...o, arch: false, frame: SASH, bars: [1, 0] }, -0.6);
-      if (i % 2) { const [x, z] = at(e, t); f.dormer(x - e.n[0] * 0.3, z - e.n[1] * 0.3, ...e.n, EAVE + 0.45, 1.25, 1.5, 1.4, CAP, RED, { ...o, arch: 0.4, rise: 0.35, sill: 0.12, trim: 0.3, frame: CAP, bars: [1, 1] }); }
-    });
-    F.lines(SILL.flatMap((y, k) => (k === 0 ? [y + 1.1] : [y + 0.14, y + 1.35])), 0.11, LINE); corbels(f, e, 18.1, DEEP, { pitch: 0.36, w: 0.17, h: 0.4, d: 0.24 });
-    for (const t of e === E ? [0.25, E.len / 2] : [N.len - 0.25]) F.drain(t, -drop, 17.9, CAP, 0.24);
-  }
-  f.band(ring, 18.5, 18.66, 0.34, DEEP); f.band(ring, 18.66, EAVE, 0.46, RED); roof(p, f, ring, 0.44, 1.15, EAVE - 0.02, TOP, RED); yard(f, all, [3, 4, 5, 6, 7, 8], SILL, o);
-  { const F = front(f, C), y = 0.1; F.window(C.len / 2, y, 1.4, 2.7, { ...o, arch: 0.3, glass: OAK, bar: OAK, bars: [1, 1], door: true, frame: FOOT, fw: 0.16, out: 0.06 }); }
-  for (const [x, z] of [[-936, 1030], [-940, 1044], [-943, 1024], [-954, 1026.5]]) f.chimney(x - R[0], z - R[1], TOP - 0.4, TOP + 1.8, 1.2, 0.8, CHIMNEY);
-  // The bay. Its faces: a narrow window on each side, open loggias between them.
-  const c = corner(E, N, 2.75), A = around(p, c, 8), r = 2.3;
-  A.stack([[0.9, 3.5], [1.6, 4.3], [r + 0.15, 5.1]], FOOT); f.walls(A.ring(r), 5.1, 19, WALL);
-  for (const [y0, y1, d, h] of [[5.1, 5.5, 0.24, DEEP], [15.05, 15.36, 0.16, DEEP], [17.95, 18.05, 0.08, DEEP], [18.5, 18.66, 0.34, DEEP], [18.66, 18.85, 0.46, RED]]) f.band(A.ring(r), y0, y1, d, h);
-  A.faces(r, -0.2, (e, q, m) => {
-    const open = q > 0.6, F = front(f, e); corbels(f, e, 18.1, DEEP, { pitch: 0.36, w: 0.17, h: 0.4, d: 0.24 });
-    for (const y of SILL.slice(1)) { if (open) { F.window(e.len / 2, y + 0.3, 1.4, 2, { ...o, frame: DEEP, bar: DEEP, bars: [0, 0], fw: 0.06, depth: 0.9, arch: y > 15 ? false : 0.3, glass: DARK, door: false }); F.block(e.len / 2, 1.56, y + 0.16, y + 0.3, 0.12, FOOT); F.block(e.len / 2, 1.2, y - 0.5, y - 0.05, 0.05, DEEP); } else F.window(e.len / 2, y, 0.6, 1.85, { ...o, bars: [0, 1] }); }
-    F.lines(SILL.slice(1).flatMap((y) => [y + 0.14, y + 1.35]), 0.11, LINE); void m;
-  });
-  const T0 = 19.75, T1 = 22.8, rt = 1.95; A.stack([[r + 0.3, 18.8], [rt + 0.1, T0]], CAP); f.walls(A.ring(rt), T0 - 0.2, T1, WALL); f.band(A.ring(rt), T0, T0 + 0.18, 0.1, DEEP); f.band(A.ring(rt), T1 - 0.75, T1 - 0.6, 0.06, DEEP); f.band(A.ring(rt), T1 - 0.25, T1, 0.22, DEEP);
-  A.faces(rt, -2, (e, q, m) => { f.window(...m, ...e.n, T0 + 0.5, 0.62, 1.5, { ...o, bars: [0, 1], arch: 0.2, lit: 0.3 }); });
-  A.stack([[rt + 0.55, T1], [rt + 0.35, T1 + 0.35], [rt, T1 + 0.6], [rt - 0.02, T1 + 1], [1.62, T1 + 1.65], [1.0, T1 + 2.1], [0.68, T1 + 2.25], [0.64, T1 + 3.15], [1.0, T1 + 3.3], [0.82, T1 + 3.65], [0.42, T1 + 4.3], [0.16, T1 + 5.8], [0.05, T1 + 6.1]], CAP);
-  A.faces(0.66, -2, (e, q, m) => { const P = onto(...m, e.n); f.quad(DARK, P(-0.14, T1 + 2.4, 0.03), P(0.14, T1 + 2.4, 0.03), P(0.14, T1 + 3.05, 0.03), P(-0.14, T1 + 3.05, 0.03), [e.n[0], 0, e.n[1]]); });
-  p.limb([c.x, T1 + 6, c.z], [c.x, T1 + 8.3, c.z], 0.04, 0.025, IRON, 5); p.ball(0.2, IRON, c.x, T1 + 6.9, c.z);
-  for (const s of [1, -1]) f.tri(IRON, [c.x, T1 + 7.7, c.z], [c.x, T1 + 8.25, c.z], [c.x + 0.75, T1 + 7.85, c.z], [0, 0, s]);
 }
 
 /** Ochre brick with cream window frames over a white ground floor of striped joints; a slim round tower hangs on the corner. */
