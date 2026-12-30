@@ -143,6 +143,11 @@ async function find(page) {
   return false;
 }
 const click = (page, text) => page.evaluate((t) => { [...document.querySelectorAll('#clue-hunt button, #clue-album button')].find((b) => b.checkVisibility() && b.textContent.startsWith(t)).click(); }, text);
+/** The game back on, from the menu. Its card is there a frame later. */
+const switchOn = async (page) => {
+  await page.click('#clue-hunt-toggle');
+  await page.waitForFunction(() => document.getElementById('clue-hunt')?.checkVisibility());
+};
 const album_ = (page) => page.evaluate(() => { const d = document.querySelector('#clue-album[open]'); return d && { sum: d.querySelector('.sum').textContent, stamps: d.querySelectorAll('.stamp').length, empty: d.querySelectorAll('.empty').length }; });
 
 async function game() { // The whole game, once
@@ -241,8 +246,7 @@ async function without() { // Somebody who does not want it
   same('off is remembered', [await card(page), asked.length, await page.evaluate(() => document.getElementById('clue-hunt'))], [null, 0, null]);
   await page.keyboard.press('KeyX'); await page.keyboard.press('KeyJ');
   same('and its keys do nothing', [await card(page), await album_(page)], [null, null]);
-  await page.click('#clue-hunt-toggle');
-  await page.waitForFunction(() => document.getElementById('clue-hunt')?.checkVisibility());
+  await switchOn(page);
   same('the menu brings it back', [await saved(page, 'g3d-hunt'), await page.getAttribute('#clue-hunt-toggle', 'aria-pressed')], ['on', 'true']);
   await page.click('#clue-hunt-toggle');
   same('and takes it away again, with nothing left', [await card(page), await saved(page, 'g3d-hunt')], [null, 'off']);
@@ -261,8 +265,7 @@ async function without() { // Somebody who does not want it
   const word = () => page.evaluate(() => { const b = document.getElementById('clue-hunt-toggle'); return [b.textContent, b.getAttribute('aria-pressed')]; });
   same('without its texts the city opens, and the menu says so', [await word(), await card(page), await saved(page, 'g3d-hunt')], [['No clues, try again', 'false'], null, null]);
   status = 200;
-  await page.click('#clue-hunt-toggle');
-  await page.waitForFunction(() => document.getElementById('clue-hunt')?.checkVisibility());
+  await switchOn(page);
   same('trying again helps', await word(), ['Clues', 'true']);
   // The story of the very building, read before it is found.
   same('a sign that tells it costs the hints', await page.evaluate(async () => {
@@ -286,7 +289,7 @@ async function without() { // Somebody who does not want it
   same('no name on the horizon tells the answer', await named(), ['domkyrkan', false, true]);
   await page.click('#clue-hunt-toggle');
   same('without the game it is there', await named(), ['domkyrkan', true, true]);
-  await page.click('#clue-hunt-toggle');
+  await switchOn(page);
   // Far from everything, and nothing left to find.
   await page.evaluate(() => { const { ctx } = window.__game; ctx.player.position.x += 9000; [...document.querySelectorAll('#clue-hunt button')].find((b) => b.textContent === 'Another clue').click(); });
   check('a clue far away is only offered', /^Clue[^]*The next clue is \d+(\.\d)? km away, to the west\./.test(await card(page)) && await placeOf(page) === null, await card(page));

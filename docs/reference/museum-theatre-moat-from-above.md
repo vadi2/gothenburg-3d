@@ -45,7 +45,7 @@ Photo [theatre-door], March, sun. The place is right: steps, canopy, balcony, co
 The steps are right in number and shape; real ones are grey `#948c84`, the game's have bright white edges.
 
 ## Färjenäs café, house 13477, from -3900,1303 facing yaw 238
-Photo [farjenas-cafe], summer. Three floors as in the game. **Real: a landshövdingehus; in the game a grey boarded house on a granite foot with a green shop front.**
+Photo [farjenas-cafe], summer. Three floors as in the game. **Real: a landshövdingehus; in the game a grey boarded house on a granite foot with a green shop front.** (*Game* before #1089. On 1e02b8447, Standard: red brick below with round-topped windows and white boards above, so right in kind; left: the boards stand upright, the frames are white, two shop fronts with signs stand where the photo has none, no striped awnings.)
 - **Ground floor in dark red-brown brick**, lively, with grey patches; **round-topped windows and doors in dark red** `#4f292e`, about 1.4 m wide, one every 2.7 m or so (a), brick arches over them. A strip of plain grey plinth, two stone steps to each door.
 - **Two floors of white level boards** above (the game's stand upright and are grey), a thin white moulding where brick and wood meet.
 - **Dark green window frames** in six panes, white surrounds with **a small flat gable on top**; in the game brown-red frames in a plain edge.

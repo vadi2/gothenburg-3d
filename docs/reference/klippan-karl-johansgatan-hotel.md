@@ -17,6 +17,7 @@ Photo [klippan-street], dusk. Bridge tower, houses and road fall in the same pla
 
 ## Karl Johansgatan at Kommendörsgatan (a), from -2178,1034 facing yaw 246, field of view 53
 Photo [karl-johan-corners], May, early evening. The street between the houses matches: rails in asphalt, limes on the left, blue and white signs.
+*Game* on 1e02b8447, Standard: both corners built: reddish boards over plaster cut into blocks, bay, red turret and mansard on the left; beige-brown boards and two balconies on the right.
 - **Left corner** (block 13929, 13926): **orange-beige boards**, `#9f715a` in shade, lying, with moulded frames and small gables over the first-floor windows. **Ground floor in grey-brown plaster cut into blocks.**
   On the cut corner a **closed bay two floors high**, round-topped window below, straight above, balustrades between. Over it **a steep, slightly curved red sheet turret** `#b15946` with an iron crest; red mansard `#944d4a` with round attic windows.
 - **Right corner** (13930): beige-brown boards `#987158`, the ground floor boarded as well `#81695b`. In the cut corner **two wooden balconies one above the other** on carved brackets, a red-brown double door below, low half windows under the eaves, thin red roof edge.
