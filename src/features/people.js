@@ -924,7 +924,7 @@ export default {
             // Beside a kerb they rather take the side of the houses, and rather squeeze past than step into the road.
             const pass = (to) => [bike.x - fz * sign * to, bike.z + fx * sign * to], road = (to) => +inLane(...pass(to));
             const kerb = meets && !inLane(bike.x, bike.z) && road(room);
-            const sides = !meets ? [room, -room] : level ? [room, 0.65] : kerb && !road(-room) ? [-room, 0.65, -0.65, room] : [room, 0.65, -room, -0.65];
+            const sides = !meets ? (onFoot ? [room, -room, 0.65, -0.65] : [room, -room]) : level ? [room, 0.65] : kerb && !road(-room) ? [-room, 0.65, -0.65, room] : [room, 0.65, -room, -0.65];
             for (const to of kerb ? sides.sort((a, b) => road(a) - road(b)) : sides) {
               const by = sign * to - base;
               if (meets && inWay(...pass(to), -fx, -fz)) continue; // there is a wall where they would pass
@@ -932,7 +932,7 @@ export default {
               if (!tight(g, tx, tz, -fz * by, fx * by, meets ? 0.3 : undefined)) { push = by; break; }
             }
             flee = true; quick = meets ? 2 : 5;
-            if (push !== null) { wx = -fz * push; wz = fx * push; } else if (level) { wx = g.px; wz = g.pz; } else wx = wz = 0; // at the water's edge: rather stand still
+            if (push !== null) { wx = -fz * push; wz = fx * push; } else if (onFoot && ahead < 2) { wx = g.px; wz = g.pz; } else wx = wz = 0; // at the water's edge: rather stand still
             if (push === null && meets && ahead > 0.6 && ahead < 1.6 && (wall || Math.abs(right) < 0.6) && g.balk <= 0 && g.mode !== 'led') { g.balk = 3; g.dir = -g.dir; g.lane = -g.lane; g.tx = g.x; g.tz = g.z; } // no way past: back
           }
         }
