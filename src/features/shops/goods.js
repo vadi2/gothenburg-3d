@@ -46,6 +46,29 @@ function table({ t, u, d, y, r, of, on, kinds }, cloth) {
   return top;
 }
 
+// Half round a hanging garment, from the side by the wall over the edge towards the street to the other side: [across, out, normal across, normal out].
+const ROUND = [[-1, -0.9, -1, 0], [-1, 0.3, -1, 0.1], [-0.72, 0.84, -0.75, 0.66], [0, 1, 0, 1], [0.72, 0.84, 0.75, 0.66], [1, 0.3, 1, 0.1], [1, -0.9, 1, 0]];
+/** Cloth hanging in the shape of ROUND, by its rows from the hem up: [y, u, d, half its width across, half its depth, how much it faces up]. deep: how dark its sides are, between its neighbours. */
+function hang(t, rows, hue, deep) {
+  const at = ([y, u, d, across, out, up]) => ROUND.map(([a, b, na, nb]) => { const l = Math.hypot(na, nb, up); return { p: [u + a * across, y, d + b * out], n: [na / l, up / l, nb / l] }; });
+  const tone = [deep, 1].map((l) => '#' + t.c.set(hue).multiplyScalar(l).getHexString()), lines = rows.map(at);
+  for (let k = 1; k < lines.length; k++) for (let i = 1; i < ROUND.length; i++) {
+    const four = [lines[k - 1][i - 1], lines[k - 1][i], lines[k][i], lines[k][i - 1]];
+    t.soft = four.map((q) => q.n);
+    t.quad(four.map((q) => q.p), tone[i > 1 && i < ROUND.length - 1 ? 1 : 0]);
+  }
+  t.soft = null;
+}
+/** A shirt or coat on its hanger, side on to the wall: the body, and the sleeve on the street's side, or both sleeves where one sees the whole of it (open). */
+function garment(t, { u, d, top, half, wide, long, arm, hue, open, sway }) {
+  const deep = open ? 1 : 0.5, foot = top - long, waist = top - 0.45 * long;
+  hang(t, [[foot, u + sway(0), d + sway(1), half * 1.15, wide * 1.02, 0], [waist, u + sway(2), d, half * 0.9, wide * 0.95, 0], [top - 0.07, u, d, half * 0.8, wide * 0.94, 0.3], [top, u, d, 0.006, 0.055, 1]], hue, deep);
+  for (const side of open ? [1, -1] : [1]) {
+    const out = (k) => d + side * (wide + k), lean = 0.6 * sway(3);
+    hang(t, [[top - 0.05 - arm, u + lean + sway(4), out(0.012), half * 0.75, 0.04, 0], [top - 0.05 - arm * 0.5, u + lean, out(0.016), half * 0.95, 0.05, 0], [top - 0.1, u, out(-0.002), half, 0.052, 0.25], [top - 0.045, u, out(-0.045), half * 0.35, 0.035, 1]], hue, Math.max(deep, 0.7));
+  }
+}
+
 const SORTS = {
   plants: (o) => plantStand(o, LONG),
   /** Two rows of crates on a slanting stand, the back row higher. */
@@ -82,19 +105,20 @@ const SORTS = {
       t.box(u - e, u + e, high - bar, high + bar, d - bar, d + bar, STEEL, true); t.box(u - e, u + e, y + 0.17, y + 0.195, d - bar, d + bar, STEEL, true);
     });
     on(kinds.CLOTH, () => {
-      for (let x = -e + 0.08, i = 0; x < e - 0.06; i++) {
-        if (r('gap' + i) < 0.1) { x += 0.1; continue; } // somebody bought it
-        const thick = 0.012 + 0.022 * r('t' + i), long = 0.62 + 0.4 * r('l' + (i >> 2)) + 0.07 * r('m' + i), wide = 0.17 + 0.075 * r('w' + i), hue = CLOTHES[Math.floor(r('c' + (i >> 1)) * CLOTHES.length)];
-        const a = u + x, b = a + thick, top = high - 0.075, foot = top - long, neck = 0.05;
-        for (const [p, f] of [[b, 1], [a, -1]]) { // the two sides, with sloping shoulders
-          const side = [[p, foot, d + wide], [p, foot, d - wide], [p, top - 0.09, d - wide * 0.9], [p, top - 0.09, d + wide * 0.9]], yoke = [[p, top - 0.09, d + wide * 0.9], [p, top - 0.09, d - wide * 0.9], [p, top, d - neck], [p, top, d + neck]];
-          for (const q of [side, yoke]) t.quad(f > 0 ? q : q.reverse(), hue);
-        }
-        t.quad([[a, foot, d + wide], [b, foot, d + wide], [b, top - 0.09, d + wide * 0.9], [a, top - 0.09, d + wide * 0.9]], hue); // the sleeve towards the street
-        t.quad([[a, top - 0.09, d + wide * 0.9], [b, top - 0.09, d + wide * 0.9], [b, top, d + neck], [a, top, d + neck]], hue);
-        t.box((a + b) / 2 - 0.003, (a + b) / 2 + 0.003, top - 0.01, high + 0.022, d - 0.006, d + 0.006, '#6d7072', true); // the hanger's hook
-        x += thick + 0.01 + 0.022 * r('s' + i);
+      const row = [];
+      for (let x = -e + 0.05, i = 0; ; i++) {
+        const half = 0.017 + 0.016 * r('t' + i);
+        if (x + 2 * half > e - 0.03) break;
+        if (r('gap' + i) < 0.08) { x += 0.08; continue; } // somebody bought it
+        row.push({ i, u: u + x + half, half });
+        x += 2 * half + 0.012 * r('s' + i);
       }
+      row.forEach(({ i, u: c, half }, n) => {
+        const top = high - 0.06, open = !n || n === row.length - 1;
+        garment(t, { u: c, d, top, half, open, wide: 0.185 + 0.035 * r('w' + i), long: 0.62 + 0.36 * r('l' + (i >> 2)) + 0.07 * r('m' + i), arm: r('a' + (i >> 1)) < 0.75 ? 0.52 + 0.08 * r('b' + i) : 0.2,
+          hue: CLOTHES[Math.floor(r('c' + i) * CLOTHES.length)], sway: (k) => 0.016 * (r(`y${i}${k}`) - 0.5) });
+        t.box(c - 0.003, c + 0.003, top - 0.01, high + 0.022, d - 0.006, d + 0.006, '#6d7072', true); // the hanger's hook
+      });
     });
   },
   /** Boxes of second-hand books, spines up. */
