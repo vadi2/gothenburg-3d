@@ -3,7 +3,7 @@
 import { flatToXZArray } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { miter } from './street-wear.js';
-import { cornersOf, inCorner } from '../core/street-corners.js';
+import { arcOf, cornersOf, inCorner } from '../core/street-corners.js';
 import { dividedPath, highwayLanes, isHighway, isRamp, KERBED, laneCount, linesOf, noPavement, roadWidth, wornLanes } from '../core/road-width.js';
 import { roadTapers, tapered } from '../core/road-taper.js';
 import { dashFrom, dashStarts } from '../core/dash-run.js';
@@ -36,7 +36,8 @@ function* indexStreets(segments, bridges, corners) {
   const grid = new Grid(20), walkGrid = new Grid(20), cornerGrid = new Grid(20), round = new Map();
   for (const c of corners) {
     c.pieces = [];
-    cornerGrid.insert(c, Math.min(c.x, c.ends[0][0], c.ends[1][0]), Math.min(c.z, c.ends[0][1], c.ends[1][1]), Math.max(c.x, c.ends[0][0], c.ends[1][0]), Math.max(c.z, c.ends[0][1], c.ends[1][1]));
+    const xs = [c.x, c.cx, c.ends[0][0], c.ends[1][0]], zs = [c.z, c.cz, c.ends[0][1], c.ends[1][1]];
+    cornerGrid.insert(c, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs));
     c.sides.forEach((o, k) => { if (round.has(o.s)) round.get(o.s).push([c, k, o]); else round.set(o.s, [[c, k, o]]); });
   }
   const kerbed = [], bays = [], marked = [], worn = [], tracks = [], paths = [];
@@ -130,6 +131,15 @@ function* indexStreets(segments, bridges, corners) {
     },
     /** The rounded corner of two streets on whose asphalt x,z lies, outside the straight edges of both, or undefined. See core/street-corners.js. */
     cornerAt: (x, z, inset = 0) => cornerGrid.at(x, z).find((c) => inCorner(c, x, z, inset)),
+    /** The rounded corners behind whose arc x,z lies, up to its centre: { c, k: from 0 to 1 along the arc, behind: m from the front of the kerb }. */
+    behindCorner(x, z) {
+      const out = [];
+      for (const c of cornerGrid.at(x, z)) {
+        const dx = x - c.cx, dz = z - c.cz, behind = c.r - Math.hypot(dx, dz), { from, turn } = arcOf(c), w = Math.atan2(dz, dx) - from, k = Math.atan2(Math.sin(w), Math.cos(w)) / turn;
+        if (behind >= 0 && k >= 0 && k <= 1) out.push({ c, k, behind });
+      }
+      return out;
+    },
     /** Is there a track within r metres of x,z, measured from the edge of its bed? */
     trackNear: (x, z, r) => [...grid.near(x, z, r)].some((p) => p.kind === RAIL && distSq(p, x, z) < (p.hw + r) ** 2),
     /** The pieces of streets and cycleways that begin or end at x,z: { p, ux, uz } with the direction away from there. */

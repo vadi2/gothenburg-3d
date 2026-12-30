@@ -1,7 +1,8 @@
 // Where two streets of asphalt meet, the kerb runs round the corner in an arc. The map knows only the middle lines, whose edges cross at a
 // sharp point. roads.js lays the asphalt out to the arc, street-details.js draws the kerb and the pavement round it. No three.js.
 import { distSqToSegment, flatToXZArray } from './geo.js';
-import { KERBED, roadWidth } from './road-width.js';
+import { dashFrom, dashStarts } from './dash-run.js';
+import { KERBED, noPavement, roadWidth } from './road-width.js';
 import { roadTapers } from './road-taper.js';
 import { SHARP_CORNERS } from './sharp-corners.js';
 import { Grid } from './spatial.js';
@@ -16,10 +17,11 @@ const ON_FOOT = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway'])
  * The corners between streets of `segments`: [{ x, z: where the edges would cross, cx, cz, r: the arc, ux, uz: from the point to its centre, ends: where it begins and ends,
  * chord: m between those, deep: m from the point to the middle of that line, sides }].
  * sides: for both streets { s, i: the index of the corner of its line where they meet, dir: 1 if it leaves along the line, -1 against it, side: as in street-details.js,
- * to: m along it from there to the end of the arc }. blocked(x, z): stands a house there?
+ * to: m along it from there to the end of the arc }. blocked(x, z): does a house stand there, or is it bare asphalt?
+ * A corner stays as it is where a house, a track, a path or another street lies under the arc or its pavement, and where a street has no kerb.
  */
 export function streetCorners(segments, blocked = () => false, owns = () => false) {
-  const nodes = new Map(), others = new Grid(20), out = [], tapers = roadTapers(segments, owns), key = (p, i) => `${p[i]},${p[i + 1]}`;
+  const nodes = new Map(), others = new Grid(20), out = [], tapers = roadTapers(segments, owns), starts = dashStarts(segments), key = (p, i) => p[i] * 2 ** 21 + p[i + 1]; // dm: a number is quicker than a string
   const roads = segments.filter((s) => s.t === 'road' && !s.tu && !ON_FOOT.has(s.c));
   for (const s of roads) for (const i of [0, s.p.length - 2]) nodes.set(key(s.p, i), []);
   for (const s of roads) for (let i = 0; i < s.p.length; i += 2) {
@@ -29,42 +31,73 @@ export function streetCorners(segments, blocked = () => false, owns = () => fals
       if (len) arms.push({ s, i: i / 2, dir, ux: dx / len, uz: dz / len, len, hw: roadWidth(s) / 2, angle: Math.atan2(dz, dx) });
     }
   }
-  for (const s of segments) if (!s.tu && (s.t === 'rail' || s.c === 'cycleway')) { // what goes over a corner keeps it as it is
-    const xz = flatToXZArray(s.p), w = s.t === 'rail' ? 1.4 : roadWidth(s) / 2;
-    for (let i = 0; i + 3 < xz.length; i += 2) {
-      const [ax, az, bx, bz] = xz.subarray(i, i + 4);
+  for (const s of segments) if (!s.tu && !s.br && (s.t === 'rail' || s.c === 'cycleway' || (s.c === 'path' && s.w) || (s.t === 'road' && !ON_FOOT.has(s.c)))) {
+    const w = (s.t === 'rail' ? 1.4 : roadWidth(s) / 2) - 0.03;
+    for (let i = 0; i + 3 < s.p.length; i += 2) {
+      const ax = s.p[i] / 10, az = -s.p[i + 1] / 10, bx = s.p[i + 2] / 10, bz = -s.p[i + 3] / 10;
       others.insert({ ax, az, bx, bz, w }, Math.min(ax, bx) - w, Math.min(az, bz) - w, Math.max(ax, bx) + w, Math.max(az, bz) + w);
     }
   }
-  const taken = (x, z) => others.at(x, z).some((o) => distSqToSegment(x, z, o.ax, o.az, o.bx, o.bz) < o.w * o.w);
+  const free = ([x, z]) => !others.at(x, z).some((o) => distSqToSegment(x, z, o.ax, o.az, o.bx, o.bz) < o.w * o.w) && !blocked(x, z);
   const round = ({ s }) => KERBED.has(s.c) && s.c !== 'layby' && !s.br && !owns(s) && !tapers.has(s) && !settStreet(s) && !carriagewayRed(s);
-  for (const [at, arms] of nodes) {
+  /** Has the street of this side its kerb where the arc ends? */
+  const kerbAt = ({ s, i, dir, side, to }) => {
+    if (!s.np) return true;
+    const xz = flatToXZArray(s.p);
+    let m = dashFrom(starts.get(s), s, xz) + dir * to;
+    for (let k = 0; k < i; k++) m += Math.hypot(xz[2 * k + 2] - xz[2 * k], xz[2 * k + 3] - xz[2 * k + 1]);
+    const bare = noPavement(s.np, m);
+    return !(bare & 4 && bare & (side > 0 ? 2 : 1));
+  };
+  // First where the edges cross, for every two neighbours: the arcs at both ends of a short piece share what lies between those.
+  const pairs = [];
+  for (const arms of nodes.values()) {
     if (arms.length < 2) continue;
-    const [px, pz] = at.split(',').map((v, k) => (k ? -v : +v) / 10);
+    const { s, i } = arms[0], px = s.p[2 * i] / 10, pz = -s.p[2 * i + 1] / 10;
     arms.sort((a, b) => a.angle - b.angle);
     arms.forEach((a, k) => { // the next one in the direction of the clock is b
       const b = arms[(k + 1) % arms.length], gap = (b.angle - a.angle + 2 * Math.PI) % (2 * Math.PI);
-      if (gap < SHARP || gap > FLAT || !round(a) || !round(b)) return;
-      const sin = Math.sin(gap), cos = Math.cos(gap), tan = Math.tan(gap / 2), fa = (b.hw + a.hw * cos) / sin, fb = (a.hw + b.hw * cos) / sin; // from the middle to the point, along each
-      const x = px + a.ux * fa - a.uz * a.hw, z = pz + a.uz * fa + a.ux * a.hw;
-      const r = Math.min(inInnerCity(x, z) ? INNER : OUTER, tan * Math.min(FAR, a.len - fa, b.len - fb));
-      if (!(r >= LEAST) || fa < -r / tan || fb < -r / tan) return;
-      const l = Math.hypot(a.ux + b.ux, a.uz + b.uz), ux = (a.ux + b.ux) / l, uz = (a.uz + b.uz) / l, d = r / Math.sin(gap / 2);
-      if ([0.1, d - r, d - r + 1].some((e) => taken(x + ux * e, z + uz * e) || blocked(x + ux * e, z + uz * e))) return;
-      const sides = [[a, fa], [b, fb]].map(([o, f]) => ({ s: o.s, i: o.i, dir: o.dir, side: o === a ? o.dir : -o.dir, to: f + r / tan }));
-      out.push({ x, z, cx: x + ux * d, cz: z + uz * d, r, ux, uz, ends: [a, b].map((o) => [x + o.ux * r / tan, z + o.uz * r / tan]), chord: 2 * r * Math.cos(gap / 2), deep: d - r * r / d, sides });
+      if (gap < 0.05 || gap > 3) return;
+      const sin = Math.sin(gap), cos = Math.cos(gap), can = gap >= SHARP && gap <= FLAT && round(a) && round(b);
+      const pair = { px, pz, gap, can, sides: [[a, (b.hw + a.hw * cos) / sin, a.dir], [b, (a.hw + b.hw * cos) / sin, -b.dir]].map(([arm, f, side]) => ({ arm, f, side })) }; // f: m from the middle to the point, along it
+      for (const { arm, f, side } of pair.sides) arm[side] = { f, can };
+      if (can) pairs.push(pair);
     });
   }
+  /** m of straight edge that the arc may use up. */
+  const room = ({ arm, f, side }) => {
+    const { s, i, dir, len } = arm, far = nodes.get(key(s.p, 2 * (i + dir)))?.find((o) => o.s === s && o.i === i + dir && o.dir === -dir)?.[side];
+    return far ? (len - f - Math.max(0, far.f)) / (far.can ? 2 : 1) : len - f;
+  };
+  for (const { px, pz, gap, sides: [a, b] } of pairs) {
+    const tan = Math.tan(gap / 2), { ux: ax, uz: az, hw } = a.arm, x = px + ax * a.f - az * hw, z = pz + az * a.f + ax * hw;
+    const r = Math.min(inInnerCity(x, z) ? INNER : OUTER, tan * Math.min(FAR, room(a), room(b)));
+    if (!(r >= LEAST) || a.f < -r / tan || b.f < -r / tan) continue;
+    const l = Math.hypot(ax + b.arm.ux, az + b.arm.uz), ux = (ax + b.arm.ux) / l, uz = (az + b.arm.uz) / l, d = r / Math.sin(gap / 2);
+    const c = { x, z, cx: x + ux * d, cz: z + uz * d, r, ux, uz, ends: [a, b].map(({ arm }) => [x + arm.ux * r / tan, z + arm.uz * r / tan]), chord: 2 * r * Math.cos(gap / 2), deep: d - r * r / d };
+    c.sides = [a, b].map(({ arm, f, side }) => ({ s: arm.s, i: arm.i, dir: arm.dir, side, to: f + r / tan }));
+    if (c.sides.every(kerbAt) && free([x + ux * 0.1, z + uz * 0.1]) && [0.1, 1.2].every((e) => arcPoints(c, e, 8).every(free))) out.push(c);
+  }
   return out;
+}
+/** Where the arc of corner c begins, seen from its centre, and how far it turns, both in radians. */
+export function arcOf(c) {
+  const [from, to] = c.ends.map(([x, z]) => Math.atan2(z - c.cz, x - c.cx));
+  return { from, turn: Math.atan2(Math.sin(to - from), Math.cos(to - from)) };
+}
+/** n + 1 points along the arc of corner c, `behind` m behind the front of its kerb. */
+export function arcPoints(c, behind, n) {
+  const { from, turn } = arcOf(c);
+  return Array.from({ length: n + 1 }, (_, k) => { const w = from + (turn * k) / n; return [c.cx + Math.cos(w) * (c.r - behind), c.cz + Math.sin(w) * (c.r - behind)]; });
 }
 /** The corners of the city, once for all who ask. `sharp`: those that stay as the map has them, because a tree, a lamp or a surveyed fence stands where the arc would go. */
 export function cornersOf(ctx, segments) {
   if (!ctx.corners) {
-    const keep = new Grid(8), all = streetCorners(segments, (x, z) => ctx.blockedAt(x, z)?.kind === 'building', ctx.bridges?.owns);
+    const keep = new Grid(8), blocked = (x, z) => ctx.blockedAt?.(x, z)?.kind === 'building' || !!ctx.inChink?.(x, z);
     for (let i = 0; i < SHARP_CORNERS.length; i += 2) { const [x, z] = SHARP_CORNERS.slice(i, i + 2); keep.insert([x, z], x, z, x, z); }
     const stays = (c) => [...keep.near(c.x, c.z, 1)].some(([x, z]) => Math.hypot(x - c.x, z - c.z) < 1);
-    ctx.corners = all.filter((c) => !stays(c));
-    ctx.corners.sharp = all.filter(stays);
+    ctx.corners = Object.assign([], { sharp: [] });
+    for (const c of streetCorners(segments, blocked, ctx.bridges?.owns)) (stays(c) ? ctx.corners.sharp : ctx.corners).push(c);
   }
   return ctx.corners;
 }
