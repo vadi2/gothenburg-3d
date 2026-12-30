@@ -149,7 +149,7 @@ function* atKerbs(ctx, segments, tracks, taken) {
   };
   for (const s of segments) {
     if (s.t !== 'road' || !KERB.has(s.c) || s.tu || s.br || s.lv) continue;
-    const p = flatToXZArray(s.p), side = roadWidth(s) / 2 + 0.9;
+    const p = flatToXZArray(s.p), side = roadWidth(s) / 2 + (isHighway(s) ? 1.1 : 0.9); // as far as free() asks
     let next = STEP / 2;
     for (let i = 0; i + 3 < p.length; i += 2) {
       const len = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]);
