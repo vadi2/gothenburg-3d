@@ -15,7 +15,7 @@ a photo of 1907 on konstepidemin.se; the city's aerial photo of 2025 for outline
 | House at the lower gate -472,1868 | Pale brick, one floor, four slopes; now red tiles | photo of 1907, aerial |
 | Staff homes -460,1849 | A free-standing landshövdingehus of 1920, hipped roof | programme |
 | Lying-in hospital -744,1822 | 1896 to 1900: three floors over a high cellar, red brick, brown-black glazed bricks in the top floor, a gable with a round window, dark roof | programme with photo |
-| Its court -707,1852 | Red brick, two floors in a U, joined to the street house by a passage on tall columns | programme |
+| Its court -722,1852 | Red brick, two floors in a U, joined to the street house by a passage on tall columns | programme |
 | Seminary's caretaker and head, -738,1768 and -672,1733 | 1912, one to two floors, roughcast, steep broken roofs of red tiles | programme |
 | Its gymnasium -638,1753 | About 1900, red brick | programme |
 
@@ -24,5 +24,5 @@ a photo of 1907 on konstepidemin.se; the city's aerial photo of 2025 for outline
 Heights where the map has none are estimates from the number of floors in the photos.
 **Not built.** The small gable of the main building, the gable and the glazed bricks of the lying-in hospital, white battens on the Blue House,
 the outside stairs, broken roofs on the two garden houses.
-**Wrong in the outlines.** The student home of 1921 (red-brown brick, two floors, broken roof of red tiles, middle about -678,1854) is one
-outline with the court of the lying-in hospital, and so has its walls and roof. The low additions at the north end of the street house are as high as the house.
+**Cut out of the court's outline** (`pipeline/blocks/annedal_roofs.py`): the student home of 1921, middle -678,1854: red-brown brick, two floors, red tiles, hipped with a gable across the middle, four chimneys, small dormers to the north. Its broken slope is drawn as
+one plain slope, and the terrace at its western end is missing. The low additions at the north end of the street house are as high as the house.

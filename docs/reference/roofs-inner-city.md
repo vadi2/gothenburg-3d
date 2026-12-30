@@ -4,6 +4,10 @@ T29, 30 December 2026. x -740 to 1180, z -120 to 1320: the game from straight ab
 and those below looked at again in the photo of 2021, where the sun stands differently and the houses lean another way. **Seen** in both unless marked (a) = assumed. Places are metres x, z of the house on the map; parts of a roof can be 5 m off, as tall houses lean.
 Colours are read off the photos, in sun: paler than from the ground. What T40 already did here: [vasa-heden-roofs.md](vasa-heden-roofs.md). What T77 found: [from-above/middle.md](from-above/middle.md).
 
+**Built on 30 December (T40)**, all of both tables but the stair towers under orange caps by (377,930): `src/buildings/districts/inner-roofs.js`; the storehouse in `otterhallan.js`, the hotel's dormers in `hotel-heden.js`, the corner on Vasagatan in `haga-corners.js`. The column "Game" is how it was before.
+**Guessed there:** every height above the eaves (the photos show none; that the students' square stands higher than its northern wings follows from its shadow on them), the size and place of single vents and machines, the
+number of gables on the students' house and of red boxes on Stampgatan. **Left out:** the terraces with furniture, the white cloth on Engelbrektsgatan, and the hotel's three round dormers have flat tops in the game.
+
 ## Don't be fooled by the shade
 In the photo of 2025 the northern slopes in Haga look black. They are **tiled like the southern ones**: in 2021 they are plainly red-brown. Leave them one colour. Haga's rows are also right in shape: the ridges run through. What is missing there are
 **dormers**, for example on the yard house at (-567,1134): four in pink-red sheet on its western slope and more on the eastern one.

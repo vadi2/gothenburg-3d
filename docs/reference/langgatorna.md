@@ -64,7 +64,7 @@ street photos in [lang]; roofs also from the city's aerial photo of 2025. **(a)*
 | Fregatten | White house of the 1990s with a grey roof at the west end, brick one of the 1990s at Nordhemsgatan. Patterned brick between them; its colours on Plantagegatan are read off one small air photo |
 
 Not built: the bare side walls in dark red or white sheet (Andra 18, Fjärde 11), iron balconies on Första 6 to 10.
-The low deck at (-1124,858), which the game drew as a house of 23 m (row 273), is right since 30 December: 8.1 m above the sea in the base map.
+The low deck at (-1124,858), which the game drew as a house of 23 m (row 273), is right since 30 December (T39, `majorna-gables.js`): 8.1 m above the sea in the base map.
 
 ## Kvarteret Barken, the west half, house by house (T47)
 Source: [barken-report], the city museum's description of each house, January 2015, with photos and the first drawings. The east half (police house, smithy, school, the corner of 1993) is built from the same report.

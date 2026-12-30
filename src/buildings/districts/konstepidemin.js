@@ -21,6 +21,9 @@ export const LOOKS = {
   keStaff: { style: LANDSHOVDING, walls: ['#d8cba6'], roof: 'hipped', felt: CLAY },
   kbMain: { style: LAMELLA, plain: 1, walls: ['#865a4b'], brick: 1, hall: 4, foot: [0.9, GRANITE], sheet: SLATE }, // three floors over a high cellar
   kbCourt: { style: STONE, walls: ['#865a4b'], brick: 1, seed: 91, foot: [0.9, GRANITE], hall: 2, sheet: '#7d848a' },
+  // The student home of 1921: red-brown brick, a hipped roof of red tiles with a gable across its middle, a row of small dormers to the north.
+  ksStudents: { style: LAMELLA, plain: 1, walls: ['#7c5245'], brick: 1, foot: [0.9, GRANITE], roof: 'hipped', tiles: 1, felt: CLAY, pitch: 0.9, steep: 1, hall: 2, tin: '#c9c4ba', stack: 0 },
+  ksStairs: { style: LAMELLA, plain: 1, walls: ['#7c5245'], brick: 1, hall: 1, roof: 'gabled', tiles: 1, felt: CLAY, pitch: 0.6, stack: 0 },
   ksHome: { style: LAMELLA, plain: 1, walls: ['#d8cca6'], tiles: 1, felt: CLAY },
   ksGym: { style: LAMELLA, plain: 1, walls: ['#94604d'], brick: 1, hall: 1, roof: 'gabled', tiles: 1, felt: '#a5554a' },
   ksWing: { style: LAMELLA, plain: 1, walls: ['#d3cab4'], roof: 'gabled', sheet: '#bcc1c2', pitch: 0.2 },
@@ -37,10 +40,20 @@ const HOUSES = [
   // Homes of the staff, 1920.
   [-459.9, 1849.1, 'keStaff'],
   // The lying-in hospital, 1900: the house on the street, and the court behind it.
-  [-744.5, 1822, 'kbMain'], [-707.5, 1851.9, 'kbCourt', 78],
+  [-744.5, 1822, 'kbMain'], [-722.4, 1851.9, 'kbCourt'],
+  [-677.6, 1854, 'ksStudents'], [-662.7, 1863.8, 'ksStairs'],
   // The seminary: the caretaker's and the head's houses of 1912 in the garden, the gymnasium of about 1900, and a long later wing.
   [-737.8, 1768, 'ksHome'], [-672.2, 1733.2, 'ksHome'], [-637.7, 1753.3, 'ksGym'], [-626.1, 1796.5, 'ksWing'],
 ];
 
+// The roof of the student home, off the city's aerial photo of 2025: its gables and dormers in the words of ../gables.js, and its chimneys.
+const STUDENTS_ROOF = 'I Hip UD@0:8.5 u@-12.8:1.2 u@-9.3:1.2 u@-5.9:1.2 u@7.8:1.2 u@11:1.2';
+const STUDENTS_CHIMNEYS = [{ kind: 'stack', w: 1.2, d: 1.2, up: 1.4, at: [-682.3, 1847.7, -685, 1854.1, -668.2, 1856.9, -673.9, 1862.2] }];
+
 /** Sets look and height of the houses above. Returns how many were found. */
-export const settle = (buildings) => settleHouses(buildings, HOUSES, LOOKS);
+export const settle = (buildings) => {
+  const found = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (b.look === 'ksStudents') Object.assign(b, { gables: STUDENTS_ROOF, tops: STUDENTS_CHIMNEYS, panes: '' });
+  for (const b of buildings) if (b.look === 'ksStairs') b.gables = 'V'; // its ridge runs away from the house
+  return found;
+};

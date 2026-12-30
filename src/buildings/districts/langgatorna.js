@@ -21,7 +21,6 @@ export const LOOKS = {
   laCopperBlock: { style: MODERN, homes: 0, walls: ['#6b483c'], brick: 1, seed: 40, roof: 'hipped', pitch: 0.3, sheet: '#b7cbbb', stack: 0, bands: { col: '#a3a29c', from: 0.9, to: 1 } },
   laFlatBack: { style: MODERN, homes: 0, walls: ['#6b483c'], brick: 1, seed: 40, roof: 'flat', cap: '#a9a9a4', deck: ['#5f6462'], noPlant: 1, bands: { col: '#a3a29c', from: 0.9, to: 1 } },
   laHighYard: { style: MODERN, homes: 0, walls: ['#8f9291'], seed: 50, roof: 'flat', cap: '#c9c9c4', deck: ['#b9b0ac'] },
-  laDeck: { style: MODERN, homes: 0, walls: ['#b9b0a2'], hall: 1, roof: 'flat', cap: '#d9d6cc', deck: ['#b7aa9c'], noPlant: 1 }, // the low deck behind the red roof
   laYardRoofs: { style: MODERN, homes: 0, walls: ['#8f9291'], hall: 1, roof: 'flat', cap: '#6f7674', deck: ['#4d5154'], noPlant: 1 },
   greySheet: { style: MODERN, walls: ['#c3c6c5'], seed: 50, roof: 'flat', cap: '#aeb2b2', deck: GREY },
   darkPanels: { style: MODERN, walls: ['#3a4650'], seed: 30, roof: 'flat', cap: '#c9cac6', board: 0.7, deck: [COPPER] },
@@ -86,7 +85,7 @@ const HOUSES = [
   // Block 8, Skutan, south side of Andra Långgatan: yellow brick, 1870s to 1890s, one house of the 1990s; behind them the auction house of 1890.
   [-1020, 897, 'laOchreBrown'], [-990, 899, 'laPaleRoof'], [-968, 894, 'laYellow'], [-950, 890, 'laYellow'], [-946.4, 931, 'laAuction'], [-940.5, 914.7, 'laAuction'], [-950.4, 924, 'laAuction'], [-928, 920, 'laAuction'], [-964.6, 920, 'laAuctionLow'], [-953.1, 909.1, 'laAuctionLow', 57], [-990, 917, 'laLight'], [-936, 888, 'la1990'], [-918, 884, 'laYellow'],
   // Block 10, Kryssaren: the deck behind the offices, 8.1 m above the sea in the base map, and the four old houses on Andra Långgatan. The map gave them the eight floors of the offices behind.
-  [-1124.3, 859, 'laDeck', 59, 1], [-1195, 895, 'laDarkRoof', 168, 1], [-1173, 891, 'laWhiteDark', 143, 1], [-1159, 889, 'laCreamDark', 161, 1], [-1137, 893, 'laGreyRoof', 125, 1],
+  [-1195, 895, 'laDarkRoof', 168, 1], [-1173, 891, 'laWhiteDark', 143, 1], [-1159, 889, 'laCreamDark', 161, 1], [-1137, 893, 'laGreyRoof', 125, 1],
   // Block 7, Smacken, north side: a black house of one floor, no. 20 with three floors in ochre plaster, brick round the corner to Nordhemsgatan.
   [-1188, 935, 'laPaleSheet'], [-1168, 923, 'laLight'], [-1149, 920, 'laOchrePlaster'], [-1118, 916, 'laGreyBrick'], [-1086, 917, 'laBlack'], [-1072, 906, 'laOchre'],
   [-1053, 906, 'laOchreBrown'], [-1046, 924, 'laOchre'], [-1045, 943, 'laOchre'], [-1145, 935, 'laWorkshop'],
@@ -123,7 +122,7 @@ const TOPS = {
 /** Sets look and height of the houses above, and what lies on some roofs. Returns how many were found. */
 export const settle = (buildings) => {
   const found = settlePostwar(buildings, OFFICES) + settleHouses(buildings, HOUSES, LOOKS);
-  keepDecks(buildings, LOOKS, /^la(Deck|YardRoofs)$/);
+  keepDecks(buildings, LOOKS, /^laYardRoofs$/);
   for (const b of buildings) if (TOPS[b.look]) Object.assign(b, { tops: TOPS[b.look], panes: '' }); // no roof windows by lot
   return found;
 };

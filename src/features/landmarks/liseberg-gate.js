@@ -1,21 +1,30 @@
 // The amusement park's main gate on Örgrytevägen: two pink towers of 1940 with white key patterns, gilded tops and stars, a screen and
-// gold letters hung between them, a gate with white columns under a green eave, round white ticket booths with flat roofs beside it, and
+// gold letters hung between them, a gate with white columns under a green eave, round white ticket booths beside it, under planted roofs that touch each other, and
 // white lamp trees in front. The measures come from a camera fitted to one photo of 2023 (looked at only; it fits within about 3 pixels of
 // 2,000, and the screen comes out at 16:9). The word on the gate and the picture on the screen are made up: no name, no logo. Guesses: the
-// side towards the park, the six booths the photo does not show, the second lamp tree.
+// side towards the park, the six booths the photo does not show, the second lamp tree. The booths' scalloped rims are the city base map's, the colours
+// of all roofs those of its aerial photo of 2025.
 // Local frame: x along the gate to the west, z towards the street, y = 0 on the ground between the towers.
 import { C, paint } from '../../core/landmark-kit.js';
-import { edges, rect, beam, LIT, ROOM } from './facade.js';
+import { at, edges, lid, rect, beam, LIT, ROOM } from './facade.js';
 
 const PINK = paint('#bd9a90', 0), SEAM = paint('#a07f76', 0), ROSE = paint('#8d6a63', 0), WHITE = paint('#e4e2dc', 0), CREAM = paint('#d9d3c6', 0), GREEN = paint('#7f9d8c', 0), DEEP = paint('#2f5a4a', 0), MAROON = paint('#4a2f33', 0);
-const BLACK = paint('#2b2226', 0), IRON = paint('#22332e', 0), GILT = paint('#d2a548', 12), RED = paint('#a8393c', 0), BULB = paint('#f1ead8', 42), GLOBE = paint('#e8ecec', 42), RIB = paint('#d6d1c4', 0), LEAF = paint('#8fae8c', 0), SETTS = paint('#b9b1a4', 'rubble');
+const BLACK = paint('#2b2226', 0), IRON = paint('#22332e', 0), GILT = paint('#d2a548', 12), RED = paint('#a8393c', 0), BULB = paint('#f1ead8', 42), GLOBE = paint('#e8ecec', 42), RIB = paint('#d6d1c4', 0), LEAF = paint('#8fae8c', 0), SETTS = paint('#b9b1a4', 'rubble'), GREY = paint('#7d8a92', 'roofing'), RIM = paint('#d3c8c0', 0), STONECROP = paint('#6b6148', 'ochre');
 const PLANT = ['#4f6b38', '#5d7a40'].map((h) => paint(h, 0)), BLOOM = ['#b8434a', '#e0d9d2', '#c77f9a'].map((h) => paint(h, 0)), CLOTH = ['#a9c4d6', '#d9b23c', '#4d6f98'].map((h) => paint(h, 0));
 const NIGHT = ['#1c1b2b', '#2a2238', '#45293f', '#6b3a3d'].map((h) => paint(h, 0)), DUSK = ['#1c1b2c', '#2a2239', '#452940', '#6b3a3e'].map((h) => paint(h, 170)), GLOW = paint('#a3a9ad', 138), STRIPE = paint('#ded8d0', 138), SHAPE = paint('#14141c', 0), CASE = paint('#8d9395', 0);
 
 export const O = { origin: [1439.725, 1139.45], heading: 207.56 }; // midway between the towers
 const COLUMNS = [4.44, 5.51, 7.62, 8.77], FRONT = 2.35, CAP = 4.2, TX = 4.96, TZ = 0.4, TW = 0.62, TD = 1.15, FOOT = 6.7, HEAD = 16.65;
-const BOOTHS = [[12.3, -0.9, 0], [17.1, -0.9, 0.25], [21.6, 0.4, 0.5], [25.9, 2.3, 0.55], [29.6, 4.9, 0.6], [33.1, 8.3, 0.7], [36.9, 11.5, 0.75]]; // x, z, how much the ground has risen
-const WALL_R = 1.72, ROOF_R = 2.38, LAMPS = [[12.7, 11], [-12.7, 11]], TUBS = [[5.6, 3.3, 0.42, 0.8], [6.75, 3.35, 0.46, 1.1], [-5.6, 3.3, 0.42, 0.8], [-6.75, 3.35, 0.46, 1.1]], BINS = [[8.15, 3.5], [-8.15, 3.5]];
+const BOOTHS = [ // x, z, the scalloped rim of the roof
+  [12.3, -0.9, [[14, 0.7], [13.9, -0.4], [14.2, -1.6], [14.5, -2.3], [13.8, -3.6], [13.2, -4], [12.1, -4.3], [11.7, -4.2], [11.1, -3.6], [10.3, -3.6], [9.5, -2.6], [9.1, -0.8], [9.4, 0.8], [9.9, 1.6], [10.8, 2.4], [11.7, 2.7], [12.8, 2], [13.6, 1.9], [14.2, 1.2]]],
+  [17.1, -0.9, [[18.5, 1.7], [18.7, 0.1], [19.5, -1.2], [19.5, -1.6], [18.7, -3], [18.2, -3.4], [17.4, -3.6], [16.8, -3.6], [16.3, -3.3], [15.3, -3.1], [14.7, -2.6], [14, -1], [13.9, 0.2], [14.4, 1.8], [15.4, 2.8], [16.4, 3], [17.3, 2.5], [18, 2.6], [18.6, 2]]],
+  [21.6, 0.4, [[22.9, 2.6], [23.5, 1.4], [24.2, 0.3], [24.3, -0.1], [24, -1.3], [23.3, -2], [22.8, -2.3], [21, -2.1], [20.4, -2.1], [19.5, -1.2], [18.8, -0.1], [18.5, 1.7], [19.2, 3.4], [20.2, 4.1], [20.7, 4.1], [21.3, 3.8], [22.1, 4], [22.9, 3.8]]],
+  [25.9, 2.3, [[27.3, 4.2], [28.8, 2.6], [28.9, 2], [28.3, 0.4], [27.7, -0.1], [27.2, -0.3], [26.1, -0.1], [25.2, -0.2], [24.2, 0.3], [23.2, 1.8], [22.9, 2.6], [23.1, 4.8], [23.8, 5.7], [24.3, 5.8], [25.8, 5.7], [26.2, 5.9], [26.8, 5.7]]],
+  [29.6, 4.9, [[30.9, 7.4], [31.3, 6.8], [32.8, 5.7], [33, 4.5], [32.7, 3.4], [32.1, 2.7], [30.4, 2.5], [30.1, 2.2], [29.5, 2.3], [28.6, 2.7], [27.3, 4.2], [26.8, 5.7], [26.8, 6.6], [27.4, 7.8], [28.9, 8.2], [29.6, 8.5], [30.4, 8.5]]],
+  [33.1, 8.3, [[34, 10.9], [35.4, 9.8], [36.4, 9.4], [36.8, 7.9], [36.5, 6.7], [35.7, 6], [34.7, 5.9], [33.9, 5.4], [33.4, 5.5], [32.5, 5.9], [31.3, 6.8], [30.4, 8.5], [30.5, 10.1], [31.1, 11], [31.9, 11.1], [33, 11.6], [33.7, 11.6]]],
+  [36.9, 11.5, [[35, 14.7], [34.2, 14.5], [33.5, 13.8], [33.4, 13.3], [34, 10.9], [35.4, 9.8], [37.2, 9.2], [37.6, 9.3], [38.3, 9.8], [39, 10], [39.8, 10.8], [40, 11.8], [39.9, 12.5], [39.2, 13.6], [37, 15.1], [35.9, 15.3]]],
+];
+const WALL_R = 1.72, LAMPS = [[12.7, 11], [-12.7, 11]], TUBS = [[5.6, 3.3, 0.42, 0.8], [6.75, 3.35, 0.46, 1.1], [-5.6, 3.3, 0.42, 0.8], [-6.75, 3.35, 0.46, 1.1]], BINS = [[8.15, 3.5], [-8.15, 3.5]];
 const round = (x, z, r, n = 10) => Array.from({ length: n }, (_, i) => { const a = ((i + 0.5) * 2 * Math.PI) / n; return [x + Math.cos(a) * r, z + Math.sin(a) * r]; });
 
 export default [
@@ -200,15 +209,15 @@ function gate(p, f, drop) {
   const under = rect(-9.88, 9.88, -3.12, 3.12), edge = rect(-10.05, 10.05, -3.28, 3.28), inner = rect(-8.75, 8.75, -2.25, 2.25);
   p.prism(under, 4.84, 5.12, MAROON, MAROON); { const Y = 4.835; f.quad(CREAM, [-9.88, Y, -3.12], [9.88, Y, -3.12], [9.88, Y, 3.12], [-9.88, Y, 3.12], [0, -1, 0]); }
   for (const e of edges(under)) key(f, e, 4.88, 5.07, 0.012, WHITE);
-  p.prism(p.grow(under, 0.07), 5.12, 5.2, WHITE, WHITE); p.prism(edge, 5.2, 5.42, GREEN, GREEN); f.slope(edge, inner, 5.42, 5.6, GREEN);
+  p.prism(p.grow(under, 0.07), 5.12, 5.2, WHITE, WHITE); p.prism(edge, 5.2, 5.42, GREEN, GREEN); f.slope(edge, inner, 5.42, 5.6, GREY);
   f.quad(CREAM, [-4.1, BEAM - 0.01, -2.5], [4.1, BEAM - 0.01, -2.5], [4.1, BEAM - 0.01, 2.5], [-4.1, BEAM - 0.01, 2.5], [0, -1, 0]); // ceiling of the way in, with a row of bulbs round it
   const dot = (x, z, y = BEAM - 0.03) => f.quad(BULB, [x - 0.04, y, z - 0.04], [x + 0.04, y, z - 0.04], [x + 0.04, y, z + 0.04], [x - 0.04, y, z + 0.04], [0, -1, 0]);
   const lamp = (x, z, y, t) => { dot(x, z, y); f.quad(BULB, [x - 0.045, y - 0.01, z], [x + 0.045, y - 0.01, z], [x + 0.045, y + 0.08, z], [x - 0.045, y + 0.08, z], [0, 0, t]); }; // seen from the street as well
   for (let x = -3.8; x <= 3.81; x += 0.29) for (const t of [-1, 1]) lamp(x, t * 2.1, BEAM - 0.1, t); for (let z = -1.8; z < 2; z += 0.3) for (const x of [-3.8, 3.8]) dot(x, z);
   for (let x = -9.5; x <= 9.51; x += 0.5) for (const t of [-1, 1]) lamp(x, t * 2.9, 4.75, t);
   // Attic with a garland of white bows, a sunflower under each tower, and lower shoulders for the serpents.
-  const attic = rect(-5.75, 5.75, -2.25, 2.25); p.prism(attic, 5.4, 6.7, PINK, SEAM); f.band(attic, 6.62, 6.74, 0.1, SEAM); f.band(attic, 6.74, 6.79, 0.14, DEEP);
-  for (const s of [-1, 1]) { const low = rect(Math.min(s * 5.75, s * 8.7), Math.max(s * 5.75, s * 8.7), -1.95, 1.95); p.prism(low, 5.4, 6.12, PINK, SEAM); f.band(low, 6.08, 6.16, 0.1, MAROON); }
+  const attic = rect(-5.75, 5.75, -2.25, 2.25); p.prism(attic, 5.4, 6.7, PINK, GREY); f.band(attic, 6.62, 6.74, 0.1, SEAM); f.band(attic, 6.74, 6.79, 0.14, DEEP);
+  for (const s of [-1, 1]) { const low = rect(Math.min(s * 5.75, s * 8.7), Math.max(s * 5.75, s * 8.7), -1.95, 1.95); p.prism(low, 5.4, 6.12, PINK, GREY); f.band(low, 6.08, 6.16, 0.1, MAROON); }
   for (const t of [-1, 1]) {
     const e = { a: [0, t * 2.25], b: [0, t * 2.25], n: [0, t] }, s = sheet(f, e, 0.06), w = 0.12, hi = 6.36, lo = 5.88;
     for (const m of [-1, 1]) {
@@ -235,8 +244,17 @@ function gate(p, f, drop) {
   for (const [x, z] of LAMPS) lampTree(p, f, x, z, drop);
 }
 
-/** Round ticket booth: white ribs, a band of windows in green frames, and a flat thick roof like a plate with a slatted crown on top. */
-function booth(p, f, x, z, y, drop, seed, ground) {
+/** Flat roof at `eave`: a pale scalloped rim round a field of stonecrop, bulbs below it, and a square lantern of glass over each of `lights`. */
+export function planted(p, f, rim, eave, lights) {
+  const lip = p.grow(rim, -0.45), [cx, cz] = rim.reduce(([a, b], [x, z]) => [a + x / rim.length, b + z / rim.length], [0, 0]), top = eave + 0.34;
+  edges(rim).forEach((e) => f.tri(WHITE, [e.a[0], eave, e.a[1]], [e.b[0], eave, e.b[1]], [cx, eave, cz], [0, -1, 0]));
+  f.walls(rim, eave, eave + 0.28, RIM); f.slope(rim, lip, eave + 0.28, top, RIM); lid(f, lip, [cx, cz], (x, z) => top - 0.03 + 0.1 * Math.max(0, 1 - Math.hypot(x - cx, z - cz) / 2.5), STONECROP);
+  for (const e of edges(p.grow(rim, -0.36))) for (let k = 0, m = Math.max(1, Math.round(e.len / 0.42)); k < m; k++) { const [a, b] = at(e, ((k + 0.5) * e.len) / m), d = 0.035; f.quad(BULB, [a - d, eave - 0.01, b - d], [a + d, eave - 0.01, b - d], [a + d, eave - 0.01, b + d], [a - d, eave - 0.01, b + d], [0, -1, 0]); }
+  for (const [x, z] of lights) { const box = rect(x - 0.5, x + 0.5, z - 0.75, z + 0.75); f.walls(box, top - 0.05, top + 0.18, CASE); f.walls(p.grow(box, -0.06), top + 0.18, top + 0.5, LIT); p.prism(p.grow(box, 0.05), top + 0.5, top + 0.58, WHITE, CASE); }
+}
+
+/** Round ticket booth: white ribs and a band of windows in green frames, standing on the ground there; `planted` is its roof. */
+export function booth(p, f, x, z, y, drop, seed, ground) {
   const n = 44, sill = y + 1.05, head = y + 2.45, eave = y + 3.35;
   { const m = 20, P = (i, r) => { const a = (i * 2 * Math.PI) / m, u = x + Math.cos(a) * r, w = z + Math.sin(a) * r; return [u, ground(u, w) + 0.05, w]; }; // setts up to the wall
     for (let i = 0; i < m; i++) for (const [r0, r1] of [[1.6, 2.4], [2.4, 3.75]]) f.quad(SETTS, P(i, r0), P(i + 1, r0), P(i + 1, r1), P(i, r1), [0, 1, 0]); }
@@ -245,8 +263,7 @@ function booth(p, f, x, z, y, drop, seed, ground) {
   const ring = round(x, z, WALL_R, 11); f.band(ring, head, head + 0.28, 0.1, CASE);
   edges(ring).forEach((e, i) => { const [mx, mz] = [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2]; f.quad((i * 5 + seed) % 7 < 4 ? LIT : ROOM, [e.a[0], sill, e.a[1]], [e.b[0], sill, e.b[1]], [e.b[0], head, e.b[1]], [e.a[0], head, e.a[1]], [e.n[0], 0, e.n[1]]);
     p.limb([e.a[0], sill, e.a[1]], [e.a[0], head, e.a[1]], 0.05, 0.05, LEAF, 6); f.block(mx, mz, ...e.n, e.len + 0.04, sill - 0.02, sill + 0.07, 0.13, LEAF); f.block(mx, mz, ...e.n, e.len, head - 0.06, head, 0.05, LEAF); });
-  p.lathe([[0, 0], [ROOF_R * 0.86, 0], [ROOF_R - 0.04, 0.12], [ROOF_R, 0.24], [ROOF_R - 0.06, 0.34], [ROOF_R * 0.5, 0.42], [0, 0.44]], 28, WHITE, x, eave, z);
-  for (let i = 0; i < 34; i++) { const a = (i * 2 * Math.PI) / 34, r = ROOF_R * 0.93, d = 0.035, c = [x + Math.cos(a) * r, eave + 0.05, z + Math.sin(a) * r]; f.quad(BULB, [c[0] - d, c[1], c[2] - d], [c[0] + d, c[1], c[2] - d], [c[0] + d, c[1], c[2] + d], [c[0] - d, c[1], c[2] + d], [0, -1, 0]); }
-  p.cyl(0.42, 0.42, 0.7, 12, CASE, x, eave + 0.72, z); for (let i = 0; i < 16; i++) { const a = (i * Math.PI) / 8; f.block(x + Math.cos(a) * 0.46, z + Math.sin(a) * 0.46, Math.cos(a), Math.sin(a), 0.13, eave + 0.38, eave + 1.18, 0.05, WHITE); }
 }
-function booths(p, f, drop, ground) { BOOTHS.forEach(([x, z, y], i) => { booth(p, f, x, z, y, drop, i, ground); p.bare([x - 3.2, z - 3.2], [x + 3.2, z - 3.2], [x + 3.2, z + 3.2], [x - 3.2, z + 3.2]); }); }
+function booths(p, f, drop, ground) {
+  BOOTHS.forEach(([x, z, rim], i) => { const y = ground(x, z) - 0.05; booth(p, f, x, z, y, drop, i, ground); planted(p, f, rim, y + 3.35, [[x, z]]); p.bare([x - 3.2, z - 3.2], [x + 3.2, z - 3.2], [x + 3.2, z + 3.2], [x - 3.2, z + 3.2]); });
+}

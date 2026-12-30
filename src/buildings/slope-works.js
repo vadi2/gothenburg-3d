@@ -7,7 +7,7 @@
 //   'pane'     roof window, or in the colour `col` a sheet or gangway that lies on the roof
 //   'slope'    sheet in the colour `col` over the whole slope, up to its hips and valleys; without `w` and `d`. `end`: [x, z, x, z], only the part to the left of this line, seen from above from its first point to its second
 //   'solar'    field of solar panels, each about 1 by 1.7 m; `fit`: 1 lays each on the slope under itself and leaves out those that would reach over a hip, a ridge or an edge
-//   'tiles'    the tiles have the colour `col` inside `at`, there the corners of one convex outline, which may reach past the roof; the colour is drawn as it is, so darker than on a sunlit photo
+//   'tiles'    the tiles have the colour `col` inside `at`, there the corners of one convex outline, which may reach past the roof; the colour is drawn as it is, so darker than on a sunlit photo. `sheet`: 1 for sheet or felt instead of tiles
 //   'stack'    chimney of brick, or rendered in the colour `col`; `up`: metres above the roof, 1 without it; `round`: 1 for a round one, like the top of a stairwell
 // `way`: [east, north], for any of them on a roof that is flat all over: which way is up
 import { DORMER, DORMER_FRONT, F_BRICK, F_RAISED, PLAIN, ROOF_FLAT, ROOF_METAL, ROOF_TILE, SMOOTH } from './styles.js';
@@ -19,7 +19,7 @@ const isDormer = (kind) => kind === 'box' || kind === 'gable';
 
 /** Draws `tops` on the roof whose triangles begin at `from` in the buffer `t`; `col`: a colour to work with. */
 export function slopeWorks(t, from, tops, col, seed) {
-  for (const o of tops) if (o.kind === 'tiles') retile(t, from, o.at, col.set(o.col));
+  for (const o of tops) if (o.kind === 'tiles') retile(t, from, o.at, col.set(o.col), o.sheet ? ROOF_METAL : ROOF_TILE);
   // All places are looked up on the whole roof, before the first terrace is cut out of it.
   const found = tops.filter((o) => o.kind !== 'tiles').flatMap((o) => o.at.flatMap((x, i) => i % 2 ? [] : { ...o, x, z: o.at[i + 1], s: slopeAt(t, from, x, o.at[i + 1], o.way) }));
   for (const o of found) if (!o.s) console.warn(`no roof under the ${o.kind} at ${o.x}, ${o.z}`);
@@ -262,15 +262,15 @@ function cut(t, from, s, w, d) {
   carve(t, from, 4, inside);
 }
 
-/** Gives the tiles inside the convex outline `at` the colour `paint`. */
-function retile(t, from, at, paint) {
+/** Gives the roof of the kind `kind` inside the convex outline `at` the colour `paint`. */
+function retile(t, from, at, paint, kind) {
   const corners = at.length / 2, turn = Math.sign(at.reduce((sum, v, i) => sum + (i % 2 ? -v * at[(i + 1) % at.length] : v * at[(i + 3) % at.length]), 0));
   const inside = (i, side) => {
     const [ax, az, bx, bz] = [0, 1, 2, 3].map((k) => at[(side * 2 + k) % at.length]);
     return turn * ((bx - ax) * (t.pos[i * 3 + 2] - az) - (bz - az) * (t.pos[i * 3] - ax));
   };
   t.setColor(paint);
-  carve(t, from, corners, inside, (i) => (t.fac[i] & 255) === ROOF_TILE, (left) => {
+  carve(t, from, corners, inside, (i) => (t.fac[i] & 255) === kind, (left) => {
     const own = left.map((i) => { const m = between(t, i, i, 0); t.col[m] = t.c; return m; });
     for (let k = 2; k < own.length; k++) t.tri(own[0], own[k - 1], own[k]);
   });

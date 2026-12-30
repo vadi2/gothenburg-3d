@@ -576,11 +576,12 @@ export function createSynth(ac, random = Math.random) {
       }
     },
 
-    /** A stamp comes down on paper, and two soft bells: a find of the clue hunt. The thud is 0.3 s after the call, as the stamp lands on its card (clue-hunt.css). */
-    stamp() {
+    /** A stamp comes down on paper, and two soft bells: a find of the clue hunt. The thud is 0.3 s after the call, as the stamp lands on its card (clue-hunt.css).
+     * `marked`: a postmark comes down on it, too, with a third bell: a district is complete. */
+    stamp(marked = false) {
       const t = ac.currentTime + 0.3;
-      note(master, t, { freqs: [210, 95], level: 0.3, attack: 0.006, len: 0.14 });
-      for (const [after, freq, level, decay] of [[0.16, 659.3, 0.14, 1], [0.3, 987.8, 0.12, 1.4]]) {
+      for (const thud of marked ? [0, 0.7] : [0]) note(master, t + thud, { freqs: [210, 95], level: 0.3, attack: 0.006, len: 0.14 });
+      for (const [after, freq, level, decay] of [[0.16, 659.3, 0.14, 1], [0.3, 987.8, 0.12, 1.4], ...(marked ? [[0.86, 1318.5, 0.12, 2]] : [])]) {
         ring(master, t + after, { type: 'triangle', freq, level, attack: 0.012, decay });
       }
     },
