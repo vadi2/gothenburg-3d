@@ -21,10 +21,12 @@ const corners = (flat, k) => Array.from({ length: flat.length / 2 }, (_, i) => [
 const middle = (points) => [0, 1].map((o) => points.reduce((a, p) => a + p[o] / points.length, 0));
 const rings = parts.map((b) => corners(b.r[0], 0.1));
 const flats = rings.map((r) => r.flat()), twice = new Set();
+/** Inside by a hand's breadth: corners are rounded to whole decimetres, so walls that two parts share may cross by a few centimetres. */
+const within = (x, y, ring) => [[-0.1, -0.1], [0.1, -0.1], [0.1, 0.1], [-0.1, 0.1]].every(([a, b]) => pointInRing(x + a, y + b, ring));
 for (const [i, r] of rings.entries()) { // every half metre over each part, a little off its corners
   const [xs, ys] = [0, 1].map((o) => r.map((p) => p[o]));
   for (let x = Math.min(...xs) + 0.23; x < Math.max(...xs); x += 0.5) for (let y = Math.min(...ys) + 0.23; y < Math.max(...ys); y += 0.5) {
-    if (pointInRing(x, y, flats[i])) flats.forEach((o, j) => { if (j > i && pointInRing(x, y, o)) twice.add(`${parts[i].look} and ${parts[j].look} at ${x.toFixed(1)},${(-y).toFixed(1)}`); });
+    if (within(x, y, flats[i])) flats.forEach((o, j) => { if (j > i && within(x, y, o)) twice.add(`${parts[i].look} and ${parts[j].look} at ${x.toFixed(1)},${(-y).toFixed(1)}`); });
   }
 }
 check('no part lies in another', !twice.size, [...twice].slice(0, 5).join('; ') || `${parts.length} parts`);
