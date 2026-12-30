@@ -15,7 +15,7 @@ const CUT = [[0, -3.4], [2, 0]]; // the cut corner
 // The ground floor stands back behind square piers; a bike can ride up to the glass between them.
 const ring = [CUT[0], CUT[1], [L, 0], [L, D], [0, D]], back = 1.1, inner = inset(ring, (i) => [back, back, 0, 0, back][i]);
 const BAYS = [6.1, 12.2, 18.3, 24.35, 30.4, 39.2, 45.25, 51.3, 57.35, 63.4, L], WEST_PIERS = [4.7, 10.8, 16.95, 23.05];
-const PIERS = [...[...BAYS.slice(0, 10), L - 0.45].map((t) => rect(t - 0.42, t + 0.42, -back, 0)), ...[0.45, ...WEST_PIERS].map((t) => rect(0, back, D + t - 0.42, D + t + 0.42)), ...[33.35, 36.25].map((t) => rect(t - 0.15, t + 0.15, -0.55, -0.25))];
+const PIERS = [...[...BAYS.slice(0, 10), L - 0.45].map((t) => rect(t - 0.42, t + 0.42, -back, 0)), ...[0.45, ...WEST_PIERS].map((t) => rect(0, back, D + t - 0.42, D + t + 0.42)), ...[33.35, 36.25].map((t) => rect(t - 0.24, t + 0.24, -0.64, -0.16))];
 const roofAt = (x, z) => (z > BAR ? 23.7 + (0.7 * z) / BAR : 24.4 - (0.5 * (BAR - z)) / (BAR - D));
 const toWorld = worldOf(ORIGIN, HEADING), [ox, oz] = toWorld([0, 0]), [ux, uz] = toWorld([1, 0]).map((v, i) => v - [ox, oz][i]);
 const local = ([x, z]) => { const a = x - ox, b = z - oz; return [a * ux + b * uz, -a * uz + b * ux]; };
@@ -164,4 +164,4 @@ function build(p, f, drop, ground) {
   for (const x of [9, 61.2, 35]) p.box(1.3, 0.6, 1.4, WHITE, x, roofAt(x, -15.8) + 0.3, -15.8); for (const x of [25.8, 44.4]) p.box(5.5, 0.35, 0.5, DARK, x, roofAt(x, -11.5) + 0.17, -11.5);
 }
 
-export default [{ name: 'Office house at Polhemsplatsen', at: [700, -60], origin: ORIGIN, heading: HEADING, sea: SEA, door: [34.8, 1], open: true, fences: PIERS, solids: [[inner[0], inner[1], [L, -back], [L, D], [EAST, D], [EAST, -27.4], DRUM.at(-1), ...[...HALL].reverse(), DRUM[0], [WEST, -27.4], [WEST, D], [back, D]]], build }];
+export default [{ name: 'Office house at Polhemsplatsen', at: [700, -60], origin: ORIGIN, heading: HEADING, sea: SEA, door: [34.8, 1], open: true, fences: PIERS, roofs: [{ ring: [...CUT, [L, 0], [L, -back], inner[1], inner[0], [back, D], [0, D]], under: SOFFIT, top: 23.7 }], solids: [[inner[0], inner[1], [L, -back], [L, D], [EAST, D], [EAST, -27.4], DRUM.at(-1), ...[...HALL].reverse(), DRUM[0], [WEST, -27.4], [WEST, D], [back, D]]], build }];
