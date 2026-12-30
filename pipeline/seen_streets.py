@@ -259,6 +259,8 @@ RINGON = [
     [(611.1, -1646.7), (523.2, -1594.2)], [(611.1, -1646.7), (621.7, -1631.2)],
     [(540.7, -1770.1), (611.1, -1646.7)], [(621.7, -1631.2), (815.1, -1747.9)],
 ]
+# Östra Hamngatan at Kungsportsplatsen turns after its first 10 cm: no pavement on the outside of those, for it was a torn fan with nothing beyond (T16)
+SEEN.append({"ends": [(149.6, 334.0), (127.8, 351.6)], "np": [0, 5, 1, 0]})
 SEEN += [{"ends": ends, "np": [0, 7]} for ends in RINGON]
 # The way over the quay south of the containers: the map's corner lies in them
 SEEN.append({"ends": [(745.6, -1519.7), (823.8, -1572.6)], "at": {(745.6, -1519.7): (748.5, -1519.7), (733.6, -1505.8): (741.5, -1506.5)}})

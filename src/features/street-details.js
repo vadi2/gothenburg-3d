@@ -327,7 +327,7 @@ function photographed(mat, photo) {
   mat.customProgramCacheKey = () => `${key}|paved`;
 }
 
-const NONE = 0, FULL = 1, DROPPED = 2, KERB_ONLY = 3, STUB = 0.5; // STUB: m of street
+const NONE = 0, FULL = 1, DROPPED = 2, KERB_ONLY = 3;
 // state >> 3 = extra pavement steps needed to reach the wall behind it; OPEN: there is no wall.
 const OPEN = 4, STEP_W = 1.8, MAX_STEPS = 3, WIDE_STEPS = 8;
 const BACK_Y = 0.12, OPEN_Y = 0.05; // the back of a wide footway, just above the paths; and where the paving ends in the open
@@ -581,8 +581,7 @@ function profile(p, st, ex, ez) {
 }
 
 function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
-  const frame = framesOf(p, side), walks = ((p.walks ??= {})[side] = []), [, , ax, az] = frame(0), [, , bx, bz] = frame(1);
-  if (p.len < STUB && (p.i === 0 || p.i + 4 === p.xz.length) && Math.hypot(bx - ax, bz - az) > 0.2) return; // the street begins or ends with so short a piece, and turns after it: its pavement would be a torn fan with nothing beyond
+  const frame = framesOf(p, side), walks = ((p.walks ??= {})[side] = []);
   for (const r of kerbRuns(ctx, streets, crossings, p, side)) run(...r);
 
   function run(t0, t1, st) {
