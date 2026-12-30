@@ -85,7 +85,7 @@ function fillJoints(rgb, normal, arm, n, lighter) {
 }
 
 async function make(name) {
-  const { source: id, own, flat, flush, standard = true } = MATERIALS[name];
+  const { source: id, own, flat, flush, busy, standard = true } = MATERIALS[name];
   const files = own ? null : await json(`https://api.polyhaven.com/files/${id}`), info = own ? null : await json(`https://api.polyhaven.com/info/${id}`);
   const get = own ? (kind) => mine(name, kind) : (kind) => map(id, files, kind);
   const [colour, normal, arm] = [await get('Diffuse'), await get('nor_gl'), await get('arm')];
@@ -112,7 +112,7 @@ async function make(name) {
     const packed = (q) => sharp(relief, { raw: { width: px, height: px * planes.length, channels: 1 } }).webp({ quality: q, effort: 6 });
     await save(packed, quality.relief, path('relief'));
     // Gravel, leaves and bark are so busy that a lower quality does not show, and Standard may fetch 8 MB in all.
-    if (level === 'standard' && statSync(path('relief')).size > px * px * 0.8) await packed(quality.relief - 22).toFile(path('relief'));
+    if (level === 'standard' && (busy || statSync(path('relief')).size > px * px * 0.8)) await packed(quality.relief - 22).toFile(path('relief'));
     sizes[level] = ['colour', 'relief'].map((w) => Math.round(statSync(path(w)).size / 1024));
   }
   console.log(name, own ?? id, JSON.stringify(sizes));

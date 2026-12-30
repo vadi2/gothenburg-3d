@@ -51,7 +51,7 @@ export function hull(s, L, B, { deck, bow, stern, hull: paint, boot, floor, tran
     if (bulwark && r === 3) s.quad([-L + 0.12, -B * transom, a - bulwark], [-L + 0.12, B * transom, a - bulwark], [-L + 0.12, B * transom, b], [-L + 0.12, -B * transom, b], CREAM);
   }
   for (let i = 0; i < T.length - 1; i++) {
-    const [a, wa] = at(T[i], 99), [b, wb] = at(T[i + 1], 99), ya = sheer(T[i]) - bulwark - 0.02, yb = sheer(T[i + 1]) - bulwark - 0.02;
+    const ya = sheer(T[i]) - bulwark - 0.02, yb = sheer(T[i + 1]) - bulwark - 0.02, [a, wa] = at(T[i], ya), [b, wb] = at(T[i + 1], yb); // as wide as the hull is there, not as its rail
     s.quad([a, -wa, ya], [b, -wb, yb], [b, wb, yb], [a, wa, ya], floor);
   }
   const rail = (u) => sheer(u / L);

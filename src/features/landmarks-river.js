@@ -27,6 +27,7 @@ import { kuggen } from '../landmarks/kuggen.js';
 import { YARD_HOUSES } from '../landmarks/gotaverken.js';
 import { redLamps } from '../core/red-lamps.js';
 import { RINGON_CRANES, ringonCrane } from '../landmarks/ringon-cranes.js';
+import { PASSENGER_BOATS } from '../landmarks/passenger-boats.js';
 import { HOUSEBOATS } from '../landmarks/ringon-houseboats.js';
 import { PAINTED_CONTAINERS } from '../landmarks/painted-containers.js';
 import { YARD_CRANES, yardCrane } from '../landmarks/shipyard-cranes.js';
@@ -94,6 +95,7 @@ export default {
       ...YARD_HOUSES,
       PAINTED_CONTAINERS,
       HOUSEBOATS,
+      PASSENGER_BOATS,
       { name: 'Stenpiren', e: -560, n: -112, build: stenpiren },
       heatPlantModel(tips),
       ...KLIPPAN_QUAY,
