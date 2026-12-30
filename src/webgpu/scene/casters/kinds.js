@@ -1,5 +1,5 @@
 // What the rays make of a mesh: which triangles belong together, what light they give off, and what a shader does to them that has to be done here.
-// A part is { tag, keep(a, b, c, up), lift(v), dye: [times, add] or a function (geometry) -> (a, b, c) -> that, glow(env, sum), when (the instances' variant), roof }.
+// A part is { tag, keep(a, b, c, up), lift(v), dye: [times, add] or a function (geometry) -> (a, b, c) -> that, clear, glow(env, sum), when (the instances' variant), roof }.
 import { nameOf } from '../roles.js';
 
 const SKIP = /^(trees-|prams|suitcases|outskirts-near-hedges)/; // trees: casters/trees.js; prams, suitcases: too small; those hedges fade near the eye, where yards.js has plants instead
@@ -31,6 +31,7 @@ const DYES = [ // the mesh's name | the material's | its cache key
   [/^roads\|.*\|street-surface/, [0.06, 0.06, 0.06], [0.135, 0.137, 0.14]], // asphalt has its colour from a photo, almost whatever the street's is
   [/^paths\|.*\|street-surface/, paths], [/^landuse\|.*\|street-surface/, parks],
 ];
+const AIRY = { 'potted-leaves': 0.82 }; // share of light that passes a card: together they stop as much as the clumps of a tree (trees.js). By the holes in their picture alone (0.72) these small crowns were black inside
 const WALL = [[0.75, 0.75, 0.75]]; // its windows are in the shader only: 0.5 where there are many, 0.9 on a shed. Not for instances: balconies, doorsteps
 const dyeOf = (o, m) => { const name = `${nameOf(o)}|${m.name}|${m.customProgramCacheKey?.() ?? ''}`; const [, ...dye] = DYES.find(([is]) => is.test(name)) ?? ['', [1, 1, 1]]; return typeof dye[0] === 'function' ? dye[0] : dye; };
 
@@ -71,7 +72,7 @@ export function describe(o, m) {
   } else if (m.vertexColors && glares(m)) {
     parts = [{ tag: '', keep: (a) => at.color.getX(a) <= 1.5 }, { tag: 'lamp', keep: (a) => at.color.getX(a) > 1.5, glow: night(1, 0.62, 0.28) }];
   } else if (name === 'nordstan-inside' || name === 'tunnel-inside') parts = [{ tag: '', glow: (env, sum) => sum.map((v) => v * 1.4) }]; // their lamps are painted into their colours, see glsl/kinds.js
-  else parts = [{ tag: '', dye: dyeOf(o, m) }];
+  else parts = [{ tag: '', dye: dyeOf(o, m), clear: AIRY[m.name] }];
   for (const part of parts) if (!part.glow && m.emissive && !m.emissiveMap) part.glow = () => { const e = m.emissive, k = m.emissiveIntensity ?? 1; return [e.r * k, e.g * k, e.b * k]; };
   return { parts, variant };
 }

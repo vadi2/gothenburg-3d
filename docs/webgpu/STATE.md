@@ -180,6 +180,10 @@ No graphics card here: pictures can be checked, speed never. After drawing call 
   terrain 0.1 to 0.25 m below: a straight cut through the lamp's spot where such a surface begins. Now they are drawn once more after everything solid, for the depth alone, with an empty program (`hasNoHeight` in `scene/roles.js`, `heights` in `scene/list.js`, role `height` in `scene/raster.js`).
   And the bike's lamp was about 100 times too bright in the metre before the wheel: less light goes down there now (`dipped`, `light/lamps.wgsl`).
 - **Paved ground in its own colour for the rays** (30 December, a green kerb at Götaplatsen): casters.md, "Colours".
+- **Snow round the bike** (30 December, a slope at Korsvägen, 1280 x 720): the ridden bike carries no snow, told by its height above the wheels, so on a slope half a disc of road beside it was bare; now the slope is known
+  (`slopeAt` in `weather/index.js`). And rays up from the snow hit the bike and people on their way, who dragged bare specks along: those rays see only what stands still (`rays_stillOnly`). The backpack stood still for the rays
+  until the scene was gone through again, some metres after a landing: all that is on the player's bike moves from the start (`carried` in `casters.js`).
+- **Potted trees** (30 December, Kungsgatan) were nearly black: not known as leaves, and denser for the rays than a tree's crown (`potted-leaves` in `glsl/kinds.js`, `AIRY` in `casters/kinds.js`). Twice the light in them now, 0.02 to 0.04; the linden beside them has 0.04 to 0.06.
 - `&bench` now says "where the time went", for pictures in time and late ones. Looked at in the page's drawing and left alone: writing to the card is 0.6 ms in a usual picture, the list visit could give about 0.2 of 12.5 ms.
 
 ## In work

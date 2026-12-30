@@ -1211,7 +1211,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
     });
     ctx.posts.push({ kind: 'planter', foot: thingY, items: tubs, parts: [[-0.3, 0, 0.3, 0, 0.4]] });
     if (pots.length) ctx.later('potted-trees', async ({ texture }) => {
-      const map = await texture('materials/leaves.webp', { srgb: true, anisotropy: 2 }), leaves = clearLens(new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide }));
+      const map = await texture('materials/leaves.webp', { srgb: true, anisotropy: 2 }), leaves = clearLens(new THREE.MeshLambertMaterial({ name: 'potted-leaves', map, vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide }));
       kind(potGeo(THREE), lambert, pots); kind(tubGeo(THREE), lambert, tubs);
       kind(crownGeo(THREE), leaves, pots); kind(ivyGeo(THREE), leaves, tubs);
       ctx.prepare(all, true);

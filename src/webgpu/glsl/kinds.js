@@ -20,7 +20,7 @@ vec3 gOwn = vec3(0.0); // light of its own, besides what the chunks find
 /** For Lambert and Phong: [in the name of the material or its object, roughness, metal, mirror]. The first that fits. Metal only below 0.45 rough: the
  *  light traces those; rougher metal gets no reflection from it yet and would be black. */
 const NAMED = [
-  [/^(fern|reeds|sedge|park-flower|yard-(spray|wild|blossom|bloom))$|^garden-(greens|potatoes|beans|blooms|border|roses)|^grave-(afar|bed|flowers)$/, 0.9, 0, 2], // leaves and petals: 2 in the place of the mirror
+  [/^(potted-leaves|fern|reeds|sedge|park-flower|yard-(spray|wild|blossom|bloom))$|^garden-(greens|potatoes|beans|blooms|border|roses)|^grave-(afar|bed|flowers)$/, 0.9, 0, 2], // leaves and petals: 2 in the place of the mirror
   [/guard-rail|switchyard|cemetery-net|grey steel|flood-wall-steel|entrance-park-steel|beyond-rails-rails|buffer-stops/, 0.4, 0.6], // bare and galvanized steel
   [/\biron\b|black paint|bridge-bars|bridge-posts|platform-railing|vasa-(posts|brackets)|kampe|quay-bollards|quay-tubes|handrails|Landmark railings/, 0.45, 0], // painted iron
   [/-lamps|street-poles|catenary|furniture|tram-stop-sign/, 0.5, 0], // painted steel, signs, lamp heads

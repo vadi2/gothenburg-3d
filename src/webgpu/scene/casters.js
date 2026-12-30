@@ -43,7 +43,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
     let real = 0; for (const { tag } of info.parts) real += protos.get(`${shared}.${level}.${tag}`)?.real ?? NaN; // what came of it, once it has been made
     if (!budget(shared, real >= 0 ? real : Math.ceil(tris / (1 + level)))) return [];
     const cell = level * (g.attributes.paved ? 6 : 1.5); // the ground may be coarser: it hides little
-    const pieces = info.parts.map((part) => [part, use(proto(`${shared}.${level}.${part.tag}`, () => ({ tris, part, shared, level, label: o.name || m.name || `${o.parent?.name}:${Object.keys(g.attributes)}`, build: () => { const made = soup(g, m, list, part.keep, part.lift, part.dye); return made && cell ? coarse(made, cell) : made; } })), distance)]);
+    const pieces = info.parts.map((part) => [part, use(proto(`${shared}.${level}.${part.tag}`, () => ({ tris, part, shared, level, label: o.name || m.name || `${o.parent?.name}:${Object.keys(g.attributes)}`, build: () => { const made = soup(g, m, list, part.keep, part.lift, part.dye, part.clear); return made && cell ? coarse(made, cell) : made; } })), distance)]);
     // Until the new level is there, the one before stays.
     const before = sent.get(shared);
     if (pieces.every(([, q]) => q.state === 'ready' || q.state === 'empty')) sent.set(shared, level);
@@ -216,18 +216,19 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
   function* gather(scene) {
     const meshes = [], skinned = [], candidates = [];
     let tiles = null;
-    const visit = (o) => {
+    const visit = (o, carried) => {
       if (!o.visible) return;
       const whole = compact(o);
+      carried ||= !!o.userData.wheelRadius; // the player's bike, and all that is on it: it moves, also before it has been seen to
       if (o.isMesh && (o.layers.mask & 1 || whole)) {
         if (o.isSkinnedMesh) skinned.push(o);
         else if (o.name === 'trees-near') tiles = o.userData.tiles;
-        else if (o.castShadow || o.receiveShadow || nameOf(o) === 'nordstan-inside') meshes.push(o); // Nordstan's streets light who walks there
+        else if (o.castShadow || o.receiveShadow || nameOf(o) === 'nordstan-inside') { meshes.push(o); if (carried) recordOf(o).moves = true; } // Nordstan's streets light who walks there
       }
       if (o.name === 'trees-near') tiles = o.userData.tiles;
-      if (!whole) for (const c of o.children) visit(c);
+      if (!whole) for (const c of o.children) visit(c, carried);
     };
-    visit(scene);
+    visit(scene, false);
     yield;
     let done = 0;
     for (const o of meshes) {
@@ -246,7 +247,7 @@ export function createCasters(THREE, rays, { most = 1.4e6 } = {}) {
         if (d > (info.people ? NEARBY : REACH) || small) continue;
         const shop = info.parts?.[1]?.tag === 'shop';
         if ((shop ? !env.shopIn : !env.nightIn && info.parts?.some((p) => p.glow)) && !asked.has(m)) { asked.add(m); const u = uniformsOf(m); env.nightIn ??= u.uNight; env.shopIn ??= u.shopGlow; } // once a material: it costs
-        const moves = o.isInstancedMesh ? lately || r.moves : r.moves || !!g.attributes.grime; // grime: the player's bike
+        const moves = o.isInstancedMesh ? lately || r.moves : r.moves;
         const ground = !moves && !o.isInstancedMesh && info.parts?.length === 1 && (!m.depthWrite || level(o, r));
         const [from, till] = rangeOf(o, group), whole = { o, m, info, ground, record: r, moves };
         if (till - from < 3) continue;
