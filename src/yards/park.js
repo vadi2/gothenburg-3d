@@ -15,7 +15,7 @@ const GROUPS = [
   [408, 146, 418, 157, 422, 176, 436, 193, 437, 238, 428, 258, 407, 268, 404, 312, 405, 345, 400, 374, 384, 381, 377, 352, 374, 320, 367, 275, 373, 235, 367, 206, 383, 165], // the belt along the moat
   [632, 62, 641, 62, 643, 120, 640, 172, 631, 202, 615, 232, 602, 260, 577, 257, 578, 242, 590, 228, 598, 209, 612, 204, 624, 188, 630, 165, 630, 120], // the belt along the fence to Nya Allén
 ];
-// Rose gardens: roses along both sides of the paths in here, `rows` deep.
+// Rose gardens: roses along both sides of the paths in here, `rows` deep; the first so near that a bed between two paths 3 m apart gets its row in the middle.
 const ROSES = [
   { ring: [545, 96, 549, 78, 583, 45, 608, 40, 620, 53, 614, 78, 572, 104, 556, 108], rows: 2, share: 1 },
   { ring: [573, 158, 584, 146, 612, 143, 626, 160, 622, 186, 594, 204, 575, 184], rows: 1, share: 0.55 },
@@ -71,8 +71,8 @@ export function* placePark(roads, { free, crowded, add }) {
       if (L < 2) continue;
       for (const side of [-1, 1]) for (let row = 0; row < rows; row++) {
         if (hash(ax + side, az, 64) > share) continue;
-        const off = side * (1.75 + row * 0.95), petal = PETALS[Math.floor(hash(ax + side * 3, az, 65) * 0.999 * PETALS.length)];
-        const spot = (m) => [ax - dz * off + dx * m, az + dx * off + dz * m], ok = (m) => { const [x, z] = spot(m); return inside(ring, x, z) && !inside(CHANNEL_LAWN, x, z) && free(x, z, 0.55) && !crowded(x, z, 0.8); };
+        const off = side * (1.52 + row * 0.95), petal = PETALS[Math.floor(hash(ax + side * 3, az, 65) * 0.999 * PETALS.length)];
+        const spot = (m) => [ax - dz * off + dx * m, az + dx * off + dz * m], ok = (m) => { const [x, z] = spot(m); return inside(ring, x, z) && !inside(CHANNEL_LAWN, x, z) && free(x, z, 0.5) && !crowded(x, z, 0.8); };
         for (let from = 0.3, m = 0.3; m <= L + 0.4; m += 0.4) { // the longest runs that are free, up to 9 m
           const on = m <= L - 0.3 && ok(m);
           if (on && m - from < 9) continue;

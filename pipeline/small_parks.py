@@ -1,4 +1,4 @@
-"""Small green places that the map has wrong or not at all (T46): the entrance park of Slottsskogsvallen, Fjärdingsparken, some woods, thickets and gaps in them, a gravel pitch and a nursery, the paths of a cemetery, some places in the west of Slottsskogen, and the beds and the café yard of Botaniska trädgården.
+"""Small green places that the map has wrong or not at all (T46): the entrance park of Slottsskogsvallen, Fjärdingsparken, some woods, thickets and gaps in them, a gravel pitch and a nursery, the paths of a cemetery, some places in the west of Slottsskogen, and the beds of Botaniska trädgården.
 
 Usage: python3 -I pipeline/small_parks.py [RAW_DIR] [DATA_DIR]    (defaults: data-raw public/data; needs numpy, pillow, pyproj, pyshp, scipy, shapely, tifffile)
 Run it after all other scripts that change landuse, roads, trees, cemetery-walls, park-hedges, park-fences or canopy. Running it again changes nothing.
@@ -172,13 +172,9 @@ YARDS = [
     ("gravel", [(-1588, 2131), (-1580, 2129.5), (-1571, 2130.5), (-1563, 2133), (-1561.6, 2138), (-1565, 2146), (-1569, 2150), (-1569.4, 2143.6), (-1569.8, 2138.6), (-1585, 2138.4), (-1588, 2139.6)]),
     ("gravel", [(-1549.5, 2162.5), (-1543, 2164), (-1531, 2166), (-1526, 2168.5), (-1521.6, 2173), (-1519.6, 2184), (-1534, 2185.6), (-1543.5, 2185.8), (-1545.6, 2177), (-1548, 2169)]),
 ]
-# Botaniska, by the photo of 2021 (its shade is lighter): the gravel round the café with the green island in it, the beds of the formal garden that the map lacks (the one in the south-west lies
-# in shade: drawn as the mirror of its neighbour), and the planted rockeries on both sides of it.
-CAFE_ISLAND = [(-670.5, 2938), (-667, 2936.4), (-663, 2938.6), (-658.4, 2942), (-658, 2945.4), (-661, 2946.2), (-665, 2943.6), (-669, 2941.4)]
+# Botaniska, by the photo of 2021 (its shade is lighter): the beds of the formal garden that the map lacks (the one in the south-west lies in shade: drawn as the mirror of its
+# neighbour), and the planted rockeries on both sides of it.
 BOTANISKA = [
-    ("gravel", [(-683, 2938), (-682, 2932), (-677, 2929.5), (-676, 2920.6), (-669.4, 2921.6), (-669.6, 2929), (-661, 2932), (-654.6, 2937.6), (-651, 2942.6), (-648, 2941), (-644.5, 2942), (-643.2, 2950), (-643.5, 2959), (-646, 2961.5), (-651.5, 2962.5),
-                (-656, 2960.5), (-661, 2962), (-664.5, 2958.5), (-669.5, 2955.5), (-671, 2952.5), (-667, 2950.5), (-664, 2947), (-667, 2944.5), (-671.5, 2940.5), (-674, 2941.5), (-679, 2943.2), (-682.5, 2941)], CAFE_ISLAND),
-    ("flowerbed", [(-671, 2955.2), (-668, 2958), (-664.5, 2963), (-661, 2964.5), (-656, 2963), (-656, 2961), (-661, 2962.4), (-664.7, 2959), (-669.5, 2956)]),  # bushes round the southern rim
     ("flowerbed", [(-763.5, 2942.2), (-757, 2940.8), (-748.4, 2939.2), (-748.2, 2943.6), (-763, 2946.4)]),
     ("flowerbed", [(-762, 2951), (-747.4, 2948), (-744, 2950), (-749, 2951), (-761.4, 2953.4)]),
     ("flowerbed", [(-712.4, 2942.6), (-711.4, 2939.8), (-700.4, 2936), (-699.2, 2938), (-706, 2940.6)]),
@@ -262,7 +258,7 @@ def main(raw="data-raw", data="public/data"):
         if not o:
             raise SystemExit(f"no playground begins at {corner}, nor at its new outline")
         o |= {"r": [flat(shape)]} if shape else {"c": "grass"}
-    new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND, *FJARDING, *CRUSHED, *YARDS, *((c, p, *map(flat, holes)) for c, p, *holes in BOTANISKA)]
+    new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND, *FJARDING, *CRUSHED, *YARDS, *BOTANISKA]
     ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
     in_rings = lambda p: RINGS[0] < p[0] / 10 < RINGS[2] and RINGS[1] < -p[1] / 10 < RINGS[3]
     ours += [{"r": [flat(shapely.Point(at).buffer(r, 6).exterior.coords[:-1])], "c": "gravel", "yard": 9, "new": 1} for at, r in ROUNDS]
