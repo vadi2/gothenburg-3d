@@ -674,7 +674,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
   const time = { value: 0 };
 
   const eye = { value: new THREE.Vector3() }, leafMap = { value: null }, ready = { value: 0 }; // 0..1, the close-up model takes over once its leaves are here
-  const way = { value: new THREE.Vector4(0, 0, 0, ON_FOOT) }; // see PART
+  const way = { value: new THREE.Vector4(0, 0, 0, ON_FOOT) }; let parted = 0; // see PART
   const cardMap = { value: null }, cardSun = { value: null }, aboveMap = { value: null }, aboveSun = { value: null };
   // 0..1. shown: once their pictures are here, cards take over from the models. flat: near the ground upright ones, otherwise those of above.js.
   // low and high: how much is there of each kind.
@@ -911,7 +911,7 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
 
   const reach = CLOSE ? CLOSE[1] + 9 : 0; // the selection below stays valid while the camera moves 8 m
   const frustum = new THREE.Frustum(), pv = new THREE.Matrix4(), wide = camera.clone();
-  const lastPos = new THREE.Vector3(Infinity, 0, 0), lastDir = new THREE.Vector3(), dir = new THREE.Vector3(), look = new THREE.Vector3();
+  const lastPos = new THREE.Vector3(Infinity, 0, 0), lastDir = new THREE.Vector3(), dir = new THREE.Vector3(), look = new THREE.Vector3(), end = new THREE.Vector3();
 
   /** Trees far away, with those pictures and nothing else: one mesh that stays as it is. A tree without a size is not drawn. */
   const farTrees = (list) => {
@@ -1009,10 +1009,11 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
     if (shown.value === 1) ctx.farTrees ??= farTrees; // for trees/out-there.js
     low.value = Math.min(shown.value, flat.value); high.value = Math.min(shown.value, 1 - flat.value);
     eye.value.copy(camera.position);
-    const riding = ctx.mode === 'ride' && ctx.player && !ctx.player.walking, to = way.value;
-    if (riding) look.copy(ctx.player.position).setY(ctx.player.position.y + HEAD).sub(camera.position).multiplyScalar(BEYOND).add(camera.position);
-    else look.copy(camera.position);
-    to.set(look.x, look.y, look.z, to.w + ((riding ? PARTED : ON_FOOT) - to.w) * (1 - Math.exp(-6 * dt)));
+    // Getting on or off the bike opens and closes the way within half a second, as the camera moves.
+    parted += ((ctx.mode === 'ride' && ctx.player && !ctx.player.walking ? 1 : 0) - parted) * (1 - Math.exp(-6 * dt));
+    look.copy(camera.position);
+    if (parted > 0.01) look.lerp(end.copy(ctx.player.position).setY(ctx.player.position.y + HEAD), BEYOND * parted); // lerp goes on past the end
+    way.value.set(look.x, look.y, look.z, ON_FOOT + (PARTED - ON_FOOT) * parted);
     // The simple models cast shadows from the air only: from a street hardly any of those can be seen.
     const up = overGround(ctx) > (far.mesh.castShadow ? 30 : 36);
     if (up !== far.mesh.castShadow) { far.mesh.castShadow = up; lastPos.x = Infinity; } // select again
@@ -1022,11 +1023,11 @@ function createMeshes(ctx, tiles, total, photo, shapes, tileOf) {
 }
 
 /** What hangs between the chase camera and the rider, or right at the camera, parts: a low crown would fill the picture with dark leaves.
- *  Trunks stay, and so does the shade. It goes leaf by leaf, each always at the same distance: no grain, nothing flickers. */
-const PARTED = 2.2, BEYOND = 1.6; // m round the line of sight; that line goes on past the rider, to this many times their distance
+ *  Boughs go with them; trunks stay, and so does the shade. It goes piece by piece, each always at the same distance: no grain, nothing flickers. */
+const PARTED = 2.2, BEYOND = 1.6; // m, radius round the line of sight; that line goes on past the rider, to this many times their distance
 const ON_FOOT = 0.5;              // m, for somebody's own eyes: only what one stands in
 const HEAD = 1.4;                 // m above the ground, the rider
-/** GLSL. uWay: a point on the line of sight in the world, and how wide it opens round it. leaf: whether this is one. */
+/** GLSL. uWay: where the line of sight ends, in the world, and the radius that opens round it. leaf: whether this is a part that goes. */
 const PART = (leaf) => `if (${leaf}) {
           vec3 way = mat3(viewMatrix) * (uWay.xyz - uEye), at = -vViewPosition - (viewMatrix * vec4(uEye, 1.0)).xyz; // from the rider's camera, in a mirror too
           vec3 off = at - way * clamp(dot(at, way) / max(dot(way, way), 1e-4), 0.0, 1.0);
