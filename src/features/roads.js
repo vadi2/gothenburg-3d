@@ -2,6 +2,7 @@
 import { offTheStreet } from '../core/stair-steps.js';
 import { flatToXZArray, pooled, buildRibbons, distSqToSegment, pointInRing, ringBounds, squareBlue, streetBlue, footpathColor } from '../core/geo.js';
 import { isSlab } from '../bridges/park-brook-plan.js';
+import { CYCLE_PAINT } from '../core/asphalt-look.js';
 import { miter, packRibbons } from '../core/ribbons.js';
 import { pathRise } from '../core/path-rise.js';
 import { COLORS } from '../core/landuse-mesh.js';
@@ -45,7 +46,7 @@ export default {
     ctx.progress('Paving the streets');
     const roads = [], paths = [], rails = [];
     const asphalt = new THREE.Color('#4b4e53'),
-      cycle = new THREE.Color('#5b5e63'), plaza = new THREE.Color('#b9b0a0'), tramRail = new THREE.Color().setRGB(0.2, 0.19, 0.18), lowRail = new THREE.Color().setRGB(0.21, 0.2, 0.19); // lowRail: street-surfaces.js never hides it
+      cycle = new THREE.Color(CYCLE_PAINT), plaza = new THREE.Color('#b9b0a0'), tramRail = new THREE.Color().setRGB(0.2, 0.19, 0.18), lowRail = new THREE.Color().setRGB(0.21, 0.2, 0.19); // lowRail: street-surfaces.js never hides it
     const iron = Object.fromEntries(Object.entries(RAIL_COLOURS).map(([name, c]) => [name, new THREE.Color(c)]));
     const bridges = [], ends = [], cycleEnds = [], later = []; // footpaths, once all streets are known
 
