@@ -39,7 +39,7 @@ export function createChaseCamera(ctx, player) {
   const stood = new THREE.Vector3(), was = new THREE.Quaternion();
   let sinceProbe = 0, turning = false;
   const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-  const wall = (x, z) => { const c = ctx.blockedAt(x, z); return !!c && c.kind !== 'water'; }; // water does not block the view
+  const wall = (x, z) => { const c = ctx.blockedAt(x, z); return !!c && c.kind !== 'water' && c.kind !== 'pit'; }; // water and open pits do not block the view
 
   /** How far behind the rider the camera can go before a wall gets in between. */
   function freeBack(want, swing = cam.swing) {

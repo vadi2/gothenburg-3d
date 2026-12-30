@@ -61,7 +61,8 @@ html.touch #clue-hunt.found:not(.folded) .fold { pointer-events: none; }
 html.touch #clue-hunt.found:not(.folded) .fold::after { display: none; }
 html.touch #clue-hunt.found .fold::after { border-color: #1d2b38; }
 html.touch #clue-hunt.folded { flex-flow: row wrap; right: auto; max-width: calc(100vw - 24px); align-items: center; gap: 0 8px; padding: 0 0 0 14px; }
-html.touch #clue-hunt.folded :is(.texts, .more, .count, .acts button:not(.main)) { display: none; } /* "This is it" stays, for who rides by */
+html.touch #clue-hunt.folded :is(.texts:not(:has(.far)), .more, .count, .acts button:not(.main)) { display: none; } /* "This is it" stays, for who rides by */
+html.touch #clue-hunt.folded .texts:has(.far) { flex: 1 0 100%; order: 1; box-sizing: border-box; padding: 6px 14px 4px 0; } /* nobody is taken away without a word of where to */
 html.touch #clue-hunt.folded .say { flex: 1 0 100%; box-sizing: border-box; padding-right: 14px; margin: 0; }
 html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; }
 @media (max-height: 520px) { /* a phone on its side: between the words at the top and the street at the bottom, all buttons in one line */
@@ -71,17 +72,20 @@ html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; 
   #clue-hunt :is(.more, .say) { gap: 14px; margin: 0; }
   #clue-hunt.found .stamp { width: 84px; }
   html.touch #clue-hunt { left: calc(50% - 200px); right: auto; top: 56px; width: 380px; max-width: calc(100vw - 440px); min-width: 300px; max-height: calc(100dvh - 56px - 84px); }
-  html.touch #clue-hunt.deep { max-height: calc(100dvh - 56px - 8px); font-size: 13.5px; line-height: 1.3; }
+  html.touch #clue-hunt.deep { max-height: calc(100dvh - 56px - 8px); font-size: 13.5px; line-height: 1.26; }
   #clue-hunt.deep p { margin-bottom: 5px; }
   #clue-hunt.deep .say { margin: 0; font-size: 13px; line-height: 1.12; } /* three lines are no higher than the buttons beside them */
   html.touch body:has(#clue-hunt.deep:not(.folded, [hidden])) #touch :is(.small, .stick) { visibility: visible; } /* these are beside it here; the street lies below */
   html.touch body:has(#clue-hunt.deep:not(.folded, [hidden])) #hud-place { visibility: hidden; }
   html.touch #clue-hunt.folded { display: flex; min-width: 0; width: auto; }
-  html.touch:has(#live-card:not([hidden])) #clue-hunt.folded { left: max(236px, calc(50% - 200px)); } /* beside the news of the day */
-  html.touch:not(.flying) body:has(#clue-hunt:not(.folded, [hidden])) #live-card:not(.open) { visibility: hidden; } /* no room for both */
+  html.touch #clue-hunt.folded:has(.far) { max-width: 340px; }
+  html.touch body:has(#clue-hunt.folded:not([hidden]) .far) #touch .around { visibility: hidden; } /* the second line reaches down to it */
+  html.touch:has(#live-card:not([hidden])) #clue-hunt.folded:not(:has(.far)) { left: max(236px, calc(50% - 200px)); } /* beside the news of the day */
+  html.touch:not(.flying) body:has(#clue-hunt:not(.folded, [hidden])) #live-card:not(.open), html.touch:not(.flying) body:has(#clue-hunt:not([hidden]) .far) #live-card:not(.open) { visibility: hidden; } /* no room for both */
 }
 @media (max-height: 520px) and (max-width: 779px) { /* a small one: between the stick and the buttons, and with all hints in the place of the stick */
   html.touch #clue-hunt { left: 166px; min-width: 0; width: calc(100vw - 396px); max-width: none; }
+  html.touch #clue-hunt.folded:has(.far) { max-width: calc(100vw - 396px); }
   #clue-hunt:not(.deep) :is(.acts, .more, .say) { grid-column: 1 / -1; }
   #clue-hunt .acts { flex-wrap: nowrap; }
   html.touch #clue-hunt.deep { left: 80px; width: calc(100vw - 310px); }
@@ -108,7 +112,7 @@ html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; 
 #clue-album .full h3 span { padding: 0 8px; background: #c8922a; color: #1d1300; }
 #clue-album ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 16px 14px; margin: 0; padding: 0; list-style: none; }
 #clue-album li button { display: block; width: 100%; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.25; }
-#clue-album li span { display: block; margin: 6px -5px 0; overflow-wrap: anywhere; hyphens: auto; } /* a little wider than the stamp: Masthuggskyrkan in one line */
+#clue-album li span { display: block; margin: 6px -4px 0; overflow-wrap: anywhere; hyphens: auto; } /* a little wider than the stamp: Masthuggskyrkan in one line */
 #clue-album small { display: block; font-size: 12px; font-weight: 400; color: #4c5a66; }
 #clue-album .legend { margin: 12px 0 0; font-size: 14px; color: #4c5a66; text-wrap: balance; }
 #clue-album details { margin-top: 8px; font-size: 15px; }
@@ -120,7 +124,7 @@ html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; 
 #clue-album .empty b { display: grid; place-items: center; box-sizing: border-box; aspect-ratio: 120 / 150; border: 2px dashed #1d2b3866; color: #1d2b3880; font-size: 40px; }
 #clue-album .empty:hover b { border-color: #1d2b38; color: #1d2b38; }
 #clue-album .empty span { color: #4c5a66; }
-@media (max-width: 520px) { #clue-album { padding: 0 16px 20px; } #clue-album li button { font-size: 13px; } #clue-album ul { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 10px; } }
+@media (max-width: 520px) { #clue-album { padding: 0 16px 20px; } #clue-album li button { font-size: 12.5px; } #clue-album ul { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 14px 10px; } }
 
 /* On the start screen. */
 #explore-link { position: absolute; bottom: 22px; left: 0; right: 0; margin: auto; width: max-content; max-width: calc(100vw - 32px); color: #dfe4e8; font-size: 15px; text-underline-offset: 3px; }

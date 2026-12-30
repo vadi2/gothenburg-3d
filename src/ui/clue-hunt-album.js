@@ -8,8 +8,8 @@ import { GRADES, stamp } from './clue-hunt-stamps.js';
 
 /** In the order of the album. The names of districts are Swedish for everybody. */
 const GROUPS = {
-  area: [['nord', () => 'Nordstaden'], ['inom', () => 'Inom Vallgraven'], ['avenyn', () => t('Around Avenyn')], ['haga', () => 'Haga'], ['linne', () => 'Linnéstaden'], ['masthugget', () => t('Masthugget and Majorna')], ['syd', () => t('The hills in the south')], ['ost', () => t('East of the centre')], ['hisingen', () => 'Hisingen']],
-  theme: [['church', () => t('Churches')], ['trade', () => t('Trade and markets')], ['crown', () => t('Crown and defence')], ['stage', () => t('Stage and sport')], ['sea', () => t('Ships and the sea')], ['daily', () => t('Everyday life')], ['learn', () => t('Museums and learning')]],
+  area: [['nord', () => 'Nordstaden'], ['inom', () => 'Inom Vallgraven'], ['avenyn', () => t('Around Avenyn')], ['haga', () => 'Haga'], ['linne', () => 'Linnéstaden'], ['masthugget', () => t('Masthugget and Majorna')], ['vast', () => t('West and southwest')], ['syd', () => t('South of the centre')], ['ost', () => t('East of the centre')], ['hisingen', () => 'Hisingen']],
+  theme: [['church', () => t('Houses of prayer')], ['trade', () => t('Trade and markets')], ['crown', () => t('Crown and defence')], ['stage', () => t('Stage and sport')], ['sea', () => t('Ships and the sea')], ['daily', () => t('Everyday life')], ['learn', () => t('Museums and learning')]],
 };
 
 /** How far one is with the district of a clue, and that its theme is complete: [{ text, full }]. */
@@ -72,8 +72,9 @@ export function createAlbumPage({ clues, album, far, effort, open, take }) {
     const how = el('details'), legend = el('p', 'legend', t('No hints gives a gold stamp, one a silver one, and all of them bronze.'));
     how.append(el('summary', '', t('How does this work?')), ...howItWorks());
     body.append(legend, how);
-    const groups = GROUPS[by].map(([id, words]) => ({ words, of: clues.filter((clue) => clue[by] === id) })).filter(({ of }) => of.length), nearest = ({ of }) => Math.min(...of.map(effort));
-    if (by === 'area') groups.sort((a, b) => nearest(a) - nearest(b)); // the district one is in comes first
+    const groups = GROUPS[by].map(([id, words]) => ({ words, of: clues.filter((clue) => clue[by] === id) })).filter(({ of }) => of.length), left = ({ of }) => of.filter(({ id }) => !album.has(id)), nearest = (g) => Math.min(...left(g).map(effort));
+    if (by === 'area') groups.sort((a, b) => nearest(a) - nearest(b)); // the district with the nearest place to find comes first
+    groups.sort((a, b) => !left(a).length - !left(b).length); // the full ones last
     body.append(...groups.map(({ of, words }) => group(of, words())));
     dialog.replaceChildren(head, body);
   }
