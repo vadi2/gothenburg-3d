@@ -31,13 +31,17 @@ fifteen white dormers and cream chimneys. No awning, no pair of windows, no para
 the two parapets with their gold name; the loggia; the veranda.
 
 ## Across the street in the west: two houses, not one (from [canal])
-In the game (`chemist` in `src/features/landmarks/nordstan.js`, T36) one long cream house with a red-orange tile roof (`#8f4c38`) fills the whole side of the street. Real, from the canal northwards:
+Built since 30 December in `src/features/landmarks/nordstan-corner.js` (T36); before that one long cream house with a red-orange roof filled the whole side of the street.
+**Measured** on [canal], whose camera stands at (356,-38), 4.1 m over the street, looking along 277 degrees (worked out from six corners, left over: up to 12 of 2500 pixels). Heights in m over the street: gable house: ledge 3.4, windows 4.2-5.9, 7.2-9.0, 10.3-12.0, 13.0-14.9,
+cornice 15.5, eaves 18.3, ridge 24.7, tip of the spire 33. Hotel: brick to 15.5, glass floor 15.9-19, ridge 28; four rows of windows 2.7 m apart, in pairs, ten pairs along the square's 37 m. The corner at the canal is cut off, 6 m wide, and carries the gable; it stands up to 2 m outside the outline of the map.
+**West of it on the canal** a third house, orange plaster under red tiles, 17 m wide, eaves at 12.5 m; its two yards are in the aerial photos. **Not seen**: the ground floors, the hotel towards Postgatan.
+Real, from the canal northwards:
 
 **The gable house of 1912-14 on the canal's corner** (273,-45); in the city's aerial photo of 2025 its brown roof runs along the street from about (277,-58) to (284,-38), about 20 m.
 - Pale grey-white plaster: `#c6bdb6` towards the canal, `#767a81` in shade towards the street. Dark brown window frames: large windows of many panes on the upper floors, above them behind a plain band a **row of narrow ones close together**.
 - Above that a **steep skirt of nearly black-brown tiles** (`#291f1f`) with four single windows, each under a **small pointed gable of green copper**; then the steep roof in **dark brown tiles, `#56453e`**, with a row of half-round dormers, two broad chimneys and a green copper edge along the gable.
 - Canal side: the gable is plain and stands a little out, with **one tall strip of narrow windows** through three floors between slim pilasters, a small half-round balcony on top and a tiny opening under the point. To its left two axes of windows under the same skirt and pointed gables.
-  A slim green spire with an onion foot stands behind the gable's tip. The game has gable and spire; its gable is stepped and topped with green, the real one straight and pointed.
+  A slim green spire with an onion foot stands behind the gable's tip.
 
 **The hotel north of it** (264,-73, z about -92 to -58 (air)), later.
 - Above the shops four floors in **dark red brick, `#512926` in shade**, cut up by upright bands of glass two windows wide; the bands are broader than the brick between them.
