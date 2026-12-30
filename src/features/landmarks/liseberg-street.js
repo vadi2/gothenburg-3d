@@ -25,7 +25,7 @@ function awning(f, x, z, nx, nz, y, w, hex, d = 1.1) {
 }
 
 /** One side of a house: shop windows with a door among them on the ground, sashes above. `up` = the sills of the upper floors; `door` = which bay; `near` = [x, z, r] of a tower that hides the bays behind it. */
-function front(f, p, e, { bay = 3, up = [], door = 1, cloth = null, wood = LEAF, margin = 0.5, high = 2.3, near = null } = {}) {
+export function front(f, p, e, { bay = 3, up = [], door = 1, cloth = null, wood = LEAF, margin = 0.5, high = 2.3, near = null } = {}) {
   const n = Math.max(1, Math.round((e.len - 2 * margin) / bay)), step = (e.len - 2 * margin) / n;
   const hid = ([x, z], more) => near && Math.hypot(x - near[0], z - near[1]) < near[2] + more;
   for (let i = 0; i < n; i++) {
@@ -40,24 +40,24 @@ function front(f, p, e, { bay = 3, up = [], door = 1, cloth = null, wood = LEAF,
 /** Top of the stone foot of a ring: half a metre over the lowest ground at its corners. */
 const foot = (p, ring) => Math.min(...ring.map(([x, z]) => p.ground(x, z))) + 0.45;
 /** Walls of a ring with a stone foot, a fillet under the eaves and corner boards. */
-function shell(p, f, ring, drop, top, hex) {
+export function shell(p, f, ring, drop, top, hex) {
   const low = foot(p, ring);
   f.walls(ring, -drop, top, hex); f.band(ring, -drop, low, 0.05, STONE); f.band(ring, top - 0.28, top, 0.09, TRIM);
   for (const e of edges(ring)) if (e.len > 1.5) for (const t of [0.08, e.len - 0.08]) f.block(...at(e, t), ...e.n, 0.17, low, top - 0.28, 0.045, TRIM);
 }
 
 /** Saddle roof with two different slopes: ridge along x, the edges x0 and x1 flush with the neighbours. `back`, `fore` = the sheet towards -z and +z. */
-function saddle(f, x0, x1, z0, z1, y0, y1, back, fore, over = 0.35) {
+export function saddle(f, x0, x1, z0, z1, y0, y1, back, fore, over = 0.35) {
   const m = (z0 + z1) / 2, low = y0 - 0.12;
   f.quad(back, [x0, low, z0 - over], [x1, low, z0 - over], [x1, y1, m], [x0, y1, m], UP); f.quad(fore, [x0, low, z1 + over], [x1, low, z1 + over], [x1, y1, m], [x0, y1, m], UP);
   for (const [a, b, n] of [[z0 - over, z0, -1], [z1 + over, z1, 1]]) { f.quad(TRIM, [x0, low, a], [x1, low, a], [x1, low, b], [x0, low, b], DOWN); f.quad(TRIM, [x0, low - 0.1, a], [x1, low - 0.1, a], [x1, low + 0.02, a], [x0, low + 0.02, a], [0, 0, n]); }
 }
 /** The gable under a saddle's end at x, seen from `s` (-1 or 1). */
-const gable = (f, x, s, z0, z1, y0, y1, hex) => f.tri(hex, [x, y0 - 0.05, z0], [x, y0 - 0.05, z1], [x, y1 - 0.05, (z0 + z1) / 2], [s, 0, 0]);
+export const gable = (f, x, s, z0, z1, y0, y1, hex) => f.tri(hex, [x, y0 - 0.05, z0], [x, y0 - 0.05, z1], [x, y1 - 0.05, (z0 + z1) / 2], [s, 0, 0]);
 
 /** Round tower with a pointed roof and a ball. */
 const eight = (x, z, r) => Array.from({ length: 8 }, (_, i) => [x + r * Math.cos(((i + 0.5) / 4) * Math.PI), z + r * Math.sin(((i + 0.5) / 4) * Math.PI)]);
-function turret(f, p, x, z, r, y0, y1, tip, hex, roof, sills = []) {
+export function turret(f, p, x, z, r, y0, y1, tip, hex, roof, sills = []) {
   const ring = eight(x, z, r), lip = p.grow(ring, 0.35);
   f.walls(ring, y0, y1, hex); f.band(ring, y0, foot(p, ring), 0.05, STONE); f.band(ring, y1 - 0.3, y1, 0.1, TRIM); f.slope(lip, ring.map(() => [x, z]), y1 - 0.05, tip, roof); lid(f, ring, [x, z], y0, TRIM);
   f.quad(TRIM, ...[1, 3, 5, 7].map((i) => { const [a, c] = lip[i]; return [a, y1 - 0.06, c]; }), DOWN);
