@@ -513,7 +513,7 @@ if 'fade' in more: fade(more['fade'])
 wipe()
 if 'curls' not in more: strands(more.get('combed', 0))
 colour.save(out + '/colour.png'); normal.save(out + '/normal.png')
-info = dict(name=CAST[who]['name'], sex=CAST[who]['sex'], bare=bare, joints=joints, bones=[n.replace('mixamorig:', '') for n in names], parts=[]); data = b''
+info = dict(name=CAST[who]['name'], sex=CAST[who]['sex'], bare=bare, bob='bob' in more, joints=joints, bones=[n.replace('mixamorig:', '') for n in names], parts=[]); data = b''
 for spot, P, S, T, V, F in parts:
     order = np.argsort(-S, 1)[:, :4]; w = np.take_along_axis(S, order, 1); w /= w.sum(1, keepdims=True)
     info['parts'].append(dict(spot=spot, vertices=len(P), triangles=len(T)))

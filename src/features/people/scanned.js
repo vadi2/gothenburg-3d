@@ -151,7 +151,6 @@ const SKY_ON_HAIR = /* glsl */`
 // Eyes are wet, foreheads and noses shine more than cheeks.
 const FINE = `const vec4 fineFace = vec4(0.6667, 0.0, 1.0, 0.5), fineShirt = vec4(0.9141, 0.342, 1.0, 0.5), fineHands = vec4(0.25, 0.625, 0.6667, 1.0), fineEyes = vec4(0.896, 0.8438, 1.0, 1.0);
       bool fineIn(vec4 r) { return vMapUv.x > r.x && vMapUv.y > r.y && vMapUv.x < r.z && vMapUv.y < r.w; }`;
-// Skin lets light through: towards the edge of the shadow it turns red. For each light by itself, a street lamp as well as the sun.
 // Hair is a bundle of threads: light falls across it in a band, whitish where it mirrors, and in the colour of the hair a little lower where it went through (Kajiya and Kay).
 const STRANDS = /* glsl */`
 float strandBand(vec3 thread, vec3 toLight, vec3 toEye, float shift, float sharp) {
@@ -165,6 +164,7 @@ vec3 strandLight(vec3 normal, vec3 toLight, vec3 toEye, vec3 colour) {
 `;
 const acrossHair = (chunk) => STRANDS + chunk.replace('reflectedLight.directSpecular += irradiance * specularBRDF * material.multiScatteringCompensation;', `if (hairy > 0.0) reflectedLight.directSpecular += irradiance * strandLight(geometryNormal, directLight.direction, geometryViewDir, material.diffuseColor) * hairy;
 	else reflectedLight.directSpecular += irradiance * specularBRDF * material.multiScatteringCompensation;`);
+// Skin lets light through: towards the edge of the shadow it turns red. For each light by itself, a street lamp as well as the sun.
 const throughSkin = (chunk) => chunk.replace('reflectedLight.directDiffuse += irradiance *', `// red falls off late, blue early; all reach nothing at the edge, where the shadow map cuts
 	reflectedLight.directDiffuse += pow(vec3(dotNL), mix(vec3(1.0), vec3(0.8, 0.96, 1.04), bareSkin)) * directLight.color *`);
 
