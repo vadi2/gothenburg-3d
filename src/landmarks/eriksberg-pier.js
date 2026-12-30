@@ -132,13 +132,13 @@ function broad(m) {
 }
 /** An old ferry, round at both ends: saloons on the main deck, tables on the open deck above, an awning amidships. */
 function tables(m) {
-  const { s, L, B, deck } = m, y = deck(0), wall = along(m.side, -L * 0.82, L * 0.8, 0.9), a = y + 2.4;
-  s.prism(wall, y - 0.02, a - 0.1, WHITE, WHITE); s.prism(along(m.side, -L * 0.85, L * 0.83, 0.96), a - 0.1, a, WHITE, PALE);
+  const { s, L, B, deck } = m, y = deck(0), wall = along(m.side, -L * 0.82, L * 0.7, 0.88), a = y + 2.4;
+  s.prism(wall, y - 0.02, a - 0.1, WHITE, WHITE); s.prism(along(m.side, -L * 0.85, L * 0.73, 0.94), a - 0.1, a, WHITE, PALE);
   s.windows(wall, y + 0.95, y + 1.95, PANE, { step: 1.8, gap: 0.6, out: 0.06 });
   s.railing(wall, a, 1.05, ALU);
   s.box(-L * 0.16, L * 0.2, -B * 0.74, B * 0.74, a + 2.3, a + 2.42, NAVY);
   for (const u of [-L * 0.15, L * 0.19]) for (const d of [-1, 1]) s.beam([u, d * B * 0.7, a], [u, d * B * 0.7, a + 2.3], 0.05, 0.05, WHITE, 5);
-  for (let u = -L * 0.66; u < L * 0.68; u += 2.3) for (const v of [-B * 0.5, 0, B * 0.5]) { // a table and its two benches
+  for (let u = -L * 0.66; u < L * 0.6; u += 2.3) for (const v of [-B * 0.5, 0, B * 0.5]) { // a table and its two benches
     s.box(u - 0.35, u + 0.35, v - 0.6, v + 0.6, a + 0.68, a + 0.73, PLANK); s.box(u - 0.05, u + 0.05, v - 0.3, v + 0.3, a, a + 0.68, DARK);
     for (const d of [-0.65, 0.65]) s.box(u + d - 0.15, u + d + 0.15, v - 0.6, v + 0.6, a + 0.4, a + 0.45, WOOD);
   }
