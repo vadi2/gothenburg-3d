@@ -273,6 +273,7 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | [landmarks-compared.md](landmarks-compared.md) | Gamla Ullevi is open under a cream roof on white claws; Vasaplatsen is brick; Stora Teatern has seven bays, its gable set back; Sjömanskyrkan; dark church spires; the cathedral's brick tower and dark copper top; Saluhallen, Kronhuset, a granite water tower; the maritime museum in yellow brick, Klippan's chapel, the post hotel, glass offices |
 | [skansen-kronan.md](skansen-kronan.md) | Rubble tower with a pale grey roof and red shutters; dense wood towards Haga, open grass on the other side |
 | [masthuggskajen-offices.md](masthuggskajen-offices.md) | Stuveriet, 16 floors in blue-green sheet with its low white house, and Habitat in dark timber with glass gables; the restaurant terrace at Skansberget |
+| [masthuggstorget.md](masthuggstorget.md) | "Masterna" of 1971, the round garden about them, the green kiosk |
 | [skanstorget.md](skanstorget.md) | The wooden row is cream and white, not red; eight tall houses in order; Annedal's tan and brown brick of the 1970s |
 | [kastellgatan-haga-streets.md](kastellgatan-haga-streets.md) | Kastellgatan is brick with dark steel balconies, opposite a high stone wall; Haga's Skolgatan is boards over painted brick, and setts from kerb to kerb; Skansberget's foot is a closed green slope |
 | [eriksberg-docks.md](eriksberg-docks.md) | The dock, plateau, towers and quay west of the halls: brown clay to the street, cream to the yard, coloured gables |
@@ -318,15 +319,15 @@ have moved nearly all of them down since, by up to 700. **The coordinates decide
 | Sveahuset, Västra Hamngatan | -203,221 | Right since #1157 | sveahuset |
 | Dicksonska palatset | 398,506; 413,456 | Right since #1287: porch and glass verandas (towards Södra Vägen), iron fence | sveahuset |
 | Victoriapassagen, Vallgatan | -76,382 | Right since #1157; the plaster a little grey | sveahuset |
-| Kyrkogatan: Kochska huset | -24,229 | White palace, real old brick (row 145) | kungsgatan-rebuilt |
-| Arkitektgatan: Gegerfeltska villan | -286.6,599.1 | Orange town house, real villa in a garden (row 148) | gegerfeltska-landsstatshuset |
-| Stora Badhusgatan: Landsstatshus B | -418,188 | Yellow palace, real plain brick block (row 149) | gegerfeltska-landsstatshuset |
-| Stora Badhusgatan: Merkurhuset, new part | -682,406 | Cream palace, real a grid of brick (row 150) | merkurhuset-ekmansgatan |
+| Kyrkogatan: Kochska huset | -24,229 | Built by hand since December (T23) | kungsgatan-rebuilt |
+| Arkitektgatan: Gegerfeltska villan | -286.6,599.1 | Built by hand since December (T23) | gegerfeltska-landsstatshuset |
+| Stora Badhusgatan: Landsstatshus B | -418,188 | Built by hand since December (T23) | gegerfeltska-landsstatshuset |
+| Stora Badhusgatan: Merkurhuset, new part | -682,406 | Built by hand since December (T23) | merkurhuset-ekmansgatan |
 | Majorna: Fixfabriken's new blocks | -3405,2297; -3347,2350; -3495,2299 | Yellow for red-brown, a tower and all gables missing (rows 151 to 153) | fixfabriken |
 | Ekmansgatan 5 | 721,1264 | Green boards, real neoclassical brick (row 154) | merkurhuset-ekmansgatan |
 | Röda Bryggan, Järntorgsgatan 2 to 6 and Brogatan 2 | -712,657; -694,656 | One white house for three of stone, plaster and brick (row 155); modern windows in the old warehouse (row 156) | roda-bryggan |
 | Kvarteret Johanna | 208,72 to 301,78 | Shapes right, colours and details not (rows 146, 147) | kvarteret-johanna |
-| Kungsgatan: Strömshuset, Hernhutaren | -146,360; 94,285; 99,330 | Old palaces and brick instead of what stands there since 2023 (rows 139, 140) | kungsgatan-rebuilt |
+| Kungsgatan: Strömshuset, Hernhutaren | -146,360; 94,285; 99,330 | Strömshuset is built by hand (T23); Hernhutaren still an old brick house (row 140) | kungsgatan-rebuilt |
 | The auction house, Klippan | -3692,2018 | Right since #1509 | sveahuset |
 | The street at Klippan | -3637,2036 | The sugar works is right since #1509; the cycle track pale grey, real black; the flats built from photos since #1616 | klippan-karl |
 | Karl Johansgatan at Kommendörsgatan (a) | -2178,1034 | Green and white corners for beige boards with turret and balconies | klippan-karl |

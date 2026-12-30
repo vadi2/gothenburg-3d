@@ -170,5 +170,13 @@
 {"en": ["Waldemar Zachrisson"], "sv": ["Waldemar Zachrissons"], "url": {"sv": "https://sv.wikipedia.org/wiki/Waldemar_Zachrisson"}},
 {"en": ["Mölndalsån"], "sv": ["Mölndalsån", "Mölndalsåns"], "url": {"sv": "https://sv.wikipedia.org/wiki/M%C3%B6lndals%C3%A5n"}},
 {"en": ["shipping company Transatlantic"], "sv": ["rederiet Transatlantic"], "url": {"sv": "https://sv.wikipedia.org/wiki/Rederi_Transatlantic"}},
-{"en": ["Vilhelm Mattson"], "sv": ["Vilhelm Mattson"], "url": {"sv": "https://sv.wikipedia.org/wiki/Vilhelm_Mattson"}}
+{"en": ["Vilhelm Mattson"], "sv": ["Vilhelm Mattson"], "url": {"sv": "https://sv.wikipedia.org/wiki/Vilhelm_Mattson"}},
+{"en": ["Helge Zimdal"], "sv": ["Helge Zimdal"], "url": {"sv": "https://sv.wikipedia.org/wiki/Helge_Zimdal"}},
+{"en": ["Carl Grimberg"], "sv": ["Carl Grimberg"], "url": {"en": "https://en.wikipedia.org/wiki/Carl_Grimberg", "sv": "https://sv.wikipedia.org/wiki/Carl_Grimberg"}},
+{"en": ["Nordiska Kompaniet"], "sv": ["Nordiska Kompaniet"], "url": {"en": "https://en.wikipedia.org/wiki/Nordiska_Kompaniet", "sv": "https://sv.wikipedia.org/wiki/Nordiska_Kompaniet"}},
+{"en": ["Olof Palme"], "sv": ["Olof Palme"], "url": {"en": "https://en.wikipedia.org/wiki/Olof_Palme", "sv": "https://sv.wikipedia.org/wiki/Olof_Palme"}},
+{"en": ["Gustaf VI Adolf"], "sv": ["Gustaf VI Adolf"], "url": {"en": "https://en.wikipedia.org/wiki/Gustaf_VI_Adolf", "sv": "https://sv.wikipedia.org/wiki/Gustaf_VI_Adolf"}},
+{"en": ["Romanian Orthodox"], "sv": ["rumänsk-ortodox"], "url": {"en": "https://en.wikipedia.org/wiki/Romanian_Orthodox_Church", "sv": "https://sv.wikipedia.org/wiki/Rum%C3%A4nsk-ortodoxa_kyrkan"}},
+{"en": ["HSB"], "sv": ["HSB"], "url": {"sv": "https://sv.wikipedia.org/wiki/HSB"}},
+{"en": ["Lars Ågren"], "sv": ["Lars Ågren"], "url": {"sv": "https://sv.wikipedia.org/wiki/Lars_%C3%85gren"}}
 ]}

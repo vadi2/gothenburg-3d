@@ -64,6 +64,13 @@ for (const [name, x, y, least, most] of [['The walk to Björngårdsvillan', -130
 const drawn = (w, kind) => { const b = Math.fround(footpathColor(0, 0, 9, 4, w, kind).b), k = Math.floor((b - 0.2) / 0.03 + 0.01); return k === kind ? (b - 0.2 - 0.03 * k) / PER_METRE : 0; };
 const cut = paths.filter(({ c, w }) => ['footway', 'path', 'service'].includes(c) && [0, 1, 3].some((kind) => Math.abs(drawn(w / 10, kind) - w / 10) > 0.02 && w));
 check('Paths and drives are drawn as wide as they are', !cut.length, `${cut.length} are not, the widest is ${Math.max(...paths.filter(({ c, w }) => w && ['footway', 'path', 'service'].includes(c)).map(({ w }) => w / 10))} m`);
+// And from red and green where its middle runs, on every pixel: it has to come out right at the edge of the map too, 7 km from the origin.
+const offMiddle = ([ax, y, bx, v]) => { // m from the middle to the two ends of a piece (dm, y north), as ribbon() reckons it
+  const az = -y, bz = -v, c = footpathColor(ax / 10, az / 10, bx / 10, bz / 10, 2, 0), t = Math.floor(((Math.fround(c.g) - 0.33) / 0.03) * 4096 + 0.5) / 4096 * Math.PI, wrap = (d) => d - 64 * Math.round(d / 64);
+  return Math.max(...[[ax, az], [bx, bz]].map(([x, z]) => Math.abs(wrap((z * Math.cos(t) - x * Math.sin(t)) / 10 - (Math.fround(c.r) - 0.36) * 1600)) - Math.hypot(bx - ax, bz - az) / 10 * 0.0004));
+};
+const pieces = paths.filter((s) => ['footway', 'path', 'service'].includes(s.c)).flatMap(({ p }) => Array.from({ length: p.length / 2 - 1 }, (_, i) => p.slice(2 * i, 2 * i + 4))).filter(([a, b, c, d]) => a !== c || b !== d), most = pieces.reduce((m, p) => Math.max(m, offMiddle(p)), 0);
+check('The middle of a path or drive is where it runs, all over the city', most < 0.02, `at most ${most.toFixed(3)} m off in ${pieces.length} pieces`);
 check('The mirror pool is a pool with a rim, not a pond with reeds', readLayer('water').water.some((w) => w.n === 'Spegeldammen' && w.c === 'reflecting_pool'), 'water.json');
 check('No path crosses the largest round bed by the mirror pool', !paths.some(({ p }) => p.some((v, i) => i % 2 === 0 && i + 3 < p.length && distSqToSegment(-9788, -27041, v, p[i + 1], p[i + 2], p[i + 3]) < 42 ** 2)), 'roads.json');
 const [bed, lawn] = ['flowerbed', 'garden'].map((c) => landuse.find((l) => l.c === c && on(-9750, -26790, l)));
