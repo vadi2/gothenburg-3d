@@ -1,7 +1,7 @@
 // Traffic islands: refuges at crossings, wedges between lanes and the middle of small roundabouts, where the city's survey has them: public/data/traffic-islands.json, from pipeline/traffic_islands.py.
 // street-details.js lays them with its kerbs and pavements, so people and the bike stand on them too.
 import { ShapeUtils, Vector2 } from 'three';
-import { pointInRing, ringBounds } from '../core/geo.js';
+import { distSqToSegment, pointInRing, ringBounds } from '../core/geo.js';
 import { Grid } from '../core/spatial.js';
 import { streetY, underStreet } from '../core/street-height.js';
 import { PAVE } from './street-wear.js';
@@ -12,14 +12,26 @@ const STEP = 1.5;                // m between two points of a kerb, so that it f
 const GRANITE = [0.7, 0.69, 0.66], SETTS = [0.74, 0.73, 0.7], LAWN = [0.24, 0.3, 0.13];
 const UP = [0, 1, 0];
 
-/** Islands from the data as { ring: x, z pairs in m, x, z: their middle, lawn }, and which of them lies at x, z. */
+const BESIDE = 3, EDGE = 0.4;    // m: a post that stands so close to an island moves onto it, and so far from its edge
+
+/** Islands from the data as { ring: x, z pairs in m, x, z: their middle, lawn }; at(x, z): which of them lies there; near(x, z, r): or no further away than r, at most BESIDE; onto(x, z): the point on the island beside a post, if there is one. */
 export function trafficIslands({ islands }) {
   const grid = new Grid(20), list = islands.map(({ r, g }) => {
     const ring = r.map((v, i) => (i & 1 ? -v : v) / 100), b = ringBounds(ring), o = { ring, lawn: !!g, x: (b.minx + b.maxx) / 2, z: (b.minz + b.maxz) / 2 };
-    grid.insert(o, b.minx, b.minz, b.maxx, b.maxz);
+    grid.insert(o, b.minx - BESIDE, b.minz - BESIDE, b.maxx + BESIDE, b.maxz + BESIDE);
     return o;
   });
-  return { list, at: (x, z) => grid.at(x, z).find((o) => pointInRing(x, z, o.ring)) ?? null };
+  const at = (x, z) => grid.at(x, z).find((o) => pointInRing(x, z, o.ring)) ?? null;
+  const near = (x, z, r) => at(x, z) ?? grid.at(x, z).find((o) => toEdge(o.ring, x, z) < r) ?? null;
+  const onto = (x, z) => {
+    const o = near(x, z, BESIDE), d = o && Math.hypot(o.x - x, o.z - z);
+    for (let s = 0; o && s < d; s += 0.1) {
+      const u = x + ((o.x - x) * s) / d, w = z + ((o.z - z) * s) / d;
+      if (pointInRing(u, w, o.ring) && toEdge(o.ring, u, w) > EDGE) return [u, w];
+    }
+    return null;
+  };
+  return { list, at, near, onto };
 }
 
 /** How high the top of an island lies above ctx.heightAt at x, z. up: the top of the asphalt above the ground. */
@@ -51,6 +63,8 @@ export function layIsland(ctx, { ring, lawn }, up, out, green, quad) {
   if (bed) for (const [a, b, c] of ShapeUtils.triangulateShape(bed.map(vector), [])) quad(green, top(bed[a]), top(bed[b]), top(bed[c]), top(bed[c]), UP, LAWN, [0, 0, 0, 0, 0, 0, 0, 0]);
 }
 
+/** m from x, z to the edge of a ring. */
+const toEdge = (ring, x, z) => { let d = Infinity; for (let i = 0; i < ring.length; i += 2) d = Math.min(d, distSqToSegment(x, z, ring[i], ring[i + 1], ring[(i + 2) % ring.length], ring[(i + 3) % ring.length])); return Math.sqrt(d); };
 const vector = ([x, z]) => new Vector2(x, z);
 const vectors = (ring) => Array.from({ length: ring.length / 2 }, (_, i) => new Vector2(ring[2 * i], ring[2 * i + 1]));
 

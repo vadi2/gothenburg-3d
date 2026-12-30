@@ -103,7 +103,7 @@ def main(raw, data):
         if not away(p).is_empty:
             lost["on a bridge or in a house"] += 1
             continue
-        left = [q.simplify(0.04) for q in polygons(p.difference(taken(p)).buffer(-THIN / 2).buffer(THIN / 2, quad_segs=3)) if q.area > LEAST]
+        left = [q.simplify(0.02) for q in polygons(p.difference(taken(p)).buffer(-THIN / 2).buffer(THIN / 2, quad_segs=3)) if q.area > LEAST]
         if sum(q.area for q in left) < KEPT * p.area:
             lost["in a lane"] += 1
             continue

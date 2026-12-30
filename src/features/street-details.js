@@ -433,6 +433,10 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   const qx = (d) => x + ex * d, qz = (d) => z + ez * d;
   const paved = paveW(p, ex, ez), near = p.hw + KERB_W / 2, mid = p.hw + paved / 2, far = p.hw + KERB_W + paved;
   if (onStreet(qx(near), qz(near), M_CUT, INSET) || ctx.bays?.mouth(qx(near), qz(near)) || ctx.inChink?.(qx(near), qz(near))) return NONE; // bays: driven into from the street
+  // A traffic island has a kerb of its own, and no pavement lies beside it.
+  const { islands } = ctx.streetDetails;
+  if (islands.near(qx(near), qz(near), 0.5)) return NONE;
+  if (islands.at(qx(mid), qz(mid)) || islands.at(qx(far), qz(far))) return KERB_ONLY;
   // The way down to an underpass is open to the sky: the pavement does not run on over it.
   const pit = (d) => { const q = ctx.trenches?.at(qx(d), qz(d), false, null, 0.3); return !!(q?.run.path || q?.run.street) && q.base - q.y > 0.3; };
   if (pit(near)) return NONE;
@@ -1057,12 +1061,13 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
     return first;
   }
 
+  const islandBeside = (q) => { const to = ctx.inChink?.(q.x, q.z) && ctx.streetDetails.islands.onto(q.x, q.z); return to ? { ...q, x: to[0], z: to[1] } : q; };
   const signs = [];
   let count = 0;
   for (const c of crossings.list) {
     if (++count % 50 === 0) yield;
     if (c.p.kind !== MAJOR || !c.zebra) continue;
-    for (const dir of [1, -1]) { const q = kerbside(c.x, c.z, c.p, dir, 2); if (q) { signs.push(q); room.add(q, post(0.05)); } }
+    for (const dir of [1, -1]) { let q = kerbside(c.x, c.z, c.p, dir, 2); if (q) { q = islandBeside(q); signs.push(q); room.add(q, post(0.05)); } }
   }
   kind(crossingSignGeo(THREE), lambert, signs, { near: fine.crossingSignFine });
   yield;
@@ -1082,8 +1087,9 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
     const p = streets.nearest(x, z, 4, CARS);
     if (!p) continue;
     for (const dir of [1, -1]) {
-      const q = kerbside(x, z, p, dir, 1);
+      let q = kerbside(x, z, p, dir, 1);
       if (!q) continue;
+      q = islandBeside(q);
       let clash = false;
       for (const o of taken.near(q.x, q.z, 3)) if (Math.hypot(o.x - q.x, o.z - q.z) < 3 && o.ux * q.ux + o.uz * q.uz > 0.5) clash = true;
       if (clash) continue;
@@ -1148,7 +1154,7 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
   yield;
   // A pole on the bare asphalt where streets meet stands on an island with a kerb.
   const islands = [];
-  for (const { x, z, rot } of [...signals, ...signs]) if (ctx.inChink?.(x, z) && !ctx.streetDetails.islands.at(x, z) && !islands.some((q) => Math.hypot(q.x - x, q.z - z) < 1.4)) {
+  for (const { x, z, rot } of [...signals, ...signs]) if (ctx.inChink?.(x, z) && !ctx.streetDetails.islands.near(x, z, 0.8) && !islands.some((q) => Math.hypot(q.x - x, q.z - z) < 1.4)) {
     const foot = thingY(ctx, x, z), up = Math.max(...ISLAND.map(([a, b]) => thingY(ctx, x + Math.cos(rot) * a + Math.sin(rot) * b, z - Math.sin(rot) * a + Math.cos(rot) * b))) - foot + 0.05; // level, and out of the streets round it at its highest corner
     islands.push({ x, z, rot, up });
   }
