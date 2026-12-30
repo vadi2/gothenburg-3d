@@ -1,7 +1,7 @@
 // Between Mölndalsån and the motorway north of Liseberg: the parking house with its open deck, and the long roofs of the offices beside it. And the house by the motorway inside the park, cut into its
 // hall and four smaller roofs by pipeline/blocks/liseberg_by_the_road.py. Outlines and heights off the city's base map, roofs, bays and cars off its aerial photo of 2025.
-// Guesses: all walls of the parking house and of the house in the park, of which no photo was found.
-import { INDUSTRY } from '../styles.js';
+// Guesses: all walls of the parking house and of the house in the park, of which no photo was found; that one is pink like the low house beside it.
+import { INDUSTRY, WOOD } from '../styles.js';
 import { houseAt, keepDecks, settleHouses } from './settle.js';
 
 const CONCRETE = '#a5a39c', SHADE = '#3b3c3c';
@@ -16,7 +16,15 @@ const across = (n, u0, u1, v0, v1) => Array.from({ length: n + 1 }, (_, i) => u0
 const down = (n, u0, u1, v0, v1) => [{ ...field('pale', u0, v0, u1, v1 + (v1 - v0) / n, PAINT), rows: n + 1, fill: (LINE * n) / (v1 - v0) }];
 const arrow = (u, v, long, wide) => field('pale', u - long / 2, v - wide / 2, u + long / 2, v + wide / 2, PAINT);
 
+// Columns in front of the open storeys, down to the ground.
+const POST = 0.2, OUT = 0.15, posts = (n, end) => Array.from({ length: n + 1 }, (_, i) => POST + ((end - 2 * POST) * i) / n);
+const COLUMNS = [
+  ...posts(6, 48.4).flatMap((u) => [[u - POST, -OUT, u + POST, 0], [u - POST, 49.7, u + POST, 49.7 + OUT]]),
+  ...posts(6, 49.7).flatMap((v) => [[-OUT, v - POST, 0, v + POST], [48.4, v - POST, 48.4 + OUT, v + POST]]),
+].map((c) => field('concrete', ...c, { walls: -10.4 }));
+
 const DECK = [
+  ...COLUMNS,
   ...across(17, 0.6, 42.2, 0.6, 5.7), ...down(16, 43, 48, 7, 44.8), ...across(16, 1.2, 37.8, 44.4, 49), // round the edge
   ...across(10, 12.8, 36.4, 12, 22.2), ...down(1, 12.8, 36.4, 17.1, 17.1 + LINE), ...across(12, 7.7, 36.2, 28.4, 38.9), ...down(1, 7.7, 36.2, 33.6, 33.6 + LINE), // two double rows in the middle
   field('straw', 7.9, 11.8, 12.6, 22.2, { walls: 0.02 }), ...across(3, 0.5, 7, 11.8, 16.6), // the yellow field, and three bays over the foot of the ramp
@@ -28,9 +36,9 @@ const DECK = [
 
 const shed = (wall, more) => ({ style: INDUSTRY, plain: 1, blind: 1, gable: wall, walls: [wall], hall: 1, noPlant: 1, ...more });
 export const LOOKS = {
-  kanoldDeck: { ...shed(SHADE), hall: 4, bands: { col: CONCRETE, from: 0, to: 0.42 }, roof: 'flat', cap: CONCRETE, board: 1.1, deck: ['#a29a90'], paved: 1, street: 1, works: DECK },
-  parkHall: shed('#6d6259', { roof: 'flat', cap: '#565d62', board: 0.2, deck: ['#5d676e'] }),
-  parkHouse: shed('#7a6553', { roof: 'hipped', pitch: 0.4, eaves: 0.3, tiles: 1 }),
+  kanoldDeck: { ...shed(SHADE), hall: 4, bands: { col: CONCRETE, from: 0, to: 0.42 }, roof: 'flat', cap: CONCRETE, board: 1.1, deck: ['#8d8780'], paved: 1, street: 1, works: DECK },
+  parkHall: shed('#b08d84', { roof: 'flat', cap: '#565d62', board: 0.2, deck: ['#62686d'] }),
+  parkHouse: { style: WOOD, walls: ['#d3a196'], roof: 'hipped', pitch: 0.4, eaves: 0.3, tiles: 1 },
 };
 
 const HOUSES = [ // as in settle.js
