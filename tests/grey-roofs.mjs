@@ -26,7 +26,7 @@ check(more > 1 && pale > 0, `the paint takes sheet for copper when its green is 
 
 const { buildings } = readLayer('buildings'), far = readLayer('far-houses').buildings;
 colourRoofs(buildings, readLayer('roofs'));
-for (const b of far) b.rc = b.k; // as eastern-estates.js does
+for (const b of far) b.rc = b.read = b.k; // as eastern-estates.js does
 const all = [buildings, far].flatMap((list) => { settleHeights({ stats: {} }, list); return list; });
 
 const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), colour = new THREE.Color();

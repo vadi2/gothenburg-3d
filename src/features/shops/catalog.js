@@ -33,7 +33,9 @@ export const TYPES = {
   cykel: { front: 'bikes', awning: 0.3, board: ['Punka?|Vi lagar', 'Vårservice'], tables: 0,
     names: 'Cykelverkstad Ekern|Cykelverkstan Kedjan|Cykelboden Pinglan|Velo Västan|Punka & Pump|Sportboden Löpsteget|Cykelverkstad|Cyklar & Service|Cykelboden Bakhjulet|Cykelverkstan Slangen' },
   jarn: { front: 'home', awning: 0.3, board: ['Nycklar|kopieras', 'Målarfärg'], tables: 0,
-    names: 'Järnhandel Tumspiken|Skruv & Mutterboden|Färghandel Penseln|Möbelmakeriet Kvisten|Heminredning Hyllplanet|Kakelboden Fogen|Lampboden Skenet|Järnhandel|Färg & Tapet|Möbelboden Karmstolen|Inredning Vardagsrum|Bosättning Vispen|Mattboden Fransen|Belysning' },
+    names: 'Järnhandel Tumspiken|Skruv & Mutterboden|Färghandel Penseln|Järnhandel|Färg & Tapet|Verktygsboden Hyveln|Järnboden Gångjärnet' },
+  inredning: { front: 'interior', awning: 0.3, board: ['Mattor|& lampor', 'Nytt|för hemmet'], tables: 0,
+    names: 'Möbelmakeriet Kvisten|Heminredning Hyllplanet|Lampboden Skenet|Möbelboden Karmstolen|Inredning Vardagsrum|Mattboden Fransen|Möbler & Mattor|Belysning' },
   elektronik: { front: 'screens', awning: 0.05, board: ['Vi lagar|mobiler'], tables: 0,
     names: 'Radiohuset Volten|Mobillagarn Pixeln|Elektronik Sladden|Datorboden Muspekaren|Mobilreparation|Elektronik Kontakten' },
   apotek: { front: 'pharmacy', awning: 0.1, board: ['Öppet|10–18'], tables: 0,
@@ -70,7 +72,7 @@ export const TYPES = {
 for (const t of Object.values(TYPES)) t.names = t.names.split('|');
 for (const [type, t] of Object.entries(TYPES)) t.signs = looksFor(type, t.names); // colours, typeface and picture of each name's sign
 
-/** Overture basic_category -> type, or [type, share kept] when many of them sit upstairs, not in a shop. */
+/** Overture basic_category -> type, or [type, share, the type of the others]: without a third, those sit upstairs, not in a shop. */
 const MAP = {
   restaurant: 'restaurang', casual_eatery: 'restaurang', food_and_drink: 'restaurang',
   fast_food_restaurant: 'snabbmat', food_court: 'snabbmat',
@@ -79,9 +81,9 @@ const MAP = {
   fashion_and_apparel_store: 'mode', department_store: 'mode', shopping: 'mode', specialty_store: 'mode',
   personal_or_beauty_service: ['frisor', 0.7], personal_care_and_beauty_store: 'frisor',
   wellness_service: ['halsa', 0.4], complementary_and_alternative_medicine: ['halsa', 0.4], fitness_studio: 'gym', gym: ['gym', 0.6],
-  food_and_beverage_store: 'livs', convenience_store: 'livs', flowers_and_gifts_store: 'blommor',
+  food_and_beverage_store: ['bageri', 0.45, 'livs'], convenience_store: 'livs', flowers_and_gifts_store: 'blommor',
   books_music_and_video_store: 'bok', library: 'bok', sporting_goods_store: 'cykel', recreational_equipment_rental: 'cykel',
-  hardware_home_and_garden_store: 'jarn', electronics_store: 'elektronik', office_supply_store: 'tryck', printing_service: ['tryck', 0.6],
+  hardware_home_and_garden_store: ['inredning', 0.6, 'jarn'], electronics_store: 'elektronik', office_supply_store: 'tryck', printing_service: ['tryck', 0.6],
   pharmacy_and_drug_store: 'apotek', vision_or_eye_care_clinic: 'optiker', bank_or_credit_union: 'bank', financial_service: ['bank', 0.2],
   art_gallery: 'galleri', arts_and_crafts_space: 'galleri', second_hand_store: 'second', discount_store: 'second',
   toys_and_games_store: 'leksaker', arts_crafts_and_hobby_store: 'leksaker', gaming_venue: 'leksaker',
@@ -107,14 +109,14 @@ export const officeLike = (type) => !['tryck', 'resa'].includes(type) && ['offic
 export function typeFor(category, roll) {
   const m = MAP[category];
   if (!m) return null;
-  if (typeof m === 'string') return category === 'food_and_beverage_store' && roll < 0.45 ? 'bageri' : m;
-  return roll < m[1] ? m[0] : null;
+  if (typeof m === 'string') return m;
+  return roll < m[1] ? m[0] : m[2] ?? null;
 }
 
 // Places data is patchy: real shopping streets have rows of shops where it lists only a few. On these streets,
 // that share of the still-empty facades gets an invented shop from the street's typical mix. A third number: only north of that z, homes begin there.
-const HAGA = ['kafe', 'kafe', 'bageri', 'second', 'blommor', 'jarn', 'galleri', 'mode', 'leksaker', 'bok', 'livs', 'restaurang'];
-const CITY = ['mode', 'mode', 'mode', 'kafe', 'restaurang', 'bok', 'optiker', 'elektronik', 'jarn', 'frisor', 'blommor', 'apotek'];
+const HAGA = ['kafe', 'kafe', 'bageri', 'second', 'blommor', 'inredning', 'galleri', 'mode', 'leksaker', 'bok', 'livs', 'restaurang'];
+const CITY = ['mode', 'mode', 'mode', 'kafe', 'restaurang', 'bok', 'optiker', 'elektronik', 'inredning', 'frisor', 'blommor', 'apotek'];
 const LOCAL = ['restaurang', 'bar', 'kafe', 'frisor', 'livs', 'second', 'cykel', 'bageri', 'musik', 'blommor', 'tvatt', 'snabbmat'];
 const SQUARE = ['livs', 'frisor', 'blommor', 'kafe', 'tvatt', 'optiker', 'bok', 'snabbmat', 'bageri'];
 export const SHOPPING_STREETS = {

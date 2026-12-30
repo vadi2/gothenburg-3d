@@ -13,7 +13,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} 
 
 let city;
 try {
-  city = await cityPage();
+  city = await cityPage({ looks: false });
   for (const [name, x, z, empty] of PLACES) {
     const r = await city.page.evaluate(async ({ x, z, minutes, empty }) => {
       const { ctx, land } = window.__game, { traffic, trams } = ctx;

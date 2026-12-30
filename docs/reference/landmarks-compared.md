@@ -60,7 +60,7 @@ Photo [sjomanskyrkan], May 2023; game -1928,874 facing yaw 8. Now used for music
 - **Hall** (west part of the outline, x -1930 to -1915): gable towards the square, 15 m wide on the map, about 9 m to the eaves and 12 to the ridge (a). **Yellow-brown brick**, `#b78a61` in sun, `#6e5a47` in shade, lively. The roof edge is one band of **green copper** `#87a18f`, no overhang; the downpipe green too.
 - On the gable: to the left a **relief of a sailing ship in green copper**, about 3 m high (a); three tall narrow windows close together in the middle. Leave the letters out or invent them.
 - **Porch**: a copper-green balcony on two round and two square columns in pale stone `#9d8b7c`, a brown double door, four or five wide stone steps with a railing.
-- **Wing** to the right (x -1915 to -1889): same brick, redder, `#9f785c`, two floors, small white windows, nearly flat roof with a copper edge, about 7 m (a).
+- **Wing** to the right (x -1915 to -1889): same brick, redder, `#9f785c`, two floors, small white windows, nearly flat roof with a copper edge, about 7 m (a). From the air its roof is green sheet too, with a low ridge and a small raised piece in the north-east corner, not flat grey felt (row 273).
 - In front: asphalt, bicycles, a blue parking machine, a bench. The house on the right has orange-brown brick and stacks of small balconies in dark sheet.
 - The game has a white palace on the left (-1960,864) and a dark green shed in front of the church.
 

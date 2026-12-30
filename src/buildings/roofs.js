@@ -24,8 +24,6 @@ export const STEEPLES = {
   // Its tower's top: the length of its shadow in the aerial photos of 2023 and 2025
   'Västra Frölunda kyrka': { eaves: 6, wall: '#b7b2a6', roof: '#666e6d', cap: '#74a898', top: 'spire', turrets: 0,
     tower: [-2708.3, -6499.6, 3.4, 20, 40], naves: [[-2686.5, -6494.5, 12.4, 19.2, 8.85], [-2680.6, -6492.2, 102.4, 7.7, 2.8]] },
-  'Sankt Pauli kyrka': { eaves: 12, roof: '#4b5056', cap: '#5c6064', top: 'spire', turrets: 0,
-    tower: [2168, 793.9, 3.9, 30, 46], naves: [[2183.5, 797, 8, 16.5, 11.5]] },
   'Tyska kyrkan': { eaves: 11, roof: '#4b5056', cap: '#7f9f92', top: 'lantern', turrets: 0,
     tower: [-133, -60.4, 4.4, 33, 52], naves: [[-117, -55.8, 16, 20, 9.2]] },
 };

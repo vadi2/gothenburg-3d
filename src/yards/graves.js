@@ -85,7 +85,7 @@ export function* placeGraves(ctx) {
     const road = off && ctx.nearestRoad(x, z, off + 1);
     if (off) { last.x = x; last.z = z; last.dist = road ? road.dist : Infinity; }
     if (road && (road.dist < off - 0.25 || road.dist < road.seg.width / 2 + 0.9)) return false; // here another path is nearer: its own rows
-    return !onDrive(x, z) && quarterOf(x, z) !== '-' && !ctx.blockedAt(x, z) && !byWall(x, z) && !inDoorway([x, z, x, z, 0.4]) && !ctx.terrain.rockAt?.(x, z) && !(ctx.terrain.woodAt?.(x, z) > 0.5) && !ctx.postAt?.(x, z, 0.5);
+    return !onDrive(x, z) && quarterOf(x, z) !== '-' && !ctx.blockedAt(x, z) && !ctx.terraceAt?.(x, z) && !byWall(x, z) && !inDoorway([x, z, x, z, 0.4]) && !ctx.terrain.rockAt?.(x, z) && !(ctx.terrain.woodAt?.(x, z) > 0.5) && !ctx.postAt?.(x, z, 0.5);
   };
 
   const put = (x, z, rot, mix) => {
@@ -217,7 +217,7 @@ export function* placeGraves(ctx) {
       const [mx, mz] = [g.x + s * (long / 2 - back), g.z + c * (long / 2 - back)];
       if (taken.near(mx, mz, 2).some((o) => o !== g && here(o.x, o.z, 0.45)) || lying.near(mx, mz, 2).some((o) => here(o[0], o[1], 0.06))) continue;
       if (trees.near(mx, mz, 2).some((t) => here(t.x, t.z, 0.35))) continue;
-      if (points.some(([x, z]) => lyingOver(x, z) || hedgeWithin(x, z, 0.45) !== undefined || !yard?.has(x, z) || onDrive(x, z) || ctx.blockedAt(x, z) || ctx.postAt?.(x, z, 0.2))) continue;
+      if (points.some(([x, z]) => lyingOver(x, z) || hedgeWithin(x, z, 0.45) !== undefined || !yard?.has(x, z) || onDrive(x, z) || ctx.blockedAt(x, z) || ctx.terraceAt?.(x, z) || ctx.postAt?.(x, z, 0.2))) continue;
       if ([-0.25, 0.25].some((a) => [1 / 6, 1 / 2, 5 / 6].some((b) => { const [x, z] = spot(a, b); return ctx.postAt?.(x, z, 0.45) || hedgeWithin(x, z, 0.45) !== undefined; }))) continue; // a lamp or the end of a hedge between those points
       if (roadAt(mx, mz, 5) && points.some(([x, z]) => { const at = roadAt(x, z, 4); return at && at.dist < at.seg.width / 2 + 0.15; })) continue;
       g.frame = [long, wide];

@@ -82,6 +82,7 @@ const anywhere = (x, z) => ({ x, z }), spot = ({ x, z }) => [Math.round(x), Math
 same('closer, from the south', spot(closer({ x: 500, z: 500 }, { x: 500, z: 3000 }, anywhere)), [500, 800]);
 same('closer, where no street is in the south', spot(closer({ x: 500, z: 500 }, { x: 500, z: 3000 }, (x, z) => (z > 510 ? null : { x, z }))), [800, 500]);
 same('closer, over the river', north(...spot(closer({ x: -200, z: -800 }, { x: 0, z: 2000 }, anywhere))), true);
+same('closer, where the nearest street is farther off', spot(closer({ x: 500, z: 500 }, { x: 500, z: 3000 }, (x, z) => (Math.hypot(x - 500, z - 500) < 350 ? null : { x, z }))), [500, 900]);
 same('closer, without a street', closer({ x: 0, z: 0 }, { x: 0, z: 900 }, () => null), null);
 same('round distances', [3, 74, 330, 2480].map(roughly), [10, 70, 350, 2500]);
 same('directions', [towards(0, -5), towards(5, 5), towards(-5, 0)], ['north', 'south-east', 'west']);
@@ -342,7 +343,7 @@ async function without() { // Somebody who does not want it
   await switchOn(page);
   // Far from everything, and nothing left to find.
   await page.evaluate(() => { const { ctx } = window.__game; ctx.player.position.x += 9000; [...document.querySelectorAll('#clue-hunt button')].find((b) => b.textContent === 'Another clue').click(); });
-  check('a clue far away is only offered', /^Clue[^]*The next clue is \d+(\.\d)? km away, to the west\./.test(await card(page)) && await placeOf(page) === null, await card(page));
+  check('a clue far away is only offered', /^Clue[^]*The next clue is \d+(\.\d)? km away, to the north-west\./.test(await card(page)) && await placeOf(page) === null, await card(page));
   // Nobody chose that one: riding back, a clue that is near takes its place.
   await page.evaluate(() => { const { ctx } = window.__game; ctx.player.position.x -= 9000; ctx.hunt.update(0.3); });
   check('riding to where clues are, one comes', await placeOf(page) !== null, await card(page));
@@ -376,10 +377,11 @@ async function without() { // Somebody who does not want it
   await onMap();
   const [bx, bz] = story.get('borsen').at[0];
   same('its stamp stands above it, in bronze', [stamps.length, stamps[0]?.[0], ...stamps[0].slice(1).map(Math.round)], [1, METAL.bronze, Math.round((bx - 100) * 2 - 5), Math.round((bz + 50) * 2 - 22)]);
-  // There is a street to be put down on near every building.
+  // There is a street to be put down on near every building: in the city, or on the map of the land beyond, which comes a little later.
+  await page.waitForFunction(() => window.__game.ctx.minimap.engine.reach, null, { timeout: 200000 });
   const spots = [], to = (id) => { const [x, z] = story.get(id).at[0]; return { x, z }; }, streets = new Map();
   for (const { id } of clues) closer(to(id), { x: 0, z: 0 }, (x, z, r) => { spots.push([x, z, r]); return null; });
-  (await page.evaluate(([all, ok]) => { const may = (0, eval)(ok); return all.map(([x, z, r]) => { const s = window.__game.ctx.nearestRoad(x, z, r, may); return s && { x: s.x, z: s.z }; }); }, [spots, `(${stops})`])).forEach((s, i) => streets.set(String(spots[i].slice(0, 2)), s));
+  (await page.evaluate(([all, ok]) => { const may = (0, eval)(ok); return all.map(([x, z, r]) => { const s = window.__game.ctx.nearestRoad(x, z, r, may) ?? window.__game.ctx.minimap.engine.nearestFar(x, z, r); return s && { x: s.x, z: s.z }; }); }, [spots, `(${stops})`])).forEach((s, i) => streets.set(String(spots[i].slice(0, 2)), s));
   same('a street near every building', clues.filter(({ id }) => !closer(to(id), { x: 0, z: 0 }, (x, z) => streets.get(String([x, z])))).map(({ id }) => id), []);
   const offered = async () => [await placeOf(page), await page.evaluate(() => JSON.parse(localStorage.getItem('g3d-hunt-album')).now), /The next clue is .*Take me closer/s.test(await card(page))];
   same('but one that somebody chose is kept, and offered', await offered(), [null, 'karlatornet', true]);
@@ -439,17 +441,38 @@ async function without() { // Somebody who does not want it
   const swapped = [];
   for (let i = 0; i < 5; i++) { swapped.push(await placeOf(page)); await click(page, 'Another clue'); }
   same('on Hisingen its own clues come, round and round', swapped.map((id) => clues.find((c) => c.id === id)?.area), Array(5).fill('hisingen'));
+  // Out where only the map knows the streets.
+  await fill(clues.filter(({ id }) => id !== 'utby-kyrka'));
+  await open();
+  await page.waitForFunction(() => window.__game.ctx.minimap.engine.reach, null, { timeout: 200000 });
+  const where = () => page.evaluate(() => { const { x, z } = window.__game.ctx.player.position; return [x, z]; }), before = await where();
+  await page.evaluate(() => { const { engine } = window.__game.ctx.minimap, { nearestFar } = engine; engine.nearestFar = () => null; window.__game.ctx.hunt.hint(); engine.nearestFar = nearestFar; });
+  check('without a street there it says so and stays on offer', /isn’t ready yet/.test(await say(page)) && /Take me closer/.test(await card(page)) && await placeOf(page) === null, await card(page));
+  same('and nobody is moved', await where(), before);
+  await click(page, 'Take me closer');
+  await page.waitForFunction(() => window.__game.ctx.hunt.clue && window.__game.ctx.mode === 'ride' && !window.__game.ctx.loading.active, null, { timeout: 200000 });
+  const utby = to('utby-kyrka'), [ux, uz] = await where(), left = Math.hypot(ux - utby.x, uz - utby.z);
+  check('into the land beyond, too', await placeOf(page) === 'utby-kyrka' && left > 200 && left < 400, `${Math.round(left)} m`);
+  await page.waitForFunction(() => document.getElementById('hud-street').textContent === 'Utby', null, { timeout: 200000 }); // the district has its name there, too
   // The last one of its district and of its theme.
   await fill(clues.filter(({ id }) => id !== 'tyska-kyrkan'));
   await open();
+  check('the last one has no other', !(await card(page)).includes('Another clue') && !!await placeOf(page), await card(page));
   await guess(page, [-104, 88], [-104, 52]);
-  check('a district and a theme are complete', /Nordstaden: all \d+ found\s+Churches: all \d+ found/.test(await card(page)), await card(page));
-  await page.keyboard.press('KeyJ');
+  check('a district and a theme are complete', /Nordstaden: all \d+ found\s+Houses of prayer: all \d+ found/.test(await card(page)), await card(page));
+  check('after the last one there is no next', !(await card(page)).includes('Next clue'), await card(page));
+  await click(page, 'Look at the album');
   same('the day of a find is in the album', await page.evaluate(() => [...document.querySelectorAll('#clue-album li')].find((li) => li.textContent.includes('Feskekôrka')).querySelector('small').textContent), '2 Jan 2026');
   await page.keyboard.press('Escape');
   await fill(clues);
   await open('', false);
   check('all found', (await card(page)).includes(`You have found all ${clues.length} buildings.`), await card(page));
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.keyboard.press('KeyJ');
+  same('on a phone no name in the album touches the next', await page.evaluate(() => {
+    const names = [...document.querySelectorAll('#clue-album .stamp span')].map((e) => { const r = document.createRange(); r.selectNodeContents(e.firstChild); return [e.firstChild.textContent, r.getBoundingClientRect()]; });
+    return !document.querySelector('#clue-album').open || names.length < 100 ? 'no album' : names.slice(1).filter(([, b], i) => { const [, a] = names[i]; return a.top < b.bottom && b.top < a.bottom && b.left - a.right < 3; }).map(([name]) => name);
+  }), []);
   same('no errors', errors, []);
   await context.close();
 }
@@ -533,6 +556,20 @@ async function sizes() {
     await fold();
     await page.evaluate(() => { const { hunt } = window.__game.ctx; hunt.hint(); hunt.hint(); });
     await look('all hints');
+    for (const [width, height] of [[360, 640], [780, 360]]) { // and the texts of all the others: the longest does not always take the most lines
+      await page.setViewportSize({ width, height });
+      faults.push(...await page.evaluate(async (all) => {
+        const { ctx } = window.__game, texts = document.querySelector('#clue-hunt .texts'), lines = [...texts.querySelectorAll('p:not(.where)')], own = lines.map((p) => p.textContent), bad = [];
+        const frames = () => new Promise((r) => { let n = 0; ctx.onUpdate(() => { if (++n === 2) r(); }); });
+        for (const [id, words] of [...all, ['', own]]) {
+          lines.forEach((p, i) => { p.textContent = words[i]; });
+          dispatchEvent(new Event('resize'));
+          await frames();
+          if (texts.scrollHeight - texts.clientHeight > 2) bad.push(`${innerWidth} px: ${id} is cut`);
+        }
+        return lines.length === 3 ? bad : ['not all hints are there'];
+      }, clues.map((c) => [c.id, c[lang]])));
+    }
     await look('a wrong answer', true);
     await page.evaluate(([x, z]) => { const { ctx } = window.__game; ctx.player.position.set(x + 5, 0, z); ctx.hunt.guess(); }, story.get(id).at[0]);
     same(`and found, ${lang}`, await placeOf(page), null);

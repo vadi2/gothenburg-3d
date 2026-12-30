@@ -5,6 +5,7 @@
 import { flatToXZArray } from './geo.js';
 import { KERBED, noPavement, roadWidth } from './road-width.js';
 import { Grid } from './spatial.js';
+import { lightClass } from './light-rows.js';
 
 const WALK = new Set(['footway', 'path', 'cycleway', 'pedestrian', 'steps', 'bridleway', 'track']); // no carriageways
 const TOP = 0.095;                     // m above the path's own height: just over the dropped kerb, and over the street's edge
@@ -32,13 +33,13 @@ const bedAt = (over) => TOP * Math.max(0, Math.min(1, (FOOT - over) / (FOOT - FL
 
 /** segments: of roads.json. owns(s): is it drawn as a deck? Those have no kerbs here. onGround(s): where the tracks of a deck lie on the ground, as lines of x, z. hidden(x, z): does the asphalt of a junction cover paths there? */
 export function pathRise(segments, owns = () => false, onGround = () => [], hidden = () => false) {
-  const grid = new Grid(20);
+  const grid = new Grid(20), Piece = lightClass('ax', 'az', 'ux', 'uz', 'len', 'hw', 'from');
   function add(s, line, hw, bed, lane = false) {
     const m = hw + LEVEL;
     let from = 0;
     for (let i = 0; i + 3 < line.length; i += 2) {
       const ax = line[i], az = line[i + 1], bx = line[i + 2], bz = line[i + 3], len = Math.hypot(bx - ax, bz - az);
-      if (len > 0.01) grid.insert({ ax, az, ux: (bx - ax) / len, uz: (bz - az) / len, len, hw, bed, lane, np: s.np, from }, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
+      if (len > 0.01) grid.insert(Object.assign(new Piece(ax, az, (bx - ax) / len, (bz - az) / len, len, hw, from), { bed, lane, np: s.np }), Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
       from += len;
     }
   }
