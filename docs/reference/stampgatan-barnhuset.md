@@ -32,4 +32,4 @@ Built in 1990, architects Lund & Valentin. A change of the detailed plan of 2020
 **Assumed**: the east and north walls, the round part's windows, the division of the glass storey. Signs and names are left out.
 
 ## Stadshuset's and Wenngrenska huset's roofs (-20,-40)
-See [Lejonet, Universeum, roofs](lejonet-universeum-roofs.md): grey sheet towards the square, orange tiles behind and a glass roof over the yard are in the game now, and the house round the yard behind Stadshuset has orange tiles. The glass roof's height is a guess. Börsen and Rådhuset are still open (row 197).
+See [Lejonet, Universeum, roofs](lejonet-universeum-roofs.md): grey sheet towards the square, orange tiles behind and a glass roof over the yard are in the game now, and the house round the yard behind Stadshuset has orange tiles. The glass roof's height is a guess. Börsen and Rådhuset too since #2678.

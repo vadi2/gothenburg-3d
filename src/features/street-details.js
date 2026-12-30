@@ -6,6 +6,7 @@
 //  - furniture is one InstancedMesh per kind, refilled with whatever stands near the camera.
 import { onOldSlope } from '../bridges/eriksberg-slipway.js';
 import { beforeWall } from '../landmarks/flood-wall.js';
+import { besideBed } from '../yards/brunnsparken.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { hash01, distSqToSegment } from '../core/geo.js';
 import { onSharp } from '../core/height-field.js';
@@ -1006,7 +1007,10 @@ function* createProps(ctx, group, streets, crossings, points, walls, buildings, 
   }
 
   const allBins = yield* placed('waste_basket'), allBoxes = yield* placed('post_box'), allBollards = yield* placed('bollard'), parking = yield* placed('bicycle_parking');
-  for (const it of [...allBins, ...allBoxes]) Object.assign(it, offPath(ctx, streets, it.x, it.z));
+  for (const it of [...allBins, ...allBoxes]) {
+    Object.assign(it, offPath(ctx, streets, it.x, it.z));
+    [it.x, it.z] = besideBed(it.x, it.z); // the beds reach a little into the paths' room
+  }
   yield;
   // A parked bike is longer than its hoop: keep its front wheel off the street where there is room behind.
   for (const r of parking) {

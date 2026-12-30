@@ -31,7 +31,7 @@ The long back of the third block towards the yard is cream plaster, as in the ga
 - **Trees:** a **dense grove of old trees** from the hotel to Engelbrektsgatan and Sten Sturegatan, about 905,701 to 985,639, the crowns closed over most of it, lawn at the edges; another at the corner of Södra Vägen, about 736,766 to 760,820, and a dense belt of trees on the hotel's west side. *Game*: all three are there. The grove has about twenty large trees, looser than real; since 25 December in a lawn.
 - Parking between playground and street: pale asphalt `#898f99`, white lines, full. The game has this.
 
-## The restaurant garden on the northern side, 672,378 (row 267)
+## The restaurant garden on the northern side, 672,378 (row 267, fixed since)
 Read off the city's aerial photos of April 2021 and 2025. Game: 700,400 from 20 m up facing yaw 310; 670,372 from 100 m up, straight down, Standard on 898f494db: the white house and the flat red one stand on one bare lawn that reaches from the car park in the west to the red house in the east.
 
 - **A fenced yard**, corners about (653,366), (657,381), (665,389), (690,373) and (683,361), with a low green edge (hedge or planters, a) and full of tables: about ten rows of long tables and benches, parasols in pink and turquoise in 2025, grey and white ones in 2021. Floor pale brown, sand or boards (a); in 2021 its north-western half was grey.
