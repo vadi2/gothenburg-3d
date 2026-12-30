@@ -1,14 +1,14 @@
-// Pagoden: the warehouse and offices of the tobacco monopoly on Gullbergs Strandgata, brown brick under a great bell-cast tile roof, rebuilt as
+// Pagoden: the warehouse and offices of the tobacco monopoly on Gullbergs Strandgata, brown brick under a great bell-cast roof of grey sheet, rebuilt as
 // offices in 2012. Bays, floor heights, roof line and dormers from the published elevations, colours and the brick lattice on the court side from
 // photos; the rest of the block is in bronset.js. Local frame: x along the quay to the north-east, z away from the river.
 import { paint } from '../../core/landmark-kit.js';
-import { ROOM, edges, rect } from './facade.js';
+import { ROOM, UNLIT, edges, rect } from './facade.js';
 import { onWall, rod } from './on-wall.js';
 import { CREAM, GRANITE, SOLIDS, STONE, bronset, window } from './bronset.js';
 import { planter } from './planters.js';
 
 const flat = (hex) => paint(hex, 0), UP = [0, 1, 0], DOWN = [0, -1, 0];
-const BRICK = paint('#81695d', 'brick'), DARK = paint('#66534b', 'brick'), PLASTER = flat('#d3cfc5'), TILE = paint('#63493f', 'tile');
+const BRICK = paint('#81695d', 'brick'), DARK = paint('#66534b', 'brick'), PLASTER = flat('#d3cfc5'), SHEET = paint('#5f6064', 'copper');
 const OAK = flat('#a8672f'), OAK2 = flat('#8a5225'), IRON = flat('#3a3633'), COPPER = flat('#6d4636'), SOFFIT = flat('#dfe3e4'), RAIL = flat('#a9adaf');
 const L = 86.4, W = 32.1, BELT = 17.7, EAVE = 22.1, RIDGE = 34;
 
@@ -31,7 +31,7 @@ function eyebrow(f, P, n, u, y, d, r, h, back) {
     const a = (Math.PI * (i + 0.5)) / m, up = P(-Math.cos(a), Math.sin(a), 0).map((v, k) => v - P(0, 0, 0)[k]);
     f.tri(ROOM, base, inner[i], inner[i + 1], n);
     f.quad(CREAM, front[i], front[i + 1], inner[i + 1], inner[i], n);
-    f.quad(TILE, front[i], front[i + 1], far[i + 1], far[i], up);
+    f.quad(SHEET, front[i], front[i + 1], far[i + 1], far[i], up);
   }
   for (const i of [2, 4, 6]) rod(f, base, inner[i], 0.035, CREAM);
   f.quad(CREAM, P(u - r, y - 0.12, d - 0.13), P(u + r, y - 0.12, d - 0.13), P(u + r, y + 0.1, d - 0.13), P(u - r, y + 0.1, d - 0.13), n);
@@ -100,7 +100,7 @@ function mainHouse(p, f) {
   // The roof: steep at the top, flaring out over the eaves
   const LINE = [[-1.75, EAVE + 0.05], [0.4, 22.85], [3, 24.35], [6, 26.6], [9.5, 29.35], [13, 32.05], [W / 2, RIDGE]], END = 0.7;
   const ring = (d) => { const e = d < 0 ? d : d * END; return rect(e, L - e, Math.min(d, W / 2 - 0.02), Math.max(W - d, W / 2 + 0.02)); };
-  for (let i = 0; i + 1 < LINE.length; i++) f.slope(ring(LINE[i][0]), ring(LINE[i + 1][0]), LINE[i][1], LINE[i + 1][1], TILE);
+  for (let i = 0; i + 1 < LINE.length; i++) f.slope(ring(LINE[i][0]), ring(LINE[i + 1][0]), LINE[i][1], LINE[i + 1][1], SHEET);
   f.band(ring(-1.65), EAVE - 0.12, EAVE + 0.1, 0.12, IRON);
   for (const e of edges(ring(-1.75))) { const q = onWall(f, e, 0, 1); q.ledge(SOFFIT, 0, e.len, EAVE - 0.05, -2.2, 0, DOWN); }
   const inset = (y) => { for (let i = 0; i + 1 < LINE.length; i++) if (y <= LINE[i + 1][1]) return LINE[i][0] + ((LINE[i + 1][0] - LINE[i][0]) * (y - LINE[i][1])) / (LINE[i + 1][1] - LINE[i][1]); return W / 2; };
@@ -109,6 +109,8 @@ function mainHouse(p, f) {
     const P = long ? (a, b, c) => [a, b, side ? W - c : c] : (a, b, c) => [side ? L - c : c, b, a];
     eyebrow(f, P, long ? [0, 0, side ? 1 : -1] : [side ? 1 : -1, 0, 0], u, y, d + 0.05, 1.45 * size, h, deep);
   };
+  // Two rows of roof lights on the slope to the courts, one over the upper dormers and one under them, as the aerial photo of 2025 shows them
+  for (const [y0, y1, from] of [[26.7, 27.7, 21.5], [30.6, 31.7, 25]]) for (let x = from; x < L - 19; x += 4.6) f.quad(UNLIT, ...[[x, y0], [x + 3.7, y0], [x + 3.7, y1], [x, y1]].map(([a, y]) => [a, y + 0.1, W - inset(y)]), [0, 1, 0.8]);
   for (const side of [0, 1]) {
     for (let i = 0; i < 12; i++) brow(true, side, L / 2 + (i - 5.5) * (L / 14), 24.6, 1);
     for (let i = 0; i < 10; i++) brow(true, side, L / 2 + (i - 4.5) * (L / 14), 28.7, 0.8);
