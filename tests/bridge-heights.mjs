@@ -7,6 +7,7 @@ import { feet, isJetty, leans, openPlan, packPlan } from '../src/bridges/plan.js
 import { crossesStreet, streetsBeside } from '../src/bridges/streets-beside.js';
 import { endWalls, isSolid, onGround, roomFor } from '../src/bridges/passages.js';
 import { CELL, overHoles } from '../src/bridges/holes.js';
+import { DOOR, DOORS, doorBlocks, isUpstairs } from '../src/bridges/indoors.js';
 import { openWedges } from '../src/bridges/wedges.js';
 import { besideRoads } from '../src/bridges/beside-road.js';
 import { levelAsphalt } from '../src/bridges/level-asphalt.js';
@@ -17,7 +18,7 @@ import { isLattice } from '../src/bridges/lattice-place.js';
 import { buildShore } from '../src/bridges/shore.js';
 import { terrainField } from '../src/core/terrain-mesh.js';
 import { inflate } from '../src/core/unpack.js';
-import { distSqToSegment } from '../src/core/geo.js';
+import { distSqToSegment, pointInRing } from '../src/core/geo.js';
 import { roadWidth } from '../src/core/road-width.js';
 import { LEGS, isLisebergBridge, out, world } from '../src/landmarks/liseberg-bridge-plan.js';
 import { Grid } from '../src/core/spatial.js';
@@ -344,6 +345,15 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   check('no tram tracks high above the roadway that they lie in', out.length < 10, `${out.length} places of more than 30 cm: ${out.slice(0, 3).map((p) => `${p.x.toFixed(0)}, ${p.z.toFixed(0)}`).join('; ') || 'none'}`);
   steps.sort((a, b) => b[2] - a[2]);
   check('hardly any steps where two roadways run into each other', steps.length < ROADWAY_STEPS, `${steps.length} places of more than 30 cm, the highest: ${steps.slice(0, 3).map((s) => `${s[2].toFixed(2)} m at ${s[0].toFixed(0)}, ${s[1].toFixed(0)}`).join('; ')}`);
+}
+{ // Danmarksterminalen: the ways of the map one floor up inside the house are no decks, and the bridges end at its doors at full height.
+  const upstairs = segments.filter(isUpstairs), at = DOORS.map(([x, z, x1, z1]) => surfaceAt(x + (z1 - z), z - (x1 - x), DOOR + 1)?.y ?? 0), yard = surfaceAt(-1330, 671, DOOR + 1)?.y ?? 0;
+  check('the footbridges at Danmarksterminalen end at its doors, one floor up', at.every((y) => y > 4.3 && y < 5.4) && yard > 4.3, `${at.map((y) => y.toFixed(1)).join(', ')} m, over the yard ${yard.toFixed(1)} m`);
+  // What stops a bike at the doors leaves the bridges themselves free: people.js closes a way with something solid on it.
+  const blocks = doorBlocks(), toDoors = segments.filter((s) => s.t === 'road' && s.lv > 0 && !isUpstairs(s) && DOORS.some(([x, z]) => distSqToLine(x, z, s.p) < 1));
+  const shut = toDoors.filter(({ p }) => { for (let i = 2; i < p.length; i += 2) for (let k = 0; k <= 200; k++) { const t = k / 200, x = p[i - 2] + (p[i] - p[i - 2]) * t, n = p[i - 1] + (p[i + 1] - p[i - 1]) * t; if (blocks.some((b) => pointInRing(x / 10, -n / 10, b))) return true; } return false; });
+  check('... and people can walk up to them', toDoors.length >= 3 && !shut.length, `${shut.length} of ${toDoors.length} ways shut`);
+  check('... and nothing of them is drawn inside', upstairs.length === 2 && !decks.some((d) => isUpstairs(d.s)), `${upstairs.length} ways of the map`);
 }
 { // Where a skew bridge meets its street, the wedge between their square ends is filled: from the middle of the joint to both corners.
   const wedges = openWedges(decks, segments), near = (x, z) => wedges.filter(({ tip }) => Math.hypot(tip[0] - x, tip[1] - z) < 1);

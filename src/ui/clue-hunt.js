@@ -51,6 +51,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
 
   let on = false, clue = null, won = null, offer = null; // the clue one is at; the one just found { clue, x, z }; one that is far away
   let from = null, last = NaN, stood = 0, wait = 0, unfolded = false, shut = false, pad = null, note = 0;
+  let toStory = null; // the button to the story of what was found: not there while that story is open
   const aside = new Set();
   const page = createAlbumPage({ clues: known, album, far: away, open: (c) => { tales.tell(c.place); }, take: (c) => give(c) });
 
@@ -102,7 +103,9 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     name.lang = 'sv';
     words.append(name, el('p', '', [t('Without a hint. A gold stamp.'), t('With one hint. A silver stamp.'), t('With all the hints. A bronze stamp.')][hints - 1]), el('p', 'district', districtOf(won.clue, known, album)));
     texts.replaceChildren(picture, words);
-    acts.replaceChildren(act(t('Next clue'), 'I', 'RS', next, true), act(t('Its story'), '', '', () => tales.tell(won.clue.place)));
+    toStory = act(t('Its story'), '', '', (e) => tales.tell(won.clue.place, !e.detail));
+    toStory.hidden = tales.tells(won.clue.place);
+    acts.replaceChildren(act(t('Next clue'), 'I', 'RS', next, true), toStory);
     more.replaceChildren();
   }
   const direction = ({ place: { parts: [{ x, z }] } }) => said[towards(x - player.position.x, z - player.position.z)]();
@@ -207,9 +210,9 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     clue = null;
     unfolded = true;
     tell('');
+    if (innerWidth >= WIDE) tales.tell(won.clue.place);
     draw();
     chime(ctx.audio);
-    if (innerWidth >= WIDE) tales.tell(won.clue.place);
   }
 
   /** Whether a name on the horizon (skyline.js) would tell the answer. */
@@ -270,6 +273,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
       wait = 0.25;
       if (pad !== !!ctx.pad) draw();
       if (won) {
+        toStory.hidden = tales.tells(won.clue.place);
         if (Math.hypot(player.position.x - won.x, player.position.z - won.z) > AWAY) next();
         return;
       }

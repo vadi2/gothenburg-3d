@@ -338,7 +338,13 @@ export function buildGotaplatsen(THREE, p, { ctx, level, face, letters, lines, l
       for (const u of [-5.2, 0, 5.2]) for (const y of [low, 14]) { p.window(X, mid - e * u, e, 0, y, 1.9, 2.5, false, PANE, 0.06, KERB, 3); for (const k of [-0.32, 0.32]) f.box(u + k * 1.5, y + 1.25, 0.14, 0.05, 2.5, 0.05, C.dark); }
     }
     // The low wing at the back, against the hill.
-    p.hall([[-38.4, -39.3], [-8.3, -39.3], [-8.3, -71.3], [-38.4, -71.3]], FOOT / 2, 11.5, () => true, [], DIM);
+    p.hall([[-38.4, -39.3], [-8.3, -39.3], [-8.3, -71.3], [-38.4, -71.3]], FOOT / 2, 11.5, () => true, [[-40, -7, -73, -38]], DIM);
+    { // over it six north-lights in a rim of green copper, their glass to the north-east (the city's aerial photo of 2025; how high they stand is a guess)
+      const glass = [], sheet = [], ends = [], A = -70.7, B = -39.9, low = 11.2, top = 12.9, step = 29.4 / 6;
+      for (let i = 0; i < 6; i++) { const x = -38.05 + step * i, r = x + 1, e = x + step; glass.push(x, low, A, x, low, B, r, top, B, x, low, A, r, top, B, r, top, A); sheet.push(r, top, A, r, top, B, e, low, B, r, top, A, e, low, B, e, low, A); ends.push(x, low, B, e, low, B, r, top, B, e, low, A, x, low, A, r, top, A); }
+      p.tris(glass, PANE); p.tris(sheet, paint('#a9aeb1', 0)); p.tris(ends, C.dark);
+      for (const [w, d, x, z] of [[30.8, 0.6, -23.35, -71.3], [30.8, 0.6, -23.35, -39.4], [0.6, 32, -38.45, -55.3], [0.6, 32, -8.25, -55.3]]) p.box(w, 0.12, d, C.copper, x, 11.98, z);
+    }
     p.block(-8.4, -4.6, 0, 9.3, -47.8, -39.4, DIM); p.block(-8.5, -4.4, 9.3, 9.5, -48, -39.4, C.granite);
     box(x0, x1, z0, back, 'building'); box(x0, axis - half, back, front, 'building'); box(axis + half, x1, back, front, 'building'); box(-38.4, -4.6, -47.8, z0, 'building'); box(-38.4, -8.3, -71.3, -47.8, 'building');
   }
