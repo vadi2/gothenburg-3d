@@ -32,6 +32,7 @@ import * as cathedral from './cathedral.js';
 import * as chalmers from './chalmers.js';
 import * as chapmans from './chapmans.js';
 import * as egnahem from './egnahem.js';
+import * as kungsladugardsgatan from './kungsladugardsgatan.js';
 import * as bjorkekarrTops from './bjorkekarr-tops.js';
 import * as easternEdge from './eastern-edge.js';
 import * as bjorkekarrVillasEast from './bjorkekarr-villas-east.js';
@@ -489,6 +490,7 @@ const DISTRICTS = [
   chapmans,
   hangmattan,
   egnahem,
+  kungsladugardsgatan,
   krokslattNorth,
   krokslattNorthHomes, krokslattNorthOffices,
   eklandagatan,
