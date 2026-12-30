@@ -6,6 +6,7 @@
 import { paint } from '../../core/landmark-kit.js';
 import { hash01, pointInRing } from '../../core/geo.js';
 import { LIT, UNLIT, edges } from './facade.js';
+import { SKEW, squareCorner } from './nordstan-corner.js';
 import { northFront, northSolids, slats } from './nordstan-north.js';
 import { castRoof, femmanRoof, HOTEL_COURTS, hotelRoof, marbleRoof, squareRoof, yardRoof } from './nordstan-roofs.js';
 import { onWall, rod, flatRoof, hut, mid, toward, FELT, STEEL, PLANT, LOUVRE, SEAM } from './on-wall.js';
@@ -38,7 +39,7 @@ const PLOTS = {
   bronze: plot([193.2, -17.6], [178.5, -73.4], [204, -81.5], [219.4, -25.9]),
   white: plot([219.4, -25.9], [204, -81.5], [221, -86.4], [236, -30.7]),
   pink: plot([236, -30.7], [221, -86.4], [232, -89.8], [247, -33.9]),
-  chemist: plot([247, -33.9], [232, -89.8], [263.1, -99.3], [275, -64.1], [281, -44]),
+  orange: plot([247, -33.9], [232, -89.8], [247.4, -94.5], [264, -38.9]),
   hotel: plot([143.5, -121], [244.9, -150.5], [260.3, -105.6], [213.4, -92.1], [156.5, -75.7]),
   femman: plot([147, -133.5], [121.9, -226.6], [137, -234.2], [177.4, -245.3], [193.3, -250.1], [199.9, -236.9], [214.8, -210.1], [211.9, -208.7], [215.7, -200.8], [219, -202.4], [240.1, -164.4], [241.5, -160.3]),
 };
@@ -254,31 +255,6 @@ function canalHouse(p, f, g, ring, { wall, trim, low, floors, n, h, base = 4.1, 
   f.slope(lip, k, y, y + 2.6, roof); yardRoof(p, f, k, y + 2.6, { hex: roof, rise: 0.9, yard, floor: arcades(p), seed: seed + 360 });
 }
 
-/** The chemist's house of 1912-14 at the corner of Nils Ericsonsgatan: pale render, a big tiled roof, a tall gable and a green spire. */
-function chemist(p, f, g) {
-  const ring = PLOTS.chemist, W = plaster('#c9bda8'), T = plaster('#d8cdb9'), LOW = paint('#8d8377', 'granite'), TILE = paint('#8c5240', 'tile'), SHEET = metal('#a3abb0'), G = 4.4, H = 3.5, TOP = G + 4 * H + 0.4, OAK = flat('#e2dccb');
-  const E = edges(ring);
-  const windows = (w, a, b, y0, floors, n, s = 0) => w.cols(n, 1.2, a, b).forEach(([t0, t1]) => { for (let k = s; k < s + floors; k++) { const y = y0 + k * H + 0.9; w.box(T, t0 - 0.2, t1 + 0.2, y - 0.16, y, 0, 0.14); w.pane(t0, t1, y, y + 1.85, { d: 0.05, depth: 0.03, n: 2, rails: [y + 1.3], frame: OAK, bar: 0.07 }); for (const [q0, q1] of [[t0 - 0.16, t0], [t1, t1 + 0.16]]) w.box(T, q0, q1, y, y + 1.85, 0, 0.1); w.box(T, t0 - 0.16, t1 + 0.16, y + 1.85, y + 2.03, 0, 0.1); } });
-  E.forEach((e, i) => {
-    const w = onWall(f, e, g, 91 + i);
-    w.quad(W, 0, e.len, i ? G : 0, TOP);
-    if (!i) return;
-    const n = Math.round(e.len / 2.7);
-    w.shops(LOW, G, Math.max(3, Math.round(e.len / 5.5)), 1.1, { sign: 0.6, depth: 0.3 }); w.box(T, 0, e.len, G - 0.05, G + 0.25, 0, 0.2);
-    windows(w, 0.6, e.len - 0.6, G, 4, n); w.box(T, 0, e.len, TOP - 0.35, TOP, 0, 0.45);
-    for (let k = 0; k <= n; k += 3) { const t = Math.min(e.len - 0.35, Math.max(0.35, (e.len * k) / n)); w.box(W, t - 0.35, t + 0.35, G + 0.25, TOP - 0.35, 0, 0.16); }
-  });
-  // Roof: hipped, steep, with a flat top. The gable stands in the canal front, at the corner of the square.
-  const y = g + TOP, lip = p.grow(ring, 0.5), ridge = toward(p.grow(ring, -6), 0.62);
-  f.slope(lip, ridge, y, y + 8.4, TILE); f.band(ridge, y + 8.3, y + 8.5, 0.15, SHEET); p.prism(ridge, y + 8.2, y + 8.45, SHEET, SHEET);
-  const s = E[4], w = onWall(f, s, g, 97), c = 7.2, half = 5.4, D = 0.5, line = [[-half, 0], [half, 0], [half, 3.4], [half * 0.82, 4.4], [half * 0.72, 6.4], [half * 0.42, 7.6], [half * 0.3, 9], [0, 9.8], [-half * 0.3, 9], [-half * 0.42, 7.6], [-half * 0.72, 6.4], [-half * 0.82, 4.4], [-half, 3.4]];
-  line.forEach((a, i) => { const b = line[(i + 1) % line.length], back = -7; f.tri(W, w.P(c + a[0], TOP + a[1], D), w.P(c + b[0], TOP + b[1], D), w.P(c, TOP + 3, D), w.N); if (i) f.quad(i === 1 || i === line.length - 1 ? W : VERDIGRIS, w.P(c + a[0], TOP + a[1], D + 0.12), w.P(c + b[0], TOP + b[1], D + 0.12), w.P(c + b[0], TOP + b[1], back), w.P(c + a[0], TOP + a[1], back), i < 7 ? [w.P(c + 1, 0, 0)[0] - w.P(c, 0, 0)[0], 0.8, w.P(c + 1, 0, 0)[2] - w.P(c, 0, 0)[2]] : [w.P(c, 0, 0)[0] - w.P(c + 1, 0, 0)[0], 0.8, w.P(c, 0, 0)[2] - w.P(c + 1, 0, 0)[2]]); });
-  w.box(W, c - half, c + half, G + 0.25, TOP, 0, D);
-  for (const [t, k, n] of [[0, 0, 4], [0, 1, 4], [0, 2, 4], [0, 3, 4], [0, 4, 3], [0, 5, 2]]) w.cols(n, 1.2, c + t - n * 1.25, c + t + n * 1.25).forEach(([t0, t1]) => { const q = G + k * H + 0.9; w.pane(t0, t1, q, q + 1.85, { d: D + 0.04, depth: 0.02, n: 2, rails: [q + 1.3], frame: OAK, bar: 0.07 }); w.box(T, t0 - 0.18, t1 + 0.18, q - 0.16, q, D, D + 0.13); });
-  const [sx, , sz] = w.P(c + half + 1.9, 0, -1.6); // spire beside the gable
-  p.lathe([[1.5, 0], [1.5, 6.4], [1.75, 6.5], [1.75, 6.8]], 8, W, sx, y - 1, sz); p.lathe([[1.85, 0], [1.2, 1.4], [0.85, 2], [0.85, 3.2], [1.05, 3.3], [0.35, 5], [0.05, 8.2], [0, 8.3]], 8, VERDIGRIS, sx, y + 5.8, sz);
-}
-
 /** Hotel and shops between Postgatan and Köpmansgatan: no picture of it found, so a plain front of its time. */
 function hotel(p, f, g) {
   const ring = PLOTS.hotel, W = smooth('#b0aca3'), T = flat('#4b4a47'), G = 8.4, H = 3.1, N = 5, TOP = G + N * H + 0.7;
@@ -414,7 +390,7 @@ function streets(p, f, at) {
 }
 
 export default [{
-  name: 'Nordstan', at: [80, -10], origin: ORIGIN, heading: HEADING, door: L([46, -98]), keep: 210, gone: [[92, -229]], gates: false, fine: true, solids: northSolids(...NORTH, GATES[0]),
+  name: 'Nordstan', at: [80, -10], origin: ORIGIN, heading: HEADING, door: L([46, -98]), keep: 210, gone: [[92, -229]], gates: false, fine: true, solids: [...northSolids(...NORTH, GATES[0]), plot(...SKEW)],
   build(p, f) {
     const at = (v) => p.ground(...L(v)); // height of the pavement
     castHouse(p, f, at([32, -153])); marbleHouse(p, f, at([56, -71])); thule(p, f, at([80, 5]));
@@ -423,7 +399,8 @@ export default [{
     bronzeHouse(p, f, at([206, -20]));
     canalHouse(p, f, at([228, -26]), PLOTS.white, { wall: plaster('#d3cdbf'), trim: plaster('#e2ddd1'), low: plaster('#d9d3c6'), floors: 4, n: 7, h: 3.3, seed: 71, roof: VERDIGRIS, yard: [[0.4, 0.85], [0.35, 0.85]] });
     canalHouse(p, f, at([241, -30]), PLOTS.pink, { wall: plaster('#cda08f'), trim: plaster('#e9e3d8'), low: plaster('#e4ddd0'), floors: 4, n: 4, h: 3.2, seed: 81, roof: REDTILE, yard: [[0.25, 0.8], [0.3, 0.65]], w: 1.2 });
-    chemist(p, f, at([268, -72])); hotel(p, f, at([252, -130])); femman(p, f, at([222, -190])); bank(p, f, at([5, -254])); carPark(p, f, at([120, -327])); northFront(f, ...NORTH, GATES[0], p.ground);
+    canalHouse(p, f, at([256, -36]), PLOTS.orange, { wall: plaster('#d6a280'), trim: plaster('#e3cdb6'), low: plaster('#dcc9b4'), floors: 3, n: 6, h: 2.9, base: 3.4, seed: 88, roof: REDTILE, yard: [[0.22, 0.52], [0.42, 0.85]], w: 1.1, tall: 1.8 });
+    squareCorner(p, f, L, at([281, -58]), arcades(p)); hotel(p, f, at([252, -130])); femman(p, f, at([222, -190])); bank(p, f, at([5, -254])); carPark(p, f, at([120, -327])); northFront(f, ...NORTH, GATES[0], p.ground);
     streets(p, f, at);
   },
 }];
