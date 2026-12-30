@@ -72,7 +72,7 @@ export const TYPES = {
 for (const t of Object.values(TYPES)) t.names = t.names.split('|');
 for (const [type, t] of Object.entries(TYPES)) t.signs = looksFor(type, t.names); // colours, typeface and picture of each name's sign
 
-/** Overture basic_category -> type, or [type, share kept] when many of them sit upstairs, not in a shop. */
+/** Overture basic_category -> type, or [type, share, the type of the others]: without a third, those sit upstairs, not in a shop. */
 const MAP = {
   restaurant: 'restaurang', casual_eatery: 'restaurang', food_and_drink: 'restaurang',
   fast_food_restaurant: 'snabbmat', food_court: 'snabbmat',
@@ -81,9 +81,9 @@ const MAP = {
   fashion_and_apparel_store: 'mode', department_store: 'mode', shopping: 'mode', specialty_store: 'mode',
   personal_or_beauty_service: ['frisor', 0.7], personal_care_and_beauty_store: 'frisor',
   wellness_service: ['halsa', 0.4], complementary_and_alternative_medicine: ['halsa', 0.4], fitness_studio: 'gym', gym: ['gym', 0.6],
-  food_and_beverage_store: 'livs', convenience_store: 'livs', flowers_and_gifts_store: 'blommor',
+  food_and_beverage_store: ['bageri', 0.45, 'livs'], convenience_store: 'livs', flowers_and_gifts_store: 'blommor',
   books_music_and_video_store: 'bok', library: 'bok', sporting_goods_store: 'cykel', recreational_equipment_rental: 'cykel',
-  hardware_home_and_garden_store: 'jarn', electronics_store: 'elektronik', office_supply_store: 'tryck', printing_service: ['tryck', 0.6],
+  hardware_home_and_garden_store: ['inredning', 0.6, 'jarn'], electronics_store: 'elektronik', office_supply_store: 'tryck', printing_service: ['tryck', 0.6],
   pharmacy_and_drug_store: 'apotek', vision_or_eye_care_clinic: 'optiker', bank_or_credit_union: 'bank', financial_service: ['bank', 0.2],
   art_gallery: 'galleri', arts_and_crafts_space: 'galleri', second_hand_store: 'second', discount_store: 'second',
   toys_and_games_store: 'leksaker', arts_crafts_and_hobby_store: 'leksaker', gaming_venue: 'leksaker',
@@ -93,9 +93,6 @@ const MAP = {
   real_estate_service: ['kontor', 0.35], design_service: ['kontor', 0.3], attorney_or_law_firm: ['kontor', 0.3],
   professional_service: ['kontor', 0.2],
 };
-
-/** Categories of two trades: the other one, and its share. */
-const PART = { food_and_beverage_store: ['bageri', 0.45], hardware_home_and_garden_store: ['inredning', 0.6] };
 
 /** Where something hangs before the wall at the height of a name that src/buildings/overhangs.js does not see: no shop within 3 m. [x, z] */
 export const HUNG = [[1469, -398], [82.4, 13], [136.9, -248], [-418.9, 984.5]];
@@ -112,8 +109,8 @@ export const officeLike = (type) => !['tryck', 'resa'].includes(type) && ['offic
 export function typeFor(category, roll) {
   const m = MAP[category];
   if (!m) return null;
-  if (typeof m === 'string') return (PART[category]?.[1] > roll && PART[category][0]) || m;
-  return roll < m[1] ? m[0] : null;
+  if (typeof m === 'string') return m;
+  return roll < m[1] ? m[0] : m[2] ?? null;
 }
 
 // Places data is patchy: real shopping streets have rows of shops where it lists only a few. On these streets,

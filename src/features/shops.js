@@ -1266,7 +1266,7 @@ function hangingSign(t, s, atlas, T, late, night, h, y0) {
 }
 
 const ROUND = 20, TURN = Array.from({ length: ROUND }, (_, i) => [Math.cos((i * 2 * Math.PI) / ROUND), Math.sin((i * 2 * Math.PI) / ROUND)]);
-const TALL = new Set(['leaf', 'cup', 'cutlery', 'hammer', 'book', 'note', 'bed', 'sheaf', 'bean', 'wine', 'pot', 'wrap', 'pole', 'button', 'bun']); // pictures that an oval lying down would cut
+const TALL = new Set(['leaf', 'cup', 'cutlery', 'hammer', 'book', 'note', 'bed', 'sheaf', 'bean', 'wine', 'pot', 'wrap', 'pole', 'button', 'bun', 'lamp', 'chair', 'rug']); // pictures that an oval lying down would cut
 /** A round sign, on old houses often an oval, painted on a disc with a rim, on two short chains. */
 function roundSign(t, u, y, d0, size, old, ic, glow) {
   const b = size * 0.46, a = old && t.s.seed % 2 < 1 && !TALL.has(signOf(t.s).icon) ? b * 1.25 : b, d = d0 + a, top = y + size / 2 + 0.03;

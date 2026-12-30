@@ -33,7 +33,8 @@ const STANDS = { bikes: [0, 3, 1.3, 0.55, 1], clothes: [1, 6, 1.05, 0.55, 5], sh
   ...Object.fromEntries(['cafe', 'dining', 'booths', 'kitchen', 'counter'].map((n) => [n, [TABLES, 2, 2.1, 1, 2]])) }; // laid tables, all alike in one shop (none in front of the photo `cafe`, see shopStand)
 const STAGED = Object.keys(STANDS).filter((n) => STANDS[n][3] < 1); // with a low stage behind the glass
 const DESERTED = ['gym', 'kitchen'], SEATED = ['cafe', 'dining', 'booths', 'counter', 'taps']; // where nobody stands about, and where fewer do: most sit at the tables
-const COLUMNS = 5, ROWS = Math.ceil((names.length + INTERIOR + 1) / COLUMNS);
+export const COLUMNS = 5; // of the photos' sheet
+const ROWS = Math.ceil((names.length + INTERIOR + 1) / COLUMNS);
 const LOW = Math.sin(72 * Math.PI / 180), SPAN = LOW + Math.sin(45 * Math.PI / 180); // as in shop_rooms.py
 const f = (n) => n.toFixed(4);
 const maskOf = (trades) => trades.reduce((m, n) => m | 1 << FRONTS.indexOf(n), 0);
