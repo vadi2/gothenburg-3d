@@ -45,6 +45,7 @@ body:has(#sky-ui:not(.closed)) #clue-hunt, body:has(#histories .card.right:not([
 @media (max-width: 800px) { body:has(#histories .card:not([hidden])) #clue-hunt { display: none; } }
 @media (max-height: 900px) { body:has(#live-card.open) #clue-hunt { display: none; } }
 
+html.flying #clue-hunt { display: none; } /* also the note that the clues are off, when somebody flies up at once: it would lie over the clock */
 /* On a phone below the words of the menu, over the whole width; while riding only its first line, so that the street can be seen. */
 html.touch { --clue-top: calc(12px + var(--menu, 40px)); }
 html.touch:has(#live-card:not([hidden])):not(:has(#clue-hunt.deep:not(.folded, [hidden]))) { --clue-top: calc(56px + var(--menu, 40px)); } /* below the changes of today */
@@ -72,10 +73,19 @@ html.touch body:has(#histories .card:not([hidden])) #clue-hunt { display: none; 
   html.touch #clue-hunt { left: calc(50% - 200px); right: auto; top: 56px; width: 380px; max-width: calc(100vw - 440px); min-width: 300px; max-height: calc(100dvh - 56px - 84px); }
   html.touch #clue-hunt.deep { max-height: calc(100dvh - 56px - 8px); font-size: 13.5px; line-height: 1.3; }
   #clue-hunt.deep p { margin-bottom: 5px; }
-  #clue-hunt.deep .say { margin: 0; font-size: 13px; line-height: 1.2; }
+  #clue-hunt.deep .say { margin: 0; font-size: 13px; line-height: 1.12; } /* three lines are no higher than the buttons beside them */
   html.touch body:has(#clue-hunt.deep:not(.folded, [hidden])) #touch :is(.small, .stick) { visibility: visible; } /* these are beside it here; the street lies below */
   html.touch body:has(#clue-hunt.deep:not(.folded, [hidden])) #hud-place { visibility: hidden; }
   html.touch #clue-hunt.folded { display: flex; min-width: 0; width: auto; }
+  html.touch:has(#live-card:not([hidden])) #clue-hunt.folded { left: max(236px, calc(50% - 200px)); } /* beside the news of the day */
+  html.touch:not(.flying) body:has(#clue-hunt:not(.folded, [hidden])) #live-card:not(.open) { visibility: hidden; } /* no room for both */
+}
+@media (max-height: 520px) and (max-width: 779px) { /* a small one: between the stick and the buttons, and with all hints in the place of the stick */
+  html.touch #clue-hunt { left: 166px; min-width: 0; width: calc(100vw - 396px); max-width: none; }
+  #clue-hunt:not(.deep) :is(.acts, .more, .say) { grid-column: 1 / -1; }
+  #clue-hunt .acts { flex-wrap: nowrap; }
+  html.touch #clue-hunt.deep { left: 80px; width: calc(100vw - 310px); }
+  html.touch body:has(#clue-hunt.deep:not(.folded, [hidden])) #touch .stick { visibility: hidden; }
 }
 @media (max-height: 520px) and (min-width: 780px) { html.touch:not(:has(#hud[data-pad])) #clue-hunt .acts { flex-wrap: nowrap; white-space: nowrap; } } /* narrower, or with the names of keys, they need two lines */
 @media (prefers-reduced-motion: reduce) { #clue-hunt.found .stamp { animation: none; } }

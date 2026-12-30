@@ -16,14 +16,17 @@ const members = new Set();
 /** One feed for all. A member is { onChange(), wanted() }: GitHub is asked while one of them is looked at. */
 export function joinFeed(member) {
   members.add(member);
-  if (!feed) {
-    feed = createFeed(import.meta.env.BASE_URL, {
-      onChange: tell,
-      every: EVERY, tested: false, needsCopy: true, wanted: () => !document.hidden && [...members].some((m) => m.wanted()),
-    });
-    feed.start();
-  } else if (feed.copy) queueMicrotask(() => member.onChange());
+  queueMicrotask(() => member.onChange());
   return feed;
+}
+/** Before the first joinFeed(). Fails without the copy made with the build, and may be tried again. */
+export async function loadFeed() {
+  feed ??= createFeed(import.meta.env.BASE_URL, {
+    onChange: tell,
+    every: EVERY, tested: false, needsCopy: true, wanted: () => !document.hidden && [...members].some((m) => m.wanted()),
+  });
+  await feed.start();
+  if (!feed.copy) throw new Error('updates.json did not come');
 }
 /** Waits until no large picture is open: till then what it was opened from stays, and so the keyboard finds its way back. */
 export async function nothingLarge() {

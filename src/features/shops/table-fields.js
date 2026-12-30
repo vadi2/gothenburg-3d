@@ -1,7 +1,7 @@
 // Whole fields of café tables on a square: where they stand is in yards/market-tables.js. One set of a table with its chairs is drawn many times (InstancedMesh), one mesh a field,
 // and from afar a plainer set. The guests come from people.js, by way of ctx.cafeTables.
 import { hash01 } from '../../core/geo.js';
-import { LOUNGES, TABLES, TUBS } from '../../yards/market-tables.js';
+import { LOUNGES, SCREENS, TABLES, TUBS } from '../../yards/market-tables.js';
 import { builder, FAR, SEAT, TOP } from './yard-cafes.js';
 
 const FINE = 45;    // m from the edge of a field: up to here every leg is drawn
@@ -13,11 +13,12 @@ const LOOKS = {
 };
 const CROSS = [[-0.7, 0, 0.7, 0, 0.21], [0, -0.7, 0, 0.7, 0.21]], TUB = [[0, 0, 0, 0, 0.55]], ROUND = [[0, 0, 0, 0, 0.95]];
 const FOUR = [[0.68, 0], [-0.68, 0], [0, 0.68], [0, -0.68]]; // [across, back] from the table: people.js turns them to it
+const SCREEN = 1.25; // m: how high the glass screens are
 const SKIRT = 0.35; // m: how deep a lounge goes into the ground, which falls away under some of them
 const LEAVES = ['#4d6b36', '#5d7d40', '#3f5a2f', '#6b7f45'];
 
-/** `paved`: how high paving lies on the ground there, (x, z, y) => metres. */
-export function* furnishFields(ctx, mat, paved) {
+/** `paved`: how high paving lies on the ground there, (x, z, y) => metres. `glass`: the material of clear screens, see terrace.js. */
+export function* furnishFields(ctx, mat, paved, glass) {
   const { THREE } = ctx, room = ctx.furniture?.room, fields = new Map();
   const things = [...TABLES.map((t) => ({ ...t, parts: CROSS })), ...LOUNGES.map(([x, z]) => ({ x, z, rot: 0, look: 'lounge', field: 'lounges', parts: ROUND })), ...TUBS.map(([x, z]) => ({ x, z, rot: 0, look: 'tub', field: 'tubs', parts: TUB }))];
   // The trees are in ctx.postAt only. First who has room between the lamps, trees and doors, then all of them take their places: chairs of one field stand closer to each other than strangers' things may.
@@ -43,6 +44,8 @@ export function* furnishFields(ctx, mat, paved) {
     fields.get(it.field).push(it);
   }
   if (!solid.length) return;
+  putScreens(ctx, mat, paved, glass);
+  yield;
   ctx.posts.push({ kind: 'field-seat', items: solid, parts: (it) => it.parts });
   const shapes = new Map(), shape = (look, fine) => { // each is made once
     const key = look + fine;
@@ -75,6 +78,38 @@ export function* furnishFields(ctx, mat, paved) {
       if (pair[1]) pair[1].visible = !near && d < FAR;
     });
   }
+}
+
+/** Screens to the chest: two rails between black posts on flat feet, and glass that ends a hand above the ground. */
+function putScreens(ctx, mat, paved, glass) {
+  const { THREE } = ctx, frame = builder(THREE), pane = builder(THREE), black = '#1d1f21';
+  const ground = (x, z) => { const y = ctx.heightAt(x, z); return y + paved(x, z, y); };
+  const items = [], parts = (it) => [[0.03 - it.half, 0, it.half - 0.03, 0, 0.03]];
+  for (const [x0, z0, x1, z1] of SCREENS) {
+    const long = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(long / 1.5)), w = long / n / 2, rot = Math.atan2(z0 - z1, x1 - x0), c = Math.cos(rot), s = Math.sin(rot);
+    for (let i = 0; i < n; i++) { // each panel stands level, a little higher or lower than the next
+      const k = (i + 0.5) / n, it = { x: x0 + k * (x1 - x0), z: z0 + k * (z1 - z0), y: 0, rot, half: w };
+      it.y = Math.max(...[-w, 0, w].map((d) => ground(it.x + d * c, it.z - d * s)));
+      items.push(it); ctx.furniture?.room?.add(it, parts(it));
+      frame.at(it, (x, z) => ground(it.x + x * c + z * s, it.z - x * s + z * c));
+      for (const e of [-1, 1]) {
+        frame.box(e * (w - 0.02) - 0.02, e * (w - 0.02) + 0.02, null, SCREEN, -0.02, 0.02, black, 1);
+        frame.box(e * (w - 0.05) - 0.05, e * (w - 0.05) + 0.05, null, 0.012, -0.12, 0.12, black, 1);
+      }
+      for (const y of [0.1, SCREEN - 0.04]) frame.box(0.04 - w, w - 0.04, y, y + 0.04, -0.02, 0.02, black, 1);
+      pane.at(it, () => 0);
+      pane.quad([[0.04 - w, 0.14, 0], [w - 0.04, 0.14, 0], [w - 0.04, SCREEN - 0.04, 0], [0.04 - w, SCREEN - 0.04, 0]], '#ffffff');
+    }
+  }
+  ctx.posts.push({ kind: 'field-screen', items, parts });
+  const meshes = [[frame, mat, 'frames'], [pane, glass, 'glass']].map(([shape, material, name]) => {
+    const mesh = new THREE.Mesh(shape.done(), material);
+    mesh.name = `table-field screens, ${name}`; mesh.castShadow = shape === frame; mesh.receiveShadow = shape === frame;
+    ctx.scene.add(mesh);
+    return mesh;
+  });
+  const { center, radius } = meshes[0].geometry.boundingSphere;
+  ctx.onUpdate(() => { for (const m of meshes) m.visible = ctx.camera.position.distanceTo(center) - radius < FAR; });
 }
 
 /** A square table on one leg with a chair at each side. */

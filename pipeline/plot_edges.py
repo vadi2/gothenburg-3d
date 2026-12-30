@@ -1,6 +1,6 @@
 """Walls, fences and hedges round the plots, from the City of Gothenburg's survey (T42, T51, T52, T55, T57). src/yards/surveyed-edges.js sets them out.
 
-To add a district: set its line in DISTRICTS to VILLAS, CLEARED, ALL, RAILED, INNER or WORKSHOPS, then python3 -I pipeline/plot_edges.py data-raw public/data "Its Name".
+To add a district: set its line in DISTRICTS to VILLAS, CLEARED, ALL, RAILED, INNER, WORKSHOPS or HELD, then python3 -I pipeline/plot_edges.py data-raw public/data "Its Name".
 Two pull requests that each add one merge by themselves: every district has its own part of the file, worked out from nothing but its own ground.
 
 Usage: python3 -I pipeline/plot_edges.py [RAW_DIR] [DATA_DIR] [DISTRICT ...]    (defaults: data-raw public/data and every district below: a minute, and six more the first time for the ground; needs numpy, pyproj, pyshp, shapely, tifffile)
@@ -24,7 +24,7 @@ from garden_paving import ribbons
 from measure_heights import M_LAT, M_LON, ORIGIN, SITE, TO_CITY
 from outlines import outlines as all_outlines
 
-VILLAS, CLEARED, ALL, RAILED, INNER, WORKSHOPS = "villas", "cleared", "all", "railed", "inner", "workshops"  # which fences: only those near villas (the long ones stand along motorways and railways); the same, and no walls beside motorways, railways, bridges and the river, where the survey calls the edges of ramps, bridges, platforms and quays walls too; all, also those on a wall, and of steel far from villas; or there iron railings; all, but only near homes, of steel beside works, offices and schools, and nothing that the game draws from another source (drawn_inner), railings of iron except by villas and allotments, no short loose pieces
+VILLAS, CLEARED, ALL, RAILED, INNER, WORKSHOPS, HELD = "villas", "cleared", "all", "railed", "inner", "workshops", "held"  # HELD: only walls with a step in the ground behind them, HOLDS m or more; the others: which fences: only those near villas (the long ones stand along motorways and railways); the same, and no walls beside motorways, railways, bridges and the river, where the survey calls the edges of ramps, bridges, platforms and quays walls too; all, also those on a wall, and of steel far from villas; or there iron railings; all, but only near homes, of steel beside works, offices and schools, and nothing that the game draws from another source (drawn_inner), railings of iron except by villas and allotments, no short loose pieces
 DISTRICTS = {  # None: not from the survey yet. The names of different sessions have a line between them, so that two pull requests never change lines that touch
     # T51
     "Johanneberg": RAILED,
@@ -109,7 +109,11 @@ DISTRICTS = {  # None: not from the survey yet. The names of different sessions 
     "Norra Biskopsgården, by Svarte mosse": ALL,
     # T43
     "Ringön": WORKSHOPS,
+    # T01
+    "Inom Vallgraven": HELD, "Otterhällan": HELD, "Kvarnberget": HELD, "Heden": HELD, "Stampen": HELD,
 }
+SLIT, LINK = 0.15, 1.5  # m between the ends of two such walls that are one wall
+HOLDS = 1.0
 LOOK = {WORKSHOPS: {"look": {"tall": 0.8, "luck": 0.2}}}  # as in src/yards/traced-fences.js: 2 m high, a guess, and galvanised
 TRACED = {"Toltorp west", "Toltorp terraces", "Toltorp under the rock", "Toltorp far villas", "Toltorp east", "Toltorp south-east", "Toltorp north-east", "Toltorp, Fredrikskulle"}  # south of the survey, read off an aerial photo by eye, in no outline of districts.js: toltorp_yards.py writes its part, and this script leaves it alone
 APART = {"Nya Varvet, western Hagen and Påvelund": 1.1, "Nya Varvet, eastern part": 1.5, "Påvelund, eastern part": 1.5}  # m, how far apart the two sides of one wall, fence or hedge may be, if not 0.8: the wall round the cemetery is 0.9 m thick, the one through the wood by Nya Varvet 1.2
@@ -323,6 +327,14 @@ def wall_measures(g, height):
     return float(np.median(at[:, 2] - (left + right) / 2)), float(np.median(abs(left - right)))
 
 
+def links(lines):
+    """What closes the slits between the ends of lines, LINK m wide at most: the ground would run out through them."""
+    ends = [(g.coords[k], g) for g in lines for k in (0, -1)]
+    near = lambda i: min(((math.dist(ends[i][0][:2], p[:2]), k) for k, (p, g) in enumerate(ends) if g is not ends[i][1]), default=(math.inf, i))
+    pairs = {tuple(sorted((i, k))) for i in range(len(ends)) for d, k in [near(i)] if SLIT < d < LINK}
+    return [shapely.LineString([ends[i][0], ends[k][0]]) for i, k in sorted(pairs)]
+
+
 def drawn_elsewhere(out, land, houses):
     """{kind of line: ground where the game already has it from another source}."""
     read = lambda name: json.loads((out / f"{name}.json").read_text())
@@ -394,8 +406,10 @@ def district(raw, out, name, land, houses, survey, next_door):
     elsewhere, height = drawn_elsewhere(out, land, near), ground(raw, land.bounds)
     data = {}
     elsewhere["wall"] |= WORKS | OWN_WALLS
-    if setting in (CLEARED, WORKSHOPS):
+    if setting in (CLEARED, WORKSHOPS, HELD):
         elsewhere["wall"] |= traffic(out, land)
+    if setting == HELD:
+        elsewhere["wall"] |= drawn_inner(out, land)[0]
     if name == FAR:
         streets = shapely.union_all([g for g in ribbons(out, 0.9) if g.intersects(land)]).buffer(0.4)  # the game does not know them as streets
         for kind in KINDS:
@@ -411,7 +425,7 @@ def district(raw, out, name, land, houses, survey, next_door):
         near_homes, others = shapely.union_all([g.buffer(PLOT) for c, g in near if c is None or c in HOME_KINDS]), drawn_inner(out, land)
     shapely.prepare(land)
     for kind in KINDS:
-        lines = [g for g in survey[kind] if land.intersects(g)]
+        lines = [g for g in survey[kind] if land.intersects(g) and (kind == "wall" or setting != HELD)]
         lines = cut(lines, land & gardens if kind == "fence" and setting in (VILLAS, CLEARED) else land, True)
         if kind == "fence":
             lines = cut(lines, shapely.union_all([shapely.Polygon(np.reshape(o, (-1, 2))) for o in OWN_FENCES]) | WHITE_WALLS, False)
@@ -485,6 +499,10 @@ def district(raw, out, name, land, houses, survey, next_door):
         measured = {id(g): wall_measures(g, height) for g in data["wall"] if id(g) not in low}
         data["wall"] = [g for g in data["wall"] if id(g) in low or not (measured[id(g)][0] < FLUSH and measured[id(g)][1] < TERRACE)]
         low |= {id(g): measured[id(g)][0] for g in data["wall"] if id(g) not in low and FLUSH <= measured[id(g)][0] < LOW}
+    if setting == HELD:
+        holds = lambda lines: [g for g in lines if wall_measures(g, height)[1] >= HOLDS]
+        data["wall"] = holds(data["wall"])
+        data["wall"] += holds(links(data["wall"]))
     high = lambda g: [round(10 * (low.get(id(g)) or min(HIGH, max(LOW, wall_height(g, height)))))]
     return {kind: [(high(g) if kind in ("wall", "blocks") else []) + flat(g) for g in sorted(data[kind], key=lambda g: g.coords[0])] for kind in ("wall", "blocks", "fence", "steel", "railing", "hedge")}
 

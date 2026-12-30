@@ -10,6 +10,7 @@ import { byPlanks } from '../bridges/plank-shore.js';
 import { plankPaint } from './linked-fences.js';
 import { onSlipway } from '../bridges/slipway.js';
 import { Grid } from '../core/spatial.js';
+import { onSharp } from '../core/height-field.js';
 import { KERBED } from '../core/road-width.js';
 import { nearKerb, pavementWidth } from '../core/near-kerb.js';
 
@@ -29,6 +30,9 @@ const LINKED = [-5000, 6400, -4775, 6645]; // the linked homes of southern Tynne
 const STAIR = 5; // m: shorter railings belong to stairs
 const ALONE = 2.4; // m: a fence of which a part is missing goes if what stands is shorter than this,
 const JOINT = 0.6, BEFORE = 2.6; // joins no other fence, hedge or wall within so many metres, and has a door within so many
+const DROP = 2.5; // m
+const OLD_TOWN = new Set(['Inom Vallgraven', 'Otterhällan', 'Kvarnberget']); // only the walls that hold a terrace back (HELD in pipeline/plot_edges.py): of granite blocks
+const CONCRETE = new Set(['Heden', 'Stampen']); // the same walls: smooth, also the low ones where the ground steps
 const LONE = 3, GAP = 1, AT_HOUSE = 0.6; // m: a railing shorter than this goes without a door too, if nothing stands within GAP of its ends and no house within AT_HOUSE: what is left beyond a path that the game leads through it. Pickets may stand between a gate and a drive
 const TO_GATE = 3.5, STUB = 0.6; // m from where it was thought to be to the surveyed line; of a row beside a gate, at least
 const ROUND = Array.from({ length: 8 }, (_, k) => [0.9 * Math.cos((k * Math.PI) / 4), 0.9 * Math.sin((k * Math.PI) / 4)]); // m; further than ASIDE
@@ -81,7 +85,7 @@ function beside(ctx, p, kind, paths) {
  * Leaves out what a street, a path, a house or a thing of the game stands in the way of. Returns (x, z) => true where the survey is in use.
  */
 export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, byShop }) {
-  const edges = Object.entries(districts).filter(([, d]) => d.area).map(([name, d]) => ({ ...d, inner: INNER.has(name) })); // the others are not surveyed yet
+  const edges = Object.entries(districts).filter(([, d]) => d.area).map(([name, d]) => ({ ...d, inner: INNER.has(name), made: OLD_TOWN.has(name) ? 'terrace' : CONCRETE.has(name) ? 'plain' : null })); // the others are not surveyed yet
   const green = new Grid(4), stone = new Grid(4); // where hedges and walls stand by now
   const within = (grid, x, z, r) => grid.near(x, z, r).some((q) => Math.hypot(q[0] - x, q[1] - z) < r);
   const outside = new Map();
@@ -95,11 +99,17 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
     }
     return outside.get(door);
   };
+  /** Does the ground drop by more than DROP here, along a wall? No way leads through that to a door. */
+  const atDrop = (x, z) => {
+    if (!ctx.terrain || !onSharp(ctx.terrain, x, z)) return false;
+    const y = ROUND.map(([a, b]) => ctx.terrain.heightAt(x + 1.5 * a, z + 1.5 * b));
+    return Math.max(...y) - Math.min(...y) > DROP;
+  };
   const atDoor = (x, z, half) => doors.near(x, z, 3).some((d) => {
     if (Math.hypot(d[0] - x, d[1] - z) < 1.35 + half) return true;
     const [fx, fz] = inFront(d);
     return Math.hypot(fx - x, fz - z) < 1 + half;
-  });
+  }) && !atDrop(x, z);
   const onDeck = (x, z) => byPlanks(x, z, 1) || onSlipway(x, z) || (ctx.terraceAt && ROUND.some(([dx, dz]) => ctx.terraceAt(x + dx, z + dz))); // a landmark with a floor of its own draws its own railings; the planks at Lindholmen's dock are newer than the survey
   const ways = WAYS.map((which) => ctx.roadsNearby(which));
   /** m from the kerb of the nearest street, less than 0 on the carriageway. */
@@ -116,7 +126,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
   };
   for (const [kind, looks] of Object.entries(ORDER)) {
     const corners = new Grid(4);
-    for (const [look, row, given, inner] of edges.flatMap((d) => looks.flatMap((name) => d[name].map((line) => [name, line, d.look, d.inner])))) {
+    for (const [look, row, given, inner, made] of edges.flatMap((d) => looks.flatMap((name) => d[name].map((line) => [name, line, d.look, d.inner, d.made])))) {
       const h = kind === 'wall' ? row[0] / 10 : 0, at = flatToXZArray(h ? row.slice(1) : row), p = beside(ctx, at, kind, inner && kind !== 'hedge'), mine = []; // m, how high a wall stands
       if (kind === 'wall' && at.every((v, i) => i % 2 || inBox(RIM, v, at[i + 1]))) continue; // features/keillers-pond.js builds it
       if (kind === 'wall' && at.every((v, i) => i % 2 || inBox(SILL_WALLS, v, at[i + 1]))) continue; // features/park-brook.js builds them
@@ -128,7 +138,7 @@ export function* placeSurveyed(ctx, districts, { add, doors, post, onTrack, bySh
       let long = 0;
       for (let i = 2; i < at.length; i += 2) long += Math.hypot(at[i] - at[i - 2], at[i + 1] - at[i - 1]);
       const line = look === 'fence' || look === 'steel' || (look === 'railing' && long > STAIR) ? { cut: 0 } : null; // m of it that are not there, for dropStubs(); the short railings are of stairs
-      const hill = inBox(EGNAHEM, at[0], at[1]), rough = hill || FORENING.some((b) => inBox(b, at[0], at[1])) ? 'stretched' : [NORDHEM, RAMBERG].some((b) => inBox(b, at[0], at[1])) ? 'terrace' : OF_BRICK.some((b) => inBox(b, at[0], at[1])) ? 'brick' : null; // what a high wall is made of, instead of render
+      const hill = inBox(EGNAHEM, at[0], at[1]), rough = hill || FORENING.some((b) => inBox(b, at[0], at[1])) ? 'stretched' : [NORDHEM, RAMBERG].some((b) => inBox(b, at[0], at[1])) ? 'terrace' : OF_BRICK.some((b) => inBox(b, at[0], at[1])) ? 'brick' : made; // what a high wall is made of, instead of render
       if (kind === 'fence' && hill) luck = 0.86 + 0.13 * luck;
       const high = kind === 'hedge' ? 0.95 + 0.7 * hash(luck, 1, 42) : 1;
       for (let i = 0; i + 3 < p.length; i += 2) {
