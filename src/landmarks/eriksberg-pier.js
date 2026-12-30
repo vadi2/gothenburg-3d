@@ -9,16 +9,16 @@ const WHITE = '#e9e9e4', PALE = '#d3d6d2', NAVY = '#27476e', BLUE = '#2f7fb8', S
 const PANE = { hex: '#3f5a68', g: 1, lit: 0.3 };
 const SMALL = { deck: 1, bow: 0.45, stern: 0.05, hull: WHITE, boot: NAVY, floor: PALE, transom: 0.6 };
 
-/** Bow and stern [x, z], beam, what stands on deck; spec: the hull where it differs from SMALL; the rest is for `build`. */
+/** Bow and stern [x, z], beam, what stands on deck; spec: the hull where it differs from SMALL; line: m from the bow to where its ropes are made fast; quay: it lies along the quay to starboard, whose rings are that far from its side; the rest is for `build`. */
 const BOATS = [
   // the first pier, from its root outwards
-  { bow: [-3036.9, 708.1], stern: [-3025.3, 702.1], beam: 3.6, build: laidUp, cloth: '#a9aeaa' },
-  { bow: [-3051.2, 718.6], stern: [-3041.2, 712.6], beam: 3.8, build: laidUp, cloth: TARP },
+  { bow: [-3036.9, 708.1], stern: [-3025.3, 702.1], beam: 3.6, quay: 2, build: laidUp, cloth: '#a9aeaa' },
+  { bow: [-3051.2, 718.6], stern: [-3041.2, 712.6], beam: 3.8, quay: 2, build: laidUp, cloth: TARP },
   { bow: [-3050.1, 728.4], stern: [-3039.1, 726.4], beam: 3.8, build: sailer, high: 14 },
   { bow: [-3049.2, 735.2], stern: [-3035.5, 731.3], beam: 4.5, build: sailer, high: 17, panels: true, spec: { deck: 1.2 } },
   { bow: [-3046.9, 744.8], stern: [-3034.7, 743], beam: 4.5, build: motor, cloth: BLUE, spec: { deck: 1.3, bow: 0.7 } },
-  { bow: [-3042.6, 751.2], stern: [-3032.1, 747.7], beam: 3.3, build: sailer, high: 13, sail: NAVY },
-  { bow: [-3042.1, 755.6], stern: [-3028.5, 752.9], beam: 4.3, build: sailer, high: 17, hood: '#3a4a56', spec: { deck: 1.2 } },
+  { bow: [-3042.6, 751.2], stern: [-3032.1, 747.7], beam: 3.3, line: 3.5, build: sailer, high: 13, sail: NAVY },
+  { bow: [-3042.1, 755.6], stern: [-3028.5, 752.9], beam: 4.3, line: 2.7, build: sailer, high: 17, hood: '#3a4a56', spec: { deck: 1.2 } },
   { bow: [-3041.6, 761.3], stern: [-3030, 759.5], beam: 3.8, build: sailer, high: 14, sail: BLUE, spec: { floor: PLANK } },
   { bow: [-3036.1, 784.3], stern: [-3028.9, 783.5], beam: 2.7, build: day, cloth: PINK, spec: { deck: 0.75, bow: 0.35 } },
   { bow: [-3034.4, 792.4], stern: [-3021.4, 791.3], beam: 3.8, build: sailer, high: 15, hood: BLUE, sail: BLUE, spec: { floor: SAND, stern: 0.3 } },
@@ -40,13 +40,14 @@ const PIER_TOP = 1.8; // m over the water
 function fleet(s) {
   s.finish([WHITE, PALE, NAVY, BLUE, SEA, TARP, SAND, PINK, ALU, ANTIFOUL, CREAM, '#a9aeaa'], 0.4);
   const solids = BOATS.map((boat) => {
-    const { e, n, angle, half, beam, build, spec, fast = true, ...look } = boat;
+    const { e, n, angle, half, beam, build, spec, fast = true, line = 2, quay, ...look } = boat;
     s.at(e, n, angle);
     const m = { s, L: half, B: beam / 2, glass: PANE, ...hull(s, half, beam / 2, spec), ...look };
     build(m);
-    if (fast) for (const d of [-1, 1]) { // to the pier, and to the ground behind
-      s.rope([half * 0.93, d * 0.2, m.rail(half * 0.93)], [half + 2, d * 2.2, PIER_TOP]);
-      s.rope([-half * 0.97, d * m.side(-half * 0.97) * 0.9, m.rail(-half)], [-half - 4, d * 2.4, -0.1]);
+    if (quay) for (const d of [-1, 1]) s.rope([d * half * 0.9, -m.side(d * half * 0.9) * 0.9, m.rail(d * half * 0.9)], [d * half * 0.8, -beam / 2 - quay, PIER_TOP - 0.1]);
+    else if (fast) for (const d of [-1, 1]) { // to the pier, and to the ground behind
+      s.rope([half * 0.93, d * 0.2, m.rail(half * 0.93)], [half + line, d * 2.2, PIER_TOP]);
+      s.rope([-half * 0.97, d * m.side(-half * 0.97) * 0.9, m.rail(-half)], [-half - 4, d * 1.4, -0.1]);
     }
     return outline(boat, m, 4);
   });
@@ -54,18 +55,25 @@ function fleet(s) {
   return solids;
 }
 
-/** A low cabin that follows the hull, with a dark strip of windows. Returns its top. */
+/** The outline of a cabin that follows the hull, `share` of its width. */
+function along(side, u0, u1, share) {
+  const us = [0, 0.3, 0.6, 0.85, 1].map((t) => u0 + (u1 - u0) * t), wide = (u) => Math.max(0.25, side(u) * share);
+  return [...us.map((u) => [u, -wide(u)]), ...us.reverse().map((u) => [u, wide(u)])];
+}
+/** A low cabin with a dark strip of windows. Returns its top. */
 function coachroof({ s, side }, u0, u1, share, y, h, k = WHITE) {
-  const us = [0, 0.3, 0.6, 0.85, 1].map((t) => u0 + (u1 - u0) * t), wide = (u, f) => Math.max(0.25, side(u) * share * f), ring = (f) => [...us.map((u) => [u, -wide(u, f)]), ...[...us].reverse().map((u) => [u, wide(u, f)])];
-  s.prism(ring(1), y - 0.1, y + h, k, k);
-  s.prism(ring(1.015).map(([u, v]) => [u0 + (u - u0) * 0.8 + (u1 - u0) * 0.08, v]), y + h * 0.35, y + h * 0.75, GLASSY, GLASSY);
+  s.prism(along(side, u0, u1, share), y - 0.1, y + h, k, k);
+  s.prism(along(side, u0, u1, share * 1.015).map(([u, v]) => [u0 + (u - u0) * 0.8 + (u1 - u0) * 0.08, v]), y + h * 0.35, y + h * 0.75, GLASSY, GLASSY);
   return y + h;
 }
-/** The well at the stern, sunk by its dark floor between low coamings. */
-function cockpit({ s, side, deck }, u0, u1, k = WHITE) {
-  const w = side((u0 + u1) / 2) * 0.62, y = deck((u0 + u1) / 2);
-  s.box(u0, u1, -w, w, y - 0.05, y + 0.04, '#8b8f8c');
-  for (const d of [-1, 1]) s.box(u0, u1, d > 0 ? w : -w - 0.18, d > 0 ? w + 0.18 : -w, y - 0.05, y + 0.32, k);
+/** The well at the stern: a dark floor between low coamings, in pieces that follow the deck. */
+function cockpit({ s, side, deck }, u0, u1) {
+  const w = Math.min(side(u0), side(u1)) * 0.62, N = 4;
+  for (let i = 0; i < N; i++) {
+    const a = u0 + ((u1 - u0) * i) / N, b = u0 + ((u1 - u0) * (i + 1)) / N, y = Math.max(deck(a), deck(b));
+    s.box(a, b, -w, w, y - 0.15, y + 0.03, '#8b8f8c');
+    for (const d of [-1, 1]) s.box(a, b, d > 0 ? w : -w - 0.18, d > 0 ? w + 0.18 : -w, y - 0.15, y + 0.32, WHITE);
+  }
 }
 /** A sprayhood: cloth over hoops, open towards the stern. */
 function sprayhood({ s }, u, w, y, k) {
@@ -80,7 +88,7 @@ function sailer(m) {
   sprayhood(m, -L * 0.34, m.B * 0.55, top, hood);
   stays(m, u, mast(s, u, top, top + high, ALU, 0.09));
   s.beam([u - 0.2, 0, top + 0.95], [-L * 0.55, 0, top + 1.1], 0.17, 0.12, sail, 7, true);
-  if (panels) for (const d of [-1, 1]) s.box(-L * 0.28, L * 0.08, d > 0 ? 0.12 : -1.2, d > 0 ? 1.2 : -0.12, top + 0.62, top + 0.67, '#26385c');
+  if (panels) for (const d of [-1, 1]) s.box(-L * 0.13, L * 0.16, d > 0 ? 0.12 : -1.05, d > 0 ? 1.05 : -0.12, top - 0.03, top + 0.05, '#26385c');
   rails(m, L * 0.62, L * 0.95, ALU, 1.6); rails(m, -L * 0.95, -L * 0.5, ALU, 1.8);
 }
 /** Under a tarpaulin, the mast still up. */
@@ -124,9 +132,10 @@ function broad(m) {
 }
 /** An old ferry, round at both ends: saloons on the main deck, tables on the open deck above, an awning amidships. */
 function tables(m) {
-  const { s, L, B, deck } = m, y = deck(0), a = house(m, -L * 0.8, L * 0.8, B * 0.86, y, 2.4, WHITE, PALE, { nose: 2.4, step: 1.8 });
-  const ring = [[-L * 0.78, -B * 0.8], [L * 0.6, -B * 0.8], [L * 0.78, -B * 0.4], [L * 0.78, B * 0.4], [L * 0.6, B * 0.8], [-L * 0.78, B * 0.8]];
-  s.railing(ring, a, 1.05, ALU);
+  const { s, L, B, deck } = m, y = deck(0), wall = along(m.side, -L * 0.82, L * 0.8, 0.9), a = y + 2.4;
+  s.prism(wall, y - 0.3, a - 0.1, WHITE, WHITE); s.prism(along(m.side, -L * 0.85, L * 0.83, 0.96), a - 0.1, a, WHITE, PALE);
+  s.windows(wall, y + 0.95, y + 1.95, PANE, { step: 1.8, gap: 0.6, out: 0.06 });
+  s.railing(wall, a, 1.05, ALU);
   s.box(-L * 0.16, L * 0.2, -B * 0.74, B * 0.74, a + 2.3, a + 2.42, NAVY);
   for (const u of [-L * 0.15, L * 0.19]) for (const d of [-1, 1]) s.beam([u, d * B * 0.7, a], [u, d * B * 0.7, a + 2.3], 0.05, 0.05, WHITE, 5);
   for (let u = -L * 0.66; u < L * 0.68; u += 2.3) for (const v of [-B * 0.5, 0, B * 0.5]) { // a table and its two benches

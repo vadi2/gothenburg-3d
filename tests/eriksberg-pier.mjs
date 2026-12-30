@@ -5,7 +5,7 @@ import { PIER_BOATS, SHIP_PROPELLERS, STAGE, byFirstPier } from '../src/landmark
 import { overStage } from '../src/bridges/eriksberg-deck.js';
 import { planPiers } from '../src/bridges/piers.js';
 import { buildShore } from '../src/bridges/shore.js';
-import { pointInRing } from '../src/core/geo.js';
+import { distSqToSegment, pointInRing } from '../src/core/geo.js';
 import { DROP } from '../src/core/low-water.js';
 import { openCity, readLayer } from './lib/sense.mjs';
 
@@ -17,11 +17,13 @@ const plan = planPiers(lines, buildShore(water, readLayer('meta').extent_m, () =
 
 /** Builds a model with a pen that only notes the corners it is given, [east, north, up]. */
 function draw({ build }) {
-  const points = []; let place = [0, 0, 0];
+  const points = [], ropes = [], walls = []; let place = [0, 0, 0];
   const note = (p) => { if (!Array.isArray(p)) return; if (p.length !== 3 || p.some((x) => typeof x !== 'number')) { p.forEach(note); return; } const [e, n, a] = place, c = Math.cos(a), k = Math.sin(a); points.push([e + p[0] * c - p[1] * k, n + p[0] * k + p[1] * c, p[2]]); };
   const pen = { at: (...a) => { place = a; }, finish() {}, box: (u0, u1, v0, v1, y0, y1) => note([[u0, v0, y0], [u1, v1, y1]]), prism: (ring, y0, y1) => ring.forEach(([x, y]) => note([[x, y, y0], [x, y, y1]])) };
   for (const name of ['tri', 'quad', 'grid', 'beam', 'rope', 'railing', 'poly', 'windows', 'cap', 'loft']) pen[name] = (...a) => a.forEach(note);
-  return { rings: build(pen), points };
+  const listed = (name, list) => { const plain = pen[name]; pen[name] = (...a) => { const from = points.length; plain(...a); list.push(points.slice(from)); }; };
+  listed('rope', ropes); listed('prism', walls); listed('box', walls);
+  return { rings: build(pen), points, ropes, walls };
 }
 const boats = draw(PIER_BOATS), stage = draw(STAGE), props = SHIP_PROPELLERS.map(draw);
 check('nothing is drawn at a broken place', [boats, stage, ...props].every(({ points }) => points.length > 50 && points.every((p) => p.every(Number.isFinite))), `${boats.points.length} points of boats`);
@@ -38,6 +40,14 @@ check('elsewhere they stay', !byFirstPier(-2979.8, 762.2) && !byFirstPier(-2905,
 const { moored } = JSON.parse(readFileSync(new URL('../src/features/boats.data.json', import.meta.url)));
 const left = []; for (let i = 0; i < moored.length; i += 4) { const x = moored[i + 1] / 10, z = -moored[i + 2] / 10; if (!byFirstPier(x, z) && boats.rings.some((h) => h.some(([e, n]) => Math.hypot(e - x, n + z) < 6))) left.push(`${x} ${z}`); }
 check('no boat of the map lies right beside one of them', !left.length, left.join(', ') || 'none');
+
+/** m that a corner lies outside the nearest hull. */
+const outside = ([e, n]) => Math.min(...boats.rings.map((h) => (pointInRing(e, n, h.flat()) ? 0 : Math.sqrt(Math.min(...h.map(([a, b], i) => distSqToSegment(e, n, a, b, ...h[(i + 1) % h.length])))))));
+const moorings = boats.ropes.map(([, end]) => end).filter((p) => outside(p) > 1); // the others are stays
+const adrift = moorings.filter(([e, n, y]) => y > 0.5 && city.wetAt(e, -n) && !piers.some((r) => pointInRing(e, -n, r)));
+check('every bow line ends on a pier or the quay', moorings.length === 48 && !adrift.length, `${moorings.length} ropes, ${adrift.map((p) => p.map(Math.round).join(' ')).join(', ') || 'none in the air'}`);
+const over = boats.walls.flat().filter((p) => outside(p) > 0.3);
+check('cabins and wells stay within the hulls', boats.walls.length > 80 && over.length <= 2, `${over.length} corners outside: ${over.map((p) => p.map((x) => x.toFixed(1)).join(' ')).join(', ')}`); // the plank over the cruiser's bow
 
 const own = piers.filter((r) => pointInRing(-3070, 742, r));
 check("one stage, not the map's as well", own.length === 1, `${own.length}`);
