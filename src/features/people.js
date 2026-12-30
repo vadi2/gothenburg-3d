@@ -362,7 +362,7 @@ export default {
       if (legs === LEGS_IN.SHORTS) top = rand() < 0.75 ? TOP.TEE : TOP.SWEATER; // dressed for one kind of weather
       if (top === TOP.TEE) flags &= ~F_HAT;
       const tone = (rand() * SKINS.length) | 0, dark = SKINS.length - tone; // dark skin goes with dark hair
-      return { woman, child, gone: 0, near: 1, round: 0, offx: 0, offz: 0, x: 0, z: 0, side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
+      return { woman, child, gone: 0, near: 1, x: 0, z: 0, side, back, yaw, pose, size, flags, head: child ? 1.22 : between(0.98, 1.03), girth: between(0.95, 1.07), seed: rand() * 100,
         hips: child ? 0.52 : woman ? between(0.75, 1) : between(0, 0.25), belly: child ? 0.15 : rand() ** 3, style, top, legs,
         shirt: packed(pick(top === TOP.COAT ? COATS : TOPS), 0.2), trousers: packed(pick(legs === LEGS_IN.JEANS ? JEANS : LEGS), 0.2), skin: packed(SKINS[tone], 0.08),
         hair: packed(dark > 4 ? pick(HAIRS) : pick(dark > 3 ? DARK_HAIRS : DARK_HAIRS.slice(2)), 0.2) };
@@ -403,6 +403,7 @@ export default {
     }
     function addGroup(g) {
       if (count + g.members.length > MAX_PEOPLE) return;
+      for (const p of g.members) p.round = p.offx = p.offz = 0; // here, as other features bring people of their own
       maybePram(g);
       groups.push(Object.assign({ ...BLANK, kerb: 0, looks: 0, bold: null, hurry: 0, id: nextId++, h: rand() * Math.PI * 2, phase: rand() * 7, v: 0, speed: 0, pause: 0, px: 0, pz: 0, ax: 0, az: 0, room: g.members.length < 2 ? 0.4 : g.mode === 'stand' ? 0.95 : 0.65, shrink: 1, file: 1, filing: 0, balk: 0, hold: 9, over: 0, passing: 0, hemmed: 0, aim: 0, sway: 0, fresh: true, held: 0, rank: rand(), shown: 0, lx: 1e6, lz: 1e6 }, g));
       count += g.members.length;
