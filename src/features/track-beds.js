@@ -157,15 +157,16 @@ function* build(ctx, photo) {
     yield;
   }
   // Tram viaducts too, except where the rails are cut into worn asphalt, red-brown at the stops (docs/reference/trams-and-tracks.md, Marklandsgatan).
-  for (const { cls, land, pts, rails } of ctx.bridges?.list ?? []) if (cls === 'tram' && land) { layDeck(pts, rails); yield; }
-  for (const { pts, rails } of ctx.bridges?.trams ?? []) {
-    if (looseOverWater(pts)) layDeck(pts, rails);
+  for (const { cls, land, layer, pts, rails } of ctx.bridges?.list ?? []) if (cls === 'tram' && land) { layDeck(pts, rails, layer); yield; }
+  for (const { layer, pts, rails } of ctx.bridges?.trams ?? []) {
+    if (looseOverWater(pts)) layDeck(pts, rails, layer);
     else deckRails(rails); // the street's asphalt is there already
     yield;
   }
 
-  function layDeck(whole, rails) {
-    const pts = cutAtEdge(whole), step = (track++ % 4) * 0.006, kinds = pts.map(deckKind);
+  /** layer: 0 to 3, the same for all decks of one track and another one for tracks that overlap it (plan.js). On different levels a slit would show the pale concrete at each joint. */
+  function layDeck(whole, rails, layer) {
+    const pts = cutAtEdge(whole), step = layer * 0.006, kinds = pts.map(deckKind);
     for (let i = 0; i < pts.length - 1; i++) {
       const q = pts[i].piece;
       if (!q) continue;
