@@ -1,6 +1,6 @@
-// The maze, hedges and bushes of the playgrounds in Masthugget and of two school yards (T39), which yards.js plants. What else is there: src/yards/masthugget-play.js, school-yards.js.
+// The maze, hedges and bushes of the playgrounds in Masthugget and of two school yards (T39), which yards.js plants. What else is there: src/yards/masthugget-play.js, majorna-school-yards.js.
 import { MASTHUGGET_PLAY_HEDGES } from '../yards/masthugget-play.js';
-import { SCHOOL_YARD_HEDGES } from '../yards/school-yards.js';
+import { SCHOOL_YARD_HEDGES } from '../yards/majorna-school-yards.js';
 
 export default {
   name: 'masthugget-play',

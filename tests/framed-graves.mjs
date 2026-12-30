@@ -37,7 +37,7 @@ while (!(step = work.next()).done) if (step.value === undefined) await new Promi
 const { graves, hedges } = step.value, framed = graves.filter((g) => g.frame), quarter = quarterAt(readLayer('cemetery-quarters'));
 
 const near = (x, z, r) => graves.filter((g) => Math.hypot(g.x - x, g.z - z) < r);
-for (const [name, x, z, r, least, most] of [['Örgryte gamla kyrkogård', 1820, 958, 60, 0.6, 1], ['Östra kyrkogården, its western ring', 2660, -940, 80, 0.6, 1], ['Stampens kyrkogård', 1324, -229, 120, 0, 0.1], ['Västra kyrkogården, between narrow paths', -2775, 2725, 18, 0.35, 1], ['Kvibergs kyrkogård, in the east', 3240, -3430, 60, 0.3, 1], ['Kvibergs kyrkogård, by the entrance', 3430, -3760, 40, 0, 0], ['Nya Varvets kyrkogård', -4705, 2903, 60, 0.2, 1], ['Backa nya kyrkogård, along its hedges', 625, -4055, 40, 0, 0]]) {
+for (const [name, x, z, r, least, most] of [['Örgryte gamla kyrkogård', 1820, 958, 60, 0.6, 1], ['Östra kyrkogården, its western ring', 2660, -940, 80, 0.6, 1], ['Stampens kyrkogård', 1324, -229, 120, 0, 0.1], ['Västra kyrkogården, between narrow paths', -2775, 2725, 18, 0.35, 1], ['Kvibergs kyrkogård, in the east', 3240, -3430, 60, 0.3, 1], ['Kvibergs kyrkogård, by the entrance', 3430, -3760, 40, 0, 0], ['Nya Varvets kyrkogård', -4705, 2903, 60, 0.2, 1], ['Backa nya kyrkogård, along its hedges', 625, -4055, 40, 0, 0], ['Västra Frölunda kyrkogård, on its gravel', -1680, 6575, 45, 0.5, 1], ['Västra Frölunda kyrkogård, its southern beds', -1686, 6644, 35, 0.35, 0.9]]) {
   const there = near(x, z, r), share = there.filter((g) => g.frame).length / there.length;
   check(`${name}: ${least >= 0.5 ? 'most' : least ? 'many' : 'hardly any'} graves have a frame`, there.length > (r < 30 ? 50 : 100) && share >= least && share <= most, `${Math.round(share * 100)}% of ${there.length}`);
 }
@@ -63,6 +63,12 @@ check('No frame lies on a path', !paths, `${paths} do`);
 const far = (await farCemeteries(ctx)).flatMap((place) => place.paved), paved = (x, z) => far.some(({ has }) => has(x, z)), beyond = count(graves, (g) => 'share' in g);
 const onPaths = count(graves, (g) => paved(g.x, g.z)) + count(framed, (g) => { const [ax, az, bx, bz] = barOf(g); return [0, 0.5, 1].some((t) => paved(ax + (bx - ax) * t, az + (bz - az) * t)); });
 check('Beyond the streets no stone and no frame lies on a path', beyond > 10000 && !onPaths, `${onPaths} of ${beyond} do`);
+// Neither do the rows themselves, or they would stay empty.
+const metres = (await farCemeteries(ctx)).flatMap(({ rows, paved: on }) => rows.flatMap(({ line: [ax, az, bx, bz] }) => {
+  const n = Math.ceil(Math.hypot(bx - ax, bz - az));
+  return Array.from({ length: n }, (_, i) => on.some(({ has }) => has(ax + (bx - ax) * (i + 0.5) / n, az + (bz - az) * (i + 0.5) / n)));
+})), wasted = count(metres, (m) => m);
+check('Hardly any row of graves lies on a path', metres.length > 40000 && wasted < metres.length * 0.002, `${wasted} of ${metres.length} m`);
 // Close to the edge of a path stands only the single row between two of them, with its back to it: none sideways at a corner.
 const close = graves.filter((g) => !('share' in g)).map((g) => [g, ctx.nearestRoad(g.x, g.z, 4)]).filter(([, road]) => road && road.dist < road.seg.width / 2 + 0.65);
 const askew = count(close, ([g, road]) => (ctx.nearestRoad(g.x + Math.sin(g.rot) * 0.2, g.z + Math.cos(g.rot) * 0.2, 4)?.dist ?? 4) < road.dist + 0.12);
