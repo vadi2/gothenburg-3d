@@ -73,12 +73,12 @@ Photo eriksberg-harbour, a drone picture with evening sun; game -3060,900, 70 m 
 
 ### The first pier, the ferry stop and the propeller (row 175)
 Read off the aerial photo of 2025 (April, ±1 m) and the drone photo [eriksberg-hall] (summer, evening); the game in Standard on 1e02b8447, 30 December 2026.
-- **Boats.** Along the pier's east side, x -3049 to -3015, z 725 to 825, lie **eleven sailing and motor boats** 8 to 14 m long, white hulls, some with blue covers, bows to the pier, sterns to thin lines in the water; two more along the quay at its root. There is a gap of 25 m in the middle in April; in the summer photo masts stand close together. In the game two or three boats in all.
-- **The ferry's stage**: in the corner between quay and pier (-3070,741), a floating box of pale grey concrete or sheet (a), about 16 by 15 m, railings round it, a gangway of steps and ramps to the quay. In the evening photo a white double-decked ferry with a blue stripe, about 35 m long, lies at it. In the game a brown plank deck on thin posts, nearly level with the water, and no ferry.
+- **Boats.** Along the pier's east side, x -3049 to -3011, z 725 to 825, lie **eleven sailing and motor boats** 8 to 14 m long, two of them 17 to 19 m, white hulls, some with blue covers, bows to the pier, sterns to thin lines in the water; two more along the quay at its root. There is a gap of 25 m in the middle in April; in the summer photo masts stand close together. In the game two or three boats in all.
+- **The ferry's stage**: in the corner between quay and pier (-3070,741), a floating box of pale grey concrete or sheet (a), about 15 by 7.5 m, its long side turned to the south-west, a paler strip across the middle, railings round it, a gangway of steps and ramps to the quay. In the evening photo a white double-decked ferry with a blue stripe, about 35 m long, lies at it. In the game a brown plank deck on thin posts, nearly level with the water, and no ferry.
 - **A ship's propeller** stands on the paving at **-3143,785**: red, five blades, about 5 m across. In the game a thin frame of grey bars.
 - The house on the water at the pier's end (-3045,835) has a roof of dark grey sheet in several slopes round a glass court. In the game one flat blue-grey roof on brown-red walls.
 
-**Order by effect:** the halls, the villa (#847) and Kronjuvelen are right on 3fb5b058. The brick block right of the villa is built (T48). Left: the hill as one closed wood; the car park and the white ferry at the stop.
+**Order by effect:** the halls, the villa (#847) and Kronjuvelen are right on 3fb5b058. The brick block right of the villa is built (T48). Left: the hill's southern tip; the ferry at the stop and the boats, see above.
 
 # The old flour mill and Kronjuvelen, close up
 For T48. Sources: [valskvarn-plan], real photos in a plan of the city, taken by early 2016; [kronjuvelen-renderings], **the architect's drawings, not photos**, one of them drawn into a real drone photo. (r) = only in a drawing.
@@ -91,10 +91,10 @@ Compared in Standard on 88cd7bfe; not in Cinematic. From the hill -3085,350, 95 
 - **The mill's white silo of 1951 is gone**: it is in the plan's photo, Kronjuvelen stands in its place (-3129,512). Don't build it.
 - **Kronjuvelen**: 26 floors, red with a pattern of dark brick, the three lowest floors plain brick (w). **At the top windows three floors high between brick piers, like a crown** (w, r), a flat dark roof behind the rim. In the game the grid of small windows goes on to three set-back storeys in pale blue-grey.
 - **The mill's old office** (-3098,537): two floors in dark red brick under a **pale grey** (r) hipped roof with dormers and a cross gable. In the game a plain gabled roof on a high plaster foot.
-- **Bratteråsberget, west of the mill**: a steep face of dark rock with trees and scrub in every crack, on top one closed wood with a little bare rock (photo of the plan and the drone photo). In the game an open grass hill with single trees and pale rock (T02, T46).
+- **Bratteråsberget, west of the mill**: a steep face of dark rock with trees and scrub in every crack, on top one closed wood with a little bare rock (photo of the plan and the drone photo). In the game a closed wood by now; only the southern tip, about -3190,505, is still pale rock and grass (1e02b8447; T02, T46).
 - The hall by the roundabout north of it is dull salmon red with green gates and a roof in two steps; in the game bright orange-red.
 
-**Order by effect:** the wood on Bratteråsberget; Kronjuvelen's crown; the office's roof.
+**Order by effect:** Bratteråsberget's southern tip; Kronjuvelen's crown; the office's roof.
 
 ## The slope above Sannegårdshamnen, from the air
 For T48. Source: [sateri-plan], an aerial photo from the south in a plan of November 2016, summer, before the tower at -2956,415 and Kronjuvelen were built. The print is **very pale**: colours are a direction, white walls may be light grey.
