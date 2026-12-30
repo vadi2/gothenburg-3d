@@ -93,6 +93,7 @@ import { PANELS as HAGEN_EDGE } from '../src/buildings/districts/hagen-edge.js';
 import { PANELS as PAVELUND } from '../src/buildings/districts/pavelund.js';
 import { PANELS as UTBY_NORTH_WEST } from '../src/buildings/districts/utby-north-west.js';
 import { PANELS as UTBY_EAST } from '../src/buildings/districts/utby-east.js';
+import { PANELS as SEEN_FROM_ABOVE } from '../src/buildings/districts/seen-from-above.js';
 import { PANELS as SLATTA_DAMM } from '../src/buildings/districts/slatta-damm-villas.js';
 
 const PANELS = [...WEST, ...NORTH, ...SOUTH, ...SOUTHERNMOST, ...SKAR, ...SLATTA_DAMM, ...GULMAREVAGEN];
@@ -106,6 +107,7 @@ PANELS.push(...HOGSBO_TOPS); // Högsbohöjd and Axel Dahlströms torg (T57)
 PANELS.push(...UTBY_NORTH_WEST); // Utby (T54)
 PANELS.push(...UTBY_EAST); // Bergsjön (T66)
 PANELS.push(...TUVE_WEST); // the west of Tuve (T60)
+PANELS.push(...SEEN_FROM_ABOVE); // Kungsgatan above Rosenlund (T40)
 PANELS.push(...HELGERED); // three of the linked houses (T52)
 
 globalThis.location ??= { search: '', href: 'http://localhost/' };

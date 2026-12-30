@@ -202,5 +202,5 @@ function build(THREE, { line, from, to }, ground, step) {
 /** Grey stone, the colour of the bare rock round it (rock() in terrain.js), with moss where it looks up. */
 function paint(x, y, z, up) {
   const wide = noise(x / 2.3 + y, z / 2.3 - y, 9), moss = smooth((up - 0.45 + 0.45 * wide) / 0.35) * 0.85, k = 0.85 + 0.2 * noise(x / 0.8, z / 0.8 + y / 0.8, 10) + 0.12 * wide;
-  return [0.225, 0.217, 0.207].map((c, i) => k * (c * (1 - moss) + [0.105, 0.135, 0.05][i] * moss));
+  return [0.122, 0.119, 0.114].map((c, i) => k * (c * (1 - moss) + [0.066, 0.085, 0.034][i] * moss));
 }
