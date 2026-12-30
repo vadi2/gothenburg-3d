@@ -7,7 +7,7 @@ The 2025 one shows this house only in coarse squares, so shapes come from 2021. 
 Built in 1967 by Backström & Reinius, nine floors, Helsingborg brick; one more floor in 2006 (w). The main building has a U-shaped office house on either side (w): in the table each brick bar with its two wings is one U, and the spine between them the main building (a).
 For the drive with its two rows of young trees and the lawns beside it see also [smalandsgatan.md](smalandsgatan.md). Right in the game: the outline, dark red-brown brick, white window frames, the green copper edge.
 
-## From above: slim bars round courts, not one block (row 205)
+## From above: slim bars round courts, not one block (was row 205)
 *Game*: the whole outline, 93 x 228 m, stands at one height, in the same brick and under one pale grey lid, with three small shafts in it. The map has the police and what is joined to them as a single outline. Real, from north to south
 (outer edges from the map, the rest from the 2021 photo, where tall roofs seem to lie up to 3 m too far south):
 
@@ -28,13 +28,12 @@ For the drive with its two rows of young trees and the lawns beside it see also 
 
 How low the lower parts are is taken from how far their edges move between the two photos: the brick bars' by 7 to 8 m, the hall's and the porch's by 3 to 5 m.
 
-**Height: 26 m, not 33.** `buildings.json` has the measured 26.0 (d), but the list in `src/buildings/postwar.js` lifts the house to 33 m. That number is from this folder (nine floors of 3.6 m, assumed) and was too high.
+**Height: 26 m, not 33.** `buildings.json` has the measured 26.0 (d), and a list in the code lifted the house to 33 m until 30 December: a number from this folder (nine floors of 3.6 m, assumed).
 In the photo the front has seven rows of windows, about 3 m from one to the next, up to a copper edge some 23 m above the square (a); the dark set-back gallery makes the rest (a).
 
-**A way in** (a): cut the outline (a file in `pipeline/blocks/`) into the glazed house, bars, hall, glass court, yard roof and garden, and take the 33 out of the list.
-**The list finds the house by the point 922,142 (`[922, -142, …]`), and after the cut that lies in the glassy northern bar**, which would then be the only one in brick: move it into the spine (940,208) and add a line for each other piece in brick.
+**Built on 30 December** as a model on the one outline: `src/features/landmarks/police-headquarters.js`. Its edges and heights are the city's base map's, above the sea: brick bars and spine 31.55 m (24.85 over the square), the white west part 31.7, the glassy bar 31.5, the long glazed house 32.35, the links 25.4, hall and glass court 16.8, the porch 19.45, the yard's roof 10.6 and the garden 7.8. *Game* on this page is the house before that.
 
-## The front to the square (row 206)
+## The front to the square (was row 206)
 The square lies between the two brick bars; its back wall is the spine's east side, 37 m wide (d). Photo from about 975,208 facing west (a).
 
 - **Seven rows of windows**, then a brick band laid with upright ribs, a **thin copper edge**, a **dark open gallery** set back behind it, and a second copper edge above on wide dark eaves. *Game*: ten rows straight up to the roof.
@@ -59,8 +58,8 @@ The square lies between the two brick bars; its back wall is the spine's east si
 Right: the pale stone house on Kungsgatan by Ekelundsgatan (set-back top floors, rows of windows, canopy); NK's closed dark wall (its material: [kvarteret-varnamo.md](kvarteret-varnamo.md)); the two banks on Östra Hamngatan, one in white marble, one in dark cast aluminium;
 Opalen's hotel and the slab beside it. Opalen's front slab (1093,766) has been raised since the photo, so it cannot be compared with it.
 
-**The violet office house at Södra Vägen and Storgatan (451,592; row 208)** has its sheet, its bands of windows and its eight floors. Its foot is missing. Photo (Sanja Peter, ©, [centrum] PDF page 72, from Parkgatan):
+**The violet office house at Södra Vägen and Storgatan (451,592; was row 208)** had its sheet, its bands of windows and its eight floors, but no foot. Photo (Sanja Peter, ©, [centrum] PDF page 72, from Parkgatan):
 - a **shop floor** of large panes between slim posts, pale signs over them, about 4 m high (a);
 - over it a **thin canopy with a green copper edge** running round the corner along both streets, and right above it one low band of large panes before the violet sheet begins (names on the house: leave them out).
-- *Game*: bands of violet sheet and office windows down to the pavement, seen from 462,552 facing yaw 196.
+- Built so on 30 December (`src/buildings/districts/violet-office.js`); 23.5 m high, the city's base map's, not 29. *Game* before: bands of violet sheet and office windows down to the pavement, seen from 462,552 facing yaw 196.
 **Norges Hus** (1150,480) is still a red-brick box; T40 has it in hand (`norges-hus.md` comes with it).

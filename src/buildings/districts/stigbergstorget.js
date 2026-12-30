@@ -4,7 +4,7 @@
 // Guesses: how many metres each coloured strip is wide, the stairs, which bays of Bangatan's long brown house are the dark ones.
 // The old cinema and the two kiosks on the square are models: features/landmarks/kaparen.js.
 import { LAMELLA } from '../styles.js';
-import { settleHouses } from './settle.js';
+import { houseAt, settleHouses } from './settle.js';
 
 const SOUTH = [0.47, -0.88], WEST = [-0.98, -0.2], YARD = [0.88, 0.47];
 const WHITE = '#e4e1d7', RUST = '#7b5c52', SHEET = '#4a312c', FELT = '#5d6063';
@@ -51,4 +51,18 @@ const HOUSES = [
   [-1813.7, 831.7, 'henriksberg'],
 ];
 
-export function settle(buildings) { return settleHouses(buildings, HOUSES, LOOKS); }
+// The school's small hoods of green copper and its pale vents, in the middle of each house as in the list above; the air photo's lean of 3 m is taken off.
+const hoods = (...at) => ({ kind: 'stack', w: 1.3, d: 1.3, up: 0.7, col: '#86a596', at });
+const vents = (...at) => ({ kind: 'stack', w: 0.7, d: 0.7, up: 0.8, col: '#b9beba', at });
+const TOPS = [
+  [-2721.1, 2468.5, [hoods(-2700.9, 2447.5, -2699.4, 2451.7, -2736.4, 2491.2), vents(-2706.5, 2458, -2728.3, 2480.2)]],
+  [-2675.2, 2454.4, [hoods(-2701, 2441.2, -2687.1, 2449.8, -2676.2, 2452.9, -2666.5, 2455.6, -2655.3, 2459.2),
+    vents(-2696.8, 2447.1, -2660.4, 2453.1, -2652.6, 2447.7, -2650.5, 2444.3, -2685.9, 2445, -2678, 2447, -2671.1, 2449.5)]],
+  [-2729.7, 2516.4, [hoods(-2742.7, 2492.7, -2730.8, 2505.2, -2725.6, 2515.2, -2720.7, 2525.1), vents(-2735.9, 2504.7, -2729.4, 2515.5, -2727.7, 2520.2, -2720.7, 2534)]],
+];
+
+export function settle(buildings) {
+  const found = settleHouses(buildings, HOUSES, LOOKS);
+  for (const b of buildings) if (b.look === 'kungsladugardsskolan' || b.look === 'kungsladugardsWing') b.tops = houseAt(TOPS, b.r[0])?.[2];
+  return found;
+}

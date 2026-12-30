@@ -21,7 +21,7 @@ The hospital of 1872 stood here, by Victor von Gegerfelt; it got new wards in th
 - **Villas** of all ages on the hills. 193 roofs were set by eye from the photo.
 
 ## Guesses
-Slabs before the houses have the tone the photo shows, lighter, darker or redder; those in the shade keep one grey. The rows of cars are as full as on the one day of the photo. The colour of the house round the courts and of the water tower are read from above. Lanes, walks and woodland paths are OpenStreetMap's lines (`pipeline/far_small_streets.py`), as wide as their kind is as a rule; where Team A lays a real street, its line goes from the file of lanes.
+Slabs before the houses have the tone the photo shows, lighter, darker or redder; those in the shade keep one grey. The rows of cars are as full as on the one day of the photo. The colour of the house round the courts and of the water tower are read from above. Lanes, walks and woodland paths are the map's lines (`pipeline/far_streets.py`), as wide as their kind is as a rule.
 
 **From straight above** (aerial photos of 2023 and 2025). West of the hall at (-640,-4675) lies a field of bare earth with broken stone along its southern edge, where a second hall stood: the survey still has its outline, both photos show it gone, and its lane ends at nothing (-680,-4650).
 Oak wood reaches the walls of the hall in the south and those of the long block at (-794,-4610) all round but for its car park: the last two outlines of `SEEN` in `pipeline/outer_woods.py`.

@@ -5,6 +5,8 @@ import { Cutter } from './low-water.js';
 import { patchesIn } from './height-field.js';
 import { ribbonMesh } from './ribbons.js';
 
+const SHORT = 0.5; // m: an edge shorter than that stays whole, even at a wall with a step in the ground; elsewhere one shorter than 2 m
+
 class Floats {
   constructor(n) { this.a = new Float32Array(n); this.n = 0; }
   room(k) { if (this.n + k > this.a.length) { const b = new Float32Array(Math.max(this.a.length * 2, this.n + k)); b.set(this.a); this.a = b; } }
@@ -22,8 +24,14 @@ export function drape({ ribbons, position: a, color: C, lawns, lift, tol, cut },
   if (ribbons) ({ position: a, color: C } = ribbonMesh(ribbons));
   if (cut) ({ position: a, color: C } = new Cutter(cut).trim(a, C));
   const { cols, rows, cell, x0, z0, h, fine, heightAt, normalAt } = T;
-  // m between the places where the ground may bend in a box: less where a street has its own bed
-  const steps = (ax, az, bx, bz) => (fine && patchesIn(T, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz)) ? cell / fine.N : cell);
+  /** Is there a wall with a step in the ground in the box between two corners? */
+  const sharpIn = (ax, az, bx, bz) => !!fine && patchesIn(T, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz), fine.sharpSums) > 0;
+  // m between the places where the ground may bend in a box: less where a street has its own bed, least along such a wall
+  const steps = (ax, az, bx, bz) => {
+    if (!fine) return cell;
+    const box = [Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz)];
+    return patchesIn(T, ...box, fine.sharpSums) ? cell / fine.sharpN : patchesIn(T, ...box) ? cell / fine.N : cell;
+  };
   const size = Math.ceil(a.length * 1.6);
   const pos = new Floats(size), nor = new Floats(size), col = C ? new Floats(size) : null;
   let cr = 0, cg = 0, cb = 0;
@@ -44,7 +52,7 @@ export function drape({ ribbons, position: a, color: C, lawns, lift, tol, cut },
   // this looks at the edge alone, always from the same end.
   const edgeFits = (ax, az, ha, bx, bz, hb) => {
     const len = Math.sqrt((bx - ax) ** 2 + (bz - az) ** 2);
-    if (len < 2) return true;
+    if (len < 2 && (len < SHORT || !sharpIn(ax, az, bx, bz))) return true;
     if (Math.abs(heightAt((ax + bx) / 2, (az + bz) / 2) - (ha + hb) / 2) > tol) return false;
     const n = Math.ceil(len / steps(ax, az, bx, bz));
     if (n < 2) return true;
@@ -84,7 +92,7 @@ export function drape({ ribbons, position: a, color: C, lawns, lift, tol, cut },
     if (ok !== 7 && area < 0.01 && area < 0.001 * Math.sqrt(Math.max((bx - ax) ** 2 + (bz - az) ** 2, (cx - bx) ** 2 + (cz - bz) ** 2, (ax - cx) ** 2 + (az - cz) ** 2))) return;
     if (green && unpaved(ax, az, bx, bz, cx, cz)) return;
     if (ok === 7) {
-      if (area > 2 && !insideFits(ax, az, ha, bx, bz, hb, cx, cz, hc)) {
+      if (area > (sharpIn(Math.min(ax, bx, cx), Math.min(az, bz, cz), Math.max(ax, bx, cx), Math.max(az, bz, cz)) ? SHORT ** 2 : 2) && !insideFits(ax, az, ha, bx, bz, hb, cx, cz, hc)) {
         const x = (ax + bx + cx) / 3, z = (az + bz + cz) / 3, o = (oa + ob + oc) / 3, g = heightAt(x, z);
         add(ax, oa, az, ha, bx, ob, bz, hb, x, o, z, g, 1); add(bx, ob, bz, hb, cx, oc, cz, hc, x, o, z, g, 1); add(cx, oc, cz, hc, ax, oa, az, ha, x, o, z, g, 1);
         return;

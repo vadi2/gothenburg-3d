@@ -49,14 +49,15 @@ export function stoneStep(THREE) {
 }
 
 const LOW = [[0.26, 3], [0.2, 4], [0.13, 2]]; // courses from the ground up: how high, how many stones a metre. The last ones lie flat on top.
-const HIGH = [[0.3, 2], [0.22, 3], [0.27, 2], [0.18, 4], [0.24, 3], [0.2, 3], [0.16, 2]], HIGH_DOWN = -0.2;
+const HIGH = [[0.3, 2], [0.22, 3], [0.27, 2], [0.18, 4], [0.24, 3], [0.2, 3], [0.16, 2]];
+export const HIGH_DOWN = -0.2; // m: how deep it goes into the ground
 export const TERRACE = HIGH.reduce((y, [h]) => y + h, HIGH_DOWN); // m, how high terraceWall() stands: 1.37
 
-/** Courses of rough stones, no two the same, with flat ones on top, from y up. */
-function courses(THREE, rows, y, mortar) {
+/** Courses of rough stones, no two the same, with flat ones on top if `capped`, from y up. */
+function courses(THREE, rows, y, mortar, capped = true) {
   const parts = [[mortar, '#6d6a64']], tones = ['#a5a5a3', '#8f8f8e', '#b0ada8', '#98958f', '#a49e98']; // first the mortar behind them
   rows.forEach(([h, many], row) => {
-    const top = row === rows.length - 1;
+    const top = capped && row === rows.length - 1;
     let z = -0.5;
     for (let i = 0; i < many; i++) {
       const left = many - i, len = left === 1 ? 0.5 - z : ((0.5 - z) / left) * (0.75 + 0.5 * hash(row, i)), wide = (top ? 0.4 : 0.36) + 0.06 * hash(i, row + 5);
@@ -80,13 +81,19 @@ export function stoneWall(THREE) {
 }
 
 /** The wall of a terrace: seven courses of blasted rock, at its real height, as a stretched stoneWall() has stones like planks. far: its courses in one piece each. */
-export function terraceWall(THREE, far = false) {
-  const core = without(box(THREE, 0.31, TERRACE - HIGH_DOWN - 0.03, 1, 0, (TERRACE + HIGH_DOWN - 0.03) / 2, 0), ['y', 'z']);
-  if (!far) return courses(THREE, HIGH, HIGH_DOWN, core);
-  let y = HIGH_DOWN;
+export const terraceWall = (THREE, far = false) => blasted(THREE, HIGH, HIGH_DOWN, true, far);
+/** What stands under a terraceWall() where the terrace is higher: more such courses, from 0 to MORE, without flat stones on top. */
+export const moreCourses = (THREE, far = false) => blasted(THREE, UNDER, 0, false, far);
+const UNDER = [...HIGH.slice(2, -1), ...HIGH.slice(0, 2)];
+export const MORE = UNDER.reduce((y, [h]) => y + h, 0); // m: 1.41
+
+function blasted(THREE, rows, from, capped, far) {
+  const high = rows.reduce((y, [h]) => y + h, 0) - (capped ? 0.03 : 0), core = without(box(THREE, 0.31, high, 1, 0, from + high / 2, 0), ['y', 'z']);
+  if (!far) return courses(THREE, rows, from, core, capped);
+  let y = from;
   const parts = [[core, '#6d6a64']];
-  HIGH.forEach(([h], row) => {
-    const top = row === HIGH.length - 1;
+  rows.forEach(([h], row) => {
+    const top = capped && row === rows.length - 1;
     parts.push([without(box(THREE, top ? 0.43 : 0.39, h - 0.02, 1, 0, y + h / 2, 0), top ? ['-y', 'z'] : ['y', 'z']), ['#8f8d89', '#a3a19d', '#97948e'][row % 3]]);
     y += h;
   });
