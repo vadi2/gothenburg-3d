@@ -3,7 +3,8 @@
 const LEAST = 16384; // bytes; fewer are not worth it
 
 /** Both are for what never changes:
- *  keep(geometry): from their first upload on, only the graphics card has its numbers. Call it before it is drawn.
+ *  keep(geometry): from their first upload on, only the graphics card has its numbers. Call it before it is drawn. Not for what is read while riding (userData.read): the
+ *  page stops until the card has answered. Who writes through a subarray keeps the array itself too, else what they wrote is lost.
  *  again(geometry): somebody has read them and is done; without a geometry, everybody is, and whatever is asked for from now on stays. */
 export function oneCopy(gl) {
   const known = new WeakSet(), held = new WeakSet(), left = new WeakSet(); // attributes; buffers with the only copy; those that three.js no longer wants
@@ -25,6 +26,7 @@ export function oneCopy(gl) {
       get() {
         let array = own.deref(); // no function in here may use the array above: it would stay in memory
         if (!array) {
+          if (gl.isContextLost()) throw new Error('one-copy.js: only the graphics card had these numbers, and it has lost them');
           array = new Type(length);
           gl.bindBuffer(gl.COPY_READ_BUFFER, buffer);
           gl.getBufferSubData(gl.COPY_READ_BUFFER, 0, array);

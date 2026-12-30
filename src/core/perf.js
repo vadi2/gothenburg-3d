@@ -93,7 +93,7 @@ export function optimiseScene(ctx, warm) {
   if (once) ctx.whenBuilt(() => once.again());
   function adopt(mesh) {
     const { active } = ctx.loading; // what comes while riding is little, and goes again: not worth making a frame longer
-    if (active) { pack(mesh.geometry); once?.keep(mesh.geometry); }
+    if (active) { pack(mesh.geometry); if (!mesh.userData.read) once?.keep(mesh.geometry); }
     if (mesh.userData.farVersion) fine.push(mesh);
     const first = walls.add(mesh);
     if (first) { seen.add(first); warm.add(first); }
@@ -348,6 +348,12 @@ function bucket(n, xOf, zOf, size) {
   return map.values();
 }
 
+/** Two corners further apart than its diameter prove that the sphere is too big, and are quickly found. Not inside tileGeometry: `same` there would keep `p` in memory. */
+function wide(p, stride) {
+  for (let i = stride; i < p.length; i += stride) if ((p[i] - p[0]) ** 2 + (p[i + 2] - p[2]) ** 2 > (2 * MIN_SPREAD) ** 2) return true;
+  return false;
+}
+
 /** Each tile shares the original vertex buffers and has its own small index. */
 function tileGeometry(mesh) {
   const g = mesh.geometry, pos = g.attributes.position;
@@ -355,12 +361,7 @@ function tileGeometry(mesh) {
   if (!mesh.frustumCulled || Array.isArray(mesh.material) || g.isInstancedBufferGeometry || Object.keys(g.morphAttributes).length) return null;
   if (g.drawRange.start !== 0 || g.drawRange.count !== Infinity || !usesFog(mesh)) return null;
   const p = pos.array, stride = pos.itemSize, idx = g.index?.array;
-  // Two corners further apart than its diameter prove that the sphere is too big, and are quickly found.
-  const wide = () => {
-    for (let i = stride, n = pos.count * stride; i < n; i += stride) if ((p[i] - p[0]) ** 2 + (p[i + 2] - p[2]) ** 2 > (2 * MIN_SPREAD) ** 2) return true;
-    return false;
-  };
-  if (g.boundingSphere || !wide()) {
+  if (g.boundingSphere || !wide(p, stride)) {
     if (!g.boundingSphere) g.computeBoundingSphere();
     if (!(g.boundingSphere.radius > MIN_SPREAD)) return null;
   }
