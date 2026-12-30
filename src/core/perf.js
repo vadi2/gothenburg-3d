@@ -35,7 +35,7 @@ const MIN_VERTS = 15000, MIN_INSTANCES = 400;
 const MIN_TRIS = 10000;      // fewer instances are worth tiling too when they add up to this many triangles
 const MIN_SPREAD = 400;      // m; smaller meshes are culled well enough as a whole
 const ROUNDS = 8;            // looks after which every tile was looked at, also those that the distance cannot have changed: some move, some are taken out
-const LOOSE = new Set(['roads', 'pitches']); // meshes with every corner once per triangle, if they have no index
+const LOOSE = new Set(['roads', 'pitches', 'cemetery-wall', 'cemetery-gate']); // meshes with every corner once per triangle, if they have no index
 const MANY = 16;             // children that make a group worth watching, also if none of them is ever culled here
 const SHADOW_ONLY = [1 << SHADOW_LAYER, 1 << MOVING_LAYER];
 const MIN_PIXELS = { standard: 3, cinematic: 1 };        // skip instances smaller than this (measured at 720 px height, 60° fov)
@@ -73,9 +73,9 @@ export function optimiseScene(ctx, warm) {
   shadowMap.render = (...args) => { cast.apply(shadowMap, args); hidden.picture(); };
   ctx._drawn = () => hidden.end();
 
-  const smaller = new WeakMap(); // attribute -> the packed one, or itself: several meshes may share it
+  const smaller = [new WeakMap(), new WeakMap()]; // attribute -> the packed one, or itself: several meshes may share it. The second: for models that stand in many places
   /** Its attributes in less memory, and the corners of our own models (landmark-kit.js), paving and pitches once instead of once per triangle. Not what changes. */
-  function pack({ geometry: g, name: meshName }) {
+  function pack({ geometry: g, name: meshName, isInstancedMesh: model = false }) {
     const { attributes } = g, still = (a) => !a.isInstancedBufferAttribute && !a.isInterleavedBufferAttribute && !a.version && a.usage === THREE.StaticDrawUsage;
     if ((attributes.aKind || LOOSE.has(meshName)) && !g.index && !g.userData.tiles && !g.isInstancedBufferGeometry && Object.values(attributes).every(still)) {
       const fewer = shared(attributes);
@@ -87,8 +87,9 @@ export function optimiseScene(ctx, warm) {
     for (const name in attributes) {
       const a = attributes[name];
       if (name === 'position' || (name === 'color' && CODED.has(meshName)) || !still(a)) continue;
-      if (!smaller.has(a)) { const to = packed(name, a); smaller.set(a, to ? toAttribute(THREE, to) : a); }
-      attributes[name] = smaller.get(a);
+      const made = smaller[+model];
+      if (!made.has(a)) { const to = packed(name, a, model); made.set(a, to ? toAttribute(THREE, to) : a); } // cars/rubber.js finds a hubcap by its exact colour
+      attributes[name] = made.get(a);
     }
   }
   const once = renderer.isWebGLRenderer ? oneCopy(renderer.getContext()) : null; // our WebGPU renderer reads the arrays, for its rays
@@ -196,7 +197,8 @@ export function optimiseScene(ctx, warm) {
       seen.add(o);
       hidden.touch(o);
       warm.add(o, starting || SHADOW_ONLY.includes(o.layers.mask));
-      if (!o.isSkinnedMesh && !o.isBatchedMesh && !o.userData.noTile) found.push(o);
+      if (o.isSkinnedMesh || o.isBatchedMesh) return;
+      if (!o.userData.noTile) found.push(o); else if (ctx.loading.active && !o.isInstancedMesh) pack(o);
     });
     for (const o of found) { o.updateWorldMatrix(true, false); adopt(o); }
     if (!found.length) return false;
