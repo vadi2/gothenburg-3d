@@ -7,14 +7,14 @@ const N = [-0.28, 0.96], E = [0.96, 0.28], W = [-0.96, -0.28];
 const RED = '#8c4f47', TILE = '#9a6048', CLAY = '#7f6257', VIOLET = '#7f7076', PALE = '#a3abb0', GREEN = '#93ab9c', SALMON = '#a5705c';
 const YELLOW = '#a99b80', LIGHT = '#b9b2a2', PLUM = '#5a4540', CREAM = '#cfc6b1', WHITE = '#d6d2c8', YARD = '#d3ccbc';
 /** Brick in dark courses over a dark brown ground floor, with a flat bay [x, y, width, tip of its gable] that hangs from the first floor, and a stack of balconies beside it. */
-const banded = (wall, sheet, [x, y, w, tip], win, more) => brick(wall, 5, sheet, { ...foot(PLUM, 1), yard: YARD, bays: [[x, y, w, tip, 1, 0.35, 1.1]], art: balconies(E, 13, win, 2, [1, 2, 3, 4]), ...more });
+const banded = (wall, sheet, [x, y, w, tip, top], win, more) => brick(wall, 5, sheet, { ...foot(PLUM, 1), yard: YARD, bays: [[x, y, w, tip, 1, 0.35, 1.1, null, top]], art: balconies(E, 13, win, 2, [1, 2, 3, 4]), ...more });
 const light = (wall, floors, sheet, more) => plaster(wall, floors, sheet, { yard: YARD, ...more });
 
 export const LOOKS = {
   vplNorth: banded(YELLOW, CLAY, [131, -857.1, 4.8, 0.3], 1, { seed: 201, ...mansard(CLAY, CLAY, 2.6) }),
   vplMiddle: banded(YELLOW, CLAY, [135.8, -873.1, 4.6, 0.3], 4, { seed: 206, ...mansard(CLAY, CLAY, 2.6) }),
   vplRed: brick(YELLOW, 5, RED, { seed: 216, ...foot(PLUM, 1), yard: YARD, ...mansard(RED, RED, 2.6), art: balconies(E, 13, 3, 2, [1, 2, 3, 4]) }),
-  vplGable: banded(LIGHT, RED, [144.1, -901.3, 4.6, 3.4], 5, { seed: 163, ...mansard(GREEN, RED, 2.6) }),
+  vplGable: banded(LIGHT, RED, [144.1, -901.3, 4.6, 3.4, GREEN], 5, { seed: 163, ...mansard(RED, RED, 2.6) }), // the slope behind the gable is green too: inner-roofs.js
   // The palace at Vasagatan: stone hoods over every window, a heavy cornice, a hood of sheet on the corner.
   vplPalace: plaster('#c6b29c', 5, PALE, { ...foot('#a8a296'), yard: WHITE, ...mansard(PALE, PALE, 2.6), cap: PALE, towers: [[151.8, -933.6, 2.3, 'swept', 0.8]], art: [dormers(E, PALE, 5)] }),
   // Towards Storgatan and Erik Dahlbergsgatan.
