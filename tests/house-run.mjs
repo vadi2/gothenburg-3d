@@ -13,15 +13,15 @@ const run = (files, code = [], ok = true, codeOk = ok) => houseRun((...a) => (as
 const HOUSE = 'src/buildings/districts/haga.js', DATA = 'public/data/buildings.json';
 
 let r = run([HOUSE, DATA, 'pipeline/blocks/haga.py', 'docs/team-b.md', 'src/yards/haga.js', 'credits/t60.html'], ['+++ b/src/buildings/districts/haga.js', '+  { x: 1, z: 2, storeys: 3 },']);
-check('houses, yards and data: without the controls, the sound and the loading screen', ['keyboard', 'audio-ride', 'loading', 'cinematic'].every((t) => r.left?.includes(t) && !r.tests.includes(t)), r);
-check('what shows a house in the wrong place or a broken city stays', ['smoke', 'types', 'city', 'city-sense', 'houses-drawn', 'closed-streets', 'doors', 'people-feet', 'cyclists', 'ride-feel', 'bike-share-docks', 'histories-city', 'quality', 'packed-layers', 'language'].every((t) => r.tests?.includes(t)), r);
+check('houses, yards and data: without the controls, the sound, the traffic and the loading screen', ['keyboard', 'audio-ride', 'queues', 'loading', 'cinematic'].every((t) => r.left?.includes(t) && !r.tests.includes(t)), r);
+check('what shows a house in the wrong place or a broken city stays', ['types', 'city', 'city-sense', 'houses-drawn', 'parked-cars', 'doors', 'people-feet', 'cyclists', 'ride-feel', 'walk', 'tunnel-rides', 'far-shore', 'map', 'histories-city', 'quality', 'packed-layers', 'language'].every((t) => r.tests?.includes(t)), r);
 check('every test is either run or named', r.tests?.length + r.left?.length === TESTS.length, r);
 check('git is asked for everything since the branch began: moved and deleted files too', asked.join() === 'diff --name-only --no-renames main...head,diff -U0 --no-color --no-ext-diff --text --no-renames main...head -- src', asked);
 // A test that is renamed would be left out no longer, without anybody noticing.
 const gone = [...LEFT_OUT, ...BOOT].filter((t) => !TESTS.includes(t));
 check('every name in the lists is a test', !gone.length, gone);
-check('no more names than were checked against the runs that failed: whoever adds one does that too', LEFT_OUT.length + BOOT.length === 19, [LEFT_OUT, BOOT]);
-for (const f of ['src/buildings/extrude.js', 'src/buildings/roofs.js', 'src/bike/bike.js', 'src/audio/synth.js', 'src/ui/live-card.js', 'src/features/roads.js', 'src/features/cars/body.js', 'public/updates/page.js', 'src/core/context.js', 'src/main.js', 'src/features/a-new-one.js', 'public/data/roads.bin', 'public/data/terrain.bin', 'public/data/water.json', 'public/data/beyond-rails.json', 'tests/lib/city-page.mjs', 'tests/run-all.mjs', 'package.json', 'pipeline/pack.py', 'index.html', '.github/workflows/ci.yml', 'public/language/sv.js']) {
+check('no more names than were checked against the runs that failed: whoever adds one does that too', LEFT_OUT.length + BOOT.length === 32, [LEFT_OUT, BOOT]);
+for (const f of ['src/buildings/extrude.js', 'src/buildings/roofs.js', 'src/bike/bike.js', 'src/audio/synth.js', 'src/ui/live-card.js', 'src/features/roads.js', 'src/features/cars/body.js', 'public/updates/page.js', 'src/core/context.js', 'src/main.js', 'src/features/a-new-one.js', 'public/data/roads.bin', 'public/data/terrain.bin', 'public/data/water.json', 'public/data/beyond-rails.json', 'public/data/furniture.json', 'public/data/bays.json', 'tests/lib/city-page.mjs', 'tests/run-all.mjs', 'package.json', 'pipeline/pack.py', 'index.html', '.github/workflows/ci.yml', 'public/language/sv.js']) {
   r = run([f, HOUSE]);
   check(`all tests for ${f}`, !r.tests && r.why?.includes(f), r);
 }
