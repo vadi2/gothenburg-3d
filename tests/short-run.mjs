@@ -16,13 +16,13 @@ let bad = 0;
 const check = (what, ok, more) => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${ok ? '' : `\n     ${JSON.stringify(more)}`}`); };
 
 const TESTS = ['smoke', 'city', 'quick', 'slow', 'mine', 'new'], seconds = { smoke: 100, city: 100, quick: 3, slow: 90, mine: 90 };
-const HOUSES = 'src/buildings/districts/haga.js', CODE = 'src/buildings/extrude.js', ROOFS = 'public/data/roofs.json';
+const HOUSES = 'src/buildings/districts/haga.js', CODE = 'src/buildings/extrude.js', ROOFS = 'public/data/roofs.json', NOTES = 'docs/found/t22.md';
 /** What runs on head after a full pass on `passed`. */
 const runOn = (head, passed, at = Date.now()) => shortRun(git, [{ commit: passed, at, seconds }], head, 'main', TESTS);
 /** A branch and main that both go on from one commit; then main is merged, and `resolve` is written into the merge. */
 function world({ ours = {}, theirs = {}, resolve = {}, after }) {
   sh('checkout', '-q', '--orphan', 'new'); git('rm', '-rfq', '.');
-  commit({ [HOUSES]: 'a\nb\n', [CODE]: 'a\nb\n', [ROOFS]: 'a\n', 'tests/mine.mjs': 'a\n' });
+  commit({ [HOUSES]: 'a\nb\n', [CODE]: 'a\nb\n', [ROOFS]: 'a\n', [NOTES]: 'a\nb\n', 'tests/mine.mjs': 'a\n' });
   sh('branch', '-f', 'main'); sh('branch', '-f', 'branch');
   sh('checkout', '-q', 'main'); commit({ 'theirs.js': 'x', ...theirs });
   sh('checkout', '-q', 'branch'); const passed = commit({ 'ours.js': 'x', ...ours });
@@ -44,6 +44,16 @@ try {
   w = world({ ours: { [HOUSES]: 'a\nours\n', 'tests/mine.mjs': 'b\n' }, theirs: { [HOUSES]: 'a\ntheirs\n' }, resolve: { [HOUSES]: 'a\nours\ntheirs\n' } });
   check('two entries in one list: a short run, with the test the branch changes', w.run().tests?.join() === 'smoke,city,quick,mine,new', w.run());
   check('a conflict in a list is announced, with a short run', w.before.includes(HOUSES) && w.before.includes('short run'), w.before);
+  w = world({ ours: { [NOTES]: 'a\nours\n', 'tests/lib/x.mjs': 'x' }, theirs: { [NOTES]: 'a\ntheirs\n' }, resolve: { [NOTES]: 'a\nours\ntheirs\n' } });
+  check('a conflict in documents only: no browser, just the names in the code', w.run().tests?.join() === 'types', w.run());
+  check('a conflict in documents only is announced as one of seconds', w.before.includes('seconds'), w.before);
+  check('a conflict in documents, four hours after the pass: all tests', !w.run(Date.now() - 4 * 3600_000).tests);
+  w = world({ ours: { [NOTES]: 'a\nours\n' }, theirs: { [NOTES]: 'a\ntheirs\n' }, resolve: { [NOTES]: 'a\nours\n', [CODE]: 'a\nsmuggled\n' } });
+  check('a change of code hidden behind a conflict in documents: all tests', !w.run().tests && w.run().why.includes(CODE), w.run());
+  w = world({ ours: { [NOTES]: 'a\nours\n', [HOUSES]: 'a\nours\n' }, theirs: { [NOTES]: 'a\ntheirs\n', [HOUSES]: 'a\ntheirs\n' }, resolve: { [NOTES]: 'b\n', [HOUSES]: 'a\nours\ntheirs\n' } });
+  check('documents and a list: a short run', w.run().tests?.includes('city') && w.before.includes('short run'), w.run());
+  w = world({ ours: { [NOTES]: 'a\nours\n', [ROOFS]: 'ours\n' }, theirs: { [NOTES]: 'a\ntheirs\n' }, resolve: { [NOTES]: 'b\n', [ROOFS]: 'made again\n' } });
+  check('documents, and a layer made again: a short run', w.run().tests?.includes('city'), w.run());
   w = world({ ours: { [CODE]: 'a\nours\n' }, theirs: { [CODE]: 'a\ntheirs\n' }, resolve: { [CODE]: 'a\nboth\n' } });
   check('a conflict in code: all tests', !w.run().tests && w.run().why.includes(CODE), w.run());
   const reason = shortRun(git, [{ commit: w.passed, at: 0, seconds }, { commit: w.passed, at: Date.now(), seconds }], w.head, 'main', TESTS);
