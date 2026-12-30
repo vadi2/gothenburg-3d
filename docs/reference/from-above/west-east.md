@@ -138,27 +138,20 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-2262, -1455) 45 x 40 m: in the game bare paving with scattered trees; in the photo a designed schoolyard: round play areas, orange rubber fields, planted islands.
 - (-2177, -1605) 13 x 55 m: in the game plain smooth gabled roofs; in the photo two rows of six to seven large orange dormers on a brown roof. The same on the blocks at (-2120,-1605) and the two north of it at (-2190,-1650), (-2125,-1650).
 
-## T39: Majorna, Masthugget, Kungsladugård (41)
+## T39: Majorna, Masthugget, Kungsladugård (34)
 - **(-3880, 990)** 60 x 70 m: in the game the school yard is a lawn with one thin path; in the photo it is paved in pink and grey, with a round seating ring, play equipment and a fenced green play court.
-- **(-2845, 1115)** 180 x 60 m: in the game the freight quay is one blotchy surface with a few single containers; in the photo it is a trailer yard: a row of painted lorry bays along the water, a second row in the middle, trailers, concrete barriers, red asphalt between.
-- **(-3880, 1545)** 110 x 45 m: in the game scrubby earth with a narrow road; in the photo a broad pale gravel ground from the turning place to under the bridge, with lamps.
 - **(-3738, 1412)** 55 x 28 m: in the game the Färjenäs waterfront is a waste of scrubby earth with a patch of slabs; in the photo a pink paved terrace with stone benches along the edge and two square planted gardens with pavilions.
 - **(-3060, 1325)** 90 x 120 m: in the game the ferry terminal's waiting area is separate narrow kerbed roads with weeds between; in the photo one asphalt field with painted lanes numbered 1 to 8.
-- **(-3935, 2020)** 75 x 50 m: in the game the ground beside Röda Sten is a lawn with ragged reddish patches and hard straight edges; in the photo it is one open field of pink-grey gravel, with a line of boulders round the art hall's yard.
 - **(-3425, 2445)** 30 x 55 m: in the game a plain lawn with a few stone blots on the slope; in the photo a big cut in the rock with stepped concrete, walls, stairs and a paved place at the foot.
 - (-3400, 1092) 130 x 9 m: in the game the top of the Eriksberg crane's girder is red with two dark rails; in the photo the top is white-grey between red edges.
-- (-2859, 1107) 28 x 25 m: in the game a round blob of lawn and earth lies on the bare quay edge; in the photo there are lorry bays.
 - (-2205, 975) 32 x 25 m: in the game the courtyard is open to the motorway and the house has a lawn with bushes and a footpath on its north side; in the photo a wall closes a garden there with a round bed, and the slip road runs right along it.
 - (-3803, 1405) 35 x 40 m: in the game one plain white box on open paving; in the photo two white pavilions with trees between, a garden with ponds to the south and a terrace with some 40 tables to the north-east.
 - (-3770, 1465) 40 x 45 m: in the game about 15 trees stand on the paved turning place at the water; in the photo it is an open asphalt loop round one planted island, almost without trees.
 - (-3465, 1215) 60 x 35 m: in the game the point west of the dock mouth is bare earth with weeds; in the photo two lawns with paths and a broad pale stone quay.
 - (-3433, 1718) 12 x 45 m: in the game white tent roofs cover the water side of Sjömagasinet; in the photo an open wooden deck with rows of tables, only the inner strip roofed.
 - (-3125, 1322) 45 x 12 m: in the game one thin gangway joins the ferry terminal and the quay; in the photo there are a glazed walkway, a covered ramp and a road ramp on posts running along the berth to the south-west.
-- (-3055, 1700) 55 x 45 m: in the game the filling station stands on a lawn with a thin winding road round it; in the photo all asphalt with parked cars and trailers round the house.
 - (-3025, 1350) 15 x 90 m: in the game a ragged strip of lawn lies along the edge of the freight yard; in the photo asphalt with containers along the road.
-- (-2985, 1290) 100 x 100 m: in the game the freight yard east of the terminal is blotchy and nearly empty; in the photo it is laid out in lorry bays with rows of trailers and tractors.
 - (-2755, 1222) 60 x 18 m: in the game the parking deck is a blank grey slab with four cars; in the photo two levels with painted bays, a planted slope and a ramp on its west end.
-- (-2540, 1680) 50 x 45 m: in the game thin loop roads on a lawn round the long house; in the photo one asphalt yard with cars, and rock behind it.
 - (-2482, 1250) 25 x 22 m: in the game the villa has a crumpled grey fan of roof planes; in the photo a hipped dark grey roof with bays, dormers and a tower.
 - (-3890, 2018) 45 x 25 m: in the game Röda Sten has a dark brown flat roof; in the photo a grey one with a big pale triangular painting on it.
 - (-3725, 2075) 20 x 50 m: in the game a bent grey metal roof; in the photo a smooth roof almost covered by solar panels, on a straight-sided house.

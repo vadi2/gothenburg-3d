@@ -1,4 +1,4 @@
-// Yards of preschools, two little squares and two courtyards in Majorna and Kungsladugård (T39), after the city's aerial photo of 2025 (CC0), to about half a metre.
+// Yards of preschools, two little squares, two courtyards and some open ground of gravel and asphalt in Majorna and Kungsladugård (T39), after the city's aerial photo of 2025 (CC0), to about half a metre.
 // Seen from above only: which sort some of the play equipment is, is a guess.
 import { placesOf } from './skar-play.js';
 
@@ -37,8 +37,22 @@ export const NURSERY_YARD_GROUND = [
   ['stone', [[-2450, 2587], [-2440, 2580.5], [-2432.8, 2591.7], [-2444.4, 2599]]],
 ];
 
+/** Open ground that the map has as grass, earth or nothing: gravel by the bridge's southern foot and by Röda Sten, asphalt round the filling station by Karl Johansgatan and round the long house by the cemetery. */
+const OPEN = {
+  underTheBridge: ['greygravel', [[-3943, 1526], [-3927, 1527], [-3911, 1528], [-3893, 1525], [-3875, 1520.5], [-3866, 1511], [-3845, 1512], [-3845, 1522], [-3854, 1531], [-3868, 1543], [-3889, 1557], [-3905, 1567], [-3920, 1576], [-3934, 1577], [-3941, 1550]]],
+  // on either side of the promenade, which stays free
+  rodaSten: ['johannebergSetts', [[-3910, 2008], [-3902, 2024], [-3895, 2033], [-3885, 2031], [-3880, 2034], [-3882, 2044], [-3890, 2050], [-3902, 2054], [-3912, 2051], [-3922, 2053], [-3931, 2059], [-3941, 2063], [-3951, 2071], [-3962, 2072], [-3974, 2067],
+    [-3982.6, 2058.6], [-3971.3, 2044], [-3962.9, 2032.8], [-3953.2, 2020.3], [-3948.9, 2017.2], [-3915.2, 1999.9]]],
+  rodaStenQuay: ['johannebergSetts', [[-3916.8, 1996.7], [-3950.7, 2014], [-3955.8, 2017.9], [-3965.7, 2030.6], [-3974.1, 2041.8], [-3978, 2040], [-3976, 2030], [-3966, 2015], [-3950, 2008], [-3932, 1998], [-3916, 1990]]],
+  fillingStation: ['asphalt', [[-3078.5, 1696.5], [-3073, 1699], [-3066, 1700], [-3057, 1699], [-3050.5, 1696], [-3048, 1692], [-3041, 1687], [-3040, 1684], [-3029, 1674], [-3022, 1667], [-3012, 1657], [-3011, 1651], [-3016, 1646.5], [-3027, 1636], [-3034, 1631], [-3046, 1631], [-3055, 1642], [-3064, 1656], [-3075, 1669],
+    [-3080, 1678], [-3080, 1690]]],
+  longHouse: ['asphalt', [[-2580, 1680.5], [-2570, 1674], [-2560, 1671.5], [-2551, 1670.5], [-2549.8, 1677], [-2547.3, 1689.6], [-2534, 1687], [-2509.4, 1681.6], [-2511.5, 1671.5], [-2514, 1665.5], [-2509, 1662.3], [-2502, 1665.5], [-2500.6, 1677], [-2507.6, 1686], [-2511, 1689.5], [-2532, 1695.5], [-2537, 1702], [-2545, 1699],
+    [-2549, 1692.5], [-2570, 1694], [-2577, 1690]]],
+};
+NURSERY_YARD_GROUND.push(...Object.values(OPEN));
+
 /** What the invented bushes and people keep out of. */
-export const NURSERY_YARD_KEPT = Object.values(YARDS);
+export const NURSERY_YARD_KEPT = [...Object.values(YARDS), ...Object.values(OPEN).map(([, ring]) => ring)];
 
 /** [x, z, how far they reach, [[sort, x, z, rot, luck, paint]]], see play-models.js. */
 const PLACES = [
