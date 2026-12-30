@@ -86,10 +86,10 @@ const HOUSES = [
   [-1310, 1757, 'kvilleSheet'], [-1323, 1717, 'kvilleSheet'], [-1298, 1724, 'kvilleSolar'],
   [-1255, 1734, 'kvilleGrey'], [-1220, 1754, 'kvilleSedum'], [-1208, 1710, 'kvilleBeige'], [-1179, 1739, 'kvilleClay'],
   [-1074, 1705, 'kvilleSand'], [-1060, 1737, 'kvilleTower'],
-  // North of Rundbäcksgatan; Cyklisten is a model (cyklisten.js)
+  // North of Rundbäcksgatan; Cyklisten and the tower with the houses beside it are models (cyklisten.js, kvillebacken-tower.js)
   [-1319, 1824, 'kvilleTower'], [-1296, 1807, 'kvilleSlate'],
   [-1249, 1804, 'kvilleBeige'], [-1221, 1781, 'kvilleRidge'], [-1212, 1824, 'kvilleSand'], [-1190, 1793, 'kvilleSlate'],
-  [-1163, 1809, 'kvillePlain'], [-1136, 1825, 'kvillePlain'], [-1130, 1779, 'kvillePink'], [-1093, 1819, 'kvilleWhite'],
+  [-1130, 1779, 'kvillePink'], [-1093, 1819, 'kvilleWhite'],
   [-1057, 1808, 'kvilleTower'],
 ];
 
