@@ -1,6 +1,6 @@
 // The four slabs at Västanvindsgatan 8, 10, 12 and 14 with large dormers under orange or pinkish sheet on brown tiles, one row to each side.
 // Where they stand and how large they are: the city's aerial photo of 2025 (CC0), to about half a metre. Metres east and south. docs/reference/lundby-school.md
-const ORANGE = '#b8643f', PINK = '#ad6358', BROWN = '#7b5d50';
+const ORANGE = '#ad5f3d', PINK = '#a2625a', BROWN = '#7b5d50';
 
 /** The middle of the house's box, and what stands on its roof, for `tops` in ../slope-works.js. */
 export const DORMERS = [

@@ -1,5 +1,6 @@
 // The open-air theatre below the hill at Sockenvägen: ten rows of plain wooden benches in three wedges round a stage under a roof that rises towards them.
 // Where all of it lies and how wide it is: the city's aerial photo of 2025 (CC0); the heights of the roof, 4.7 m in front and 3.2 behind: the city's base map. docs/reference/lundby-school.md
+// In the photo the rows are 0.97 m apart; here 0.9, and the middle wedge 2 degrees shorter, to leave the map's paths free.
 // Guesses: the walls of the stage, how high its floor is, the shape of the benches.
 // Local frame: x to the east, z to the south, origin in the middle that the rows bend round.
 import { paint } from '../../core/landmark-kit.js';
@@ -7,8 +8,8 @@ import { DOWN, UP, board, range } from './boards.js';
 
 const WOOD = paint('#a8937a', 0), EDGE = paint('#8a7762', 0), LEG = paint('#6b6d6c', 0);
 const ROOF = paint('#5d6365', 18), TRIM = paint('#3c3f40', 0), CEILING = paint('#8d7a62', 'battens'), WALL = paint('#5a463a', 'battens'), INSIDE = paint('#75604e', 'battens'), FLOOR = paint('#8b7c69', 0), STONE = paint('#a3a19a', 'granite');
-const ROWS = 10, INNER = 17.6, PITCH = 0.97, SEAT = 0.45, DEEP = 0.38, THICK = 0.07, PIECE = 1.6; // m
-const WEDGES = [[134.5, 161], [165, 198], [203.3, 231.5]].map((w) => w.map((d) => (d * Math.PI) / 180));
+const ROWS = 10, INNER = 17.6, PITCH = 0.9, SEAT = 0.45, DEEP = 0.38, THICK = 0.07, PIECE = 1.6; // m
+const WEDGES = [[134.5, 160.5], [165.5, 196], [203.3, 231.5]].map((w) => w.map((d) => (d * Math.PI) / 180));
 const STAGE = [[-6.2, -8.4], [-7.3, 8.7], [2.1, 6.5], [2.9, -5.1]], TOPS = [4.7, 4.7, 3.2, 3.2], DECK = 0.6, SLAB = 0.22;
 
 const on = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
