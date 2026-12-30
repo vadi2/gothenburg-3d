@@ -1,14 +1,16 @@
 # Photographed materials
 
-Made by `node scripts/fetch-materials.mjs` from textures of [Poly Haven](https://polyhaven.com), all
-[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) ([licence page](https://polyhaven.com/license)), and from photos taken
+Made by `node scripts/fetch-materials.mjs` from textures of [Poly Haven](https://polyhaven.com)
+([licence page](https://polyhaven.com/license)) and [ambientCG](https://ambientcg.com) ([licence page](https://docs.ambientcg.com/license/)), all
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), and from photos taken
 in Gothenburg by the owner of this game. Do not edit by hand.
-The last columns are the md5 sums of the files used (2k JPG from Poly Haven): colour, normal (GL), and occlusion/roughness/metalness.
+The last columns are the md5 sums of the files used (2k JPG): colour, normal (GL), and occlusion/roughness/metalness
+(for ambientCG the picture the script puts together from its separate files).
 
 | material | texture | author | licence | colour | normal | arm |
 |---|---|---|---|---|---|---|
-| brick-red | [Medieval Red Brick](https://polyhaven.com/a/medieval_red_brick) | Rob Tuytel | CC0 1.0 | 6b91c83521af46571d5c59175c0c81fd | 8798408548501d9db4a5b97a1d9bedd7 | bc9bfe9a4cb27587c7f668cb5d418fcf |
-| brick-yellow | [Brick Wall 12](https://polyhaven.com/a/brick_wall_12) | Dimitrios Savva | CC0 1.0 | 873f8a561b1248cae9931d83f204d7d6 | 687238e76b9b90f943ce9464c330a66f | fbae100381a95d6a11f1d7671b6df04f |
+| brick-red | [Bricks 101](https://ambientcg.com/a/Bricks101) | ambientCG | CC0 1.0 | aa51e6623e78698424b1e1005c52f6e9 | 481661bdd1c311f533810955bf0f4f07 | 703289a864ce49773a0a7f39a03c67c0 |
+| brick-yellow | [Bricks 053](https://ambientcg.com/a/Bricks053) | ambientCG | CC0 1.0 | 052950d202507172c7249b2cc56d5b0e | 8f10cfad4e37ec0c1af58cdc2fb70a49 | 85bb7367895ef840df79e77720d7fd9b |
 | brick-dark | [Brick Wall 10](https://polyhaven.com/a/brick_wall_10) | Dimitrios Savva | CC0 1.0 | c431b487fec4d26b40ac934713d28892 | 487ece6c7963eff53bfcde3bda4d654f | ae289d4fc67a647d9cae3602262c75db |
 | plaster-smooth | [Painted Plaster Wall](https://polyhaven.com/a/painted_plaster_wall) | Amal Kumar | CC0 1.0 | 32f4f4e5ded7d20e55e337004d0d9691 | 18faf9f7949aefdb3ae7cef7195cba04 | b66f912016257faa7e71a1530e387545 |
 | plaster-rough | [Plastered Wall](https://polyhaven.com/a/plastered_wall) | Amal Kumar | CC0 1.0 | 1cacf2ddbccc137473e717f23db200a9 | ccfd96ad464ed339f2df9d5d1bca878b | 9c3bc94f7d0131e8290f5668ebbfbe19 |

@@ -10,6 +10,7 @@ import { cutHoles } from '../core/trenches.js';
 import { streetIndex } from '../features/street-index.js';
 import { inYard } from '../features/shops/yard-cafes.js';
 import { CAR_PARK_GROUND } from '../yards/karralund-lots.js';
+import { CHAPMAN_YARD, HEDEN_GARDEN } from '../yards/seen-yards.js';
 import { WORKS as LAST_WORKS } from '../yards/slatta-damm-last-yards.js';
 import { SCHOOL } from '../yards/krokslatt-courts.js';
 import { WORKS as TUVE_WORKS } from '../yards/tuve-works-yard.js';
@@ -46,13 +47,13 @@ const STRIP_MOST = 5;                    // m: no wider than this, what lies bet
 const OPEN = [[[1334, 720], [1352, 716], [1353, 700], [1378, 703], [1440, 694.5], [1453, 693], [1456, 711], [1477, 708], [1479, 742], [1457, 745], [1455, 757], [1354, 772], [1320, 768], [1320, 760], [1334, 748]]]; // Valhallagatan, south of Valhalla IP
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'steps', 'bridleway', 'track', 'unknown']), PATH_HALF = 1.3;
 
-const TRACED = [...RINGON_YARD_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...LAST_WORKS, CAR_PARK_GROUND, SCHOOL.flat()]; // yards where slatta-damm-yard.js and karralund-cars.js set out the cars that a photo shows, and that of a school
+const TRACED = [...RINGON_YARD_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...LAST_WORKS, CAR_PARK_GROUND, SCHOOL.flat(), HEDEN_GARDEN, CHAPMAN_YARD]; // yards where slatta-damm-yard.js, karralund-cars.js and bays.json set out the cars that a photo shows, that of a school, and a restaurant's garden
 
 /** What chance starts from in the street or aisle xz: its place and which way it sets off, not its number, or one more anywhere would change the cars in all that come after it. */
 const placeSeed = (h, xz) => (Math.imul(h, 31) + Math.round(xz[0]) * 8191 + Math.round(xz[1]) + Math.round(xz[2]) * 131 + Math.round(xz[3]) * 524287) >>> 0;
 
 /** Generator: finds the bays. filled(key): the share of them with a car, see car-park-fill.js. Returns { cars: [{ x, y, z, rot, pitch, type, paint, looks }], lines: [{ x, y, z, rot, pitch }], rows: [four corners, with key and bays], strips: [four corners, no cars] }. */
-function* plan(ctx, segments, landuse, pick, filled) {
+function* plan(ctx, segments, landuse, pick, filled, onTrack) {
   const streets = yield* streetIndex(ctx, segments);
   const mapped = segments.filter((s) => s.sc === 'parking_aisle' && !s.tu && !s.br && !s.lv), aisles = mapped.map((s) => flatToXZArray(s.p));
   const cells = new Grid(20), paths = new Grid(20), taken = new Grid(20), trees = new Grid(20), lawns = new Grid(20);
@@ -107,7 +108,7 @@ function* plan(ctx, segments, landuse, pick, filled) {
       if (Math.abs(dx * nx + dz * nz) < reach[0] && Math.abs(dx * nz - dz * nx) < reach[1]
         && Math.abs(dx * o.nx + dz * o.nz) < reach[0] && Math.abs(dx * o.nz - dz * o.nx) < reach[1]) return false;
     }
-    if (inYard(cx, cz) || onSkanstorget(cx, cz) || onKungstorget(cx, cz) || !clearOfDocks(x, z, nx, nz) || ctx.farPaved?.(cx, cz) || TRACED.some((r) => pointInRing(cx, cz, r))) return false; // people sit there; far-yards.js brings the bays of its own yards, traced by hand
+    if (inYard(cx, cz) || onSkanstorget(cx, cz) || onKungstorget(cx, cz) || !clearOfDocks(x, z, nx, nz) || ctx.farPaved?.(cx, cz) || onTrack(cx, cz) || TRACED.some((r) => pointInRing(cx, cz, r))) return false; // people sit there; far-yards.js brings the bays of its own yards, traced by hand
     const beside = new Set([-6, 6].flatMap((e) => [-6, 6].flatMap((f) => streets.around(cx + e, cz + f))));
     for (const u of [0.05, DEEP / 2, DEEP - 0.1]) for (const w of [-1, 0, 1]) {
       const px = x + nx * u - nz * w * BAY / 2, pz = z + nz * u + nx * w * BAY / 2;
@@ -359,10 +360,11 @@ function joined(arrays) {
 export function createParked(ctx, segments, landuse, lanes, models, pick) {
   const { THREE } = ctx, grid = new Grid(60), sets = new Map();
   const near2 = NEAR[ctx.quality] ?? NEAR.standard, plain = PLAIN[ctx.quality] ?? PLAIN.standard, tiny = TINY[ctx.quality] ?? TINY.standard;
-  let blocks = [], recorded, outlined, filled;
+  let blocks = [], recorded, outlined, filled, onTrack;
   kerbParking().then((at) => { recorded = at; }, (e) => { recorded = null; console.warn(e.message); });
   carParks(landuse).then((at) => { outlined = at; }, (e) => { outlined = null; console.warn('car-parks.json:', e.message); });
   carParkFill().then((of) => { filled = of; }, (e) => { filled = () => undefined; console.warn(e.message); });
+  Promise.resolve(ctx.farTracks).then((at) => { onTrack = at ?? (() => false); }, () => { onTrack = () => false; }); // beyond-rails.js; without its lines there are no tracks to keep clear
   const paved = [], moved = [];
   let work = build(), far = [], lines = null, paintGrid = null, around = [], last = new THREE.Vector3(Infinity, 0, 0), seen = '', clear = 0;
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), R = new THREE.Euler(0, 0, 0, 'YXZ'), P = new THREE.Vector3(), S = new THREE.Vector3();
@@ -451,8 +453,8 @@ export function createParked(ctx, segments, landuse, lanes, models, pick) {
   const barOf = ({ solidFrom, type: { length, width, spec } }) => [[0, solidFrom ?? spec.solidFrom ?? 0.75 * width - length / 2, 0, length / 2 - 0.75 * width, width / 2 - 0.08]];
 
   function* build() {
-    while (ctx.baysComing || recorded === undefined || outlined === undefined || !filled) yield 'wait'; // parking-bays.js
-    const found = yield* plan(ctx, segments, landuse, pick, filled), along = yield* kerbs(ctx, segments, lanes, pick, recorded), me = ctx.player.position;
+    while (ctx.baysComing || recorded === undefined || outlined === undefined || !filled || !onTrack) yield 'wait'; // parking-bays.js
+    const found = yield* plan(ctx, segments, landuse, pick, filled, onTrack), along = yield* kerbs(ctx, segments, lanes, pick, recorded), me = ctx.player.position;
     found.filled = filled;
     ctx.stats.parkedAtKerb = along.cars.length;
     for (const c of along.cars) if (Math.hypot(c.x - me.x, c.z - me.z) > 6) found.cars.push(c); // not on top of the rider

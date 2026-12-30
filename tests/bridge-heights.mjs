@@ -114,7 +114,7 @@ const endsOf = (s) => [`${s.p[0]},${s.p[1]}`, `${s.p.at(-2)},${s.p.at(-1)}`];
 const countEnds = () => { const n = new Map(); for (const s of segments) if (s.t === 'road') for (const k of new Set(endsOf(s))) n.set(k, (n.get(k) ?? 0) + 1); return n; };
 const pairs = [], ended = countEnds(); // streets that share an end, before the plan changes them
 { const at = new Map(); for (const s of segments) if (s.t === 'road') for (const k of new Set(endsOf(s))) { for (const o of at.get(k) ?? []) pairs.push([o, s, k]); at.set(k, [...(at.get(k) ?? []), s]); } }
-const { decks, owned, deckAt: surfaceAt, coveredAt, holes } = openPlan(packPlan({ segments, shore, ground: heightAt }), segments);
+const { decks, owned, deckAt: surfaceAt, coveredAt, holes } = openPlan(packPlan({ segments, shore, ground: heightAt, tracks: readLayer('beyond-rails').tracks }), segments);
 /** Height of the road deck of class c nearest to (x, z), within 6 m. */
 const deckAt = (c, x, z) => {
   let best = 6, y = null;

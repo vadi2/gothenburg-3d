@@ -3,8 +3,8 @@
 // The rail/tram segments are digitised in the direction of travel (right-hand running), so they
 // form a directed graph. Each tram follows its line there and back (trams/lines.js), with the number and
 // the destination of that way on its signs. Trams stop at the real stops, slow down in curves, keep their
-// distance, give way at junctions and brake (ringing) for the bike. They run on beyond the map for
-// REACH m (its rails: beyond-rails.js), leave there and come back on the opposite track.
+// distance, give way at junctions and brake (ringing) for the bike. They run on over the rails of
+// beyond-rails.js to their last stops, or to the edge of the land, where they leave and come back on the opposite track.
 //
 // For other features:
 //   ctx.trams.list            [{ x, z, y, speed, state: 'run' | 'dwell' | 'away', cars, line, way }]
@@ -29,7 +29,7 @@ import { farTracks, tramsBeyond } from './trams/beyond.js';
 import { rounds as roundsOf, wayAt } from './trams/lines.js';
 import { CAST_LIGHT, HANDED_OVER, HANDOVER, isRaised, lightFromAbove } from '../core/ground-light.js';
 
-const COUNT = 40;
+const COUNT = 54;
 const CARS = 3, PITCH = 10, LENGTH = CARS * PITCH; // three 10 m modules
 const HALF_W = 1.32, HALF_L = PITCH / 2;
 const VMAX = 12, ACCEL = 1.1, BRAKE = 1.3;         // m/s, m/s2
@@ -44,9 +44,9 @@ const NEAR = 38, NEAR_TRAMS = 4;                    // m from the camera and how
 const BEHIND = 150;                                  // m: trams further off are skipped when behind the camera or in full fog
 const DETAIL = 90;                                 // m within which a tram shows its small parts
 const TUNNEL_DEPTH = 8;                            // `depth` in the tunnel, out of sight; half of it in the 60 m at its ends that are drawn
+const PORTAL = 2;                                  // m of a tunnel beyond the old edge in which trams are still drawn: then all of a module is behind the dark of far-tunnels.js
 const PLAYER_CLEAR = 2.1;
 const CAR_CLEAR = 1.05, PATIENCE = 60;             // m beside the track's middle that a car may not touch; s to wait for it
-const REACH = 500;                                 // m beyond the old edge of the map up to which trams run
 export const TRACK_GAP = 2.95, SHIFT_STEP = 5;           // room two passing trams need; spacing of shift samples
 
 export default {
@@ -54,15 +54,15 @@ export default {
   order: 45,
   async init(ctx) {
     const { THREE } = ctx;
-    const [{ segments }, meta, { lines, platforms = [] }] = await Promise.all([ctx.load('roads'), ctx.load('meta'), ctx.load('tram-lines').catch((e) => { console.warn(`trams: no lines, so no trams (${e.message})`); return { lines: [] }; })]); // the tracks, the platforms and the lights at the stops do without
-    const net = buildNetwork(segments, meta.extent_m, tramsBeyond(await farTracks(ctx), meta.extent_m, REACH));
+    const [{ segments }, meta, { lines, platforms = [], tunnels }] = await Promise.all([ctx.load('roads'), ctx.load('meta'), ctx.load('tram-lines').catch((e) => { console.warn(`trams: no lines, so no trams (${e.message})`); return { lines: [] }; })]); // the tracks, the platforms and the lights at the stops do without
+    const net = buildNetwork(segments, meta.extent_m, tramsBeyond(await farTracks(ctx), tunnels), platforms);
     const rand = rng(1879); // the year Gothenburg's first tram ran
     const bellFns = [];
     const trams = [];
     const trackY = (x, z) => { const y = ctx.bridges?.trackAt('tram', x, z); return y == null ? ctx.farRailAt?.(x, z) ?? ctx.heightAt(x, z) : y - DECK_LOW; }; // raised on bridges over streets, evened out beyond the map
     /** In the tunnel the track is as high as at the nearer of its mouths, also past the part that is drawn: a tram that leaves it is still seen. */
-    const railTop = ({ x, z, depth }) => (depth ? nearestCourt(ctx.tramCourts ?? [], x, z)?.level ?? trackY(x, z) - depth : trackY(x, z)) + RAIL_Y;
-    const tmp = { x: 0, z: 0, dx: 0, dz: 0, depth: 0 }, front = new THREE.Vector3(), back = new THREE.Vector3();
+    const railTop = ({ x, z, depth, deck }) => (deck ?? (depth ? nearestCourt(ctx.tramCourts ?? [], x, z)?.level ?? trackY(x, z) - depth : trackY(x, z))) + RAIL_Y;
+    const tmp = { x: 0, z: 0, dx: 0, dz: 0, depth: 0, deck: null }, front = new THREE.Vector3(), back = new THREE.Vector3();
 
     const { rounds, lost } = roundsOf(net, lines);
     for (const what of lost) console.warn(`trams: ${what}`);
@@ -489,7 +489,12 @@ export default {
       const off = (sh[n] + (sh[n + 1] - sh[n]) * Math.min(1, u - n)) / (c[k] - c[k - 1]);
       out.x -= out.dz * off; out.z += out.dx * off;
       out.depth = 0;
-      if (e.tunnel) {
+      out.deck = null;
+      if (e.below) { // a tunnel beyond the old edge: straight from the one mouth to the other
+        const [first, last] = e.below.map((mouth, i) => mouth && trackY(p[i ? p.length - 2 : 0], p[i ? p.length - 1 : 1]));
+        out.depth = Math.min(first === false ? Infinity : s, last === false ? Infinity : e.len - s) < PORTAL ? TUNNEL_DEPTH / 2 : TUNNEL_DEPTH;
+        out.deck = first === false ? last || 0 : last === false ? first : first + (last - first) * s / e.len;
+      } else if (e.tunnel) {
         const inside = Math.min(s - e.tunnel[0], e.tunnel[1] - s);
         if (inside > 0) out.depth = inside < TUBE - 2 ? TUNNEL_DEPTH / 2 : TUNNEL_DEPTH;
       }
@@ -622,8 +627,8 @@ function whole(tram) {
   return tram;
 }
 
-/** Directed graph of the tram tracks: only edges from which a tram can carry on forever. beyond: the tracks outside the map and where they are cut off, from trams/beyond.js. */
-export function buildNetwork(segments, extent, { pieces, open } = { pieces: [], open: new Set() }) {
+/** Directed graph of the tram tracks: only edges from which a tram can carry on forever. pieces, open: the tracks outside the old map and where they are cut off, from trams/beyond.js. platforms: of tram-lines.json, the stops out there. */
+export function buildNetwork(segments, extent, { pieces, open } = { pieces: [], open: new Set() }, platforms = []) {
   const tram = whole(segments.filter((s) => s.t === 'rail' && s.c === 'tram').concat(pieces));
   const key = (p, i) => p[i] * 1e6 + p[i + 1]; // a number for every place
   const [minx, miny, maxx, maxy] = extent.map((v) => v / DM);
@@ -643,6 +648,7 @@ export function buildNetwork(segments, extent, { pieces, open } = { pieces: [], 
       if (i < s.p.length - 2 && uses.get(key(s.p, i)) < 2) continue;
       if (!isClosed(cur)) {
         edges.push(edgeOf(cur));
+        if (s.tunnel) edges.at(-1).below = true;
         if (s.single) { // the same track for the other way
           const back = [];
           for (let k = cur.length - 2; k >= 0; k -= 2) back.push(cur[k], cur[k + 1]);
@@ -681,15 +687,19 @@ export function buildNetwork(segments, extent, { pieces, open } = { pieces: [], 
   for (const e of keep) { e.next = e.next.filter((f) => kept.has(f)); e.prev = e.prev.filter((f) => kept.has(f)); if (!kept.has(e.single)) e.single = null; }
 
   // Tunnels: the mouths lie on the track itself.
-  for (const e of keep) e.tunnel = tunnelIn(e.pts);
+  for (const e of keep) {
+    e.tunnel = e.below ? [0, e.len] : tunnelIn(e.pts);
+    if (e.below) e.below = [e.prev, e.next].map((there) => there.some((f) => !f.below)); // has it a mouth where it begins, and where it ends?
+  }
   // Stops: one per track and place. The tram pulls a little past the mapped point.
   let stopCount = 0;
-  for (let i = 0; i < STOPS.length; i += 2) {
-    const hit = project(keep, STOPS[i] * DM, -STOPS[i + 1] * DM, 2.5);
+  const all = STOPS.concat(platforms.filter(([x, y]) => x < minx || x > maxx || y < miny || y > maxy).flatMap(([x, y]) => [x, y]));
+  for (let i = 0; i < all.length; i += 2) {
+    const hit = project(keep, all[i] * DM, -all[i + 1] * DM, 2.5);
     if (!hit) continue;
     const s = Math.min(hit.edge.len, hit.s + 8);
     if (hit.edge.stops.some((o) => Math.abs(o.s - s) < 60)) continue;
-    hit.edge.stops.push({ s, group: i, at: [STOPS[i], STOPS[i + 1]], not: NOT_FOR[`${STOPS[i]},${STOPS[i + 1]}`] });
+    hit.edge.stops.push({ s, group: i, at: [all[i], all[i + 1]], not: NOT_FOR[`${all[i]},${all[i + 1]}`] });
     stopCount++;
   }
   const grid = new Grid(20);
