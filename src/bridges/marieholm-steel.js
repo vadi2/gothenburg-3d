@@ -7,9 +7,9 @@ const BOXES = [ // from, to: where the lower bars end, x and z in m; wide: betwe
 const FIELDS = 14, END = 5.3;            // of the upper frame; m that a slanting bar at either end reaches further along
 const LOW = -0.55, HIGH = 7.7;           // m from the deck to the middle of the lower and the upper bars: a train and its wire pass below
 const CHORD = 0.26, UPRIGHT = 0.15, SLANT = 0.17, THIN = 0.07; // m, half the thickness
-const PIER = [0.9, 1.3];                 // m: half its length along the bridge, and how far it reaches past the sides
+const PIER = [0.9, 0.5];                 // m: half its length along the bridge, and how far it reaches past the sides
 
-const ARCHES = { from: [2049.2, -2099.4], to: [2085.7, -2038.2], sides: [-3.9, 4.1], rise: 12 }; // sides: m to the right of the street's middle, between it and the cycle path
+const ARCHES = { from: [2048.45, -2098.45], to: [2084.7, -2037.55], sides: [-4.3, 4.3], rise: 12 }; // sides: m to the right of the street's middle, between it and the cycle path
 const PARTS = 27, HANGERS = 9;           // pieces of an arch; fields between its hangers, a cross bar at each of them
 const TUBE = 0.34, BASE = [0.6, 0.45];   // m, half the thickness; half a foot's length and width
 
@@ -18,16 +18,15 @@ const spanOf = ({ from: [x, z], to: [x1, z1] }) => { const length = Math.hypot(x
 const at = ({ x, z, dx, dz }, s, o, y) => [x + dx * s - dz * o, y, z + dz * s + dx * o];
 
 const INNER = 1.5; // m from the ends: the piers stand there
-/** Does one of the railway's boxes carry the deck here? It needs no pillar, and no railing beside the track. */
-export const inSteelBox = (x, z) => BOXES.some((box) => {
+/** Does one of the railway's boxes carry the deck here, or its pier, up to `past` m from the box? It needs no pillar, and no railing beside the track. */
+export const inSteelBox = (x, z, past = -INNER) => BOXES.some((box) => {
   const f = spanOf(box), s = (x - f.x) * f.dx + (z - f.z) * f.dz, o = (z - f.z) * f.dx - (x - f.x) * f.dz;
-  return s > INNER && s < f.length - INNER && Math.abs(o) < box.wide / 2;
+  return s > -past && s < f.length + past && Math.abs(o) < box.wide / 2;
 });
 
-/** deckY(x, z, rail): how high the railway or the street lies there. Returns what stops a rider: the feet of the arches, as rings of x, z. */
+/** deckY(x, z, rail): how high the railway or the street lies there. Returns what stops a rider: the feet of the arches and the piers of the boxes, as rings of x, z. `below`: how high a pier's foot lies, for whoever is not on the railway above it. */
 export function drawMarieholmSteel(structure, deckY, ground) {
-  for (const box of BOXES) drawBox(box, structure, deckY, ground);
-  return drawArches(structure, deckY);
+  return [...BOXES.flatMap((box) => drawBox(box, structure, deckY, ground)), ...drawArches(structure, deckY)];
 }
 
 function drawBox({ wide, colour, ...ends }, structure, deckY, ground) {
@@ -51,12 +50,13 @@ function drawBox({ wide, colour, ...ends }, structure, deckY, ground) {
   // The floor: beams across at every upright, and the plates to walk on beside the track.
   for (const s of [0.3, ...nodes, f.length - 0.3]) bar(p(s, -half, LOW), p(s, half, LOW), 0.22, 'girder');
   for (const o of [-2.2, 2.2]) for (const [up, turn] of [[-0.12, 1], [-0.16, -1]]) structure.quad(...p(0, o - 0.55 * turn, up), ...p(0, o + 0.55 * turn, up), ...p(f.length, o + 0.55 * turn, up), ...p(f.length, o - 0.55 * turn, up), 'girder');
-  for (const s of [0, f.length]) {
+  return [0, f.length].map((s) => {
     const w = half + PIER[1], corner = (l, o, y) => { const [x, , z] = at(f, s + l, o, 0); return [x, y, z]; };
     const [x, , z] = at(f, s, 0, 0), foot = ground(x, z) - 1.5, top = p(s, 0, LOW - CHORD)[1], ring = [[-PIER[0], -w], [-PIER[0], w], [PIER[0], w], [PIER[0], -w]];
     ring.forEach(([l, o], i) => { const [m, q] = ring[(i + 1) % 4]; structure.quad(...corner(l, o, foot), ...corner(m, q, foot), ...corner(m, q, top), ...corner(l, o, top), 'concrete'); });
     structure.quad(...ring.flatMap(([l, o]) => corner(l, o, top)), 'concrete');
-  }
+    return { below: foot + 1.5, ring: ring.flatMap(([l, o]) => { const [x1, , z1] = corner(l, o, 0); return [x1, z1]; }) };
+  });
 }
 
 function drawArches(structure, deckY) {
@@ -74,7 +74,7 @@ function drawArches(structure, deckY) {
       structure.quad(...ring.flatMap(([x, , z]) => [x, y, z]), 'concrete');
       // As far as the arch is lower than a rider's head.
       const in1 = s ? -1 : 1, from = s - in1 * BASE[0], to = s + in1 * 3;
-      feet.push([[from, -TUBE], [from, TUBE], [to, TUBE], [to, -TUBE]].flatMap(([l, w]) => { const [x, , z] = at(f, l, o + w, 0); return [x, z]; }));
+      feet.push({ ring: [[from, -TUBE], [from, TUBE], [to, TUBE], [to, -TUBE]].flatMap(([l, w]) => { const [x, , z] = at(f, l, o + w, 0); return [x, z]; }) });
     }
   }
   for (let i = 1; i < HANGERS; i++) {

@@ -198,7 +198,7 @@ export default {
       for (const d of decks) if (!d.land && !!d.rail === rail && !PATHS.has(d.s.c) && d.s.c !== 'cycleway' && d.s.c !== 'motorway') for (const p of d.pts) { const e = Math.hypot(p.x - x, p.z - z); if (e < best) { best = e; y = p.y; } }
       return y;
     };
-    for (const ring of drawMarieholmSteel(structure, deckY, ground)) ctx.addCollider(Float64Array.from(ring), 'landmark');
+    for (const { ring, below } of drawMarieholmSteel(structure, deckY, ground)) ctx.addCollider(Float64Array.from(ring), below === undefined ? 'landmark' : 'railing', below);
     const kampe = drawKampe(kampeSides, structure);
     const vasa = drawVasa(vasaSides, structure), masts = vasa.places.filter((p) => p.mast);
     for (const ring of vasa.walls) ctx.addCollider(ring, 'landmark');
@@ -1394,7 +1394,7 @@ function supports(g, structure, columns, ground, segments, owned) {
       if (!c.off && distSqToSegment(c.x, c.z, p[i] / 10, -p[i + 1] / 10, p[i + 2] / 10, -p[i + 3] / 10) < r * r) c.off = true;
   }
   for (const c of found) {
-    if (c.off || inSteelBox(c.x, c.z)) continue;
+    if (c.off || inSteelBox(c.x, c.z, 6)) continue;
     const y0 = c.wet ? -DROP - 1 : ground(c.x, c.z) - 1;
     if (g.lift) { wedgePier(structure, c.b, y0, c.hw * 0.8); continue; }
     columns.push(c.x, y0, c.z, c.y - 1.2 - y0);

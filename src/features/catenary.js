@@ -65,12 +65,29 @@ function* build(ctx) {
     pts.forEach((p, i) => { if (i) m += Math.hypot(p.x - pts[i - 1].x, p.z - pts[i - 1].z); if (p.d <= 0) { from = Math.min(from, m); to = m; } });
     if (to - from > 1) covered.set(s, [from < 1 ? -1 : from, to + 1]);
   }
+  /** How many metres of a main-line track, from its first point, lie in a shed: no wire goes in there. */
+  const indoors = (xz) => {
+    let m = 0;
+    for (let i = 0; i + 3 < xz.length; i += 2) {
+      const dx = xz[i + 2] - xz[i], dz = xz[i + 3] - xz[i + 1], l = Math.hypot(dx, dz);
+      for (let d = 0.5; d < l; d++) {
+        const c = ctx.blockedAt(xz[i] + dx * d / l, xz[i + 1] + dz * d / l);
+        if (c?.kind !== 'building' || c.data?.mh) return m + d - 0.5;
+      }
+      m += l;
+    }
+    return m;
+  };
+  const backwards = (xz) => xz.map((_, i) => xz[xz.length - 2 - i + 2 * (i % 2)]);
   const tracks = [], trackGrid = new Grid(30);
   for (const s of segments) {
     if (s.t !== 'rail' || !GAP[s.c] || s.tu || (s.lv < 0 && s.c !== 'tram')) continue; // tram tracks below level 0 are mostly cuttings: core/tram-tunnels.js
     const xz = flatToXZArray(s.p), cum = [0];
     const hole = (s.lv < 0 && tunnelIn(xz)) || covered.get(s);
-    const tr = { xz, cum, cls: s.c, len: 0, sup: [], inTunnel: (d) => !!hole && d > hole[0] && d < hole[1] };
+    const [shed0, shed1] = s.c === 'standard_gauge' ? [indoors(xz), indoors(backwards(xz))] : [0, 0];
+    let whole = 0;
+    for (let i = 0; i + 3 < xz.length; i += 2) whole += Math.hypot(xz[i + 2] - xz[i], xz[i + 3] - xz[i + 1]);
+    const tr = { xz, cum, cls: s.c, len: 0, sup: [], inTunnel: (d) => (!!hole && d > hole[0] && d < hole[1]) || d < shed0 || d > whole - shed1 };
     for (let i = 0; i + 3 < xz.length; i += 2) {
       const ax = xz[i], az = xz[i + 1], bx = xz[i + 2], bz = xz[i + 3];
       const l = Math.hypot(bx - ax, bz - az);
