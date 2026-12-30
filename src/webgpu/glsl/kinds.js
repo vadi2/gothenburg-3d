@@ -120,6 +120,10 @@ fRound += (viewMatrix[1].xyz * tilt + right * (fract(id * 17.0) - 0.5)) * 0.025 
   ['day /= 1.0 + uNight * 5.0 * day.g;', [
     ['outgoingLight = totalEmissiveRadiance + mix(day, uHaze * street.rgb * paneMirror(V, normal), street.a) + uHaze * 0.012 * (1.0 - uNight);', 'if (vKind > 13.5) { outgoingLight *= mix(0.42, 1.0, uNight); gMirror = 1.0; gRough = 0.03; }'],
   ]],
+  // The wet bowl of a fountain: landmarks/fountain-bowl.js
+  ['float bowlOut', [
+    ['outgoingLight += airMirrored(R * mat3(viewMatrix), uHaze) * sheen;', 'gMirror = wet; gStraight = 0.02; gRough = mix(0.6, 0.08, wet);'],
+  ]],
   // Shop windows: the room behind (features/shops.js), lit by its own lamps.
   ['vec3 shopRoom()', [
     ['return mix(c, street, mirror);', 'gOwn = c; gMirror = 1.0; gRough = 0.03;\nreturn c * 0.35;'],

@@ -66,6 +66,7 @@ GROUND = {
     "yard between the tracks by Kruthusgatan": [(ASPHALT, [(1225, -705.7), (1241.4, -724), (1270.7, -760), (1275.4, -747), (1279, -743.6), (1285.7, -728), (1269.3, -720), (1245.7, -705), (1232, -695), (1229, -699)])],
     "car park east of Lilla Bommen": [(ASPHALT, [
         (125, -635), (125, -631), (132, -613), (138, -588), (143, -568), (148, -551), (155, -554), (170, -564), (186, -578), (182, -581), (168.6, -602), (159, -618), (150, -639), (137, -639)])],
+    "round the tracks between the grass and the roundabout on Första Långgatan": [(ASPHALT, [(-1216.5, 828), (-1208.5, 828), (-1207, 840.5), (-1216.5, 840.5)])],  # T10
 }
 # A shallow basin that lay empty in April, with sand in half of it; the map has a pond (x, z)
 NO_POND = [(-1145, 1543)]
