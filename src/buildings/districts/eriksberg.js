@@ -25,7 +25,7 @@ const copper = (u0, u1, v0, v1, h) => ({ ring: patch([-3057.1, -495.8], MILL_WAY
 const ridgeFrame = (corner, L, W, h) => {
   const way = [0.933, -0.36], cells = (u0, u1, v0, v1, rows) => ({ at: south(patch(corner, way, u0 * L, u1 * L, v0 * W, v1 * W)), skin: 'panel', walls: 0.12, rise: 0.1, rows, fill: 0.9 });
   return { style: LAMELLA, fresh: 1, plain: 1, walls: ['#dddcd6'], roof: 'flat', cap: '#dfe0dc', deck: ['#8d9499'], noPlant: 1,
-    tower: { ring: patch(corner, way, 0.55 * L, 0.73 * L, W - 0.3, W + 2.8), h, ground: 1, wall: '#dddcd6', cap: '#dfe0dc', deck: '#8d9499', noPlant: 1 },
+    tower: { ring: patch(corner, way, 0.55 * L, 0.73 * L, W - 0.3, W + 2.8), h, ground: 1, solid: 1, wall: '#dddcd6', cap: '#dfe0dc', deck: '#8d9499', noPlant: 1 },
     works: [cells(0.08, 0.49, 0.1, 0.42, 2), cells(0.51, 0.93, 0.1, 0.42, 2), cells(0.2, 0.75, 0.72, 0.86, 1)],
     art: [{ kind: 'gallery', to: [-0.36, -0.933], min: 20, frame: '#e4e4df', wood: '#a98a63', rail: '#c9ccc8', closed: [0.7, 0.76] }] };
 };
@@ -42,6 +42,9 @@ const hallsPale = { style: LAMELLA, fresh: 1, walls: ['#c3b8a6'], roof: 'flat' }
 const QUAY = { style: LAMELLA, fresh: 1, walls: ['#a0745c'], brick: 1, roof: 'hipped', pitch: 0.25, sheet: ['#4b5359'], balcony: { cols: ['#e2e4e2'], every: 3, min: 26 } };
 // The wide stack of balconies on the south side of a point house.
 const POINT = { style: LAMELLA, fresh: 1, plain: 1, walls: ['#dcdcd8'] }, POINT_RAILS = { cols: ['#e6e2da'], every: 1, wide: 1, from: 0, at: [0.4, 0.6], min: 13, to: [0, -1] };
+/** The narrow wing on the west side of each, which the map leaves out: a storey lower, with a terrace on top. From x0 to x1 and y0 to y1, x1 inside the wall of the house. */
+const westWing = (x0, x1, y0, y1, h) => ({ ring: [x0, y0, x1, y0, x1, y1, x0, y1], h, ground: 1, solid: 1, wall: POINT.walls[0], cap: '#dcdcd8', deck: '#a58f78', noPlant: 1 });
+const WEST_WINGS = [westWing(-2718.2, -2715.4, -450.4, -444.6, 17.4), westWing(-2727.3, -2724.6, -489.5, -483.7, 17.4), westWing(-2758.1, -2755.4, -489.9, -484, 17.2), westWing(-2750, -2747.3, -450.3, -444.5, 17.1)];
 export const LOOKS = {
   millLong: mill([-3057.1, -495.8], 32, { top: 30.8, more: [
     copper(34.2, 40.7, 8.4, 14.9, 35.1), copper(35.4, 39.8, 9.2, 14.2, 38.9), // the copper tower, flush with the wall to the yard
@@ -75,7 +78,7 @@ export const LOOKS = {
   shaftOffice: { style: MODERN, walls: ['#99705a'], brick: 1, seed: 140, roof: 'hipped', pitch: 0.12, sheet: ['#4d555a'], works: SHAFT_ROOF,
     tower: { ring: [-3060.4, -635.1, -3053.4, -633.3, -3055.4, -625.5, -3062.4, -627.3], h: 23, wall: '#99705a', brick: 1, cap: '#4d555a', noPlant: 1, tent: { rise: 1.4, sheet: '#4d555a', over: 0.45 } } },
   // White houses in the green: four under low dark pyramids, their wings a storey lower with a terrace on top; five under white flat roofs on a foot of brick.
-  ...Object.fromEntries(POINT_ROOF.map((works, i) => [`pointGrey${i}`, { ...POINT, roof: 'hipped', pitch: 0.2, sheet: ['#565d63'], works, balcony: POINT_RAILS }])),
+  ...Object.fromEntries(POINT_ROOF.map((works, i) => [`pointGrey${i}`, { ...POINT, roof: 'hipped', pitch: 0.2, sheet: ['#565d63'], works, tower: WEST_WINGS[i], balcony: POINT_RAILS }])),
   pointWing: { ...POINT, roof: 'flat', cap: '#dcdcd8', deck: ['#a58f78'], noPlant: 1 },
   // White with two arms: balconies along the street to the west, terraces and a garden in the corner between the arms.
   armsHouse: { ...POINT, roof: 'flat', cap: '#e2e2de', deck: ['#62686c'], noPlant: 1, works: ARMS_ROOF, overlook: 1, balcony: { cols: ['#e4e4e0'], every: 1, wide: 1, min: 30, to: [-0.94, 0.35] } },
@@ -113,7 +116,7 @@ const HOUSES = [
   ...[[-2951.2, -640.4], [-2964.5, -645.9], [-2986, -657.6], [-2997.7, -664.1]].map(([x, y]) => [x, y, 'quayBay']), [-2688, -551, 'quayBrick'],
   [-3076, -597, 'quayUmber'], [-3045, -649, 'shaftOffice'],
   [-2709, -452, 'pointGrey0'], [-2718, -490, 'pointGrey1'], [-2748, -491, 'pointGrey2'], [-2740, -451, 'pointGrey3'],
-  ...[[-2700, -447], [-2717, -447.5], [-2708, -487], [-2726, -487], [-2739, -487], [-2757, -487], [-2731, -447], [-2749, -447.5]].map(([x, y]) => [x, y, 'pointWing']),
+  ...[[-2700, -447], [-2708, -487], [-2739, -487], [-2731, -447]].map(([x, y]) => [x, y, 'pointWing']),
   [-2985, -535, 'armsHouse'], [-2984, -550, 'armsTerrace'], [-2987, -558, 'armsLow'],
   [-2739, -416, 'pointFoot'], [-2700, -416, 'pointFoot'], [-2671, -387, 'pointFoot'], [-2706, -370, 'pointFoot'], [-2743, -369, 'pointFoot'],
   [-3020, -511, 'hallsTower'], [-3032, -480, 'hallsRed'], [-3012, -458, 'hallsRed'], [-3001, -470, 'hallsTerrace'],

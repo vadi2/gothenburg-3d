@@ -2,6 +2,7 @@
 // and what is laid on a roof lies on that roof. No browser or build needed: node tests/eriksberg-homes.mjs
 import { readFileSync } from 'node:fs';
 import { LOOKS, settle } from '../src/buildings/districts/eriksberg.js';
+import { groundParts } from '../src/buildings/ground-parts.js';
 import { pointInRing } from '../src/core/geo.js';
 import { openCity, readLayer } from './lib/sense.mjs';
 
@@ -12,7 +13,7 @@ settle(buildings);
 
 const corners = (flat, k) => Array.from({ length: flat.length / 2 }, (_, i) => [flat[2 * i] * k, flat[2 * i + 1] * k]);
 const middle = (points) => [0, 1].map((o) => points.reduce((a, p) => a + p[o] / points.length, 0));
-const counted = JSON.parse(readFileSync('pipeline/storeys.json', 'utf8'));
+const counted = JSON.parse(readFileSync(`${process.env.PIPELINE ?? 'pipeline'}/storeys.json`, 'utf8'));
 /** The floors that pack.py gives a house: those noted within a metre of the middle of the box round its outline. */
 const floorsOf = ({ r: [ring] }) => {
   const [x, y] = [0, 1].map((o) => { const all = ring.filter((_, i) => i % 2 === o); return (Math.min(...all) + Math.max(...all)) / 2; });
@@ -21,7 +22,7 @@ const floorsOf = ({ r: [ring] }) => {
 
 // The names of the looks, how many houses have each, and their height to the eaves in metres, from and to.
 // Last, their floors and how many pieces lie on the roof of each.
-const PARTS = [[/^pointGrey/, 4, 19.5, 20.5, 7, 2], [/^pointWing$/, 8, 17, 17.5, 6, 0], [/^armsHouse$/, 1, 21, 23, 7, 6], [/^armsTerrace$/, 1, 12, 13, 4, 4], [/^armsLow$/, 1, 3, 4, 0, 0], [/^quay(West|Middle)$/, 2, 15, 16, 5, 4], [/^quayBay$/, 4, 12.5, 13.5, 4, 0]];
+const PARTS = [[/^pointGrey/, 4, 19.5, 20.5, 7, 2], [/^pointWing$/, 4, 17, 17.5, 6, 0], [/^armsHouse$/, 1, 21, 23, 7, 6], [/^armsTerrace$/, 1, 12, 13, 4, 4], [/^armsLow$/, 1, 3, 4, 0, 0], [/^quay(West|Middle)$/, 2, 15, 16, 5, 4], [/^quayBay$/, 4, 12.5, 13.5, 4, 0]];
 const parts = PARTS.map(([look, count, from, to, floors, pieces]) => {
   const found = buildings.filter((b) => look.test(b.look ?? ''));
   check(`${look.source}: all there, as high as they are`, found.length === count && found.every((b) => b.h >= from * 10 && b.h <= to * 10), `${found.length} of ${count}, ${found.map((b) => b.h / 10).join(' ')} m`);
@@ -29,6 +30,11 @@ const parts = PARTS.map(([look, count, from, to, floors, pieces]) => {
   check(`${look.source}: pieces on the roof`, found.every((b) => (LOOKS[b.look].works?.length ?? 0) === pieces), `${pieces} each`);
   return found;
 }).flat();
+// The narrow western wings of the four point houses are drawn by the look of the house, and the bike is stopped there as by any wall.
+const bodies = parts.filter((b) => /^pointGrey/.test(b.look)), wings = bodies.flatMap(groundParts);
+check('western wings: one to a house, a storey under its eaves', wings.length === 4 && wings.every((w, i) => bodies[i].h - w.h === 28), `${wings.map((w) => w.h / 10).join(' ')} m`);
+const loose = wings.filter((w, i) => { const c = corners(w.r[0], 1); return c.filter(([x, y]) => pointInRing(x, y, bodies[i].r[0])).length !== 2; });
+check('western wings: their inner end in the wall of the house', !loose.length, `${loose.length} loose`);
 
 const rings = parts.map((b) => corners(b.r[0], 0.1));
 const flats = rings.map((r) => r.flat()), twice = new Set();
