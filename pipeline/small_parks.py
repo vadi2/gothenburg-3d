@@ -149,10 +149,15 @@ THICKETS = [
     [(-1800, 1052), (-1778, 1056), (-1788, 1070), (-1798, 1086), (-1810, 1074)],
 ]
 STEMS = 3.6  # m between two bushes in them
-# Low thin wood where canopy.py sees nothing, on the hill by Sannegårdshamnen: its top, and the rock on its south-western side. (m between two stems, outline)
+TIP = [(-3208, 458), (-3185, 450), (-3156, 455), (-3150, 475), (-3155, 500), (-3166, 514), (-3190, 527), (-3208, 527), (-3216, 510), (-3216, 480)]  # the southern tip of Bratteråsberget
+# Low thin wood where canopy.py sees nothing, on the hill by Sannegårdshamnen: its top, and the rock on its south-western side; and on TIP. (m between two stems, outline)
 THIN = [
     (5.5, [(-2650, 262), (-2620, 238), (-2592, 240), (-2573, 276), (-2547, 300), (-2532, 332), (-2518, 372), (-2516, 420), (-2532, 470), (-2545, 498), (-2572, 498), (-2572, 430), (-2582, 392), (-2598, 370), (-2628, 362), (-2640, 330), (-2652, 300)]),
     (9, [(-2632, 366), (-2616, 361), (-2599, 370), (-2582, 392), (-2572, 430), (-2572, 498), (-2612, 500), (-2622, 470), (-2616, 446), (-2632, 425)]),
+    (7, TIP),
+    # under the tall trees between Trädgårdsföreningen and Nya Allén, where the lawn could be seen from the street
+    (6, [(600, 214), (618, 203), (621, 215), (612, 240), (597, 271), (592, 264), (596, 240), (598, 226)]),
+    (8, [(625, 118), (636, 118), (637, 163), (632, 194), (624, 205), (621, 197), (625, 165)]),
 ]
 ROUGH = [(-1984, -499), (-1978, -512), (-1960, -522), (-1900, -521), (-1822, -529), (-1822, -492), (-1900, -484), (-1984, -478)]  # long dry grass between the motorway and the port railway below Ramberget
 UNMOWN = 12  # src/core/landuse-mesh.js
@@ -212,11 +217,16 @@ FIELD = [
     [(-1898, 2843), (-1889, 2841), (-1886, 2843.4), (-1884, 2849), (-1880.4, 2855), (-1880, 2864), (-1883, 2872), (-1889, 2877), (-1896.4, 2877.6), (-1899.4, 2878.4), (-1906, 2876), (-1912, 2868), (-1912.4, 2856), (-1908, 2850), (-1903, 2845)],
     [(-1857, 2834), (-1846, 2834), (-1845.6, 2824), (-1850, 2823.4), (-1857, 2825)],
 ]
+KNOLL = [(-2077, 1580), (-2068, 1572), (-2050, 1564), (-2045, 1568), (-2039, 1583), (-2034, 1593), (-2044, 1596), (-2052, 1592), (-2060, 1598), (-2068, 1596)]  # bare rock and brown grass in the court of Borgen
 GRAVEL_PATHS = {(12686, -2719)}  # asphalt in the map: the eastern avenue to Stora Katrinelund, by where it begins
 STARTS = {(-18932, -28533): (-18872, -28436), (-19003, -28665): (-18980, -28765)}  # two paths ran on into the western round place: their first point in the map, and now
 DOGS = [(-1756, 2027), (-1746, 2027), (-1756, 2050)]  # in both halves of the dog park by Slottsskogsvallen's pitches: gravel, not lawn
+# Liseberg: a planted strip of 1.7 m between the lawns and the main walk, by the outer edge of each, and the round bed at its beginning. Its hedge: src/yards/liseberg-beds.js
+WALK_BEDS = [[(1424.5, 1158.4), (1432.4, 1158.9), (1434.4, 1161.8), (1445.4, 1164.9), (1453.4, 1180.6), (1464.4, 1198.5), (1468.4, 1206.5)], [(1473, 1215), (1479.2, 1227.5)]]
+SOWN = [shapely.LineString(p).buffer(1.7, single_sided=True, join_style="mitre").exterior.coords[:-1] for p in WALK_BEDS] + [shapely.Point(1428.4, 1165.4).buffer(4, 5).exterior.coords[:-1]]
 KINDS = {  # trees that are something else than the photo made of them, or that it did not find: a Lombardy poplar some 20 m high, by its shadow, and in Azaleadalen low evergreen bushes, by the heights of canopy.py
     "poplar": [(-1901.2, 2289.2)],
+    "birch": [(-2051.6, 1567.2), (-2046.4, 1574), (-2042.4, 1582.8), (-2038.4, 1590.8), (-2069.6, 1577.2), (-2066, 1590)],  # in the court of Borgen
     # Crowns on the castle hill at Klippan, off the photo of 2021
     "broad": [(-3557.6, 1900), (-3553.6, 1888), (-3548.8, 1893.2), (-3566, 1908), (-3536, 1897.2), (-3540, 1906), (-3526.4, 1890.8), (-3528.4, 1900), (-3531.6, 1917.2), (-3529.2, 1924), (-3536, 1942.4), (-3554, 1935.2)],
     # Dark conifers in a row, off the photo and the heights: along the west of Västra kyrkogården, and by Storatorpsvägen.
@@ -278,7 +288,7 @@ def main(raw="data-raw", data="public/data"):
         if not o:
             raise SystemExit(f"no playground begins at {corner}, nor at its new outline")
         o |= {"r": [flat(shape)]} if shape else {"c": "grass"}
-    new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND, *FJARDING, *CRUSHED, *YARDS, *BOTANISKA]
+    new = [("gravel", TRIANGLE, basin), ("gravel", LABYRINTH), ("gravel", COURT), ("gravel", YARD), ("grass", LAWN), *GROUND, *FJARDING, *CRUSHED, *YARDS, *BOTANISKA, *(("flowerbed", p) for p in SOWN)]
     ours = [{"r": [flat(p), *holes], "c": c, "new": 1} for c, p, *holes in new]
     in_rings = lambda p: RINGS[0] < p[0] / 10 < RINGS[2] and RINGS[1] < -p[1] / 10 < RINGS[3]
     ours += [{"r": [flat(shapely.Point(at).buffer(r, 6).exterior.coords[:-1])], "c": "gravel", "yard": 9, "new": 1} for at, r in ROUNDS]
@@ -339,7 +349,7 @@ def main(raw="data-raw", data="public/data"):
     known = {q for here in stands.values() for q in here}
     stands["scrub"] += [q for step, p in [(STEMS, p) for p in THICKETS] + THIN for q in bushes(ring(p), step) if q not in known]
     layer["trees"] = {kind: [v for q in here for v in q] for kind, here in stands.items()}
-    layer["groves"] += [w for p in THICKETS + BELTS if (w := {"r": [flat(p)]}) not in layer["groves"]]  # brown leaves on the ground, not lawn
+    layer["groves"] += [w for p in THICKETS + BELTS + [TIP, KNOLL] if (w := {"r": [flat(p)]}) not in layer["groves"]]  # brown leaves on the ground, not lawn
     for name, points in WOODS.items():
         wood = ring(points)
         near = [g for w in layer["woods"] if (g := outline(w["r"])).dwithin(wood, 1) and not g.equals_exact(wood, 0.1)]
