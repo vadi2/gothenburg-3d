@@ -4,7 +4,7 @@ Read off the city's aerial photos of April 2025 and of 2021 (Ortofoto, CC0, most
 **Seen** unless marked (a) = assumed. Places in metres, x east, z south, good to about half a metre on the ground and to about 3 m on roofs, as tall houses lean in the photos. Colours are those of
 2025 in sun, paler than from the ground. Shadows fall north in 2025 and north-east in 2021. Other places read the same way: [The cathedral, the station, the museum](cathedral-station-museum-from-above.md).
 
-## Linnégatan 23 to 33 and the row behind: eleven roofs (-945,1280; row 224)
+## Linnégatan 23 to 33 and the row behind: eleven roofs (-945,1280; row 224, fixed since)
 Game: -880,1250 from 224 m up, straight down. The fronts are described in [Linnégatan](linnegatan.md).
 
 **Real: brown, red, salmon, rust, mint, house by house, over a narrow yard. In the game: nearly all of them the same red sheet.** Each house ends in a dark fire wall.
@@ -28,7 +28,7 @@ Game: -880,1250 from 224 m up, straight down. The fronts are described in [Linn�
 
 Between the two rows lies a yard 5 to 8 m wide with paving, a lawn and low roofs.
 
-## Löjtnanten and Kaptenen in Haga (-646,928 and -585,945; row 225)
+## Löjtnanten and Kaptenen in Haga (-646,928 and -585,945; row 225, fixed since)
 Game: -620,900 from 224 m up, straight down; -637,947 from 45 m up facing yaw 0, pitch -75. The fronts are in [Haga](haga.md).
 
 - **Löjtnanten's roof has one colour, though not one material** (tiles on the wings, sheet on the corners: [Haga](haga.md)): muted red-brown, `#cd8e7c` on the east wing, `#b68670` on the west, the four raised corners like the rest. *Game*: the materials are right, the tiles too orange and the corners too pink.
@@ -48,7 +48,7 @@ Game: -790,1930 from 30 m up facing yaw 325; -851,1880 from 224 m up, straight d
 - Lawn is right in one place only: a wedge of about 19 x 11 m by the tram stop (x -864 to -845, z 1884 to 1895), and in 2021 a second one south-east of it, now a small building with paving round it.
 - The red cycle crossings lie as in the game.
 
-## The English church (-297,568; row 227)
+## The English church (-297,568; row 227, fixed since)
 Game: -262,540 from 30 m up facing yaw 235; -282,545 facing yaw 215.
 
 - **The roof is grey**, in 2021 and in 2025: pale grey sheet with thin seams in the sun, `#b2bcbe`, blue-black in shade, `#2c333d`, with pale ridges round the choir. *Game*: grey sheet since 30 December (T40), the spires green. The little spires on the west
@@ -58,11 +58,11 @@ Game: -262,540 from 30 m up facing yaw 235; -282,545 facing yaw 215.
 - **Gegerfeltska villan's roof** is pale: near-white in 2021, `#c3c8cc` to `#d3d8dc`, pale blue-green in 2025, `#bacac9`, when a scaffold with white cloth stood round the house. *Game*: blue-grey.
 
 ## Kungsladugårdsskolan (-2700,2480; row 228)
-**Built (T39)**: the copper boxes, the yard's grey ground with its hedges, play strip and frame, worn earth behind the trees. Left: the mounds and play places there. "Game" below is the state before.
+**Built (T39)**: the copper boxes, the yard's grey ground with its hedges and play strip, worn earth behind the trees. Left: the mounds and play places there, the pale parts of the roof, the strip's red-brown colour, the round frame. "Game" below is the state before.
 
 Game: -2650,2500 from 224 m up, straight down; -2640,2560 from 45 m up facing yaw 310. For the school itself see [Playgrounds and small places](playgrounds-and-small-places.md).
 
-- **The roof is a set of gables, not a lid**: dark blue-grey slate on the outer sides, `#142a37` in shade, paler to the yard, `#929c9d`. The high north-west wing has a hipped roof of its own with a long low strip along it.
+- **The roof is a set of gables, not a lid**: dark blue-grey slate, `#142a37` in shade, `#63747c` in sun, and pale grey parts (sheet, a), `#a8b3b3` to `#c7c9bc` in sun: the north wing's slope to the yard, the low strip along the north-west wing's yard side, the street side of the south-west wing. The high north-west wing has a hipped roof of its own with a long low strip along it.
   About twenty **mint green copper boxes** (vents and hatches) sit along the ridges and eaves. *Game*: plain dark hipped roofs of one tone, one turret, no boxes.
 - **The yard is pale grey asphalt**, `#b3aeaa`, not sand. In it: a many-sided place about 19 m across with low walls or hedges on two sides and a round wooden frame of 5 m in it, middle (-2698,2471); a strip of red-brown rubber 40 x 6 m with things to
   climb on, from (-2699,2506) to (-2670,2474); a few thin trees in a row at (-2716,2490) and a round bed of 9 m with a ring of logs (-2714,2507). *Game*: pink-beige sand with some playthings, thin trees and a curved path of slabs; of the ground, only the grey wedge of asphalt along the south-east side is right.
@@ -70,8 +70,8 @@ Game: -2650,2500 from 224 m up, straight down; -2640,2560 from 45 m up facing ya
 - **Between yard and car park no lawn**: behind a row of eight or nine tall trees about 8 m apart worn earth and sand with natural play places, mounds and bushes (-2668 to -2640, 2508 to 2540). *Game*: the row of trees stands there; the ground under and behind it is mown lawn without mounds or play places.
 - On its south-west side two small fields of green artificial turf with play things, (-2734,2538) and (-2727,2549).
 
-## The block at Sannaplan, with the yard like a triangle (-2945,2575; row 229)
-**Built (T39)**: pale walls, twelve dormers to the yard, whose places the city's survey gives, and five to the streets. Left: fire walls, dark sheet on the chimneys, the small gardens (T42). "Game" below is the state before.
+## The block at Sannaplan, with the yard like a triangle (-2945,2575; row 229, fixed since)
+**Built (T39)**: pale walls, twelve dormers to the yard, whose places the city's survey gives, and five to the streets. The small gardens have their hedges (#2705). Left: fire walls, dark sheet on the chimneys. "Game" below is the state before.
 
 Game: -2900,2630 from 30 m up facing yaw 315; -3012,2592 from 224 m up, straight down.
 
@@ -85,14 +85,14 @@ Game: -2900,2630 from 30 m up facing yaw 315; -3012,2592 from 224 m up, straight
 ## Roof by roof from Linnégatan to Hjorthagsgatan (rows 270 to 273)
 x -1940 to -740, z 680 to 1960, 339 roofs and the ground between them, set beside the photos of 2025 and 2021. Standard, 12:00 and 13:00, on 0ec4ffc28 and 122a33f70. **The colours of the roofs are nearly all right here**, much more so than in the [inner city](roofs-inner-city.md); what is left is shape and ground.
 
-**Henriksberg on Stigbergsliden (-1814,832; row 270).** Game: -1812,832 from 60 m up, straight down; from the street a pale box. One flat mint lid with a rim and three grey boxes. **Real: green sheet on several levels** (`#bcd3c3` in 2025):
+**Henriksberg on Stigbergsliden (-1814,832; row 270, fixed since #2703).** Game before that: -1812,832 from 60 m up, straight down; from the street a pale box. One flat mint lid with a rim and three grey boxes. **Real: green sheet on several levels** (`#bcd3c3` in 2025):
 - in the north-west corner a **block of its own, about 15 x 10 m**, higher than the rest, its western side rounded;
 - east of it, in the north-east corner, a **roof terrace, about 13 x 9 m**, full of tables and benches on a pale floor;
 - south of the terrace, turned about 30 degrees, a second raised block of about 11 x 7 m;
 - between them and the street a broad middle part with a low raised piece, vents and hatches; a dark sunken strip of about 12 x 3 m behind the north-western block; along the street a slope of about 5 m with a wide round-topped hood over the entrance (a);
 - on the river side a tall front with a row of posts along its top; it lies in shade in 2025 and cannot be seen in 2021, so its material cannot be told from above; the city museum's programme says glazed (w, [found/t39.md](../found/t39.md)).
 
-**The yard of the block of 1968 on Linnégatan (-838,1301; row 271).** The block itself is right, felt, copper and the yellow-beige hill wing included.
+**The yard of the block of 1968 on Linnégatan (-838,1301; row 271, fixed since #2705; *Game* is how it was).** The block itself is right, felt, copper and the yellow-beige hill wing included.
 - *Game*: **the ground of the upper yard stops short of the wall that holds it**: a ragged black gap up to 2 m wide runs along the wall from about (-854,1272) to (-848,1305), and one looks down into it. Game: -846,1312 from 6 m up facing yaw 345; -840,1290 from 12 m up facing yaw 265.
 - *Game*: lawn with loops of paths and terraces of stones. **Real: grey gravel nearly everywhere** (`#9d9a92`, 2021 `#c0bfbb`), in the northern half long narrow planted beds in its middle, in the southern half one rectangular lawn, about 12 x 25 m, middle about (-838,1318), and beds with shrubs east of it; a pale shed on the eastern side at (-822,1298).
 
@@ -109,7 +109,7 @@ Trees stand all over it, the largest in the north at about (-1192,1064); their c
 | Nursery in the yard of Linnégatan's southern block (-794,1544) | Pale green sheet **sloping to all eight sides**, four small dark hatches round the top; south of it a paved court of about 16 x 13 m, `#a9a19a`, on the same axis | A gable roof over the eight-sided red house, brick chimney; sand, lawn and slabs before it |
 | Sjömanskyrkan, eastern wing (-1900,839) | Green sheet like the hall, `#90c0af`, a low ridge and a small raised piece in the north-east corner | Grey felt in strips |
 | Yard house in Olivedal (-986,1321), eastern part | A strip of **grey sheet** about 6 m deep, x -988 to -970, joined to the grey roof on the street; in 2025 it runs on, narrower, along the southern foot of the red roof to about x -998 | Red as far as the street house |
-| Yard behind Jungmansgatan (-1226,1750) | An **even grey** strip 10 to 12 m wide along the house, `#a29d96`: asphalt or fine grey gravel (a). T42 read it as gravel (`pipeline/seen_ground.py`); it is the colour that is off | Pale blotchy sand |
+| **Built (T42, #2705)**: yard behind Jungmansgatan (-1226,1750) | An **even grey** strip 10 to 12 m wide along the house, `#a29d96`: asphalt or fine grey gravel (a). T42 read it as gravel (`pipeline/seen_ground.py`); it is the colour that is off | Pale blotchy sand |
 | Slope west of Hjorthagsgatan (-1732,1490) | Trees and bare rock up to about 3 m from the house | A lawn about 15 m wide with low plants between house and trees |
 
 Not judged, building work in one of the two years: Masthuggskajen (-1080,766), the lawn at Stigbergsliden's foot (-1600,863), the house at (-776,1608).
