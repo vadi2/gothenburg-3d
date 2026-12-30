@@ -104,6 +104,7 @@ const SURFACES = {
   darkturf: ['#505f4c', LAWN, '#e4e6de', 0.9], // yards/care-home-court.js
   blueturf: ['#3b679d', LAWN, '#e4e6de', 0.9], // padel at (-4421,210)
   trodden: ['#5b564a', SOIL, '#ffffff', 0], slate: ['#51575a', ASPHALT, '#ffffff', 0], paleturf: ['#6c8563', LAWN, '#e4e6de', 0.9], // yards/slottsskogen-ground.js; paleturf: pitch_looks.py too
+  plikta: ['#877b73', GRAVEL, '#ffffff', 0], playsand: ['#a08a70', SOIL, '#ffffff', 0], pathstone: ['#9c9480', ASPHALT, '#ffffff', 0], lilac: ['#868793', ASPHALT, '#ffffff', 0], lagoon: ['#5f8d95', ASPHALT, '#ffffff', 0], // Plikta: yards/slottsskogen-ground.js
   darkbark: ['#66493c', SOIL, '#ffffff', 0], // yards/lindholmstorget.js
   yellow: ['#c9a035', ASPHALT, '#ffffff', 0], // soft ground under swings: yards/hogsbo-grounds.js
   bluecourt: ['#24709f', ASPHALT, '#e8ecec', 0.9], courtgreen: ['#647261', ASPHALT, '#ffffff', 0], // tennis at (-4153,479), and round it

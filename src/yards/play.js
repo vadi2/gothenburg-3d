@@ -10,7 +10,7 @@ import { nurseryThings, skarPlay } from './skar-play.js';
 import { biskopNorthPlay } from './biskop-north-play.js';
 import { skalltorpPlay } from './skalltorp-play.js';
 import { slattaPlay } from './slatta-damm-play.js';
-import { lundbySchoolPlay } from './lundby-school-yard.js';
+import { lundbySchoolPlay, preschoolOutline } from './lundby-school-yard.js';
 import { kalltorpNursery, kalltorpPlay } from './kalltorp-play.js';
 import { karralundPlay } from './karralund-play.js';
 import { grimmeredPlay } from './grimmered-grounds.js';
@@ -65,7 +65,7 @@ export function* placePlay(ctx, landuse) {
   const areas = landuse.filter((a) => a.c === 'playground').concat(landuse.filter((a) => a.c === 'kindergarten'));
   const sandy = trodden(landuse), fences = new Map(), lines = new Grid(8);
   for (const a of areas) {
-    const fence = a.c === 'kindergarten' ? yield* fenceRound(ctx, flatToXZArray(a.r[0]), inDoorway) : null;
+    const fence = a.c === 'kindergarten' ? yield* fenceRound(ctx, preschoolOutline(flatToXZArray(a.r[0])), inDoorway) : null;
     if (!fence) continue;
     fences.set(a, fence);
     for (const p of fenceBars(fence)) lines.insert(p, p.x, p.z, p.x, p.z);

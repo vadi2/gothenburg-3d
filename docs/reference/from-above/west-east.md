@@ -131,7 +131,7 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-4045, 3098) 280 x 4 m: in the game nothing stands between tram and motorway; in the photo a long wall or screen with a sharp black shadow runs all along, from about -4150,3190 to -3930,3010.
 - (-3985, 3000) 30 x 60 m: in the game the street bends with kerbs and lawn wedges and a hooked lane at the tram loop; in the photo one broad asphalt surface, about 25 m wide, up to the tram loop.
 
-## T39: Majorna, Masthugget, Kungsladugård (20)
+## T39: Majorna, Masthugget, Kungsladugård (17)
 - **(-3880, 990)** 60 x 70 m: in the game the school yard is a lawn with one thin path; in the photo it is paved in pink and grey, with a round seating ring, play equipment and a fenced green play court.
 - **(-3738, 1412)** 55 x 28 m: in the game the Färjenäs waterfront is a waste of scrubby earth with a patch of slabs; in the photo a pink paved terrace with stone benches along the edge and two square planted gardens with pavilions.
 - **(-3425, 2445)** 30 x 55 m: in the game a plain lawn with a few stone blots on the slope; in the photo a big cut in the rock with stepped concrete, walls, stairs and a paved place at the foot.
@@ -144,14 +144,11 @@ Delete a line in the pull request that repairs it, and this file when it is empt
 - (-2482, 1250) 25 x 22 m: in the game the villa has a crumpled grey fan of roof planes; in the photo a hipped dark grey roof with bays, dormers and a tower.
 - (-3535, 1895) 32 x 30 m: in the game the ruin of Älvsborg castle has a closed grey ribbed roof; in the photo grey too but smooth and without edges.
 - (-3530, 2375) 20 x 60 m: the care home lacks the narrow terrace with plants, one floor lower, along the yard side.
-- (-3474, 1900) 28 x 28 m: in the game the house has a brown gable roof with four odd big dormers like boxes; in the photo a flat dark roof with glass and plant, and a small brown strip on the south side.
 - (-3375, 2210) 70 x 60 m: in the game a nearly empty slab field; in the photo a yard with three low sheds, stacks of stone, machines and about 20 cars south and east of the red-roofed house (materials yard, perhaps temporary).
-- (-3182, 2288) 40 x 50 m: in the game lawn with a clump of bushes beside the house at the corner; in the photo a terraced garden with stone walls, stairs and raised beds, and asphalt round the house.
 - (-2850, 1870) 50 x 50 m: in the game the round yard between the houses is a lawn with a few flat grey spots; in the photo a rough knoll of bare rock with trees.
 - (-3963, 2430) 15 x 60 m: gravel and cars are there now, but a road with high kerbs still crosses them in a sharp bend; in the photo the gravel car park is open, 10 to 15 m wide and 60 m long, among trees.
 - (-3060, 2480) 30 x 90 m: in the game a flat lawn with clean grey rock spots; in the photo a rough wooded rock ridge beside the school.
 - (-2280, 2850) 250 x 280 m: in the game the gardens of the terraces and villas are one shared lawn with a path through the middle; in the photo each has its own hedge, beds, trees and terrace.
-- (-2555, 3385) 40 x 100 m: in the game the tall part of the care home has one level roof; in the photo a higher middle 15 m wide with lower strips on both sides.
 
 ## T41: Gamlestaden, Bagaregården, Lunden (30)
 - **(2290, -1950)** 110 x 130 m: in the game a dark roof with some 60 separate white boxes in a grid; in the photo a light blue-grey continuous sawtooth roof, plain and flat in the north-east.

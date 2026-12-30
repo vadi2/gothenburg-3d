@@ -19,7 +19,7 @@ https://bebyggelseregistret.raa.se; (p) photographs of 2007 to 2014 found by add
 |---|---|---|
 | Magasinsgatan 6 (-280,250), insurance office, V Bäckman 1927 (r) | Yellow brick over a grey stone floor with round arches, brackets, copper roof (p) | |
 | Drottninggatan 3 / Magasinsgatan 8 (-283,285) | Pale yellow banded plaster over grey rusticated arches (p) | |
-| The old storehouse at Drottninggatan (-318,250) | Roughcast in brown-grey, smooth pale corners, rows of half-round dormers in red sheet (p) | The glass over its yard is not built |
+| The old storehouse at Drottninggatan (-318,250) | Roughcast in brown-grey, smooth pale corners, rows of half-round dormers in red sheet (p) | The glass over its yard is built; the outer slopes should be orange-brown tiles, not red sheet: [Roofs in the inner city](roofs-inner-city.md) |
 | Magasinsgatan 3 (-316,276 to -322,296), T Svanberg 1937 (r) | Smooth white plaster in steps of two to seven floors, wide windows (p) | |
 | (-317,320) and (-314,378) | | Wall colours come from a narrow strip in one photo |
 | Kaserntorget 6 (-296,472), D Gip 1940 (r) | Bands of windows, top floor set back (o) | Plaster colour |

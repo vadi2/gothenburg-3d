@@ -13,5 +13,6 @@ them with a path of gravel through it. 17 trees planted with the school: the sur
 ways between them. The ground rises by 0.9 m from the first row to the last. The stage's roof is 17 m wide in front and 12 behind, 4.7 m high in front and 3.2 behind. Behind it a low house. *Guessed:* walls and floor of the stage, legs of the benches.
 
 **The preschool at Sockenvägen, (-2252, -1857).** In the angle of the house pale slabs, sand, a soft green patch; west of two dark sheds slabs with a pit of sand in a low edge of timber, and artificial turf.
+The map's outline of the preschool ends in the middle of that pit; the yard goes on to the low wall at the foot of the wood (`preschoolOutline`). *Guessed:* that its fence stands just behind the wall.
 
 **Västanvindsgatan 8, 10, 12 and 14.** Brown tiles with one row of large flat dormers on each side: 6 + 8, 4 + 4, 4 + 5, 4 + 4. Sheet in orange-brown; that of number 10 is paler and pink. Most are 4 to 5.5 m wide.

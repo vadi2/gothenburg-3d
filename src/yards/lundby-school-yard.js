@@ -38,5 +38,11 @@ const PLACES = [
 /** Low fences of timber round the western pit, open in the south. */
 const PIT = [0.5, [[[-2280.6, -1867.8], [-2275.3, -1871.7]], [[-2275.3, -1871.7], [-2271.3, -1867.8]], [[-2271.3, -1867.8], [-2272.2, -1863.3]], [[-2280.6, -1867.8], [-2280.3, -1864.4]]]];
 
+// The preschool on the map ends in the middle of its western pit. The yard goes on to the low wall at the foot of the wood, and so does its fence, which was put just behind the wall by guess: it does not show from above.
+const MAPPED = [-2217.9, -1882.2]; // where its outline on the map starts
+const TO_WALL = [[-2217.9, -1882.2], [-2220.8, -1843.6], [-2284.7, -1846.5], [-2285.5, -1848.6], [-2282, -1851.4], [-2285.4, -1860.7], [-2282.1, -1868], [-2271.5, -1880.5], [-2267.2, -1883.5], [-2265, -1885], [-2261.4, -1885.1]].flat();
+/** The outline the fence of a preschool follows: the map's, or for this one the real one. ring: [x0, z0, x1, z1, ...]. */
+export const preschoolOutline = (ring) => (Math.hypot(ring[0] - MAPPED[0], ring[1] - MAPPED[1]) < 0.3 ? TO_WALL : ring);
+
 /** The yards as places for placePlay(). */
 export const lundbySchoolPlay = (ctx) => [...placesOf(ctx, PLACES), fencePlace(-2276, -1867, 8, PIT)];
