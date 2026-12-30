@@ -19,7 +19,8 @@ export default {
   init(ctx) {
     if (!ctx.outskirtsBuilding || !ctx.trams) return;
     ctx.later('far-tunnels', async ({ add, until }) => {
-      await until(() => !ctx.outskirtsBuilding && ctx.stats.beyondRails);
+      await until(() => !ctx.farRailsComing);
+      if (!ctx.farRailAt) return; // beyond-rails.js says why
       const { THREE } = ctx, group = new THREE.Group(), soup = new Soup(THREE), mouths = findMouths(ctx.trams.network.edges, ctx.farRailAt), slopes = [], ground = ctx.terrain.drawnAt;
       group.name = 'far-tunnels';
       for (const m of mouths) {

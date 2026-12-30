@@ -13,10 +13,10 @@ const STEEL = paint('#46534e', 0), DARK = paint('#2f3534', 0), EDGE = paint('#3b
 const WOOD = paint('#b58a5c', 'wood'), SLATE = paint('#4b4844', 'slate'), GLASS = paint('#7f969b', 0), LAMP = paint('#ece3c4', 0);
 const TINTS = ['#c9782f', '#c9a437', '#a8484c', '#7fa6b8', '#8fae86'].map((c) => paint(c, 'paneLit')); // orange, yellow, red, pale blue and pale green panes among the clear ones
 
-const HIGH = 9.8, THICK = 0.5; // m: the floor of the hall, and what carries it
+const HIGH = 10.1, THICK = 0.5; // m: the floor of the hall, and what carries it
 // The deck: [x, z, height], and its triangles. It ends just under the edge of the bridge.
 const DECK = local([[3005.4, 5751.7], [3018.6, 5749.8], [3050.5, 5746], [3049.4, 5751.7], [3036, 5759.5], [3019.3, 5769.3], [3007.3, 5779.1], [3006.8, 5796.4], [3013.5, 5793.4], [3028.9, 5786.4], [3036, 5783.1]])
-  .map((q, i) => [...q, [HIGH, HIGH, HIGH, HIGH, HIGH, HIGH, 9.8, 10, 10.2, 10.7, 10.95][i]]);
+  .map((q, i) => [...q, [HIGH, HIGH, HIGH, HIGH, HIGH, HIGH, HIGH, HIGH, 10.3, 10.7, 10.95][i]]);
 const DECK_PARTS = [[0, 1, 5], [1, 2, 3], [1, 3, 5], [4, 10, 9], [4, 9, 5], [5, 9, 8], [5, 8, 6], [6, 8, 7], [0, 5, 6]];
 const DECK_RIM = [0, 1, 2, 3, 4, 10, 9, 8, 7, 6];
 const DECK_RAILS = [[0, 6], [6, 7], [3, 4], [4, 10]]; // open edges

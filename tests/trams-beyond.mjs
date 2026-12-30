@@ -90,10 +90,22 @@ try {
     let climb = 0;
     for (const p of deck) for (let i = 2; i < p.length; i += 2) climb = Math.max(climb, Math.abs(p[i][1] - p[i - 2][1]) / Math.hypot(p[i][0] - p[i - 2][0], p[i][2] - p[i - 2][2]));
     const inside = mouths.filter(({ x, z, ux, uz }) => ctx.farRailAt(x + ux * 4, z + uz * 4) === undefined).length;
-    return { mouths: mouths.length, inside, decks: farBridges?.decks ?? [], columns: farBridges?.columns ?? 0, climb };
+    // One rides over it, as near to the railings as a bike comes, and below it the columns are solid.
+    const at = ctx.player.position.clone(), blocked = (high) => {
+      let hits = 0;
+      for (const p of deck) for (let i = 4; i + 4 < p.length; i += 2) for (let f = 0.1; f < 1; f += 0.1) {
+        const [a, b, c] = [p[i], p[i + 1], p[i + 2]].map(([x, , z]) => [x, z]), k = 0.15 + 0.7 * ((i * 0.37 + f * 3.1) % 1);
+        const x = a[0] + (b[0] - a[0]) * f + (c[0] - a[0]) * k, z = a[1] + (b[1] - a[1]) * f + (c[1] - a[1]) * k;
+        ctx.player.position.set(x, high ? ctx.heightAt(x, z, Infinity) : ctx.terrain.drawnAt(x, z), z);
+        if (ctx.blockedAt(x, z)) hits++;
+      }
+      return hits;
+    }, up = blocked(true), under = blocked(false);
+    ctx.player.position.copy(at);
+    return { mouths: mouths.length, inside, decks: farBridges?.decks ?? [], columns: farBridges?.columns ?? 0, climb, up, under };
   });
   check('all six mouths of tunnels are there, the rails end in them', built.mouths === 6 && !built.inside, `${built.mouths}, ${built.inside} without rails`);
-  check('Mölndalsbron has its two decks on columns', built.decks.length === 2 && built.columns > 10 && built.climb < 0.08, `${built.decks.join(' and ')} m, ${built.columns} pairs, at most ${(built.climb * 100).toFixed(1)} % steep`);
+  check('Mölndalsbron has its two decks on columns', built.decks.length === 2 && built.columns > 20 && !built.up && built.under > 0 && built.climb < 0.08, `${built.decks.join(' and ')} m, ${built.columns} columns, solid at ${built.under} places below and ${built.up} above, at most ${(built.climb * 100).toFixed(1)} % steep`);
   const errors = await city.errors();
   check('no errors', !errors.length, errors.join('; ') || 'none');
 } finally { await city.close(); }

@@ -57,6 +57,8 @@ function* build(ctx, photo) {
   // The railings leave gaps for shelters, bins and lamps, so those have to be there first.
   while (ctx.streetDetails && !(ctx.streetDetails.done && ctx.postsIndexed)) yield true;
 
+  while (ctx.farRailsComing) yield true; // the platforms beyond the old edge are level with them
+
   // Only streets and rails near a stop matter.
   const stops = [], near = new Set(), cell = (v) => Math.floor(v / 60);
   for (const e of net.edges) for (const stop of e.stops) {

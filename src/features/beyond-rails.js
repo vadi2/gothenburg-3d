@@ -21,7 +21,7 @@ const ASIDE = [2.2, 2.8, 3.4]; // m from the middle of a track where asphalt on 
 const PAVED = 3, ONTO = 0.045; // `bed.z` of asphalt in track-beds.js, and how much higher it lies than ballast: the rails are flush with it
 const BUMP = { bed: 0.1, paved: 0.2, top: 4, ramp: 0.06 }; // m that the land may stand out of the evened track, in asphalt a little more; m before and after it that the track is raised as much; m per m from there down
 const PAIR = { up: 2, along: 16, fade: 1.5 }; // m: a track is raised to the one beside it by no more; so far from asphalt or a bridge it is as high as that; before the distance at which two are no pair
-const CROSSING = { up: 3, under: 0.02, ramp: 0.04 }; // m: a street drawn no more than this above the ground crosses on the level; so much below the asphalt between the rails; m per m on the way up to it
+const CROSSING = { under: 0.02, ramp: 0.04, gap: 14 }; // m: so much below the asphalt between the rails; m per m on the way up to it; m from one street to the next up to which it is all asphalt
 export const EVEN = { tram: 30, standard_gauge: 60 }; // m before and after over which the height is evened out: the model of the land out there is rough, but a tram climbs with the street
 const SEEN = 350;          // m from the camera up to which the rails are drawn
 const CELL = 1500;         // m, what is hidden or shown as a whole
@@ -45,13 +45,16 @@ export default {
     /** Resolves to a function: is there a track within a few metres of x, z? */
     ctx.farTracks = ctx.load('beyond-rails').then(({ tracks }) => beside(tracks));
     ctx.farTracks.catch(() => {}); // the job below says so
+    ctx.farRailsComing = true; // until ctx.farRailAt is there, or never will be
     ctx.later('beyond-rails', async ({ add, pause, until }) => {
-      const { tracks } = await ctx.load('beyond-rails');
-      await until(() => !ctx.outskirtsBuilding);
-      await ctx.farPaving; // for the tracks that lie in asphalt
-      if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
-      await add(await draw(ctx, tracks, pause));
-      ctx.stats.beyondRails = tracks.length;
+      try {
+        const { tracks } = await ctx.load('beyond-rails');
+        await until(() => !ctx.outskirtsBuilding);
+        await ctx.farPaving; // for the tracks that lie in asphalt
+        if (!ctx.terrain?.drawnAt) throw new Error('no ground beyond the map');
+        await add(await draw(ctx, tracks, pause));
+        ctx.stats.beyondRails = tracks.length;
+      } finally { ctx.farRailsComing = false; }
     }, { standard: true });
   },
 };
@@ -63,10 +66,10 @@ function inAsphalt(ctx, q, across) {
   return !!street && street.dist < street.seg.width / 2 + 1;
 }
 
-/** How high the ground has to be at q for the rails to lie in the street that crosses there: outskirts.js draws those above it. Undefined without one. */
+/** How high the ground has to be at q for the rails to lie in the street that crosses there: outskirts.js draws those above it. Undefined without one; a bridge above does not count. */
 function streetAt(ctx, q, H) {
   const low = H(q.x, q.z), top = Math.max(...[-1, 0, 1].map((k) => ctx.terrain.streetAt(q.x + q.nz * k * STEP / 3, q.z - q.nx * k * STEP / 3, low)));
-  return top > low + LIFT + ONTO && top < low + CROSSING.up ? top - LIFT - ONTO + CROSSING.under : undefined;
+  return top > low + LIFT + ONTO ? top - LIFT - ONTO + CROSSING.under : undefined;
 }
 
 function beside(tracks) {
@@ -137,6 +140,10 @@ async function draw(ctx, tracks, pause) {
     for (const q of line) {
       q.street = streetAt(ctx, q, H);
       q.paved = q.street !== undefined || inAsphalt(ctx, q, across);
+    }
+    for (let i = 0, last = -1; i < line.length; i++) if (line[i].paved) { // no small patch of ballast between two streets
+      if (last >= 0 && line[i].d - line[last].d < CROSSING.gap) for (let k = last + 1; k < i; k++) line[k].paved = true;
+      last = i;
     }
     level(line, H, ends, EVEN[track.c]);
     const bridge = (i) => line[i - 1].deck || line[i].deck;

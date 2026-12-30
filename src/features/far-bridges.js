@@ -15,12 +15,17 @@ export default {
   order: 47,
   init(ctx) {
     if (!ctx.outskirtsBuilding) return;
+    // blockedAt knows no heights: high up on a street what stands below it is not in the way, neither the columns nor the railway's platform below Mölndalsbron.
+    ctx.addPassRule((x, z, c) => {
+      const { y } = ctx.player.position, T = ctx.terrain;
+      return c.kind !== 'screen' && !!T?.streetAt && y > T.drawnAt(x, z) + LOW - 0.5 && Math.abs(T.streetAt(x, z, y) - y) < 0.5;
+    });
     ctx.later('far-bridges', async ({ add, until }) => {
       await until(() => !ctx.outskirtsBuilding);
-      const onTrack = await ctx.farTracks.catch(() => () => false), { arched = [], drawnAt } = ctx.terrain ?? {};
+      const onTrack = await ctx.farTracks?.catch(() => null), { arched = [], drawnAt } = ctx.terrain ?? {};
       if (!arched.length) return;
-      const soup = new Soup(ctx.THREE), decks = arched.map(sections);
       let columns = 0;
+      const soup = new Soup(ctx.THREE), decks = arched.map(sections);
       for (const deck of decks) {
         const beside = decks.filter((d) => d !== deck);
         /** Is there something at about this height just outside the edge at q: the other half of the bridge, or a forecourt? */
@@ -34,10 +39,10 @@ export default {
           const q = deck[i];
           if (q.d < next || !q.high) continue;
           const feet = [-1, 1].map((side) => across(q, side * (q.half - IN - THIN)));
-          if (feet.some(([x, z]) => onTrack(x, z) || ctx.farPaved?.(x, z) || onStreet(ctx, x, z, q.low))) continue; // the next section, then
+          if (feet.some(([x, z]) => onTrack?.(x, z) || ctx.farPaved?.(x, z) || onStreet(ctx, x, z, q.low))) continue; // the next section, then
           for (const foot of feet) column(ctx, soup, foot, drawnAt(...foot) - 0.5, q.y - THICK);
           next = q.d + COLUMNS;
-          columns++;
+          columns += feet.length;
         }
       }
       const mesh = new ctx.THREE.Mesh(soup.geometry(), stoneMaterial(ctx, true));
@@ -105,5 +110,5 @@ function railing(ctx, soup, a, b, side) {
 function column(ctx, soup, [x, z], low, high) {
   const N = 12, ring = Array.from({ length: N }, (_, i) => [x + Math.sin(i * 2 * Math.PI / N) * THIN, z + Math.cos(i * 2 * Math.PI / N) * THIN]);
   ring.forEach(([ax, az], i) => { const [bx, bz] = ring[(i + 1) % N]; soup.quad(ax, low, az, bx, low, bz, bx, high, bz, ax, high, az, 'concrete'); });
-  ctx.addCollider(Float64Array.from(ring.flat()), 'pillar', { y: high, top: high });
+  ctx.addCollider(Float64Array.from(ring.flat()), 'pillar');
 }
