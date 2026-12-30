@@ -184,13 +184,13 @@ async function runAll(names) {
   queue.sort((a, b) => first(b.test) - first(a.test));
   const drawing = queue.filter(({ test }) => DRAW.includes(test)), plain = queue.filter(({ test }) => SHARE.includes(test) && !DRAW.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
   const done = (result) => (full && result.memory ? again : results).push(result); // CI stays strict: there the memory is part of the test
-  let painting = 0, busy = 0, taken = 0, wanted = 0; // painting: PAINTERS that run and cities that load. busy: tests that run and cities that load. GB: by what runs, and by a city that waits for its turn, before which nothing else starts
+  let painting = 0, loading = 0, busy = 0, taken = 0, wanted = 0; // painting: PAINTERS that run. loading: cities that load, beside which nothing starts: alone one took 204 s, beside two tests 402 (30 December). busy: tests that run and cities that load. GB: by what runs, and by a city that waits for its turn, before which nothing else starts
   const fits = (gb) => taken < 0.01 || taken + gb <= room; // 0.01: adding and subtracting leaves a trace
   const pause = () => new Promise((r) => { setTimeout(r, 500); });
   /** The next test that fits beside what is running, or null when none is left. Its memory counts from here on, or two jobs would take the same room. */
   const take = async () => {
     for (; others.length; await pause()) {
-      const i = others.findIndex(({ test }) => fits(memory(test) + wanted) && !(painting && PAINTERS.includes(test)));
+      const i = loading ? -1 : others.findIndex(({ test }) => fits(memory(test) + wanted) && !(painting && PAINTERS.includes(test)));
       if (i >= 0) { taken += memory(others[i].test); painting += PAINTERS.includes(others[i].test); return others.splice(i, 1)[0]; }
     }
     return null;
@@ -213,7 +213,7 @@ async function runAll(names) {
         while (!fits(LOADING)) await pause();
         wanted -= LOADING;
         hold(LOADING);
-        if (left().length > 1) { busy++; painting++; city = await openCity(); busy--; painting--; if (!city.page) failed++; } // else the test loads one itself
+        if (left().length > 1) { busy++; loading++; city = await openCity(); busy--; loading--; if (!city.page) failed++; } // else the test loads one itself
       }
       const draws = drawing.length > 0, next = (draws ? drawing : plain).shift();
       if (city?.page) { // without one the test loads a city itself, for which LOADING is held

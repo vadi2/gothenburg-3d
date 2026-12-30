@@ -14,6 +14,7 @@ import { onGrid } from '../core/height-field.js';
 import { lowWater } from '../core/low-water.js';
 import { distSqToSegment, flatToXZArray, ringBounds, ringTester, rng } from '../core/geo.js';
 import { Grid, Table } from '../core/spatial.js';
+import { lightClass } from '../core/light-rows.js';
 import { roadWidth } from '../core/road-width.js';
 import { ROAD_Y } from './roads.js';
 import { carParks } from '../traffic/car-park-ground.js';
@@ -565,7 +566,7 @@ const isHighway = (ctx, mapped, line) => (mapped & 15) < HIGHWAYS || (((mapped &
 /** The hedges a rider can come close to, as rows for yards.js, in the places and heights of their strips; and what a bike bumps into. Gives the parts
  * that are left of each, by its number: none stands on a street, a drive or a car park, before a door, in a house, among swings and slides, where unhedged(x, z), or beside a wall, a fence or a hedge that is surveyed. */
 async function plantHedges(ctx, data, near, unhedged, clear, pause) {
-  const wide = data.widths[HEDGE], rows = [], left = new Map();
+  const wide = data.widths[HEDGE], rows = [], left = new Map(), Hedge = lightClass('x', 'z', 'rot', 'len', 'luck', 'h', 'wide');
   for (const [s, kind, mapped] of mappedLines(data)) {
     if (kind !== HEDGE || !mapped.some(([x, z]) => near(x, z))) continue;
     const gone = (x, z) => unhedged(x, z) || ctx.farPlayAt?.(x, z) || byRoad(ctx, x, z) || clear.onWay(x, z, 0.5) || clear.paved(x, z) || !!ctx.blockedAt(x, z) || clear.taken(x, z, ...along(mapped, x, z));
@@ -574,7 +575,7 @@ async function plantHedges(ctx, data, near, unhedged, clear, pause) {
     for (const part of parts) for (let i = 1; i < part.length; i++) {
       const [[ax, az], [bx, bz]] = [part[i - 1], part[i]], dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz), n = Math.max(1, Math.round(L / HEDGE_PIECE));
       if (L < 0.2) continue;
-      for (let k = 0; k < n; k++) rows.push({ x: ax + dx * (k + 0.5) / n, z: az + dz * (k + 0.5) / n, rot: Math.atan2(dx, dz), len: L / n + 0.1, kind: 'hedge', luck: (s * 0.38197) % 1, h: hedgeHeight(s), wide });
+      for (let k = 0; k < n; k++) rows.push(Object.assign(new Hedge(ax + dx * (k + 0.5) / n, az + dz * (k + 0.5) / n, Math.atan2(dx, dz), L / n + 0.1, (s * 0.38197) % 1, hedgeHeight(s), wide), { kind: 'hedge' }));
     }
     if (left.size % 20 === 0) await pause();
   }

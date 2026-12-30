@@ -289,13 +289,13 @@
   {
    "name": "woman_01",
    "top": "#9b958b",
-   "legs": "#363d4a",
+   "legs": "#363d4b",
    "skin": "#bf8973",
    "hair": "#63442e",
    "sex": "f",
    "child": false,
    "tall": 1.751,
-   "leg": 0.8606,
+   "leg": 0.8601,
    "fine": true
   },
   {
@@ -313,25 +313,25 @@
   {
    "name": "man_03",
    "top": "#672c29",
-   "legs": "#282f3b",
+   "legs": "#292f3c",
    "skin": "#714731",
    "hair": "#211b19",
    "sex": "m",
    "child": false,
    "tall": 1.879,
-   "leg": 0.9545,
+   "leg": 0.9538,
    "fine": true
   },
   {
    "name": "woman_03",
-   "top": "#41443a",
-   "legs": "#2c3443",
+   "top": "#41453a",
+   "legs": "#2c3544",
    "skin": "#94624a",
-   "hair": "#1f1814",
+   "hair": "#201814",
    "sex": "f",
    "child": false,
    "tall": 1.584,
-   "leg": 0.7672,
+   "leg": 0.7668,
    "fine": true
   },
   {
@@ -349,7 +349,7 @@
   {
    "name": "woman_02",
    "top": "#1d263e",
-   "legs": "#2d2d31",
+   "legs": "#2e2e32",
    "skin": "#bc8770",
    "hair": "#89765c",
    "sex": "f",
@@ -361,20 +361,20 @@
   {
    "name": "woman_04",
    "top": "#c0bbb0",
-   "legs": "#3d4d6a",
+   "legs": "#3d4e6b",
    "skin": "#c08c77",
    "hair": "#ae8e67",
    "sex": "f",
    "child": false,
    "tall": 1.774,
-   "leg": 0.8724,
+   "leg": 0.8721,
    "fine": true,
    "bare": true
   },
   {
    "name": "woman_05",
    "top": "#663f52",
-   "legs": "#3b3c41",
+   "legs": "#3c3d42",
    "skin": "#bd8570",
    "hair": "#a6a29b",
    "sex": "f",
@@ -387,33 +387,33 @@
   {
    "name": "woman_06",
    "top": "#cecbc4",
-   "legs": "#546277",
+   "legs": "#556377",
    "skin": "#cc9e84",
    "hair": "#262122",
    "sex": "f",
    "child": false,
    "tall": 1.575,
-   "leg": 0.769,
+   "leg": 0.7686,
    "fine": true,
    "bare": true
   },
   {
    "name": "man_04",
    "top": "#4a5947",
-   "legs": "#212938",
+   "legs": "#222a39",
    "skin": "#c48974",
    "hair": "#8b4f2d",
    "sex": "m",
    "child": false,
    "tall": 1.895,
-   "leg": 0.9677,
+   "leg": 0.9665,
    "fine": true,
    "bare": true
   },
   {
    "name": "man_05",
    "top": "#354559",
-   "legs": "#554f43",
+   "legs": "#564f43",
    "skin": "#c58872",
    "hair": "#625c56",
    "sex": "m",
@@ -432,7 +432,7 @@
    "sex": "m",
    "child": false,
    "tall": 1.74,
-   "leg": 0.8752,
+   "leg": 0.8746,
    "fine": true
   }
  ],

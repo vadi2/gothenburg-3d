@@ -18,6 +18,9 @@ NEAR = 3.0  # m: the steps before this one may have moved an end by as much
 # "at": single points that move, by where the map has them. What is joined to a point that moves comes along, but not to the end of what is "cut" short.
 # "c", "sc", "w" (dm), "s" (the surface, as in path_surfaces.py), "ln" and "np" (as in no_pavements.py) are set as they stand; "sc", "s" or "f": None takes it away. "split": first cut in two at this point of the map's line, or of "line" where the map has none there. "drop": it is not there. "new": the map has no such path.
 SEEN = [
+    # Skansen Kronan: the paths behind the cannons end before them; the map has them run through the cannons, where the photo has grass (T01)
+    {"ends": [(-694.6, 1203.2), (-705.9, 1199.1)], "line": [(-694.6, 1203.2), (-693.8, 1200.6), (-693.6, 1198.6), (-693.7, 1197.0), (-694.0, 1195.5), (-695.1, 1192.7), (-698.0, 1189.4)]},
+    {"ends": [(-699.9, 1240.3), (-711.3, 1204.8)], "line": [(-699.9, 1240.3), (-703.1, 1237.5), (-706.6, 1232.1), (-708.5, 1229.7), (-713.8, 1226.9), (-718.1, 1224.5), (-718.7, 1224.2), (-722.9, 1219.9), (-724.2, 1217.5)]},
     # Centralstationen: the low strips between the tracks, for the carts of those who work there: no streets, and no tyre marks (T24, src/features/train-platforms.js)
     {"ends": [(397.5, -209.4), (669.4, -296.1)], "drop": True}, {"ends": [(386.1, -243.7), (557.5, -299.7)], "drop": True}, {"ends": [(391.9, -226.1), (663.7, -309.6)], "drop": True},
     # The lanes of the bus station at Heden: asphalt like all the ground there, where the map has pavers
@@ -298,6 +301,9 @@ SEEN = [
     {"ends": [(-597.8, 321.2), (-686.3, 432.4)], "split": (-654.1, 386.3)},
     {"ends": [(-654.1, 386.3), (-686.3, 432.4)], "w": 16, "f": None, "s": None, "line": [(-654.1, 386.3), (-655.2, 389.1), (-661.5, 398.2), (-672.7, 414.8), (-685.2, 433.2)]},
     {"ends": [(-654.1, 386.3), (-685.2, 433.2)], "new": True, "c": "footway", "s": 2, "w": 22, "line": [(-654.1, 386.3), (-658.6, 388.7), (-684.4, 426.9), (-685.2, 433.2)]},
+    # Lundby nya kyrka: the drive passes 2 m further west on the aerial photo, clear of the tower and the northern wing (src/features/landmarks/lundby-nya-kyrka.js)
+    {"ends": [(-3073.5, -19.8), (-3103.4, 2.4)], "at": {(-3094.4, -11.7): (-3095.0, -13.2), (-3098.2, -9.5): (-3099.8, -11.2), (-3101.4, -5.7): (-3102.8, -6.9), (-3102.6, -4.3): (-3104.0, -4.6), (-3103.4, 2.4): (-3105.4, 2.6)}},
+    {"ends": [(-3124.3, -43.0), (-3073.5, -19.8)], "w": 30, "at": {(-3049.2, -6.0): (-3048.9, -6.0), (-3049.1, -0.9): (-3048.8, -0.9), (-3073.5, -19.8): (-3073.2, -21.0), (-3050.7, -12.4): (-3050.0, -13.6), (-3103.4, 2.4): (-3105.4, 2.6), (-3099.6, 14.7): (-3102.2, 15.3), (-3097.8, 16.0): (-3099.5, 17.2)}},
 ]
 # Paths of a reddish asphalt: most of their length lies in one of these outlines. They get "s": 7, as the numbers of path_surfaces.py and street_setts.py go up to 6.
 REDDISH = [[(-4456, 4687), (-4448, 4687), (-4438, 4728), (-4400, 4693), (-4330, 4685), (-4330, 4712), (-4350, 4716), (-4350, 4738), (-4334, 4741), (-4334, 4752),
