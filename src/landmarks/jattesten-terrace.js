@@ -66,7 +66,7 @@ function build(s, _, ground) {
   wall(5.4, 5.7, WIDE.side, NARROW.v[0]);
   wall(NARROW.to, 5.4, NARROW.v[0] - 0.3, NARROW.v[0]);
   wall(0, NARROW.to, STREET - 0.3, STREET);
-  wall(0, 0.3, PORCH_OUT, STREET - 0.3);
+  wall(0, 0.35, PORCH_OUT - 0.1, STREET - 0.3);
 
   // The wide stair, whose steps go round its southern corner
   for (let k = 1; k < WIDE.steps; k++) {
