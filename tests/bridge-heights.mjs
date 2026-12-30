@@ -12,6 +12,7 @@ import { openBends, openWedges } from '../src/bridges/wedges.js';
 import { besideRoads } from '../src/bridges/beside-road.js';
 import { levelAsphalt } from '../src/bridges/level-asphalt.js';
 import { bendRails, trackEnds } from '../src/core/rail-curve.js';
+import { noRailAt } from '../src/bridges/clear-rails.js';
 import { taperDecks } from '../src/bridges/tapers.js';
 import { loosePanels } from '../src/bridges/loose-rails.js';
 import { tiltDecks } from '../src/bridges/tilt.js';
@@ -113,7 +114,7 @@ const endsOf = (s) => [`${s.p[0]},${s.p[1]}`, `${s.p.at(-2)},${s.p.at(-1)}`];
 const countEnds = () => { const n = new Map(); for (const s of segments) if (s.t === 'road') for (const k of new Set(endsOf(s))) n.set(k, (n.get(k) ?? 0) + 1); return n; };
 const pairs = [], ended = countEnds(); // streets that share an end, before the plan changes them
 { const at = new Map(); for (const s of segments) if (s.t === 'road') for (const k of new Set(endsOf(s))) { for (const o of at.get(k) ?? []) pairs.push([o, s, k]); at.set(k, [...(at.get(k) ?? []), s]); } }
-const { decks, owned, deckAt: surfaceAt, holes } = openPlan(packPlan({ segments, shore, ground: heightAt }), segments);
+const { decks, owned, deckAt: surfaceAt, coveredAt, holes } = openPlan(packPlan({ segments, shore, ground: heightAt }), segments);
 /** Height of the road deck of class c nearest to (x, z), within 6 m. */
 const deckAt = (c, x, z) => {
   let best = 6, y = null;
@@ -429,13 +430,13 @@ for (const [c, x, z, what] of [['cycleway', -1642, 3944, 'under the road'], ['fo
   tiltDecks(decks, heightAt, leans);
   taperDecks(segments, decks);
   // At the outer side of a bend between two ramps: asphalt in the triangle, and a railing across its mouth where nothing goes on.
-  const bends = openBends(decks, surfaceAt, (x, z, y) => cover(x, z, y) !== null), bendsAt = (x, z) => bends.filter(({ tip }) => Math.hypot(tip[0] - x, tip[2] - z) < 1), railed = bends.filter((b) => b.open);
+  const bends = openBends(decks, surfaceAt, (x, z, y) => cover(x, z, y) !== null || noRailAt(coveredAt, x, z, y, null)), bendsAt = (x, z) => bends.filter(({ tip }) => Math.hypot(tip[0] - x, tip[2] - z) < 1), railed = bends.filter((b) => b.open);
   check('the corner in the cycle path by the motorway over Ånäsvägen is closed', bendsAt(2325.3, -1666.7).some((b) => b.colour === 'cycle' && b.open), `${bendsAt(2325.3, -1666.7).length} bends`);
   check('and the notch in the bridge at (2229, 2069)', bendsAt(2229, 2069).some((b) => b.colour === 'asphalt' && b.open && Math.hypot(b.a[0] - b.b[0], b.a[2] - b.b[2]) > 3), `${bendsAt(2229, 2069).length} bends`);
   const down = bends.filter(({ tip, a, b }) => (b[2] - tip[2]) * (a[0] - tip[0]) - (b[0] - tip[0]) * (a[2] - tip[2]) <= 0);
   check('every such triangle looks up', bends.length > 100 && !down.length, `${bends.length}, ${down.length} of them down`);
-  const filled = [[1762.4, 1030.1], [1804.1, -234.6], [2204.7, 2498.6], [-3022.2, 3458.8]].filter(([x, z]) => bendsAt(x, z).some((b) => b.open));
-  check('no railing stands across asphalt that goes on', railed.length > 10 && !filled.length, `${railed.length} railings, ${filled.length} of 4 places have one`);
+  const filled = [[1762.4, 1030.1], [1804.1, -234.6], [2204.7, 2498.6], [-3022.2, 3458.8], [-2012.1, 3385], [2038, 2584.4], [-411.2, -1870.5], [2717.8, 3727.4], [212.5, 1901.5]].filter(([x, z]) => bendsAt(x, z).some((b) => b.open));
+  check('no railing stands across asphalt that goes on, or in a fork', railed.length > 10 && !filled.length, `${railed.length} railings, ${filled.length} of 9 places have one`);
   const loose = railed.filter(({ a, b }) => [a, b].some(([x, y, z]) => !decks.some((d) => (d.drawn ?? d.pts).some((p) => [1, -1].some((s) => Math.hypot(p.x + p.nx * d.hw * s - x, p.z + p.nz * d.hw * s - z) < 0.05)))));
   check('and each reaches from one drawn edge to the other', !loose.length, `${loose.length} do not`);
   const slim = decks.flatMap((d) => (roadWidth(d.s) > 7 ? d.pts.filter((p) => Math.hypot(p.x - 1598.9, p.z + 767.8) < 1).map((p) => p.slim ?? 0) : []));
