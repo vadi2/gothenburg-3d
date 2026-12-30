@@ -166,6 +166,7 @@ export function terrainTiles(T, low, high, water = []) {
   const px = (c) => (c < 0 ? x0 - APRON : c >= cols ? x0 + (cols - 1) * cell + APRON : x0 + c * cell);
   const pz = (r) => (r < 0 ? z0 - APRON : r >= rows ? z0 + (rows - 1) * cell + APRON : z0 + r * cell);
   const tiles = [];
+  const isSharp = (r, c) => r >= 0 && c >= 0 && r < rows - 1 && c < cols - 1 && !!cellFit(T, r * cols + c).sharp;
   // Cells at a shore: what is left of them, as pieces of four corners. None: all water. No list: whole.
   // They reach 2 cm over their neighbours, or the sky would twinkle through the seam.
   const cut = new Cutter(water), shores = [], O = 0.02, spot = (r, c) => (r + 1) * (cols + 1) + c + 1;
@@ -173,8 +174,14 @@ export function terrainTiles(T, low, high, water = []) {
     const ax = px(c) - O, bx = px(c + 1) + O, az = pz(r) - O, bz = pz(r + 1) + O;
     if (!cut.look(ax, az, bx, bz)) continue;
     const pieces = [];
-    cut.cut([ax, az, bx, az, bx, bz, ax, bz], (...p) => pieces.push(p));
     shores[spot(r, c)] = pieces;
+    if (!isSharp(r, c)) { cut.cut([ax, az, bx, az, bx, bz, ax, bz], (...p) => pieces.push(p)); continue; }
+    // Each square of its own: larger pieces would cut across the steps.
+    const n = split[r * cols + c], x = (a) => (a === 0 ? ax : a === n ? bx : px(c) + a / n * cell), z = (b) => (b === 0 ? az : b === n ? bz : pz(r) + b / n * cell);
+    for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {
+      const square = [x(a), z(b), x(a + 1), z(b), x(a + 1), z(b + 1), x(a), z(b + 1)], add = (...p) => pieces.push(Object.assign(p, { parts: 1 }));
+      if (!cut.cut(square, add)) add(...square);
+    }
   }
 
   /** A place in a piece p, s and t of the way across it: its x (j = 0) or z (1). */
@@ -248,6 +255,7 @@ export function terrainTiles(T, low, high, water = []) {
     for (let r = r0; r < r1; r++) for (let c = c0; c < c1; c++) {
       const pieces = shores[spot(r, c)];
       if (pieces) {
+        const folds = isSharp(r, c);
         for (const p of pieces) {
           const first = k / 3, n = parts(p, r, c);
           for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) {
@@ -255,8 +263,10 @@ export function terrainTiles(T, low, high, water = []) {
             // sunk as much as the whole cells next to it
             const u = (x - px(c)) / (px(c + 1) - px(c)), v = (z - pz(r)) / (pz(r + 1) - pz(r)), at = (e, f) => sink[clamp(f, rows) * cols + clamp(e, cols)];
             vertex(x, z, T.heightAt(x, z), (at(c, r) * (1 - u) + at(c + 1, r) * u) * (1 - v) + (at(c, r + 1) * (1 - u) + at(c + 1, r + 1) * u) * v);
-            if (a < n && b < n) quad(first + b * (n + 1) + a, n + 1);
+            if (a < n && b < n && !folds) quad(first + b * (n + 1) + a, n + 1);
           }
+          const high = (j) => pos[(first + j) * 3 + 1];
+          if (folds) high(0) + high(3) < high(1) + high(2) ? four(first + 2, first, first + 3, first + 1) : quad(first, 2); // as in a whole cell, below
         }
         continue;
       }
