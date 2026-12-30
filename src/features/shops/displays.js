@@ -34,7 +34,7 @@ export const TRADES = {
   'Prinsgatan 3 to 7 and Nordhemsgatan 35, 1907': LOCAL, 'Nordhemsgatan 29, 1907': LOCAL,
   'Kastellgatan, corner of Risåsgatan': LOCAL, 'Kastellgatan, the cream house and the tan one': LOCAL, 'Kastellgatan, the houses over rough stone': LOCAL,
   'Övre Husargatan, round corner of 1904': LOCAL, 'Övre Husargatan 27': LOCAL, 'Brunnsgatan, flats over the shops': LOCAL, 'Brunnsgatan, shops under the vaults': LOCAL, 'Dragonen': LOCAL, 'Dragonen, the wing by Pilgatan': LOCAL, 'Restaurant terrace at Skansberget': ['restaurang'],
-  'Linnéplatsen, the curved house of 1985': LOCAL, 'Malmgården, Linnéplatsen': LOCAL, 'Kiosk in the old station, Linnéplatsen': ['kafe'],
+  'Linnéplatsen, the curved house of 1985': LOCAL, 'Malmgården, Linnéplatsen': LOCAL, 'Kiosk in the old station, Linnéplatsen': ['kafe'], 'Western pavilion, Järntorget': ['kafe'], 'Eastern pavilion, Järntorget': ['kafe'],
   'Grönsakstorget, café square': ['kafe', 'blommor'], 'Nordstan': TOWN.filter((t) => t !== 'galleri'), 'Lilla Bommen 6': WORK, 'Pagoden': WORK, 'Block of flats, Bohusgatan': LOCAL, 'Parking house, Heden': ['cykel', 'snabbmat', 'livs'], 'Market hall, Vågmästareplatsen': ['livs', 'bageri', 'kafe', 'blommor'],
   'Shop hall, Eriksberg west': ['livs', 'mode', 'jarn', 'apotek', 'kafe'], 'Shop hall, Eriksberg east': ['mode', 'leksaker', 'livs', 'blommor'],
   'Kvillebäcken\'s tower, Gustaf Dalénsgatan': LOCAL, 'Kämpegatan 3': WORK, 'Restaurant by the pool': ['restaurang'],
@@ -44,7 +44,7 @@ export const TRADES = {
 const GAP = 1.5, SAME = 3, WIDEST = 9, HIGHEST = 5; // m: the most wall between two windows of one shop, the same where a name on the wall says that it is one, the widest shop, the tallest window
 const PLANE = 0.6; // m: glass of one wall stands at most this far before or behind the rest
 /** Houses without flats: every door leads into the same rooms as the windows, not to stairs. */
-const NO_FLATS = new Set(['Centralstationen', 'Restaurant by the pool', 'Guldhedstorget, restaurant', 'Kiosk in the old station, Linnéplatsen', 'Merkurhuset, the new part', 'Kaparen', 'Hernhutaren', 'Stable on Magasinsgatan', 'Haga Nygata 25, old free church', 'Västra Hamngatan, the bank of 1971']);
+const NO_FLATS = new Set(['Centralstationen', 'Restaurant by the pool', 'Guldhedstorget, restaurant', 'Kiosk in the old station, Linnéplatsen', 'Western pavilion, Järntorget', 'Eastern pavilion, Järntorget', 'Merkurhuset, the new part', 'Kaparen', 'Hernhutaren', 'Stable on Magasinsgatan', 'Haga Nygata 25, old free church', 'Västra Hamngatan, the bank of 1971']);
 const PUBLIC = (of) => TRADES[of].includes('hotell') || NO_FLATS.has(of);
 const HALL = 2.4; // m: how wide the hall behind a door to the flats is
 const SEEN = 2.3, ROOM = 2.8; // m: up to here a room is drawn as it is; the taller part of a window shows the rest of it, drawn out
