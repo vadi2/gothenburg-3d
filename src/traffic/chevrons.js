@@ -12,9 +12,10 @@ const FORK = 120;                 // m from where a ramp leaves a motorway or tr
 const STEP = 0.25;                // m
 
 const way = (p) => (p.ow === 2 ? -1 : 1);
-const ofHighway = (p) => p.kind === MAJOR && !!(p.lanes || p.ramp);
 const rightOf = (p, x, z) => (z - p.az) * p.ux - (x - p.ax) * p.uz; // m that x,z lies to the right of the drawn line
 const edgeLines = (p) => p.lines.filter((l) => !l.gap).map((l) => (l.off + (l.to ?? l.off)) / 2);
+/** Is this piece of the street index a highway or one of its ramps? The ramps of other main streets have no edge lines. */
+export const ofHighway = (p) => p.kind === MAJOR && !!(p.lanes || (p.ramp && edgeLines(p).length > 1));
 
 /** Generator returning the strokes: lists of four corners [x, z], the first two along it. */
 export function* chevrons(ctx, streets) {
@@ -25,15 +26,16 @@ export function* chevrons(ctx, streets) {
     if (++n % 100 === 0) yield;
     if (!ofHighway(p)) continue;
     const own = edgeLines(p);
-    if (own.length < 2) continue;
     for (let k = Math.ceil(p.from / EVERY); k * EVERY < p.from + p.len; k++) {
       const t = k * EVERY - p.from, x = p.ax + p.ux * t, z = p.az + p.uz * t;
       for (const side of [1, -1]) { // of the way it is drawn: to the right, to the left
+        const right = side * way(p) > 0;
+        if (right && p.cls !== 'primary' && !endsNear(p, x, z).length) continue;
         const from = Math.max(...own.map((o) => o * side)), next = across(ctx, streets, p, x, z, side, from);
         if (!next) continue;
-        const { same } = next, right = side * way(p) > 0;
+        const { same } = next;
         // Between two in the same direction the left one paints; between two directions each paints on its left.
-        if (same ? !right || !forks(p, next.q, x, z) : right || next.paved < HALF) continue;
+        if (same ? !right || !forks(p, next.q, x, z) : right || next.paved < HALF || !p.lanes || !next.q.lanes) continue; // beside a ramp there is no barrier in the middle
         const a = from + ROOM, b = same ? next.to - ROOM : (from + next.to) / 2 - BARRIER;
         if (b - a < LEAST) continue;
         const at = (off, ahead) => [x - p.uz * side * off + p.ux * way(p) * ahead, z + p.ux * side * off + p.uz * way(p) * ahead];
@@ -54,15 +56,15 @@ export function* chevrons(ctx, streets) {
 }
 
 /** Do p and q part or join near x,z? Those of a road that is no motorway or trunk road run side by side without a guard rail. */
-function forks(p, q, x, z) {
-  if (p.cls === 'primary') return true;
-  const ends = ({ xz }) => [[xz[0], xz[1]], [xz[xz.length - 2], xz[xz.length - 1]]];
-  return ends(p).some(([a, b]) => Math.hypot(a - x, b - z) < FORK && ends(q).some(([c, d]) => Math.hypot(a - c, b - d) < 0.5));
-}
-/** Does the painted ground of a fork lie right of highway p at x,z? No guard rail stands there. */
-export function forkBeside(ctx, streets, p, x, z) {
-  const next = across(ctx, streets, p, x, z, 1, p.hw);
-  return !!next?.same && forks(p, next.q, x, z);
+const forks = (p, q, x, z) => p.cls === 'primary' || endsNear(p, x, z).some(([a, b]) => endsNear(q, x, z).some(([c, d]) => Math.hypot(a - c, b - d) < 0.5));
+const endsNear = ({ xz }, x, z) => [[xz[0], xz[1]], [xz[xz.length - 2], xz[xz.length - 1]]].filter(([a, b]) => Math.hypot(a - x, b - z) < FORK + 1);
+/** Does the painted ground of a fork lie beside p at x,z, on that side of the way it is drawn (1 right, -1 left)? No guard rail stands there. */
+export function forkBeside(ctx, streets, p, x, z, side) {
+  if (!ofHighway(p)) return false;
+  const right = side * way(p) > 0;
+  if (right && p.cls !== 'primary' && !endsNear(p, x, z).length) return false;
+  const next = across(ctx, streets, p, x, z, side, p.hw);
+  return !!next?.same && (right ? forks(p, next.q, x, z) : forks(next.q, p, x, z));
 }
 
 /** May an arrow reach to x,z? It is paved there, and no lane: between the edge lines of no road. */
@@ -92,7 +94,7 @@ function across(ctx, streets, p, x, z, side, from) {
       continue;
     }
     const lines = edgeLines(q), dot = q.ux * p.ux + q.uz * p.uz;
-    if (paved < PAVED || lines.length < 2 || Math.abs(dot) < 0.9) return null;
+    if (paved < PAVED || Math.abs(dot) < 0.9) return null;
     const mine = rightOf(q, x, z);
     return { q, same: dot * way(p) * way(q) > 0, paved, to: Math.min(...lines.map((o) => Math.abs(mine - o))) };
   }

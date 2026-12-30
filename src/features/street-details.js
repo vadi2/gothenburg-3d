@@ -18,7 +18,7 @@ import { SLAB_JOINTS } from './street-surfaces.js';
 import { createWear, pavementTexture, miter, LIFT, PAVE } from './street-wear.js';
 import { paintLaneBikes, paintPathSymbols } from '../core/bike-lanes.js';
 import { crossingPoints } from '../core/crossings.js';
-import { chevrons } from '../traffic/chevrons.js';
+import { chevrons, ofHighway } from '../traffic/chevrons.js';
 import { paintCrossing } from '../core/crossing-paint.js';
 import { MERGE_LINE } from '../core/road-width.js';
 import { offPath, onFoot } from './furniture.js';
@@ -403,7 +403,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   if (walk && p.setts) return NONE;
   // Two carriageways that meet between a pair of tram tracks: one street, no kerb between the tracks.
   if ([near - 1.6, near + 1.6].every((d) => streets.covering(qx(d), qz(d), M_RAIL)) && streets.covering(qx(near + 1.6), qz(near + 1.6), CARS)) return NONE;
-  if ((p.lanes || p.ramp) && ctx.onMedian?.(qx(near), qz(near))) return NONE; // asphalt from one carriageway of a highway to the next
+  if (ofHighway(p) && ctx.onMedian?.(qx(near), qz(near))) return NONE; // asphalt from one carriageway of a highway to the next
   const bare = bareSide(p, x, z, ex, ez);
   if (bare === 2) return NONE;
   let state = walk || crossings.near(x, z, 2) ? DROPPED : FULL;

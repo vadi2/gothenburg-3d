@@ -25,7 +25,7 @@ async function outlines(landuse) {
   };
   const orNone = (name) => read(name).catch((e) => { console.warn(`${name}.json:`, e.message); return { areas: [] }; });
   const [parks, stops, between] = await Promise.all([read('car-parks'), orNone('stop-ground'), orNone('road-asphalt')]);
-  const chinks = between.chinks ?? [], areas = [...parks.areas, ...stops.areas, ...between.areas], medians = new Set(between.areas), hard = landuse.filter((l) => l.c === 'asphalt').map((l) => l.r), grid = new Grid(60);
+  const medians = new Set(between.areas), chinks = between.chinks ?? [], areas = [...parks.areas, ...stops.areas, ...between.areas], hard = landuse.filter((l) => l.c === 'asphalt').map((l) => l.r), grid = new Grid(60);
   for (const [list, lift] of [[areas, GROUND_LIFT], [chinks, CHINK_LIFT], [hard, HARD_LIFT]]) for (const rings of list) {
     const a = { ...ringBounds(flatToXZArray(rings[0])), flat: rings, within: null, lift };
     grid.insert(a, a.minx, a.minz, a.maxx, a.maxz);
