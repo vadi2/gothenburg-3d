@@ -2,6 +2,7 @@
 // map keep away, the stage takes the place of the map's, and the propellers lie on land, in no house. No browser or build needed: node tests/eriksberg-pier.mjs
 import { readFileSync } from 'node:fs';
 import { PIER_BOATS, SHIP_PROPELLERS, STAGE, byFirstPier } from '../src/landmarks/eriksberg-pier.js';
+import restaurant from '../src/features/landmarks/dockepiren.js';
 import { overStage } from '../src/bridges/eriksberg-deck.js';
 import { planPiers } from '../src/bridges/piers.js';
 import { buildShore } from '../src/bridges/shore.js';
@@ -35,8 +36,8 @@ all('every hull lies in the water, in no house', wrong((e, n) => !city.wetAt(e, 
 all('none lies in a pier', wrong((e, n) => piers.some((r) => pointInRing(e, -n, r))));
 all('none lies in another', wrong((e, n, i) => boats.rings.some((o, j) => j !== i && pointInRing(e, n, o.flat()))));
 all("the map's small boats keep away from it", wrong((e, n) => !byFirstPier(e, -n)));
-check('the four berths the map had there are left out', [[-3122.7, 797.4], [-3091.6, 751.9], [-3055.3, 777.3], [-2997.1, 759.3]].every(([x, z]) => byFirstPier(x, z)), 'four places');
-check('elsewhere they stay', !byFirstPier(-2979.8, 762.2) && !byFirstPier(-2905, 690), 'two places');
+check('the five berths the map had there are left out', [[-3122.7, 797.4], [-3091.6, 751.9], [-3055.3, 777.3], [-2997.1, 759.3], [-3017, 863.9]].every(([x, z]) => byFirstPier(x, z)), 'five places');
+check('elsewhere they stay', !byFirstPier(-2979.8, 762.2) && !byFirstPier(-2905, 690) && !byFirstPier(-2975.5, 842.3), 'three places');
 const { moored } = JSON.parse(readFileSync(new URL('../src/features/boats.data.json', import.meta.url)));
 const left = []; for (let i = 0; i < moored.length; i += 4) { const x = moored[i + 1] / 10, z = -moored[i + 2] / 10; if (!byFirstPier(x, z) && boats.rings.some((h) => h.some(([e, n]) => Math.hypot(e - x, n + z) < 6))) left.push(`${x} ${z}`); }
 check('no boat of the map lies right beside one of them', !left.length, left.join(', ') || 'none');
@@ -63,6 +64,8 @@ for (const [i, { points, rings: [ring] }] of props.entries()) {
   const { e, n, name } = SHIP_PROPELLERS[i], r = Math.max(...points.map(([a, b]) => Math.hypot(a - e, b - n))), low = Math.min(...points.map((p) => p[2])), high = Math.max(...points.map((p) => p[2]));
   check(`${name}: standing on land, in no house, as wide as on the photo`, r > 2.6 && r < 3 && low < 0 && high < 2.6 && round(ring).every(([a, b]) => !city.wetAt(a, -b) && !city.buildingsAt(a, -b).length), `${(r * 2).toFixed(1)} m across`);
 }
+const [{ origin, solids }] = restaurant, end = solids.map((ring) => ring.map(([x, z]) => [x + origin[0], z + origin[1]])).filter((ring) => ring.every(([, z]) => z > 870));
+check("the hut, the lighthouse and the flagpoles stand on the pier's end", end.length === 7 && end.every((ring) => ring.every(([x, z]) => piers.some((r) => pointInRing(x, z, r)))), `${end.length} of 7`);
 const text = (f) => readFileSync(new URL(`../src/features/${f}.js`, import.meta.url), 'utf8').replace(/^import .*$/gm, '');
 check('the game draws them all and leaves the berths out', ['PIER_BOATS', 'STAGE', 'SHIP_PROPELLERS'].every((n) => text('landmarks-river').includes(n)) && text('boats').includes('!byFirstPier(') && PIER_BOATS.afloat && STAGE.afloat, 'landmarks-river.js and boats.js');
 process.exit(failed ? 1 : 0);
