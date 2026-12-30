@@ -641,8 +641,10 @@ export function stoneMaterial(ctx, dry = false) { // dry: tall walls below the g
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
         reflectedLight.indirectDiffuse *= mix(1.0, hewn.occlusion, photoOn);
         #ifndef G_LIT // src/webgpu follows the light itself
+        #if NUM_HEMI_LIGHTS > 0 // none with ?only= and no sky
           // Under a deck lies grey asphalt: the light it throws up is not as brown as that of the ground elsewhere (sky-model.js).
           if (beneath) { vec3 brown = hemisphereLights[0].groundColor; reflectedLight.indirectDiffuse *= mix(vec3(1.0), dot(brown, vec3(0.21, 0.72, 0.07)) / max(brown, vec3(0.001)), 0.75); }
+        #endif
         #endif`);
     sh.fragmentShader = real ? sh.fragmentShader
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(rough, 0.1, 1.0);')
