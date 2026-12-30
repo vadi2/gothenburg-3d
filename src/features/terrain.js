@@ -133,7 +133,7 @@ const EARTH_HOLDS = 2.4; // the same as SOIL_HOLDS on those: rock from some 44 d
 export const INDUSTRIAL_ALPHA = 217; // of 255: marks industrial land on the map of what lies outside the play area
 let woods = null;
 
-/** Uniforms that say where the mapped woods and rocks are: a map (red: 1 = wood, green: 1 = bare rock, blue: 1 = gravel, SOIL = a slope of earth, HEATH), and its corner x, z and 1 / its size in m. */
+/** Uniforms that say where the mapped woods and rocks are: a map (red: 1 = wood, MOOR = heath with rock, green: 1 = bare rock, blue: 1 = gravel, SOIL = a slope of earth, HEATH), and its corner x, z and 1 / its size in m. */
 export function woodsUniforms(THREE) {
   if (!woods) {
     const none = new THREE.DataTexture(new Uint8Array(4), 1, 1);
@@ -256,12 +256,13 @@ export function bareRock() {
   }));
 }
 
-/** Those shares as a picture in green. */
+const MOOR = 26; // of 255, red on the map of the woods: too little for a wood
+/** Those shares as a picture in green, on a heath. */
 function paintRock(share) {
   const [, , width, height] = LAND;
   const canvas = Object.assign(document.createElement('canvas'), { width, height }), g = canvas.getContext('2d');
   const image = g.createImageData(width, height), pixels = new Uint32Array(image.data.buffer);
-  for (let i = 0; i < share.length; i++) pixels[i] = 0xff000000 | (share[i] * 17) << 8; // alpha, blue, green, red
+  for (let i = 0; i < share.length; i++) pixels[i] = 0xff000000 | (share[i] * 17) << 8 | (share[i] && MOOR); // alpha, blue, green, red
   g.putImageData(image, 0, 0);
   return canvas;
 }
@@ -547,14 +548,15 @@ export function groundSurface(ctx, material, wild) {
         vec3 base = diffuseColor.rgb;
         // Mapped rock: bare in the middle, with grass in its hollows, and a ragged edge.
         vec3 mapped = texture2D(woodsMap, (above - woodsArea.xy) * woodsArea.zw).rgb;
-        float outcrop = mapped.g > 0.0 ? mapped.g * 0.8 - mid.g * 1.5 - wide * 0.45 - near.g * 0.5 - near.r * 0.15 : 0.0;
+        float moor = smoothstep(0.15, 0.25, mapped.g) * smoothstep(0.03, 0.08, mapped.r); // the heath between the ribs of rock: MOOR below in red, so not round the humps in lawns
+        float outcrop = mapped.g > 0.0 ? mapped.g * 0.8 + moor * 0.1 - mid.g * 1.5 - wide * 0.45 - near.g * 0.5 - near.r * 0.15 : 0.0;
         float thin = smoothstep(0.12, 0.42, outcrop); // little soil: the grass around the rock dries out
         outcrop = smoothstep(0.42, 0.54, outcrop);
         ${wild ? `// Outside the play area a map has streets, woods and lakes; industrial land there gets the same ground as in the city.
         vec2 there = (above - beyondArea.xy) * beyondArea.zw;
         vec4 other = texture2D(beyondMap, there);
         float lots = other.a > 0.3 ? industrial(there) * (1.0 - smoothstep(0.6, 2.0, max(length(px), length(py)))) : 0.0; // from afar the plain colour will do
-        other.a *= (1.0 - smoothstep(0.3, 0.6, lots)) * (1.0 - max(outcrop, 0.7 * thin)); // where the photo has bare rock, that and the heath round it
+        other.a *= (1.0 - smoothstep(0.3, 0.6, lots)) * (1.0 - max(outcrop, max(moor, 0.7 * thin))); // where the photo has bare rock, that and the heath round it
         float laid = max(vGround.w, lots);
         // Paving starts and ends at a ragged edge, with grass left in the corners.
         float yard = smoothstep(0.45, 0.55, laid + mid.g * 0.45 + near.g * 0.28 + near.r * 0.2) * (1.0 - smoothstep(0.2, 0.5, mapped.g));
@@ -571,16 +573,16 @@ export function groundSurface(ctx, material, wild) {
         float worn = smoothstep(0.25, 0.42, mid.g * 0.8 + near.g * 0.7 - wide * 0.3);
         grass = mix(grass, vec3(0.185, 0.158, 0.093) * (1.0 + near.r * 0.8 + mid.r * 0.3), worn * 0.7);
         grass = mix(grass, vec3(0.235, 0.21, 0.098) * (1.0 + near.r * 1.1 + mid.r * 0.5), thin * 0.65);
+        vec3 heather = mix(vec3(0.07, 0.072, 0.04), vec3(0.15, 0.14, 0.078), smoothstep(-0.35, 0.4, near.g * 0.6 + mid.g * 0.8 + wide * 0.4)) * (1.0 + near.r * 0.9 + mid.r * 0.4); // and dry grass between it
         float wood = mapped.r, heath = smoothstep(0.24, 0.3, mapped.b) * (1.0 - smoothstep(0.42, 0.5, mapped.b)) * smoothstep(0.9, 1.0, wood);
         if (wood > 0.0) {
           wood = smoothstep(0.4, 0.6, wood + (mid.g * 0.5 + near.g * 0.3) * step(wood, 0.99));
           grass = mix(grass, forestFloor(p, px, py, near, mid, wide), wood);
           if (wood > 0.5 && natural > 0.5) groundPhoto = G_WOOD;
-          if (heath > 0.0) { // heather, and dry grass between it
-            vec3 heather = mix(vec3(0.07, 0.072, 0.04), vec3(0.15, 0.14, 0.078), smoothstep(-0.35, 0.4, near.g * 0.6 + mid.g * 0.8 + wide * 0.4)) * (1.0 + near.r * 0.9 + mid.r * 0.4);
-            grass = mix(grass, heather, heath);
-            if (heath > 0.5) groundPhoto = G_LAWN;
-          }
+        }
+        if (heath + moor > 0.0) {
+          grass = mix(grass, heather, max(heath, moor));
+          if (heath + moor > 0.5) groundPhoto = G_LAWN;
         }
         // Slope 0 = flat, 0.03 = about 14 degrees, 0.1 = about 26 degrees.
         // The noise only counts on a slope (from about 5 degrees), or flat lawns would get grey smudges.
