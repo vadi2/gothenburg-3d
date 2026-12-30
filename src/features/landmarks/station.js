@@ -57,7 +57,7 @@ function station(p, f, drop) {
     const x0 = s < 0 ? -21.3 : 11, x1 = s < 0 ? -7.5 : 25.25, c = s < 0 ? -13.9 : 17.6, w = rect(x0, x1, -16, -4.1), e = edges(w)[2];
     f.walls(w, 0, WING, PLAIN); wingRoof(p, f, x0 - 0.7, x1 + 0.7, s); // its ends lie inside the roofs beside it
     for (let i = -2; i <= 2; i++) { f.window(c + i * 2.4, -4.1, ...FRONT, 5.4, 1.15, 1.5, upper); hood(f, c + i * 2.4, -4.1, FRONT, 6.6, 0.85); }
-    f.band(w, WING - 0.14, WING, 0.42, DARK); f.band(w, 5.02, 5.14, 0.06, COURSE); toothing(f, e, WING - 0.5);
+    f.block(c, -4.1, ...FRONT, x1 - x0, WING - 0.14, WING, 0.42, DARK); f.band(w, 5.02, 5.14, 0.06, COURSE); toothing(f, e, WING - 0.5);
     veranda(f, s < 0 ? -21.1 : 11.2, s < 0 ? -7.7 : 25.05, s, drop, lower);
     // The corner house: two bays wide, its ridge running back from the square.
     const [a0, a1] = s < 0 ? [-27.4, -21.1] : [25.05, 31.4], h = rect(a0, a1, -16, -1.2), E = edges(h), F = E[2], m = (a0 + a1) / 2;
@@ -78,7 +78,7 @@ function station(p, f, drop) {
 function wingRoof(p, f, a, b, side) {
   const Y = 11.7, z0 = -16, z1 = -9.2, z2 = -3.7;
   f.quad(ROOF, [a, WING, z2], [b, WING, z2], [b, Y, z1], [a, Y, z1], [0, 1, 1]); f.quad(FELT, ...rect(a, b, z0, z1).map(([x, z]) => [x, Y, z]), [0, 1, 0]);
-  f.quad(PLAIN, [a, WING, z0], [b, WING, z0], [b, Y, z0], [a, Y, z0], [0, 0, -1]);
+  f.quad(PLAIN, [a, WING, z0], [b, WING, z0], [b, Y, z0], [a, Y, z0], [0, 0, -1]); f.block((a + b) / 2, z0, 0, -1, b - a, Y - 0.16, Y, 0.2, DARK);
   for (const [x, d] of [[a, -1], [b, 1]]) { f.quad(PLAIN, [x, WING, z0], [x, WING, z1], [x, Y, z1], [x, Y, z0], [d, 0, 0]); f.tri(PLAIN, [x, WING, z1], [x, WING, z2], [x, Y, z1], [d, 0, 0]); }
   for (const k of [-1, 0, 1]) p.box(1.05, 0.24, 1.7, STEEL, (a + b) / 2 + side * 3.4 + k * 1.5, Y + 0.12, -12.4);
 }

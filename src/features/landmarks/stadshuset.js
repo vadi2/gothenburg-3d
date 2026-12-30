@@ -135,7 +135,7 @@ function merchant(p, f, drop) {
     p.limb([L + 5.3, RIDGE, m], [r, RIDGE, m], 0.12, 0.12, GREEN, 6); p.limb([L, EAVE, zf], [r, EAVE, zf], 0.08, 0.08, GREEN, 6); p.limb([L, EAVE, zf], [L, EAVE, -21], 0.08, 0.08, GREEN, 6);
     // The west wing: grey sheet for 15 m from the corner, then tiles, and copper at the far end. The east wing is all tiles.
     { const x0 = -14.8 - o, x1 = -7 + o, x = -10.9, top = 15.7, z0 = -20.75 - o, z1 = -16.85, on = (hex, u, a, b) => f.quad(hex, [u, EAVE, a], [u, EAVE, b], [x, top, b], [x, top, a], UP);
-      on(SHADE, x0, 5.8, 16.5); on(TILES, x0, z1, 5.8); on(TILES, x1, z1, 11.2);
+      on(SHADE, x0, 5.8, 16.5); on(TILES, x0, z1, 5.8); on(TILES, x1, z1, 16.5);
       f.tri(GREEN, [x0, EAVE, z0], [x1, EAVE, z0], [x, top, z1], UP); for (const u of [x0, x1]) f.tri(GREEN, [u, EAVE, z0], [u, EAVE, z1], [x, top, z1], UP); f.quad(WHITE, [x0, EAVE, z0], [x1, EAVE, z0], [x1, EAVE, 16.5], [x0, EAVE, 16.5], DOWN); }
     f.hip(8.9, 14.75, -7.5, 16.5, EAVE, 15, TILES, { over: o, end: 2.9 }); }
   // The yard's roof: glass in long panes, by the front wing a strip of sheet, and a glazed wall at its open north end.
@@ -143,6 +143,7 @@ function merchant(p, f, drop) {
     f.quad(SHEET, [x0, y, 5], [x1, y, 5], [x1, y, 11.2], [x0, y, 11.2], UP);
     f.quad(PANE, [x0, y, -7.5], [x1, y, -7.5], [x1, y, 5], [x0, y, 5], UP); f.quad(PANE, [x0, y, -14.45], [7.4, y, -14.45], [7.4, y, -7.5], [x0, y, -7.5], UP);
     f.quad(PANE, [x0, 8, -14.45], [7.4, 8, -14.45], [7.4, y, -14.45], [x0, y, -14.45], [0, 0, -1]); f.quad(PANE, [7.4, 8, -14.45], [7.4, 8, -7.4], [7.4, y, -7.4], [7.4, y, -14.45], [1, 0, 0]);
+    f.quad(PANE, [x0, y, -7.5], [x1, y, -7.5], [x1, y, 11.2], [x0, y, 11.2], DOWN); f.quad(PANE, [x0, y, -14.45], [7.4, y, -14.45], [7.4, y, -7.5], [x0, y, -7.5], DOWN);
     for (let i = 1; i < n; i++) { const x = x0 + ((x1 - x0) * i) / n; f.quad(ZINC, [x - 0.05, y + 0.02, x > 7.4 ? -7.5 : -14.45], [x + 0.05, y + 0.02, x > 7.4 ? -7.5 : -14.45], [x + 0.05, y + 0.02, 5], [x - 0.05, y + 0.02, 5], UP); }
     for (const z of [-10, -5, 0]) f.quad(ZINC, [x0, y + 0.02, z - 0.05], [z < -7.5 ? 7.4 : x1, y + 0.02, z - 0.05], [z < -7.5 ? 7.4 : x1, y + 0.02, z + 0.05], [x0, y + 0.02, z + 0.05], UP); }
   for (const x of [2.6, 7]) f.chimney(x, 15.6, 15, 17.5, 1.05, 1.05, POT);

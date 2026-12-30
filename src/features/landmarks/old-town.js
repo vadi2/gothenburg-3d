@@ -2,6 +2,7 @@
 // (city museum). Outlines come from the map data. Each function says what follows
 // drawings or photos; the rest is an interpretation of the general appearance, not a survey. The roofs follow aerial photos.
 import { C, paint } from '../../core/landmark-kit.js';
+import { hash01 } from '../../core/geo.js';
 import { at, edges, outside, rect } from './facade.js';
 
 const plaster = (hex) => paint(hex, 'ochre'), brick = (hex) => paint(hex, 'brick'), metal = (hex) => paint(hex, 'copper'), stone = (hex) => paint(hex, 'step');
@@ -40,7 +41,7 @@ function borsen(p, f, drop) {
   { // Old sheet with dark streaks down both long slopes, some thirty small roof windows, and a sunk part with upright lights at the north end.
     const y = (x, z) => Math.min(19.4 - (Math.abs(x) * 4.45) / 15.5, CORN + ((D + z) * 4.45) / 14, CORN - (z * 4.45) / 14), up = [0, 1, 0];
     const patch = (hex, x0, x1, z0, z1, d) => f.quad(hex, [x0, y(x0, z0) + d, z0], [x1, y(x1, z0) + d, z0], [x1, y(x1, z1) + d, z1], [x0, y(x0, z1) + d, z1], up);
-    const some = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+    const some = (i, k) => hash01(`streak${i},${k}`);
     for (let i = 0; i < 64; i++) { const s = i % 2 ? 1 : -1, z = -10.5 - some(i, 1) * 27, a = 1.9 + some(i, 2) * 6, b = Math.min(15.2, a + 2.5 + some(i, 3) * 8); patch(STREAK, s * a, s * b, z, z + 0.12 + some(i, 4) * 0.55, 0.03); }
     for (const [x, z] of [[-5, -37], [-7.6, -32.5], [-11.1, -37], [-9.4, -35], [6.1, -32], [5.9, -26.8], [6.2, -21.9], [-12.5, -20.1], [4.2, -18.6], [4, -14.6], [8.4, -13.6], [-6.4, -14], [-9.6, -11.4], [-6.6, -27], [11.4, -35], [11.8, -28.4], [12.2, -20], [-12.4, -27.5], [-12.6, -14.6], [9.2, -38.4], [9, -24.6], [-9.4, -22.8]]) { patch(SUNK, x - 0.62, x + 0.62, z - 0.5, z + 0.5, 0.08); patch(PANE, x - 0.45, x + 0.45, z - 0.35, z + 0.35, 0.12); }
     patch(SUNK, -8, 5, -49.4, -43.6, 0.03);
@@ -228,9 +229,9 @@ function radhuset(p, f, drop) {
   f.walls(ext, -drop, TOP, PALE_PINK); f.walls(court, -drop, TOP, PALE_PINK, true);
   f.band(ext, TOP - 0.18, TOP, 0.34, FRAME); f.courtRoof(ext, court, TOP, 16.7, SHEET, 0.34);
   { const [x0, x1, z0, z1] = [23.9, 27.2, -36.8, -9.5], y = 11.2, up = [0, 1, 0]; // a white roof over the southern half of the yard
-    f.walls(rect(x0, x1, z0, z1), -drop, y, PALE_PINK); f.quad(metal('#d9d9d3'), [x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], up);
+    f.quad(PALE_PINK, [x1, -drop, z0], [x1, -drop, z1], [x1, y, z1], [x1, y, z0], [1, 0, 0]); f.quad(PALE_PINK, [x0, -drop, z1], [x1, -drop, z1], [x1, y, z1], [x0, y, z1], [0, 0, 1]); f.quad(metal('#d9d9d3'), [x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], up);
     // Five saw-tooth lights along the west edge: glass to the north, sheet to the south.
-    for (let i = 0; i < 5; i++) { const x = 20.2 + i * 3.6, a = -43.4, b = -40.4, low = TOP + 0.15, top = 17.5; f.quad(SHEET, [x - 1.5, low, a], [x - 1.5, low, b], [x + 1.1, top, b], [x + 1.1, top, a], up); f.quad(paint('#7f959c', 'pane'), [x + 1.1, low, a], [x + 1.1, low, b], [x + 1.1, top, b], [x + 1.1, top, a], [1, 0, 0]); for (const [z, n] of [[a, -1], [b, 1]]) f.tri(SHEET, [x - 1.5, low, z], [x + 1.1, low, z], [x + 1.1, top, z], [0, 0, n]); } }
+    for (let i = 0; i < 5; i++) { const x = 20.2 + i * 3.6, a = -42.6, b = -39.6, low = TOP + 0.15, top = 17.5; f.quad(SHEET, [x - 1.5, low, a], [x - 1.5, low, b], [x + 1.1, top, b], [x + 1.1, top, a], up); f.quad(paint('#7f959c', 'pane'), [x + 1.1, low, a], [x + 1.1, low, b], [x + 1.1, top, b], [x + 1.1, top, a], [1, 0, 0]); for (const [z, n] of [[a, -1], [b, 1]]) f.tri(SHEET, [x - 1.5, low, z], [x + 1.1, low, z], [x + 1.1, top, z], [0, 0, n]); } }
   const e = edges(ext), sq = e[2], timber = { frame: BROWN, fw: 0.09, out: 0.04, lit: 0.4, depth: 0.12 };
   for (const [wall, n] of [[sq, 6], [e[1], 11], [e[0], 6]]) {
     const s = wall.len / n, flip = wall === sq ? 1 : -1, N = wall.n; // towards the old house
@@ -414,14 +415,15 @@ function ostindiska(p, f, drop) {
   wing(-W, W, zf, 0); wing(-W, -21.8, D, 0); wing(22.8, W, D, 0); wing(-22.4, 23.4, D, zb, SHEET);
   { // In the yard the north wing steps forward under a small pyramid with glass on its south side; behind that a field of roof glass.
     const [x0, x1, z0, z1] = [-5.2, 7, -40, -32.8], c = [0.9, EAVE + 3.2, -35.6], P = (x, z) => [x, EAVE, z], up = [0, 1, 0], m = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-    for (const z of [z0, z1]) f.tri(SHEET, P(x0, z), P(x1, z), c, up); f.tri(SHEET, P(x0, z0), P(x0, z1), c, up); f.tri(SHEET, P(x1, z0), P(x1, z1), c, up); f.quad(LIME, P(x0, z1 - 1), P(x1, z1 - 1), P(x1, z1), P(x0, z1), [0, -1, 0]);
+    for (const z of [z0, z1]) f.tri(SHEET, P(x0, z), P(x1, z), c, up); f.tri(SHEET, P(x0, z0), P(x0, z1), c, up); f.tri(SHEET, P(x1, z0), P(x1, z1), c, up); f.quad(LIME, P(x0, z0), P(x1, z0), P(x1, z1), P(x0, z1), [0, -1, 0]);
     const lift = (v) => [v[0], v[1] + 0.05, v[2] + 0.03]; f.tri(PANE, lift(m(P(x0, z1), c, 0.16)), lift(m(P(x1, z1), c, 0.16)), lift(m(P(0.9, z1), c, 0.95)), up);
-    const y = EAVE + SKIRT + 0.72; f.walls(rect(-1.6, 3.4, -45.6, -41), EAVE + SKIRT - 0.4, y, SHEET); f.quad(PANE, [-1.6, y, -45.6], [3.4, y, -45.6], [3.4, y, -41], [-1.6, y, -41], up);
-    for (const x of [-0.35, 0.9, 2.15]) f.quad(SASH, [x - 0.04, y + 0.02, -45.6], [x + 0.04, y + 0.02, -45.6], [x + 0.04, y + 0.02, -41], [x - 0.04, y + 0.02, -41], up); }
-  for (const x of [-2.1, 0, 2.1]) { const y = EAVE + SKIRT + 1.3, m = zf / 2; f.walls(rect(x - 0.95, x + 0.95, m - 1.1, m + 1.1), y, y + 0.7, VERDIGRIS); f.hip(x - 0.95, x + 0.95, m - 1.1, m + 1.1, y + 0.7, y + 1.3, PANE, { over: 0.05 }); } // the light in three parts on the south wing's ridge
+    const roof = (z) => EAVE + SKIRT + 1.6 * (1 - Math.abs(z + 46.6) / 6.1), field = (hex, a, b, d) => f.quad(hex, [a, roof(-45.6) + d, -45.6], [b, roof(-45.6) + d, -45.6], [b, roof(-41) + d, -41], [a, roof(-41) + d, -41], up);
+    field(SASH, -1.72, 3.52, 0.1); field(PANE, -1.6, 3.4, 0.14);
+    for (const x of [-0.35, 0.9, 2.15]) field(SASH, x - 0.04, x + 0.04, 0.17); }
+  for (const x of [-2.1, 0, 2.1]) { const y = EAVE + SKIRT + 1.3, m = zf / 2; f.walls(rect(x - 0.95, x + 0.95, m - 1.1, m + 1.1), y - 0.4, y + 0.7, VERDIGRIS); f.hip(x - 0.95, x + 0.95, m - 1.1, m + 1.1, y + 0.7, y + 1.3, PANE, { over: 0.05 }); } // the light in three parts on the south wing's ridge
   { // On the yard's south side a low building with a flat roof, and in its north-east corner a round basin among shrubs.
-    const low = rect(-4.2, 5.4, -21.6, -12.2), y = 6.8, g = p.ground(14.2, -30.1);
-    f.walls(low, -drop, y, UP); f.band(low, y - 0.3, y + 0.15, 0.15, LIME); f.quad(paint('#7f8583', 'roofing'), [-4.2, y, -21.6], [5.4, y, -21.6], [5.4, y, -12.2], [-4.2, y, -12.2], [0, 1, 0]);
+    const low = rect(-4, 5.1, -21.6, -12.2), y = 6.8, g = p.ground(14.2, -30.1);
+    f.walls(low, -drop, y, UP); f.band(low, y - 0.3, y + 0.15, 0.15, LIME); f.quad(paint('#7f8583', 'roofing'), [-4, y, -21.6], [5.1, y, -21.6], [5.1, y, -12.2], [-4, y, -12.2], [0, 1, 0]);
     for (const e of edges(low)) if (e.n[1] <= 0) f.row(e, 4, p.ground(...at(e, e.len / 2, 0.5)) + 0.9, 1.3, 2, { frame: SASH, fw: 0.07, out: 0.03, bar: SASH, bars: [1, 2], lit: 0.4 });
     p.lathe([[1.6, -0.4], [1.6, 0.42], [1.3, 0.42], [1.3, 0.2]], 24, REDGRANITE, 14.2, g, -30.1); p.cyl(1.32, 1.32, 0.04, 24, paint('#5d7276', 'pane'), 14.2, g + 0.24, -30.1); }
   const sash = { frame: SASH, fw: 0.07, out: 0.03, bar: SASH, bars: [1, 3], lit: 0.3, depth: 0.28 };
@@ -440,7 +442,7 @@ function ostindiska(p, f, drop) {
     f.drains(e, 0.8 + s * 3, -drop, EAVE - 1.42, { out: 0.2 });
   };
   side(right, 15); side(left, 15); side(back, 19);
-  for (const { a, b, n, len } of edges(yard)) { if (len < 5) continue; const e = { a, b, len, n: [-n[0], -n[1]] }, k = Math.round(len / 3.6), ground = outside(p, e); for (let i = 0; i < k; i++) { const t = (len * (i + 0.5)) / k; opening(e, t, 1.9, 1.3, 2.3, ground(t), sash); } f.row(e, k, 5.6, 1.3, 2.5, sash); f.row(e, k, 9.9, 1.3, 2.2, sash); f.row(e, k, 13.1, 1.25, 1.2, { ...sash, bars: [1, 1] }); }
+  for (const { a, b, n, len } of edges(yard)) { if (len < 5) continue; const e = { a, b, len, n: [-n[0], -n[1]] }, k = Math.round(len / 3.6), ground = outside(p, e), behind = (i) => len > 40 && (i === 5 || i === 6); /* where the low building stands */ for (let i = 0; i < k; i++) { const t = (len * (i + 0.5)) / k; if (!behind(i)) opening(e, t, 1.9, 1.3, 2.3, ground(t), sash); } f.row(e, k, 5.6, 1.3, 2.5, { ...sash, skip: behind }); f.row(e, k, 9.9, 1.3, 2.2, sash); f.row(e, k, 13.1, 1.25, 1.2, { ...sash, bars: [1, 1] }); }
 
   // Canal front, from the left: three bays, one that steps forward, three, five in the middle, and the same mirrored.
   const quoin = (cx, zz) => { // brick pier with sunk courses
@@ -494,5 +496,5 @@ function ostindiska(p, f, drop) {
     relief(f, x, y, mz + 0.1, leaf(1.05 * k + 0.2, 0.5 * k, s * -0.3), 0.15 * k + 0.03, LIME);
     relief(f, x + s * 0.15, y + 0.42 * k, mz + 0.1, leaf(0.75 * k, 0.32 * k, s * 0.7), 0.12 * k + 0.02, LIME); relief(f, x + s * 0.1, y - 0.45 * k, mz + 0.1, leaf(0.75 * k, 0.34 * k, s * -1.1), 0.12 * k + 0.02, LIME);
   }
-  for (const [x, z] of [[-28, -46], [28, -46], [0, -46]]) f.chimney(x, z, 18, 22.6, 1.1, 2, UP);
+  for (const [x, z] of [[-28, -46], [28, -46], [8.5, -46.6]]) f.chimney(x, z, 18, 22.6, 1.1, 2, UP);
 }
