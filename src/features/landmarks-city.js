@@ -10,7 +10,8 @@ import { BASIN, FIGURES, buildFountain, fountainWater } from './landmarks-city/f
 import { Drops, hash, shot, thrown, waterMesh } from '../landmarks/falling-water.js';
 import { BRONZES, JOHANNA, johannaWater, buildJohanna } from './landmarks-city/johanna.js';
 import { KARL, MASKS, RIDER, buildKarl } from './landmarks-city/karl.js';
-import { PARK, bowlAt, buildPark, buildReliefs, parkRows, parkSolids, parkWater, wrestlersAt } from './landmarks-city/baltespannarna.js';
+import { fountainBowl } from '../landmarks/fountain-bowl.js';
+import { LIFT, PARK, bowlAt, buildPark, buildReliefs, parkRows, parkSolids, parkWater, world as parkWorld, wrestlersAt } from './landmarks-city/baltespannarna.js';
 import { PARK_FOUNTAINS, buildParkFountain, hedgeCore, hedgeRows, parkFountainWater } from './landmarks-city/park-fountains.js';
 import { NAIAD, buildNaiad } from './landmarks-city/mirror-pool.js';
 import { buildMasthuggTower } from './landmarks-city/masthugg-tower.js';
@@ -136,6 +137,7 @@ export default {
     const reliefs = site('Bältespännarparken, reliefs', PARK.x, PARK.z, PARK.rot, jets, (p) => buildReliefs(THREE, p), middle);
     reliefs.castShadow = reliefs.userData.depthFirst = false;
     water(park, parkWater());
+    group.add(fountainBowl(ctx, park, LIFT, (x, z) => ctx.heightAt(...parkWorld(x, z)) - park.position.y));
     for (const ring of parkSolids()) ctx.addCollider(ring, 'landmark');
     ctx.onUpdate(function raise() { // from the first frame on: the setts are laid by then, and stay under it
       if (raise.done) return;
