@@ -54,6 +54,8 @@ The map's outline (name "Universeum" in `buildings.json`) has the wing and the b
 South of the wing the photo of 2025 shows a building site where the game has the museum's coloured playground; what is there now we do not know, so leave the playground.
 
 ## Round Gustaf Adolfs torg, from above (row 197)
+**Built since** (`old-town.js`, `stadshuset.js`): "Game" below is the state before. The height of the glass over Wenngrenska's court and of the white roof in Rådhuset's northern court are guesses.
+
 Game: 15,55 from 45 m up facing yaw 10; -60,95 from 45 m up facing yaw 350. The fronts are right; this is about the roofs only, which show from the air and from the square's far side.
 
 - **Börsen** (12,-56): real **pale green-grey old sheet, `#a0aca3`, with dark streaks down the slope**, about thirty small roof windows, a lower hipped roof over the front, and on the north a dark sunk part with a row of small upright skylights. *Game*: one plain dark grey roof (`TIN`). Its three white skylights in a row are right.

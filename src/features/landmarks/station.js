@@ -80,7 +80,7 @@ function wingRoof(p, f, a, b, side) {
   f.quad(ROOF, [a, WING, z2], [b, WING, z2], [b, Y, z1], [a, Y, z1], [0, 1, 1]); f.quad(FELT, ...rect(a, b, z0, z1).map(([x, z]) => [x, Y, z]), [0, 1, 0]);
   f.quad(PLAIN, [a, WING, z0], [b, WING, z0], [b, Y, z0], [a, Y, z0], [0, 0, -1]);
   for (const [x, d] of [[a, -1], [b, 1]]) { f.quad(PLAIN, [x, WING, z0], [x, WING, z1], [x, Y, z1], [x, Y, z0], [d, 0, 0]); f.tri(PLAIN, [x, WING, z1], [x, WING, z2], [x, Y, z1], [d, 0, 0]); }
-  for (const k of [-1, 0, 1]) p.box(1.05, 0.24, 1.7, STEEL, (a + b) / 2 + side * 1.5 + k * 1.5, Y + 0.12, -12.4);
+  for (const k of [-1, 0, 1]) p.box(1.05, 0.24, 1.7, STEEL, (a + b) / 2 + side * 3.4 + k * 1.5, Y + 0.12, -12.4);
 }
 
 /** Brick walls on a stone foot, with the two courses between the floors. */
