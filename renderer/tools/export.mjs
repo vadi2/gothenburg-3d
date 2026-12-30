@@ -7,6 +7,8 @@ import { createServer } from 'node:http';
 import { createWriteStream, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FRONTS, ROWS } from '../../src/features/shops/atlas.js';
+import { COLUMNS } from '../../src/features/shops/rooms.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const arg = {}; process.argv.slice(2).forEach((a, i, all) => { if (a.startsWith('--')) arg[a.slice(2)] = all[i + 1]; });
@@ -63,7 +65,7 @@ await page.evaluate(({ x, z }) => {
 }, { x, z });
 console.log(`city ready after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 
-const info = await page.evaluate(async ({ x, z, radius, sinkPort }) => {
+const info = await page.evaluate(async ({ x, z, radius, sinkPort, rooms }) => {
   const { ctx } = window.__game, { THREE, scene } = ctx;
   let at = 0, waiting = [], size = 0;
   const flush = async () => {
@@ -86,11 +88,22 @@ const info = await page.evaluate(async ({ x, z, radius, sinkPort }) => {
     }
     return { type: types[array.constructor.name], size: a.itemSize, count: a.count, normalized: !!a.normalized, each: a.meshPerAttribute ?? 0, at: await send(array.subarray(0, a.count * a.itemSize)) };
   };
+  // The renderer knows 7 rows of drawn rooms, and one picture of them and the photos below may be 8192 pixels high at most, so it gets no more than that. The trades of later rows (furniture) borrow the room called 'home'.
+  const DRAWN = 7;
+  const sevenRows = (uv) => {
+    const out = new Float32Array(uv.count * 2);
+    for (let i = 0; i < uv.count; i++) {
+      let u = uv.getX(i) * 4, row = (1 - uv.getY(i)) * rooms.rows; // from the top
+      if (row >= DRAWN) { u = u % 1 + rooms.home % 4; row = row % 1 + Math.floor(rooms.home / 4); }
+      out[i * 2] = u / 4; out[i * 2 + 1] = 1 - row / DRAWN;
+    }
+    return new THREE.BufferAttribute(out, 2);
+  };
   const geometries = new Map(), meshes = [], skipped = {};
   const geometry = async (g) => {
     if (geometries.has(g)) return geometries.get(g).id;
     const e = { id: geometries.size, attributes: {}, groups: g.groups, index: null }; geometries.set(g, e);
-    for (const [k, a] of Object.entries(g.attributes)) if (!a.isInstancedBufferAttribute) e.attributes[k] = await attribute(a);
+    for (const [k, a] of Object.entries(g.attributes)) if (!a.isInstancedBufferAttribute) e.attributes[k] = await attribute(k === 'uv' && g.attributes.room ? sevenRows(a) : a);
     if (g.index) e.index = await attribute(g.index);
     if (g.boundingBox == null) g.computeBoundingBox();
     return e.id;
@@ -161,13 +174,15 @@ const info = await page.evaluate(async ({ x, z, radius, sinkPort }) => {
   const atlases = [];
   for (const [name, want] of [['shop-fronts', (e) => e.isMesh && e.material.name === 'shopfronts'], ['shop-rooms', (e) => e.isMesh && e.geometry.attributes.room]]) {
     const o = todo.find((e) => want(e) && e.material.map?.image?.toBlob); if (!o) continue;
-    const blob = await new Promise((ok) => o.material.map.image.toBlob(ok, 'image/png'));
+    const image = o.material.map.image, c = new OffscreenCanvas(image.width, name === 'shop-rooms' ? image.height * DRAWN / rooms.rows : image.height); c.getContext('2d').drawImage(image, 0, 0);
+    const blob = await c.convertToBlob();
     await fetch(`http://localhost:${sinkPort}/${name}.png`, { method: 'POST', body: blob }); atlases.push(name);
   }
-  { // photographs of rooms like these (src/features/shops/rooms.js): the first 7 rows, below which are only goods; with the 7 rows of drawings that stays under 8192 pixels, the most some graphics cards take
-    const im = await createImageBitmap(await (await fetch('cinematic/shops/rooms.webp')).blob()), c = new OffscreenCanvas(im.width, Math.min(im.height, im.width * 0.15625 * 7)), g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  { // photographs of rooms like these (src/features/shops/rooms.js): the first 28, 4 beside each other as the renderer wants them; after the rooms come only goods
+    const im = await createImageBitmap(await (await fetch('cinematic/shops/rooms.webp')).blob()), w = im.width / rooms.across, h = w * 0.625, c = new OffscreenCanvas(w * 4, h * 7), g = c.getContext('2d');
     // The alpha of a room is how far away things are, 128 at least. A JPEG has none: without this, what is near would come out dark. (Of goods, in the other cells, it is what one sees through.)
-    for (let y = 0, w = im.width / 4, h = w * 0.625; y < c.height; y += h) for (let x = 0; x < im.width; x += w) {
+    for (let k = 0; k < 28; k++) {
+      const x = k % 4 * w, y = Math.floor(k / 4) * h; g.drawImage(im, k % rooms.across * w, Math.floor(k / rooms.across) * h, w, h, x, y, w, h);
       const cell = g.getImageData(x, y, w, h), a = cell.data;
       let room = true;
       for (let i = 3; i < a.length && room; i += 4) room = a[i] >= 128;
@@ -178,7 +193,7 @@ const info = await page.evaluate(async ({ x, z, radius, sinkPort }) => {
   const groundAt = await send(ground);
   await flush();
   return { x, z, radius, bytes: at, geometries: [...geometries.values()], meshes, skipped, trees, ground: { n, step: 4, at: groundAt }, lamps, tables, atlases };
-}, { x, z, radius, sinkPort });
+}, { x, z, radius, sinkPort, rooms: { across: COLUMNS, rows: ROWS, home: FRONTS.indexOf('home') } });
 await browser.close(); sink.close(); site.kill();
 await new Promise((ok) => bin.end(ok));
 writeFileSync(`${out}/scene.json`, JSON.stringify(info));
