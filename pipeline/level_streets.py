@@ -74,13 +74,14 @@ COURTS = [(1310, -1700, 1396, -1598), (1262, -1616, 1354, -1535),  # Carlandersk
           (698, -2345, 768, -2268),  # the street above the parking deck at (730, 2330), and its bend
           (-1948, -3664, -1912, -3636),  # the triangle of tracks at Marklandsgatan
           (-1978, -238, -1912, -166)]  # the bank beside Plejadgatan, down to the dock
-# What stands here was built for the ground as it was until 29 December, up to 7 m off: it keeps that until the thing itself is moved, likewise. docs/found has each. New rules (a tram's measured
-# height, ground far off anywhere in the play area or by a house beyond it, MISSED) leave these places out; take one out here to get its measured ground.
+# What stands here was built for the ground as it was until 29 December, up to 7 m off, and keeps that until it is moved itself: docs/found has the ride, the ponds and the decks; the doors, which
+# tests/house-doors.mjs measures, would lie deeper in the ground. New rules (a tram's measured height, ground far off anywhere in the play area or by a house beyond it, MISSED) don't reach
+# these places, but a tram beside one still eases into it. Take one out here to get its measured ground.
 SPARED = [(1470, -1620, 1545, -1540),  # Liseberg's flume, at heights of its own
-          (-500, -1594, -448, -1542), (-736, -2292, -676, -2212), (42, -1480, 88, -1434), (-2602, -5036, -2538, -4990),  # doors of Saronkyrkan, the old children's hospital, Fjäderborgen, Kaverös kyrka
+          (-736, -2292, -676, -2212), (42, -1480, 88, -1434), (-2602, -5036, -2538, -4990),  # doors of the old children's hospital, Fjäderborgen, Kaverös kyrka
           (-4982, -2824, -4868, -2706), (-384, -4224, -328, -4162),  # ponds, which lie as high as the ground round them
           (2212, 2396, 2304, 2556)]  # tram decks beside the railway in Kviberg
-UNDUG = SPARED[6:7]  # here not even the yard of a house gets its measured height: it raises the shore, and the water with it
+UNDUG = SPARED[5:6]  # here not even the yard of a house gets its measured height: it raises the shore, and the water with it
 SOFT = 6.0        # m along which that ends
 FIRM = 40.0       # how much more a street there keeps to its measured height, which is ironed out elsewhere: a short drive over a crest would lose a metre
 DECKS = (2.0, 10.0)  # m from the edge of a bridge, likewise: riders pass below it, and its railings end on that ground
