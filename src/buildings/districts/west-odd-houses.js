@@ -41,7 +41,7 @@ export const LOOKS = {
   schoolLong: house('#7d4f43', { roof: 'gabled', pitch: 0.12, sheet: '#5f6a6f', plain: 1, lights: 0, fresh: 1 }),
   greyHips: house(WHITE, { roof: 'hipped', wings: 1, pitch: 0.35, sheet: '#8b9091', plain: 1, lights: 0 }),
   greenHips: house(LIGHT, { roof: 'hipped', pitch: 0.55, sheet: '#7d827c', plain: 1, lights: 0 }),
-  whiteThree: slab(WHITE, { pitch: 0.3, felt: '#a59891', balcony: { cols: ['#c9ccca'], every: 3, from: 0, to: [-0.23, -0.97] } }),
+  whiteThree: slab(WHITE, { pitch: 0.3, felt: '#776c65', balcony: { cols: ['#c9ccca'], every: 3, from: 0, to: [-0.23, -0.97] } }),
   hoodHall: house(LIGHT, { roof: 'gabled', pitch: 0.08, sheet: '#868d8c', plain: 1, lights: 0, fresh: 1, hood: [16, 2.8, 1.1, '#868d8c', 0, '#9cacb4'] }),
   whiteCourt: low(WHITE, { cap: '#e2e1da', board: 0.6, deck: ['#9c8272'],
     solar: { at: [[-3787.4, 387.6, -3795.6, 401, 7], [-3792.6, 407.4, -3780, 414.4, 4.8]] } }),

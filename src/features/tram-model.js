@@ -13,10 +13,11 @@ import { rng } from '../core/geo.js';
 const NEW_PAINT = { WHITE: '#eae5d8', BLUE: '#4aa3de', ROOF: '#8b8e8d' }, OLD_PAINT = { WHITE: '#ddd8c6', BLUE: '#66abd8', ROOF: '#858b8b' };
 const GLASS = '#1b242c', GREY = '#8d959b', DARK = '#26282b', STEEL = '#70777d';
 const INSIDE = '#d8cfb4', WINDSCREEN = '#1b242d', LAMP = '#fffbe6', TAIL = '#d42a20', YELLOW = '#e3b32c', AMBER = '#c8691a', TAIL_GLASS = '#8e1f1a', STRIPE = '#c62a22';
-const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#2c4564', FABRIC2 = '#38577d', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', PANEL = '#212429', FOLD = '#6a6d6c', FOLD2 = '#4a4d4d', NEW_FOLD = '#949b9e', NEW_FOLD2 = '#5f6669', BUTTON = '#a3211b', INSULATOR = '#6b3a24', COVER = '#6b757f', COVER2 = '#59626b', TYRE = '#4a4643', WEB = '#332c29', SPRING = '#4c5054';
+const LINING = '#cfd0c8', FLOOR = '#5b6066', FABRIC = '#2c4564', FABRIC2 = '#38577d', SHELL = '#b9bdbf', LIGHT = '#fff6df', BULKHEAD = '#4b5157', RUBBER = '#1d1f21', PANEL = '#212429', FOLD = '#6a6d6c', FOLD2 = '#4a4d4d', NEW_FOLD = '#949b9e', NEW_FOLD2 = '#5f6669', BUTTON = '#a3211b', INSULATOR = '#6b3a24', COVER = '#6b757f', COVER2 = '#59626b', ORANGE = '#c4602c', TYRE = '#4a4643', WEB = '#332c29', SPRING = '#4c5054';
 const BAND = '#2b2623', PANE = '#1c252d'; // newer type: the strip of dark glass between the windows, and panes that never open the view
 const FLOOR_Y = 0.75, CEILING_Y = 2.72, SILL_Y = 1.5, HEAD_Y = 2.455;
-const PLUG = 0.05; // newer type: a door leaf comes out this far before it slides along the side
+const PLUG = 0.05; // a door leaf that does not fold comes out this far before it slides along the side
+export const LOW = { floor: 0.39, sill: 1.15, edge: 1, doors: [0], wall: 1.303, step: 3.87, glass: 0.7 }; // older type: the low section put in between the two halves: heights of its floor, the windows' lower edge and the blue; its door; where the steps up to the gangway begin; `glow` of its panes; x of the middle of its sides, whose outside at 1.333 lies just beyond the 1.33 up to which the shader draws joints, flaps and hatches
 const CAB_DOORS = [-2.6, 1.4], MID_DOORS = [-2.4, 2.4];
 const CAB_Z = 3.5; // the driver's cab begins here
 const NOSE_CURVE = 0.3, ROUND = 8; // how far the corners of the nose lie back (m), and the strips that make the curve
@@ -32,11 +33,11 @@ export const OLD_SIGN = { y: 2.84, z: 4.713 }, OLD_LAMPS = { x: 0.21, y: 0.98, z
 export const oldFace = (x) => OLD_FACE + 0.006 - FOLD_BACK * Math.max(0, Math.abs(x) - 0.876 * FOLD_X) / (0.876 * (1.32 - FOLD_X));
 /** The signs in the side windows, sunk in the opening just in front of the pane (behind it the opaque panes would hide them); newer type: `z` on the side without doors and on the side with them; older: `old`, on both. */
 export const SIDE_SIGN = { x: 1.3, y: 2.27, w: 0.86, z: [2.68, 0.005], old: 2.845 };
-/** Older type: size and height of the adverts, and z of the middle of each in its module: front, rear, middle. */
-export const ADVERT = { w: 1.66, h: 0.58, y: 1.07, z: [-0.6, 0.6, -0.8] };
+/** Older type: size and height of the adverts, and z of the middle of each in its module: front, rear. */
+export const ADVERT = { w: 1.66, h: 0.58, y: 1.07, z: [-0.6, 0.6] };
 const SEAT_UP = 0.44, SEAT_X = [0.99, 0.52], ROW = 0.82;
 
-/** All geometry of one type (the inside comes with the modern one and fits both), as { body, detail, glass, interior: [front, middle, rear], spots: [[{x, z, yaw, stand}]], floor }. */
+/** All geometry of one type, as { body, detail, glass, interior: [front, middle, rear], spots: [[{x, z, yaw, stand}]], floors, doors }, all per module. The older type has only its middle inside: its ends look like the modern ones there. */
 export function tramModel(THREE, old = false) {
   const { paint, box, slab } = tools(THREE), { WHITE, BLUE, ROOF } = old ? OLD_PAINT : NEW_PAINT;
   /** Marks parts too small to see from afar: they go into the `detail` meshes. */
@@ -190,7 +191,7 @@ export function tramModel(THREE, old = false) {
       ...[-1, 1].map((o) => box(0.036, 2.295, 0.014, x, 1.6125, c + o * (LEAF / 2 - 0.007), RUBBER)),
     ])];
   };
-  /** Older type: number k of the three adverts, in a frame. The body's shader puts a picture on what has a negative `glow`. */
+  /** Older type: number k of the two adverts, in a frame. The body's shader puts a picture on what has a negative `glow`. */
   const advert = (k, side) => {
     const z = k === 1 ? -ADVERT.z[1] : ADVERT.z[k], board = box(0.012, ADVERT.h, ADVERT.w, side * 1.33, ADVERT.y, z, WHITE); // the rear cab is turned round later
     board.attributes.glow.array.fill(-1 - k);
@@ -226,8 +227,8 @@ export function tramModel(THREE, old = false) {
   /** Lower edge of a body side from z0 to z1: skirts hide all but the feet of the wheels of the bogie at z. */
   const sill = (z0, z1, y, z) => [[z0, y], [z - 1.12, y], [z - 1.04, y + 0.13], [z + 1.04, y + 0.13], [z + 1.12, y], [z1, y]];
   const low = old ? 0.3 : 0.24; // the newer one hangs lower over the street
-  const bogie = (z) => [
-    box(1.2, 0.3, 1.9, 0, 0.45, z, DARK), box(0.08, 0.16, 1.7, 0.95, 0.42, z, DARK), box(0.08, 0.16, 1.7, -0.95, 0.42, z, DARK),
+  const bogie = (z, top = 0.6) => [
+    box(1.2, top - 0.3, 1.9, 0, (top + 0.3) / 2, z, DARK), box(0.08, 0.16, 1.7, 0.95, 0.42, z, DARK), box(0.08, 0.16, 1.7, -0.95, 0.42, z, DARK),
     ...[-0.58, 0.58].flatMap((o) => [-0.76, 0.76].map((x) => // plain discs from afar, inside the round wheels of the near trams
       paint(new THREE.CylinderGeometry(0.29, 0.29, 0.11, 8).rotateZ(Math.PI / 2).translate(x, 0.31, z + o), STEEL))),
   ];
@@ -317,10 +318,22 @@ export function tramModel(THREE, old = false) {
     slab([[1.7, 3.2], [3.3, 3.2], [3.3, 3.5], [3.24, 3.56], [1.76, 3.56], [1.7, 3.5]], 1.5, WHITE),
     ...fine([2.05, 2.5, 2.95].flatMap((z) => [3.32, 3.38, 3.44].map((y) => box(1.51, 0.025, 0.32, 0, y, z, DARK)))), ...fine([box(1.52, 0.02, 1.61, 0, 3.27, 2.5, GREY)]),
   ];
+  /** Folding arm of thin tubes with two contact strips, their ends bent down. It touches the contact wire at 5.5 m (catenary.js). Older type: on the front section, its knee ahead. */
+  const pantograph = () => {
+    const parts = [
+      box(1.1, 0.08, 1.4, 0, 3.31, 1.4, DARK),
+      ...[-0.4, 0.4].flatMap((x) => [0.9, 1.9].flatMap((z) => [box(0.1, 0.14, 0.1, x, 3.4, z, INSULATOR), ...(old ? [] : [box(0.14, 0.1, 0.14, x, 3.23, z, STEEL)])])), // the newer roof is lower: on feet
+      tube([0, 3.4, 1.95], [0, 4.3, 0.55], 0.045), tube([0.12, 3.5, 1.7], [0.05, 4.2, 0.6], 0.018),
+      tube([-0.05, 4.3, 0.55], [-0.3, 5.12, 1.45], 0.025), tube([0.05, 4.3, 0.55], [0.3, 5.12, 1.45], 0.025), tube([-0.14, 4.3, 0.55], [0.14, 4.3, 0.55], 0.05),
+      ...[1.3, 1.6].flatMap((z) => [box(1.1, 0.05, 0.05, 0, 5.225, z, DARK), ...[-1, 1].map((d) => tube([d * 0.54, 5.225, z], [d * 0.8, 5.06, z], 0.018))]), ...[-0.3, 0.3].map((x) => tube([x, 5.14, 1.28], [x, 5.14, 1.62], 0.022)),
+    ];
+    if (old) for (const g of parts) g.rotateY(Math.PI).translate(0, 0, 1.2);
+    return parts;
+  };
   const cab = (doorSide, lamp) => [
     slab([...sill(-4.8, CAB_Z, low, -0.6), [CAB_Z, FLOOR_Y], [-4.8, FLOOR_Y]], 2.64, BLUE), ...roof(-4.8, CAB_Z),
     ...shell(-4.7, 3.5, CAB_DOORS, doorSide), ...panes(-4.7, 3.5, CAB_DOORS, doorSide), ...bogie(-0.6),
-    ...(old ? [...resistors(1.9, -2.6), ...cooler(), ...advert(lamp === LAMP ? 0 : 1, -doorSide)] : [...equipment(2.6, -2.9, 0.27), ...equipment(1.5, -0.7, 0.2, false), ...equipment(2.6, 1.5, 0.27), ...covers(-0.6)]),
+    ...(old ? [...resistors(1.9, -2.6), ...cooler(), ...advert(lamp === LAMP ? 0 : 1, -doorSide), ...(lamp === LAMP ? pantograph() : [])] : [...equipment(2.6, -2.9, 0.27), ...equipment(1.5, -0.7, 0.2, false), ...equipment(2.6, 1.5, 0.27), ...covers(-0.6)]),
     ...bellows(-5), ...corner(-4.745), ...(old ? oldNose : nose)(lamp),
   ];
   // The newer type's front: its z at height y, before `taper` bends it round, and thin skins laid on it between two curves of y(x).
@@ -449,22 +462,58 @@ export function tramModel(THREE, old = false) {
   const corner = (z) => [-1, 1].flatMap((s) => [
     box(0.09, SILL_Y - 0.73, 0.11, s * 1.278, (SILL_Y + 0.73) / 2, z, BLUE), box(0.09, HEAD_Y - SILL_Y, 0.11, s * 1.255, (HEAD_Y + SILL_Y) / 2, z, old ? WHITE : BAND), box(0.09, 2.76 - HEAD_Y, 0.11, s * 1.255, (2.76 + HEAD_Y) / 2, z, WHITE),
   ]);
-  /** Folding arm of thin tubes with two contact strips, their ends bent down. It touches the contact wire at 5.5 m (catenary.js). */
-  const pantograph = () => [
-    box(1.1, 0.08, 1.4, 0, 3.31, 1.4, DARK),
-    ...[-0.4, 0.4].flatMap((x) => [0.9, 1.9].flatMap((z) => [box(0.1, 0.14, 0.1, x, 3.4, z, INSULATOR), ...(old ? [] : [box(0.14, 0.1, 0.14, x, 3.23, z, STEEL)])])), // the newer roof is lower: on feet
-    tube([0, 3.4, 1.95], [0, 4.3, 0.55], 0.045), tube([0.12, 3.5, 1.7], [0.05, 4.2, 0.6], 0.018),
-    tube([-0.05, 4.3, 0.55], [-0.3, 5.12, 1.45], 0.025), tube([0.05, 4.3, 0.55], [0.3, 5.12, 1.45], 0.025), tube([-0.14, 4.3, 0.55], [0.14, 4.3, 0.55], 0.05),
-    ...[1.3, 1.6].flatMap((z) => [box(1.1, 0.05, 0.05, 0, 5.225, z, DARK), ...[-1, 1].map((d) => tube([d * 0.54, 5.225, z], [d * 0.8, 5.06, z], 0.018))]), ...[-0.3, 0.3].map((x) => tube([x, 5.14, 1.28], [x, 5.14, 1.62], 0.022)),
+  /** Outline [[z, y], ...] with its corners cut round, `r` from each. */
+  const eased = (outline, r) => outline.flatMap((p, i) => {
+    const [a, b] = [outline.at(i - 1), outline[(i + 1) % outline.length]].map((q) => { const k = r / Math.hypot(q[0] - p[0], q[1] - p[1]); return [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]; });
+    return [0, 1 / 3, 2 / 3, 1].map((t) => [0, 1].map((k) => (1 - t) ** 2 * a[k] + 2 * t * (1 - t) * p[k] + t * t * b[k]));
+  });
+  /** Older type: the sides of the low section. The cream reaches down round tall windows and slants up at the ends, as do the outermost windows. */
+  const lowSides = () => {
+    const out = [], end = 4.8, top = CEILING_Y + 0.02, slant = 0.38;
+    const side = (s, from, to, n) => { // n windows from one z to the other; an end of the section slants
+      const at = [from === -end, to === end], x = s * LOW.wall, [a, b] = [from + (at[0] ? 0.18 : 0.04), to - (at[1] ? 0.18 : 0.04)], step = (b - a) / n;
+      const lower = (z0, z1, y, yy, cut0, cut1) => [...(cut1 ? [[z1, yy], [z1 - slant, y]] : [[z1, y]]), ...(cut0 ? [[z0 + slant, y], [z0, yy]] : [[z0, y]])];
+      const hole = (i, g) => eased([[a + i * step + 0.06 - g, HEAD_Y - 0.06 + g], [a + (i + 1) * step - 0.06 + g, HEAD_Y - 0.06 + g], ...lower(a + i * step + 0.06 - g, a + (i + 1) * step - 0.06 + g, LOW.sill - g, LOW.sill + 0.42 - g / 2, at[0] && !i, at[1] && i === n - 1)], 0.075 + g);
+      const all = Array.from({ length: n }, (_, i) => i), edge = lower(from, to, LOW.edge, EDGE_Y, ...at);
+      out.push(
+        sheet([[from, top], [to, top], ...edge], all.map((i) => hole(i, 0)), 0.06, x, WHITE), sheet([...edge.toReversed(), [to, 0.46], [from, 0.46]], [], 0.06, x, BLUE),
+        box(0.08, 0.22, to - from, s * (LOW.wall + 0.004), 0.36, (from + to) / 2, BLUE), // the skirt stands out a little
+        ...fine(all.flatMap((i) => [sheet(hole(i, 0.012), [hole(i, -0.022)], 0.07, x + s * 0.003, RUBBER), box(0.035, 0.03, step - 0.14, x + s * 0.003, 2.13, a + (i + 0.5) * step, STEEL)])), // the upper part opens
+      );
+    };
+    side(1, -end, end, 9); side(-1, -end, -0.75, 4); side(-1, 0.75, end, 4);
+    return out;
+  };
+  /** Its panes, as `panes` has them for the others. Their `glow` tells the shader that people sit lower behind them. */
+  const lowPanes = () => [
+    ...walls(-4.7, 4.7, LOW.sill - 0.03, HEAD_Y, LOW.doors, -1, GLASS, 1.29, 0.02), ...[-1, 1].map((o) => box(0.014, 1.46, 0.54, -1.337, 1.59, o * 0.365, GLASS, o * 0.66)),
+  ].map((g) => { g.attributes.glow.array.fill(LOW.glass); return g; });
+  /** Its door: two leaves with one long pane each, that slide outside the walls. */
+  const lowDoor = () => [
+    box(0.05, CEILING_Y - LOW.floor, 1.5, -1.2, (CEILING_Y + LOW.floor) / 2, 0, INSIDE),
+    box(0.08, 0.09, 1.5, -1.293, 2.695, 0, BLUE), ...[-0.7675, 0.7675].map((z) => box(0.05, 2.35, 0.095, -1.285, 1.565, z, BLUE)), box(0.06, 0.13, 1.5, -1.303, 0.315, 0, GREY), box(0.07, 0.03, 1.5, -1.303, LOW.floor, 0, YELLOW),
+    ...[-1, 1].flatMap((o) => {
+      const c = o * 0.365, slid = (g) => { const v = g.attributes.slide; for (let i = 0; i < v.count; i++) v.setXYZ(i, o * 0.66, -PLUG, 0); return g; };
+      const hole = (g) => eased([[c - 0.25 - g, 2.3 + g], [c + 0.25 + g, 2.3 + g], [c + 0.25 + g, 0.88 - g], [c - 0.25 - g, 0.88 - g]], 0.07 + g);
+      return [
+        slid(sheet([[c - 0.365, 2.65], [c + 0.365, 2.65], [c + 0.365, 0.41], [c - 0.365, 0.41]], [hole(0)], 0.035, -1.337, BLUE)), box(0.039, 0.12, 0.7, -1.337, 2.54, c, ORANGE, o * 0.66),
+        ...fine([slid(sheet(hole(0.012), [hole(-0.02)], 0.043, -1.337, RUBBER)), box(0.043, 2.24, 0.026, -1.337, 1.53, o * 0.013, RUBBER, o * 0.66)]),
+      ];
+    }),
   ];
-  const middle = [
+  const middle = old ? [
+    ...lowSides(), ...lowPanes(), ...lowDoor(), ...roof(-4.8, 4.8),
+    box(2.54, 0.1, 9.6, 0, LOW.floor - 0.07, 0, DARK), ...[-4.78, 4.78].map((z) => box(2.5, 0.5, 0.04, 0, 0.5, z, DARK)),
+    ...bogie(-4.9, 0.5), ...bogie(4.9, 0.5), // under the joints, below the steps inside
+  ] : [
     slab([...sill(-4.8, 4.8, low, 0), [4.8, FLOOR_Y], [-4.8, FLOOR_Y]], 2.64, BLUE),
     ...roof(-4.8, 4.8),
     ...shell(-4.7, 4.7, MID_DOORS, -1), ...panes(-4.7, 4.7, MID_DOORS, -1), ...bogie(0), ...corner(-4.745), ...corner(4.745),
-    ...(old ? [...resistors(2.6, -2.9), ...advert(2, 1), ...pantograph()] : [...equipment(1.3, -3.9, 0.2, false), ...equipment(2.6, -1.75, 0.27), ...equipment(1.5, 3.5, 0.2, false), ...pantograph(), ...covers(0)]),
+    ...equipment(1.3, -3.9, 0.2, false), ...equipment(2.6, -1.75, 0.27), ...equipment(1.5, 3.5, 0.2, false), ...pantograph(), ...covers(0),
   ];
 
-  // ---- Inside
+  // ---- Inside. The older type has only its low section here, the rest looks the same as in the newer one.
+  const ground = old ? LOW.floor : FLOOR_Y, sillY = old ? LOW.edge : SILL_Y, railY = ground + RAIL_Y;
   /** A copy of g somewhere else. It shares what taper() leaves alone. */
   const moved = (g, x, z) => {
     const copy = new THREE.BufferGeometry(), { position, normal, ...rest } = g.attributes, p = position.array.slice();
@@ -476,7 +525,7 @@ export function tramModel(THREE, old = false) {
   };
   let soft = null; // the parts of a seat with curves, made once
   const seat = (x, z) => {
-    const y = FLOOR_Y + SEAT_UP;
+    const y = ground + SEAT_UP;
     soft ??= [
       // Cushions with rounded edges in a pale shell, and a handle on the corner by the aisle.
       paint(cushion([[-0.15, y - 0.08], [0.19, y - 0.075], [0.23, y - 0.045], [0.225, y - 0.01], [0.19, y + 0.005], [-0.14, y - 0.015]], 0.43).translate(0, 0, 0), FABRIC),
@@ -487,14 +536,14 @@ export function tramModel(THREE, old = false) {
     return [
       ...soft.map((g) => moved(g, x, z)),
       ...(Math.abs(x) < 0.6 && x ? [box(0.025, 0.16, 0.03, x - Math.sign(x) * 0.215, y + 0.66, z - 0.31, YELLOW), box(0.09, 0.025, 0.03, x - Math.sign(x) * 0.18, y + 0.735, z - 0.31, YELLOW)] : []),
-      box(0.05, SEAT_UP - 0.08, 0.3, x, FLOOR_Y + (SEAT_UP - 0.08) / 2, z, SHELL),
+      box(0.05, SEAT_UP - 0.08, 0.3, x, ground + (SEAT_UP - 0.08) / 2, z, SHELL),
     ];
   };
   const profile = (p, w) => new THREE.ExtrudeGeometry(new THREE.Shape(p.map(([z, y]) => new THREE.Vector2(z, y))), { depth: w, bevelEnabled: false })
     .translate(0, 0, -w / 2).rotateY(-Math.PI / 2);
   const cushion = (p, w, r = 0.018) => new THREE.ExtrudeGeometry(new THREE.Shape(p.map(([z, y]) => new THREE.Vector2(z, y))),
     { depth: w - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelOffset: -r, bevelSegments: 1 }).translate(0, 0, r - w / 2).rotateY(-Math.PI / 2);
-  const pole = (x, z) => paint(new THREE.CylinderGeometry(0.018, 0.018, CEILING_Y - FLOOR_Y, 8, 1, true).translate(x, (CEILING_Y + FLOOR_Y) / 2, z), YELLOW);
+  const pole = (x, z) => paint(new THREE.CylinderGeometry(0.018, 0.018, CEILING_Y - ground, 8, 1, true).translate(x, (CEILING_Y + ground) / 2, z), YELLOW);
   const places = (z0, z1, doors, doorSide) => {
     const out = [];
     for (const side of [-1, 1]) for (let z = z0; z <= z1; z += ROW) {
@@ -505,21 +554,24 @@ export function tramModel(THREE, old = false) {
     return out;
   };
   const inside = (z0, z1, doors, doorSide, spots) => {
-    const len = z1 - z0, mid = (z0 + z1) / 2;
+    const len = z1 - z0, mid = (z0 + z1) / 2, rail = old ? 2 * LOW.step : len;
     const out = [
-      box(2.5, 0.02, len, 0, FLOOR_Y + 0.012, mid, FLOOR), box(2.44, 0.03, len, 0, CEILING_Y - 0.02, mid, LINING),
-      ...walls(z0, z1, FLOOR_Y, SILL_Y, doors, doorSide, LINING, 1.235, 0.03), ...walls(z0, z1, HEAD_Y, CEILING_Y - 0.03, doors, doorSide, LINING, 1.225, 0.03),
+      box(2.5, 0.02, len, 0, ground + 0.012, mid, FLOOR), box(2.44, 0.03, len, 0, CEILING_Y - 0.02, mid, LINING),
+      ...walls(z0, z1, ground, sillY, doors, doorSide, LINING, 1.235, 0.03), ...walls(z0, z1, HEAD_Y, CEILING_Y - 0.03, doors, doorSide, LINING, 1.225, 0.03),
       box(0.16, 0.03, len, 0.5, CEILING_Y - 0.045, mid, LIGHT), box(0.16, 0.03, len, -0.5, CEILING_Y - 0.045, mid, LIGHT),
-      box(0.03, 0.03, len, 0.42, 2.5, mid, YELLOW), box(0.03, 0.03, len, -0.42, 2.5, mid, YELLOW),
+      box(0.03, 0.03, rail, 0.42, railY, mid, YELLOW), box(0.03, 0.03, rail, -0.42, railY, mid, YELLOW),
+      ...(old ? [-3.8, -1.9, 0, 1.9, 3.8].flatMap((z) => [-0.42, 0.42].map((x) => box(0.02, CEILING_Y - railY, 0.02, x, (CEILING_Y + railY) / 2, z, YELLOW))) : []), // they hang from the ceiling
     ];
     for (const s of spots) if (!s.stand) out.push(...seat(s.x, s.z));
     for (const d of doors) for (const o of [-0.85, 0.85]) {
-      out.push(pole(doorSide * 0.95, d + o), box(0.045, 0.1, 0.055, doorSide * 0.95, FLOOR_Y + 1.2, d + o, YELLOW), box(0.05, 0.035, 0.035, doorSide * 0.95, FLOOR_Y + 1.2, d + o, BUTTON)); // stop button
-      out.push(box(0.5, 0.75, 0.03, doorSide * 0.98, FLOOR_Y + 0.4, d + o, SHELL)); // wind screens beside the doors
+      out.push(pole(doorSide * 0.95, d + o), box(0.045, 0.1, 0.055, doorSide * 0.95, ground + 1.2, d + o, YELLOW), box(0.05, 0.035, 0.035, doorSide * 0.95, ground + 1.2, d + o, BUTTON)); // stop button
+      out.push(box(0.5, 0.75, 0.03, doorSide * 0.98, ground + 0.4, d + o, SHELL)); // wind screens beside the doors
     }
     return out;
   };
-  const cabSpots = (side) => places(-4.2, 2.6, CAB_DOORS, side), midSpots = places(-4.1, 4.2, MID_DOORS, -1);
+  /** Two steps up to the gangway at each end of the low section. */
+  const steps = () => [-1, 1].flatMap((o) => [[LOW.step, 0.57], [4.12, FLOOR_Y]].flatMap(([z, y]) => [box(2.5, y - ground, 4.7 - z, 0, (y + ground) / 2, o * (4.7 + z) / 2, FLOOR), box(2.5, 0.02, 0.05, 0, y, o * (z + 0.02), YELLOW)]));
+  const cabSpots = (side) => places(-4.2, 2.6, CAB_DOORS, side), midSpots = old ? places(-3.5, 3.5, LOW.doors, -1) : places(-4.1, 4.2, MID_DOORS, -1);
   const driver = { x: 0, z: 3.72, yaw: 0, stand: false, driver: true };
   const cabInside = (side, front) => [
     ...inside(-4.7, 3.2, CAB_DOORS, side, cabSpots(side)),
@@ -539,22 +591,25 @@ export function tramModel(THREE, old = false) {
     body: [mergeGeometries(front.filter(coarse)), mergeGeometries(middle.filter(coarse)), turn(rear.filter(coarse))],
     detail: [mergeGeometries(front.filter(small)), mergeGeometries(middle.filter(small)), turn(rear.filter(small))],
     glass: [
-      mergeGeometries([...panes(-4.7, 3.5, CAB_DOORS, -1), taper(screen(WINDSCREEN))]), mergeGeometries(panes(-4.7, 4.7, MID_DOORS, -1)),
+      mergeGeometries([...panes(-4.7, 3.5, CAB_DOORS, -1), taper(screen(WINDSCREEN))]), mergeGeometries(old ? lowPanes() : panes(-4.7, 4.7, MID_DOORS, -1)),
       turn([...panes(-4.7, 3.5, CAB_DOORS, 1), taper(screen(WINDSCREEN))]),
     ],
   };
-  return old ? parts : {
+  // The shader takes what lies below 0.7 m for wheels, unless it has a `glow`.
+  const lowInside = () => { const g = mergeGeometries([...inside(-4.7, 4.7, LOW.doors, -1, midSpots), ...steps()]), v = g.attributes.glow.array; for (let i = 0; i < v.length; i++) v[i] ||= 0.01; return mergeGeometries([g, ...wheels(-4.9), ...wheels(4.9)]); };
+  return {
     ...parts,
-    interior: [mergeGeometries([...cabInside(-1, true), ...wheels(-0.6)]), mergeGeometries([...inside(-4.7, 4.7, MID_DOORS, -1, midSpots), ...wheels(0)]), turn([...cabInside(1, false), ...wheels(-0.6)])],
+    interior: old ? [null, lowInside(), null]
+      : [mergeGeometries([...cabInside(-1, true), ...wheels(-0.6)]), mergeGeometries([...inside(-4.7, 4.7, MID_DOORS, -1, midSpots), ...wheels(0)]), turn([...cabInside(1, false), ...wheels(-0.6)])],
     spots: [[driver, ...cabSpots(-1)], midSpots, back(cabSpots(1))],
-    floor: FLOOR_Y,
-    doors: [CAB_DOORS, MID_DOORS, CAB_DOORS.map((z) => -z)], // z of the doorways per module, all on the side of -x
+    floors: [FLOOR_Y, ground, FLOOR_Y],
+    doors: [CAB_DOORS, old ? LOW.doors : MID_DOORS, CAB_DOORS.map((z) => -z)], // z of the doorways per module, all on the side of -x
   };
 }
 
 /**
  * Vertex attributes besides colour: `slide` = how a door leaf moves (along the side, inwards, and which way it turns; no turn: out of the side, then along it), `far` = 1 for parts that only distant trams show,
- * `glow` = light at night: up to 1 warm light from inside, 2 a lamp shining in its own colour; 0 < glow < 0.9 is glass,
+ * `glow` = light at night: up to 1 warm light from inside, 2 a lamp shining in its own colour; 0 < glow < 0.9 is glass (inside: 0.01 = low section),
  * below 0 an advert.
  */
 function tools(THREE) {
