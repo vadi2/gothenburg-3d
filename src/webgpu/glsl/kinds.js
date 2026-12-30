@@ -20,7 +20,7 @@ vec3 gOwn = vec3(0.0); // light of its own, besides what the chunks find
 /** For Lambert and Phong: [in the name of the material or its object, roughness, metal, mirror]. The first that fits. Metal only below 0.45 rough: the
  *  light traces those; rougher metal gets no reflection from it yet and would be black. */
 const NAMED = [
-  [/^(fern|reeds|sedge|park-flower|yard-(spray|wild|blossom|bloom))$|^garden-(greens|potatoes|beans|blooms|border|roses)|^grave-(afar|bed|flowers)$/, 0.7, 0, 2], // leaves and petals: 2 in the place of the mirror
+  [/^(fern|reeds|sedge|park-flower|yard-(spray|wild|blossom|bloom))$|^garden-(greens|potatoes|beans|blooms|border|roses)|^grave-(afar|bed|flowers)$/, 0.9, 0, 2], // leaves and petals: 2 in the place of the mirror
   [/guard-rail|switchyard|cemetery-net|grey steel|flood-wall-steel|entrance-park-steel|beyond-rails-rails|buffer-stops/, 0.4, 0.6], // bare and galvanized steel
   [/\biron\b|black paint|bridge-bars|bridge-posts|platform-railing|vasa-(posts|brackets)|kampe|quay-bollards|quay-tubes|handrails|Landmark railings/, 0.45, 0], // painted iron
   [/-lamps|street-poles|catenary|furniture|tram-stop-sign/, 0.5, 0], // painted steel, signs, lamp heads
@@ -85,6 +85,13 @@ fRound += (viewMatrix[1].xyz * tilt + right * (fract(id * 17.0) - 0.5)) * 0.025 
     ['reflectedLight.indirectDiffuse += LAMP * burn * 2.2 + vec3(0.5, 0.42, 0.3) * burn;', 'gOwn = (LAMP * 2.2 + vec3(0.5, 0.42, 0.3)) * burn;'],
     ['else reflectedLight.indirectDiffuse += diffuseColor.rgb * LAMP * (lit * burn * 2.6);', ''],
   ]],
+  // The light of the nearest street lamp, painted onto people, bikes and prams (people-body.js, people/scanned.js, people/pram.js, cyclists/bike-model.js): the lamps here light them, with shadows.
+  ...['diffuseColor.rgb * vLamp * uNight;', 'diffuseColor.rgb * vGlow.rgb;'].map((lamp) => [`totalEmissiveRadiance += ${lamp}`, [[`totalEmissiveRadiance += ${lamp}`, '']]]),
+  ['(vLamp * uNight + (kit ?', [['(vLamp * uNight + (kit ?', '((kit ?']]],
+  // The same onto the brick walls of landmarks (core/landmark-kit.js); their floodlights stay.
+  ['if (k == 1 && vPane > 3.5) return uFlood', [['if (k == 1 && vPane > 3.5) return uFlood * c * vec3(0.9, 0.66, 0.4) * 0.3 * (0.22 + 0.78 * exp(-max(vSpot.y, 0.0) / 11.0)) * vWall;', 'if (k == 1 && vPane > 3.5) return vec3(0.0);']]],
+  // The same onto cars, with the lamps and lit windows they mirror (cars/street-at-night.js): both are traced. (The painting stays, uncalled, as above.)
+  ['vec3 streetAtNight(', [['vec3 streetAtNight(vec3 at, vec3 n, vec3 away, out vec3 light, out vec3 broad) {', 'vec3 streetAtNight(vec3 at, vec3 n, vec3 away, out vec3 light, out vec3 broad) { light = broad = vec3(0.0); return vec3(0.0); }\nvec3 streetPainted(vec3 at, vec3 n, vec3 away, out vec3 light, out vec3 broad) {']]],
   // Nordstan's indoor streets (features/nordstan-inside.js): the light of their many lamps is part of the colours, so they give it off themselves.
   ['vec3 inside(vec3 base)', [['diffuseColor.rgb = inside(vColor.rgb);', 'diffuseColor.rgb = inside(vColor.rgb); gOwn = diffuseColor.rgb * 2.2;']]],
   // The same for road and railway tunnels (core/tunnel-look.js), whose lamps burn day and night.
@@ -108,6 +115,7 @@ fRound += (viewMatrix[1].xyz * tilt + right * (fract(id * 17.0) - 0.5)) * 0.025 
   ['outgoingLight * mix(0.42, 1.0, uNight)', [
     ['outgoingLight = mix(outgoingLight * mix(0.42, 1.0, uNight), mix(mirror, uHaze * street.rgb, street.a), paneMirror(V, normal));', 'outgoingLight *= mix(0.42, 1.0, uNight);\ngMirror = 1.0; gRough = 0.03;'],
     ['outgoingLight = mix(outgoingLight * mix(0.7, 1.0, uNight), mix(mirror, uHaze * street.rgb, 0.35 * street.a), mix(0.6, 0.25, uNight));', 'gRough = 0.38; gMetal = 0.8; // stainless steel, its hammering is in the normal'],
+    ['outgoingLight += airMirrored(R * mat3(viewMatrix), uHaze) * sheen;', ''], // sheet roofs: their finish above mirrors the sky already
   ]],
   ['day /= 1.0 + uNight * 5.0 * day.g;', [
     ['outgoingLight = totalEmissiveRadiance + mix(day, uHaze * street.rgb * paneMirror(V, normal), street.a) + uHaze * 0.012 * (1.0 - uNight);', 'if (vKind > 13.5) { outgoingLight *= mix(0.42, 1.0, uNight); gMirror = 1.0; gRough = 0.03; }'],

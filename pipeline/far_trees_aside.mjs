@@ -10,6 +10,7 @@ import { Grid } from '../src/core/spatial.js';
 import { readLayer } from '../tests/lib/sense.mjs';
 
 const FILE = 'public/data/far-trees.txt', FAR = 3, APART = 1, WALL = 1; // m: how far one is moved at most, what stays between two, and to a wall
+globalThis.location ??= { search: '', href: 'http://localhost/' }; // what the modules of the game ask for as they load
 const vite = await createServer({ server: { middlewareMode: true, ws: false }, optimizeDeps: { noDiscovery: true }, logLevel: 'silent' });
 const [{ takenAt }, { read }, { far }] = await Promise.all(['/src/features/outskirts.js', '/src/core/land-beyond.js', '/src/yards/far.js'].map((m) => vite.ssrLoadModule(m)));
 const json = (name) => JSON.parse(readFileSync(`public/data/${name}`)), raw = gunzipSync(readFileSync('public/data/outskirts.bin'));

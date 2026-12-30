@@ -58,7 +58,15 @@ LOOSE = {"unpaved", "gravel", "dirt"}
 MINOR = 1400.0   # m from the play area up to which the small streets, from "unclassified" on, get lines too: farther off they stay pixels ...
 LINED = {"service": 500.0, "path": 300.0}  # ... and the narrower ones (m): farther off, paths are left out
 LANDING = 45.0   # m
-LIVED = shapely.union_all([shapely.box(4640, -200, 5830, 3331), shapely.box(5000, 3331, 5830, 3420)])  # but here every street and path gets one: real houses (far_houses.py), and one rides between them
+LIVED = shapely.union_all([  # but here every street and path gets one: real houses (far_houses.py), and one rides between them
+    shapely.box(4640, -200, 5830, 3331), shapely.box(5000, 3331, 5830, 3420),  # Sävenäs, Fräntorp, Utby and the west of Partille
+    shapely.box(0, 3450, 1003, 5150),       # Backa
+    shapely.box(-4000, 3190, -3250, 3450),  # the west of Tuve
+    shapely.box(-3250, 3565, -2500, 4004),  # and its north
+    shapely.box(-2110, 4070, -1890, 4412),  # Håkansdal
+    shapely.box(-4960, 1000, -4500, 1500),  # Mistralen
+    shapely.box(-6260, -6742, -4180, -2985),  # Hagen, Önnered and Tynnered, down to where the ground ends
+])
 GARDENS = 450.0  # m from the play area up to which gardens get hedges and trees
 MEADOW = {"meadow", "farmland", "crop", "golf_course", "fairway", "pitch", "scrub", "wetland", "heath"}
 YARD = {"industrial", "commercial", "retail", "railway", "construction", "brownfield", "plaza", "landfill", "quarry"}
