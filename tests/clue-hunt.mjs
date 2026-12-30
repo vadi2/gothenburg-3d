@@ -6,8 +6,8 @@
 import { spawn, execSync } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { choose, createAlbum, HINTS, north, progress, roughly, startsOn, towards } from '../src/ui/clue-hunt-state.js';
-import { GRADES, isDrawn, stamp, yearOn } from '../src/ui/clue-hunt-stamps.js';
+import { choose, closer, createAlbum, HINTS, north, progress, roughly, startsOn, stops, towards } from '../src/ui/clue-hunt-state.js';
+import { GRADES, isDrawn, METAL, stamp, yearOn } from '../src/ui/clue-hunt-stamps.js';
 import { gameReady, paceFrames, screenshot, startUndrawn, drawOnce } from './lib/frames.mjs';
 
 let pw;
@@ -77,6 +77,12 @@ same('?hunt wins', starts('?hunt', true, 'off'), true);
 }
 same('north of the river is Hisingen', clues.filter((c) => north(...story.get(c.id).at[0]) !== (c.area === 'hisingen')).map((c) => c.id), []);
 same('the banks by the bridges', [[-3640, 2330], [-3970, 1490], [7, -350], [-200, -1300], [2500, 1000]].map(([x, z]) => north(x, z)), [false, true, false, true, false]);
+// "Take me closer": 300 m off, on the side one comes from if there is a street, never over the river.
+const anywhere = (x, z) => ({ x, z }), spot = ({ x, z }) => [Math.round(x), Math.round(z)];
+same('closer, from the south', spot(closer({ x: 500, z: 500 }, { x: 500, z: 3000 }, anywhere)), [500, 800]);
+same('closer, where no street is in the south', spot(closer({ x: 500, z: 500 }, { x: 500, z: 3000 }, (x, z) => (z > 510 ? null : { x, z }))), [800, 500]);
+same('closer, over the river', north(...spot(closer({ x: -200, z: -800 }, { x: 0, z: 2000 }, anywhere))), true);
+same('closer, without a street', closer({ x: 0, z: 0 }, { x: 0, z: 900 }, () => null), null);
 same('round distances', [3, 74, 330, 2480].map(roughly), [10, 70, 350, 2500]);
 same('directions', [towards(0, -5), towards(5, 5), towards(-5, 0)], ['north', 'south-east', 'west']);
 same('the year on a stamp', ['1844–1849', '1906 and about 1946', '1906 och omkring 1946', '1810–1950s', '1810–1950-talet', '1880-talet och 1910-talet', 'probably 1350–1400', '2015, 2024'].map(yearOn), ['1849', '1906', '1906', '1810', '1810', '', '', '2015']);
@@ -94,18 +100,28 @@ const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--
 const SOFTWARE = 'gothenburg3d.software';
 
 /** A browser of its own. `person`: it says that nobody steers it. `met`: it has read what the game is. `storage`: what is remembered; null: it refuses to store. */
-async function visitor({ person = false, storage = {}, met = true, ...options } = {}) {
+async function visitor({ person = false, storage = {}, met = true, news = false, ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options }), page = await context.newPage(), errors = [], asked = [];
   page.setDefaultNavigationTimeout(900_000); page.setDefaultTimeout(300_000); // a slow machine is no fault
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('request', (r) => { if (/clues\.json|histories\.json/.test(r.url())) asked.push(new URL(r.url()).pathname.split('/').pop()); });
   if (person) await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
   if (storage === null) await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } }));
+  if (news) { // the published game. true: somebody switched the news on, the longest line of a busy day; 'off': as it comes, and the list is lost
+    const now = Date.now(), updates = Array.from({ length: 288 }, (_, i) => ({ id: i + 1, agent: 'T07', title: 'Roofs', at: now - i, pictures: [] }));
+    await context.route('**/updates.json', (route) => (news === 'off' ? route.abort() : route.fulfill({ json: { at: now, from: now - 9e8, scanned: 100, open: [], updates } })));
+    await context.route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
+    await context.route((url) => url.pathname === '/', async (route) => {
+      const answer = await route.fetch();
+      return route.fulfill({ response: answer, body: (await answer.text()).replace('</head>', `<meta name="updates" content="${new Date(now).toISOString()}"></head>`) });
+    });
+    if (news === true) storage = { ...storage, 'g3d-news': 'on' };
+  }
   await paceFrames(page);
   await startUndrawn(page);
   const open = async (query = '', houses = true, at = 'x=0&z=0') => { // most of it needs no houses, and is there sooner without
-    const only = `${houses ? 'roads,buildings,' : ''}histories,clue-hunt,touch-controls,look-around,map-gestures,minimap,audio,sky,skyline`;
-    await page.goto(`http://localhost:${PORT}/?ride&${at}&t=14&lang=en&only=${only}${query}`, { waitUntil: 'commit' });
+    const only = `${houses ? 'roads,buildings,' : ''}histories,clue-hunt,touch-controls,look-around,map-gestures,minimap,audio,sky,skyline${news ? ',sky-controls,live-card' : ''}`;
+    await page.goto(`http://localhost:${PORT}/?ride&${at}&t=14&only=${only}${query}${query.includes('lang=') ? '' : '&lang=en'}`, { waitUntil: 'commit' });
     await gameReady(page);
     await page.evaluate(() => new Promise((r) => { let n = 0; window.__game.ctx.onUpdate(() => { if (++n === 3) r(); }); })); // the game is made in the first frame
   };
@@ -327,13 +343,97 @@ async function without() { // Somebody who does not want it
   // Far from everything, and nothing left to find.
   await page.evaluate(() => { const { ctx } = window.__game; ctx.player.position.x += 9000; [...document.querySelectorAll('#clue-hunt button')].find((b) => b.textContent === 'Another clue').click(); });
   check('a clue far away is only offered', /^Clue[^]*The next clue is \d+(\.\d)? km away, to the west\./.test(await card(page)) && await placeOf(page) === null, await card(page));
+  // Nobody chose that one: riding back, a clue that is near takes its place.
+  await page.evaluate(() => { const { ctx } = window.__game; ctx.player.position.x -= 9000; ctx.hunt.update(0.3); });
+  check('riding to where clues are, one comes', await placeOf(page) !== null, await card(page));
   const fill = (list) => page.evaluate((found) => localStorage.setItem('g3d-hunt-album', JSON.stringify({ found })), Object.fromEntries(list.map(({ id }) => [id, [1, '2026-01-02']])));
   await fill(clues.filter(({ area }) => area !== 'hisingen'));
   await open('', false);
   check('a clue over the river is only offered', (await card(page)).includes('That is across the river.') && await placeOf(page) === null, await card(page));
-  await page.evaluate(() => localStorage.setItem('g3d-hunt-album', JSON.stringify({ now: 'karlatornet' })));
-  await open('', false);
-  same('but one that somebody chose is kept', await placeOf(page), 'karlatornet');
+  await page.keyboard.press('KeyJ');
+  same('full districts are the last in the album', await page.evaluate(() => [...document.querySelectorAll('#clue-album section')].map((s) => s.classList.contains('full'))), [false, ...Array(new Set(clues.map((c) => c.area)).size - 1).fill(true)]);
+  await click(page, 'By theme');
+  const full = await page.evaluate(() => [...document.querySelectorAll('#clue-album section')].map((s) => s.classList.contains('full')));
+  check('and full themes', full.includes(true) && full.includes(false) && full.lastIndexOf(false) < full.indexOf(true), String(full));
+  await page.keyboard.press('Escape');
+  /** What the game draws on the big map: [stamps, circles], and in `stamps` the colour and place of each. */
+  let stamps = [];
+  const onMap = async () => {
+    const drawn = await page.evaluate(() => {
+      const all = { stamps: [], circles: 0 }, g = { beginPath() {}, fill() {}, stroke() {}, strokeRect() {}, arc() { all.circles++; }, fillRect(x, y) { all.stamps.push([this.fillStyle, x, y]); } };
+      for (const mark of window.__game.ctx.mapMarks) mark(g, { x: 100, z: -50, px: 2 });
+      return all;
+    });
+    stamps = drawn.stamps;
+    return [stamps.length, drawn.circles];
+  };
+  same('every find is on the map', await onMap(), [clues.filter(({ area }) => area !== 'hisingen').length, 0]);
+  await page.click('#clue-hunt-toggle');
+  same('without the game none is', await onMap(), [0, 0]);
+  await switchOn(page);
+  await page.evaluate(() => localStorage.setItem('g3d-hunt-album', JSON.stringify({ now: 'karlatornet', found: { borsen: [3, '2026-01-02'] } })));
+  await open(); // with streets
+  await onMap();
+  const [bx, bz] = story.get('borsen').at[0];
+  same('its stamp stands above it, in bronze', [stamps.length, stamps[0]?.[0], ...stamps[0].slice(1).map(Math.round)], [1, METAL.bronze, Math.round((bx - 100) * 2 - 5), Math.round((bz + 50) * 2 - 22)]);
+  // There is a street to be put down on near every building.
+  const spots = [], to = (id) => { const [x, z] = story.get(id).at[0]; return { x, z }; }, streets = new Map();
+  for (const { id } of clues) closer(to(id), { x: 0, z: 0 }, (x, z, r) => { spots.push([x, z, r]); return null; });
+  (await page.evaluate(([all, ok]) => { const may = (0, eval)(ok); return all.map(([x, z, r]) => { const s = window.__game.ctx.nearestRoad(x, z, r, may); return s && { x: s.x, z: s.z }; }); }, [spots, `(${stops})`])).forEach((s, i) => streets.set(String(spots[i].slice(0, 2)), s));
+  same('a street near every building', clues.filter(({ id }) => !closer(to(id), { x: 0, z: 0 }, (x, z) => streets.get(String([x, z])))).map(({ id }) => id), []);
+  const offered = async () => [await placeOf(page), await page.evaluate(() => JSON.parse(localStorage.getItem('g3d-hunt-album')).now), /The next clue is .*Take me closer/s.test(await card(page))];
+  same('but one that somebody chose is kept, and offered', await offered(), [null, 'karlatornet', true]);
+  await page.evaluate(() => { const { loading } = window.__game.ctx; loading.active = true; document.querySelector('#clue-hunt .main').click(); loading.active = false; });
+  same('nobody is moved while another place is being prepared', await offered(), [null, 'karlatornet', true]);
+  // Closer, with the key: at once on the same bank, a few minutes away.
+  await page.keyboard.press('KeyI');
+  await page.waitForFunction(() => window.__game.ctx.hunt.clue && window.__game.ctx.mode === 'ride' && !window.__game.ctx.loading.active);
+  const tower = histories.find(({ id }) => id === 'karlatornet').at[0], here = await page.evaluate(() => { const { x, z } = window.__game.ctx.player.position; return [x, z]; }), off = Math.hypot(here[0] - tower[0], here[1] - tower[1]);
+  check('“Take me closer” does', await placeOf(page) === 'karlatornet' && off > 200 && off < 400 && north(...here), `${Math.round(off)} m, ${here}`);
+  await page.keyboard.press('KeyI'); await page.keyboard.press('KeyI');
+  same('with all hints a circle is on the map', await onMap(), [1, 1]);
+  // One from the album that is far away says so first; and one can go there by oneself.
+  await page.evaluate(() => window.__game.land(1200, 1200));
+  await page.keyboard.press('KeyJ');
+  await page.evaluate(() => document.querySelector('#clue-album .groups').lastElementChild.querySelector('.empty').click());
+  check('one far away from the album is offered', /The next clue is .*I’ll ride there/s.test(await card(page)) && await placeOf(page) === null, await card(page));
+  const chosen = (await offered())[1];
+  await page.evaluate(() => window.__game.ctx.hunt.update(0.3));
+  same('and nothing nearer takes its place', await offered(), [null, chosen, true]);
+  await click(page, 'I’ll ride there');
+  check('and its clue comes without a jump', await placeOf(page) !== null && await page.evaluate(() => Math.hypot(window.__game.ctx.player.position.x - 1200, window.__game.ctx.player.position.z - 1200) < 100), await card(page));
+  await page.keyboard.press('KeyJ');
+  await page.evaluate(() => [...document.querySelectorAll('#clue-album .empty')].find((b) => b.textContent.includes('Your clue now')).click());
+  same('taken again it is on offer again', await offered(), [null, chosen, true]);
+  await click(page, 'Another clue');
+  const instead = await placeOf(page);
+  check('one on offer can be put aside, too', instead !== null && instead !== chosen, instead);
+  await page.keyboard.press('KeyJ');
+  await page.evaluate(() => document.querySelector('#clue-album .groups').lastElementChild.querySelector('.empty').click());
+  same('and be taken from the album after all', await offered(), [null, chosen, true]);
+  await page.evaluate(([x, z]) => { const { ctx } = window.__game; ctx.player.position.set(x, 0, z); ctx.hunt.update(0.3); }, [story.get(chosen).at[0][0], story.get(chosen).at[0][1] - 500]);
+  same('and whoever rides there gets it', await placeOf(page), chosen);
+  // One far away, taken from the album in the air; then the game off and on.
+  await page.evaluate(() => localStorage.removeItem('g3d-hunt-album'));
+  await page.goto(page.url().replace('?ride&', '?'), { waitUntil: 'commit' });
+  await gameReady(page);
+  await page.waitForFunction(() => window.__game.ctx.hunt);
+  await page.keyboard.press('KeyJ');
+  await page.evaluate(() => { document.querySelector('#clue-album .groups').lastElementChild.querySelector('.empty').click(); window.__game.land(0, 0); });
+  await page.waitForFunction(() => document.getElementById('clue-hunt').checkVisibility());
+  await page.click('#clue-hunt-toggle');
+  await switchOn(page);
+  check('off and on again, the card says where it is', /The next clue is/.test(await card(page)), await card(page));
+  same('taken in the air, one near comes only on the ground', await page.evaluate(() => {
+    const { ctx } = window.__game, { hunt } = ctx;
+    ctx.mode = 'fly';
+    hunt.page.open();
+    document.querySelector('#clue-album .empty').click();
+    const above = !!hunt.clue;
+    ctx.mode = 'ride';
+    hunt.update(0.3);
+    return [above, !!hunt.clue];
+  }), [false, true]);
   await page.evaluate(() => localStorage.removeItem('g3d-hunt-album'));
   await open('', false, 'x=-1950&z=100');
   const swapped = [];
@@ -374,14 +474,16 @@ async function first() { // Somebody who has never seen it
   await context.close();
 }
 
-/** On every size of phone, in both languages, with the longest clue: nothing over anything, and all of it readable. */
+/** On every size of phone, in both languages, with the longest clue, the news on and off: nothing over anything, and all of it readable. */
 async function sizes() {
-  for (const lang of ['en', 'sv']) {
-    const { page, context, open, errors } = await visitor({ met: false, viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
+  for (const [lang, news] of [['en', true], ['sv', 'off'], ['sv', true]]) {
+    const { page, context, open, errors } = await visitor({ met: false, news, viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
     await open(`&hunt&lang=${lang}`, false);
-    const id = clues.toSorted((a, b) => b[lang].join('').length - a[lang].join('').length)[0].id, faults = [];
+    same('in its language', await page.evaluate(() => document.documentElement.lang), lang);
+    const id = clues.toSorted((a, b) => b[lang].join('').length - a[lang].join('').length)[0].id, faults = [], how = `${lang}, ${news === 'off' ? 'news off' : 'with the news'}`;
+    if (news === true) await page.waitForSelector('#live-card:not([hidden])', { state: 'attached' }); // a long clue lies over its line
     const look = async (what, answer = false) => {
-      for (const [width, height] of [[360, 640], [412, 780], [480, 800], [780, 360]]) {
+      for (const [width, height] of [[360, 640], [412, 780], [480, 800], [780, 360], [667, 375]]) {
         await page.setViewportSize({ width, height });
         if (answer) faults.push(...await page.evaluate(async () => { // an answer comes in the place of the last line: what is above stays where it is
           const { ctx } = window.__game, frames = () => new Promise((r) => { let n = 0; ctx.onUpdate(() => { if (++n === 4) r(); }); });
@@ -399,9 +501,10 @@ async function sizes() {
           await new Promise((r) => { let n = 0; ctx.onUpdate(() => { if (++n === 3) r(); }); });
           for (let i = 0; i < 6; i++) { document.documentElement.style.setProperty('--menu', `${document.getElementById('hud-menu').offsetHeight}px`); ctx._update(0.3); }
           dispatchEvent(new Event('resize'));
-          const boxes = [...document.querySelectorAll('#clue-hunt, #hud-menu button, #sky-ui .sun i, #sky-ui .sun b, #touch button, #touch .stick, #live-card, #hud-street, #hud-speed, #hud-district, #credits-link, #updates-link, #contact-link')]
+          const boxes = [...document.querySelectorAll('#clue-hunt, #hud-menu button, #sky-ui .sun i, #sky-ui .sun b, #touch button, #touch .stick, #live-card, #hud-street, #hud-speed, #hud-district, #credits-link, #updates-link, #contact-link, #hud-travel button')]
             .filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => [e.id || e.className || e.textContent, e.getBoundingClientRect()]).filter(([, r]) => r.width && r.height), bad = [];
           boxes.forEach(([a, p], i) => boxes.slice(i + 1).forEach(([b, q]) => { if (p.left < q.right - 1 && p.right > q.left + 1 && p.top < q.bottom - 1 && p.bottom > q.top + 1) bad.push(`${a} on ${b}`); }));
+          if (document.querySelector('#live-card .badge')?.checkVisibility({ visibilityProperty: true })) (window.__beside ??= new Set()).add(`${name} at ${innerWidth}`);
           const texts = c.querySelector('.texts'), r = c.getBoundingClientRect();
           if ((c.classList.contains('found') ? Math.max(...[...texts.children].map((e) => e.offsetHeight)) : texts.scrollHeight) - texts.clientHeight > 2) bad.push('its text is cut');
           if (r.left < 0 || r.right > innerWidth || r.bottom > innerHeight || [...c.querySelectorAll('button')].some((b) => b.checkVisibility() && b.getBoundingClientRect().bottom > r.bottom + 1)) bad.push('sticks out');
@@ -411,11 +514,23 @@ async function sizes() {
     };
     await look('the first words');
     await page.evaluate((want) => {
-      const { hunt } = window.__game.ctx;
-      for (let i = 0; i < 300 && hunt.clue !== want; i++) { hunt.page.open(); const all = document.querySelectorAll('#clue-album .empty'); all[i % all.length].click(); }
+      const { ctx } = window.__game, { hunt } = ctx;
+      ctx.boats ??= { berths: [{ x: 0, z: 0, stage: 'Lindholmspiren' }] }; // the longest name; only with the river there is one
+      for (let i = 0; i < 300 && JSON.parse(localStorage.getItem('g3d-hunt-album'))?.now !== want; i++) { hunt.page.open(); const all = document.querySelectorAll('#clue-album .empty'); all[i % all.length].click(); }
     }, id);
+    same(`the longest clue is far away, ${lang}`, await placeOf(page), null);
+    await look('one far away');
+    const fold = () => page.evaluate(() => document.querySelector('#clue-hunt .fold').click());
+    await fold();
+    await look('one far away, folded');
+    same('folded it still says how far', await page.evaluate(() => [...document.querySelectorAll('#clue-hunt :is(.far, .link)')].map((e) => e.checkVisibility())), [true, false, false]);
+    await fold();
+    await page.evaluate(() => document.querySelector('#clue-hunt .acts button:not(.main)').click());
     same(`the longest clue, ${lang}`, await placeOf(page), id);
     await look('a clue');
+    await fold();
+    await look('folded');
+    await fold();
     await page.evaluate(() => { const { hunt } = window.__game.ctx; hunt.hint(); hunt.hint(); });
     await look('all hints');
     await look('a wrong answer', true);
@@ -437,7 +552,19 @@ async function sizes() {
     same('also after a story lay over it', await deep(), [true, false]);
     await page.evaluate(() => [...document.querySelectorAll('#clue-hunt .link')].at(-1).click());
     same('"Just explore" gives the buttons back at once', await deep(), [false, true]);
-    same(`nothing lies on anything, and nothing is cut, ${lang}`, faults, []);
+    if (news === 'off') { // the word at its longest
+      await page.evaluate(() => document.getElementById('news-toggle').click());
+      await page.waitForFunction(() => document.getElementById('news-toggle').textContent === 'Försök igen');
+      await look('riding, the news did not come');
+    }
+    await page.evaluate(() => { window.__game.ctx.mode = 'fly'; });
+    await page.waitForSelector('html.flying', { state: 'attached' });
+    same('the note that the clues are off does not fly along', await page.evaluate(() => { const c = document.getElementById('clue-hunt'); c.hidden = false; return c.checkVisibility(); }), false); // its 7 s may be over by now
+    await look('from the air');
+    same(`nothing lies on anything, and nothing is cut, ${how}`, faults, []);
+    const beside = await page.evaluate(() => [...window.__beside ?? []]);
+    if (news === 'off') same('the news were not there', beside, []);
+    else for (const want of ['folded at 360', 'folded at 780', 'folded at 667', 'from the air at 360']) check(`the news were there too, ${lang}: ${want}`, beside.includes(want), beside.join(', '));
     same('no errors', errors, []);
     await context.close();
   }

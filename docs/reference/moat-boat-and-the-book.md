@@ -31,12 +31,13 @@ Around it, seen from the path on the park side:
 
 ## The park side by Stora Teatern, 200,500 (row 173)
 Read off the city's aerial photos of 2021 and 2025 (straight down, bare trees; sizes ±1 m) and [moat-boat]; the game in Standard on 1e02b8447, 30 December 2026. From the water to the theatre:
+**Built since** (looked at on 898f494db): the gravel floor (#2574), and the house is gone (#2657). Left: a wedge of lawn round (205,500) where stage floor, benches and gravel belong, and the size of the trees.
 - **The slope of rough stone and a strip of rough grass**, 6 to 9 m wide, open, no trees in it but bushes by the bridge. In the game this strip is right, but the lawn goes on behind it.
-- **A floor of pink-brown gravel**, `#978b8b` to `#a69693` in spring sun, from the grass right up to the theatre and round its north-west side to Avenyn, 10 to 25 m wide. No edge stones to be seen, and no path in it: all of it is walked on. In the game lawn with a grey path 2 m wide. In [moat-boat] the walk by the water, further north or south (its place is an estimate), looks like grey asphalt.
+- **A floor of pink-brown gravel**, `#978b8b` to `#a69693` in spring sun, from the grass right up to the theatre and round its north-west side to Avenyn, 10 to 25 m wide. No edge stones to be seen, and no path in it: all of it is walked on. In the game before: lawn with a grey path 2 m wide. In [moat-boat] the walk by the water, further north or south (its place is an estimate), looks like grey asphalt.
 - **Big old trees in a loose row** along the grass, about x 193 to 206, z 462 to 505: five or six, crowns 9 to 12 m across. In the game there are single small ones.
 - **The round pale floor** in front of the theatre (about 222,470) is there in both.
-- **No house.** The outline 203 to 232, 488 to 513 is a low red brick house with a grey foot and a wooden door in the game. In 2021 an **open-air stage** stood there, about 11 by 12 m under a grey striped roof with an opening in the middle; in 2025 the roof is gone and a **floor of boards** is left, about 9 by 11 m, its corners at 204,496, 211,491, 215,501 and 208,505. What it looks like from the side is not seen.
-- Round it **long curved benches or edges in red-brown**, 5 to 8 m each, in two arcs west and north of the stage (rusty steel or wood, a). The black iron fence in the game is not in the photos.
+- **No house.** The outline 203 to 232, 488 to 513 was a low red brick house with a grey foot and a wooden door in the game until 30 December (taken away in `pipeline/ghosts.py`). In 2021 an **open-air stage** stood there, about 11 by 12 m under a grey striped roof with an opening in the middle; in 2025 the roof is gone and a **floor of boards** is left, about 9 by 11 m, its corners at 204,496, 211,491, 215,501 and 208,505. What it looks like from the side is not seen.
+- Round it **long curved benches or edges in red-brown**, 5 to 8 m each, in two arcs west and north of the stage (rusty steel or wood, a). The black iron fence, which the game had until 30 December, is not in the photos.
 
 ## The Book, Lisebergsgatan 10, from 1665,1775 facing yaw 70
 **Built since** (#964, looked at in Standard on 5748da1c from both places): dark tower with a glass half and a ribbed half, brick house in front, planters. The ground south of it is still an empty car park. What was wrong before:

@@ -6,6 +6,7 @@
 // concrete, and corrugated sheet in many colours.
 import { INDUSTRY, LAMELLA, WOOD } from '../styles.js';
 import { settlePostwar } from '../postwar.js';
+import { TOPS, WORKS } from './ringon-roofs.js';
 
 const FELT = ['#53585b', '#5f6568', '#484c4f'], SHEET = ['#5f676b', '#6d757a', '#555c60'];
 const PALE = '#cbc8bc', MIX = [PALE, '#d6d3c8', '#a9aeae', '#bfc3c2', '#8f999d', '#c9b98d', '#56707f', '#7a4a40', '#66786a'];
@@ -25,7 +26,7 @@ export const LOOKS = {
   ringWood: { style: WOOD, brick: 1, walls: ['#c29a4b'], roof: 'gabled', pitch: 0.5, sheet: SHEET }, // the "temporary" workshop of 1949
   ringRed: ridge(['#7d3a32'], { pitch: 0.3 }), // red corrugated sheet
   ringPlaster: ridge(['#d8cda4'], { pitch: 0.28 }), // Roos & Hagström's yard, 1957: yellow plaster
-  ringBlueSilver: flat(['#3f5a73'], { cap: '#a7adb0', board: 1.1 }), // Ringögatan 31, 1971: blue below a row of windows, silver above
+  ringSolar: { ...flat(['#3f5a73'], { cap: '#a7adb0', board: 1.1, deck: ['#66747c'] }), works: WORKS.ringSolar }, // Ringögatan 31, 1971: blue below a row of windows, silver above
   ringGreen: flat(['#5d8259']), // Gotenius' plate shop
   ringYellowSheet: flat(['#d0a944']), // Kalkbruksgatan 7
   ringConcrete: flat(['#b9b8b0']), // bare lightweight concrete
@@ -34,12 +35,13 @@ export const LOOKS = {
   ringArches: ridge(['#d8d9d6'], { roof: 'round', sheet: '#5f666b' }), // Smidesgatan 4, 1963: arched roofs on glued beams
   ringRedRoof: ridge(['#cfc9b8'], { sheet: '#a35747' }), // Järnmalmsgatan 6, 1952
   ringSheds: ridge(['#8a4a40'], { sheet: '#94594b' }),
+  ringMossSheds: ridge(['#8a4a40'], { sheet: '#94594b', sheetBy: { col: '#7d683f', at: [[-1075, -5245]] } }), // three in a row; moss on the slopes to the north-west, where the point far away lies
   ringYellowRed: { style: LAMELLA, plain: 1, walls: ['#b3935a'], brick: 1, roof: 'gabled', pitch: 0.4, sheet: '#a8483e' }, // its wing, under red sheet
   ringYellowTiled: { style: LAMELLA, plain: 1, walls: ['#b3935a'], brick: 1, roof: 'hipped', pitch: 0.5, tiles: 1 }, // the house on Smidesgatan
   // Halls of several gables side by side: one colour for all of them. `ringNave` is the bare lightweight concrete of `ringConcrete`.
   ringNave: ridge(['#b9b8b0']), ringNaveGrey: ridge(['#8f999d']), ringNaveBuff: ridge(['#c9b98d']),
   ringCreamRoof: ridge(['#c9b98d'], { sheet: '#cbc9ad' }),
-  ringPyramid: ridge([PALE], { skirt: [18, 4.5], sheet: '#a4a89c' }), // four low slopes; the small pyramid of glass on top is left out
+  ringPyramid: ridge([PALE], { skirt: [18, 4.5], sheet: '#a4a89c', pyramid: { at: [198.6, -1694], way: [0.93, 0.37], half: 4.8, rise: 2.6 } }), // four low slopes
   ringHip: ridge([PALE], { roof: 'hipped', sheet: '#b4b5ac' }),
   ringTall: { style: LAMELLA, plain: 1, walls: [PALE], roof: 'flat', cap: '#a7adb0', board: 0.4, deck: ['#a3b0b0'] },
   ringDark: flat(['#3b3f41']),
@@ -48,6 +50,12 @@ export const LOOKS = {
   ringRoundSilo: flat(['#c4c4be'], { blind: 1, gable: '#c4c4be', cap: '#a9a9a4', deck: ['#a8a8a2'] }), // the round silo, 35 m
   ringTwoTone: ridge(['#7d3a32'], { sheet: '#6b4c42', sheetBy: { col: '#a34a3f', at: [[1365, -1650]] } }), // red sheet to the south-west, brown to the north-east
   ringTunnel: flat(['#8f9290'], { blind: 1, gable: '#8f9290', cap: '#6d7478', deck: ['#6f777b'] }), // the tunnel's southern building
+  // Halls whose ridges, stair heads and rooflights are in ringon-roofs.js; walls guessed.
+  ringWest: { ...flat([PALE]), works: WORKS.ringWest }, ringWest2: { ...flat(['#a9aeae']), works: WORKS.ringWest2 }, ringFeltHalls: { ...flat(['#b9b8b0']), works: WORKS.ringFeltHalls },
+  ringEastHalls: { ...flat(['#8f999d']), works: WORKS.ringEastHalls }, ringMiddle: { ...flat(['#a9aeae']), works: WORKS.ringMiddle }, ringSouthWest: { ...flat(['#bfc3c2']), works: WORKS.ringSouthWest },
+  ringBlueHall: ridge(['#7f9aa6'], { pitch: 0.1, sheet: '#8fa6b0' }), ringRedLean: ridge(['#7d3a32'], { pitch: 0.2, sheet: '#a84f49' }), ringBlack: ridge(['#8f999d'], { pitch: 0.08, sheet: '#3b434a' }),
+  ringPairs: { ...flat(['#a9aeae']), works: WORKS.ringPairs }, ringThree: { ...flat(['#bfc3c2']), works: WORKS.ringThree }, ringTwoSheets: { ...flat(['#8f999d']), works: WORKS.ringTwoSheets }, ringSmall: { ...flat([PALE]), works: WORKS.ringSmall },
+  ringStore: { ...flat(['#a9aca9'], { deck: ['#8d9395'] }), works: WORKS.ringStore }, // the rail store by the goods yard
   ringPark: flat(['#a9aca9'], { deck: ['#8d9395'] }), // the rail and tram depots
 };
 
@@ -55,8 +63,8 @@ const HOUSES = [
   [1336, 1639, 'ringRoundSilo'], [1384, 1682, 'ringTwoTone'], [1379, 1656, 'ringDark'], [1332, 1477, 'ringTunnel'], [1334, 1473, 'ringTunnel'], [1325, 1465, 'ringTunnel'],
   // The report shows these, or the aerial photo does.
   [594, 1986, 'ringTent'], [653, 1964, 'ringConcrete', 7.3, 2], [555, 1958, 'ringTent'], [516, 1943, 'ringTent'], [662, 1935, 'ringTent', 3.5, 1],
-  [388, 1918, 'ringPark'], [29, 1778, 'ringPark'], [912, 1736, 'ringBlueSilver'],
-  [668, 1707, 'ringTent'], [153, 1678, 'ringPale'], [714, 1659, 'ringSheds'], [728, 1637, 'ringSheds'], [742, 1615, 'ringSheds'], [722, 1649, 'ringPale'], [736, 1626, 'ringPale'], [734, 1655, 'ringPale'], [748, 1633, 'ringDark'],
+  [388, 1918, 'ringPark'], [29, 1778, 'ringStore'], [912, 1736, 'ringSolar'],
+  [668, 1707, 'ringTent'], [153, 1678, 'ringPale'], [714, 1659, 'ringMossSheds'], [728, 1637, 'ringMossSheds'], [742, 1615, 'ringMossSheds'], [722, 1649, 'ringPale'], [736, 1626, 'ringPale'], [734, 1655, 'ringPale'], [748, 1633, 'ringDark'],
   [-189, 1614, 'ringPale'], [-230, 1589, 'ringArches'], 
   [395, 1561, 'ringRedRoof'], [656, 1550, 'ringPlaster'], [349, 1534, 'ringBrick'], [615, 1532, 'ringPlaster'],
   [-54, 1472, 'ringBrown'], [503, 1390, 'ringGreen'], [92, 1345, 'ringGarage'], [-62, 1333, 'ringRed'],
@@ -65,7 +73,7 @@ const HOUSES = [
   // The halls cut apart in pipeline/blocks/ringon.py, block by block as there, and the houses added to them. Roofs from the aerial photo; the walls
   // of ringFlat, ringRidge, ringNave…, ringCreamRoof, ringPyramid, ringTall, ringSilo and ringDark are guesses.
   [770, 1564, 'ringNave'], [767, 1596, 'ringNave'], [796, 1580, 'ringFlat'], [371, 1589, 'ringNave'], [362, 1603, 'ringNave'],
-  [403, 1606, 'ringFlat'], [439, 1594, 'ringFlat'], [439, 1573, 'ringSheds'], [357, 1429, 'ringNaveGrey'], [383, 1445, 'ringNaveGrey'],
+  [403, 1606, 'ringFlat'], [439, 1594, 'ringFlat'], [439, 1573, 'ringSheds'], [357, 1429, 'ringBlack'], [383, 1445, 'ringBlack'],
   [367, 1472, 'ringFlat'], [399, 1464, 'ringFlat'], [461, 1447, 'ringGreen'], [461, 1473, 'ringGreen'], [534, 1419, 'ringGreen'],
   [270, 1229, 'ringFlat'], [298, 1223, 'ringFlat'], [283, 1232, 'ringFlat'], [295, 1243, 'ringFlat'], [280, 1202, 'ringDark'],
   [146, 1579, 'ringRidge'], [180, 1592, 'ringFlat'], [41, 1541, 'ringRidge'], [60, 1524, 'ringFlat'], [-192, 1546, 'ringYellowTiled'], [-193, 1562, 'ringYellowRed'],
@@ -73,7 +81,7 @@ const HOUSES = [
   [-74, 1578, 'ringCreamRoof'], [-77, 1590, 'ringNaveBuff'], [-81, 1603, 'ringCreamRoof'], [-94, 1620, 'ringFlat'], [-46, 1600, 'ringNave'],
   [-26, 1606, 'ringNave'], [-29, 1631, 'ringFlat'], [-99, 1648, 'ringFlat'], [-50, 1654, 'ringFlat'], [13, 1636, 'ringFlat'],
   [42, 1667, 'ringFlat'], [-13, 1676, 'ringFlat'], [111, 1651, 'ringFlat'], [107, 1701, 'ringFlat'], [129, 1721, 'ringFlat'],
-  [81, 1696, 'ringFlat'], [199, 1686, 'ringPyramid'], [199, 1728, 'ringFlat'], [225, 1745, 'ringFlat'], [480, 1603, 'ringNave'],
+  [81, 1696, 'ringFlat'], [199, 1686, 'ringPyramid'], [199, 1728, 'ringFlat'], [480, 1603, 'ringNave'],
   [475, 1622, 'ringNave'], [466, 1634, 'ringNave'], [457, 1648, 'ringNave'], [449, 1662, 'ringNave'], [420, 1678, 'ringTent'],
   [448, 1689, 'ringFlat'], [526, 1686, 'ringNaveGrey'], [541, 1694, 'ringNaveGrey'], [554, 1705, 'ringNaveGrey'], [482, 1708, 'ringTall'],
   [457, 1774, 'ringNaveBuff'], [451, 1790, 'ringNaveBuff'], [445, 1806, 'ringNaveBuff'], [439, 1821, 'ringNaveBuff'], [492, 1809, 'ringFlat'],
@@ -82,6 +90,9 @@ const HOUSES = [
   [649, 1738, 'ringFlat'], [47, 1238, 'ringGarage', 2.5, 2], [81, 1243, 'ringGarage', 2.5, 2], [704, 1606, 'ringTent'],
   [425, 1865, 'ringYellowSheet'], [401, 1856, 'ringFlat'], [444, 1867, 'ringTent'], [450, 1845, 'ringTent'], [454, 1868, 'ringTent'],
   [384, 1853, 'ringSilo'], [328, 1822, 'ringTent'], [469, 1875, 'ringFlat'],
+  // The two blocks cut into halls on 30 December
+  [148, 1490, 'ringWest'], [176, 1495, 'ringWest2'], [213, 1510, 'ringFeltHalls'], [235, 1468, 'ringEastHalls'], [191, 1445, 'ringMiddle'], [161, 1455, 'ringBlueHall'], [172, 1430, 'ringSouthWest'], [273, 1465, 'ringFlat'],
+  [152.5, 1434, 'ringRedLean'], [156, 1423, 'ringFlat'], [165, 1545, 'ringRidge'], [184, 1547, 'ringBlack'], [208, 1557, 'ringBlack'], [245, 1705, 'ringPairs'], [225, 1742, 'ringThree'], [212, 1780, 'ringTwoSheets'], [181, 1765, 'ringSmall'],
   // Walls guessed.
   [390, 1375, 'ringFlat'], [580, 1846, 'ringFlat'], [531, 1470, 'ringFlat'], [47, 1530, 'ringFlat'], [-69, 1629, 'ringFlat'], [441, 1671, 'ringFlat'],
   [650, 2017, 'ringFlat'], [541, 2005, 'ringRidge'], [612, 1995, 'ringRidge'], [557, 1982, 'ringRidge'], [513, 1979, 'ringRidge'],
@@ -94,7 +105,7 @@ const HOUSES = [
   [407, 1631, 'ringRidge'], [814, 1618, 'ringRidge'], [239, 1615, 'ringRidge'], [-151, 1598, 'ringRidge'],
   [670, 1597, 'ringRidge'], [308, 1587, 'ringFlat'], [626, 1577, 'ringRidge'],
   [-121, 1571, 'ringRidge', 5.6, 2], [590, 1556, 'ringRidge'], [803, 1538, 'ringRidge', 7.7, 2], [135, 1527, 'ringRidge'],
-  [683, 1510, 'ringRidge'], [636, 1508, 'ringRidge'], [72, 1506, 'ringFlat'], [686, 1493, 'ringRidge'], [198, 1490, 'ringFlat'],
+  [683, 1510, 'ringRidge'], [636, 1508, 'ringRidge'], [72, 1506, 'ringFlat'], [686, 1493, 'ringRidge'],
   [-123, 1489, 'ringRidge'], [641, 1470, 'ringFlat'], [-233, 1466, 'ringRidge'], [664, 1462, 'ringRidge'], [53, 1456, 'ringFlat'],
   [485, 1441, 'ringRidge'], [48, 1428, 'ringRidge'], [13, 1418, 'ringRidge'],
   [-145, 1415, 'ringHip', 3.5, 2], [-206, 1407, 'ringRidge'], [-37, 1406, 'ringRidge'], [415, 1401, 'ringFlat'], [76, 1394, 'ringFlat'],
@@ -106,6 +117,6 @@ const HOUSES = [
 
 export function settle(buildings) {
   const found = settlePostwar(buildings, HOUSES);
-  for (const b of buildings) if (LOOKS[b.look]) b.e = b.h; // nearly all measured at the eaves: a pitched roof starts there, see isMeasured()
+  for (const b of buildings) if (LOOKS[b.look]) { b.e = b.h; b.tops ??= TOPS[b.look]; } // nearly all measured at the eaves: a pitched roof starts there, see isMeasured()
   return found;
 }
