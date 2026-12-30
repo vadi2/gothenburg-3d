@@ -25,6 +25,7 @@ function build(p, f, drop, ground) {
   box(SLAB, 0, L, foot, 0, 0, WALK + 0.1); box(SLAB, HALL - 0.1, L, foot, 0, WALK + 0.1, D);
   for (const i of range(13)) box(CONCRETE, i * bay, i * bay + THICK, 0, SOFFIT, 0, PIER);
   box(CONCRETE, L - PIER, L, 0, SOFFIT, 4.4, 4.4 + THICK);
+  p.steps(0, 2.9, -1, 0, 2.8, 0, 0.5); // from the walk down to the park, in place of the map's stair, which ends at the foot of the wall
   // Glass: panes two metres wide in dark frames, with a level bar at half height.
   const wall = (P, len, n, hex, from = 0) => {
     const w = (len - from) / n;

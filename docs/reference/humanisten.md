@@ -9,7 +9,7 @@ the city's aerial photo of 2025; the city's base map (CC0) for outlines and heig
 - Three parts. The **old house of 1984**: red brick, long ribbons of windows, roof 38.8 m above the sea. The **tall new part of 2019** (KUB arkitekter): dark brick, roof 46.6. The **low northern wing**, also 2019: roof 38.3.
 - The wing's front to the park is 29.3 m long and has thirteen slim concrete piers with their narrow side out (0.42 x 1.5 m), a band of dark brick above, and an open walk 3.8 m deep before a hall of glass. Floor at 30.7. The entrance is at the eastern end, where the wing meets the old house.
 - To the pond: glass between concrete fins over a white foot, a balcony, and terraces of rough granite down to the path.
-- On the roofs: about 1000 m2 of solar panels in seven fields and three rows of glass roof lights.
+- On the roofs: about 900 m2 of solar panels in seven fields, nine glass roof lights in a row and seven in another, and a glass roof of six rows.
 - The cycle path of Fågelsången goes through a gateway under the tall part.
 
 Guesses: heights of what stands on the roof, how far the balcony reaches, the number of terraces, the last twenty metres of the pond's side, and that the walls we have no photo of are like the ones we have.

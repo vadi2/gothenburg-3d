@@ -20,11 +20,11 @@ const works = [
   { at: block(9.7, 44.6, 34.6, 42), skin: 'tarred', walls: 2.6 }, // plant
   { at: block(21.8, 24.6, 37, 39.6), skin: 'dull', walls: 3.7 }, { at: block(31.4, 34.2, 37, 39.4), skin: 'dull', walls: 3.6 },
   ...[[9.7, 19.4, 2], [23, 35, 3], [37.4, 46, 2]].map(([a, b, rows]) => ({ at: [at(a, 42.2), at(a, 46.4), at(b, 46.4), at(b, 42.2)].flat(), skin: LIGHTS, walls: 0.5, rise: 1.2, ridge: 0.45, rows, fill: 0.92 })),
-  { at: across(21, 62.5, 18.2, 23.2), skin: LIGHTS, walls: 0.5, rise: 1.2, ridge: 0.45, rows: 9, fill: 0.86 },
-  { at: across(4, 12.5, 3, 11.5), skin: 'tarred', walls: 2.2 },
+  { at: across(11, 53.4, 15.8, 21.2), skin: LIGHTS, walls: 0.5, rise: 1.2, ridge: 0.45, rows: 9, fill: 0.86 },
+  { at: across(2.6, 10.8, 2.3, 13.2), skin: 'tarred', walls: 2.2 },
 ];
 const tops = [cells(5.2, 11.6, 4.5, 28.5), cells(12.2, 27.8, 2.4, 8.4), cells(29, 38.5, 2.4, 28.5),
-  cells2(13.5, 34, 4.5, 11.5), cells2(35, 50, 2.6, 5.4), cells2(56, 81, 3, 8), cells2(56, 81, 9, 14)];
+  cells2(11.4, 28.4, 3.9, 10.2), cells2(30, 49, 7.6, 10), cells2(57.6, 80.2, 10.7, 17.6), cells2(55.8, 78.2, 18.6, 21.8)];
 
 export const LOOKS = {
   // The new house: dark brick in many shades, tall narrow windows two and two; its lower floors at the south-eastern end are the old house's.
@@ -35,8 +35,8 @@ export const LOOKS = {
     art: [{ kind: 'evenBrick', wall: RED, every: 5.4, frame: FRAME, leaves: 4, rows: [[3, 1.5, 4], [6.6, 1.5, 4], [10.2, 1.5, 4], [13.8, 1.5, 4]], head: '#b7b2a8', min: 4 }] },
 };
 
-/** [x east, y north, look, height in metres, 2 to use it even so] */
-const HOUSES = [[1060, -1460, 'humanistenNew', 21.5, 2], [1090, -1372, 'humanistenOld', 16.2, 2]];
+/** [x east, y north, look, height in metres, 2 to use it even so]. The heights are from where the game starts these houses, some 4 m over the lowest ground, up to the base map's roofs: 46.6 and 38.8 m above the sea. */
+const HOUSES = [[1060, -1460, 'humanistenNew', 17.9, 2], [1090, -1372, 'humanistenOld', 12, 2]];
 
 export function settle(buildings) {
   const n = settlePostwar(buildings, HOUSES);
