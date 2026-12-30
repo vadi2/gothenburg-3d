@@ -17,7 +17,7 @@ let kit = null;
 
 /**
  * Model house `i` of the list. { x, z, rot, ring } as in modelSite(), `level` = height of its door, `blocks` = gateways through it.
- * Returns { house, details, bays, panes }: the first two each { attributes, index, sphere, ground, colliders, footings }; details = null without `fine`; bays: { x, z, nx, nz, w, back, dry }, its shop windows in the world, `back` m behind the wall; dry: under an awning of the model; panes: { x, y, z, nx, nz, w, h }, the glass of its own shop windows, from the middle of the lower edge.
+ * Returns { house, details, bays, panes }: the first two each { attributes, index, sphere, ground, colliders, footings }; details = null without `fine`; bays: { x, z, nx, nz, w, back, dry }, its shop windows in the world, `back` m behind the wall; dry: under an awning of the model; panes: { x, y, z, nx, nz, w, h }, the glass of its own shop windows and street doors, from the middle of the lower edge; a door's also has door: [metres from the door's middle, the door's width].
  */
 export function modelHouse({ i, x, z, rot, ring, level, blocks }, heightAt, quality) {
   kit ??= createKit();

@@ -95,8 +95,8 @@ export function facade(p, seed = 1, litGlass = ROOM) {
     };
     const raised = (hex, u0, u1, v0, v1, d, d0 = g) => { flat(hex, u0, u1, v0, v1, d); slope(hex, [u0, u1, v0, v1], d, [u0 - 0.004, u1 + 0.004, v0 - 0.004, v1 + 0.004], d0); };
     const oak = joinery(wood), foot = at(0, 0, 0.6), street = f.panes && foot[1] < p.ground(foot[0], foot[2]) + 1.35;
-    // The glass of a door to the street, told like a shop window's: shops.js puts its room behind it where the door is a shop's.
-    const tell = (u0, u1, v0, v1, d) => { if (street) { const [x, y, z] = at((u0 + u1) / 2, v0, d); f.panes.push({ x, y, z, nx: N[0], nz: N[2], w: u1 - u0, h: v1 - v0, door: true }); } };
+    // The glass of a door to the street, told like a shop window's, with the door it belongs to ([metres from its middle, its width]): shops.js puts a room or a hall behind it.
+    const tell = (u0, u1, v0, v1, d) => { if (street) { const [x, y, z] = at((u0 + u1) / 2, v0, d); f.panes.push({ x, y, z, nx: N[0], nz: N[2], w: u1 - u0, h: v1 - v0, door: [(u0 + u1) / 2, w] }); } };
     flat(SEAM, -hw, hw, 0, top, g);
     for (let k = 0; k < n; k++) {
       const u0 = -hw + k * lw + 0.012, u1 = u0 + lw - 0.024, m = Math.min(0.13, lw * 0.16), rails = [0.24, 1.0, top - m]; // tops of: bottom rail, lock rail; underside of the top rail
