@@ -1,5 +1,6 @@
 // Other people on bikes, on the cycle paths round the player: src/cyclists/. Started after the game is ready, a bit at a time.
-// The bodies are those of the pedestrians (people-body.js) in a pose of their own; drivers see them as they see people on foot (traffic.js).
+// Near the camera they are photographed people (`ride` in people/scanned.js), further away the bodies of the pedestrians (people-body.js) in a pose of
+// their own; drivers see them as they see people on foot (traffic.js).
 import { bodyGeometry, dress, POSE_GLSL, F_PACK, F_HAT, HAIR, TOP, LEGS_IN } from './people-body.js';
 import { TOPS, JEANS, LEGS, SKINS, HAIRS, DARK_HAIRS } from './people.js';
 import { BIKE, withHelmet } from '../cyclists/pose.js';
@@ -28,7 +29,8 @@ export default {
     const { THREE } = ctx, random = rng(2612), pick = (a) => a[(random() * a.length) | 0], between = (a, b) => a + (b - a) * random();
     const uniforms = { uTime: { value: 0 }, uWet: { value: 0 }, uNight: ctx.sky?.uniforms.night || { value: 0 } };
     let frame = 0, share = 0.8, net = null, bodies = null, bikes = null, warm = false, list = [];
-    ctx.cyclists = { meshes: [], get list() { return list; }, get network() { return net; } };
+    const seen = { visible: true, count: 0, instanceMatrix: { array: new Float32Array(MOST * 16), count: MOST } }; // all who are drawn, with either body
+    ctx.cyclists = { meshes: [seen], get list() { return list; }, get network() { return net; } };
     ctx.sky?.onChange((sky) => {
       const i = Math.max(1, HOURS.findIndex(([h]) => h >= sky.time)), [h0, v0] = HOURS[i - 1], [h1, v1] = HOURS[i];
       share = (v0 + ((v1 - v0) * (sky.time - h0)) / (h1 - h0)) * (sky.rain > 0 ? 0.55 : 1);
@@ -59,7 +61,7 @@ export default {
       const top = pick([TOP.OPEN, TOP.OPEN, TOP.SWEATER, TOP.HOODIE, TOP.TEE]), legs = top === TOP.TEE && random() < 0.4 ? LEGS_IN.SHORTS : random() < 0.6 ? LEGS_IN.JEANS : LEGS_IN.TROUSERS;
       const low = random() < (woman ? 0.7 : 0.25), load = random();
       return Object.assign(r, {
-        size: woman ? between(0.9, 0.99) : between(0.96, 1.06), pace: between(4.1, 5.6) + 1.7 * sport, sport, seed: random() * 100, leaving: false, shown: 0, turn: (random() * 6) | 0, lx: 1e6, lz: 1e6,
+        woman, size: woman ? between(0.9, 0.99) : between(0.96, 1.06), pace: between(4.1, 5.6) + 1.7 * sport, sport, seed: random() * 100, leaving: false, shown: 0, turn: (random() * 6) | 0, lx: 1e6, lz: 1e6,
         flags: (random() < 0.42 ? F_PACK : 0) | (random() < 0.55 ? F_HAT : 0), head: between(0.98, 1.03), // the hat is a helmet here
         colours: [packed(pick(TOPS)), packed(pick(legs === LEGS_IN.JEANS ? JEANS : LEGS)), packed(SKINS[tone]), packed(dark > 4 ? pick(HAIRS) : pick(DARK_HAIRS))],
         build: [woman ? between(0.75, 1) : between(0, 0.25), random() ** 3, woman ? pick([HAIR.LONG, HAIR.TAIL, HAIR.BOB, HAIR.BUN]) : pick([HAIR.SHORT, HAIR.SHORT, HAIR.SWEPT, HAIR.CROPPED]), top + 8 * legs],
@@ -148,7 +150,7 @@ export default {
       const all = [...bodies.map((b) => b.mesh), ...bikes.map((b) => b.mesh)], probe = new THREE.Group(), show = () => { warm = true; };
       for (const m of all) overLamplight(m);
       probe.add(...all);
-      ctx.background('cyclists', ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => { ctx.scene.add(...all); ctx.cyclists.meshes = all.slice(0, bodies.length); }));
+      ctx.background('cyclists', ctx.renderer.compileAsync(probe, ctx.camera, ctx.scene).then(show, show).finally(() => { ctx.scene.add(...all); }));
       for (const m of all) ctx.prepare(m);
     }
 
@@ -166,19 +168,29 @@ export default {
       let best = 81;
       for (const l of lamps?.near(r.x, r.z, 9) ?? []) { const d = (l.x - r.x) ** 2 + (l.z - r.z) ** 2; if (d < best) { best = d; r.lx = l.x; r.lz = l.z; } }
     }
-    function draw(r, d) {
-      const [CLOSE, NEAR] = DETAIL[ctx.quality], b = bodies[d < CLOSE ? 0 : d < NEAR ? 1 : 2], q = b.n++ * 4, s = r.size, gone = 1 - r.shown;
+    /** One of the photographed people for r, and their size, colours and clothes for the built body in the distance. */
+    function embody(r, scanned) {
+      r.helmet = !!(r.flags & F_HAT);
+      const { size, look: [hair, top, legs], ...c } = scanned.cast(r, false, true);
+      Object.assign(r, { size, colours: [c.shirt, c.trousers, c.skin, c.hair], build: [r.build[0], r.build[1], HAIR[hair], TOP[top] + 8 * LEGS_IN[legs]] });
+    }
+    function draw(r, d, scanned) {
+      if (scanned && !r.scan) embody(r, scanned);
+      const [CLOSE, NEAR] = DETAIL[ctx.quality], s = r.size, gone = 1 - r.shown;
       const cp = Math.cos(r.pitch), sin = Math.sin(r.h), cos = Math.cos(r.h), cr = Math.cos(r.roll), sr = Math.sin(r.roll);
       ahead.set(sin * cp, Math.sin(r.pitch), cos * cp); aside.set(cos, 0, -sin); up.crossVectors(ahead, aside);
       // The top leans into the bend.
       const ax = aside.x * cr - up.x * sr, ay = aside.y * cr - up.y * sr, az = aside.z * cr - up.z * sr;
       up.multiplyScalar(cr).addScaledVector(aside, sr); aside.set(ax, ay, az);
       matrix.makeBasis(aside.multiplyScalar(s), up.multiplyScalar(s), ahead.multiplyScalar(s)).setPosition(r.x, r.height, r.z);
+      matrix.toArray(seen.instanceMatrix.array, seen.count++ * 16);
+      bikes[d < NEAR ? 0 : 1].put(matrix, r.wheel, r.crank, r.has, gone, r.dye, r.lx - r.x, r.lz - r.z);
+      if (scanned?.ride(r, matrix, d)) return;
+      const b = bodies[d < CLOSE ? 0 : d < NEAR ? 1 : 2], q = b.n++ * 4;
       matrix.toArray(b.mesh.instanceMatrix.array, q * 4);
       b.anim.array.set([r.crank, r.stand, 3 + 0.89 * r.sport, r.seed], q);
       b.look.array.set([r.flags + 0.99 * gone, r.head, r.lx - r.x, r.lz - r.z], q);
       b.col.array.set(r.colours, q); b.body.array.set(r.build, q);
-      bikes[d < NEAR ? 0 : 1].put(matrix, r.wheel, r.crank, r.has, gone, r.dye, r.lx - r.x, r.lz - r.z);
     }
 
     let job = null;
@@ -195,6 +207,7 @@ export default {
         fx = cp.x + look.x * t; fz = cp.z + look.z * t;
       }
       for (const m of [...bodies, ...bikes]) m.mesh.visible = !hidden;
+      seen.visible = !hidden;
       if (hidden) return;
       frame++;
       uniforms.uTime.value = (uniforms.uTime.value + dt) % 3600;
@@ -203,6 +216,8 @@ export default {
       cam.updateMatrixWorld();
       frustum.setFromProjectionMatrix(view.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
       for (const b of bodies) b.n = 0;
+      seen.count = 0;
+      const scanned = ctx.crowd?.scanned;
       for (const b of bikes) b.begin();
       const step = Math.min(dt, 0.1);
       let out = 0;
@@ -228,8 +243,9 @@ export default {
         r.height += (r.high - r.height) * k; r.pitch += (r.slope - r.pitch) * k;
         ball.center.set(r.x, r.height + 1, r.z);
         if (d > 30 && !frustum.intersectsSphere(ball)) continue;
-        draw(r, d);
+        draw(r, d, scanned);
       }
+      scanned?.rode();
       for (const b of bodies) {
         b.mesh.count = b.n;
         for (const a of [b.mesh.instanceMatrix, b.anim, b.look, b.col, b.body]) { a.clearUpdateRanges(); a.addUpdateRange(0, b.n * a.itemSize); a.needsUpdate = b.n > 0; }
