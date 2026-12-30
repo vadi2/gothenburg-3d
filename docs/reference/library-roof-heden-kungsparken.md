@@ -20,6 +20,8 @@ In the model's own frame (x along the side to the park, z towards Götaplatsen, 
 - The one blue pane in the game (x -16 to -4, z -21 to -11) does not exist.
 
 ## Heden's north-eastern field (713,443; row 210)
+**On f50f6ac12** (#2574) gravel and one plain piece of turf lie there; the lamp masts are missing.
+
 *Game*: a full football pitch, 104 x 60 m (d: `pitches.json`), of bright striped lawn with fresh white lines and two goals. Real, much the same in 2021 and 2025:
 
 - **Two fifths are bare gravel**, the northern end and a strip along the next pitch: grey-pink `#a09996` in 2025, `#adaca9` in 2021. Smooth in 2021; in 2025 with trodden patches and pale puddles (a).

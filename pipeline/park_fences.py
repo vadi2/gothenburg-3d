@@ -75,6 +75,9 @@ def heights(p, small, large):
         yield float(high[a]), p[a:b + 1]
 
 
+WAYS_IN = [(1261.2, -512, 1264, -509.5)]  # x, y: where the photo of 2025 shows a path going in, and the survey a fence: the skate park by Svingeln
+
+
 def gates(courts, fences, houses, ways):
     """One opening for each pitch or dog park that nobody could get out of, where its fence is nearest to a street or path."""
     lines, tree = np.array([g for _, g in fences]), shapely.STRtree([g for _, g in fences])
@@ -159,7 +162,7 @@ def main(raw="data-raw", out="public/data"):
     fences = [(h, flat(q)) for g in kept for h, q in heights(level(g), small, large)]
     known = shapely.union_all(courts)
     grounds = courts + [g for c, g in land if c in ("pitch", "dog_park") and not g.intersects(known)]  # pitches.json leaves some out
-    openings = gates(grounds, fences, list(near), ways)
+    openings = gates(grounds, fences, list(near), ways) + [shapely.box(*box) for box in WAYS_IN]
     if openings:
         gap = shapely.union_all(openings)
         fences = [(h, q) for h, g in fences for q in shapely.get_parts(g.difference(gap)) if q.length > 0.3]

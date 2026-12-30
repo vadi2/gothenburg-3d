@@ -711,9 +711,9 @@ def main(data, raw):
 def all_patches(data, raw):
     """The whole of terrain-fine.bin, with what other files add to it."""
     main(data, raw)
-    import far_cuttings  # it imports this file
+    import far_cuttings, skate_park, sharp_steps  # they import this file
     far_cuttings.main(data, raw)
-    import sharp_steps  # and so does this
+    skate_park.main(data, raw)
     sharp_steps.main(data, raw)
 
 
