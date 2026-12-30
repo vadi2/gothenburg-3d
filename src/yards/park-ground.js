@@ -81,7 +81,7 @@ export const PARK_GROUND = [
   ...AVENYN_BEDS.map(([from, to]) => ['scrub', bar(...from, ...to, BED_WIDTH)]),
 ];
 
-/** Fallen leaves and earth under large trees that are no wood on the map: x, z. features/terrain.js draws the floor of a wood there, on ground that is grass; no trees come of it. North and south of the English church. */
+/** Fallen leaves and earth under large trees that are no wood on the map: x, z. features/terrain.js draws the floor of a wood there, on ground that is grass; no trees and no ferns come of it. North and south of the English church. */
 export const LEAF_FLOORS = [
   [[-311, 564], [-309.6, 551], [-306.6, 543], [-300.4, 539], [-296, 540.6], [-292, 547], [-288.4, 557], [-285, 566]],
   [[-304, 574], [-289, 570.6], [-284.4, 571], [-281.8, 581], [-284.4, 585], [-296.4, 588.6], [-303.6, 588]],
