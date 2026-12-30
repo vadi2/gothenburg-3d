@@ -126,10 +126,9 @@ for f in range(1,91):
     if f%10==0: print('frame',f,round(time.time()-t0),'s',flush=True)
 # no body under the clothes
 bw=body.vertex_groups;keep=set()
-def inside(v): return .16<v.co.z<1.47 and not any(any(k in bw[g.group].name for k in ('Hand','ForeArm','Neck','Head')) and g.weight>.02 for g in v.groups if 'mixamo' in bw[g.group].name)
-if CAST[who].get('short'): # the arm is seen from well inside the sleeve, which slides up when the arms come down
-    end=max(abs(v.co.x) for n in P for v in O['Human.'+n].data.vertices)-.15;hidden=inside
-    def inside(v): return hidden(v) and abs(v.co.x)<end
+# The arm is seen from well inside a short sleeve, which slides up when the arms come down; in a long one the elbow would come through where the arm bends.
+end=max(abs(v.co.x) for n in P for v in O['Human.'+n].data.vertices)-(.15 if CAST[who].get('short') else .1)
+def inside(v): return .16<v.co.z<1.47 and abs(v.co.x)<end and not any(any(k in bw[g.group].name for k in ('Hand','Neck','Head')+(('ForeArm',) if CAST[who].get('short') else ())) and g.weight>.02 for g in v.groups if 'mixamo' in bw[g.group].name)
 hid=body.vertex_groups.new(name='UNDER');hid.add([v.index for v in body.data.vertices if inside(v)],1,'REPLACE')
 # hems and cuffs: the open edge runs smoothly, and the rows behind it go along, or they crumple and the baked shade draws a dashed line there. iron: rounds for all of the cloth
 def hem(me,iron=0,times=12,rows=4):
