@@ -1423,8 +1423,16 @@ function pavement(t, s, atlas, T, shuts, h) {
   if (s.board) {
     const { u, d, y, uv } = s.board;
     // A-board standing square to the wall, facing riders in both directions.
-    t.quad([[u + 0.3, y, d + 0.3], [u + 0.3, y, d - 0.3], [u + 0.04, y + 0.95, d - 0.3], [u + 0.04, y + 0.95, d + 0.3]], '#ffffff', uv, 0.3);
-    t.quad([[u - 0.3, y, d - 0.3], [u - 0.3, y, d + 0.3], [u - 0.04, y + 0.95, d + 0.3], [u - 0.04, y + 0.95, d - 0.3]], '#ffffff', uv, 0.3);
+    for (const k of [-1, 1]) { // a leaf leans by 0.26 m; written on outside, plain wood on its back and round its edges
+      const p = (e, up, thick) => [u + k * (0.3 - 0.26 * up - 0.023 * thick), y + 0.95 * up - 0.006 * thick, d + 0.3 * e * k];
+      t.quad([p(1, 0, 0), p(-1, 0, 0), p(-1, 1, 0), p(1, 1, 0)], '#ffffff', uv, 0.3);
+      t.k = WOOD;
+      t.quad([p(-1, 0, 1), p(1, 0, 1), p(1, 1, 1), p(-1, 1, 1)], '#4a2c17');
+      t.quad([p(1, 0, 1), p(1, 0, 0), p(1, 1, 0), p(1, 1, 1)], '#5e3a20');
+      t.quad([p(-1, 0, 0), p(-1, 0, 1), p(-1, 1, 1), p(-1, 1, 0)], '#5e3a20');
+      t.quad([p(1, 1, 0), p(-1, 1, 0), p(-1, 1, 1), p(1, 1, 1)], '#5e3a20');
+      t.k = 0;
+    }
   }
   for (const g of s.goods) drawGoods(t, g, KINDS, drum);
   if (T.buckets && s.room > 1.2) {
