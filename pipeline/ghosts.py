@@ -31,6 +31,7 @@ KEEP = {(-5380, -7846), (-31617, -36634), (-29711, -36370), (-12126, 3175), (-10
 # Not on that list, because the city's base map still has them, but gone in its photo of 2025.
 GONE = {(-3866, -15276),  # between Folkskolegatan and Brunnsgatan: a playground
         (2770, -10961), (-1844, -6237), (1043, -7874),  # Vasaparken along Engelbrektsgatan and beside the round library: lawn; Storgatan 1's yard: hedges and seats
+        (2222, -4925),  # between Stora Teatern and the moat: an open-air stage in 2021, a floor of boards in 2025
         (7059, -21529),  # Chalmers' "Linsen": an older outline of the glass house, over the paving of the court
         (7197, -20354),  # a shed by the lecture halls: only the lane in 2025
         (3878, -24445),  # a part of Guldhedskyrkan drawn a second time

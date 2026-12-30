@@ -43,7 +43,7 @@ import { TOLTORP_GROUND } from '../yards/toltorp-school-yard.js';
 import { KARL_GUSTAV_GROUND } from '../yards/karl-gustavsgatan-yard.js';
 import { KARL_GUSTAV_COURT } from '../yards/karl-gustavsgatan-court.js';
 import { NORDOST_GROUND } from '../yards/nordost-deck.js';
-import { SEEN_GROUND } from '../yards/seen-yards.js';
+import { SEEN_GROUND, SEEN_KEPT } from '../yards/seen-yards.js';
 import { GRIMMERED_PRESCHOOL_GROUND } from '../yards/grimmered-preschool.js';
 import { MOSSE_SCHOOL_GROUND } from '../yards/mosse-school-yard.js';
 import { TOLTORP_WEST_GROUND } from '../yards/toltorp-west-play.js';
@@ -71,6 +71,7 @@ import { YARD_GROUND as RINGON_YARD_GROUND } from '../yards/ringon-yards.js';
 import { OVERAS_GROUND } from '../yards/overas-grounds.js';
 import { WEST_GROUND } from '../yards/west-play.js';
 import { DELSJO_GROUND } from '../yards/delsjo-grounds.js';
+import { HAGA_PLAY_GROUND } from '../yards/haga-play.js';
 import { SLAB_FLOORS } from '../yards/slab-floors.js';
 import { MASTHUGG_GARDEN, MASTHUGG_GROUND } from '../yards/masthuggstorget.js';
 import { MASTHUGGET_PLAY_GROUND, MASTHUGGET_PLAY_KEPT } from '../yards/masthugget-play.js';
@@ -90,6 +91,7 @@ const SURFACES = {
   mist: ['#8f99a3', ASPHALT, '#ffffff', 0], mustard: ['#b3913f', ASPHALT, '#ffffff', 0], palestone: ['#b3aea2', ASPHALT, '#ffffff', 0], cream: ['#c4b596', ASPHALT, '#ffffff', 0], // the entrance park, Slottsskogen: yards/entrance-ground.js, slottsskogen-ground.js
   dustyturf: ['#485e49', LAWN, '#ffffff', 0], // on Heden: pipeline/pitch_looks.py
   scrub: ['#77705a', LAWN, '#ffffff', 0], scrubgreen: ['#6a6b46', LAWN, '#ffffff', 0], // beside the railway in Mölndal: river-scrub.js
+  yardgrey: ['#84888c', ASPHALT, '#ffffff', 0], yardstone: ['#8c877e', ASPHALT, '#ffffff', 0], // yards/allotment-square.js, masthugg-terrace-yard.js: every path ends at them, see yards/laid-ground.js
   dogwood: ['#4f342f', LAWN, '#ffffff', 0], // yards/lundby-wild.js
   roughgrass: ['#8b8650', LAWN, '#ffffff', 0], // as the meadows beyond the edge of the map: riding-ground.js
   oldgrass: ['#5f7a3c', LAWN, '#ffffff', 0.06], // football fields whose lines have all but grown out
@@ -101,10 +103,12 @@ const SURFACES = {
   darkturf: ['#505f4c', LAWN, '#e4e6de', 0.9], // yards/care-home-court.js
   blueturf: ['#3b679d', LAWN, '#e4e6de', 0.9], // padel at (-4421,210)
   trodden: ['#5b564a', SOIL, '#ffffff', 0], slate: ['#51575a', ASPHALT, '#ffffff', 0], paleturf: ['#6c8563', LAWN, '#e4e6de', 0.9], // yards/slottsskogen-ground.js; paleturf: pitch_looks.py too
+  plikta: ['#877b73', GRAVEL, '#ffffff', 0], playsand: ['#a08a70', SOIL, '#ffffff', 0], pathstone: ['#9c9480', ASPHALT, '#ffffff', 0], lilac: ['#868793', ASPHALT, '#ffffff', 0], lagoon: ['#5f8d95', ASPHALT, '#ffffff', 0], // Plikta: yards/slottsskogen-ground.js
   darkbark: ['#66493c', SOIL, '#ffffff', 0], // yards/lindholmstorget.js
   yellow: ['#c9a035', ASPHALT, '#ffffff', 0], // soft ground under swings: yards/hogsbo-grounds.js
   bluecourt: ['#24709f', ASPHALT, '#e8ecec', 0.9], courtgreen: ['#647261', ASPHALT, '#ffffff', 0], // tennis at (-4153,479), and round it
   aqua: ['#9db6b5', ASPHALT, '#ffffff', 0], // soft ground: yards/majorna-nurseries.js
+  depotbrown: ['#83756a', ASPHALT, '#ffffff', 0], // there too
   mint: ['#577a56', ASPHALT, '#ffffff', 0],
   turquoise: ['#699f8a', ASPHALT, '#ffffff', 0], rose: ['#c0737a', ASPHALT, '#ffffff', 0], // rubber: yards/west-play.js
   green: ['#3f7252', ASPHALT, '#ffffff', 0], white: ['#d2d1ca', ASPHALT, '#ffffff', 0], // rubber and paint: yards/brunnsbo-play.js
@@ -158,7 +162,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ...CARE_GROUND,
   ['mint', TORPA_COURT],
   ...GRIMMERED_PRESCHOOL_GROUND,
-  ...MOSSE_SCHOOL_GROUND, ...KARL_GUSTAV_GROUND, ...KARL_GUSTAV_COURT, ...NORDOST_GROUND, ...SEEN_GROUND,
+  ...MOSSE_SCHOOL_GROUND, ...KARL_GUSTAV_GROUND, ...KARL_GUSTAV_COURT, ...NORDOST_GROUND, ...SEEN_GROUND, ...HAGA_PLAY_GROUND,
   ...TOLTORP_WEST_GROUND, ...OLOFSHOJD_GROUND,
   ...GARDEN_GROUND,
   ...GRIMMERED_GROUND,
@@ -216,7 +220,7 @@ export default {
   },
 };
 
-const KEPT = [SITE, HOGSBO_YARD, TORPA_COURT, KAGGELED_SQUARE, MASTHUGG_GARDEN, ...MASTHUGGET_PLAY_KEPT, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...BLACK_ROW_GROUND, ...ROW_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND, ...PLATFORM_GROUND, ...DELSJO_GROUND].map(([, ring]) => ring), ...PLACES].map((ring) => ring.flat());
+const KEPT = [...SEEN_KEPT, SITE, HOGSBO_YARD, TORPA_COURT, KAGGELED_SQUARE, MASTHUGG_GARDEN, ...MASTHUGGET_PLAY_KEPT, ...[...GARDEN_GROUND, ...PATIO_GROUND, ...BLACK_ROW_GROUND, ...ROW_GROUND, ...FLATS_GROUND, ...PAVILION_GROUND, ...YARD_GROUND, ...KVILLERED_GROUND, ...KILSGATAN_GROUND, ...PLATFORM_GROUND, ...DELSJO_GROUND].map(([, ring]) => ring), ...PLACES].map((ring) => ring.flat());
 /** (x, z) => whether that is on a pitch, on Kallebäck's building site, in Högsbo's play yard, in the yards by Delsjön, on Torpa's ball court, on a patio in Kålltorp or in a bed or on the paving of the new gardens of Kärralund and Kvillebäcken or of Härlanda's long rows, on its two small places, or in the gardens and yards of Änggården, on the cleared plot on Kilsgatan or on the platform of yards/hill-platform.js: for what is planted or set out by chance. */
 function finder(pitches) {
   const grid = new Grid(40);

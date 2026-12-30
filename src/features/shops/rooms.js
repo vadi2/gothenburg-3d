@@ -18,8 +18,9 @@ const PHOTOS = { cafe: ['cafe', 'parlour', 'lounge'], counter: ['counter', 'cabi
   lobby: ['lobby', 'lounge'], bread: ['counter', 'cabin'], grocery: ['shoes'], books: ['home', 'parlour'], flowers: ['salon', 'cabin'], toys: ['home', 'cabin'],
   screens: ['clothes', 'shoes'], pharmacy: ['waiting'], glasses: ['clothes', 'waiting'], home: ['bikes', 'cabin'], music: ['shoes', 'parlour'], pets: ['clothes', 'shoes'] };
 const CHOICES = 6; // so many numbers a shop may draw: each of one, two or three photos comes up equally often
-/** The room number of a pane, which its vertex shader takes apart again: metres wide, below 0 if the picture is the other way round, `group` of opening hours, in a hall or not, and which of the photos. */
-export const roomNumber = (s, mirrored, group) => (mirrored ? -1 : 1) * (s.w + 100 * group + (s.indoor ? 1000 : 0) + 10000 * Math.floor(hash01('photo' + s.seed) * CHOICES));
+/** The room number of a pane, which its vertex shader takes apart again: metres wide, below 0 if the picture is the other way round, `group` of opening hours, in a hall or not, and which of the photos: STAIRS is none of them but the way up to the flats, drawn by shopStairs() in shops.js. */
+export const roomNumber = (s, mirrored, group) => (mirrored ? -1 : 1) * (s.w + 100 * group + (s.indoor ? 1000 : 0) + 10000 * (s.stairs ? STAIRS : Math.floor(hash01('photo' + s.seed) * CHOICES)));
+export const STAIRS = 9;
 const TABLES = 14, GUESTS = 17; // cells after the rooms: the laid tables; the same with two people at each, and with two others
 // What stands in front of a room, from the cells after the rooms, see pipeline/shop_stands.mjs: which cell, how many stand side by side in it,
 // about how many metres from one to the next (they spread out over the window on each side of the doorway), metres behind the glass, and how many to go on in the picture from one to the next.

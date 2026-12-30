@@ -1,6 +1,7 @@
 // Shopfronts, name signs, awnings, hanging signs and pavement clutter on real building facades.
 // Overture `places` say what kind of business sits where; names are invented (see shops/catalog.js).
 import { flatToXZArray, hash01, pointInRing } from '../core/geo.js';
+import { NumberList } from '../core/number-list.js';
 import { Grid } from '../core/spatial.js';
 import { isMeasured } from '../buildings/classify.js';
 import { LOOKS } from '../buildings/suburbs.js';
@@ -10,7 +11,7 @@ import { LOOKS as TOWN_HOUSES } from '../buildings/districts/eriksberg-rows.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, officeLike, HUNG, KNOWN } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, COOL, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.js';
-import { PHOTO, loadPhotos, roomNumber } from './shops/rooms.js';
+import { PHOTO, STAIRS, loadPhotos, roomNumber } from './shops/rooms.js';
 import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
 import { frontAwning } from './shops/awnings.js';
 import { awning, balconiesOf, bayOf, claddingOf, crownOf, floorOf, flushFloor, houseOf, houseFront, modelFront, signFace, windowsOf } from './shops/house.js';
@@ -22,7 +23,8 @@ import { lampWallMaterial, lampWalls } from './shops/door-lamps.js';
 import { foldingChair, foldingPaint, foldingTable } from './shops/folding.js';
 import { drawLongTable, longTablesOf } from './shops/long-tables.js';
 import { furnishFields } from './shops/table-fields.js';
-import { FOOT, drawGoods, goodsOf } from './shops/goods.js';
+import { bucket, bucketsOf } from './shops/flowers.js';
+import { FOOT, doorRoom, drawGoods, goodsOf } from './shops/goods.js';
 import { LETTERS, letterGlass, letterMaterial, letterSheet } from './shops/lettering.js';
 import { signFaces } from './shops/signs.js';
 import { addDisplay, displaysOf } from './shops/displays.js';
@@ -54,7 +56,7 @@ const VILLAS = new Set(['detached', 'semidetached_house', 'terrace', 'house', 'b
 // What the list of places has inside these gets no shop, here or next door: firms run from home (`house` also stands for old town houses with shops), cafés and copy rooms of a faculty.
 const WITHIN = new Set(['detached', 'semidetached_house', 'terrace', 'religious', 'university', 'college', 'library']);
 const SIGHTS = new Set(['historic_site', 'christian_place_of_worship']);
-const OWN_FRONT = new Set(['shops', 'arches', 'stonearches', 'arcade', 'portal', 'banded', 'panelled', 'twotone', 'railway', 'flamman', 'kgfront', 'works', 'kvilleFront', 'spanjOffice']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind) || (a.kind === 'rows' && !a.foot)); // ground floors that districts/*-art.js draw whole
+const OWN_FRONT = new Set(['shops', 'arches', 'stonearches', 'arcade', 'portal', 'banded', 'panelled', 'twotone', 'railway', 'flamman', 'kgfront', 'works', 'kvilleFront', 'spanjOffice', 'violetBands', 'roundarches', 'panes']), ownFront = (b) => LOOKS[b.look]?.art?.some((a) => OWN_FRONT.has(a.kind) || (a.kind === 'rows' && !a.foot)); // ground floors that districts/*-art.js draw whole
 const BARE = new Set(['oceanen', 'yardEnd', 'lorensLow', 'margarineYard', 'bangatanPainted', 'stureFlats', 'stureFlatsWest', 'stureFlatsMiddle', 'stureFlatsEast', 'kronFlats', 'fairHall', 'pinkHouse', 'milePrinters', 'jagareSheet', ...Object.keys(TOWN_HOUSES)]); // looks of houses with a plain wall: what the list of places has inside them gets no shop, here or next door
 // Opening hours, in groups: [closes, opens]. Closing takes an hour, each shop at its own moment, and so does opening.
 const HOURS = [[20.5, 7.5], [22, 6.5], [23, 10.5], [1.5, 10.5]];
@@ -99,12 +101,36 @@ vec3 shopLamps(vec3 c) {
   float dim = 1.0 - smoothstep(0.08, 0.5, max(c.r, max(c.g, c.b)) / max(vGlow, 0.05));
   return c * (1.0 + 1.3 * dim * clamp((shopGlow - 0.4) / 0.75, 0.0, 1.0));
 }
+/** Behind a door to the flats, by the eye ray \`d\` from \`o\`: a tiled hall as wide as \`w\`, painted halfway up, with a lamp, and six steps 2 m in, up to the first door. */
+vec3 shopStairs(vec3 o, vec3 d, float w, float far) {
+  const float TOP = 2.8, UP = 0.607, LANDING = 1.02, FOOT = 2.0, HEAD = FOOT + LANDING / UP, BACK = HEAD + 1.6;
+  float tx = d.x > 1e-4 ? (w - o.x) / d.x : d.x < -1e-4 ? -o.x / d.x : 1e4, ty = d.y > 1e-4 ? (TOP - o.y) / d.y : d.y < -1e-4 ? -o.y / d.y : 1e4;
+  float rise = UP * d.z - d.y, ts = rise > 1e-4 ? (o.y + FOOT * UP) / rise : 1e4, tz = BACK / d.z;
+  bool flight = ts * d.z < HEAD;
+  if (!flight) ts = d.y < -1e-4 ? (LANDING - o.y) / d.y : 1e4;
+  float t = min(min(tx, tz), min(ty, ts));
+  vec3 h = o + d * t, c;
+  float up = clamp(UP * (h.z - FOOT), 0.0, LANDING), corner = min(min(h.x, w - h.x), TOP - h.y);
+  if (t == tx || t == tz) { // plaster over oil paint, with a dark line between them that climbs with the stairs
+    float v = h.y - up;
+    c = mix(vec3(0.17, 0.20, 0.15), vec3(0.55, 0.49, 0.37), smoothstep(1.28, 1.32, v)) * (1.0 - 0.6 * smoothstep(0.035, 0.015, abs(v - 1.3)));
+    corner = min(v, t == tz ? corner : min(TOP - h.y, BACK - h.z));
+    float side = abs(h.x - 0.5 * w);
+    if (t == tz && side < 0.55) c = side < 0.45 ? vec3(0.23, 0.13, 0.07) : vec3(0.42, 0.38, 0.29);
+  } else if (t == ts && !flight) c = vec3(0.30, 0.28, 0.25);
+  else if (t == ts) c = vec3(0.34, 0.33, 0.30) * mix(mix(0.45, 1.0, step(0.55, fract((h.z - FOOT) / 0.28))), 0.75, far); // light treads, risers in their own shade
+  else if (d.y < 0.0) c = mix(vec3(0.42, 0.39, 0.33), vec3(0.13, 0.12, 0.11), mix(mod(floor(h.x * 4.0) + floor(h.z * 4.0), 2.0), 0.5, far));
+  else c = mix(vec3(0.5, 0.47, 0.4), vec3(2.4, 2.1, 1.6), 1.0 - smoothstep(0.13, 0.17, length(h.xz - vec2(0.5 * w, 1.3))));
+  vec3 lamp = h - vec3(0.5 * w, 2.5, 1.3);
+  return c * (0.6 + 0.4 * smoothstep(0.0, 0.4, corner)) * (0.25 + 1.1 / (1.0 + dot(lamp, lamp)));
+}
 ${PHOTO}vec3 shopInside() {
   const float DEEP = 3.2, FLOOR = 0.44, TOP = 2.8, SHOW = 0.55;
   vec2 grid = vMapUv * vec2(4.0, 7.0), cell = floor(grid), gx = dFdx(vMapUv), gy = dFdy(vMapUv);
   float w = abs(vRoom);
   vec3 o = vec3(fract(grid) * vec2(w, 2.8), 0.0), d = normalize(vRay);
   d.x *= sign(vRoom); d.z = max(d.z, 0.02);
+  if (vPhoto > ${STAIRS}.0 - 0.5) return shopStairs(o, d, w, clamp(fwidth(o.x) * 12.0, 0.0, 1.0)) * vColor.rgb * vGlow * (0.2 + 0.86 * shopGlow);
   vec3 real;
   int room = int(cell.x + 0.5) + 4 * (6 - int(cell.y + 0.5));
   int k = shopPhotoOf(room, int(vPhoto + 0.5));
@@ -278,7 +304,8 @@ export default {
       yield* publishTables(ctx, shops, atlas, asphalt);
       yield;
       yield* furnishYards(ctx, yardWood);
-      yield* furnishFields(ctx, yardWood, pavingOn(ctx, asphalt));
+      // types: right, because this runs in the frames after init, which makes the glass
+      yield* furnishFields(ctx, yardWood, pavingOn(ctx, asphalt), clearMat);
       yield;
       hangFlags(ctx, segments);
       endFronts(ctx, shops);
@@ -434,7 +461,7 @@ vHall = step(1000.0, mod(abs(room), 10000.0));
       }
       for (const d of t.displays) addDisplay(p, d, atlas.fronts[d.look], lampsOf(d), hoursOf(d.type));
       yield;
-      const front = yield* b.geometry(), glass = yield* p.geometry(true), light = yield* spillGeometry(ctx, [...t.shops, ...t.displays]), panes = clear.pos.length ? yield* clear.geometry() : null, standing = stand.pos.length ? yield* stand.geometry() : null, lettering = letters.pos.length ? yield* letters.geometry() : null;
+      const front = yield* b.geometry(), glass = yield* p.geometry(true), light = yield* spillGeometry(ctx, [...t.shops, ...t.displays.filter((d) => !d.stairs)]), panes = clear.pos.length ? yield* clear.geometry() : null, standing = stand.pos.length ? yield* stand.geometry() : null, lettering = letters.pos.length ? yield* letters.geometry() : null;
       yield;
       // From here on without a pause: the loop below takes a tile with a mesh for a finished one.
       t.mesh = new THREE.Mesh(front, mat);
@@ -928,7 +955,7 @@ function streetSide(ctx, s, e, yards, square) {
 
 /** Collects quads for one tile. Coordinates are in the shop's own frame: u right (seen from the street), y up, d out from the wall. */
 class Builder {
-  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = []; this.nor = []; this.uv = []; this.col = []; this.glow = []; this.room = []; this.door = [0, 0]; this.doorway = []; this.kind = []; this.at = []; this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.off = [0, 0]; this.last = 0; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
+  constructor(THREE, white) { this.THREE = THREE; this.white = white; this.pos = new NumberList(); this.nor = new NumberList(); this.uv = new NumberList(); this.col = new NumberList(); this.glow = new NumberList(); this.room = new NumberList(); this.door = [0, 0]; this.doorway = new NumberList(); this.kind = []; this.at = new NumberList(); this.away = []; this.k = 0; this.t = 0; this.idx = []; this.fine = []; this.coarse = false; this.lit = 0; this.off = [0, 0]; this.last = 0; this.c = new THREE.Color(); this.c2 = new THREE.Color(); }
   frame(s) { this.s = s; this.t = 0; this.fit = null; this.rx = s.nz; this.rz = -s.nx; }
   /** Four [u, y, d] corners, counter-clockwise from the visible side. `uv`: a rectangle of the atlas, or the four corners one by one. */
   quad(p, color = '#ffffff', uv = this.white, glow = 0, room = 0) {
@@ -977,17 +1004,17 @@ class Builder {
   /** Yields between the larger steps; returns the geometry. */
   *geometry(rooms = false) {
     const T = this.THREE, g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('position', new T.BufferAttribute(this.pos.done(), 3));
     yield;
-    g.setAttribute('normal', new T.Float32BufferAttribute(this.nor, 3));
+    g.setAttribute('normal', new T.BufferAttribute(this.nor.done(), 3));
     yield;
-    g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2));
+    g.setAttribute('uv', new T.BufferAttribute(this.uv.done(), 2));
     yield;
-    g.setAttribute('color', new T.Float32BufferAttribute(this.col, 3));
+    g.setAttribute('color', new T.BufferAttribute(this.col.done(), 3));
     yield;
-    g.setAttribute('glow', new T.Float32BufferAttribute(this.glow, 1));
-    if (rooms) { g.setAttribute('room', new T.Float32BufferAttribute(this.room, 1)); g.setAttribute('doorway', new T.Float32BufferAttribute(this.doorway, 3)); }
-    else { g.setAttribute('kind', new T.Uint8BufferAttribute(this.kind, 1)); g.setAttribute('at', new T.Float32BufferAttribute(this.at, 3)); g.setAttribute('away', new T.Int8BufferAttribute(this.away, 4, true)); }
+    g.setAttribute('glow', new T.BufferAttribute(this.glow.done(), 1));
+    if (rooms) { g.setAttribute('room', new T.BufferAttribute(this.room.done(), 1)); g.setAttribute('doorway', new T.BufferAttribute(this.doorway.done(), 3)); this.at.drop(); }
+    else { g.setAttribute('kind', new T.Uint8BufferAttribute(this.kind, 1)); g.setAttribute('at', new T.BufferAttribute(this.at.done(), 3)); g.setAttribute('away', new T.Int8BufferAttribute(this.away, 4, true)); this.room.drop(); this.doorway.drop(); }
     yield;
     g.setIndex(this.idx.concat(this.fine));
     yield;
@@ -1046,7 +1073,6 @@ const NEWER = new Set(['mode', 'elektronik', 'optiker', 'bank', 'resa', 'gym', '
 const frontFor = (type, r) => (NEWER.has(type) ? (r < 0.25 ? CARVED : r < 0.75 ? SLIM : PIERS) : r < 0.62 ? CARVED : r < 0.76 ? SLIM : PIERS);
 const ALUMINIUM = ['#26292c', '#3a3d40', '#4c4238', '#7f8587', '#d9d7d0'], PIER = ['#8d877c', '#a39a88', '#77736d', '#9a8472'];
 const CHAIRS = ['#26282a', '#6b4a2e', '#a67c48', '#3b5040', '#7f2d2a', '#d8d2c4'];
-const FLOWERS = ['#d8436a', '#f0b429', '#fbeff0', '#a24fa8', '#e8703a'];
 
 /** Is the door at the right end of the front? On a slope it is at the upper end, where you can walk in. */
 const isPlain = (s) => (s.drop > 0.12 ? s.lean > 0 : hash01('m' + s.seed) < 0.5);
@@ -1387,11 +1413,8 @@ function pavement(t, s, atlas, T, shuts, h) {
   }
   for (const g of s.goods) drawGoods(t, g, KINDS, drum);
   if (T.buckets && s.room > 1.2) {
-    // At the other end than the door; the steps up to that of an old house need more room.
-    const door = doorOf(s), clear = s.house ? 1.2 : WAY + 0.15, from = door < 0 ? hw - 2.3 : -hw + 0.3;
-    for (let i = 0; i < 5; i++) {
-      if (Math.abs(from + i * 0.5 - door) > clear) bouquet(t, from + i * 0.5, s.level(from + i * 0.5, 0.45), 0.45, FLOWERS[(i + s.seed) % FLOWERS.length], s.seed + i);
-    }
+    const clear = Math.max(s.house ? 1.2 : 0.6, doorRoom(s) + 0.2);
+    for (const [u, d, seed] of bucketsOf(s, doorOf(s), clear, s.goods)) bucket(t, u, s.level(u, d), d, seed, METAL, drum);
   } else if (seating) {
     const wood = h('w') < 0.5 ? '#cbb893' : '#e4e1d8', seat = pick(CHAIRS, 'ch'), mixed = h('mx') < (s.house ? 0.5 : 0.15); // mixed: each piece has a paint and shape of its own choice
     for (const { u, y, d, third, long } of tables) {
@@ -1416,22 +1439,6 @@ function drum(t, u, d, y0, y1, r, n, color, lid = color, foot = r) {
   for (let i = 0; i < n; i++) {
     t.quad([at(i, y0), at(i + 1, y0), at(i + 1, y1), at(i, y1)], color);
     if (i % 2 === 0) t.quad([[u, y1, d], at(i, y1), at(i + 1, y1), at(i + 2, y1)], lid);
-  }
-}
-
-/** Zinc bucket of cut flowers. */
-function bouquet(t, u, y, d, color, seed) {
-  t.k = METAL; drum(t, u, d, y, y + 0.32, 0.155, 12, '#7f8a8c', '#27331f', 0.115); t.k = 0;
-  for (let i = 0; i < 9; i++) { // leaves lean out over the rim, two-sided
-    const a = i * 0.7 + seed, cu = Math.cos(a), cd = Math.sin(a), g = i % 2 ? '#3f6b35' : '#55803f';
-    const leaf = [[u + cu * 0.06 - cd * 0.03, y + 0.3, d + cd * 0.06 + cu * 0.03], [u + cu * 0.06 + cd * 0.03, y + 0.3, d + cd * 0.06 - cu * 0.03], [u + cu * 0.2 + cd * 0.02, y + 0.52, d + cd * 0.2 - cu * 0.02], [u + cu * 0.17 - cd * 0.04, y + 0.5, d + cd * 0.17 + cu * 0.04]];
-    t.quad(leaf, g); t.quad([...leaf].reverse(), g);
-  }
-  for (let i = 0; i < 18; i++) { // tulips on a dome, golden-angle spread
-    const q = Math.sqrt((i + 0.5) / 18), a = i * 2.4 + seed, cu = u + Math.cos(a) * q * 0.155, cd = d + Math.sin(a) * q * 0.155, top = y + 0.68 - q * q * 0.17 + (i % 3) * 0.015;
-    drum(t, cu, cd, top - 0.04, top, 0.036, 6, color);
-    drum(t, cu, cd, top, top + 0.035, 0.02, 6, color, color, 0.036);
-    if (i % 2) t.box(cu - 0.006, cu + 0.006, y + 0.3, top - 0.04, cd - 0.006, cd + 0.006, '#4b7338', true);
   }
 }
 

@@ -11,8 +11,8 @@ import shapely
 from shapely.geometry import LineString
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from fine_change import read  # noqa: E402
-from level_streets import N, QUAY, heights, pack_patches, smooth  # noqa: E402
+from fine_change import read, write  # noqa: E402
+from level_streets import N, QUAY, heights, smooth  # noqa: E402
 from real_ground import Ground  # noqa: E402
 
 AREAS = [(-4320, 3472, -4196, 3624), (-4660, 4190, -4492, 4352), (-4650, 4750, -4470, 4880)]  # x0, z0, x1, z1, m: north and south of the hill; the footbridge
@@ -77,8 +77,7 @@ def main(data, raw):
                 around = patches.get(r * cols + c, np.zeros(x.shape, int))  # what level_streets.py made there: the cutting ends in that
                 patches[r * cols + c] = np.round(np.where(known, around + ((y - QUAY - old) * 100 - around) * much, around)).astype(int)
                 done += 1
-    cells = np.array(sorted(c for c, v in patches.items() if v.any()))
-    (data / "terrain-fine.bin").write_bytes(pack_patches(cells, np.array([patches[c] for c in cells]), N))
+    write(data / "terrain-fine.bin", patches, N, *read(data / "terrain-fine.bin", sharp=True))
     print(f"{done} patches with the cuttings of Gnistängstunneln")
 
 

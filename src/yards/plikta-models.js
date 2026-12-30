@@ -319,6 +319,7 @@ export const PLIKTA_SORTS = {
   greenBench: { make: bench, body: 0.6, bars: [[-0.8, 0, 0.8, 0, 0.25]] },
   greenTable: { make: table, body: 0.9, bars: [[-0.7, 0, 0.7, 0, 0.72]] },
   stones: { make: stones, bars: [[-1.7, 0, 1.7, 0, 0.3]] },
+  boulders: { make: (T, _, luck) => stones(T, _, luck).map(([g, tone]) => [g.scale(1.05, 2, 1.5), tone]), bars: [[-1.75, 0, 1.75, 0, 0.42]] },
   railing: { make: railing, bars: line(0.06) },
   kerb: { make: kerb, bars: line(0.16) },
   paling: { make: paling, bars: line(0.06) },

@@ -18,4 +18,3 @@ Sources: the city's survey (outlines, eaves, hedges) and its aerial photos of 20
 
 ## Not there yet
 - The panels on the roofs, the white halves of the school's roofs, cars on the drives and car parks, climbing frames.
-- Lanes the game doesn't have (Team A): from (-3790, -4125) to (-3710, -4108), (-3330, -3985) to (-3290, -3978), (-3030, -4050) to (-2985, -4005). Where they pass gardens there is asphalt already.
