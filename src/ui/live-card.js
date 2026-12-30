@@ -49,7 +49,7 @@ export function createLiveCard(ctx) {
   /** Called in every frame. */
   function follow() {
     if (ctx.mode === mode) return;
-    ({ mode } = ctx);
+    mode = ctx.mode;
     show(!small && mode === 'fly' && roomy.matches && !document.documentElement.classList.contains('touch'));
   }
 

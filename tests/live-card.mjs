@@ -61,7 +61,7 @@ const copy = { at: at(20),  from: at(3000), scanned: 100, open: [], updates: [sa
 
 async function visit({ published = true, closed = [pull(5, EVIL, 30)], status = 200, headers = {}, pictures = true, saves = copy, news = true, only = 'roads,live-card,touch-controls,sky,audio', ...options } = {}) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, ...options });
-  const page = await context.newPage(), asked = [], errors = [], answers = { closed, status, held: [] }; // lost: nor the list of the build; broken: no picture comes; held: pictures that never come, or not yet
+  const page = await context.newPage(), asked = [], errors = [], answers = { closed, status, held: [] }; // lost: the list of the build does not come; broken: no picture comes; held: pictures that never come, or not yet
   page.on('pageerror', (e) => errors.push(String(e)));
   await context.route(/^https?:\/\/(?!localhost)/, (route) => {
     const url = route.request().url();
@@ -329,6 +329,10 @@ async function switched() {
   asked.length = 0;
   await load();
   await nothing('the next visit after they were switched off');
+  await page.setViewportSize({ width: 800, height: 700 }); // no room for the open card, which would ask by itself
+  await word.click();
+  await until(async () => asked.some((u) => u.includes('api.github.com')));
+  check('the pins alone ask for what is new as soon as they are switched on', asked.some((u) => u.includes('api.github.com')) && !await page.locator('#live-card .card').isVisible(), asked.join(' '));
   same('no errors (switched)', errors, []);
   await page.context().close();
 }

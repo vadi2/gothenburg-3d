@@ -17,7 +17,7 @@ export function addNews(ctx, make) {
 function createSwitch(ctx) {
   const NAME = t('News'), button = Object.assign(document.createElement('button'), { type: 'button', id: 'news-toggle', title: t('What was improved in the game today') });
   const makes = [], parts = [];
-  let on = browserStore.get(SWITCH) === 'on', wait = WAIT, watching = false, coming = false;
+  let on = browserStore.get(SWITCH) === 'on', wait = WAIT, watching = false, asked = false;
 
   function show(name = NAME) {
     button.textContent = name;
@@ -25,25 +25,26 @@ function createSwitch(ctx) {
     for (const part of parts) part.turn(on);
   }
   async function load() {
-    coming = true;
-    try {
-      await loadFeed();
-      for (const make of makes) {
-        const part = make(ctx);
-        parts.push(part);
-        ctx.onUpdate((dt) => { if (on) part.follow(dt); }, 'news');
-      }
-      show(); // it may have been switched off meanwhile
-    } catch (err) {
+    asked = true;
+    try { await loadFeed(); } catch (err) {
       console.warn('[news]', err.message);
+      asked = false;
+      if (!on) return; // switched off meanwhile
       on = false;
       show(t('No news, try again'));
-    } finally { coming = false; }
+      return;
+    }
+    for (const make of makes) try {
+      const part = make(ctx);
+      parts.push(part);
+      ctx.onUpdate((dt) => { if (on) part.follow(dt); }, 'news');
+    } catch (err) { reportError(err); } // a fault of ours, not of the network: the other part comes all the same
+    show(); // it may have been switched off meanwhile
   }
   function start() {
     if (watching) return;
     watching = true;
-    ctx.onUpdate((dt) => { if (on && !parts.length && !coming && !ctx.loading.active && (wait -= dt) <= 0) load(); }, 'news');
+    ctx.onUpdate((dt) => { if (on && !asked && !ctx.loading.active && (wait -= dt) <= 0) load(); }, 'news');
   }
   button.addEventListener('click', () => {
     on = !on;

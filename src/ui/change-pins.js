@@ -302,14 +302,14 @@ export function createPins(ctx) {
   }
 
   /** Hides the pins, or shows them again. The button for it stays in its place, and the keyboard on it. */
-  function hide(on) {
-    gone = on;
-    const label = on ? t('Show improvements') : t('Hide the pins');
-    toggle.textContent = on ? label : t('Hide');
+  function hide(now) {
+    gone = now;
+    const label = now ? t('Show improvements') : t('Hide the pins');
+    toggle.textContent = now ? label : t('Hide');
     toggle.title = label;
     toggle.setAttribute('aria-label', label);
-    words.hidden = on;
-    if (!on) { feed.again(); arrange(); return; }
+    words.hidden = now;
+    if (!now) { feed.again(); arrange(); return; }
     close();
     stay();
     for (const p of pins) p.node?.remove();
@@ -318,6 +318,6 @@ export function createPins(ctx) {
     ctx.pinWords = [];
   }
   /** The news are switched on or off. */
-  function turn(now) { on = now; if (!on) follow(0); }
+  function turn(now) { on = now; if (on) feed.again(); else follow(0); }
   return { follow, turn };
 }

@@ -101,15 +101,15 @@ async function visitor({ person = false, storage = {}, met = true, news = false,
   page.on('request', (r) => { if (/clues\.json|histories\.json/.test(r.url())) asked.push(new URL(r.url()).pathname.split('/').pop()); });
   if (person) await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
   if (storage === null) await page.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } }));
-  if (news) { // the published game, where somebody switched the news on: the longest line of a busy day
+  if (news) { // the published game. true: somebody switched the news on, the longest line of a busy day; 'off': as it comes, and the list is lost
     const now = Date.now(), updates = Array.from({ length: 288 }, (_, i) => ({ id: i + 1, agent: 'T07', title: 'Roofs', at: now - i, pictures: [] }));
-    await context.route('**/updates.json', (route) => route.fulfill({ json: { at: now, from: now - 9e8, scanned: 100, open: [], updates } }));
+    await context.route('**/updates.json', (route) => (news === 'off' ? route.abort() : route.fulfill({ json: { at: now, from: now - 9e8, scanned: 100, open: [], updates } })));
     await context.route(/^https?:\/\/(?!localhost)/, (route) => route.abort());
     await context.route((url) => url.pathname === '/', async (route) => {
       const answer = await route.fetch();
       return route.fulfill({ response: answer, body: (await answer.text()).replace('</head>', `<meta name="updates" content="${new Date(now).toISOString()}"></head>`) });
     });
-    storage = { ...storage, 'g3d-news': 'on' };
+    if (news === true) storage = { ...storage, 'g3d-news': 'on' };
   }
   await paceFrames(page);
   await startUndrawn(page);
@@ -384,13 +384,13 @@ async function first() { // Somebody who has never seen it
   await context.close();
 }
 
-/** On every size of phone, in both languages, with the longest clue, without the news and with them: nothing over anything, and all of it readable. */
+/** On every size of phone, in both languages, with the longest clue, the news on and off: nothing over anything, and all of it readable. */
 async function sizes() {
-  for (const [lang, news] of [['en', true], ['sv', false], ['sv', true]]) {
+  for (const [lang, news] of [['en', true], ['sv', 'off'], ['sv', true]]) {
     const { page, context, open, errors } = await visitor({ met: false, news, viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
     await open(`&hunt&lang=${lang}`, false);
-    const id = clues.toSorted((a, b) => b[lang].join('').length - a[lang].join('').length)[0].id, faults = [], how = `${lang}${news ? ', with the news' : ''}`;
-    if (news) await page.waitForSelector('#live-card:not([hidden])', { state: 'attached' }); // a long clue lies over its line
+    const id = clues.toSorted((a, b) => b[lang].join('').length - a[lang].join('').length)[0].id, faults = [], how = `${lang}, ${news === 'off' ? 'news off' : 'with the news'}`;
+    if (news === true) await page.waitForSelector('#live-card:not([hidden])', { state: 'attached' }); // a long clue lies over its line
     const look = async (what, answer = false) => {
       for (const [width, height] of [[360, 640], [412, 780], [480, 800], [780, 360], [667, 375]]) {
         await page.setViewportSize({ width, height });
@@ -406,15 +406,14 @@ async function sizes() {
           return [old && 'the old answer still stands', !said && 'no answer', String(before) !== String(after) && `the answer moves the clue from ${before} to ${after}`].filter(Boolean).map((b) => `${innerWidth} px: ${b}`);
         }));
         faults.push(...await page.evaluate(async (name) => {
-          const badge = document.querySelector('#live-card .badge');
           const { ctx } = window.__game, c = document.getElementById('clue-hunt');
           await new Promise((r) => { let n = 0; ctx.onUpdate(() => { if (++n === 3) r(); }); });
           for (let i = 0; i < 6; i++) { document.documentElement.style.setProperty('--menu', `${document.getElementById('hud-menu').offsetHeight}px`); ctx._update(0.3); }
           dispatchEvent(new Event('resize'));
-          const boxes = [...document.querySelectorAll('#clue-hunt, #hud-menu button, #sky-ui .sun i, #sky-ui .sun b, #touch button, #touch .stick, #live-card, #hud-street, #hud-speed, #hud-district, #credits-link, #updates-link, #contact-link')]
+          const boxes = [...document.querySelectorAll('#clue-hunt, #hud-menu button, #sky-ui .sun i, #sky-ui .sun b, #touch button, #touch .stick, #live-card, #hud-street, #hud-speed, #hud-district, #credits-link, #updates-link, #contact-link, #hud-travel button')]
             .filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => [e.id || e.className || e.textContent, e.getBoundingClientRect()]).filter(([, r]) => r.width && r.height), bad = [];
           boxes.forEach(([a, p], i) => boxes.slice(i + 1).forEach(([b, q]) => { if (p.left < q.right - 1 && p.right > q.left + 1 && p.top < q.bottom - 1 && p.bottom > q.top + 1) bad.push(`${a} on ${b}`); }));
-          if (badge?.checkVisibility({ visibilityProperty: true })) (window.__beside ??= new Set()).add(`${name} at ${innerWidth}`);
+          if (document.querySelector('#live-card .badge')?.checkVisibility({ visibilityProperty: true })) (window.__beside ??= new Set()).add(`${name} at ${innerWidth}`);
           const texts = c.querySelector('.texts'), r = c.getBoundingClientRect();
           if ((c.classList.contains('found') ? Math.max(...[...texts.children].map((e) => e.offsetHeight)) : texts.scrollHeight) - texts.clientHeight > 2) bad.push('its text is cut');
           if (r.left < 0 || r.right > innerWidth || r.bottom > innerHeight || [...c.querySelectorAll('button')].some((b) => b.checkVisibility() && b.getBoundingClientRect().bottom > r.bottom + 1)) bad.push('sticks out');
@@ -454,9 +453,18 @@ async function sizes() {
     same('also after a story lay over it', await deep(), [true, false]);
     await page.evaluate(() => [...document.querySelectorAll('#clue-hunt .link')].at(-1).click());
     same('"Just explore" gives the buttons back at once', await deep(), [false, true]);
+    if (news === 'off') { // the word at its longest
+      await page.evaluate(() => document.getElementById('news-toggle').click());
+      await page.waitForFunction(() => document.getElementById('news-toggle').textContent === 'Inga nyheter, försök igen');
+      await look('riding, the news did not come');
+    }
+    await page.evaluate(() => { window.__game.ctx.mode = 'fly'; });
+    await page.waitForSelector('html.flying', { state: 'attached' });
+    await look('from the air');
     same(`nothing lies on anything, and nothing is cut, ${how}`, faults, []);
     const beside = await page.evaluate(() => [...window.__beside ?? []]);
-    check(`the news were ${news ? 'there with some of them' : 'not there'}, ${how}`, news ? beside.length > 2 : !beside.length, beside.join(', '));
+    if (news === 'off') same('the news were not there', beside, []);
+    else for (const want of ['folded at 360', 'folded at 780', 'folded at 667', 'from the air at 360']) check(`the news were there too, ${lang}: ${want}`, beside.includes(want), beside.join(', '));
     same('no errors', errors, []);
     await context.close();
   }
