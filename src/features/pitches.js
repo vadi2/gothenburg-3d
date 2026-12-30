@@ -87,6 +87,7 @@ const SURFACES = {
   turf: ['#5c7040', LAWN, '#e4e6de', 0.9], grass: ['#667a3c', LAWN, '#dfe2d8', 0.75], asphalt: ['#6a6a68', ASPHALT, '#d6d5cd', 0.75], concrete: ['#8f8d86', ASPHALT, '#e0dfd8', 0.7],
   dust: ['#8a7f70', SOIL, '#ffffff', 0], // the ponies' ring in Slottsskogen
   mist: ['#8f99a3', ASPHALT, '#ffffff', 0], mustard: ['#b3913f', ASPHALT, '#ffffff', 0], palestone: ['#b3aea2', ASPHALT, '#ffffff', 0], cream: ['#c4b596', ASPHALT, '#ffffff', 0], // the entrance park, Slottsskogen: yards/entrance-ground.js, slottsskogen-ground.js
+  dustyturf: ['#485e49', LAWN, '#ffffff', 0], // on Heden: pipeline/pitch_looks.py
   scrub: ['#77705a', LAWN, '#ffffff', 0], scrubgreen: ['#6a6b46', LAWN, '#ffffff', 0], // beside the railway in Mölndal: river-scrub.js
   dogwood: ['#4f342f', LAWN, '#ffffff', 0], // yards/lundby-wild.js
   roughgrass: ['#8b8650', LAWN, '#ffffff', 0], // as the meadows beyond the edge of the map: riding-ground.js
@@ -102,6 +103,7 @@ const SURFACES = {
   darkbark: ['#66493c', SOIL, '#ffffff', 0], // yards/lindholmstorget.js
   yellow: ['#c9a035', ASPHALT, '#ffffff', 0], // soft ground under swings: yards/hogsbo-grounds.js
   bluecourt: ['#24709f', ASPHALT, '#e8ecec', 0.9], courtgreen: ['#647261', ASPHALT, '#ffffff', 0], // tennis at (-4153,479), and round it
+  aqua: ['#9db6b5', ASPHALT, '#ffffff', 0], // soft ground: yards/majorna-nurseries.js
   mint: ['#577a56', ASPHALT, '#ffffff', 0],
   turquoise: ['#699f8a', ASPHALT, '#ffffff', 0], rose: ['#c0737a', ASPHALT, '#ffffff', 0], // rubber: yards/west-play.js
   green: ['#3f7252', ASPHALT, '#ffffff', 0], white: ['#d2d1ca', ASPHALT, '#ffffff', 0], // rubber and paint: yards/brunnsbo-play.js
@@ -239,7 +241,7 @@ function finder(pitches) {
 
 /** The city's own first, which do not wait for the land around. Then those beyond its height grid, once the ground there stands (outskirts.js). */
 function* lay(ctx, pitches, material, group, bare) {
-  const beside = BESIDE.map(([surface, ring, oval, above = LIFT * 10]) => [(oval?.x ?? ring[0][0]) * 10, -(oval?.z ?? ring[0][1]) * 10, 1, 1, -(oval?.turn ?? 0), '', surface, ring.flatMap(([x, z]) => [x * 10, -z * 10]), above, oval]);
+  const beside = BESIDE.map(([surface, ring, oval, above = LIFT * 10, near]) => [(oval?.x ?? ring[0][0]) * 10, -(oval?.z ?? ring[0][1]) * 10, 1, 1, -(oval?.turn ?? 0), '', surface, ring.flatMap(([x, z]) => [x * 10, -z * 10]), above, oval, near]);
   const beyond = (p) => { const r = Math.hypot(p[2], p[3]) / 10 + 3; return ![-r, r].every((d) => onGrid(ctx.terrain, p[0] / 10 + d, -p[1] / 10 + d)); };
   yield* layAll(ctx, [...beside, ...pitches.filter((p) => !beyond(p))], ctx.terrain, material, group, bare);
   while (ctx.outskirtsBuilding) yield true;
@@ -258,7 +260,7 @@ function groundBeyond({ surfaceAt, x0, z0 }) {
 function* layAll(ctx, pitches, land, material, group, bare) {
   const { THREE } = ctx, tiles = new Map(), things = { goal: [], goal5: [], goal3: [], basket: [], tennis: [], padel: [], beach: [], flag: [] }, c = new THREE.Color(), l = new THREE.Color();
   const kinds = {};
-  for (const [x10, y10, hl10, hw10, deg, sport, given, outline, above = LIFT * 10, oval] of pitches) {
+  for (const [x10, y10, hl10, hw10, deg, sport, given, outline, above = LIFT * 10, oval, near] of pitches) {
     const surface = given || USUAL[sport] || 'grass', [hex, photo, line, left] = SURFACES[surface];
     const x = x10 / 10, z = -y10 / 10, hl = hl10 / 10, hw = hw10 / 10, a = (deg * Math.PI) / 180, ux = Math.cos(a), uz = -Math.sin(a); // u along, v = (-uz, ux) across
     const courts = oval ? [{ x: 0, z: 0, hl: oval.straight, hw: oval.radius, sport: TRACK + oval.lanes }] : outline ? [{ x: 0, z: 0, hl, hw, sport: NONE }] : courtsOf(sport, hl, hw, surface);
@@ -288,7 +290,7 @@ function* layAll(ctx, pitches, land, material, group, bare) {
     }
     const g = new THREE.BufferGeometry();
     for (const [name, array, size] of [['position', made.position, 3], ['normal', made.normal, 3], ['color', color, 3], ['spot', spot, 2], ['court', court, 4], ['paint', paint, 4]]) g.setAttribute(name, new THREE.BufferAttribute(array, size));
-    const key = `${Math.floor(x / TILE)},${Math.floor(z / TILE)}`;
+    const [kx, kz] = near ?? [x, z], key = `${Math.floor(kx / TILE)},${Math.floor(kz / TILE)}`; // what comes later lies on top only within one mesh: ground across the edge of a tile gives all its pieces the same point `near`
     (tiles.get(key) ?? tiles.set(key, []).get(key)).push(g);
     if (sport) kinds[sport] = (kinds[sport] || 0) + 1;
 

@@ -68,6 +68,9 @@ LIVED = shapely.union_all([  # but here every street and path gets one: real hou
     shapely.box(-5380, 3750, -4180, 4800), shapely.box(-5380, 4800, -5060, 5000),  # Helgered and Östergärde
     shapely.box(3800, 1915, 5830, 5150),    # Kviberg, Kortedala, Bergsjön and the north of Utby
     shapely.box(-6260, -6742, -4180, -2985),  # Hagen, Önnered and Tynnered, down to where the ground ends
+    # Järnbrott, the woods of Änggårdsbergen, Eklanda, Mölndal and Mölnlycke's west: from the city's real streets down to there
+    shapely.box(-4180, -6742, -4000, -5150), shapely.box(-4000, -6742, -1480, -4860), shapely.box(-1480, -6742, -950, -5110),
+    shapely.box(-950, -6742, 500, -4141), shapely.box(500, -6742, 3380, -5110), shapely.box(3380, -6742, 5830, -4782),
 ])
 GARDENS = 450.0  # m from the play area up to which gardens get hedges and trees
 MEADOW = {"meadow", "farmland", "crop", "golf_course", "fairway", "pitch", "scrub", "wetland", "heath"}
