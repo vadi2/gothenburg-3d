@@ -180,6 +180,12 @@ export function createContext({ renderer, scene, camera, onProgress }) {
     _report: null,
     /** The loading screen stays while busy() is true: for work that has no promise. */
     waitFor(name, busy) { loading.watch(name, busy); },
+    /**
+     * Forgets, once the whole city stands (not if something was given up, which may still be at work), what only its building needed: clear() empties a list or a property of ctx. A function that lives on, like the one of
+     * an updater, keeps everything its maker had at hand, and the browser looks at all of that whenever it clears up, which stops the picture.
+     */
+    whenBuilt(clear) { ctx._scraps.push(clear); },
+    _scraps: [],
     /** What is still to come: see loading.js. */
     loading,
 

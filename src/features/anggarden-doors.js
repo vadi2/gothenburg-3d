@@ -234,6 +234,7 @@ export default {
         scene.add(slim(mesh));
         meshes.push(mesh);
       }
+      parts.clear(); // or the updater below keeps all these numbers
       Object.assign(ctx.stats, { anggardenDoors: found.length / 2, anggardenHomes: homes, anggardenDoorsMs: Math.round(performance.now() - t0) });
     });
     ctx.background('anggarden-doors', built);

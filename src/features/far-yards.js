@@ -329,6 +329,8 @@ const STONE_GREY = 3.3; // the model's stones are this much darker than white: w
 const PACK = [1.15, 1.1]; // m: about as wide and as high as one pack of planks
 const INSIDE = { side: 0.036, end: 0.023, top: 0.07 }; // how much smaller the plain box is than the model of a container round it, at each side and end as a part of its width and length: behind the ribs and the slit between the doors, which stretch with it; m at the top
 
+const postBars = () => [[0, 0, 0, 0, THIN / 2]], playBars = ({ sort }) => SORTS[sort].bars; // not in standing(): they live on, and would keep every box there
+
 /** Containers, steps, edges and roofs on posts, and what one plays on, in one mesh. Near the rider terrain-yards.js draws its container, with ribs and doors, round each box of that size on the ground or on another one, its packs of planks and its pallets of stones: ctx.farContainers. */
 export function standing(ctx, material) {
   const { THREE } = ctx, high = ctx.terrain.drawnAt, posts = [], containers = [];
@@ -384,8 +386,8 @@ export function standing(ctx, material) {
   }
   ctx.farContainers = containers;
   const things = PLAY.map(([sort, x, z, rot, luck, paint]) => ({ sort, x, z, y: high(x, z) + COURT, rot, luck, paint }));
-  ctx.posts?.push({ kind: 'post', items: posts, parts: () => [[0, 0, 0, 0, THIN / 2]] });
-  ctx.posts?.push({ kind: 'play', items: things, parts: ({ sort }) => SORTS[sort].bars });
+  ctx.posts?.push({ kind: 'post', items: posts, parts: postBars });
+  ctx.posts?.push({ kind: 'play', items: things, parts: playBars });
   const pieces = [grain(THREE, model(THREE, parts), parts, (_, n) => parts[n][2] ?? 0), ...things.map((t) => build(THREE, t.sort, t.paint, t.luck).rotateY(t.rot).translate(t.x, t.y, t.z))];
   const mesh = new THREE.Mesh(mergeGeometries(pieces), material);
   mesh.name = 'far-yards-things';

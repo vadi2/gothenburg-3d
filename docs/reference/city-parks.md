@@ -61,7 +61,7 @@ Hidden on a hill between tall houses; neglected and wild (w). *Real*:
 
 ## Molinsparken (255,1145) and Vasakyrkan (400,1115)
 *Real*: from the crossing on Aschebergsgatan Molinsparken is **one closed mass of tall old trees**, wider than high, about 20 m (a); dusk below it, a few round shrubs, and in the middle a clipped round hedge with benches (w).
-*Game*: three thin clumps of 15 trees in all on an open lawn; the church and the houses show between them.
+*Game*: a closed group of old trees since #2085 (seen on 7997a383a); before, three thin clumps of 15 trees in all.
 
 *Real*: Vasakyrkan is **brown-red rough granite** (`#352f2f` to `#584d47` in dull light) under green copper. Along its terrace runs a row of **rounded stone posts with an iron rail** between them, over a lawn that slopes to the street, with hawthorns and shrubs as tall as a house door; the pavement is strips of slabs between strips of setts.
 *Game*: walls of pale grey upright planks (T23 has that already), one round tree. The stone posts with their iron rail stand since round 16 of T42, on the fence line of the city's survey; their size and distance are guesses.
