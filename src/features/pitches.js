@@ -71,6 +71,7 @@ import { YARD_GROUND as RINGON_YARD_GROUND } from '../yards/ringon-yards.js';
 import { OVERAS_GROUND } from '../yards/overas-grounds.js';
 import { WEST_GROUND } from '../yards/west-play.js';
 import { DELSJO_GROUND } from '../yards/delsjo-grounds.js';
+import { HAGA_PLAY_GROUND } from '../yards/haga-play.js';
 import { SLAB_FLOORS } from '../yards/slab-floors.js';
 import { MASTHUGG_GARDEN, MASTHUGG_GROUND } from '../yards/masthuggstorget.js';
 import { MASTHUGGET_PLAY_GROUND, MASTHUGGET_PLAY_KEPT } from '../yards/masthugget-play.js';
@@ -160,7 +161,7 @@ export const BESIDE = [...HOGSBO_GROUND, ...SPORTS_GROUND,
   ...CARE_GROUND,
   ['mint', TORPA_COURT],
   ...GRIMMERED_PRESCHOOL_GROUND,
-  ...MOSSE_SCHOOL_GROUND, ...KARL_GUSTAV_GROUND, ...KARL_GUSTAV_COURT, ...NORDOST_GROUND, ...SEEN_GROUND,
+  ...MOSSE_SCHOOL_GROUND, ...KARL_GUSTAV_GROUND, ...KARL_GUSTAV_COURT, ...NORDOST_GROUND, ...SEEN_GROUND, ...HAGA_PLAY_GROUND,
   ...TOLTORP_WEST_GROUND, ...OLOFSHOJD_GROUND,
   ...GARDEN_GROUND,
   ...GRIMMERED_GROUND,
