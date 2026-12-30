@@ -1,10 +1,10 @@
 /* The live card: a line of words beside the credits, or a plain dark panel above them. */
 #live-card { position: fixed; right: var(--hud-gap); bottom: 76px; z-index: 5; color: var(--hud-ink); font: 14px/1.35 var(--type); }
-#live-card:not(.open) { right: calc(var(--hud-gap) + 286px); bottom: 41px; } /* one line with the credits */
+#live-card:not(.open) { right: calc(var(--hud-gap) + 286px); bottom: 44px; } /* one line with the credits */
 #live-card[hidden], #live-card.open .badge, #live-card:not(.open) .card { display: none; }
 #live-card .card { background: var(--hud-bg); }
 #live-card button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-#live-card .badge { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 9px; font-weight: 600; text-shadow: var(--sky-shade); }
+#live-card .badge { display: flex; align-items: center; gap: 8px; min-height: 26px; padding: 0 9px; font-weight: 600; text-shadow: var(--sky-shade); }
 #live-card .badge:hover { text-decoration: underline; text-underline-offset: 4px; }
 #live-card :is(a, button):focus-visible { outline: 2px solid var(--hud-accent); outline-offset: 1px; }
 #live-card .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #8d979f; }
@@ -43,6 +43,6 @@ html:has(#sky-ui:not(.closed)).touch #live-card:not(.open) { visibility: hidden;
 #live-card .card { max-width: calc(100vw - 24px); max-height: calc(100vh - 100px); overflow-y: auto; }
 html.touch #live-card header button { width: 40px; height: 40px; }
 @media (prefers-reduced-motion: reduce) { #live-card.now .card .dot::after { animation: none; } }
-@media (max-width: 1240px) { html:not(.touch, .flying) #live-card:not(.open) { bottom: 7px; } html:not(.touch, .flying) #live-card.open { bottom: 44px; } }
+@media (max-width: 1240px) { html:not(.touch, .flying) #live-card:not(.open) { bottom: 10px; } html:not(.touch, .flying) #live-card.open { bottom: 44px; } }
 html.touch.flying #live-card:not(.open) { top: auto; bottom: calc(2px + var(--menu, 40px)); left: 142px; max-width: calc(100vw - 146px); } /* beside "Ride" and "Walk" */
 @media (max-width: 520px) { html:not(.touch) #live-card:not(.open) { right: calc(var(--hud-gap) + 172px); } html:not(.touch) #updates-link:has(~ #live-card:not([hidden])) { display: none; } } /* a narrow window has no room for both */

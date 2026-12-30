@@ -31,6 +31,6 @@ export function onScreen(camera, x, y, z, out, edge = 1) {
   return out;
 }
 
-const PANELS = '#change-pins .note, #live-card, #clue-hunt, #hud-menu, #hud-prompt, #hud-help.shown, #sky-ui .sun i, #sky-ui .sun b, #sky-ui .more';
+const PANELS = '#change-pins .note, #live-card, #clue-hunt, #hud-menu, #hud-prompt, #hud-help.shown, #sky-ui .sun i, #sky-ui .sun b, #sky-ui .more, #credits-link, #updates-link, #contact-link';
 /** Boxes [left, top, right, bottom] of what no name in the picture may lie on. */
 export const panelBoxes = () => [...document.querySelectorAll(PANELS)].map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left - 8, r.top - 4, r.right + 8, r.bottom + 4]);
