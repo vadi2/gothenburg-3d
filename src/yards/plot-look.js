@@ -4,9 +4,11 @@
 // Until the photos are there, only the worn edges and the dirt. The shapes say where on a stone or board a point lies: pieces() below.
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const PHOTOS = ['granite-blocks', 'paint-peeling', 'concrete'];
+const PHOTOS = ['granite-blocks', 'paint-peeling', 'concrete', 'brick-red'];
 /** `what` in pieces() for a plain wall. */
 export const PLAIN = 0.25;
+/** The same for one of brick. */
+export const BRICK = 0.4;
 
 /** The middles of the five longest stones in the photo, in metres: a stone of up to 0.6 x 0.4 m cut from there has no joint across it. */
 const CUTS = [[1.03, 1.53], [1.73, 1.08], [1.15, 0.64], [0.76, 0.22], [0.67, 1.98]];
@@ -22,7 +24,7 @@ export function without(box, hidden) {
 export const CLEAN = 50;
 
 /** parts: [geometry, colour][] as for model(), boxes only. Adds to `geometry`, made of them, for each corner: its place on its own box, half the size
- * of that box, and `what`: 1 and more a stone (from CLEAN on one without earth at its foot), below 0 a board, PLAIN a plain wall, 0 the mortar inside a wall. */
+ * of that box, and `what`: 1 and more a stone (from CLEAN on one without earth at its foot), below 0 a board, PLAIN a plain wall, BRICK one of brick, 0 the mortar inside a wall. */
 export function pieces(THREE, geometry, parts, what) {
   const at = [], half = [], box = new THREE.Box3(), mid = new THREE.Vector3(), size = new THREE.Vector3();
   parts.forEach(([g], i) => {
@@ -107,12 +109,13 @@ export function plotLook(ctx, material) {
             float algae = smoothstep(0.32, 0.0, foot + 0.2 * (vPieceCut.z - 0.5) - 0.04 * line);
             diffuseColor.rgb = mix(board, board * vec3(0.52, 0.56, 0.4), 0.75 * algae);
           } else if (vPieceHalf.w > 0.1) {
-            if (photoOn > 0.0) piece = photoFixed(2, f, px, py);
+            float poured = vPieceHalf.w < 0.33 ? 1.0 : 0.0; // brick has no joints between lengths
+            if (photoOn > 0.0) piece = photoFixed(poured > 0.5 ? 2 : 3, f, px, py);
             float below = h.y - f.y, along = f.x, wide = abs(px.x) + abs(py.x);
             float cast_ = abs(fract(along / 2.4 + 0.5) - 0.5) * 2.4, seam = (1.0 - smoothstep(0.006, 0.014 + wide, cast_)) * (1.0 - top) * 0.014 / (0.014 + wide);
             float run = (0.5 + 0.5 * sin(along * 3.1 + 2.0 * sin(along * 1.3))) * (0.6 + 0.4 * sin(along * 23.0 + 3.0 * sin(along * 7.0)));
             float streak = run * smoothstep(1.1, 0.05, below) * (1.0 - top), green = smoothstep(0.4, 0.0, foot + 0.14 * (run - 0.5)) * (1.0 - top);
-            vec3 wall = diffuseColor.rgb * mix(vec3(1.0), piece.tint, photoOn) * (1.0 - 0.3 * streak) * (1.0 - 0.45 * seam) * (1.0 - 0.18 * top) * (0.93 + 0.14 * fract(sin(floor(along / 2.4) * 12.99) * 437.585));
+            vec3 wall = diffuseColor.rgb * mix(vec3(1.0), piece.tint, photoOn) * (1.0 - 0.3 * streak) * (1.0 - 0.45 * poured * seam) * (1.0 - 0.18 * top) * (0.93 + 0.14 * poured * fract(sin(floor(along / 2.4) * 12.99) * 437.585));
             diffuseColor.rgb = mix(wall, wall * vec3(0.5, 0.55, 0.4), 0.7 * green);
           }
         }`)
