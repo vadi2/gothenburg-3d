@@ -349,7 +349,7 @@ def main(raw, out):
         no_pavements.fix(segs, *layout, no_pavements.plots(out))  # needs the widths, and counts along the streets as they are drawn
         pavement_widths.fix(segs, layout[1], no_pavements.plots(out))
         _, along_kerbs = kerbs_by_paths.fix(segs, layout[1], solid)  # once streets and paths are as wide as they are
-        _, along_paths = streets_off_paths.fix(segs, layout[1], solid)
+        _, along_paths = streets_off_paths.fix(segs, layout[1], solid, rows)
         slid_out = {}
         streets_off_paths.paths_out(segs, layout[1], blds, slid_out)
         lay_bys.fix(segs, layout[1], solid, rows)  # last: takes the setts and the missing pavements of its street along

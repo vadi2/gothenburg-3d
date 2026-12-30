@@ -11,7 +11,7 @@ it begins at that kerb, as far as the houses let it: paths_out(). build_city.py 
 import json, pathlib, statistics, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import kerbs_by_paths, pack, path_edges, path_room
+import kerbs_by_paths, lay_bys, pack, path_edges, path_room
 from cycle_paths import Lines, line_of
 from shapely import STRtree
 from shapely.geometry import LineString, Point
@@ -27,17 +27,19 @@ BLIND = 1.0       # m: without a kerb the street goes no further away from the p
 MOST = 4.0        # m
 WALL = 0.3        # m between the street and a house
 SLANT = 12.0      # m along the street for each metre that it moves to the side
+BAY = 3.0         # m from the edge of the street to the middle of a lay-by beside it
 AT_KERB = 0.6     # m between a kerb and the edge of the street that lies right there
 ALONG = 0.3       # how much a path may turn away from the street and still go along it
 STEADY = 5        # places along a street of which the middle one counts
 
 
-def wishes(segs, kerbs, solid):
-    """{index of a street: [(m along it, m to the left)]} for those that cover a path."""
-    kerbs = Lines([line_of(g) for code, _, g in kerbs if str(code) in kerbs_by_paths.EDGES])
+def wishes(segs, kerbs, solid, rows=()):
+    """{index of a street: [(m along it, m to the left)]} for those that cover a path. rows: of bays.json."""
+    was, kerbs = kerbs, Lines([line_of(g) for code, _, g in kerbs if str(code) in kerbs_by_paths.EDGES])
     streets = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "road" and s["c"] in USUAL and not s.get("tu")])
     rails = Lines([line_of(s["p"], 0.1) for s in segs if s["t"] == "rail" and not s.get("tu")])
     walls = Lines([line_of(list(r) + list(r[:2]), 0.1) for r in solid if len(r) >= 6])
+    bays = Lines([line_of(s["p"], 0.1) for s in segs if s["c"] == "layby"] or [line_of(s["p"], 0.1) for s in lay_bys.fix(list(segs), was, solid, rows)])
     path, out = kerbs_by_paths.path_edges(segs), {}
 
     def kerb(mark, side, begins):
@@ -60,16 +62,21 @@ def wishes(segs, kerbs, solid):
         for m, p, over in zip(at, paths, covered):
             d = kerb(m, 1, p[0]), kerb(m, -1, p[1])
             off = None
+            if any(bays.beside(m, way, half + BAY) is not None for way in (1, -1)):
+                want.append(None)  # there the kerb is that of the lay-by
+                continue
             if all(d) and abs(sum(d) - 2 * half) <= ALIKE:
                 off = (d[0] - d[1]) / 2
             elif sum(over) == 1:
                 i = over.index(True)
                 far = half - (d[i] if d[i] and abs(d[i] - p[i]) <= MEETS else p[i])
                 if d[i] and abs(d[i] - p[i]) <= MEETS or not d[i] and far <= BLIND:
+                    if d[1 - i]:  # not over the kerb on the other side: there the street is drawn too wide
+                        far = min(far, max(0, d[1 - i] - half + ALIKE / 2))
                     off = far if i else -far
             if off is not None:
                 off = room_for_trams(max(-MOST, min(MOST, off)), half, [m], rails)
-                for i, way in enumerate((1, -1)):  # not onto what stands or lies on the other side
+                for i, way in enumerate((1, -1)):  # not into a house or onto a cycle path on the other side
                     wall = walls.beside(m, way, half + MOST + WALL)
                     free = min(wall - half - WALL if wall else MOST, p[i] - half if p[i] is not None else MOST)
                     if off * way > max(0, free):
@@ -89,9 +96,9 @@ def eased(want, step):
     return [a - b for a, b in zip(low([max(0, v) for v in want]), low([max(0, -v) for v in want]))]
 
 
-def fix(segs, kerbs, solid=()):
+def fix(segs, kerbs, solid=(), rows=()):
     """Returns what wishes() found and the function of street_middles.move()."""
-    off = wishes(segs, kerbs, solid)
+    off = wishes(segs, kerbs, solid, rows)
     mine = {p for k in off for p in kerbs_by_paths.points(segs[k])}
     held = {}  # what move() would leave where it is: these streets themselves, and those that meet them
     for k, s in enumerate(segs):
@@ -164,10 +171,11 @@ def paths_out(segs, kerbs, buildings, slid):
 
 def main(raw, folder, only_list=False):
     roads, furniture, houses, water = (json.loads((folder / f"{name}.json").read_text(encoding="utf-8")) for name in ("roads", "furniture", "buildings", "water"))
+    rows = json.loads((folder / "bays.json").read_text(encoding="utf-8"))["rows"]
     segs, kerbs = roads["segments"], json.loads((raw / "kerbs.json").read_text(encoding="utf-8"))
     solid = rings(houses["buildings"], water["water"])
     lines = {k: line_of(s["p"], 0.1) for k, s in enumerate(segs) if s["t"] == "road" and s["c"] in USUAL}
-    off, along = fix(segs, kerbs, solid)
+    off, along = fix(segs, kerbs, solid, rows)
     for k, v in sorted(off.items(), key=lambda i: -max(abs(q) for _, q in i[1])):
         x, y = lines[k].interpolate(0.5, normalized=True).coords[0]
         print(f"{k} {segs[k].get('n')} ({x:.0f}, {-y:.0f}): up to {max((q for _, q in v), key=abs):+.1f} m to the left, {statistics.median(q for _, q in v):+.1f} as a rule")
@@ -179,6 +187,7 @@ def main(raw, folder, only_list=False):
     print(f"{len(out)} paths, {sum(sum(abs(q) >= COVERED for q in v) for v in out.values()) * path_room.STEP / 1000:.1f} km; {len(slid)} places where they cross a street")
     if only_list:
         return
+    kerbs_by_paths.bays_along(segs, [k for k in off if segs[k].get("w")], kerbs, solid, rows)
     for name in ON_STREETS:
         along(furniture["points"].get(name, []))
     path_edges.take_along(furniture["points"], slid)
