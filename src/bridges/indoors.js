@@ -19,8 +19,9 @@ export const isIndoors = (s) => isLisebergBridge(s) || isUpstairs(s);
 const from = ([x, z, x1, z1]) => (s, o) => [x + (x1 - x) * s + (z1 - z) * o, z + (z1 - z) * s - (x1 - x) * o];
 /** Is there such a door at x, z? */
 export const atDoor = (x, z) => DOORS.some((d) => Math.hypot(x - d[0], z - d[1]) < 1.5);
-/** What stops a bike at each door, as wide as the bridge: the houses themselves let whoever rides on a deck through. */
-export const doorBlocks = () => DOORS.map((d) => [[-1.8, 0], [1.8, 0], [1.8, -2.5], [-1.8, -2.5]].flatMap(([s, o]) => from(d)(s, o)));
+/** What stops a bike at each door, as wide as the bridge: the houses themselves let whoever rides on a deck through.
+ * It begins a little inside the wall: the ways of the map end on it, and a way with something solid on it gets no people. */
+export const doorBlocks = () => DOORS.map((d) => [[-1.8, -0.1], [1.8, -0.1], [1.8, -2.5], [-1.8, -2.5]].flatMap(([s, o]) => from(d)(s, o)));
 
 /** Glazed double doors under a small canopy where those bridges meet the house. deckAt(x, z): the deck there, { y }. */
 export function drawDoors(structure, deckAt) {
