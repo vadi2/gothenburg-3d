@@ -555,6 +555,20 @@ async function sizes() {
     await fold();
     await page.evaluate(() => { const { hunt } = window.__game.ctx; hunt.hint(); hunt.hint(); });
     await look('all hints');
+    for (const [width, height] of [[360, 640], [780, 360]]) { // and the texts of all the others: the longest does not always take the most lines
+      await page.setViewportSize({ width, height });
+      faults.push(...await page.evaluate(async (all) => {
+        const { ctx } = window.__game, texts = document.querySelector('#clue-hunt .texts'), lines = [...texts.querySelectorAll('p:not(.where)')], own = lines.map((p) => p.textContent), bad = [];
+        const frames = () => new Promise((r) => { let n = 0; ctx.onUpdate(() => { if (++n === 2) r(); }); });
+        for (const [id, words] of [...all, ['', own]]) {
+          lines.forEach((p, i) => { p.textContent = words[i]; });
+          dispatchEvent(new Event('resize'));
+          await frames();
+          if (texts.scrollHeight - texts.clientHeight > 2) bad.push(`${innerWidth} px: ${id} is cut`);
+        }
+        return lines.length === 3 ? bad : ['not all hints are there'];
+      }, clues.map((c) => [c.id, c[lang]])));
+    }
     await look('a wrong answer', true);
     await page.evaluate(([x, z]) => { const { ctx } = window.__game; ctx.player.position.set(x + 5, 0, z); ctx.hunt.guess(); }, story.get(id).at[0]);
     same(`and found, ${lang}`, await placeOf(page), null);
