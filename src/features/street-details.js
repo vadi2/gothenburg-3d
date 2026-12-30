@@ -87,6 +87,7 @@ export default {
       /** How high the kerbs and pavements at x,z are above the ground, 0 where there are none. No tile has to be there for it: cafés put their tables on it. It still counts the scraps that kerbRuns leaves out: no table stands there. */
       state.pavedAt = (x, z) => {
         let top = 0;
+        if (streets.cornerAt(x, z)) return top;
         for (const p of streets.kerbedNear(x, z, KERB_W + PAVE_MOST + WIDE_STEPS * STEP_W)) {
           const t = along(p, x, z) / p.len, side = (x - p.ax) * p.uz - (z - p.az) * p.ux > 0 ? -1 : 1, [cx, cz, ex, ez] = framesOf(p, side)(t);
           const d = Math.hypot(x - cx, z - cz) - p.hw;
@@ -399,9 +400,10 @@ const paveY = (ctx, x, z) => { const on = bridgeOver(ctx, x, z); return on && !c
 
 /** What stands beside the road at x,z (a point on the centreline), looking along the offset e. */
 function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
+  const onStreet = (x, z, mask, inset) => streets.covering(x, z, mask, inset, null, false); // to the straight edges, corners are for kerbSide()
   const qx = (d) => x + ex * d, qz = (d) => z + ez * d;
   const paved = paveW(p, ex, ez), near = p.hw + KERB_W / 2, mid = p.hw + paved / 2, far = p.hw + KERB_W + paved;
-  if (streets.covering(qx(near), qz(near), M_CUT, INSET) || ctx.bays?.mouth(qx(near), qz(near)) || ctx.inChink?.(qx(near), qz(near))) return NONE; // bays: driven into from the street
+  if (onStreet(qx(near), qz(near), M_CUT, INSET) || ctx.bays?.mouth(qx(near), qz(near)) || ctx.inChink?.(qx(near), qz(near))) return NONE; // bays: driven into from the street
   // The way down to an underpass is open to the sky: the pavement does not run on over it.
   const pit = (d) => { const q = ctx.trenches?.at(qx(d), qz(d), false, null, 0.3); return !!(q?.run.path || q?.run.street) && q.base - q.y > 0.3; };
   if (pit(near)) return NONE;
@@ -413,14 +415,14 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   const walk = streets.walkAt(qx(near), qz(near), p);
   if (walk && p.setts) return NONE;
   // Two carriageways that meet between a pair of tram tracks: one street, no kerb between the tracks.
-  if ([near - 1.6, near + 1.6].every((d) => streets.covering(qx(d), qz(d), M_RAIL)) && streets.covering(qx(near + 1.6), qz(near + 1.6), CARS)) return NONE;
+  if ([near - 1.6, near + 1.6].every((d) => onStreet(qx(d), qz(d), M_RAIL)) && onStreet(qx(near + 1.6), qz(near + 1.6), CARS)) return NONE;
   if (ofHighway(p) && ctx.onMedian?.(qx(near), qz(near))) return NONE; // asphalt from one carriageway of a highway to the next
   const bare = bareSide(p, x, z, ex, ez);
   if (bare === 2) return NONE;
   let state = walk || crossings.near(x, z, 2) ? DROPPED : FULL;
   for (const d of [near, mid, far]) {
-    if (streets.covering(qx(d), qz(d), M_CUT)) { state = KERB_ONLY; break; }
-    const minor = streets.covering(qx(d), qz(d), M_MINOR);
+    if (onStreet(qx(d), qz(d), M_CUT)) { state = KERB_ONLY; break; }
+    const minor = onStreet(qx(d), qz(d), M_MINOR);
     if (!minor) continue;
     // A cycleway or service road alongside keeps its surface; one that joins gets a dropped kerb.
     if (Math.abs(minor.ux * p.ux + minor.uz * p.uz) > 0.8) { state = KERB_ONLY; break; }
@@ -436,7 +438,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
     for (; k < WIDE_STEPS; k++) {
       const d = far + k * STEP_W;
       if (ctx.blockedAt(qx(d), qz(d))?.kind === 'building') return state | (k << 3);
-      if (streets.covering(qx(d + STEP_W), qz(d + STEP_W), M_ALL) || ctx.terrain?.pavedAt(qx(d + STEP_W), qz(d + STEP_W)) < 0.5 || ctx.bridges?.inWater(qx(d + STEP_W), qz(d + STEP_W))) break; // a street, a lawn or the moat
+      if (onStreet(qx(d + STEP_W), qz(d + STEP_W), M_ALL) || ctx.terrain?.pavedAt(qx(d + STEP_W), qz(d + STEP_W)) < 0.5 || ctx.bridges?.inWater(qx(d + STEP_W), qz(d + STEP_W))) break; // a street, a lawn or the moat
     }
     return state | OPEN | (k << 3);
   }
@@ -445,7 +447,7 @@ function sideState(ctx, streets, crossings, p, x, z, ex, ez) {
   if (c) return c.kind === 'building' ? state : KERB_ONLY;
   for (let k = 1; k <= MAX_STEPS; k++) {
     const x1 = qx(far + k * STEP_W), z1 = qz(far + k * STEP_W);
-    if (streets.covering(x1, z1, M_ALL)) break;
+    if (onStreet(x1, z1, M_ALL)) break;
     const wall = ctx.blockedAt(x1, z1);
     if (wall) return wall.kind === 'building' && !hasGarden(streets, wall, p, k, x1, z1) ? state | (k << 3) : state | OPEN;
   }
@@ -468,6 +470,7 @@ function pavements(streets) {
   return (x, z) => {
     const seen = new Set();
     let best = null;
+    if (streets.cornerAt(x, z)) return best;
     for (const [a, b] of [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]]) for (const p of streets.around(x + a, z + b)) { // a street's cells end at its kerb
       if (!p.walks || seen.has(p)) continue;
       seen.add(p);
@@ -638,30 +641,42 @@ function slopedRuns(ctx, streets, crossings, p, side) {
 }
 
 function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
-  const frame = framesOf(p, side), walks = ((p.walks ??= {})[side] = []);
+  const frame = framesOf(p, side), walks = ((p.walks ??= {})[side] = []), all = slopedRuns(ctx, streets, crossings, p, side);
+  let runs = all.map(([t0, t1, st, a, b]) => ({ t0, t1, st, a, b, corner: null }));
+  for (const corner of p.corners ?? []) if (corner.side === side) { // cut there: the kerb goes round
+    if (corner.k === 0) cornerArc(ctx, streets, crossings, corner.c, all, out);
+    runs = runs.flatMap((r) => {
+      const cut = corner.t0 > 0 ? corner.t0 : corner.t1, first = corner.t0 > 0 ? null : corner, last = corner.t0 > 0 ? corner : null;
+      if (r.corner || cut <= r.t0) return last && !r.corner ? { ...r, corner } : r;
+      if (cut >= r.t1) return first ? { ...r, corner } : r;
+      const m = r.a && between(r.a, r.b, (cut - r.t0) / (r.t1 - r.t0));
+      return [{ ...r, t1: cut, b: m, corner: first }, { ...r, t0: cut, a: m, corner: last }];
+    });
+  }
   let start = 0; // of the run that the sloping parts belong to
-  slopedRuns(ctx, streets, crossings, p, side).forEach(([t0, t1, st, a, b], i, all) => {
+  runs.forEach(({ t0, t1, st, a, b, corner }, i) => {
     if (st === NONE) return;
-    const first = all[i - 1]?.[2] !== st, last = all[i + 1]?.[2] !== st;
+    const goesOn = (r) => r?.st === st && r.corner === corner, first = !goesOn(runs[i - 1]), last = !goesOn(runs[i + 1]);
     if (first) start = t0;
-    if (last && !p.setts) wear.gutter(p, side, start * p.len, t1 * p.len, flat);
-    follow(t0, t1, st, a, b, first, last);
+    if (last && !p.setts && !corner) wear.gutter(p, side, start * p.len, t1 * p.len, flat);
+    follow(t0, t1, st, a, b, first, last, corner ? corner.c.r - KERB_W : 0);
   });
 
   /** Split a run until its straight edge stays within 2 cm of the ground. */
-  function follow(t0, t1, st, a, b, first, last) { // a, b: its levels there; first, last: is that end of it seen
+  function follow(t0, t1, st, a, b, first, last, inside) { // a, b: its levels there; first, last: is that end of it seen; inside: see emitRun
     const len = (t1 - t0) * p.len, tm = (t0 + t1) / 2;
     if (len > 3 && (len > 16 || Math.abs(ground(tm) - (ground(t0) + ground(t1)) / 2) > 0.02)) {
       const m = between(a, b, 0.5);
-      follow(t0, tm, st, a, m, first, false); follow(tm, t1, st, m, b, false, last);
-    } else emitRun(t0, t1, st, a, b, first, last);
+      follow(t0, tm, st, a, m, first, false, inside); follow(tm, t1, st, m, b, false, last, inside);
+    } else emitRun(t0, t1, st, a, b, first, last, inside);
   }
   function ground(t) {
     const f = frame(t);
     return streetY(ctx, f[0] + f[2] * p.hw, f[1] + f[3] * p.hw);
   }
 
-  function emitRun(t0, t1, st, a, b, first, last) {
+  /** inside: only what lies further than this from the kerb, m. Beside a corner that is what its arc doesn't reach. */
+  function emitRun(t0, t1, st, a, b, first, last, inside) {
     const A = frame(t0), B = frame(t1), va = (p.from + t0 * p.len) / PAVE.size, vb = (p.from + t1 * p.len) / PAVE.size;
     const shape = profile(p, st, A[2], A[3]), { width } = shape, hw = p.hw, back = hw + KERB_W, edge = back + width;
     const pt = (F, d, y) => { const x = F[0] + F[2] * d, z = F[1] + F[3] * d; return [x, paveY(ctx, x, z) + y, z]; };
@@ -671,6 +686,8 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
     const close = (F, dir, d0, y0, d1, y1) => d1 > d0 && quad(out, pt(F, d0, y0), pt(F, d1, y1), pt(F, d1, 0), pt(F, d0, 0), [p.ux * dir, 0, p.uz * dir], GRANITE, MID_UV);
     const UP = [0, 1, 0];
     const strip = (d0, y0, d1, y1, nrm, c, u0, u1) => { // y0, y1: height at a level
+      if (inside && d1 < back + inside + 0.01) return;
+      if (inside && d0 < back + inside) { u0 += back + inside - d0; d0 = back + inside; y0 = top(inside); }
       if (nrm === UP && first) close(A, -1, d0, y0(a), d1, y1(a));
       if (nrm === UP && last) close(B, 1, d0, y0(b), d1, y1(b));
       quad(out, pt(A, d0, y0(a)), pt(B, d0, y0(b)), pt(B, d1, y1(b)), pt(A, d1, y1(a)), nrm, c, [u0, va, u0, vb, u1, vb, u1, va].map((q, i) => (i % 2 ? q : q / PAVE.size)));
@@ -706,7 +723,7 @@ function kerbSide(ctx, streets, crossings, p, side, out, wear, flat) {
       lay('setts', done, width);
     } else {
       // Elsewhere concrete slabs, with small setts along the foot of the wall.
-      const wa = st & OPEN ? 0 : wallAt(ctx, A, back, edge) - back, wb = wa > 1 ? wallAt(ctx, B, back, edge) - back : 0;
+      const wa = st & OPEN || inside ? 0 : wallAt(ctx, A, back, edge) - back, wb = wa > 1 ? wallAt(ctx, B, back, edge) - back : 0;
       if (wb > 1 && Math.abs(wa - wb) < 1) {
         const w = PAVE.setts[1] - l0, [u0, u1] = PAVE.slabs, sa = wa - w, sb = wb - w;
         const band = (a0, a1, b0, b1, u, tint) => {
@@ -748,17 +765,26 @@ function bend(ctx, streets, crossings, p, x, z, out) {
   const a = side(me, -me.uz, me.ux), b = side(next, next.uz, -next.ux);
   if (a.kind === NONE || b.kind === NONE) return;
   const from = Math.atan2(me.ux, -me.uz), steps = Math.ceil(gap / 0.3), mix = (u, v, k) => u + (v - u) * k;
-  const inner = inInnerCity(x, z), [u0, u1] = inner ? PAVE.setts : PAVE.slabs, [k0, k1] = PAVE.kerb, size = PAVE.size;
+  const inner = inInnerCity(x, z);
   const cut = (k) => {
     const w = from + gap * k, hw = mix(a.hw, b.hw, k), width = mix(a.width, b.width, k), py = mix(a.py, b.py, k), low = mix(a.open ? Math.min(a.py, OPEN_Y) : a.py, b.open ? Math.min(b.py, OPEN_Y) : b.py, k);
     return { ex: Math.cos(w), ez: Math.sin(w), hw, width, ky: mix(a.ky, b.ky, k), top: (d) => mix(py, low, Math.min(1, Math.max(0, (d - 0.4) / Math.max(0.1, width - 0.4)))) };
   };
-  const pt = (c, d, y) => { const px = x + c.ex * d, pz = z + c.ez * d; return [px, paveY(ctx, px, pz) + y, pz]; };
+  layArc(ctx, out, steps, cut, (c, d) => [x + c.ex * d, z + c.ez * d], inner);
+}
+
+/**
+ * Kerb and pavement in an arc, in steps. cut(k): its cross-section at the share k of the way, { ex, ez: away from the middle of the arc, hw, width, ky, top }; at(cut, d): the point there,
+ * d m from where hw is measured. inwards: 1 if the pavement lies outside the arc, -1 inside it.
+ */
+function layArc(ctx, out, steps, cut, at, inner, inwards = 1) {
+  const [u0, u1] = inner ? PAVE.setts : PAVE.slabs, [k0, k1] = PAVE.kerb, size = PAVE.size;
+  const pt = (c, d, y) => { const [px, pz] = at(c, d); return [px, paveY(ctx, px, pz) + y, pz]; };
   for (let i = 0; i < steps; i++) {
     const A = cut(i / steps), B = cut((i + 1) / steps), backA = A.hw + KERB_W, backB = B.hw + KERB_W, wide = Math.max(A.width, B.width);
-    const long = (gap / steps) * (A.hw + wide / 2), va = 0, vb = long / size, outwards = [A.ex + B.ex, 0, A.ez + B.ez], inwards = [-outwards[0], 0, -outwards[2]], up = [0, 1, 0];
+    const [mA, mB] = [[A, backA], [B, backB]].map(([q, d]) => at(q, d + wide / 2)), long = Math.max(0.05, Math.hypot(mA[0] - mB[0], mA[1] - mB[1])), va = i * long / size, vb = va + long / size, away = [(A.ex + B.ex) * inwards, 0, (A.ez + B.ez) * inwards], back = [-away[0], 0, -away[2]], up = [0, 1, 0];
     const kerb = [k0 / size, va, k0 / size, vb, k1 / size, vb, k1 / size, va];
-    quad(out, pt(A, A.hw, 0), pt(B, B.hw, 0), pt(B, B.hw, B.ky), pt(A, A.hw, A.ky), inwards, GRANITE, kerb);
+    quad(out, pt(A, A.hw, 0), pt(B, B.hw, 0), pt(B, B.hw, B.ky), pt(A, A.hw, A.ky), back, GRANITE, kerb);
     quad(out, pt(A, A.hw, A.ky), pt(B, B.hw, B.ky), pt(B, backB, B.ky), pt(A, backA, A.ky), up, GRANITE, kerb);
     for (let d = 0, k = 0; d < wide - 0.01; d += u1 - u0, k++) {
       const e = d + u1 - u0, [a0, a1, b0, b1] = [Math.min(d, A.width), Math.min(e, A.width), Math.min(d, B.width), Math.min(e, B.width)], u = k + u0 / size;
@@ -766,8 +792,27 @@ function bend(ctx, streets, crossings, p, x, z, out) {
         [u, va, u, vb, u + (b1 - b0) / size, vb, u + (a1 - a0) / size, va]);
     }
     const yA = A.width ? A.top(A.width) : A.ky, yB = B.width ? B.top(B.width) : B.ky;
-    quad(out, pt(A, backA + A.width, yA), pt(B, backB + B.width, yB), pt(B, backB + B.width, 0), pt(A, backA + A.width, 0), outwards, PAVING, MID_UV);
+    quad(out, pt(A, backA + A.width, yA), pt(B, backB + B.width, yB), pt(B, backB + B.width, 0), pt(A, backA + A.width, 0), away, PAVING, MID_UV);
   }
+}
+
+/** Kerb and pavement round corner c, if they go up to it on both sides. runs: those of the first street there, as slopedRuns() gives them. */
+function cornerArc(ctx, streets, crossings, c, runs, out) {
+  const sides = c.sides.map((o, k) => {
+    const p = c.pieces[k];
+    if (!p) return null;
+    const t = o.dir > 0 ? o.to / p.len : 1 - o.to / p.len, r = (k ? slopedRuns(ctx, streets, crossings, p, o.side) : runs).find(([t0, t1]) => t >= t0 && t <= t1);
+    if (!r || r[2] === NONE) return null;
+    const [, , ex, ez] = framesOf(p, o.side)(t), shape = profile(p, r[2], ex, ez), level = between(r[3], r[4], (t - r[0]) / (r[1] - r[0]));
+    return { shape, level, width: (r[2] & 3) === KERB_ONLY ? 0 : shape.width };
+  });
+  if (!sides[0] || !sides[1]) return;
+  const [a, b] = sides, [from, to] = c.ends.map(([x, z]) => Math.atan2(z - c.cz, x - c.cx)), turn = Math.atan2(Math.sin(to - from), Math.cos(to - from)), mix = (u, v, k) => u + (v - u) * k;
+  const cut = (k) => {
+    const w = from + turn * k, top = (d) => mix(topAt(a.shape, a.level, d), topAt(b.shape, b.level, d), k);
+    return { ex: Math.cos(w), ez: Math.sin(w), hw: 0, width: Math.min(c.r - KERB_W, mix(a.width, b.width, k)), ky: mix(a.level.ky, b.level.ky, k), top };
+  };
+  layArc(ctx, out, Math.ceil(Math.abs(turn) / 0.25), cut, (q, d) => [c.cx + q.ex * (c.r - d), c.cz + q.ez * (c.r - d)], inInnerCity(c.x, c.z), -1);
 }
 
 /** m that piece p of a cycle path lies higher at x,z, by a kerb. */
