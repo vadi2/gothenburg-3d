@@ -52,7 +52,7 @@ Photo [kville-hall], September 2023; game -1300,-1500 from 7 m up facing yaw 348
 - **Terrace** along the whole east side at first-floor height, 4 m deep, railing of thin upright bars leaning at different angles, **flower boxes with red geraniums**, tables.
 - Under the terrace shop windows between brick piers, a passage through the house in the middle.
 - **The high house behind (9297)**: the **same yellow-pink brick**, `#dbc2aa` in sun, with a pattern of paler and darker bands; seven floors, windows in two sizes, no balconies to this side. In the game white plaster. Farther back the houses are white: right.
-- The square: small red-brown and grey slabs, `#8b7c6f` from close by; from the air in sun they look pale grey, `#b9b7af`, so go by this one for the stone and lighten it; stalls with orange awnings, white parasols, dark green planters with box and conifers, sandwich boards, many parked bicycles. In the game bare pale slabs.
+- The square: small red-brown and grey slabs, `#8b7c6f` from close by; from the air in sun they look pale grey, `#b9b7af`, so take the brown and grey of the close photo for the single stones and make the whole a little lighter; stalls with orange awnings, white parasols, dark green planters with box and conifers, sandwich boards, many parked bicycles. In the game bare pale slabs.
 
 ## World of Volvo, 1813,1960
 Photo [volvo-hall], 2023 or 2024 (a); game 1722,1922 facing yaw 95. Mostly right: the round roof, the wooden beams, the grass on top. Left:
