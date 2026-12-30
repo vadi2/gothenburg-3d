@@ -48,11 +48,11 @@ export const LOOKS = {
   wireLow: works(FELT),
 };
 
-/** Middle of the box round each house (x east, z south, metres), its look, and its height in decimetres where the city's survey has another one than the map. */
+/** Middle of the box round each house (x east, z south, metres), its look, and its height in decimetres where the city's survey has another one than the map, with the floors that fit it. */
 const HOUSES = [
-  [-3373.5, 2344.7, 'sannaWestHigh', 317, 1], [-3371.9, 2359, 'sannaWestLow', 249, 1], [-3321.1, 2349.4, 'sannaEastHigh', 274, 1], [-3320.3, 2363.6, 'sannaEastLow', 204, 1],
-  [-3347.2, 2331.7, 'sannaNorth', 118, 1], [-3345.6, 2373.7, 'sannaSouth', 134, 1], [-3355.5, 2344.1, 'sannaShed', 35, 1],
-  [-3476.1, 2344.8, 'fixWestHigh', 413, 1], [-3475, 2358.6, 'fixWestLow'], [-3422.2, 2339.8, 'fixEastHigh'], [-3421.4, 2353.9, 'fixEastLow'], [-3449.4, 2326.1, 'fixNorth'], [-3448.1, 2369.8, 'fixSouth'],
+  [-3373.5, 2344.7, 'sannaWestHigh', 317, 1, undefined, 10], [-3371.9, 2359, 'sannaWestLow', 249, 1, undefined, 8], [-3321.1, 2349.4, 'sannaEastHigh', 274, 1, undefined, 9], [-3320.3, 2363.6, 'sannaEastLow', 204, 1, undefined, 7],
+  [-3347.2, 2331.7, 'sannaNorth', 118, 1, undefined, 4], [-3345.6, 2373.7, 'sannaSouth', 134, 1, undefined, 4], [-3355.5, 2344.1, 'sannaShed', 35, 1],
+  [-3476.1, 2344.8, 'fixWestHigh', 413, 1, undefined, 14], [-3475, 2358.6, 'fixWestLow'], [-3422.2, 2339.8, 'fixEastHigh'], [-3421.4, 2353.9, 'fixEastLow'], [-3449.4, 2326.1, 'fixNorth'], [-3448.1, 2369.8, 'fixSouth'],
   [-3419.4, 2384.2, 'redWestHigh'], [-3417.6, 2398, 'redWestLow'], [-3369.1, 2389.6, 'redEastHigh'], [-3369.8, 2402.7, 'redEastLow'], [-3407.2, 2370.6, 'redNorth'], [-3384.9, 2373.7, 'redNorthEast'], [-3392.8, 2412.1, 'redSouth'],
   [-3514.8, 2318.3, 'wireLarge'], [-3476, 2292.7, 'wireHall'], [-3460, 2273.3, 'wireEnd'], [-3461.4, 2287.9, 'wireLow'],
 ];
