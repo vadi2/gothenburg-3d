@@ -1,5 +1,6 @@
 // Göta älv, canals (Vallgraven), ponds. Water blocks the bike except on bridges.
 // The surface is one flat mesh; waves, sky reflection and sun glitter are all in the shader.
+import { cutSmall, parted } from '../bridges/dammet.js';
 import { flatToXZArray, triangulateRings, buildRibbons } from '../core/geo.js';
 import { isLow, isSunk } from '../core/low-water.js';
 import { SPANS_GLSL, mirrorSpans } from '../bridges/mirrored.js';
@@ -33,7 +34,9 @@ export default {
       const pool = poolWater(w); // the harbour pool
       if (pool === 'river' || gardenPool(w)) continue; // garden-pools.js
       if (w.r) {
-        triangulateRings(w.r, 0.05, pos);
+        const from = pos.length, parts = parted(w);
+        for (const rings of parts) triangulateRings(rings, 0.05, pos);
+        if (parts.length > 1) cutSmall(pos, from);
         while (kinds.length < pos.length) kinds.push(STILL.has(w.c) ? 1 : narrow(w) ? NARROW : 0, pool ? 0.7 : w.c === 'swimming_pool' ? (w.n === PLASKIS ? SHALLOW : 1) : DARK.has(w.n) || isSunk(w) ? BLACK : 0, isLow(w) || pool ? (w.c === 'stream' ? 0.8 : 1) : isSunk(w) ? 0.3 : 0);
         ctx.addCollider(flatToXZArray(w.r[0]), 'water', w);
       } else if (w.l && !isBrook(w)) { // that one: park-brook.js
@@ -244,7 +247,7 @@ function waterMaterial(ctx, color, lamps, mouth, bank) {
         // Ripples too small to see mix high and low sky, clouds and all: pale grey further out, never the pure blue of the zenith.
         skyCol = mix(skyCol, vec3(dot(skyCol, vec3(0.3, 0.55, 0.15))) * mix(vec3(1.1, 1.15, 1.13), mix(vec3(1.1, 1.12, 1.15), vec3(1.15), uRain), open), mix(0.6, 0.3 + 0.6 * uRain, open) * (1.0 - vColor.g) * (1.0 - uNight));
 ${mirror ? `
-        float level = uMirrorOn * (1.0 - smoothstep(0.3, 0.6, abs(vWater.y - uMirrorLevel)));
+        float level = uMirrorOn * (1.0 - (vWater.y > uMirrorLevel ? smoothstep(0.75, 1.0, vWater.y - uMirrorLevel) : smoothstep(0.3, 0.6, uMirrorLevel - vWater.y))); // the image serves water a little above its level too, as by the weir at Ullevi: bridges/dammet.js
         if (level > 0.0) {
           vec4 bank = mirrored(vWater, eye, wn, (0.05 + 0.1 * wind) * (1.0 - 0.75 * still) + 0.05 * uRain);
           skyCol = mix(skyCol, bank.rgb, bank.a * level);
