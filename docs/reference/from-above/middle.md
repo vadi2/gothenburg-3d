@@ -34,9 +34,8 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-1610, 4030) 60 x 220 m: hillside above the motorway: in the game bright green ground with small scattered trees; in the photo close pines and birches between many grey rock outcrops.
 - (-1040, 3690) 80 x 130 m: in the game very small conifers (2-3 m across) in loose rows on a green ground, no rock; in the photo pines of 5-7 m with long bare grey rocks between them.
 
-## T07: houses and yards in no district, and shared roof code (32)
+## T07: houses and yards in no district, and shared roof code (31)
 - (1085, -1335) 8 x 5 m: the red-brown hipped roof of the corner house by the motorway has a small sunken court on top in the photo; in the game it is whole.
-- **(1150, -1125)** 45 x 45 m: in the game a low grey arm of a shed; in the photo the concrete works: a tall tower, three to four round silos and conveyors, with a shadow right across the motorway.
 - **(1385, -845)** 15 x 50 m: in the game the new railway bridge ends in a bare pink-brown slab, like a plank, that hangs over a lawn with a dark hole at its top; in the photo the deck ends in a round grey wall and a long gravel slope goes down from it.
 - **(60, -170)** 100 x 100 m: in the game one flat grey roof with a scatter of boxes; in the photo a large glass-walled court (25 x 18 m), long white rows of rooflights and parked cars on the roof.
 - **(215, -190)** 100 x 95 m: in the game one flat grey roof with boxes; in the photo bright grey hipped roofs round six deep courtyards, and a 90 m long green copper roof with solar panels along the station side.
@@ -65,7 +64,6 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (1412, 1282) 30 x 35 m: in the game the low house by the Liseberg tower is white; in the photo its roof is brown sedum.
 - (1548, 1222) 42 x 20 m: in the game the big square in Liseberg is bare grey paving; in the photo a green lawn of artificial grass with seats.
 - (1572, 1330) 30 x 25 m: in the game an empty lawn inside the roller coaster; in the photo a round ride with garden and small houses.
-- (1680, 1520) 25 x 30 m: in the game a pale green roof; in the photo orange tile in the middle, brown planted roof in the west, blue-grey copper in the east.
 - (1780, 1560) 80 x 110 m: in the game the wooden roller coaster Balder stands on a clean bright lawn; in the photo on gravel and paving, dark with timber, with sheds, a wall and trees along the street.
 
 ## T08: river, quays, boats, ponds (21)

@@ -1,5 +1,5 @@
 // The photographed materials: read by src/core/materials.js (the game) and scripts/fetch-materials.mjs (which makes the files).
-//   source   id on polyhaven.com, all CC0
+//   source   id on polyhaven.com, or `ambientcg.com/` and the id there, all CC0
 //   own      instead of a source: photographed in Gothenburg by the owner of this game, and where
 //   size     metres that one copy of the picture covers, across and up. Where this differs from the size its maker
 //            gives, bricks, setts and tiles have been brought to the size they have in Gothenburg.
@@ -10,14 +10,15 @@
 //   clean    0..1: how much of its stains and patches is taken out too. Wear is drawn where a house is meant to have it, not repeated on every wall
 //   grain    for a photo of nothing but fine grain, 0..1: how much of its contrast and relief is laid. Standard then takes away more at a low angle
 //   flush    bricks whose joints were raked out deep, which Gothenburg's are not: fills them nearly up to the face, and makes the mortar
-//            this much lighter in red, green and blue
+//            this many times as bright in red, green and blue
+//   lift     0..1: how much of what is much darker than the rest is taken out, as single bricks burnt nearly black, which would show where the picture repeats
 //   busy     true: so full of small stones that a lower quality of the relief does not show in Standard, which may fetch 8 MB in all
 //   near     true: only fetched once the camera comes near a place that has it. The feature that lays it says where:
 //            see materials.js
 //   standard false: too special for the small download of the Standard level
 export const MATERIALS = {
-  'brick-red': { source: 'medieval_red_brick', size: [2, 2], break: 'along', flat: 0.8 },
-  'brick-yellow': { source: 'brick_wall_12', size: [1.8, 1.7], break: 'along', flat: 0.8, flush: [1.1, 1.2, 1.25] },
+  'brick-red': { source: 'ambientcg.com/Bricks101', size: [1.92, 1.85], break: 'along', flat: 0.8, flush: [0.75, 0.7, 0.68], lift: 0.6 },
+  'brick-yellow': { source: 'ambientcg.com/Bricks053', size: [1.3, 1.38], break: 'along', shift: 2 / 5, flat: 0.8, flush: [0.9, 0.8, 0.65] },
   'brick-dark': { source: 'brick_wall_10', size: [1.9, 1.8], break: 'along', flat: 0.8 },
   'plaster-smooth': { source: 'painted_plaster_wall', size: [2.6, 2.6], break: 'turn', flat: 0.8, clean: 0.8 },
   'plaster-rough': { source: 'plastered_wall', size: [2, 2], break: 'turn', flat: 0.8 },
@@ -54,6 +55,8 @@ export const LEVELS = {
   standard: { px: 512, dir: 'materials', planes: ['x', 'y', 'occlusion'], quality: { colour: 72, relief: 62 } },
   cinematic: { px: 1024, dir: 'cinematic/materials', planes: ['x', 'y', 'occlusion', 'roughness'], quality: { colour: 82, relief: 80 } },
 };
+/** The page of a material's `source`. */
+export const pageOf = (source) => (source.startsWith('ambientcg.com/') ? `https://${source.replace('/', '/a/')}` : `https://polyhaven.com/a/${source}`);
 /** The colour is divided by its mean, times this, and then stored as sRGB: nothing up to four times the mean is lost. */
 export const MEAN = 0.25;
 /** The occlusion likewise: stored so that its mean is this. */

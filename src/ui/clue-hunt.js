@@ -121,12 +121,16 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
     where();
   }
   function drawFind() {
-    const { hints } = album.find(won.clue.id), picture = el('div', 'stamp');
+    const { hints } = album.find(won.clue.id), picture = el('div', 'stamp'), lines = standing(won.clue, known, album), complete = lines.find(({ mark }) => mark);
     picture.innerHTML = stampOf(won.clue, album.find(won.clue.id));
+    if (complete) {
+      picture.append(el('div', 'mark'));
+      picture.lastChild.innerHTML = complete.mark;
+    }
     title.textContent = t('Found');
     const name = el('strong', '', nameOf(won.clue)), words = el('div');
     name.lang = 'sv';
-    words.append(name, el('p', '', [t('Not one hint: a gold stamp.'), t('Just one hint: a silver stamp.'), t('With all the hints: a bronze stamp.')][hints - 1]), ...standing(won.clue, known, album).map(({ text, full }) => el('p', full ? 'district full' : 'district', text)));
+    words.append(name, el('p', '', [t('Not one hint: a gold stamp.'), t('Just one hint: a silver stamp.'), t('With all the hints: a bronze stamp.')][hints - 1]), ...lines.map(({ text, mark }) => el('p', mark ? 'district full' : 'district', text)));
     texts.replaceChildren(picture, words);
     toStory = act(t('Its story'), '', '', (e) => tales.tell(won.clue.place, !e.detail));
     toStory.hidden = tales.tells(won.clue.place);
@@ -270,7 +274,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
     tell('');
     if (innerWidth >= WIDE) tales.tell(won.clue.place);
     draw();
-    ctx.audio?.stamp();
+    ctx.audio?.stamp(!!root.querySelector('.mark'));
   }
 
   /** Whether a name on the horizon (skyline.js) would tell the answer. */

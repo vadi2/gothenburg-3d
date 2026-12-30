@@ -1,4 +1,4 @@
-// Photographed materials (Poly Haven, CC0) for any shader: ctx.materials. What there is: material-table.js.
+// Photographed materials (Poly Haven and ambientCG, CC0) for any shader: ctx.materials. What there is: material-table.js.
 //
 // They arrive behind the loading screen, nearly all at once, and fade in over a second. So draw your surface as before, and
 // lay the photo over it once it is there. In the feature's init:
