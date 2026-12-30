@@ -133,7 +133,8 @@ function build(p, f, drop) {
     F.lines(COURSES, 0.11, LINE); cornice(f, SOUTH); F.drain(0.25, -drop, EAVE - 0.9, CAP, 0.24); }
   for (const e of [NOSE, TIP]) { const y = p.ground(...at(e, e.len / 2)) + 0.06; front(f, e).window(e.len / 2, y, 1.4, 2.7, { ...o, arch: 0.3, glass: OAK, bar: OAK, door: true, frame: FOOT, fw: 0.16, out: 0.06 }); }
 
-  yard(f, [YARD_N, YARD_E, YARD_S, ...edges(WING).slice(0, 2)], [0, 1, 3, 4], SILL, o); for (const y of SILL) f.row(edge(YARD_S.a, at(YARD_S, 2.4)), 1, y, 1.05, 1.7, o);
+  const [side, end] = edges(WING); // the first 5 m of its side lie within the house
+  yard(f, [YARD_N, YARD_E, YARD_S, edge(at(side, 5), side.b), end], [0, 1, 3, 4], SILL, o); for (const y of SILL) f.row(edge(YARD_S.a, at(YARD_S, 2.4)), 1, y, 1.05, 1.7, o);
   ridged(p, f, RING, PARTY, 4.2, EAVE - 0.02, RIDGE); ridged(p, f, WING, [2], 2.4, EAVE - 0.02, RIDGE - 1.2);
   for (const [x, z] of [[-938.5, 1031], [-942.5, 1040], [-945, 1023.5], [-954.5, 1026], [-950, 1063], [-953, 1073], [-960, 1078.5]]) f.chimney(x - O[0], z - O[1], RIDGE - 0.8, RIDGE + 1.7, 1.2, 0.8, CHIMNEY);
   northTurret(p, f); southTurret(p, f);
