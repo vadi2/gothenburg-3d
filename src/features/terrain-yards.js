@@ -22,9 +22,10 @@ import { GOODS as LAST_GOODS, WORKS as LAST_WORKS } from '../yards/slatta-damm-l
 import { GOODS as SLATTA_GOODS, WORKS as SLATTA_WORKS } from '../yards/slatta-damm-works-yard.js';
 import { GOODS as TUVE_GOODS, WORKS as TUVE_WORKS } from '../yards/tuve-works-yard.js';
 import { GOODS as RINGON_GOODS, WORKS as RINGON_WORKS } from '../yards/ringon-works.js';
+import { GOODS as RINGON_YARD_GOODS, WORKS as RINGON_YARD_WORKS } from '../yards/ringon-yards.js';
 import { GOODS as TUVEVAGEN_GOODS, WORKS as TUVEVAGEN_WORKS } from '../yards/tuvevagen-works-yard.js';
 
-const GOODS = [...BRUNNSBO_GOODS, ...SLATTA_GOODS, ...LAST_GOODS, ...TUVE_GOODS, ...TUVEVAGEN_GOODS, ...RAILWAY_GOODS, ...NORTH_RAILWAY_GOODS, ...OLD_RIVER_GOODS, ...KROKSLATT_GOODS, ...RINGON_GOODS], WORKS = [...BRUNNSBO_WORKS, ...SLATTA_WORKS, ...LAST_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...RAILWAY_WORKS, ...NORTH_RAILWAY_WORKS, ...OLD_RIVER_WORKS, ...KROKSLATT_WORKS, ...RINGON_WORKS]; // where a photo says what stands there
+const GOODS = [...BRUNNSBO_GOODS, ...SLATTA_GOODS, ...LAST_GOODS, ...TUVE_GOODS, ...TUVEVAGEN_GOODS, ...RAILWAY_GOODS, ...NORTH_RAILWAY_GOODS, ...OLD_RIVER_GOODS, ...KROKSLATT_GOODS, ...RINGON_GOODS, ...RINGON_YARD_GOODS], WORKS = [...BRUNNSBO_WORKS, ...SLATTA_WORKS, ...LAST_WORKS, ...TUVE_WORKS, ...TUVEVAGEN_WORKS, ...RAILWAY_WORKS, ...NORTH_RAILWAY_WORKS, ...OLD_RIVER_WORKS, ...KROKSLATT_WORKS, ...RINGON_WORKS, ...RINGON_YARD_WORKS]; // where a photo says what stands there
 const LEVELS = { standard: { large: 230, small: 100 }, cinematic: { large: 420, small: 190 } }; // m to which they are drawn
 const ROOM = 220;       // at most this many of each kind, or its own `room`
 const STEP = 6;         // m the camera may move before the nearest are chosen again
@@ -80,13 +81,14 @@ export default {
     if (!terrain) return;
     const reach = LEVELS[ctx.quality] ?? LEVELS.standard;
     const materials = { large: goods(THREE, reach.large), small: boardLook(ctx, goods(THREE, reach.small)), afar: goods(THREE, 1e6) }; // afar: never sinks into the ground
-    const meshes = {}, model = models(THREE);
+    const meshes = {}, model = models(THREE), shadow = shadowOf(THREE, reach.small, camera.position);
     for (const kind in KINDS) {
       const mesh = meshes[kind] = new THREE.InstancedMesh(model[kind], materials[KINDS[kind].large ? 'large' : 'small'], KINDS[kind].room ?? ROOM);
       mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3 * mesh.instanceMatrix.count), 3);
       for (const a of [mesh.instanceMatrix, mesh.instanceColor]) a.setUsage(THREE.DynamicDrawUsage);
       Object.assign(mesh, { name: `yard-${kind}`, count: 0, visible: false, frustumCulled: false, castShadow: true, receiveShadow: true });
       mesh.userData.noTile = true;
+      if (!KINDS[kind].large) mesh.customDepthMaterial = shadow; // the large ones have a stand-in farther away, with the same shadow
       scene.add(mesh);
     }
     ctx.sky?.onChange?.((sky) => { for (const k in materials) materials[k].color.setScalar(sky.rain ? 0.75 : 1); });
@@ -170,6 +172,10 @@ const EMPTY = [
   [838, -1222, 905, -1262, 937, -1270, 1008, -1152, 1008, -1140, 884, -1069, 838, -1150], // Gullbergsvass: a car park, a knoll and bare gravel
   [1040, -1035, 1180, -1082, 1325, -1112, 1304, -1045, 1100, -865, 1040, -950], // the old goods yard
   [120, -665, 170, -665, 200, -600, 186, -575, 148, -548, 125, -630], // the car park east of Lilla Bommen
+  [844, 1123, 872, 1106, 896, 1108, 894, 1180, 868, 1166], // the blasted rock behind the art museum
+  [-795, -2300, -770, -2370, -690, -2395, -655, -2392, -595, -2325, -595, -2225, -800, -2225], // the bus depot on Deltavägen, traffic/inner-depots.js
+  [735, -1690, 772, -1705, 795, -1625, 760, -1612, 738, -1650], // the car park of gravel on Ringön, the same
+  [48, -1434, 124, -1457, 140, -1404, 120, -1380, 105, -1378, 98, -1390], // the car park behind the halls on Ringön, pipeline/inner_car_parks.py
   [-3025, 142, -2932, 69, -2910, 84, -2910, 140, -2954, 180, -3025, 180], // the rough ground at the end of Säterigatan, far/sannegarden-courts.js
 ];
 
@@ -495,6 +501,20 @@ function distant(THREE) {
   };
 }
 
+/** Sinks into the ground at the end of its reach. */
+const shrink = (eye) => `transformed *= 1.0 - smoothstep(yardReach * 0.85, yardReach, distance((instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz, ${eye}.xz));`;
+
+/** The shadow shrinks with the thing itself. eye: where the rider's camera is, because cameraPosition is the sun's here. */
+function shadowOf(THREE, reach, eye) {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { yardReach: { value: reach }, yardEye: { value: eye } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float yardReach; uniform vec3 yardEye;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${shrink('yardEye')}`);
+  };
+  return m;
+}
+
 /** Faded paint, wood and concrete with stains and rust that run down, and dirt thrown up from the ground. Sinks into the ground at the end of its reach. */
 export function goods(THREE, reach) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -506,7 +526,7 @@ export function goods(THREE, reach) {
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         #ifdef USE_INSTANCING
         vec4 yardAt = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-        transformed *= 1.0 - smoothstep(yardReach * 0.85, yardReach, distance(yardAt.xz, cameraPosition.xz));
+        ${shrink('cameraPosition')}
         vSpot = position + vec3(fract(yardAt.x * 0.37) * 9.0, 0.0, fract(yardAt.z * 0.53) * 9.0);
         vYard = vec4(normal, position.y);
         if (color.r > 1.9) vColor.rgb = color.ggb;

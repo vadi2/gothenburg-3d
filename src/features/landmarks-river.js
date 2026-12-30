@@ -27,6 +27,7 @@ import { kuggen } from '../landmarks/kuggen.js';
 import { YARD_HOUSES } from '../landmarks/gotaverken.js';
 import { redLamps } from '../core/red-lamps.js';
 import { RINGON_CRANES, ringonCrane } from '../landmarks/ringon-cranes.js';
+import { PASSENGER_BOATS } from '../landmarks/passenger-boats.js';
 import { HOUSEBOATS } from '../landmarks/ringon-houseboats.js';
 import { PAINTED_CONTAINERS } from '../landmarks/painted-containers.js';
 import { YARD_CRANES, yardCrane } from '../landmarks/shipyard-cranes.js';
@@ -43,6 +44,7 @@ import { ROSENLUND_CANAL } from '../landmarks/rosenlund-canal.js';
 import { stenpiren } from '../landmarks/stenpiren.js';
 import { heatPlantModel } from '../landmarks/heat-plant.js';
 import { eriksbergCrane } from '../landmarks/eriksberg-crane.js';
+import { LOOKOUT } from '../landmarks/lookout-court.js';
 import { BASIN_STEPS, BREAKWATER, PONTOONS } from '../landmarks/eriksberg-pontoons.js';
 import { ERIKSBERG_SHIPS } from '../landmarks/eriksberg-ships.js';
 import { ERIKSBERG_HALLS } from '../landmarks/eriksberg-halls.js';
@@ -89,11 +91,13 @@ export default {
       MOAT_BOAT,
       { name: 'Eriksbergs bockkran', e: -3440.4, n: -1091.8, build: eriksbergCrane },
       ...ERIKSBERG_HALLS,
+      LOOKOUT,
       ...YARD_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: yardCrane(c, tips) })),
       ...RINGON_CRANES.map((c) => ({ name: c.name, e: c.e, n: c.n, build: ringonCrane(c, tips) })),
       ...YARD_HOUSES,
       PAINTED_CONTAINERS,
       HOUSEBOATS,
+      PASSENGER_BOATS,
       { name: 'Stenpiren', e: -560, n: -112, build: stenpiren },
       heatPlantModel(tips),
       ...KLIPPAN_QUAY,
@@ -215,7 +219,7 @@ export default {
       solid(ring, b);
       const key = ring[0].map((c) => Math.round(c / 600)).join();
       if (!fleet.has(key)) fleet.set(key, sculptor(THREE));
-      buildShip(fleet.get(key), b, ring, { cabin: GLASS });
+      for (const r of buildShip(fleet.get(key), b, ring, { cabin: GLASS })) solid(ccw(r));
     }
     const museum = sculptor(THREE);
     for (const r of museumDecks(museum)) solid(ccw(r));

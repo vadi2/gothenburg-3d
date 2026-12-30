@@ -5,6 +5,7 @@
 // Build first (npm run build). Usage: node tests/city-sense.mjs [outDir]. Writes city-sense.json with all places.
 // run-all: 130 s, 8.3 GB
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { isUpstairs } from '../src/bridges/indoors.js';
 import { isShip } from '../src/landmarks/ships.js';
 import { inReal } from '../src/core/beyond-edge.js';
 import { distSqToSegment, flatToXZArray, pointInRing } from '../src/core/geo.js';
@@ -30,7 +31,7 @@ const LIMITS = {
   'lamp inside a building': 0, 'bench inside a building': 0, 'bike inside a building': 0, 'bench in the water': 0, 'pole over the water': 0,
   'lamp on the kerb': 30, 'mast on the kerb': 21, // or up to 0.6 m into the street. 17 and 11 on 25 December: a wall or another carriageway right behind them, or a track
   'lamp on a street': 0, 'tree on a street': 0, 'tree on a path': 0, 'tree in a house beyond the map': 0, 'tree in a cutting': 0, 'far tree where one rides': 0, 'tree crown in a house': 14, // 4 on 26 December: stems by the parking deck at (704, 2338), which is drawn 1.8 m narrower than the map has it
-  'court cut into squares': 0,
+  'court cut into squares': 0, 'lookout not joined up': 0,
   'stop on a street': 0, 'mast on a street': 0,
   'parked car away from the kerb': 0, 'vehicle on a street': 0, 'parked car across a path': 0, 'vehicle inside a building': 0,
   'railing in the way on a bridge': 12, // 2 on 29 December: a railing across another deck or up through it, or on past a sharp bend of its own
@@ -53,7 +54,7 @@ const LIMITS = {
 // What belongs in the water, each looked at on 25 December: [x, z] of its middle, and what carries it. Yours stands on a pier or floats too: look at it, and add it.
 const AFLOAT = [
   [-3440, 1092, 'Eriksberg crane, astride the quay'], [-2828, 728, 'pier shed'], [-2845, 689, 'pier shed'], [-3044, 839, 'on its pier'], [-3007, 690, 'fish shop on the pier'], [-1616, 364, 'Örnen, on its pier'],
-  [-612, 202, 'Eira, a ship'], [1710, 1363, 'Lisen, a boat'], [357, -997, 'Astoria, a ship that has left and is not drawn'], [-579, -1080, 'the sauna on stilts'], [-588, -1019, 'on the bathing jetty'],
+  [-612, 202, 'Eira, a ship'], [1710, 1363, 'Lisen, a boat'], [357, -997, 'Astoria, a ship'], [-579, -1080, 'the sauna on stilts'], [-588, -1019, 'on the bathing jetty'],
   [1128, 3118, 'a shed on grass, where the map has a pool that is not drawn'],
   [1762, -3276, 'a boathouse on a foot of stone in the river'],
 ];
@@ -79,9 +80,9 @@ for (const h of city.all) {
   if (share(points, (x, z) => !!city.wetAt(x, z)) > 0.5 && !(h.b.h > 500) && !AFLOAT.some(([x, z]) => Math.hypot(x - at[0], z - at[1]) < 3)) found('building in the water', ...at, what);
   if (!h.b.mh && share(points, (x, z) => city.buildingsAt(x, z).some((o) => o.i < h.i && !isOpen(o.b) && !o.b.mh && Math.abs(o.b.h - h.b.h) < 60)) > 0.3) found('buildings overlap', ...at, what);
 }
-// Streets and paths through a house have a gateway. Stairs indoors do not need one.
+// Streets and paths through a house have a gateway. Stairs indoors do not need one, nor a way through the house one floor up.
 for (const s of segments) {
-  if (s.t !== 'road' || s.tu || s.lv < 0 || s.br || s.c === 'steps') continue;
+  if (s.t !== 'road' || s.tu || s.lv < 0 || s.br || s.c === 'steps' || isUpstairs(s)) continue;
   const p = s.p, walls = new Map();
   for (let i = 0; i + 3 < p.length; i += 2) {
     const L = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]) / 10, n = Math.ceil(L / 0.5);
@@ -117,7 +118,7 @@ let game, exit = 0;
 try {
   game = await cityPage();
   const { page } = game, errors = [];
-  await page.evaluate(async ([names, holes]) => {
+  await page.evaluate(async ([names, holes, upstairs]) => {
     const { ctx, errors } = window.__game, streets = new Set(names), list = [];
     // Furniture and shops are placed after boot, bit by bit: go on until nothing new arrives for a while.
     let steps = 0;
@@ -368,6 +369,7 @@ try {
       }
     };
     const SURFACES = ['roads', 'paths', 'landuse', 'passage-floors', 'bridge-surface', 'bridge-structure', 'sunk-roads', 'Götaplatsen', 'Jubileumsbadet', 'flume-bridge', 'gnistang'], RAILS = ['rails', 'sunk-rails', 'tram-link-rails', 'bridge-surface', 'bridge-structure', 'bridge-bars', 'bridge-lines'];
+    if (!ctx.scene.getObjectByName('Lookout on Sörhallsberget') || !ctx.terraceAt(-2606, 512)) list.push(['lookout not joined up', -2606, 512, 'its model in landmarks-river.js, its floor in the terraceAt of landmarks-buildings.js: without that, the survey walls stand in it too']);
     ctx.scene.updateMatrixWorld(true);
     ctx.scene.traverse((m) => {
       if (m.isMesh && m.userData.terrace) under(m, 0, (p, y) => { if (p.s.t === 'road' && Math.abs(y - p.top) < 0.3 && ctx.terraceAt(p.x, p.z)) p.drawn = true; }); // the stone in front of a landmark
@@ -385,6 +387,7 @@ try {
     for (const p of lookAt) {
       const what = `${p.s.n ?? p.s.c}${p.s.br ? ' (bridge)' : ''}`;
       if (p.s.n === 'Lisebergsbron' && ctx.blockedAt(p.x, p.z)?.kind === 'building') continue; // its street goes on indoors, through the hotel's gallery
+      if (upstairs.includes(p.s.p.join()) && ['building', 'door'].includes(ctx.blockedAt(p.x, p.z)?.kind)) continue; // one floor up in a house that is closed there (src/bridges/indoors.js)
       const roofed = p.s.sunk && ctx.trenches.at(p.x, p.z, true)?.d < 0; // the covered part of a cutting
       if (p.s.t === 'road' && !roofed && p.ground - p.top > 0.3) list.push(['street under the ground', p.x, p.z, what]);
       // Less than 1.6 m is the edge of a ramp beside the street, not a bridge across it.
@@ -733,7 +736,7 @@ try {
     const huts = ctx.buildings.data.filter((b) => b.h < 30).map((b) => b.r[0].slice(0, 4).join()); // the game makes many a house without a known height lower
     const walls = ctx.treeWalls.map((b) => b.r[0]); // of landmarks that stand where the map has another house or none. Also low ones: trees.js keeps clear of those too
     window.__sense = { list, kinds, crowns, huts, walls, solids, shops: ctx.shops.length, steps, errors, people, places: visited.size, landed, kerbside, looked: lookAt.length, doors: [...ctx.buildings.entrances] };
-  }, [[...STREETS, 'layby'], HOLES]);
+  }, [[...STREETS, 'layby'], HOLES, segments.filter(isUpstairs).map((s) => s.p.join())]);
   await game.tidy(); // before the text comes on top: 1 GB
   const r = JSON.parse(await page.evaluate(() => { const text = JSON.stringify(window.__sense); delete window.__sense; return text; })); // as text: Playwright takes half a minute for this many small arrays
   for (const { type, text } of await game.said()) {

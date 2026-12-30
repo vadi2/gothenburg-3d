@@ -42,7 +42,7 @@ import { FENCE_ITEMS, atFence, booms, drawBoom, drawLedge } from '../bridges/doc
 import { drawEdges, onPierDeck, PARAPET, planEdges } from '../bridges/edges.js';
 import { drawBikeDeck, widenBikeDeck } from '../bridges/bike-deck.js';
 import { bandDepth, liftTowers, LIFT_HALF, nightLines, suspension, wedgePier } from '../bridges/great.js';
-import { isLisebergBridge } from '../landmarks/liseberg-bridge-plan.js';
+import { atDoor, doorBlocks, drawDoors, isIndoors } from '../bridges/indoors.js';
 import { footEdge, footLegs, isFootbridge } from '../bridges/footbridge.js';
 import { floorAt, inPool, poolStreet, shutAt } from '../bridges/own-floors.js';
 import { drawPiers, planPiers } from '../bridges/piers.js';
@@ -97,7 +97,7 @@ export default {
     layWedges(decks, deckAt, ground);
     const poolStreets = new Set(segments.filter(poolStreet)); // the harbour pool has floors of its own
     for (const s of poolStreets) owned.add(s);
-    for (const s of segments) if (isLisebergBridge(s)) owned.add(s); // landmarks/liseberg-bridge.js
+    for (const s of segments) if (isIndoors(s)) owned.add(s);
     const majors = decks.filter((d) => d.major), piers = planPiers(outlines, shore, deckAt, ground), platforms = planPlatforms(buildings, shore, deckAt, ground, piers);
 
     ctx.stats.bridgeLampsMoved = lampsOutOfWater(points.street_lamp, decks.filter((d) => !d.land), shore, deckAt);
@@ -190,6 +190,8 @@ export default {
     const vasa = drawVasa(vasaSides, structure), masts = vasa.places.filter((p) => p.mast);
     for (const ring of vasa.walls) ctx.addCollider(ring, 'landmark');
     points.catenary_mast?.push(...masts.flatMap((p) => [Math.round(p.x * 10), Math.round(-p.z * 10)])); // catenary.js hangs the tram wires from them
+    drawDoors(structure, deckAt);
+    for (const ring of doorBlocks()) ctx.addCollider(ring, 'door');
     drawPlatforms(platforms, structure, posts, (x, z) => inWater(x, z) && !deckAt(x, z));
     drawPiers(piers, structure, piles, inWater, (x, z, self) => platforms.at(x, z, self) ?? deckAt(x, z)?.y ?? null);
     const legs = [];
@@ -315,8 +317,8 @@ export default {
       ownMast: (x, z) => masts.some((p) => Math.hypot(p.x - x, p.z - z) < 1), // drawn with the bridge
       humped: (x, z) => !!deckAt(x, z)?.piece.d.sides || byStep(x, z), // a flat pool of lamplight would cut into this deck and lie on the air beside it: sky-lamps.js
       overWater: decks.filter((d) => d.wet && !d.major && !d.land && d.profile !== PIER).map((d) => d.pts), // also the trams' own, that the map doesn't call bridges; no jetties: the river's waves mirror none
-      list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, pts: d.pts, rails: d.rails })),
-      trams: decks.filter((d) => d.rails && !d.land).map(({ pts, rails }) => ({ pts, rails })), // above water: track-beds.js lays the rails that one sees from near by, and ballast
+      list: decks.filter((d) => d.s.br || d.land).map((d) => ({ name: d.s.n || null, cls: d.s.c, wet: d.wet, major: !!d.major, land: !!d.land, layer: d.layer, pts: d.pts, rails: d.rails })),
+      trams: decks.filter((d) => d.rails && !d.land).map(({ layer, pts, rails }) => ({ layer, pts, rails })), // above water: track-beds.js lays the rails that one sees from near by, and ballast
       railways: decks.filter((d) => d.s.t === 'rail' && d.s.c !== 'tram').map((d) => d.pts), // track-beds.js lays their ballast
     };
     ctx.stats.bridgeBuildMs = Math.round(performance.now() - t0); // without waiting for the data layers
@@ -410,7 +412,7 @@ const C = {
   ...RAIL_COLOURS, asphalt: '#4b4e53', paving: '#a8a194', cycle: '#5b5e63', red: '#6f4540', plaza: '#968b81', setts: '#968b81', steel: '#3a3530', gap: '#0d0d0d', wood: '#7d7568', plank: '#c1ad8e',
   concrete: '#b4b3ac', pier: '#8b8a83', granite: '#928c84', iron: '#39443f', white: '#e4e6e3', green: '#8fa39a', cast: '#cfd0ca', girder: '#5d6a6c', sage: '#717b72', moss: '#5b7353', line: '#d9d9d2', earth: '#566a35',
   pylon: '#a39b91', truss: '#88bbb6', cable: '#d3e4ea', hull: '#efe9da', // the two great bridges (../bridges/great.js)
-  post: '#a29a90', pile: '#6f675b', mooring: '#8f978e', dressed: '#c9bfb2', slab: '#8f948a', slip: '#84827e', worn: '#8d8a84', 'old-rust': '#7a4f3f', shade: '#1b231e', chain: '#26282a', alu: '#a3a5a3', buoy: '#d06e4c', faded: '#d8a48c', rubble: '#6b6258', riprap: '#736e66', shingle: '#7a7772', turf: '#6d7f43', gneiss: '#888680', 'damp-gneiss': '#74736c', 'wet-gneiss': '#55564d', sand: '#c0b193', 'pipe-blue': '#6d9bb8', // along the water (../bridges/edges.js)
+  post: '#a29a90', pile: '#6f675b', mooring: '#8f978e', dressed: '#c9bfb2', slab: '#8f948a', slip: '#84827e', worn: '#8d8a84', 'old-rust': '#7a4f3f', shade: '#1b231e', pane: '#3d484f', chain: '#26282a', alu: '#a3a5a3', buoy: '#d06e4c', faded: '#d8a48c', rubble: '#6b6258', riprap: '#736e66', shingle: '#7a7772', turf: '#6d7f43', gneiss: '#888680', 'damp-gneiss': '#74736c', 'wet-gneiss': '#55564d', sand: '#c0b193', 'pipe-blue': '#6d9bb8', // along the water (../bridges/edges.js)
 };
 
 // Colours with a pattern; the number travels to stone() in the fourth byte of the vertex colour.
@@ -806,7 +808,7 @@ export class Soup {
 /** Railing across the end of a footbridge that stops high up, at a corner or at the head of stairs. Tracks go on, beyond the edge of the map too (beyond-rails.js). */
 function closeEnds(d, structure, bars, deckAt, coveredAt) {
   for (const [p, q] of [[d.pts[0], d.pts[1]], [d.pts[d.pts.length - 1], d.pts[d.pts.length - 2]]]) {
-    if (p.h < 0.6) continue;
+    if (p.h < 0.6 || atDoor(p.x, p.z)) continue;
     const l = Math.hypot(p.x - q.x, p.z - q.z) || 1, ux = (p.x - q.x) / l, uz = (p.z - q.z) / l, w = d.hw + 0.4;
     const x = p.x + ux * w, z = p.z + uz * w;
     if (deckAt(x, z, p.y + 1, d) || deckAt(x - ux * w * 0.6, z - uz * w * 0.6, p.y + 1, d) || noRailAt(coveredAt, p.x, p.z, p.y, d)) continue;
@@ -911,7 +913,7 @@ function onTop(rails, d, deckAt) {
   const holds = d.land ? (n) => n.land && n.s.c === 'tram' : (n) => !n.land && !PATHS.has(n.s.c) && n.s.c !== 'cycleway';
   const more = rails.map((p) => {
     const up2 = [-0.72, 0.72].map((o) => {
-      const n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), up = n && holds(n.piece.d) ? n.y - p.y - o * (p.tilt || 0) : 0;
+      const n = deckAt(p.x + p.nx * o, p.z + p.nz * o, p.y, d), up = n && holds(n.piece.d) && !d.next?.includes(n.piece.d) ? n.y - p.y - o * (p.tilt || 0) : 0;
       return up > 0 && up < 0.5 ? up : 0; // higher up it is another ramp, and the rails would jump; tram-decks.js leaves none in between on the map as it is
     });
     return d.land ? up2 : up2.fill(Math.max(0, ...up2.map((up) => up - IN_STREET)));

@@ -5,7 +5,7 @@ import { Grid } from '../core/spatial.js';
 import { Strips } from '../core/strips.js';
 import { roadWidth } from '../core/road-width.js';
 import { addTrack, trackBeside, YARD } from '../core/side-tracks.js';
-import { STREET_TRACKS } from './trams/street-tracks.js';
+import { STREET_TRACKS, STREET_LAWNS } from './trams/street-tracks.js';
 
 const STEP = 3;         // m between the places where the surroundings are looked at
 const TOP = 0.19;       // m above the ground; the rails (roads.js, terrain-drape.js) lie at 0.24
@@ -21,9 +21,10 @@ const BANK = 1, STEEP = 0.3; // m that the ground between them and the other tra
 const ABOVE = 2;           // m above the ground: a track on a bridge lower than that, or in a cutting, keeps the ballast of others away
 const BESIDE = [2.8, 5.2]; // m between the middles of two tracks that lie in one surface
 const FAINT = 3.46;        // how red it is elsewhere, from ASPHALT to RED: hardly redder than the street in the city's aerial photo
+const OUT = 2.15, KERBSTONE = 0.2; // m from the middle of a track to the kerb of such a strip, and how wide that is
 const SCRAP = 10;         // m of ballast or grass that a tram track must have at least
 const LAP = 0.05;         // m the paving of one goes on below that of the other
-const NONE = -1, BALLAST = 0, GRASS = 1, SETTS = 2, ASPHALT = 3, RED = 4, STEEL = 5, PLAIN = 6; // RED: red-brown asphalt, as on the viaduct at Marklandsgatan; PLAIN: a rail without a groove
+const NONE = -1, BALLAST = 0, GRASS = 1, SETTS = 2, ASPHALT = 3, RED = 4, STEEL = 5, PLAIN = 6, STONE = 7, STRIP = 8; // RED: red-brown asphalt, as on the viaduct at Marklandsgatan; PLAIN: a rail without a groove; STONE: a kerb; STRIP: grass between two kerbs in a street, one lawn round both tracks
 const ON_DECK = 0.07, KERB = 0.3, IN_ASPHALT = 0.085, HEAD = 0.14; // m that a bridge's ballast lies above its deck, below the top of the rails; m of its edge that stays bare; the asphalt of a tram viaduct, and the shining top of tram rails (bridges.js lays them at 0.13)
 const SLOPE = 0.2, DEEP = 0.3; // m a slope at the edge of the ballast on a bridge reaches out, and down
 const LAWN = new Set(['grass', 'park', 'garden', 'recreation_ground', 'village_green', 'meadow', 'green', 'flowerbed']);
@@ -45,7 +46,7 @@ const GREEN = [[1147, 820, 30], [1149, 857, 8], [1153, 888, 4], [3412, -1203, 40
 const STREETLIKE = [[-1925, 3650, 78], [-2326, 3882, 32], [165, -420, 140], [234, -285, 20], [1605, -757, 120], [-1315, -1487, 3]];
 // And the only tram bridges over water with ballast: over Säveån and beside the motorway on Hisingen. On the others the tracks lie in a street.
 const LOOSE_OVER_WATER = [[2224, -2142, 90], [-768, -1218, 30]];
-export const BED_PHOTOS = ['gravel', 'setts', 'asphalt-worn', 'lawn', 'soil', 'concrete']; // the shader below knows them by their places
+export const BED_PHOTOS = ['ballast', 'setts', 'asphalt-worn', 'lawn', 'soil', 'concrete']; // the shader below knows them by their places
 const HALF = { tram: 1.5, standard_gauge: 2.1, unknown: 1.9, narrow_gauge: 1 };
 
 export default {
@@ -115,17 +116,19 @@ function* build(ctx, photo) {
   /** How far from the middle the paving at q stays level on one side: past the rails, or half way to the next track. */
   const level = (own, q, side) => { const next = beside(own, q, side, ...BESIDE); return next === Infinity ? HALF.tram - EDGE : next / 2 + LAP; };
 
+  const inStrip = (x, z) => STREET_LAWNS.some(([a, b, r]) => Math.abs(a - x) < r && Math.hypot(a - x, b - z) < r);
   const kindAt = ({ x, z, nx, nz }, tram) => {
-    let kind = BALLAST;
+    const strip = tram && inStrip(x, z);
+    let kind = strip ? STRIP : BALLAST;
     for (const { walk, r, p, i } of roads.at(x, z)) {
       if (distSqToSegment(x, z, p[i], p[i + 1], p[i + 2], p[i + 3]) > r * r) continue;
-      if (!walk) return NONE;
-      const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1];
-      if (Math.abs(dx * nx + dz * nz) < 0.4 * Math.hypot(dx, dz)) continue; // runs beside the track, not across
+      const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], along = Math.abs(dx * nx + dz * nz) < 0.4 * Math.hypot(dx, dz);
+      if (!walk && !(strip && along)) return NONE;
+      if (along) continue; // runs beside the track, not across
       kind = tram ? ASPHALT : SETTS;
     }
     if (!tram) return kind;
-    for (const s of places.at(x, z)) if ((s.x - x) ** 2 + (s.z - z) ** 2 < s.r ** 2) { if (s.kind === NONE) return NONE; kind = Math.max(kind, s.kind); }
+    for (const s of places.at(x, z)) if ((s.x - x) ** 2 + (s.z - z) ** 2 < s.r ** 2) { if (s.kind === NONE) return NONE; kind = kind === STRIP ? s.kind : Math.max(kind, s.kind); }
     for (const a of areas.at(x, z)) {
       if (a.kind > kind && pointInRing(x, z, a.ring) && !a.holes.some((h) => pointInRing(x, z, h))) kind = a.kind;
     }
@@ -154,15 +157,16 @@ function* build(ctx, photo) {
     yield;
   }
   // Tram viaducts too, except where the rails are cut into worn asphalt, red-brown at the stops (docs/reference/trams-and-tracks.md, Marklandsgatan).
-  for (const { cls, land, pts, rails } of ctx.bridges?.list ?? []) if (cls === 'tram' && land) { layDeck(pts, rails); yield; }
-  for (const { pts, rails } of ctx.bridges?.trams ?? []) {
-    if (looseOverWater(pts)) layDeck(pts, rails);
+  for (const { cls, land, layer, pts, rails } of ctx.bridges?.list ?? []) if (cls === 'tram' && land) { layDeck(pts, rails, layer); yield; }
+  for (const { layer, pts, rails } of ctx.bridges?.trams ?? []) {
+    if (looseOverWater(pts)) layDeck(pts, rails, layer);
     else deckRails(rails); // the street's asphalt is there already
     yield;
   }
 
-  function layDeck(whole, rails) {
-    const pts = cutAtEdge(whole), step = (track++ % 4) * 0.006, kinds = pts.map(deckKind);
+  /** layer: 0 to 3, the same for all decks of one track and another one for tracks that overlap it (plan.js). On different levels a slit would show the pale concrete at each joint. */
+  function layDeck(whole, rails, layer) {
+    const pts = cutAtEdge(whole), step = layer * 0.006, kinds = pts.map(deckKind);
     for (let i = 0; i < pts.length - 1; i++) {
       const q = pts[i].piece;
       if (!q) continue;
@@ -206,12 +210,24 @@ function* build(ctx, photo) {
     for (let i = 0; i < rails.length - 1; i++) if (rails[i].piece) for (const o of [-1, 1]) deckRail(tiles, rails[i], rails[i + 1], o, kindOf(rails[i]));
   }
 
+  /** The sections of a track, with one more where a strip of grass begins or ends: on both tracks at the same place. */
+  function cutAtStrips(pts) {
+    return pts.flatMap((b, i) => {
+      const a = pts[i - 1], from = a && inStrip(a.x, a.z);
+      if (!a || from === inStrip(b.x, b.z)) return [b];
+      const at = (t) => Object.fromEntries(Object.keys(b).map((k) => [k, a[k] + (b[k] - a[k]) * t]));
+      let low = 0, high = 1;
+      for (let k = 0; k < 10; k++) { const t = (low + high) / 2, q = at(t); if (inStrip(q.x, q.z) === from) low = t; else high = t; }
+      return [{ ...at(high), cut: true }, b];
+    });
+  }
+
   function* lay(s, line, lift) {
-    const half = HALF[s.c] ?? 1.9, pts = sections(line);
+    const half = HALF[s.c] ?? 1.9, pts = s.c === 'tram' ? cutAtStrips(sections(line)) : sections(line);
     const kinds = pts.map((q) => kindAt(q, s.c === 'tram'));
     // A single odd one out is noise in the map, not another surface.
     for (let i = 1; i < kinds.length - 1; i++) if (kinds[i - 1] === kinds[i + 1] && kinds[i] < SETTS) kinds[i] = kinds[i - 1];
-    const paved = (k) => k >= ASPHALT;
+    const paved = (k) => k >= ASPHALT && k !== STRIP;
     // Nobody lays ballast or grass for a few metres between two stretches of paving: that is paved too. So is a paved bridge, where the track comes down from one.
     const onDeck = (q) => { const d = ctx.bridges?.deckAt(q.x, q.z, H(q.x, q.z) + 0.5)?.piece.d; return d?.s?.c === 'tram' && (d.land ? deckKind(q) !== BALLAST : !looseOverWater(d.pts)); }; // a cutting has no street of its own
     if (s.c === 'tram') for (let i = 0; i < kinds.length; i++) {
@@ -222,18 +238,23 @@ function* build(ctx, photo) {
       if (end.d - pts[i].d < SCRAP && (j < kinds.length || onDeck(end))) kinds.fill(ASPHALT, i, j);
     }
     // Each piece takes the kind of the section it starts in, so paving starts one section early: a path must not end in ballast.
-    if (s.c === 'tram') for (let i = 0; i < kinds.length - 1; i++) if (kinds[i] !== NONE && !paved(kinds[i]) && paved(kinds[i + 1])) kinds[i] = kinds[i + 1];
+    if (s.c === 'tram') for (let i = 0; i < kinds.length - 1; i++) if (kinds[i] !== NONE && !paved(kinds[i]) && paved(kinds[i + 1]) && !pts[i + 1].cut) kinds[i] = kinds[i + 1];
     pts.forEach((q, i) => { // a piece of paving ends in the section where the next kind begins
       if (paved(kinds[i]) || paved(kinds[i - 1])) { q.l = level(s, q, 1); q.r = level(s, q, -1); }
+      if (kinds[i] === STRIP || kinds[i - 1] === STRIP) for (const [key, side] of [['grassL', 1], ['grassR', -1]]) {
+        const next = beside(s, q, side, ...BESIDE);
+        q[key] = next === Infinity ? OUT : next / 2 + LAP;
+      }
     });
     for (let i = 0; i < pts.length - 1;) {
       let j = i + 1;
       const kind = kinds[i];
       if (kind === NONE) { i = j; continue; }
-      while (j < pts.length - 1 && kinds[j] === kind && straight(pts, i, j + 1, H, paved(kind))) j++;
-      metres[kind] += pts[j].d - pts[i].d;
+      while (j < pts.length - 1 && kinds[j] === kind && straight(pts, i, j + 1, H, paved(kind) ? ['l', 'r'] : kind === STRIP ? ['grassL', 'grassR'] : [])) j++;
+      metres[kind === STRIP ? GRASS : kind] += pts[j].d - pts[i].d;
       const [a, b] = [pts[i], pts[j]];
       if (paved(kind)) pavedQuad(tiles, laid, a, b, lift, kind, H);
+      else if (kind === STRIP) stripQuad(tiles, [laid, loose], a, b, lift, [kinds[i - 1] !== STRIP, kinds[j] !== STRIP], H);
       else {
         quad(tiles, a, b, half, lift, kind, H);
         const side = (q, u = -half, x = q.x + q.nx * u, z = q.z + q.nz * u) => [x, H(x, z) + lift, z], l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
@@ -325,7 +346,7 @@ function sections(p) {
 }
 
 /** Can one flat piece reach from section i to j without leaving the track or the ground? */
-function straight(pts, i, j, H, paved) {
+function straight(pts, i, j, H, widths = []) {
   const a = pts[i], b = pts[j];
   if (b.d - a.d > 40) return false;
   const ha = H(a.x, a.z), hb = H(b.x, b.z);
@@ -333,7 +354,7 @@ function straight(pts, i, j, H, paved) {
     const q = pts[k], t = (q.d - a.d) / (b.d - a.d);
     if (Math.abs(a.x + (b.x - a.x) * t - q.x) + Math.abs(a.z + (b.z - a.z) * t - q.z) > 0.04) return false;
     if (Math.abs(ha + (hb - ha) * t - H(q.x, q.z)) > BEND) return false;
-    if (paved && Math.max(Math.abs(a.l + (b.l - a.l) * t - q.l), Math.abs(a.r + (b.r - a.r) * t - q.r)) > 0.05) return false;
+    if (widths.some((w) => Math.abs(a[w] + (b[w] - a[w]) * t - q[w]) > 0.05)) return false;
   }
   return true;
 }
@@ -451,6 +472,38 @@ function pavedQuad(tiles, laid, a, b, lift, kind, H) {
   }
 }
 
+/** Grass in a street, level from kerb to kerb round one or two tracks. `ends`: whether it ends at a, at b: closed there, as paving falls away beside its rails. */
+function stripQuad(tiles, strips, a, b, lift, ends, H) {
+  const t = tileOf(tiles, a), kerb = (u) => (Math.abs(u) === OUT ? KERBSTONE : 0), top = (q, u, x = q.x + q.nx * u, z = q.z + q.nz * u) => [x, H(x, z) + lift, z];
+  const put = (corners, nor, kind) => { // corners: [q, u, how far below the top]
+    const v = t.pos.length / 3;
+    for (const [q, u, down] of corners) { const [x, y, z] = top(q, u); t.pos.push(x, y - down, z); t.nor.push(...nor); t.bed.push(u, q.d, kind, WHOLE); }
+    t.idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
+  };
+  // In columns, as the ground is not level across the street.
+  const us = (q) => [-q.grassR, -0.72, 0.72, q.grassL], ua = us(a), ub = us(b);
+  for (let k = 0; k < 3; k++) {
+    put([[a, ua[k], 0], [a, ua[k + 1], 0], [b, ub[k], 0], [b, ub[k + 1], 0]], [0, 1, 0], GRASS);
+    const [p, q, r, s] = [top(a, ua[k]), top(a, ua[k + 1]), top(b, ub[k]), top(b, ub[k + 1])];
+    for (const o of strips) { o.triangle(p, q, r); o.triangle(q, s, r); }
+  }
+  for (const [side, from, to] of [[1, a.grassL, b.grassL], [-1, a.grassR, b.grassR]]) {
+    if (!kerb(from) && !kerb(to)) continue;
+    const e = side * (OUT + KERBSTONE), i = side * from, j = side * to;
+    put(side > 0 ? [[a, i, 0], [a, e, 0], [b, j, 0], [b, e, 0]] : [[a, e, 0], [a, i, 0], [b, e, 0], [b, j, 0]], [0, 1, 0], STONE);
+    put(side > 0 ? [[a, e, 0], [a, e, lift], [b, e, 0], [b, e, lift]] : [[a, e, lift], [a, e, 0], [b, e, lift], [b, e, 0]], [a.nx * side * 0.9, 0.45, a.nz * side * 0.9], STONE);
+    const [p, q, r, s] = [top(a, i), top(a, e), top(b, j), top(b, e)];
+    strips[0].triangle(p, q, r); strips[0].triangle(q, s, r);
+  }
+  const wide = (q) => [-q.grassR - kerb(q.grassR), q.grassL + kerb(q.grassL)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+  [a, b].forEach((q, i) => {
+    if (!ends[i]) return;
+    const out = (i ? 0.9 : -0.9) / l, [from, till] = wide(q);
+    put([[q, from, 0], [q, till, 0], [q, from, lift], [q, till, lift]], [(b.x - a.x) * out, 0.45, (b.z - a.z) * out], STONE);
+  });
+  flat(tileOf(tiles, a, 'far'), a, b, wide(a), wide(b), (q, x, z) => H(x, z) + lift, GRASS);
+}
+
 /** The material for all these surfaces, near or far, and those of beyond-rails.js; the pattern fades to its average colour where it gets finer than a pixel. */
 export function bedMaterial(ctx, photo, far = false) {
   const { THREE } = ctx, m = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide });
@@ -479,9 +532,9 @@ ${far ? `if (length(vViewPosition) < ${FAR}.0) discard;` : ''}
     if (vEdge < min(bare, ${SHOULDER} - 0.01) * (1.0 - smoothstep(0.3, 0.6, px))) discard;
   }
   vec3 c;
-  // Photographed stones; sleepers, rust and the shade under the rails stay drawn. Railway ballast is coarser than the gravel of the photo.
-  float laid = photoOn, scale = vBed.z < 0.5 ? 0.55 : 1.0;
-  beddingX = dFdx(vBed.xy) * scale; beddingY = dFdy(vBed.xy) * scale;
+  // Photographed stones; sleepers, rust and the shade under the rails stay drawn.
+  float laid = photoOn;
+  beddingX = dFdx(vBed.xy); beddingY = dFdy(vBed.xy);
   // Grass is worn down to the earth along both sides of a rail, here more and there less (docs/reference/browser-finds.md, D16).
   bool lawn = vBed.z > 0.5 && vBed.z < 1.5;
   float earth = lawn && abs(u - 0.72) < 0.33 ? smoothstep(-0.05, 0.05, 0.02 + 0.2 * bedNoise(at * 0.9) + 0.1 * (bedNoise(at * 7.0) - 0.5) - abs(u - 0.72)) : 0.0;
@@ -498,7 +551,7 @@ ${far ? `if (length(vViewPosition) < ${FAR}.0) discard;` : ''}
   }
   if (laid > 0.0) { // a bed is too narrow for the repeat of ballast or grass to show, so one read is enough
     if (sleeper) bedding = photoFixed(5, vec2(0.37 + 0.9 * along, 0.79 + 0.9 * u), beddingX, beddingY);
-    else if (vBed.z < 0.5) bedding = photoFixed(0, vBed.xy * scale, beddingX, beddingY);
+    else if (vBed.z < 0.5) bedding = photoFixed(0, vBed.xy, beddingX, beddingY);
     else if (lawn) bedding = photoFixed(earth > 0.5 ? 4 : 3, vBed.xy, beddingX, beddingY);
     else if (vBed.z < 2.5) bedding = photoPick(1, vBed.xy, beddingX, beddingY);
     else if (vBed.z < 4.5) bedding = photoPick(2, vBed.xy, beddingX, beddingY);
@@ -531,6 +584,11 @@ ${far ? `if (length(vViewPosition) < ${FAR}.0) discard;` : ''}
     float tie = (1.0 - smoothstep(0.03, 0.035 + px, abs(fract(vBed.y / 2.6) - 0.5) * 2.6)) * step(u, 0.72) * mid;
     if (tie > 0.0) tie *= smoothstep(0.45, 0.6, bedNoise(at * 2.7));
     c = mix(mix(c, vec3(0.2, 0.178, 0.15) * (0.8 + 0.4 * broad), earth), vec3(0.13, 0.1, 0.08), 0.8 * tie) * mix(vec3(1.0), bedding.tint, laid);
+  } else if (vBed.z > 6.5) {
+    // Kerbs of pale granite, about a metre long each, a little lighter or darker by turns, dark in the joints.
+    float stone = floor(vBed.y / 1.05 + 0.2), gap = abs(fract(vBed.y / 1.05 + 0.2) - 0.5) * 1.05;
+    c = vec3(0.43, 0.415, 0.385) * (0.82 + 0.2 * bedHash(vec2(stone, 9.0)) + 0.16 * (broad - 0.5) + 0.16 * (bedNoise(at * 60.0) - 0.5) * clamp(1.4 - px / 0.02, 0.0, 1.0));
+    c *= 1.0 - 0.6 * mid * smoothstep(0.525 - 0.008 - px, 0.525 - 0.004, gap);
   } else if (vBed.z > 4.5) {
     // The same rail as street-wear.js draws: head, groove, a thin lip and a joint of uneven width, seen from the outer side inwards.
     float to = vBed.x, soft = 0.5 * px + 0.001;

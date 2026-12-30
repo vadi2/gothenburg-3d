@@ -17,6 +17,7 @@
 // Local frame: metres, +x along `heading` (degrees counter-clockwise from east), +z out of the main front, y = 0 at the door.
 // A worker shapes the models (core/worker-landmarks.js), two seconds of work, while the main thread goes on with the rest of the city.
 // landmarks-ready.js waits for them before the first feature that looks where their steps are.
+import { onLookout } from '../landmarks/lookout-court.js';
 import { createSites, SEA } from '../core/landmark-kit.js';
 import { toAttribute } from '../core/pack-geometry.js';
 import { Grid } from '../core/spatial.js';
@@ -92,7 +93,7 @@ export default {
       laidGrid.insert(w, Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
     }
     const onDeck = (x, z) => deckGrid.at(x, z).some(({ box: b, ring }) => x > b.minx && x < b.maxx && z > b.minz && z < b.maxz && pointInRing(x, z, ring));
-    ctx.terraceAt = (x, z) => onDeck(x, z) || laidGrid.at(x, z).some((w) => onFlight(w, x, z) >= 0); // stone: nothing grows here
+    ctx.terraceAt = (x, z) => onLookout(x, z) || onDeck(x, z) || laidGrid.at(x, z).some((w) => onFlight(w, x, z) >= 0); // stone: nothing grows here
     // From the first frame on: streets and lawns are laid on the hill by then, and stay under the stone.
     ctx.onUpdate(function raise() {
       if (raise.done) return;

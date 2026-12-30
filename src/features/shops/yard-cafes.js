@@ -9,6 +9,7 @@ import { POND_TERRACES } from '../../yards/pond-terraces.js';
 import { DELSJON_CAFE } from '../../yards/delsjon-cafe.js';
 import { SLATTA_DAMM_CAFE } from '../../yards/slatta-damm-cafe.js';
 import { ZOO_CAFE } from '../../yards/zoo-cafe.js';
+import { ROSE_CAFE } from '../../yards/rose-cafe.js';
 import { LINNEGATAN_CAFES } from '../../yards/linnegatan-cafes.js';
 import { CAFE_SQUARE } from '../../landmarks/gronsakstorget.js';
 import { ALONG_DECK, DECK as MUSEUM_DECK, TABLES as MUSEUM_TABLES } from '../../bridges/museum-decks.js';
@@ -47,6 +48,7 @@ const YARDS = [
   ...DELSJON_CAFE,
   CAFE_SQUARE, ZOO_CAFE,
   ...LINNEGATAN_CAFES,
+  ...ROSE_CAFE,
   SLATTA_DAMM_CAFE,
 ];
 /** Is this in one of the yards? */

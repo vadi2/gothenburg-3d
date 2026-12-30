@@ -1,0 +1,50 @@
+// Rubber, toys, benches and shrubs in yards of the inner city (T42), read off the city's aerial photo of 2025 (CC0) to about half a metre: the oval court on Kvarnberget (-443, 331) and
+// the blue playground by Lilla Bommen (40, -575). The ground round them is in pipeline/seen_ground.py, the trees in pipeline/yard_trees.py. What each toy is, is a guess. Metres, x east and z south.
+import { onGround } from './skar-play.js';
+
+const disc = (x, z, r) => Array.from({ length: 16 }, (_, i) => [x + r * Math.cos((i * Math.PI) / 8), z + r * Math.sin((i * Math.PI) / 8)]);
+
+/** The game painted at Lilla Bommen, five squares in a cross: its lines, 0.18 m wide. */
+const CROSS = [[-1.45, 4.35], [1.45, 4.35], [-4.35, 1.45], [4.35, 1.45]].flatMap(([off, half]) => [[1, 0], [0, 1]].map(([a, b]) => ['painted', [[-half, -0.09], [half, -0.09], [half, 0.09], [-half, 0.09]].map(([along, over]) => {
+  const u = a ? along : off + over, v = a ? off + over : along;
+  return [34.75 + 0.918 * u - 0.397 * v, -573.5 + 0.397 * u + 0.918 * v];
+})]));
+
+/** For BESIDE in features/pitches.js: two round places with a fence round them, a small green court; the painted lines and the two blue bands at Lilla Bommen. */
+export const SEEN_GROUND = [
+  ['slate', disc(-433.6, 308.8, 4.2)],
+  ['slate', disc(-419.4, 335.2, 4)],
+  ['green', [[-477.6, 333.4], [-470, 335.2], [-471.6, 341.2], [-478.2, 339.6]]],
+  ...CROSS,
+  ['blue', [[50.6, -576.8], [51.9, -576], [43.2, -560.6], [41.9, -561.3]]],
+  ['blue', [[56.4, -593.4], [58.6, -593.8], [58.7, -589.5], [57.4, -585.8], [56.2, -586.2], [57.2, -589.8]]],
+];
+
+/** For placePlay(). */
+export const seenPlay = (ctx) => [
+  { x: -433, z: 320, r: 20, edge: [], things: onGround(ctx, [['pyramid', -433.6, 308.8, 0.3, 0.4, 2], ['tower', -433, 319.4, 0.4, 0.5, 1], ['swings', -432, 327, 0.2, 0.6, 2], ['nest', -419.4, 335.2, 0.7, 0.3, 3]]) },
+  { x: 40, z: -573, r: 28, edge: [], things: onGround(ctx, [
+    ['tower', 26, -586.2, 0.3, 0.6], ['tower', 25.2, -581.6, 1.57, 0.4], ['bar', 34.3, -584.6, 0.2, 0.3], ['nest', 45, -586, 0.2, 0.4], ['rocker', 36.5, -582.2, 0.4, 0.3], ['rocker', 39, -583.2, 1.3, 0.7],
+    ['rocker', 41.6, -583.2, 0.8, 0.5], ['swings', 47.6, -580.6, 1.2, 0.5], ['rocker', 41.4, -576.6, 0.4, 0.6], ['bar', 29, -575.6, 1.2, 0.8], ['bar', 31, -566.6, 1.3, 0.8], ['rocker', 40.6, -569.2, 0.9, 0.4],
+    ['rocker', 35, -566, 0.2, 0.8], ['swings', 39.2, -556, 0.52, 0.7]].map((thing) => [...thing, 'blue'])) },
+];
+
+/** Benches on the strip with birches on the edge of Heden, as doors.js takes them. That they look out over Heden is a guess. */
+export const HEDEN_BENCHES = [[544.8, 588], [551.3, 596.5], [557.8, 605], [565.4, 615]].map(([x, z]) => [x, z, 2.25]);
+
+/** Rows of shrubs, as ctx.gardenHedges takes them (from x, z to x, z and how wide), in the beds before the red brick house in Annedal (-446, 1370). Those of the last two lay in shadow on the photo: a guess. */
+export const SEEN_SHRUBS = [[-441.9, 1366.9, -436.3, 1360.9, 1.8], [-439.7, 1367.3, -435.6, 1362.9, 1.5], [-443.2, 1370.2, -444.6, 1375, 1.4], [-442, 1371.2, -442.4, 1376, 1.5], [-447, 1386, -449.4, 1392, 2], [-444.6, 1385.4, -446.6, 1391, 1.6]].map(
+  ([x0, z0, x1, z1, wide], i) => ({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, rot: Math.atan2(x1 - x0, z1 - z0), len: Math.hypot(x1 - x0, z1 - z0), wide, kind: 'shrubs', h: 0.7 + 0.5 * ((i * 0.618) % 1), luck: (i * 0.382) % 1 }));
+
+/** For traced-fences.js: walls, low walls round beds, and railings of the oval court, as the city's survey has them (Baskarta, CC0), which pipeline/plot_edges.py does not read here: dm, x east and y north; a wall's height first. */
+export const OVAL_EDGES = {
+  area: [-4840, -3000, -4040, -3000, -4040, -3660, -4840, -3660],
+  wall: [
+    [6, -4566, -3318, -4582, -3508, -4583, -3550], [4, -4563, -3276, -4566, -3318], [3, -4550, -3118, -4602, -3014], [4, -4644, -3038, -4583, -3135], [5, -4627, -3074, -4629, -3082, -4644, -3094, -4652, -3092, -4659, -3081, -4635, -3061],
+    [4, -4764, -3186, -4756, -3173, -4745, -3159, -4735, -3170, -4734, -3174, -4735, -3180, -4745, -3193, -4752, -3194, -4764, -3186], [4, -4721, -3134, -4700, -3112, -4690, -3124, -4690, -3132, -4703, -3144, -4710, -3143, -4721, -3134],
+  ],
+  railing: [
+    [-4787, -3402, -4710, -3420, -4691, -3345, -4767, -3325], [-4323, -3141, -4305, -3124, -4294, -3103, -4297, -3085, -4311, -3067, -4332, -3059, -4353, -3065, -4368, -3078, -4373, -3099, -4367, -3121],
+    [-4234, -3383, -4222, -3398, -4201, -3406, -4182, -3403, -4171, -3395, -4160, -3366, -4164, -3347, -4182, -3332, -4208, -3329, -4225, -3340], [-4616, -3498, -4636, -3489, -4669, -3440, -4630, -3387, -4606, -3365, -4594, -3328], [-4581, -3495, -4605, -3497],
+  ],
+};

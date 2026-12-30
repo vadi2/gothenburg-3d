@@ -101,9 +101,13 @@ The game's block at -1500,1196 was plain red brick; on 68a64dd1 white and yellow
 Seen [gotaplatsen], against the game at 800,1130:
 - Konserthuset: yellow-brown brick sides, **front in pale grey stone**, eight tall windows between flat stone piers, a long thin dark
   canopy over the doors with the name on it, and a **dark ribbed upper hall with a rounded roof** behind. In the game since #429.
-- Beside it a pale yellow-brick block of five to six floors with paired windows and small balconies. In the game: red brick, old style.
+- Beside it (700,1097) a block of **yellow-brown brick, `#ddc6ab` in full sun, `#635b56` in shade: four rows of windows over the ground floor**, not more. On the side towards the square (north-east) 20 narrow upright windows a row with dark frames,
+  so close that each row reads as a band; plain brick for about 3 m at the corner. Towards the side street, from left to right: window, balcony, window, window, balcony, window, all wide with four panes; the balconies have open iron rails,
+  one stack above the other. A thin **copper-green gutter** all round, a low hipped roof of grey slates or sheets with a few roof windows and dark metal hoods, no brick chimneys. Ground floor on the side street: a row of brown-red wooden garage
+  doors between pale stone piers. The house behind has red tiles, the next one along Avenyn pale balconies. Before it stand limes cut to **one closed box**, about 3 m high on bare trunks (a).
+  *Game* (7997a383a): smooth cream plaster, five rows of small paired windows 3 m apart, a brown-grey ground floor with a wide glass entrance on the side street, no balconies, brick chimneys, five round trees that stand apart.
 - The edge of the square has **bell-shaped dark green cast-iron bollards** with a blue band and a gilded medallion, joined by heavy chain.
-- Planting: tubs of yellow-green flowers in rows, clipped hedge behind Poseidon. Paving is pale warm grey, `#d7cec3` in sun: the game is right here.
+- Planting: tubs of yellow-green flowers in rows, clipped hedge behind Poseidon. Paving is pale warm grey, `#d7cec3` in sun, the same up to the houses and the stairs, outside the dark field round the fountain; the game has brown-pink setts and asphalt lanes ([from above](gotaplatsen-drottningtorget-from-above.md)).
 
 **Konstmuseet** [night-ljus, night-guide, bf A3]: one tall, plain, straight block of yellowish brick with **seven high round arches** in a row, close together, filling about the middle
 half of the height; no windows between; a flat cornice; a low terrace with granite walls in front. Game at 800,1130: long and low, with small pale arches.

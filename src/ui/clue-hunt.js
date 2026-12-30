@@ -4,7 +4,7 @@
 import { el } from '../../public/updates/feed.js';
 import { lang, t } from '../core/i18n.js';
 import { button, keepToItself } from './live-feed.js';
-import { createAlbumPage, districtOf, metres, stampOf } from './clue-hunt-album.js';
+import { createAlbumPage, districtOf, metres, nameOf, stampOf } from './clue-hunt-album.js';
 import { choose, FAR, HINTS, north, progress, towards } from './clue-hunt-state.js';
 import './clue-hunt.css';
 
@@ -51,8 +51,9 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
 
   let on = false, clue = null, won = null, offer = null; // the clue one is at; the one just found { clue, x, z }; one that is far away
   let from = null, last = NaN, stood = 0, wait = 0, unfolded = false, shut = false, pad = null, note = 0;
+  let toStory = null; // the button to the story of what was found: not there while that story is open
   const aside = new Set();
-  const page = createAlbumPage({ clues: known, album, far: away, open: (c) => { tales.tell(c.place); }, take: (c) => give(c) });
+  const page = createAlbumPage({ clues: known, album, far: away, effort, open: (c) => { tales.tell(c.place); }, take: (c) => give(c) });
 
   // ---------- What the card says
   const key = (letter, onPad) => el('kbd', '', ctx.pad ? onPad : letter);
@@ -95,14 +96,16 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     where();
   }
   function drawFind() {
-    const { hints } = album.find(won.clue.id), { story } = won.clue.place, picture = el('div', 'stamp');
+    const { hints } = album.find(won.clue.id), picture = el('div', 'stamp');
     picture.innerHTML = stampOf(won.clue, album.find(won.clue.id));
     title.textContent = t('Found');
-    const name = el('strong', '', story.name), words = el('div');
+    const name = el('strong', '', nameOf(won.clue)), words = el('div');
     name.lang = 'sv';
     words.append(name, el('p', '', [t('Without a hint. A gold stamp.'), t('With one hint. A silver stamp.'), t('With all the hints. A bronze stamp.')][hints - 1]), el('p', 'district', districtOf(won.clue, known, album)));
     texts.replaceChildren(picture, words);
-    acts.replaceChildren(act(t('Next clue'), 'I', 'RS', next, true), act(t('Its story'), '', '', () => tales.tell(won.clue.place)));
+    toStory = act(t('Its story'), '', '', (e) => tales.tell(won.clue.place, !e.detail));
+    toStory.hidden = tales.tells(won.clue.place);
+    acts.replaceChildren(act(t('Next clue'), 'I', 'RS', next, true), toStory);
     more.replaceChildren();
   }
   const direction = ({ place: { parts: [{ x, z }] } }) => said[towards(x - player.position.x, z - player.position.z)]();
@@ -207,9 +210,9 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
     clue = null;
     unfolded = true;
     tell('');
-    draw();
-    chime(ctx.audio);
     if (innerWidth >= WIDE) tales.tell(won.clue.place);
+    draw();
+    ctx.audio?.stamp();
   }
 
   /** Whether a name on the horizon (skyline.js) would tell the answer. */
@@ -270,6 +273,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
       wait = 0.25;
       if (pad !== !!ctx.pad) draw();
       if (won) {
+        toStory.hidden = tales.tells(won.clue.place);
         if (Math.hypot(player.position.x - won.x, player.position.z - won.z) > AWAY) next();
         return;
       }
@@ -279,25 +283,4 @@ export function createClueHunt(ctx, { clues, tales, album, leave }) {
       if (stood > LINGER[0] && player.position.distanceTo(from) > RODE && away(clue) < LINGER[1] && ahead(BEFORE, LINGER[2])?.place === clue.place) found();
     },
   };
-}
-
-/** The stamp comes down, and two soft bells: only if the sound of the game is on. */
-function chime(audio) {
-  const { context: ac, output } = audio ?? {};
-  if (!audio?.on || !ac || !output) return;
-  const note = (at, from, to, length, level, type) => {
-    const tone = ac.createOscillator(), gain = ac.createGain(), start = ac.currentTime + at;
-    tone.type = type;
-    tone.frequency.setValueAtTime(from, start);
-    tone.frequency.exponentialRampToValueAtTime(to, start + length);
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.exponentialRampToValueAtTime(level, start + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
-    tone.connect(gain).connect(output);
-    tone.start(start);
-    tone.stop(start + length + 0.05);
-  };
-  note(0.3, 150, 55, 0.16, 0.3, 'sine');          // as the stamp lands: clue-hunt.css
-  note(0.46, 659.3, 659.3, 0.9, 0.07, 'triangle');
-  note(0.6, 987.8, 987.8, 1.3, 0.06, 'triangle');
 }
