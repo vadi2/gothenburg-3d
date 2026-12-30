@@ -528,8 +528,8 @@ export function groundSurface(ctx, material, wild) {
         float lots = other.a > 0.3 ? industrial(there) * (1.0 - smoothstep(0.6, 2.0, max(length(px), length(py)))) : 0.0; // from afar the plain colour will do
         other.a *= 1.0 - smoothstep(0.3, 0.6, lots);
         float laid = max(vGround.w, lots);
-        // Paving starts and ends at a ragged edge, with grass left in the corners.
-        float ragged = mid.g * 0.45 + near.g * 0.28 + near.r * 0.2, ends = min(laid + ragged - 0.5, 0.35 - mapped.g + ragged * 0.5);
+        // Paving starts and ends at a ragged edge, with grass left in the corners, but no islands of it further in.
+        float ragged = mid.g * 0.45 + near.g * 0.28 + near.r * 0.2, ends = min(laid + ragged * (1.0 - smoothstep(0.55, 0.8, laid)) - 0.5, 0.35 - mapped.g + ragged * 0.5);
         float blur = clamp(fwidth(ends), 0.012, 0.15), yard = smoothstep(-blur, blur, ends); // a line, not a fade: slabs do not shine through grass
         if (yard > 0.0) base = mix(base, paving(p, px, py, near, mid, wide, max(vOpen, lots), laid), yard);
         if (yard < 0.5) { groundPhoto = G_LAWN; groundPhotoOn = 1.0; groundPhotoAt = alongStreets(p); }
