@@ -1,10 +1,11 @@
-// Bushes and hedges in places that have no feature of their own (T59, T48); yards.js draws them: on the dry strip by the railway in Mölndal, in the tubs of the precinct in Norra Biskopsgården, in the courts of Eriksberg, on the round lookout above Sannegården, in Lundby, at the foot of Skansberget and in Liseberg.
+// Bushes and hedges in places that have no feature of their own (T59, T48); yards.js draws them: on the dry strip by the railway in Mölndal, in the tubs of the precinct in Norra Biskopsgården, in the courts of Eriksberg, on the round lookout above Sannegården, in Lundby, at the foot of Skansberget, in Liseberg and in Trädgårdsföreningen.
 import { LOOKOUT, lookoutPlants } from '../landmarks/lookout-court.js';
 import { TUB, TUBS } from '../yards/biskop-tubs.js';
 import { COURT_HEDGES } from '../yards/eriksberg-hedges.js';
 import { WALK_HEDGES } from '../yards/liseberg-beds.js';
 import { RED_SHRUBS } from '../yards/lundby-wild.js';
 import { FOOT_HEDGE } from '../yards/skansberget-foot.js';
+import { roseGardenHedges } from '../yards/rose-garden.js';
 import { SCRUB_BUSHES } from '../yards/river-scrub.js';
 import { thicketBushes } from '../yards/thickets.js';
 
@@ -12,6 +13,8 @@ export default {
   name: 'loose-bushes',
   order: 44, // after the ground, before yards.js
   init(ctx) {
-    (ctx.gardenHedges ??= []).push(...SCRUB_BUSHES, ...FOOT_HEDGE, ...WALK_HEDGES, ...COURT_HEDGES, ...RED_SHRUBS, ...thicketBushes(ctx), ...lookoutPlants(ctx.heightAt(LOOKOUT.e, -LOOKOUT.n)), ...TUBS.map(([x, z], i) => ({ x, z, rot: 0.17, len: 1.3, kind: 'shrubs', luck: (i * 0.382) % 1, h: 0.6 + 0.3 * ((i * 0.618) % 1), wide: 1.2, top: ctx.heightAt(x, z) + TUB - 0.1 })));
+    const clipped = roseGardenHedges();
+    ctx.posts.push({ kind: 'planting', items: clipped, shade: [], parts: ({ len, wide }) => { const r = wide / 2 - 0.1, a = Math.max(0, len / 2 - r); return [[0, -a, 0, a, r]]; } });
+    (ctx.gardenHedges ??= []).push(...clipped, ...SCRUB_BUSHES, ...FOOT_HEDGE, ...WALK_HEDGES, ...COURT_HEDGES, ...RED_SHRUBS, ...thicketBushes(ctx), ...lookoutPlants(ctx.heightAt(LOOKOUT.e, -LOOKOUT.n)), ...TUBS.map(([x, z], i) => ({ x, z, rot: 0.17, len: 1.3, kind: 'shrubs', luck: (i * 0.382) % 1, h: 0.6 + 0.3 * ((i * 0.618) % 1), wide: 1.2, top: ctx.heightAt(x, z) + TUB - 0.1 })));
   },
 };
