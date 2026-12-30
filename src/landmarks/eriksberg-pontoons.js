@@ -10,13 +10,14 @@ const FLOAT = 0.55; // m, a floating deck over the water
 const at = (...p) => Array.from({ length: p.length / 2 }, (_, i) => [p[2 * i], -p[2 * i + 1]]);
 /** Anticlockwise, as prism wants it. */
 const turned = (r) => (r.reduce((a, [x, y], i) => { const [u, v] = r[(i + 1) % r.length]; return a + x * v - u * y; }, 0) < 0 ? [...r].reverse() : r);
+/** The point `t` of the way from a to b. */
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const slab = (s, ring, top, side, floor) => s.prism(turned(ring), -0.6, top, side, floor);
 
 /** The breakwater's two edges, from west to east. */
 const NORTH = at(-2464.7, 285.1, -2446.9, 291.6, -2428, 293.9, -2409.5, 290.2, -2391.9, 281.8), SOUTH = at(-2466.3, 288.9, -2447.4, 295.6, -2427.8, 298, -2408.7, 294.1, -2390, 285.6);
 export const BREAKWATER = { name: 'Breakwater before Sannegårdshamnen', e: -2470, n: -286, afloat: true, build(s) {
-  const gap = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-  for (let i = 0; i < 4; i++) slab(s, [gap(NORTH[i], NORTH[i + 1], 0.012), gap(NORTH[i], NORTH[i + 1], 0.988), gap(SOUTH[i], SOUTH[i + 1], 0.988), gap(SOUTH[i], SOUTH[i + 1], 0.012)], FLOAT, SIDE, SLABS);
+  for (let i = 0; i < 4; i++) slab(s, [mix(NORTH[i], NORTH[i + 1], 0.012), mix(NORTH[i], NORTH[i + 1], 0.988), mix(SOUTH[i], SOUTH[i + 1], 0.988), mix(SOUTH[i], SOUTH[i + 1], 0.012)], FLOAT, SIDE, SLABS);
   return [];
 } };
 
@@ -24,13 +25,12 @@ export const BREAKWATER = { name: 'Breakwater before Sannegårdshamnen', e: -247
 export const PONTOONS = { name: 'Pontoons at Eriksberg', e: -2935, n: -690, afloat: true, build(s) {
   slab(s, at(-2950.1, 674.9, -2947.2, 673.8, -2928.7, 720.3, -2931.7, 721.6), FLOAT, SIDE, PALE);
   slab(s, at(-2937, 649.5, -2936.2, 651.3, -2890.6, 630.9, -2891.5, 628.8), FLOAT, SIDE, PALE);
-  gangway(s, [-2943.5, -651.8, DROP + 0.1], [-2936, -650.2 + 1.2, FLOAT + 0.05], 0.6);
+  gangway(s, [-2943.5, -651.8, DROP + 0.1], [-2935.4, -649.9, FLOAT + 0.05], 0.6);
   return [];
 } };
 
 /** The terrace on top is a pier to ride on (bridges/eriksberg-deck.js); here is what goes down from it to the water. */
 export const BASIN_STEPS = { name: 'Steps in the basin by the great crane', e: -3456, n: -778, afloat: true, build(s) {
-  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   /** Steps between two edges [x0, z0, x1, z1], the highest at `a`. */
   const steps = (a, b, n, from, to, side, floor) => {
     for (let i = 0; i < n; i++) { const p = mix(a, b, i / n), q = mix(a, b, (i + 1) / n); slab(s, at(p[0], p[1], p[2], p[3], q[2], q[3], q[0], q[1]), from + ((to - from) * i) / (n - 1), side, floor(i)); }

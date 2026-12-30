@@ -20,7 +20,11 @@ const penOf = (points) => {
   pen.prism = (ring, y0, y1) => ring.forEach(([x, y]) => note([[x, y, y0], [x, y, y1]]));
   return pen;
 };
-const points = [], hulls = ERIKSBERG_SHIPS.build(penOf(points));
+const points = [], pen = penOf(points), blocks = [];
+let place = [0, 0, 0];
+pen.at = (...a) => { place = a; };
+pen.prism = (ring) => blocks.push(ring.map(([u, v]) => { const [e, n, a] = place, c = Math.cos(a), k = Math.sin(a); return [e + u * c - v * k, n + u * k + v * c]; }));
+const hulls = ERIKSBERG_SHIPS.build(pen);
 check('nothing is drawn at a broken place', points.length > 5000 && points.every((p) => p.every(Number.isFinite)), `${points.length} points`);
 check('ten ships', hulls.length === 10, `${hulls.length}`);
 
@@ -36,6 +40,9 @@ for (const [i, hull] of hulls.entries()) {
 check('every hull lies in the water, in no house', !dry.length, dry.join(', ') || 'all ten');
 check('none lies in a jetty', !ashore.length, ashore.join(', ') || 'all ten');
 check('none lies in another, nor in the three-master', !together.length, together.join(', ') || 'all ten');
+
+const overboard = blocks.filter((b) => !b.every(([e, n]) => hulls.some((h) => pointInRing(e, n, flat(h)))));
+check('every house stands within its hull', blocks.length > 15 && !overboard.length, `${blocks.length}, over the side: ${overboard.map((b) => b[0].map(Math.round).join(' ')).join(', ') || 'none'}`);
 
 for (const { name, build } of [PONTOONS, BREAKWATER, BASIN_STEPS]) {
   const drawn = []; build(penOf(drawn));

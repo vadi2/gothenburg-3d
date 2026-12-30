@@ -2,7 +2,7 @@
 // the decks and what stands on them are read off the city's aerial photo of 2025 (CC0); five lie up to 2 m further out than there, clear of the map's jetties. Guesses: every height, the colours of the hulls, the rigs. No names on them.
 // Drawn with the sculptor of landmarks-river.js: u points to the bow, v to port, y up from the water. No three.js or ctx here.
 import { pointInRing } from '../core/geo.js';
-import { ANTIFOUL, BLACK, BUFF, CREAM, DARK, GREY, PLANK, STEEL, WOOD, funnel, hatch, house, hull, mast, ports, rails } from './ship-parts.js';
+import { ANTIFOUL, BLACK, CREAM, DARK, GREY, PLANK, STEEL, WOOD, funnel, hatch, house, hull, mast, ports, rails } from './ship-parts.js';
 
 const WHITE = '#e9e9e4', NAVY = '#27476e', AQUA = '#7fb0bb', SEA = '#53806a', MOSS = '#7d927a', TARP = '#4d7a70', HAZE = '#8f9a94', ROOF = '#1f5a4c', CANVAS = '#cfcab8', TAR = '#33302e', SHEET = '#8b8f88';
 const PANE = { hex: '#3f5a68', g: 1, lit: 0.35 };
@@ -24,7 +24,7 @@ const SHIPS = [
   return { ...ship, e: (x0 + x1) / 2, n: -(z0 + z1) / 2, angle: Math.atan2(z1 - z0, x0 - x1), half: Math.hypot(x0 - x1, z0 - z1) / 2 };
 });
 
-/** One model for them all; its middle is on the jetty between them, so that `heightAt` there is the quay's. */
+/** One model for them all. Its middle is in the water between the jetties, where the ground of the map is as high as the quay. */
 export const ERIKSBERG_SHIPS = { name: 'Ships at Eriksberg', e: -2875, n: -720, afloat: true, build: fleet };
 
 /** The two pontoons beside them, as eriksberg-pontoons.js draws them. */
@@ -37,7 +37,7 @@ export const byShips = (x, z) => x > -2960 && x < -2795 && z > 620 && z < 810 &&
 });
 
 function fleet(s) {
-  s.finish([WHITE, NAVY, AQUA, SEA, MOSS, HAZE, GREY, STEEL, DARK, BLACK, CREAM, TAR, ROOF, ANTIFOUL, BUFF, '#3f6350', '#33483f', '#5d7f6d', '#cfd3cc'], 0.42);
+  s.finish([WHITE, NAVY, AQUA, SEA, MOSS, HAZE, GREY, STEEL, DARK, BLACK, CREAM, TAR, ROOF, ANTIFOUL, '#3f6350', '#33483f', '#5d7f6d', '#cfd3cc'], 0.42);
   const solids = SHIPS.map(({ e, n, angle, half, beam, build, spec }) => {
     s.at(e, n, angle);
     const m = { s, L: half, B: beam / 2, glass: PANE, ...hull(s, half, beam / 2, spec) };
@@ -57,14 +57,14 @@ function stays({ s, L, side, rail }, u, t) {
 
 function yacht(m) {
   const { s, L, B, deck } = m, y = deck(0);
-  const a = house(m, -L * 0.88, L * 0.42, B * 0.8, y, 2.1, WHITE, WHITE, { nose: 1.6, step: 1.9 }), b = house(m, -L * 0.3, L * 0.22, B * 0.62, a, 1.9, WHITE, WHITE, { nose: 1.2, step: 1.4 });
+  const a = house(m, -L * 0.86, L * 0.42, B * 0.76, y, 2.1, WHITE, WHITE, { nose: 1.6, step: 1.9 }), b = house(m, -L * 0.3, L * 0.22, B * 0.62, a, 1.9, WHITE, WHITE, { nose: 1.2, step: 1.4 });
   s.beam([-L * 0.05, 0, b], [-L * 0.09, 0, b + 2.2], 0.09, 0.05, WHITE, 6); s.box(-L * 0.1, -L * 0.04, -0.9, 0.9, b + 1.2, b + 1.35, WHITE);
   rails(m, L * 0.4, L * 0.94, '#c9ccca', 1.8);
 }
 /** A coaster: bridge and engine aft, one long row of hatches, two derricks before the forecastle. */
 function cargo(m) {
   const { s, L, B, deck, rail } = m, y = deck(-L * 0.7);
-  const a = house(m, -L * 0.93, -L * 0.5, B * 0.82, y, 2.5, CREAM, CANVAS, { step: 2.2 }), b = house(m, -L * 0.72, -L * 0.48, B * 0.72, a, 2.4, CREAM, CANVAS, { step: 1.9 }), c = house(m, -L * 0.6, -L * 0.48, B * 0.8, b, 2.3, CREAM, WHITE, { step: 1.1 });
+  const a = house(m, -L * 0.86, -L * 0.5, B * 0.7, y, 2.5, CREAM, CANVAS, { step: 2.2 }), b = house(m, -L * 0.72, -L * 0.48, B * 0.72, a, 2.4, CREAM, CANVAS, { step: 1.9 }), c = house(m, -L * 0.6, -L * 0.48, B * 0.8, b, 2.3, CREAM, WHITE, { step: 1.1 });
   funnel(s, -L * 0.68, b, 4, 1.1, SEA, CREAM); mast(s, -L * 0.55, c, c + 5, CREAM);
   const N = 15, u0 = -L * 0.42, step = (L * 0.8) / N;
   s.box(u0, u0 + L * 0.8, -B * 0.55, B * 0.55, deck(0) - 0.1, deck(0) + 1.1, MOSS);
@@ -126,7 +126,7 @@ function tender(m) {
   const a = house(m, -L * 0.42, L * 0.06, B * 0.78, y, 2.4, WHITE, '#77706a', { step: 1.9 }), b = house(m, -L * 0.12, L * 0.05, B * 0.7, a, 2.2, WHITE, ROOF, { step: 1.1, nose: 1.2 });
   stays(m, -L * 0.05, mast(s, -L * 0.05, b, b + 6.5, CREAM)); funnel(s, -L * 0.24, a, 3, 0.8, SEA, WHITE);
   const edge = [-0.46, -0.6, -0.75, -0.88, -0.97].map((t) => [t * L, m.side(t * L) * 0.96]);
-  s.prism([...edge.map(([u, v]) => [u, v]), ...edge.reverse().map(([u, v]) => [u, -v])], aft, aft + 0.12, CANVAS, CANVAS);
+  s.prism([...edge, ...edge.reverse().map(([u, v]) => [u, -v])], aft, aft + 0.12, CANVAS, CANVAS);
   for (const [u, v] of edge) for (const d of [-1, 1]) s.beam([u, d * v * 0.96, deck(u)], [u, d * v * 0.96, aft], 0.05, 0.05, CREAM, 5);
   hatch(s, L * 0.24, L * 0.42, B * 0.36, deck(L * 0.3), SEA);
   s.beam([L * 0.62, 0, deck(L * 0.62)], [L * 0.62, 0, deck(L * 0.62) + 1.3], 0.7, 0.6, STEEL, 10, true); ports(m, -L * 0.5, L * 0.5, 2.6, 1.6);
