@@ -95,7 +95,7 @@ function build(soup, m, over, ground) {
       soup.below(ya - la, yb - lb);
     }
     soup.quad(...p(a, ya, -0.08), ...p(b, yb, -0.08), ...p(b, yb, WALL + 0.08), ...p(a, ya, WALL + 0.08), 'concrete');
-    for (const [y0, y1, t] of [[0, -0.22, -0.08]]) soup.quad(...p(a, ya + y1, t), ...p(b, yb + y1, t), ...p(b, yb + y0, t), ...p(a, ya + y0, t), 'concrete');
+    soup.quad(...p(a, ya - 0.22, -0.08), ...p(b, yb - 0.22, -0.08), ...p(b, yb, -0.08), ...p(a, ya, -0.08), 'concrete');
   }
   for (const u of [from, to]) soup.quad(...p(u, foot(u, 0), 0), ...p(u, foot(u, WALL), WALL), ...p(u, top(u), WALL), ...p(u, top(u), 0), 'concrete');
   if (over) return;

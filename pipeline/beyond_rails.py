@@ -112,7 +112,9 @@ def tracks(rows, segs):
             for cut in cuts:
                 for d in cut:
                     at.setdefault(round(d, 2), line.interpolate(d).coords[0])
-            keep, order = {round(d, 2) for cut in cuts for d in cut}, []
+            joints = {round(line.project(q), 2): q.coords[0] for k, other in enumerate(merged) if k != n for q in map(shapely.Point, (other.coords[0], other.coords[-1])) if line.distance(q) <= 1.5 * FINE}
+            at.update(joints)  # where another track begins or ends on this one, both have the same point: the trams change tracks there
+            keep, order = {round(d, 2) for cut in cuts for d in cut} | set(joints), []
             for d in sorted(at):  # without the jogs of a few centimetres where two ways meet
                 if d in keep or not order or d - order[-1] > JOG or d == max(at):
                     order.append(d)

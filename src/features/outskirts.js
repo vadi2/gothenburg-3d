@@ -778,6 +778,7 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
     const { pos, nor, lane, idx } = parts[kind === HEDGE ? hedgeTile(...line[0]) || (near ? 16 : 8) + eighth : eighth], first = pos.length;
     const from = level(line[0]), to = level(line[last]), rise = bridge ? riseOver(line, level, onTrack) : 0;
     if (rise) arched.push([]); // its edges, for far-bridges.js
+    const freeAt = ([x, z]) => (byHomes(x, z) ? lowLift(crosses, x, z) - kind * LOW.kind : 0.25 + Math.min(out(x, z) / 2000, 1) * 0.6 - kind * 0.015); // where two meet, the larger one lies on top; a bridge has that of its ends
     let along = 0, before = 0, pairs = null; // pairs: the last two corners of a street with paint, see paintPiece()
     line.forEach(([x, z], i) => {
       // Square to the street; at a corner, along the line that halves the angle.
@@ -795,8 +796,7 @@ export async function streetGeometries(ctx, data, cityEnd, drawnAt, normalAt, ou
         if (i === last) idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
         return;
       }
-      const free = byHomes(x, z) ? lowLift(crosses, x, z) - kind * LOW.kind : 0.25 + Math.min(out(x, z) / 2000, 1) * 0.6 - kind * 0.015; // where two meet, the larger one lies on top
-      const lift = meets ? ROAD_Y - 0.03 : free, k = pos.length / 3;
+      const lift = meets ? ROAD_Y - 0.03 : bridge ? freeAt(line[0]) + (freeAt(line[last]) - freeAt(line[0])) * i / last : freeAt([x, z]), k = pos.length / 3;
       normalAt(x, z, up);
       for (const side of [-1, 1]) {
         const y = bridge ? Math.max(level([x, z]), level([x + nx * side, z + nz * side]), from + (to - from) * i / last + 4 * rise * i / last * (1 - i / last)) : edgeHeight(drawnAt, x, z, nx * side, nz * side, half);

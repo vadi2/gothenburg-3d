@@ -84,6 +84,16 @@ try {
   check('the tracks go on below the station of Mölndal', drawn.station.every((n) => n > 1), drawn.station.join(', '));
   check('there is room below the viaduct in Biskopsgården', drawn.room.every((y) => y > 3), drawn.room.map((y) => y.toFixed(1)).join(', '));
   check('tracks lie on ballast below the bridges of streets', drawn.below.every((b) => b.far < 6 && b.kind === 0), drawn.below.map((b) => `${b.kind} (${b.far.toFixed(1)} m)`).join(', '));
+  // The tunnels have their mouths, and Mölndalsbron a deck on columns that one can ride over, with room for the trams below.
+  const built = await city.page.evaluate(() => {
+    const { ctx } = window.__game, { farTunnels: mouths = [], farBridges } = ctx.stats, deck = ctx.terrain.arched ?? [];
+    let climb = 0;
+    for (const p of deck) for (let i = 2; i < p.length; i += 2) climb = Math.max(climb, Math.abs(p[i][1] - p[i - 2][1]) / Math.hypot(p[i][0] - p[i - 2][0], p[i][2] - p[i - 2][2]));
+    const inside = mouths.filter(({ x, z, ux, uz }) => ctx.farRailAt(x + ux * 4, z + uz * 4) === undefined).length;
+    return { mouths: mouths.length, inside, decks: farBridges?.decks ?? [], columns: farBridges?.columns ?? 0, climb };
+  });
+  check('all six mouths of tunnels are there, the rails end in them', built.mouths === 6 && !built.inside, `${built.mouths}, ${built.inside} without rails`);
+  check('Mölndalsbron has its two decks on columns', built.decks.length === 2 && built.columns > 10 && built.climb < 0.08, `${built.decks.join(' and ')} m, ${built.columns} pairs, at most ${(built.climb * 100).toFixed(1)} % steep`);
   const errors = await city.errors();
   check('no errors', !errors.length, errors.join('; ') || 'none');
 } finally { await city.close(); }
