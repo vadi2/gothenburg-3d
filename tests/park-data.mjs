@@ -226,6 +226,8 @@ const OPEN = 0.5; // m to each side of a path's middle that no leaf reaches into
 const clipped = roseGardenHedges(), crossed = clipped.filter(({ x, z, rot, len, wide }) => [-0.5, 0, 0.5].some((side) => Array.from({ length: 11 }, (_, k) => (k / 10 - 0.5) * len)
   .some((t) => toPath(x + Math.sin(rot) * t + Math.cos(rot) * side * wide, z + Math.cos(rot) * t - Math.sin(rot) * side * wide) < OPEN)));
 check('No path runs through the hedges of the rose garden', gravelWays.length > 50 && clipped.length > 30 && !crossed.length, `${clipped.length}, ${crossed.map(({ x, z }) => `${x.toFixed(1)},${z.toFixed(1)}`)}`);
+const surveyedHere = readLayer('park-hedges').hedges.filter((h) => { for (let i = 0; i < h.length; i += 2) if (clipped.some((r) => r.len > 1.5 && Math.abs((h[i] / 10 - r.x) * Math.cos(r.rot) + (h[i + 1] / 10 + r.z) * Math.sin(r.rot)) < 1.2 && Math.hypot(h[i] / 10 - r.x, h[i + 1] / 10 + r.z) < r.len / 2 + 1)) return true; return false; });
+check('The small garden has its hedge once', !surveyedHere.length, `${surveyedHere.length} of the survey (GROWN in pipeline/cemetery_hedges.py)`);
 const trodden = BEDS.filter(({ x, z, a }) => toPath(x, z, true) < a || !landuse.some((l) => l.c === 'grass' && on(10 * x, -10 * z, l)));
 check('The flower beds lie on lawns, beside the paths', BEDS.length === 34 && !trodden.length, `${BEDS.length}, ${trodden.map(({ x, z }) => `${x.toFixed(1)},${z.toFixed(1)}`)}`);
 const soils = landuse.filter((l) => l.c === 'flowerbed' && l.new && l.r[0][0] > 5400 && l.r[0][0] < 6300 && l.r[0][1] < -350 && l.r[0][1] > -1200).map((l) => flatToXZArray(l.r[0]));

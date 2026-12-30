@@ -24,6 +24,7 @@ import { overLamplight } from '../core/over-lamplight.js';
 import { flatToXZArray, pooled, pointInRing, ringBounds, distSqToSegment, rng } from '../core/geo.js';
 import { alsoWalked, dividedPath, roadWidth } from '../core/road-width.js';
 import { Grid } from '../core/spatial.js';
+import { BEDS } from '../yards/park.js';
 
 const RADIUS = 190, KEEP = 60;       // spawn radius; extra distance before people are dropped (m)
 const CELL = 40;                     // population cell (m)
@@ -284,6 +285,11 @@ export default {
       for (const l of landuse) if (NO_RUGS.has(l.c)) {
         const rings = l.r.map(flatToXZArray), b = ringBounds(rings[0]);
         hard.insert({ rings }, b.minx, b.minz, b.maxx, b.maxz);
+      }
+      for (const { x, z, a, b, turn } of BEDS) { // the flower beds of Trädgårdsföreningen are not in that layer; half a rug more all round
+        const s = Math.sin(turn), c = Math.cos(turn), far = a + 0.6;
+        const ring = Array.from({ length: 10 }, (_, i) => [Math.cos(i * Math.PI / 5) * far, Math.sin(i * Math.PI / 5) * (b + 0.6)]).flatMap(([u, v]) => [x + s * u + c * v, z - c * u + s * v]);
+        hard.insert({ rings: [ring] }, x - far, z - far, x + far, z + far);
       }
       yield;
       for (const l of landuse) if (PARKS.has(l.c)) { addPark(l); yield; }
