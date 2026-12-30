@@ -16,6 +16,7 @@ export const TRADES = {
   'Södra Allégatan/Husargatan': HAGA, 'Sprängkullsgatan 1': HAGA, 'Sprängkullsgatan 7-13': HAGA,
   'Stora Saluhallen': ['livs', 'bageri', 'kafe', 'blommor', 'livs', 'restaurang'],
   'Centrumhuset': TOWN, 'Corner house on Magasinsgatan': TOWN, 'Stable on Magasinsgatan': ['kafe', 'mode', 'jarn'], 'Hertziahuset': WORK, 'Sveahuset': WORK, 'Hotel Eggers': STAY, 'Göta Källare': ['hotell', 'restaurang', 'bar'], 'Hotel at Kungstorget': STAY,
+  'Hernhutaren': ['mode'], 'Kochska huset': EAT, 'Strömshuset': TOWN, 'Södra Hamngatan 45': TOWN, 'Palacehuset': TOWN, 'Merkurhuset, the new part': WORK, 'Hästkvarnen, offices': WORK, 'Sidenvävaren': LOCAL,
   'Vasaplatsen 1': LOCAL, 'Vasaplatsen 3': LOCAL, 'Vasaplatsen 6': LOCAL, 'Tomtehuset': LOCAL,
   'Vasagatan, corner house with the dome': LOCAL, 'Vasagatan, brick corner house with dark eaves': LOCAL,
   'Haga, long brick house on Linnégatan': LOCAL, 'Haga, corner house with two turrets': LOCAL, 'Järntorget, brown brick corner house': EAT, 'Fjärde Långgatan, house with the spire': LOCAL, 'Första Långgatan, corner house with the round tower': LOCAL,

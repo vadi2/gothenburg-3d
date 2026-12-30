@@ -12,8 +12,8 @@ import { counter } from './haga-dragonen.js';
 import { corbels } from './masonry.js';
 import { shrub } from './planters.js';
 
-const BEIGE = paint('#c2b9a3', 'ochre'), CUT = paint('#c9c0aa', 0), JOINT = paint('#a49b86', 0), WHITE = paint('#dcdad3', 'ochre'), CHALK = paint('#e0ded8', 0), LINE = paint('#c3c1bb', 0);
-const RED = paint('#7d2f38', 'roofing'), SEAM = paint('#6b2831', 0), WINE = paint('#2f1b22', 0), CLARET = paint('#6a2630', 0), LEAF = paint('#3d1a22', 0), FOOT = paint('#a69c97', 'step'), DECK = paint('#9a8f84', 'paving');
+const BEIGE = paint('#b4afa4', 'ochre'), CUT = paint('#bbb6aa', 0), JOINT = paint('#979286', 0), WHITE = paint('#dcdad3', 'ochre'), CHALK = paint('#e0ded8', 0), LINE = paint('#c3c1bb', 0);
+const RED = paint('#7a4c4a', 'roofing'), SEAM = paint('#65383a', 0), WINE = paint('#2f1b22', 0), CLARET = paint('#63343a', 0), LEAF = paint('#3d1a22', 0), FOOT = paint('#a69c97', 'step'), DECK = paint('#9a8f84', 'paving');
 const SKY = paint('#5d6f7a', 'pane'), GLOBE = paint('#f0dfba', 'paneLit'), IRON = paint('#232224', 0), PIPE = paint('#d4d2cc', 0), YARD = paint('#cfcabd', 'ochre'), BOX = paint('#6f6154', 'wood');
 
 const PARTY = 19.68, EAST = 44.08, BACK = 25.7, V0 = 19.66, V1 = 30.91; // between white and beige; the far end; where Vallgatan's house begins; its sides
