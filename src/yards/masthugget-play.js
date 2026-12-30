@@ -1,6 +1,7 @@
 // Four playgrounds in Masthugget and Majorna and the garden on the terrace behind Bangatan's long brown house (T39), after the city's aerial photo of 2025 (CC0), to about half a metre.
 // Seen from above only: which sort a thing on the sand is, is often a guess.
 import { placesOf } from './skar-play.js';
+import { FERRY_GROUND } from './majorna-ferry.js';
 import { FREIGHT_GROUND } from './majorna-freight.js';
 import { NURSERY_YARD_GROUND, NURSERY_YARD_KEPT, nurseryYardPlay } from './majorna-nurseries.js';
 import { SCHOOL_YARD_GROUND, SCHOOL_YARD_KEPT, schoolYardPlay } from './majorna-school-yards.js';
@@ -31,7 +32,7 @@ export const MASTHUGGET_PLAY_GROUND = [
   ['mint', [[-1637.4, 1399.4], [-1632.4, 1399], [-1631.4, 1410], [-1637, 1417], [-1646, 1417.4], [-1646, 1409.4], [-1637.4, 1409]]],
   // the terrace behind Bangatan
   ['asphalt', [[-1840.6, 1193], [-1822.4, 1191], [-1820.6, 1206], [-1819, 1226], [-1814, 1240], [-1811.6, 1262], [-1824, 1267.6]]],
-  ...SCHOOL_YARD_GROUND, ...NURSERY_YARD_GROUND, ...FREIGHT_GROUND, // the freight quay
+  ...SCHOOL_YARD_GROUND, ...NURSERY_YARD_GROUND, ...FERRY_GROUND, ...FREIGHT_GROUND, // by the ferry, and the freight quay
 ];
 
 /** What the invented bushes and people keep out of. */

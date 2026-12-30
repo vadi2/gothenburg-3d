@@ -176,7 +176,8 @@ const results = [], again = [], room = freeMemory() - 1 || Infinity; // GB for t
 /** Runs these tests, `jobs` at a time. The first job has the shared city. */
 async function runAll(names) {
   const queue = names.flatMap((test) => Array.from({ length: PARTS[test] ?? 1 }, (_, i) => ({ test, part: i + 1, parts: PARTS[test] ?? 1 })));
-  queue.sort((a, b) => seconds(b.test) - seconds(a.test));
+  const first = (t) => PAINTERS.includes(t) * 1000 + seconds(t); // those that must not run side by side would be left over at the end
+  queue.sort((a, b) => first(b.test) - first(a.test));
   const drawing = queue.filter(({ test }) => DRAW.includes(test)), plain = queue.filter(({ test }) => SHARE.includes(test) && !DRAW.includes(test)), others = queue.filter(({ test }) => !SHARE.includes(test));
   const done = (result) => (full && result.memory ? again : results).push(result); // CI stays strict: there the memory is part of the test
   let painting = 0, busy = 0, taken = 0, wanted = 0; // painting: PAINTERS that run and cities that load. busy: tests that run and cities that load. GB: by what runs, and by a city that waits for its turn, before which nothing else starts
