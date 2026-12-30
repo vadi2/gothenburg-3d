@@ -1,84 +1,12 @@
-// The two big houses where Hisingsbron lands. Platinan (2022): offices and a hotel of glass, with boxes that shift over each other at the
-// south-west corner. Kaj 16: offices in a grid of pale timber with two roofs that rise like sails, cladding on in the summer of
-// 2026 and open in 2027; drawn as closed, without cranes. Shapes, floors and colours read off photos; heights from their perspective.
+// Kaj 16, where Hisingsbron lands: offices in a grid of pale timber with two roofs that rise like sails, cladding on in the summer of 2026 and open in 2027;
+// drawn as closed, without cranes. Shapes, floors and colours read off photos; heights from their perspective. Platinan across the street: platinan.js.
 import { paint } from '../../core/landmark-kit.js';
 import { hash01 } from '../../core/geo.js';
 import { ROOM, UNLIT } from './facade.js';
-import { GRAVEL, sedum, terrace } from './roof-garden.js';
-import { BLIND, SEAM, STEEL, flatRoof, onWall } from './on-wall.js';
+import { SEAM, onWall, wallOf } from './on-wall.js';
 
 const flat = (hex) => paint(hex, 0), pane = (hex) => paint(hex, 'pane');
 const UP = [0, 1, 0], DOWN = [0, -1, 0];
-/** Wall from a to b that looks away from the point `from`. */
-function wallOf(a, b, from) {
-  const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / len, (a[0] - b[0]) / len];
-  const s = (a[0] - from[0]) * n[0] + (a[1] - from[1]) * n[1] < 0 ? -1 : 1;
-  return { a, b, len, n: [n[0] * s, n[1] * s] };
-}
-
-/** Local frame: +z along the long sides to the south, +x to the east, the middle of the block at 0, 0. */
-function platinan(p, f) {
-  const X = 32.45, N = -51.4, S = 51.2, IN = 36.2, H = 4.1, y = (k) => (k ? 7 + (k - 1) * H : 0);
-  const FRIT = paint('#8fa5b0', 'enamel'), EDGE = flat('#c3cdd1'), FIN = flat('#8d9ea8'), SOFFIT = flat('#c9cecd'), LINE = flat('#7d8382'), CONCRETE = paint('#a59f90', 'concrete'), TOP = flat('#c3cacb');
-  const CLEAR = ['#1c2a32', '#263740', '#12202a'].map(pane), OFFICE = ['#22323b', '#17262f'].map((hex) => paint(hex, 'paneRoom')); // clear glass: dark by day, each room a little different
-  let seed = 11;
-  /** A glass front over floors k0 to k1: clear glass behind fins, a fritted strip over each floor, and a glass parapet. */
-  const skin = (a, b, from, k0, k1, { parapet = true, dark = false } = {}) => {
-    const w = onWall(f, wallOf(a, b, from), 0, seed++), n = Math.max(1, Math.round(w.len / 2.7)), s = w.len / n;
-    for (let k = k0; k < k1; k++) {
-      const y0 = y(k) + (k ? 0.75 : 0), y1 = y(k + 1) - 0.45;
-      for (let i = 0; i < n; i++) {
-        const h = hash01(seed * 977 + k * 131 + i * 17), office = hash01(seed * 31 + k * 7 + (i >> 2)) < 0.5; // rooms are lit in groups
-        w.quad(!dark && h < 0.05 ? BLIND : office ? OFFICE[(i >> 2) % 2] : CLEAR[Math.floor(h * 60) % 3], s * i, s * (i + 1), y0, y1);
-      }
-      if (k) w.quad(dark ? STEEL : FRIT, 0, w.len, y(k), y0, 0.02);
-      if (k + 1 < k1 || !parapet) w.quad(dark ? STEEL : FRIT, 0, w.len, y1, y(k + 1), 0.02);
-      if (k) w.quad(EDGE, 0, w.len, y(k) - 0.07, y(k) + 0.07, 0.14);
-    }
-    const top = y(k1) + (parapet ? 1.2 : 0), low = y(k0);
-    if (parapet) { w.quad(FRIT, 0, w.len, y(k1) - 0.45, top, 0.02); w.quad(EDGE, 0, w.len, y(k1) - 0.07, y(k1) + 0.07, 0.14); w.box(EDGE, 0, w.len, top, top + 0.06, -0.1, 0.36); }
-    for (let i = 0, m = n * 2; i <= m; i++) { // fins of glass, seen from the front as a thin line and from the side as a pale blade
-      const t = (w.len * i) / m, d = dark ? 0.12 : 0.24;
-      w.quad(FIN, t - 0.03, t + 0.03, low, top, d);
-      for (const [q, e] of [[-0.03, -1], [0.03, 1]]) (f.fine ?? f).quad(FIN, w.P(t + q, low, 0), w.P(t + q, low, d), w.P(t + q, top, d), w.P(t + q, top, 0), [((b[0] - a[0]) / w.len) * e, 0, ((b[1] - a[1]) / w.len) * e]);
-    }
-  };
-  const roof = (x0, x1, z0, z1, k, busy = 1, taken = null, deck = GRAVEL) => flatRoof(p, f, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y(k) + 1.2, { up: 1.2, edge: 0.12, coping: TOP, inside: TOP, busy, taken, deck });
-  /** Plants on such a roof, a step in from its edges. */
-  const green = (x0, x1, z0, z1, k, free) => sedum(f, [x0 + 0.9, x1 - 0.9, z0 + 0.9, z1 - 0.9], y(k), { free, seed: seed++ });
-  /** Underside of a box: grey sheets with dark joints, and a lighter rim. */
-  const soffit = (x0, x1, z0, z1, k) => {
-    const h = y(k) - 0.05, sheet = (hex, a, b, c, d, dy) => f.quad(hex, [a, h - dy, c], [b, h - dy, c], [b, h - dy, d], [a, h - dy, d], DOWN);
-    sheet(SOFFIT, x0, x1, z0, z1, 0);
-    for (let x = x0 + 2.4; x < x1 - 0.5; x += 2.4) sheet(LINE, x - 0.025, x + 0.025, z0, z1, 0.01);
-    for (let z = z1 - 1.2; z > z0; z -= 1.2) sheet(LINE, x0, x1, z - 0.02, z + 0.02, 0.01);
-    sheet(EDGE, x0, x1, z1 - 0.35, z1, 0.02); sheet(EDGE, x0, x0 + 0.35, z0, z1, 0.02);
-  };
-  const c = [10, 0]; // a point inside
-  // The slab along the bridge ramp: eight floors over a tall ground floor, and one more set back
-  skin([-X, N], [-X, IN], c, 0, 9); skin([-X, N], [-14, N], c, 0, 9); skin([-14, N], [-14, IN], [-20, 0], 7, 9);
-  roof(-X, -14, N, IN, 9, 0.6, [-31, -45, -16, -45, -16, 34, -31, 34]);
-  const t0 = [-29.6, -40], t1 = [-17, 33], m = [-23, 0];
-  skin(t0, [t0[0], t1[1]], m, 9, 10); skin([t0[0], t1[1]], t1, m, 9, 10); skin(t1, [t1[0], t0[1]], m, 9, 10); skin([t1[0], t0[1]], t0, m, 9, 10); roof(t0[0], t1[0], t0[1], t1[1], 10);
-  green(-X, -14, N, IN, 9, [[-30.2, -40.6, -16.4, -40.6, -16.4, 33.6, -30.2, 33.6]]); green(t0[0], t1[0], t0[1], t1[1], 10);
-  // The block behind it, two floors lower, with a set-back top of its own and a terrace to the south
-  skin([-14, N], [X, N], c, 0, 7); skin([X, N], [X, 47], c, 0, 7); skin([X, 47], [X, S], c, 0, 5); skin([-12, 47], [X, 47], c, 5, 7); skin([4, S], [X, S], c, 0, 5); skin([-12, IN], [-12, 47], c, 5, 7);
-  roof(-14, X, N, 47, 7, 1, [6, -34, 28, -34, 28, 34, X, 34, X, 47, -14, 47, -14, 33, 6, 33]); roof(4, X, 46.9, S, 5, 0); green(4, X, 46.9, S, 5); soffit(-12, 4, IN, 47, 5);
-  const q = [16, 0]; skin([8, -32], [8, 32], q, 7, 8); skin([8, 32], [26, 32], q, 7, 8); skin([26, 32], [26, -32], q, 7, 8); skin([26, -32], [8, -32], q, 7, 8); roof(8, 26, -32, 32, 8);
-  const deck = [-11, 31.4, 34.6, 45.8]; green(-14, X, N, 47, 7, [[7, -33, 27, -33, 27, 33, 7, 33], [deck[0] - 0.5, deck[2] - 0.5, X, deck[2] - 0.5, X, 47, deck[0] - 0.5, 47]]); green(8, 26, -32, 32, 8);
-  terrace(p, f, deck, y(7), 5);
-  skin([35, -37.4], [35, -11.3], c, 0, 1); skin([X, -37.4], [35, -37.4], c, 0, 1); skin([X, -11.3], [35, -11.3], [33, -20], 0, 1); roof(X, 35, -37.4, -11.3, 1, 0); // entrance to the east
-  // The open corner: dark glass well back from the street, and boxes of two floors that hang over it
-  skin([-X, IN], [-14, IN], c, 0, 9, { dark: true, parapet: false }); skin([-14, IN], [4, IN], c, 0, 5, { dark: true, parapet: false }); skin([4, IN], [4, S], [20, 40], 0, 5, { dark: true, parapet: false });
-  for (const [x0, x1, z1, k] of [[-X, -10, S, 1], [-X, -10, S, 4], [-X, -17, 47, 7], [-8, 4, S - 0.02, 2]]) {
-    const o = [(x0 + x1) / 2, IN];
-    if (x0 === -X) skin([x0, IN], [x0, z1], o, k, k + 2); else skin([x0, IN], [x0, z1], o, k, k + 2);
-    skin([x0, z1], [x1, z1], o, k, k + 2); if (x1 < 4) skin([x1, z1], [x1, IN], o, k, k + 2);
-    soffit(x0, x1, IN, z1, k); roof(x0, x1, IN, z1, k + 2, 0); green(x0, x1, IN, z1, k + 2);
-  }
-  for (const [x, z] of [[-22, 46], [-12, 47.5]]) p.box(0.8, y(1) + 1.5, 0.8, CONCRETE, x, y(1) / 2 - 0.75, z);
-  for (const e of [[-X, N, -X, IN], [-14, N, X, N], [X, N, X, S], [4, S, X, S]]) { const w = onWall(f, wallOf(e.slice(0, 2), e.slice(2), c), 0, 1); w.quad(STEEL, 0, w.len, -1.5, 0.25, 0.36); } // plinth on sloping ground
-}
 
 /** Local frame: metres from the block's north corner; the sides are not square to each other. */
 const KAJ = { at: [192, -768], n: [202.3, -815.4], e: [236.8, -762.7], w: [148.4, -767.3], s: [179.2, -721.8] };
@@ -152,6 +80,5 @@ function kaj16(p, f) {
 }
 
 export default [
-  { name: 'Platinan', at: [251, -690], origin: [251.5, -685.9], heading: 34.2, door: [-22, 50], fine: true, build: platinan },
   { name: 'Kaj 16', at: [192, -768], origin: KAJ.at, heading: 0, door: [0, 0], gone: [[164, -799]], fine: true, build: kaj16 },
 ];

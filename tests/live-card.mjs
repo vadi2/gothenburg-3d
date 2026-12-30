@@ -378,7 +378,7 @@ async function pins() {
   const placed = (id, title, age, x, z) => { const u = saved(id, 'T07', title, age); return { ...u, pictures: [{ ...u.pictures[0], ...(x === undefined ? {} : { at: { x, z } }) }] }; };
   const updates = [placed(18, 'Not here yet', 10, 130, 0), placed(17, EVIL, 40, 0, 0), placed(16, 'Doors', 90, 8, 5), placed(15, 'No place', 95), placed(14, 'Windows', 100, -200, 60), placed(13, 'Yesterday', 1500, -100, 200),
     ...Array.from({ length: 20 }, (_, i) => placed(i + 40, `Far ${i}`, 1 + i / 10, 3000 + 300 * i, 0))];
-  const { page, asked, errors, answers, load } = await visit({ saves: { ...copy, updates, at: now }, closed: [], only: 'roads,change-pins' });
+  const { page, asked, errors, answers, load } = await visit({ saves: { ...copy, updates, at: now }, closed: [], only: 'roads,change-pins,ride-there' });
   const onScreen = page.locator('#change-pins .pin:visible'), panel = page.locator('#change-pins .panel');
   await page.waitForSelector('#change-pins .pin', { state: 'visible' });
   await page.evaluate(() => { Object.assign(window.__game.ctx.fly, { dist: 650, yaw: 0, still: true }); });
@@ -465,6 +465,17 @@ async function pins() {
   check('"Ride there" by bike, whatever was chosen before', await page.evaluate(() => !window.__game.player.walking));
   const far = await page.evaluate(() => Math.hypot(window.__game.player.position.x - 8, window.__game.player.position.z - 5));
   check('"Ride there" lands on a street close by', far < 120, far);
+  // The same from updates.html, opened from this tab: it changes only the end of the address.
+  const [sx, sz] = await page.evaluate(() => { window.__loaded = 1; const r = window.__game.ctx.nearestRoad(-1500, 2500, 800), at = [Math.round(r.x + 12), Math.round(r.z + 12)]; location.hash = `#ride=${at}`; return at; });
+  await page.waitForFunction(([x, z]) => { const { ctx, player } = window.__game; return ctx.mode === 'ride' && !ctx.loading.active && Math.hypot(player.position.x - x, player.position.z - z) < 120; }, [sx, sz], { timeout: 60_000 });
+  const turnedOff = await page.evaluate(([x, z]) => { const { player: p } = window.__game, dx = x - p.position.x, dz = z - p.position.z; return Math.hypot(dx, dz) < 4 ? 0 : Math.abs(Math.sin((p.heading + p.look.yaw - Math.atan2(dx, dz)) / 2)); }, [sx, sz]);
+  check('from the page: on in this game, looking at the place', turnedOff < 0.02 && await page.evaluate(() => window.__loaded === 1 && !location.hash), turnedOff);
+  const aside = await page.evaluate(() => Math.abs(window.__game.player.look.yaw));
+  check('which lies ahead at an angle, not straight across the street', aside < 1.2, aside);
+  // Asked for while another landing is still on its way, and on foot.
+  await page.evaluate(([x, z]) => { const { ctx, player } = window.__game; player.walk(true); ctx.land(600, 300, true); location.hash = `#ride=${x},${z}`; }, [sx, sz]);
+  await page.waitForFunction(([x, z]) => { const { ctx, player } = window.__game; return !ctx.loading.active && Math.hypot(player.position.x - x, player.position.z - z) < 120; }, [sx, sz], { timeout: 60_000 }).catch(() => {});
+  same('asked for while another landing is on its way: there, by bike', await page.evaluate(([x, z]) => { const { player: p } = window.__game; return [Math.hypot(p.position.x - x, p.position.z - z) < 120, p.walking]; }, [sx, sz]), [true, false]);
   check('no pins while riding', !(await page.locator('#change-pins').isVisible()));
   const before = asked.length;
   await later(page, 10);
@@ -683,7 +694,7 @@ async function pins() {
     same(`${device}: no errors (step by step)`, wrong, []);
     await tour.context().close();
   }
-  const { page: soon } = await visit({ saves: { ...copy, updates: [placed(30, 'A', 10, 60, 0), placed(29, 'B', 20, 900, 0), placed(28, 'Old', 90, 0, 0)], at: now }, closed: [], only: 'roads,change-pins' });
+  const { page: soon } = await visit({ saves: { ...copy, updates: [placed(30, 'A', 10, 60, 0), placed(29, 'B', 20, 900, 0)], at: now }, closed: [], only: 'roads,change-pins' });
   const ahead = async () => { await soon.locator('#change-pins .go').click(); await played(soon, 3); return [await soon.locator('#change-pins .panel h2').textContent(), await soon.locator('#change-pins .panel em').count(), await soon.locator('#change-pins .go').textContent()]; };
   await soon.waitForSelector('#change-pins .go', { state: 'visible' });
   await soon.evaluate(() => { window.__game.ctx.fly.target.set(3000, 0, 0); document.querySelector('#change-pins .go').click(); });
@@ -692,8 +703,13 @@ async function pins() {
   await soon.evaluate(() => document.querySelector('canvas').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))); // the start of a drag
   await played(soon, 1);
   same('stopped on the way: nothing was shown yet', [await soon.locator('#change-pins .panel').isVisible(), await soon.locator('#change-pins .go').getAttribute('aria-label')], [false, 'Show the newest one']);
-  same('all of the last hour in the next version: through these, and each says so', [await ahead(), await ahead()], [['A', 1, 'Next (1 of 2)'], ['B', 1, 'Next (2 of 2)']]);
+  same('all of them in the next version: through these, and each says so', [await ahead(), await ahead()], [['A', 1, 'Next (1 of 2)'], ['B', 1, 'Next (2 of 2)']]);
   await soon.context().close();
+  const { page: seen } = await visit({ saves: { ...copy, updates: [placed(30, 'A', 10, 60, 0), placed(29, 'B', 20, 900, 0), placed(28, 'Old', 90, 900, 900)], at: now }, closed: [], only: 'roads,change-pins' });
+  await seen.waitForSelector('#change-pins .go', { state: 'visible' });
+  await seen.locator('#change-pins .go').click(); await played(seen, 3);
+  same('an earlier one that can be seen comes before those in the next version', [await seen.locator('#change-pins .panel h2').textContent(), await seen.locator('#change-pins .panel em').count()], ['Old', 0]);
+  await seen.context().close();
   // A phone held sideways: Show brings the pin to the middle, and the line at its longest must not lie there.
   const { page: low } = await visit({ saves: { ...copy, updates: [placed(18, 'Next', 10, 500, 0)], at: now }, closed: [], only: 'roads,live-card,change-pins,touch-controls', viewport: { width: 667, height: 360 }, hasTouch: true, isMobile: true });
   await low.waitForSelector('#change-pins .note', { state: 'visible' });
