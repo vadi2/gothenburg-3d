@@ -63,8 +63,9 @@ function* build(ctx, buildings) {
   for (let i = 0; i < heads.length; i += 3) take(lit, heads[i], heads[i + 2]);
   yield;
   const poles = ctx.posts.find((p) => p.kind === 'mast')?.items ?? [], lamps = [];
-  for (const { w, kerb } of ctx.platforms) {
+  for (const { w, kerb, train } of ctx.platforms) {
     yield;
+    if (train) continue; // lit by train-platforms.js
     const q = kerb[kerb.length >> 1], x = q.x + (q.rx * w) / 2, z = q.z + (q.rz * w) / 2;
     if (near(lit, x, z, DARK)) continue;
     let pole = null, l = POLE;

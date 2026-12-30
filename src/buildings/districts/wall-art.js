@@ -42,6 +42,8 @@ import { WORKS } from './grimmered-works-art.js';
 import { RYA } from './rya-art.js';
 import { GODHEM } from './godhems-art.js';
 import { BORGEN } from './borgen-art.js';
+import { FIXFABRIKEN } from './fixfabriken-art.js';
+import { SPANJOLETTEN } from './spanjoletten-art.js';
 import { MAJNABBE } from './majnabbe-art.js';
 import { KARL_GUSTAV } from './karl-gustavsgatan-art.js';
 import { PARKING } from './parking-art.js';
@@ -129,7 +131,7 @@ const KINDS = {
       paint(c); const r = R * 0.2; quad([[u - r, y], [u, y - r], [u + r, y], [u, y + r]], out + 0.0012);
     }
   },
-  ...BAGAREGARDEN, ...SKF, ...MARGARINE, ...ANAS, ...KVILLETORGET, ...SVANGATAN, ...RENEN, ...BANERS, ...GARDA, ...OLSKROKEN, ...GODHEM, ...BORGEN, ...PARKING, ...MAJNABBE, ...JAKOBSDAL,
+  ...BAGAREGARDEN, ...SKF, ...MARGARINE, ...ANAS, ...KVILLETORGET, ...SVANGATAN, ...RENEN, ...BANERS, ...GARDA, ...OLSKROKEN, ...GODHEM, ...BORGEN, ...FIXFABRIKEN, ...SPANJOLETTEN, ...PARKING, ...MAJNABBE, ...JAKOBSDAL,
   ...FRISKVADER,
   /** Straight flight of steel up along the wall to a door on the first floor. */
   stair({ paint, flat, quad, box }, { hex }, { L, eaves, floors }) {

@@ -10,7 +10,6 @@
 #ferry-panel kbd { font: 700 13px/21px var(--type); min-width: 21px; padding: 0 5px; box-sizing: border-box; text-align: center; color: #0e1c28; background: #fff; }
 @media (max-width: 1240px) { #ferry-panel { top: calc(20px + var(--menu, 40px)); } }
 html.touch #ferry-panel { top: calc(14px + var(--menu, 40px)); font-size: 14px; }
-@media (max-width: 640px) { html.touch #ferry-panel { top: calc(62px + var(--menu, 40px)); } } /* the clock waits above it (sky-controls.js) */
 html.touch #ferry-panel p { font-size: 16px; }
 html.touch #ferry-panel button { min-height: 44px; margin-bottom: -6px; }
 html.touch #ferry-panel kbd { display: none; }
