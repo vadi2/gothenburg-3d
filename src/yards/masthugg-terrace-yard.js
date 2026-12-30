@@ -19,17 +19,19 @@ const APRON = [[-1617.6, 1128.4], [-1612, 1140.8], at(NORTH, 0, 1), at(NORTH, 38
   [-1573.6, 1130.4], [-1580, 1130.4], [-1584.4, 1132.2], [-1590, 1136.6], [-1590.4, 1139.4], [-1587.4, 1145.4], [-1579.2, 1162.2], [-1583, 1160.6], [-1587.8, 1151], [-1592.4, 1140.6], [-1603, 1143.6], [-1605.8, 1147.6], [-1609.6, 1149.4], [-1619.6, 1130.6]];
 
 // West of the pitch: paving with three square beds in low walls and a row of shrubs at its southern edge.
-const PLACE = [[-1637.4, 1176.4], [-1635.6, 1180.4], [-1632.5, 1183.6], [-1630, 1190], [-1625.8, 1195], [-1621.6, 1203], [-1618.6, 1215.6], [-1618.8, 1219.8], [-1626.6, 1223.4], [-1633.2, 1211.4], [-1636.4, 1208.8], [-1644.2, 1197], [-1641.2, 1195.3], [-1643.2, 1190.8], [-1638.2, 1188.3], [-1640.4, 1183.3], [-1635.6, 1180.8]];
+// In two parts that meet at z 1200.5: pitches.js draws the ground in squares of 1200 m by the first corner of each ring, and a bed is only sure to be seen on paving of its own square.
+const PLACE_NORTH = [[-1637.4, 1176.4], [-1635.6, 1180.4], [-1632.5, 1183.6], [-1630, 1190], [-1625.8, 1195], [-1622.9, 1200.5], [-1641.9, 1200.5], [-1644.2, 1197], [-1641.2, 1195.3], [-1643.2, 1190.8], [-1638.2, 1188.3], [-1640.4, 1183.3], [-1635.6, 1180.8]];
+const PLACE_SOUTH = [[-1622.9, 1200.5], [-1621.6, 1203], [-1618.6, 1215.6], [-1618.8, 1219.8], [-1626.6, 1223.4], [-1633.2, 1211.4], [-1636.4, 1208.8], [-1641.9, 1200.5]];
 const SQUARES = [[-1638.3, 1198.3], [-1628.1, 1198.9], [-1628.2, 1205.6]].map(([x, z]) => [[-1, -0.1], [0.1, -1], [1, 0.1], [-0.1, 1]].map(([a, b]) => [x + 1.35 * a, z + 1.35 * b]));
 const ROW = [[-1633, 1212.2], [-1631, 1211.4], [-1627, 1220], [-1628.8, 1220.8]];
 
 /** For BESIDE in features/pitches.js; the later is seen. */
 export const TERRACE_YARD_GROUND = [
-  ['yardstone', APRON], ['yardstone', PLACE, null, OVER_ASPHALT], ['scrubgreen', MIDDLE], ['scrubgreen', SLOPE], ['court', SEAT],
+  ['yardstone', APRON], ['yardstone', PLACE_NORTH, null, OVER_ASPHALT], ['yardstone', PLACE_SOUTH, null, OVER_ASPHALT], ['scrubgreen', MIDDLE], ['scrubgreen', SLOPE], ['court', SEAT],
   ...[...WALL_BEDS.map(bed), WEST_BED].map((ring) => ['mud', ring]), ...[...SQUARES, ROW].map((ring) => ['mud', ring, null, OVER_ASPHALT]),
 ];
 /** Nothing is planted there by chance, and nobody stands in the beds. */
-export const TERRACE_YARD_KEPT = [APRON, MIDDLE, WEST_BED, SLOPE, PLACE, ...WALL_BEDS.map(bed)];
+export const TERRACE_YARD_KEPT = [APRON, MIDDLE, WEST_BED, SLOPE, PLACE_NORTH, PLACE_SOUTH, ...WALL_BEDS.map(bed)];
 
 /** Low shrubs in the beds at the walls, for place.js (as GARDEN_ROWS): in short pieces, for it leaves out what stands before a door. */
 export const TERRACE_WALL_ROWS = WALL_BEDS.flatMap(([wall, from, to]) => {
