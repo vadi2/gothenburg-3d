@@ -19,16 +19,16 @@ const hall = (s0, s1, deep, v0, n, skins) => RIDGES.flatMap((t, i) => {
   ];
 }).concat(piece(s0 + 0.4, s1 - 0.4, 41.5, 42, { skin: 'slate', walls: 1.2 }));
 
-const depot = { style: MODERN, walls: ['#8f7a6a'], brick: 1, plain: 1, hall: 1, roof: 'flat', cap: '#5b656d', deck: ['#6c7680'], noPlant: 1 };
+const depot = { style: MODERN, walls: ['#8f7a6a'], brick: 1, plain: 1, hall: 1, roof: 'flat', cap: '#5b656d', deck: ['#545d67'], noPlant: 1 };
 
 export const LOOKS = {
-  tramDepotEast: { ...depot, works: hall(0, 58.2, 89.3, 3, 5, ['zinc', 'zinc', 'zinc', 'zinc']) },
-  tramDepotWest: { ...depot, works: hall(-84.7, 0, 88.2, -79, 7, ['zinc', 'zinc', ['zinc', 'link'], 'paleBlue']) },
+  tramDepotEast: { ...depot, works: hall(0, 58.2, 89.3, 3, 5, ['slate', 'slate', 'slate', 'slate']) },
+  tramDepotWest: { ...depot, works: hall(-84.7, 0, 88.2, -79, 7, ['slate', 'slate', ['slate', 'link'], 'paleBlue']) },
   grabergetHome: { // 1979: yellow brick, brown sheet, glazed balconies
-    style: LAMELLA, walls: ['#b08d55'], brick: 1, glazed: 1, balcony: { cols: ['#7a6a55'], every: 3, min: 9 }, roof: 'flat', cap: '#4a4038', deck: ['#6b7177'], noPlant: 1,
+    style: LAMELLA, walls: ['#b08d55'], brick: 1, glazed: 1, balcony: { cols: ['#7a6a55'], every: 3, min: 9 }, roof: 'flat', cap: '#4a4038', deck: ['#5b6167'], noPlant: 1,
     works: [
-      { at: [-2679.4, 1951.9, -2663.8, 1948.2, -2661.9, 1957.7, -2676.9, 1961.3], skin: 'zinc', walls: 2.6 }, { at: [-2663.8, 1945.6, -2598.1, 1930.5, -2596.5, 1939, -2661.9, 1954.4], skin: 'zinc', walls: 2.8 },
-      ...[[-2645, 1949.6], [-2629.4, 1945.8], [-2673.3, 1955.4], [-2669.8, 1954.6]].map(([x, z]) => ({ at: [x - 0.6, z - 1.2, x + 0.6, z - 1.2, x + 0.6, z + 1.2, x - 0.6, z + 1.2], skin: 'pale', walls: 4 })),
+      { at: [-2679.4, 1951.9, -2663.8, 1948.2, -2661.9, 1957.7, -2676.9, 1961.3], skin: 'slate', walls: 2.6 }, { at: [-2663.8, 1945.6, -2598.1, 1930.5, -2596.5, 1939, -2661.9, 1954.4], skin: 'slate', walls: 2.8 },
+      ...[[-2645, 1949.6], [-2629.4, 1945.8], [-2673.3, 1955.4], [-2669.8, 1954.6]].map(([x, z]) => ({ at: [x - 0.6, z - 1.2, x + 0.6, z - 1.2, x + 0.6, z + 1.2, x - 0.6, z + 1.2], skin: 'pale', walls: 3.6 })),
     ],
   },
 };
