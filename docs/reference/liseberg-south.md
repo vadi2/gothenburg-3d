@@ -77,7 +77,7 @@ Game: 1660,1420 from 224 m up, straight down.
 ## The rapids are broad and murky (1705,1455; row 241)
 Game: 1660,1420 from 224 m up, straight down.
 
-- **Real:** a **turquoise channel**, about 4 m wide round a planted island in the west, widening to about 10 m in the north-east, `#789382` in sun to `#2d4a4e` in shade, (1682 to 1740, 1446 to 1473). The rest of the course is a walled channel 4 to 5 m wide (dry in the photo, as the park was closed) through a **dense grove of pines**; a small brown pond with stepping stones lies north of the basin (1704,1442).
+- **Real:** a **turquoise channel**, about 4 m wide round a planted island in the west, widening to about 10 m in the north-east, `#789382` in sun to `#2d4a4e` in shade, (1682 to 1740, 1446 to 1473). The rest of the course is a walled channel 4 to 5 m wide (dry in the photo, as the park was closed) through a **dense grove of pines**; a small brown pond with stepping stones lies north of the turquoise part (1704,1442).
 - **Game:** dark water 8 to 20 m wide with reeds, on open grass with single trees.
 - **Both banks of the river** south of about z 1410 are lined with trees and bushes that hang over the edge (north of it the western bank is a bare boarded quay beside the cars' track); in the game the western bank is a mown strip with single small ones.
 
