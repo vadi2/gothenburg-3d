@@ -14,6 +14,7 @@ const SKIN = {
   redTile: ['#b0654a', ROOF_TILE], tanTile: ['#a5764c', ROOF_TILE], deepTile: ['#7a4334', ROOF_TILE], oldTile: ['#69463a', ROOF_TILE], soot: ['#2f3337', ROOF_FLAT],
   quaySheet: ['#4b5359', ROOF_METAL],
   turf: ['#3f7a4c', ROOF_FLAT],
+  innerRed: ['#96504b', ROOF_METAL], mauve: ['#6c6064', ROOF_METAL], innerGlass: ['#33495a', ROOF_GLASS], innerSage: ['#788c82', ROOF_METAL], innerGreen: ['#768a79', ROOF_METAL],
   paleBlue: ['#8fa6b0', ROOF_METAL], link: ['#ccd0c4', ROOF_METAL], copperPale: ['#a9c5b3', ROOF_METAL], stone: ['#b2b3a5', ROOF_METAL],
   verdigris: ['#86aa9b', ROOF_METAL], rust: ['#9a6c42', ROOF_METAL], rustPale: ['#b09a7c', ROOF_METAL], dull: ['#84888a', ROOF_METAL],
   ringMoss: ['#55524a', ROOF_FLAT], ringFelt: ['#8b8783', ROOF_FLAT], ringGrey: ['#7a878d', ROOF_METAL], ringGreen: ['#7a7d74', ROOF_METAL], ringDrab: ['#7d7f7a', ROOF_METAL], ringPink: ['#8a898c', ROOF_METAL],

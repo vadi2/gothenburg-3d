@@ -149,6 +149,7 @@ export default {
   Clue: 'Ledtråd',
   Found: 'Hittat',
   'All found': 'Alla hittade',
+  'All {all}': 'Alla {all}',
   '{found} of {all}': '{found} av {all}',
   '{district}: {found} of {all}': '{district}: {found} av {all}',
   '{district}: all {all} found': '{district}: alla {all} hittade',

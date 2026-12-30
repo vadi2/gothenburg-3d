@@ -6,6 +6,7 @@
 // win: for a balcony or roundbay in place of `m`, before this window of the wall, 1 the leftmost, and on the very floors of a STONE house's windows; not with `part`,
 // drop: heights count from so many metres below the house's own zero, `base` in extrude.js: for a front at the foot of a slope }.
 // All of it is flat pieces in the mesh of the walls, so it costs no draw calls. The pictures are our own.
+import { AVENYN } from './avenyn-art.js';
 import { JOHANNA } from './johanna-art.js';
 import { SODRA_VIKTORIAGATAN } from './sodra-viktoriagatan-art.js';
 import { VARNAMO } from './varnamo-art.js';
@@ -128,7 +129,7 @@ const BLOOMS = [['#6b4a9c', '#8d6fc0', '#3f2f6e'], ['#3f62a8', '#6f93cf', '#2941
 
 const KINDS = {
   ...JATTESTEN, ...KAGGELED, ...KORTEDALA, ...VARVADER, ...KARL_GUSTAV, ...SODRA_VIKTORIAGATAN, ...DRAGSPEL, ...FROLUNDA,
-  ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...EVEN, ...VIOLET, ...HEDEN_SIDE, ...SKANE, ...TOLTORP_SCHOOL, ...BOSGARDEN, ...LORENS, ...STURE, ...HAMNKANAL, ...KRON, ...FAIR, ...BRUNNSPARKEN, ...SODRA, ...KUNGSHOJD, ...TORPA_SCHOOL, ...BIFROST, ...WORKS, ...GULDHEDEN, ...RYA,
+  ...AVENYN, ...JOHANNA, ...VARNAMO, ...MOAT, ...OPALEN, ...EVEN, ...VIOLET, ...HEDEN_SIDE, ...SKANE, ...TOLTORP_SCHOOL, ...BOSGARDEN, ...LORENS, ...STURE, ...HAMNKANAL, ...KRON, ...FAIR, ...BRUNNSPARKEN, ...SODRA, ...KUNGSHOJD, ...TORPA_SCHOOL, ...BIFROST, ...WORKS, ...GULDHEDEN, ...RYA,
   /** The whole wall in plaster, and from 2 m up a round field full of flowers. */
   flowers({ paint, plaster, quad, flat }, { wall, seed }, { L, eaves }) {
     const y0 = 2, y1 = eaves - 0.35, cy = (y0 + y1) / 2, ry = (y1 - y0) / 2, cx = L / 2, rx = Math.min(L / 2 - 0.4, ry * 1.25), H = (k) => hash01(seed * 97 + k);

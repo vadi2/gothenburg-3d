@@ -7,18 +7,18 @@ Without it every ordinary street gets a pavement on both sides, a lane between w
 (sidewalk=no, left, right; sidewalk:left=no), or that the pavement is a path of its own. Where the map says nothing, the city's survey answers: between a kerb
 and a garden wall, fence or hedge (plot-edges.json) less than TIGHT behind it nobody can walk. That is decided for a whole side of a street, for drives and gates
 leave gaps, but where the far edge of a pavement is measured it stays. A lane of NARROW needs no wall for that. Nor does anybody
-walk between a street and a busway beside it, where the map says nothing. Of the length that the
+walk between a street and a busway beside it where the map says nothing, or on the island in the middle of a roundabout. Of the length that the
 survey alone would call bare and that has a tag, the tag says so too for 93 in 100, or 85 if pavements that are paths of their own count against it.
 "np" is a list of pairs: dm along the street, as it is drawn, and which sides have no pavement from there on: 1 the left, 2 the right, 3 both, 0 neither.
 A lane (LANE) without any has no kerb either, nor has a road built like a highway: 7. src/features/street-index.js reads it.
 """
-import collections, itertools, json, pathlib, sys
+import collections, itertools, json, math, pathlib, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's folder out
-from shapely import STRtree
+from shapely import STRtree, polygonize, union_all
 from shapely.geometry import LineString
 
-import pack
+import pack, seen_streets
 from cycle_paths import Lines, line_of
 from street_access import ONLY_BUSES
 from street_setts import NOT_DRIVEN, heading, nearest_way
@@ -38,6 +38,9 @@ OWN = 5.0        # m from the kerb to a pavement that the map has as a path of i
 BEYOND = 3.0     # m from where the kerb is drawn: as far as it is looked for
 BUSES = 5.0      # m between the asphalt of a street and that of a busway beside it: nobody walks there
 ALONGSIDE = 0.9  # cosine of the angle between the two
+RING = 0.97      # how round a ring of streets is, 1 a circle and 0.79 a square: from here on a roundabout,
+LOOP = 0.83      # ... and from here on if one may drive round it in one direction only
+AROUND = 250.0   # m: a longer ring is no roundabout
 SHORT = 10.0     # m: a shorter stretch is a gap in the map, not in the pavement
 
 
@@ -50,7 +53,7 @@ def plots(data):
 def without(tags):
     """The sides of a way that have no pavement, seen along the way."""
     both, whole = tags.get("sidewalk:both"), tags.get("sidewalk")
-    sides = 0
+    sides = LEFT if tags.get("junction") in ("roundabout", "circular") else 0  # the island, also where a street cuts through it: they are drawn as one drives
     for name, bit, other in (("left", LEFT, "right"), ("right", RIGHT, "left")):
         said = tags.get(f"sidewalk:{name}") or both or whole
         if said in ("no", "none") or said == other:
@@ -144,6 +147,25 @@ class Busways:
         return False
 
 
+def islands(streets):
+    """Which side of a street lies towards the island of a roundabout or a turning loop: {its place in the list: LEFT or RIGHT}."""
+    lines, sides = [line_of(s["p"], 0.1) for s in streets], {}
+    tree = STRtree(lines)
+    for ring in polygonize([union_all(lines)]).geoms:
+        round_ = 4 * math.pi * ring.area / ring.length ** 2
+        if round_ < LOOP or ring.length > AROUND:
+            continue
+        edge = ring.exterior.buffer(0.3)
+        on = [i for i in tree.query(edge, "intersects") if lines[i].intersection(edge).length > lines[i].length / 2]
+        if round_ < RING and not all(streets[i].get("ow") for i in on):
+            continue
+        for i in on:
+            line, m = lines[i], ring.centroid
+            p, (ux, uy) = line.interpolate(line.length / 2), heading(line, line.length / 2)
+            sides[i] = LEFT if ux * (m.y - p.y) - uy * (m.x - p.x) > 0 else RIGHT
+    return sides
+
+
 def fix(segs, ways, kerbs, walls):
     """kerbs: kerbs.json. walls: plot-edges.json. Marks the streets. Returns the metres of street side without a pavement by class, and those of lanes without a kerb."""
     own = Lines([line_of(w["g"]) for w in ways if w["t"].get("footway") == "sidewalk"])  # pavements that the map has as paths of their own
@@ -151,9 +173,9 @@ def fix(segs, ways, kerbs, walls):
     shapes = [line_of(w["g"]) for w in ways]
     tree, none, survey = STRtree(shapes), collections.Counter(), Survey(kerbs, walls)
     busways = Busways(segs)
-    for s in segs:
-        if s["t"] != "road" or s["c"] not in PAVED or s.get("tu"):
-            continue
+    streets = [s for s in segs if s["t"] == "road" and s["c"] in PAVED and not s.get("tu")]
+    island = islands(streets)
+    for number, s in enumerate(streets):
         line = line_of(s["p"], 0.1)
         n = max(1, round(line.length / STEP))
         sides, old, asks = [], s.pop("np", []), {LEFT: [], RIGHT: []}  # asks: the places where the map says nothing
@@ -161,7 +183,7 @@ def fix(segs, ways, kerbs, walls):
             share = (i + 0.5) / n
             k = nearest_way(line, share, shapes, tree)
             if k is None:
-                sides.append(said_before(old, line.length * share))  # beyond the edge of these ways: as beyond_edge_streets.py has it
+                sides.append(said_before(old, line.length * share) | island.get(number, 0))  # beyond the edge of these ways: as beyond_edge_streets.py has it
                 continue
             bits, open_ = without(ways[k]["t"]), silent(ways[k]["t"])
             if bits in (LEFT, RIGHT) or open_ in (LEFT, RIGHT):
@@ -169,6 +191,8 @@ def fix(segs, ways, kerbs, walls):
                 (ux, uz), (vx, vz) = heading(line, line.length * share), heading(shapes[k], shapes[k].project(at))
                 if ux * vx + uz * vz < 0:  # drawn the other way round
                     bits, open_ = (b ^ (LEFT | RIGHT) if b in (LEFT, RIGHT) else b for b in (bits, open_))
+            bits |= island.get(number, 0)  # whatever the map says: "separate" for both sides of a roundabout means the outer one
+            open_ &= ~bits
             for bit, places in asks.items():
                 side, half = 1 if bit == LEFT else -1, s.get("w", 65) / 20
                 if not open_ & bit:
@@ -196,6 +220,7 @@ def fix(segs, ways, kerbs, walls):
             stretches += [round(line.length * 10 * first / n), bits]
         if any(stretches[1::2]):
             s["np"] = stretches
+    seen_streets.pavements(segs)
     return none
 
 
