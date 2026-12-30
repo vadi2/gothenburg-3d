@@ -1,13 +1,14 @@
 // A low edge of granite where a lawn in the suburbs meets paving, so that it does not end like cut paper. Worked out for a square
 // of ground when the camera first comes near; stones within reach are one instanced mesh.
 import { Grid } from '../core/spatial.js';
-import { flatToXZArray } from '../core/geo.js';
+import { flatToXZArray, pointInRing } from '../core/geo.js';
 import { likeMesh } from '../core/warm-programs.js';
 import { indexGreen } from './terrain-tree-beds.js';
 import { model, box } from './street-models.js';
 import { KERBED } from '../core/road-width.js';
 import { nearKerb } from '../core/near-kerb.js';
 import { streetY } from '../core/street-height.js';
+import { SEEN_GROUND } from '../yards/seen-yards.js';
 
 const LAWNS = new Set(['grass', 'garden', 'village_green', 'park', 'recreation_ground']);
 const REACH = { standard: 85, cinematic: 170 }; // m
@@ -19,6 +20,11 @@ const OTHERS = [[-500, 1400, 1000, 3000], [-4000, 2700, -1200, 4200]]; // Chalme
 const STONE = 1;                // m long
 const PAVED_WAYS = new Set([...KERBED, 'living_street']); // have kerbs from street-details.js
 const PAVED = 2.4;              // m beside such a street
+
+// Paths and paving read off the aerial photo lie on top of the map's lawns: no edge runs across them.
+const LAID = new Grid(16);
+for (const [, ring] of SEEN_GROUND) { const p = ring.flat(), xs = p.filter((_, i) => i % 2 === 0), zs = p.filter((_, i) => i % 2); LAID.insert(p, Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)); }
+const laid = (x, z) => LAID.at(x, z).some((p) => pointInRing(x, z, p));
 
 const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -66,7 +72,7 @@ export default {
     const paved = (x, z) => !onGreen(x, z) && !ctx.blockedAt(x, z) && terrain.pavedAt(x, z) > 0.6;
     /** May a stone lie here? Not across a path, on a street or in its pavement, and not along a wall. */
     const open = (x, z) => {
-      if (ctx.blockedAt(x, z)) return false;
+      if (ctx.blockedAt(x, z) || laid(x, z)) return false;
       const way = ctx.nearestRoad(x, z, 5), big = nearKerb(ctx, x, z, 16, (s) => PAVED_WAYS.has(s.cls));
       return !(way && way.dist < (way.seg.width || 2) / 2 - 0.15) && !(big && big.dist < big.seg.width / 2 + PAVED);
     };
