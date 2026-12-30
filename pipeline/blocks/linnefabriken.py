@@ -1,5 +1,6 @@
 """The three new blocks east of Spanjoletten in Majorna: the one under orange tiles across Bruksgatan, Linneförrådet north of it and Linnefabriken south-east of it (T39). Each part has a height of its own.
-Cut by split_blocks.py. Corners and their heights are the city's survey; where a part ends between two corners, and the height of the middle ones, is read off the steps in the roofs on the city's aerial photo of 2025."""
+Cut by split_blocks.py. Corners and their heights are the city's survey; where a part ends between two corners, and the height of the middle ones, is read off the steps in the roofs on the city's aerial photo of 2025.
+And the long house north-east of them, between Karl Johansgatan and the motorway: three lengths with a step between them, and the corner house at its north-eastern end."""
 BLOCKS = [
     ((-33495, -22927), 4, [
         (16.2, [-33187,-23203,-33105,-23111,-33320,-22918,-33285,-22880,-33378,-22796,-33495,-22927]),
@@ -23,5 +24,11 @@ BLOCKS = [
         (20.7, [-32444,-23401,-32491,-23453,-32430,-23510,-32397,-23540,-32348,-23486]),
         (23.3, [-32491,-23453,-32524,-23423,-32626,-23537,-32610,-23640,-32575,-23672,-32430,-23510]),
         (20.9, [-32626,-23537,-32670,-23498,-32736,-23611,-32652,-23687,-32610,-23640]),
+    ]),
+    ((-33741, -20413), 10, [
+        (12.4, [-33741,-20413,-33518,-20162,-33435,-20236,-33659,-20487]),
+        (12.6, [-33518,-20162,-33358,-19982,-33274,-20056,-33435,-20236]),
+        (13.0, [-33358,-19982,-33156,-19754,-33070,-19827,-33274,-20056]),
+        (13.8, [-33156,-19754,-33162,-19744,-33161,-19731,-33172,-19720,-33123,-19660,-32977,-19792,-33035,-19857,-33070,-19827]),
     ]),
 ]

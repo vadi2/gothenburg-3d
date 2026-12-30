@@ -1,6 +1,7 @@
 // Three blocks that have stood since 2024 between Bruksgatan and the tram depot in Majorna (T39), in the parts of pipeline/blocks/linnefabriken.py: Linneförrådet in the north and Linnefabriken in the south, brick under
 // dark brown sheet, by the architects of their builder, and between them one under clay tiles. Eaves: the city's survey. Walls: the builder's brochure and press picture, both drawn before the houses stood. No picture
 // of the walls of the middle block was found: brick in the colour its south-eastern side has from the air, and pale blue render round the yard. What stands on the roofs is read off the city's aerial photo of 2025.
+// And the long house on Karl Johansgatan beside the depot: its colour is unknown but for one sunlit corner on that photo, which is tan.
 import { LAMELLA } from '../styles.js';
 import { houseAt, settleHouses } from './settle.js';
 
@@ -13,11 +14,17 @@ const linne = (wall, more) => house(wall, { sheet: SHEET, cap: SHEET, joined: [8
 const tiled = (yard, felt, more) => house('#b17c62', { tiles: 1, felt, joined: [8, 0.45, 3], clad: { col: '#b9c5cb', faces: yard.map((to) => ({ to })) }, balcony: { cols: ['#d9d3c8'], outer: 1, both: 1, every: 3, from: 1, min: 9 }, ...more });
 const PALE = '#a69f90', DARK = '#6d5647', RED = '#8c5f4a';
 
+/** The long house by the tram depot: cream walls, orange tiles, and towards the motorway half-round stairwells that stand up into the roof under caps of red sheet. */
+const RED_SHEET = '#a2594c', CREAM = '#c9b68c';
+const long = (towers) => ({ style: LAMELLA, walls: [CREAM], tiles: 1, felt: '#cf7a4e', roof: 'gabled', towers: towers.map((at) => [...at, 2, 'hat', 1.8, 0, RED_SHEET, CREAM]) });
+
 export const LOOKS = {
   bruksBrown: tiled([NE, SE], BROWN), bruksWest: tiled([SE], TILES), bruksNorth: tiled([SE, SW], TILES), bruksEast: tiled([SW], TILES), bruksCorner: tiled([SW, NW], TILES), bruksSouth: tiled([NW], TILES),
   linneLow: linne(PALE), linneMiddle: linne(DARK), linneHigh: linne(DARK),
   linneStairs: { style: LAMELLA, walls: ['#cfcdc6'], blind: 1, gable: '#cfcdc6', shut: 1, plain: 1, stack: 0, noPlant: 1, roof: 'flat', cap: '#9aa3a8', deck: ['#8f9aa0'] },
   linneRed: linne(RED),
+  depotSouth: long([[-3369.1, -2037.3], [-3361.3, -2028.4], [-3353.3, -2019.5]]), depotMiddle: long([]), depotNorth: long([[-3329.8, -1993], [-3321.9, -1984.1]]),
+  depotCorner: { style: LAMELLA, walls: [CREAM], sheet: RED_SHEET, cap: RED_SHEET, joined: [5.5, 0.62, 3] },
 };
 
 const box = (col, w, at) => ({ kind: 'box', w, d: 2.7, col, at }), pane = (at, w = 0.95, d = 1.2) => ({ kind: 'pane', w, d, col: '#5d7688', at }), solar = (w, at) => ({ kind: 'solar', w, d: 5, at });
@@ -44,6 +51,10 @@ const PARTS = [
   [-3242, 2347.1, 'linneRed', 207, 7, 10.3, [pane([-3237.8, 2349.1, -3242.4, 2344.1], 1.2, 1.4)]],
   [-3252.8, 2354.8, 'linneRed', 233, 7, 10.3, [pane([-3245.8, 2353.3, -3252.6, 2360.6, -3256.4, 2364.8], 1.2, 1.4)]],
   [-3267.3, 2359.3, 'linneRed', 209, 7, 10.3],
+  [-3358.8, 2032.5, 'depotSouth', 124, 4, 6.6],
+  [-3339.6, 2010.9, 'depotMiddle', 126, 4, 6.2, [box(RED_SHEET, 5, [-3346.9, 2013, -3338.9, 2004])]],
+  [-3321.4, 1990.5, 'depotNorth', 130, 4, 5.6],
+  [-3307.5, 1975.9, 'depotCorner', 138, 4, 5],
 ];
 /** For tests/solar-panels.mjs: the houses whose floors are set here. */
 export const FLOORS = PARTS.map(([x, z, , , , floor]) => [x, z, floor]);
