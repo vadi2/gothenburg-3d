@@ -121,9 +121,29 @@ def fit(P, uv, E):
         p, n, _, _ = skull.find_nearest(Vector(q)); short = np.clip(d[i], .003, .006) - (Vector(q) - p).dot(n)
         if short > 0 and q[2] > crown: Q[i] += np.array(n) * short
     return Q
+def beneath(P, T, room=.008):
+    """Shoes under trousers: what lies higher than the hem stays well behind the cloth, or tongue and laces come through it; then the faces that reach from there to below the hem, too."""
+    legs = BVHTree.FromPolygons(posed['legs'].tolist(), next(p[3] for p in parts if p[0] == 'legs').tolist()); Q = P.copy(); left = P[:, 0] < 0
+    mids = np.array([P[on & (P[:, 2] > P[on, 2].max() - .02), :2].mean(0) for on in (~left, left)])[left.astype(int)] # the ankle on either side
+    def over(p, mid):
+        """How far p is from the ankle, and how far the cloth is there: None below the hem."""
+        way = p[:2] - mid; far = np.linalg.norm(way); return far, legs.ray_cast(Vector((*mid, p[2])), Vector((*(way / far), 0)), .2)[3] if far > .005 else None
+    at = [over(p, m) for p, m in zip(P, mids)]; covered = np.array([d is not None for _, d in at])
+    for i in np.flatnonzero(covered): far, d = at[i]; Q[i, :2] = mids[i] + (P[i, :2] - mids[i]) * min(1, max(d - room, .005) / far)
+    edge = T[covered[T].any(1) & ~covered[T].all(1)]; bary = np.array([(a, b, 6 - a - b) for a in range(7) for b in range(7 - a)]) / 6
+    for turn in range(12):
+        push = np.zeros(len(P))
+        for t in edge:
+            for k in bary:
+                far, d = over(k @ Q[t], mids[t[0]])
+                if d is not None and far > d - .002: push[t] = np.maximum(push[t], (far - d + .002) * k / (k @ k))
+        if push.max() < 5e-4: break
+        way = Q[:, :2] - mids; far = np.maximum(np.linalg.norm(way, axis=1), 1e-6); Q[:, :2] = mids + way * (np.maximum(far - push, np.minimum(far, .005)) / far)[:, None]
+    print('shoes under the cloth', covered.sum(), 'came through', sum(d is not None and far > d for far, d in at), 'moved', int((np.abs(Q - P).max(1) > 1e-6).sum()), 'most', np.abs(Q - P).max().round(3), 'turns', turn, 'left', push.max().round(4)); return Q
 def add(o, spot, faces=None, window=None):
     """window: the part of the texture (u0, v0, u1, v1) that is used."""
     if spot == 'hair' and 'bob' in more: o.modifiers.new('finer', 'SUBSURF').levels = 1 # round, not cornered, and fine enough for locks
+    if spot == 'shoes' and len(o.data.vertices) < 2000: o.modifiers.new('finer', 'SUBSURF').levels = 1 # of few faces: a toe with corners
     dg = bpy.context.evaluated_depsgraph_get()
     e = o.evaluated_get(dg); me = bpy.data.meshes.new_from_object(e); me.calc_loop_triangles()
     P = np.array([(o.matrix_world @ v.co)[:] for v in me.vertices]); group = {g.index: names.index(g.name) for g in o.vertex_groups if g.name in names}
@@ -153,6 +173,7 @@ def add(o, spot, faces=None, window=None):
             S[on, b] = both[on] * q[on]; S[on, a] = both[on] * (1 - q[on])
     if spot == 'hair' and 'bob' in more:
         l = np.array([l.vertex_index for l in me.loops]); q = np.array([d.uv[:] for d in me.uv_layers.active.data]); at = np.zeros((len(P), 2)); at[l] = q % 1; P = fit(P, np.stack([at[:, 0], 1 - at[:, 1]], 1), np.array([e.vertices[:] for e in me.edges]))
+    if spot == 'shoes': P = beneath(P, np.array([t.vertices[:] for t in me.loop_triangles]))
     posed[spot] = P
     if rig.data.pose_position == 'POSE':
         M = np.array([np.array(rig.matrix_world @ rig.pose.bones[n].matrix @ rig.data.bones[n].matrix_local.inverted() @ rig.matrix_world.inverted()) for n in names])
@@ -172,6 +193,14 @@ def dye(img, spot):
     if dark: g, mid = 90 + (g - mid) * 1.5, 90
     c = np.array(rgb(more[spot]), np.float32)
     return Image.fromarray(np.uint8(np.clip(c * (np.clip(g / mid, 0, 1.9) ** (1 - more.get('even', {}).get(spot, 0)))[..., None], 0, 255)))
+def calmer(img, steep=.22, fine=5):
+    """The relief that came with trousers: folds steeper than cloth has them shade black, as if stained. Broad ones get at most about `steep`, seams and weave stay."""
+    n = np.asarray(img.convert('RGB')).astype(np.float32) / 127.5 - 1; q = n[..., :2]
+    def blur(a, axis):
+        k = np.exp(-(np.arange(-3 * fine, 3 * fine + 1) / fine) ** 2 / 2); k /= k.sum(); return np.apply_along_axis(lambda l: np.convolve(np.pad(l, 3 * fine, 'edge'), k, 'valid'), axis, a)
+    broad = blur(blur(q, 0), 1); tilt = np.linalg.norm(broad, axis=-1, keepdims=True); q = q - broad + broad / np.sqrt(1 + (tilt / steep) ** 2)
+    q /= np.maximum(1, np.linalg.norm(q, axis=-1, keepdims=True) / .95); n = np.concatenate([q, np.sqrt(1 - (q ** 2).sum(-1, keepdims=True))], -1)
+    return Image.fromarray(np.uint8(np.clip(n * .5 + .5, 0, 1) * 255))
 def mend(img, spot):
     """Signs of a maker on trousers go under a piece of plain cloth from elsewhere in the picture: where (u0, v0 from the top, u1, v1), from where (u0, v0)."""
     if spot != 'legs': return img
@@ -332,6 +361,31 @@ def calm(o, rounds=20):
         P += (near / count - P) * (much * (-.53 if k % 2 else .5))[:, None]
     back = o.matrix_world.inverted()
     for v, p in zip(o.data.vertices, P): v.co = back @ Vector(p)
+def undressed():
+    """The body as it stands, also what clothes hide."""
+    o = O['Human']; shown = [m for m in o.modifiers if m.show_viewport and m.type == 'MASK']
+    for m in shown: m.show_viewport = False
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    for m in shown: m.show_viewport = True
+    return me
+def hood(o, start=.075, by=.45, rise=.3):
+    """A hood that stands out over the shoulders like wings is drawn in round the neck: what lies further out than `start` (m) keeps `by` of that, and goes up a little, as the shoulder does."""
+    P = np.array([(o.matrix_world @ v.co)[:] for v in o.data.vertices]); E = np.array([e.vertices[:] for e in o.data.edges]); count = np.maximum(np.bincount(E.ravel(), minlength=len(P)), 1); neck = rig.pose.bones['mixamorig:Neck'].head
+    soft = lambda t: (lambda t: t * t * (3 - 2 * t))(np.clip(t, 0, 1)); much = np.zeros(len(P)); me = undressed(); own = {g.index for g in O['Human'].vertex_groups if g.name == 'body'}; own = [bool(own & {g.group for g in v.groups}) for v in me.vertices]
+    tree = BVHTree.FromPolygons([O['Human'].matrix_world @ v.co for v in me.vertices], [p.vertices[:] for p in me.polygons if all(own[i] for i in p.vertices)])
+    def beside(q): # the mean of the neighbours
+        near = np.zeros_like(q)
+        for a, b in (E.T, E.T[::-1]): np.add.at(near, a, q[b])
+        return (near.T / count).T
+    for v, p in zip(o.data.vertices, P): # far from the body, or its inside turned to it: hood; the rest is the jacket under it
+        if p[2] < neck.z - .2: continue
+        q, n, _, d = tree.find_nearest(Vector(p)); much[v.index] = soft((d - (.03 if n.dot(v.normal) > 0 else .01)) / .014) if p[2] - q.z > -.01 or q.y > .03 else 0
+    much *= soft((P[:, 2] - neck.z + .16) / .05)
+    for _ in range(8): much = (much + beside(much)) / 2 # without a step where it is sewn on
+    x = np.abs(P[:, 0]); far = np.maximum(x - start, 0) * (1 - by) * much; P[:, 2] += far * rise; P[:, 0] = np.sign(P[:, 0]) * (x - far)
+    for k in range(24): P += (beside(P) - P) * (much * (-.53 if k % 2 else .5))[:, None] # its edge falls in one soft curve
+    print('hood', int((much > .5).sum()), 'points'); back = o.matrix_world.inverted()
+    for v, p in zip(o.data.vertices, P): v.co = back @ Vector(p)
 drapes = sorted((o for o in O if o.name.endswith('-drape')), key=trousers) # the top first
 tucked = any(c and c.get('hem') == 1 for c in CAST[who]['drape'].values())
 for o in drapes:
@@ -341,33 +395,36 @@ for o in drapes:
     else:
         if not CAST[who].get('short'): calm(o)
         if not tucked: hung(o)
+        if 'hood' in more: hood(o)
     add(o, spot, under if spot == 'legs' and not tucked else None); c, n = cloth(o, spot); paste(c.convert('RGBA'), spot)
-    if n: paste(mend(picture(n, 'RGB'), spot), spot, on=normal)
+    if n: n = mend(picture(n, 'RGB'), spot); paste(calmer(n) if spot == 'legs' else n, spot, on=normal)
     if spot == 'top' and 'folds' in more: folds(more['folds'])
     if spot == 'legs' and 'creases' in more: folds(more['creases'], spot)
 body = O['Human']
 def vest():
     """A T-shirt under an open collar, or the skin there: the chest of the body itself, a little larger, cut off straight round the neck."""
-    shown = [m for m in body.modifiers if m.show_viewport and m.type == 'MASK']
-    for m in shown: m.show_viewport = False
-    me = bpy.data.meshes.new_from_object(body.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    for m in shown: m.show_viewport = True
+    me = undressed()
     groups = [g.name for g in body.vertex_groups]; far = {i for i, n in enumerate(groups) if any(k in n for k in ('Arm', 'Hand', 'Head', 'Leg'))}
     neck = rig.pose.bones['mixamorig:Neck'].head; bm = bmesh.new(); bm.from_mesh(me); own = bm.verts.layers.deform.active
     skin_ = {g.index for g in body.vertex_groups if g.name == 'body'}
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if (skin_ and not skin_ & set(v[own].keys())) or v.co.z < neck.z - more.get('bib', .3) or sum(w for g, w in v[own].items() if g in far and groups[g].startswith('mixamorig')) > .75], context='VERTS')
     K = next(p[3] for p in parts if p[0] == 'top'); top = BVHTree.FromPolygons(posed['top'].tolist(), K.tolist()); bm.normal_update()
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if ((v.co - neck).length > .08 if v.co.y > neck.y else abs(v.co.x) > .13) and top.ray_cast(v.co - v.normal * .02, v.normal, .1)[0]], context='VERTS') # covered: an arm that swings would push it out at the shoulder
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not bare and abs(v.co.x) > .13 or ((v.co - neck).length > (.105 if 'hood' in more else .08) if v.co.y > neck.y else abs(v.co.x) > .13) and top.ray_cast(v.co - v.normal * .02, v.normal, .1)[0]], context='VERTS') # covered: an arm that swings would push it out at the shoulder
     bm.normal_update()
     for v in bm.verts: # away from the collar it sinks into the body, or it shows through what is worn over it
         deep = max(0, min(1, ((v.co - neck).length - .08) / .05)) * max(0, min(1, (abs(v.co.x) - .04) / .03) if v.co.y < neck.y else 1); v.co += v.normal * (.0006 - .0126 * deep if bare else .004 - .016 * deep)
-    bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=neck + Vector((0, -.05, .016 if bare else -.004)), plane_no=(0, -.42, .91), clear_outer=True)
+    rim, up = neck + Vector((0, -.05, .016 if bare else -.004)), Vector((0, -.42, .91)).normalized(); bmesh.ops.bisect_plane(bm, geom=[*bm.verts, *bm.edges, *bm.faces], plane_co=rim, plane_no=up, clear_outer=True)
     bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('vest', me); o.matrix_world = body.matrix_world; bpy.context.scene.collection.objects.link(o)
     for g in groups:
         if g not in o.vertex_groups: o.vertex_groups.new(name=g)
+    uv = np.array([d.uv[:] for d in me.uv_layers.active.data]); add(o, 'vest', None, window := (*(uv.min(0) - .002), *(uv.max(0) + .002)))
     if bare: # the skin of the chest itself, so that it goes on from the neck
-        uv = np.array([d.uv[:] for d in me.uv_layers.active.data]); add(o, 'vest', None, window := (*(uv.min(0) - .002), *(uv.max(0) + .002))); paste(skin.convert('RGBA'), 'vest', window); paste(rough, 'vest', window, normal)
-    else: add(o, 'vest'); x, y, w, h = SPOT['vest']; colour.paste((*rgb(more['vest']), 255), (x, y, x + w, y + h))
+        paste(skin.convert('RGBA'), 'vest', window); paste(rough, 'vest', window, normal)
+    else:
+        x, y, w, h = SPOT['vest']; far = np.ones((h, w), np.float32); down = (np.array(rim) - posed['vest']) @ np.array(up)
+        for t, where, on, m, n in texels('vest', *parts[-1][3:5]): far[where][on] = (down[t[0]] * (1 - m - n) + down[t[1]] * m + down[t[2]] * n)[on]
+        shade = 1 - .25 * np.clip(1 - np.abs(far - .017) / .0025, 0, 1) - .06 * (far < .017) # a band along the neck, and the seam under it
+        colour.paste(Image.fromarray(np.uint8(shade[..., None] * rgb(more['vest']))).convert('RGBA'), (x, y))
 bare = 'bare' in more
 skin = [n.image for m in body.data.materials if m for n in nodes(m.node_tree) if n.type == 'TEX_IMAGE' and n.image and n.image.size[0] > 1000]
 skin = next(i for i in skin if not any(k in i.name.lower() for k in ('nrm', 'spec'))); print('skin', skin.name)
@@ -386,12 +443,15 @@ for o in O:
     n = o.name.lower(); spot = 'eyes' if 'high-poly' in n else 'lashes' if 'lash' in n else 'brows' if 'brow' in n else 'shoes' if any(k in n for k in ('boot', 'shoe', 'sneaker')) else 'hair'
     # The clear dome over the iris uses an empty corner of the picture: the shine is the shader's work.
     add(o, spot, (lambda P, S, T, U: ~((U[..., 0] > .8) & (U[..., 1] < .2)).all(1)) if spot == 'eyes' else None); c, nn = images(o); p = pale(Image.open(f"{os.environ['PACKS']}/makehuman_system_assets_cc0/eyes/materials/{more['eyes']}_eye.png").convert('RGBA'), .5) if spot == 'eyes' else cloth(o, spot)[0].convert('RGBA') if spot == 'shoes' else picture(c, 'RGBA')
+    clear = 1
     if spot == 'shoes' and 'plain' in more: # no coloured signs, no names
         a = np.asarray(p.convert('RGB')).astype(np.float32); loud = (a.max(2) - a.min(2)) > 40
         if loud.any(): a[loud] = np.median(a[a.min(2) > 150], 0)
         for u0, v0, u1, v1 in more['plain']: # with soft edges
             h, w = a.shape[:2]; q = slice(int(v0 * h), int(v1 * h)), slice(int(u0 * w), int(u1 * w)); on = Image.new('L', (w, h)); on.paste(255, (q[1].start, q[0].start, q[1].stop, q[0].stop)); on = np.asarray(on.filter(ImageFilter.GaussianBlur(w / 200)))[..., None] / 255
             a = a * (1 - on) + np.median(a[q].reshape(-1, 3), 0) * on
+        if np.median(a.min(2)) > 150: # white shoes: in the sun their toe cap, heel and stitches vanish in the glare. Not whiter than leather, and the parts clearer
+            b = np.asarray(Image.fromarray(np.uint8(np.clip(a, 0, 255))).filter(ImageFilter.GaussianBlur(a.shape[1] / 40))).astype(np.float32); a = np.clip((b + (a - b) * 2) * .84, 0, 255); clear = 2.5
         p = Image.fromarray(np.uint8(a)).convert('RGBA')
     if spot in ('shoes', 'eyes'): p.putalpha(255)
     else: p = spread(p, True)
@@ -404,7 +464,7 @@ for o in O:
         p = Image.fromarray(np.uint8(q * (.84, .84, .84, 1)))
     if spot == 'hair' and 'hair' in more: a = p.getchannel('A'); p = curls(p) if 'curls' in more else dye(p, 'hair').convert('RGBA'); p.putalpha(a); p = comb(p.resize((1024, 1024), Image.LANCZOS)) if 'bob' in more else p if 'curls' in more or 'combed' in more else level_out(p.resize((1024, 1024), Image.LANCZOS))
     paste(p, spot)
-    if nn and spot in ('shoes', 'hair'): paste(picture(nn, 'RGB'), spot, on=normal)
+    if nn and spot in ('shoes', 'hair'): paste(picture(nn, 'RGB').point(lambda v: 128 + (v - 128) * clear), spot, on=normal)
     elif spot == 'hair': paste(bumps(p.convert('RGB'), .03), spot, on=normal)
     if spot == 'shoes' and 'sole' in more: leather(nn)
 
@@ -496,6 +556,10 @@ for own in ([o for o in all_ if o != chest], [chest]): # the skin put in under a
 a = np.empty(W * H, np.float32); shade.pixels.foreach_get(a); a = Image.fromarray(np.uint8(np.clip(a.reshape(H // 2, W // 2, 4)[::-1, :, 0], 0, 1) * 255)); a.save(out + '/shade.png')
 if 'dots' in more: x, y, w, h = [v // 2 for v in SPOT['top']]; q = (x, y, x + w, y + h); a.paste(a.crop(q).filter(ImageFilter.MaxFilter(21)).filter(ImageFilter.MinFilter(21)), q) # spots under buttons
 a = np.asarray(a.filter(ImageFilter.GaussianBlur(1)).resize((W, H), Image.BICUBIC)).astype(np.float32)[..., None] / 255; k = np.ones((H, W, 3), np.float32)
+x, y, w, h = SPOT['legs']; low = np.zeros((h, w), np.float32); z = posed['legs'][:, 2] - posed['legs'][:, 2].min() # nor a spot where a trouser leg lies on the shoe: the lowest 10 cm stay light, gone at 20
+for t, where, on, m, n in texels('legs', *next(p[3:5] for p in parts if p[0] == 'legs')): low[where][on] = np.clip(2 - (z[t[0]] * (1 - m - n) + z[t[1]] * m + z[t[2]] * n)[on] / .1, 0, 1)
+low = np.asarray(Image.fromarray(np.uint8(low * 255)).filter(ImageFilter.MaxFilter(17)).filter(ImageFilter.GaussianBlur(4))).astype(np.float32)[..., None] / 255
+a[y:y + h, x:x + w] += np.maximum(.9 - a[y:y + h, x:x + w], 0) * low
 x, y, w, h = SPOT['top']; a[y:y + h, x:x + w] = np.maximum(a[y:y + h, x:x + w], .5) # who sits lifts the arms: no black stain beside the chest then
 for spot in SPOT: # light goes through skin: its shade is red and weak
     x, y, w, h = SPOT[spot]; k[y:y + h, x:x + w] = (.35, .55, .6) if spot in SKIN or spot == 'vest' and bare else (.5, .5, .5) if spot in ('hair', 'eyes') else 0 if spot in ('lashes', 'brows') else (.7, .7, .7)
