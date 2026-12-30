@@ -646,7 +646,7 @@ const WORN = /* glsl */`float worn(float tone) {
   float s = vWay.x, x = vWay.y, hw = abs(vWay.z), f = 1.0;
   bool two = hw > 2.9;
   float lane = two ? abs(x) - hw * 0.5 : x, off = abs(lane) / min(2.5, hw * 0.86);
-  f += 0.13 * (1.0 - smoothstep(0.03, 0.12, abs(off - 0.3))) - 0.08 * (1.0 - smoothstep(0.0, 0.13, off)) * (0.6 + 0.8 * tone); // soft wheel tracks
+  f += 0.05 * (1.0 - smoothstep(0.03, 0.12, abs(off - 0.3))) - 0.04 * (1.0 - smoothstep(0.0, 0.13, off)) * (0.6 + 0.8 * tone); // soft wheel tracks
   return f;
 }`;
 
