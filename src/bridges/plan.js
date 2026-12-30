@@ -217,7 +217,11 @@ function plan({ segments, shore, ground }) {
       if (!alone) q.shared = true;
       if (!alone) for (let g = 0.5; g <= 4.5; g += 0.5) {
         const o = (d.hw + g) * side, n = deckAt(mx + a.nx * o, mz + a.nz * o, my, d);
-        if (n && Math.abs(n.y - my) < 1 && !onwards(n, a, b) && !isLattice(d) && !isLattice(n.piece.d)) { gap = g; break; } // the water shows beside that one
+        if (!n || Math.abs(n.y - my) >= 1 || onwards(n, a, b) || isLattice(d) || isLattice(n.piece.d)) continue; // the water shows beside a lattice
+        // A path on land well above another one beside it ends there: it would hang over that one. Not where that one comes up to it, as stairs do.
+        // Streets do reach over: guard rails stand on that asphalt.
+        if (!(isPath(d) && isPath(n.piece.d) && my - n.y > OVER) || comesUp(n.piece.d, d, a, b)) gap = g;
+        break;
       }
       q[side > 0 ? 'gapL' : 'gapR'] = gap;
     }
@@ -229,6 +233,10 @@ function plan({ segments, shore, ground }) {
   return { decks, deckAt, cuts: [...railCuts, ...longer, ...land.cuts, ...flat] };
 }
 
+const OVER = 0.5; // m
+const isPath = (d) => d.land && !d.rail && !isCar(d.s);
+/** Does path o end on the stretch of deck d from a to b? */
+const comesUp = (o, d, a, b) => [o.pts[0], o.pts[o.pts.length - 1]].some((p) => p.y > Math.min(a.y, b.y) - OVER && p.y < Math.max(a.y, b.y) + OVER && distSqToSegment(p.x, p.z, a.x, a.z, b.x, b.z) < d.hw * d.hw);
 const isCar = (s) => !PATHS.has(s.c) && s.c !== 'cycleway';
 
 /** Which samples keep their height in levelAsphalt: at a bridge over water (fixed), and low ones where a street on the ground goes on from them or crosses them. */
@@ -649,6 +657,41 @@ function dress(d) {
   });
 }
 
+const WIDE = 5; // m between points of two tracks whose asphalt may overlap (a point every 3 m, 3 to 4 m of asphalt)
+const BENT = 0.94; // cosine of the angle between two tracks up to which one goes on in the other
+/** Where a track goes on from one deck to the next at a slight angle, both end on one line, halfway: square to its own way, each would leave a wedge open between them.
+ *  d.next: the decks that go on from d; d.layer, of a tram track: 0 to 3, for its asphalt (track-beds.js), the same for all decks of one track. */
+function joinTracks(decks) {
+  const ends = new Map();
+  for (const d of decks) if (d.rail) for (const [p, q] of [[d.pts[0], d.pts[1]], [d.pts.at(-1), d.pts.at(-2)]]) {
+    const k = `${Math.round(p.x * 10)},${Math.round(p.z * 10)}`, l = Math.hypot(q.x - p.x, q.z - p.z) || 1, end = { d, p, x: (q.x - p.x) / l, z: (q.z - p.z) / l };
+    if (ends.has(k)) ends.get(k).push(end); else ends.set(k, [end]);
+  }
+  for (const l of ends.values()) if (l.length === 2 && l[0].x * l[1].x + l[0].z * l[1].z < -BENT) { // not two that part there
+    const [{ d, p }, { d: o, p: q }] = l, back = p.nx * q.nx + p.nz * q.nz < 0 ? -1 : 1; // -1: the two are drawn in opposite directions
+    const nx = p.nx + back * q.nx, nz = p.nz + back * q.nz, n = Math.hypot(nx, nz);
+    p.nx = nx / n; p.nz = nz / n; q.nx = back * p.nx; q.nz = back * p.nz;
+    (d.next ??= []).push(o); (o.next ??= []).push(d);
+  }
+  const lines = [], seen = new Set();
+  for (const first of decks) if (first.rail && first.s.c === 'tram' && !seen.has(first)) {
+    const line = [first];
+    seen.add(first);
+    for (const d of line) for (const o of d.next ?? []) if (!seen.has(o)) { seen.add(o); line.push(o); }
+    lines.push(line);
+  }
+  // The layer that the tracks over it or beside it have least: none of them, if there is one.
+  const cells = new Map(), cell = (x, z) => Math.floor(x / WIDE) * 10007 + Math.floor(z / WIDE);
+  for (const line of lines) {
+    const taken = [0, 0, 0, 0];
+    for (const d of line) for (const p of d.pts) for (const ox of [-WIDE, 0, WIDE]) for (const oz of [-WIDE, 0, WIDE]) for (const { q, layer } of cells.get(cell(p.x + ox, p.z + oz)) ?? []) {
+      if (Math.abs(q.y - p.y) < 0.5) taken[layer] += Math.max(0, WIDE - Math.hypot(q.x - p.x, q.z - p.z)) ** 2;
+    }
+    const layer = taken.indexOf(Math.min(...taken));
+    for (const d of line) { d.layer = layer; for (const q of d.pts) { const k = cell(q.x, q.z), l = cells.get(k); if (l) l.push({ q, layer }); else cells.set(k, [{ q, layer }]); } }
+  }
+}
+
 /** Ends of a river deck that join no other one, each with its direction towards the bridge. */
 function openEnds(d, majors) {
   if (d.open) return d.open;
@@ -773,6 +816,7 @@ export function openPlan(a, segments) {
     d.box = [x0 / UNITS, z0 / UNITS, x1 / UNITS, z1 / UNITS];
     dress(d);
   }
+  joinTracks(decks);
   const { deckAt, coveredAt, heightOn, trackAt } = indexDecks(decks);
   for (const d of decks) for (const { piece: q, more } of d.pts) if (q) {
     q.shared = !!(more & 4); q.open = !!(more & 4096); q.streetL = !!(more & 8192); q.streetR = !!(more & 16384);

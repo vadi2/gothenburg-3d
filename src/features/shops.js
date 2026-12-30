@@ -10,7 +10,7 @@ import { LOOKS as TOWN_HOUSES } from '../buildings/districts/eriksberg-rows.js';
 import { TYPES, SHOPPING_SQUARES, SHOPPING_STREETS, typeFor, officeLike, HUNG, KNOWN } from './shops/catalog.js';
 import { loadPassages, wallOpenings } from './passages.js';
 import { buildAtlas, COOL, looksOf, SIGN_ASPECT, SMOOTH, TILED } from './shops/atlas.js';
-import { PHOTO, loadPhotos } from './shops/rooms.js';
+import { PHOTO, loadPhotos, roomNumber } from './shops/rooms.js';
 import { ACROSS, BASICS, housesAcross } from '../buildings/houses-across.js';
 import { frontAwning } from './shops/awnings.js';
 import { awning, balconiesOf, bayOf, claddingOf, crownOf, floorOf, flushFloor, houseOf, houseFront, modelFront, signFace, windowsOf } from './shops/house.js';
@@ -70,7 +70,7 @@ const DRIVEN = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary',
 
 // A window fragment follows the eye ray into a room 3.2 m deep. Units are metres, x runs along the drawing, z inwards.
 const ROOM = `uniform float shopGlow; uniform vec3 shopSky; uniform sampler2D shopVacant;
-varying float vGlow; varying float vLit; flat varying float vRoom; flat varying vec2 vDoor; varying vec3 vRay;
+varying float vGlow; varying float vLit; flat varying float vRoom; flat varying float vPhoto; flat varying vec2 vDoor; varying vec3 vRay;
 #ifdef SHOP_REFLECT
   uniform samplerCube shopEnv; uniform sampler2D uAcross; varying vec3 vMirror; varying float vAlong; flat varying float vHall;
   ${BASICS}${ACROSS}
@@ -106,8 +106,9 @@ ${PHOTO}vec3 shopInside() {
   d.x *= sign(vRoom); d.z = max(d.z, 0.02);
   vec3 real;
   int room = int(cell.x + 0.5) + 4 * (6 - int(cell.y + 0.5));
-  bool photo = shopPhoto(room, o, d, w, real);
-  if (photo) { vec4 m = shopStand(room, o, d, w, vDoor, vLit > 0.75, dFdx(o.xy), dFdy(o.xy)); real = mix(shopStage(room, o, d, vDoor, real), m.rgb, m.a); }
+  int k = shopPhotoOf(room, int(vPhoto + 0.5));
+  bool photo = shopPhoto(k, o, d, w, real);
+  if (photo) { vec4 m = shopStand(room, k, o, d, w, vDoor, vLit > 0.75, dFdx(o.xy), dFdy(o.xy)); real = mix(shopStage(room, o, d, vDoor, real), m.rgb, m.a); }
   real *= vColor.rgb * vGlow * (0.2 + 0.86 * shopGlow) * mix(1.0, vLit, 0.5);
   if (photo && fwidth(o.y) > 0.045) return shopLamps(real);
   // Nearest of back wall, side wall and floor or ceiling.
@@ -368,16 +369,17 @@ if (vKind > 1.5 && vKind < 4.5) { // gloss paint and metal pick up the sky at a 
     paneMat.onBeforeCompile = (sh) => {
       sh.uniforms.shopShuts = shuts;
       sh.uniforms.shopVacant = vacant; sh.uniforms.shopPhotos = photos; sh.uniforms.shopPhotoOn = photosOn; sh.uniforms.shopEnv = env; sh.uniforms.uAcross = across; sh.uniforms.shopGlow = glow; sh.uniforms.shopSky = sky;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float room;\nattribute vec2 doorway;\nflat varying float vRoom;\nflat varying vec2 vDoor;\nvarying vec3 vRay;\n#ifdef SHOP_REFLECT\nvarying vec3 vMirror;\nvarying float vAlong;\nflat varying float vHall;\n#endif\n' + AWAY_PARS + '\n' + LIT)
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float room;\nattribute vec2 doorway;\nflat varying float vRoom;\nflat varying float vPhoto;\nflat varying vec2 vDoor;\nvarying vec3 vRay;\n#ifdef SHOP_REFLECT\nvarying vec3 vMirror;\nvarying float vAlong;\nflat varying float vHall;\n#endif\n' + AWAY_PARS + '\n' + LIT)
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat shopShut = shutNow(mod(floor(abs(room) / 100.0), 10.0));\n' + LIT_MAIN + `
-vRoom = sign(room) * mod(abs(room), 100.0); // hundreds: opening hours; thousands: in a hall
+vRoom = sign(room) * mod(abs(room), 100.0); // the rest of it: see roomNumber() in rooms.js
+vPhoto = floor(abs(room) / 10000.0);
 vDoor = doorway;
 vec3 toShop = position - cameraPosition; // tiles are never moved: local is world
 vRay = vec3(dot(toShop, vec3(normal.z, 0.0, -normal.x)), toShop.y, -dot(toShop, normal));
 #ifdef SHOP_REFLECT
 vMirror = reflect(toShop, normal);
 vAlong = dot(position, vec3(normal.z, 0.0, -normal.x));
-vHall = step(1000.0, abs(room));
+vHall = step(1000.0, mod(abs(room), 10000.0));
 #endif`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <map_pars_fragment>', '#include <map_pars_fragment>\n' + ROOM)
         .replace('#include <map_fragment>', '').replace('#include <color_fragment>', 'diffuseColor.rgb = shopRoom();');
@@ -885,7 +887,7 @@ function reaches(ctx, x, z, r, known) {
 /** Is there fairly level open space and a street in front of this slot? Also fills in its height. `square`: what counts as the street on a square that none leads to. */
 function streetSide(ctx, s, e, yards, square) {
   const hx = s.nz * s.w / 2, hz = -s.nx * s.w / 2;
-  const ha = ctx.heightAt(s.x - hx + s.nx, s.z - hz + s.nz), hb = ctx.heightAt(s.x + hx + s.nx, s.z + hz + s.nz);
+  const ground = (k) => Math.max(...[0.5, 1].map((d) => ctx.heightAt(s.x + k * hx + s.nx * d, s.z + k * hz + s.nz * d))), ha = ground(-1), hb = ground(1); // also right before the wall, where a bank may begin
   s.y = Math.max(ha, hb); s.drop = Math.abs(ha - hb); s.lean = hb - ha;
   s.head = (e.top ??= eavesOf(ctx, e.b)) - s.y;
   if (s.house && !s.house.model) { // its ground floor may lie a few steps up, never below the street
@@ -1096,7 +1098,7 @@ function buildShop(t, panes, s, atlas, clear, inside, stand, letters) {
   const frame = metal ? (clad === '#2c2f32' ? '#7f8587' : '#26292c') : SKIN === BOARD ? clad : s.glazed ? '#4c4238' : slim || (clad && h('fm') < 0.6) ? pick(ALUMINIUM, 'f') : frameFor(t.c, T, h('f')), paint = slim ? 0 : WOOD, face = clad ? 0.22 : slim ? 0.13 : 0.27, pier = clad || pick(PIER, 'p'); // face: how far the sign board stands out
 
   // Window and door, mirrored half of the time. On a slope the door is at the upper end, where you can walk in.
-  const f = atlas.fronts[s.look], plain = isPlain(s), room = (plain ? 1 : -1) * (s.w + 100 * group + (s.indoor ? 1000 : 0)); // the pane's vertex shader takes it apart
+  const f = atlas.fronts[s.look], plain = isPlain(s), room = roomNumber(s, !plain, group);
   panes.door = [0.765 * s.w, s.w]; // metres along the drawing: nothing stands in the doorway
   panes.quad([[-hw, 0, 0.07], [hw, 0, 0.07], [hw, 2.8, 0.07], [-hw, 2.8, 0.07]], light, plain ? f : [f[2], f[1], f[0], f[3]], night || 0.8 * late, room);
   t.k = paint;
@@ -1219,14 +1221,10 @@ function hangingSign(t, s, atlas, T, late, night, h, y0) {
   if ((t.hung ??= []).some(([p, q]) => Math.hypot(p - x, q - z) < 1.6)) return; // the neighbour's hangs there already
   t.hung.push([x, z]);
   if (h('sh') < (s.house ? 0.6 : 0.3)) return roundSign(t, u, y0 + size / 2, d0, size, s.house, ic, night || 0.8 * late);
-  // After dark: a box lit from inside, or on old houses a painted board with a lamp above it, brightest at the top.
+  // After dark: a box lit from inside, or a painted board lit from under its arm, brightest at the top.
   const box = !s.house && h('lb') < 0.6, e = box ? 0.06 : 0.03, glow = night || 0.8 * late;
-  t.k = METAL; t.box(u - 0.02, u + 0.02, y1 + 0.03, y1 + 0.08, 0, d1 + 0.08, '#232323');
+  t.k = METAL; t.box(u - 0.012, u + 0.012, y1 + 0.03, y1 + 0.07, 0, d1 + 0.08, '#232323');
   if (box) t.box(u - 0.055, u + 0.055, y0 - 0.02, y1 + 0.02, d0 - 0.02, d1 + 0.02, '#2b2c2d', true);
-  else for (const a of [-1, 1]) {
-    t.box(u + a * 0.1 - 0.018, u + a * 0.1 + 0.018, y1 + 0.03, y1 + 0.07, d0 + 0.08, d1 - 0.08, '#232323');
-    const d = a < 0 ? d0 + 0.17 : d1 - 0.17; t.box(u - 0.1, u + 0.1, y1 + 0.045, y1 + 0.065, d - 0.01, d + 0.01, '#232323'); // what holds both to the arm
-  }
   for (const a of [1, -1]) {
     const first = t.kind.length, d = a > 0 ? [d1, d0] : [d0, d1];
     t.k = 0; t.quad([[u + a * e, y0, d[0]], [u + a * e, y0, d[1]], [u + a * e, y1, d[1]], [u + a * e, y1, d[0]]], '#ffffff', ic, glow);
@@ -1239,7 +1237,7 @@ const TALL = new Set(['leaf', 'cup', 'cutlery', 'hammer', 'book', 'note', 'bed',
 /** A round sign, on old houses often an oval, painted on a disc with a rim, on two short chains. */
 function roundSign(t, u, y, d0, size, old, ic, glow) {
   const b = size * 0.46, a = old && t.s.seed % 2 < 1 && !TALL.has(signOf(t.s).icon) ? b * 1.25 : b, d = d0 + a, top = y + size / 2 + 0.03;
-  t.k = METAL; t.box(u - 0.02, u + 0.02, top, top + 0.05, 0, d + a + 0.08, '#232323');
+  t.k = METAL; t.box(u - 0.012, u + 0.012, top, top + 0.04, 0, d + a + 0.08, '#232323');
   for (const o of [-1, 1]) t.box(u - 0.008, u + 0.008, y + b * 0.75, top, d + o * a * 0.6 - 0.008, d + o * a * 0.6 + 0.008, '#232323');
   // The picture as it is, cut to the shape 53 px from its middle (rect() in atlas.js leaves 122 of 128): the frame drawn in it lies outside.
   const [cu, cv] = [(ic[0] + ic[2]) / 2, (ic[1] + ic[3]) / 2], [su, sv] = [((ic[2] - ic[0]) * 53) / 122 / a, ((ic[3] - ic[1]) * 53) / 122 / a];

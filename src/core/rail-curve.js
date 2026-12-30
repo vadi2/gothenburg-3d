@@ -42,9 +42,10 @@ export function bendRails(pts, s, ends) {
     const tx = w.ux + o.ux, tz = w.uz + o.uz, along = tx * w.ux + tz * w.uz;
     return along > 0 ? Math.max(-LEAN, Math.min(LEAN, (tz * w.ux - tx * w.uz) / along)) : 0;
   };
-  const out = [pts[0]];
+  const out = [pts[0]], last = way.length - 1;
+  const first = last < 0 ? null : beyond(pts[0], way[0], -1), next = last < 0 ? null : beyond(pts[pts.length - 1], way[last], 1);
   way.forEach((w, k) => {
-    const before = way[k - 1] ?? beyond(pts[0], w, -1), after = way[k + 1] ?? beyond(pts[pts.length - 1], w, 1);
+    const before = way[k - 1] ?? first, after = way[k + 1] ?? next;
     let a = before && lean(w, before), b = after && lean(w, after);
     a ??= -(b ?? 0); b ??= -a;
     const i0 = nodes[k], i1 = nodes[k + 1], bent = Math.abs(a) + Math.abs(b) > KEEP, from = pts[i0];
@@ -58,11 +59,12 @@ export function bendRails(pts, s, ends) {
       }
     }
   });
-  // Across the curve, not across the straight pieces; to the same side as before.
+  // Across the curve, not across the straight pieces; to the same side as before. Where the track goes on, across the way that both have in common there.
   return out.map((p, i) => {
-    const a = out[Math.max(0, i - 1)], b = out[Math.min(out.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z);
+    const a = out[Math.max(0, i - 1)], b = out[Math.min(out.length - 1, i + 1)], [w, o] = !i ? [way[0], first] : i === out.length - 1 ? [way[last], next] : [];
+    const dx = o ? w.ux + o.ux : b.x - a.x, dz = o ? w.uz + o.uz : b.z - a.z, l = Math.hypot(dx, dz);
     if (!l) return p;
-    const nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l, side = nx * p.nx + nz * p.nz < 0 ? -1 : 1;
+    const nx = -dz / l, nz = dx / l, side = nx * p.nx + nz * p.nz < 0 ? -1 : 1;
     return { ...p, nx: nx * side, nz: nz * side };
   });
 }
