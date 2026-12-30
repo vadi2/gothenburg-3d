@@ -103,6 +103,21 @@ for (const c of courts) {
     }
   }
   check(ditch < 0.02, `${c.name}: streets that cross the lowered ground are at most ${(ditch * 100).toFixed(0)}% steeper than 12% and than the hill was there, at ${where}`);
+  // The streets on the hill behind the wall: held at an old height round the mouths, they would run through a hollow.
+  let steep = 0, at = 'none';
+  for (const { p, lv = 0, br, tu, c: kind } of ways) {
+    if (lv || br || tu || kind === 'steps' || kind === 'footway' || kind === 'path') continue;
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const l = Math.hypot(p[i + 2] - p[i], p[i + 3] - p[i + 1]), n = Math.ceil(l);
+      for (let k = 0; k < n; k++) {
+        const x = p[i] + (p[i + 2] - p[i]) * k / n, z = p[i + 1] + (p[i + 3] - p[i + 1]) * k / n, dx = (p[i + 2] - p[i]) / l * 2, dz = (p[i + 3] - p[i + 1]) / l * 2, [u, t] = c.at(x, z);
+        if (t > -4 || t < -40 || u < -30 || u > c.width + 30) continue;
+        const fall = Math.abs(hill(x + dx, z + dz) - hill(x - dx, z - dz)) / 4;
+        if (fall > steep) { steep = fall; at = `${[x, z].map(Math.round)}, ${kind}`; }
+      }
+    }
+  }
+  check(steep < 0.2, `${c.name}: streets on the hill behind the wall are at most ${(steep * 100).toFixed(0)}% steep, at ${at}`);
   bend.sort((a, b) => a - b);
   check(Math.abs(whole - left) < 1, `${c.name}: lowering the ground loses ${Math.abs(whole - left).toFixed(2)} of ${whole.toFixed(0)} m2`);
   check(bend.length > 200 && bend[bend.length >> 1] < 0.35, `${c.name}: the sheet follows the new ground, half of ${bend.length} corners within ${bend[bend.length >> 1].toFixed(2)} m`);
