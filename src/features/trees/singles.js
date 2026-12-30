@@ -29,6 +29,9 @@ let coming = null;
 /** Promises the trees; none if they don't come. trees.js asks early, so that outskirts.js need not wait. */
 export const singleTrees = () => (coming ??= fetched().catch((e) => { console.warn('far-trees.bin, for the trees outside the city:', e.message); return []; }));
 
+/** The list is needed only while the city is built. */
+export const forgetSingles = () => { coming = null; };
+
 /** Its height, m. lot: 0..1 */
 export const heightOf = ({ high }, lot) => (high ? high * (0.92 + lot * 0.16) : LOW[0] + lot * LOW[1]);
 
