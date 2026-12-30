@@ -1,10 +1,11 @@
-// Lorries, and trailers without one, that wait on Masthuggskajen for the ferry, and what stands on the depots (src/traffic/depots.js, bus-depots-north.js, TRAILERS and LORRIES in src/yards/far/): where the city's aerial photo of 2025 has them.
+// Lorries, and trailers without one, that wait on Masthuggskajen for the ferry, and what stands on the depots (src/traffic/depots.js, inner-depots.js, bus-depots-north.js, TRAILERS and LORRIES in src/yards/far/): where the city's aerial photo of 2025 has them.
 // Placed by the generator given to ctx.parking; src/traffic/parked.js draws them with its own cars and makes them solid.
 import { surface } from '../bike/ground.js';
 import { rng } from '../core/geo.js';
 import { fillBays } from '../traffic/car-park.js';
 import { NORTHERN_BUSES } from '../traffic/bus-depots-north.js';
 import * as DEPOTS from '../traffic/depots.js';
+import { INNER_BUSES, INNER_CARS, INNER_LORRIES, INNER_VANS } from '../traffic/inner-depots.js';
 import { LORRIES as CRANE_LORRIES, VANS as CRANE_VANS } from '../yards/brunnsbo-crane-yard.js';
 import * as TERMINAL from '../yards/brunnsbo-terminal.js';
 import { far, YARD } from '../yards/far.js';
@@ -49,12 +50,15 @@ export default {
         ...TERMINAL.LORRIES.map((at) => lorry(at)), ...TERMINAL.TRAILERS.map((at) => [stand('trailerAlone', at, 0, at[4])]), ...TERMINAL.VANS.map((at, i) => [{ ...stand('van', at, 0, at[4]), looks: noName(CRANE_VANS.length + i) }]),
         ...far('LORRIES').map((at) => lorry(at, YARD)), ...far('TRAILERS').map((at) => [stand('trailerAlone', at, 0, at[4], { asphalt: YARD })]),
         ...NORTHERN_BUSES.map((at) => [stand('bus', at, 0, at[4], { asphalt: YARD })]),
+        ...INNER_BUSES.map((at) => [stand('bus', at, 0, at[4])]), ...INNER_LORRIES.map((at) => lorry(at)),
         ...DEPOTS.ROAD_TRAINS.map((at) => [stand('lorry', at, TRAIN.lorry, at[4], { farPaint: box }), stand('trailerAlone', at, TRAIN.trailer, at[5])]),
       ];
       const bays = (list, [long, wide]) => list.flatMap(([[ax, az], at]) => at.map(([x, z]) => ({ x, z, ax, az, long, wide, painted: true }))), random = rng(1746);
       ctx.stats.depotCars = fillBays(ctx, { bays: bays(DEPOTS.CARS, CAR), full: 1, on: () => false }, cars, pick, found, random).cars
         + fillBays(ctx, { bays: bays(DEPOTS.VANS, VAN), full: 1, on: () => false }, cars, (r) => pick(r, 'van'), found, random).cars
-        + fillBays(ctx, { bays: bays(TERMINAL.CARS, CAR), full: 1, on: () => false }, cars, pick, found, random).cars;
+        + fillBays(ctx, { bays: bays(TERMINAL.CARS, CAR), full: 1, on: () => false }, cars, pick, found, random).cars
+        + fillBays(ctx, { bays: bays(INNER_CARS, CAR), full: 1, on: () => false }, cars, pick, found, random).cars
+        + fillBays(ctx, { bays: bays(INNER_VANS, VAN), full: 1, on: () => false }, cars, (r) => pick(r, 'van'), found, random).cars;
       yield;
       const standing = groups.filter((group) => group.every((c) => free(ctx, c) && (c.always || Math.hypot(c.x - me.x, c.z - me.z) > 10))), all = standing.flat(); // not on top of the rider, but `always` where brunnsbo-loading.js draws a body
       const others = cars.filter((c) => !all.some((b) => Math.hypot(c.x - b.x, c.z - b.z) < 12 && touching(b, c))); // no cars where they stand
