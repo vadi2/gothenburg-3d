@@ -64,4 +64,4 @@ The baptists' church, consecrated on 5 October 1884, by the master builder J. A.
 
 ## Looked at and mostly right
 Carl Johans kyrka, Masthuggskyrkan, Lundby gamla, S:t Johannes, Saronkyrkan, S:t Andrew's (but its roof, row 227), Vasakyrkan, Annedalskyrkan, Örgryte gamla, Betlehemskyrkan, Mariakyrkan, Sankt Jakob, the synagogue, Brämaregårdens kyrka and Linnéakyrkan: right in kind from the air. S:t Johannes had scaffolding in 2025.
-Not judged: Tyska kyrkan's roof (which slopes are copper), Rambergskyrkan's wings, Sjömanskyrkan, Finska Pingstkyrkan and Sankt Pauligården. Örgryte nya kyrka is on Team B's ground.
+Not judged: Tyska kyrkan's roof (which slopes are copper), Sjömanskyrkan, Finska Pingstkyrkan and Sankt Pauligården. Örgryte nya kyrka is on Team B's ground.

@@ -128,7 +128,7 @@ In all, 1,107 houses under 400 m² have no class and a guessed height of 9.5 m o
 
 ## Botanical garden and Änggården
 - **Entrance** (-994,2687 and -1004,2701, a): **two equal gatehouses of red brick**, one floor, with high hipped tile roofs, on each side of an iron gate between brick posts; strict symmetry, and behind it a long pool between stone paths.
-  *Game* from -1035,2712 facing yaw 112: a red brick cube with a flat roof, a long house in pale grey boards behind a wire fence, and a car park with trees; no gate (again on 43847963).
+  *Game* from -1035,2712 facing yaw 112: a red brick cube with a flat roof, a long house in pale grey boards behind a wire fence, and a car park with trees; no gate (again on 43847963). On 7dc4dff26 both gatehouses stand under tiled roofs, but in a lawn, still without a gate ([entrance](botanical-entrance-glasshouses.md)).
 - **Office** beside it, 1925: two floors of red brick, pilasters between small-paned windows, a high hipped tile roof, flower beds up to the door.
 - **Old manor**, 1813: one floor with a broken roof and a gable in the middle of the front.
 - **Store house "Stolpboden"** (-739,2848): red-painted boards, tile roof, a small bell tower on one gable, an open gallery.

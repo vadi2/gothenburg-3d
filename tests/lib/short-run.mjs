@@ -43,16 +43,17 @@ export function onlyMainSince(git, commit, head, main) {
 
 /** The tests to run on head: { tests, commit } after a pass that still counts, or { why } for all of them. `passes`: [{ commit, at, seconds: { test: s } }], the newest last. */
 export function shortRun(git, passes, head, main, tests) {
-  let why = 'no full pass is known here';
+  let why; // of the newest pass: that is the one people know
   for (const { commit, at, seconds } of [...passes].reverse()) {
     if (commit === head) return { why: 'this commit passed before' };
-    why = Date.now() - at > HOURS * 3600_000 ? `the last full pass is more than ${HOURS} hours old` : onlyMainSince(git, commit, head, main);
-    if (why) continue;
+    const no = Date.now() - at > HOURS * 3600_000 ? `the last full pass is more than ${HOURS} hours old` : onlyMainSince(git, commit, head, main);
+    why ??= no;
+    if (no) continue;
     const changed = git('diff', '--name-only', '--no-renames', `${main}...${head}`, '--', 'tests');
     if (!changed.ok || changed.lines.some((f) => f.startsWith('tests/lib/') || f === 'tests/run-all.mjs')) return { why: 'this branch changes what the tests share' };
     return { commit, tests: tests.filter((t) => ALWAYS.includes(t) || !(seconds[t] > SECONDS) || changed.lines.includes(`tests/${t}.mjs`)) };
   }
-  return { why };
+  return { why: why ?? 'no full pass is known here' };
 }
 
 /** What to do now that the tests have passed on head: a sentence for the agent. */

@@ -94,7 +94,9 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       for (let i = 0; i < 4; i++) { const k = (i + 1) % 4; f.quad(hex, at(...A[i], da), at(...A[k], da), at(...B[k], dc), at(...B[i], dc), N); }
     };
     const raised = (hex, u0, u1, v0, v1, d, d0 = g) => { flat(hex, u0, u1, v0, v1, d); slope(hex, [u0, u1, v0, v1], d, [u0 - 0.004, u1 + 0.004, v0 - 0.004, v1 + 0.004], d0); };
-    const oak = joinery(wood);
+    const oak = joinery(wood), foot = at(0, 0, 0.6), street = f.panes && foot[1] < p.ground(foot[0], foot[2]) + 1.35;
+    // The glass of a door to the street, told like a shop window's, with the door it belongs to ([metres from its middle, its width]): shops.js puts a room or a hall behind it.
+    const tell = (u0, u1, v0, v1, d) => { if (street) { const [x, y, z] = at((u0 + u1) / 2, v0, d); f.panes.push({ x, y, z, nx: N[0], nz: N[2], w: u1 - u0, h: v1 - v0, door: [(u0 + u1) / 2, w] }); } };
     flat(SEAM, -hw, hw, 0, top, g);
     for (let k = 0; k < n; k++) {
       const u0 = -hw + k * lw + 0.012, u1 = u0 + lw - 0.024, m = Math.min(0.13, lw * 0.16), rails = [0.24, 1.0, top - m]; // tops of: bottom rail, lock rail; underside of the top rail
@@ -111,7 +113,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
       for (const [v0, v1, pane] of [[rails[0], rails[1] - 0.14, false], [rails[1], rails[2], panes]]) {
         const a = [u0 + m, u1 - m, v0, v1], b = [a[0] + 0.03, a[1] - 0.03, v0 + 0.03, v1 - 0.03];
         slope(oak, a, face, b, g + 0.025);
-        if (pane) { flat(LIT, b[0], b[1], b[2], b[3], g + 0.025); continue; }
+        if (pane) { flat(LIT, ...b, g + 0.025); tell(...b, g + 0.025); continue; }
         const c = [b[0] + 0.05, b[1] - 0.05, b[2] + 0.05, b[3] - 0.05];
         flat(oak, ...b, g + 0.025); slope(oak, c, g + 0.055, b, g + 0.027); flat(oak, ...c, g + 0.056);
       }
@@ -122,6 +124,7 @@ export function facade(p, seed = 1, litGlass = ROOM) {
     // Above the leaves: the rest of the outline, from the transom up.
     const clip = line.map(([u, v]) => [Math.max(-hw, Math.min(hw, u)), Math.max(top, v)]), d = g + 0.02;
     for (let i = 1; i + 1 < clip.length; i++) if (clip[i][1] > top || clip[i + 1][1] > top) f.tri(fan ? LIT : wood, at(...clip[0], d), at(...clip[i], d), at(...clip[i + 1], d), N);
+    if (fan && panes && (g < 0 || !(arch || point))) tell(-hw, hw, top + 0.1, h, d);
     raised(planks ? wood : oak, -hw, hw, top - 0.05, top + 0.1, g + 0.1);
     const spoke = (u0, v0, u1, v1, r = 0.028) => { const l = Math.hypot(u1 - u0, v1 - v0), a = (-(v1 - v0) / l) * r, b = ((u1 - u0) / l) * r; f.quad(planks ? IRONWORK : bar === wood ? oak : bar, at(u0 - a, v0 - b, d + 0.03), at(u0 + a, v0 + b, d + 0.03), at(u1 + a, v1 + b, d + 0.03), at(u1 - a, v1 - b, d + 0.03), N); };
     const edge = (u) => (point ? rise + Math.sqrt(Math.max(0, w * w - (Math.abs(u) + hw) ** 2)) : arch ? rise + (h - rise) * Math.sqrt(1 - (u / hw) ** 2) : h);

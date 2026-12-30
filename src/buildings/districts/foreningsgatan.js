@@ -6,8 +6,8 @@ import { settlePostwar } from '../postwar.js';
 import { balconies, brick, dormers, foot, gable, mansard, plaster, wide } from './viktoriagatan.js';
 
 const N = [-0.33, 0.95], S = [0.33, -0.95], E = [0.95, 0.33], W = [-0.95, -0.33]; // along Föreningsgatan
-const RED = '#93453f', PINK = '#a8736c', ZINC = '#b7c2c6', COPPER = '#93b0a0', GREY = '#7f868c', DARK = '#54595d';
-const YELLOW = '#c0ab82', REDBRICK = '#8d5a48', STONEY = '#cfc8b8', TRIM = '#ddd8cc', BOARD = '#6f553f', POST = '#4a3328', BROWN = '#7b5f50', WHITE = '#e4e3dc';
+const RED = '#93453f', PINK = '#a8736c', ZINC = '#b7c2c6', COPPER = '#93b0a0', GREY = '#7f868c';
+const STONEY = '#cfc8b8', BOARD = '#6f553f', POST = '#4a3328', WHITE = '#e4e3dc';
 
 /** A wooden villa. */
 const villa = (wall, floors, sheet, more) => ({ style: WOOD, walls: [wall], plain: 1, hall: floors, roof: 'hipped', sheet, dormers: 0, noPlant: 1, ...more });
@@ -15,11 +15,8 @@ const villa = (wall, floors, sheet, more) => ({ style: WOOD, walls: [wall], plai
 const dark = (floors, sheet, more) => villa(BOARD, floors, sheet, { brick: 1, corners: POST, ...more });
 /** A gable of boards; its edges in the colour `trim`. */
 const point = (to, min, m, w, hex, sheet, more) => gable(to, min, m, w, hex, { trim: POST, frame: POST, sheet, rise: w * 0.45, eye: [1, 1.2], ...more });
-/** Yellow brick with long bands of white windows over a dark ground floor, 1970s. */
-const bands = (more) => ({
-  style: LAMELLA, walls: ['#c2a672'], brick: 1, roof: 'hipped', dormers: 0, cap: '#6d5648', grounded: 1, foot: [2.7, '#7a6a5e', 0, 0, 1],
-  dress: { ribbon: { frame: '#e6e4de', from: 0.95, to: 2.45, every: 3, rows: 1, above: 1, pier: 0.35 } }, balcony: { cols: [BROWN], every: 5, min: 11, from: 1 }, ...more,
-});
+/** Yellow brick in bands over a dark strip, 1970s: windows, balconies and ground floor are drawn by sodra-viktoriagatan-art.js. */
+const OCHRE = '#c4953f', bands = (art, more) => ({ style: LAMELLA, walls: [OCHRE], brick: 1, roof: 'hipped', dormers: 0, plain: 1, eaves: 0, shut: 1, art: art.map((a) => ({ kind: 'vikBands', wall: OCHRE, min: 1, ...a })), ...more });
 
 /** Yellow-brown brick over a red ground floor of arches, under sheet of zinc with a row of small vents: the listed block of 1892. */
 const granen = (more) => brick('#bfa985', 5, ZINC, {
@@ -47,8 +44,9 @@ export const LOOKS = {
     { kind: 'roundbay', to: S, min: 16, hex: '#7d5a3e', frame: POST, stone: '#8f8a80', sheet: COPPER, m: 14, w: 5, out: 1.7, from: 0, upto: 1 }] }),
   fgConcrete: { style: LAMELLA, walls: ['#a19f98'], plain: 0, hall: 8, dormers: 0, roof: 'flat', deck: ['#7c868c'], cap: '#9a9a95', noPlant: 1, balcony: { cols: ['#a5a39c'], every: 9, min: 11, from: 1 } },
   // Between Föreningsgatan, Viktoriagatan and Karl Gustavsgatan, 1970s.
-  fgBands: bands({ felt: '#a5603f' }),
-  fgBandsGreen: bands({ sheet: '#8fb3a2', dormers: 1, cheeks: '#8fb3a2' }),
+  fgBands: bands([{ boxes: 1 }], { sheet: '#ad5840' }),
+  fgBandsGarage: bands([{ to: [-1, 0], boxes: 1, low: 'concrete' }, { skip: [-1, 0], boxes: 1, garage: [-6.4, -1330.8, 3, 7.2] }], { sheet: '#ad5840' }),
+  fgBandsGreen: bands([{ to: [0, -1], loggias: 1, low: 'shop' }, { to: [0.7, -0.7], loggias: 1, low: 'shop' }, { to: [1, 0], low: 'shop' }, { to: [0.59, 0.81] }, { to: [-1, 0] }, { to: [0, 1] }], { sheet: '#8fb3a2', dormers: 1, cheeks: '#8fb3a2' }),
   // Karl Gustavsgatan, east side, and round the corner.
   fgOrnate: brick('#8f4f40', 4, RED, { street: 1, seed: 101, ...mansard(RED, RED), ...foot('#8a5c4c') , art: [gable(W, 9, 4.8, 3.4, STONEY, { max: 10, up: 0.5, sheet: RED })] }),
   fgCream: plaster(STONEY, 3, '#93978a', { art: balconies(W, 14, 2, 2.2, [1, 2]) }),
@@ -68,7 +66,7 @@ const HOUSES = [
   [-150, -1399, 'fgBrownLow', 4.9, 2], [-130, -1392, 'fgBrownHigh', 6.8, 2], [-110, -1385, 'fgOval', 7.5, 2], [-86, -1383, 'fgChains', 8.7, 2], [-60, -1376, 'fgWhiteTower', 5.7, 2], [-27, -1362, 'fgHalfTimber', 5.6, 2],
   [-26, -1389, 'fgPaleA', 8.5, 2], [-28, -1409, 'fgPaleB', 8.2, 2], [-24, -1430, 'fgPaleC', 8.1, 2],
   [-118, -1350, 'fgOrangeBrown', 6.3, 2], [-83, -1325, 'fgConcrete', 20, 2],
-  [5, -1265, 'fgBands', 19.5, 2], [40, -1315, 'fgBands', 16, 2], [-40, -1325, 'fgBandsGreen', 15.8, 2],
+  [5, -1265, 'fgBands', 19.5, 2], [40, -1315, 'fgBandsGarage', 16, 2], [-40, -1325, 'fgBandsGreen', 15.8, 2],
   [83, -1236, 'fgOrnate', 12.8, 2], [88, -1254, 'fgCream', 11.3, 2], [96, -1269, 'fgCreamRed', 10.2, 2], [105, -1285, 'fgCreamRed', 9, 2],
   [118, -1296, 'fgWhiteCorner', 11.9, 2], [137, -1277, 'fgSalmon', 13.8, 2], [158, -1256, 'fgBrownBrick', 12.9, 2],
   [81, -1174, 'fgBanded', 18.4, 2], [48, -1140, 'fgGranenCorner', 21, 2], [17, -1151, 'fgGranen', 21.2, 2], [26, -1113, 'fgGranen', 20, 2],

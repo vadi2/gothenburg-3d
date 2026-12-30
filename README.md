@@ -130,6 +130,7 @@ node pipeline/estate_lawns.mjs public/data                  # lawn between the p
 python3 -I pipeline/garden_ground.py data-raw public/data   # lawn in place of paving in Kålltorp's yards and gardens
 python3 -I pipeline/johanneberg_ground.py public/data        # three places in Landala and Johanneberg it cannot see: two building sites that are none, a court
 python3 -I pipeline/small_parks.py data-raw public/data       # the entrance park of Slottsskogsvallen, Fjärdingsparken, places in the west of Slottsskogen, two woods, a gravel pitch and a nursery; after all else that changes lawns, paths, trees, hedges
+python3 -I pipeline/garden_yard.py public/data               # once more: small_parks.py has redrawn paths between the rose beds, and the beds lie between them
 python3 -I pipeline/park_walls.py data-raw public/data       # the walls in parks; after cemetery_walls.py, small_parks.py, stigberg_square.py, plot_edges.py and park_fences.py
 python3 -I pipeline/entrances.py data-raw                    # doors that OpenStreetMap has mapped, for the districts in src/buildings/districts/entrances-mapped.js
 python3 -I pipeline/yards_east.py public/data               # gardens and school yards in Överås and Kärralund; after build_terrain.py and car_park_ground.py
@@ -137,6 +138,7 @@ python3 -I pipeline/gravel_tone.py data-raw public/data      # which gravel yard
 python3 -I pipeline/ramberg_school.py public/data            # paths and trees in the yard of Rambergsskolan; every time after crowns.py
 python3 -I pipeline/keillers_pond.py public/data             # the pond in Keillers park and its birches; every time after crowns.py
 python3 -I pipeline/wood_edges.py data-raw public/data       # trees no map has at the edges of woods, small woods and gaps in large ones, by heights from space and the photo; last of all that changes trees, lawns, houses or streets
+node pipeline/drive_garages.mjs public/data                 # small buildings that a drive runs straight into become garages, with a gate; just before door_ends.py
 python3 -I pipeline/door_ends.py public/data                # drives that the map ends inside a house stop at its wall; after every script that lays streets or puts up houses
 python3 -I pipeline/build_outskirts.py data-raw public/data  # hills, woods and houses beyond the edge
 python3 -I pipeline/far_streets.py data-raw public/data      # only the lines of the small streets there, without making the rest again
