@@ -88,6 +88,13 @@ function crossbar(f, e, t, w, y, hex) {
   f.fine.quad(hex, P(-w / 2, y), P(w / 2, y), P(w / 2, y + 0.09), P(-w / 2, y + 0.09), [e.n[0], 0, e.n[1]]);
 }
 
+/** A white awning with dark stripes that lie just over its canvas and flap. */
+function striped(f, e, t) {
+  const [y0, y1, out, W, d] = [2.5, 3.1, 0.75, 0.24, 0.006], P = (u, y, q) => { const [x, z] = off(at(e, t + u), e.n, q); return [x, y, z]; };
+  awning(f, at(e, t), e.n, 7 * W, y0, y1, out, WHITE);
+  for (const k of [-2, 0, 2]) { const a = (k - 0.5) * W, b = a + W; f.quad(STRIPE, P(a, y0 + d, out + d), P(b, y0 + d, out + d), P(b, y1 + d, 0.05 + d), P(a, y1 + d, 0.05 + d), [e.n[0], 0.8, e.n[1]]); f.quad(STRIPE, P(a, y0 - 0.2, out + d), P(b, y0 - 0.2, out + d), P(b, y0 + d, out + d), P(a, y0 + d, out + d), [e.n[0], 0, e.n[1]]); }
+}
+
 /** Red-brown arches of brick on end that lie right on the openings, every other brick lighter, under a flat darker course; dark courses run between them, one more under the sills. */
 function arches(f, F, cols, w, [red, light, dark], sill) {
   const e = F.e, N = [e.n[0], 0, e.n[1]], P = (t, y, d) => { const [x, z] = off(at(e, t), e.n, d); return [x, y, z]; }, n = 13, H = 0.36;
@@ -122,7 +129,7 @@ function house(p, f, drop, { look, ring, street, cut, party, doors, tile, green,
     if (corner) door(p, F, e.len / 2, 1.2, 2.7, { ...glass, glass: K.panes ?? OAK });
     else for (const [k, t] of cols.entries()) if (doors[i]?.includes(k)) door(p, F, t, 1.05, 2.75, { ...glass, glass: K.red ?? K.panes ?? OAK, bar: K.red ?? K.sash }); else shop(p, F, t, 1.35, 2.8, { ...glass, bars: [0, 1] });
     if (green && i === 1) for (const t of [cols[0], cols[2], cols[4]]) awning(f, at(e, t), e.n, 1.9, 2.45, 3.25, 0.85, flat('#37604f'), true);
-    if (K.stripes) for (const t of cols.slice(1, 3)) for (let k = 0; k < 7; k++) awning(f, at(e, t + (k - 3) * 0.24), e.n, 0.24, 2.5, 3.1, 0.75, k % 2 ? STRIPE : WHITE);
+    if (K.stripes) for (const t of cols.slice(1, 3)) striped(f, e, t);
     if (raspberry && i === 0) for (const t of [e.len * 0.26, e.len * 0.73]) awning(f, at(e, t), e.n, 6.2, 2.45, 3.4, 2, flat('#b4566a'));
     if (!corner) F.drain(0.12, -drop, EAVE - 0.4, PIPE);
   }

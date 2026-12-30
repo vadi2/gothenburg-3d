@@ -20,7 +20,7 @@ About 90 houses are from before 1920: 27 of wood (1800 to 1875), 29 landshövdin
 | Kadetten | Mellangatan 9, 1864: plaster, 3 floors; Mellangatan 11, 1876, the oldest landshövdingehus left; Landsvägsgatan 6, 1858: low, plaster |
 | Furiren | Haga Nygata 5 and 7: wood, 2 floors; no. 9 with Västra Skansgatan 7 to 11, 1871: wood, 2 floors on a cellar storey of yellow brick; landshövdingehus of 1884 to 1891 |
 | Korpralen | Haga Nygata 11, 1854: wood, 3 floors; 13 and 15 and Västra Skansgatan 10: wood |
-| Soldaten | The school of 1988 |
+| Soldaten | The school of 1988. **Built** as `haga-school.js` ([haga-square.md](haga-square.md)) |
 | Fanbäraren | The corner at Linnégatan, 1906: brick, 5 floors, a corner tower with a dome |
 | Sergeanten, north half | 1986 (w): ochre brick under red sheet (north wall, aerial) |
 | Matrosen (-817,1073) | All of the 1980s (w): pale render, orange tiles (aerial) |
