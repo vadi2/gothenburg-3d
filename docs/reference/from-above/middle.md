@@ -280,4 +280,3 @@ Certainly wrong: at (58, -2196) a strip of grass, 3 m wide, cuts the road in two
 - (-706, 1352) 60 x 25 m: foot of Skansberget: in the game lawn and trees; in the photo two terraces full of small allotment or excavation-like beds with stone edges (20 x 22 m and 30 x 15 m).
 - (-655, 1680) 16 x 55 m: in the game the red roof runs on to the street corner; in the photo the last 55 m is another house with a pale blue-white metal roof.
 - (-550, 1610) 16 x 50 m, two houses: in the game flat wine-red roofs with a cream inner edge; in the photo hipped roofs in grey-brown, no edge. The next house south (-578,1660) is the same.
-- (-333, 1290) 17 x 50 m: the carport's ribbed roof is right (in the photo of 2025 it covers the west half); the open half beside it is asphalt with bay lines in the photo, pale slabs in the game.
