@@ -18,6 +18,7 @@ import { byPlanks } from '../bridges/plank-shore.js';
 import { KERB, pillarQuay } from '../bridges/pillar-quays.js';
 import { noBerth } from '../bridges/slipway.js';
 import { byShips } from '../landmarks/eriksberg-ships.js';
+import { byGullbergShips } from '../landmarks/gullberg-ships.js';
 import { wildShore } from '../bridges/frihamnen-shore.js';
 import { hull as ferry, glass, gangway, gate } from '../ferries/model.js';
 import { placeGates } from '../ferries/gates.js';
@@ -58,7 +59,7 @@ export default {
     const moatSide = ctx.bridges?.moatSide ?? (() => undefined);
     const moored = KINDS.map(({ build, size: [len, beam, top], rock, see, tints = HULL_TINTS }, k) => {
       const at = [];
-      for (let i = 0; i < m.length; i += 4) if (kindOf(m[i]) === k && !atTourBoats(m[i + 1] / 10, -m[i + 2] / 10) && moatSide(m[i + 1] / 10, -m[i + 2] / 10) !== 'bank' && !byBooms(m[i + 1] / 10, -m[i + 2] / 10) && !byHouseboats(m[i + 1] / 10, -m[i + 2] / 10) && !byPassengerBoats(m[i + 1] / 10, -m[i + 2] / 10) && !byPlanks(m[i + 1] / 10, -m[i + 2] / 10, 9) && !noBerth(m[i + 1] / 10, -m[i + 2] / 10) && !byShips(m[i + 1] / 10, -m[i + 2] / 10) && !wildShore(m[i + 1] / 10, -m[i + 2] / 10)) at.push(i); // nobody moors where the parks slope down to the moat
+      for (let i = 0; i < m.length; i += 4) if (kindOf(m[i]) === k && !atTourBoats(m[i + 1] / 10, -m[i + 2] / 10) && moatSide(m[i + 1] / 10, -m[i + 2] / 10) !== 'bank' && !byBooms(m[i + 1] / 10, -m[i + 2] / 10) && !byHouseboats(m[i + 1] / 10, -m[i + 2] / 10) && !byPassengerBoats(m[i + 1] / 10, -m[i + 2] / 10) && !byPlanks(m[i + 1] / 10, -m[i + 2] / 10, 9) && !noBerth(m[i + 1] / 10, -m[i + 2] / 10) && !byShips(m[i + 1] / 10, -m[i + 2] / 10) && !byGullbergShips(m[i + 1] / 10, -m[i + 2] / 10) && !wildShore(m[i + 1] / 10, -m[i + 2] / 10)) at.push(i); // nobody moors where the parks slope down to the moat
       const mesh = instances(build(THREE), boatMaterial(THREE, time, night, rock), at.length); // no shadows: barely visible, and they double the cost
       const boats = at.map((i) => {
         dummy.position.set(m[i + 1] / 10, level, -m[i + 2] / 10);
