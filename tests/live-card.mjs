@@ -300,7 +300,7 @@ async function unpublished() {
 
 async function phone() {
   const { defaultBrowserType, deviceScaleFactor, ...device } = pw.devices['Pixel 7'];
-  const { page, asked, errors, answers } = await visit({ ...device, reducedMotion: 'reduce', only: 'roads,live-card,touch-controls,sky,sky-controls,audio,minimap,histories', status: 403, headers: { 'access-control-expose-headers': 'retry-after', 'retry-after': '600' } });
+  const { page, asked, errors, answers } = await visit({ ...device, reducedMotion: 'reduce', only: 'roads,live-card,touch-controls,sky,sky-controls,audio,minimap,histories,clue-hunt', status: 403, headers: { 'access-control-expose-headers': 'retry-after', 'retry-after': '600' } });
   await page.waitForSelector('#live-card .badge', { state: 'visible' });
   check('phone: a badge first, without pictures or questions', !(await page.locator('#live-card .card').isVisible()) && asked.join() === 'updates.json', asked.join(' '));
   const under = () => page.evaluate(() => {

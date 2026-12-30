@@ -386,12 +386,13 @@ async function sizes() {
         if (answer) faults.push(...await page.evaluate(async () => { // an answer comes in the place of the last line: what is above stays where it is
           const { ctx } = window.__game, frames = () => new Promise((r) => { let n = 0; ctx.onUpdate(() => { if (++n === 4) r(); }); });
           const top = () => ['.texts', '.acts'].map((q) => Math.round(document.querySelector(`#clue-hunt ${q}`).getBoundingClientRect().top));
+          ctx.hunt.update(10); // the answer before this one is gone
           await frames();
-          const before = top();
+          const before = top(), old = document.querySelector('#clue-hunt .say').checkVisibility();
           ctx.hunt.guess();
           await frames();
           const said = document.querySelector('#clue-hunt .say').checkVisibility(), after = top();
-          return [!said && 'no answer', String(before) !== String(after) && `the answer moves the clue from ${before} to ${after}`].filter(Boolean).map((b) => `${innerWidth} px: ${b}`);
+          return [old && 'the old answer still stands', !said && 'no answer', String(before) !== String(after) && `the answer moves the clue from ${before} to ${after}`].filter(Boolean).map((b) => `${innerWidth} px: ${b}`);
         }));
         faults.push(...await page.evaluate(async (name) => {
           const { ctx } = window.__game, c = document.getElementById('clue-hunt');
@@ -431,6 +432,7 @@ async function sizes() {
     });
     same('all hints: the card goes down over the buttons', await deep(), [true, false]);
     await page.evaluate(async () => { const { histories } = window.__game.ctx, tales = histories.make(await histories.fetch()); tales.tell(tales.place('borsen')); dispatchEvent(new Event('resize')); });
+    same('a story lies over it', await page.evaluate(() => document.querySelector('#clue-hunt').checkVisibility()), false);
     await page.keyboard.press('Escape');
     same('also after a story lay over it', await deep(), [true, false]);
     await page.evaluate(() => [...document.querySelectorAll('#clue-hunt .link')].at(-1).click());

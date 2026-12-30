@@ -298,7 +298,7 @@ export function createClueHunt(ctx, { clues, tales, album, leave, welcome, begun
       if (root.hidden !== hidden) { root.hidden = hidden; room(); }
       if (hidden) { stood = 0; return; }
       if (greeting && !from) { from = player.position.clone(); draw(); }
-      if (answered > 0 && (answered -= dt) <= 0) tell('');
+      if (answered > 0 && (answered -= dt) <= 0) { tell(''); room(); }
       if (!greeting && !clue && !won && !offer && (!from || !known.every(({ id }) => album.has(id)))) { from = player.position.clone(); next(); }
       const speed = Math.abs(player.speed);
       stood = speed < STILL ? stood + dt : 0;

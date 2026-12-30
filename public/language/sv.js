@@ -179,7 +179,7 @@ export default {
   'That’s {name}. Not the one.': 'Det är {name}. Inte rätt hus.',
   'It’s about {far} from here.': 'Det är ungefär {far} härifrån.',
   'No warmer, no colder.': 'Varken varmare eller kallare.',
-  'But you’re getting warmer.': 'Men det bränns mer än förut.',
+  'But you’re getting warmer.': 'Men det blir varmare.',
   'And you’re getting colder.': 'Och det blir kallare.',
   'Well, that sign gives it away: this is the one.': 'Skylten avslöjar det: det är det här huset.',
   'Not one hint: a gold stamp.': 'Inte ett enda tips: ett märke i guld.',
