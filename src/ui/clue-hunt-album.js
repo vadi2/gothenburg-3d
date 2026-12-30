@@ -8,7 +8,7 @@ import { GRADES, stamp } from './clue-hunt-stamps.js';
 
 /** In the order of the album. The names of districts are Swedish for everybody. */
 const GROUPS = {
-  area: [['nord', () => 'Nordstaden'], ['inom', () => 'Inom Vallgraven'], ['avenyn', () => t('Around Avenyn')], ['haga', () => 'Haga'], ['linne', () => 'Linnéstaden'], ['masthugget', () => t('Masthugget and Majorna')], ['ost', () => t('East of the centre')], ['hisingen', () => 'Hisingen']],
+  area: [['nord', () => 'Nordstaden'], ['inom', () => 'Inom Vallgraven'], ['avenyn', () => t('Around Avenyn')], ['haga', () => 'Haga'], ['linne', () => 'Linnéstaden'], ['masthugget', () => t('Masthugget and Majorna')], ['syd', () => t('The hills in the south')], ['ost', () => t('East of the centre')], ['hisingen', () => 'Hisingen']],
   theme: [['church', () => t('Churches')], ['trade', () => t('Trade and markets')], ['crown', () => t('Crown and defence')], ['stage', () => t('Stage and sport')], ['sea', () => t('Ships and the sea')], ['daily', () => t('Everyday life')], ['learn', () => t('Museums and learning')]],
 };
 
@@ -21,14 +21,17 @@ export function districtOf({ area }, clues, album) {
 /** The stamp of a found clue, as SVG. */
 export const stampOf = (clue, { hints }) => stamp(clue, clue.place.story.years.en ?? clue.place.story.years, GRADES[hints - 1]);
 
+/** Without what its story says in brackets; Slottsskogsobservatoriet is wider than its stamp and may break. */
+export const nameOf = ({ place }) => place.story.name.replace(/ \(.*\)$/, '').replace(/(skogs)(?=o)/, '$1\u00ad');
+
 /** A distance in words. */
 export function metres(m) {
   const round = roughly(m);
   return round < 1000 ? `${round} m` : `${(round / 1000).toLocaleString(lang)} km`;
 }
 
-/** `far(clue)`: metres from the bike. `open(clue)`: show the story. `take(clue)`: that is the clue now. */
-export function createAlbumPage({ clues, album, far, open, take }) {
+/** `far(clue)`: metres from the bike; `effort(clue)`: more if the river is between. `open(clue)`: show the story. `take(clue)`: that is the clue now. */
+export function createAlbumPage({ clues, album, far, effort, open, take }) {
   let dialog = null, by = 'area';
   const tabs = [['area', () => t('By district')], ['theme', () => t('By theme')]];
 
@@ -54,10 +57,9 @@ export function createAlbumPage({ clues, album, far, open, take }) {
     }));
     head.append(name, el('span', 'sum', t('{found} of {all}', { found, all })), shut, bar, choice);
     const body = el('div', 'groups');
-    for (const [id, words] of GROUPS[by]) {
-      const of = clues.filter((clue) => clue[by] === id);
-      if (of.length) body.append(group(of, words()));
-    }
+    const groups = GROUPS[by].map(([id, words]) => ({ words, of: clues.filter((clue) => clue[by] === id) })).filter(({ of }) => of.length), nearest = ({ of }) => Math.min(...of.map(effort));
+    if (by === 'area') groups.sort((a, b) => nearest(a) - nearest(b)); // the district one is in comes first
+    body.append(...groups.map(({ of, words }) => group(of, words())));
     dialog.replaceChildren(head, body);
   }
   function group(of, name) {
@@ -68,7 +70,7 @@ export function createAlbumPage({ clues, album, far, open, take }) {
     return box;
   }
   function pressed(clue) {
-    const { story } = clue.place, b = button('stamp', '', '', () => { dialog.close(); open(clue); }), name = el('span', '', story.name.replace(/(skogs)(?=o)/, '$1\u00ad')); // Slottsskogsobservatoriet is wider than its stamp
+    const b = button('stamp', '', '', () => { dialog.close(); open(clue); }), name = el('span', '', nameOf(clue));
     b.innerHTML = stampOf(clue, album.find(clue.id));
     name.lang = 'sv';
     b.append(name);

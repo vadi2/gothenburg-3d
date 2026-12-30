@@ -144,13 +144,13 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | vattentornet | goteborg.com guides (`Vattentornet-i-Slottsskogen_Higab-Hans-Wretling`) | Higab, Hans Wretling, © | date unknown | The water tower in Slottsskogen | -1369,1612 / 180 |
 | hotel-avenyn | goteborg.com guides (`eliteparkavenue`) | © goteborg.com | date unknown, summer | The park hotel, both bodies | 610,1000 / 45 (a) |
 | balte | goteborg.com guides (`baltesspannarparken-43-1`) | © goteborg.com | date unknown, summer | The park, its fountain, Stora Teatern | 430,575, 70 m up / 312 (a) |
-| jubileumsbadet | goteborg.com guides (`Frihamnen-Jubileumsbadet_Happy-Visuals_2306_04`) | Happy Visuals, © | Jun 2023 (a) | Pool, piers, sauna | -520,-1000, 28 m up / 318 (a) |
+| jubileumsbadet | goteborg.com guides (`Frihamnen-Jubileumsbadet_Happy-Visuals_2306_04`) | Happy Visuals, © | Jun 2023 (a) | Pool, piers, sauna | -557,-945, 23 m up / 342 |
 | feske-air | [goteborg.com guides](https://www.goteborg.com/en/guides/architecture-in-gothenburg) (`Feskekorka_House-of-Vision_2408_10`) | House of Vision, © | Aug 2024 (a), evening | Feskekörka, the canal, Draken | -447,742, 37 m up / 289 |
 | feske-night | goteborg.com guides (`Feskekyrka_Happy-Visuals_2412_2`) | Happy Visuals, © | Dec 2024 (a), night | Feskekörka's gable and side windows | -500,715 / 300 (a) |
 | klippan-air | goteborg.com guides (`Klippan_Houseofvision_2025_06_04`) | House of Vision, © | Jun 2025 (a), evening | Klippan's houses, the bridge | -3308,1735, 28 m up / 255 |
 | klippan-chapel | goteborg.com guides (`Klippan_Klara-Hammerth_2507-4`) | Klara Hammerth, © | Jul 2025 (a) | S:ta Birgittas kapell from the road | -3365,1815 / 300 (a) |
 | klippan-ferry | goteborg.com guides (`Klippans-farjelage_Per-Pixel-Petersson`) | Per Pixel Petersson, © | before Apr 2021, dusk | The ferry stop and Eriksberg | -3290,1690, 15 m up / 25 (a) |
-| sjofart-front | goteborg.com guides (`Sjofartsmuseet_Klara-Hammerth_2511`) | Klara Hammerth, © | Nov 2025 (a), thin snow | The maritime museum and its tower | -2067,932 / 12 (a) |
+| sjofart-front | goteborg.com guides (`Sjofartsmuseet_Klara-Hammerth_2511`) | Klara Hammerth, © | spring (a: fresh leaves, flowers; 2511 in the file name is probably the upload) | The maritime museum and its tower | -2049,953 / 340 |
 | posthotel | goteborg.com guides (`Clarion-Hotel-post_Peter-Kvarnstrom_2212-1`) | Peter Kvarnström, © | Dec 2022 (a), dusk | The post hotel with winter lights | 395,-62 / 78 (a) |
 | central-roofs | goteborg.com guides (`Scandic-Goteborg-Central-Fasad-och-takterrass-2`) | © the hotel (a) | 2022 (a), dusk | Glass offices and roof terrace by Hisingsbron | 290,-690, 60 m up / 245 (a) |
 | lindholmen-air | goteborg.com guides (`2025_Lindholmen_Goteborgs-Stad`) | Göteborgs Stad, © | 2025 (a), summer | Lindholmen, the river and the sea from about 450 m | -250,-1000 / 225 (a) |
@@ -369,6 +369,8 @@ Position = `?ride&x=..&z=..` for about the same view. Yaw = compass direction th
 | sanna-wall, sanna-door | [What! arkitektur, Brf Sannaparken](https://www.whats.se/projekt/brf-sannaparken) | the same | 2022 (a) | Brick, panels, balconies; entrance no. 43 | - |
 | merkur-front | [Olsson Lyckefors, Merkurhuset](https://olssonlyckefors.se/project/merkurhuset/) | Mikael Olsson, © | 2022 (a), cloud | The whole front straight on | -638,435, about 8 m up / 304 (a) |
 | merkur-corner | [Olsson Lyckefors, Merkurhuset](https://olssonlyckefors.se/project/merkurhuset/) | Mikael Olsson, © | 2022 (a), evening sun | The brick cylinders at Surbrunnsgatan | -690,480 / 10 (a) |
+| merkur-river | [Accidentally Wes Anderson, Merkurhuset](https://accidentallywesanderson.com/places/merkurhuset/) | ©, see the page | 2018 to 2024 (a) | The old house's river front straight on, two photos | -722,383 / 124 (a) |
+| merkur-dreem | [Dreem Arkitekter, Merkurhuset](https://www.dreem.se/projekt/merkurhuset/) | Dreem, © | about 2022 (a), cloud | The old house from a drone: river front, southern gable, roof | -752,448, about 35 m up / 50 (a) |
 | ekmans-front | [Inobi, Ekmansgatan](https://inobi.se/projekt/ekmansgatan/) | not noted, © | Summer 2022 or 2023 (a) | The front from above the street trees | 713,1222, about 12 m up / 165 (a) |
 | ekmans-details | [Inobi, Ekmansgatan](https://inobi.se/projekt/ekmansgatan/) | not noted, © | 2022 or 2023 (a) | Arched window, window, granite foot | - |
 | station-west | [Spinab](https://www.spinab.com/2026/08/30/glasfasaderna-till-station-centralens-vastra-entreer-ar-klara/); [the award's nominees](https://murochputsforetagen.org/har-ar-de-nominerade-till-arets-fasad-2026-utsedd-av-mur-putsforetagen/) | Spinab, © | August 2026 | The two western entrances of Centralen, glass and brick; right in the game | - |

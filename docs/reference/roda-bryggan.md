@@ -5,7 +5,8 @@ One photo carries nearly all of this: [roda-bryggan], taken from the other side 
 
 **What happened.** The houses of about 1860 along Järntorgsgatan were still there in the aerial photo of 2017, under green sheet, and are gone in that of 2025. In their place stand three houses in one row, 2021 to 2022, architects Semrén & Månsson,
 60 flats (w, [the kitchen maker](https://kvanum.com/en/project-business/jaerntorgsgatan-x-brogatan-goeteborg)). Brogatan 2 round the corner, a warehouse of 1859, was kept; its three floors of offices were done in August 2025 (w, [Inobi](https://inobi.se/projekt/brogatan2/)).
-**In the game** the outline (-712,657) is already that of the new houses, but it wears the look of the old: one long house in plain plaster, `puRow` in `src/buildings/districts/pustervik.js`, after [Pustervik](pustervik.md), whose source is older than the new houses. Seen on 953b9de65 in Standard at 13:00, not in Cinematic: four floors, white, flat roof, shops along the street. Brogatan 2 has even yellow brick over a plaster foot, wide white modern windows and no gate (rows 155 and 156 of [worst-first](worst-first.md)).
+**In the game** since 30 December (T47): `src/features/landmarks/roda-bryggan.js`, the three houses and the warehouse as models. Eaves and roofs after the city's base map (over the sea): A 20.8 and 24.4 m, its lower part to Brogatan 17.3 m, B 22.5 m, C 24.5 and 27.4 m; Brogatan 2 about 11.6 m, ridge 14.4 m.
+Guessed there: the ground floors of A and B but for the openings of A that show through the bridge's railing, the yards, C's front to Pusterviksgatan, B's roof height, and the heights of the warehouse's floors.
 
 ## The three, from the canal southwards
 Along Järntorgsgatan each is about 20 m long: the joints lie near (-717,643) and (-724,662) (air). All heights are (a), from the floors.
@@ -31,5 +32,7 @@ From [brogatan-2], a photo of the gate straight from the street, in shade, with 
 - **Windows**: upright under a flat arch, six panes, frames in **dark green** `#122f2b`, sills of slanting brick; those of the upper floor alike.
 - **Gate**: under a wide flat arch, two floors' height in one: a fan-shaped window in two panes, below it four narrow leaves of **red-brown varnished wood** `#3d1c12` with tall panes, a row of raised six-sided blocks on the beam with a gilt "2", brass plate along the bottom.
 - **Ground**: red-brown to grey setts `#48474f`, uneven, wide joints, right up to the wall; asphalt beyond.
+
+**From the architects' plans** (on [Inobi's page](https://inobi.se/projekt/brogatan2/)): the gate is the fourth of seven axes, 2.2 m apart; the southernmost window of the first floor is as wide as a small gate (about 1.8 m), the others 1.1 m. Under the eaves sits one very small window on every axis, with a roof light above it. In the yard stands a half-round stair tower with a brick dome, and a crooked wing at the south end.
 
 **Not seen**: the ground floors of A and B (behind the bridge), the yard sides, the front of C to Pusterviksgatan.

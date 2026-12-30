@@ -29,4 +29,5 @@ West of the bridge at Vasagatan the canal keeps its granite blocks ([Rosenlund](
 **Kungstorget's sunk corner** (`src/bridges/moat-steps.js`): the triangle of setts, one high step below the square, slabs round it, and a recess by its eastern side
 with a landing at the water. Its three corners are read off the aerial photo of 2025 (Göteborgs Stad, CC0), its form off the photo above; the height of the step and the size
 of the recess are guesses. The bike stays above, on the square.
+**At Grönsakstorget the wall is another** (T29, 30 December): in [moat-hotel](wall-paintings.md), from -42,578 facing yaw 334, it is dressed grey granite in even courses, about six above the water (a), under pale coping slabs, with dark round-topped posts and a chain on top. In the game field stones there too. Where one wall changes to the other is not seen.
 **Still open:** the steps at the other two points of the star (Stora Nygatan: a flight in the wall beside the corner; the third was not found), setts and parked cars at Kungstorget, the path by the water in Trädgårdsföreningen, willows.
